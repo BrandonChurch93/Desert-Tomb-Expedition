@@ -1,0 +1,291 @@
+# Progress
+
+The Builder's memory. Read it at the start of every task and after every compaction. Keep every section. Write `none` where there is nothing.
+
+## Status
+
+- Build: not started. This kit is a draft and on hold.
+- Phase: none
+- Review stop 1 (Phase 3, holds recording the full film): not reached
+- Review stop 2 (Phase 5, holds every further paid ElevenLabs call): not reached
+- Review stop 3 (Phase 6, holds the final render and `BUILD COMPLETE`): not reached
+- Quality check: not reached
+- Wake-up: not set
+- Extensions: 0
+- Shared rules: `kit/shared/` copied from `studio-workflow` at commit: `f3d58b2`, by the planner on Dec 1, 2026. The Builder's own copy in Phase 0: not copied
+- Review page: none
+- Live address: none
+- Repo is private: not measured by the Builder. STATED by the planner, Dec 1, 2026: public on GitHub
+
+The "Build:" line takes one of three values: `not started`, `in progress`, `complete`.
+
+## Opener
+
+none. Phase 0 records here, word for word, the opener that started the build, and checks that it carries every field of the one in `kit/10-KICKOFF.md`, Start the build.
+
+## Latest pictures
+
+none
+
+## Clock
+
+Last tick of `npm run clock`.
+
+none
+
+## Phases
+
+From Phase 2 on, two teams work at the same time and the lead builds nothing (`kit/08-BUILD-ORDER.md`). No phase has an hour box. The only clock is the quality clock.
+
+| Phase | Plain summary (one line) | Brandon receives | Status |
+| --- | --- | --- | --- |
+| 0 | Ground truth: measure the workspace, pin every version, set up the repo's tools | The first status with his look pick and a still of the heavy test scene | pending |
+| 1 | The adventure on paper and the rough cut: the whole route written out step by step, and the film cut from the pictures | The rough cut made from the pictures on the cut list, and the question for the prompt text | pending |
+| 2 | Engine and blockout: the whole walk from start to end on grey stand-ins | The whole walk on grey stand-ins at the live address, a preview of the blockout walk, the first motion test clip | pending |
+| 3 | The look sample: the gallery of kings (`gallery`) finished, with the method tests | Review stop 1: the look-sample unit as two stills (one beside his look pick, one beside its scene picture), a clip of it, the human-motion test clip | pending |
+| 4 | The remaining units: every other place, the scorpion and the things in the walker's hands | Each unit beside its picture as it lands. A unit whose test view stands at no picture's camera (`beside: "none"` in `views`: `scorpion` and `hands`) is shown as its still beside its look targets, marked "look targets: what this was made from", not as a camera match. The mark is in the words that go with the pictures, never drawn on a still or on a picture | pending |
+| 5 | Sound: the sound list bought by the order of spending and placed in the world. The model test goes to him in the first status after it is kept, from Phase 2 once the cap holds a number | Review stop 2: the whole first pass of the sound list on the model he picked, one sampler a group, with the credits spent; the model test again beside it. At the end of Phase 5 the stop is delivered; or, where rows of `elevenlabs.order` wait for his cap or his pick, it is logged as owed; or, with no cap, it is logged as `not reached` (`kit/08-BUILD-ORDER.md`, Phase 5 · Sound) | pending |
+| 6 | The whole piece and the film preview: nothing left as a stand-in, the film recorded at the preview tier, the whole-film preview, then the freeze on the commit the preview was cut from, then Review stop 3 made from that commit | Review stop 3, naming the frozen commit: the whole-film preview, the live address, every unit beside its picture; `scorpion` and `hands` beside their look targets, marked as in the row of Phase 4 | pending |
+| 7 | Quality finish and delivery: the last judged round on the frozen build, the final render, the review page, the checks | The two final cuts, the review page, the portfolio files, the live address | pending |
+
+## Units
+
+Units and their pictures: `units` in `config/showcase.json`. Judged views: `kit/07-QUALITY-BAR.md`, Judged views.
+
+| Unit | State | Rounds run | Score | Lowest of the five | Commit | What ended its loop |
+| --- | --- | --- | --- | --- | --- | --- |
+| `camp` | not started | 0 | | | | |
+| `front` | not started | 0 | | | | |
+| `ramp` | not started | 0 | | | | |
+| `pillars` | not started | 0 | | | | |
+| `treasury` | not started | 0 | | | | |
+| `bridge` | not started | 0 | | | | |
+| `keyroom` | not started | 0 | | | | |
+| `gallery` (the look sample) | not started | 0 | | | | |
+| `burial` | not started | 0 | | | | |
+| `escape` | not started | 0 | | | | |
+| `scorpion` | not started | 0 | | | | |
+| `hands` | not started | 0 | | | | |
+
+Score reads a number and its word, for example `6, clear` (`kit/07-QUALITY-BAR.md`, The critics). "What ended its loop" is one of `Accepted by Brandon`, `parked`, or the hours.
+
+### Parts
+
+Parts not built yet, with state and why. The full register is `parts/PARTS.json`.
+
+none
+
+## Sound
+
+- ElevenLabs budget: not set. 0 credits (no budget set). The cap is Brandon's and holds no number yet (`elevenlabs.cap`; his words with their date go in `elevenlabs.capWords`). Until it holds a number: no call, not even a test [HOUSE-RULES.md rule 17]
+- A cap or a model pick that arrives after the build has started comes in only by the manager's addendum, which quotes Brandon's words with their date and changes the config in the same commit (`elevenlabs.cap`, `elevenlabs.capWords`, `elevenlabs.heldForNotes`, `elevenlabs.soundModel`, `elevenlabs.soundModelWords`). If he types a number or a pick in the build chat: log his words with their time under "Notes from Brandon", write one `FOR THE MANAGER:` line, edit no config, buy nothing, and keep building (`kit/12-SOUND.md`, 5. Spending)
+- Sound model: `elevenlabs.soundModel` is a proposal while `elevenlabs.soundModelWords` begins "Not picked yet."; after his pick that key holds his words with their date. Brandon picks the model after he hears the model test. Only the model test is bought before his pick; every later row waits for it; no other work waits (`kit/12-SOUND.md`, 5. Spending). His pick: none yet
+- Ledger: no calls made, 0 credits spent. The ledger file is `audio/LEDGER.csv` (`kit/12-SOUND.md`, 5. Spending)
+- Music: no file yet (`music.file`). Brandon picks it himself
+- Waiting for credits: none
+
+## Workspace record
+
+none
+
+## Tool record
+
+none
+
+## Pinned versions
+
+none
+
+## Render budget
+
+none
+
+## Judged list
+
+none
+
+## Look lock
+
+none
+
+## Decisions made by the Builder
+
+none
+
+## Calls by the manager
+
+From planning. The Builder logs later calls under these.
+
+- Dec 1, 2026, 11:59 PM MT, changed Dec 2, 2026, 1:52 AM MT and 3:27 AM MT: the rising sand in the escape (each room is one obstacle, each with its point in `danger.causes`). The rooms are the burial chamber, the gallery, the key room, the bridge room, the hall of pillars and the ramp. Each room is one obstacle with one point: the door the walker comes into it by on the way out, and in the burial chamber the sarcophagus. `world/layout.json` gives area 9 no `obstacle_start`, so the points are read from its escape path and its doors. Which room's point a caught walker is set back to is in the line on what a set-back puts back in the escape, below (`kit/02-SUBJECT.md`, How danger works). The sand gets the walker when it closes over the walker's eyes; it gains on a walker who stops or turns back, and one who keeps moving toward the way out is never caught.
+- Dec 1, 2026, 11:59 PM MT, changed Dec 2, 2026, 12:33 AM MT: `scorpion.test` is not the camera of `S09`. It is a view at `walk.eyeHeightM` on the centre line of the gallery aisle, looking toward the burial end, 7.5 m from the scorpion (the config, `views`, `scorpion.test`, `camera`), which is the distance `S09` shows it at, at the tick the scorpion has come out of the dark end bay and stands whole in the torchlight. `S09`, `T-G` and `T-H` are the look targets for the animal, not for where it stands. The set-back point is unchanged. The Builder places the view and records the place and the tick under "Decisions made by the Builder" (the config, `views`).
+- Dec 1, 2026, 11:59 PM MT: the camp's oil lamp is in the light group `fires`, flagged as burning on arrival. It is the one fire that does.
+- Dec 1, 2026, 11:59 PM MT: the night outside (`S13`, `S13b`) has a moon, high overhead and out of frame in both pictures. It is the key light of the light group `night`, with the stars as its soft light (the manager's call, Dec 1, 2026).
+- Dec 1, 2026, 11:59 PM MT, changed Dec 2, 2026, 12:33 AM MT: a low view is a test view whose camera stands more than 1 m below the walker's eye. MEASURED from `world/layout.json`, this project has none. So every test view is judged by every critic, the raised `burial.test` included; the earlier words "judged by R1 only" are undone. No unit is passed on a still alone (`kit/07-QUALITY-BAR.md`, Judged views).
+- Dec 1, 2026, 11:59 PM MT: `<unit>.look` is taken at the same tick as `<unit>.test`.
+- Dec 1, 2026, 11:59 PM MT: the diagnostic views this kit names are added to the template's four (`ids`, `albedo`, `normals`, `depth`), which stay.
+- Dec 1, 2026, 11:59 PM MT: cues `U01` and `U02` in `sound/cues.json` are not bought while `messages.look` is floating words. Their rows stay so that the ids do not shift.
+- Dec 2, 2026, 12:25 AM MT: cue `U04` in `sound/cues.json` covers the spiked ceiling and the rising sand in the escape. Each entry of `danger.causes` names its cue, and `danger.returnCue` names the sound of the return, `U06`. Words only: no count, length or credit changed.
+- Dec 2, 2026, 12:33 AM MT: a short play holds no gate. If the performer's whole play runs under `walk.minPlayMinutes`, the `FOR THE MANAGER:` line is written, the phase's other checks decide whether the phase is done, and the build goes on. The manager answers by addendum (`kit/08-BUILD-ORDER.md`, Phase 2 · Engine and blockout, and Phase 6 · The whole piece and the film preview).
+- Dec 2, 2026, 12:35 AM MT: `hands.test` is the walker's own view, at `walk.eyeHeightM`, of both hands with the torch and the pry bar held up. It is taken in the look-sample unit on the performer's path, in the gallery with the torch lit. The Builder places it and records the place and the tick under "Decisions made by the Builder" (the config, `views`). The sun disc is set in the door seal long before the gallery (SP15), so it is not in this still (added Dec 2, 2026, 1:52 AM MT).
+- Dec 2, 2026, 1:52 AM MT: on the bridge in the escape, what gets a walker who stops or turns back is the stone going from under the walker: a fall (cue `U05`), set back to the doorway on the far ledge with the bridge whole again. No blade strikes in the escape, and nothing that falls lands on the walker (`kit/02-SUBJECT.md`, How danger works).
+- Dec 2, 2026, 1:52 AM MT: the manager's other rulings of this hour make no new settled-point id and are not repeated here. They are in `kit/02-SUBJECT.md`, `kit/07-QUALITY-BAR.md` and the config.
+- Dec 2, 2026, 3:04 AM MT (the manager's call): the walker's body has a width, `walk.bodyWidthM`. It is the upright shape under the walker's head, from the floor to the head. Walls and solid things stop it, and it is what a dart, a blade, a creature's strike or a falling piece touches when a file says a thing touches, hits or lands on the walker. The sand and the spiked ceiling go by the eyes, not by this shape. It is never drawn. It is the manager's starting number; the Builder may tune it, logged, and it stays narrower than every gap the route asks the walker through (`kit/02-SUBJECT.md`, The app).
+- Dec 2, 2026, 3:04 AM MT (the manager's call): a catch does three things and nothing else: the picture flashes for `danger.flashSeconds`, the walker stands at the set-back point, and the obstacle is put back. In the escape a set-back puts that room back as it stood when the walker came into it on the way out: its sand at that level, and what falls or breaks there standing again, to fall again as the walker goes; in the bridge room the bridge whole, the four blades hanging again and falling into the shaft again before the walker reaches each. Rooms behind the walker stay as they are, and what was done on the way in stays done. The set-back point is that of the room furthest toward the way out that the walker has come into: it is set as the walker passes that room's doorway going out, it never moves back, and where the walker stands when caught does not change it. After any set-back in the escape the mask is in the walker's hand (`kit/02-SUBJECT.md`, How danger works).
+- Dec 2, 2026, 3:04 AM MT (the manager's call): in the escape the key room's set-back point is [0, -3.5, -70.0], its far door on the gallery side, on the door's own line (`danger.causes`). The key room is z -70 to -66 in `world/layout.json`, and the other five points sit on the edge of their rooms in the same way.
+- Dec 2, 2026, 3:04 AM MT (the manager's call): a thing cannot be reached when it rests where the walker's hand cannot get to it from the floor the walker is allowed on. The places `messages.unreachable` names are the known ones, not the whole rule: down the shaft under the blade bridge, behind a shut door or a dropped slab, under the sand of the escape. In the escape a thing that has gone under the rising sand counts as out of reach whatever the depth: nobody is asked to stop and feel for it. The mask comes back to the walker's hand, not to the ground: the hand that held it, or the other if that one is full (`messages.neededLater`). It is carried only in the escape, where a walker who stops to pick a thing up is caught. The torch comes back to the walker's hand by the same rule (the hand that held it, or the other if that one is full), lit if it was lit (`messages.items`). If both hands are full, what the first hand holds goes to its own `returnsTo`, or is let fall if it has none. The thing stays in the hand, with no grip asked of the walker, until that hand next closes and opens (`kit/02-SUBJECT.md`, The pick-up messages).
+- Dec 2, 2026, 3:04 AM MT (the manager's call): the brush can be let go, and it comes back like any tool: "Pick up your brush.", and back to the belt (`messages.neededLater`). It has no start message, because it is on the walker's belt from the start. The door seal cannot be brushed clear without it (SP10) (`kit/02-SUBJECT.md`, The pick-up messages).
+
+Later calls: none
+
+## Notes from Brandon
+
+none
+
+## Blocked turns
+
+none
+
+## Probe results
+
+none
+
+## Declined issues
+
+none
+
+## Open items
+
+none
+
+## Review items not done
+
+none
+
+## For Brandon to decide
+
+none
+
+## Running jobs
+
+none
+
+## Running agents
+
+none
+
+## Rounds
+
+none
+
+## Final scores
+
+none
+
+## QA results
+
+none
+
+## Failed QA items
+
+none
+
+## Last report block
+
+none
+
+## Push log
+
+none
+
+## Session log
+
+none
+
+## From planning (Dec 1, 2026)
+
+Written by the planner. The Builder does not edit this section. What the Builder measures itself goes in the sections above and wins over a line here.
+
+### The hold
+
+- Nothing starts from this kit until Brandon lifts his hold on the final plan in words that name it. The "Build:" line under Status says where that stands.
+- What Brandon has picked himself is the key `LOOK` alone. He has not approved the plan, given a go, or given his last look at the scene and thing pictures.
+
+### The shared rules
+
+- `kit/shared/` was copied from `studio-workflow` at commit `f3d58b2`. MEASURED Dec 1, 2026: that commit has no `anchors/` folder, so the comparison pictures of quality-bar rule 28 do not exist (`kit/07-QUALITY-BAR.md`, The critics).
+- Phase 0 copies `kit/shared/` again and records the commit under Status.
+
+### Measured in planning
+
+One line each. The numbers and their labels are the testers' own, in the file named. All splat test material was a vendor sample room; none of it ships.
+
+- Splats drawn in software, frame by frame: correct, and the same pixel for pixel in two fresh browsers. Median 6.25 s a frame at 1920x1080 with 500,000 splats; 20.83 s with 2,000,000; 26.60 s at 3840x2160 with 2,000,000. MEASURED. `planning/research/spikes/splat-software-render/RESULTS.md`
+- Spark inside the headset toolkit: Spark 2.4.0 draws correctly inside an IWSDK 1.1.0 app on a flat screen and in the headset emulator. With the toolkit's movement on and no floor mesh the walker fell 2,691 m in two minutes. The main script with Spark in it is 9.4 MB, against `repo.hostedFileMaxMb`. MEASURED. The multiview path a real Quest uses, and walking, grabbing and collisions inside a splat room: UNKNOWN. `planning/research/spikes/spark-on-iwsdk/RESULTS.md`
+- A carried light on splats: a warm pool that follows the light, with no shadows. MEASURED as drawn; how it reads is the tester's own eye. `planning/research/spikes/torch-on-splats/RESULTS.md`
+- A hero thing from a free picture-to-model route: one bare shape with no surface, scored 3 of 10 by the tester's own eye; the free route then shut. MEASURED. A paid route: UNKNOWN. `planning/research/spikes/hero-mesh-test/RESULTS.md`
+- Creature motion from code: a first rig, grey shapes, no surface. The scorpion scored 5.6 of 10 (the sibling project's spider 5.3) by the tester's own eye from frames (it could not watch video); no action reached 7. Feet do not slide (largest slide under 0.001 mm), and the same frame drawn three times is byte-identical. MEASURED. It reads as a puppet, not a machine. `planning/research/spikes/creature-motion/RESULTS.md`
+- The tool for splat rooms from a picture (World Labs): written and run dry against a made-up stand-in. No key, no account, no paid task. The live service answered only that it is up and that every task route asks for a key first. MEASURED. Every price and every answer of the real service: STATED or UNKNOWN. `planning/research/spikes/atlas-runner/RESULTS.md`
+- Rooms that break, drawn as splats (reported Dec 1, 2026, 11:17 PM MT): no trick reaches the pass mark of 7, by the tester's own eye from still frames. Best: dust drawn as splats (6), and swapping the room for an "after" room under a dust front (6, with its two half-covered frames at 7). A hero piece that must be seen to fall is a mesh from the start. Pieces cut out of the splat room scored 3 to 4. In software, at 960x540, each trick took 5.3 to 6.6 s a frame against 6.2 to 6.5 s for the plain room, and a second splat mesh over the same 500,000 splats took 11.75 s. The swap took a median of 11.7 s a frame at 1920x1080. MEASURED. A second room file in the frame was not tried: UNKNOWN. Limits: one sample room of 500,000 splats, no motion judged, nothing on a Quest 3. `planning/research/spikes/breaking-splat-rooms/RESULTS.md`
+- The length of the walk, three things kept apart. `walk.routeMinutesEstimate`: the outline's estimate of an unhurried first walk. STATED, not a measurement. `walk.measured`: what `world/layout.json` gives for the path walked without stopping to look, 514 s (8:34) walked, or 459 s (7:39) with the escape run at `walk.runSpeedMps`. MEASURED from its path points at `walk.walkSpeedMps`, with the layout maker's planned stops, which are choices and not measurements. It is the shortest a full pass can be, not how long a visit is. `walk.minPlayMinutes`: the floor that Brandon's 2:58 PM words set for the performer's whole unhurried play of the route (the manager's call, Dec 1, 2026). Measured in Phase 2 on the blockout and again in Phase 6. If it runs short the Builder shortens nothing and pads nothing: one `FOR THE MANAGER:` line, and the manager rules by addendum. A short play holds no gate: the build goes on (the manager's call, Dec 2, 2026).
+- STATED by Spark's makers, not measured: "Quest 3: 1 million splats or less" (https://sparkjs.dev/docs/performance/).
+- Never measured in planning: anything on a real headset; anything heard by a person; any ElevenLabs price.
+
+How these are used: `kit/03-METHOD.md`, What has been measured before.
+
+### Settled points
+
+Named in `config/showcase.json` (`settled`), each with its id, its point and where it comes from. On these the kit beats the picture. They are the manager's rulings (Dec 1, 2026). They are the manager's calls, not Brandon's approvals. He was told of them on Dec 1, 2026, 11:30 PM MT, and his word changes any of them. Only a point that rests on a pending picture waits for his last look, with that picture: `SP3`, `SP5`, `SP7`, `SP8`, `SP9`, `SP12`, `SP13`, `SP14` and `SP19` (the `from` field of each in `settled`). No other point is pending. `settled` holds `SP1` to `SP19` and the layout entry, whose id is `layout`: it is not an SP point, and it records the layout's rulings and its sha256. The manager's rulings of Dec 2, 2026 made no new id; they are under "Calls by the manager" above.
+
+- `SP1`: a place starts in the state before the walker acts; the picture shows the state after.
+- `SP2`: danger is the set-back. No health bar, no score, no game over.
+- `SP3`: a carried disc is sized to be carried in two hands; its socket is made to fit it.
+- `SP4`: `world/layout.json` wins over an ESTIMATED size read off a picture.
+- `SP5`: every room inside starts dark and the walker lights it.
+- `SP6`: the kings in the gallery are standing gold statues on plinths, not sarcophagi.
+- `SP7`: four mirrors in the hall of pillars, and oil troughs in front of the columns.
+- `SP8`: the treasury: a gold scorpion jewel is taken; the wall is carved and painted relief that the brush clears; the chest starts shut and is pried open.
+- `SP9`: the bridge has half-moon blades on pairs of chains.
+- `SP10`: the door seal at the tomb front starts under sand and is brushed clear.
+- `SP11`: a dart hit sets the walker back to the top of the ramp; a fall from the bridge, to the start of the bridge.
+- `SP12`: the escape runs back through the gallery, the key room, the bridge, the hall of pillars, the ramp, the tomb front and the canyon, and ends at the canyon mouth, looking out over open sand to the camp lamp (`S13b`). The walk does not go on to the camp. Reworded 11:54 PM MT to match the World Layout; the key room named Dec 2, 2026.
+- `SP13`: `LOOK` is not the target for its clean surfaces or for where its scorpion stands; `S08` shows the aisle empty, and `S09`, `T-G`, `T-H` show the scorpion.
+- `SP14`: no fire inside the tomb burns before the walker lights it. The walker's torch is lit at the oil lamp on the camp's map table, not at the ramp brazier, which the walker lights. The two fire bowls on the far ledge of the bridge are fed by a stone oil gutter along the wall from a basin on the near ledge, so the crossing is lit as `S06` shows it. From the manager's ruling on the World Layout, 11:14 PM MT; it changes one line of the outline.
+- `SP15`: the sun disc rides in a canvas satchel on the walker's left hip until it is set in the door seal; it stays in the slab and goes down with it. Ruled about 11:16 PM MT, on a point the World Inventory left open.
+- `SP16`: the pry bar comes free from the gears once the far door of the key room has lifted and locked open; the walker takes it back. Ruled about 11:16 PM MT: the outline needs the bar again at the sarcophagus lid.
+- `SP17`: "dark" allows the light that comes through an opening `world/layout.json` gives (the roof hole of the hall of pillars, the doorway at the top of the ramp). Every fire starts unlit. From the rulings on the World Layout, 11:14 PM MT, ruling 8.
+- `SP18`: the gallery's sixteen torches are each lit by the walker's touch; none catches by itself. From the same rulings, ruling 9.
+- `SP19`: the far ledge of the bridge keeps the gilded surround, the sun disc and the two pillars of `S06`; the doorway stands open, with the key room's drop slab behind it. Only the shut gilded leaves are not built. From the same rulings, ruling 7.
+- The World Layout is ruled. Its rulings are the settled points above and `world/layout.json`, which is final. The rulings file is `planning/Desert Tomb Expedition - World Layout Rulings.md`. The layout's working files are in `planning/research/spikes/world-layout/`.
+
+### Still Brandon's
+
+Open, each written as a slot in `config/showcase.json` and nowhere in this file. The first four must be filled before a start. The cap alone may stay empty, and empty means no paid call, not even a test. Where a slot takes a number, the number alone goes in it and his words with their date go in the key named beside it. Before a build has started the manager fills a slot by an edit to the config:
+
+- The quality hours: `quality.hours` (the number alone) and `quality.pickedOn` (his words with their date). The start check needs both.
+- The final resolution: `film.finalResolution`. His answer may be "Ask before final render".
+- His answer on the review stops: `review.words`.
+- His last look at the scene and thing pictures in `keysPending`: `keysPendingWords`. Until then `keys` holds his own pick alone. An entry moves from `keysPending` to `keys` by the manager's edit to the config, with his words and the time, before a build has started; by addendum once a build has started.
+- The ElevenLabs cap: `elevenlabs.cap` (the number alone) and `elevenlabs.capWords` (his words with their date). A cap that is not a number does not fail the start; it means no call. Once a build has started it changes only by the manager's addendum.
+
+Asked during the build, not before it:
+
+- The exact prompt text for the With Prompt cut, at the rough cut (Phase 1). It holds the With Prompt cut, and so `BUILD COMPLETE`; no other work waits for it.
+- His music file. The final render waits for it.
+- The render host, asked together with the final resolution before the final render.
+- The sound model, after he hears the model test. His pick reaches the build by the manager's addendum (`kit/12-SOUND.md`, 5. Spending).
+- The walker's own hands, which no picture settles, at Review stop 1. Until then: plain bare hands, no gloves (the planner's call, Dec 1, 2026).
+
+Picked by the manager, and his to change at any time:
+
+- The look of the pick-up messages: floating words, warm white, soft shadow, no panel (`messages.look`). The manager's pick from the design study (Dec 1, 2026), shown to Brandon (see "Brandon's words of 11:51 PM MT" below). If he picks another look, the manager changes `messages.look` by an edit to the config before a build has started, by addendum once a build has started.
+- The walker's own breath and effort: none is made (the manager's call, Dec 2, 2026; `kit/12-SOUND.md`, 2. The direction).
+- Music in the live world: the live world plays no music (the manager's call, Dec 2, 2026; `kit/12-SOUND.md`, 7. Music).
+
+Open art item for Brandon: none in this project.
+
+### Brandon's words of 11:51 PM MT
+
+- Dec 1, 2026, 11:51 PM MT, on the pictures he had been sent one minute before: "These look great!"
+- What he had been sent: the floating-words picture of the pick-up messages, which is a Desert Tomb Expedition design study, and Desert Tomb Expedition picture sheet 2 with its two new ending pictures.
+- What it covers in this project: the look of the pick-up messages (`messages.look`), as seen by him, and `S13` and `S13b` having been seen by him. Both stay in `keysPending`.
+- What it does not cover: it is not his last look at the scene and thing pictures (`keysPendingWords`), it settles no number, and it does not lift the hold.

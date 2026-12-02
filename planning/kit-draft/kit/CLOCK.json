@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "quality": {
+    "hours": "<FILL (Brandon's words, with date): 12, 24 or 36 hours. The manager recommended 36 on Dec 1, 2026.>",
+    "pickedOn": "Not picked yet. Set together with hours, from quality.pickedOn in config/showcase.json.",
+    "added": [],
+    "usedHours": 0,
+    "startedAt": null,
+    "running": false,
+    "buildTeamDone": false,
+    "check": "not reached"
+  },
+  "lastTickAt": null,
+  "lastStatusAt": null,
+  "log": []
+}

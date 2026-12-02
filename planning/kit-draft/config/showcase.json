@@ -1,0 +1,1494 @@
+{
+  "version": 1,
+  "name": "Desert Tomb Expedition",
+  "slug": "desert-tomb-expedition",
+  "kind": "interactive 3D piece that also gets a film",
+  "plan": "The showcase version only: the world at full quality and the film made from it. The version that runs smoothly on Quest headsets is a later stage with its own plan, added under kit/addenda/ after this one is finished and approved.",
+  "seed": 1922,
+  "seedNote": "The planner's number (Dec 1, 2026). The seed of the world and of every test and take that names none: pieces placed by scatter, the small creatures and anything else left to chance are drawn from it. The same seed and the same list of inputs give the same state at every tick (kit/05-ARCHITECTURE.md, Determinism).",
+  "repo": {
+    "url": "https://github.com/BrandonChurch93/Desert-Tomb-Expedition",
+    "branch": "main",
+    "maxFileMb": 50,
+    "hostedFileMaxMb": 10,
+    "public": true,
+    "publicNote": "A build repo stays public until the build is complete (kit/shared/HOUSE-RULES.md).",
+    "sharedRulesUrl": "https://github.com/BrandonChurch93/studio-workflow",
+    "sharedRulesNote": "The studio's shared rules. The repo is private: the lead reads it with Brandon's sign-in. kit/shared/ is a copy of its HOUSE-RULES.md, its PERPLEXITY-FACTS.md and its shared/ folder, taken at planning from commit f3d58b2; Phase 0 copies them again and records the commit."
+  },
+  "host": {
+    "whileBuilding": "the build chat's own app hosting",
+    "after": "Vercel",
+    "xrCheck": "xr-spatial-tracking",
+    "note": "While the build runs the live address is a site published from the build chat, named by name and slug, public so it opens signed out. Afterwards the repo must deploy as it stands on Brandon's own hosting; his other projects are on Vercel (STATED in the VR Poker kit). A headset can enter the world only from a page that is allowed the browser feature in xrCheck; Phase 0 measures that at the live address (kit/05-ARCHITECTURE.md, Hosting and the live address). How the world runs on a real Quest is UNKNOWN and is the Quest stage's work."
+  },
+  "quality": {
+    "aim": 9,
+    "minimum": 7,
+    "hours": "<FILL (Brandon's words, with date): 12, 24 or 36 hours. The manager recommended 36 on Dec 1, 2026.>",
+    "pickedOn": "Not picked yet. When quality.hours is filled, the number alone goes there and Brandon's words with their date go here.",
+    "clipSeconds": 8,
+    "measures": {
+      "patchesPerView": 15,
+      "note": "patchesPerView: how many fixed patches of each unit's test still are measured against the same patches of the picture it sits beside, every round. texelsPerPixelMin: texture points per pixel on everything in a judged view, read in the texels view. clipSeconds: the length of a unit's judged clip, along the performer's path. The planner's numbers (Dec 1, 2026).",
+      "texelsPerPixelMin": 1
+    },
+    "note": "aim and minimum are the shared quality bar's (kit/shared/quality-bar.md). hours is Brandon's to pick and is the only clock of the build (kit/CLOCK.json); no phase has an hour box."
+  },
+  "review": {
+    "words": "<FILL (Brandon's words, with date): his answer on the review stops. The manager proposed the three in review.stops on Dec 1, 2026.>",
+    "stops": [
+      {
+        "id": 1,
+        "phase": 3,
+        "shows": "the look-sample unit as two stills, one beside his look pick and one beside its scene picture; a clip of it in motion; the human-motion test clip (walking, looking and picking something up)",
+        "holds": "recording the full film"
+      },
+      {
+        "id": 2,
+        "phase": 5,
+        "shows": "the whole first pass of the sound list on the model he picked, one sampler a group, with the credits spent of the cap; the model test again beside them",
+        "holds": "every further paid ElevenLabs call"
+      },
+      {
+        "id": 3,
+        "phase": 6,
+        "shows": "the whole-film preview; the live address; one still of every unit at its test view beside its picture, each with its number. A unit with no picture at its camera (scorpion and hands) is shown as its still beside its look targets (lookTargets in views), not as a camera match, marked \"look targets: what this was made from\" in the words that go with the pictures, never drawn on a still or on a picture; it is not shown alone (the manager's call (Dec 2, 2026))",
+        "holds": "the final render and BUILD COMPLETE",
+        "accepts": "Approving this stop accepts every unit it shows: each is recorded Accepted by Brandon with his words and the date, and quality work on it ends (kit/07-QUALITY-BAR.md, The critics)"
+      }
+    ],
+    "note": "The three stops are the manager's proposal (Dec 1, 2026), pending Brandon's word in review.words. None of them pauses the build: a stop holds only what it names, and everything else is built while it waits. The manager may release no hold. Stop 1 is released only by Brandon's own words, because he asked to judge the human feel himself (kit/08-BUILD-ORDER.md, The three review stops). The two stills of stop 1 are gallery.look beside LOOK and gallery.test beside S08. Stop 1 is delivered only once no stand-in is left in the look-sample unit. If a quarter of quality.hours passes first, the quality team spreads to every unit, one FOR THE MANAGER: line says the stop is waiting on the sample, and the stop is delivered as soon as no stand-in is left, with the sample's number as it then stands. By stop 2 the first pass and its remakes are bought; what waits there is the credits kept for his notes (elevenlabs.heldForNotes). The words of stops 1 and 2 are the manager's call (Dec 2, 2026)."
+  },
+  "manager": {
+    "name": "Desert/Swamp VR manager",
+    "chat": "https://www.perplexity.ai/computer/tasks/e3024a60-59ab-4d07-9194-addf68eb2230",
+    "words": "Brandon, Dec 1, 2026, 3:44 PM MT: \"Just a heads up, you are the manager of both of these projects keep eyes on those projects if they're ever stalled or waiting on me for something please let me know. You are a manager as mentioned so you are welcome to make calls and I'll go with your recommendation so things can keep moving if something is big and impactful towards the application that needs my decision. Please reach out to me. These projects should never stop working until the project is finished.\"",
+    "checkMinutes": 30,
+    "toManager": "FOR THE MANAGER:",
+    "fromManager": "MANAGER:",
+    "note": "The manager reads the build chat at least every checkMinutes minutes (the planner's number, Dec 1, 2026). A line for the manager starts with toManager. A message from the manager starts with fromManager. The build never waits for the manager. Rules: AGENTS.md, The manager."
+  },
+  "work": {
+    "tries": 3,
+    "fixAttempts": 3,
+    "overrunFactor": 2,
+    "agentWaitMinutes": 120,
+    "heartbeatMinutes": 20,
+    "retries": 3,
+    "statusMaxGapMinutes": 30,
+    "statusMinGapMinutes": 10,
+    "agentsAtOnce": 10,
+    "renderProcessesPerMachine": 2,
+    "stepMinutes": 8,
+    "freeDiskGb": 10,
+    "takesPerAsset": 4,
+    "studySources": 30,
+    "tuningLooksPerPartPerRound": 12,
+    "gauntletPasses": 2,
+    "statusScreenshots": {
+      "count": 4,
+      "longestEdgePx": 1280
+    },
+    "sharePsnrDb": 50,
+    "note": "The planner's numbers (Dec 1, 2026), the same as the VR Poker kit's."
+  },
+  "units": {
+    "camp": {
+      "name": "The dig camp",
+      "area": "1",
+      "lookSample": false,
+      "what": "the dig camp at sunset on open sand, the cliffs behind it: the tent, the open crate with the torch, the pry bar and the sun disc, the closed crates, the map table and its lamp",
+      "keys": [],
+      "pending": [
+        "S01"
+      ]
+    },
+    "front": {
+      "name": "The canyon and the tomb front",
+      "area": "2",
+      "lookSample": false,
+      "what": "the slot canyon and the court it opens onto, the carved tomb front half buried in a sand drift, the door slab and its seal",
+      "keys": [],
+      "pending": [
+        "S02"
+      ]
+    },
+    "ramp": {
+      "name": "The entry ramp",
+      "area": "3",
+      "lookSample": false,
+      "what": "the painted corridor into the dark: the brazier, the wall torches, the raised floor stone and the darts",
+      "keys": [],
+      "pending": [
+        "S03"
+      ]
+    },
+    "pillars": {
+      "name": "The hall of pillars",
+      "area": "4",
+      "lookSample": false,
+      "what": "the tall hall of painted gilded columns: the oil troughs, the shaft of sunlight from the roof hole, the four bronze mirrors, the sealed door and its sun seal",
+      "keys": [],
+      "pending": [
+        "S04"
+      ]
+    },
+    "treasury": {
+      "name": "The treasury",
+      "area": "4a",
+      "lookSample": false,
+      "what": "the low room off the hall of pillars: chests, clay jars, the toppled gold statue, the carved and painted wall, the gold scorpion jewel, the small scorpions",
+      "keys": [],
+      "pending": [
+        "S05"
+      ]
+    },
+    "bridge": {
+      "name": "The blade bridge",
+      "area": "5",
+      "lookSample": false,
+      "what": "the chamber cut by a deep shaft, the narrow stone bridge, the pull chain, the half-moon blades swinging on pairs of chains, and the oil basin and stone gutter that feed the two fire bowls on the far ledge",
+      "keys": [],
+      "pending": [
+        "S06"
+      ]
+    },
+    "keyroom": {
+      "name": "The key room",
+      "area": "6",
+      "lookSample": false,
+      "what": "the small plain room: the pedestal and the key, the gears in the wall recess, the two drop doors, the spiked ceiling slab",
+      "keys": [],
+      "pending": [
+        "S07"
+      ]
+    },
+    "gallery": {
+      "name": "The gallery of kings",
+      "area": "7",
+      "lookSample": true,
+      "what": "the long hall of standing gold kings on plinths between painted gilded pillars, the blue star walls, the star ceiling, the wall torches. The look sample: it holds most of what the inside shares (gold, painted stone, fire light, hanging dust, the star ceiling, the scorpion)",
+      "keys": [
+        "LOOK"
+      ],
+      "pending": [
+        "S08",
+        "S09",
+        "T-D",
+        "T-E"
+      ]
+    },
+    "burial": {
+      "name": "The burial chamber",
+      "area": "8",
+      "lookSample": false,
+      "what": "the chamber of gold walls under a ceiling painted with stars: the oil channel, the stone sarcophagus on its raised floor, its lock and lid, the heaped treasure, the gold burial mask",
+      "keys": [],
+      "pending": [
+        "S10",
+        "S11",
+        "T-F"
+      ]
+    },
+    "escape": {
+      "name": "The escape",
+      "area": "9",
+      "lookSample": false,
+      "what": "the way back out as the tomb caves in and fills with sand: kings toppling in the gallery, the bridge breaking, columns coming down, sand pouring down the ramp, the tomb front falling in the canyon court and sealing itself, then the last view out of the canyon mouth over open sand to the camp lamp under the stars",
+      "keys": [],
+      "pending": [
+        "S12",
+        "S13",
+        "S13b"
+      ]
+    },
+    "scorpion": {
+      "name": "The scorpion",
+      "area": "7",
+      "lookSample": false,
+      "what": "the giant scorpion of the gallery of kings: its armour, its walk, its claws, the raised tail and the strike, backing from fire, falling",
+      "keys": [],
+      "pending": [
+        "S09",
+        "T-G",
+        "T-H"
+      ]
+    },
+    "hands": {
+      "name": "In your hands",
+      "area": "all",
+      "lookSample": false,
+      "what": "the walker's two hands, the torch, the pry bar, the sun disc and its canvas satchel, the brush and the belt loop, every grip, the key and the mask in the hand, and the pick-up messages",
+      "keys": [],
+      "pending": [
+        "T-A",
+        "T-B",
+        "T-C"
+      ]
+    }
+  },
+  "views": {
+    "camp.test": {
+      "unit": "camp",
+      "camera": "world/layout.json, the camera of S01",
+      "beside": "S01"
+    },
+    "front.test": {
+      "unit": "front",
+      "camera": "world/layout.json, the camera of S02",
+      "beside": "S02"
+    },
+    "ramp.test": {
+      "unit": "ramp",
+      "camera": "world/layout.json, the camera of S03",
+      "beside": "S03"
+    },
+    "pillars.test": {
+      "unit": "pillars",
+      "camera": "world/layout.json, the camera of S04",
+      "beside": "S04"
+    },
+    "treasury.test": {
+      "unit": "treasury",
+      "camera": "world/layout.json, the camera of S05",
+      "beside": "S05"
+    },
+    "bridge.test": {
+      "unit": "bridge",
+      "camera": "world/layout.json, the camera of S06",
+      "beside": "S06"
+    },
+    "keyroom.test": {
+      "unit": "keyroom",
+      "camera": "world/layout.json, the camera of S07",
+      "beside": "S07",
+      "note": "Taken in the state S07 shows: the spiked ceiling slab 0.7 m down and the far door shut, the last moment before the catch (the manager's call (Dec 2, 2026))."
+    },
+    "gallery.test": {
+      "unit": "gallery",
+      "camera": "world/layout.json, the camera of S08",
+      "beside": "S08"
+    },
+    "gallery.look": {
+      "unit": "gallery",
+      "camera": "world/layout.json, the camera of LOOK",
+      "beside": "LOOK",
+      "note": "The look-sample view: the look-sample unit seen from the camera of the key LOOK, judged beside LOOK. It is taken at the same tick as gallery.test."
+    },
+    "burial.test": {
+      "unit": "burial",
+      "camera": "world/layout.json, the camera of S10",
+      "beside": "S10"
+    },
+    "escape.test": {
+      "unit": "escape",
+      "camera": "world/layout.json, the camera of S12",
+      "beside": "S12"
+    },
+    "scorpion.test": {
+      "unit": "scorpion",
+      "camera": "at walk.eyeHeightM, on the centre line of the gallery aisle, looking toward the burial end, 7.5 m from the scorpion (the distance S09 shows it at), at the tick it has come out of the dark end bay and stands whole in the torchlight",
+      "fovDegrees": "formats.captureFovDegrees",
+      "tier": "film",
+      "format": "formats.sceneStill",
+      "beside": "none",
+      "lookTargets": [
+        "S09",
+        "T-G",
+        "T-H"
+      ],
+      "note": "Not the camera of S09, and not from the set-back point, which stays the gallery door from the key room. No picture is taken at this camera, so its still sits beside none. S09, T-G and T-H are the look targets for the animal (form, plates, gold, scale against a king's plinth), not for where it stands. The builder places the view and records the place and the tick in kit/PROGRESS.md under Decisions made by the Builder. The manager's call (Dec 2, 2026)."
+    },
+    "hands.test": {
+      "unit": "hands",
+      "camera": "the walker's own view, at walk.eyeHeightM, of both hands with the torch and the pry bar held up, taken in the look-sample unit (gallery) on the performer's path, in that unit's light: in the gallery with the torch lit",
+      "fovDegrees": "formats.captureFovDegrees",
+      "tier": "film",
+      "format": "formats.sceneStill",
+      "beside": "none",
+      "lookTargets": [
+        "T-A",
+        "T-B"
+      ],
+      "note": "No scene picture shows the walker's hands, so its still sits beside none; lookTargets names the sheets the critics read for the look of the two things held up. It is taken in the look-sample unit because that unit is built first and Brandon's eye is asked on the hands at Review stop 1. The sun disc is set in the door seal long before the gallery (settled, SP15), so it is not in this still. T-C is judged by its still on plain grey and in the unit's clip, whose sun-disc part is taken at the tomb front: the disc taken from its satchel and set in the door seal. The builder records where each part of the hands clip is taken. The builder places the view and records the place and the tick in kit/PROGRESS.md under Decisions made by the Builder. The manager's call (Dec 2, 2026)."
+    },
+    "whole.film": {
+      "unit": "the whole film",
+      "camera": "the performer's take, cut as the film is cut",
+      "tier": "preview",
+      "format": "formats.preview"
+    }
+  },
+  "keys": {
+    "LOOK": {
+      "file": "references/approved/Desert Tomb Expedition - R2 1B - 2720x1530.png",
+      "now": "references/drafts/round-2/Desert Tomb Expedition - R2 1B - 2720x1530.png",
+      "sha256": "fc67a056c39a2b079e0b70def544ccb4212da34ea86d6f2ef0b789e2b23b3c65",
+      "shows": "Look Round 2, picture 1B, the heavier treatment: the gallery of kings looking down its length, with gold kings and gilded pillars on both sides, painted stone, torch light glowing in hanging dust, the star ceiling, and the giant scorpion at the edge of the light",
+      "words": "Brandon, Dec 1, 2026, 4:34 PM MT: \"For the Desert to my favorites are 1 AM one B I really can't tell the difference between them. Everything else looks great as well.\"",
+      "wordsReading": "Voice-typed; read as: my favorites are 1A and 1B. The manager took 1B as the single target on Dec 1, 2026, because he could not tell them apart.",
+      "note": "Brandon's own pick, and the only key until his last look (keysPendingWords). The file is copied from now to file, with references/approved/MANIFEST.sha256, when the kit is made final."
+    }
+  },
+  "keysPending": {
+    "S01": {
+      "file": "references/drafts/scene-round-1/Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
+      "sha256": "a2afe43eee485e27ba572e1cffcd773c7aa07e7dfd11d9cb56ba593235b348c4",
+      "shows": "The dig camp: the dig camp at sunset: the tent, the crates, the map table, the cliffs behind",
+      "units": [
+        "camp"
+      ]
+    },
+    "S02": {
+      "file": "references/drafts/scene-round-2/Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png",
+      "sha256": "f33dfd62b5033e336ac2eaaed3f2a052fa70517083a6699ac6962a30ae97481d",
+      "shows": "The tomb front: the court at the end of the canyon and the carved tomb front with its door slab",
+      "units": [
+        "front"
+      ]
+    },
+    "S03": {
+      "file": "references/drafts/scene-round-3/Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png",
+      "sha256": "125ab6514239ddcde96a23dccc5a7e106fa9e90c79c55f645ae9818177fa7566",
+      "shows": "The entry ramp: the painted corridor running into the dark, with the brazier and wall torches",
+      "units": [
+        "ramp"
+      ],
+      "note": "Changed in round 3 (take 3). Accepted with layout misses logged in the World Inventory."
+    },
+    "S04": {
+      "file": "references/drafts/scene-round-1/Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png",
+      "sha256": "0e3ec7aaeb19d2acf1dbba1534ccf247bc94915e5aab8a0cdaf4e982ea69d999",
+      "shows": "The hall of pillars: the tall hall of painted gilded columns, the oil troughs, the sun shaft, the mirrors and the sealed door",
+      "units": [
+        "pillars"
+      ]
+    },
+    "S05": {
+      "file": "references/drafts/scene-round-2/Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
+      "sha256": "12e265ee3aa920b6f2beb6c162be66a9c7701579450b0d3688117ed499661ef6",
+      "shows": "The treasury: the low room off the hall of pillars, with chests, jars, the toppled gold statue and the carved wall",
+      "units": [
+        "treasury"
+      ]
+    },
+    "S06": {
+      "file": "references/drafts/scene-round-3/Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png",
+      "sha256": "01a5a84319ea81bbf8e620e6fcf8f3f5eab170c94be68bfdd831253580c2ea44",
+      "shows": "The blade bridge: the narrow bridge over the shaft with half-moon blades on pairs of chains",
+      "units": [
+        "bridge"
+      ],
+      "note": "Changed in round 3 (take 3). Accepted with layout misses logged in the World Inventory."
+    },
+    "S07": {
+      "file": "references/drafts/scene-round-1/Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png",
+      "sha256": "4e7c0154122c232e3361e5a06c20de399add2f492cb4e5c5cf517011d827afcb",
+      "shows": "The key room: the small plain room with the pedestal and key, the gears and the spiked ceiling slab",
+      "units": [
+        "keyroom"
+      ]
+    },
+    "S08": {
+      "file": "references/drafts/scene-round-3/Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
+      "sha256": "52c5393d00997e1df23b66484790e74402c8ab1b3ca3eeb3439ec668a621d4ea",
+      "shows": "The gallery of kings: the gallery down its empty aisle: gold kings on plinths, gilded pillars, the star ceiling",
+      "units": [
+        "gallery"
+      ],
+      "note": "Changed in round 3 (version C, empty aisle)."
+    },
+    "S09": {
+      "file": "references/drafts/scene-round-3/Desert Tomb Expedition - SR3 09 Scorpion A - 2720x1530.png",
+      "sha256": "35ce112a9b18133522676bb019fbb0b5c35d3315cee56292dfd475fe860f63e8",
+      "shows": "The scorpion: the giant scorpion in the aisle of the gallery of kings",
+      "units": [
+        "gallery",
+        "scorpion"
+      ],
+      "note": "Changed in round 3 (strength A)."
+    },
+    "S10": {
+      "file": "references/drafts/scene-round-2/Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png",
+      "sha256": "05bcbb30c773e383530938b451daf0611aa96e46b0db5ab9b1cf84cb6f142764",
+      "shows": "The burial chamber: the burial chamber through its doorway: gold walls, the star ceiling, the sarcophagus, heaped treasure",
+      "units": [
+        "burial"
+      ]
+    },
+    "S11": {
+      "file": "references/drafts/scene-round-1/Desert Tomb Expedition - SR1 11 Mask - 2720x1530.png",
+      "sha256": "e7cf100dd1856f6342c6db667bac965ca9025d50014219b46234dbf34af2979b",
+      "shows": "The mask: the gold burial mask on the body in the open sarcophagus",
+      "units": [
+        "burial"
+      ]
+    },
+    "S12": {
+      "file": "references/drafts/scene-round-3/Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png",
+      "sha256": "6733699eceacc212e8e7b4844b42694e47f02ad1a913389ae80ff0d94e3f2a71",
+      "shows": "The escape, inside: the gallery in collapse: a king broken across the aisle, cracked pillars, sand pouring",
+      "units": [
+        "escape"
+      ],
+      "note": "Changed in round 3 (strength B)."
+    },
+    "S13": {
+      "file": "references/drafts/scene-round-4/Desert Tomb Expedition - SR4 13a Front Falls Take 2 - 2752x1536.png",
+      "sha256": "19703bfc7b41b6e8cfd69e4af6a9533c5d0788a5d57293c693758b73d05d8a4a",
+      "shows": "The escape, outside: the front falls: the tomb front falls in the canyon court, at night, seen from the canyon",
+      "units": [
+        "escape"
+      ],
+      "note": "Remade in round 4 (take 2, 2752x1536), Dec 1, about 11:27 PM MT. It replaces scene-round-2/Desert Tomb Expedition - SR2 13 Escape Outside B - 2720x1530.png, which showed the tomb front on an open cliff; the route has it in the canyon court of picture 02. First shown to Brandon about 11:31 PM MT."
+    },
+    "S13b": {
+      "file": "references/drafts/scene-round-4/Desert Tomb Expedition - SR4 13b Last View Take 3 - 2752x1536.png",
+      "sha256": "01a86df27d7ca47fadcdc5e73fc6f8dabae9f7c9fa3e315b6f588667f2d3f4eb",
+      "shows": "The escape, outside: the last view: the last view, out of the canyon mouth over open sand to the camp lamp, under the stars",
+      "units": [
+        "escape"
+      ],
+      "note": "New in round 4 (take 3, 2752x1536), Dec 1, about 11:29 PM MT. First shown to Brandon about 11:31 PM MT. The target for the last view: the night sky, the sand, the rock of the canyon mouth and the camp lamp far off. Not a target for the order of the things in the camp: the picture draws them in the reverse order, left to right, of picture 01 and the World Layout, and picture 01 wins (World Layout, third pass)."
+    },
+    "T-A": {
+      "file": "references/drafts/design-studies/Desert Tomb Expedition - DS T1 - 2720x1530.png",
+      "sha256": "5a2ac249fc2d60682c2ab25777758d61dae9f1a808847c21b5e91b14adcb8755",
+      "shows": "The torch: the torch",
+      "units": [
+        "hands"
+      ]
+    },
+    "T-B": {
+      "file": "references/drafts/design-studies/Desert Tomb Expedition - DS P1 - 2720x1530.png",
+      "sha256": "bb84647b2bf8ec40e45fdb97fce93c5dd73c9584d08b659c163624103da09df0",
+      "shows": "The pry bar: the pry bar",
+      "units": [
+        "hands"
+      ]
+    },
+    "T-C": {
+      "file": "references/drafts/design-studies/Desert Tomb Expedition - DS D1 - 2720x1530.png",
+      "sha256": "ebcfcb4a2a7eac68e2a9e62b9b96ac878a94f99c6533b6c2529a8ed537546331",
+      "shows": "The sun disc: the bronze sun disc",
+      "units": [
+        "hands"
+      ]
+    },
+    "T-D": {
+      "file": "references/drafts/design-studies/Desert Tomb Expedition - DS K1 - 2720x1530.png",
+      "sha256": "53c19947bab9c748e7256b33df21e7fcac06e8d8d3ed1342b4972a647ec24ca2",
+      "shows": "Kings 1 to 4: kings 1 to 4 of the gallery",
+      "units": [
+        "gallery"
+      ]
+    },
+    "T-E": {
+      "file": "references/drafts/scene-round-1/Desert Tomb Expedition - SR1 Anchor Kings 5 to 8 - 2720x1530.png",
+      "sha256": "49a22bd6f613c3037e2b2cd3045fbdf3f38d84245b550260a5883b027fced41f",
+      "shows": "Kings 5 to 8: kings 5 to 8 of the gallery",
+      "units": [
+        "gallery"
+      ]
+    },
+    "T-F": {
+      "file": "references/drafts/scene-round-1/Desert Tomb Expedition - SR1 Anchor Mask - 2720x1530.png",
+      "sha256": "e8fa662eae1131e116281717ea9debd2c621216736625832aa3c66822fd57c6b",
+      "shows": "The mask: the gold burial mask",
+      "units": [
+        "burial"
+      ]
+    },
+    "T-G": {
+      "file": "references/drafts/design-studies/Desert Tomb Expedition - DS S1 - 2720x1530.png",
+      "sha256": "0f91eebd1471e84656bb673eaafd8ef3d538ef0de403ae964d79b646660d281f",
+      "shows": "The scorpion, from above: the giant scorpion, from above",
+      "units": [
+        "scorpion"
+      ]
+    },
+    "T-H": {
+      "file": "references/drafts/design-studies/Desert Tomb Expedition - DS S3 - 2720x1530.png",
+      "sha256": "12fc138c7d55be2b0675108db92aeb9316b1b85df7bbbcc9041ee81e658550c5",
+      "shows": "The scorpion, head-on: the giant scorpion, head-on",
+      "units": [
+        "scorpion"
+      ]
+    }
+  },
+  "keysPendingWords": "<FILL (Brandon's words, with date): his last look at the scene and thing pictures in keysPending. Until then keys holds his own pick alone.>",
+  "settled": [
+    {
+      "id": "SP1",
+      "point": "Pictures show a place at one moment. Where the outline has the walker do something first (cut, brush, light, pry, pull), the place starts in the state before it, and the picture shows the state after it.",
+      "from": "the manager's ruling (Dec 1, 2026); follows the outline"
+    },
+    {
+      "id": "SP2",
+      "point": "Danger: no health bar, no score, no game over. A hit by a trap or a creature, a fall, or the rising water or sand catching the walker: the picture flashes and the walker is set back to the start of that one obstacle.",
+      "from": "the manager's ruling (Dec 1, 2026); follows the outline (How danger works) and his words of Dec 1, 2026, 3:23 PM MT: \"it doesn't have to be everywhere it's not a video game. It's like an actual experience. Could be just one or two offs.\""
+    },
+    {
+      "id": "SP3",
+      "point": "A carried disc is sized to be carried in two hands, as its thing sheet shows it. The socket's inner seat is made to fit the disc; the pictures' larger estimate is the carved surround.",
+      "from": "the manager's ruling (Dec 1, 2026); rests on T-C, a pending picture (keysPendingWords)"
+    },
+    {
+      "id": "SP4",
+      "point": "Sizes: world/layout.json wins over an ESTIMATED size read off a picture.",
+      "from": "the manager's ruling (Dec 1, 2026)"
+    },
+    {
+      "id": "SP5",
+      "point": "Every room inside starts dark and the walker lights it. The pictures show each room once its fires are lit.",
+      "from": "the manager's ruling (Dec 1, 2026); follows the outline (Light as the main thing you do) and his words of Dec 1, 2026, 3:23 PM MT: \"It would be cool if there were other torches that we could lie along the way\" (voice-typed; read as: other torches we could light along the way); rests on the pending scene pictures (keysPendingWords)"
+    },
+    {
+      "id": "SP6",
+      "point": "The kings in the gallery are standing gold statues on plinths, as his pick shows them, not sarcophagi.",
+      "from": "the manager's ruling (Dec 1, 2026); follows the key LOOK, his own pick"
+    },
+    {
+      "id": "SP7",
+      "point": "Four mirrors in the hall of pillars, and oil troughs in front of the columns, as the picture shows.",
+      "from": "the manager's ruling (Dec 1, 2026); rests on S04, a pending picture (keysPendingWords)"
+    },
+    {
+      "id": "SP8",
+      "point": "The treasury: a gold scorpion jewel is what is taken; the wall is carved and painted relief that the brush clears; the chest starts shut and is pried open.",
+      "from": "the manager's ruling (Dec 1, 2026); follows the outline (area 4a); rests on S05, a pending picture (keysPendingWords)"
+    },
+    {
+      "id": "SP9",
+      "point": "The bridge: half-moon blades on pairs of chains, as the picture shows.",
+      "from": "the manager's ruling (Dec 1, 2026); rests on S06, a pending picture (keysPendingWords)"
+    },
+    {
+      "id": "SP10",
+      "point": "The door seal at the tomb front starts under sand and is brushed clear.",
+      "from": "the manager's ruling (Dec 1, 2026); follows the outline (area 2)"
+    },
+    {
+      "id": "SP11",
+      "point": "A dart hit sets the walker back to the top of the ramp. A fall from the bridge sets the walker back to the start of the bridge.",
+      "from": "the manager's ruling (Dec 1, 2026); follows the outline (How danger works)"
+    },
+    {
+      "id": "SP12",
+      "point": "The escape runs back through the gallery, the key room, the bridge, the hall of pillars, the ramp, the tomb front and the canyon, and ends at the canyon mouth, looking out over open sand to the camp lamp (S13b). The walk does not go on to the camp.",
+      "from": "the manager's ruling (Dec 1, 2026); follows the outline (area 9); reworded 11:54 PM MT to match the World Layout; the key room is named by the manager's ruling (Dec 2, 2026), as the escape path of world/layout.json has it; rests on S13b, a pending picture (keysPendingWords)"
+    },
+    {
+      "id": "SP13",
+      "point": "The look pick LOOK is not the target for its clean surfaces or for where its scorpion stands; S08 shows the aisle empty and S09, T-G, T-H show the scorpion (STATED in the Scene Round 1 brief).",
+      "from": "the manager's ruling (Dec 1, 2026); STATED in the Scene Round 1 brief; rests on S08, S09, T-G and T-H, pending pictures (keysPendingWords)"
+    },
+    {
+      "id": "SP14",
+      "point": "Fire: no fire inside the tomb burns before the walker lights it. The walker's torch is lit at the oil lamp on the camp's map table, not at the ramp brazier, which the walker lights. The two fire bowls on the far ledge of the bridge are fed by a stone oil gutter along the wall from a basin on the near ledge, so the crossing is lit as S06 shows it.",
+      "from": "the manager's ruling (Dec 1, 2026); on the World Layout, 11:14 PM MT; it changes one line of the outline, \"Light your torch at a brazier\"; rests on S06, a pending picture (keysPendingWords)"
+    },
+    {
+      "id": "SP15",
+      "point": "The sun disc rides in a canvas satchel on the walker's left hip until it is set in the door seal; it stays in the slab and goes down with it.",
+      "from": "the manager's ruling (Dec 1, 2026); made while the kit was written, about 11:16 PM MT, on a point the World Inventory left open"
+    },
+    {
+      "id": "SP16",
+      "point": "The pry bar comes free from the gears once the far door of the key room has lifted and locked open; the walker takes it back. Jamming the pry bar into the gears stops the ceiling and lifts both slabs, which lock open.",
+      "from": "the manager's ruling (Dec 1, 2026); made while the kit was written, about 11:16 PM MT: the outline needs the bar again at the sarcophagus lid; that both slabs lift and lock open is the manager's ruling (Dec 2, 2026)"
+    },
+    {
+      "id": "SP17",
+      "point": "\"Dark\" allows the light that comes through an opening world/layout.json gives (the roof hole of the hall of pillars, the doorway at the top of the ramp). Every fire starts unlit.",
+      "from": "the manager's ruling (Dec 1, 2026); on the World Layout, 11:14 PM MT, ruling 8 of its rulings file, read with the openings the layout gives"
+    },
+    {
+      "id": "SP18",
+      "point": "The gallery's sixteen torches are each lit by the walker's touch; none catches by itself.",
+      "from": "the manager's ruling (Dec 1, 2026); on the World Layout, 11:14 PM MT, ruling 9 of its rulings file"
+    },
+    {
+      "id": "SP19",
+      "point": "The far ledge of the bridge keeps the gilded surround, the sun disc and the two pillars of S06; the doorway stands open, with the key room's drop slab behind it. Only the shut gilded leaves are not built.",
+      "from": "the manager's ruling (Dec 1, 2026); on the World Layout, 11:14 PM MT, ruling 7 of its rulings file; rests on S06, a pending picture (keysPendingWords)"
+    },
+    {
+      "id": "layout",
+      "point": "Ruled with the World Layout and carried by world/layout.json: the ramp slopes 3.5 m down over 28 m; the key room is entered straight from the far ledge; the canyon is 20 m (12 m straight onto the court, one bend of 35 degrees, 8 m more to the mouth), 2.5 m wide, and the camp stands about 30 m out on open sand; the tomb front cannot be seen from the camp or from the mouth (cut off 2.58 m inside the mouth, MEASURED in plan); the far door of the hall of pillars is about 4 x 6 with two leaves that slide apart; the gallery is 8.8 wide, 6.5 high and 34.3 long with eight kings a side; the burial chamber is about 6.25 x 7.5 with a sarcophagus about 1.5 x 2.75 x 1.0, on one floor level; the scorpion waits in a dark end bay at the far end. Pictures S13 and S13b are the round 4 remakes; the camp stands as S01 and the layout have it, not as S13b draws it. The escape is run at 2.6 m/s. Nothing is shortened to fit the film. The layout is final as of its third pass (11:44 PM MT), sha256 b13ea3b00896bcd1a3a73e1f69b82854ac4328857955852946070d9155c170a8, with fourteen differences.",
+      "from": "the manager's ruling (Dec 1, 2026); the rulings on the World Layout"
+    }
+  ],
+  "world": {
+    "inventory": {
+      "path": "world/inventory.json",
+      "sha256": "53bbcc174196d2c7ab114cdcab0e50098744aca8314b6b51e99f62b05f21d5b2",
+      "what": "a copy of planning/Desert Tomb Expedition - World Inventory.json: every area, thing, creature, mechanism and material read from the pictures, with the views no picture shows"
+    },
+    "layout": {
+      "path": "world/layout.json",
+      "sha256": "b13ea3b00896bcd1a3a73e1f69b82854ac4328857955852946070d9155c170a8",
+      "what": "the plan of the whole route, final: sizes, positions, the walker's path, where a walker is set back to, and the camera of every scene picture",
+      "differences": 14
+    },
+    "stillOpen": [],
+    "stillOpenNote": "Empty. The World Layout is delivered and ruled (the manager's rulings, Dec 1, 2026); the rulings are in settled, and world/layout.json carries the numbers.",
+    "note": "world/ holds the planning data. It changes only by addendum (kit/addenda/). The World Layout is delivered and ruled. For a size or a place, world/layout.json wins over an ESTIMATED size read off a picture (settled, SP4) and over an ESTIMATED size in world/inventory.json. world.layout.differences is the number of lines under differences in world/layout.json. A line there that reads \"look target only for\" a thing means the picture is a target for the look of that thing, and not for where it stands or how large it is. A camera whose match is weak or fails is still the view's camera. A low view is a test view whose camera stands more than 1 m below the walker's eye, which is the floor plus walk.eyeHeightM. Its test still is judged by R1 only, and its unit also has <unit>.walker in views, the walker's still, judged by every other critic. Every other test view is judged by every critic, the raised ones included. No unit is passed on a still alone (the manager's call (Dec 2, 2026)). This project has no low view; burial.test is a raised view (the camera of S10 stands 3.1 m over the floor) and is judged by every critic. In world/layout.json a camera is keyed P and its picture's number (P01 for S01), LOOK for the look pick, and 13a and 13b for S13 and S13b."
+  },
+  "walk": {
+    "eyeHeightM": 1.65,
+    "bodyWidthM": 0.4,
+    "walkSpeedMps": 1.3,
+    "runSpeedMps": 2.6,
+    "stepLengthM": 0.7,
+    "turn": {
+      "desktop": "the mouse turns the view freely",
+      "headset": "snap",
+      "snapDegrees": 45,
+      "smoothDegreesPerSecond": 90,
+      "smoothNote": "smooth turning is an option the walker can switch on; snap is the default in a headset"
+    },
+    "move": {
+      "desktop": "mouse and keys",
+      "headset": "the toolkit's own movement, through WebXR"
+    },
+    "routeMinutesEstimate": 22,
+    "routeMinutesNote": "The outline's estimate of an unhurried first walk. STATED, not a measurement.",
+    "lengthWords": "Brandon, Dec 1, 2026, 2:58 PM MT: \"the whole thing should be put together in a three minute or less showcase video maybe with some cuts not like beginning to end obviously we would want a few more minutes of gameplay than that. I'd say maybe at least 10 or 15\"",
+    "measured": {
+      "wayInM": 240,
+      "wayInSeconds": 394,
+      "escapeM": 143,
+      "escapeSeconds": 120,
+      "wholeSeconds": 514,
+      "sideRoomM": 20.9,
+      "escapeRunSeconds": 65
+    },
+    "measuredNote": "What world/layout.json gives: lengths MEASURED from its path points, times at walkSpeedMps, with the layout maker's planned stops, which are choices and not measurements. wayInM is the camp to the burial chamber, with the treasury; without it the way in is 219 m. sideRoomM is the treasury's part of wayInM. wayInSeconds is 184 s of walking and 210 s of planned stops. escapeM is the escape, the burial chamber to the canyon mouth: 143 is the layout's own rounded figure, and its row gives 142.5 m; escapeSeconds is 110 s at walkSpeedMps and 10 s of planned stops; escapeRunSeconds is the same escape at runSpeedMps, 55 s of running and the same stops. wholeSeconds (8:34) is wayInSeconds and escapeSeconds together, 382 m, with the treasury in; with the escape run it is 459 s (7:39). These are the path walked without stopping to look: the shortest a full pass can be, not how long a visit is. The numbers are copied here to be read; world/layout.json and its planning notes carry them.",
+    "minPlayMinutes": 10,
+    "minPlayMinutesNote": "The floor set by his words of Dec 1, 2026, 2:58 PM MT: \"at least 10 or 15\" (lengthWords). The performer's whole unhurried play of the route, every stop and the treasury included, runs at least minPlayMinutes minutes. It is measured in Phase 2 on the blockout (the performer's first whole take, read from its input list; npm run walk reports the length) and again in Phase 6. If it runs short the builder shortens nothing and pads nothing: one FOR THE MANAGER: line. A short play holds no gate: the phase's other checks decide whether the phase is done, the build goes on, and the manager answers by addendum. The film is cut from that play (film.maxSeconds); nothing in the world is shortened to fit the film. The manager's call (Dec 1, 2026), resting on lengthWords.",
+    "note": "The planner's starting numbers (Dec 1, 2026). eyeHeightM is the number world/layout.json carries; in a headset the walker's own height is used. bodyWidthM is the width of the upright shape under the walker's head, from the floor to the head: walls and solid things stop it, and it is what a dart, a blade, a creature's strike or a falling piece touches when a file says a thing touches, hits or lands on the walker. The sand and the spiked ceiling go by the eyes, not by this shape. It stays narrower than every gap the route asks the walker through. It is the manager's starting number (Dec 2, 2026). runSpeedMps is for the escape, where the floor is dry, and is the number world/layout.json carries (totals_note). stepLengthM is the ground covered between two footstep sounds. Comfort on a real headset is UNKNOWN and is the Quest stage's work. The builder may tune them, each change logged."
+  },
+  "danger": {
+    "words": [
+      "Brandon, Dec 1, 2026, 3:23 PM MT: \"like bone lab has some really awesome stuff for like walking a bridge and having to like dodge like axis swinging from the ceiling and stuff I would definitely want that vibe\"",
+      "Brandon, Dec 1, 2026, 3:23 PM MT: \"it doesn't have to be everywhere it's not a video game. It's like an actual experience. Could be just one or two offs.\""
+    ],
+    "healthBar": false,
+    "score": false,
+    "gameOver": false,
+    "setBack": "start of the obstacle",
+    "flashSeconds": 0.5,
+    "causes": [
+      {
+        "what": "a dart",
+        "unit": "ramp",
+        "setBackTo": "the top of the ramp, on the threshold",
+        "from": "world/layout.json",
+        "cue": "U03"
+      },
+      {
+        "what": "a blade on the bridge",
+        "unit": "bridge",
+        "setBackTo": "the near ledge of the bridge",
+        "from": "world/layout.json",
+        "cue": "U03"
+      },
+      {
+        "what": "a fall from the bridge",
+        "unit": "bridge",
+        "setBackTo": "the near ledge of the bridge",
+        "from": "world/layout.json",
+        "cue": "U05"
+      },
+      {
+        "what": "the spiked ceiling",
+        "unit": "keyroom",
+        "setBackTo": "the key room door, on the far ledge side",
+        "from": "world/layout.json",
+        "cue": "U04"
+      },
+      {
+        "what": "the scorpion's strike",
+        "unit": "scorpion",
+        "setBackTo": "the gallery door from the key room",
+        "from": "world/layout.json",
+        "cue": "U03"
+      },
+      {
+        "what": "the rising sand in the escape: the burial chamber",
+        "unit": "escape",
+        "setBackTo": "[-1.312, -3.0, -111.125], beside the sarcophagus where the mask was lifted, mask in hand; the collapse starts again from the first shudder",
+        "from": "the manager's ruling (Dec 2, 2026), read from the escape path and the doors of world/layout.json",
+        "cue": "U04"
+      },
+      {
+        "what": "the rising sand in the escape: the gallery",
+        "unit": "escape",
+        "setBackTo": "[0, -3.5, -104.5], the doorway from the burial chamber",
+        "from": "the manager's ruling (Dec 2, 2026), read from the escape path and the doors of world/layout.json",
+        "cue": "U04"
+      },
+      {
+        "what": "the rising sand in the escape: the key room",
+        "unit": "escape",
+        "setBackTo": "[0, -3.5, -70.0], its far door on the gallery side",
+        "from": "the manager's ruling (Dec 2, 2026), read from the escape path and the doors of world/layout.json",
+        "cue": "U04"
+      },
+      {
+        "what": "the rising sand in the escape: the bridge room",
+        "unit": "escape",
+        "setBackTo": "[0, -3.5, -65.0], the doorway on the far ledge, with the bridge whole again",
+        "from": "the manager's ruling (Dec 2, 2026), read from the escape path and the doors of world/layout.json",
+        "cue": "U04"
+      },
+      {
+        "what": "the rising sand in the escape: the hall of pillars",
+        "unit": "escape",
+        "setBackTo": "[0, -3.5, -53.0], its far door",
+        "from": "the manager's ruling (Dec 2, 2026), read from the escape path and the doors of world/layout.json",
+        "cue": "U04"
+      },
+      {
+        "what": "the rising sand in the escape: the ramp",
+        "unit": "escape",
+        "setBackTo": "[0, -3.5, -28.0], its foot",
+        "from": "the manager's ruling (Dec 2, 2026), read from the escape path and the doors of world/layout.json",
+        "cue": "U04"
+      },
+      {
+        "what": "the bridge breaking away under a walker who stops or turns back on it in the escape",
+        "unit": "escape",
+        "setBackTo": "[0, -3.5, -65.0], the doorway on the far ledge, with the bridge whole again",
+        "from": "the manager's ruling (Dec 2, 2026), read from the escape path and the doors of world/layout.json",
+        "cue": "U05"
+      }
+    ],
+    "returnCue": "U06",
+    "cueNote": "cue is the id of the set-back sound in sound/cues.json; returnCue is the sound of the return.",
+    "note": "No health bar, no score, no game over (settled, SP2). Whatever gets the walker, the picture flashes for flashSeconds and the walker is set back to the start of that one obstacle. setBackTo in causes is the place in the words of its from; where from is world/layout.json, the layout carries the point. In world/layout.json the places are under obstacle_start in the area of each obstacle. It gives area 9 no obstacle_start: the points of the escape's causes are read from the layout's escape path and its doors, and each is written in setBackTo with its words. The spiked ceiling gets the walker when the spike tips reach his eyes: 0.75 m of travel for a walker standing at walk.eyeHeightM; in a headset the eyes are where the head really is. The builder sets how fast the ceiling comes down and logs it; the planning number is about 20 s from the key lifted to the catch for a standing walker. After a ceiling set-back the room is as the walker first found it: both slabs up, the ceiling at rest, the key back on the pedestal, the gears free. Wall torches he lit stay lit. The pry bar is back on his belt loop. The trap starts when the key is taken again. This is the one case where a thing taken does not stay taken. Each room of the escape is one obstacle with one point: the door the walker comes into it by on the way out, and in the burial chamber the sarcophagus. The sand gets the walker when it closes over his eyes. It gains on a walker who stops or turns back; a walker who keeps moving toward the way out is never caught, however slowly he goes. A standing walker has about 20 s in any room: a planning number, and the builder sets the rise for each room and logs it. After a set-back the room's sand starts again from where it stood when he came into the room. A set-back in the escape puts that room back as it stood when the walker came into it on the way out: its sand at that level, and what falls or breaks there standing again, to fall again as he goes; in the bridge room the bridge whole, the four blades hanging again and falling into the shaft again before he reaches each. Rooms behind him stay as they are, and what he did on the way in stays done. His set-back point is that of the room furthest toward the way out that he has come into: it is set as he passes that room's doorway going out, it never moves back, and where he stands when he is caught does not change it. After any set-back in the escape the mask is in his hand. This is not a race against a clock (his words of Dec 1, 2026, 3:23 PM MT: \"it's not a video game. It's like an actual experience.\"). In the key room both doors stand open and the ceiling slab stays where it stopped; the sand can catch the walker there as in any room. The bridge room is the one room where sand cannot rise under the walker on the span. The four blades fall into the shaft before the walker reaches each; the builder sets when, and logs it; no blade strikes in the escape. The span breaks away piece by piece from the far-ledge end, behind the walker as he crosses; what gets a walker who stops or turns back on it is the stone going from under him, a fall. On either ledge the sand catches as in any room. Nothing that falls in the escape lands on the walker: not a king, a column, a ceiling block or a blade. The builder picks which columns of the hall come down and where each thing lands, keeps the aisle passable, and logs it. Kings fall across the aisle as S12 shows, and the way round them stays open. The tomb front follows the walker, not a clock: it falls in and chokes the doorway as he gets out, and it never shuts him in. Outside the doorway nothing catches the walker. The rules of the ceiling and of the escape are the manager's ruling (Dec 2, 2026). flashSeconds is the planner's starting number (Dec 1, 2026); the builder may tune it, logged. What happens to the escape's obstacles when the walker is set back is in kit/02-SUBJECT.md, How danger works."
+  },
+  "hands": {
+    "items": {
+      "torch": {
+        "name": "torch",
+        "picture": "T-A",
+        "hand": "other",
+        "foundAt": "the dig camp, unlit, in the open crate; lit at the oil lamp on the camp's map table (settled, SP14)",
+        "ridesAt": "an iron holder: at least one in every inside room, one at the door seal and one at the sarcophagus; the builder places them. A torch set in one stays lit and lights from there; it has no place on the walker",
+        "mustCarry": true,
+        "use": "lights the way for a few metres; lights wall torches, braziers and oil channels; held low to spot the raised stone; fire drives the scorpion back"
+      },
+      "prybar": {
+        "name": "pry bar",
+        "picture": "T-B",
+        "hand": "main",
+        "foundAt": "the dig camp, in the open crate",
+        "ridesAt": "the loop on the belt",
+        "mustCarry": true,
+        "use": "opens crates and chests, presses the trap stone, jams the ceiling gears, levers stone; the weapon against the scorpion. Jamming it into the gears stops the ceiling and lifts both slabs of the key room, which lock open; then it comes free and the walker takes it back (settled, SP16)"
+      },
+      "disc": {
+        "name": "sun disc",
+        "picture": "T-C",
+        "hand": "both",
+        "foundAt": "the dig camp, in the open crate",
+        "ridesAt": "a canvas satchel on the walker's left hip, until it is set in the door seal; it stays in the slab and goes down with it (settled, SP15)",
+        "mustCarry": true,
+        "use": "fitted into the door seal of the tomb front and turned; the slab grinds down into the floor"
+      },
+      "brush": {
+        "name": "brush",
+        "picture": "none",
+        "hand": "either",
+        "foundAt": "on the walker's belt from the start",
+        "ridesAt": "the belt",
+        "mustCarry": false,
+        "use": "clears sand off the door seal and dust off the treasury wall"
+      },
+      "key": {
+        "name": "key",
+        "picture": "S07",
+        "hand": "either",
+        "foundAt": "the key room, on the pedestal",
+        "ridesAt": "the canvas satchel on the left hip, empty since the sun disc was set in the door seal",
+        "mustCarry": false,
+        "use": "taking it starts the spiked ceiling; it is taken out of the satchel at the lock at the foot of the sarcophagus and turns in it"
+      },
+      "mask": {
+        "name": "gold burial mask",
+        "picture": "T-F",
+        "hand": "main",
+        "foundAt": "the burial chamber, on the body in the sarcophagus",
+        "ridesAt": "none: carried in the main hand to the end",
+        "mustCarry": false,
+        "use": "lifting it starts the collapse; it is in the walker's hand under the stars"
+      }
+    },
+    "bothHandsFree": "For the moments both hands are wanted, such as turning the sun disc or pushing the sarcophagus lid, the pry bar hangs in its belt loop and the torch stands in an iron holder: at least one in every inside room, one at the door seal and one at the sarcophagus; the builder places them, and logs each one in kit/PROGRESS.md under Decisions made by the Builder (the manager's call (Dec 2, 2026)). The sun disc rides in the satchel from the camp to the door seal (settled, SP15); the key rides in the same satchel from the key room to the lock of the sarcophagus, so both hands are free for the pry bar and the torch through the gallery. A lit torch never rides on the walker.",
+    "look": "What the walker's own hands and arms look like is not settled by any picture. The planner's call (Dec 1, 2026): plain bare hands in the look of the pictures' period, no gloves unless a picture shows them, pending Brandon's eye at Review stop 1.",
+    "note": "hand: main is the walker's stronger hand, other is the one left. Which hand holds what, and where each thing rides when it is not held, follow the outline (In your hands); a thing with ridesAt none is the planner's call (Dec 1, 2026). The torch's holders, where the key rides and the mask's hand are the manager's calls (Dec 2, 2026). picture names the pending picture of the thing. Grips and how the hands move: kit/03-METHOD.md, The hands and the tools."
+  },
+  "messages": {
+    "words": "Brandon, Dec 1, 2026, 6:26 PM MT: \"would be cool if we got like messages at the beginning, telling you to pick up your stuff from the camp, for example like your crowbar in your light and then if you drop them on the ground, you have like an onscreen thing that says to pick them up I'll be good for user experience\"",
+    "wordsReading": "His own words for the tools were \"crowbar\" and \"light\"; the kit uses the outline's names. Everything in this block beyond his words is the planner's call (Dec 1, 2026).",
+    "items": [
+      {
+        "thing": "torch",
+        "take": "Take the torch.",
+        "where": "beside the torch in the open crate, at the dig camp",
+        "dropped": "Pick up your torch.",
+        "leftBehind": "Your torch is still at the camp.",
+        "returnsTo": "the walker's hand: the hand that held it, or the other if that one is full; lit if it was lit"
+      },
+      {
+        "thing": "prybar",
+        "take": "Take the pry bar.",
+        "where": "beside the pry bar in the open crate, at the dig camp",
+        "dropped": "Pick up your pry bar.",
+        "leftBehind": "Your pry bar is still at the camp.",
+        "returnsTo": "the loop on the belt"
+      },
+      {
+        "thing": "disc",
+        "take": "Take the sun disc.",
+        "where": "beside the sun disc in the open crate, at the dig camp",
+        "dropped": "Pick up your sun disc.",
+        "leftBehind": "Your sun disc is still at the camp.",
+        "returnsTo": "the satchel on the left hip"
+      }
+    ],
+    "wayForward": "The sun disc will not turn in the door seal until the walker has the torch, the pry bar and the sun disc.",
+    "neededLater": [
+      {
+        "thing": "key",
+        "dropped": "Pick up the key.",
+        "returnsTo": "the satchel on the left hip"
+      },
+      {
+        "thing": "mask",
+        "dropped": "Pick up the mask.",
+        "returnsTo": "the walker's hand: the hand that held it, or the other if that one is full"
+      },
+      {
+        "thing": "brush",
+        "dropped": "Pick up your brush.",
+        "returnsTo": "the belt"
+      }
+    ],
+    "neededLaterNote": "Things the walker needs that are found on the way get no start message. If one is dropped it gets the dropped message, and if it cannot be reached it is back at its returnsTo after returnSeconds, with no message. The mask has no place to ride and comes back to the walker's hand: it is carried only in the escape, where nobody is asked to stop for it. A thing that comes back to a hand (the mask; the torch, in items) takes the hand that held it, or the other if that one is full; if both are full, what the first hand holds goes to its own returnsTo, or is let fall if it has none. It stays in the hand, with no grip asked of the walker, until that hand next closes and opens. After any set-back in the escape the mask is in the walker's hand. The brush is listed here too: it is on the walker's belt from the start, so it has no start message, and it is treated the same way. The planner's call (Dec 1, 2026); returnsTo is the manager's call (Dec 2, 2026), and so is the brush's entry.",
+    "noMessage": [
+      "the map",
+      "jars",
+      "coins",
+      "the gold scorpion jewel"
+    ],
+    "dropSeconds": 3,
+    "dropFarM": 4,
+    "returnSeconds": 8,
+    "readDistanceM": 1.5,
+    "unreachable": "down the shaft under the blade bridge, behind a shut door or a dropped slab, under the sand of the escape",
+    "fixedToScreen": false,
+    "floats": "in the world near the thing, turned to the walker, sized to read at readDistanceM",
+    "look": "floating words, warm white, soft shadow, no panel",
+    "lookNote": "Plain serif letters in warm white with a soft dark shadow behind them, and nothing else: no panel, box, tag, card, underline, arrow, glow or icon. The letter size is set by a reading test in the build (Phase 2) at readDistanceM, not by the study picture. A line never lies across another thing the walker must take: where two things are close, the line moves to the free side of its own thing. The manager's pick from the design study (Dec 1, 2026). It was shown to Brandon at 11:50 PM MT (the floating-words picture of the pick-up messages, Desert DS Message 2D). Brandon, Dec 1, 2026, 11:51 PM MT: \"These look great!\" That answer covers what he had just been sent and nothing more: it settles no number and does not lift the hold. His eye can still change the look. If he picks another look, the manager changes look by a config edit before a build starts, by addendum after one starts.",
+    "lookFallback": "the same letters with a stronger shadow, never a card",
+    "lookStudy": "references/drafts/design-studies/Desert Tomb Expedition - DS Message 2D Floating Lettering - 2720x1530.png",
+    "sound": "none",
+    "soundNote": "A message makes no sound: with floating words nothing in the world makes one. Cues U01 and U02 stay in sound/cues.json and are not bought while look is floating words; their credits stay unspent.",
+    "inFilm": "the first message is shown once, in moment 1; Brandon sees it in the rough cut",
+    "language": "English",
+    "note": "At the start one message (take) floats beside each thing in items, and goes when its thing is picked up. A walker who reaches the shut way forward without one sees its leftBehind words. A thing left on the ground for dropSeconds gets its dropped words above it until it is picked up; if the walker goes more than dropFarM away, the same words show once at reading distance, in the direction of the thing, then fade. A thing that cannot be reached (down the shaft under the blade bridge, behind a shut door or a dropped slab, under the sand of the escape) is back at returnsTo after returnSeconds, with no message, so nobody is stuck. A thing cannot be reached when it rests where the walker's hand cannot get to it from the floor he is allowed on; the places named are the known ones, not the whole rule. In the escape a thing that has gone under the rising sand counts as out of reach whatever the depth: nobody is asked to stop and feel for it. Things in noMessage get no message. Never fixed to the screen. STATED (Plan Inputs): words fixed to the screen are uncomfortable to read in a headset; to be tested in the build, Phase 2. dropSeconds, dropFarM, returnSeconds and readDistanceM are the planner's starting numbers (Dec 1, 2026); the builder may tune them, each change logged. Full text: kit/02-SUBJECT.md, The pick-up messages."
+  },
+  "creatures": {
+    "scorpion": {
+      "name": "the giant scorpion",
+      "unit": "scorpion",
+      "area": "7",
+      "pictures": [
+        "S09",
+        "T-G",
+        "T-H"
+      ],
+      "howMany": 1,
+      "size": "body STATED about 3 m long (World Inventory); world/layout.json wins",
+      "does": [
+        "comes out of the dark end bay when the torch on right pillar 7 is lit or the walker passes it (z -94.85), whichever comes first",
+        "walks on eight legs and spreads both claws",
+        "lifts its tail before each strike",
+        "strikes with the tail",
+        "backs away from fire",
+        "falls after the last hit"
+      ],
+      "foughtWith": "the pry bar",
+      "hitsToFall": "three or four",
+      "ifItGetsTheWalker": "the picture flashes and the walker is set back to the gallery door from the key room ([0, -3.5, -70.2] in world/layout.json). The scorpion is whole again, back in the dark end bay, and comes out when the walker next passes z -94.85. Hits landed before do not count. Torches he lit stay lit. The fight is at the layout's point, [0, -3.5, -96.0]",
+      "never": [
+        "shows a health bar or a number",
+        "ends the experience",
+        "glows anywhere on its body",
+        "comes back in the escape (the outline's own answer to its open choice of a second scorpion stands until Brandon says otherwise)",
+        "makes a sound a real animal's body does not make: no roar, no scream"
+      ]
+    },
+    "small": [
+      {
+        "name": "small scorpions",
+        "area": "4a, and every area inside",
+        "does": "sit still until the light comes, then scatter away from the walker's light"
+      },
+      {
+        "name": "scarabs",
+        "area": "4a, 8",
+        "does": "in the treasury and the burial chamber (cue C02), real size, dark and shining, a few at a time; they sit still until the light reaches them, then run for cracks and under things, and never go onto the walker. How many, where and when are the builder's, logged"
+      }
+    ],
+    "note": "From the outline and the World Inventory. hitsToFall is the outline's own \"three or four good hits\": the count for a fight is drawn from the seed. The small creatures have no unit of their own; each is judged in the unit of its area. The scarabs are the builder's to place, as their does says (the manager's call (Dec 2, 2026)). A cue named in does is its id in sound/cues.json. What a creature does after a set-back is the manager's ruling (Dec 2, 2026). How the creatures move: kit/03-METHOD.md, The creatures. A size is ESTIMATED or STATED as marked and gives way to world/layout.json (settled, SP4)."
+  },
+  "performer": {
+    "words": "Brandon, Dec 1, 2026, 6:26 PM MT: \"the actual showcase video it's going to be created with AI not me so we need to really work on that so it looks like an actual human is doing stuff and not a robot. That's probably gonna take some trial and error, which is totally fine. Just wanted to point that out now and buy more human like I don't mean it just makes a bunch of noticeable mistakes. It needs to feel fluent smooth with style.\"",
+    "what": "The film is cut from a written performance for the head and both hands, played through the real world in capture, not from a camera path.",
+    "moves": [
+      "eyes and head lead before the body turns",
+      "turns ease in and out",
+      "a small rise and fall with each step",
+      "pauses to look at things",
+      "hands reach in curves and settle",
+      "weight shows when lifting"
+    ],
+    "neverDoes": "fake stumbles or fumbles",
+    "motionTest": "one short clip of walking, looking and picking something up, repeated until Brandon says it feels human",
+    "holds": "The full film is not recorded before Brandon has said so at Review stop 1.",
+    "rounds": "UNKNOWN",
+    "filmShows": "the nine moments in order, cut, not beginning to end",
+    "filmShowsWords": "Brandon, Dec 1, 2026, 2:58 PM MT: \"the whole thing should be put together in a three minute or less showcase video maybe with some cuts not like beginning to end obviously we would want a few more minutes of gameplay than that. I'd say maybe at least 10 or 15\"",
+    "firstMessage": "The first pick-up message is shown once, in moment 1. Brandon sees it in the rough cut.",
+    "note": "The rules beyond his words are the manager's reading of them (Plan Inputs, Dec 1, 2026). How it is written and recorded: kit/03-METHOD.md, The performer."
+  },
+  "method": {
+    "scenery": "baseline",
+    "sceneryNote": "baseline: rooms and props modelled by headless Blender scripts from world/layout.json and the pictures. It changes only when the manager switches on splat scenery by addendum (kit/addenda/), after Brandon's own sign-up and spend for World Labs, and after Phase 3 has made the look-sample unit both ways and the manager has picked by the score. The addendum records the paid call that made each splat file. The addendum names the service and quotes the terms for what it makes. A service whose terms limit where its outputs may be shown or used is not switched on unless Brandon has decided it in his own words, with the limit put to him in the terms' own words.",
+    "heroMeshes": "script",
+    "heroMeshesNote": "script: hero things are sculpted by script from their sheets, with generated surface maps. It changes only when the manager switches on a paid picture-to-model service by addendum (kit/addenda/), after Brandon's own sign-up and spend. The addendum names the service and quotes the licence of its outputs. A service whose licence limits where its outputs may be shown or used is not switched on unless Brandon has decided it in his own words, with the limit put to him in the licence's own words. No part of the build rests on such a service: the script route carries no such limit. Never for the walker's hands.",
+    "baseline": [
+      "Rooms and props modelled by headless Blender scripts from world/layout.json and the pictures.",
+      "Light path-traced once and kept per lamp or fire, so a room can be lit one fire at a time.",
+      "Dim, pooled light and dirty, worn, uneven surfaces.",
+      "Surfaces from generated and photographed data (textures, height, normal maps), not shapes written in code.",
+      "The frame-stepped capture of the emulated headset view, the fixed clock, the grip method, the every-tick check."
+    ],
+    "unknowns": [
+      {
+        "unknown": "Large organic places at a score of 7 or more",
+        "method": "Baseline, with sculpted detail baked to maps and scattered pieces (roots, vines, rubble, sand) placed by seed",
+        "earlyTest": "Phase 3, the look-sample unit",
+        "fallback": "Narrower views: more fog, dark and depth of field where the picture allows it; fewer, better pieces"
+      },
+      {
+        "unknown": "Scenery made from the pictures as splats (an addition, off by default)",
+        "method": "A picture is turned into a splat room by World Labs and drawn with Spark beside the meshes",
+        "earlyTest": "Only if Brandon gives a key: his sign-up and his spend, asked once by the manager. Then Phase 3 makes the look-sample unit both ways and the manager picks by the score",
+        "fallback": "The baseline. At $0 the baseline is the method. The build never signs up and never spends"
+      },
+      {
+        "unknown": "Hero things (the kings, the mask, the scorpion)",
+        "method": "Sculpted by script from their sheets, with generated surface maps",
+        "earlyTest": "Phase 3, one hero thing in the look-sample unit",
+        "fallback": "A paid picture-to-model service is Brandon's spend, asked once by the manager, and is switched on only as heroMeshesNote has it; without it the script route stands, with tighter framing"
+      },
+      {
+        "unknown": "A carried light over baked rooms",
+        "method": "Baked light per fixed fire, plus a real-time light on the torch that lights surfaces through their normal maps",
+        "earlyTest": "Phase 3, the look-sample unit in its dark state",
+        "fallback": "The carried light as a real-time pool with no shadows, and one extra baked set \"torch near\" per zone"
+      },
+      {
+        "unknown": "Fire, gold and dust",
+        "method": "Fire as light first; gold with real reflections of the lit room; dust in the light shafts",
+        "earlyTest": "Phase 3 (the gallery has all three)",
+        "fallback": "Reflections from a capture of the room, re-made when a fire is lit"
+      },
+      {
+        "unknown": "Creatures that move like animals",
+        "method": "Rigged by script; gait driven by the ground and the target, not a fixed loop",
+        "earlyTest": "Phase 2, a grey creature walking the route; Phase 3 with its surface",
+        "fallback": "Shorter looks at it: partly hidden, in shadow, in water"
+      },
+      {
+        "unknown": "Rooms that break, flood and fill",
+        "method": "Pieces pre-broken by script, stepped on the fixed clock; rising water or sand as a moving surface with spray and dust",
+        "earlyTest": "Phase 4, on the escape unit's blockout",
+        "fallback": "Fewer, larger pieces and more dust; cut away in the film"
+      },
+      {
+        "unknown": "A film that looks human-played",
+        "method": "The performer (performer)",
+        "earlyTest": "Phase 2 clip on stand-ins, Phase 3 clip in the look sample, judged by Brandon at Review stop 1",
+        "fallback": "Shorter shots cut on action, each showing one clean movement"
+      },
+      {
+        "unknown": "Pick-up messages in a headset",
+        "method": "Words that float in the world near the thing (messages.look)",
+        "earlyTest": "Phase 2",
+        "fallback": "The same letters with a stronger shadow, never a card (messages.lookFallback)"
+      },
+      {
+        "unknown": "A real headset",
+        "method": "Not in this plan. The emulator is never reported as a headset",
+        "earlyTest": "none",
+        "fallback": "The Quest stage"
+      }
+    ],
+    "creatureChecks": {
+      "footSlideMaxMm": 1,
+      "legReachMissMaxMm": 1,
+      "jointPastLimitMaxDegrees": 0,
+      "throughFloorOrBodyMaxMm": 1,
+      "sameFrameDraws": 3,
+      "note": "Measured at every tick of every action in creatures: a planted foot may not slide more than footSlideMaxMm; a foot may not miss its step by more than legReachMissMaxMm; no joint goes past its limit; no part goes more than throughFloorOrBodyMaxMm into the floor, a wall or the creature's own body; the same frame drawn sameFrameDraws times is byte-identical. the planner's call (Dec 1, 2026): starting numbers, set beside the planning test (largest foot slide under 0.001 mm on a grey rig, MEASURED Dec 1, 2026). Full text: kit/03-METHOD.md, The creatures."
+    },
+    "spark": {
+      "package": "@sparkjsdev/spark",
+      "version": "2.4.0",
+      "note": "added only if splat scenery is switched on"
+    },
+    "measured": [
+      "MEASURED in planning (spikes/splat-software-render): a splat frame drawn in software takes 6.25 s at 1920x1080 with 500,000 splats, 20.83 s with 2,000,000, and 26.60 s at 3840x2160 with 2,000,000.",
+      "MEASURED in planning (spikes/spark-on-iwsdk): Spark draws correctly inside an IWSDK 1.1.0 app on a flat screen and in the headset emulator. UNKNOWN: the multiview path a real Quest uses.",
+      "MEASURED in planning (spikes/spark-on-iwsdk): with the toolkit's movement on and no floor mesh the walker fell 2,691 m in two minutes; the main script with Spark in it is 9.4 MB against repo.hostedFileMaxMb.",
+      "MEASURED in planning (spikes/torch-on-splats): a carried light on splats gives a warm pool with no shadows.",
+      "MEASURED in planning (spikes/water-on-splats), by the tester's own eye: water on splats scored 7 (waist-deep from above), 7 (under the surface), 6, 5, 4.",
+      "MEASURED in planning (spikes/hero-mesh-test): the free picture-to-model route gave a bare shape scored 3 of 10.",
+      "MEASURED in planning (spikes/creature-motion, Dec 1, 2026), by the tester's own eye from frames: a first rig written in code, grey shapes, no surface, scored 5.6 of 10 for the scorpion and 5.3 for the spider; no action reached 7; the largest foot slide was under 0.001 mm.",
+      "STATED by Spark's makers: \"Quest 3: 1 million splats or less\" (https://sparkjs.dev/docs/performance/).",
+      "STATED by the Metal Cabin test, the studio's last headset build: 4 to 7 seconds a frame at 1920x1080 in software, 988,520 triangles and 254 draw calls in the headset view, score 6, never run on a real headset."
+    ],
+    "note": "scenery and heroMeshes are switches only the manager changes, by addendum. Every unknown has its method, its early test with the phase, and its named fallback; whether a fallback is taken is the manager's to decide. The numbers under measured are records from planning, not settings. Full text: kit/03-METHOD.md, The parts register and fallback chain."
+  },
+  "look": {
+    "file": "config/look.json",
+    "target": "LOOK",
+    "words": "Brandon, Dec 1, 2026, 4:34 PM MT: \"remember what we're really doing here is making a visual showcase. The end product should be so visually appealing that a user is just shocked that it's possible that this was made with AI.\"",
+    "lightGroups": [
+      "sun",
+      "sky",
+      "openings",
+      "fires",
+      "torch",
+      "night"
+    ],
+    "burnsOnArrival": [
+      {
+        "fire": "the oil lamp on the camp's map table",
+        "unit": "camp",
+        "group": "fires",
+        "from": "world/layout.json (state: burning on arrival)",
+        "note": "The one fire that burns before the walker lights anything (settled, SP14 and SP17). Every other fire in fires starts unlit."
+      }
+    ],
+    "note": "config/look.json is the one data file with the look's numbers (strength and colour of each light group, exposure, tone curve, grade, fog and dust amounts). The quality team owns it and tunes it by measuring patches of frames against the same patches of the key LOOK; every change is logged. sun is the direct low sun outside. sky is the open sky's soft light outside. openings is daylight that comes in through a roof hole or doorway world/layout.json gives. What an opening lets in follows the hour (the manager's call (Dec 2, 2026)): on the way in it is the day's last light, group openings; in the escape it is night, and the sun shaft of the hall of pillars and the mirror beam are gone. fires are the fixed fires in the world, each on its own, so a room can be lit one fire at a time: lit by the walker, except the camp's oil lamp, which burns on arrival and is the only one that does (burnsOnArrival). torch is the walker's carried light. night is the light of the night in the escape: outside, a moon high overhead, out of frame in both S13 and S13b, with the stars as its soft light; inside, the moon's light through an opening world/layout.json gives, the roof hole of the hall of pillars and the doorway at the top of the ramp. The moon is the thing the pale cool light on the fallen front and on the open sand comes from (the manager's call (Dec 1, 2026)). Inside, the roof hole lets in a pale cool shaft of moonlight, nearly straight down, weak beside the fires, and the doorway at the top of the ramp gives only pale cool light at the threshold (the manager's call (Dec 2, 2026)). The names of the light groups are fixed, and are the same here and in kit/04-LOOK.md, 3. The light. There is no fill group: a place is lit only by the sky or by a thing in it."
+  },
+  "clock": {
+    "tickHz": 60,
+    "physicsSubsteps": 2,
+    "captureFps": 30,
+    "maxCatchUpTicks": 4,
+    "note": "The fixed clock the world is stepped on; not the quality clock, which is kit/CLOCK.json. Rule checked at startup: tickHz divides evenly by captureFps, so every drawn frame lands on a whole tick. maxCatchUpTicks is for live use only: at most that many ticks are stepped for one drawn frame, so a slow machine runs slow and never skips. In capture and in tests the program steps the clock; nothing waits on wall time (kit/05-ARCHITECTURE.md, Determinism). The planner's numbers (Dec 1, 2026), the same as the VR Poker kit's."
+  },
+  "formats": {
+    "preview": {
+      "width": 1280,
+      "height": 720,
+      "fps": 30
+    },
+    "sceneStill": {
+      "width": 2720,
+      "height": 1530
+    },
+    "captureFovDegrees": 70,
+    "final": "film.finalResolution",
+    "note": "Preview videos, status clips and judged clips are made at preview (tiers.note says at which tier a judged clip is drawn). A judged still is made at the size of the picture it sits beside, read from that picture's file; a still with no picture beside it is made at sceneStill. sceneStill records the size of the scene pictures. Most are 2720x1530; S13 and S13b are 2752x1536. The final size comes from film.finalResolution and is asked before the final render. captureFovDegrees is how wide the view is, in degrees, in capture: the planner's call (Dec 1, 2026), the VR Poker kit's number. A judged still that sits beside a picture takes the field of view of that picture's camera in world/layout.json instead. In views, beside names the one picture a still sits next to and is never a list. A view whose beside is none stands at no picture's camera: its lookTargets lists the pictures the critics read for the look of the thing or place, not for the camera, and its still is made at sceneStill and at captureFovDegrees (the manager's call (Dec 2, 2026))."
+  },
+  "tiers": {
+    "rough": {
+      "samples": 1,
+      "what": "one sample, with the smaller set of assets: the same scene, materials and code as the film tier; the tier that runs live and in tests"
+    },
+    "preview": {
+      "samples": 4,
+      "what": "the film look at low cost: status stills, preview videos, and judged clips in working rounds"
+    },
+    "film": {
+      "samples": 16,
+      "what": "the full look: every judged still, the judged clips of the record round and the review stops, and the final render"
+    },
+    "note": "A tier changes how a thing is drawn, never what it is, where it is or what it does. Tiers for judging (the planner's call (Dec 1, 2026)): a judged still is always made at the film tier. A judged clip is made at the preview tier in working rounds, and at the film tier for the record round and for a clip shown at a review stop. The view whole.film is always made at the preview tier and at formats.preview. Full text: kit/07-QUALITY-BAR.md, Judged views. tiers.film is never lowered for speed."
+  },
+  "film": {
+    "words": "Brandon, Dec 1, 2026, 2:58 PM MT: \"the whole thing should be put together in a three minute or less showcase video maybe with some cuts not like beginning to end obviously we would want a few more minutes of gameplay than that. I'd say maybe at least 10 or 15\"",
+    "maxSeconds": 180,
+    "bodySeconds": 165,
+    "fps": 30,
+    "finalResolution": "<FILL (Brandon's words, with date): Ask before final render, 4K only, 1080p only, or Both. The manager recommended one 4K film on Dec 1, 2026.>",
+    "cuts": [
+      "With Prompt",
+      "Without Prompt"
+    ],
+    "moments": [
+      "The camp at sunset, tools picked up.",
+      "The canyon opens onto the tomb front and the slab grinds down.",
+      "Darts cross the corridor in torchlight.",
+      "Fire races around the hall of pillars.",
+      "The light beam jumps mirror to mirror.",
+      "The walk across the blade bridge.",
+      "Gold faces come out of the dark, then the scorpion.",
+      "The burial chamber blazes and the mask is lifted.",
+      "The run out, and the stars."
+    ],
+    "promptText": "asked at the rough cut",
+    "promptNote": "The exact prompt text typed at the start of the With Prompt cut is asked at the rough cut (Phase 1). It holds the With Prompt cut, and so BUILD COMPLETE; no other work waits for it. promptText reads \"asked at the rough cut\" until Brandon's text is put there by the manager's addendum, and his text is in when promptText no longer reads \"asked at the rough cut\": that is the test a program runs (the manager's call (Dec 2, 2026)).",
+    "hookSeconds": 3,
+    "timing": [
+      {
+        "id": "m1",
+        "seconds": 16,
+        "hit": "the torch catches at the camp's oil lamp"
+      },
+      {
+        "id": "m2",
+        "seconds": 18,
+        "hit": "the slab starts down"
+      },
+      {
+        "id": "m3",
+        "seconds": 12,
+        "hit": "the darts cross the corridor"
+      },
+      {
+        "id": "m4",
+        "seconds": 16,
+        "hit": "the oil catches and the fire starts to run"
+      },
+      {
+        "id": "m5",
+        "seconds": 14,
+        "hit": "the beam reaches the door seal"
+      },
+      {
+        "id": "m6",
+        "seconds": 18,
+        "hit": "a blade passes just behind the walker"
+      },
+      {
+        "id": "m7",
+        "seconds": 26,
+        "hit": "the scorpion comes out"
+      },
+      {
+        "id": "m8",
+        "seconds": 20,
+        "hit": "the oil catches and the chamber blazes"
+      },
+      {
+        "id": "m9",
+        "seconds": 19,
+        "hit": "the tomb front falls and seals"
+      },
+      {
+        "id": "ending",
+        "seconds": 6,
+        "hit": "none; the picture holds"
+      }
+    ],
+    "minShotSeconds": 2,
+    "cutToleranceFrames": 1,
+    "shutterDegrees": 180,
+    "loop": {
+      "minSeconds": 6,
+      "maxSeconds": 9,
+      "crops": [
+        "4:3",
+        "1:1"
+      ]
+    },
+    "note": "maxSeconds is his words (\"three minute or less\"): the longest the With Prompt cut may be, the prompt opening included. bodySeconds and fps are the planner's numbers (Dec 1, 2026): bodySeconds is the length of the film after the prompt opening, moments 1 to 9 and the ending, and so of the Without Prompt cut; fps equals clock.captureFps and formats.preview.fps. moments are the outline's nine moments for the film, word for word, in order; the film shows them cut, not beginning to end. timing holds the starting seconds of m1 to m9 and the ending, which add up to bodySeconds, and for each its hit: the event that lands on the music (kit/01-BRIEF.md, Timing). hookSeconds, timing, minShotSeconds, cutToleranceFrames, shutterDegrees and loop are the planner's call (Dec 1, 2026). shutterDegrees is the film shutter that sets the motion blur. loop is the portfolio looping video: its length range and the crops it must survive. The render host and the resolution are asked together before the final render, with the measured numbers."
+  },
+  "export": {
+    "pattern": "Desert Tomb Expedition - <What it is> - <Res>",
+    "files": {
+      "withPrompt": "Desert Tomb Expedition - With Prompt - <Res>.mp4",
+      "withoutPrompt": "Desert Tomb Expedition - Without Prompt - <Res>.mp4",
+      "portfolioLoop": "Desert Tomb Expedition - Portfolio Looping Video - <Res>.mp4",
+      "portfolioScreenshot": "Desert Tomb Expedition - Portfolio Screenshot - <Res>.png",
+      "portfolioVideo": "Desert Tomb Expedition - Portfolio Video - 1920x1080.mp4",
+      "preview": "Desert Tomb Expedition - Preview <NN> - <What> - 1280x720.mp4",
+      "previewRoughCut": "Desert Tomb Expedition - Preview <NN> - Rough Cut - 1280x720.mp4",
+      "previewBlockoutWalk": "Desert Tomb Expedition - Preview <NN> - Blockout Walk - 1280x720.mp4",
+      "previewMotionTest": "Desert Tomb Expedition - Preview <NN> - Human Motion Test - 1280x720.mp4",
+      "previewWholeFilm": "Desert Tomb Expedition - Preview <NN> - The Whole Film - 1280x720.mp4",
+      "unitStill": "Desert Tomb Expedition - <Unit> Beside Its Picture <NN> - <Res>.png",
+      "unitClip": "Desert Tomb Expedition - Preview <NN> - <Unit> - 1280x720.mp4",
+      "soundModelTest": "Desert Tomb Expedition - Sound Model Test <NN> - 1280x720.mp4",
+      "soundSampler": "Desert Tomb Expedition - Sound Sampler <NN> - <Group> - 1280x720.mp4",
+      "readme": "README.md",
+      "questNotes": "QUEST.md"
+    },
+    "portfolioButtons": {
+      "live": "Try it out",
+      "film": "How it's made"
+    },
+    "note": "Names follow house rules 11 to 15 (kit/shared/HOUSE-RULES.md). <Res> is the size, written as 1280x720; for the final files it is the size asked before the final render (film.finalResolution). <NN> is a two-digit number that never repeats for one kind of file. <Unit> is the unit's name. withPrompt and withoutPrompt are fixed by house rule 13; portfolioLoop, portfolioScreenshot and portfolioVideo by house rule 14. portfolioVideo is the separate 1080p film for the portfolio, made only if Brandon asks for both sizes, which is why its size is written out. preview follows the pattern of house rule 15. The rest are the planner's call (Dec 1, 2026), made on the same pattern."
+  },
+  "elevenlabs": {
+    "cap": "<FILL (Brandon's words, with date): the credit cap for this project. The manager proposed 15,000 on Dec 1, 2026.>",
+    "capWords": "Not set yet. When elevenlabs.cap is filled, the number alone goes there and Brandon's words with their date go here.",
+    "capNote": "The cap is the most credits this project may spend, and it exists only when Brandon has stated it. A proposal is not a cap. While cap holds no number, no paid call is made, not even a test (house rule 17): events are silent and everything that costs nothing is built. Quality is never trimmed to fit the cap: no fewer files, no shorter versions, no dropped sounds, no cheaper settings. If the list cannot be finished inside the limit, calls stop before the call that would pass it, and the build reports what is unmade and what it would cost. Before a build has started the manager fills cap by an edit to this file. Once a build has started, five keys change only by the manager's addendum, elevenlabs.cap, elevenlabs.capWords, elevenlabs.heldForNotes, elevenlabs.soundModel and elevenlabs.soundModelWords: a file in kit/addenda/ that quotes Brandon's own words with their date, committed together with the config change. The same addendum that sets the cap sets heldForNotes. npm run sound buys only once this file holds the number: row 1 of order (the model test) starts when cap is a number in this file; rows 2 and on start when soundModelWords no longer begins \"Not picked yet.\" (soundModelNote). A number or a pick typed in the build chat starts no buying: the builder logs his words with their time in kit/PROGRESS.md under Notes from Brandon, writes one FOR THE MANAGER: line, edits no config, buys nothing, and keeps building (kit/12-SOUND.md, 5. Spending). The manager's call (Dec 2, 2026).",
+    "heldForNotes": 2000,
+    "heldForNotesNote": "The credits kept back for Brandon's notes after Review stop 2: the manager's proposal in the Sound List (Dec 1, 2026), at a 15,000 cap. It is not Brandon's number. It is set with the cap: by the same edit that fills cap before a build has started, and by the same addendum once a build has started (capNote; the manager's call (Dec 2, 2026)). The limit for rows 1 to 5 of order is cap less heldForNotes; for row 7 it is cap.",
+    "words": [
+      "Brandon, Dec 1, 2026, 3:23 PM MT: \"we can spend tokens on 11 lab on both of these will need to set a budget, but the sounds have to be like real cold not like silly or when cool. This is like film type sound effects think Indiana Jones and so on we won't use 11 laps for any musical audio that will be handpicked by me royalty free\"",
+      "Brandon, Dec 1, 2026, 7:06 PM MT: \"environments like this I feel like audio is super important, walking through sand, walking through water, walking on a platform, fire burning, the sounds of the environment and wildlife and so on I feel like all these are super important.\"",
+      "Brandon, Dec 1, 2026, 7:06 PM MT: \"if we can pick up one a pot in the tomb and throw it it should have a breaking sound nothing just sound animated or fun. It's just sound realistic like a movie\""
+    ],
+    "direction": "The manager's, as the Sound List has it: film-grade, real, the weight of an adventure film; every sound made by a thing in the world and coming from where that thing is; nothing cartoonish, animated or fun; no arcade, game or interface sounds; no stingers, risers or whooshes; no generated music; no voice.",
+    "soundModel": "eleven_text_to_sound_v3",
+    "soundModelWords": "Not picked yet. When Brandon picks the model, its name goes in elevenlabs.soundModel and his words with their date go here, by the manager's addendum.",
+    "soundModelNote": "Proposed by the manager (Sound List, Dec 1, 2026). Brandon picks the model after hearing the model test, which goes to him in the first status after it is kept, from Phase 2 once cap holds a number. His pick comes before the first pass and is no part of Review stop 2. Only the model test is bought before his pick; every later row of order waits for it; no other work waits (kit/12-SOUND.md, 5. Spending). When he picks, the model's name goes in soundModel and his words with their date go in soundModelWords, by the manager's addendum (kit/addenda/), committed together with the config change (capNote; the manager's call (Dec 2, 2026)). soundModel holds the manager's proposal until then, so the pick is told by soundModelWords: rows 2 and on of order are bought only when soundModelWords no longer begins \"Not picked yet.\"; row 1, the model test, needs only cap as a number. STATED by ElevenLabs' own pages, which disagree: whether this model takes the loop switch. The test bed settles it by measuring the join.",
+    "promptInfluence": 0.3,
+    "promptMaxCharacters": 450,
+    "promptEnding": "close and dry, recorded in a quiet room, real materials, no music, no melody, no voice",
+    "promptNote": "How prompts are written is the planner's call (Dec 1, 2026), from the Sound List's \"How every sound is made\": one sound a call, in English, no longer than promptMaxCharacters, ending with promptEnding. Every call sets its length from its row and uses promptInfluence. Full text: kit/12-SOUND.md, 4. Making a sound.",
+    "modelTest": {
+      "models": [
+        "eleven_text_to_sound_v3",
+        "eleven_text_to_sound_v2"
+      ],
+      "sounds": [
+        {
+          "cue": "A07",
+          "label": "Torch flame, as a 10 second loop",
+          "seconds": 10,
+          "creditsPerModel": 110
+        },
+        {
+          "cue": "P09",
+          "label": "Pot smashes on stone",
+          "seconds": 1.5,
+          "creditsPerModel": 17
+        },
+        {
+          "cue": "C07",
+          "label": "Scorpion hiss",
+          "seconds": 1.5,
+          "creditsPerModel": 17
+        }
+      ],
+      "totalCredits": 288,
+      "note": "The same three sounds as model_test in sound/cues.json. Each is made once on each model: the same prompt, the same length, one take. It is inside the cap. The clips reach Brandon marked A and B, with no model name; he is told which was which after he picks. A test take on the model in use, at its row's own length, that passes the checks counts as one of that row's files and is not bought again. totalCredits is for both models, counted at statedPrices."
+    },
+    "priceTest": {
+      "sound": "P09",
+      "model": "eleven_text_to_sound_v3",
+      "seconds": 1.5,
+      "plannedCredits": 17,
+      "note": "The first paid call of the build is the shortest sound of the model test on soundModel (the first listed, where two are equally short), so the least is at risk if the price is not the one counted on (the planner's call (Dec 1, 2026)). What was charged is compared with statedPrices.soundCreditsPerSecond times the seconds asked for; the first call on the other model is compared the same way. If either differs, buying stops, the whole list is counted again at the charged price and the manager gets the numbers at once (kit/12-SOUND.md, 5. Spending)."
+    },
+    "statedPrices": {
+      "soundCreditsPerSecond": 11,
+      "v2": "MEASURED: 11 credits a second on his account, 159 calls, Nov 25 to 29, 2026, all on eleven_text_to_sound_v2; a loop costs the same as a one-shot",
+      "v3": "UNKNOWN: the price of eleven_text_to_sound_v3 on his account, until the price test",
+      "basis": "MEASURED on Brandon's account, Nov 25-29 2026, 159 calls, eleven_text_to_sound_v2; v3 price UNKNOWN until call 1",
+      "note": "Every count of credits in this file and in sound/cues.json is at soundCreditsPerSecond, a price not yet measured in this project or on the proposed model. basis is the Sound Cues file's own line, word for word."
+    },
+    "list": {
+      "file": "sound/cues.json",
+      "cues": 171,
+      "files": 364,
+      "seconds": 862.0,
+      "firstPassCredits": 9560,
+      "retakeCredits": 3152,
+      "byPriority": {
+        "Must": {
+          "cues": 112,
+          "files": 234,
+          "credits": 7231
+        },
+        "Should": {
+          "cues": 50,
+          "files": 112,
+          "credits": 2036
+        },
+        "Could": {
+          "cues": 9,
+          "files": 18,
+          "credits": 293
+        }
+      },
+      "groups": {
+        "A": "Beds",
+        "L": "Life and small movement",
+        "C": "Creatures",
+        "F": "Feet and body",
+        "H": "Pry bar, torch and brush",
+        "P": "Things you pick up",
+        "M": "Doors, traps and mechanisms",
+        "E": "The escape",
+        "U": "Messages and set-backs"
+      },
+      "note": "sound/cues.json is a copy of planning/Desert Tomb Expedition - Sound Cues.json; its specs are not edited by the build. The counts are read from it; the credits are counted at statedPrices, for one take of every file. retakeCredits is a line of the manager's proposed budget (Sound List, Dec 1, 2026), not a cap."
+    },
+    "order": [
+      "1. The model test (elevenlabs.modelTest). Its first call is the price test. Then buying waits for Brandon's pick of the model",
+      "2. One take of every file of every bed (group A)",
+      "3. One take of every Must file outside the beds, key events first: the slab, the darts, the oil fire, the mirrors and door, the bridge and blades, the ceiling, the scorpion, the sarcophagus and the escape (the Sound List's words; they are in groups M, C and E). Then the other Must rows in the order of sound/cues.json",
+      "4. One take of every Should file, then of every Could file",
+      "5. Remakes of files that failed a check, only after the whole first pass",
+      "6. Stop: Review stop 2. Nothing below is bought until Brandon's answer has been passed on",
+      "7. Brandon's notes, in the order he gives"
+    ],
+    "orderNote": "The Sound List's own order of spending, with the model test put first (the manager's call, Dec 1, 2026). Nothing lower is bought while something higher is unmade; a file marked failed does not hold the order. Row 1 starts when cap holds a number in this file; rows 2 and on start when soundModelWords no longer begins \"Not picked yet.\" (capNote, soundModelNote). The same seven rows as the table in kit/12-SOUND.md, 5. Spending. Cues U01 and U02, the message sounds, are in no row while messages.look is floating words: they stay in sound/cues.json, are not bought, and their credits stay unspent.",
+    "soundFormats": [
+      "pcm_48000",
+      "mp3_44100_192"
+    ],
+    "soundFormatsNote": "A call asks for the first of these the account allows; the first call records which. The list is the VR Poker kit's (the planner's call (Dec 1, 2026)).",
+    "paidRetries": 1,
+    "callRetries": 1,
+    "retriesNote": "paidRetries is the one paid remake of a file after a failed check, and nothing else. callRetries is the one retry after a call that failed with an error or a timeout; it is not the file's remake. work.retries does not apply to a paid call. Both numbers are the planner's call (Dec 1, 2026).",
+    "checks": {
+      "lengthToleranceFraction": 0.1,
+      "peakMinDb": -30,
+      "levelWindowSeconds": 0.01,
+      "silenceBelowPeakDb": 40,
+      "oneSilenceMaxSeconds": 0.75,
+      "loopEndsLoudnessMaxDb": 1,
+      "loopJoinWindowSeconds": 0.05,
+      "loopJoinStepMaxRatio": 1.0,
+      "clipRunSamples": 3,
+      "note": "The planner's starting numbers (Dec 1, 2026), the same as the VR Poker kit's, for the machine checks of kit/12-SOUND.md, 6. Checks that need no ears. There are two kinds of row, loop and shot. Nobody in the build can hear. The builder may tune them, each change logged with the reason."
+    },
+    "musicGenerated": false,
+    "voice": "none"
+  },
+  "music": {
+    "generated": false,
+    "words": "Brandon, Dec 1, 2026, 3:23 PM MT: \"we can spend tokens on 11 lab on both of these will need to set a budget, but the sounds have to be like real cold not like silly or when cool. This is like film type sound effects think Indiana Jones and so on we won't use 11 laps for any musical audio that will be handpicked by me royalty free\"",
+    "file": "None yet",
+    "sourceDir": "audio/music/source",
+    "grid": {
+      "bpm": 120,
+      "beatsPerBar": 4,
+      "note": "Until Brandon's file arrives the cut is made on this marked grid, the planner's starting numbers (Dec 1, 2026). When the file arrives it is mapped with the beat-sync skill, the map replaces the grid, and the cut is re-timed in whole bars."
+    },
+    "matchLufs": -18,
+    "note": "Brandon hand-picks royalty-free music; none is generated. A file he supplies is treated as cleared (house rule 16). The final render waits for his file. matchLufs is the loudness his file is matched to before the mix, the planner's starting number (Dec 1, 2026)."
+  },
+  "mix": {
+    "programLufs": -18,
+    "truePeakMaxDb": -1.0,
+    "bedsBelowEventsDb": 18,
+    "soundUnderMusicDb": 12,
+    "lifeGapSeconds": {
+      "min": 4,
+      "max": 20
+    },
+    "variation": {
+      "pitchCents": 100,
+      "levelDb": 2
+    },
+    "rooms": [
+      {
+        "unit": "camp",
+        "space": "open air, on sand",
+        "widthM": 17.9,
+        "lengthM": 19.0,
+        "heightM": 3.0
+      },
+      {
+        "unit": "front",
+        "space": "open air, between canyon walls",
+        "widthM": 9.2,
+        "lengthM": 29.6,
+        "heightM": 15.0
+      },
+      {
+        "unit": "ramp",
+        "space": "inside, a long stone passage",
+        "widthM": 4.5,
+        "lengthM": 28,
+        "heightM": 7.7
+      },
+      {
+        "unit": "pillars",
+        "space": "inside, a large stone hall",
+        "widthM": 10,
+        "lengthM": 25,
+        "heightM": 9.0
+      },
+      {
+        "unit": "treasury",
+        "space": "inside, a small stone room",
+        "widthM": 5.0,
+        "lengthM": 6.0,
+        "heightM": 2.6
+      },
+      {
+        "unit": "bridge",
+        "space": "inside, a deep stone shaft",
+        "widthM": 5.5,
+        "lengthM": 11,
+        "heightM": 20.0
+      },
+      {
+        "unit": "keyroom",
+        "space": "inside, a small stone room",
+        "widthM": 4.0,
+        "lengthM": 4,
+        "heightM": 3.0
+      },
+      {
+        "unit": "gallery",
+        "space": "inside, a long stone hall",
+        "widthM": 8.8,
+        "lengthM": 34.3,
+        "heightM": 6.5
+      },
+      {
+        "unit": "burial",
+        "space": "inside, a large stone room",
+        "widthM": 6.25,
+        "lengthM": 7.5,
+        "heightM": 4.2
+      },
+      {
+        "unit": "escape",
+        "space": "the way back out: each stretch takes the room of the unit it runs through"
+      }
+    ],
+    "roomsNote": "One entry a unit. The files are dry; the engine adds the room, the distance and the direction. space says what kind of room the unit is. widthM, lengthM and heightM are the size of the box under bounds for the unit's area in world/layout.json (across, along the route, and from its lowest point to its top); the layout wins if the two ever differ. The treasury is entered from the side, so its lengthM is the box's size away from the route and its widthM the size along it (the manager's call (Dec 2, 2026)). The build works each room's sound out from them. The escape runs back through the other units and takes the room of each. The creatures and the hands take the room of the unit they are in.",
+    "muffle": {
+      "shutDoorHz": 800,
+      "note": "A shut door muffles what is behind it: nothing above shutDoorHz comes through. Starting numbers, the planner's call (Dec 1, 2026)."
+    },
+    "note": "Starting numbers, the planner's (Dec 1, 2026). Nobody in the build can hear: these are kept by measurement and settled by Brandon's ear at Review stop 3, in the whole-film preview, the first mix he hears. programLufs is the loudness of a finished video's sound: previews, samplers and the film. bedsBelowEventsDb is how far the beds sit under a near event. soundUnderMusicDb is how far the world's sound sits under his music in the film; it leaves the live mix unchanged. lifeGapSeconds is the least and the most time between two sounds of life in one place, picked by seed. variation is the most each play is shifted in pitch and in level, by seed. Full text: kit/12-SOUND.md, 8. In the world."
+  },
+  "budgets": {
+    "rough": {
+      "triangles": 200000,
+      "drawCalls": 100,
+      "textureMb": 256,
+      "note": "STATED starting numbers for a Quest 3 browser, not measured; the Quest stage owns the real ones"
+    },
+    "film": {
+      "note": "no live budget; drawn frame by frame"
+    },
+    "site": {
+      "totalMb": 400,
+      "largestFileMb": 10,
+      "firstLoadMb": 25,
+      "note": "largestFileMb is the same number as repo.hostedFileMaxMb; the startup check fails if they differ. totalMb and firstLoadMb are the planner's starting numbers (Dec 1, 2026)."
+    }
+  }
+}

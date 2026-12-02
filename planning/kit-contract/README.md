@@ -1,15 +1,19 @@
 # Kit contract: the manager's working papers for both kit drafts
 
-Copied here 2:25 AM MT, Dec 2, 2026. These are working papers, not part of any plan. The plan is on hold, and nothing starts from these files.
+Copied here 3:32 AM MT, Dec 2, 2026. These are working papers, not part of any plan. The plan is on hold, and nothing starts from these files.
 
 What each file is:
 
 - `KIT-DESIGN.md`: the contract every writer of the kit drafts worked from. One contract serves both projects (Swamp Temple Expedition and Desert Tomb Expedition), so the two drafts stay the same wherever the projects do not differ.
 - `CONTRACT-CHANGES.md`: every ruling made while the drafts were written and checked, numbered C1 onward, in order, each marked as the manager's call with its date.
 - `WRITER-BRIEF.md`: the brief each writer got.
-- `WRITER-REPORTS.md`: the manager's digest of what the writers reported.
+- `WRITER-REPORTS.md`: the manager's digest of what the writers reported. The writers' own reports of the fourth round are in `writer-reports/`.
 - `FIX-LIST-4.md`: the fix list of the fourth check.
 - `reviews/`: the four reviewers' reports of the fourth check (two a project: the world, the process).
+- `VERIFY-5.md`: what the same four reviewers were asked in the fifth check (verify each fix, then look for what the fixes broke). Their reports are in `reviews5/`. `FIX-LIST-5.md` is the fix list that followed.
+- `writer-reports-5/`: the report each writer saved on the fifth fix list and on its follow-up (C93 onward), in the writer's own words.
+- `VERIFY-6.md`: what the four reviewers were asked in the sixth check, a narrow one: only the fifth-round fixes and what they broke. Their reports were not in when this copy was made.
+- `calc/`: a small script and its output: the manager's calculation of which starts get a walker past the three swinging logs of the Swamp (CALCULATED from the layout, not run in a build).
 - `checks/check_kits.py`: the manager's own cross-file checks on both drafts.
 
 How to read them:

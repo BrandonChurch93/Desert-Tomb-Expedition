@@ -568,3 +568,163 @@ C74. Calls of the writers that are confirmed (Dec 2, 2026).
 C75. The gauntlet names the key of the model pick (the manager's call, Dec 2, 2026, 2:19 AM MT). [the quality writer]
 - `kit/09-QA-GAUNTLET.md`, both projects, The film, sound and card: "only the model test was bought before he picked the sound model" names the key, as `kit/07-QUALITY-BAR.md` does: only the model test was bought before `elevenlabs.soundModelWords` held his words.
 - Files: `kit/09-QA-GAUNTLET.md`, both projects.
+
+## Fifth round (Dec 2, 2026, 3:04 AM MT)
+
+From the fifth check: the four reports in `reviews5/`. In the square brackets below SW5 is `swamp_world_reviewer.md`, SP5 is `swamp_process_reviewer.md`, DW5 is `desert_world_reviewer.md` and DP5 is `desert_process_reviewer.md`; N1, N2 and so on are that report's new findings.
+
+Counts as the reviewers reported them: 81 old findings, of which 78 FIXED, 1 PARTLY, 2 RULED and 0 NOT FIXED; 25 new findings (7, 4, 5 and 9), of which 0 STOPS A BUILD, 12 MISLEADS and 13 WORDING.
+
+Every finding was read against the files of both projects before it was ruled; most findings one reviewer made for one project were in both. Every entry is the manager's call (Dec 2, 2026). A kit file prints no entry number and names none of the manager's working papers: where a line needs a source it says "the manager's call (Dec 2, 2026)".
+
+C76. The escape test, in one wording in every file. [SW5 N2, SP5 N1, DW5 N2, DP5 N1]
+- The rule stands as it is: a walker who keeps moving toward the way out is never caught, however slowly he goes; one who stops or turns back is caught and set back.
+- The test, in every file that tells it, is three scripted walkers in each room of the escape. One stops: he is caught and set back to that room's point. One turns back: he is caught and set back to that room's point. One keeps moving toward the way out at a quarter of `walk.walkSpeedMps` (Swamp: a quarter of `walk.wadeSpeedMps` where he is in water): he is never caught and never shut in. A walker who stops and is never caught is a fault, and so is a moving walker who is caught.
+- "A quarter" is the test's number, not a number the build tunes: it stays in words and gets no config key. It does not weaken the rule. A builder who finds a slower walker caught has found a fault.
+- Desert, on the span of the bridge: as C68 has it.
+- Words that go: "at a slow walk" (`kit/03-METHOD.md`) and "more slowly than the layout's speeds" (`kit/07-QUALITY-BAR.md`). `kit/08-BUILD-ORDER.md` (Phase 4, the escape test) and `kit/09-QA-GAUNTLET.md` (row 7) gain the three walkers with the speed. The Desert `kit/05-ARCHITECTURE.md` drops "for where he is": the Desert has one walking speed. The Swamp's keeps it.
+- Files: `kit/03-METHOD.md`, `kit/07-QUALITY-BAR.md`, `kit/08-BUILD-ORDER.md`, `kit/09-QA-GAUNTLET.md`, both; `kit/05-ARCHITECTURE.md`, Desert.
+
+C77. A unit with no picture at its camera: C72 in every file that tells what Brandon is shown. [SP5 N3, DW5 N3]
+- C72 named one file. The same fact is told in others, and each takes the clause: a unit whose test view stands at no picture's camera (`beside: "none"` in `views`; Swamp `alligator` and `hands`, Desert `scorpion` and `hands`) is shown as its still beside its look targets, marked "look targets: what this was made from", not as a camera match.
+- Where: `kit/07-QUALITY-BAR.md` (the Phase 6 line of what each phase delivers; the line on what Review stop 3 shows; in the Swamp also the line that the walker's stills are not added to a review stop); `kit/09-QA-GAUNTLET.md` (the line "One still of every unit at its test view beside its picture"); `kit/PROGRESS.md` (the row of Phase 6); `kit/08-BUILD-ORDER.md` (Phase 4, "Brandon receives: each unit's still beside its picture as it lands").
+- `kit/10-KICKOFF.md` (step 8 of the order of things; the row of stop 3) says it in plain words, for Brandon: "Two of them, the alligator and the hands, have no picture taken from that spot. Each comes beside the pictures it was made from, marked so." Desert: "the scorpion and the hands".
+- The mark is in the words that go with the pictures (the caption line of the status), never drawn on a still or on a picture (`AGENTS.md`, Blocked turns).
+- `AGENTS.md` (the line "A unit is shown beside its picture, side by side and unmarked") and `kit/04-LOOK.md` (the line "At a review stop a unit is shown as its test still beside its picture") take the clause too. `kit/10-KICKOFF.md`, step 6 (Phase 4, as each lands), says it in the same plain words.
+- Files: `kit/07-QUALITY-BAR.md`, `kit/09-QA-GAUNTLET.md`, `kit/10-KICKOFF.md`, `kit/PROGRESS.md`, `kit/08-BUILD-ORDER.md`, `kit/04-LOOK.md`, `AGENTS.md`, the config (`review.stops`, stop 3, `shows`: where the mark goes), both.
+
+C78. When Review stop 1 is delivered: one sentence, not two. [SP5, old finding 2, PARTLY; the same words are in the Desert file]
+- `kit/08-BUILD-ORDER.md`, Phase 3: the first sentence still read as the old rule. It becomes: "Review stop 1 is delivered when the sample is `clear` or a quarter of the quality hours are used, whichever comes first, but never while a stand-in is left in the look-sample unit: a place is never a stand-in in anything Brandon is asked to judge." The sentences after it stay: the team spreads, the one line to the manager, the stop delivered as soon as no stand-in is left.
+- Files: `kit/08-BUILD-ORDER.md`, both.
+
+C79. The file name of the model test. [SP5 N2; the same words are in the Desert file]
+- `kit/12-SOUND.md`, 9. What Brandon hears: the model test is named by `export.files.soundModelTest`. The words that name it by `export.files.soundSampler` with "Model Test" as its group go.
+- Files: `kit/12-SOUND.md`, both.
+
+C80. The walker's body has a width. [SW5 N3]
+- New key `walk.bodyWidthM`: 0.4 in both projects, placed after `walk.eyeHeightM`. It is the width of the upright shape under the walker's head, from the floor to the head: walls and solid things stop it, and it is what a log, a blade, a dart, a creature's strike or a falling piece touches when a file says a thing touches, hits or lands on the walker. Water, sand and the spiked ceiling go by the eyes, as ruled before. It is the manager's starting number (Dec 2, 2026); the builder may tune it, logged, and it stays narrower than every gap the route asks the walker through.
+- `walk.note` gains those words, with only the things of its own project (Swamp: a log, a strike, a falling piece; water goes by the eyes. Desert: a blade, a dart, a strike, a falling piece; sand and the spiked ceiling go by the eyes).
+- `kit/02-SUBJECT.md`, The app, Moving and hands: one line with the same content. `kit/05-ARCHITECTURE.md`: the `walk` row of the config table names the body's width, and the line on the `colliders` view says the walker's shape is `walk.bodyWidthM` wide.
+- Swamp, the round door: its last gap, about 0.5 m at x -1.5 to -1.0, stays at least 0.1 m wider than `walk.bodyWidthM` until the walker is through, and he goes through its middle (x -1.25). The layout's path point there, [-1.2, 0, 0], marks the gap; it is not a rail: a body 0.4 wide centred on it would touch the door's edge at x -1.0. A builder who widens the body widens the gap with it, and logs both (`kit/02-SUBJECT.md`, How danger works; `danger.note`).
+- The config writer adds the key first. No other file cites it before it is there.
+- Files: the config (`walk.bodyWidthM`, `walk.note`; Swamp `danger.note`), `kit/02-SUBJECT.md`, `kit/05-ARCHITECTURE.md`, both.
+
+C81. Swamp: the three logs are passed along the side, and what counts as passable. [SW5 N1]
+- CALCULATED by the manager from `world/layout.json`, not run in a build: logs 1.6 long and 0.45 thick, centres at z -2.4, -4.4 and -6.4, swinging 0.8 m to each side, 3 s there and back, each opposite to the one before; a walker at 1.3 m/s with a body 0.4 wide. On the axis no start gets through: the body is beside one log or the next for 6.0 m without a break, each log is clear of the axis for 0.97 s at a time, and 1.54 s is needed. Along a wall, with the body against it (x 1.05), the starts that get through all three make one window of 0.74 s in each 3 s; the window is 0.65 s at x 1.0, 0.49 s at x 0.9 and 0.35 s at x 0.8. With spikes 0.10 m long counted, the window against the wall is 0.57 s.
+- The piers (z -7.7 to -7.2) stand 0.15 m proud of each wall just past the third log: a walker along a wall steps in there.
+- The layout's sentence ("a walker who goes as the first log swings clear meets each next log swinging clear") holds for a walker along the side, not for one on the axis. The path points on the axis mark the way through the corridor. They are not a rail: the walker and the performer pass the logs along a wall.
+- What counts as passable (`npm run walk`): scripted walkers start from the sill 0.1 s apart through one whole swing and walk at `walk.walkSpeedMps` without stopping along the builder's logged line. The starts that reach the far side of the third log untouched make one unbroken window of at least half a second in each swing. One more list starts outside the window, is hit, and ends on the sill. "Half a second" and "0.1 s" are the test's numbers: in words, with no config key.
+- The builder tunes the swing's time, phase and width and the walker's line, each logged. A swing time far from the 3 s of a 2.2 m rope reads as false: phase, width and line come first. What stays: the logs' places, sizes and spacing, the rope length, `walk.walkSpeedMps`. A log never waits for the walker. A cut log drops, stays down and is walked round.
+- The layout is not edited; its sha256 stands.
+- Files: `kit/02-SUBJECT.md` (The route, area 5; Mechanisms, the spiked logs; How danger works), `kit/07-QUALITY-BAR.md` (the set-back check, the log), `kit/08-BUILD-ORDER.md` (where the log run is built and tested), the config (`danger.note`), Swamp.
+
+C82. Things that cannot be reached; the idol and the mask come back to the hand. [SW5 N4, DP5 N3]
+- The rule, in one line, in `messages.note` and in `kit/02-SUBJECT.md`: a thing cannot be reached when it rests where the walker's hand cannot get to it from the floor he is allowed on. The places a file lists are the known ones, not the whole rule.
+- In the escape a thing that has gone under the rising water (Desert: the rising sand) counts as out of reach whatever the depth: nobody is asked to stop and feel for it. A thing left where the walker can no longer go (Swamp: behind the round door once it has shut, or on the stone once the boat has left; Desert: inside once the tomb front has fallen) is out of reach by the rule itself.
+- The known places gain the escape. Swamp `messages.unreachable`: "in the deep pool of the flooded room past its kerb, in the water beside the boardwalk or the causeway away from the path, behind a shut door, under the water of the escape". Desert `messages.unreachable`: "down the shaft under the blade bridge, behind a shut door or a dropped slab, under the sand of the escape". Every file of a project that lists the places lists the same ones. The tests name the doors: Swamp, the round door once it has rolled shut; Desert, a dropped slab of the key room and the fallen tomb front.
+- The idol (Swamp) and the mask (Desert) come back to the walker's hand, not to the ground. Their `returnsTo` becomes "the walker's hand: the hand that held it, or the other if that one is full". Why: each is carried only in the escape, where a walker who stops to pick a thing up is caught. The Swamp's stone disc stays "on the ground in front of the walker, within reach": it is carried before any water rises.
+- A thing that comes back to a hand (the idol, the mask, the Desert's torch): if that hand is full it comes to the other. If both are full, what the first hand holds goes to its own `returnsTo`, or is let fall if it has none, and the thing takes that hand. It stays in the hand, with no grip asked of the walker, until that hand next closes and opens.
+- After any set-back in the escape the idol or the mask is in the walker's hand, wherever it was.
+- `messages.neededLaterNote`: the sentence "A thing with no place to ride comes back on the ground in front of the walker, within reach." is replaced. Swamp: "The stone disc comes back on the ground in front of the walker, within reach. The idol comes back to the walker's hand." Desert: "The mask has no place to ride and comes back to the walker's hand."
+- Files: the config (`messages.unreachable`, `messages.neededLater`, `messages.neededLaterNote`, `messages.note`), `kit/02-SUBJECT.md` (The pick-up messages; How danger works, the line "The tools come back with the walker"), `kit/03-METHOD.md` (the pick-up messages, "When they show"), `kit/07-QUALITY-BAR.md` ("No tool can be lost"), `kit/09-QA-GAUNTLET.md` (row 10), both.
+
+C83. What a set-back changes, what it puts back in the escape, and which point. [DW5 N4, DW5 N5; both projects]
+- `kit/05-ARCHITECTURE.md`, The state: "changes the state in one way only" goes. A catch does three things and nothing else: the picture flashes for `danger.flashSeconds`, the walker stands at the set-back point, and the obstacle is put back as `kit/02-SUBJECT.md`, How danger works, says for it.
+- In the escape a set-back puts the room back as it stood when the walker came into it on the way out: its water or sand at that level, and what falls or breaks in that room standing again, to fall again as he goes. Desert: the bridge whole, the four blades hanging again and falling into the shaft again before he reaches each. Rooms behind him stay as they are. What he did on the way in stays done.
+- Which point: in the escape the walker's set-back point is the point of the room furthest toward the way out that he has come into. It is set as he passes that room's doorway going out, and it never moves back. Where he stands when he is caught does not change it: a walker who turns back through a doorway and is caught behind it is set back to the point of the room he turned back from.
+- The state keeps it: in the escape, the room furthest toward the way out that the walker has come into is part of the state (`kit/05-ARCHITECTURE.md`, The state).
+- Swamp: the hall of roots' point in the escape, [0, 0, -28.6], is the layout's own: the top of the flooded room stair. It stands in the doorway, 0.6 m before the hall's own box in `world/layout.json` (z -28.0 to -13.0), as the logs' point stands on the gate's sill. `kit/02-SUBJECT.md` says so in one line (the table of How danger works, or under it), and that the room is the one the state keeps, not the one a point happens to lie in. The point is not moved and the layout is not edited. (Found by the manager while checking C84 against the Swamp, 3:17 AM MT.)
+- The words "after a set-back the room's water (sand) starts again from ..." stay where they are and are true under this rule. A file that tells the escape test adds what else is put back, or cites `kit/02-SUBJECT.md`, How danger works.
+- Files: `kit/05-ARCHITECTURE.md` (The state), `kit/02-SUBJECT.md` (How danger works), `kit/07-QUALITY-BAR.md` (the set-back check), `kit/08-BUILD-ORDER.md` (Phase 4, the escape test), `kit/PROGRESS.md` (the decisions carried in), the config (`danger.note`), both.
+
+C84. Desert: the key room's point in the escape. [DW5 N1]
+- The point was [0, -3.5, -71.0], which is 0.8 m inside the gallery: the key room is z -70 to -66 and the gallery's door is at z -70.2. It becomes [0, -3.5, -70.0], the key room's own far door, on its line, as the other five points sit on the edge of their rooms.
+- With C83 the point no longer hangs on a program telling the room from where the walker stands.
+- Files: `kit/02-SUBJECT.md` (the table of How danger works), the config (`danger.causes`, the key room), Desert.
+
+C85. Phase 5 and Review stop 2. [DP5 N2; the same words are in the Swamp file]
+- `kit/08-BUILD-ORDER.md`, Phase 5, "Done when" gains: the `REVIEW` block of stop 2 delivered; or, where rows of `elevenlabs.order` wait for his cap or his pick, the stop logged as owed in `kit/PROGRESS.md`; or, with no cap, logged as `not reached`.
+- `kit/08-BUILD-ORDER.md`, The three review stops, stop 2, gains: where the buying ends after Phase 5 is marked done, the block of stop 2 is delivered in the first status after row 5 of `elevenlabs.order` ends, in whatever phase the build then is.
+- Files: `kit/08-BUILD-ORDER.md`, both.
+
+C86. Swamp: where the walker boards. [SP5 N4]
+- `kit/02-SUBJECT.md`, The route: the walker boards at point 14 of the escape's path in `world/layout.json`, "Into the boat (3 s)", 72.6 m from the idol. The layout's `boat_from_index` is 15: the first point reached by boat. The boat leg runs from point 14 to the last point, 36.2 m.
+- Files: `kit/02-SUBJECT.md`, Swamp.
+
+C87. Swamp: what the escape's 95 seconds hold. [SW5 N6]
+- The figures stand: 95 s for the escape and 368 s (6:08) for the whole. They are the layout's own.
+- Every file that prints them as "on foot" says what the 11 s of planned stops are: 2 s at the round door, 3 s getting into the boat, and the 6 s of the last look back, which is made from the boat. A file may add that the escape on foot alone is 89 s. It prints no other whole.
+- Files: the config (`walk.measuredNote`), `kit/01-BRIEF.md`, `kit/02-SUBJECT.md`, `kit/10-KICKOFF.md`, `kit/PROGRESS.md`, Swamp.
+
+C88. Swamp: the second alligator in AGENTS.md. [SW5 N5]
+- `AGENTS.md`, the creatures line: "one big alligator that is seen and never fought, and one more with it in the escape".
+- Files: `AGENTS.md`, Swamp.
+
+C89. Desert: the brush comes back like any tool. [DP5 N4]
+- The brush can be let go, and it comes back. `messages.neededLater` gains {"thing": "brush", "dropped": "Pick up your brush.", "returnsTo": "the belt"}. It has no start message: it is on the walker's belt from the start. `messages.neededLaterNote` says that it is listed there for that reason and is treated the same way.
+- `kit/02-SUBJECT.md`, The pick-up messages: the brush's words, where it comes back, and why it matters: the door seal cannot be brushed clear without it (SP10).
+- The tests that say "each tool" then cover it: `kit/07-QUALITY-BAR.md` ("No tool can be lost") and `kit/09-QA-GAUNTLET.md` (row 10) add the brush to the list of where each thing comes back. `kit/03-METHOD.md` (the pick-up messages) and the `messages` row of the config table in `kit/05-ARCHITECTURE.md` name it too.
+- Files: the config (`messages.neededLater`, `messages.neededLaterNote`), `kit/02-SUBJECT.md`, `kit/03-METHOD.md`, `kit/05-ARCHITECTURE.md`, `kit/07-QUALITY-BAR.md`, `kit/09-QA-GAUNTLET.md`, Desert.
+
+C90. Five places where two files told one fact two ways. [DP5 N5, N6, N7, N8, N9; each was read in the Swamp files too]
+- `kit/02-SUBJECT.md`, The pick-up messages, both: `returnsTo` is in `messages.items` and `messages.neededLater`, not in `hands.items`. The citation is put right.
+- `kit/09-QA-GAUNTLET.md`, row 7, Desert: "nothing done before it is undone, but for the key room, as above".
+- `kit/12-SOUND.md`, both: how a sound sounds stays UNKNOWN until Brandon has listened at Review stop 2 (the model test, earlier), and how the mix sounds stays UNKNOWN until the whole-film preview of Review stop 3.
+- `AGENTS.md` (Sound) and `kit/10-KICKOFF.md`, both: the later rows wait until `elevenlabs.soundModelWords` no longer begins "Not picked yet.", which is the test the program runs. In `kit/10-KICKOFF.md`, which Brandon reads, the plain words stay and the test is added in brackets.
+- `kit/08-BUILD-ORDER.md`, Phase 7, step 2, both: the question for the resolution and the render host also asks for the prompt text again if `film.promptText` still holds none. It was first asked in Phase 1.
+- Files: as named.
+
+C91. A paid model service and the licence of what it makes. [the manager, after reading a model's licence in planning; the test notes are in `planning/research/`]
+- `kit/03-METHOD.md`, the paragraph on paid hero meshes, and `method.heroMeshesNote`: the addendum that switches a service on names the service and quotes the licence of its outputs. A service whose licence limits where its outputs may be shown or used is not switched on unless Brandon has decided it in his own words, with the limit put to him in the licence's own words.
+- No part of the build rests on a model-making service: `method.heroMeshes` is "script", and the script route carries no such limit.
+- Files: `kit/03-METHOD.md`, the config (`method.heroMeshesNote`), both.
+
+C92. Calls that are confirmed and texts that stand (Dec 2, 2026).
+- The subject writer: the Desert area name "The side room (treasury)" stays where it is the layout's name of area 4a. Rulings of Dec 2 that sit under the heading "The planner's calls (Dec 1, 2026)" stay there, each line with its own source and date. The set-back points are printed in the tables of How danger works. The builder's points are numbered Point 16 and Point 17 (Desert) and Point 23 and Point 24 (Swamp).
+- Swamp `kit/02-SUBJECT.md`: the two cells that keep the inventory's words with "Ruled" after them stand (the big alligator's "How many"; row 9 of Light by area). The file's rule is to keep the source's words and add the ruling. [SW5 N7]
+- Desert, the blades of the bridge: read against the layout and passable as it has them. CALCULATED by the manager, not run in a build: a blade 1.5 wide swinging 1.75 m to each side on 7.45 m chains takes about 5.5 s there and back and is clear of a body 0.4 wide on the centre line for about 1.7 s on each side of each swing; the body needs 0.37 s to pass a blade; there is 1.5 m between blades to wait in. No ruling.
+
+## Fifth round, after the writers' reports (Dec 2, 2026, 3:19 AM MT)
+
+From what the writers reported back on the fifth fix list. Every entry is the manager's call (Dec 2, 2026).
+
+C93. The prompt text: the test a program runs. [the build-order writer's report]
+- `film.promptText` reads "asked at the rough cut" until Brandon's text is put there by the manager's addendum. His text is in when `film.promptText` no longer reads "asked at the rough cut": that is the test the program runs, as `elevenlabs.soundModelWords` is tested by its opening words.
+- `film.promptNote` gains one sentence that says so. `kit/08-BUILD-ORDER.md`, Phase 7, steps 2 and 3, say "still reads "asked at the rough cut"" and "no longer reads "asked at the rough cut"" where they said "holds no text" and "holds his text". Any other file that tells when the With Prompt cut may be rendered says it the same way.
+- Files: the config (`film.promptNote`), `kit/08-BUILD-ORDER.md`, both.
+
+C94. Desert: the torch comes back to a hand by the same rule as the mask. [the config writer's and the method writer's reports]
+- The torch's `returnsTo` in `messages.items` read "the walker's other hand, lit if it was lit". "Other" could be read as the hand that did not hold it, or as the hand `hands` calls other. It becomes "the walker's hand: the hand that held it, or the other if that one is full; lit if it was lit". One rule now serves every thing that comes back to a hand.
+- Every Desert file that tells where the torch comes back says "to the walker's hand, lit if it was lit" and no longer "to the other hand".
+- Files: the config (`messages.items`, the torch), `kit/02-SUBJECT.md`, `kit/03-METHOD.md`, `kit/07-QUALITY-BAR.md`, `kit/09-QA-GAUNTLET.md`, `kit/PROGRESS.md`, Desert.
+
+C95. Small places the writers found, each ruled.
+- Desert `danger.note`: "Each room of the escape is one obstacle: a walker who is caught is set back to the door he came into that room by on the way out, and in the burial chamber to the sarcophagus." becomes "Each room of the escape is one obstacle with one point: the door the walker comes into it by on the way out, and in the burial chamber the sarcophagus." Which room's point a caught walker is set back to is told by the C83 sentences that follow. Any Desert file that still says a caught walker goes "to the door he came into that room by" either names the room as C83 does or cites `kit/02-SUBJECT.md`, How danger works.
+- Swamp `danger.note`, the round door: the sentence is split so that the door, not the walker, is what shuts: "... is down to its last gap, about 0.5 m at x -1.5 to -1.0, as he reaches it. The gap stays at least 0.1 m wider than walk.bodyWidthM until he is through, and he goes through its middle. The door shuts behind him once he is through."
+- C77 also reaches: `kit/07-QUALITY-BAR.md`, the line on two more rounds with no gain ("shows the unit beside its picture"), and `kit/09-QA-GAUNTLET.md`, the line "Every judged view ... each unit's test still at the film tier beside its picture", both. Each gains the clause for a unit whose test view stands at no picture's camera.
+- C85 also reaches: `kit/PROGRESS.md`, the row of Phase 5 in the Phases table (the stop delivered, or logged as owed, or with no cap logged as `not reached`), and `kit/12-SOUND.md`, 5. Spending (where the buying ends after Phase 5 is marked done, the block of stop 2 comes in the first status after row 5 of `elevenlabs.order` ends, in whatever phase the build then is), both.
+- C91 also reaches, in short: `kit/01-BRIEF.md`, Not in this project (the line on scenery from the pictures and a paid picture-to-model service), and `kit/10-KICKOFF.md`, Things only you decide (any spend and any sign-up), in plain words for Brandon: "If such a service limits where what it makes may be shown or used, the manager puts that limit to you in the licence's own words, and it is yours to decide." The same rule holds for scenery made from the pictures: `method.sceneryNote` and the scenery paragraph of `kit/03-METHOD.md` gain "The addendum names the service and quotes the terms for what it makes. A service whose terms limit where its outputs may be shown or used is not switched on unless Brandon has decided it in his own words, with the limit put to him in the terms' own words."
+- Texts that stand: `kit/02-SUBJECT.md`, `kit/05-ARCHITECTURE.md` and `kit/01-BRIEF.md` carry the look-targets clause without saying where the mark goes; `AGENTS.md`, `kit/04-LOOK.md`, `kit/08-BUILD-ORDER.md` and the config say it. The brief's "A big alligator is there from the first minute and is never fought" stands: it gives no count. `kit/08-BUILD-ORDER.md`, Phase 2 ("a tool out of reach is back after `messages.returnSeconds`") stands: it does not say where.
+- The writers' own calls reported in this round are confirmed, each as its report gives it.
+
+Added Dec 2, 2026, 3:24 AM MT, after the last two reports (the subject writer's and the quality writer's) and a reading of the Desert files for C95.
+
+C93, one more place. `kit/08-BUILD-ORDER.md`, Phase 6, step 2 (the whole-film preview), both: "The prompt opening is in it if `film.promptText` no longer reads "asked at the rough cut"; if it still does, the preview is the Without Prompt cut and says so."
+
+C96. Desert: the short form of the escape's cause. [the manager, reading the Desert files for C95]
+- The short form read "the rising sand in the escape (each room is one obstacle; the walker is set back to the door he came into that room by on the way out, and in the burial chamber to the sarcophagus)". "That room" can be read as the room he stands in when he is caught, which is not the rule (C83). It becomes "the rising sand in the escape (each room is one obstacle, each with its point in `danger.causes`)", as the Swamp's short form names its rooms' points in `world/layout.json`.
+- Where a Desert file tells the points in a sentence of its own, the sentence is "each room is one obstacle with one point: the door the walker comes into it by on the way out, and in the burial chamber the sarcophagus", and which room's point a caught walker is set back to is told by the C83 sentences or by a citation of `kit/02-SUBJECT.md`, How danger works.
+- No Desert file says any longer that a walker "is set back to the door he came into that room by".
+- Files, Desert: `kit/02-SUBJECT.md` (the line that gives the short form; the note in the table row on what happens to a caught walker; the bullet under the planner's calls), `kit/03-METHOD.md` (Rooms that break, the bullet on the six rooms), `kit/07-QUALITY-BAR.md` (the set-back check), `kit/08-BUILD-ORDER.md` (Phase 4, step 2), `kit/09-QA-GAUNTLET.md` (row 7), `kit/PROGRESS.md` (the settled line on the rising sand). `kit/12-SOUND.md` stands: it already names the points by `danger.causes` and cites How danger works.
+
+C97. The escape test has one more list. [the quality writer's report]
+- `kit/08-BUILD-ORDER.md`, Phase 4, step 2, both, after the three scripted walkers: "One more list turns back through a doorway into the room behind and stops there: he is caught and set back to the point of the room he turned back from, and that room is as it stood when he came into it."
+- `kit/07-QUALITY-BAR.md` has this list (the quality writer's call, confirmed). `kit/05-ARCHITECTURE.md`, Tests, has the sentence. "Three scripted walkers in each room" stands: the one more list is for a doorway, not for a room.
+- The tool check with both hands full is told in `kit/07-QUALITY-BAR.md` alone; `kit/05-ARCHITECTURE.md` and `kit/08-BUILD-ORDER.md`, Phase 2, name the check and do not list its lists. That stands.
+
+C98. The Swamp's three logs: the calculated figure checked. [the manager]
+- CALCULATED again by the manager at 3:24 AM MT from the layout's figures (logs 0.45 thick and 1.6 long, 2.0 m apart, swinging 0.8 m to each side in 3 s, each opposite to the one before; corridor 2.5 m wide; piers 0.15 m proud at z -7.7 to -7.2; a body `walk.bodyWidthM` wide at `walk.walkSpeedMps`), seen from above, the swing taken as a smooth one: on the axis no start gets through; on a straight line 0.9 m from the axis, which just clears the piers, the window is 0.67 s in each 3 s; along a wall with a step in before the piers it is 0.78 s; with the logs taken 0.2 m thicker for their spikes, 0.52 s and 0.62 s. Not run in a build.
+- The kit's "about 0.7 s" and its pass line of half a second stand. The script and its output are kept with the contract (`calc/`).
+- No file changes.
+
+The subject writer's and the quality writer's own calls of this round are confirmed, each as its report gives it. Two flags stand as they are: the Swamp inventory's own cell for the logs ("Time your walk between them, or cut their ropes") is the inventory's text and the ruled note beside it tells the way; the walker's body shape is shown in the `colliders` view (`kit/04-LOOK.md`, 9. Diagnostic views, already says so).

@@ -1,0 +1,4998 @@
+{
+  "project": "Desert Tomb Expedition",
+  "written": "December 1, 2026, 8:22 PM MT",
+  "written_by": "Reference pictures chat (https://www.perplexity.ai/computer/tasks/511afc60-1dc3-4af9-87a0-d4a183d684ba)",
+  "status": "A list, not a plan. No picture was made for it.",
+  "changed": "December 2, 2026, 12:17 AM MT: scene 13 is now two pictures (P13 = 13a, the front falls, take 2; P13b = 13b, the last view, take 3), the earlier scene 13 picture (SR2 13, Escape Outside B) is retired, every row that cited it was read again from the two new pictures, and the walk now ends at the canyon mouth looking out to the camp lamp.",
+  "notes": [
+    "This is a list of what the accepted pictures and the outline contain. It is not a plan and says nothing about how anything is made.",
+    "Every size is in metres and is ESTIMATED: read off a picture against the yardstick named in that area's 'basis' line. A size marked STATED was written in a brief or on a design sheet. UNKNOWN means no picture or text gives it.",
+    "The outline is 'Desert Tomb Expedition - Adventure Outline - Draft 2.md' in planning/. Where a picture and the outline disagree, both are written down and neither is chosen.",
+    "Area 9 (the escape) runs back through areas 7, 5, 4, 3 and 2, so every fixed piece of those areas is seen a second time there. That alone does not put a piece on the reused list. The escape ends at the canyon mouth, looking out to the camp; the walker does not go on to the camp.",
+    "Used once means there is one of it on the whole route. Reused means there is more than one of it, in one area or across areas.",
+    "Picture 08 is version C (empty aisle), accepted by the manager at 8:13 PM MT on December 1, 2026. Version D is kept only as a staging note for the film and is not used here.",
+    "Crop boxes are x, y, width, height in pixels, measured from the top left of the picture. P13 and P13b are 2752 x 1536 and their crop boxes are measured on that size; every other picture is 2720 x 1530. Each one was cut out and looked at before it was written down.",
+    "Entries with no picture come from the outline or another written source alone; the entry says so.",
+    "Scene 13 has two pictures: P13 (13a, the front falls, take 2) and P13b (13b, the last view, take 3), both accepted by the manager under Brandon's delegation on December 1, 2026, before his last look. The earlier scene 13 picture (SR2 13, Escape Outside B) is retired: it stays in references/drafts/scene-round-2 and is no longer a target.",
+    "Settled by P13 and P13b: the tomb front stands at the end of the slot canyon in P02 and in P13; both seated figures wear rayed headdresses and the band above the door is a row of stars in P02 and in P13; the camp lamp is a table oil lamp in P01 and in P13b."
+  ],
+  "sources": [
+    "planning/Desert Tomb Expedition - Adventure Outline - Draft 2.md",
+    "planning/Desert Tomb Expedition - Plan Inputs.md",
+    "planning/Desert and Swamp - Manager Notes.md",
+    "planning/Desert Tomb Expedition - Scene Round 3 Rulings and World Inventory Brief.md",
+    "planning/Desert Tomb Expedition - Look Round 2 Brief.md",
+    "planning/Desert Tomb Expedition - Design Studies Brief.md",
+    "planning/Desert Tomb Expedition - Scene Round 1 Brief.md",
+    "planning/Desert Tomb Expedition - Scene Round 2 Brief.md",
+    "planning/Desert Tomb Expedition - Scene Round 3 Brief.md"
+  ],
+  "picture_size_px": {
+    "width": 2720,
+    "height": 1530
+  },
+  "picture_size_px_by_code": {
+    "P13": {
+      "width": 2752,
+      "height": 1536
+    },
+    "P13b": {
+      "width": 2752,
+      "height": 1536
+    }
+  },
+  "picture_index": [
+    {
+      "code": "P01",
+      "file": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
+      "folder": "references/drafts/scene-round-1",
+      "what": "scene 01, accepted"
+    },
+    {
+      "code": "P02",
+      "file": "Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png",
+      "folder": "references/drafts/scene-round-2",
+      "what": "scene 02, accepted"
+    },
+    {
+      "code": "P03",
+      "file": "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png",
+      "folder": "references/drafts/scene-round-3",
+      "what": "scene 03, take 3, accepted with layout misses logged"
+    },
+    {
+      "code": "P04",
+      "file": "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png",
+      "folder": "references/drafts/scene-round-1",
+      "what": "scene 04, accepted"
+    },
+    {
+      "code": "P05",
+      "file": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
+      "folder": "references/drafts/scene-round-2",
+      "what": "scene 05, accepted"
+    },
+    {
+      "code": "P06",
+      "file": "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png",
+      "folder": "references/drafts/scene-round-3",
+      "what": "scene 06, take 3, accepted with layout misses logged"
+    },
+    {
+      "code": "P07",
+      "file": "Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png",
+      "folder": "references/drafts/scene-round-1",
+      "what": "scene 07, accepted"
+    },
+    {
+      "code": "P08",
+      "file": "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
+      "folder": "references/drafts/scene-round-3",
+      "what": "scene 08, version C, empty aisle (December 1, 2026 fix)"
+    },
+    {
+      "code": "P09",
+      "file": "Desert Tomb Expedition - SR3 09 Scorpion A - 2720x1530.png",
+      "folder": "references/drafts/scene-round-3",
+      "what": "scene 09, strength A"
+    },
+    {
+      "code": "P10",
+      "file": "Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png",
+      "folder": "references/drafts/scene-round-2",
+      "what": "scene 10, accepted"
+    },
+    {
+      "code": "P11",
+      "file": "Desert Tomb Expedition - SR1 11 Mask - 2720x1530.png",
+      "folder": "references/drafts/scene-round-1",
+      "what": "scene 11, accepted"
+    },
+    {
+      "code": "P12",
+      "file": "Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png",
+      "folder": "references/drafts/scene-round-3",
+      "what": "scene 12, strength B"
+    },
+    {
+      "code": "P13",
+      "file": "Desert Tomb Expedition - SR4 13a Front Falls Take 2 - 2752x1536.png",
+      "folder": "references/drafts/scene-round-4",
+      "what": "scene 13a, the front falls, take 2"
+    },
+    {
+      "code": "P13b",
+      "file": "Desert Tomb Expedition - SR4 13b Last View Take 3 - 2752x1536.png",
+      "folder": "references/drafts/scene-round-4",
+      "what": "scene 13b, the last view, take 3"
+    },
+    {
+      "code": "DS-T",
+      "file": "Desert Tomb Expedition - DS T1 - 2720x1530.png",
+      "folder": "references/drafts/design-studies",
+      "what": "picked torch study T1"
+    },
+    {
+      "code": "DS-P",
+      "file": "Desert Tomb Expedition - DS P1 - 2720x1530.png",
+      "folder": "references/drafts/design-studies",
+      "what": "picked pry bar study P1"
+    },
+    {
+      "code": "DS-D",
+      "file": "Desert Tomb Expedition - DS D1 - 2720x1530.png",
+      "folder": "references/drafts/design-studies",
+      "what": "picked sun disc study D1"
+    },
+    {
+      "code": "DS-K1",
+      "file": "Desert Tomb Expedition - DS K1 - 2720x1530.png",
+      "folder": "references/drafts/design-studies",
+      "what": "kings 1 to 4"
+    },
+    {
+      "code": "DS-K58",
+      "file": "Desert Tomb Expedition - SR1 Anchor Kings 5 to 8 - 2720x1530.png",
+      "folder": "references/drafts/scene-round-1",
+      "what": "kings 5 to 8 as revised"
+    },
+    {
+      "code": "DS-M",
+      "file": "Desert Tomb Expedition - SR1 Anchor Mask - 2720x1530.png",
+      "folder": "references/drafts/scene-round-1",
+      "what": "picked mask as revised (star on the brow)"
+    },
+    {
+      "code": "DS-S1",
+      "file": "Desert Tomb Expedition - DS S1 - 2720x1530.png",
+      "folder": "references/drafts/design-studies",
+      "what": "picked scorpion, from above"
+    },
+    {
+      "code": "DS-S3",
+      "file": "Desert Tomb Expedition - DS S3 - 2720x1530.png",
+      "folder": "references/drafts/design-studies",
+      "what": "picked scorpion, head-on"
+    }
+  ],
+  "areas": [
+    {
+      "id": "1",
+      "name": "The dig camp",
+      "pictures": [
+        "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
+        "Desert Tomb Expedition - SR4 13b Last View Take 3 - 2752x1536.png"
+      ],
+      "picture_codes": [
+        "P01",
+        "P13b"
+      ],
+      "space": {
+        "shape": "Open sand at the foot of red cliffs. No walls or roof.",
+        "length_m": 15,
+        "width_m": 12,
+        "height_m": null,
+        "size_label": "ESTIMATED",
+        "basis": "ESTIMATED. Read off P01 against the pry bar in the crate, taken as 0.6 m long (STATED on the Pry Bar and Disc design sheet), and the folding table, taken as 0.75 m high. Height: open sky; the cliffs behind are ESTIMATED 30 m high.",
+        "ways_in_and_out": "One way on: the dark gap of the slot canyon in the cliff behind the camp (P01, x 1280 to 1420, y 0 to 560). Open desert on every other side.",
+        "walker_path": "Starts in the camp, reads the map at the table, takes the torch, pry bar and sun disc from the open crate, then walks to the canyon mouth. The camp is seen again at the end, at night with its lamp lit, from the canyon mouth (P13b); the walker does not go back to it."
+      },
+      "fixed": [
+        {
+          "name": "Canvas ridge tent, flap tied back, guy ropes and poles",
+          "count": 1,
+          "size_m": "ESTIMATED 2.4 high, 3.5 wide; depth not shown",
+          "material": "weathered cream canvas, rope, wooden poles",
+          "also_in": [
+            "9"
+          ],
+          "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+        },
+        {
+          "name": "Open crate lined with straw (holds the three tools)",
+          "count": 1,
+          "size_m": "ESTIMATED 1.1 long, 0.6 wide, 0.3 deep",
+          "material": "grey weathered wood slats, straw",
+          "also_in": [
+            "9"
+          ],
+          "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+        },
+        {
+          "name": "Closed crates (3 stacked right of the tent, 1 left of the tent, 1 at the right edge)",
+          "count": 5,
+          "size_m": "ESTIMATED 0.8 x 0.5 x 0.45 each",
+          "material": "weathered wood, rope handles",
+          "also_in": [
+            "9"
+          ],
+          "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+        },
+        {
+          "name": "Folding trestle map table",
+          "count": 1,
+          "size_m": "ESTIMATED 1.5 long, 0.7 wide, 0.75 high",
+          "material": "wood planks on crossed legs",
+          "also_in": [
+            "9"
+          ],
+          "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+        },
+        {
+          "name": "Map laid flat on the table",
+          "count": 1,
+          "size_m": "ESTIMATED 0.9 x 0.5",
+          "material": "paper or parchment; the drawing is not readable in the picture",
+          "also_in": [
+            "9"
+          ],
+          "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+        },
+        {
+          "name": "Rolled maps",
+          "count": 2,
+          "size_m": "ESTIMATED 0.6 long",
+          "material": "paper or parchment",
+          "also_in": [
+            "9"
+          ],
+          "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+        },
+        {
+          "name": "Stones holding the map down",
+          "count": 2,
+          "size_m": "ESTIMATED 0.12 across",
+          "material": "grey stone",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+        },
+        {
+          "name": "Oil lamp on the table, lit",
+          "count": 1,
+          "size_m": "ESTIMATED 0.25 high",
+          "material": "brass base, glass chimney",
+          "also_in": [
+            "9"
+          ],
+          "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+        },
+        {
+          "name": "Shovel leaning on the tent",
+          "count": 1,
+          "size_m": "ESTIMATED 1.0 long",
+          "material": "wood handle, steel blade",
+          "also_in": [
+            "9"
+          ],
+          "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+        },
+        {
+          "name": "Metal cans with lids and spouts",
+          "count": 2,
+          "size_m": "ESTIMATED 0.35 high",
+          "material": "dull grey metal",
+          "also_in": [
+            "9"
+          ],
+          "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+        },
+        {
+          "name": "Small barrel or box in the tent mouth (unclear)",
+          "count": 1,
+          "size_m": "ESTIMATED 0.4 high",
+          "material": "wood",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+        },
+        {
+          "name": "Red rock cliffs with the canyon gap",
+          "count": "2 masses",
+          "size_m": "ESTIMATED 30 high",
+          "material": "red layered sandstone",
+          "also_in": [
+            "2",
+            "9"
+          ],
+          "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+        },
+        {
+          "name": "Dunes and rippled sand",
+          "count": "the whole ground",
+          "size_m": "to the horizon",
+          "material": "pale orange sand with ripples, pebbles and scuff marks",
+          "also_in": [
+            "2",
+            "9"
+          ],
+          "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+        }
+      ],
+      "moving": [
+        {
+          "name": "Blowing sand and dust haze",
+          "motion": "Drifts low over the dunes; streaks read right to left. Speed not shown.",
+          "trigger": "Always (outline: blowing sand).",
+          "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+        },
+        {
+          "name": "Torch, pry bar and sun disc in the crate",
+          "motion": "Lifted out by the walker, one at a time.",
+          "trigger": "The walker takes them (outline). Plan Inputs: a short message for each, the way forward stays shut until all are taken, and a message if one is dropped.",
+          "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+        },
+        {
+          "name": "Map",
+          "motion": "Read on the table; can be picked up (outline lists the map among loose things).",
+          "trigger": "The walker.",
+          "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+        },
+        {
+          "name": "Closed crates",
+          "motion": "Can be levered open (outline: the pry bar opens crates and chests). No picture shows one open or what is inside.",
+          "trigger": "The pry bar (outline).",
+          "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+        },
+        {
+          "name": "Lamp flame",
+          "motion": "Small steady flame.",
+          "trigger": "Already lit in P01.",
+          "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+        }
+      ],
+      "held": [
+        {
+          "name": "Torch (study T1)",
+          "note": "1930s expedition-made torch: caged canvas head in riveted iron bands, brass collar, dark wood shaft, leather-wrapped grip, ring and wrist strap. Length ESTIMATED 0.6 in P01 (as long as the pry bar). Unlit here.",
+          "picture": "Desert Tomb Expedition - DS T1 - 2720x1530.png"
+        },
+        {
+          "name": "Pry bar (study P1)",
+          "note": "Hex gooseneck bar with a hooked claw, cord-wrapped grip and a leather belt hanger. STATED about 0.6 long on the design sheet.",
+          "picture": "Desert Tomb Expedition - DS P1 - 2720x1530.png"
+        },
+        {
+          "name": "Bronze sun disc (study D1)",
+          "note": "Round green-bronze disc with raised rays, a domed gold boss, coloured studs and notches round the rim. STATED about 0.3 across on the design sheet; ESTIMATED 0.4 across in P01 against the pry bar.",
+          "picture": "Desert Tomb Expedition - DS D1 - 2720x1530.png"
+        },
+        {
+          "name": "Map",
+          "note": "Flat sheet on the table. No picture shows its drawing.",
+          "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+        },
+        {
+          "name": "Brush, on the belt",
+          "note": "Outline only. No picture shows the brush or the belt.",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        }
+      ],
+      "light": [
+        {
+          "source": "Low sun, upper right (P01, x 2500 to 2720, y 60 to 350)",
+          "colour": "warm orange-white",
+          "note": "Rays fan through the blowing sand. Long shadows fall toward the viewer and to the left.",
+          "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+        },
+        {
+          "source": "Oil lamp on the table",
+          "colour": "small warm yellow flame",
+          "note": "No visible throw in daylight.",
+          "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+        },
+        {
+          "source": "Left dark",
+          "colour": "",
+          "note": "The tent interior and the canyon gap.",
+          "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+        },
+        {
+          "source": "Does the walker change the light",
+          "colour": "",
+          "note": "No. The outline has the torch lit at the brazier in area 3.",
+          "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+        }
+      ],
+      "effects": [
+        {
+          "name": "Blowing sand",
+          "where": "low over the dunes and round the crates",
+          "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+        },
+        {
+          "name": "Sun rays through dust",
+          "where": "upper right quarter",
+          "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+        },
+        {
+          "name": "Sand ripples, pebbles, scuff marks",
+          "where": "all the ground",
+          "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+        },
+        {
+          "name": "Dust haze",
+          "where": "at the foot of the cliffs",
+          "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+        }
+      ],
+      "gaps": [
+        {
+          "kind": "outline needs it, no picture shows it",
+          "what": "The brush and the belt with its loop for the pry bar.",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        },
+        {
+          "kind": "outline needs it, no picture shows it",
+          "what": "The drawing on the map that the walker reads.",
+          "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+        },
+        {
+          "kind": "outline needs it, no picture shows it",
+          "what": "Pick-up messages (Plan Inputs): no picture of how they look.",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        },
+        {
+          "kind": "outline needs it, no picture shows it",
+          "what": "What is inside the closed crates, if they open (outline: the pry bar opens crates and chests).",
+          "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+        },
+        {
+          "kind": "outline needs it, no picture shows it",
+          "what": "What keeps the way out of the camp shut until the three tools are taken (Plan Inputs).",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        },
+        {
+          "kind": "picture shows it, outline does not mention it",
+          "what": "Shovel, two metal cans, rolled maps, weight stones, five closed crates and a lit oil lamp on the table. The outline names the camp lamp only at the ending.",
+          "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+        },
+        {
+          "kind": "two pictures disagree",
+          "what": "The camp in P13b against P01. P13b looks out from the canyon mouth, yet it shows the camp in the same left-to-right order as P01, which looks the other way, toward the cliffs: tent on the left, map table on the right. So the camp is mirrored between the two, and the tent's front faces the canyon in P13b and the open desert in P01. P13b also shows the camp nearer and on open sand, ESTIMATED 12 to 20 m from the viewer (in P01 the cliffs stand close behind the tent), 2 crates stacked by the tent (P01: 3, and 1 more left of the tent), the open crate right of the table (P01: in front of the tent), and the tent flaps hanging shut (P01: tied back). ruled by the manager, Dec 1, 2026: P01 wins.",
+          "picture": "Desert Tomb Expedition - SR4 13b Last View Take 3 - 2752x1536.png"
+        },
+        {
+          "kind": "two pictures disagree",
+          "what": "Sun disc size: ESTIMATED 0.4 across in P01 against the pry bar; STATED about 0.3 on the design sheet.",
+          "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "name": "The canyon and the tomb front",
+      "pictures": [
+        "Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png",
+        "Desert Tomb Expedition - SR4 13a Front Falls Take 2 - 2752x1536.png"
+      ],
+      "picture_codes": [
+        "P02",
+        "P13"
+      ],
+      "space": {
+        "shape": "A narrow slot canyon that opens onto a small sand-filled court in front of a tomb front carved into the cliff.",
+        "length_m": 10,
+        "width_m": 7,
+        "height_m": 8,
+        "size_label": "ESTIMATED",
+        "basis": "ESTIMATED. The numbers are for the court in front of the tomb. Read off P02 against the door slab, taken as 1.2 m wide (an assumption: one walker fits through). The canyon is ESTIMATED 2.5 m wide where the walker stands with walls over 15 m high; its length is UNKNOWN (no picture shows it).",
+        "ways_in_and_out": "In: along the slot canyon from the camp. On: through the doorway once the slab has gone down into the floor. In the escape the walker comes out of the same doorway.",
+        "walker_path": "Walks out of the canyon shadow, up the sand drift to the door, brushes the seal, fits and turns the disc, and goes in."
+      },
+      "fixed": [
+        {
+          "name": "Slot canyon walls",
+          "count": 2,
+          "size_m": "ESTIMATED over 15 high; 2.5 apart",
+          "material": "dark red-brown rock, smooth and water-worn, in deep shadow",
+          "also_in": [
+            "9"
+          ],
+          "picture": "Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png"
+        },
+        {
+          "name": "Tomb front: recessed carved face in the cliff",
+          "count": 1,
+          "size_m": "ESTIMATED 4.4 wide, 3.7 high above the sand, more cliff above",
+          "material": "bare weathered sandstone, no paint",
+          "also_in": [
+            "9"
+          ],
+          "picture": "Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png"
+        },
+        {
+          "name": "Star frieze above the door (five-point stars in a row)",
+          "count": "1 band, about 11 stars",
+          "size_m": "ESTIMATED 4.2 long, 0.35 high",
+          "material": "carved sandstone",
+          "also_in": [
+            "9"
+          ],
+          "picture": "Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png"
+        },
+        {
+          "name": "Door slab",
+          "count": 1,
+          "size_m": "ESTIMATED 1.2 wide, 3.2 high above the sand; lower part buried",
+          "material": "carved sandstone",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png"
+        },
+        {
+          "name": "Round socket ring on the door slab (ring of short rays round a hollow centre)",
+          "count": 1,
+          "size_m": "ESTIMATED 0.9 across, centre 0.9 above the sand",
+          "material": "carved sandstone",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png"
+        },
+        {
+          "name": "Seated stone figures with rayed headdresses, one each side of the door",
+          "count": 2,
+          "size_m": "ESTIMATED 3.6 high seated, 1.7 wide; the right one buried to the lap",
+          "material": "carved sandstone",
+          "also_in": [
+            "9"
+          ],
+          "picture": "Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png"
+        },
+        {
+          "name": "Sand drift against the front",
+          "count": 1,
+          "size_m": "ESTIMATED 7 wide, rising about 2.5 from left to right",
+          "material": "rippled orange sand",
+          "also_in": [
+            "9"
+          ],
+          "picture": "Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png"
+        },
+        {
+          "name": "Loose rocks at the canyon mouth",
+          "count": "about 8",
+          "size_m": "ESTIMATED 0.3 to 1.2 across",
+          "material": "dark red rock",
+          "also_in": [
+            "9"
+          ],
+          "picture": "Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png"
+        }
+      ],
+      "moving": [
+        {
+          "name": "Sand on the door seal",
+          "motion": "Brushed away to uncover the seal.",
+          "trigger": "The walker's brush (outline).",
+          "picture": "Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png"
+        },
+        {
+          "name": "Sun disc in the socket",
+          "motion": "Fitted in, then turned. Angle of the turn not stated.",
+          "trigger": "The walker (outline).",
+          "picture": "Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png"
+        },
+        {
+          "name": "Door slab",
+          "motion": "Grinds straight down into the floor, its full height (ESTIMATED 3.2 above the sand). Speed not shown; the outline's word is 'grinds'.",
+          "trigger": "Turning the sun disc in the socket (outline).",
+          "picture": "Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png"
+        },
+        {
+          "name": "Sand streaming off the cliff top",
+          "motion": "Two thin wisps falling past the frieze (P02, x 1270 to 1560, y 60 to 700).",
+          "trigger": "Always.",
+          "picture": "Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png"
+        },
+        {
+          "name": "Tomb front collapse",
+          "motion": "The front falls in and seals itself. P13 shows the result from inside the canyon: the doorway filled with a heap of broken blocks, the lintel and the star band cracked and tilted, the right seated figure split from head to lap, thin falls of sand still running over the blocks, and low dust drifting across the canyon floor.",
+          "trigger": "The walker leaves during the escape (outline).",
+          "picture": "Desert Tomb Expedition - SR4 13a Front Falls Take 2 - 2752x1536.png"
+        }
+      ],
+      "held": [
+        {
+          "name": "Brush",
+          "note": "Used on the door seal.",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        },
+        {
+          "name": "Bronze sun disc",
+          "note": "Fitted into the socket and turned. It stays in the door or comes away: the outline does not say.",
+          "picture": "Desert Tomb Expedition - DS D1 - 2720x1530.png"
+        },
+        {
+          "name": "Torch and pry bar",
+          "note": "Carried; not used here.",
+          "picture": "Desert Tomb Expedition - DS T1 - 2720x1530.png"
+        }
+      ],
+      "light": [
+        {
+          "source": "Low sun raking across the carved front",
+          "colour": "warm orange",
+          "note": "Hard shadow edge runs diagonally across the drift. Rays show in the falling sand.",
+          "picture": "Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png"
+        },
+        {
+          "source": "Left dark",
+          "colour": "",
+          "note": "Both canyon walls and the near sand, almost black.",
+          "picture": "Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png"
+        },
+        {
+          "source": "Does the walker change the light",
+          "colour": "",
+          "note": "No.",
+          "picture": "Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png"
+        }
+      ],
+      "effects": [
+        {
+          "name": "Sand wisps and dust in the sun",
+          "where": "off the cliff top, in front of the door",
+          "picture": "Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png"
+        },
+        {
+          "name": "Wind ripples",
+          "where": "across the drift and the canyon floor",
+          "picture": "Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png"
+        }
+      ],
+      "gaps": [
+        {
+          "kind": "outline needs it, no picture shows it",
+          "what": "The walk through the canyon: only its last metres are pictured.",
+          "picture": "Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png"
+        },
+        {
+          "kind": "picture and outline disagree",
+          "what": "Outline: the walker brushes sand off the door seal. P02 shows the socket already clear of sand.",
+          "picture": "Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png"
+        },
+        {
+          "kind": "outline needs it, no picture shows it",
+          "what": "The door open: the slab down and the dark opening behind it.",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        },
+        {
+          "kind": "two pictures disagree",
+          "what": "Socket and disc do not agree in size. The socket ring in P02 is about three quarters of the slab's width (ESTIMATED 0.9 across if the slab is 1.2 wide); the disc is STATED about 0.3 and ESTIMATED 0.4 in P01.",
+          "picture": "Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png"
+        },
+        {
+          "kind": "picture and outline disagree",
+          "what": "Scene briefs STATED the socket at chest height above the sand. In P02 its centre is ESTIMATED 0.9 above the sand.",
+          "picture": "Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png"
+        },
+        {
+          "kind": "outline needs it, no picture shows it",
+          "what": "The front while it falls. P13 shows it just after, with lintel pieces still tilted over the blocked doorway; the door slab and its socket are hidden behind the blocks.",
+          "picture": "Desert Tomb Expedition - SR4 13a Front Falls Take 2 - 2752x1536.png"
+        }
+      ]
+    },
+    {
+      "id": "3",
+      "name": "The entry ramp",
+      "pictures": [
+        "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png"
+      ],
+      "picture_codes": [
+        "P03"
+      ],
+      "space": {
+        "shape": "One straight corridor of square section running into black.",
+        "length_m": 28,
+        "width_m": 4.5,
+        "height_m": 4.2,
+        "size_label": "ESTIMATED",
+        "basis": "ESTIMATED. Read off P03 against the brazier on its tripod, taken as 1.0 to 1.1 m high. Width could be 4 to 5.3. Length is what shows before black. The slope cannot be read in the picture.",
+        "ways_in_and_out": "In: the tomb doorway, behind the viewer in P03. On: the far end, in black, to the hall of pillars. In the escape the walker runs up it and out.",
+        "walker_path": "Lights the torch at the brazier, walks down the middle lighting wall torches, spots the raised stone, steps past it or presses it with the pry bar."
+      },
+      "fixed": [
+        {
+          "name": "Side walls with painted low relief",
+          "count": 2,
+          "size_m": "ESTIMATED 4.2 high, 28 long",
+          "material": "plaster on stone, ochre ground, paint faded and flaked in patches",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png"
+        },
+        {
+          "name": "Painted standing figures facing front, star crowns, red, blue and white robes",
+          "count": "about 9 visible on each wall",
+          "size_m": "ESTIMATED 1.3 high",
+          "material": "painted low relief",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png"
+        },
+        {
+          "name": "Gilded sun discs with long rays, above the figures",
+          "count": "2 visible on each wall",
+          "size_m": "ESTIMATED 0.9 across with rays",
+          "material": "gold leaf on relief",
+          "also_in": [
+            "4",
+            "5",
+            "8"
+          ],
+          "picture": "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png"
+        },
+        {
+          "name": "Painted scorpions, above the figures",
+          "count": "2 or 3 visible on each wall",
+          "size_m": "ESTIMATED 0.6 long",
+          "material": "dark blue paint",
+          "also_in": [
+            "4a"
+          ],
+          "picture": "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png"
+        },
+        {
+          "name": "Blue band of gold stars along the wall top",
+          "count": "1 on each wall",
+          "size_m": "ESTIMATED 0.3 high",
+          "material": "paint",
+          "also_in": [
+            "7",
+            "8"
+          ],
+          "picture": "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png"
+        },
+        {
+          "name": "Wall base: red and gold bands over deep blue with gold stars",
+          "count": "1 on each wall",
+          "size_m": "ESTIMATED 1.0 high",
+          "material": "paint on plaster, flaked",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png"
+        },
+        {
+          "name": "Rows of round holes in both walls (dart holes)",
+          "count": "6 or 7 visible on each wall",
+          "size_m": "ESTIMATED 0.12 across, 1.4 above the floor",
+          "material": "holes in the painted plaster",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png"
+        },
+        {
+          "name": "Raised floor stone",
+          "count": 1,
+          "size_m": "ESTIMATED 1.4 x 0.9, standing 0.1 to 0.15 proud",
+          "material": "pale sandstone slab",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png"
+        },
+        {
+          "name": "Brazier: bronze bowl on an iron tripod, burning",
+          "count": 1,
+          "size_m": "ESTIMATED 1.05 high, bowl 0.5 across",
+          "material": "bronze bowl, dark iron legs",
+          "also_in": [
+            "5"
+          ],
+          "picture": "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png"
+        },
+        {
+          "name": "Wall torches in bracket holders, burning",
+          "count": "3 visible (2 on the left wall, 1 small far right)",
+          "size_m": "ESTIMATED 0.6 long",
+          "material": "bronze cone with a bowl top on an iron arm",
+          "also_in": [
+            "6",
+            "7",
+            "9"
+          ],
+          "picture": "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png"
+        },
+        {
+          "name": "Floor of large stone slabs",
+          "count": "the whole floor",
+          "size_m": "slabs ESTIMATED 1.5 x 1.0",
+          "material": "pale sandstone, worn, sand in the joints",
+          "also_in": [
+            "4",
+            "4a",
+            "5",
+            "6",
+            "7",
+            "8"
+          ],
+          "picture": "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png"
+        },
+        {
+          "name": "Flat stone ceiling",
+          "count": 1,
+          "size_m": "ESTIMATED 4.5 wide",
+          "material": "plain stone, dark",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png"
+        }
+      ],
+      "moving": [
+        {
+          "name": "Raised floor stone",
+          "motion": "Presses down a few centimetres.",
+          "trigger": "The walker's foot, or the pry bar (outline).",
+          "picture": "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png"
+        },
+        {
+          "name": "Darts",
+          "motion": "Fly across the corridor from the hole rows, wall to wall (ESTIMATED 4.5). Speed not shown: no picture has darts in flight.",
+          "trigger": "Pressing the raised stone (outline). What a dart does to the walker is not said: the outline's set-back rule names the axe, the scorpion and the ceiling, not the darts.",
+          "picture": "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png"
+        },
+        {
+          "name": "Walker's torch",
+          "motion": "Catches fire.",
+          "trigger": "Held to the brazier (outline).",
+          "picture": "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png"
+        },
+        {
+          "name": "Wall torches",
+          "motion": "Catch and stay lit.",
+          "trigger": "Touched with the walker's torch (outline).",
+          "picture": "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png"
+        },
+        {
+          "name": "Sand pouring down the ramp",
+          "motion": "Flows down the corridor against the walker. Not pictured.",
+          "trigger": "The escape (outline).",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        }
+      ],
+      "held": [
+        {
+          "name": "Torch",
+          "note": "Lit here; held low to spot the raised stone.",
+          "picture": "Desert Tomb Expedition - DS T1 - 2720x1530.png"
+        },
+        {
+          "name": "Pry bar",
+          "note": "Presses the raised stone.",
+          "picture": "Desert Tomb Expedition - DS P1 - 2720x1530.png"
+        }
+      ],
+      "light": [
+        {
+          "source": "Brazier, right foreground",
+          "colour": "orange-yellow flame",
+          "note": "Lights the near right wall and floor.",
+          "picture": "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png"
+        },
+        {
+          "source": "Three wall torches",
+          "colour": "orange",
+          "note": "Small pools of light on the walls.",
+          "picture": "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png"
+        },
+        {
+          "source": "Shafts of pale light from the upper right, landing on the raised stone",
+          "colour": "pale warm white",
+          "note": "Scene briefs STATED daylight from the doorway behind the walker; in P03 the rays enter from the upper right.",
+          "picture": "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png"
+        },
+        {
+          "source": "Left dark",
+          "colour": "",
+          "note": "The far end of the corridor and the ceiling.",
+          "picture": "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png"
+        },
+        {
+          "source": "Does the walker change the light",
+          "colour": "",
+          "note": "Yes: lights the torch at the brazier and lights each wall torch going down.",
+          "picture": "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png"
+        }
+      ],
+      "effects": [
+        {
+          "name": "Dust in the light shafts",
+          "where": "centre of the corridor",
+          "picture": "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png"
+        },
+        {
+          "name": "Sand drifted along both walls",
+          "where": "floor edges",
+          "picture": "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png"
+        },
+        {
+          "name": "Cobweb",
+          "where": "ceiling, upper left",
+          "picture": "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png"
+        },
+        {
+          "name": "Flaked plaster",
+          "where": "both walls, in pale patches",
+          "picture": "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png"
+        }
+      ],
+      "gaps": [
+        {
+          "kind": "picture and outline disagree",
+          "what": "Outline: a sloping corridor down into the dark. In P03 the slope does not read; the floor looks level.",
+          "picture": "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png"
+        },
+        {
+          "kind": "picture and outline disagree",
+          "what": "Outline: hold the torch low to spot a raised floor stone. In P03 the stone stands high and is the brightest thing in the frame.",
+          "picture": "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png"
+        },
+        {
+          "kind": "picture and outline disagree",
+          "what": "Outline: light your torch at a brazier, so the brazier burns before the walker has fire. The outline's light section lists braziers as things the walker lights. P03 shows the brazier and three wall torches already burning.",
+          "picture": "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png"
+        },
+        {
+          "kind": "outline needs it, no picture shows it",
+          "what": "Darts in flight.",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        },
+        {
+          "kind": "outline needs it, no picture shows it",
+          "what": "Sand pouring down the ramp in the escape.",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        },
+        {
+          "kind": "outline needs it, no picture shows it",
+          "what": "The doorway behind the walker and the far end where the ramp meets the hall of pillars.",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        },
+        {
+          "kind": "picture shows it, outline does not mention it",
+          "what": "Shafts of light from the upper right; scorpions and sun discs painted above the figures; a third wall torch (scene briefs STATED two).",
+          "picture": "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png"
+        }
+      ]
+    },
+    {
+      "id": "4",
+      "name": "The hall of pillars",
+      "pictures": [
+        "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png"
+      ],
+      "picture_codes": [
+        "P04"
+      ],
+      "space": {
+        "shape": "A tall hall with a row of big columns down each side and a sealed door in the far wall.",
+        "length_m": 25,
+        "width_m": 10,
+        "height_m": 9,
+        "size_label": "ESTIMATED",
+        "basis": "ESTIMATED. Read off P04 against a mirror on its stand, taken as 1.6 m high (an assumption: the mirror sits at the walker's chest to eye height). The clear aisle between the troughs is ESTIMATED 4.5 wide.",
+        "ways_in_and_out": "In: from the ramp, behind the viewer in P04. On: the sealed door in the far wall. Side: a door to the treasury (outline); no picture shows where it is.",
+        "walker_path": "Lights the oil channel, walks the aisle turning the mirrors, then goes through the far door. In the escape runs back through as columns come down."
+      },
+      "fixed": [
+        {
+          "name": "Painted gilded columns with flared capitals",
+          "count": "8 visible (4 on each side)",
+          "size_m": "ESTIMATED 1.8 across, 8.5 high",
+          "material": "gold leaf, cracked, with bands of blue with gold stars, a scale pattern, and red, blue and green leaf shapes at the base",
+          "also_in": [
+            "5",
+            "7"
+          ],
+          "picture": "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png"
+        },
+        {
+          "name": "Round stone blocks under the columns",
+          "count": "8 visible",
+          "size_m": "ESTIMATED 2.2 across, 0.5 high",
+          "material": "pale sandstone",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png"
+        },
+        {
+          "name": "Oil troughs along both sides, burning",
+          "count": "2 runs",
+          "size_m": "ESTIMATED 0.6 wide, 0.7 high, the length of the hall",
+          "material": "sandstone blocks",
+          "also_in": [
+            "8"
+          ],
+          "picture": "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png"
+        },
+        {
+          "name": "Hole in the roof",
+          "count": 1,
+          "size_m": "ESTIMATED 1.5 across",
+          "material": "ragged break in the stone ceiling",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png"
+        },
+        {
+          "name": "Bronze mirrors on stands",
+          "count": "4 in P04 (outline: three)",
+          "size_m": "ESTIMATED stand 1.6 high; oval mirror 0.6 x 0.9",
+          "material": "polished bronze face, green bronze frame, stem and round foot",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png"
+        },
+        {
+          "name": "Far door: two stone leaves in a stone frame with a lintel",
+          "count": 1,
+          "size_m": "ESTIMATED leaves 1.8 wide, 3.1 high; frame 3.0 wide, 4.2 high",
+          "material": "sandstone",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png"
+        },
+        {
+          "name": "Gold sun seal on the far door",
+          "count": 1,
+          "size_m": "ESTIMATED 1.0 across with rays",
+          "material": "gold",
+          "also_in": [
+            "3",
+            "5",
+            "8"
+          ],
+          "picture": "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png"
+        },
+        {
+          "name": "Walls of stone blocks behind the columns",
+          "count": 2,
+          "size_m": "ESTIMATED 9 high",
+          "material": "sandstone, soot-darkened above the fire",
+          "also_in": [
+            "5",
+            "6"
+          ],
+          "picture": "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png"
+        },
+        {
+          "name": "Floor slabs with sand, grit and small stones",
+          "count": "the whole floor",
+          "size_m": "slabs ESTIMATED 1.5 x 1.0",
+          "material": "pale sandstone",
+          "also_in": [
+            "3",
+            "4a",
+            "5",
+            "6",
+            "7",
+            "8"
+          ],
+          "picture": "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png"
+        }
+      ],
+      "moving": [
+        {
+          "name": "Fire in the oil channel",
+          "motion": "Races round the whole hall from where it is lit. Speed not shown; the outline's word is 'races'.",
+          "trigger": "The walker's torch touched to the channel (outline).",
+          "picture": "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png"
+        },
+        {
+          "name": "Mirrors",
+          "motion": "Each turns on its stand.",
+          "trigger": "The walker's hand (outline: three mirrors).",
+          "picture": "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png"
+        },
+        {
+          "name": "Sunlight beam",
+          "motion": "Jumps from mirror to mirror and onto the door seal. P04 shows it running from the left mirror across to the seal.",
+          "trigger": "The mirrors turned to the right angles (outline).",
+          "picture": "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png"
+        },
+        {
+          "name": "Door seal",
+          "motion": "Glows.",
+          "trigger": "The beam landing on it (outline).",
+          "picture": "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png"
+        },
+        {
+          "name": "Far door",
+          "motion": "Opens. The outline does not say how; P04 shows two leaves.",
+          "trigger": "The glowing seal (outline).",
+          "picture": "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png"
+        },
+        {
+          "name": "Columns",
+          "motion": "Come down. Not pictured.",
+          "trigger": "The escape (outline).",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        }
+      ],
+      "held": [
+        {
+          "name": "Torch",
+          "note": "Lights the oil channel.",
+          "picture": "Desert Tomb Expedition - DS T1 - 2720x1530.png"
+        }
+      ],
+      "light": [
+        {
+          "source": "Sun shaft from the roof hole",
+          "colour": "white, slightly warm",
+          "note": "Falls from the top centre to the big mirror on the right. Outline: the only light before the walker acts.",
+          "picture": "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png"
+        },
+        {
+          "source": "Fire in both troughs",
+          "colour": "orange-yellow",
+          "note": "Lights the columns from below.",
+          "picture": "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png"
+        },
+        {
+          "source": "Beam between the mirrors and the seal",
+          "colour": "pale gold",
+          "note": "Level, at mirror height.",
+          "picture": "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png"
+        },
+        {
+          "source": "Glow of the door seal",
+          "colour": "gold",
+          "note": "",
+          "picture": "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png"
+        },
+        {
+          "source": "Left dark",
+          "colour": "",
+          "note": "The upper walls, the ceiling and the far corners.",
+          "picture": "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png"
+        },
+        {
+          "source": "Does the walker change the light",
+          "colour": "",
+          "note": "Yes: lights the oil channel and steers the beam with the mirrors.",
+          "picture": "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png"
+        }
+      ],
+      "effects": [
+        {
+          "name": "Dust in the sun shaft and the beam",
+          "where": "centre and right",
+          "picture": "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png"
+        },
+        {
+          "name": "Cobwebs",
+          "where": "round the column bases and trough ends",
+          "picture": "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png"
+        },
+        {
+          "name": "Grit, small stones and drifted sand",
+          "where": "the floor",
+          "picture": "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png"
+        },
+        {
+          "name": "Patches of reflected light",
+          "where": "floor, right foreground",
+          "picture": "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png"
+        },
+        {
+          "name": "Soot",
+          "where": "walls above the troughs",
+          "picture": "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png"
+        }
+      ],
+      "gaps": [
+        {
+          "kind": "picture and outline disagree",
+          "what": "Outline: three bronze mirrors. P04 shows four.",
+          "picture": "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png"
+        },
+        {
+          "kind": "picture and outline disagree",
+          "what": "Outline: a trough of oil runs around the walls. In P04 the troughs run in front of the columns, between the aisle and the columns.",
+          "picture": "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png"
+        },
+        {
+          "kind": "outline needs it, no picture shows it",
+          "what": "The hall dark, before the oil is lit, with only the sun shaft.",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        },
+        {
+          "kind": "outline needs it, no picture shows it",
+          "what": "The side door to the treasury.",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        },
+        {
+          "kind": "outline needs it, no picture shows it",
+          "what": "The far door open.",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        },
+        {
+          "kind": "outline needs it, no picture shows it",
+          "what": "Columns coming down in the escape.",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        },
+        {
+          "kind": "outline needs it, no picture shows it",
+          "what": "The wall behind the viewer, where the ramp comes in.",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        }
+      ]
+    },
+    {
+      "id": "4a",
+      "name": "The side room (treasury)",
+      "pictures": [
+        "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+      ],
+      "picture_codes": [
+        "P05"
+      ],
+      "space": {
+        "shape": "A small low room with a rough rock ceiling. The back is lost in black.",
+        "length_m": 6,
+        "width_m": 5,
+        "height_m": 2.6,
+        "size_label": "ESTIMATED",
+        "basis": "ESTIMATED. Read off P05 against the open chest, taken as 1.0 m long. The depth is a guess: the back wall is not visible.",
+        "ways_in_and_out": "One doorway, from the hall of pillars. No picture shows it.",
+        "walker_path": "Steps in, pries open a chest, takes the gold piece, brushes dust off the wall, and goes back to the hall. Optional."
+      },
+      "fixed": [
+        {
+          "name": "Carved wall panels: stars, a sun disc, scorpions",
+          "count": "1 wall, about 6 panels",
+          "size_m": "ESTIMATED 4 long, 2 high",
+          "material": "grey-brown carved stone under dust",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+        },
+        {
+          "name": "Scorpion picked out in blue and gold paint on the carved wall",
+          "count": 1,
+          "size_m": "ESTIMATED 0.6 high",
+          "material": "paint on carved stone",
+          "also_in": [
+            "3"
+          ],
+          "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+        },
+        {
+          "name": "Chests",
+          "count": 7,
+          "size_m": "ESTIMATED 0.7 to 1.0 long, 0.45 high",
+          "material": "dry grey-brown wood with riveted iron bands and locks",
+          "also_in": [
+            "8"
+          ],
+          "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+        },
+        {
+          "name": "Open chest with torn cloth",
+          "count": "1 of the 7",
+          "size_m": "ESTIMATED 1.0 long",
+          "material": "wood, iron, brown cloth",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+        },
+        {
+          "name": "Large clay jars with cloth tied over the mouth",
+          "count": 3,
+          "size_m": "ESTIMATED 0.9 high, 0.55 across",
+          "material": "orange-brown clay, cracked",
+          "also_in": [
+            "8"
+          ],
+          "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+        },
+        {
+          "name": "Gold statue, toppled against the wall, rayed crown",
+          "count": 1,
+          "size_m": "ESTIMATED 1.6 long",
+          "material": "dull gold",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+        },
+        {
+          "name": "Spoked wheel leaning on the wall",
+          "count": 1,
+          "size_m": "ESTIMATED 1.0 across, 8 spokes",
+          "material": "gilded or bronze rim with studs",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+        },
+        {
+          "name": "Gold vessels in a heap on drifted sand: bowls, tall-necked ewers, goblets, one big jar",
+          "count": "about 12 (5 bowls, 4 ewers, 2 goblets, 1 jar)",
+          "size_m": "ESTIMATED 0.2 to 0.5",
+          "material": "polished gold, dusty",
+          "also_in": [
+            "8"
+          ],
+          "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+        },
+        {
+          "name": "Bangles and strings of beads on the floor",
+          "count": "about 6 bangles, 3 strings",
+          "size_m": "ESTIMATED 0.08 to 0.3",
+          "material": "gold; blue and brown beads",
+          "also_in": [
+            "8"
+          ],
+          "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+        },
+        {
+          "name": "Rough rock ceiling and stone slab floor",
+          "count": 1,
+          "size_m": "ESTIMATED 5 wide",
+          "material": "dark rock; pale slabs with sand",
+          "also_in": [
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8"
+          ],
+          "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+        }
+      ],
+      "moving": [
+        {
+          "name": "Chest lid",
+          "motion": "Levered open. P05 shows one chest already open, lid tipped back about 100 degrees.",
+          "trigger": "The pry bar (outline).",
+          "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+        },
+        {
+          "name": "Small scorpions",
+          "motion": "Scatter across the floor away from the light. Three in P05: two on the floor, one on a chest.",
+          "trigger": "The walker's light (outline).",
+          "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+        },
+        {
+          "name": "Dust on the wall",
+          "motion": "Brushed away to show a hidden drawing of what waits ahead.",
+          "trigger": "The walker's brush (outline).",
+          "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+        },
+        {
+          "name": "Loose things",
+          "motion": "Can be picked up: jars, coins, the scarab (outline).",
+          "trigger": "The walker's hand.",
+          "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+        }
+      ],
+      "held": [
+        {
+          "name": "Gold scarab (outline) or gold scorpion jewel (picture)",
+          "note": "P05 shows a gold scorpion with blue inlay lying on cloth in the open chest, ESTIMATED 0.3 long. The outline says a gold scarab.",
+          "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+        },
+        {
+          "name": "Pry bar",
+          "note": "Opens the chest.",
+          "picture": "Desert Tomb Expedition - DS P1 - 2720x1530.png"
+        },
+        {
+          "name": "Brush",
+          "note": "Clears the wall.",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        },
+        {
+          "name": "Torch",
+          "note": "The only light in the room.",
+          "picture": "Desert Tomb Expedition - DS T1 - 2720x1530.png"
+        }
+      ],
+      "light": [
+        {
+          "source": "The walker's torch, from the front right, out of frame",
+          "colour": "warm orange",
+          "note": "No fixed light in the room.",
+          "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+        },
+        {
+          "source": "Left dark",
+          "colour": "",
+          "note": "The whole back of the room, with a few small warm glints in it (P05, x 1480 to 1560, y 660, and x 2170, y 640).",
+          "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+        },
+        {
+          "source": "Does the walker change the light",
+          "colour": "",
+          "note": "Yes: the room has only what the walker brings.",
+          "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+        }
+      ],
+      "effects": [
+        {
+          "name": "Heavy cobwebs",
+          "where": "corners, across the chests and jars",
+          "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+        },
+        {
+          "name": "Dust on every upper face",
+          "where": "chests, jars, wall ledges",
+          "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+        },
+        {
+          "name": "Drifted sand",
+          "where": "under the gold heap and across the floor",
+          "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+        }
+      ],
+      "gaps": [
+        {
+          "kind": "picture and outline disagree",
+          "what": "Outline: take a gold scarab. P05 shows a gold scorpion jewel.",
+          "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+        },
+        {
+          "kind": "picture and outline disagree",
+          "what": "Outline: a painted wall, and a hidden drawing found by brushing. P05 shows a carved wall with one scorpion already showing in blue and gold.",
+          "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+        },
+        {
+          "kind": "picture and outline disagree",
+          "what": "Outline: pry open a chest. P05 shows the chest already open.",
+          "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+        },
+        {
+          "kind": "outline needs it, no picture shows it",
+          "what": "Coins (outline lists coins among loose things). None are clear in P05.",
+          "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+        },
+        {
+          "kind": "outline needs it, no picture shows it",
+          "what": "The doorway from the hall and the back of the room.",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        },
+        {
+          "kind": "picture shows it, outline does not mention it",
+          "what": "A spoked wheel, bangles and strings of beads; small points of warm light in the dark at the back with no source shown.",
+          "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+        }
+      ]
+    },
+    {
+      "id": "5",
+      "name": "The blade bridge",
+      "pictures": [
+        "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png"
+      ],
+      "picture_codes": [
+        "P06"
+      ],
+      "space": {
+        "shape": "A stone chamber cut across by a deep shaft from wall to wall. A narrow bridge without rails runs from the near ledge to a far ledge and a door.",
+        "length_m": 10,
+        "width_m": 8,
+        "height_m": null,
+        "size_label": "ESTIMATED",
+        "basis": "ESTIMATED. Read off P06 against the far doorway, taken as 1.2 m wide. Height: the ceiling is out of frame; the chains run up past the top of the picture, more than 6 m above the bridge. Shaft depth UNKNOWN: P06 shows about 3 m of wall, then dark.",
+        "ways_in_and_out": "In: from the hall of pillars, behind the viewer in P06. On: the door on the far ledge, to the key room. In the escape the walker crosses back.",
+        "walker_path": "Pulls a chain to bring the bridge into place, then walks straight across, timing each step between the blades."
+      },
+      "fixed": [
+        {
+          "name": "Chamber walls of stone blocks",
+          "count": "3 visible",
+          "size_m": "ESTIMATED 8 apart",
+          "material": "warm sandstone blocks, 0.5 to 1.0 long",
+          "also_in": [
+            "4",
+            "6"
+          ],
+          "picture": "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png"
+        },
+        {
+          "name": "Near ledge",
+          "count": 1,
+          "size_m": "ESTIMATED 8 wide, depth cut by the frame",
+          "material": "worn sandstone slabs",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png"
+        },
+        {
+          "name": "Stone bridge, no rails",
+          "count": "1, of about 5 slabs",
+          "size_m": "ESTIMATED 7.5 long, 1.6 wide, 0.4 thick",
+          "material": "pale sandstone with long scratch marks",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png"
+        },
+        {
+          "name": "Shaft",
+          "count": 1,
+          "size_m": "ESTIMATED 8 wide, 7.5 across; depth UNKNOWN",
+          "material": "sandstone block walls going down into dark",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png"
+        },
+        {
+          "name": "Far ledge",
+          "count": 1,
+          "size_m": "ESTIMATED 8 wide, 1.5 deep",
+          "material": "sandstone slabs",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png"
+        },
+        {
+          "name": "Painted gilded pillars beside the far door",
+          "count": 2,
+          "size_m": "ESTIMATED 0.85 across, over 6 high",
+          "material": "gold leaf with bands of red, blue and green and a diamond pattern",
+          "also_in": [
+            "4",
+            "7"
+          ],
+          "picture": "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png"
+        },
+        {
+          "name": "Far door: gilded frame and two gilded leaves, shut",
+          "count": 1,
+          "size_m": "ESTIMATED leaves 1.2 wide, 2.2 high; frame 1.9 wide, 2.7 high",
+          "material": "hammered gold sheet",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png"
+        },
+        {
+          "name": "Rayed sun disc above the far door",
+          "count": 1,
+          "size_m": "ESTIMATED 0.8 across with rays",
+          "material": "gold",
+          "also_in": [
+            "3",
+            "4",
+            "8"
+          ],
+          "picture": "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png"
+        },
+        {
+          "name": "Fire bowls on low feet, burning, on the far ledge",
+          "count": 2,
+          "size_m": "ESTIMATED 1.0 across, 0.6 high",
+          "material": "dark bronze",
+          "also_in": [
+            "3"
+          ],
+          "picture": "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png"
+        },
+        {
+          "name": "Chains holding the blades",
+          "count": "8 (4 pairs)",
+          "size_m": "ESTIMATED over 6 long; links 0.1",
+          "material": "dark iron",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png"
+        }
+      ],
+      "moving": [
+        {
+          "name": "Bronze blades",
+          "motion": "Four half-moon blades with sunburst inlay swing like pendulums across the bridge, each at a different point of its swing. In P06 the two near ones are sharp, at the ends of their swing, and the two far ones are streaked, so fast at the bottom. Swing ESTIMATED 3 to 4 m side to side. Each blade ESTIMATED 1.5 along the straight edge and 0.7 deep in P06; scene briefs STATED 'as tall as a person'.",
+          "trigger": "Always swinging (outline). A hit flashes the picture and sets the walker back to the start of the bridge.",
+          "picture": "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png"
+        },
+        {
+          "name": "Bridge",
+          "motion": "Swings into place across the shaft. P06 shows it already in place.",
+          "trigger": "The walker pulls a chain (outline). No picture shows the chain.",
+          "picture": "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png"
+        },
+        {
+          "name": "Walker falling from the bridge",
+          "motion": "A set-back, like a blade hit.",
+          "trigger": "Stepping off the edge (Manager Notes, added to the plan list).",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        },
+        {
+          "name": "Bridge and blades in the escape",
+          "motion": "The bridge breaks apart behind the walker and the blades fall into the shaft. Not pictured.",
+          "trigger": "The escape (outline).",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        }
+      ],
+      "held": [
+        {
+          "name": "Torch and pry bar",
+          "note": "Carried. One hand pulls the chain.",
+          "picture": "Desert Tomb Expedition - DS T1 - 2720x1530.png"
+        }
+      ],
+      "light": [
+        {
+          "source": "Two fire bowls on the far ledge",
+          "colour": "orange-yellow",
+          "note": "Light the gilded door, the pillars and the undersides of the blades.",
+          "picture": "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png"
+        },
+        {
+          "source": "Pale dusty light from above the far door",
+          "colour": "pale warm white",
+          "note": "A soft shaft at the top centre; its source is not shown.",
+          "picture": "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png"
+        },
+        {
+          "source": "Left dark",
+          "colour": "",
+          "note": "The shaft below about 3 m. Scene briefs asked for black; in P06 it is dark brown, not black.",
+          "picture": "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png"
+        },
+        {
+          "source": "Does the walker change the light",
+          "colour": "",
+          "note": "UNKNOWN. The outline does not say; a scene brief STATED 'torches burn on the far side'.",
+          "picture": "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png"
+        }
+      ],
+      "effects": [
+        {
+          "name": "Dust falling through the light",
+          "where": "top centre, into the shaft",
+          "picture": "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png"
+        },
+        {
+          "name": "Cobwebs",
+          "where": "lower corners and both side walls",
+          "picture": "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png"
+        },
+        {
+          "name": "Motion streaks on the two far blades",
+          "where": "centre",
+          "picture": "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png"
+        },
+        {
+          "name": "Scratch marks on the bridge slabs",
+          "where": "bridge",
+          "picture": "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png"
+        }
+      ],
+      "gaps": [
+        {
+          "kind": "outline needs it, no picture shows it",
+          "what": "The pull chain, and the bridge swung out of place before the walker pulls it.",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        },
+        {
+          "kind": "picture and outline disagree",
+          "what": "Outline: the next room is the plain key room. P06 shows the far doorway as a shut gilded door under a sun disc.",
+          "picture": "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png"
+        },
+        {
+          "kind": "picture and outline disagree",
+          "what": "Scene briefs: the shaft falls into black. In P06 the shaft is dark but not black.",
+          "picture": "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png"
+        },
+        {
+          "kind": "picture and outline disagree",
+          "what": "Scene briefs: blades as tall as a person. In P06 each blade is about as wide as the bridge.",
+          "picture": "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png"
+        },
+        {
+          "kind": "picture and outline disagree",
+          "what": "Outline: great bronze axes swing from the ceiling. P06 shows half-moon blades hung on pairs of chains, with no shaft or handle.",
+          "picture": "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png"
+        },
+        {
+          "kind": "picture shows it, outline does not mention it",
+          "what": "The chain pairs of neighbouring blades cross each other in the picture.",
+          "picture": "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png"
+        },
+        {
+          "kind": "outline needs it, no picture shows it",
+          "what": "The ceiling the chains hang from, the bottom of the shaft, and the bridge breaking in the escape.",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        }
+      ]
+    },
+    {
+      "id": "6",
+      "name": "The key room",
+      "pictures": [
+        "Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png"
+      ],
+      "picture_codes": [
+        "P07"
+      ],
+      "space": {
+        "shape": "A small plain room of stone blocks with a pedestal in the middle and a recess for gears in the left wall.",
+        "length_m": 4,
+        "width_m": 4,
+        "height_m": 3,
+        "size_label": "ESTIMATED",
+        "basis": "ESTIMATED. Read off P07 against the pedestal, taken as 1.0 m high and 0.8 m wide. Height is to the ceiling slab at rest; in P07 the slab is part way down, its underside ESTIMATED 2.3 above the floor and the spike tips 1.7.",
+        "ways_in_and_out": "In: a door from the blade bridge; no picture shows it. On: the far door, back right in P07, to the gallery. Both drop shut when the key is taken; the far one lifts when the gears are jammed.",
+        "walker_path": "Walks to the pedestal, takes the key, crosses to the gears, jams them with the pry bar, leaves by the far door."
+      },
+      "fixed": [
+        {
+          "name": "Walls of stone blocks",
+          "count": 4,
+          "size_m": "ESTIMATED 4 long, 3 high",
+          "material": "pale sandstone, rough",
+          "also_in": [
+            "4",
+            "5"
+          ],
+          "picture": "Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png"
+        },
+        {
+          "name": "Pedestal",
+          "count": 1,
+          "size_m": "ESTIMATED 0.8 x 0.8, 1.0 high",
+          "material": "one rough sandstone block",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png"
+        },
+        {
+          "name": "Recess in the left wall holding the gears",
+          "count": 1,
+          "size_m": "ESTIMATED 1.0 wide, 1.4 high, sill 0.8 above the floor",
+          "material": "sandstone, black grease on the sill",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png"
+        },
+        {
+          "name": "Gears",
+          "count": 2,
+          "size_m": "ESTIMATED 0.8 and 0.5 across",
+          "material": "cast bronze gone green",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png"
+        },
+        {
+          "name": "Chain hanging into the recess",
+          "count": 1,
+          "size_m": "ESTIMATED 0.7 visible",
+          "material": "dark iron",
+          "also_in": [
+            "5"
+          ],
+          "picture": "Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png"
+        },
+        {
+          "name": "Wall torches in holders, burning",
+          "count": 2,
+          "size_m": "ESTIMATED 0.6 long",
+          "material": "wooden torch with a wrapped head in a square iron bracket",
+          "also_in": [
+            "3",
+            "7",
+            "9"
+          ],
+          "picture": "Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png"
+        },
+        {
+          "name": "Far door slab, shut",
+          "count": 1,
+          "size_m": "ESTIMATED 1.0 wide, 2.0 high",
+          "material": "sandstone",
+          "also_in": [
+            "2"
+          ],
+          "picture": "Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png"
+        }
+      ],
+      "moving": [
+        {
+          "name": "Key",
+          "motion": "Lifted off the pedestal.",
+          "trigger": "The walker (outline).",
+          "picture": "Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png"
+        },
+        {
+          "name": "Doors",
+          "motion": "Drop shut. The outline says 'the doors', so both the way in and the way on.",
+          "trigger": "Taking the key (outline).",
+          "picture": "Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png"
+        },
+        {
+          "name": "Spiked ceiling slab",
+          "motion": "Comes down toward the floor. Slab ESTIMATED 3.0 x 2.5 and 0.45 thick, with about 45 bronze spikes 0.5 to 0.7 long. Travel ESTIMATED 3 from rest to the floor. Speed not shown; slow enough to cross the room and jam the gears.",
+          "trigger": "Taking the key (outline). If it reaches the walker: flash and set back.",
+          "picture": "Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png"
+        },
+        {
+          "name": "Gears",
+          "motion": "Turn while the ceiling comes down; stop when jammed.",
+          "trigger": "The pry bar pushed into the teeth (outline).",
+          "picture": "Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png"
+        },
+        {
+          "name": "Far door",
+          "motion": "Lifts.",
+          "trigger": "The gears jammed (outline).",
+          "picture": "Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png"
+        }
+      ],
+      "held": [
+        {
+          "name": "Key",
+          "note": "Green bronze, with a ring of rays for its head and a square bit. ESTIMATED 0.35 to 0.4 long against the pedestal top.",
+          "picture": "Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png"
+        },
+        {
+          "name": "Pry bar",
+          "note": "Jams the gears. The outline does not say how the walker gets it back before the scorpion fight in the next room.",
+          "picture": "Desert Tomb Expedition - DS P1 - 2720x1530.png"
+        },
+        {
+          "name": "Torch",
+          "note": "Carried or set in a wall holder.",
+          "picture": "Desert Tomb Expedition - DS T1 - 2720x1530.png"
+        }
+      ],
+      "light": [
+        {
+          "source": "Two wall torches",
+          "colour": "orange",
+          "note": "Rays from the right-hand torch cut through the falling dust.",
+          "picture": "Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png"
+        },
+        {
+          "source": "Left dark",
+          "colour": "",
+          "note": "Inside the gear recess and the top of the room above the slab.",
+          "picture": "Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png"
+        },
+        {
+          "source": "Does the walker change the light",
+          "colour": "",
+          "note": "The outline has every room start dark, so the walker lights these two torches; P07 shows them lit.",
+          "picture": "Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png"
+        }
+      ],
+      "effects": [
+        {
+          "name": "Dust falling in sheets from the slab's edges",
+          "where": "left and right ends of the slab",
+          "picture": "Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png"
+        },
+        {
+          "name": "Dust haze",
+          "where": "in front of the far door",
+          "picture": "Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png"
+        },
+        {
+          "name": "Cobwebs",
+          "where": "top right corner, gear recess, low on the right wall",
+          "picture": "Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png"
+        },
+        {
+          "name": "Black grease",
+          "where": "sill of the gear recess",
+          "picture": "Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png"
+        }
+      ],
+      "gaps": [
+        {
+          "kind": "outline needs it, no picture shows it",
+          "what": "The door the walker came in by, and both doors in their open and dropped positions.",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        },
+        {
+          "kind": "outline needs it, no picture shows it",
+          "what": "The ceiling at rest, before the key is taken.",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        },
+        {
+          "kind": "outline needs it, no picture shows it",
+          "what": "How the walker gets the pry bar back after jamming the gears. The outline uses it as the weapon in the next room.",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        },
+        {
+          "kind": "picture shows it, outline does not mention it",
+          "what": "A chain hanging into the gear recess and grease on its sill.",
+          "picture": "Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png"
+        }
+      ]
+    },
+    {
+      "id": "7",
+      "name": "The gallery of kings",
+      "pictures": [
+        "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
+        "Desert Tomb Expedition - SR3 09 Scorpion A - 2720x1530.png"
+      ],
+      "picture_codes": [
+        "P08",
+        "P09"
+      ],
+      "space": {
+        "shape": "A long straight hall. A centre aisle runs between two rows of gold kings on plinths, each king standing between painted pillars, with painted side walls and a flat star ceiling.",
+        "length_m": 32,
+        "width_m": 8.8,
+        "height_m": 6.5,
+        "size_label": "ESTIMATED",
+        "basis": "ESTIMATED. Read off P08 against the nearest king, taken as 3.5 m tall (STATED in the Look Round 2 and Design Studies briefs). The aisle between the plinths is ESTIMATED 5.3 wide. The Look Round 2 brief STATED the hall as about 7 wide and 9 high with at least eight kings a side. Length assumes eight kings a side about 4 apart; P08 shows four a side before black.",
+        "ways_in_and_out": "In: from the key room, behind the viewer in P08. On: the far end, in black in P08, to the burial chamber. In the escape the walker runs back the other way (P12 shows a doorway at the end).",
+        "walker_path": "Walks the aisle lighting the torches on the pillars, meets the scorpion near the far end, fights it, walks on."
+      },
+      "fixed": [
+        {
+          "name": "Gold kings, eight different designs",
+          "count": "8 visible in P08 (4 a side); STATED at least 8 a side",
+          "size_m": "ESTIMATED 3.5 high, 1.0 wide (STATED 3.5)",
+          "material": "polished gold with coloured stone inlay, pale dust on upper faces",
+          "also_in": [
+            "9"
+          ],
+          "picture": "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png"
+        },
+        {
+          "name": "King 1: tall leaf crown, crossed arms with two round paddles, blue and gold chevron robe",
+          "count": "1 visible (left, nearest)",
+          "size_m": "ESTIMATED 3.5 high",
+          "material": "gold, blue inlay",
+          "also_in": [
+            "9"
+          ],
+          "picture": "Desert Tomb Expedition - DS K1 - 2720x1530.png"
+        },
+        {
+          "name": "King 2: curled horns, blue beard, sickle, robe of red, green and blue scales",
+          "count": "1 visible (right, second)",
+          "size_m": "ESTIMATED 3.5 high",
+          "material": "gold, coloured inlay",
+          "also_in": [
+            "9"
+          ],
+          "picture": "Desert Tomb Expedition - DS K1 - 2720x1530.png"
+        },
+        {
+          "name": "King 3: rayed crown, mace and spear, teal diamond robe; toppled against a pillar",
+          "count": "1 visible (left, third)",
+          "size_m": "ESTIMATED 3.5 high",
+          "material": "gold, teal inlay",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - DS K1 - 2720x1530.png"
+        },
+        {
+          "name": "King 4: two tall feathers, gold robe with dark zigzag bands",
+          "count": "1 visible (left, fourth, far)",
+          "size_m": "ESTIMATED 3.5 high",
+          "material": "gold",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - DS K1 - 2720x1530.png"
+        },
+        {
+          "name": "King 5: plain tall gold crown, staff and small jar, robe of red studs",
+          "count": "probably the fourth on the right in P08 (tall crown, studded robe; small and far)",
+          "size_m": "ESTIMATED 3.5 high",
+          "material": "gold, red inlay",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR1 Anchor Kings 5 to 8 - 2720x1530.png"
+        },
+        {
+          "name": "King 6: tower crown, beard, staff and coil of rope, gold robe with blue zigzag",
+          "count": "1 visible (left, second)",
+          "size_m": "ESTIMATED 3.5 high",
+          "material": "gold, blue and turquoise inlay",
+          "also_in": [
+            "9"
+          ],
+          "picture": "Desert Tomb Expedition - SR1 Anchor Kings 5 to 8 - 2720x1530.png"
+        },
+        {
+          "name": "King 7: skull cap with a horned ring, two crossed blades, robe of dark red drops",
+          "count": "1 visible (right, nearest)",
+          "size_m": "ESTIMATED 3.5 high",
+          "material": "gold, dark red inlay",
+          "also_in": [
+            "9"
+          ],
+          "picture": "Desert Tomb Expedition - SR1 Anchor Kings 5 to 8 - 2720x1530.png"
+        },
+        {
+          "name": "King 8: beaded cap, blue robe with gold stars",
+          "count": "1 visible (right, third); in P08 it wears a tall plain crown",
+          "size_m": "ESTIMATED 3.5 high",
+          "material": "gold, blue inlay",
+          "also_in": [
+            "9"
+          ],
+          "picture": "Desert Tomb Expedition - SR1 Anchor Kings 5 to 8 - 2720x1530.png"
+        },
+        {
+          "name": "Stone plinths, one under each king",
+          "count": "8 visible",
+          "size_m": "ESTIMATED 1.6 wide, 1.2 deep, 0.7 high",
+          "material": "grey-buff stone blocks",
+          "also_in": [
+            "9"
+          ],
+          "picture": "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png"
+        },
+        {
+          "name": "Broken plinth and rubble under the toppled king",
+          "count": 1,
+          "size_m": "ESTIMATED 1.5 across",
+          "material": "broken stone",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png"
+        },
+        {
+          "name": "Painted gilded pillars with flared capitals",
+          "count": "about 12 visible (6 a side)",
+          "size_m": "ESTIMATED 0.9 across, 5.5 high",
+          "material": "gold leaf shaft, chevron bands of red, blue, green and gold at top and base",
+          "also_in": [
+            "4",
+            "5",
+            "9"
+          ],
+          "picture": "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png"
+        },
+        {
+          "name": "Side walls",
+          "count": 2,
+          "size_m": "ESTIMATED 6 high",
+          "material": "deep blue paint with gold stars and painted figures, bands of red, green and gold below",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png"
+        },
+        {
+          "name": "Beams along both sides with a row of small uprights",
+          "count": 2,
+          "size_m": "the length of the hall",
+          "material": "painted stone or wood",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png"
+        },
+        {
+          "name": "Star ceiling with one long crack",
+          "count": 1,
+          "size_m": "ESTIMATED 4 wide between the beams",
+          "material": "deep blue paint with gold stars",
+          "also_in": [
+            "8",
+            "9"
+          ],
+          "picture": "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png"
+        },
+        {
+          "name": "Wall torches on the pillars, burning",
+          "count": "6 visible (3 a side)",
+          "size_m": "ESTIMATED 0.9 long",
+          "material": "large bronze cone with a bowl top on an iron arm",
+          "also_in": [
+            "3",
+            "6",
+            "9"
+          ],
+          "picture": "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png"
+        },
+        {
+          "name": "Floor slabs with sand drifted along both sides",
+          "count": "the whole floor",
+          "size_m": "slabs ESTIMATED 1.6 x 0.8",
+          "material": "buff sandstone, worn",
+          "also_in": [
+            "3",
+            "4",
+            "4a",
+            "5",
+            "6",
+            "8"
+          ],
+          "picture": "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png"
+        }
+      ],
+      "moving": [
+        {
+          "name": "Wall torches",
+          "motion": "Catch and stay lit, one after another down the hall, so gold faces come out of the dark.",
+          "trigger": "Touched with the walker's torch (outline).",
+          "picture": "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png"
+        },
+        {
+          "name": "Sand trickle from the ceiling crack",
+          "motion": "A thin stream falls the full height (ESTIMATED 6.5) onto a small cone, ESTIMATED 0.5 across.",
+          "trigger": "Always (outline: sand trickles from cracks).",
+          "picture": "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png"
+        },
+        {
+          "name": "Giant scorpion",
+          "motion": "Comes out from behind the last king, fills the aisle, lifts its tail before each strike, strikes, is hit, backs away from fire, and falls after three or four hits. See Creatures.",
+          "trigger": "The walker reaching the far end (outline).",
+          "picture": "Desert Tomb Expedition - SR3 09 Scorpion A - 2720x1530.png"
+        },
+        {
+          "name": "Dust at the scorpion's feet",
+          "motion": "Puffs thrown up at each leg.",
+          "trigger": "The scorpion moving.",
+          "picture": "Desert Tomb Expedition - SR3 09 Scorpion A - 2720x1530.png"
+        },
+        {
+          "name": "Kings, pillars and ceiling in the escape",
+          "motion": "See area 9.",
+          "trigger": "The escape (outline).",
+          "picture": "Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png"
+        }
+      ],
+      "held": [
+        {
+          "name": "Pry bar",
+          "note": "The weapon: three or four good hits.",
+          "picture": "Desert Tomb Expedition - DS P1 - 2720x1530.png"
+        },
+        {
+          "name": "Torch",
+          "note": "Lights the wall torches; fire drives the scorpion back.",
+          "picture": "Desert Tomb Expedition - DS T1 - 2720x1530.png"
+        }
+      ],
+      "light": [
+        {
+          "source": "Wall torches on the pillars",
+          "colour": "orange-gold",
+          "note": "Shafts of light fan out from each flame through the haze.",
+          "picture": "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png"
+        },
+        {
+          "source": "Left dark",
+          "colour": "",
+          "note": "The far end of the hall, black; the upper side walls.",
+          "picture": "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png"
+        },
+        {
+          "source": "Does the walker change the light",
+          "colour": "",
+          "note": "Yes: every torch in the hall is lit by the walker (outline). P08 shows six already burning.",
+          "picture": "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png"
+        }
+      ],
+      "effects": [
+        {
+          "name": "Low haze and dust",
+          "where": "far half of the aisle",
+          "picture": "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png"
+        },
+        {
+          "name": "Falling sand stream and cone",
+          "where": "centre of the aisle",
+          "picture": "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png"
+        },
+        {
+          "name": "Cobwebs",
+          "where": "between kings and pillars, upper left and right",
+          "picture": "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png"
+        },
+        {
+          "name": "Sparks drifting low",
+          "where": "near floor, left and right",
+          "picture": "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png"
+        },
+        {
+          "name": "Pale dust on upper faces",
+          "where": "shoulders, crowns, plinth tops",
+          "picture": "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png"
+        },
+        {
+          "name": "Dust thrown up by the scorpion",
+          "where": "at its feet",
+          "picture": "Desert Tomb Expedition - SR3 09 Scorpion A - 2720x1530.png"
+        }
+      ],
+      "gaps": [
+        {
+          "kind": "picture and outline disagree",
+          "what": "Outline: standing gold sarcophagi, each taller than you. The pictures show standing gold statues of kings on stone plinths.",
+          "picture": "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png"
+        },
+        {
+          "kind": "picture and outline disagree",
+          "what": "Look Round 2 brief STATED 7 wide, 9 high, at least eight kings a side. P08 reads as ESTIMATED 8.8 wide, 6.5 high, with four a side visible.",
+          "picture": "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png"
+        },
+        {
+          "kind": "outline needs it, no picture shows it",
+          "what": "The hall dark, before any torch is lit.",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        },
+        {
+          "kind": "outline needs it, no picture shows it",
+          "what": "The far end: the last king, where the scorpion hides, and the door to the burial chamber. A hint of the scorpion behind a plinth was tried (08 D); the manager keeps it only as a staging note for the film, not as a picture of the far end.",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        },
+        {
+          "kind": "outline needs it, no picture shows it",
+          "what": "The scorpion driven back by fire, and the scorpion fallen.",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        },
+        {
+          "kind": "outline needs it, no picture shows it",
+          "what": "Which king stands on which plinth on each side past the fourth. King 5 is not clearly identified in P08.",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        },
+        {
+          "kind": "two pictures disagree",
+          "what": "The king third on the right in P08 has the blue star robe of King 8 with a tall plain crown, not King 8's beaded cap.",
+          "picture": "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png"
+        }
+      ]
+    },
+    {
+      "id": "8",
+      "name": "The burial chamber",
+      "pictures": [
+        "Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png",
+        "Desert Tomb Expedition - SR1 11 Mask - 2720x1530.png"
+      ],
+      "picture_codes": [
+        "P10",
+        "P11"
+      ],
+      "space": {
+        "shape": "A square chamber seen through a doorway. A sarcophagus stands on a raised stepped floor in the middle; treasure is heaped along both side walls.",
+        "length_m": 6,
+        "width_m": 5,
+        "height_m": 3.5,
+        "size_label": "ESTIMATED",
+        "basis": "ESTIMATED, and the least sure of all the areas. Read off P10 against the sarcophagus, taken as 1.2 m wide across its short end. That width comes from P11 with the mask taken as a little over life size. Nothing else in P10 gives a second yardstick, and the outline calls the sarcophagus 'great'. The ceiling is hidden by smoke.",
+        "ways_in_and_out": "One doorway, the one the viewer stands in for P10. In from the gallery; out the same way when the collapse starts.",
+        "walker_path": "Lights the oil channel, climbs the steps to the foot of the sarcophagus, turns the key, pushes the lid aside, lifts the mask, runs."
+      },
+      "fixed": [
+        {
+          "name": "Walls of gold sheet in large hammered panels",
+          "count": "3 visible",
+          "size_m": "ESTIMATED 5 wide, 2.2 high to the star band",
+          "material": "gold sheet, dented, sooty near the fire",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png"
+        },
+        {
+          "name": "Rayed sun discs, one on each wall",
+          "count": 3,
+          "size_m": "ESTIMATED 0.8 across, 1.4 with rays",
+          "material": "gold",
+          "also_in": [
+            "3",
+            "4",
+            "5"
+          ],
+          "picture": "Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png"
+        },
+        {
+          "name": "Blue band of gold stars round the wall top",
+          "count": 1,
+          "size_m": "ESTIMATED 0.2 high",
+          "material": "paint",
+          "also_in": [
+            "3",
+            "7"
+          ],
+          "picture": "Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png"
+        },
+        {
+          "name": "Star ceiling",
+          "count": 1,
+          "size_m": "ESTIMATED 5 x 6",
+          "material": "deep blue paint with gold stars, mostly hidden by smoke",
+          "also_in": [
+            "7"
+          ],
+          "picture": "Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png"
+        },
+        {
+          "name": "Sarcophagus box",
+          "count": 1,
+          "size_m": "ESTIMATED 1.2 wide, 1.2 high, length not shown (2.6 assumed)",
+          "material": "black speckled granite with a zigzag band in red and white under the lid",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png"
+        },
+        {
+          "name": "Sarcophagus lid",
+          "count": 1,
+          "size_m": "ESTIMATED 1.2 wide, 0.25 thick",
+          "material": "black speckled granite; pale scrape marks where it has been pushed",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR1 11 Mask - 2720x1530.png"
+        },
+        {
+          "name": "Raised floor: platform with two steps",
+          "count": 1,
+          "size_m": "ESTIMATED 3.0 wide, 0.4 high",
+          "material": "pale stone slabs",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png"
+        },
+        {
+          "name": "Fire channel along the back wall, burning",
+          "count": 1,
+          "size_m": "ESTIMATED 5 long, 0.4 wide",
+          "material": "stone trough",
+          "also_in": [
+            "4"
+          ],
+          "picture": "Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png"
+        },
+        {
+          "name": "Short fire troughs beside the steps, burning",
+          "count": 2,
+          "size_m": "ESTIMATED 1.6 long, 0.4 wide, 0.3 high",
+          "material": "pale stone",
+          "also_in": [
+            "4"
+          ],
+          "picture": "Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png"
+        },
+        {
+          "name": "Chests",
+          "count": "about 7",
+          "size_m": "ESTIMATED 0.5 to 0.7 long",
+          "material": "dark wood with metal bands",
+          "also_in": [
+            "4a"
+          ],
+          "picture": "Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png"
+        },
+        {
+          "name": "Jars, vases and bowls",
+          "count": "about 12 jars and vases, about 6 bowls",
+          "size_m": "ESTIMATED 0.2 to 0.6",
+          "material": "dark bronze, gold and clay",
+          "also_in": [
+            "4a"
+          ],
+          "picture": "Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png"
+        },
+        {
+          "name": "Tall stands",
+          "count": 4,
+          "size_m": "ESTIMATED 0.6 high",
+          "material": "dark metal",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png"
+        },
+        {
+          "name": "Dark heaps of small pieces, left and right of the platform",
+          "count": 2,
+          "size_m": "ESTIMATED 0.8 across",
+          "material": "unclear: coins or rubble",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png"
+        },
+        {
+          "name": "Doorway jambs",
+          "count": 2,
+          "size_m": "ESTIMATED opening 2.2 wide",
+          "material": "dark stone blocks",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png"
+        },
+        {
+          "name": "Wrapped body inside the sarcophagus",
+          "count": 1,
+          "size_m": "ESTIMATED 0.5 wide",
+          "material": "brown aged linen",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR1 11 Mask - 2720x1530.png"
+        },
+        {
+          "name": "Dried flower garlands and strings of beads on the body",
+          "count": "2 garlands, 3 strings",
+          "size_m": "ESTIMATED 0.5 to 0.8 long",
+          "material": "dried flowers; blue, gold and turquoise beads",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR1 11 Mask - 2720x1530.png"
+        }
+      ],
+      "moving": [
+        {
+          "name": "Fire in the oil channel",
+          "motion": "Runs round the chamber so the gold comes up all at once.",
+          "trigger": "The walker's torch touched to the channel (outline).",
+          "picture": "Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png"
+        },
+        {
+          "name": "Key in the lock",
+          "motion": "Turned.",
+          "trigger": "The walker, at the foot of the sarcophagus (outline). No picture shows the lock.",
+          "picture": "Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png"
+        },
+        {
+          "name": "Sarcophagus lid",
+          "motion": "Pushed aside. P11 shows it moved off to one side by about half its width (ESTIMATED 0.6), resting partly on the box, with scrape marks.",
+          "trigger": "The walker, with both hands (outline).",
+          "picture": "Desert Tomb Expedition - SR1 11 Mask - 2720x1530.png"
+        },
+        {
+          "name": "Mask",
+          "motion": "Lifted off the body.",
+          "trigger": "The walker (outline).",
+          "picture": "Desert Tomb Expedition - SR1 11 Mask - 2720x1530.png"
+        },
+        {
+          "name": "Start of the collapse",
+          "motion": "The floor shudders, sand pours through every seam, cracks run up the walls. Not pictured in this room.",
+          "trigger": "Lifting the mask (outline).",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        }
+      ],
+      "held": [
+        {
+          "name": "Key",
+          "note": "Turned in the lock at the foot of the sarcophagus.",
+          "picture": "Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png"
+        },
+        {
+          "name": "Gold burial mask",
+          "note": "Gold face with blue-lined eyes, a headdress of blue and gold squares each with a star, a gold star on the brow, bead tassels at both sides, and a broad collar of red, turquoise and blue inlay. ESTIMATED 0.45 high and 0.4 wide with the collar. Carried out in the hand.",
+          "picture": "Desert Tomb Expedition - SR1 Anchor Mask - 2720x1530.png"
+        },
+        {
+          "name": "Pry bar",
+          "note": "Hung on the belt loop while both hands push the lid (outline).",
+          "picture": "Desert Tomb Expedition - DS P1 - 2720x1530.png"
+        },
+        {
+          "name": "Torch",
+          "note": "Lights the oil channel, then goes in a wall holder (outline). No holder is pictured.",
+          "picture": "Desert Tomb Expedition - DS T1 - 2720x1530.png"
+        }
+      ],
+      "light": [
+        {
+          "source": "Fire channel along the back wall and two troughs by the steps",
+          "colour": "orange-yellow",
+          "note": "The gold walls throw it back; the smoke above glows.",
+          "picture": "Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png"
+        },
+        {
+          "source": "Fire trough beside the open sarcophagus",
+          "colour": "orange-yellow",
+          "note": "Moving firelight on the mask.",
+          "picture": "Desert Tomb Expedition - SR1 11 Mask - 2720x1530.png"
+        },
+        {
+          "source": "Left dark",
+          "colour": "",
+          "note": "The doorway jambs, the ceiling above the smoke, the treasure in the near corners.",
+          "picture": "Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png"
+        },
+        {
+          "source": "Does the walker change the light",
+          "colour": "",
+          "note": "Yes: the walker lights the oil channel and the whole chamber blazes (outline).",
+          "picture": "Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png"
+        }
+      ],
+      "effects": [
+        {
+          "name": "Thick smoke and haze under the ceiling",
+          "where": "upper half of the chamber",
+          "picture": "Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png"
+        },
+        {
+          "name": "Grit and small pieces on the floor",
+          "where": "the whole floor",
+          "picture": "Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png"
+        },
+        {
+          "name": "Cobweb",
+          "where": "lower right, at the doorway",
+          "picture": "Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png"
+        },
+        {
+          "name": "Dust settling through the light",
+          "where": "over the mask",
+          "picture": "Desert Tomb Expedition - SR1 11 Mask - 2720x1530.png"
+        },
+        {
+          "name": "Soot on the gold",
+          "where": "back wall above the fire",
+          "picture": "Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png"
+        }
+      ],
+      "gaps": [
+        {
+          "kind": "outline needs it, no picture shows it",
+          "what": "The lock at the foot of the sarcophagus. In P10 the foot faces the viewer and is plain.",
+          "picture": "Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png"
+        },
+        {
+          "kind": "outline needs it, no picture shows it",
+          "what": "The chamber dark, before the oil is lit.",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        },
+        {
+          "kind": "outline needs it, no picture shows it",
+          "what": "Iron wall holders for the walker's torch. None is pictured in any room.",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        },
+        {
+          "kind": "outline needs it, no picture shows it",
+          "what": "The first moments of the collapse in this room.",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        },
+        {
+          "kind": "two pictures disagree",
+          "what": "Scale: with the sarcophagus read from P11 the chamber in P10 is small (ESTIMATED 5 wide). The outline calls for a great sarcophagus and a chamber that blazes.",
+          "picture": "Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png"
+        },
+        {
+          "kind": "picture shows it, outline does not mention it",
+          "what": "Two short fire troughs beside the steps; a wrapped body, dried flowers and beads under the mask.",
+          "picture": "Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png"
+        }
+      ]
+    },
+    {
+      "id": "9",
+      "name": "The escape",
+      "pictures": [
+        "Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png",
+        "Desert Tomb Expedition - SR4 13a Front Falls Take 2 - 2752x1536.png",
+        "Desert Tomb Expedition - SR4 13b Last View Take 3 - 2752x1536.png"
+      ],
+      "picture_codes": [
+        "P12",
+        "P13",
+        "P13b"
+      ],
+      "space": {
+        "shape": "The same rooms run backwards: gallery, blade bridge, hall of pillars, ramp, then out of the doorway into the slot canyon at night and along it to the canyon mouth, with open sand and the camp beyond.",
+        "length_m": 100,
+        "width_m": null,
+        "height_m": null,
+        "size_label": "ESTIMATED",
+        "basis": "STATED, not measured: the outline gives 'roughly 100 metres' as the walking distance in, and the escape runs back through areas 7, 5, 4 and 3. The World Layout (planning/Desert Tomb Expedition - World Layout.md) measures the way in at 240 m and the escape at 143 m. P12 is the gallery (area 7) during the collapse; P13 is in the slot canyon, looking back at the front just after it has fallen; P13b is the last view, from the canyon mouth out to the camp. In P13 the viewer stands ESTIMATED 12 to 15 m from the fallen front, read against the star band taken as 4.2 m long (as in P02). In P13b the camp's things stand ESTIMATED 12 to 20 m from the viewer, the table nearest and the tent farthest, read against the tent taken as 2.4 m high and the table 0.75 m high (as in P01). Both distances assume the picture spans 60 to 70 degrees from side to side; the field of view is UNKNOWN.",
+        "ways_in_and_out": "From the burial chamber back through every room to the tomb doorway, then out into the slot canyon and along it to its mouth. P12 shows a plain doorway at the end of the gallery with a small torch on each side.",
+        "walker_path": "Runs. Comes out of the tomb doorway into the slot canyon as the front falls (P13 looks back at it), goes on along the canyon and ends at the canyon mouth, looking out over open sand to the camp lamp, with the mask in hand (P13b; no hand or mask is in the picture). The walk does not go on to the camp."
+      },
+      "fixed": [
+        {
+          "name": "Kings still standing in the gallery",
+          "count": "3 visible (King 1 left, King 7 right, a blue star king behind the right torch)",
+          "size_m": "ESTIMATED 3.5 high",
+          "material": "gold with inlay",
+          "also_in": [
+            "7"
+          ],
+          "picture": "Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png"
+        },
+        {
+          "name": "King lying across the aisle (King 2: horns, beard, scale robe), broken open at the waist and hollow inside, chips of inlay on the floor",
+          "count": 1,
+          "size_m": "ESTIMATED 3.5 long",
+          "material": "gold shell with coloured inlay; dark inside the break",
+          "also_in": [
+            "7"
+          ],
+          "picture": "Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png"
+        },
+        {
+          "name": "Doorway at the end of the gallery, with two small torches",
+          "count": 1,
+          "size_m": "ESTIMATED 1.5 wide, 2.5 high",
+          "material": "stone; filled with bright haze",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png"
+        },
+        {
+          "name": "Cracked pillar (left) and pillar shedding its surface in pale flakes (right)",
+          "count": 2,
+          "size_m": "ESTIMATED 0.9 across",
+          "material": "gold leaf over plaster",
+          "also_in": [
+            "7"
+          ],
+          "picture": "Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png"
+        },
+        {
+          "name": "Sand cones on the floor",
+          "count": 3,
+          "size_m": "ESTIMATED 0.5 to 1.5 across",
+          "material": "sand",
+          "also_in": [
+            "7"
+          ],
+          "picture": "Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png"
+        },
+        {
+          "name": "Fallen tomb front in the cliff at the end of the slot canyon, cracked from the cliff top down, the cliff's top edge showing against the sky",
+          "count": 1,
+          "size_m": "ESTIMATED 4.4 wide (as in P02); the cliff's top edge ESTIMATED 6 above the sand at the foot of the front, read against the star band taken as 4.2 long",
+          "material": "sandstone, cracked; pale grey in the night light",
+          "also_in": [
+            "2"
+          ],
+          "picture": "Desert Tomb Expedition - SR4 13a Front Falls Take 2 - 2752x1536.png"
+        },
+        {
+          "name": "Seated figures in the fallen front, both with rayed headdresses; the right one split from the head down to the lap and sunk in sand to the lap",
+          "count": 2,
+          "size_m": "ESTIMATED 3.6 high seated, with the headdress (as in P02)",
+          "material": "carved sandstone, pitted",
+          "also_in": [
+            "2"
+          ],
+          "picture": "Desert Tomb Expedition - SR4 13a Front Falls Take 2 - 2752x1536.png"
+        },
+        {
+          "name": "Heap of broken blocks filling the doorway between the figures and spilling down the drift",
+          "count": "1 heap, about 15 blocks",
+          "size_m": "ESTIMATED 1.6 wide in the doorway, about 3 high; blocks 0.3 to 1.2 across",
+          "material": "broken sandstone",
+          "also_in": [
+            "2"
+          ],
+          "picture": "Desert Tomb Expedition - SR4 13a Front Falls Take 2 - 2752x1536.png"
+        },
+        {
+          "name": "Loose boulders on the canyon floor in front of the fallen front",
+          "count": "about 9 (2 large at the left foreground, 1 large at the right, the rest smaller)",
+          "size_m": "ESTIMATED 0.4 to 1.6 across",
+          "material": "sandstone, dark in shadow, pale on top",
+          "also_in": [
+            "2"
+          ],
+          "picture": "Desert Tomb Expedition - SR4 13a Front Falls Take 2 - 2752x1536.png"
+        },
+        {
+          "name": "Open sand from the mouth to the camp, then low dunes to the horizon",
+          "count": "the whole ground",
+          "size_m": "open",
+          "material": "rippled sand, pale blue-grey at night, with small dark pebbles",
+          "also_in": [
+            "1"
+          ],
+          "picture": "Desert Tomb Expedition - SR4 13b Last View Take 3 - 2752x1536.png"
+        },
+        {
+          "name": "Night sky with the band of the galaxy, running from the top centre down to the right",
+          "count": 1,
+          "size_m": "the whole sky",
+          "material": "stars",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR4 13b Last View Take 3 - 2752x1536.png"
+        },
+        {
+          "name": "Camp lamp: a lit oil lamp with a glass chimney, on the right end of the map table",
+          "count": 1,
+          "size_m": "ESTIMATED 0.25 high (as in P01)",
+          "material": "brass base, glass chimney",
+          "also_in": [
+            "1"
+          ],
+          "picture": "Desert Tomb Expedition - SR4 13b Last View Take 3 - 2752x1536.png"
+        },
+        {
+          "name": "Star band above the door, cracked into three pieces, the left piece dropped and tilted",
+          "count": "1 band, about 12 stars visible",
+          "size_m": "ESTIMATED 4.2 long (the yardstick, as in P02), 0.35 high",
+          "material": "carved sandstone",
+          "also_in": [
+            "2"
+          ],
+          "picture": "Desert Tomb Expedition - SR4 13a Front Falls Take 2 - 2752x1536.png"
+        },
+        {
+          "name": "Broken lintel pieces, tilted over the blocked doorway",
+          "count": 2,
+          "size_m": "ESTIMATED 1.1 to 1.3 long",
+          "material": "broken sandstone",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR4 13a Front Falls Take 2 - 2752x1536.png"
+        },
+        {
+          "name": "Sand drift across the foot of the front and the canyon floor",
+          "count": 1,
+          "size_m": "ESTIMATED rising 1.5 to 2 from left to right against the front",
+          "material": "rippled sand, grey in the night light",
+          "also_in": [
+            "2"
+          ],
+          "picture": "Desert Tomb Expedition - SR4 13a Front Falls Take 2 - 2752x1536.png"
+        },
+        {
+          "name": "Slot canyon walls, one each side of the viewer",
+          "count": 2,
+          "size_m": "run out of the top of the frame; the gap between them cannot be measured (no yardstick on the walls)",
+          "material": "dark rough rock, near black, with a thin cool edge of light on the right wall",
+          "also_in": [
+            "2"
+          ],
+          "picture": "Desert Tomb Expedition - SR4 13a Front Falls Take 2 - 2752x1536.png"
+        },
+        {
+          "name": "Strip of night sky over the canyon",
+          "count": 1,
+          "size_m": "the gap between the walls at the top of the frame, about a third of the picture's width",
+          "material": "stars; no band of the galaxy and no moon in the strip",
+          "also_in": [],
+          "picture": "Desert Tomb Expedition - SR4 13a Front Falls Take 2 - 2752x1536.png"
+        },
+        {
+          "name": "Canyon mouth walls, one each side of the viewer",
+          "count": 2,
+          "size_m": "fill the left third and the right quarter of the frame from top to bottom; the gap between them cannot be measured (no yardstick on the walls)",
+          "material": "smooth water-worn rock, dark red-brown, in shadow",
+          "also_in": [
+            "2"
+          ],
+          "picture": "Desert Tomb Expedition - SR4 13b Last View Take 3 - 2752x1536.png"
+        },
+        {
+          "name": "Canvas ridge tent seen from the canyon mouth, guy ropes out, front flaps hanging shut",
+          "count": 1,
+          "size_m": "ESTIMATED 2.4 high (the yardstick, as in P01), 4 wide as seen",
+          "material": "cream canvas, pale in the night light",
+          "also_in": [
+            "1"
+          ],
+          "picture": "Desert Tomb Expedition - SR4 13b Last View Take 3 - 2752x1536.png"
+        },
+        {
+          "name": "Crates stacked right of the tent, one on the other",
+          "count": 2,
+          "size_m": "ESTIMATED 0.8 x 0.5 x 0.45 each (as in P01)",
+          "material": "weathered wood",
+          "also_in": [
+            "1"
+          ],
+          "picture": "Desert Tomb Expedition - SR4 13b Last View Take 3 - 2752x1536.png"
+        },
+        {
+          "name": "Shovel leaning on the tent",
+          "count": 1,
+          "size_m": "ESTIMATED 1.0 long (as in P01)",
+          "material": "wood handle, steel blade",
+          "also_in": [
+            "1"
+          ],
+          "picture": "Desert Tomb Expedition - SR4 13b Last View Take 3 - 2752x1536.png"
+        },
+        {
+          "name": "Metal cans beside the stacked crates",
+          "count": 2,
+          "size_m": "ESTIMATED 0.35 high (as in P01)",
+          "material": "dull grey metal",
+          "also_in": [
+            "1"
+          ],
+          "picture": "Desert Tomb Expedition - SR4 13b Last View Take 3 - 2752x1536.png"
+        },
+        {
+          "name": "Folding trestle map table with a flat map and 2 or 3 rolled maps on it",
+          "count": 1,
+          "size_m": "ESTIMATED 1.5 long, 0.75 high (the yardstick, as in P01)",
+          "material": "wood planks on crossed legs; paper or parchment",
+          "also_in": [
+            "1"
+          ],
+          "picture": "Desert Tomb Expedition - SR4 13b Last View Take 3 - 2752x1536.png"
+        },
+        {
+          "name": "Closed crate right of the table",
+          "count": 1,
+          "size_m": "ESTIMATED 0.8 x 0.5 x 0.45 (as in P01)",
+          "material": "weathered wood",
+          "also_in": [
+            "1"
+          ],
+          "picture": "Desert Tomb Expedition - SR4 13b Last View Take 3 - 2752x1536.png"
+        },
+        {
+          "name": "Open crate lined with straw, with no tools in it, in front of the closed crate",
+          "count": 1,
+          "size_m": "ESTIMATED 1.1 long, 0.6 wide (as in P01)",
+          "material": "grey weathered wood slats, straw",
+          "also_in": [
+            "1"
+          ],
+          "picture": "Desert Tomb Expedition - SR4 13b Last View Take 3 - 2752x1536.png"
+        }
+      ],
+      "moving": [
+        {
+          "name": "King toppling",
+          "motion": "Falls forward across the aisle, turning about the front edge of its base; its base block lifts with it. P12 catches it at about 45 degrees. Speed not shown.",
+          "trigger": "The collapse (outline: statues topple across the gallery).",
+          "picture": "Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png"
+        },
+        {
+          "name": "Ceiling pieces",
+          "motion": "Five chunks of painted ceiling fall, blue with gold stars on one face and pale plaster on the other, ESTIMATED 0.6 to 1.0 across.",
+          "trigger": "The collapse.",
+          "picture": "Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png"
+        },
+        {
+          "name": "Sand falls from the ceiling",
+          "motion": "Five or more streams pour the full height and build cones on the floor.",
+          "trigger": "The collapse (outline: sand pours through every seam).",
+          "picture": "Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png"
+        },
+        {
+          "name": "Cracks",
+          "motion": "Run up pillars and walls; the surface of one pillar comes off in flakes.",
+          "trigger": "The collapse (outline).",
+          "picture": "Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png"
+        },
+        {
+          "name": "Dust bursts and flying chips",
+          "motion": "Thrown out where pieces land.",
+          "trigger": "Pieces hitting the floor.",
+          "picture": "Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png"
+        },
+        {
+          "name": "Floor",
+          "motion": "Shudders. Not something a still picture shows.",
+          "trigger": "The collapse (outline).",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        },
+        {
+          "name": "Bridge and blades",
+          "motion": "The bridge breaks apart behind the walker and the blades fall into the shaft. Not pictured.",
+          "trigger": "The escape (outline).",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        },
+        {
+          "name": "Columns in the hall of pillars",
+          "motion": "Come down. Not pictured.",
+          "trigger": "The escape (outline).",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        },
+        {
+          "name": "Sand on the ramp",
+          "motion": "Pours down against the walker. Not pictured.",
+          "trigger": "The escape (outline).",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        },
+        {
+          "name": "Tomb front",
+          "motion": "Collapses and seals itself as the walker gets out. P13 shows it just after, from inside the canyon: the doorway filled with broken blocks, lintel pieces still tilted over it, thin falls of sand still running over the blocks, and low dust drifting across the canyon floor.",
+          "trigger": "The walker leaving (outline).",
+          "picture": "Desert Tomb Expedition - SR4 13a Front Falls Take 2 - 2752x1536.png"
+        },
+        {
+          "name": "Camp lamp flame",
+          "motion": "Small steady flame.",
+          "trigger": "Already lit in P13b, as it is in P01.",
+          "picture": "Desert Tomb Expedition - SR4 13b Last View Take 3 - 2752x1536.png"
+        }
+      ],
+      "held": [
+        {
+          "name": "Gold burial mask",
+          "note": "In the walker's hand at the end (outline). No picture shows it held.",
+          "picture": "Desert Tomb Expedition - SR1 Anchor Mask - 2720x1530.png"
+        },
+        {
+          "name": "Torch and pry bar",
+          "note": "UNKNOWN whether still carried during the run; the outline does not say.",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        }
+      ],
+      "light": [
+        {
+          "source": "Wall torches still burning in the gallery",
+          "colour": "orange-gold",
+          "note": "Four visible in P12.",
+          "picture": "Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png"
+        },
+        {
+          "source": "Bright haze in the doorway at the end of the gallery",
+          "colour": "pale gold",
+          "note": "Source not shown. The outline has night outside by the end.",
+          "picture": "Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png"
+        },
+        {
+          "source": "Pale cool light from above on the fallen front and the canyon floor (P13)",
+          "colour": "cool blue-grey",
+          "note": "Soft; shadows lie under the lintel pieces and under the figures' chins. Source not shown: no moon and no beam in the frame. Manager's ruling for the kit (December 1, 2026), not something seen in the picture: the cool light is a moon high overhead and out of frame.",
+          "picture": "Desert Tomb Expedition - SR4 13a Front Falls Take 2 - 2752x1536.png"
+        },
+        {
+          "source": "Stars in the strip of sky over the canyon (P13)",
+          "colour": "white points on dark blue",
+          "note": "No band of the galaxy and no moon in the strip.",
+          "picture": "Desert Tomb Expedition - SR4 13a Front Falls Take 2 - 2752x1536.png"
+        },
+        {
+          "source": "Camp lamp on the map table (P13b)",
+          "colour": "warm orange-yellow flame",
+          "note": "A warm pool of light on the sand under and round the table, ESTIMATED 2.5 across against the table taken as 1.5 long; it warms the table legs and the near sides of the crates.",
+          "picture": "Desert Tomb Expedition - SR4 13b Last View Take 3 - 2752x1536.png"
+        },
+        {
+          "source": "Left dark (P13)",
+          "colour": "",
+          "note": "Both canyon walls, near black, and the doorway behind the blocks.",
+          "picture": "Desert Tomb Expedition - SR4 13a Front Falls Take 2 - 2752x1536.png"
+        },
+        {
+          "source": "Pale cool light on the open sand, the tent and the dunes (P13b)",
+          "colour": "cool blue-grey",
+          "note": "Source not shown: no moon in the frame. Stars and the band of the galaxy fill the sky. Manager's ruling for the kit (December 1, 2026), not something seen in the picture: the cool light is a moon high overhead and out of frame.",
+          "picture": "Desert Tomb Expedition - SR4 13b Last View Take 3 - 2752x1536.png"
+        },
+        {
+          "source": "Left dark (P13b)",
+          "colour": "",
+          "note": "Both mouth walls and the floor of the mouth nearest the viewer.",
+          "picture": "Desert Tomb Expedition - SR4 13b Last View Take 3 - 2752x1536.png"
+        },
+        {
+          "source": "Does the walker change the light",
+          "colour": "",
+          "note": "No.",
+          "picture": "Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png"
+        }
+      ],
+      "effects": [
+        {
+          "name": "Pouring sand, dust clouds, flying chips, sparks",
+          "where": "the whole gallery",
+          "picture": "Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png"
+        },
+        {
+          "name": "Low dust drifting from the fallen front",
+          "where": "across the canyon floor, thickest at the lower left of the front",
+          "picture": "Desert Tomb Expedition - SR4 13a Front Falls Take 2 - 2752x1536.png"
+        },
+        {
+          "name": "Thin falls of sand still running",
+          "where": "over the blocks in the doorway",
+          "picture": "Desert Tomb Expedition - SR4 13a Front Falls Take 2 - 2752x1536.png"
+        },
+        {
+          "name": "Wind ripples",
+          "where": "the canyon floor in P13; all the open sand in P13b",
+          "picture": "Desert Tomb Expedition - SR4 13b Last View Take 3 - 2752x1536.png"
+        },
+        {
+          "name": "Stars and the band of the galaxy",
+          "where": "the whole sky in P13b; P13 has stars only, in a strip over the canyon",
+          "picture": "Desert Tomb Expedition - SR4 13b Last View Take 3 - 2752x1536.png"
+        },
+        {
+          "name": "Cracks through the front",
+          "where": "from the cliff top down through the star band, the lintel and the right figure",
+          "picture": "Desert Tomb Expedition - SR4 13a Front Falls Take 2 - 2752x1536.png"
+        },
+        {
+          "name": "Thin dust low on the sand",
+          "where": "at the canyon mouth, bottom centre and right",
+          "picture": "Desert Tomb Expedition - SR4 13b Last View Take 3 - 2752x1536.png"
+        }
+      ],
+      "gaps": [
+        {
+          "kind": "outline needs it, no picture shows it",
+          "what": "The bridge breaking and the blades falling into the shaft.",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        },
+        {
+          "kind": "outline needs it, no picture shows it",
+          "what": "Columns coming down in the hall of pillars.",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        },
+        {
+          "kind": "outline needs it, no picture shows it",
+          "what": "Sand pouring down the ramp, and the doorway seen from inside with night beyond.",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        },
+        {
+          "kind": "outline needs it, no picture shows it",
+          "what": "The mask in the walker's hand under the stars. P13b is the last view, with no hand and no mask in it.",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        },
+        {
+          "kind": "two pictures disagree",
+          "what": "P13b shows the camp mirrored against P01, nearer, and with its things in other places (see area 1 for the full row). ruled by the manager, Dec 1, 2026: P01 wins.",
+          "picture": "Desert Tomb Expedition - SR4 13b Last View Take 3 - 2752x1536.png"
+        },
+        {
+          "kind": "two pictures disagree",
+          "what": "In P08 King 6 stands second on the left. In P12 that place is empty and a king with King 6's tower crown and rope coil is falling from the right. Which plinth each fallen king came from is not clear.",
+          "picture": "Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png"
+        },
+        {
+          "kind": "picture shows it, outline does not mention it",
+          "what": "A plain doorway with two small torches at the end of the gallery.",
+          "picture": "Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png"
+        },
+        {
+          "kind": "picture and outline disagree",
+          "what": "Outline: 'the camp lamp in the distance'. P13b shows the whole camp near, ESTIMATED 12 to 20 m from the viewer, with the tent, crates and table plain to see.",
+          "picture": "Desert Tomb Expedition - SR4 13b Last View Take 3 - 2752x1536.png"
+        },
+        {
+          "kind": "outline needs it, no picture shows it",
+          "what": "The run along the canyon at night between the fallen front (P13) and the mouth (P13b), and the front while it falls.",
+          "picture": null,
+          "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+        },
+        {
+          "kind": "picture shows it, outline does not mention it",
+          "what": "P13: the right seated figure split from head to lap, and lintel pieces still tilted over the blocked doorway.",
+          "picture": "Desert Tomb Expedition - SR4 13a Front Falls Take 2 - 2752x1536.png"
+        },
+        {
+          "kind": "picture shows it, outline does not mention it",
+          "what": "P13b: the tent, crates, cans, shovel, map table and open crate seen at night, and a small dark upright thing in the sand right of the cans that cannot be made out.",
+          "picture": "Desert Tomb Expedition - SR4 13b Last View Take 3 - 2752x1536.png"
+        }
+      ]
+    }
+  ],
+  "used_once": [
+    {
+      "name": "Canvas ridge tent",
+      "count": 1,
+      "area": "1",
+      "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+    },
+    {
+      "name": "Open crate lined with straw (holds the three tools)",
+      "count": 1,
+      "area": "1",
+      "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+    },
+    {
+      "name": "Folding trestle map table",
+      "count": 1,
+      "area": "1",
+      "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+    },
+    {
+      "name": "Map laid flat on the table",
+      "count": 1,
+      "area": "1",
+      "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+    },
+    {
+      "name": "Oil lamp on the table (seen again, lit, from the canyon mouth in area 9)",
+      "count": 1,
+      "area": "1",
+      "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+    },
+    {
+      "name": "Shovel",
+      "count": 1,
+      "area": "1",
+      "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+    },
+    {
+      "name": "Small barrel or box in the tent mouth (unclear)",
+      "count": 1,
+      "area": "1",
+      "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+    },
+    {
+      "name": "Slot canyon (two facing walls)",
+      "count": 1,
+      "area": "2",
+      "picture": "Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png"
+    },
+    {
+      "name": "Tomb front: carved face in the cliff with a star frieze (seen again fallen in area 9)",
+      "count": 1,
+      "area": "2",
+      "picture": "Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png"
+    },
+    {
+      "name": "Tomb door slab with its round socket ring",
+      "count": 1,
+      "area": "2",
+      "picture": "Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png"
+    },
+    {
+      "name": "Raised trap stone",
+      "count": 1,
+      "area": "3",
+      "picture": "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png"
+    },
+    {
+      "name": "Flat stone ceiling of the ramp",
+      "count": 1,
+      "area": "3",
+      "picture": "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png"
+    },
+    {
+      "name": "Hole in the roof, with its sun shaft",
+      "count": 1,
+      "area": "4",
+      "picture": "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png"
+    },
+    {
+      "name": "Far door of the hall: two stone leaves in a frame, with the gold sun seal",
+      "count": 1,
+      "area": "4",
+      "picture": "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png"
+    },
+    {
+      "name": "Carved wall of about 6 panels: stars, a sun disc, scorpions, one scorpion painted blue and gold",
+      "count": 1,
+      "area": "4a",
+      "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+    },
+    {
+      "name": "Small gold statue with a rayed crown, toppled against the wall",
+      "count": 1,
+      "area": "4a",
+      "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+    },
+    {
+      "name": "Spoked wheel",
+      "count": 1,
+      "area": "4a",
+      "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+    },
+    {
+      "name": "Rough rock ceiling of the treasury",
+      "count": 1,
+      "area": "4a",
+      "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+    },
+    {
+      "name": "Stone bridge of about 5 slabs",
+      "count": 1,
+      "area": "5",
+      "picture": "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png"
+    },
+    {
+      "name": "Shaft",
+      "count": 1,
+      "area": "5",
+      "picture": "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png"
+    },
+    {
+      "name": "Far door of the bridge room: gilded frame and two gilded leaves",
+      "count": 1,
+      "area": "5",
+      "picture": "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png"
+    },
+    {
+      "name": "Bridge pull chain (outline only, not pictured)",
+      "count": 1,
+      "area": "5",
+      "picture": null,
+      "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+    },
+    {
+      "name": "Pedestal",
+      "count": 1,
+      "area": "6",
+      "picture": "Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png"
+    },
+    {
+      "name": "Spiked ceiling slab",
+      "count": 1,
+      "area": "6",
+      "picture": "Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png"
+    },
+    {
+      "name": "Gear pair, one large and one small, in a wall recess",
+      "count": 1,
+      "area": "6",
+      "picture": "Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png"
+    },
+    {
+      "name": "Broken plinth and rubble under the toppled king",
+      "count": 1,
+      "area": "7",
+      "picture": "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png"
+    },
+    {
+      "name": "The long crack in the gallery ceiling, with its sand stream and sand cone",
+      "count": 1,
+      "area": "7",
+      "picture": "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png"
+    },
+    {
+      "name": "Giant scorpion",
+      "count": 1,
+      "area": "7",
+      "picture": "Desert Tomb Expedition - SR3 09 Scorpion A - 2720x1530.png"
+    },
+    {
+      "name": "Sarcophagus box",
+      "count": 1,
+      "area": "8",
+      "picture": "Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png"
+    },
+    {
+      "name": "Sarcophagus lid",
+      "count": 1,
+      "area": "8",
+      "picture": "Desert Tomb Expedition - SR1 11 Mask - 2720x1530.png"
+    },
+    {
+      "name": "Platform with two steps",
+      "count": 1,
+      "area": "8",
+      "picture": "Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png"
+    },
+    {
+      "name": "Wrapped body",
+      "count": 1,
+      "area": "8",
+      "picture": "Desert Tomb Expedition - SR1 11 Mask - 2720x1530.png"
+    },
+    {
+      "name": "Doorway of the burial chamber (two jambs)",
+      "count": 1,
+      "area": "8",
+      "picture": "Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png"
+    },
+    {
+      "name": "Lock at the foot of the sarcophagus (outline only, not pictured)",
+      "count": 1,
+      "area": "8",
+      "picture": null,
+      "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+    },
+    {
+      "name": "King lying broken across the aisle (a second state of King 2)",
+      "count": 1,
+      "area": "9",
+      "picture": "Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png"
+    },
+    {
+      "name": "Doorway at the end of the gallery",
+      "count": 1,
+      "area": "9",
+      "picture": "Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png"
+    },
+    {
+      "name": "Night sky with the band of the galaxy",
+      "count": 1,
+      "area": "9",
+      "picture": "Desert Tomb Expedition - SR4 13b Last View Take 3 - 2752x1536.png"
+    },
+    {
+      "name": "In the hand: torch",
+      "count": 1,
+      "area": "1 onward",
+      "picture": "Desert Tomb Expedition - DS T1 - 2720x1530.png"
+    },
+    {
+      "name": "In the hand: pry bar",
+      "count": 1,
+      "area": "1 onward",
+      "picture": "Desert Tomb Expedition - DS P1 - 2720x1530.png"
+    },
+    {
+      "name": "In the hand: bronze sun disc",
+      "count": 1,
+      "area": "1 and 2",
+      "picture": "Desert Tomb Expedition - DS D1 - 2720x1530.png"
+    },
+    {
+      "name": "In the hand: brush (outline only, not pictured)",
+      "count": 1,
+      "area": "2 and 4a",
+      "picture": null,
+      "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+    },
+    {
+      "name": "Belt with a loop for the pry bar (outline only, not pictured)",
+      "count": 1,
+      "area": "1 onward",
+      "picture": null,
+      "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+    },
+    {
+      "name": "In the hand: gold scorpion jewel (outline: gold scarab)",
+      "count": 1,
+      "area": "4a",
+      "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+    },
+    {
+      "name": "In the hand: key",
+      "count": 1,
+      "area": "6 and 8",
+      "picture": "Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png"
+    },
+    {
+      "name": "In the hand: gold burial mask",
+      "count": 1,
+      "area": "8 and 9",
+      "picture": "Desert Tomb Expedition - SR1 Anchor Mask - 2720x1530.png"
+    }
+  ],
+  "reused": [
+    {
+      "name": "Closed camp crates",
+      "count": "5 in P01; P13b shows 3 of them from the canyon mouth (2 stacked by the tent, 1 by the table)",
+      "areas": [
+        "1",
+        "9"
+      ],
+      "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+    },
+    {
+      "name": "Rolled maps",
+      "count": "2",
+      "areas": [
+        "1"
+      ],
+      "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+    },
+    {
+      "name": "Stones holding the map down",
+      "count": "2",
+      "areas": [
+        "1"
+      ],
+      "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+    },
+    {
+      "name": "Metal cans",
+      "count": "2",
+      "areas": [
+        "1"
+      ],
+      "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+    },
+    {
+      "name": "Red rock cliffs",
+      "count": "2 masses behind the camp; the canyon walls (by day in P02, at night in P13 and P13b); the cliff with the fallen front at night",
+      "areas": [
+        "1",
+        "2",
+        "9"
+      ],
+      "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+    },
+    {
+      "name": "Dunes and sand ground",
+      "count": "all the ground outside",
+      "areas": [
+        "1",
+        "2",
+        "9"
+      ],
+      "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png"
+    },
+    {
+      "name": "Seated stone figures at the tomb front",
+      "count": "2",
+      "areas": [
+        "2",
+        "9"
+      ],
+      "picture": "Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png"
+    },
+    {
+      "name": "Sand drifts, heaps and cones",
+      "count": "1 large drift in area 2; drifts along the walls in areas 3 and 7; a heap under the vessels in area 4a; 1 cone in area 7; 3 cones in area 9",
+      "areas": [
+        "2",
+        "3",
+        "4a",
+        "7",
+        "9"
+      ],
+      "picture": "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png"
+    },
+    {
+      "name": "Loose rocks and boulders",
+      "count": "about 32: about 8 in area 2; in area 9 a heap of about 15 broken blocks in the doorway and about 9 loose on the canyon floor",
+      "areas": [
+        "2",
+        "9"
+      ],
+      "picture": "Desert Tomb Expedition - SR4 13a Front Falls Take 2 - 2752x1536.png"
+    },
+    {
+      "name": "Painted side walls of the ramp",
+      "count": "2",
+      "areas": [
+        "3"
+      ],
+      "picture": "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png"
+    },
+    {
+      "name": "Painted standing figures on the ramp walls",
+      "count": "about 18 visible (about 9 on each wall)",
+      "areas": [
+        "3"
+      ],
+      "picture": "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png"
+    },
+    {
+      "name": "Rayed sun discs at wall or door size",
+      "count": "9 visible: 4 in area 3, 1 door seal in area 4, 1 over the door in area 5, 3 in area 8",
+      "areas": [
+        "3",
+        "4",
+        "5",
+        "8"
+      ],
+      "picture": "Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png"
+    },
+    {
+      "name": "The rayed sun shape on smaller things",
+      "count": "the held disc; the door socket and 2 figure headdresses in area 2; the carved sun and the statue's crown in area 4a; 4 blade inlays in area 5; the key head in area 6; King 3's crown in area 7",
+      "areas": [
+        "1",
+        "2",
+        "4a",
+        "5",
+        "6",
+        "7"
+      ],
+      "picture": "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png"
+    },
+    {
+      "name": "Bands and fields of gold stars on blue",
+      "count": "the ramp wall top and wall base; column bands in the hall; the gallery walls; the chamber wall top; the mask. Carved without paint on the tomb front and the treasury wall",
+      "areas": [
+        "2",
+        "3",
+        "4",
+        "4a",
+        "7",
+        "8"
+      ],
+      "picture": "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png"
+    },
+    {
+      "name": "Star-painted ceilings",
+      "count": "2: the gallery (cracked) and the burial chamber",
+      "areas": [
+        "7",
+        "8"
+      ],
+      "picture": "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png"
+    },
+    {
+      "name": "Scorpion shapes that are not alive",
+      "count": "4 to 6 painted in area 3; 3 or more carved in area 4a, one of them painted; 1 gold jewel in area 4a",
+      "areas": [
+        "3",
+        "4a"
+      ],
+      "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+    },
+    {
+      "name": "Dart holes",
+      "count": "about 13 visible (6 or 7 on each wall)",
+      "areas": [
+        "3"
+      ],
+      "picture": "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png"
+    },
+    {
+      "name": "Darts (outline only, none pictured)",
+      "count": "UNKNOWN",
+      "areas": [
+        "3"
+      ],
+      "picture": null,
+      "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+    },
+    {
+      "name": "Braziers and fire bowls",
+      "count": "3: 1 on a tall tripod in area 3, 2 on low feet in area 5",
+      "areas": [
+        "3",
+        "5"
+      ],
+      "picture": "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png"
+    },
+    {
+      "name": "Wall torches in holders (three holder designs: P03, P07, P08)",
+      "count": "13 visible: 3 in area 3, 2 in area 6, 6 in area 7, 2 small ones at the gallery doorway in P12; more down the gallery",
+      "areas": [
+        "3",
+        "6",
+        "7",
+        "9"
+      ],
+      "picture": "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png"
+    },
+    {
+      "name": "Iron wall holders for the walker's own torch (outline only, none pictured)",
+      "count": "one or more in every room (outline)",
+      "areas": [
+        "3",
+        "4",
+        "4a",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "picture": null,
+      "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+    },
+    {
+      "name": "Stone floor slabs",
+      "count": "every floor inside",
+      "areas": [
+        "3",
+        "4",
+        "4a",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "picture": "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png"
+    },
+    {
+      "name": "Sandstone block walls",
+      "count": "2 in area 4, 3 visible in area 5, 4 in area 6",
+      "areas": [
+        "4",
+        "5",
+        "6"
+      ],
+      "picture": "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png"
+    },
+    {
+      "name": "Painted gilded columns and pillars (three sizes)",
+      "count": "about 22 visible: 8 in area 4, 2 in area 5, about 12 in area 7",
+      "areas": [
+        "4",
+        "5",
+        "7",
+        "9"
+      ],
+      "picture": "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png"
+    },
+    {
+      "name": "Round stone blocks under the hall columns",
+      "count": "8 visible",
+      "areas": [
+        "4"
+      ],
+      "picture": "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png"
+    },
+    {
+      "name": "Oil troughs",
+      "count": "2 long runs in area 4; 1 run along the back wall and 2 short troughs in area 8",
+      "areas": [
+        "4",
+        "8"
+      ],
+      "picture": "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png"
+    },
+    {
+      "name": "Bronze mirrors on stands",
+      "count": "4 in P04; the outline says 3",
+      "areas": [
+        "4"
+      ],
+      "picture": "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png"
+    },
+    {
+      "name": "Chests",
+      "count": "about 14: 7 in area 4a (one of them open), about 7 in area 8",
+      "areas": [
+        "4a",
+        "8"
+      ],
+      "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+    },
+    {
+      "name": "Clay jars and vases",
+      "count": "about 15: 3 large in area 4a, about 12 in area 8",
+      "areas": [
+        "4a",
+        "8"
+      ],
+      "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+    },
+    {
+      "name": "Gold bowls and vessels",
+      "count": "about 18: about 12 in area 4a, about 6 in area 8",
+      "areas": [
+        "4a",
+        "8"
+      ],
+      "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+    },
+    {
+      "name": "Bangles and strings of beads",
+      "count": "about 12: about 6 bangles and 3 strings in area 4a, 3 strings on the body in area 8",
+      "areas": [
+        "4a",
+        "8"
+      ],
+      "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+    },
+    {
+      "name": "Coins (outline only, none clear in any picture)",
+      "count": "UNKNOWN",
+      "areas": [
+        "4a"
+      ],
+      "picture": null,
+      "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+    },
+    {
+      "name": "Small scorpions",
+      "count": "3 in P05; the outline has them scatter wherever the light falls",
+      "areas": [
+        "4a"
+      ],
+      "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+    },
+    {
+      "name": "Scarabs (outline only, none pictured)",
+      "count": "UNKNOWN",
+      "areas": [
+        "4a"
+      ],
+      "picture": null,
+      "picture_note": "No picture shows this; it comes from the outline or another written source named in the entry."
+    },
+    {
+      "name": "Ledges at the two ends of the bridge",
+      "count": "2",
+      "areas": [
+        "5"
+      ],
+      "picture": "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png"
+    },
+    {
+      "name": "Half-moon bronze blades",
+      "count": "4",
+      "areas": [
+        "5"
+      ],
+      "picture": "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png"
+    },
+    {
+      "name": "Iron chains",
+      "count": "9 pictured: 8 holding the blades in area 5, 1 in the gear recess in area 6",
+      "areas": [
+        "5",
+        "6"
+      ],
+      "picture": "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png"
+    },
+    {
+      "name": "Ceiling spikes",
+      "count": "about 45",
+      "areas": [
+        "6"
+      ],
+      "picture": "Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png"
+    },
+    {
+      "name": "Plain stone slab doors of the key room",
+      "count": "2 (outline: 'the doors drop'); 1 pictured",
+      "areas": [
+        "6"
+      ],
+      "picture": "Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png"
+    },
+    {
+      "name": "Gold kings, eight designs",
+      "count": "8 visible in P08 (4 on each side); STATED at least 16 (8 on each side)",
+      "areas": [
+        "7",
+        "9"
+      ],
+      "picture": "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png"
+    },
+    {
+      "name": "Plinths under the kings",
+      "count": "8 visible; one under each king",
+      "areas": [
+        "7",
+        "9"
+      ],
+      "picture": "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png"
+    },
+    {
+      "name": "Painted side walls of the gallery",
+      "count": "2",
+      "areas": [
+        "7"
+      ],
+      "picture": "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png"
+    },
+    {
+      "name": "Beams along the gallery with a row of small uprights",
+      "count": "2",
+      "areas": [
+        "7"
+      ],
+      "picture": "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png"
+    },
+    {
+      "name": "Gold sheet walls of the burial chamber",
+      "count": "3 visible",
+      "areas": [
+        "8"
+      ],
+      "picture": "Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png"
+    },
+    {
+      "name": "Tall stands",
+      "count": "4",
+      "areas": [
+        "8"
+      ],
+      "picture": "Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png"
+    },
+    {
+      "name": "Dark heaps of small pieces beside the platform (coins or rubble, not readable)",
+      "count": "2",
+      "areas": [
+        "8"
+      ],
+      "picture": "Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png"
+    },
+    {
+      "name": "Dried flower garlands",
+      "count": "2",
+      "areas": [
+        "8"
+      ],
+      "picture": "Desert Tomb Expedition - SR1 11 Mask - 2720x1530.png"
+    },
+    {
+      "name": "Cobwebs",
+      "count": "every room inside",
+      "areas": [
+        "3",
+        "4",
+        "4a",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+    },
+    {
+      "name": "Sand streams",
+      "count": "2 wisps off the cliff in area 2; 1 from the ceiling crack in area 7; 5 or more in the gallery and thin falls over the blocks in the doorway of the fallen front in area 9",
+      "areas": [
+        "2",
+        "7",
+        "9"
+      ],
+      "picture": "Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png"
+    },
+    {
+      "name": "Falling ceiling pieces",
+      "count": "5",
+      "areas": [
+        "9"
+      ],
+      "picture": "Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png"
+    },
+    {
+      "name": "Broken lintel pieces over the blocked doorway",
+      "count": "2",
+      "areas": [
+        "9"
+      ],
+      "picture": "Desert Tomb Expedition - SR4 13a Front Falls Take 2 - 2752x1536.png"
+    }
+  ],
+  "materials": [
+    {
+      "name": "Red layered sandstone cliff, in low sun",
+      "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
+      "crop": {
+        "x": 1480,
+        "y": 60,
+        "width": 600,
+        "height": 400
+      }
+    },
+    {
+      "name": "Dune sand with ripples and footprints, in low sun",
+      "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
+      "crop": {
+        "x": 1560,
+        "y": 960,
+        "width": 300,
+        "height": 300
+      }
+    },
+    {
+      "name": "Weathered tent canvas",
+      "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
+      "crop": {
+        "x": 150,
+        "y": 380,
+        "width": 500,
+        "height": 300
+      }
+    },
+    {
+      "name": "Grey weathered crate wood",
+      "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
+      "crop": {
+        "x": 620,
+        "y": 1240,
+        "width": 800,
+        "height": 260
+      }
+    },
+    {
+      "name": "Dark forged iron and leather wrap (torch head and pry bar)",
+      "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
+      "crop": {
+        "x": 150,
+        "y": 960,
+        "width": 700,
+        "height": 330
+      }
+    },
+    {
+      "name": "Green bronze with raised rays and coloured studs (sun disc)",
+      "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
+      "crop": {
+        "x": 780,
+        "y": 1040,
+        "width": 500,
+        "height": 300
+      }
+    },
+    {
+      "name": "Straw lining in the crate, under the tool handles",
+      "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
+      "crop": {
+        "x": 500,
+        "y": 1150,
+        "width": 330,
+        "height": 180
+      }
+    },
+    {
+      "name": "Map paper, rolled maps, weight stones, and the brass and glass lamp",
+      "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
+      "crop": {
+        "x": 1760,
+        "y": 620,
+        "width": 860,
+        "height": 260
+      }
+    },
+    {
+      "name": "Shovel: wood handle and steel blade",
+      "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
+      "crop": {
+        "x": 460,
+        "y": 600,
+        "width": 170,
+        "height": 370
+      }
+    },
+    {
+      "name": "Dull grey metal cans",
+      "picture": "Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
+      "crop": {
+        "x": 1190,
+        "y": 740,
+        "width": 210,
+        "height": 180
+      }
+    },
+    {
+      "name": "Bare carved sandstone, in raking sun (tomb front)",
+      "picture": "Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png",
+      "crop": {
+        "x": 1100,
+        "y": 270,
+        "width": 700,
+        "height": 330
+      }
+    },
+    {
+      "name": "Dark water-worn canyon rock, in shadow",
+      "picture": "Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png",
+      "crop": {
+        "x": 120,
+        "y": 300,
+        "width": 500,
+        "height": 600
+      }
+    },
+    {
+      "name": "Painted plaster: ochre ground with figures, faded and flaked",
+      "picture": "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png",
+      "crop": {
+        "x": 60,
+        "y": 300,
+        "width": 760,
+        "height": 680
+      }
+    },
+    {
+      "name": "Painted plaster: deep blue with gold stars, flaked",
+      "picture": "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png",
+      "crop": {
+        "x": 60,
+        "y": 1010,
+        "width": 520,
+        "height": 400
+      }
+    },
+    {
+      "name": "Large pale floor slabs with sand in the joints",
+      "picture": "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png",
+      "crop": {
+        "x": 720,
+        "y": 1150,
+        "width": 1000,
+        "height": 330
+      }
+    },
+    {
+      "name": "Bronze brazier bowl on iron legs",
+      "picture": "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png",
+      "crop": {
+        "x": 1870,
+        "y": 900,
+        "width": 380,
+        "height": 560
+      }
+    },
+    {
+      "name": "Wall torch: bronze cone with a bowl top on an iron arm",
+      "picture": "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png",
+      "crop": {
+        "x": 990,
+        "y": 420,
+        "width": 260,
+        "height": 280
+      }
+    },
+    {
+      "name": "Gold leaf on a column, cracked",
+      "picture": "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png",
+      "crop": {
+        "x": 40,
+        "y": 60,
+        "width": 330,
+        "height": 360
+      }
+    },
+    {
+      "name": "Painted column bands: stars, scales, red, blue and green leaf shapes",
+      "picture": "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png",
+      "crop": {
+        "x": 30,
+        "y": 430,
+        "width": 340,
+        "height": 800
+      }
+    },
+    {
+      "name": "Soot-darkened sandstone block wall",
+      "picture": "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png",
+      "crop": {
+        "x": 400,
+        "y": 330,
+        "width": 240,
+        "height": 520
+      }
+    },
+    {
+      "name": "Polished bronze mirror on a green bronze stand",
+      "picture": "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png",
+      "crop": {
+        "x": 1880,
+        "y": 640,
+        "width": 260,
+        "height": 740
+      }
+    },
+    {
+      "name": "Burning oil in a stone trough",
+      "picture": "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png",
+      "crop": {
+        "x": 380,
+        "y": 880,
+        "width": 400,
+        "height": 240
+      }
+    },
+    {
+      "name": "Stone door leaves with a gold sun seal",
+      "picture": "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png",
+      "crop": {
+        "x": 1230,
+        "y": 580,
+        "width": 280,
+        "height": 450
+      }
+    },
+    {
+      "name": "Round stone block under a column, with cobweb",
+      "picture": "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png",
+      "crop": {
+        "x": 2290,
+        "y": 1230,
+        "width": 430,
+        "height": 290
+      }
+    },
+    {
+      "name": "Carved stone wall panels under dust",
+      "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
+      "crop": {
+        "x": 60,
+        "y": 200,
+        "width": 800,
+        "height": 620
+      }
+    },
+    {
+      "name": "Dry chest wood with riveted iron bands",
+      "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
+      "crop": {
+        "x": 1310,
+        "y": 980,
+        "width": 430,
+        "height": 320
+      }
+    },
+    {
+      "name": "Cracked clay jar with a cloth-tied mouth",
+      "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
+      "crop": {
+        "x": 2030,
+        "y": 950,
+        "width": 340,
+        "height": 560
+      }
+    },
+    {
+      "name": "Polished gold vessels, dusty",
+      "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
+      "crop": {
+        "x": 190,
+        "y": 1030,
+        "width": 700,
+        "height": 420
+      }
+    },
+    {
+      "name": "Cobweb",
+      "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
+      "crop": {
+        "x": 2160,
+        "y": 440,
+        "width": 330,
+        "height": 330
+      }
+    },
+    {
+      "name": "Blue and gold paint on carved stone (the painted scorpion)",
+      "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
+      "crop": {
+        "x": 380,
+        "y": 400,
+        "width": 190,
+        "height": 350
+      }
+    },
+    {
+      "name": "Gold statue with a rayed crown, dusty",
+      "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
+      "crop": {
+        "x": 870,
+        "y": 430,
+        "width": 460,
+        "height": 620
+      }
+    },
+    {
+      "name": "Spoked wheel: studded rim and eight spokes",
+      "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
+      "crop": {
+        "x": 640,
+        "y": 690,
+        "width": 390,
+        "height": 480
+      }
+    },
+    {
+      "name": "Gold scorpion jewel with blue inlay, on torn cloth",
+      "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
+      "crop": {
+        "x": 1650,
+        "y": 650,
+        "width": 260,
+        "height": 160
+      }
+    },
+    {
+      "name": "Small scorpion: dark speckled body, red-brown legs",
+      "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
+      "crop": {
+        "x": 1080,
+        "y": 1150,
+        "width": 150,
+        "height": 110
+      }
+    },
+    {
+      "name": "Strings of beads, red-brown and blue",
+      "picture": "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
+      "crop": {
+        "x": 690,
+        "y": 1350,
+        "width": 400,
+        "height": 170
+      }
+    },
+    {
+      "name": "Warm sandstone block wall, firelit",
+      "picture": "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png",
+      "crop": {
+        "x": 2060,
+        "y": 150,
+        "width": 480,
+        "height": 420
+      }
+    },
+    {
+      "name": "Dark bronze blade with gold sunburst inlay",
+      "picture": "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png",
+      "crop": {
+        "x": 290,
+        "y": 400,
+        "width": 680,
+        "height": 580
+      }
+    },
+    {
+      "name": "Iron chain",
+      "picture": "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png",
+      "crop": {
+        "x": 2150,
+        "y": 30,
+        "width": 130,
+        "height": 620
+      }
+    },
+    {
+      "name": "Hammered gold sheet (door)",
+      "picture": "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png",
+      "crop": {
+        "x": 1250,
+        "y": 330,
+        "width": 290,
+        "height": 250
+      }
+    },
+    {
+      "name": "Bridge slab with long scratch marks",
+      "picture": "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png",
+      "crop": {
+        "x": 1060,
+        "y": 1130,
+        "width": 660,
+        "height": 250
+      }
+    },
+    {
+      "name": "Rough pale sandstone block (pedestal)",
+      "picture": "Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png",
+      "crop": {
+        "x": 1060,
+        "y": 1150,
+        "width": 700,
+        "height": 360
+      }
+    },
+    {
+      "name": "Green bronze spikes",
+      "picture": "Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png",
+      "crop": {
+        "x": 900,
+        "y": 250,
+        "width": 1000,
+        "height": 520
+      }
+    },
+    {
+      "name": "Green bronze gears",
+      "picture": "Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png",
+      "crop": {
+        "x": 320,
+        "y": 730,
+        "width": 440,
+        "height": 480
+      }
+    },
+    {
+      "name": "Black grease on stone",
+      "picture": "Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png",
+      "crop": {
+        "x": 360,
+        "y": 1220,
+        "width": 420,
+        "height": 130
+      }
+    },
+    {
+      "name": "Green bronze key",
+      "picture": "Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png",
+      "crop": {
+        "x": 1230,
+        "y": 950,
+        "width": 390,
+        "height": 190
+      }
+    },
+    {
+      "name": "Wall torch: wrapped head on a wooden shaft in a square iron bracket",
+      "picture": "Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png",
+      "crop": {
+        "x": 2400,
+        "y": 450,
+        "width": 300,
+        "height": 700
+      }
+    },
+    {
+      "name": "Polished gold with blue chevron inlay (king)",
+      "picture": "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
+      "crop": {
+        "x": 190,
+        "y": 560,
+        "width": 280,
+        "height": 620
+      }
+    },
+    {
+      "name": "Polished gold with dark red drop-shaped inlay (king)",
+      "picture": "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
+      "crop": {
+        "x": 2330,
+        "y": 600,
+        "width": 280,
+        "height": 520
+      }
+    },
+    {
+      "name": "Gilded pillar with chevron bands",
+      "picture": "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
+      "crop": {
+        "x": 1820,
+        "y": 880,
+        "width": 160,
+        "height": 280
+      }
+    },
+    {
+      "name": "Painted pillar capital and top bands",
+      "picture": "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
+      "crop": {
+        "x": 500,
+        "y": 40,
+        "width": 240,
+        "height": 360
+      }
+    },
+    {
+      "name": "Star ceiling paint, cracked",
+      "picture": "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
+      "crop": {
+        "x": 1000,
+        "y": 30,
+        "width": 760,
+        "height": 180
+      }
+    },
+    {
+      "name": "Painted side wall: blue with stars and figures over red, green and gold bands",
+      "picture": "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
+      "crop": {
+        "x": 2470,
+        "y": 150,
+        "width": 250,
+        "height": 700
+      }
+    },
+    {
+      "name": "Grey-buff plinth stone",
+      "picture": "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
+      "crop": {
+        "x": 80,
+        "y": 1240,
+        "width": 480,
+        "height": 220
+      }
+    },
+    {
+      "name": "Buff floor slabs with drifted sand",
+      "picture": "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
+      "crop": {
+        "x": 900,
+        "y": 1180,
+        "width": 900,
+        "height": 300
+      }
+    },
+    {
+      "name": "Glossy black scorpion armour, firelit",
+      "picture": "Desert Tomb Expedition - SR3 09 Scorpion A - 2720x1530.png",
+      "crop": {
+        "x": 1150,
+        "y": 760,
+        "width": 500,
+        "height": 380
+      }
+    },
+    {
+      "name": "Scorpion sting and tail segments",
+      "picture": "Desert Tomb Expedition - SR3 09 Scorpion A - 2720x1530.png",
+      "crop": {
+        "x": 1250,
+        "y": 220,
+        "width": 320,
+        "height": 450
+      }
+    },
+    {
+      "name": "Gold sheet wall with a rayed sun disc, sooty",
+      "picture": "Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png",
+      "crop": {
+        "x": 1150,
+        "y": 440,
+        "width": 480,
+        "height": 400
+      }
+    },
+    {
+      "name": "Black speckled granite (sarcophagus)",
+      "picture": "Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png",
+      "crop": {
+        "x": 1140,
+        "y": 880,
+        "width": 480,
+        "height": 230
+      }
+    },
+    {
+      "name": "Black speckled granite with pale scrape marks (lid)",
+      "picture": "Desert Tomb Expedition - SR1 11 Mask - 2720x1530.png",
+      "crop": {
+        "x": 2020,
+        "y": 380,
+        "width": 500,
+        "height": 700
+      }
+    },
+    {
+      "name": "Gold mask with blue squares and inlaid collar",
+      "picture": "Desert Tomb Expedition - SR1 11 Mask - 2720x1530.png",
+      "crop": {
+        "x": 1000,
+        "y": 400,
+        "width": 760,
+        "height": 960
+      }
+    },
+    {
+      "name": "Aged brown linen",
+      "picture": "Desert Tomb Expedition - SR1 11 Mask - 2720x1530.png",
+      "crop": {
+        "x": 1700,
+        "y": 640,
+        "width": 260,
+        "height": 420
+      }
+    },
+    {
+      "name": "Dried flowers and beads",
+      "picture": "Desert Tomb Expedition - SR1 11 Mask - 2720x1530.png",
+      "crop": {
+        "x": 700,
+        "y": 1100,
+        "width": 320,
+        "height": 400
+      }
+    },
+    {
+      "name": "Broken ceiling piece: blue star paint over pale plaster",
+      "picture": "Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png",
+      "crop": {
+        "x": 1080,
+        "y": 460,
+        "width": 240,
+        "height": 240
+      }
+    },
+    {
+      "name": "Pouring sand",
+      "picture": "Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png",
+      "crop": {
+        "x": 1270,
+        "y": 200,
+        "width": 200,
+        "height": 480
+      }
+    },
+    {
+      "name": "Dust cloud with flying chips",
+      "picture": "Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png",
+      "crop": {
+        "x": 1800,
+        "y": 1040,
+        "width": 520,
+        "height": 300
+      }
+    },
+    {
+      "name": "Gold king with coloured scale inlay, lying broken open (hollow and dark inside)",
+      "picture": "Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png",
+      "crop": {
+        "x": 500,
+        "y": 1200,
+        "width": 1120,
+        "height": 320
+      }
+    },
+    {
+      "name": "Broken sandstone blocks and cracked front at night, in pale cool light",
+      "picture": "Desert Tomb Expedition - SR4 13a Front Falls Take 2 - 2752x1536.png",
+      "crop": {
+        "x": 1280,
+        "y": 420,
+        "width": 420,
+        "height": 520
+      }
+    },
+    {
+      "name": "Rippled sand at night",
+      "picture": "Desert Tomb Expedition - SR4 13b Last View Take 3 - 2752x1536.png",
+      "crop": {
+        "x": 1100,
+        "y": 1080,
+        "width": 800,
+        "height": 300
+      }
+    },
+    {
+      "name": "Night sky with stars and the band of the galaxy",
+      "picture": "Desert Tomb Expedition - SR4 13b Last View Take 3 - 2752x1536.png",
+      "crop": {
+        "x": 1300,
+        "y": 60,
+        "width": 900,
+        "height": 560
+      }
+    },
+    {
+      "name": "Carved seated figure in sandstone at night, in pale cool light",
+      "picture": "Desert Tomb Expedition - SR4 13a Front Falls Take 2 - 2752x1536.png",
+      "crop": {
+        "x": 1020,
+        "y": 470,
+        "width": 300,
+        "height": 610
+      }
+    },
+    {
+      "name": "Slot canyon rock at night, near black",
+      "picture": "Desert Tomb Expedition - SR4 13a Front Falls Take 2 - 2752x1536.png",
+      "crop": {
+        "x": 120,
+        "y": 300,
+        "width": 600,
+        "height": 700
+      }
+    },
+    {
+      "name": "Water-worn canyon mouth rock at night",
+      "picture": "Desert Tomb Expedition - SR4 13b Last View Take 3 - 2752x1536.png",
+      "crop": {
+        "x": 150,
+        "y": 500,
+        "width": 600,
+        "height": 600
+      }
+    },
+    {
+      "name": "Tent canvas at night",
+      "picture": "Desert Tomb Expedition - SR4 13b Last View Take 3 - 2752x1536.png",
+      "crop": {
+        "x": 880,
+        "y": 720,
+        "width": 480,
+        "height": 270
+      }
+    },
+    {
+      "name": "Lamp-lit sand at night",
+      "picture": "Desert Tomb Expedition - SR4 13b Last View Take 3 - 2752x1536.png",
+      "crop": {
+        "x": 1500,
+        "y": 960,
+        "width": 400,
+        "height": 110
+      }
+    }
+  ],
+  "creatures": [
+    {
+      "name": "Giant scorpion",
+      "pictures": [
+        "Desert Tomb Expedition - SR3 09 Scorpion A - 2720x1530.png",
+        "Desert Tomb Expedition - DS S1 - 2720x1530.png",
+        "Desert Tomb Expedition - DS S3 - 2720x1530.png"
+      ],
+      "size_m": "Body STATED about 3 long (Look Round 2 and Design Studies briefs). ESTIMATED in P09 against the kings (3.5): claws spread about 6 to 7 from tip to tip, wider than the aisle; sting carried about 3 above the floor; each claw about 1.6 long.",
+      "surface": "Glossy black jointed armour, pitted, with fine hairs on the legs. A dark red-brown sting. Torch flames show on it as orange streaks. Nothing on it glows. Eight walking legs, two claws, five tail segments, one sting (counted on the design sheet).",
+      "movements": [
+        "Waits out of sight behind the last king (outline).",
+        "Comes out into the aisle (outline).",
+        "Lifts its tail before each strike (outline).",
+        "Strikes with the tail; the walker steps aside (outline).",
+        "Takes a hit from the pry bar, three or four times (outline).",
+        "Backs away from fire (outline).",
+        "Falls after the last hit (outline).",
+        "Walks on eight legs, throwing up dust at each foot (P09).",
+        "Opens and spreads both claws (P09).",
+        "Open choice in the outline: a second scorpion that blocks the ramp during the escape."
+      ]
+    },
+    {
+      "name": "Small scorpions",
+      "pictures": [
+        "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+      ],
+      "size_m": "ESTIMATED 0.1 to 0.15 long against the chests in P05. The Look Round 2 brief STATED 'the size of a hand'.",
+      "surface": "Dark brown body with pale speckles, red-brown legs and claws, matt (P05).",
+      "movements": [
+        "Scatter across the floor away from the walker's light (outline).",
+        "Until then they sit still: two on the floor and one on a chest (P05)."
+      ]
+    },
+    {
+      "name": "Scarabs",
+      "pictures": [],
+      "size_m": "UNKNOWN. No picture shows them.",
+      "surface": "UNKNOWN.",
+      "movements": [
+        "Scatter from the walker's light (outline, 'small scorpions and scarabs')."
+      ]
+    }
+  ],
+  "mechanisms": [
+    {
+      "name": "Tomb door and sun disc",
+      "areas": "2",
+      "pictures": [
+        "Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png",
+        "Desert Tomb Expedition - DS D1 - 2720x1530.png"
+      ],
+      "parts": [
+        "door slab",
+        "round socket ring in the slab",
+        "bronze sun disc (held)",
+        "sand over the seal"
+      ],
+      "motion": "Sand is brushed off the seal. The disc is fitted into the socket and turned. The slab grinds straight down into the floor.",
+      "trigger": "The walker's brush, then the disc turned by hand."
+    },
+    {
+      "name": "Dart trap",
+      "areas": "3",
+      "pictures": [
+        "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png"
+      ],
+      "parts": [
+        "one raised floor stone",
+        "a row of 6 or 7 holes in each wall",
+        "darts"
+      ],
+      "motion": "The stone presses down; darts cross the corridor from the holes.",
+      "trigger": "A foot or the pry bar on the stone."
+    },
+    {
+      "name": "Lighting fires",
+      "areas": "3, 4, 5, 6, 7, 8",
+      "pictures": [
+        "Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png",
+        "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png"
+      ],
+      "parts": [
+        "the walker's torch",
+        "braziers",
+        "wall torches",
+        "iron wall holders for the walker's torch (not pictured)"
+      ],
+      "motion": "The walker's torch lights only a few metres, so each new room starts as dark shapes and glints. A brazier lights the walker's torch. Wall torches and braziers catch when touched and stay lit. The walker's torch can be set in a wall holder and taken back.",
+      "trigger": "The walker's torch touching them."
+    },
+    {
+      "name": "Oil channel",
+      "areas": "4, 8",
+      "pictures": [
+        "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png",
+        "Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png"
+      ],
+      "parts": [
+        "stone trough of oil round the room"
+      ],
+      "motion": "Fire races round the whole room from the point of lighting.",
+      "trigger": "The walker's torch touched to the oil."
+    },
+    {
+      "name": "Mirrors, sunlight and the sealed door",
+      "areas": "4",
+      "pictures": [
+        "Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png"
+      ],
+      "parts": [
+        "roof hole and its sun shaft",
+        "bronze mirrors on stands (3 in the outline, 4 in P04)",
+        "gold sun seal",
+        "far door of two leaves"
+      ],
+      "motion": "Each mirror turns on its stand. The beam jumps from mirror to mirror and onto the seal. The seal glows and the door opens.",
+      "trigger": "The walker turning the mirrors."
+    },
+    {
+      "name": "Chest lid",
+      "areas": "4a",
+      "pictures": [
+        "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+      ],
+      "parts": [
+        "chest",
+        "lid",
+        "lock plate"
+      ],
+      "motion": "The lid is levered up and tips back.",
+      "trigger": "The pry bar."
+    },
+    {
+      "name": "Hidden drawing",
+      "areas": "4a",
+      "pictures": [
+        "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+      ],
+      "parts": [
+        "wall",
+        "dust"
+      ],
+      "motion": "Dust is brushed away and a drawing of what waits ahead shows.",
+      "trigger": "The brush."
+    },
+    {
+      "name": "Bridge and pull chain",
+      "areas": "5",
+      "pictures": [
+        "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png"
+      ],
+      "parts": [
+        "stone bridge",
+        "pull chain (not pictured)"
+      ],
+      "motion": "The bridge swings into place across the shaft. In the escape it breaks apart.",
+      "trigger": "The walker pulling the chain; later the collapse."
+    },
+    {
+      "name": "Swinging blades",
+      "areas": "5",
+      "pictures": [
+        "Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png"
+      ],
+      "parts": [
+        "4 half-moon bronze blades",
+        "8 chains in 4 pairs",
+        "ceiling fixings (not pictured)"
+      ],
+      "motion": "Each blade swings like a pendulum across the bridge, out of step with the others. In the escape they fall into the shaft.",
+      "trigger": "Always swinging; the collapse drops them."
+    },
+    {
+      "name": "Spiked ceiling",
+      "areas": "6",
+      "pictures": [
+        "Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png"
+      ],
+      "parts": [
+        "pedestal and key",
+        "ceiling slab with about 45 spikes",
+        "2 gears and a chain in a wall recess",
+        "2 drop doors"
+      ],
+      "motion": "Lifting the key drops both doors and starts the slab coming down. The gears turn as it comes. Jamming them stops it and the far door lifts.",
+      "trigger": "The key lifted; then the pry bar in the gears."
+    },
+    {
+      "name": "Sarcophagus lock and lid",
+      "areas": "8",
+      "pictures": [
+        "Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png",
+        "Desert Tomb Expedition - SR1 11 Mask - 2720x1530.png"
+      ],
+      "parts": [
+        "lock at the foot (not pictured)",
+        "key",
+        "lid"
+      ],
+      "motion": "The key turns in the lock. The lid slides aside by about half its width.",
+      "trigger": "The key; then both hands on the lid."
+    },
+    {
+      "name": "The collapse",
+      "areas": "8, 7, 5, 4, 3, 2",
+      "pictures": [
+        "Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png",
+        "Desert Tomb Expedition - SR4 13a Front Falls Take 2 - 2752x1536.png"
+      ],
+      "parts": [
+        "mask on the body",
+        "floor",
+        "ceiling pieces",
+        "sand in every seam",
+        "kings",
+        "bridge and blades",
+        "columns",
+        "tomb front"
+      ],
+      "motion": "The floor shudders, sand pours through every seam, cracks run up the walls, statues topple, the bridge breaks and the blades fall, columns come down, sand pours down the ramp, the tomb front falls and seals itself.",
+      "trigger": "Lifting the mask."
+    },
+    {
+      "name": "Set-back",
+      "areas": "5, 6, 7",
+      "pictures": [],
+      "parts": [
+        "the picture flashes"
+      ],
+      "motion": "The walker is put back at the start of that one obstacle. No health bar, no game over.",
+      "trigger": "An axe (the blades), the ceiling or the scorpion reaching the walker (outline); a fall from the bridge (Manager Notes). The outline does not say what a dart hit does."
+    },
+    {
+      "name": "Small reactions",
+      "areas": "every area inside",
+      "pictures": [
+        "Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
+        "Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png"
+      ],
+      "parts": [
+        "small scorpions and scarabs",
+        "sand in cracks",
+        "dust on the floor",
+        "gold surfaces"
+      ],
+      "motion": "Small scorpions and scarabs scatter. Sand trickles from cracks. Dust lifts where the walker steps. Gold flickers as the flame moves.",
+      "trigger": "The walker's light and steps (outline)."
+    },
+    {
+      "name": "Pick-up messages",
+      "areas": "1, then anywhere",
+      "pictures": [],
+      "parts": [
+        "a short message for each of the torch, the pry bar and the sun disc",
+        "a message when one is dropped, showing where it is",
+        "the way out of the camp, shut until all three are taken"
+      ],
+      "motion": "Messages appear at the start and when a held thing is dropped. The way forward opens once the walker has all three.",
+      "trigger": "The start; dropping a held thing (Plan Inputs, Brandon's request of December 1, 2026). Their look is not designed yet."
+    }
+  ],
+  "missing_pictures": [
+    {
+      "area": "1",
+      "view": "The first thing the walker sees on arriving in the camp, and the camp looking toward the canyon mouth."
+    },
+    {
+      "area": "1",
+      "view": "The map close enough to read."
+    },
+    {
+      "area": "1",
+      "view": "Each held thing as seen from the walker's own hand: torch lit, pry bar, sun disc, brush, key, gold scarab or scorpion, mask."
+    },
+    {
+      "area": "1",
+      "view": "The brush and the belt with its loop."
+    },
+    {
+      "area": "1",
+      "view": "How a pick-up message looks (Plan Inputs)."
+    },
+    {
+      "area": "1 to 2",
+      "view": "The canyon between the camp and the tomb front: its mouth seen from the camp, and a view of its middle. P13 shows its tomb end and P13b its mouth from inside, both at night."
+    },
+    {
+      "area": "2",
+      "view": "The door seal under sand, before brushing, close."
+    },
+    {
+      "area": "2",
+      "view": "The disc seated in the socket, close."
+    },
+    {
+      "area": "2",
+      "view": "The doorway open, slab down, looking into the dark."
+    },
+    {
+      "area": "2 to 3",
+      "view": "Just inside the doorway looking back out, and the top of the ramp."
+    },
+    {
+      "area": "3",
+      "view": "The ramp from the side or along its length so the slope reads."
+    },
+    {
+      "area": "3",
+      "view": "The ramp lit by the torch alone, before the wall torches."
+    },
+    {
+      "area": "3 to 4",
+      "view": "The foot of the ramp opening into the hall of pillars."
+    },
+    {
+      "area": "4",
+      "view": "The hall dark, with only the sun shaft."
+    },
+    {
+      "area": "4",
+      "view": "The hall looking back toward the ramp, and the side wall with the treasury door."
+    },
+    {
+      "area": "4",
+      "view": "One mirror close, showing how it turns; the far door open."
+    },
+    {
+      "area": "4a",
+      "view": "The treasury doorway from the hall, the back of the room, the chest shut, the wall before and after brushing."
+    },
+    {
+      "area": "4 to 5",
+      "view": "The way from the hall to the blade bridge."
+    },
+    {
+      "area": "5",
+      "view": "The bridge swung away, with the pull chain."
+    },
+    {
+      "area": "5",
+      "view": "Looking up at where the chains hang, and looking down the shaft."
+    },
+    {
+      "area": "5",
+      "view": "The far doorway open, and the bridge seen from the far side looking back."
+    },
+    {
+      "area": "6",
+      "view": "The key room from the way in: all four walls, both doors up and both doors down."
+    },
+    {
+      "area": "6",
+      "view": "The ceiling at rest and the gears with the pry bar jammed in."
+    },
+    {
+      "area": "6 to 7",
+      "view": "The key room door opening into the gallery."
+    },
+    {
+      "area": "7",
+      "view": "The gallery dark, before any torch is lit."
+    },
+    {
+      "area": "7",
+      "view": "The far end of the gallery: the last king, the place the scorpion hides, the door to the burial chamber."
+    },
+    {
+      "area": "7",
+      "view": "Both rows of kings in order, eight a side."
+    },
+    {
+      "area": "7",
+      "view": "The scorpion from the side and from behind at gallery scale, backing from fire, and fallen."
+    },
+    {
+      "area": "8",
+      "view": "The chamber dark."
+    },
+    {
+      "area": "8",
+      "view": "The foot of the sarcophagus with the lock, close."
+    },
+    {
+      "area": "8",
+      "view": "The lid on its own, and the chamber's side walls and the wall behind the walker."
+    },
+    {
+      "area": "8",
+      "view": "The chamber as the collapse begins."
+    },
+    {
+      "area": "9",
+      "view": "The bridge breaking with the blades falling."
+    },
+    {
+      "area": "9",
+      "view": "The hall of pillars with columns coming down."
+    },
+    {
+      "area": "9",
+      "view": "The ramp with sand pouring down it."
+    },
+    {
+      "area": "9",
+      "view": "The doorway from inside with night beyond, and the front caught mid-fall."
+    },
+    {
+      "area": "9",
+      "view": "The mask held up under the stars at the canyon mouth."
+    }
+  ],
+  "could_not_determine": [
+    "Every size is an estimate read against one assumed yardstick per picture. No picture has a person or a measured object in it.",
+    "The burial chamber's size: the only yardstick is the sarcophagus, and its size rests on the mask being about life size.",
+    "The depth of the shaft under the bridge and the height of that room's ceiling.",
+    "The slope of the entry ramp.",
+    "The length of the slot canyon and of the gallery; how many kings stand past the fourth on each side, and in what order.",
+    "Where the treasury door is in the hall of pillars, and where the way in to each room sits (only the way on is pictured).",
+    "Whether the brazier on the ramp, the fire bowls at the bridge and the wall torches are already burning when the walker arrives. The pictures show them lit; the outline has the walker light them.",
+    "How the walker gets the pry bar back after jamming the gears.",
+    "Whether the sun disc stays in the tomb door, and whether the torch and pry bar are still carried in the escape.",
+    "What the small warm points of light are at the back of the treasury, what lights the doorway haze in P12, and where the pale cool light in P13 and P13b comes from (no moon is in either frame).",
+    "What the dark heaps beside the sarcophagus platform are (coins or rubble).",
+    "What a dart does to the walker: the outline's set-back rule names the axe, the scorpion and the ceiling only.",
+    "What keeps the way out of the camp shut until the tools are taken, and how the pick-up messages look (Plan Inputs asks for both).",
+    "Speeds. A still picture gives none; only the blur on two blades and the outline's words ('grinds', 'races') hint at them.",
+    "The field of view of P13 and P13b, and so how far the viewer stands from the fallen front and from the camp (the estimates assume 60 to 70 degrees from side to side)."
+  ]
+}
