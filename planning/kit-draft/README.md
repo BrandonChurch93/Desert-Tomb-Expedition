@@ -2,7 +2,7 @@
 
 This folder is a draft of the build kit for Desert Tomb Expedition. It is on hold. Nothing is built from it, and no chat is started from it.
 
-Written by the Desert/Swamp VR manager. This page last changed Dec 2, 2026, 3:31 AM MT.
+Written by the Desert/Swamp VR manager. This page last changed Dec 2, 2026, 4:21 AM MT.
 
 ## Why it is a draft
 

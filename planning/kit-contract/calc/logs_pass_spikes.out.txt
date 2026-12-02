@@ -1,0 +1,31 @@
+walk speed 1.3 m/s; body radius 0.2
+spikes 0.00 m: log 0.45 wide; at full swing its side is +0.225 m from the wall
+   straight line 0.90 from the axis, layout phases : 0.67  ends too: 0.67
+   wall 1.05, step in between z -6.6 and -7.0      : 0.79  ends too: 0.79
+spikes 0.10 m: log 0.65 wide; at full swing its side is +0.125 m from the wall
+   straight line 0.90 from the axis, layout phases : 0.52  ends too: 0.27
+   wall 1.05, step in between z -6.6 and -7.0      : 0.62  ends too: 0.34
+spikes 0.15 m: log 0.75 wide; at full swing its side is +0.075 m from the wall
+   straight line 0.90 from the axis, layout phases : 0.45  ends too: 0.08
+   wall 1.05, step in between z -6.6 and -7.0      : 0.54  ends too: 0.12
+spikes 0.20 m: log 0.85 wide; at full swing its side is +0.025 m from the wall
+   straight line 0.90 from the axis, layout phases : 0.38  ends too: 0.0
+   wall 1.05, step in between z -6.6 and -7.0      : 0.47000000000000003  ends too: 0.0
+spikes 0.25 m: log 0.95 wide; at full swing its side is -0.025 m from the wall
+   straight line 0.90 from the axis, layout phases : 0.32  ends too: 0.0
+   wall 1.05, step in between z -6.6 and -7.0      : 0.4  ends too: 0.0
+one log alone (the most any phase can give):
+   spikes 0.00: straight 0.74; the third log alone on the step-in line 0.87
+   spikes 0.10: straight 0.6; the third log alone on the step-in line 0.6900000000000001
+   spikes 0.15: straight 0.52; the third log alone on the step-in line 0.62
+   spikes 0.20: straight 0.46; the third log alone on the step-in line 0.54
+   spikes 0.25: straight 0.4; the third log alone on the step-in line 0.48
+phases tuned (logs 2 and 3 against log 1, steps of 0.05 s), spikes 0.15:
+   straight 0.90 (0.5, (1.4500000000000002, 2.9000000000000004))
+   wall then step in (0.62, (1.35, 2.8000000000000003))
+swing brought in, spikes 0.15, layout phases:
+   swing 0.80: straight 0.45  step in 0.54
+   swing 0.75: straight 0.48  step in 0.58
+   swing 0.70: straight 0.53  step in 0.65
+   swing 0.65: straight 0.58  step in 0.71
+   swing 0.60: straight 0.64  step in 0.79

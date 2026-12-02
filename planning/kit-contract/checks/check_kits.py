@@ -14,12 +14,21 @@ GONE_BOTH = ["unlabelled", "the first sounds", "no cap set", "match still", "pen
              'with "Model Test" as its group', "(`hands.items`, `messages.neededLater`)",
              "A thing with no place to ride comes back on the ground",
              # fifth round, follow-up
-             "holds his text", "holds no text"]
+             "holds his text", "holds no text",
+             # sixth round
+             "doorway going out", "puts that room back", "logged as owed", "logged as `not reached`", "the caption line",
+             "put there by the manager's addendum", "after Phase 3 has made the look-sample unit both ways", "sits beside none",
+             "turns back through a doorway into the room behind and stops there"]
 GONE = {'swamp': ["129.9", "202.5", "267", "362", "6:02", "36.3", "125 s", "2.2 m before", "f2c49e45",
-                  "the idol on the ground in front of the walker"],
+                  "the idol on the ground in front of the walker",
+                  # sixth round
+                  "half a second", "half second", "one whole swing", "outside the window", "against a wall the starts",
+                  "steps in there", "touches a wall or a pier", "goes through its middle"],
         'desert': ["the side room", "gone or is pale", "5 m long, 6 m wide", "carried in the hand to the burial", "once the torches down the hall",
                    "-71.0", "the mask on the ground in front of the walker", "for where he is",
-                   "he came into that room by", "other hand, lit if it was lit", "to the other hand"]}
+                   "he came into that room by", "other hand, lit if it was lit", "to the other hand",
+                   # sixth round
+                   "on the gallery side", "what the first hand holds"]}
 EXPECT_SHA = {'swamp': {'world/layout.json': 'c5b363922946313996c93cf0f810f841446f8588b9a05dddcf044e4d6f683486',
                         'sound/cues.json': 'a25d3f274bb58f01dba3d752353277fba0fad7bb566d57b6a369db6a3b7ec863',
                         'world/inventory.json': '03a2ea5bc6fa2c2f2db6b4d9678fa3ca787db45f5d0ca63bdcb7be19bfeb0e80'},
@@ -146,7 +155,7 @@ for name, repo in PROJ.items():
         t = p.read_text(errors='replace')
         for w in ['/home/user' + '/workspace', 'custom-cred:', 'brandon.church@', 'CONTRACT-CHANGES', 'KIT-DESIGN', 'FIX-LIST']:
             if w in t: P(f'"{w}" in {p.relative_to(kd)}')
-        for m in re.finditer(r'\bC(4[1-9]|[5-9][0-9])\b', t):
+        for m in re.finditer(r'\bC(4[1-9]|[5-9][0-9]|1[01][0-9]|120)\b', t):
             ctx = t[max(0, m.start()-40): m.end()+40].replace('\n', ' ')
             if p.name == 'cues.json' or 'cue' in ctx.lower(): continue
             P(f'contract id {m.group(0)} in {p.relative_to(kd)}: ...{ctx}...')
@@ -240,14 +249,14 @@ for name, repo in PROJ.items():
     R = lambda rel: (kd/rel).read_text(errors='replace')
     if R('kit/08-BUILD-ORDER.md').count('no longer reads "asked at the rough cut"') < 2 or 'still reads "asked at the rough cut"' not in R('kit/08-BUILD-ORDER.md'):
         P('kit/08-BUILD-ORDER.md does not tell the test of film.promptText in Phase 6 and Phase 7')
-    if 'turns back through a doorway' not in R('kit/08-BUILD-ORDER.md'): P('kit/08-BUILD-ORDER.md, Phase 4: no list that turns back through a doorway')
+    if 'For each doorway between two rooms of the escape' not in R('kit/08-BUILD-ORDER.md'): P('kit/08-BUILD-ORDER.md, Phase 4: no list for each doorway between two rooms of the escape')
     terms = 'quotes the terms for what it makes'
     if terms not in str(cfg['method'].get('sceneryNote', '')): P('method.sceneryNote does not carry the terms sentences')
     if terms not in R('kit/03-METHOD.md'): P('kit/03-METHOD.md does not carry the terms sentences for scenery')
     if "in the licence's own words, and it is yours to decide" not in R('kit/10-KICKOFF.md'): P('kit/10-KICKOFF.md does not carry the licence sentence')
     if 'shown or used' not in R('kit/01-BRIEF.md'): P('kit/01-BRIEF.md does not carry the licence clause')
     row5 = [l for l in R('kit/PROGRESS.md').splitlines() if l.startswith('| 5 |')]
-    if len(row5) != 1 or 'owed' not in row5[0] or '`not reached`' not in row5[0]: P('kit/PROGRESS.md, Phase 5 row does not say owed / not reached')
+    if len(row5) != 1 or 'owed' not in row5[0] or '`not reached`' not in row5[0] or 'Open items' not in row5[0]: P('kit/PROGRESS.md, Phase 5 row does not say owed / not reached / Open items')
     if 'in whatever phase' not in R('kit/12-SOUND.md'): P('kit/12-SOUND.md, 5. Spending does not say when the block of stop 2 comes after Phase 5')
     ejv = [l for l in R('kit/09-QA-GAUNTLET.md').splitlines() if l.startswith('- Every judged view')]
     if len(ejv) != 1 or 'look targets' not in ejv[0]: P('kit/09-QA-GAUNTLET.md, "Every judged view" does not carry the look-targets clause')
@@ -263,4 +272,143 @@ for name, repo in PROJ.items():
         short = 'the rising sand in the escape (each room is one obstacle, each with its point in `danger.causes`'
         for rel in ('kit/02-SUBJECT.md', 'kit/07-QUALITY-BAR.md', 'kit/08-BUILD-ORDER.md', 'kit/09-QA-GAUNTLET.md', 'kit/PROGRESS.md', 'kit/12-SOUND.md'):
             if short not in R(rel): P('the short form of the escape\'s cause is not in', rel)
+    # 15 sixth round: the logs, the round door, the escape's point, things that come back, small places
+    def need(words, where, label=None):
+        for rel in where:
+            src = cfg_text if rel == 'config' else R(rel)
+            if isinstance(words, str):
+                if words not in src: P(f'"{label or words}" is not in {rel}')
+            elif not words.search(src): P(f'/{label or words.pattern}/ is not in {rel}')
+    def cfg_strings(o, out):
+        if isinstance(o, dict):
+            for v in o.values(): cfg_strings(v, out)
+        elif isinstance(o, list):
+            for v in o: cfg_strings(v, out)
+        elif isinstance(o, str): out.append(o)
+        return out
+    cfg_text = '\n'.join(cfg_strings(cfg, []))
+    dn = cfg['danger']['note']; mn = cfg['messages']['note']; mln = cfg['messages'].get('neededLaterNote', '')
+    md_all = ['kit/02-SUBJECT.md', 'kit/03-METHOD.md', 'kit/05-ARCHITECTURE.md', 'kit/07-QUALITY-BAR.md', 'kit/08-BUILD-ORDER.md', 'kit/PROGRESS.md']
+    # the walker's shape
+    if 'round, seen from above' not in cfg['walk'].get('note', ''): P('walk.note does not say the shape is round, seen from above')
+    need('round, seen from above', ['kit/02-SUBJECT.md', 'kit/04-LOOK.md', 'kit/05-ARCHITECTURE.md', 'kit/PROGRESS.md'])
+    need('It is never drawn in the world; the `colliders` view shows it.', ['kit/PROGRESS.md'])
+    if 'It is never drawn.' in R('kit/PROGRESS.md'): P('"It is never drawn." is still in kit/PROGRESS.md')
+    # the escape's point
+    room_re = re.compile(r"room of (his|the walker's) set-back point")
+    if not room_re.search(dn): P('danger.note does not say "the room of his set-back point"')
+    need(room_re, md_all)
+    if 'point going out' not in dn: P('danger.note does not say when a room counts (its point going out)')
+    need('point going out', md_all)
+    first = 'the heart' if name == 'swamp' else 'the burial chamber'
+    stuff = 'water' if name == 'swamp' else 'sand'
+    if f'At the start of the escape the room is the first one, {first}' not in dn: P('danger.note does not name the first room of the escape')
+    need(f'At the start of the escape the room is the first one, {first}', ['kit/02-SUBJECT.md', 'kit/03-METHOD.md', 'kit/07-QUALITY-BAR.md', 'kit/08-BUILD-ORDER.md', 'kit/PROGRESS.md'])
+    need(f'at the start of the escape, {first}', ['kit/05-ARCHITECTURE.md'])
+    behind = re.compile(rf"The {stuff} of a room behind (his|the walker's|the|that) (set-back )?point")
+    if not behind.search(dn): P('danger.note does not say what the ' + stuff + ' of a room behind does')
+    need(behind, md_all)
+    n_doors = '(three here)' if name == 'swamp' else '(five here)'
+    need(n_doors, ['kit/07-QUALITY-BAR.md', 'kit/08-BUILD-ORDER.md'])
+    need('each doorway between two rooms of the escape', ['kit/03-METHOD.md', 'kit/05-ARCHITECTURE.md', 'kit/07-QUALITY-BAR.md', 'kit/08-BUILD-ORDER.md', 'kit/09-QA-GAUNTLET.md'])
+    # things that come back, and the words for a thing let go
+    for k, v in (('messages.note', mn), ('messages.neededLaterNote', mln)):
+        if 'gets no dropped words' not in v: P(k, 'does not say a thing that cannot be reached gets no dropped words')
+    if 'words already showing for it go at once' not in mn: P('messages.note does not say words already showing go at once')
+    if 'sees its dropped words there instead' not in mn or 'if he never picked it up' not in mn: P('messages.note does not tell the shut way forward for a thing let go')
+    need('no dropped words', ['kit/02-SUBJECT.md', 'kit/03-METHOD.md', 'kit/05-ARCHITECTURE.md', 'kit/07-QUALITY-BAR.md', 'kit/08-BUILD-ORDER.md', 'kit/09-QA-GAUNTLET.md', 'kit/PROGRESS.md'])
+    need('dropped words there', ['kit/02-SUBJECT.md', 'kit/08-BUILD-ORDER.md', 'kit/09-QA-GAUNTLET.md', 'kit/PROGRESS.md'])
+    need('it can be carried to', ['kit/07-QUALITY-BAR.md', 'kit/09-QA-GAUNTLET.md'])
+    for rel in ('kit/07-QUALITY-BAR.md', 'kit/09-QA-GAUNTLET.md'):
+        for i, l in enumerate(R(rel).splitlines(), 1):
+            for m in re.finditer(r'into every (such place|place the walker cannot reach)(?! (that )?it can be carried to)', l):
+                P(f'{rel}:{i}: "{m.group(0)}" without "it can be carried to"')
+            if ('holds his words' in l or 'held his words' in l) and 'Not picked yet' not in l:
+                P(f'{rel}:{i}: "holds his words" or "held his words" without the program test')
+    need('no longer begins "Not picked yet."', ['kit/07-QUALITY-BAR.md'])
+    need('still began "Not picked yet."', ['kit/09-QA-GAUNTLET.md'])
+    # Phase 5 and Review stop 2
+    need('one line under Open items', ['kit/08-BUILD-ORDER.md', 'kit/PROGRESS.md'])
+    need('With no cap the silent events and the reason are logged as well.', ['kit/08-BUILD-ORDER.md'])
+    need('or the stop is owed as `kit/08-BUILD-ORDER.md`, Phase 5, says', ['kit/07-QUALITY-BAR.md'])
+    # the prompt text
+    pn_ = str(film.get('promptNote', ''))
+    if 'the Builder writes it word for word into promptText' not in pn_ or "the manager's addendum puts it there" not in pn_: P('film.promptNote does not say who puts the prompt text in')
+    need('writes it word for word into `film.promptText`', ['kit/08-BUILD-ORDER.md'])
+    need('`film.promptText` is not one of these', ['kit/addenda/README.md'])
+    # a unit whose test view stands at no picture's camera
+    none_views = [vn for vn, v in cfg['views'].items() if isinstance(v, dict) and v.get('beside') == 'none' and vn.endswith('.test')]
+    want_nv = {'swamp': ['alligator.test', 'hands.test'], 'desert': ['hands.test', 'scorpion.test']}[name]
+    if sorted(none_views) != want_nv: P('test views with beside none are', sorted(none_views), 'expected', want_nv)
+    for vn in none_views:
+        if 'no picture at its camera' not in json.dumps(cfg['views'][vn]): P('views.' + vn, 'does not say "no picture at its camera"')
+    need('no picture at its camera', ['kit/02-SUBJECT.md', 'kit/07-QUALITY-BAR.md', 'kit/08-BUILD-ORDER.md'])
+    for rel in ('kit/02-SUBJECT.md', 'kit/07-QUALITY-BAR.md', 'kit/08-BUILD-ORDER.md', 'kit/05-ARCHITECTURE.md', 'kit/09-QA-GAUNTLET.md'):
+        for i, l in enumerate(R(rel).splitlines(), 1):
+            if 'no picture beside it' in l and 'formats.sceneStill' not in l and 'walker' not in l.replace("the walker's eye", ''):
+                P(f'{rel}:{i}: "no picture beside it" in a line that is neither the size line nor on the walker\'s stills')
+    ef = cfg['export']['files']
+    want_name = f'{pn} - <Unit> Beside Its Look Targets <NN> - <Res>.png'
+    if ef.get('unitStillLookTargets') != want_name: P('export.files.unitStillLookTargets is', ef.get('unitStillLookTargets'))
+    efk = list(ef.keys())
+    if 'unitStillLookTargets' in efk and 'unitStill' in efk and efk.index('unitStillLookTargets') != efk.index('unitStill') + 1: P('export.files.unitStillLookTargets does not follow unitStill')
+    if 'unitStillLookTargets' not in str(cfg['export'].get('note', '')): P('export.note does not tell unitStillLookTargets')
+    need('A unit\'s test view whose `beside` is "none" is put beside its look targets', ['kit/05-ARCHITECTURE.md'])
+    need('the `Attached files:` line of the `REVIEW` block', ['kit/08-BUILD-ORDER.md'])
+    # a service's terms; the scenery switch
+    # the addenda README opens a sentence with it ("It names"), the gauntlet carries it mid-sentence: either case is the entry's wording
+    need(re.compile(r'[Ii]t names the service and quotes its terms; where the terms limit where what it makes may be shown or used, it quotes Brandon\'s own decision on that limit'), ['kit/addenda/README.md', 'kit/09-QA-GAUNTLET.md'], 'it names the service and quotes its terms ... Brandon\'s own decision on that limit')
+    sn = str(cfg['method'].get('sceneryNote', ''))
+    if 'Once it is on, Phase 3 makes the look-sample unit both ways and the manager picks by the score; until that pick is written in a second addendum, every other unit is made the baseline way.' not in sn: P('method.sceneryNote does not carry the new order of the switch')
+    if name == 'swamp':
+        need('five starts in a row', ['kit/02-SUBJECT.md', 'kit/07-QUALITY-BAR.md', 'kit/08-BUILD-ORDER.md', 'kit/PROGRESS.md'])
+        need('two whole swings', ['kit/02-SUBJECT.md', 'kit/05-ARCHITECTURE.md', 'kit/07-QUALITY-BAR.md', 'kit/08-BUILD-ORDER.md', 'kit/PROGRESS.md'])
+        need('0.75 m', ['kit/02-SUBJECT.md', 'kit/08-BUILD-ORDER.md', 'kit/PROGRESS.md'])
+        if 'no wider than 0.75 m and no longer than 1.6 m' not in dn: P('danger.note does not give the log seen from above')
+        need('by z -7.0', ['kit/02-SUBJECT.md', 'kit/PROGRESS.md'])
+        # the logs lie along the corridor, said in words (the add-on of the sixth round)
+        need('Each log lies along the corridor, as `world/layout.json` gives it: the 1.6 m runs along the corridor and the 0.75 m across it. The first log reaches from z -1.6 to z -3.2, the second from z -3.6 to z -5.2 and the third from z -5.6 to z -7.2.', ['kit/02-SUBJECT.md'], 'Each log lies along the corridor ... the third from z -5.6 to z -7.2')
+        logs_l = [x for x in layout['areas'][5]['solids'] if x['name'].startswith('Spiked log')]
+        spans = [(round(x['centre'][2] + x['length']/2, 3), round(x['centre'][2] - x['length']/2, 3)) for x in logs_l]
+        if [x.get('axis') for x in logs_l] != ['z']*3 or spans != [(-1.6, -3.2), (-3.6, -5.2), (-5.6, -7.2)]: P('the layout no longer gives the three logs along the corridor at the spans 02 prints:', spans)
+        need('or one of its spikes meets', ['kit/02-SUBJECT.md', 'kit/05-ARCHITECTURE.md', 'kit/07-QUALITY-BAR.md', 'kit/08-BUILD-ORDER.md', 'kit/PROGRESS.md'])
+        if 'or one of its spikes meets' not in dn: P('danger.note does not say the spikes count')
+        need('keep one swing time', ['kit/02-SUBJECT.md', 'kit/07-QUALITY-BAR.md', 'kit/08-BUILD-ORDER.md', 'kit/PROGRESS.md'])
+        need('about 0.5 s on that line and about 0.6 s along the wall', ['kit/02-SUBJECT.md'])
+        need('when the unit `logrun` lands', ['kit/02-SUBJECT.md', 'kit/05-ARCHITECTURE.md', 'kit/07-QUALITY-BAR.md'])
+        need('When `logrun` lands', ['kit/08-BUILD-ORDER.md'])
+        need('is stopped or turned aside by a wall or a pier', ['kit/07-QUALITY-BAR.md'])
+        # the round door
+        for w in ('A walker who keeps heading for the gap gets through', 'up to 0.8 m', 'UNKNOWN until one is used', 'lies in line with the corridor\'s wall'):
+            if w not in dn: P(f'danger.note does not say "{w}"')
+            need(w, ['kit/02-SUBJECT.md', 'kit/PROGRESS.md'])
+        need('up to 0.8 m', ['kit/07-QUALITY-BAR.md', 'kit/08-BUILD-ORDER.md'])
+        need('comes to a stop at the round door', ['kit/07-QUALITY-BAR.md'])
+        need('heads for the last gap gets through', ['kit/09-QA-GAUNTLET.md'])
+        need('the walker\'s stills are not', ['kit/05-ARCHITECTURE.md'])
+        # settled lines changed in this round say when (the body, the logs, the round door, a catch; and the new line)
+        pl = [l for l in R('kit/PROGRESS.md').splitlines() if l.startswith('- Dec ')]
+        for key in ("the walker's body has a width", 'the three logs are passed in one go', "the round door's last gap", 'a catch does three things'):
+            hit = [l for l in pl if key in l[:200]]
+            if len(hit) != 1 or '4:11 AM MT' not in hit[0].split('(the manager', 1)[0]: P(f'kit/PROGRESS.md: the settled line on "{key}" does not say it changed at 4:11 AM MT')
+    if name == 'desert':
+        if 'the hand that held it gives way' not in mln or 'Neither the torch nor the mask is ever let fall by this rule.' not in mln: P('messages.neededLaterNote does not carry the rule for two full hands')
+        need('the hand that held it gives way', ['kit/02-SUBJECT.md', 'kit/03-METHOD.md', 'kit/07-QUALITY-BAR.md', 'kit/09-QA-GAUNTLET.md', 'kit/PROGRESS.md'])
+        need('the other hand gives way instead', ['kit/02-SUBJECT.md', 'kit/03-METHOD.md', 'kit/07-QUALITY-BAR.md', 'kit/09-QA-GAUNTLET.md', 'kit/PROGRESS.md'])
+        need('each way round', ['kit/07-QUALITY-BAR.md'])
+        if 'any fall into the shaft is a catch like the others' not in dn: P('danger.note does not rule a fall into the shaft in the escape')
+        need('fall into the shaft', ['kit/02-SUBJECT.md', 'kit/05-ARCHITECTURE.md', 'kit/08-BUILD-ORDER.md', 'kit/PROGRESS.md'])
+        need('steps off the near ledge where the span was', ['kit/07-QUALITY-BAR.md'])
+        key_cause = [c for c in cfg['danger']['causes'] if c.get('what') == 'the rising sand in the escape: the key room']
+        if len(key_cause) != 1 or key_cause[0].get('setBackTo') != "[0, -3.5, -70.0], its far door, the door to the gallery, on the door's own line": P('the key room\'s point in danger.causes reads:', key_cause and key_cause[0].get('setBackTo'))
+        need("the door to the gallery, on the door's own line", ['kit/02-SUBJECT.md', 'kit/PROGRESS.md'])
+        fall = [c for c in cfg['danger']['causes'] if c.get('what') == 'a fall from the bridge']
+        if len(fall) != 1 or fall[0].get('setBackTo') != 'the near ledge of the bridge': P('the cause "a fall from the bridge" changed:', fall)
+        if 'sees its dropped words the same way' not in mn: P('messages.note does not tell the brush at the door seal')
+        # the entry writes the key in code marks (`dropped`); a kit file may carry it with or without them
+        need(re.compile(r'sees its `?dropped`? words the same way'), ['kit/02-SUBJECT.md', 'kit/03-METHOD.md'], 'sees its dropped words the same way')
+        pl = [l for l in R('kit/PROGRESS.md').splitlines() if l.startswith('- Dec ')]
+        for key in ("the walker's body has a width", 'a catch does three things', "the key room's set-back point is", 'the hand that held it gives way'):
+            hit = [l for l in pl if key in l]
+            if len(hit) != 1 or '4:11 AM MT' not in hit[0].split('(the manager', 1)[0]: P(f'kit/PROGRESS.md: the settled line on "{key}" does not say it changed at 4:11 AM MT')
 print('PROBLEMS:', problems)

@@ -102,7 +102,7 @@ Study references: photographs of real gilded and inlaid metalwork by firelight, 
 | `texels` | Texture detail per pixel from the walker's eye, and at arm's length for what is held |
 | `light` | The baked and live light without surfaces, one light group at a time (`look.lightGroups`) |
 | `fires` | Which flames are lit and how far each one's light reaches |
-| `colliders` | The shapes that stop the walker and the things, and the walker's own shape, `walk.bodyWidthM` wide |
+| `colliders` | The shapes that stop the walker and the things, and the walker's own shape, round, seen from above, and `walk.bodyWidthM` across |
 | `path` | The performer's path and the walker's allowed floor |
 | `messages` | Where each pick-up message floats, its size and its reading distance |
 
