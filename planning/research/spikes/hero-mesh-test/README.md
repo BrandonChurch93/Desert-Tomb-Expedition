@@ -12,8 +12,8 @@ Result in one line: only one untextured mesh could be made before the free allow
 - recipes.md: the exact prompt and settings for every picture, mesh and render.
 - inputs/: read-only copies of the approved scene pictures and design studies used.
 - isolated/: single-object pictures on plain grey made for the 3D models (three-quarter views, four-view sheets, cut views).
-- meshes/: king-hunyuan21-shape.glb, the only mesh generated.
-- renders/: nine 1920x1080 clay renders of the king mesh and three 3840x2160 comparison sheets.
+- meshes/: king-hunyuan21-shape.glb, the only mesh generated. Not in the public repos.
+- renders/: nine 1920x1080 clay renders of the king mesh and three 3840x2160 comparison sheets. The nine clay renders and the king's comparison sheet show the mesh made with Tencent Hunyuan3D 2.1 and are kept outside the public repos; NOT-IN-REPO.md names each one and says what it showed. The scorpion and idol sheets show our own pictures only and are in the repos.
 - work/: scripts, logs, API listings, saved licence and source files, and the local install (Python venv, node_modules, headless Chromium). About 1.1 GB, almost all of it the reinstallable install.
 
 ## Scripts in work/

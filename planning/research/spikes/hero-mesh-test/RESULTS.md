@@ -100,7 +100,7 @@ Rigging and animation, king: not needed (static statue). For the record, the mes
 
 Renders (all clay, because there is no texture):
 
-- Four studio views, three close views at about 1 m (eye level, face, feet), two dark-room views with one warm point light and shadows. In renders/, named "Desert Tomb Expedition - Hero Mesh Test King Hunyuan3D-2.1 Shape Clay ... - 1920x1080.jpg".
+- Four studio views, three close views at about 1 m (eye level, face, feet), two dark-room views with one warm point light and shadows. In renders/, named "Desert Tomb Expedition - Hero Mesh Test King Hunyuan3D-2.1 Shape Clay ... - 1920x1080.jpg". These nine pictures are kept outside the public repos; NOT-IN-REPO.md names each one and says what it showed.
 - Scale is an assumption: statue with base 3.0 m tall.
 
 ## Scorpion and idol
@@ -109,7 +109,7 @@ No mesh. No score. Rigging questions for the scorpion (are the legs separate, is
 
 ## Comparison sheets
 
-- renders/Desert Tomb Expedition - Hero Mesh Test King Hunyuan3D-2.1 Shape Only - 3840x2160.jpg
+- renders/Desert Tomb Expedition - Hero Mesh Test King Hunyuan3D-2.1 Shape Only - 3840x2160.jpg (kept outside the public repos, see NOT-IN-REPO.md: eight of its panels are renders of the Tencent-made mesh)
 - renders/Desert Tomb Expedition - Hero Mesh Test Scorpion Inputs Only No Mesh - 3840x2160.jpg
 - renders/Swamp Temple Expedition - Hero Mesh Test Idol Inputs Only No Mesh - 3840x2160.jpg
 
@@ -126,7 +126,7 @@ Tencent Hunyuan3D 2.1 (used: shape model hunyuan3d-dit-v2-1)
 - Commercial use of outputs: STATED "Tencent claims no rights in Outputs You generate." The licence has "additional commercial terms": above 1 million monthly active users a separate licence from Tencent is required. So commercial use appears allowed inside the Territory below that size.
 - Territory: STATED "the worldwide territory, excluding the territory of the European Union, United Kingdom and South Korea", and "You must not use, reproduce, modify, distribute, or display the ... Output ... outside the Territory."
 - Also STATED: outputs must not be used to improve any other AI model.
-- My reading is not legal advice. Whether a public web page counts as display outside the Territory is UNKNOWN.
+- My reading is not legal advice. Whether a public web page counts as display outside the Territory is UNKNOWN. Because it is unknown, the mesh and every picture of it are kept off the public repos from Dec 2, 2026; they are on the manager's machine.
 
 Microsoft TRELLIS.2 (tried, refused; model TRELLIS.2-4B)
 
