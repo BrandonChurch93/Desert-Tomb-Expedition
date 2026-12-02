@@ -1,0 +1,870 @@
+=== S AGENTS.md line 60
+  ... his notes and the test list; and where the sentence on the private sound repo is missing, the repo is not created and no paid call is made until the manager's 
+  [-] addendum.
+  [+] addendum. Either is a hold of the opener check. Write the result of the check on the "Opener hold" line under Status in `kit/PROGRESS.md`: `none`, or what is held back. `npm run sound` makes no paid call unless that line reads `none`, and a hold written there is changed to `none` only on the manager's addendum. Where the sentence on the pictures is missing, the pictures of `keys` stay the targets by the manager's call, and no status and no review block says that Brandon approved the set until the manager's addendum brings his words on it.
+  ...
+
+=== S AGENTS.md line 235
+  ...ne); one take of file 1 of every cue of the test list (`elevenlabs.soundTest.cues`), on `elevenlabs.soundModel`; then, after the free fixes, one remake of each 
+  [-] 
+  [+] take of the 
+  test file that failed a check. The prompts of the model test and of the test list are written before the first paid call, at no cost. No paid call is made until...
+
+=== S AGENTS.md line 235
+  ...one take of file 1 of every cue of the test list (`elevenlabs.soundTest.cues`), on `elevenlabs.soundModel`; then, after the free fixes, one remake of each test 
+  [-] file 
+  [+] list 
+  that failed a check. The prompts of the model test and of the test list are written before the first paid call, at no cost. No paid call is made until the priva...
+
+=== S AGENTS.md line 262
+  ... scope, ship a stand-in, spend an ElevenLabs credit before the cap and the credits kept for his notes each hold a number, before the private sound repo exists, 
+  [-] 
+  [+] while a hold of the opener check stands, 
+  past the cap in force or on a model the kit does not name, buy rows 2 to 5 of `elevenlabs.order` before `elevenlabs.soundTest.approvedWords` holds Brandon's wor...
+
+=== S config/showcase.json key elevenlabs.capNote
+  ...until the manager's addendum, which, where the line names a number, sets cap to it and with it heldForNotes and the test list (kit/08-BUILD-ORDER.md, Phase 0). 
+  [-] 
+  [+] That is a hold of the opener check, and so is a missing sentence on the private sound repo: the lead writes it on the Opener hold line under Status in kit/PROGRESS.md, npm run sound makes no paid call unless that line reads none, and a hold written there is changed to none only on the manager's addendum. 
+  The manager's call (Dec 2, 2026)....
+
+=== S config/showcase.json key elevenlabs.order[0]
+  ...elevenlabs.bracketTest); one take of file 1 of every cue of elevenlabs.soundTest.cues, on elevenlabs.soundModel; then, after the free fixes, one remake of each 
+  [-] 
+  [+] take of the 
+  test file that failed a check. Then Review stop 2: rows 2 to 5 are bought only once elevenlabs.soundTest.approvedWords holds Brandon's words...
+
+=== S config/showcase.json key elevenlabs.order[0]
+  ...nlabs.bracketTest); one take of file 1 of every cue of elevenlabs.soundTest.cues, on elevenlabs.soundModel; then, after the free fixes, one remake of each test 
+  [-] file 
+  [+] list 
+  that failed a check. Then Review stop 2: rows 2 to 5 are bought only once elevenlabs.soundTest.approvedWords holds Brandon's words...
+
+=== S config/showcase.json key elevenlabs.orderNote
+  ...t Review stop 2 ask for are row 7, and they are bought at once, while rows 2 to 5 still wait. Row 1 starts when cap and heldForNotes each hold a number in this 
+  [-] file and 
+  [+] file, 
+  the private sound repo exists (sourceRepo); it is started at the start of Phase 2. No row of buying waits for Brandon to choose a model. Rows 2 to 5 wait for on...
+
+=== S config/showcase.json key elevenlabs.orderNote
+  ...they are bought at once, while rows 2 to 5 still wait. Row 1 starts when cap and heldForNotes each hold a number in this file and the private sound repo exists 
+  [-] (sourceRepo); 
+  [+] (sourceRepo) and no hold of the opener check stands (capNote); 
+  it is started at the start of Phase 2. No row of buying waits for Brandon to choose a model. Rows 2 to 5 wait for one thing: his approval of the sound test (Rev...
+
+=== S config/showcase.json key elevenlabs.soundTest.note
+  ...l test (modelTest), the bracket test (bracketTest), then one take of file 1 of every cue in cues, on soundModel, then, after the free fixes, one remake of each 
+  [-] 
+  [+] take of the 
+  test file that failed a check. cues is the manager's list (Dec 2, 2026): one file of each cue named, chosen so that every group and every kind of sound is heard...
+
+=== S config/showcase.json key elevenlabs.soundTest.note
+  ...t (modelTest), the bracket test (bracketTest), then one take of file 1 of every cue in cues, on soundModel, then, after the free fixes, one remake of each test 
+  [-] file 
+  [+] list 
+  that failed a check. cues is the manager's list (Dec 2, 2026): one file of each cue named, chosen so that every group and every kind of sound is heard. No cue l...
+
+=== S config/showcase.json key elevenlabs.soundTest.note
+  ...2 to 5 are bought only once approvedWords holds his words (capNote): it holds them when it does not begin with the words Not approved yet. If the price charged 
+  [-] 
+  [+] on the first call on either sound model 
+  differs from statedPrices, buying stops and the manager resizes cues by addendum so that the test fits the first cap (priceTest)....
+
+=== S config/showcase.json key elevenlabs.soundTest.note
+  ...ught only once approvedWords holds his words (capNote): it holds them when it does not begin with the words Not approved yet. If the price charged differs from 
+  [-] statedPrices, 
+  [+] statedPrices by one credit or more, 
+  buying stops and the manager resizes cues by addendum so that the test fits the first cap (priceTest)....
+
+=== S config/showcase.json key review.note
+  ...t for them (kit/08-BUILD-ORDER.md, The three review stops). His approval reaches this file only by the manager's addendum (elevenlabs.soundTest.approvedWords). 
+  [-] 
+  [+] Stop 3 is delivered again, with a new whole-film preview, where the film changes after a delivery without a note of his: rows 2 to 5 bought and placed, or the cut re-timed to his music file. The final render waits for his answer to the latest delivery. Where the film of stop 3 carries no generated sound, or not all of it, its block says so in one line, and why (kit/08-BUILD-ORDER.md, The three review stops). 
+  At a review stop no picture or video sent is taller than about 1.5 times its width, and the REVIEW block, with its one question, is the first message of the sto...
+
+=== S kit/00-README.md line 98
+  ...`), and the first thing bought: the price test, the model test, the bracket test, one take of file 1 of every cue of the test list, and then one remake of each 
+  [-] 
+  [+] take of the 
+  test file that failed a check. It is bought inside the first cap less the credits kept for his notes. It goes to Brandon as Review stop 2, and rows 2 to 5 wait ...
+
+=== S kit/00-README.md line 98
+  ...nd the first thing bought: the price test, the model test, the bracket test, one take of file 1 of every cue of the test list, and then one remake of each test 
+  [-] file 
+  [+] list 
+  that failed a check. It is bought inside the first cap less the credits kept for his notes. It goes to Brandon as Review stop 2, and rows 2 to 5 wait for his ap...
+
+=== S kit/01-BRIEF.md line 160
+  ...cketTest`); one take of file 1 of every cue of the test list (`elevenlabs.soundTest.cues`), on the model in use; then, after the free fixes, one remake of each 
+  [-] 
+  [+] take of the 
+  test file that failed a check. No row of buying waits for Brandon to choose a model. Rows 2 to 5 wait for one thing: his approval of the sound test (Review stop...
+
+=== S kit/01-BRIEF.md line 160
+  ...est`); one take of file 1 of every cue of the test list (`elevenlabs.soundTest.cues`), on the model in use; then, after the free fixes, one remake of each test 
+  [-] file 
+  [+] list 
+  that failed a check. No row of buying waits for Brandon to choose a model. Rows 2 to 5 wait for one thing: his approval of the sound test (Review stop 2). See `...
+
+=== S kit/05-ARCHITECTURE.md line 236
+  ... not a number it makes no call at all. It makes no paid call until the private sound repo exists and a test push to it has succeeded (`elevenlabs.sourceRepo`). 
+  [-] 
+  [+] It makes no paid call unless the "Opener hold" line under Status in `kit/PROGRESS.md` reads `none` (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground truth, step 1). 
+  After each cue the ledger row and the record are committed and pushed to this repo, and the kept files to the private sound repo, before the next cue is started...
+
+=== S kit/05-ARCHITECTURE.md line 237
+  ...t`); one take of file 1 of every cue of the test list (`elevenlabs.soundTest.cues`), on `elevenlabs.soundModel`; then, after the free fixes, one remake of each 
+  [-] 
+  [+] take of the 
+  test file that failed a check. A take of the sound test on the model in use, at its row's own length, that passes the checks counts as that row's file and is no...
+
+=== S kit/05-ARCHITECTURE.md line 237
+  ...one take of file 1 of every cue of the test list (`elevenlabs.soundTest.cues`), on `elevenlabs.soundModel`; then, after the free fixes, one remake of each test 
+  [-] file 
+  [+] list 
+  that failed a check. A take of the sound test on the model in use, at its row's own length, that passes the checks counts as that row's file and is not bought a...
+
+=== S kit/05-ARCHITECTURE.md line 274
+  ...- `vercel.json` names the build command and the output folder. `.vercelignore` lists what must not 
+  [-] ship. 
+  [+] ship; `/audio/private/` is one of its lines, so that a deploy made from a workspace never uploads the source sounds. 
+  Deploy check: kit/shared/HOUSE-RULES.md, Repos....
+
+=== S kit/07-QUALITY-BAR.md line 111
+  ...of file 1 of every cue of the test list (`elevenlabs.soundTest.cues`) on `elevenlabs.soundModel`, the manager's pick (Dec 2, 2026), and then one remake of each 
+  [-] 
+  [+] take of the 
+  test file that failed a check. It went to Brandon as Review stop 2: the model test marked A and B, with no model name, the bracket test named as what it is, one...
+
+=== S kit/07-QUALITY-BAR.md line 111
+  ...le 1 of every cue of the test list (`elevenlabs.soundTest.cues`) on `elevenlabs.soundModel`, the manager's pick (Dec 2, 2026), and then one remake of each test 
+  [-] file 
+  [+] list 
+  that failed a check. It went to Brandon as Review stop 2: the model test marked A and B, with no model name, the bracket test named as what it is, one sampler f...
+
+=== S kit/08-BUILD-ORDER.md line 9
+  ...Phases 3 and 4 run at the same time. Sound buying runs from the start of Phase 2, once `elevenlabs.cap` and `elevenlabs.heldForNotes` each hold a 
+  [-] number and 
+  [+] number, 
+  the private sound repo exists: first the sound test, which is row 1 of `elevenlabs.order`, and then the rest, once Brandon has approved the sound test (Review s...
+
+=== S kit/08-BUILD-ORDER.md line 9
+  ...t the same time. Sound buying runs from the start of Phase 2, once `elevenlabs.cap` and `elevenlabs.heldForNotes` each hold a number and the private sound repo 
+  [-] exists: 
+  [+] exists and no hold of the opener check stands (Phase 0, step 1): 
+  first the sound test, which is row 1 of `elevenlabs.order`, and then the rest, once Brandon has approved the sound test (Review stop 2). Nothing in this file is...
+
+=== S kit/08-BUILD-ORDER.md line 42
+  ... and the test list; and where the sentence on the private sound repo is missing, the repo is not created and no paid call is made until the manager's addendum. 
+  [-] 
+  [+] Either is a hold of the opener check. Write the result of the check on the "Opener hold" line under Status in `kit/PROGRESS.md`: `none`, or what is held back. `npm run sound` makes no paid call unless that line reads `none`, and a hold written there is changed to `none` only on the manager's addendum. Where the sentence on the pictures is missing, the pictures of `keys` stay the targets by the manager's call, and no status and no review block says that Brandon approved the set until the manager's addendum brings his words on it. 
+  If this chat has no team of agents, do as `AGENTS.md`, The manager, says, and keep working. Then set the wake-up (`AGENTS.md`, Waits) and write its state on the...
+
+=== S kit/08-BUILD-ORDER.md line 48
+  ... that names it (step 1), as a private repo of Brandon's account, clones it at `audio/private/`, which the public repo ignores, and makes a test push to it. The 
+  [-] 
+  [+] Git 
+  ignore file, `.gitignore` at the root of the public repo, ships with the kit and holds the lines `audio/private/` and `public/audio/`. The lead reads it before ...
+
+=== S kit/08-BUILD-ORDER.md line 103
+  ... If `elevenlabs.cap` and `elevenlabs.heldForNotes` each hold a number, and the private sound repo exists and a test push to it has succeeded (Phase 0, step 7), 
+  [-] 
+  [+] and no hold of the opener check stands (Phase 0, step 1), 
+  buying does not wait for Phase 5: the buyer (`kit/12-SOUND.md`, 4. Making a sound) buys row 1 of `elevenlabs.order`, the sound test (`elevenlabs.soundTest`), in...
+
+=== S kit/08-BUILD-ORDER.md line 103
+  ... test list (`elevenlabs.soundTest.cues`), on `elevenlabs.soundModel`, which is the manager's pick (Dec 2, 2026); then, after the free fixes, one remake of each 
+  [-] 
+  [+] take of the 
+  test file that failed a check (`kit/12-SOUND.md`, 5. Spending). If the account refuses the model of the bracket test or its call, the bracket test is skipped wi...
+
+=== S kit/08-BUILD-ORDER.md line 103
+  ... list (`elevenlabs.soundTest.cues`), on `elevenlabs.soundModel`, which is the manager's pick (Dec 2, 2026); then, after the free fixes, one remake of each test 
+  [-] file 
+  [+] list 
+  that failed a check (`kit/12-SOUND.md`, 5. Spending). If the account refuses the model of the bracket test or its call, the bracket test is skipped with one `FO...
+
+=== S kit/08-BUILD-ORDER.md line 189
+  ...very cue of the test list (`elevenlabs.soundTest.cues`). It is row 1 of `elevenlabs.order` and needs the cap and the credits kept for his notes, each a number, 
+  [-] and 
+  [+] 
+  the private sound repo. It is bought from the start of Phase 2 (Phase 2, step 9), or, where the numbers come later, as soon as the manager's addendum has put th...
+
+=== S kit/08-BUILD-ORDER.md line 189
+  ...ist (`elevenlabs.soundTest.cues`). It is row 1 of `elevenlabs.order` and needs the cap and the credits kept for his notes, each a number, and the private sound 
+  [-] repo. 
+  [+] repo, and no hold of the opener check (Phase 0, step 1). 
+  It is bought from the start of Phase 2 (Phase 2, step 9), or, where the numbers come later, as soon as the manager's addendum has put them in the config. It goe...
+
+=== S kit/08-BUILD-ORDER.md line 194
+  ...s so, with "0 credits (no budget set)", and one `FOR THE MANAGER:` line says that the sound waits for his cap. Review stop 2 then reads `not reached` and holds 
+  [-] nothing.
+  [+] nothing. The same holds wherever stop 2 reads `not reached` and no paid call can be made as things stand: a hold of the opener check stands, the private sound repo could not be made, or buying has stopped for the manager's answer (The three review stops, How they run).
+  ...
+
+=== S kit/08-BUILD-ORDER.md line 217
+  ...mit, and a new preview and new stills go to him (the manager's call, Dec 2, 2026). If his music file arrives after the freeze, re-timing the cut to its bars is 
+  [-] the one 
+  [+] a 
+  change the freeze allows the teams: the takes stay, only the cut points move, and a new whole-film preview goes to him (the planner's call, Dec 1, 2026)....
+
+=== S kit/08-BUILD-ORDER.md line 217
+  ...his music file arrives after the freeze, re-timing the cut to its bars is the one change the freeze allows the teams: the takes stay, only the cut points move, 
+  [-] 
+  [+] the freeze is logged again on the new commit, 
+  and a new whole-film preview goes to him (the planner's call, Dec 1, 2026)....
+
+=== S kit/08-BUILD-ORDER.md line 217
+  ...music file arrives after the freeze, re-timing the cut to its bars is the one change the freeze allows the teams: the takes stay, only the cut points move, and 
+  [-] 
+  [+] stop 3 is delivered again from it, with 
+  a new whole-film preview goes to him (the planner's call, Dec 1, 2026)....
+
+=== S kit/08-BUILD-ORDER.md line 217
+  ...the freeze, re-timing the cut to its bars is the one change the freeze allows the teams: the takes stay, only the cut points move, and a new whole-film preview 
+  [-] goes to him 
+  [+] 
+  (the planner's call, Dec 1, 2026)....
+
+=== S kit/08-BUILD-ORDER.md line 217
+  ...s is the one change the freeze allows the teams: the takes stay, only the cut points move, and a new whole-film preview goes to him (the planner's call, Dec 1, 
+  [-] 2026).
+  [+] 2026; that it is a new delivery of stop 3 is the manager's call, Dec 2, 2026). The other change it allows them is placing the sounds of rows 2 to 5 of `elevenlabs.order` that are bought after it, where they waited for his approval of the sound test: they fill their events and move no timing, the freeze is logged again on the commit that holds them, and stop 3 is delivered again from it (The three review stops, How they run).
+  ...
+
+=== S kit/08-BUILD-ORDER.md lines 245 to 247 (replace)
+  [-] - Stop 2 with no answer: no further paid call is made, except the remakes his own notes on the test ask for. Everything else is built, and events with no sound stay silent. Where rows 2 to 5 of `elevenlabs.order` still wait for his approval when Review stop 3 is delivered, the block of stop 3 says so in one line, and stop 3 is delivered again, with a new whole-film preview, once they are bought and placed. The final render and `BUILD COMPLETE` wait for them, and for his answer to that delivery: an approval he gave to the earlier one stands for what it showed, and the new delivery asks the same one thing of the film with its sound (the manager's call, Dec 2, 2026).
+  [+] - Stop 2 with no answer: no further paid call is made, except the remakes his own notes on the test ask for. Everything else is built, and events with no sound stay silent. Where the sound test has been delivered and the whole-film preview of Review stop 3 does not carry rows 2 to 5 of `elevenlabs.order`, because they still wait for his approval or are not yet all bought and placed, the block of stop 3 says so in one line, and stop 3 is delivered again once they are bought and placed. Placing them is a change the freeze allows the teams (Phase 6, step 4): they fill their events and move no timing. The freeze is logged again on the commit that holds them; the new delivery is made from that commit, names it and carries a new whole-film preview; the stills of the earlier delivery stand, since placing a sound changes no picture. The final render and `BUILD COMPLETE` wait for them, and for his answer to that delivery: an approval he gave to the earlier one stands for what it showed, and the new delivery asks the same one thing of the film with its sound (the manager's call, Dec 2, 2026).
+  [+] - Stop 3 again for the music: where his music file arrives after a delivery of stop 3, the cut is re-timed to its bars (Phase 6, step 4), the freeze is logged again on the new commit, and stop 3 is delivered again from it, with a new whole-film preview. The final render waits for his answer to that delivery (the manager's call, Dec 2, 2026).
+  [+] - Stop 3 while no sound can be bought: where Review stop 2 reads `not reached` when Review stop 3 is delivered and no paid call can be made as things stand (the config holds no number, a hold of the opener check stands, the private sound repo could not be made, or buying has stopped for the manager's answer), stop 2 holds nothing. A sound that is not made never holds a gate (`AGENTS.md`, Stop conditions, 4), and it does not hold the final render either: the block of stop 3 says in one line what generated sound the film carries, if any, and why it carries no more, and his approval of that delivery accepts the film as it showed it. Where a paid call can still be made, the block of stop 3 says the same in one line, the final render waits until row 1 of `elevenlabs.order` has ended and stop 2 is delivered, and from then on the line "Stop 2 with no answer", above, holds (the manager's call, Dec 2, 2026).
+
+=== S kit/08-BUILD-ORDER.md line 267
+  ...3. The final render. It starts only when all of these are true: Review stop 3 is approved in Brandon's 
+  [-] words; 
+  [+] words, on its latest delivery; 
+  his music file has arrived, is mapped, and the cut is re-timed to its bars; his answer on the render host is in; no row of `elevenlabs.order` waits for his appr...
+
+=== S kit/08-BUILD-ORDER.md line 267
+  ... It starts only when all of these are true: Review stop 3 is approved in Brandon's words; his music file has arrived, is mapped, and the cut is re-timed to its 
+  [-] bars; 
+  [+] bars, and the whole-film preview he approved at Review stop 3 was cut to it; 
+  his answer on the render host is in; no row of `elevenlabs.order` waits for his approval of the sound test; and, where he has approved it, rows 2 to 5 have ende...
+
+=== S kit/08-BUILD-ORDER.md line 267
+  ... Review stop 3 is approved in Brandon's words; his music file has arrived, is mapped, and the cut is re-timed to its bars; his answer on the render host is in; 
+  [-] no row of `elevenlabs.order` waits for his approval of 
+  [+] and 
+  the sound test; and, where he has approved it, rows 2 to 5 have ended, each file of them kept and placed or logged as unmade with its reason, and the whole-film...
+
+=== S kit/08-BUILD-ORDER.md line 267
+  ... arrived, is mapped, and the cut is re-timed to its bars; his answer on the render host is in; no row of `elevenlabs.order` waits for his approval of the sound 
+  [-] test; and, where he has approved it, 
+  [+] is as far as it can go, by the line of Review stop 2 under Status in `kit/PROGRESS.md`. Where it reads `approved`, 
+  rows 2 to 5 have ended, each file of them kept and placed or logged as unmade with its reason, and the whole-film preview he approved at Review stop 3 carried t...
+
+=== S kit/08-BUILD-ORDER.md line 267
+  ...ts bars; his answer on the render host is in; no row of `elevenlabs.order` waits for his approval of the sound test; and, where he has approved it, rows 2 to 5 
+  [-] 
+  [+] of `elevenlabs.order` 
+  have ended, each file of them kept and placed or logged as unmade with its reason, and the whole-film preview he approved at Review stop 3 carried them (The thr...
+
+=== S kit/08-BUILD-ORDER.md line 267
+  ... rows 2 to 5 have ended, each file of them kept and placed or logged as unmade with its reason, and the whole-film preview he approved at Review stop 3 carried 
+  [-] them 
+  [+] them. Where it reads `waiting`, the final render waits for his approval of the sound test. Where it reads `not reached`, the final render waits while a paid call can still be made; where none can be made as things stand, the block of the delivery of stop 3 he approved said what generated sound the film carries and why it carries no more 
+  (The three review stops, How they run). Nothing unchanged is rendered again: a chunk whose key has not changed is reused, and the render log names the chunks re...
+
+=== S kit/09-QA-GAUNTLET.md line 112
+  ...- `npm run hostcheck`: inside `budgets.site`; no shipped file over `repo.hostedFileMaxMb` MB; nothing the 
+  [-] 
+  [+] Vercel 
+  ignore file lists is in `dist/`....
+
+=== S kit/09-QA-GAUNTLET.md line 112
+  ...- `npm run hostcheck`: inside `budgets.site`; no shipped file over `repo.hostedFileMaxMb` MB; nothing the ignore 
+  [-] file 
+  [+] file, `.vercelignore`, 
+  lists is in `dist/`....
+
+=== S kit/09-QA-GAUNTLET.md line 113
+  ...- The deploy check of `kit/shared/HOUSE-RULES.md`, Repos: built with the 
+  [-] 
+  [+] Vercel 
+  ignore file applied, its folder rules starting with a slash. Vercel's status is read if a project is connected by then; if none is, that is recorded and is not ...
+
+=== S kit/10-KICKOFF.md line 15
+  ...7. The repo's `main` on GitHub carries this kit at its root: `AGENTS.md`, `kit/`, `config/showcase.json`, 
+  [-] `world/` 
+  [+] `world/`, `sound/` 
+  and `sound/`. `references/approved/` holds every picture of the final picture set, your look pick among them, and `MANIFEST.sha256`....
+
+=== S kit/10-KICKOFF.md line 15
+  ...7. The repo's `main` on GitHub carries this kit at its root: `AGENTS.md`, `kit/`, `config/showcase.json`, `world/` and 
+  [-] `sound/`. 
+  [+] `.gitignore`. 
+  `references/approved/` holds every picture of the final picture set, your look pick among them, and `MANIFEST.sha256`....
+
+=== S kit/10-KICKOFF.md line 50
+  ...for your notes and the test list. Where the sentence on the private sound repo is missing, the repo is not created and no paid call is made until the manager's 
+  [-] addendum 
+  [+] addendum. Where the sentence on the pictures is missing, the pictures stay the targets by the manager's call, nothing the build sends you says that you approved the set, and the manager asks you 
+  (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground truth)....
+
+=== S kit/10-KICKOFF.md line 94
+  ...the cut or the sound is worked as a review round, and a new preview and new stills come to you (`kit/08-BUILD-ORDER.md`, Phase 6 · The whole piece and the film 
+  [-] preview).
+  [+] preview). Stop 3 can also come to you again without a note of yours, with a new whole-film preview, in two cases: where the rest of the sound was bought and placed after the preview you saw, because it waited for your approval of the sound test, and where your music file arrived after it. The final render waits for your answer to the latest delivery. Where the film of stop 3 carries no generated sound, or not all of it, its block says so in one line, and why (`kit/08-BUILD-ORDER.md`, The three review stops).
+  ...
+
+=== S kit/10-KICKOFF.md line 138
+  ...ade. If the real prices turn out higher, the build stops paying before the cap. The manager answers alone where the whole sound list still fits inside the full 
+  [-] cap, 
+  [+] cap less the credits kept for your notes under it, 
+  and brings you the numbers only where it does not (`kit/12-SOUND.md`, 5. Spending)....
+
+=== S kit/10-KICKOFF.md line 140
+  ... the model test (420), the bracket test (81) and one file of each of the 60 cues of the test list (1,459). What is left under the limit pays one remake of each 
+  [-] 
+  [+] take of the 
+  test file that failed a check. A take of the test on the model in use, at its own length, that passes the checks counts as that file of the first pass and is no...
+
+=== S kit/10-KICKOFF.md line 140
+  ...model test (420), the bracket test (81) and one file of each of the 60 cues of the test list (1,459). What is left under the limit pays one remake of each test 
+  [-] file 
+  [+] list 
+  that failed a check. A take of the test on the model in use, at its own length, that passes the checks counts as that file of the first pass and is not bought a...
+
+=== S kit/10-KICKOFF.md line 140
+  ...e model in use, at its own length, that passes the checks counts as that file of the first pass and is not bought again. If the price charged on the first call 
+  [-] 
+  [+] on either sound model 
+  differs from the stated price by a credit or more, buying stops, and the manager resizes the test list by addendum so that the sound test fits the first cap. No...
+
+=== S kit/10-KICKOFF.md line 140
+  ..., that passes the checks counts as that file of the first pass and is not bought again. If the price charged on the first call differs from the stated price by 
+  [-] a 
+  [+] one 
+  credit or more, buying stops, and the manager resizes the test list by addendum so that the sound test fits the first cap. No sound leaves the sound list becaus...
+
+=== S kit/12-SOUND.md line 77
+  ...- A file that still fails is remade once, with the reason on its record: a 
+  [-] file 
+  [+] take 
+  of the sound test at the end of row 1, every other file only after the whole first pass (section 5, rows 1 and 5). `elevenlabs.paidRetries` is that one remake a...
+
+=== S kit/12-SOUND.md line 77
+  ...- A file that still fails is remade once, with the reason on its record: a file of the 
+  [-] sound 
+  [+] 
+  test at the end of row 1, every other file only after the whole first pass (section 5, rows 1 and 5). `elevenlabs.paidRetries` is that one remake and nothing el...
+
+=== S kit/12-SOUND.md line 77
+  ...- A file that still fails is remade once, with the reason on its record: a file of the sound test 
+  [-] 
+  [+] list 
+  at the end of row 1, every other file only after the whole first pass (section 5, rows 1 and 5). `elevenlabs.paidRetries` is that one remake and nothing else; t...
+
+=== S kit/12-SOUND.md line 89
+  ...- Buying starts at the start of Phase 2, once the cap and the credits kept for his notes are each a 
+  [-] number and 
+  [+] number, 
+  the private sound repo exists (section 10). It does not wait for the other steps of the phase. Before the first paid call, in every build, a dry run of `npm run...
+
+=== S kit/12-SOUND.md line 89
+  ...- Buying starts at the start of Phase 2, once the cap and the credits kept for his notes are each a number and the private sound repo exists (section 
+  [-] 10). 
+  [+] 10) and no hold of the opener check stands: the "Opener hold" line under Status in `kit/PROGRESS.md` reads `none` (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground truth, step 1). 
+  It does not wait for the other steps of the phase. Before the first paid call, in every build, a dry run of `npm run sound` adds up the planned credits of every...
+
+=== S kit/12-SOUND.md line 94
+  ...est`; one take of file 1 of every cue of the test list, `elevenlabs.soundTest.cues`, on `elevenlabs.soundModel`; then, after the free fixes, one remake of each 
+  [-] 
+  [+] take of the 
+  test file that failed a check. Then Review stop 2: rows 2 to 5 are bought only once `elevenlabs.soundTest.approvedWords` holds Brandon's words |...
+
+=== S kit/12-SOUND.md line 94
+  ... one take of file 1 of every cue of the test list, `elevenlabs.soundTest.cues`, on `elevenlabs.soundModel`; then, after the free fixes, one remake of each test 
+  [-] file 
+  [+] list 
+  that failed a check. Then Review stop 2: rows 2 to 5 are bought only once `elevenlabs.soundTest.approvedWords` holds Brandon's words |...
+
+=== S kit/PROGRESS.md lines 12 to 12 (insert)
+  [+] - Opener hold: not checked
+
+=== S kit/PROGRESS.md line 21
+  ...The "Build:" line takes one of three values: `not started`, `in progress`, 
+  [-] `complete`.
+  [+] `complete`. The "Opener hold:" line reads `not checked` until the opener check of Phase 0 has run, and from then on `none` or what the check holds back (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground truth, step 1). `npm run sound` makes no paid call unless it reads `none`.
+  ...
+
+=== S kit/PROGRESS.md line 25
+  ...s a smaller number than `elevenlabs.cap`, or no number, or its Notes leave out the sentence on the private sound repo, no paid call is made until the manager's 
+  [-] addendum 
+  [+] addendum, and the "Opener hold" line under Status says so 
+  (the same place)....
+
+=== S kit/PROGRESS.md line 158
+  ...test, one take of file 1 of every cue of the test list (`elevenlabs.soundTest.cues`) on `elevenlabs.soundModel`, then, after the free fixes, one remake of each 
+  [-] 
+  [+] take of the 
+  test file that failed a check. It is bought inside the first cap less the credits kept for his notes (`elevenlabs.cap`, `elevenlabs.heldForNotes`). It is starte...
+
+=== S kit/PROGRESS.md line 158
+  ... one take of file 1 of every cue of the test list (`elevenlabs.soundTest.cues`) on `elevenlabs.soundModel`, then, after the free fixes, one remake of each test 
+  [-] file 
+  [+] list 
+  that failed a check. It is bought inside the first cap less the credits kept for his notes (`elevenlabs.cap`, `elevenlabs.heldForNotes`). It is started at the s...
+
+=== S kit/PROGRESS.md line 161
+  ... his notes and the test list; and where the sentence on the private sound repo is missing, the repo is not created and no paid call is made until the manager's 
+  [-] 
+  [+] addendum. Either is a hold of the opener check. Write the result of the check on the "Opener hold" line under Status in `kit/PROGRESS.md`: `none`, or what is held back. `npm run sound` makes no paid call unless that line reads `none`, and a hold written there is changed to `none` only on the manager's addendum. Where the sentence on the pictures is missing, the pictures of `keys` stay the targets by the manager's call, and no status and no review block says that Brandon approved the set until the manager's 
+  addendum (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground truth)....
+
+=== S kit/PROGRESS.md line 161
+  ...s and the test list; and where the sentence on the private sound repo is missing, the repo is not created and no paid call is made until the manager's addendum 
+  [-] 
+  [+] brings his words on it 
+  (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground truth)....
+
+=== S kit/addenda/README.md line 10
+  ...es, each a number, and the private sound repo exists; it buys rows 2 to 5 of `elevenlabs.order` only once `elevenlabs.soundTest.approvedWords` holds his words. 
+  [-] 
+  [+] A hold of the opener check (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground truth, step 1) ends only by an addendum from the manager; the Builder then sets the "Opener hold" line under Status in `kit/PROGRESS.md` to `none`. 
+  An approval of the sound test or a number typed in the build chat is logged under "Notes from Brandon" in `kit/PROGRESS.md` and passed on in one `FOR THE MANAGE...
+
+=== D AGENTS.md line 60
+  ... his notes and the test list; and where the sentence on the private sound repo is missing, the repo is not created and no paid call is made until the manager's 
+  [-] addendum.
+  [+] addendum. Either is a hold of the opener check. Write the result of the check on the "Opener hold" line under Status in `kit/PROGRESS.md`: `none`, or what is held back. `npm run sound` makes no paid call unless that line reads `none`, and a hold written there is changed to `none` only on the manager's addendum. Where the sentence on the pictures is missing, the pictures of `keys` stay the targets by the manager's call, and no status and no review block says that Brandon approved the set until the manager's addendum brings his words on it.
+  ...
+
+=== D AGENTS.md line 235
+  ...ne); one take of file 1 of every cue of the test list (`elevenlabs.soundTest.cues`), on `elevenlabs.soundModel`; then, after the free fixes, one remake of each 
+  [-] 
+  [+] take of the 
+  test file that failed a check. The prompts of the model test and of the test list are written before the first paid call, at no cost. No paid call is made until...
+
+=== D AGENTS.md line 235
+  ...one take of file 1 of every cue of the test list (`elevenlabs.soundTest.cues`), on `elevenlabs.soundModel`; then, after the free fixes, one remake of each test 
+  [-] file 
+  [+] list 
+  that failed a check. The prompts of the model test and of the test list are written before the first paid call, at no cost. No paid call is made until the priva...
+
+=== D AGENTS.md line 262
+  ... scope, ship a stand-in, spend an ElevenLabs credit before the cap and the credits kept for his notes each hold a number, before the private sound repo exists, 
+  [-] 
+  [+] while a hold of the opener check stands, 
+  past the cap in force or on a model the kit does not name, buy rows 2 to 5 of `elevenlabs.order` before `elevenlabs.soundTest.approvedWords` holds Brandon's wor...
+
+=== D config/showcase.json key elevenlabs.capNote
+  ...until the manager's addendum, which, where the line names a number, sets cap to it and with it heldForNotes and the test list (kit/08-BUILD-ORDER.md, Phase 0). 
+  [-] 
+  [+] That is a hold of the opener check, and so is a missing sentence on the private sound repo: the lead writes it on the Opener hold line under Status in kit/PROGRESS.md, npm run sound makes no paid call unless that line reads none, and a hold written there is changed to none only on the manager's addendum. 
+  The manager's call (Dec 2, 2026)....
+
+=== D config/showcase.json key elevenlabs.order[0]
+  ...elevenlabs.bracketTest); one take of file 1 of every cue of elevenlabs.soundTest.cues, on elevenlabs.soundModel; then, after the free fixes, one remake of each 
+  [-] 
+  [+] take of the 
+  test file that failed a check. Then Review stop 2: rows 2 to 5 are bought only once elevenlabs.soundTest.approvedWords holds Brandon's words...
+
+=== D config/showcase.json key elevenlabs.order[0]
+  ...nlabs.bracketTest); one take of file 1 of every cue of elevenlabs.soundTest.cues, on elevenlabs.soundModel; then, after the free fixes, one remake of each test 
+  [-] file 
+  [+] list 
+  that failed a check. Then Review stop 2: rows 2 to 5 are bought only once elevenlabs.soundTest.approvedWords holds Brandon's words...
+
+=== D config/showcase.json key elevenlabs.orderNote
+  ...t Review stop 2 ask for are row 7, and they are bought at once, while rows 2 to 5 still wait. Row 1 starts when cap and heldForNotes each hold a number in this 
+  [-] file and 
+  [+] file, 
+  the private sound repo exists (sourceRepo); it is started at the start of Phase 2. No row of buying waits for Brandon to choose a model. Rows 2 to 5 wait for on...
+
+=== D config/showcase.json key elevenlabs.orderNote
+  ...they are bought at once, while rows 2 to 5 still wait. Row 1 starts when cap and heldForNotes each hold a number in this file and the private sound repo exists 
+  [-] (sourceRepo); 
+  [+] (sourceRepo) and no hold of the opener check stands (capNote); 
+  it is started at the start of Phase 2. No row of buying waits for Brandon to choose a model. Rows 2 to 5 wait for one thing: his approval of the sound test (Rev...
+
+=== D config/showcase.json key elevenlabs.soundTest.note
+  ...l test (modelTest), the bracket test (bracketTest), then one take of file 1 of every cue in cues, on soundModel, then, after the free fixes, one remake of each 
+  [-] 
+  [+] take of the 
+  test file that failed a check. cues is the manager's list (Dec 2, 2026): one file of each cue named, chosen so that every group and every kind of sound is heard...
+
+=== D config/showcase.json key elevenlabs.soundTest.note
+  ...t (modelTest), the bracket test (bracketTest), then one take of file 1 of every cue in cues, on soundModel, then, after the free fixes, one remake of each test 
+  [-] file 
+  [+] list 
+  that failed a check. cues is the manager's list (Dec 2, 2026): one file of each cue named, chosen so that every group and every kind of sound is heard. No cue l...
+
+=== D config/showcase.json key elevenlabs.soundTest.note
+  ...2 to 5 are bought only once approvedWords holds his words (capNote): it holds them when it does not begin with the words Not approved yet. If the price charged 
+  [-] 
+  [+] on the first call on either sound model 
+  differs from statedPrices, buying stops and the manager resizes cues by addendum so that the test fits the first cap (priceTest)....
+
+=== D config/showcase.json key elevenlabs.soundTest.note
+  ...ught only once approvedWords holds his words (capNote): it holds them when it does not begin with the words Not approved yet. If the price charged differs from 
+  [-] statedPrices, 
+  [+] statedPrices by one credit or more, 
+  buying stops and the manager resizes cues by addendum so that the test fits the first cap (priceTest)....
+
+=== D config/showcase.json key review.note
+  ...t for them (kit/08-BUILD-ORDER.md, The three review stops). His approval reaches this file only by the manager's addendum (elevenlabs.soundTest.approvedWords). 
+  [-] 
+  [+] Stop 3 is delivered again, with a new whole-film preview, where the film changes after a delivery without a note of his: rows 2 to 5 bought and placed, or the cut re-timed to his music file. The final render waits for his answer to the latest delivery. Where the film of stop 3 carries no generated sound, or not all of it, its block says so in one line, and why (kit/08-BUILD-ORDER.md, The three review stops). 
+  At a review stop no picture or video sent is taller than about 1.5 times its width, and the REVIEW block, with its one question, is the first message of the sto...
+
+=== D kit/00-README.md line 98
+  ...`), and the first thing bought: the price test, the model test, the bracket test, one take of file 1 of every cue of the test list, and then one remake of each 
+  [-] 
+  [+] take of the 
+  test file that failed a check. It is bought inside the first cap less the credits kept for his notes. It goes to Brandon as Review stop 2, and rows 2 to 5 wait ...
+
+=== D kit/00-README.md line 98
+  ...nd the first thing bought: the price test, the model test, the bracket test, one take of file 1 of every cue of the test list, and then one remake of each test 
+  [-] file 
+  [+] list 
+  that failed a check. It is bought inside the first cap less the credits kept for his notes. It goes to Brandon as Review stop 2, and rows 2 to 5 wait for his ap...
+
+=== D kit/01-BRIEF.md line 160
+  ...cketTest`); one take of file 1 of every cue of the test list (`elevenlabs.soundTest.cues`), on the model in use; then, after the free fixes, one remake of each 
+  [-] 
+  [+] take of the 
+  test file that failed a check. No row of buying waits for Brandon to choose a model. Rows 2 to 5 wait for one thing: his approval of the sound test (Review stop...
+
+=== D kit/01-BRIEF.md line 160
+  ...est`); one take of file 1 of every cue of the test list (`elevenlabs.soundTest.cues`), on the model in use; then, after the free fixes, one remake of each test 
+  [-] file 
+  [+] list 
+  that failed a check. No row of buying waits for Brandon to choose a model. Rows 2 to 5 wait for one thing: his approval of the sound test (Review stop 2). See `...
+
+=== D kit/05-ARCHITECTURE.md line 235
+  ... not a number it makes no call at all. It makes no paid call until the private sound repo exists and a test push to it has succeeded (`elevenlabs.sourceRepo`). 
+  [-] 
+  [+] It makes no paid call unless the "Opener hold" line under Status in `kit/PROGRESS.md` reads `none` (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground truth, step 1). 
+  After each cue the ledger row and the record are committed and pushed to this repo, and the kept files to the private sound repo, before the next cue is started...
+
+=== D kit/05-ARCHITECTURE.md line 236
+  ...t`); one take of file 1 of every cue of the test list (`elevenlabs.soundTest.cues`), on `elevenlabs.soundModel`; then, after the free fixes, one remake of each 
+  [-] 
+  [+] take of the 
+  test file that failed a check. A take of the sound test on the model in use, at its row's own length, that passes the checks counts as that row's file and is no...
+
+=== D kit/05-ARCHITECTURE.md line 236
+  ...one take of file 1 of every cue of the test list (`elevenlabs.soundTest.cues`), on `elevenlabs.soundModel`; then, after the free fixes, one remake of each test 
+  [-] file 
+  [+] list 
+  that failed a check. A take of the sound test on the model in use, at its row's own length, that passes the checks counts as that row's file and is not bought a...
+
+=== D kit/05-ARCHITECTURE.md line 273
+  ...- `vercel.json` names the build command and the output folder. `.vercelignore` lists what must not 
+  [-] ship. 
+  [+] ship; `/audio/private/` is one of its lines, so that a deploy made from a workspace never uploads the source sounds. 
+  Deploy check: kit/shared/HOUSE-RULES.md, Repos....
+
+=== D kit/07-QUALITY-BAR.md line 112
+  ...of file 1 of every cue of the test list (`elevenlabs.soundTest.cues`) on `elevenlabs.soundModel`, the manager's pick (Dec 2, 2026), and then one remake of each 
+  [-] 
+  [+] take of the 
+  test file that failed a check. It went to Brandon as Review stop 2: the model test marked A and B, with no model name, the bracket test named as what it is, one...
+
+=== D kit/07-QUALITY-BAR.md line 112
+  ...le 1 of every cue of the test list (`elevenlabs.soundTest.cues`) on `elevenlabs.soundModel`, the manager's pick (Dec 2, 2026), and then one remake of each test 
+  [-] file 
+  [+] list 
+  that failed a check. It went to Brandon as Review stop 2: the model test marked A and B, with no model name, the bracket test named as what it is, one sampler f...
+
+=== D kit/08-BUILD-ORDER.md line 9
+  ...Phases 3 and 4 run at the same time. Sound buying runs from the start of Phase 2, once `elevenlabs.cap` and `elevenlabs.heldForNotes` each hold a 
+  [-] number and 
+  [+] number, 
+  the private sound repo exists: first the sound test, which is row 1 of `elevenlabs.order`, and then the rest, once Brandon has approved the sound test (Review s...
+
+=== D kit/08-BUILD-ORDER.md line 9
+  ...t the same time. Sound buying runs from the start of Phase 2, once `elevenlabs.cap` and `elevenlabs.heldForNotes` each hold a number and the private sound repo 
+  [-] exists: 
+  [+] exists and no hold of the opener check stands (Phase 0, step 1): 
+  first the sound test, which is row 1 of `elevenlabs.order`, and then the rest, once Brandon has approved the sound test (Review stop 2). Nothing in this file is...
+
+=== D kit/08-BUILD-ORDER.md line 42
+  ... and the test list; and where the sentence on the private sound repo is missing, the repo is not created and no paid call is made until the manager's addendum. 
+  [-] 
+  [+] Either is a hold of the opener check. Write the result of the check on the "Opener hold" line under Status in `kit/PROGRESS.md`: `none`, or what is held back. `npm run sound` makes no paid call unless that line reads `none`, and a hold written there is changed to `none` only on the manager's addendum. Where the sentence on the pictures is missing, the pictures of `keys` stay the targets by the manager's call, and no status and no review block says that Brandon approved the set until the manager's addendum brings his words on it. 
+  If this chat has no team of agents, do as `AGENTS.md`, The manager, says, and keep working. Then set the wake-up (`AGENTS.md`, Waits) and write its state on the...
+
+=== D kit/08-BUILD-ORDER.md line 48
+  ... that names it (step 1), as a private repo of Brandon's account, clones it at `audio/private/`, which the public repo ignores, and makes a test push to it. The 
+  [-] 
+  [+] Git 
+  ignore file, `.gitignore` at the root of the public repo, ships with the kit and holds the lines `audio/private/` and `public/audio/`. The lead reads it before ...
+
+=== D kit/08-BUILD-ORDER.md line 103
+  ... If `elevenlabs.cap` and `elevenlabs.heldForNotes` each hold a number, and the private sound repo exists and a test push to it has succeeded (Phase 0, step 7), 
+  [-] 
+  [+] and no hold of the opener check stands (Phase 0, step 1), 
+  buying does not wait for Phase 5: the buyer (`kit/12-SOUND.md`, 4. Making a sound) buys row 1 of `elevenlabs.order`, the sound test (`elevenlabs.soundTest`), in...
+
+=== D kit/08-BUILD-ORDER.md line 103
+  ... test list (`elevenlabs.soundTest.cues`), on `elevenlabs.soundModel`, which is the manager's pick (Dec 2, 2026); then, after the free fixes, one remake of each 
+  [-] 
+  [+] take of the 
+  test file that failed a check (`kit/12-SOUND.md`, 5. Spending). If the account refuses the model of the bracket test or its call, the bracket test is skipped wi...
+
+=== D kit/08-BUILD-ORDER.md line 103
+  ... list (`elevenlabs.soundTest.cues`), on `elevenlabs.soundModel`, which is the manager's pick (Dec 2, 2026); then, after the free fixes, one remake of each test 
+  [-] file 
+  [+] list 
+  that failed a check (`kit/12-SOUND.md`, 5. Spending). If the account refuses the model of the bracket test or its call, the bracket test is skipped with one `FO...
+
+=== D kit/08-BUILD-ORDER.md line 187
+  ...very cue of the test list (`elevenlabs.soundTest.cues`). It is row 1 of `elevenlabs.order` and needs the cap and the credits kept for his notes, each a number, 
+  [-] and 
+  [+] 
+  the private sound repo. It is bought from the start of Phase 2 (Phase 2, step 9), or, where the numbers come later, as soon as the manager's addendum has put th...
+
+=== D kit/08-BUILD-ORDER.md line 187
+  ...ist (`elevenlabs.soundTest.cues`). It is row 1 of `elevenlabs.order` and needs the cap and the credits kept for his notes, each a number, and the private sound 
+  [-] repo. 
+  [+] repo, and no hold of the opener check (Phase 0, step 1). 
+  It is bought from the start of Phase 2 (Phase 2, step 9), or, where the numbers come later, as soon as the manager's addendum has put them in the config. It goe...
+
+=== D kit/08-BUILD-ORDER.md line 192
+  ...s so, with "0 credits (no budget set)", and one `FOR THE MANAGER:` line says that the sound waits for his cap. Review stop 2 then reads `not reached` and holds 
+  [-] nothing.
+  [+] nothing. The same holds wherever stop 2 reads `not reached` and no paid call can be made as things stand: a hold of the opener check stands, the private sound repo could not be made, or buying has stopped for the manager's answer (The three review stops, How they run).
+  ...
+
+=== D kit/08-BUILD-ORDER.md line 215
+  ...mit, and a new preview and new stills go to him (the manager's call, Dec 2, 2026). If his music file arrives after the freeze, re-timing the cut to its bars is 
+  [-] the one 
+  [+] a 
+  change the freeze allows the teams: the takes stay, only the cut points move, and a new whole-film preview goes to him (the planner's call, Dec 1, 2026)....
+
+=== D kit/08-BUILD-ORDER.md line 215
+  ...his music file arrives after the freeze, re-timing the cut to its bars is the one change the freeze allows the teams: the takes stay, only the cut points move, 
+  [-] 
+  [+] the freeze is logged again on the new commit, 
+  and a new whole-film preview goes to him (the planner's call, Dec 1, 2026)....
+
+=== D kit/08-BUILD-ORDER.md line 215
+  ...music file arrives after the freeze, re-timing the cut to its bars is the one change the freeze allows the teams: the takes stay, only the cut points move, and 
+  [-] 
+  [+] stop 3 is delivered again from it, with 
+  a new whole-film preview goes to him (the planner's call, Dec 1, 2026)....
+
+=== D kit/08-BUILD-ORDER.md line 215
+  ...the freeze, re-timing the cut to its bars is the one change the freeze allows the teams: the takes stay, only the cut points move, and a new whole-film preview 
+  [-] goes to him 
+  [+] 
+  (the planner's call, Dec 1, 2026)....
+
+=== D kit/08-BUILD-ORDER.md line 215
+  ...s is the one change the freeze allows the teams: the takes stay, only the cut points move, and a new whole-film preview goes to him (the planner's call, Dec 1, 
+  [-] 2026).
+  [+] 2026; that it is a new delivery of stop 3 is the manager's call, Dec 2, 2026). The other change it allows them is placing the sounds of rows 2 to 5 of `elevenlabs.order` that are bought after it, where they waited for his approval of the sound test: they fill their events and move no timing, the freeze is logged again on the commit that holds them, and stop 3 is delivered again from it (The three review stops, How they run).
+  ...
+
+=== D kit/08-BUILD-ORDER.md lines 243 to 245 (replace)
+  [-] - Stop 2 with no answer: no further paid call is made, except the remakes his own notes on the test ask for. Everything else is built, and events with no sound stay silent. Where rows 2 to 5 of `elevenlabs.order` still wait for his approval when Review stop 3 is delivered, the block of stop 3 says so in one line, and stop 3 is delivered again, with a new whole-film preview, once they are bought and placed. The final render and `BUILD COMPLETE` wait for them, and for his answer to that delivery: an approval he gave to the earlier one stands for what it showed, and the new delivery asks the same one thing of the film with its sound (the manager's call, Dec 2, 2026).
+  [+] - Stop 2 with no answer: no further paid call is made, except the remakes his own notes on the test ask for. Everything else is built, and events with no sound stay silent. Where the sound test has been delivered and the whole-film preview of Review stop 3 does not carry rows 2 to 5 of `elevenlabs.order`, because they still wait for his approval or are not yet all bought and placed, the block of stop 3 says so in one line, and stop 3 is delivered again once they are bought and placed. Placing them is a change the freeze allows the teams (Phase 6, step 4): they fill their events and move no timing. The freeze is logged again on the commit that holds them; the new delivery is made from that commit, names it and carries a new whole-film preview; the stills of the earlier delivery stand, since placing a sound changes no picture. The final render and `BUILD COMPLETE` wait for them, and for his answer to that delivery: an approval he gave to the earlier one stands for what it showed, and the new delivery asks the same one thing of the film with its sound (the manager's call, Dec 2, 2026).
+  [+] - Stop 3 again for the music: where his music file arrives after a delivery of stop 3, the cut is re-timed to its bars (Phase 6, step 4), the freeze is logged again on the new commit, and stop 3 is delivered again from it, with a new whole-film preview. The final render waits for his answer to that delivery (the manager's call, Dec 2, 2026).
+  [+] - Stop 3 while no sound can be bought: where Review stop 2 reads `not reached` when Review stop 3 is delivered and no paid call can be made as things stand (the config holds no number, a hold of the opener check stands, the private sound repo could not be made, or buying has stopped for the manager's answer), stop 2 holds nothing. A sound that is not made never holds a gate (`AGENTS.md`, Stop conditions, 4), and it does not hold the final render either: the block of stop 3 says in one line what generated sound the film carries, if any, and why it carries no more, and his approval of that delivery accepts the film as it showed it. Where a paid call can still be made, the block of stop 3 says the same in one line, the final render waits until row 1 of `elevenlabs.order` has ended and stop 2 is delivered, and from then on the line "Stop 2 with no answer", above, holds (the manager's call, Dec 2, 2026).
+
+=== D kit/08-BUILD-ORDER.md line 265
+  ...3. The final render. It starts only when all of these are true: Review stop 3 is approved in Brandon's 
+  [-] words; 
+  [+] words, on its latest delivery; 
+  his music file has arrived, is mapped, and the cut is re-timed to its bars; his answer on the render host is in; no row of `elevenlabs.order` waits for his appr...
+
+=== D kit/08-BUILD-ORDER.md line 265
+  ... It starts only when all of these are true: Review stop 3 is approved in Brandon's words; his music file has arrived, is mapped, and the cut is re-timed to its 
+  [-] bars; 
+  [+] bars, and the whole-film preview he approved at Review stop 3 was cut to it; 
+  his answer on the render host is in; no row of `elevenlabs.order` waits for his approval of the sound test; and, where he has approved it, rows 2 to 5 have ende...
+
+=== D kit/08-BUILD-ORDER.md line 265
+  ... Review stop 3 is approved in Brandon's words; his music file has arrived, is mapped, and the cut is re-timed to its bars; his answer on the render host is in; 
+  [-] no row of `elevenlabs.order` waits for his approval of 
+  [+] and 
+  the sound test; and, where he has approved it, rows 2 to 5 have ended, each file of them kept and placed or logged as unmade with its reason, and the whole-film...
+
+=== D kit/08-BUILD-ORDER.md line 265
+  ... arrived, is mapped, and the cut is re-timed to its bars; his answer on the render host is in; no row of `elevenlabs.order` waits for his approval of the sound 
+  [-] test; and, where he has approved it, 
+  [+] is as far as it can go, by the line of Review stop 2 under Status in `kit/PROGRESS.md`. Where it reads `approved`, 
+  rows 2 to 5 have ended, each file of them kept and placed or logged as unmade with its reason, and the whole-film preview he approved at Review stop 3 carried t...
+
+=== D kit/08-BUILD-ORDER.md line 265
+  ...ts bars; his answer on the render host is in; no row of `elevenlabs.order` waits for his approval of the sound test; and, where he has approved it, rows 2 to 5 
+  [-] 
+  [+] of `elevenlabs.order` 
+  have ended, each file of them kept and placed or logged as unmade with its reason, and the whole-film preview he approved at Review stop 3 carried them (The thr...
+
+=== D kit/08-BUILD-ORDER.md line 265
+  ... rows 2 to 5 have ended, each file of them kept and placed or logged as unmade with its reason, and the whole-film preview he approved at Review stop 3 carried 
+  [-] them 
+  [+] them. Where it reads `waiting`, the final render waits for his approval of the sound test. Where it reads `not reached`, the final render waits while a paid call can still be made; where none can be made as things stand, the block of the delivery of stop 3 he approved said what generated sound the film carries and why it carries no more 
+  (The three review stops, How they run). Nothing unchanged is rendered again: a chunk whose key has not changed is reused, and the render log names the chunks re...
+
+=== D kit/09-QA-GAUNTLET.md line 113
+  ...- `npm run hostcheck`: inside `budgets.site`; no shipped file over `repo.hostedFileMaxMb` MB; nothing the 
+  [-] 
+  [+] Vercel 
+  ignore file lists is in `dist/`....
+
+=== D kit/09-QA-GAUNTLET.md line 113
+  ...- `npm run hostcheck`: inside `budgets.site`; no shipped file over `repo.hostedFileMaxMb` MB; nothing the ignore 
+  [-] file 
+  [+] file, `.vercelignore`, 
+  lists is in `dist/`....
+
+=== D kit/09-QA-GAUNTLET.md line 114
+  ...- The deploy check of `kit/shared/HOUSE-RULES.md`, Repos: built with the 
+  [-] 
+  [+] Vercel 
+  ignore file applied, its folder rules starting with a slash. Vercel's status is read if a project is connected by then; if none is, that is recorded and is not ...
+
+=== D kit/10-KICKOFF.md line 15
+  ...7. The repo's `main` on GitHub carries this kit at its root: `AGENTS.md`, `kit/`, `config/showcase.json`, 
+  [-] `world/` 
+  [+] `world/`, `sound/` 
+  and `sound/`. `references/approved/` holds every picture of the final picture set, your look pick among them, and `MANIFEST.sha256`....
+
+=== D kit/10-KICKOFF.md line 15
+  ...7. The repo's `main` on GitHub carries this kit at its root: `AGENTS.md`, `kit/`, `config/showcase.json`, `world/` and 
+  [-] `sound/`. 
+  [+] `.gitignore`. 
+  `references/approved/` holds every picture of the final picture set, your look pick among them, and `MANIFEST.sha256`....
+
+=== D kit/10-KICKOFF.md line 50
+  ...for your notes and the test list. Where the sentence on the private sound repo is missing, the repo is not created and no paid call is made until the manager's 
+  [-] addendum 
+  [+] addendum. Where the sentence on the pictures is missing, the pictures stay the targets by the manager's call, nothing the build sends you says that you approved the set, and the manager asks you 
+  (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground truth)....
+
+=== D kit/10-KICKOFF.md line 94
+  ...the cut or the sound is worked as a review round, and a new preview and new stills come to you (`kit/08-BUILD-ORDER.md`, Phase 6 · The whole piece and the film 
+  [-] preview).
+  [+] preview). Stop 3 can also come to you again without a note of yours, with a new whole-film preview, in two cases: where the rest of the sound was bought and placed after the preview you saw, because it waited for your approval of the sound test, and where your music file arrived after it. The final render waits for your answer to the latest delivery. Where the film of stop 3 carries no generated sound, or not all of it, its block says so in one line, and why (`kit/08-BUILD-ORDER.md`, The three review stops).
+  ...
+
+=== D kit/10-KICKOFF.md line 138
+  ...ade. If the real prices turn out higher, the build stops paying before the cap. The manager answers alone where the whole sound list still fits inside the full 
+  [-] cap, 
+  [+] cap less the credits kept for your notes under it, 
+  and brings you the numbers only where it does not (`kit/12-SOUND.md`, 5. Spending)....
+
+=== D kit/10-KICKOFF.md line 140
+  ... the model test (288), the bracket test (81) and one file of each of the 67 cues of the test list (1,610). What is left under the limit pays one remake of each 
+  [-] 
+  [+] take of the 
+  test file that failed a check. A take of the test on the model in use, at its own length, that passes the checks counts as that file of the first pass and is no...
+
+=== D kit/10-KICKOFF.md line 140
+  ...model test (288), the bracket test (81) and one file of each of the 67 cues of the test list (1,610). What is left under the limit pays one remake of each test 
+  [-] file 
+  [+] list 
+  that failed a check. A take of the test on the model in use, at its own length, that passes the checks counts as that file of the first pass and is not bought a...
+
+=== D kit/10-KICKOFF.md line 140
+  ...e model in use, at its own length, that passes the checks counts as that file of the first pass and is not bought again. If the price charged on the first call 
+  [-] 
+  [+] on either sound model 
+  differs from the stated price by a credit or more, buying stops, and the manager resizes the test list by addendum so that the sound test fits the first cap. No...
+
+=== D kit/10-KICKOFF.md line 140
+  ..., that passes the checks counts as that file of the first pass and is not bought again. If the price charged on the first call differs from the stated price by 
+  [-] a 
+  [+] one 
+  credit or more, buying stops, and the manager resizes the test list by addendum so that the sound test fits the first cap. No sound leaves the sound list becaus...
+
+=== D kit/12-SOUND.md line 76
+  ...- A file that still fails is remade once, with the reason on its record: a 
+  [-] file 
+  [+] take 
+  of the sound test at the end of row 1, every other file only after the whole first pass (section 5, rows 1 and 5). `elevenlabs.paidRetries` is that one remake a...
+
+=== D kit/12-SOUND.md line 76
+  ...- A file that still fails is remade once, with the reason on its record: a file of the 
+  [-] sound 
+  [+] 
+  test at the end of row 1, every other file only after the whole first pass (section 5, rows 1 and 5). `elevenlabs.paidRetries` is that one remake and nothing el...
+
+=== D kit/12-SOUND.md line 76
+  ...- A file that still fails is remade once, with the reason on its record: a file of the sound test 
+  [-] 
+  [+] list 
+  at the end of row 1, every other file only after the whole first pass (section 5, rows 1 and 5). `elevenlabs.paidRetries` is that one remake and nothing else; t...
+
+=== D kit/12-SOUND.md line 88
+  ...- Buying starts at the start of Phase 2, once the cap and the credits kept for his notes are each a 
+  [-] number and 
+  [+] number, 
+  the private sound repo exists (section 10). It does not wait for the other steps of the phase. Before the first paid call, in every build, a dry run of `npm run...
+
+=== D kit/12-SOUND.md line 88
+  ...- Buying starts at the start of Phase 2, once the cap and the credits kept for his notes are each a number and the private sound repo exists (section 
+  [-] 10). 
+  [+] 10) and no hold of the opener check stands: the "Opener hold" line under Status in `kit/PROGRESS.md` reads `none` (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground truth, step 1). 
+  It does not wait for the other steps of the phase. Before the first paid call, in every build, a dry run of `npm run sound` adds up the planned credits of every...
+
+=== D kit/12-SOUND.md line 93
+  ...est`; one take of file 1 of every cue of the test list, `elevenlabs.soundTest.cues`, on `elevenlabs.soundModel`; then, after the free fixes, one remake of each 
+  [-] 
+  [+] take of the 
+  test file that failed a check. Then Review stop 2: rows 2 to 5 are bought only once `elevenlabs.soundTest.approvedWords` holds Brandon's words |...
+
+=== D kit/12-SOUND.md line 93
+  ... one take of file 1 of every cue of the test list, `elevenlabs.soundTest.cues`, on `elevenlabs.soundModel`; then, after the free fixes, one remake of each test 
+  [-] file 
+  [+] list 
+  that failed a check. Then Review stop 2: rows 2 to 5 are bought only once `elevenlabs.soundTest.approvedWords` holds Brandon's words |...
+
+=== D kit/PROGRESS.md lines 12 to 12 (insert)
+  [+] - Opener hold: not checked
+
+=== D kit/PROGRESS.md line 21
+  ...The "Build:" line takes one of three values: `not started`, `in progress`, 
+  [-] `complete`.
+  [+] `complete`. The "Opener hold:" line reads `not checked` until the opener check of Phase 0 has run, and from then on `none` or what the check holds back (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground truth, step 1). `npm run sound` makes no paid call unless it reads `none`.
+  ...
+
+=== D kit/PROGRESS.md line 25
+  ...s a smaller number than `elevenlabs.cap`, or no number, or its Notes leave out the sentence on the private sound repo, no paid call is made until the manager's 
+  [-] addendum 
+  [+] addendum, and the "Opener hold" line under Status says so 
+  (the same place)....
+
+=== D kit/PROGRESS.md line 153
+  ...test, one take of file 1 of every cue of the test list (`elevenlabs.soundTest.cues`) on `elevenlabs.soundModel`, then, after the free fixes, one remake of each 
+  [-] 
+  [+] take of the 
+  test file that failed a check. It is bought inside the first cap less the credits kept for his notes (`elevenlabs.cap`, `elevenlabs.heldForNotes`). It is starte...
+
+=== D kit/PROGRESS.md line 153
+  ... one take of file 1 of every cue of the test list (`elevenlabs.soundTest.cues`) on `elevenlabs.soundModel`, then, after the free fixes, one remake of each test 
+  [-] file 
+  [+] list 
+  that failed a check. It is bought inside the first cap less the credits kept for his notes (`elevenlabs.cap`, `elevenlabs.heldForNotes`). It is started at the s...
+
+=== D kit/PROGRESS.md line 156
+  ... his notes and the test list; and where the sentence on the private sound repo is missing, the repo is not created and no paid call is made until the manager's 
+  [-] 
+  [+] addendum. Either is a hold of the opener check. Write the result of the check on the "Opener hold" line under Status in `kit/PROGRESS.md`: `none`, or what is held back. `npm run sound` makes no paid call unless that line reads `none`, and a hold written there is changed to `none` only on the manager's addendum. Where the sentence on the pictures is missing, the pictures of `keys` stay the targets by the manager's call, and no status and no review block says that Brandon approved the set until the manager's 
+  addendum (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground truth)....
+
+=== D kit/PROGRESS.md line 156
+  ...s and the test list; and where the sentence on the private sound repo is missing, the repo is not created and no paid call is made until the manager's addendum 
+  [-] 
+  [+] brings his words on it 
+  (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground truth)....
+
+=== D kit/addenda/README.md line 10
+  ...es, each a number, and the private sound repo exists; it buys rows 2 to 5 of `elevenlabs.order` only once `elevenlabs.soundTest.approvedWords` holds his words. 
+  [-] 
+  [+] A hold of the opener check (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground truth, step 1) ends only by an addendum from the manager; the Builder then sets the "Opener hold" line under Status in `kit/PROGRESS.md` to `none`. 
+  An approval of the sound test or a number typed in the build chat is logged under "Notes from Brandon" in `kit/PROGRESS.md` and passed on in one `FOR THE MANAGE...
+

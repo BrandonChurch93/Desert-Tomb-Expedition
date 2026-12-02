@@ -1,6 +1,8 @@
-# Kit contract: the manager's working papers for both kit drafts
+# Kit contract: the manager's working papers for both kits
 
-Copied here 11:16 AM MT, Dec 2, 2026. These are working papers, not part of any plan, and nothing starts from these files.
+Copied here 2:08 PM MT, Dec 2, 2026. These are working papers, not part of the plan, and nothing starts from these files.
+
+The kit is final (Dec 2, 2026). It was written and checked as a draft in `planning/kit-draft/`, and the papers here that were written before that day call it the draft and name that folder. The commit that brought this copy made the kit final where it stood; the commit straight after it moves the kit to the root of the repo (`AGENTS.md`, `kit/`, `config/`, `world/`, `sound/`) and changes no file of it. Where one of these papers and a kit file differ, the kit file is the plan.
 
 What each file is:
 
@@ -27,10 +29,15 @@ What each file is:
 - `writer-reports-8/`: what each of the eleven writers reported after reading its list against its files in both drafts, in the writer's own words.
 - `mends8b/`: the same kind of record for the changes that followed the writers' reports (C168 to C180).
 - `calc/stop1_sight.py`, `calc/gallery_sight.py`, `calc/swamp_inner_route.py` and what they printed: the manager's measurement of what the frames of Review stop 1 have in a straight line of sight (C165 to C167). They read `world/layout.json` of a project and say which solids of other units lie in sight of the two still cameras and of the walker's eye along the clips' path. They measure the layout, not a built scene. `calc/quotes_on_list.py` and what it printed: the count behind C164. Both repos carry the same copies.
-- `checks/check_kits.py`: the manager's own cross-file checks on both drafts. `checks/sentence_diff.py` and `checks/sentence_diff_worktree.py` list every sentence that changed between two states of a draft.
+- `mends9/`: the ninth round (C181 to C225), which made the kit final on Dec 2, 2026. As in the eighth round, every change to a kit file is an exact replacement: the old words, the new words and how often the old words must stand. `NINTH-ROUND.md` holds the round's rulings in order; the same text closes `CONTRACT-CHANGES.md`. `BRIEF-WRITERS.md`, `BRIEF-CONFIRM.md` and `BRIEF-CONFIRM-2.md` are what the eleven writers and the four readers were asked. The `data_` files hold each writer's changes; `data_zz_manager.py` holds the manager's own (C213 to C225). `config9.py`, `config9b.py`, `config9c.py` and `config9d.py` are the manager's edits to the config, the clock and the sound list; `words9.py` holds the words every slot is built from; `pictureset9.py` and `soundlist9.py` wrote the sections of Dec 2, 2026 in the two planning papers named in them; `soundtest_calc.py` counted the sound test lists. `preview.py` wrote both kits out as they would read after every change, into a folder beside the kits, before any kit file was changed: that is what the readers read. `engine.py` then applied the changes and changes nothing unless every count is right; `postsim.py` is the check after it. `applied.json` lists where each change went in; `T9.txt` and `TCFG.txt` hold the times. The three files that end in `-changes.words.txt` list, word by word, what C213 to C220, C221 to C224 and C225 changed in the previews; `mends9/work/` holds the earlier states of the manager's lists that those three files were made from, and the small program that made them. They are a record: run again they find nothing to change and stop.
+- `FIX-LIST-9/`: what the ninth round changed in each writer's files, one list a writer.
+- The reports of the ninth round, the writers' and the four readers', came as chat messages and were not saved as files. What they said is told in the manager's words in `mends9/NINTH-ROUND.md`. The last wordings (C225) were read by the manager only, each in its place in both previews; no reader read the kits after them.
+- `root-page/make_root_readme.py`: the small program that wrote the page at the root of each repo (`README.md`) when the kit was made final. It reads every number and name from the kit's own config.
+- `checks/check_kits.py`: the manager's own cross-file checks on both kits. `checks/patch_final.py` brought the check from its state before the kit was final (`checks/check_kits.before-final.py`) to the one here, by exact replacements. The check reads the kit at the root of each repo, or two previews; it looks for `KIT-DESIGN.md` one folder up. It is told where the two clones are with `KIT_REPOS=<folder that holds both>`. `checks/sentence_diff.py` and `checks/sentence_diff_worktree.py` list every sentence that changed between two states of a draft.
 
 How to read them:
 
 - A path that begins `<manager's machine>/` is a file on the manager's machine, not in this repo. Where a copy is in this repo, it is under `planning/`.
-- Brandon is quoted only from section 4 of `KIT-DESIGN.md`, word for word, with the date and time of each message.
-- The drafts themselves are in `planning/kit-draft/`.
+- Brandon is quoted only from section 4 of `KIT-DESIGN.md`, word for word, with the date and time of each message. The manager's own sentences to him are in section 4b, and are never his.
+- Mails between the manager and Partner, who checks the plan, are not copied here. Where a paper rests on one, it tells what the mail said in the manager's words.
+- The kit itself is at the root of the repo: `AGENTS.md`, `kit/`, `config/showcase.json`, `world/` and `sound/`.

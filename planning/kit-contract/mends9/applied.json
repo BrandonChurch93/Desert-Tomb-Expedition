@@ -1,0 +1,6504 @@
+[
+ {
+  "n": 1,
+  "kit": "S",
+  "entry": "C182",
+  "file": "AGENTS.md",
+  "lines_before": [
+   22
+  ]
+ },
+ {
+  "n": 2,
+  "kit": "S",
+  "entry": "C202+C220",
+  "file": "AGENTS.md",
+  "lines_before": [
+   21
+  ]
+ },
+ {
+  "n": 3,
+  "kit": "S",
+  "entry": "C189",
+  "file": "AGENTS.md",
+  "lines_before": [
+   24
+  ]
+ },
+ {
+  "n": 5,
+  "kit": "S",
+  "entry": "C189",
+  "file": "AGENTS.md",
+  "lines_before": [
+   25
+  ]
+ },
+ {
+  "n": 7,
+  "kit": "S",
+  "entry": "C189",
+  "file": "AGENTS.md",
+  "lines_before": [
+   25
+  ]
+ },
+ {
+  "n": 8,
+  "kit": "S",
+  "entry": "C186",
+  "file": "AGENTS.md",
+  "lines_before": [
+   39
+  ]
+ },
+ {
+  "n": 9,
+  "kit": "S",
+  "entry": "C188+C215+C221+C222+C225",
+  "file": "AGENTS.md",
+  "lines_before": [
+   59
+  ]
+ },
+ {
+  "n": 10,
+  "kit": "S",
+  "entry": "C183",
+  "file": "AGENTS.md",
+  "lines_before": [
+   66
+  ]
+ },
+ {
+  "n": 11,
+  "kit": "S",
+  "entry": "C189",
+  "file": "AGENTS.md",
+  "lines_before": [
+   87
+  ]
+ },
+ {
+  "n": 12,
+  "kit": "S",
+  "entry": "C183",
+  "file": "AGENTS.md",
+  "lines_before": [
+   116
+  ]
+ },
+ {
+  "n": 13,
+  "kit": "S",
+  "entry": "C182",
+  "file": "AGENTS.md",
+  "lines_before": [
+   120
+  ]
+ },
+ {
+  "n": 14,
+  "kit": "S",
+  "entry": "C182",
+  "file": "AGENTS.md",
+  "lines_before": [
+   141
+  ]
+ },
+ {
+  "n": 15,
+  "kit": "S",
+  "entry": "C189",
+  "file": "AGENTS.md",
+  "lines_before": [
+   149
+  ]
+ },
+ {
+  "n": 16,
+  "kit": "S",
+  "entry": "C190",
+  "file": "AGENTS.md",
+  "lines_before": [
+   151
+  ]
+ },
+ {
+  "n": 17,
+  "kit": "S",
+  "entry": "C185",
+  "file": "AGENTS.md",
+  "lines_before": [
+   151
+  ]
+ },
+ {
+  "n": 18,
+  "kit": "S",
+  "entry": "C187",
+  "file": "AGENTS.md",
+  "lines_before": [
+   152
+  ]
+ },
+ {
+  "n": 19,
+  "kit": "S",
+  "entry": "C190",
+  "file": "AGENTS.md",
+  "lines_before": [
+   155
+  ]
+ },
+ {
+  "n": 20,
+  "kit": "S",
+  "entry": "C182",
+  "file": "AGENTS.md",
+  "lines_before": [
+   155
+  ]
+ },
+ {
+  "n": 21,
+  "kit": "S",
+  "entry": "C190",
+  "file": "AGENTS.md",
+  "lines_before": [
+   155
+  ]
+ },
+ {
+  "n": 22,
+  "kit": "S",
+  "entry": "C191",
+  "file": "AGENTS.md",
+  "lines_before": [
+   169
+  ]
+ },
+ {
+  "n": 23,
+  "kit": "S",
+  "entry": "C189",
+  "file": "AGENTS.md",
+  "lines_before": [
+   176
+  ]
+ },
+ {
+  "n": 24,
+  "kit": "S",
+  "entry": "C187",
+  "file": "AGENTS.md",
+  "lines_before": [
+   181
+  ]
+ },
+ {
+  "n": 25,
+  "kit": "S",
+  "entry": "C182",
+  "file": "AGENTS.md",
+  "lines_before": [
+   194
+  ]
+ },
+ {
+  "n": 26,
+  "kit": "S",
+  "entry": "C187+C220",
+  "file": "AGENTS.md",
+  "lines_before": [
+   214
+  ]
+ },
+ {
+  "n": 27,
+  "kit": "S",
+  "entry": "C187",
+  "file": "AGENTS.md",
+  "lines_before": [
+   216
+  ]
+ },
+ {
+  "n": 28,
+  "kit": "S",
+  "entry": "C183",
+  "file": "AGENTS.md",
+  "lines_before": [
+   231
+  ]
+ },
+ {
+  "n": 29,
+  "kit": "S",
+  "entry": "C183",
+  "file": "AGENTS.md",
+  "lines_before": [
+   232
+  ]
+ },
+ {
+  "n": 30,
+  "kit": "S",
+  "entry": "C187",
+  "file": "AGENTS.md",
+  "lines_before": [
+   234
+  ]
+ },
+ {
+  "n": 31,
+  "kit": "S",
+  "entry": "C184+C224",
+  "file": "AGENTS.md",
+  "lines_before": [
+   235
+  ]
+ },
+ {
+  "n": 32,
+  "kit": "S",
+  "entry": "C184",
+  "file": "AGENTS.md",
+  "lines_before": [
+   237
+  ]
+ },
+ {
+  "n": 33,
+  "kit": "S",
+  "entry": "C183",
+  "file": "AGENTS.md",
+  "lines_before": [
+   238
+  ]
+ },
+ {
+  "n": 34,
+  "kit": "S",
+  "entry": "C183",
+  "file": "AGENTS.md",
+  "lines_before": [
+   238
+  ]
+ },
+ {
+  "n": 35,
+  "kit": "S",
+  "entry": "C187",
+  "file": "AGENTS.md",
+  "lines_before": [
+   239
+  ]
+ },
+ {
+  "n": 36,
+  "kit": "S",
+  "entry": "C186+C221",
+  "file": "AGENTS.md",
+  "lines_before": [
+   262
+  ]
+ },
+ {
+  "n": 37,
+  "kit": "S",
+  "entry": "C198",
+  "file": "AGENTS.md",
+  "lines_before": [
+   105
+  ]
+ },
+ {
+  "n": 38,
+  "kit": "S",
+  "entry": "C198",
+  "file": "AGENTS.md",
+  "lines_before": [
+   141
+  ]
+ },
+ {
+  "n": 39,
+  "kit": "S",
+  "entry": "C198",
+  "file": "AGENTS.md",
+  "lines_before": [
+   141
+  ]
+ },
+ {
+  "n": 40,
+  "kit": "S",
+  "entry": "C210",
+  "file": "AGENTS.md",
+  "lines_before": [
+   152
+  ]
+ },
+ {
+  "n": 41,
+  "kit": "S",
+  "entry": "C210",
+  "file": "AGENTS.md",
+  "lines_before": [
+   242
+  ]
+ },
+ {
+  "n": 42,
+  "kit": "S",
+  "entry": "C187+C218",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   36
+  ]
+ },
+ {
+  "n": 43,
+  "kit": "S",
+  "entry": "C187",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   51
+  ]
+ },
+ {
+  "n": 44,
+  "kit": "S",
+  "entry": "C184",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   53
+  ]
+ },
+ {
+  "n": 45,
+  "kit": "S",
+  "entry": "C187",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   63
+  ]
+ },
+ {
+  "n": 46,
+  "kit": "S",
+  "entry": "C182",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   65
+  ]
+ },
+ {
+  "n": 47,
+  "kit": "S",
+  "entry": "C182",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   77
+  ]
+ },
+ {
+  "n": 48,
+  "kit": "S",
+  "entry": "C187",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   81
+  ]
+ },
+ {
+  "n": 49,
+  "kit": "S",
+  "entry": "C182",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   82
+  ]
+ },
+ {
+  "n": 50,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   88
+  ]
+ },
+ {
+  "n": 51,
+  "kit": "S",
+  "entry": "C182",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   104
+  ]
+ },
+ {
+  "n": 52,
+  "kit": "S",
+  "entry": "C183",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   106
+  ]
+ },
+ {
+  "n": 53,
+  "kit": "S",
+  "entry": "C187",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   107
+  ]
+ },
+ {
+  "n": 54,
+  "kit": "S",
+  "entry": "C183",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   112
+  ]
+ },
+ {
+  "n": 55,
+  "kit": "S",
+  "entry": "C183",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   112
+  ]
+ },
+ {
+  "n": 56,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   205
+  ]
+ },
+ {
+  "n": 57,
+  "kit": "S",
+  "entry": "C187",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   226
+  ]
+ },
+ {
+  "n": 58,
+  "kit": "S",
+  "entry": "C187",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   233
+  ]
+ },
+ {
+  "n": 59,
+  "kit": "S",
+  "entry": "C184+C221+C224",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   236
+  ]
+ },
+ {
+  "n": 60,
+  "kit": "S",
+  "entry": "C182",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   257
+  ]
+ },
+ {
+  "n": 61,
+  "kit": "S",
+  "entry": "C187",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   262
+  ]
+ },
+ {
+  "n": 62,
+  "kit": "S",
+  "entry": "C187",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   268
+  ]
+ },
+ {
+  "n": 63,
+  "kit": "S",
+  "entry": "C187",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   269
+  ]
+ },
+ {
+  "n": 64,
+  "kit": "S",
+  "entry": "C187",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   273
+  ]
+ },
+ {
+  "n": 65,
+  "kit": "S",
+  "entry": "C187",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   275
+  ]
+ },
+ {
+  "n": 66,
+  "kit": "S",
+  "entry": "C187",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   279
+  ]
+ },
+ {
+  "n": 67,
+  "kit": "S",
+  "entry": "C187",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   286
+  ]
+ },
+ {
+  "n": 68,
+  "kit": "S",
+  "entry": "C187",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   299
+  ]
+ },
+ {
+  "n": 69,
+  "kit": "S",
+  "entry": "C201",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   262
+  ]
+ },
+ {
+  "n": 70,
+  "kit": "S",
+  "entry": "C206",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   259
+  ]
+ },
+ {
+  "n": 71,
+  "kit": "S",
+  "entry": "C181",
+  "file": "kit/01-BRIEF.md",
+  "lines_before": [
+   28
+  ]
+ },
+ {
+  "n": 72,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/01-BRIEF.md",
+  "lines_before": [
+   92
+  ]
+ },
+ {
+  "n": 73,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/01-BRIEF.md",
+  "lines_before": [
+   108
+  ]
+ },
+ {
+  "n": 74,
+  "kit": "S",
+  "entry": "C187",
+  "file": "kit/01-BRIEF.md",
+  "lines_before": [
+   157
+  ]
+ },
+ {
+  "n": 75,
+  "kit": "S",
+  "entry": "C183",
+  "file": "kit/01-BRIEF.md",
+  "lines_before": [
+   160
+  ]
+ },
+ {
+  "n": 76,
+  "kit": "S",
+  "entry": "C184+C224",
+  "file": "kit/01-BRIEF.md",
+  "lines_before": [
+   160
+  ]
+ },
+ {
+  "n": 77,
+  "kit": "S",
+  "entry": "C187",
+  "file": "kit/01-BRIEF.md",
+  "lines_before": [
+   161
+  ]
+ },
+ {
+  "n": 78,
+  "kit": "S",
+  "entry": "C185",
+  "file": "kit/01-BRIEF.md",
+  "lines_before": [
+   163
+  ]
+ },
+ {
+  "n": 79,
+  "kit": "S",
+  "entry": "C182",
+  "file": "kit/01-BRIEF.md",
+  "lines_before": [
+   167
+  ]
+ },
+ {
+  "n": 80,
+  "kit": "S",
+  "entry": "C182",
+  "file": "kit/01-BRIEF.md",
+  "lines_before": [
+   168
+  ]
+ },
+ {
+  "n": 81,
+  "kit": "S",
+  "entry": "C202+C220",
+  "file": "kit/01-BRIEF.md",
+  "lines_before": [
+   179
+  ]
+ },
+ {
+  "n": 82,
+  "kit": "S",
+  "entry": "C182",
+  "file": "kit/01-BRIEF.md",
+  "lines_before": [
+   181
+  ]
+ },
+ {
+  "n": 83,
+  "kit": "S",
+  "entry": "C183",
+  "file": "kit/01-BRIEF.md",
+  "lines_before": [
+   214
+  ]
+ },
+ {
+  "n": 84,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/01-BRIEF.md",
+  "lines_before": [
+   221
+  ]
+ },
+ {
+  "n": 85,
+  "kit": "S",
+  "entry": "C183",
+  "file": "kit/01-BRIEF.md",
+  "lines_before": [
+   221
+  ]
+ },
+ {
+  "n": 86,
+  "kit": "S",
+  "entry": "C198",
+  "file": "kit/01-BRIEF.md",
+  "lines_before": [
+   163
+  ]
+ },
+ {
+  "n": 87,
+  "kit": "S",
+  "entry": "C185+C221",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   9
+  ]
+ },
+ {
+  "n": 88,
+  "kit": "S",
+  "entry": "C184",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   18
+  ]
+ },
+ {
+  "n": 89,
+  "kit": "S",
+  "entry": "C190",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   27
+  ]
+ },
+ {
+  "n": 90,
+  "kit": "S",
+  "entry": "C182",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   27
+  ]
+ },
+ {
+  "n": 91,
+  "kit": "S",
+  "entry": "C182",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   40
+  ]
+ },
+ {
+  "n": 92,
+  "kit": "S",
+  "entry": "C197+C215+C221+C222+C225",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   42
+  ]
+ },
+ {
+  "n": 93,
+  "kit": "S",
+  "entry": "C188",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   47
+  ]
+ },
+ {
+  "n": 94,
+  "kit": "S",
+  "entry": "C187+C218+C220+C224",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   48
+  ]
+ },
+ {
+  "n": 95,
+  "kit": "S",
+  "entry": "C182",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   58
+  ]
+ },
+ {
+  "n": 96,
+  "kit": "S",
+  "entry": "C187",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   63
+  ]
+ },
+ {
+  "n": 97,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   63
+  ]
+ },
+ {
+  "n": 98,
+  "kit": "S",
+  "entry": "C184+C221+C224",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   103
+  ]
+ },
+ {
+  "n": 99,
+  "kit": "S",
+  "entry": "C185",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   105
+  ]
+ },
+ {
+  "n": 100,
+  "kit": "S",
+  "entry": "C185+C219",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   106
+  ]
+ },
+ {
+  "n": 101,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   117
+  ]
+ },
+ {
+  "n": 102,
+  "kit": "S",
+  "entry": "C184+C221",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   189
+  ]
+ },
+ {
+  "n": 103,
+  "kit": "S",
+  "entry": "C184",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   190
+  ]
+ },
+ {
+  "n": 104,
+  "kit": "S",
+  "entry": "C184",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   192
+  ]
+ },
+ {
+  "n": 105,
+  "kit": "S",
+  "entry": "C185+C223+C225",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   194
+  ]
+ },
+ {
+  "n": 106,
+  "kit": "S",
+  "entry": "C183",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   198
+  ]
+ },
+ {
+  "n": 107,
+  "kit": "S",
+  "entry": "C184",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   198
+  ]
+ },
+ {
+  "n": 108,
+  "kit": "S",
+  "entry": "C185",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   202
+  ]
+ },
+ {
+  "n": 109,
+  "kit": "S",
+  "entry": "C185",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   203
+  ]
+ },
+ {
+  "n": 110,
+  "kit": "S",
+  "entry": "C185",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   203
+  ]
+ },
+ {
+  "n": 111,
+  "kit": "S",
+  "entry": "C185",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   204
+  ]
+ },
+ {
+  "n": 112,
+  "kit": "S",
+  "entry": "C190",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   226
+  ]
+ },
+ {
+  "n": 113,
+  "kit": "S",
+  "entry": "C185",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   231
+  ]
+ },
+ {
+  "n": 114,
+  "kit": "S",
+  "entry": "C191",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   236
+  ]
+ },
+ {
+  "n": 115,
+  "kit": "S",
+  "entry": "C198+C214+C223+C225",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   245
+  ]
+ },
+ {
+  "n": 116,
+  "kit": "S",
+  "entry": "C198",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   249
+  ]
+ },
+ {
+  "n": 117,
+  "kit": "S",
+  "entry": "C185",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   257
+  ]
+ },
+ {
+  "n": 118,
+  "kit": "S",
+  "entry": "C182",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   266
+  ]
+ },
+ {
+  "n": 119,
+  "kit": "S",
+  "entry": "C182",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   266
+  ]
+ },
+ {
+  "n": 120,
+  "kit": "S",
+  "entry": "C182+C214+C223+C225",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   267
+  ]
+ },
+ {
+  "n": 121,
+  "kit": "S",
+  "entry": "C185",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   281
+  ]
+ },
+ {
+  "n": 122,
+  "kit": "S",
+  "entry": "C198",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   281
+  ]
+ },
+ {
+  "n": 123,
+  "kit": "S",
+  "entry": "C206",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   267
+  ]
+ },
+ {
+  "n": 124,
+  "kit": "S",
+  "entry": "C202+C220",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   275
+  ]
+ },
+ {
+  "n": 125,
+  "kit": "S",
+  "entry": "C202",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   288
+  ]
+ },
+ {
+  "n": 126,
+  "kit": "S",
+  "entry": "C210",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   18
+  ]
+ },
+ {
+  "n": 127,
+  "kit": "S",
+  "entry": "C190",
+  "file": "config/showcase.json",
+  "lines_before": [
+   46
+  ]
+ },
+ {
+  "n": 128,
+  "kit": "S",
+  "entry": "C186",
+  "file": "config/showcase.json",
+  "lines_before": [
+   1501
+  ]
+ },
+ {
+  "n": 129,
+  "kit": "S",
+  "entry": "C187",
+  "file": "config/showcase.json",
+  "lines_before": [
+   1366
+  ]
+ },
+ {
+  "n": 130,
+  "kit": "S",
+  "entry": "C190",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   5
+  ]
+ },
+ {
+  "n": 131,
+  "kit": "S",
+  "entry": "C190",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   5
+  ]
+ },
+ {
+  "n": 132,
+  "kit": "S",
+  "entry": "C190",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   5
+  ]
+ },
+ {
+  "n": 133,
+  "kit": "S",
+  "entry": "C187",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   9
+  ]
+ },
+ {
+  "n": 135,
+  "kit": "S",
+  "entry": "C190+C220",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   11
+  ]
+ },
+ {
+  "n": 136,
+  "kit": "S",
+  "entry": "C182",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   12
+  ]
+ },
+ {
+  "n": 137,
+  "kit": "S",
+  "entry": "C183",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   13
+  ]
+ },
+ {
+  "n": 138,
+  "kit": "S",
+  "entry": "C188",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   14
+  ]
+ },
+ {
+  "n": 139,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   15
+  ]
+ },
+ {
+  "n": 140,
+  "kit": "S",
+  "entry": "C188",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   28
+  ]
+ },
+ {
+  "n": 141,
+  "kit": "S",
+  "entry": "C188",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   29
+  ]
+ },
+ {
+  "n": 142,
+  "kit": "S",
+  "entry": "C188",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   31
+  ]
+ },
+ {
+  "n": 143,
+  "kit": "S",
+  "entry": "C188",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   32
+  ]
+ },
+ {
+  "n": 144,
+  "kit": "S",
+  "entry": "C188",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   33
+  ]
+ },
+ {
+  "n": 145,
+  "kit": "S",
+  "entry": "C188",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   34
+  ]
+ },
+ {
+  "n": 147,
+  "kit": "S",
+  "entry": "C188",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   42
+  ]
+ },
+ {
+  "n": 148,
+  "kit": "S",
+  "entry": "C188",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   43
+  ]
+ },
+ {
+  "n": 149,
+  "kit": "S",
+  "entry": "C183",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   45
+  ]
+ },
+ {
+  "n": 150,
+  "kit": "S",
+  "entry": "C182",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   46
+  ]
+ },
+ {
+  "n": 151,
+  "kit": "S",
+  "entry": "C188+C213+C215+C222",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   47
+  ]
+ },
+ {
+  "n": 152,
+  "kit": "S",
+  "entry": "C185",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   57
+  ]
+ },
+ {
+  "n": 153,
+  "kit": "S",
+  "entry": "C185",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   60
+  ]
+ },
+ {
+  "n": 154,
+  "kit": "S",
+  "entry": "C188",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   62
+  ]
+ },
+ {
+  "n": 155,
+  "kit": "S",
+  "entry": "C183",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   72
+  ]
+ },
+ {
+  "n": 156,
+  "kit": "S",
+  "entry": "C190",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   76
+  ]
+ },
+ {
+  "n": 157,
+  "kit": "S",
+  "entry": "C185",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   81
+  ]
+ },
+ {
+  "n": 158,
+  "kit": "S",
+  "entry": "C184",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   84
+  ]
+ },
+ {
+  "n": 159,
+  "kit": "S",
+  "entry": "C183",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   96
+  ]
+ },
+ {
+  "n": 160,
+  "kit": "S",
+  "entry": "C182",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   122
+  ]
+ },
+ {
+  "n": 161,
+  "kit": "S",
+  "entry": "C183",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   124
+  ]
+ },
+ {
+  "n": 162,
+  "kit": "S",
+  "entry": "C184+C216+C220+C224",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   138
+  ]
+ },
+ {
+  "n": 164,
+  "kit": "S",
+  "entry": "C188",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   178
+  ]
+ },
+ {
+  "n": 165,
+  "kit": "S",
+  "entry": "C187",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   180
+  ]
+ },
+ {
+  "n": 167,
+  "kit": "S",
+  "entry": "C189+C213",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   197
+  ]
+ },
+ {
+  "n": 168,
+  "kit": "S",
+  "entry": "C189+C213",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   197
+  ]
+ },
+ {
+  "n": 169,
+  "kit": "S",
+  "entry": "C190",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   199
+  ]
+ },
+ {
+  "n": 170,
+  "kit": "S",
+  "entry": "C188",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   200
+  ]
+ },
+ {
+  "n": 171,
+  "kit": "S",
+  "entry": "C188",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   207
+  ]
+ },
+ {
+  "n": 172,
+  "kit": "S",
+  "entry": "C188",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   208
+  ]
+ },
+ {
+  "n": 173,
+  "kit": "S",
+  "entry": "C185",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   212
+  ]
+ },
+ {
+  "n": 174,
+  "kit": "S",
+  "entry": "C185",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   213
+  ]
+ },
+ {
+  "n": 175,
+  "kit": "S",
+  "entry": "C190",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   7
+  ]
+ },
+ {
+  "n": 176,
+  "kit": "S",
+  "entry": "C185",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   10
+  ]
+ },
+ {
+  "n": 177,
+  "kit": "S",
+  "entry": "C188+C215+C221",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   24
+  ]
+ },
+ {
+  "n": 178,
+  "kit": "S",
+  "entry": "C187",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   42
+  ]
+ },
+ {
+  "n": 179,
+  "kit": "S",
+  "entry": "C185+C219",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   44
+  ]
+ },
+ {
+  "n": 180,
+  "kit": "S",
+  "entry": "C185",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   47
+  ]
+ },
+ {
+  "n": 181,
+  "kit": "S",
+  "entry": "C194",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   82
+  ]
+ },
+ {
+  "n": 182,
+  "kit": "S",
+  "entry": "C183",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   87
+  ]
+ },
+ {
+  "n": 183,
+  "kit": "S",
+  "entry": "C184",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   88
+  ]
+ },
+ {
+  "n": 184,
+  "kit": "S",
+  "entry": "C187",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   90
+  ]
+ },
+ {
+  "n": 185,
+  "kit": "S",
+  "entry": "C194",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   149
+  ]
+ },
+ {
+  "n": 186,
+  "kit": "S",
+  "entry": "C194+C215+C221+C222+C224+C225",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   155
+  ]
+ },
+ {
+  "n": 187,
+  "kit": "S",
+  "entry": "C190",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   230
+  ]
+ },
+ {
+  "n": 188,
+  "kit": "S",
+  "entry": "C190+C213",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   234
+  ]
+ },
+ {
+  "n": 189,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   265
+  ]
+ },
+ {
+  "n": 190,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   265
+  ]
+ },
+ {
+  "n": 191,
+  "kit": "S",
+  "entry": "C190+C213",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   287
+  ]
+ },
+ {
+  "n": 192,
+  "kit": "S",
+  "entry": "C188",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   306
+  ]
+ },
+ {
+  "n": 193,
+  "kit": "S",
+  "entry": "C185",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   312
+  ]
+ },
+ {
+  "n": 194,
+  "kit": "S",
+  "entry": "C183",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   315
+  ]
+ },
+ {
+  "n": 195,
+  "kit": "S",
+  "entry": "C189+C213",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   319
+  ]
+ },
+ {
+  "n": 197,
+  "kit": "S",
+  "entry": "C182+C213",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   326
+  ]
+ },
+ {
+  "n": 198,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/00-README.md",
+  "lines_before": [
+   38
+  ]
+ },
+ {
+  "n": 199,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/00-README.md",
+  "lines_before": [
+   39
+  ]
+ },
+ {
+  "n": 200,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/00-README.md",
+  "lines_before": [
+   48
+  ]
+ },
+ {
+  "n": 201,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/00-README.md",
+  "lines_before": [
+   49
+  ]
+ },
+ {
+  "n": 202,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/00-README.md",
+  "lines_before": [
+   50
+  ]
+ },
+ {
+  "n": 203,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/00-README.md",
+  "lines_before": [
+   71
+  ]
+ },
+ {
+  "n": 204,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/00-README.md",
+  "lines_before": [
+   72
+  ]
+ },
+ {
+  "n": 205,
+  "kit": "S",
+  "entry": "C185",
+  "file": "kit/00-README.md",
+  "lines_before": [
+   95
+  ]
+ },
+ {
+  "n": 206,
+  "kit": "S",
+  "entry": "C183",
+  "file": "kit/00-README.md",
+  "lines_before": [
+   97
+  ]
+ },
+ {
+  "n": 207,
+  "kit": "S",
+  "entry": "C184+C216+C224",
+  "file": "kit/00-README.md",
+  "lines_before": [
+   98
+  ]
+ },
+ {
+  "n": 208,
+  "kit": "S",
+  "entry": "C183+C221",
+  "file": "kit/addenda/README.md",
+  "lines_before": [
+   10
+  ]
+ },
+ {
+  "n": 209,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/addenda/README.md",
+  "lines_before": [
+   14
+  ]
+ },
+ {
+  "n": 210,
+  "kit": "S",
+  "entry": "C206",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   178
+  ]
+ },
+ {
+  "n": 211,
+  "kit": "S",
+  "entry": "C208",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   135
+  ]
+ },
+ {
+  "n": 212,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/04-LOOK.md",
+  "lines_before": [
+   16
+  ]
+ },
+ {
+  "n": 214,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/04-LOOK.md",
+  "lines_before": [
+   17
+  ]
+ },
+ {
+  "n": 215,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/04-LOOK.md",
+  "lines_before": [
+   18
+  ]
+ },
+ {
+  "n": 216,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/04-LOOK.md",
+  "lines_before": [
+   25
+  ]
+ },
+ {
+  "n": 217,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/04-LOOK.md",
+  "lines_before": [
+   45
+  ]
+ },
+ {
+  "n": 218,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/04-LOOK.md",
+  "lines_before": [
+   48
+  ]
+ },
+ {
+  "n": 221,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/04-LOOK.md",
+  "lines_before": [
+   56
+  ]
+ },
+ {
+  "n": 222,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/04-LOOK.md",
+  "lines_before": [
+   118
+  ]
+ },
+ {
+  "n": 223,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   7
+  ]
+ },
+ {
+  "n": 224,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   13
+  ]
+ },
+ {
+  "n": 225,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   15
+  ]
+ },
+ {
+  "n": 226,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   17
+  ]
+ },
+ {
+  "n": 227,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   20
+  ]
+ },
+ {
+  "n": 228,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   21
+  ]
+ },
+ {
+  "n": 229,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   21
+  ]
+ },
+ {
+  "n": 230,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   23
+  ]
+ },
+ {
+  "n": 231,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   25
+  ]
+ },
+ {
+  "n": 232,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   45
+  ]
+ },
+ {
+  "n": 233,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   41
+  ]
+ },
+ {
+  "n": 235,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   60
+  ]
+ },
+ {
+  "n": 236,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   62
+  ]
+ },
+ {
+  "n": 237,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   64
+  ]
+ },
+ {
+  "n": 238,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   68
+  ]
+ },
+ {
+  "n": 239,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   71
+  ]
+ },
+ {
+  "n": 240,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   77
+  ]
+ },
+ {
+  "n": 241,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   100
+  ]
+ },
+ {
+  "n": 242,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   111
+  ]
+ },
+ {
+  "n": 243,
+  "kit": "S",
+  "entry": "C187",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   118
+  ]
+ },
+ {
+  "n": 244,
+  "kit": "S",
+  "entry": "C191",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   119
+  ]
+ },
+ {
+  "n": 245,
+  "kit": "S",
+  "entry": "C187",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   130
+  ]
+ },
+ {
+  "n": 246,
+  "kit": "S",
+  "entry": "C185",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   131
+  ]
+ },
+ {
+  "n": 247,
+  "kit": "S",
+  "entry": "C187",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   145
+  ]
+ },
+ {
+  "n": 248,
+  "kit": "S",
+  "entry": "C187",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   156
+  ]
+ },
+ {
+  "n": 249,
+  "kit": "S",
+  "entry": "C187",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   183
+  ]
+ },
+ {
+  "n": 250,
+  "kit": "S",
+  "entry": "C187",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   184
+  ]
+ },
+ {
+  "n": 251,
+  "kit": "S",
+  "entry": "C205",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   135
+  ]
+ },
+ {
+  "n": 252,
+  "kit": "S",
+  "entry": "C205",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   118
+  ]
+ },
+ {
+  "n": 253,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/03-METHOD.md",
+  "lines_before": [
+   54
+  ]
+ },
+ {
+  "n": 254,
+  "kit": "S",
+  "entry": "C183",
+  "file": "kit/03-METHOD.md",
+  "lines_before": [
+   326
+  ]
+ },
+ {
+  "n": 255,
+  "kit": "S",
+  "entry": "C186",
+  "file": "kit/03-METHOD.md",
+  "lines_before": [
+   326
+  ]
+ },
+ {
+  "n": 256,
+  "kit": "S",
+  "entry": "C187",
+  "file": "kit/03-METHOD.md",
+  "lines_before": [
+   327
+  ]
+ },
+ {
+  "n": 257,
+  "kit": "S",
+  "entry": "C187",
+  "file": "kit/03-METHOD.md",
+  "lines_before": [
+   329
+  ]
+ },
+ {
+  "n": 258,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   22
+  ]
+ },
+ {
+  "n": 259,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   36
+  ]
+ },
+ {
+  "n": 260,
+  "kit": "S",
+  "entry": "C185",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   42
+  ]
+ },
+ {
+  "n": 261,
+  "kit": "S",
+  "entry": "C185",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   92
+  ]
+ },
+ {
+  "n": 262,
+  "kit": "S",
+  "entry": "C185",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   94
+  ]
+ },
+ {
+  "n": 263,
+  "kit": "S",
+  "entry": "C185",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   102
+  ]
+ },
+ {
+  "n": 264,
+  "kit": "S",
+  "entry": "C187",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   104
+  ]
+ },
+ {
+  "n": 265,
+  "kit": "S",
+  "entry": "C183",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   108
+  ]
+ },
+ {
+  "n": 266,
+  "kit": "S",
+  "entry": "C186",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   109
+  ]
+ },
+ {
+  "n": 267,
+  "kit": "S",
+  "entry": "C184+C224",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   111
+  ]
+ },
+ {
+  "n": 268,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   121
+  ]
+ },
+ {
+  "n": 269,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   235
+  ]
+ },
+ {
+  "n": 270,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   237
+  ]
+ },
+ {
+  "n": 271,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   242
+  ]
+ },
+ {
+  "n": 272,
+  "kit": "S",
+  "entry": "C182",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   324
+  ]
+ },
+ {
+  "n": 273,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   332
+  ]
+ },
+ {
+  "n": 275,
+  "kit": "S",
+  "entry": "C190",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   339
+  ]
+ },
+ {
+  "n": 276,
+  "kit": "S",
+  "entry": "C183",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   344
+  ]
+ },
+ {
+  "n": 277,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/09-QA-GAUNTLET.md",
+  "lines_before": [
+   55
+  ]
+ },
+ {
+  "n": 278,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/09-QA-GAUNTLET.md",
+  "lines_before": [
+   66
+  ]
+ },
+ {
+  "n": 279,
+  "kit": "S",
+  "entry": "C182",
+  "file": "kit/09-QA-GAUNTLET.md",
+  "lines_before": [
+   76
+  ]
+ },
+ {
+  "n": 280,
+  "kit": "S",
+  "entry": "C187",
+  "file": "kit/09-QA-GAUNTLET.md",
+  "lines_before": [
+   83
+  ]
+ },
+ {
+  "n": 281,
+  "kit": "S",
+  "entry": "C184",
+  "file": "kit/09-QA-GAUNTLET.md",
+  "lines_before": [
+   92
+  ]
+ },
+ {
+  "n": 282,
+  "kit": "S",
+  "entry": "C187",
+  "file": "kit/09-QA-GAUNTLET.md",
+  "lines_before": [
+   92
+  ]
+ },
+ {
+  "n": 283,
+  "kit": "S",
+  "entry": "C186",
+  "file": "kit/09-QA-GAUNTLET.md",
+  "lines_before": [
+   95
+  ]
+ },
+ {
+  "n": 284,
+  "kit": "S",
+  "entry": "C187",
+  "file": "kit/09-QA-GAUNTLET.md",
+  "lines_before": [
+   111
+  ]
+ },
+ {
+  "n": 285,
+  "kit": "S",
+  "entry": "C182",
+  "file": "kit/09-QA-GAUNTLET.md",
+  "lines_before": [
+   132
+  ]
+ },
+ {
+  "n": 286,
+  "kit": "S",
+  "entry": "C192",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   5
+  ]
+ },
+ {
+  "n": 287,
+  "kit": "S",
+  "entry": "C192",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   12
+  ]
+ },
+ {
+  "n": 288,
+  "kit": "S",
+  "entry": "C187",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   67
+  ]
+ },
+ {
+  "n": 289,
+  "kit": "S",
+  "entry": "C184",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   72
+  ]
+ },
+ {
+  "n": 290,
+  "kit": "S",
+  "entry": "C184+C224",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   77
+  ]
+ },
+ {
+  "n": 291,
+  "kit": "S",
+  "entry": "C187",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   78
+  ]
+ },
+ {
+  "n": 292,
+  "kit": "S",
+  "entry": "C187",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   79
+  ]
+ },
+ {
+  "n": 293,
+  "kit": "S",
+  "entry": "C183",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   83
+  ]
+ },
+ {
+  "n": 294,
+  "kit": "S",
+  "entry": "C183",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   84
+  ]
+ },
+ {
+  "n": 295,
+  "kit": "S",
+  "entry": "C184",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   85
+  ]
+ },
+ {
+  "n": 296,
+  "kit": "S",
+  "entry": "C183",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   86
+  ]
+ },
+ {
+  "n": 297,
+  "kit": "S",
+  "entry": "C183",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   87
+  ]
+ },
+ {
+  "n": 298,
+  "kit": "S",
+  "entry": "C183",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   87
+  ]
+ },
+ {
+  "n": 299,
+  "kit": "S",
+  "entry": "C183",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   88
+  ]
+ },
+ {
+  "n": 300,
+  "kit": "S",
+  "entry": "C184+C221",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   89
+  ]
+ },
+ {
+  "n": 301,
+  "kit": "S",
+  "entry": "C184",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   90
+  ]
+ },
+ {
+  "n": 302,
+  "kit": "S",
+  "entry": "C184+C224",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   94
+  ]
+ },
+ {
+  "n": 303,
+  "kit": "S",
+  "entry": "C184",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   95
+  ]
+ },
+ {
+  "n": 304,
+  "kit": "S",
+  "entry": "C184",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   96
+  ]
+ },
+ {
+  "n": 305,
+  "kit": "S",
+  "entry": "C184",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   97
+  ]
+ },
+ {
+  "n": 306,
+  "kit": "S",
+  "entry": "C184",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   99
+  ]
+ },
+ {
+  "n": 307,
+  "kit": "S",
+  "entry": "C184",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   102
+  ]
+ },
+ {
+  "n": 309,
+  "kit": "S",
+  "entry": "C184",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   104
+  ]
+ },
+ {
+  "n": 310,
+  "kit": "S",
+  "entry": "C186",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   104
+  ]
+ },
+ {
+  "n": 311,
+  "kit": "S",
+  "entry": "C185+C217+C219",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   106
+  ]
+ },
+ {
+  "n": 312,
+  "kit": "S",
+  "entry": "C184",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   107
+  ]
+ },
+ {
+  "n": 313,
+  "kit": "S",
+  "entry": "C184+C216",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   108
+  ]
+ },
+ {
+  "n": 314,
+  "kit": "S",
+  "entry": "C183",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   113
+  ]
+ },
+ {
+  "n": 315,
+  "kit": "S",
+  "entry": "C184",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   115
+  ]
+ },
+ {
+  "n": 316,
+  "kit": "S",
+  "entry": "C187",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   118
+  ]
+ },
+ {
+  "n": 317,
+  "kit": "S",
+  "entry": "C185",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   120
+  ]
+ },
+ {
+  "n": 318,
+  "kit": "S",
+  "entry": "C185",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   125
+  ]
+ },
+ {
+  "n": 319,
+  "kit": "S",
+  "entry": "C187",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   132
+  ]
+ },
+ {
+  "n": 320,
+  "kit": "S",
+  "entry": "C187",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   142
+  ]
+ },
+ {
+  "n": 321,
+  "kit": "S",
+  "entry": "C185",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   208
+  ]
+ },
+ {
+  "n": 322,
+  "kit": "S",
+  "entry": "C185",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   211
+  ]
+ },
+ {
+  "n": 323,
+  "kit": "S",
+  "entry": "C185",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   213
+  ]
+ },
+ {
+  "n": 324,
+  "kit": "S",
+  "entry": "C183",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   216
+  ]
+ },
+ {
+  "n": 325,
+  "kit": "S",
+  "entry": "C187+C218",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   216
+  ]
+ },
+ {
+  "n": 327,
+  "kit": "S",
+  "entry": "C197+C215",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   113
+  ]
+ },
+ {
+  "n": 328,
+  "kit": "S",
+  "entry": "C201",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   142
+  ]
+ },
+ {
+  "n": 329,
+  "kit": "S",
+  "entry": "C203",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   108
+  ]
+ },
+ {
+  "n": 330,
+  "kit": "S",
+  "entry": "C204",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   89
+  ]
+ },
+ {
+  "n": 331,
+  "kit": "S",
+  "entry": "C204",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   107
+  ]
+ },
+ {
+  "n": 332,
+  "kit": "S",
+  "entry": "C204",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   105
+  ]
+ },
+ {
+  "n": 333,
+  "kit": "S",
+  "entry": "C204",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   224
+  ]
+ },
+ {
+  "n": 334,
+  "kit": "S",
+  "entry": "C206+C220",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   230
+  ]
+ },
+ {
+  "n": 335,
+  "kit": "S",
+  "entry": "C211",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   120,
+   213
+  ]
+ },
+ {
+  "n": 336,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   7
+  ]
+ },
+ {
+  "n": 337,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   7
+  ]
+ },
+ {
+  "n": 340,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   7
+  ]
+ },
+ {
+  "n": 341,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   7,
+   517
+  ]
+ },
+ {
+  "n": 343,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   335
+  ]
+ },
+ {
+  "n": 344,
+  "kit": "S",
+  "entry": "C183",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   375
+  ]
+ },
+ {
+  "n": 345,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   384
+  ]
+ },
+ {
+  "n": 346,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   387
+  ]
+ },
+ {
+  "n": 347,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   386
+  ]
+ },
+ {
+  "n": 348,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   388
+  ]
+ },
+ {
+  "n": 349,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   389
+  ]
+ },
+ {
+  "n": 350,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   390
+  ]
+ },
+ {
+  "n": 351,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   391
+  ]
+ },
+ {
+  "n": 352,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   392
+  ]
+ },
+ {
+  "n": 353,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   393
+  ]
+ },
+ {
+  "n": 354,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   394
+  ]
+ },
+ {
+  "n": 355,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   395
+  ]
+ },
+ {
+  "n": 356,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   396
+  ]
+ },
+ {
+  "n": 357,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   397
+  ]
+ },
+ {
+  "n": 358,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   398
+  ]
+ },
+ {
+  "n": 359,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   399
+  ]
+ },
+ {
+  "n": 372,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   148
+  ]
+ },
+ {
+  "n": 373,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   452
+  ]
+ },
+ {
+  "n": 374,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   473
+  ]
+ },
+ {
+  "n": 375,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   560
+  ]
+ },
+ {
+  "n": 376,
+  "kit": "S",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   572
+  ]
+ },
+ {
+  "n": 377,
+  "kit": "S",
+  "entry": "C190",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   118
+  ]
+ },
+ {
+  "n": 378,
+  "kit": "S",
+  "entry": "C195",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   7
+  ]
+ },
+ {
+  "n": 384,
+  "kit": "S",
+  "entry": "C214",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   243
+  ]
+ },
+ {
+  "n": 393,
+  "kit": "S",
+  "entry": "C216",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   108
+  ]
+ },
+ {
+  "n": 398,
+  "kit": "S",
+  "entry": "C217",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   90
+  ]
+ },
+ {
+  "n": 404,
+  "kit": "S",
+  "entry": "C220",
+  "file": "AGENTS.md",
+  "lines_before": [
+   155
+  ]
+ },
+ {
+  "n": 406,
+  "kit": "S",
+  "entry": "C220",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   11
+  ]
+ },
+ {
+  "n": 409,
+  "kit": "S",
+  "entry": "C220",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   249
+  ]
+ },
+ {
+  "n": 416,
+  "kit": "S",
+  "entry": "C221",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   11
+  ]
+ },
+ {
+  "n": 418,
+  "kit": "S",
+  "entry": "C221",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   21
+  ]
+ },
+ {
+  "n": 427,
+  "kit": "S",
+  "entry": "C223+C225",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   217
+  ]
+ },
+ {
+  "n": 429,
+  "kit": "S",
+  "entry": "C223",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   267
+  ]
+ },
+ {
+  "n": 432,
+  "kit": "S",
+  "entry": "C223+C225",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   94
+  ]
+ },
+ {
+  "n": 434,
+  "kit": "S",
+  "entry": "C224",
+  "file": "kit/09-QA-GAUNTLET.md",
+  "lines_before": [
+   112
+  ]
+ },
+ {
+  "n": 436,
+  "kit": "S",
+  "entry": "C224",
+  "file": "kit/09-QA-GAUNTLET.md",
+  "lines_before": [
+   113
+  ]
+ },
+ {
+  "n": 438,
+  "kit": "S",
+  "entry": "C224",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   274
+  ]
+ },
+ {
+  "n": 440,
+  "kit": "S",
+  "entry": "C224",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   15
+  ]
+ },
+ {
+  "n": 1,
+  "kit": "D",
+  "entry": "C182",
+  "file": "AGENTS.md",
+  "lines_before": [
+   22
+  ]
+ },
+ {
+  "n": 2,
+  "kit": "D",
+  "entry": "C202+C220",
+  "file": "AGENTS.md",
+  "lines_before": [
+   21
+  ]
+ },
+ {
+  "n": 4,
+  "kit": "D",
+  "entry": "C189",
+  "file": "AGENTS.md",
+  "lines_before": [
+   24
+  ]
+ },
+ {
+  "n": 6,
+  "kit": "D",
+  "entry": "C189",
+  "file": "AGENTS.md",
+  "lines_before": [
+   25
+  ]
+ },
+ {
+  "n": 7,
+  "kit": "D",
+  "entry": "C189",
+  "file": "AGENTS.md",
+  "lines_before": [
+   25
+  ]
+ },
+ {
+  "n": 8,
+  "kit": "D",
+  "entry": "C186",
+  "file": "AGENTS.md",
+  "lines_before": [
+   39
+  ]
+ },
+ {
+  "n": 9,
+  "kit": "D",
+  "entry": "C188+C215+C221+C222+C225",
+  "file": "AGENTS.md",
+  "lines_before": [
+   59
+  ]
+ },
+ {
+  "n": 10,
+  "kit": "D",
+  "entry": "C183",
+  "file": "AGENTS.md",
+  "lines_before": [
+   66
+  ]
+ },
+ {
+  "n": 11,
+  "kit": "D",
+  "entry": "C189",
+  "file": "AGENTS.md",
+  "lines_before": [
+   87
+  ]
+ },
+ {
+  "n": 12,
+  "kit": "D",
+  "entry": "C183",
+  "file": "AGENTS.md",
+  "lines_before": [
+   116
+  ]
+ },
+ {
+  "n": 13,
+  "kit": "D",
+  "entry": "C182",
+  "file": "AGENTS.md",
+  "lines_before": [
+   120
+  ]
+ },
+ {
+  "n": 14,
+  "kit": "D",
+  "entry": "C182",
+  "file": "AGENTS.md",
+  "lines_before": [
+   141
+  ]
+ },
+ {
+  "n": 15,
+  "kit": "D",
+  "entry": "C189",
+  "file": "AGENTS.md",
+  "lines_before": [
+   149
+  ]
+ },
+ {
+  "n": 16,
+  "kit": "D",
+  "entry": "C190",
+  "file": "AGENTS.md",
+  "lines_before": [
+   151
+  ]
+ },
+ {
+  "n": 17,
+  "kit": "D",
+  "entry": "C185",
+  "file": "AGENTS.md",
+  "lines_before": [
+   151
+  ]
+ },
+ {
+  "n": 18,
+  "kit": "D",
+  "entry": "C187",
+  "file": "AGENTS.md",
+  "lines_before": [
+   152
+  ]
+ },
+ {
+  "n": 19,
+  "kit": "D",
+  "entry": "C190",
+  "file": "AGENTS.md",
+  "lines_before": [
+   155
+  ]
+ },
+ {
+  "n": 20,
+  "kit": "D",
+  "entry": "C182",
+  "file": "AGENTS.md",
+  "lines_before": [
+   155
+  ]
+ },
+ {
+  "n": 21,
+  "kit": "D",
+  "entry": "C190",
+  "file": "AGENTS.md",
+  "lines_before": [
+   155
+  ]
+ },
+ {
+  "n": 22,
+  "kit": "D",
+  "entry": "C191",
+  "file": "AGENTS.md",
+  "lines_before": [
+   169
+  ]
+ },
+ {
+  "n": 23,
+  "kit": "D",
+  "entry": "C189",
+  "file": "AGENTS.md",
+  "lines_before": [
+   176
+  ]
+ },
+ {
+  "n": 24,
+  "kit": "D",
+  "entry": "C187",
+  "file": "AGENTS.md",
+  "lines_before": [
+   181
+  ]
+ },
+ {
+  "n": 25,
+  "kit": "D",
+  "entry": "C182",
+  "file": "AGENTS.md",
+  "lines_before": [
+   194
+  ]
+ },
+ {
+  "n": 26,
+  "kit": "D",
+  "entry": "C187+C220",
+  "file": "AGENTS.md",
+  "lines_before": [
+   214
+  ]
+ },
+ {
+  "n": 27,
+  "kit": "D",
+  "entry": "C187",
+  "file": "AGENTS.md",
+  "lines_before": [
+   216
+  ]
+ },
+ {
+  "n": 28,
+  "kit": "D",
+  "entry": "C183",
+  "file": "AGENTS.md",
+  "lines_before": [
+   231
+  ]
+ },
+ {
+  "n": 29,
+  "kit": "D",
+  "entry": "C183",
+  "file": "AGENTS.md",
+  "lines_before": [
+   232
+  ]
+ },
+ {
+  "n": 30,
+  "kit": "D",
+  "entry": "C187",
+  "file": "AGENTS.md",
+  "lines_before": [
+   234
+  ]
+ },
+ {
+  "n": 31,
+  "kit": "D",
+  "entry": "C184+C224",
+  "file": "AGENTS.md",
+  "lines_before": [
+   235
+  ]
+ },
+ {
+  "n": 32,
+  "kit": "D",
+  "entry": "C184",
+  "file": "AGENTS.md",
+  "lines_before": [
+   237
+  ]
+ },
+ {
+  "n": 33,
+  "kit": "D",
+  "entry": "C183",
+  "file": "AGENTS.md",
+  "lines_before": [
+   238
+  ]
+ },
+ {
+  "n": 34,
+  "kit": "D",
+  "entry": "C183",
+  "file": "AGENTS.md",
+  "lines_before": [
+   238
+  ]
+ },
+ {
+  "n": 35,
+  "kit": "D",
+  "entry": "C187",
+  "file": "AGENTS.md",
+  "lines_before": [
+   239
+  ]
+ },
+ {
+  "n": 36,
+  "kit": "D",
+  "entry": "C186+C221",
+  "file": "AGENTS.md",
+  "lines_before": [
+   262
+  ]
+ },
+ {
+  "n": 37,
+  "kit": "D",
+  "entry": "C198",
+  "file": "AGENTS.md",
+  "lines_before": [
+   105
+  ]
+ },
+ {
+  "n": 38,
+  "kit": "D",
+  "entry": "C198",
+  "file": "AGENTS.md",
+  "lines_before": [
+   141
+  ]
+ },
+ {
+  "n": 39,
+  "kit": "D",
+  "entry": "C198",
+  "file": "AGENTS.md",
+  "lines_before": [
+   141
+  ]
+ },
+ {
+  "n": 40,
+  "kit": "D",
+  "entry": "C210",
+  "file": "AGENTS.md",
+  "lines_before": [
+   152
+  ]
+ },
+ {
+  "n": 41,
+  "kit": "D",
+  "entry": "C210",
+  "file": "AGENTS.md",
+  "lines_before": [
+   242
+  ]
+ },
+ {
+  "n": 42,
+  "kit": "D",
+  "entry": "C187+C218",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   36
+  ]
+ },
+ {
+  "n": 43,
+  "kit": "D",
+  "entry": "C187",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   51
+  ]
+ },
+ {
+  "n": 44,
+  "kit": "D",
+  "entry": "C184",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   53
+  ]
+ },
+ {
+  "n": 45,
+  "kit": "D",
+  "entry": "C187",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   63
+  ]
+ },
+ {
+  "n": 46,
+  "kit": "D",
+  "entry": "C182",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   65
+  ]
+ },
+ {
+  "n": 47,
+  "kit": "D",
+  "entry": "C182",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   77
+  ]
+ },
+ {
+  "n": 48,
+  "kit": "D",
+  "entry": "C187",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   81
+  ]
+ },
+ {
+  "n": 49,
+  "kit": "D",
+  "entry": "C182",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   82
+  ]
+ },
+ {
+  "n": 50,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   88
+  ]
+ },
+ {
+  "n": 51,
+  "kit": "D",
+  "entry": "C182",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   104
+  ]
+ },
+ {
+  "n": 52,
+  "kit": "D",
+  "entry": "C183",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   106
+  ]
+ },
+ {
+  "n": 53,
+  "kit": "D",
+  "entry": "C187",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   107
+  ]
+ },
+ {
+  "n": 54,
+  "kit": "D",
+  "entry": "C183",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   112
+  ]
+ },
+ {
+  "n": 55,
+  "kit": "D",
+  "entry": "C183",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   112
+  ]
+ },
+ {
+  "n": 56,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   204
+  ]
+ },
+ {
+  "n": 57,
+  "kit": "D",
+  "entry": "C187",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   225
+  ]
+ },
+ {
+  "n": 58,
+  "kit": "D",
+  "entry": "C187",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   232
+  ]
+ },
+ {
+  "n": 59,
+  "kit": "D",
+  "entry": "C184+C221+C224",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   235
+  ]
+ },
+ {
+  "n": 60,
+  "kit": "D",
+  "entry": "C182",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   256
+  ]
+ },
+ {
+  "n": 61,
+  "kit": "D",
+  "entry": "C187",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   261
+  ]
+ },
+ {
+  "n": 62,
+  "kit": "D",
+  "entry": "C187",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   267
+  ]
+ },
+ {
+  "n": 63,
+  "kit": "D",
+  "entry": "C187",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   268
+  ]
+ },
+ {
+  "n": 64,
+  "kit": "D",
+  "entry": "C187",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   272
+  ]
+ },
+ {
+  "n": 65,
+  "kit": "D",
+  "entry": "C187",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   274
+  ]
+ },
+ {
+  "n": 66,
+  "kit": "D",
+  "entry": "C187",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   278
+  ]
+ },
+ {
+  "n": 67,
+  "kit": "D",
+  "entry": "C187",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   285
+  ]
+ },
+ {
+  "n": 68,
+  "kit": "D",
+  "entry": "C187",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   297
+  ]
+ },
+ {
+  "n": 69,
+  "kit": "D",
+  "entry": "C201",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   261
+  ]
+ },
+ {
+  "n": 70,
+  "kit": "D",
+  "entry": "C206",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   258
+  ]
+ },
+ {
+  "n": 71,
+  "kit": "D",
+  "entry": "C181",
+  "file": "kit/01-BRIEF.md",
+  "lines_before": [
+   28
+  ]
+ },
+ {
+  "n": 72,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/01-BRIEF.md",
+  "lines_before": [
+   92
+  ]
+ },
+ {
+  "n": 73,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/01-BRIEF.md",
+  "lines_before": [
+   108
+  ]
+ },
+ {
+  "n": 74,
+  "kit": "D",
+  "entry": "C187",
+  "file": "kit/01-BRIEF.md",
+  "lines_before": [
+   157
+  ]
+ },
+ {
+  "n": 75,
+  "kit": "D",
+  "entry": "C183",
+  "file": "kit/01-BRIEF.md",
+  "lines_before": [
+   160
+  ]
+ },
+ {
+  "n": 76,
+  "kit": "D",
+  "entry": "C184+C224",
+  "file": "kit/01-BRIEF.md",
+  "lines_before": [
+   160
+  ]
+ },
+ {
+  "n": 77,
+  "kit": "D",
+  "entry": "C187",
+  "file": "kit/01-BRIEF.md",
+  "lines_before": [
+   161
+  ]
+ },
+ {
+  "n": 78,
+  "kit": "D",
+  "entry": "C185",
+  "file": "kit/01-BRIEF.md",
+  "lines_before": [
+   163
+  ]
+ },
+ {
+  "n": 79,
+  "kit": "D",
+  "entry": "C182",
+  "file": "kit/01-BRIEF.md",
+  "lines_before": [
+   167
+  ]
+ },
+ {
+  "n": 80,
+  "kit": "D",
+  "entry": "C182",
+  "file": "kit/01-BRIEF.md",
+  "lines_before": [
+   168
+  ]
+ },
+ {
+  "n": 81,
+  "kit": "D",
+  "entry": "C202+C220",
+  "file": "kit/01-BRIEF.md",
+  "lines_before": [
+   179
+  ]
+ },
+ {
+  "n": 82,
+  "kit": "D",
+  "entry": "C182",
+  "file": "kit/01-BRIEF.md",
+  "lines_before": [
+   181
+  ]
+ },
+ {
+  "n": 83,
+  "kit": "D",
+  "entry": "C183",
+  "file": "kit/01-BRIEF.md",
+  "lines_before": [
+   214
+  ]
+ },
+ {
+  "n": 84,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/01-BRIEF.md",
+  "lines_before": [
+   221
+  ]
+ },
+ {
+  "n": 85,
+  "kit": "D",
+  "entry": "C183",
+  "file": "kit/01-BRIEF.md",
+  "lines_before": [
+   221
+  ]
+ },
+ {
+  "n": 86,
+  "kit": "D",
+  "entry": "C198",
+  "file": "kit/01-BRIEF.md",
+  "lines_before": [
+   163
+  ]
+ },
+ {
+  "n": 87,
+  "kit": "D",
+  "entry": "C185+C221",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   9
+  ]
+ },
+ {
+  "n": 88,
+  "kit": "D",
+  "entry": "C184",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   18
+  ]
+ },
+ {
+  "n": 89,
+  "kit": "D",
+  "entry": "C190",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   27
+  ]
+ },
+ {
+  "n": 90,
+  "kit": "D",
+  "entry": "C182",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   27
+  ]
+ },
+ {
+  "n": 91,
+  "kit": "D",
+  "entry": "C182",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   40
+  ]
+ },
+ {
+  "n": 92,
+  "kit": "D",
+  "entry": "C197+C215+C221+C222+C225",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   42
+  ]
+ },
+ {
+  "n": 93,
+  "kit": "D",
+  "entry": "C188",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   47
+  ]
+ },
+ {
+  "n": 94,
+  "kit": "D",
+  "entry": "C187+C218+C220+C224",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   48
+  ]
+ },
+ {
+  "n": 95,
+  "kit": "D",
+  "entry": "C182",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   58
+  ]
+ },
+ {
+  "n": 96,
+  "kit": "D",
+  "entry": "C187",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   63
+  ]
+ },
+ {
+  "n": 97,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   63
+  ]
+ },
+ {
+  "n": 98,
+  "kit": "D",
+  "entry": "C184+C221+C224",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   103
+  ]
+ },
+ {
+  "n": 99,
+  "kit": "D",
+  "entry": "C185",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   105
+  ]
+ },
+ {
+  "n": 100,
+  "kit": "D",
+  "entry": "C185+C219",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   106
+  ]
+ },
+ {
+  "n": 101,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   117
+  ]
+ },
+ {
+  "n": 102,
+  "kit": "D",
+  "entry": "C184+C221",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   187
+  ]
+ },
+ {
+  "n": 103,
+  "kit": "D",
+  "entry": "C184",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   188
+  ]
+ },
+ {
+  "n": 104,
+  "kit": "D",
+  "entry": "C184",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   190
+  ]
+ },
+ {
+  "n": 105,
+  "kit": "D",
+  "entry": "C185+C223+C225",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   192
+  ]
+ },
+ {
+  "n": 106,
+  "kit": "D",
+  "entry": "C183",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   196
+  ]
+ },
+ {
+  "n": 107,
+  "kit": "D",
+  "entry": "C184",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   196
+  ]
+ },
+ {
+  "n": 108,
+  "kit": "D",
+  "entry": "C185",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   200
+  ]
+ },
+ {
+  "n": 109,
+  "kit": "D",
+  "entry": "C185",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   201
+  ]
+ },
+ {
+  "n": 110,
+  "kit": "D",
+  "entry": "C185",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   201
+  ]
+ },
+ {
+  "n": 111,
+  "kit": "D",
+  "entry": "C185",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   202
+  ]
+ },
+ {
+  "n": 112,
+  "kit": "D",
+  "entry": "C190",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   224
+  ]
+ },
+ {
+  "n": 113,
+  "kit": "D",
+  "entry": "C185",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   229
+  ]
+ },
+ {
+  "n": 114,
+  "kit": "D",
+  "entry": "C191",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   234
+  ]
+ },
+ {
+  "n": 115,
+  "kit": "D",
+  "entry": "C198+C214+C223+C225",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   243
+  ]
+ },
+ {
+  "n": 116,
+  "kit": "D",
+  "entry": "C198",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   247
+  ]
+ },
+ {
+  "n": 117,
+  "kit": "D",
+  "entry": "C185",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   255
+  ]
+ },
+ {
+  "n": 118,
+  "kit": "D",
+  "entry": "C182",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   264
+  ]
+ },
+ {
+  "n": 119,
+  "kit": "D",
+  "entry": "C182",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   264
+  ]
+ },
+ {
+  "n": 120,
+  "kit": "D",
+  "entry": "C182+C214+C223+C225",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   265
+  ]
+ },
+ {
+  "n": 121,
+  "kit": "D",
+  "entry": "C185",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   279
+  ]
+ },
+ {
+  "n": 122,
+  "kit": "D",
+  "entry": "C198",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   279
+  ]
+ },
+ {
+  "n": 123,
+  "kit": "D",
+  "entry": "C206",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   265
+  ]
+ },
+ {
+  "n": 124,
+  "kit": "D",
+  "entry": "C202+C220",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   273
+  ]
+ },
+ {
+  "n": 125,
+  "kit": "D",
+  "entry": "C202",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   286
+  ]
+ },
+ {
+  "n": 126,
+  "kit": "D",
+  "entry": "C210",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   18
+  ]
+ },
+ {
+  "n": 127,
+  "kit": "D",
+  "entry": "C190",
+  "file": "config/showcase.json",
+  "lines_before": [
+   46
+  ]
+ },
+ {
+  "n": 128,
+  "kit": "D",
+  "entry": "C186",
+  "file": "config/showcase.json",
+  "lines_before": [
+   1443
+  ]
+ },
+ {
+  "n": 129,
+  "kit": "D",
+  "entry": "C187",
+  "file": "config/showcase.json",
+  "lines_before": [
+   1301
+  ]
+ },
+ {
+  "n": 130,
+  "kit": "D",
+  "entry": "C190",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   5
+  ]
+ },
+ {
+  "n": 131,
+  "kit": "D",
+  "entry": "C190",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   5
+  ]
+ },
+ {
+  "n": 132,
+  "kit": "D",
+  "entry": "C190",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   5
+  ]
+ },
+ {
+  "n": 134,
+  "kit": "D",
+  "entry": "C187",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   9
+  ]
+ },
+ {
+  "n": 135,
+  "kit": "D",
+  "entry": "C190+C220",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   11
+  ]
+ },
+ {
+  "n": 136,
+  "kit": "D",
+  "entry": "C182",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   12
+  ]
+ },
+ {
+  "n": 137,
+  "kit": "D",
+  "entry": "C183",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   13
+  ]
+ },
+ {
+  "n": 138,
+  "kit": "D",
+  "entry": "C188",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   14
+  ]
+ },
+ {
+  "n": 139,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   15
+  ]
+ },
+ {
+  "n": 140,
+  "kit": "D",
+  "entry": "C188",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   28
+  ]
+ },
+ {
+  "n": 141,
+  "kit": "D",
+  "entry": "C188",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   29
+  ]
+ },
+ {
+  "n": 142,
+  "kit": "D",
+  "entry": "C188",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   31
+  ]
+ },
+ {
+  "n": 143,
+  "kit": "D",
+  "entry": "C188",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   32
+  ]
+ },
+ {
+  "n": 144,
+  "kit": "D",
+  "entry": "C188",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   33
+  ]
+ },
+ {
+  "n": 146,
+  "kit": "D",
+  "entry": "C188",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   34
+  ]
+ },
+ {
+  "n": 147,
+  "kit": "D",
+  "entry": "C188",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   42
+  ]
+ },
+ {
+  "n": 148,
+  "kit": "D",
+  "entry": "C188",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   43
+  ]
+ },
+ {
+  "n": 149,
+  "kit": "D",
+  "entry": "C183",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   45
+  ]
+ },
+ {
+  "n": 150,
+  "kit": "D",
+  "entry": "C182",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   46
+  ]
+ },
+ {
+  "n": 151,
+  "kit": "D",
+  "entry": "C188+C213+C215+C222",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   47
+  ]
+ },
+ {
+  "n": 152,
+  "kit": "D",
+  "entry": "C185",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   57
+  ]
+ },
+ {
+  "n": 153,
+  "kit": "D",
+  "entry": "C185",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   60
+  ]
+ },
+ {
+  "n": 154,
+  "kit": "D",
+  "entry": "C188",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   62
+  ]
+ },
+ {
+  "n": 155,
+  "kit": "D",
+  "entry": "C183",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   72
+  ]
+ },
+ {
+  "n": 156,
+  "kit": "D",
+  "entry": "C190",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   76
+  ]
+ },
+ {
+  "n": 157,
+  "kit": "D",
+  "entry": "C185",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   81
+  ]
+ },
+ {
+  "n": 158,
+  "kit": "D",
+  "entry": "C184",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   84
+  ]
+ },
+ {
+  "n": 159,
+  "kit": "D",
+  "entry": "C183",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   96
+  ]
+ },
+ {
+  "n": 160,
+  "kit": "D",
+  "entry": "C182",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   122
+  ]
+ },
+ {
+  "n": 161,
+  "kit": "D",
+  "entry": "C183",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   124
+  ]
+ },
+ {
+  "n": 163,
+  "kit": "D",
+  "entry": "C184+C216+C220+C224",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   138
+  ]
+ },
+ {
+  "n": 164,
+  "kit": "D",
+  "entry": "C188",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   178
+  ]
+ },
+ {
+  "n": 166,
+  "kit": "D",
+  "entry": "C187",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   180
+  ]
+ },
+ {
+  "n": 167,
+  "kit": "D",
+  "entry": "C189+C213",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   197
+  ]
+ },
+ {
+  "n": 169,
+  "kit": "D",
+  "entry": "C190",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   199
+  ]
+ },
+ {
+  "n": 170,
+  "kit": "D",
+  "entry": "C188",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   200
+  ]
+ },
+ {
+  "n": 171,
+  "kit": "D",
+  "entry": "C188",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   207
+  ]
+ },
+ {
+  "n": 172,
+  "kit": "D",
+  "entry": "C188",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   208
+  ]
+ },
+ {
+  "n": 173,
+  "kit": "D",
+  "entry": "C185",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   212
+  ]
+ },
+ {
+  "n": 174,
+  "kit": "D",
+  "entry": "C185",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   213
+  ]
+ },
+ {
+  "n": 175,
+  "kit": "D",
+  "entry": "C190",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   7
+  ]
+ },
+ {
+  "n": 176,
+  "kit": "D",
+  "entry": "C185",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   10
+  ]
+ },
+ {
+  "n": 177,
+  "kit": "D",
+  "entry": "C188+C215+C221",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   24
+  ]
+ },
+ {
+  "n": 178,
+  "kit": "D",
+  "entry": "C187",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   42
+  ]
+ },
+ {
+  "n": 179,
+  "kit": "D",
+  "entry": "C185+C219",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   44
+  ]
+ },
+ {
+  "n": 180,
+  "kit": "D",
+  "entry": "C185",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   47
+  ]
+ },
+ {
+  "n": 181,
+  "kit": "D",
+  "entry": "C194",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   80
+  ]
+ },
+ {
+  "n": 182,
+  "kit": "D",
+  "entry": "C183",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   85
+  ]
+ },
+ {
+  "n": 183,
+  "kit": "D",
+  "entry": "C184",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   86
+  ]
+ },
+ {
+  "n": 184,
+  "kit": "D",
+  "entry": "C187",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   88
+  ]
+ },
+ {
+  "n": 185,
+  "kit": "D",
+  "entry": "C194",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   144
+  ]
+ },
+ {
+  "n": 186,
+  "kit": "D",
+  "entry": "C194+C215+C221+C222+C224+C225",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   150
+  ]
+ },
+ {
+  "n": 187,
+  "kit": "D",
+  "entry": "C190",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   225
+  ]
+ },
+ {
+  "n": 188,
+  "kit": "D",
+  "entry": "C190+C213",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   229
+  ]
+ },
+ {
+  "n": 189,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   259
+  ]
+ },
+ {
+  "n": 190,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   259
+  ]
+ },
+ {
+  "n": 191,
+  "kit": "D",
+  "entry": "C190+C213",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   284
+  ]
+ },
+ {
+  "n": 192,
+  "kit": "D",
+  "entry": "C188",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   303
+  ]
+ },
+ {
+  "n": 193,
+  "kit": "D",
+  "entry": "C185",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   309
+  ]
+ },
+ {
+  "n": 194,
+  "kit": "D",
+  "entry": "C183",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   312
+  ]
+ },
+ {
+  "n": 196,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   322
+  ]
+ },
+ {
+  "n": 197,
+  "kit": "D",
+  "entry": "C182+C213",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   323
+  ]
+ },
+ {
+  "n": 198,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/00-README.md",
+  "lines_before": [
+   38
+  ]
+ },
+ {
+  "n": 199,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/00-README.md",
+  "lines_before": [
+   39
+  ]
+ },
+ {
+  "n": 200,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/00-README.md",
+  "lines_before": [
+   48
+  ]
+ },
+ {
+  "n": 201,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/00-README.md",
+  "lines_before": [
+   49
+  ]
+ },
+ {
+  "n": 202,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/00-README.md",
+  "lines_before": [
+   50
+  ]
+ },
+ {
+  "n": 203,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/00-README.md",
+  "lines_before": [
+   71
+  ]
+ },
+ {
+  "n": 204,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/00-README.md",
+  "lines_before": [
+   72
+  ]
+ },
+ {
+  "n": 205,
+  "kit": "D",
+  "entry": "C185",
+  "file": "kit/00-README.md",
+  "lines_before": [
+   95
+  ]
+ },
+ {
+  "n": 206,
+  "kit": "D",
+  "entry": "C183",
+  "file": "kit/00-README.md",
+  "lines_before": [
+   97
+  ]
+ },
+ {
+  "n": 207,
+  "kit": "D",
+  "entry": "C184+C216+C224",
+  "file": "kit/00-README.md",
+  "lines_before": [
+   98
+  ]
+ },
+ {
+  "n": 208,
+  "kit": "D",
+  "entry": "C183+C221",
+  "file": "kit/addenda/README.md",
+  "lines_before": [
+   10
+  ]
+ },
+ {
+  "n": 209,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/addenda/README.md",
+  "lines_before": [
+   14
+  ]
+ },
+ {
+  "n": 210,
+  "kit": "D",
+  "entry": "C206",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   178
+  ]
+ },
+ {
+  "n": 211,
+  "kit": "D",
+  "entry": "C208",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   132
+  ]
+ },
+ {
+  "n": 212,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/04-LOOK.md",
+  "lines_before": [
+   18
+  ]
+ },
+ {
+  "n": 213,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/04-LOOK.md",
+  "lines_before": [
+   18
+  ]
+ },
+ {
+  "n": 214,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/04-LOOK.md",
+  "lines_before": [
+   19
+  ]
+ },
+ {
+  "n": 215,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/04-LOOK.md",
+  "lines_before": [
+   20
+  ]
+ },
+ {
+  "n": 216,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/04-LOOK.md",
+  "lines_before": [
+   27
+  ]
+ },
+ {
+  "n": 217,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/04-LOOK.md",
+  "lines_before": [
+   47
+  ]
+ },
+ {
+  "n": 219,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/04-LOOK.md",
+  "lines_before": [
+   50
+  ]
+ },
+ {
+  "n": 220,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/04-LOOK.md",
+  "lines_before": [
+   51
+  ]
+ },
+ {
+  "n": 221,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/04-LOOK.md",
+  "lines_before": [
+   58
+  ]
+ },
+ {
+  "n": 222,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/04-LOOK.md",
+  "lines_before": [
+   119
+  ]
+ },
+ {
+  "n": 223,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   7
+  ]
+ },
+ {
+  "n": 224,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   13
+  ]
+ },
+ {
+  "n": 225,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   15
+  ]
+ },
+ {
+  "n": 226,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   17
+  ]
+ },
+ {
+  "n": 227,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   20
+  ]
+ },
+ {
+  "n": 228,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   21
+  ]
+ },
+ {
+  "n": 229,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   21
+  ]
+ },
+ {
+  "n": 230,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   23
+  ]
+ },
+ {
+  "n": 231,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   25
+  ]
+ },
+ {
+  "n": 232,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   50
+  ]
+ },
+ {
+  "n": 234,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   44
+  ]
+ },
+ {
+  "n": 235,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   63
+  ]
+ },
+ {
+  "n": 236,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   65
+  ]
+ },
+ {
+  "n": 237,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   67
+  ]
+ },
+ {
+  "n": 238,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   71
+  ]
+ },
+ {
+  "n": 239,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   74
+  ]
+ },
+ {
+  "n": 240,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   80
+  ]
+ },
+ {
+  "n": 241,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   111
+  ]
+ },
+ {
+  "n": 242,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   122
+  ]
+ },
+ {
+  "n": 243,
+  "kit": "D",
+  "entry": "C187",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   129
+  ]
+ },
+ {
+  "n": 244,
+  "kit": "D",
+  "entry": "C191",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   130
+  ]
+ },
+ {
+  "n": 245,
+  "kit": "D",
+  "entry": "C187",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   141
+  ]
+ },
+ {
+  "n": 246,
+  "kit": "D",
+  "entry": "C185",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   142
+  ]
+ },
+ {
+  "n": 247,
+  "kit": "D",
+  "entry": "C187",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   156
+  ]
+ },
+ {
+  "n": 248,
+  "kit": "D",
+  "entry": "C187",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   167
+  ]
+ },
+ {
+  "n": 249,
+  "kit": "D",
+  "entry": "C187",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   194
+  ]
+ },
+ {
+  "n": 250,
+  "kit": "D",
+  "entry": "C187",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   195
+  ]
+ },
+ {
+  "n": 251,
+  "kit": "D",
+  "entry": "C205",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   146
+  ]
+ },
+ {
+  "n": 252,
+  "kit": "D",
+  "entry": "C205",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   129
+  ]
+ },
+ {
+  "n": 253,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/03-METHOD.md",
+  "lines_before": [
+   54
+  ]
+ },
+ {
+  "n": 254,
+  "kit": "D",
+  "entry": "C183",
+  "file": "kit/03-METHOD.md",
+  "lines_before": [
+   302
+  ]
+ },
+ {
+  "n": 255,
+  "kit": "D",
+  "entry": "C186",
+  "file": "kit/03-METHOD.md",
+  "lines_before": [
+   302
+  ]
+ },
+ {
+  "n": 256,
+  "kit": "D",
+  "entry": "C187",
+  "file": "kit/03-METHOD.md",
+  "lines_before": [
+   303
+  ]
+ },
+ {
+  "n": 257,
+  "kit": "D",
+  "entry": "C187",
+  "file": "kit/03-METHOD.md",
+  "lines_before": [
+   305
+  ]
+ },
+ {
+  "n": 258,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   23
+  ]
+ },
+ {
+  "n": 259,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   37
+  ]
+ },
+ {
+  "n": 260,
+  "kit": "D",
+  "entry": "C185",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   43
+  ]
+ },
+ {
+  "n": 261,
+  "kit": "D",
+  "entry": "C185",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   93
+  ]
+ },
+ {
+  "n": 262,
+  "kit": "D",
+  "entry": "C185",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   95
+  ]
+ },
+ {
+  "n": 263,
+  "kit": "D",
+  "entry": "C185",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   103
+  ]
+ },
+ {
+  "n": 264,
+  "kit": "D",
+  "entry": "C187",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   105
+  ]
+ },
+ {
+  "n": 265,
+  "kit": "D",
+  "entry": "C183",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   109
+  ]
+ },
+ {
+  "n": 266,
+  "kit": "D",
+  "entry": "C186",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   110
+  ]
+ },
+ {
+  "n": 267,
+  "kit": "D",
+  "entry": "C184+C224",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   112
+  ]
+ },
+ {
+  "n": 268,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   122
+  ]
+ },
+ {
+  "n": 269,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   232
+  ]
+ },
+ {
+  "n": 270,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   234
+  ]
+ },
+ {
+  "n": 271,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   239
+  ]
+ },
+ {
+  "n": 272,
+  "kit": "D",
+  "entry": "C182",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   321
+  ]
+ },
+ {
+  "n": 274,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   329
+  ]
+ },
+ {
+  "n": 275,
+  "kit": "D",
+  "entry": "C190",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   337
+  ]
+ },
+ {
+  "n": 276,
+  "kit": "D",
+  "entry": "C183",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   342
+  ]
+ },
+ {
+  "n": 277,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/09-QA-GAUNTLET.md",
+  "lines_before": [
+   56
+  ]
+ },
+ {
+  "n": 278,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/09-QA-GAUNTLET.md",
+  "lines_before": [
+   67
+  ]
+ },
+ {
+  "n": 279,
+  "kit": "D",
+  "entry": "C182",
+  "file": "kit/09-QA-GAUNTLET.md",
+  "lines_before": [
+   77
+  ]
+ },
+ {
+  "n": 280,
+  "kit": "D",
+  "entry": "C187",
+  "file": "kit/09-QA-GAUNTLET.md",
+  "lines_before": [
+   84
+  ]
+ },
+ {
+  "n": 281,
+  "kit": "D",
+  "entry": "C184",
+  "file": "kit/09-QA-GAUNTLET.md",
+  "lines_before": [
+   93
+  ]
+ },
+ {
+  "n": 282,
+  "kit": "D",
+  "entry": "C187",
+  "file": "kit/09-QA-GAUNTLET.md",
+  "lines_before": [
+   93
+  ]
+ },
+ {
+  "n": 283,
+  "kit": "D",
+  "entry": "C186",
+  "file": "kit/09-QA-GAUNTLET.md",
+  "lines_before": [
+   96
+  ]
+ },
+ {
+  "n": 284,
+  "kit": "D",
+  "entry": "C187",
+  "file": "kit/09-QA-GAUNTLET.md",
+  "lines_before": [
+   112
+  ]
+ },
+ {
+  "n": 285,
+  "kit": "D",
+  "entry": "C182",
+  "file": "kit/09-QA-GAUNTLET.md",
+  "lines_before": [
+   133
+  ]
+ },
+ {
+  "n": 286,
+  "kit": "D",
+  "entry": "C192",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   5
+  ]
+ },
+ {
+  "n": 287,
+  "kit": "D",
+  "entry": "C192",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   12
+  ]
+ },
+ {
+  "n": 288,
+  "kit": "D",
+  "entry": "C187",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   66
+  ]
+ },
+ {
+  "n": 289,
+  "kit": "D",
+  "entry": "C184",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   71
+  ]
+ },
+ {
+  "n": 290,
+  "kit": "D",
+  "entry": "C184+C224",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   76
+  ]
+ },
+ {
+  "n": 291,
+  "kit": "D",
+  "entry": "C187",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   77
+  ]
+ },
+ {
+  "n": 292,
+  "kit": "D",
+  "entry": "C187",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   78
+  ]
+ },
+ {
+  "n": 293,
+  "kit": "D",
+  "entry": "C183",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   82
+  ]
+ },
+ {
+  "n": 294,
+  "kit": "D",
+  "entry": "C183",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   83
+  ]
+ },
+ {
+  "n": 295,
+  "kit": "D",
+  "entry": "C184",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   84
+  ]
+ },
+ {
+  "n": 296,
+  "kit": "D",
+  "entry": "C183",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   85
+  ]
+ },
+ {
+  "n": 297,
+  "kit": "D",
+  "entry": "C183",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   86
+  ]
+ },
+ {
+  "n": 298,
+  "kit": "D",
+  "entry": "C183",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   86
+  ]
+ },
+ {
+  "n": 299,
+  "kit": "D",
+  "entry": "C183",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   87
+  ]
+ },
+ {
+  "n": 300,
+  "kit": "D",
+  "entry": "C184+C221",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   88
+  ]
+ },
+ {
+  "n": 301,
+  "kit": "D",
+  "entry": "C184",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   89
+  ]
+ },
+ {
+  "n": 302,
+  "kit": "D",
+  "entry": "C184+C224",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   93
+  ]
+ },
+ {
+  "n": 303,
+  "kit": "D",
+  "entry": "C184",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   94
+  ]
+ },
+ {
+  "n": 304,
+  "kit": "D",
+  "entry": "C184",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   95
+  ]
+ },
+ {
+  "n": 305,
+  "kit": "D",
+  "entry": "C184",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   96
+  ]
+ },
+ {
+  "n": 306,
+  "kit": "D",
+  "entry": "C184",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   98
+  ]
+ },
+ {
+  "n": 308,
+  "kit": "D",
+  "entry": "C184",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   101
+  ]
+ },
+ {
+  "n": 309,
+  "kit": "D",
+  "entry": "C184",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   103
+  ]
+ },
+ {
+  "n": 310,
+  "kit": "D",
+  "entry": "C186",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   103
+  ]
+ },
+ {
+  "n": 311,
+  "kit": "D",
+  "entry": "C185+C217+C219",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   105
+  ]
+ },
+ {
+  "n": 312,
+  "kit": "D",
+  "entry": "C184",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   106
+  ]
+ },
+ {
+  "n": 313,
+  "kit": "D",
+  "entry": "C184+C216",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   107
+  ]
+ },
+ {
+  "n": 314,
+  "kit": "D",
+  "entry": "C183",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   112
+  ]
+ },
+ {
+  "n": 315,
+  "kit": "D",
+  "entry": "C184",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   114
+  ]
+ },
+ {
+  "n": 316,
+  "kit": "D",
+  "entry": "C187",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   117
+  ]
+ },
+ {
+  "n": 317,
+  "kit": "D",
+  "entry": "C185",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   119
+  ]
+ },
+ {
+  "n": 318,
+  "kit": "D",
+  "entry": "C185",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   124
+  ]
+ },
+ {
+  "n": 319,
+  "kit": "D",
+  "entry": "C187",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   131
+  ]
+ },
+ {
+  "n": 320,
+  "kit": "D",
+  "entry": "C187",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   141
+  ]
+ },
+ {
+  "n": 321,
+  "kit": "D",
+  "entry": "C185",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   207
+  ]
+ },
+ {
+  "n": 322,
+  "kit": "D",
+  "entry": "C185",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   210
+  ]
+ },
+ {
+  "n": 323,
+  "kit": "D",
+  "entry": "C185",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   212
+  ]
+ },
+ {
+  "n": 324,
+  "kit": "D",
+  "entry": "C183",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   215
+  ]
+ },
+ {
+  "n": 326,
+  "kit": "D",
+  "entry": "C187+C218",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   215
+  ]
+ },
+ {
+  "n": 327,
+  "kit": "D",
+  "entry": "C197+C215",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   112
+  ]
+ },
+ {
+  "n": 328,
+  "kit": "D",
+  "entry": "C201",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   141
+  ]
+ },
+ {
+  "n": 329,
+  "kit": "D",
+  "entry": "C203",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   107
+  ]
+ },
+ {
+  "n": 330,
+  "kit": "D",
+  "entry": "C204",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   88
+  ]
+ },
+ {
+  "n": 331,
+  "kit": "D",
+  "entry": "C204",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   106
+  ]
+ },
+ {
+  "n": 332,
+  "kit": "D",
+  "entry": "C204",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   104
+  ]
+ },
+ {
+  "n": 333,
+  "kit": "D",
+  "entry": "C204",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   223
+  ]
+ },
+ {
+  "n": 334,
+  "kit": "D",
+  "entry": "C206+C220",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   229
+  ]
+ },
+ {
+  "n": 335,
+  "kit": "D",
+  "entry": "C211",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   119,
+   212
+  ]
+ },
+ {
+  "n": 336,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   7
+  ]
+ },
+ {
+  "n": 338,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   7
+  ]
+ },
+ {
+  "n": 339,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   7
+  ]
+ },
+ {
+  "n": 340,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   7
+  ]
+ },
+ {
+  "n": 342,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   7,
+   514
+  ]
+ },
+ {
+  "n": 343,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   351
+  ]
+ },
+ {
+  "n": 344,
+  "kit": "D",
+  "entry": "C183",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   391
+  ]
+ },
+ {
+  "n": 345,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   400
+  ]
+ },
+ {
+  "n": 360,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   409
+  ]
+ },
+ {
+  "n": 361,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   402
+  ]
+ },
+ {
+  "n": 362,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   403
+  ]
+ },
+ {
+  "n": 363,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   404
+  ]
+ },
+ {
+  "n": 364,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   405
+  ]
+ },
+ {
+  "n": 365,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   406
+  ]
+ },
+ {
+  "n": 366,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   407
+  ]
+ },
+ {
+  "n": 367,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   408
+  ]
+ },
+ {
+  "n": 368,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   410
+  ]
+ },
+ {
+  "n": 369,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   411
+  ]
+ },
+ {
+  "n": 370,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   412
+  ]
+ },
+ {
+  "n": 371,
+  "kit": "D",
+  "entry": "C189",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   413
+  ]
+ },
+ {
+  "n": 378,
+  "kit": "D",
+  "entry": "C195",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   7
+  ]
+ },
+ {
+  "n": 385,
+  "kit": "D",
+  "entry": "C214",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   241
+  ]
+ },
+ {
+  "n": 394,
+  "kit": "D",
+  "entry": "C216",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   107
+  ]
+ },
+ {
+  "n": 399,
+  "kit": "D",
+  "entry": "C217",
+  "file": "kit/12-SOUND.md",
+  "lines_before": [
+   89
+  ]
+ },
+ {
+  "n": 405,
+  "kit": "D",
+  "entry": "C220",
+  "file": "AGENTS.md",
+  "lines_before": [
+   155
+  ]
+ },
+ {
+  "n": 407,
+  "kit": "D",
+  "entry": "C220",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   11
+  ]
+ },
+ {
+  "n": 410,
+  "kit": "D",
+  "entry": "C220",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   247
+  ]
+ },
+ {
+  "n": 417,
+  "kit": "D",
+  "entry": "C221",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   11
+  ]
+ },
+ {
+  "n": 419,
+  "kit": "D",
+  "entry": "C221",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   21
+  ]
+ },
+ {
+  "n": 428,
+  "kit": "D",
+  "entry": "C223+C225",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   215
+  ]
+ },
+ {
+  "n": 430,
+  "kit": "D",
+  "entry": "C223",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   265
+  ]
+ },
+ {
+  "n": 433,
+  "kit": "D",
+  "entry": "C223+C225",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   94
+  ]
+ },
+ {
+  "n": 435,
+  "kit": "D",
+  "entry": "C224",
+  "file": "kit/09-QA-GAUNTLET.md",
+  "lines_before": [
+   113
+  ]
+ },
+ {
+  "n": 437,
+  "kit": "D",
+  "entry": "C224",
+  "file": "kit/09-QA-GAUNTLET.md",
+  "lines_before": [
+   114
+  ]
+ },
+ {
+  "n": 439,
+  "kit": "D",
+  "entry": "C224",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   273
+  ]
+ },
+ {
+  "n": 441,
+  "kit": "D",
+  "entry": "C224",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   15
+  ]
+ }
+]

@@ -47,6 +47,8 @@ Kind of project (both): interactive 3D piece that also gets a film. This kit is 
 
 ## 3. What is Brandon's and still open
 
+Changed by the ninth round (Dec 2, 2026, written here at 12:19 PM MT), and the entries win over everything else in this section (`CONTRACT-CHANGES.md`, C181 to C194): Brandon answered on Dec 2, 2026, and all six slots are filled. `hold.liftedWords`, `quality.hours` (36) with `quality.pickedOn`, `film.finalResolution` ("4K only") with the new `film.finalResolutionWords`, `review.words` and `keysPendingWords` hold his words and what they answer; `elevenlabs.cap` is 3000, the first cap, for the sound test, with `elevenlabs.capWords`, and the full cap is in the new `elevenlabs.capAfterSoundTest` (15000). No slot marker is left in either kit: the search finds nothing. Six keys, not five, change only by the manager's addendum once a build has started; the sixth is `elevenlabs.soundTest.approvedWords`. The table and the paragraphs below are kept as the record of how the slots stood while the kits were drafts.
+
 These stay as slots, so that `rg -n "<FILL" AGENTS.md kit/ config/` lists exactly what is his. Each slot is written once in `config/showcase.json` and once in the opener of `kit/10-KICKOFF.md` where the opener has that field (and `quality.hours` once more in `kit/CLOCK.json`, as the template has it). Every other file names the config key and never repeats the slot.
 
 | Slot | Config key | Slot text |
@@ -74,7 +76,7 @@ Not slots, asked during the build:
 
 ## 4. Brandon's words (quote only these, exactly, with the date)
 
-All Dec 1, 2026, Mountain Time. Typing and voice-typing slips are his; keep them, and add a plain reading in the kit's own words where a slip hides the meaning.
+Dec 1, 2026, Mountain Time, except the list headed "Dec 2, 2026" below. Typing and voice-typing slips are his; keep them, and add a plain reading in the kit's own words where a slip hides the meaning.
 
 General (both projects):
 
@@ -115,6 +117,33 @@ Desert only:
 - 3:23 PM, the scorpion: "I think it should be like a single giant scorpion or something maybe two of them throughout that would be kind of cool hit it with the Prybar"
 - 3:57 PM, after Look Round 1: "on the ground. You can see the dust. I think that looks really good, but on E the gold on the actual statues really pops. It looks great. I think the pillars also look better on E."
 - 4:34 PM, his look pick (Round 2, pictures 1A and 1B): "For the Desert to my favorites are 1 AM one B I really can't tell the difference between them. Everything else looks great as well." (voice-typed; read as: my favorites are 1A and 1B. The manager took 1B as the single target on Dec 1, 2026, because he could not tell them apart.)
+
+Dec 2, 2026 (both projects; added in the ninth round, at 12:19 PM MT, before any kit file used them). His message of 10:42 AM MT has three paragraphs; each is quoted whole or not at all. His message of 10:50 AM MT is one paragraph and is quoted whole or not at all:
+
+- 10:42 AM, the first paragraph, on brackets: "For the sound on 11 labs, don't forget on model v4 were able to put brackets and explain the sounds like [this]" (Voice-typed; read as: on ElevenLabs' v4 model a sound can be described in square brackets.)
+- 10:42 AM, the second paragraph, on the budget and the sound test: "I think I'm OK with a 15,000 budget each. But I think we need to have a sound test upfront probably wants the first like a couple thousand tokens are spent. They can put together videos of the sound effects and I can listen to them before proving more budget spend so I think we need like a beginning cap of like two or 3000 and then once that sounds good and as approved then they get access to the full 15,000 to finish the project." (Voice-typed; read as: 15,000 credits for each project; a sound test first, inside a first cap of about 2,000 or 3,000 credits; the test comes to him as videos he can listen to; nothing more is spent until he has approved it; then the build may use the full 15,000.)
+- 10:42 AM, the third paragraph, on the idle chats: "I noticed that the chats aren't actually working? Is that because you're still riding the plan?" (Voice-typed; read as: he asks whether the project chats are idle because the manager is still writing the plan.)
+- 10:50 AM, in answer to the manager's reply of about 10:47 AM: "Awesome, yeah everything you just said sounds great to me. Let's get the models to work on this as soon as you're done with the plan." (Read as: yes to what the manager's reply said; the builds are to begin as soon as the plan is done.)
+- The one part of a paragraph that may be printed apart, and only in a file that also prints the second paragraph whole: "a beginning cap of like two or 3000". He named no single number for the first cap; 3,000 is the manager's recommendation inside those words, and is never called his number.
+
+His words of Dec 1, 11:51 PM, above, stay as they are read there. What changed on Dec 2 is in the config: `hold.liftedWords`, `hold.exchange`, `keysPendingWords`.
+
+## 4b. The manager's own words to Brandon, Dec 2, 2026 (never his; printed only word for word, and only straight after the words `the manager's own words: `)
+
+The opening of the manager's reply of about 10:47 AM MT, kept word for word (read back from the chat's own history on Dec 2, 2026, 12:07 PM MT). Past its opening the reply is not kept word for word: a kit file gives the rest only as the manager's own account, and says that it is an account.
+
+- M1: "Yes, that is the reason. The two project chats finished their part last night (pictures and maps) and have nothing to build from until the plan is final. The plans are written as drafts here and were checked through the night. They stay drafts under your hold from yesterday, and each build starts on your word."
+- M2: "What is left before the builds can start, all yours:"
+- M3: "The two final picture sets from last night."
+
+The manager's read-back, sent to him between 10:50 and 10:53 AM MT, four lines, kept word for word:
+
+- R1: "Pictures: both final sets are approved and become the targets."
+- R2: "36 hours of quality time each, one 4K film each, three review stops each."
+- R3: "Sound: 15,000 credits each, with a first cap of 3,000 each for the sound test and the rest after you approve it."
+- R4: "Your hold on the final plans is lifted."
+
+He has not answered the read-back. Silence is not his yes: nothing in a kit rests on the read-back alone. What it settles beyond his own words is named in the opener he pastes, and his paste is his word for it.
 
 ## 5. What Brandon receives (both projects; `<Project>` is the full name)
 

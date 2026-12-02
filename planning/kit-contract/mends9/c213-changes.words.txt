@@ -1,0 +1,954 @@
+
+=== S AGENTS.md line 21
+  ...credit ledger, and the repo and the private sound repo (`elevenlabs.sourceRepo`), each at its final commit. Where there is no private sound repo, because the 
+  [-] cap held no number 
+  [+] opener he pasted did not name it 
+  or the repo could not be made, the list of what he receives says so in one line....
+
+=== S AGENTS.md line 60
+  ...once, because they only ever lower a spend: where the opener's ElevenLabs line names a smaller number than `elevenlabs.cap`, or no number, no paid call 
+  [-] takes the running total past the opener's number (none 
+  [+] 
+  is made until the manager's addendum, which, where the line names a number, sets the cap to it and with it the credits kept for ...
+
+=== S AGENTS.md line 60
+  ...they only ever lower a spend: where the opener's ElevenLabs line names a smaller number than `elevenlabs.cap`, or no number, no paid call is made 
+  [-] where it names no number) 
+  [+] 
+  until the manager's addendum, which, where the line names a number, sets the cap to it and with it the credits kept for his notes ...
+
+=== S AGENTS.md line 60
+  ...lower a spend: where the opener's ElevenLabs line names a smaller number than `elevenlabs.cap`, or no number, no paid call is made until the manager's 
+  [-] addendum; 
+  [+] addendum, which, where the line names a number, sets the cap to it and with it the credits kept for his notes and the test list; 
+  and where the sentence on the private sound repo is missing, the repo is not created and no paid call is made until the manager's ...
+
+=== S AGENTS.md line 155
+  ...`review.words` and `keysPendingWords` must hold his words. `elevenlabs.cap` alone may stay unfilled: a cap that is not a number does not fail the start, and 
+  [-] neither does `elevenlabs.heldForNotes`, which is the manager's number, not a slot, and is set with the cap. While either holds no number there is 
+  [+] it means 
+  no call to ElevenLabs of any kind, not even a test [HOUSE-RULES.md rule 17]. `elevenlabs.heldForNotes` is the manager's number and no slot: it is set ...
+
+=== S AGENTS.md line 155
+  ...a cap that is not a number does not fail the start, and it means no call to ElevenLabs of any kind, not even a 
+  [-] test. 
+  [+] test [HOUSE-RULES.md rule 17]. `elevenlabs.heldForNotes` is the manager's number and no slot: it is set with the cap, and while either holds no number no call to ElevenLabs of any kind is made. 
+  If this check fails, build nothing, say what is missing in one `FOR THE MANAGER:` line and end the turn. That is not a stop ...
+
+=== S AGENTS.md line 215
+  ...build time, is ignored by this repo too. Of the sound, this repo keeps text only: `audio/records/`, `audio/LEDGER.csv`, the rows of `ASSETS.md` and the pack 
+  [-] index. 
+  [+] index, `audio/packs.json`. 
+  After each cue the ledger row and the record are committed and pushed here, and the kept files to the private sound repo, before the ...
+
+=== S config/showcase.json line 1353
+  ...models (kit/12-SOUND.md, 5. Spending). Where the ElevenLabs line of the opener he pasted names a smaller number than cap, or no number, no paid call 
+  [-] takes the running total past the opener's number (none 
+  [+] 
+  is made until the manager's addendum, which, where the line names a number, sets cap to it and with it heldForNotes and the test list ...
+
+=== S config/showcase.json line 1353
+  ...5. Spending). Where the ElevenLabs line of the opener he pasted names a smaller number than cap, or no number, no paid call is made 
+  [-] where it names no number) 
+  [+] 
+  until the manager's addendum, which, where the line names a number, sets cap to it and with it heldForNotes and the test list (kit/08-BUILD-ORDER.md, Phase ...
+
+=== S config/showcase.json line 1353
+  ...the ElevenLabs line of the opener he pasted names a smaller number than cap, or no number, no paid call is made until the manager's 
+  [-] addendum 
+  [+] addendum, which, where the line names a number, sets cap to it and with it heldForNotes and the test list 
+  (kit/08-BUILD-ORDER.md, Phase 0). The manager's call (Dec 2, 2026).",...
+
+=== S config/showcase.json line 1478
+  ...two are equally short), so the least is at risk if the price is not the one counted on (the planner's call (Dec 1, 2026)). 
+  [-] 
+  [+] That call is the model test's own clip of that sound on that model and is not bought a second time. 
+  What was charged is compared with statedPrices.soundCreditsPerSecond times the seconds asked for; a difference of less than one credit is the account's rounding...
+
+=== S config/showcase.json line 1478
+  ...of that sound on that model and is not bought a second time. What was charged is compared with statedPrices.soundCreditsPerSecond times the seconds asked for; 
+  [-] 
+  [+] a difference of less than one credit is the account's rounding, is logged, and does not stop the buying; 
+  the first call on the other model is compared the same way. If either differs by one credit or more, buying stops, the whole list ...
+
+=== S config/showcase.json line 1478
+  ...the account's rounding, is logged, and does not stop the buying; the first call on the other model is compared the same way. If either 
+  [-] differs, 
+  [+] differs by one credit or more, 
+  buying stops, the whole list and the sound test are counted again at the charged price and the manager gets the numbers at once; the ...
+
+=== S config/showcase.json line 1550
+  ...2, 2026, 10:42 AM MT, in capWords). Nothing lower is bought while something higher is unmade; a file marked failed does not hold the order. 
+  [-] 
+  [+] One exception: the remakes his notes at Review stop 2 ask for are row 7, and they are bought at once, while rows 2 to 5 still wait. 
+  Row 1 starts when cap and heldForNotes each hold a number in this file and the private sound repo exists (sourceRepo); it is started at ...
+
+=== S config/showcase.json line 1564
+  ...The lead creates it in Phase 0, on the word of the opener's sentence that names it, and clones it at path, which this repo 
+  [-] ignores. 
+  [+] ignores (.gitignore at the root ships with the kit and holds the lines audio/private/ and public/audio/; the lead checks both before the clone). 
+  Where that sentence is missing from the opener he pasted, the repo is not created and no paid call is made until the manager's addendum ...
+
+=== S config/showcase.json line 1564
+  ...packIndex is the pack index: a text file in this repo that names each pack, each sound in it, and that sound's start and length. 
+  [-] 
+  [+] The world's code imports it at build time. 
+  This repo keeps text only: audio/records/, audio/LEDGER.csv, the rows of ASSETS.md and the pack index (packIndex). Full text: kit/12-SOUND.md, 10. Where the sou...
+
+=== S kit/00-README.md line 99
+  ... | The first paid call: the shortest sound of the model test, on `elevenlabs.soundModel` (`elevenlabs.priceTest`). If the price charged differs from the stated 
+  [-] price, 
+  [+] price by a credit or more, 
+  buying stops and the manager gets the numbers at once |...
+
+=== S kit/01-BRIEF.md line 179
+  ...kept sound files are in the private sound repo (`kit/12-SOUND.md`, 10. Where the sound files live). Where there is no private sound repo, because the 
+  [-] cap held no number 
+  [+] opener he pasted did not name it 
+  or the repo could not be made, the list of what he receives says so in one line....
+
+=== S kit/05-ARCHITECTURE.md line 39 (insert, 0 lines out, 1 lines in)
+  [+line] .gitignore             ships with the kit with two lines, audio/private/ and public/audio/; the build adds its own
+
+=== S kit/08-BUILD-ORDER.md line 42
+  ...once, because they only ever lower a spend: where the opener's ElevenLabs line names a smaller number than `elevenlabs.cap`, or no number, no paid call 
+  [-] takes the running total past the opener's number (none 
+  [+] 
+  is made until the manager's addendum, which, where the line names a number, sets the cap to it and with it the credits kept for ...
+
+=== S kit/08-BUILD-ORDER.md line 42
+  ...they only ever lower a spend: where the opener's ElevenLabs line names a smaller number than `elevenlabs.cap`, or no number, no paid call is made 
+  [-] where it names no number) 
+  [+] 
+  until the manager's addendum, which, where the line names a number, sets the cap to it and with it the credits kept for his notes ...
+
+=== S kit/08-BUILD-ORDER.md line 42
+  ...lower a spend: where the opener's ElevenLabs line names a smaller number than `elevenlabs.cap`, or no number, no paid call is made until the manager's 
+  [-] addendum; 
+  [+] addendum, which, where the line names a number, sets the cap to it and with it the credits kept for his notes and the test list; 
+  and where the sentence on the private sound repo is missing, the repo is not created and no paid call is made until the manager's ...
+
+=== S kit/08-BUILD-ORDER.md line 48
+  ...p holds a number now, so both are read in this phase. Then the private sound repo (`elevenlabs.sourceRepo`; `kit/12-SOUND.md`, 10. Where the sound files live). 
+  [-] 
+  [+] It is created whatever `elevenlabs.cap` reads: his music file, the stems and the mixed soundtracks are kept in it too. 
+  The lead creates it, on the word of the opener's sentence that names it (step 1), as a private repo of Brandon's account, clones it ...
+
+=== S kit/08-BUILD-ORDER.md line 48
+  ...(step 1), as a private repo of Brandon's account, clones it at `audio/private/`, which the public repo ignores, and makes a test push to it. 
+  [-] 
+  [+] The ignore file, `.gitignore` at the root of the public repo, ships with the kit and holds the lines `audio/private/` and `public/audio/`. The lead reads it before the clone and, if a line is missing, adds it and commits that first; after the clone, `git status` in the public repo must list nothing under `audio/private/`. 
+  The lead then tests whether a helper can clone it and push to it. No paid call is made until the private sound repo exists ...
+
+=== S kit/08-BUILD-ORDER.md line 107
+  ...Review stop: yes, stop 2, when row 1 of `elevenlabs.order` ends. It holds 
+  [-] only 
+  [+] 
+  further paid ElevenLabs calls and never the gate of this phase. While rows 2 to 5 of `elevenlabs.order` wait for his approval, the final render ...
+
+=== S kit/08-BUILD-ORDER.md line 107
+  ...Review stop: yes, stop 2, when row 1 of `elevenlabs.order` ends. It holds further paid ElevenLabs 
+  [-] calls, 
+  [+] calls 
+  and never the gate of this phase. While rows 2 to 5 of `elevenlabs.order` wait for his approval, the final render and `BUILD COMPLETE` wait ...
+
+=== S kit/08-BUILD-ORDER.md line 107
+  ...Review stop: yes, stop 2, when row 1 of `elevenlabs.order` ends. It holds further paid ElevenLabs calls and never the gate of this 
+  [-] phase.
+  [+] phase. While rows 2 to 5 of `elevenlabs.order` wait for his approval, the final render and `BUILD COMPLETE` wait for them (The three review stops, below).
+  ...
+
+=== S kit/08-BUILD-ORDER.md line 243
+  ...A stop's line under Status in `kit/PROGRESS.md` reads `not reached` until its block is delivered, `waiting` from then on, and `approved` once his words are 
+  [-] logged.
+  [+] logged. A stop that is delivered again reads `waiting` again from that delivery, until his words on it are logged. The line of Review stop 2 reads `approved` only once the manager's addendum has put his words in `elevenlabs.soundTest.approvedWords`: between his words and the addendum it stays `waiting`, and his words stand under "Notes from Brandon" (the manager's call, Dec 2, 2026).
+  ...
+
+=== S kit/08-BUILD-ORDER.md line 245
+  ...and stop 3 is delivered again, with a new whole-film preview, once they are bought and placed. The final render and `BUILD COMPLETE` wait for 
+  [-] them.
+  [+] them, and for his answer to that delivery: an approval he gave to the earlier one stands for what it showed, and the new delivery asks the same one thing of the film with its sound (the manager's call, Dec 2, 2026).
+  ...
+
+=== S kit/08-BUILD-ORDER.md line 247
+  ...before the final render (the render host), and the prompt text if it is still missing (it holds the With Prompt cut, and so `BUILD 
+  [-] COMPLETE`).
+  [+] COMPLETE`; no other work waits for it).
+  ...
+
+=== S kit/08-BUILD-ORDER.md line 265
+  ...cut is re-timed to its bars; his answer on the render host is in; no row of `elevenlabs.order` waits for his approval of the sound 
+  [-] test. 
+  [+] test; and, where he has approved it, rows 2 to 5 have ended, each file of them kept and placed or logged as unmade with its reason, and the whole-film preview he approved at Review stop 3 carried them (The three review stops, How they run). 
+  Nothing unchanged is rendered again: a chunk whose key has not changed is reused, and the render log names the chunks reused and the chunks ...
+
+=== S kit/08-BUILD-ORDER.md line 273
+  ...te sound repo (`elevenlabs.sourceRepo`), each at its final commit (`kit/01-BRIEF.md`, What Brandon receives). Where there is no private sound repo, because the 
+  [-] cap held no number 
+  [+] opener he pasted did not name it 
+  or the repo could not be made, the list says so in one line....
+
+=== S kit/10-KICKOFF.md line 11
+  ...no longer says draft, and it does not sit under `planning/kit-draft/`. A kit that says draft, or that sits there, is never started. Two places 
+  [-] 
+  [+] would 
+  say it: the first lines of this file, and the "Build:" line under Status in `kit/PROGRESS.md`. The manager rewrote both on Dec 2, 2026, when ...
+
+=== S kit/10-KICKOFF.md line 11
+  ...lines of this file, and the "Build:" line under Status in `kit/PROGRESS.md`. The manager rewrote both on Dec 2, 2026, when the kit was made 
+  [-] final.
+  [+] final, and neither says draft now.
+  ...
+
+=== S kit/10-KICKOFF.md line 48
+  ...| Notes | Three of its sentences are new. 
+  [-] Two carry 
+  [+] The first says 
+  what your words of Dec 2, 2026 settled: the hold on the final plan is lifted (`hold.liftedWords`). The second says that the final picture set ...
+
+=== S kit/10-KICKOFF.md line 48
+  ...Three of its sentences are new. The first says what your words of Dec 2, 2026 settled: the hold on the final plan is lifted 
+  [-] (`hold.liftedWords`), and 
+  [+] (`hold.liftedWords`). The second says that 
+  the final picture set is approved, with its pictures as the targets (`keysPendingWords`): you have not said that in words of your own. The manager's ...
+
+=== S kit/10-KICKOFF.md line 48
+  ...the hold on the final plan is lifted (`hold.liftedWords`). The second says that the final picture set is approved, with its pictures as the targets 
+  [-] (`keysPendingWords`). 
+  [+] (`keysPendingWords`): you have not said that in words of your own. 
+  The manager's read-back told you both, and you have not answered it: your paste is your word for them (`hold.exchange`). The third is the manager's ...
+
+=== S kit/10-KICKOFF.md line 50
+  ...at once, because they only ever lower a spend. Where your ElevenLabs line names a smaller number than `elevenlabs.cap`, or no number, no paid call 
+  [-] takes the running total past your number (none 
+  [+] 
+  is made until the manager's addendum. Where your line names a number, that addendum sets the cap to it, and with it the credits kept ...
+
+=== S kit/10-KICKOFF.md line 50
+  ...because they only ever lower a spend. Where your ElevenLabs line names a smaller number than `elevenlabs.cap`, or no number, no paid call is made 
+  [-] where you name no number) 
+  [+] 
+  until the manager's addendum. Where your line names a number, that addendum sets the cap to it, and with it the credits kept for your ...
+
+=== S kit/10-KICKOFF.md line 50
+  ...lower a spend. Where your ElevenLabs line names a smaller number than `elevenlabs.cap`, or no number, no paid call is made until the manager's addendum. 
+  [-] 
+  [+] Where your line names a number, that addendum sets the cap to it, and with it the credits kept for your notes and the test list. 
+  Where the sentence on the private sound repo is missing, the repo is not created and no paid call is made until the manager's addendum ...
+
+=== S kit/10-KICKOFF.md line 138
+  ...are floating words (`messages.look`). STATED, not measured: no call has been made. If the real prices turn out higher, the build stops paying before the 
+  [-] cap 
+  [+] cap. The manager answers alone where the whole sound list still fits inside the full cap, 
+  and brings you the numbers only where it does not (`kit/12-SOUND.md`, 5. Spending)....
+
+=== S kit/10-KICKOFF.md line 138
+  ...out higher, the build stops paying before the cap. The manager answers alone where the whole sound list still fits inside the full cap, and 
+  [-] the manager 
+  [+] 
+  brings you the numbers only where it does not (`kit/12-SOUND.md`, 5. Spending)....
+
+=== S kit/10-KICKOFF.md line 138
+  ...build stops paying before the cap. The manager answers alone where the whole sound list still fits inside the full cap, and brings you the 
+  [-] number.
+  [+] numbers only where it does not (`kit/12-SOUND.md`, 5. Spending).
+  ...
+
+=== S kit/10-KICKOFF.md line 140
+  ...at its own length, that passes the checks counts as that file of the first pass and is not bought again. If the price charged 
+  [-] 
+  [+] on the first call 
+  differs from the stated price by a credit or more, buying stops, and the manager resizes the test list by addendum so that the sound ...
+
+=== S kit/10-KICKOFF.md line 140
+  ...counts as that file of the first pass and is not bought again. If the price charged on the first call differs from the stated 
+  [-] price, 
+  [+] price by a credit or more, 
+  buying stops, and the manager resizes the test list by addendum so that the sound test fits the first cap. No sound leaves the sound ...
+
+=== S kit/10-KICKOFF.md line 197
+  ...- The look. Your pick is the key `LOOK`. Every scene and thing picture of the final picture set is a key 
+  [-] too, settled by your 
+  [+] too (`keysPendingWords`). You have not approved the set in 
+  words of your own: the opener says in its Notes that it is approved and that its pictures are the targets, and your paste is ...
+
+=== S kit/10-KICKOFF.md line 197
+  ...`LOOK`. Every scene and thing picture of the final picture set is a key too (`keysPendingWords`). You have not approved the set in words of 
+  [-] Dec 2, 2026 (`keysPendingWords`). The 
+  [+] your own: the 
+  opener says in its Notes that it is approved and that its pictures are the targets, and your paste is your word for it. The ...
+
+=== S kit/10-KICKOFF.md line 197
+  ...picture set is a key too (`keysPendingWords`). You have not approved the set in words of your own: the opener says in its Notes that 
+  [-] the set 
+  [+] it 
+  is approved and that its pictures are the targets, and your paste is your word for it. The one art item that was open, the ...
+
+=== S kit/10-KICKOFF.md line 197
+  ...targets, and your paste is your word for it. The one art item that was open, the form of the idol in `S12b`, is closed 
+  [-] by the same words: it 
+  [+] with it: `S12b` is one of those pictures, so its form 
+  is kept as the picture shows it, as the manager recommended....
+
+=== S kit/12-SOUND.md line 90
+  ...2, 2026, 10:42 AM MT, section 1). Nothing lower is bought while something higher is unmade; a file marked failed does not hold the order. 
+  [-] 
+  [+] One exception: the remakes Brandon's notes at Review stop 2 ask for are row 7, and they are bought at once, while rows 2 to 5 still wait. 
+  U01 and U02 are skipped: they are not bought (section 8)....
+
+=== S kit/12-SOUND.md line 106
+  ...then is (section 9). The six clips of the model test are kept as they came, each with its results of section 6 on its 
+  [-] record. 
+  [+] record, and none is made again: the one remake of row 1 is for a take of the test list that failed a check. 
+  They are part of the stop, marked A and B, with no model name, and do not go to him earlier in a status of ...
+
+=== S kit/12-SOUND.md line 106
+  ...with what changed. Nothing else is bought. What waits at the stop is everything after the sound test: rows 2 to 5, and the full 
+  [-] cap. 
+  [+] cap; and while those rows wait, the final render and `BUILD COMPLETE` wait for them (`kit/08-BUILD-ORDER.md`, The three review stops). 
+  His approval reaches the config only by the manager's addendum, as above; then rows 2 to 5 are bought, in whatever phase the build is....
+
+=== S kit/12-SOUND.md line 108
+  ...two are equally short), so the least is at risk if the price is not the one counted on (the planner's call, Dec 1, 2026). 
+  [-] 
+  [+] That call is the model test's own clip of that sound on that model, one of the six, and is not bought a second time. 
+  What was charged is compared with `elevenlabs.statedPrices.soundCreditsPerSecond` times the seconds asked for. A difference of less than one credit is the accou...
+
+=== S kit/12-SOUND.md line 108
+  ...del, one of the six, and is not bought a second time. What was charged is compared with `elevenlabs.statedPrices.soundCreditsPerSecond` times the seconds asked 
+  [-] for, rounded to 
+  [+] for. A difference of less than one credit is 
+  the account's rounding: it is logged and buying goes on (1.5 seconds at 11 credits a second is 16.5, so a charge of 16 or ...
+
+=== S kit/12-SOUND.md line 108
+  ...ime. What was charged is compared with `elevenlabs.statedPrices.soundCreditsPerSecond` times the seconds asked for. A difference of less than one credit is the 
+  [-] nearest credit. 
+  [+] account's rounding: it is logged and buying goes on (1.5 seconds at 11 credits a second is 16.5, so a charge of 16 or of 17 passes; `elevenlabs.priceTest.plannedCredits` counts 17). 
+  The first call on the other model is compared the same way. If either differs by one credit or more, buying stops, the whole list ...
+
+=== S kit/12-SOUND.md line 108
+  ...a charge of 16 or of 17 passes; `elevenlabs.priceTest.plannedCredits` counts 17). The first call on the other model is compared the same way. If either 
+  [-] differs, 
+  [+] differs by one credit or more, 
+  buying stops, the whole list and the sound test are counted again at the charged price, and the manager gets the numbers at once. Nothing ...
+
+=== S kit/12-SOUND.md line 113
+  ...remakes of row 1. Where the ElevenLabs line of the opener Brandon pasted names a smaller number than `elevenlabs.cap`, or no number, no paid call 
+  [-] takes the running total past the opener's number (none 
+  [+] 
+  is made until the manager's addendum, which, where the line names a number, sets the cap to it and with it the credits kept for ...
+
+=== S kit/12-SOUND.md line 113
+  ...row 1. Where the ElevenLabs line of the opener Brandon pasted names a smaller number than `elevenlabs.cap`, or no number, no paid call is made 
+  [-] where it names no number) 
+  [+] 
+  until the manager's addendum, which, where the line names a number, sets the cap to it and with it the credits kept for his notes ...
+
+=== S kit/12-SOUND.md line 113
+  ...the ElevenLabs line of the opener Brandon pasted names a smaller number than `elevenlabs.cap`, or no number, no paid call is made until the manager's 
+  [-] addendum 
+  [+] addendum, which, where the line names a number, sets the cap to it and with it the credits kept for his notes and the test list 
+  (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground truth)....
+
+=== S kit/12-SOUND.md line 223
+  ...Phase 0, on the word of the opener's sentence that names it (`kit/10-KICKOFF.md`, Start the build), and clones it at `audio/private/`, which the public repo 
+  [-] ignores. 
+  [+] ignores: `.gitignore` at its root ships with the kit and holds the lines `audio/private/` and `public/audio/`, and the lead checks both before the clone (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground truth, step 7). 
+  It is not the build repo, which stays public....
+
+=== S kit/12-SOUND.md line 230
+  ....sourceRepo.packIndex`): text that names each pack, each sound in it, and that sound's start and length. It is not under `public/audio/`, which the public repo 
+  [-] ignores.
+  [+] ignores: the world's code imports it at build time, so the live world gets it inside its code and not as a file of its own.
+  ...
+
+=== S kit/PROGRESS.md line 24
+  ...every line that differs from the config, and of each of the three sentences that is missing from its Notes (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground 
+  [-] truth).
+  [+] truth). Where its ElevenLabs line names a smaller number than `elevenlabs.cap`, or no number, or its Notes leave out the sentence on the private sound repo, no paid call is made until the manager's addendum (the same place).
+  ...
+
+=== S kit/PROGRESS.md line 44
+  ...sound test, in the first status after row 1 of `elevenlabs.order` ends, in Phase 2 or in whatever phase the build then is. It holds 
+  [-] only 
+  [+] 
+  further paid ElevenLabs calls and never the gate of the phase; while rows 2 to 5 wait for his approval, the final render and `BUILD ...
+
+=== S kit/PROGRESS.md line 44
+  ...`elevenlabs.order` ends, in Phase 2 or in whatever phase the build then is. It holds further paid ElevenLabs calls and never the gate of the 
+  [-] phase 
+  [+] phase; while rows 2 to 5 wait for his approval, the final render and `BUILD COMPLETE` wait for them 
+  | pending |...
+
+=== S kit/PROGRESS.md line 160
+  ...once, because they only ever lower a spend: where the opener's ElevenLabs line names a smaller number than `elevenlabs.cap`, or no number, no paid call 
+  [-] takes the running total past the opener's number (none 
+  [+] 
+  is made until the manager's addendum, which, where the line names a number, sets the cap to it and with it the credits kept for ...
+
+=== S kit/PROGRESS.md line 160
+  ...they only ever lower a spend: where the opener's ElevenLabs line names a smaller number than `elevenlabs.cap`, or no number, no paid call is made 
+  [-] where it names no number) 
+  [+] 
+  until the manager's addendum, which, where the line names a number, sets the cap to it and with it the credits kept for his notes ...
+
+=== S kit/PROGRESS.md line 160
+  ...lower a spend: where the opener's ElevenLabs line names a smaller number than `elevenlabs.cap`, or no number, no paid call is made until the manager's 
+  [-] addendum; 
+  [+] addendum, which, where the line names a number, sets the cap to it and with it the credits kept for his notes and the test list; 
+  and where the sentence on the private sound repo is missing, the repo is not created and no paid call is made until the manager's ...
+
+=== S kit/PROGRESS.md line 237
+  ... the hours of the quality clock, 36 (`quality.hours`, `quality.pickedOn`); the final resolution, 4K only (`film.finalResolution`, `film.finalResolutionWords`); 
+  [-] 
+  [+] and 
+  the three review stops (`review.stops`, `review.words`). He named no number of hours, no resolution and no number of stops himself: his words are his yes ...
+
+=== S kit/PROGRESS.md line 237
+  ...y.hours`, `quality.pickedOn`); the final resolution, 4K only (`film.finalResolution`, `film.finalResolutionWords`); and the three review stops (`review.stops`, 
+  [-] `review.words`); and the final picture set, every picture of it a key (`keys`, `keysPendingWords`). 
+  [+] `review.words`). 
+  He named no number of hours, no resolution and no number of stops himself: his words are his yes to the manager's reply, which, by ...
+
+=== S kit/PROGRESS.md line 237
+  ...and no number of stops himself: his words are his yes to the manager's reply, which, by the manager's own account (`hold.exchange`), listed them. The 
+  [-] 
+  [+] final picture set, every picture of it a key (`keys`, `keysPendingWords`), is not settled by those words alone: by the same account the reply offered him words for the pictures, and he did not use them. The 
+  manager read all of this back to him between 10:50 and 10:53 AM MT. He has not answered the read-back, and silence is not his ...
+
+=== S kit/PROGRESS.md line 237
+  ...by those words alone: by the same account the reply offered him words for the pictures, and he did not use them. The manager read 
+  [-] them 
+  [+] all of this 
+  back to him between 10:50 and 10:53 AM MT. He has not answered the read-back, and silence is not his yes. So the opener he ...
+
+=== S kit/PROGRESS.md line 237
+  ...all of this back to him between 10:50 and 10:53 AM MT. He has not answered the read-back, and silence is not his yes. So 
+  [-] what the read-back settled beyond his own words is named in 
+  [+] 
+  the opener he pastes names the hours, the resolution and the stops and says that the final picture set is approved, and his paste is ...
+
+=== S kit/PROGRESS.md line 237
+  ...back to him between 10:50 and 10:53 AM MT. He has not answered the read-back, and silence is not his yes. So the opener he 
+  [-] pastes, 
+  [+] pastes names the hours, the resolution and the stops and says that the final picture set is approved, 
+  and his paste is his word for it (`kit/10-KICKOFF.md`, Start the build)....
+
+=== S kit/PROGRESS.md line 288
+  ...Nothing is open before a start. The five lines that had to be filled before a start are filled 
+  [-] 
+  [+] ("The hold", above): four 
+  by his words of Dec 2, 2026, and the fifth, on the final picture set, by those words together with the opener he pastes, which ...
+
+=== S kit/PROGRESS.md line 288
+  ...a start. The five lines that had to be filled before a start are filled ("The hold", above): four by his words of Dec 2, 
+  [-] 2026 ("The hold", above), 
+  [+] 2026, 
+  and the fifth, on the final picture set, by those words together with the opener he pastes, which says that the set is approved (`keysPendingWords`). ...
+
+=== S kit/PROGRESS.md line 288
+  ...five lines that had to be filled before a start are filled ("The hold", above): four by his words of Dec 2, 2026, and the 
+  [-] 
+  [+] fifth, on the final picture set, by those words together with the opener he pastes, which says that the set is approved (`keysPendingWords`). The 
+  cap in force is the first cap, for the sound test (`elevenlabs.cap`). The opener names each of them and is his to paste. He may ...
+
+=== S kit/PROGRESS.md line 320
+  ...The one art item that was open for Brandon, the form of the idol in `S12b`, is closed 
+  [-] by his words 
+  [+] (`world.openArt`): `S12b` is a key 
+  of the final picture set, which the opener he pastes approves (`keysPendingWords`), so the form is kept as the picture shows it, as the manager ...
+
+=== S kit/PROGRESS.md line 320
+  ...The one art item that was open for Brandon, the form of the idol in `S12b`, is closed (`world.openArt`): `S12b` is a key of 
+  [-] Dec 2, 2026 (`keysPendingWords`): it 
+  [+] the final picture set, which the opener he pastes approves (`keysPendingWords`), so the form 
+  is kept as the picture shows it, as the manager recommended. A note of his at a review stop can still change it....
+
+=== S kit/PROGRESS.md line 320
+  ...of the final picture set, which the opener he pastes approves (`keysPendingWords`), so the form is kept as the picture shows it, as the manager 
+  [-] recommended.
+  [+] recommended. A note of his at a review stop can still change it.
+  ...
+
+=== S kit/PROGRESS.md line 328
+  ...- What Dec 2, 2026 changed: his own words of that day, and not this message, settled the 
+  [-] final picture set, the 
+  [+] 
+  hours, the resolution, the review stops and the hold, as each key tells it (`quality.pickedOn`, `film.finalResolutionWords`, `review.words`, `hold.liftedWords`)...
+
+=== S kit/PROGRESS.md line 328
+  ...What Dec 2, 2026 changed: his own words of that day, and not this message, settled the hours, the resolution, the review stops and the 
+  [-] hold (`keysPendingWords`, `quality.pickedOn`, 
+  [+] hold, as each key tells it (`quality.pickedOn`, 
+  `film.finalResolutionWords`, `review.words`, `hold.liftedWords`). The final picture set is not settled by those words alone: the opener he pastes says that it i...
+
+=== S kit/PROGRESS.md line 328
+  ...ssage, settled the hours, the resolution, the review stops and the hold, as each key tells it (`quality.pickedOn`, `film.finalResolutionWords`, `review.words`, 
+  [-] `hold.liftedWords`).
+  [+] `hold.liftedWords`). The final picture set is not settled by those words alone: the opener he pastes says that it is approved and that its pictures are the targets, and his paste is his word for it (`keysPendingWords`).
+  ...
+
+=== D AGENTS.md line 21
+  ...credit ledger, and the repo and the private sound repo (`elevenlabs.sourceRepo`), each at its final commit. Where there is no private sound repo, because the 
+  [-] cap held no number 
+  [+] opener he pasted did not name it 
+  or the repo could not be made, the list of what he receives says so in one line....
+
+=== D AGENTS.md line 60
+  ...once, because they only ever lower a spend: where the opener's ElevenLabs line names a smaller number than `elevenlabs.cap`, or no number, no paid call 
+  [-] takes the running total past the opener's number (none 
+  [+] 
+  is made until the manager's addendum, which, where the line names a number, sets the cap to it and with it the credits kept for ...
+
+=== D AGENTS.md line 60
+  ...they only ever lower a spend: where the opener's ElevenLabs line names a smaller number than `elevenlabs.cap`, or no number, no paid call is made 
+  [-] where it names no number) 
+  [+] 
+  until the manager's addendum, which, where the line names a number, sets the cap to it and with it the credits kept for his notes ...
+
+=== D AGENTS.md line 60
+  ...lower a spend: where the opener's ElevenLabs line names a smaller number than `elevenlabs.cap`, or no number, no paid call is made until the manager's 
+  [-] addendum; 
+  [+] addendum, which, where the line names a number, sets the cap to it and with it the credits kept for his notes and the test list; 
+  and where the sentence on the private sound repo is missing, the repo is not created and no paid call is made until the manager's ...
+
+=== D AGENTS.md line 155
+  ...`review.words` and `keysPendingWords` must hold his words. `elevenlabs.cap` alone may stay unfilled: a cap that is not a number does not fail the start, and 
+  [-] neither does `elevenlabs.heldForNotes`, which is the manager's number, not a slot, and is set with the cap. While either holds no number there is 
+  [+] it means 
+  no call to ElevenLabs of any kind, not even a test [HOUSE-RULES.md rule 17]. `elevenlabs.heldForNotes` is the manager's number and no slot: it is set ...
+
+=== D AGENTS.md line 155
+  ...a cap that is not a number does not fail the start, and it means no call to ElevenLabs of any kind, not even a 
+  [-] test. 
+  [+] test [HOUSE-RULES.md rule 17]. `elevenlabs.heldForNotes` is the manager's number and no slot: it is set with the cap, and while either holds no number no call to ElevenLabs of any kind is made. 
+  If this check fails, build nothing, say what is missing in one `FOR THE MANAGER:` line and end the turn. That is not a stop ...
+
+=== D AGENTS.md line 215
+  ...build time, is ignored by this repo too. Of the sound, this repo keeps text only: `audio/records/`, `audio/LEDGER.csv`, the rows of `ASSETS.md` and the pack 
+  [-] index. 
+  [+] index, `audio/packs.json`. 
+  After each cue the ledger row and the record are committed and pushed here, and the kept files to the private sound repo, before the ...
+
+=== D config/showcase.json line 1288
+  ...models (kit/12-SOUND.md, 5. Spending). Where the ElevenLabs line of the opener he pasted names a smaller number than cap, or no number, no paid call 
+  [-] takes the running total past the opener's number (none 
+  [+] 
+  is made until the manager's addendum, which, where the line names a number, sets cap to it and with it heldForNotes and the test list ...
+
+=== D config/showcase.json line 1288
+  ...5. Spending). Where the ElevenLabs line of the opener he pasted names a smaller number than cap, or no number, no paid call is made 
+  [-] where it names no number) 
+  [+] 
+  until the manager's addendum, which, where the line names a number, sets cap to it and with it heldForNotes and the test list (kit/08-BUILD-ORDER.md, Phase ...
+
+=== D config/showcase.json line 1288
+  ...the ElevenLabs line of the opener he pasted names a smaller number than cap, or no number, no paid call is made until the manager's 
+  [-] addendum 
+  [+] addendum, which, where the line names a number, sets cap to it and with it heldForNotes and the test list 
+  (kit/08-BUILD-ORDER.md, Phase 0). The manager's call (Dec 2, 2026).",...
+
+=== D config/showcase.json line 1420
+  ...two are equally short), so the least is at risk if the price is not the one counted on (the planner's call (Dec 1, 2026)). 
+  [-] 
+  [+] That call is the model test's own clip of that sound on that model and is not bought a second time. 
+  What was charged is compared with statedPrices.soundCreditsPerSecond times the seconds asked for; a difference of less than one credit is the account's rounding...
+
+=== D config/showcase.json line 1420
+  ...of that sound on that model and is not bought a second time. What was charged is compared with statedPrices.soundCreditsPerSecond times the seconds asked for; 
+  [-] 
+  [+] a difference of less than one credit is the account's rounding, is logged, and does not stop the buying; 
+  the first call on the other model is compared the same way. If either differs by one credit or more, buying stops, the whole list ...
+
+=== D config/showcase.json line 1420
+  ...the account's rounding, is logged, and does not stop the buying; the first call on the other model is compared the same way. If either 
+  [-] differs, 
+  [+] differs by one credit or more, 
+  buying stops, the whole list and the sound test are counted again at the charged price and the manager gets the numbers at once; the ...
+
+=== D config/showcase.json line 1491
+  ...2, 2026, 10:42 AM MT, in capWords). Nothing lower is bought while something higher is unmade; a file marked failed does not hold the order. 
+  [-] 
+  [+] One exception: the remakes his notes at Review stop 2 ask for are row 7, and they are bought at once, while rows 2 to 5 still wait. 
+  Row 1 starts when cap and heldForNotes each hold a number in this file and the private sound repo exists (sourceRepo); it is started at ...
+
+=== D config/showcase.json line 1505
+  ...The lead creates it in Phase 0, on the word of the opener's sentence that names it, and clones it at path, which this repo 
+  [-] ignores. 
+  [+] ignores (.gitignore at the root ships with the kit and holds the lines audio/private/ and public/audio/; the lead checks both before the clone). 
+  Where that sentence is missing from the opener he pasted, the repo is not created and no paid call is made until the manager's addendum ...
+
+=== D config/showcase.json line 1505
+  ...packIndex is the pack index: a text file in this repo that names each pack, each sound in it, and that sound's start and length. 
+  [-] 
+  [+] The world's code imports it at build time. 
+  This repo keeps text only: audio/records/, audio/LEDGER.csv, the rows of ASSETS.md and the pack index (packIndex). Full text: kit/12-SOUND.md, 10. Where the sou...
+
+=== D kit/00-README.md line 99
+  ... | The first paid call: the shortest sound of the model test, on `elevenlabs.soundModel` (`elevenlabs.priceTest`). If the price charged differs from the stated 
+  [-] price, 
+  [+] price by a credit or more, 
+  buying stops and the manager gets the numbers at once |...
+
+=== D kit/01-BRIEF.md line 179
+  ...kept sound files are in the private sound repo (`kit/12-SOUND.md`, 10. Where the sound files live). Where there is no private sound repo, because the 
+  [-] cap held no number 
+  [+] opener he pasted did not name it 
+  or the repo could not be made, the list of what he receives says so in one line....
+
+=== D kit/05-ARCHITECTURE.md line 39 (insert, 0 lines out, 1 lines in)
+  [+line] .gitignore             ships with the kit with two lines, audio/private/ and public/audio/; the build adds its own
+
+=== D kit/08-BUILD-ORDER.md line 42
+  ...once, because they only ever lower a spend: where the opener's ElevenLabs line names a smaller number than `elevenlabs.cap`, or no number, no paid call 
+  [-] takes the running total past the opener's number (none 
+  [+] 
+  is made until the manager's addendum, which, where the line names a number, sets the cap to it and with it the credits kept for ...
+
+=== D kit/08-BUILD-ORDER.md line 42
+  ...they only ever lower a spend: where the opener's ElevenLabs line names a smaller number than `elevenlabs.cap`, or no number, no paid call is made 
+  [-] where it names no number) 
+  [+] 
+  until the manager's addendum, which, where the line names a number, sets the cap to it and with it the credits kept for his notes ...
+
+=== D kit/08-BUILD-ORDER.md line 42
+  ...lower a spend: where the opener's ElevenLabs line names a smaller number than `elevenlabs.cap`, or no number, no paid call is made until the manager's 
+  [-] addendum; 
+  [+] addendum, which, where the line names a number, sets the cap to it and with it the credits kept for his notes and the test list; 
+  and where the sentence on the private sound repo is missing, the repo is not created and no paid call is made until the manager's ...
+
+=== D kit/08-BUILD-ORDER.md line 48
+  ...p holds a number now, so both are read in this phase. Then the private sound repo (`elevenlabs.sourceRepo`; `kit/12-SOUND.md`, 10. Where the sound files live). 
+  [-] 
+  [+] It is created whatever `elevenlabs.cap` reads: his music file, the stems and the mixed soundtracks are kept in it too. 
+  The lead creates it, on the word of the opener's sentence that names it (step 1), as a private repo of Brandon's account, clones it ...
+
+=== D kit/08-BUILD-ORDER.md line 48
+  ...(step 1), as a private repo of Brandon's account, clones it at `audio/private/`, which the public repo ignores, and makes a test push to it. 
+  [-] 
+  [+] The ignore file, `.gitignore` at the root of the public repo, ships with the kit and holds the lines `audio/private/` and `public/audio/`. The lead reads it before the clone and, if a line is missing, adds it and commits that first; after the clone, `git status` in the public repo must list nothing under `audio/private/`. 
+  The lead then tests whether a helper can clone it and push to it. No paid call is made until the private sound repo exists ...
+
+=== D kit/08-BUILD-ORDER.md line 107
+  ...Review stop: yes, stop 2, when row 1 of `elevenlabs.order` ends. It holds 
+  [-] only 
+  [+] 
+  further paid ElevenLabs calls and never the gate of this phase. While rows 2 to 5 of `elevenlabs.order` wait for his approval, the final render ...
+
+=== D kit/08-BUILD-ORDER.md line 107
+  ...Review stop: yes, stop 2, when row 1 of `elevenlabs.order` ends. It holds further paid ElevenLabs 
+  [-] calls, 
+  [+] calls 
+  and never the gate of this phase. While rows 2 to 5 of `elevenlabs.order` wait for his approval, the final render and `BUILD COMPLETE` wait ...
+
+=== D kit/08-BUILD-ORDER.md line 107
+  ...Review stop: yes, stop 2, when row 1 of `elevenlabs.order` ends. It holds further paid ElevenLabs calls and never the gate of this 
+  [-] phase.
+  [+] phase. While rows 2 to 5 of `elevenlabs.order` wait for his approval, the final render and `BUILD COMPLETE` wait for them (The three review stops, below).
+  ...
+
+=== D kit/08-BUILD-ORDER.md line 241
+  ...A stop's line under Status in `kit/PROGRESS.md` reads `not reached` until its block is delivered, `waiting` from then on, and `approved` once his words are 
+  [-] logged.
+  [+] logged. A stop that is delivered again reads `waiting` again from that delivery, until his words on it are logged. The line of Review stop 2 reads `approved` only once the manager's addendum has put his words in `elevenlabs.soundTest.approvedWords`: between his words and the addendum it stays `waiting`, and his words stand under "Notes from Brandon" (the manager's call, Dec 2, 2026).
+  ...
+
+=== D kit/08-BUILD-ORDER.md line 243
+  ...and stop 3 is delivered again, with a new whole-film preview, once they are bought and placed. The final render and `BUILD COMPLETE` wait for 
+  [-] them.
+  [+] them, and for his answer to that delivery: an approval he gave to the earlier one stands for what it showed, and the new delivery asks the same one thing of the film with its sound (the manager's call, Dec 2, 2026).
+  ...
+
+=== D kit/08-BUILD-ORDER.md line 245
+  ...before the final render (the render host), and the prompt text if it is still missing (it holds the With Prompt cut, and so `BUILD 
+  [-] COMPLETE`).
+  [+] COMPLETE`; no other work waits for it).
+  ...
+
+=== D kit/08-BUILD-ORDER.md line 263
+  ...cut is re-timed to its bars; his answer on the render host is in; no row of `elevenlabs.order` waits for his approval of the sound 
+  [-] test. 
+  [+] test; and, where he has approved it, rows 2 to 5 have ended, each file of them kept and placed or logged as unmade with its reason, and the whole-film preview he approved at Review stop 3 carried them (The three review stops, How they run). 
+  Nothing unchanged is rendered again: a chunk whose key has not changed is reused, and the render log names the chunks reused and the chunks ...
+
+=== D kit/08-BUILD-ORDER.md line 271
+  ...te sound repo (`elevenlabs.sourceRepo`), each at its final commit (`kit/01-BRIEF.md`, What Brandon receives). Where there is no private sound repo, because the 
+  [-] cap held no number 
+  [+] opener he pasted did not name it 
+  or the repo could not be made, the list says so in one line....
+
+=== D kit/10-KICKOFF.md line 11
+  ...no longer says draft, and it does not sit under `planning/kit-draft/`. A kit that says draft, or that sits there, is never started. Two places 
+  [-] 
+  [+] would 
+  say it: the first lines of this file, and the "Build:" line under Status in `kit/PROGRESS.md`. The manager rewrote both on Dec 2, 2026, when ...
+
+=== D kit/10-KICKOFF.md line 11
+  ...lines of this file, and the "Build:" line under Status in `kit/PROGRESS.md`. The manager rewrote both on Dec 2, 2026, when the kit was made 
+  [-] final.
+  [+] final, and neither says draft now.
+  ...
+
+=== D kit/10-KICKOFF.md line 48
+  ...| Notes | Three of its sentences are new. 
+  [-] Two carry 
+  [+] The first says 
+  what your words of Dec 2, 2026 settled: the hold on the final plan is lifted (`hold.liftedWords`). The second says that the final picture set ...
+
+=== D kit/10-KICKOFF.md line 48
+  ...Three of its sentences are new. The first says what your words of Dec 2, 2026 settled: the hold on the final plan is lifted 
+  [-] (`hold.liftedWords`), and 
+  [+] (`hold.liftedWords`). The second says that 
+  the final picture set is approved, with its pictures as the targets (`keysPendingWords`): you have not said that in words of your own. The manager's ...
+
+=== D kit/10-KICKOFF.md line 48
+  ...the hold on the final plan is lifted (`hold.liftedWords`). The second says that the final picture set is approved, with its pictures as the targets 
+  [-] (`keysPendingWords`). 
+  [+] (`keysPendingWords`): you have not said that in words of your own. 
+  The manager's read-back told you both, and you have not answered it: your paste is your word for them (`hold.exchange`). The third is the manager's ...
+
+=== D kit/10-KICKOFF.md line 50
+  ...at once, because they only ever lower a spend. Where your ElevenLabs line names a smaller number than `elevenlabs.cap`, or no number, no paid call 
+  [-] takes the running total past your number (none 
+  [+] 
+  is made until the manager's addendum. Where your line names a number, that addendum sets the cap to it, and with it the credits kept ...
+
+=== D kit/10-KICKOFF.md line 50
+  ...because they only ever lower a spend. Where your ElevenLabs line names a smaller number than `elevenlabs.cap`, or no number, no paid call is made 
+  [-] where you name no number) 
+  [+] 
+  until the manager's addendum. Where your line names a number, that addendum sets the cap to it, and with it the credits kept for your ...
+
+=== D kit/10-KICKOFF.md line 50
+  ...lower a spend. Where your ElevenLabs line names a smaller number than `elevenlabs.cap`, or no number, no paid call is made until the manager's addendum. 
+  [-] 
+  [+] Where your line names a number, that addendum sets the cap to it, and with it the credits kept for your notes and the test list. 
+  Where the sentence on the private sound repo is missing, the repo is not created and no paid call is made until the manager's addendum ...
+
+=== D kit/10-KICKOFF.md line 138
+  ...are floating words (`messages.look`). STATED, not measured: no call has been made. If the real prices turn out higher, the build stops paying before the 
+  [-] cap 
+  [+] cap. The manager answers alone where the whole sound list still fits inside the full cap, 
+  and brings you the numbers only where it does not (`kit/12-SOUND.md`, 5. Spending)....
+
+=== D kit/10-KICKOFF.md line 138
+  ...out higher, the build stops paying before the cap. The manager answers alone where the whole sound list still fits inside the full cap, and 
+  [-] the manager 
+  [+] 
+  brings you the numbers only where it does not (`kit/12-SOUND.md`, 5. Spending)....
+
+=== D kit/10-KICKOFF.md line 138
+  ...build stops paying before the cap. The manager answers alone where the whole sound list still fits inside the full cap, and brings you the 
+  [-] number.
+  [+] numbers only where it does not (`kit/12-SOUND.md`, 5. Spending).
+  ...
+
+=== D kit/10-KICKOFF.md line 140
+  ...at its own length, that passes the checks counts as that file of the first pass and is not bought again. If the price charged 
+  [-] 
+  [+] on the first call 
+  differs from the stated price by a credit or more, buying stops, and the manager resizes the test list by addendum so that the sound ...
+
+=== D kit/10-KICKOFF.md line 140
+  ...counts as that file of the first pass and is not bought again. If the price charged on the first call differs from the stated 
+  [-] price, 
+  [+] price by a credit or more, 
+  buying stops, and the manager resizes the test list by addendum so that the sound test fits the first cap. No sound leaves the sound ...
+
+=== D kit/10-KICKOFF.md line 197
+  ...- The look. Your pick is the key `LOOK`. Every scene and thing picture of the final picture set is a key 
+  [-] too, settled by your 
+  [+] too (`keysPendingWords`). You have not approved the set in 
+  words of your own: the opener says in its Notes that it is approved and that its pictures are the targets, and your paste is ...
+
+=== D kit/10-KICKOFF.md line 197
+  ...`LOOK`. Every scene and thing picture of the final picture set is a key too (`keysPendingWords`). You have not approved the set in words of 
+  [-] Dec 2, 2026 (`keysPendingWords`). The 
+  [+] your own: the 
+  opener says in its Notes that it is approved and that its pictures are the targets, and your paste is your word for it....
+
+=== D kit/10-KICKOFF.md line 197
+  ...picture set is a key too (`keysPendingWords`). You have not approved the set in words of your own: the opener says in its Notes that 
+  [-] the set 
+  [+] it 
+  is approved and that its pictures are the targets, and your paste is your word for it....
+
+=== D kit/12-SOUND.md line 89
+  ...2, 2026, 10:42 AM MT, section 1). Nothing lower is bought while something higher is unmade; a file marked failed does not hold the order. 
+  [-] 
+  [+] One exception: the remakes Brandon's notes at Review stop 2 ask for are row 7, and they are bought at once, while rows 2 to 5 still wait. 
+  U01 and U02 are skipped: they are not bought (section 8)....
+
+=== D kit/12-SOUND.md line 105
+  ...then is (section 9). The six clips of the model test are kept as they came, each with its results of section 6 on its 
+  [-] record. 
+  [+] record, and none is made again: the one remake of row 1 is for a take of the test list that failed a check. 
+  They are part of the stop, marked A and B, with no model name, and do not go to him earlier in a status of ...
+
+=== D kit/12-SOUND.md line 105
+  ...with what changed. Nothing else is bought. What waits at the stop is everything after the sound test: rows 2 to 5, and the full 
+  [-] cap. 
+  [+] cap; and while those rows wait, the final render and `BUILD COMPLETE` wait for them (`kit/08-BUILD-ORDER.md`, The three review stops). 
+  His approval reaches the config only by the manager's addendum, as above; then rows 2 to 5 are bought, in whatever phase the build is....
+
+=== D kit/12-SOUND.md line 107
+  ...two are equally short), so the least is at risk if the price is not the one counted on (the planner's call, Dec 1, 2026). 
+  [-] 
+  [+] That call is the model test's own clip of that sound on that model, one of the six, and is not bought a second time. 
+  What was charged is compared with `elevenlabs.statedPrices.soundCreditsPerSecond` times the seconds asked for. A difference of less than one credit is the accou...
+
+=== D kit/12-SOUND.md line 107
+  ...del, one of the six, and is not bought a second time. What was charged is compared with `elevenlabs.statedPrices.soundCreditsPerSecond` times the seconds asked 
+  [-] for, rounded to 
+  [+] for. A difference of less than one credit is 
+  the account's rounding: it is logged and buying goes on (1.5 seconds at 11 credits a second is 16.5, so a charge of 16 or ...
+
+=== D kit/12-SOUND.md line 107
+  ...ime. What was charged is compared with `elevenlabs.statedPrices.soundCreditsPerSecond` times the seconds asked for. A difference of less than one credit is the 
+  [-] nearest credit. 
+  [+] account's rounding: it is logged and buying goes on (1.5 seconds at 11 credits a second is 16.5, so a charge of 16 or of 17 passes; `elevenlabs.priceTest.plannedCredits` counts 17). 
+  The first call on the other model is compared the same way. If either differs by one credit or more, buying stops, the whole list ...
+
+=== D kit/12-SOUND.md line 107
+  ...a charge of 16 or of 17 passes; `elevenlabs.priceTest.plannedCredits` counts 17). The first call on the other model is compared the same way. If either 
+  [-] differs, 
+  [+] differs by one credit or more, 
+  buying stops, the whole list and the sound test are counted again at the charged price, and the manager gets the numbers at once. Nothing ...
+
+=== D kit/12-SOUND.md line 112
+  ...remakes of row 1. Where the ElevenLabs line of the opener Brandon pasted names a smaller number than `elevenlabs.cap`, or no number, no paid call 
+  [-] takes the running total past the opener's number (none 
+  [+] 
+  is made until the manager's addendum, which, where the line names a number, sets the cap to it and with it the credits kept for ...
+
+=== D kit/12-SOUND.md line 112
+  ...row 1. Where the ElevenLabs line of the opener Brandon pasted names a smaller number than `elevenlabs.cap`, or no number, no paid call is made 
+  [-] where it names no number) 
+  [+] 
+  until the manager's addendum, which, where the line names a number, sets the cap to it and with it the credits kept for his notes ...
+
+=== D kit/12-SOUND.md line 112
+  ...the ElevenLabs line of the opener Brandon pasted names a smaller number than `elevenlabs.cap`, or no number, no paid call is made until the manager's 
+  [-] addendum 
+  [+] addendum, which, where the line names a number, sets the cap to it and with it the credits kept for his notes and the test list 
+  (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground truth)....
+
+=== D kit/12-SOUND.md line 222
+  ...Phase 0, on the word of the opener's sentence that names it (`kit/10-KICKOFF.md`, Start the build), and clones it at `audio/private/`, which the public repo 
+  [-] ignores. 
+  [+] ignores: `.gitignore` at its root ships with the kit and holds the lines `audio/private/` and `public/audio/`, and the lead checks both before the clone (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground truth, step 7). 
+  It is not the build repo, which stays public....
+
+=== D kit/12-SOUND.md line 229
+  ....sourceRepo.packIndex`): text that names each pack, each sound in it, and that sound's start and length. It is not under `public/audio/`, which the public repo 
+  [-] ignores.
+  [+] ignores: the world's code imports it at build time, so the live world gets it inside its code and not as a file of its own.
+  ...
+
+=== D kit/PROGRESS.md line 24
+  ...every line that differs from the config, and of each of the three sentences that is missing from its Notes (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground 
+  [-] truth).
+  [+] truth). Where its ElevenLabs line names a smaller number than `elevenlabs.cap`, or no number, or its Notes leave out the sentence on the private sound repo, no paid call is made until the manager's addendum (the same place).
+  ...
+
+=== D kit/PROGRESS.md line 44
+  ...sound test, in the first status after row 1 of `elevenlabs.order` ends, in Phase 2 or in whatever phase the build then is. It holds 
+  [-] only 
+  [+] 
+  further paid ElevenLabs calls and never the gate of the phase; while rows 2 to 5 wait for his approval, the final render and `BUILD ...
+
+=== D kit/PROGRESS.md line 44
+  ...`elevenlabs.order` ends, in Phase 2 or in whatever phase the build then is. It holds further paid ElevenLabs calls and never the gate of the 
+  [-] phase 
+  [+] phase; while rows 2 to 5 wait for his approval, the final render and `BUILD COMPLETE` wait for them 
+  | pending |...
+
+=== D kit/PROGRESS.md line 155
+  ...once, because they only ever lower a spend: where the opener's ElevenLabs line names a smaller number than `elevenlabs.cap`, or no number, no paid call 
+  [-] takes the running total past the opener's number (none 
+  [+] 
+  is made until the manager's addendum, which, where the line names a number, sets the cap to it and with it the credits kept for ...
+
+=== D kit/PROGRESS.md line 155
+  ...they only ever lower a spend: where the opener's ElevenLabs line names a smaller number than `elevenlabs.cap`, or no number, no paid call is made 
+  [-] where it names no number) 
+  [+] 
+  until the manager's addendum, which, where the line names a number, sets the cap to it and with it the credits kept for his notes ...
+
+=== D kit/PROGRESS.md line 155
+  ...lower a spend: where the opener's ElevenLabs line names a smaller number than `elevenlabs.cap`, or no number, no paid call is made until the manager's 
+  [-] addendum; 
+  [+] addendum, which, where the line names a number, sets the cap to it and with it the credits kept for his notes and the test list; 
+  and where the sentence on the private sound repo is missing, the repo is not created and no paid call is made until the manager's ...
+
+=== D kit/PROGRESS.md line 232
+  ... the hours of the quality clock, 36 (`quality.hours`, `quality.pickedOn`); the final resolution, 4K only (`film.finalResolution`, `film.finalResolutionWords`); 
+  [-] 
+  [+] and 
+  the three review stops (`review.stops`, `review.words`). He named no number of hours, no resolution and no number of stops himself: his words are his yes ...
+
+=== D kit/PROGRESS.md line 232
+  ...y.hours`, `quality.pickedOn`); the final resolution, 4K only (`film.finalResolution`, `film.finalResolutionWords`); and the three review stops (`review.stops`, 
+  [-] `review.words`); and the final picture set, every picture of it a key (`keys`, `keysPendingWords`). 
+  [+] `review.words`). 
+  He named no number of hours, no resolution and no number of stops himself: his words are his yes to the manager's reply, which, by ...
+
+=== D kit/PROGRESS.md line 232
+  ...and no number of stops himself: his words are his yes to the manager's reply, which, by the manager's own account (`hold.exchange`), listed them. The 
+  [-] 
+  [+] final picture set, every picture of it a key (`keys`, `keysPendingWords`), is not settled by those words alone: by the same account the reply offered him words for the pictures, and he did not use them. The 
+  manager read all of this back to him between 10:50 and 10:53 AM MT. He has not answered the read-back, and silence is not his ...
+
+=== D kit/PROGRESS.md line 232
+  ...by those words alone: by the same account the reply offered him words for the pictures, and he did not use them. The manager read 
+  [-] them 
+  [+] all of this 
+  back to him between 10:50 and 10:53 AM MT. He has not answered the read-back, and silence is not his yes. So the opener he ...
+
+=== D kit/PROGRESS.md line 232
+  ...all of this back to him between 10:50 and 10:53 AM MT. He has not answered the read-back, and silence is not his yes. So 
+  [-] what the read-back settled beyond his own words is named in 
+  [+] 
+  the opener he pastes names the hours, the resolution and the stops and says that the final picture set is approved, and his paste is ...
+
+=== D kit/PROGRESS.md line 232
+  ...back to him between 10:50 and 10:53 AM MT. He has not answered the read-back, and silence is not his yes. So the opener he 
+  [-] pastes, 
+  [+] pastes names the hours, the resolution and the stops and says that the final picture set is approved, 
+  and his paste is his word for it (`kit/10-KICKOFF.md`, Start the build)....
+
+=== D kit/PROGRESS.md line 285
+  ...Nothing is open before a start. The five lines that had to be filled before a start are filled 
+  [-] 
+  [+] ("The hold", above): four 
+  by his words of Dec 2, 2026, and the fifth, on the final picture set, by those words together with the opener he pastes, which ...
+
+=== D kit/PROGRESS.md line 285
+  ...a start. The five lines that had to be filled before a start are filled ("The hold", above): four by his words of Dec 2, 
+  [-] 2026 ("The hold", above), 
+  [+] 2026, 
+  and the fifth, on the final picture set, by those words together with the opener he pastes, which says that the set is approved (`keysPendingWords`). ...
+
+=== D kit/PROGRESS.md line 285
+  ...five lines that had to be filled before a start are filled ("The hold", above): four by his words of Dec 2, 2026, and the 
+  [-] 
+  [+] fifth, on the final picture set, by those words together with the opener he pastes, which says that the set is approved (`keysPendingWords`). The 
+  cap in force is the first cap, for the sound test (`elevenlabs.cap`). The opener names each of them and is his to paste. He may ...
+
+=== D kit/PROGRESS.md line 325
+  ...- What Dec 2, 2026 changed: his own words of that day, and not this message, settled the 
+  [-] final picture set, the 
+  [+] 
+  hours, the resolution, the review stops and the hold, as each key tells it (`quality.pickedOn`, `film.finalResolutionWords`, `review.words`, `hold.liftedWords`)...
+
+=== D kit/PROGRESS.md line 325
+  ...What Dec 2, 2026 changed: his own words of that day, and not this message, settled the hours, the resolution, the review stops and the 
+  [-] hold (`keysPendingWords`, `quality.pickedOn`, 
+  [+] hold, as each key tells it (`quality.pickedOn`, 
+  `film.finalResolutionWords`, `review.words`, `hold.liftedWords`). The final picture set is not settled by those words alone: the opener he pastes says that it i...
+
+=== D kit/PROGRESS.md line 325
+  ...ssage, settled the hours, the resolution, the review stops and the hold, as each key tells it (`quality.pickedOn`, `film.finalResolutionWords`, `review.words`, 
+  [-] `hold.liftedWords`).
+  [+] `hold.liftedWords`). The final picture set is not settled by those words alone: the opener he pastes says that it is approved and that its pictures are the targets, and his paste is his word for it (`keysPendingWords`).
+  ...

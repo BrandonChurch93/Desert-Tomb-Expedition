@@ -1,0 +1,276 @@
+=== S AGENTS.md line 60
+  ... to `none` only on the manager's addendum. Where the sentence on the pictures is missing, the pictures of `keys` stay the targets by the manager's call, and no 
+  [-] status and no review block 
+  [+] message to him 
+  says that Brandon approved the set until the manager's addendum brings his words on it....
+
+=== S AGENTS.md line 60
+  ...` stay the targets by the manager's call, and no status and no review block says that Brandon approved the set until the manager's addendum brings his words on 
+  [-] it.
+  [+] it: where a message would say "its approved picture", it says "its picture".
+  ...
+
+=== S config/showcase.json key review.note
+  ...l render waits for his answer to the latest delivery. Where the film of stop 3 carries no generated sound, or not all of it, its block says so in one line, and 
+  [-] why 
+  [+] why; where no more can be bought as things stand, the same line says that the final film is rendered that way if he approves 
+  (kit/08-BUILD-ORDER.md, The three review stops). At a review stop no picture or video sent is taller than about 1.5 times its width, and the REVIEW block, with ...
+
+=== S kit/08-BUILD-ORDER.md line 42
+  ... to `none` only on the manager's addendum. Where the sentence on the pictures is missing, the pictures of `keys` stay the targets by the manager's call, and no 
+  [-] status and no review block 
+  [+] message to him 
+  says that Brandon approved the set until the manager's addendum brings his words on it. If this chat has no team of agents, do as `AGENTS.md`, The manager, says...
+
+=== S kit/08-BUILD-ORDER.md line 42
+  ...` stay the targets by the manager's call, and no status and no review block says that Brandon approved the set until the manager's addendum brings his words on 
+  [-] it. 
+  [+] it: where a message would say "its approved picture", it says "its picture". 
+  If this chat has no team of agents, do as `AGENTS.md`, The manager, says, and keep working. Then set the wake-up (`AGENTS.md`, Waits) and write its state on the...
+
+=== S kit/08-BUILD-ORDER.md line 194
+  ... wherever stop 2 reads `not reached` and no paid call can be made as things stand: a hold of the opener check stands, the private sound repo could not be made, 
+  [-] 
+  [+] the ElevenLabs key is missing or cannot be used, paid calls fail, 
+  or buying has stopped for the manager's answer (The three review stops, How they run)....
+
+=== S kit/08-BUILD-ORDER.md line 217
+  ...the planner's call, Dec 1, 2026; that it is a new delivery of stop 3 is the manager's call, Dec 2, 2026). The other change it allows them is placing the sounds 
+  [-] of rows 2 to 5 of `elevenlabs.order` 
+  [+] 
+  that are bought after it, where they waited for his approval of the sound test: they fill their events and move no timing, the freeze is logged again on the com...
+
+=== S kit/08-BUILD-ORDER.md line 217
+  ...of stop 3 is the manager's call, Dec 2, 2026). The other change it allows them is placing the sounds of rows 2 to 5 of `elevenlabs.order` that are bought after 
+  [-] it, where they waited for his approval of the sound test: 
+  [+] it: 
+  they fill their events and move no timing, the freeze is logged again on the commit that holds them, and stop 3 is delivered again from it (The three review sto...
+
+=== S kit/08-BUILD-ORDER.md line 245
+  ...er`, because they still wait for his approval or are not yet all bought and placed, the block of stop 3 says so in one line, and stop 3 is delivered again once 
+  [-] they are bought 
+  [+] those rows have ended, each file of them kept 
+  and placed. Placing them is a change the freeze allows the teams (Phase 6, step 4): they fill their events and move no timing. The freeze is logged again on the...
+
+=== S kit/08-BUILD-ORDER.md line 245
+  ...ill wait for his approval or are not yet all bought and placed, the block of stop 3 says so in one line, and stop 3 is delivered again once they are bought and 
+  [-] placed. 
+  [+] placed or logged as unmade with its reason. 
+  Placing them is a change the freeze allows the teams (Phase 6, step 4): they fill their events and move no timing. The freeze is logged again on the commit that...
+
+=== S kit/08-BUILD-ORDER.md line 247
+  ...elivered and no paid call can be made as things stand (the config holds no number, a hold of the opener check stands, the private sound repo could not be made, 
+  [-] 
+  [+] the ElevenLabs key is missing or cannot be used, paid calls fail, 
+  or buying has stopped for the manager's answer), stop 2 holds nothing. A sound that is not made never holds a gate (`AGENTS.md`, Stop conditions, 4), and it doe...
+
+=== S kit/08-BUILD-ORDER.md line 247
+  ...NTS.md`, Stop conditions, 4), and it does not hold the final render either: the block of stop 3 says in one line what generated sound the film carries, if any, 
+  [-] and 
+  [+] 
+  why it carries no more, and his approval of that delivery accepts the film as it showed it. Where a paid call can still be made, the block of stop 3 says the sa...
+
+=== S kit/08-BUILD-ORDER.md line 247
+  ...d it does not hold the final render either: the block of stop 3 says in one line what generated sound the film carries, if any, and why it carries no more, and 
+  [-] 
+  [+] that the final film is rendered with that sound and no more if he approves; 
+  his approval of that delivery accepts the film as it showed it. Where a paid call can still be made, the block of stop 3 says the same in one line, the final re...
+
+=== S kit/08-BUILD-ORDER.md line 247
+  ...ender either: the block of stop 3 says in one line what generated sound the film carries, if any, and why it carries no more, and his approval of that delivery 
+  [-] 
+  [+] then 
+  accepts the film as it showed it. Where a paid call can still be made, the block of stop 3 says the same in one line, the final render waits until row 1 of `ele...
+
+=== S kit/08-BUILD-ORDER.md line 247
+  ..., and why it carries no more, and his approval of that delivery accepts the film as it showed it. Where a paid call can still be made, the block of stop 3 says 
+  [-] the same 
+  [+] 
+  in one line, the final render waits until row 1 of `elevenlabs.order` has ended and stop 2 is delivered, and from then on the line "Stop 2 with no answer", abov...
+
+=== S kit/08-BUILD-ORDER.md line 247
+  ...ries no more, and his approval of that delivery accepts the film as it showed it. Where a paid call can still be made, the block of stop 3 says the same in one 
+  [-] line, 
+  [+] line what generated sound the film carries and that the rest is still to be bought, 
+  the final render waits until row 1 of `elevenlabs.order` has ended and stop 2 is delivered, and from then on the line "Stop 2 with no answer", above, holds (the...
+
+=== S kit/08-BUILD-ORDER.md line 267
+  ...while a paid call can still be made; where none can be made as things stand, the block of the delivery of stop 3 he approved said what generated sound the film 
+  [-] carries and 
+  [+] carries, 
+  why it carries no more (The three review stops, How they run). Nothing unchanged is rendered again: a chunk whose key has not changed is reused, and the render ...
+
+=== S kit/08-BUILD-ORDER.md line 267
+  ... be made; where none can be made as things stand, the block of the delivery of stop 3 he approved said what generated sound the film carries and why it carries 
+  [-] 
+  [+] no more, and that the final film is rendered with that sound and 
+  no more (The three review stops, How they run). Nothing unchanged is rendered again: a chunk whose key has not changed is reused, and the render log names the c...
+
+=== S kit/10-KICKOFF.md line 94
+  ...to you again without a note of yours, with a new whole-film preview, in two cases: where the rest of the sound was bought and placed after the preview you saw, 
+  [-] because it waited for your approval of the sound test, 
+  [+] 
+  and where your music file arrived after it. The final render waits for your answer to the latest delivery. Where the film of stop 3 carries no generated sound, ...
+
+=== S kit/10-KICKOFF.md line 94
+  ... render waits for your answer to the latest delivery. Where the film of stop 3 carries no generated sound, or not all of it, its block says so in one line, and 
+  [-] why 
+  [+] why; where no more can be bought as things stand, the same line says that the final film is rendered that way if you approve 
+  (`kit/08-BUILD-ORDER.md`, The three review stops)....
+
+=== S kit/PROGRESS.md line 161
+  ... to `none` only on the manager's addendum. Where the sentence on the pictures is missing, the pictures of `keys` stay the targets by the manager's call, and no 
+  [-] status and no review block 
+  [+] message to him 
+  says that Brandon approved the set until the manager's addendum brings his words on it (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground truth)....
+
+=== S kit/PROGRESS.md line 161
+  ...` stay the targets by the manager's call, and no status and no review block says that Brandon approved the set until the manager's addendum brings his words on 
+  [-] 
+  [+] it: where a message would say "its approved picture", 
+  it (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground truth)....
+
+=== S kit/PROGRESS.md line 161
+  ...tay the targets by the manager's call, and no status and no review block says that Brandon approved the set until the manager's addendum brings his words on it 
+  [-] 
+  [+] says "its picture" 
+  (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground truth)....
+
+=== D AGENTS.md line 60
+  ... to `none` only on the manager's addendum. Where the sentence on the pictures is missing, the pictures of `keys` stay the targets by the manager's call, and no 
+  [-] status and no review block 
+  [+] message to him 
+  says that Brandon approved the set until the manager's addendum brings his words on it....
+
+=== D AGENTS.md line 60
+  ...` stay the targets by the manager's call, and no status and no review block says that Brandon approved the set until the manager's addendum brings his words on 
+  [-] it.
+  [+] it: where a message would say "its approved picture", it says "its picture".
+  ...
+
+=== D config/showcase.json key review.note
+  ...l render waits for his answer to the latest delivery. Where the film of stop 3 carries no generated sound, or not all of it, its block says so in one line, and 
+  [-] why 
+  [+] why; where no more can be bought as things stand, the same line says that the final film is rendered that way if he approves 
+  (kit/08-BUILD-ORDER.md, The three review stops). At a review stop no picture or video sent is taller than about 1.5 times its width, and the REVIEW block, with ...
+
+=== D kit/08-BUILD-ORDER.md line 42
+  ... to `none` only on the manager's addendum. Where the sentence on the pictures is missing, the pictures of `keys` stay the targets by the manager's call, and no 
+  [-] status and no review block 
+  [+] message to him 
+  says that Brandon approved the set until the manager's addendum brings his words on it. If this chat has no team of agents, do as `AGENTS.md`, The manager, says...
+
+=== D kit/08-BUILD-ORDER.md line 42
+  ...` stay the targets by the manager's call, and no status and no review block says that Brandon approved the set until the manager's addendum brings his words on 
+  [-] it. 
+  [+] it: where a message would say "its approved picture", it says "its picture". 
+  If this chat has no team of agents, do as `AGENTS.md`, The manager, says, and keep working. Then set the wake-up (`AGENTS.md`, Waits) and write its state on the...
+
+=== D kit/08-BUILD-ORDER.md line 192
+  ... wherever stop 2 reads `not reached` and no paid call can be made as things stand: a hold of the opener check stands, the private sound repo could not be made, 
+  [-] 
+  [+] the ElevenLabs key is missing or cannot be used, paid calls fail, 
+  or buying has stopped for the manager's answer (The three review stops, How they run)....
+
+=== D kit/08-BUILD-ORDER.md line 215
+  ...the planner's call, Dec 1, 2026; that it is a new delivery of stop 3 is the manager's call, Dec 2, 2026). The other change it allows them is placing the sounds 
+  [-] of rows 2 to 5 of `elevenlabs.order` 
+  [+] 
+  that are bought after it, where they waited for his approval of the sound test: they fill their events and move no timing, the freeze is logged again on the com...
+
+=== D kit/08-BUILD-ORDER.md line 215
+  ...of stop 3 is the manager's call, Dec 2, 2026). The other change it allows them is placing the sounds of rows 2 to 5 of `elevenlabs.order` that are bought after 
+  [-] it, where they waited for his approval of the sound test: 
+  [+] it: 
+  they fill their events and move no timing, the freeze is logged again on the commit that holds them, and stop 3 is delivered again from it (The three review sto...
+
+=== D kit/08-BUILD-ORDER.md line 243
+  ...er`, because they still wait for his approval or are not yet all bought and placed, the block of stop 3 says so in one line, and stop 3 is delivered again once 
+  [-] they are bought 
+  [+] those rows have ended, each file of them kept 
+  and placed. Placing them is a change the freeze allows the teams (Phase 6, step 4): they fill their events and move no timing. The freeze is logged again on the...
+
+=== D kit/08-BUILD-ORDER.md line 243
+  ...ill wait for his approval or are not yet all bought and placed, the block of stop 3 says so in one line, and stop 3 is delivered again once they are bought and 
+  [-] placed. 
+  [+] placed or logged as unmade with its reason. 
+  Placing them is a change the freeze allows the teams (Phase 6, step 4): they fill their events and move no timing. The freeze is logged again on the commit that...
+
+=== D kit/08-BUILD-ORDER.md line 245
+  ...elivered and no paid call can be made as things stand (the config holds no number, a hold of the opener check stands, the private sound repo could not be made, 
+  [-] 
+  [+] the ElevenLabs key is missing or cannot be used, paid calls fail, 
+  or buying has stopped for the manager's answer), stop 2 holds nothing. A sound that is not made never holds a gate (`AGENTS.md`, Stop conditions, 4), and it doe...
+
+=== D kit/08-BUILD-ORDER.md line 245
+  ...NTS.md`, Stop conditions, 4), and it does not hold the final render either: the block of stop 3 says in one line what generated sound the film carries, if any, 
+  [-] and 
+  [+] 
+  why it carries no more, and his approval of that delivery accepts the film as it showed it. Where a paid call can still be made, the block of stop 3 says the sa...
+
+=== D kit/08-BUILD-ORDER.md line 245
+  ...d it does not hold the final render either: the block of stop 3 says in one line what generated sound the film carries, if any, and why it carries no more, and 
+  [-] 
+  [+] that the final film is rendered with that sound and no more if he approves; 
+  his approval of that delivery accepts the film as it showed it. Where a paid call can still be made, the block of stop 3 says the same in one line, the final re...
+
+=== D kit/08-BUILD-ORDER.md line 245
+  ...ender either: the block of stop 3 says in one line what generated sound the film carries, if any, and why it carries no more, and his approval of that delivery 
+  [-] 
+  [+] then 
+  accepts the film as it showed it. Where a paid call can still be made, the block of stop 3 says the same in one line, the final render waits until row 1 of `ele...
+
+=== D kit/08-BUILD-ORDER.md line 245
+  ..., and why it carries no more, and his approval of that delivery accepts the film as it showed it. Where a paid call can still be made, the block of stop 3 says 
+  [-] the same 
+  [+] 
+  in one line, the final render waits until row 1 of `elevenlabs.order` has ended and stop 2 is delivered, and from then on the line "Stop 2 with no answer", abov...
+
+=== D kit/08-BUILD-ORDER.md line 245
+  ...ries no more, and his approval of that delivery accepts the film as it showed it. Where a paid call can still be made, the block of stop 3 says the same in one 
+  [-] line, 
+  [+] line what generated sound the film carries and that the rest is still to be bought, 
+  the final render waits until row 1 of `elevenlabs.order` has ended and stop 2 is delivered, and from then on the line "Stop 2 with no answer", above, holds (the...
+
+=== D kit/08-BUILD-ORDER.md line 265
+  ...while a paid call can still be made; where none can be made as things stand, the block of the delivery of stop 3 he approved said what generated sound the film 
+  [-] carries and 
+  [+] carries, 
+  why it carries no more (The three review stops, How they run). Nothing unchanged is rendered again: a chunk whose key has not changed is reused, and the render ...
+
+=== D kit/08-BUILD-ORDER.md line 265
+  ... be made; where none can be made as things stand, the block of the delivery of stop 3 he approved said what generated sound the film carries and why it carries 
+  [-] 
+  [+] no more, and that the final film is rendered with that sound and 
+  no more (The three review stops, How they run). Nothing unchanged is rendered again: a chunk whose key has not changed is reused, and the render log names the c...
+
+=== D kit/10-KICKOFF.md line 94
+  ...to you again without a note of yours, with a new whole-film preview, in two cases: where the rest of the sound was bought and placed after the preview you saw, 
+  [-] because it waited for your approval of the sound test, 
+  [+] 
+  and where your music file arrived after it. The final render waits for your answer to the latest delivery. Where the film of stop 3 carries no generated sound, ...
+
+=== D kit/10-KICKOFF.md line 94
+  ... render waits for your answer to the latest delivery. Where the film of stop 3 carries no generated sound, or not all of it, its block says so in one line, and 
+  [-] why 
+  [+] why; where no more can be bought as things stand, the same line says that the final film is rendered that way if you approve 
+  (`kit/08-BUILD-ORDER.md`, The three review stops)....
+
+=== D kit/PROGRESS.md line 156
+  ... to `none` only on the manager's addendum. Where the sentence on the pictures is missing, the pictures of `keys` stay the targets by the manager's call, and no 
+  [-] status and no review block 
+  [+] message to him 
+  says that Brandon approved the set until the manager's addendum brings his words on it (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground truth)....
+
+=== D kit/PROGRESS.md line 156
+  ...` stay the targets by the manager's call, and no status and no review block says that Brandon approved the set until the manager's addendum brings his words on 
+  [-] 
+  [+] it: where a message would say "its approved picture", 
+  it (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground truth)....
+
+=== D kit/PROGRESS.md line 156
+  ...tay the targets by the manager's call, and no status and no review block says that Brandon approved the set until the manager's addendum brings his words on it 
+  [-] 
+  [+] says "its picture" 
+  (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground truth)....
+
