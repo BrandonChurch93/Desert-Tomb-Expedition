@@ -2,7 +2,7 @@
 
 This folder is a draft of the build kit for Desert Tomb Expedition. It is on hold. Nothing is built from it, and no chat is started from it.
 
-Written by the Desert/Swamp VR manager. This page last changed Dec 2, 2026, 4:21 AM MT.
+Written by the Desert/Swamp VR manager. This page last changed Dec 2, 2026, 7:03 AM MT.
 
 ## Why it is a draft
 
@@ -16,7 +16,7 @@ Written by the Desert/Swamp VR manager. This page last changed Dec 2, 2026, 4:21
 - `kit/`: the kit files 00 to 10 and 12, the builder's log, the clock, the addenda folder, and `kit/shared/` (a copy of the studio's shared rules at commit f3d58b2).
 - `config/showcase.json`: every number and name the kit uses.
 - `world/inventory.json` and `world/layout.json`: every thing in the world, and where each stands and how big it is.
-- `sound/cues.json`: the sound list with every prompt. Nothing has been generated.
+- `sound/cues.json`: the sound list: every sound, its length and its stated cost. It holds no prompt text; the prompts are written during the build (`kit/12-SOUND.md`, 4. Making a sound). Nothing has been generated.
 
 ## What is open, and whose it is
 
@@ -26,10 +26,14 @@ Brandon's, each in his own words with the date:
 2. The quality clock: 12, 24 or 36 hours.
 3. The final resolution of the film.
 4. The ElevenLabs credit cap for this project. No ElevenLabs call is made before it holds a number.
-5. The review stops.
+5. The review stops. The manager's proposal of three stops is written into the kit while his answer is open.
 6. His word that lifts the hold on the plan.
 
-These are written in the files as open slots that begin `<FILL (Brandon's words, with date)`. There are five in `config/showcase.json`; four of them are repeated in `kit/10-KICKOFF.md` and one in `kit/CLOCK.json`.
+These are written in the files as open slots that begin `<FILL (Brandon's words, with date)`. There are six in `config/showcase.json`, one for each line above: `keysPendingWords`, `quality.hours`, `film.finalResolution`, `elevenlabs.cap`, `review.words` and `hold.liftedWords`. Four of them are repeated in the opener of `kit/10-KICKOFF.md` (the clock, the resolution, the cap and the review stops), and the clock once more in `kit/CLOCK.json`.
+
+If his answer on the review stops differs from the proposal, these are rewritten before the kit is final: `review.stops` and `review.note` in the config; `kit/08-BUILD-ORDER.md`, The three review stops, and each phase's "Review stop:" line; `AGENTS.md`, Stop conditions, item 3; `kit/10-KICKOFF.md`, The three review stops; and the three "Review stop" lines of `kit/PROGRESS.md`.
+
+The manager's, and his to overrule: the sound model. The manager picked `eleven_text_to_sound_v3` (Dec 2, 2026), under Brandon's words of Dec 1, 2026, 3:44 PM MT (`manager.words` in the config). The build makes the model test on both models first and sends him the clips once, marked A and B. No buying waits for an answer. If he names a model, the manager changes it (`kit/12-SOUND.md`, 5. Spending).
 
 Not his, and still UNKNOWN: whether a room made from the pictures reaches the quality floor of 7. No room has been made. The kit's method names the first tests and the fallback for each.
 
@@ -37,11 +41,11 @@ Not his, and still UNKNOWN: whether a room made from the pictures reaches the qu
 
 1. His last look at the pictures arrives. His words and the time go into `keysPendingWords` and into `planning/Desert Tomb Expedition - Final Picture Set.md`. Each picture is copied to `references/approved/`, `references/approved/MANIFEST.sha256` gets its hash, and its entry moves from `keysPending` to `keys`.
 2. His four answers arrive. His words and the date go into `quality.hours` (also `kit/CLOCK.json`), `film.finalResolution`, `elevenlabs.cap` and `review.words`, and into the same four lines of `kit/10-KICKOFF.md`.
-3. He lifts the hold in words that name the plan. Neither of the two answers above does that.
+3. He lifts the hold in words that name the plan. Neither of the two answers above does that. His words and the date go into `hold.liftedWords`.
 4. The look pick is copied to `references/approved/` with its hash in `MANIFEST.sha256`, if step 1 has not already made that folder.
 5. The lines that say draft are rewritten: the first lines of `kit/10-KICKOFF.md`, the "Build:" line under Status in `kit/PROGRESS.md`, and the part "The hold" in `kit/PROGRESS.md`.
 6. The files move to the root of the repo with `git mv`: `AGENTS.md`, `kit/`, `config/`, `world/`, `sound/`. This page is deleted.
-7. Checks: `rg -n "<FILL" AGENTS.md kit/ config/` prints nothing. The project name is the same in the config, the README and every file name. The checksums in the config equal the files (`world.layout.sha256`, `world.inventory.sha256`, every picture in `keys`). No key or password is in any file. The copy of the shared rules in `kit/shared/` is the studio's current commit.
+7. Checks: `rg -n "<FILL" AGENTS.md kit/ config/` prints nothing, or only the ElevenLabs cap (`elevenlabs.cap`): the cap alone may stay open, and then no paid sound call is made, not even a test. The project name is the same in the config, the README and every file name. The checksums in the config equal the files (`world.layout.sha256`, `world.inventory.sha256`, every picture in `keys`). No key or password is in any file. The copy of the shared rules in `kit/shared/` is the studio's current commit.
 8. The repo and the commit go to Partner, who checks the kit.
 9. The build starts on Brandon's word, in a new chat whose name ends in (Building), with the opener in `kit/10-KICKOFF.md`.
 

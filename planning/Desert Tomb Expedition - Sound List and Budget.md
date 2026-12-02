@@ -10,6 +10,8 @@ Changed December 1, 2026, 11:59 PM MT: U01 and U02 changed in words only. A pick
 
 Changed December 2, 2026, 12:25 AM MT: U04 changed in words only, to name both things it is used for (the spiked ceiling, and the rising sand in the escape). No count, length or credit changed.
 
+Changed December 2, 2026, 6:48 AM MT: the sound model is now my pick, v3, the newer of the two. ElevenLabs has deprecated v2 and removes it on March 1, 2027 (STATED: https://elevenlabs.io/docs/overview/models). The model test is still made on both models and you still hear both, labelled A and B, and may overrule the pick by ear. Two lines changed: the last line under the model test, and step 1 of the order of spending. No count, length or credit changed.
+
 Nothing has been generated. No ElevenLabs call of any kind has been made for this project, and none will be made until you give this project a number. The master plan is still on hold.
 
 Labels: MEASURED is something read from a real result. STATED is something a source says that nobody here has tested. UNKNOWN is not known yet. PROPOSAL is my recommendation.
@@ -86,7 +88,7 @@ The test, six clips for your ears:
 | C07 Scorpion hiss | 1.5 s | 17 | A creature, the class most likely to come out silly |
 | Total for both models | | 288 | |
 
-- Same prompt, same length, one take on each model. The clips are labelled A and B without the model name so you judge by ear. I tell you which was which after you pick.
+- Same prompt, same length, one take on each model. The clips are labelled A and B without the model name so you judge by ear. I tell you which was which at the second review stop, or sooner if you ask.
 - A test clip good enough to keep saves its first-pass call.
 - Looping: ElevenLabs' own pages disagree on whether v3 supports the loop switch. The test bed settles it by measuring the seam. If v3 cannot loop, beds are made without the switch and joined end to start on this side at no cost, or made on v2 if you prefer its beds.
 - The Swamp and Desert tests use different sounds, so together they give you twelve clips across a wildlife bed, fire, heavy stone, breaking pottery and both creatures.
@@ -108,7 +110,7 @@ Full research, with every source: `planning/ElevenLabs Sound Effects - Model and
 
 ## Order of spending
 
-1. The model test. You listen and pick.
+1. The model test, on both models. You hear it once, labelled A and B. The model is my pick, v3, and the rest of the list is bought on it without waiting for an answer. If one of the two sounds better to you, say so and the model is changed.
 2. One take of every bed.
 3. One take of every Must one-shot, key events first: the slab, the darts, the oil fire, the mirrors and door, the bridge and blades, the ceiling, the scorpion, the sarcophagus and the escape.
 4. One take of every Should sound, then every Could sound.

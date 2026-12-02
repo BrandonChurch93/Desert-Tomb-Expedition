@@ -3,7 +3,7 @@ I own `kit/05-ARCHITECTURE.md` in both kit drafts: <manager's machine>/repos/Swa
 
 ## Report sent 4:11 AM MT, Dec 2, 2026
 
-Started 4:08 AM MT, done 4:11 AM MT. Hand-written files, edited in place by one script (each old text found exactly once, then replaced). Copies from before the round: `/tmp/S.before8`, `/tmp/D.before8`. No other file touched, no commit, no push, no picture opened, no new slot.
+Started 4:08 AM MT, done 4:11 AM MT. Hand-written files, edited in place by one script (each old text found exactly once, then replaced). Copies from before the round: `<manager's machine>/tmp/S.before8`, `<manager's machine>/tmp/D.before8`. No other file touched, no commit, no push, no picture opened, no new slot.
 
 Files changed, lines before and after:
 - Swamp `kit/05-ARCHITECTURE.md`: 288 before, 288 after. Eight lines changed: 111, 114, 165, 198, 277, 278, 279, 282.

@@ -36,7 +36,7 @@ Places in other writers' files that tell a fact I changed and are not in the lis
 - `kit/09-QA-GAUNTLET.md`, the line "Every judged view ... each unit's test still at the film tier beside its picture", both (Swamp line 57, Desert line 58). The list names the line after it, not this one.
 - The paid model service is also told without the licence clause in `kit/01-BRIEF.md` (line 201, both) and `kit/10-KICKOFF.md` (line 186, both). C91 names only `kit/03-METHOD.md` and the config. When I looked, `kit/03-METHOD.md` (Swamp line 152, Desert line 150) did not yet hold the clause; the config did.
 
-Could not do: nothing. No other file was touched; no commit, no push, no paid call, no picture opened. Backups of my four files as they stood before this round are in `/tmp/lookfix/bak5/`.
+Could not do: nothing. No other file was touched; no commit, no push, no paid call, no picture opened. Backups of my four files as they stood before this round are in `<manager's machine>/tmp/lookfix/bak5/`.
 
 Fifth-round fixes delivered to the manager.
 

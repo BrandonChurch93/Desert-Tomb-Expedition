@@ -1,0 +1,62 @@
+=== S08 (the layout calls its camera P08), picture 2720 x 1530, camera at [-0.023, -1.479, -70.308], vfov 57.59
+-- the sixteen fire points as drawn through the camera (pixels from the top left; metres along the view)
+   left 2   x   679.4  y  661.2  at   7.0 m  on the planned path
+   left 3   x   902.5  y  692.8  at  10.5 m  
+   left 4   x  1014.1  y  708.7  at  14.0 m  on the planned path
+   left 5   x  1081.2  y  718.2  at  17.5 m  
+   left 6   x  1125.9  y  724.5  at  21.0 m  on the planned path
+   left 7   x  1157.8  y  729.0  at  24.5 m  
+   left 8   x  1181.8  y  732.4  at  28.0 m  on the planned path
+   left 9   x  1200.4  y  735.1  at  31.5 m  
+   right 2  x  2024.0  y  661.9  at   7.1 m  
+   right 3  x  1800.5  y  693.1  at  10.6 m  on the planned path
+   right 4  x  1688.3  y  708.8  at  14.1 m  
+   right 5  x  1620.8  y  718.3  at  17.6 m  on the planned path
+   right 6  x  1575.7  y  724.6  at  21.1 m  
+   right 7  x  1543.5  y  729.1  at  24.6 m  on the planned path
+   right 8  x  1519.3  y  732.5  at  28.1 m  
+   right 9  x  1500.5  y  735.1  at  31.6 m  on the planned path
+-- flames found in the picture (white-hot areas of 80 pixels or more), left to right
+   area  at x   630.1  y  612.5  area   240 px   49 px (0.25 m at that depth) to the wall side of left 2: on its pillar, which stands 0.10 to 1.00 m to the wall side of the torch. Lit gold, not a flame
+   flame at x   741.8  y  591.0  area  2325 px  -> left 2     62 px toward the aisle (0.31 m at that depth),  70 px above
+   flame at x   942.7  y  678.9  area   170 px  -> left 3     40 px toward the aisle (0.30 m at that depth),  14 px above
+   flame at x  1049.8  y  724.8  area   396 px  -> left 4     36 px toward the aisle (0.36 m at that depth), -16 px above
+   flame at x  1671.9  y  726.1  area   501 px  -> right 4    16 px toward the aisle (0.17 m at that depth), -17 px above
+   flame at x  1774.6  y  683.3  area   907 px  -> right 3    26 px toward the aisle (0.20 m at that depth),  10 px above
+   area  at x  1843.5  y  705.9  area   293 px   43 px (0.33 m at that depth) to the wall side of right 3: on its pillar, which stands 0.10 to 1.00 m to the wall side of the torch. Lit gold, not a flame
+   flame at x  1972.1  y  589.6  area  2059 px  -> right 2    52 px toward the aisle (0.26 m at that depth),  72 px above
+-- fire points with a flame (6): left 2, left 3, left 4, right 2, right 3, right 4
+-- fire points with none (10): left 5, left 6, left 7, left 8, left 9, right 5, right 6, right 7, right 8, right 9
+=== LOOK, picture 2720 x 1530, camera at [0.047, -1.911, -70.048], vfov 56.35
+-- the sixteen fire points as drawn through the camera (pixels from the top left; metres along the view)
+   left 2   x   700.7  y  718.3  at   7.4 m  on the planned path
+   left 3   x   915.0  y  775.2  at  10.9 m  
+   left 4   x  1025.1  y  804.4  at  14.3 m  on the planned path
+   left 5   x  1092.2  y  822.2  at  17.8 m  
+   left 6   x  1137.4  y  834.2  at  21.3 m  on the planned path
+   left 7   x  1169.8  y  842.8  at  24.8 m  
+   left 8   x  1194.3  y  849.3  at  28.3 m  on the planned path
+   left 9   x  1213.4  y  854.4  at  31.8 m  
+   right 2  x  2021.1  y  717.4  at   7.3 m  
+   right 3  x  1810.9  y  774.8  at  10.8 m  on the planned path
+   right 4  x  1703.1  y  804.2  at  14.3 m  
+   right 5  x  1637.5  y  822.1  at  17.8 m  on the planned path
+   right 6  x  1593.4  y  834.1  at  21.3 m  
+   right 7  x  1561.7  y  842.8  at  24.8 m  on the planned path
+   right 8  x  1537.9  y  849.3  at  28.2 m  
+   right 9  x  1519.2  y  854.3  at  31.7 m  on the planned path
+-- flames found in the picture (white-hot areas of 80 pixels or more), left to right
+   area  at x   638.1  y  610.3  area   209 px   63 px (0.32 m at that depth) to the wall side of left 2: on its pillar, which stands 0.10 to 1.00 m to the wall side of the torch. Lit gold, not a flame
+   flame at x   748.9  y  591.1  area  2247 px  -> left 2     48 px toward the aisle (0.25 m at that depth), 127 px above
+   flame at x   950.6  y  683.9  area   577 px  -> left 3     36 px toward the aisle (0.27 m at that depth),  91 px above
+   flame at x  1052.7  y  729.1  area   352 px  -> left 4     28 px toward the aisle (0.28 m at that depth),  75 px above
+   flame at x  1666.7  y  727.5  area   408 px  -> right 4    36 px toward the aisle (0.36 m at that depth),  77 px above
+   flame at x  1771.0  y  690.2  area   645 px  -> right 3    40 px toward the aisle (0.30 m at that depth),  85 px above
+   flame at x  1962.4  y  587.5  area  1702 px  -> right 2    59 px toward the aisle (0.30 m at that depth), 130 px above
+   area  at x  2078.5  y  608.6  area   251 px   57 px (0.29 m at that depth) to the wall side of right 2: on its pillar, which stands 0.10 to 1.00 m to the wall side of the torch. Lit gold, not a flame
+-- fire points with a flame (6): left 2, left 3, left 4, right 2, right 3, right 4
+-- fire points with none (10): left 5, left 6, left 7, left 8, left 9, right 5, right 6, right 7, right 8, right 9
+=== set beside the planned path
+-- on the planned path in the layout (8): left 2, left 4, left 6, left 8, right 3, right 5, right 7, right 9
+-- S08: lit in the picture and on the planned path: left 2, left 4, right 3; lit in the picture and not on it: left 3, right 2, right 4
+-- LOOK: lit in the picture and on the planned path: left 2, left 4, right 3; lit in the picture and not on it: left 3, right 2, right 4

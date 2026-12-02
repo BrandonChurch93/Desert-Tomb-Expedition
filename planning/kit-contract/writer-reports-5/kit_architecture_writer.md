@@ -1,7 +1,7 @@
 # kit_architecture_writer: reports of round five
 I own `kit/05-ARCHITECTURE.md` in both kit drafts: <manager's machine>/repos/Swamp-Temple-Expedition/planning/kit-draft/kit/05-ARCHITECTURE.md and <manager's machine>/repos/Desert-Tomb-Expedition/planning/kit-draft/kit/05-ARCHITECTURE.md.
 
-A note on this record, written 3:28 AM MT, Dec 2. The first two reports below are not word for word. I no longer hold the text I sent at 3:16 AM MT. They are rebuilt from what I can check now: the copies of both files I kept before the round (`/tmp/S.before6`, `/tmp/D.before6`, 3:15 AM MT; `/tmp/S.before7`, 3:16 AM MT), the files as they stand, and FIX-LIST-5.md. What changed in the files is MEASURED from those copies. The wording of the report, and which five calls I named as my own, are recalled. The message of the third report is word for word.
+A note on this record, written 3:28 AM MT, Dec 2. The first two reports below are not word for word. I no longer hold the text I sent at 3:16 AM MT. They are rebuilt from what I can check now: the copies of both files I kept before the round (`<manager's machine>/tmp/S.before6`, `<manager's machine>/tmp/D.before6`, 3:15 AM MT; `<manager's machine>/tmp/S.before7`, 3:16 AM MT), the files as they stand, and FIX-LIST-5.md. What changed in the files is MEASURED from those copies. The wording of the report, and which five calls I named as my own, are recalled. The message of the third report is word for word.
 
 ## Report sent 3:16 AM MT, Dec 2 (recalled, not word for word)
 

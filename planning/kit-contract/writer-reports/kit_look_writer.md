@@ -3,7 +3,7 @@ I own `kit/04-LOOK.md` and `kit/06-ASSETS.md` in both kit drafts, under <manager
 
 ## Report sent 2:10 AM MT, Dec 2, 2026
 
-kit_look_writer, fourth fix report. Start 2:06 AM MT, done 2:10 AM MT (Dec 2, 2026). Only my four files were written; nothing committed; no picture opened. One script, /tmp/lookfix/fix4.py; the files as they were are in /tmp/lookfix/bak4/. Every word on the "must be gone" list was searched in all four files after the edit: no hit. No `<FILL`, no nested list.
+kit_look_writer, fourth fix report. Start 2:06 AM MT, done 2:10 AM MT (Dec 2, 2026). Only my four files were written; nothing committed; no picture opened. One script, <manager's machine>/tmp/lookfix/fix4.py; the files as they were are in <manager's machine>/tmp/lookfix/bak4/. Every word on the "must be gone" list was searched in all four files after the edit: no hit. No `<FILL`, no nested list.
 
 FILES (lines before, after)
 - Swamp kit/04-LOOK.md: 126, 126. Changed lines 18, 19, 39, 46, 52, 53, 54, 74, 79, 102.

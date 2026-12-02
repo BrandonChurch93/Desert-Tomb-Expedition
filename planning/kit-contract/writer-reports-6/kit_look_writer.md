@@ -30,6 +30,6 @@ Calls of my own: none.
 
 Places in other writers' files that tell a fact I changed and are not in the list: none. When I looked (4:09 AM MT), `kit/05-ARCHITECTURE.md` (the `colliders` line, both) and `kit/02-SUBJECT.md` (The app, both) still read "`walk.bodyWidthM` wide" with no "round, seen from above"; both places are in the list and their writers were at work.
 
-Could not do: nothing. No other file was touched; no commit, no push, no paid call, no picture opened or made. My four files as they stood before this round are in `/tmp/lookfix/bak6/`.
+Could not do: nothing. No other file was touched; no commit, no push, no paid call, no picture opened or made. My four files as they stood before this round are in `<manager's machine>/tmp/lookfix/bak6/`.
 
 Sixth-round fixes delivered to the manager.

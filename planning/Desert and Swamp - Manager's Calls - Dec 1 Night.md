@@ -49,7 +49,7 @@ Four helpers read both plan drafts against the maps and the pictures and found 8
 ### Swamp Temple Expedition
 
 - The spider fight. You cut into the webs at the far end of the hall and the spider drops. The fight carries you back up the hall to the murals, where your spider picture shows it. If it beats you, you are back at the cut webs and it drops again.
-- The walk in is about 139 m, not the 130 m I wrote above: the fight up the hall and back adds the difference. Walked without stopping to look, with every planned action, the whole route takes about 6 minutes. That is the shortest a full visit can be, not how long a visit is.
+- The walk in is about 139 m, not the 130 m I wrote above: the fight up the hall and back adds the difference. At walking and wading speed, with the stops the map plans and nothing more, the whole route takes about 6 minutes. That is not how long a visit is, and it is short of your 10 minutes. (Corrected Dec 2, 2026, 6:48 AM MT: I first wrote that this was walked without stopping to look and was the shortest a full visit can be. See the last part of this page.)
 - The three swinging logs are passed in one go. There is no safe place between them. A hit puts you back just inside the round door.
 - The escape. Each room is its own obstacle: the heart, the flooded room, the hall of roots, the log run. If the water closes over your eyes, you are set back to where you came into that room. The water gains on you only when you stop or turn back. The round door rolls shut behind you, never in front of you. Nothing that falls lands on you.
 - Two alligators in the escape: the big one and one more, the two pairs of eyes in your escape picture. On the way in there is one.
@@ -66,12 +66,31 @@ Four helpers read both plan drafts against the maps and the pictures and found 8
 ### Corrections to what I told you
 
 - The outline's estimate of an unhurried first walk is 22 minutes for each adventure. I wrote "about 20" in one message.
-- MEASURED on the maps, walked without stopping to look, with every planned action: the Swamp route is about 6 minutes and the Desert route about 8 and a half. That is the shortest a full visit can be. How long an unhurried visit takes is UNKNOWN until it is measured in the build, on the first rough walk-through and again near the end. If it comes in under the 10 minutes you asked for, nothing is padded and nothing is cut: it comes to me, and to you if the fix would change a room.
+- MEASURED on the maps, at walking speed, with the stops the map plans and nothing more: the Swamp route is about 6 minutes and the Desert route about 8 and a half. How long an unhurried visit takes is UNKNOWN until it is measured in the build, on the first rough walk-through and again near the end. (Corrected Dec 2, 2026, 6:48 AM MT: I first wrote that these were walked without stopping to look and were the shortest a full visit can be. They are neither. See the last part of this page.)
 
 ## Added 2:23 AM MT, Dec 2, 2026: calls after the writers' reports
 
 Three more calls, all about what reaches you and when. They are mine under your 3:44 PM words; say the word on any line and I change it.
 
 - How loud things sit against each other is settled by your ear at the third review stop, in the whole-film preview. That preview is the first time you hear the sounds together. At the second stop you hear single sounds, one short reel for each group, each sound on its own.
-- The sound model. You hear the same three sounds made two ways, marked A and B with no names. Your pick is written into the plan in your own words. Until it is, only those three test sounds are bought.
+- The sound model. You hear the same three sounds made two ways, marked A and B with no names. (Changed Dec 2, 2026, 6:48 AM MT: the model is now my pick and nothing waits for yours. See the last part of this page.)
 - At the third stop every part of the world is shown as a still beside its picture. The animals that have no picture from where you meet them (the alligator, the scorpion) and your own hands are shown beside the sheets and pictures they were made from, and marked that way, not as a match of the camera.
+
+## Added 6:48 AM MT, Dec 2, 2026: one correction and one changed call
+
+The correction. I told you twice that the times on the maps were walked without stopping to look and were the shortest a full visit can be. That was wrong, and the mistake was mine.
+
+- The times already hold the stops the map plans: the fights, the puzzles, lighting the torches, the last look back.
+- Swamp, MEASURED on the map: 368 seconds, about 6 minutes. 215 seconds are walking and wading and 153 are planned stops. The side room and the boat are not in it.
+- Desert, MEASURED on the map: 514 seconds, about 8 and a half minutes. 294 seconds are walking and 220 are planned stops. The treasury is in it. If the escape is run and not walked, it is 459 seconds, about 7 and a half minutes.
+- Both are short of the 10 minutes you asked for (Dec 1, 2026, 2:58 PM MT: "I'd say maybe at least 10 or 15"). The Swamp is about 4 minutes short. The Desert is about a minute and a half short, or nearly two and a half if the escape is run.
+- How long the played visit really is stays UNKNOWN until it is measured in the build, on the first rough walk-through and again near the end. The outline's estimate of an unhurried first walk, 22 minutes, is an estimate and not a measurement.
+- What the plan does about it, my call under your 3:44 PM words: if the played visit comes in short, the build first gives more time to what already stands. In the Swamp that is the murals, the carved heads of the causeway, the pool of the flooded room, the side room with its bones and journal, stones thrown in the water, roots and vines cut, the tree of the heart. In the Desert it is the map at the camp, the crates and chests, the treasury, the sixteen kings, the eight gallery torches off the straight way through, the star ceiling, the gold of the burial chamber. The walker is not slowed and nothing is padded. Then it is measured again.
+- A new room or a changed route would be yours. If it came to that I would ask you once.
+
+The changed call. The sound model is now my pick: Sound Effects v3, the newer of the two.
+
+- Why: ElevenLabs has deprecated v2 and removes it on March 1, 2027. STATED on its models page, read again at 6:59 AM MT: https://elevenlabs.io/docs/overview/models . The same page says v3 follows a prompt more closely than v2. What else ElevenLabs says of the two is in the sound research paper.
+- What changes for you: the build no longer waits for your pick before it buys the rest of the sound list. Before, only the three test sounds were bought until you chose.
+- What stays: the same three sounds are still made on both models, and you still hear both, marked A and B with no names. If one sounds better to you, say so and I change the model. Which was which is told at the second review stop, or sooner if you ask.
+- Nothing is bought at all until you set the credit budget for each project. No sound has been made and nothing has been spent.

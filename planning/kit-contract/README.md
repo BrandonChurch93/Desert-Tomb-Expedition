@@ -1,6 +1,6 @@
 # Kit contract: the manager's working papers for both kit drafts
 
-Copied here 4:21 AM MT, Dec 2, 2026. These are working papers, not part of any plan. The plan is on hold, and nothing starts from these files.
+Copied here 7:18 AM MT, Dec 2, 2026. These are working papers, not part of any plan. The plan is on hold, and nothing starts from these files.
 
 What each file is:
 
@@ -14,8 +14,15 @@ What each file is:
 - `writer-reports-5/`: the report each writer saved on the fifth fix list and on its follow-up (C93 onward), in the writer's own words.
 - `VERIFY-6.md`: what the four reviewers were asked in the sixth check, a narrow one: only the fifth-round fixes and what they broke. Their reports are in `reviews6/`. `FIX-LIST-6.md` is the fix list that followed (C99 to C106), with its three add-ons at the end (C107 and C108 among them); no reviewer read the drafts after it: the manager's checker did, and the manager read every changed sentence of both drafts against the entries.
 - `writer-reports-6/`: the report each writer saved on the sixth fix list, in the writer's own words.
+- `reviews7/`: the four reviewers' closing read of the drafts as pushed at 4:22 AM MT, Dec 2, 2026.
+- `builder-read/`: two builder reads, one a project: an agent with no memory of the planning read the whole draft as a builder would and reported where it would stop, be misled or have to guess.
+- `FIX-LIST-7.md`: the fix list of the seventh (closing) round, C109 to C135, with what was added from the writers' reports (C136 to C146) and from the verification read (C147 to C153). Partner's check of the kit, thirteen items, was read for the same round. It is not copied here; each of its items is answered by an entry of `CONTRACT-CHANGES.md`.
+- `writer-reports-7/`: the report each writer saved on the seventh fix list and on its follow-ups, in the writer's own words.
+- `verify7/`: the verification read of the seventh round's fixes. `BRIEF.md` is what the four reviewers were asked: to read every changed sentence against its ruling, before the push. The other files are their reports. The closing fixes that followed are C147 to C153 in `CONTRACT-CHANGES.md`. The two listings of changed sentences the reviewers read are not copied here: `checks/sentence_diff.py` makes each again from the two commits of its repo, and that listing then also holds the sentences C147 to C153 changed.
+- `verify7/manager/`: the manager's own check of one of the reviewers' findings (C148): a small program, `alligator_sight.py`, and what it printed, `alligator_sight.out.txt`. It reads `world/layout.json` of the Swamp and says where the alligator's line shows from the two still cameras of the look sample. Both repos carry the same copy.
 - `calc/`: two small scripts and their output: the manager's calculation of which starts get a walker past the three swinging logs of the Swamp, without and with the spikes (CALCULATED from the layout, not run in a build).
-- `checks/check_kits.py`: the manager's own cross-file checks on both drafts.
+- `calc/gallery_fires.py` and `calc/gallery_fires.out.txt`: a third script and what it printed: which of the sixteen torches of the Desert's gallery burn in the pictures `S08` and `LOOK` (the check behind C129 and C150, written after them; the entry of `CONTRACT-CHANGES.md` added at 7:09 AM MT says why). It reads the Desert's `world/layout.json` and the two pictures, so it runs from the root of the Desert repo. Both repos carry the same copy.
+- `checks/check_kits.py`: the manager's own cross-file checks on both drafts. `checks/sentence_diff.py` and `checks/sentence_diff_worktree.py` list every sentence that changed between two states of a draft.
 
 How to read them:
 

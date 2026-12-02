@@ -4,6 +4,10 @@
   "slug": "desert-tomb-expedition",
   "kind": "interactive 3D piece that also gets a film",
   "plan": "The showcase version only: the world at full quality and the film made from it. The version that runs smoothly on Quest headsets is a later stage with its own plan, added under kit/addenda/ after this one is finished and approved.",
+  "hold": {
+    "liftedWords": "<FILL (Brandon's words, with date): his word lifting the hold on the final plan, in words that name it.>",
+    "note": "Brandon held the final plan on Dec 1, 2026. 3:29 PM MT: \"Hold off on writing the finalize plan\". 7:06 PM MT: \"let's just hold off on the final plan so all questions have been answered\". Only his own words lift it, quoted in liftedWords with their date. A yes to the pictures, to the numbers or to the review stops is not that word. While liftedWords is open nothing starts from the kit (kit/08-BUILD-ORDER.md, Before Phase 0, in every task). The manager's call (Dec 2, 2026)."
+  },
   "seed": 1922,
   "seedNote": "The planner's number (Dec 1, 2026). The seed of the world and of every test and take that names none: pieces placed by scatter, the small creatures and anything else left to chance are drawn from it. The same seed and the same list of inputs give the same state at every tick (kit/05-ARCHITECTURE.md, Determinism).",
   "repo": {
@@ -14,7 +18,7 @@
     "public": true,
     "publicNote": "A build repo stays public until the build is complete (kit/shared/HOUSE-RULES.md).",
     "sharedRulesUrl": "https://github.com/BrandonChurch93/studio-workflow",
-    "sharedRulesNote": "The studio's shared rules. The repo is private: the lead reads it with Brandon's sign-in. kit/shared/ is a copy of its HOUSE-RULES.md, its PERPLEXITY-FACTS.md and its shared/ folder, taken at planning from commit f3d58b2; Phase 0 copies them again and records the commit."
+    "sharedRulesNote": "The studio's shared rules, the repo studio-workflow. That repo is private (MEASURED by the planner, Dec 2, 2026): the lead reads it with Brandon's sign-in. kit/shared/ is a copy of its HOUSE-RULES.md, its PERPLEXITY-FACTS.md and its shared/ folder, taken at planning from commit f3d58b2; Phase 0 copies them again and records the commit."
   },
   "host": {
     "whileBuilding": "the build chat's own app hosting",
@@ -47,7 +51,7 @@
       {
         "id": 2,
         "phase": 5,
-        "shows": "the whole first pass of the sound list on the model he picked, one sampler a group, with the credits spent of the cap; the model test again beside them",
+        "shows": "the whole first pass of the sound list on the model in use, one sampler a group, with the credits spent of the cap; the model test again beside them, with which clip was which",
         "holds": "every further paid ElevenLabs call"
       },
       {
@@ -58,7 +62,7 @@
         "accepts": "Approving this stop accepts every unit it shows: each is recorded Accepted by Brandon with his words and the date, and quality work on it ends (kit/07-QUALITY-BAR.md, The critics)"
       }
     ],
-    "note": "The three stops are the manager's proposal (Dec 1, 2026), pending Brandon's word in review.words. None of them pauses the build: a stop holds only what it names, and everything else is built while it waits. The manager may release no hold. Stop 1 is released only by Brandon's own words, because he asked to judge the human feel himself (kit/08-BUILD-ORDER.md, The three review stops). The two stills of stop 1 are gallery.look beside LOOK and gallery.test beside S08. Stop 1 is delivered only once no stand-in is left in the look-sample unit. If a quarter of quality.hours passes first, the quality team spreads to every unit, one FOR THE MANAGER: line says the stop is waiting on the sample, and the stop is delivered as soon as no stand-in is left, with the sample's number as it then stands. By stop 2 the first pass and its remakes are bought; what waits there is the credits kept for his notes (elevenlabs.heldForNotes). The words of stops 1 and 2 are the manager's call (Dec 2, 2026)."
+    "note": "The three stops are the manager's proposal (Dec 1, 2026), pending Brandon's word in review.words. None of them pauses the build: a stop holds only what it names, and everything else is built while it waits. The manager may release no hold. Stop 1 is released only by Brandon's own words, because he asked to judge the human feel himself (kit/08-BUILD-ORDER.md, The three review stops). The two stills of stop 1 are gallery.look beside LOOK and gallery.test beside S08. Stop 1 is delivered only once no stand-in is left in the look-sample unit or shows in anything the stop shows. If a quarter of quality.hours passes first, the quality team spreads to every unit, one FOR THE MANAGER: line says the stop is waiting on the sample, and the stop is delivered as soon as no stand-in is left in the look-sample unit or shows in anything the stop shows, with the sample's number as it then stands. By stop 2 the first pass and its remakes are bought; what waits there is the credits kept for his notes (elevenlabs.heldForNotes). The words of stops 1 and 2 are the manager's call (Dec 2, 2026)."
   },
   "manager": {
     "name": "Desert/Swamp VR manager",
@@ -274,7 +278,7 @@
       "unit": "gallery",
       "camera": "world/layout.json, the camera of LOOK",
       "beside": "LOOK",
-      "note": "The look-sample view: the look-sample unit seen from the camera of the key LOOK, judged beside LOOK. It is taken at the same tick as gallery.test."
+      "note": "The look-sample view: the look-sample unit seen from the camera of the key LOOK, judged beside LOOK. It is taken at the same tick as gallery.test: one tick fixes the state of the world for both stills. The walker's hands and tools are not drawn in them. The carried light is placed for each still at that still's own camera: at the flame of the torch as a walker standing at the camera's place in plan holds it, in the hand hands.items gives for the torch, lifted to light the way. The builder records the tick and the place of the light in kit/PROGRESS.md. A still's take need not be the film's take. The state of the world at that tick, as S08 and LOOK show it: the six torches on pillars 2, 3 and 4 of both sides are lit, the other ten are dark, the far end is black, and the scorpion is still in its end bay and not seen. Full text: kit/07-QUALITY-BAR.md, Judged views. The manager's call (Dec 2, 2026)."
     },
     "burial.test": {
       "unit": "burial",
@@ -526,7 +530,7 @@
     },
     {
       "id": "SP2",
-      "point": "Danger: no health bar, no score, no game over. A hit by a trap or a creature, a fall, or the rising water or sand catching the walker: the picture flashes and the walker is set back to the start of that one obstacle.",
+      "point": "Danger: no health bar, no score, no game over. A hit by a trap or a creature, a fall, or the rising sand catching the walker: the picture flashes and the walker is set back to the start of that one obstacle.",
       "from": "the manager's ruling (Dec 1, 2026); follows the outline (How danger works) and his words of Dec 1, 2026, 3:23 PM MT: \"it doesn't have to be everywhere it's not a video game. It's like an actual experience. Could be just one or two offs.\""
     },
     {
@@ -665,9 +669,9 @@
       "sideRoomM": 20.9,
       "escapeRunSeconds": 65
     },
-    "measuredNote": "What world/layout.json gives: lengths MEASURED from its path points, times at walkSpeedMps, with the layout maker's planned stops, which are choices and not measurements. wayInM is the camp to the burial chamber, with the treasury; without it the way in is 219 m. sideRoomM is the treasury's part of wayInM. wayInSeconds is 184 s of walking and 210 s of planned stops. escapeM is the escape, the burial chamber to the canyon mouth: 143 is the layout's own rounded figure, and its row gives 142.5 m; escapeSeconds is 110 s at walkSpeedMps and 10 s of planned stops; escapeRunSeconds is the same escape at runSpeedMps, 55 s of running and the same stops. wholeSeconds (8:34) is wayInSeconds and escapeSeconds together, 382 m, with the treasury in; with the escape run it is 459 s (7:39). These are the path walked without stopping to look: the shortest a full pass can be, not how long a visit is. The numbers are copied here to be read; world/layout.json and its planning notes carry them.",
+    "measuredNote": "What world/layout.json gives: lengths MEASURED from its path points, times at walkSpeedMps, with the layout maker's planned stops, which are choices and not measurements. wayInM is the camp to the burial chamber, with the treasury; without it the way in is 219 m. sideRoomM is the treasury's part of wayInM. wayInSeconds is 184 s of walking and 210 s of planned stops. escapeM is the escape, the burial chamber to the canyon mouth: 143 is the layout's own rounded figure, and its row gives 142.5 m; escapeSeconds is 110 s at walkSpeedMps and 10 s of planned stops; escapeRunSeconds is the same escape at runSpeedMps, 55 s of running and the same stops. wholeSeconds (8:34) is wayInSeconds and escapeSeconds together, 382 m, with the treasury in; with the escape run it is 459 s (7:39). wholeSeconds is the layout's route at walking speed with the layout maker's planned stops and nothing more: it is not how long a visit is, and it is short of walk.minPlayMinutes. Of its 514 s, 294 s is walking and 220 s is planned stops, with the treasury in; with the escape run it is 459 s. Against the 600 s of minPlayMinutes it is about 86 s short, and about 141 s short with the escape run. The numbers are copied here to be read; world/layout.json and its planning notes carry them.",
     "minPlayMinutes": 10,
-    "minPlayMinutesNote": "The floor set by his words of Dec 1, 2026, 2:58 PM MT: \"at least 10 or 15\" (lengthWords). The performer's whole unhurried play of the route, every stop and the treasury included, runs at least minPlayMinutes minutes. It is measured in Phase 2 on the blockout (the performer's first whole take, read from its input list; npm run walk reports the length) and again in Phase 6. If it runs short the builder shortens nothing and pads nothing: one FOR THE MANAGER: line. A short play holds no gate: the phase's other checks decide whether the phase is done, the build goes on, and the manager answers by addendum. The film is cut from that play (film.maxSeconds); nothing in the world is shortened to fit the film. The manager's call (Dec 1, 2026), resting on lengthWords.",
+    "minPlayMinutesNote": "The floor set by his words of Dec 1, 2026, 2:58 PM MT: \"at least 10 or 15\" (lengthWords). The performer's whole unhurried play of the route, every stop and the treasury included, runs at least minPlayMinutes minutes. It is measured in Phase 2 on the blockout (the performer's first whole take, read from its input list; npm run walk reports the length) and again in Phase 6. If it runs short, the build first takes the named fallback of kit/03-METHOD.md, The performer (more time at what already stands; nothing padded, the walker not slowed, nothing added), and measures again; if it is still short, one FOR THE MANAGER: line with the length. A short play holds no gate: the phase's other checks decide whether the phase is done, the build goes on, and the manager answers by addendum. The film is cut from that play (film.maxSeconds); nothing in the world is shortened to fit the film. The manager's call (Dec 1, 2026), resting on lengthWords; the fallback taken first is the manager's call (Dec 2, 2026) (method.unknowns, the row on the length of the play).",
     "note": "The planner's starting numbers (Dec 1, 2026). eyeHeightM is the number world/layout.json carries; in a headset the walker's own height is used. bodyWidthM is the width of the upright shape under the walker's head, from the floor to the head; the shape is round, seen from above: walls and solid things stop it, and it is what a dart, a blade, a creature's strike or a falling piece touches when a file says a thing touches, hits or lands on the walker. The sand and the spiked ceiling go by the eyes, not by this shape. It stays narrower than every gap the route asks the walker through. It is the manager's starting number (Dec 2, 2026). runSpeedMps is for the escape, where the floor is dry, and is the number world/layout.json carries (totals_note). stepLengthM is the ground covered between two footstep sounds. Comfort on a real headset is UNKNOWN and is the Quest stage's work. The builder may tune them, each change logged."
   },
   "danger": {
@@ -829,7 +833,7 @@
     },
     "bothHandsFree": "For the moments both hands are wanted, such as turning the sun disc or pushing the sarcophagus lid, the pry bar hangs in its belt loop and the torch stands in an iron holder: at least one in every inside room, one at the door seal and one at the sarcophagus; the builder places them, and logs each one in kit/PROGRESS.md under Decisions made by the Builder (the manager's call (Dec 2, 2026)). The sun disc rides in the satchel from the camp to the door seal (settled, SP15); the key rides in the same satchel from the key room to the lock of the sarcophagus, so both hands are free for the pry bar and the torch through the gallery. A lit torch never rides on the walker.",
     "look": "What the walker's own hands and arms look like is not settled by any picture. The planner's call (Dec 1, 2026): plain bare hands in the look of the pictures' period, no gloves unless a picture shows them, pending Brandon's eye at Review stop 1.",
-    "note": "hand: main is the walker's stronger hand, other is the one left. Which hand holds what, and where each thing rides when it is not held, follow the outline (In your hands); a thing with ridesAt none is the planner's call (Dec 1, 2026). The torch's holders, where the key rides and the mask's hand are the manager's calls (Dec 2, 2026). picture names the pending picture of the thing. Grips and how the hands move: kit/03-METHOD.md, The hands and the tools."
+    "note": "hand: main is the walker's stronger hand, other is the other hand. No picture settles which side the main hand is: the builder picks the side once, for the whole film, before the first still that is judged, looking at where the approved pictures have the carried light fall (world/inventory.json), and logs it in kit/PROGRESS.md under Decisions made by the Builder (the manager's call, Dec 2, 2026). Which hand holds what, and where each thing rides when it is not held, follow the outline (In your hands); a thing with ridesAt none is the planner's call (Dec 1, 2026). The torch's holders, where the key rides and the mask's hand are the manager's calls (Dec 2, 2026). picture names the pending picture of the thing. Grips and how the hands move: kit/03-METHOD.md, The hands and the tools."
   },
   "messages": {
     "words": "Brandon, Dec 1, 2026, 6:26 PM MT: \"would be cool if we got like messages at the beginning, telling you to pick up your stuff from the camp, for example like your crowbar in your light and then if you drop them on the ground, you have like an onscreen thing that says to pick them up I'll be good for user experience\"",
@@ -860,7 +864,7 @@
         "returnsTo": "the satchel on the left hip"
       }
     ],
-    "wayForward": "The sun disc will not turn in the door seal until the walker has the torch, the pry bar and the sun disc.",
+    "wayForward": "The sun disc will not turn in the door seal until the walker has the torch, the pry bar and the sun disc, each in a hand or in the place where it rides (hands.items, ridesAt). The torch standing in the iron holder at the door seal is with him.",
     "neededLater": [
       {
         "thing": "key",
@@ -959,7 +963,7 @@
       "weight shows when lifting"
     ],
     "neverDoes": "fake stumbles or fumbles",
-    "motionTest": "one short clip of walking, looking and picking something up, repeated until Brandon says it feels human",
+    "motionTest": "one short clip of walking, looking and picking something up (the torch taken back from an iron holder that the builder places in the gallery), repeated until Brandon says it feels human",
     "holds": "The full film is not recorded before Brandon has said so at Review stop 1.",
     "rounds": "UNKNOWN",
     "filmShows": "the nine moments in order, cut, not beginning to end",
@@ -969,9 +973,9 @@
   },
   "method": {
     "scenery": "baseline",
-    "sceneryNote": "baseline: rooms and props modelled by headless Blender scripts from world/layout.json and the pictures. It changes only when the manager switches on splat scenery by addendum (kit/addenda/), after Brandon's own sign-up and spend for World Labs. Once it is on, Phase 3 makes the look-sample unit both ways and the manager picks by the score; until that pick is written in a second addendum, every other unit is made the baseline way. The addendum records the paid call that made each splat file. The addendum names the service and quotes the terms for what it makes. A service whose terms limit where its outputs may be shown or used is not switched on unless Brandon has decided it in his own words, with the limit put to him in the terms' own words.",
+    "sceneryNote": "baseline: rooms and props modelled by headless Blender scripts from world/layout.json and the pictures. It changes only when the manager switches on splat scenery by addendum (kit/addenda/), after Brandon's own sign-up and spend for World Labs Atlas, the service that would make a splat room from a picture. What it buys, what it costs, its terms and the manager's recommendation: kit/03-METHOD.md, Scenery from the pictures. At $0 the baseline is the method and nothing waits. Once it is on, Phase 3 makes the look-sample unit both ways and the manager picks by the score; until that pick is written in a second addendum, every other unit is made the baseline way. The addendum records the paid call that made each splat file. The addendum names the service and quotes the terms for what it makes. A service whose terms limit where its outputs may be shown or used is not switched on unless Brandon has decided it in his own words, with the limit put to him in the terms' own words.",
     "heroMeshes": "script",
-    "heroMeshesNote": "script: hero things are sculpted by script from their sheets, with generated surface maps. It changes only when the manager switches on a paid picture-to-model service by addendum (kit/addenda/), after Brandon's own sign-up and spend. The addendum names the service and quotes the licence of its outputs. A service whose licence limits where its outputs may be shown or used is not switched on unless Brandon has decided it in his own words, with the limit put to him in the licence's own words. No part of the build rests on such a service: the script route carries no such limit. Never for the walker's hands.",
+    "heroMeshesNote": "script: hero things are sculpted by script from their sheets, with generated surface maps. It changes only when the manager switches on a paid service that makes a hero thing's shape from its sheet, by addendum (kit/addenda/), after Brandon's own sign-up and spend. This kit names no such service. What a paid service would buy, what it would cost, the manager's recommendation and what happens at $0: kit/03-METHOD.md, Hero things. The addendum names the service and quotes the licence of its outputs. A service whose licence limits where its outputs may be shown or used is not switched on unless Brandon has decided it in his own words, with the limit put to him in the licence's own words. No part of the build rests on such a service: the script route carries no such limit. Never for the walker's hands.",
     "baseline": [
       "Rooms and props modelled by headless Blender scripts from world/layout.json and the pictures.",
       "Light path-traced once and kept per lamp or fire, so a room can be lit one fire at a time.",
@@ -982,13 +986,13 @@
     "unknowns": [
       {
         "unknown": "Large organic places at a score of 7 or more",
-        "method": "Baseline, with sculpted detail baked to maps and scattered pieces (roots, vines, rubble, sand) placed by seed",
-        "earlyTest": "Phase 3, the look-sample unit",
-        "fallback": "Narrower views: more fog, dark and depth of field where the picture allows it; fewer, better pieces"
+        "method": "Baseline, with sculpted detail baked to maps and scattered pieces (rubble, loose rocks, drifted sand, clay jars) placed by seed",
+        "earlyTest": "Phase 3, the look-sample unit. No unit's number can pass 6 while no comparison pictures exist, so only Brandon's word at Review stop 1 passes this",
+        "fallback": "Narrower views: more dark, hanging dust and depth of field where the picture allows it; fewer, better pieces. If he says no at Review stop 1: his notes are logged as severe faults and worked, and the stop is delivered again. The manager rules narrower views, or asks him once for paid scenery. Phase 4 goes on meanwhile"
       },
       {
         "unknown": "Scenery made from the pictures as splats (an addition, off by default)",
-        "method": "A picture is turned into a splat room by World Labs and drawn with Spark beside the meshes",
+        "method": "A picture is turned into a splat room by World Labs Atlas and drawn with Spark beside the meshes (kit/03-METHOD.md, Scenery from the pictures: what it buys, what it costs and its terms)",
         "earlyTest": "Only if Brandon gives a key: his sign-up and his spend, asked once by the manager. Then Phase 3 makes the look-sample unit both ways and the manager picks by the score",
         "fallback": "The baseline. At $0 the baseline is the method. The build never signs up and never spends"
       },
@@ -996,7 +1000,7 @@
         "unknown": "Hero things (the kings, the mask, the scorpion)",
         "method": "Sculpted by script from their sheets, with generated surface maps",
         "earlyTest": "Phase 3, one hero thing in the look-sample unit",
-        "fallback": "A paid picture-to-model service is Brandon's spend, asked once by the manager, and is switched on only as heroMeshesNote has it; without it the script route stands, with tighter framing"
+        "fallback": "A paid service that makes a hero thing's shape from its sheet is Brandon's spend, asked once by the manager, and is switched on only as heroMeshesNote has it; without it the script route stands, with tighter framing (kit/03-METHOD.md, Hero things: what a paid service would buy, its cost, the recommendation and $0)"
       },
       {
         "unknown": "A carried light over baked rooms",
@@ -1014,11 +1018,11 @@
         "unknown": "Creatures that move like animals",
         "method": "Rigged by script; gait driven by the ground and the target, not a fixed loop",
         "earlyTest": "Phase 2, a grey creature walking the route; Phase 3 with its surface",
-        "fallback": "Shorter looks at it: partly hidden, in shadow, in water"
+        "fallback": "Shorter looks at it: partly hidden, in shadow"
       },
       {
-        "unknown": "Rooms that break, flood and fill",
-        "method": "Pieces pre-broken by script, stepped on the fixed clock; rising water or sand as a moving surface with spray and dust",
+        "unknown": "Rooms that break and fill with sand",
+        "method": "Pieces pre-broken by script, stepped on the fixed clock; rising sand as a moving surface with dust",
         "earlyTest": "Phase 4, on the escape unit's blockout",
         "fallback": "Fewer, larger pieces and more dust; cut away in the film"
       },
@@ -1039,6 +1043,12 @@
         "method": "Not in this plan. The emulator is never reported as a headset",
         "earlyTest": "none",
         "fallback": "The Quest stage"
+      },
+      {
+        "unknown": "A whole play of at least walk.minPlayMinutes minutes",
+        "method": "The performer's whole unhurried play of the route, every stop and the treasury included, read from its input list",
+        "earlyTest": "Phase 2, the performer's first whole take on the blockout (npm run walk reports its length); again in Phase 6",
+        "fallback": "Taken by the build itself, logged, with one FOR THE MANAGER: line: more time at what already stands. The map at the camp, the crates and chests pried open, the treasury, the sixteen kings, the eight gallery torches off the performer's path, the star ceiling, the gold of the burial chamber. The walker is not slowed, nothing is added and nothing is padded: a pause is never frozen. The take is made again and measured. If it is still short: one FOR THE MANAGER: line with the length, and no gate is held. A new room or a changed route is Brandon's, asked once by the manager"
       }
     ],
     "creatureChecks": {
@@ -1065,7 +1075,7 @@
       "STATED by Spark's makers: \"Quest 3: 1 million splats or less\" (https://sparkjs.dev/docs/performance/).",
       "STATED by the Metal Cabin test, the studio's last headset build: 4 to 7 seconds a frame at 1920x1080 in software, 988,520 triangles and 254 draw calls in the headset view, score 6, never run on a real headset."
     ],
-    "note": "scenery and heroMeshes are switches only the manager changes, by addendum. Every unknown has its method, its early test with the phase, and its named fallback; whether a fallback is taken is the manager's to decide. The numbers under measured are records from planning, not settings. Full text: kit/03-METHOD.md, The parts register and fallback chain."
+    "note": "scenery and heroMeshes are switches only the manager changes, by addendum. Every unknown has its method, its early test with the phase, and its named fallback; whether a fallback is taken is the manager's to decide. One fallback the build takes itself, without asking: the one for the length of the play (The performer). The numbers under measured are records from planning, not settings. Full text: kit/03-METHOD.md, The parts register and fallback chain."
   },
   "look": {
     "file": "config/look.json",
@@ -1213,7 +1223,7 @@
         "1:1"
       ]
     },
-    "note": "maxSeconds is his words (\"three minute or less\"): the longest the With Prompt cut may be, the prompt opening included. bodySeconds and fps are the planner's numbers (Dec 1, 2026): bodySeconds is the length of the film after the prompt opening, moments 1 to 9 and the ending, and so of the Without Prompt cut; fps equals clock.captureFps and formats.preview.fps. moments are the outline's nine moments for the film, word for word, in order; the film shows them cut, not beginning to end. timing holds the starting seconds of m1 to m9 and the ending, which add up to bodySeconds, and for each its hit: the event that lands on the music (kit/01-BRIEF.md, Timing). hookSeconds, timing, minShotSeconds, cutToleranceFrames, shutterDegrees and loop are the planner's call (Dec 1, 2026). shutterDegrees is the film shutter that sets the motion blur. loop is the portfolio looping video: its length range and the crops it must survive. The render host and the resolution are asked together before the final render, with the measured numbers."
+    "note": "maxSeconds is his words (\"three minute or less\"): the longest the With Prompt cut may be, the prompt opening included. bodySeconds and fps are the planner's numbers (Dec 1, 2026): bodySeconds is the length of the film after the prompt opening, moments 1 to 9 and the ending, and so of the Without Prompt cut; fps equals clock.captureFps and formats.preview.fps. moments are the outline's nine moments for the film, word for word, in order; the film shows them cut, not beginning to end. timing holds the starting seconds of m1 to m9 and the ending, which add up to bodySeconds, and for each its hit: the event that lands on the music (kit/01-BRIEF.md, Timing). hookSeconds, timing, minShotSeconds, cutToleranceFrames, shutterDegrees and loop are the planner's call (Dec 1, 2026). shutterDegrees is the film shutter that sets the motion blur. loop is the portfolio looping video: its length range and the crops it must survive. The resolution is asked first, before the final render, and only if finalResolution reads \"Ask before final render\"; the render host is asked in a later status, with the measured hours and the disk space each way (kit/08-BUILD-ORDER.md, Phase 7; the manager's call (Dec 2, 2026))."
   },
   "export": {
     "pattern": "Desert Tomb Expedition - <What it is> - <Res>",
@@ -1245,9 +1255,9 @@
   "elevenlabs": {
     "cap": "<FILL (Brandon's words, with date): the credit cap for this project. The manager proposed 15,000 on Dec 1, 2026.>",
     "capWords": "Not set yet. When elevenlabs.cap is filled, the number alone goes there and Brandon's words with their date go here.",
-    "capNote": "The cap is the most credits this project may spend, and it exists only when Brandon has stated it. A proposal is not a cap. While cap holds no number, no paid call is made, not even a test (house rule 17): events are silent and everything that costs nothing is built. Quality is never trimmed to fit the cap: no fewer files, no shorter versions, no dropped sounds, no cheaper settings. If the list cannot be finished inside the limit, calls stop before the call that would pass it, and the build reports what is unmade and what it would cost. Before a build has started the manager fills cap by an edit to this file. Once a build has started, five keys change only by the manager's addendum, elevenlabs.cap, elevenlabs.capWords, elevenlabs.heldForNotes, elevenlabs.soundModel and elevenlabs.soundModelWords: a file in kit/addenda/ that quotes Brandon's own words with their date, committed together with the config change. The same addendum that sets the cap sets heldForNotes. npm run sound buys only once this file holds the number: row 1 of order (the model test) starts when cap is a number in this file; rows 2 and on start when soundModelWords no longer begins \"Not picked yet.\" (soundModelNote). A number or a pick typed in the build chat starts no buying: the builder logs his words with their time in kit/PROGRESS.md under Notes from Brandon, writes one FOR THE MANAGER: line, edits no config, buys nothing, and keeps building (kit/12-SOUND.md, 5. Spending). The manager's call (Dec 2, 2026).",
-    "heldForNotes": 2000,
-    "heldForNotesNote": "The credits kept back for Brandon's notes after Review stop 2: the manager's proposal in the Sound List (Dec 1, 2026), at a 15,000 cap. It is not Brandon's number. It is set with the cap: by the same edit that fills cap before a build has started, and by the same addendum once a build has started (capNote; the manager's call (Dec 2, 2026)). The limit for rows 1 to 5 of order is cap less heldForNotes; for row 7 it is cap.",
+    "capNote": "The cap is the most credits this project may spend, and it exists only when Brandon has stated it. A proposal is not a cap. While cap holds no number, no paid call is made, not even a test (house rule 17): events are silent and everything that costs nothing is built. The same holds while heldForNotes holds no number (heldForNotesNote). Quality is never trimmed to fit the cap: no fewer files, no shorter versions, no dropped sounds, no cheaper settings. If the list cannot be finished inside the limit, calls stop before the call that would pass it, and the build reports what is unmade and what it would cost. Before a build has started the manager fills cap by an edit to this file. Once a build has started, five keys change only by the manager's addendum, elevenlabs.cap, elevenlabs.capWords, elevenlabs.heldForNotes, elevenlabs.soundModel and elevenlabs.soundModelWords: a file in kit/addenda/ that quotes Brandon's own words with their date, committed together with the config change. The same addendum that sets the cap sets heldForNotes. npm run sound buys only once this file holds both numbers: row 1 of order (the model test) starts when cap and heldForNotes each hold a number in this file; rows 2 and on follow row 1 at once, on soundModel, and no row waits on Brandon (soundModelNote). A cap typed in the build chat starts no buying: the builder logs his words with their time in kit/PROGRESS.md under Notes from Brandon, writes one FOR THE MANAGER: line, edits no config, buys nothing, and keeps building. A model named in the build chat changes no config either: the builder logs his words the same way, writes one FOR THE MANAGER: line, and buys nothing more on rows 2 to 5 until the addendum; no other work waits (kit/12-SOUND.md, 5. Spending). The manager's call (Dec 2, 2026).",
+    "heldForNotes": "Not set yet. The manager sets it with the cap: by the same edit before a build has started, by the same addendum once one has. The manager's proposal in the Sound List (Dec 1, 2026) was 2,000 at a cap of 15,000.",
+    "heldForNotesNote": "The credits kept back for Brandon's notes after Review stop 2. It is the manager's number, not Brandon's, and it is not a slot. The manager sets it in proportion to the cap Brandon gives: by the same edit that fills cap before a build has started, and by the same addendum once a build has started (capNote; the manager's call (Dec 2, 2026)). While it holds no number, no paid call is made, as with the cap. The limit for rows 1 to 5 of order is cap less heldForNotes; for row 7 it is cap.",
     "words": [
       "Brandon, Dec 1, 2026, 3:23 PM MT: \"we can spend tokens on 11 lab on both of these will need to set a budget, but the sounds have to be like real cold not like silly or when cool. This is like film type sound effects think Indiana Jones and so on we won't use 11 laps for any musical audio that will be handpicked by me royalty free\"",
       "Brandon, Dec 1, 2026, 7:06 PM MT: \"environments like this I feel like audio is super important, walking through sand, walking through water, walking on a platform, fire burning, the sounds of the environment and wildlife and so on I feel like all these are super important.\"",
@@ -1255,8 +1265,8 @@
     ],
     "direction": "The manager's, as the Sound List has it: film-grade, real, the weight of an adventure film; every sound made by a thing in the world and coming from where that thing is; nothing cartoonish, animated or fun; no arcade, game or interface sounds; no stingers, risers or whooshes; no generated music; no voice.",
     "soundModel": "eleven_text_to_sound_v3",
-    "soundModelWords": "Not picked yet. When Brandon picks the model, its name goes in elevenlabs.soundModel and his words with their date go here, by the manager's addendum.",
-    "soundModelNote": "Proposed by the manager (Sound List, Dec 1, 2026). Brandon picks the model after hearing the model test, which goes to him in the first status after it is kept, from Phase 2 once cap holds a number. His pick comes before the first pass and is no part of Review stop 2. Only the model test is bought before his pick; every later row of order waits for it; no other work waits (kit/12-SOUND.md, 5. Spending). When he picks, the model's name goes in soundModel and his words with their date go in soundModelWords, by the manager's addendum (kit/addenda/), committed together with the config change (capNote; the manager's call (Dec 2, 2026)). soundModel holds the manager's proposal until then, so the pick is told by soundModelWords: rows 2 and on of order are bought only when soundModelWords no longer begins \"Not picked yet.\"; row 1, the model test, needs only cap as a number. STATED by ElevenLabs' own pages, which disagree: whether this model takes the loop switch. The test bed settles it by measuring the join.",
+    "soundModelWords": "Brandon has named no model. The first pass is bought on elevenlabs.soundModel, the manager's pick (Dec 2, 2026). If Brandon names a model, its name goes in elevenlabs.soundModel and his words with their date go here, by the manager's addendum.",
+    "soundModelNote": "soundModel is the manager's pick (Dec 2, 2026), made under Brandon's words of Dec 1, 2026, 3:44 PM MT (manager.words). No row of order waits on Brandon. STATED in planning/ElevenLabs Sound Effects - Model and Price Research.md: eleven_text_to_sound_v2 is deprecated and is removed on March 1, 2027. The model test (row 1 of order, on both models) is bought first, once cap and heldForNotes each hold a number; rows 2 and on follow row 1 at once, on soundModel, from Phase 2 on. The test's clips go to Brandon once, in the first status after they are kept, marked A and B, with no model name. They are not put on the Decision needed: line and he is not asked again. Which clip was which is told at Review stop 2, or sooner if he asks. If a clip on the model in use fails a check that the other model's clip passes, the builder writes one FOR THE MANAGER: line and buying goes on. Brandon may overrule by ear. If he names a model, the manager's addendum (kit/addenda/) sets soundModel and soundModelWords, committed together with the config change (capNote). Files already kept are remade only where he asks, from the credits of row 7; if he asks for more than those credits cover, the manager puts the cost to him once. If he names it in the build chat, the builder logs his words in kit/PROGRESS.md under Notes from Brandon, writes one FOR THE MANAGER: line, edits no config, and buys nothing more on rows 2 to 5 until the addendum; no other work waits (kit/12-SOUND.md, 5. Spending). STATED by ElevenLabs' own pages, which disagree: whether this model takes the loop switch. The test bed settles it by measuring the join.",
     "promptInfluence": 0.3,
     "promptMaxCharacters": 450,
     "promptEnding": "close and dry, recorded in a quiet room, real materials, no music, no melody, no voice",
@@ -1287,7 +1297,7 @@
         }
       ],
       "totalCredits": 288,
-      "note": "The same three sounds as model_test in sound/cues.json. Each is made once on each model: the same prompt, the same length, one take. It is inside the cap. The clips reach Brandon marked A and B, with no model name; he is told which was which after he picks. A test take on the model in use, at its row's own length, that passes the checks counts as one of that row's files and is not bought again. totalCredits is for both models, counted at statedPrices."
+      "note": "The same three sounds as model_test in sound/cues.json. Each is made once on each model: the same prompt, the same length, one take. It is inside the cap. The clips go to Brandon once, in the first status after they are kept, marked A and B, with no model name; they are not put on the Decision needed: line and he is not asked again. Which clip was which is told at Review stop 2, or sooner if he asks. If a clip on the model in use fails a check that the other model's clip passes, the builder writes one FOR THE MANAGER: line and buying goes on. A test take on the model in use, at its row's own length, that passes the checks counts as one of that row's files and is not bought again. totalCredits is for both models, counted at statedPrices."
     },
     "priceTest": {
       "sound": "P09",
@@ -1301,7 +1311,7 @@
       "v2": "MEASURED: 11 credits a second on his account, 159 calls, Nov 25 to 29, 2026, all on eleven_text_to_sound_v2; a loop costs the same as a one-shot",
       "v3": "UNKNOWN: the price of eleven_text_to_sound_v3 on his account, until the price test",
       "basis": "MEASURED on Brandon's account, Nov 25-29 2026, 159 calls, eleven_text_to_sound_v2; v3 price UNKNOWN until call 1",
-      "note": "Every count of credits in this file and in sound/cues.json is at soundCreditsPerSecond, a price not yet measured in this project or on the proposed model. basis is the Sound Cues file's own line, word for word."
+      "note": "Every count of credits in this file and in sound/cues.json is at soundCreditsPerSecond, a price not yet measured in this project or on the model in use. basis is the Sound Cues file's own line, word for word."
     },
     "list": {
       "file": "sound/cues.json",
@@ -1341,7 +1351,7 @@
       "note": "sound/cues.json is a copy of planning/Desert Tomb Expedition - Sound Cues.json; its specs are not edited by the build. The counts are read from it; the credits are counted at statedPrices, for one take of every file. retakeCredits is a line of the manager's proposed budget (Sound List, Dec 1, 2026), not a cap."
     },
     "order": [
-      "1. The model test (elevenlabs.modelTest). Its first call is the price test. Then buying waits for Brandon's pick of the model",
+      "1. The model test (elevenlabs.modelTest), on both models. Its first call is the price test. Its clips go to Brandon once, marked A and B; buying goes on, on elevenlabs.soundModel",
       "2. One take of every file of every bed (group A)",
       "3. One take of every Must file outside the beds, key events first: the slab, the darts, the oil fire, the mirrors and door, the bridge and blades, the ceiling, the scorpion, the sarcophagus and the escape (the Sound List's words; they are in groups M, C and E). Then the other Must rows in the order of sound/cues.json",
       "4. One take of every Should file, then of every Could file",
@@ -1349,7 +1359,7 @@
       "6. Stop: Review stop 2. Nothing below is bought until Brandon's answer has been passed on",
       "7. Brandon's notes, in the order he gives"
     ],
-    "orderNote": "The Sound List's own order of spending, with the model test put first (the manager's call, Dec 1, 2026). Nothing lower is bought while something higher is unmade; a file marked failed does not hold the order. Row 1 starts when cap holds a number in this file; rows 2 and on start when soundModelWords no longer begins \"Not picked yet.\" (capNote, soundModelNote). The same seven rows as the table in kit/12-SOUND.md, 5. Spending. Cues U01 and U02, the message sounds, are in no row while messages.look is floating words: they stay in sound/cues.json, are not bought, and their credits stay unspent.",
+    "orderNote": "The Sound List's own order of spending, with the model test put first (the manager's call, Dec 1, 2026). Nothing lower is bought while something higher is unmade; a file marked failed does not hold the order. Row 1 starts when cap and heldForNotes each hold a number in this file; rows 2 and on follow row 1 at once, on soundModel, from Phase 2 on, and no row waits on Brandon (capNote, soundModelNote). The same seven rows as the table in kit/12-SOUND.md, 5. Spending. Cues U01 and U02, the message sounds, are in no row while messages.look is floating words: they stay in sound/cues.json, are not bought, and their credits stay unspent.",
     "soundFormats": [
       "pcm_48000",
       "mp3_44100_192"

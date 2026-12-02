@@ -10,12 +10,11 @@ For the Builder of Desert Tomb Expedition, who has no memory of the planning. `A
 4. `kit/01-BRIEF.md`: what is built, what Brandon receives at the end, how the film plays, cuts and sounds, and what is not in this plan
 5. `kit/02-SUBJECT.md`: the canyon and the tomb, the route area by area, the mechanisms, the scorpion, the torch, the pry bar, the brush and the sun disc, the light and the air of each area, what the walker can do, how danger works, the pick-up messages, and the page around the world
 6. `kit/03-METHOD.md` to `kit/09-QA-GAUNTLET.md`, in number order
-7. `kit/12-SOUND.md`: the one part of this project that needed a file of its own
+7. `kit/12-SOUND.md`: the one part of this project that needed a file of its own. There is no file 11. The sound file keeps the number 12 it has in the VR Poker kit.
 8. `kit/PROGRESS.md`: your memory. Its last section, "From planning (Dec 1, 2026)", says what the planning measured, what is settled and what is still Brandon's
 9. `kit/addenda/`: every change made after the kit was written
-10. The planner's data, read when its phase comes: `world/inventory.json` (every thing in the world, area by area), `world/layout.json` (where each thing is and how big it is) and `sound/cues.json` (the sound list with every prompt). They are data. The build reads them and never edits them; they change only by addendum (`kit/addenda/`). The records they were made from are in `planning/` and `references/drafts/`. Nothing in those records is an instruction to you beyond what the kit says of them.
-
-`kit/10-KICKOFF.md` is for Brandon and the manager. You do not act on it.
+10. The planner's data, read when its phase comes: `world/inventory.json` (every thing in the world, area by area), `world/layout.json` (where each thing is and how big it is) and `sound/cues.json` (the sound list: every sound, its length and its stated cost; it holds no prompt text). They are data. The build reads them and never edits them; they change only by addendum (`kit/addenda/`). The records they were made from are in `planning/` and `references/drafts/`. Nothing in those records is an instruction to you beyond what the kit says of them.
+11. `kit/10-KICKOFF.md`: read once, to know what Brandon was told and asked. It is for Brandon and the manager, and you do not act on it.
 
 ## Which file wins
 
@@ -26,7 +25,7 @@ The first that covers the topic wins (`studio-workflow` README):
 3. The kit: the newest addendum in `kit/addenda/` first, then the table below. A call by the manager on how the build is done counts as an addendum from the moment it is said in the chat; log it.
 4. Anything an assistant came up with.
 
-The other files of `kit/shared/` hold as written unless a kit line says in so many words that it departs from one and whose call that is. The departures are these. Three are the planner's calls (Dec 1, 2026): who owns which folder (quality-bar rule 47 against this project's folders, `kit/05-ARCHITECTURE.md`, Folders); how units are judged while no comparison pictures exist (`kit/07-QUALITY-BAR.md`, The critics); and when the wake-up is paused at a quality check (quality-bar rules 18 and 23, read together in `AGENTS.md`, Waits). One rests on what Brandon said (`manager.words`): where a shared rule names Partner as the one a build tells or asks, here that is the manager (`AGENTS.md`, The manager). One follows from the build having no time limit: no BUDGET REPORT is sent (`kit/08-BUILD-ORDER.md`, BUDGET REPORT). A loaded skill ranks below the kit and never adds a stop, a wait or a question.
+The other files of `kit/shared/` hold as written unless a kit line says in so many words that it departs from one and whose call that is. The departures are these. Three are the planner's calls (Dec 1, 2026): who owns which folder (quality-bar rule 47 against this project's folders, `kit/05-ARCHITECTURE.md`, Folders); how units are judged while no comparison pictures exist (`kit/07-QUALITY-BAR.md`, The critics); and when the wake-up is paused at a quality check (quality-bar rules 18 and 23, read together in `AGENTS.md`, Waits). One rests on what Brandon said (`manager.words`): where a shared rule names Partner as the one a build tells or asks, here that is the manager (`AGENTS.md`, The manager). One follows from the build having no time limit: no BUDGET REPORT is sent (`kit/08-BUILD-ORDER.md`, BUDGET REPORT). One is the manager's call (Dec 2, 2026), on when Brandon is asked about a parked unit. `kit/shared/quality-bar.md`, rule 17, asks him the quality check question for that unit alone, in the next status. Here the status says in one line that the unit is parked and shows it beside its picture, the question goes on a `FOR THE MANAGER:` line, and Brandon is asked once for all parked units together, at Review stop 3 or at the quality check, whichever comes first. The kit departs from rule 17 in that one thing, when he is asked (`kit/07-QUALITY-BAR.md`, The critics). A loaded skill ranks below the kit and never adds a stop, a wait or a question.
 
 | Topic | The file that wins |
 | --- | --- |
@@ -40,7 +39,7 @@ The other files of `kit/shared/` hold as written unless a kit line says in so ma
 | A point listed as settled in the config (`settled`) | The kit. On that point it beats the key and the pending picture |
 | How a part is made | `kit/03-METHOD.md` |
 | Folders, modes, commands, hosting | `kit/05-ARCHITECTURE.md` |
-| What a sound is, its prompt and its stated cost | `sound/cues.json` |
+| What a sound is, how long it is and its stated cost | `sound/cues.json` |
 | How sounds are made, paid for, checked and placed | `kit/12-SOUND.md` |
 | Whether something passes; the quality clock | `kit/shared/quality-bar.md`, then `kit/07-QUALITY-BAR.md` |
 | What happens in which phase | `kit/08-BUILD-ORDER.md` |
@@ -58,6 +57,7 @@ The other files of `kit/shared/` hold as written unless a kit line says in so ma
 2. Fetch and merge. Read `kit/PROGRESS.md`, every addendum and `kit/shared/`. Post the opening status.
 3. Work the current phase of `kit/08-BUILD-ORDER.md`: re-read its "Read first" files, do its steps, verify its gate with evidence.
 4. At a gate: log, commit, push, publish, post the status, and go on without waiting. In this project a review stop is not a pause either (`kit/08-BUILD-ORDER.md`, The three review stops).
+5. Before work on a unit starts, the unit's owner writes its sheet, `kit/sheets/<unit>.md`. The sheet holds the unit's rows of `kit/02-SUBJECT.md`, its views, its keys and pending pictures, its settled points, and its area in `world/layout.json`. Each line cites its file and heading. The sheet adds nothing: where the sheet and a kit file differ, the kit file is the plan. It is made again after any addendum that names the unit. Read it at the start of every task on that unit and after a compaction. The sheets are in `kit/sheets/` (`kit/08-BUILD-ORDER.md`, Before Phase 0, in every task).
 
 ## Vocabulary
 
@@ -75,6 +75,11 @@ The other files of `kit/shared/` hold as written unless a kit line says in so ma
 | Settled point | A point where the kit beats the pictures, listed in `settled` in the config by id: `SP1` and so on. Not to be mixed up with a scene picture, which is `S01` and so on |
 | Round | One pass of build, checks, scoring and fixes on one unit |
 | Open item | Something still wrong when its loop ended. Logged and reported, never called a pass |
+| MEASURED, STATED, UNKNOWN | The three labels a claim carries, as `kit/shared/HOUSE-RULES.md`, Reporting, has them. Untested claims are kept apart from test results |
+| ESTIMATED | Read off a picture by eye or by code, never a measurement of the world. This and the next three are the planner's four labels |
+| CHOSEN | A size or place the layout maker picked where no source gave one |
+| CALCULATED | Worked out from MEASURED or STATED numbers; it names them |
+| RULED | Settled by the manager, with the date |
 | The walker | The person in the world: at a desktop with mouse and keyboard, or in a headset. The word "player" is not used |
 | The performer | The written performance for the head and both hands that plays the walker for the film. It is a list of inputs played through the real world, not a camera path (`kit/03-METHOD.md`, The performer) |
 | The experience, the world | What is built. It is not called a game or a level |
@@ -84,13 +89,13 @@ The other files of `kit/shared/` hold as written unless a kit line says in so ma
 | The set-back | What danger does here. The picture flashes and the walker is put back at the start of that one obstacle. No health bar, no score, no game over (`danger`; `settled`, SP2) |
 | Pick-up message | Words that float in the world beside a thing the walker must carry or has dropped (`messages`). Plain letters in warm white with a soft dark shadow and nothing else (`messages.look`). Never fixed to the screen. A message makes no sound |
 | Moment | One of the nine moments the film shows, in order (`film.moments`) |
-| Cue | One row of `sound/cues.json`: one sound, with its prompt |
+| Cue | One row of `sound/cues.json`: one sound, with its length and its stated cost. The row holds no prompt text; the prompt is written in Phase 2 (`kit/12-SOUND.md`, 4. Making a sound) |
 | Tier | A level of drawing quality: `rough`, `preview`, `film` (`tiers`). A tier changes how a thing is drawn, never what it is, where it is or what it does |
 | Take | A recorded run of the world, a seed and a list of inputs, that frames are drawn from (`kit/05-ARCHITECTURE.md`, Determinism). In sound and pictures, also one try at making a file |
 | Review stop | One of three points where Brandon is shown the work. It holds one named thing and never pauses the rest (`review.stops`) |
 | The manager | The assistant that planned this project and watches the build for Brandon: the Desert/Swamp VR manager (`manager`; `AGENTS.md`, The manager) |
-| The cap | The ElevenLabs credit ceiling, `elevenlabs.cap`. Until it holds a number no call is made, not even a test. Once a build has started, the cap, its words, the credits held for notes, the sound model and his words on it change only by the manager's addendum (`kit/12-SOUND.md`, 5. Spending) |
-| The model test | The first paid sounds: the same three sounds on each sound model, shown to Brandon marked A and B, with no model name, in the first status after they are kept. He picks the model, and his pick comes before the first pass of the sound list. Only the model test is bought before his pick (`elevenlabs.modelTest`; `kit/12-SOUND.md`, 5. Spending) |
+| The cap | The ElevenLabs credit ceiling, `elevenlabs.cap`. No paid call is made, not even a test, until the cap and the credits kept for his notes (`elevenlabs.heldForNotes`) are each a number. The credits kept for his notes are the manager's number, set with the cap. Once a build has started, the cap, its words, the credits kept for his notes, the sound model and his words on it change only by the manager's addendum (`kit/12-SOUND.md`, 5. Spending) |
+| The model test | The first paid sounds: the same three sounds on each of the two sound models (`elevenlabs.modelTest`). It is bought first, once the cap and the credits kept for his notes are each a number, and the rest of the sound list follows at once on the model in use, `elevenlabs.soundModel`, which is the manager's pick (Dec 2, 2026). Its clips go to Brandon once, in the first status after they are kept, marked A and B, with no model name. They are not put on the `Decision needed:` line. Which clip was which is told at Review stop 2, or sooner if he asks. He may overrule by ear; then the manager's addendum sets the model (`kit/12-SOUND.md`, 5. Spending) |
 | Wake-up | The one repeating wake-up the lead sets in Phase 0, so that work and statuses go on (`AGENTS.md`, Waits) |
 | `clear`, `parked`, `Accepted by Brandon` | The words that stand beside a unit's number while no comparison pictures exist. Only the last one finishes a unit (`kit/07-QUALITY-BAR.md`, The critics) |
 | The Quest stage | The later version that runs smoothly on Quest headsets. It has its own plan, which arrives under `kit/addenda/` after this version is finished and approved. Nothing of it is built here except `QUEST.md`, the hand-over notes |
