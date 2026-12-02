@@ -1,0 +1,22 @@
+{
+ "id": "op_mock_0006",
+ "name": "accounts/acct_mock/projects/project_mock/operations/op_mock_0006",
+ "ownerId": "acct_mock",
+ "metadata": {
+  "task": "splats2Mesh",
+  "state": "SUCCEEDED"
+ },
+ "done": true,
+ "response": {
+  "mesh": {
+   "assetId": "asset_mock_mesh_0062",
+   "url": "http://127.0.0.1:8765/files/asset_mock_mesh_0062.glb?sig=made-up"
+  },
+  "colliderBoxes": null,
+  "anchorPositions": null,
+  "metadata": {}
+ },
+ "error": null,
+ "createdAtSecs": 1796185409,
+ "expiresAtSecs": 1796189009
+}

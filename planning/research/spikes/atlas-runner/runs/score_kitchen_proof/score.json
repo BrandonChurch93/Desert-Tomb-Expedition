@@ -1,0 +1,34 @@
+{
+ "picture": "/home/user/workspace/repos/Desert-Tomb-Expedition/references/drafts/scene-round-3/Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
+ "pictureNote": "2720x1530",
+ "spz": "../splat-software-render/splats/kitchen_500k.spz",
+ "camera": "INVENTED camera (0,0,0;0,0,-1;70)",
+ "flipX": "on",
+ "renderSize": [
+  2720,
+  1530
+ ],
+ "offsetsSceneUnits": [
+  [
+   1.0,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   2.0
+  ]
+ ],
+ "unitsPerMetre": 1.0,
+ "meanAbsDiff_0to255": 57.969,
+ "psnr_dB": 10.65,
+ "ssim_blocks_quarterRes": 0.1771,
+ "renderCoveredFraction": 1.0,
+ "meanAbsDiff_coveredOnly": 57.969,
+ "note": "Numbers are a rough aid. The human check is the overlay panel on sheet.jpg.",
+ "seconds": {
+  "render": 21.9,
+  "sheet": 1.2
+ }
+}

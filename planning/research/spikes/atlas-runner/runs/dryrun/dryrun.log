@@ -1,0 +1,263 @@
+
+=== a prepare-picture ===
+wrote runs/dryrun/picture.asset.json
+wrote runs/dryrun/picture.meta.json
+wrote runs/dryrun/picture_1280x720.jpg (487390 bytes; inline limit is under 10 MiB)
+
+=== b pose ===
+  images2PosedRGBD: validation PASS, estimated $0.002
+wrote runs/dryrun/01_pose.request.json
+task: images2PosedRGBD
+request: runs/dryrun/01_pose.request.json (sha256 e8f03b429eb36d61)
+summary: {"frames": [{"imageAsset": {"base64": "<base64, 487390 bytes decoded>"}}], "targetResolution": [1280, 720]}
+validation: PASS
+estimated cost: $0.002
+  1 x images2PosedRGBD.perImage at $0.002 = $0.002  [STATED (outside source only); https://charonhub.deeplearning.ai/amds-world-model-arrives/]
+idempotency key: rt-20261202T042610-34d1cd8d56784317 (saved to runs/dryrun/01_pose.request.json.idem.json)
+NOTE: base URL overridden to http://127.0.0.1:8765/api/v2 (test mock)
+ACCEPTED: operation op_mock_0001 done=False state=RUNNING -> runs/dryrun/01_pose.op.json
+[2026-12-01 21:26:10 MST] poll 1: 404, operation not readable yet (allowed for the first 60s)
+[2026-12-01 21:26:10 MST] poll 2: done=False state=RUNNING progress=None elapsed=0s
+[2026-12-01 21:26:10 MST] poll 3: done=True state=SUCCEEDED progress=None elapsed=1s
+OPERATION SUCCEEDED: saved runs/dryrun/01_pose.op.done.json
+  frame_000_image.jpg: 487390 bytes
+  frame_000_depth.exr: 89464 bytes
+  frame_000_confidence.png: 2425 bytes
+manifest: runs/dryrun/pose/manifest.json (3 ok, 0 failed)
+
+=== retry of the same submit (must replay, not start a second operation) ===
+task: images2PosedRGBD
+request: runs/dryrun/01_pose.request.json (sha256 e8f03b429eb36d61)
+summary: {"frames": [{"imageAsset": {"base64": "<base64, 487390 bytes decoded>"}}], "targetResolution": [1280, 720]}
+validation: PASS
+estimated cost: $0.002
+  1 x images2PosedRGBD.perImage at $0.002 = $0.002  [STATED (outside source only); https://charonhub.deeplearning.ai/amds-world-model-arrives/]
+idempotency key: rt-20261202T042610-34d1cd8d56784317 (reused from runs/dryrun/01_pose.request.json.idem.json)
+NOTE: base URL overridden to http://127.0.0.1:8765/api/v2 (test mock)
+ACCEPTED: operation op_mock_0001 done=True state=SUCCEEDED -> runs/dryrun/01_pose.op.retry.json
+
+=== c plan-views ===
+wrote runs/dryrun/plan.json
+wrote runs/dryrun/plan.svg
+wrote runs/dryrun/plan.png
+plan: 19 views (A 9, B 10); hfov 76.5 deg, median depth 4.379, ring step 36.0 deg, dolly 1.460
+HUMAN CHECK: open plan.svg before paying for views.
+
+=== d generate A ===
+  atlasGenerate: validation PASS, estimated $0.150
+wrote runs/dryrun/02_generate_A.request.json
+wrote runs/dryrun/02_generate_A.frames.json
+task: atlasGenerate
+request: runs/dryrun/02_generate_A.request.json (sha256 2b7257a90187228e)
+summary: {"contextFrames": [{"imageAsset": {"assetId": "asset_mock_image_0000"}, "depth": {"depthAsset": {"assetId": "asset_mock_depth_0001"}, "confidenceAsset": {"assetId": "asset_mock_conf_0002"}}, "camera": {"extrinsics": {"position": [0.3, 1.6, 0.0], "quaternion": [-0.026113182577443998, -0.06973256994277999, -0.0018260116073394788, 0.9972222099745183], "coordinateSystem": "rub"}, "intrinsics": {"fx": 812.4, "fy": 812.4, "cx": 640.0, "cy": 360.0, "width": 1280, "height": 720}}}], "targetCameras": [{"extrinsics": {"position": [0.4015709936043186, 1.6, -0.7227151725646487], "quaternion": [-0.026113182577443998, -0.06973256994277999, -0.0018260116073394788, 0.9972222099745183], "coordinateSystem": "
+validation: PASS
+estimated cost: $0.150
+  1 x atlasGenerate.firstViewWithDepth at $0.050 = $0.050  [STATED (outside source only); https://charonhub.deeplearning.ai/amds-world-model-arrives/]
+  8 x atlasGenerate.furtherViewWithDepth at $0.010 = $0.080  [STATED (outside source only); https://charonhub.deeplearning.ai/amds-world-model-arrives/]
+  1 x promptEnhancement.perRequest at $0.020 = $0.020  [STATED for Studio tools; UNKNOWN whether it is charged on Developer API tasks. Counted, to stay on the safe side.; https://docs.atlas.worldlabs.ai/billing.md]
+idempotency key: rt-20261202T042612-cedd70862e7e4123 (saved to runs/dryrun/02_generate_A.request.json.idem.json)
+NOTE: base URL overridden to http://127.0.0.1:8765/api/v2 (test mock)
+ACCEPTED: operation op_mock_0002 done=False state=RUNNING -> runs/dryrun/02_generate_A.op.json
+[2026-12-01 21:26:12 MST] poll 1: 404, operation not readable yet (allowed for the first 60s)
+[2026-12-01 21:26:12 MST] poll 2: done=False state=RUNNING progress=None elapsed=0s
+[2026-12-01 21:26:13 MST] poll 3: done=True state=SUCCEEDED progress=None elapsed=1s
+OPERATION SUCCEEDED: saved runs/dryrun/02_generate_A.op.done.json
+  frame_000_image.jpg: 160871 bytes
+  frame_000_depth.exr: 89863 bytes
+  frame_000_confidence.png: 2425 bytes
+  frame_001_image.jpg: 145330 bytes
+  frame_001_depth.exr: 90645 bytes
+  frame_001_confidence.png: 2425 bytes
+  frame_002_image.jpg: 109409 bytes
+  frame_002_depth.exr: 95310 bytes
+  frame_002_confidence.png: 2425 bytes
+  frame_003_image.jpg: 98721 bytes
+  frame_003_depth.exr: 93465 bytes
+  frame_003_confidence.png: 2425 bytes
+  frame_004_image.jpg: 87172 bytes
+  frame_004_depth.exr: 115892 bytes
+  frame_004_confidence.png: 2425 bytes
+  frame_005_image.jpg: 39367 bytes
+  frame_005_depth.exr: 141919 bytes
+  frame_005_confidence.png: 2425 bytes
+  frame_006_image.jpg: 130940 bytes
+  frame_006_depth.exr: 96290 bytes
+  frame_006_confidence.png: 2425 bytes
+  frame_007_image.jpg: 182803 bytes
+  frame_007_depth.exr: 120579 bytes
+  frame_007_confidence.png: 2425 bytes
+  frame_008_image.jpg: 166850 bytes
+  frame_008_depth.exr: 72978 bytes
+  frame_008_confidence.png: 2425 bytes
+manifest: runs/dryrun/genA/manifest.json (27 ok, 0 failed)
+
+=== d generate B ===
+  atlasGenerate: validation PASS, estimated $0.160
+wrote runs/dryrun/03_generate_B.request.json
+wrote runs/dryrun/03_generate_B.frames.json
+task: atlasGenerate
+request: runs/dryrun/03_generate_B.request.json (sha256 0c8c2b489978e442)
+summary: {"contextFrames": [{"imageAsset": {"assetId": "asset_mock_image_0000"}, "depth": {"depthAsset": {"assetId": "asset_mock_depth_0001"}, "confidenceAsset": {"assetId": "asset_mock_conf_0002"}}, "camera": {"extrinsics": {"position": [0.3, 1.6, 0.0], "quaternion": [-0.026113182577443998, -0.06973256994277999, -0.0018260116073394788, 0.9972222099745183], "coordinateSystem": "rub"}, "intrinsics": {"fx": 812.4, "fy": 812.4, "cx": 640.0, "cy": 360.0, "width": 1280, "height": 720}}}, {"imageAsset": {"assetId": "asset_mock_image_0015"}, "depth": {"depthAsset": {"assetId": "asset_mock_depth_0016"}, "confidenceAsset": {"assetId": "asset_mock_conf_0017"}}, "camera": {"extrinsics": {"position": [-0.1111543
+validation: PASS
+estimated cost: $0.160
+  1 x atlasGenerate.firstViewWithDepth at $0.050 = $0.050  [STATED (outside source only); https://charonhub.deeplearning.ai/amds-world-model-arrives/]
+  9 x atlasGenerate.furtherViewWithDepth at $0.010 = $0.090  [STATED (outside source only); https://charonhub.deeplearning.ai/amds-world-model-arrives/]
+  1 x promptEnhancement.perRequest at $0.020 = $0.020  [STATED for Studio tools; UNKNOWN whether it is charged on Developer API tasks. Counted, to stay on the safe side.; https://docs.atlas.worldlabs.ai/billing.md]
+idempotency key: rt-20261202T042616-311e710acd7f4e89 (saved to runs/dryrun/03_generate_B.request.json.idem.json)
+NOTE: base URL overridden to http://127.0.0.1:8765/api/v2 (test mock)
+ACCEPTED: operation op_mock_0003 done=False state=RUNNING -> runs/dryrun/03_generate_B.op.json
+[2026-12-01 21:26:17 MST] poll 1: 404, operation not readable yet (allowed for the first 60s)
+[2026-12-01 21:26:17 MST] poll 2: done=False state=RUNNING progress=None elapsed=0s
+[2026-12-01 21:26:17 MST] poll 3: done=True state=SUCCEEDED progress=None elapsed=1s
+OPERATION SUCCEEDED: saved runs/dryrun/03_generate_B.op.done.json
+  frame_000_image.jpg: 18012 bytes
+  frame_000_depth.exr: 50379 bytes
+  frame_000_confidence.png: 2425 bytes
+  frame_001_image.jpg: 63670 bytes
+  frame_001_depth.exr: 88972 bytes
+  frame_001_confidence.png: 2425 bytes
+  frame_002_image.jpg: 233959 bytes
+  frame_002_depth.exr: 102129 bytes
+  frame_002_confidence.png: 2425 bytes
+  frame_003_image.jpg: 119729 bytes
+  frame_003_depth.exr: 47292 bytes
+  frame_003_confidence.png: 2425 bytes
+  frame_004_image.jpg: 125367 bytes
+  frame_004_depth.exr: 110686 bytes
+  frame_004_confidence.png: 2425 bytes
+  frame_005_image.jpg: 92622 bytes
+  frame_005_depth.exr: 61182 bytes
+  frame_005_confidence.png: 2425 bytes
+  frame_006_image.jpg: 184973 bytes
+  frame_006_depth.exr: 87387 bytes
+  frame_006_confidence.png: 2425 bytes
+  frame_007_image.jpg: 120411 bytes
+  frame_007_depth.exr: 59488 bytes
+  frame_007_confidence.png: 2425 bytes
+  frame_008_image.jpg: 85379 bytes
+  frame_008_depth.exr: 43435 bytes
+  frame_008_confidence.png: 2425 bytes
+  frame_009_image.jpg: 95238 bytes
+  frame_009_depth.exr: 46221 bytes
+  frame_009_confidence.png: 2425 bytes
+manifest: runs/dryrun/genB/manifest.json (30 ok, 0 failed)
+
+=== e sheet ===
+wrote runs/dryrun/sheet.jpg (2560x2020, 20 frames)
+wrote runs/dryrun/sheet_depth.jpg (2560x2020, 20 frames)
+HUMAN CHECK: compare neighbouring views on the sheet; list the frame numbers to keep for the splat step.
+
+=== f splat-draft (keep 0,1,2,3,4,5,6,9,10,11,12,13,14,15,16,17,18,19) ===
+  warning: UNDOCUMENTED-IN-SCHEMA field 'refine' allowed by switch; the rest of the body is validated without it. If the API answers 422 for it, stop: do not send a refined run in its place without a human decision.
+  posedImages2Splats: validation PASS, estimated $0.500 (worst case $5.00)
+wrote runs/dryrun/04_splat_draft.request.json
+wrote runs/dryrun/04_splat_draft.frames.json
+submit with: --allow-undocumented-refine   (if the API answers 422 for 'refine': STOP, no automatic refined run)
+--- without the switch (must refuse):
+task: posedImages2Splats
+request: runs/dryrun/04_splat_draft.request.json (sha256 fcd98ceca4ff9857)
+summary: {"posedFrames": [{"imageAsset": {"assetId": "asset_mock_image_0000"}, "depth": {"depthAsset": {"assetId": "asset_mock_depth_0001"}, "confidenceAsset": {"assetId": "asset_mock_conf_0002"}}, "camera": {"extrinsics": {"position": [0.3, 1.6, 0.0], "quaternion": [-0.026113182577443998, -0.06973256994277999, -0.0018260116073394788, 0.9972222099745183], "coordinateSystem": "rub"}, "intrinsics": {"fx": 812.4, "fy": 812.4, "cx": 640.0, "cy": 360.0, "width": 1280, "height": 720}}}, {"imageAsset": {"assetId": "asset_mock_image_0003"}, "depth": {"depthAsset": {"assetId": "asset_mock_depth_0004"}, "confidenceAsset": {"assetId": "asset_mock_conf_0005"}}, "camera": {"extrinsics": {"position": [0.4015709936
+validation: FAIL
+  error: body has 'refine', which the published request schema does not list (additionalProperties is false) although the guide documents it. Pass --allow-undocumented-refine to send it anyway.
+estimated cost: $0.500 (worst case $5.00)
+  1 x posedImages2Splats.draft at $0.500 = $0.500  [STATED (Atlas documents); https://docs.atlas.worldlabs.ai/posed-images-to-splats.md]
+  worst case $5.00 if the service ignored the draft flag and ran a refined job (UNKNOWN until the first call; the cap check uses this worst case)
+NOT SENT: the body failed validation.
+exit code 2
+--- with the switch:
+task: posedImages2Splats
+request: runs/dryrun/04_splat_draft.request.json (sha256 fcd98ceca4ff9857)
+summary: {"posedFrames": [{"imageAsset": {"assetId": "asset_mock_image_0000"}, "depth": {"depthAsset": {"assetId": "asset_mock_depth_0001"}, "confidenceAsset": {"assetId": "asset_mock_conf_0002"}}, "camera": {"extrinsics": {"position": [0.3, 1.6, 0.0], "quaternion": [-0.026113182577443998, -0.06973256994277999, -0.0018260116073394788, 0.9972222099745183], "coordinateSystem": "rub"}, "intrinsics": {"fx": 812.4, "fy": 812.4, "cx": 640.0, "cy": 360.0, "width": 1280, "height": 720}}}, {"imageAsset": {"assetId": "asset_mock_image_0003"}, "depth": {"depthAsset": {"assetId": "asset_mock_depth_0004"}, "confidenceAsset": {"assetId": "asset_mock_conf_0005"}}, "camera": {"extrinsics": {"position": [0.4015709936
+validation: PASS
+  warning: UNDOCUMENTED-IN-SCHEMA field 'refine' allowed by switch; the rest of the body is validated without it. If the API answers 422 for it, stop: do not send a refined run in its place without a human decision.
+estimated cost: $0.500 (worst case $5.00)
+  1 x posedImages2Splats.draft at $0.500 = $0.500  [STATED (Atlas documents); https://docs.atlas.worldlabs.ai/posed-images-to-splats.md]
+  worst case $5.00 if the service ignored the draft flag and ran a refined job (UNKNOWN until the first call; the cap check uses this worst case)
+idempotency key: rt-20261202T042622-060461586960447a (saved to runs/dryrun/04_splat_draft.request.json.idem.json)
+NOTE: base URL overridden to http://127.0.0.1:8765/api/v2 (test mock)
+ACCEPTED: operation op_mock_0004 done=False state=RUNNING -> runs/dryrun/04_splat_draft.op.json
+[2026-12-01 21:26:22 MST] poll 1: 404, operation not readable yet (allowed for the first 60s)
+[2026-12-01 21:26:23 MST] poll 2: done=False state=RUNNING progress=None elapsed=0s
+[2026-12-01 21:26:23 MST] poll 3: done=True state=SUCCEEDED progress=None elapsed=1s
+OPERATION SUCCEEDED: saved runs/dryrun/04_splat_draft.op.done.json
+  draft.spz: 7582907 bytes
+manifest: runs/dryrun/draft/manifest.json (1 ok, 0 failed)
+
+=== f splat-refined ===
+  posedImages2Splats: validation PASS, estimated $5.000
+wrote runs/dryrun/05_splat_refined.request.json
+wrote runs/dryrun/05_splat_refined.frames.json
+submit with: --confirm-cost 5.00
+--- without --confirm-cost (must refuse):
+task: posedImages2Splats
+request: runs/dryrun/05_splat_refined.request.json (sha256 ea1ae9961d7ab48c)
+summary: {"posedFrames": [{"imageAsset": {"assetId": "asset_mock_image_0000"}, "depth": {"depthAsset": {"assetId": "asset_mock_depth_0001"}, "confidenceAsset": {"assetId": "asset_mock_conf_0002"}}, "camera": {"extrinsics": {"position": [0.3, 1.6, 0.0], "quaternion": [-0.026113182577443998, -0.06973256994277999, -0.0018260116073394788, 0.9972222099745183], "coordinateSystem": "rub"}, "intrinsics": {"fx": 812.4, "fy": 812.4, "cx": 640.0, "cy": 360.0, "width": 1280, "height": 720}}}, {"imageAsset": {"assetId": "asset_mock_image_0003"}, "depth": {"depthAsset": {"assetId": "asset_mock_depth_0004"}, "confidenceAsset": {"assetId": "asset_mock_conf_0005"}}, "camera": {"extrinsics": {"position": [0.4015709936
+validation: PASS
+estimated cost: $5.000
+  1 x posedImages2Splats.refined at $5.000 = $5.000  [STATED (Atlas documents); https://docs.atlas.worldlabs.ai/posed-images-to-splats.md]
+REFUSED by spend guard: this call is estimated at $5.00; rerun with --confirm-cost 5.00
+exit code 7
+--- with --confirm-cost 5.00:
+task: posedImages2Splats
+request: runs/dryrun/05_splat_refined.request.json (sha256 ea1ae9961d7ab48c)
+summary: {"posedFrames": [{"imageAsset": {"assetId": "asset_mock_image_0000"}, "depth": {"depthAsset": {"assetId": "asset_mock_depth_0001"}, "confidenceAsset": {"assetId": "asset_mock_conf_0002"}}, "camera": {"extrinsics": {"position": [0.3, 1.6, 0.0], "quaternion": [-0.026113182577443998, -0.06973256994277999, -0.0018260116073394788, 0.9972222099745183], "coordinateSystem": "rub"}, "intrinsics": {"fx": 812.4, "fy": 812.4, "cx": 640.0, "cy": 360.0, "width": 1280, "height": 720}}}, {"imageAsset": {"assetId": "asset_mock_image_0003"}, "depth": {"depthAsset": {"assetId": "asset_mock_depth_0004"}, "confidenceAsset": {"assetId": "asset_mock_conf_0005"}}, "camera": {"extrinsics": {"position": [0.4015709936
+validation: PASS
+estimated cost: $5.000
+  1 x posedImages2Splats.refined at $5.000 = $5.000  [STATED (Atlas documents); https://docs.atlas.worldlabs.ai/posed-images-to-splats.md]
+idempotency key: rt-20261202T042624-13ee0937a19b4948 (reused from runs/dryrun/05_splat_refined.request.json.idem.json)
+NOTE: base URL overridden to http://127.0.0.1:8765/api/v2 (test mock)
+ACCEPTED: operation op_mock_0005 done=False state=RUNNING -> runs/dryrun/05_splat_refined.op.json
+[2026-12-01 21:26:24 MST] poll 1: 404, operation not readable yet (allowed for the first 60s)
+[2026-12-01 21:26:24 MST] poll 2: done=False state=RUNNING progress=None elapsed=0s
+[2026-12-01 21:26:25 MST] poll 3: done=True state=SUCCEEDED progress=None elapsed=1s
+OPERATION SUCCEEDED: saved runs/dryrun/05_splat_refined.op.done.json
+  refined_500000.spz: 7582907 bytes
+manifest: runs/dryrun/refined/manifest.json (1 ok, 0 failed)
+
+=== g mesh ===
+  splats2Mesh: validation PASS, estimated $0.500
+wrote runs/dryrun/06_mesh.request.json
+task: splats2Mesh
+request: runs/dryrun/06_mesh.request.json (sha256 55fce49281a10849)
+summary: {"splatAsset": {"assetId": "asset_mock_splat_0061"}}
+validation: PASS
+estimated cost: $0.500
+  1 x splats2Mesh.perRun at $0.500 = $0.500  [STATED (outside source only); https://charonhub.deeplearning.ai/amds-world-model-arrives/]
+idempotency key: rt-20261202T042625-2a46a4d0cdad446c (saved to runs/dryrun/06_mesh.request.json.idem.json)
+NOTE: base URL overridden to http://127.0.0.1:8765/api/v2 (test mock)
+ACCEPTED: operation op_mock_0006 done=False state=RUNNING -> runs/dryrun/06_mesh.op.json
+[2026-12-01 21:26:25 MST] poll 1: 404, operation not readable yet (allowed for the first 60s)
+[2026-12-01 21:26:26 MST] poll 2: done=False state=RUNNING progress=None elapsed=0s
+[2026-12-01 21:26:26 MST] poll 3: done=True state=SUCCEEDED progress=None elapsed=1s
+OPERATION SUCCEEDED: saved runs/dryrun/06_mesh.op.done.json
+  mesh.glb: 15 bytes
+manifest: runs/dryrun/mesh/manifest.json (1 ok, 0 failed)
+
+=== refresh-urls then fetch ===
+minted 3 read URLs (STATED lifetime 15 minutes) -> runs/dryrun/01_pose.op.refreshed.done.json
+now run UNWRAPPED: python3 atlas.py fetch runs/dryrun/01_pose.op.refreshed.done.json --out <dir>
+  frame_000_image.jpg: 487390 bytes
+  frame_000_depth.exr: 89464 bytes
+  frame_000_confidence.png: 2425 bytes
+manifest: runs/dryrun/pose_refetched/manifest.json (3 ok, 0 failed)
+
+=== cap check: a second refined run must be refused at a 10 dollar cap ===
+task: posedImages2Splats
+request: runs/dryrun/05b.request.json (sha256 1dbe883fec1fce5d)
+summary: {"posedFrames": [{"imageAsset": {"assetId": "asset_mock_image_0000"}, "depth": {"depthAsset": {"assetId": "asset_mock_depth_0001"}, "confidenceAsset": {"assetId": "asset_mock_conf_0002"}}, "camera": {"extrinsics": {"position": [0.3, 1.6, 0.0], "quaternion": [-0.026113182577443998, -0.06973256994277999, -0.0018260116073394788, 0.9972222099745183], "coordinateSystem": "rub"}, "intrinsics": {"fx": 812.4, "fy": 812.4, "cx": 640.0, "cy": 360.0, "width": 1280, "height": 720}}}, {"imageAsset": {"assetId": "asset_mock_image_0003"}, "depth": {"depthAsset": {"assetId": "asset_mock_depth_0004"}, "confidenceAsset": {"assetId": "asset_mock_conf_0005"}}, "camera": {"extrinsics": {"position": [0.4015709936
+validation: PASS
+estimated cost: $5.000
+  1 x posedImages2Splats.refined at $5.000 = $5.000  [STATED (Atlas documents); https://docs.atlas.worldlabs.ai/posed-images-to-splats.md]
+REFUSED by spend guard: running estimate $6.312 + this call $5.000 would pass the cap $10.00 in runs/dryrun/ledger.dryrun.json
+exit code 7
+
+=== ledger ===
+ledger file: runs/dryrun/ledger.dryrun.json
+cap: $10.00   running estimate (counted): $6.312   (estimates, not bills)
+   1  2026-12-01 21:26:11 MST  images2PosedRGBD     est $0.002  succeeded              op=op_mock_0001  key=rt-20261202T042610-34d1cd8d56784317  req=runs/dryrun/01_pose.request.json
+   2  2026-12-01 21:26:12 MST  atlasGenerate        est $0.150  succeeded              op=op_mock_0002  key=rt-20261202T042612-cedd70862e7e4123  req=runs/dryrun/02_generate_A.request.json
+   3  2026-12-01 21:26:16 MST  atlasGenerate        est $0.160  succeeded              op=op_mock_0003  key=rt-20261202T042616-311e710acd7f4e89  req=runs/dryrun/03_generate_B.request.json
+   4  2026-12-01 21:26:22 MST  posedImages2Splats   est $0.500  succeeded              op=op_mock_0004  key=rt-20261202T042622-060461586960447a  req=runs/dryrun/04_splat_draft.request.json
+   5  2026-12-01 21:26:24 MST  posedImages2Splats   est $5.000  succeeded              op=op_mock_0005  key=rt-20261202T042624-13ee0937a19b4948  req=runs/dryrun/05_splat_refined.request.json
+   6  2026-12-01 21:26:25 MST  splats2Mesh          est $0.500  succeeded              op=op_mock_0006  key=rt-20261202T042625-2a46a4d0cdad446c  req=runs/dryrun/06_mesh.request.json
+dryrun exit 0

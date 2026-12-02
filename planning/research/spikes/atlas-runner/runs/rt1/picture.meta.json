@@ -1,0 +1,13 @@
+{
+ "source": "/home/user/workspace/repos/Desert-Tomb-Expedition/references/drafts/scene-round-3/Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
+ "sourceSize": [
+  2720,
+  1530
+ ],
+ "sourceSha256": "52c5393d00997e1df23b66484790e74402c8ab1b3ca3eeb3439ec668a621d4ea",
+ "jpeg": "runs/rt1/picture_1280x720.jpg",
+ "jpegBytes": 487390,
+ "jpegSha256": "9670b713bfac9d45abfb4c6337c10d9b3dca2360d158aa8f304fbce44e6e142e",
+ "resample": "Lanczos",
+ "quality": 95
+}

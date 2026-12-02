@@ -1,0 +1,6 @@
+rendered render_source (viewOffset) in 6.5 s, non-black 44.2%
+rendered render_off1 (viewOffset) in 5.2 s, non-black 29.7%
+rendered render_off2 (viewOffset) in 5.8 s, non-black 51.2%
+total 18.7 s; log /home/user/workspace/planning/research/spikes/atlas-runner/runs/dryrun/score_draft/render_log.json
+sheet: runs/dryrun/score_draft/sheet.jpg  (4144x1686)
+mean abs diff 51.42, PSNR 11.19 dB, block SSIM 0.155, covered 44.2%; render 19.1 s, sheet 1.0 s

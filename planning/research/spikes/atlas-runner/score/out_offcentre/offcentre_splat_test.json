@@ -1,0 +1,19 @@
+{
+ "viewOffset": {
+  "meanAbsDiffShifted": 0.00014266006287174616,
+  "maxAbsDiffShifted": 3,
+  "fractionPixelsDiffering": 0.0003424927064251306,
+  "meanAbsDiffIfNotShifted": 45.2675972382417
+ },
+ "matrix": {
+  "meanAbsDiffShifted": 0.00014266006287174616,
+  "maxAbsDiffShifted": 3,
+  "fractionPixelsDiffering": 0.0003424927064251306,
+  "meanAbsDiffIfNotShifted": 45.2675972382417
+ },
+ "viewOffsetVsMatrixMaxAbsDiff": [
+  0,
+  0
+ ],
+ "pass": true
+}

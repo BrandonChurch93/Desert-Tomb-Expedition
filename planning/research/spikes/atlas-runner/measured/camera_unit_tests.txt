@@ -1,0 +1,6 @@
+test_view_offset_shift (test_camera.T.test_view_offset_shift) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.053s
+
+OK

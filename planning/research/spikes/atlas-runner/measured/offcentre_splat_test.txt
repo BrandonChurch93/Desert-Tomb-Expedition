@@ -1,0 +1,8 @@
+rendered centred__viewOffset (viewOffset) in 7.5 s, non-black 100.0%
+rendered centred__matrix (matrix) in 7.1 s, non-black 100.0%
+rendered shifted__viewOffset (viewOffset) in 7.2 s, non-black 100.0%
+rendered shifted__matrix (matrix) in 7.3 s, non-black 100.0%
+total 30.3 s; log /home/user/workspace/planning/research/spikes/atlas-runner/score/out_offcentre/render_log.json
+viewOffset shifted by (170,-85): mean abs diff 0.0001 (0-255), max 3, pixels differing 0.034%; without the shift the diff would be 45.27  PASS
+matrix     shifted by (170,-85): mean abs diff 0.0001 (0-255), max 3, pixels differing 0.034%; without the shift the diff would be 45.27  PASS
+viewOffset against matrix mode, same camera: max abs diff centred 0, shifted 0

@@ -1,0 +1,7 @@
+rendered render_source (viewOffset) in 7.3 s, non-black 100.0%
+rendered render_off1 (viewOffset) in 7.1 s, non-black 100.0%
+rendered render_off2 (viewOffset) in 5.9 s, non-black 100.0%
+total 21.5 s; log /home/user/workspace/planning/research/spikes/atlas-runner/runs/score_kitchen_proof/render_log.json
+sheet: runs/score_kitchen_proof/sheet.jpg  (4144x1686)
+mean abs diff 57.97, PSNR 10.65 dB, block SSIM 0.177, covered 100.0%; render 21.9 s, sheet 1.2 s
+wall 24 s

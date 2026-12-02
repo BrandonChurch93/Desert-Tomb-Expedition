@@ -1,0 +1,64 @@
+{
+ "id": "op_mock_0001",
+ "name": "accounts/acct_mock/projects/project_mock/operations/op_mock_0001",
+ "ownerId": "acct_mock",
+ "metadata": {
+  "task": "images2PosedRGBD",
+  "state": "SUCCEEDED"
+ },
+ "done": true,
+ "response": {
+  "frames": [
+   {
+    "imageAsset": {
+     "assetId": "asset_mock_image_0000",
+     "url": "http://127.0.0.1:8765/files/asset_mock_image_0000.jpg?sig=made-up"
+    },
+    "camera": {
+     "extrinsics": {
+      "position": [
+       0.3,
+       1.6,
+       0.0
+      ],
+      "quaternion": [
+       -0.026113182577443998,
+       -0.06973256994277999,
+       -0.0018260116073394788,
+       0.9972222099745183
+      ],
+      "coordinateSystem": "rub"
+     },
+     "intrinsics": {
+      "fx": 812.4,
+      "fy": 812.4,
+      "cx": 640.0,
+      "cy": 360.0,
+      "width": 1280,
+      "height": 720
+     }
+    },
+    "depth": {
+     "depthAsset": {
+      "assetId": "asset_mock_depth_0001",
+      "url": "http://127.0.0.1:8765/files/asset_mock_depth_0001.exr?sig=made-up"
+     },
+     "confidenceAsset": {
+      "assetId": "asset_mock_conf_0002",
+      "url": "http://127.0.0.1:8765/files/asset_mock_conf_0002.png?sig=made-up"
+     }
+    },
+    "maskAsset": null,
+    "centroidWorld": [
+     0.2,
+     0.0,
+     -5.5
+    ]
+   }
+  ],
+  "poseRefinementAccepted": null
+ },
+ "error": null,
+ "createdAtSecs": 1796185394,
+ "expiresAtSecs": 1796188994
+}

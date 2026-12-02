@@ -1,0 +1,10 @@
+idempotency key: rt-20261202T041812-3f2e72ffc3ce44b7 (reused from runs/dryrun/01_pose.request.json.idem.json)
+NOTE: base URL overridden to http://127.0.0.1:8766/api/v2 (test mock)
+NOT ACCEPTED: no credential on this call (HTTP 401). Run this subcommand through: pplx credentials run <handle> -- python3 atlas.py ...
+body: {"detail": "Missing API key"}
+exit code 0
+POLL STOPPED: no credential on this call (HTTP 401). Run this subcommand through: pplx credentials run <handle> -- python3 atlas.py ...
+body: {"detail": "Missing API key"}
+ledger file: runs/dryrun/ledger.401test.json
+cap: $10.00   running estimate (counted): $0.000   (estimates, not bills)
+   1  2026-12-01 21:21:30 MST  images2PosedRGBD     est $0.002 worst $0.00  rejected_not_charged   op=None  key=rt-20261202T041812-3f2e72ffc3ce44b7  req=runs/dryrun/01_pose.request.json

@@ -1,0 +1,8 @@
+idempotency key: rt-20261202T042132-098671208c2f4439 (saved to /tmp/draft422.request.json.idem.json)
+NOTE: base URL overridden to http://127.0.0.1:8767/api/v2 (test mock)
+NOT ACCEPTED: HTTP 422: the body does not match the endpoint schema (not charged)
+body: {"detail": [{"type": "extra_forbidden", "loc": ["body", "refine"], "msg": "Extra inputs are not permitted", "input": false}]}
+STOP: the API rejected the 'refine' field, so a draft is not available this way. Do NOT send a refined run in its place without a human decision ($5.00).
+exit code 5
+cap: $10.00   running estimate (counted): $0.000   (estimates, not bills)
+   1  2026-12-01 21:21:32 MST  posedImages2Splats   est $0.500 worst $0.00  rejected_not_charged   op=None  key=rt-20261202T042132-098671208c2f4439  req=/tmp/draft422.request.json

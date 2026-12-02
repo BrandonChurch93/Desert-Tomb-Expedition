@@ -1,0 +1,269 @@
+{
+ "source": "INVENTED camera (0,0,0;0,0,-1;70)",
+ "atlasCameras": {
+  "render_source": {
+   "extrinsics": {
+    "position": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "quaternion": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "coordinateSystem": "rub"
+   },
+   "intrinsics": {
+    "fx": 914.0147243149534,
+    "fy": 914.0147243149534,
+    "cx": 640.0,
+    "cy": 360.0,
+    "width": 1280,
+    "height": 720
+   }
+  },
+  "render_off1": {
+   "extrinsics": {
+    "position": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "quaternion": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "coordinateSystem": "rub"
+   },
+   "intrinsics": {
+    "fx": 914.0147243149534,
+    "fy": 914.0147243149534,
+    "cx": 640.0,
+    "cy": 360.0,
+    "width": 1280,
+    "height": 720
+   }
+  },
+  "render_off2": {
+   "extrinsics": {
+    "position": [
+     0.0,
+     0.0,
+     -2.0
+    ],
+    "quaternion": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "coordinateSystem": "rub"
+   },
+   "intrinsics": {
+    "fx": 914.0147243149534,
+    "fy": 914.0147243149534,
+    "cx": 640.0,
+    "cy": 360.0,
+    "width": 1280,
+    "height": 720
+   }
+  }
+ },
+ "job": {
+  "width": 2720,
+  "height": 1530,
+  "spz": "/home/user/workspace/planning/research/spikes/splat-software-render/splats/kitchen_500k.spz",
+  "flipX": true,
+  "outDir": "/home/user/workspace/planning/research/spikes/atlas-runner/runs/score_kitchen_selfcheck",
+  "cameras": [
+   {
+    "name": "render_source",
+    "mode": "viewOffset",
+    "three": {
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quaternionXYZW": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "fovYDeg": 42.99566141876366,
+     "aspect": 1.777777777777778,
+     "near": 0.05,
+     "far": 500.0,
+     "width": 2720,
+     "height": 1530,
+     "viewOffset": [
+      2720,
+      1530,
+      0.0,
+      0.0,
+      2720,
+      1530
+     ],
+     "principalShiftPx": [
+      0.0,
+      0.0
+     ],
+     "projectionMatrixColumnMajor": [
+      1.4281480067421146,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      2.5389297897637593,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -1.0002000200020003,
+      -1.0,
+      0.0,
+      0.0,
+      -0.10001000100010002,
+      0.0
+     ],
+     "intrinsics": {
+      "fx": 1942.2812891692759,
+      "fy": 1942.2812891692759,
+      "cx": 1360.0,
+      "cy": 765.0,
+      "width": 2720,
+      "height": 1530
+     }
+    }
+   },
+   {
+    "name": "render_off1",
+    "mode": "viewOffset",
+    "three": {
+     "position": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "quaternionXYZW": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "fovYDeg": 42.99566141876366,
+     "aspect": 1.777777777777778,
+     "near": 0.05,
+     "far": 500.0,
+     "width": 2720,
+     "height": 1530,
+     "viewOffset": [
+      2720,
+      1530,
+      0.0,
+      0.0,
+      2720,
+      1530
+     ],
+     "principalShiftPx": [
+      0.0,
+      0.0
+     ],
+     "projectionMatrixColumnMajor": [
+      1.4281480067421146,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      2.5389297897637593,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -1.0002000200020003,
+      -1.0,
+      0.0,
+      0.0,
+      -0.10001000100010002,
+      0.0
+     ],
+     "intrinsics": {
+      "fx": 1942.2812891692759,
+      "fy": 1942.2812891692759,
+      "cx": 1360.0,
+      "cy": 765.0,
+      "width": 2720,
+      "height": 1530
+     }
+    }
+   },
+   {
+    "name": "render_off2",
+    "mode": "viewOffset",
+    "three": {
+     "position": [
+      0.0,
+      0.0,
+      -2.0
+     ],
+     "quaternionXYZW": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "fovYDeg": 42.99566141876366,
+     "aspect": 1.777777777777778,
+     "near": 0.05,
+     "far": 500.0,
+     "width": 2720,
+     "height": 1530,
+     "viewOffset": [
+      2720,
+      1530,
+      0.0,
+      0.0,
+      2720,
+      1530
+     ],
+     "principalShiftPx": [
+      0.0,
+      0.0
+     ],
+     "projectionMatrixColumnMajor": [
+      1.4281480067421146,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      2.5389297897637593,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -1.0002000200020003,
+      -1.0,
+      0.0,
+      0.0,
+      -0.10001000100010002,
+      0.0
+     ],
+     "intrinsics": {
+      "fx": 1942.2812891692759,
+      "fy": 1942.2812891692759,
+      "cx": 1360.0,
+      "cy": 765.0,
+      "width": 2720,
+      "height": 1530
+     }
+    }
+   }
+  ]
+ }
+}

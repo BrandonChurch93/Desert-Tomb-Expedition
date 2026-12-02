@@ -1,0 +1,74 @@
+{
+ "images2PosedRGBD": {
+  "url": "https://docs.atlas.worldlabs.ai/api-reference/images2-posed-rgbd.md",
+  "fetchedAtUtc": "2026-12-02T04:08:59Z",
+  "paths": [
+   "/api/v2/tasks:images2PosedRGBD"
+  ],
+  "bytes": 18368
+ },
+ "atlasGenerate": {
+  "url": "https://docs.atlas.worldlabs.ai/api-reference/atlas-generate.md",
+  "fetchedAtUtc": "2026-12-02T04:08:59Z",
+  "paths": [
+   "/api/v2/tasks:atlasGenerate"
+  ],
+  "bytes": 17891
+ },
+ "atlasChisel": {
+  "url": "https://docs.atlas.worldlabs.ai/api-reference/atlas-chisel.md",
+  "fetchedAtUtc": "2026-12-02T04:08:59Z",
+  "paths": [
+   "/api/v2/tasks:atlasChisel"
+  ],
+  "bytes": 21831
+ },
+ "posedImages2Splats": {
+  "url": "https://docs.atlas.worldlabs.ai/api-reference/posed-images2-splats.md",
+  "fetchedAtUtc": "2026-12-02T04:09:00Z",
+  "paths": [
+   "/api/v2/tasks:posedImages2Splats"
+  ],
+  "bytes": 15850
+ },
+ "splats2Mesh": {
+  "url": "https://docs.atlas.worldlabs.ai/api-reference/splats2-mesh.md",
+  "fetchedAtUtc": "2026-12-02T04:09:00Z",
+  "paths": [
+   "/api/v2/tasks:splats2Mesh"
+  ],
+  "bytes": 20733
+ },
+ "getOperation": {
+  "url": "https://docs.atlas.worldlabs.ai/api-reference/get-operation.md",
+  "fetchedAtUtc": "2026-12-02T04:09:00Z",
+  "paths": [
+   "/api/v2/operations/{operation}"
+  ],
+  "bytes": 4776
+ },
+ "createReadUrl": {
+  "url": "https://docs.atlas.worldlabs.ai/api-reference/create-read-url.md",
+  "fetchedAtUtc": "2026-12-02T04:09:01Z",
+  "paths": [
+   "/api/v2/assets/{asset}:createReadUrl"
+  ],
+  "bytes": 2525
+ },
+ "createAsset": {
+  "url": "https://docs.atlas.worldlabs.ai/api-reference/create-asset.md",
+  "fetchedAtUtc": "2026-12-02T04:09:01Z",
+  "paths": [
+   "/api/v2/assets"
+  ],
+  "bytes": 12594
+ },
+ "getAsset": {
+  "url": "https://docs.atlas.worldlabs.ai/api-reference/get-asset.md",
+  "fetchedAtUtc": "2026-12-02T04:09:01Z",
+  "paths": [
+   "/api/v2/assets/{asset}"
+  ],
+  "bytes": 8187
+ }
+}

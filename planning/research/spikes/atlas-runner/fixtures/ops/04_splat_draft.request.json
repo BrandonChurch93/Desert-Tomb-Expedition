@@ -1,0 +1,671 @@
+{
+ "posedFrames": [
+  {
+   "imageAsset": {
+    "assetId": "asset_mock_image_0000"
+   },
+   "depth": {
+    "depthAsset": {
+     "assetId": "asset_mock_depth_0001"
+    },
+    "confidenceAsset": {
+     "assetId": "asset_mock_conf_0002"
+    }
+   },
+   "camera": {
+    "extrinsics": {
+     "position": [
+      0.3,
+      1.6,
+      0.0
+     ],
+     "quaternion": [
+      -0.026113182577443998,
+      -0.06973256994277999,
+      -0.0018260116073394788,
+      0.9972222099745183
+     ],
+     "coordinateSystem": "rub"
+    },
+    "intrinsics": {
+     "fx": 812.4,
+     "fy": 812.4,
+     "cx": 640.0,
+     "cy": 360.0,
+     "width": 1280,
+     "height": 720
+    }
+   }
+  },
+  {
+   "imageAsset": {
+    "assetId": "asset_mock_image_0003"
+   },
+   "depth": {
+    "depthAsset": {
+     "assetId": "asset_mock_depth_0004"
+    },
+    "confidenceAsset": {
+     "assetId": "asset_mock_conf_0005"
+    }
+   },
+   "camera": {
+    "extrinsics": {
+     "position": [
+      0.4015709936043186,
+      1.6,
+      -0.7227151725646487
+     ],
+     "quaternion": [
+      -0.026113182577443998,
+      -0.06973256994277999,
+      -0.0018260116073394788,
+      0.9972222099745183
+     ],
+     "coordinateSystem": "rub"
+    },
+    "intrinsics": {
+     "fx": 812.4,
+     "fy": 812.4,
+     "cx": 640.0,
+     "cy": 360.0,
+     "width": 1280,
+     "height": 720
+    }
+   }
+  },
+  {
+   "imageAsset": {
+    "assetId": "asset_mock_image_0006"
+   },
+   "depth": {
+    "depthAsset": {
+     "assetId": "asset_mock_depth_0007"
+    },
+    "confidenceAsset": {
+     "assetId": "asset_mock_conf_0008"
+    }
+   },
+   "camera": {
+    "extrinsics": {
+     "position": [
+      0.5031419872086371,
+      1.6,
+      -1.4454303451292974
+     ],
+     "quaternion": [
+      -0.026113182577443998,
+      -0.06973256994277999,
+      -0.0018260116073394788,
+      0.9972222099745183
+     ],
+     "coordinateSystem": "rub"
+    },
+    "intrinsics": {
+     "fx": 812.4,
+     "fy": 812.4,
+     "cx": 640.0,
+     "cy": 360.0,
+     "width": 1280,
+     "height": 720
+    }
+   }
+  },
+  {
+   "imageAsset": {
+    "assetId": "asset_mock_image_0009"
+   },
+   "depth": {
+    "depthAsset": {
+     "assetId": "asset_mock_depth_0010"
+    },
+    "confidenceAsset": {
+     "assetId": "asset_mock_conf_0011"
+    }
+   },
+   "camera": {
+    "extrinsics": {
+     "position": [
+      -0.7840727588469729,
+      1.6,
+      -0.1523564904064779
+     ],
+     "quaternion": [
+      -0.026113182577443998,
+      -0.06973256994277999,
+      -0.0018260116073394788,
+      0.9972222099745183
+     ],
+     "coordinateSystem": "rub"
+    },
+    "intrinsics": {
+     "fx": 812.4,
+     "fy": 812.4,
+     "cx": 640.0,
+     "cy": 360.0,
+     "width": 1280,
+     "height": 720
+    }
+   }
+  },
+  {
+   "imageAsset": {
+    "assetId": "asset_mock_image_0012"
+   },
+   "depth": {
+    "depthAsset": {
+     "assetId": "asset_mock_depth_0013"
+    },
+    "confidenceAsset": {
+     "assetId": "asset_mock_conf_0014"
+    }
+   },
+   "camera": {
+    "extrinsics": {
+     "position": [
+      1.0170018604662219,
+      1.6,
+      0.10076803995309044
+     ],
+     "quaternion": [
+      -0.026113182577443998,
+      -0.06973256994277999,
+      -0.0018260116073394788,
+      0.9972222099745183
+     ],
+     "coordinateSystem": "rub"
+    },
+    "intrinsics": {
+     "fx": 812.4,
+     "fy": 812.4,
+     "cx": 640.0,
+     "cy": 360.0,
+     "width": 1280,
+     "height": 720
+    }
+   }
+  },
+  {
+   "imageAsset": {
+    "assetId": "asset_mock_image_0015"
+   },
+   "depth": {
+    "depthAsset": {
+     "assetId": "asset_mock_depth_0016"
+    },
+    "confidenceAsset": {
+     "assetId": "asset_mock_conf_0017"
+    }
+   },
+   "camera": {
+    "extrinsics": {
+     "position": [
+      -0.11115439209608081,
+      1.6,
+      -0.773268946558482
+     ],
+     "quaternion": [
+      -0.025399381070077002,
+      0.2418389950081799,
+      0.006332776955655189,
+      0.9699632301642782
+     ],
+     "coordinateSystem": "rub"
+    },
+    "intrinsics": {
+     "fx": 812.4,
+     "fy": 812.4,
+     "cx": 640.0,
+     "cy": 360.0,
+     "width": 1280,
+     "height": 720
+    }
+   }
+  },
+  {
+   "imageAsset": {
+    "assetId": "asset_mock_image_0018"
+   },
+   "depth": {
+    "depthAsset": {
+     "assetId": "asset_mock_depth_0019"
+    },
+    "confidenceAsset": {
+     "assetId": "asset_mock_conf_0020"
+    }
+   },
+   "camera": {
+    "extrinsics": {
+     "position": [
+      0.9083687760035436,
+      1.6,
+      -0.6299843095153342
+     ],
+     "quaternion": [
+      -0.024270843832889376,
+      -0.37447822509235684,
+      -0.009806057431636787,
+      0.9268661318167608
+     ],
+     "coordinateSystem": "rub"
+    },
+    "intrinsics": {
+     "fx": 812.4,
+     "fy": 812.4,
+     "cx": 640.0,
+     "cy": 360.0,
+     "width": 1280,
+     "height": 720
+    }
+   }
+  },
+  {
+   "imageAsset": {
+    "assetId": "asset_mock_image_0027"
+   },
+   "depth": {
+    "depthAsset": {
+     "assetId": "asset_mock_depth_0028"
+    },
+    "confidenceAsset": {
+     "assetId": "asset_mock_conf_0029"
+    }
+   },
+   "camera": {
+    "extrinsics": {
+     "position": [
+      0.3507854968021593,
+      1.6,
+      -0.36135758628232434
+     ],
+     "quaternion": [
+      -0.23202707048345272,
+      -0.06784333288437233,
+      -0.016224913323500033,
+      0.9702048613224179
+     ],
+     "coordinateSystem": "rub"
+    },
+    "intrinsics": {
+     "fx": 812.4,
+     "fy": 812.4,
+     "cx": 640.0,
+     "cy": 360.0,
+     "width": 1280,
+     "height": 720
+    }
+   }
+  },
+  {
+   "imageAsset": {
+    "assetId": "asset_mock_image_0030"
+   },
+   "depth": {
+    "depthAsset": {
+     "assetId": "asset_mock_depth_0031"
+    },
+    "confidenceAsset": {
+     "assetId": "asset_mock_conf_0032"
+    }
+   },
+   "camera": {
+    "extrinsics": {
+     "position": [
+      1.1624761649427229,
+      1.6,
+      -0.15207781809736637
+     ],
+     "quaternion": [
+      -0.020052705789058968,
+      -0.6425673424266786,
+      -0.016826218031705885,
+      0.765781938820708
+     ],
+     "coordinateSystem": "rub"
+    },
+    "intrinsics": {
+     "fx": 812.4,
+     "fy": 812.4,
+     "cx": 640.0,
+     "cy": 360.0,
+     "width": 1280,
+     "height": 720
+    }
+   }
+  },
+  {
+   "imageAsset": {
+    "assetId": "asset_mock_image_0033"
+   },
+   "depth": {
+    "depthAsset": {
+     "assetId": "asset_mock_depth_0034"
+    },
+    "confidenceAsset": {
+     "assetId": "asset_mock_conf_0035"
+    }
+   },
+   "camera": {
+    "extrinsics": {
+     "position": [
+      -0.17228818401626533,
+      1.6,
+      -0.2303503385393229
+     ],
+     "quaternion": [
+      -0.013871669187178786,
+      -0.8477574912543471,
+      -0.02219931117567701,
+      0.5297376741363812
+     ],
+     "coordinateSystem": "rub"
+    },
+    "intrinsics": {
+     "fx": 812.4,
+     "fy": 812.4,
+     "cx": 640.0,
+     "cy": 360.0,
+     "width": 1280,
+     "height": 720
+    }
+   }
+  },
+  {
+   "imageAsset": {
+    "assetId": "asset_mock_image_0036"
+   },
+   "depth": {
+    "depthAsset": {
+     "assetId": "asset_mock_depth_0037"
+    },
+    "confidenceAsset": {
+     "assetId": "asset_mock_conf_0038"
+    }
+   },
+   "camera": {
+    "extrinsics": {
+     "position": [
+      0.0533073647423514,
+      1.6,
+      -0.4639613679350892
+     ],
+     "quaternion": [
+      -0.00633277695565519,
+      -0.9699632301642782,
+      -0.025399381070077002,
+      0.24183899500817996
+     ],
+     "coordinateSystem": "rub"
+    },
+    "intrinsics": {
+     "fx": 812.4,
+     "fy": 812.4,
+     "cx": 640.0,
+     "cy": 360.0,
+     "width": 1280,
+     "height": 720
+    }
+   }
+  },
+  {
+   "imageAsset": {
+    "assetId": "asset_mock_image_0039"
+   },
+   "depth": {
+    "depthAsset": {
+     "assetId": "asset_mock_depth_0040"
+    },
+    "confidenceAsset": {
+     "assetId": "asset_mock_conf_0041"
+    }
+   },
+   "camera": {
+    "extrinsics": {
+     "position": [
+      0.3731311153951093,
+      1.6,
+      -0.520354924246547
+     ],
+     "quaternion": [
+      -0.0018260116073394773,
+      0.9972222099745183,
+      0.026113182577443998,
+      0.06973256994277993
+     ],
+     "coordinateSystem": "rub"
+    },
+    "intrinsics": {
+     "fx": 812.4,
+     "fy": 812.4,
+     "cx": 640.0,
+     "cy": 360.0,
+     "width": 1280,
+     "height": 720
+    }
+   }
+  },
+  {
+   "imageAsset": {
+    "assetId": "asset_mock_image_0042"
+   },
+   "depth": {
+    "depthAsset": {
+     "assetId": "asset_mock_depth_0043"
+    },
+    "confidenceAsset": {
+     "assetId": "asset_mock_conf_0044"
+    }
+   },
+   "camera": {
+    "extrinsics": {
+     "position": [
+      0.6650212656021263,
+      1.6,
+      -0.37799058570920047
+     ],
+     "quaternion": [
+      -0.009806057431636789,
+      0.9268661318167608,
+      0.024270843832889376,
+      0.3744782250923569
+     ],
+     "coordinateSystem": "rub"
+    },
+    "intrinsics": {
+     "fx": 812.4,
+     "fy": 812.4,
+     "cx": 640.0,
+     "cy": 360.0,
+     "width": 1280,
+     "height": 720
+    }
+   }
+  },
+  {
+   "imageAsset": {
+    "assetId": "asset_mock_image_0045"
+   },
+   "depth": {
+    "depthAsset": {
+     "assetId": "asset_mock_depth_0046"
+    },
+    "confidenceAsset": {
+     "assetId": "asset_mock_conf_0047"
+    }
+   },
+   "camera": {
+    "extrinsics": {
+     "position": [
+      0.8174856989656335,
+      1.6,
+      -0.09124669085841973
+     ],
+     "quaternion": [
+      -0.016826218031705885,
+      0.7657819388207081,
+      0.020052705789058968,
+      0.6425673424266786
+     ],
+     "coordinateSystem": "rub"
+    },
+    "intrinsics": {
+     "fx": 812.4,
+     "fy": 812.4,
+     "cx": 640.0,
+     "cy": 360.0,
+     "width": 1280,
+     "height": 720
+    }
+   }
+  },
+  {
+   "imageAsset": {
+    "assetId": "asset_mock_image_0048"
+   },
+   "depth": {
+    "depthAsset": {
+     "assetId": "asset_mock_depth_0049"
+    },
+    "confidenceAsset": {
+     "assetId": "asset_mock_conf_0050"
+    }
+   },
+   "camera": {
+    "extrinsics": {
+     "position": [
+      -0.4871469733604422,
+      1.6,
+      -0.3839172308988717
+     ],
+     "quaternion": [
+      -0.022199311175677007,
+      0.5297376741363812,
+      0.013871669187178783,
+      0.847757491254347
+     ],
+     "coordinateSystem": "rub"
+    },
+    "intrinsics": {
+     "fx": 812.4,
+     "fy": 812.4,
+     "cx": 640.0,
+     "cy": 360.0,
+     "width": 1280,
+     "height": 720
+    }
+   }
+  },
+  {
+   "imageAsset": {
+    "assetId": "asset_mock_image_0051"
+   },
+   "depth": {
+    "depthAsset": {
+     "assetId": "asset_mock_depth_0052"
+    },
+    "confidenceAsset": {
+     "assetId": "asset_mock_conf_0053"
+    }
+   },
+   "camera": {
+    "extrinsics": {
+     "position": [
+      0.47267068912734156,
+      1.6,
+      -1.2286157933599027
+     ],
+     "quaternion": [
+      -0.0018260116073394773,
+      0.9972222099745183,
+      0.026113182577443998,
+      0.06973256994277993
+     ],
+     "coordinateSystem": "rub"
+    },
+    "intrinsics": {
+     "fx": 812.4,
+     "fy": 812.4,
+     "cx": 640.0,
+     "cy": 360.0,
+     "width": 1280,
+     "height": 720
+    }
+   }
+  },
+  {
+   "imageAsset": {
+    "assetId": "asset_mock_image_0054"
+   },
+   "depth": {
+    "depthAsset": {
+     "assetId": "asset_mock_depth_0055"
+    },
+    "confidenceAsset": {
+     "assetId": "asset_mock_conf_0056"
+    }
+   },
+   "camera": {
+    "extrinsics": {
+     "position": [
+      0.3554735703382882,
+      1.6,
+      -1.0239897608230262
+     ],
+     "quaternion": [
+      -0.01975599366894815,
+      0.655834213946712,
+      0.017173623288797964,
+      0.7544509600989221
+     ],
+     "coordinateSystem": "rub"
+    },
+    "intrinsics": {
+     "fx": 812.4,
+     "fy": 812.4,
+     "cx": 640.0,
+     "cy": 360.0,
+     "width": 1280,
+     "height": 720
+    }
+   }
+  },
+  {
+   "imageAsset": {
+    "assetId": "asset_mock_image_0057"
+   },
+   "depth": {
+    "depthAsset": {
+     "assetId": "asset_mock_depth_0058"
+    },
+    "confidenceAsset": {
+     "assetId": "asset_mock_conf_0059"
+    }
+   },
+   "camera": {
+    "extrinsics": {
+     "position": [
+      0.5289252117538039,
+      1.6,
+      -0.9996127223579898
+     ],
+     "quaternion": [
+      -0.017173623288797967,
+      -0.754450960098922,
+      -0.01975599366894815,
+      0.6558342139467122
+     ],
+     "coordinateSystem": "rub"
+    },
+    "intrinsics": {
+     "fx": 812.4,
+     "fy": 812.4,
+     "cx": 640.0,
+     "cy": 360.0,
+     "width": 1280,
+     "height": 720
+    }
+   }
+  }
+ ],
+ "refine": false
+}

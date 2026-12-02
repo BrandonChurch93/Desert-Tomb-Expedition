@@ -1,0 +1,30 @@
+== POST https://api.atlas.worldlabs.ai/api/v2/tasks:images2PosedRGBD (empty body, no key) at 2026-12-01 21:21:26 MST
+{
+  "message":"No API key found in request",
+  "request_id":"629b39008eac85706ff5193c8e91596f"
+}
+HTTP 401
+== POST https://api.atlas.worldlabs.ai/api/v2/tasks:atlasGenerate (empty body, no key) at 2026-12-01 21:21:27 MST
+{
+  "message":"No API key found in request",
+  "request_id":"1e1a971699633a02347fb71221c4cb67"
+}
+HTTP 401
+== POST https://api.atlas.worldlabs.ai/api/v2/tasks:atlasChisel (empty body, no key) at 2026-12-01 21:21:27 MST
+{
+  "message":"No API key found in request",
+  "request_id":"59aa1431e1c2981539e3911bb724b64d"
+}
+HTTP 401
+== POST https://api.atlas.worldlabs.ai/api/v2/tasks:posedImages2Splats (empty body, no key) at 2026-12-01 21:21:27 MST
+{
+  "message":"No API key found in request",
+  "request_id":"6df9be7384bc8f58315425565620cd68"
+}
+HTTP 401
+== POST https://api.atlas.worldlabs.ai/api/v2/tasks:splats2Mesh (empty body, no key) at 2026-12-01 21:21:28 MST
+{
+  "message":"No API key found in request",
+  "request_id":"f1e3fb6e54cca761860ac67f0ffe9205"
+}
+HTTP 401

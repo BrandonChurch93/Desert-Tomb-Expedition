@@ -1,0 +1,100 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">
+{ "imports": {
+  "three": "/node_modules/three/build/three.module.js",
+  "three/addons/": "/node_modules/three/examples/jsm/",
+  "@sparkjsdev/spark": "/node_modules/@sparkjsdev/spark/dist/spark.module.js"
+} }
+</script></head>
+<body>
+<script type="module">
+import * as THREE from "three";
+const S = {}; window.S = S;
+
+// opts: { width, height, splatUrl|null, flipX, boxes:[{center:[x,y,z], size:[sx,sy,sz], color:"#rrggbb"}] }
+window.init = async (opts) => {
+  const t0 = performance.now();
+  const canvas = document.createElement("canvas");
+  canvas.width = opts.width; canvas.height = opts.height;
+  document.body.appendChild(canvas);
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true, powerPreference: "high-performance" });
+  renderer.setPixelRatio(1);
+  renderer.setSize(opts.width, opts.height, false);
+  const gl = renderer.getContext();
+  const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+  const glInfo = {
+    version: gl.getParameter(gl.VERSION),
+    renderer: dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER),
+    maxTextureSize: gl.getParameter(gl.MAX_TEXTURE_SIZE),
+    drawingBuffer: [gl.drawingBufferWidth, gl.drawingBufferHeight],
+    three: THREE.REVISION,
+  };
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x000000);
+  const camera = new THREE.PerspectiveCamera(60, opts.width / opts.height, 0.05, 500);
+  let spark = null, splats = null, numSplats = null;
+  if (opts.splatUrl) {
+    const { SparkRenderer, SplatMesh } = await import("@sparkjsdev/spark");
+    spark = new SparkRenderer({ renderer, autoUpdate: false });
+    scene.add(spark);
+    splats = new SplatMesh({ url: opts.splatUrl });
+    if (opts.flipX) splats.quaternion.set(1, 0, 0, 0);   // 180 degrees about X (needed for Marble exports; UNKNOWN for Atlas)
+    scene.add(splats);
+    await splats.initialized;
+    numSplats = splats.numSplats ?? splats.packedSplats?.numSplats ?? null;
+  }
+  for (const b of (opts.boxes || [])) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(b.size[0], b.size[1], b.size[2]), new THREE.MeshBasicMaterial({ color: new THREE.Color(b.color) }));
+    m.position.fromArray(b.center);
+    scene.add(m);
+  }
+  Object.assign(S, { renderer, gl, scene, camera, spark, canvas });
+  return { glInfo, numSplats, loadMs: performance.now() - t0 };
+};
+
+// c: output of camera.py to_three(). mode "viewOffset" (PerspectiveCamera fov/aspect/setViewOffset) or "matrix" (projection matrix set directly)
+window.draw = async (c, mode) => {
+  const { renderer, gl, scene, camera, spark } = S;
+  const t0 = performance.now();
+  camera.position.fromArray(c.position);
+  camera.quaternion.fromArray(c.quaternionXYZW);
+  camera.near = c.near; camera.far = c.far;
+  camera.fov = c.fovYDeg; camera.aspect = c.aspect;
+  if (mode === "matrix") {
+    camera.clearViewOffset();
+    camera.updateProjectionMatrix();
+    camera.projectionMatrix.fromArray(c.projectionMatrixColumnMajor);
+    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+  } else {
+    camera.setViewOffset(...c.viewOffset);
+    camera.aspect = c.aspect;   // setViewOffset() overwrites aspect with fullWidth/fullHeight; put it back (matters when fx != fy)
+    camera.updateProjectionMatrix();
+  }
+  camera.updateMatrixWorld(true);
+  scene.updateMatrixWorld(true);
+  let extra = 0;
+  if (spark) {
+    await spark.update({ scene, camera });
+    while (spark.sorting || spark.sortDirty) { await new Promise(r => setTimeout(r, 1)); extra++; }
+  }
+  const t1 = performance.now();
+  renderer.render(scene, camera);
+  const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
+  if (!S.px || S.px.length !== w * h * 4) S.px = new Uint8Array(w * h * 4);
+  gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, S.px);   // forces the software rasteriser to finish
+  const t2 = performance.now();
+  let nonBlack = 0;
+  for (let i = 0; i < S.px.length; i += 4) if (S.px[i] + S.px[i + 1] + S.px[i + 2] > 0) nonBlack++;
+  const blob = await new Promise(r => S.canvas.toBlob(r, "image/png"));
+  const buf = new Uint8Array(await blob.arrayBuffer());
+  let s = ""; const CH = 0x8000;
+  for (let i = 0; i < buf.length; i += CH) s += String.fromCharCode.apply(null, buf.subarray(i, i + CH));
+  return { b64: btoa(s), sortMs: t1 - t0, drawReadMs: t2 - t1, encodeMs: performance.now() - t2, extraWaitLoops: extra,
+           nonBlackFraction: nonBlack / (w * h), projectionMatrixUsed: Array.from(camera.projectionMatrix.elements),
+           activeSplats: spark ? spark.activeSplats : null };
+};
+window.ready = true;
+</script>
+</body></html>

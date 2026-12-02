@@ -1,0 +1,782 @@
+{
+ "allPass": true,
+ "seconds": 9.4,
+ "boxes": [
+  {
+   "center": [
+    0.0,
+    0.0,
+    -4.0
+   ],
+   "size": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "color": "#ff0000"
+  },
+  {
+   "center": [
+    -2.2,
+    0.6,
+    -5.0
+   ],
+   "size": [
+    0.8,
+    1.6,
+    0.6
+   ],
+   "color": "#00ff00"
+  },
+  {
+   "center": [
+    2.0,
+    -0.7,
+    -3.5
+   ],
+   "size": [
+    0.6,
+    0.5,
+    1.2
+   ],
+   "color": "#0000ff"
+  },
+  {
+   "center": [
+    1.4,
+    1.3,
+    -7.0
+   ],
+   "size": [
+    1.5,
+    0.7,
+    0.7
+   ],
+   "color": "#ffff00"
+  },
+  {
+   "center": [
+    -1.2,
+    -1.1,
+    -2.6
+   ],
+   "size": [
+    0.4,
+    0.4,
+    0.4
+   ],
+   "color": "#ff00ff"
+  },
+  {
+   "center": [
+    -3.6,
+    -0.4,
+    -8.0
+   ],
+   "size": [
+    1.0,
+    2.0,
+    1.0
+   ],
+   "color": "#00ffff"
+  }
+ ],
+ "results": [
+  {
+   "case": "centred",
+   "mode": "viewOffset",
+   "size": [
+    1280,
+    720
+   ],
+   "pass": true,
+   "mismatchedPixels": 4,
+   "worstMismatchDistToOutlinePx": 0.0,
+   "worstBoundErrorPx": 0.5,
+   "unclassifiedPixels": 0,
+   "maxAbsDiffProjectionMatrixVsCameraPy": 0.0,
+   "boxes": [
+    {
+     "box": "#00ffff",
+     "pixelsPredicted": 14996,
+     "pixelsDrawn": 14996,
+     "mismatched": 0,
+     "worstDistPx": 0.0
+    },
+    {
+     "box": "#ffff00",
+     "pixelsPredicted": 15626,
+     "pixelsDrawn": 15626,
+     "mismatched": 0,
+     "worstDistPx": 0.0
+    },
+    {
+     "box": "#00ff00",
+     "pixelsPredicted": 41751,
+     "pixelsDrawn": 41753,
+     "mismatched": 4,
+     "worstDistPx": 0.0
+    },
+    {
+     "box": "#ff0000",
+     "pixelsPredicted": 47524,
+     "pixelsDrawn": 47524,
+     "mismatched": 0,
+     "worstDistPx": 0.0
+    },
+    {
+     "box": "#0000ff",
+     "pixelsPredicted": 40001,
+     "pixelsDrawn": 40001,
+     "mismatched": 0,
+     "worstDistPx": 0.0
+    },
+    {
+     "box": "#ff00ff",
+     "pixelsPredicted": 18567,
+     "pixelsDrawn": 18567,
+     "mismatched": 0,
+     "worstDistPx": 0.0
+    }
+   ]
+  },
+  {
+   "case": "centred",
+   "mode": "matrix",
+   "size": [
+    1280,
+    720
+   ],
+   "pass": true,
+   "mismatchedPixels": 4,
+   "worstMismatchDistToOutlinePx": 0.0,
+   "worstBoundErrorPx": 0.5,
+   "unclassifiedPixels": 0,
+   "maxAbsDiffProjectionMatrixVsCameraPy": 0.0,
+   "boxes": [
+    {
+     "box": "#00ffff",
+     "pixelsPredicted": 14996,
+     "pixelsDrawn": 14996,
+     "mismatched": 0,
+     "worstDistPx": 0.0
+    },
+    {
+     "box": "#ffff00",
+     "pixelsPredicted": 15626,
+     "pixelsDrawn": 15626,
+     "mismatched": 0,
+     "worstDistPx": 0.0
+    },
+    {
+     "box": "#00ff00",
+     "pixelsPredicted": 41751,
+     "pixelsDrawn": 41753,
+     "mismatched": 4,
+     "worstDistPx": 0.0
+    },
+    {
+     "box": "#ff0000",
+     "pixelsPredicted": 47524,
+     "pixelsDrawn": 47524,
+     "mismatched": 0,
+     "worstDistPx": 0.0
+    },
+    {
+     "box": "#0000ff",
+     "pixelsPredicted": 40001,
+     "pixelsDrawn": 40001,
+     "mismatched": 0,
+     "worstDistPx": 0.0
+    },
+    {
+     "box": "#ff00ff",
+     "pixelsPredicted": 18567,
+     "pixelsDrawn": 18567,
+     "mismatched": 0,
+     "worstDistPx": 0.0
+    }
+   ]
+  },
+  {
+   "case": "yaw_pitch_roll",
+   "mode": "viewOffset",
+   "size": [
+    1280,
+    720
+   ],
+   "pass": true,
+   "mismatchedPixels": 44,
+   "worstMismatchDistToOutlinePx": 0.028,
+   "worstBoundErrorPx": 0.488,
+   "unclassifiedPixels": 0,
+   "maxAbsDiffProjectionMatrixVsCameraPy": 0.0,
+   "boxes": [
+    {
+     "box": "#00ffff",
+     "pixelsPredicted": 14745,
+     "pixelsDrawn": 14745,
+     "mismatched": 4,
+     "worstDistPx": 0.024
+    },
+    {
+     "box": "#ffff00",
+     "pixelsPredicted": 13779,
+     "pixelsDrawn": 13780,
+     "mismatched": 7,
+     "worstDistPx": 0.015
+    },
+    {
+     "box": "#00ff00",
+     "pixelsPredicted": 42537,
+     "pixelsDrawn": 42538,
+     "mismatched": 5,
+     "worstDistPx": 0.012
+    },
+    {
+     "box": "#0000ff",
+     "pixelsPredicted": 21083,
+     "pixelsDrawn": 21082,
+     "mismatched": 1,
+     "worstDistPx": 0.0
+    },
+    {
+     "box": "#ff0000",
+     "pixelsPredicted": 41437,
+     "pixelsDrawn": 41442,
+     "mismatched": 19,
+     "worstDistPx": 0.028
+    },
+    {
+     "box": "#ff00ff",
+     "pixelsPredicted": 14494,
+     "pixelsDrawn": 14502,
+     "mismatched": 8,
+     "worstDistPx": 0.023
+    }
+   ]
+  },
+  {
+   "case": "yaw_pitch_roll",
+   "mode": "matrix",
+   "size": [
+    1280,
+    720
+   ],
+   "pass": true,
+   "mismatchedPixels": 44,
+   "worstMismatchDistToOutlinePx": 0.028,
+   "worstBoundErrorPx": 0.488,
+   "unclassifiedPixels": 0,
+   "maxAbsDiffProjectionMatrixVsCameraPy": 0.0,
+   "boxes": [
+    {
+     "box": "#00ffff",
+     "pixelsPredicted": 14745,
+     "pixelsDrawn": 14745,
+     "mismatched": 4,
+     "worstDistPx": 0.024
+    },
+    {
+     "box": "#ffff00",
+     "pixelsPredicted": 13779,
+     "pixelsDrawn": 13780,
+     "mismatched": 7,
+     "worstDistPx": 0.015
+    },
+    {
+     "box": "#00ff00",
+     "pixelsPredicted": 42537,
+     "pixelsDrawn": 42538,
+     "mismatched": 5,
+     "worstDistPx": 0.012
+    },
+    {
+     "box": "#0000ff",
+     "pixelsPredicted": 21083,
+     "pixelsDrawn": 21082,
+     "mismatched": 1,
+     "worstDistPx": 0.0
+    },
+    {
+     "box": "#ff0000",
+     "pixelsPredicted": 41437,
+     "pixelsDrawn": 41442,
+     "mismatched": 19,
+     "worstDistPx": 0.028
+    },
+    {
+     "box": "#ff00ff",
+     "pixelsPredicted": 14494,
+     "pixelsDrawn": 14502,
+     "mismatched": 8,
+     "worstDistPx": 0.023
+    }
+   ]
+  },
+  {
+   "case": "offcentre_principal",
+   "mode": "viewOffset",
+   "size": [
+    1280,
+    720
+   ],
+   "pass": true,
+   "mismatchedPixels": 39,
+   "worstMismatchDistToOutlinePx": 0.022,
+   "worstBoundErrorPx": 1.0,
+   "unclassifiedPixels": 0,
+   "maxAbsDiffProjectionMatrixVsCameraPy": 5.551115123125783e-17,
+   "boxes": [
+    {
+     "box": "#00ffff",
+     "pixelsPredicted": 12531,
+     "pixelsDrawn": 12532,
+     "mismatched": 5,
+     "worstDistPx": 0.022
+    },
+    {
+     "box": "#ffff00",
+     "pixelsPredicted": 13955,
+     "pixelsDrawn": 13956,
+     "mismatched": 7,
+     "worstDistPx": 0.018
+    },
+    {
+     "box": "#00ff00",
+     "pixelsPredicted": 25679,
+     "pixelsDrawn": 25680,
+     "mismatched": 7,
+     "worstDistPx": 0.019
+    },
+    {
+     "box": "#ff0000",
+     "pixelsPredicted": 33747,
+     "pixelsDrawn": 33747,
+     "mismatched": 12,
+     "worstDistPx": 0.019
+    },
+    {
+     "box": "#0000ff",
+     "pixelsPredicted": 15131,
+     "pixelsDrawn": 15132,
+     "mismatched": 5,
+     "worstDistPx": 0.017
+    },
+    {
+     "box": "#ff00ff",
+     "pixelsPredicted": 13040,
+     "pixelsDrawn": 13037,
+     "mismatched": 3,
+     "worstDistPx": 0.009
+    }
+   ]
+  },
+  {
+   "case": "offcentre_principal",
+   "mode": "matrix",
+   "size": [
+    1280,
+    720
+   ],
+   "pass": true,
+   "mismatchedPixels": 39,
+   "worstMismatchDistToOutlinePx": 0.022,
+   "worstBoundErrorPx": 1.0,
+   "unclassifiedPixels": 0,
+   "maxAbsDiffProjectionMatrixVsCameraPy": 0.0,
+   "boxes": [
+    {
+     "box": "#00ffff",
+     "pixelsPredicted": 12531,
+     "pixelsDrawn": 12532,
+     "mismatched": 5,
+     "worstDistPx": 0.022
+    },
+    {
+     "box": "#ffff00",
+     "pixelsPredicted": 13955,
+     "pixelsDrawn": 13956,
+     "mismatched": 7,
+     "worstDistPx": 0.018
+    },
+    {
+     "box": "#00ff00",
+     "pixelsPredicted": 25679,
+     "pixelsDrawn": 25680,
+     "mismatched": 7,
+     "worstDistPx": 0.019
+    },
+    {
+     "box": "#ff0000",
+     "pixelsPredicted": 33747,
+     "pixelsDrawn": 33747,
+     "mismatched": 12,
+     "worstDistPx": 0.019
+    },
+    {
+     "box": "#0000ff",
+     "pixelsPredicted": 15131,
+     "pixelsDrawn": 15132,
+     "mismatched": 5,
+     "worstDistPx": 0.017
+    },
+    {
+     "box": "#ff00ff",
+     "pixelsPredicted": 13040,
+     "pixelsDrawn": 13037,
+     "mismatched": 3,
+     "worstDistPx": 0.009
+    }
+   ]
+  },
+  {
+   "case": "fx_ne_fy_offcentre",
+   "mode": "viewOffset",
+   "size": [
+    1280,
+    720
+   ],
+   "pass": true,
+   "mismatchedPixels": 23,
+   "worstMismatchDistToOutlinePx": 0.038,
+   "worstBoundErrorPx": 0.478,
+   "unclassifiedPixels": 0,
+   "maxAbsDiffProjectionMatrixVsCameraPy": 5.551115123125783e-17,
+   "boxes": [
+    {
+     "box": "#00ffff",
+     "pixelsPredicted": 17197,
+     "pixelsDrawn": 17195,
+     "mismatched": 2,
+     "worstDistPx": 0.005
+    },
+    {
+     "box": "#ffff00",
+     "pixelsPredicted": 12876,
+     "pixelsDrawn": 12881,
+     "mismatched": 7,
+     "worstDistPx": 0.027
+    },
+    {
+     "box": "#00ff00",
+     "pixelsPredicted": 35230,
+     "pixelsDrawn": 35230,
+     "mismatched": 2,
+     "worstDistPx": 0.038
+    },
+    {
+     "box": "#ff0000",
+     "pixelsPredicted": 32739,
+     "pixelsDrawn": 32744,
+     "mismatched": 5,
+     "worstDistPx": 0.023
+    },
+    {
+     "box": "#0000ff",
+     "pixelsPredicted": 18795,
+     "pixelsDrawn": 18798,
+     "mismatched": 3,
+     "worstDistPx": 0.021
+    },
+    {
+     "box": "#ff00ff",
+     "pixelsPredicted": 14828,
+     "pixelsDrawn": 14824,
+     "mismatched": 4,
+     "worstDistPx": 0.013
+    }
+   ]
+  },
+  {
+   "case": "fx_ne_fy_offcentre",
+   "mode": "matrix",
+   "size": [
+    1280,
+    720
+   ],
+   "pass": true,
+   "mismatchedPixels": 23,
+   "worstMismatchDistToOutlinePx": 0.038,
+   "worstBoundErrorPx": 0.478,
+   "unclassifiedPixels": 0,
+   "maxAbsDiffProjectionMatrixVsCameraPy": 0.0,
+   "boxes": [
+    {
+     "box": "#00ffff",
+     "pixelsPredicted": 17197,
+     "pixelsDrawn": 17195,
+     "mismatched": 2,
+     "worstDistPx": 0.005
+    },
+    {
+     "box": "#ffff00",
+     "pixelsPredicted": 12876,
+     "pixelsDrawn": 12881,
+     "mismatched": 7,
+     "worstDistPx": 0.027
+    },
+    {
+     "box": "#00ff00",
+     "pixelsPredicted": 35230,
+     "pixelsDrawn": 35230,
+     "mismatched": 2,
+     "worstDistPx": 0.038
+    },
+    {
+     "box": "#ff0000",
+     "pixelsPredicted": 32739,
+     "pixelsDrawn": 32744,
+     "mismatched": 5,
+     "worstDistPx": 0.023
+    },
+    {
+     "box": "#0000ff",
+     "pixelsPredicted": 18795,
+     "pixelsDrawn": 18798,
+     "mismatched": 3,
+     "worstDistPx": 0.021
+    },
+    {
+     "box": "#ff00ff",
+     "pixelsPredicted": 14828,
+     "pixelsDrawn": 14824,
+     "mismatched": 4,
+     "worstDistPx": 0.013
+    }
+   ]
+  },
+  {
+   "case": "rdf_convention",
+   "mode": "viewOffset",
+   "size": [
+    1280,
+    720
+   ],
+   "pass": true,
+   "mismatchedPixels": 44,
+   "worstMismatchDistToOutlinePx": 0.028,
+   "worstBoundErrorPx": 0.488,
+   "unclassifiedPixels": 0,
+   "maxAbsDiffProjectionMatrixVsCameraPy": 0.0,
+   "boxes": [
+    {
+     "box": "#00ffff",
+     "pixelsPredicted": 14745,
+     "pixelsDrawn": 14745,
+     "mismatched": 4,
+     "worstDistPx": 0.024
+    },
+    {
+     "box": "#ffff00",
+     "pixelsPredicted": 13779,
+     "pixelsDrawn": 13780,
+     "mismatched": 7,
+     "worstDistPx": 0.015
+    },
+    {
+     "box": "#00ff00",
+     "pixelsPredicted": 42537,
+     "pixelsDrawn": 42538,
+     "mismatched": 5,
+     "worstDistPx": 0.012
+    },
+    {
+     "box": "#0000ff",
+     "pixelsPredicted": 21083,
+     "pixelsDrawn": 21082,
+     "mismatched": 1,
+     "worstDistPx": 0.0
+    },
+    {
+     "box": "#ff0000",
+     "pixelsPredicted": 41437,
+     "pixelsDrawn": 41442,
+     "mismatched": 19,
+     "worstDistPx": 0.028
+    },
+    {
+     "box": "#ff00ff",
+     "pixelsPredicted": 14494,
+     "pixelsDrawn": 14502,
+     "mismatched": 8,
+     "worstDistPx": 0.023
+    }
+   ]
+  },
+  {
+   "case": "rdf_convention",
+   "mode": "matrix",
+   "size": [
+    1280,
+    720
+   ],
+   "pass": true,
+   "mismatchedPixels": 44,
+   "worstMismatchDistToOutlinePx": 0.028,
+   "worstBoundErrorPx": 0.488,
+   "unclassifiedPixels": 0,
+   "maxAbsDiffProjectionMatrixVsCameraPy": 0.0,
+   "boxes": [
+    {
+     "box": "#00ffff",
+     "pixelsPredicted": 14745,
+     "pixelsDrawn": 14745,
+     "mismatched": 4,
+     "worstDistPx": 0.024
+    },
+    {
+     "box": "#ffff00",
+     "pixelsPredicted": 13779,
+     "pixelsDrawn": 13780,
+     "mismatched": 7,
+     "worstDistPx": 0.015
+    },
+    {
+     "box": "#00ff00",
+     "pixelsPredicted": 42537,
+     "pixelsDrawn": 42538,
+     "mismatched": 5,
+     "worstDistPx": 0.012
+    },
+    {
+     "box": "#0000ff",
+     "pixelsPredicted": 21083,
+     "pixelsDrawn": 21082,
+     "mismatched": 1,
+     "worstDistPx": 0.0
+    },
+    {
+     "box": "#ff0000",
+     "pixelsPredicted": 41437,
+     "pixelsDrawn": 41442,
+     "mismatched": 19,
+     "worstDistPx": 0.028
+    },
+    {
+     "box": "#ff00ff",
+     "pixelsPredicted": 14494,
+     "pixelsDrawn": 14502,
+     "mismatched": 8,
+     "worstDistPx": 0.023
+    }
+   ]
+  },
+  {
+   "case": "scaled_2720x1530_offcentre",
+   "mode": "viewOffset",
+   "size": [
+    2720,
+    1530
+   ],
+   "pass": true,
+   "mismatchedPixels": 89,
+   "worstMismatchDistToOutlinePx": 0.025,
+   "worstBoundErrorPx": 0.987,
+   "unclassifiedPixels": 0,
+   "maxAbsDiffProjectionMatrixVsCameraPy": 5.551115123125783e-17,
+   "boxes": [
+    {
+     "box": "#00ffff",
+     "pixelsPredicted": 56650,
+     "pixelsDrawn": 56640,
+     "mismatched": 14,
+     "worstDistPx": 0.013
+    },
+    {
+     "box": "#ffff00",
+     "pixelsPredicted": 63058,
+     "pixelsDrawn": 63056,
+     "mismatched": 14,
+     "worstDistPx": 0.015
+    },
+    {
+     "box": "#00ff00",
+     "pixelsPredicted": 115867,
+     "pixelsDrawn": 115863,
+     "mismatched": 14,
+     "worstDistPx": 0.022
+    },
+    {
+     "box": "#ff0000",
+     "pixelsPredicted": 152376,
+     "pixelsDrawn": 152388,
+     "mismatched": 24,
+     "worstDistPx": 0.025
+    },
+    {
+     "box": "#0000ff",
+     "pixelsPredicted": 68347,
+     "pixelsDrawn": 68353,
+     "mismatched": 12,
+     "worstDistPx": 0.023
+    },
+    {
+     "box": "#ff00ff",
+     "pixelsPredicted": 58895,
+     "pixelsDrawn": 58898,
+     "mismatched": 11,
+     "worstDistPx": 0.012
+    }
+   ]
+  },
+  {
+   "case": "scaled_2720x1530_offcentre",
+   "mode": "matrix",
+   "size": [
+    2720,
+    1530
+   ],
+   "pass": true,
+   "mismatchedPixels": 89,
+   "worstMismatchDistToOutlinePx": 0.025,
+   "worstBoundErrorPx": 0.987,
+   "unclassifiedPixels": 0,
+   "maxAbsDiffProjectionMatrixVsCameraPy": 0.0,
+   "boxes": [
+    {
+     "box": "#00ffff",
+     "pixelsPredicted": 56650,
+     "pixelsDrawn": 56640,
+     "mismatched": 14,
+     "worstDistPx": 0.013
+    },
+    {
+     "box": "#ffff00",
+     "pixelsPredicted": 63058,
+     "pixelsDrawn": 63056,
+     "mismatched": 14,
+     "worstDistPx": 0.015
+    },
+    {
+     "box": "#00ff00",
+     "pixelsPredicted": 115867,
+     "pixelsDrawn": 115863,
+     "mismatched": 14,
+     "worstDistPx": 0.022
+    },
+    {
+     "box": "#ff0000",
+     "pixelsPredicted": 152376,
+     "pixelsDrawn": 152388,
+     "mismatched": 24,
+     "worstDistPx": 0.025
+    },
+    {
+     "box": "#0000ff",
+     "pixelsPredicted": 68347,
+     "pixelsDrawn": 68353,
+     "mismatched": 12,
+     "worstDistPx": 0.023
+    },
+    {
+     "box": "#ff00ff",
+     "pixelsPredicted": 58895,
+     "pixelsDrawn": 58898,
+     "mismatched": 11,
+     "worstDistPx": 0.012
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+{
+ "id": "op_mock_0005",
+ "name": "accounts/acct_mock/projects/project_mock/operations/op_mock_0005",
+ "ownerId": "acct_mock",
+ "metadata": {
+  "task": "posedImages2Splats",
+  "state": "SUCCEEDED"
+ },
+ "done": true,
+ "response": {
+  "refinedSplats": {
+   "500000": {
+    "assetId": "asset_mock_splat_0061",
+    "url": "http://127.0.0.1:8765/files/asset_mock_splat_0061.spz?sig=made-up"
+   }
+  }
+ },
+ "error": null,
+ "createdAtSecs": 1796185408,
+ "expiresAtSecs": 1796189008
+}

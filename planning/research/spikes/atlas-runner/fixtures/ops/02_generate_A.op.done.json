@@ -1,0 +1,379 @@
+{
+ "id": "op_mock_0002",
+ "name": "accounts/acct_mock/projects/project_mock/operations/op_mock_0002",
+ "ownerId": "acct_mock",
+ "metadata": {
+  "task": "atlasGenerate",
+  "state": "SUCCEEDED"
+ },
+ "done": true,
+ "response": {
+  "frames": [
+   {
+    "imageAsset": {
+     "assetId": "asset_mock_image_0003",
+     "url": "http://127.0.0.1:8765/files/asset_mock_image_0003.jpg?sig=made-up"
+    },
+    "camera": {
+     "extrinsics": {
+      "position": [
+       0.4015709936043186,
+       1.6,
+       -0.7227151725646487
+      ],
+      "quaternion": [
+       -0.026113182577443998,
+       -0.06973256994277999,
+       -0.0018260116073394788,
+       0.9972222099745183
+      ],
+      "coordinateSystem": "rub"
+     },
+     "intrinsics": {
+      "fx": 812.4,
+      "fy": 812.4,
+      "cx": 640.0,
+      "cy": 360.0,
+      "width": 1280,
+      "height": 720
+     }
+    },
+    "depth": {
+     "depthAsset": {
+      "assetId": "asset_mock_depth_0004",
+      "url": "http://127.0.0.1:8765/files/asset_mock_depth_0004.exr?sig=made-up"
+     },
+     "confidenceAsset": {
+      "assetId": "asset_mock_conf_0005",
+      "url": "http://127.0.0.1:8765/files/asset_mock_conf_0005.png?sig=made-up"
+     }
+    }
+   },
+   {
+    "imageAsset": {
+     "assetId": "asset_mock_image_0006",
+     "url": "http://127.0.0.1:8765/files/asset_mock_image_0006.jpg?sig=made-up"
+    },
+    "camera": {
+     "extrinsics": {
+      "position": [
+       0.5031419872086371,
+       1.6,
+       -1.4454303451292974
+      ],
+      "quaternion": [
+       -0.026113182577443998,
+       -0.06973256994277999,
+       -0.0018260116073394788,
+       0.9972222099745183
+      ],
+      "coordinateSystem": "rub"
+     },
+     "intrinsics": {
+      "fx": 812.4,
+      "fy": 812.4,
+      "cx": 640.0,
+      "cy": 360.0,
+      "width": 1280,
+      "height": 720
+     }
+    },
+    "depth": {
+     "depthAsset": {
+      "assetId": "asset_mock_depth_0007",
+      "url": "http://127.0.0.1:8765/files/asset_mock_depth_0007.exr?sig=made-up"
+     },
+     "confidenceAsset": {
+      "assetId": "asset_mock_conf_0008",
+      "url": "http://127.0.0.1:8765/files/asset_mock_conf_0008.png?sig=made-up"
+     }
+    }
+   },
+   {
+    "imageAsset": {
+     "assetId": "asset_mock_image_0009",
+     "url": "http://127.0.0.1:8765/files/asset_mock_image_0009.jpg?sig=made-up"
+    },
+    "camera": {
+     "extrinsics": {
+      "position": [
+       -0.7840727588469729,
+       1.6,
+       -0.1523564904064779
+      ],
+      "quaternion": [
+       -0.026113182577443998,
+       -0.06973256994277999,
+       -0.0018260116073394788,
+       0.9972222099745183
+      ],
+      "coordinateSystem": "rub"
+     },
+     "intrinsics": {
+      "fx": 812.4,
+      "fy": 812.4,
+      "cx": 640.0,
+      "cy": 360.0,
+      "width": 1280,
+      "height": 720
+     }
+    },
+    "depth": {
+     "depthAsset": {
+      "assetId": "asset_mock_depth_0010",
+      "url": "http://127.0.0.1:8765/files/asset_mock_depth_0010.exr?sig=made-up"
+     },
+     "confidenceAsset": {
+      "assetId": "asset_mock_conf_0011",
+      "url": "http://127.0.0.1:8765/files/asset_mock_conf_0011.png?sig=made-up"
+     }
+    }
+   },
+   {
+    "imageAsset": {
+     "assetId": "asset_mock_image_0012",
+     "url": "http://127.0.0.1:8765/files/asset_mock_image_0012.jpg?sig=made-up"
+    },
+    "camera": {
+     "extrinsics": {
+      "position": [
+       1.0170018604662219,
+       1.6,
+       0.10076803995309044
+      ],
+      "quaternion": [
+       -0.026113182577443998,
+       -0.06973256994277999,
+       -0.0018260116073394788,
+       0.9972222099745183
+      ],
+      "coordinateSystem": "rub"
+     },
+     "intrinsics": {
+      "fx": 812.4,
+      "fy": 812.4,
+      "cx": 640.0,
+      "cy": 360.0,
+      "width": 1280,
+      "height": 720
+     }
+    },
+    "depth": {
+     "depthAsset": {
+      "assetId": "asset_mock_depth_0013",
+      "url": "http://127.0.0.1:8765/files/asset_mock_depth_0013.exr?sig=made-up"
+     },
+     "confidenceAsset": {
+      "assetId": "asset_mock_conf_0014",
+      "url": "http://127.0.0.1:8765/files/asset_mock_conf_0014.png?sig=made-up"
+     }
+    }
+   },
+   {
+    "imageAsset": {
+     "assetId": "asset_mock_image_0015",
+     "url": "http://127.0.0.1:8765/files/asset_mock_image_0015.jpg?sig=made-up"
+    },
+    "camera": {
+     "extrinsics": {
+      "position": [
+       -0.11115439209608081,
+       1.6,
+       -0.773268946558482
+      ],
+      "quaternion": [
+       -0.025399381070077002,
+       0.2418389950081799,
+       0.006332776955655189,
+       0.9699632301642782
+      ],
+      "coordinateSystem": "rub"
+     },
+     "intrinsics": {
+      "fx": 812.4,
+      "fy": 812.4,
+      "cx": 640.0,
+      "cy": 360.0,
+      "width": 1280,
+      "height": 720
+     }
+    },
+    "depth": {
+     "depthAsset": {
+      "assetId": "asset_mock_depth_0016",
+      "url": "http://127.0.0.1:8765/files/asset_mock_depth_0016.exr?sig=made-up"
+     },
+     "confidenceAsset": {
+      "assetId": "asset_mock_conf_0017",
+      "url": "http://127.0.0.1:8765/files/asset_mock_conf_0017.png?sig=made-up"
+     }
+    }
+   },
+   {
+    "imageAsset": {
+     "assetId": "asset_mock_image_0018",
+     "url": "http://127.0.0.1:8765/files/asset_mock_image_0018.jpg?sig=made-up"
+    },
+    "camera": {
+     "extrinsics": {
+      "position": [
+       0.9083687760035436,
+       1.6,
+       -0.6299843095153342
+      ],
+      "quaternion": [
+       -0.024270843832889376,
+       -0.37447822509235684,
+       -0.009806057431636787,
+       0.9268661318167608
+      ],
+      "coordinateSystem": "rub"
+     },
+     "intrinsics": {
+      "fx": 812.4,
+      "fy": 812.4,
+      "cx": 640.0,
+      "cy": 360.0,
+      "width": 1280,
+      "height": 720
+     }
+    },
+    "depth": {
+     "depthAsset": {
+      "assetId": "asset_mock_depth_0019",
+      "url": "http://127.0.0.1:8765/files/asset_mock_depth_0019.exr?sig=made-up"
+     },
+     "confidenceAsset": {
+      "assetId": "asset_mock_conf_0020",
+      "url": "http://127.0.0.1:8765/files/asset_mock_conf_0020.png?sig=made-up"
+     }
+    }
+   },
+   {
+    "imageAsset": {
+     "assetId": "asset_mock_image_0021",
+     "url": "http://127.0.0.1:8765/files/asset_mock_image_0021.jpg?sig=made-up"
+    },
+    "camera": {
+     "extrinsics": {
+      "position": [
+       0.22396109095131683,
+       1.6,
+       -0.43123808247136136
+      ],
+      "quaternion": [
+       -0.026077337116524928,
+       0.08712587665138179,
+       0.0022814713726397383,
+       0.9958533270492272
+      ],
+      "coordinateSystem": "rub"
+     },
+     "intrinsics": {
+      "fx": 812.4,
+      "fy": 812.4,
+      "cx": 640.0,
+      "cy": 360.0,
+      "width": 1280,
+      "height": 720
+     }
+    },
+    "depth": {
+     "depthAsset": {
+      "assetId": "asset_mock_depth_0022",
+      "url": "http://127.0.0.1:8765/files/asset_mock_depth_0022.exr?sig=made-up"
+     },
+     "confidenceAsset": {
+      "assetId": "asset_mock_conf_0023",
+      "url": "http://127.0.0.1:8765/files/asset_mock_conf_0023.png?sig=made-up"
+     }
+    }
+   },
+   {
+    "imageAsset": {
+     "assetId": "asset_mock_image_0024",
+     "url": "http://127.0.0.1:8765/files/asset_mock_image_0024.jpg?sig=made-up"
+    },
+    "camera": {
+     "extrinsics": {
+      "position": [
+       0.4919586154494358,
+       1.6,
+       -0.39357348668022113
+      ],
+      "quaternion": [
+       -0.025506034818622122,
+       -0.22487396923581926,
+       -0.005888532121360919,
+       0.9740361724994687
+      ],
+      "coordinateSystem": "rub"
+     },
+     "intrinsics": {
+      "fx": 812.4,
+      "fy": 812.4,
+      "cx": 640.0,
+      "cy": 360.0,
+      "width": 1280,
+      "height": 720
+     }
+    },
+    "depth": {
+     "depthAsset": {
+      "assetId": "asset_mock_depth_0025",
+      "url": "http://127.0.0.1:8765/files/asset_mock_depth_0025.exr?sig=made-up"
+     },
+     "confidenceAsset": {
+      "assetId": "asset_mock_conf_0026",
+      "url": "http://127.0.0.1:8765/files/asset_mock_conf_0026.png?sig=made-up"
+     }
+    }
+   },
+   {
+    "imageAsset": {
+     "assetId": "asset_mock_image_0027",
+     "url": "http://127.0.0.1:8765/files/asset_mock_image_0027.jpg?sig=made-up"
+    },
+    "camera": {
+     "extrinsics": {
+      "position": [
+       0.3507854968021593,
+       1.6,
+       -0.36135758628232434
+      ],
+      "quaternion": [
+       -0.23202707048345272,
+       -0.06784333288437233,
+       -0.016224913323500033,
+       0.9702048613224179
+      ],
+      "coordinateSystem": "rub"
+     },
+     "intrinsics": {
+      "fx": 812.4,
+      "fy": 812.4,
+      "cx": 640.0,
+      "cy": 360.0,
+      "width": 1280,
+      "height": 720
+     }
+    },
+    "depth": {
+     "depthAsset": {
+      "assetId": "asset_mock_depth_0028",
+      "url": "http://127.0.0.1:8765/files/asset_mock_depth_0028.exr?sig=made-up"
+     },
+     "confidenceAsset": {
+      "assetId": "asset_mock_conf_0029",
+      "url": "http://127.0.0.1:8765/files/asset_mock_conf_0029.png?sig=made-up"
+     }
+    }
+   }
+  ],
+  "promptUsed": "MADE-UP: a flat-shaded test corridor",
+  "requestId": "request_mock"
+ },
+ "error": null,
+ "createdAtSecs": 1796185396,
+ "expiresAtSecs": 1796188996
+}

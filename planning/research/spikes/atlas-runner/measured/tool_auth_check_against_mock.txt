@@ -1,0 +1,7 @@
+AUTH CHECK OK: GET http://127.0.0.1:8768/api/v2/operations?pageSize=1 -> HTTP 200. The credential was accepted for a read. Nothing was started; nothing is charged for a list call (STATED: only tasks are priced).
+exit 0
+AUTH CHECK FAILED: no credential on this call (HTTP 401). Run this subcommand through: pplx credentials run <handle> -- python3 atlas.py ...
+body: {"detail": "Missing API key"}
+exit 3
+submit 401 exit 3
+poll 401 exit 3

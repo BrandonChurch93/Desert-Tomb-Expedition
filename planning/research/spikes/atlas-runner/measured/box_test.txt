@@ -1,0 +1,27 @@
+rendered centred__viewOffset (viewOffset) in 0.1 s, non-black 19.4%
+rendered centred__matrix (matrix) in 0.0 s, non-black 19.4%
+rendered yaw_pitch_roll__viewOffset (viewOffset) in 0.0 s, non-black 16.1%
+rendered yaw_pitch_roll__matrix (matrix) in 0.0 s, non-black 16.1%
+rendered offcentre_principal__viewOffset (viewOffset) in 0.0 s, non-black 12.4%
+rendered offcentre_principal__matrix (matrix) in 0.0 s, non-black 12.4%
+rendered fx_ne_fy_offcentre__viewOffset (viewOffset) in 0.0 s, non-black 14.3%
+rendered fx_ne_fy_offcentre__matrix (matrix) in 0.0 s, non-black 14.3%
+rendered rdf_convention__viewOffset (viewOffset) in 0.0 s, non-black 16.1%
+rendered rdf_convention__matrix (matrix) in 0.0 s, non-black 16.1%
+total 0.9 s; log /home/user/workspace/planning/research/spikes/atlas-runner/score/out_boxtest/render_log.json
+rendered scaled_2720x1530_offcentre__viewOffset (viewOffset) in 0.2 s, non-black 12.4%
+rendered scaled_2720x1530_offcentre__matrix (matrix) in 0.1 s, non-black 12.4%
+total 0.9 s; log /home/user/workspace/planning/research/spikes/atlas-runner/score/out_boxtest/render_log.json
+centred                      viewOffset PASS  mismatched px     4  worst dist 0.000 px  worst bound err 0.500 px  matrix diff 0.00e+00
+centred                      matrix     PASS  mismatched px     4  worst dist 0.000 px  worst bound err 0.500 px  matrix diff 0.00e+00
+yaw_pitch_roll               viewOffset PASS  mismatched px    44  worst dist 0.028 px  worst bound err 0.488 px  matrix diff 0.00e+00
+yaw_pitch_roll               matrix     PASS  mismatched px    44  worst dist 0.028 px  worst bound err 0.488 px  matrix diff 0.00e+00
+offcentre_principal          viewOffset PASS  mismatched px    39  worst dist 0.022 px  worst bound err 1.000 px  matrix diff 5.55e-17
+offcentre_principal          matrix     PASS  mismatched px    39  worst dist 0.022 px  worst bound err 1.000 px  matrix diff 0.00e+00
+fx_ne_fy_offcentre           viewOffset PASS  mismatched px    23  worst dist 0.038 px  worst bound err 0.478 px  matrix diff 5.55e-17
+fx_ne_fy_offcentre           matrix     PASS  mismatched px    23  worst dist 0.038 px  worst bound err 0.478 px  matrix diff 0.00e+00
+rdf_convention               viewOffset PASS  mismatched px    44  worst dist 0.028 px  worst bound err 0.488 px  matrix diff 0.00e+00
+rdf_convention               matrix     PASS  mismatched px    44  worst dist 0.028 px  worst bound err 0.488 px  matrix diff 0.00e+00
+scaled_2720x1530_offcentre   viewOffset PASS  mismatched px    89  worst dist 0.025 px  worst bound err 0.987 px  matrix diff 5.55e-17
+scaled_2720x1530_offcentre   matrix     PASS  mismatched px    89  worst dist 0.025 px  worst bound err 0.987 px  matrix diff 0.00e+00
+ALL PASS in 9.4 s; details /home/user/workspace/planning/research/spikes/atlas-runner/score/out_boxtest/box_test.json
