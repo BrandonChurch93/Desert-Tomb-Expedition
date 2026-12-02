@@ -1166,3 +1166,210 @@ Rulings on the writers' points on the closing fixes, 7:00 AM MT:
 - The checker's search for an entry number printed in a kit file stopped at C140, and this round's entries run to C153. It now takes every entry number from C41 up (two-digit sound-cue names are still skipped). Run again on both drafts: 0 problems. Searched by hand as well, for every number from C100 to C199 in every file of both drafts: none.
 - One line of the checker spelled the first half of Brandon's e-mail address as a search word. From this copy on the line builds the word from two halves, as it already did for the path of the manager's machine. What the checker searches for is unchanged. The copy pushed at 4:22 AM MT keeps the old line: the history is not rewritten.
 - No kit file changes.
+
+## Eighth round, Dec 2, 2026: rulings written at 11:15 AM MT
+
+What this round is. Partner read the seventh round's fixes in both repos (the commits of 7:20 AM MT) and sent its reading at 7:32 AM MT. It is Partner's reading, not words of Brandon's, and it is not copied here. Each of its points is answered by an entry below, marked in brackets with Partner's own numbering: A5, A8 and A13 are the three of its thirteen earlier items that it found only partly answered, and B1 to B10 are ten new points. Partner asked nothing of Brandon and told him nothing.
+
+How it was done:
+
+- No reviewer read the drafts in this round. The manager measured what could be measured (the programs and what they printed are in `calc/`), read ElevenLabs' two terms pages on Dec 2, 2026, and wrote every change as an exact replacement: the old words, the new words, and how often the old words must stand in the file.
+- One program applied them: `mends8/engine.py` with its data files. It changes nothing unless every old string stands exactly as often as its line says, and afterwards it checks that every new string stands. 89 changes went into the two drafts at 10:22 AM MT. The sound list followed at 10:24 AM MT (`mends8/cues_c154.py`). The exact strings are in `mends8/`, and what changed in each writer's files is in `FIX-LIST-8/`, one list a writer.
+- From this round on the kit files themselves are the source. The programs that first made some of them (the writers' generators, and `planning/sound/build_docs.py` for the sound list and the sound cues) were not run again, no longer match the files, and are not to be run again.
+- Then all eleven writers read their lists against their files and reported (`writer-reports-8/`). All 89 changes stood in both drafts. What followed from their reports is the second part of this round, further down (C168 to C180).
+
+C154. The sound cues are brought in line with the config. Both. [A5]
+- `sound/cues.json` and its two planning copies (three byte-equal copies a project) still gated every ElevenLabs call on the cap alone, still carried the key `model_proposed`, and gave `proposed_cap` 15000 and `held_for_review` 2000 with nothing to say that they were a proposal.
+- `status` becomes: "Draft. Nothing generated. No call to ElevenLabs of any kind is allowed, not even a test, until this project's config holds two numbers: Brandon's cap (elevenlabs.cap) and the credits kept for his notes (elevenlabs.heldForNotes), which the manager sets with the cap."
+- A new key, `budget_note`: "proposed_cap, held_for_review and totals.retake_credits are the manager's proposed budget of December 1, 2026. They are a record, not a cap and not a limit. The limits are two keys of config/showcase.json: elevenlabs.cap, which is Brandon's to give, and elevenlabs.heldForNotes, which the manager sets with the cap, in proportion to the cap he gives. Remakes are paid from what the first pass leaves under elevenlabs.cap less elevenlabs.heldForNotes."
+- `model_proposed` is renamed `model_picked`, and `model_note` is added: "The manager's pick (Dec 2, 2026). The model in use is elevenlabs.soundModel in config/showcase.json: if the two differ, that key wins."
+- `changed` gains a sentence that says all this. No cue, count, length or credit changed: the program compares them before and after and stops if one differs.
+- `kit/PROGRESS.md`, Calls by the manager, gains one line dated 10:24 AM MT that says the same.
+- Files, both: `sound/cues.json`, `planning/<Project> - Sound Cues.json`, `kit/PROGRESS.md`.
+
+C155. A review stop asks one thing, and a parked unit gets no question of its own. Both. [A8, B7]
+- The Swamp's kickoff had Review stop 1 ask three things, and 08 added the parked units to stop 3 as a further question, against the rule of one question to a status. The Desert put the parked units on a `FOR THE MANAGER:` line. Both drafts now go one way.
+- A review stop asks one thing: approve it, or send notes. What the stop shows and lists is what to check, not a list of questions. In the `REVIEW` block the line "For the user to decide:" carries that one thing and no other.
+- A parked unit is given no question of its own. One `FOR THE MANAGER:` line names the unit, its number and what was tried. Parked units are shown together at Review stop 3 or at the quality check, whichever comes first, and Brandon's one answer there covers them: approving stop 3 accepts every unit it shows, `Good, move on` accepts them as they are, more hours bring the work back to them, and a note on one is worked as a note.
+- This departs from `kit/shared/quality-bar.md`, rule 17, in one thing: the question for that unit alone is not asked. Partner accepted the departure as marked in this kit; the shared rule is not changed by it.
+- 10, the table of stops: "Does the boardwalk look like its picture" becomes "Whether the boardwalk looks like its picture" (the Desert: the gallery of kings), and so with the motion clip. "What the credits kept for your notes should go to" becomes "Your notes say which sounds are made again, and the credits kept for your notes pay for that". The list of what is his names for each stop "your approval, or your notes" and then what to check.
+- The config, `review.note`, gains: "Each stop asks Brandon one thing: approve it, or send notes".
+- `kit/PROGRESS.md`: the walker's hands "are among the things to check at Review stop 1; they get no question of their own."
+- 23 changes. Files, both: `AGENTS.md`, 00, 04, 07, 08, 10, `kit/PROGRESS.md`, config.
+
+C156. The ElevenLabs terms row is filled, and C125 is corrected. Both. [A13]
+- C125 said planning had read ElevenLabs' terms "as `planning/ElevenLabs Sound Effects - Model and Price Research.md` has it". That was wrong. That file holds models and prices, not the terms on what may be done with a sound, and the row in 06 rightly read "UNKNOWN: read in Phase 0". C125 stays as written above; this entry corrects it.
+- The manager read both pages on Dec 2, 2026: https://elevenlabs.io/terms-of-use and https://elevenlabs.io/creative-terms, Exhibit 4 (Sound Effects), section 2 (Use of Output). Each says it was last updated 09 October 2026. The manager keeps a copy of each page as read; the copies are not in this repo.
+- The row in `kit/06-ASSETS.md`, Terms of the tools, now gives what is STATED there: a user on a paid plan "may use the Services for commercial purposes"; "as between you and ElevenLabs, you retain all rights in and to your Output", except as the terms set out; Output may be used "by incorporating it into films, trailers, advertising, video, games, applications, and other productions", "for commercial purposes only where your plan permits commercial use"; those rights hold "only in respect of Output combined with other material"; and you may not "make Output available as isolated audio files or samples, or as part of any sound, sample, effects, or music library or other collection of sounds".
+- Brandon's plan: Creator, on the calls of Nov 25 to 29, 2026 (STATED in the research file). His plan now is UNKNOWN: the account is not read before the numbers are in, and the builder writes the plan in the row once it may be read.
+- What follows for the build, in the row's words: "So the build offers no sound on its own: not as a download, not as a sample, not as a library."
+- Not settled by reading, and written so in the row: whether a sound kept as its own file in the public repo (`audio/sfx/source/`, `public/audio/sfx/`), or loaded as its own file from the live address, is made available in that sense. The manager settles it before the cap is filled, by an edit to the kit or by addendum. While no sound exists, nothing waits on it.
+- The rows of the other tools that read "UNKNOWN: read in Phase 0" stay so: planning did not read those terms. World Labs Atlas stays as C122 has it.
+- Files, both: 06.
+
+C157. The picture generator: no new account, no card, the chat's credits, and nothing it makes is committed before its terms row is written. Both. [B1]
+- The kit said that using the workspace's own picture generator "is not a sign-up and not a spend of his". That no account is opened is right. "Not a spend" was not: making pictures in a chat uses that chat's credits, and how many is UNKNOWN.
+- The sentence becomes, wherever it stood: "Using it opens no new account and needs no card. It uses the credits of the chat it runs in: how many is UNKNOWN, and what bounds it is `work.takesPerAsset` takes of one asset. Its terms for what it makes are unread, so no picture the build generates is committed to the public repo before Phase 0 has read them and written their row".
+- The generator's row in 06: read in Phase 0, before any picture the build generates is committed. If its terms clearly forbid use in a public world on the web or in a published film: no generated picture is committed or ships, surfaces are made by script and from photographs whose terms allow it, and the restriction goes to the manager in one line and under "For Brandon to decide". If its terms are silent or unclear, or cannot be found: the row says UNKNOWN with what was looked for, one `FOR THE MANAGER:` line says so, and the work goes on with generated pictures.
+- 08, Phase 0: the rows of Terms of the tools are written there, one for each tool that makes a picture, a sound or a model, and the phase's list of what is done gains "the rows of Terms of the tools written".
+- The line of `kit/PROGRESS.md`, Calls by the manager, that carried the old sentence is marked "changed Dec 2, 2026, 10:22 AM MT".
+- Files, both: `AGENTS.md`, 01, 03, 06, 08, `kit/PROGRESS.md`.
+
+C158. The build does not use the skill `reference-derby`. Both. [B2]
+- The kit told the builder to load `reference-derby` before the working pictures are made. That skill runs rounds of pictures for Brandon to pick from and saves draft rounds; it is a planning tool. A builder following it could put rounds of pictures before him and push drafts to a public repo, against 06 (a working picture never waits for a pick).
+- The load is struck in `AGENTS.md`, 03 and 06. `AGENTS.md`, the list of skills, now ends: "It does not use `reference-derby`: that skill runs rounds of pictures for Brandon to pick from, and the build puts no round of pictures before him and pushes no draft round". `kit/PROGRESS.md` says the same.
+- Files, both: `AGENTS.md`, 03, 06, `kit/PROGRESS.md`.
+
+C159. "Stage: delivered". Both. [B3]
+- 08, after BUILD COMPLETE: "Stage: finished and posted; the chat's title can move to (Ready for Review)." becomes "Stage: delivered; the chat's title can move to (Ready for Review)." The build posts nothing: Brandon writes his own posts, and (Finished) is his alone.
+- Files, both: 08.
+
+C160. Paid tools: $0 is the start, and the room test is a separate yes. Both. [B4]
+- "start at $0 on the baseline, and say yes to the room test only" could be read two ways. It becomes one sentence, in 03: "$0 is the start, the baseline is the method and nothing waits; the room test is a separate yes of his, about $20 in all for both projects by the manager's arithmetic, and it needs a World Labs account that he would open himself." 10 says the same to him.
+- The $20 is the manager's arithmetic in the research file. That the first $10 may be sign-up credit is STATED by a third party (https://charonhub.deeplearning.ai/amds-world-model-arrives/), as 03 already says.
+- Files, both: 03, 10.
+
+C161. What making the first pass again on the other sound model would cost is told once. Both. [B5]
+- Partner accepted the sound model as the manager's pick, marked as such in every file, and noted that the whole first pass is bought before Brandon has heard both models, and that an overrule is paid from the credits kept for his notes.
+- 12, 5. Spending, gains: "Once the model test has given the price charged on each model, the builder writes on one `FOR THE MANAGER:` line what making the whole first pass again on the other model would cost in credits, and the manager tells Brandon that figure once". 10 says the same to him.
+- Files, both: 10, 12.
+
+C162. Stop 1 has no latest time. Both. [B6]
+- 10 gains, once: "Stop 1 has no latest time, and after a no it is sent again as often as it takes: no number of rounds ends it. What waits meanwhile is only recording the full film; everything else is built".
+- Files, both: 10.
+
+C163. "No call to ElevenLabs of any kind, not even a test". Both. [B8]
+- The Swamp's README said "no paid sound call is made" where 10 says no call, not even a test. The rule since C117 is no call of any kind, the read of the account included, and the word "paid" let a call that costs nothing through on the page.
+- Every place that told the wait for the numbers as "no paid call" or "no paid sound call" now says "no call to ElevenLabs of any kind": 18 places a kit. "Paid call" stays where a call that costs credits is meant (the ledger, the first paid call, the one buyer).
+- This overtakes the ruling of 7:00 AM MT above that let "no paid call" stand twice in 08's start check as true as far as it goes: both places now carry the whole rule.
+- Files, both: README, `AGENTS.md`, config, 00, 03, 05, 06, 07, 08, 09, 10, 12, `kit/PROGRESS.md`.
+
+C164. Quotes of his words: the rule is the list, and it is measured. No kit file changes. [B9]
+- Partner's point: one more whole quote was added on the Swamp (03) and the two hold lines on the Desert, none shortened, while C125 says "his dated decisions are quoted, and talk is paraphrased" is already the rule. Partner marked that rule as its own proposal, not as Brandon's.
+- That sentence of C125 is struck as worded: it said more than the kit does. The rule the kit follows is the one of `KIT-DESIGN.md`, section 4: Brandon is quoted only from the list there, word for word, with the date and time of the message, and nothing else is given as his words.
+- MEASURED by the manager (`calc/quotes_on_list.py`, `calc/quotes_on_list.out.txt`). The list holds 31 quotes. The Swamp draft carries 31 different dated quotes of his: 22 are a listed quote whole, 9 are an unbroken part of one, 0 are off the list. The Desert draft carries 29: 23 whole, 6 an unbroken part, 0 off the list.
+- A second count, of his chat messages against the drafts: of the runs of six or more of his words in a row, 113 of 114 on the Swamp and 110 of 110 on the Desert lie inside a listed quote. The one outside (Swamp 02, line 564) is six plain words of the kit's own sentence on the tidy boardwalk; it is not given as his, and it stays.
+- His messages are read by the program from the manager's machine and are not in this repo; the program prints counts and places only.
+
+C165. What "shows" means at Review stop 1, and where Phase 3 builds parts of other units. Both. [B10]
+- C126 has Review stop 1 never delivered while a stand-in shows in anything the stop shows. Partner's point, on the Desert: whether the gallery cameras see a neighbouring room that is still a stand-in was not settled by reading. It was not settled on the Swamp either, beyond the causeway and the temple front (C126, C129).
+- "Shows" means in a straight line of sight in a frame of the stop, lit or not: the `standins` view decides, and the builder runs it on every frame of the two stills and the two clips before the stop is delivered. Dark and fog hide nothing from that view.
+- The manager measured it on the solids of `world/layout.json` (`calc/stop1_sight.py`): a ray through the middle of every pixel of a 2720 by 1530 picture from each still camera, and rays all round from the walker's eye at a point every half metre of the clips' path; light and fog not counted, each moving piece where the layout has it at rest. It is a measurement of the layout, not of a built scene. The builder checks it in the scene, and which parts a clip has in sight depends on where the performer looks.
+- In Phase 3 the quality team builds the parts of other units that a frame of the stop has in sight, to the finish the frames of the stop need (C172 has the last words). Each stays a part of its own unit in `parts/PARTS.json`, is `built` when the `standins` view flags none of it in any frame of the stop, and is finished in Phase 4 with its unit, not started over: what Phase 3 made is kept and built on.
+- Where they are made: in a subfolder `sample/` of the unit's two folders (`src/scenes/<unit>/sample/`, `pipeline/blender/<unit>/sample/`). Until "Look lock" is written the quality team owns those subfolders as it owns the look-sample unit's folders, and the rest of each unit's folders stays the build team's; then the subfolders pass to the build team in the same logged line.
+- The line of `kit/PROGRESS.md`, Calls by the manager, on stop 1 and stand-ins is marked "changed Dec 2, 2026, 10:22 AM MT".
+- Files, both: `AGENTS.md`, 03, 05, 07, 08, config, `kit/PROGRESS.md`.
+
+C166. Swamp: what the frames of stop 1 have in sight. [B10]
+- MEASURED on the layout (`calc/stop1_sight.swamp.out2.txt`). The two stills have in sight the water beyond the broken end with its trunks, its old posts and the fallen head (unit `crossing`; 42.4 % of the still beside `S02` and 29.8 % of the still beside `LOOK`, the water from 4.9 m), the causeway with its kerbs, its flight, its heads and the vines that close the way (unit `causeway`; 6.7 % and 9.2 %) and the temple front with its tiers, its door frame, the tree on its roof and the two trunks beside it (unit `gate`; 2.0 % and 4.6 %).
+- Looking back, the clips have in sight the water, the trunks, the dock and the first run of the boardwalk at the landing (unit `landing`; 26.8 % of rays all round from the walker's eye, a point every half metre of the boardwalk's path).
+- In the still beside `LOOK` a few pixels fall on rooms inside the temple through gaps between the temple's boxes in the layout: 288 of `roots`, 79 of `sideroom` and 18 of `heart`, of 4,161,600 (`calc/swamp_inner_route.py`). Where the `standins` view flags such a room, the builder closes the gap with the temple's own stone and logs it.
+- The words "the far things" of C126 and C129 go wherever they stood: what Phase 3 builds of other units is what the frames of the stop have in sight, whether far or near.
+- 10 tells him: the two stills "have in sight the water beyond the broken end, the causeway and the temple front; a clip that looks back has the landing in sight".
+- Files, the Swamp only: 03, 05, 07, 08, 10, config, `kit/PROGRESS.md`.
+
+C167. Desert: what the frames of stop 1 have in sight, and the scorpion. This corrects C142. [B10]
+- MEASURED on the layout (`calc/stop1_sight.desert.out2.txt`, `calc/gallery_sight.out.txt`). The two stills have in sight, through the far doorway (2.2 m wide and 2.6 m high, 34.2 m from the camera of the still beside `S08`), the burial chamber with its gold back wall, sun disc and star band, its sarcophagus, its raised floor and step, its two short fire troughs and its floor (unit `burial`; 0.21 % of the still beside `S08` and 0.22 % of the still beside `LOOK`, from 34.8 m).
+- Looking back, the clips have in sight the wall the gallery shares with the key room, which is a solid of `keyroom` in the layout, and through its open door the key room (unit `keyroom`; 7.5 % of rays all round from the walker's eye, a point every half metre of the clips' path), and beyond it parts of the blade bridge (unit `bridge`; 0.08 %) and the far door and far wall of the hall of pillars (unit `pillars`; 0.05 %, from 17.1 m).
+- The scorpion. C142 had: "the scorpion is still in its end bay and is seen in neither." By the meaning of "shows" in C165 that is wrong. MEASURED: where it rests, its box in the layout takes 5,630 pixels of the still beside `S08` and 5,822 of the still beside `LOOK`, of 4,161,600, 0.14 % of each, from 32.3 m, and it is in sight from all 81 points taken along the clips' path. The end bay is open to the aisle, and no king or plinth hides a 3 m body: only the dark does. C142 stays as written above; this entry corrects it.
+- So the scorpion holds the stop as it rests. The sentences that said it is "not seen", "not shown" or "seen in neither" now say that it is still at rest in its end bay, in the dark, where both stills have it in a straight line of sight, and that it is in sight from every point of the clips' path. (C175 has how it is built for the stop.)
+- 10 tells him: the two stills "have in sight the doorway of the burial chamber at the far end and the dark end bay where the scorpion waits", and "The far end stays dark, as in your pictures, and the scorpion does not come out in this stop."
+- The line of `kit/PROGRESS.md`, Calls by the manager, on the two stills of the look sample is marked "changed Dec 2, 2026, 6:44 AM MT and 10:22 AM MT".
+- Files, the Desert only: 02, 03, 04, 05, 07, 08, 10, config, `kit/PROGRESS.md`.
+
+Changed in the same run, with no entry of its own:
+
+- The draft's `README.md` carries the new time of its last change (10:22 AM MT) and the words of C163.
+- `planning/research/Desert and Swamp - World-Making Research.md`, one line, in both repos: a heading line gave a question of Brandon's from the chat in quotation marks. It is not on the list of section 4, so the line now tells the question in the manager's words. Nothing else in the file changed.
+- The briefs and notes of the picture rounds of Dec 1, 2026 under `planning/` are left as they are: they are the record of those rounds, and history is not rewritten.
+- The manager's checker (`checks/check_kits.py`) gained a line for each sentence this round put in (it fails if one is missing from a file that must carry it), a list of the old wordings this round struck (it fails if one is back), and the new checksum of each `sound/cues.json`. Run on both drafts after the 10:24 AM MT change: 0 problems.
+
+## Eighth round, after the writers' reports (11:15 AM MT, Dec 2, 2026)
+
+What this part is. At 11:00 AM MT each of the eleven writers got the list of what the first part changed in its files and was asked two things: does every change stand, word for word, in both drafts, and does any other sentence of your files now disagree with a changed one. No writer changed a file. Their reports (`writer-reports-8/`) came in between 11:01 and 11:04 AM MT: every one of the 89 changes stands in both drafts, and the reports raise the points ruled below. The changes were applied by the same kind of program (`mends8b/`, 61 exact replacements, checked before and after) at 11:08 AM MT. What changed in each writer's files is in `FIX-LIST-8/after-the-reports/`. No reviewer and no writer read the drafts after it: the manager's checker did.
+
+C168. "Never spends" says what it means: on a service. Both. [kit_agents_writer, kit_brief_writer, kit_method_writer, kit_core_writer, kit_look_writer]
+- C157 took out "not a spend of his" and left "The build never signs up and never spends" standing beside "It uses the credits of the chat it runs in". The two could be read against each other.
+- "never signs up and never spends" becomes "never signs up for a service and never spends on one", in `AGENTS.md` (to the builder: "You never sign up for a service and never spend on one."), 01, 03 (three places), 06, 08 and the config.
+- 10, to Brandon: "The build never signs up for anything and never spends outside the ElevenLabs cap." becomes "The build never signs up for a service and never spends on one outside the ElevenLabs cap. Like all work in a chat, it uses the credits of the chat it runs in; how many is UNKNOWN."
+- Files, both: `AGENTS.md`, 01, 03, 06, 08, 10, config.
+
+C169. Any call to ElevenLabs needs both numbers, in three more places. Both. [kit_brief_writer, kit_look_writer]
+- 01: "a paid call needs the cap and the credits kept for his notes, each a number" becomes "any call to ElevenLabs needs the cap and the credits kept for his notes, each a number".
+- 06, the ElevenLabs row written by C156: "the account is not read while the cap holds no number" becomes "the account is not read while the cap or the credits kept for his notes holds no number"; "While the cap holds no number no sound exists" becomes "While either holds no number no sound exists"; and "the builder writes the plan in this row" becomes "in the row of `ASSETS.md`", because the row the builder writes is in the build's own `ASSETS.md`, not in the kit file.
+- Files, both: 01, 06.
+
+C170. The two places where the kit narrows a shared file say so. Both. [kit_agents_writer]
+- C155 has the `REVIEW` block's line "For the user to decide:" carry one thing at a review stop. `kit/shared/closing-blocks.md` gives that line a list. `AGENTS.md` now says: "`kit/shared/closing-blocks.md` gives that line a list; at a review stop the kit departs from it and keeps the line to one thing", and `kit/00-README.md`, Which file wins, lists it among the departures.
+- Rule 17 of `kit/shared/quality-bar.md` has a parked unit told in the first line of the next status. In this kit the first line of every status is `Decision needed:`. So the line that says a unit is parked "comes after `Decision needed:`, which stays the first line of the status": said in `AGENTS.md`, 00, 04 and 07, and counted in 00 with the departure from rule 17.
+- Files, both: `AGENTS.md`, 00, 04, 07.
+
+C171. `6, clear` is not called a stand-in. Both. [kit_agents_writer]
+- `AGENTS.md` used "stand-in" in two senses: a part not yet built, and a number that is not a pass. "`6, clear` is a stand-in and never a pass" becomes "`6, clear` is the most a unit can be given until then and never a pass".
+- Files, both: `AGENTS.md`.
+
+C172. "No nearer" becomes "no further". Both. [kit_architecture_writer]
+- "No nearer" stood on "as seen from the boardwalk", which C165 took out, and it read against the tests of the same phase that take a creature nearer. "to the finish the frames of the stop need, and no nearer" becomes "and no further", wherever it stands.
+- Files, both: 03, 05, 07, 08, config, `kit/PROGRESS.md`.
+
+C173. The `sample/` subfolders: one agent a folder, the unit's sheet, and a mark in the parts list. Both. [kit_architecture_writer]
+- 05, "One agent per unit folder at a time" gains: "a `sample/` subfolder counts as a folder of its own while the quality team owns it".
+- 05, the unit's sheet: "Where the quality team builds parts of a unit in Phase 3, in the unit's `sample/` subfolders, the unit's owner writes the sheet before those parts are started."
+- The parts list had no way to tell a part built only for the stop from a finished part, so a check in Phase 4 could pass it unfinished. A part built in Phase 3 for the frames of Review stop 1 carries the mark `sample` in its row of `parts/PARTS.json` until its unit has finished it; the build team takes the mark off when it finishes the part; and "a unit goes to its critics with no row still marked `sample`".
+- Files, both: 03, 05, 07, 08, `kit/PROGRESS.md`.
+
+C174. Swamp: the alligator and the causeway head in Phase 3. [kit_architecture_writer, kit_config_writer, kit_method_writer, kit_build_order_writer]
+- The Desert's files told its creature at the stop and the Swamp's did not. 05 gains: "The alligator, which the two stills show, is built in Phase 3 in its own folders, `src/creatures/alligator/` and `pipeline/blender/alligator/`, by the build team, with its surface by the quality team". The config, `review.note`, gains: "The alligator is in both stills, where it glides off to the right of the deck, and is built in Phase 3 before the stop is delivered".
+- 03, the hero test: the close still of one causeway head asks for one part of `causeway` at a near view in Phase 3, which C165 does not cover. 03 gains: "That one head is the one part of another unit that Phase 3 finishes for a near view: the close still is this test's own view, not a frame of Review stop 1, and the rest of `causeway` is built in Phase 3 only as far as the frames of the stop need".
+- 08: "It is not the camera of `S02`, which hides the alligator's line under the planks." becomes "It is not the camera of `S02`, from which the planks hide the alligator's line where it passes the deck." (C148 has where the line shows.)
+- Files, the Swamp only: 03, 05, 08, config.
+
+C175. Desert: how the scorpion stands at the stop, and where the pictures have it. [kit_build_order_writer, kit_subject_writer, kit_look_writer, kit_config_writer, kit_architecture_writer]
+- C167 had the scorpion "built in this phase as it lies in its end bay ... to the finish the frames of the stop need, and no nearer". The same phase's own tests take it further: the creature motion test has it walk and strike, and `scorpion.test` has it whole in the torchlight from 7.5 m.
+- 08 now reads: "So it holds the stop as it rests: the stop is not delivered while the scorpion in its end bay is a stand-in. This phase makes the scorpion in any case, by the build team with its surface by the quality team, for the creature motion test and for `scorpion.test` (below); for the stop it lies in its end bay as it is then built". And: "It is not lit for the stop, and nothing but the dark hides it: the far end stays black, as `S08` and `LOOK` show it, and what the six lit torches leave on its armour at that distance is what the two stills show of it, nothing or a glint. The builder checks it in the scene and logs which." 04 says the same of the two stills.
+- 05 names both of its folders: `src/creatures/scorpion/` and `pipeline/blender/scorpion/`.
+- The sentence "as `S08` and `LOOK` show it: ... the scorpion is still at rest in its end bay" read wrong: `S08` shows the aisle empty, and `LOOK` has a scorpion elsewhere (SP13: `LOOK` is not the target for where its scorpion stands). In the six places that carry it (02, 04, 07, 08, the config, `kit/PROGRESS.md`) the clause now stands as a sentence of its own: "and the far end is black. The scorpion is not where `LOOK` has it: it is still at rest in its end bay, in the dark, where both stills have it in a straight line of sight".
+- 02, Creatures, gains: "\"Out of sight\" is by the dark alone: the end bay is open to the aisle, and where the scorpion rests the layout has it in a straight line of sight from the whole aisle".
+- 08: "and so has a clip that looks down the gallery" could be read as "and therefore"; it becomes "and a clip that looks down the gallery has it in sight too".
+- Files, the Desert only: 02, 04, 05, 07, 08, config, `kit/PROGRESS.md`.
+
+C176. `kit/PROGRESS.md`: the rows of Phase 3 and Phase 4 name what Phase 3 builds. Both. [kit_core_writer]
+- The Swamp's Phase 3 row: "the causeway and the temple front as the two stills show them" becomes "the parts of `crossing`, `causeway`, `gate` and `landing` that the frames of Review stop 1 have in sight; the alligator, which the two stills show". Its Phase 4 row names "the alligator (begun in Phase 3)".
+- The Desert's Phase 3 row gains "the parts of `burial`, `keyroom`, `bridge` and `pillars` that the frames of Review stop 1 have in sight; the scorpion, made for the creature motion test and in sight where it rests". Its Phase 4 row names "the scorpion (begun in Phase 3)".
+- Files, both: `kit/PROGRESS.md`.
+
+C177. The hands at Review stop 1 are a thing to check, not a question. Both. [kit_config_writer]
+- After C155 a stop asks one thing, and the config still had "Brandon's eye is asked on the hands at Review stop 1" and "pending Brandon's eye at Review stop 1". They become "the hands are among the things Brandon checks at Review stop 1, with no question of their own" and "until Brandon says otherwise: the hands are among the things he checks at Review stop 1, with no question of their own". 03 and 07 carried the second and change with it.
+- The writer's side point stands as it is: stop 1 lists no still of the hands, so he sees them in the clips.
+- Files, both: config, 03, 07.
+
+C178. The config says where the `standins` view is told. Both. [kit_config_writer]
+- `review.note`: "the standins view decides." becomes "the standins view decides (kit/05-ARCHITECTURE.md, Placeholders)."
+- Files, both: config.
+
+C179. 06, What is committed: two conditions. Both. [kit_look_writer]
+- The table committed "kept working pictures with their recipes" and "kept sound sources" with no condition, while C157 holds generated pictures back until their terms row is written and C156 leaves open whether a sound may be kept as its own file in a public repo.
+- The cell now reads: "kept working pictures with their recipes (a generated one only once the row of the picture generator is written; Terms of the tools)" and "kept sound sources (open until the manager settles the question in the ElevenLabs row of Terms of the tools; until then no sound exists)".
+- Files, both: 06.
+
+C180. 04: the words the sentence on pending pictures names. Both. [kit_look_writer]
+- "\"the approved picture\" in this section means its pending picture" named words that no longer stand in the section. It becomes: "\"its picture\", \"the approved image\" and \"the approved composition\" in this section mean its pending picture, shown as pending."
+- Files, both: 04.
+
+Changed with them, with no entry of its own:
+
+- `kit/PROGRESS.md`, Calls by the manager: a settled line whose words changed says when (the rule of C108). The line on stop 1 and stand-ins now reads "changed Dec 2, 2026, 10:22 AM MT and 11:08 AM MT" in both drafts, and the Desert's line on the two stills of the look sample "changed Dec 2, 2026, 6:44 AM MT, 10:22 AM MT and 11:08 AM MT".
+- The manager's checker gained a line for each sentence C168 to C180 put in and fails if one of the struck wordings is back ("no nearer", "never signs up and never spends", "is a stand-in and never a pass", "a paid call needs" in 01, "Brandon's eye is asked on the hands"). Five of its lines of the first part were changed to the new wording of the same sentences. Run on both drafts at 11:16 AM MT: 0 problems.
+
+Points the reports raise, ruled, no file changed:
+
+- Desert 02, "waits out of sight behind the last king", "comes out from behind the last king" and "the scorpion's hiding place", six places (kit_subject_writer): stand. They are the words of the inventory and the outline, and they tell where the scorpion waits and where it comes from, not that a king hides it. C175 adds to 02 that "out of sight" is by the dark alone.
+- Desert, SP13, "`S08` shows the aisle empty", beside the new sentence that both stills have the scorpion in a straight line of sight (kit_core_writer, kit_brief_writer, kit_look_writer): stands. The end bay is not the aisle.
+- 10, where "What waits meanwhile is only recording the full film; everything else is built" stands two sentences before "Phase 4 goes on meanwhile" (kit_core_writer): stands. It says one thing twice and nothing against itself.
+- 05, that no state of the parts list tells a part built only for the stop from a finished part (kit_architecture_writer): answered by the mark `sample` of C173. No fourth state is added.
+- 12, two reading notes (kit_sound_writer): the sentence of C161 stands inside the bullet that opens "If Brandon names a model", though it holds whether or not he names one; and 12 gives the sentence "ElevenLabs budget: none yet. ..." as read in the opener under "Start the build", while 10 prints it under "Before you start", item 5. Both fall to the ninth round, which reworks section 5 of 12 and fills the cap.
+- kit_quality_writer found no contradiction in 07 or 09.
+
+Where the drafts stand at the end of this round:
+
+- At 10:50 AM MT, Dec 2, 2026, while this round was being closed, Brandon said yes to what the manager had put to him that morning and asked for the build to begin as soon as the plan is done. The manager reads that as lifting his hold on the final plans and read it back to him so, with the numbers, in the same minutes. This round changes none of the lines that say draft or hold, and fills no slot: both drafts still read as drafts on hold. The ninth round fills the slots from his words, rewrites those lines and moves the kit to the root of each repo.

@@ -147,7 +147,7 @@ Five more tests ran on my machine between 9:45 PM and 11:17 PM MT on December 1.
 
 ## The baseline route: the Metal Cabin way
 
-This answers the question "we already built an application in WebXR, so why all this?".
+This answers the question of why all this is needed when a WebXR application has already been built.
 
 - What we already have, proven end to end in the cloud: a room modelled by Blender scripts, its light path-traced once and baked, an app on Meta's Immersive Web SDK, grabbing by controller and by pinch, and a film recorded frame by frame from the emulated headset view. Metal Cabin did all of that in under ten hours with eleven agents. MEASURED in that project.
 - What it gave: six props that can be picked up, a floor and walls that stop the walker, 27 of 30 headset-emulator tests passing, all in 83.8 MB. MEASURED in that project.

@@ -1,0 +1,27 @@
+The list: 31 quotes in section 4 of KIT-DESIGN.md.
+
+A. Swamp-Temple-Expedition: 31 different dated quotes of his; 22 are a listed quote whole, 9 are an unbroken part of one, 0 are not on the list.
+   part of a listed quote, in AGENTS.md: "I'll leave it to you to keep iterating all the different scenes"
+   part of a listed quote, in AGENTS.md: "I think it'd be cool if you saw like a big alligator swimming by you"
+   part of a listed quote, in AGENTS.md, kit/08-BUILD-ORDER.md: "These projects should never stop working until the project is finished."
+   part of a listed quote, in config/showcase.json: "on the part where you're like in the water if the character does wanna put their head under the water there is stuff down there"
+   part of a listed quote, in config/showcase.json, kit/02-SUBJECT.md: "a big alligator swimming by you"
+   part of a listed quote, in config/showcase.json, kit/02-SUBJECT.md: "cut vines out the way with your machete"
+   part of a listed quote, in config/showcase.json: "at least 10 or 15"
+   part of a listed quote, in config/showcase.json, kit/02-SUBJECT.md: "it's not a video game. It's like an actual experience."
+   part of a listed quote, in kit/08-BUILD-ORDER.md: "That's probably gonna take some trial and error, which is totally fine."
+
+A. Desert-Tomb-Expedition: 29 different dated quotes of his; 23 are a listed quote whole, 6 are an unbroken part of one, 0 are not on the list.
+   part of a listed quote, in AGENTS.md: "I'll leave it to you to keep iterating all the different scenes"
+   part of a listed quote, in AGENTS.md, kit/08-BUILD-ORDER.md: "These projects should never stop working until the project is finished."
+   part of a listed quote, in config/showcase.json: "It would be cool if there were other torches that we could lie along the way"
+   part of a listed quote, in config/showcase.json: "at least 10 or 15"
+   part of a listed quote, in config/showcase.json, kit/02-SUBJECT.md: "it's not a video game. It's like an actual experience."
+   part of a listed quote, in kit/08-BUILD-ORDER.md: "That's probably gonna take some trial and error, which is totally fine."
+
+B. His chat messages: 15 messages, 2344 different runs of 6 words.
+   Swamp-Temple-Expedition: 114 runs of 6 or more of his words in a row; 113 lie inside a listed quote; 1 do not.
+      OUTSIDE THE LIST: kit/02-SUBJECT.md, line 564, 6 words (not printed)
+   Desert-Tomb-Expedition: 110 runs of 6 or more of his words in a row; 110 lie inside a listed quote; 0 do not.
+
+Not on the list, in all: 1

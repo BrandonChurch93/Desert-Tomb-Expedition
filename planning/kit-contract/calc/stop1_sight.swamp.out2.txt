@@ -1,0 +1,202 @@
+Swamp Temple Expedition: what Review stop 1 has in a straight line of sight besides its own look-sample unit
+Layout: planning/kit-draft/world/layout.json | written: December 1, 2026, 11:31 PM MT
+Look-sample area: 2 (The boardwalk, unit boardwalk)
+Solids drawn: 266 of 278. Left out: the four pieces of area 9 (they exist only in the escape) and the vine curtain across the boardwalk (cut at the tick of the stills).
+Also left out, as empty space: the 7 pieces the layout marks as a void (Pocket for the round door; Hole in the roof; Gap high in the right wall; Near hole in the roof; Hole in the roof above the webs; Hole in the roof, back left; Opening in the cell roof).
+The water is taken as a solid sheet. Light and fog are not counted: in sight is not the same as seen.
+A piece that moves is drawn where the layout has it at rest, not where the walk has left it by then.
+
+=== The still beside S02
+  camera at [0.508, 0.55, 42.6] looking at [0.537, -0.583, 37.73] vertical field of view 42.72
+  pixels by unit (of 4161600):
+      1764217 px   42.393 %  area 2a   The crossing, unit crossing
+      1722588 px   41.392 %  area 2    The boardwalk, unit boardwalk
+       312321 px    7.505 %  area -    no solid (open sky or beyond the layout)
+       279075 px    6.706 %  area 3    The causeway, unit causeway
+        83399 px    2.004 %  area 4    The gate, unit gate
+  solids of other units in sight: 49
+      1154020 px   27.730 %  area 2a   Swamp water, crossing                                          nearest   4.9 m
+       246809 px    5.931 %  area 2a   Trunk, crossing left                                           nearest  15.1 m
+       208679 px    5.014 %  area 2a   Trunk, crossing right 1                                        nearest  15.0 m
+        76913 px    1.848 %  area 2a   Trunk behind the platform, left                                nearest  26.0 m
+        56891 px    1.367 %  area 3    Thick vines that close the way                                 nearest  26.0 m
+        42251 px    1.015 %  area 3    Near left head (wrapped in roots)                              nearest  23.3 m
+        40621 px    0.976 %  area 3    Near right head (flat disc and fringe)                         nearest  23.2 m
+        25179 px    0.605 %  area 2a   Trunk, crossing right 2                                        nearest  12.6 m
+        23537 px    0.566 %  area 4    Trunk in the fog, right of the front                           nearest  41.8 m
+        20741 px    0.498 %  area 3    Head platform, right wing                                      nearest  22.6 m
+        17168 px    0.413 %  area 2a   Fallen head lying in the water, left of the steps              nearest  19.4 m
+        15921 px    0.383 %  area 3    Swamp water, causeway right                                    nearest  21.0 m
+        11890 px    0.286 %  area 2a   Old post, left 1                                               nearest  14.3 m
+        11657 px    0.280 %  area 3    Head platform, left wing                                       nearest  22.7 m
+        10775 px    0.259 %  area 3    Swamp water, causeway left                                     nearest  21.6 m
+        10144 px    0.244 %  area 3    Plinth of the near left head                                   nearest  23.2 m
+         9858 px    0.237 %  area 3    Plinth of the near right head                                  nearest  23.1 m
+         9738 px    0.234 %  area 2a   Old post, left 3                                               nearest  11.7 m
+         8309 px    0.200 %  area 3    Flight step 5                                                  nearest  20.9 m
+         8125 px    0.195 %  area 4    Giant tree on the roof (front trunk)                           nearest  43.6 m
+         7827 px    0.188 %  area 3    Flight step 4                                                  nearest  21.2 m
+         7349 px    0.177 %  area 3    Flight step 3                                                  nearest  21.6 m
+         7294 px    0.175 %  area 4    Top blocks, right                                              nearest  44.9 m
+         7250 px    0.174 %  area 3    Flight step 2                                                  nearest  21.9 m
+         6802 px    0.163 %  area 3    Flight step 1                                                  nearest  22.3 m
+         6652 px    0.160 %  area 2a   Old post, left 2                                               nearest  16.0 m
+         6610 px    0.159 %  area 3    Flight side wall, left                                         nearest  20.7 m
+         5982 px    0.144 %  area 4    Temple front, third tier, right                                nearest  44.0 m
+         5771 px    0.139 %  area 4    Trunk in the fog, left of the front                            nearest  44.2 m
+         5721 px    0.137 %  area 3    Causeway deck (paved way)                                      nearest  22.6 m
+         5382 px    0.129 %  area 4    Temple front, third tier, left                                 nearest  44.0 m
+         5354 px    0.129 %  area 4    Temple front, second tier, left                                nearest  43.2 m
+         5214 px    0.125 %  area 4    Temple front, second tier, right                               nearest  43.1 m
+         5200 px    0.125 %  area 3    Flight side wall, right                                        nearest  20.6 m
+         4802 px    0.115 %  area 4    Top blocks, left                                               nearest  45.0 m
+         4537 px    0.109 %  area 2a   Old post, right 2                                              nearest  15.7 m
+         4380 px    0.105 %  area 4    Temple front, base tier, right                                 nearest  42.3 m
+         3547 px    0.085 %  area 4    Temple front, base tier, left                                  nearest  42.4 m
+         2882 px    0.069 %  area 3    Far left head (wrapped in roots)                               nearest  36.4 m
+         2632 px    0.063 %  area 2a   Old post, right 1                                              nearest  18.2 m
+         1798 px    0.043 %  area 4    Forecourt paving                                               nearest  38.6 m
+         1481 px    0.036 %  area 4    Door jamb, right                                               nearest  42.0 m
+         1086 px    0.026 %  area 3    Kerb, left                                                     nearest  22.7 m
+          835 px    0.020 %  area 3    Kerb, right                                                    nearest  22.6 m
+          380 px    0.009 %  area 4    Door lintel                                                    nearest  42.1 m
+          345 px    0.008 %  area 3    Far right head (plain, brow band)                              nearest  36.3 m
+          175 px    0.004 %  area 4    Wall above the lintel                                          nearest  44.0 m
+          172 px    0.004 %  area 4    Water round the forecourt, right                               nearest  39.8 m
+            5 px    0.000 %  area 4    Water round the forecourt, left                                nearest  39.8 m
+
+=== The still beside LOOK
+  camera at [-0.032, 0.55, 46.0] looking at [-0.031, 0.044, 41.026] vertical field of view 31.07
+  pixels by unit (of 4161600):
+      1928685 px   46.345 %  area 2    The boardwalk, unit boardwalk
+      1240658 px   29.812 %  area 2a   The crossing, unit crossing
+       418000 px   10.044 %  area -    no solid (open sky or beyond the layout)
+       382512 px    9.191 %  area 3    The causeway, unit causeway
+       191360 px    4.598 %  area 4    The gate, unit gate
+          288 px    0.007 %  area 6    The hall of roots, unit roots
+           79 px    0.002 %  area 7a   Side room (optional), unit sideroom
+           18 px    0.000 %  area 8    The heart, unit heart
+  solids of other units in sight: 50
+       723823 px   17.393 %  area 2a   Swamp water, crossing                                          nearest   8.2 m
+       247751 px    5.953 %  area 2a   Trunk, crossing right 1                                        nearest  18.4 m
+       109859 px    2.640 %  area 2a   Trunk behind the platform, left                                nearest  29.1 m
+       105062 px    2.525 %  area 2a   Trunk, crossing left                                           nearest  18.1 m
+        81176 px    1.951 %  area 3    Thick vines that close the way                                 nearest  29.4 m
+        56640 px    1.361 %  area 3    Near right head (flat disc and fringe)                         nearest  26.6 m
+        56523 px    1.358 %  area 3    Near left head (wrapped in roots)                              nearest  26.6 m
+        49114 px    1.180 %  area 4    Trunk in the fog, right of the front                           nearest  45.3 m
+        37529 px    0.902 %  area 4    Trunk in the fog, left of the front                            nearest  47.2 m
+        29691 px    0.713 %  area 4    Giant tree on the roof (front trunk)                           nearest  47.0 m
+        29066 px    0.698 %  area 3    Head platform, right wing                                      nearest  26.0 m
+        23897 px    0.574 %  area 2a   Fallen head lying in the water, left of the steps              nearest  22.7 m
+        20109 px    0.483 %  area 3    Swamp water, causeway right                                    nearest  24.5 m
+        15680 px    0.377 %  area 3    Swamp water, causeway left                                     nearest  24.8 m
+        14298 px    0.344 %  area 3    Head platform, left wing                                       nearest  26.0 m
+        13932 px    0.335 %  area 3    Plinth of the near right head                                  nearest  26.5 m
+        13906 px    0.334 %  area 3    Plinth of the near left head                                   nearest  26.5 m
+        13265 px    0.319 %  area 2a   Old post, left 1                                               nearest  17.4 m
+        11328 px    0.272 %  area 3    Flight step 5                                                  nearest  24.3 m
+        10737 px    0.258 %  area 3    Flight step 4                                                  nearest  24.6 m
+        10602 px    0.255 %  area 3    Flight step 3                                                  nearest  25.0 m
+        10441 px    0.251 %  area 4    Top blocks, left                                               nearest  48.4 m
+        10210 px    0.245 %  area 4    Top blocks, right                                              nearest  48.4 m
+        10026 px    0.241 %  area 3    Flight step 2                                                  nearest  25.3 m
+         9949 px    0.239 %  area 4    Temple front, third tier, right                                nearest  47.4 m
+         9887 px    0.238 %  area 3    Flight step 1                                                  nearest  25.7 m
+         9882 px    0.237 %  area 4    Temple front, third tier, left                                 nearest  47.4 m
+         8727 px    0.210 %  area 4    Temple front, second tier, right                               nearest  46.6 m
+         8686 px    0.209 %  area 4    Temple front, second tier, left                                nearest  46.5 m
+         8022 px    0.193 %  area 2a   Old post, left 2                                               nearest  19.2 m
+         7886 px    0.189 %  area 3    Flight side wall, left                                         nearest  24.0 m
+         7783 px    0.187 %  area 3    Causeway deck (paved way)                                      nearest  26.0 m
+         7756 px    0.186 %  area 3    Flight side wall, right                                        nearest  24.0 m
+         6852 px    0.165 %  area 4    Temple front, base tier, left                                  nearest  45.7 m
+         6762 px    0.162 %  area 4    Temple front, base tier, right                                 nearest  45.7 m
+         5864 px    0.141 %  area 2a   Old post, right 2                                              nearest  19.1 m
+         3115 px    0.075 %  area 2a   Old post, right 1                                              nearest  21.6 m
+         2805 px    0.067 %  area 4    Forecourt paving                                               nearest  42.1 m
+         1361 px    0.033 %  area 3    Far right head (plain, brow band)                              nearest  39.7 m
+         1335 px    0.032 %  area 3    Kerb, right                                                    nearest  26.0 m
+         1315 px    0.032 %  area 3    Kerb, left                                                     nearest  26.0 m
+         1166 px    0.028 %  area 3    Far left head (wrapped in roots)                               nearest  39.7 m
+          313 px    0.008 %  area 4    Water round the forecourt, right                               nearest  43.2 m
+          261 px    0.006 %  area 4    Water round the forecourt, left                                nearest  43.2 m
+          167 px    0.004 %  area 6    Entry wall, right of the way in                                nearest  58.7 m
+          138 px    0.003 %  area 4    Door jamb, left                                                nearest  45.4 m
+          121 px    0.003 %  area 6    Entry wall, left of the way in                                 nearest  58.7 m
+           50 px    0.001 %  area 7a   Cell wall, left of the camera                                  nearest  81.6 m
+           29 px    0.001 %  area 7a   Side passage wall, north                                       nearest  81.8 m
+           18 px    0.000 %  area 8    Chamber wall, run 3                                            nearest  90.1 m
+
+=== The two clips: from the walker's eye (1.65 m over the path), a point every half metre, rays all round
+  the path of area 2 from [1.5, -0.7, 49.0] to the broken end, [0.0, -0.7, 40.6]: 20 points
+  rays cast: 223200. Solids of other units met first by some ray, by unit:
+  area 1    The landing, unit landing: 17 solids in sight (2 looking into the site, 17 looking back), 26.82 % of all rays
+      Swamp water, landing                                           rays into the site    5272, back   25814; from  20 of 20 points; nearest   4.3 m
+      Trunk, left                                                    rays into the site       0, back   11841; from  20 of 20 points; nearest   3.5 m
+      Giant trunk beside the dock (left of the boardwalk)            rays into the site       0, back    5724; from  20 of 20 points; nearest   7.5 m
+      Trunk, right of the boardwalk                                  rays into the site       0, back    4953; from  20 of 20 points; nearest   6.4 m
+      Trunk, far right                                               rays into the site      84, back    2061; from  14 of 20 points; nearest  10.9 m
+      Trunk, far left                                                rays into the site       0, back    1791; from  13 of 20 points; nearest  10.6 m
+      Trunk, left far                                                rays into the site       0, back     992; from  12 of 20 points; nearest  12.0 m
+      Trunk, right near                                              rays into the site       0, back     622; from  16 of 20 points; nearest  15.5 m
+      Boardwalk, first run from the platform                         rays into the site       0, back     297; from  20 of 20 points; nearest   6.0 m
+      Boardwalk post                                                 rays into the site       0, back      93; from  20 of 20 points; nearest   7.0 m
+      Alligator (wake)                                               rays into the site       0, back      80; from  11 of 20 points; nearest   8.7 m
+      Landing platform of the dock                                   rays into the site       0, back      68; from  14 of 20 points; nearest  11.9 m
+      Dock post, right far                                           rays into the site       0, back      52; from  18 of 20 points; nearest  11.5 m
+      Dock post, centre far                                          rays into the site       0, back      42; from  18 of 20 points; nearest   9.7 m
+      Dock post, far right                                           rays into the site       0, back      33; from  16 of 20 points; nearest  14.4 m
+      Bed under the landing                                          rays into the site       0, back      30; from   7 of 20 points; nearest  18.1 m
+      Near mooring post (machete stuck in its top, iron hook with th rays into the site       0, back       4; from   3 of 20 points; nearest  15.9 m
+  area 2a   The crossing, unit crossing: 13 solids in sight (13 looking into the site, 0 looking back), 7.80 % of all rays
+      Swamp water, crossing                                          rays into the site    7670, back       0; from  20 of 20 points; nearest   4.3 m
+      Trunk, crossing right 1                                        rays into the site    2340, back       0; from  18 of 20 points; nearest  13.4 m
+      Trunk, crossing left                                           rays into the site    2223, back       0; from  20 of 20 points; nearest  13.1 m
+      Trunk, crossing right far                                      rays into the site    2199, back       0; from  16 of 20 points; nearest  10.2 m
+      Trunk behind the platform, left                                rays into the site    1309, back       0; from  20 of 20 points; nearest  24.0 m
+      Trunk, crossing right 2                                        rays into the site     787, back       0; from   8 of 20 points; nearest  10.8 m
+      Trunk, crossing left far                                       rays into the site     586, back       0; from  11 of 20 points; nearest  13.3 m
+      Fallen head lying in the water, left of the steps              rays into the site     128, back       0; from  20 of 20 points; nearest  17.5 m
+      Old post, left 1                                               rays into the site      52, back       0; from  15 of 20 points; nearest  12.3 m
+      Old post, left 2                                               rays into the site      44, back       0; from  16 of 20 points; nearest  14.0 m
+      Old post, right 2                                              rays into the site      31, back       0; from  15 of 20 points; nearest  14.0 m
+      Old post, right 1                                              rays into the site      20, back       0; from  13 of 20 points; nearest  16.3 m
+      Old post, left 3                                               rays into the site      20, back       0; from   7 of 20 points; nearest   9.8 m
+  area 3    The causeway, unit causeway: 21 solids in sight (21 looking into the site, 0 looking back), 0.84 % of all rays
+      Thick vines that close the way                                 rays into the site     348, back       0; from  20 of 20 points; nearest  24.0 m
+      Near left head (wrapped in roots)                              rays into the site     270, back       0; from  20 of 20 points; nearest  21.3 m
+      Near right head (flat disc and fringe)                         rays into the site     264, back       0; from  20 of 20 points; nearest  21.3 m
+      Head platform, right wing                                      rays into the site     136, back       0; from  20 of 20 points; nearest  20.9 m
+      Swamp water, causeway right                                    rays into the site     121, back       0; from  20 of 20 points; nearest  20.6 m
+      Swamp water, causeway left                                     rays into the site      80, back       0; from  20 of 20 points; nearest  20.6 m
+      Flight step 3                                                  rays into the site      78, back       0; from   8 of 20 points; nearest  22.2 m
+      Causeway deck (paved way)                                      rays into the site      68, back       0; from  13 of 20 points; nearest  27.2 m
+      Plinth of the near left head                                   rays into the site      68, back       0; from  14 of 20 points; nearest  21.2 m
+      Plinth of the near right head                                  rays into the site      68, back       0; from  14 of 20 points; nearest  21.2 m
+      Head platform, left wing                                       rays into the site      63, back       0; from  16 of 20 points; nearest  20.9 m
+      Flight step 4                                                  rays into the site      62, back       0; from   7 of 20 points; nearest  25.1 m
+      Flight step 2                                                  rays into the site      55, back       0; from   5 of 20 points; nearest  19.9 m
+      Flight step 5                                                  rays into the site      46, back       0; from   4 of 20 points; nearest  19.0 m
+      Flight side wall, left                                         rays into the site      42, back       0; from  20 of 20 points; nearest  18.7 m
+      Flight side wall, right                                        rays into the site      36, back       0; from  20 of 20 points; nearest  18.7 m
+      Kerb, right                                                    rays into the site      15, back       0; from  15 of 20 points; nearest  21.0 m
+      Far left head (wrapped in roots)                               rays into the site      14, back       0; from  13 of 20 points; nearest  34.4 m
+      Kerb, left                                                     rays into the site      14, back       0; from  14 of 20 points; nearest  21.0 m
+      Flight step 6                                                  rays into the site      11, back       0; from   1 of 20 points; nearest  20.6 m
+      Far right head (plain, brow band)                              rays into the site       9, back       0; from   8 of 20 points; nearest  34.4 m
+  area 4    The gate, unit gate: 12 solids in sight (12 looking into the site, 0 looking back), 0.70 % of all rays
+      Giant tree on the roof (front trunk)                           rays into the site     517, back       0; from  20 of 20 points; nearest  41.8 m
+      Trunk in the fog, right of the front                           rays into the site     430, back       0; from  20 of 20 points; nearest  40.2 m
+      Trunk in the fog, left of the front                            rays into the site     308, back       0; from  20 of 20 points; nearest  42.1 m
+      Temple front, third tier, left                                 rays into the site      53, back       0; from  20 of 20 points; nearest  42.0 m
+      Temple front, third tier, right                                rays into the site      50, back       0; from  20 of 20 points; nearest  42.0 m
+      Temple front, base tier, left                                  rays into the site      44, back       0; from  20 of 20 points; nearest  40.4 m
+      Temple front, base tier, right                                 rays into the site      44, back       0; from  20 of 20 points; nearest  40.4 m
+      Top blocks, right                                              rays into the site      44, back       0; from  20 of 20 points; nearest  43.0 m
+      Top blocks, left                                               rays into the site      42, back       0; from  20 of 20 points; nearest  43.0 m
+      Forecourt paving                                               rays into the site      30, back       0; from   8 of 20 points; nearest  36.7 m
+      Door jamb, right                                               rays into the site       6, back       0; from   3 of 20 points; nearest  47.1 m
+      Wall above the lintel                                          rays into the site       1, back       0; from   1 of 20 points; nearest  49.1 m
+  area 6    The hall of roots, unit roots: 1 solids in sight (1 looking into the site, 0 looking back), 0.00 % of all rays
+      Entry wall, right of the way in                                rays into the site       1, back       0; from   1 of 20 points; nearest  61.5 m

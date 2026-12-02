@@ -2,7 +2,7 @@
 
 This folder is a draft of the build kit for Desert Tomb Expedition. It is on hold. Nothing is built from it, and no chat is started from it.
 
-Written by the Desert/Swamp VR manager. This page last changed Dec 2, 2026, 7:03 AM MT.
+Written by the Desert/Swamp VR manager. This page last changed Dec 2, 2026, 10:22 AM MT.
 
 ## Why it is a draft
 
@@ -45,7 +45,7 @@ Not his, and still UNKNOWN: whether a room made from the pictures reaches the qu
 4. The look pick is copied to `references/approved/` with its hash in `MANIFEST.sha256`, if step 1 has not already made that folder.
 5. The lines that say draft are rewritten: the first lines of `kit/10-KICKOFF.md`, the "Build:" line under Status in `kit/PROGRESS.md`, and the part "The hold" in `kit/PROGRESS.md`.
 6. The files move to the root of the repo with `git mv`: `AGENTS.md`, `kit/`, `config/`, `world/`, `sound/`. This page is deleted.
-7. Checks: `rg -n "<FILL" AGENTS.md kit/ config/` prints nothing, or only the ElevenLabs cap (`elevenlabs.cap`): the cap alone may stay open, and then no paid sound call is made, not even a test. The project name is the same in the config, the README and every file name. The checksums in the config equal the files (`world.layout.sha256`, `world.inventory.sha256`, every picture in `keys`). No key or password is in any file. The copy of the shared rules in `kit/shared/` is the studio's current commit.
+7. Checks: `rg -n "<FILL" AGENTS.md kit/ config/` prints nothing, or only the ElevenLabs cap (`elevenlabs.cap`): the cap alone may stay open, and then no call to ElevenLabs of any kind is made, not even a test. The project name is the same in the config, the README and every file name. The checksums in the config equal the files (`world.layout.sha256`, `world.inventory.sha256`, every picture in `keys`). No key or password is in any file. The copy of the shared rules in `kit/shared/` is the studio's current commit.
 8. The repo and the commit go to Partner, who checks the kit.
 9. The build starts on Brandon's word, in a new chat whose name ends in (Building), with the opener in `kit/10-KICKOFF.md`.
 

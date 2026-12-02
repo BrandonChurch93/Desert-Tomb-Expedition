@@ -32,7 +32,15 @@ GONE_BOTH = ["unlabelled", "the first sounds", "no cap set", "match still", "pen
              "Hunyuan", "Tencent", "Meshy", "Tripo", "TRELLIS", "Trellis",
              "builder read", "builder-read", "reviews7", "reports7", "eventh check", "eventh round", "closing read",
              # seventh round, from the reports
-             "passed on Brandon's answer"]
+             "passed on Brandon's answer",
+             # eighth round
+             "not a spend of his", "neither a sign-up nor a spend", "`reference-derby` is loaded first", "Load the skill `reference-derby`",
+             "`reference-derby` before the working pictures", "finished and posted", "say yes to the room test only", "when he is asked",
+             "once for all parked units together", "No paid sound call", "no paid sound call", "no paid call, not even a test", "No paid call is made, not even a test",
+             "no paid call is made, not even a test", "no paid call is made, as with the cap", "No paid call was made before the config held", "No paid call is made until the cap",
+             "no number no paid call is made", "not a number no paid call is made",
+             "numeric cap", "ElevenLabs (every generated sound; `kit/12-SOUND.md`). UNKNOWN: read in Phase 0",
+             "what the credits kept for your notes are for", "Does the motion clip look like"]
 GONE = {'swamp': ["129.9", "202.5", "267", "362", "6:02", "36.3", "125 s", "2.2 m before", "f2c49e45",
                   "the idol on the ground in front of the walker",
                   # sixth round
@@ -40,7 +48,10 @@ GONE = {'swamp': ["129.9", "202.5", "267", "362", "6:02", "36.3", "125 s", "2.2 
                   "steps in there", "touches a wall or a pier", "goes through its middle",
                   # seventh round
                   "come down the log run on straight lines", "lists on straight lines 0.1 m apart", "with its shafts)", "One hero thing (Hero things): the alligator",
-                  "the layout's one sun-shaft point", "the shafts outside are made", "route at walking speed"],
+                  "the layout's one sun-shaft point", "the shafts outside are made", "route at walking speed",
+                  # eighth round
+                  "The far things", "those far things", "far things of", "for near views", "with the round door and the tree (unit", "through the fog, and no nearer",
+                  "Does the boardwalk look like"],
         'desert': ["the side room", "gone or is pale", "5 m long, 6 m wide", "carried in the hand to the burial", "once the torches down the hall",
                    "-71.0", "the mask on the ground in front of the walker", "for where he is",
                    "he came into that room by", "other hand, lit if it was lit", "to the other hand",
@@ -48,12 +59,15 @@ GONE = {'swamp': ["129.9", "202.5", "267", "362", "6:02", "36.3", "125 s", "2.2 
                    "on the gallery side", "what the first hand holds",
                    # seventh round
                    "is not with the walker", "the other five points sit", "then fully lit at", "in shadow, in water",
-                   "pillars 1 to 4", "fourth pillars", "where it rides on a walker standing", "shards, bones"]}
+                   "pillars 1 to 4", "fourth pillars", "where it rides on a walker standing", "shards, bones",
+                   # eighth round
+                   "is seen in neither", "still in its end bay and not seen", "the scorpion is not shown", "does not show the scorpion",
+                   "The scorpion is not in this stop", "Does the gallery of kings look like"]}
 EXPECT_SHA = {'swamp': {'world/layout.json': 'c5b363922946313996c93cf0f810f841446f8588b9a05dddcf044e4d6f683486',
-                        'sound/cues.json': 'a25d3f274bb58f01dba3d752353277fba0fad7bb566d57b6a369db6a3b7ec863',
+                        'sound/cues.json': 'c15da6e49d6e6f7a18fd742e9ced17da5ed5707030440f025b7f914899c7b879',
                         'world/inventory.json': '03a2ea5bc6fa2c2f2db6b4d9678fa3ca787db45f5d0ca63bdcb7be19bfeb0e80'},
               'desert': {'world/layout.json': 'b13ea3b00896bcd1a3a73e1f69b82854ac4328857955852946070d9155c170a8',
-                         'sound/cues.json': '392e86441589e1c8b1881448f2273332fdb6e69208bc665206aa95f0ad35aabc',
+                         'sound/cues.json': 'cdb39f3e17193760987fa4228f74fba9ced3d60577d54d413a432c446fda3ccf',
                          'world/inventory.json': '53bbcc174196d2c7ab114cdcab0e50098744aca8314b6b51e99f62b05f21d5b2'}}
 problems = 0
 def P(*a):
@@ -500,7 +514,7 @@ for name, repo in PROJ.items():
     for w in ('ESTIMATED', 'CHOSEN', 'CALCULATED', 'RULED', 'MEASURED', 'STATED', 'UNKNOWN'): need(w, ['kit/00-README.md'])
     need('Nothing unchanged is rendered again. A chunk is keyed by its take, its tier, its size and the commit of the code that draws it; a chunk whose key has not changed is reused, and the render log names the chunks reused and the chunks drawn.', ['kit/05-ARCHITECTURE.md'], 'Nothing unchanged is rendered again ...')
     need('Stage: the build is frozen and the last deliverables are being finished; the chat\'s title can move to (Showcase).', ['kit/08-BUILD-ORDER.md'])
-    need('Stage: finished and posted; the chat\'s title can move to (Ready for Review).', ['kit/08-BUILD-ORDER.md'])
+    need('Stage: delivered; the chat\'s title can move to (Ready for Review).', ['kit/08-BUILD-ORDER.md'])
     need('so it may cost about that many times more', ['AGENTS.md', 'kit/03-METHOD.md'])
     need('`probe` mode stays in the build for the Quest stage. Nobody is asked to run it.', ['kit/09-QA-GAUNTLET.md'])
     need('Repo: public. MEASURED by the planner, Dec 2, 2026, 5:32 AM MT.', ['kit/PROGRESS.md'])
@@ -589,4 +603,99 @@ for name, repo in PROJ.items():
     hn = "hand: main is the walker's stronger hand, other is the other hand. No picture settles which side the main hand is: the builder picks the side once, for the whole film, before the first still that is judged, looking at where the approved pictures have the carried light fall (world/inventory.json), and logs it in kit/PROGRESS.md under Decisions made by the Builder (the manager's call, Dec 2, 2026)."
     if not cfg['hands']['note'].startswith(hn): P('hands.note does not begin as C153 has it:', cfg['hands']['note'][:120])
     if 'the one left' in cfg_text: P('"the one left" is still in the config (C153)')
+    # eighth round: C154 to C167
+    cj = json.load(open(kd/'sound'/'cues.json'))
+    if cj.get('status') != "Draft. Nothing generated. No call to ElevenLabs of any kind is allowed, not even a test, until this project's config holds two numbers: Brandon's cap (elevenlabs.cap) and the credits kept for his notes (elevenlabs.heldForNotes), which the manager sets with the cap.": P('sound/cues.json, status, is:', cj.get('status'))
+    if 'model_proposed' in cj or cj.get('model_picked') != cfg['elevenlabs']['soundModel']: P('sound/cues.json: model_picked is not elevenlabs.soundModel, or model_proposed still stands')
+    if 'a record, not a cap and not a limit' not in cj.get('budget_note', '').replace('They are a record', 'a record'): P('sound/cues.json: budget_note does not mark the proposal as a record')
+    for kk in ('proposed_cap', 'held_for_review'):
+        if not isinstance(cj.get(kk), int): P('sound/cues.json:', kk, 'is not a number')
+    if cj['totals']['retake_credits'] != cj['proposed_cap'] - cj['held_for_review'] - cj['totals']['first_pass_credits'] - cj['totals']['model_test_credits']: P('sound/cues.json: retake_credits is not the proposal less the kept credits, the first pass and the model test')
+    need('`sound/cues.json` was brought in line with `config/showcase.json`', ['kit/PROGRESS.md'])
+    need('A review stop asks one thing as well: approve it, or send notes.', ['AGENTS.md'])
+    need('Each stop asks you one thing: approve it, or send notes.', ['kit/10-KICKOFF.md'])
+    need('Each stop asks Brandon one thing: approve it, or send notes', ['config'])
+    need('A parked unit is given no question of its own.', ['AGENTS.md', 'kit/04-LOOK.md', 'kit/07-QUALITY-BAR.md'])
+    need('Parked units get no question of their own', ['kit/PROGRESS.md'])
+    need('at stop 3 they get no question of their own, because approving the stop accepts every unit it shows', ['kit/08-BUILD-ORDER.md'])
+    need('Terms: https://elevenlabs.io/terms-of-use and https://elevenlabs.io/creative-terms, Exhibit 4 (Sound Effects), section 2 (Use of Output)', ['kit/06-ASSETS.md'])
+    need('So the build offers no sound on its own: not as a download, not as a sample, not as a library.', ['kit/06-ASSETS.md'])
+    need('his plan now is UNKNOWN', ['kit/06-ASSETS.md'])
+    need('Using it opens no new account and needs no card. It uses the credits of the chat it runs in: how many is UNKNOWN, and what bounds it is `work.takesPerAsset` takes of one asset.', ['AGENTS.md', 'kit/03-METHOD.md', 'kit/06-ASSETS.md', 'kit/PROGRESS.md'], 'the picture generator: no new account, no card, the chat\'s credits ...')
+    need('no picture the build generates is committed to the public repo before Phase 0 has read them and written their row', ['AGENTS.md', 'kit/03-METHOD.md', 'kit/06-ASSETS.md', 'kit/PROGRESS.md'])
+    need('no picture the build generates is committed before the row of the picture generator is written', ['kit/08-BUILD-ORDER.md'])
+    need('It does not use `reference-derby`', ['AGENTS.md'])
+    need('The skill `reference-derby` is not used: the build puts no round of pictures before Brandon and pushes no draft round.', ['kit/PROGRESS.md'])
+    need('the room test is a separate yes of his, about $20 in all for both projects by the manager\'s arithmetic, and it needs a World Labs account that he would open himself', ['kit/03-METHOD.md'])
+    need('the room test is a separate yes of yours, about $20 in all for both projects by the manager\'s arithmetic, and it needs a World Labs account that you would open yourself', ['kit/10-KICKOFF.md'])
+    need('what making the whole first pass again on the other model would cost', ['kit/10-KICKOFF.md', 'kit/12-SOUND.md'])
+    need('Stop 1 has no latest time, and after a no it is sent again as often as it takes: no number of rounds ends it.', ['kit/10-KICKOFF.md'])
+    need('No call to ElevenLabs of any kind, not even a test, until Brandon gives a number.', ['kit/08-BUILD-ORDER.md', 'kit/10-KICKOFF.md', 'kit/12-SOUND.md'])
+    need('"Shows" means in a straight line of sight in a frame of the stop, lit or not: the `standins` view decides', ['AGENTS.md', 'kit/07-QUALITY-BAR.md', 'kit/08-BUILD-ORDER.md', 'kit/PROGRESS.md'])
+    need('Shows means in a straight line of sight in a frame of the stop, lit or not: the standins view decides (kit/05-ARCHITECTURE.md, Placeholders).', ['config'])
+    need('the builder runs it on every frame of the two stills and the two clips before the stop is delivered', ['kit/08-BUILD-ORDER.md'])
+    need('Each is made in a subfolder `sample/` of its unit\'s two folders', ['kit/05-ARCHITECTURE.md', 'kit/08-BUILD-ORDER.md', 'kit/PROGRESS.md'])
+    need('A part is `built` when the `standins` view flags none of it in any frame of the stop; its row in `parts/PARTS.json` carries the mark `sample` until its unit has finished it.', ['kit/08-BUILD-ORDER.md'])
+    need('the build team finishes each, takes the mark `sample` off its row in `parts/PARTS.json` and does not start it over, and what Phase 3 made is kept and built on', ['kit/08-BUILD-ORDER.md'])
+    if name == 'swamp':
+        need('(unit `crossing`; 42.4 % of the still beside `S02` and 29.8 % of the still beside `LOOK`, the water from 4.9 m)', ['kit/08-BUILD-ORDER.md'])
+        need('(unit `landing`; 26.8 % of rays all round from the walker\'s eye, a point every half metre of the boardwalk\'s path)', ['kit/08-BUILD-ORDER.md'])
+        need('288 pixels of `roots`, 79 of `sideroom` and 18 of `heart`, of 4,161,600', ['kit/08-BUILD-ORDER.md'])
+        need('of the units crossing, causeway and gate in the two stills and of landing where a clip looks back', ['config'])
+        need('In Phase 3 the quality team also builds the parts of `crossing`, `causeway`, `gate` and `landing` that a frame of Review stop 1 has in a straight line of sight', ['kit/05-ARCHITECTURE.md'])
+        need('they have in sight the water beyond the broken end, the causeway and the temple front; a clip that looks back has the landing in sight', ['kit/10-KICKOFF.md'])
+        for rel in ('kit/03-METHOD.md', 'kit/07-QUALITY-BAR.md', 'kit/PROGRESS.md'):
+            need('(unit `crossing`)', [rel]); need('(unit `causeway`)', [rel]); need('(unit `gate`)', [rel]); need('(unit `landing`)', [rel])
+    if name == 'desert':
+        need('its box in the layout takes 5,630 pixels of the still beside `S08` and 5,822 of the still beside `LOOK`, of 4,161,600, 0.14 % of each, from 32.3 m, and is in sight from all 81 points taken along the path', ['kit/08-BUILD-ORDER.md'])
+        need('(2.2 m wide and 2.6 m high, 34.2 m from the camera of the still beside `S08`)', ['kit/08-BUILD-ORDER.md'])
+        need('(unit `burial`; 0.21 % of the still beside `S08` and 0.22 % of the still beside `LOOK`, from 34.8 m)', ['kit/08-BUILD-ORDER.md'])
+        need('(unit `keyroom`; 7.5 % of rays all round from the walker\'s eye, a point every half metre of the clips\' path)', ['kit/08-BUILD-ORDER.md'])
+        need('and the far end is black. The scorpion is not where `LOOK` has it: it is still at rest in its end bay, in the dark, where both stills have it in a straight line of sight', ['kit/02-SUBJECT.md', 'kit/04-LOOK.md', 'kit/07-QUALITY-BAR.md', 'kit/08-BUILD-ORDER.md', 'kit/PROGRESS.md'])
+        need('and the far end is black. The scorpion is not where LOOK has it: it is still at rest in its end bay, in the dark, where both stills have it in a straight line of sight', ['config'])
+        need('it is in a straight line of sight from every point of that path, so it is built as it rests before the stop is delivered', ['kit/07-QUALITY-BAR.md', 'kit/08-BUILD-ORDER.md'])
+        need('of the unit burial through the far doorway in the two stills and of keyroom, bridge and pillars where a clip looks back', ['config'])
+        need('In Phase 3 the quality team also builds the parts of `burial`, `keyroom`, `bridge` and `pillars` that a frame of Review stop 1 has in a straight line of sight', ['kit/05-ARCHITECTURE.md'])
+        need('is built in Phase 3 in its own folders, `src/creatures/scorpion/` and `pipeline/blender/scorpion/`, by the build team, with its surface by the quality team', ['kit/05-ARCHITECTURE.md'])
+        need('The far end stays dark, as in your pictures, and the scorpion does not come out in this stop.', ['kit/10-KICKOFF.md'])
+        need('a clip that looks back has the key room in sight, through its open door', ['kit/10-KICKOFF.md'])
+        for rel in ('kit/03-METHOD.md', 'kit/07-QUALITY-BAR.md', 'kit/PROGRESS.md'):
+            need('(unit `burial`)', [rel]); need('(unit `keyroom`)', [rel]); need('(unit `bridge`)', [rel]); need('(unit `pillars`)', [rel])
+    # eighth round, after the writers' reports: C168 to C180
+    for rel in ('AGENTS.md', 'kit/01-BRIEF.md', 'kit/03-METHOD.md', 'kit/06-ASSETS.md', 'kit/08-BUILD-ORDER.md', 'kit/10-KICKOFF.md'):
+        tt = R(rel)
+        for w in ('never spend.', 'never spends.', 'never spends and', 'never spends outside', 'never signs up and never', 'never signs up for anything'):
+            if w in tt: P(rel, 'still holds', repr(w), '(C168: never spends on a service)')
+    if 'never signs up and never spends' in cfg_text: P('the config still holds "never signs up and never spends" (C168)')
+    need('Like all work in a chat, it uses the credits of the chat it runs in; how many is UNKNOWN.', ['kit/10-KICKOFF.md'])
+    need('any call to ElevenLabs needs the cap and the credits kept for his notes, each a number', ['kit/01-BRIEF.md'])
+    if 'a paid call needs' in R('kit/01-BRIEF.md'): P('01 still says "a paid call needs" (C169)')
+    need('the account is not read while the cap or the credits kept for his notes holds no number', ['kit/06-ASSETS.md'])
+    need('at a review stop the kit departs from it and keeps the line to one thing', ['AGENTS.md'])
+    need('at a review stop that line carries one thing here: approve the stop, or send notes', ['kit/00-README.md'])
+    need('comes after `Decision needed:`, which stays the first line of the status', ['AGENTS.md', 'kit/00-README.md', 'kit/04-LOOK.md', 'kit/07-QUALITY-BAR.md'])
+    if 'is a stand-in and never a pass' in R('AGENTS.md'): P('AGENTS.md still calls `6, clear` a stand-in (C171)')
+    for rel in ('AGENTS.md', 'kit/03-METHOD.md', 'kit/05-ARCHITECTURE.md', 'kit/07-QUALITY-BAR.md', 'kit/08-BUILD-ORDER.md', 'kit/PROGRESS.md'):
+        if 'no nearer' in R(rel): P(rel, 'still holds "no nearer" (C172)')
+    if 'no nearer' in cfg_text: P('the config still holds "no nearer" (C172)')
+    need('a `sample/` subfolder counts as a folder of its own while the quality team owns it', ['kit/05-ARCHITECTURE.md'])
+    need('carries the mark `sample`', ['kit/03-METHOD.md', 'kit/05-ARCHITECTURE.md', 'kit/07-QUALITY-BAR.md', 'kit/08-BUILD-ORDER.md', 'kit/PROGRESS.md'])
+    need('a unit goes to its critics with no row still marked `sample`', ['kit/05-ARCHITECTURE.md', 'kit/08-BUILD-ORDER.md'])
+    need('the hands are among the things he checks at Review stop 1, with no question of their own', ['config', 'kit/03-METHOD.md', 'kit/07-QUALITY-BAR.md'])
+    if "Brandon's eye is asked on the hands" in cfg_text or "pending Brandon's eye at Review stop 1" in cfg_text: P('the config still asks his eye on the hands at stop 1 (C177)')
+    need('a generated one only once the row of the picture generator is written', ['kit/06-ASSETS.md'])
+    need('"its picture", "the approved image" and "the approved composition" in this section mean its pending picture, shown as pending.', ['kit/04-LOOK.md'])
+    if name == 'swamp':
+        need('The alligator, which the two stills show, is built in Phase 3 in its own folders, `src/creatures/alligator/` and `pipeline/blender/alligator/`', ['kit/05-ARCHITECTURE.md'])
+        need('The alligator is in both stills, where it glides off to the right of the deck, and is built in Phase 3 before the stop is delivered', ['config'])
+        need('That one head is the one part of another unit that Phase 3 finishes for a near view', ['kit/03-METHOD.md'])
+        need('from which the planks hide the alligator\'s line where it passes the deck', ['kit/08-BUILD-ORDER.md'])
+        need('the parts of `crossing`, `causeway`, `gate` and `landing` that the frames of Review stop 1 have in sight; the alligator, which the two stills show;', ['kit/PROGRESS.md'])
+    if name == 'desert':
+        need('the stop is not delivered while the scorpion in its end bay is a stand-in', ['kit/08-BUILD-ORDER.md'])
+        need('nothing or a glint', ['kit/04-LOOK.md', 'kit/08-BUILD-ORDER.md'])
+        need('"Out of sight" is by the dark alone', ['kit/02-SUBJECT.md'])
+        need('and a clip that looks down the gallery has it in sight too', ['kit/08-BUILD-ORDER.md'])
+        need('the scorpion, made for the creature motion test and in sight where it rests;', ['kit/PROGRESS.md'])
+        need('the scorpion (begun in Phase 3)', ['kit/PROGRESS.md'])
 print('PROBLEMS:', problems)

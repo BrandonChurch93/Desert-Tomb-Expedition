@@ -1,0 +1,59 @@
+Desert Tomb Expedition: what the two stills of Review stop 1 have in sight besides the gallery
+Layout: planning/kit-draft/world/layout.json | written: December 1, 2026, 11:44 PM MT, by the manager's helper
+Solids drawn: 255 of 264 (the rest are escape-only pieces)
+
+=== Camera of S08 (the layout calls its camera P08)
+  place [-0.023, -1.479, -70.308] looking at [0.052, -1.542, -80.307] vertical field of view 57.59
+  the far doorway (Doorway to the burial chamber): 2.2 m wide, 2.6 m high, 34.2 m from the camera; drawn 90 px wide and 106 px high, centred at (1350, 786)
+  pixels by area (of 4161600):
+    area 7         4152831 px   99.789 %  The gallery of kings, unit gallery
+    area 8            8769 px    0.211 %  The burial chamber, unit burial
+  solids of other units in sight, nearest first met by the ray (pixels):
+       4601 px  area 8   Gold back wall with the sun disc
+       1433 px  area 8   Sarcophagus box
+        813 px  area 8   Raised floor: platform
+        539 px  area 8   Sarcophagus lid
+        450 px  area 8   Raised floor: lower step
+        371 px  area 8   Short fire trough, right of the steps
+        340 px  area 8   Burial chamber floor
+        197 px  area 8   Short fire trough, left of the steps
+         25 px  area 8   Lock at the foot of the sarcophagus
+  the scorpion at rest (box [np.float64(1.6), np.float64(1.2), np.float64(3.0)] at [np.float64(-2.3), np.float64(-2.9), np.float64(-103.4)], turned 90): 5630 px in sight (0.135 % of the picture)
+    it falls in the picture from x 1196 to 1317 and y 790 to 842
+
+=== Camera of LOOK
+  place [0.047, -1.911, -70.048] looking at [-0.011, -1.001, -80.006] vertical field of view 56.35
+  the far doorway (Doorway to the burial chamber): 2.2 m wide, 2.6 m high, 34.5 m from the camera; drawn 92 px wide and 109 px high, centred at (1366, 908)
+  pixels by area (of 4161600):
+    area 7         4152389 px   99.779 %  The gallery of kings, unit gallery
+    area 8            9211 px    0.221 %  The burial chamber, unit burial
+  solids of other units in sight, nearest first met by the ray (pixels):
+       4860 px  area 8   Gold back wall with the sun disc
+       1510 px  area 8   Sarcophagus box
+        731 px  area 8   Raised floor: platform
+        495 px  area 8   Raised floor: lower step
+        495 px  area 8   Sarcophagus lid
+        389 px  area 8   Short fire trough, right of the steps
+        297 px  area 8   Burial chamber floor
+        214 px  area 8   Short fire trough, left of the steps
+        180 px  area 8   Star band round the wall top (back wall part)
+         30 px  area 8   Lock at the foot of the sarcophagus
+         10 px  area 8   Burial chamber near wall (shared with the gallery end), part right of the openings
+  the scorpion at rest (box [np.float64(1.6), np.float64(1.2), np.float64(3.0)] at [np.float64(-2.3), np.float64(-2.9), np.float64(-103.4)], turned 90): 5822 px in sight (0.140 % of the picture)
+    it falls in the picture from x 1208 to 1332 and y 912 to 965
+
+=== Along the layout's path in the gallery, at eye height 1.65 m, a point every half metre
+  from [np.float64(0.0), np.float64(-3.5), np.float64(-71.0)] to [np.float64(2.6), np.float64(-3.5), np.float64(-94.85)] (Light the torch on the right pillar 7. 2 s CHOSEN. The scorpion comes out from the end bay about here.): 81 points
+  share in a straight line of sight, least and most over those points:
+    the opening of the far doorway, to the burial chamber   least  90 % at [-1.95, -3.5, -76.14], most  95 % at [0.0, -3.5, -71.0]
+    the opening of the near door, to the key room           least 100 % at [0.0, -3.5, -71.0], most 100 % at [0.0, -3.5, -71.0]
+    the scorpion at rest in its end bay                     least  75 % at [-2.6, -3.5, -77.35], most 100 % at [2.2, -3.5, -87.58]
+  at each of the layout's own path points:
+    [np.float64(0.0), np.float64(-3.5), np.float64(-71.0)] far doorway  95 %   near door 100 %   scorpion  88 %   Into the gallery.
+    [np.float64(0.0), np.float64(-3.5), np.float64(-72.5)] far doorway  95 %   near door 100 %   scorpion  88 %   Centre of the aisle.
+    [np.float64(-2.6), np.float64(-3.5), np.float64(-77.35)] far doorway  90 %   near door 100 %   scorpion  75 %   Light the torch on the left pillar 2. 2 s CHOSEN.
+    [np.float64(2.6), np.float64(-3.5), np.float64(-80.85)] far doorway  95 %   near door 100 %   scorpion  93 %   Light the torch on the right pillar 3. 2 s CHOSEN.
+    [np.float64(-2.6), np.float64(-3.5), np.float64(-84.35)] far doorway  90 %   near door 100 %   scorpion  75 %   Light the torch on the left pillar 4. 2 s CHOSEN.
+    [np.float64(2.6), np.float64(-3.5), np.float64(-87.85)] far doorway  95 %   near door 100 %   scorpion 100 %   Light the torch on the right pillar 5. 2 s CHOSEN.
+    [np.float64(-2.6), np.float64(-3.5), np.float64(-91.35)] far doorway  90 %   near door 100 %   scorpion  86 %   Light the torch on the left pillar 6. 2 s CHOSEN.
+    [np.float64(2.6), np.float64(-3.5), np.float64(-94.85)] far doorway  95 %   near door 100 %   scorpion 100 %   Light the torch on the right pillar 7. 2 s CHOSEN. The scorp

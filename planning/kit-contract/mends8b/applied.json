@@ -1,0 +1,922 @@
+[
+ {
+  "n": 1,
+  "kit": "S",
+  "entry": "C168",
+  "file": "AGENTS.md",
+  "lines_before": [
+   40
+  ]
+ },
+ {
+  "n": 2,
+  "kit": "S",
+  "entry": "C168",
+  "file": "kit/01-BRIEF.md",
+  "lines_before": [
+   201
+  ]
+ },
+ {
+  "n": 3,
+  "kit": "S",
+  "entry": "C168",
+  "file": "kit/03-METHOD.md",
+  "lines_before": [
+   11,
+   160
+  ]
+ },
+ {
+  "n": 4,
+  "kit": "S",
+  "entry": "C168",
+  "file": "kit/03-METHOD.md",
+  "lines_before": [
+   135
+  ]
+ },
+ {
+  "n": 5,
+  "kit": "S",
+  "entry": "C168",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   111
+  ]
+ },
+ {
+  "n": 6,
+  "kit": "S",
+  "entry": "C168",
+  "file": "config/showcase.json",
+  "lines_before": [
+   1063
+  ]
+ },
+ {
+  "n": 7,
+  "kit": "S",
+  "entry": "C168",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   128
+  ]
+ },
+ {
+  "n": 8,
+  "kit": "S",
+  "entry": "C168",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   193
+  ]
+ },
+ {
+  "n": 9,
+  "kit": "S",
+  "entry": "C169",
+  "file": "kit/01-BRIEF.md",
+  "lines_before": [
+   148
+  ]
+ },
+ {
+  "n": 10,
+  "kit": "S",
+  "entry": "C169",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   117
+  ]
+ },
+ {
+  "n": 11,
+  "kit": "S",
+  "entry": "C169",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   117
+  ]
+ },
+ {
+  "n": 12,
+  "kit": "S",
+  "entry": "C170",
+  "file": "AGENTS.md",
+  "lines_before": [
+   167
+  ]
+ },
+ {
+  "n": 13,
+  "kit": "S",
+  "entry": "C170",
+  "file": "kit/00-README.md",
+  "lines_before": [
+   28
+  ]
+ },
+ {
+  "n": 14,
+  "kit": "S",
+  "entry": "C170",
+  "file": "AGENTS.md",
+  "lines_before": [
+   169
+  ]
+ },
+ {
+  "n": 15,
+  "kit": "S",
+  "entry": "C170",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   208
+  ]
+ },
+ {
+  "n": 16,
+  "kit": "S",
+  "entry": "C170",
+  "file": "kit/04-LOOK.md",
+  "lines_before": [
+   111
+  ]
+ },
+ {
+  "n": 17,
+  "kit": "S",
+  "entry": "C171",
+  "file": "AGENTS.md",
+  "lines_before": [
+   124
+  ]
+ },
+ {
+  "n": 29,
+  "kit": "S",
+  "entry": "C172",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   146
+  ]
+ },
+ {
+  "n": 30,
+  "kit": "S",
+  "entry": "C172",
+  "file": "kit/03-METHOD.md",
+  "lines_before": [
+   117
+  ]
+ },
+ {
+  "n": 31,
+  "kit": "S",
+  "entry": "C172",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   40
+  ]
+ },
+ {
+  "n": 32,
+  "kit": "S",
+  "entry": "C172",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   123
+  ]
+ },
+ {
+  "n": 33,
+  "kit": "S",
+  "entry": "C172",
+  "file": "config/showcase.json",
+  "lines_before": [
+   65
+  ]
+ },
+ {
+  "n": 34,
+  "kit": "S",
+  "entry": "C172",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   50
+  ]
+ },
+ {
+  "n": 35,
+  "kit": "S",
+  "entry": "C173",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   53
+  ]
+ },
+ {
+  "n": 36,
+  "kit": "S",
+  "entry": "C173",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   52
+  ]
+ },
+ {
+  "n": 37,
+  "kit": "S",
+  "entry": "C173",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   50
+  ]
+ },
+ {
+  "n": 38,
+  "kit": "S",
+  "entry": "C173",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   137
+  ]
+ },
+ {
+  "n": 39,
+  "kit": "S",
+  "entry": "C173",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   123
+  ]
+ },
+ {
+  "n": 40,
+  "kit": "S",
+  "entry": "C173",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   161
+  ]
+ },
+ {
+  "n": 41,
+  "kit": "S",
+  "entry": "C173",
+  "file": "kit/03-METHOD.md",
+  "lines_before": [
+   117
+  ]
+ },
+ {
+  "n": 42,
+  "kit": "S",
+  "entry": "C173",
+  "file": "kit/03-METHOD.md",
+  "lines_before": [
+   69
+  ]
+ },
+ {
+  "n": 43,
+  "kit": "S",
+  "entry": "C173",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   40
+  ]
+ },
+ {
+  "n": 44,
+  "kit": "S",
+  "entry": "C173",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   146
+  ]
+ },
+ {
+  "n": 45,
+  "kit": "S",
+  "entry": "C174",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   50
+  ]
+ },
+ {
+  "n": 46,
+  "kit": "S",
+  "entry": "C174",
+  "file": "config/showcase.json",
+  "lines_before": [
+   65
+  ]
+ },
+ {
+  "n": 47,
+  "kit": "S",
+  "entry": "C174",
+  "file": "kit/03-METHOD.md",
+  "lines_before": [
+   157
+  ]
+ },
+ {
+  "n": 48,
+  "kit": "S",
+  "entry": "C174",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   136
+  ]
+ },
+ {
+  "n": 49,
+  "kit": "S",
+  "entry": "C176",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   45
+  ]
+ },
+ {
+  "n": 50,
+  "kit": "S",
+  "entry": "C176",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   46
+  ]
+ },
+ {
+  "n": 53,
+  "kit": "S",
+  "entry": "C177",
+  "file": "config/showcase.json",
+  "lines_before": [
+   390
+  ]
+ },
+ {
+  "n": 54,
+  "kit": "S",
+  "entry": "C177",
+  "file": "config/showcase.json",
+  "lines_before": [
+   867
+  ]
+ },
+ {
+  "n": 55,
+  "kit": "S",
+  "entry": "C177",
+  "file": "kit/03-METHOD.md",
+  "lines_before": [
+   268
+  ]
+ },
+ {
+  "n": 56,
+  "kit": "S",
+  "entry": "C177",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   161
+  ]
+ },
+ {
+  "n": 57,
+  "kit": "S",
+  "entry": "C178",
+  "file": "config/showcase.json",
+  "lines_before": [
+   65
+  ]
+ },
+ {
+  "n": 58,
+  "kit": "S",
+  "entry": "C179",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   183
+  ]
+ },
+ {
+  "n": 59,
+  "kit": "S",
+  "entry": "C180",
+  "file": "kit/04-LOOK.md",
+  "lines_before": [
+   118
+  ]
+ },
+ {
+  "n": 60,
+  "kit": "S",
+  "entry": "C172, C173",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   146
+  ]
+ },
+ {
+  "n": 1,
+  "kit": "D",
+  "entry": "C168",
+  "file": "AGENTS.md",
+  "lines_before": [
+   40
+  ]
+ },
+ {
+  "n": 2,
+  "kit": "D",
+  "entry": "C168",
+  "file": "kit/01-BRIEF.md",
+  "lines_before": [
+   201
+  ]
+ },
+ {
+  "n": 3,
+  "kit": "D",
+  "entry": "C168",
+  "file": "kit/03-METHOD.md",
+  "lines_before": [
+   11,
+   157
+  ]
+ },
+ {
+  "n": 4,
+  "kit": "D",
+  "entry": "C168",
+  "file": "kit/03-METHOD.md",
+  "lines_before": [
+   132
+  ]
+ },
+ {
+  "n": 5,
+  "kit": "D",
+  "entry": "C168",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   122
+  ]
+ },
+ {
+  "n": 6,
+  "kit": "D",
+  "entry": "C168",
+  "file": "config/showcase.json",
+  "lines_before": [
+   997
+  ]
+ },
+ {
+  "n": 7,
+  "kit": "D",
+  "entry": "C168",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   128
+  ]
+ },
+ {
+  "n": 8,
+  "kit": "D",
+  "entry": "C168",
+  "file": "kit/10-KICKOFF.md",
+  "lines_before": [
+   193
+  ]
+ },
+ {
+  "n": 9,
+  "kit": "D",
+  "entry": "C169",
+  "file": "kit/01-BRIEF.md",
+  "lines_before": [
+   148
+  ]
+ },
+ {
+  "n": 10,
+  "kit": "D",
+  "entry": "C169",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   128
+  ]
+ },
+ {
+  "n": 11,
+  "kit": "D",
+  "entry": "C169",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   128
+  ]
+ },
+ {
+  "n": 12,
+  "kit": "D",
+  "entry": "C170",
+  "file": "AGENTS.md",
+  "lines_before": [
+   167
+  ]
+ },
+ {
+  "n": 13,
+  "kit": "D",
+  "entry": "C170",
+  "file": "kit/00-README.md",
+  "lines_before": [
+   28
+  ]
+ },
+ {
+  "n": 14,
+  "kit": "D",
+  "entry": "C170",
+  "file": "AGENTS.md",
+  "lines_before": [
+   169
+  ]
+ },
+ {
+  "n": 15,
+  "kit": "D",
+  "entry": "C170",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   205
+  ]
+ },
+ {
+  "n": 16,
+  "kit": "D",
+  "entry": "C170",
+  "file": "kit/04-LOOK.md",
+  "lines_before": [
+   112
+  ]
+ },
+ {
+  "n": 17,
+  "kit": "D",
+  "entry": "C171",
+  "file": "AGENTS.md",
+  "lines_before": [
+   124
+  ]
+ },
+ {
+  "n": 18,
+  "kit": "D",
+  "entry": "C175",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   122
+  ]
+ },
+ {
+  "n": 19,
+  "kit": "D",
+  "entry": "C175",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   50
+  ]
+ },
+ {
+  "n": 20,
+  "kit": "D",
+  "entry": "C175",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   500
+  ]
+ },
+ {
+  "n": 21,
+  "kit": "D",
+  "entry": "C175",
+  "file": "kit/04-LOOK.md",
+  "lines_before": [
+   64
+  ]
+ },
+ {
+  "n": 22,
+  "kit": "D",
+  "entry": "C175",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   131
+  ]
+ },
+ {
+  "n": 23,
+  "kit": "D",
+  "entry": "C175",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   137
+  ]
+ },
+ {
+  "n": 24,
+  "kit": "D",
+  "entry": "C175",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   143
+  ]
+ },
+ {
+  "n": 25,
+  "kit": "D",
+  "entry": "C175",
+  "file": "config/showcase.json",
+  "lines_before": [
+   281
+  ]
+ },
+ {
+  "n": 26,
+  "kit": "D",
+  "entry": "C175",
+  "file": "kit/02-SUBJECT.md",
+  "lines_before": [
+   115
+  ]
+ },
+ {
+  "n": 27,
+  "kit": "D",
+  "entry": "C175",
+  "file": "kit/04-LOOK.md",
+  "lines_before": [
+   64
+  ]
+ },
+ {
+  "n": 28,
+  "kit": "D",
+  "entry": "C175",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   123
+  ]
+ },
+ {
+  "n": 29,
+  "kit": "D",
+  "entry": "C172",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   141
+  ]
+ },
+ {
+  "n": 30,
+  "kit": "D",
+  "entry": "C172",
+  "file": "kit/03-METHOD.md",
+  "lines_before": [
+   115
+  ]
+ },
+ {
+  "n": 31,
+  "kit": "D",
+  "entry": "C172",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   41
+  ]
+ },
+ {
+  "n": 32,
+  "kit": "D",
+  "entry": "C172",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   123
+  ]
+ },
+ {
+  "n": 33,
+  "kit": "D",
+  "entry": "C172",
+  "file": "config/showcase.json",
+  "lines_before": [
+   65
+  ]
+ },
+ {
+  "n": 34,
+  "kit": "D",
+  "entry": "C172",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   50
+  ]
+ },
+ {
+  "n": 35,
+  "kit": "D",
+  "entry": "C173",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   53
+  ]
+ },
+ {
+  "n": 36,
+  "kit": "D",
+  "entry": "C173",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   52
+  ]
+ },
+ {
+  "n": 37,
+  "kit": "D",
+  "entry": "C173",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   50
+  ]
+ },
+ {
+  "n": 38,
+  "kit": "D",
+  "entry": "C173",
+  "file": "kit/05-ARCHITECTURE.md",
+  "lines_before": [
+   137
+  ]
+ },
+ {
+  "n": 39,
+  "kit": "D",
+  "entry": "C173",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   123
+  ]
+ },
+ {
+  "n": 40,
+  "kit": "D",
+  "entry": "C173",
+  "file": "kit/08-BUILD-ORDER.md",
+  "lines_before": [
+   160
+  ]
+ },
+ {
+  "n": 41,
+  "kit": "D",
+  "entry": "C173",
+  "file": "kit/03-METHOD.md",
+  "lines_before": [
+   115
+  ]
+ },
+ {
+  "n": 42,
+  "kit": "D",
+  "entry": "C173",
+  "file": "kit/03-METHOD.md",
+  "lines_before": [
+   69
+  ]
+ },
+ {
+  "n": 43,
+  "kit": "D",
+  "entry": "C173",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   41
+  ]
+ },
+ {
+  "n": 44,
+  "kit": "D",
+  "entry": "C173",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   141
+  ]
+ },
+ {
+  "n": 51,
+  "kit": "D",
+  "entry": "C176",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   45
+  ]
+ },
+ {
+  "n": 52,
+  "kit": "D",
+  "entry": "C176",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   46
+  ]
+ },
+ {
+  "n": 53,
+  "kit": "D",
+  "entry": "C177",
+  "file": "config/showcase.json",
+  "lines_before": [
+   318
+  ]
+ },
+ {
+  "n": 54,
+  "kit": "D",
+  "entry": "C177",
+  "file": "config/showcase.json",
+  "lines_before": [
+   835
+  ]
+ },
+ {
+  "n": 55,
+  "kit": "D",
+  "entry": "C177",
+  "file": "kit/03-METHOD.md",
+  "lines_before": [
+   243
+  ]
+ },
+ {
+  "n": 56,
+  "kit": "D",
+  "entry": "C177",
+  "file": "kit/07-QUALITY-BAR.md",
+  "lines_before": [
+   158
+  ]
+ },
+ {
+  "n": 57,
+  "kit": "D",
+  "entry": "C178",
+  "file": "config/showcase.json",
+  "lines_before": [
+   65
+  ]
+ },
+ {
+  "n": 58,
+  "kit": "D",
+  "entry": "C179",
+  "file": "kit/06-ASSETS.md",
+  "lines_before": [
+   194
+  ]
+ },
+ {
+  "n": 59,
+  "kit": "D",
+  "entry": "C180",
+  "file": "kit/04-LOOK.md",
+  "lines_before": [
+   119
+  ]
+ },
+ {
+  "n": 60,
+  "kit": "D",
+  "entry": "C172, C173",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   141
+  ]
+ },
+ {
+  "n": 61,
+  "kit": "D",
+  "entry": "C175",
+  "file": "kit/PROGRESS.md",
+  "lines_before": [
+   143
+  ]
+ }
+]

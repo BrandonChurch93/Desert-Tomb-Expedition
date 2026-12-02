@@ -1,0 +1,98 @@
+Desert Tomb Expedition: what Review stop 1 has in a straight line of sight besides its own look-sample unit
+Layout: planning/kit-draft/world/layout.json | written: December 1, 2026, 11:44 PM MT, by the manager's helper
+Look-sample area: 7 (The gallery of kings, unit gallery)
+Solids drawn: 253 of 264. Left out: pieces the layout marks only_in (they exist only in the escape pictures).
+Also left out, as empty space: the 2 pieces the layout marks as a void (Hole in the roof; Shaft).
+The water is taken as a solid sheet. Light and fog are not counted: in sight is not the same as seen.
+A piece that moves is drawn where the layout has it at rest, not where the walk has left it by then.
+
+=== The still beside S08 (the layout calls its camera P08)
+  camera at [-0.023, -1.479, -70.308] looking at [0.052, -1.542, -80.307] vertical field of view 57.59
+  pixels by unit (of 4161600):
+      4152831 px   99.789 %  area 7    The gallery of kings, unit gallery
+         8769 px    0.211 %  area 8    The burial chamber, unit burial
+  solids of other units in sight: 9
+         4601 px    0.111 %  area 8    Gold back wall with the sun disc                               nearest  42.2 m
+         1433 px    0.034 %  area 8    Sarcophagus box                                                nearest  38.6 m
+          813 px    0.020 %  area 8    Raised floor: platform                                         nearest  37.7 m
+          539 px    0.013 %  area 8    Sarcophagus lid                                                nearest  38.6 m
+          450 px    0.011 %  area 8    Raised floor: lower step                                       nearest  37.2 m
+          371 px    0.009 %  area 8    Short fire trough, right of the steps                          nearest  35.2 m
+          340 px    0.008 %  area 8    Burial chamber floor                                           nearest  34.8 m
+          197 px    0.005 %  area 8    Short fire trough, left of the steps                           nearest  35.2 m
+           25 px    0.001 %  area 8    Lock at the foot of the sarcophagus                            nearest  38.5 m
+  the scorpion where it rests (its box in the layout): 5630 px in sight, 0.135 % of the picture
+    it falls from x 1196 to 1317 and from y 790 to 842, 32.3 m from the camera at the nearest
+
+=== The still beside LOOK
+  camera at [0.047, -1.911, -70.048] looking at [-0.011, -1.001, -80.006] vertical field of view 56.35
+  pixels by unit (of 4161600):
+      4152389 px   99.779 %  area 7    The gallery of kings, unit gallery
+         9211 px    0.221 %  area 8    The burial chamber, unit burial
+  solids of other units in sight: 11
+         4860 px    0.117 %  area 8    Gold back wall with the sun disc                               nearest  42.5 m
+         1510 px    0.036 %  area 8    Sarcophagus box                                                nearest  38.8 m
+          731 px    0.018 %  area 8    Raised floor: platform                                         nearest  38.0 m
+          495 px    0.012 %  area 8    Sarcophagus lid                                                nearest  38.8 m
+          495 px    0.012 %  area 8    Raised floor: lower step                                       nearest  37.5 m
+          389 px    0.009 %  area 8    Short fire trough, right of the steps                          nearest  35.5 m
+          297 px    0.007 %  area 8    Burial chamber floor                                           nearest  35.0 m
+          214 px    0.005 %  area 8    Short fire trough, left of the steps                           nearest  35.5 m
+          180 px    0.004 %  area 8    Star band round the wall top (back wall part)                  nearest  42.4 m
+           30 px    0.001 %  area 8    Lock at the foot of the sarcophagus                            nearest  38.8 m
+           10 px    0.000 %  area 8    Burial chamber near wall (shared with the gallery end), part r nearest  35.0 m
+  the scorpion where it rests (its box in the layout): 5822 px in sight, 0.140 % of the picture
+    it falls from x 1208 to 1332 and from y 912 to 965, 32.6 m from the camera at the nearest
+
+=== The two clips: from the walker's eye (1.65 m over the path), a point every half metre, rays all round
+  the path of area 7 from [0.0, -3.5, -71.0] to the path point where the scorpion comes out (the clips stop before it), [2.6, -3.5, -94.85]: 81 points
+  rays cast: 903960. Solids of other units met first by some ray, by unit:
+  area 6    The key room, unit keyroom: 14 solids in sight (0 looking into the site, 14 looking back), 7.45 % of all rays
+      Key room far wall, part left of opening 1                      rays into the site       0, back   30413; from  81 of 81 points; nearest   0.9 m
+      Key room far wall, part right of the openings                  rays into the site       0, back   26320; from  81 of 81 points; nearest   0.9 m
+      Far door slab (way on)                                         rays into the site       0, back    4306; from  81 of 81 points; nearest   0.8 m
+      Key room floor                                                 rays into the site       0, back    1593; from  63 of 81 points; nearest   3.3 m
+      Key room far wall, part over opening 1                         rays into the site       0, back    1575; from  73 of 81 points; nearest   5.0 m
+      Key room near wall, part right of the openings                 rays into the site       0, back     967; from  41 of 81 points; nearest   5.0 m
+      Pedestal                                                       rays into the site       0, back     713; from  61 of 81 points; nearest   2.7 m
+      Key room near wall, part left of opening 1                     rays into the site       0, back     546; from  31 of 81 points; nearest   5.0 m
+      Key room right wall                                            rays into the site       0, back     499; from  17 of 81 points; nearest   3.2 m
+      Bronze spikes under the slab (about 45)                        rays into the site       0, back     243; from   2 of 81 points; nearest   2.4 m
+      Key room near wall, part over opening 1                        rays into the site       0, back     113; from   9 of 81 points; nearest   5.0 m
+      Wall torch, right wall                                         rays into the site       0, back      55; from  14 of 81 points; nearest   3.8 m
+      Entry door slab (way in)                                       rays into the site       0, back      20; from   2 of 81 points; nearest   5.3 m
+      Key on the pedestal                                            rays into the site       0, back      16; from   5 of 81 points; nearest   3.0 m
+  area 8    The burial chamber, unit burial: 14 solids in sight (14 looking into the site, 0 looking back), 0.25 % of all rays
+      Gold back wall with the sun disc                               rays into the site    1142, back       0; from  81 of 81 points; nearest  17.9 m
+      Sarcophagus box                                                rays into the site     304, back       0; from  69 of 81 points; nearest  14.2 m
+      Raised floor: platform                                         rays into the site     183, back       0; from  47 of 81 points; nearest  16.5 m
+      Burial chamber floor                                           rays into the site     150, back       0; from  31 of 81 points; nearest  11.9 m
+      Star band round the wall top (back wall part)                  rays into the site     132, back       0; from  20 of 81 points; nearest  17.9 m
+      Short fire trough, right of the steps                          rays into the site     108, back       0; from  48 of 81 points; nearest  10.9 m
+      Raised floor: lower step                                       rays into the site     108, back       0; from  28 of 81 points; nearest  13.4 m
+      Short fire trough, left of the steps                           rays into the site      71, back       0; from  35 of 81 points; nearest  11.2 m
+      Gold left wall                                                 rays into the site      16, back       0; from   2 of 81 points; nearest  16.7 m
+      Lock at the foot of the sarcophagus                            rays into the site       8, back       0; from   8 of 81 points; nearest  18.6 m
+      Treasure along the left wall (chests, jars, stands)            rays into the site       8, back       0; from   4 of 81 points; nearest  14.7 m
+      Treasure along the right wall (chests, jars, stands)           rays into the site       7, back       0; from   6 of 81 points; nearest  18.6 m
+      Burial chamber near wall (shared with the gallery end), part r rays into the site       3, back       0; from   1 of 81 points; nearest  25.8 m
+      Fire channel along the back wall                               rays into the site       2, back       0; from   2 of 81 points; nearest  18.3 m
+  area 5    The blade bridge, unit bridge: 12 solids in sight (0 looking into the site, 12 looking back), 0.08 % of all rays
+      Bronze blade 4                                                 rays into the site       0, back     197; from  62 of 81 points; nearest   9.1 m
+      Bridge chamber far wall, part right of the openings            rays into the site       0, back     137; from  20 of 81 points; nearest   5.7 m
+      Far ledge                                                      rays into the site       0, back     127; from  24 of 81 points; nearest   6.2 m
+      Near ledge                                                     rays into the site       0, back     107; from  34 of 81 points; nearest  15.2 m
+      Bridge chamber far wall, part left of opening 1                rays into the site       0, back      55; from  17 of 81 points; nearest   5.7 m
+      Bronze blade 3                                                 rays into the site       0, back      39; from   9 of 81 points; nearest  11.1 m
+      Stone bridge, no rails                                         rays into the site       0, back      23; from   5 of 81 points; nearest   7.9 m
+      Oil channel in the far ledge floor, to the right bowl          rays into the site       0, back      20; from   6 of 81 points; nearest   6.8 m
+      Bridge chamber far wall, part over opening 1                   rays into the site       0, back      17; from   2 of 81 points; nearest   7.9 m
+      Gilded surround of the far doorway, right                      rays into the site       0, back      16; from   4 of 81 points; nearest   9.7 m
+      Bronze blade 1                                                 rays into the site       0, back      13; from   4 of 81 points; nearest  21.5 m
+      Bronze blade 2                                                 rays into the site       0, back       8; from   2 of 81 points; nearest  12.1 m
+  area 4    The hall of pillars, unit pillars: 4 solids in sight (0 looking into the site, 4 looking back), 0.05 % of all rays
+      Far door leaf, right, with half the gold sun seal              rays into the site       0, back     191; from  39 of 81 points; nearest  17.8 m
+      Far door leaf, left, with half the gold sun seal               rays into the site       0, back     155; from  38 of 81 points; nearest  17.8 m
+      Hall far wall, part right of the openings                      rays into the site       0, back      86; from  21 of 81 points; nearest  17.1 m
+      Hall far wall, part left of opening 1                          rays into the site       0, back      39; from  17 of 81 points; nearest  17.1 m
+  the scorpion where it rests: in a straight line of sight from 81 of the 81 points

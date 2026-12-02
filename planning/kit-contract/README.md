@@ -1,6 +1,6 @@
 # Kit contract: the manager's working papers for both kit drafts
 
-Copied here 7:18 AM MT, Dec 2, 2026. These are working papers, not part of any plan. The plan is on hold, and nothing starts from these files.
+Copied here 11:16 AM MT, Dec 2, 2026. These are working papers, not part of any plan, and nothing starts from these files.
 
 What each file is:
 
@@ -22,6 +22,11 @@ What each file is:
 - `verify7/manager/`: the manager's own check of one of the reviewers' findings (C148): a small program, `alligator_sight.py`, and what it printed, `alligator_sight.out.txt`. It reads `world/layout.json` of the Swamp and says where the alligator's line shows from the two still cameras of the look sample. Both repos carry the same copy.
 - `calc/`: two small scripts and their output: the manager's calculation of which starts get a walker past the three swinging logs of the Swamp, without and with the spikes (CALCULATED from the layout, not run in a build).
 - `calc/gallery_fires.py` and `calc/gallery_fires.out.txt`: a third script and what it printed: which of the sixteen torches of the Desert's gallery burn in the pictures `S08` and `LOOK` (the check behind C129 and C150, written after them; the entry of `CONTRACT-CHANGES.md` added at 7:09 AM MT says why). It reads the Desert's `world/layout.json` and the two pictures, so it runs from the root of the Desert repo. Both repos carry the same copy.
+- `mends8/`: the eighth round (C154 to C167). Every change of that round is an exact replacement: the old words, the new words and how often the old words must stand. `engine.py` applies the data files and changes nothing unless every count is right; `cues_c154.py` brought the sound cues in line with the config; `applied.json` lists where each change went in; the `T` files hold the time each ran. They are a record: run again they find nothing to change and stop.
+- `FIX-LIST-8/`: what the eighth round changed in each writer's files, one list a writer, as the writers got them. `FIX-LIST-8/after-the-reports/` holds the same for the changes that followed the writers' reports (C168 to C180).
+- `writer-reports-8/`: what each of the eleven writers reported after reading its list against its files in both drafts, in the writer's own words.
+- `mends8b/`: the same kind of record for the changes that followed the writers' reports (C168 to C180).
+- `calc/stop1_sight.py`, `calc/gallery_sight.py`, `calc/swamp_inner_route.py` and what they printed: the manager's measurement of what the frames of Review stop 1 have in a straight line of sight (C165 to C167). They read `world/layout.json` of a project and say which solids of other units lie in sight of the two still cameras and of the walker's eye along the clips' path. They measure the layout, not a built scene. `calc/quotes_on_list.py` and what it printed: the count behind C164. Both repos carry the same copies.
 - `checks/check_kits.py`: the manager's own cross-file checks on both drafts. `checks/sentence_diff.py` and `checks/sentence_diff_worktree.py` list every sentence that changed between two states of a draft.
 
 How to read them:

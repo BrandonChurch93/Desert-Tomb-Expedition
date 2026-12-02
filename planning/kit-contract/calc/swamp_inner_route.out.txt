@@ -1,0 +1,15 @@
+area 6 pixels 288 x 1252 1469 y 199 202
+   at z =  16.4: x from -1.16 to 1.13, y from 3.53 to 3.56
+   at z =   0.0: x from -1.79 to 1.78, y from 5.18 to 5.23
+   at z =  -2.0: x from -1.87 to 1.86, y from 5.38 to 5.43
+    {'Entry wall, left of the way in': (121, [-1.875, 3.25, -12.7], [1.25, 6.5, 0.6]), 'Entry wall, right of the way in': (167, [1.875, 3.25, -12.7], [1.25, 6.5, 0.6])}
+area 7a pixels 79 x 1135 1213 y 518 518
+   at z =  16.4: x from -2.43 to -1.60, y from 0.19 to 0.19
+   at z =   0.0: x from -3.76 to -2.46, y from -0.00 to -0.00
+   at z =  -2.0: x from -3.92 to -2.57, y from -0.03 to -0.03
+    {'Side passage wall, north': (29, [-3.925, -0.85, -35.95], [2.55, 2.7, 0.5]), 'Cell wall, left of the camera': (50, [-6.45, 0.1, -35.75], [2.5, 2.2, 0.6])}
+area 8 pixels 18 x 1512 1529 y 518 518
+   at z =  16.4: x from 1.61 to 1.79, y from 0.19 to 0.19
+   at z =   0.0: x from 2.52 to 2.80, y from -0.00 to -0.00
+   at z =  -2.0: x from 2.63 to 2.92, y from -0.03 to -0.03
+    {'Chamber wall, run 3': (18, [4.897, 0.6, -44.572], [2.228, 3.2, 0.6])}
