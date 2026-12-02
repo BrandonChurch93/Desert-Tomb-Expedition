@@ -1,0 +1,36 @@
+{
+ "space": "tencent/Hunyuan3D-2.1",
+ "api": "/shape_generation",
+ "input": "isolated/king-34.png",
+ "steps": 50,
+ "octree_resolution": 512,
+ "seed": 1234,
+ "raw": "({'value': '/tmp/gradio/0765fd2d656268a1521a56eaa7d0bbb892af500d031681952f6a71fb1397be98/white_mesh.glb', '__type__': 'update'}, '\\n        <div style=\\'height: 650; width: 100%;\\'>\\n        <iframe src=\"/static/613f1e8f-b544-41f1-9ae4-96182b08bfe3/white_mesh.html\" height=\"650\" width=\"100%\" frameborder=\"0\"></iframe>\\n        </div>\\n    ', {'model': {'shapegen': 'tencent/Hunyuan3D-2.1/hunyuan3d-dit-v2-1', 'texgen': 'tencent/Hunyuan3D-2.1'}, 'params': {'caption': None, 'steps': 50, 'guidance_scale': 5.0, 'seed': 1234, 'octree_resolution': 512, 'check_box_rembg': True, 'num_chunks': 8000}, 'number_of_faces': 538720, 'number_of_vertices': 269353, 'time': {'remove background': 1.1013305187225342, 'shape generation': 66.19404649734497, 'export to trimesh': 0.16468310356140137, 'total': 67.46286058425903}}, 1234)",
+ "file": "meshes/king-hunyuan21-shape.glb",
+ "bytes": 9698144,
+ "mesh_stats": {
+  "model": {
+   "shapegen": "tencent/Hunyuan3D-2.1/hunyuan3d-dit-v2-1",
+   "texgen": "tencent/Hunyuan3D-2.1"
+  },
+  "params": {
+   "caption": null,
+   "steps": 50,
+   "guidance_scale": 5.0,
+   "seed": 1234,
+   "octree_resolution": 512,
+   "check_box_rembg": true,
+   "num_chunks": 8000
+  },
+  "number_of_faces": 538720,
+  "number_of_vertices": 269353,
+  "time": {
+   "remove background": 1.1013305187225342,
+   "shape generation": 66.19404649734497,
+   "export to trimesh": 0.16468310356140137,
+   "total": 67.46286058425903
+  }
+ },
+ "ok": true,
+ "total_s": 73.5
+}

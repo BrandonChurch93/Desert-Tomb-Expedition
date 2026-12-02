@@ -1,0 +1,157 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">
+{ "imports": {
+  "three": "/node_modules/three/build/three.module.js",
+  "three/addons/": "/node_modules/three/examples/jsm/",
+  "@sparkjsdev/spark": "/node_modules/@sparkjsdev/spark/dist/spark.module.js"
+} }
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from "three";
+import { SparkRenderer, SplatMesh } from "@sparkjsdev/spark";
+
+const S = {};
+window.S = S;
+
+// opts: { url, width, height, lod, maxStdDev, lodSplatCount, flipX, box:{pos:[x,y,z], size} }
+window.init = async (opts) => {
+  const t0 = performance.now();
+  const canvas = document.createElement("canvas");
+  canvas.width = opts.width; canvas.height = opts.height;
+  document.body.appendChild(canvas);
+  // antialias:false as the Spark docs ask; preserveDrawingBuffer so the canvas can be read back / encoded after render
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true, powerPreference: "high-performance" });
+  renderer.setPixelRatio(1);
+  renderer.setSize(opts.width, opts.height, false);
+  const gl = renderer.getContext();
+  const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+  S.glInfo = {
+    version: gl.getParameter(gl.VERSION),
+    vendor: dbg ? gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR),
+    renderer: dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER),
+    maxTextureSize: gl.getParameter(gl.MAX_TEXTURE_SIZE),
+    drawingBuffer: [gl.drawingBufferWidth, gl.drawingBufferHeight],
+  };
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x000000);
+  const camera = new THREE.PerspectiveCamera(60, opts.width / opts.height, 0.05, 1000);
+
+  const sparkOpts = { renderer, autoUpdate: false };   // we drive updates ourselves, one awaited update per frame
+  if (opts.maxStdDev) sparkOpts.maxStdDev = opts.maxStdDev;
+  if (opts.lodSplatCount) sparkOpts.lodSplatCount = opts.lodSplatCount;
+  const spark = new SparkRenderer(sparkOpts);
+  scene.add(spark);
+
+  const meshOpts = { url: opts.url };
+  if (opts.lod) meshOpts.lod = true;
+  const splats = new SplatMesh(meshOpts);
+  if (opts.flipX) splats.quaternion.set(1, 0, 0, 0);   // OpenCV -> three.js axes (180 degrees about X)
+  scene.add(splats);
+  await splats.initialized;
+  const tLoaded = performance.now();
+
+  // ordinary three.js mesh + lights
+  scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+  const sun = new THREE.DirectionalLight(0xffffff, 2.5);
+  sun.position.set(2, 4, 3);
+  scene.add(sun);
+  let box = null;
+  if (opts.box) {
+    const s = opts.box.size;
+    box = new THREE.Mesh(new THREE.BoxGeometry(s, s, s), new THREE.MeshStandardMaterial({ color: 0xff2020, roughness: 0.5, metalness: 0.0 }));
+    box.position.fromArray(opts.box.pos);
+    box.rotation.set(0.3, 0.6, 0);
+    scene.add(box);
+  }
+  Object.assign(S, { THREE, renderer, gl, scene, camera, spark, splats, box, canvas, opts });
+  S.numSplats = splats.numSplats ?? splats.packedSplats?.numSplats ?? null;
+  S.loadMs = tLoaded - t0;
+  return { glInfo: S.glInfo, numSplats: S.numSplats, loadMs: S.loadMs, hasLod: !!(splats.packedSplats?.lodSplats || splats.extSplats?.lodSplats) };
+};
+
+// Draw one exact frame. cam: { pos:[x,y,z], look:[x,y,z] }. readback: "readPixels" | "none"
+window.drawFrame = async (cam, readback = "readPixels") => {
+  const { renderer, gl, scene, camera, spark } = S;
+  const t0 = performance.now();
+  camera.position.fromArray(cam.pos);
+  camera.lookAt(cam.look[0], cam.look[1], cam.look[2]);
+  camera.updateMatrixWorld(true);
+  scene.updateMatrixWorld(true);
+  // 1) regenerate splats for this camera and wait for the worker sort to finish
+  await spark.update({ scene, camera });
+  // update() returns early without waiting if a sort was already running; loop until the flags are clean
+  let extra = 0;
+  while (spark.sorting || spark.sortDirty) { await new Promise(r => setTimeout(r, 1)); extra++; }
+  const t1 = performance.now();
+  // 2) draw
+  renderer.render(scene, camera);
+  const t2 = performance.now();
+  // 3) read back (forces the software rasteriser to finish)
+  let px = null;
+  if (readback === "readPixels") {
+    const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
+    if (!S.px || S.px.length !== w * h * 4) S.px = new Uint8Array(w * h * 4);
+    gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, S.px);
+    px = S.px;
+  } else { gl.finish(); }
+  const t3 = performance.now();
+  return { totalMs: t3 - t0, sortMs: t1 - t0, renderCallMs: t2 - t1, readbackMs: t3 - t2, extraWaitLoops: extra,
+           activeSplats: spark.activeSplats, sorting: spark.sorting, sortDirty: spark.sortDirty, lodDirty: spark.lodDirty };
+};
+
+
+// Variant for LoD meshes (SplatMesh({lod:true})). The LoD pick runs in a second worker and is NOT awaited by update(),
+// so: update, wait until spark.currentLod matches this camera, update again (new LoD set + sort), then draw.
+window.drawFrameLod = async (cam) => {
+  const { scene, camera, spark } = S;
+  const t0 = performance.now();
+  camera.position.fromArray(cam.pos);
+  camera.lookAt(cam.look[0], cam.look[1], cam.look[2]);
+  camera.updateMatrixWorld(true);
+  scene.updateMatrixWorld(true);
+  await spark.update({ scene, camera });
+  const tEnd = performance.now() + 60000; let loops = 0;
+  while (performance.now() < tEnd) {
+    const ok = spark.currentLod && spark.currentLod === spark.lastLod && !spark.lodDirty && spark.currentLod.pos.distanceTo(camera.position) < 1e-5;
+    if (ok) break;
+    await new Promise(r => setTimeout(r, 5)); loops++;
+    if (loops % 20 === 0) await spark.update({ scene, camera });
+  }
+  const tLod = performance.now();
+  const r = await window.drawFrame(cam);
+  r.lodWaitMs = tLod - t0; r.lodWaitLoops = loops; r.sortMs += tLod - t0; r.totalMs = performance.now() - t0;
+  return r;
+};
+
+// simple checksum + non-black count of the last readPixels buffer
+window.frameStats = () => {
+  const px = S.px; let sum = 0, nonBlack = 0, h = 2166136261 >>> 0;
+  for (let i = 0; i < px.length; i += 4) {
+    const v = px[i] + px[i + 1] + px[i + 2];
+    sum += v; if (v > 0) nonBlack++;
+    h ^= px[i]; h = Math.imul(h, 16777619); h ^= px[i + 1]; h = Math.imul(h, 16777619); h ^= px[i + 2]; h = Math.imul(h, 16777619);
+  }
+  return { meanRGB: sum / (px.length / 4) / 3, nonBlackFraction: nonBlack / (px.length / 4), fnv1a: (h >>> 0).toString(16) };
+};
+
+// PNG of the canvas as base64 (lossless)
+window.canvasPng = async () => {
+  const t0 = performance.now();
+  const blob = await new Promise(r => S.canvas.toBlob(r, "image/png"));
+  const buf = new Uint8Array(await blob.arrayBuffer());
+  let s = ""; const CH = 0x8000;
+  for (let i = 0; i < buf.length; i += CH) s += String.fromCharCode.apply(null, buf.subarray(i, i + CH));
+  return { b64: btoa(s), encodeMs: performance.now() - t0, bytes: buf.length };
+};
+
+window.setBoxVisible = (v) => { if (S.box) S.box.visible = v; };
+window.ready = true;
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+init {"numSplats":2000000,"loadMs":1190.1000000014901,"three":"186","falloffPatched":true}
+0   25.42s 25.14s 33.31s mean 58.0 
+A   24.48s mean 7.4 
+B1  21.01s mean 29.3 
+B2  23.93s 43.17s 40.54s mean 23.8 
+B3  24.39s mean 29.1 
+B4  41.44s mean 21.0 
+C1  58.42s mean 22.3 
+C2  37.90s mean 24.7 
+C3  21.73s mean 40.0 
+D1  41.90s mean 31.9 
+D2  40.43s mean 34.1 
+spark-shadow enabled in 15 ms
+E   191.25s mean 26.2 
+logs: 
+contact sheet written

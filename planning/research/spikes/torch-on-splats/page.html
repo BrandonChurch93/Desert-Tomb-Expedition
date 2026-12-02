@@ -1,0 +1,202 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">
+{ "imports": {
+  "three": "/node_modules/three/build/three.module.js",
+  "three/addons/": "/node_modules/three/examples/jsm/",
+  "@sparkjsdev/spark": "/node_modules/@sparkjsdev/spark/dist/spark.module.js",
+  "spark-shadow": "/node_modules/spark-shadow/dist/index.js"
+} }
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from "three";
+import { SparkRenderer, SplatMesh, dyno } from "@sparkjsdev/spark";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { TeapotGeometry } from "three/addons/geometries/TeapotGeometry.js";
+
+const S = {}; window.S = S;
+const PI = Math.PI;
+
+// ---- torch uniforms (can change every frame) ----
+const U = {
+  torchPos: dyno.dynoVec3(new THREE.Vector3(0, 0, -2)),
+  ambient: dyno.dynoVec3(new THREE.Vector3(1, 1, 1)),   // linear-light ambient factor
+  tint: dyno.dynoVec3(new THREE.Vector3(1.0, 0.62, 0.30)), // linear-light torch colour
+  strength: dyno.dynoFloat(0.0),
+  k: dyno.dynoFloat(1.5),
+  normalMix: dyno.dynoFloat(0.0),   // 0 = radial only, 1 = also scale by |N.L| from the splat's flat axis
+  clampMax: dyno.dynoFloat(1.2),
+};
+
+// worldModifier: runs once per splat on the GPU, in world space, after the baked colour is fetched.
+// light = ambient + tint * strength / (1 + k * d^2), clamped; applied to the splat colour in linear light.
+function makeTorchModifier() {
+  return dyno.dynoBlock({ gsplat: dyno.Gsplat }, { gsplat: dyno.Gsplat }, ({ gsplat }) => {
+    const normal = dyno.gsplatNormal(gsplat);
+    const d = new dyno.Dyno({
+      inTypes: { gsplat: dyno.Gsplat, normal: "vec3", torchPos: "vec3", ambient: "vec3", tint: "vec3", strength: "float", k: "float", normalMix: "float", clampMax: "float" },
+      outTypes: { gsplat: dyno.Gsplat },
+      globals: () => [dyno.defineGsplat],
+      statements: ({ inputs, outputs }) => dyno.unindentLines(`
+        ${outputs.gsplat} = ${inputs.gsplat};
+        {
+          vec3 toL = ${inputs.torchPos} - ${inputs.gsplat}.center;
+          float d2 = dot(toL, toL);
+          float fall = ${inputs.strength} / (1.0 + ${inputs.k} * d2);
+          float ndl = abs(dot(normalize(${inputs.normal}), toL * inversesqrt(max(d2, 1e-8))));
+          fall *= mix(1.0, 0.25 + 0.75 * ndl, ${inputs.normalMix});
+          vec3 L = min(${inputs.ambient} + ${inputs.tint} * fall, vec3(${inputs.clampMax}));
+          vec3 lin = pow(max(${inputs.gsplat}.rgba.rgb, vec3(0.0)), vec3(2.2));
+          ${outputs.gsplat}.rgba.rgb = pow(lin * L, vec3(1.0 / 2.2));
+        }
+      `),
+    });
+    return { gsplat: d.apply({ gsplat, normal, ...U }).gsplat };
+  });
+}
+
+window.init = async (opts) => {
+  const t0 = performance.now();
+  // Make three.js point lights fall off like the splat torch: 1 / (1/k + d^2) instead of 1 / d^2.
+  // With intensity = pi * strength / k this gives albedo * strength / (1 + k d^2) * cos, the same curve as the splats.
+  const before = THREE.ShaderChunk.lights_pars_begin;
+  THREE.ShaderChunk.lights_pars_begin = before.replace("float distanceFalloff = 1.0 / max( pow( lightDistance, decayExponent ), 0.01 );", `float distanceFalloff = 1.0 / ( ${(1 / (opts.k || 2.5)).toFixed(6)} + lightDistance * lightDistance );`);
+  S.falloffPatched = THREE.ShaderChunk.lights_pars_begin !== before;
+  const canvas = document.createElement("canvas");
+  canvas.width = opts.width; canvas.height = opts.height;
+  document.body.appendChild(canvas);
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(1);
+  renderer.setSize(opts.width, opts.height, false);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  const gl = renderer.getContext();
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x000000);
+  const camera = new THREE.PerspectiveCamera(60, opts.width / opts.height, 0.05, 1000);
+  const spark = new SparkRenderer({ renderer, autoUpdate: false });
+  scene.add(spark);
+  const splats = new SplatMesh({ url: opts.url, lod: false });
+  splats.quaternion.set(1, 0, 0, 0);
+  scene.add(splats);
+  await splats.initialized;
+  Object.assign(S, { THREE, renderer, gl, scene, camera, spark, splats, canvas, torchModifier: makeTorchModifier(), modifierOn: false });
+  // three.js lights for the meshes (same torch point, same ambient)
+  S.ambientLight = new THREE.AmbientLight(0xffffff, 0);
+  S.pointLight = new THREE.PointLight(0xffffff, 0, 0, 2);
+  S.pointLight.castShadow = true;
+  S.pointLight.shadow.mapSize.set(1024, 1024);
+  S.pointLight.shadow.camera.near = 0.05; S.pointLight.shadow.camera.far = 12;
+  S.pointLight.shadow.bias = -0.002;
+  scene.add(S.ambientLight, S.pointLight);
+  S.meshes = new THREE.Group(); S.meshes.visible = false; scene.add(S.meshes);
+  return { numSplats: splats.numSplats, loadMs: performance.now() - t0, three: THREE.REVISION, falloffPatched: S.falloffPatched };
+};
+
+// t: { plain:true } removes the modifier. Otherwise { pos, strength, k, normalMix, clampMax, ambientDisplay:[r,g,b], tint:[r,g,b] }
+window.setTorch = (t) => {
+  const { splats } = S;
+  if (t.plain) { if (S.modifierOn) { splats.worldModifier = undefined; splats.updateGenerator(); S.modifierOn = false; } return; }
+  if (!S.modifierOn) { splats.worldModifier = S.torchModifier; splats.updateGenerator(); S.modifierOn = true; }
+  if (t.pos) U.torchPos.value.fromArray(t.pos);
+  if (t.strength !== undefined) U.strength.value = t.strength;
+  if (t.k !== undefined) U.k.value = t.k;
+  if (t.normalMix !== undefined) U.normalMix.value = t.normalMix;
+  if (t.clampMax !== undefined) U.clampMax.value = t.clampMax;
+  if (t.ambientDisplay) U.ambient.value.set(...t.ambientDisplay.map(v => Math.pow(v, 2.2)));   // display fraction -> linear factor
+  if (t.tint) U.tint.value.fromArray(t.tint);
+  splats.updateVersion();
+  // matching three.js lights. MeshStandardMaterial reflects albedo * E / pi, so multiply by pi to get the same factor as the splats.
+  const a = U.ambient.value, c = U.tint.value;
+  S.ambientLight.color.setRGB(a.x, a.y, a.z); S.ambientLight.intensity = PI;
+  S.pointLight.color.setRGB(c.x, c.y, c.z);
+  S.pointLight.intensity = PI * U.strength.value / U.k.value;    // strength/(1+k d^2) ~ (strength/k)/d^2 away from the torch
+  S.pointLight.position.copy(U.torchPos.value);
+};
+
+// D: a pedestal with a statue-like figure (about 1.2 m) on the floor and a teapot on the counter
+window.addMeshes = (m) => {
+  const stone = new THREE.MeshStandardMaterial({ color: 0xb8b2a6, roughness: 0.9, metalness: 0 });
+  const g = S.meshes; g.clear();
+  const st = new THREE.Group(); st.position.fromArray(m.statue);
+  const add = (geo, y, mat = stone, rx = 0) => { const o = new THREE.Mesh(geo, mat); o.position.y = y; o.rotation.x = rx; o.castShadow = o.receiveShadow = true; st.add(o); return o; };
+  add(new THREE.BoxGeometry(0.42, 0.06, 0.42), 0.03);
+  add(new THREE.BoxGeometry(0.34, 0.40, 0.34), 0.26);
+  add(new THREE.BoxGeometry(0.42, 0.05, 0.42), 0.485);            // pedestal top at 0.51
+  const prof = [[0.001, 0], [0.13, 0], [0.14, 0.04], [0.10, 0.10], [0.085, 0.22], [0.12, 0.34], [0.15, 0.42], [0.13, 0.48], [0.06, 0.52], [0.045, 0.56], [0.001, 0.56]].map(p => new THREE.Vector2(p[0], p[1]));
+  add(new THREE.LatheGeometry(prof, 48), 0.51);                    // body 0.51 .. 1.07
+  add(new THREE.SphereGeometry(0.085, 32, 24), 1.13);              // head, top at about 1.21
+  const arm = add(new THREE.CapsuleGeometry(0.035, 0.30, 8, 16), 0.93); arm.rotation.z = Math.PI / 2;
+  st.rotation.y = m.statueYaw || 0;
+  g.add(st);
+  const pot = new THREE.Mesh(new TeapotGeometry(m.propSize || 0.09, 12), new THREE.MeshStandardMaterial({ color: 0xc8744a, roughness: 0.55, metalness: 0 }));
+  pot.position.fromArray(m.prop); pot.position.y += (m.propSize || 0.09); pot.rotation.y = m.propYaw || 0.6;
+  pot.castShadow = pot.receiveShadow = true;
+  g.add(pot);
+  g.visible = true;
+};
+window.showMeshes = (v) => { S.meshes.visible = v; };
+
+// collider mesh from the same Marble export, used only to read floor / counter heights
+window.loadCollider = async (url) => {
+  const gltf = await new GLTFLoader().loadAsync(url);
+  S.collider = gltf.scene; S.collider.quaternion.set(1, 0, 0, 0); S.collider.updateMatrixWorld(true);
+  S.collider.traverse(o => { if (o.material) o.material.side = THREE.DoubleSide; });
+  const box = new THREE.Box3().setFromObject(S.collider);
+  return { min: box.min.toArray(), max: box.max.toArray() };
+};
+window.rayDown = (pts, fromY = 0.6) => {
+  const rc = new THREE.Raycaster();
+  return pts.map(([x, z]) => { rc.set(new THREE.Vector3(x, fromY, z), new THREE.Vector3(0, -1, 0)); const h = rc.intersectObject(S.collider, true); return h.length ? +h[0].point.y.toFixed(2) : null; });
+};
+window.rayDir = (o, d) => { const rc = new THREE.Raycaster(new THREE.Vector3(...o), new THREE.Vector3(...d).normalize()); const h = rc.intersectObject(S.collider, true); return h.length ? h[0].point.toArray().map(v => +v.toFixed(2)) : null; };
+
+// E: spark-shadow add-on
+window.enableShadow = async (opts = {}) => {
+  const { SparkShadow } = await import("spark-shadow");
+  const { splats, renderer, pointLight } = S;
+  splats.castShadow = true; splats.receiveShadow = true;
+  if (opts.mapSize) pointLight.shadow.mapSize.set(opts.mapSize, opts.mapSize);
+  if (opts.intensity !== undefined) pointLight.shadow.intensity = opts.intensity;
+  S.shadow = new SparkShadow({ renderer, light: pointLight, alphaThreshold: opts.alphaThreshold ?? 0.35 });
+  S.shadow.add(splats);
+  S.meshes.traverse(o => { if (o.isMesh) S.shadow.add(o); });
+  return true;
+};
+
+window.drawFrame = async (cam) => {
+  const { renderer, gl, scene, camera, spark } = S;
+  const t0 = performance.now();
+  camera.position.fromArray(cam.pos);
+  camera.lookAt(cam.look[0], cam.look[1], cam.look[2]);
+  camera.updateMatrixWorld(true);
+  scene.updateMatrixWorld(true);
+  if (S.shadow) { S.shadow.invalidate(); S.shadow.update(); }
+  await spark.update({ scene, camera });
+  while (spark.sorting || spark.sortDirty) await new Promise(r => setTimeout(r, 1));
+  const t1 = performance.now();
+  renderer.render(scene, camera);
+  const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
+  if (!S.px || S.px.length !== w * h * 4) S.px = new Uint8Array(w * h * 4);
+  gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, S.px);
+  const t2 = performance.now();
+  let sum = 0; for (let i = 0; i < S.px.length; i += 16) sum += S.px[i] + S.px[i + 1] + S.px[i + 2];
+  return { totalMs: t2 - t0, sortMs: t1 - t0, drawMs: t2 - t1, activeSplats: spark.activeSplats, meanRGB: sum / (S.px.length / 16) / 3 };
+};
+
+window.canvasPng = async () => {
+  const blob = await new Promise(r => S.canvas.toBlob(r, "image/png"));
+  const buf = new Uint8Array(await blob.arrayBuffer());
+  let s = ""; const CH = 0x8000;
+  for (let i = 0; i < buf.length; i += CH) s += String.fromCharCode.apply(null, buf.subarray(i, i + CH));
+  return btoa(s);
+};
+window.ready = true;
+</script>
+</body>
+</html>

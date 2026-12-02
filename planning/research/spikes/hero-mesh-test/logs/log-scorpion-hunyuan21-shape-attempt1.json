@@ -1,0 +1,15 @@
+{
+ "space": "tencent/Hunyuan3D-2.1",
+ "api": "/shape_generation",
+ "input": "isolated/scorpion-34-v2.png",
+ "mv": [],
+ "steps": 50,
+ "octree_resolution": 512,
+ "guidance_scale": 5.0,
+ "seed": 1234,
+ "num_chunks": 8000,
+ "rembg": true,
+ "ok": false,
+ "error": "AppError: 'You have exceeded your ZeroGPU runs limit. Authenticate with a Hugging Face token for more quota - https://huggingface.co/settings/tokens'",
+ "total_s": 1.0
+}

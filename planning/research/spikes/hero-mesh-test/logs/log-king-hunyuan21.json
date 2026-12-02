@@ -1,0 +1,14 @@
+{
+ "space": "tencent/Hunyuan3D-2.1",
+ "input": "isolated/king-34.png",
+ "steps": 50,
+ "octree_resolution": 512,
+ "guidance_scale": 5.0,
+ "seed": 1234,
+ "num_chunks": 8000,
+ "rembg": true,
+ "mv": [],
+ "ok": false,
+ "error": "AppError: 'The requested GPU duration (270s) is larger than the maximum allowed. Subscribe to Hugging Face PRO to allow GPU tasks up to 40 min - https://huggingface.co/subscribe/pro?from=ZeroGPU'",
+ "total_s": 0.8
+}

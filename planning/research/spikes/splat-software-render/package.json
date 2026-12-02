@@ -1,0 +1,15 @@
+{
+  "name": "splat-software-render-spike",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "download": "bash download.sh",
+    "test": "node run.mjs"
+  },
+  "dependencies": {
+    "@sparkjsdev/spark": "2.4.0",
+    "playwright": "1.65.2",
+    "sharp": "^0.33.5",
+    "three": "0.187.0"
+  }
+}

@@ -1,0 +1,75 @@
+correctness kitchen_2m_1920x1080
+{"AB":{"pixels":2073600,"differingPixels":0,"maxChannelDiff":0,"meanDiffOfDiffering":0,"bytesIdentical":true},"again":{"pixels":2073600,"differingPixels":0,"maxChannelDiff":0,"meanDiffOfDiffering":0,"bytesIdentical":true},"boxVisible":32944,"boxSil":64082,"hashA":"9b068d3","hashB":"9b068d3"}
+speed kitchen_500k_1920x1080
+  frame 0: 6.70 s (sort 198 ms, draw+readback 6498 ms, active 500000)
+  frame 1: 6.75 s (sort 69 ms, draw+readback 6680 ms, active 500000)
+  frame 2: 6.36 s (sort 60 ms, draw+readback 6303 ms, active 500000)
+  frame 3: 6.08 s (sort 65 ms, draw+readback 6012 ms, active 500000)
+  frame 4: 6.35 s (sort 54 ms, draw+readback 6299 ms, active 500000)
+  frame 5: 5.87 s (sort 68 ms, draw+readback 5801 ms, active 500000)
+  frame 6: 5.90 s (sort 59 ms, draw+readback 5843 ms, active 500000)
+  frame 7: 6.26 s (sort 58 ms, draw+readback 6201 ms, active 500000)
+  frame 8: 6.25 s (sort 70 ms, draw+readback 6177 ms, active 500000)
+  frame 9: 6.00 s (sort 57 ms, draw+readback 5939 ms, active 500000)
+  frame 10: 6.57 s (sort 54 ms, draw+readback 6511 ms, active 500000)
+  frame 11: 6.63 s (sort 63 ms, draw+readback 6566 ms, active 500000)
+  => median 6.25 s, worst 6.63 s, load 979 ms, peak PSS 599 MB, RSS 1193 MB, splats 500000
+speed kitchen_500k_3840x2160
+  frame 0: 11.24 s (sort 171 ms, draw+readback 11068 ms, active 500000)
+  frame 1: 10.40 s (sort 116 ms, draw+readback 10283 ms, active 500000)
+  frame 2: 10.51 s (sort 145 ms, draw+readback 10361 ms, active 500000)
+  frame 3: 10.02 s (sort 146 ms, draw+readback 9872 ms, active 500000)
+  frame 4: 9.99 s (sort 148 ms, draw+readback 9844 ms, active 500000)
+  frame 5: 10.48 s (sort 108 ms, draw+readback 10370 ms, active 500000)
+  frame 6: 10.18 s (sort 164 ms, draw+readback 10017 ms, active 500000)
+  frame 7: 11.08 s (sort 125 ms, draw+readback 10956 ms, active 500000)
+  frame 8: 9.71 s (sort 152 ms, draw+readback 9560 ms, active 500000)
+  frame 9: 9.49 s (sort 128 ms, draw+readback 9361 ms, active 500000)
+  frame 10: 9.79 s (sort 143 ms, draw+readback 9646 ms, active 500000)
+  frame 11: 9.72 s (sort 125 ms, draw+readback 9597 ms, active 500000)
+  => median 10.00 s, worst 11.08 s, load 1293 ms, peak PSS 930 MB, RSS 1552 MB, splats 500000
+speed kitchen_2m_1920x1080
+  frame 0: 22.06 s (sort 392 ms, draw+readback 21669 ms, active 2000000)
+  frame 1: 22.24 s (sort 307 ms, draw+readback 21936 ms, active 2000000)
+  frame 2: 20.46 s (sort 223 ms, draw+readback 20233 ms, active 2000000)
+  frame 3: 21.39 s (sort 214 ms, draw+readback 21175 ms, active 2000000)
+  frame 4: 20.80 s (sort 212 ms, draw+readback 20587 ms, active 2000000)
+  frame 5: 21.78 s (sort 241 ms, draw+readback 21537 ms, active 2000000)
+  frame 6: 20.02 s (sort 298 ms, draw+readback 19725 ms, active 2000000)
+  frame 7: 20.37 s (sort 211 ms, draw+readback 20154 ms, active 2000000)
+  frame 8: 19.83 s (sort 225 ms, draw+readback 19610 ms, active 2000000)
+  frame 9: 20.96 s (sort 270 ms, draw+readback 20690 ms, active 2000000)
+  frame 10: 20.99 s (sort 215 ms, draw+readback 20773 ms, active 2000000)
+  frame 11: 20.86 s (sort 312 ms, draw+readback 20553 ms, active 2000000)
+  => median 20.83 s, worst 21.78 s, load 1542 ms, peak PSS 761 MB, RSS 1357 MB, splats 2000000
+speed kitchen_2m_3840x2160
+  frame 0: 29.07 s (sort 378 ms, draw+readback 28692 ms, active 2000000)
+  frame 1: 29.29 s (sort 249 ms, draw+readback 29046 ms, active 2000000)
+  frame 2: 28.48 s (sort 309 ms, draw+readback 28174 ms, active 2000000)
+  frame 3: 28.11 s (sort 360 ms, draw+readback 27749 ms, active 2000000)
+  frame 4: 27.34 s (sort 272 ms, draw+readback 27065 ms, active 2000000)
+  frame 5: 26.18 s (sort 280 ms, draw+readback 25899 ms, active 2000000)
+  frame 6: 26.76 s (sort 356 ms, draw+readback 26408 ms, active 2000000)
+  frame 7: 26.43 s (sort 284 ms, draw+readback 26146 ms, active 2000000)
+  frame 8: 26.77 s (sort 282 ms, draw+readback 26488 ms, active 2000000)
+  frame 9: 26.39 s (sort 332 ms, draw+readback 26057 ms, active 2000000)
+  frame 10: 26.33 s (sort 266 ms, draw+readback 26063 ms, active 2000000)
+  frame 11: 25.60 s (sort 357 ms, draw+readback 25244 ms, active 2000000)
+  => median 26.60 s, worst 28.48 s, load 1709 ms, peak PSS 1040 MB, RSS 1700 MB, splats 2000000
+CHAIN2
+variation maxStdDev3
+  frame 0: 31.65 s (sort 429 ms, draw+readback 31222 ms, active 2000000)
+  frame 1: 32.74 s (sort 380 ms, draw+readback 32360 ms, active 2000000)
+  frame 2: 32.56 s (sort 362 ms, draw+readback 32202 ms, active 2000000)
+  frame 3: 31.26 s (sort 326 ms, draw+readback 30935 ms, active 2000000)
+  frame 4: 31.64 s (sort 395 ms, draw+readback 31243 ms, active 2000000)
+  => median 31.64 s, worst 32.56 s, load 1798 ms, hasLod false
+variation lod
+  frame 0: 0.72 s (sort 326 ms, draw+readback 391 ms, active 1)
+  frame 1: 33.17 s (sort 2238 ms, draw+readback 30932 ms, active 1995457)
+  frame 2: 30.36 s (sort 2836 ms, draw+readback 27521 ms, active 1995072)
+  frame 3: 28.98 s (sort 2399 ms, draw+readback 26582 ms, active 1994660)
+  frame 4: 28.73 s (sort 2473 ms, draw+readback 26254 ms, active 1994165)
+  => median 28.98 s, worst 30.36 s, load 10036 ms, hasLod true
+{"d1":{"error":"Error: Input file is missing: /home/user/workspace/planning/research/spikes/splat-software-render/out/variation_default_last.png"},"d2":{"error":"Error: Input file is missing: /home/user/workspace/planning/research/spikes/splat-software-render/out/variation_default_last.png"}}
+ALLDONE

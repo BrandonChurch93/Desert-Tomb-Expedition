@@ -1,0 +1,764 @@
+{
+  "machine": {
+    "cpus": 4,
+    "cpuModel": "Intel(R) Xeon(R) Processor @ 2.90GHz",
+    "totalMemMb": 7957,
+    "flags": [
+      "--use-angle=swiftshader",
+      "--enable-unsafe-swiftshader",
+      "--ignore-gpu-blocklist",
+      "--enable-webgl"
+    ],
+    "date": "2026-12-02T03:02:49.746Z"
+  },
+  "runs": {
+    "kitchen_500k_1920x1080": {
+      "nFrames": 12,
+      "timedFrames": 10,
+      "frames": [
+        {
+          "totalMs": 6696.199999999255,
+          "sortMs": 198,
+          "renderCallMs": 44.399999998509884,
+          "readbackMs": 6453.800000000745,
+          "extraWaitLoops": 0,
+          "activeSplats": 500000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 6700
+        },
+        {
+          "totalMs": 6748.79999999702,
+          "sortMs": 69.19999999925494,
+          "renderCallMs": 0.8000000007450581,
+          "readbackMs": 6678.79999999702,
+          "extraWaitLoops": 0,
+          "activeSplats": 500000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 6759
+        },
+        {
+          "totalMs": 6363.099999997765,
+          "sortMs": 60.099999997764826,
+          "renderCallMs": 0.6000000014901161,
+          "readbackMs": 6302.39999999851,
+          "extraWaitLoops": 0,
+          "activeSplats": 500000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 6368
+        },
+        {
+          "totalMs": 6077.10000000149,
+          "sortMs": 65,
+          "renderCallMs": 0.5,
+          "readbackMs": 6011.60000000149,
+          "extraWaitLoops": 0,
+          "activeSplats": 500000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 6081
+        },
+        {
+          "totalMs": 6352.70000000298,
+          "sortMs": 54.100000001490116,
+          "renderCallMs": 0.5,
+          "readbackMs": 6298.10000000149,
+          "extraWaitLoops": 0,
+          "activeSplats": 500000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 6356
+        },
+        {
+          "totalMs": 5869,
+          "sortMs": 67.90000000223517,
+          "renderCallMs": 0.5,
+          "readbackMs": 5800.599999997765,
+          "extraWaitLoops": 0,
+          "activeSplats": 500000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 5872
+        },
+        {
+          "totalMs": 5902.099999997765,
+          "sortMs": 59.19999999925494,
+          "renderCallMs": 0.5999999977648258,
+          "readbackMs": 5842.300000000745,
+          "extraWaitLoops": 0,
+          "activeSplats": 500000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 5906
+        },
+        {
+          "totalMs": 6258.70000000298,
+          "sortMs": 57.900000002235174,
+          "renderCallMs": 0.30000000074505806,
+          "readbackMs": 6200.5,
+          "extraWaitLoops": 0,
+          "activeSplats": 500000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 6262
+        },
+        {
+          "totalMs": 6246.699999999255,
+          "sortMs": 69.89999999850988,
+          "renderCallMs": 0.5,
+          "readbackMs": 6176.300000000745,
+          "extraWaitLoops": 0,
+          "activeSplats": 500000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 6250
+        },
+        {
+          "totalMs": 5995.10000000149,
+          "sortMs": 56.600000001490116,
+          "renderCallMs": 0.5999999977648258,
+          "readbackMs": 5937.900000002235,
+          "extraWaitLoops": 0,
+          "activeSplats": 500000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 5999
+        },
+        {
+          "totalMs": 6565.5,
+          "sortMs": 54.19999999925494,
+          "renderCallMs": 0.4000000022351742,
+          "readbackMs": 6510.89999999851,
+          "extraWaitLoops": 0,
+          "activeSplats": 500000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 6571
+        },
+        {
+          "totalMs": 6629.300000000745,
+          "sortMs": 63.19999999925494,
+          "renderCallMs": 0.5,
+          "readbackMs": 6565.60000000149,
+          "extraWaitLoops": 0,
+          "activeSplats": 500000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 6635
+        }
+      ],
+      "medianSec": 6.252700000001117,
+      "worstSec": 6.629300000000745,
+      "bestSec": 5.869,
+      "medianSortSec": 0.05964999999850988,
+      "lastFrameStats": {
+        "meanRGB": 73.5477650784465,
+        "nonBlackFraction": 0.9999990354938272,
+        "fnv1a": "2e595c5c"
+      },
+      "pngOfLastFrame": {
+        "encodeMs": 186.5,
+        "bytes": 3457066
+      },
+      "playwrightScreenshotMs": 795,
+      "fileKey": "kitchen_500k",
+      "width": 1920,
+      "height": 1080,
+      "extra": {},
+      "init": {
+        "glInfo": {
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "vendor": "Google Inc. (Google)",
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "maxTextureSize": 8192,
+          "drawingBuffer": [
+            1920,
+            1080
+          ]
+        },
+        "numSplats": 500000,
+        "loadMs": 670,
+        "hasLod": false
+      },
+      "pageLoadMs": 979,
+      "peakRssMb": 1193,
+      "peakPssMb": 599,
+      "pageLogs": []
+    },
+    "kitchen_500k_3840x2160": {
+      "nFrames": 12,
+      "timedFrames": 10,
+      "frames": [
+        {
+          "totalMs": 11239.60000000149,
+          "sortMs": 171.30000000074506,
+          "renderCallMs": 54.80000000074506,
+          "readbackMs": 11013.5,
+          "extraWaitLoops": 0,
+          "activeSplats": 500000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 11243
+        },
+        {
+          "totalMs": 10398.300000000745,
+          "sortMs": 115.60000000149012,
+          "renderCallMs": 0.5,
+          "readbackMs": 10282.199999999255,
+          "extraWaitLoops": 0,
+          "activeSplats": 500000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 10408
+        },
+        {
+          "totalMs": 10505.70000000298,
+          "sortMs": 144.90000000223517,
+          "renderCallMs": 0.8999999985098839,
+          "readbackMs": 10359.900000002235,
+          "extraWaitLoops": 0,
+          "activeSplats": 500000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 10512
+        },
+        {
+          "totalMs": 10017.89999999851,
+          "sortMs": 146,
+          "renderCallMs": 0.8999999985098839,
+          "readbackMs": 9871,
+          "extraWaitLoops": 0,
+          "activeSplats": 500000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 10034
+        },
+        {
+          "totalMs": 9992.099999997765,
+          "sortMs": 147.89999999850988,
+          "renderCallMs": 0.6000000014901161,
+          "readbackMs": 9843.599999997765,
+          "extraWaitLoops": 0,
+          "activeSplats": 500000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 10006
+        },
+        {
+          "totalMs": 10477.800000000745,
+          "sortMs": 107.59999999776483,
+          "renderCallMs": 0.4000000022351742,
+          "readbackMs": 10369.800000000745,
+          "extraWaitLoops": 0,
+          "activeSplats": 500000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 10482
+        },
+        {
+          "totalMs": 10180.89999999851,
+          "sortMs": 164.30000000074506,
+          "renderCallMs": 0.5,
+          "readbackMs": 10016.099999997765,
+          "extraWaitLoops": 0,
+          "activeSplats": 500000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 10185
+        },
+        {
+          "totalMs": 11080.900000002235,
+          "sortMs": 125.30000000074506,
+          "renderCallMs": 0.5,
+          "readbackMs": 10955.10000000149,
+          "extraWaitLoops": 0,
+          "activeSplats": 500000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 11087
+        },
+        {
+          "totalMs": 9712.10000000149,
+          "sortMs": 151.80000000074506,
+          "renderCallMs": 0.6999999992549419,
+          "readbackMs": 9559.60000000149,
+          "extraWaitLoops": 0,
+          "activeSplats": 500000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 9718
+        },
+        {
+          "totalMs": 9488.5,
+          "sortMs": 127.60000000149012,
+          "renderCallMs": 0.6999999992549419,
+          "readbackMs": 9360.199999999255,
+          "extraWaitLoops": 0,
+          "activeSplats": 500000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 9493
+        },
+        {
+          "totalMs": 9788.599999997765,
+          "sortMs": 142.89999999850988,
+          "renderCallMs": 0.4000000022351742,
+          "readbackMs": 9645.29999999702,
+          "extraWaitLoops": 0,
+          "activeSplats": 500000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 9793
+        },
+        {
+          "totalMs": 9721.800000000745,
+          "sortMs": 125,
+          "renderCallMs": 0.30000000074505806,
+          "readbackMs": 9596.5,
+          "extraWaitLoops": 0,
+          "activeSplats": 500000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 9725
+        }
+      ],
+      "medianSec": 10.004999999998137,
+      "worstSec": 11.080900000002234,
+      "bestSec": 9.4885,
+      "medianSortSec": 0.14390000000037254,
+      "lastFrameStats": {
+        "meanRGB": 73.55561390817901,
+        "nonBlackFraction": 0.9999991560570988,
+        "fnv1a": "15f0a271"
+      },
+      "pngOfLastFrame": {
+        "encodeMs": 692.1999999992549,
+        "bytes": 11563840
+      },
+      "playwrightScreenshotMs": 2786,
+      "fileKey": "kitchen_500k",
+      "width": 3840,
+      "height": 2160,
+      "extra": {},
+      "init": {
+        "glInfo": {
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "vendor": "Google Inc. (Google)",
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "maxTextureSize": 8192,
+          "drawingBuffer": [
+            3840,
+            2160
+          ]
+        },
+        "numSplats": 500000,
+        "loadMs": 755.1000000014901,
+        "hasLod": false
+      },
+      "pageLoadMs": 1293,
+      "peakRssMb": 1552,
+      "peakPssMb": 930,
+      "pageLogs": []
+    },
+    "kitchen_2m_1920x1080": {
+      "nFrames": 12,
+      "timedFrames": 10,
+      "frames": [
+        {
+          "totalMs": 22061.099999997765,
+          "sortMs": 392.3999999985099,
+          "renderCallMs": 41,
+          "readbackMs": 21627.699999999255,
+          "extraWaitLoops": 0,
+          "activeSplats": 2000000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 22068
+        },
+        {
+          "totalMs": 22242.900000002235,
+          "sortMs": 307.4000000022352,
+          "renderCallMs": 0.6999999992549419,
+          "readbackMs": 21934.800000000745,
+          "extraWaitLoops": 0,
+          "activeSplats": 2000000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 22250
+        },
+        {
+          "totalMs": 20455.89999999851,
+          "sortMs": 223.19999999925494,
+          "renderCallMs": 0.6999999992549419,
+          "readbackMs": 20232,
+          "extraWaitLoops": 0,
+          "activeSplats": 2000000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 20461
+        },
+        {
+          "totalMs": 21388.300000000745,
+          "sortMs": 213.5,
+          "renderCallMs": 0.8000000007450581,
+          "readbackMs": 21174,
+          "extraWaitLoops": 0,
+          "activeSplats": 2000000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 21397
+        },
+        {
+          "totalMs": 20798.199999999255,
+          "sortMs": 211.5,
+          "renderCallMs": 0.6999999992549419,
+          "readbackMs": 20586,
+          "extraWaitLoops": 0,
+          "activeSplats": 2000000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 20810
+        },
+        {
+          "totalMs": 21777,
+          "sortMs": 240.5,
+          "renderCallMs": 0.5,
+          "readbackMs": 21536,
+          "extraWaitLoops": 0,
+          "activeSplats": 2000000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 21787
+        },
+        {
+          "totalMs": 20022.599999997765,
+          "sortMs": 297.5999999977648,
+          "renderCallMs": 0.5,
+          "readbackMs": 19724.5,
+          "extraWaitLoops": 0,
+          "activeSplats": 2000000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 20031
+        },
+        {
+          "totalMs": 20365.39999999851,
+          "sortMs": 211.19999999925494,
+          "renderCallMs": 0.5,
+          "readbackMs": 20153.699999999255,
+          "extraWaitLoops": 0,
+          "activeSplats": 2000000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 20372
+        },
+        {
+          "totalMs": 19834.5,
+          "sortMs": 224.60000000149012,
+          "renderCallMs": 0.6000000014901161,
+          "readbackMs": 19609.29999999702,
+          "extraWaitLoops": 0,
+          "activeSplats": 2000000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 19843
+        },
+        {
+          "totalMs": 20960.39999999851,
+          "sortMs": 270.19999999925494,
+          "renderCallMs": 1,
+          "readbackMs": 20689.199999999255,
+          "extraWaitLoops": 0,
+          "activeSplats": 2000000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 20971
+        },
+        {
+          "totalMs": 20988.099999997765,
+          "sortMs": 215.19999999925494,
+          "renderCallMs": 0.3999999985098839,
+          "readbackMs": 20772.5,
+          "extraWaitLoops": 0,
+          "activeSplats": 2000000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 20996
+        },
+        {
+          "totalMs": 20864.60000000149,
+          "sortMs": 311.6000000014901,
+          "renderCallMs": 0.5,
+          "readbackMs": 20552.5,
+          "extraWaitLoops": 0,
+          "activeSplats": 2000000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 20874
+        }
+      ],
+      "medianSec": 20.83140000000037,
+      "worstSec": 21.777,
+      "bestSec": 19.8345,
+      "medianSortSec": 0.22390000000037252,
+      "lastFrameStats": {
+        "meanRGB": 73.8424302340535,
+        "nonBlackFraction": 1,
+        "fnv1a": "41a17ead"
+      },
+      "pngOfLastFrame": {
+        "encodeMs": 213.69999999925494,
+        "bytes": 3700349
+      },
+      "playwrightScreenshotMs": 815,
+      "fileKey": "kitchen_2m",
+      "width": 1920,
+      "height": 1080,
+      "extra": {},
+      "init": {
+        "glInfo": {
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "vendor": "Google Inc. (Google)",
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "maxTextureSize": 8192,
+          "drawingBuffer": [
+            1920,
+            1080
+          ]
+        },
+        "numSplats": 2000000,
+        "loadMs": 1266.3999999985099,
+        "hasLod": false
+      },
+      "pageLoadMs": 1542,
+      "peakRssMb": 1357,
+      "peakPssMb": 761,
+      "pageLogs": []
+    },
+    "kitchen_2m_3840x2160": {
+      "nFrames": 12,
+      "timedFrames": 10,
+      "frames": [
+        {
+          "totalMs": 29069.800000000745,
+          "sortMs": 377.8999999985099,
+          "renderCallMs": 37.80000000074506,
+          "readbackMs": 28654.10000000149,
+          "extraWaitLoops": 0,
+          "activeSplats": 2000000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 29073
+        },
+        {
+          "totalMs": 29294.79999999702,
+          "sortMs": 248.5,
+          "renderCallMs": 0.5999999977648258,
+          "readbackMs": 29045.699999999255,
+          "extraWaitLoops": 0,
+          "activeSplats": 2000000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 29311
+        },
+        {
+          "totalMs": 28482.199999999255,
+          "sortMs": 308.5999999977648,
+          "renderCallMs": 0.8000000007450581,
+          "readbackMs": 28172.800000000745,
+          "extraWaitLoops": 0,
+          "activeSplats": 2000000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 28502
+        },
+        {
+          "totalMs": 28109,
+          "sortMs": 360.19999999925494,
+          "renderCallMs": 0.8000000007450581,
+          "readbackMs": 27748,
+          "extraWaitLoops": 0,
+          "activeSplats": 2000000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 28118
+        },
+        {
+          "totalMs": 27337.599999997765,
+          "sortMs": 272.3999999985099,
+          "renderCallMs": 0.5,
+          "readbackMs": 27064.699999999255,
+          "extraWaitLoops": 0,
+          "activeSplats": 2000000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 27346
+        },
+        {
+          "totalMs": 26178.800000000745,
+          "sortMs": 279.9000000022352,
+          "renderCallMs": 0.5,
+          "readbackMs": 25898.39999999851,
+          "extraWaitLoops": 0,
+          "activeSplats": 2000000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 26186
+        },
+        {
+          "totalMs": 26763.699999999255,
+          "sortMs": 355.5,
+          "renderCallMs": 0.5,
+          "readbackMs": 26407.699999999255,
+          "extraWaitLoops": 0,
+          "activeSplats": 2000000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 26771
+        },
+        {
+          "totalMs": 26430.39999999851,
+          "sortMs": 284.1000000014901,
+          "renderCallMs": 2.899999998509884,
+          "readbackMs": 26143.39999999851,
+          "extraWaitLoops": 0,
+          "activeSplats": 2000000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 26438
+        },
+        {
+          "totalMs": 26769.699999999255,
+          "sortMs": 282,
+          "renderCallMs": 0.6999999992549419,
+          "readbackMs": 26487,
+          "extraWaitLoops": 0,
+          "activeSplats": 2000000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 26787
+        },
+        {
+          "totalMs": 26389.10000000149,
+          "sortMs": 331.80000000074506,
+          "renderCallMs": 0.6000000014901161,
+          "readbackMs": 26056.699999999255,
+          "extraWaitLoops": 0,
+          "activeSplats": 2000000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 26397
+        },
+        {
+          "totalMs": 26328.599999997765,
+          "sortMs": 266.0999999977648,
+          "renderCallMs": 0.6000000014901161,
+          "readbackMs": 26061.89999999851,
+          "extraWaitLoops": 0,
+          "activeSplats": 2000000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 26336
+        },
+        {
+          "totalMs": 25600.699999999255,
+          "sortMs": 356.5999999977648,
+          "renderCallMs": 0.5,
+          "readbackMs": 25243.60000000149,
+          "extraWaitLoops": 0,
+          "activeSplats": 2000000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 25650
+        }
+      ],
+      "medianSec": 26.59704999999888,
+      "worstSec": 28.482199999999256,
+      "bestSec": 25.600699999999254,
+      "medianSortSec": 0.29634999999962747,
+      "lastFrameStats": {
+        "meanRGB": 73.85098930201903,
+        "nonBlackFraction": 1,
+        "fnv1a": "2f3add34"
+      },
+      "pngOfLastFrame": {
+        "encodeMs": 668.6000000014901,
+        "bytes": 12735051
+      },
+      "playwrightScreenshotMs": 3137,
+      "fileKey": "kitchen_2m",
+      "width": 3840,
+      "height": 2160,
+      "extra": {},
+      "init": {
+        "glInfo": {
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "vendor": "Google Inc. (Google)",
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "maxTextureSize": 8192,
+          "drawingBuffer": [
+            3840,
+            2160
+          ]
+        },
+        "numSplats": 2000000,
+        "loadMs": 1377.5,
+        "hasLod": false
+      },
+      "pageLoadMs": 1709,
+      "peakRssMb": 1700,
+      "peakPssMb": 1040,
+      "pageLogs": []
+    }
+  }
+}

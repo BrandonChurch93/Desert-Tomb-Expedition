@@ -1,0 +1,239 @@
+{
+  "machine": {
+    "cpus": 4,
+    "cpuModel": "Intel(R) Xeon(R) Processor @ 2.90GHz",
+    "totalMemMb": 7957,
+    "flags": [
+      "--use-angle=swiftshader",
+      "--enable-unsafe-swiftshader",
+      "--ignore-gpu-blocklist",
+      "--enable-webgl"
+    ],
+    "date": "2026-12-02T03:16:07.301Z"
+  },
+  "runs": {
+    "maxStdDev3": {
+      "nFrames": 5,
+      "timedFrames": 3,
+      "frames": [
+        {
+          "totalMs": 31651.5,
+          "sortMs": 429.19999999925494,
+          "renderCallMs": 49.399999998509884,
+          "readbackMs": 31172.900000002235,
+          "extraWaitLoops": 0,
+          "activeSplats": 2000000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 31659
+        },
+        {
+          "totalMs": 32740.10000000149,
+          "sortMs": 379.8999999985099,
+          "renderCallMs": 0.9000000022351742,
+          "readbackMs": 32359.300000000745,
+          "extraWaitLoops": 0,
+          "activeSplats": 2000000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 32760
+        },
+        {
+          "totalMs": 32563,
+          "sortMs": 361.5,
+          "renderCallMs": 0.7000000029802322,
+          "readbackMs": 32200.79999999702,
+          "extraWaitLoops": 0,
+          "activeSplats": 2000000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 32574
+        },
+        {
+          "totalMs": 31261.699999999255,
+          "sortMs": 326.30000000074506,
+          "renderCallMs": 0.8999999985098839,
+          "readbackMs": 30934.5,
+          "extraWaitLoops": 0,
+          "activeSplats": 2000000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 31270
+        },
+        {
+          "totalMs": 31637.300000000745,
+          "sortMs": 394.80000000074506,
+          "renderCallMs": 1,
+          "readbackMs": 31241.5,
+          "extraWaitLoops": 0,
+          "activeSplats": 2000000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "wallMs": 31646
+        }
+      ],
+      "medianSec": 31.637300000000746,
+      "worstSec": 32.563,
+      "bestSec": 31.261699999999255,
+      "medianSortSec": 0.3615,
+      "lastFrameStats": {
+        "meanRGB": 69.94815063978909,
+        "nonBlackFraction": 1,
+        "fnv1a": "41dad37b"
+      },
+      "fileKey": "kitchen_2m",
+      "width": 3840,
+      "height": 2160,
+      "extra": {
+        "maxStdDev": 3
+      },
+      "init": {
+        "glInfo": {
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "vendor": "Google Inc. (Google)",
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "maxTextureSize": 8192,
+          "drawingBuffer": [
+            3840,
+            2160
+          ]
+        },
+        "numSplats": 2000000,
+        "loadMs": 1458.199999999255,
+        "hasLod": false
+      },
+      "pageLoadMs": 1798,
+      "peakRssMb": 1690,
+      "peakPssMb": 1082,
+      "pageLogs": []
+    },
+    "lod": {
+      "nFrames": 5,
+      "timedFrames": 3,
+      "frames": [
+        {
+          "totalMs": 717.2000000029802,
+          "sortMs": 325.69999999925494,
+          "renderCallMs": 108.30000000074506,
+          "readbackMs": 282.69999999925494,
+          "extraWaitLoops": 0,
+          "activeSplats": 1,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "lodWaitMs": 103,
+          "lodWaitLoops": 10,
+          "wallMs": 721
+        },
+        {
+          "totalMs": 33170.099999997765,
+          "sortMs": 2237.89999999851,
+          "renderCallMs": 3.699999999254942,
+          "readbackMs": 30928.20000000298,
+          "extraWaitLoops": 0,
+          "activeSplats": 1995457,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "lodWaitMs": 1657.8999999985099,
+          "lodWaitLoops": 266,
+          "wallMs": 33177
+        },
+        {
+          "totalMs": 30357.699999999255,
+          "sortMs": 2836.300000000745,
+          "renderCallMs": 0.8999999985098839,
+          "readbackMs": 27520.199999999255,
+          "extraWaitLoops": 0,
+          "activeSplats": 1995072,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "lodWaitMs": 2530.300000000745,
+          "lodWaitLoops": 117,
+          "wallMs": 30367
+        },
+        {
+          "totalMs": 28981.300000000745,
+          "sortMs": 2399.2000000029802,
+          "renderCallMs": 0.6999999992549419,
+          "readbackMs": 26580.800000000745,
+          "extraWaitLoops": 0,
+          "activeSplats": 1994660,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "lodWaitMs": 2161.10000000149,
+          "lodWaitLoops": 100,
+          "wallMs": 28995
+        },
+        {
+          "totalMs": 28727.5,
+          "sortMs": 2472.900000002235,
+          "renderCallMs": 0.3999999985098839,
+          "readbackMs": 26253.89999999851,
+          "extraWaitLoops": 0,
+          "activeSplats": 1994165,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false,
+          "lodWaitMs": 2254.900000002235,
+          "lodWaitLoops": 100,
+          "wallMs": 28738
+        }
+      ],
+      "medianSec": 28.981300000000743,
+      "worstSec": 30.357699999999255,
+      "bestSec": 28.7275,
+      "medianSortSec": 2.472900000002235,
+      "lastFrameStats": {
+        "meanRGB": 69.94344766750257,
+        "nonBlackFraction": 1,
+        "fnv1a": "a9f1af00"
+      },
+      "fileKey": "kitchen_2m",
+      "width": 3840,
+      "height": 2160,
+      "extra": {
+        "lod": true
+      },
+      "init": {
+        "glInfo": {
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "vendor": "Google Inc. (Google)",
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "maxTextureSize": 8192,
+          "drawingBuffer": [
+            3840,
+            2160
+          ]
+        },
+        "numSplats": 0,
+        "loadMs": 9652,
+        "hasLod": true
+      },
+      "pageLoadMs": 10036,
+      "peakRssMb": 2149,
+      "peakPssMb": 1507,
+      "pageLogs": []
+    }
+  },
+  "diff_default_vs_maxStdDev3": {
+    "error": "Error: Input file is missing: /home/user/workspace/planning/research/spikes/splat-software-render/out/variation_default_last.png"
+  },
+  "diff_default_vs_lod": {
+    "error": "Error: Input file is missing: /home/user/workspace/planning/research/spikes/splat-software-render/out/variation_default_last.png"
+  },
+  "diff_maxStdDev3_vs_lod": {
+    "pixels": 8294400,
+    "differingPixels": 484,
+    "maxChannelDiff": 17,
+    "meanDiffOfDiffering": 10.305785123966942,
+    "bytesIdentical": false
+  }
+}

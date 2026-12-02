@@ -1,0 +1,11 @@
+{
+ "space": "microsoft/TRELLIS.2",
+ "input": "isolated/king-34.png",
+ "resolution": "1024",
+ "decimation_target": 500000,
+ "texture_size": 4096,
+ "seed": 0,
+ "ok": false,
+ "error": "AppError: You have exceeded your ZeroGPU runs limit. Authenticate with a Hugging Face token for more quota - https://huggingface.co/settings/tokens",
+ "total_s": 2.1
+}

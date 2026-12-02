@@ -1,0 +1,146 @@
+{
+  "machine": {
+    "cpus": 4,
+    "cpuModel": "Intel(R) Xeon(R) Processor @ 2.90GHz",
+    "totalMemMb": 7957,
+    "flags": [
+      "--use-angle=swiftshader",
+      "--enable-unsafe-swiftshader",
+      "--ignore-gpu-blocklist",
+      "--enable-webgl"
+    ],
+    "date": "2026-12-02T03:01:04.260Z"
+  },
+  "runs": {
+    "kitchen_2m_1920x1080": {
+      "A": {
+        "frame": {
+          "totalMs": 25635.400000002235,
+          "sortMs": 483.6000000014901,
+          "renderCallMs": 48,
+          "readbackMs": 25103.800000000745,
+          "extraWaitLoops": 0,
+          "activeSplats": 2000000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false
+        },
+        "stats": {
+          "meanRGB": 65.6367081404321,
+          "nonBlackFraction": 1,
+          "fnv1a": "9b068d3"
+        },
+        "png": {
+          "encodeMs": 184.39999999850988,
+          "bytes": 3684922
+        },
+        "frameAgain": {
+          "totalMs": 24718.699999999255,
+          "sortMs": 233.30000000074506,
+          "renderCallMs": 3.199999999254942,
+          "readbackMs": 24482.199999999255,
+          "extraWaitLoops": 0,
+          "activeSplats": 2000000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false
+        },
+        "statsAgain": {
+          "meanRGB": 65.6367081404321,
+          "nonBlackFraction": 1,
+          "fnv1a": "9b068d3"
+        },
+        "boxOnlyStats": {
+          "meanRGB": 2.174825585133745,
+          "nonBlackFraction": 0.030903742283950618,
+          "fnv1a": "8be680a8"
+        },
+        "fileKey": "kitchen_2m",
+        "width": 1920,
+        "height": 1080,
+        "extra": {},
+        "init": {
+          "glInfo": {
+            "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+            "vendor": "Google Inc. (Google)",
+            "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+            "maxTextureSize": 8192,
+            "drawingBuffer": [
+              1920,
+              1080
+            ]
+          },
+          "numSplats": 2000000,
+          "loadMs": 1817.800000000745,
+          "hasLod": false
+        },
+        "pageLoadMs": 2302,
+        "peakRssMb": 1378,
+        "peakPssMb": 780,
+        "pageLogs": []
+      },
+      "B": {
+        "frame": {
+          "totalMs": 23354.5,
+          "sortMs": 474.3999999985099,
+          "renderCallMs": 39.69999999925494,
+          "readbackMs": 22840.400000002235,
+          "extraWaitLoops": 0,
+          "activeSplats": 2000000,
+          "sorting": false,
+          "sortDirty": false,
+          "lodDirty": false
+        },
+        "stats": {
+          "meanRGB": 65.6367081404321,
+          "nonBlackFraction": 1,
+          "fnv1a": "9b068d3"
+        },
+        "png": {
+          "encodeMs": 200.40000000223517,
+          "bytes": 3684922
+        },
+        "fileKey": "kitchen_2m",
+        "width": 1920,
+        "height": 1080,
+        "extra": {},
+        "init": {
+          "glInfo": {
+            "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+            "vendor": "Google Inc. (Google)",
+            "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+            "maxTextureSize": 8192,
+            "drawingBuffer": [
+              1920,
+              1080
+            ]
+          },
+          "numSplats": 2000000,
+          "loadMs": 1725.6000000014901,
+          "hasLod": false
+        },
+        "pageLoadMs": 2036,
+        "peakRssMb": 1329,
+        "peakPssMb": 741,
+        "pageLogs": []
+      },
+      "diff_pageA_vs_pageB": {
+        "pixels": 2073600,
+        "differingPixels": 0,
+        "maxChannelDiff": 0,
+        "meanDiffOfDiffering": 0,
+        "bytesIdentical": true
+      },
+      "diff_pageA_vs_sameAgain": {
+        "pixels": 2073600,
+        "differingPixels": 0,
+        "maxChannelDiff": 0,
+        "meanDiffOfDiffering": 0,
+        "bytesIdentical": true
+      },
+      "boxVisiblePixels": 32944,
+      "boxSilhouettePixels": 64082,
+      "boxVisibleFraction": 0.514091320495615
+    }
+  }
+}

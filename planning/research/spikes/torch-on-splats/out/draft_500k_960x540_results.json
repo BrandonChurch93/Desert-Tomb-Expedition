@@ -1,0 +1,677 @@
+{
+  "file": "kitchen_500k",
+  "width": 960,
+  "height": 540,
+  "init": {
+    "numSplats": 500000,
+    "loadMs": 712.5,
+    "three": "186",
+    "falloffPatched": true
+  },
+  "params": {
+    "CAM": {
+      "pos": [
+        0.1,
+        0.05,
+        0.6
+      ],
+      "look": [
+        0.05,
+        -0.2,
+        -3
+      ]
+    },
+    "NIGHT": [
+      0.11,
+      0.125,
+      0.16
+    ],
+    "TORCH": {
+      "strength": 4,
+      "k": 5,
+      "clampMax": 1.5,
+      "tint": [
+        1,
+        0.62,
+        0.3
+      ],
+      "ambientDisplay": [
+        0.11,
+        0.125,
+        0.16
+      ],
+      "normalMix": 0
+    },
+    "P": {
+      "left": [
+        -0.55,
+        0.15,
+        -2
+      ],
+      "mid": [
+        0.3,
+        0,
+        -3.3
+      ],
+      "right": [
+        0.65,
+        0.15,
+        -2.1
+      ]
+    },
+    "MESHES": {
+      "statue": [
+        0.42,
+        -0.95,
+        -2.5
+      ],
+      "statueYaw": 0.5,
+      "prop": [
+        -0.6,
+        -0.3,
+        -1.45
+      ],
+      "propSize": 0.09
+    }
+  },
+  "shots": {
+    "0": {
+      "name": "0_plain_daylight",
+      "caption": "0 plain render (as exported)",
+      "torch": {
+        "plain": true
+      },
+      "cam": {
+        "pos": [
+          0.1,
+          0.05,
+          0.6
+        ],
+        "look": [
+          0.05,
+          -0.2,
+          -3
+        ]
+      },
+      "frames": [
+        {
+          "totalMs": 9076,
+          "sortMs": 262.5,
+          "drawMs": 8813.5,
+          "activeSplats": 500000,
+          "meanRGB": 57.62151491769547
+        }
+      ],
+      "error": null
+    },
+    "A": {
+      "name": "A_night_base",
+      "caption": "A night base, no torch",
+      "torch": {
+        "strength": 0,
+        "k": 5,
+        "clampMax": 1.5,
+        "tint": [
+          1,
+          0.62,
+          0.3
+        ],
+        "ambientDisplay": [
+          0.11,
+          0.125,
+          0.16
+        ],
+        "normalMix": 0
+      },
+      "cam": {
+        "pos": [
+          0.1,
+          0.05,
+          0.6
+        ],
+        "look": [
+          0.05,
+          -0.2,
+          -3
+        ]
+      },
+      "frames": [
+        {
+          "totalMs": 4804.199999999255,
+          "sortMs": 138.19999999925494,
+          "drawMs": 4666,
+          "activeSplats": 500000,
+          "meanRGB": 7.388099279835391
+        }
+      ],
+      "error": null
+    },
+    "B1": {
+      "name": "B1_torch_left_window",
+      "caption": "B1 torch left, near window",
+      "torch": {
+        "strength": 4,
+        "k": 5,
+        "clampMax": 1.5,
+        "tint": [
+          1,
+          0.62,
+          0.3
+        ],
+        "ambientDisplay": [
+          0.11,
+          0.125,
+          0.16
+        ],
+        "normalMix": 0,
+        "pos": [
+          -0.55,
+          0.15,
+          -2
+        ]
+      },
+      "cam": {
+        "pos": [
+          0.1,
+          0.05,
+          0.6
+        ],
+        "look": [
+          0.05,
+          -0.2,
+          -3
+        ]
+      },
+      "frames": [
+        {
+          "totalMs": 5383.599999997765,
+          "sortMs": 57.80000000074506,
+          "drawMs": 5325.79999999702,
+          "activeSplats": 500000,
+          "meanRGB": 29.124891975308643
+        }
+      ],
+      "error": null
+    },
+    "B2": {
+      "name": "B2_torch_mid_stove",
+      "caption": "B2 torch middle, near stove",
+      "torch": {
+        "strength": 4,
+        "k": 5,
+        "clampMax": 1.5,
+        "tint": [
+          1,
+          0.62,
+          0.3
+        ],
+        "ambientDisplay": [
+          0.11,
+          0.125,
+          0.16
+        ],
+        "normalMix": 0,
+        "pos": [
+          0.3,
+          0,
+          -3.3
+        ]
+      },
+      "cam": {
+        "pos": [
+          0.1,
+          0.05,
+          0.6
+        ],
+        "look": [
+          0.05,
+          -0.2,
+          -3
+        ]
+      },
+      "frames": [
+        {
+          "totalMs": 5115.300000000745,
+          "sortMs": 52.30000000074506,
+          "drawMs": 5063,
+          "activeSplats": 500000,
+          "meanRGB": 23.626126543209878
+        }
+      ],
+      "error": null
+    },
+    "B3": {
+      "name": "B3_torch_right_fridge",
+      "caption": "B3 torch right, near fridge",
+      "torch": {
+        "strength": 4,
+        "k": 5,
+        "clampMax": 1.5,
+        "tint": [
+          1,
+          0.62,
+          0.3
+        ],
+        "ambientDisplay": [
+          0.11,
+          0.125,
+          0.16
+        ],
+        "normalMix": 0,
+        "pos": [
+          0.65,
+          0.15,
+          -2.1
+        ]
+      },
+      "cam": {
+        "pos": [
+          0.1,
+          0.05,
+          0.6
+        ],
+        "look": [
+          0.05,
+          -0.2,
+          -3
+        ]
+      },
+      "frames": [
+        {
+          "totalMs": 5272.199999999255,
+          "sortMs": 61.19999999925494,
+          "drawMs": 5211,
+          "activeSplats": 500000,
+          "meanRGB": 28.9555195473251
+        }
+      ],
+      "error": null
+    },
+    "B4": {
+      "name": "B4_torch_mid_with_normals",
+      "caption": "B4 extra: B2 + shading by splat normal",
+      "torch": {
+        "strength": 5,
+        "k": 5,
+        "clampMax": 1.5,
+        "tint": [
+          1,
+          0.62,
+          0.3
+        ],
+        "ambientDisplay": [
+          0.11,
+          0.125,
+          0.16
+        ],
+        "normalMix": 1,
+        "pos": [
+          0.3,
+          0,
+          -3.3
+        ]
+      },
+      "cam": {
+        "pos": [
+          0.1,
+          0.05,
+          0.6
+        ],
+        "look": [
+          0.05,
+          -0.2,
+          -3
+        ]
+      },
+      "frames": [
+        {
+          "totalMs": 4914.10000000149,
+          "sortMs": 67.19999999925494,
+          "drawMs": 4846.900000002235,
+          "activeSplats": 500000,
+          "meanRGB": 20.706314300411524
+        }
+      ],
+      "error": null
+    },
+    "C1": {
+      "name": "C1_carried_torch",
+      "caption": "C1 carried torch, walk step 1",
+      "torch": {
+        "strength": 4,
+        "k": 5,
+        "clampMax": 1.5,
+        "tint": [
+          1,
+          0.62,
+          0.3
+        ],
+        "ambientDisplay": [
+          0.11,
+          0.125,
+          0.16
+        ],
+        "normalMix": 0,
+        "pos": [
+          0.616189287116242,
+          -0.1826194313118226,
+          0.6313368273218941
+        ]
+      },
+      "cam": {
+        "pos": [
+          0.3,
+          0.05,
+          1
+        ],
+        "look": [
+          -0.6,
+          -0.35,
+          -2.4
+        ]
+      },
+      "frames": [
+        {
+          "totalMs": 5162.89999999851,
+          "sortMs": 57.19999999925494,
+          "drawMs": 5105.699999999255,
+          "activeSplats": 500000,
+          "meanRGB": 22.360496399176956
+        }
+      ],
+      "error": null
+    },
+    "C2": {
+      "name": "C2_carried_torch",
+      "caption": "C2 carried torch, walk step 2",
+      "torch": {
+        "strength": 4,
+        "k": 5,
+        "clampMax": 1.5,
+        "tint": [
+          1,
+          0.62,
+          0.3
+        ],
+        "ambientDisplay": [
+          0.11,
+          0.125,
+          0.16
+        ],
+        "normalMix": 0,
+        "pos": [
+          0.4566266677374316,
+          -0.1931370447553533,
+          -0.2699519753966344
+        ]
+      },
+      "cam": {
+        "pos": [
+          0.15,
+          0.05,
+          0.1
+        ],
+        "look": [
+          -0.6,
+          -0.35,
+          -2.4
+        ]
+      },
+      "frames": [
+        {
+          "totalMs": 5764.39999999851,
+          "sortMs": 58.899999998509884,
+          "drawMs": 5705.5,
+          "activeSplats": 500000,
+          "meanRGB": 24.465979938271605
+        }
+      ],
+      "error": null
+    },
+    "C3": {
+      "name": "C3_carried_torch",
+      "caption": "C3 carried torch, walk step 3",
+      "torch": {
+        "strength": 4,
+        "k": 5,
+        "clampMax": 1.5,
+        "tint": [
+          1,
+          0.62,
+          0.3
+        ],
+        "ambientDisplay": [
+          0.11,
+          0.125,
+          0.16
+        ],
+        "normalMix": 0,
+        "pos": [
+          0.2879728441387057,
+          -0.2131122642937211,
+          -1.171272915005789
+        ]
+      },
+      "cam": {
+        "pos": [
+          0,
+          0.05,
+          -0.8
+        ],
+        "look": [
+          -0.6,
+          -0.35,
+          -2.4
+        ]
+      },
+      "frames": [
+        {
+          "totalMs": 4507.5,
+          "sortMs": 57.69999999925494,
+          "drawMs": 4449.800000000745,
+          "activeSplats": 500000,
+          "meanRGB": 39.72127829218107
+        }
+      ],
+      "error": null
+    },
+    "D1": {
+      "name": "D1_meshes_torch_between",
+      "caption": "D1 meshes + PointLight, torch between",
+      "torch": {
+        "strength": 4,
+        "k": 5,
+        "clampMax": 1.5,
+        "tint": [
+          1,
+          0.62,
+          0.3
+        ],
+        "ambientDisplay": [
+          0.11,
+          0.125,
+          0.16
+        ],
+        "normalMix": 0,
+        "pos": [
+          -0.05,
+          0,
+          -1.5
+        ]
+      },
+      "cam": {
+        "pos": [
+          0.1,
+          0.05,
+          0.6
+        ],
+        "look": [
+          0.05,
+          -0.2,
+          -3
+        ]
+      },
+      "frames": [
+        {
+          "totalMs": 5227.10000000149,
+          "sortMs": 64.30000000074506,
+          "drawMs": 5162.800000000745,
+          "activeSplats": 500000,
+          "meanRGB": 31.734819958847737
+        }
+      ],
+      "error": null
+    },
+    "D2": {
+      "name": "D2_meshes_torch_front_right",
+      "caption": "D2 meshes + PointLight, torch front right",
+      "torch": {
+        "strength": 4,
+        "k": 5,
+        "clampMax": 1.5,
+        "tint": [
+          1,
+          0.62,
+          0.3
+        ],
+        "ambientDisplay": [
+          0.11,
+          0.125,
+          0.16
+        ],
+        "normalMix": 0,
+        "pos": [
+          0.7,
+          0.3,
+          -1.3
+        ]
+      },
+      "cam": {
+        "pos": [
+          -0.1,
+          0.1,
+          0.2
+        ],
+        "look": [
+          0.1,
+          -0.3,
+          -2.5
+        ]
+      },
+      "frames": [
+        {
+          "totalMs": 5047.39999999851,
+          "sortMs": 49.600000001490116,
+          "drawMs": 4997.79999999702,
+          "activeSplats": 500000,
+          "meanRGB": 33.99019032921811
+        }
+      ],
+      "error": null
+    },
+    "E": {
+      "name": "E_spark_shadow",
+      "caption": "E spark-shadow: statue shadow on splats",
+      "torch": {
+        "strength": 4,
+        "k": 5,
+        "clampMax": 1.5,
+        "tint": [
+          1,
+          0.62,
+          0.3
+        ],
+        "ambientDisplay": [
+          0.11,
+          0.125,
+          0.16
+        ],
+        "normalMix": 0,
+        "pos": [
+          -0.05,
+          0,
+          -1.5
+        ]
+      },
+      "cam": {
+        "pos": [
+          0.1,
+          0.05,
+          0.6
+        ],
+        "look": [
+          0.05,
+          -0.2,
+          -3
+        ]
+      },
+      "frames": [
+        {
+          "totalMs": 44547.39999999851,
+          "sortMs": 39634.79999999702,
+          "drawMs": 4912.60000000149,
+          "activeSplats": 500000,
+          "meanRGB": 26.451044238683128
+        }
+      ],
+      "error": null
+    },
+    "E2": {
+      "name": "E2_spark_shadow_torch_left",
+      "caption": "E2 extra: spark-shadow, torch at left",
+      "torch": {
+        "strength": 4,
+        "k": 5,
+        "clampMax": 1.5,
+        "tint": [
+          1,
+          0.62,
+          0.3
+        ],
+        "ambientDisplay": [
+          0.11,
+          0.125,
+          0.16
+        ],
+        "normalMix": 0,
+        "pos": [
+          -0.45,
+          0.25,
+          -2.2
+        ]
+      },
+      "cam": {
+        "pos": [
+          0.1,
+          0.05,
+          0.6
+        ],
+        "look": [
+          0.05,
+          -0.2,
+          -3
+        ]
+      },
+      "frames": [
+        {
+          "totalMs": 90102.5,
+          "sortMs": 74614.69999999925,
+          "drawMs": 15487.800000000745,
+          "activeSplats": 500000,
+          "meanRGB": 17.52596450617284
+        }
+      ],
+      "error": null
+    }
+  },
+  "peak": {
+    "peakRssMb": 1200,
+    "peakPssMb": 612
+  },
+  "fullRunPageLogs": [],
+  "peakOnlyRun": {
+    "peakRssMb": 1174,
+    "peakPssMb": 450
+  },
+  "pageLogs": []
+}

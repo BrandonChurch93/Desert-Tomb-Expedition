@@ -1,0 +1,8 @@
+Wed Dec  2 03:47:47 UTC 2026
+plain  38.97s wall, 79.0s cpu  40.24s wall, 86.7s cpu  32.14s wall, 83.3s cpu
+torch  25.11s wall, 72.1s cpu  39.70s wall, 79.7s cpu  44.46s wall, 84.5s cpu
+plain  39.77s wall, 81.8s cpu  29.73s wall, 81.3s cpu  20.35s wall, 74.0s cpu
+torch  19.69s wall, 71.6s cpu  21.88s wall, 75.4s cpu  32.23s wall, 76.6s cpu
+median wall: plain 30.93 s, torch 35.96 s
+median cpu:  plain 82.3 s, torch 78.2 s
+Wed Dec  2 03:54:15 UTC 2026
