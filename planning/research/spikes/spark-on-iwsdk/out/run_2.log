@@ -1,0 +1,45 @@
+xrmono 147 s {"info":{"threeRevision":"185","sceneIsThreeScene":true,"cameraIsThreeCamera":true,"gl":{"version":"WebGL 2.0 (OpenGL ES 3.0 Chromium)","renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","antialias":true,"samples":4,"drawingBuffer":[960,540],"multiviewExt":true},"pixelRatio":1,"toneMapping":0,"numSplats":500000,"loadMs":619.8999999985099,"xrObject":true,"cameraParent":"Group","sceneChildren":["Group","LevelRoot","Mesh","AmbientLight","DirectionalLight"]},"enter":{"ok":true,"ms":134,"mode":null,"blend":"opaque","refSpace":"Bt","baseLayer":true,"layers":0,"player":[0,0,0]},"device":{"name":"Meta Quest 3","stereo":false,"fovy":1.0471975511965976,"ipd":0.063,"pos":[0,0,0]},"still":{"eye":{"pos":[-0.03150000050663948,0,0],"quat":[0,0,0,1],"proj":[0.9742785692214966,0,0,0,0,1.7320507764816284,0,0,0,0,-1.000100016593933,-1,0,0,-0.10000500082969666,0]},"ms":65792,"framesWaited":10,"settled":true,"activeSplats":500000,"presenting":true,"xrViews":2,"viewports":[[0,0,960,540],[480,0,0,540]],"cameraPos":[0,0,0.030689775943756104],"cameraDir":[0,0,-1],"fov":59.99847793469766,"aspect":1.7777777777777777,"splatQuat":[1,0,0,0],"calls":8,"triangles":2017904,"drawingBuffer":[960,540],"errors":[]},"grabMean":64.65388760288066,"usedPageScreenshot":false,"wallMs":77393,"file":{"png":"out/IWSDK Emulator One Eye.png","jpg":"out/Desert and Swamp - Spark On IWSDK Test IWSDK Emulator One Eye - 960x540.jpg","width":960,"height":540},"logs":[],"quiet":{"waitedMs":60456,"busy":true},"when":"2026-12-02T05:18:57.604Z"}
+flateye 131 s {"info":{"threeRevision":"185","sceneIsThreeScene":true,"cameraIsThreeCamera":true,"gl":{"version":"WebGL 2.0 (OpenGL ES 3.0 Chromium)","renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","antialias":true,"samples":4,"drawingBuffer":[960,540],"multiviewExt":true},"pixelRatio":1,"toneMapping":0,"numSplats":500000,"loadMs":1212.6000000014901,"xrObject":true,"cameraParent":"Group","sceneChildren":["Group","LevelRoot","Mesh","AmbientLight","DirectionalLight"]},"eyeUsed":{"pos":[-0.03150000050663948,0,0],"quat":[0,0,0,1],"proj":[0.9742785692214966,0,0,0,0,1.7320507764816284,0,0,0,0,-1.000100016593933,-1,0,0,-0.10000500082969666,0]},"still":{"eye":null,"ms":57178.69999999553,"framesWaited":9,"settled":true,"activeSplats":500000,"presenting":false,"xrViews":1,"viewports":null,"cameraPos":[-0.03150000050663948,0,0],"cameraDir":[0,0,-1],"fov":60,"aspect":1.7777777777777777,"splatQuat":[1,0,0,0],"calls":2,"triangles":1000012,"drawingBuffer":[960,540],"errors":[]},"wallMs":59780,"file":{"png":"out/IWSDK Flat At Emulator Eye.png","jpg":"out/Desert and Swamp - Spark On IWSDK Test IWSDK Flat At Emulator Eye - 960x540.jpg","width":960,"height":540},"logs":[],"quiet":{"waitedMs":60687,"busy":true},"when":"2026-12-02T05:21:08.406Z"}
+xrfull 906 s {"failed":"page.evaluate: Target page, context or browser has been closed\n    at /home/user/workspace/planning/research/spikes/spark-on-iwsdk/shoot.mjs:136:26\n    at async withPage (/home/user/workspace/planning/research/spikes/spark-on-iwsdk/shoot.mjs:59:22)\n    at async file:///home/user/workspace/planning/research/spikes/spark-on-iwsdk/shoot.mjs:171:22","when":"2026-12-02T05:36:13.925Z"}
+diffs {
+ "flat_vs_plain": {
+  "pixels": 518400,
+  "identicalFraction": 0.9301736111111111,
+  "meanAbsDiff": 0.11247492283950618,
+  "maxDiff": 121,
+  "fractionOver8": 0.0004861111111111111,
+  "fractionOver32": 0.00017554012345679014
+ },
+ "flat_vs_plain_left_half_no_box": {
+  "pixels": 259200,
+  "identicalFraction": 0.9359645061728395,
+  "meanAbsDiff": 0.06647376543209876,
+  "maxDiff": 4,
+  "fractionOver8": 0,
+  "fractionOver32": 0
+ },
+ "emulator_one_eye_vs_flat": {
+  "pixels": 518400,
+  "identicalFraction": 0.024093364197530866,
+  "meanAbsDiff": 18.038360339506173,
+  "maxDiff": 236,
+  "fractionOver8": 0.4459837962962963,
+  "fractionOver32": 0.18205632716049383
+ },
+ "emulator_one_eye_vs_plain": {
+  "pixels": 518400,
+  "identicalFraction": 0.012391975308641976,
+  "meanAbsDiff": 18.064564043209877,
+  "maxDiff": 232,
+  "fractionOver8": 0.44583333333333336,
+  "fractionOver32": 0.18200810185185184
+ },
+ "emulator_one_eye_vs_flat_at_same_eye": {
+  "pixels": 518400,
+  "identicalFraction": 0.47162037037037036,
+  "meanAbsDiff": 0.6980729166666667,
+  "maxDiff": 18,
+  "fractionOver8": 0.0013425925925925925,
+  "fractionOver32": 0
+ }
+}

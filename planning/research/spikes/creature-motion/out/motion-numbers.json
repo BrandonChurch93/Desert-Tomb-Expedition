@@ -1,0 +1,107 @@
+{
+ "scorpion": {
+  "strike1": {
+   "stingTipPeakSpeed_mps": 38.2,
+   "peakAt_s": 14.13,
+   "framesAboveHalfPeak": 4,
+   "lowestTip_m": 0.88,
+   "lowestAt_s": 14.5,
+   "tipDistanceFromBodyCentreAtLowest_m": 1.34,
+   "bodyPeakSpeed_mps": 3.69
+  },
+  "strike2": {
+   "stingTipPeakSpeed_mps": 38.7,
+   "peakAt_s": 22.23,
+   "framesAboveHalfPeak": 4,
+   "lowestTip_m": 0.93,
+   "lowestAt_s": 22.6,
+   "tipDistanceFromBodyCentreAtLowest_m": 1.33,
+   "bodyPeakSpeed_mps": 3.69
+  },
+  "hit1": {
+   "bodyPeakSpeed_mps": 2.29,
+   "peakAfterHit_s": 0.03,
+   "bodyShiftIn1p5s_m": 0.72,
+   "peakRoll_deg": 4.9,
+   "footPlantsIn1p5s": 8
+  },
+  "hit2": {
+   "bodyPeakSpeed_mps": 2.32,
+   "peakAfterHit_s": 0.03,
+   "bodyShiftIn1p5s_m": 0.71,
+   "peakRoll_deg": 6.6,
+   "footPlantsIn1p5s": 7
+  },
+  "death": {
+   "lastMotionOver2cmPerS_s": 27.93,
+   "secondsFromFinalHit": 4.13
+  },
+  "walk": {
+   "stingTipSpeedRange_mps": [
+    0.85,
+    1.52
+   ],
+   "bodyHeightRange_m": [
+    0.588,
+    0.707
+   ],
+   "bodyRollRange_deg": [
+    -1.51,
+    0.04
+   ],
+   "bodyPitchRange_deg": [
+    -0.89,
+    2.55
+   ]
+  }
+ },
+ "spider": {
+  "drop": {
+   "startHeight_m": 5,
+   "peakFallSpeed_mps": 4.39,
+   "freeFallSpeedFromThatHeight_mps": 9.16,
+   "firstFootDown_s": 1.77,
+   "lowestBody_m": 0.48,
+   "lowestAt_s": 2.2,
+   "rideHeight_m": 0.72,
+   "settledAt_s": 23.87
+  },
+  "strike1": {
+   "frontFootPeakSpeed_mps": 27.4,
+   "peakAt_s": 8.27,
+   "framesAboveHalfPeak": 3,
+   "fangTipPeakSpeed_mps": 6.7,
+   "bodyPitchRatePeak_degPerS": 355
+  },
+  "strike2": {
+   "frontFootPeakSpeed_mps": 26.5,
+   "peakAt_s": 18.37,
+   "framesAboveHalfPeak": 3,
+   "fangTipPeakSpeed_mps": 7.2,
+   "bodyPitchRatePeak_degPerS": 365
+  },
+  "hit1": {
+   "bodyPeakSpeed_mps": 1.9,
+   "peakAfterHit_s": 0.03,
+   "bodyShiftIn1p5s_m": 0.55,
+   "peakRoll_deg": 5.9,
+   "footPlantsIn1p5s": 10
+  },
+  "hit2": {
+   "bodyPeakSpeed_mps": 2.2,
+   "peakAfterHit_s": 0.03,
+   "bodyShiftIn1p5s_m": 0.65,
+   "peakRoll_deg": 169.9,
+   "footPlantsIn1p5s": 0
+  },
+  "flinch": {
+   "bodyPeakSpeed_mps": 0.98,
+   "bodyShift_m": 1.1,
+   "footPlants": 9
+  },
+  "death": {
+   "lastMotionOver2cmPerS_s": 24.83,
+   "secondsFromFinalHit": 4.83
+  }
+ }
+}

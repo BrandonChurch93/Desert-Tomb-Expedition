@@ -1,0 +1,23 @@
+{
+  "name": "spark-on-iwsdk-spike",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "shots": "node shoot.mjs"
+  },
+  "dependencies": {
+    "@iwsdk/core": "1.1.0",
+    "@sparkjsdev/spark": "2.4.0",
+    "three": "npm:super-three@0.185.0"
+  },
+  "devDependencies": {
+    "iwer": "*",
+    "playwright-core": "1.65.2",
+    "sharp": "^0.33.5",
+    "vite": "8.4.1"
+  },
+  "overrides": {
+    "three": "npm:super-three@0.185.0"
+  }
+}

@@ -1,6 +1,6 @@
 # Desert Tomb Expedition - Final Picture Set
 
-The pictures the manager put to Brandon for his last look on Dec 1, 2026 (scene sheets sent about 10:16 PM MT, close studies sent about 10:18 PM MT).
+The pictures the manager put to Brandon for his last look on Dec 1, 2026 (scene sheets sent about 10:16 PM MT, close studies sent about 10:18 PM MT). Picture 13 was replaced and picture 13b added at about 11:31 PM MT, when both were shown to him; the sheet that holds them (sheet 2) was made again.
 
 ## Status
 
@@ -26,7 +26,8 @@ The pictures the manager put to Brandon for his last look on Dec 1, 2026 (scene 
 | 10 | The burial chamber | scene-round-2/Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png | 05bcbb30c773e383 |  |
 | 11 | The mask | scene-round-1/Desert Tomb Expedition - SR1 11 Mask - 2720x1530.png | e7cf100dd1856f63 |  |
 | 12 | The escape, inside | scene-round-3/Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png | 6733699eceacc212 | Changed in round 3 (strength B). |
-| 13 | The escape, outside | scene-round-2/Desert Tomb Expedition - SR2 13 Escape Outside B - 2720x1530.png | 7c2c076756a87fc1 | Version B. |
+| 13 | The escape, outside: the front falls | scene-round-4/Desert Tomb Expedition - SR4 13a Front Falls Take 2 - 2752x1536.png | 19703bfc7b41b6e8 | Remade in round 4 (take 2, 2752x1536), Dec 1, about 11:27 PM MT. It replaces scene-round-2/Desert Tomb Expedition - SR2 13 Escape Outside B - 2720x1530.png, which showed the tomb front on an open cliff; the route has it in the canyon court of picture 02. First shown to Brandon about 11:31 PM MT. |
+| 13b | The escape, outside: the last view | scene-round-4/Desert Tomb Expedition - SR4 13b Last View Take 3 - 2752x1536.png | 01a86df27d7ca47f | New in round 4 (take 3, 2752x1536), Dec 1, about 11:29 PM MT. First shown to Brandon about 11:31 PM MT. The target for the last view: the night sky, the sand, the rock of the canyon mouth and the camp lamp far off. Not a target for the order of the things in the camp: the picture draws them in the reverse order, left to right, of picture 01 and the World Layout, and picture 01 wins (World Layout, third pass). |
 
 ## Things the walker holds and meets
 

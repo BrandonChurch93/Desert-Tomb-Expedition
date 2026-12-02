@@ -1,0 +1,51 @@
+xrfullprobe 340 s {"info":{"threeRevision":"185","sceneIsThreeScene":true,"cameraIsThreeCamera":true,"gl":{"version":"WebGL 2.0 (OpenGL ES 3.0 Chromium)","renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","antialias":true,"samples":4,"drawingBuffer":[960,540],"multiviewExt":true},"pixelRatio":1,"toneMapping":0,"numSplats":500000,"loadMs":1122.7000000029802,"xrObject":true,"cameraParent":"Group","sceneChildren":["Group","Mesh","Line2","LevelRoot","Mesh","AmbientLight","DirectionalLight"]},"enter":{"ok":true,"ms":334.1000000014901,"mode":null,"blend":"opaque","refSpace":"Bt","baseLayer":true,"layers":0,"player":[0,-3.9047341346740723,0]},"samples":[{"t":17758,"frames":7,"cam":[0,-6.496,0.031],"player":[0,-6.496,0],"sorting":true,"sortDirty":false,"active":500000,"errors":[]},{"t":45291,"frames":9,"cam":[0,-307.25,0.031],"player":[0,-307.25,0],"sorting":true,"sortDirty":true,"active":500000,"errors":[]},{"t":61968,"frames":10,"cam":[0,-868.917,0.031],"player":[0,-868.917,0],"sorting":true,"sortDirty":false,"active":500000,"errors":[]},{"t":78587,"frames":11,"cam":[0,-1207.917,0.031],"player":[0,-1207.917,0],"sorting":true,"sortDirty":true,"active":500000,"errors":[]}],"still":{"eye":{"pos":[-0.03150000050663948,-4746.9169921875,0],"quat":[0,0,0,1],"proj":[0.9742785692214966,0,0,0,0,1.7320507764816284,0,0,0,0,-1.000100016593933,-1,0,0,-0.10000500082969666,0]},"ms":139204.69999999553,"framesWaited":13,"settled":false,"activeSplats":500000,"presenting":true,"xrViews":2,"viewports":[[0,0,960,540],[480,0,0,540]],"cameraPos":[0,-4746.9169921875,0.030689775943756104],"cameraDir":[0,0,-1],"fov":59.99847793469766,"aspect":1.7777777777777777,"splatQuat":[1,0,0,0],"calls":4,"triangles":2000064,"drawingBuffer":[960,540],"errors":[]},"wallMs":262993,"file":{"png":"out/IWSDK Emulator Features On.png","jpg":"out/Desert and Swamp - Spark On IWSDK Test IWSDK Emulator Features On - 960x540.jpg","width":960,"height":540},"logs":["warning: [xr-input] Failed to load visual asset https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles/meta-quest-touch-plus/left.glb; input will be tracked without a visual.","warning: [xr-input] Failed to load visual asset https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles/meta-quest-touch-plus/right.glb; input will be tracked without a visual."],"quiet":{"waitedMs":61078,"busy":true},"when":"2026-12-02T05:47:14.055Z"}
+diffs {
+ "flat_vs_plain": {
+  "pixels": 518400,
+  "identicalFraction": 0.9301736111111111,
+  "meanAbsDiff": 0.11247492283950618,
+  "maxDiff": 121,
+  "fractionOver8": 0.0004861111111111111,
+  "fractionOver32": 0.00017554012345679014
+ },
+ "flat_vs_plain_left_half_no_box": {
+  "pixels": 259200,
+  "identicalFraction": 0.9359645061728395,
+  "meanAbsDiff": 0.06647376543209876,
+  "maxDiff": 4,
+  "fractionOver8": 0,
+  "fractionOver32": 0
+ },
+ "emulator_one_eye_vs_flat": {
+  "pixels": 518400,
+  "identicalFraction": 0.024093364197530866,
+  "meanAbsDiff": 18.038360339506173,
+  "maxDiff": 236,
+  "fractionOver8": 0.4459837962962963,
+  "fractionOver32": 0.18205632716049383
+ },
+ "emulator_one_eye_vs_plain": {
+  "pixels": 518400,
+  "identicalFraction": 0.012391975308641976,
+  "meanAbsDiff": 18.064564043209877,
+  "maxDiff": 232,
+  "fractionOver8": 0.44583333333333336,
+  "fractionOver32": 0.18200810185185184
+ },
+ "emulator_one_eye_vs_flat_at_same_eye": {
+  "pixels": 518400,
+  "identicalFraction": 0.47162037037037036,
+  "meanAbsDiff": 0.6980729166666667,
+  "maxDiff": 18,
+  "fractionOver8": 0.0013425925925925925,
+  "fractionOver32": 0
+ },
+ "emulator_features_on_vs_off": {
+  "pixels": 518400,
+  "identicalFraction": 0,
+  "meanAbsDiff": 74.93594328703703,
+  "maxDiff": 250,
+  "fractionOver8": 0.9416550925925926,
+  "fractionOver32": 0.7534992283950618
+ }
+}

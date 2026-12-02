@@ -1,0 +1,45 @@
+{
+  "file": "snow-street",
+  "numSh": 2,
+  "numSplats": 981908,
+  "cam": {
+    "pos": [
+      8,
+      12,
+      104
+    ],
+    "look": [
+      2,
+      13,
+      94
+    ],
+    "fov": 60
+  },
+  "box": [
+    [
+      -1,
+      10,
+      91
+    ],
+    [
+      5,
+      16,
+      97
+    ]
+  ],
+  "pairs": {
+    "turn 0 degrees (control)": {
+      "meanAbsDiff": 0.006,
+      "shareOfValuesOver8": 0.0001,
+      "secondsA": 12.55,
+      "secondsB": 18.7
+    },
+    "turn 90 degrees": {
+      "meanAbsDiff": 0.033,
+      "shareOfValuesOver8": 0.0005,
+      "secondsA": 12.81,
+      "secondsB": 18.54
+    }
+  },
+  "picture": "Desert Tomb Expedition - Breaking Room Test 1s View Dependent Colour Route A B Difference - 5760x2160.jpg"
+}

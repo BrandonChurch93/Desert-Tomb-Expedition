@@ -1,0 +1,441 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">
+{ "imports": {
+  "three": "/node_modules/three/build/three.module.js",
+  "three/addons/": "/node_modules/three/examples/jsm/",
+  "@sparkjsdev/spark": "/node_modules/@sparkjsdev/spark/dist/spark.module.js"
+} }
+</script>
+</head>
+<body>
+<script type="module">
+// Water on splats test page. Test material only.
+// Method in short (camera above water):
+//   pass A  splats whose centre is BELOW the water plane, tinted per splat by the length of water the light crosses -> rtUnder
+//   pass B  splats whose centre is ABOVE the plane -> rtAbove (with alpha)
+//   pass M  splats above the plane, drawn by a second SparkRenderer from the camera mirrored in the plane -> rtRefl
+//   composite  under layer (ripple-shifted) -> water surface (Fresnel mix with rtRefl, sun and lamp highlights) -> above layer on top
+// Camera below water: the roles of A and B swap, and M draws the underwater splats for total internal reflection.
+import * as THREE from "three";
+import { SparkRenderer, SplatMesh, dyno } from "@sparkjsdev/spark";
+
+const S = {}; window.S = S;
+const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+
+// ---- per-splat uniforms (dyno) ----
+const U = {
+  mode: dyno.dynoFloat(0),            // 0 plain, 1 keep below water, 2 keep above water
+  waterY: dyno.dynoFloat(-0.72),
+  camPos: dyno.dynoVec3(V3()),
+  fullPath: dyno.dynoFloat(0),        // 1: the whole eye-to-splat distance is under water
+  absorb: dyno.dynoVec3(V3(0.6, 1.2, 2.6)),      // per file unit, linear light
+  scatterCol: dyno.dynoVec3(V3(0.10, 0.07, 0.03)),
+  scatterK: dyno.dynoFloat(0.5),
+  lightPathW: dyno.dynoFloat(1.0),
+  wetBand: dyno.dynoFloat(0.03),
+  wetDark: dyno.dynoFloat(0.55),
+  causticUnder: dyno.dynoFloat(0.0),
+  causticAbove: dyno.dynoFloat(0.0),
+  causticScale: dyno.dynoFloat(1.2),
+  causticHeight: dyno.dynoFloat(0.9),
+  time: dyno.dynoFloat(0),
+  lampPos: dyno.dynoVec3(V3(0, 0, -2)),
+  lampTint: dyno.dynoVec3(V3(1.0, 0.62, 0.30)),
+  lampStrength: dyno.dynoFloat(0),
+  lampK: dyno.dynoFloat(5.0),
+  lift: dyno.dynoFloat(1),            // 1: move underwater splats up to their apparent (refracted) depth
+  depthViz: dyno.dynoFloat(0),        // 1: output depth below the surface as grey (diagnostic)
+  depthMax: dyno.dynoFloat(0.3),
+};
+
+const CAUSTIC_GLSL = `
+float wcaustic(vec2 uv, float t) {
+  vec2 p = mod(uv * 6.28318530718, 6.28318530718) - 250.0;
+  vec2 i = p; float c = 1.0; float inten = 0.005;
+  for (int n = 0; n < 4; n++) {
+    float tt = t * (1.0 - (3.5 / float(n + 1)));
+    i = p + vec2(cos(tt - i.x) + sin(tt + i.y), sin(tt - i.y) + cos(tt + i.x));
+    c += 1.0 / length(vec2(p.x / (sin(i.x + tt) / inten), p.y / (cos(i.y + tt) / inten)));
+  }
+  c /= 4.0; c = 1.17 - pow(c, 1.4);
+  return pow(abs(c), 8.0);
+}
+// soft light net: bright ridges where three moving sine fields cross zero. Coarse enough to survive per-splat sampling.
+float wnet(vec2 p, float t) {
+  vec2 q = p + 0.35 * vec2(sin(p.y * 2.3 + t * 1.1), cos(p.x * 2.1 - t * 0.9));
+  float a = sin(q.x * 3.1 + t) + sin(q.y * 3.7 - t * 1.3) + sin((q.x + q.y) * 2.6 + t * 0.7);
+  return pow(1.0 - abs(a) / 3.0, 5.0);
+}
+// water path tint shared by splats and meshes. lin is linear light.
+vec3 wUnderTint(vec3 lin, vec3 pos, vec3 camPos, float waterY, float fullPath, vec3 absorb, vec3 scatterCol, float scatterK, float lightPathW) {
+  float below = waterY - pos.y;
+  float dist = length(pos - camPos);
+  float viewPath = (fullPath > 0.5 || camPos.y <= waterY) ? dist : dist * below / max(camPos.y - pos.y, 1e-4);
+  vec3 T = exp(-absorb * (viewPath + below * lightPathW));
+  float s = 1.0 - exp(-scatterK * viewPath);
+  return mix(lin * T, scatterCol, s);
+}
+`;
+
+function makeWaterModifier() {
+  const inTypes = { gsplat: dyno.Gsplat };
+  const types = { mode: "float", waterY: "float", camPos: "vec3", fullPath: "float", absorb: "vec3", scatterCol: "vec3", scatterK: "float", lightPathW: "float", wetBand: "float", wetDark: "float", causticUnder: "float", causticAbove: "float", causticScale: "float", causticHeight: "float", time: "float", lampPos: "vec3", lampTint: "vec3", lampStrength: "float", lampK: "float", depthViz: "float", depthMax: "float", lift: "float" };
+  Object.assign(inTypes, types);
+  return dyno.dynoBlock({ gsplat: dyno.Gsplat }, { gsplat: dyno.Gsplat }, ({ gsplat }) => {
+    const d = new dyno.Dyno({
+      inTypes, outTypes: { gsplat: dyno.Gsplat },
+      globals: () => [dyno.defineGsplat, CAUSTIC_GLSL],
+      statements: ({ inputs: I, outputs: O }) => dyno.unindentLines(`
+        ${O.gsplat} = ${I.gsplat};
+        {
+          vec3 c = ${I.gsplat}.center;
+          float below = ${I.waterY} - c.y;
+          float mode = ${I.mode};
+          bool keep = true;
+          if (mode > 0.5 && mode < 1.5) keep = below > 0.0;
+          if (mode > 1.5) keep = below <= 0.0;
+          if (!keep) {
+            ${O.gsplat}.rgba.a = 0.0;
+            ${O.gsplat}.flags = 0u;   // inactive: left out of the sort and the draw
+          } else if (mode > 0.5) {
+            vec3 lin = pow(max(${I.gsplat}.rgba.rgb, vec3(0.0)), vec3(2.2));
+            vec3 toL = ${I.lampPos} - c;
+            lin *= 1.0 + ${I.lampTint} * ${I.lampStrength} / (1.0 + ${I.lampK} * dot(toL, toL));
+            if (below > 0.0) {
+              if (${I.causticUnder} > 0.0) {
+                float ca = wnet(c.xz * ${I.causticScale}, ${I.time});
+                lin *= 1.0 + ${I.causticUnder} * (ca * 2.0 - 0.35);
+              }
+              if (${I.lift} > 0.5 && ${I.camPos}.y > ${I.waterY} && ${I.fullPath} < 0.5) {
+                // apparent depth: move the splat up to where refraction at a flat surface makes it appear (one-step estimate)
+                float e = ${I.camPos}.y - ${I.waterY}; float L = length(c.xz - ${I.camPos}.xz);
+                float tanA = L / (e + below / 1.333);
+                float sinA = tanA / sqrt(1.0 + tanA * tanA);
+                float sinW = sinA / 1.333; float tanW = sinW / sqrt(1.0 - sinW * sinW);
+                float dApp = tanA > 1e-3 ? below * tanW / tanA : below / 1.333;
+                ${O.gsplat}.center.y = ${I.waterY} - dApp;
+              }
+              lin = wUnderTint(lin, c, ${I.camPos}, ${I.waterY}, ${I.fullPath}, ${I.absorb}, ${I.scatterCol}, ${I.scatterK}, ${I.lightPathW});
+              if (${I.depthViz} > 0.5) lin = vec3(pow(clamp(below / ${I.depthMax}, 0.0, 1.0), 2.2));
+            } else {
+              float up = -below;
+              lin *= mix(${I.wetDark}, 1.0, smoothstep(0.0, ${I.wetBand}, up));
+              if (${I.causticAbove} > 0.0) {
+                float ca = wnet(vec2(c.x + c.z, c.y * 1.3) * ${I.causticScale}, ${I.time});
+                lin += (lin + 0.015) * ${I.causticAbove} * ca * 2.0 * (1.0 - smoothstep(0.0, ${I.causticHeight}, up));
+              }
+              if (${I.depthViz} > 0.5) lin = vec3(0.0, 0.0, 0.05);
+            }
+            ${O.gsplat}.rgba.rgb = pow(lin, vec3(1.0 / 2.2));
+          }
+        }
+      `),
+    });
+    return { gsplat: d.apply({ gsplat, ...U }).gsplat };
+  });
+}
+
+// ---- mesh material that follows the same water rules ----
+const MU = { wMode: { value: 0 }, wWaterY: U.waterY, wCamPos: U.camPos, wFullPath: U.fullPath, wAbsorb: U.absorb, wScatterCol: U.scatterCol, wScatterK: U.scatterK, wLightPathW: U.lightPathW, wWetBand: U.wetBand, wWetDark: U.wetDark };
+function waterAware(mat) {
+  mat.onBeforeCompile = (sh) => {
+    for (const k in MU) sh.uniforms[k] = MU[k];
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vWPos;")
+      .replace("#include <project_vertex>", "#include <project_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
+      varying vec3 vWPos; uniform float wMode, wWaterY, wFullPath, wScatterK, wLightPathW, wWetBand, wWetDark; uniform vec3 wCamPos, wAbsorb, wScatterCol;
+      ${CAUSTIC_GLSL}`)
+      .replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>
+      float wBelow = wWaterY - vWPos.y;
+      if (wMode > 0.5 && wMode < 1.5 && wBelow <= 0.0) discard;
+      if (wMode > 1.5 && wBelow > 0.0) discard;`)
+      .replace("#include <opaque_fragment>", `#include <opaque_fragment>
+      if (wMode > 0.5) {
+        if (wBelow > 0.0) gl_FragColor.rgb = wUnderTint(gl_FragColor.rgb, vWPos, wCamPos, wWaterY, wFullPath, wAbsorb, wScatterCol, wScatterK, wLightPathW);
+        else gl_FragColor.rgb *= mix(wWetDark, 1.0, smoothstep(0.0, wWetBand, -wBelow));
+      }`);
+  };
+  return mat;
+}
+
+// ---- water composite ----
+const COMPOSITE_FRAG = `
+precision highp float;
+varying vec2 vUv;
+uniform sampler2D tUnder, tAbove, tRefl;
+uniform samplerCube tCube;
+uniform float reflMode;   // 0 none, 1 mirror pass, 2 static cube map
+uniform mat4 camWorld, projInv, viewProj, mirrorVP;
+uniform vec3 camPos, deepCol, envCol, sunDir, sunCol, lampPos, lampCol, fogCol, cubeCenter, boxMin, boxMax;
+uniform float waterY, time, rippleAmp, rippleFreq, refrStrength, reflDist, sunPower, lampPower, fogK, f0, reflGain;
+uniform vec3 boatPos; uniform vec2 boatHalf; uniform float boatYaw, ringAmp, ringK, ringFall, ringSpeed;
+uniform float boatShade;
+uniform float showLayer;  // debug: 1 under only, 2 above only, 3 reflection only
+
+float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y); }
+float waterH(vec2 p) {
+  float h = 0.0, a = 1.0; vec2 q = p * rippleFreq; mat2 r = mat2(0.8, -0.6, 0.6, 0.8);
+  for (int i = 0; i < 4; i++) { h += a * (vnoise(q + time * vec2(0.31, 0.17) * float(i + 1)) + vnoise(q * 1.31 - time * vec2(0.13, 0.27) * float(i + 1)) - 1.0); q = r * q * 2.03; a *= 0.5; }
+  h *= rippleAmp;
+  if (ringAmp > 0.0) {
+    vec2 l = p - boatPos.xz; float cs = cos(boatYaw), sn = sin(boatYaw); l = vec2(cs * l.x - sn * l.y, sn * l.x + cs * l.y);
+    vec2 dd = abs(l) - boatHalf; float d = length(max(dd, 0.0)) + min(max(dd.x, dd.y), 0.0);
+    h += ringAmp * sin(ringK * d - ringSpeed * time) * exp(-max(d, 0.0) * ringFall) * smoothstep(-0.02, 0.03, d);
+  }
+  return h;
+}
+vec3 waterN(vec2 p, float fade) {
+  float e = 0.004; float h0 = waterH(p);
+  return normalize(vec3(-(waterH(p + vec2(e, 0)) - h0) / e * fade, 1.0, -(waterH(p + vec2(0, e)) - h0) / e * fade));
+}
+vec3 over(vec4 top, vec3 bottom) { return top.rgb + (1.0 - clamp(top.a, 0.0, 1.0)) * bottom; }
+vec3 toSrgb(vec3 c) { c = clamp(c, 0.0, 1.0); return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
+vec2 proj(mat4 m, vec3 p) { vec4 c = m * vec4(p, 1.0); return c.xy / max(c.w, 1e-4) * 0.5 + 0.5; }
+vec3 cubeLookup(vec3 P, vec3 R) {
+  vec3 t1 = (boxMax - P) / R, t2 = (boxMin - P) / R; vec3 tm = max(t1, t2); float t = min(min(tm.x, tm.y), tm.z);
+  vec3 dir = P + R * t - cubeCenter;
+  return textureCube(tCube, dir).rgb;
+}
+void main() {
+  vec2 ndc = vUv * 2.0 - 1.0;
+  vec3 ray = normalize((camWorld * vec4((projInv * vec4(ndc, 1.0, 1.0)).xyz, 0.0)).xyz);
+  vec4 under = texture2D(tUnder, vUv), above = texture2D(tAbove, vUv);
+  vec3 col;
+  bool camAbove = camPos.y > waterY;
+  if (camAbove) {
+    col = vec3(0.0);
+    if (ray.y < -1e-4) {
+      float t = (waterY - camPos.y) / ray.y; vec3 P = camPos + ray * t;
+      vec3 n = waterN(P.xz, clamp(3.0 / t, 0.15, 1.0));
+      float cosT = clamp(dot(-ray, n), 0.0, 1.0);
+      float F = f0 + (1.0 - f0) * pow(1.0 - cosT, 5.0);
+      vec2 uvR = vUv + n.xz * refrStrength / max(t, 0.3);
+      vec4 u = texture2D(tUnder, uvR);
+      vec3 underCol = over(u, deepCol);
+      vec3 R = reflect(ray, n); R.y = abs(R.y);
+      vec3 reflCol = envCol;
+      if (reflMode > 0.5 && reflMode < 1.5) { vec2 uvM = proj(mirrorVP, P + R * reflDist); vec4 rf = texture2D(tRefl, clamp(uvM, 0.001, 0.999)); reflCol = over(rf, envCol); }
+      else if (reflMode > 1.5) reflCol = cubeLookup(P, R);
+      reflCol *= reflGain;
+      if (boatShade > 0.0) {
+        vec2 l = P.xz - boatPos.xz; float cs = cos(boatYaw), sn = sin(boatYaw); l = vec2(cs * l.x - sn * l.y, sn * l.x + cs * l.y);
+        vec2 dd = abs(l) - boatHalf; float d = length(max(dd, 0.0)) + min(max(dd.x, dd.y), 0.0);
+        underCol *= mix(1.0 - boatShade, 1.0, smoothstep(-0.05, 0.22, d));   // soft shade on the bed under and beside the hull
+      }
+      col = mix(underCol, reflCol, F);
+      vec3 Hs = normalize(sunDir - ray); col += sunCol * pow(max(dot(n, Hs), 0.0), sunPower);
+      vec3 toL = lampPos - P; float dl = length(toL); vec3 Hl = normalize(toL / dl - ray);
+      col += lampCol * pow(max(dot(n, Hl), 0.0), lampPower) / (1.0 + dl * dl);
+      if (showLayer > 2.5) col = reflCol; else if (showLayer > 0.5 && showLayer < 1.5) col = underCol;
+    }
+    col = over(showLayer > 0.5 && showLayer < 1.5 ? vec4(0.0) : above, col);
+    if (showLayer > 1.5 && showLayer < 2.5) col = above.rgb;
+  } else {
+    col = fogCol;
+    if (ray.y > 1e-4) {
+      float t = (waterY - camPos.y) / ray.y; vec3 P = camPos + ray * t;
+      vec3 n = waterN(P.xz, clamp(3.0 / t, 0.15, 1.0));
+      float cosI = clamp(dot(ray, n), 0.0, 1.0); float sin2T = 1.777 * (1.0 - cosI * cosI);
+      float F = 1.0;
+      vec3 winCol = envCol;
+      if (sin2T < 1.0) {
+        float cosTr = sqrt(1.0 - sin2T); F = f0 + (1.0 - f0) * pow(1.0 - cosTr, 5.0);
+        vec3 d2 = refract(ray, -n, 1.333);
+        vec2 uvA = proj(viewProj, P + d2 * reflDist);
+        vec4 a = texture2D(tAbove, clamp(uvA, 0.001, 0.999));
+        winCol = over(a, envCol) * 1.15;
+      }
+      vec3 R = reflect(ray, -n); R.y = -abs(R.y);
+      vec2 uvM = proj(mirrorVP, P + R * reflDist); vec4 rf = texture2D(tRefl, clamp(uvM, 0.001, 0.999));
+      vec3 tir = over(rf, fogCol);
+      col = mix(winCol, tir, smoothstep(0.0, 1.0, F));
+      col = mix(fogCol, col, exp(-fogK * t));
+    }
+    col = over(under, col);
+  }
+  gl_FragColor = vec4(toSrgb(col), 1.0);
+}`;
+
+window.init = async (opts) => {
+  const t0 = performance.now();
+  const canvas = document.createElement("canvas");
+  canvas.width = opts.width; canvas.height = opts.height; document.body.appendChild(canvas);
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(1); renderer.setSize(opts.width, opts.height, false);
+  const gl = renderer.getContext();
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(opts.fov || 60, opts.width / opts.height, 0.05, 1000);
+  const mirrorCam = camera.clone();
+  const spark = new SparkRenderer({ renderer, autoUpdate: false });     // main viewpoint, lives in the scene
+  scene.add(spark);
+  const sparkMirror = new SparkRenderer({ renderer, autoUpdate: false }); // second viewpoint: own splat copy and own sort order; not in the scene, drawn through SparkRenderer.render()
+  const splats = new SplatMesh({ url: opts.url, lod: false });
+  splats.quaternion.set(1, 0, 0, 0);
+  splats.worldModifier = makeWaterModifier(); splats.updateGenerator();
+  scene.add(splats);
+  await splats.initialized;
+  const rtOpts = { type: THREE.HalfFloatType, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true };
+  const rs = opts.reflScale || 1;
+  const rtUnder = new THREE.WebGLRenderTarget(opts.width, opts.height, rtOpts);
+  const rtAbove = new THREE.WebGLRenderTarget(opts.width, opts.height, rtOpts);
+  const rtRefl = new THREE.WebGLRenderTarget(Math.round(opts.width * rs), Math.round(opts.height * rs), rtOpts);
+  const CU = {};
+  const def = { tUnder: rtUnder.texture, tAbove: rtAbove.texture, tRefl: rtRefl.texture, tCube: null, reflMode: 1, camWorld: new THREE.Matrix4(), projInv: new THREE.Matrix4(), viewProj: new THREE.Matrix4(), mirrorVP: new THREE.Matrix4(),
+    camPos: V3(), deepCol: V3(0.02, 0.012, 0.004), envCol: V3(0.5, 0.5, 0.5), sunDir: V3(0, 1, 0), sunCol: V3(0, 0, 0), lampPos: V3(), lampCol: V3(0, 0, 0), fogCol: V3(0.1, 0.07, 0.03), cubeCenter: V3(), boxMin: V3(-0.94, -1, -4.06), boxMax: V3(1.47, 1.06, 1.5),
+    waterY: -0.72, time: 0, rippleAmp: 0.004, rippleFreq: 3.0, refrStrength: 0.02, reflDist: 1.0, sunPower: 600, lampPower: 300, fogK: 0.5, f0: 0.02, reflGain: 1.0,
+    boatPos: V3(), boatHalf: new THREE.Vector2(0.3, 0.6), boatYaw: 0, ringAmp: 0, ringK: 40, ringFall: 3, ringSpeed: 4, showLayer: 0, boatShade: 0 };
+  for (const k in def) CU[k] = { value: def[k] };
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: CU, vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }", fragmentShader: COMPOSITE_FRAG, depthTest: false, depthWrite: false }));
+  quad.frustumCulled = false;
+  const quadScene = new THREE.Scene(); quadScene.add(quad);
+  const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  // lights and meshes
+  const ambient = new THREE.AmbientLight(0xffffff, 0.6), lamp = new THREE.PointLight(0xffb060, 0, 0, 2), hemi = new THREE.HemisphereLight(0xdfe8ff, 0x403020, 0.8);
+  scene.add(ambient, lamp, hemi);
+  const meshes = new THREE.Group(); meshes.visible = false; scene.add(meshes);
+  Object.assign(S, { THREE, renderer, gl, scene, camera, mirrorCam, spark, sparkMirror, splats, canvas, rtUnder, rtAbove, rtRefl, CU, quadScene, quadCam, ambient, lamp, hemi, meshes, U, MU });
+  return { numSplats: splats.numSplats, loadMs: performance.now() - t0, three: THREE.REVISION, halfFloat: !!gl.getExtension("EXT_color_buffer_float") || !!gl.getExtension("EXT_color_buffer_half_float") };
+};
+
+// A rough punt: flat bottom, raked ends, side boards, two thwarts, a pole and a lantern.
+window.addBoat = (b) => {
+  const g = S.meshes; g.clear();
+  // plank texture drawn in code (no downloaded image)
+  const cv = document.createElement("canvas"); cv.width = cv.height = 256; const cx = cv.getContext("2d");
+  cx.fillStyle = "#6a5440"; cx.fillRect(0, 0, 256, 256);
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 1400; i++) { const y = rnd() * 256, x = rnd() * 256, w = 20 + rnd() * 90; const v = Math.floor(40 + rnd() * 90); cx.fillStyle = `rgba(${v + 30},${v + 12},${v - 10},0.18)`; cx.fillRect(x, y, w, 1 + rnd() * 1.5); }
+  for (let y = 0; y < 256; y += 42) { cx.fillStyle = "rgba(20,14,8,0.75)"; cx.fillRect(0, y, 256, 2); }
+  for (let i = 0; i < 40; i++) { cx.fillStyle = "rgba(25,18,10,0.35)"; cx.beginPath(); cx.arc(rnd() * 256, rnd() * 256, 1 + rnd() * 3, 0, 7); cx.fill(); }
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(2.5, 6);
+  const tex2 = tex.clone(); tex2.repeat.set(3, 1); tex2.needsUpdate = true;
+  const wood = waterAware(new THREE.MeshStandardMaterial({ color: 0xb0a090, map: tex, roughness: 0.9, metalness: 0 }));
+  const woodB = waterAware(new THREE.MeshStandardMaterial({ color: 0xa89888, map: tex2, roughness: 0.9, metalness: 0 }));
+  const dark = waterAware(new THREE.MeshStandardMaterial({ color: 0x4a4038, map: tex2, roughness: 0.95, metalness: 0 }));
+  const L = b.length, W = b.width, H = b.height, boat = new THREE.Group();
+  const prof = new THREE.Shape(); const rake = L * 0.16;
+  prof.moveTo(-L / 2 + rake, 0); prof.lineTo(L / 2 - rake, 0); prof.lineTo(L / 2, H); prof.lineTo(-L / 2, H); prof.closePath();
+  const hull = new THREE.Mesh(new THREE.ExtrudeGeometry(prof, { depth: W, bevelEnabled: false }), wood);
+  hull.position.z = -W / 2; boat.add(hull);
+  const inner = new THREE.Mesh(new THREE.BoxGeometry(L - 2 * rake * 0.9, 0.012, W - 0.05), dark); inner.position.y = H + 0.001; boat.add(inner);   // dark well, reads as a hollow
+  for (const s of [-1, 1]) { const rim = new THREE.Mesh(new THREE.BoxGeometry(L, 0.035, 0.03), woodB); rim.position.set(0, H + 0.012, s * (W / 2 - 0.015)); boat.add(rim); }
+  for (const s of [-1, 1]) { const end = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.035, W), woodB); end.position.set(s * (L / 2 - 0.03), H + 0.012, 0); boat.add(end); }
+  for (const x of [-L * 0.2, L * 0.22]) { const th = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.02, W), woodB); th.position.set(x, H + 0.02, 0); boat.add(th); }
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.42, 8), dark); post.position.set(L * 0.36, H + 0.21, 0); boat.add(post);
+  const lantern = new THREE.Mesh(new THREE.SphereGeometry(0.022, 16, 12), waterAware(new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.25, 0.45) })));
+  const gc = document.createElement("canvas"); gc.width = gc.height = 128; const gx = gc.getContext("2d"); const gr = gx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, "rgba(255,190,110,0.9)"); gr.addColorStop(0.25, "rgba(255,150,60,0.28)"); gr.addColorStop(1, "rgba(255,120,30,0)"); gx.fillStyle = gr; gx.fillRect(0, 0, 128, 128);
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(gc), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+  glow.scale.setScalar(0.34); glow.position.set(L * 0.36, H + 0.44, 0); glow.renderOrder = 10; boat.add(glow); S.glow = glow; lantern.position.set(L * 0.36, H + 0.44, 0); boat.add(lantern);
+  boat.position.fromArray(b.pos); boat.rotation.y = b.yaw || 0; boat.rotation.z = b.roll || 0;
+  g.add(boat); g.visible = true; g.updateMatrixWorld(true);
+  S.boat = boat; S.lanternWorld = lantern.getWorldPosition(V3());
+  return { lantern: S.lanternWorld.toArray() };
+};
+
+window.makeCube = async (o) => {
+  const { spark, scene, U, MU, splats } = S;
+  U.mode.value = 2; MU.wMode.value = 2; U.waterY.value = o.waterY; U.camPos.value.fromArray(o.center); splats.updateVersion();
+  const t0 = performance.now();
+  const tex = await spark.renderCubeMap({ scene, worldCenter: V3(...o.center), size: o.size || 512, near: 0.05, far: 100, hideObjects: [], update: true, filter: false });
+  await spark.readCubeTargets();   // forces the six faces to finish so the time is real
+  S.CU.tCube.value = tex; S.CU.cubeCenter.value.fromArray(o.center);
+  return { ms: performance.now() - t0 };
+};
+
+const waitSort = async (sp) => { while (sp.sorting || sp.sortDirty) await new Promise(r => setTimeout(r, 1)); };
+const setU = (obj, vals) => { for (const k in vals) { if (!(k in obj)) continue; const u = obj[k], v = vals[k]; if (Array.isArray(v)) u.value.fromArray(v); else u.value = v; } };
+
+// p: { cam:{pos,look}, water:{...per-splat uniforms}, comp:{...composite uniforms}, plain:bool, noMirror:bool }
+window.drawFrame = async (p) => {
+  const { renderer, gl, scene, camera, mirrorCam, spark, sparkMirror, splats, rtUnder, rtAbove, rtRefl, CU, quadScene, quadCam, MU } = S;
+  const T = {}; let t = performance.now(); const t0 = t;
+  const one = new Float32Array(4);
+  const lap = (k) => { gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.getParameter(gl.FRAMEBUFFER_BINDING) ? gl.FLOAT : gl.UNSIGNED_BYTE, gl.getParameter(gl.FRAMEBUFFER_BINDING) ? one : new Uint8Array(4)); const n = performance.now(); T[k] = n - t; t = n; };
+  camera.position.fromArray(p.cam.pos); camera.up.set(0, 1, 0); camera.lookAt(...p.cam.look);
+  if (p.cam.fov) { camera.fov = p.cam.fov; camera.updateProjectionMatrix(); }
+  camera.updateMatrixWorld(true); scene.updateMatrixWorld(true);
+  setU(U, p.water || {}); setU(CU, p.comp || {});
+  const h = U.waterY.value; CU.waterY.value = h; CU.time.value = U.time.value;
+  if (p.lamp) { S.lamp.position.fromArray(p.lamp.pos); S.lamp.intensity = p.lamp.intensity; U.lampPos.value.fromArray(p.lamp.pos); CU.lampPos.value.fromArray(p.lamp.pos); } else S.lamp.intensity = 0;
+  if (p.plain) {
+    U.mode.value = 0; MU.wMode.value = 0; splats.updateVersion();
+    await spark.update({ scene, camera }); await waitSort(spark); lap("update");
+    renderer.setRenderTarget(null); renderer.setClearColor(0x000000, 1); renderer.render(scene, camera); lap("draw");
+  } else {
+    const camAbove = camera.position.y > h;
+    renderer.setClearColor(0x000000, 0);
+    // pass A: below-water layer from the main camera
+    U.camPos.value.copy(camera.position); U.fullPath.value = 0;
+    if (S.glow) S.glow.visible = false;
+    U.mode.value = 1; MU.wMode.value = 1; splats.updateVersion();
+    await spark.update({ scene, camera }); await waitSort(spark); lap("updateBelow");
+    renderer.setRenderTarget(rtUnder); renderer.clear(); renderer.render(scene, camera); lap("drawBelow");
+    // pass B: above-water layer from the main camera
+    if (S.glow) S.glow.visible = true;
+    U.mode.value = 2; MU.wMode.value = 2; splats.updateVersion();
+    await spark.update({ scene, camera }); await waitSort(spark); lap("updateAbove");
+    renderer.setRenderTarget(rtAbove); renderer.clear(); renderer.render(scene, camera); lap("drawAbove");
+    // pass M: mirrored camera, second SparkRenderer
+    const f = camera.getWorldDirection(V3()), up = V3(0, 1, 0).applyQuaternion(camera.quaternion);
+    mirrorCam.fov = camera.fov; mirrorCam.aspect = camera.aspect; mirrorCam.updateProjectionMatrix();
+    mirrorCam.position.set(camera.position.x, 2 * h - camera.position.y, camera.position.z);
+    mirrorCam.up.set(up.x, -up.y, up.z);
+    mirrorCam.lookAt(mirrorCam.position.clone().add(V3(f.x, -f.y, f.z)));
+    mirrorCam.updateMatrixWorld(true);
+    if (!p.noMirror) {
+      if (S.glow) S.glow.visible = camAbove;
+      U.mode.value = camAbove ? 2 : 1; MU.wMode.value = U.mode.value; U.camPos.value.copy(mirrorCam.position); U.fullPath.value = camAbove ? 0 : 1; splats.updateVersion();
+      await sparkMirror.update({ scene, camera: mirrorCam }); await waitSort(sparkMirror); lap("updateMirror");
+      renderer.setRenderTarget(rtRefl); renderer.clear(); sparkMirror.render(scene, mirrorCam); lap("drawMirror");
+    }
+    // composite
+    CU.camWorld.value.copy(camera.matrixWorld); CU.projInv.value.copy(camera.projectionMatrixInverse); CU.camPos.value.copy(camera.position);
+    CU.viewProj.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    CU.mirrorVP.value.multiplyMatrices(mirrorCam.projectionMatrix, mirrorCam.matrixWorldInverse);
+    renderer.setRenderTarget(null); renderer.setClearColor(0x000000, 1); renderer.render(quadScene, quadCam); lap("composite");
+  }
+  const w = gl.drawingBufferWidth, hh = gl.drawingBufferHeight;
+  if (!S.px || S.px.length !== w * hh * 4) S.px = new Uint8Array(w * hh * 4);
+  gl.readPixels(0, 0, w, hh, gl.RGBA, gl.UNSIGNED_BYTE, S.px); lap("readback");
+  return { totalMs: performance.now() - t0, passes: T, activeMain: spark.activeSplats, activeMirror: sparkMirror.activeSplats };
+};
+
+// Diagnostic for question 2: turn on the splat material's depthWrite, draw into a target with a depth texture, show that depth as grey.
+window.depthProbe = async (p) => {
+  const { renderer, gl, scene, camera, spark, splats, MU } = S; const t0 = performance.now();
+  camera.position.fromArray(p.cam.pos); camera.up.set(0, 1, 0); camera.lookAt(...p.cam.look); camera.fov = p.cam.fov || 60; camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);
+  U.mode.value = 0; MU.wMode.value = 0; splats.updateVersion();
+  await spark.update({ scene, camera }); await waitSort(spark);
+  const w = S.canvas.width, h = S.canvas.height;
+  const rt = new THREE.WebGLRenderTarget(w, h, { depthBuffer: true }); rt.depthTexture = new THREE.DepthTexture(w, h); rt.depthTexture.type = THREE.UnsignedIntType;
+  const was = spark.material.depthWrite; spark.material.depthWrite = true; spark.material.needsUpdate = true;
+  renderer.setClearColor(0x000000, 0); renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, camera);
+  spark.material.depthWrite = was; spark.material.needsUpdate = true;
+  const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: { tD: { value: rt.depthTexture }, near: { value: camera.near }, far: { value: camera.far } }, depthTest: false,
+    vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
+    fragmentShader: "varying vec2 vUv; uniform sampler2D tD; uniform float near, far; void main(){ float d = texture2D(tD, vUv).r; float z = near * far / (far - d * (far - near)); float g = d >= 1.0 ? 0.0 : clamp(1.0 - z / 4.5, 0.0, 1.0); gl_FragColor = vec4(d >= 1.0 ? vec3(0.3, 0.0, 0.0) : vec3(g), 1.0); }" }));
+  q.frustumCulled = false; const qs = new THREE.Scene(); qs.add(q);
+  renderer.setRenderTarget(null); renderer.setClearColor(0x000000, 1); renderer.render(qs, S.quadCam);
+  gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+  rt.dispose();
+  return { totalMs: performance.now() - t0, passes: { depthProbe: performance.now() - t0 }, activeMain: spark.activeSplats, activeMirror: 0 };
+};
+
+window.canvasPng = async () => {
+  const blob = await new Promise(r => S.canvas.toBlob(r, "image/png"));
+  const buf = new Uint8Array(await blob.arrayBuffer());
+  let s = ""; const CH = 0x8000;
+  for (let i = 0; i < buf.length; i += CH) s += String.fromCharCode.apply(null, buf.subarray(i, i + CH));
+  return btoa(s);
+};
+window.ready = true;
+</script>
+</body>
+</html>

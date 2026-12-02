@@ -1,0 +1,111 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Creature motion test</title>
+<style>html,body{margin:0;background:#888;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+</head><body>
+<script type="module">
+// page.html?creature=scorpion|spider&w=1280&h=720[&play=1]
+// Recorder interface: window.drawn = { ready, info(), frame(n, camera) }. frame(n) sets the whole scene to exactly frame n.
+import * as THREE from 'three';
+import { perform } from './perform.js';
+const qs = new URLSearchParams(location.search);
+const name = qs.get('creature') || 'scorpion', W = +(qs.get('w') || 1280), H = +(qs.get('h') || 720);
+const P = perform(name), sim = P.sim, def = P.def, stage = P.stage;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xb9bcc0);
+scene.fog = new THREE.Fog(0xb9bcc0, 18, 45);
+scene.add(new THREE.HemisphereLight(0xdfe6ee, 0x5a5650, 1.05));
+const key = new THREE.DirectionalLight(0xfff4e6, 2.3); key.position.set(4.5, 9, 6); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 5; key.shadow.bias = -0.0006; key.shadow.normalBias = 0.02;
+Object.assign(key.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 30 }); scene.add(key); scene.add(key.target);
+const matFloor = new THREE.MeshStandardMaterial({ color: 0xa9a59c, roughness: 0.95 });
+const matBlock = new THREE.MeshStandardMaterial({ color: 0x97928a, roughness: 0.95 });
+const matClay = new THREE.MeshStandardMaterial({ color: 0x9c9c9a, roughness: 0.9 });
+const matDark = new THREE.MeshStandardMaterial({ color: 0x6a6a69, roughness: 0.9 });
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), matFloor); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+const grid = new THREE.GridHelper(40, 40, 0x8f8b84, 0x9c988f); grid.position.y = 0.002; scene.add(grid);   // 1 m squares, for judging size and slide
+for (const b of [...stage.blocks, ...stage.tall]) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(b[1] - b[0], b[4], b[3] - b[2]), matBlock);
+  m.position.set((b[0] + b[1]) / 2, b[4] / 2, (b[2] + b[3]) / 2); m.castShadow = m.receiveShadow = true; scene.add(m);
+}
+
+// Stand-in meshes from the shape lists in the creature definition. One Group per rigid part; no skinning.
+const sph = new THREE.SphereGeometry(0.5, 20, 14);
+function shapeMesh(s) {
+  const mat = s.dark ? matDark : matClay; let m;
+  if (s.t === 'ell') { m = new THREE.Mesh(sph, mat); m.scale.set(...s.s); m.position.set(...s.p); }
+  else if (s.t === 'seg') {
+    m = new THREE.Group();
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(s.r1, s.r0, s.l, 14), mat); c.rotation.x = Math.PI / 2; c.position.z = s.l / 2; m.add(c);
+    const e = new THREE.Mesh(sph, mat); e.scale.setScalar(s.r1 * 2); e.position.z = s.l; m.add(e);
+    if (s.p) m.position.set(...s.p); if (s.rot) m.rotation.set(s.rot[0] * Math.PI / 180, s.rot[1] * Math.PI / 180, s.rot[2] * Math.PI / 180, 'YXZ');
+  } else if (s.t === 'cone') {
+    m = new THREE.Group(); m.position.set(...s.p); m.rotation.set(s.rot[0] * Math.PI / 180, s.rot[1] * Math.PI / 180, s.rot[2] * Math.PI / 180, 'YXZ');
+    const c = new THREE.Mesh(new THREE.ConeGeometry(s.r, s.l, 12), mat); c.rotation.x = Math.PI / 2; c.position.z = s.l / 2; m.add(c);
+  }
+  m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  return m;
+}
+const partObj = {};
+const addPart = (nm, shapes) => { const g = new THREE.Group(); for (const s of shapes) g.add(shapeMesh(s)); scene.add(g); partObj[nm] = g; };
+addPart('body', def.body.shapes);
+for (const l of def.legs) {
+  const r = l.r, L = l.L;
+  addPart(`${l.name}_coxa`, [{ t: 'ell', s: [r * 3, r * 3, r * 3], p: [0, 0, 0], dark: true }, { t: 'seg', l: L[0], r0: r * 1.3, r1: r * 1.2 }]);
+  addPart(`${l.name}_femur`, [{ t: 'ell', s: [r * 2.7, r * 2.7, r * 2.7], p: [0, 0, 0], dark: true }, { t: 'seg', l: L[1], r0: r * 1.15, r1: r }]);
+  addPart(`${l.name}_tibia`, [{ t: 'ell', s: [r * 2.5, r * 2.5, r * 2.5], p: [0, 0, 0], dark: true }, { t: 'seg', l: L[2], r0: r, r1: r * 0.85 }]);
+  addPart(`${l.name}_tarsus`, [{ t: 'ell', s: [r * 2.1, r * 2.1, r * 2.1], p: [0, 0, 0], dark: true }, l.blunt ? { t: 'seg', l: L[3], r0: r * 0.85, r1: r * 0.7 } : { t: 'cone', l: L[3], r: r * 0.8, p: [0, 0, 0], rot: [0, 0, 0] }]);
+}
+for (const j of def.joints) addPart(j.name, j.shapes);
+const order = sim.partNames.map(n => partObj[n]);
+
+// props: fire and lantern stand-ins, hit marker, drop line, dust puffs at each foot plant
+const fire = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.5, 10), new THREE.MeshBasicMaterial({ color: 0xff7a1a })); scene.add(fire);
+const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 10), new THREE.MeshBasicMaterial({ color: 0xffe9a0 })); scene.add(lamp);
+const lampLight = new THREE.PointLight(0xffe2a0, 0, 9, 1.6); scene.add(lampLight);
+const hitM = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.5, 8), new THREE.MeshBasicMaterial({ color: 0x30343a })); hitM.rotation.z = 1.1; scene.add(hitM);
+const lineG = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+const line = new THREE.Line(lineG, new THREE.LineBasicMaterial({ color: 0xf4f4f4 })); line.frustumCulled = false; scene.add(line);
+const plants = sim.events.filter(e => e.type === 'plant');
+const puffs = Array.from({ length: 24 }, () => { const m = new THREE.Mesh(sph, new THREE.MeshBasicMaterial({ color: 0xcfc6b4, transparent: true, opacity: 0.3, depthWrite: false })); scene.add(m); return m; });
+const DUST = name === 'scorpion';
+
+const cams = {};
+for (const [k, c] of Object.entries(stage.cameras)) { const cam = new THREE.PerspectiveCamera(c.fov, W / H, 0.05, 120); cam.position.set(...c.pos); cam.lookAt(...c.look); cams[k] = cam; }
+// extra debug cameras
+cams.top = new THREE.PerspectiveCamera(40, W / H, 0.1, 100); cams.top.position.set(0, 16, 0.01); cams.top.lookAt(0, 0, 0);
+cams.follow = new THREE.PerspectiveCamera(50, W / H, 0.05, 100); cams.side = new THREE.PerspectiveCamera(45, W / H, 0.05, 100);
+
+function frame(n, camName = 'walker') {
+  n = Math.max(0, Math.min(sim.frames.length - 1, Math.round(n)));
+  const fr = sim.frames[n], a = fr.parts, t = n / 30;
+  for (let i = 0; i < order.length; i++) { const o = order[i], k = i * 7; o.position.set(a[k], a[k + 1], a[k + 2]); o.quaternion.set(a[k + 3], a[k + 4], a[k + 5], a[k + 6]); }
+  const p = fr.props;
+  fire.visible = !!p.fire; if (p.fire) { fire.position.set(...p.fire); fire.scale.setScalar(1 + 0.15 * Math.sin(n * 1.9)); }
+  lamp.visible = !!p.light; lampLight.intensity = p.light ? 7 : 0; if (p.light) { lamp.position.set(...p.light); lampLight.position.set(...p.light); }
+  hitM.visible = !!p.hit; if (p.hit) hitM.position.set(...p.hit);
+  line.visible = !!p.line; if (p.line) { const j = sim.partNames.indexOf('abdomen') * 7; const tip = new THREE.Vector3(0, 0, 1.1).applyQuaternion(new THREE.Quaternion(a[j + 3], a[j + 4], a[j + 5], a[j + 6])).add(new THREE.Vector3(a[j], a[j + 1], a[j + 2])); lineG.setFromPoints([new THREE.Vector3(...p.line), tip]); }
+  let u = 0;
+  if (DUST) for (let i = plants.length - 1; i >= 0 && u < puffs.length; i--) { const e = plants[i], age = t - e.t; if (age < 0) continue; if (age > 0.7) break; const m = puffs[u++]; m.visible = true; const s = 0.18 + age * 0.9; m.scale.set(s * 1.5, s * 0.6, s * 1.5); m.position.set(e.x, e.y + 0.05 + age * 0.25, e.z); m.material.opacity = 0.34 * (1 - age / 0.7); }
+  for (; u < puffs.length; u++) puffs[u].visible = false;
+  key.target.position.set(fr.root.x, 0, fr.root.z); key.position.set(fr.root.x + 4.5, 9, fr.root.z + 6);
+  const cam = cams[camName] || cams.walker;
+  if (camName === 'top') { cam.position.set(fr.root.x, 16, fr.root.z + 0.01); cam.lookAt(fr.root.x, 0, fr.root.z); }
+  if (camName === 'follow') { const s = Math.sin(fr.root.yaw), c = Math.cos(fr.root.yaw); cam.position.set(fr.root.x + 5.5 * s + 3.5 * c, 2.2, fr.root.z + 5.5 * c - 3.5 * s); cam.lookAt(fr.root.x, 0.9, fr.root.z); }
+  if (camName === 'side') { const s = Math.sin(fr.root.yaw), c = Math.cos(fr.root.yaw); cam.position.set(fr.root.x - 7.5 * c, 0.5, fr.root.z + 7.5 * s); cam.lookAt(fr.root.x, 0.9, fr.root.z); }
+  renderer.render(scene, cam);
+  return n;
+}
+window.drawn = {
+  ready: true,
+  info: () => ({ creature: name, title: P.title, frames: sim.frames.length, fps: 30, width: W, height: H, cameras: Object.keys(stage.cameras), beats: P.beats, parts: sim.partNames.length }),
+  frame,
+  grab: (n, cam, q = 0.97) => { frame(n, cam); return renderer.domElement.toDataURL('image/jpeg', q); },
+};
+frame(0);
+if (qs.get('play')) { let n = 0; setInterval(() => { frame(n, qs.get('cam') || 'walker'); n = (n + 1) % sim.frames.length; }, 33); }   // preview only; the recorder never uses this
+</script></body></html>

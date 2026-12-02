@@ -1,0 +1,7740 @@
+{
+ "project": "Desert Tomb Expedition",
+ "written": "December 1, 2026, 11:44 PM MT, by the manager's helper",
+ "units": "metres",
+ "up": "+y",
+ "forward_into_site": "-z",
+ "origin": "The centre of the tomb doorway threshold, on the floor, where area 2 meets area 3. The walker goes in along -z; +x is the walker's right when facing in.",
+ "eye_height_m": 1.65,
+ "picture_size_px": [
+  2720,
+  1530
+ ],
+ "added_fields": {
+  "tilt_x_deg": "turn about the x axis after turn_y_deg (three.js rotation order YXZ); used for the ramp, the drift and leaning pieces",
+  "tilt_z_deg": "turn about the z axis, same order",
+  "shown": "the state the accepted picture shows, where it differs from the rest position; used only for the camera-match renders",
+  "overhead": "true for pieces that hang over the walker; hidden in the plan sheet",
+  "changes": "area 9 only: what changes in each reused area during the collapse",
+  "for": "choices only: who ruled",
+  "could_not_determine": "what the sources do not settle",
+  "shown.pictures": "the pictures drawn with the shown state",
+  "hidden_in, hidden_note": "pictures a piece is left out of, and why",
+  "only_in": "area 9 pieces are drawn only in the escape pictures",
+  "ruled": "choices only: the manager's ruling in one line",
+  "differences": "top level: what stays a look target only, for the kit's Settled differences",
+  "lit_by": "fires: what lights it",
+  "on_planned_path": "gallery torches: whether the planned path stops at it",
+  "unit": "the kit's unit id for the area",
+  "floor_level": "the area's walking floor, y in metres",
+  "floor_note": "where the floor is not one level",
+  "doors": "the area's openings again under the kit's name",
+  "obstacle_start": "where a walker is set back to",
+  "turn_y_deg (area)": "area 1 only: the camp is turned to face the canyon mouth",
+  "bounds_note": "area 1 only",
+  "retired": "top level: pictures dropped, one line each",
+  "sight_line": "top level: how far inside the canyon mouth the tomb front is cut off",
+  "totals_note": "top level"
+ },
+ "labels": "basis on a solid: ESTIMATED = the World Inventory's estimate used as it stands or read off a picture by eye; STATED = written in a brief; CHOSEN = picked here where the sources give a range, differ or are silent. Every CHOSEN that matters is in choices.",
+ "areas": [
+  {
+   "id": "1",
+   "name": "The dig camp",
+   "bounds": {
+    "min": [
+     12.85,
+     -1.2,
+     43.63
+    ],
+    "max": [
+     30.75,
+     1.8,
+     62.63
+    ]
+   },
+   "solids": [
+    {
+     "name": "Open sand from the cliff out past the camp",
+     "kind": "floor",
+     "shape": "box",
+     "centre": [
+      20.362,
+      -1.35,
+      51.08
+     ],
+     "size": [
+      64.0,
+      0.3,
+      55.0
+     ],
+     "turn_y_deg": 35,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Open sand, level at y -1.2, from the foot of the cliff to 55 m out. The camp's middle is 30 m from the canyon mouth (ruled, from the width of the gap in P01)."
+    },
+    {
+     "name": "Cliff, left of the straight canyon",
+     "kind": "rock",
+     "shape": "box",
+     "centre": [
+      -16.25,
+      13.8,
+      16.0
+     ],
+     "size": [
+      30.0,
+      30.0,
+      12.0
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: cliffs 30 high (ruled: over 15)."
+    },
+    {
+     "name": "Cliff, right of the straight canyon",
+     "kind": "rock",
+     "shape": "box",
+     "centre": [
+      7.575,
+      13.8,
+      16.0
+     ],
+     "size": [
+      12.65,
+      30.0,
+      12.0
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: cliffs 30 high. Stops at x 13.9 so that it stays behind the cliff face at the mouth; the block of the bent canyon carries the rock on from there."
+    },
+    {
+     "name": "Cliff, left of the bent canyon, out to the face at the mouth",
+     "kind": "rock",
+     "shape": "box",
+     "centre": [
+      -12.051,
+      13.7,
+      34.864
+     ],
+     "size": [
+      32.0,
+      29.8,
+      8.75
+     ],
+     "turn_y_deg": 35,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Ruled: one bend of about 35 degrees about 8 m in from the mouth. The cliff face at the mouth is square to this leg."
+    },
+    {
+     "name": "Cliff, right of the bent canyon, out to the face at the mouth",
+     "kind": "rock",
+     "shape": "box",
+     "centre": [
+      16.539,
+      13.7,
+      15.546
+     ],
+     "size": [
+      32.0,
+      29.8,
+      7.6
+     ],
+     "turn_y_deg": 35,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": ""
+    },
+    {
+     "name": "Cliff, fill behind the outside of the bend, 1",
+     "kind": "rock",
+     "shape": "box",
+     "centre": [
+      -16.345,
+      13.6,
+      27.0
+     ],
+     "size": [
+      29.81,
+      29.6,
+      10.0
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Solid rock behind the canyon wall; never seen from the path."
+    },
+    {
+     "name": "Cliff, fill behind the outside of the bend, 2",
+     "kind": "rock",
+     "shape": "box",
+     "centre": [
+      -24.125,
+      13.6,
+      36.25
+     ],
+     "size": [
+      14.25,
+      29.6,
+      8.5
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": ""
+    },
+    {
+     "name": "Open crate lined with straw (holds the torch, the pry bar and the sun disc)",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      22.225,
+      -1.05,
+      54.381
+     ],
+     "size": [
+      1.1,
+      0.3,
+      0.6
+     ],
+     "turn_y_deg": 62.2,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: 1.1 x 0.6 x 0.3. Placed from P01 through its camera; the picture's rim reads 1.49 x 1.27 at that place."
+    },
+    {
+     "name": "Folding trestle map table",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      24.008,
+      -0.825,
+      52.523
+     ],
+     "size": [
+      1.5,
+      0.75,
+      0.7
+     ],
+     "turn_y_deg": 8.2,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: 1.5 x 0.7, 0.75 high. Placed from P01 (feet); the feet read 0.91 x 0.59 apart."
+    },
+    {
+     "name": "Oil lamp on the table, lit",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      24.36,
+      -0.325,
+      52.154
+     ],
+     "size": [
+      0.12,
+      0.25,
+      0.12
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "0.25 high (inventory). Burning on arrival; the walker lights the torch here (ruled)."
+    },
+    {
+     "name": "Canvas ridge tent",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      17.497,
+      0.0,
+      52.397
+     ],
+     "size": [
+      3.5,
+      2.4,
+      3.0
+     ],
+     "turn_y_deg": 10,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 2.4 high, 3.5 wide, depth not shown (3.0 CHOSEN). Drawn as a box; the door pole was placed from P01."
+    },
+    {
+     "name": "Closed crates, stack of 3 right of the tent",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      20.021,
+      -0.75,
+      51.375
+     ],
+     "size": [
+      1.6,
+      0.9,
+      0.5
+     ],
+     "turn_y_deg": 35,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: 0.8 x 0.5 x 0.45 each. Placed from P01."
+    },
+    {
+     "name": "Closed crate left of the tent",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      19.042,
+      -0.975,
+      53.892
+     ],
+     "size": [
+      0.8,
+      0.45,
+      0.5
+     ],
+     "turn_y_deg": 35,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Placed from P01."
+    },
+    {
+     "name": "Closed crate at the right edge",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      24.804,
+      -0.975,
+      52.38
+     ],
+     "size": [
+      0.8,
+      0.45,
+      0.5
+     ],
+     "turn_y_deg": 35,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Placed from P01."
+    },
+    {
+     "name": "Metal cans (2)",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      20.984,
+      -1.025,
+      51.558
+     ],
+     "size": [
+      0.6,
+      0.35,
+      0.3
+     ],
+     "turn_y_deg": 35,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "0.35 high. Placed from P01."
+    }
+   ],
+   "openings": [
+    {
+     "name": "Canyon gap in the cliff, seen from the camp",
+     "centre": [
+      4.589,
+      6.3,
+      28.553
+     ],
+     "width": 2.5,
+     "height": 15,
+     "leads_to": "2",
+     "basis": "ESTIMATED"
+    }
+   ],
+   "path": [
+    {
+     "p": [
+      25.556,
+      -1.2,
+      55.011
+     ],
+     "stop_s": 0,
+     "note": "Start, at the outer edge of the camp."
+    },
+    {
+     "p": [
+      24.303,
+      -1.2,
+      53.293
+     ],
+     "stop_s": 8,
+     "note": "Read the map at the table. 8 s CHOSEN."
+    },
+    {
+     "p": [
+      22.987,
+      -1.2,
+      54.946
+     ],
+     "stop_s": 9,
+     "note": "Take the torch, the pry bar and the sun disc from the open crate, 3 s each. CHOSEN."
+    },
+    {
+     "p": [
+      24.795,
+      -1.2,
+      52.949
+     ],
+     "stop_s": 4,
+     "note": "Back at the table: light the torch at the camp lamp (ruled). 4 s CHOSEN."
+    },
+    {
+     "p": [
+      4.589,
+      -1.2,
+      28.553
+     ],
+     "stop_s": 0,
+     "note": "Across about 30 m of open sand to the canyon gap."
+    }
+   ],
+   "fires": [
+    {
+     "name": "Oil lamp on the map table",
+     "p": [
+      24.36,
+      -0.2,
+      52.154
+     ],
+     "state": "burning on arrival",
+     "lit_by": "burning on arrival (outside the tomb)"
+    },
+    {
+     "name": "The walker's torch",
+     "p": [
+      24.36,
+      0.0,
+      52.554
+     ],
+     "state": "lit by the walker",
+     "lit_by": "camp lamp",
+     "note": "Ruled: the torch is lit at the oil lamp on the camp map table, not at the ramp brazier. It travels with the walker; this point is where it is lit."
+    }
+   ],
+   "cameras": [
+    {
+     "picture": "P01",
+     "p": [
+      24.5,
+      0.15,
+      56.118
+     ],
+     "look_at": [
+      18.864,
+      -1.329,
+      47.99
+     ],
+     "vfov_deg": 50.0,
+     "fit": "PASS for the camp and the gap, PART at the cliff tops. Solved by least squares on 2 landmarks: mean error 12 px (0.5 percent of picture width), worst 12 px (0.5 percent). Checked, not used in the solve, 5 more: worst 51 px (1.9 percent). Set from the horizon and the canyon gap with the field of view CHOSEN at 50 degrees and the eye 1.35 above the sand. Ruled: the camp stands on open sand with its middle about 30 m from the canyon mouth; the camera is 34 m from the mouth and the table, crates and tent stand about 28 to 33 m out. The camp pieces were placed on the sand from this picture through this camera, so their feet line up by construction; the checks are heights and the cliff. Lines up: tent, crate, table, crates, the gap (it reads 121 px wide in the grey boxes against 127 in the picture). Does not line up: the cliff tops are out of frame in the grey boxes (30 high at 34 m); the picture has them lower."
+    }
+   ],
+   "turn_y_deg": 35,
+   "bounds_note": "The camp is 15 long and 12 wide (inventory), turned 35 degrees to face the canyon mouth; the bounds are the box round it. Its middle is 30 m out from the mouth along the line of the bent canyon (ruled).",
+   "unit": "camp",
+   "floor_level": -1.2,
+   "floor_note": "Open sand, level.",
+   "doors": [
+    {
+     "name": "Canyon gap in the cliff, seen from the camp",
+     "centre": [
+      4.589,
+      6.3,
+      28.553
+     ],
+     "width": 2.5,
+     "height": 15,
+     "leads_to": "2"
+    }
+   ]
+  },
+  {
+   "id": "2",
+   "name": "The canyon and the tomb front",
+   "bounds": {
+    "min": [
+     -3.5,
+     -1.2,
+     0
+    ],
+    "max": [
+     5.7,
+     13.8,
+     29.6
+    ]
+   },
+   "solids": [
+    {
+     "name": "Canyon and court ground",
+     "kind": "floor",
+     "shape": "box",
+     "centre": [
+      0.0,
+      -1.35,
+      11.0
+     ],
+     "size": [
+      7.0,
+      0.3,
+      22.0
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Level sand 1.2 below the threshold. Court 10 long, 7 wide (inventory). Canyon 20 long in all (ruled): 12 straight onto the court, then a bend of 35 degrees and 8 more to the mouth."
+    },
+    {
+     "name": "Canyon ground, bent leg",
+     "kind": "floor",
+     "shape": "box",
+     "centre": [
+      2.065,
+      -1.35,
+      24.949
+     ],
+     "size": [
+      2.5,
+      0.3,
+      9.6
+     ],
+     "turn_y_deg": 35,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "2.5 wide, 8 long from the bend to the mouth (ruled)."
+    },
+    {
+     "name": "Court wall of rock, left",
+     "kind": "rock",
+     "shape": "box",
+     "centre": [
+      -8.375,
+      13.8,
+      5.0
+     ],
+     "size": [
+      9.75,
+      30.0,
+      10.0
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Court 7 wide (inventory)."
+    },
+    {
+     "name": "Court wall of rock, right",
+     "kind": "rock",
+     "shape": "box",
+     "centre": [
+      8.375,
+      13.8,
+      5.0
+     ],
+     "size": [
+      9.75,
+      30.0,
+      10.0
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Court 7 wide (inventory)."
+    },
+    {
+     "name": "Sand drift up to the door",
+     "kind": "floor",
+     "shape": "box",
+     "centre": [
+      0.0,
+      -0.797,
+      3.837
+     ],
+     "size": [
+      7.0,
+      0.4,
+      6.51
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Sand, drawn as a tilted slab: level with the threshold at the door, down to the court ground 6.4 m out. Inventory: drift 7 wide, rising about 2.5 from left to right; the left to right rise is drawn as the next box.",
+     "tilt_x_deg": 10.62
+    },
+    {
+     "name": "Sand drift, high side burying the right figure to the lap",
+     "kind": "floor",
+     "shape": "box",
+     "centre": [
+      2.125,
+      -0.45,
+      1.75
+     ],
+     "size": [
+      2.75,
+      1.5,
+      2.9
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: the right figure is buried to the lap."
+    },
+    {
+     "name": "Tomb front, carved face left of the door",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      -1.4,
+      1.25,
+      0.15
+     ],
+     "size": [
+      1.6,
+      4.9,
+      0.3
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: front 4.4 wide, 3.7 high above the sand."
+    },
+    {
+     "name": "Tomb front, carved face right of the door",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      1.4,
+      1.25,
+      0.15
+     ],
+     "size": [
+      1.6,
+      4.9,
+      0.3
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": ""
+    },
+    {
+     "name": "Tomb front, lintel and star frieze over the door",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      0.0,
+      3.45,
+      0.15
+     ],
+     "size": [
+      1.2,
+      0.5,
+      0.3
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Frieze 4.2 long, 0.35 high sits at the top of the face."
+    },
+    {
+     "name": "Cliff left of the recess",
+     "kind": "rock",
+     "shape": "box",
+     "centre": [
+      -2.85,
+      13.8,
+      0.55
+     ],
+     "size": [
+      1.3,
+      30.0,
+      1.1
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Recess depth 0.8 CHOSEN (no source)."
+    },
+    {
+     "name": "Cliff right of the recess",
+     "kind": "rock",
+     "shape": "box",
+     "centre": [
+      2.85,
+      13.8,
+      0.55
+     ],
+     "size": [
+      1.3,
+      30.0,
+      1.1
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": ""
+    },
+    {
+     "name": "Cliff over the recess",
+     "kind": "rock",
+     "shape": "box",
+     "centre": [
+      0.0,
+      16.25,
+      0.55
+     ],
+     "size": [
+      4.4,
+      25.1,
+      1.1
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": ""
+    },
+    {
+     "name": "Seated stone figure, left",
+     "kind": "statue",
+     "shape": "box",
+     "centre": [
+      -1.4,
+      0.6,
+      1.05
+     ],
+     "size": [
+      1.7,
+      3.6,
+      1.5
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: 3.6 high seated, 1.7 wide. Depth 1.5 CHOSEN."
+    },
+    {
+     "name": "Seated stone figure, right",
+     "kind": "statue",
+     "shape": "box",
+     "centre": [
+      1.4,
+      0.6,
+      1.05
+     ],
+     "size": [
+      1.7,
+      3.6,
+      1.5
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Buried to the lap by the drift."
+    },
+    {
+     "name": "Door slab with the socket ring",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      0.0,
+      1.6,
+      0.15
+     ],
+     "size": [
+      1.2,
+      3.2,
+      0.3
+     ],
+     "turn_y_deg": 0,
+     "moves": true,
+     "basis": "CHOSEN",
+     "note": "Rest: shut, as P02. Travels 3.2 straight down into the floor when the sun disc is turned. Inventory: 1.2 wide (an assumption), 3.2 high above the sand, lower part buried; the buried part is not drawn: the sand at the door is taken as the threshold level.",
+     "hidden_in": [
+      "13a"
+     ],
+     "hidden_note": "Under the boulders in 13a."
+    },
+    {
+     "name": "Socket ring on the door slab",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      0.0,
+      0.9,
+      0.32
+     ],
+     "size": [
+      0.9,
+      0.9,
+      0.04
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: 0.9 across, centre 0.9 above the sand. Travels down with the slab.",
+     "hidden_in": [
+      "13a"
+     ],
+     "hidden_note": "Under the boulders in 13a."
+    },
+    {
+     "name": "Loose rock 1 at the canyon mouth",
+     "kind": "rock",
+     "shape": "box",
+     "centre": [
+      -2.6,
+      -0.93,
+      9.0
+     ],
+     "size": [
+      0.9,
+      0.54,
+      0.72
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: about 8 rocks, 0.3 to 1.2 across. Positions CHOSEN near where P02 has them."
+    },
+    {
+     "name": "Loose rock 2 at the canyon mouth",
+     "kind": "rock",
+     "shape": "box",
+     "centre": [
+      -1.9,
+      -1.05,
+      7.4
+     ],
+     "size": [
+      0.5,
+      0.3,
+      0.4
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: about 8 rocks, 0.3 to 1.2 across. Positions CHOSEN near where P02 has them."
+    },
+    {
+     "name": "Loose rock 3 at the canyon mouth",
+     "kind": "rock",
+     "shape": "box",
+     "centre": [
+      2.9,
+      -0.84,
+      8.6
+     ],
+     "size": [
+      1.2,
+      0.72,
+      0.96
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: about 8 rocks, 0.3 to 1.2 across. Positions CHOSEN near where P02 has them."
+    },
+    {
+     "name": "Loose rock 4 at the canyon mouth",
+     "kind": "rock",
+     "shape": "box",
+     "centre": [
+      2.0,
+      -1.02,
+      9.4
+     ],
+     "size": [
+      0.6,
+      0.36,
+      0.48
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: about 8 rocks, 0.3 to 1.2 across. Positions CHOSEN near where P02 has them."
+    },
+    {
+     "name": "Loose rock 5 at the canyon mouth",
+     "kind": "rock",
+     "shape": "box",
+     "centre": [
+      -0.9,
+      -1.08,
+      10.6
+     ],
+     "size": [
+      0.4,
+      0.24,
+      0.32
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: about 8 rocks, 0.3 to 1.2 across. Positions CHOSEN near where P02 has them."
+    },
+    {
+     "name": "Loose rock 6 at the canyon mouth",
+     "kind": "rock",
+     "shape": "box",
+     "centre": [
+      -0.9,
+      -0.9,
+      11.2
+     ],
+     "size": [
+      1.0,
+      0.6,
+      0.8
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: about 8 rocks, 0.3 to 1.2 across. Positions CHOSEN near where P02 has them."
+    },
+    {
+     "name": "Loose rock 7 at the canyon mouth",
+     "kind": "rock",
+     "shape": "box",
+     "centre": [
+      0.9,
+      -1.05,
+      10.8
+     ],
+     "size": [
+      0.5,
+      0.3,
+      0.4
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: about 8 rocks, 0.3 to 1.2 across. Positions CHOSEN near where P02 has them."
+    },
+    {
+     "name": "Loose rock 8 at the canyon mouth",
+     "kind": "rock",
+     "shape": "box",
+     "centre": [
+      -1.0,
+      -1.11,
+      11.6
+     ],
+     "size": [
+      0.3,
+      0.18,
+      0.24
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: about 8 rocks, 0.3 to 1.2 across. Positions CHOSEN near where P02 has them."
+    }
+   ],
+   "openings": [
+    {
+     "name": "Canyon mouth onto the open sand",
+     "centre": [
+      4.589,
+      6.3,
+      28.553
+     ],
+     "width": 2.5,
+     "height": 15,
+     "leads_to": "1",
+     "basis": "CHOSEN"
+    },
+    {
+     "name": "Canyon mouth onto the court",
+     "centre": [
+      0.0,
+      6.3,
+      10.0
+     ],
+     "width": 2.5,
+     "height": 15,
+     "leads_to": "2 (court)",
+     "basis": "ESTIMATED"
+    },
+    {
+     "name": "Tomb doorway (behind the door slab)",
+     "centre": [
+      0.0,
+      1.6,
+      0.0
+     ],
+     "width": 1.2,
+     "height": 3.2,
+     "leads_to": "3",
+     "basis": "ESTIMATED"
+    }
+   ],
+   "path": [
+    {
+     "p": [
+      4.589,
+      -1.2,
+      28.553
+     ],
+     "stop_s": 0,
+     "note": "Into the slot canyon."
+    },
+    {
+     "p": [
+      0.0,
+      -1.2,
+      22.0
+     ],
+     "stop_s": 0,
+     "note": "The bend, 8 m in: the tomb front comes into view down the last straight."
+    },
+    {
+     "p": [
+      0.0,
+      -1.2,
+      10.0
+     ],
+     "stop_s": 0,
+     "note": "Out of the canyon shadow onto the court."
+    },
+    {
+     "p": [
+      0.0,
+      -1.2,
+      7.0
+     ],
+     "stop_s": 0,
+     "note": "Foot of the drift."
+    },
+    {
+     "p": [
+      0.0,
+      -0.1,
+      1.1
+     ],
+     "stop_s": 19,
+     "note": "At the door: brush the seal 6 s, fit and turn the sun disc 5 s, the slab grinds down 3.2 m in 8 s. CHOSEN."
+    },
+    {
+     "p": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "stop_s": 0,
+     "note": "Threshold (the origin)."
+    }
+   ],
+   "fires": [],
+   "cameras": [
+    {
+     "picture": "P02",
+     "p": [
+      0.043,
+      0.45,
+      16.882
+     ],
+     "look_at": [
+      -0.136,
+      0.585,
+      6.885
+     ],
+     "vfov_deg": 32.71,
+     "fit": "PASS. Solved by least squares on 12 landmarks: mean error 12 px (0.5 percent of picture width), worst 67 px (2.5 percent). Lines up: the door slab, the socket, the recess, both seated figures, the canyon mouth. The drift is drawn as flat slabs, so its left to right rise is only roughly there."
+    }
+   ],
+   "unit": "front",
+   "floor_level": -1.2,
+   "floor_note": "Court and canyon sand; the drift rises to the threshold at 0.",
+   "doors": [
+    {
+     "name": "Canyon mouth onto the open sand",
+     "centre": [
+      4.589,
+      6.3,
+      28.553
+     ],
+     "width": 2.5,
+     "height": 15,
+     "leads_to": "1"
+    },
+    {
+     "name": "Canyon mouth onto the court",
+     "centre": [
+      0.0,
+      6.3,
+      10.0
+     ],
+     "width": 2.5,
+     "height": 15,
+     "leads_to": "2 (court)"
+    },
+    {
+     "name": "Tomb doorway (behind the door slab)",
+     "centre": [
+      0.0,
+      1.6,
+      0.0
+     ],
+     "width": 1.2,
+     "height": 3.2,
+     "leads_to": "3"
+    }
+   ]
+  },
+  {
+   "id": "3",
+   "name": "The entry ramp",
+   "bounds": {
+    "min": [
+     -2.25,
+     -3.5,
+     -28
+    ],
+    "max": [
+     2.25,
+     4.2,
+     0
+    ]
+   },
+   "solids": [
+    {
+     "name": "Ramp floor of stone slabs",
+     "kind": "floor",
+     "shape": "box",
+     "centre": [
+      0.0,
+      -1.899,
+      -13.981
+     ],
+     "size": [
+      4.5,
+      0.3,
+      28.218
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Slope CHOSEN: 3.5 down over 28 (7.1 degrees, 1 in 8). Inventory: slope cannot be read in P03. Width 4.5 (inventory: 4 to 5.3).",
+     "tilt_x_deg": -7.125
+    },
+    {
+     "name": "Ramp ceiling",
+     "kind": "ceiling",
+     "shape": "box",
+     "centre": [
+      0.0,
+      2.566,
+      -14.54
+     ],
+     "size": [
+      4.5,
+      0.3,
+      28.218
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Height 4.2 (inventory). P03 reads 3.1 to 3.6 by similar triangles: listed in choices.",
+     "tilt_x_deg": -7.125
+    },
+    {
+     "name": "Ramp left wall with painted relief",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      -2.5,
+      0.334,
+      -14.26
+     ],
+     "size": [
+      0.5,
+      4.8,
+      28.218
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "",
+     "tilt_x_deg": -7.125
+    },
+    {
+     "name": "Ramp right wall with painted relief",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      2.5,
+      0.334,
+      -14.26
+     ],
+     "size": [
+      0.5,
+      4.8,
+      28.218
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "",
+     "tilt_x_deg": -7.125
+    },
+    {
+     "name": "Raised floor stone (dart trap)",
+     "kind": "step",
+     "shape": "box",
+     "centre": [
+      0.45,
+      -0.914,
+      -7.797
+     ],
+     "size": [
+      1.4,
+      0.12,
+      0.9
+     ],
+     "turn_y_deg": 0,
+     "moves": true,
+     "basis": "ESTIMATED",
+     "note": "Rest: 0.12 proud. Presses down about 0.05. Position read from P03.",
+     "tilt_x_deg": -7.125
+    },
+    {
+     "name": "Dart hole row, left wall",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      -2.24,
+      0.397,
+      -8.112
+     ],
+     "size": [
+      0.04,
+      0.14,
+      3.6
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "6 or 7 holes 0.12 across, 1.4 above the floor; the row is centred on the raised stone (CHOSEN).",
+     "tilt_x_deg": -7.125
+    },
+    {
+     "name": "Dart hole row, right wall",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      2.24,
+      0.397,
+      -8.112
+     ],
+     "size": [
+      0.04,
+      0.14,
+      3.6
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Darts cross 4.5 wall to wall.",
+     "tilt_x_deg": -7.125
+    },
+    {
+     "name": "Brazier on a tripod",
+     "kind": "prop",
+     "shape": "cylinder",
+     "centre": [
+      1.85,
+      -0.136,
+      -5.324
+     ],
+     "size": [
+      0.5,
+      1.05,
+      0.5
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: 1.05 high, bowl 0.5 across. Position read from P03.",
+     "tilt_x_deg": -7.125
+    },
+    {
+     "name": "Wall torch, left, first",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      -2.15,
+      0.521,
+      -15.182
+     ],
+     "size": [
+      0.15,
+      0.6,
+      0.15
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Height 2.4 read from P03; distances down the ramp CHOSEN (15, 20, 25).",
+     "tilt_x_deg": -7.125
+    },
+    {
+     "name": "Wall torch, right",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      2.15,
+      -0.099,
+      -20.143
+     ],
+     "size": [
+      0.15,
+      0.6,
+      0.15
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "",
+     "tilt_x_deg": -7.125
+    },
+    {
+     "name": "Wall torch, left, second",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      -2.15,
+      -0.719,
+      -25.105
+     ],
+     "size": [
+      0.15,
+      0.6,
+      0.15
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "",
+     "tilt_x_deg": -7.125
+    },
+    {
+     "name": "Wall at the foot of the ramp (hall near wall), part left of opening 1",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      -3.625,
+      1.0,
+      -27.75
+     ],
+     "size": [
+      2.75,
+      9.0,
+      0.5
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "The ramp opens into the hall at its full section (CHOSEN; no picture shows this end)."
+    },
+    {
+     "name": "Wall at the foot of the ramp (hall near wall), part over opening 1",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      0.0,
+      3.1,
+      -27.75
+     ],
+     "size": [
+      4.5,
+      4.8,
+      0.5
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "The ramp opens into the hall at its full section (CHOSEN; no picture shows this end)."
+    },
+    {
+     "name": "Wall at the foot of the ramp (hall near wall), part right of the openings",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      3.625,
+      1.0,
+      -27.75
+     ],
+     "size": [
+      2.75,
+      9.0,
+      0.5
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "The ramp opens into the hall at its full section (CHOSEN; no picture shows this end)."
+    }
+   ],
+   "openings": [
+    {
+     "name": "Foot of the ramp into the hall",
+     "centre": [
+      0.0,
+      -1.4,
+      -28.0
+     ],
+     "width": 4.5,
+     "height": 4.2,
+     "leads_to": "4",
+     "basis": "CHOSEN"
+    }
+   ],
+   "path": [
+    {
+     "p": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "stop_s": 0,
+     "note": "Threshold. Top of the ramp."
+    },
+    {
+     "p": [
+      1.0,
+      -0.62,
+      -4.961
+     ],
+     "stop_s": 4,
+     "note": "Light the brazier with the torch (ruled: unlit on arrival). 4 s CHOSEN."
+    },
+    {
+     "p": [
+      0.45,
+      -0.819,
+      -6.549
+     ],
+     "stop_s": 6,
+     "note": "Torch held low: spot the raised stone, press it with the pry bar, darts cross. 6 s CHOSEN."
+    },
+    {
+     "p": [
+      -0.9,
+      -0.974,
+      -7.789
+     ],
+     "stop_s": 0,
+     "note": "Step past the raised stone on its left."
+    },
+    {
+     "p": [
+      -1.5,
+      -1.861,
+      -14.884
+     ],
+     "stop_s": 2,
+     "note": "Light the first left wall torch. 2 s CHOSEN."
+    },
+    {
+     "p": [
+      1.5,
+      -2.481,
+      -19.846
+     ],
+     "stop_s": 2,
+     "note": "Light the right wall torch."
+    },
+    {
+     "p": [
+      -1.5,
+      -3.101,
+      -24.807
+     ],
+     "stop_s": 2,
+     "note": "Light the second left wall torch."
+    },
+    {
+     "p": [
+      0.0,
+      -3.5,
+      -28.0
+     ],
+     "stop_s": 0,
+     "note": "Foot of the ramp."
+    }
+   ],
+   "fires": [
+    {
+     "name": "Brazier",
+     "p": [
+      1.85,
+      0.434,
+      -5.396
+     ],
+     "state": "lit by the walker",
+     "lit_by": "walker's torch"
+    },
+    {
+     "name": "Wall torch, left, first",
+     "p": [
+      -2.15,
+      0.819,
+      -15.219
+     ],
+     "state": "lit by the walker",
+     "lit_by": "walker's torch"
+    },
+    {
+     "name": "Wall torch, right",
+     "p": [
+      2.15,
+      0.198,
+      -20.18
+     ],
+     "state": "lit by the walker",
+     "lit_by": "walker's torch"
+    },
+    {
+     "name": "Wall torch, left, second",
+     "p": [
+      -2.15,
+      -0.422,
+      -25.142
+     ],
+     "state": "lit by the walker",
+     "lit_by": "walker's torch"
+    }
+   ],
+   "cameras": [
+    {
+     "picture": "P03",
+     "p": [
+      -0.095,
+      1.691,
+      -1.645
+     ],
+     "look_at": [
+      0.681,
+      -0.39,
+      -11.395
+     ],
+     "vfov_deg": 45.83,
+     "fit": "PASS on the floor, the stone and the brazier, FAIL on the right ceiling edge. Solved by least squares on 9 landmarks: mean error 32 px (1.2 percent of picture width), worst 59 px (2.2 percent). Checked, not used in the solve, 2 more: worst 300 px (11.0 percent). Laid out as the outline has it: the ramp drops 3.5 over 28 (7.1 degrees). The camera looks down along the slope, which is why the floor reads level in P03 (logged miss: the slope does not read). Lines up: the raised stone, the brazier, both floor edges, the vanishing point. Does not line up: the ceiling. The layout keeps the inventory's 4.2; P03 reads about 3.1 to 3.6. The raised stone stands 0.12 proud as the inventory has it; the outline wants it hard to spot (logged). Torch distances down the ramp are CHOSEN, not matched."
+    }
+   ],
+   "unit": "ramp",
+   "floor_level": 0.0,
+   "floor_note": "Slopes from 0 at the threshold down to -3.5 at the foot, 28 m on.",
+   "doors": [
+    {
+     "name": "Foot of the ramp into the hall",
+     "centre": [
+      0.0,
+      -1.4,
+      -28.0
+     ],
+     "width": 4.5,
+     "height": 4.2,
+     "leads_to": "4"
+    }
+   ],
+   "obstacle_start": {
+    "obstacle": "darts",
+    "p": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "note": "The top of the ramp, on the threshold. A walker caught by this obstacle is set back to here."
+   }
+  },
+  {
+   "id": "4",
+   "name": "The hall of pillars",
+   "bounds": {
+    "min": [
+     -5,
+     -3.5,
+     -53
+    ],
+    "max": [
+     5,
+     5.5,
+     -28
+    ]
+   },
+   "solids": [
+    {
+     "name": "Hall floor",
+     "kind": "floor",
+     "shape": "box",
+     "centre": [
+      0.0,
+      -3.65,
+      -40.5
+     ],
+     "size": [
+      10.0,
+      0.3,
+      25.0
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: 25 long, 10 wide, 9 high."
+    },
+    {
+     "name": "Hall ceiling",
+     "kind": "ceiling",
+     "shape": "box",
+     "centre": [
+      0.0,
+      5.65,
+      -40.5
+     ],
+     "size": [
+      10.0,
+      0.3,
+      25.0
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": ""
+    },
+    {
+     "name": "Hole in the roof",
+     "kind": "void",
+     "shape": "box",
+     "centre": [
+      0.0,
+      5.65,
+      -40.0
+     ],
+     "size": [
+      1.5,
+      0.4,
+      1.5
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "1.5 across (inventory). Position CHOSEN on the centre line, mid hall; the sun shaft falls from it to the big mirror."
+    },
+    {
+     "name": "Hall left wall",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      -5.25,
+      1.0,
+      -40.5
+     ],
+     "size": [
+      0.5,
+      9.0,
+      25.0
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": ""
+    },
+    {
+     "name": "Hall right wall, part before opening 1",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      5.3,
+      1.0,
+      -33.575
+     ],
+     "size": [
+      0.6,
+      9.0,
+      11.15
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Treasury door position CHOSEN: right wall, between the second and third columns."
+    },
+    {
+     "name": "Hall right wall, part over opening 1",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      5.3,
+      2.0,
+      -39.75
+     ],
+     "size": [
+      0.6,
+      7.0,
+      1.2
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Treasury door position CHOSEN: right wall, between the second and third columns."
+    },
+    {
+     "name": "Hall right wall, part after the openings",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      5.3,
+      1.0,
+      -46.675
+     ],
+     "size": [
+      0.6,
+      9.0,
+      12.65
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Treasury door position CHOSEN: right wall, between the second and third columns."
+    },
+    {
+     "name": "Column block, left 1",
+     "kind": "plinth",
+     "shape": "cylinder",
+     "centre": [
+      -3.9,
+      -3.25,
+      -31.5
+     ],
+     "size": [
+      2.2,
+      0.5,
+      2.2
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: 2.2 across, 0.5 high."
+    },
+    {
+     "name": "Column, left 1",
+     "kind": "pillar",
+     "shape": "cylinder",
+     "centre": [
+      -3.9,
+      1.25,
+      -31.5
+     ],
+     "size": [
+      1.8,
+      8.5,
+      1.8
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 1.8 across, 8.5 high, 4 a side visible. Spacing 5.5 and row at x 3.9 CHOSEN from P04. In the escape: comes down."
+    },
+    {
+     "name": "Column block, left 2",
+     "kind": "plinth",
+     "shape": "cylinder",
+     "centre": [
+      -3.9,
+      -3.25,
+      -37.0
+     ],
+     "size": [
+      2.2,
+      0.5,
+      2.2
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: 2.2 across, 0.5 high."
+    },
+    {
+     "name": "Column, left 2",
+     "kind": "pillar",
+     "shape": "cylinder",
+     "centre": [
+      -3.9,
+      1.25,
+      -37.0
+     ],
+     "size": [
+      1.8,
+      8.5,
+      1.8
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 1.8 across, 8.5 high, 4 a side visible. Spacing 5.5 and row at x 3.9 CHOSEN from P04. In the escape: comes down."
+    },
+    {
+     "name": "Column block, left 3",
+     "kind": "plinth",
+     "shape": "cylinder",
+     "centre": [
+      -3.9,
+      -3.25,
+      -42.5
+     ],
+     "size": [
+      2.2,
+      0.5,
+      2.2
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: 2.2 across, 0.5 high."
+    },
+    {
+     "name": "Column, left 3",
+     "kind": "pillar",
+     "shape": "cylinder",
+     "centre": [
+      -3.9,
+      1.25,
+      -42.5
+     ],
+     "size": [
+      1.8,
+      8.5,
+      1.8
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 1.8 across, 8.5 high, 4 a side visible. Spacing 5.5 and row at x 3.9 CHOSEN from P04. In the escape: comes down."
+    },
+    {
+     "name": "Column block, left 4",
+     "kind": "plinth",
+     "shape": "cylinder",
+     "centre": [
+      -3.9,
+      -3.25,
+      -48.0
+     ],
+     "size": [
+      2.2,
+      0.5,
+      2.2
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: 2.2 across, 0.5 high."
+    },
+    {
+     "name": "Column, left 4",
+     "kind": "pillar",
+     "shape": "cylinder",
+     "centre": [
+      -3.9,
+      1.25,
+      -48.0
+     ],
+     "size": [
+      1.8,
+      8.5,
+      1.8
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 1.8 across, 8.5 high, 4 a side visible. Spacing 5.5 and row at x 3.9 CHOSEN from P04. In the escape: comes down."
+    },
+    {
+     "name": "Oil trough, left",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      -2.55,
+      -3.15,
+      -40.5
+     ],
+     "size": [
+      0.6,
+      0.7,
+      23.0
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: 0.6 wide, 0.7 high, the length of the hall; clear aisle 4.5."
+    },
+    {
+     "name": "Column block, right 1",
+     "kind": "plinth",
+     "shape": "cylinder",
+     "centre": [
+      3.9,
+      -3.25,
+      -31.5
+     ],
+     "size": [
+      2.2,
+      0.5,
+      2.2
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: 2.2 across, 0.5 high."
+    },
+    {
+     "name": "Column, right 1",
+     "kind": "pillar",
+     "shape": "cylinder",
+     "centre": [
+      3.9,
+      1.25,
+      -31.5
+     ],
+     "size": [
+      1.8,
+      8.5,
+      1.8
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 1.8 across, 8.5 high, 4 a side visible. Spacing 5.5 and row at x 3.9 CHOSEN from P04. In the escape: comes down."
+    },
+    {
+     "name": "Column block, right 2",
+     "kind": "plinth",
+     "shape": "cylinder",
+     "centre": [
+      3.9,
+      -3.25,
+      -37.0
+     ],
+     "size": [
+      2.2,
+      0.5,
+      2.2
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: 2.2 across, 0.5 high."
+    },
+    {
+     "name": "Column, right 2",
+     "kind": "pillar",
+     "shape": "cylinder",
+     "centre": [
+      3.9,
+      1.25,
+      -37.0
+     ],
+     "size": [
+      1.8,
+      8.5,
+      1.8
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 1.8 across, 8.5 high, 4 a side visible. Spacing 5.5 and row at x 3.9 CHOSEN from P04. In the escape: comes down."
+    },
+    {
+     "name": "Column block, right 3",
+     "kind": "plinth",
+     "shape": "cylinder",
+     "centre": [
+      3.9,
+      -3.25,
+      -42.5
+     ],
+     "size": [
+      2.2,
+      0.5,
+      2.2
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: 2.2 across, 0.5 high."
+    },
+    {
+     "name": "Column, right 3",
+     "kind": "pillar",
+     "shape": "cylinder",
+     "centre": [
+      3.9,
+      1.25,
+      -42.5
+     ],
+     "size": [
+      1.8,
+      8.5,
+      1.8
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 1.8 across, 8.5 high, 4 a side visible. Spacing 5.5 and row at x 3.9 CHOSEN from P04. In the escape: comes down."
+    },
+    {
+     "name": "Column block, right 4",
+     "kind": "plinth",
+     "shape": "cylinder",
+     "centre": [
+      3.9,
+      -3.25,
+      -48.0
+     ],
+     "size": [
+      2.2,
+      0.5,
+      2.2
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: 2.2 across, 0.5 high."
+    },
+    {
+     "name": "Column, right 4",
+     "kind": "pillar",
+     "shape": "cylinder",
+     "centre": [
+      3.9,
+      1.25,
+      -48.0
+     ],
+     "size": [
+      1.8,
+      8.5,
+      1.8
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 1.8 across, 8.5 high, 4 a side visible. Spacing 5.5 and row at x 3.9 CHOSEN from P04. In the escape: comes down."
+    },
+    {
+     "name": "Oil trough, right, near part",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      2.55,
+      -3.15,
+      -34.025
+     ],
+     "size": [
+      0.6,
+      0.7,
+      10.05
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "A 1.4 gap is CHOSEN in the right trough so the walker can reach the treasury door."
+    },
+    {
+     "name": "Oil trough, right, far part",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      2.55,
+      -3.15,
+      -46.225
+     ],
+     "size": [
+      0.6,
+      0.7,
+      11.55
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": ""
+    },
+    {
+     "name": "Hall far wall, part left of opening 1",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      -3.2,
+      1.0,
+      -53.5
+     ],
+     "size": [
+      3.6,
+      9.0,
+      1.0
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "1.0 thick CHOSEN."
+    },
+    {
+     "name": "Hall far wall, part over opening 1",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      0.0,
+      3.45,
+      -53.5
+     ],
+     "size": [
+      2.8,
+      4.1,
+      1.0
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "1.0 thick CHOSEN."
+    },
+    {
+     "name": "Hall far wall, part right of the openings",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      3.2,
+      1.0,
+      -53.5
+     ],
+     "size": [
+      3.6,
+      9.0,
+      1.0
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "1.0 thick CHOSEN."
+    },
+    {
+     "name": "Far door frame, left jamb",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      -1.7,
+      -0.5,
+      -52.9
+     ],
+     "size": [
+      0.6,
+      6.0,
+      0.2
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Ruled: frame about 4.0 wide by 6.0 high (inventory 3.0 x 4.2; P04 reads about 5.3 x 8 by the column rows). Jambs 0.6 and lintel 1.1 kept from the first pass, so the opening is 2.8 x 4.9."
+    },
+    {
+     "name": "Far door frame, right jamb",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      1.7,
+      -0.5,
+      -52.9
+     ],
+     "size": [
+      0.6,
+      6.0,
+      0.2
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": ""
+    },
+    {
+     "name": "Far door frame, lintel",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      0.0,
+      1.95,
+      -52.9
+     ],
+     "size": [
+      2.8,
+      1.1,
+      0.2
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": ""
+    },
+    {
+     "name": "Far door leaf, left, with half the gold sun seal",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      -0.7,
+      -1.05,
+      -53.125
+     ],
+     "size": [
+      1.4,
+      4.9,
+      0.25
+     ],
+     "turn_y_deg": 0,
+     "moves": true,
+     "basis": "CHOSEN",
+     "note": "Rest: shut. Slides 1.4 sideways into the hall's far wall when the seal glows (ruled: slide, lengthened to suit). The pocket lies in the wall, which is 10 wide; the bridge chamber behind is 5.5 wide and the opening is 2.8, so it fits. Seal 1.0 across, centre 1.85 above the floor.",
+     "hidden_in": [
+      "13a",
+      "P06",
+      "P12"
+     ],
+     "hidden_note": "Drawn slid open for these views."
+    },
+    {
+     "name": "Far door leaf, right, with half the gold sun seal",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      0.7,
+      -1.05,
+      -53.125
+     ],
+     "size": [
+      1.4,
+      4.9,
+      0.25
+     ],
+     "turn_y_deg": 0,
+     "moves": true,
+     "basis": "CHOSEN",
+     "note": "Rest: shut. Slides 1.4 sideways into the wall.",
+     "hidden_in": [
+      "13a",
+      "P06",
+      "P12"
+     ],
+     "hidden_note": "Drawn slid open for these views."
+    },
+    {
+     "name": "Bronze mirror on a stand, near right (the big one the sun shaft lands on)",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      2.0,
+      -2.7,
+      -32.337
+     ],
+     "size": [
+      0.6,
+      1.6,
+      0.3
+     ],
+     "turn_y_deg": 0,
+     "moves": true,
+     "basis": "ESTIMATED",
+     "note": "Inventory: stand 1.6 high, oval mirror 0.6 x 0.9. Turns on its stand by hand; does not travel. Foot placed from P04 through its solved camera, kept inside the aisle. P04 shows four mirrors, the outline three: see choices."
+    },
+    {
+     "name": "Bronze mirror on a stand, left",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      -1.867,
+      -2.7,
+      -37.996
+     ],
+     "size": [
+      0.6,
+      1.6,
+      0.3
+     ],
+     "turn_y_deg": 0,
+     "moves": true,
+     "basis": "ESTIMATED",
+     "note": "Inventory: stand 1.6 high, oval mirror 0.6 x 0.9. Turns on its stand by hand; does not travel. Foot placed from P04 through its solved camera, kept inside the aisle. P04 shows four mirrors, the outline three: see choices."
+    },
+    {
+     "name": "Bronze mirror on a stand, far right",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      2.0,
+      -2.7,
+      -38.382
+     ],
+     "size": [
+      0.6,
+      1.6,
+      0.3
+     ],
+     "turn_y_deg": 0,
+     "moves": true,
+     "basis": "ESTIMATED",
+     "note": "Inventory: stand 1.6 high, oval mirror 0.6 x 0.9. Turns on its stand by hand; does not travel. Foot placed from P04 through its solved camera, kept inside the aisle. P04 shows four mirrors, the outline three: see choices."
+    },
+    {
+     "name": "Bronze mirror on a stand, small, far",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      2.0,
+      -2.7,
+      -44.993
+     ],
+     "size": [
+      0.6,
+      1.6,
+      0.3
+     ],
+     "turn_y_deg": 0,
+     "moves": true,
+     "basis": "ESTIMATED",
+     "note": "Inventory: stand 1.6 high, oval mirror 0.6 x 0.9. Turns on its stand by hand; does not travel. Foot placed from P04 through its solved camera, kept inside the aisle. P04 shows four mirrors, the outline three: see choices."
+    }
+   ],
+   "openings": [
+    {
+     "name": "Far door of the hall",
+     "centre": [
+      0.0,
+      -1.05,
+      -53.0
+     ],
+     "width": 2.8,
+     "height": 4.9,
+     "leads_to": "5",
+     "basis": "CHOSEN"
+    },
+    {
+     "name": "Treasury door",
+     "centre": [
+      5.3,
+      -2.5,
+      -39.75
+     ],
+     "width": 1.2,
+     "height": 2.0,
+     "leads_to": "4a",
+     "basis": "CHOSEN"
+    }
+   ],
+   "path": [
+    {
+     "p": [
+      0.0,
+      -3.5,
+      -28.0
+     ],
+     "stop_s": 0,
+     "note": "Into the hall."
+    },
+    {
+     "p": [
+      -1.9,
+      -3.5,
+      -29.6
+     ],
+     "stop_s": 10,
+     "note": "Touch the torch to the left oil trough 4 s; fire runs round the hall 6 s. CHOSEN."
+    },
+    {
+     "p": [
+      1.4,
+      -3.5,
+      -32.037
+     ],
+     "stop_s": 5,
+     "note": "Turn the mirror (near right (the big one the sun shaft lands on)). 5 s CHOSEN."
+    },
+    {
+     "p": [
+      -1.267,
+      -3.5,
+      -37.696
+     ],
+     "stop_s": 5,
+     "note": "Turn the mirror (left). 5 s CHOSEN."
+    },
+    {
+     "p": [
+      1.4,
+      -3.5,
+      -38.082
+     ],
+     "stop_s": 5,
+     "note": "Turn the mirror (far right). 5 s CHOSEN."
+    },
+    {
+     "p": [
+      0.0,
+      -3.5,
+      -39.75
+     ],
+     "stop_s": 0,
+     "note": "Level with the treasury door (side trip 4a leaves and returns here)."
+    },
+    {
+     "p": [
+      0.0,
+      -3.5,
+      -51.5
+     ],
+     "stop_s": 6,
+     "note": "The beam lands on the seal, the seal glows, the door opens. 6 s CHOSEN."
+    },
+    {
+     "p": [
+      0.0,
+      -3.5,
+      -53.0
+     ],
+     "stop_s": 0,
+     "note": "Through the far door."
+    }
+   ],
+   "fires": [
+    {
+     "name": "Oil trough, left",
+     "p": [
+      -2.55,
+      -2.7,
+      -29.5
+     ],
+     "state": "lit by the walker",
+     "lit_by": "walker's torch"
+    },
+    {
+     "name": "Oil trough, right",
+     "p": [
+      2.55,
+      -2.7,
+      -29.5
+     ],
+     "state": "lit by the walker",
+     "lit_by": "walker's torch"
+    }
+   ],
+   "cameras": [
+    {
+     "picture": "P04",
+     "p": [
+      -0.003,
+      -2.114,
+      -27.067
+     ],
+     "look_at": [
+      0.016,
+      -1.109,
+      -37.017
+     ],
+     "vfov_deg": 53.27,
+     "fit": "PASS on the hall, PART at the far door. Solved by least squares on 10 landmarks: mean error 5 px (0.2 percent of picture width), worst 15 px (0.6 percent). Checked, not used in the solve, 5 more: worst 198 px (7.3 percent). Lines up: both column rows (feet and the fourth capital), the aisle, the mirrors (placed from this picture). The far door: the frame is now 4.0 wide by 6.0 high (ruled); its corners sit up to 198 px from the picture's. By the column rows the picture's frame would be about 5.3 wide and 8 high, so the grey frame is about three quarters of the picture's. The picture is not consistent with itself here. The roof hole position is CHOSEN."
+    }
+   ],
+   "unit": "pillars",
+   "floor_level": -3.5,
+   "doors": [
+    {
+     "name": "Far door of the hall",
+     "centre": [
+      0.0,
+      -1.05,
+      -53.0
+     ],
+     "width": 2.8,
+     "height": 4.9,
+     "leads_to": "5"
+    },
+    {
+     "name": "Treasury door",
+     "centre": [
+      5.3,
+      -2.5,
+      -39.75
+     ],
+     "width": 1.2,
+     "height": 2.0,
+     "leads_to": "4a"
+    }
+   ]
+  },
+  {
+   "id": "4a",
+   "name": "The side room (treasury)",
+   "bounds": {
+    "min": [
+     5.6,
+     -3.5,
+     -42.25
+    ],
+    "max": [
+     11.6,
+     -0.8999999999999999,
+     -37.25
+    ]
+   },
+   "solids": [
+    {
+     "name": "Treasury floor",
+     "kind": "floor",
+     "shape": "box",
+     "centre": [
+      8.6,
+      -3.65,
+      -39.75
+     ],
+     "size": [
+      6.0,
+      0.3,
+      5.0
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 6 long, 5 wide, 2.6 high; the depth is a guess (back wall not visible). Long side runs away from the hall (CHOSEN)."
+    },
+    {
+     "name": "Treasury rock ceiling",
+     "kind": "ceiling",
+     "shape": "box",
+     "centre": [
+      8.6,
+      -0.75,
+      -39.75
+     ],
+     "size": [
+      6.0,
+      0.3,
+      5.0
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": ""
+    },
+    {
+     "name": "Treasury carved wall (left as you enter)",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      8.6,
+      -2.2,
+      -42.4
+     ],
+     "size": [
+      6.0,
+      2.6,
+      0.3
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Carved panels 4 long, 2 high; the hidden drawing is on this wall."
+    },
+    {
+     "name": "Treasury right wall",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      8.6,
+      -2.2,
+      -37.1
+     ],
+     "size": [
+      6.0,
+      2.6,
+      0.3
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": ""
+    },
+    {
+     "name": "Treasury back wall",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      11.75,
+      -2.2,
+      -39.75
+     ],
+     "size": [
+      0.3,
+      2.6,
+      5.0
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Not visible in P05 (black)."
+    },
+    {
+     "name": "Spoked wheel leaning on the carved wall",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      8.832,
+      -3.0,
+      -41.95
+     ],
+     "size": [
+      1.0,
+      1.0,
+      0.2
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "1.0 across. Placed from P05 through its camera."
+    },
+    {
+     "name": "Gold statue, toppled against the carved wall",
+     "kind": "statue",
+     "shape": "box",
+     "centre": [
+      9.224,
+      -2.7,
+      -41.9
+     ],
+     "size": [
+      0.5,
+      1.6,
+      0.5
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "1.6 long, leaning. Placed from P05.",
+     "tilt_z_deg": 0,
+     "tilt_x_deg": -25
+    },
+    {
+     "name": "Chest, lower left of the stack",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      9.499,
+      -3.275,
+      -40.188
+     ],
+     "size": [
+      0.5,
+      0.45,
+      1.0
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Chests 0.7 to 1.0 long, 0.45 high; 7 in all, 4 drawn. Placed from P05."
+    },
+    {
+     "name": "Chest, lower right of the stack",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      9.513,
+      -3.275,
+      -39.183
+     ],
+     "size": [
+      0.5,
+      0.45,
+      0.8
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Placed from P05."
+    },
+    {
+     "name": "Open chest with the gold piece, on top of the stack",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      10.85,
+      -2.825,
+      -39.962
+     ],
+     "size": [
+      0.5,
+      0.45,
+      1.0
+     ],
+     "turn_y_deg": 0,
+     "moves": true,
+     "basis": "ESTIMATED",
+     "note": "The lid is levered up and tips back about 100 degrees. P05 shows it already open. Placed from P05."
+    },
+    {
+     "name": "Chest at the back, by the black",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      11.3,
+      -3.275,
+      -39.662
+     ],
+     "size": [
+      0.5,
+      0.45,
+      0.9
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": ""
+    },
+    {
+     "name": "Clay jar, right foreground",
+     "kind": "prop",
+     "shape": "cylinder",
+     "centre": [
+      8.894,
+      -3.05,
+      -38.575
+     ],
+     "size": [
+      0.55,
+      0.9,
+      0.55
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "0.9 high, 0.55 across; 3 in all. Placed from P05."
+    },
+    {
+     "name": "Clay jar, right, second",
+     "kind": "prop",
+     "shape": "cylinder",
+     "centre": [
+      9.394,
+      -3.05,
+      -38.025
+     ],
+     "size": [
+      0.55,
+      0.9,
+      0.55
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": ""
+    },
+    {
+     "name": "Clay jar, right, third",
+     "kind": "prop",
+     "shape": "cylinder",
+     "centre": [
+      9.994,
+      -3.05,
+      -37.875
+     ],
+     "size": [
+      0.55,
+      0.9,
+      0.55
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": ""
+    },
+    {
+     "name": "Gold vessels in a heap on drifted sand (about 12)",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      7.232,
+      -3.3,
+      -41.35
+     ],
+     "size": [
+      1.6,
+      0.4,
+      1.2
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Left foreground in P05, in front of the carved wall."
+    }
+   ],
+   "openings": [
+    {
+     "name": "Treasury door",
+     "centre": [
+      5.3,
+      -2.5,
+      -39.75
+     ],
+     "width": 1.2,
+     "height": 2.0,
+     "leads_to": "4",
+     "basis": "CHOSEN"
+    }
+   ],
+   "path": [
+    {
+     "p": [
+      0.0,
+      -3.5,
+      -39.75
+     ],
+     "stop_s": 0,
+     "note": "Leave the aisle (optional side trip)."
+    },
+    {
+     "p": [
+      2.55,
+      -3.5,
+      -39.75
+     ],
+     "stop_s": 0,
+     "note": "Through the gap in the right trough."
+    },
+    {
+     "p": [
+      5.3,
+      -3.5,
+      -39.75
+     ],
+     "stop_s": 0,
+     "note": "Treasury door."
+    },
+    {
+     "p": [
+      10.0,
+      -3.5,
+      -40.162
+     ],
+     "stop_s": 11,
+     "note": "Pry open the chest 8 s, take the gold piece 3 s. CHOSEN."
+    },
+    {
+     "p": [
+      7.6,
+      -3.5,
+      -41.45
+     ],
+     "stop_s": 6,
+     "note": "Brush dust off the carved wall to find the hidden drawing. 6 s CHOSEN."
+    },
+    {
+     "p": [
+      5.3,
+      -3.5,
+      -39.75
+     ],
+     "stop_s": 0,
+     "note": "Back out of the door."
+    },
+    {
+     "p": [
+      0.0,
+      -3.5,
+      -39.75
+     ],
+     "stop_s": 0,
+     "note": "Back on the aisle."
+    }
+   ],
+   "fires": [],
+   "cameras": [
+    {
+     "picture": "P05",
+     "p": [
+      6.0,
+      -2.124,
+      -38.004
+     ],
+     "look_at": [
+      13.868,
+      -2.733,
+      -44.146
+     ],
+     "vfov_deg": 50.0,
+     "fit": "PASS, with the depth of the room unchecked. Solved by least squares on 4 landmarks: mean error 0 px (0.0 percent of picture width), worst 0 px (0.0 percent). Checked, not used in the solve, 1 more: worst 45 px (1.7 percent). Solved from the two lines of the carved wall only (its floor line and its top line), with the field of view CHOSEN at 50 degrees and the camera CHOSEN 0.4 m inside the door. The wheel, chests, jars and statue were placed from this picture through this camera, so they line up by construction. Lines up: the carved wall, the room height 2.6, the props. Cannot be checked: the back wall and the room's depth (black in P05), the doorway (behind the viewer)."
+    }
+   ],
+   "unit": "treasury",
+   "floor_level": -3.5,
+   "doors": [
+    {
+     "name": "Treasury door",
+     "centre": [
+      5.3,
+      -2.5,
+      -39.75
+     ],
+     "width": 1.2,
+     "height": 2.0,
+     "leads_to": "4"
+    }
+   ]
+  },
+  {
+   "id": "5",
+   "name": "The blade bridge",
+   "bounds": {
+    "min": [
+     -2.75,
+     -15.5,
+     -65
+    ],
+    "max": [
+     2.75,
+     4.5,
+     -54
+    ]
+   },
+   "solids": [
+    {
+     "name": "Near ledge",
+     "kind": "floor",
+     "shape": "box",
+     "centre": [
+      0.0,
+      -9.5,
+      -55.0
+     ],
+     "size": [
+      5.5,
+      12.0,
+      2.0
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Depth 2.0 CHOSEN (inventory: cut by the frame). Chamber width 5.5 CHOSEN (inventory 8; P06 reads 5 to 6)."
+    },
+    {
+     "name": "Far ledge",
+     "kind": "floor",
+     "shape": "box",
+     "centre": [
+      0.0,
+      -9.5,
+      -64.25
+     ],
+     "size": [
+      5.5,
+      12.0,
+      1.5
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: 1.5 deep."
+    },
+    {
+     "name": "Shaft floor",
+     "kind": "floor",
+     "shape": "box",
+     "centre": [
+      0.0,
+      -15.65,
+      -59.75
+     ],
+     "size": [
+      5.5,
+      0.3,
+      7.5
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Depth 12 CHOSEN (inventory: UNKNOWN). Not meant to be seen: the shaft falls into black."
+    },
+    {
+     "name": "Shaft",
+     "kind": "void",
+     "shape": "box",
+     "centre": [
+      0.0,
+      -9.5,
+      -59.75
+     ],
+     "size": [
+      5.5,
+      12.0,
+      7.5
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "7.5 across (inventory)."
+    },
+    {
+     "name": "Bridge chamber ceiling",
+     "kind": "ceiling",
+     "shape": "box",
+     "centre": [
+      0.0,
+      4.65,
+      -59.5
+     ],
+     "size": [
+      5.5,
+      0.3,
+      11.0
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "8 above the ledges CHOSEN (inventory: more than 6)."
+    },
+    {
+     "name": "Stone bridge, no rails",
+     "kind": "platform",
+     "shape": "box",
+     "centre": [
+      0.0,
+      -7.25,
+      -63.3
+     ],
+     "size": [
+      1.6,
+      0.4,
+      7.5
+     ],
+     "turn_y_deg": 0,
+     "moves": true,
+     "basis": "CHOSEN",
+     "note": "Rest (CHOSEN): hinged at the far ledge, hanging straight down in the shaft. Travels a quarter turn (90 degrees) up to level when the chain is pulled; its free end moves about 10.6 m along the arc. Inventory: 7.5 long, 1.6 wide, 0.4 thick. In the escape: breaks apart behind the walker.",
+     "tilt_x_deg": 90,
+     "shown": {
+      "centre": [
+       0,
+       -3.7,
+       -59.75
+      ],
+      "tilt_x_deg": 0,
+      "pictures": [
+       "P06"
+      ]
+     }
+    },
+    {
+     "name": "Pull chain for the bridge",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      2.2,
+      -2.0,
+      -55.6
+     ],
+     "size": [
+      0.1,
+      3.0,
+      0.1
+     ],
+     "turn_y_deg": 0,
+     "moves": true,
+     "basis": "CHOSEN",
+     "note": "No picture shows it. Position CHOSEN: near ledge, right of the bridge. Travels about 0.5 down when pulled."
+    },
+    {
+     "name": "Painted gilded pillar, left of the far door",
+     "kind": "pillar",
+     "shape": "cylinder",
+     "centre": [
+      -1.6,
+      0.5,
+      -64.5
+     ],
+     "size": [
+      0.85,
+      8.0,
+      0.85
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: 0.85 across, over 6 high."
+    },
+    {
+     "name": "Painted gilded pillar, right of the far door",
+     "kind": "pillar",
+     "shape": "cylinder",
+     "centre": [
+      1.6,
+      0.5,
+      -64.5
+     ],
+     "size": [
+      0.85,
+      8.0,
+      0.85
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": ""
+    },
+    {
+     "name": "Fire bowl, left, on the far ledge",
+     "kind": "prop",
+     "shape": "cylinder",
+     "centre": [
+      -2.1,
+      -3.2,
+      -64.2
+     ],
+     "size": [
+      1.0,
+      0.6,
+      1.0
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: 1.0 across, 0.6 high."
+    },
+    {
+     "name": "Fire bowl, right, on the far ledge",
+     "kind": "prop",
+     "shape": "cylinder",
+     "centre": [
+      2.1,
+      -3.2,
+      -64.2
+     ],
+     "size": [
+      1.0,
+      0.6,
+      1.0
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": ""
+    },
+    {
+     "name": "Bridge chamber left wall",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      -3.0,
+      -5.5,
+      -59.5
+     ],
+     "size": [
+      0.5,
+      20.0,
+      11.0
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": ""
+    },
+    {
+     "name": "Bridge chamber right wall",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      3.0,
+      -5.5,
+      -59.5
+     ],
+     "size": [
+      0.5,
+      20.0,
+      11.0
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": ""
+    },
+    {
+     "name": "Bridge chamber far wall, part left of opening 1",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      -1.675,
+      0.5,
+      -65.5
+     ],
+     "size": [
+      2.15,
+      8.0,
+      1.0
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Ruled: the doorway stays open and plain inside, with the key room's drop slab behind it. P06's shut gilded leaves are not built (a settled difference)."
+    },
+    {
+     "name": "Bridge chamber far wall, part over opening 1",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      0.0,
+      1.6,
+      -65.5
+     ],
+     "size": [
+      1.2,
+      5.8,
+      1.0
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Ruled: the doorway stays open and plain inside, with the key room's drop slab behind it. P06's shut gilded leaves are not built (a settled difference)."
+    },
+    {
+     "name": "Bridge chamber far wall, part right of the openings",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      1.675,
+      0.5,
+      -65.5
+     ],
+     "size": [
+      2.15,
+      8.0,
+      1.0
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Ruled: the doorway stays open and plain inside, with the key room's drop slab behind it. P06's shut gilded leaves are not built (a settled difference)."
+    },
+    {
+     "name": "Gilded surround of the far doorway, left",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      -0.8,
+      -2.2,
+      -64.96
+     ],
+     "size": [
+      0.4,
+      2.6,
+      0.08
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Kept as P06 shows (ruled). 0.4 wide CHOSEN; to be read from 06 in the kit."
+    },
+    {
+     "name": "Gilded surround of the far doorway, right",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      0.8,
+      -2.2,
+      -64.96
+     ],
+     "size": [
+      0.4,
+      2.6,
+      0.08
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": ""
+    },
+    {
+     "name": "Gilded surround of the far doorway, top",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      0.0,
+      -1.1,
+      -64.96
+     ],
+     "size": [
+      1.2,
+      0.4,
+      0.08
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": ""
+    },
+    {
+     "name": "Sun disc above the far doorway",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      0.0,
+      -0.1,
+      -64.95
+     ],
+     "size": [
+      1.1,
+      1.1,
+      0.1
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Kept as P06 shows (ruled). 1.1 across, centre 3.4 above the ledge CHOSEN; to be read from 06 in the kit."
+    },
+    {
+     "name": "Stone oil gutter along the left wall",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      -2.65,
+      -3.6,
+      -59.5
+     ],
+     "size": [
+      0.2,
+      0.2,
+      11.0
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Not pictured, the manager's call. At ledge height, 0.2 wide and 0.2 deep, from the basin on the near ledge to the far ledge; over the shaft it stands out from the wall as a stone lip. The blades at the end of their swing reach 0.19 from the wall but pass 0.6 above the gutter, so it clears them."
+    },
+    {
+     "name": "Small oil basin on the near ledge",
+     "kind": "prop",
+     "shape": "cylinder",
+     "centre": [
+      -2.3,
+      -3.3,
+      -55.2
+     ],
+     "size": [
+      0.5,
+      0.4,
+      0.5
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Not pictured, the manager's call. 0.5 across, 0.4 high, against the left wall at the head of the gutter. The walker touches the torch to it."
+    },
+    {
+     "name": "Oil channel in the far ledge floor, to the right bowl",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      -0.225,
+      -3.49,
+      -64.825
+     ],
+     "size": [
+      4.65,
+      0.02,
+      0.15
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Not pictured, the manager's call. A cut channel 0.15 wide along the foot of the far wall, covered where it crosses the doorway, joining the gutter to both fire bowls."
+    },
+    {
+     "name": "Bronze blade 1",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      0.0,
+      -2.95,
+      -57.4
+     ],
+     "size": [
+      1.5,
+      0.7,
+      0.08
+     ],
+     "turn_y_deg": 0,
+     "moves": true,
+     "basis": "CHOSEN",
+     "note": "Rest: hanging plumb over the bridge centre line, lower edge 0.2 above the deck. Swings 1.75 to each side (3.5 in all; inventory 3 to 4) on chains 7.45 long from the ceiling, out of step with the others. Blade 1.5 x 0.7 (inventory; briefs STATED as tall as a person). Spacing 1.5 along the bridge CHOSEN. In the escape: falls into the shaft.",
+     "shown": {
+      "centre": [
+       -1.75,
+       -2.74,
+       -57.4
+      ],
+      "tilt_z_deg": -13.6,
+      "pictures": [
+       "P06"
+      ]
+     }
+    },
+    {
+     "name": "Bronze blade 2",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      0.0,
+      -2.95,
+      -58.9
+     ],
+     "size": [
+      1.5,
+      0.7,
+      0.08
+     ],
+     "turn_y_deg": 0,
+     "moves": true,
+     "basis": "CHOSEN",
+     "note": "Rest: hanging plumb over the bridge centre line, lower edge 0.2 above the deck. Swings 1.75 to each side (3.5 in all; inventory 3 to 4) on chains 7.45 long from the ceiling, out of step with the others. Blade 1.5 x 0.7 (inventory; briefs STATED as tall as a person). Spacing 1.5 along the bridge CHOSEN. In the escape: falls into the shaft.",
+     "shown": {
+      "centre": [
+       1.75,
+       -2.74,
+       -58.9
+      ],
+      "tilt_z_deg": 13.6,
+      "pictures": [
+       "P06"
+      ]
+     }
+    },
+    {
+     "name": "Bronze blade 3",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      0.0,
+      -2.95,
+      -60.4
+     ],
+     "size": [
+      1.5,
+      0.7,
+      0.08
+     ],
+     "turn_y_deg": 0,
+     "moves": true,
+     "basis": "CHOSEN",
+     "note": "Rest: hanging plumb over the bridge centre line, lower edge 0.2 above the deck. Swings 1.75 to each side (3.5 in all; inventory 3 to 4) on chains 7.45 long from the ceiling, out of step with the others. Blade 1.5 x 0.7 (inventory; briefs STATED as tall as a person). Spacing 1.5 along the bridge CHOSEN. In the escape: falls into the shaft."
+    },
+    {
+     "name": "Bronze blade 4",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      0.0,
+      -2.95,
+      -61.9
+     ],
+     "size": [
+      1.5,
+      0.7,
+      0.08
+     ],
+     "turn_y_deg": 0,
+     "moves": true,
+     "basis": "CHOSEN",
+     "note": "Rest: hanging plumb over the bridge centre line, lower edge 0.2 above the deck. Swings 1.75 to each side (3.5 in all; inventory 3 to 4) on chains 7.45 long from the ceiling, out of step with the others. Blade 1.5 x 0.7 (inventory; briefs STATED as tall as a person). Spacing 1.5 along the bridge CHOSEN. In the escape: falls into the shaft."
+    }
+   ],
+   "openings": [
+    {
+     "name": "Far door of the hall",
+     "centre": [
+      0.0,
+      -1.05,
+      -54.0
+     ],
+     "width": 2.8,
+     "height": 4.9,
+     "leads_to": "4",
+     "basis": "CHOSEN"
+    },
+    {
+     "name": "Doorway on the far ledge",
+     "centre": [
+      0.0,
+      -2.4,
+      -65.0
+     ],
+     "width": 1.2,
+     "height": 2.2,
+     "leads_to": "6",
+     "basis": "ESTIMATED"
+    }
+   ],
+   "path": [
+    {
+     "p": [
+      0.0,
+      -3.5,
+      -53.0
+     ],
+     "stop_s": 0,
+     "note": "Through the hall's far door."
+    },
+    {
+     "p": [
+      0.0,
+      -3.5,
+      -54.5
+     ],
+     "stop_s": 0,
+     "note": "Onto the near ledge."
+    },
+    {
+     "p": [
+      -1.75,
+      -3.5,
+      -55.2
+     ],
+     "stop_s": 7,
+     "note": "Touch the torch to the oil basin 3 s; fire runs along the left wall to the two bowls 4 s. CHOSEN."
+    },
+    {
+     "p": [
+      1.8,
+      -3.5,
+      -55.4
+     ],
+     "stop_s": 11,
+     "note": "Pull the chain 5 s; the bridge swings up into place 6 s. CHOSEN."
+    },
+    {
+     "p": [
+      0.0,
+      -3.5,
+      -56.0
+     ],
+     "stop_s": 0,
+     "note": "Start of the bridge."
+    },
+    {
+     "p": [
+      0.0,
+      -3.5,
+      -57.0
+     ],
+     "stop_s": 2,
+     "note": "Wait for blade 1. 2 s CHOSEN."
+    },
+    {
+     "p": [
+      0.0,
+      -3.5,
+      -58.5
+     ],
+     "stop_s": 2,
+     "note": "Wait for blade 2."
+    },
+    {
+     "p": [
+      0.0,
+      -3.5,
+      -60.0
+     ],
+     "stop_s": 2,
+     "note": "Wait for blade 3."
+    },
+    {
+     "p": [
+      0.0,
+      -3.5,
+      -61.5
+     ],
+     "stop_s": 2,
+     "note": "Wait for blade 4."
+    },
+    {
+     "p": [
+      0.0,
+      -3.5,
+      -63.5
+     ],
+     "stop_s": 0,
+     "note": "Far ledge."
+    },
+    {
+     "p": [
+      0.0,
+      -3.5,
+      -65.0
+     ],
+     "stop_s": 0,
+     "note": "Doorway to the key room."
+    }
+   ],
+   "fires": [
+    {
+     "name": "Oil basin on the near ledge",
+     "p": [
+      -2.3,
+      -3.05,
+      -55.2
+     ],
+     "state": "lit by the walker",
+     "lit_by": "walker's torch",
+     "note": "Not pictured, the manager's call."
+    },
+    {
+     "name": "Oil gutter along the left wall",
+     "p": [
+      -2.65,
+      -3.45,
+      -59.75
+     ],
+     "state": "lit by the walker",
+     "lit_by": "oil basin on the near ledge",
+     "note": "Not pictured, the manager's call."
+    },
+    {
+     "name": "Fire bowl, left, far ledge",
+     "p": [
+      -2.1,
+      -2.8,
+      -64.2
+     ],
+     "state": "lit by the walker",
+     "lit_by": "oil gutter from the basin"
+    },
+    {
+     "name": "Fire bowl, right, far ledge",
+     "p": [
+      2.1,
+      -2.8,
+      -64.2
+     ],
+     "state": "lit by the walker",
+     "lit_by": "oil gutter from the basin"
+    }
+   ],
+   "cameras": [
+    {
+     "picture": "P06",
+     "p": [
+      0.023,
+      -1.817,
+      -50.4
+     ],
+     "look_at": [
+      0.006,
+      -2.762,
+      -60.355
+     ],
+     "vfov_deg": 29.42,
+     "fit": "PASS. Solved by least squares on 12 landmarks: mean error 17 px (0.6 percent of picture width), worst 42 px (1.6 percent). Checked, not used in the solve, 2 more: worst 57 px (2.1 percent). Laid out as ruled: the doorway to the key room stays open and plain inside the gilded surround, under the sun disc, between the two pillars; P06's shut gilded leaves are not built (a settled difference). The shaft falls into black, 12 deep (P06 shows about 3 m of lit wall). Lines up: the bridge, the far doorway, the two pillars, the fire bowls, the far ledge. The side walls follow the CHOSEN width of 5.5 (inventory 8). The two near blades are drawn at the ends of their swing as in P06; the picture's blades swing higher and wider than a 7.45 chain allows. The oil gutter along the left wall and the basin on the near ledge are not pictured (the manager's call). The camera stands in the hall and looks through the far door, now 2.8 wide by 4.9 high."
+    }
+   ],
+   "unit": "bridge",
+   "floor_level": -3.5,
+   "floor_note": "Both ledges and the bridge deck; the shaft floor is 12 lower.",
+   "doors": [
+    {
+     "name": "Far door of the hall",
+     "centre": [
+      0.0,
+      -1.05,
+      -54.0
+     ],
+     "width": 2.8,
+     "height": 4.9,
+     "leads_to": "4"
+    },
+    {
+     "name": "Doorway on the far ledge",
+     "centre": [
+      0.0,
+      -2.4,
+      -65.0
+     ],
+     "width": 1.2,
+     "height": 2.2,
+     "leads_to": "6"
+    }
+   ],
+   "obstacle_start": {
+    "obstacle": "blade bridge",
+    "p": [
+     0.0,
+     -3.5,
+     -55.0
+    ],
+    "note": "The near ledge. A walker caught by this obstacle is set back to here."
+   }
+  },
+  {
+   "id": "6",
+   "name": "The key room",
+   "bounds": {
+    "min": [
+     -2.6,
+     -3.5,
+     -70
+    ],
+    "max": [
+     1.4,
+     -0.5,
+     -66
+    ]
+   },
+   "solids": [
+    {
+     "name": "Key room floor",
+     "kind": "floor",
+     "shape": "box",
+     "centre": [
+      -0.6,
+      -3.65,
+      -68.0
+     ],
+     "size": [
+      4.0,
+      0.3,
+      4.0
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: 4 x 4 x 3."
+    },
+    {
+     "name": "Key room fixed ceiling (above the spiked slab)",
+     "kind": "ceiling",
+     "shape": "box",
+     "centre": [
+      -0.6,
+      0.1,
+      -68.0
+     ],
+     "size": [
+      4.0,
+      0.3,
+      4.0
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": ""
+    },
+    {
+     "name": "Pedestal",
+     "kind": "plinth",
+     "shape": "box",
+     "centre": [
+      -0.6,
+      -3.0,
+      -68.0
+     ],
+     "size": [
+      0.8,
+      1.0,
+      0.8
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: 0.8 x 0.8, 1.0 high, in the middle."
+    },
+    {
+     "name": "Key on the pedestal",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      -0.6,
+      -2.46,
+      -68.0
+     ],
+     "size": [
+      0.35,
+      0.06,
+      0.12
+     ],
+     "turn_y_deg": 0,
+     "moves": true,
+     "basis": "CHOSEN",
+     "note": "Lifted by the walker; lifting it starts the trap."
+    },
+    {
+     "name": "Key room right wall",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      1.65,
+      -1.625,
+      -68.0
+     ],
+     "size": [
+      0.5,
+      3.75,
+      4.0
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": ""
+    },
+    {
+     "name": "Entry door slab (way in)",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      0.0,
+      -0.2,
+      -65.85
+     ],
+     "size": [
+      1.2,
+      2.2,
+      0.3
+     ],
+     "turn_y_deg": 0,
+     "moves": true,
+     "basis": "CHOSEN",
+     "note": "Rest: up inside the wall over the doorway. Travels 2.2 down, shut, when the key is taken. CHOSEN: way in on the route axis, in line with the far door (no picture shows it; the P07 camera solves to this doorway).",
+     "overhead": true
+    },
+    {
+     "name": "Far door slab (way on)",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      0.0,
+      -0.5,
+      -70.15
+     ],
+     "size": [
+      1.0,
+      2.0,
+      0.3
+     ],
+     "turn_y_deg": 0,
+     "moves": true,
+     "basis": "ESTIMATED",
+     "note": "Rest: up inside the wall. Travels 2.0 down when the key is taken (P07 shows it down), and 2.0 back up when the gears are jammed. Inventory: 1.0 wide, 2.0 high. On the route axis; the room centre is 0.6 to its left (read from P07).",
+     "overhead": true,
+     "shown": {
+      "centre": [
+       0.0,
+       -2.5,
+       -70.15
+      ],
+      "pictures": [
+       "P07"
+      ]
+     }
+    },
+    {
+     "name": "Spiked ceiling slab",
+     "kind": "ceiling",
+     "shape": "box",
+     "centre": [
+      -0.6,
+      -0.275,
+      -68.0
+     ],
+     "size": [
+      3.0,
+      0.45,
+      2.5
+     ],
+     "turn_y_deg": 0,
+     "moves": true,
+     "basis": "ESTIMATED",
+     "note": "Rest: underside 3.0 above the floor. Comes down: travel 3.0 to the floor (inventory); the spike tips reach the floor after 2.4. Slab 3.0 x 2.5, 0.45 thick. P07 shows it 0.7 down.",
+     "overhead": true,
+     "shown": {
+      "centre": [
+       -0.6,
+       -0.9750000000000001,
+       -68
+      ],
+      "pictures": [
+       "P07"
+      ]
+     }
+    },
+    {
+     "name": "Bronze spikes under the slab (about 45)",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      -0.6,
+      -0.8,
+      -68.0
+     ],
+     "size": [
+      2.8,
+      0.6,
+      2.3
+     ],
+     "turn_y_deg": 0,
+     "moves": true,
+     "basis": "ESTIMATED",
+     "note": "Spikes 0.5 to 0.7 long; drawn as one block 0.6 deep. Travels with the slab.",
+     "overhead": true,
+     "shown": {
+      "centre": [
+       -0.6,
+       -1.5,
+       -68
+      ],
+      "pictures": [
+       "P07"
+      ]
+     }
+    },
+    {
+     "name": "Gears in the recess (0.8 and 0.5 across)",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      -2.875,
+      -2.1,
+      -69.0
+     ],
+     "size": [
+      0.15,
+      1.0,
+      0.8
+     ],
+     "turn_y_deg": 0,
+     "moves": true,
+     "basis": "ESTIMATED",
+     "note": "Turn while the ceiling comes down; stop when the pry bar is jammed in the teeth."
+    },
+    {
+     "name": "Wall torch, far wall",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      -1.49,
+      -1.6,
+      -69.9
+     ],
+     "size": [
+      0.15,
+      0.6,
+      0.15
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Position read from P07."
+    },
+    {
+     "name": "Wall torch, right wall",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      1.3,
+      -1.6,
+      -67.4
+     ],
+     "size": [
+      0.15,
+      0.6,
+      0.15
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "On the right wall (P07); distance along the wall CHOSEN."
+    },
+    {
+     "name": "Key room left wall with the gear recess, part before opening 1",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      -2.85,
+      -1.625,
+      -67.25
+     ],
+     "size": [
+      0.5,
+      3.75,
+      2.5
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Recess 1.0 wide, 1.4 high, sill 0.8 above the floor (inventory); position along the wall read from P07."
+    },
+    {
+     "name": "Key room left wall with the gear recess, part over opening 1",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      -2.85,
+      -0.525,
+      -69.0
+     ],
+     "size": [
+      0.5,
+      1.55,
+      1.0
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Recess 1.0 wide, 1.4 high, sill 0.8 above the floor (inventory); position along the wall read from P07."
+    },
+    {
+     "name": "Key room left wall with the gear recess, part after the openings",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      -2.85,
+      -1.625,
+      -69.75
+     ],
+     "size": [
+      0.5,
+      3.75,
+      0.5
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Recess 1.0 wide, 1.4 high, sill 0.8 above the floor (inventory); position along the wall read from P07."
+    },
+    {
+     "name": "Left wall under the gear recess (sill)",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      -2.85,
+      -3.1,
+      -69.0
+     ],
+     "size": [
+      0.5,
+      0.8,
+      1.0
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": ""
+    },
+    {
+     "name": "Back of the gear recess",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      -3.3,
+      -2.0,
+      -69.0
+     ],
+     "size": [
+      0.4,
+      1.4,
+      1.0
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": ""
+    },
+    {
+     "name": "Key room near wall, part left of opening 1",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      -1.6,
+      -1.625,
+      -65.995
+     ],
+     "size": [
+      2.0,
+      3.75,
+      0.01
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": ""
+    },
+    {
+     "name": "Key room near wall, part over opening 1",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      0.0,
+      -0.525,
+      -65.995
+     ],
+     "size": [
+      1.2,
+      1.55,
+      0.01
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": ""
+    },
+    {
+     "name": "Key room near wall, part right of the openings",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      1.0,
+      -1.625,
+      -65.995
+     ],
+     "size": [
+      0.8,
+      3.75,
+      0.01
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": ""
+    },
+    {
+     "name": "Key room far wall, part left of opening 1",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      -2.45,
+      -0.25,
+      -70.1
+     ],
+     "size": [
+      3.9,
+      6.5,
+      0.2
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "0.2 thick CHOSEN: P08 stands just through this doorway with the gallery wide open on both sides, so the wall cannot be thick. Drawn as wide and high as the gallery so it also closes the gallery's near end."
+    },
+    {
+     "name": "Key room far wall, part over opening 1",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      0.0,
+      0.75,
+      -70.1
+     ],
+     "size": [
+      1.0,
+      4.5,
+      0.2
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "0.2 thick CHOSEN: P08 stands just through this doorway with the gallery wide open on both sides, so the wall cannot be thick. Drawn as wide and high as the gallery so it also closes the gallery's near end."
+    },
+    {
+     "name": "Key room far wall, part right of the openings",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      2.45,
+      -0.25,
+      -70.1
+     ],
+     "size": [
+      3.9,
+      6.5,
+      0.2
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "0.2 thick CHOSEN: P08 stands just through this doorway with the gallery wide open on both sides, so the wall cannot be thick. Drawn as wide and high as the gallery so it also closes the gallery's near end."
+    }
+   ],
+   "openings": [
+    {
+     "name": "Way in from the blade bridge",
+     "centre": [
+      0.0,
+      -2.4,
+      -66.0
+     ],
+     "width": 1.2,
+     "height": 2.2,
+     "leads_to": "5",
+     "basis": "CHOSEN"
+    },
+    {
+     "name": "Far door to the gallery",
+     "centre": [
+      0.0,
+      -2.5,
+      -70.0
+     ],
+     "width": 1.0,
+     "height": 2.0,
+     "leads_to": "7",
+     "basis": "ESTIMATED"
+    }
+   ],
+   "path": [
+    {
+     "p": [
+      0.0,
+      -3.5,
+      -65.0
+     ],
+     "stop_s": 0,
+     "note": "Doorway."
+    },
+    {
+     "p": [
+      0.0,
+      -3.5,
+      -66.0
+     ],
+     "stop_s": 0,
+     "note": "Into the key room."
+    },
+    {
+     "p": [
+      -0.5,
+      -3.5,
+      -67.2
+     ],
+     "stop_s": 3,
+     "note": "Take the key. Both doors drop; the ceiling starts down. 3 s CHOSEN."
+    },
+    {
+     "p": [
+      -1.9,
+      -3.5,
+      -68.8
+     ],
+     "stop_s": 5,
+     "note": "Jam the pry bar into the gears. 5 s CHOSEN."
+    },
+    {
+     "p": [
+      0.0,
+      -3.5,
+      -69.5
+     ],
+     "stop_s": 3,
+     "note": "The far door lifts 2.0. 3 s CHOSEN."
+    },
+    {
+     "p": [
+      0.0,
+      -3.5,
+      -71.0
+     ],
+     "stop_s": 0,
+     "note": "Through to the gallery."
+    }
+   ],
+   "fires": [
+    {
+     "name": "Wall torch, far wall",
+     "p": [
+      -1.49,
+      -1.3,
+      -69.9
+     ],
+     "state": "lit by the walker",
+     "lit_by": "walker's torch"
+    },
+    {
+     "name": "Wall torch, right wall",
+     "p": [
+      1.3,
+      -1.3,
+      -67.4
+     ],
+     "state": "lit by the walker",
+     "lit_by": "walker's torch"
+    }
+   ],
+   "cameras": [
+    {
+     "picture": "P07",
+     "p": [
+      -0.081,
+      -1.973,
+      -65.749
+     ],
+     "look_at": [
+      -2.651,
+      -2.565,
+      -75.395
+     ],
+     "vfov_deg": 48.59,
+     "fit": "PASS on the floor plan, FAIL on heights. Solved by least squares on 8 landmarks: mean error 60 px (2.2 percent of picture width), worst 119 px (4.4 percent). Checked, not used in the solve, 5 more: worst 517 px (19.0 percent). Lines up: the foot of the far door (drawn down, as P07), the far wall corners, the pedestal top. The camera stands in the way in. Does not line up: heights. Through this camera the far door reads 1.65 high for 1.0 wide (layout and inventory: 2.0), the far wall torch reads 1.1 above the floor (layout 1.9) and the foot of the gear recess reads at the floor (inventory: sill 0.8 up) and about 1.9 long (inventory 1.0). The layout keeps the inventory's heights. P07 also has the far door 0.6 right of the room's centre; the layout keeps the door on the route and sets the room 0.6 to the left."
+    }
+   ],
+   "unit": "keyroom",
+   "floor_level": -3.5,
+   "doors": [
+    {
+     "name": "Way in from the blade bridge",
+     "centre": [
+      0.0,
+      -2.4,
+      -66.0
+     ],
+     "width": 1.2,
+     "height": 2.2,
+     "leads_to": "5"
+    },
+    {
+     "name": "Far door to the gallery",
+     "centre": [
+      0.0,
+      -2.5,
+      -70.0
+     ],
+     "width": 1.0,
+     "height": 2.0,
+     "leads_to": "7"
+    }
+   ],
+   "obstacle_start": {
+    "obstacle": "spiked ceiling",
+    "p": [
+     0.0,
+     -3.5,
+     -65.0
+    ],
+    "note": "The key room door, on the far ledge side. A walker caught by this obstacle is set back to here."
+   }
+  },
+  {
+   "id": "7",
+   "name": "The gallery of kings",
+   "bounds": {
+    "min": [
+     -4.4,
+     -3.5,
+     -104.5
+    ],
+    "max": [
+     4.4,
+     3.0,
+     -70.2
+    ]
+   },
+   "solids": [
+    {
+     "name": "Gallery floor",
+     "kind": "floor",
+     "shape": "box",
+     "centre": [
+      0.0,
+      -3.65,
+      -87.35
+     ],
+     "size": [
+      8.8,
+      0.3,
+      34.3
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Width 8.8 and height 6.5 CHOSEN from P08 (Look Round 2 brief STATED about 7 wide, 9 high). Length 34.3 CHOSEN (inventory 32): eight kings a side 3.5 apart, a 4.6 entry bay, a 2.2 end bay."
+    },
+    {
+     "name": "Star ceiling between the beams",
+     "kind": "ceiling",
+     "shape": "box",
+     "centre": [
+      0.0,
+      3.15,
+      -87.35
+     ],
+     "size": [
+      4.0,
+      0.3,
+      34.3
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: 4 wide between the beams."
+    },
+    {
+     "name": "Beam along the left side",
+     "kind": "ceiling",
+     "shape": "box",
+     "centre": [
+      -3.2,
+      2.65,
+      -87.35
+     ],
+     "size": [
+      2.4,
+      1.3,
+      34.3
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Underside at the pillar tops (5.5).",
+     "overhead": true
+    },
+    {
+     "name": "Beam along the right side",
+     "kind": "ceiling",
+     "shape": "box",
+     "centre": [
+      3.2,
+      2.65,
+      -87.35
+     ],
+     "size": [
+      2.4,
+      1.3,
+      34.3
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "",
+     "overhead": true
+    },
+    {
+     "name": "Gallery left wall",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      -4.65,
+      -0.1,
+      -87.35
+     ],
+     "size": [
+      0.5,
+      6.8,
+      34.3
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": ""
+    },
+    {
+     "name": "Gallery right wall",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      4.65,
+      -0.1,
+      -87.35
+     ],
+     "size": [
+      0.5,
+      6.8,
+      34.3
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": ""
+    },
+    {
+     "name": "Sand cone under the ceiling crack",
+     "kind": "prop",
+     "shape": "cylinder",
+     "centre": [
+      0.0,
+      -3.4,
+      -85.0
+     ],
+     "size": [
+      0.5,
+      0.2,
+      0.5
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 0.5 across; the trickle falls 6.5."
+    },
+    {
+     "name": "Plinth, left 1",
+     "kind": "plinth",
+     "shape": "box",
+     "centre": [
+      -3.45,
+      -3.15,
+      -75.4
+     ],
+     "size": [
+      1.6,
+      0.7,
+      1.2
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: 1.6 wide, 1.2 deep, 0.7 high; aisle 5.3 between the plinths. P08 reads the 1.6 across the hall."
+    },
+    {
+     "name": "Gold king, left 1: King 1",
+     "kind": "statue",
+     "shape": "box",
+     "centre": [
+      -3.85,
+      -1.05,
+      -75.4
+     ],
+     "size": [
+      0.8,
+      3.5,
+      1.0
+     ],
+     "turn_y_deg": 0,
+     "moves": true,
+     "basis": "STATED",
+     "note": "3.5 high (STATED in the Look Round 2 and Design Studies briefs), 1.0 wide. Rest: standing. In the escape some topple across the aisle (a quarter turn about the front edge of the base). Order past the fourth on each side is not determined."
+    },
+    {
+     "name": "Plinth, left 2",
+     "kind": "plinth",
+     "shape": "box",
+     "centre": [
+      -3.45,
+      -3.15,
+      -78.9
+     ],
+     "size": [
+      1.6,
+      0.7,
+      1.2
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: 1.6 wide, 1.2 deep, 0.7 high; aisle 5.3 between the plinths. P08 reads the 1.6 across the hall."
+    },
+    {
+     "name": "Gold king, left 2: King 6",
+     "kind": "statue",
+     "shape": "box",
+     "centre": [
+      -3.85,
+      -1.05,
+      -78.9
+     ],
+     "size": [
+      0.8,
+      3.5,
+      1.0
+     ],
+     "turn_y_deg": 0,
+     "moves": true,
+     "basis": "STATED",
+     "note": "3.5 high (STATED in the Look Round 2 and Design Studies briefs), 1.0 wide. Rest: standing. In the escape some topple across the aisle (a quarter turn about the front edge of the base). Order past the fourth on each side is not determined."
+    },
+    {
+     "name": "Plinth, left 3",
+     "kind": "plinth",
+     "shape": "box",
+     "centre": [
+      -3.45,
+      -3.15,
+      -82.4
+     ],
+     "size": [
+      1.6,
+      0.7,
+      1.2
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: 1.6 wide, 1.2 deep, 0.7 high; aisle 5.3 between the plinths. P08 reads the 1.6 across the hall."
+    },
+    {
+     "name": "Gold king, left 3: King 3 (toppled against a pillar, broken plinth)",
+     "kind": "statue",
+     "shape": "box",
+     "centre": [
+      -3.85,
+      -1.05,
+      -82.4
+     ],
+     "size": [
+      0.8,
+      3.5,
+      1.0
+     ],
+     "turn_y_deg": 0,
+     "moves": true,
+     "basis": "STATED",
+     "note": "3.5 high (STATED in the Look Round 2 and Design Studies briefs), 1.0 wide. Rest: standing. In the escape some topple across the aisle (a quarter turn about the front edge of the base). Order past the fourth on each side is not determined.",
+     "tilt_z_deg": 18.0
+    },
+    {
+     "name": "Plinth, left 4",
+     "kind": "plinth",
+     "shape": "box",
+     "centre": [
+      -3.45,
+      -3.15,
+      -85.9
+     ],
+     "size": [
+      1.6,
+      0.7,
+      1.2
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: 1.6 wide, 1.2 deep, 0.7 high; aisle 5.3 between the plinths. P08 reads the 1.6 across the hall."
+    },
+    {
+     "name": "Gold king, left 4: King 4",
+     "kind": "statue",
+     "shape": "box",
+     "centre": [
+      -3.85,
+      -1.05,
+      -85.9
+     ],
+     "size": [
+      0.8,
+      3.5,
+      1.0
+     ],
+     "turn_y_deg": 0,
+     "moves": true,
+     "basis": "STATED",
+     "note": "3.5 high (STATED in the Look Round 2 and Design Studies briefs), 1.0 wide. Rest: standing. In the escape some topple across the aisle (a quarter turn about the front edge of the base). Order past the fourth on each side is not determined."
+    },
+    {
+     "name": "Plinth, left 5",
+     "kind": "plinth",
+     "shape": "box",
+     "centre": [
+      -3.45,
+      -3.15,
+      -89.4
+     ],
+     "size": [
+      1.6,
+      0.7,
+      1.2
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: 1.6 wide, 1.2 deep, 0.7 high; aisle 5.3 between the plinths. P08 reads the 1.6 across the hall."
+    },
+    {
+     "name": "Gold king, left 5: king 5 on the left (design not determined)",
+     "kind": "statue",
+     "shape": "box",
+     "centre": [
+      -3.85,
+      -1.05,
+      -89.4
+     ],
+     "size": [
+      0.8,
+      3.5,
+      1.0
+     ],
+     "turn_y_deg": 0,
+     "moves": true,
+     "basis": "STATED",
+     "note": "3.5 high (STATED in the Look Round 2 and Design Studies briefs), 1.0 wide. Rest: standing. In the escape some topple across the aisle (a quarter turn about the front edge of the base). Order past the fourth on each side is not determined."
+    },
+    {
+     "name": "Plinth, left 6",
+     "kind": "plinth",
+     "shape": "box",
+     "centre": [
+      -3.45,
+      -3.15,
+      -92.9
+     ],
+     "size": [
+      1.6,
+      0.7,
+      1.2
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: 1.6 wide, 1.2 deep, 0.7 high; aisle 5.3 between the plinths. P08 reads the 1.6 across the hall."
+    },
+    {
+     "name": "Gold king, left 6: king 6 on the left (design not determined)",
+     "kind": "statue",
+     "shape": "box",
+     "centre": [
+      -3.85,
+      -1.05,
+      -92.9
+     ],
+     "size": [
+      0.8,
+      3.5,
+      1.0
+     ],
+     "turn_y_deg": 0,
+     "moves": true,
+     "basis": "STATED",
+     "note": "3.5 high (STATED in the Look Round 2 and Design Studies briefs), 1.0 wide. Rest: standing. In the escape some topple across the aisle (a quarter turn about the front edge of the base). Order past the fourth on each side is not determined."
+    },
+    {
+     "name": "Plinth, left 7",
+     "kind": "plinth",
+     "shape": "box",
+     "centre": [
+      -3.45,
+      -3.15,
+      -96.4
+     ],
+     "size": [
+      1.6,
+      0.7,
+      1.2
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: 1.6 wide, 1.2 deep, 0.7 high; aisle 5.3 between the plinths. P08 reads the 1.6 across the hall."
+    },
+    {
+     "name": "Gold king, left 7: king 7 on the left (design not determined)",
+     "kind": "statue",
+     "shape": "box",
+     "centre": [
+      -3.85,
+      -1.05,
+      -96.4
+     ],
+     "size": [
+      0.8,
+      3.5,
+      1.0
+     ],
+     "turn_y_deg": 0,
+     "moves": true,
+     "basis": "STATED",
+     "note": "3.5 high (STATED in the Look Round 2 and Design Studies briefs), 1.0 wide. Rest: standing. In the escape some topple across the aisle (a quarter turn about the front edge of the base). Order past the fourth on each side is not determined.",
+     "hidden_in": [
+      "P12"
+     ],
+     "hidden_note": "Left out of P12: this is the king drawn lying across the aisle (CHOSEN which king)."
+    },
+    {
+     "name": "Plinth, left 8",
+     "kind": "plinth",
+     "shape": "box",
+     "centre": [
+      -3.45,
+      -3.15,
+      -99.9
+     ],
+     "size": [
+      1.6,
+      0.7,
+      1.2
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: 1.6 wide, 1.2 deep, 0.7 high; aisle 5.3 between the plinths. P08 reads the 1.6 across the hall."
+    },
+    {
+     "name": "Gold king, left 8: king 8 on the left (design not determined)",
+     "kind": "statue",
+     "shape": "box",
+     "centre": [
+      -3.85,
+      -1.05,
+      -99.9
+     ],
+     "size": [
+      0.8,
+      3.5,
+      1.0
+     ],
+     "turn_y_deg": 0,
+     "moves": true,
+     "basis": "STATED",
+     "note": "3.5 high (STATED in the Look Round 2 and Design Studies briefs), 1.0 wide. Rest: standing. In the escape some topple across the aisle (a quarter turn about the front edge of the base). Order past the fourth on each side is not determined."
+    },
+    {
+     "name": "Painted gilded pillar, left 1",
+     "kind": "pillar",
+     "shape": "cylinder",
+     "centre": [
+      -3.95,
+      -0.75,
+      -73.85
+     ],
+     "size": [
+      0.9,
+      5.5,
+      0.9
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 0.9 across, 5.5 high. Against the wall, midway between the kings (CHOSEN from P08)."
+    },
+    {
+     "name": "Painted gilded pillar, left 2",
+     "kind": "pillar",
+     "shape": "cylinder",
+     "centre": [
+      -3.95,
+      -0.75,
+      -77.35
+     ],
+     "size": [
+      0.9,
+      5.5,
+      0.9
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 0.9 across, 5.5 high. Against the wall, midway between the kings (CHOSEN from P08)."
+    },
+    {
+     "name": "Wall torch on pillar, left 2",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      -3.4,
+      -1.5,
+      -77.35
+     ],
+     "size": [
+      0.15,
+      0.9,
+      0.15
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 0.9 long, 3 a side visible. One on every pillar after the first CHOSEN."
+    },
+    {
+     "name": "Painted gilded pillar, left 3",
+     "kind": "pillar",
+     "shape": "cylinder",
+     "centre": [
+      -3.95,
+      -0.75,
+      -80.85
+     ],
+     "size": [
+      0.9,
+      5.5,
+      0.9
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 0.9 across, 5.5 high. Against the wall, midway between the kings (CHOSEN from P08)."
+    },
+    {
+     "name": "Wall torch on pillar, left 3",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      -3.4,
+      -1.5,
+      -80.85
+     ],
+     "size": [
+      0.15,
+      0.9,
+      0.15
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 0.9 long, 3 a side visible. One on every pillar after the first CHOSEN."
+    },
+    {
+     "name": "Painted gilded pillar, left 4",
+     "kind": "pillar",
+     "shape": "cylinder",
+     "centre": [
+      -3.95,
+      -0.75,
+      -84.35
+     ],
+     "size": [
+      0.9,
+      5.5,
+      0.9
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 0.9 across, 5.5 high. Against the wall, midway between the kings (CHOSEN from P08)."
+    },
+    {
+     "name": "Wall torch on pillar, left 4",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      -3.4,
+      -1.5,
+      -84.35
+     ],
+     "size": [
+      0.15,
+      0.9,
+      0.15
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 0.9 long, 3 a side visible. One on every pillar after the first CHOSEN."
+    },
+    {
+     "name": "Painted gilded pillar, left 5",
+     "kind": "pillar",
+     "shape": "cylinder",
+     "centre": [
+      -3.95,
+      -0.75,
+      -87.85
+     ],
+     "size": [
+      0.9,
+      5.5,
+      0.9
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 0.9 across, 5.5 high. Against the wall, midway between the kings (CHOSEN from P08)."
+    },
+    {
+     "name": "Wall torch on pillar, left 5",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      -3.4,
+      -1.5,
+      -87.85
+     ],
+     "size": [
+      0.15,
+      0.9,
+      0.15
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 0.9 long, 3 a side visible. One on every pillar after the first CHOSEN."
+    },
+    {
+     "name": "Painted gilded pillar, left 6",
+     "kind": "pillar",
+     "shape": "cylinder",
+     "centre": [
+      -3.95,
+      -0.75,
+      -91.35
+     ],
+     "size": [
+      0.9,
+      5.5,
+      0.9
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 0.9 across, 5.5 high. Against the wall, midway between the kings (CHOSEN from P08)."
+    },
+    {
+     "name": "Wall torch on pillar, left 6",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      -3.4,
+      -1.5,
+      -91.35
+     ],
+     "size": [
+      0.15,
+      0.9,
+      0.15
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 0.9 long, 3 a side visible. One on every pillar after the first CHOSEN."
+    },
+    {
+     "name": "Painted gilded pillar, left 7",
+     "kind": "pillar",
+     "shape": "cylinder",
+     "centre": [
+      -3.95,
+      -0.75,
+      -94.85
+     ],
+     "size": [
+      0.9,
+      5.5,
+      0.9
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 0.9 across, 5.5 high. Against the wall, midway between the kings (CHOSEN from P08)."
+    },
+    {
+     "name": "Wall torch on pillar, left 7",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      -3.4,
+      -1.5,
+      -94.85
+     ],
+     "size": [
+      0.15,
+      0.9,
+      0.15
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 0.9 long, 3 a side visible. One on every pillar after the first CHOSEN."
+    },
+    {
+     "name": "Painted gilded pillar, left 8",
+     "kind": "pillar",
+     "shape": "cylinder",
+     "centre": [
+      -3.95,
+      -0.75,
+      -98.35
+     ],
+     "size": [
+      0.9,
+      5.5,
+      0.9
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 0.9 across, 5.5 high. Against the wall, midway between the kings (CHOSEN from P08)."
+    },
+    {
+     "name": "Wall torch on pillar, left 8",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      -3.4,
+      -1.5,
+      -98.35
+     ],
+     "size": [
+      0.15,
+      0.9,
+      0.15
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 0.9 long, 3 a side visible. One on every pillar after the first CHOSEN."
+    },
+    {
+     "name": "Painted gilded pillar, left 9",
+     "kind": "pillar",
+     "shape": "cylinder",
+     "centre": [
+      -3.95,
+      -0.75,
+      -101.85
+     ],
+     "size": [
+      0.9,
+      5.5,
+      0.9
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 0.9 across, 5.5 high. Against the wall, midway between the kings (CHOSEN from P08)."
+    },
+    {
+     "name": "Wall torch on pillar, left 9",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      -3.4,
+      -1.5,
+      -101.85
+     ],
+     "size": [
+      0.15,
+      0.9,
+      0.15
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 0.9 long, 3 a side visible. One on every pillar after the first CHOSEN."
+    },
+    {
+     "name": "Plinth, right 1",
+     "kind": "plinth",
+     "shape": "box",
+     "centre": [
+      3.45,
+      -3.15,
+      -75.4
+     ],
+     "size": [
+      1.6,
+      0.7,
+      1.2
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: 1.6 wide, 1.2 deep, 0.7 high; aisle 5.3 between the plinths. P08 reads the 1.6 across the hall."
+    },
+    {
+     "name": "Gold king, right 1: King 7",
+     "kind": "statue",
+     "shape": "box",
+     "centre": [
+      3.85,
+      -1.05,
+      -75.4
+     ],
+     "size": [
+      0.8,
+      3.5,
+      1.0
+     ],
+     "turn_y_deg": 0,
+     "moves": true,
+     "basis": "STATED",
+     "note": "3.5 high (STATED in the Look Round 2 and Design Studies briefs), 1.0 wide. Rest: standing. In the escape some topple across the aisle (a quarter turn about the front edge of the base). Order past the fourth on each side is not determined."
+    },
+    {
+     "name": "Plinth, right 2",
+     "kind": "plinth",
+     "shape": "box",
+     "centre": [
+      3.45,
+      -3.15,
+      -78.9
+     ],
+     "size": [
+      1.6,
+      0.7,
+      1.2
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: 1.6 wide, 1.2 deep, 0.7 high; aisle 5.3 between the plinths. P08 reads the 1.6 across the hall."
+    },
+    {
+     "name": "Gold king, right 2: King 2",
+     "kind": "statue",
+     "shape": "box",
+     "centre": [
+      3.85,
+      -1.05,
+      -78.9
+     ],
+     "size": [
+      0.8,
+      3.5,
+      1.0
+     ],
+     "turn_y_deg": 0,
+     "moves": true,
+     "basis": "STATED",
+     "note": "3.5 high (STATED in the Look Round 2 and Design Studies briefs), 1.0 wide. Rest: standing. In the escape some topple across the aisle (a quarter turn about the front edge of the base). Order past the fourth on each side is not determined."
+    },
+    {
+     "name": "Plinth, right 3",
+     "kind": "plinth",
+     "shape": "box",
+     "centre": [
+      3.45,
+      -3.15,
+      -82.4
+     ],
+     "size": [
+      1.6,
+      0.7,
+      1.2
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: 1.6 wide, 1.2 deep, 0.7 high; aisle 5.3 between the plinths. P08 reads the 1.6 across the hall."
+    },
+    {
+     "name": "Gold king, right 3: King 8 (P08: blue star robe, tall crown)",
+     "kind": "statue",
+     "shape": "box",
+     "centre": [
+      3.85,
+      -1.05,
+      -82.4
+     ],
+     "size": [
+      0.8,
+      3.5,
+      1.0
+     ],
+     "turn_y_deg": 0,
+     "moves": true,
+     "basis": "STATED",
+     "note": "3.5 high (STATED in the Look Round 2 and Design Studies briefs), 1.0 wide. Rest: standing. In the escape some topple across the aisle (a quarter turn about the front edge of the base). Order past the fourth on each side is not determined."
+    },
+    {
+     "name": "Plinth, right 4",
+     "kind": "plinth",
+     "shape": "box",
+     "centre": [
+      3.45,
+      -3.15,
+      -85.9
+     ],
+     "size": [
+      1.6,
+      0.7,
+      1.2
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: 1.6 wide, 1.2 deep, 0.7 high; aisle 5.3 between the plinths. P08 reads the 1.6 across the hall."
+    },
+    {
+     "name": "Gold king, right 4: King 5 (probably)",
+     "kind": "statue",
+     "shape": "box",
+     "centre": [
+      3.85,
+      -1.05,
+      -85.9
+     ],
+     "size": [
+      0.8,
+      3.5,
+      1.0
+     ],
+     "turn_y_deg": 0,
+     "moves": true,
+     "basis": "STATED",
+     "note": "3.5 high (STATED in the Look Round 2 and Design Studies briefs), 1.0 wide. Rest: standing. In the escape some topple across the aisle (a quarter turn about the front edge of the base). Order past the fourth on each side is not determined."
+    },
+    {
+     "name": "Plinth, right 5",
+     "kind": "plinth",
+     "shape": "box",
+     "centre": [
+      3.45,
+      -3.15,
+      -89.4
+     ],
+     "size": [
+      1.6,
+      0.7,
+      1.2
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: 1.6 wide, 1.2 deep, 0.7 high; aisle 5.3 between the plinths. P08 reads the 1.6 across the hall."
+    },
+    {
+     "name": "Gold king, right 5: king 5 on the right (design not determined)",
+     "kind": "statue",
+     "shape": "box",
+     "centre": [
+      3.85,
+      -1.05,
+      -89.4
+     ],
+     "size": [
+      0.8,
+      3.5,
+      1.0
+     ],
+     "turn_y_deg": 0,
+     "moves": true,
+     "basis": "STATED",
+     "note": "3.5 high (STATED in the Look Round 2 and Design Studies briefs), 1.0 wide. Rest: standing. In the escape some topple across the aisle (a quarter turn about the front edge of the base). Order past the fourth on each side is not determined."
+    },
+    {
+     "name": "Plinth, right 6",
+     "kind": "plinth",
+     "shape": "box",
+     "centre": [
+      3.45,
+      -3.15,
+      -92.9
+     ],
+     "size": [
+      1.6,
+      0.7,
+      1.2
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: 1.6 wide, 1.2 deep, 0.7 high; aisle 5.3 between the plinths. P08 reads the 1.6 across the hall."
+    },
+    {
+     "name": "Gold king, right 6: king 6 on the right (design not determined)",
+     "kind": "statue",
+     "shape": "box",
+     "centre": [
+      3.85,
+      -1.05,
+      -92.9
+     ],
+     "size": [
+      0.8,
+      3.5,
+      1.0
+     ],
+     "turn_y_deg": 0,
+     "moves": true,
+     "basis": "STATED",
+     "note": "3.5 high (STATED in the Look Round 2 and Design Studies briefs), 1.0 wide. Rest: standing. In the escape some topple across the aisle (a quarter turn about the front edge of the base). Order past the fourth on each side is not determined.",
+     "hidden_in": [
+      "P12"
+     ],
+     "hidden_note": "Left out of P12: this is the king drawn falling (CHOSEN which king)."
+    },
+    {
+     "name": "Plinth, right 7",
+     "kind": "plinth",
+     "shape": "box",
+     "centre": [
+      3.45,
+      -3.15,
+      -96.4
+     ],
+     "size": [
+      1.6,
+      0.7,
+      1.2
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: 1.6 wide, 1.2 deep, 0.7 high; aisle 5.3 between the plinths. P08 reads the 1.6 across the hall."
+    },
+    {
+     "name": "Gold king, right 7: king 7 on the right (design not determined)",
+     "kind": "statue",
+     "shape": "box",
+     "centre": [
+      3.85,
+      -1.05,
+      -96.4
+     ],
+     "size": [
+      0.8,
+      3.5,
+      1.0
+     ],
+     "turn_y_deg": 0,
+     "moves": true,
+     "basis": "STATED",
+     "note": "3.5 high (STATED in the Look Round 2 and Design Studies briefs), 1.0 wide. Rest: standing. In the escape some topple across the aisle (a quarter turn about the front edge of the base). Order past the fourth on each side is not determined."
+    },
+    {
+     "name": "Plinth, right 8",
+     "kind": "plinth",
+     "shape": "box",
+     "centre": [
+      3.45,
+      -3.15,
+      -99.9
+     ],
+     "size": [
+      1.6,
+      0.7,
+      1.2
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: 1.6 wide, 1.2 deep, 0.7 high; aisle 5.3 between the plinths. P08 reads the 1.6 across the hall."
+    },
+    {
+     "name": "Gold king, right 8: king 8 on the right (design not determined)",
+     "kind": "statue",
+     "shape": "box",
+     "centre": [
+      3.85,
+      -1.05,
+      -99.9
+     ],
+     "size": [
+      0.8,
+      3.5,
+      1.0
+     ],
+     "turn_y_deg": 0,
+     "moves": true,
+     "basis": "STATED",
+     "note": "3.5 high (STATED in the Look Round 2 and Design Studies briefs), 1.0 wide. Rest: standing. In the escape some topple across the aisle (a quarter turn about the front edge of the base). Order past the fourth on each side is not determined."
+    },
+    {
+     "name": "Painted gilded pillar, right 1",
+     "kind": "pillar",
+     "shape": "cylinder",
+     "centre": [
+      3.95,
+      -0.75,
+      -73.85
+     ],
+     "size": [
+      0.9,
+      5.5,
+      0.9
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 0.9 across, 5.5 high. Against the wall, midway between the kings (CHOSEN from P08)."
+    },
+    {
+     "name": "Painted gilded pillar, right 2",
+     "kind": "pillar",
+     "shape": "cylinder",
+     "centre": [
+      3.95,
+      -0.75,
+      -77.35
+     ],
+     "size": [
+      0.9,
+      5.5,
+      0.9
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 0.9 across, 5.5 high. Against the wall, midway between the kings (CHOSEN from P08)."
+    },
+    {
+     "name": "Wall torch on pillar, right 2",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      3.4,
+      -1.5,
+      -77.35
+     ],
+     "size": [
+      0.15,
+      0.9,
+      0.15
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 0.9 long, 3 a side visible. One on every pillar after the first CHOSEN."
+    },
+    {
+     "name": "Painted gilded pillar, right 3",
+     "kind": "pillar",
+     "shape": "cylinder",
+     "centre": [
+      3.95,
+      -0.75,
+      -80.85
+     ],
+     "size": [
+      0.9,
+      5.5,
+      0.9
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 0.9 across, 5.5 high. Against the wall, midway between the kings (CHOSEN from P08)."
+    },
+    {
+     "name": "Wall torch on pillar, right 3",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      3.4,
+      -1.5,
+      -80.85
+     ],
+     "size": [
+      0.15,
+      0.9,
+      0.15
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 0.9 long, 3 a side visible. One on every pillar after the first CHOSEN."
+    },
+    {
+     "name": "Painted gilded pillar, right 4",
+     "kind": "pillar",
+     "shape": "cylinder",
+     "centre": [
+      3.95,
+      -0.75,
+      -84.35
+     ],
+     "size": [
+      0.9,
+      5.5,
+      0.9
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 0.9 across, 5.5 high. Against the wall, midway between the kings (CHOSEN from P08)."
+    },
+    {
+     "name": "Wall torch on pillar, right 4",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      3.4,
+      -1.5,
+      -84.35
+     ],
+     "size": [
+      0.15,
+      0.9,
+      0.15
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 0.9 long, 3 a side visible. One on every pillar after the first CHOSEN."
+    },
+    {
+     "name": "Painted gilded pillar, right 5",
+     "kind": "pillar",
+     "shape": "cylinder",
+     "centre": [
+      3.95,
+      -0.75,
+      -87.85
+     ],
+     "size": [
+      0.9,
+      5.5,
+      0.9
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 0.9 across, 5.5 high. Against the wall, midway between the kings (CHOSEN from P08)."
+    },
+    {
+     "name": "Wall torch on pillar, right 5",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      3.4,
+      -1.5,
+      -87.85
+     ],
+     "size": [
+      0.15,
+      0.9,
+      0.15
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 0.9 long, 3 a side visible. One on every pillar after the first CHOSEN."
+    },
+    {
+     "name": "Painted gilded pillar, right 6",
+     "kind": "pillar",
+     "shape": "cylinder",
+     "centre": [
+      3.95,
+      -0.75,
+      -91.35
+     ],
+     "size": [
+      0.9,
+      5.5,
+      0.9
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 0.9 across, 5.5 high. Against the wall, midway between the kings (CHOSEN from P08)."
+    },
+    {
+     "name": "Wall torch on pillar, right 6",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      3.4,
+      -1.5,
+      -91.35
+     ],
+     "size": [
+      0.15,
+      0.9,
+      0.15
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 0.9 long, 3 a side visible. One on every pillar after the first CHOSEN."
+    },
+    {
+     "name": "Painted gilded pillar, right 7",
+     "kind": "pillar",
+     "shape": "cylinder",
+     "centre": [
+      3.95,
+      -0.75,
+      -94.85
+     ],
+     "size": [
+      0.9,
+      5.5,
+      0.9
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 0.9 across, 5.5 high. Against the wall, midway between the kings (CHOSEN from P08)."
+    },
+    {
+     "name": "Wall torch on pillar, right 7",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      3.4,
+      -1.5,
+      -94.85
+     ],
+     "size": [
+      0.15,
+      0.9,
+      0.15
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 0.9 long, 3 a side visible. One on every pillar after the first CHOSEN."
+    },
+    {
+     "name": "Painted gilded pillar, right 8",
+     "kind": "pillar",
+     "shape": "cylinder",
+     "centre": [
+      3.95,
+      -0.75,
+      -98.35
+     ],
+     "size": [
+      0.9,
+      5.5,
+      0.9
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 0.9 across, 5.5 high. Against the wall, midway between the kings (CHOSEN from P08)."
+    },
+    {
+     "name": "Wall torch on pillar, right 8",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      3.4,
+      -1.5,
+      -98.35
+     ],
+     "size": [
+      0.15,
+      0.9,
+      0.15
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 0.9 long, 3 a side visible. One on every pillar after the first CHOSEN."
+    },
+    {
+     "name": "Painted gilded pillar, right 9",
+     "kind": "pillar",
+     "shape": "cylinder",
+     "centre": [
+      3.95,
+      -0.75,
+      -101.85
+     ],
+     "size": [
+      0.9,
+      5.5,
+      0.9
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 0.9 across, 5.5 high. Against the wall, midway between the kings (CHOSEN from P08)."
+    },
+    {
+     "name": "Wall torch on pillar, right 9",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      3.4,
+      -1.5,
+      -101.85
+     ],
+     "size": [
+      0.15,
+      0.9,
+      0.15
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 0.9 long, 3 a side visible. One on every pillar after the first CHOSEN."
+    },
+    {
+     "name": "Gallery end wall, part left of opening 1",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      -2.75,
+      -0.1,
+      -104.75
+     ],
+     "size": [
+      3.3,
+      6.8,
+      0.5
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Doorway to the burial chamber 2.2 wide (inventory, jambs in P10); height 2.6 CHOSEN."
+    },
+    {
+     "name": "Gallery end wall, part over opening 1",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      0.0,
+      1.2,
+      -104.75
+     ],
+     "size": [
+      2.2,
+      4.2,
+      0.5
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Doorway to the burial chamber 2.2 wide (inventory, jambs in P10); height 2.6 CHOSEN."
+    },
+    {
+     "name": "Gallery end wall, part right of the openings",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      2.75,
+      -0.1,
+      -104.75
+     ],
+     "size": [
+      3.3,
+      6.8,
+      0.5
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Doorway to the burial chamber 2.2 wide (inventory, jambs in P10); height 2.6 CHOSEN."
+    },
+    {
+     "name": "Giant scorpion",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      -2.3,
+      -2.9,
+      -103.4
+     ],
+     "size": [
+      1.6,
+      1.2,
+      3.0
+     ],
+     "turn_y_deg": 90,
+     "moves": true,
+     "basis": "CHOSEN",
+     "note": "Rest (CHOSEN): in the dark end bay behind the last king on the left, lying along the end wall. Body 3.0 long (STATED); claws spread 6 to 7; sting carried 3.0 up. Comes out about 7 m to the middle of the aisle near z -96 for the fight (outline). P09 shows it at the other end of the hall, about 7.5 m from the P08 camera: drawn there for the camera match only.",
+     "shown": {
+      "centre": [
+       0,
+       -2.6,
+       -78.6
+      ],
+      "turn_y_deg": 0,
+      "size": [
+       6.5,
+       1.8,
+       3.0
+      ],
+      "pictures": [
+       "P09"
+      ]
+     },
+     "hidden_in": [
+      "13a",
+      "P10",
+      "P11",
+      "P12"
+     ],
+     "hidden_note": "Left out of these views: the pictures after the fight do not show it."
+    }
+   ],
+   "openings": [
+    {
+     "name": "Door from the key room",
+     "centre": [
+      0.0,
+      -2.5,
+      -70.2
+     ],
+     "width": 1.0,
+     "height": 2.0,
+     "leads_to": "6",
+     "basis": "ESTIMATED"
+    },
+    {
+     "name": "Doorway to the burial chamber",
+     "centre": [
+      0.0,
+      -2.2,
+      -104.5
+     ],
+     "width": 2.2,
+     "height": 2.6,
+     "leads_to": "8",
+     "basis": "ESTIMATED"
+    }
+   ],
+   "path": [
+    {
+     "p": [
+      0.0,
+      -3.5,
+      -71.0
+     ],
+     "stop_s": 0,
+     "note": "Into the gallery."
+    },
+    {
+     "p": [
+      0.0,
+      -3.5,
+      -72.5
+     ],
+     "stop_s": 0,
+     "note": "Centre of the aisle."
+    },
+    {
+     "p": [
+      -2.6,
+      -3.5,
+      -77.35
+     ],
+     "stop_s": 2,
+     "note": "Light the torch on the left pillar 2. 2 s CHOSEN."
+    },
+    {
+     "p": [
+      2.6,
+      -3.5,
+      -80.85
+     ],
+     "stop_s": 2,
+     "note": "Light the torch on the right pillar 3. 2 s CHOSEN."
+    },
+    {
+     "p": [
+      -2.6,
+      -3.5,
+      -84.35
+     ],
+     "stop_s": 2,
+     "note": "Light the torch on the left pillar 4. 2 s CHOSEN."
+    },
+    {
+     "p": [
+      2.6,
+      -3.5,
+      -87.85
+     ],
+     "stop_s": 2,
+     "note": "Light the torch on the right pillar 5. 2 s CHOSEN."
+    },
+    {
+     "p": [
+      -2.6,
+      -3.5,
+      -91.35
+     ],
+     "stop_s": 2,
+     "note": "Light the torch on the left pillar 6. 2 s CHOSEN."
+    },
+    {
+     "p": [
+      2.6,
+      -3.5,
+      -94.85
+     ],
+     "stop_s": 2,
+     "note": "Light the torch on the right pillar 7. 2 s CHOSEN. The scorpion comes out from the end bay about here."
+    },
+    {
+     "p": [
+      0.0,
+      -3.5,
+      -96.0
+     ],
+     "stop_s": 30,
+     "note": "The scorpion fight: step aside from each strike, three or four hits. 30 s CHOSEN."
+    },
+    {
+     "p": [
+      -2.6,
+      -3.5,
+      -98.35
+     ],
+     "stop_s": 2,
+     "note": "Light the torch on the left pillar 8. 2 s CHOSEN."
+    },
+    {
+     "p": [
+      2.6,
+      -3.5,
+      -101.85
+     ],
+     "stop_s": 2,
+     "note": "Light the torch on the right pillar 9. 2 s CHOSEN."
+    },
+    {
+     "p": [
+      0.0,
+      -3.5,
+      -103.5
+     ],
+     "stop_s": 0,
+     "note": "End of the aisle."
+    },
+    {
+     "p": [
+      0.0,
+      -3.5,
+      -104.5
+     ],
+     "stop_s": 0,
+     "note": "Doorway to the burial chamber."
+    }
+   ],
+   "fires": [
+    {
+     "name": "Wall torch on pillar, left 2",
+     "p": [
+      -3.4,
+      -1.0,
+      -77.35
+     ],
+     "state": "lit by the walker",
+     "lit_by": "walker's torch",
+     "on_planned_path": true
+    },
+    {
+     "name": "Wall torch on pillar, left 3",
+     "p": [
+      -3.4,
+      -1.0,
+      -80.85
+     ],
+     "state": "lit by the walker",
+     "lit_by": "walker's torch",
+     "on_planned_path": false,
+     "note": "May be lit, not on the planned path."
+    },
+    {
+     "name": "Wall torch on pillar, left 4",
+     "p": [
+      -3.4,
+      -1.0,
+      -84.35
+     ],
+     "state": "lit by the walker",
+     "lit_by": "walker's torch",
+     "on_planned_path": true
+    },
+    {
+     "name": "Wall torch on pillar, left 5",
+     "p": [
+      -3.4,
+      -1.0,
+      -87.85
+     ],
+     "state": "lit by the walker",
+     "lit_by": "walker's torch",
+     "on_planned_path": false,
+     "note": "May be lit, not on the planned path."
+    },
+    {
+     "name": "Wall torch on pillar, left 6",
+     "p": [
+      -3.4,
+      -1.0,
+      -91.35
+     ],
+     "state": "lit by the walker",
+     "lit_by": "walker's torch",
+     "on_planned_path": true
+    },
+    {
+     "name": "Wall torch on pillar, left 7",
+     "p": [
+      -3.4,
+      -1.0,
+      -94.85
+     ],
+     "state": "lit by the walker",
+     "lit_by": "walker's torch",
+     "on_planned_path": false,
+     "note": "May be lit, not on the planned path."
+    },
+    {
+     "name": "Wall torch on pillar, left 8",
+     "p": [
+      -3.4,
+      -1.0,
+      -98.35
+     ],
+     "state": "lit by the walker",
+     "lit_by": "walker's torch",
+     "on_planned_path": true
+    },
+    {
+     "name": "Wall torch on pillar, left 9",
+     "p": [
+      -3.4,
+      -1.0,
+      -101.85
+     ],
+     "state": "lit by the walker",
+     "lit_by": "walker's torch",
+     "on_planned_path": false,
+     "note": "May be lit, not on the planned path."
+    },
+    {
+     "name": "Wall torch on pillar, right 2",
+     "p": [
+      3.4,
+      -1.0,
+      -77.35
+     ],
+     "state": "lit by the walker",
+     "lit_by": "walker's torch",
+     "on_planned_path": false,
+     "note": "May be lit, not on the planned path."
+    },
+    {
+     "name": "Wall torch on pillar, right 3",
+     "p": [
+      3.4,
+      -1.0,
+      -80.85
+     ],
+     "state": "lit by the walker",
+     "lit_by": "walker's torch",
+     "on_planned_path": true
+    },
+    {
+     "name": "Wall torch on pillar, right 4",
+     "p": [
+      3.4,
+      -1.0,
+      -84.35
+     ],
+     "state": "lit by the walker",
+     "lit_by": "walker's torch",
+     "on_planned_path": false,
+     "note": "May be lit, not on the planned path."
+    },
+    {
+     "name": "Wall torch on pillar, right 5",
+     "p": [
+      3.4,
+      -1.0,
+      -87.85
+     ],
+     "state": "lit by the walker",
+     "lit_by": "walker's torch",
+     "on_planned_path": true
+    },
+    {
+     "name": "Wall torch on pillar, right 6",
+     "p": [
+      3.4,
+      -1.0,
+      -91.35
+     ],
+     "state": "lit by the walker",
+     "lit_by": "walker's torch",
+     "on_planned_path": false,
+     "note": "May be lit, not on the planned path."
+    },
+    {
+     "name": "Wall torch on pillar, right 7",
+     "p": [
+      3.4,
+      -1.0,
+      -94.85
+     ],
+     "state": "lit by the walker",
+     "lit_by": "walker's torch",
+     "on_planned_path": true
+    },
+    {
+     "name": "Wall torch on pillar, right 8",
+     "p": [
+      3.4,
+      -1.0,
+      -98.35
+     ],
+     "state": "lit by the walker",
+     "lit_by": "walker's torch",
+     "on_planned_path": false,
+     "note": "May be lit, not on the planned path."
+    },
+    {
+     "name": "Wall torch on pillar, right 9",
+     "p": [
+      3.4,
+      -1.0,
+      -101.85
+     ],
+     "state": "lit by the walker",
+     "lit_by": "walker's torch",
+     "on_planned_path": true
+    }
+   ],
+   "cameras": [
+    {
+     "picture": "P08",
+     "p": [
+      -0.023,
+      -1.479,
+      -70.308
+     ],
+     "look_at": [
+      0.052,
+      -1.542,
+      -80.307
+     ],
+     "vfov_deg": 57.59,
+     "fit": "PASS. Solved by least squares on 11 landmarks: mean error 11 px (0.4 percent of picture width), worst 24 px (0.9 percent). Checked, not used in the solve, 2 more: worst 70 px (2.6 percent). Lines up: both pillar rows, the nearest plinths, the aisle, the star ceiling strip between the beams. The camera stands just inside the door from the key room. King 3 is drawn leaning. The far end (black in P08) is CHOSEN."
+    },
+    {
+     "picture": "P09",
+     "p": [
+      -0.023,
+      -1.479,
+      -70.308
+     ],
+     "look_at": [
+      0.052,
+      -1.542,
+      -80.307
+     ],
+     "vfov_deg": 57.59,
+     "fit": "PASS. Solved by least squares on 11 landmarks: mean error 11 px (0.4 percent of picture width), worst 24 px (0.9 percent). Checked, not used in the solve, 3 more: worst 70 px (2.6 percent). Same camera as P08: the near kings and pillars sit at the same pixels. The scorpion block is drawn where P09 has it, about 7.5 m from the camera at the key-room end. By the outline the fight is at the far end, about 20 m further on; the layout's rest place and fight place follow the outline. See choices."
+    },
+    {
+     "picture": "LOOK",
+     "p": [
+      0.047,
+      -1.911,
+      -70.048
+     ],
+     "look_at": [
+      -0.011,
+      -1.001,
+      -80.006
+     ],
+     "vfov_deg": 56.35,
+     "fit": "PASS on the pillar rows and the plinths, PART at the height of the nearest king. Solved by least squares on 12 landmarks: mean error 14 px (0.5 percent of picture width), worst 39 px (1.4 percent). Checked, not used in the solve, 1 more: worst 139 px (5.1 percent). The look pick, R2 1B, the gallery of kings. It sits in the gallery as drawn, close to the P08 camera: 0.51 m from it, 1.59 above the floor (P08: 2.02; eye height is 1.65), standing in the doorway from the key room 0.15 m short of the gallery's near wall face (the view on stepping through the door), field of view 56.4 degrees (P08: 57.6), pitch 5.2 degrees (P08: -0.4). Landmarks were read by eye from two plain full-size crops, good to about 15 px: five pillar feet, three pillar centre lines, four plinth corners. Lines up: both pillar rows and the first two plinths on each side. The one height checked, the crown of the nearest left king (read from the 1600 wide copy, rougher), is 139 px off, just over the 136 px mark: the look pick's kings stand a little taller in the frame than 3.5 m kings on 0.7 m plinths. The scorpion in the look pick stands on the floor near x 1.9, z -82.0, about 12 m from the camera (a rough reading from its claws and legs) at the key-room end, as P09 has it; the layout keeps the fight at the far end (ruled). The far end is black, as in P08."
+    }
+   ],
+   "unit": "gallery",
+   "floor_level": -3.5,
+   "doors": [
+    {
+     "name": "Door from the key room",
+     "centre": [
+      0.0,
+      -2.5,
+      -70.2
+     ],
+     "width": 1.0,
+     "height": 2.0,
+     "leads_to": "6"
+    },
+    {
+     "name": "Doorway to the burial chamber",
+     "centre": [
+      0.0,
+      -2.2,
+      -104.5
+     ],
+     "width": 2.2,
+     "height": 2.6,
+     "leads_to": "8"
+    }
+   ],
+   "obstacle_start": {
+    "obstacle": "scorpion",
+    "p": [
+     0.0,
+     -3.5,
+     -70.2
+    ],
+    "note": "The gallery door from the key room. A walker caught by this obstacle is set back to here."
+   }
+  },
+  {
+   "id": "8",
+   "name": "The burial chamber",
+   "bounds": {
+    "min": [
+     -3.125,
+     -3.5,
+     -112.5
+    ],
+    "max": [
+     3.125,
+     0.7000000000000002,
+     -105
+    ]
+   },
+   "solids": [
+    {
+     "name": "Burial chamber floor",
+     "kind": "floor",
+     "shape": "box",
+     "centre": [
+      0.0,
+      -3.688,
+      -108.75
+     ],
+     "size": [
+      6.25,
+      0.375,
+      7.5
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: 6 long, 5 wide, 3.5 high; the least sure of all the areas. Ruled: scaled 1.25 about the doorway; the centre and size here are 1.25 times any first-pass numbers quoted in this note."
+    },
+    {
+     "name": "Star ceiling",
+     "kind": "ceiling",
+     "shape": "box",
+     "centre": [
+      0.0,
+      0.85,
+      -108.75
+     ],
+     "size": [
+      6.25,
+      0.3,
+      7.5
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "3.5 (inventory; hidden by smoke). P10 reads the star band top at about 2.4. Ruled: scaled 1.25 about the doorway; the centre and size here are 1.25 times any first-pass numbers quoted in this note; ceiling 4.2."
+    },
+    {
+     "name": "Gold left wall",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      -3.438,
+      -1.4,
+      -108.75
+     ],
+     "size": [
+      0.625,
+      4.2,
+      7.5
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Ruled: scaled 1.25 about the doorway; the centre and size here are 1.25 times any first-pass numbers quoted in this note; ceiling 4.2."
+    },
+    {
+     "name": "Gold right wall",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      3.438,
+      -1.4,
+      -108.75
+     ],
+     "size": [
+      0.625,
+      4.2,
+      7.5
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Ruled: scaled 1.25 about the doorway; the centre and size here are 1.25 times any first-pass numbers quoted in this note; ceiling 4.2."
+    },
+    {
+     "name": "Gold back wall with the sun disc",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      0.0,
+      -1.4,
+      -112.812
+     ],
+     "size": [
+      6.25,
+      4.2,
+      0.625
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Ruled: scaled 1.25 about the doorway; the centre and size here are 1.25 times any first-pass numbers quoted in this note; ceiling 4.2."
+    },
+    {
+     "name": "Star band round the wall top (back wall part)",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      0.0,
+      -0.625,
+      -112.487
+     ],
+     "size": [
+      6.25,
+      0.25,
+      0.025
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "0.2 high at 2.2 to 2.4 (inventory). Ruled: scaled 1.25 about the doorway; the centre and size here are 1.25 times any first-pass numbers quoted in this note."
+    },
+    {
+     "name": "Raised floor: platform",
+     "kind": "platform",
+     "shape": "box",
+     "centre": [
+      0.0,
+      -3.25,
+      -109.875
+     ],
+     "size": [
+      3.75,
+      0.5,
+      3.75
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: 3.0 wide, 0.4 high, two steps. Length 3.0 CHOSEN. Ruled: scaled 1.25 about the doorway; the centre and size here are 1.25 times any first-pass numbers quoted in this note."
+    },
+    {
+     "name": "Raised floor: lower step",
+     "kind": "step",
+     "shape": "box",
+     "centre": [
+      0.0,
+      -3.375,
+      -107.75
+     ],
+     "size": [
+      3.75,
+      0.25,
+      0.5
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Ruled: scaled 1.25 about the doorway; the centre and size here are 1.25 times any first-pass numbers quoted in this note."
+    },
+    {
+     "name": "Sarcophagus box",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      0.0,
+      -2.625,
+      -110.25
+     ],
+     "size": [
+      1.5,
+      0.75,
+      2.75
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "1.2 wide (inventory). Height 0.6 CHOSEN: inventory 1.2, P10 reads about 0.6 with the lid. Length 2.2 CHOSEN (inventory: not shown, 2.6 assumed). Foot toward the door. Ruled: scaled 1.25 about the doorway; the centre and size here are 1.25 times any first-pass numbers quoted in this note."
+    },
+    {
+     "name": "Sarcophagus lid",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      0.0,
+      -2.125,
+      -110.25
+     ],
+     "size": [
+      1.5,
+      0.25,
+      2.75
+     ],
+     "turn_y_deg": 0,
+     "moves": true,
+     "basis": "CHOSEN",
+     "note": "Rest: on the box. Pushed 0.6 sideways toward +x (half its width, inventory), resting partly on the box. 0.2 thick CHOSEN (inventory 0.25). Ruled: scaled 1.25 about the doorway; the centre and size here are 1.25 times any first-pass numbers quoted in this note.",
+     "shown": {
+      "centre": [
+       0.75,
+       -2.125,
+       -110.25
+      ],
+      "pictures": [
+       "P11"
+      ]
+     }
+    },
+    {
+     "name": "Lock at the foot of the sarcophagus",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      0.0,
+      -2.562,
+      -108.85
+     ],
+     "size": [
+      0.15,
+      0.15,
+      0.04
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "No picture shows the lock; centre of the foot end CHOSEN. Ruled: scaled 1.25 about the doorway; the centre and size here are 1.25 times any first-pass numbers quoted in this note."
+    },
+    {
+     "name": "Gold burial mask on the body",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      0.0,
+      -2.475,
+      -111.188
+     ],
+     "size": [
+      0.3,
+      0.2,
+      0.4
+     ],
+     "turn_y_deg": 0,
+     "moves": true,
+     "basis": "CHOSEN",
+     "note": "Lifted by the walker; lifting it starts the collapse. Head end is the far end. Life size, not scaled (ruled)."
+    },
+    {
+     "name": "Fire channel along the back wall",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      0.0,
+      -3.312,
+      -112.25
+     ],
+     "size": [
+      6.25,
+      0.375,
+      0.5
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Inventory: 5 long, 0.4 wide. Ruled: scaled 1.25 about the doorway; the centre and size here are 1.25 times any first-pass numbers quoted in this note."
+    },
+    {
+     "name": "Treasure along the left wall (chests, jars, stands)",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      -2.625,
+      -3.0,
+      -108.625
+     ],
+     "size": [
+      0.875,
+      1.0,
+      5.75
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "About 7 chests 0.5 to 0.7, 12 jars and vases, 6 bowls, 4 stands, in both heaps together; one block each side stands in for them. Ruled: scaled 1.25 about the doorway; the centre and size here are 1.25 times any first-pass numbers quoted in this note."
+    },
+    {
+     "name": "Treasure along the right wall (chests, jars, stands)",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      2.625,
+      -3.0,
+      -108.625
+     ],
+     "size": [
+      0.875,
+      1.0,
+      5.75
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Ruled: scaled 1.25 about the doorway; the centre and size here are 1.25 times any first-pass numbers quoted in this note."
+    },
+    {
+     "name": "Dark heap left of the platform",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      -2.406,
+      -3.312,
+      -110.25
+     ],
+     "size": [
+      0.938,
+      0.375,
+      1.0
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "0.8 across; coins or rubble, not determined. Ruled: scaled 1.25 about the doorway; the centre and size here are 1.25 times any first-pass numbers quoted in this note."
+    },
+    {
+     "name": "Dark heap right of the platform",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      2.406,
+      -3.312,
+      -110.25
+     ],
+     "size": [
+      0.938,
+      0.375,
+      1.0
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "ESTIMATED",
+     "note": "Ruled: scaled 1.25 about the doorway; the centre and size here are 1.25 times any first-pass numbers quoted in this note."
+    },
+    {
+     "name": "Burial chamber near wall (shared with the gallery end), part left of opening 1",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      -2.112,
+      -1.4,
+      -104.995
+     ],
+     "size": [
+      2.025,
+      4.2,
+      0.01
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": ""
+    },
+    {
+     "name": "Burial chamber near wall (shared with the gallery end), part over opening 1",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      0.0,
+      -0.1,
+      -104.995
+     ],
+     "size": [
+      2.2,
+      1.6,
+      0.01
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": ""
+    },
+    {
+     "name": "Burial chamber near wall (shared with the gallery end), part right of the openings",
+     "kind": "wall",
+     "shape": "box",
+     "centre": [
+      2.112,
+      -1.4,
+      -104.995
+     ],
+     "size": [
+      2.025,
+      4.2,
+      0.01
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": ""
+    },
+    {
+     "name": "Short fire trough, left of the steps",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      -0.812,
+      -3.312,
+      -106.5
+     ],
+     "size": [
+      0.5,
+      0.375,
+      2.0
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 1.6 long, 0.4 wide, 0.3 high. Set in front of the platform, either side of the way in. P10 has them deeper in the room (see the P10 camera). Ruled: scaled 1.25 about the doorway; the centre and size here are 1.25 times any first-pass numbers quoted in this note."
+    },
+    {
+     "name": "Short fire trough, right of the steps",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      0.812,
+      -3.312,
+      -106.5
+     ],
+     "size": [
+      0.5,
+      0.375,
+      2.0
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Ruled: scaled 1.25 about the doorway; the centre and size here are 1.25 times any first-pass numbers quoted in this note."
+    }
+   ],
+   "openings": [
+    {
+     "name": "Doorway from the gallery",
+     "centre": [
+      0.0,
+      -2.2,
+      -105.0
+     ],
+     "width": 2.2,
+     "height": 2.6,
+     "leads_to": "7",
+     "basis": "ESTIMATED"
+    }
+   ],
+   "path": [
+    {
+     "p": [
+      0.0,
+      -3.5,
+      -104.5
+     ],
+     "stop_s": 0,
+     "note": "Doorway."
+    },
+    {
+     "p": [
+      -0.25,
+      -3.5,
+      -105.375
+     ],
+     "stop_s": 8,
+     "note": "Touch the torch to the left short trough 3 s; fire runs round, the chamber blazes 5 s. CHOSEN."
+    },
+    {
+     "p": [
+      0.0,
+      -3.5,
+      -107.375
+     ],
+     "stop_s": 0,
+     "note": "Foot of the steps."
+    },
+    {
+     "p": [
+      0.0,
+      -3.0,
+      -108.438
+     ],
+     "stop_s": 4,
+     "note": "At the foot of the sarcophagus: turn the key in the lock. 4 s CHOSEN."
+    },
+    {
+     "p": [
+      -1.312,
+      -3.0,
+      -110.25
+     ],
+     "stop_s": 6,
+     "note": "Beside the box: push the lid aside with both hands. 6 s CHOSEN."
+    },
+    {
+     "p": [
+      -1.312,
+      -3.0,
+      -111.125
+     ],
+     "stop_s": 5,
+     "note": "Lift the mask. The collapse starts. 5 s CHOSEN."
+    }
+   ],
+   "fires": [
+    {
+     "name": "Oil channel along the back wall",
+     "p": [
+      0.0,
+      -3.0,
+      -112.25
+     ],
+     "state": "lit by the walker",
+     "lit_by": "walker's torch"
+    },
+    {
+     "name": "Short fire trough, left",
+     "p": [
+      -0.812,
+      -3.0,
+      -106.25
+     ],
+     "state": "lit by the walker",
+     "lit_by": "walker's torch"
+    },
+    {
+     "name": "Short fire trough, right",
+     "p": [
+      0.812,
+      -3.0,
+      -106.25
+     ],
+     "state": "lit by the walker",
+     "lit_by": "walker's torch"
+    }
+   ],
+   "cameras": [
+    {
+     "picture": "P10",
+     "p": [
+      -0.01,
+      -0.416,
+      -102.839
+     ],
+     "look_at": [
+      0.035,
+      -2.619,
+      -112.593
+     ],
+     "vfov_deg": 43.94,
+     "fit": "PASS on the back wall, the box and the doorway, PART on the troughs and the front step. Solved by least squares on 10 landmarks: mean error 15 px (0.5 percent of picture width), worst 32 px (1.2 percent). Checked, not used in the solve, 3 more: worst 748 px (27.5 percent). Ruled: the chamber is scaled 1.25 (6.25 wide, 7.5 long, ceiling 4.2) on one floor level, and P10 is a raised view: a target for the room, not for eye height. The camera solves 3.1 above the floor, 2.2 m outside the doorway in the gallery's end bay, with a 44 degree view. The doorway keeps its 2.2 width; the camera moves back and up to hold both the jambs and the larger room. Lines up: the back wall and its star band, the doorway jambs, the foot of the sarcophagus. The short troughs and the front step read deeper in the room in P10 than they are drawn."
+    },
+    {
+     "picture": "P11",
+     "p": [
+      0.26,
+      -1.55,
+      -109.876
+     ],
+     "look_at": [
+      -1.144,
+      -7.356,
+      -117.896
+     ],
+     "vfov_deg": 50.0,
+     "fit": "FAIL on the lid and the fire; the mask and the box rim line up (three lines only). Solved by least squares on 3 landmarks: mean error 0 px (0.0 percent of picture width), worst 0 px (0.0 percent). Checked, not used in the solve, 1 more: worst 970 px (35.7 percent). Close view. Position CHOSEN (standing on the raised floor beside the box, leaning over the chest); the two angles were solved; field of view CHOSEN at 50 degrees. The box is built 1.25 times the first pass (1.5 wide) and the mask stays life size (ruled), so the mask is smaller against the box than P11 has it. Does not line up: the lid edge (P11 shows the lid pushed about 0.9; the layout has half the lid's width, 0.75), and the fire: P11 has a trough close along the left side of the box, the layout has the channel along the back wall and two short troughs by the steps."
+    }
+   ],
+   "unit": "burial",
+   "floor_level": -3.5,
+   "floor_note": "One floor level (ruled); the raised stepped floor under the sarcophagus is 0.5 higher.",
+   "doors": [
+    {
+     "name": "Doorway from the gallery",
+     "centre": [
+      0.0,
+      -2.2,
+      -105.0
+     ],
+     "width": 2.2,
+     "height": 2.6,
+     "leads_to": "7"
+    }
+   ]
+  },
+  {
+   "id": "9",
+   "name": "The escape",
+   "bounds": {
+    "min": [
+     -4.4,
+     -3.5,
+     -112.5
+    ],
+    "max": [
+     5.7,
+     13.8,
+     29.6
+    ]
+   },
+   "solids": [
+    {
+     "name": "Fallen king across the aisle (King 2 in P12), broken open at the waist",
+     "kind": "statue",
+     "shape": "box",
+     "centre": [
+      0.677,
+      -3.15,
+      -101.137
+     ],
+     "size": [
+      3.5,
+      0.7,
+      1.0
+     ],
+     "turn_y_deg": -155.5,
+     "moves": true,
+     "basis": "ESTIMATED",
+     "note": "State during the collapse only. 3.5 long. Placed from P12 through its camera: head and feet read 3.1 apart on the floor, about 4.3 m in front of the camera. Which plinth it came from is not determined.",
+     "only_in": [
+      "13a",
+      "13b",
+      "P12"
+     ]
+    },
+    {
+     "name": "King falling from the right, caught at about 45 degrees (P12)",
+     "kind": "statue",
+     "shape": "box",
+     "centre": [
+      -1.158,
+      -2.263,
+      -97.222
+     ],
+     "size": [
+      0.8,
+      3.5,
+      1.0
+     ],
+     "turn_y_deg": 0,
+     "moves": true,
+     "basis": "ESTIMATED",
+     "note": "State during the collapse only. Its base was placed from P12 through its camera (it reads in the aisle, off its plinth); leaning 45 degrees with the head toward the walker's left on the way in. Travels a quarter turn about its base.",
+     "tilt_z_deg": 45,
+     "only_in": [
+      "13a",
+      "13b",
+      "P12"
+     ]
+    },
+    {
+     "name": "Sand cone on the gallery floor, 1",
+     "kind": "prop",
+     "shape": "cylinder",
+     "centre": [
+      -1.6,
+      -3.2,
+      -95.0
+     ],
+     "size": [
+      1.5,
+      0.6,
+      1.5
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 3 cones, 0.5 to 1.5 across, under falling sand.",
+     "only_in": [
+      "13a",
+      "13b",
+      "P12"
+     ]
+    },
+    {
+     "name": "Sand cone on the gallery floor, 2",
+     "kind": "prop",
+     "shape": "cylinder",
+     "centre": [
+      0.2,
+      -3.3,
+      -90.0
+     ],
+     "size": [
+      1.0,
+      0.4,
+      1.0
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "",
+     "only_in": [
+      "13a",
+      "13b",
+      "P12"
+     ]
+    },
+    {
+     "name": "Sand cone on the gallery floor, 3",
+     "kind": "prop",
+     "shape": "cylinder",
+     "centre": [
+      1.2,
+      -3.4,
+      -86.0
+     ],
+     "size": [
+      0.5,
+      0.2,
+      0.5
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "",
+     "only_in": [
+      "13a",
+      "13b",
+      "P12"
+     ]
+    },
+    {
+     "name": "Heap of boulders where the door was (about 20 blocks)",
+     "kind": "rock",
+     "shape": "box",
+     "centre": [
+      0.0,
+      0.05,
+      1.65
+     ],
+     "size": [
+      6.0,
+      2.5,
+      2.7
+     ],
+     "turn_y_deg": 0,
+     "moves": true,
+     "basis": "ESTIMATED",
+     "note": "State after the collapse. Inventory: 6 wide, 2.5 high. The front falls in and seals the doorway as the walker gets out.",
+     "only_in": [
+      "13a",
+      "13b",
+      "P12"
+     ]
+    },
+    {
+     "name": "Large boulder on the sand, 1",
+     "kind": "rock",
+     "shape": "box",
+     "centre": [
+      2.2,
+      -0.6,
+      6.5
+     ],
+     "size": [
+      2.6,
+      1.2,
+      1.6
+     ],
+     "turn_y_deg": 20,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "Inventory: 2 boulders 2 to 3 long on open sand (the retired 13). Placed in the court CHOSEN, because the layout keeps the P02 canyon.",
+     "only_in": [
+      "13a",
+      "13b",
+      "P12"
+     ]
+    },
+    {
+     "name": "Large boulder on the sand, 2",
+     "kind": "rock",
+     "shape": "box",
+     "centre": [
+      2.6,
+      -0.8,
+      9.0
+     ],
+     "size": [
+      2.0,
+      0.8,
+      1.2
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "",
+     "only_in": [
+      "13a",
+      "13b",
+      "P12"
+     ]
+    },
+    {
+     "name": "Camp lamp, seen far off",
+     "kind": "prop",
+     "shape": "box",
+     "centre": [
+      24.36,
+      -0.325,
+      52.154
+     ],
+     "size": [
+      0.12,
+      0.25,
+      0.12
+     ],
+     "turn_y_deg": 0,
+     "moves": false,
+     "basis": "CHOSEN",
+     "note": "The oil lamp on the camp map table, still burning; the last thing looked at, from the canyon mouth (ruled).",
+     "only_in": [
+      "13a",
+      "13b",
+      "P12"
+     ]
+    }
+   ],
+   "openings": [],
+   "path": [
+    {
+     "p": [
+      -1.312,
+      -3.0,
+      -111.125
+     ],
+     "stop_s": 0,
+     "note": "Mask in hand. Run."
+    },
+    {
+     "p": [
+      -1.312,
+      -3.0,
+      -108.438
+     ],
+     "stop_s": 0,
+     "note": ""
+    },
+    {
+     "p": [
+      0.0,
+      -3.5,
+      -107.375
+     ],
+     "stop_s": 0,
+     "note": "Down the steps."
+    },
+    {
+     "p": [
+      0.0,
+      -3.5,
+      -104.5
+     ],
+     "stop_s": 0,
+     "note": "Out of the burial chamber."
+    },
+    {
+     "p": [
+      0.0,
+      -3.5,
+      -99.5
+     ],
+     "stop_s": 0,
+     "note": "Kings topple across the aisle (P12)."
+    },
+    {
+     "p": [
+      -1.2,
+      -3.5,
+      -96.0
+     ],
+     "stop_s": 0,
+     "note": "Round the fallen king's head."
+    },
+    {
+     "p": [
+      0.0,
+      -3.5,
+      -92.0
+     ],
+     "stop_s": 0,
+     "note": ""
+    },
+    {
+     "p": [
+      0.0,
+      -3.5,
+      -72.5
+     ],
+     "stop_s": 0,
+     "note": "Length of the gallery."
+    },
+    {
+     "p": [
+      0.0,
+      -3.5,
+      -71.0
+     ],
+     "stop_s": 0,
+     "note": "Key room door."
+    },
+    {
+     "p": [
+      0.0,
+      -3.5,
+      -69.5
+     ],
+     "stop_s": 0,
+     "note": ""
+    },
+    {
+     "p": [
+      0.0,
+      -3.5,
+      -66.0
+     ],
+     "stop_s": 0,
+     "note": "Through the key room."
+    },
+    {
+     "p": [
+      0.0,
+      -3.5,
+      -63.5
+     ],
+     "stop_s": 0,
+     "note": "Onto the bridge; it breaks apart behind the walker and the blades fall."
+    },
+    {
+     "p": [
+      0.0,
+      -3.5,
+      -56.0
+     ],
+     "stop_s": 0,
+     "note": "Near ledge."
+    },
+    {
+     "p": [
+      0.0,
+      -3.5,
+      -53.0
+     ],
+     "stop_s": 0,
+     "note": "Into the hall of pillars; columns come down."
+    },
+    {
+     "p": [
+      0.0,
+      -3.5,
+      -28.0
+     ],
+     "stop_s": 0,
+     "note": "Foot of the ramp; sand pours down against the walker."
+    },
+    {
+     "p": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "stop_s": 0,
+     "note": "Top of the ramp, the doorway."
+    },
+    {
+     "p": [
+      0.0,
+      -0.1,
+      1.1
+     ],
+     "stop_s": 0,
+     "note": "Out, as the front falls in and seals itself."
+    },
+    {
+     "p": [
+      0.0,
+      -1.2,
+      7.0
+     ],
+     "stop_s": 0,
+     "note": "Down the drift."
+    },
+    {
+     "p": [
+      0.043,
+      -1.2,
+      16.882
+     ],
+     "stop_s": 4,
+     "note": "Turn and look back: the front falls in and seals itself (camera 13a). 4 s CHOSEN."
+    },
+    {
+     "p": [
+      0.0,
+      -1.2,
+      22.0
+     ],
+     "stop_s": 0,
+     "note": "Round the bend."
+    },
+    {
+     "p": [
+      4.589,
+      -1.2,
+      28.553
+     ],
+     "stop_s": 6,
+     "note": "At the canyon mouth: look out over the open sand to the camp lamp under the stars, the mask in hand (camera 13b). 6 s CHOSEN. End."
+    }
+   ],
+   "fires": [],
+   "cameras": [
+    {
+     "picture": "P12",
+     "p": [
+      0.023,
+      -1.479,
+      -105.392
+     ],
+     "look_at": [
+      -0.052,
+      -1.542,
+      -95.393
+     ],
+     "vfov_deg": 57.59,
+     "fit": "FAIL at the end wall; near pillars and kings pass. Measured on 2 landmarks: mean error 16 px (0.6 percent of picture width), worst 22 px (0.8 percent). Checked, not used in the solve, 4 more: worst 146 px (5.4 percent). Not solved: this is the P08 camera turned round and placed at the burial end of the gallery, looking back along the run. Lines up: the pillar rows, the nearest plinths and kings, the fallen king and the falling king (drawn from P12). Does not line up: the end wall. P12 shows it about 13 m from the camera with a doorway 1.5 wide and 2.5 high in the middle; the layout has it 35 m away with the key room door 1.0 x 2.0, so the grey doorway is about a third of the picture's size. The camera stands 0.4 m inside the burial chamber doorway, which is where the reused P08 view puts it. The two kings in view in P12 are King 1 and King 7, which P08 has at the key-room end."
+    },
+    {
+     "picture": "13a",
+     "p": [
+      0.052,
+      0.45,
+      16.984
+     ],
+     "look_at": [
+      -0.108,
+      0.571,
+      6.986
+     ],
+     "vfov_deg": 32.45,
+     "fit": "PASS. Solved by least squares on 7 landmarks: mean error 18 px (0.7 percent of picture width), worst 60 px (2.2 percent). SR4 13a Front Falls Take 2 (2752x1536; its pixels are brought to the 2720 frame). The 02 view at night with the front fallen: the camera solves 0.10 m from the P02 camera, in the canyon's straight leg 7.0 m back from the court, eye 1.65, field of view 32.4 degrees (P02: 32.7). Lines up: the recess, both seated figures, the canyon walls either side. The door slab of 02 is under fallen blocks and poured sand here, so it is not a landmark. Not built as boxes: the broken lintel, the cracks, the split right figure and the sand pour; the grey view has the boulder heap at the door only."
+    },
+    {
+     "picture": "13b",
+     "p": [
+      1.147,
+      0.45,
+      23.638
+     ],
+     "look_at": [
+      7.055,
+      0.545,
+      31.706
+     ],
+     "vfov_deg": 23.21,
+     "fit": "PART: PASS on the canyon mouth, the horizon and the size of the camp; FAIL on where the camp's things stand (the reverse of 01's order). Solved by least squares on 3 landmarks: mean error 1 px (0.0 percent of picture width), worst 2 px (0.1 percent). Checked, not used in the solve, 4 more: worst 584 px (21.5 percent). SR4 13b Last View Take 3 (2752x1536; its pixels are brought to the 2720 frame). The camera stands on the centre line of the bent leg at eye height 1.65, looking straight out of the mouth. Its direction and field of view come from the mouth's two rock edges and the horizon; how far in it stands comes from the size of the tent (2.4 high reads 276 px). It solves 6.0 m inside the mouth with a 23.2 degree view, pitched +0.5 degrees: a long-lens view. Standing in the mouth itself with a 50 degree view the layout's tent would be 146 px high against the picture's 276, so 13b reads the camp at about 14 m from the mouth where the layout has it 27 m (ruled: about 30). The camp from the mouth, layout against picture. The picture has, left to right: the tent (its closed end wall and one long side toward the walker), a stack of crates and two cans at the tent's right, the map table with the lamp, then an open crate to the right of the table and nearer the walker. The layout, which 01 fixes, has from the mouth, left to right: the lamp, the map table, the open crate, the tent; at x the tent 1791 px (picture 1087), the map table 1221 px (picture 1700), the lamp 1169 px (picture 1753), the open crate 1476 px (picture 1888); distances out from the mouth: the tent 27 m, the map table 31 m, the lamp 31 m, the open crate 31 m. So the left to right order is the reverse of the picture's: 13b is the camp of 01 seen from the 01 side, not from the cliff side, and the open crate, which 01 has on the far side of the table from the cliff, stands on the near side in 13b. 01 and 13b cannot both sit on one camp; 01 wins (ruled). What does agree from the mouth: the tent shows its closed back wall and one side (its door faces away from the cliff, as 01 has it), and the lamp is on the table. The path's last stop stays at the mouth, as ruled."
+    }
+   ],
+   "changes": [
+    {
+     "area": "8",
+     "what": "Floor shudders; sand pours through every seam; cracks run up the gold walls. Starts when the mask is lifted. Not pictured."
+    },
+    {
+     "area": "7",
+     "what": "Kings topple across the aisle (P12: one lying across it, one falling at 45 degrees); five or more sand streams fall the full 6.5 and build cones; about five ceiling chunks 0.6 to 1.0 across fall; pillars crack and shed their surface."
+    },
+    {
+     "area": "6",
+     "what": "The outline says nothing. CHOSEN: both doors stand open and the ceiling slab stays jammed, so the way back is clear."
+    },
+    {
+     "area": "5",
+     "what": "The bridge breaks apart behind the walker; the four blades fall into the shaft. Not pictured."
+    },
+    {
+     "area": "4",
+     "what": "Columns come down. Not pictured. Which columns, and where they land, is not determined; the aisle must stay passable."
+    },
+    {
+     "area": "3",
+     "what": "Sand pours down the ramp against the walker, who climbs 3.5 m over 28 m. Not pictured."
+    },
+    {
+     "area": "2",
+     "what": "The tomb front falls in and seals the doorway as the walker gets out: a heap of boulders 6 wide, 2.5 high where the door was, sand still pouring down the face. Night, stars, the camp lamp far off."
+    }
+   ],
+   "unit": "escape",
+   "floor_level": -3.5,
+   "floor_note": "Runs from -3.5 in the tomb up the ramp to 0, then down the drift to -1.2 outside.",
+   "doors": []
+  }
+ ],
+ "choices": [
+  {
+   "what": "The ending view: the retired 13 shows the fallen front on an open cliff with dunes beside it and the camp lamp across open sand; P02 shows the front at the end of a slot canyon. The layout cannot hold both.",
+   "options": [
+    "Keep the slot canyon and the closed court (the layout as drawn); the last view is taken in the court and the lamp is seen down the straight canyon; the retired 13 is remade or dropped as a target",
+    "Open one side of the court to the dunes so the retired 13 can be matched; P02's closed canyon court is then changed",
+    "Keep both pictures as look targets only and accept that the retired 13 never matches"
+   ],
+   "recommended": "Keep the slot canyon and the closed court",
+   "why": "The outline has a narrow slot canyon that opens onto the tomb front, and P02 is the walk-in view the walker sees first. This changes a place, so it is Brandon's.",
+   "for": "ruled by the manager",
+   "ruled": "Keep the slot canyon and the closed court; 13 is being remade and the layout does not bend to it. The last view of the walk is from the canyon mouth out over open sand to the camp lamp. Cameras 13a and 13b added, with no picture."
+  },
+  {
+   "what": "Burial chamber scale: with the sarcophagus 1.2 wide (from the mask in P11) the chamber in P10 is 5 wide and 6 long, and the sarcophagus front reads only about 0.6 high. The outline calls for a great sarcophagus and a chamber that blazes.",
+   "options": [
+    "Small chamber, 5 x 6 x 3.5, sarcophagus 1.2 x 2.2 x 0.8 with lid (the layout as drawn)",
+    "Scale the chamber by 1.5: 7.5 x 9, sarcophagus 1.8 x 3.3 x 1.2",
+    "Scale by 2: 10 x 12, sarcophagus 2.4 wide; the mask is then twice life size or P11 no longer matches"
+   ],
+   "recommended": "Small chamber as drawn, until Brandon has seen it",
+   "why": "It is the only version that agrees with both P10 and P11. Changing it changes a room, so it is Brandon's.",
+   "for": "ruled by the manager",
+   "ruled": "Scale the chamber and everything in it by 1.25: about 6.25 wide by 7.5 long, ceiling 4.2, sarcophagus 1.5 x 2.75 x 1.0. The gold mask stays life size."
+  },
+  {
+   "what": "Where the scorpion fight happens: the outline has the scorpion come out from behind the last king, at the far end; P09 shows it at the key-room end, on the same view as P08.",
+   "options": [
+    "Far end, as the outline (rest place in the end bay, fight near z -96); P09 is a look target only",
+    "Near end, as P09"
+   ],
+   "recommended": "Far end, as the outline",
+   "why": "The reveal of gold faces down the hall comes first in the outline, then the scorpion. P09 reuses the P08 plate. If the fight moves, the story order changes: Brandon's if anything but the outline is wanted.",
+   "for": "ruled by the manager",
+   "ruled": "Accepted as recommended: the fight is at the far end, as the outline."
+  },
+  {
+   "what": "Where the scorpion waits: no king or plinth is big enough to hide a 3 m body behind (0.55 m between a plinth and the wall).",
+   "options": [
+    "In a dark end bay 2.2 deep past the last king on the left, lying along the end wall (as drawn)",
+    "In a side recess cut into the wall near the far end",
+    "It drops from a hole in the ceiling"
+   ],
+   "recommended": "Dark end bay, as drawn",
+   "why": "Simplest; keeps the room as pictured and the outline's words. A recess or a hole changes the room.",
+   "for": "ruled by the manager",
+   "ruled": "Accepted as recommended: the dark end bay, as drawn. 09 is a look target only."
+  },
+  {
+   "what": "Gallery size: Look Round 2 brief STATED about 7 wide, 9 high; inventory ESTIMATED 8.8 wide, 6.5 high, 32 long from P08.",
+   "options": [
+    "8.8 wide, 6.5 high, 34.3 long (as drawn)",
+    "7 wide, 9 high (the brief)"
+   ],
+   "recommended": "8.8 wide, 6.5 high, 34.3 long",
+   "why": "P08 is the accepted picture and its pillar rows are evenly spaced and solve cleanly at this size. Length 34.3 (not 32): eight kings a side 3.5 apart, a 5.2 m entry bay so the P08 camera stands inside the hall, and a 2.2 m end bay for the scorpion.",
+   "for": "ruled by the manager",
+   "ruled": "Accepted as recommended: 8.8 wide, 6.5 high, 34.3 long."
+  },
+  {
+   "what": "Number and order of kings: P08 shows four a side; the brief STATED at least eight a side; designs past the fourth are not determined.",
+   "options": [
+    "Eight a side, 3.5 apart; the eight designs each used twice, order past the fourth open",
+    "Four a side only, hall 19 long"
+   ],
+   "recommended": "Eight a side",
+   "why": "Keeps the brief and the long reveal. Which design stands where past the fourth is left for the plan.",
+   "for": "ruled by the manager",
+   "ruled": "Accepted as recommended: eight kings a side."
+  },
+  {
+   "what": "Blade bridge chamber width: inventory ESTIMATED 8; P06 reads 5 to 6 against the 1.2 door and the 1.6 bridge.",
+   "options": [
+    "5.5 (as drawn)",
+    "8 (inventory)"
+   ],
+   "recommended": "5.5",
+   "why": "At 8 the side walls sit far outside where P06 has them. 5.5 leaves 0.25 clear of the blades at the ends of a 3.5 swing.",
+   "for": "ruled by the manager",
+   "ruled": "Accepted as recommended: 5.5 wide."
+  },
+  {
+   "what": "Bridge chamber depths and heights no picture gives: near ledge depth, shaft depth, ceiling height.",
+   "options": [
+    "Near ledge 2.0, shaft 12 deep with black fog below about 4, ceiling 8 above the ledges (as drawn)",
+    "Shallower shaft, 6, with a visible floor"
+   ],
+   "recommended": "Near ledge 2.0, shaft 12, ceiling 8",
+   "why": "The briefs want the shaft to fall into black; 12 m with fog is enough and bounds the build. The chains need more than 6.",
+   "for": "ruled by the manager",
+   "ruled": "Accepted as recommended: near ledge 2.0, shaft 12, ceiling 8."
+  },
+  {
+   "what": "How the bridge swings into place (the outline: pull the chain to swing the bridge into place; no picture).",
+   "options": [
+    "Hinged at the far ledge, hanging down in the shaft, swings up a quarter turn (as drawn)",
+    "Turns on a pier in the middle of the shaft (needs a chamber at least 7.5 wide)",
+    "Hinged at the far wall like a drawbridge and lowered (would pass through the blades)"
+   ],
+   "recommended": "Hinged at the far ledge, swings up",
+   "why": "Works at any chamber width, does not cross the blades, and reads clearly from the near ledge.",
+   "for": "ruled by the manager",
+   "ruled": "Accepted as recommended: hinged at the far ledge, swings up a quarter turn."
+  },
+  {
+   "what": "The far door of the blade bridge: P06 shows a shut gilded door under a sun disc; the outline has the plain key room next.",
+   "options": [
+    "Plain doorway 1.2 x 2.2 with the key room's drop slab behind it (as drawn, as ruled)",
+    "Gilded door as P06"
+   ],
+   "recommended": "Plain doorway",
+   "why": "Already ruled: lay out as the outline has it.",
+   "for": "ruled by the manager",
+   "ruled": "The doorway stays open and plain inside, with the key room's drop slab behind it. The gilded surround, the sun disc above it and the two pillars are kept as 06 shows. Only the shut gilded leaves are not built: a settled difference."
+  },
+  {
+   "what": "Hall of pillars far door size: inventory 3.0 x 4.2 frame (read against a mirror); by the column rows in P04 the same door would be about 5.3 x 8.",
+   "options": [
+    "3.0 x 4.2 frame, 1.8 x 3.1 leaves (as drawn)",
+    "About 4 x 6, between the two readings",
+    "5.3 x 8, as P04's perspective has it"
+   ],
+   "recommended": "3.0 x 4.2 for now",
+   "why": "P04 is not consistent with itself, so no size matches both the mirrors and the columns. The other doors on the route are 1 to 2.2 wide. If the look of P04 matters more than the mirror puzzle's scale, take about 4 x 6.",
+   "for": "ruled by the manager",
+   "ruled": "Frame about 4.0 wide by 6.0 high."
+  },
+  {
+   "what": "How the hall's far door opens (the outline does not say; P04 shows two leaves).",
+   "options": [
+    "The leaves slide 0.9 sideways into the wall (as drawn)",
+    "The leaves swing inward",
+    "The leaves sink into the floor"
+   ],
+   "recommended": "Slide sideways",
+   "why": "Needs no clear floor on either side and cannot hit the walker or the near ledge beyond.",
+   "for": "ruled by the manager",
+   "ruled": "Accepted as recommended: two leaves slide apart into the wall, the slide lengthened to suit (1.4 each)."
+  },
+  {
+   "what": "Mirrors: the outline has three; P04 shows four.",
+   "options": [
+    "Four stands as P04: three that turn, and the big near-right one fixed where the sun shaft lands (as drawn)",
+    "Three only; one of P04's is removed",
+    "Four that all turn"
+   ],
+   "recommended": "Four stands, three turn",
+   "why": "Matches the picture and keeps the outline's three turns.",
+   "for": "ruled by the manager",
+   "ruled": "Accepted as recommended: four stands, three turn."
+  },
+  {
+   "what": "Oil troughs in the hall: the outline has a trough round the walls; P04 has two straight runs in front of the columns.",
+   "options": [
+    "Two straight runs in front of the columns, as P04 (as drawn), with a 1.4 gap in the right run at the treasury door",
+    "A run round the walls, as the outline"
+   ],
+   "recommended": "As P04, with the gap",
+   "why": "The picture is the accepted look. The gap is needed or the walker cannot reach the side room across burning oil.",
+   "for": "ruled by the manager",
+   "ruled": "Accepted as recommended: two straight runs as 04, with the gap at the treasury door."
+  },
+  {
+   "what": "Treasury door and room placement (no picture shows the door).",
+   "options": [
+    "In the hall's right wall between the second and third columns, the room running away from the hall, carved wall on the left as you enter (as drawn)",
+    "In the left wall, mirrored",
+    "In the near wall beside the ramp"
+   ],
+   "recommended": "Right wall, between columns 2 and 3",
+   "why": "Mid hall, so the side trip is short (about 21 m there and back) and the door is seen while turning the mirrors.",
+   "for": "ruled by the manager",
+   "ruled": "Accepted as recommended: right wall, between columns 2 and 3."
+  },
+  {
+   "what": "Entry ramp slope (the outline: a sloping corridor down; P03: reads level).",
+   "options": [
+    "3.5 down over 28, about 7 degrees, 1 in 8 (as drawn)",
+    "2.0 down, about 4 degrees",
+    "Level, with steps at the foot"
+   ],
+   "recommended": "3.5 down over 28",
+   "why": "Reads as a real descent in a headset, is comfortable to walk and to run up, and puts every room 3.5 below the threshold.",
+   "for": "ruled by the manager",
+   "ruled": "Accepted as recommended: 3.5 down over 28."
+  },
+  {
+   "what": "Entry ramp section: inventory 4.5 wide (4 to 5.3) and 4.2 high; P03 reads 4.0 to 4.5 wide and 3.1 to 3.6 high.",
+   "options": [
+    "4.5 x 4.2 (as drawn)",
+    "4.5 x 3.5"
+   ],
+   "recommended": "4.5 x 4.2, as drawn",
+   "why": "At 4.2 the left ceiling line of P03 fits (60 px) and the right one misses by 300 px; the picture's two ceiling lines do not agree with each other, so no one height fits both. 3.5 would be nearer the right line and lose the left.",
+   "for": "ruled by the manager",
+   "ruled": "Accepted as recommended: 4.5 x 4.2."
+  },
+  {
+   "what": "Slot canyon: length UNKNOWN; straight or bent.",
+   "options": [
+    "Straight, 12 long, 2.5 wide (as drawn)",
+    "Straight, 20 long",
+    "With a bend, so the front is a reveal"
+   ],
+   "recommended": "Straight, 12 long",
+   "why": "Short keeps the walk in nearer the outline's rough 100 m (it is about 146 m on the centre line as drawn). Straight lets the camp lamp be seen from the court at the end. A bend would make a better first reveal but hides the lamp.",
+   "for": "ruled by the manager",
+   "ruled": "About 20 long, 2.5 wide, walls over 15, one bend of about 35 degrees about 8 m in from the mouth so the front cannot be seen from the camp; the last 12 m run straight onto the court, as 02 has it. (Ruled 30 degrees at the second pass; made 35 at the third, on the helper's advice, for the sight line.)"
+  },
+  {
+   "what": "Outside levels: where the sand stands at the door, and the buried part of the slab.",
+   "options": [
+    "Sand at the door is the threshold level; the court and canyon lie 1.2 lower; the drift ramps up to the door (as drawn)",
+    "Threshold below the sand, with steps down inside the door"
+   ],
+   "recommended": "As drawn",
+   "why": "Simplest, and it matches P02: the left figure's feet read about 1.1 below the sand at the door.",
+   "for": "ruled by the manager",
+   "ruled": "Accepted as drawn."
+  },
+  {
+   "what": "Key room: where its doors and its middle sit. No picture shows the way in; P07 has the far door 0.6 right of the room's middle. P07's heights also disagree with the inventory (far door reads 1.65 high against 2.0, the far wall torch 1.1 up against 1.9).",
+   "options": [
+    "Both doors on the route's centre line and the room set 0.6 to the walker's left, inventory heights kept (as drawn)",
+    "Room centred on the route with the far door 0.6 to the right; the gallery door is then 0.6 off the gallery's centre line",
+    "Room and both doors centred; P07 then misses by about 0.6 m"
+   ],
+   "recommended": "As drawn",
+   "why": "Keeps one straight line from the bridge to the burial chamber, and keeps P07's off-centre door.",
+   "for": "ruled by the manager",
+   "ruled": "Accepted as recommended."
+  },
+  {
+   "what": "How far the camp is from the cliff: the inventory has the camp 15 long, at the canyon mouth; through the P01 camera the cliff reads farther off: about 30 m by the width of the gap (if the gap is 2.5 wide) and about 90 m by where the foot of the cliff meets the sand (a rough reading, 25 px under the horizon).",
+   "options": [
+    "Camp at the canyon mouth (as drawn): the walk to the canyon is about 14 m",
+    "Camp out on open sand, 30 to 90 m from the cliff, as P01 reads; adds 15 to 75 m of walking (12 to 58 s)"
+   ],
+   "recommended": "Camp at the canyon mouth",
+   "why": "Keeps the walk short for a 3 minute film; P01's camp pieces still line up. P01 then fails only at the cliff.",
+   "for": "ruled by the manager",
+   "ruled": "The camp moves out onto open sand, about 30 m from the canyon mouth (from the width of the gap in 01). Camera 01 re-solved."
+  },
+  {
+   "what": "Burial chamber floor: the P10 camera solves 2.7 above the floor from the gallery's end bay. Either P10 is a raised view, or the chamber floor is about a metre below the gallery floor with steps down.",
+   "options": [
+    "One floor level, P10 taken as a raised view (as drawn)",
+    "Chamber floor sunk about 1 m, steps down inside the doorway"
+   ],
+   "recommended": "One floor level",
+   "why": "The outline and the inventory have no steps down. A sunk floor changes the room, so it is Brandon's if you want it.",
+   "for": "ruled by the manager",
+   "ruled": "One floor level. 10 is a raised view: a target for the room, not for eye height."
+  },
+  {
+   "what": "Length of the way in: the outline says roughly 100 m. As drawn the centre line from the camp to the sarcophagus is about 146 m and the walked path with every torch, the treasury and the gallery zigzag is about 205 m.",
+   "options": [
+    "As drawn",
+    "Shorten: gallery to 6 kings a side (minus 7 m), ramp to 20 m (minus 8 m, steeper at 10 degrees), canyon to 8 m (minus 4 m)"
+   ],
+   "recommended": "As drawn",
+   "why": "Each length comes from a picture or the brief (8 kings a side at the 3.5 spacing P08 shows; a ramp gentle enough to walk in a headset). The film is cut, so it does not need the full walk.",
+   "for": "ruled by the manager",
+   "ruled": "Accepted as drawn, and longer after the canyon and camp rulings. A longer route is never a fault; nothing is shortened to fit the film."
+  },
+  {
+   "what": "Burial chamber details: sarcophagus height (inventory 1.2, P10 about 0.6 with lid), length (not shown), ceiling (inventory 3.5, P10 reads 2.4 at the star band).",
+   "options": [
+    "Box 0.6 plus lid 0.2, 2.2 long, ceiling 3.5 (as drawn)",
+    "Box 1.2 plus lid 0.25, 2.6 long (inventory)",
+    "Ceiling 2.5"
+   ],
+   "recommended": "As drawn",
+   "why": "0.8 with the lid lines up with P10 and is a good height to push a lid from the platform. The ceiling stays at 3.5 because smoke hides it and 2.5 is low for a room that must blaze.",
+   "for": "ruled by the manager",
+   "ruled": "Box 0.75 and lid 0.25 (1.0 in all), about 1.5 wide by 2.75 long, on the raised stepped floor as 10 shows, foot toward the door. Ceiling 4.2."
+  },
+  {
+   "what": "Fires the outline is silent on, marked lit by the walker as ruled: the two fire bowls on the far ledge of the blade bridge; the two wall torches in the key room; the short troughs in the burial chamber (taken as part of its oil channel).",
+   "options": [
+    "All lit by the walker (as marked)",
+    "Bowls at the bridge burning on arrival; the rest lit by the walker"
+   ],
+   "recommended": "Bowls at the bridge burning on arrival; the rest lit by the walker",
+   "why": "The bowls stand on the far ledge: the walker cannot reach them until the bridge is crossed, so as marked the crossing happens by torchlight alone and P06's lit look is only seen looking back.",
+   "for": "ruled by the manager",
+   "ruled": "No fire inside the tomb burns before the walker lights it. Blade bridge: a stone oil gutter along the left wall at ledge height, from a small oil basin on the near ledge to the far ledge, joined to the two fire bowls (not pictured, the manager's call). Key room torches and burial troughs: lit by the walker."
+  },
+  {
+   "what": "The brazier on the ramp: the outline's route has the walker light the torch at it; the outline's light section lists braziers among things the walker lights.",
+   "options": [
+    "Burning on arrival (as marked)",
+    "Unlit; the walker needs another first flame"
+   ],
+   "recommended": "Burning on arrival",
+   "why": "It is the walker's only source of fire. The camp lamp is the only other flame before it.",
+   "for": "ruled by the manager",
+   "ruled": "The brazier is unlit on arrival and lit by the walker. The walker's torch is lit at the oil lamp on the camp map table."
+  },
+  {
+   "what": "Gallery torches: P08 shows one on each pillar; lighting all 16 by hand means crossing the aisle 16 times.",
+   "options": [
+    "One on every pillar after the first, 16 in all; the walker lights one per bay on alternate sides, 8 stops, and the one opposite catches with it (as drawn in the path)",
+    "The walker lights all 16",
+    "Torches on one side only"
+   ],
+   "recommended": "8 stops, the opposite torch catches with it",
+   "why": "Keeps the gold faces coming out of the dark on both sides at walking pace.",
+   "for": "ruled by the manager",
+   "ruled": "Sixteen torches, one on each pillar after the first, all lit by the walker's touch; none catches by itself. The planned path keeps eight stops on alternate sides; the other eight may be lit, not on the planned path."
+  },
+  {
+   "what": "Stop times: every stop_s in the path is my estimate, not a measurement.",
+   "options": [
+    "Keep as planning numbers until a play test",
+    "Have Brandon set them"
+   ],
+   "recommended": "Keep as planning numbers",
+   "why": "They only size the totals; the film cuts between moments.",
+   "for": "ruled by the manager",
+   "ruled": "Accepted as recommended: planning numbers until a play test."
+  },
+  {
+   "what": "Key room in the escape: the outline's run names areas 7, 5, 4 and 3 and is silent on the key room.",
+   "options": [
+    "Both doors stand open and the slab stays jammed (as listed)",
+    "A second, shorter ceiling scare on the way out"
+   ],
+   "recommended": "Doors open, slab jammed",
+   "why": "A second trap would be new story: Brandon's if wanted.",
+   "for": "ruled by the manager",
+   "ruled": "Accepted as recommended: both doors stand open and the slab stays jammed."
+  }
+ ],
+ "could_not_determine": [
+  "Camp: how far it is from the cliff. P01 reads the cliff 30 to 90 m off; ruled: the camp's middle about 30 m from the canyon mouth.",
+  "Canyon: no picture shows it end to end. Ruled: about 20 m, one bend of about 35 degrees 8 m in from the mouth. Which way it bends is CHOSEN (toward the walker's left going in).",
+  "Tomb front: how much of the door slab is under the drift.",
+  "Ramp: the slope (P03 reads level; proposed 3.5 down over 28, 7.1 degrees) and the ceiling height (P03 reads 3.1 to 3.6; the inventory's 4.2 is drawn; the left ceiling edge fits and the right one does not).",
+  "Hall of pillars: the true size of the far door. Two readings of P04 disagree (3.0 x 4.2 against a mirror, about 5.3 x 8 against the column rows). Ruled: about 4.0 x 6.0.",
+  "Treasury: where its door is and how deep the room is. P05 was solved from one wall only.",
+  "Blade bridge: near ledge depth, shaft depth, ceiling height, how the bridge swings into place, blade pivot height. No picture gives them. Proposed in choices.",
+  "Key room: where the way in is; heights (P07 reads the far door 1.65 high and the far torch 1.1 up; the inventory's 2.0 and 1.9 are drawn); the gear recess reads lower and longer in P07 than in the inventory.",
+  "Gallery of kings: its far end is black in P08, so its length, the end wall, kings 5 to 8 and where the scorpion waits are proposals. P09 and P12 reuse the P08 view, so they give no second measurement of the hall.",
+  "Burial chamber: whether its floor is level with the gallery (P10 looks down from 2.7 above the floor); where the platform's front step and the short troughs are (P10 puts them 2 m deeper than the inventory's platform allows); the sarcophagus length; how far the lid is pushed (P11 about 0.9, inventory 0.6); the ceiling height.",
+  "Escape: which kings fall (drawn: left 7 lying, right 6 falling), where sand cones and ceiling chunks land beyond what P12 shows.",
+  "Stop times: all are estimates.",
+  "Left for the plan, as the brief says, and not settled here: what a dart does, how the pry bar comes back, whether the disc stays in the door, how messages look."
+ ],
+ "differences": [
+  "Look pick R2 1B (PASS on the pillar rows and the plinths, PART at the height of the nearest king): look target only for the height of the kings in the frame (the nearest crown is just over the mark) and where the scorpion stands.",
+  "01 (PASS for the camp and the gap, PART at the cliff tops): look target only for the height of the cliff behind the camp (the grey cliff tops are out of frame).",
+  "03 (PASS on the floor, the stone and the brazier, FAIL on the right ceiling edge): look target only for the right ceiling edge of the ramp, and the slope (03 reads level; the ramp drops 3.5 over 28).",
+  "04 (PASS on the hall, PART at the far door): look target only for the size of the far door (built 4.0 x 6.0; 04 reads about 5.3 x 8 by the column rows).",
+  "07 (PASS on the floor plan, FAIL on heights): look target only for the heights in the key room (the far door reads 1.65 high against 2.0 built, the far torch 1.1 up against 1.9).",
+  "09 (passes as a picture): look target only for where the scorpion stands (09 has it at the key room end; the fight is at the far end, as the outline).",
+  "10 (PASS on the back wall, the box and the doorway, PART on the troughs and the front step): look target only for the eye height (a raised view, about 3 above the floor), the short troughs and the front step.",
+  "11 (FAIL on the lid and the fire; the mask and the box rim line up (three lines only)): look target only for the lid's push and the fire beside the box.",
+  "12 (FAIL at the end wall; near pillars and kings pass): look target only for the end wall of the gallery (12 shows it much nearer than the gallery's length allows).",
+  "13a (passes as a picture): look target only for the broken lintel, the cracks, the split figure and the sand pour, which are not built as boxes.",
+  "13b (part): look target only for where the camp's things stand and how near the camp looks. 13b has the tent, the table with the lamp and the open crate from left to right, and the camp about half as far off; from the mouth the layout has them in the reverse order, as 01 fixes, with the camp 30 m out. 01 wins.",
+  "06, the gilded leaves: look target only for the shut gilded door leaves; the doorway is built open and plain inside the gilded surround, under the sun disc, between the two pillars.",
+  "10, the 1.25 scale: look target only for the room's proportions against its doorway; the chamber is built 1.25 times the size 10 reads (6.25 x 7.5 against 5 x 6, sarcophagus 1.0 high against about 0.6 to 0.8) while the doorway stays 2.2 wide, and the ceiling is 4.2. The camera that lines 10 up now stands 3.1 above the floor (2.7 before the scale).",
+  "11, the 1.25 scale: look target only for the mask against the box; the box is built 1.5 wide and the mask stays life size, so the mask fills less of the box than 11 shows."
+ ],
+ "retired": [
+  "13 (SR2 13 Escape Outside B): retired at the third pass. It showed the fallen front on an open cliff with dunes beside it; the layout keeps the slot canyon and the closed court. Its camera and match sheet are dropped; 13a (the front falls: the 02 view at night) and 13b (the last view, from the canyon mouth to the camp) take its place."
+ ],
+ "sight_line": {
+  "bend_deg": 35,
+  "from_the_tomb_front_m_inside_the_mouth": 2.58,
+  "from_the_court_end_of_the_straight_m_inside_the_mouth": 2.03,
+  "note": "MEASURED by casting rays in plan through the cliff blocks of this file: the farthest point of the bent leg that any straight line from the carved front (the recess, 4.4 wide) reaches, and the same from the court end of the straight leg. A walker nearer the mouth than this cannot see the front; from the camp nothing of it shows."
+ },
+ "totals_note": "Running speed for the escape: 2.6 m/s (twice the walk of 1.3)."
+}

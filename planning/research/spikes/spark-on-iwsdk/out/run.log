@@ -1,0 +1,20 @@
+flat 104 s {"info":{"threeRevision":"185","sceneIsThreeScene":true,"cameraIsThreeCamera":true,"gl":{"version":"WebGL 2.0 (OpenGL ES 3.0 Chromium)","renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","antialias":true,"samples":4,"drawingBuffer":[960,540],"multiviewExt":true},"pixelRatio":1,"toneMapping":0,"numSplats":500000,"loadMs":630.5,"xrObject":true,"cameraParent":"Group","sceneChildren":["Group","LevelRoot","Mesh","AmbientLight","DirectionalLight"]},"still":{"ms":20878.10000000149,"framesWaited":8,"settled":true,"activeSplats":500000,"presenting":false,"xrViews":1,"viewports":null,"cameraPos":[0,0,0],"cameraDir":[0,0,-1],"fov":60,"aspect":1.7777777777777777,"splatQuat":[1,0,0,0],"calls":2,"triangles":1000012,"drawingBuffer":[960,540],"errors":[]},"secondStillMs":15832,"wallMs":38049,"file":{"png":"out/IWSDK Flat.png","jpg":"out/Desert and Swamp - Spark On IWSDK Test IWSDK Flat - 960x540.jpg","width":960,"height":540},"logs":[],"quiet":{"waitedMs":60611,"busy":true},"when":"2026-12-02T05:08:36.738Z"}
+ref 74 s {"info":{"glInfo":{"version":"WebGL 2.0 (OpenGL ES 3.0 Chromium)","vendor":"Google Inc. (Google)","renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","maxTextureSize":8192,"drawingBuffer":[960,540]},"numSplats":500000,"loadMs":677.2999999970198,"hasLod":false},"threeRevision":"187","frame":{"totalMs":11654.39999999851,"sortMs":224.19999999552965,"renderCallMs":42.600000001490116,"readbackMs":11387.60000000149,"extraWaitLoops":0,"activeSplats":500000,"sorting":false,"sortDirty":false,"lodDirty":false},"wallMs":12757,"file":{"png":"out/Plain Three 187.png","jpg":"out/Desert and Swamp - Spark On IWSDK Test Plain Three 187 - 960x540.jpg","width":960,"height":540},"logs":["error: Failed to load resource: the server responded with a status of 404 (Not Found)"],"quiet":{"waitedMs":60555,"busy":true},"when":"2026-12-02T05:09:50.470Z"}
+diffs {
+ "flat_vs_plain": {
+  "pixels": 518400,
+  "identicalFraction": 0.9301736111111111,
+  "meanAbsDiff": 0.11247492283950618,
+  "maxDiff": 121,
+  "fractionOver8": 0.0004861111111111111,
+  "fractionOver32": 0.00017554012345679014
+ },
+ "flat_vs_plain_left_half_no_box": {
+  "pixels": 259200,
+  "identicalFraction": 0.9359645061728395,
+  "meanAbsDiff": 0.06647376543209876,
+  "maxDiff": 4,
+  "fractionOver8": 0,
+  "fractionOver32": 0
+ }
+}

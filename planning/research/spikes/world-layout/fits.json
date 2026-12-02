@@ -1,0 +1,937 @@
+{
+ "P01": {
+  "verdict": "PASS for the camp and the gap, PART at the cliff tops",
+  "mean_px": 12.31546474595472,
+  "worst_px": 12.367276077498431,
+  "check_worst_px": 51.35754061692343,
+  "n_fit": 2,
+  "n_chk": 5,
+  "landmarks": [
+   {
+    "name": "canyon gap, centre line",
+    "used": "ln",
+    "error_px": 12.3
+   },
+   {
+    "name": "horizon (far ground straight ahead)",
+    "used": "pt",
+    "error_px": 12.4
+   },
+   {
+    "name": "tent ridge at the door (2.4 above the sand)",
+    "used": "chk",
+    "error_px": 44.8
+   },
+   {
+    "name": "table top centre (0.75 above the middle of its feet)",
+    "used": "chk",
+    "error_px": 14.7
+   },
+   {
+    "name": "foot of the cliff at the gap",
+    "used": "chk",
+    "error_px": 42.5
+   },
+   {
+    "name": "canyon gap, left edge at its base",
+    "used": "chk",
+    "error_px": 48.1
+   },
+   {
+    "name": "canyon gap, right edge at its base",
+    "used": "chk",
+    "error_px": 51.4
+   }
+  ],
+  "area": "1"
+ },
+ "P02": {
+  "verdict": "PASS",
+  "mean_px": 12.42601438103472,
+  "worst_px": 66.84943836014504,
+  "check_worst_px": null,
+  "n_fit": 12,
+  "n_chk": 0,
+  "landmarks": [
+   {
+    "name": "door slab, top-left",
+    "used": "pt",
+    "error_px": 9.0
+   },
+   {
+    "name": "door slab, top-right",
+    "used": "pt",
+    "error_px": 10.7
+   },
+   {
+    "name": "door slab at the sand, left",
+    "used": "pt",
+    "error_px": 9.1
+   },
+   {
+    "name": "door slab at the sand, right",
+    "used": "pt",
+    "error_px": 10.0
+   },
+   {
+    "name": "socket ring centre",
+    "used": "pt",
+    "error_px": 5.2
+   },
+   {
+    "name": "recess, top-left corner",
+    "used": "pt",
+    "error_px": 17.5
+   },
+   {
+    "name": "recess, top-right corner",
+    "used": "pt",
+    "error_px": 5.2
+   },
+   {
+    "name": "left figure, top of the rays",
+    "used": "pt",
+    "error_px": 7.9
+   },
+   {
+    "name": "right figure, top of the rays",
+    "used": "pt",
+    "error_px": 5.7
+   },
+   {
+    "name": "left figure, feet on the sand",
+    "used": "pt",
+    "error_px": 66.8
+   },
+   {
+    "name": "canyon mouth, left wall edge",
+    "used": "ln",
+    "error_px": 1.2
+   },
+   {
+    "name": "canyon mouth, right wall edge",
+    "used": "ln",
+    "error_px": 0.7
+   }
+  ],
+  "area": "2"
+ },
+ "P05": {
+  "verdict": "PASS, with the depth of the room unchecked",
+  "mean_px": 1.9961872341208705e-13,
+  "worst_px": 3.7551718417543136e-13,
+  "check_worst_px": 45.09849714626197,
+  "n_fit": 4,
+  "n_chk": 1,
+  "landmarks": [
+   {
+    "name": "carved wall, floor line (near)",
+    "used": "ln",
+    "error_px": 0.0
+   },
+   {
+    "name": "carved wall, floor line (far)",
+    "used": "ln",
+    "error_px": 0.0
+   },
+   {
+    "name": "carved wall, top line (near)",
+    "used": "ln",
+    "error_px": 0.0
+   },
+   {
+    "name": "carved wall, top line (far)",
+    "used": "ln",
+    "error_px": 0.0
+   },
+   {
+    "name": "wheel centre (on the carved wall, 0.5 up)",
+    "used": "chk",
+    "error_px": 45.1
+   }
+  ],
+  "area": "4a"
+ },
+ "P03": {
+  "verdict": "PASS on the floor, the stone and the brazier, FAIL on the right ceiling edge",
+  "mean_px": 31.931048703695737,
+  "worst_px": 58.71919393818352,
+  "check_worst_px": 299.57564275047235,
+  "n_fit": 9,
+  "n_chk": 2,
+  "landmarks": [
+   {
+    "name": "raised stone, near-left",
+    "used": "pt",
+    "error_px": 32.1
+   },
+   {
+    "name": "raised stone, near-right",
+    "used": "pt",
+    "error_px": 44.4
+   },
+   {
+    "name": "raised stone, far-left",
+    "used": "pt",
+    "error_px": 21.0
+   },
+   {
+    "name": "raised stone, far-right",
+    "used": "pt",
+    "error_px": 10.5
+   },
+   {
+    "name": "brazier bowl",
+    "used": "pt",
+    "error_px": 38.3
+   },
+   {
+    "name": "brazier feet",
+    "used": "pt",
+    "error_px": 28.9
+   },
+   {
+    "name": "vanishing point of the corridor",
+    "used": "pt",
+    "error_px": 35.1
+   },
+   {
+    "name": "left floor edge",
+    "used": "ln",
+    "error_px": 18.2
+   },
+   {
+    "name": "right floor edge",
+    "used": "ln",
+    "error_px": 58.7
+   },
+   {
+    "name": "left ceiling edge",
+    "used": "chk",
+    "error_px": 59.7
+   },
+   {
+    "name": "right ceiling edge",
+    "used": "chk",
+    "error_px": 299.6
+   }
+  ],
+  "area": "3"
+ },
+ "P04": {
+  "verdict": "PASS on the hall, PART at the far door",
+  "mean_px": 5.129820000493484,
+  "worst_px": 15.139244501209328,
+  "check_worst_px": 197.91427418473825,
+  "n_fit": 10,
+  "n_chk": 5,
+  "landmarks": [
+   {
+    "name": "column left 2, foot",
+    "used": "pt",
+    "error_px": 1.4
+   },
+   {
+    "name": "column left 3, foot",
+    "used": "pt",
+    "error_px": 0.5
+   },
+   {
+    "name": "column left 4, foot",
+    "used": "pt",
+    "error_px": 15.1
+   },
+   {
+    "name": "column right 2, foot",
+    "used": "pt",
+    "error_px": 3.7
+   },
+   {
+    "name": "column right 3, foot",
+    "used": "pt",
+    "error_px": 0.3
+   },
+   {
+    "name": "column right 4, foot",
+    "used": "pt",
+    "error_px": 9.6
+   },
+   {
+    "name": "column left 4, capital top",
+    "used": "pt",
+    "error_px": 14.5
+   },
+   {
+    "name": "column left 1, inner edge",
+    "used": "ln",
+    "error_px": 0.2
+   },
+   {
+    "name": "column right 1, inner edge",
+    "used": "ln",
+    "error_px": 0.3
+   },
+   {
+    "name": "vanishing point of the hall",
+    "used": "pt",
+    "error_px": 5.7
+   },
+   {
+    "name": "far door frame, top-left",
+    "used": "chk",
+    "error_px": 197.9
+   },
+   {
+    "name": "far door frame, top-right",
+    "used": "chk",
+    "error_px": 196.9
+   },
+   {
+    "name": "far door frame, foot left",
+    "used": "chk",
+    "error_px": 60.4
+   },
+   {
+    "name": "far door frame, foot right",
+    "used": "chk",
+    "error_px": 57.1
+   },
+   {
+    "name": "roof hole centre",
+    "used": "chk",
+    "error_px": 47.2
+   }
+  ],
+  "area": "4"
+ },
+ "P06": {
+  "verdict": "PASS",
+  "mean_px": 17.3961141495161,
+  "worst_px": 42.25280581216535,
+  "check_worst_px": 56.75970954048853,
+  "n_fit": 12,
+  "n_chk": 2,
+  "landmarks": [
+   {
+    "name": "bridge, near-left corner",
+    "used": "pt",
+    "error_px": 4.0
+   },
+   {
+    "name": "bridge, near-right corner",
+    "used": "pt",
+    "error_px": 2.9
+   },
+   {
+    "name": "bridge, far-left corner",
+    "used": "pt",
+    "error_px": 24.6
+   },
+   {
+    "name": "bridge, far-right corner",
+    "used": "pt",
+    "error_px": 15.3
+   },
+   {
+    "name": "far doorway, top-left",
+    "used": "pt",
+    "error_px": 40.2
+   },
+   {
+    "name": "far doorway, top-right",
+    "used": "pt",
+    "error_px": 41.0
+   },
+   {
+    "name": "far doorway, foot left",
+    "used": "pt",
+    "error_px": 2.5
+   },
+   {
+    "name": "far doorway, foot right",
+    "used": "pt",
+    "error_px": 7.5
+   },
+   {
+    "name": "pillar left of the door, centre line",
+    "used": "ln",
+    "error_px": 3.6
+   },
+   {
+    "name": "pillar right of the door, centre line",
+    "used": "ln",
+    "error_px": 1.3
+   },
+   {
+    "name": "fire bowl, left",
+    "used": "pt",
+    "error_px": 23.7
+   },
+   {
+    "name": "fire bowl, right",
+    "used": "pt",
+    "error_px": 42.3
+   },
+   {
+    "name": "far wall, left corner",
+    "used": "chk",
+    "error_px": 46.3
+   },
+   {
+    "name": "far wall, right corner",
+    "used": "chk",
+    "error_px": 56.8
+   }
+  ],
+  "area": "5"
+ },
+ "P07": {
+  "verdict": "PASS on the floor plan, FAIL on heights",
+  "mean_px": 59.67206101955361,
+  "worst_px": 118.7238060901823,
+  "check_worst_px": 516.6546024557559,
+  "n_fit": 8,
+  "n_chk": 5,
+  "landmarks": [
+   {
+    "name": "far door, foot left",
+    "used": "pt",
+    "error_px": 106.0
+   },
+   {
+    "name": "far door, foot right",
+    "used": "pt",
+    "error_px": 79.1
+   },
+   {
+    "name": "far door, top-left",
+    "used": "chk",
+    "error_px": 176.9
+   },
+   {
+    "name": "far door, top-right",
+    "used": "chk",
+    "error_px": 164.9
+   },
+   {
+    "name": "far wall, left corner",
+    "used": "ln",
+    "error_px": 0.1
+   },
+   {
+    "name": "far wall, right corner",
+    "used": "ln",
+    "error_px": 15.2
+   },
+   {
+    "name": "pedestal top, front-left",
+    "used": "pt",
+    "error_px": 9.9
+   },
+   {
+    "name": "pedestal top, front-right",
+    "used": "pt",
+    "error_px": 65.1
+   },
+   {
+    "name": "pedestal top, back-left",
+    "used": "pt",
+    "error_px": 118.7
+   },
+   {
+    "name": "pedestal top, back-right",
+    "used": "pt",
+    "error_px": 83.2
+   },
+   {
+    "name": "gear recess sill, far end",
+    "used": "chk",
+    "error_px": 284.7
+   },
+   {
+    "name": "gear recess sill, near end",
+    "used": "chk",
+    "error_px": 516.7
+   },
+   {
+    "name": "far wall torch",
+    "used": "chk",
+    "error_px": 337.0
+   }
+  ],
+  "area": "6"
+ },
+ "P08": {
+  "verdict": "PASS",
+  "mean_px": 11.052919183088047,
+  "worst_px": 23.810191592305472,
+  "check_worst_px": 70.14007214507426,
+  "n_fit": 11,
+  "n_chk": 2,
+  "landmarks": [
+   {
+    "name": "pillar left 1, foot",
+    "used": "pt",
+    "error_px": 7.1
+   },
+   {
+    "name": "pillar left 2, foot",
+    "used": "pt",
+    "error_px": 18.0
+   },
+   {
+    "name": "pillar left 3, foot",
+    "used": "pt",
+    "error_px": 7.8
+   },
+   {
+    "name": "pillar left 4, foot",
+    "used": "pt",
+    "error_px": 4.7
+   },
+   {
+    "name": "pillar right 1, foot",
+    "used": "pt",
+    "error_px": 10.2
+   },
+   {
+    "name": "pillar right 2, foot",
+    "used": "pt",
+    "error_px": 14.5
+   },
+   {
+    "name": "pillar right 3, foot",
+    "used": "pt",
+    "error_px": 5.7
+   },
+   {
+    "name": "pillar right 4, centre line",
+    "used": "ln",
+    "error_px": 8.2
+   },
+   {
+    "name": "vanishing point of the hall",
+    "used": "pt",
+    "error_px": 23.8
+   },
+   {
+    "name": "nearest left plinth, top corner toward camera and aisle",
+    "used": "pt",
+    "error_px": 9.7
+   },
+   {
+    "name": "nearest right plinth, top corner toward camera and aisle",
+    "used": "pt",
+    "error_px": 11.8
+   },
+   {
+    "name": "nearest left king, crown top",
+    "used": "chk",
+    "error_px": 56.9
+   },
+   {
+    "name": "nearest right king, head top",
+    "used": "chk",
+    "error_px": 70.1
+   }
+  ],
+  "area": "7"
+ },
+ "P09": {
+  "verdict": "PASS",
+  "mean_px": 11.052919183088047,
+  "worst_px": 23.810191592305472,
+  "check_worst_px": 70.14007214507426,
+  "n_fit": 11,
+  "n_chk": 3,
+  "landmarks": [
+   {
+    "name": "pillar left 1, foot",
+    "used": "pt",
+    "error_px": 7.1
+   },
+   {
+    "name": "pillar left 2, foot",
+    "used": "pt",
+    "error_px": 18.0
+   },
+   {
+    "name": "pillar left 3, foot",
+    "used": "pt",
+    "error_px": 7.8
+   },
+   {
+    "name": "pillar left 4, foot",
+    "used": "pt",
+    "error_px": 4.7
+   },
+   {
+    "name": "pillar right 1, foot",
+    "used": "pt",
+    "error_px": 10.2
+   },
+   {
+    "name": "pillar right 2, foot",
+    "used": "pt",
+    "error_px": 14.5
+   },
+   {
+    "name": "pillar right 3, foot",
+    "used": "pt",
+    "error_px": 5.7
+   },
+   {
+    "name": "pillar right 4, centre line",
+    "used": "ln",
+    "error_px": 8.2
+   },
+   {
+    "name": "vanishing point of the hall",
+    "used": "pt",
+    "error_px": 23.8
+   },
+   {
+    "name": "nearest left plinth, top corner toward camera and aisle",
+    "used": "pt",
+    "error_px": 9.7
+   },
+   {
+    "name": "nearest right plinth, top corner toward camera and aisle",
+    "used": "pt",
+    "error_px": 11.8
+   },
+   {
+    "name": "nearest left king, crown top",
+    "used": "chk",
+    "error_px": 56.9
+   },
+   {
+    "name": "nearest right king, head top",
+    "used": "chk",
+    "error_px": 70.1
+   },
+   {
+    "name": "scorpion body centre (drawn 7.5 m from the camera)",
+    "used": "chk",
+    "error_px": 21.5
+   }
+  ],
+  "area": "7"
+ },
+ "LOOK": {
+  "verdict": "PASS on the pillar rows and the plinths, PART at the height of the nearest king",
+  "mean_px": 14.13961616026286,
+  "worst_px": 38.51918817227606,
+  "check_worst_px": 138.87241808623122,
+  "n_fit": 12,
+  "n_chk": 1,
+  "landmarks": [
+   {
+    "name": "pillar left 1, foot",
+    "used": "pt",
+    "error_px": 18.2
+   },
+   {
+    "name": "pillar left 2, foot",
+    "used": "pt",
+    "error_px": 5.2
+   },
+   {
+    "name": "pillar left 3, foot",
+    "used": "pt",
+    "error_px": 18.2
+   },
+   {
+    "name": "pillar right 1, foot",
+    "used": "pt",
+    "error_px": 16.0
+   },
+   {
+    "name": "pillar right 2, foot",
+    "used": "pt",
+    "error_px": 8.1
+   },
+   {
+    "name": "pillar left 4, centre line",
+    "used": "ln",
+    "error_px": 4.5
+   },
+   {
+    "name": "pillar right 3, centre line",
+    "used": "ln",
+    "error_px": 4.3
+   },
+   {
+    "name": "pillar right 4, centre line",
+    "used": "ln",
+    "error_px": 9.5
+   },
+   {
+    "name": "nearest left plinth, top corner toward camera and aisle",
+    "used": "pt",
+    "error_px": 6.7
+   },
+   {
+    "name": "nearest right plinth, top corner toward camera and aisle",
+    "used": "pt",
+    "error_px": 4.2
+   },
+   {
+    "name": "second left plinth, top corner toward camera and aisle",
+    "used": "pt",
+    "error_px": 38.5
+   },
+   {
+    "name": "second right plinth, top corner toward camera and aisle",
+    "used": "pt",
+    "error_px": 36.1
+   },
+   {
+    "name": "nearest left king, crown top",
+    "used": "chk",
+    "error_px": 138.9
+   }
+  ],
+  "area": "7"
+ },
+ "P10": {
+  "verdict": "PASS on the back wall, the box and the doorway, PART on the troughs and the front step",
+  "mean_px": 14.585103451238075,
+  "worst_px": 32.46171641005225,
+  "check_worst_px": 747.6102992895381,
+  "n_fit": 10,
+  "n_chk": 3,
+  "landmarks": [
+   {
+    "name": "back wall, left corner",
+    "used": "ln",
+    "error_px": 3.1
+   },
+   {
+    "name": "back wall, right corner",
+    "used": "ln",
+    "error_px": 2.2
+   },
+   {
+    "name": "back wall, top of the star band",
+    "used": "pt",
+    "error_px": 10.0
+   },
+   {
+    "name": "back wall, floor line",
+    "used": "pt",
+    "error_px": 16.9
+   },
+   {
+    "name": "sarcophagus foot, lid top-left",
+    "used": "pt",
+    "error_px": 25.1
+   },
+   {
+    "name": "sarcophagus foot, lid top-right",
+    "used": "pt",
+    "error_px": 24.8
+   },
+   {
+    "name": "sarcophagus foot on the platform, left",
+    "used": "pt",
+    "error_px": 32.5
+   },
+   {
+    "name": "sarcophagus foot on the platform, right",
+    "used": "pt",
+    "error_px": 29.7
+   },
+   {
+    "name": "doorway, left jamb",
+    "used": "ln",
+    "error_px": 0.4
+   },
+   {
+    "name": "doorway, right jamb",
+    "used": "ln",
+    "error_px": 1.2
+   },
+   {
+    "name": "short fire trough left, near end",
+    "used": "chk",
+    "error_px": 745.1
+   },
+   {
+    "name": "short fire trough right, near end",
+    "used": "chk",
+    "error_px": 747.6
+   },
+   {
+    "name": "platform front step, foot",
+    "used": "chk",
+    "error_px": 284.0
+   }
+  ],
+  "area": "8"
+ },
+ "P11": {
+  "verdict": "FAIL on the lid and the fire; the mask and the box rim line up (three lines only)",
+  "mean_px": 1.6895000852721949e-12,
+  "worst_px": 4.925409262440205e-12,
+  "check_worst_px": 969.940572492513,
+  "n_fit": 3,
+  "n_chk": 1,
+  "landmarks": [
+   {
+    "name": "mask face centre",
+    "used": "pt",
+    "error_px": 0.0
+   },
+   {
+    "name": "box left rim, inner edge (near)",
+    "used": "ln",
+    "error_px": 0.0
+   },
+   {
+    "name": "box left rim, inner edge (far)",
+    "used": "ln",
+    "error_px": 0.0
+   },
+   {
+    "name": "lid left edge after the push (near)",
+    "used": "chk",
+    "error_px": 969.9
+   }
+  ],
+  "area": "8"
+ },
+ "P12": {
+  "verdict": "FAIL at the end wall; near pillars and kings pass",
+  "mean_px": 16.063600492418114,
+  "worst_px": 21.911873689483905,
+  "check_worst_px": 145.92607383477892,
+  "n_fit": 2,
+  "n_chk": 4,
+  "landmarks": [
+   {
+    "name": "pillar left 1, foot",
+    "used": "pt",
+    "error_px": 21.9
+   },
+   {
+    "name": "pillar right 1, foot",
+    "used": "pt",
+    "error_px": 10.2
+   },
+   {
+    "name": "end doorway, top-left",
+    "used": "chk",
+    "error_px": 141.2
+   },
+   {
+    "name": "end doorway, top-right",
+    "used": "chk",
+    "error_px": 145.9
+   },
+   {
+    "name": "end doorway, foot left",
+    "used": "chk",
+    "error_px": 126.9
+   },
+   {
+    "name": "end doorway, foot right",
+    "used": "chk",
+    "error_px": 132.1
+   }
+  ],
+  "area": "9"
+ },
+ "13a": {
+  "verdict": "PASS",
+  "mean_px": 18.193471343401225,
+  "worst_px": 60.370629006806794,
+  "check_worst_px": null,
+  "n_fit": 7,
+  "n_chk": 0,
+  "landmarks": [
+   {
+    "name": "recess, top-left corner",
+    "used": "pt",
+    "error_px": 22.1
+   },
+   {
+    "name": "recess, top-right corner",
+    "used": "pt",
+    "error_px": 9.1
+   },
+   {
+    "name": "left figure, top of the rays",
+    "used": "pt",
+    "error_px": 14.0
+   },
+   {
+    "name": "right figure, top of the rays",
+    "used": "pt",
+    "error_px": 20.3
+   },
+   {
+    "name": "left figure, feet on the sand",
+    "used": "pt",
+    "error_px": 60.4
+   },
+   {
+    "name": "canyon mouth onto the court, left wall edge",
+    "used": "ln",
+    "error_px": 0.9
+   },
+   {
+    "name": "canyon mouth onto the court, right wall edge",
+    "used": "ln",
+    "error_px": 0.6
+   }
+  ],
+  "area": "9"
+ },
+ "13b": {
+  "verdict": "PART: PASS on the canyon mouth, the horizon and the size of the camp; FAIL on where the camp's things stand (the reverse of 01's order)",
+  "mean_px": 1.296844794665313,
+  "worst_px": 1.9866395449914738,
+  "check_worst_px": 584.1317203416822,
+  "n_fit": 3,
+  "n_chk": 4,
+  "landmarks": [
+   {
+    "name": "canyon mouth, left rock edge at the horizon",
+    "used": "ln",
+    "error_px": 1.0
+   },
+   {
+    "name": "canyon mouth, right rock edge at the horizon",
+    "used": "ln",
+    "error_px": 1.0
+   },
+   {
+    "name": "horizon (far sand straight out from the mouth)",
+    "used": "pt",
+    "error_px": 2.0
+   },
+   {
+    "name": "tent, foot of the gable end toward the walker",
+    "used": "chk",
+    "error_px": 569.5
+   },
+   {
+    "name": "map table, top centre",
+    "used": "chk",
+    "error_px": 479.7
+   },
+   {
+    "name": "lamp flame",
+    "used": "chk",
+    "error_px": 584.1
+   },
+   {
+    "name": "open crate, centre",
+    "used": "chk",
+    "error_px": 424.7
+   }
+  ],
+  "area": "9"
+ }
+}

@@ -1,0 +1,16 @@
+init {"numSplats":500000,"loadMs":544.6000000014901,"three":"187","halfFloat":true}
+0   5.51s update 0.21, draw 5.29, readback 0.01 active 500000/0
+1   11.29s updateBelow 0.07, drawBelow 1.75, updateAbove 0.07, drawAbove 4.87, updateMirror 0.15, drawMirror 3.74, composite 0.62, readback 0.01 active 372140/372140
+cube map built in 19.71 s
+1b  5.98s updateBelow 0.07, drawBelow 1.47, updateAbove 0.06, drawAbove 3.95, composite 0.41, readback 0.01 active 372140/372140
+1c  6.08s updateBelow 0.09, drawBelow 1.44, updateAbove 0.06, drawAbove 4.11, composite 0.37, readback 0.00 active 372140/372140
+2   9.77s updateBelow 0.06, drawBelow 1.55, updateAbove 0.07, drawAbove 3.20, updateMirror 0.07, drawMirror 4.31, composite 0.49, readback 0.02 active 372140/372140
+2b  5.88s updateBelow 0.07, drawBelow 1.84, updateAbove 0.06, drawAbove 3.46, composite 0.44, readback 0.00 active 372140/372140
+2c  4.80s depthProbe 4.80 active 500000/0
+3   9.34s updateBelow 0.06, drawBelow 1.40, updateAbove 0.06, drawAbove 3.59, updateMirror 0.08, drawMirror 3.72, composite 0.42, readback 0.02 active 372140/372140
+4   11.12s updateBelow 0.15, drawBelow 1.76, updateAbove 0.07, drawAbove 4.43, updateMirror 0.07, drawMirror 4.23, composite 0.40, readback 0.01 active 372140/372140
+5a  9.51s updateBelow 0.07, drawBelow 2.47, updateAbove 0.08, drawAbove 3.40, updateMirror 0.08, drawMirror 3.00, composite 0.40, readback 0.01 active 280821/280821
+5   9.01s updateBelow 0.15, drawBelow 2.65, updateAbove 0.06, drawAbove 3.04, updateMirror 0.07, drawMirror 2.64, composite 0.38, readback 0.00 active 280821/219179
+6   9.75s updateBelow 0.06, drawBelow 1.87, updateAbove 0.10, drawAbove 3.59, updateMirror 0.07, drawMirror 3.61, composite 0.42, readback 0.01 active 372140/372140
+Swamp Temple Expedition - Water On Splats Test Sheet - 3900x1836.jpg
+Tue Dec  1 21:51:05 MST 2026

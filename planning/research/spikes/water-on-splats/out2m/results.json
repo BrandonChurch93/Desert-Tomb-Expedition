@@ -1,0 +1,135 @@
+{
+  "shots": {
+    "0": {
+      "file": "Swamp Temple Expedition - Water On Splats Test 0 Plain Room No Water - 1920x1080.jpg",
+      "caption": "0 plain room, no water (reference)",
+      "params": {
+        "plain": true,
+        "cam": {
+          "pos": [
+            0.15,
+            0.05,
+            -0.15
+          ],
+          "look": [
+            0.1,
+            -0.55,
+            -3.4
+          ]
+        }
+      },
+      "frames": [
+        {
+          "totalMs": 20017.60000000149,
+          "passes": {
+            "update": 460.8999999985099,
+            "draw": 19533.40000000596,
+            "readback": 23.19999999552965
+          },
+          "activeMain": 2000000,
+          "activeMirror": 0
+        }
+      ],
+      "renderedMountainTime": "12/1/2026, 21:51:33"
+    },
+    "1": {
+      "file": "Swamp Temple Expedition - Water On Splats Test 1 Mirror Reflection - 1920x1080.jpg",
+      "caption": "1 mirror pass: second viewpoint drawn into a texture",
+      "params": {
+        "cam": {
+          "pos": [
+            0.15,
+            0.05,
+            -0.15
+          ],
+          "look": [
+            0.1,
+            -0.55,
+            -3.4
+          ]
+        },
+        "water": {
+          "absorb": [
+            0.8,
+            1.6,
+            3.2
+          ],
+          "scatterCol": [
+            0.095,
+            0.058,
+            0.02
+          ],
+          "scatterK": 0.9,
+          "lightPathW": 1,
+          "wetBand": 0.035,
+          "wetDark": 0.5,
+          "causticUnder": 0,
+          "causticAbove": 0,
+          "time": 0,
+          "depthViz": 0,
+          "lampStrength": 0,
+          "waterY": -0.7207407407407407
+        },
+        "comp": {
+          "reflMode": 1,
+          "rippleAmp": 0.0026,
+          "rippleFreq": 5.5,
+          "refrStrength": 0.012,
+          "reflDist": 1,
+          "envCol": [
+            0.45,
+            0.45,
+            0.45
+          ],
+          "deepCol": [
+            0.03,
+            0.018,
+            0.006
+          ],
+          "sunCol": [
+            0,
+            0,
+            0
+          ],
+          "lampCol": [
+            0,
+            0,
+            0
+          ],
+          "ringAmp": 0,
+          "reflGain": 1,
+          "showLayer": 0,
+          "f0": 0.02
+        }
+      },
+      "frames": [
+        {
+          "totalMs": 34164.10000000149,
+          "passes": {
+            "updateBelow": 297.1000000014901,
+            "drawBelow": 4936.39999999851,
+            "updateAbove": 288.5,
+            "drawAbove": 14783.20000000298,
+            "updateMirror": 318.8999999985099,
+            "drawMirror": 12966.89999999851,
+            "composite": 564.1000000014901,
+            "readback": 8.899999998509884
+          },
+          "activeMain": 1486823,
+          "activeMirror": 1486823
+        }
+      ],
+      "renderedMountainTime": "12/1/2026, 21:52:08"
+    }
+  },
+  "file": "kitchen_2m",
+  "width": 1920,
+  "height": 1080,
+  "init": {
+    "numSplats": 2000000,
+    "loadMs": 1148.1999999955297,
+    "three": "187",
+    "halfFloat": true
+  },
+  "pageLogs": []
+}

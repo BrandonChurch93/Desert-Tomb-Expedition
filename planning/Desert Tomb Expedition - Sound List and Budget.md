@@ -2,6 +2,14 @@
 
 December 1, 2026, 7:37 PM MT. Draft for Brandon, written by the Desert/Swamp VR manager. Manager chat: https://www.perplexity.ai/computer/tasks/e3024a60-59ab-4d07-9194-addf68eb2230 . Repo: https://github.com/BrandonChurch93/Desert-Tomb-Expedition
 
+Changed December 1, 2026, 11:43 PM MT: seven rows now say blade, gold statue and gold scorpion jewel, to match the pictures (A15, M18, M19, E07, E09, U03, P19). No count, length or credit changed.
+
+Changed December 1, 2026, 11:53 PM MT: six more rows changed in words only (H15, A07, A09, A10, M28, E13). The torch is lit at the camp lamp, the bridge has an oil basin, a gutter and two fire bowls, and the tomb front stands in the canyon court. No count, length or credit changed.
+
+Changed December 1, 2026, 11:59 PM MT: U01 and U02 changed in words only. A pick-up message is floating letters and makes no sound, so these two rows are not bought. They stay in the list and in the counts so that no id or total shifts. No count, length or credit changed.
+
+Changed December 2, 2026, 12:25 AM MT: U04 changed in words only, to name both things it is used for (the spiked ceiling, and the rising sand in the escape). No count, length or credit changed.
+
 Nothing has been generated. No ElevenLabs call of any kind has been made for this project, and none will be made until you give this project a number. The master plan is still on hold.
 
 Labels: MEASURED is something read from a real result. STATED is something a source says that nobody here has tested. UNKNOWN is not known yet. PROPOSAL is my recommendation.
@@ -49,7 +57,7 @@ Other cap levels, if you want to spend less or leave more room:
 
 | Cap | What you get |
 |---|---|
-| 10,000 | Must sounds only (112 cues, 234 files, 7,231 credits), the model test, 1,481 for retakes and 1,000 held for your notes. Left out: blowing sand and camp lamp beds, the axe machinery, canvas snaps, the far bird and jackal, flame pops, the tomb settling, scarabs, steps on boards, coins and shards, the brush on the painted wall, most gold handling, the pot that rolls without breaking. |
+| 10,000 | Must sounds only (112 cues, 234 files, 7,231 credits), the model test, 1,481 for retakes and 1,000 held for your notes. Left out: blowing sand and camp lamp beds, the blade machinery, canvas snaps, the far bird and jackal, flame pops, the tomb settling, scarabs, steps on boards, coins and shards, the brush on the painted wall, most gold handling, the pot that rolls without breaking. |
 | 15,000 | Everything on the list, as in the table above. PROPOSAL. |
 | 20,000 | Everything on the list, 7,152 for retakes (75 percent of the first pass) and 3,000 held for your notes. |
 
@@ -102,7 +110,7 @@ Full research, with every source: `planning/ElevenLabs Sound Effects - Model and
 
 1. The model test. You listen and pick.
 2. One take of every bed.
-3. One take of every Must one-shot, key events first: the slab, the darts, the oil fire, the mirrors and door, the bridge and axes, the ceiling, the scorpion, the sarcophagus and the escape.
+3. One take of every Must one-shot, key events first: the slab, the darts, the oil fire, the mirrors and door, the bridge and blades, the ceiling, the scorpion, the sarcophagus and the escape.
 4. One take of every Should sound, then every Could sound.
 5. Second takes of failed sounds, only after the whole first pass.
 6. Your notes, from the held credits.
@@ -131,15 +139,15 @@ Loops that never stop. Each area plays two or three at once, at different length
 | A04 | Blowing sand | Fine sand hissing across rock. The tomb front, placed low. | Loop | 14 | 1 | 154 | Should |
 | A05 | Camp lamp | The hiss of a hurricane lamp. The camp, and the far lamp at the end. | Loop | 8 | 1 | 88 | Should |
 | A06 | Tomb air | Dead still air deep in stone, very low. Inside, every room. | Loop | 28 | 1 | 308 | Must |
-| A07 | Torch flame | A burning pitch torch, close. On your torch, always. | Loop | 10 | 1 | 110 | Must |
+| A07 | Torch flame | A burning pitch torch, close. On your torch, from the moment it is lit at the camp. | Loop | 10 | 1 | 110 | Must |
 | A08 | Wall torch | A smaller steady flame, placed on every lit wall torch. Two versions. | Loop | 9 | 2 | 198 | Must |
-| A09 | Brazier | A wide low fire in a bronze bowl. The entry ramp. | Loop | 12 | 1 | 132 | Must |
-| A10 | Oil channel burning | A long line of flame along the walls. Hall of pillars and burial chamber. | Loop | 14 | 1 | 154 | Must |
+| A09 | Brazier | A wide low fire in a bronze bowl. The entry ramp, and the two fire bowls on the far ledge of the bridge. | Loop | 12 | 1 | 132 | Must |
+| A10 | Oil channel burning | A long line of flame along the walls. Hall of pillars, burial chamber, and the oil gutter at the bridge. | Loop | 14 | 1 | 154 | Must |
 | A11 | Fire front | Flame racing along the oil. It travels round the room when you light it. | Loop | 5 | 1 | 55 | Must |
 | A12 | Tall hall | Faint wind across the hole in the roof. Hall of pillars. | Loop | 20 | 1 | 220 | Should |
 | A13 | Sand trickle | A thin stream of sand from a crack. Placed, several rooms. | Loop | 8 | 1 | 88 | Should |
 | A14 | The shaft | Air moving in a deep drop, hollow and low. The blade bridge. | Loop | 22 | 1 | 242 | Must |
-| A15 | Axe machinery | Slow heavy clockwork behind the walls. The blade bridge. | Loop | 8 | 1 | 88 | Should |
+| A15 | Blade machinery | Slow heavy clockwork behind the walls. The blade bridge. | Loop | 8 | 1 | 88 | Should |
 | A16 | Gears | A bronze gear train turning. The key room. | Loop | 6 | 1 | 66 | Must |
 | A17 | Ceiling coming down | Stone grinding, chains paying out. The key room. | Loop | 8 | 1 | 88 | Must |
 | A18 | Collapse rumble | Deep continuous rumble. The escape. | Loop | 16 | 1 | 176 | Must |
@@ -226,7 +234,7 @@ What your tools do, including being dropped. 29 cues, 67 files, 62.4 seconds, 70
 | H12 | Pry bar dropped on sand |  | One-shot | 0.6 | 2 | 14 | Must |
 | H13 | Pry bar dropped on stone | It rings and rattles. | One-shot | 1 | 2 | 22 | Must |
 | H14 | Pry bar picked up |  | One-shot | 0.5 | 2 | 12 | Should |
-| H15 | Torch catches at the brazier | The entry ramp. | One-shot | 1.5 | 2 | 34 | Must |
+| H15 | Torch catches at the camp lamp | The camp: the pitch takes fire from the oil lamp on the map table. | One-shot | 1.5 | 2 | 34 | Must |
 | H16 | Torch moved through air | The flame roars and flutters with every swing. | One-shot | 1 | 4 | 44 | Must |
 | H17 | Wall torch lit | Catch and flare. | One-shot | 1.5 | 3 | 51 | Must |
 | H18 | Brazier lit | A wide low whoomp. | One-shot | 2 | 1 | 22 | Must |
@@ -266,7 +274,7 @@ Pots, coins, treasure, the map, the disc, the key and the mask. 27 cues, 56 file
 | P16 | Handful of coins picked up |  | One-shot | 0.8 | 2 | 18 | Must |
 | P17 | Coins poured or dropped |  | One-shot | 1 | 3 | 33 | Must |
 | P18 | One coin on stone | It rings, spins and settles. | One-shot | 1.2 | 3 | 39 | Must |
-| P19 | Gold scarab lifted from the coins | The treasury. | One-shot | 0.7 | 1 | 8 | Should |
+| P19 | Gold scorpion jewel lifted from the coins | The treasury. | One-shot | 0.7 | 1 | 8 | Should |
 | P20 | Gold cup or ornament picked up | The burial chamber. | One-shot | 0.6 | 2 | 14 | Should |
 | P21 | Gold object dropped on stone |  | One-shot | 1 | 2 | 22 | Should |
 | P22 | Hand through heaped treasure |  | One-shot | 1 | 3 | 33 | Should |
@@ -299,8 +307,8 @@ Heavy stone and bronze. Each big move is built from a start, a moving loop and a
 | M15 | Chain hauled | Heavy bronze links through a ring. The blade bridge. | One-shot | 2 | 3 | 66 | Must |
 | M16 | Bridge swinging in | The stone span pivots. | Loop | 5 | 1 | 55 | Must |
 | M17 | Bridge locks | A boom. | One-shot | 2.5 | 1 | 28 | Must |
-| M18 | Axe swings past | A great bronze blade through air. | One-shot | 1.5 | 5 | 85 | Must |
-| M19 | Axe pivot groans | At the top of its swing. | One-shot | 1.2 | 3 | 39 | Should |
+| M18 | Blade swings past | A great bronze half-moon blade through air, on its chains. | One-shot | 1.5 | 5 | 85 | Must |
+| M19 | Blade chains groan | At the top of its swing. | One-shot | 1.2 | 3 | 39 | Should |
 | M20 | Grit falls into the shaft | A long fall, a far clatter. | One-shot | 3 | 2 | 66 | Should |
 | M21 | Pedestal sinks | As the key comes off. The key room. | One-shot | 1 | 1 | 11 | Must |
 | M22 | Doors drop | Stone slabs slam down. | One-shot | 2 | 2 | 44 | Must |
@@ -309,7 +317,7 @@ Heavy stone and bronze. Each big move is built from a start, a moving loop and a
 | M25 | Mechanism strains and stops |  | One-shot | 3 | 1 | 33 | Must |
 | M26 | Far door lifts |  | One-shot | 4 | 1 | 44 | Must |
 | M27 | Ceiling winds back up | After a set-back. | One-shot | 4 | 1 | 44 | Should |
-| M28 | Oil catches | The first whoomp. Hall of pillars and burial chamber. | One-shot | 2 | 2 | 44 | Must |
+| M28 | Oil catches | The first whoomp. Hall of pillars, burial chamber, and the oil basin at the bridge. | One-shot | 2 | 2 | 44 | Must |
 | M29 | Key into the lock | The burial chamber. | One-shot | 1 | 1 | 11 | Must |
 | M30 | Key turns | Heavy tumblers. | One-shot | 2 | 1 | 22 | Must |
 | M31 | Lock opens | The bolt draws back. | One-shot | 1.5 | 1 | 17 | Must |
@@ -329,13 +337,13 @@ The sand and the collapse, built from separate layers so each room can fall diff
 | E04 | Cracks run up the wall | Stone splitting. | One-shot | 2 | 3 | 66 | Must |
 | E05 | Block falls and breaks on the floor |  | One-shot | 2.5 | 4 | 112 | Must |
 | E06 | Ceiling slab comes down |  | One-shot | 4 | 2 | 88 | Must |
-| E07 | A gold king topples | A tall sarcophagus tips and crashes. The gallery. | One-shot | 3.5 | 3 | 117 | Must |
+| E07 | A gold king topples | A tall gold statue tips off its plinth and crashes. The gallery. | One-shot | 3.5 | 3 | 117 | Must |
 | E08 | Bridge breaks | The span cracks and falls into the shaft. | One-shot | 5 | 1 | 55 | Must |
-| E09 | Axes fall | Bronze blades and chains crash down the shaft. | One-shot | 4 | 2 | 88 | Must |
+| E09 | Blades fall | Bronze blades and chains crash down the shaft. | One-shot | 4 | 2 | 88 | Must |
 | E10 | Column falls | It cracks, leans, and its drums break apart. Hall of pillars. | One-shot | 5 | 2 | 110 | Must |
 | E11 | Column drum hits the floor |  | One-shot | 2.5 | 3 | 84 | Must |
 | E12 | Small debris patters down |  | One-shot | 1.5 | 3 | 51 | Should |
-| E13 | Tomb front collapses | The cliff face slumps and seals the door. Outside. | One-shot | 8 | 2 | 176 | Must |
+| E13 | Tomb front collapses | The carved front slumps and seals the door. Outside, in the canyon court. | One-shot | 8 | 2 | 176 | Must |
 | E14 | Sand slides over the rubble and settles |  | One-shot | 5 | 1 | 55 | Must |
 | E15 | Last pebbles |  | One-shot | 3 | 1 | 33 | Should |
 | E16 | Sand settles to stillness |  | One-shot | 4 | 1 | 44 | Should |
@@ -346,10 +354,10 @@ Sounds that are not part of the world, kept quiet and made of real materials. 6 
 
 | ID | Sound | What you hear and where | Type | Seconds | Files | Credits | Priority |
 |---|---|---|---|---|---|---|---|
-| U01 | Pick-up message appears | A paper card, soft. At the start, and when a tool is dropped. | One-shot | 0.5 | 2 | 12 | Must |
-| U02 | Message clears |  | One-shot | 0.5 | 1 | 6 | Should |
-| U03 | Set-back, struck | A dull blow and the world drops away. Axe, scorpion and darts. | One-shot | 1.5 | 2 | 34 | Must |
-| U04 | Set-back, crushed | Weight and dark close in. The ceiling. | One-shot | 2 | 1 | 22 | Must |
+| U01 | Pick-up message appears | Not bought: a pick-up message makes no sound (the manager's call, December 1, 2026). The row is kept so that the ids and the counts do not shift. | One-shot | 0.5 | 2 | 12 | Must |
+| U02 | Message clears | Not bought, as U01. | One-shot | 0.5 | 1 | 6 | Should |
+| U03 | Set-back, struck | A dull blow and the world drops away. Blade, scorpion and darts. | One-shot | 1.5 | 2 | 34 | Must |
+| U04 | Set-back, crushed | Weight and dark close in. The spiked ceiling, and the rising sand in the escape. | One-shot | 2 | 1 | 22 | Must |
 | U05 | Set-back, fall | Air rushing past, cut short. The blade bridge. | One-shot | 1.5 | 1 | 17 | Must |
 | U06 | Return | Air and sound come back. | One-shot | 1.5 | 1 | 17 | Should |
 

@@ -1,0 +1,1301 @@
+{
+  "shots": {
+    "0": {
+      "file": "Swamp Temple Expedition - Water On Splats Test 0 Plain Room No Water - 1920x1080.jpg",
+      "caption": "0 plain room, no water (reference)",
+      "params": {
+        "plain": true,
+        "cam": {
+          "pos": [
+            0.15,
+            0.05,
+            -0.15
+          ],
+          "look": [
+            0.1,
+            -0.55,
+            -3.4
+          ]
+        }
+      },
+      "frames": [
+        {
+          "totalMs": 5508.29999999702,
+          "passes": {
+            "update": 207,
+            "draw": 5287.39999999851,
+            "readback": 13.899999998509884
+          },
+          "activeMain": 500000,
+          "activeMirror": 0
+        }
+      ],
+      "renderedMountainTime": "12/1/2026, 21:49:09"
+    },
+    "1": {
+      "file": "Swamp Temple Expedition - Water On Splats Test 1 Mirror Reflection - 1920x1080.jpg",
+      "caption": "1 mirror pass: second viewpoint drawn into a texture",
+      "params": {
+        "cam": {
+          "pos": [
+            0.15,
+            0.05,
+            -0.15
+          ],
+          "look": [
+            0.1,
+            -0.55,
+            -3.4
+          ]
+        },
+        "water": {
+          "absorb": [
+            0.8,
+            1.6,
+            3.2
+          ],
+          "scatterCol": [
+            0.095,
+            0.058,
+            0.02
+          ],
+          "scatterK": 0.9,
+          "lightPathW": 1,
+          "wetBand": 0.035,
+          "wetDark": 0.5,
+          "causticUnder": 0,
+          "causticAbove": 0,
+          "time": 0,
+          "depthViz": 0,
+          "lampStrength": 0,
+          "waterY": -0.7207407407407407
+        },
+        "comp": {
+          "reflMode": 1,
+          "rippleAmp": 0.0026,
+          "rippleFreq": 5.5,
+          "refrStrength": 0.012,
+          "reflDist": 1,
+          "envCol": [
+            0.45,
+            0.45,
+            0.45
+          ],
+          "deepCol": [
+            0.03,
+            0.018,
+            0.006
+          ],
+          "sunCol": [
+            0,
+            0,
+            0
+          ],
+          "lampCol": [
+            0,
+            0,
+            0
+          ],
+          "ringAmp": 0,
+          "reflGain": 1,
+          "showLayer": 0,
+          "f0": 0.02
+        }
+      },
+      "frames": [
+        {
+          "totalMs": 11287.69999999553,
+          "passes": {
+            "updateBelow": 72.79999999701977,
+            "drawBelow": 1746.7000000029802,
+            "updateAbove": 71.79999999701977,
+            "drawAbove": 4872.39999999851,
+            "updateMirror": 148.60000000149012,
+            "drawMirror": 3743.60000000149,
+            "composite": 617.8999999985099,
+            "readback": 13.899999998509884
+          },
+          "activeMain": 372140,
+          "activeMirror": 372140
+        }
+      ],
+      "renderedMountainTime": "12/1/2026, 21:49:21"
+    },
+    "2": {
+      "file": "Swamp Temple Expedition - Water On Splats Test 2 See Through Depth Tint - 1920x1080.jpg",
+      "caption": "2 looking down: tint by water path, refraction lift",
+      "params": {
+        "cam": {
+          "pos": [
+            0.15,
+            0.25,
+            -0.6
+          ],
+          "look": [
+            0.2,
+            -0.98,
+            -2.3
+          ]
+        },
+        "water": {
+          "absorb": [
+            0.8,
+            1.6,
+            3.2
+          ],
+          "scatterCol": [
+            0.095,
+            0.058,
+            0.02
+          ],
+          "scatterK": 0.9,
+          "lightPathW": 1,
+          "wetBand": 0.035,
+          "wetDark": 0.5,
+          "causticUnder": 0.35,
+          "causticAbove": 0,
+          "time": 0,
+          "depthViz": 0,
+          "lampStrength": 0,
+          "waterY": -0.7207407407407407,
+          "causticScale": 2.2
+        },
+        "comp": {
+          "reflMode": 1,
+          "rippleAmp": 0.0026,
+          "rippleFreq": 5.5,
+          "refrStrength": 0.012,
+          "reflDist": 1,
+          "envCol": [
+            0.45,
+            0.45,
+            0.45
+          ],
+          "deepCol": [
+            0.03,
+            0.018,
+            0.006
+          ],
+          "sunCol": [
+            0,
+            0,
+            0
+          ],
+          "lampCol": [
+            0,
+            0,
+            0
+          ],
+          "ringAmp": 0,
+          "reflGain": 1,
+          "showLayer": 0,
+          "f0": 0.02
+        }
+      },
+      "frames": [
+        {
+          "totalMs": 9765.69999999553,
+          "passes": {
+            "updateBelow": 64.59999999403954,
+            "drawBelow": 1547.6000000014901,
+            "updateAbove": 71.30000000447035,
+            "drawAbove": 3198.7999999970198,
+            "updateMirror": 73.20000000298023,
+            "drawMirror": 4307.29999999702,
+            "composite": 486.5,
+            "readback": 16.299999997019768
+          },
+          "activeMain": 372140,
+          "activeMirror": 372140
+        }
+      ],
+      "renderedMountainTime": "12/1/2026, 21:50:03"
+    },
+    "3": {
+      "file": "Swamp Temple Expedition - Water On Splats Test 3 Waterline Close Up - 1920x1080.jpg",
+      "caption": "3 waterline close up on cabinet fronts",
+      "params": {
+        "cam": {
+          "pos": [
+            0.25,
+            -0.42,
+            -1.2
+          ],
+          "look": [
+            -0.75,
+            -0.74,
+            -2.2
+          ],
+          "fov": 40
+        },
+        "water": {
+          "absorb": [
+            0.8,
+            1.6,
+            3.2
+          ],
+          "scatterCol": [
+            0.095,
+            0.058,
+            0.02
+          ],
+          "scatterK": 0.9,
+          "lightPathW": 1,
+          "wetBand": 0.035,
+          "wetDark": 0.5,
+          "causticUnder": 0,
+          "causticAbove": 0,
+          "time": 0,
+          "depthViz": 0,
+          "lampStrength": 0,
+          "waterY": -0.7207407407407407
+        },
+        "comp": {
+          "reflMode": 1,
+          "rippleAmp": 0.0026,
+          "rippleFreq": 5.5,
+          "refrStrength": 0.012,
+          "reflDist": 1,
+          "envCol": [
+            0.45,
+            0.45,
+            0.45
+          ],
+          "deepCol": [
+            0.03,
+            0.018,
+            0.006
+          ],
+          "sunCol": [
+            0,
+            0,
+            0
+          ],
+          "lampCol": [
+            0,
+            0,
+            0
+          ],
+          "ringAmp": 0,
+          "reflGain": 1,
+          "showLayer": 0,
+          "f0": 0.02
+        }
+      },
+      "frames": [
+        {
+          "totalMs": 9339.5,
+          "passes": {
+            "updateBelow": 62,
+            "drawBelow": 1397.1000000014901,
+            "updateAbove": 63.69999999552965,
+            "drawAbove": 3585.10000000149,
+            "updateMirror": 78.5,
+            "drawMirror": 3715.89999999851,
+            "composite": 421.90000000596046,
+            "readback": 15.299999997019768
+          },
+          "activeMain": 372140,
+          "activeMirror": 372140
+        }
+      ],
+      "renderedMountainTime": "12/1/2026, 21:50:24"
+    },
+    "4": {
+      "file": "Swamp Temple Expedition - Water On Splats Test 4 Boat Mesh In Water - 1920x1080.jpg",
+      "caption": "4 mesh punt, ripple ring, one warm lamp",
+      "params": {
+        "cam": {
+          "pos": [
+            0,
+            -0.1,
+            0.3
+          ],
+          "look": [
+            0.25,
+            -0.75,
+            -2
+          ],
+          "fov": 60
+        },
+        "lampOnBoat": 2.2,
+        "water": {
+          "absorb": [
+            0.8,
+            1.6,
+            3.2
+          ],
+          "scatterCol": [
+            0.095,
+            0.058,
+            0.02
+          ],
+          "scatterK": 0.9,
+          "lightPathW": 1,
+          "wetBand": 0.035,
+          "wetDark": 0.5,
+          "causticUnder": 0,
+          "causticAbove": 0,
+          "time": 0,
+          "depthViz": 0,
+          "lampStrength": 2.6,
+          "waterY": -0.7207407407407407,
+          "lampK": 5
+        },
+        "comp": {
+          "reflMode": 1,
+          "rippleAmp": 0.0026,
+          "rippleFreq": 5.5,
+          "refrStrength": 0.012,
+          "reflDist": 1,
+          "envCol": [
+            0.45,
+            0.45,
+            0.45
+          ],
+          "deepCol": [
+            0.03,
+            0.018,
+            0.006
+          ],
+          "sunCol": [
+            0,
+            0,
+            0
+          ],
+          "lampCol": [
+            2.4,
+            1.4,
+            0.5
+          ],
+          "ringAmp": 0.004,
+          "reflGain": 1,
+          "showLayer": 0,
+          "f0": 0.02,
+          "boatPos": [
+            0.28,
+            -0.7657407407407407,
+            -1.75
+          ],
+          "boatHalf": [
+            0.565,
+            0.25
+          ],
+          "boatYaw": 1.25,
+          "ringK": 48,
+          "ringFall": 3.6,
+          "ringSpeed": 4,
+          "boatShade": 0.55,
+          "lampPower": 220
+        },
+        "lamp": {
+          "pos": [
+            0.4181461291835764,
+            -0.16685933679546006,
+            -2.1657604009524283
+          ],
+          "intensity": 2.2
+        }
+      },
+      "frames": [
+        {
+          "totalMs": 11115.69999999553,
+          "passes": {
+            "updateBelow": 149.59999999403954,
+            "drawBelow": 1761.7000000029802,
+            "updateAbove": 69,
+            "drawAbove": 4427.10000000149,
+            "updateMirror": 66.39999999850988,
+            "drawMirror": 4233.79999999702,
+            "composite": 402.6000000014901,
+            "readback": 5.399999998509884
+          },
+          "activeMain": 372140,
+          "activeMirror": 372140
+        }
+      ],
+      "lantern": [
+        0.4181461291835764,
+        -0.16685933679546006,
+        -2.1657604009524283
+      ],
+      "renderedMountainTime": "12/1/2026, 21:50:35"
+    },
+    "5": {
+      "file": "Swamp Temple Expedition - Water On Splats Test 5 Under The Surface - 1920x1080.jpg",
+      "caption": "5 camera 0.3 m under the surface, waist deep",
+      "params": {
+        "cam": {
+          "pos": [
+            0.2,
+            -0.4614814814814815,
+            -0.1
+          ],
+          "look": [
+            0.15,
+            -0.1614814814814815,
+            -3.4
+          ],
+          "fov": 72
+        },
+        "water": {
+          "absorb": [
+            0.22,
+            0.42,
+            0.85
+          ],
+          "scatterCol": [
+            0.15,
+            0.115,
+            0.05
+          ],
+          "scatterK": 0.3,
+          "lightPathW": 0.4,
+          "wetBand": 0.035,
+          "wetDark": 0.5,
+          "causticUnder": 0.6,
+          "causticAbove": 0,
+          "time": 1,
+          "depthViz": 0,
+          "lampStrength": 0,
+          "waterY": -0.23925925925925928,
+          "causticScale": 2.2
+        },
+        "comp": {
+          "reflMode": 1,
+          "rippleAmp": 0.004,
+          "rippleFreq": 5.5,
+          "refrStrength": 0.012,
+          "reflDist": 1,
+          "envCol": [
+            0.9,
+            0.9,
+            0.85
+          ],
+          "deepCol": [
+            0.03,
+            0.018,
+            0.006
+          ],
+          "sunCol": [
+            0,
+            0,
+            0
+          ],
+          "lampCol": [
+            0,
+            0,
+            0
+          ],
+          "ringAmp": 0,
+          "reflGain": 1,
+          "showLayer": 0,
+          "f0": 0.02,
+          "fogCol": [
+            0.15,
+            0.115,
+            0.05
+          ],
+          "fogK": 0.3
+        }
+      },
+      "frames": [
+        {
+          "totalMs": 9007.39999999851,
+          "passes": {
+            "updateBelow": 148,
+            "drawBelow": 2653.5,
+            "updateAbove": 64.29999999701977,
+            "drawAbove": 3041.39999999851,
+            "updateMirror": 70.70000000298023,
+            "drawMirror": 2642.10000000149,
+            "composite": 383.29999999701977,
+            "readback": 4.100000001490116
+          },
+          "activeMain": 280821,
+          "activeMirror": 219179
+        }
+      ],
+      "renderedMountainTime": "12/1/2026, 21:50:54"
+    },
+    "6": {
+      "file": "Swamp Temple Expedition - Water On Splats Test 6 Sun Glitter And Caustic Net - 1920x1080.jpg",
+      "caption": "6 sun glitter and light net on walls (code only)",
+      "params": {
+        "cam": {
+          "pos": [
+            0.5,
+            -0.22,
+            -0.6
+          ],
+          "look": [
+            -0.6,
+            -0.75,
+            -1.5
+          ],
+          "fov": 60
+        },
+        "water": {
+          "absorb": [
+            0.8,
+            1.6,
+            3.2
+          ],
+          "scatterCol": [
+            0.095,
+            0.058,
+            0.02
+          ],
+          "scatterK": 0.9,
+          "lightPathW": 1,
+          "wetBand": 0.035,
+          "wetDark": 0.5,
+          "causticUnder": 0.5,
+          "causticAbove": 3,
+          "time": 2,
+          "depthViz": 0,
+          "lampStrength": 0,
+          "waterY": -0.7207407407407407,
+          "causticScale": 2.4,
+          "causticHeight": 0.8
+        },
+        "comp": {
+          "reflMode": 1,
+          "rippleAmp": 0.0035,
+          "rippleFreq": 7,
+          "refrStrength": 0.012,
+          "reflDist": 1,
+          "envCol": [
+            0.45,
+            0.45,
+            0.45
+          ],
+          "deepCol": [
+            0.03,
+            0.018,
+            0.006
+          ],
+          "sunCol": [
+            30,
+            27,
+            22
+          ],
+          "lampCol": [
+            0,
+            0,
+            0
+          ],
+          "ringAmp": 0,
+          "reflGain": 1,
+          "showLayer": 0,
+          "f0": 0.02,
+          "sunDir": [
+            -0.8,
+            0.5,
+            -0.33
+          ],
+          "sunPower": 9000
+        }
+      },
+      "frames": [
+        {
+          "totalMs": 9745.40000000596,
+          "passes": {
+            "updateBelow": 63.70000000298023,
+            "drawBelow": 1874.7000000029802,
+            "updateAbove": 104,
+            "drawAbove": 3586.5999999940395,
+            "updateMirror": 73,
+            "drawMirror": 3609.7000000029802,
+            "composite": 419.3999999985099,
+            "readback": 14.200000002980232
+          },
+          "activeMain": 372140,
+          "activeMirror": 372140
+        }
+      ],
+      "renderedMountainTime": "12/1/2026, 21:51:04"
+    },
+    "1b": {
+      "file": "Swamp Temple Expedition - Water On Splats Test 1b Cube Map Reflection - 1920x1080.jpg",
+      "caption": "1b fallback: static cube map of the room",
+      "params": {
+        "cam": {
+          "pos": [
+            0.15,
+            0.05,
+            -0.15
+          ],
+          "look": [
+            0.1,
+            -0.55,
+            -3.4
+          ]
+        },
+        "noMirror": true,
+        "water": {
+          "absorb": [
+            0.8,
+            1.6,
+            3.2
+          ],
+          "scatterCol": [
+            0.095,
+            0.058,
+            0.02
+          ],
+          "scatterK": 0.9,
+          "lightPathW": 1,
+          "wetBand": 0.035,
+          "wetDark": 0.5,
+          "causticUnder": 0,
+          "causticAbove": 0,
+          "time": 0,
+          "depthViz": 0,
+          "lampStrength": 0,
+          "waterY": -0.7207407407407407
+        },
+        "comp": {
+          "reflMode": 2,
+          "rippleAmp": 0.0026,
+          "rippleFreq": 5.5,
+          "refrStrength": 0.012,
+          "reflDist": 1,
+          "envCol": [
+            0.45,
+            0.45,
+            0.45
+          ],
+          "deepCol": [
+            0.03,
+            0.018,
+            0.006
+          ],
+          "sunCol": [
+            0,
+            0,
+            0
+          ],
+          "lampCol": [
+            0,
+            0,
+            0
+          ],
+          "ringAmp": 0,
+          "reflGain": 1,
+          "showLayer": 0,
+          "f0": 0.02
+        }
+      },
+      "frames": [
+        {
+          "totalMs": 5977.79999999702,
+          "passes": {
+            "updateBelow": 70.19999999552965,
+            "drawBelow": 1469.6000000014901,
+            "updateAbove": 64.79999999701977,
+            "drawAbove": 3952.3000000044703,
+            "composite": 407.79999999701977,
+            "readback": 13.100000001490116
+          },
+          "activeMain": 372140,
+          "activeMirror": 372140
+        }
+      ],
+      "cubeMs": 19713.59999999404,
+      "renderedMountainTime": "12/1/2026, 21:49:47"
+    },
+    "1c": {
+      "file": "Swamp Temple Expedition - Water On Splats Test 1c No Reflection - 1920x1080.jpg",
+      "caption": "1c no reflection at all (flat grey), for comparison",
+      "params": {
+        "cam": {
+          "pos": [
+            0.15,
+            0.05,
+            -0.15
+          ],
+          "look": [
+            0.1,
+            -0.55,
+            -3.4
+          ]
+        },
+        "noMirror": true,
+        "water": {
+          "absorb": [
+            0.8,
+            1.6,
+            3.2
+          ],
+          "scatterCol": [
+            0.095,
+            0.058,
+            0.02
+          ],
+          "scatterK": 0.9,
+          "lightPathW": 1,
+          "wetBand": 0.035,
+          "wetDark": 0.5,
+          "causticUnder": 0,
+          "causticAbove": 0,
+          "time": 0,
+          "depthViz": 0,
+          "lampStrength": 0,
+          "waterY": -0.7207407407407407
+        },
+        "comp": {
+          "reflMode": 0,
+          "rippleAmp": 0.0026,
+          "rippleFreq": 5.5,
+          "refrStrength": 0.012,
+          "reflDist": 1,
+          "envCol": [
+            0.25,
+            0.25,
+            0.25
+          ],
+          "deepCol": [
+            0.03,
+            0.018,
+            0.006
+          ],
+          "sunCol": [
+            0,
+            0,
+            0
+          ],
+          "lampCol": [
+            0,
+            0,
+            0
+          ],
+          "ringAmp": 0,
+          "reflGain": 1,
+          "showLayer": 0,
+          "f0": 0.02
+        }
+      },
+      "frames": [
+        {
+          "totalMs": 6078.19999999553,
+          "passes": {
+            "updateBelow": 87.10000000149012,
+            "drawBelow": 1444.7999999970198,
+            "updateAbove": 64,
+            "drawAbove": 4107,
+            "composite": 371,
+            "readback": 4.299999997019768
+          },
+          "activeMain": 372140,
+          "activeMirror": 372140
+        }
+      ],
+      "renderedMountainTime": "12/1/2026, 21:49:53"
+    },
+    "2b": {
+      "file": "Swamp Temple Expedition - Water On Splats Test 2b Depth Below Surface As Colour - 1920x1080.jpg",
+      "caption": "2b diagnostic: depth below surface per splat, as grey",
+      "params": {
+        "cam": {
+          "pos": [
+            0.15,
+            0.25,
+            -0.6
+          ],
+          "look": [
+            0.2,
+            -0.98,
+            -2.3
+          ]
+        },
+        "noMirror": true,
+        "water": {
+          "absorb": [
+            0.8,
+            1.6,
+            3.2
+          ],
+          "scatterCol": [
+            0.095,
+            0.058,
+            0.02
+          ],
+          "scatterK": 0.9,
+          "lightPathW": 1,
+          "wetBand": 0.035,
+          "wetDark": 0.5,
+          "causticUnder": 0,
+          "causticAbove": 0,
+          "time": 0,
+          "depthViz": 1,
+          "lampStrength": 0,
+          "waterY": -0.7207407407407407,
+          "depthMax": 0.27
+        },
+        "comp": {
+          "reflMode": 1,
+          "rippleAmp": 0.0026,
+          "rippleFreq": 5.5,
+          "refrStrength": 0.012,
+          "reflDist": 1,
+          "envCol": [
+            0.45,
+            0.45,
+            0.45
+          ],
+          "deepCol": [
+            0.03,
+            0.018,
+            0.006
+          ],
+          "sunCol": [
+            0,
+            0,
+            0
+          ],
+          "lampCol": [
+            0,
+            0,
+            0
+          ],
+          "ringAmp": 0,
+          "reflGain": 1,
+          "showLayer": 1,
+          "f0": 0.02
+        }
+      },
+      "frames": [
+        {
+          "totalMs": 5885,
+          "passes": {
+            "updateBelow": 70.39999999850988,
+            "drawBelow": 1844.7000000029802,
+            "updateAbove": 64.79999999701977,
+            "drawAbove": 3458.39999999851,
+            "composite": 442.1000000014901,
+            "readback": 4.600000001490116
+          },
+          "activeMain": 372140,
+          "activeMirror": 372140
+        }
+      ],
+      "renderedMountainTime": "12/1/2026, 21:50:09"
+    },
+    "2c": {
+      "file": "Swamp Temple Expedition - Water On Splats Test 2c Spark Depth Write Probe - 1920x1080.jpg",
+      "caption": "2c diagnostic: Spark depthWrite on, depth buffer as grey",
+      "params": {
+        "cam": {
+          "pos": [
+            0.15,
+            0.25,
+            -0.6
+          ],
+          "look": [
+            0.2,
+            -0.98,
+            -2.3
+          ]
+        }
+      },
+      "frames": [
+        {
+          "totalMs": 4801.5,
+          "passes": {
+            "depthProbe": 4801.5
+          },
+          "activeMain": 500000,
+          "activeMirror": 0
+        }
+      ],
+      "renderedMountainTime": "12/1/2026, 21:50:14"
+    },
+    "5a": {
+      "file": "Swamp Temple Expedition - Water On Splats Test 5a Waist Deep From Above - 1920x1080.jpg",
+      "caption": "5a waist deep (1.0 m), from above",
+      "params": {
+        "cam": {
+          "pos": [
+            0.15,
+            0.3,
+            -0.15
+          ],
+          "look": [
+            0.1,
+            -0.4,
+            -3.4
+          ],
+          "fov": 60
+        },
+        "water": {
+          "absorb": [
+            0.8,
+            1.6,
+            3.2
+          ],
+          "scatterCol": [
+            0.095,
+            0.058,
+            0.02
+          ],
+          "scatterK": 0.9,
+          "lightPathW": 1,
+          "wetBand": 0.035,
+          "wetDark": 0.5,
+          "causticUnder": 0,
+          "causticAbove": 0,
+          "time": 0,
+          "depthViz": 0,
+          "lampStrength": 0,
+          "waterY": -0.23925925925925928
+        },
+        "comp": {
+          "reflMode": 1,
+          "rippleAmp": 0.0026,
+          "rippleFreq": 5.5,
+          "refrStrength": 0.012,
+          "reflDist": 1,
+          "envCol": [
+            0.45,
+            0.45,
+            0.45
+          ],
+          "deepCol": [
+            0.03,
+            0.018,
+            0.006
+          ],
+          "sunCol": [
+            0,
+            0,
+            0
+          ],
+          "lampCol": [
+            0,
+            0,
+            0
+          ],
+          "ringAmp": 0,
+          "reflGain": 1,
+          "showLayer": 0,
+          "f0": 0.02
+        }
+      },
+      "frames": [
+        {
+          "totalMs": 9512,
+          "passes": {
+            "updateBelow": 65.60000000149012,
+            "drawBelow": 2471.3000000044703,
+            "updateAbove": 77,
+            "drawAbove": 3399.1999999955297,
+            "updateMirror": 79.60000000149012,
+            "drawMirror": 3003.2999999970198,
+            "composite": 401.6000000014901,
+            "readback": 14.300000004470348
+          },
+          "activeMain": 280821,
+          "activeMirror": 280821
+        }
+      ],
+      "renderedMountainTime": "12/1/2026, 21:50:45"
+    },
+    "3b": {
+      "file": "Swamp Temple Expedition - Water On Splats Test 3b Waterline Zoom - 1920x1080.jpg",
+      "caption": "3b waterline zoomed in (narrow lens, true pixels)",
+      "params": {
+        "cam": {
+          "pos": [
+            0.25,
+            -0.42,
+            -1.2
+          ],
+          "look": [
+            -0.62,
+            -0.72,
+            -2.2
+          ],
+          "fov": 13
+        },
+        "water": {
+          "absorb": [
+            0.8,
+            1.6,
+            3.2
+          ],
+          "scatterCol": [
+            0.095,
+            0.058,
+            0.02
+          ],
+          "scatterK": 0.9,
+          "lightPathW": 1,
+          "wetBand": 0.035,
+          "wetDark": 0.5,
+          "causticUnder": 0,
+          "causticAbove": 0,
+          "time": 0,
+          "depthViz": 0,
+          "lampStrength": 0,
+          "waterY": -0.7207407407407407
+        },
+        "comp": {
+          "reflMode": 1,
+          "rippleAmp": 0.0026,
+          "rippleFreq": 5.5,
+          "refrStrength": 0.012,
+          "reflDist": 1,
+          "envCol": [
+            0.45,
+            0.45,
+            0.45
+          ],
+          "deepCol": [
+            0.03,
+            0.018,
+            0.006
+          ],
+          "sunCol": [
+            0,
+            0,
+            0
+          ],
+          "lampCol": [
+            0,
+            0,
+            0
+          ],
+          "ringAmp": 0,
+          "reflGain": 1,
+          "showLayer": 0,
+          "f0": 0.02
+        }
+      },
+      "frames": [
+        {
+          "totalMs": 9827,
+          "passes": {
+            "updateBelow": 216.60000000149012,
+            "drawBelow": 1794.7000000029802,
+            "updateAbove": 93.19999999552965,
+            "drawAbove": 3600.8000000044703,
+            "updateMirror": 81.29999999701977,
+            "drawMirror": 3434.39999999851,
+            "composite": 591.8000000044703,
+            "readback": 14
+          },
+          "activeMain": 372140,
+          "activeMirror": 372140
+        }
+      ],
+      "renderedMountainTime": "12/1/2026, 21:52:27"
+    },
+    "6b": {
+      "file": "Swamp Temple Expedition - Water On Splats Test 6b Glitter Sequence Frame 2 - 1920x1080.jpg",
+      "caption": "6b same view 0.25 s later",
+      "params": {
+        "cam": {
+          "pos": [
+            0.5,
+            -0.22,
+            -0.6
+          ],
+          "look": [
+            -0.6,
+            -0.75,
+            -1.5
+          ],
+          "fov": 60
+        },
+        "water": {
+          "absorb": [
+            0.8,
+            1.6,
+            3.2
+          ],
+          "scatterCol": [
+            0.095,
+            0.058,
+            0.02
+          ],
+          "scatterK": 0.9,
+          "lightPathW": 1,
+          "wetBand": 0.035,
+          "wetDark": 0.5,
+          "causticUnder": 0.5,
+          "causticAbove": 3,
+          "time": 2.25,
+          "depthViz": 0,
+          "lampStrength": 0,
+          "waterY": -0.7207407407407407,
+          "causticScale": 2.4,
+          "causticHeight": 0.8
+        },
+        "comp": {
+          "reflMode": 1,
+          "rippleAmp": 0.0035,
+          "rippleFreq": 7,
+          "refrStrength": 0.012,
+          "reflDist": 1,
+          "envCol": [
+            0.45,
+            0.45,
+            0.45
+          ],
+          "deepCol": [
+            0.03,
+            0.018,
+            0.006
+          ],
+          "sunCol": [
+            30,
+            27,
+            22
+          ],
+          "lampCol": [
+            0,
+            0,
+            0
+          ],
+          "ringAmp": 0,
+          "reflGain": 1,
+          "showLayer": 0,
+          "f0": 0.02,
+          "sunDir": [
+            -0.8,
+            0.5,
+            -0.33
+          ],
+          "sunPower": 9000
+        }
+      },
+      "frames": [
+        {
+          "totalMs": 10027.80000000447,
+          "passes": {
+            "updateBelow": 66,
+            "drawBelow": 1513.2000000029802,
+            "updateAbove": 67.89999999850988,
+            "drawAbove": 4068.89999999851,
+            "updateMirror": 85.20000000298023,
+            "drawMirror": 3795.2999999970198,
+            "composite": 413.6000000014901,
+            "readback": 17.700000002980232
+          },
+          "activeMain": 372140,
+          "activeMirror": 372140
+        }
+      ],
+      "renderedMountainTime": "12/1/2026, 21:52:38"
+    },
+    "6c": {
+      "file": "Swamp Temple Expedition - Water On Splats Test 6c Glitter Sequence Frame 3 - 1920x1080.jpg",
+      "caption": "6c same view 0.5 s later",
+      "params": {
+        "cam": {
+          "pos": [
+            0.5,
+            -0.22,
+            -0.6
+          ],
+          "look": [
+            -0.6,
+            -0.75,
+            -1.5
+          ],
+          "fov": 60
+        },
+        "water": {
+          "absorb": [
+            0.8,
+            1.6,
+            3.2
+          ],
+          "scatterCol": [
+            0.095,
+            0.058,
+            0.02
+          ],
+          "scatterK": 0.9,
+          "lightPathW": 1,
+          "wetBand": 0.035,
+          "wetDark": 0.5,
+          "causticUnder": 0.5,
+          "causticAbove": 3,
+          "time": 2.5,
+          "depthViz": 0,
+          "lampStrength": 0,
+          "waterY": -0.7207407407407407,
+          "causticScale": 2.4,
+          "causticHeight": 0.8
+        },
+        "comp": {
+          "reflMode": 1,
+          "rippleAmp": 0.0035,
+          "rippleFreq": 7,
+          "refrStrength": 0.012,
+          "reflDist": 1,
+          "envCol": [
+            0.45,
+            0.45,
+            0.45
+          ],
+          "deepCol": [
+            0.03,
+            0.018,
+            0.006
+          ],
+          "sunCol": [
+            30,
+            27,
+            22
+          ],
+          "lampCol": [
+            0,
+            0,
+            0
+          ],
+          "ringAmp": 0,
+          "reflGain": 1,
+          "showLayer": 0,
+          "f0": 0.02,
+          "sunDir": [
+            -0.8,
+            0.5,
+            -0.33
+          ],
+          "sunPower": 9000
+        }
+      },
+      "frames": [
+        {
+          "totalMs": 9826.79999999702,
+          "passes": {
+            "updateBelow": 61.69999999552965,
+            "drawBelow": 1531.5,
+            "updateAbove": 63.80000000447035,
+            "drawAbove": 3758.10000000149,
+            "updateMirror": 75.79999999701977,
+            "drawMirror": 3834.60000000149,
+            "composite": 493.69999999552965,
+            "readback": 7.600000001490116
+          },
+          "activeMain": 372140,
+          "activeMirror": 372140
+        }
+      ],
+      "renderedMountainTime": "12/1/2026, 21:52:48"
+    }
+  },
+  "file": "kitchen_500k",
+  "width": 1920,
+  "height": 1080,
+  "init": {
+    "numSplats": 500000,
+    "loadMs": 562.5,
+    "three": "187",
+    "halfFloat": true
+  },
+  "pageLogs": []
+}

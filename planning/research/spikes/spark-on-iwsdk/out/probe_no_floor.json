@@ -1,0 +1,251 @@
+{
+ "info": {
+  "threeRevision": "185",
+  "sceneIsThreeScene": true,
+  "cameraIsThreeCamera": true,
+  "gl": {
+   "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+   "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+   "antialias": true,
+   "samples": 4,
+   "drawingBuffer": [
+    960,
+    540
+   ],
+   "multiviewExt": true
+  },
+  "pixelRatio": 1,
+  "toneMapping": 0,
+  "numSplats": 500000,
+  "loadMs": 1421.8999999985099,
+  "xrObject": true,
+  "cameraParent": "Group",
+  "sceneChildren": [
+   "Group",
+   "Mesh",
+   "Line2",
+   "LevelRoot",
+   "Mesh",
+   "AmbientLight",
+   "DirectionalLight"
+  ]
+ },
+ "enter": {
+  "ok": true,
+  "ms": 380,
+  "mode": null,
+  "blend": "opaque",
+  "refSpace": "Bt",
+  "baseLayer": true,
+  "layers": 0,
+  "player": [
+   0,
+   -4.196499824523926,
+   0
+  ]
+ },
+ "samples": [
+  {
+   "t": 22672,
+   "frames": 7,
+   "cam": [
+    0,
+    -6.581,
+    0.031
+   ],
+   "player": [
+    0,
+    -6.581,
+    0
+   ],
+   "sorting": true,
+   "sortDirty": false,
+   "active": 500000,
+   "errors": []
+  },
+  {
+   "t": 38465,
+   "frames": 8,
+   "cam": [
+    0,
+    -405.112,
+    0.031
+   ],
+   "player": [
+    0,
+    -405.112,
+    0
+   ],
+   "sorting": true,
+   "sortDirty": false,
+   "active": 500000,
+   "errors": []
+  },
+  {
+   "t": 56160,
+   "frames": 9,
+   "cam": [
+    0,
+    -728.446,
+    0.031
+   ],
+   "player": [
+    0,
+    -728.446,
+    0
+   ],
+   "sorting": true,
+   "sortDirty": true,
+   "active": 500000,
+   "errors": []
+  },
+  {
+   "t": 89762,
+   "frames": 11,
+   "cam": [
+    0,
+    -1092.112,
+    0.031
+   ],
+   "player": [
+    0,
+    -1092.112,
+    0
+   ],
+   "sorting": true,
+   "sortDirty": true,
+   "active": 500000,
+   "errors": []
+  },
+  {
+   "t": 103537,
+   "frames": 12,
+   "cam": [
+    0,
+    -1780.112,
+    0.031
+   ],
+   "player": [
+    0,
+    -1780.112,
+    0
+   ],
+   "sorting": true,
+   "sortDirty": false,
+   "active": 500000,
+   "errors": []
+  },
+  {
+   "t": 117220,
+   "frames": 13,
+   "cam": [
+    0,
+    -2061.112,
+    0.031
+   ],
+   "player": [
+    0,
+    -2061.112,
+    0
+   ],
+   "sorting": true,
+   "sortDirty": true,
+   "active": 500000,
+   "errors": []
+  }
+ ],
+ "still": {
+  "eye": {
+   "pos": [
+    -0.03150000050663948,
+    -2690.779052734375,
+    0
+   ],
+   "quat": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "proj": [
+    0.9742785692214966,
+    0,
+    0,
+    0,
+    0,
+    1.7320507764816284,
+    0,
+    0,
+    0,
+    0,
+    -1.000100016593933,
+    -1,
+    0,
+    0,
+    -0.10000500082969666,
+    0
+   ]
+  },
+  "ms": 31007.5,
+  "framesWaited": 1,
+  "settled": false,
+  "activeSplats": 500000,
+  "presenting": true,
+  "xrViews": 2,
+  "viewports": [
+   [
+    0,
+    0,
+    960,
+    540
+   ],
+   [
+    480,
+    0,
+    0,
+    540
+   ]
+  ],
+  "cameraPos": [
+   0,
+   -2690.779052734375,
+   0.030689775943756104
+  ],
+  "cameraDir": [
+   0,
+   0,
+   -1
+  ],
+  "fov": 59.99847793469766,
+  "aspect": 1.7777777777777777,
+  "splatQuat": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "calls": 4,
+  "triangles": 2000064,
+  "drawingBuffer": [
+   960,
+   540
+  ],
+  "errors": []
+ },
+ "wallMs": 165278,
+ "file": {
+  "png": "out/IWSDK Emulator Features On.png",
+  "jpg": "out/Desert and Swamp - Spark On IWSDK Test IWSDK Emulator Features On - 960x540.jpg",
+  "width": 960,
+  "height": 540
+ },
+ "logs": [
+  "warning: [xr-input] Failed to load visual asset https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles/meta-quest-touch-plus/left.glb; input will be tracked without a visual.",
+  "warning: [xr-input] Failed to load visual asset https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles/meta-quest-touch-plus/right.glb; input will be tracked without a visual."
+ ],
+ "quiet": {
+  "waitedMs": 61300,
+  "busy": true
+ },
+ "when": "2026-12-02T05:40:47.044Z"
+}

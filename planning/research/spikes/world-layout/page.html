@@ -1,0 +1,112 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Desert Tomb Expedition - World Layout grey box</title>
+<style>html,body{margin:0;background:#fff;overflow:hidden;font-family:Arial,Helvetica,sans-serif}#gl,#ov{position:absolute;left:0;top:0}</style></head>
+<body><canvas id="gl"></canvas><canvas id="ov"></canvas>
+<script type="module">
+// Grey-box page for the World Layout. Loads the layout JSON and draws it in flat greys by kind.
+// URL: ?mode=cam&pic=P04 | ?mode=plan&z0=38&z1=-28 | ?mode=section&z0=38&z1=-28&y0=-5&y1=12
+import * as THREE from './node_modules/three/build/three.module.js';
+const Q = new URLSearchParams(location.search), mode = Q.get('mode') || 'cam', pic = Q.get('pic') || 'P01';
+const num = (k, d) => Q.has(k) ? parseFloat(Q.get(k)) : d;
+const L = await (await fetch('/planning/Desert%20Tomb%20Expedition%20-%20World%20Layout.json')).json();
+const W = innerWidth, H = innerHeight, gl = document.getElementById('gl'), ov = document.getElementById('ov');
+gl.width = ov.width = W; gl.height = ov.height = H;
+const renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xffffff);
+scene.add(new THREE.AmbientLight(0xffffff, 1.5));
+const d1 = new THREE.DirectionalLight(0xffffff, 1.6); d1.position.set(0.5, 1, 0.8); scene.add(d1);
+const d2 = new THREE.DirectionalLight(0xffffff, 0.7); d2.position.set(-0.7, 0.2, -0.6); scene.add(d2);
+const d3 = new THREE.DirectionalLight(0xffffff, 0.9); d3.position.set(0.2, -1, 0.3); scene.add(d3);
+const PLAN = mode === 'plan' ? { floor: 0xe4e4e4, wall: 0x5c5c5c, rock: 0x767676, pillar: 0x4a4a4a, plinth: 0xb4b4b4, statue: 0x8c8c8c, prop: 0x9c9c9c, platform: 0xcfcfcf, step: 0xd8d8d8 } : {};
+const GREY0 = { floor: 0x8f8f8f, wall: 0xbdbdbd, ceiling: 0x7c7c7c, rock: 0xa9a9a9, pillar: 0xd6d6d6, plinth: 0xb2b2b2, statue: 0xe6e6e6, prop: 0x666666, platform: 0xa2a2a2, step: 0x9a9a9a };
+const edgeMat = new THREE.LineBasicMaterial({ color: 0x1c1c1c });
+const rad = d => d * Math.PI / 180;
+const GREY = Object.assign({}, GREY0, PLAN);
+let cam = null, camArea = null;
+for (const a of L.areas) for (const c of a.cameras) if (c.picture === pic) { cam = c; camArea = a; }
+const cut = [];
+for (const a of L.areas) for (const s0 of a.solids) {
+  if (s0.kind === 'void') continue;
+  let s = s0;
+  if (mode === 'cam') {
+    if (s.only_in && !s.only_in.includes(pic)) continue;
+    if (s.hidden_in && s.hidden_in.includes(pic)) continue;
+    if (s.shown && (s.shown.pictures || []).includes(pic)) s = Object.assign({}, s0, s0.shown);
+  } else {
+    if (a.id === '9') continue;
+    if (mode === 'plan' && (s.kind === 'ceiling' || s.overhead)) continue;
+  }
+  const [sx, sy, sz] = s.size;
+  const g = s.shape === 'cylinder' ? new THREE.CylinderGeometry(0.5, 0.5, 1, 20) : new THREE.BoxGeometry(1, 1, 1);
+  const mapc = Q.has('map') ? (s.kind === 'floor' && (a.id === '1' || a.id === '2') ? 0xe8d6a6 : s.kind === 'rock' ? 0x9c8a74 : null) : null;
+  const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: mapc || GREY[s.kind] || 0x999999, side: THREE.DoubleSide }));
+  m.scale.set(sx, sy, sz); m.position.set(...s.centre); m.rotation.order = 'YXZ';
+  m.rotation.set(rad(s.tilt_x_deg || 0), rad(s.turn_y_deg || 0), rad(s.tilt_z_deg || 0));
+  scene.add(m);
+  const e = new THREE.LineSegments(new THREE.EdgesGeometry(g, 30), edgeMat);
+  e.scale.copy(m.scale); e.position.copy(m.position); e.rotation.copy(m.rotation); scene.add(e);
+  if (mode === 'section' && s.shape === 'box' && !(s.turn_y_deg) && !(s.tilt_z_deg) && Math.abs(s.centre[0]) <= sx / 2 - 0.02) cut.push(s);
+}
+const c2 = ov.getContext('2d');
+let camera;
+if (mode === 'cam') {
+  camera = new THREE.PerspectiveCamera(cam.vfov_deg, W / H, 0.05, 8000);
+  camera.position.set(...cam.p); camera.up.set(0, 1, 0); camera.lookAt(...cam.look_at);
+  scene.background = new THREE.Color(cam.p[2] > 0 ? 0xdcdcdc : 0x161616);
+  renderer.render(scene, camera);
+} else {
+  const bare = Q.has('bare'), z0 = num('z0', 38), z1 = num('z1', -28), mL = bare ? 0 : 46, mT = bare ? 0 : 54, mB = 30, ppm = bare ? W / (z0 - z1) : (W - mL - 10) / (z0 - z1);
+  const plan = mode === 'plan';
+  const v0 = plan ? num('x0', -7) : num('y1', 12), v1 = plan ? num('x1', 12.5) : num('y0', -5);   // top and bottom of the drawing in world units
+  const sgn = plan ? 1 : -1, hpx = Math.abs(v1 - v0) * ppm;
+  const X = z => mL + (z0 - z) * ppm, Y = v => mT + (v - v0) * sgn * ppm;
+  camera = new THREE.OrthographicCamera(-(z0 - z1) / 2, (z0 - z1) / 2, Math.abs(v1 - v0) / 2, -Math.abs(v1 - v0) / 2, 0.1, 400);
+  if (plan) { camera.position.set((v0 + v1) / 2, 150, (z0 + z1) / 2); camera.up.set(-1, 0, 0); camera.lookAt((v0 + v1) / 2, 0, (z0 + z1) / 2); }
+  else { camera.position.set(60, (v0 + v1) / 2, (z0 + z1) / 2); camera.up.set(0, 1, 0); camera.lookAt(0, (v0 + v1) / 2, (z0 + z1) / 2);
+    renderer.clippingPlanes = [new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0.02)]; }
+  renderer.setViewport(mL, H - mT - hpx, (z0 - z1) * ppm, hpx); renderer.setScissor(mL, H - mT - hpx, (z0 - z1) * ppm, hpx); renderer.setScissorTest(true);
+  renderer.render(scene, camera);
+  // ---- drawing on top: cut solids, 1 metre grid, path, labels
+  c2.save(); c2.beginPath(); c2.rect(mL, mT, (z0 - z1) * ppm, hpx); c2.clip();
+  if (!plan) { c2.fillStyle = 'rgba(40,40,40,0.82)';
+    for (const s of cut) { const t = rad(s.tilt_x_deg || 0), hz = s.size[2] / 2, hy = s.size[1] / 2; c2.beginPath();
+      [[-hz, -hy], [hz, -hy], [hz, hy], [-hz, hy]].forEach(([dz, dy], i) => { const y = s.centre[1] + dy * Math.cos(t) - dz * Math.sin(t), z = s.centre[2] + dy * Math.sin(t) + dz * Math.cos(t); i ? c2.lineTo(X(z), Y(y)) : c2.moveTo(X(z), Y(y)); });
+      c2.closePath(); c2.fill(); } }
+  if (bare) { c2.restore(); } else {
+  for (let z = Math.ceil(z1); z <= Math.floor(z0); z++) { c2.strokeStyle = z % 5 === 0 ? 'rgba(0,60,140,0.38)' : 'rgba(0,60,140,0.14)'; c2.lineWidth = 1; c2.beginPath(); c2.moveTo(Math.round(X(z)) + 0.5, mT); c2.lineTo(Math.round(X(z)) + 0.5, mT + hpx); c2.stroke(); }
+  for (let v = Math.ceil(Math.min(v0, v1)); v <= Math.floor(Math.max(v0, v1)); v++) { c2.strokeStyle = v % 5 === 0 ? 'rgba(0,60,140,0.38)' : 'rgba(0,60,140,0.14)'; c2.beginPath(); c2.moveTo(mL, Math.round(Y(v)) + 0.5); c2.lineTo(mL + (z0 - z1) * ppm, Math.round(Y(v)) + 0.5); c2.stroke(); }
+  const drawPath = (a, col, dash, off) => { c2.strokeStyle = col; c2.lineWidth = 2.2; c2.setLineDash(dash); c2.beginPath();
+    a.path.forEach((q, i) => { const x = X(q.p[2]), y = plan ? Y(q.p[0]) + off : Y(q.p[1] + (off ? 0.25 : 0)); i ? c2.lineTo(x, y) : c2.moveTo(x, y); }); c2.stroke(); c2.setLineDash([]);
+    for (const q of a.path) if (q.stop_s > 0) { const x = X(q.p[2]), y = plan ? Y(q.p[0]) + off : Y(q.p[1] + (off ? 0.25 : 0)); c2.fillStyle = col; c2.beginPath(); c2.arc(x, y, 4.5, 0, 7); c2.fill();
+      c2.font = 'bold 11px Arial'; c2.lineWidth = 3; c2.strokeStyle = '#fff'; c2.strokeText(q.stop_s + ' s', x + 6, y - 5); c2.fillText(q.stop_s + ' s', x + 6, y - 5); c2.strokeStyle = col; } };
+  for (const a of L.areas) if (a.id === '9') drawPath(a, '#1668c7', [7, 5], plan ? 0 : 1);
+  for (const a of L.areas) if (a.id !== '9') drawPath(a, '#c8281e', [], 0);
+  if (!plan) { c2.strokeStyle = '#c8281e'; c2.lineWidth = 1; c2.setLineDash([2, 4]); for (const a of L.areas) if (a.id !== '9' && a.id !== '4a') { c2.beginPath(); a.path.forEach((q, i) => { i ? c2.lineTo(X(q.p[2]), Y(q.p[1] + L.eye_height_m)) : c2.moveTo(X(q.p[2]), Y(q.p[1] + L.eye_height_m)); }); c2.stroke(); } c2.setLineDash([]); }
+  // openings
+  c2.font = '10px Arial';
+  const seen = [];
+  for (const a of L.areas) if (a.id !== '9') for (const o of a.openings) { if (seen.some(q => Math.hypot(q[0] - o.centre[0], q[2] - o.centre[2]) < 1.2)) continue; seen.push(o.centre); const x = X(o.centre[2]), y = plan ? Y(o.centre[0]) : Y(o.centre[1] + o.height / 2);
+    c2.fillStyle = '#0a6b2d'; c2.beginPath(); c2.moveTo(x, y); c2.lineTo(x - 5, y - 9); c2.lineTo(x + 5, y - 9); c2.closePath(); c2.fill();
+    const t = o.width + ' x ' + o.height; c2.lineWidth = 3; c2.strokeStyle = '#fff'; c2.strokeText(t, x - 16, y - 12); c2.fillText(t, x - 16, y - 12); }
+  // cameras (plan only)
+  if (plan) for (const a of L.areas) for (const c of a.cameras) { const x = X(c.p[2]), y = Y(c.p[0]), dx = -(c.look_at[2] - c.p[2]), dy = c.look_at[0] - c.p[0], n = Math.hypot(dx, dy) || 1;
+    c2.strokeStyle = '#7a1fa2'; c2.fillStyle = '#7a1fa2'; c2.lineWidth = 1.5; c2.beginPath(); c2.moveTo(x, y); c2.lineTo(x + dx / n * 22, y + dy / n * 22); c2.stroke(); c2.beginPath(); c2.arc(x, y, 3, 0, 7); c2.fill();
+    c2.font = 'bold 10px Arial'; c2.lineWidth = 3; c2.strokeStyle = '#fff'; c2.strokeText(c.picture, x - 10, y + 14); c2.fillText(c.picture, x - 10, y + 14); }
+  c2.restore();
+  // frame, scales, area names in the top margin
+  c2.strokeStyle = '#222'; c2.lineWidth = 1; c2.strokeRect(mL + 0.5, mT + 0.5, (z0 - z1) * ppm, hpx);
+  c2.fillStyle = '#222'; c2.font = '11px Arial'; c2.textAlign = 'center';
+  for (let z = Math.ceil(z1 / 5) * 5; z <= z0; z += 5) c2.fillText('z ' + z, X(z), mT + hpx + 14);
+  c2.textAlign = 'right';
+  for (let v = Math.ceil(Math.min(v0, v1) / 5) * 5; v <= Math.max(v0, v1); v += 5) c2.fillText((plan ? 'x ' : 'y ') + v, mL - 4, Y(v) + 4);
+  c2.textAlign = 'left'; let row = 0;
+  for (const a of L.areas) { if (a.id === '9') continue; const b = a.bounds, za = Math.min(z0, b.max[2]), zb = Math.max(z1, b.min[2]); if (za <= zb) continue;
+    const sx = (b.max[0] - b.min[0]).toFixed(1), sy = (b.max[1] - b.min[1]).toFixed(1), sz = (b.max[2] - b.min[2]).toFixed(1);
+    const y = 14 + (row++ % 3) * 13; c2.fillStyle = '#111'; c2.font = 'bold 11px Arial';
+    const t = a.id + ' ' + a.name + (plan ? '  ' + sz + ' long x ' + sx + ' wide' : '  ' + sz + ' long x ' + sy + ' high');
+    const tw = c2.measureText(t).width, right = X(za) + 3 + tw > W - 4; c2.textAlign = right ? 'right' : 'left'; c2.fillText(t, right ? X(za) - 3 : X(za) + 3, y); c2.textAlign = 'left'; c2.strokeStyle = '#111'; c2.beginPath(); c2.moveTo(X(za) + 0.5, y - 9); c2.lineTo(X(za) + 0.5, mT); c2.stroke();
+    if (plan) { c2.setLineDash([4, 3]); c2.strokeStyle = 'rgba(0,0,0,0.55)'; c2.strokeRect(X(b.max[2]), Y(b.min[0]), (b.max[2] - b.min[2]) * ppm, (b.max[0] - b.min[0]) * ppm); c2.setLineDash([]); } }
+} }
+window.ready = true;
+</script></body></html>

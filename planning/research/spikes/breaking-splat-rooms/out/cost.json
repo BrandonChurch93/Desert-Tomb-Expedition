@@ -1,0 +1,84 @@
+{
+  "file": "kitchen_500k",
+  "width": 960,
+  "height": 540,
+  "splats": 500000,
+  "repeats": 2,
+  "when": "01/12/2026, 23:10:17 MT",
+  "waited": 0,
+  "rows": [
+    {
+      "name": "plain room, no modifier attached",
+      "totalS": 6.46,
+      "updateS": 0.21,
+      "drawS": 6.28
+    },
+    {
+      "name": "modifier attached, everything off",
+      "totalS": 6,
+      "updateS": 0.33,
+      "drawS": 5.68
+    },
+    {
+      "name": "one rigid piece (route A, modifier)",
+      "totalS": 6.38,
+      "updateS": 0.25,
+      "drawS": 6.13
+    },
+    {
+      "name": "eight pieces, noisy cuts, edges shrunk and faded",
+      "totalS": 5.97,
+      "updateS": 0.35,
+      "drawS": 5.77
+    },
+    {
+      "name": "one rigid piece (route B, second SplatMesh)",
+      "totalS": 11.75,
+      "updateS": 0.3,
+      "drawS": 11.44
+    },
+    {
+      "name": "one rigid piece (route C, skinning)",
+      "totalS": 5.92,
+      "updateS": 0.39,
+      "drawS": 5.69
+    },
+    {
+      "name": "crack colour test, 24 segments",
+      "totalS": 5.32,
+      "updateS": 0.24,
+      "drawS": 5.08
+    },
+    {
+      "name": "contact shadows and floor clearing, 8 blocks",
+      "totalS": 6.03,
+      "updateS": 0.31,
+      "drawS": 5.72
+    },
+    {
+      "name": "whole-room tremor",
+      "totalS": 5.69,
+      "updateS": 0.26,
+      "drawS": 5.47
+    },
+    {
+      "name": "1,000 extra splats rebuilt this frame",
+      "totalS": 6.61,
+      "updateS": 0.24,
+      "drawS": 6.38
+    },
+    {
+      "name": "10,000 extra splats rebuilt this frame",
+      "totalS": 6.49,
+      "updateS": 0.24,
+      "drawS": 6.25
+    },
+    {
+      "name": "plain room again (drift check)",
+      "totalS": 6.18,
+      "updateS": 0.32,
+      "drawS": 5.86
+    }
+  ],
+  "logs": []
+}

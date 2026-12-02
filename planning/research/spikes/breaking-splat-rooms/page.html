@@ -1,0 +1,353 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">
+{ "imports": {
+  "three": "/node_modules/three/build/three.module.js",
+  "three/addons/": "/node_modules/three/examples/jsm/",
+  "@sparkjsdev/spark": "/node_modules/@sparkjsdev/spark/dist/spark.module.js"
+} }
+</script>
+</head>
+<body>
+<script type="module">
+// Breaking-splat-rooms test page. One stateless call, window.drawFrame(p), draws one still from a full description p.
+import * as THREE from "three";
+import { SparkRenderer, SplatMesh, PackedSplats, SplatSkinning, dyno } from "@sparkjsdev/spark";
+
+const S = {}; window.S = S;
+const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const NP = 8, NSEG = 24, NSH = 10;   // pieces, crack segments, blob shadows
+
+// ---------- the world-space modifier: rigid pieces, cut edges, cracks, blob shadows, tremor, warm lamp ----------
+function makeBreakModifier() {
+  const U = {
+    gOn: dyno.dynoFloat(0), boxMin: dyno.dynoVec3(V3()), boxMax: dyno.dynoVec3(V3()),
+    pl0: dyno.dynoVec4(new THREE.Vector4(0, 0, 0, 1e6)), pl1: dyno.dynoVec4(new THREE.Vector4(0, 0, 0, 1e6)), pl2: dyno.dynoVec4(new THREE.Vector4(0, 0, 0, 1e6)),
+    noiseAmp: dyno.dynoFloat(0), noiseFreq: dyno.dynoFloat(6), boxNoise: dyno.dynoFloat(0),
+    edgeMode: dyno.dynoFloat(0), edgeShrink: dyno.dynoFloat(0.3), restEdge: dyno.dynoFloat(0), show: dyno.dynoFloat(0), debug: dyno.dynoFloat(0),
+    crackOn: dyno.dynoFloat(0), crackT: dyno.dynoFloat(0), crackW: dyno.dynoFloat(0.01), crackRim: dyno.dynoFloat(0.5), crackDur: dyno.dynoFloat(0.2), crackN: dyno.dynoVec3(V3(1, 0, 0)), crackTol: dyno.dynoFloat(0.05),
+    shOn: dyno.dynoFloat(0), shFloor: dyno.dynoFloat(-0.98), shStrength: dyno.dynoFloat(0.6),
+    tremAmp: dyno.dynoFloat(0), tremT: dyno.dynoFloat(0),
+    lampPos: dyno.dynoVec3(V3()), lampCol: dyno.dynoVec3(V3()), lampK: dyno.dynoFloat(4),
+  };
+  for (let i = 0; i < NP; i++) { U[`pq${i}`] = dyno.dynoVec4(new THREE.Vector4(0, 0, 0, 1)); U[`pp${i}`] = dyno.dynoVec3(V3()); U[`pt${i}`] = dyno.dynoVec3(V3()); }
+  for (let i = 0; i < NSEG; i++) { U[`ca${i}`] = dyno.dynoVec4(new THREE.Vector4(0, 0, 0, 1)); U[`cb${i}`] = dyno.dynoVec4(new THREE.Vector4(0, 0, 0, 1e6)); }
+  for (let i = 0; i < NSH; i++) { U[`sh${i}`] = dyno.dynoVec4(new THREE.Vector4(0, -100, 0, 0.1)); U[`fp${i}`] = dyno.dynoVec4(new THREE.Vector4(0, 0, 1, 0)); }
+  const typeOf = (u) => u.value?.isVector4 ? "vec4" : u.value?.isVector3 ? "vec3" : "float";
+  const inTypes = { gsplat: dyno.Gsplat }; for (const k in U) inTypes[k] = typeOf(U[k]);
+  const modifier = dyno.dynoBlock({ gsplat: dyno.Gsplat }, { gsplat: dyno.Gsplat }, ({ gsplat }) => {
+    const d = new dyno.Dyno({
+      inTypes, outTypes: { gsplat: dyno.Gsplat },
+      globals: () => [dyno.defineGsplat, dyno.unindent(`
+        float brkNoise(vec3 p) { return sin(p.x * 7.1 + p.y * 3.3 + 1.7) * sin(p.y * 9.7 + p.z * 5.1 + 0.3) + 0.5 * sin(p.z * 17.3 + p.x * 11.7) * sin(p.y * 13.1 + 2.1); }
+        float brkSeg(vec3 p, vec3 a, vec3 b) { vec3 pa = p - a, ba = b - a; float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-9), 0.0, 1.0); return length(pa - ba * h); }
+      `)],
+      statements: ({ inputs: I, outputs: O }) => {
+        const g = O.gsplat;
+        const pieceSel = Array.from({ length: NP }, (_, i) => `${i ? "else " : ""}if (id == ${i}) { q = ${I[`pq${i}`]}; pv = ${I[`pp${i}`]}; tr = ${I[`pt${i}`]}; }`).join("\n");
+        const segs = Array.from({ length: NSEG }, (_, i) => `{ vec4 a = ${I[`ca${i}`]}, b = ${I[`cb${i}`]}; if (${I.crackT} > b.w) { vec3 e = mix(a.xyz, b.xyz, clamp((${I.crackT} - b.w) / ${I.crackDur}, 0.0, 1.0)); dmin = min(dmin, brkSeg(cp, a.xyz, e) / a.w); off = dot(c0 - a.xyz, ${I.crackN}); } }`).join("\n");
+        const shs = Array.from({ length: NSH }, (_, i) => `{ vec4 s = ${I[`sh${i}`]}; vec4 f = ${I[`fp${i}`]}; if (f.x > 0.0) { float h = max(s.y, 0.0); vec2 dd = c0.xz - s.xz; vec2 lp = vec2(f.z * dd.x + f.w * dd.y, -f.w * dd.x + f.z * dd.y); vec2 qd = abs(lp) - f.xy; float dr = length(max(qd, 0.0)) + min(max(qd.x, qd.y), 0.0);
+          shade *= 1.0 - ${I.shStrength} / (1.0 + 5.0 * h) * exp(-max(dr, 0.0) / (0.045 + 0.6 * h)); if (s.w > 0.5) foot = min(foot, dr); } }`).join("\n");
+        return dyno.unindentLines(`
+          ${g} = ${I.gsplat};
+          {
+            vec3 c0 = ${g}.center;
+            vec3 sc = ${g}.scales;
+            float ext = max(2.0 * max(sc.x, max(sc.y, sc.z)), 1e-4);
+            if (${I.crackOn} > 0.5) {
+              float dmin = 1e9; float off = 0.0;
+              vec3 cp = c0 - ${I.crackN} * dot(c0 - ${I.ca0}.xyz, ${I.crackN});   // splat centre dropped onto the wall plane
+              ${segs}
+              if (abs(dot(c0 - ${I.ca0}.xyz, ${I.crackN})) > ${I.crackTol}) dmin = 1e9;
+              float w = ${I.crackW};
+              float core = 1.0 - smoothstep(w * 0.5, w, dmin);
+              float rim = (1.0 - smoothstep(w, w * 2.5, dmin)) * (1.0 - core);
+              ${g}.rgba.rgb = mix(${g}.rgba.rgb, ${g}.rgba.rgb * 1.2 + vec3(0.06), rim * ${I.crackRim});
+              ${g}.rgba.rgb = mix(${g}.rgba.rgb, vec3(0.03, 0.022, 0.016), core);
+            }
+            if (${I.shOn} > 0.5 && c0.y < ${I.shFloor} + 0.1) {
+              float shade = 1.0; float foot = 1e9;
+              ${shs}
+              ${g}.rgba.rgb *= shade;
+              // floor splats are flat discs tested against mesh depth at their centre only, so discs beside a block paint over its base:
+              // shrink the ones at the foot of a resting block that would reach into it (splats well under the block are hidden by it anyway)
+              if (foot > -0.03 && foot < 1e8) ${g}.scales *= clamp((foot + 0.03) / (1.5 * ext), 0.3, 1.0);
+            }
+            if (${I.lampK} > 0.0) {
+              vec3 toL = ${I.lampPos} - c0;
+              vec3 lin = pow(max(${g}.rgba.rgb, vec3(0.0)), vec3(2.2));
+              lin *= vec3(1.0) + ${I.lampCol} / (1.0 + ${I.lampK} * dot(toL, toL));
+              ${g}.rgba.rgb = pow(lin, vec3(1.0 / 2.2));
+            }
+            if (${I.gOn} > 0.5) {
+              vec3 lo = ${I.boxMin} - c0, hi = c0 - ${I.boxMax};
+              float dOut = max(max(lo.x, hi.x), max(max(lo.y, hi.y), max(lo.z, hi.z)));
+              dOut += ${I.boxNoise} * brkNoise(c0.xzy * 3.1 + vec3(4.0, 1.0, 9.0));   // ragged outline instead of a ruled box
+              float nz = ${I.noiseAmp} * brkNoise(c0 * ${I.noiseFreq});
+              if (dOut < 0.0) {
+                int id = 0; float dEdge = -dOut; float s;
+                s = dot(${I.pl0}.xyz, c0) - ${I.pl0}.w + nz * step(0.5, dot(${I.pl0}.xyz, ${I.pl0}.xyz)); if (s > 0.0) id += 1; dEdge = min(dEdge, abs(s));
+                s = dot(${I.pl1}.xyz, c0) - ${I.pl1}.w + nz * step(0.5, dot(${I.pl1}.xyz, ${I.pl1}.xyz)); if (s > 0.0) id += 2; dEdge = min(dEdge, abs(s));
+                s = dot(${I.pl2}.xyz, c0) - ${I.pl2}.w + nz * step(0.5, dot(${I.pl2}.xyz, ${I.pl2}.xyz)); if (s > 0.0) id += 4; dEdge = min(dEdge, abs(s));
+                vec4 q = vec4(0.0, 0.0, 0.0, 1.0); vec3 pv = vec3(0.0), tr = vec3(0.0);
+                ${pieceSel}
+                float f = clamp(dEdge / ext, 0.0, 1.0);
+                int em = int(${I.edgeMode} + 0.5);
+                if (em == 1 || em == 3) ${g}.scales *= mix(${I.edgeShrink}, 1.0, f);
+                if (em == 2 || em == 3) ${g}.rgba.a *= smoothstep(0.0, 1.0, f);
+                ${g}.center = quatVec(q, c0 - pv) + pv + tr;
+                ${g}.quaternion = quatQuat(q, ${g}.quaternion);
+                if (${I.debug} > 0.5) ${g}.rgba.rgb = mix(${g}.rgba.rgb, debugColorHue(uint(id + 1)), 0.6);
+                if (${I.show} > 1.5) ${g}.rgba.a = 0.0;
+              } else {
+                if (${I.show} > 0.5 && ${I.show} < 1.5) ${g}.rgba.a = 0.0;
+                if (${I.restEdge} > 0.5) ${g}.rgba.a *= smoothstep(0.0, 1.0, clamp(dOut / ext, 0.0, 1.0));
+              }
+            }
+            if (${I.tremAmp} > 0.0) {
+              float ph = dot(c0, vec3(2.3, 0.7, 1.9)) - ${I.tremT} * 38.0;
+              ${g}.center += ${I.tremAmp} * vec3(sin(ph), 0.6 * sin(ph * 1.31 + 1.0), cos(ph * 0.83));
+            }
+          }
+        `);
+      },
+    });
+    return { gsplat: d.apply({ gsplat, ...U }).gsplat };
+  });
+  return { modifier, U };
+}
+
+function setModifierState(U, p) {
+  const g = p.group;
+  U.gOn.value = g ? 1 : 0;
+  if (g) {
+    U.boxMin.value.fromArray(g.box[0]); U.boxMax.value.fromArray(g.box[1]);
+    for (let i = 0; i < 3; i++) { const pl = g.planes?.[i]; U[`pl${i}`].value.set(...(pl || [0, 0, 0, 1e6])); }
+    U.noiseAmp.value = g.noiseAmp ?? 0; U.noiseFreq.value = g.noiseFreq ?? 6; U.boxNoise.value = g.boxNoise ?? 0;
+    U.edgeMode.value = g.edgeMode ?? 0; U.edgeShrink.value = g.edgeShrink ?? 0.3; U.restEdge.value = g.restEdge ? 1 : 0; U.debug.value = g.debug ? 1 : 0;
+    for (let i = 0; i < NP; i++) { const pc = g.pieces?.[i]; U[`pq${i}`].value.set(...(pc?.q || [0, 0, 0, 1])); U[`pp${i}`].value.fromArray(pc?.pivot || [0, 0, 0]); U[`pt${i}`].value.fromArray(pc?.t || [0, 0, 0]); }
+  }
+  const c = p.cracks;
+  U.crackOn.value = c ? 1 : 0;
+  if (c) {
+    U.crackT.value = c.t; U.crackW.value = c.w ?? 0.01; U.crackRim.value = c.rim ?? 0.5; U.crackDur.value = c.dur ?? 0.2; U.crackN.value.fromArray(c.n || [1, 0, 0]); U.crackTol.value = c.tol ?? 0.05;
+    for (let i = 0; i < NSEG; i++) { const s = c.segs[i]; U[`ca${i}`].value.set(...(s ? [...s.a, s.wm ?? 1] : [0, 0, 0, 1])); U[`cb${i}`].value.set(...(s ? [...s.b, s.birth ?? 0] : [0, 0, 0, 1e6])); }
+  }
+  const sh = p.shadows;
+  U.shOn.value = sh ? 1 : 0;
+  if (sh) { U.shFloor.value = sh.floor; U.shStrength.value = sh.strength ?? 0.6; for (let i = 0; i < NSH; i++) { U[`sh${i}`].value.set(...(sh.blobs[i] || [0, 0, 0, 0])); U[`fp${i}`].value.set(...(sh.feet?.[i] || [0, 0, 1, 0])); } }
+  U.tremAmp.value = p.tremor?.amp ?? 0; U.tremT.value = p.tremor?.t ?? 0;
+  const l = p.lamp;
+  U.lampK.value = l ? (l.k ?? 4) : 0; if (l) { U.lampPos.value.fromArray(l.pos); U.lampCol.value.fromArray(l.splatGain ?? [0, 0, 0]); }
+}
+
+// ---------- textures and meshes ----------
+function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function stoneTexture(size, base, seed, masonry) {
+  const c = document.createElement("canvas"); c.width = c.height = size; const x = c.getContext("2d"); const r = rng(seed);
+  x.fillStyle = `rgb(${base.map(v => Math.round(v)).join(",")})`; x.fillRect(0, 0, size, size);
+  if (masonry) {   // rows of rough blocks with dark joints
+    const rows = masonry; const rh = size / rows;
+    for (let j = 0; j < rows; j++) { let px = -r() * rh; while (px < size) { const w = rh * (1.2 + r() * 1.2); const k = 0.75 + r() * 0.5; x.fillStyle = `rgb(${base.map(v => Math.round(v * k)).join(",")})`; x.fillRect(px + 3, j * rh + 3, w - 6, rh - 6); px += w; } }
+  }
+  // soft mottling, then fine grain, then a few hairline veins: stone, not television static
+  for (let i = 0; i < 260; i++) { const cx = r() * size, cy = r() * size, rad = size * (0.03 + r() * 0.16); const g = x.createRadialGradient(cx, cy, 0, cx, cy, rad); const dark = r() > 0.45; const a = 0.05 + r() * 0.1; g.addColorStop(0, dark ? `rgba(20,14,8,${a})` : `rgba(255,236,205,${a * 0.8})`); g.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = g; x.fillRect(cx - rad, cy - rad, rad * 2, rad * 2); }
+  for (let i = 0; i < size * size / 14; i++) { const k = r(); x.fillStyle = k > 0.5 ? `rgba(255,240,220,${0.02 + r() * 0.05})` : `rgba(0,0,0,${0.03 + r() * 0.08})`; const s = 1 + r() * (r() > 0.985 ? 9 : 2); x.fillRect(r() * size, r() * size, s, s * (0.5 + r())); }
+  x.strokeStyle = "rgba(15,10,6,0.35)"; x.lineWidth = 1;
+  for (let i = 0; i < 7; i++) { let px = r() * size, py = r() * size, a = r() * 6.28; x.beginPath(); x.moveTo(px, py); for (let j = 0; j < 14; j++) { a += (r() - 0.5) * 1.2; px += Math.cos(a) * size * 0.03; py += Math.sin(a) * size * 0.03; x.lineTo(px, py); } x.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+}
+function bumpFrom(tex) { const t = new THREE.CanvasTexture(tex.image); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
+const n3 = (x, y, z, f) => Math.sin(x * f * 1.7 + y * f * 2.3 + 1.3) * Math.sin(y * f * 1.9 + z * f * 2.9 + 0.7) + 0.5 * Math.sin(z * f * 4.1 + x * f * 3.7) * Math.sin(y * f * 5.3 + 2.0);
+function roughBlock(size, seed, mat) {
+  const r = rng(seed); const [sx, sy, sz] = size;
+  const geo = new THREE.BoxGeometry(sx, sy, sz, 7, 7, 7); const pos = geo.attributes.position; const amp = 0.035 * Math.min(sx, sy, sz) + 0.006; const off = r() * 50;
+  const chips = Array.from({ length: 3 }, () => ({ c: [(r() > 0.5 ? 1 : -1) * sx / 2, (r() > 0.5 ? 1 : -1) * sy / 2, (r() > 0.5 ? 1 : -1) * sz / 2], rad: 0.25 + r() * 0.35 }));
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    const nx = n3(x + off, y, z, 9), ny = n3(y + off, z, x, 9), nz = n3(z + off, x, y, 9);
+    x += nx * amp; y += ny * amp; z += nz * amp;
+    for (const ch of chips) { const d = Math.hypot((x - ch.c[0]) / sx, (y - ch.c[1]) / sy, (z - ch.c[2]) / sz); if (d < ch.rad) { const k = 0.55 * (1 - d / ch.rad); x -= ch.c[0] * k; y -= ch.c[1] * k; z -= ch.c[2] * k; } }
+    pos.setXYZ(i, x, y, z);
+  }
+  geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; return m;
+}
+
+window.init = async (opts) => {
+  const t0 = performance.now();
+  const canvas = document.createElement("canvas"); canvas.width = opts.width; canvas.height = opts.height; document.body.appendChild(canvas);
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(1); renderer.setSize(opts.width, opts.height, false);
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+  const gl = renderer.getContext();
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x000000);
+  const camera = new THREE.PerspectiveCamera(60, opts.width / opts.height, 0.05, 1000);
+  const spark = new SparkRenderer({ renderer, autoUpdate: false }); scene.add(spark);
+  const splats = new SplatMesh({ url: opts.url, lod: false });
+  splats.quaternion.set(1, 0, 0, 0);          // World Labs exports are +y down: turn 180 degrees about X
+  const main = makeBreakModifier();
+  splats.worldModifier = main.modifier; splats.updateGenerator();
+  scene.add(splats);
+  await splats.initialized;
+  // lights for meshes: grey fill standing in for the baked daylight, plus one warm point light
+  const hemi = new THREE.HemisphereLight(0xe8eeff, 0x4a3a2c, 0); const amb = new THREE.AmbientLight(0xffffff, 0);
+  const lamp = new THREE.PointLight(0xffb070, 0, 0, 2); lamp.castShadow = true; lamp.shadow.mapSize.set(1024, 1024); lamp.shadow.camera.near = 0.05; lamp.shadow.camera.far = 12; lamp.shadow.bias = -0.003; lamp.shadow.radius = 3;
+  scene.add(hemi, amb, lamp);
+  const meshes = new THREE.Group(); scene.add(meshes);
+  Object.assign(S, { THREE, renderer, gl, scene, camera, spark, splats, canvas, main, hemi, amb, lamp, meshes, blocks: null, extra: [], opts });
+  return { numSplats: splats.numSplats, loadMs: performance.now() - t0, three: THREE.REVISION, numSh: splats.packedSplats?.getNumSh?.() ?? null };
+};
+
+// route B: a second SplatMesh that shares the same splat data, shows only the box, and moves as a three.js object
+function ensureRouteB() {
+  if (S.pieceMesh) return;
+  const pm = new SplatMesh({ packedSplats: S.splats.packedSplats, lod: false });
+  S.pieceMod = makeBreakModifier();
+  // mask in object space: the box is given in world space, object = world turned 180 degrees about X
+  const U = S.pieceMod.U;
+  pm.objectModifier = dyno.dynoBlock({ gsplat: dyno.Gsplat }, { gsplat: dyno.Gsplat }, ({ gsplat }) => {
+    const d = new dyno.Dyno({ inTypes: { gsplat: dyno.Gsplat, boxMin: "vec3", boxMax: "vec3" }, outTypes: { gsplat: dyno.Gsplat }, globals: () => [dyno.defineGsplat],
+      statements: ({ inputs: I, outputs: O }) => dyno.unindentLines(`
+        ${O.gsplat} = ${I.gsplat};
+        { vec3 c = ${O.gsplat}.center * vec3(1.0, -1.0, -1.0); if (any(lessThan(c, ${I.boxMin})) || any(greaterThan(c, ${I.boxMax}))) ${O.gsplat}.rgba.a = 0.0; }
+      `) });
+    return { gsplat: d.apply({ gsplat, boxMin: U.boxMin, boxMax: U.boxMax }).gsplat };
+  });
+  pm.updateGenerator(); S.pieceMesh = pm; S.scene.add(pm);
+}
+// route C: Spark skinning, bone 0 = room, bone 1 = the box
+function ensureRouteC(box) {
+  if (S.skin) return;
+  const sk = new SplatSkinning({ mesh: S.splats, numBones: 2 });
+  const I = new THREE.Quaternion(); sk.setRestQuatPos(0, I, V3()); sk.setRestQuatPos(1, I, V3());
+  const b0 = new THREE.Vector4(0, 0, 0, 0), b1 = new THREE.Vector4(1, 0, 0, 0), w = new THREE.Vector4(1, 0, 0, 0); let n = 0;
+  S.splats.forEachSplat((i, c) => { const x = c.x, y = -c.y, z = -c.z; const inside = x > box[0][0] && x < box[1][0] && y > box[0][1] && y < box[1][1] && z > box[0][2] && z < box[1][2]; if (inside) n++; sk.setSplatBones(i, inside ? b1 : b0, w); });
+  sk.skinTexture.needsUpdate = true; S.skin = sk; S.skinCount = n;
+}
+
+function setParticles(list) {   // list of [x,y,z, sx,sy,sz, opacity, r,g,b]; drawn as real splats so Spark sorts them with the room
+  if (S.partMesh) { S.scene.remove(S.partMesh); S.partMesh.dispose?.(); S.partMesh = null; }
+  if (!list || !list.length) return 0;
+  const ps = new PackedSplats(); const c = V3(), s = V3(), q = new THREE.Quaternion(), col = new THREE.Color();
+  for (const a of list) { c.set(a[0], a[1], a[2]); s.set(a[3], a[4], a[5]); if (a.length > 10) q.set(a[10], a[11], a[12], a[13]); else q.set(0, 0, 0, 1); col.setRGB(a[7], a[8], a[9]); ps.pushSplat(c, s, q, a[6], col); }
+  S.partMesh = new SplatMesh({ packedSplats: ps, lod: false }); S.scene.add(S.partMesh);
+  return list.length;
+}
+function setSprites(list) {     // the wrong way, for comparison: three.js point sprites drawn after the splats
+  if (S.sprites) { S.scene.remove(S.sprites); S.sprites.geometry.dispose(); S.sprites = null; }
+  if (!list || !list.length) return;
+  if (!S.spriteTex) { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"); const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); S.spriteTex = new THREE.CanvasTexture(c); }
+  const grp = new THREE.Group(); grp.geometry = { dispose() {} };
+  for (const a of list) { const m = new THREE.SpriteMaterial({ map: S.spriteTex, color: new THREE.Color().setRGB(a[7], a[8], a[9], THREE.SRGBColorSpace), opacity: a[6], transparent: true, depthWrite: false, depthTest: true }); const sp = new THREE.Sprite(m); sp.position.set(a[0], a[1], a[2]); sp.scale.set(a[3] * 5, a[4] * 5, 1); sp.renderOrder = 10; grp.add(sp); }
+  S.sprites = grp; S.scene.add(grp);
+}
+
+function setMeshes(p) {
+  const { meshes } = S;
+  // stone blocks (built once per definition list)
+  if (p.blocks) {
+    const key = JSON.stringify(p.blocks.defs);
+    if (S.blocksKey !== key) {
+      if (S.blocks) meshes.remove(S.blocks);
+      const tex = stoneTexture(512, p.blocks.color || [124, 108, 86], 7); tex.repeat.set(1, 1);
+      const mat = new THREE.MeshStandardMaterial({ map: tex, bumpMap: bumpFrom(tex), bumpScale: 1.5, roughness: 0.95, metalness: 0 });
+      S.blocks = new THREE.Group(); p.blocks.defs.forEach((d, i) => S.blocks.add(roughBlock(d.size, 100 + i * 17, mat))); meshes.add(S.blocks); S.blocksKey = key;
+    }
+    S.blocks.visible = true;
+    p.blocks.state.forEach((st, i) => { const m = S.blocks.children[i]; m.position.fromArray(st.pos); m.quaternion.fromArray(st.quat); m.visible = st.visible !== false; });
+  } else if (S.blocks) S.blocks.visible = false;
+  // stone backing behind a hole
+  if (p.backing) {
+    const key = JSON.stringify(p.backing);
+    if (S.backingKey !== key) {
+      if (S.backing) meshes.remove(S.backing);
+      const b = p.backing; const tex = stoneTexture(1024, b.color || [70, 62, 54], 21, b.rows || 5); tex.repeat.set(b.repeat?.[0] ?? 1, b.repeat?.[1] ?? 1);
+      const geo = new THREE.PlaneGeometry(b.size[0], b.size[1], 140, 140); const pos = geo.attributes.position;
+      // broken masonry: courses of blocks, each block broken off at its own depth, plus small random roughness (value noise, not a sine pattern)
+      const rr = rng(b.seed || 31); const T = 64, tab = Float32Array.from({ length: T * T }, () => rr());
+      const vn = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy); const at = (i, j) => tab[((j % T + T) % T) * T + ((i % T + T) % T)]; return (at(xi, yi) * (1 - sx) + at(xi + 1, yi) * sx) * (1 - sy) + (at(xi, yi + 1) * (1 - sx) + at(xi + 1, yi + 1) * sx) * sy; };
+      const rows = b.rows || 5, rh = b.size[1] / rows, bw = rh * 1.7;
+      for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i); const row = Math.floor((y + b.size[1] / 2) / rh), col = Math.floor((x + b.size[0] / 2 + (row % 2) * bw * 0.5 + vn(row * 3.7, 1.5) * bw) / bw);
+        const step = (vn(col * 7.3 + 11, row * 5.1 + 3) - 0.5) * (b.step ?? 0.1);
+        pos.setZ(i, step + (b.rough ?? 0.03) * ((vn(x * 9 + 20, y * 9 + 20) - 0.5) * 2 + (vn(x * 31, y * 31 + 7) - 0.5))); }
+      geo.computeVertexNormals();
+      const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, bumpMap: bumpFrom(tex), bumpScale: 4, roughness: 1, metalness: 0, side: THREE.DoubleSide }));
+      m.position.fromArray(b.pos); m.rotation.set(...(b.rot || [0, 0, 0])); m.receiveShadow = true;
+      const grp = new THREE.Group(); grp.add(m);
+      if (b.sides) { const st = stoneTexture(512, (b.color || [70, 62, 54]).map(v => v * 0.8), 5); const sm = new THREE.MeshStandardMaterial({ map: st, bumpMap: bumpFrom(st), bumpScale: 3, roughness: 1, metalness: 0, side: THREE.BackSide }); const bx = new THREE.Mesh(new THREE.BoxGeometry(b.sides[0], b.sides[1], b.sides[2]), sm); bx.position.fromArray(b.sidesPos); grp.add(bx); }
+      S.backing = grp; meshes.add(grp); S.backingKey = key;
+    }
+    S.backing.visible = true;
+  } else if (S.backing) S.backing.visible = false;
+  // hidden floor plane that only shows real shadow-map shadows (comparison route)
+  if (p.shadowPlane) {
+    if (!S.shadowPlane) { const m = new THREE.Mesh(new THREE.PlaneGeometry(6, 8), new THREE.ShadowMaterial({ opacity: p.shadowPlane.opacity ?? 0.45, transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.receiveShadow = true; m.renderOrder = 5; S.shadowPlane = m; meshes.add(m); }
+    S.shadowPlane.position.set(0.2, p.shadowPlane.y, -1.5); S.shadowPlane.visible = true;
+  } else if (S.shadowPlane) S.shadowPlane.visible = false;
+  // lights
+  const l = p.lamp;
+  S.hemi.intensity = p.fill?.hemi ?? 0; S.amb.intensity = p.fill?.amb ?? 0;
+  S.lamp.intensity = l ? (l.intensity ?? 3) : 0; if (l) { S.lamp.position.fromArray(l.pos); if (l.color) S.lamp.color.setRGB(...l.color); }
+}
+
+window.drawFrame = async (p) => {
+  const { renderer, gl, scene, camera, spark, splats } = S; const t0 = performance.now();
+  camera.fov = p.cam.fov || 60; camera.updateProjectionMatrix();
+  camera.position.fromArray(p.cam.pos); camera.up.set(0, 1, 0); camera.lookAt(...p.cam.look); if (p.cam.roll) camera.rotateZ(p.cam.roll);
+  // cost check only: take the modifier off the room altogether
+  const want = p.noModifier ? undefined : S.main.modifier; if (splats.worldModifier !== want) { splats.worldModifier = want; splats.updateGenerator(); }
+  const route = p.route || "A"; const g = p.group; const pc = g?.pieces?.[0];
+  // route A: everything in the one modifier
+  const stateA = JSON.parse(JSON.stringify(p));
+  if (g && route !== "A") { stateA.group.pieces = []; if (route === "B") stateA.group.show = 2; }
+  setModifierState(S.main.U, stateA); S.main.U.show.value = stateA.group?.show ?? 0;
+  if (route === "B" && g) {
+    ensureRouteB(); S.pieceMesh.visible = true; setModifierState(S.pieceMod.U, { group: { box: g.box } }); S.pieceMod.U.gOn.value = 0;
+    const R = new THREE.Quaternion(...pc.q), flip = new THREE.Quaternion(1, 0, 0, 0), pv = V3(...pc.pivot);
+    S.pieceMesh.quaternion.copy(R).multiply(flip); S.pieceMesh.position.copy(pv).add(V3(...pc.t)).sub(pv.clone().applyQuaternion(R));
+    S.pieceMesh.updateVersion();
+  } else if (S.pieceMesh) S.pieceMesh.visible = false;
+  if (route === "C" && g) {
+    ensureRouteC(g.box); if (splats.skinning !== S.skin) { splats.skinning = S.skin; splats.updateGenerator(); }
+    // bone pose in object space (object = world turned 180 degrees about X): x' = R (x - pv) + pv + t  ->  rotation q, position pv + t - R pv
+    const Rw = new THREE.Quaternion(...pc.q), pv = V3(...pc.pivot); const posW = pv.clone().add(V3(...pc.t)).sub(pv.clone().applyQuaternion(Rw));
+    S.skin.setBoneQuatPos(1, new THREE.Quaternion(Rw.x, -Rw.y, -Rw.z, Rw.w), V3(posW.x, -posW.y, -posW.z)); S.skin.updateBones();
+  } else if (splats.skinning) { splats.skinning = undefined; splats.updateGenerator(); }
+  splats.updateVersion();
+  const nPart = setParticles(p.particles); setSprites(p.sprites);
+  setMeshes(p);
+  camera.updateMatrixWorld(true); scene.updateMatrixWorld(true);
+  await spark.update({ scene, camera });
+  while (spark.sorting || spark.sortDirty) await new Promise(r => setTimeout(r, 1));
+  const t1 = performance.now();
+  renderer.render(scene, camera);
+  const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
+  if (!S.px || S.px.length !== w * h * 4) S.px = new Uint8Array(w * h * 4);
+  gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, S.px);
+  const t2 = performance.now();
+  return { totalMs: t2 - t0, updateMs: t1 - t0, drawMs: t2 - t1, activeSplats: spark.activeSplats, particles: nPart, skinCount: S.skinCount ?? null };
+};
+
+// counts splats inside a world box and returns their bounds and size statistics (used to describe a piece)
+window.boxStats = (box) => {
+  let n = 0, big = 0; const sizes = [];
+  S.splats.forEachSplat((i, c, sc) => { const x = c.x, y = -c.y, z = -c.z; if (x > box[0][0] && x < box[1][0] && y > box[0][1] && y < box[1][1] && z > box[0][2] && z < box[1][2]) { n++; const m = Math.max(sc.x, sc.y, sc.z); sizes.push(m); } });
+  sizes.sort((a, b) => a - b);
+  return { n, medianScale: sizes[sizes.length >> 1], p90Scale: sizes[Math.floor(sizes.length * 0.9)], maxScale: sizes.at(-1) };
+};
+
+window.canvasPng = async () => {
+  const blob = await new Promise(r => S.canvas.toBlob(r, "image/png"));
+  const buf = new Uint8Array(await blob.arrayBuffer());
+  let s = ""; const CH = 0x8000;
+  for (let i = 0; i < buf.length; i += CH) s += String.fromCharCode.apply(null, buf.subarray(i, i + CH));
+  return btoa(s);
+};
+window.ready = true;
+</script>
+</body>
+</html>

@@ -1,0 +1,662 @@
+{
+  "items": {
+    "0": {
+      "file": "Desert Tomb Expedition - Breaking Room Test 0 Plain Room - 1920x1080.jpg",
+      "caption": "0 plain room, nothing changed (reference)",
+      "frames": [
+        {
+          "label": "",
+          "totalS": 6.93,
+          "updateS": 0.73,
+          "drawS": 6.2,
+          "activeSplats": 500000,
+          "particles": 0
+        }
+      ],
+      "when": "01/12/2026, 22:56:15 MT"
+    },
+    "1": {
+      "file": "Desert Tomb Expedition - Breaking Room Test 1 Ceiling Slab Falls As One Body - 9600x1080.jpg",
+      "caption": "1 ceiling slab with lamp falls and flips as one rigid body (dyno world modifier)",
+      "frames": [
+        {
+          "label": "t = 0.00 s",
+          "totalS": 6.23,
+          "updateS": 0.26,
+          "drawS": 5.97,
+          "activeSplats": 500000,
+          "particles": 0
+        },
+        {
+          "label": "t = 0.15 s",
+          "totalS": 8.81,
+          "updateS": 0.23,
+          "drawS": 8.57,
+          "activeSplats": 500000,
+          "particles": 0
+        },
+        {
+          "label": "t = 0.45 s",
+          "totalS": 7.49,
+          "updateS": 0.42,
+          "drawS": 7.07,
+          "activeSplats": 500000,
+          "particles": 0
+        },
+        {
+          "label": "t = 0.80 s",
+          "totalS": 6.82,
+          "updateS": 0.37,
+          "drawS": 6.45,
+          "activeSplats": 500000,
+          "particles": 0
+        },
+        {
+          "label": "t = 1.50 s",
+          "totalS": 7.09,
+          "updateS": 0.23,
+          "drawS": 6.86,
+          "activeSplats": 500000,
+          "particles": 0
+        }
+      ],
+      "when": "01/12/2026, 22:56:54 MT"
+    },
+    "2": {
+      "file": "Desert Tomb Expedition - Breaking Room Test 2 Hole Left Behind - 7680x1080.jpg",
+      "caption": "2 looking up into the hole: raw, with straddling splats faded, with a rough stone mesh recess behind (close and from the room)",
+      "frames": [
+        {
+          "label": "raw hole",
+          "totalS": 5.83,
+          "updateS": 0.21,
+          "drawS": 5.63,
+          "activeSplats": 500000,
+          "particles": 0
+        },
+        {
+          "label": "edge splats faded",
+          "totalS": 7,
+          "updateS": 0.25,
+          "drawS": 6.75,
+          "activeSplats": 500000,
+          "particles": 0
+        },
+        {
+          "label": "stone mesh behind",
+          "totalS": 8.04,
+          "updateS": 2.15,
+          "drawS": 5.89,
+          "activeSplats": 500000,
+          "particles": 0
+        },
+        {
+          "label": "stone mesh behind, room view",
+          "totalS": 6.14,
+          "updateS": 0.19,
+          "drawS": 5.95,
+          "activeSplats": 500000,
+          "particles": 0
+        }
+      ],
+      "when": "01/12/2026, 22:57:23 MT"
+    },
+    "4": {
+      "file": "Desert Tomb Expedition - Breaking Room Test 4 Mesh Stone Blocks Drop - 9600x1080.jpg",
+      "caption": "4 eight mesh stone blocks: gravity, one bounce, rest; warm point light; blob shadows by darkening floor splats",
+      "frames": [
+        {
+          "label": "t = 0.35 s",
+          "totalS": 6.33,
+          "updateS": 0.19,
+          "drawS": 6.13,
+          "activeSplats": 500000,
+          "particles": 0
+        },
+        {
+          "label": "t = 0.70 s",
+          "totalS": 9.67,
+          "updateS": 0.22,
+          "drawS": 9.45,
+          "activeSplats": 500000,
+          "particles": 0
+        },
+        {
+          "label": "t = 1.00 s",
+          "totalS": 11.37,
+          "updateS": 0.34,
+          "drawS": 11.03,
+          "activeSplats": 500000,
+          "particles": 0
+        },
+        {
+          "label": "t = 1.40 s",
+          "totalS": 9.12,
+          "updateS": 0.37,
+          "drawS": 8.75,
+          "activeSplats": 500000,
+          "particles": 0
+        },
+        {
+          "label": "t = 2.40 s",
+          "totalS": 5.89,
+          "updateS": 0.23,
+          "drawS": 5.66,
+          "activeSplats": 500000,
+          "particles": 0
+        }
+      ],
+      "when": "01/12/2026, 22:59:53 MT"
+    },
+    "6": {
+      "file": "Desert Tomb Expedition - Breaking Room Test 6 Sand Stream And Dust Puff As Splats - 9600x1080.jpg",
+      "caption": "6 sand stream, heap and dust puff as extra splats (sorted with the room by Spark); mesh block lands",
+      "frames": [
+        {
+          "label": "t = 0.25 s",
+          "totalS": 6.89,
+          "updateS": 0.74,
+          "drawS": 6.15,
+          "activeSplats": 500489,
+          "particles": 489
+        },
+        {
+          "label": "t = 0.60 s",
+          "totalS": 6.72,
+          "updateS": 0.22,
+          "drawS": 6.5,
+          "activeSplats": 501127,
+          "particles": 1127
+        },
+        {
+          "label": "t = 0.85 s",
+          "totalS": 6.04,
+          "updateS": 0.23,
+          "drawS": 5.82,
+          "activeSplats": 501393,
+          "particles": 1393
+        },
+        {
+          "label": "t = 1.30 s",
+          "totalS": 6.53,
+          "updateS": 0.22,
+          "drawS": 6.31,
+          "activeSplats": 502201,
+          "particles": 2201
+        },
+        {
+          "label": "t = 2.20 s",
+          "totalS": 6.52,
+          "updateS": 0.27,
+          "drawS": 6.26,
+          "activeSplats": 503253,
+          "particles": 3253
+        }
+      ],
+      "when": "01/12/2026, 22:58:00 MT"
+    },
+    "8": {
+      "file": "Desert Tomb Expedition - Breaking Room Test 8 Swap Under Dust - 11520x1080.jpg",
+      "caption": "8 swap route: tremor and rising splat dust over the untouched room, room state swapped at full cover, dust thins over the after state (hole with stone recess, mesh blocks at rest)",
+      "diffAgainstFirst": [
+        0.113,
+        19
+      ],
+      "frames": [
+        {
+          "label": "before, tremor",
+          "totalS": 11.67,
+          "updateS": 1.15,
+          "drawS": 10.52,
+          "activeSplats": 500000,
+          "particles": 0
+        },
+        {
+          "label": "before, dust rising",
+          "totalS": 7.99,
+          "updateS": 0.36,
+          "drawS": 7.63,
+          "activeSplats": 500221,
+          "particles": 221
+        },
+        {
+          "label": "before, full cover",
+          "totalS": 13.93,
+          "updateS": 0.24,
+          "drawS": 13.69,
+          "activeSplats": 502170,
+          "particles": 2170
+        },
+        {
+          "label": "after, full cover (swapped)",
+          "totalS": 18.14,
+          "updateS": 4.22,
+          "drawS": 13.92,
+          "activeSplats": 502170,
+          "particles": 2170
+        },
+        {
+          "label": "after, dust thinning",
+          "totalS": 8.36,
+          "updateS": 0.25,
+          "drawS": 8.11,
+          "activeSplats": 500221,
+          "particles": 221
+        },
+        {
+          "label": "after, dust nearly gone",
+          "totalS": 8.13,
+          "updateS": 0.35,
+          "drawS": 7.78,
+          "activeSplats": 500031,
+          "particles": 31
+        }
+      ],
+      "when": "01/12/2026, 23:05:54 MT"
+    },
+    "3a": {
+      "file": "Desert Tomb Expedition - Breaking Room Test 3a Slab In Pieces Plain Cut - 9600x1080.jpg",
+      "caption": "3a slab cut by three noisy planes into pieces, each with its own motion, no edge treatment",
+      "frames": [
+        {
+          "label": "t = 0.12 s",
+          "totalS": 11.47,
+          "updateS": 0.19,
+          "drawS": 11.28,
+          "activeSplats": 500000,
+          "particles": 0
+        },
+        {
+          "label": "t = 0.30 s",
+          "totalS": 10.12,
+          "updateS": 0.23,
+          "drawS": 9.88,
+          "activeSplats": 500000,
+          "particles": 0
+        },
+        {
+          "label": "t = 0.50 s",
+          "totalS": 7.13,
+          "updateS": 0.23,
+          "drawS": 6.9,
+          "activeSplats": 500000,
+          "particles": 0
+        },
+        {
+          "label": "t = 0.85 s",
+          "totalS": 7.13,
+          "updateS": 0.21,
+          "drawS": 6.92,
+          "activeSplats": 500000,
+          "particles": 0
+        },
+        {
+          "label": "t = 1.60 s",
+          "totalS": 6.36,
+          "updateS": 0.19,
+          "drawS": 6.17,
+          "activeSplats": 500000,
+          "particles": 0
+        }
+      ],
+      "when": "01/12/2026, 23:00:38 MT"
+    },
+    "5b": {
+      "file": "Desert Tomb Expedition - Breaking Room Test 5b Crack As Added Thin Splats - 9600x1080.jpg",
+      "caption": "5b same crack as thin dark splats added in front of the wall",
+      "frames": [
+        {
+          "label": "t = 0.20 s",
+          "totalS": 5.47,
+          "updateS": 0.22,
+          "drawS": 5.25,
+          "activeSplats": 500102,
+          "particles": 102
+        },
+        {
+          "label": "t = 0.50 s",
+          "totalS": 4.97,
+          "updateS": 0.19,
+          "drawS": 4.78,
+          "activeSplats": 500404,
+          "particles": 404
+        },
+        {
+          "label": "t = 0.80 s",
+          "totalS": 5.08,
+          "updateS": 0.18,
+          "drawS": 4.9,
+          "activeSplats": 500846,
+          "particles": 846
+        },
+        {
+          "label": "t = 1.10 s",
+          "totalS": 5.08,
+          "updateS": 0.19,
+          "drawS": 4.88,
+          "activeSplats": 501380,
+          "particles": 1380
+        },
+        {
+          "label": "t = 1.60 s",
+          "totalS": 7.99,
+          "updateS": 0.23,
+          "drawS": 7.76,
+          "activeSplats": 501380,
+          "particles": 1380
+        }
+      ],
+      "when": "01/12/2026, 23:01:09 MT"
+    },
+    "6x": {
+      "file": "Desert Tomb Expedition - Breaking Room Test 6x Dust Ordering Splats Versus Sprites - 3840x1080.jpg",
+      "caption": "6x ordering check at t = 1.30 s: dust as splats (left) against dust as three.js sprites (right)",
+      "frames": [
+        {
+          "label": "dust as splats",
+          "totalS": 9.82,
+          "updateS": 0.87,
+          "drawS": 8.95,
+          "activeSplats": 502201,
+          "particles": 2201
+        },
+        {
+          "label": "dust as sprites",
+          "totalS": 6.77,
+          "updateS": 0.29,
+          "drawS": 6.49,
+          "activeSplats": 500000,
+          "particles": 0
+        }
+      ],
+      "when": "01/12/2026, 23:01:28 MT"
+    },
+    "3c": {
+      "file": "Desert Tomb Expedition - Breaking Room Test 3c Pieces Close Up Plain Against Shrunk Against Faded - 5760x1080.jpg",
+      "caption": "3c close view of the falling pieces at t = 0.42 s: plain cut, edge splats shrunk, edge splats shrunk and faded",
+      "frames": [
+        {
+          "label": "plain cut",
+          "totalS": 8.06,
+          "updateS": 0.33,
+          "drawS": 7.72,
+          "activeSplats": 500000,
+          "particles": 0
+        },
+        {
+          "label": "edges shrunk",
+          "totalS": 6.99,
+          "updateS": 0.23,
+          "drawS": 6.76,
+          "activeSplats": 500000,
+          "particles": 0
+        },
+        {
+          "label": "edges shrunk and faded",
+          "totalS": 6.25,
+          "updateS": 0.26,
+          "drawS": 5.99,
+          "activeSplats": 500000,
+          "particles": 0
+        }
+      ],
+      "when": "01/12/2026, 23:01:51 MT"
+    },
+    "4s": {
+      "file": "Desert Tomb Expedition - Breaking Room Test 4s Blocks At Rest Floor Contact And Shadow Routes - 7680x1080.jpg",
+      "caption": "4s blocks at rest: untreated; floor splats at the foot of each block shrunk; plus contact shadows painted on floor splats; plus shadow map on a hidden plane",
+      "frames": [
+        {
+          "label": "untreated",
+          "totalS": 8.18,
+          "updateS": 0.79,
+          "drawS": 7.39,
+          "activeSplats": 500000,
+          "particles": 0
+        },
+        {
+          "label": "floor splats shrunk at each block",
+          "totalS": 6.82,
+          "updateS": 0.49,
+          "drawS": 6.33,
+          "activeSplats": 500000,
+          "particles": 0
+        },
+        {
+          "label": "shrunk, contact shadows on floor splats",
+          "totalS": 7.03,
+          "updateS": 0.18,
+          "drawS": 6.85,
+          "activeSplats": 500000,
+          "particles": 0
+        },
+        {
+          "label": "shrunk, contact shadows, shadow map plane",
+          "totalS": 7.32,
+          "updateS": 0.17,
+          "drawS": 7.14,
+          "activeSplats": 500000,
+          "particles": 0
+        }
+      ],
+      "when": "01/12/2026, 23:02:23 MT"
+    },
+    "5a": {
+      "file": "Desert Tomb Expedition - Breaking Room Test 5a Crack By Darkening Wall Splats - 9600x1080.jpg",
+      "caption": "5a crack grown by darkening wall splats near line segments (world colour modifier)",
+      "frames": [
+        {
+          "label": "t = 0.20 s",
+          "totalS": 5.96,
+          "updateS": 0.26,
+          "drawS": 5.7,
+          "activeSplats": 500000,
+          "particles": 0
+        },
+        {
+          "label": "t = 0.50 s",
+          "totalS": 5.71,
+          "updateS": 0.35,
+          "drawS": 5.37,
+          "activeSplats": 500000,
+          "particles": 0
+        },
+        {
+          "label": "t = 0.80 s",
+          "totalS": 6.17,
+          "updateS": 0.26,
+          "drawS": 5.91,
+          "activeSplats": 500000,
+          "particles": 0
+        },
+        {
+          "label": "t = 1.10 s",
+          "totalS": 5.01,
+          "updateS": 0.17,
+          "drawS": 4.84,
+          "activeSplats": 500000,
+          "particles": 0
+        },
+        {
+          "label": "t = 1.60 s",
+          "totalS": 5.4,
+          "updateS": 0.22,
+          "drawS": 5.18,
+          "activeSplats": 500000,
+          "particles": 0
+        }
+      ],
+      "when": "01/12/2026, 23:02:53 MT"
+    },
+    "7b": {
+      "file": "Desert Tomb Expedition - Breaking Room Test 7b Fridge Topples - 9600x1080.jpg",
+      "caption": "7b tall object (fridge) topples about its base edge",
+      "frames": [
+        {
+          "label": "t = 0.00 s",
+          "totalS": 6.36,
+          "updateS": 0.17,
+          "drawS": 6.18,
+          "activeSplats": 500000,
+          "particles": 0
+        },
+        {
+          "label": "t = 0.50 s",
+          "totalS": 6.88,
+          "updateS": 0.26,
+          "drawS": 6.61,
+          "activeSplats": 500000,
+          "particles": 0
+        },
+        {
+          "label": "t = 0.80 s",
+          "totalS": 7.67,
+          "updateS": 0.24,
+          "drawS": 7.43,
+          "activeSplats": 500000,
+          "particles": 0
+        },
+        {
+          "label": "t = 1.00 s",
+          "totalS": 10.16,
+          "updateS": 0.35,
+          "drawS": 9.8,
+          "activeSplats": 500000,
+          "particles": 0
+        },
+        {
+          "label": "t = 1.40 s",
+          "totalS": 6.54,
+          "updateS": 0.24,
+          "drawS": 6.3,
+          "activeSplats": 500000,
+          "particles": 0
+        }
+      ],
+      "when": "01/12/2026, 23:03:34 MT"
+    },
+    "1r": {
+      "file": "Desert Tomb Expedition - Breaking Room Test 1r Three Routes Same Moment - 5760x1080.jpg",
+      "caption": "1r same moment (t = 0.30 s) by three routes: A dyno modifier, B second SplatMesh, C skinning with one bone",
+      "diffAgainstFirst": [
+        0.033,
+        0.034
+      ],
+      "frames": [
+        {
+          "label": "route A",
+          "totalS": 7,
+          "updateS": 0.28,
+          "drawS": 6.72,
+          "activeSplats": 500000,
+          "particles": 0
+        },
+        {
+          "label": "route B",
+          "totalS": 17.11,
+          "updateS": 0.28,
+          "drawS": 16.83,
+          "activeSplats": 1000000,
+          "particles": 0
+        },
+        {
+          "label": "route C",
+          "totalS": 11.1,
+          "updateS": 0.86,
+          "drawS": 10.24,
+          "activeSplats": 500000,
+          "particles": 0
+        }
+      ],
+      "when": "01/12/2026, 23:04:12 MT"
+    },
+    "7a": {
+      "file": "Desert Tomb Expedition - Breaking Room Test 7a Whole Room Tremor - 5760x1080.jpg",
+      "caption": "7a every splat displaced by a travelling wave, about 2 cm peak",
+      "frames": [
+        {
+          "label": "t = 0.00 s",
+          "totalS": 6.24,
+          "updateS": 0.24,
+          "drawS": 6,
+          "activeSplats": 500000,
+          "particles": 0
+        },
+        {
+          "label": "t = 0.03 s",
+          "totalS": 10.75,
+          "updateS": 0.32,
+          "drawS": 10.43,
+          "activeSplats": 500000,
+          "particles": 0
+        },
+        {
+          "label": "t = 0.06 s",
+          "totalS": 7.73,
+          "updateS": 0.27,
+          "drawS": 7.47,
+          "activeSplats": 500000,
+          "particles": 0
+        }
+      ],
+      "when": "01/12/2026, 23:04:38 MT"
+    },
+    "3b": {
+      "file": "Desert Tomb Expedition - Breaking Room Test 3b Slab In Pieces Edges Shrunk And Faded - 9600x1080.jpg",
+      "caption": "3b same pieces, splats near the cuts shrunk and faded",
+      "frames": [
+        {
+          "label": "t = 0.12 s",
+          "totalS": 7.28,
+          "updateS": 0.74,
+          "drawS": 6.54,
+          "activeSplats": 500000,
+          "particles": 0
+        },
+        {
+          "label": "t = 0.30 s",
+          "totalS": 6.85,
+          "updateS": 0.25,
+          "drawS": 6.6,
+          "activeSplats": 500000,
+          "particles": 0
+        },
+        {
+          "label": "t = 0.50 s",
+          "totalS": 6.48,
+          "updateS": 0.18,
+          "drawS": 6.3,
+          "activeSplats": 500000,
+          "particles": 0
+        },
+        {
+          "label": "t = 0.85 s",
+          "totalS": 6.95,
+          "updateS": 0.22,
+          "drawS": 6.73,
+          "activeSplats": 500000,
+          "particles": 0
+        },
+        {
+          "label": "t = 1.60 s",
+          "totalS": 7.15,
+          "updateS": 0.21,
+          "drawS": 6.94,
+          "activeSplats": 500000,
+          "particles": 0
+        }
+      ],
+      "when": "01/12/2026, 23:10:57 MT"
+    }
+  },
+  "file": "kitchen_500k",
+  "width": 1920,
+  "height": 1080,
+  "init": {
+    "numSplats": 500000,
+    "loadMs": 829.1000000014901,
+    "three": "187",
+    "numSh": 0
+  },
+  "pageLogs": []
+}

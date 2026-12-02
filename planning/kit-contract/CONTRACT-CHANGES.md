@@ -1,0 +1,570 @@
+# Kit contract changes and fix lists (manager's working file, not part of any kit)
+
+Written by the manager, Dec 1, 2026, 11:50 PM MT. `KIT-DESIGN.md` in this folder is updated to match; where this file and `KIT-DESIGN.md` differ, tell the manager. Read "For every writer", then your own section. Files made by a generator are changed in the template or the facts, then generated again; never by hand in the output.
+
+Kit drafts:
+- `<manager's machine>/repos/Swamp-Temple-Expedition/planning/kit-draft/`
+- `<manager's machine>/repos/Desert-Tomb-Expedition/planning/kit-draft/`
+
+Still the rule: write only your own files. No commit, no push, no deploy, no account, no paid service. Text that does not depend on the project stays word for word the same in both versions. Plain words, flat lists, no emojis, no italics. Exactly five slots stay in each kit (`quality.hours`, `film.finalResolution`, `elevenlabs.cap`, `review.words`, `keysPendingWords`); add none.
+
+## For every writer
+
+C1. Settled points are cited `SP1`, `SP2` and so on. An old settled id `S<n>` becomes `SP<n>` with the same number. Pictures keep `S01` to `S14` (always two digits). Wherever your file has `S10` to `S13`, decide which it meant. The points are in `KIT-DESIGN.md` section 8: both projects SP1 to SP4; Swamp SP5 to SP16; Desert SP5 to SP19. New since you wrote: Swamp SP14 (what `LOOK` is not a target for), SP15 (the flooded room), SP16 (the escape: logs, water, sinking); Desert SP13 (what `LOOK` is not a target for), SP14 (fire, the torch lit at the camp lamp, the oil gutter at the bridge), SP15 (the sun disc rides in a satchel), SP16 (the pry bar comes free), SP17 (what "dark" allows), SP18 (the gallery's sixteen torches), SP19 (the far ledge of the bridge). A range such as "S1 to S12" becomes "SP1 to SP16" (Swamp) or "SP1 to SP19" (Desert).
+
+C2. Desert scene pictures. `S13` is now the round 4 remake and `S13b` is new. Both are in unit `escape`, both are 2752x1536.
+- `S13`: `references/drafts/scene-round-4/Desert Tomb Expedition - SR4 13a Front Falls Take 2 - 2752x1536.png`, sha256 `19703bfc7b41b6e8cfd69e4af6a9533c5d0788a5d57293c693758b73d05d8a4a`. The escape, outside: the tomb front falls in the canyon court, at night, seen from the canyon.
+- `S13b`: `references/drafts/scene-round-4/Desert Tomb Expedition - SR4 13b Last View Take 3 - 2752x1536.png`, sha256 `01a86df27d7ca47fadcdc5e73fc6f8dabae9f7c9fa3e315b6f588667f2d3f4eb`. The escape, outside: the last view, out of the canyon mouth over open sand to the camp lamp, under the stars.
+- The earlier `S13` (`scene-round-2/Desert Tomb Expedition - SR2 13 Escape Outside B - 2720x1530.png`) is retired: no key, no pending key. It showed the tomb front on an open cliff; the route has it in the canyon court of `S02`. Any line that describes a cliff, dunes at the foot of the front, or "the warm red light on the cliff" from the old picture goes or is rewritten from the new pictures.
+- Where the camp stands and how it is turned is as `world/layout.json` gives it, not as `S13b` draws it.
+- Desert now has fourteen scene pictures (`S01` to `S13` and `S13b`) and eight thing pictures: twenty-two pending pictures. Swamp is unchanged: fifteen and ten, twenty-five.
+- The Final Picture Set file has both rows: `<manager's machine>/planning/final-sets/Desert Tomb Expedition - Final Picture Set.md`.
+
+C3. The World Layout is ruled. Nothing about the layout is "still open", "the manager's to rule" or "until the World Layout is delivered" any more. The rulings are in `KIT-DESIGN.md` section 8 (the last bullets of each project) and in:
+- Swamp: `<manager's machine>/layout/swamp/MANAGER-RULINGS.md`; the layout itself, final: `<manager's machine>/layout/swamp/planning/Swamp Temple Expedition - World Layout.json` and `.md`. It is already copied to the Swamp kit draft as `world/layout.json` (sha256 `164953ca6918dc7a428a6e7500dcd302b8efd21d2ad0b69b44d4b0d70e444de3`).
+- Desert: `<manager's machine>/layout/desert/MANAGER-RULINGS.md`; the layout itself, final (third pass, 11:44 PM MT): `<manager's machine>/layout/desert/planning/Desert Tomb Expedition - World Layout.json` and `.md`. It is already copied to the Desert kit draft as `world/layout.json` (sha256 `b13ea3b00896bcd1a3a73e1f69b82854ac4328857955852946070d9155c170a8`). The third pass set the canyon bend at 35 degrees (the tomb front is cut off from view 2.58 m inside the mouth, MEASURED in plan), added the cameras of `S13` and `S13b` (keyed `13a` and `13b` in the file), and retired the old 13. It has fourteen `differences`. The escape at the running speed of 2.6 m/s takes 1:05 with its two stops; walked, 2:00.
+- In both layout files a line under `differences` reads "look target only for <a thing>": for that thing the picture is a target for the look and not for where it stands or how large it is; the layout wins.
+- Cite `world/layout.json` for a size or a place. Copy a number only where your file needs it to be read, and say it comes from the layout.
+
+C4. Swamp, the flooded room (SP15). Do not write "a sunken pool in its middle". The stair comes down into waist-deep water (1.0 m). The waist-deep floor is a wading ledge on three sides: a landing 1.2 m deep at the foot of the stair, a ledge 1.4 m wide along the walker's right wall, and a ledge 1.4 m wide in front of the back wall, widened at its left end to meet the side doorway. Everything else, out to the left wall, is the deep pool: floor 2.0 m under the surface, a stone kerb 0.2 m high at its edge, the walker stopped 0.15 m short of the kerb. The pool is looked into, and the head can go under at its edge; it is not walked into. The sunken heads, the fish and the ring head under the surface are in the pool. Four rings: back wall left, back wall right, the far half of the right wall (half in the water), and one under the surface at the edge of the landing. The middle head, with no ring, rides on the far door.
+
+C5. The pick-up messages have a look (`KIT-DESIGN.md` section 20, changed). `messages.look` is "floating words, warm white, soft shadow, no panel". Plain serif letters in warm white with a soft dark shadow, and nothing else: no panel, box, tag, card, underline, arrow, glow or icon. The letter size is set by a reading test in the build (Phase 2) at `messages.readDistanceM`. A line never lies across another thing the walker must take. It is the manager's pick from the design study (Dec 1, 2026), shown to Brandon; his eye can change it. Replace every "pending the design study" and every "plain card". The named fallback, if floating letters cannot be read against a bright place: the same letters with a stronger shadow, never a card. Study picture: `references/drafts/design-studies/Desert Tomb Expedition - DS Message 2D Floating Lettering - 2720x1530.png`. Swamp has no picture of this look.
+
+C6. A message makes no sound. With floating words nothing in the world makes one. Cues U01 and U02 stay in `sound/cues.json` and are not bought while `messages.look` is floating words; their credits stay unspent.
+
+C7. Light groups (`look.lightGroups`) are the names in `kit/04-LOOK.md`, and the config follows: Swamp `sun`, `sky`, `openings`, `lantern`, `dusk`; Desert `sun`, `sky`, `openings`, `fires`, `torch`, `night`. Meanings in `KIT-DESIGN.md` section 11, `look`. Do not write `daylight` as a group name.
+
+C8. The portfolio loop: `film.loop.minSeconds` 6, `film.loop.maxSeconds` 9, `film.loop.crops`. `film.loopSeconds` is gone.
+
+C9. His music file is kept under `music.sourceDir`, `audio/music/source`. Name that folder, not "under `audio/`".
+
+C10. The sound model: Brandon picks it after hearing the model test. Only the model test is bought before his pick; every later row waits for it; no other work waits. Cite `kit/12-SOUND.md`, 5. Spending. `elevenlabs.paidRetries` 1 is the one paid remake of a file after a failed check; `elevenlabs.callRetries` 1 is the one retry after a failed call.
+
+C11. The portfolio package goes to the portfolio chat with the manager and Partner both copied.
+
+C12. A pending picture's entry moves from `keysPending` to `keys` by the manager's edit to the config, with Brandon's words and the time, while the kit is a draft; by addendum once a build has started.
+
+C13. Before a start. A kit that says draft, or that sits under `planning/kit-draft/`, is never started. Four slots must hold Brandon's words before a start: `quality.hours`, `film.finalResolution` (his answer may be "Ask before final render"), `review.words`, `keysPendingWords`. `elevenlabs.cap` alone may stay empty, and empty means no paid call, not even a test.
+
+C14. Formats. A judged still is made at the size of the picture it sits beside, read from that picture's file (most are 2720x1530; Swamp `S06` is 2480x1395; Desert `S13` and `S13b` are 2752x1536). A judged still with no picture beside it is made at `formats.sceneStill`, 2720x1530.
+
+C15. Views. Every unit has `<unit>.test`. The look-sample unit also has `<unit>.look` (Swamp `boardwalk.look`, Desert `gallery.look`), at the camera of `LOOK`, beside `LOOK`. A camera whose match is weak or fails is still the view's camera; what its picture is not a target for is listed in `world/layout.json` under `differences`.
+
+C16. Rooms that break (the planning test reported 11:17 PM MT; `planning/research/spikes/breaking-splat-rooms/RESULTS.md`; corrected 11:55 PM MT against that file, after three writers found my first wording loose). No trick reaches the pass mark of 7, by the tester's own eye from still frames. Best: dust drawn as splats (6) and the swap of the room for an "after" room under a dust front (6, with its two half-covered frames at 7). Not "6 to 7". Pieces cut out of the splat room scored 3 to 4. MEASURED cost in software: each trick 5.3 to 6.6 s a frame against 6.2 to 6.5 s for the plain room at 960x540; a second splat mesh over the same 500,000 splats 11.75 s (not a second room; a second room file was not tried and is UNKNOWN); the swap strip a median of 11.7 s a frame at 1920x1080. Limits: a 500,000 splat sample room only, no motion judged, nothing on a Quest 3. `KIT-DESIGN.md` section 12 now carries this paragraph.
+
+C17. `kit/PROGRESS.md` headings and lines that other files may name: `KIT-DESIGN.md` section 18, the `kit/PROGRESS.md` line.
+
+## kit_agents_writer (`AGENTS.md`, both)
+
+- C1 (one id), C2 (the Desert count of pending pictures and the id range), C5, C10 (under Sound), C11, C12, C13.
+- The line on `references/drafts/final-set/` is right as it stands (sheets only); keep it.
+- Under Never, add one line from C13: never start from a kit that says draft or sits under `planning/kit-draft/`.
+- Check every `kit/PROGRESS.md` heading and Status line you name against C17, and every review state against `not reached`, `waiting`, `approved`. Change your wording to match the list; the core writer adds what is missing there.
+- Report: the lines changed, and any heading you name that C17 does not have.
+
+## kit_core_writer (`kit/00-README.md`, `kit/10-KICKOFF.md`, `kit/PROGRESS.md`, `kit/CLOCK.json`, `kit/addenda/README.md`, both)
+
+- C1 in 00 and PROGRESS (the settled list in "From planning" follows section 8, SP1 to the last, with the new points).
+- C2 in the Desert vocabulary row and anywhere a range or count of pictures is given.
+- C3: PROGRESS "From planning" no longer lists layout points as still open. Replace that line with: the World Layout is ruled; the rulings are settled points and `world/layout.json`; the rulings files are `planning/<Project> - World Layout Rulings.md`.
+- C5 in 10 ("Things only you decide" keeps the look of the messages as his to change, with the manager's pick named) and in PROGRESS.
+- C10 in 10 and PROGRESS ("Sound model" line).
+- C13 in 10, "Before you start": the draft check, the four slots, and the cap as the one slot that may stay empty. The kit is final when a search for the slot marker finds nothing, or finds only the ElevenLabs cap.
+- C16: replace the breaking-rooms line in PROGRESS "From planning" with the result.
+- C17: add `## Blocked turns` and anything else the list has that PROGRESS lacks; keep the template's other headings.
+- Spike paths in PROGRESS: the manager copies these folders into both clones under `planning/research/spikes/` before the commit: `splat-software-render`, `spark-on-iwsdk`, `torch-on-splats`, `water-on-splats`, `hero-mesh-test`, `creature-motion`, `atlas-runner`, `breaking-splat-rooms`, `world-layout`. Name only these. The Desert version may cite the water test as a Swamp test.
+- Report: the lines changed.
+
+## kit_brief_writer (`kit/01-BRIEF.md`, both, through its generator)
+
+- C1.
+- C2 in the Desert version: moment 9 cites `S12`, `S13` and `S13b`; the ending line cites `S13b` (the last view), and the falling front is `S13`.
+- C4 if the Swamp version describes the flooded room's floor.
+- C5 if the brief describes how the first message looks in moment 1.
+- C11 under "What Brandon receives" if it says who the portfolio package goes to.
+- Desert, SP14: the torch is lit at the oil lamp on the camp's map table. No line may have it lit at a brazier.
+- Report: the lines changed.
+
+## kit_subject_writer (`kit/02-SUBJECT.md`, both, through its script)
+
+- C2: the Desert units table, the Areas row of area 9, Light by area for area 9 (night; the old picture's "warm red light on the cliff" goes), "Views no picture shows" (take out any view that `S13` or `S13b` now shows, and report the new count), "Points the pictures do not settle".
+- C3: every "still open" line about the layout goes. Fold in the layout's numbers where the tables carry sizes, marked as from `world/layout.json`. Swamp set-back points: the boardwalk's broken end, the door end of the log run, the cut webs, the top of the flooded stair. Desert: the canyon is 12 m straight, one bend, then 8 m, 2.5 m wide; the camp stands about 30 m out on open sand; the hall's far door frame is 4.0 x 6.0; the oil gutter at the bridge and a covered floor channel to the right bowl; the burial chamber 6.25 x 7.5 with a ceiling of 4.2; set-back points at the darts, the bridge, the ceiling and the scorpion.
+- C4: all four places in the Swamp version.
+- C5 and C6 under "The pick-up messages".
+- Route lengths, if given: Swamp way in 129.8 m, escape 72.6 m, the side room adds 8.2 m; Desert way in 240 m, escape 143 m. From the layout; nothing is shortened to fit the film.
+- Report: the lines changed, and the new count of views no picture shows for Desert.
+
+## kit_method_writer (`kit/03-METHOD.md`, both, through `<manager's machine>/kitgen/out/method/`)
+
+- C1.
+- C16 under "Rooms that break" and as one bullet under "Planning tests". The method that follows from it: both escapes are built as rooms swapped for an "after" state under a dust front, with tremor, mesh blocks and sand (Desert) or water (Swamp); every hero falling piece is a mesh from the start; the splats are not cut. It applies only if the manager switches `method.scenery` to splats by addendum; under the baseline the rooms are meshes and break as meshes. Say both.
+- C2 in the Desert version: the fall of the tomb front cites `S13`; the last view cites `S13b`.
+- C5 under "Words in the world", with the named fallback as C5 gives it. C6.
+- C9.
+- C7 if a group name is used.
+- Report: the lines changed.
+
+## kit_look_writer (`kit/04-LOOK.md`, `kit/06-ASSETS.md`, both)
+
+- C1 in both files.
+- C2 in the Desert versions: the id range in 04; the sources left out of frame (the old `S13` line goes; add what `S13` and `S13b` leave out, if anything); the pictures table in 06 with both new rows, their sizes and full paths; one line that the old `S13` is retired and stays in `references/drafts/`.
+- C12 in 06 (the line now says "by addendum" only).
+- C9 in 06.
+- C5 in 04 where the look of the messages belongs (the `messages` diagnostic view row stays), and the study pictures' folder in 06.
+- 06, "Settled differences": add what each picture is not a target for, from the layout's `differences`, one line each, and say `world/layout.json` wins if the two lists differ. Swamp nine lines, Desert fourteen, both in the layout files now. Desert `S13b`: the camp stands as `S01` and the layout have it (about 30 m out, its things in the mirror order of `S13b`, since the last view looks at the camp from behind); `S13b` is the target for the night, the stars, the canyon mouth and the lamp's glow.
+- Desert 04: SP14 (the torch is lit at the camp lamp; the ramp brazier is lit by the walker; the bridge's far bowls are fed by the oil gutter) and SP17.
+- C7: your names stand. Check the meanings in section 11 against your text.
+- Report: the lines changed.
+
+## kit_architecture_writer (`kit/05-ARCHITECTURE.md`, both)
+
+- The Desert folder block must not show water or wading. Desert's shared look is materials, light, fire, dust, sand; moving is walking and the set-back.
+- C14 and C15.
+- C9, C8 if either is named.
+- Desert: the sun disc rides in a canvas satchel on the walker's left hip (SP15).
+- Startup checks: `world.layout.sha256` and `world.inventory.sha256` are checked beside the pictures' hashes.
+- C13 where the file says what fails startup: a `quality.hours` that is not a number fails; an `elevenlabs.cap` that is not a number does not.
+- Report: the lines changed.
+
+## kit_quality_writer (`kit/07-QUALITY-BAR.md`, `kit/09-QA-GAUNTLET.md`, both)
+
+- C1 in both files.
+- C8 in 09.
+- "No tool can be lost", Desert: the pry bar in the gears is not lost. It comes free once the far door of the key room has lifted and locked open, and the walker takes it back (SP16). The sun disc stays in the slab by design (SP15) and is not a lost tool.
+- C11 where the package is named.
+- C2: the Desert judged pictures of `escape` are `S12`, `S13` and `S13b`.
+- C15: the compare still "from the camera of `LOOK`" is the view `<unit>.look`.
+- C5: the R8 reading test names the look; C6.
+- Desert 07, the brazier lines: check them against SP14 and SP17.
+- C4 if the Swamp version checks the flooded room's floor.
+- Report: the lines changed.
+
+## kit_build_order_writer (`kit/08-BUILD-ORDER.md`, both, through its generator)
+
+- Swamp carried-light test and spider test: as `kit/03-METHOD.md` has them (the lantern in the trunks' shadow on the boardwalk plus one bay of the log run built ahead; the spider on a plain floor lit like its hall). Cite it; drop the plain dark stone test room.
+- C11: the portfolio package.
+- C10: cite `kit/12-SOUND.md`, 5. Spending for the model pick; say plainly that only the model test is bought before his pick.
+- C5: the rough cut and the Phase 2 messages test show floating words; the reading test sets the size.
+- C13 under "Before Phase 0, in every task" and in Phase 0: the draft check and the four slots. Phase 0 also checks `world.layout.sha256` and `world.inventory.sha256`.
+- C16 where Phase 3 or 4 tests the escape.
+- An unanswered Review stop 1 leaves only the full-film recording waiting; say the same as `AGENTS.md`, Waits.
+- Report: the lines changed.
+
+## kit_sound_writer (`kit/12-SOUND.md`, both; `sound/cues.json` is copied by the manager)
+
+- The Desert cue words are fixed in the planning file and the kit copy (done by the manager, 11:43 PM MT): A15 "Blade machinery"; M18 "Blade swings past", "A great bronze half-moon blade through air, on its chains."; M19 "Blade chains groan"; E07 "A tall gold statue tips off its plinth and crashes. The gallery."; E09 "Blades fall"; U03 "Blade, scorpion and darts."; P19 "Gold scorpion jewel lifted from the coins". No count, length or credit changed. Take the "found at planning" disagreement note out of Desert 12-SOUND, fix "the bridge and axes" to "the bridge and blades", and fix any row you quote.
+- C1 in the Desert version (three ids).
+- C6, with C5 as its reason, in place of "depends on the message look".
+- C9 in 7. Music. C10 in 5. Spending (it is yours; check the two retry keys).
+- Report: the lines changed.
+
+## kit_config_writer (`config/showcase.json`, both)
+
+- C1: every `settled` id becomes `SP<n>`; add the new points with their words from section 8 (Swamp SP14 to SP16 and the layout line; Desert SP13 to SP19 and the layout line). Swamp SP15 as C4 has it. Every `from` says whose ruling it is: "the manager's ruling (Dec 1, 2026)" with what it follows. Take out "pending Brandon's last look (keysPendingWords)" from `from` on points that do not rest on a pending picture; nothing may read as Brandon having approved the plan, the settled points or the scene pictures.
+- C2: Desert `keysPending.S13` replaced, `S13b` added, `units.escape.pending` is `S12`, `S13`, `S13b`. Full sha256 from the files.
+- C3: `world.layout.sha256` (Swamp `040a7149f5b2c5e534b7fa8eb1e7dddd22ec6d97596c78d449eae22efe3b0ce1`, changed 11:56 PM MT, see C24; it was `164953ca…`; Desert `b13ea3b00896bcd1a3a73e1f69b82854ac4328857955852946070d9155c170a8`), `world.stillOpen` empty with its note rewritten, `world.note` rewritten (the layout is delivered and ruled). `mix.rooms` sizes from the layout files. `danger` set-back points from the layout's `obstacles`. Desert: the escape's running speed is 2.6 m/s (the layout's `totals_note`); the camera keys for `S13` and `S13b` in the layout file are `13a` and `13b`.
+- C5: `messages.look` and its note. C6 as a note under `messages` or `elevenlabs.order`.
+- C7: `look.lightGroups` and the note.
+- C8: drop `film.loopSeconds`.
+- C10: `elevenlabs.callRetries` 1; the model-pick note.
+- C15: add `boardwalk.look` (Swamp) and `gallery.look` (Desert).
+- `elevenlabs.order` in Desert: "the bridge and blades" (the Sound List's words changed). Desert `sound/cues.json` changed (words only); if the config carries its sha256, it is now `92be7677ae77679e6c2a73166a1969c6e46d37a6d04836b5cf6c1af7b01c19ee`.
+- Check after: valid JSON; exactly five slots; every id in `units.*.pending` is in `keysPending`; every `keysPending` file exists with that sha256.
+- Report: the keys changed.
+
+## Added 11:55 PM MT, after the first reports (for every writer whose file is named)
+
+C18. The length of the walk (config, `kit/01-BRIEF.md`, `kit/02-SUBJECT.md`, `kit/07-QUALITY-BAR.md`, `kit/09-QA-GAUNTLET.md`, `kit/08-BUILD-ORDER.md`, `kit/10-KICKOFF.md`, `kit/PROGRESS.md`). "Nothing about its length is measured yet" is no longer true. Three things, kept apart (`KIT-DESIGN.md` section 11, `walk`, has the same words):
+- `walk.routeMinutesEstimate` 22: the outline's estimate of an unhurried first walk. STATED, not a measurement.
+- `walk.measured`: what `world/layout.json` gives, MEASURED from its path points at `walk.walkSpeedMps` (and `walk.wadeSpeedMps` in water), with the layout maker's planned stops, which are choices and not measurements. Keys: `wayInM`, `wayInSeconds`, `escapeM`, `escapeSeconds`, `wholeSeconds`, `sideRoomM`; Swamp also `wadedM` and `boatLegM`; Desert also `escapeRunSeconds`. Swamp: 129.8 m in (36.3 waded), 267 s; escape on foot 72.6 m (42.6 waded), 95 s; whole 362 s (6:02); side room 8.2 m more; boat leg 36.2 m, not timed. Desert: 240 m in with the treasury (219 without), 394 s; escape 143 m, 120 s walked, 65 s at `walk.runSpeedMps`; whole 514 s (8:34) walked, 459 s (7:39) with the escape run. Check each against the layout file and its `.md` before you write it. These are the path walked without stopping to look: the shortest a full pass can be, not how long a visit is.
+- `walk.minPlayMinutes` 10: the floor his 2:58 PM words set ("at least 10 or 15"). The performer's whole unhurried play of the route, every stop and the side room included, runs at least that long. Measured in Phase 2 on the blockout (the performer's first whole take, read from its input list; `npm run walk` reports the length) and again in Phase 6. If it runs short the builder shortens nothing and pads nothing: one `FOR THE MANAGER:` line, and the manager rules. The film is cut from that play (`film.maxSeconds`); nothing in the world is shortened to fit the film.
+- Marked "the manager's call (Dec 1, 2026)", resting on his words.
+
+C19. Desert, where the escape ends (SP12, reworded): the escape runs back through the gallery, the bridge, the hall of pillars, the ramp, the tomb front and the canyon, and ends at the canyon mouth, looking out over open sand to the camp lamp (`S13b`). The walk does not go on to the camp. The film's moment 1 hit in Desert is "the torch catches at the camp's oil lamp" (the brief writer's change, accepted).
+
+C20. Desert sound words, second change (11:53 PM MT, words only, no count or credit changed): H15 "Torch catches at the camp lamp"; A07 "On your torch, from the moment it is lit at the camp."; A09 adds the two fire bowls on the far ledge of the bridge; A10 adds the oil gutter at the bridge; M28 adds the oil basin at the bridge; E13 "The carved front slumps and seals the door. Outside, in the canyon court." Desert `sound/cues.json` in the kit draft is re-copied; its sha256 was `adacd04b…` after this change and is `7747c17a33ea4ed69bb4674933c157e36a0c2d300de4ecf587df48dead265081` after the U01 and U02 rewording of 11:59 PM MT (C25). Swamp `sound/cues.json` is `10ca4a1345e5c58ddedb6fd6d773744cccf0f5c5390601523ae65398e343435e` after the same rewording. The bridge's fires play A09, A10, A11 and M28 (the sound writer's call, accepted). A01 and F01 keep "dunes".
+
+C21. States and the draft lines (`kit/PROGRESS.md`, `kit/10-KICKOFF.md`, `AGENTS.md`, `kit/08-BUILD-ORDER.md`):
+- The "Quality check:" line ends in `not reached`, `waiting` or `answered`.
+- The "Build:" line of a kit that is not final reads "Build: not started. This kit is a draft and on hold." That line, and the first lines of `kit/10-KICKOFF.md`, are what "a kit that says draft" means. The manager rewrites them when the kit is made final. No other line in any kit file calls the kit a draft.
+- If the before-a-start check fails: build nothing, say what is missing in one `FOR THE MANAGER:` line, end the turn. That is not a stop of the build, because no build has begun (the AGENTS writer's sentence, accepted).
+- The opener's ElevenLabs line. If Brandon starts a build with no number, the manager writes this in place of the slot when the kit is made final: "ElevenLabs budget: none yet. No paid sound call, not even a test, until Brandon gives a number." The config's `elevenlabs.cap` then keeps its slot and is the only slot the search finds.
+
+C22. The model test and Review stop 2 (`KIT-DESIGN.md` section 9 is changed to match C10): the model test goes to Brandon in the first status after it is kept, from Phase 2 once the cap holds a number. His pick of the model comes before the first pass. Review stop 2 shows the first sounds on the model he picked, one sampler a group, with the credits spent, and the model test again beside them.
+
+C23. Brandon's words of 11:51 PM MT, "These look great!" (`KIT-DESIGN.md` section 4 has the entry and what it covers). What he had been sent one minute before: the floating-words picture and Desert picture sheet 2 with `S13` and `S13b`. It is quoted only for the look of the pick-up messages (`messages.look`, as seen by him) and for `S13` and `S13b` having been seen by him. It is not his last look, it settles no number and it does not lift the hold. `S13` and `S13b` stay in `keysPending`.
+
+C24. Swamp `world/layout.json`, one line reworded (11:56 PM MT). Two writers found that the first line of its `rulings.changed` still read "a sunken pool about 2.0 m deep in its middle". It now reads: "The flooded room has a deep pool, about 2.0 m, with a kerb at its edge; the walker wades waist-deep beside it and does not walk into it. Where the pool lies is in the third-pass line below." No number, area, solid, camera, path or difference changed. The file's sha256 is now `040a7149f5b2c5e534b7fa8eb1e7dddd22ec6d97596c78d449eae22efe3b0ce1`; the kit draft's copy is replaced. The ledges are 1.4 m wide (the layout's solids and section 8; the rulings file's "about 1.3" was the asking figure).
+
+C25. Rulings on the questions in the second reports (the manager's calls, Dec 1, 2026, 11:59 PM MT):
+- Swamp, the crossing: the alligator never sets the walker back and never touches the walker (SP6). The crossing's only set-back is a fall off the broken end into the water beside the path, and that sets the walker back to the broken end of the boardwalk. The layout's obstacle name "The crossing (the alligator; falling in off the path)" is a name, not a rule.
+- Swamp, "No tool can be lost": the crossing is waist-deep and a tool dropped there is within reach, so the crossing is not an unreachable place. The unreachable places are the deep pool of the flooded room past its kerb and the water beside the boardwalk and causeway away from the path.
+- Desert, the escape's set-back: the layout gives none, and none is needed there. Each room of the escape is one obstacle, and the rising sand catching the walker sets them back to the door they came into that room by (the planner's call, kept).
+- Desert, the scorpion's test view: `scorpion.test` is not the camera of `S09`. It is a view at the walker's eye height (`walk.eyeHeightM`) from the scorpion's set-back point in the gallery, looking at the scorpion where the layout has it, in the dark end bay, at the moment it comes into the torchlight. `S09`, `T-G` and `T-H` are the look targets for the animal (form, plates, gold, scale against a king's plinth), not for where it stands. The builder places the camera and records it in `kit/PROGRESS.md` under "Decisions made by the Builder".
+- A test view below eye height (Swamp `roots`, `spider` and the escape's inside view stand about 0.3 m over the floor because that is where the picture's camera sits): the still at that camera is the match still, judged by R1 only. Every other critic judges the unit from the clip along the performer's path, which is at eye height. No unit is passed on a still alone.
+- Swamp `escape`: `S13` is the test view, as section 6 orders them; `S14` is its second match still.
+- `<unit>.look` is taken at the same tick as `<unit>.test` (the quality writer's call, accepted).
+- Light groups: the camp's oil lamp (Desert) is in `fires` with a flag that it burns on arrival; it is the one fire that does. Section 11's meaning of `fires` becomes "fires in the world: lit by the walker, except the camp's oil lamp, which burns on arrival".
+- Desert, the night outside (`S13`, `S13b`): there is a moon, high overhead, out of frame in both pictures. It is the thing the pale cool light on the fallen front comes from, and it is the key light of the `night` group, with the stars as its soft light. Marked "the manager's call (Dec 1, 2026)".
+- Diagnostic views: section 18's eight are added to the template's four (`ids`, `albedo`, `normals`, `depth`), which stay.
+- `sound/cues.json`, U01 and U02 (both projects): not bought (C6). Their descriptions are reworded by the manager so that nothing reads as a paper card; the rows stay so that the ids do not shift.
+- The voice-typing note in `kit/02-SUBJECT.md` ("voice-typed; the planner's reading: axes swinging from the ceiling") stays as rewritten.
+
+C26. What the two new Desert pictures show, for the files that describe light and air (the manager looked at both at full view, 12:02 AM MT, Dec 2; writers do not need to open them):
+- `S13`, the front falls: seen from inside the slot canyon, between two dark walls. The carved front fills the end of the canyon: a cracked lintel with a carved row of stars, two seated carved kings with sun crowns, one split by a crack, the doorway between them choked with fallen blocks and sand. Pale cool light from high above lies evenly on the front; the canyon walls are nearly black; a strip of stars shows above the front. No fire, no beam, no moon in frame, no band of the galaxy. Dust rolls low over rippled sand in front of the doorway; loose blocks lie on the sand.
+- `S13b`, the last view: seen from just inside the canyon mouth, its walls dark at the left and right. Open rippled sand in pale cool light. The camp: a canvas tent, crates, cans, a shovel, the folding map table with the oil lamp lit on it, an open crate with straw. The lamp is the only warm light, with a warm pool on the sand round the table. Low dunes on the horizon. The sky is full of stars with the band of the galaxy rising from the middle to the upper right. A thin drift of dust lies low at the mouth. No moon in frame.
+- So for area 9 outside: "a pale beam from the upper right" is not in either picture; "a pool of light on the sand" is the lamp's warm pool in `S13b`; "the band of the galaxy" is in `S13b` and not in `S13`. The camp's place and order in `S13b` are not the target (`S01` and the layout win).
+
+## Third round (Dec 2, 2026, 12:33 AM MT)
+
+C27. Test views and the walker's eye (the manager's call, Dec 2, 2026; it replaces the C25 bullet that begins "A test view below eye height", and the words "match still", in every file that carries them).
+- MEASURED from both layouts: the height of every picture camera against the walker's eye, which is the floor plus `walk.eyeHeightM` at the nearest point of the route. (`S14`, a compare still, is taken from the boat; its camera is stored against the sunk temple, as the layout's note says, and is not in this list.) Swamp: landing `S01` -0.06; boardwalk `S02` -0.40 (after the fourth pass, C28); `LOOK` -0.40; crossing `S03` +1.72; causeway `S04` +1.50; gate `S05` -0.58; log run `S06` -0.83; roots `S07` -1.38; spider `S08` -1.38; flooded `S09` +0.62; `S10` -0.96 (under the water); side room `S11` -0.28; heart `S12` +0.58; `S12b` -0.36; escape `S13` -1.38. Desert: camp -0.30; front 0; ramp +0.24; pillars -0.36; treasury -0.27; bridge +0.03; key room -0.12; gallery `S08` +0.37; `LOOK` -0.06; burial `S10` +1.43; `S11` -0.20; escape `S12` +0.37; `S13` 0; `S13b` 0.
+- A low view is a test view whose camera stands more than 1 m below the walker's eye. There are three, all Swamp: `roots.test`, `spider.test` and `escape.test`. Each camera stands 0.28 m over the floor. Desert has none.
+- A low view's test still is judged by R1 only. Each of the three units also gets a walker's still, `<unit>.walker` in `views`: the same place in plan, the same heading, the same state and the same tick as `<unit>.test`, raised to `walk.eyeHeightM` over the floor, level, `formats.captureFovDegrees` wide, at the film tier, at `formats.sceneStill`, with no picture beside it. Every critic but R1 judges the walker's still. R3's crops and the texels measure read the walker's still in place of the test still.
+- Every other test view is judged by every critic, as any test view is. That includes the raised ones: Swamp `crossing.test` and `causeway.test`, Desert `burial.test`. The earlier words "burial, a raised view, R1 only" are undone.
+- The words "match still" go. "Compare still" keeps the meaning `kit/07-QUALITY-BAR.md` gives it. Swamp `escape`: `S13` is the test view and `S14` is judged by its compare still.
+- At a review stop every unit is shown as its test still beside its picture, as the files already say. The walker's stills are for the critics and are not added to a review stop.
+- "No unit is passed on a still alone" stays.
+- Files: `kit/02-SUBJECT.md` (Framing checks), `kit/04-LOOK.md`, `kit/07-QUALITY-BAR.md` (Judged views and the table), `kit/08-BUILD-ORDER.md`, `kit/PROGRESS.md` (Calls by the manager), the config (`views`, `world.note`), both projects.
+
+C28. Swamp `world/layout.json`, fourth pass (delivered 12:28 AM MT, Dec 2; the manager looked at the re-made match sheet).
+- Why: the solved camera of `S02` stood over the water at z 35.5, 5.1 m past the broken end of the boardwalk, so a still from it could not show the broken planks.
+- The camera of `S02` is now held on the deck at the broken end: place [0.508, 0.55, 42.6], look-at [0.537, -0.583, 37.73], 42.72 degrees top to bottom. It stands 1.25 m over the deck, 2.0 m behind the walker's stop at the broken end, tilted down 13.1 degrees. It does not pass (MEASURED over 14 points: mean 362 px, worst 619 px, 22.7 percent of the picture's width). The still shows the broken planks across the bottom, the water, and the whole temple front small in the top third.
+- The first line of `differences` now reads: "02 (does not pass, worst 619 px, 22.7 percent of width): look target only for how far the stone heads and the temple stand beyond the break, and for the length of the causeway. Held on the deck at the broken end, the broken planks lie across the bottom of the frame as the picture has them; the picture draws the temple front, the flight and the heads about 2.8 times larger than they stand from there, and the causeway about 23 m long where the layout has 16 m." The count of lines under `differences` is still 9. `rulings.changed` has 6 lines.
+- sha256 is now `f2c49e455a7dc8dc24bf713d13668280407bfa0f35e43a11b6493a14fc59d5fe`. The kit draft's copy is replaced. Nothing else in the file changed (checked by a walk of both trees).
+- Lengths. The unrounded sums from the path points are: way in 129.850 m, escape on foot 72.636 m, whole walk on foot 202.487 m, boat leg 36.224 m. So the way in is 129.9 m and the whole walk on foot is 202.5 m. The earlier 129.8 and 202.4 had added up rounded rows. `walk.measured.wayInM` is 129.9. No time changed.
+- `boardwalk.test` stays the camera of `S02`.
+- `alligator.test` is no longer the camera of `S02`. From that camera the alligator's line, which crosses the axis half a metre past the end of the deck, is hidden under the planks. `alligator.test` is a view at `walk.eyeHeightM` from the walker's stop at the broken end (the layout's path point, [0, -0.7, 40.6]), looking down at the water just past the end of the deck, at the tick the alligator glides past below with its eyes shining in the lantern. No picture is taken at this camera. `S02` and `T-F` are the look targets for the animal (form, hide, eyes, how much of it shows above the water), not for where it swims. The builder places the view and records the place and the tick in `kit/PROGRESS.md` under "Decisions made by the Builder". This is the same rule as Desert `scorpion.test` (C29).
+
+C29. Desert `scorpion.test` (replaces the C25 bullet "the scorpion's test view").
+- The view is at `walk.eyeHeightM`, on the centre line of the gallery aisle, looking toward the burial end, 7.5 m from the scorpion, which is the distance `S09` shows it at. It is taken at the tick the scorpion has come out of the dark end bay and stands whole in the torchlight. The builder places it and records the place and the tick in `kit/PROGRESS.md` under "Decisions made by the Builder".
+- Why the change: the set-back point is the gallery door from the key room (z -70.2), about 30 m from the end bay. A view from there shows the animal too small to judge.
+- The set-back point itself is unchanged.
+- The fight: the walker stands at the layout's path point "The scorpion fight", [0, -3.5, -96.0]. The scorpion comes out of the end bay to within striking reach of that point, not onto it. The layout's "comes out about 7 m to the middle of the aisle near z -96" is a rough figure.
+- `S09`, `T-G` and `T-H` stay the look targets for the animal, not for where it stands.
+
+C30. `KIT-DESIGN.md` section 10: Swamp's `src/world/<group>/` is "shared look: materials, light, water, fog, dust". The Swamp has dust in its shafts of light and in the escape. (`kit/05-ARCHITECTURE.md`, Swamp.)
+
+C31. `KIT-DESIGN.md` section 12, two lines corrected to their sources:
+- Water on splats, by the tester's own eye (`spikes/water-on-splats/RESULTS.md`): 7 waist-deep from above, 7 under the surface, 7 sun glitter; 6 shallow water, 6 depth tint, 6 the waterline; 5 a mesh boat; 4 the waterline zoomed in, 4 a light net on walls; the two fallbacks 4 (a static cube map) and 3 (no reflection).
+- Creatures, the early test: Phase 2, a grey creature in its own hall on the blockout, through every action in `creatures` (the method writer's words, accepted); Phase 3 with its surface.
+
+C32. `KIT-DESIGN.md` sections 7 and 20 and `kit/06-ASSETS.md`: "while the kit is a draft" becomes "before a build has started", so that no line but the two of C21 calls the kit a draft. Section 20's "under deep water" becomes the Swamp places of C25: in the deep pool of the flooded room past its kerb, in the water beside the boardwalk and the causeway away from the path. "Behind a shut door" stays.
+
+C33. Set-back sounds (words only, 12:25 AM MT, Dec 2; no count, length or credit changed).
+- Swamp U04 "Set-back, water" now reads: "The surface closes over. The flood, and a fall off the broken end of the boardwalk into the water." Desert U04 "Set-back, crushed" now reads: "Weight and dark close in. The spiked ceiling, and the rising sand in the escape."
+- Swamp `sound/cues.json` is now sha256 `a25d3f274bb58f01dba3d752353277fba0fad7bb566d57b6a369db6a3b7ec863`; Desert is `392e86441589e1c8b1881448f2273332fdb6e69208bc665206aa95f0ad35aabc`. Both kit drafts' copies are replaced.
+- Each entry of `danger.causes` names its cue in a new field `cue`, and `danger.returnCue` names the sound of the return. Swamp: a fall off the broken end, U04; a swinging log, U03; the spider's strike, U03; the rising water in the escape, U04; the return, U05. Desert: a dart, U03; a blade on the bridge, U03; a fall from the bridge, U05; the spiked ceiling, U04; the scorpion's strike, U03; the rising sand, U04; the return, U06.
+
+C34. A short play holds no gate. If the performer's whole play runs under `walk.minPlayMinutes`, the `FOR THE MANAGER:` line is written, the phase's other checks decide whether the phase is done, and the build goes on. The manager answers by addendum. (`kit/08-BUILD-ORDER.md` Phase 2 and Phase 6, `kit/09-QA-GAUNTLET.md` row "The play is long enough", `kit/07-QUALITY-BAR.md` the length row.)
+
+C35. Swamp files that quote Brandon's 11:51 PM words say what he was looking at: the floating-words picture is a Desert Tomb Expedition design study, and the look is one look for both projects. This project has no picture of it. `kit/02-SUBJECT.md`, `kit/07-QUALITY-BAR.md`, `kit/PROGRESS.md` and the config's `lookNote` already say so. To change: `AGENTS.md` line 38, `kit/01-BRIEF.md` line 96, `kit/03-METHOD.md` line 261, `kit/04-LOOK.md` line 39, `kit/10-KICKOFF.md` line 190.
+
+C36. Desert `S13` and `S13b`, when Brandon saw them: first shown about 11:31 PM MT as two single pictures (STATED in the Final Picture Set file; the order of the shared pictures agrees; the history index stops at 9:24 PM so it cannot be verified from there), and shown again on sheet 2 at 11:50 PM MT. This agrees with C23.
+
+C37. Config notes.
+- Desert `world.inventory.sha256` is now `53bbcc174196d2c7ab114cdcab0e50098744aca8314b6b51e99f62b05f21d5b2` (the inventory was re-read with `S13` and `S13b`: 22 pictures, new code `P13b`).
+- `walk.measured.wholeSeconds`: Swamp leaves the side room out; Desert has the treasury in. Each note says so.
+- Desert `walk.measured.escapeM` is 143; the path points sum to 142.5. The layout's own figure, 143, stands; the note says so.
+- Swamp `walk.measured.wayInM` is 129.9 (C28).
+
+C38. Swamp, two lights the pictures leave out of frame, ruled (the manager's call, Dec 2, 2026, 12:27 AM MT, after looking at both pictures at full view). They are no longer "Not settled".
+- `S06`, the log run: the warm orange on the near left wall and root is the walker's lantern. The small orange glow low on the left wall, 6 to 8 m in, is not built. No fire stands in the log run, as `world/layout.json` has it. `S06` is a look target only for that small glow.
+- `S14`, the boat: the warm orange-pink light on the inside of the boat is the walker's lantern, in the boat with the walker and out of frame. The walker still has it: no tool can be lost.
+- So nothing in the Swamp is lit by a light with no thing behind it, and the `lantern` light group covers both.
+- Files: Swamp `kit/04-LOOK.md` (Sources the pictures leave out of frame), `kit/02-SUBJECT.md` (Light by area, rows 5 and 9; Points the pictures do not settle), `kit/06-ASSETS.md` if it lists them.
+
+C39. `hands.test` (the manager's call, Dec 2, 2026, 12:35 AM MT). Two files said two things: the config had "the camera of S01, lowered", at the place the tools are picked up; `kit/02-SUBJECT.md` and `kit/07-QUALITY-BAR.md` have it in the look-sample unit. The look-sample unit wins, because it is built first and Brandon's eye is asked on the hands at Review stop 1. `hands.test` is the walker's own view, at `walk.eyeHeightM`, of both hands with the tools held up, taken in the look-sample unit on the performer's path, in that unit's light: Swamp on the boardwalk in the shadow of the trunks, where the lantern's light shows; Desert in the gallery with the torch lit. The builder places it and records the place and the tick in `kit/PROGRESS.md`. Only the config changes (`views.hands.test`).
+
+C40. The portfolio loop stays at the camera of `LOOK` (the manager's call, Dec 2, 2026, 12:41 AM MT, on the brief writer's question).
+- MEASURED: the camera of `LOOK` stands 0.40 m below the walker's eye in Swamp and 0.06 m below in Desert. Neither is a low view (C27: more than 1 m).
+- The loop of the look-sample unit is taken at `<unit>.look`, as written. `LOOK` is Brandon's own pick, and the card is to stand beside it. The brief's words "seen in first person" stand; no file says "at the walker's eye height" for the loop.
+- Files: none to change.
+
+
+## Fourth round (Dec 2, 2026, 1:52 AM MT)
+
+From the fourth review: 81 findings in `reviews/swamp_world_reviewer.md` (SW), `reviews/swamp_process_reviewer.md` (SP-r), `reviews/desert_world_reviewer.md` (DW) and `reviews/desert_process_reviewer.md` (DP). In this round "SP-r 4" means item 4 of the Swamp process review; "SP4" with no "-r" is still a settled point. Every entry below is the manager's call (Dec 2, 2026). Where a finding is not named below, the reviewer's fix stands as written. No new settled-point id is made in this round: these rulings live in `world/layout.json` (Swamp), `kit/02-SUBJECT.md`, `kit/07-QUALITY-BAR.md` and the config. Line numbers are the reviewers' and may have moved; find the words.
+
+### Process (both projects)
+
+C41. A cap or a model pick that arrives after a build has started (the manager's call, Dec 2, 2026). [SP-r 1, DP 1, SP-r 15, DP 11]
+- One rule, written in `kit/12-SOUND.md`, 5. Spending, and cited by every other file: `elevenlabs.cap`, `elevenlabs.capWords`, `elevenlabs.heldForNotes` and `elevenlabs.soundModel` change only by the manager's addendum, a file in `kit/addenda/` that quotes Brandon's own words with their date, committed together with the config change. The same addendum that sets the cap sets `elevenlabs.heldForNotes`.
+- `npm run sound` buys only once the config holds the number. Row 1 of `elevenlabs.order` (the model test) starts when the cap is in the config. Row 2 and on start when his pick of the model is in the config.
+- A builder who gets a number or a pick typed in the build chat logs his words with their time under "Notes from Brandon" in `kit/PROGRESS.md`, writes one `FOR THE MANAGER:` line, edits no config, buys nothing, and keeps building. Quoted words alone start no buying.
+- `kit/addenda/README.md`: "Three things in this project change only here" becomes four, and the fourth is this one. "The three things above are not changed that way" becomes "the four".
+- Before a build has started the manager fills the cap by an edit to the config, as now (C47).
+- Files: `kit/12-SOUND.md` (5. Spending; the lines on a later cap and on the pick), `kit/08-BUILD-ORDER.md` (Phase 2 step 9; Phase 5, "A cap that arrives later"; After the review), `kit/05-ARCHITECTURE.md` (what the build never tunes; the `sound` row), `kit/addenda/README.md`, `AGENTS.md` where it speaks of the pick, the config (`elevenlabs.heldForNotesNote`, `elevenlabs.soundModelNote`, `elevenlabs.capNote`).
+
+C42. A missing or changed pending picture does not stop the program (the manager's call, Dec 2, 2026). [DP 2]
+- Startup fails loudly for a picture of `keys` that is missing or whose sha256 is not the one recorded. For a picture of `keysPending` it logs a warning, the build goes on from the rest, and the status carries one `FOR THE MANAGER:` line. This is what `AGENTS.md`, Stop conditions, already says.
+- Files: `kit/05-ARCHITECTURE.md` (the startup checks), both projects.
+
+C43. The waits with no limit, and the prompt text (the manager's call, Dec 2, 2026). [SP-r 4, DP 3, SP-r 5, DP 14]
+- `kit/07-QUALITY-BAR.md` says three waits have no limit and cites `AGENTS.md`, Waits, without restating them: the quality check, the wait for his answer, and the wait after a blocked turn. The wake-up is paused only at these three.
+- The prompt text holds the With Prompt cut, and so `BUILD COMPLETE`; no other work waits for it. `kit/08-BUILD-ORDER.md` (Phase 1), `kit/01-BRIEF.md`, `kit/10-KICKOFF.md` and `film.promptNote` say it in those words.
+- `AGENTS.md`, Waits, names the prompt text as the fifth thing that can lead to the wait for his answer: Review stop 1, Review stop 3, the music file, the question asked before the final render (the resolution and the render host), and the prompt text if it is still missing. "It covers all four" becomes "all five".
+- Files: `kit/07-QUALITY-BAR.md`, `AGENTS.md`, `kit/08-BUILD-ORDER.md`, `kit/01-BRIEF.md`, `kit/10-KICKOFF.md`, the config (`film.promptNote`).
+
+C44. Review stop 1 (the manager's call, Dec 2, 2026). [SP-r 2, SP-r 3, DP 6]
+- It shows two stills, as `kit/07-QUALITY-BAR.md` has it: `<look-sample unit>.look` beside `LOOK`, and `<look-sample unit>.test` beside its scene picture. Swamp: `boardwalk.look` beside `LOOK`, `boardwalk.test` beside `S02`. Desert: `gallery.look` beside `LOOK`, `gallery.test` beside `S08`. Then the clip of the unit in motion and the human-motion test clip, as now.
+- `review.stops[0].shows` reads: "the look-sample unit as two stills, one beside his look pick and one beside its scene picture; a clip of it in motion; the human-motion test clip (walking, looking and picking something up)".
+- It is delivered only once no stand-in is left in the look-sample unit (`AGENTS.md`: a place is never a stand-in in anything Brandon is asked to judge). If a quarter of the quality hours pass first, the quality team spreads to every unit as rule 50 says, one `FOR THE MANAGER:` line says the stop is waiting on the sample, and the stop is delivered as soon as no stand-in is left, with the sample's number as it then stands.
+- Files: `kit/08-BUILD-ORDER.md` (Phase 3; The three review stops), `kit/10-KICKOFF.md`, `kit/01-BRIEF.md` and `kit/PROGRESS.md` where they list what stop 1 shows, the config.
+
+C45. Review stop 2 and what Brandon hears (the manager's call, Dec 2, 2026). [SP-r 8, DP 4, DP 5, DP 12, SP-r 7]
+- `review.stops[1].shows` reads: "the whole first pass of the sound list on the model he picked, one sampler a group, with the credits spent of the cap; the model test again beside them". `holds` stays "every further paid ElevenLabs call". Every file that says "the first sounds" takes these words.
+- Each file that tells him about stop 2 adds what waits there: the credits kept for his notes (`elevenlabs.heldForNotes`). By then the first pass and its remakes are bought.
+- `kit/PROGRESS.md`, the Phase 5 row, takes the words of `KIT-DESIGN.md` section 9: the model test goes to him in the first status after it is kept, from Phase 2 once the cap holds a number; stop 2 shows the whole first pass on the model he picked, with the test again beside it.
+- "Unlabelled" becomes "marked A and B, with no model name" in every file and in section 9 of the contract.
+- `kit/03-METHOD.md`, the line on giving a mix to Brandon "at Review stop 2", cites `kit/12-SOUND.md`, 9. What Brandon hears, and drops the stop. The first mix he hears is the whole-film preview at stop 3.
+- Files: the config, `kit/08-BUILD-ORDER.md`, `kit/10-KICKOFF.md`, `kit/01-BRIEF.md`, `kit/00-README.md`, `kit/12-SOUND.md`, `kit/PROGRESS.md`, `kit/03-METHOD.md`, `AGENTS.md` if it says "the first sounds" or "unlabelled".
+
+C46. Settled points are not pending (the manager's call, Dec 2, 2026). [SP-r 6, DP 7, SW 10, DW 12, DW 18, SW 17]
+- The settled points are the manager's rulings. Brandon's word changes any of them. No file says they are "pending his last look like the pictures".
+- Only a point that rests on a pending picture waits for his last look, with that picture. Swamp: SP3, SP6, SP7, SP8, SP10, SP12, SP14. Desert: SP3, SP5, SP7, SP8, SP9, SP12, SP13, SP14, SP19. If a writer finds the config marks a different set, the config's `from` fields win and the writer tells the manager.
+- `settled` holds the SP points and one more entry whose id is `layout`: it is not an SP point; it records the layout's rulings and its sha256. Files that count say "SP1 to SP16 and the layout entry" (Swamp) and "SP1 to SP19 and the layout entry" (Desert). The Desert `layout` entry drops "(section 7)".
+- Files: `kit/02-SUBJECT.md`, `kit/06-ASSETS.md`, `kit/07-QUALITY-BAR.md`, the config (Desert `settled`), `KIT-DESIGN.md` section 11.
+
+C47. Where his number and his words go (the manager's call, Dec 2, 2026). [DP 8]
+- The slot texts in `quality.hours` and `elevenlabs.cap` stay as they are, and so do their mirrors in `kit/10-KICKOFF.md` and `kit/CLOCK.json`.
+- When a slot is filled, the number alone goes there, and Brandon's words with their date go in `quality.pickedOn` and `elevenlabs.capWords`.
+- Until then `quality.pickedOn` reads "Not picked yet. When quality.hours is filled, the number alone goes there and Brandon's words with their date go here." and `elevenlabs.capWords` reads "Not set yet. When elevenlabs.cap is filled, the number alone goes there and Brandon's words with their date go here."
+- The start check names both: `quality.hours` must be a number and `quality.pickedOn` must hold his words with their date. A cap that is not a number does not fail the start; it means no call.
+- Files: the config, `AGENTS.md` (Stop conditions), `kit/08-BUILD-ORDER.md` (before Phase 0), `kit/05-ARCHITECTURE.md` (startup), `kit/10-KICKOFF.md` if it tells the manager how to fill the slots.
+
+C48. Phase 6: the freeze comes before Review stop 3 (the manager's call, Dec 2, 2026). [DP 17, SP-r 17]
+- Steps 4 and 5 of Phase 6 change places. Step 4: the build freezes (cameras, timing, the cut and the sound; rule 52), on the commit the whole-film preview was cut from, and the freeze is logged with that commit. Step 5: Review stop 3 is delivered, made from the frozen commit: its stills are taken on it and its block names it.
+- Step 3's list of what follows the recording reads "the whole-film preview, the freeze and Review stop 3". "Done when" reads "freeze logged; the `REVIEW` block of stop 3 delivered, naming the frozen commit".
+- The freeze binds the teams and the critics, not Brandon. A note of his at stop 3 that changes a camera, the timing, the cut or the sound is worked as a review round; the freeze is then logged again on the new commit, and a new preview and new stills go to him.
+- One line where his approval is logged: approving stop 3 ends the quality work (HOUSE-RULES 3c), and the hours left go unused. That is meant.
+- The music exception stays as written.
+- Files: `kit/08-BUILD-ORDER.md` (Phase 6; After the review), `kit/09-QA-GAUNTLET.md` (the stills "as shown at Review stop 3" are from the frozen commit), `kit/PROGRESS.md` (the Phase 6 row), `kit/07-QUALITY-BAR.md` if it gives the order.
+
+C49. Small process fixes (the manager's call, Dec 2, 2026).
+- "0 credits (no budget set)" everywhere; `kit/12-SOUND.md` drops "no cap set". [SP-r 9, DP 9]
+- `AGENTS.md`, The floor: the QA gauntlet runs `work.gauntletPasses` passes, not "once". [SP-r 11, DP 10]
+- `kit/10-KICKOFF.md`: "shown again after each round of notes", not "shown again once". [SP-r 10, DP 15]
+- `kit/12-SOUND.md`: the open question of the model pick stays on the `Decision needed:` line of every status until he answers; it is not asked anew. [DP 16]
+- `kit/PROGRESS.md`, Status: the "Build:" line takes one of three values, `not started`, `in progress`, `complete`. [DP 19]
+- `kit/08-BUILD-ORDER.md`, the opening rule of the phases: add "except where phases run together, below". [DP 20]
+- Desert: the camera of `S10` is "3.1 m over the floor" in every file. [DP 21]
+- "rules 3 to 3d" is the one range (HOUSE-RULES has 3, 3a, 3b, 3c and 3d; MEASURED). [SW 19]
+- "the approved or pending picture" where a file says "the approved image wins" or "against their approved pictures" of pictures that are pending. [SW 20]
+- Desert has no unit called the side room. "The side room" becomes "the treasury" in `AGENTS.md`, `kit/08-BUILD-ORDER.md`, `kit/10-KICKOFF.md`, `kit/01-BRIEF.md` and `kit/05-ARCHITECTURE.md`. [DP 13]
+- The Portfolio Video: `export.files` gains `portfolioVideo`, "<Project> - Portfolio Video - 1920x1080.mp4" (HOUSE-RULES 14), in both projects, and `kit/01-BRIEF.md` cites the key. [SP-r 12]
+- `kit/03-METHOD.md`: `npm run audiomap` writes to `out/work/audiomap/`, and `keep` copies the map to `cut/MAP.json`. [SP-r 13]
+- There is no `team` config key and none is added. [SP-r 16]
+
+C50. Two sound questions are the manager's calls until Brandon speaks (Dec 2, 2026). [SP-r 14]
+- The walker's own breath and effort: none. The live world plays no music. Each stands until he says otherwise, and `kit/12-SOUND.md` says so in place of "an open question" and "not settled".
+- Both are added to `kit/10-KICKOFF.md`, Things only you decide, as calls he can change, beside the idol and the hands.
+- Files: `kit/12-SOUND.md`, `kit/10-KICKOFF.md`, both projects.
+
+C51. Test views that stand at no picture's camera (the manager's call, Dec 2, 2026). [SW 2, DW 11, DP 18]
+- `beside` names the one picture a still sits next to. A view with no picture at its camera has `beside: "none"`, a list `lookTargets` of the pictures the critics read for the look of the thing, `fovDegrees: "formats.captureFovDegrees"` and `format: "formats.sceneStill"`, as `spider.walker` has.
+- Swamp `alligator.test`: `lookTargets` `S02`, `T-F`. Swamp `hands.test`: `lookTargets` `T-A`, `T-B`. Desert `scorpion.test`: `lookTargets` `S09`, `T-G`, `T-H`. Desert `hands.test`: `lookTargets` `T-A`, `T-B`.
+- Desert `hands.test` shows both hands "with the torch and the pry bar held up", in the config and in `kit/02-SUBJECT.md` as in `kit/07-QUALITY-BAR.md`. The sun disc is set in the door seal long before the gallery (SP15), so it is not in this still. `T-C` is judged by its still on plain grey and in the unit's clip, whose sun-disc part is taken at the tomb front: the disc taken from its satchel and set in the door seal. The builder records where each part of the hands clip is taken.
+- The table of judged views in `kit/07-QUALITY-BAR.md` shows "none" under Beside for these views and names the look targets in words, as it does now for `scorpion.test`.
+- Files: the config (`views`, and one line in the note of `views` or `formats` on `lookTargets`), `kit/02-SUBJECT.md`, `kit/07-QUALITY-BAR.md`, `kit/08-BUILD-ORDER.md` (Phase 3, the two test views), `KIT-DESIGN.md` section 6.
+
+### The Swamp world
+
+C52. Swamp: the layout's fifth pass (the manager's call, Dec 2, 2026, 1:20 AM MT; patched to 1:33 AM MT). [SW 1, SW 3, SW 4, SW 6, SW 9]
+- `world/layout.json` was changed on the manager's rulings and is final for this draft. Its sha256 is `c5b363922946313996c93cf0f810f841446f8588b9a05dddcf044e4d6f683486`. The old one, `f2c49e45...`, goes from `world.layout.sha256`, from the `layout` entry of `settled`, and from any kit file that prints it. It has 11 areas, 9 lines under `differences` and 7 under `rulings.changed`.
+- Changed: the spider fight is at the near end of the hall, the walker at z -16.0 and the spider at z -18.5, 2.5 m off, as picture 08 has it.
+- Changed: the three logs are passed in one go (0.4 m between them is "not a place to wait"), and the set-back point of the logs is [0, 0, -0.6], "just inside the round door, on the sill, 1.0 m before the near end of the first log (z -1.6)".
+- Changed: the escape has four obstacles, one for each room, and `water.caught` says when the water gets the walker (C53).
+- Changed: the round door follows the walker, not a clock (C53).
+- Changed: two alligators scatter in the escape (C54).
+- Changed: inside, the escape keeps the last daylight (C55).
+- The measured figures change (MEASURED from the path points of the new file). Way in on foot 138.9 m (was 129.9). Escape on foot 72.6 m (unchanged). Whole on foot 211.5 m (was 202.5). By boat 36.2 m. Waded on the way in 36.2 m (was 36.3). In water in the escape 42.6 m. Side room 8.2 m. Seconds at the file's speeds with the planned stops: way in 273 s, 4:33 (131 s moving and 142 s of stops; was 267 s with "125 s of walking and wading"); escape 95 s (84 s and 11 s); whole 368 s, 6:08 (was 362 s, 6:02).
+- Every file that prints 129.9, 202.5, 267, 362, 6:02, 36.3, "125 s" or "2.2 m before the first log" takes the new figure or words.
+- How the logs swing, from the layout's note on area 5: each log swings opposite to the one before it, about 3 s a swing on its 2.2 m ropes; 2.0 m at the walking speed is half a swing, so a walker who goes as the first log swings clear meets each next log swinging clear. The builder tunes the swing's time, phase and width, and logs it. A rope may still be cut, and a cut log drops and stays down.
+- Files: the config (`world.layout.sha256`, `settled` entry `layout`, `walk.measured`, `walk.measuredNote`, `danger.causes`), `kit/02-SUBJECT.md` (the areas table, The route, How danger works, the settled table), `kit/01-BRIEF.md` and `kit/10-KICKOFF.md` where they give the length of the walk, `kit/07-QUALITY-BAR.md` (the set-back points), `kit/03-METHOD.md` and `kit/08-BUILD-ORDER.md` where they print a figure, `kit/06-ASSETS.md` (the nine difference lines), `KIT-DESIGN.md` sections 3 and 8.
+
+C53. Swamp: the escape is four obstacles, and when the water catches (the manager's call, Dec 2, 2026). [SW 1]
+- Each room of the escape is one obstacle, with its own set-back point in `world/layout.json`, area 9, `obstacles`. There are four.
+- The heart, [-0.1, -1.0, -45.9]: the altar, idol in hand, and the water starts again from the burst.
+- The flooded room, [0, -2.2, -38.95]: its far door, where the walker came into it, chest-deep again (y -0.8) and climbing.
+- The hall of roots, [0, 0, -28.6]: the top of the flooded room stair, knee-deep again (y 0.5) and rising.
+- The log run, [0, 0, -13.0]: its door from the hall, knee-deep again (y 0.5) and rising.
+- The water gets the walker when it closes over his eyes. In each room it reaches a standing walker's eyes at about twice the time the room takes at the file's speeds; that is a planning number, and the builder sets the rise in each room and logs it. After a set-back the room's water starts again from its level. Outside the round door nothing catches the walker.
+- The water gains on a walker who stops or turns back. The builder ties the rise to that, so that a walker who keeps moving toward the way out is not caught, however slowly he goes. This is not a race against a clock (Brandon, Dec 1, 2026, 3:23 PM MT: "it's not a video game. It's like an actual experience.").
+- The round door follows the walker, not a clock: it rolls as he comes down the log run, is down to its last gap, about 0.5 m at x -1.5 to -1.0, as he reaches it, and shuts behind him once he is through. It never opens again and never shuts him in. What catches a walker who stops in the log run is the water.
+- Nothing that falls in the escape lands on the walker: not a block from the roof, not a root, not a log. The builder sets where and when each falls, beside the way and never on it, keeps the way passable, and logs it. A torrent through a wall may hit the walker and push; it does not set him back.
+- The short form, wherever a file names the cause in one line: "the rising water in the escape (each room is one obstacle: the heart, the flooded room, the hall of roots and the log run, each with its point in `world/layout.json`)".
+- `danger.causes`: the one escape cause becomes four, each with its room in `what`, its `setBackTo` in the layout's words, `from` "world/layout.json" and cue U04.
+- Files: the config (`danger.causes`, `danger.note`), `kit/02-SUBJECT.md` (How danger works; the row Flash and set-back; the escape row), `kit/07-QUALITY-BAR.md` (the set-back points and the danger measure), `kit/03-METHOD.md`, `kit/08-BUILD-ORDER.md`, `kit/09-QA-GAUNTLET.md`, `kit/12-SOUND.md` and `kit/PROGRESS.md` where they name the escape's set-back.
+
+C54. Swamp: creatures (the manager's call, Dec 2, 2026). [SW 3, SW 8, SW 9, SW 11, SW 12]
+- The spider's size. The row in `kit/02-SUBJECT.md` and `creatures.spider.size` gain: "Settled (SP4), from `world/layout.json`: body 1.2 m across, leg span about 2.6 m."
+- The spider after a set-back, in the layout's words: the walker is set back to the cut webs, [0, 0, -25.6]. The spider is whole again, back up in the webs, and drops again a beat after the walker's return: not under 1 s, set and logged by the builder. Hits landed before do not count. What was cut stays cut. The fight itself is 9.6 m back up the hall, the walker at z -16.0 and the spider at z -18.5.
+- Two alligators in the escape: the big one and one more, the two pairs of eyes of picture `S14`. They scatter from the wave in the water of the crossing as the boat passes (cue C05). The 3 or 4 dark shapes in the wave are logs and wreckage, not animals. On the way in there is one, the big one. `creatures.alligator.howMany` reads "one on the way in (areas 1, 2 and 2a); two in the escape: the big one and one more". The sentence "There is one big alligator" gains "on the way in", and the point about the dark shapes in the list of points the pictures do not settle is closed with this ruling.
+- Bats. They live in the vault of the hall of roots. They burst out once, from over the near end of the hall, at the walker's first cut into the hanging roots there (the path stop at z -14.6) or when he passes z -17.0, whichever comes first (cue L11), and leave through the roof holes. After that one bat now and then crosses high up, in the hall of roots or the log run (cue L12). Real size, dark, never lit as a thing of their own; they never touch the walker. How many, their paths and the timing are the builder's, logged. `creatures.small` bats: `area` "6 (and one now and then in 5)", `does` in these words.
+- Things under the water. In the crossing, two or three times as the walker wades (cue C06): a swirl or a line of ripples that passes close by his legs, and under it a dark shape that is never seen whole. It is never the alligator and never touches hard enough to move him. What it is stays unnamed on purpose. Where and when are the builder's, logged. `creatures.small`, things under the water: `does` in these words, and "what they are is not settled" goes.
+- Both are added to the numbered points `kit/02-SUBJECT.md` hands to the builder.
+- Fireflies are glow, not lights: each is a small bright point that lights nothing round it, so none belongs to a light group. `kit/07-QUALITY-BAR.md` says so where it asks that every light belongs to one group of `look.lightGroups`.
+- Files: the config (`creatures`), `kit/02-SUBJECT.md` (Creatures; How danger works; Points the pictures do not settle; the builder's points), `kit/07-QUALITY-BAR.md`, `kit/03-METHOD.md` (The creatures) if it says where the spider or the bats start.
+
+C55. Swamp: small world fixes (the manager's call, Dec 2, 2026). [SW 4, SW 5, SW 7, SW 13 to SW 16, SW 18, SW 21, SW 22]
+- The light of the escape. Inside, in areas 8 to 5, the light is the last daylight through the roof holes, as `S13` shows it, paler than on the way in; its group is `openings`. From the round door out it is dusk. This reverses the line of `kit/04-LOOK.md` that lit the inside of the escape with dusk light. Row 9 of Light by area in `kit/02-SUBJECT.md` takes the same words and loses "no ruling".
+- The boardwalk is 21 m long in all: 1.2 m wide for the first 6.4 m, and 1.4 m wide from the first bend to the break. The two "ESTIMATED" widths in the areas table each say which run they mean.
+- `S13` and the round door. The differences in `kit/06-ASSETS.md` and `kit/02-SUBJECT.md` carry the layout's line: `S13` is not a target for the camera height or for where the round door is; the picture shows the door at the end of the hall, the door is at the gate, behind that camera, and the glare of the closing door is seen from the log run. `kit/04-LOOK.md` and `kit/02-SUBJECT.md` stop describing that glare as seen in the hall.
+- `kit/02-SUBJECT.md` lists nine difference lines, as the layout and `kit/06-ASSETS.md` do.
+- The row Flash and set-back names area 2a with 5, 6 and 9.
+- "A fire" goes from the lists of light sources in `kit/02-SUBJECT.md`: no fire stands anywhere in this world but the lantern (C38). `kit/04-LOOK.md` says what its `fires` diagnostic shows in this project: the layout's `fires` key holds the sun shafts, so the diagnostic shows which shafts are on.
+- The old words "UNKNOWN (not settled)" go from rows 5 and 9 of Light by area, where C38 ruled.
+- One wording for `S06` in `kit/02-SUBJECT.md`, `kit/04-LOOK.md` and `kit/06-ASSETS.md`, the one `kit/06-ASSETS.md` has now: "`S06`: not a target for the small orange glow low on the left wall of the log run, 6 to 8 m in. That glow is not built, and no fire stands in the log run."
+- `kit/04-LOOK.md` cites a heading that is on the citation list of section 18, not "The pending pictures".
+- The stone disc and the machete. The disc is carried in two hands, and the machete is needed twice on the way: at the thick vines on the causeway and at the vines on the door. The walker sets the disc down within reach, on the stone, while the machete works, and picks it up again. `hands.items.disc.ridesAt` reads "none: carried in two hands from the crossing to the gate; set down within reach while the machete works at the causeway vines and at the door, and picked up again". While the walker cuts within reach of a disc he has set down, its dropped words wait; the count of `messages.dropSeconds` starts when the cutting ends. The performer does it this way in the film.
+- `units.hands.what` matches the unit's row in `kit/02-SUBJECT.md`: it names the stone disc and the idol in the hand, and the pick-up messages.
+- Each entry of `messages.neededLater` gains `returnsTo`: "on the ground in front of the walker, within reach", since the stone disc and the idol have no place to ride. `messages.neededLaterNote` says "at its returnsTo". This gives the two projects' configs one shape (C63).
+- The lines in `kit/02-SUBJECT.md` and `kit/07-QUALITY-BAR.md` that say a thing that cannot be reached is "back where it rides on the walker" say it comes back at its `returnsTo`: the machete in its sheath, the lantern on its belt hook, the stone disc and the idol on the ground in front of the walker, within reach.
+- Files: `kit/02-SUBJECT.md`, `kit/04-LOOK.md`, `kit/06-ASSETS.md`, `kit/03-METHOD.md` (The hands and the tools; the performer), `kit/07-QUALITY-BAR.md` (the hands clip, if it lists the disc), the config (`hands.items.disc`, `hands.bothHandsFree`, `messages.note`, `units.hands.what`).
+
+### The Desert world
+
+The Desert `world/layout.json` is not edited in this round. Its sha256 stays `b13ea3b00896bcd1a3a73e1f69b82854ac4328857955852946070d9155c170a8`. Every point below is read from it or is a ruling that lives in `kit/02-SUBJECT.md` and the config.
+
+C56. Desert: the treasury's size (the manager's call, Dec 2, 2026). [DW 1]
+- "Settled (SP4), from `world/layout.json`: 6 m long (away from the hall), 5 m wide, 2.6 m high." The row had length and width the wrong way round.
+- Files: `kit/02-SUBJECT.md` (the areas table, row 4a).
+
+C57. Desert: the torch's wall holders (the manager's call, Dec 2, 2026). [DW 2]
+- The outline Brandon read says: "Every room has iron wall holders: set the torch in one and it stays lit there, leaving that hand free to turn, pull and pick things up. Take it back when you move on." His answer to the outlines, Dec 1, 2026, 3:29 PM MT: "Your plans sound awesome! Everything looks good to me." `world/layout.json` places no holder, and no picture shows one.
+- The builder places them and logs each one in `kit/PROGRESS.md` under "Decisions made by the Builder": at least one in every inside room (areas 3, 4, 4a, 5 on each ledge, 6, 7 and 8), beside the way and within reach, and one within reach of each stop where both hands are wanted.
+- There are two such stops. The door seal of the tomb front (area 2, the stop at [0, -0.1, 1.1]): an iron stake with a ring, the dig's own, driven into the sand of the drift beside the door, so nothing is fixed to the carved front. The sarcophagus lid (area 8, the stop at [-1.312, -3.0, -110.25]; the nearest wall is about 1.8 m off): a standing iron holder on the platform beside the box.
+- A holder is plain black iron, empty, and of the make of the wall-torch brackets of its room; where a room has wall torches it may be one more bracket of the same row. It is small and never a feature. A torch set in one stays lit and lights from there.
+- The pictures show no holder. That is a settled difference: a fault that asks for a holder to be taken out because no picture shows it is declined [quality-bar.md, rule 45], since the holders are a choice of the outline he read.
+- `hands.items.torch.ridesAt` and `hands.bothHandsFree` say where the holders are in these words, in short: "an iron holder: at least one in every inside room, one at the door seal and one at the sarcophagus; the builder places them".
+- Files: the config (`hands`), `kit/02-SUBJECT.md` (What the walker can do; a new line under Settled differences; the builder's points), `kit/03-METHOD.md` (The hands and the tools), `kit/06-ASSETS.md` (the manager's differences, C61), `kit/07-QUALITY-BAR.md` (the hands clip already sets the torch in a holder).
+
+C58. Desert: where the key rides, and the mask's hand (the manager's call, Dec 2, 2026). [DW 3, DW 17]
+- The key rides in the canvas satchel on the left hip, which has been empty since the sun disc was set in the door seal. `hands.items.key.ridesAt` reads "the canvas satchel on the left hip, empty since the sun disc was set in the door seal". The walker has both hands for the pry bar and the torch through the gallery and takes the key out at the lock.
+- The mask is carried in the main hand to the end and has no place to ride: `hands.items.mask.hand` is "main".
+- Files: the config (`hands.items`), `kit/02-SUBJECT.md` (the tools table and the paragraph under What the walker can do), `kit/03-METHOD.md` if it says the key is carried in the hand.
+
+C59. Desert: the key room and its set-back (the manager's call, Dec 2, 2026). [DW 4]
+- The room, from `world/layout.json`: the entry slab hangs at z -65.85 and travels 2.2 m down; the far door slab hangs at z -70.15 and travels 2.0 m; the spike tips are 2.4 m over the floor at rest (the slab's underside at 3.0 m); the pedestal stands at [-0.6, -3.0, -68.0] and the gears at [-2.875, -2.1, -69.0] in the recess of the left wall.
+- Taking the key drops both slabs shut and starts the ceiling down. Jamming the pry bar into the gears stops the ceiling and lifts both slabs, which lock open. The ceiling slab stays where it stopped. Then the pry bar comes free and the walker takes it back (SP16). Both doors stand open from then on, in the escape too.
+- The ceiling gets the walker when the spike tips reach his eyes: 0.75 m of travel for a walker standing at `walk.eyeHeightM`. In a headset the eyes are where the head really is.
+- The builder sets how fast the ceiling comes down and logs it. The planning number is about 20 s from the key lifted to the catch for a standing walker.
+- After a ceiling set-back the walker stands at the layout's point, [0, -3.5, -65.0], the key room door on the far ledge side, and the room is as he first found it: both slabs up, the ceiling at rest, the key back on the pedestal, the gears free. Wall torches he lit stay lit. The pry bar is back on his belt loop. The trap starts when the key is taken again. This is the one case where a thing taken does not stay taken, and `kit/02-SUBJECT.md` says so beside its rule.
+- `S07` shows the slab 0.7 m down with the far door shut: the last moment before the catch. `keyroom.test` is taken in that state. The film's performer jams the gears about then, with the tips just above his eyes; the seconds before it are his (he looks up, tries the far door, finds the gears), and they are set in the cue sheet of Phase 1. The layout's 5 s at the gears is the jamming itself.
+- Files: `kit/02-SUBJECT.md` (How danger works; the key room rows), the config (`danger.causes` for the ceiling, its `note`), `kit/07-QUALITY-BAR.md` (the `keyroom` row and the still's state), `kit/03-METHOD.md` (the performer, if it times the key room).
+
+C60. Desert: what brings the scorpion out (the manager's call, Dec 2, 2026). [DW 5]
+- It comes out of the dark end bay when the torch on right pillar 7 is lit or the walker passes that pillar (z -94.85), whichever comes first. The fight is at the layout's point, [0, -3.5, -96.0].
+- After a set-back the walker is at the layout's point, the gallery door from the key room, [0, -3.5, -70.2]. The scorpion is whole again, back in the dark end bay, and comes out when the walker next passes z -94.85. Hits landed before do not count. Torches he lit stay lit.
+- `creatures.scorpion.does[0]` reads "comes out of the dark end bay when the torch on right pillar 7 is lit or the walker passes it (z -94.85), whichever comes first".
+- Files: the config (`creatures.scorpion`), `kit/02-SUBJECT.md` (Creatures; How danger works; the gallery row), `kit/03-METHOD.md` (The creatures) if it says when it comes out.
+
+C61. Desert: light through openings, by the hour, and three lights the pictures leave out of frame (the manager's call, Dec 2, 2026, after looking at `S03`, `S06` and `S12` at full view). [DW 6, DW 7, DW 8]
+- What an opening lets in follows the hour. On the way in it is the day's last light, group `openings`. In the escape it is night, and `kit/04-LOOK.md` already rules a moon high overhead as the key light of the group `night`.
+- So in the escape the sun shaft of the hall of pillars and the mirror beam are gone. The roof hole lets in a pale cool shaft of moonlight, nearly straight down, weak beside the fires; its group is `night` and its thing is the roof hole. The doorway at the top of the ramp gives only pale cool light at the threshold. The words "gone or is pale moonlight" go.
+- `S03`, the ramp. The pale shafts are daylight through the tomb doorway at the top of the ramp, behind the walker, falling through the dust onto the raised stone: group `openings`, on the way in only. The doorway is 1.2 m wide and 3.2 m high and is the ramp's one opening (SP17). `S03` draws them from the upper right, where the ramp has no opening: it is not a target for where they enter.
+- `S06`, the bridge. The dusty light above the far door is the light of the two fire bowls on hanging dust and on their own smoke, thrown back by the gilded surround: group `fires`. The room has no opening, and no shaft from above is built.
+- `S12`, the escape inside. The bright haze in the doorway at the key-room end of the gallery is dust lit by the key room's two wall torches and by the gallery's torches: group `fires`. No other light stands in that doorway.
+- The treasury's glints are gold catching the torch, never lights of their own, as `kit/04-LOOK.md` has it; `kit/02-SUBJECT.md` takes that line and drops "not settled" and "no ruling".
+- `kit/06-ASSETS.md`, Settled differences, gains after the list from the layout, in the form the Swamp file has: "More differences are rulings of the manager (Dec 2, 2026), not lines of `world/layout.json`:" and then one line each. "`S03`: not a target for where the pale shafts enter. They are daylight through the doorway at the top of the ramp, behind the walker." "`S06`: not a target for a shaft of light from above the far door. That light is the fire bowls' on dust and smoke; no opening is built." "`S12`: not a target for a light of its own in the far doorway. The haze is dust in torchlight." "Every picture: not a target for the torch's holders, which no picture shows (C57)."
+- Files: `kit/04-LOOK.md` (3. The light: the escape line and the line on sources out of frame), `kit/02-SUBJECT.md` (Light by area rows 3, 4, 4a, 5 and 9; Points the pictures do not settle), `kit/06-ASSETS.md`, `kit/07-QUALITY-BAR.md` if it lists a light with no group.
+
+C62. Desert: the escape, room by room (the manager's call, Dec 2, 2026). [DW 9, DW 10]
+- Each room of the escape is one obstacle. A walker who is caught is set back to the door he came into that room by on the way out, and in the burial chamber to the sarcophagus. The layout gives no `obstacle_start` for area 9; the points are read from its escape path and its doors.
+- The burial chamber: [-1.312, -3.0, -111.125], beside the sarcophagus where the mask was lifted, mask in hand; the collapse starts again from the first shudder.
+- The gallery: [0, -3.5, -104.5], the doorway from the burial chamber.
+- The key room: [0, -3.5, -71.0], its far door on the gallery side. Both its doors stand open and the ceiling slab stays where it stopped (C59). The sand can catch the walker there as in any room. The key room is added to SP12 and to the row of the collapse.
+- The bridge room: [0, -3.5, -65.0], the doorway on the far ledge, with the bridge whole again.
+- The hall of pillars: [0, -3.5, -53.0], its far door.
+- The ramp: [0, -3.5, -28.0], its foot.
+- The sand gets the walker when it closes over his eyes. It gains on a walker who stops or turns back; a walker who keeps moving toward the way out is never caught, however slowly he goes. A standing walker has about 20 s in any room: a planning number, and the builder sets the rise for each room and logs it. After a set-back the room's sand starts again from where it stood when he came into the room. This is not a race against a clock (Brandon, Dec 1, 2026, 3:23 PM MT: "it's not a video game. It's like an actual experience.").
+- The bridge room is the one room where sand cannot rise under the walker on the span. The four blades fall into the shaft before the walker reaches each; the builder sets when, and logs it; no blade strikes in the escape. The span breaks away piece by piece from the far-ledge end, behind the walker as he crosses. What gets a walker who stops or turns back on the span is the stone going from under him: a fall (cue U05). On either ledge the sand catches as in any room (cue U04).
+- Nothing that falls in the escape lands on the walker: not a king, a column, a ceiling block or a blade. The builder picks which columns of the hall come down and where each thing lands, keeps the aisle passable, and logs it. Kings fall across the aisle as `S12` shows, and the way round them stays open.
+- The tomb front follows the walker, not a clock: it falls in and chokes the doorway as he gets out, and it never shuts him in. Outside the doorway nothing catches the walker.
+- The short form, wherever a file names the cause in one line: "the rising sand in the escape (each room is one obstacle; the walker is set back to the door he came into that room by on the way out, and in the burial chamber to the sarcophagus)".
+- `danger.causes`: the one escape cause becomes six, one for each room, as in the Swamp config (C53): each has its room in `what` ("the rising sand in the escape: the burial chamber" and so on), unit `escape`, its `setBackTo` (the point above and its words), `from` "the manager's ruling (Dec 2, 2026), read from the escape path and the doors of world/layout.json", and cue U04. A seventh escape cause is added: "the bridge breaking away under a walker who stops or turns back on it in the escape", unit `escape`, set back to the doorway on the far ledge, [0, -3.5, -65.0], with the bridge whole again, cue U05. No new key is made. `danger.note` says the escape's points are read from the layout's escape path and doors, since the layout gives area 9 no `obstacle_start`.
+- Files: the config (`danger`, `settled` SP12), `kit/02-SUBJECT.md` (How danger works; the row of the collapse; the settled table), `kit/03-METHOD.md` (where it tells the escape's set-back), `kit/07-QUALITY-BAR.md` (the set-back points and the danger measure), `kit/08-BUILD-ORDER.md`, `kit/09-QA-GAUNTLET.md`, `kit/12-SOUND.md` and `kit/PROGRESS.md` where they name the escape's set-back.
+
+C63. Desert: small world fixes (the manager's call, Dec 2, 2026). [DW 13 to DW 16, DW 19 to DW 21]
+- A thing that cannot be reached comes back at its `returnsTo` after `messages.returnSeconds`. The torch: the walker's other hand, lit if it was lit. The pry bar: the loop on the belt. The sun disc and the key: the satchel on the left hip. The mask: on the ground in front of the walker, within reach, since it has no place to ride. Each entry of `messages.neededLater` gains `returnsTo`, and `messages.neededLaterNote` says "at its returnsTo". The two lines in `kit/02-SUBJECT.md` and `kit/07-QUALITY-BAR.md` that say "back where it rides on the walker" take these words.
+- `kit/02-SUBJECT.md`, The pick-up messages, gains "Pick up the key." and "Pick up the mask."
+- `units.hands.what` matches the unit's row in `kit/02-SUBJECT.md`: every grip, the key and the mask in the hand, and the pick-up messages.
+- The row Pick-up messages gains its Settled note: the look is floating words (`messages.look`), and what stays shut until all three things are taken is the door seal (`messages.wayForward`), not the way out of the camp.
+- Three more cells gain a Settled note beside their old words: how the pry bar comes back (SP16), how the far door of the hall opens (the layout: two leaves slide apart into the wall), and the torch lit at the camp lamp (SP14).
+- The rows of SP15 and SP16 and the line under Points the pictures do not settle take the config's `from`: "made while the kit was written, about 11:16 PM MT". The row of SP13 keeps "STATED in the Scene Round 1 brief".
+- `kit/07-QUALITY-BAR.md`: `LOOK` is in `references/approved/` with `MANIFEST.sha256` "from the day the kit is made final"; until then it is in `references/drafts/`, as `kit/06-ASSETS.md` and `keys.LOOK` say.
+- The last view. `S13b` is seen from 6 m inside the canyon mouth, the camera `13b` of the layout; the walk ends at the mouth itself. `kit/02-SUBJECT.md` and `kit/04-LOOK.md` use these words, and the compare still of `S13b` is taken from the camera, not from the walk's last point.
+- Scarabs are a builder's point, like the Swamp's bats: in the treasury and the burial chamber (cue C02), real size, dark and shining, a few at a time; they sit still until the light reaches them, then run for cracks and under things, and never go onto the walker. How many, where and when are the builder's, logged. `creatures.small` scarabs take these words.
+- Files: the config (`messages`, `units.hands.what`, `creatures.small`), `kit/02-SUBJECT.md`, `kit/04-LOOK.md`, `kit/07-QUALITY-BAR.md`.
+
+
+### After the writers' fourth-round reports (Dec 2, 2026, 2:16 AM MT)
+
+Nine of the eleven writers had reported when this was written; the points below are the ones they put to the manager. Every entry is the manager's call (Dec 2, 2026). A writer's own call that is not named here stands as written.
+
+C64. The mix is first heard at Review stop 3 (the manager's call, Dec 2, 2026). [the sound, core and method writers]
+- At Review stop 2 Brandon hears single sounds: one sampler a group, each sound on its own. How a sound sounds stays UNKNOWN until he has heard it there (the model test, earlier).
+- The first mix he hears is the whole-film preview at Review stop 3 (C45). The numbers of `mix` are starting numbers, kept by measurement, and his ear settles them at Review stop 3. A note of his on a level at any other time is worked as a note.
+- `mix.note` reads "... these are kept by measurement and settled by Brandon's ear at Review stop 3, in the whole-film preview, the first mix he hears." `kit/12-SOUND.md`, 8. In the world, the Levels line, takes the same words.
+- `kit/10-KICKOFF.md`: "How loud things sit against each other" moves from the row of stop 2 to the row of stop 3.
+- Files: the config (`mix.note`), `kit/12-SOUND.md`, `kit/10-KICKOFF.md`, `KIT-DESIGN.md` sections 11 and 16.
+
+C65. Desert: cue H19 keeps its name (the manager's call, Dec 2, 2026). [the sound writer]
+- `sound/cues.json` is not edited, so its sha256 stands. H19 is named "Torch set into a wall holder" and its sound is wood into iron. The one sound serves every holder of C57: a holder on a wall, the stake at the door seal and the standing holder at the sarcophagus.
+- `kit/12-SOUND.md` says "set into an iron holder" and, where it names the cue, says that the cue's name speaks of a wall holder and the one sound serves all three.
+- Files: `kit/12-SOUND.md` (Desert).
+
+C66. The model pick has its own key (the manager's call, Dec 2, 2026). [the architecture writer]
+- `elevenlabs.soundModel` holds the manager's proposal until Brandon picks, so a program cannot tell a proposal from his pick by that key.
+- New key `elevenlabs.soundModelWords`. Until he picks it reads "Not picked yet. When Brandon picks the model, its name goes in elevenlabs.soundModel and his words with their date go here, by the manager's addendum." After his pick it holds his words with their date.
+- `npm run sound` buys row 2 and on of `elevenlabs.order` only when `elevenlabs.soundModelWords` no longer begins "Not picked yet." The model test (row 1) needs only the cap as a number.
+- The four keys of C41 are five: `elevenlabs.cap`, `elevenlabs.capWords`, `elevenlabs.heldForNotes`, `elevenlabs.soundModel` and `elevenlabs.soundModelWords`. Every file that lists the four lists the five.
+- Before a build has started the manager fills it by an edit to the config, as with the cap (C47).
+- Files: the config (`elevenlabs.soundModelWords`, `elevenlabs.soundModelNote`), `kit/12-SOUND.md` (5. Spending), `kit/05-ARCHITECTURE.md` (what the build never tunes; the `sound` rule), `kit/08-BUILD-ORDER.md` (Phase 5), `kit/addenda/README.md`, `kit/PROGRESS.md`, `kit/10-KICKOFF.md` if it lists the keys, `AGENTS.md` (Sound), `KIT-DESIGN.md` sections 3 and 11.
+
+C67. The three walker's stills have look targets too (the manager's call, Dec 2, 2026; amended 2:19 AM MT). [the architecture writer; amended on the config writer's own lists, which the architecture and quality writers reported]
+- `KIT-DESIGN.md` section 6 stands: every view whose `beside` is "none" has a list `lookTargets`. For a `.walker` view the list is its unit's pictures, as the config already had them when this was first ruled: `roots.walker`: `S07`, `S08`; `spider.walker`: `S08`, `T-E`; `escape.walker`: `S13`, `S14`. The first id in each list is the picture the unit's test view sits beside. The critics read them for the look of the place and of the thing in it, not for the camera.
+- As first written at 2:16 AM MT this entry gave one id each (`S07`; `S08`; `S13`). That was written without reading the config, which held the fuller lists by 2:18 AM MT. The config's lists stand: they give the critics the spider's own sheet (`T-E`) for a still that shows the spider from the walker's height, which the one-id lists did not.
+- The start check: a view whose `beside` is "none" has a `lookTargets` list that is not empty, and each id in it is in `keys` or `keysPending`.
+- Files: the config (`views`, Swamp; no change from what it holds), `kit/05-ARCHITECTURE.md` (startup; the `views` row), `kit/07-QUALITY-BAR.md` (the line on the low views, Swamp: the lists as the config has them).
+
+C68. The escape rule is tested three ways (the manager's call, Dec 2, 2026). [the architecture writer's offer; the quality and method writers' calls]
+- `kit/05-ARCHITECTURE.md`, Tests, gains the test, in the words `kit/09-QA-GAUNTLET.md` and `kit/03-METHOD.md` now use. In every room of the escape: a walker who stops is caught and set back to that room's point; a walker who turns back is caught and set back to that room's point; a walker who keeps moving toward the way out at a quarter of the speed the config gives for where he is (`walk.walkSpeedMps`, or `walk.wadeSpeedMps` in water) is not caught and is never shut in.
+- Desert, on the span of the bridge: a walker who stops or turns back falls with the stone and is set back to the doorway on the far ledge (C62).
+- A walker who stops and is never caught is a fault, and so is a moving walker who is caught.
+- The Desert has no water and its config has no `walk.wadeSpeedMps`: the Desert test names `walk.walkSpeedMps` only (the architecture writer's correction, accepted).
+- Files: `kit/05-ARCHITECTURE.md`, both projects.
+
+C69. Swamp: the layout's line on who the water catches (the manager's call, Dec 2, 2026). [the quality, method and build-order writers]
+- `world/layout.json`, area 9, `water.caught`, says: "A walker who keeps moving at this file's speeds is never caught." C53 is wider: a walker who keeps moving toward the way out is not caught, however slowly he goes. C53 is the rule to build. The layout's sentence is true under it and is left as it is, so the layout's sha256 stands.
+- `kit/02-SUBJECT.md`, How danger works, says so in one line, so no builder reads the layout's sentence as the limit.
+- Files: `kit/02-SUBJECT.md` (Swamp).
+
+C70. Desert: the camera of `S10` (the manager's call, Dec 2, 2026). [the look writer]
+- "3.1 m over the floor" stands in every kit file, the list of the layout's lines in `kit/06-ASSETS.md` included. The layout's prose says "about 3"; its camera is 3.08 m over the floor (MEASURED from the camera and the floor it gives). The layout is not edited.
+
+C71. Desert: what the group `night` means (the manager's call, Dec 2, 2026). [the look and method writers]
+- `night` is the light of the night in the escape. Outside it is the moon high overhead, out of frame in both `S13` and `S13b`, with the stars as its soft light. Inside it is the moon's light through an opening `world/layout.json` gives: the roof hole of the hall of pillars and the doorway at the top of the ramp (C61).
+- `look.note` and `KIT-DESIGN.md` section 11 take these words in place of "the outside light of the escape".
+- Files: the config (`look.note`, Desert), `KIT-DESIGN.md` section 11.
+
+C72. A unit with no picture at its camera, at Review stop 3 (the manager's call, Dec 2, 2026). [the build-order writer's call, changed]
+- Such a unit (Swamp `alligator` and `hands`; Desert `scorpion` and `hands`) is shown as its still with its look targets beside it, marked "look targets: what this was made from", not as a camera match. It is not shown alone: Brandon judges the animal and the hands against the sheets he was shown.
+- Files: `kit/08-BUILD-ORDER.md` (Phase 6, "Brandon receives").
+
+C73. Numbers with no config key (the manager's call, Dec 2, 2026). [the core and build-order writers]
+- The 7.5 m of `scorpion.test` is in `views` (`scorpion.test`, `camera`), in words; a file that prints it cites that entry. The 0.28 m of the three low views is MEASURED from the cameras of `world/layout.json`; a file that prints it cites the layout. Neither is a number the build tunes, and no key is made for either.
+
+C74. Calls of the writers that are confirmed (Dec 2, 2026).
+- The brief writer: Desert, the ending is seen from the canyon mouth, where the walk ends; `S13b` shows the same view from the layout's camera `13b`, a little way inside the mouth.
+- The architecture writer: "the escape's clock" goes from the state; the state holds how far the water or sand has risen in each room and how far the round door, the temple or the cave-in has come. The check of `quality.pickedOn` fails while its text begins "Not picked yet."
+- The method writer: the rise of the water or sand is stepped on the fixed clock from where the walker is, and written into the take; falling pieces likewise.
+- The quality writer: fireflies are switched off with the lights for the draw with every source off; "No tool can be lost" also drops each thing of `messages.neededLater`.
+- The look writer: the fourth of the manager's differences in the Desert `kit/06-ASSETS.md` cites `kit/02-SUBJECT.md`, What the walker can do, for the holders.
+- The build-order writer: a missing or changed pending picture in Phase 0 is a warning and one line to the manager (C42); `BUILD COMPLETE` waits for both cuts (C43).
+- The core writer: the row of stop 3 in `kit/10-KICKOFF.md` says approving it ends the quality work and the hours left go unused.
+
+C75. The gauntlet names the key of the model pick (the manager's call, Dec 2, 2026, 2:19 AM MT). [the quality writer]
+- `kit/09-QA-GAUNTLET.md`, both projects, The film, sound and card: "only the model test was bought before he picked the sound model" names the key, as `kit/07-QUALITY-BAR.md` does: only the model test was bought before `elevenlabs.soundModelWords` held his words.
+- Files: `kit/09-QA-GAUNTLET.md`, both projects.

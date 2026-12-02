@@ -1,0 +1,206 @@
+{
+ "creature": "spider",
+ "frames": 800,
+ "seconds": 26.666666666666668,
+ "footSlide_mm": {
+  "max": 0.0003,
+  "mean": 0.00007,
+  "plantedLegFrames": 3032,
+  "framesOver1mm": 0,
+  "worstAt": "frame 351 legR4 (flinch from the light)"
+ },
+ "legReach": {
+  "legFrames": 6400,
+  "fullStretchOver98pct": 0,
+  "cannotReach": 0
+ },
+ "jointLimits_frames": {
+  "kneeWrongWay": 0,
+  "lastJointBackOver35deg": 13,
+  "kneeOverBody": 193,
+  "legPointInsideBody": 0,
+  "legPointUnderFloor": 0,
+  "worstUnderFloor_m": 0
+ },
+ "walk": {
+  "window_s": [
+   14.8,
+   15.8
+  ],
+  "speed_mps": 0.864,
+  "legStepsPerSecond": 7,
+  "strideFrequency_hz": 0.875,
+  "dutyFactorPerLeg": [
+   0.57,
+   0.6,
+   0.57,
+   0.57,
+   0.67,
+   0.57,
+   0.6,
+   0.7
+  ],
+  "dutyMean": 0.606,
+  "minFeetPlanted": 4,
+  "liftOrder": [
+   "L1@14.86",
+   "L4@15.21",
+   "R3@15.27",
+   "L2@15.33",
+   "R1@15.40",
+   "R4@15.73",
+   "L3@15.80",
+   "R2@15.87",
+   "L1@15.92",
+   "L4@16.30",
+   "R3@16.37"
+  ]
+ },
+ "urgentSteps": 7,
+ "totalSteps": 82,
+ "perBeat": {
+  "hang and drop on the line": {
+   "slideMax_mm": 0,
+   "slideMean_mm": null,
+   "reachEvents": 0,
+   "kneeWrong": 0,
+   "lastJointBack": 0,
+   "kneeOverBody": 46,
+   "inBody": 0,
+   "underFloor": 0,
+   "bodyJumpMax_mm": 146.5,
+   "bodyAngleJumpMax_deg": 1.14,
+   "bodyAccelMax_mm_per_frame2": 18.2
+  },
+  "land and absorb": {
+   "slideMax_mm": 0.0002,
+   "slideMean_mm": 0.00006,
+   "reachEvents": 0,
+   "kneeWrong": 0,
+   "lastJointBack": 0,
+   "kneeOverBody": 0,
+   "inBody": 0,
+   "underFloor": 0,
+   "bodyJumpMax_mm": 64,
+   "bodyAngleJumpMax_deg": 0.77,
+   "bodyAccelMax_mm_per_frame2": 32.1
+  },
+  "turn to face the camera": {
+   "slideMax_mm": 0.0002,
+   "slideMean_mm": 0.00007,
+   "reachEvents": 0,
+   "kneeWrong": 0,
+   "lastJointBack": 0,
+   "kneeOverBody": 0,
+   "inBody": 0,
+   "underFloor": 0,
+   "bodyJumpMax_mm": 13,
+   "bodyAngleJumpMax_deg": 2.19,
+   "bodyAccelMax_mm_per_frame2": 5
+  },
+  "between beats": {
+   "slideMax_mm": 0.0003,
+   "slideMean_mm": 0.00007,
+   "reachEvents": 0,
+   "kneeWrong": 0,
+   "lastJointBack": 0,
+   "kneeOverBody": 0,
+   "inBody": 0,
+   "underFloor": 0,
+   "bodyJumpMax_mm": 14.1,
+   "bodyAngleJumpMax_deg": 0.79,
+   "bodyAccelMax_mm_per_frame2": 3.4
+  },
+  "rear 1": {
+   "slideMax_mm": 0.0002,
+   "slideMean_mm": 0.00007,
+   "reachEvents": 0,
+   "kneeWrong": 0,
+   "lastJointBack": 0,
+   "kneeOverBody": 60,
+   "inBody": 0,
+   "underFloor": 0,
+   "bodyJumpMax_mm": 17.8,
+   "bodyAngleJumpMax_deg": 2.25,
+   "bodyAccelMax_mm_per_frame2": 3.8
+  },
+  "strike 1": {
+   "slideMax_mm": 0.0002,
+   "slideMean_mm": 0.00007,
+   "reachEvents": 0,
+   "kneeWrong": 0,
+   "lastJointBack": 0,
+   "kneeOverBody": 5,
+   "inBody": 0,
+   "underFloor": 0,
+   "bodyJumpMax_mm": 163.9,
+   "bodyAngleJumpMax_deg": 11.85,
+   "bodyAccelMax_mm_per_frame2": 58.1
+  },
+  "flinch from the light": {
+   "slideMax_mm": 0.0003,
+   "slideMean_mm": 0.00007,
+   "reachEvents": 0,
+   "kneeWrong": 0,
+   "lastJointBack": 0,
+   "kneeOverBody": 47,
+   "inBody": 0,
+   "underFloor": 0,
+   "bodyJumpMax_mm": 33.4,
+   "bodyAngleJumpMax_deg": 1.73,
+   "bodyAccelMax_mm_per_frame2": 7.2
+  },
+  "hit reaction": {
+   "slideMax_mm": 0.0003,
+   "slideMean_mm": 0.00007,
+   "reachEvents": 0,
+   "kneeWrong": 0,
+   "lastJointBack": 0,
+   "kneeOverBody": 0,
+   "inBody": 0,
+   "underFloor": 0,
+   "bodyJumpMax_mm": 63.4,
+   "bodyAngleJumpMax_deg": 2.49,
+   "bodyAccelMax_mm_per_frame2": 45.4
+  },
+  "advance (walk)": {
+   "slideMax_mm": 0.0003,
+   "slideMean_mm": 0.00007,
+   "reachEvents": 0,
+   "kneeWrong": 0,
+   "lastJointBack": 0,
+   "kneeOverBody": 3,
+   "inBody": 0,
+   "underFloor": 0,
+   "bodyJumpMax_mm": 42.4,
+   "bodyAngleJumpMax_deg": 0.43,
+   "bodyAccelMax_mm_per_frame2": 3.7
+  },
+  "rear 2, strike 2": {
+   "slideMax_mm": 0.0002,
+   "slideMean_mm": 0.00007,
+   "reachEvents": 0,
+   "kneeWrong": 0,
+   "lastJointBack": 13,
+   "kneeOverBody": 32,
+   "inBody": 0,
+   "underFloor": 0,
+   "bodyJumpMax_mm": 164,
+   "bodyAngleJumpMax_deg": 12.18,
+   "bodyAccelMax_mm_per_frame2": 58
+  },
+  "final hit, roll, death": {
+   "slideMax_mm": 0.0002,
+   "slideMean_mm": 0.00006,
+   "reachEvents": 0,
+   "kneeWrong": 0,
+   "lastJointBack": 0,
+   "kneeOverBody": 0,
+   "inBody": 0,
+   "underFloor": 0,
+   "bodyJumpMax_mm": 73.3,
+   "bodyAngleJumpMax_deg": 7.09,
+   "bodyAccelMax_mm_per_frame2": 53.5
+  }
+ }
+}

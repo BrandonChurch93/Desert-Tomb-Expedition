@@ -1,0 +1,233 @@
+{
+ "result": {
+  "texts": 22,
+  "path_segments": 83,
+  "solids_tested": 233,
+  "pointers": 9,
+  "margin_text_to_line_or_thing_px": 12,
+  "margin_text_to_text_px": 40,
+  "room_floors_tested": 14,
+  "text_text": 0,
+  "text_path": 0,
+  "text_solid": 0,
+  "text_pointer": 0,
+  "pointer_pointer": 0,
+  "pointer_other_area": 0,
+  "pointer_text": 0,
+  "texts_not_placed": 0,
+  "off_sheet": 0,
+  "text_on_room_floor": 0,
+  "pointer_path": 0,
+  "smallest_gap_between_two_texts_px": 44,
+  "smallest_gap_pair": [
+   "Desert Tomb Expedition - World Map",
+   "The way in is 240 metres. The way out is 143 metres."
+  ],
+  "the_shaft_placed": true,
+  "cap_height_px": {
+   "names, labels, legend (44)": 32,
+   "title (68)": 50
+  }
+ },
+ "texts": [
+  [
+   "Desert Tomb Expedition - World Map",
+   [
+    30,
+    30,
+    1430,
+    96
+   ]
+  ],
+  [
+   "The way in is 240 metres. The way out is 143 metres.",
+   [
+    30,
+    140,
+    1214,
+    182
+   ]
+  ],
+  [
+   "1 The dig camp",
+   [
+    479,
+    238,
+    821,
+    280
+   ]
+  ],
+  [
+   "2 The canyon and the tomb front",
+   [
+    1340,
+    238,
+    2068,
+    280
+   ]
+  ],
+  [
+   "3 The entry ramp",
+   [
+    2318,
+    238,
+    2702,
+    280
+   ]
+  ],
+  [
+   "4 The hall of pillars",
+   [
+    3122,
+    238,
+    3542,
+    280
+   ]
+  ],
+  [
+   "4a The side room (treasury)",
+   [
+    3001,
+    920,
+    3615,
+    962
+   ]
+  ],
+  [
+   "5 The blade bridge",
+   [
+    1938,
+    1468,
+    2353,
+    1510
+   ]
+  ],
+  [
+   "7 The gallery of kings",
+   [
+    2759,
+    1468,
+    3234,
+    1510
+   ]
+  ],
+  [
+   "8 The burial chamber",
+   [
+    3337,
+    1468,
+    3810,
+    1501
+   ]
+  ],
+  [
+   "6 The key room",
+   [
+    2225,
+    1921,
+    2568,
+    1963
+   ]
+  ],
+  [
+   "The sarcophagus",
+   [
+    3388,
+    1921,
+    3810,
+    1964
+   ]
+  ],
+  [
+   "Start",
+   [
+    218,
+    1287,
+    343,
+    1320
+   ]
+  ],
+  [
+   "The camp",
+   [
+    332,
+    936,
+    572,
+    978
+   ]
+  ],
+  [
+   "The shaft",
+   [
+    1904,
+    1921,
+    2138,
+    1954
+   ]
+  ],
+  [
+   "continues below",
+   [
+    3398,
+    1199,
+    3756,
+    1232
+   ]
+  ],
+  [
+   "continued",
+   [
+    1679,
+    1697,
+    1898,
+    1730
+   ]
+  ],
+  [
+   "10 m",
+   [
+    1198,
+    1627,
+    1312,
+    1660
+   ]
+  ],
+  [
+   "The way in",
+   [
+    260,
+    1559,
+    500,
+    1601
+   ]
+  ],
+  [
+   "The way out (9 The escape)",
+   [
+    260,
+    1651,
+    874,
+    1693
+   ]
+  ],
+  [
+   "Open sand",
+   [
+    260,
+    1743,
+    497,
+    1785
+   ]
+  ],
+  [
+   "Rock",
+   [
+    260,
+    1840,
+    366,
+    1872
+   ]
+  ]
+ ],
+ "not_placed": []
+}

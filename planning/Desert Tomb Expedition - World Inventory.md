@@ -2,6 +2,8 @@
 
 Written December 1, 2026, 8:22 PM MT, by the reference pictures chat, for Brandon and the manager.
 
+Changed December 2, 2026, 12:17 AM MT: scene 13 is now two pictures (P13 = 13a, the front falls, take 2; P13b = 13b, the last view, take 3), the earlier scene 13 picture (SR2 13, Escape Outside B) is retired, every row that cited it was read again from the two new pictures, and the walk now ends at the canyon mouth looking out to the camp lamp.
+
 A list of everything the accepted pictures and the outline say has to exist, area by area in route order, then across the whole route. The same content as data is in "Desert Tomb Expedition - World Inventory.json" beside this file.
 
 ## How to read this
@@ -9,11 +11,13 @@ A list of everything the accepted pictures and the outline say has to exist, are
 - This is a list of what the accepted pictures and the outline contain. It is not a plan and says nothing about how anything is made.
 - Every size is in metres and is ESTIMATED: read off a picture against the yardstick named in that area's 'basis' line. A size marked STATED was written in a brief or on a design sheet. UNKNOWN means no picture or text gives it.
 - The outline is 'Desert Tomb Expedition - Adventure Outline - Draft 2.md' in planning/. Where a picture and the outline disagree, both are written down and neither is chosen.
-- Area 9 (the escape) runs back through areas 7, 5, 4, 3 and 2, so every fixed piece of those areas is seen a second time there. That alone does not put a piece on the reused list.
+- Area 9 (the escape) runs back through areas 7, 5, 4, 3 and 2, so every fixed piece of those areas is seen a second time there. That alone does not put a piece on the reused list. The escape ends at the canyon mouth, looking out to the camp; the walker does not go on to the camp.
 - Used once means there is one of it on the whole route. Reused means there is more than one of it, in one area or across areas.
 - Picture 08 is version C (empty aisle), accepted by the manager at 8:13 PM MT on December 1, 2026. Version D is kept only as a staging note for the film and is not used here.
-- Crop boxes are x, y, width, height in pixels, measured from the top left of the 2720 x 1530 picture. Each one was cut out and looked at before it was written down.
+- Crop boxes are x, y, width, height in pixels, measured from the top left of the picture. P13 and P13b are 2752 x 1536 and their crop boxes are measured on that size; every other picture is 2720 x 1530. Each one was cut out and looked at before it was written down.
 - Entries with no picture come from the outline or another written source alone; the entry says so.
+- Scene 13 has two pictures: P13 (13a, the front falls, take 2) and P13b (13b, the last view, take 3), both accepted by the manager under Brandon's delegation on December 1, 2026, before his last look. The earlier scene 13 picture (SR2 13, Escape Outside B) is retired: it stays in references/drafts/scene-round-2 and is no longer a target.
+- Settled by P13 and P13b: the tomb front stands at the end of the slot canyon in P02 and in P13; both seated figures wear rayed headdresses and the band above the door is a row of stars in P02 and in P13; the camp lamp is a table oil lamp in P01 and in P13b.
 - In the tables, the Picture column gives a short code. The table below names the file behind each code.
 
 ## Pictures behind the codes
@@ -32,7 +36,8 @@ A list of everything the accepted pictures and the outline say has to exist, are
 | P10 | Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png | references/drafts/scene-round-2 | scene 10, accepted |
 | P11 | Desert Tomb Expedition - SR1 11 Mask - 2720x1530.png | references/drafts/scene-round-1 | scene 11, accepted |
 | P12 | Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png | references/drafts/scene-round-3 | scene 12, strength B |
-| P13 | Desert Tomb Expedition - SR2 13 Escape Outside B - 2720x1530.png | references/drafts/scene-round-2 | scene 13, version B |
+| P13 | Desert Tomb Expedition - SR4 13a Front Falls Take 2 - 2752x1536.png | references/drafts/scene-round-4 | scene 13a, the front falls, take 2 |
+| P13b | Desert Tomb Expedition - SR4 13b Last View Take 3 - 2752x1536.png | references/drafts/scene-round-4 | scene 13b, the last view, take 3 |
 | DS-T | Desert Tomb Expedition - DS T1 - 2720x1530.png | references/drafts/design-studies | picked torch study T1 |
 | DS-P | Desert Tomb Expedition - DS P1 - 2720x1530.png | references/drafts/design-studies | picked pry bar study P1 |
 | DS-D | Desert Tomb Expedition - DS D1 - 2720x1530.png | references/drafts/design-studies | picked sun disc study D1 |
@@ -55,7 +60,7 @@ A list of everything the accepted pictures and the outline say has to exist, are
 
 ## Area 1: The dig camp
 
-Pictures: P01 = Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png.
+Pictures: P01 = Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png; P13b = Desert Tomb Expedition - SR4 13b Last View Take 3 - 2752x1536.png.
 
 ### Space
 
@@ -63,22 +68,22 @@ Pictures: P01 = Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png.
 - Size, ESTIMATED: length 15 m, width 12 m, height not given as one number (see the next line).
 - Measured against: ESTIMATED. Read off P01 against the pry bar in the crate, taken as 0.6 m long (STATED on the Pry Bar and Disc design sheet), and the folding table, taken as 0.75 m high. Height: open sky; the cliffs behind are ESTIMATED 30 m high.
 - Ways in and out: One way on: the dark gap of the slot canyon in the cliff behind the camp (P01, x 1280 to 1420, y 0 to 560). Open desert on every other side.
-- Where the walker goes: Starts in the camp, reads the map at the table, takes the torch, pry bar and sun disc from the open crate, then walks to the canyon mouth. The camp is seen again only as a far lamp at the end (P13).
+- Where the walker goes: Starts in the camp, reads the map at the table, takes the torch, pry bar and sun disc from the open crate, then walks to the canyon mouth. The camp is seen again at the end, at night with its lamp lit, from the canyon mouth (P13b); the walker does not go back to it.
 
 ### Fixed pieces
 
 | Piece | Count | Size (m) | Material | Also in areas | Picture |
 |---|---|---|---|---|---|
-| Canvas ridge tent, flap tied back, guy ropes and poles | 1 | ESTIMATED 2.4 high, 3.5 wide; depth not shown | weathered cream canvas, rope, wooden poles | none | P01 |
-| Open crate lined with straw (holds the three tools) | 1 | ESTIMATED 1.1 long, 0.6 wide, 0.3 deep | grey weathered wood slats, straw | none | P01 |
-| Closed crates (3 stacked right of the tent, 1 left of the tent, 1 at the right edge) | 5 | ESTIMATED 0.8 x 0.5 x 0.45 each | weathered wood, rope handles | none | P01 |
-| Folding trestle map table | 1 | ESTIMATED 1.5 long, 0.7 wide, 0.75 high | wood planks on crossed legs | none | P01 |
-| Map laid flat on the table | 1 | ESTIMATED 0.9 x 0.5 | paper or parchment; the drawing is not readable in the picture | none | P01 |
-| Rolled maps | 2 | ESTIMATED 0.6 long | paper or parchment | none | P01 |
+| Canvas ridge tent, flap tied back, guy ropes and poles | 1 | ESTIMATED 2.4 high, 3.5 wide; depth not shown | weathered cream canvas, rope, wooden poles | 9 | P01 |
+| Open crate lined with straw (holds the three tools) | 1 | ESTIMATED 1.1 long, 0.6 wide, 0.3 deep | grey weathered wood slats, straw | 9 | P01 |
+| Closed crates (3 stacked right of the tent, 1 left of the tent, 1 at the right edge) | 5 | ESTIMATED 0.8 x 0.5 x 0.45 each | weathered wood, rope handles | 9 | P01 |
+| Folding trestle map table | 1 | ESTIMATED 1.5 long, 0.7 wide, 0.75 high | wood planks on crossed legs | 9 | P01 |
+| Map laid flat on the table | 1 | ESTIMATED 0.9 x 0.5 | paper or parchment; the drawing is not readable in the picture | 9 | P01 |
+| Rolled maps | 2 | ESTIMATED 0.6 long | paper or parchment | 9 | P01 |
 | Stones holding the map down | 2 | ESTIMATED 0.12 across | grey stone | none | P01 |
 | Oil lamp on the table, lit | 1 | ESTIMATED 0.25 high | brass base, glass chimney | 9 | P01 |
-| Shovel leaning on the tent | 1 | ESTIMATED 1.0 long | wood handle, steel blade | none | P01 |
-| Metal cans with lids and spouts | 2 | ESTIMATED 0.35 high | dull grey metal | none | P01 |
+| Shovel leaning on the tent | 1 | ESTIMATED 1.0 long | wood handle, steel blade | 9 | P01 |
+| Metal cans with lids and spouts | 2 | ESTIMATED 0.35 high | dull grey metal | 9 | P01 |
 | Small barrel or box in the tent mouth (unclear) | 1 | ESTIMATED 0.4 high | wood | none | P01 |
 | Red rock cliffs with the canyon gap | 2 masses | ESTIMATED 30 high | red layered sandstone | 2, 9 | P01 |
 | Dunes and rippled sand | the whole ground | to the horizon | pale orange sand with ripples, pebbles and scuff marks | 2, 9 | P01 |
@@ -125,12 +130,12 @@ Pictures: P01 = Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png.
 - In the outline, in no picture: What is inside the closed crates, if they open (outline: the pry bar opens crates and chests). Picture: P01.
 - In the outline, in no picture: What keeps the way out of the camp shut until the three tools are taken (Plan Inputs).
 - In a picture, not in the outline: Shovel, two metal cans, rolled maps, weight stones, five closed crates and a lit oil lamp on the table. The outline names the camp lamp only at the ending. Picture: P01.
-- Two pictures disagree: The lamp is a small table oil lamp in P01 and a lantern standing on the sand in P13. Picture: P01.
+- Two pictures disagree: The camp in P13b against P01. P13b looks out from the canyon mouth, yet it shows the camp in the same left-to-right order as P01, which looks the other way, toward the cliffs: tent on the left, map table on the right. So the camp is mirrored between the two, and the tent's front faces the canyon in P13b and the open desert in P01. P13b also shows the camp nearer and on open sand, ESTIMATED 12 to 20 m from the viewer (in P01 the cliffs stand close behind the tent), 2 crates stacked by the tent (P01: 3, and 1 more left of the tent), the open crate right of the table (P01: in front of the tent), and the tent flaps hanging shut (P01: tied back). ruled by the manager, Dec 1, 2026: P01 wins. Picture: P13b.
 - Two pictures disagree: Sun disc size: ESTIMATED 0.4 across in P01 against the pry bar; STATED about 0.3 on the design sheet. Picture: P01.
 
 ## Area 2: The canyon and the tomb front
 
-Pictures: P02 = Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png; P13 = Desert Tomb Expedition - SR2 13 Escape Outside B - 2720x1530.png.
+Pictures: P02 = Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png; P13 = Desert Tomb Expedition - SR4 13a Front Falls Take 2 - 2752x1536.png.
 
 ### Space
 
@@ -144,9 +149,9 @@ Pictures: P02 = Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png; P13 
 
 | Piece | Count | Size (m) | Material | Also in areas | Picture |
 |---|---|---|---|---|---|
-| Slot canyon walls | 2 | ESTIMATED over 15 high; 2.5 apart | dark red-brown rock, smooth and water-worn, in deep shadow | none | P02 |
+| Slot canyon walls | 2 | ESTIMATED over 15 high; 2.5 apart | dark red-brown rock, smooth and water-worn, in deep shadow | 9 | P02 |
 | Tomb front: recessed carved face in the cliff | 1 | ESTIMATED 4.4 wide, 3.7 high above the sand, more cliff above | bare weathered sandstone, no paint | 9 | P02 |
-| Star frieze above the door (five-point stars in a row) | 1 band, about 11 stars | ESTIMATED 4.2 long, 0.35 high | carved sandstone | none | P02 |
+| Star frieze above the door (five-point stars in a row) | 1 band, about 11 stars | ESTIMATED 4.2 long, 0.35 high | carved sandstone | 9 | P02 |
 | Door slab | 1 | ESTIMATED 1.2 wide, 3.2 high above the sand; lower part buried | carved sandstone | none | P02 |
 | Round socket ring on the door slab (ring of short rays round a hollow centre) | 1 | ESTIMATED 0.9 across, centre 0.9 above the sand | carved sandstone | none | P02 |
 | Seated stone figures with rayed headdresses, one each side of the door | 2 | ESTIMATED 3.6 high seated, 1.7 wide; the right one buried to the lap | carved sandstone | 9 | P02 |
@@ -161,7 +166,7 @@ Pictures: P02 = Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png; P13 
 | Sun disc in the socket | Fitted in, then turned. Angle of the turn not stated. | The walker (outline). | P02 |
 | Door slab | Grinds straight down into the floor, its full height (ESTIMATED 3.2 above the sand). Speed not shown; the outline's word is 'grinds'. | Turning the sun disc in the socket (outline). | P02 |
 | Sand streaming off the cliff top | Two thin wisps falling past the frieze (P02, x 1270 to 1560, y 60 to 700). | Always. | P02 |
-| Tomb front collapse | The front falls in and seals itself. P13 shows the result: a heap of boulders where the door was and sand still pouring down the face. | The walker leaves during the escape (outline). | P13 |
+| Tomb front collapse | The front falls in and seals itself. P13 shows the result from inside the canyon: the doorway filled with a heap of broken blocks, the lintel and the star band cracked and tilted, the right seated figure split from head to lap, thin falls of sand still running over the blocks, and low dust drifting across the canyon floor. | The walker leaves during the escape (outline). | P13 |
 
 ### Things the walker holds or picks up
 
@@ -186,11 +191,10 @@ Pictures: P02 = Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png; P13 
 
 - In the outline, in no picture: The walk through the canyon: only its last metres are pictured. Picture: P02.
 - In the outline, in no picture: The door open: the slab down and the dark opening behind it.
+- In the outline, in no picture: The front while it falls. P13 shows it just after, with lintel pieces still tilted over the blocked doorway; the door slab and its socket are hidden behind the blocks. Picture: P13.
 - Picture and outline disagree: Outline: the walker brushes sand off the door seal. P02 shows the socket already clear of sand. Picture: P02.
 - Picture and outline disagree: Scene briefs STATED the socket at chest height above the sand. In P02 its centre is ESTIMATED 0.9 above the sand. Picture: P02.
 - Two pictures disagree: Socket and disc do not agree in size. The socket ring in P02 is about three quarters of the slab's width (ESTIMATED 0.9 across if the slab is 1.2 wide); the disc is STATED about 0.3 and ESTIMATED 0.4 in P01. Picture: P02.
-- Two pictures disagree: P02 shows the front at the end of a slot canyon with rock close on both sides. P13 shows it on an open cliff beside open dunes, with no canyon. Picture: P13.
-- Two pictures disagree: P02: both seated figures wear rayed headdresses and the band above the door is a row of stars. P13: the left figure wears a tall plumed crown and the band is a zigzag. Picture: P13.
 
 ## Area 3: The entry ramp
 
@@ -681,15 +685,15 @@ Pictures: P10 = Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png; 
 
 ## Area 9: The escape
 
-Pictures: P12 = Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png; P13 = Desert Tomb Expedition - SR2 13 Escape Outside B - 2720x1530.png.
+Pictures: P12 = Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png; P13 = Desert Tomb Expedition - SR4 13a Front Falls Take 2 - 2752x1536.png; P13b = Desert Tomb Expedition - SR4 13b Last View Take 3 - 2752x1536.png.
 
 ### Space
 
-- Shape: The same rooms run backwards: gallery, blade bridge, hall of pillars, ramp, then out of the doorway onto open sand at night.
+- Shape: The same rooms run backwards: gallery, blade bridge, hall of pillars, ramp, then out of the doorway into the slot canyon at night and along it to the canyon mouth, with open sand and the camp beyond.
 - Size, ESTIMATED: length 100 m, width not given as one number (see the next line), height not given as one number (see the next line).
-- Measured against: STATED, not measured: the outline gives 'roughly 100 metres' as the walking distance in, and the escape runs back through areas 7, 5, 4 and 3. P12 is the gallery (area 7) during the collapse; P13 is outside afterwards. In P13 the viewer stands ESTIMATED 20 m from the fallen front; the distance to the camp lamp is UNKNOWN.
-- Ways in and out: From the burial chamber back through every room to the tomb doorway, then out. P12 shows a plain doorway at the end of the gallery with a small torch on each side.
-- Where the walker goes: Runs. Ends outside under the stars with the mask in hand.
+- Measured against: STATED, not measured: the outline gives 'roughly 100 metres' as the walking distance in, and the escape runs back through areas 7, 5, 4 and 3. The World Layout (planning/Desert Tomb Expedition - World Layout.md) measures the way in at 240 m and the escape at 143 m. P12 is the gallery (area 7) during the collapse; P13 is in the slot canyon, looking back at the front just after it has fallen; P13b is the last view, from the canyon mouth out to the camp. In P13 the viewer stands ESTIMATED 12 to 15 m from the fallen front, read against the star band taken as 4.2 m long (as in P02). In P13b the camp's things stand ESTIMATED 12 to 20 m from the viewer, the table nearest and the tent farthest, read against the tent taken as 2.4 m high and the table 0.75 m high (as in P01). Both distances assume the picture spans 60 to 70 degrees from side to side; the field of view is UNKNOWN.
+- Ways in and out: From the burial chamber back through every room to the tomb doorway, then out into the slot canyon and along it to its mouth. P12 shows a plain doorway at the end of the gallery with a small torch on each side.
+- Where the walker goes: Runs. Comes out of the tomb doorway into the slot canyon as the front falls (P13 looks back at it), goes on along the canyon and ends at the canyon mouth, looking out over open sand to the camp lamp, with the mask in hand (P13b; no hand or mask is in the picture). The walk does not go on to the camp.
 
 ### Fixed pieces
 
@@ -700,13 +704,26 @@ Pictures: P12 = Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png;
 | Doorway at the end of the gallery, with two small torches | 1 | ESTIMATED 1.5 wide, 2.5 high | stone; filled with bright haze | none | P12 |
 | Cracked pillar (left) and pillar shedding its surface in pale flakes (right) | 2 | ESTIMATED 0.9 across | gold leaf over plaster | 7 | P12 |
 | Sand cones on the floor | 3 | ESTIMATED 0.5 to 1.5 across | sand | 7 | P12 |
-| Cliff with the fallen tomb front | 1 | ESTIMATED 12 high in the frame | red sandstone, cracked | 1, 2 | P13 |
-| Seated figures in the fallen front (left: tall plumed crown; right: rayed headdress) | 2 | ESTIMATED 3.6 high seated | carved sandstone | 2 | P13 |
-| Heap of boulders where the door was | 1 heap, about 20 blocks | ESTIMATED 6 wide, 2.5 high | broken red sandstone | 2 | P13 |
-| Large boulders on the sand | 2 | ESTIMATED 2 to 3 long | dark sandstone | none | P13 |
-| Dunes to the horizon | the whole ground | open | rippled sand, grey-brown at night | 1, 2 | P13 |
-| Night sky with the band of the galaxy | 1 | the whole sky | stars | none | P13 |
-| Camp lamp, far off, with small dark shapes beside it | 1 | size not readable at this distance | lantern | 1 | P13 |
+| Fallen tomb front in the cliff at the end of the slot canyon, cracked from the cliff top down, the cliff's top edge showing against the sky | 1 | ESTIMATED 4.4 wide (as in P02); the cliff's top edge ESTIMATED 6 above the sand at the foot of the front, read against the star band taken as 4.2 long | sandstone, cracked; pale grey in the night light | 2 | P13 |
+| Seated figures in the fallen front, both with rayed headdresses; the right one split from the head down to the lap and sunk in sand to the lap | 2 | ESTIMATED 3.6 high seated, with the headdress (as in P02) | carved sandstone, pitted | 2 | P13 |
+| Heap of broken blocks filling the doorway between the figures and spilling down the drift | 1 heap, about 15 blocks | ESTIMATED 1.6 wide in the doorway, about 3 high; blocks 0.3 to 1.2 across | broken sandstone | 2 | P13 |
+| Loose boulders on the canyon floor in front of the fallen front | about 9 (2 large at the left foreground, 1 large at the right, the rest smaller) | ESTIMATED 0.4 to 1.6 across | sandstone, dark in shadow, pale on top | 2 | P13 |
+| Open sand from the mouth to the camp, then low dunes to the horizon | the whole ground | open | rippled sand, pale blue-grey at night, with small dark pebbles | 1 | P13b |
+| Night sky with the band of the galaxy, running from the top centre down to the right | 1 | the whole sky | stars | none | P13b |
+| Camp lamp: a lit oil lamp with a glass chimney, on the right end of the map table | 1 | ESTIMATED 0.25 high (as in P01) | brass base, glass chimney | 1 | P13b |
+| Star band above the door, cracked into three pieces, the left piece dropped and tilted | 1 band, about 12 stars visible | ESTIMATED 4.2 long (the yardstick, as in P02), 0.35 high | carved sandstone | 2 | P13 |
+| Broken lintel pieces, tilted over the blocked doorway | 2 | ESTIMATED 1.1 to 1.3 long | broken sandstone | none | P13 |
+| Sand drift across the foot of the front and the canyon floor | 1 | ESTIMATED rising 1.5 to 2 from left to right against the front | rippled sand, grey in the night light | 2 | P13 |
+| Slot canyon walls, one each side of the viewer | 2 | run out of the top of the frame; the gap between them cannot be measured (no yardstick on the walls) | dark rough rock, near black, with a thin cool edge of light on the right wall | 2 | P13 |
+| Strip of night sky over the canyon | 1 | the gap between the walls at the top of the frame, about a third of the picture's width | stars; no band of the galaxy and no moon in the strip | none | P13 |
+| Canyon mouth walls, one each side of the viewer | 2 | fill the left third and the right quarter of the frame from top to bottom; the gap between them cannot be measured (no yardstick on the walls) | smooth water-worn rock, dark red-brown, in shadow | 2 | P13b |
+| Canvas ridge tent seen from the canyon mouth, guy ropes out, front flaps hanging shut | 1 | ESTIMATED 2.4 high (the yardstick, as in P01), 4 wide as seen | cream canvas, pale in the night light | 1 | P13b |
+| Crates stacked right of the tent, one on the other | 2 | ESTIMATED 0.8 x 0.5 x 0.45 each (as in P01) | weathered wood | 1 | P13b |
+| Shovel leaning on the tent | 1 | ESTIMATED 1.0 long (as in P01) | wood handle, steel blade | 1 | P13b |
+| Metal cans beside the stacked crates | 2 | ESTIMATED 0.35 high (as in P01) | dull grey metal | 1 | P13b |
+| Folding trestle map table with a flat map and 2 or 3 rolled maps on it | 1 | ESTIMATED 1.5 long, 0.75 high (the yardstick, as in P01) | wood planks on crossed legs; paper or parchment | 1 | P13b |
+| Closed crate right of the table | 1 | ESTIMATED 0.8 x 0.5 x 0.45 (as in P01) | weathered wood | 1 | P13b |
+| Open crate lined with straw, with no tools in it, in front of the closed crate | 1 | ESTIMATED 1.1 long, 0.6 wide (as in P01) | grey weathered wood slats, straw | 1 | P13b |
 
 ### Things that move or react
 
@@ -721,7 +738,8 @@ Pictures: P12 = Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png;
 | Bridge and blades | The bridge breaks apart behind the walker and the blades fall into the shaft. Not pictured. | The escape (outline). | none (text only) |
 | Columns in the hall of pillars | Come down. Not pictured. | The escape (outline). | none (text only) |
 | Sand on the ramp | Pours down against the walker. Not pictured. | The escape (outline). | none (text only) |
-| Tomb front | Collapses and seals itself as the walker gets out. P13 shows it just after: sand still pouring down the face in two streams and a dust cloud drifting to the right. | The walker leaving (outline). | P13 |
+| Tomb front | Collapses and seals itself as the walker gets out. P13 shows it just after, from inside the canyon: the doorway filled with broken blocks, lintel pieces still tilted over it, thin falls of sand still running over the blocks, and low dust drifting across the canyon floor. | The walker leaving (outline). | P13 |
+| Camp lamp flame | Small steady flame. | Already lit in P13b, as it is in P01. | P13b |
 
 ### Things the walker holds or picks up
 
@@ -734,28 +752,36 @@ Pictures: P12 = Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png;
 |---|---|---|---|
 | Wall torches still burning in the gallery | orange-gold | Four visible in P12. | P12 |
 | Bright haze in the doorway at the end of the gallery | pale gold | Source not shown. The outline has night outside by the end. | P12 |
-| Starlight and a pale beam from the upper right | cool blue-white | The moon itself is not in the frame. | P13 |
-| Warm light on the cliff face | dull red-orange | Source not shown. | P13 |
-| Camp lamp | warm orange point with a small pool of light on the sand |  | P13 |
-| Left dark | - | The dunes at distance, the shadowed side of the boulders. | P13 |
+| Pale cool light from above on the fallen front and the canyon floor (P13) | cool blue-grey | Soft; shadows lie under the lintel pieces and under the figures' chins. Source not shown: no moon and no beam in the frame. Manager's ruling for the kit (December 1, 2026), not something seen in the picture: the cool light is a moon high overhead and out of frame. | P13 |
+| Stars in the strip of sky over the canyon (P13) | white points on dark blue | No band of the galaxy and no moon in the strip. | P13 |
+| Camp lamp on the map table (P13b) | warm orange-yellow flame | A warm pool of light on the sand under and round the table, ESTIMATED 2.5 across against the table taken as 1.5 long; it warms the table legs and the near sides of the crates. | P13b |
+| Left dark (P13) | - | Both canyon walls, near black, and the doorway behind the blocks. | P13 |
+| Pale cool light on the open sand, the tent and the dunes (P13b) | cool blue-grey | Source not shown: no moon in the frame. Stars and the band of the galaxy fill the sky. Manager's ruling for the kit (December 1, 2026), not something seen in the picture: the cool light is a moon high overhead and out of frame. | P13b |
+| Left dark (P13b) | - | Both mouth walls and the floor of the mouth nearest the viewer. | P13b |
 | Does the walker change the light | - | No. | P12 |
 
 ### Air and surface effects
 
 - Pouring sand, dust clouds, flying chips, sparks: the whole gallery. Picture: P12.
-- Dust cloud drifting from the fallen front: centre, low. Picture: P13.
-- Sand still running down the cliff: upper left. Picture: P13.
-- Wind ripples: all the sand. Picture: P13.
-- Stars and the band of the galaxy: sky. Picture: P13.
+- Low dust drifting from the fallen front: across the canyon floor, thickest at the lower left of the front. Picture: P13.
+- Thin falls of sand still running: over the blocks in the doorway. Picture: P13.
+- Wind ripples: the canyon floor in P13; all the open sand in P13b. Picture: P13b.
+- Stars and the band of the galaxy: the whole sky in P13b; P13 has stars only, in a strip over the canyon. Picture: P13b.
+- Cracks through the front: from the cliff top down through the star band, the lintel and the right figure. Picture: P13.
+- Thin dust low on the sand: at the canyon mouth, bottom centre and right. Picture: P13b.
 
 ### Gaps
 
 - In the outline, in no picture: The bridge breaking and the blades falling into the shaft.
 - In the outline, in no picture: Columns coming down in the hall of pillars.
 - In the outline, in no picture: Sand pouring down the ramp, and the doorway seen from inside with night beyond.
-- In the outline, in no picture: The mask in the walker's hand under the stars.
-- In a picture, not in the outline: A plain doorway with two small torches at the end of the gallery; a pale beam of light in the night sky. Picture: P12.
-- Two pictures disagree: P13 shows the front on an open cliff with dunes beside it; P02 shows it at the end of a slot canyon. The seated figures and the carved band also differ (see area 2). Picture: P13.
+- In the outline, in no picture: The mask in the walker's hand under the stars. P13b is the last view, with no hand and no mask in it.
+- In the outline, in no picture: The run along the canyon at night between the fallen front (P13) and the mouth (P13b), and the front while it falls.
+- In a picture, not in the outline: A plain doorway with two small torches at the end of the gallery. Picture: P12.
+- In a picture, not in the outline: P13: the right seated figure split from head to lap, and lintel pieces still tilted over the blocked doorway. Picture: P13.
+- In a picture, not in the outline: P13b: the tent, crates, cans, shovel, map table and open crate seen at night, and a small dark upright thing in the sand right of the cans that cannot be made out. Picture: P13b.
+- Picture and outline disagree: Outline: 'the camp lamp in the distance'. P13b shows the whole camp near, ESTIMATED 12 to 20 m from the viewer, with the tent, crates and table plain to see. Picture: P13b.
+- Two pictures disagree: P13b shows the camp mirrored against P01, nearer, and with its things in other places (see area 1 for the full row). ruled by the manager, Dec 1, 2026: P01 wins. Picture: P13b.
 - Two pictures disagree: In P08 King 6 stands second on the left. In P12 that place is empty and a king with King 6's tower crown and rope coil is falling from the right. Which plinth each fallen king came from is not clear. Picture: P12.
 
 ## Pieces used once
@@ -768,7 +794,7 @@ One of each on the whole route.
 | Open crate lined with straw (holds the three tools) | 1 | 1 | P01 |
 | Folding trestle map table | 1 | 1 | P01 |
 | Map laid flat on the table | 1 | 1 | P01 |
-| Oil lamp on the table (seen again far off in area 9) | 1 | 1 | P01 |
+| Oil lamp on the table (seen again, lit, from the canyon mouth in area 9) | 1 | 1 | P01 |
 | Shovel | 1 | 1 | P01 |
 | Small barrel or box in the tent mouth (unclear) | 1 | 1 | P01 |
 | Slot canyon (two facing walls) | 1 | 2 | P02 |
@@ -800,7 +826,7 @@ One of each on the whole route.
 | Lock at the foot of the sarcophagus (outline only, not pictured) | 1 | 8 | none (text only) |
 | King lying broken across the aisle (a second state of King 2) | 1 | 9 | P12 |
 | Doorway at the end of the gallery | 1 | 9 | P12 |
-| Night sky with the band of the galaxy | 1 | 9 | P13 |
+| Night sky with the band of the galaxy | 1 | 9 | P13b |
 | In the hand: torch | 1 | 1 onward | DS-T |
 | In the hand: pry bar | 1 | 1 onward | DS-P |
 | In the hand: bronze sun disc | 1 | 1 and 2 | DS-D |
@@ -816,15 +842,15 @@ More than one of each, in one area or across areas.
 
 | Piece | Count | Areas | Picture |
 |---|---|---|---|
-| Closed camp crates | 5 | 1 | P01 |
+| Closed camp crates | 5 in P01; P13b shows 3 of them from the canyon mouth (2 stacked by the tent, 1 by the table) | 1, 9 | P01 |
 | Rolled maps | 2 | 1 | P01 |
 | Stones holding the map down | 2 | 1 | P01 |
 | Metal cans | 2 | 1 | P01 |
-| Red rock cliffs | 2 masses behind the camp; the canyon walls; the cliff face at night | 1, 2, 9 | P01 |
+| Red rock cliffs | 2 masses behind the camp; the canyon walls (by day in P02, at night in P13 and P13b); the cliff with the fallen front at night | 1, 2, 9 | P01 |
 | Dunes and sand ground | all the ground outside | 1, 2, 9 | P01 |
 | Seated stone figures at the tomb front | 2 | 2, 9 | P02 |
 | Sand drifts, heaps and cones | 1 large drift in area 2; drifts along the walls in areas 3 and 7; a heap under the vessels in area 4a; 1 cone in area 7; 3 cones in area 9 | 2, 3, 4a, 7, 9 | P08 |
-| Loose rocks and boulders | about 30: about 8 in area 2; in area 9 a heap of about 20 where the door was and 2 large ones on the sand | 2, 9 | P13 |
+| Loose rocks and boulders | about 32: about 8 in area 2; in area 9 a heap of about 15 broken blocks in the doorway and about 9 loose on the canyon floor | 2, 9 | P13 |
 | Painted side walls of the ramp | 2 | 3 | P03 |
 | Painted standing figures on the ramp walls | about 18 visible (about 9 on each wall) | 3 | P03 |
 | Rayed sun discs at wall or door size | 9 visible: 4 in area 3, 1 door seal in area 4, 1 over the door in area 5, 3 in area 8 | 3, 4, 5, 8 | P10 |
@@ -864,12 +890,13 @@ More than one of each, in one area or across areas.
 | Dark heaps of small pieces beside the platform (coins or rubble, not readable) | 2 | 8 | P10 |
 | Dried flower garlands | 2 | 8 | P11 |
 | Cobwebs | every room inside | 3, 4, 4a, 5, 6, 7, 8 | P05 |
-| Sand streams | 2 wisps off the cliff in area 2; 1 from the ceiling crack in area 7; 5 or more in the gallery and 2 down the fallen front in area 9 | 2, 7, 9 | P12 |
+| Sand streams | 2 wisps off the cliff in area 2; 1 from the ceiling crack in area 7; 5 or more in the gallery and thin falls over the blocks in the doorway of the fallen front in area 9 | 2, 7, 9 | P12 |
 | Falling ceiling pieces | 5 | 9 | P12 |
+| Broken lintel pieces over the blocked doorway | 2 | 9 | P13 |
 
 ## Materials
 
-Each material is named once, with the picture and the crop box that shows it best. Crop boxes are x, y, width, height in pixels in the 2720 x 1530 picture.
+Each material is named once, with the picture and the crop box that shows it best. Crop boxes are x, y, width, height in pixels in the 2720 x 1530 picture; for P13 and P13b, in the 2752 x 1536 picture.
 
 | Material | Picture | Crop box (x, y, width, height) |
 |---|---|---|
@@ -939,10 +966,14 @@ Each material is named once, with the picture and the crop box that shows it bes
 | Pouring sand | P12 | 1270, 200, 200, 480 |
 | Dust cloud with flying chips | P12 | 1800, 1040, 520, 300 |
 | Gold king with coloured scale inlay, lying broken open (hollow and dark inside) | P12 | 500, 1200, 1120, 320 |
-| Red sandstone cliff and rubble at night | P13 | 700, 980, 760, 320 |
-| Dune sand at night | P13 | 500, 1300, 1000, 220 |
-| Night sky with stars | P13 | 1300, 60, 1000, 560 |
-| Carved seated figure in red sandstone, at night | P13 | 440, 400, 420, 560 |
+| Broken sandstone blocks and cracked front at night, in pale cool light | P13 | 1280, 420, 420, 520 |
+| Rippled sand at night | P13b | 1100, 1080, 800, 300 |
+| Night sky with stars and the band of the galaxy | P13b | 1300, 60, 900, 560 |
+| Carved seated figure in sandstone at night, in pale cool light | P13 | 1020, 470, 300, 610 |
+| Slot canyon rock at night, near black | P13 | 120, 300, 600, 700 |
+| Water-worn canyon mouth rock at night | P13b | 150, 500, 600, 600 |
+| Tent canvas at night | P13b | 880, 720, 480, 270 |
+| Lamp-lit sand at night | P13b | 1500, 960, 400, 110 |
 
 ## Creatures
 
@@ -1017,7 +1048,7 @@ Views the plan will need that do not exist yet. Listed only; none was made.
 | 1 | Each held thing as seen from the walker's own hand: torch lit, pry bar, sun disc, brush, key, gold scarab or scorpion, mask. |
 | 1 | The brush and the belt with its loop. |
 | 1 | How a pick-up message looks (Plan Inputs). |
-| 1 to 2 | The canyon between the camp and the tomb front: its mouth from the camp and at least one view inside it. |
+| 1 to 2 | The canyon between the camp and the tomb front: its mouth seen from the camp, and a view of its middle. P13 shows its tomb end and P13b its mouth from inside, both at night. |
 | 2 | The door seal under sand, before brushing, close. |
 | 2 | The disc seated in the socket, close. |
 | 2 | The doorway open, slab down, looking into the dark. |
@@ -1048,7 +1079,7 @@ Views the plan will need that do not exist yet. Listed only; none was made.
 | 9 | The hall of pillars with columns coming down. |
 | 9 | The ramp with sand pouring down it. |
 | 9 | The doorway from inside with night beyond, and the front caught mid-fall. |
-| 9 | The mask held up under the stars, and the camp at night from close by. |
+| 9 | The mask held up under the stars at the canyon mouth. |
 
 ## What could not be determined
 
@@ -1061,8 +1092,9 @@ Views the plan will need that do not exist yet. Listed only; none was made.
 - Whether the brazier on the ramp, the fire bowls at the bridge and the wall torches are already burning when the walker arrives. The pictures show them lit; the outline has the walker light them.
 - How the walker gets the pry bar back after jamming the gears.
 - Whether the sun disc stays in the tomb door, and whether the torch and pry bar are still carried in the escape.
-- What the small warm points of light are at the back of the treasury, what lights the doorway haze in P12, and what lights the cliff in P13.
+- What the small warm points of light are at the back of the treasury, what lights the doorway haze in P12, and where the pale cool light in P13 and P13b comes from (no moon is in either frame).
 - What the dark heaps beside the sarcophagus platform are (coins or rubble).
 - What a dart does to the walker: the outline's set-back rule names the axe, the scorpion and the ceiling only.
 - What keeps the way out of the camp shut until the tools are taken, and how the pick-up messages look (Plan Inputs asks for both).
 - Speeds. A still picture gives none; only the blur on two blades and the outline's words ('grinds', 'races') hint at them.
+- The field of view of P13 and P13b, and so how far the viewer stands from the fallen front and from the camp (the estimates assume 60 to 70 degrees from side to side).

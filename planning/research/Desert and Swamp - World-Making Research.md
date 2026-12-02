@@ -1,6 +1,6 @@
 # Desert and Swamp - World-Making Research
 
-Written December 1, 2026, 8:58 PM MT, by the Desert/Swamp VR manager, for Brandon. One doubt about the draft price was added to step 4 of "How one area would be made with the mix" at 9:06 PM MT.
+Written December 1, 2026, 8:58 PM MT, by the Desert/Swamp VR manager, for Brandon. One doubt about the draft price was added to step 4 of "How one area would be made with the mix" at 9:06 PM MT. Added December 2, 2026, 12:41 AM MT: the section "Tested after this was written", the section "The baseline route: the Metal Cabin way", and the lines marked "(Dec 2)". Nothing else was changed, so the text below still reads as it did on the evening of December 1.
 
 This is research with a tool recommendation. It is not the master plan. The master plan stays on hold until your open questions are answered.
 
@@ -135,6 +135,28 @@ Quest version:
 3. Hero meshes from our own pictures with free tools. Blocked, so most of this question stays UNKNOWN. The free route without an account (public Hugging Face demos) allowed one 60-second run all evening. MEASURED. That run made one untextured king statue of 538,720 triangles with Tencent's Hunyuan3D 2.1, a model already ruled out by its licence. The outline and proportions are right. The face has no eyes, the crown plumes are fused and the hands are lumps. As bare shape I put it at 3 of 10 from 1 to 2 metres. Textures, the scorpion, the idol and every better model were not reached. Clean single-object pictures of the king, the scorpion and the idol are made and ready, so the paid test (RT4) can start within minutes of a fal.ai balance. Full write-up: planning/research/spikes/hero-mesh-test/RESULTS.md.
 4. The Quest 3 check page. In progress. The page is written and is being run against an emulated headset on my machine. An emulator proves the page works. It says nothing about speed in the real headset. It reaches you as a separate short message with the address form once it has passed my checks.
 
+## Tested after this was written
+
+Five more tests ran on my machine between 9:45 PM and 11:17 PM MT on December 1. All of them used the vendor's sample room (a kitchen), not a room made from our pictures. All scores are the tester's own reading of still frames; 7 is the pass mark. Nothing was seen on a headset, and nothing was judged playing at speed.
+
+1. Water on a splat room. Works. MEASURED: code-drawn water sits on and in a splat room with no mesh copy of the room. The reflection, the see-through tint, the waterline, a boat in the water and the view under the surface all draw in one page. Scores: waist-deep water from above 7, the view under the surface 7, sun glitter 7; shallow water 6, depth tint 6, the waterline 6; a mesh boat in the water 5; the light net on the walls 4, the waterline zoomed far in 4. Two fallbacks for far water: a stored reflection of the place 4, no reflection 3. Cost: 1.7 to 2 times a plain frame, because the splats are drawn three times. Full write-up: planning/research/spikes/water-on-splats/RESULTS.md.
+2. Rooms that break. Cutting pieces out of a splat room does not work: the room is a shell one layer thick, so a piece that falls shows no thickness and leaves a black hole (3 to 4). What works is leaving the room whole and adding things in front of it: splat dust 6, pouring sand 5, mesh blocks with painted contact shadows 5, a tremor 5, hairline cracks 5. The best result of the test: change the whole room to its broken state behind a rolling front of dust. 6 as a whole, with two of its frames at 7. So the two escapes are planned as rooms that are swapped for a second, broken room under dust, with falling blocks and sand in front. A single hero piece that must be seen to fall (a lintel, a ceiling slab) is a mesh from the start. Full write-up: planning/research/spikes/breaking-splat-rooms/RESULTS.md.
+3. Creatures moved by code alone (no hand-made animation, no motion capture). Partly. MEASURED: the feet never slide, the legs never over-reach, the stepping order is the real one, the feet find low blocks, and the animal catches itself after a shove. The acting does not pass: scorpion 5.6 of 10, spider 5.3, and no single action reaches 7. It reads as a puppet: left and right mirror each other, held poses are too still, nothing lags or overshoots. The tester lists nine changes, all code, in order of expected gain; that they are enough is UNKNOWN. Four clips exist (two views of each animal, 1280x720, grey stand-in bodies). Full write-up: planning/research/spikes/creature-motion/RESULTS.md.
+4. The splat drawer inside your usual WebXR kit. Works, with named limits. MEASURED: Spark 2.4.0 draws a splat room correctly inside an app built on Meta's Immersive Web SDK 1.1.0 with its own three.js build, which is the pair Metal Cabin ran on and VR Poker pins. Flat screen and the headset emulator, one eye and both, with the kit's movement, grabbing and physics running. Where only splats are in view the picture differs from plain three.js by at most 4 levels out of 255. Not tested and UNKNOWN: the drawing path a real Quest switches on (multiview), the cost of the kit's forced edge smoothing on a Quest, and walking or grabbing inside a splat room. Full write-up: planning/research/spikes/spark-on-iwsdk/RESULTS.md.
+5. Your earlier WebXR builds, read for what carries over (Metal Cabin, Dusk Range, VR Poker). The findings are the next section. Full write-up: planning/research/prior_webxr_builds.md.
+
+## The baseline route: the Metal Cabin way
+
+This answers the question "we already built an application in WebXR, so why all this?".
+
+- What we already have, proven end to end in the cloud: a room modelled by Blender scripts, its light path-traced once and baked, an app on Meta's Immersive Web SDK, grabbing by controller and by pinch, and a film recorded frame by frame from the emulated headset view. Metal Cabin did all of that in under ten hours with eleven agents. MEASURED in that project.
+- What it gave: six props that can be picked up, a floor and walls that stop the walker, 27 of 30 headset-emulator tests passing, all in 83.8 MB. MEASURED in that project.
+- What it did not give: the look. The builder's own score was 6 out of 10 against the reference photos, below your floor of 7, for one small room of flat metal panels ("bright and even, and every surface is too clean", STATED in that project's report). These two projects need 13 to 15 large places of carved stone, roots, sand, water and gold.
+- What it did not give: anything on a real headset. "The app was never opened on a Quest" (STATED in that project's report). Frame rate, memory, load time and comfort are UNKNOWN there too.
+- So everything from that route carries over and is not being redone: the app kit, grabbing, collision, the team shape, the frame-by-frame film, the emulator tests. The one thing being tested anew is where the surfaces come from, because that is the part that scored 6.
+- The Metal Cabin way is the baseline. If a room made from our pictures does not reach 7 at its best settings, the rooms are built the Metal Cabin way (modelled, light baked), with generated meshes for the hero objects, and I will say plainly what look that route has reached before.
+- Test 4 above shows the two routes can live in one app: splat rooms draw correctly inside the same kit.
+
 ## Tests proposed
 
 Small throwaway tests in a spikes/ folder. None of them is the build.
@@ -150,6 +172,8 @@ Small throwaway tests in a spikes/ folder. None of them is the build.
 | RT7 Film frame cost | Seconds a frame for the film | Done tonight | $0 | Manager |
 | RT8 Mesh room | The same room as a mesh, beside the splat room, for the Quest version | RT1 result | About $1 | Manager |
 | RT9 Creature motion | The scorpion walking: a paid rig or leg stepping written in code | RT4 result | Under $2 | Desert lead |
+
+(Dec 2) The code half of RT9 has been run on grey stand-in bodies: see "Tested after this was written", item 3. The half that needs a real mesh still waits for RT4.
 
 RT1 decides whether the route lives. If RT1 fails at its best settings, the fallback is the mesh kit (route 2) with baked light, and I will say so plainly.
 
@@ -207,8 +231,10 @@ Still open from before: the idol form, the ElevenLabs cap per project, Sound Eff
 - Frames per second in the Quest 3 browser at any splat count.
 - How fast the film draws on your RTX 5080.
 - Whether a moving light and moving shadows can be made convincing on a splat room.
-- Whether water reflections show splats correctly.
-- Whether a splat room can be cut into pieces that fall.
+- Whether water reflections show splats correctly. (Dec 2) Answered in stills on the sample room: yes, 7 at best. Still UNKNOWN in motion, on a headset, and on a room made from our pictures.
+- Whether a splat room can be cut into pieces that fall. (Dec 2) Answered in stills on the sample room: not well (3 to 4). A swap to a broken room behind dust scored 6. Still UNKNOWN in motion.
+- (Dec 2) Whether the splat drawer is correct on a real Quest in the drawing path the WebXR kit switches on there (multiview).
+- (Dec 2) Whether creature acting written in code can reach 7. The first try stands at 5.3 to 5.6.
 - The real Atlas prices for generating views, until you sign in.
 - Whether the sample rooms used in tonight's tests may be reused. They are test-only and will not ship.
 
@@ -220,4 +246,5 @@ Both project repos, under planning/research/:
 - worlds_and_webxr.md: generated worlds, splats, Quest browser, free local tools (about 190 sources).
 - assets_and_rendering.md: image-to-3D models, creature rigs, materials, three.js effects, baking light, human-played camera motion.
 - past_builds_evidence.md: what your earlier builds measured.
-- spikes/: the test code and results from tonight.
+- prior_webxr_builds.md: Metal Cabin, Dusk Range and VR Poker, read for what carries over. (Dec 2)
+- spikes/: the test code and results. Ten folders: splat-software-render, torch-on-splats, hero-mesh-test, quest-check-page, atlas-runner, water-on-splats, breaking-splat-rooms, creature-motion, spark-on-iwsdk and world-layout. (Dec 2)
