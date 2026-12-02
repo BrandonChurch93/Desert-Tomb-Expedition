@@ -1,0 +1,16 @@
+S4 picture saved
+S6 picture saved
+Quest check 2026-12-02T04:09:13.254Z | flat screen | complete
+Code: FLAT A-- B-- C-- D0.1 E-- F0.4
+three 0.187.0 (r187) | spark 2.4.0 | stage 12s, first 2s dropped | render scale n/a | maxStdDev 2.236
+UA: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36
+GPU: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
+Target 60.0 fps (assumed for a flat screen); slow = frame longer than 25.0 ms
+stage | splat count in file | drawn | fps | median ms | p95 | p99 | slow/frames | fov | px | ready s
+S1 kitchen 500k | SKIPPED: not selected (stages option in the page address)
+S2 kitchen 2m at splat count 1m | SKIPPED: not selected (stages option in the page address)
+S3 kitchen 2m full | SKIPPED: not selected (stages option in the page address)
+S4 kitchen 2m full + lit meshes | 200,000 | 200,000 | 0.1 | 6831 | 11127 | 11127 | 2/2 | n/a | 640x360 | 0.99
+S5 kitchen 2m + meshes, other foveation | SKIPPED: not selected (stages option in the page address)
+S6 snow street | 98,190 | 77,646 | 0.3 | 2756 | 5161 | 5161 | 4/5 | n/a | 640x360 | 20.79
+Errors: none []

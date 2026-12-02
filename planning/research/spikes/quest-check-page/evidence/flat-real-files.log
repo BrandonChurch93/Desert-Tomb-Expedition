@@ -1,0 +1,37 @@
+open http://127.0.0.1:40029/some/other/place/qc/?stage_seconds=3&autostart=flat&settle_seconds=150
+1s loading {"kitchen500k":{"state":"loading"},"kitchen2m":{"state":"loading"},"snow":{"state":"loading"}}
+28s stage S1 shot
+92s stage S2 shot
+261s stage S3 shot
+468s stage S6 shot
+PASS  no console errors or warnings
+PASS  run saved and complete
+PASS  six stage rows  (stages 6, table rows 6)
+PASS  every stage ran
+PASS  every stage that ran has at least one measured frame  (S1:1 S2:1 S3:1 S4:1 S5:1 S6:1)
+PASS  text block present and short  (1349 characters, 14 lines)
+PASS  canvas overlay hidden after the run
+PASS  WebXR missing is said plainly, Enter VR disabled  (VR is not available in this view. Open the page address directly in the Quest browser. You can still use "Run on this screen". (Reason: the browser reports no immersive VR headset, or the page is inside a frame that blocks WebXR.))
+PASS  short result code shown  (FLAT A0.2 B0.1 C0.1 D0.1 E0.1 F0.1)
+PASS  S2 draws about 1,000,000 splats, S3 draws all 2,000,000  (S2 682832-682832, S3 2000000-2000000)
+PASS  path prefix: every request to the server stayed under the prefix and answered 200  (9 requests, 0 not 200)
+PASS  no off-site requests except the three splat files  (snow-street.spz (network), rustic_kitchen_with_natural_light_500k.spz (network), rustic_kitchen_with_natural_light_2m.spz (network))
+PASS  results written into the page address  (4081 characters after the #)
+PASS  results shown again after reload
+
+Quest check 2026-12-02T04:13:56.210Z | flat screen | complete
+Code: FLAT A0.2 B0.1 C0.1 D0.1 E0.1 F0.1
+three 0.187.0 (r187) | spark 2.4.0 | stage 3s, first 2s dropped | render scale n/a | maxStdDev 2.236
+UA: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36
+GPU: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
+Target 60.0 fps (assumed for a flat screen); slow = frame longer than 25.0 ms
+stage | splat count in file | drawn | fps | median ms | p95 | p99 | slow/frames | fov | px | ready s
+S1 kitchen 500k | 500,000 | 500,000 | 0.2 | 4441 | 4441 | 4441 | 1/1 | n/a | 320x180 | 0.39
+S2 kitchen 2m at splat count 1m | 2,000,000 | 682,832 | 0.1 | 13336 | 13336 | 13336 | 1/1 | n/a | 320x180 | 37.71
+S3 kitchen 2m full | 2,000,000 | 2,000,000 | 0.1 | 18760 | 18760 | 18760 | 1/1 | n/a | 320x180 | 64.1
+S4 kitchen 2m full + lit meshes | 2,000,000 | 2,000,000 | 0.1 | 18606 | 18606 | 18606 | 1/1 | n/a | 320x180 | 55.83
+S5 kitchen 2m + meshes, other foveation | 2,000,000 | 2,000,000 | 0.1 | 19850 | 19850 | 19850 | 1/1 | n/a | 320x180 | 18.78 | foveation does not apply on a flat screen
+S6 snow street | 981,908 | 776,456 | 0.1 | 17665 | 17665 | 17665 | 1/1 | n/a | 320x180 | 169.88 | splat count on screen had not settled after 169.9 s
+Errors: none
+
+ALL CHECKS PASSED in 469s

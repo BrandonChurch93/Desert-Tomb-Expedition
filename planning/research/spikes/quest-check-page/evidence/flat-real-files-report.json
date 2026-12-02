@@ -1,0 +1,390 @@
+{
+  "tag": "flat-real-files",
+  "url": "http://127.0.0.1:40029/some/other/place/qc/?stage_seconds=3&autostart=flat&settle_seconds=150",
+  "thinnedFiles": false,
+  "code": "FLAT A0.2 B0.1 C0.1 D0.1 E0.1 F0.1",
+  "viewport": [
+    320,
+    180
+  ],
+  "realUrls": true,
+  "wallSeconds": 469,
+  "checks": [
+    {
+      "name": "no console errors or warnings",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "run saved and complete",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "six stage rows",
+      "ok": true,
+      "detail": "stages 6, table rows 6"
+    },
+    {
+      "name": "every stage ran",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "every stage that ran has at least one measured frame",
+      "ok": true,
+      "detail": "S1:1 S2:1 S3:1 S4:1 S5:1 S6:1"
+    },
+    {
+      "name": "text block present and short",
+      "ok": true,
+      "detail": "1349 characters, 14 lines"
+    },
+    {
+      "name": "canvas overlay hidden after the run",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "WebXR missing is said plainly, Enter VR disabled",
+      "ok": true,
+      "detail": "VR is not available in this view. Open the page address directly in the Quest browser. You can still use \"Run on this screen\". (Reason: the browser reports no immersive VR headset, or the page is inside a frame that blocks WebXR.)"
+    },
+    {
+      "name": "short result code shown",
+      "ok": true,
+      "detail": "FLAT A0.2 B0.1 C0.1 D0.1 E0.1 F0.1"
+    },
+    {
+      "name": "S2 draws about 1,000,000 splats, S3 draws all 2,000,000",
+      "ok": true,
+      "detail": "S2 682832-682832, S3 2000000-2000000"
+    },
+    {
+      "name": "path prefix: every request to the server stayed under the prefix and answered 200",
+      "ok": true,
+      "detail": "9 requests, 0 not 200"
+    },
+    {
+      "name": "no off-site requests except the three splat files",
+      "ok": true,
+      "detail": "snow-street.spz (network), rustic_kitchen_with_natural_light_500k.spz (network), rustic_kitchen_with_natural_light_2m.spz (network)"
+    },
+    {
+      "name": "results written into the page address",
+      "ok": true,
+      "detail": "4081 characters after the #"
+    },
+    {
+      "name": "results shown again after reload",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "consoleLogs": [],
+  "serverRequests": [
+    {
+      "url": "/some/other/place/qc/",
+      "status": 200
+    },
+    {
+      "url": "/some/other/place/qc/css/style.css",
+      "status": 200
+    },
+    {
+      "url": "/some/other/place/qc/js/main.js",
+      "status": 200
+    },
+    {
+      "url": "/some/other/place/qc/vendor/three.module.js",
+      "status": 200
+    },
+    {
+      "url": "/some/other/place/qc/vendor/spark.module.js",
+      "status": 200
+    },
+    {
+      "url": "/some/other/place/qc/vendor/versions.js",
+      "status": 200
+    },
+    {
+      "url": "/some/other/place/qc/js/stats.js",
+      "status": 200
+    },
+    {
+      "url": "/some/other/place/qc/vendor/three.core.js",
+      "status": 200
+    },
+    {
+      "url": "/some/other/place/qc/vendor/addons/postprocessing/Pass.js",
+      "status": 200
+    },
+    {
+      "url": "/some/other/place/qc/",
+      "status": 200
+    },
+    {
+      "url": "/some/other/place/qc/css/style.css",
+      "status": 200
+    },
+    {
+      "url": "/some/other/place/qc/js/main.js",
+      "status": 200
+    },
+    {
+      "url": "/some/other/place/qc/vendor/three.module.js",
+      "status": 200
+    },
+    {
+      "url": "/some/other/place/qc/vendor/spark.module.js",
+      "status": 200
+    },
+    {
+      "url": "/some/other/place/qc/vendor/versions.js",
+      "status": 200
+    },
+    {
+      "url": "/some/other/place/qc/js/stats.js",
+      "status": 200
+    },
+    {
+      "url": "/some/other/place/qc/vendor/three.core.js",
+      "status": 200
+    },
+    {
+      "url": "/some/other/place/qc/vendor/addons/postprocessing/Pass.js",
+      "status": 200
+    }
+  ],
+  "externalRequests": [
+    {
+      "url": "https://sparkjs.dev/assets/splats/snow-street.spz",
+      "served": "network"
+    },
+    {
+      "url": "https://wlt-ai-cdn.art/example_exports/rustic_kitchen_with_natural_light/rustic_kitchen_with_natural_light_500k.spz",
+      "served": "network"
+    },
+    {
+      "url": "https://wlt-ai-cdn.art/example_exports/rustic_kitchen_with_natural_light/rustic_kitchen_with_natural_light_2m.spz",
+      "served": "network"
+    },
+    {
+      "url": "https://wlt-ai-cdn.art/example_exports/rustic_kitchen_with_natural_light/rustic_kitchen_with_natural_light_500k.spz",
+      "served": "network"
+    },
+    {
+      "url": "https://sparkjs.dev/assets/splats/snow-street.spz",
+      "served": "network"
+    },
+    {
+      "url": "https://wlt-ai-cdn.art/example_exports/rustic_kitchen_with_natural_light/rustic_kitchen_with_natural_light_2m.spz",
+      "served": "network"
+    }
+  ],
+  "run": {
+    "startedIso": "2026-12-02T04:13:56.210Z",
+    "startedLocal": "12/2/2026, 4:13:56 AM",
+    "endedIso": "2026-12-02T04:21:24.735Z",
+    "mode": "flat",
+    "complete": true,
+    "options": {
+      "stageSeconds": 3,
+      "warmupSeconds": 2,
+      "fbScale": "n/a",
+      "maxStdDev": 2.236
+    },
+    "env": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+      "three": "0.187.0 (r187)",
+      "spark": "2.4.0",
+      "gl": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "xr": null,
+    "targetFps": 60,
+    "targetFpsSource": "assumed for a flat screen",
+    "assets": {
+      "kitchen500k": {
+        "ok": true,
+        "splats": 500000,
+        "loadSeconds": 0.8,
+        "lod": false
+      },
+      "kitchen2m": {
+        "ok": true,
+        "splats": 2000000,
+        "loadSeconds": 9.2,
+        "lod": true
+      },
+      "snow": {
+        "ok": true,
+        "splats": 981908,
+        "loadSeconds": 1.3,
+        "lod": false
+      }
+    },
+    "stages": [
+      {
+        "id": "S1",
+        "label": "kitchen 500k",
+        "skipped": false,
+        "fileSplats": 500000,
+        "cap": null,
+        "meshes": false,
+        "drawnMin": 500000,
+        "drawnMax": 500000,
+        "drawnLast": 500000,
+        "foveation": null,
+        "renderSize": [
+          320,
+          180
+        ],
+        "readySeconds": 0.39,
+        "frames": 1,
+        "measuredSeconds": 4.44,
+        "avgFps": 0.23,
+        "medianMs": 4440.7,
+        "p95Ms": 4440.7,
+        "p99Ms": 4440.7,
+        "maxMs": 4440.7,
+        "longFrames": 1
+      },
+      {
+        "id": "S2",
+        "label": "kitchen 2m at splat count 1m",
+        "skipped": false,
+        "fileSplats": 2000000,
+        "cap": 1000000,
+        "meshes": false,
+        "drawnMin": 682832,
+        "drawnMax": 682832,
+        "drawnLast": 682832,
+        "foveation": null,
+        "renderSize": [
+          320,
+          180
+        ],
+        "readySeconds": 37.71,
+        "frames": 1,
+        "measuredSeconds": 13.34,
+        "avgFps": 0.07,
+        "medianMs": 13335.9,
+        "p95Ms": 13335.9,
+        "p99Ms": 13335.9,
+        "maxMs": 13335.9,
+        "longFrames": 1
+      },
+      {
+        "id": "S3",
+        "label": "kitchen 2m full",
+        "skipped": false,
+        "fileSplats": 2000000,
+        "cap": null,
+        "meshes": false,
+        "drawnMin": 2000000,
+        "drawnMax": 2000000,
+        "drawnLast": 2000000,
+        "foveation": null,
+        "renderSize": [
+          320,
+          180
+        ],
+        "readySeconds": 64.1,
+        "frames": 1,
+        "measuredSeconds": 18.76,
+        "avgFps": 0.05,
+        "medianMs": 18760.2,
+        "p95Ms": 18760.2,
+        "p99Ms": 18760.2,
+        "maxMs": 18760.2,
+        "longFrames": 1
+      },
+      {
+        "id": "S4",
+        "label": "kitchen 2m full + lit meshes",
+        "skipped": false,
+        "fileSplats": 2000000,
+        "cap": null,
+        "meshes": true,
+        "drawnMin": 2000000,
+        "drawnMax": 2000000,
+        "drawnLast": 2000000,
+        "foveation": null,
+        "renderSize": [
+          320,
+          180
+        ],
+        "readySeconds": 55.83,
+        "frames": 1,
+        "measuredSeconds": 18.61,
+        "avgFps": 0.05,
+        "medianMs": 18606.2,
+        "p95Ms": 18606.2,
+        "p99Ms": 18606.2,
+        "maxMs": 18606.2,
+        "longFrames": 1
+      },
+      {
+        "id": "S5",
+        "label": "kitchen 2m + meshes, other foveation",
+        "skipped": false,
+        "fileSplats": 2000000,
+        "cap": null,
+        "meshes": true,
+        "drawnMin": 2000000,
+        "drawnMax": 2000000,
+        "drawnLast": 2000000,
+        "foveation": null,
+        "renderSize": [
+          320,
+          180
+        ],
+        "readySeconds": 18.78,
+        "frames": 1,
+        "measuredSeconds": 19.85,
+        "avgFps": 0.05,
+        "medianMs": 19849.5,
+        "p95Ms": 19849.5,
+        "p99Ms": 19849.5,
+        "maxMs": 19849.5,
+        "longFrames": 1,
+        "note": "foveation does not apply on a flat screen"
+      },
+      {
+        "id": "S6",
+        "label": "snow street",
+        "skipped": false,
+        "fileSplats": 981908,
+        "cap": null,
+        "meshes": false,
+        "drawnMin": 776456,
+        "drawnMax": 776456,
+        "drawnLast": 776456,
+        "foveation": null,
+        "renderSize": [
+          320,
+          180
+        ],
+        "readySeconds": 169.88,
+        "frames": 1,
+        "measuredSeconds": 17.67,
+        "avgFps": 0.06,
+        "medianMs": 17665.1,
+        "p95Ms": 17665.1,
+        "p99Ms": 17665.1,
+        "maxMs": 17665.1,
+        "longFrames": 1,
+        "note": "splat count on screen had not settled after 169.9 s"
+      }
+    ],
+    "errors": []
+  },
+  "text": "Quest check 2026-12-02T04:13:56.210Z | flat screen | complete\nCode: FLAT A0.2 B0.1 C0.1 D0.1 E0.1 F0.1\nthree 0.187.0 (r187) | spark 2.4.0 | stage 3s, first 2s dropped | render scale n/a | maxStdDev 2.236\nUA: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36\nGPU: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)\nTarget 60.0 fps (assumed for a flat screen); slow = frame longer than 25.0 ms\nstage | splat count in file | drawn | fps | median ms | p95 | p99 | slow/frames | fov | px | ready s\nS1 kitchen 500k | 500,000 | 500,000 | 0.2 | 4441 | 4441 | 4441 | 1/1 | n/a | 320x180 | 0.39\nS2 kitchen 2m at splat count 1m | 2,000,000 | 682,832 | 0.1 | 13336 | 13336 | 13336 | 1/1 | n/a | 320x180 | 37.71\nS3 kitchen 2m full | 2,000,000 | 2,000,000 | 0.1 | 18760 | 18760 | 18760 | 1/1 | n/a | 320x180 | 64.1\nS4 kitchen 2m full + lit meshes | 2,000,000 | 2,000,000 | 0.1 | 18606 | 18606 | 18606 | 1/1 | n/a | 320x180 | 55.83\nS5 kitchen 2m + meshes, other foveation | 2,000,000 | 2,000,000 | 0.1 | 19850 | 19850 | 19850 | 1/1 | n/a | 320x180 | 18.78 | foveation does not apply on a flat screen\nS6 snow street | 981,908 | 776,456 | 0.1 | 17665 | 17665 | 17665 | 1/1 | n/a | 320x180 | 169.88 | splat count on screen had not settled after 169.9 s\nErrors: none",
+  "screenshots": [
+    "flat-real-files-shot-1.jpg",
+    "flat-real-files-shot-2.jpg",
+    "flat-real-files-shot-3.jpg",
+    "flat-real-files-shot-4.jpg",
+    "flat-real-files-results.jpg"
+  ]
+}

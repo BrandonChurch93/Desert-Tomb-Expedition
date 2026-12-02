@@ -1,0 +1,222 @@
+{
+  "tag": "vr-quick-foveation",
+  "url": "http://127.0.0.1:44065/headset/test/qc/?stage_seconds=3&stages=S1,S5&settle_seconds=60",
+  "thinnedFiles": true,
+  "code": "Q3 N A0.1 B-- C-- D-- E0.1 F--",
+  "button": "#enterVr",
+  "viewport": [
+    640,
+    320
+  ],
+  "iwerVersion": "2.9.2",
+  "emulatedUserAgent": "Mozilla/5.0 (X11; Linux x86_64; Quest 3) AppleWebKit/537.36 (KHTML, like Gecko) OculusBrowser/33.0.0.x.x.x Chrome/126.0.6478.122 VR Safari/537.36",
+  "wallSeconds": 155,
+  "checks": [
+    {
+      "name": "session started, stages ran, free look reached",
+      "ok": true,
+      "detail": "phase free"
+    },
+    {
+      "name": "session ended and the flat page is back",
+      "ok": true,
+      "detail": "Finished. The results are below."
+    },
+    {
+      "name": "short result code shown",
+      "ok": true,
+      "detail": "Q3 N A0.1 B-- C-- D-- E0.1 F--"
+    },
+    {
+      "name": "no console errors or warnings",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "VR run saved and complete, six stages, results table and text on the flat page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "every selected stage ran with at least one measured frame",
+      "ok": true,
+      "detail": "S1:1 S5:1"
+    },
+    {
+      "name": "frame rate request recorded",
+      "ok": true,
+      "detail": "before 90, after 90, supported 72,80,90,120, request ok"
+    },
+    {
+      "name": "two eyes and per-eye size recorded",
+      "ok": true,
+      "detail": "eye 320,320, framebuffer 640,320, XRWebGLLayer"
+    },
+    {
+      "name": "stages other than S5 at the default foveation (1), S5 at the other extreme (0)",
+      "ok": true,
+      "detail": "default 1, stages {\"S1\":1,\"S5\":0}"
+    }
+  ],
+  "consoleLogs": [],
+  "externalRequests": [
+    {
+      "url": "https://wlt-ai-cdn.art/example_exports/rustic_kitchen_with_natural_light/rustic_kitchen_with_natural_light_500k.spz",
+      "served": "small_kitchen_500k.spz (local copy)"
+    },
+    {
+      "url": "https://wlt-ai-cdn.art/example_exports/rustic_kitchen_with_natural_light/rustic_kitchen_with_natural_light_2m.spz",
+      "served": "small_kitchen_2m.spz (local copy)"
+    },
+    {
+      "url": "https://sparkjs.dev/assets/splats/snow-street.spz",
+      "served": "small_snow-street.spz (local copy)"
+    }
+  ],
+  "notOk": [],
+  "run": {
+    "startedIso": "2026-12-02T04:10:57.586Z",
+    "startedLocal": "12/2/2026, 4:10:57 AM",
+    "endedIso": "2026-12-02T04:11:38.889Z",
+    "mode": "vr",
+    "complete": true,
+    "options": {
+      "stageSeconds": 3,
+      "warmupSeconds": 2,
+      "fbScale": 1,
+      "maxStdDev": 2.236
+    },
+    "env": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64; Quest 3) AppleWebKit/537.36 (KHTML, like Gecko) OculusBrowser/33.0.0.x.x.x Chrome/126.0.6478.122 VR Safari/537.36",
+      "three": "0.187.0 (r187)",
+      "spark": "2.4.0",
+      "gl": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "xr": {
+      "defaultFoveation": 1,
+      "frameRateBefore": 90,
+      "supportedFrameRates": [
+        72,
+        80,
+        90,
+        120
+      ],
+      "targetFrameRateRequest": "ok",
+      "frameRateAfter": 90,
+      "layerType": "XRWebGLLayer",
+      "framebuffer": [
+        640,
+        320
+      ],
+      "eyes": 2,
+      "eye": [
+        320,
+        320
+      ],
+      "nativeScale": 1
+    },
+    "targetFps": 90,
+    "targetFpsSource": "reported by the session",
+    "assets": {
+      "kitchen500k": {
+        "ok": true,
+        "splats": 50000,
+        "loadSeconds": 0.3,
+        "lod": false
+      },
+      "kitchen2m": {
+        "ok": true,
+        "splats": 200000,
+        "loadSeconds": 1.4,
+        "lod": true
+      },
+      "snow": {
+        "ok": true,
+        "splats": 98190,
+        "loadSeconds": 0.6,
+        "lod": false
+      }
+    },
+    "stages": [
+      {
+        "id": "S1",
+        "label": "kitchen 500k",
+        "skipped": false,
+        "fileSplats": 50000,
+        "cap": null,
+        "meshes": false,
+        "drawnMin": 50000,
+        "drawnMax": 50000,
+        "drawnLast": 50000,
+        "foveation": 1,
+        "renderSize": [
+          320,
+          320
+        ],
+        "readySeconds": 0.69,
+        "frames": 1,
+        "measuredSeconds": 6.67,
+        "avgFps": 0.15,
+        "medianMs": 6668.1,
+        "p95Ms": 6668.1,
+        "p99Ms": 6668.1,
+        "maxMs": 6668.1,
+        "longFrames": 1
+      },
+      {
+        "id": "S2",
+        "label": "kitchen 2m at splat count 1m",
+        "skipped": true,
+        "reason": "not selected (stages option in the page address)"
+      },
+      {
+        "id": "S3",
+        "label": "kitchen 2m full",
+        "skipped": true,
+        "reason": "not selected (stages option in the page address)"
+      },
+      {
+        "id": "S4",
+        "label": "kitchen 2m full + lit meshes",
+        "skipped": true,
+        "reason": "not selected (stages option in the page address)"
+      },
+      {
+        "id": "S5",
+        "label": "kitchen 2m + meshes, foveation 0",
+        "skipped": false,
+        "fileSplats": 200000,
+        "cap": null,
+        "meshes": true,
+        "drawnMin": 200000,
+        "drawnMax": 200000,
+        "drawnLast": 200000,
+        "foveation": 0,
+        "renderSize": [
+          320,
+          320
+        ],
+        "readySeconds": 25.42,
+        "frames": 1,
+        "measuredSeconds": 8.5,
+        "avgFps": 0.12,
+        "medianMs": 8498.7,
+        "p95Ms": 8498.7,
+        "p99Ms": 8498.7,
+        "maxMs": 8498.7,
+        "longFrames": 1
+      },
+      {
+        "id": "S6",
+        "label": "snow street",
+        "skipped": true,
+        "reason": "not selected (stages option in the page address)"
+      }
+    ],
+    "errors": []
+  },
+  "text": "Quest check 2026-12-02T04:10:57.586Z | VR | complete\nCode: Q3 N A0.1 B-- C-- D-- E0.1 F--\nthree 0.187.0 (r187) | spark 2.4.0 | stage 3s, first 2s dropped | render scale 1 | maxStdDev 2.236\nUA: Mozilla/5.0 (X11; Linux x86_64; Quest 3) AppleWebKit/537.36 (KHTML, like Gecko) OculusBrowser/33.0.0.x.x.x Chrome/126.0.6478.122 VR Safari/537.36\nGPU: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)\nXR: headset frame rate 90 -> 90 (ask 90: ok); supported 72,80,90,120\nXR: per eye 320x320 px; framebuffer 640x320 (XRWebGLLayer); default foveation 1; native scale 1\nTarget 90.0 fps (reported by the session); slow = frame longer than 16.7 ms\nstage | splat count in file | drawn | fps | median ms | p95 | p99 | slow/frames | fov | px | ready s\nS1 kitchen 500k | 50,000 | 50,000 | 0.1 | 6668 | 6668 | 6668 | 1/1 | 1 | 320x320 | 0.69\nS2 kitchen 2m at splat count 1m | SKIPPED: not selected (stages option in the page address)\nS3 kitchen 2m full | SKIPPED: not selected (stages option in the page address)\nS4 kitchen 2m full + lit meshes | SKIPPED: not selected (stages option in the page address)\nS5 kitchen 2m + meshes, foveation 0 | 200,000 | 200,000 | 0.1 | 8499 | 8499 | 8499 | 1/1 | 0 | 320x320 | 25.42\nS6 snow street | SKIPPED: not selected (stages option in the page address)\nErrors: none",
+  "screenshots": [
+    "vr-quick-foveation-shot-1-both-eyes.jpg"
+  ]
+}

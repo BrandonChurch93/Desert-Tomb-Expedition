@@ -1,0 +1,14 @@
+stats tests passed
+
+Quest check 2026-01-01T00:00:00.000Z | VR | complete
+Code: VR N A72 B--
+three 0.187.0 | spark 2.4.0 | stage 12s, first 2s dropped | render scale 1 | maxStdDev 2.236
+UA: UA
+GPU: GPU
+XR: headset frame rate 72 -> 90 (ask 90: ok); supported 72,90
+XR: per eye 1680x1760 px; framebuffer 3360x1760 (XRProjectionLayer); default foveation 1; native scale 1.2
+Target 90.0 fps (reported by the session); slow = frame longer than 16.7 ms
+stage | splat count in file | drawn | fps | median ms | p95 | p99 | slow/frames | fov | px | ready s
+S1 kitchen 500k | 500,000 | 500,000 | 71.9 | 13.9 | 14.2 | 27.7 | 3/719 | 1 | 1680x1760 | ?
+S6 snow street | SKIPPED: file did not load (404)
+Errors: none

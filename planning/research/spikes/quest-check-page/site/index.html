@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Quest check: Spark splats in VR</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three.module.js",
+      "three/addons/": "./vendor/addons/",
+      "@sparkjsdev/spark": "./vendor/spark.module.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <main id="page">
+    <h1>Quest check: Spark splats in VR</h1>
+    <p class="lead">This page measures how fast the Quest browser draws Gaussian splat rooms in VR, and lets you judge how sharp they look. It takes about three minutes. It is a test page only.</p>
+
+    <section aria-labelledby="how">
+      <h2 id="how">What to do</h2>
+      <ol>
+        <li>Wait until the three files below say "ready".</li>
+        <li>Press "Enter VR". Stand still and look around slowly. Six stages run by themselves, 12 seconds each. A panel in front of you shows the stage, the seconds left and the frames per second.</li>
+        <li>After the stages you can walk around the kitchen. Left stick walks. Right stick turns. Button A changes the splat count. Button B hides the panel. Walk up to a wall and a shelf and decide: sharp or soft?</li>
+        <li>Press both triggers together (or use the headset menu) to leave VR. The results appear below. Read out the short result code, or press "Copy results" and paste the text into the chat.</li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="files">
+      <h2 id="files">Files</h2>
+      <ul id="assets" class="assets"></ul>
+    </section>
+
+    <section aria-labelledby="start">
+      <h2 id="start">Start</h2>
+      <p id="xrStatus" class="status" role="status">Checking for WebXR.</p>
+      <div class="buttons">
+        <button id="enterVr" class="primary" disabled>Enter VR</button>
+        <button id="enterVrHalf" disabled>Enter VR at half resolution</button>
+        <button id="runFlat">Run on this screen</button>
+      </div>
+      <p class="hint">"Enter VR" draws at the headset's normal resolution. "Half resolution" uses render scale 0.5, which is the default of Spark's own VR helper. Run the first one. Run the second one too if you have another two minutes.</p>
+      <p id="runStatus" class="status" role="status"></p>
+    </section>
+
+    <section aria-labelledby="res">
+      <h2 id="res">Results</h2>
+      <div id="results"><p class="hint">No results yet.</p></div>
+      <div class="buttons">
+        <button id="clearResults" hidden>Clear results</button>
+      </div>
+    </section>
+
+    <footer>
+      <p>Test page. Nothing is stored on this device and nothing is sent anywhere. The splat sample files are loaded from their public addresses and their reuse licence has not been checked. Libraries: three.js and Spark, both MIT licensed (see the vendor folder).</p>
+    </footer>
+  </main>
+
+  <div id="stage" hidden>
+    <button id="stopFlat">Stop</button>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+  <script>
+    // Plain fallback: if the module code above could not load (very old browser, or a preview frame that blocks it), say so.
+    setTimeout(function () {
+      if (window.questCheck) return;
+      var p = document.getElementById("xrStatus");
+      p.className = "status bad";
+      p.textContent = "The page code did not load in this view. Open the page address directly in the Quest browser or in a current desktop browser.";
+      document.getElementById("runFlat").disabled = true;
+    }, 6000);
+  </script>
+</body>
+</html>

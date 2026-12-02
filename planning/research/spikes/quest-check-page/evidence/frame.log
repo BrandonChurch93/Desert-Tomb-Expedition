@@ -1,0 +1,8 @@
+PASS  sandboxed frame has an opaque origin  (null)
+PASS  sandboxed frame: plain message that VR is not available, Enter VR off  (VR is not available in this view. Open the page address directly in the Quest browser. You can still use "Run on this screen". (Reason: the page is not on a secure https address.))
+PASS  sandboxed frame: flat run completes, stages S1 to S5 run  (FLAT A0.4 B0.1 C0.3 D0.3 E0.1 F--)
+PASS  a file that fails to load (snow street, made to fail with ?break=snow) gives a skipped stage with the reason  (S6: file did not load (Failed to fetch "https://sparkjs.dev/assets/splats/snow-street.spz.missing": 404 ))
+PASS  sandboxed frame: copy either works or leaves the text selected  (Copied. (selected 1388 of 1388))
+PASS  sandboxed frame: no console errors apart from the file made to fail
+PASS  sandboxed frame on a server WITHOUT cross-origin headers: module code is blocked, the page says so plainly  (The page code did not load in this view. Open the page address directly in the Quest browser or in a current desktop browser.)
+ALL CHECKS PASSED

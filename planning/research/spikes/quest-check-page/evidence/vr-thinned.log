@@ -1,0 +1,41 @@
+open http://127.0.0.1:34509/headset/test/qc/?stage_seconds=3&settle_seconds=60
+2s files ready, WebXR status: WebXR immersive VR is available.
+69s stage S1 shot
+203s stage S3 shot
+PASS  session started, stages ran, free look reached  (phase free)
+288s free look {"cap":"full","drawn":200000,"rig":{"x":0,"y":0,"z":0,"yaw":0},"panel":true,"presenting":"free"}
+PASS  free look starts at the full splat count  (cap full, drawing 200000)
+PASS  button A changes the cap to 500k and fewer splats are drawn  (cap 500k, drawing 166811)
+PASS  button B hides the panel
+PASS  button B shows the panel again
+PASS  left stick forward walks forward (towards -z)  (z 0.00 -> -0.61)
+PASS  right stick held right gives exactly one 30 degree turn to the right  (turned -30.00 degrees)
+767s session ended
+PASS  session ended and the flat page is back  (Finished. The results are below.)
+PASS  short result code shown  (Q3 N A0.2 B0.1 C0.1 D0.1 E0.1 F0.1)
+PASS  no console errors or warnings
+PASS  VR run saved and complete, six stages, results table and text on the flat page
+PASS  every stage ran with at least one measured frame  (S1:1 S2:1 S3:1 S4:1 S5:1 S6:1)
+PASS  frame rate request recorded  (before 90, after 90, supported 72,80,90,120, request ok)
+PASS  two eyes and per-eye size recorded  (eye 320,320, framebuffer 640,320, XRWebGLLayer)
+PASS  S1 to S4 and S6 at the default foveation, S5 at 1  (default 1, stages {"S1":1,"S2":1,"S3":1,"S4":1,"S5":1,"S6":1})
+PASS  thinned files: S2 draws the level-of-detail set, S3 draws every splat in the file  (S2 166811-166811, S3 200000-200000)
+
+Quest check 2026-12-02T03:53:52.240Z | VR | complete
+Code: Q3 N A0.2 B0.1 C0.1 D0.1 E0.1 F0.1
+three 0.187.0 (r187) | spark 2.4.0 | stage 3s, first 2s dropped | render scale 1 | maxStdDev 2.236
+UA: Mozilla/5.0 (X11; Linux x86_64; Quest 3) AppleWebKit/537.36 (KHTML, like Gecko) OculusBrowser/33.0.0.x.x.x Chrome/126.0.6478.122 VR Safari/537.36
+GPU: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
+XR: headset frame rate 90 -> 90 (ask 90: ok); supported 72,80,90,120
+XR: per eye 320x320 px; framebuffer 640x320 (XRWebGLLayer); default foveation 1; native scale 1
+Target 90.0 fps (reported by the session); slow = frame longer than 16.7 ms
+stage | splat count in file | drawn | fps | median ms | p95 | p99 | slow/frames | fov | px | ready s
+S1 kitchen 500k | 50,000 | 50,000 | 0.2 | 5534 | 5534 | 5534 | 1/1 | 1 | 320x320 | 0.58
+S2 kitchen 2m at splat count 1m | 200,000 | 166,811 | 0.1 | 8302 | 8302 | 8302 | 1/1 | 1 | 320x320 | 61.18 | splat count on screen had not settled after 61.2 s
+S3 kitchen 2m full | 200,000 | 200,000 | 0.1 | 8339 | 8339 | 8339 | 1/1 | 1 | 320x320 | 27.45
+S4 kitchen 2m full + lit meshes | 200,000 | 200,000 | 0.1 | 7782 | 7782 | 7782 | 1/1 | 1 | 320x320 | 9.4
+S5 kitchen 2m + meshes, foveation 1 | 200,000 | 200,000 | 0.1 | 7896 | 7896 | 7896 | 1/1 | 1 | 320x320 | 9.13
+S6 snow street | 98,190 | 77,646 | 0.1 | 7556 | 7556 | 7556 | 1/1 | 1 | 320x320 | 55.83
+Errors: none
+
+ALL CHECKS PASSED in 767s
