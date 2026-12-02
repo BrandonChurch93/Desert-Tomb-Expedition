@@ -65,3 +65,13 @@ Art picks (his eye is final), anything big for the application (story, rooms, cr
 - Dropped from my earlier draft: a film title hit (music's job, and music is his). Added: pushing through hanging roots (Swamp), set-back by falling from the bridge (Desert).
 - Plan question logged for later, not raised with Brandon yet: the Swamp lantern rides on the belt, which is under water in the waist-deep crossing and flooded room. The plan needs a place for it (held up, or a chest clip).
 - Scene Round 3 delivered by both leads (Swamp 7:35 PM, Desert 7:32 PM). To review and share with Brandon next.
+
+## 7:49 PM MT Dec 1 - Scene Round 3 reviewed, shared, ruled
+- Viewed every SR3 picture and sheet (both projects) at full size. Shared with Brandon at about 7:49 PM MT in two messages (Swamp 9 files, Desert 10 files).
+- Swamp rulings (sent 7:47 PM MT): 14 accepted as it stands (three levels still show; timing in the build, not look); 13 take 2 and 09 composite accepted; idol anchor take 4 and 12b take 3 accepted by me as drafts, no more idol takes until Brandon answers; one fix on 12 Heart, cap 2 edit calls (gripping root must read as wood, idol stone the darker mottled green of the anchor).
+- Desert rulings (sent 7:47 PM MT): strength A for 08 and 09 confirmed; strength B for 12 confirmed; 06 take 3 and 03 take 3 accepted; one fix on 08, cap 2 edit calls (call 1 empties the aisle; call 2 adds a small hint of tail and claw behind the last plinth).
+- Layout misses logged for the plan stage, not look matters: Desert 06 shaft not black, far doorway drawn as a closed gold door, chains cross; Desert 03 slope does not read, slab stands too high, three wall torches; Swamp 14 temple shows three levels; Swamp 13 water does not race over the floor.
+- Observation for the plan: Desert 08, 09, 12 are brighter and more saturated than the other ten pictures. It is the look Brandon picked for the gallery. The plan treats the gallery as the showpiece room with its own light level.
+- Next stage for both chats (my call, routine): World Inventory, a list of everything in the pictures that has to be made (md and json in planning/), 60 minutes. No building, no plan. Closing phrase: "World Inventory delivered to the manager."
+- OPEN WITH BRANDON: (1) the idol's form (curled jade figure, face hidden; my recommendation approve); (2) ElevenLabs cap per project (my recommendation 15,000 each); (3) Sound Effects v3 after a blind test, yes or no; (4) player breath and effort sounds (default none); (5) anything missing from the sound lists.
+- My own next work: research on how the worlds can be made to match the pictures (routes, tools, limits), saved to both repos, then route tests for the chats. Not the master plan.
