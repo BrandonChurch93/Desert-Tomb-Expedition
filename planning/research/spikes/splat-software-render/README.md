@@ -2,7 +2,7 @@
 
 Measures whether a Gaussian-splat scene can be drawn one exact frame at a time in headless Chromium with software WebGL (SwiftShader), and how long a frame takes.
 
-Results are in RESULTS.md. Raw numbers are in out/*.json. Pictures are in out/*.jpg.
+Results are in RESULTS.md. Raw numbers are in out/*.json. Pictures are in out/*.jpg. Pictures of this test that show a vendor's sample splat are not in the public repo: NOT-IN-REPO.md names each one and says what it showed.
 
 ## Files
 

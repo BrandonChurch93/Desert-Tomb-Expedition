@@ -1,6 +1,6 @@
 # torch-on-splats spike
 
-Question: can a carried light be made to look real on a Gaussian-splat room? Results are in RESULTS.md. Stills are in out/.
+Question: can a carried light be made to look real on a Gaussian-splat room? Results are in RESULTS.md. Stills are in out/. Pictures of this test that show a vendor's sample splat are not in the public repo: NOT-IN-REPO.md names each one and says what it showed.
 
 ## Files
 

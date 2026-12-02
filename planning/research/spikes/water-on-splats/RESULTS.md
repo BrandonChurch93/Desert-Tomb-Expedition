@@ -18,6 +18,7 @@ Labels: MEASURED = I ran it and the file exists. STATED = a source says so (URL 
 - MEASURED: sample kitchen, 500,000 and 2,000,000 splats. Licence UNCHECKED, test material only.
 - UNKNOWN: the true scale of the sample. I assumed 1 scene unit = 1.35 m from the worktop height (0.66 units, taken as 0.9 m). The 0.35 m and 1.0 m water levels depend on that assumption.
 - MEASURED: times are single frames (not medians), taken while another agent was also rendering on this machine (load average about 2.3 to 2.7). Treat them as plus or minus 20 percent.
+- Pictures of this test that show a vendor's sample splat are not in the public repo: NOT-IN-REPO.md names each one and says what it showed.
 - MEASURED: I looked at every still in `out/` and `out2m/` and at the sheet. My viewer shows 1920x1080 images scaled to about 1430 wide, so I also checked true-pixel crops of stills 1, 4 and 5a (in `dev/`). The other stills were judged at the scaled size only.
 - MEASURED: `gl.finish()` does not wait on SwiftShader, so each pass ends with a 1-pixel read-back to make the per-pass times honest.
 

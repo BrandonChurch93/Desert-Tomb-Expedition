@@ -248,3 +248,4 @@ Both project repos, under planning/research/:
 - past_builds_evidence.md: what your earlier builds measured.
 - prior_webxr_builds.md: Metal Cabin, Dusk Range and VR Poker, read for what carries over. (Dec 2)
 - spikes/: the test code and results. Ten folders: splat-software-render, torch-on-splats, hero-mesh-test, quest-check-page, atlas-runner, water-on-splats, breaking-splat-rooms, creature-motion, spark-on-iwsdk and world-layout. (Dec 2)
+- Pictures made from a vendor's sample room are not in the public repos. No licence is stated for the sample, so those pictures are kept on the manager's machine, and each test folder has a file NOT-IN-REPO.md that names every one and says what it showed. The numbers, the code and the results are in the repos. (Dec 2)

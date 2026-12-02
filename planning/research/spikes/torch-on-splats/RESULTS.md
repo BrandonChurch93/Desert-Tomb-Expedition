@@ -22,7 +22,7 @@ Labels: MEASURED = I ran it here, command given. STATED = from documentation or 
 - Software: @sparkjsdev/spark 2.4.0, three 0.186.0, spark-shadow 0.1.0, Playwright 1.65.2 driving headless Chromium with SwiftShader. MEASURED: `npm ls` in this folder.
 - three was moved from 0.187.0 to 0.186.0 because spark-shadow 0.1.0 declares `three >=0.180.0 <0.187.0`. MEASURED: node_modules/spark-shadow/package.json.
 - All stills: 1920x1080, JPEG quality 92. MEASURED: `node torch.mjs` (log in out/run.log, numbers in out/results.json).
-- Pictures: out/contact_sheet.jpg, and one file per still in out/.
+- Pictures: out/contact_sheet.jpg, and one file per still in out/. Pictures of this test that show a vendor's sample splat are not in the public repo: NOT-IN-REPO.md names each one and says what it showed.
 
 ## Mechanism used for B and C
 

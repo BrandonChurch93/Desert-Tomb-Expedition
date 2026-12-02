@@ -141,7 +141,7 @@ One machine, 3840x2160, one frame at a time, numbers from the timing table. Rend
 
 ## Pictures
 
-In out/, JPEG, 1600 pixels wide.
+In out/, JPEG, 1600 pixels wide. Pictures of this test that show a vendor's sample splat are not in the public repo: NOT-IN-REPO.md names each one and says what it showed. Of the files below only kitchen_2m_1920x1080_boxonly.jpg is in the repo.
 
 - kitchen_2m_1920x1080_pageA.jpg and kitchen_2m_1920x1080_pageB.jpg: the same frame from two fresh browsers.
 - kitchen_2m_1920x1080_pageA_again.jpg: same page, second draw.

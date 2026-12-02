@@ -15,7 +15,7 @@ A throwaway test page. It measures the frame rate of Gaussian splat scenes drawn
 | `site/` | The static site. Entry `index.html`. Text files only, relative paths only, no backend, no analytics, nothing stored on the device. |
 | `site/vendor/` | three.js 0.187.0 and Spark 2.4.0 module builds, with their licence texts. |
 | `tests/` | Test scripts (Playwright, headless Chromium with SwiftShader, IWER Quest 3 emulation). |
-| `evidence/` | Logs, JSON reports and JPEG screenshots (quality 92) from the tests. |
+| `evidence/` | Logs, JSON reports and JPEG screenshots (quality 92) from the tests. The screenshots that show a sample splat are not in the public repo: `NOT-IN-REPO.md` names each one and says what it showed. |
 
 ## How to run
 

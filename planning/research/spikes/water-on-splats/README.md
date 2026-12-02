@@ -31,7 +31,7 @@ Each run opens ONE headless Chromium (SwiftShader software renderer), draws the 
 - `lib.mjs`: static server and browser launch, copied from `../torch-on-splats/lib.mjs`.
 - `node_modules`: symlink to `../splat-software-render/node_modules` (three 0.187.0, @sparkjsdev/spark 2.4.0, playwright, sharp).
 - `splats`: symlink to `../torch-on-splats/splats` (kitchen_500k.spz, kitchen_2m.spz).
-- `out/`: final stills 1920x1080, contact sheet, `results.json`.
+- `out/`: final stills 1920x1080, contact sheet, `results.json`. Pictures of this test that show a vendor's sample splat are not in the public repo: NOT-IN-REPO.md names each one and says what it showed.
 - `out2m/`: two frames on the 2,000,000-splat file and their `results.json`.
 - `dev/`: 960x540 drafts and scratch crops. Not deliverables.
 - `run.log`, `run2m.log`: console output of the final runs.
