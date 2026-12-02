@@ -1,0 +1,131 @@
+{
+ "phrases": {
+  "AGENTS.md": {
+   "a_deliv2": "- Deliverable 2. The film's public review page",
+   "a_deliv4": "- Deliverable 4. The world at its live address",
+   "a_floor1": "- The whole adventure walkable at the live address, opened signed out",
+   "a_floor2": "- The final mix; the With Prompt and Without Prompt cuts",
+   "a_review": "- Review page: there are two.",
+   "a_pkg": "- The portfolio package goes to the chat",
+   "a_packs": "- The packs (the manager's call",
+   "a_retry": "- A failing tool call gets",
+   "a_fetch": "- Fetch and merge at the start of every phase",
+   "a_opener": "- The opener check of this kit",
+   "a_stop5": "5. `BUILD COMPLETE`. A task that starts",
+   "a_soundfiles": "- Sound files (the manager's call, Dec 2, 2026, until Brandon has answered",
+   "a_copies": "Phase 0 copies `studio-workflow`'s `HOUSE-RULES.md` and `shared/` into `kit/shared/`",
+   "a_reads": "- At the start of every task and after every compaction, read from disk:"
+  },
+  "config/showcase.json": {
+   "c_while": "    \"whileBuilding\"",
+   "c_after": "    \"after\": \"Vercel\"",
+   "c_note": "    \"note\": \"While the build runs the live address",
+   "c_shared": "    \"sharedRulesNote\"",
+   "c_stop3shows": "        \"shows\": \"the whole-film preview; the live address"
+  },
+  "kit/01-BRIEF.md": {
+   "b_2": "2. The film's public review page",
+   "b_4": "4. The world at its live address",
+   "b_btn": "- Two buttons."
+  },
+  "kit/05-ARCHITECTURE.md": {
+   "h_head": "## Hosting and the live address",
+   "h_while": "- While the build runs: the build chat's own app hosting",
+   "h_after": "- Afterwards: Vercel.",
+   "h_vjson": "- `vercel.json` names the build command",
+   "h_xr": "- A headset can enter the world only",
+   "h_pub": "- The public review page is for the film.",
+   "h_live": "- On the portfolio the Live link goes",
+   "h_hostcheck": "| `hostcheck` |",
+   "h_build": "- `npm run build` on a clean clone",
+   "h_limits": "- Limits: `budgets.site`.",
+   "h_shared": "kit/shared/            house rules and shared files",
+   "h_sound": "- `sound` never makes a call that is not in the ledger's plan"
+  },
+  "kit/06-ASSETS.md": {
+   "s_hosts": "- The two hosts,",
+   "s_table": "| What the world loads (`public/`)"
+  },
+  "kit/07-QUALITY-BAR.md": {
+   "q_publish": "- From Phase 2 on, after every publish",
+   "q_fresh": "- Use, at Phase 6: a fresh agent"
+  },
+  "kit/08-BUILD-ORDER.md": {
+   "o_gate": "- Publish or push: done",
+   "o_opener": "1. Check the opener and switch",
+   "o_deploy": "10. Deploy. Create `README.md`",
+   "o_walk": "2. The whole walk on grey stand-ins",
+   "o_recv2": "Brandon receives: the whole walk on grey stand-ins",
+   "o_done2": "Done when: build, tests, `determinism` and `hostcheck` green",
+   "o_world6": "1. The world: the whole adventure from the first area",
+   "o_recv6": "Brandon receives, as Review stop 3",
+   "o_stop3": "3. Stop 3, Phase 6.",
+   "o_s4": "4. While the final film renders, make the public review page",
+   "o_s5": "5. Deploy, run the deploy check",
+   "o_s6": "6. Finish `README.md`",
+   "o_s8": "8. Send the portfolio package",
+   "o_s9": "9. Only on Brandon's approval of Review stop 3",
+   "o_recv7": "Brandon receives: the two final cuts",
+   "o_done7": "Done when: each unit's final number",
+   "o_links": "- Repo and links:",
+   "o_shared": "2. Copy `HOUSE-RULES.md`, `PERPLEXITY-FACTS.md`",
+   "o_done0": "Done when: the start check logged",
+   "o_done6": "Done when: tests, `determinism`, `hostcheck` and the parts check green;",
+   "o_reviewblock": "kit/shared/closing-blocks.md, REVIEW. Pictures and files:"
+  },
+  "kit/09-QA-GAUNTLET.md": {
+   "g_browser": "| A desktop browser in the workspace |",
+   "g_each": "Each row is run at the live address",
+   "g_row1": "| 1 | Open the live address signed out",
+   "g_xr": "The page permission for a headset",
+   "g_pub": "- The public review page was made new",
+   "g_live": "- On the portfolio the Live link goes",
+   "g_deploy": "- The deploy check of",
+   "g_signed": "- The live address opened signed out in a fresh browser",
+   "g_readme": "- `README.md`: the name",
+   "g_visitor": "Build from a clean clone and run the planned checks. If hosted, open the deployed product",
+   "g_soundfiles": "- Every kept sound file is in the private sound repo"
+  },
+  "kit/10-KICKOFF.md": {
+   "k_5": "5. The ElevenLabs budget has two steps",
+   "k_row": "| ElevenLabs budget |",
+   "k_change": "You may change a line before you paste.",
+   "k_pkg": "- Portfolio package: it goes",
+   "k_host": "- Hosting on your own account:",
+   "k_pub": "- Publishing. The build makes",
+   "k_open": "BUILD MODE",
+   "k_notes": "Notes: This chat builds the showcase version only"
+  },
+  "kit/12-SOUND.md": {
+   "n_each": "- After each cue the ledger row",
+   "n_packs": "- The live world loads packs",
+   "n_silent": "- A deploy made from the public repo alone",
+   "n_head": "## 10. Where the sound files live",
+   "n_ledger": "- The ledger row is written before the next call."
+  },
+  "kit/PROGRESS.md": {
+   "p_hold": "- Opener hold:",
+   "p_live": "- Live address:",
+   "p_review": "- Review page:",
+   "p_shared": "- Shared rules:",
+   "p_calls": "## Calls by the manager",
+   "p_opener": "none. Phase 0 records here, word for word, the opener",
+   "p_openercall": "- Dec 2, 2026, 1:59 PM MT (the manager's call): the opener check.",
+   "p_again": "- Phase 0 copies `kit/shared/` again and records the commit under Status.",
+   "p_soundcall": "- Dec 2, 2026, 1:59 PM MT (the manager's call): where the sound files live, until Brandon"
+  },
+  "kit/00-README.md": {
+   "r_shared": "3. `kit/shared/`:",
+   "r_wins": "## Which file wins"
+  },
+  "README.md": {
+   "root_paste": "The opener names what was settled"
+  },
+  "kit/shared/HOUSE-RULES.md": {
+   "hr_given": "Every film has a public review page.",
+   "hr_new": "The public review page is made new at the end of the project",
+   "hr_deploy": "Deploy check: build with the Vercel ignore file applied",
+   "hr_pkg": "A finished build sends its portfolio package"
+  }
+ }
+}

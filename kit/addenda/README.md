@@ -13,4 +13,6 @@ A call by the manager on how the build is done counts as an addendum from the mo
 
 Once a build has started, two more changes come as addenda, each with Brandon's words and their time: a pending picture's entry moving from `keysPending` to `keys`, and a change to `messages.look`. Before the build started the manager made such changes by an edit to the config: on Dec 2, 2026 every entry of `keysPending` moved to `keys` (`keysPendingWords`), and `keysPending` is empty now. `film.promptText` is not one of these: when Brandon gives the prompt text in the build chat the Builder writes it into the config word for word, logs it under "Notes from Brandon" and names it in one `FOR THE MANAGER:` line (`kit/08-BUILD-ORDER.md`, Phase 1 · The adventure on paper and the rough cut).
 
-None yet.
+In force:
+
+- `001-hosting-pushes-opener.md`, from the manager, Dec 2, 2026, before the build started: where things are hosted (Brandon's words of that day, written in Partner's chat), a failed push, an edited opener, the first cap, and the copy of the shared rules.

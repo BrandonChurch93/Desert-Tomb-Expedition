@@ -143,10 +143,10 @@ else:
     chunks = [c.split('\n', 1)[1] if '\n' in c else '' for c in raw.split('\n## chunk ')[1:]]
     # the last chunk runs on into the sections of Dec 2: cut it there
     chunks = [c.split('\n## ')[0] for c in chunks]
-    # his two messages of Dec 2, 2026: the body of each section headed with the day and "written to the manager chat", up to the manager's own sub-sections
+    # his messages of Dec 2, 2026: the body of each section headed with the day and "written to the manager chat" or "written to the Partner chat", up to the manager's own sub-sections
     for sec in raw.split('\n## Dec 2, 2026')[1:]:
         head, _, body = sec.partition('\n')
-        if 'written to the manager chat' in head: chunks.append(body.split('\n### ')[0].split('\n## ')[0])
+        if 'written to the manager chat' in head or 'written to the Partner chat' in head: chunks.append(body.split('\n### ')[0].split('\n## ')[0])
     N = 6
     # names are not talk: the repos' addresses and the two projects' names stand in his messages and in the kits alike
     NAMES = re.compile(r'https://github\.com/\S+|Swamp Temple Expedition|Desert Tomb Expedition')
