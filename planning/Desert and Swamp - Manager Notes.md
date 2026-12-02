@@ -126,10 +126,16 @@ Art picks (his eye is final), anything big for the application (story, rooms, cr
 - Queued for when the machine has a free renderer: a test of breaking a splat room (falling blocks, a collapsing ceiling) for the two escape scenes. Not started; three software renderers at once would starve each other on 4 cores.
 - Recorded the three blocked turns with the platform's internal diagnostics (session and task ids of both chats, the notice text, what the step was doing). Cause still UNKNOWN.
 
-## 9:55 PM MT Dec 1 - Atlas runner finished and checked
+## 9:49 PM MT Dec 1 - Atlas runner finished and checked
 - The tool for the first Atlas room test is in spikes/atlas-runner (finished by its builder 9:46 PM). No key existed, no paid call was made.
 - My checks (MEASURED): 14 camera unit tests pass; the whole chain runs against a made-up local stand-in with exit 0; a draft request is refused without the explicit switch; a $5 refined run is refused without the amount confirmed; a second $5 run is refused by the $10 cap. I added one guard: a plain message if the saved request formats are missing.
 - Kept out of the public repos: World Labs' documentation pages and request formats (re-fetched by one free command), sample splat files, full-size renders. Listed in NOT-IN-REPO.md.
 - Estimated cost of the first room test with one draft and one refined splat: about $6.30 (estimates from the documents and one outside article; real prices UNKNOWN until an account exists).
 - UNKNOWN until the first real call: whether the $0.50 draft switch is accepted; real prices other than splats; scene units against metres; whether Atlas splats need the 180 degree turn the sample needed.
 - Not built: the boxes-first variant (RT2). Needs an upload command and a depth render of the blockout. To be done after RT1 shows the service's real answers.
+
+## 9:52 PM MT Dec 1 - Two more tests started while both chats wait for Brandon
+- Breaking a splat room (spikes/breaking-splat-rooms): a piece of the room falling as a rigid body, what the hole shows, breaking into blocks, mesh debris, cracks, dust and sand ordering. For the two escape scenes. Sample kitchen, software rendering, no paid service. Due about 11:20 PM.
+- Creature motion by code (spikes/creature-motion): stand-in scorpion and spider made of simple shapes, legs solved by code, scripted performances (walk, threat, strike, hit, retreat from fire or light, death), clips at 1280x720 and measurements of foot slide. This is RT9. No downloaded models or animation. Due about 11:35 PM.
+- The water test keeps processor priority until 10:55 PM.
+- Not started on purpose: the World Layout step (stopped in both chats; waits for Brandon's own message there).
