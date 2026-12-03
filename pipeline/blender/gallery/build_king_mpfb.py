@@ -121,23 +121,28 @@ def _apply_mpfb_targets(basemesh):
     from bl_ext.user_default.mpfb.services.locationservice import LocationService
     from bl_ext.user_default.mpfb.services.targetservice import TargetService
 
-    # Regal athletic young-prime male with Nile-valley / Mediterranean proportions
-    # Keep height=0.50 so MPFB's game_engine rig aligns 1:1 with the mesh; uniform scale to H=3.50m is applied after posing.
+    # Stocky, broad-shouldered royal statue build (matching T-D code-measured proportions)
+    # Keep height=0.50 so MPFB's game_engine rig aligns 1:1 with the mesh; scaling to H is applied after posing.
     HumanObjectProperties.set_value("gender", 1.0, entity_reference=basemesh)
     HumanObjectProperties.set_value("age", 0.44, entity_reference=basemesh)
-    HumanObjectProperties.set_value("muscle", 0.78, entity_reference=basemesh)
-    HumanObjectProperties.set_value("weight", 0.50, entity_reference=basemesh)
-    HumanObjectProperties.set_value("proportions", 0.58, entity_reference=basemesh)
+    HumanObjectProperties.set_value("muscle", 0.85, entity_reference=basemesh)
+    HumanObjectProperties.set_value("weight", 0.64, entity_reference=basemesh)
+    HumanObjectProperties.set_value("proportions", 0.28, entity_reference=basemesh)
     HumanObjectProperties.set_value("height", 0.50, entity_reference=basemesh)
     HumanObjectProperties.set_value("african", 0.52, entity_reference=basemesh)
     HumanObjectProperties.set_value("caucasian", 0.43, entity_reference=basemesh)
     HumanObjectProperties.set_value("asian", 0.05, entity_reference=basemesh)
     TargetService.reapply_macro_details(basemesh)
 
-    # Sculpted regal facial proportions by numbers (calm serene gaze, strong straight nose, full balanced lips)
+    # Sculpted regal proportions by numbers (large heroic head, broad shoulders, stocky statue torso)
     targets_dir = LocationService.get_mpfb_data("targets")
     face_targets = [
         ("head/head-oval.target.gz", 0.35),
+        ("head/head-scale-horiz-incr.target.gz", 0.45),
+        ("head/head-scale-vert-incr.target.gz", 0.40),
+        ("head/head-scale-depth-incr.target.gz", 0.40),
+        ("torso/torso-scale-horiz-incr.target.gz", 0.45),
+        ("torso/torso-scale-depth-incr.target.gz", 0.35),
         ("forehead/forehead-scale-vert-decr.target.gz", 0.25),
         ("eyebrows/eyebrows-trans-forward.target.gz", 0.30),
         ("cheek/l-cheek-bones-incr.target.gz", 0.42),
@@ -169,6 +174,14 @@ def _apply_mpfb_targets(basemesh):
 def _pose_king_crossed_arms(rig):
     """Pose MPFB game_engine rig into T-D King 1's regal crossed-arms sceptre grip."""
     # Note: MPFB human stands facing -Y, +Z up, +X is character's left (_l), -X is character's right (_r).
+    # 0. Bring legs & feet cleanly TOGETHER, parallel and side-by-side (matches T-D statue stance)
+    for side, sgn in (("l", 1.0), ("r", -1.0)):
+        if f"thigh_{side}" in rig.pose.bones and f"calf_{side}" in rig.pose.bones:
+            _rotate_pose_bone_world(rig, f"thigh_{side}", Quaternion((0.0, 1.0, 0.0), math.radians(-sgn * 5.0)))
+            _rotate_pose_bone_world(rig, f"calf_{side}", Quaternion((0.0, 1.0, 0.0), math.radians(sgn * 4.5)))
+        if f"foot_{side}" in rig.pose.bones:
+            _rotate_pose_bone_world(rig, f"foot_{side}", Quaternion((0.0, 0.0, 1.0), math.radians(-sgn * 5.0)))
+
     # 1. Bring both upper arms down along the ribcage with elbows slightly forward & high so forearms cross over the chest
     _aim_pose_bone_to_point(rig, "upperarm_l", (+0.185, -0.075, +0.305))
     _aim_pose_bone_to_point(rig, "upperarm_r", (-0.185, -0.075, +0.305))
@@ -299,11 +312,13 @@ def build_king_left1_mpfb(area, col_low, col_high):
     target_body_h = 0.855 * H
     scale_f = target_body_h / body_h_native
 
-    # Transform matrix: shift feet to z=0, uniform scale, rotate +90 deg around Z so king faces +X into aisle
+    # Transform matrix: shift feet to z=0, stocky statue proportions (broader shoulders/torso & larger head matching T-D),
+    # rotate +90 deg around Z so king faces +X into aisle
     rot_z90 = Matrix.Rotation(math.radians(90.0), 4, "Z")
 
     def to_king_local(pt):
-        p = Vector((pt.x, pt.y, pt.z - z_min)) * scale_f
+        # Stocky statue horizontal fullness (1.12x width, 1.08x depth) matching T-D code-measured silhouette
+        p = Vector((pt.x * 1.12, pt.y * 1.08, pt.z - z_min)) * scale_f
         return rot_z90 @ p
 
     for v in bm_human.verts:
