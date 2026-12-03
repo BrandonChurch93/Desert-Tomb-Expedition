@@ -343,3 +343,64 @@ State: in work.
 - In the hall of `b3e0326` (`measure_hall_11.py` on unmarked stills that stay under `out/work/`): face view, follow-up 12 (flame blue 0.24) against now (0.42): the beard box median (28, 11, 8) to (26, 10, 10), its upper quarter (87, 56, 49) to (88, 53, 63), no pixel of blue hue in either; the blade (64, 45, 37) to (58, 40, 38); the cap's gold (184, 103, 17) to (165, 80, 16). The albedo stays the sheet's; no colour is set for the hall.
 - Not begun, as ruled: the second state and a lighter copy.
 - Commands added: `python3 pipeline/blender/gallery/kings/king2/measure_sheet_13.py out/work/k2/maps_f13.png`.
+
+## Follow-up 14 (Dec 3, 2026, read 2:00 PM MT)
+
+State: in work.
+
+- Merged `origin/main` twice, keeping King 2's own newer files: at `d8df2fc` (as `7caa956`) at the round's start, and
+  at `a9f5c5d` (as `cfbf1ec`) before the hall stills. Every hall still of this round stands on `a9f5c5d`. No colour is
+  set for the hall.
+- The lids, built to the sheet from its own view (`build_king2.py`: `LID_OPEN` 0.094 d, `LID_LOW_SHARE` 0.25,
+  `LID_OPEN_TRIM`, `LID_HOOD` 0.05 d; `render_king2.py` has a working look `front`, level with the eyes;
+  `measure_eyes_14.py` measures from both places; d is the eyes' distance, 0.189 m). Only the lids' outer skin is
+  drawn before the eyeball, and only where the opening was higher than the sheet's; the rims stay behind it; the
+  hooded fold lies over the lid's plate, heavier outward. A first try pushed the socket's faces before the eyeball
+  and shut the eyes; a second scaled the whole opening and narrowed its width; both taken out.
+  The opening, sheet 0.094 d from its own view: front, level: 0.169 d before, 0.092 (left) and 0.095 (right) d
+  after, 0.305 d wide (0.397), 0.088 of the eyeball's disc shows (0.234). From the walker's place: 0.166 and
+  0.169 d before, 0.092 and 0.089 d after, 0.344 and 0.299 d wide (0.424, 0.377), 0.091 and 0.076 of the disc
+  (0.254, 0.219). From the walker's place the eyes read shut in the hall still (the face still of this round is
+  that view); the lead rules on it.
+- The jaw (`JAW_IN` 0.09, heights 0.790 to 0.876 H): the head's width before the ears at 0.855 H 0.1155 to 0.1091 H
+  (the sheet's outline 0.1117 H at 0.855 H, 0.1005 to 0.1057 H at 0.860 to 0.865 H). The cheeks at 0.870 H stay
+  0.1176 H (0.1177). The bare face's length over its greatest width stays 0.80 (the sheet 0.77; the length 0.107 H
+  on both); the head with the ears 0.134 H wide (0.138 H); the ears' lower end 0.865 H (the sheet near 0.87 H).
+- The beard rising to the ears (`beard_on_jaw()`): the head's own skin under the sheet's line (`BEARD_LINE`,
+  `BEARD_LINE_TOP` 0.8575 H), before the ears, cut by a plane and given the beard's material, 6 mm out; 218 faces.
+  On the maps still (`measure_sheet_14.py`, `sheet_table_14.json`) the blue reaches up to 0.860 H at the sides
+  (0.845 before; the sheet 0.855); its width at 0.850 and 0.855 H is 0.129 and 0.131 H (the sheet 0.112: mine is
+  wider there). The jaw's beard is a smooth panel beside the strands. The moustache is thinner (radii 0.0034 to
+  0.0040 H).
+- The fingers' pitch (`FINGER_PITCH` 0.018 H; the fingers drawn together along the row of their middle joints,
+  the roots stay): in the front view's plane 0.0241 (left) and 0.0258 (right) to 0.0174 and 0.0186 H; between the
+  middle joints in 3D 0.0260 to 0.0188 H; the sheet 0.018 H. The thickness stays 0.0146 H.
+- The gold's hollows (`bake_king2.py`): the hollows' ramp wider and its mix toward the patina 0.80; the creases'
+  patina 0.72 on gold; a third, wide occlusion (0.30 m) on gold only, 0.60 in the albedo and in the roughness. All
+  in albedo and roughness; metalness mean 0.905 (0.906), roughness mean 0.515 (0.468); the gold's albedo median
+  (213, 183, 111) to (160, 137, 84). The arm on the maps still in neutral light: p05 0.219, p50 0.316, p95 0.796,
+  p05 over p50 0.692 (before 0.275, 0.372, 0.857, 0.738; the sheet 0.066, 0.273, 0.406, 0.241). Not reached: the
+  median and the peak came down with the hollows. The sheet's darkest fifth lies where its own light casts shadow
+  (stated, not measured).
+- The beard's middle (`measure_beard_14.py`; the faces of the beard's middle third, its sides and the gold cheeks
+  found on the mesh, sampled in the albedo and in the two fire sheets):
+  the sheet's middle (84, 84, 122), ridges (108, 108, 144); the albedo there (73, 73, 107) before, (73, 73, 109)
+  after, ridges (106, 107, 148); the sides (74, 74, 109). Under a white light: front (63, 63, 87); the walker's view
+  (61, 61, 84), ridges (78, 78, 105): blue. In the hall, the walker's view: (19, 6, 5) before and after, ridges
+  (44, 22, 28). The fire sheets right 2 and right 3 together, mean linear RGB: the beard's middle (0.185, 0.090,
+  0.032), its sides (1.323, 0.768, 0.338), the gold cheeks (0.916, 0.517, 0.216): the middle gets 0.14 of the
+  sides' light and a sixth of its red in blue. The light makes it black, not the map. The map's part: the creases'
+  patina on the beard and the moustache 0.62 to 0.10; the albedo's middle is 0.87 of the sheet's middle by its red
+  and green and is left there (the whole beard's median (76, 76, 110) against the sheet's (76, 77, 116)).
+- In the hall of `a9f5c5d` (`measure_hall_11.py`): the face view's beard box (26, 10, 10) to (25, 9, 10), its upper
+  quarter (88, 53, 63) to (83, 49, 59), no pixel of blue hue; the blade (58, 40, 38) to (60, 41, 41); the cap's gold
+  (165, 80, 16) to (144, 65, 12).
+- The fire sheets, baked again on the new mesh: right 2 peak 13.76, mean 0.0440 (10.10, 0.0486); right 3 peak
+  14.10, mean 0.0373 (13.07, 0.0400). Triangles 40,962 (40,170).
+- Generator: no new take this round. The gold's wear 3 of 4 (take 3 in use), the beard 2 of 4 (take 2), steel 1,
+  stones 1.
+- Not begun, as ruled: the second state and a lighter copy.
+- Commands added: `blender --background <a build's .blend> --python pipeline/blender/gallery/kings/king2/measure_eyes_14.py`;
+  `python3 pipeline/blender/gallery/kings/king2/measure_sheet_14.py out/work/k2/maps_f14.png`;
+  `blender --background out/work/k2/king2_baked.blend --python pipeline/blender/gallery/kings/king2/measure_beard_14.py`,
+  then `python3 pipeline/blender/gallery/kings/king2/measure_beard_14.py <maps still> <walker's view, white light> <hall face still>`.
