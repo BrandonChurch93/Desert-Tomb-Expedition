@@ -655,21 +655,26 @@ def build():
         r0, r1 = 0.039 * H, 0.034 * H
         sh = Vector((sgn * (lerp_table(ROBE_HALF, 0.676) * H - r0), -0.135, 0.676 * H))
         el2 = Vector((sgn * min(abs(el.x), lerp_table(ROBE_HALF, el.z / H) * H - r1), el.y + 0.01, el.z))
-        apts = [sh + Vector((0, 0, r0 * 0.98))]
-        apts += [sh + (el2 - sh) * (i / 8) for i in range(9)]
-        apts += [el2 + (el2 - sh).normalized() * r1 * 0.98]
+        axis = (el2 - sh).normalized()
+        apts, arads = [], []
+        for k in range(5):                      # the shoulder's round cap: a half ball in five rings
+            ang = 0.5 * math.pi * k / 4
+            apts.append(sh - axis * (r0 * math.cos(ang)))
+            arads.append(max(0.010, r0 * math.sin(ang)))
+        for i in range(1, 9):
+            apts.append(sh + (el2 - sh) * (i / 8))
+            arads.append(r0 + (r1 - r0) * (i / 8))
+        for k in range(1, 5):                   # the elbow's end, round as well
+            ang = 0.5 * math.pi * k / 4
+            apts.append(el2 + axis * (r1 * math.sin(ang)))
+            arads.append(max(0.010, r1 * math.cos(ang)))
         NPT = len(apts)
 
-        def rad(t, NPT=NPT, r0=r0, r1=r1):
-            i = t * (NPT - 1)
-            if i < 1.0:
-                return max(0.012, r0 * math.sqrt(max(0.0, 1.0 - (1.0 - i) ** 2)))
-            if i > NPT - 2:
-                return max(0.012, r1 * math.sqrt(max(0.0, 1.0 - (i - (NPT - 2)) ** 2)))
-            return r0 + (r1 - r0) * (i - 1) / (NPT - 3)
+        def rad(t, NPT=NPT, arads=arads):
+            return arads[max(0, min(NPT - 1, int(round(t * (NPT - 1)))))]
 
         n0 = len(bm.verts)
-        tube(bm, apts, rad, segs=20)
+        tube(bm, apts, rad, segs=16)
         bm.verts.ensure_lookup_table()
         for v in bm.verts[n0:]:
             part_of[v] = "upperarm"
@@ -843,12 +848,12 @@ def build():
 
     ccx = SHEET["coil_x"] * H
     ccz = z_coil_bot + 0.5 * coil_h
-    offs = ((0.0, 0.0, 1.0), (-0.004, 0.0, 0.85), (0.003, 0.0, 0.70), (-0.002, 0.0, 0.55))   # each loop shows a little over half its rope
+    offs = ((0.0, 0.0, 1.0), (-0.006, 0.0, 0.88), (0.005, 0.0, 0.76), (-0.003, 0.0, 0.64))   # each loop shows about half its rope
     for k in range(NLOOP):
         dx, dz, s_k = offs[k]
         ra, rb = 0.5 * coil_w * s_k - rr, 0.5 * coil_h * s_k - rr
         dz = 0.6 * ((0.5 * coil_h - rr) - rb)                 # the loops hang from one place: their tops lie together
-        tilt = math.radians(-16.0 + 3.0 * k)
+        tilt = math.radians((-16.0, -9.0, -20.0, -12.0)[k])
         pts = []
         NP = 32
         for i in range(NP):
