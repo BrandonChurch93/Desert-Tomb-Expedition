@@ -501,7 +501,7 @@ if USE_GEN:
     # Round 18 (the lead's mail of 14:43 MST, point 5: "satin, worn gold, dark in the hollows"): the gold's sheet of take 3,
     # one tile to 0.60 m, laid three ways. R: its fine satin grain; G: its hollows, where the tarnish has settled. Both go
     # into the roughness, the hollows into the occlusion as well; none into the albedo.
-    USE_GEN_GOLD3 = os.environ.get("KING3_GEN_GOLD3", "1") != "0" and os.path.exists(os.path.join(GEN_DIR, "king3_gold_wear3_512.png"))
+    USE_GEN_GOLD3 = os.environ.get("KING3_GEN_GOLD3", "0") != "0" and os.path.exists(os.path.join(GEN_DIR, "king3_gold_wear3_512.png"))
     if USE_GEN_GOLD3:
         _tile_m3 = GEN_GOLD_TILE_M
         _tile = _load_png("king3_gold_wear3_512.png")[:, :, :2].astype(np.float32)
@@ -527,7 +527,7 @@ if USE_GEN:
     # facets, 9 cm apart, breaks the round arms and shoulders into beaten planes. The face and the crown stay as they were.
     BODY_HAMMER = float(os.environ.get("KING3_BODY_HAMMER", "1.8"))
     BODY_FACET = float(os.environ.get("KING3_BODY_FACET", "0.0020"))
-    GEN_GOLD2_DEPTH = float(os.environ.get("KING3_GEN_GOLD2_DEPTH", "0.0090"))      # metres to 1.0 of the planes' relief (its range is about -0.08 to 0.08)
+    GEN_GOLD2_DEPTH = float(os.environ.get("KING3_GEN_GOLD2_DEPTH", "0.0095"))      # metres to 1.0 of the planes' relief (its range is about -0.08 to 0.08)
     if BODY_HAMMER != 1.0 or BODY_FACET > 0.0:
         body_m = 1.0 - sstep(0.725 * H, 0.745 * H, Z)
         bf_d, bf_v = worley(P, 0.09, seed=33)
@@ -537,6 +537,13 @@ if USE_GEN:
             hammer = hammer * (1.0 + (BODY_HAMMER - 1.0) * body_m) + body_m * (sstep(0.0, 0.80, bf_d) - 0.5) * BODY_FACET * (0.45 + 0.55 * bf_v)
         print("[king3] body hammer: x%.2f, coarse facets %.4f m, share of texels %.3f" % (BODY_HAMMER, BODY_FACET, float(body_m.mean())))
         del bf_d, bf_v, body_m
+# Round 19 (the lead's mail of 15:31 MST, point 4: "The bands on the blade are taken out of the maps by script"): on the
+# spear's blade, above its socket, the generated sheets are not laid: three-way laying drew them out into bands across its
+# narrow faces. The blade keeps the script's dents, scratches and fine grain.
+blade_m = (PART == SPEAR) & (Z > 0.675 * H)
+if USE_GEN:
+    hammer = np.where(blade_m, 0.0, hammer)
+    print("[king3] spear's blade: generated relief and roughness taken out on %d texels" % int(blade_m.sum()))
 dent_d, dent_v = worley(P, 0.16, seed=71)               # small dents: few, a centimetre or two across
 dent = (1.0 - sstep(0.05, 0.16, dent_d)) * sstep(0.55, 0.80, dent_v)
 sc_n = vnoise(P * np.array([1.0, 1.0, 0.045])[None, None, :], 300.0, seed=73)   # scratches: fine, long, running mostly up and down
@@ -617,7 +624,8 @@ z_brow_line = eye_z + 0.0085 * H + 0.16 * (aX - 0.006 * H)         # the brows s
 tb = (Z - z_brow_line) / (0.0085 * H)                              # 0 at the brow's lower edge, 1 at its upper edge
 brow_m = sstep(0.006 * H, 0.010 * H, aX) * (1.0 - sstep(0.036 * H, 0.042 * H, aX)) * sstep(0.0, 0.15, tb) * (1.0 - sstep(0.85, 1.0, tb))
 brow_ridge = brow_m * (0.5 + 0.5 * np.cos(2 * math.pi * tb * 4.0))
-face_h = -fold * 0.0030 - frown * 0.0030 + brow_m * 0.0012 - brow_ridge * 0.0024
+FACE_FURROW = float(os.environ.get("KING3_FACE_FURROW", "0.45"))   # round 19: the sheet's face is smooth beside ours (was 1.0)
+face_h = FACE_FURROW * (-fold * 0.0030 - frown * 0.0030 + brow_m * 0.0012 - brow_ridge * 0.0024)
 h += np.where(face_all, face_h, 0.0)
 
 # ----------------------------------------------------------------------------- dust: on upward faces and in creases only
@@ -645,9 +653,10 @@ alb = np.where(is_robe[..., None], robe_col, gold_col)
 metal = np.where(is_robe, gold_on_robe, 1.0) * GOLD_METAL
 _gen_r = (-0.25 * gen_gold[..., 0] - 0.30 * gen_gold[..., 1]) if USE_GEN else 0.05 * (ham_v - 0.5)      # duller facets and scratches roughen
 if USE_GEN_GOLD2:
-    _gen_r = _gen_r + float(os.environ.get("KING3_GEN_GOLD2_ROUGH", "0.08")) * gen_gold2[..., 1]      # take 2's rubbed patches are duller
+    _gen_r = _gen_r + float(os.environ.get("KING3_GEN_GOLD2_ROUGH", "0.22")) * gen_gold2[..., 1]      # take 2's rubbed patches are duller
 if USE_GEN_GOLD3:      # round 18: take 3's satin grain, and its hollows duller; the broad dull patches of take 2 stand back (they read as pale blotches)
     _gen_r = _gen_r - float(os.environ.get("KING3_GEN_GOLD3_GRAIN", "0.30")) * gen_gold3[..., 0] + float(os.environ.get("KING3_GEN_GOLD3_HOLLOW", "0.22")) * gen_gold3[..., 1]
+_gen_r = np.where(blade_m, 0.0, _gen_r)                  # round 19: nothing of the generated sheets on the spear's blade
 rough_gold = 0.305 + (0.03 if USE_GEN_GOLD3 else 0.06) * mott + (0.20 if USE_GEN_GOLD3 else 0.12) * crease + _gen_r + 0.10 * dent + 0.16 * scratch   # the marks roughen the gold a little
 rough = np.where(is_robe, gold_on_robe * (rough_gold + 0.20) + stone * (0.34 + 0.25 * vein) + stud * 0.22, rough_gold)   # the sheet's cords are dull beside the polished gold
 # gold set to King 1's measured values (the lead, Dec 3): the mean over the gold's clean texels is brought to

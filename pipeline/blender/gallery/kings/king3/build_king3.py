@@ -80,7 +80,7 @@ HEAD_TALL = 0.865      # the sheet's face is long: chin to eyes 0.0735 H against
 SHOULDER_SCULPT = {"x0": 0.105, "x1": 0.170, "out": 0.0045, "out_z": 0.600, "out_s": 0.030, "in": 0.015, "in_z": 0.640, "in_s": 0.020, "in_x0": 0.120, "in_x1": 0.160}
 FLAP_FLARE = 0.07      # the cheek pieces' lower ends stand this share farther out than the helmet's band
 BROW_ARCH = 0.009      # the brow edge's drop from the middle to the temples (H)
-JAW_WIDEN = 0.10       # the lower face's widening
+JAW_WIDEN = 0.14       # the lower face's widening
 JOWL_X = 0.030         # the jowls' middle, to each side of the face's middle (in H)
 JOWL_BELOW_MOUTH = 0.010   # ... and below the mouth's line (in H)
 JOWL_SX, JOWL_SZ = 0.013, 0.012   # their spread sideways and in height (in H)
@@ -91,14 +91,14 @@ def _envf(name, default):
     return float(os.environ.get(name, default))
 
 
-MOUTH_DOWN = _envf("KING3_MOUTH_DOWN", 0.30)              # was 0.8: the corners lay 0.008 H below the middle, the sheet's mouth is near straight
+MOUTH_DOWN = _envf("KING3_MOUTH_DOWN", 0.15)              # was 0.8: the corners lay 0.008 H below the middle, the sheet's mouth is near straight
 MOUTH_TRANS_DOWN = _envf("KING3_MOUTH_TRANS_DOWN", 0.35)  # nose's lower edge to the mouth: sheet 0.0153 H, was 0.0105 H
 NOSE_TRANS_UP = _envf("KING3_NOSE_TRANS_UP", 0.45)        # the nose's lower edge: sheet 0.7685 H, was 0.7650 H
 NOSE_WIDE = _envf("KING3_NOSE_WIDE", 1.0)                 # was 0.70: the sheet's nose is broad
 NOSE_FLARE = _envf("KING3_NOSE_FLARE", 0.5)
 EYE_SCALE = _envf("KING3_EYE_SCALE", 0.9)                 # was a decrease of 0.2: the sheet's eyes are large under heavy lids
-BROW_FROWN = _envf("KING3_BROW_FROWN", 0.65)              # was 0.55
-BROW_DOWN = _envf("KING3_BROW_DOWN", 0.5)                 # was 0.7: the brow pressed the eyes to slits
+BROW_FROWN = _envf("KING3_BROW_FROWN", 0.40)              # was 0.55
+BROW_DOWN = _envf("KING3_BROW_DOWN", 0.3)                 # was 0.7: the brow pressed the eyes to slits
 EYE_OPEN = _envf("KING3_EYE_OPEN", 0.15)
 EYE_BEHIND_LIDS = _envf("KING3_EYE_BEHIND_LIDS", 0.0034)    # in H: how far the ball's front lies behind the lids' foremost edge
 EYE_STATS = {}
@@ -110,10 +110,11 @@ EYEFOLD_DOWN = _envf("KING3_EYEFOLD_DOWN", 0.9)             # the fold of the up
 EYEFOLD_CONVEX = _envf("KING3_EYEFOLD_CONVEX", 0.7)         # ... and is fuller
 SOLE_EDGE_AT, SOLE_EDGE_LIFT = (-0.29, -0.1897), 0.003          # metres, Blender's frame: where the right foot's edge is lifted, and by how much
 SPEAR_BUTT_CLEAR = 0.0016                                  # metres: the butt's end above the plane of the soles
-FACE_GAP_LOW = 0.0085                                      # the gap kept between the face's side and the cheek piece, at the jowls and below (in H)
-FACE_GAP_EYES = _envf("KING3_FACE_GAP_EYES", 0.0035)       # ... from the mouth up to the brow
+FACE_GAP_LOW = _envf("KING3_FACE_GAP_LOW", 0.0040)   # round 19 (was 0.0085): the sheet's face runs up to the cheek pieces with no dark slot between
+# (FACE_GAP_LOW: the gap kept between the face's side and the cheek piece, at the jowls and below, in H)
+FACE_GAP_EYES = _envf("KING3_FACE_GAP_EYES", 0.0020)       # ... from the mouth up to the brow
 FACE_KNEE_EYES = _envf("KING3_FACE_KNEE_EYES", 0.92)        # the share of the limit from which the face's side is pressed in, from the mouth up
-FACE_WIDEN_EYES = _envf("KING3_FACE_WIDEN_EYES", 0.0045)      # the face's sides stand this far farther out (in H), from the mouth up, before that limit
+FACE_WIDEN_EYES = _envf("KING3_FACE_WIDEN_EYES", 0.0060)      # the face's sides stand this far farther out (in H), from the mouth up, before that limit
 NOSE_BASE_UP = _envf("KING3_NOSE_BASE_UP", 0.5)
 HEAD_SQUARE = _envf("KING3_HEAD_SQUARE", 0.60)            # was 0.80: the sheet's face is round
 CHIN_WIDE = _envf("KING3_CHIN_WIDE", 0.35)                # was 0.95: the sheet's face narrows to a round chin
@@ -153,6 +154,8 @@ SHOULDER_TOP = os.environ.get("KING3_SHOULDER_TOP", "1") != "0"   # round 18: th
 # MEASURED on the sheet and on the round-17 still with maps, the same way on both (the gold run next to the outer edge): at
 # row 0.60 the sheet's arm begins 0.099 from the centre line on the viewer's right (ours 0.086) and 0.087 on the left (0.082);
 # at row 0.58 0.099 and 0.092 (ours 0.073 and 0.069).
+SHOULDER_TOP_BIAS_COLS = (0.13, 0.14, 0.15, 0.16)
+SHOULDER_TOP_BIAS = {"viewer_left": (0.0, 0.002, 0.001, 0.034), "viewer_right": (0.0, 0.0, 0.0, 0.0)}
 ARM_INNER = os.environ.get("KING3_ARM_INNER", "1") != "0"
 ARM_INNER_ROWS = (0.55, 0.565, 0.585, 0.60, 0.635)
 ARM_INNER_OUT = {-1.0: (0.0, 0.006, 0.012, 0.005, 0.0), 1.0: (0.0, 0.010, 0.020, 0.013, 0.0)}
@@ -185,10 +188,10 @@ def make_human():
         ("cheek/l-cheek-bones-incr.target.gz", 0.35), ("cheek/r-cheek-bones-incr.target.gz", 0.35),
         ("chin/chin-width-incr.target.gz", CHIN_WIDE), ("chin/chin-bones-incr.target.gz", 0.5), ("chin/chin-prominent-incr.target.gz", 0.25),
         ("neck/neck-double-incr.target.gz", 0.35), ("neck/neck-scale-horiz-incr.target.gz", 0.6), ("neck/neck-scale-depth-incr.target.gz", 0.5),
-        ("eyebrows/eyebrows-trans-down.target.gz", BROW_DOWN), ("eyebrows/eyebrows-angle-down.target.gz", BROW_FROWN), ("eyebrows/eyebrows-trans-forward.target.gz", 0.6),
+        ("eyebrows/eyebrows-trans-down.target.gz", BROW_DOWN), ("eyebrows/eyebrows-angle-down.target.gz", BROW_FROWN), ("eyebrows/eyebrows-trans-forward.target.gz", _envf("KING3_BROW_FORWARD", 0.35)),
         ("eyes/l-eye-bag-incr.target.gz", 0.4), ("eyes/r-eye-bag-incr.target.gz", 0.4),
         ("nose/nose-scale-horiz-incr.target.gz", NOSE_WIDE), ("nose/nose-volume-incr.target.gz", 0.4), ("nose/nose-width2-incr.target.gz", 0.6),
-        ("mouth/mouth-angles-down.target.gz", MOUTH_DOWN), ("mouth/mouth-scale-horiz-incr.target.gz", 0.55), ("mouth/mouth-lowerlip-volume-incr.target.gz", 0.6),
+        ("mouth/mouth-angles-down.target.gz", MOUTH_DOWN), ("mouth/mouth-scale-horiz-incr.target.gz", _envf("KING3_MOUTH_WIDE", 0.70)), ("mouth/mouth-lowerlip-volume-incr.target.gz", 0.6),
         ("mouth/mouth-laugh-lines-out.target.gz", 0.5),
         ("eyes/l-eye-scale-incr.target.gz", EYE_SCALE), ("eyes/r-eye-scale-incr.target.gz", EYE_SCALE),
         ("mouth/mouth-trans-down.target.gz", MOUTH_TRANS_DOWN), ("nose/nose-trans-up.target.gz", NOSE_TRANS_UP), ("nose/nose-flaring-incr.target.gz", NOSE_FLARE), ("nose/nose-base-up.target.gz", NOSE_BASE_UP),
@@ -691,7 +694,7 @@ def grip(body, side, shaft_dir, shaft_r=0.015):
     return c
 
 
-def _append_ribbed_ball(bm, c, r, axis, ribs=8, rib_h=0.075, rib_half=0.17, u_segs=48, v_segs=14, squash=0.96):
+def _append_ribbed_ball(bm, c, r, axis, ribs=8, rib_h=0.06, rib_half=0.08, u_segs=48, v_segs=14, squash=0.96):
     """A ball round `axis` with `ribs` ridges from pole to pole (they fade at the poles). One closed shape, normals outward."""
     ax = axis.normalized()
     e1 = ax.orthogonal().normalized()
@@ -969,6 +972,9 @@ def build():
                 for sg_, nm_ in ((-1.0, "viewer_left"), (1.0, "viewer_right")):
                     pr_ = [(c_, t_) for c_, t_ in zip(st_["columns_from_centre_H"], st_["sheet"][nm_]) if t_ is not None]
                     cs_ = np.array([p_[0] for p_ in pr_]); ts_ = np.array([p_[1] for p_ in pr_])
+                    # round 19: the clay still read the viewer's left shoulder lower at its outer columns than the mesh's edges
+                    # here (0.6591 and 0.6153 against the sheet's 0.6654 and 0.6432): the aim is raised there by that reading
+                    ts_ = ts_ + np.array([float(np.interp(c_, SHOULDER_TOP_BIAS_COLS, SHOULDER_TOP_BIAS[nm_])) for c_ in cs_])
                     on_ = [v for v in sel if sg_ * v.co.x > 0.0 and v.co.z / H > 0.57]
                     # the outline's height at a column: the highest crossing of the skin's edges with it (a band of vertices
                     # reads too high where the outline falls steeply)
@@ -1559,7 +1565,7 @@ def build():
     yc = head_c.y + 0.004 * H
     nray = int(T["ray_n"])
     hw_ray = 0.5 * T["ray_w"] * H
-    t_disc, t_ray = 0.007 * H, 0.0045 * H
+    t_disc, t_ray = 0.007 * H, _envf("KING3_RAY_THICK", 0.0020) * H   # round 19 (was 0.0045): flat blades with a low ridge, as the sheet's; a rhombus read as a thin spike under the gold
     da = math.pi / (nray - 1)
     ha = min(math.asin(hw_ray / Rd) * 0.95, RAY_ROOT_SHARE * 0.5 * da)     # half angle of a ray's root on the disc's rim
 

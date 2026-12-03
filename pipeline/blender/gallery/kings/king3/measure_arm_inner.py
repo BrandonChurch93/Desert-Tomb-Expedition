@@ -18,7 +18,7 @@ from scipy import ndimage as ndi
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", "..", "..", ".."))
 SHEET = os.path.join(REPO, "references", "approved", "Desert Tomb Expedition - DS K1 - 2720x1530.png")
-ROWS = (0.64, 0.62, 0.60, 0.58, 0.56, 0.54, 0.52)
+ROWS = (0.65, 0.64, 0.62, 0.60, 0.58, 0.56, 0.55, 0.54, 0.52)
 
 
 def masks(path, px, cx, soles):
