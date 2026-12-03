@@ -26,14 +26,14 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (16) The gallery's architecture: follow-up 10 to about 2:15 PM MT, from `d00abea`; owed in the next message to it: the plinth top's slanted stripes in `plinth_normal.png` (King 7's measure: pitch 39 mm, 28.5 degrees).
   - (17) Kept, not yet shown to Brandon: the bay's look and flame close of follow-up 25 and three of follow-up 24, King 3's close on the join, King 6's face and world, King 7's feet, the camp's views, older closes.
   - (18) The headset: report on follow-up 10 kept (`436da08`; full report and list unread); follow-up 11 to about 2:40 PM MT: the seal walk, the missing runs; rulings owed: rows 1 and 2 of its lacks, the escape's sand.
-  - (19) Stills kept, unopened: the bay's flame close of follow-up 25 and three of follow-up 24, the camp's two unopened views, King 7's clay and maps, the audit's older closes, the architecture's feet renders, the kings' older rounds.
+  - (19) Stills kept, unopened: the bay's flame close of follow-up 25 and three of follow-up 24, the camp's two views, King 7's clay and maps, older closes and feet renders, the kings' older rounds.
   - (21) The one light: on `main`: task 16's tuning and the flame's linear blue 0.42; the columns' gold (beside the flame 67.28, away 7.85 against `LOOK`'s 54.31, 24.24) is the audit's in task 19; the rest the architecture's bake.
   - (22) The still tool rebuilds `dist/` only when `src/` changes (MEASURED by two builders): mended in task 10; until then every builder builds fresh before each still; whether earlier stills of the hall were stale: UNKNOWN.
   - (23) By the manager's mail of 6:57 AM MT and the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why to the manager.
   - (24) Fire and lit air: `ab79c1e` is on `main`; the bay's `75cd022` (seen: clearer mid-hall than `LOOK`'s) is named to the audit; follow-up 26 to about 2:40 PM MT: one low haze, red tips, King 1's gold and collar.
   - (26) Every king's fire sheets with the hall's emitter (flame, 500 W, `indirectClamp` 6.0): on `main` for Kings 1, 2, 3, 6; STATED done by King 7 (`36fcc70`, named to the audit); the audit's table checks each.
   - (27) Ruled: a king's colours are his sheet's; blue beside the fire is the one light's question (task 17, landed); second states, levels of detail and KTX2 wait for the lead's reading of the kit's budgets.
-  - (28) The disk: after the remove reading, kept files that are twins of the mail's own copies become hard links to them (about 1.2 GB); delivered status copies go.
+  - (28) The disk (the manager's mail, 1:43 PM MT): before the next step that writes much: the remove reading, then twins of the mail's copies hard-linked, delivered status copies removed, logged; next mail: the ten largest folders, which grew.
   - (29) The working copy anew: the crate's mend by the layout stands at `060273f` (each tool once, inside the open crate, STATED): read and seen first, then landed, then the publish reading, then put up.
 - Extensions: 0
 - Shared rules: `kit/shared/` copied from `studio-workflow` at commit: `f3d58b2`, by the planner. The Builder's own copy in Phase 0: done Dec 2, 2026, 5:41 PM MT, at commit `7921650`: five files unchanged, `PERPLEXITY-FACTS.md` not copied (addendum 001, Part E).
@@ -1567,6 +1567,7 @@ none
   - 1:44 PM MT: the wake-up's run of 1:40 PM MT came in while this turn ran: no second copy started; this turn delivers the status that is due.
   - 1:44 PM MT: mail to the manager at 1:40 PM MT (144 words): the sixth landing `b3e0326`, the crate's mend sent back by the layout, no publish until it is mended, four reports kept, four helpers supplied; nothing asked.
   - 1:44 PM MT: the fifty-second status made with the audit's look of task 18 (on `main` since the sixth landing), King 1's close (`bde5e2b`) and King 7's close (`36fcc70`); the clock ticked; one mail to the manager this turn.
+  - 1:46 PM MT: the manager's mail of 1:43 PM MT kept word for word: the crate's call stands; the disk: clear again before much is written (addendum 004, rule 10); ten largest folders with the next mail.
 
 ## From planning (Dec 1, 2026)
 
