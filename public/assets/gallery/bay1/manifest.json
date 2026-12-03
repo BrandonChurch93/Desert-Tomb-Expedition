@@ -11,8 +11,8 @@
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "model",
       "triangles": 45812,
-      "bytes": 2293648,
-      "sha256": "527de8c03dd83cdfab9ebe542616e415ffc178e7a43dfa449e884ea5aa52d47a"
+      "bytes": 2282060,
+      "sha256": "99955eeb0fc4bc09067b4202135483af8a72f70ea9dee7dfb85bf30c3504a35d"
     },
     {
       "path": "public/assets/gallery/bay1/plinth_left1.glb",
@@ -61,8 +61,8 @@
       "colorSpace": "sRGB",
       "width": 4096,
       "height": 4096,
-      "bytes": 2922311,
-      "sha256": "d2c24daacd6efd397982383bcc2f4b1499095999bd6d94f16d1ceaca0937442d"
+      "bytes": 2907822,
+      "sha256": "f205c201263e94c2adff0f4713092fa71fddc50d26475f38d8fb232cdf91aa29"
     },
     {
       "path": "public/assets/gallery/bay1/maps/king_left1_normal.png",
@@ -71,8 +71,8 @@
       "colorSpace": "linear",
       "width": 4096,
       "height": 4096,
-      "bytes": 3238036,
-      "sha256": "af7cc8f1957507f288f4b04536942bdc2c7e427022ce3e70504e4ee52b612973"
+      "bytes": 3219311,
+      "sha256": "bf33da5694ecdb298bf8bb7aa1215658460b6e24a7de1ac923364af41c1f4303"
     },
     {
       "path": "public/assets/gallery/bay1/maps/king_left1_orm.png",
@@ -81,8 +81,8 @@
       "colorSpace": "linear",
       "width": 4096,
       "height": 4096,
-      "bytes": 3977974,
-      "sha256": "e7938a4b6421041e2edbdd058e0ad03e9bb8c61f6842c580e813d6817a04aac6"
+      "bytes": 3971949,
+      "sha256": "3f8042dd5d775d6c8057290944f1f5668b60802d8082be12c0aba1d3de22befa"
     },
     {
       "path": "public/assets/gallery/bay1/maps/plinth_left1_albedo.png",
@@ -263,8 +263,8 @@
       "colorSpace": "linear",
       "width": 1024,
       "height": 1024,
-      "bytes": 850683,
-      "sha256": "9c88b2a52a58e208eccd199e081af62798b903860ec18eff8ae9f931b69ddde2"
+      "bytes": 874923,
+      "sha256": "05041c51ec03239d14bbf21d79d9674b97f6ac3516de7930742d5573d6cb5e1d"
     },
     {
       "path": "public/assets/gallery/bay1/fires_left2_king1.json",
@@ -272,7 +272,7 @@
       "kind": "lightmap_meta",
       "group": "fires",
       "bytes": 549,
-      "sha256": "5bd3aef28edac00fae558254a9b3b7ad05661befc65c8b72165c017113bf1275"
+      "sha256": "f2b534d5907882111cb456d7606a29589b6e030c3a7cc90c4800362aed552651"
     }
   ]
 }

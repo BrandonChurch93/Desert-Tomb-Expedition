@@ -169,20 +169,20 @@ def _apply_mpfb_targets(basemesh):
         ("cheek/r-cheek-volume-incr.target.gz", 0.85),
         ("cheek/l-cheek-inner-incr.target.gz", 0.65),
         ("cheek/r-cheek-inner-incr.target.gz", 0.65),
-        ("mouth/mouth-dimples-out.target.gz", 0.42),
-        ("mouth/mouth-laugh-lines-out.target.gz", 0.48),
+        ("mouth/mouth-dimples-out.target.gz", 0.20),
+        ("mouth/mouth-laugh-lines-out.target.gz", 0.25),
         ("nose/nose-bridge-height-incr.target.gz", 0.34),
         ("nose/nose-width2-incr.target.gz", 0.16),
-        ("mouth/mouth-angles-up.target.gz", 0.30),
-        ("mouth/mouth-scale-vert-incr.target.gz", 0.30),
-        ("mouth/mouth-scale-horiz-incr.target.gz", 0.20),
-        ("mouth/mouth-cupidsbow-incr.target.gz", 0.40),
-        ("mouth/mouth-lowerlip-height-incr.target.gz", 0.28),
-        ("mouth/mouth-upperlip-height-incr.target.gz", 0.26),
-        ("mouth/mouth-lowerlip-ext-up.target.gz", 0.35),
-        ("mouth/mouth-upperlip-ext-up.target.gz", 0.35),
-        ("mouth/mouth-lowerlip-volume-incr.target.gz", 0.35),
-        ("mouth/mouth-upperlip-volume-incr.target.gz", 0.35),
+        # Straight, calm, firmly closed mouth (no upturned smile corners — matches T-D)
+        ("mouth/mouth-scale-vert-incr.target.gz", 0.22),
+        ("mouth/mouth-scale-horiz-incr.target.gz", 0.18),
+        ("mouth/mouth-cupidsbow-incr.target.gz", 0.32),
+        ("mouth/mouth-lowerlip-height-incr.target.gz", 0.24),
+        ("mouth/mouth-upperlip-height-incr.target.gz", 0.22),
+        ("mouth/mouth-lowerlip-ext-up.target.gz", 0.14),
+        ("mouth/mouth-upperlip-ext-up.target.gz", 0.14),
+        ("mouth/mouth-lowerlip-volume-incr.target.gz", 0.30),
+        ("mouth/mouth-upperlip-volume-incr.target.gz", 0.30),
         ("chin/chin-prominent-incr.target.gz", 0.28),
         ("chin/chin-width-incr.target.gz", 0.26),
     ]
@@ -511,13 +511,13 @@ def build_king_left1_mpfb(area, col_low, col_high):
             r2 = dy * dy + dz * dz
             if r2 < 1.6:
                 fall = math.exp(-1.8 * r2)
-                # Gently recess the central eye socket slightly inward so the open eyeball sits cleanly inside the lids
-                v.co.x -= 0.007 * hs_eye * fall
+                # Gently recess the central eye socket slightly inward so the open eyeball sits softly inside the lids
+                v.co.x -= 0.0050 * hs_eye * fall
                 # Gently open upper lid upward and lower lid slightly downward
                 if dz > 0.05:
-                    v.co.z += 0.0055 * hs_eye * math.exp(-1.2 * dy * dy) * math.exp(-1.8 * (dz - 0.45) ** 2)
+                    v.co.z += 0.0045 * hs_eye * math.exp(-1.2 * dy * dy) * math.exp(-1.8 * (dz - 0.45) ** 2)
                 elif dz < -0.05:
-                    v.co.z -= 0.0030 * hs_eye * math.exp(-1.2 * dy * dy) * math.exp(-1.8 * (dz + 0.45) ** 2)
+                    v.co.z -= 0.0024 * hs_eye * math.exp(-1.2 * dy * dy) * math.exp(-1.8 * (dz + 0.45) ** 2)
     bm_human.normal_update()
 
     # Measure neck/chest/shoulder/waist bounds for collar & chevron sheath
@@ -536,11 +536,11 @@ def build_king_left1_mpfb(area, col_low, col_high):
         hs = head_ry / 0.145
         for s in (-1, 1):
             ey_c = head_cy + s * eye_y_off
-            # 1. Smooth convex golden eyeball seated cleanly inside the open almond aperture, looking straight ahead (+X)
-            eb_x = eye_x - 0.0075 * hs
-            eb_rx = 0.024 * hs
-            eb_ry = 0.027 * hs
-            eb_rz = 0.021 * hs
+            # 1. Smooth convex golden eyeball seated gently inside the open almond aperture, looking straight ahead (+X)
+            eb_x = eye_x - 0.0102 * hs
+            eb_rx = 0.022 * hs
+            eb_ry = 0.026 * hs
+            eb_rz = 0.020 * hs
             _append_ellipsoid(
                 bm,
                 (eb_x, ey_c, eye_z),
@@ -549,12 +549,12 @@ def build_king_left1_mpfb(area, col_low, col_high):
                 v_segs=14 if high_detail else 10,
                 mat_idx=0,
             )
-            # 2. Crisp raised sculpted iris ring on front of eyeball (facing straight ahead +X)
+            # 2. Subtle sculpted iris ring on front of eyeball (soft cast-gold relief, facing straight ahead +X)
             n_ir = 24 if high_detail else 16
-            ir_r = 0.0085 * hs
-            ir_t = 0.0012 * hs
+            ir_r = 0.0082 * hs
+            ir_t = 0.0007 * hs
             ir_rings = []
-            for p_rad, p_dx in ((ir_r - ir_t, 0.0), (ir_r, 0.0014 * hs), (ir_r + ir_t, 0.0), (ir_r, -0.0008 * hs)):
+            for p_rad, p_dx in ((ir_r - ir_t, 0.0), (ir_r, 0.0006 * hs), (ir_r + ir_t, 0.0), (ir_r, -0.0004 * hs)):
                 ring = []
                 for k in range(n_ir):
                     a = 2.0 * math.pi * k / n_ir
@@ -571,11 +571,11 @@ def build_king_left1_mpfb(area, col_low, col_high):
                     kn = (k + 1) % n_ir
                     bm.faces.new((r0[k], r0[kn], r1[kn], r1[k])).material_index = 0
 
-            # 3. Refined sculpted almond eyelid rim hugging flush around the open eyeball (calm T-D statue gaze)
+            # 3. Soft almond eyelid margin with a fine drawn line (flush with MPFB lids — matches T-D, no heavy rim)
             n_al = 32 if high_detail else 24
-            al_w = 0.029 * hs   # half-width of almond eye opening
-            al_hu = 0.0110 * hs # calm upper lid arch height
-            al_hl = 0.0078 * hs # calm lower lid curve depth
+            al_w = 0.028 * hs   # half-width of almond eye opening
+            al_hu = 0.0102 * hs # calm upper lid arch height
+            al_hl = 0.0072 * hs # calm lower lid curve depth
             al_pts = []
             al_rad = []
             for k in range(n_al):
@@ -584,18 +584,18 @@ def build_king_left1_mpfb(area, col_low, col_high):
                     t = u * 2.0
                     loc_y = (-1.0 + 2.0 * t) * al_w * s
                     arch = math.sin(math.pi * t) ** 0.85
-                    loc_z = al_hu * arch + 0.0014 * hs * (t - 0.5)
-                    r_tube = (0.0014 + 0.0005 * arch) * hs
+                    loc_z = al_hu * arch + 0.0010 * hs * (t - 0.5)
+                    r_tube = (0.00062 + 0.00028 * arch) * hs
                 else:
                     t = (1.0 - u) * 2.0
                     loc_y = (-1.0 + 2.0 * t) * al_w * s
                     arch = math.sin(math.pi * t) ** 0.90
-                    loc_z = -al_hl * arch + 0.0018 * hs * (t - 0.5)
-                    r_tube = (0.0015 + 0.0005 * arch) * hs
+                    loc_z = -al_hl * arch + 0.0012 * hs * (t - 0.5)
+                    r_tube = (0.00058 + 0.00024 * arch) * hs
                 py = ey_c + loc_y
                 pz = eye_z + loc_z
                 curve_back = 0.015 * hs * ((loc_y / al_w) ** 2)
-                px = eb_x + eb_rx * 0.84 - curve_back + 0.0010 * hs
+                px = eb_x + eb_rx * 0.84 - curve_back + 0.0004 * hs
                 al_pts.append(Vector((px, py, pz)))
                 al_rad.append(r_tube)
 
@@ -617,7 +617,7 @@ def build_king_left1_mpfb(area, col_low, col_high):
                 ring = []
                 for j in range(n_sec):
                     ang = 2.0 * math.pi * j / n_sec
-                    ring.append(p_curr + b1 * (rt * 1.10 * math.cos(ang)) + b2 * (rt * 0.90 * math.sin(ang)))
+                    ring.append(p_curr + b1 * (rt * 1.15 * math.cos(ang)) + b2 * (rt * 0.65 * math.sin(ang)))
                 rim_rings.append(ring)
             v_rim = [[bm.verts.new(p) for p in r] for r in rim_rings]
             for k in range(n_al):
@@ -766,11 +766,17 @@ def build_king_left1_mpfb(area, col_low, col_high):
             4, 4,   # 12. inner lapis blue band
             0,      # 13. inner gold neck rim
         ]
+        # Measure outer deltoid/shoulder-cap half-width directly from bm_human so the collar drapes smoothly over BOTH shoulder caps!
+        sh_cap_half_y = max(
+            (abs(v.co.y) for v in bm_human.verts if abs(v.co.z - sh_z) < 0.09),
+            default=sh_half_y * 1.38,
+        )
+
         n_rad = len(ring_mats)
         n_c = 72 if high_detail else 56
         z_neck_rim = 0.700 * H            # exact T-D collar_top = 0.700 H (below chin, zero throat tab!)
         z_chest_front = 0.634 * H         # exact T-D collar_bot = 0.634 H across chest, passing cleanly under crossed wrists
-        z_shoulder_rim = sh_z + 0.052     # wraps cleanly OVER both shoulder caps (below z_neck_rim -> drapes smoothly down!)
+        z_shoulder_rim = sh_z + 0.022     # drapes smoothly down over the rounded outer edge of BOTH shoulder caps
         z_back_rim = sh_z - 0.045
 
         c_grid = []
@@ -778,12 +784,12 @@ def build_king_left1_mpfb(area, col_low, col_high):
         for ir in range(n_rad + 1):
             frac = ir / n_rad  # 0 = smooth round outer edge, 1 = smooth circular neck rim
             s_out = 1.0 - frac
-            # Gentle convex arch clearing collarbone & trapezius smoothly over both shoulders
-            dome = math.sin(math.pi * frac) * 0.028
+            # Smooth continuous convex arch hugging both shoulder caps (90% of full outer deltoid cap width, zero shelf!)
+            dome = math.sin(math.pi * frac) * 0.044
             cx_r = chest_cx * s_out + neck_cx * frac
-            rx_front = (chest_rx + 0.024) * s_out + (neck_rx + 0.018) * frac
-            rx_back = (chest_rx + 0.020) * s_out + (neck_rx + 0.018) * frac
-            ry_r = (sh_half_y * 1.14) * s_out + (neck_ry + 0.020) * frac
+            rx_front = (chest_rx + 0.025) * s_out + (neck_rx + 0.018) * frac
+            rx_back = (chest_rx + 0.021) * s_out + (neck_rx + 0.018) * frac
+            ry_r = (sh_cap_half_y * 0.90) * s_out + (neck_ry + 0.020) * frac
             row_out = []
             row_in = []
             for i in range(n_c):
@@ -795,11 +801,11 @@ def build_king_left1_mpfb(area, col_low, col_high):
                 w_back = (ca * ca) if ca < 0.0 else 0.0
                 w_side = sa * sa
                 z_outer = z_shoulder_rim * w_side + z_chest_front * w_front + z_back_rim * w_back
-                z_p = z_outer + (z_neck_rim - z_outer) * (frac ** 0.78) + dome * (0.35 + 0.65 * w_side)
+                z_p = z_outer + (z_neck_rim - z_outer) * (frac ** 0.74) + dome * (0.28 + 0.72 * w_side)
                 x_p = cx_r + rx_a * ca
                 y_p = ry_r * sa
                 p_out = Vector((x_p, y_p, z_p))
-                n_out = Vector((ca * 0.72, sa * 0.55, 0.58 + 0.25 * frac)).normalized()
+                n_out = Vector((ca * 0.65, sa * 0.62, 0.58 + 0.25 * frac)).normalized()
                 row_out.append(p_out)
                 row_in.append(p_out - n_out * 0.008)
             c_grid.append(row_out)
