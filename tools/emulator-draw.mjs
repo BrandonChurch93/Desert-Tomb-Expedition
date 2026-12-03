@@ -101,11 +101,16 @@ async function secondOf(what, hz, blend) {
   } finally { await e.close(); }
 }
 
-// DRAW_THINGS_ONLY=1 runs the other moving things alone and writes them to a record of their own.
-const ONLY_THINGS = process.env.DRAW_THINGS_ONLY === '1';
+// DRAW_PART=1, 2 or 3 runs one part alone into a record of its own (emulator-draw-part-N.txt), so that each ends inside
+// 15 minutes on a slow machine. Part 1: the walk, the smooth turn, the tomb door's slab. Part 2: the first four of the
+// other moving things. Part 3: the last three (the lid, the escape's sand, a swinging blade). Without DRAW_PART: all.
+const PART = process.env.DRAW_PART || '';
+if (!['', '1', '2', '3'].includes(PART)) throw new Error(`DRAW_PART is 1, 2 or 3, not ${PART}`);
+const THINGS_NOW = PART === '1' ? [] : PART === '2' ? THINGS.slice(0, 4) : PART === '3' ? THINGS.slice(4) : THINGS;
+if (PART) lines.push(`this record is part ${PART} of 3 of the draw run (DRAW_PART=${PART}), run alone, in the headset emulator: ${PART === '1' ? 'the walk, the smooth turn, the tomb door\'s slab' : THINGS_NOW.map((t) => t.name).join('; ')}. The three parts together are the whole run`);
 let failed = null;
 try {
-  if (!ONLY_THINGS) {
+  if (PART === '' || PART === '1') {
   for (const hz of [72, 90]) {
     const want = SPEED / hz;
     const plain = await second(hz, false);
@@ -146,7 +151,7 @@ try {
   // The other moving things (follow-up 7, item 4): each set moving by the test's own setting of the state, then one
   // second of frames at 72 and at 90 Hz, without the blend and with it.
   lines.push('the other moving things, in the headset emulator. No hand sets them moving in the live code yet (the rooms\' mechanisms by a hand are not this branch\'s), so the test sets the state\'s own switch for each and the tick moves it. "drawn part" is the part\'s own place read from the scene; "drawn from" is the number the picture of that frame was made from, where the staging has no one part to read');
-  for (const thing of THINGS) {
+  for (const thing of THINGS_NOW) {
     for (const hz of [72, 90]) {
       const plain = await secondOfThing(thing, hz, false);
       const blent = await secondOfThing(thing, hz, true);
@@ -171,7 +176,7 @@ try {
 }
 const ok = !failed && checks.every(Boolean);
 lines.push(`result: ${ok ? 'every check passed' : 'A CHECK FAILED'}; ${checks.filter(Boolean).length} of ${checks.length} checks passed; the lines marked MISSING are not passed`);
-const rec = writeRecord(ONLY_THINGS ? 'emulator-draw-things.txt' : 'emulator-draw.txt', lines);
+const rec = writeRecord(PART ? `emulator-draw-part-${PART}.txt` : 'emulator-draw.txt', lines);
 console.log(readFileSync(rec.path, 'utf8'));
 console.log(`record: ${rec.path} (${rec.lines} lines, sha256 ${rec.sha256})`);
 process.exit(ok ? 0 : 1);

@@ -110,15 +110,21 @@ async function hand(part, thing, side, point, where, value, want, wantLocation) 
 }
 
 let failed = null;
-// ROOMS_ONLY_SLAB_SAND=1 runs the take at the crate, then parts 4b and 6 alone, into a record of their own.
-const ONLY_SLAB_SAND = process.env.ROOMS_ONLY_SLAB_SAND === '1';
+// ROOMS_PART=1, 2 or 3 runs one part alone into a record of its own (emulator-rooms-part-N.txt), so that each ends
+// inside 15 minutes on a slow machine. Every part begins with the take at the crate (section 1): the later sections
+// need the sun disc in the hand. Part 1: the dropped and the far words. Part 2: the kit's out-of-reach places (shut
+// door, shaft, the ledge's edge). Part 3: the key, the dropped slab, the mask, the sand. Without ROOMS_PART: all, whole.
+const PART = process.env.ROOMS_PART || '';
+const SECTIONS = { '': ['2', '3', '4', '4b', '5', '6'], 1: ['2'], 2: ['3'], 3: ['4', '4b', '5', '6'] };
+if (!SECTIONS[PART]) throw new Error(`ROOMS_PART is 1, 2 or 3, not ${PART}`);
+const does = (s) => SECTIONS[PART].includes(s);
 try {
   lines.push(`the emulator's runs widened: the key and the mask, the kit's out-of-reach places, the far words, and the words against the things in both eye views. The emulator is iwer ${emulatorVersion()}, profile metaQuest3, in a headless Chromium on software drawing, the page ${RUN_SIZE.width}x${RUN_SIZE.height}.`);
   lines.push('the emulator is not a headset: no line of this record is a number from a headset. Every thing is a stand-in. Where a line says "put", the test put the walker there: no stick walks past the door seal in the live code yet.');
   lines.push(`config messages: dropSeconds ${M.dropSeconds} (${M.dropSeconds * HZ} ticks), dropFarM ${M.dropFarM}, returnSeconds ${M.returnSeconds} (${M.returnSeconds * HZ} ticks), readDistanceM ${M.readDistanceM}; tickHz ${HZ}`);
   let r = await e.enter();
   let actions;
-  if (ONLY_SLAB_SAND) lines.push('this record is the cut run ROOMS_ONLY_SLAB_SAND=1: the take at the crate, then the dropped slab and the sand of the escape alone; the other parts are in emulator-rooms.txt');
+  if (PART) lines.push(`this record is part ${PART} of 3 of the rooms run (ROOMS_PART=${PART}), run alone: the take at the crate, then ${PART === '1' ? 'the dropped and the far words' : PART === '2' ? 'the kit\'s out-of-reach places: the shut door, the shaft, the ledge\'s edge' : 'the key, the dropped slab, the mask and the sand of the escape'}. The three parts together are the whole run`);
 
   // ---- 1. the take words against the things, in both eye views ----------------------------------------------------
   const crate = [22.225, 54.381];
@@ -142,7 +148,7 @@ try {
   r = await hand('take words', 'disc', 'right', [disc0[0], disc0[1] + 0.03, disc0[2]], 'the open crate', 1, 'pickup', 'main_hand');
   await w.setHead([0, 1.6, 0]);
 
-  if (!ONLY_SLAB_SAND) {
+  if (does('2')) {
   // ---- 2. the dropped words against the thing; then the far words, each tick ----------------------------------------
   r = await hand('dropped words', 'brush', 'left', rideOf(r), 'the belt', 1, 'pickup', 'other_hand');
   r = await hand('dropped words', 'brush', 'left', await floorBeside('left'), 'the floor beside the walker', 0, 'drop', 'ground');
@@ -241,6 +247,8 @@ try {
     check('far words', false, 'the far words show once, when the walker is more than dropFarM away', `none in the ticks read; the walker was far from tick ${crossed}`);
   }
 
+  }
+  if (does('3')) {
   // ---- 3. the kit's out-of-reach places (messages.unreachable) -----------------------------------------------------
   say('out of reach', `the kit's known places (config messages.unreachable): ${M.unreachable}`);
   // Behind a shut door: the tomb's door slab, shut. The walker is put at the door seal with the sun disc in the right hand.
@@ -300,6 +308,7 @@ try {
   check('out of reach', r.tools.disc.location === 'rides_at' && of(r, 'disc').length === 0, 'the thing down the shaft is back where it rides after returnSeconds, with no message', `the sun disc is ${r.tools.disc.location} at tick ${r.tick}, let go at tick ${shaftTick}; ${of(r, 'disc').length} messages for it`);
   await w.setHead([0, 1.6, 0]);
 
+  }
   // ---- 4. the key, in the key room ---------------------------------------------------------------------------------
   async function thingInRoom(thing, side, stand, rides) {
     await w.setHead([0, 1.6, 0]);
@@ -340,9 +349,9 @@ try {
     r = await e.report();
     say(thing, `after it: walker ${at([r.walker.x, r.walker.y, r.walker.z])}, tick ${r.tick}`);
   }
-  await thingInRoom('key', 'left', [-0.6, -67.2, 0], true);
+  if (does('4')) await thingInRoom('key', 'left', [-0.6, -67.2, 0], true);
 
-  }
+  if (does('4b')) {
   // ---- 4b. behind a dropped slab: the key room's entry slab, dropped ------------------------------------------------
   // No hand brings the slabs down in the live code yet (the key's taking by a hand does not spring the trap), so the
   // test sets the state's number: keyRoomDoorDropProgress 1, both slabs down and solid.
@@ -410,11 +419,13 @@ try {
   }
   await e.mech({ keyRoomDoorDropProgress: 0 });
   await e.step(2);
-  if (!ONLY_SLAB_SAND) {
+  }
+  if (does('5')) {
   // ---- 5. the mask, in the burial chamber --------------------------------------------------------------------------
   await thingInRoom('mask', 'right', [0.96, -111.188, Math.PI / 2], false);
 
   }
+  if (does('6')) {
   // ---- 6. under the sand of the escape -----------------------------------------------------------------------------
   // The escape does not start by a hand in the live code yet, so the test sets the state: the escape runs, the walker
   // in the burial chamber, the sand 0.5 m deep there. From then the tick's own rule lets the sand rise.
@@ -443,6 +454,7 @@ try {
   check('sand', r.tools.disc.location === 'unreachable' && sandWords.length === 0 && depthNow > inSand[1] - floorY, 'in the escape a thing under the rising sand is out of reach whatever the depth, with no words (kit/02-SUBJECT.md lines 344 and 345)', `the sun disc is ${r.tools.disc.location}, ${f3(depthNow - (inSand[1] - floorY))} m under the sand, ${sandWords.length} messages for it ${r.tick - sandTick} ticks after the let-go`);
   r = await stepTo(sandTick + M.returnSeconds * HZ + 12, 30);
   check('sand', r.tools.disc.location === 'rides_at' && of(r, 'disc').length === 0, 'it is back where it rides after returnSeconds, with no message', `the sun disc is ${r.tools.disc.location} at tick ${r.tick}, let go at tick ${sandTick}; the sand is ${f3(r.mechanisms.escapeSandLevelM.burial)} m deep then; walker ${at([r.walker.x, r.walker.y, r.walker.z])}`);
+  }
   say('all', 'MISSING: the way to the key room and the burial chamber is not walked: past the door seal the rooms\' mechanisms have no live use by a hand (not this branch\'s), so the test puts the walker there. The spiked ceiling, the gears and the sarcophagus\'s lid and lock are not tried');
   say('all', 'MISSING: nothing here is a picture read: the words and the things are measured from the scene by code, in the eye views the session drew last');
 } catch (err) {
@@ -453,7 +465,7 @@ try {
 }
 const ok = !failed && checks.every(Boolean);
 lines.push(`result: ${ok ? 'every check passed' : 'A CHECK FAILED'}; ${checks.filter(Boolean).length} of ${checks.length} checks passed; the lines marked MISSING or NOT AS THE KIT HAS IT are not passed`);
-const rec = writeRecord(ONLY_SLAB_SAND ? 'emulator-rooms-slab-sand.txt' : 'emulator-rooms.txt', lines);
+const rec = writeRecord(PART ? `emulator-rooms-part-${PART}.txt` : 'emulator-rooms.txt', lines);
 console.log(readFileSync(rec.path, 'utf8'));
 console.log(`record: ${rec.path} (${rec.lines} lines, sha256 ${rec.sha256})`);
 process.exit(ok ? 0 : 1);
