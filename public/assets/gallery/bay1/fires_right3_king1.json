@@ -1,0 +1,37 @@
+{
+  "group": "fires",
+  "fireId": "right_3",
+  "fireIndex": 9,
+  "target": "king_left1",
+  "firePosition": [
+    3.4,
+    -1.0,
+    -80.85
+  ],
+  "distanceToKingM": 8.98,
+  "emitter": "flame",
+  "watts": 500.0,
+  "lightColor": [
+    1.0,
+    0.6,
+    0.27
+  ],
+  "lightReach": 10.0,
+  "indirectClamp": 6.0,
+  "encoding": "rgbm_pow4",
+  "power": 4,
+  "range": 0.04540737718343735,
+  "premultiplyAlpha": false,
+  "width": 1024,
+  "height": 1024,
+  "cyclesSamples": 64,
+  "diffuseBounces": 4,
+  "bakeSeconds": 5.86,
+  "stats": {
+    "peak": 0.04540737718343735,
+    "mean": 0.0011556170647963881,
+    "nonzero_fraction": 0.3240499496459961,
+    "bytes_exact": true,
+    "max_abs_err_over_peak": 0.0017643521697974652
+  }
+}

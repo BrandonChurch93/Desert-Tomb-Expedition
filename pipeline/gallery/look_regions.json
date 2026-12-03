@@ -1,0 +1,128 @@
+{
+  "schema": "gallery.look.regions.v1",
+  "note": "Exact region boxes and LOOK targets used in Task 16 Section 2 (and Task 17) so architecture and landing measure to the same numbers. Coordinates are normalized [x0, y0, x1, y1] on a 2720x1530 gallery.look frame (origin top-left). Metric: median CIE L* (D65, IEC 61966-2-1 sRGB -> linear Y = 0.2126*R + 0.7152*G + 0.0722*B; L* = 116*Y^(1/3)-16 for Y>0.008856 else 903.3*Y).",
+  "reference": "references/approved/Desert Tomb Expedition - R2 1B - 2720x1530.png",
+  "view": "gallery.look",
+  "resolution": [2720, 1530],
+  "regions": {
+    "beams_undersides": {
+      "description": "Dark stone undersides of the central transverse ceiling beams.",
+      "boxes_norm": [
+        [0.34, 0.25, 0.66, 0.30]
+      ],
+      "look_target_Lstar": 3.36,
+      "look_target_Y": 0.00372
+    },
+    "soffits": {
+      "description": "Left and right architrave / side-aisle soffits flanking the central beams, lit from below by the torches.",
+      "boxes_norm": [
+        [0.20, 0.23, 0.34, 0.28],
+        [0.66, 0.23, 0.80, 0.28]
+      ],
+      "look_target_Lstar": 29.84,
+      "look_target_Y": 0.06170
+    },
+    "ceiling": {
+      "description": "Central dark-blue star ceiling bay between the transverse beams.",
+      "boxes_norm": [
+        [0.35, 0.04, 0.65, 0.18]
+      ],
+      "look_target_Lstar": 12.97,
+      "look_target_Y": 0.01558
+    },
+    "upper_walls": {
+      "description": "Far-left and far-right upper side walls in bay 1.",
+      "boxes_norm": [
+        [0.02, 0.18, 0.14, 0.40],
+        [0.86, 0.18, 0.98, 0.40]
+      ],
+      "look_target_Lstar": 11.32,
+      "look_target_Y": 0.01306
+    },
+    "lower_walls": {
+      "description": "Far-left and far-right lower side walls in bay 1.",
+      "boxes_norm": [
+        [0.02, 0.48, 0.12, 0.72],
+        [0.88, 0.48, 0.98, 0.72]
+      ],
+      "look_target_Lstar": 6.91,
+      "look_target_Y": 0.00765
+    },
+    "near_floor": {
+      "description": "Central foreground aisle floor near the camera.",
+      "boxes_norm": [
+        [0.30, 0.82, 0.70, 0.96]
+      ],
+      "look_target_Lstar": 42.77,
+      "look_target_Y": 0.13003
+    },
+    "mid_floor": {
+      "description": "Central mid-hall aisle floor in the main torchlight pool.",
+      "boxes_norm": [
+        [0.38, 0.68, 0.62, 0.79]
+      ],
+      "look_target_Lstar": 54.07,
+      "look_target_Y": 0.22043
+    },
+    "far_floor": {
+      "description": "Central deep-hall floor falling off toward the dark far end.",
+      "boxes_norm": [
+        [0.45, 0.56, 0.55, 0.64]
+      ],
+      "look_target_Lstar": 7.06,
+      "look_target_Y": 0.00782
+    },
+    "plinth_tops": {
+      "description": "Top horizontal ledges of the left and right statue plinths.",
+      "boxes_norm": [
+        [0.18, 0.72, 0.27, 0.76],
+        [0.73, 0.72, 0.82, 0.76]
+      ],
+      "look_target_Lstar": 26.32,
+      "look_target_Y": 0.04855
+    },
+    "plinth_fronts": {
+      "description": "Aisle-facing vertical fronts of the left and right statue plinths.",
+      "boxes_norm": [
+        [0.18, 0.77, 0.27, 0.86],
+        [0.73, 0.77, 0.82, 0.86]
+      ],
+      "look_target_Lstar": 42.16,
+      "look_target_Y": 0.12604
+    },
+    "col_beside_flame": {
+      "description": "Aisle-facing column shafts directly adjacent to the lit torches.",
+      "boxes_norm": [
+        [0.23, 0.37, 0.28, 0.52],
+        [0.72, 0.37, 0.77, 0.52]
+      ],
+      "look_target_Lstar": 54.31,
+      "look_target_Y": 0.22272
+    },
+    "col_away_flame": {
+      "description": "Outer/shadowed faces of the foreground columns facing away from the flame.",
+      "boxes_norm": [
+        [0.14, 0.38, 0.19, 0.54],
+        [0.81, 0.38, 0.86, 0.54]
+      ],
+      "look_target_Lstar": 24.24,
+      "look_target_Y": 0.04174
+    },
+    "far_end": {
+      "description": "Dark far-end wall / portal at the vanishing point of the hall.",
+      "boxes_norm": [
+        [0.46, 0.44, 0.54, 0.54]
+      ],
+      "look_target_Lstar": 0.41,
+      "look_target_Y": 0.00046
+    },
+    "whole_frame": {
+      "description": "Full 2720x1530 frame median.",
+      "boxes_norm": [
+        [0.0, 0.0, 1.0, 1.0]
+      ],
+      "look_target_Lstar": 23.03,
+      "look_target_Y": 0.03809
+    }
+  }
+}
