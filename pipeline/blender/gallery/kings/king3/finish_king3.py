@@ -1,0 +1,372 @@
+"""King 3: UV sets, maps baked on the figure's own mesh, the exported model and its manifest.
+
+  blender -b out/work/king3/king3_form.blend --python pipeline/blender/gallery/kings/king3/finish_king3.py
+
+Reads the form build_king3.py saved. No second mesh and no cage: the bake passes (place, normal, part,
+occlusion) are taken on the figure's own mesh in its own `UVMap`, and albedo, normal and orm are computed
+from them by code, texel by texel, in the figure's own space. So the diamond lattice has no seam at a UV
+island's edge, and its scale and count are the sheet's (sheet_table.json).
+
+Writes public/assets/gallery/kings/king3/king3.glb, maps/king3_{albedo,normal,orm}.png (2048), manifest.json,
+and out/work/king3/king3_maps.blend (git-ignored) for the mapped still.
+"""
+import hashlib
+import json
+import math
+import os
+import sys
+
+import bpy
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+GALLERY = os.path.abspath(os.path.join(HERE, "..", ".."))
+REPO = os.path.abspath(os.path.join(GALLERY, "..", "..", ".."))
+if GALLERY not in sys.path:
+    sys.path.insert(0, GALLERY)
+from common import export_glb, smart_uv_unwrap  # noqa: E402
+
+WORK = os.path.join(REPO, "out", "work", "king3")
+OUT = os.path.join(REPO, "public", "assets", "gallery", "kings", "king3")
+MAPS = os.path.join(OUT, "maps")
+os.makedirs(MAPS, exist_ok=True)
+S = json.load(open(os.path.join(HERE, "sheet_table.json")))
+H = 3.5
+RES = 2048
+BODY, ROBE, COLLAR, HEM, HELMET, CROWN, MACE, SPEAR, EYES = range(9)
+
+# Colours named from the sheet (measure_sheet.py reads them lit; these are the surfaces' own colours).
+GOLD = np.array([1.00, 0.74, 0.30])          # polished yellow gold (base colour of a metal, linear)
+GOLD_DEEP = np.array([0.80, 0.50, 0.17])     # gold in the creases
+TEAL = np.array([0.070, 0.300, 0.290])       # turquoise stone (sheet, lit: sRGB 81,140,138)
+TEAL_DARK = np.array([0.022, 0.110, 0.115])  # its dark veins (sheet: sRGB 43,86,87)
+TEAL_LIGHT = np.array([0.150, 0.420, 0.390])
+RED = np.array([0.300, 0.018, 0.016])        # red stone studs (sheet, lit: sRGB 105,31,30)
+DUST = np.array([0.55, 0.47, 0.36])          # pale dust
+SCAR = np.array([0.17, 0.012, 0.02])         # the mark on the cheek (sheet: dark red)
+
+ob = next(o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith("king3"))
+info = json.loads(ob["king3_info"])
+sc = bpy.context.scene
+bpy.context.view_layer.objects.active = ob
+ob.select_set(True)
+me = ob.data
+
+# ----------------------------------------------------------------------------- UV sets
+smart_uv_unwrap(ob, uv_name="UVMap", angle_limit=66.0, island_margin=0.0025)
+if "UVLightmap" not in me.uv_layers:
+    me.uv_layers.new(name="UVLightmap")       # the second set, for baked light: the same unique, non-overlapping layout
+n_loops = len(me.loops)
+uv = np.empty(n_loops * 2, dtype=np.float32)
+me.uv_layers["UVMap"].data.foreach_get("uv", uv)
+me.uv_layers["UVLightmap"].data.foreach_set("uv", uv)
+me.uv_layers.active = me.uv_layers["UVMap"]
+me.uv_layers["UVMap"].active_render = True
+
+# ----------------------------------------------------------------------------- bake passes on the figure's own mesh
+sc.render.engine = "CYCLES"
+sc.cycles.device = "CPU"
+sc.render.threads_mode = "FIXED"
+sc.render.threads = 4
+sc.render.bake.margin = 6
+sc.render.bake.use_clear = True
+sc.render.bake.use_selected_to_active = False
+
+mat = bpy.data.materials.new("king3_bake")
+mat.use_nodes = True
+nt = mat.node_tree
+nt.nodes.clear()
+out = nt.nodes.new("ShaderNodeOutputMaterial")
+emi = nt.nodes.new("ShaderNodeEmission")
+nt.links.new(emi.outputs[0], out.inputs[0])
+geo = nt.nodes.new("ShaderNodeNewGeometry")
+att = nt.nodes.new("ShaderNodeAttribute")
+att.attribute_name = "part"
+div = nt.nodes.new("ShaderNodeMath")
+div.operation = "DIVIDE"
+div.inputs[1].default_value = 10.0
+nt.links.new(att.outputs["Fac"], div.inputs[0])
+img_node = nt.nodes.new("ShaderNodeTexImage")
+me.materials.clear()
+me.materials.append(mat)
+for p in me.polygons:
+    p.material_index = 0
+
+
+def bake(name, kind, link_from=None, samples=1, res=RES):
+    img = bpy.data.images.new(name, res, res, alpha=False, float_buffer=True)
+    img.colorspace_settings.name = "Non-Color"
+    img_node.image = img
+    nt.nodes.active = img_node
+    img_node.select = True
+    for l in list(emi.inputs[0].links):
+        nt.links.remove(l)
+    if link_from is not None:
+        nt.links.new(link_from, emi.inputs[0])
+    sc.cycles.samples = samples
+    bpy.ops.object.bake(type=kind)
+    a = np.empty(res * res * 4, dtype=np.float32)
+    img.pixels.foreach_get(a)
+    bpy.data.images.remove(img)
+    return a.reshape(res, res, 4)[:, :, :3].astype(np.float64)
+
+
+P = bake("k3_pos", "EMIT", geo.outputs["Position"])
+N = bake("k3_nrm", "EMIT", geo.outputs["Normal"])
+PART = np.rint(bake("k3_part", "EMIT", div.outputs[0])[:, :, 0] * 10.0).astype(np.int32)
+AO_RES = 1024
+ao_small = bake("k3_ao", "AO", None, samples=24, res=AO_RES)[:, :, 0]
+AO = np.repeat(np.repeat(ao_small, RES // AO_RES, axis=0), RES // AO_RES, axis=1)
+nl = np.linalg.norm(N, axis=2, keepdims=True)
+N = N / np.maximum(nl, 1e-6)
+covered = (nl[:, :, 0] > 0.5)
+print("[king3] bake passes done; covered texels %.1f %%" % (100.0 * covered.mean()))
+
+# ----------------------------------------------------------------------------- noise in the figure's own space
+def hash3(ix, iy, iz, seed=0):
+    h = (ix.astype(np.int64) * 73856093) ^ (iy.astype(np.int64) * 19349663) ^ (iz.astype(np.int64) * 83492791) ^ (seed * 2654435761)
+    h = (h ^ (h >> 13)) * 1274126177
+    h = h ^ (h >> 16)
+    return (h & 0xFFFFFF).astype(np.float64) / float(0xFFFFFF)
+
+
+def vnoise(Pm, freq, seed=0):
+    q = Pm * freq
+    i = np.floor(q).astype(np.int64)
+    f = q - i
+    f = f * f * (3 - 2 * f)
+    acc = 0.0
+    for dx in (0, 1):
+        for dy in (0, 1):
+            for dz in (0, 1):
+                w = (f[..., 0] if dx else 1 - f[..., 0]) * (f[..., 1] if dy else 1 - f[..., 1]) * (f[..., 2] if dz else 1 - f[..., 2])
+                acc = acc + w * hash3(i[..., 0] + dx, i[..., 1] + dy, i[..., 2] + dz, seed)
+    return acc
+
+
+def fbm(Pm, freq, octaves=4, seed=0):
+    acc, amp, tot = 0.0, 1.0, 0.0
+    for o in range(octaves):
+        acc = acc + amp * vnoise(Pm, freq * (2 ** o), seed + o * 17)
+        tot += amp
+        amp *= 0.5
+    return acc / tot
+
+
+def worley(Pm, cell, seed=0):
+    """Distance to the nearest feature point (in cells) and that point's random value."""
+    q = Pm / cell
+    i = np.floor(q).astype(np.int64)
+    best = np.full(q.shape[:-1], 9.0)
+    val = np.zeros(q.shape[:-1])
+    for dx in (-1, 0, 1):
+        for dy in (-1, 0, 1):
+            for dz in (-1, 0, 1):
+                cx, cy, cz = i[..., 0] + dx, i[..., 1] + dy, i[..., 2] + dz
+                fx = cx + hash3(cx, cy, cz, seed + 1)
+                fy = cy + hash3(cx, cy, cz, seed + 2)
+                fz = cz + hash3(cx, cy, cz, seed + 3)
+                d = np.sqrt((q[..., 0] - fx) ** 2 + (q[..., 1] - fy) ** 2 + (q[..., 2] - fz) ** 2)
+                m = d < best
+                best = np.where(m, d, best)
+                val = np.where(m, hash3(cx, cy, cz, seed + 4), val)
+    return best, val
+
+
+def sstep(a, b, x):
+    t = np.clip((x - a) / (b - a), 0.0, 1.0)
+    return t * t * (3 - 2 * t)
+
+
+X, Y, Z = P[:, :, 0], P[:, :, 1], P[:, :, 2]
+is_robe = PART == ROBE
+is_gold_part = ~is_robe
+
+# ----------------------------------------------------------------------------- the robe's diamond lattice, at the sheet's scale and count
+# Sheet: diamonds 0.0314 H wide and 0.039 H tall, about 6.7 across the hips, about 15 rows from the neckline to the hem.
+pitch_z = S["diamond_h(upright diagonal)"] * H
+N_AROUND = 20                      # diamonds round the robe: its girth at the hips / 0.0314 H
+th = np.arctan2(X, -(Y - info["robe_cy"]))
+u = th / (2 * math.pi) * N_AROUND
+v = (Z - S["teal_bottom_y"] * H) / pitch_z
+a_, b_ = u + v, u - v
+da, db = np.abs(a_ - np.rint(a_)), np.abs(b_ - np.rint(b_))
+d_line = np.minimum(da, db)
+LINE_HALF, GROOVE_HALF = 0.105, 0.022
+line = (1.0 - sstep(LINE_HALF - 0.015, LINE_HALF + 0.015, d_line))            # the gold band of a double line
+groove = (1.0 - sstep(GROOVE_HALF - 0.008, GROOVE_HALF + 0.012, d_line))      # the dark channel between its two lines
+r_stud = np.sqrt(da ** 2 + db ** 2)
+stud = 1.0 - sstep(0.125, 0.150, r_stud)                                    # red stone at each crossing
+bezel = (1.0 - sstep(0.185, 0.205, r_stud)) * (1.0 - stud)                  # its gold setting
+gold_on_robe = np.clip(np.maximum(line * (1.0 - 0.0 * groove), bezel), 0, 1) * (1.0 - stud)
+stone = (1.0 - gold_on_robe) * (1.0 - stud)
+
+# ----------------------------------------------------------------------------- heights (metres) for the normal map
+ham_d, ham_v = worley(P, 0.034, seed=5)                 # hammer marks: shallow facets
+hammer = (sstep(0.0, 0.75, ham_d) - 0.5) * 0.0010 * (0.5 + ham_v)
+fine = (fbm(P, 220.0, 2, seed=9) - 0.5) * 0.00012
+h = np.zeros((RES, RES))
+gold_w = np.where(is_robe, gold_on_robe, 1.0)
+h += gold_w * (hammer + fine)
+dome = np.sqrt(np.clip(1.0 - (r_stud / 0.150) ** 2, 0.0, 1.0))
+robe_h = line * 0.0022 - groove * line * 0.0016 + bezel * 0.0026 + stud * (0.0018 + 0.0030 * dome)
+robe_h += stone * (fbm(P, 60.0, 3, seed=21) - 0.5) * 0.0005
+h += np.where(is_robe, robe_h, 0.0)
+
+# the mark on the cheek (king's right cheek, the viewer's left): a short slanting cut
+eye_z = info["eye_z"] * H
+sc_a = np.array([-0.036 * H, eye_z - 0.012 * H])       # upper end (x, z)
+sc_b = np.array([-0.026 * H, eye_z - 0.040 * H])       # lower end
+ab = sc_b - sc_a
+tt = np.clip(((X - sc_a[0]) * ab[0] + (Z - sc_a[1]) * ab[1]) / (ab @ ab), 0.0, 1.0)
+d_sc = np.sqrt((X - (sc_a[0] + tt * ab[0])) ** 2 + (Z - (sc_a[1] + tt * ab[1])) ** 2)
+face_front = (PART == BODY) & (Y < info["head_c_y"] - 0.02 * H) & (Z > eye_z - 0.07 * H) & (Z < eye_z + 0.01 * H)
+scar = np.where(face_front, 1.0 - sstep(0.0016 * H * 0.5, 0.0016 * H * 1.6, d_sc), 0.0) * (0.55 + 0.45 * np.sin(tt * math.pi))
+h -= scar * 0.0016
+
+# ----------------------------------------------------------------------------- dust: on upward faces and in creases only
+crease = 1.0 - sstep(0.45, 0.85, AO)
+dn = fbm(P, 9.0, 4, seed=31)
+dust_up = sstep(0.45, 0.95, N[:, :, 2]) * sstep(0.30, 0.62, dn + 0.25 * N[:, :, 2])
+dust = np.clip(0.80 * dust_up + 0.50 * crease * sstep(0.35, 0.7, fbm(P, 25.0, 3, seed=33)), 0.0, 0.85)
+
+# ----------------------------------------------------------------------------- albedo, roughness, metal
+mott = fbm(P, 14.0, 4, seed=41)
+gold_col = GOLD[None, None, :] * (0.90 + 0.14 * mott[..., None])
+gold_col = gold_col * (1.0 - 0.55 * crease[..., None]) + GOLD_DEEP[None, None, :] * (0.55 * crease[..., None])
+vein = sstep(0.52, 0.60, fbm(P, 38.0, 4, seed=51)) * 0.75
+speck = sstep(0.62, 0.78, vnoise(P, 520.0, seed=53))
+teal_col = TEAL[None, None, :] * (0.80 + 0.45 * fbm(P, 22.0, 3, seed=55)[..., None])
+teal_col = teal_col + (TEAL_LIGHT - TEAL)[None, None, :] * (0.45 * speck[..., None])
+teal_col = teal_col * (1 - vein[..., None]) + TEAL_DARK[None, None, :] * vein[..., None]
+red_col = RED[None, None, :] * (0.75 + 0.6 * dome[..., None])
+robe_col = teal_col * stone[..., None] + gold_col * gold_on_robe[..., None] * (1.0 - 0.35 * (groove * line)[..., None]) + red_col * stud[..., None]
+alb = np.where(is_robe[..., None], robe_col, gold_col)
+metal = np.where(is_robe, gold_on_robe, 1.0)
+rough_gold = 0.24 + 0.16 * mott + 0.25 * crease
+rough = np.where(is_robe, gold_on_robe * rough_gold + stone * (0.34 + 0.25 * vein) + stud * 0.22, rough_gold)
+# the mark
+alb = alb * (1 - scar[..., None]) + SCAR[None, None, :] * scar[..., None]
+metal = metal * (1 - 0.85 * scar)
+rough = rough * (1 - scar) + 0.7 * scar
+# dust lies over everything
+alb = alb * (1 - dust[..., None]) + DUST[None, None, :] * dust[..., None]
+metal = metal * (1 - dust)
+rough = rough * (1 - dust) + 0.92 * dust
+ao_out = np.clip(0.35 + 0.65 * AO, 0.0, 1.0)
+
+# ----------------------------------------------------------------------------- tangent-space normal from the heights
+def central(a, axis):
+    return 0.5 * (np.roll(a, -1, axis=axis) - np.roll(a, 1, axis=axis))
+
+
+dPu = np.stack([central(P[:, :, c], 1) for c in range(3)], axis=2)
+dPv = np.stack([central(P[:, :, c], 0) for c in range(3)], axis=2)
+su = np.linalg.norm(dPu, axis=2)      # metres per texel along U
+sv = np.linalg.norm(dPv, axis=2)
+ok = (su > 2e-4) & (su < 0.02) & (sv > 2e-4) & (sv < 0.02)
+med = float(np.median(su[ok & covered])) if (ok & covered).any() else 0.002
+su = np.where(ok, su, med)
+sv = np.where(ok, sv, med)
+gx = np.clip(central(h, 1) / su, -2.5, 2.5)
+gy = np.clip(central(h, 0) / sv, -2.5, 2.5)
+gx = np.where(ok, gx, 0.0)
+gy = np.where(ok, gy, 0.0)
+nrm = np.stack([-gx, -gy, np.ones_like(gx)], axis=2)
+nrm /= np.linalg.norm(nrm, axis=2, keepdims=True)
+print("[king3] texel size (median): %.2f mm" % (med * 1000.0))
+
+
+def lin_to_srgb(x):
+    x = np.clip(x, 0.0, 1.0)
+    return np.where(x <= 0.0031308, 12.92 * x, 1.055 * np.power(x, 1 / 2.4) - 0.055)
+
+
+def save_png(name, rgb, srgb):
+    """rgb: values as they are to stand in the file (0..1), rows bottom-up as Blender keeps them."""
+    img = bpy.data.images.new(name, RES, RES, alpha=False)
+    img.colorspace_settings.name = "sRGB" if srgb else "Non-Color"
+    px = np.ones((RES, RES, 4), dtype=np.float32)
+    # Blender converts a byte image's buffer to the file's values through the image's colour space:
+    # give linear values for an sRGB image, the plain values for a Non-Color one.
+    px[:, :, :3] = rgb
+    img.pixels.foreach_set(px.ravel())
+    path = os.path.join(MAPS, name + ".png")
+    img.filepath_raw = path
+    img.file_format = "PNG"
+    img.save()
+    return img, path
+
+
+alb_img, alb_path = save_png("king3_albedo", np.clip(alb, 0, 1), True)
+nrm_img, nrm_path = save_png("king3_normal", nrm * 0.5 + 0.5, False)
+orm_img, orm_path = save_png("king3_orm", np.stack([ao_out, np.clip(rough, 0.04, 1.0), np.clip(metal, 0, 1)], axis=2), False)
+
+# check in the baked maps that gold is metal (what King 1 taught)
+g = covered & is_gold_part & (dust < 0.05) & (scar < 0.05)
+lr = covered & is_robe & (gold_on_robe > 0.95) & (dust < 0.05)
+st = covered & is_robe & (stone > 0.95) & (dust < 0.05)
+checks = {
+    "metal_mean_on_gold_parts(no dust)": round(float(metal[g].mean()), 3),
+    "metal_mean_on_lattice_lines(no dust)": round(float(metal[lr].mean()), 3) if lr.any() else None,
+    "metal_mean_on_teal_stone": round(float(metal[st].mean()), 3) if st.any() else None,
+    "robe_texels_share_gold_lines": round(float(gold_on_robe[covered & is_robe].mean()), 3),
+    "robe_texels_share_red_studs": round(float(stud[covered & is_robe].mean()), 3),
+    "dust_mean": round(float(dust[covered].mean()), 3),
+    "texel_mm_median": round(med * 1000.0, 2),
+    "lattice": {"diamonds_round_the_robe": N_AROUND, "row_pitch_H": round(pitch_z / H, 4),
+                "rows_neckline_to_hem": round((S["collar_bottom_y(centre, first teal)"] - S["teal_bottom_y"]) * H / pitch_z, 1)},
+}
+print("[king3] map checks", json.dumps(checks))
+
+# ----------------------------------------------------------------------------- the figure's own material (for the mapped still) and the export
+m2 = bpy.data.materials.new("king3")
+m2.use_nodes = True
+t2 = m2.node_tree
+bsdf = t2.nodes["Principled BSDF"]
+
+
+def tex(path, cs):
+    n = t2.nodes.new("ShaderNodeTexImage")
+    n.image = bpy.data.images.load(path)
+    n.image.colorspace_settings.name = cs
+    return n
+
+
+ta, tn, to = tex(alb_path, "sRGB"), tex(nrm_path, "Non-Color"), tex(orm_path, "Non-Color")
+t2.links.new(ta.outputs["Color"], bsdf.inputs["Base Color"])
+sep = t2.nodes.new("ShaderNodeSeparateColor")
+t2.links.new(to.outputs["Color"], sep.inputs[0])
+t2.links.new(sep.outputs[1], bsdf.inputs["Roughness"])
+t2.links.new(sep.outputs[2], bsdf.inputs["Metallic"])
+nm = t2.nodes.new("ShaderNodeNormalMap")
+nm.uv_map = "UVMap"
+t2.links.new(tn.outputs["Color"], nm.inputs["Color"])
+t2.links.new(nm.outputs["Normal"], bsdf.inputs["Normal"])
+me.materials.clear()
+me.materials.append(m2)
+
+glb = os.path.join(OUT, "king3.glb")
+tris = export_glb(ob, glb)
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(WORK, "king3_maps.blend"))
+
+
+def entry(path, kind, extra=None):
+    b = open(path, "rb").read()
+    e = {"path": os.path.relpath(path, REPO).replace(os.sep, "/"), "partId": "gallery.gold-kings-eight-designs",
+         "kind": kind, "bytes": len(b), "sha256": hashlib.sha256(b).hexdigest()}
+    if extra:
+        e.update(extra)
+    return e
+
+
+manifest = {
+    "id": "king3", "label": "Gold king, left 3: King 3 (T-D, third figure from the left)", "status": "in work",
+    "heightM": H, "origin": "soles", "faces": "+Z in the glTF file (-Y in Blender)",
+    "uvSets": ["UVMap", "UVLightmap"],
+    "files": [entry(glb, "model", {"triangles": tris}), entry(alb_path, "albedo", {"size": RES}), entry(nrm_path, "normal", {"size": RES}),
+              entry(orm_path, "orm", {"size": RES, "channels": "R occlusion, G roughness, B metal"})],
+    "checks": checks,
+}
+json.dump(manifest, open(os.path.join(OUT, "manifest.json"), "w"), indent=1)
+print("[king3] exported", glb, "triangles", tris)

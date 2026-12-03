@@ -47,21 +47,21 @@ PART_NAMES = ["body", "robe", "collar", "hem", "helmet", "crown", "mace", "spear
 # ----------------------------------------------------------------------------- targets from the sheet (fractions of H)
 T = {
     "shoulder_top": 0.668,
-    "shoulder_joint_x": 0.115,
-    "elbow_x": 0.136, "elbow_z": 0.540,
+    "shoulder_joint_x": 0.106,
+    "elbow_x": 0.150, "elbow_z": 0.512, "elbow_outer": 0.5 * S["elbow_span_w(widest)"],
     "upper_arm_w": 0.095,
     "fist_h": 0.087,
-    "fist_r": (-0.043, 0.522),   # king's right hand (viewer's left): x, z of the fist's centre
+    "fist_r": (-0.038, 0.5225),   # king's right hand (viewer's left): x, z of the fist's centre
     "fist_l": (0.0767, 0.533),   # king's left hand (viewer's right)
-    "head_w": 0.100,             # skull with ears (the helmet with flaps is 0.113 wide on the sheet)
+    "head_w": 0.132,             # skull with ears (the helmet with flaps is 0.113 wide on the sheet)
     "neck_w": 0.096,
     "chin": S["chin_y"], "eyes": S["eyes_y"], "brow_edge": S["crown_base_y(helmet_brow_edge)"],
-    "helmet_w": S["head_w(helmet_with_flaps)"], "helmet_top": 0.888, "flap_bottom": 0.728, "face_w": S["face_w(between_flaps)"],
+    "helmet_w": S["head_w(helmet_with_flaps)"], "helmet_top": 0.888, "flap_bottom": 0.733, "face_w": S["face_w(between_flaps)"],
     "brow_plate_top": S["helmet_brow_plate_top_y"],
     "crown_cz": 1.0 - S["ray_tip_radius(from_fan_centre)"], "crown_R": S["ray_tip_radius(from_fan_centre)"],
-    "disc_R": 0.062, "ray_n": S["ray_count"], "ray_w": 0.0165,
+    "disc_R": 0.062, "ray_n": S["ray_count"], "ray_w": 0.0135,
     "collar_top": S["collar_top_y(centre)"], "collar_bot": S["collar_bottom_y(centre, first teal)"],
-    "strap_top": S["robe_neckline_top_y(straps)"], "neck_loop_rx": 0.052,
+    "strap_top": S["robe_neckline_top_y(straps)"], "neck_loop_rx": 0.075,
     "hem": S["hem_bottom_y"], "teal_bot": S["teal_bottom_y"],
     # robe half widths by height (sheet: teal extents), front view
     "robe_prof": [(S["hem_bottom_y"], 0.5 * S["robe_w_at_hem"]), (0.10, 0.5 * S["robe_w_at_0.10H"]), (0.20, 0.5 * S["robe_w_at_0.20H"]),
@@ -75,9 +75,9 @@ T = {
     "spear_shaft_d": S["spear_shaft_w(perpendicular)"],
 }
 
-HEAD_TALL = 1.14      # the sheet's face is long: chin to eyes 0.0735 H against a head 0.100 H wide
-CLAV_DROP_DEG = 14.0
-NECK_LEN_MAX = 1.75
+HEAD_TALL = 0.865      # the sheet's face is long: chin to eyes 0.0735 H against a head 0.100 H wide
+CLAV_DROP_DEG = 6.0
+NECK_LEN_MAX = 2.3
 ARM_BONES = lambda s: [f"upperarm_{s}", f"lowerarm_{s}", f"hand_{s}"] + [f"{f}_0{i}_{s}" for f in ("index", "middle", "ring", "pinky", "thumb") for i in (1, 2, 3)]
 HAND_BONES = lambda s: [f"hand_{s}"] + [f"{f}_0{i}_{s}" for f in ("index", "middle", "ring", "pinky", "thumb") for i in (1, 2, 3)]
 
@@ -162,6 +162,31 @@ class Body:
         ob.to_mesh_clear()
         return co
 
+    def eyes_native(self):
+        """MPFB's own eye helpers (masked out of the body) give the eyes' place and size."""
+        mods = [m for m in self.ob.modifiers if m.type == "MASK"]
+        for m in mods:
+            m.show_viewport = False
+        bpy.context.view_layer.update()
+        dg0 = bpy.context.evaluated_depsgraph_get()
+        ev0 = self.ob.evaluated_get(dg0)
+        me0 = ev0.to_mesh()
+        out = []
+        if not hasattr(self, "_eye_idx"):
+            self._eye_idx = []
+            for gn in ("helper-l-eye", "helper-r-eye"):
+                g = self.ob.vertex_groups.get(gn)
+                self._eye_idx.append([v.index for v in me0.vertices if any(q.group == g.index and q.weight > 0.5 for q in v.groups)])
+        for idx in self._eye_idx:
+            pts = [me0.vertices[i].co.copy() for i in idx]
+            c = sum(pts, Vector()) / len(pts)
+            out.append((c, float(np.mean([(q - c).length for q in pts]))))
+        ev0.to_mesh_clear()
+        for m in mods:
+            m.show_viewport = True
+        bpy.context.view_layer.update()
+        return out
+
     def mask(self, names):
         return np.isin(self.dom, list(names))
 
@@ -170,7 +195,7 @@ class Body:
         return self.rig.matrix_world @ (pb.head if end == "head" else pb.tail)
 
 
-def pose_and_fit(body):
+def pose_and_fit(body, adj, par=None, iters=7):
     """Pose the arms, then fit the bone scales so the measured widths and heights meet the sheet's."""
     rig = body.rig
     for b in rig.data.bones:
@@ -180,9 +205,11 @@ def pose_and_fit(body):
         pb.rotation_mode = "QUATERNION"
     co0 = body.arrays()
     z_sole = co0[:, 2].min()
-    par = {"s_u": 1.6, "s_f": 1.45, "s_h": 1.6, "s_head": 1.25, "s_neck": 1.28, "neck_len": 1.3, "s_clav": 1.3, "k": 1.62, "L_u": 0.92}
+    if par is None:
+        par = {"s_u": 1.6, "s_f": 1.45, "s_head": 1.25, "s_neck": 1.55, "neck_len": 1.3, "s_clav": 1.3, "k": 1.62, "L_u": 0.92, "elbow_x": T["elbow_x"]}
+    par["s_h"] = adj["s_h"]
     log = []
-    for it in range(5):
+    for it in range(iters):
         # reset the pose
         for pb in rig.pose.bones:
             pb.rotation_quaternion = (1, 0, 0, 0)
@@ -197,7 +224,7 @@ def pose_and_fit(body):
             rig.pose.bones[f"lowerarm_{s}"].scale = (par["s_f"], 1.0, par["s_f"])
             rig.pose.bones[f"hand_{s}"].scale = (par["s_h"],) * 3
         rig.pose.bones["neck_01"].scale = (par["s_neck"], par["neck_len"], par["s_neck"])
-        rig.pose.bones["head"].scale = (par["s_head"], par["s_head"] * HEAD_TALL, par["s_head"] * 1.04)
+        rig.pose.bones["head"].scale = (par["s_head"], par["s_head"] * HEAD_TALL, par["s_head"] * 0.84)
         bpy.context.view_layer.update()
         for s, sg in (("l", 1.0), ("r", -1.0)):   # sloping shoulders: the collar bones drop
             _rotate_pose_bone_world(rig, f"clavicle_{s}", Quaternion((0, 1, 0), math.radians(sg * CLAV_DROP_DEG)))
@@ -206,11 +233,14 @@ def pose_and_fit(body):
             sh = body.bone_pt(f"upperarm_{s}")
             pb = rig.pose.bones[f"upperarm_{s}"]
             L = (body.bone_pt(f"upperarm_{s}", "tail") - sh).length
-            ex, ez = sg * nat(T["elbow_x"]), zn(T["elbow_z"])
-            dy2 = L * L - (ex - sh.x) ** 2 - (ez - sh.z) ** 2
-            ey = sh.y + math.sqrt(max(dy2, 0.0)) * 0.9       # the elbow sits back of the shoulder
+            ex, ez = sg * nat(par["elbow_x"]), zn(T["elbow_z"])
+            ey = sh.y + nat(0.030)                             # the elbow sits a little back of the shoulder
+            if s == "l":
+                L_req = math.sqrt((ex - sh.x) ** 2 + (ez - sh.z) ** 2 + (ey - sh.y) ** 2)
+                L_ratio = L_req / L
             _aim_pose_bone_to_point(rig, f"upperarm_{s}", (ex, ey, ez))
             fx, fz = T["fist_l"] if s == "l" else T["fist_r"]
+            fx, fz = fx + adj[f"fist_{s}"][0], fz + adj[f"fist_{s}"][1]
             el = body.bone_pt(f"lowerarm_{s}")
             Lf = (body.bone_pt(f"lowerarm_{s}", "tail") - el).length + 0.045 * par["s_h"]
             wx, wz = nat(fx), zn(fz)
@@ -224,7 +254,12 @@ def pose_and_fit(body):
         co = body.arrays()
         z = co[:, 2] - z_sole
         m_sh = body.mask(["clavicle_l", "clavicle_r", "upperarm_l", "upperarm_r"])
-        sh_top = z[m_sh].max()
+        xa = np.abs(co[:, 0]) * k / H
+        band_sh = m_sh & (xa > 0.100) & (xa < 0.140)
+        sh_top = z[band_sh].max() if band_sh.any() else z[m_sh].max()
+        arm_outer = co[body.mask(["upperarm_l", "lowerarm_l"]), 0].max() * k / H
+        eyes_n = body.eyes_native()
+        eyes_z = (float(np.mean([c.z for c, _ in eyes_n])) - z_sole) * k / H
         # upper arm width, king's left arm, mid row between the shoulder top and the elbow
         m_ul = body.mask(["upperarm_l"])
         e_z = body.bone_pt("lowerarm_l").z - z_sole
@@ -242,7 +277,7 @@ def pose_and_fit(body):
         chin = z[front].min()
         sj = body.bone_pt("upperarm_l")
         meas = {"k": k, "sh_top": sh_top * k / H, "ua_w": ua_w * k / H, "head_w": head_w * k / H, "neck_w": neck_w * k / H,
-                "chin": chin * k / H, "sh_joint_x": sj.x * k / H}
+                "chin": chin * k / H, "sh_joint_x": sj.x * k / H, "eyes": eyes_z, "arm_outer": arm_outer}
         log.append(dict(meas, **{p: round(v, 3) for p, v in par.items()}))
         # corrections
         par["k"] = k * T["shoulder_top"] / meas["sh_top"]
@@ -253,7 +288,9 @@ def pose_and_fit(body):
         clh, clt = body.bone_pt("clavicle_l"), body.bone_pt("clavicle_l", "tail")
         par["s_clav"] *= (nat(T["shoulder_joint_x"]) - clh.x) / max(1e-4, clt.x - clh.x)
         nk = (body.bone_pt("neck_01", "tail") - body.bone_pt("neck_01")).length
-        par["neck_len"] = min(NECK_LEN_MAX, par["neck_len"] * max(0.5, 1.0 + (T["chin"] - meas["chin"]) * H / k / max(1e-4, nk)))
+        par["neck_len"] = max(0.7, min(NECK_LEN_MAX, par["neck_len"] * max(0.5, 1.0 + (T["eyes"] - meas["eyes"]) * H / k / max(1e-4, nk))))
+        par["L_u"] *= L_ratio
+        par["elbow_x"] += 0.8 * (T["elbow_outer"] - meas["arm_outer"])
     for row in log:
         print("[king3 fit]", {a: (round(b, 4) if isinstance(b, float) else b) for a, b in row.items()})
     return par, z_sole, fists
@@ -333,47 +370,49 @@ def build():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     basemesh, rig = make_human()
     body = Body(basemesh, rig)
-    par, z_sole, fist_targets = pose_and_fit(body)
-    k = par["k"]
+    adj = {"fist_l": [0.0, 0.0], "fist_r": [0.0, 0.0], "s_h": 2.1}
+    par = None
+    sp_dir0 = Vector(((T["spear_tip"][0] - T["spear_end"][0]) * H, 0.0, (T["spear_tip"][1] - T["spear_end"][1]) * H)).normalized()
+    for ps in range(3):
+        par, z_sole, fist_targets = pose_and_fit(body, adj, par, iters=7 if ps == 0 else 3)
+        k = par["k"]
 
-    def to_final(p):  # native -> metres, soles at 0
-        return Vector((p[0] * k, p[1] * k, (p[2] - z_sole) * k))
+        def to_final(p):  # native -> metres, soles at 0
+            return Vector((p[0] * k, p[1] * k, (p[2] - z_sole) * k))
 
-    def to_native(p):
-        return Vector((p[0] / k, p[1] / k, p[2] / k + z_sole))
+        g_r0 = to_final(Vector(fist_targets["r"]))
+        mace_top0 = Vector((T["mace_ball_x"] * H, g_r0.y + 0.05 * H, (T["mace_ball_top"] - 0.5 * T["mace_ball_d"]) * H))
+        mc_dir0 = (mace_top0 - g_r0).normalized()
+        gl = to_final(grip(body, "l", sp_dir0))
+        gr = to_final(grip(body, "r", mc_dir0))
+        co_p = body.arrays()
+        hs = []
+        for s in ("l", "r"):
+            m = body.mask(HAND_BONES(s))
+            xs, zs = co_p[m, 0] * k / H, (co_p[m, 2] - z_sole) * k / H
+            cx, cz, fh = 0.5 * (xs.min() + xs.max()), 0.5 * (zs.min() + zs.max()), zs.max() - zs.min()
+            tx, tz = T[f"fist_{s}"]
+            print(f"[king3 pass {ps}] fist {s}: centre ({cx:.4f}, {cz:.4f}) target ({tx:.4f}, {tz:.4f}) height {fh:.4f} width {xs.max() - xs.min():.4f}")
+            g = (gl if s == "l" else gr) / H
+            if s == "l":
+                (x0, z0), (x1, z1) = T["spear_end"], T["spear_tip"]
+            else:
+                (x0, z0), (x1, z1) = (S["mace_lower_end_x_off(by eye)"], T["mace_end_z"]), (T["mace_ball_x"], T["mace_ball_top"] - 0.5 * T["mace_ball_d"])
+            x_line = x0 + (g.z - z0) / (z1 - z0) * (x1 - x0)
+            print(f"[king3 pass {ps}] grip {s}: x {g.x:.4f}, the sheet's shaft line there {x_line:.4f}")
+            if ps < 2:
+                adj[f"fist_{s}"][0] += x_line - g.x
+                adj[f"fist_{s}"][1] += tz - cz
+            hs.append(fh)
+        if ps < 2:
+            adj["s_h"] *= T["fist_h"] / (0.5 * (hs[0] + hs[1]))
+    print("[king3] adj", adj)
 
     # ---- what the hands hold: lines through the grips, from the sheet's ends
     # spear (king's left hand): from the butt in front of the toes to the tip beside the head
-    g_l0 = to_final(Vector(fist_targets["l"]))
-    g_r0 = to_final(Vector(fist_targets["r"]))
-    sp_dir0 = Vector(((T["spear_tip"][0] - T["spear_end"][0]) * H, 0.0, (T["spear_tip"][1] - T["spear_end"][1]) * H)).normalized()
-    mace_top0 = Vector((T["mace_ball_x"] * H, g_r0.y + 0.05 * H, (T["mace_ball_top"] - 0.5 * T["mace_ball_d"]) * H))
-    mc_dir0 = (mace_top0 - g_r0).normalized()
-    gl = to_final(grip(body, "l", sp_dir0))
-    gr = to_final(grip(body, "r", mc_dir0))
 
     # eye balls: MPFB's own eye helpers give their place and size (they are masked out of the body)
-    eye_balls = []
-    mask_mod = [m for m in basemesh.modifiers if m.type == "MASK"]
-    for m in mask_mod:
-        m.show_viewport = False
-    bpy.context.view_layer.update()
-    dg0 = bpy.context.evaluated_depsgraph_get()
-    ev0 = basemesh.evaluated_get(dg0)
-    me0 = ev0.to_mesh()
-    for gn in ("helper-l-eye", "helper-r-eye"):
-        g = basemesh.vertex_groups.get(gn)
-        if g is None:
-            print("[king3] no group", gn, [x.name for x in basemesh.vertex_groups if "eye" in x.name.lower()])
-            continue
-        pts = [to_final(v.co) for v in me0.vertices if any(q.group == g.index and q.weight > 0.5 for q in v.groups)]
-        cpt = sum(pts, Vector()) / len(pts)
-        rad = float(np.mean([(p_ - cpt).length for p_ in pts]))
-        eye_balls.append((cpt, rad))
-    ev0.to_mesh_clear()
-    for m in mask_mod:
-        m.show_viewport = True
-    bpy.context.view_layer.update()
+    eye_balls = [(to_final(c), r * k) for c, r in body.eyes_native()]
     co = body.arrays()
     dom = body.dom
     # ---- the body's mesh, in metres
@@ -387,6 +426,14 @@ def build():
     for v in bm.verts:
         v.co = to_final(v.co)
     part = bm.faces.layers.int.new("part")
+    bid = bm.verts.layers.int.new("bid")      # which bone moves a body vertex most (for the table's measures)
+    BID = {"head": 1, "neck_01": 2, "upperarm_l": 3, "upperarm_r": 4, "lowerarm_l": 5, "lowerarm_r": 6}
+    for nm in HAND_BONES("l"):
+        BID[nm] = 7
+    for nm in HAND_BONES("r"):
+        BID[nm] = 8
+    for v in bm.verts:
+        v[bid] = BID.get(dom[v.index], 0)
     lm = {}
     for b in ("head", "neck_01", "upperarm_l", "upperarm_r", "lowerarm_l", "lowerarm_r", "hand_l", "hand_r", "clavicle_l", "spine_03", "pelvis"):
         lm[b] = to_final(body.bone_pt(b))
@@ -442,6 +489,36 @@ def build():
     sy0, sy1 = min(p.y for p in skull), max(p.y for p in skull)
     head_c = Vector((0.0, 0.5 * (sy0 + sy1), 0.0))
     eye_z = float(np.mean([c.z for c, _ in eye_balls])) if eye_balls else T["eyes"] * H
+    # the bull neck: the sheet's neck is as wide as the jaw and flares to the shoulders. MPFB's neck is pushed out
+    # to that girth (only outward, fading out at the jaw).
+    neck_y0 = 0.5 * (lm["neck_01"].y + lm["neck_01_tail"].y) + 0.004 * H
+    nz0, nz2 = 0.650 * H, 0.748 * H
+    for v in bm.verts:
+        if v[bid] > 2 or v.co.z < nz0 or v.co.z > nz2:
+            continue
+        t = (v.co.z - nz0) / (nz2 - nz0)
+        ay = neck_y0 + (head_c.y - neck_y0) * t
+        rx = (0.074 - 0.024 * min(1.0, t / 0.5)) * H
+        ry = rx * 0.96
+        dx, dy = v.co.x, v.co.y - ay
+        rel = math.sqrt((dx / rx) ** 2 + (dy / ry) ** 2)
+        if 1e-3 < rel < 1.0:
+            w = 1.0 if t < 0.72 else max(0.0, (1.0 - t) / 0.28)
+            w = w * min(1.0, t / 0.12)
+            f = 1.0 + (1.0 / rel - 1.0) * w
+            v.co.x, v.co.y = dx * f, ay + dy * f
+    bm.normal_update()
+    # the heavy shoulders' ridge from the neck to the arm (the sheet's strap top stands at 0.6975 H, the arm's top at 0.668 H)
+    for v in bm.verts:
+        ax = abs(v.co.x) / H
+        if v[bid] > 2 or ax > 0.125 or v.co.z < 0.60 * H or v.co.z > 0.70 * H or v.normal.z < 0.25:
+            continue
+        zt = float(np.interp(ax, [0.0, 0.05, 0.075, 0.115, 0.125], [0.700, 0.700, 0.693, 0.668, 0.660])) * H
+        w = min(1.0, (v.normal.z - 0.25) / 0.5) * max(0.0, 1.0 - abs(v.co.y - neck_y0) / (0.05 * H)) * min(1.0, max(0.0, (ax - 0.035) / 0.02))
+        if v.co.z < zt:
+            v.co.z += (zt - v.co.z) * w
+    bm.normal_update()
+    bvh_skin = BVHTree.FromBMesh(bm)
     print("[king3] eye balls:", [(tuple(round(q / H, 4) for q in c), round(r / H, 4)) for c, r in eye_balls])
     n0 = len(bm.faces)
     for c, r in eye_balls:
@@ -514,35 +591,91 @@ def build():
         rings.append(ring); kinds.append(ROBE)
     # collar: a gold band up the neck from the robe's neck edge
     band_h = (T["collar_top"] - T["collar_bot"]) * H
-    rings.append(neck_loop(extra_r=0.004 * H, dz=0.0005 * H)); kinds.append(COLLAR)
-    rings.append(neck_loop(extra_r=0.003 * H, dz=0.55 * band_h)); kinds.append(COLLAR)
-    rings.append(neck_loop(extra_r=-0.003 * H, dz=1.0 * band_h)); kinds.append(COLLAR)
-    rings.append(neck_loop(extra_r=-0.012 * H, dz=1.02 * band_h)); kinds.append(COLLAR)
+    # (the sheet's collar is a thin gold rim on the neckline, no band up the neck)
+    rings.append(neck_loop(extra_r=0.001 * H, dz=0.0005 * H)); kinds.append(COLLAR)
+    rings.append(neck_loop(extra_r=-0.003 * H, dz=0.003 * H)); kinds.append(COLLAR)
+    rings.append(neck_loop(extra_r=-0.007 * H, dz=0.004 * H)); kinds.append(COLLAR)
+    rings.append(neck_loop(extra_r=-0.013 * H, dz=0.003 * H)); kinds.append(COLLAR)
 
-    # keep the robe and collar outside the body by the offset (never sunk into the skin)
+    # the robe is fitted to the trunk alone (the arms and hands pass outside it)
+    bm_t = bm.copy()
+    lb = bm_t.verts.layers.int.get("bid")
+    bmesh.ops.delete(bm_t, geom=[v for v in bm_t.verts if v[lb] >= 3], context="VERTS")
+    bvh_torso = BVHTree.FromBMesh(bm_t)
+
     def push_out(p, off):
-        hit = bvh_all.find_nearest(p)
+        hit = bvh_torso.find_nearest(p)
         if hit[0] is None:
             return p
         loc, nrm, _, dist = hit
-        d = (p - loc).dot(nrm)
-        if d < off:
+        if (p - loc).dot(nrm) < off:
             return loc + nrm * off
         return p
 
-    first_yoke = len(rings) - NY - 4
-    for ri in range(first_yoke - 6, len(rings)):
-        off = offs if kinds[ri] == ROBE else offs + 0.004 * H
-        if ri == len(rings) - 1:
-            off = 0.001 * H
+    x_arm = 0.094 * H            # the armhole's edge: the robe's straps end here (sheet: 0.5 * robe_w_at_0.60H)
+
+    def off_at(off, x, z):
+        """The offset from the skin; at the armhole's edge the robe dives under the skin along a clean line."""
+        if z < 0.565 * H:
+            return off
+        t = (abs(x) - (x_arm - 0.014 * H)) / (0.014 * H)
+        return off if t <= 0 else off - min(1.6, t) * (off + 0.010 * H)
+
+    for ri in range(len(rings)):
+        off = offs if kinds[ri] == ROBE else offs + 0.003 * H
+        last = ri >= len(rings) - 2
+        if last:
+            off = 0.0008 * H if ri == len(rings) - 2 else -0.004 * H
         for j in range(NT):
             p = rings[ri][j]
-            # the armholes: leave the design shape where the arm passes through (the arm covers it)
-            if abs(p.x) > 0.075 * H and p.z < 0.655 * H:
+            if p.z < 0.44 * H:
                 continue
-            for _ in range(2):
-                p = push_out(p, off)
+            tree = bvh_skin if p.z > 0.585 * H else bvh_torso
+            if p.z < 0.64 * H:      # radial: out from the trunk's axis to the skin plus the offset
+                t_ax = min(1.0, max(0.0, (p.z / H - 0.60) / 0.10))
+                o = Vector((0.0, cy + (neck_c.y - cy) * t_ax, p.z))
+                dv = Vector((p.x, p.y - o.y, 0.0))
+                r0 = dv.length
+                dn = dv / r0
+                if p.z < 0.585 * H:
+                    hit = tree.ray_cast(o + dn * 1.5, -dn, 1.5)
+                    if hit[0] is not None:
+                        p = o + dn * max(r0, (hit[0] - o).length + off_at(off, hit[0].x, p.z))
+                else:               # the arm is one skin with the trunk here: where the ray meets the arm, the robe ends
+                    hit = tree.ray_cast(o + dn * 1.5, -dn, 1.5)
+                    if hit[0] is not None:
+                        q = hit[0] + dn * off_at(off, hit[0].x, p.z)
+                        if abs(q.x) > x_arm:
+                            q = o + dn * (x_arm / abs(dn.x))
+                        p = q
+            else:                   # at the shoulders and the neck: the robe lies on the skin, out and up from the neck's axis
+                dv = Vector((p.x, p.y - neck_c.y, 0.0))
+                dvn = dv.normalized()
+                up = 0.50 + 0.40 * abs(dvn.x)       # more outward at the chest and the back, more upward on the shoulders
+                dn = (dvn * math.sqrt(1.0 - up * up) + Vector((0.0, 0.0, up))).normalized()
+                hit = tree.ray_cast(p + dn * 0.04 * H, -dn, 0.11 * H)
+                if hit[0] is not None:
+                    p = hit[0] + dn * off_at(off, hit[0].x, p.z)
             rings[ri][j] = p
+        # no hollow of the skin (the pit of the throat, the armpit's fold) shows through: the ring's shift is evened out
+        if rings[ri][0].z > 0.585 * H or rings[ri][NT // 4].z > 0.585 * H:
+            new = [rings[ri][j].copy() for j in range(NT)]
+            for _ in range(2):
+                cur = [q.copy() for q in new]
+                for j in range(NT):
+                    acc = Vector((0.0, 0.0, 0.0))
+                    for dj in (-3, -2, -1, 0, 1, 2, 3):
+                        acc += cur[(j + dj) % NT]
+                    new[j] = acc / 7.0
+            for j in range(NT):
+                # keep the higher and the farther of the two (never back under the skin), except at the armhole
+                q = new[j]
+                if abs(rings[ri][j].x) < x_arm - 0.016 * H:
+                    rings[ri][j].z = max(rings[ri][j].z, q.z) if kinds[ri] == ROBE else q.z
+    if os.environ.get("KING3_DEBUG"):
+        for ri in range(len(rings) - 8, len(rings)):
+            print("[dbg ring]", ri, kinds[ri], [tuple(round(c / H, 4) for c in rings[ri][j]) for j in (NT - 3, NT - 2, NT - 1, 0, 1, 2, 3, 6)])
+    bm_t.free()
     n0 = len(bm.faces)
     vr = [[bm.verts.new(p) for p in ring] for ring in rings]
     lay = bm.faces.layers.int.get("part")
@@ -557,7 +690,7 @@ def build():
     # ------------------------------------------------------------------ helmet (one shell with a rim), crown (one closed shape)
     a = 0.5 * T["helmet_w"] * H
     skull_d = sy1 - sy0
-    b = 0.5 * skull_d + 0.5 * (T["helmet_w"] - T["head_w"]) * H
+    b = 0.5 * skull_d + 0.005 * H
     z_eq = (T["eyes"] + 0.012) * H
     z_top = T["helmet_top"] * H
     c = z_top - z_eq
@@ -569,7 +702,7 @@ def build():
         if z >= z_eq:
             s = math.sqrt(max(0.0, 1.0 - ((z - z_eq) / c) ** 2))
         else:
-            s = 1.0 + 0.10 * ((z_eq - z) / (z_eq - z_flap)) ** 2
+            s = 1.0 - 0.03 * ((z_eq - z) / (z_eq - z_flap)) ** 2
         s += bump / a
         return Vector((a * s * math.sin(th), head_c.y - b * s * math.cos(th), z))
 
@@ -583,6 +716,23 @@ def build():
         d = abs((th + math.pi) % (2 * math.pi) - math.pi)
         return T["brow_plate_top"] * H - (T["brow_plate_top"] - T["brow_edge"] - 0.022) * H * min(1.0, d / th_f)
 
+    # the skull and the ears stay inside the helmet's wall
+    lay_bid = bm.verts.layers.int.get("bid")
+    for v in bm.verts:
+        if v[lay_bid] != 1 or v.co.z < z_flap:
+            continue
+        zz = min(v.co.z, z_top - 0.012 * H)
+        dth = abs(math.atan2(v.co.x, -(v.co.y - head_c.y)))
+        if not (zz > z_brow + 0.003 * H or dth > th_f + math.radians(3.0)):
+            continue
+        s_ = math.sqrt(max(0.0, 1.0 - ((zz - z_eq) / c) ** 2)) if zz >= z_eq else 1.0
+        ai, bi = max(1e-3, a * s_ - 0.009 * H), max(1e-3, b * s_ - 0.009 * H)
+        rel = (v.co.x / ai) ** 2 + ((v.co.y - head_c.y) / bi) ** 2
+        if rel > 1.0:
+            q = 1.0 / math.sqrt(rel)
+            v.co.x *= q
+            v.co.y = head_c.y + (v.co.y - head_c.y) * q
+        v.co.z = zz
     hv = []
     for i in range(NV + 1):
         row = []
@@ -646,10 +796,10 @@ def build():
         u = Vector((math.cos(ang), 0, math.sin(ang)))
         w = Vector((-math.sin(ang), 0, math.cos(ang)))
         base = Vector((0, yc, ccz))
-        mid0 = base + u * (Rd + 0.38 * (R - Rd)) - w * hw_ray * 1.08
-        mid1 = base + u * (Rd + 0.38 * (R - Rd)) + w * hw_ray * 1.08
-        far0 = base + u * (Rd + 0.80 * (R - Rd)) - w * hw_ray * 0.72
-        far1 = base + u * (Rd + 0.80 * (R - Rd)) + w * hw_ray * 0.72
+        mid0 = base + u * (Rd + 0.45 * (R - Rd)) - w * hw_ray * 0.92
+        mid1 = base + u * (Rd + 0.45 * (R - Rd)) + w * hw_ray * 0.92
+        far0 = base + u * (Rd + 0.88 * (R - Rd)) - w * hw_ray * 0.66
+        far1 = base + u * (Rd + 0.88 * (R - Rd)) + w * hw_ray * 0.66
         tip = base + u * R
         ray_parts.append((root0, mid0, far0, tip, far1, mid1, root1, ang))
     rim_between = []
@@ -668,8 +818,8 @@ def build():
         base = Vector((0, yc, ccz))
         for sgn in (-1.0, 1.0):
             r_root = V(base + u * Rd * 0.985 + Vector((0, sgn * t_ray, 0)))
-            r_mid = V(base + u * (Rd + 0.38 * (R - Rd)) + Vector((0, sgn * t_ray, 0)))
-            r_far = V(base + u * (Rd + 0.80 * (R - Rd)) + Vector((0, sgn * t_ray * 0.7, 0)))
+            r_mid = V(base + u * (Rd + 0.45 * (R - Rd)) + Vector((0, sgn * t_ray, 0)))
+            r_far = V(base + u * (Rd + 0.88 * (R - Rd)) + Vector((0, sgn * t_ray * 0.7, 0)))
             quads = [(v_root0, v_mid0, r_mid, r_root), (v_mid0, v_far0, r_far, r_mid), (r_root, r_mid, v_mid1, v_root1), (r_mid, r_far, v_far1, v_mid1)]
             tris = [(v_far0, v_tip, r_far), (r_far, v_tip, v_far1)]
             for q in quads + tris:
@@ -722,6 +872,9 @@ def build():
             pass
     crown_faces = new_faces_since(bm, n0)
     set_part(bm, crown_faces, CROWN)
+    kx = S["ray_span_w"] / (2.0 * T["crown_R"])       # the sheet's fan is a little narrower than it is high
+    for v in set(v for f in crown_faces for v in f.verts):
+        v.co.x *= kx
     bmesh.ops.recalc_face_normals(bm, faces=list(crown_faces))
 
     # ------------------------------------------------------------------ mace (king's right hand, viewer's left)
@@ -732,9 +885,9 @@ def build():
     hit = bvh_all.ray_cast(Vector((ball_c.x, -3.0, ball_c.z)), Vector((0, 1, 0)))
     y_surf = hit[0].y if hit[0] is not None else gr.y
     ball_c.y = min(y_surf - ball_r * 0.9, gr.y + 0.02 * H)
-    d = (ball_c - gr).normalized()
-    t_end = (T["mace_end_z"] * H - gr.z) / d.z
-    end = gr + d * t_end
+    end = Vector((S["mace_lower_end_x_off(by eye)"] * H, 0.0, T["mace_end_z"] * H))
+    end.y = ball_c.y + (gr.y - ball_c.y) * (end.z - ball_c.z) / (gr.z - ball_c.z)
+    d = (ball_c - end).normalized()
     rs = 0.5 * T["mace_shaft_d"] * H
     _append_cylinder(bm, end, ball_c - d * ball_r * 0.8, rs * 1.05, rs * 0.95, segs=14)
     _append_ellipsoid(bm, ball_c, (ball_r, ball_r, ball_r), u_segs=24, v_segs=16)
@@ -751,8 +904,8 @@ def build():
     tip = Vector((T["spear_tip"][0] * H, 0.0, T["spear_tip"][1] * H))
     butt = Vector((T["spear_end"][0] * H, toe_y - 0.012 * H, T["spear_end"][1] * H))
     # the line runs butt -> grip; the tip lies on it at the sheet's height
-    d = (gl - butt).normalized()
-    tip = butt + d * ((tip.z - butt.z) / d.z)
+    tip.y = butt.y + (gl.y - butt.y) * (tip.z - butt.z) / (gl.z - butt.z)
+    d = (tip - butt).normalized()
     rs = 0.5 * T["spear_shaft_d"] * H
     z_sock = T["spear_socket_z"] * H
     sock = butt + d * ((z_sock - butt.z) / d.z)
@@ -766,11 +919,12 @@ def build():
     side = Vector((1, 0, 0)) - d * d.x
     side.normalize()
     fwd = d.cross(side).normalized()
-    stations = [(0.0, 0.30, 1.0), (0.10, 0.55, 1.0), (t_w * 0.6, 0.90, 0.95), (t_w, 1.0, 0.85), (0.5 * (t_w + 1), 0.78, 0.6), (0.82, 0.42, 0.4), (0.94, 0.17, 0.25)]
+    t_w *= 0.8
+    stations = [(0.0, 0.30, 1.0), (0.07, 0.60, 0.9), (t_w * 0.6, 0.93, 0.75), (t_w, 1.0, 0.7), (t_w + 0.33 * (1 - t_w), 0.70, 0.6), (t_w + 0.62 * (1 - t_w), 0.42, 0.45), (t_w + 0.88 * (1 - t_w), 0.15, 0.25)]
     ringsb = []
     for t, wf, tf in stations:
         cpt = sock + d * (t * bl_len)
-        w_, th_ = wmax * wf, rs * 0.85 * tf
+        w_, th_ = wmax * wf, rs * 0.5 * tf
         ringsb.append([cpt - side * w_, cpt - fwd * th_, cpt + side * w_, cpt + fwd * th_])
     vb = [[bm.verts.new(p) for p in r] for r in ringsb]
     for i in range(len(vb) - 1):
@@ -811,15 +965,19 @@ def measure(ob, info):
     X, Y, Z = co[:, 0] / H, co[:, 1] / H, co[:, 2] / H
     r4 = lambda v: round(float(v), 4)
     B = {}
-    body = vpart == BODY
-    robe = vpart == ROBE
+    pm = np.zeros((9, n), dtype=bool)
+    for p in me.polygons:
+        pm[part_f[p.index], list(p.vertices)] = True
+    vbid = np.array([d.value for d in me.attributes["bid"].data])
+    body = pm[BODY]
+    robe = pm[ROBE]
     B["crown_top_y"] = r4(Z.max())
     B["soles_y"] = r4(Z.min())
-    cr = vpart == CROWN
+    cr = pm[CROWN]
     B["ray_span_w"] = r4(np.ptp(X[cr]))
     B["ray_tip_radius(from_fan_centre)"] = r4(Z[cr].max() - T["crown_cz"])
     B["ray_count"] = int(T["ray_n"])
-    hm = vpart == HELMET
+    hm = pm[HELMET]
     B["head_w(helmet_with_flaps)"] = r4(np.ptp(X[hm & (Z > T["eyes"])]))
     front_edge = hm & (np.abs(X) < 0.012) & (Y < info["head_c_y"] / H)
     B["crown_base_y(helmet_brow_edge)"] = r4(Z[front_edge].min())
@@ -828,18 +986,17 @@ def measure(ob, info):
     B["eyes_y"] = r4(info["eye_z"])
     lmz = {a: np.array(b) / H for a, b in info["lm"].items()}
     hj = lmz["head"]
-    chin_m = body & (Z > hj[2] - 0.08) & (np.abs(X) < 0.012) & (Y < hj[1] - 0.03) & (Z < info["eye_z"] - 0.04)
-    # chin = lowest point of the jaw's front on the centre line, above the neck
+    chin_m = body & (vbid == 1) & (np.abs(X) < 0.012) & (Z < info["eye_z"] - 0.045)
+    # chin = the lowest point of the jaw's front on the centre line (within 0.02 H behind the chin's point)
     if chin_m.any():
         yy = Y[chin_m]; zz = Z[chin_m]
-        front_most = yy < np.percentile(yy, 35)
-        B["chin_y"] = r4(zz[front_most].min())
-    cl = vpart == COLLAR
+        B["chin_y"] = r4(zz[yy < yy.min() + 0.02].min())
+    cl = pm[COLLAR]
     cfm = cl & (np.abs(X) < 0.01) & (Y < info["neck_c_y"] / H)
     B["collar_top_y(centre)"] = r4(Z[cfm].max())
     B["collar_bottom_y(centre, first teal)"] = r4(Z[cfm].min())
     B["robe_neckline_top_y(straps)"] = r4(Z[robe].max() - 0.010)   # the back stands 0.010 higher than the straps by design
-    B["hem_bottom_y"] = r4(Z[vpart == HEM].min())
+    B["hem_bottom_y"] = r4(Z[pm[HEM]].min())
     B["teal_bottom_y"] = r4(Z[robe].min())
     for key, f in (("robe_w_at_0.10H", 0.10), ("robe_w_at_0.20H", 0.20), ("robe_w_at_0.30H", 0.30), ("robe_w_at_0.40H(hips)", 0.40), ("robe_w_at_0.60H(chest)", 0.60)):
         m = robe & (np.abs(Z - f) < 0.012)
@@ -874,13 +1031,13 @@ def measure(ob, info):
         B[nm.replace("upper_arm_w", "upper_arm_w_own")] = r4((sign * X[m]).max() - (sign * X[m]).min())
     gl, gr = np.array(info["gl"]) / H, np.array(info["gr"]) / H
     for nm, g in (("viewer_right", gl), ("viewer_left", gr)):
-        m = body & (np.abs(X - g[0]) < 0.05) & (np.abs(Z - g[2]) < 0.075) & (Y < g[1] + 0.04)
+        m = body & (vbid == (7 if nm == "viewer_right" else 8))
         B[f"fist_h({nm})"] = r4(np.ptp(Z[m]))
         B[f"fist_top_y({nm})"] = r4(Z[m].max())
         B[f"fist_bottom_y({nm})"] = r4(Z[m].min())
         B[f"fist_w({nm})"] = r4(np.ptp(X[m]))
         B[f"fist_centre_x_off({nm})"] = r4(0.5 * (X[m].max() + X[m].min()))
-    mc = vpart == MACE
+    mc = pm[MACE]
     bc = np.array(info["mace"]["ball_c"]) / H
     B["mace_head_w"] = r4(np.ptp(X[mc & (np.abs(Z - bc[2]) < 0.01)]))
     B["mace_head_top_y(with_knob)"] = r4(Z[mc].max())
@@ -889,7 +1046,7 @@ def measure(ob, info):
     B["mace_lower_end_x_off(by eye)"] = r4(info["mace"]["end"][0] / H)
     dm = np.array(info["mace"]["dir"])
     B["mace_shaft_lean_deg(by eye ends; top toward viewer left)"] = round(float(np.degrees(np.arctan2(-dm[0], dm[2]))), 1)
-    sp = vpart == SPEAR
+    sp = pm[SPEAR]
     B["spear_tip_y"] = r4(Z[sp].max())
     B["spear_tip_x_off"] = r4(info["spear"]["tip"][0] / H)
     B["spear_blade_w(max)"] = r4(np.ptp(X[sp & (Z > T["spear_socket_z"] + 0.02)]))

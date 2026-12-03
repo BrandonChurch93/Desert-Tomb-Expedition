@@ -1,6 +1,6 @@
 """Stills of King 3 from one fixed camera: front, level, 2720x1530, the figure centred as it stands on its sheet.
 
-  blender -b <file.blend> --python render_king3.py -- clay|maps <out.png> [samples]
+  blender -b <file.blend> --python render_king3.py -- clay|maps <out.png> [samples] [percent]
 
 clay: one grey matte material on everything. maps: the figure's own materials, neutral light.
 No mark, no label, no composite. The plinth under the feet is a plain staging block and is not exported.
@@ -15,6 +15,7 @@ from mathutils import Vector
 argv = sys.argv[sys.argv.index("--") + 1:]
 mode, out = argv[0], argv[1]
 samples = int(argv[2]) if len(argv) > 2 else 48
+percent = int(argv[3]) if len(argv) > 3 else 100   # working previews only; every still that is sent is 100
 H = 3.5
 sc = bpy.context.scene
 ob = next(o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith("king3"))
@@ -40,13 +41,13 @@ def mat(name, col, rough=0.8, metal=0.0):
     return m
 
 
-grey = mat("stage_grey", (0.16, 0.16, 0.165), 0.9)
-stone = mat("stage_stone", (0.30, 0.30, 0.31), 0.85)
+grey = mat("stage_grey", (0.035, 0.035, 0.037), 0.95)
+stone = mat("stage_stone", (0.09, 0.09, 0.092), 0.9)
 for o, m in ((pl, stone), (floor, grey), (wall, grey)):
     o.data.materials.clear()
     o.data.materials.append(m)
 if mode == "clay":
-    clay = mat("clay", (0.62, 0.60, 0.57), 0.75)
+    clay = mat("clay", (0.20, 0.20, 0.20), 0.8)
     ob.data.materials.clear()
     ob.data.materials.append(clay)
     for p in ob.data.polygons:
@@ -64,7 +65,7 @@ cam_d.sensor_height = 24.0
 frame_h = H / 0.856           # on the sheet the figure fills 1309 of 1530 px
 cam_d.lens = 24.0 * dist / frame_h
 sc.camera = cam
-sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 2720, 1530, 100
+sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 2720, 1530, percent
 
 # neutral light: a broad key from the upper left front, a fill, a soft top, grey world
 def area(name, loc, energy, size, col=(1, 1, 1)):
@@ -78,12 +79,12 @@ def area(name, loc, energy, size, col=(1, 1, 1)):
     return o
 
 
-area("key", (-5.5, -7.5, 6.0), 2600, 5.0)
-area("fill", (6.5, -6.0, 2.5), 700, 6.0)
-area("top", (0.0, -1.5, 8.5), 500, 6.0)
+area("key", (-5.5, -7.5, 6.0), 900, 9.0)
+area("fill", (6.5, -6.0, 2.5), 420, 9.0)
+area("top", (0.0, -2.5, 8.5), 300, 8.0)
 w = bpy.data.worlds.new("w")
 w.use_nodes = True
-w.node_tree.nodes["Background"].inputs[0].default_value = (0.10, 0.10, 0.105, 1)
+w.node_tree.nodes["Background"].inputs[0].default_value = (0.06, 0.06, 0.062, 1)
 w.node_tree.nodes["Background"].inputs[1].default_value = 1.0
 sc.world = w
 sc.render.engine = "CYCLES"
