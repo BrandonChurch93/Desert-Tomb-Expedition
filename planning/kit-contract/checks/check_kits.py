@@ -175,6 +175,9 @@ for name, repo in PROJ.items():
                 # a figure inside a hex hash is not the figure
                 if re.fullmatch(r'[0-9.:]+', w) and re.search(r'[0-9a-f]{12,}', t[max(0, m.start()-64): m.end()+64]) and re.search(r'[0-9a-f]', t[m.start()-1:m.start()]) and re.search(r'[0-9a-f]', t[m.end():m.end()+1]):
                     continue
+                # a time of day ("6:02 PM MT") is not the old figure of the same digits
+                if re.fullmatch(r'\d{1,2}:\d{2}', w) and re.match(r' ?[AP]M\b', t[m.end():m.end() + 4]):
+                    continue
                 P(f'"{w}" in {p.relative_to(kd)}:{line}: ...{ctx}...')
     # 4 slots
     slots = {}

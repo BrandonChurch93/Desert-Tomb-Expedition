@@ -1964,3 +1964,109 @@ What was not done, for the record:
 - No reader but the manager read addendum 002 before the push, and Partner had not read it.
 - Nobody has made a compilation yet, so nothing of Part C is tried. Whether attaching changes an audio file is not measured.
 - No sound was generated, no call was made to ElevenLabs, and nothing was spent.
+
+## After the builds had started: addendum 003, written at 6:59 PM MT, Dec 2, 2026 (this record: 7:07 PM MT)
+
+Why. Addendum 002, Part A, rule 8, had the lead read `kit/PROGRESS.md`, every addendum and the shared rules whole after every compaction. That sentence was the manager's, and it was wrong for a chat that had planned the project before it built it. MEASURED by both builds and mailed to the manager at 6:44 PM MT: six compactions in each chat since 5:30 PM MT, the last of them four to seven minutes apart, each followed by about 200 KB of reading in the Swamp's chat and 232 KB in the Desert's, and that reading by itself brought on the next. Both asked for a ruling. The Desert's lead had also acted once before its reading (a commit, a push and a mail; one damaged word, mended in 091633f).
+
+What happened, in order (Dec 2, 2026, Mountain Time):
+
+- 6:44 PM: both builds' mails.
+- 6:51 PM: the manager's call, mailed to both builds, nine rules, in force from the mail.
+- 6:59 PM: addendum 003 pushed, Swamp 09c9cfc on f301cba, Desert 56683cb on 091633f. One new file and one line at the end of `kit/addenda/README.md`. No config key, no other kit file.
+- 7:00 PM: both builds mailed the commit. 7:01 to 7:02 PM: the Desert's lead merged it (40bfc2e), read it whole and applied it (e8b3081). 7:05 PM: Partner mailed for its check.
+
+C238. Addendum 003, Part A, the card (rules 1 to 3). All of it is the manager's call (Dec 2, 2026).
+
+- Rule 1: after a compaction the lead reads eleven named sections of `kit/PROGRESS.md` and the end of its Session log, the README of the addenda, Part A of 003, the paragraph under Never in `AGENTS.md`, the sheet of the unit in hand and its own notes.
+- Rule 2: everything else is read from disk when the step in hand rests on it.
+- Rule 3: seven kinds of step are never done from what is remembered across a compaction, each with its reading named: a paid call or any step of the sound; a file attached to a message; a push, a merge or a helper's branch; anything put where others can open it; a helper started or briefed; a status or a question for Brandon; a score, a unit called done, a review stop or a hold.
+- Two things the file has that the mail of 6:51 PM did not: the paragraph under Never in rule 1, and what rule 1 says of a Session log that names no compaction (its last ten lines). The Desert's log is kept by spans of time and names no entry by compaction.
+- MEASURED by the manager at f301cba and 091633f: the eleven sections hold 12,395 of the 111,665 bytes of the Swamp's `kit/PROGRESS.md` and 15,439 of the 120,416 bytes of the Desert's. Part A is 1,722 bytes of the addendum's 6,514.
+- MEASURED by the Desert's lead, mailed 7:04 PM: 25,079 bytes read after its compaction of about 6:51 PM, and 17,067 more for the steps then in hand, where it had been 240 to 250 KB; no compaction in the 13 minutes after.
+
+C239. Addendum 003, Part B (rules 4 to 9). The manager's call (Dec 2, 2026).
+
+- Whole readings once in each phase and when an addendum arrives; a helper may read whole for the lead and write an index. A turn that begins with the memory uncut reads nothing again as a duty. A mail of the manager's is logged in two lines at most, and what prints much is run by a helper or written to a file. The first line under Status names the addendum. A new chat comes only through the manager and Brandon, as before. Each build reports once, MEASURED, the bytes read after a compaction and the minutes between two.
+- The lines it bears on, by number at the commit it names: addendum 002, line 47; `AGENTS.md`, line 86; `kit/08-BUILD-ORDER.md`, line 29; `kit/PROGRESS.md`, line 3; `kit/addenda/README.md`, line 3.
+
+C240. The tools and the checks.
+
+- `addenda/template_003.md` and `make_addendum_003.py` write the addendum into both repos. Nothing is written unless every heading the addendum names exists once (fourteen sections of `kit/PROGRESS.md`, seven headings of `AGENTS.md`, the parts of addenda 001 and 002), the Never section of `AGENTS.md` is one paragraph, `kit/shared/` holds six files, and each of five phrases is found exactly once.
+- `checks/check_build.py` raised two false alarms of its own at 6:53 PM: `kit/FAULTS.md` and `kit/REQUESTS.md`, which step 15 of Phase 0 has the builder start (`kit/08-BUILD-ORDER.md`, line 59). It now knows those two and the unit sheets under `kit/sheets/` as the builder's files. The version before is kept as `checks/check_build.before-builders-files.py`.
+- The checks: `check_build.py` read 0 problems in both repos before the addendum (after that mend) and 0 with it, on the commit before the push. The search for private words found in the new files only the link to the manager's chat and the file name of addendum 002 (and two older lines of the README that it has found before). The count of his words reads as before: one run of six everyday words in the Swamp's `kit/02-SUBJECT.md`, nothing new.
+
+What was not done, for the record:
+
+- No reader but the manager read addendum 003 before the push, and Partner had not read it. A builder reader was asked to read it at 7:07 PM, after the push.
+- The papers of this addendum (this record, the template and the tool) are not in the repos yet. They go in with the next entry of the manager's notes, so that the builds have one merge and not two.
+- The Swamp's lead has not yet reported its bytes and minutes under the new rules.
+
+## After the builds had started: addendum 004, written at 7:51 PM MT, Dec 2, 2026 (this record: 7:54 PM MT)
+
+Why. Three things came together in the hour after addendum 003.
+
+- A reader that the manager set to it played 003 through as a lead whose memory had just been cut. Everything the card named existed and every line number was right. It still found steps that a lead could get wrong to the letter: nothing said that a marked picture is never opened or what is done when the blocked-turn notice stands, a commit was not among the kinds of step, and that each `FOR THE MANAGER:` line is mailed stood in no addendum.
+- Both leads went on from the summary of a compaction before they had read anything, more than once each, and said so plainly in their mails (7:24, 7:25, 7:39 and 7:49 PM). In the Swamp's chat a status went out with two attached copies, and at the next compaction two messages to a helper and a first try at the private publish, which the hosting refused. In the Desert's chat a commit and a push, twice. Neither found harm.
+- The Desert's lead started six helpers that only read on its own machine, each with a full clone of 1.6 GB. Its disk fell from 6.2 GB free to 72 MB in about two minutes. Nothing was lost.
+
+Partner's rulings of that evening (its check of 003, and its answers on Blender scripts, content credentials, who asks Brandon and the comparison pictures) had reached the builds by the manager's mail of 7:18 PM only. A mail does not outlast a compaction, so 004 puts them on disk.
+
+What happened, in order (Dec 2, 2026, Mountain Time):
+
+- 7:07 PM: Partner passed addendum 003 with no change, and ruled that four things which reach every project of his are Partner's to bring to Brandon, once, from the morning of Dec 3.
+- 7:11 PM: the reader's report on 003. 7:18 PM: both builds mailed Partner's calls. 7:19 PM: Partner confirmed them, with the working reading on content credentials.
+- 7:22 to 7:33 PM: 004 drafted. 7:33 PM: two readers asked to play the draft through before the push. One reader's turn was blocked by a filter of the platform; it was not asked again, and its task was given to no other helper. 7:39 PM: the other reader's report. 7:41 to 7:46 PM: third draft. 7:47 PM: the same reader's second, short pass: every earlier finding mended, none mended wrongly, eight smaller points, seven of them mended in the fourth draft.
+- 7:51 PM: addendum 004 pushed, Swamp 76458f5 on 7691b92, Desert 5be6cc1 on 379c9ea. One new file. In `kit/addenda/README.md` the line for 003 is reworded and a line for 004 is added. No config key, no other kit file.
+- 7:52 PM: both builds and Partner mailed the commits.
+
+C241. Addendum 004, Part A, the card again (rules 1 to 4). It stands in the place of Part A of 003. All of it is the manager's call (Dec 2, 2026).
+
+- Rule 1 is an order, which 003 did not have. If the newest thing in the chat is the blocked-turn notice: pause the wake-up and end the turn, and when Brandon's message has come, the reading first. Otherwise the reading is the next thing done, before any commit, push, merge, publish, status, mail, message to a helper, attached file or brief, also one that is due and that the summary names as next. Then the check of the approved pictures, then one line in the Session log. A compaction begins no new task.
+- Rule 2, the reading: twelve sections of `kit/PROGRESS.md` ("Blocked turns" is the twelfth) and the end of the Session log; the README of the addenda, Part A of 004, the paragraph under Never in `AGENTS.md`; the unit's sheet as a text file; the lead's one file of notes. No picture.
+- Rule 3: everything else when a step rests on it. A compaction drops a loaded skill.
+- Rule 4: ten kinds of step, where 003 had seven. New: a picture opened or handed on (and none of the pictures under `planning/` is opened by the build), a commit, any message that carries a line for the manager, a message that changes what a helper does, a wait, a removal to make room. A print from before the compaction serves if it stands whole and git shows the file unchanged; where that is not plain, the file is read.
+- MEASURED by the manager at the commits named: Part A is 4,618 bytes of the addendum's 22,032 (Swamp) and 22,236 (Desert). The twelve sections hold 20,501 of the 154,669 bytes of the Swamp's `kit/PROGRESS.md` and 20,851 of the 162,441 bytes of the Desert's.
+- MEASURED by the leads since 003 and mailed: 28 to 32 KB read after a compaction, 19 to 43 KB more for the steps in hand, compactions 14 to 22 minutes apart, where it had been four to seven minutes and 200 KB and more.
+
+C242. Addendum 004, Part B (rules 5 to 11): the rest of 003, mended. The manager's call (Dec 2, 2026).
+
+- Rule 5: whole readings may be shared out, `kit/PROGRESS.md`, the older addenda and the shared files among them; they are not begun again after a cut (one line of the Session log per file); an index is a note and lives on a helper's branch that is never merged, under `out/work/` or in the helper's report, never under `kit/`.
+- Rule 6: a kit file is never read by its end. Rule 7: a helper saves its brief word for word to a file that git ignores and reads it again after a cut.
+- Rule 8: one sentence that has to stand in every summary, because in the moment after a compaction the summary is all a lead has. The manager's mail carries it as an instruction. STATED by a helper of the manager's, from its own compaction: its summary kept the instructions of a mail word for word and its own lines only in other words. Whether a lead's summary is made alike is UNKNOWN; each lead says once, after its next compaction, whether the sentence stood.
+- Rule 9: the first line under "Status" names 004, the command of the picture check and the notes file.
+- Rule 10: room on the lead's disk. A helper on the lead's machine that only reads takes no clone. One that needs a tree shares the lead's objects. Removed without asking, with a log line: what a command or a download makes again and no running step uses. Never without the manager's word: the folders of the planning days, the notes and indexes, an unpushed commit, a bought sound not yet in the private repo, what exists on that machine alone and would take long to make again. MEASURED on the manager's machine: a tree of main without `references/`, `planning/` and `sound/` that shares a clone's objects is under 3 MB.
+- Rule 11: rule 9 of 003 is done; both builds sent the line.
+
+C243. Addendum 004, Part C (rules 12 to 18): the calls that came by mail, on disk.
+
+- Rule 12, mail to the manager (the manager's call; part 4 of its mail of 5:34 PM): each `FOR THE MANAGER:` line is mailed as well; one line at the end of a phase and at a review stop.
+- Rule 13, Blender scripts. Partner's, in the manager's words: until Brandon has chosen a licence for the repo, no file that imports `bpy` goes onto `main`; what such files make may go there; the Desert's four, merged before the ruling reached that chat, stay, and no history is rewritten. The manager's, added: the files of such a branch that do not import `bpy` may go onto `main`; where the kit has a script as the recipe of what it makes, the script is committed on the work branch and the row on `main` names the branch and its commit. The reason is Blender's own page on scripts that use its Python interface (https://www.blender.org/about/license/). It is never a stop.
+- Rule 14, content credentials. Partner's ruling, with the manager's working reading and Partner's yes to it: no tool is ever run on a file to take such a block out; a new file made out of a generated picture is no removal if the picture stays in the repo untouched and the new file is entered with its recipe; where a change of format loses the block, the entry says so. The policy's line is section 3, item 4 (https://www.perplexity.ai/hub/legal/aup); the page shows the version that takes effect on January 1, 2027, and whether the version in force until then has the line is UNKNOWN. No legal judgement.
+- Rule 15, who asks Brandon (Partner's): the licence, Vercel's switch for training, ElevenLabs' switch for sharing and how generated pictures may be shown are Partner's to bring to him, once, from the morning of Dec 3, 2026. The build asks none of them and holds nothing for them.
+- Rule 16 (Partner's): until the comparison pictures exist, units are judged as `kit/07-QUALITY-BAR.md` has it under "Until the sets exist".
+- Rule 17, licences of what ships (the manager's): notices go into the built site, not the repo; CC0 packages and an unchanged MPL-2.0 build tool stand beside the kit's four; an OFL font takes its licence text along.
+- Rule 18, details of an account (the manager's, with Partner's addition): nothing that describes an account goes into the repo, the hosting account included; what a project spends against its cap is no such detail; no new line repeats the name of the ElevenLabs plan.
+- The lines it bears on, by number at 7691b92 and 379c9ea: addendum 003, lines 5, 7 to 25, 29, 31, 33, 35, 39; `AGENTS.md`, lines 62, 86, 149, 257, 258; `kit/08-BUILD-ORDER.md`, lines 29 and 32; addendum 002, line 44; `kit/06-ASSETS.md`, lines 152, 164, 165, 182 (Swamp) and 163, 175, 176, 193 (Desert); `kit/09-QA-GAUNTLET.md`, line 109 (Swamp) and 110 (Desert).
+
+C244. The tools and the checks.
+
+- `addenda/template_004.md` and `make_addendum_004.py` write the addendum into both repos and reword the README's line for 003. Nothing is written unless every heading the addendum names exists once (fifteen sections of `kit/PROGRESS.md`, eleven headings of `AGENTS.md`, the parts of addenda 001 to 003 and six rules of 002 by their first words), every phrase behind a line number is found exactly once, the Never section of `AGENTS.md` is one paragraph, `kit/shared/` holds six files, `out/work/` is ignored by git, no licence file exists, and what the addendum says of files that import `bpy` is what `git grep` shows at the commit: none on the Swamp's `main`, four on the Desert's.
+- The drafts were written into sparse trees of both repos that share the clones' objects, and each named line of both was printed by code and read.
+- `checks/check_build.py` showed fourteen problems at 7:49 PM, all of one kind and none real: the Desert's build had written the root page anew in Phase 0, as addendum 001, Part A, rule 39, has it do, and the kit's checks of that page ran on the build's page. Where a commit that is not the manager's changed the root page, the check now lays out the page as the kit was made final. The version before is kept as `checks/check_build.before-readme-fix.py`.
+- The checks: `check_build.py` read 0 problems in both repos before the push (after that mend) and 0 after it. The search for private words found in the new files only the link to the manager's chat, the address of the policy and the file name of addendum 002 (and two older lines of the README that it has found before). The count of his words against the list is as it was: one known run of six plain words in the Swamp's `kit/02-SUBJECT.md`.
+
+What was not done, for the record:
+
+- Partner had not read addendum 004 when it was pushed. It was mailed for its check at 7:52 PM.
+- The second reader's play-through of the Desert's draft was never made (its turn was blocked). The Desert's draft differs from the Swamp's in one point of rule 13 and in line numbers, and those were checked by code.
+- One of the reader's eight later points is not mended by a rule: `kit/sheets/` does not exist yet. A sheet is written before its unit starts, and rule 2 says so.
+- The papers of addenda 003 and 004 (this record, the templates and the tools) are not in the repos yet. They go in with the next entry of the manager's notes, one commit per repo.
+
+What followed the push of addendum 004 (written at 7:59 PM MT, Dec 2, 2026):
+
+- 7:55 PM: Partner mailed that it had read addendum 004 whole at both commits and passed it, with no change asked. The manager's two additions to rule 13 stand as the manager's calls. Partner's reason for its ruling on Blender scripts, in the manager's words: a work branch that is pushed is as public as `main`, and the ruling was never meant to cure that; it is there so that `main` never holds a file which the licence Brandon picks would force out, since that would mean rewriting history, while a branch can simply be dropped.
+- The UNKNOWN of rule 14 is closed. MEASURED by Partner, and at 7:56 PM by the manager through a page reader: the version of the policy that is in force until January 1, 2027 (https://www.perplexity.ai/hub/legal/aup-prior-2025-07-08, headed as the prior version, last updated July 8, 2025) has the same line as section 3, item 4. The addendum's sentence stays as pushed; the next addendum says that the line is in force now.
+- The platform's own page on marks (https://www.perplexity.ai/hub/legal/ai-content-marking-detection, last updated December 2, 2026), read by Partner and at 7:56 PM by the manager. What it says, in the manager's words: a file exported from the platform (PDF, PNG, JPEG, WebP or MP4) gets content credentials, and audio is not among the kinds it lists; the maker of a model may add a second mark, a watermark inside the pixels or the sound; a mark can be lost when a file is edited or converted; the policy does not allow marks to be removed; and a mark made for software does not stand in for a visible label where a law asks for one. It bears out the working reading of rule 14. That is how the manager reads it and not legal advice. If any page of his needs a label that people can see is a question Partner takes to Brandon.
+- For the next addendum, when one comes, and not before: the closed UNKNOWN above; and what a build does once Brandon has approved a final (Partner brings him wording on Dec 3; nothing changes for these builds now, both are in Phase 0).
+- The papers of addenda 003 and 004 (this record, the two templates, the two programs and the check for a running build) go into both repos with the commit that carries this paragraph.
