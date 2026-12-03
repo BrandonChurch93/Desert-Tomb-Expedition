@@ -14,7 +14,6 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Quality check: not reached
 - Wake-up: set. One repeating wake-up into this chat every 15 minutes (:10, :25, :40, :55), named "Desert Tomb Expedition - build wake-up", id `5dbbe003-4439-49f4-8420-344b8c6a1a21`. One that falls into a running turn starts nothing (addendum 006, rule 3).
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) First in the next turn: one Session log line for the twenty-second status as it went out, with its minute against its hour of 2:21 AM MT.
   - (12) The new king's first close still (a Blender render of 2:38 AM MT, kept unopened under `out/work/bay1/received/`): opened after the reading for a picture, beside `T-D`, and sent in the twenty-third status.
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (3) The audit's helper, without a task since 1:55 AM MT: its next task or its end.
@@ -25,7 +24,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (8) Addendum 007, when it is on `origin/main`: merged, read whole, logged.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Whether the steps before the cards of 12:48, 1:00, 1:17 and 1:29 AM MT ran before their cuts or after: looked up in the chat's own record.
-  - (11) The twenty-third status: the last message of its turn, with the clock's tick, within 30 minutes of the twenty-second's delivery and no sooner than 10; the tick's hour of 2:42 AM MT cannot be kept.
+  - (11) The twenty-third status: the last message of its turn, with the clock's tick, by 3:11 AM MT (30 minutes after the twenty-second went out) and no sooner than 2:51 AM MT.
 - Extensions: 0
 - Shared rules: `kit/shared/` copied from `studio-workflow` at commit: `f3d58b2`, by the planner. The Builder's own copy in Phase 0: done Dec 2, 2026, 5:41 PM MT, at commit `7921650`: five files unchanged, `PERPLEXITY-FACTS.md` not copied (addendum 001, Part E).
 - Review page: the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ (not published; made new at every phase gate; last put up Dec 2, 2026, 9:25 PM MT from commit `d025291`). The public review page on Vercel: none yet.
@@ -619,7 +618,6 @@ none
 - The corrected parts list (0 `built`, 101 `stand-in`) stands on `agent/ruling-parts-gate`, not on `main`: until it is taken, `main`'s 101 rows read `built`, and that word is not relied on.
 - Addendum 006, rule 14: the walk table's rows of its rules 11 and 12, and the check of cues never bought, stand on `agent/walk-cues-006` (`bbfeb1b`), not on `main`; open until that branch is read and taken.
 - Addendum 006, rule 16: each status until the bay is whole shows the bay's newest still at the look view with `LOOK` as a file of its own, named work in progress, and says in one line what is missing.
-- The manager's hour of 4:00 AM MT for the script king's close still at the film tier beside `T-D`: it goes out with the twenty-second status and closes once that status is delivered.
 - The manager's ruling of 2:08 AM MT: the first king on the new route, head and hands close beside `T-D`, in a delivered status by 4:30 AM MT, whatever it shows; its first still came at 2:38 AM MT, unopened.
 - The manager's mail of 12:30 AM MT: the first bay's still at `gallery.look` beside `LOOK` again in the first status after 6:30 AM MT, its paths to the manager.
 
@@ -835,6 +833,8 @@ none
   - 2:38 AM MT: the file's checks after the trim: `node tools/gate.mjs --start` 14 PASS, 0 FAIL (the picture check among them); `npm test` 312 of 312 tests pass in 36 files.
   - 2:38 AM MT: the twenty-second status goes out after this commit, as this turn's last message; its text is written again by its script, for the time and the commit; no line of What landed or Open items changes.
   - 2:40 AM MT: the bay's builder reported at 2:38 AM MT: King 1 from MPFB v2.0.18, no asset pack used (STATED), branch at `eccb737` (MEASURED); its close still, a Blender render, is kept unopened; open step (12).
+  - 2:44 AM MT: the twenty-second status was delivered as its turn's last message at about 2:41 AM MT (the clock read 2:40:38 AM MT in the step before it), 20 minutes past its hour of 2:21 AM MT.
+  - 2:44 AM MT: this turn was started by the wake-up's run of 2:40 AM MT; no cut since the card of 2:28 AM MT; the start check with the picture check ran again: 14 PASS, 0 FAIL.
 
 ## From planning (Dec 1, 2026)
 
