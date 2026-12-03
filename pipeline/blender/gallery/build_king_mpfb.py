@@ -149,12 +149,12 @@ def _apply_mpfb_targets(basemesh):
         ("eyebrows/eyebrows-trans-forward.target.gz", 0.55),
         ("eyes/l-eye-scale-incr.target.gz", 0.56),
         ("eyes/r-eye-scale-incr.target.gz", 0.56),
-        ("eyes/l-eye-height1-incr.target.gz", 0.95),
-        ("eyes/r-eye-height1-incr.target.gz", 0.95),
-        ("eyes/l-eye-height2-incr.target.gz", 1.00),
-        ("eyes/r-eye-height2-incr.target.gz", 1.00),
-        ("eyes/l-eye-height3-incr.target.gz", 0.95),
-        ("eyes/r-eye-height3-incr.target.gz", 0.95),
+        ("eyes/l-eye-height1-incr.target.gz", 0.76),
+        ("eyes/r-eye-height1-incr.target.gz", 0.76),
+        ("eyes/l-eye-height2-incr.target.gz", 0.84),
+        ("eyes/r-eye-height2-incr.target.gz", 0.84),
+        ("eyes/l-eye-height3-incr.target.gz", 0.76),
+        ("eyes/r-eye-height3-incr.target.gz", 0.76),
         ("eyes/l-eye-eyefold-up.target.gz", 0.90),
         ("eyes/r-eye-eyefold-up.target.gz", 0.90),
         ("eyes/l-eye-eyefold-angle-up.target.gz", 0.35),
@@ -173,7 +173,7 @@ def _apply_mpfb_targets(basemesh):
         ("mouth/mouth-laugh-lines-out.target.gz", 0.48),
         ("nose/nose-bridge-height-incr.target.gz", 0.34),
         ("nose/nose-width2-incr.target.gz", 0.16),
-        ("mouth/mouth-angles-up.target.gz", 0.65),
+        ("mouth/mouth-angles-up.target.gz", 0.30),
         ("mouth/mouth-scale-vert-incr.target.gz", 0.30),
         ("mouth/mouth-scale-horiz-incr.target.gz", 0.20),
         ("mouth/mouth-cupidsbow-incr.target.gz", 0.40),
@@ -571,11 +571,11 @@ def build_king_left1_mpfb(area, col_low, col_high):
                     kn = (k + 1) % n_ir
                     bm.faces.new((r0[k], r0[kn], r1[kn], r1[k])).material_index = 0
 
-            # 3. Raised sculpted almond eyelid rim hugging flush around the open eyeball (zero bug-eyed protrusion)
+            # 3. Refined sculpted almond eyelid rim hugging flush around the open eyeball (calm T-D statue gaze)
             n_al = 32 if high_detail else 24
-            al_w = 0.030 * hs   # half-width of almond eye opening
-            al_hu = 0.0135 * hs # upper lid arch height
-            al_hl = 0.0095 * hs # lower lid curve depth
+            al_w = 0.029 * hs   # half-width of almond eye opening
+            al_hu = 0.0110 * hs # calm upper lid arch height
+            al_hl = 0.0078 * hs # calm lower lid curve depth
             al_pts = []
             al_rad = []
             for k in range(n_al):
@@ -584,8 +584,8 @@ def build_king_left1_mpfb(area, col_low, col_high):
                     t = u * 2.0
                     loc_y = (-1.0 + 2.0 * t) * al_w * s
                     arch = math.sin(math.pi * t) ** 0.85
-                    loc_z = al_hu * arch + 0.0018 * hs * (t - 0.5)
-                    r_tube = (0.0019 + 0.0007 * arch) * hs
+                    loc_z = al_hu * arch + 0.0014 * hs * (t - 0.5)
+                    r_tube = (0.0014 + 0.0005 * arch) * hs
                 else:
                     t = (1.0 - u) * 2.0
                     loc_y = (-1.0 + 2.0 * t) * al_w * s
@@ -770,20 +770,20 @@ def build_king_left1_mpfb(area, col_low, col_high):
         n_c = 72 if high_detail else 56
         z_neck_rim = 0.700 * H            # exact T-D collar_top = 0.700 H (below chin, zero throat tab!)
         z_chest_front = 0.634 * H         # exact T-D collar_bot = 0.634 H across chest, passing cleanly under crossed wrists
-        z_shoulder_rim = sh_z + 0.014     # drapes smoothly DOWN over both shoulder caps!
-        z_back_rim = sh_z - 0.055
+        z_shoulder_rim = sh_z + 0.052     # wraps cleanly OVER both shoulder caps (below z_neck_rim -> drapes smoothly down!)
+        z_back_rim = sh_z - 0.045
 
         c_grid = []
         c_grid_in = []
         for ir in range(n_rad + 1):
             frac = ir / n_rad  # 0 = smooth round outer edge, 1 = smooth circular neck rim
             s_out = 1.0 - frac
-            # Gentle convex arch over the shoulders/collarbones (slopes downward to outer rim, never flared up!)
-            dome = math.sin(math.pi * frac) * 0.016
+            # Gentle convex arch clearing collarbone & trapezius smoothly over both shoulders
+            dome = math.sin(math.pi * frac) * 0.028
             cx_r = chest_cx * s_out + neck_cx * frac
-            rx_front = (chest_rx + 0.018) * s_out + (neck_rx + 0.012) * frac
-            rx_back = (chest_rx + 0.016) * s_out + (neck_rx + 0.012) * frac
-            ry_r = (sh_half_y * 0.96) * s_out + (neck_ry + 0.012) * frac
+            rx_front = (chest_rx + 0.024) * s_out + (neck_rx + 0.018) * frac
+            rx_back = (chest_rx + 0.020) * s_out + (neck_rx + 0.018) * frac
+            ry_r = (sh_half_y * 1.14) * s_out + (neck_ry + 0.020) * frac
             row_out = []
             row_in = []
             for i in range(n_c):
