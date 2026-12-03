@@ -682,6 +682,7 @@ none
   - 10:47 PM MT: compaction at about 10:46 PM MT, the twentieth, about 13 minutes after the nineteenth; card read whole (44,293 bytes and notes 10,566 bytes; picture check passed); no slip.
   - 10:50 PM MT: Stage 1 cause test complete (6 calls, 89 cr, cumulative 2,072 of 3,000, sound repo `24883ae`, 0/6 `names the thing`, buying paused awaiting manager Stage 2 line); Phase 2 gate passed (23 PASS, 0 FAIL, 1 LOOK, 218/218 tests, `dist-check` PASS); Phase 2 marked `done`, Phase 3 marked `in progress`.
   - 10:52 PM MT: merged all 5 Phase 3 branches (`agent/gallery`, `agent/hands`, `agent/sample-sightlines`, `agent/phase3-gate`, `agent/scorpion`) into `main` (251/251 tests PASS, `tsc --noEmit` green, zero `references/` changes); logged manager 10:51 PM MT correction mail; saved private review-page fetch wall (`out/work/deploy/review-signed-out-fetch-1051.txt`).
+  - 11:01 PM MT: merged `agent/sound-packager` (`a93a617`, `tools/sound-package.mjs` + `tools/sound-package.test.mjs`, 6/6 tests PASS, zero paid calls) into `main` and wired `npm run sound-package`; spawned 4 Phase 4 unit helpers (`camp`, `front`, `ramp`, `treasury`) on isolated branches.
 
 ## From planning (Dec 1, 2026)
 
