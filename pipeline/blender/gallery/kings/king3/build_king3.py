@@ -81,6 +81,10 @@ SHOULDER_SCULPT = {"x0": 0.105, "x1": 0.170, "out": 0.0045, "out_z": 0.600, "out
 FLAP_FLARE = 0.07      # the cheek pieces' lower ends stand this share farther out than the helmet's band
 BROW_ARCH = 0.009      # the brow edge's drop from the middle to the temples (H)
 JAW_WIDEN = 0.10       # the lower face's widening
+JOWL_X = 0.030         # the jowls' middle, to each side of the face's middle (in H)
+JOWL_BELOW_MOUTH = 0.010   # ... and below the mouth's line (in H)
+JOWL_SX, JOWL_SZ = 0.013, 0.012   # their spread sideways and in height (in H)
+JOWL_OUT = 0.0065      # how far they stand forward (in H)
 DOME_POWER = 2.5       # the cap's outline: 2 is an ellipse, more is fuller at the temples
 CLAV_DROP_DEG = 6.0
 NECK_LEN_MAX = 2.3
@@ -800,6 +804,18 @@ def build():
         fr = min(1.0, max(0.0, (head_c.y + 0.012 * H - v.co.y) / (0.03 * H)))
         wj = (up * up * (3 - 2 * up)) * (dn * dn * (3 - 2 * dn)) * (fr * fr * (3 - 2 * fr))
         v.co.x *= 1.0 + JAW_WIDEN * wj
+    # the sheet's heavy jowls: the lower cheeks hang forward and down beside the mouth and over the jaw's line (the lead's
+    # mail of Dec 3, 2026, 08:24 MST, point 4). A soft bulge on each side, large form, in the mesh and not in a map.
+    jx, jz = JOWL_X * H, (S["mouth_y"] - JOWL_BELOW_MOUTH) * H
+    for v in bm.verts:
+        if v[lay_bid] not in (1, 2) or v.co.y > head_c.y:
+            continue
+        g = math.exp(-0.5 * (((abs(v.co.x) - jx) / (JOWL_SX * H)) ** 2 + ((v.co.z - jz) / (JOWL_SZ * H)) ** 2))
+        if g < 0.02:
+            continue
+        v.co.y -= JOWL_OUT * H * g
+        v.co.z -= 0.45 * JOWL_OUT * H * g
+        v.co.x += math.copysign(0.35 * JOWL_OUT * H * g, v.co.x)
     # the face stays between the cheek pieces, which stand clear at its sides from the brow to the jaw (a soft limit sideways)
     for v in bm.verts:
         if v[lay_bid] != 1 or v.co.z < z_flap or v.co.z > z_brow or v.co.y > head_c.y:

@@ -58,6 +58,10 @@ and no outside texture is used.
 ## The surface pass (`finish_king3.py`; `kit/04-LOOK.md`, 2, line 1)
 
 - In the normal and roughness maps only: fine hammer marks, small dents, scratches. Dust, in creases and on open upward faces only, is in the roughness map only (the lead's ruling of Dec 3, 2026, 08:24 MST: nothing of dust in the albedo). The albedo and the metal carry none of the four.
+- Stray texels mended by script (in the recipe, `finish_king3.py`, after the bake passes): where a small face lies on a UV island of its own and holds no texel centre, the bake's margin fills its texels from a neighbouring island (cause of the pale turquoise speck in the fold of the right elbow, MEASURED: a sliver face of about 1.7 cm2 took the robe's stone). Every face whose own part differs from the part map at its UV middle writes its own part, position and normal into the texels it touches. Every face also takes back the texels it touches whose baked place lies more than `STRAY_FAR` (0.010 m) beyond the face's own reach (an island's rim filled from another island). The log prints the count ("stray texels mended").
+- The robe's lattice against the sheet (`measure_lattice.py` -> `lattice_check.json`; shares of a patch of the robe, cords' width in H, median colours; the same on a maps still when its path is given). Cords `LINE_HALF` 0.148 of the pitch, square red studs at the crossings only, cords' gold duller (roughness +0.20) and darker (`LATTICE_GOLD_TONE`) than the body's gold.
+- The face: the heavy jowls are in the mesh (`JOWL_*` in `build_king3.py`). In the normal map: the folds from the nose's wings past the mouth's corners, two creases between the brows, the brows' ridges with fine grooves. The mark on the cheek (king's right) is in the albedo, the metal, the roughness and the normal map.
+- The soles and the spear's butt against the plinth's top and the floor: `measure_contact.py` -> `contact_check.json`.
 
 ## Credits (row for `CREDITS.md`)
 

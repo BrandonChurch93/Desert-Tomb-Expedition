@@ -143,6 +143,9 @@ print("[king3] bake passes done; covered texels %.1f %%" % (100.0 * covered.mean
 # of its own in the sheet, holds no texel's middle. The bake leaves its texels to the margin, and the margin filled them
 # from the island beside it, the robe's: turquoise stone on the arm. Mended here: every face whose own part differs from
 # the part map at the face's middle writes its own part, position and normal into the texels it touches.
+STRAY_FAR = 0.010      # m: a texel's place farther than this beyond its face's own reach is another island's
+
+
 def _dist_to_poly(px_, py_, poly):
     inside = True
     sign = 0.0
@@ -176,19 +179,32 @@ for p in me.polygons:
     cu = us.mean(axis=0)
     ix, iy = int(min(RES - 1, max(0, cu[0]))), int(min(RES - 1, max(0, cu[1])))
     part = _part_attr[p.index].value
-    if PART[iy, ix] == part:
-        continue
-    stray_faces += 1
     wc, wn = _mw @ p.center, (_mw3 @ p.normal).normalized()
+    # the same holds between two islands of one part (found on the neck: its texels took the cheek's places from the margin
+    # and the cheek's mark with them): a face is stray as well where the place map at its middle lies far from the face
+    rad = max((_mw @ me.vertices[vi].co - wc).length for vi in p.vertices) + STRAY_FAR
+    far = (P[iy, ix, 0] - wc.x) ** 2 + (P[iy, ix, 1] - wc.y) ** 2 + (P[iy, ix, 2] - wc.z) ** 2 > rad * rad
+    stray = PART[iy, ix] != part or far
+    y0, y1 = max(0, int(us[:, 1].min()) - 1), min(RES - 1, int(us[:, 1].max()) + 1) + 1
+    x0, x1 = max(0, int(us[:, 0].min()) - 1), min(RES - 1, int(us[:, 0].max()) + 1) + 1
+    # every face, stray or not, also takes back the texels it touches whose place lies far from it (the island's rim)
+    cand = ((P[y0:y1, x0:x1, :3] - np.array((wc.x, wc.y, wc.z))) ** 2).sum(axis=2) > rad * rad
+    if stray:
+        cand |= PART[y0:y1, x0:x1] != part
+    if not cand.any():
+        continue
     poly = [(float(a), float(b)) for a, b in us]
-    for yy in range(max(0, int(us[:, 1].min()) - 1), min(RES - 1, int(us[:, 1].max()) + 1) + 1):
-        for xx in range(max(0, int(us[:, 0].min()) - 1), min(RES - 1, int(us[:, 0].max()) + 1) + 1):
-            if PART[yy, xx] != part and _dist_to_poly(xx + 0.5, yy + 0.5, poly) <= 0.71:
-                PART[yy, xx] = part
-                P[yy, xx] = (wc.x, wc.y, wc.z)
-                N[yy, xx] = (wn.x, wn.y, wn.z)
-                covered[yy, xx] = True
-                stray_texels += 1
+    wrote = 0
+    for dy_, dx_ in zip(*np.nonzero(cand)):
+        yy, xx = y0 + int(dy_), x0 + int(dx_)
+        if _dist_to_poly(xx + 0.5, yy + 0.5, poly) <= 0.71:
+            PART[yy, xx] = part
+            P[yy, xx, :3] = (wc.x, wc.y, wc.z)
+            N[yy, xx, :3] = (wn.x, wn.y, wn.z)
+            covered[yy, xx] = True
+            wrote += 1
+    stray_texels += wrote
+    stray_faces += 1 if wrote else 0
 print("[king3] stray texels mended: %d texels of %d faces" % (stray_texels, stray_faces))
 
 # ----------------------------------------------------------------------------- noise in the figure's own space
@@ -320,14 +336,14 @@ face_all = (PART == BODY) & (Y < info["head_c_y"] - 0.02 * H) & (Z > eye_z - 0.0
 aX = np.abs(X)
 z_nose, z_mouth = S["nose_bottom_y"] * H, S["mouth_y"] * H
 d_nl, t_nl = _seg_dist(0.0145 * H, z_nose + 0.008 * H, 0.0250 * H, z_mouth - 0.002 * H, aX, Z)
-fold = (1.0 - sstep(0.0, 0.0030 * H, d_nl)) * (0.45 + 0.55 * np.sin(np.clip(t_nl, 0.0, 1.0) * math.pi))
+fold = (1.0 - sstep(0.0, 0.0042 * H, d_nl)) * (0.45 + 0.55 * np.sin(np.clip(t_nl, 0.0, 1.0) * math.pi))
 d_fr, t_fr = _seg_dist(0.0036 * H, eye_z + 0.008 * H, 0.0030 * H, eye_z + 0.019 * H, aX, Z)
 frown = (1.0 - sstep(0.0, 0.0014 * H, d_fr)) * np.sin(np.clip(t_fr, 0.0, 1.0) * math.pi)
 z_brow_line = eye_z + 0.0085 * H + 0.16 * (aX - 0.006 * H)         # the brows slant down to the nose's root (sheet)
 tb = (Z - z_brow_line) / (0.0085 * H)                              # 0 at the brow's lower edge, 1 at its upper edge
 brow_m = sstep(0.006 * H, 0.010 * H, aX) * (1.0 - sstep(0.036 * H, 0.042 * H, aX)) * sstep(0.0, 0.15, tb) * (1.0 - sstep(0.85, 1.0, tb))
 brow_ridge = brow_m * (0.5 + 0.5 * np.cos(2 * math.pi * tb * 4.0))
-face_h = -fold * 0.0042 - frown * 0.0030 + brow_m * 0.0012 - brow_ridge * 0.0016
+face_h = -fold * 0.0030 - frown * 0.0030 + brow_m * 0.0012 - brow_ridge * 0.0024
 h += np.where(face_all, face_h, 0.0)
 
 # ----------------------------------------------------------------------------- dust: on upward faces and in creases only
@@ -375,6 +391,12 @@ for _ in range(4):
     alb = np.where(isg[..., None], np.clip(alb * (0.80 / float((lin_to_srgb(alb[gm_]) @ LUM).mean())) ** 2.2, 0.0, 1.0), alb)
     rough = np.where(isg, rough + (0.34 - float(rough[gm_].mean())), rough)
     metal = np.where(isg, np.clip(metal * (0.88 / float(metal[gm_].mean())), 0.0, 1.0), metal)
+# the lattice's cords: on the sheet they are a darker, duller gold than the body's (MEASURED by measure_lattice.py and on the
+# upper arm: cords' median sRGB (97, 71, 44) against the arm's (180, 132, 71), 0.54 to 0.62 of it; about half of the cords'
+# pixels there are shadow at their edges, which the relief gives). Their albedo is toned down after the gold's means are set.
+LATTICE_GOLD_TONE = 0.40      # linear; 0.66 in sRGB
+k_cord = np.where(is_robe, np.clip(gold_on_robe, 0.0, 1.0), 0.0) * (1.0 - LATTICE_GOLD_TONE)
+alb = alb * (1.0 - k_cord[..., None])
 ao_out = np.clip(0.35 + 0.65 * AO, 0.0, 1.0)
 
 # ----------------------------------------------------------------------------- tangent-space normal from the heights
