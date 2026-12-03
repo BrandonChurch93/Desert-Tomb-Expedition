@@ -75,6 +75,17 @@ if not os.path.exists(KING1_GLB):
 
 
 from king_uv import king_model_facts      # noqa: E402  (numpy only)
+# follow-up 9: every king, not King 1 only. ARCH_KINGS names a JSON file with a list of kings:
+#   [{"name": "king3", "target": "king3", "glb": "out/work/arch/k3/king3.glb", "at": "125aa08",
+#     "placing": {"base": [x, y, z], "turnYDeg": 90, "tiltZDeg": 18, "offset": [x, y, z]}}, ...]
+# glb: the king's model with its second UV set (path from the repo's root or absolute); placing: as his loader places
+# him, in the world's axes (base and offset in metres, the turn about y, then the tilt about z); left out when the
+# file holds world coordinates, as King 1's does. Each king named replaces the layout's solid at his place as a
+# shadow caster in every sheet and takes a sheet of his own from every torch whose reach covers him:
+#   <ARCH_KINGS_OUT or out/work/arch/kings>/<name>/fires_<side><n>_<name>.{png,json}, in King 1's form.
+# The kings' folders under public/ are their builders': nothing is written there by default.
+OTHER_KINGS = json.load(open(os.environ['ARCH_KINGS'])) if os.environ.get('ARCH_KINGS') else []
+KINGS_OUT = os.environ.get('ARCH_KINGS_OUT') or os.path.join(D.REPO, 'out', 'work', 'arch', 'kings')
 # four torches to a sheet; the six that LOOK has lit lie on the first two
 PACK_OF = {}
 for _s, _grp in enumerate((('left_2', 'left_3', 'left_4', 'right_2'), ('right_3', 'right_4', 'left_5', 'right_5'),
@@ -293,12 +304,59 @@ def main():
         kmax = [float(vs[:, 0].max()), float(vs[:, 2].max()), float(-vs[:, 1].min())]
         print('king 1 bounds in the world:', [round(v, 2) for v in kmin], [round(v, 2) for v in kmax], 'triangles', len(king.data.polygons))
         king.select_set(False)
+    # follow-up 9: the other kings that ARCH_KINGS names, each as his own model
+    others = []
+    for e in OTHER_KINGS:
+        from mathutils import Matrix
+        import math as _m
+        path = e['glb'] if os.path.isabs(e['glb']) else os.path.join(D.REPO, e['glb'])
+        before = set(bpy.data.objects)
+        bpy.ops.import_scene.gltf(filepath=path)
+        got = [o for o in bpy.data.objects if o not in before and o.type == 'MESH']
+        bpy.ops.object.select_all(action='DESELECT')
+        for o in got:
+            o.select_set(True)
+        bpy.context.view_layer.objects.active = got[0]
+        if len(got) > 1:
+            bpy.ops.object.join()
+        ob = bpy.context.view_layer.objects.active
+        bpy.ops.object.parent_clear(type='CLEAR_KEEP_TRANSFORM')
+        bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+        pl = e.get('placing')
+        if pl:
+            b = [pl['base'][k] + pl.get('offset', [0, 0, 0])[k] for k in range(3)]
+            mg = Matrix.Translation(b) @ Matrix.Rotation(_m.radians(pl.get('turnYDeg', 0.0)), 4, 'Y') @ Matrix.Rotation(_m.radians(pl.get('tiltZDeg', 0.0)), 4, 'Z')
+            C = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))        # the world's (x, y, z) is blender's (x, -z, y)
+            ob.data.transform(C @ mg @ C.inverted())
+        if len(ob.data.uv_layers) < 2:
+            print('king', e['name'], 'has no second UV set: he casts his shadow and takes no sheet'); tgt = None
+        else:
+            tgt = bpy.data.images.new('king_light_' + e['name'], KING_RES, KING_RES, alpha=False, float_buffer=True)
+            km2 = bpy.data.materials.new('bake_' + e['name']); km2.use_nodes = True
+            k2 = km2.node_tree.nodes['Principled BSDF']; k2.inputs['Base Color'].default_value = (0.70, 0.50, 0.22, 1)
+            k2.inputs['Roughness'].default_value = 0.8; k2.inputs['Metallic'].default_value = 0.0
+            tn2 = km2.node_tree.nodes.new('ShaderNodeTexImage'); tn2.image = tgt; tn2.name = 'target'; km2.node_tree.nodes.active = tn2
+            ob.data.materials.clear(); ob.data.materials.append(km2)
+            for poly in ob.data.polygons:
+                poly.material_index = 0
+            ob.data.uv_layers.active = ob.data.uv_layers[1]
+        vs = np.array([v.co[:] for v in ob.data.vertices])
+        lo = [float(vs[:, 0].min()), float(vs[:, 2].min()), float(-vs[:, 1].max())]; hi = [float(vs[:, 0].max()), float(vs[:, 2].max()), float(-vs[:, 1].min())]
+        try:
+            facts = king_model_facts(path, e.get('at', ''))[0]
+        except Exception as ex:
+            facts = {'error': str(ex)}
+        others.append({'e': e, 'ob': ob, 'target': tgt, 'min': lo, 'max': hi, 'facts': facts, 'sheets': [], 'cover': None})
+        print('king', e['name'], 'bounds in the world:', [round(v, 2) for v in lo], [round(v, 2) for v in hi], 'triangles', len(ob.data.polygons), flush=True)
+        ob.select_set(False)
     nk = 0
     for s_ in lay['areas'][7]['solids']:
         if s_.get('kind') == 'statue' and str(s_.get('name', '')).startswith('Gold king'):
             cx, cy, cz = s_['centre']; sx, sy, sz = s_['size']
             if king_here and abs(cx - (-3.45)) < 0.6 and abs(cz - (-75.4)) < 0.6:
                 continue                                    # left 1: King 1 stands there as his own model
+            if any(abs(cx - (k['min'][0] + k['max'][0]) / 2) < 0.9 and abs(cz - (k['min'][2] + k['max'][2]) / 2) < 0.9 for k in others):
+                continue                                    # a king that ARCH_KINGS names stands there as his own model
             bpy.ops.mesh.primitive_cube_add(size=1.0, location=(cx, -cz, cy))
             kob = bpy.context.view_layer.objects.active; kob.scale = (sx * KING_BOX, sz * KING_BOX, sy)
             kob.data.materials.append(kmat); kob.select_set(False); nk += 1
@@ -410,6 +468,35 @@ def main():
                           open(os.path.join(KING_OUT, stem + '.json'), 'w'), indent=2)
                 kings_sheets.append(stem)
                 print('baked king 1 from', lid, 'dist', round(dist, 2), 'range', st['range'], 'mean', st['mean'], flush=True)
+        # follow-up 9: the same for every king that ARCH_KINGS names
+        for k in others:
+            if k['target'] is None or not KING_SHEETS:
+                continue
+            near = [min(max(p[c], k['min'][c]), k['max'][c]) for c in range(3)]
+            dist = sum((p[c] - near[c]) ** 2 for c in range(3)) ** 0.5
+            if dist >= LIGHT_REACH:
+                continue
+            t1 = time.time(); kn = k['e']['name']
+            bpy.ops.object.select_all(action='DESELECT'); k['ob'].select_set(True); bpy.context.view_layer.objects.active = k['ob']
+            bpy.ops.object.bake(type='DIFFUSE')
+            rk = np.empty(KING_RES * KING_RES * 4, np.float32); k['target'].pixels.foreach_get(rk)
+            krgb = np.flipud(rk.reshape(KING_RES, KING_RES, 4)[..., :3])
+            kcov = (krgb.max(axis=2) > 0).astype(np.float32)
+            k['cover'] = kcov if k['cover'] is None else np.maximum(k['cover'], kcov)
+            krgb = soften(krgb, kcov)
+            kdir = os.path.join(KINGS_OUT, kn); os.makedirs(kdir, exist_ok=True)
+            stem = f'fires_{side}{num}_{kn}'
+            st = write_rgbm(krgb, os.path.join(kdir, stem + '.png'))
+            json.dump({'group': 'fires', 'fireId': f'{side}_{num}', 'fireIndex': i, 'target': k['e'].get('target', kn), 'firePosition': p,
+                       'encoding': 'rgbm_pow4', 'power': RGBM_POWER, 'range': st['range'], 'premultiplyAlpha': False,
+                       'width': KING_RES, 'height': KING_RES, 'cyclesSamples': samples, 'diffuseBounces': BOUNCES,
+                       'lightWatts': LIGHT_W, 'lightColor': LIGHT_COLOR, 'lightReachM': LIGHT_REACH, 'distanceToKingM': round(dist, 2),
+                       'model': '%s at %s' % (k['e']['glb'], k['e'].get('at', '')), 'modelFacts': k['facts'], 'placing': k['e'].get('placing', 'world coordinates in the file'),
+                       'bakeSeconds': round(time.time() - t1, 1),
+                       'stats': {'peak': st['range'], 'mean': st['mean'], 'nonzero_fraction': st['litShare'], 'max_abs_err_over_peak': st['worstErrOverRange']}},
+                      open(os.path.join(kdir, stem + '.json'), 'w'), indent=2)
+            k['sheets'].append(stem)
+            print('baked king', kn, 'from', lid, 'dist', round(dist, 2), 'range', st['range'], 'mean', st['mean'], flush=True)
         # write the packed sheet this torch lies on, from the raw sheets that are there
         members = [k for k, v in PACK_OF.items() if v[0] == sheet]
         px = np.zeros((res, res, 4), np.float32)
@@ -431,9 +518,13 @@ def main():
                    'sheets': sorted({l['file'] for l in layers.values()}),
                    'cyclesSamples': samples, 'diffuseBounces': BOUNCES, 'emitter': EMITTER, 'indirectClamp': INDIRECT_CLAMP, 'lightWatts': LIGHT_W, 'lightColor': LIGHT_COLOR,
                    'lightReachM': LIGHT_REACH,
-                   'kingsInBake': ('King 1 as his model (bay1/king_left1.glb at %s); ' % KING1_AT) + 'the other fifteen as the layout solids at %.1f of width and depth' % KING_BOX,
+                   'kingsInBake': ('King 1 as his model (bay1/king_left1.glb at %s); ' % KING1_AT) + ''.join('%s as his model (%s at %s); ' % (k['e']['name'], k['e']['glb'], k['e'].get('at', '')) for k in others) + 'the others as the layout solids at %.1f of width and depth' % KING_BOX,
                    'layers': sorted(layers.values(), key=lambda l: l['torchIndex'])}, open(idx_path, 'w'), indent=1)
     print('king 1 sheets:', kings_sheets)
+    for k in others:
+        print('king', k['e']['name'], 'sheets:', k['sheets'])
+        if k['cover'] is not None:
+            np.save(os.path.join(RAW, k['e']['name'] + '_cover.npy'), k['cover'])
     if king_cover is not None:
         np.save(os.path.join(RAW, 'king1_cover.npy'), king_cover)      # king_uv.py checks it against the file's second UV set
 

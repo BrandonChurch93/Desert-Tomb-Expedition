@@ -37,11 +37,11 @@ so that beyond its reach a light gives nothing. Blender's own inverse square law
 |---|---|
 | samples | 96, adaptive sampling off |
 | `sample_clamp_indirect` | 6.0 (`ARCH_CLAMP`) |
-| `max_bounces`, `diffuse_bounces` | 4 (`ARCH_BOUNCES`) |
+| `max_bounces`, `diffuse_bounces` | 8 (`ARCH_BOUNCES`; 4 until follow-up 9) |
 | glossy, transmission, volume bounces | 0 |
 | bake | `bpy.ops.object.bake(type='DIFFUSE')`, direct and indirect, colour off: light without the surface's own colour |
 | margin | 2 px, `EXTEND` |
-| what bounces | every hall surface with 1.6 times its painted albedo map, never over 0.93 (`ARCH_BOUNCE_GAIN`) |
+| what bounces | every hall surface with 3.0 times its painted albedo map, never over 0.93 (`ARCH_BOUNCE_GAIN`; 1.6 until follow-up 9) |
 | a king as a bouncer in the hall's bake | King 1: base colour (0.70, 0.50, 0.22), roughness 0.8, no metal; the other fifteen: the layout's solids at 0.7 of width and depth |
 | stored | the hall: one number a texel, the sheet as a multiple of the flame's colour (least squares), cut at 12, four torches to a PNG (`packed4_pow4`: value = (c / 255) * (a / 255)^4 * 12). King 1: RGB, cut at 40, `rgbm_pow4` with the sheet's own peak as range, alpha not premultiplied, row 0 at the top |
 
@@ -94,7 +94,35 @@ model or name: that is missing. Until it does, a king's builder has two ways:
    under `public/assets/gallery/architecture/` loaded as the stone that shadows and bounces.
 2. Ask the hall's builder to bake his sheets: the model's path and the commit are all that is needed.
 
-Environment, all optional: `ARCH_LIGHT_W` (500), `ARCH_LIGHT_REACH` (10.0), `ARCH_CLAMP` (6.0), `ARCH_BOUNCES` (4),
-`ARCH_BOUNCE_GAIN` (1.6), `ARCH_FLAME` and `ARCH_GLOW` (JSON lists as in the table), `ARCH_GLOW_REACH` (1.5),
+Environment, all optional: `ARCH_LIGHT_W` (500), `ARCH_LIGHT_REACH` (10.0), `ARCH_CLAMP` (6.0), `ARCH_BOUNCES` (8),
+`ARCH_BOUNCE_GAIN` (3.0), `ARCH_FLAME` and `ARCH_GLOW` (JSON lists as in the table), `ARCH_GLOW_REACH` (1.5),
 `ARCH_GLOW_OUT` (0.40), `ARCH_EMITTER` (`flame`; `point` is one light at y + 0.08), `ARCH_KING_SHEETS` (`0`: hall only),
 `ARCH_LIGHT_OUT`, `ARCH_KING_OUT`, `ARCH_RAW` (where sheets go).
+
+## Every king (follow-up 9)
+
+The script bakes any king beside the hall, not King 1 only. `ARCH_KINGS` names a JSON file with a list of kings:
+
+```
+[{"name": "king3", "target": "king3", "glb": "out/work/arch/k3/king3.glb", "at": "125aa08",
+  "placing": {"base": [-3.85, -2.80, -82.4], "turnYDeg": 90, "tiltZDeg": 18, "offset": [0.0, 0.0821, -0.2678]}}]
+```
+
+- `glb`: the king's model with his light UV as the second UV layer (a path from the repo's root, or absolute).
+- `placing`: as his loader places him, in the world's axes: `base` and `offset` in metres, the turn about y, then the
+  tilt about z. Left out when the file holds world coordinates, as King 1's does.
+- Each king named replaces the layout's solid at his place as a shadow caster and bouncer (base colour
+  (0.70, 0.50, 0.22), roughness 0.8, no metal) in every torch's sheet, and takes a sheet of his own from every torch
+  whose reach (10 m) covers him: `<ARCH_KINGS_OUT>/<name>/fires_<side><n>_<name>.png` and `.json`, in King 1's form
+  (RGB, `rgbm_pow4`, cut at 40, 1024 px). `ARCH_KINGS_OUT` defaults to `out/work/arch/kings`, which git ignores: the
+  kings' folders under `public/` are their builders' and nothing is written there unless the caller names them.
+- King 1's own path (`ARCH_KING_GLB`, `ARCH_KING_OUT`) stands as it was.
+
+```
+ARCH_KINGS=kings.json $B -b --python pipeline/blender/gallery/architecture/bake_lightmaps.py -- --torches all
+```
+
+MEASURED in a trial (torch left 3 only, hall at 256 px, 8 samples, into a folder that git ignores): King 3 at `125aa08`
+came to stand at x -4.19..-3.19, y -2.80..+0.63, z -82.96..-81.24 (43,554 triangles), 14 of the layout's solids stayed
+as stand-ins, and `fires_left3_king3.png` was written (distance to the flame 0.39 m, 0.32 of the sheet lit). No full
+bake with other kings has been run: the take's hall sheets hold King 1 as his model and fifteen solids.
