@@ -1,0 +1,186 @@
+{
+  "note": "Manager Part B4 4-cell cause test (Dec 2, 2026, 10:25 PM MT): 5 failed cues (F04, H05, M01, H18, U04) x 4 cells (v3/v2 x kit ending / short ending \"close and dry\"), using the prompts as first bought. 71 credits/cell, 284 credits total (2,267 of 2,400). HELD until manager sends confirming line.",
+  "shortEnding": "close and dry",
+  "calls": [
+    {
+      "id": "F04",
+      "cell": "v3_kit",
+      "model": "eleven_text_to_sound_v3",
+      "endingKind": "kit",
+      "seconds": 0.5,
+      "loop": false,
+      "prompt": "Single human boot step on hard dusty limestone floor, firm leather sole tap with light dry grit crunch underfoot, close and dry, recorded in a quiet room, real materials, no music, no melody, no voice"
+    },
+    {
+      "id": "H05",
+      "cell": "v3_kit",
+      "model": "eleven_text_to_sound_v3",
+      "endingKind": "kit",
+      "seconds": 0.6,
+      "loop": false,
+      "prompt": "Heavy forged iron pry bar striking solid sandstone wall hard, sharp dull iron-on-stone clank with tiny rock chips scattering, close and dry, recorded in a quiet room, real materials, no music, no melody, no voice"
+    },
+    {
+      "id": "M01",
+      "cell": "v3_kit",
+      "model": "eleven_text_to_sound_v3",
+      "endingKind": "kit",
+      "seconds": 1.2,
+      "loop": false,
+      "prompt": "Heavy cast bronze sun disc seated firmly into a carved circular stone recess, solid weighty metal-into-stone thud and snug lock, close and dry, recorded in a quiet room, real materials, no music, no melody, no voice"
+    },
+    {
+      "id": "H18",
+      "cell": "v3_kit",
+      "model": "eleven_text_to_sound_v3",
+      "endingKind": "kit",
+      "seconds": 2,
+      "loop": false,
+      "prompt": "Wide bronze fire bowl filled with pitch and oil igniting all at once, deep wide low flame whoomp and sudden roaring combustion, no body sounds, no vocalization, close and dry, recorded in a quiet room, real materials, no music, no melody, no voice"
+    },
+    {
+      "id": "U04",
+      "cell": "v3_kit",
+      "model": "eleven_text_to_sound_v3",
+      "endingKind": "kit",
+      "seconds": 2,
+      "loop": false,
+      "prompt": "Sudden immense stone weight and dense rushing sand closing in with a deep muffled low-frequency pressure thud, real physical materials only, no synthetic tone, no chime, no interface sound, no body sounds, close and dry, recorded in a quiet room, real materials, no music, no melody, no voice"
+    },
+    {
+      "id": "F04",
+      "cell": "v3_short",
+      "model": "eleven_text_to_sound_v3",
+      "endingKind": "short",
+      "seconds": 0.5,
+      "loop": false,
+      "prompt": "Single human boot step on hard dusty limestone floor, firm leather sole tap with light dry grit crunch underfoot, close and dry"
+    },
+    {
+      "id": "H05",
+      "cell": "v3_short",
+      "model": "eleven_text_to_sound_v3",
+      "endingKind": "short",
+      "seconds": 0.6,
+      "loop": false,
+      "prompt": "Heavy forged iron pry bar striking solid sandstone wall hard, sharp dull iron-on-stone clank with tiny rock chips scattering, close and dry"
+    },
+    {
+      "id": "M01",
+      "cell": "v3_short",
+      "model": "eleven_text_to_sound_v3",
+      "endingKind": "short",
+      "seconds": 1.2,
+      "loop": false,
+      "prompt": "Heavy cast bronze sun disc seated firmly into a carved circular stone recess, solid weighty metal-into-stone thud and snug lock, close and dry"
+    },
+    {
+      "id": "H18",
+      "cell": "v3_short",
+      "model": "eleven_text_to_sound_v3",
+      "endingKind": "short",
+      "seconds": 2,
+      "loop": false,
+      "prompt": "Wide bronze fire bowl filled with pitch and oil igniting all at once, deep wide low flame whoomp and sudden roaring combustion, no body sounds, no vocalization, close and dry"
+    },
+    {
+      "id": "U04",
+      "cell": "v3_short",
+      "model": "eleven_text_to_sound_v3",
+      "endingKind": "short",
+      "seconds": 2,
+      "loop": false,
+      "prompt": "Sudden immense stone weight and dense rushing sand closing in with a deep muffled low-frequency pressure thud, real physical materials only, no synthetic tone, no chime, no interface sound, no body sounds, close and dry"
+    },
+    {
+      "id": "F04",
+      "cell": "v2_kit",
+      "model": "eleven_text_to_sound_v2",
+      "endingKind": "kit",
+      "seconds": 0.5,
+      "loop": false,
+      "prompt": "Single human boot step on hard dusty limestone floor, firm leather sole tap with light dry grit crunch underfoot, close and dry, recorded in a quiet room, real materials, no music, no melody, no voice"
+    },
+    {
+      "id": "H05",
+      "cell": "v2_kit",
+      "model": "eleven_text_to_sound_v2",
+      "endingKind": "kit",
+      "seconds": 0.6,
+      "loop": false,
+      "prompt": "Heavy forged iron pry bar striking solid sandstone wall hard, sharp dull iron-on-stone clank with tiny rock chips scattering, close and dry, recorded in a quiet room, real materials, no music, no melody, no voice"
+    },
+    {
+      "id": "M01",
+      "cell": "v2_kit",
+      "model": "eleven_text_to_sound_v2",
+      "endingKind": "kit",
+      "seconds": 1.2,
+      "loop": false,
+      "prompt": "Heavy cast bronze sun disc seated firmly into a carved circular stone recess, solid weighty metal-into-stone thud and snug lock, close and dry, recorded in a quiet room, real materials, no music, no melody, no voice"
+    },
+    {
+      "id": "H18",
+      "cell": "v2_kit",
+      "model": "eleven_text_to_sound_v2",
+      "endingKind": "kit",
+      "seconds": 2,
+      "loop": false,
+      "prompt": "Wide bronze fire bowl filled with pitch and oil igniting all at once, deep wide low flame whoomp and sudden roaring combustion, no body sounds, no vocalization, close and dry, recorded in a quiet room, real materials, no music, no melody, no voice"
+    },
+    {
+      "id": "U04",
+      "cell": "v2_kit",
+      "model": "eleven_text_to_sound_v2",
+      "endingKind": "kit",
+      "seconds": 2,
+      "loop": false,
+      "prompt": "Sudden immense stone weight and dense rushing sand closing in with a deep muffled low-frequency pressure thud, real physical materials only, no synthetic tone, no chime, no interface sound, no body sounds, close and dry, recorded in a quiet room, real materials, no music, no melody, no voice"
+    },
+    {
+      "id": "F04",
+      "cell": "v2_short",
+      "model": "eleven_text_to_sound_v2",
+      "endingKind": "short",
+      "seconds": 0.5,
+      "loop": false,
+      "prompt": "Single human boot step on hard dusty limestone floor, firm leather sole tap with light dry grit crunch underfoot, close and dry"
+    },
+    {
+      "id": "H05",
+      "cell": "v2_short",
+      "model": "eleven_text_to_sound_v2",
+      "endingKind": "short",
+      "seconds": 0.6,
+      "loop": false,
+      "prompt": "Heavy forged iron pry bar striking solid sandstone wall hard, sharp dull iron-on-stone clank with tiny rock chips scattering, close and dry"
+    },
+    {
+      "id": "M01",
+      "cell": "v2_short",
+      "model": "eleven_text_to_sound_v2",
+      "endingKind": "short",
+      "seconds": 1.2,
+      "loop": false,
+      "prompt": "Heavy cast bronze sun disc seated firmly into a carved circular stone recess, solid weighty metal-into-stone thud and snug lock, close and dry"
+    },
+    {
+      "id": "H18",
+      "cell": "v2_short",
+      "model": "eleven_text_to_sound_v2",
+      "endingKind": "short",
+      "seconds": 2,
+      "loop": false,
+      "prompt": "Wide bronze fire bowl filled with pitch and oil igniting all at once, deep wide low flame whoomp and sudden roaring combustion, no body sounds, no vocalization, close and dry"
+    },
+    {
+      "id": "U04",
+      "cell": "v2_short",
+      "model": "eleven_text_to_sound_v2",
+      "endingKind": "short",
+      "seconds": 2,
+      "loop": false,
+      "prompt": "Sudden immense stone weight and dense rushing sand closing in with a deep muffled low-frequency pressure thud, real physical materials only, no synthetic tone, no chime, no interface sound, no body sounds, close and dry"
+    }
+  ]
+}

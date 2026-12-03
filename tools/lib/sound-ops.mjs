@@ -113,18 +113,53 @@ export function applyFreeFixToWav(srcWav, dstWav, spec, checksConfig, truePeakMa
   return { ok: res.ok, actions, check: res };
 }
 
-export function validatePromptRules(prompt, promptEnding) {
+export function validatePromptRules(prompt, promptEnding, options = {}) {
   const clean = validateOutboundText(prompt);
-  if (promptEnding && !clean.endsWith(promptEnding)) {
-    throw new Error(`Prompt must end with elevenlabs.promptEnding ("${promptEnding}")`);
+  const allowedEndings = [promptEnding, ...(options.extraAllowedEndings || [])].filter(Boolean);
+  if (allowedEndings.length > 0 && !allowedEndings.some((e) => clean.endsWith(e))) {
+    throw new Error(`Prompt must end with one of: ${allowedEndings.map((e) => `"${e}"`).join(', ')}`);
   }
-  const body = promptEnding ? clean.slice(0, clean.length - promptEnding.length) : clean;
+  const matchedEnding = allowedEndings.find((e) => clean.endsWith(e)) || '';
+  const body = matchedEnding ? clean.slice(0, clean.length - matchedEnding.length) : clean;
   const forbiddenSpaceOrFilm = /\b(chamber|corridor|cavern|tomb|outdoor|outdoors|open air|canyon|indiana jones|movie|film foley)\b/i;
   const hit = body.match(forbiddenSpaceOrFilm);
   if (hit) {
     throw new Error(`Prompt body names a forbidden space/film word ("${hit[0]}"): "${body.slice(0, 80)}"`);
   }
   return clean;
+}
+
+export function buildCauseTestPlan(root) {
+  const config = JSON.parse(readFileSync(join(root, 'config/showcase.json'), 'utf8'));
+  const planFile = join(root, 'audio/prompts/b4-cause-test.json');
+  const raw = JSON.parse(readFileSync(planFile, 'utf8'));
+  const rate = config.elevenlabs.statedPrices.soundCreditsPerSecond;
+  const limit = config.elevenlabs.cap - config.elevenlabs.heldForNotes;
+  const promptEnding = config.elevenlabs.promptEnding;
+  const shortEnding = raw.shortEnding || 'close and dry';
+  const validModels = new Set([config.elevenlabs.soundModel, ...(config.elevenlabs.modelTest?.models || [])]);
+
+  const calls = (raw.calls || []).map((c) => {
+    if (!c.cell) throw new Error(`Cause-test call for ${c.id} must name its cell`);
+    if (!validModels.has(c.model)) throw new Error(`Model "${c.model}" is not named in config/showcase.json`);
+    const extraAllowedEndings = c.endingKind === 'short' ? [shortEnding] : [];
+    const text = validatePromptRules(c.prompt, promptEnding, { extraAllowedEndings });
+    const plannedCredits = Math.ceil(c.seconds * rate);
+    return {
+      cueId: c.id,
+      cell: c.cell,
+      endingKind: c.endingKind,
+      model: c.model,
+      seconds: c.seconds,
+      loop: Boolean(c.loop),
+      text,
+      plannedCredits,
+      step: `b4_cause_test:${c.cell}`,
+    };
+  });
+
+  const totalPlanned = calls.reduce((s, c) => s + c.plannedCredits, 0);
+  return { calls, totalPlanned, limit };
 }
 
 export function buildRemakePlan(root, cueIds = null) {

@@ -27,6 +27,8 @@ import {
   applyFreeFixToWav,
   buildRemakePlan,
   buildBracketTestPlan,
+  buildCauseTestPlan,
+  resolveChargedCredits,
 } from './lib/sound-ops.mjs';
 
 export function parseArgs(argv) {
@@ -45,6 +47,7 @@ export function parseArgs(argv) {
     help: false,
     remake: false,
     bracketTest: false,
+    causeTest: false,
     cues: null,
   };
 
@@ -66,6 +69,8 @@ export function parseArgs(argv) {
       args.remake = true;
     } else if (a === '--bracket-test') {
       args.bracketTest = true;
+    } else if (a === '--cause-test') {
+      args.causeTest = true;
     } else if (a === '--cues') {
       args.cues = (argv[++i] || '').split(',').map((s) => s.trim()).filter(Boolean);
     } else if (a === '--type') {
@@ -788,21 +793,179 @@ export async function executeRemakes({ root = ROOT, cueIds = null, credHandle = 
   return { ok: results.every((r) => r.ok), count: results.length, results };
 }
 
+export async function executeCauseTest({ root = ROOT, credHandle = '', noPush = false, maxCalls = Infinity } = {}) {
+  if (!credHandle) {
+    throw new Error('No ElevenLabs credential handle supplied. Pass --cred-handle <handle> or set ELEVENLABS_CRED_HANDLE.');
+  }
+  const config = JSON.parse(readFileSync(join(root, 'config/showcase.json'), 'utf8'));
+  const elevenlabs = config.elevenlabs;
+  const plan = buildCauseTestPlan(root);
+  const ledgerPath = join(root, 'audio/LEDGER.csv');
+  const privateRepoDir = join(root, 'audio/private');
+  const testDir = join(privateRepoDir, 'sfx/b4-cause-test');
+  const tmpDir = join(root, 'out/work/sound-tmp/b4');
+  mkdirSync(testDir, { recursive: true });
+  mkdirSync(tmpDir, { recursive: true });
+
+  const results = [];
+  let mismatchCount = 0;
+  let deltaCheckPassed = false;
+  let executed = 0;
+
+  for (const call of plan.calls) {
+    if (executed >= maxCalls) break;
+    validateOutboundText(call.text);
+    const repoState = checkPrivateSoundRepo(privateRepoDir);
+    if (!repoState.ok) throw new Error(`Private sound repo guard failed before ${call.cell}/${call.cueId}: ${repoState.reason}`);
+
+    const outPath = join(testDir, `${call.cell}_${call.cueId}.wav`);
+    if (existsSync(outPath)) continue;
+
+    const ledgerBefore = readLedger(ledgerPath);
+    if (ledgerBefore.spent + call.plannedCredits > plan.limit) {
+      throw new Error(`Budget guard: ${call.cell}/${call.cueId} (${call.plannedCredits} cr) would push spent ${ledgerBefore.spent} over Row 1 limit ${plan.limit}`);
+    }
+
+    // Manager Part A2: read account remaining right before and right after the first paid call (and second if first differs).
+    const needDeltaCheck = !deltaCheckPassed;
+    const beforeRemaining = needDeltaCheck ? await fetchSubscriptionRemaining(credHandle) : null;
+
+    const timeMt = nowMountainTime();
+    appendLedgerRow(ledgerPath, {
+      time_mt: timeMt,
+      cue_id: call.cueId,
+      file_num: call.cell,
+      model: call.model,
+      seconds: call.seconds,
+      loop: call.loop ? 'true' : 'false',
+      planned_credits: call.plannedCredits,
+      charged_credits: '',
+      running_total: ledgerBefore.spent,
+      cap: elevenlabs.cap,
+      status: 'requested',
+      step: call.step,
+      cost_source: '',
+    });
+
+    const resp = await callElevenLabsSound({
+      credHandle,
+      text: call.text,
+      modelId: call.model,
+      durationSeconds: call.seconds,
+      loop: call.loop,
+      outputFormat: 'pcm_48000',
+    });
+
+    const afterRemaining = needDeltaCheck ? await fetchSubscriptionRemaining(credHandle) : null;
+    const accountDelta =
+      typeof beforeRemaining === 'number' && typeof afterRemaining === 'number'
+        ? beforeRemaining - afterRemaining
+        : null;
+
+    const { charged, source } = resolveChargedCredits(resp.charCostHeader, accountDelta, call.plannedCredits);
+    const newTotal = ledgerBefore.spent + charged;
+
+    appendLedgerRow(ledgerPath, {
+      time_mt: nowMountainTime(),
+      cue_id: call.cueId,
+      file_num: call.cell,
+      model: call.model,
+      seconds: call.seconds,
+      loop: call.loop ? 'true' : 'false',
+      planned_credits: call.plannedCredits,
+      charged_credits: charged,
+      running_total: newTotal,
+      cap: elevenlabs.cap,
+      status: 'bought',
+      step: call.step,
+      cost_source: source,
+    });
+
+    const pcmPath = join(tmpDir, `${call.cell}_${call.cueId}.pcm`);
+    writeFileSync(pcmPath, resp.audio);
+    execFileSync('ffmpeg', ['-y', '-f', 's16le', '-ar', '48000', '-ac', '1', '-i', pcmPath, outPath], { stdio: 'pipe' });
+    try { unlinkSync(pcmPath); } catch {}
+
+    const checkRes = checkAudioFile(outPath, {
+      type: call.loop ? 'loop' : 'shot',
+      seconds: call.seconds,
+      checksConfig: elevenlabs.checks,
+      truePeakMaxDb: config.mix.truePeakMaxDb,
+    });
+
+    if (!noPush) {
+      execFileSync('git', ['add', outPath], { cwd: privateRepoDir, stdio: 'pipe' });
+      execFileSync('git', ['commit', '-m', `Part B4 cause test: ${call.cell} ${call.cueId}`, '-m', 'Co-authored-by: Perplexity <noreply@perplexity.ai>'], { cwd: privateRepoDir, stdio: 'pipe' });
+      execFileSync('git', ['push', 'origin', 'HEAD'], { cwd: privateRepoDir, stdio: 'pipe' });
+    }
+
+    const headerNum = resp.charCostHeader !== undefined ? Number(resp.charCostHeader) : null;
+    let deltaMatch = null;
+    if (needDeltaCheck && headerNum !== null && accountDelta !== null) {
+      deltaMatch = headerNum === accountDelta;
+      if (deltaMatch) {
+        deltaCheckPassed = true;
+      } else {
+        mismatchCount += 1;
+      }
+    }
+
+    results.push({
+      cell: call.cell,
+      cueId: call.cueId,
+      model: call.model,
+      endingKind: call.endingKind,
+      charged,
+      costSource: source,
+      headerCost: headerNum,
+      accountDelta,
+      deltaMatch,
+      newTotal,
+      peakDb: checkRes.peakDb,
+      rmsDb: checkRes.rmsDb,
+      ok: checkRes.ok,
+    });
+    executed += 1;
+
+    if (mismatchCount >= 2) {
+      return {
+        ok: false,
+        stopReason: 'ACCOUNT_DELTA_MISMATCH_TWICE',
+        message: 'Manager Part A2 stop: account fall differed from character-cost header on two consecutive paid calls. Mail the manager before buying more.',
+        count: results.length,
+        results,
+      };
+    }
+  }
+
+  return { ok: true, count: results.length, deltaCheckPassed, results };
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.help || !args.mode) {
     console.log(
       [
         'Usage:',
-        '  node tools/sound.mjs --dry-run [--row <1..7>] [--remake] [--bracket-test] [--cues ID1,ID2] [--json]',
+        '  node tools/sound.mjs --dry-run [--row <1..7>] [--remake] [--bracket-test] [--cause-test] [--cues ID1,ID2] [--json]',
         '  node tools/sound.mjs --plan row1 [--json]',
         '  node tools/sound.mjs --check <wav/mp3> [--type shot|loop] [--seconds <n>] [--sample-rate <hz>] [--json]',
         '  node tools/sound.mjs --fix [--cues ID1,ID2]',
         '  node tools/sound.mjs --execute --row 1 [--max-calls <n>] [--cred-handle <handle>] [--no-push]',
         '  node tools/sound.mjs --execute --remake [--cues ID1,ID2] [--cred-handle <handle>] [--no-push]',
+        '  node tools/sound.mjs --execute --cause-test [--max-calls <n>] [--cred-handle <handle>] [--no-push]',
       ].join('\n')
     );
     process.exit(args.help ? 0 : 1);
+  }
+
+  if (args.mode === 'dry-run' && args.causeTest) {
+    const plan = buildCauseTestPlan(ROOT);
+    console.log(`Dry-run Part B4 cause test (${plan.calls.length} calls, ${plan.totalPlanned} cr, limit ${plan.limit}):`);
+    for (const c of plan.calls) {
+      console.log(`  - [${c.cell}] ${c.cueId} (${c.model}, ${c.seconds}s, ${c.plannedCredits} cr): "${c.text}"`);
+    }
+    process.exit(0);
   }
 
   if (args.mode === 'dry-run' && args.remake) {
@@ -872,6 +1035,17 @@ async function main() {
     });
     console.log(args.json ? JSON.stringify(res, null, 2) : formatCheck(res));
     process.exit(res.ok ? 0 : 1);
+  }
+
+  if (args.mode === 'execute' && args.causeTest) {
+    const res = await executeCauseTest({
+      root: ROOT,
+      credHandle: args.credHandle,
+      noPush: args.noPush,
+      maxCalls: args.maxCalls,
+    });
+    console.log(JSON.stringify(res, null, 2));
+    process.exit(res.ok ? 0 : 2);
   }
 
   if (args.mode === 'execute' && args.remake) {
