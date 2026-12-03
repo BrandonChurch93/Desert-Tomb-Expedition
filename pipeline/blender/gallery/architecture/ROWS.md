@@ -270,3 +270,31 @@ between the marks the gold keeps a roughness near 0.2 and metal 1.
   plinths' faces to the camera stand at 0.22 to 0.26 of `LOOK`: no torch reaches them directly.
 - Shafts (`paint_pillar`): clouds of dark patina and 26 small dark dings on the bare gold.
 
+## Follow-up 6: King 1's sheets on his mesh at `9dd1e3a`, King 3's plinth, the darks over regions, dents by measure
+
+- King 1 (`bake_lightmaps.py`, `king_uv.py`): the five fire sheets are baked on his model as it stands on
+  `agent/blender-gallery-bay1` at `9dd1e3a`, read from a copy under `out/work/` (this branch's own `bay1` folder is
+  not changed and still holds the mesh of `c677056`):
+  `mkdir -p out/work/arch/k1 && git show 9dd1e3a:public/assets/gallery/bay1/king_left1.glb > out/work/arch/k1/king_left1_9dd1e3a.glb`.
+  Every sheet's json and `king1/sheets.json` carry `modelVertices`, `modelSha256` and `uv2Sha256`;
+  `python3 pipeline/blender/gallery/architecture/king_uv.py` (after the bake) writes `king1/model.json` with the UV
+  check: the share of the second UV set's triangles' texels that the bake covered, and the share of baked texels that
+  lie on his triangles. Vertices by file, MEASURED: `9dd1e3a` 34,566; `34b5f85` 35,477; `c677056` 35,547.
+- King 3's plinth (`extras.py`): the top breaks across; the part away from his pillar is a slab tipped with the plane
+  of his soles (18 degrees, 2 mm under them), and a block of the broken top lies under the spear's butt. His numbers
+  are his manifest's `footing` (`agent/king3-mpfb` at `c091f7c`); he is not moved. `measure_king3_contact.py` writes
+  `king3_contact.md`: the gaps under both soles and the butt, now and before, his manifest's points against the
+  stone, and the chunks' distance from the walker's path of `world/layout.json`.
+  `render_king3_feet.py`: a close still at his feet, a Blender render with a light of its own (he is not on this
+  branch), his model and maps read from copies under `out/work/arch/k3/`.
+- Regions (`ARCH_REGIONS=1 blender -b --python bake_lightmaps.py` writes `out/work/arch/region_map.npz`: for every
+  fourth pixel of the layout's camera the hall's part and world point it sees; `measure_regions.py` reads `LOOK` and
+  the stills through it): medians and p95 over the soffits, the beams' inner faces, the aisle's floor before, at,
+  between and past the fires, and both walls' lower band; `regions_table.md`. No picture is touched.
+- Paint by those measures (`paint_maps.py`): the beams' underside stone (0.125, 0.107, 0.086) (was 0.245, 0.21,
+  0.168); the beams' gold lines and the walls' two gold bands are worn ochre paint, no metal (they mirrored the lit
+  hall: p95 at 5 to 35 times `LOOK`'s); the dado `RED * 0.40` (was 0.72); the floor's slabs (0.47, 0.46, 0.45) (was
+  0.60, 0.59, 0.58); the bell's pigment 1.55 times paler. Bake: the top glow light 60 W (was 95 W).
+- Dents (`measure_dents.py`, `dents_table.md`): fine marks and dents on the bare gold of the first four shafts as
+  contrasts in two bands, `LOOK` against the stills; the heights of the hammer marks, dents and dings are brought
+  down by the measured ratios (0.63 and 0.60). The albedo is not changed by it.

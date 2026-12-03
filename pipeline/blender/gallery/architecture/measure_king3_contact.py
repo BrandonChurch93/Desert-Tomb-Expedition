@@ -88,6 +88,43 @@ def main():
            f'{int((dep > 0.005).sum())} deeper than 5 mm; deepest {dep.max():.4f} m.',
            f'The stone: bounds x {sv[:, 0].min():.3f}..{sv[:, 0].max():.3f}, y {sv[:, 1].min():.3f}..{sv[:, 1].max():.3f}, z {sv[:, 2].min():.3f}..{sv[:, 2].max():.3f}; {len(st)} triangles.',
            f'The king: {len(loc)} vertices in the file; placing tilt {TILT} degrees, offset {OFFSET.tolist()} m.']
+    # the king's own numbers (his manifest's `footing`, agent/king3-mpfb at c091f7c), held against the stone
+    man = os.path.join(REPO, 'out', 'work', 'arch', 'k3', 'manifest_c091f7c.json')
+    if os.path.exists(man):
+        fo = json.load(open(man))['footing']
+        pts = []
+        for k, v in fo['soles'].items():
+            for q in ('middle', 'lowest_point', 'highest_point', 'toe', 'heel'):
+                pts.append((f'{k.split("(")[0]} {q}', v['world'][q]))
+        pts.append(("spear's butt, his point", fo['spear_butt']['world']['point']))
+        P = np.array([q[1] for q in pts], np.float64); g = gaps(P)
+        md += ['', "## His manifest's points (`footing`, `agent/king3-mpfb` at `c091f7c`) against the stone", '',
+               '| his point | world (x, y, z) | stone straight under it, y | gap, m |', '|---|---|---|---|']
+        for (nm, q), gg in zip(pts, g):
+            md.append(f'| {nm} | ({q[0]:.4f}, {q[1]:.4f}, {q[2]:.4f}) | {q[1] - gg:.4f} | {gg:.4f} |')
+        pw = fo['plane_of_both_soles']['world']
+        md += ['', f"His plane of both soles: point {pw['point']}, normal {pw['normal']}, tilt {pw['tilt_from_level_deg']} degrees. "
+               f"His butt stands {fo['spear_butt']['world']['above_layout_plinth_top_m']} m over the layout's top (the audit's 0.059 m differs)."]
+    # the walker's path (world/layout.json, Area 7) against the chunks on the floor
+    L = json.load(open(os.path.join(REPO, 'world', 'layout.json')))
+    area = [a for a in L['areas'] if any(abs(q['p'][2] + 77.35) < 1e-6 for q in a.get('path', []))][0]
+    path = np.array([[q['p'][0], q['p'][2]] for q in area['path']], np.float64)
+    def dist(P2):
+        best = np.full(len(P2), 1e9); seg = np.zeros(len(P2), np.int64)
+        for i in range(len(path) - 1):
+            a0, b0 = path[i], path[i + 1]; ab = b0 - a0
+            tt = np.clip(((P2 - a0) @ ab) / (ab @ ab), 0, 1); dd = np.linalg.norm(P2 - (a0 + tt[:, None] * ab), axis=1)
+            seg = np.where(dd < best, i, seg); best = np.minimum(best, dd)
+        return best, seg
+    floor = sv[:, 0] > PLACE[0] + 0.8 + 0.005            # past the plinth's face to the aisle: the chunks on the floor
+    dch, sg = dist(sv[floor][:, [0, 2]]); i = int(np.argmin(dch)); q = sv[floor][i]
+    dall, _ = dist(sv[:, [0, 2]])
+    md += ['', "## The walker's path (`world/layout.json`, Area 7) and the chunks", '',
+           f'The chunks on the floor before the plinth: x {sv[floor][:, 0].min():.3f}..{sv[floor][:, 0].max():.3f}, z {sv[floor][:, 2].min():.3f}..{sv[floor][:, 2].max():.3f}, '
+           f'highest y {sv[floor][:, 1].max():.3f} (floor -3.50).',
+           f"Nearest to the path's line: the chunk's corner ({q[0]:.3f}, {q[1]:.3f}, {q[2]:.3f}), {dch.min():.3f} m from the leg "
+           f'({path[sg[i]][0]}, {path[sg[i]][1]}) to ({path[sg[i] + 1][0]}, {path[sg[i] + 1][1]}) (x, z). The whole stone: {dall.min():.3f} m.',
+           "The layout names no width for the walker; with a body of 0.6 m across the clear way is that distance less 0.3 m."]
     print('\n'.join(md))
     if out:
         open(out, 'w').write('\n'.join(md) + '\n')

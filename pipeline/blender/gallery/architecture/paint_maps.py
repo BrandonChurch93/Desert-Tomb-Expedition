@@ -126,7 +126,9 @@ def gold_layer(h, w, seed):
             dr.line([(x, y), (nx, ny)], fill=int(rng.uniform(150, 255)), width=int(rng.integers(1, 3))); x, y = nx, ny
     hair = cv2.GaussianBlur(np.asarray(im).astype(np.float32) / 255, (0, 0), 0.9)
     # follow-up 3: the marks finer and shallower, so that they break the highlight up and never read as a pattern
-    height = n1 * 0.6 - ham * 0.32 - dent * 0.55 - hair * 2.0
+    # follow-up 6, by measure_dents.py at the first two lit shafts: fine marks stood at 0.174 where LOOK reads 0.110, dents at 0.289
+    # where LOOK reads 0.175 (ratios 0.63 and 0.60): both heights are brought down by those ratios (0.32 -> 0.20, 0.55 -> 0.33)
+    height = n1 * 0.6 - ham * 0.20 - dent * 0.33 - hair * 2.0
     crease = np.clip(hair * 1.3 + np.clip(dent - 0.30, 0, 1) * 0.9 + np.clip(ham - 0.55, 0, 1) * 0.5, 0, 1) * (0.45 + 0.55 * fine)
     dust = np.array([0.55, 0.47, 0.34], np.float32)[None, None, :]
     alb = mix(alb, dust, crease * 0.6)
@@ -210,6 +212,9 @@ def paint_pillar():
     pc = (pc * 0.90 + pc.mean(-1, keepdims=True) * 0.10) * 0.94
     pc = mix(pc, np.array([0.46, 0.40, 0.30], np.float32)[None, None, :], np.clip((wear - 0.40) * 1.0, 0, 0.24))
     pc = pc * (1 - 0.18 * soot[..., None])        # follow-up 5: 0.38 held the bell at 0.07 of the flame's height where LOOK reads 0.27
+    # follow-up 6: the bell stood at 0.08 of the flame's height in the still where LOOK reads 0.27, though its sheet holds 0.50:
+    # the bell's pigment was too deep. It is paler, chalky old paint there now (1.55 times, capped).
+    pc = np.where(inb[..., None], np.clip(pc * 1.55, 0, 0.80), pc)
     alb = mix(alb, pc, paint_eff)
     rough = mix(rough, 0.52 + 0.2 * wear, paint_eff)
     metal = (1 - paint_eff) * (1 - 0.6 * gold_layer.crease)
@@ -228,7 +233,7 @@ def paint_pillar():
     patm = np.clip(pat * 0.75 + ding * 0.9, 0, 1) * bare
     alb = mix(alb, np.array([0.17, 0.115, 0.06], np.float32)[None, None, :], patm * 0.8)
     rough = mix(rough, 0.62, patm * 0.8); metal = metal * (1 - 0.55 * patm)
-    height = height - (ding * 1.6 + pat * 0.25) * bare
+    height = height - (ding * 0.96 + pat * 0.15) * bare          # follow-up 6: by the same ratio (1.6 -> 0.96, 0.25 -> 0.15)
     # dust on upward faces only (the top of the foot disc, the ledges of the rings, the lip): where the profile's
     # outward normal points up
     pr = np.array([q[0] for q in prof]); ph = np.array([q[1] for q in prof])
