@@ -80,9 +80,9 @@ def part_funcs(Part, inset, plinth_uv):
         rng = random.Random(SEED + 9)
         step = 0.49; nseg = int(round(L / step)); step = L / nseg
         def uv(pt):
-            # the floor map's strip that is sand for sure (3.3 m out to the wall), whatever the bank's width
-            ax = abs(pt[0]); sx = 3.3 + max(0.0, ax - 1.8) * (1.1 / 2.6)
-            return (math.copysign(sx, pt[0]) / W + 0.5, (L / 2 - pt[2]) / D.FLOOR_TILE_L)
+            # follow-up 5: the floor map at the point's own place. The map is sand for sure from 2.75 m out and
+            # feathered before it, so the bank's thin toe shows what the slabs under it show and ends on no line.
+            return (pt[0] / W + 0.5, (L / 2 - pt[2]) / D.FLOOR_TILE_L)
         for side in (-1, 1):
             rows = []
             ph = rng.uniform(0, 6.28)
@@ -93,12 +93,14 @@ def part_funcs(Part, inset, plinth_uv):
                 # LOOK: the sand lies deep at the walls and spills past the plinths' inner edge (2.65 m) into the aisle
                 # follow-up 4: banked against the plinths' faces to about a third of their height, the toe in the aisle's edge
                 wd = min(2.58, 1.95 + 0.35 * bay + 0.12 * math.sin(z * 1.7 + ph) + rng.uniform(-0.05, 0.05))
-                ht = 0.22 + 0.28 * bay + 0.04 * math.sin(z * 2.3 + ph * 2) + rng.uniform(-0.02, 0.02)
+                # follow-up 5, by measure on LOOK (the colour's turn up the plinths' aisle faces): the sand stands
+                # 0.05 to 0.2 m up them. Lower at the wall, and hollow across: steep at the wall, thin toward the aisle.
+                ht = 0.16 + 0.26 * bay + 0.03 * math.sin(z * 2.3 + ph * 2) + rng.uniform(-0.015, 0.015)
                 xw = side * W / 2
-                rows.append([(xw, ht, z), (xw - side * wd * 0.42, ht * 0.86, z), (xw - side * wd * 0.72, ht * 0.60, z),
-                             (xw - side * wd * 0.90, ht * 0.28, z), (xw - side * wd, -0.004, z)])
+                rows.append([(xw, ht, z), (xw - side * wd * 0.30, ht * 0.72, z), (xw - side * wd * 0.55, ht * 0.46, z),
+                             (xw - side * wd * 0.78, ht * 0.24, z), (xw - side * wd * 0.92, ht * 0.07, z), (xw - side * wd, -0.004, z)])
             for i in range(nseg):
-                for j in range(4):
+                for j in range(5):
                     pts = [rows[i][j], rows[i][j + 1], rows[i + 1][j + 1], rows[i + 1][j]]
                     def lm(pt):
                         a = abs(pt[0] - side * W / 2) / 2.6            # 0 at the wall, to about 1 at the drift's toe

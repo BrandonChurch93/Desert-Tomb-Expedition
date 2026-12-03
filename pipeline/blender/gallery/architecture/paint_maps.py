@@ -216,6 +216,19 @@ def paint_pillar():
     alb = np.where((paint_eff < 0.5)[..., None], alb * (1 - 0.22 * soot[..., None]), alb)        # a film of soot on the gold above the flame's height
     rough = rough + 0.16 * soot * (1 - paint_eff)
     height = height + paint_eff * 0.35
+    # follow-up 5: the shaft's wear as LOOK shows it: clouds of dark patina on the bare gold, and a few small dark dings
+    bare = (paint_eff < 0.5).astype(np.float32)
+    pat = np.clip((fbm(h, w, 2.1, 31) - 0.57) * 5.0, 0, 1) * (0.50 + 0.50 * fbm(h, w, 1.2, 32))
+    rngd = np.random.default_rng(SEED + 31)
+    dg = Image.new('L', (w, h), 0); dr = ImageDraw.Draw(dg)
+    for _ in range(26):
+        x, y = rngd.uniform(0, w), rngd.uniform(0.12 * h, 0.80 * h); r = rngd.uniform(5, 13) * SS; e = rngd.uniform(0.7, 1.5)
+        dr.ellipse([x - r * e, y - r / e, x + r * e, y + r / e], fill=int(rngd.uniform(150, 255)))
+    ding = cv2.GaussianBlur(np.asarray(dg).astype(np.float32) / 255, (0, 0), 2.2 * SS)
+    patm = np.clip(pat * 0.75 + ding * 0.9, 0, 1) * bare
+    alb = mix(alb, np.array([0.17, 0.115, 0.06], np.float32)[None, None, :], patm * 0.8)
+    rough = mix(rough, 0.62, patm * 0.8); metal = metal * (1 - 0.55 * patm)
+    height = height - (ding * 1.6 + pat * 0.25) * bare
     # dust on upward faces only (the top of the foot disc, the ledges of the rings, the lip): where the profile's
     # outward normal points up
     pr = np.array([q[0] for q in prof]); ph = np.array([q[1] for q in prof])
@@ -352,15 +365,28 @@ def paint_floor():
     sand = sand / sand.mean((0, 1), keepdims=True) * np.array([0.78, 0.725, 0.62], np.float32)[None, None, :]      # pale sand: the tint a channel, not the source's yellow
     X = (np.arange(W)[None, :] / W - 0.5) * D.HALL_W                 # metres from the centre line
     n = fbm(Hh, W, 2.2, 42); n2 = fbm(Hh, W, 1.4, 43)
-    edge = np.clip((np.abs(X) - (2.05 + 0.8 * (n - 0.5) * 2)) / 0.55, 0, 1)        # sand from about 2.0 m out to the walls
-    thin = np.clip((n2 - 0.60) * 4, 0, 1) * 0.55 + joint * 0.35
-    sm = np.clip(edge + thin * (0.35 + 0.65 * np.clip(np.abs(X) / 4.4, 0, 1)), 0, 1)
+    # follow-up 5: the sand's edge is feathered. It thins out over 0.9 m, broken by a fine noise so that it ends in
+    # wisps and grains and not on a line, lies in the joints well into the aisle, and is sand for sure from 2.75 m out
+    # (the plinths' aisle faces stand at 2.65 m): the banks' mesh reads this map at its own place, so its toe shows
+    # what the floor under it shows.
+    hf = fbm(Hh, W, 0.9, 44)
+    ax = np.abs(X)
+    edge = np.clip((ax - (1.75 + 0.9 * (n - 0.5))) / 0.9, 0, 1)
+    edge = np.clip(edge * edge * (3 - 2 * edge) * 1.5 - 0.55 * hf * (1 - edge), 0, 1)
+    edge = np.maximum(edge, np.clip((ax - 2.45) / 0.30, 0, 1))
+    thin = np.clip((n2 - 0.60) * 4, 0, 1) * 0.55 * (0.35 + 0.65 * np.clip(ax / 4.4, 0, 1))
+    injoint = np.clip(joint * 1.4, 0, 1) * np.clip((ax - 0.5) / 1.3, 0.25, 1.0) * 0.9
+    sm = np.clip(np.maximum(edge + thin, injoint), 0, 1)
     alb = mix(alb, sand, sm)
-    hgt = hh * 0.6 - joint * 3.0 - crk * 1.5
+    hgt = hh * 0.6 - joint * 3.0 * (1 - injoint) - crk * 1.5
     hgt = hgt * (1 - sm) + (sandh * 0.8 + 1.5 + n * 3.0) * sm
     rough = np.clip(0.72 + 0.2 * rg, 0, 1) * (1 - sm) + 0.95 * sm
     ao = 1 - 0.55 * np.clip(joint * 1.2, 0, 1) * (1 - sm)
-    save('floor', alb, normal_from_height(cv2.GaussianBlur(hgt, (0, 0), 0.9), 3.0), ao, rough, np.zeros((Hh, W), np.float32))
+    # grain: the sand's own fine tooth in the normal map, put in after the smoothing so that it stays
+    grain = cv2.GaussianBlur(rng.normal(0, 1, (Hh, W)).astype(np.float32), (0, 0), 0.7)
+    grain = grain / max(1e-6, float(grain.std()))
+    hgt = cv2.GaussianBlur(hgt, (0, 0), 0.9) + grain * 0.42 * sm
+    save('floor', alb, normal_from_height(hgt, 3.0), ao, rough, np.zeros((Hh, W), np.float32))
 
 
 def star_mask(h, w, cx, cy, r, rot=0.0):
@@ -382,7 +408,10 @@ def paint_ceiling():
     lum, hm, rg = plaster(w, w, ppm, 2)
     lum = lum / lum.mean()
     # a blue that stays blue under the torches' warm light (LOOK): lighter and cooler than the walls' deep field
-    cblue = np.array([8, 13, 34], np.float32) / 255      # follow-up 3: the ceiling stood at 2.21 times LOOK's share
+    # follow-up 5: LOOK's ceiling reads [40, 34, 40] and the still's [43, 26, 18]: the field was near black and the
+    # gold of the stars and the pale flakes carried the patch's colour. The field takes more blue, stars and flakes
+    # less of the light, so that the patch's brightness stays.
+    cblue = np.array([20, 30, 66], np.float32) / 255
     #cblue = np.array([22, 42, 118], np.float32) / 255      # deeper: beside LOOK the first (30, 50, 150) read bright and violet
     base = cblue[None, None, :] * (0.60 + 0.55 * lum[..., None]) * (0.85 + 0.3 * fbm(w, w, 2.2, 51)[..., None])
     im = Image.new('L', (w, w), 0); dr = ImageDraw.Draw(im)
@@ -395,7 +424,7 @@ def paint_ceiling():
                 dr.polygon(star_mask(w, w, cx + ox, cy, 0.052 * ppm, rng.normal(0, 0.05)), fill=255)
     stars = cv2.GaussianBlur(np.asarray(im).astype(np.float32) / 255, (0, 0), 0.8)
     worn = np.clip(1.15 - 0.9 * (fbm(w, w, 1.3, 52) > 0.78), 0, 1)
-    sm = stars * worn * 0.62                 # worn leaf: the stars carried most of the ceiling's light (measured)
+    sm = stars * worn * 0.42                 # worn leaf: the stars carried most of the ceiling's light (measured)
     alb = mix(base, GOLD[None, None, :] * 0.97, sm)
     # cracked paint: fine dark craze and a few flakes down to pale plaster
     craze = np.clip((np.abs(fbm(w, w, 1.0, 53) - 0.5) < 0.012).astype(np.float32), 0, 1)
@@ -403,7 +432,7 @@ def paint_ceiling():
     alb = alb * (1 - 0.65 * craze[..., None])
     fl = ((fbm(w, w, 1.2, 55) > 0.86) & (fbm(w, w, 2.0, 56) > 0.5)).astype(np.float32)
     fl = cv2.GaussianBlur(fl, (0, 0), 1.0)
-    alb = mix(alb, np.array([0.34, 0.30, 0.24], np.float32)[None, None, :], fl * 0.8)
+    alb = mix(alb, np.array([0.30, 0.29, 0.27], np.float32)[None, None, :], fl * 0.5)
     metal = sm * (1 - fl); rough = mix(0.70 + 0.2 * rg, 0.22, metal)
     hgt = hm * 1.2 - craze * 2 - fl * 1.5 + sm * 0.3
     save('ceiling', down(alb, SS), down(normal_from_height(cv2.GaussianBlur(hgt, (0, 0), 1.2), 2.5), SS), down(1 - 0.4 * craze, SS), down(rough, SS), down(metal, SS))

@@ -39,10 +39,25 @@ LIGHT_REACH = float(os.environ.get('ARCH_LIGHT_REACH', 10.0))
 KING_BOX = 0.7                        # the layout's king solids, 0.8 x 3.5 x 1.0 m, taken at this share of width and depth
 PACK_ENCODING = 'packed4_pow4'
 PACK_RANGE = 12.0                     # a texel brighter than this burns out to white in the world anyway
-INDIRECT_CLAMP = 2.5
+INDIRECT_CLAMP = float(os.environ.get('ARCH_CLAMP', 6.0))        # follow-up 5: 2.5 cut the bounce off the bright shaft beside a flame
 KING_RES = 1024
 KING_OUT = os.environ.get('ARCH_KING_OUT') or os.path.join(BH.OUT_ASSETS, 'king1')
-RAW = os.path.join(D.REPO, 'out', 'work', 'arch', 'bake_raw')
+RAW = os.environ.get('ARCH_RAW') or os.path.join(D.REPO, 'out', 'work', 'arch', 'bake_raw')
+# follow-up 5. Trials: ARCH_PASS=direct|indirect|both, ARCH_BOUNCES, ARCH_CLAMP (0: no clamp), ARCH_EMITTER=point|flame,
+# ARCH_KING_SHEETS=0 (hall only), ARCH_PROBE=1 (writes the sheet's place of every measured point, see probe()).
+BAKE_PASS = os.environ.get('ARCH_PASS', 'both')
+BOUNCES = int(os.environ.get('ARCH_BOUNCES', 4))
+EMITTER = os.environ.get('ARCH_EMITTER', 'flame')
+KING_SHEETS = os.environ.get('ARCH_KING_SHEETS', '1') != '0'
+BOUNCE_GAIN = float(os.environ.get('ARCH_BOUNCE_GAIN', 1.6))
+# the flame as the fire's builder draws it (agent/gallery-fire at f8b6d95, torchFire.ts): root in the bowl at y -1.11,
+# the luminous flame about 130 px high and 65 px wide at left 2 in the look view, which the layout's camera sets at
+# 0.66 m by 0.33 m. The emitter: spheres up that height, (height over the fire point's y, radius, share of the watts),
+# and a lobe upward from the tip (watts as a point light's, cone in degrees).
+FLAME = json.loads(os.environ['ARCH_FLAME']) if os.environ.get('ARCH_FLAME') else [(-0.03, 0.13, 0.22), (0.14, 0.15, 0.30), (0.31, 0.13, 0.28), (0.47, 0.09, 0.20)]
+GLOW = json.loads(os.environ['ARCH_GLOW']) if os.environ.get('ARCH_GLOW') else [(0.60, 0.12, 200.0), (1.00, 0.12, 140.0), (1.35, 0.12, 75.0)]      # (height over the fire point's y, radius, watts)
+GLOW_REACH = float(os.environ.get('ARCH_GLOW_REACH', 1.5)); GLOW_OUT = float(os.environ.get('ARCH_GLOW_OUT', 0.40))
+PROBE_OUT = os.path.join(D.REPO, 'out', 'work', 'arch', 'probe_uv.json')
 KING1_GLB = os.path.join(D.REPO, 'public', 'assets', 'gallery', 'bay1', 'king_left1.glb')
 # four torches to a sheet; the six that LOOK has lit lie on the first two
 PACK_OF = {}
@@ -85,6 +100,47 @@ def soften(rgb, cover):
     return np.where(cover[..., None] > 0, out, rgb)
 
 
+def probe(hall):
+    """The place on the sheet of every point the tables measure, found by a ray from the layout's camera (no picture
+    is touched): name -> [u, v] of LightmapUV. measure_sheets.py reads the raw sheets there."""
+    import mathutils
+    from mathutils.interpolate import poly_3d_calc
+    class M:                               # the camera of gallery.look, as in measure_patches_lib.py (which needs PIL)
+        CAM_P = np.array([0.047, -1.911, -70.048]); CAM_AT = np.array([-0.011, -1.001, -80.006]); VFOV = 56.35
+    S = math.sqrt(0.5) * 0.45
+    pts = {}
+    for pn, x, z in (('left 2', -3.95 + S, -77.35 + S), ('right 2', 3.95 - S, -77.35 + S), ('left 3', -3.95 + S, -80.85 + S), ('right 3', 3.95 - S, -80.85 + S)):
+        for hn, y in (('low shaft', -2.15), ('beside the flame', -1.0), ('mid upper shaft', -0.45), ('under the capital', -0.05), ('top band', 0.5), ('bell', 1.25)):
+            pts[f'{pn}, {hn}'] = ('w', (x, y, z))
+    for n, pt in (('sand at the left wall, bay 1', (-3.9, -3.4, -76.4)), ('sand beside plinth left 1', (-2.35, -3.45, -75.4)), ('sand at the right wall, bay 1', (3.9, -3.4, -76.4))):
+        pts[n] = ('w', pt)
+    for n, uv in (('floor near the camera', (0.497, 0.933)), ('floor mid-hall', (0.501, 0.724)), ('floor past the lit', (0.502, 0.661)),
+                  ('beam underside left, 2 to 3', (0.360, 0.195)), ('beam underside left, past the lit', (0.436, 0.401)),
+                  ('left wall beside torch 2', (0.140, 0.132)), ('left wall between 2 and 3', (0.253, 0.273)), ('right wall beside torch 2', (0.861, 0.129)),
+                  ('shaft past the lit, left 5', (0.399, 0.501)), ('star ceiling', (0.500, 0.094)), ('plinth left 1, face to the aisle', (0.232, 0.807))):
+        pts[n] = ('p', uv)
+    f = M.CAM_AT - M.CAM_P; f = f / np.linalg.norm(f)
+    r = np.cross(f, np.array([0.0, 1.0, 0.0])); r /= np.linalg.norm(r); u = np.cross(r, f)
+    t = math.tan(math.radians(M.VFOV) / 2); asp = 16 / 9
+    bl = lambda v: mathutils.Vector((float(v[0]), float(-v[2]), float(v[1])))
+    inv = hall.matrix_world.inverted(); lm = hall.data.uv_layers['LightmapUV'].data
+    out = {}
+    for n, (kind, v) in pts.items():
+        d = (np.array(v) - M.CAM_P) if kind == 'w' else (f + (2 * v[0] - 1) * t * asp * r + (1 - 2 * v[1]) * t * u)
+        d = d / np.linalg.norm(d)
+        o = inv @ bl(M.CAM_P); dl = (inv.to_3x3() @ bl(d)).normalized()
+        hit, loc, nor, fi = hall.ray_cast(o, dl)
+        if not hit:
+            out[n] = None; continue
+        poly = hall.data.polygons[fi]
+        w = poly_3d_calc([hall.data.vertices[i].co for i in poly.vertices], loc)
+        uv = sum((mathutils.Vector(lm[li].uv) * wi for li, wi in zip(poly.loop_indices, w)), mathutils.Vector((0.0, 0.0)))
+        wl = hall.matrix_world @ loc
+        out[n] = {'uv': [uv.x, uv.y], 'world': [round(wl.x, 3), round(wl.z, 3), round(-wl.y, 3)]}
+    json.dump(out, open(PROBE_OUT, 'w'), indent=1)
+    print('probe:', len(out), 'points,', sum(v is None for v in out.values()), 'missed ->', PROBE_OUT, flush=True)
+
+
 def main():
     res = int(BH.arg('--res', 1024)); samples = int(BH.arg('--samples', 96)); which = BH.arg('--torches', 'look')
     BH.clear_scene()
@@ -113,7 +169,16 @@ def main():
             if os.path.exists(ap):
                 tex = nt.nodes.new('ShaderNodeTexImage'); tex.image = bpy.data.images.load(ap)
                 uvn = nt.nodes.new('ShaderNodeUVMap'); uvn.uv_map = 'UVMap'
-                nt.links.new(uvn.outputs['UV'], tex.inputs['Vector']); nt.links.new(tex.outputs['Color'], bsdf.inputs['Base Color'])
+                nt.links.new(uvn.outputs['UV'], tex.inputs['Vector'])
+                if BOUNCE_GAIN != 1.0:
+                    # the fill: the hall's gold and glazed paint throw light on as mirrors do, which a bake of diffuse
+                    # light does not carry; each surface bounces BOUNCE_GAIN times its painted colour, never over 0.93
+                    v1 = nt.nodes.new('ShaderNodeVectorMath'); v1.operation = 'SCALE'; v1.inputs['Scale'].default_value = BOUNCE_GAIN
+                    v2 = nt.nodes.new('ShaderNodeVectorMath'); v2.operation = 'MINIMUM'; v2.inputs[1].default_value = (0.93, 0.93, 0.93)
+                    nt.links.new(tex.outputs['Color'], v1.inputs[0]); nt.links.new(v1.outputs['Vector'], v2.inputs[0])
+                    nt.links.new(v2.outputs['Vector'], bsdf.inputs['Base Color'])
+                else:
+                    nt.links.new(tex.outputs['Color'], bsdf.inputs['Base Color'])
             else:
                 bsdf.inputs['Base Color'].default_value = (0.4, 0.35, 0.28, 1)
             tn = nt.nodes.new('ShaderNodeTexImage'); tn.image = target; tn.name = 'target'
@@ -129,6 +194,8 @@ def main():
     hall.data.uv_layers.active = hall.data.uv_layers['LightmapUV']
     for m in hall.data.materials:
         m.node_tree.nodes.active = m.node_tree.nodes['target']
+    if os.environ.get('ARCH_PROBE') == '1':
+        bpy.context.view_layer.update(); probe(hall)
     # the kings are other builders': here each stands in as the layout's own solid, so that he casts his shadow into
     # the sheets (wall behind him, floor and plinth beside him). He is not baked and not exported.
     import json as _json
@@ -196,12 +263,35 @@ def main():
     wdw = math('POWER', math('MAXIMUM', math('SUBTRACT', 1.0, q), 0.0), 2.0)
     nt.links.new(wdw, em.inputs['Strength'])
     lo = bpy.data.objects.new('fire', ld); sc.collection.objects.link(lo)
+    extra = []                                              # (object, height over the fire point, metres toward the aisle)
+    if EMITTER == 'flame':
+        ld.energy = LIGHT_W * FLAME[0][2]; ld.shadow_soft_size = FLAME[0][1]
+        for dy, rad, share in FLAME[1:]:
+            l2 = ld.copy(); l2.energy = LIGHT_W * share; l2.shadow_soft_size = rad
+            o2 = bpy.data.objects.new('fire', l2); sc.collection.objects.link(o2); extra.append((o2, dy, 0.0))
+        # the glow up the shaft: LOOK reads the shaft brightest over the flame and still bright under the capital
+        # (2.5, 1.9, about 1 and 0.3 times its value beside the flame, at -0.45, -0.05, +0.5 and +1.25 m). Small
+        # lights up the shaft's aisle side with a reach of their own (GLOW_REACH), so that they light the shaft and
+        # the bell over it and little else. This is the picture's glare put into the sheet, not a flame's physics.
+        for dy, rad, watts in GLOW:
+            gl = bpy.data.lights.new('fire_glow', 'POINT'); gl.color = LIGHT_COLOR; gl.energy = watts; gl.shadow_soft_size = rad
+            gl.use_nodes = True; gnt = gl.node_tree; gem = next(n for n in gnt.nodes if n.type == 'EMISSION'); glp = gnt.nodes.new('ShaderNodeLightPath')
+            def gmath(op, a, b=None):
+                n = gnt.nodes.new('ShaderNodeMath'); n.operation = op
+                for k, v in enumerate((a, b)):
+                    if v is None: continue
+                    if isinstance(v, (int, float)): n.inputs[k].default_value = v
+                    else: gnt.links.new(v, n.inputs[k])
+                return n.outputs[0]
+            gq = gmath('POWER', gmath('DIVIDE', glp.outputs['Ray Length'], GLOW_REACH), 4.0)
+            gnt.links.new(gmath('POWER', gmath('MAXIMUM', gmath('SUBTRACT', 1.0, gq), 0.0), 2.0), gem.inputs['Strength'])
+            go = bpy.data.objects.new('fire_glow', gl); sc.collection.objects.link(go); extra.append((go, dy, GLOW_OUT))
     sc.render.engine = 'CYCLES'; c = sc.cycles
     c.device = 'CPU'; c.samples = samples; c.use_adaptive_sampling = False; c.sample_clamp_indirect = INDIRECT_CLAMP
-    c.max_bounces = 4; c.diffuse_bounces = 4; c.glossy_bounces = 0; c.transmission_bounces = 0; c.volume_bounces = 0
+    c.max_bounces = BOUNCES; c.diffuse_bounces = BOUNCES; c.glossy_bounces = 0; c.transmission_bounces = 0; c.volume_bounces = 0
     sc.render.threads_mode = 'FIXED'; sc.render.threads = int(BH.arg('--threads', 4))
     b = sc.render.bake
-    b.use_selected_to_active = False; b.use_pass_direct = True; b.use_pass_indirect = True; b.use_pass_color = False
+    b.use_selected_to_active = False; b.use_pass_direct = BAKE_PASS in ('both', 'direct'); b.use_pass_indirect = BAKE_PASS in ('both', 'indirect'); b.use_pass_color = False
     b.margin = 2; b.margin_type = 'EXTEND'; b.use_clear = True; b.target = 'IMAGE_TEXTURES'
     os.makedirs(OUT, exist_ok=True); os.makedirs(RAW, exist_ok=True); os.makedirs(KING_OUT, exist_ok=True)
     idx_path = os.path.join(OUT, 'lightmaps.json')
@@ -214,7 +304,10 @@ def main():
         t0 = time.time()
         side, num = name.split(', ')[-1].split(' ')
         lid = f'torch_{side}_{num}'
-        lo.location = (p[0], -p[2], p[1] + 0.08)
+        y0 = p[1] + (FLAME[0][0] if EMITTER == 'flame' else 0.08)
+        lo.location = (p[0], -p[2], y0)
+        for o2, dy, out_ in extra:
+            o2.location = (p[0] - out_ * (1.0 if p[0] > 0 else -1.0), -p[2], p[1] + dy)      # out_: metres toward the aisle
         bpy.ops.object.select_all(action='DESELECT'); hall.select_set(True); bpy.context.view_layer.objects.active = hall
         bpy.ops.object.bake(type='DIFFUSE')
         raw = np.empty(res * res * 4, np.float32); target.pixels.foreach_get(raw)
@@ -231,7 +324,7 @@ def main():
                        'bakeSeconds': round(time.time() - t0, 1)}
         print('baked', lid, layers[lid], flush=True)
         # King 1's own light from this torch, where the torch's reach covers him: in the first bay's form
-        if king is not None:
+        if king is not None and KING_SHEETS:
             near = [min(max(p[k], kmin[k]), kmax[k]) for k in range(3)]
             dist = sum((p[k] - near[k]) ** 2 for k in range(3)) ** 0.5
             if dist < LIGHT_REACH:
@@ -246,7 +339,7 @@ def main():
                 st = write_rgbm(krgb, os.path.join(KING_OUT, stem + '.png'))
                 json.dump({'group': 'fires', 'fireId': f'{side}_{num}', 'fireIndex': i, 'target': 'king_left1', 'firePosition': p,
                            'encoding': 'rgbm_pow4', 'power': RGBM_POWER, 'range': st['range'], 'premultiplyAlpha': False,
-                           'width': KING_RES, 'height': KING_RES, 'cyclesSamples': samples, 'diffuseBounces': 4,
+                           'width': KING_RES, 'height': KING_RES, 'cyclesSamples': samples, 'diffuseBounces': BOUNCES,
                            'lightWatts': LIGHT_W, 'lightColor': LIGHT_COLOR, 'lightReachM': LIGHT_REACH, 'distanceToKingM': round(dist, 2),
                            'model': 'public/assets/gallery/bay1/king_left1.glb at c677056',
                            'bakeSeconds': round(time.time() - t1, 1),
@@ -273,7 +366,7 @@ def main():
         json.dump({'what': 'Baked light of the wall torches of Area 7. Four torches to a sheet, one channel a torch: light = flame colour x range x (channel / 255)^4. The world adds the channels of the torches that burn.',
                    'encoding': PACK_ENCODING, 'power': RGBM_POWER, 'premultiplyAlpha': False, 'width': res, 'height': res,
                    'sheets': sorted({l['file'] for l in layers.values()}),
-                   'cyclesSamples': samples, 'diffuseBounces': 4, 'indirectClamp': INDIRECT_CLAMP, 'lightWatts': LIGHT_W, 'lightColor': LIGHT_COLOR,
+                   'cyclesSamples': samples, 'diffuseBounces': BOUNCES, 'emitter': EMITTER, 'indirectClamp': INDIRECT_CLAMP, 'lightWatts': LIGHT_W, 'lightColor': LIGHT_COLOR,
                    'lightReachM': LIGHT_REACH,
                    'kingsInBake': 'King 1 as his model (bay1/king_left1.glb at c677056); the other fifteen as the layout solids at %.1f of width and depth' % KING_BOX,
                    'layers': sorted(layers.values(), key=lambda l: l['torchIndex'])}, open(idx_path, 'w'), indent=1)
