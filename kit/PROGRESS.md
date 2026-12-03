@@ -7,7 +7,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - After a compaction, before any other step: read Part A of addendum 004 (`kit/addenda/004-the-card-second-version.md`) from disk. It names the order, what is read then, and the ten kinds of step that are each read up in their own file before they are done. The check of the approved pictures: `node tools/gate.mjs --start` (the start check with the picture check; the picture check alone is `pictureCheck()` in `tools/lib/checks.mjs`). The lead keeps one file of notes outside the repo, `buildnotes/lead.notes.md` in this chat's workspace; two small scripts beside it print the card's reading and the reading for each kind of step ("Decisions made by the Builder")
 - Build: in progress. Started Dec 2, 2026, 5:30 PM MT, in the chat titled "Desert Tomb Expedition (Planning)", on Brandon's opener and his words "Start it here" ("Notes from Brandon"). The kit is final (Dec 2, 2026): Brandon lifted his hold on the final plan that day (`hold.liftedWords`).
 - Phase: 3 (The look sample), in progress (Phase 2 complete at 10:50 PM MT)
-- Review stop 1 (Phase 3, holds recording the full film): not reached (held by manager's 11:42 PM MT call pending ruling by 12:30 AM MT)
+- Review stop 1 (Phase 3, holds recording the full film): not reached (held under manager's 11:56 PM MT ruling until built by planned Blender/data-backed method and side-by-side stills approved by manager)
 - Review stop 2 (the sound test, from Phase 2; holds every further paid ElevenLabs call, except the remakes his notes on the test ask for): waiting (delivered Dec 2, 2026, 11:53 PM MT, Package 02 from private sound repo `c756c1c`, commit `b1dd92e`)
 - Review stop 3 (Phase 6, holds the final render and `BUILD COMPLETE`): not reached
 - Opener hold: none
@@ -156,18 +156,18 @@ Units and their pictures: `units` in `config/showcase.json`. Judged views: `kit/
 
 | Unit | State | Rounds run | Score | Lowest of the five | Commit | What ended its loop |
 | --- | --- | --- | --- | --- | --- | --- |
-| `camp` | in progress | 0 | | | `06829de` | |
-| `front` | in progress | 0 | | | `06829de` | |
-| `ramp` | in progress | 0 | | | `06829de` | |
-| `pillars` | in progress | 0 | | | `06829de` | |
-| `treasury` | in progress | 0 | | | `06829de` | |
-| `bridge` | in progress | 0 | | | `06829de` | |
-| `keyroom` | in progress | 0 | | | `06829de` | |
-| `gallery` (the look sample) | in progress | 0 | | | `06829de` | |
-| `burial` | in progress | 0 | | | `06829de` | |
-| `escape` | in progress | 0 | | | `06829de` | |
-| `scorpion` | in progress | 0 | | | `06829de` | |
-| `hands` | in progress | 0 | | | `06829de` | |
+| `camp` | staging in code, look not started | 0 | | | `337174b` | |
+| `front` | staging in code, look not started | 0 | | | `06829de` | |
+| `ramp` | staging in code, look not started | 0 | | | `06829de` | |
+| `pillars` | staging in code, look not started | 0 | | | `06829de` | |
+| `treasury` | staging in code, look not started | 0 | | | `06829de` | |
+| `bridge` | staging in code, look not started | 0 | | | `06829de` | |
+| `keyroom` | staging in code, look not started | 0 | | | `06829de` | |
+| `gallery` (the look sample) | staging in code, look not started | 0 | | | `06829de` | |
+| `burial` | staging in code, look not started | 0 | | | `06829de` | |
+| `escape` | staging in code, look not started | 0 | | | `06829de` | |
+| `scorpion` | staging in code, look not started | 0 | | | `06829de` | |
+| `hands` | staging in code, look not started | 0 | | | `06829de` | |
 
 Score reads a number and its word, for example `6, clear` (`kit/07-QUALITY-BAR.md`, The critics). "What ended its loop" is one of `Accepted by Brandon`, `parked`, or the hours.
 
@@ -586,6 +586,8 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 ## Running agents
 
 At work:
+- `/root/ruling_audit_and_gate_builder` (started Dec 2, 2026, 11:58 PM MT, fresh sandbox helper, branch `agent/ruling-parts-gate`): executing Manager's 11:56 PM MT ruling Points 2 (`parts/PARTS.json` audit + `userData.isStandIn = true` on code staging), 4 (`tools/phase3-capture.mjs` fixes: picture-size stills, `quality.clipSeconds` clips, performer input-driven human-motion clip), 7 (`kit/sheets/gallery.md` rewritten citing file and heading), and 9 (`tools/gates/phase-3.mjs` verifying real model/maps, branch+commit, and loader).
+- `/root/gallery_bay1_blender_builder` (started Dec 2, 2026, 11:58 PM MT, fresh sandbox helper, branch `agent/blender-gallery-bay1`): executing Manager's 11:56 PM MT ruling Points 5 & 6 (headless Blender 4.5.17 Bay 1 of `gallery`: one sculpted gold king on plinth from `T-D`, one painted column, painted wall & floor, one lit wall torch with Cycles per-fire baked lightmap, CC0 photographed PBR textures recorded in `ASSETS.md`, `.glb`/maps/loader; `bpy` scripts stay on work branch per addendum 004 rule 13).
 - Ended: `/root/gallery_look_sample_builder`, 10:07–10:32 PM MT (`agent/gallery`, `a692f64`), `/root/hands_unit_builder` (`agent/hands`, `6620260`), `/root/sightlines_sample_builder` (`agent/sample-sightlines`, `89bd8ff`), `/root/phase3_gate_and_look_builder` (`agent/phase3-gate`, `ccdbddb`), `/root/scorpion_unit_builder` (`agent/scorpion`, `089a906`): all 5 Phase 3 branches merged cleanly into `main` (251/251 tests PASS, zero `bpy` imports).
 - Ended: `/root/walk_proofs_auditor` (`agent/walk-proofs`, `5b05ee0`, merged into `main`) and `/root/sound_blind_auditor` (read-only blind auditor for Row 1 and Stage 1).
 - Ended: `/root/phase2_mends_builder`, 10:07 to 10:15 PM MT, fresh sandbox helper. Branch `agent/phase2-mends` (`00e5ba7`, all four 10:06 PM MT manager mends + `tools/gates/phase-2.mjs`, 198 tests PASS, `dist/THIRD-PARTY-NOTICES.txt` 77,332 bytes, Phase 2 gate 23 PASS / 0 FAIL / 1 LOOK) merged into `main` (`3b75104`, with commit trailer).
@@ -700,6 +702,7 @@ none
   - 11:43 PM MT: merged `agent/phase3-views` (`2286f49` -> `2f7ec02`, judged camera tools + capture script) and logged Manager's 11:42 PM MT hold on Review Stop 1 and quality clock (awaiting manager ruling by 12:30 AM MT on code-built staging vs `kit/03-METHOD.md` Blender/baked-light method, and Package 02 check by 12:09 AM MT).
   - 11:45 PM MT: compaction at about 11:44 PM MT, the twenty-third, about 20 minutes after the twenty-second; card read whole (45,933 bytes and notes 10,566 bytes; picture check passed); no slip.
   - 11:52 PM MT: merged `agent/camp-visual-fix` (`f4141928` -> `337174b`, 36 test files / 312 tests PASS, `walk`, `build`, `dist-check` PASS), redeployed private working copy (`deploy_website` validation ON, verified private via no-cache fetch in `out/work/deploy/working-signed-out-fetch-1151.txt`); `phase3-capture.mjs` finished internal camera-tool verification (`out/work/phase3/`, 8 files, not delivered under 11:42 PM MT hold); logged Manager's 11:48 PM MT pass on Package 02 and delivering Review Stop 2 (12 Package 02 video copies from `out/work/attach/sound-test-02/`) + Seventeenth Status.
+  - 11:58 PM MT: compaction at about 11:57 PM MT, the twenty-fourth, about 13 minutes after the twenty-third; card read whole (46,701 bytes and notes 10,566 bytes; picture check passed); no slip.
 
 ## From planning (Dec 1, 2026)
 
