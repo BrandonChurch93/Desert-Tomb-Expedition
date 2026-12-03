@@ -79,5 +79,5 @@ emulator | all | walking with tracked hands | MISSING: a tracked hand has no sti
 emulator | all | nothing passes through the hand, the thing or the world | MISSING: not measured. The live code has no shape for a hand or a held thing, so nothing stops a hand at a solid
 emulator | all | the riding places | MISSING: the pry bar, the sun disc and the brush ride at one point over the walker's floor in the live code, so a hand there takes the first of them and cannot choose
 emulator | end of the run: tick 2120, 713 stepped session frames, 2.973 ticks to a frame on average and never more than 4; every grab, use and let-go above is one tick of the session, named by its tick
-emulator | 713 session inputs, sha256 c7ca784b06a3e71e6f8df3e57293e6fcc507d031e1ce777ed79faa5bd737d439; end state sha256 ace6a9aefaa0e65d020c276798b4c1d719c00e10f9d12bf87f34724d2462da68
+emulator | 713 session inputs, sha256 c7ca784b06a3e71e6f8df3e57293e6fcc507d031e1ce777ed79faa5bd737d439; end state sha256 06d99ea3fe2646399896f3a1f809338e45ca132783aa30b3a79c98d72893242a
 emulator | result: every check passed; 70 of 70 checks passed; the lines marked MISSING are not passed
