@@ -18,6 +18,8 @@ import {
 } from './spec';
 import { createGalleryTextureAtlas } from './textures';
 import { buildGalleryTorches } from './torches';
+import { hideBay1CodeStaging } from './bay1/hideStaging';
+import { loadGalleryBay1, type LoadedGalleryBay1 } from './bay1/loader';
 
 const DEG2RAD = Math.PI / 180;
 
@@ -43,6 +45,7 @@ export interface GalleryBuildResult {
   readonly stats: GalleryStats;
   readonly setLitTorches: (litFlags: readonly boolean[], timeS?: number) => void;
   readonly setLookSampleLighting: () => void;
+  readonly bay1Ready: Promise<LoadedGalleryBay1 | null>;
   readonly dispose: () => void;
 }
 
@@ -175,21 +178,55 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     scorpion.geometry,
   ];
 
+  let builtBay1: LoadedGalleryBay1 | null = null;
+  let disposed = false;
+  let lastBay1Lit = (options.initialTorchesLit ?? LOOK_SAMPLE_TORCHES_LIT)[0] ?? true;
+
+  const bay1Ready: Promise<LoadedGalleryBay1 | null> =
+    typeof window !== 'undefined'
+      ? loadGalleryBay1({ seed })
+          .then((loaded) => {
+            if (disposed) {
+              loaded.dispose();
+              return null;
+            }
+            builtBay1 = loaded;
+            hideBay1CodeStaging(meshes, torches.lights);
+            loaded.setTorchLit(lastBay1Lit, 0);
+            group.add(loaded.group);
+            return loaded;
+          })
+          .catch(() => null)
+      : Promise.resolve(null);
+
+  const setLitTorches = (litFlags: readonly boolean[], timeS = 0): void => {
+    torches.setLitTorches(litFlags, timeS);
+    lastBay1Lit = litFlags[0] ?? false;
+    if (builtBay1) {
+      builtBay1.setTorchLit(lastBay1Lit, Math.round(timeS * 60));
+    }
+  };
+
   return {
     group,
     meshes,
     lights: torches.lights,
     scorpionMesh: scorpion.mesh,
     stats,
-    setLitTorches: torches.setLitTorches,
-    setLookSampleLighting: () => torches.setLitTorches(LOOK_SAMPLE_TORCHES_LIT, 0),
+    setLitTorches,
+    setLookSampleLighting: () => setLitTorches(LOOK_SAMPLE_TORCHES_LIT, 0),
+    bay1Ready,
     dispose: () => {
+      disposed = true;
+      builtBay1?.dispose();
       for (const d of disposables) d.dispose();
       materials.dispose();
       atlas.dispose();
     },
   };
 }
+
+export { loadGalleryBay1 };
 
 export {
   GALLERY_AREA_ID,
