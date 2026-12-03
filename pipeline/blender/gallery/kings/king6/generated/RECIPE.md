@@ -25,9 +25,9 @@
   [19, 29, 109] and [81, 159, 167] (the sheet's stones: [36, 44, 101] and [85, 152, 157]).
 - Used by: `bake_king6.py` (`stones_picture`): each piece of stone in the bands shows its own patch of its half; each
   channel is divided by its half's median, so that the picture gives the stone's variation only. Since follow-up 10
-  the stones' medians in the albedo are no longer the sheet's own: they are the sheet's colour with the hall's flame
-  colour (1.0, 0.6, 0.3) taken out (`LAPIS`, `TURQ` in `bake_king6.py`, CHOSEN), so that under the hall's fire the
-  stones read as the sheet does.
+  the stones' medians in the albedo are no longer the sheet's own: they are set so that the stones read as the
+  sheet's under the hall's fire light (`LAPIS`, `TURQ` in `bake_king6.py`, CHOSEN from the hall's readings by
+  `measure_hall_colours.py`).
 
 ## 2. `king6_gold_gen.png`
 
