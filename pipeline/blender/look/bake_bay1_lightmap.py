@@ -142,29 +142,39 @@ def write_manifest(low_objs):
                 "sha256": sha256_file(full),
             })
 
-    # 3. Baked lightmap + metadata JSON (group: fires)
-    lm_png = os.path.join(PUBLIC_BAY1_DIR, "fires_left2.png")
-    lm_json = os.path.join(PUBLIC_BAY1_DIR, "fires_left2.json")
-    files.append({
-        "path": "public/assets/gallery/bay1/fires_left2.png",
-        "partId": "ramp.wall-torches-in-holders",
-        "kind": "lightmap",
-        "group": "fires",
-        "encoding": "rgbm_pow4",
-        "colorSpace": "linear",
-        "width": LIGHTMAP_RES,
-        "height": LIGHTMAP_RES,
-        "bytes": os.path.getsize(lm_png),
-        "sha256": sha256_file(lm_png),
-    })
-    files.append({
-        "path": "public/assets/gallery/bay1/fires_left2.json",
-        "partId": "ramp.wall-torches-in-holders",
-        "kind": "lightmap_meta",
-        "group": "fires",
-        "bytes": os.path.getsize(lm_json),
-        "sha256": sha256_file(lm_json),
-    })
+    # 3. Baked lightmaps + metadata JSON (group: fires)
+    for lm_stem, lm_part in [
+        ("fires_left2", "ramp.wall-torches-in-holders"),
+        ("fires_left2_king1", "gallery.gold-kings-eight-designs"),
+    ]:
+        lm_png = os.path.join(PUBLIC_BAY1_DIR, f"{lm_stem}.png")
+        lm_json = os.path.join(PUBLIC_BAY1_DIR, f"{lm_stem}.json")
+        if not (os.path.exists(lm_png) and os.path.exists(lm_json)):
+            continue
+        inp = oiio.ImageInput.open(lm_png)
+        spec = inp.spec()
+        lm_w, lm_h = spec.width, spec.height
+        inp.close()
+        files.append({
+            "path": f"public/assets/gallery/bay1/{lm_stem}.png",
+            "partId": lm_part,
+            "kind": "lightmap",
+            "group": "fires",
+            "encoding": "rgbm_pow4",
+            "colorSpace": "linear",
+            "width": lm_w,
+            "height": lm_h,
+            "bytes": os.path.getsize(lm_png),
+            "sha256": sha256_file(lm_png),
+        })
+        files.append({
+            "path": f"public/assets/gallery/bay1/{lm_stem}.json",
+            "partId": lm_part,
+            "kind": "lightmap_meta",
+            "group": "fires",
+            "bytes": os.path.getsize(lm_json),
+            "sha256": sha256_file(lm_json),
+        })
 
     manifest = {
         "unit": "gallery",
@@ -275,12 +285,17 @@ def main():
     scene.render.bake.margin_type = "EXTEND"
     scene.render.bake.use_clear = False
 
-    # Clear target once, then bake all 6 objects into their non-overlapping UVLightmap tiles
+    only_king1 = os.environ.get("ONLY_KING1") == "1"
+    bake_objs = [o for o in low_objs if o.name == "king_left1"] if only_king1 else low_objs
+    out_stem = "fires_left2_king1" if only_king1 else "fires_left2"
+
+    # Clear target once, then bake selected objects into their UVLightmap
+    # (all 6 bay objects remain visible in Cycles for accurate indirect bounce & occlusion!)
     img_lm.pixels.foreach_set(np.zeros(LIGHTMAP_RES * LIGHTMAP_RES * 4, dtype=np.float32))
     bpy.ops.object.select_all(action="DESELECT")
-    for obj in low_objs:
+    for obj in bake_objs:
         obj.select_set(True)
-    bpy.context.view_layer.objects.active = low_objs[0]
+    bpy.context.view_layer.objects.active = bake_objs[0]
 
     bpy.ops.object.bake(type="DIFFUSE")
 
@@ -290,7 +305,7 @@ def main():
     rgb_bottom_first = raw.reshape((LIGHTMAP_RES, LIGHTMAP_RES, 4))[..., :3]
     rgb_top_first = np.flipud(rgb_bottom_first)
 
-    lm_png_path = os.path.join(PUBLIC_BAY1_DIR, "fires_left2.png")
+    lm_png_path = os.path.join(PUBLIC_BAY1_DIR, f"{out_stem}.png")
     stats = write_rgbm_pow4_png(rgb_top_first, lm_png_path)
     elapsed = time.perf_counter() - t0
 
@@ -298,6 +313,7 @@ def main():
         "group": "fires",
         "fireId": "left_2",
         "fireIndex": 0,
+        "target": "king_left1" if only_king1 else "bay1_all",
         "firePosition": list(fire_three),
         "encoding": "rgbm_pow4",
         "power": RGBM_POWER,
@@ -310,13 +326,13 @@ def main():
         "bakeSeconds": round(elapsed, 2),
         "stats": stats,
     }
-    lm_json_path = os.path.join(PUBLIC_BAY1_DIR, "fires_left2.json")
+    lm_json_path = os.path.join(PUBLIC_BAY1_DIR, f"{out_stem}.json")
     with open(lm_json_path, "w", encoding="utf-8") as f:
         json.dump(meta, f, indent=2)
         f.write("\n")
 
     print(
-        f"Baked fires_left2.png ({LIGHTMAP_RES}x{LIGHTMAP_RES}) in {elapsed:.1f}s: "
+        f"Baked {out_stem}.png ({LIGHTMAP_RES}x{LIGHTMAP_RES}) in {elapsed:.1f}s: "
         f"peak={stats['peak']:.4f}, mean={stats['mean']:.5f}, "
         f"coverage={stats['nonzero_fraction']*100:.1f}%, "
         f"exact={stats['bytes_exact']}, max_err/peak={stats['max_abs_err_over_peak']:.6f}"

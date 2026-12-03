@@ -29,7 +29,7 @@ from common import OUT_WORK_DIR, PUBLIC_MAPS_DIR, SOURCES_DIR
 GENERATED_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "generated"))
 
 PARTS = [
-    ("king_left1", 2048),
+    ("king_left1", 4096),
     ("plinth_left1", 512),
     ("pillar_left2", 1024),
     ("torch_left2", 512),
@@ -224,23 +224,129 @@ def build_all_materials(cc0):
     metal = cc0["metal_plate_02"]
     patina = cc0["green_metal_rust"]
 
-    # 1a. Hammered aged antique gold for King 1 — clean aged royal gold, low AO blotchiness on fists/forearms (T-D)
+    # 1a. Burnished, worn antique royal gold for King 1 (Follow-Up 12 Point 6 & Follow-Up 13 #4):
+    #     Calm burnished aged gold (ZERO per-vertex Pointiness blotches!), darker oxidized bronze-gold in creases,
+    #     fine micro-scratches, and varied burnished gloss (roughness 0.18 on polished highlights -> 0.50 in worn crevices).
     _, nodes, links, bsdf, _, tc = _make_base_shader("king_gold")
-    tex_m = _add_box_tex(nodes, links, metal["diff"], tc.outputs["Object"], (2.6, 2.6, 2.6))
-    col = _mix_rgb(nodes, links, 0.18, (0.96, 0.78, 0.30, 1.0), tex_m.outputs["Color"], blend="MULTIPLY")
-    geom_w = nodes.new("ShaderNodeNewGeometry")
-    ramp_w = nodes.new("ShaderNodeValToRGB")
-    ramp_w.color_ramp.elements[0].position = 0.48
-    ramp_w.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
-    ramp_w.color_ramp.elements[1].position = 0.58
-    ramp_w.color_ramp.elements[1].color = (0.32, 0.32, 0.32, 1.0)
-    links.new(geom_w.outputs["Pointiness"], ramp_w.inputs["Fac"])
-    col = _mix_rgb(nodes, links, ramp_w.outputs["Color"], col, (1.0, 0.90, 0.50, 1.0))
-    col = _add_ao_dirt(nodes, links, col, dirt_col=(0.14, 0.09, 0.025, 1.0), strength=0.26, dist=0.14)
-    links.new(col, bsdf.inputs["Base Color"])
-    bsdf.inputs["Metallic"].default_value = 0.88
-    _remap_roughness(nodes, links, metal["rough"], tc.outputs["Object"], (2.6, 2.6, 2.6), 0.22, 0.42, bsdf)
-    _wire_normal(nodes, links, metal["nor_gl"], tc.outputs["Object"], (2.6, 2.6, 2.6), 0.34, bsdf)
+    tex_m = _add_box_tex(nodes, links, metal["diff"], tc.outputs["Object"], (3.4, 3.4, 3.4))
+    # Subtle multi-scale burnished patina variation
+    n_wear = nodes.new("ShaderNodeTexNoise")
+    n_wear.inputs["Scale"].default_value = 9.0
+    n_wear.inputs["Detail"].default_value = 8.0
+    n_wear.inputs["Roughness"].default_value = 0.60
+    links.new(tc.outputs["Object"], n_wear.inputs["Vector"])
+    # Fine brushed/scratched directional micro-wear
+    map_sc = nodes.new("ShaderNodeMapping")
+    map_sc.inputs["Scale"].default_value = (28.0, 28.0, 7.0)
+    links.new(tc.outputs["Object"], map_sc.inputs["Vector"])
+    n_sc = nodes.new("ShaderNodeTexNoise")
+    n_sc.inputs["Scale"].default_value = 3.2
+    n_sc.inputs["Detail"].default_value = 10.0
+    n_sc.inputs["Roughness"].default_value = 0.68
+    links.new(map_sc.outputs["Vector"], n_sc.inputs["Vector"])
+
+    # Warm burnished gold tone with subtle aged wear modulation
+    col_g = _mix_rgb(nodes, links, n_wear.outputs["Fac"], (0.86, 0.65, 0.21, 1.0), (0.98, 0.79, 0.30, 1.0))
+    col_g = _mix_rgb(nodes, links, 0.20, col_g, tex_m.outputs["Color"], blend="MULTIPLY")
+    # Smooth, calm crease darkening via AO (darker warm bronze in recesses, zero hard blotches)
+    ao_g = nodes.new("ShaderNodeAmbientOcclusion")
+    ao_g.samples = 16
+    ao_g.inputs["Distance"].default_value = 0.16
+    ramp_ao = nodes.new("ShaderNodeValToRGB")
+    ramp_ao.color_ramp.elements[0].position = 0.22
+    ramp_ao.color_ramp.elements[0].color = (0.50, 0.50, 0.50, 1.0)
+    ramp_ao.color_ramp.elements[1].position = 0.88
+    ramp_ao.color_ramp.elements[1].color = (0.0, 0.0, 0.0, 1.0)
+    links.new(ao_g.outputs["AO"], ramp_ao.inputs["Fac"])
+    col_g = _mix_rgb(nodes, links, ramp_ao.outputs["Color"], col_g, (0.20, 0.12, 0.025, 1.0))
+    links.new(col_g, bsdf.inputs["Base Color"])
+    bsdf.inputs["Metallic"].default_value = 0.90
+
+    # Changing burnished gloss (Follow-Up 17 #2c, kit/04-LOOK.md 2 line 1):
+    #   Polished highlights (~0.14-0.24), fine micro-scratches, rougher matte dust ONLY in creases (AO)
+    #   and on upward-facing surfaces (world Normal.Z > 0.55)!
+    tex_mr = _add_box_tex(nodes, links, metal["rough"], tc.outputs["Object"], (3.4, 3.4, 3.4))
+    mr_base = nodes.new("ShaderNodeMapRange")
+    mr_base.clamp = True
+    mr_base.inputs["From Min"].default_value = 0.25
+    mr_base.inputs["From Max"].default_value = 0.85
+    mr_base.inputs["To Min"].default_value = 0.12
+    mr_base.inputs["To Max"].default_value = 0.26
+    links.new(tex_mr.outputs["Color"], mr_base.inputs["Value"])
+    mr_sc = nodes.new("ShaderNodeMapRange")
+    mr_sc.inputs["To Min"].default_value = -0.03
+    mr_sc.inputs["To Max"].default_value = 0.08
+    links.new(n_sc.outputs["Fac"], mr_sc.inputs["Value"])
+    add_r1 = nodes.new("ShaderNodeMath")
+    add_r1.operation = "ADD"
+    links.new(mr_base.outputs["Result"], add_r1.inputs[0])
+    links.new(mr_sc.outputs["Result"], add_r1.inputs[1])
+    # Crease dust roughness (from AO)
+    mul_ao_r = nodes.new("ShaderNodeMath")
+    mul_ao_r.operation = "MULTIPLY"
+    mul_ao_r.inputs[1].default_value = 0.36
+    links.new(ramp_ao.outputs["Color"], mul_ao_r.inputs[0])
+    add_r2 = nodes.new("ShaderNodeMath")
+    add_r2.operation = "ADD"
+    add_r2.use_clamp = True
+    links.new(add_r1.outputs["Value"], add_r2.inputs[0])
+    links.new(mul_ao_r.outputs["Value"], add_r2.inputs[1])
+    # Upward-face dust ONLY (Normal.Z > 0.55 -> matte dusty sheen in roughness only, zero dust on vertical/downward gold)
+    geom_up = nodes.new("ShaderNodeNewGeometry")
+    sep_nrm = nodes.new("ShaderNodeSeparateXYZ")
+    links.new(geom_up.outputs["Normal"], sep_nrm.inputs["Vector"])
+    mr_up = nodes.new("ShaderNodeMapRange")
+    mr_up.clamp = True
+    mr_up.inputs["From Min"].default_value = 0.55
+    mr_up.inputs["From Max"].default_value = 0.90
+    mr_up.inputs["To Min"].default_value = 0.0
+    mr_up.inputs["To Max"].default_value = 0.44
+    links.new(sep_nrm.outputs["Z"], mr_up.inputs["Value"])
+    n_dust = nodes.new("ShaderNodeTexNoise")
+    n_dust.inputs["Scale"].default_value = 22.0
+    n_dust.inputs["Detail"].default_value = 6.0
+    links.new(tc.outputs["Object"], n_dust.inputs["Vector"])
+    mul_up_dust = nodes.new("ShaderNodeMath")
+    mul_up_dust.operation = "MULTIPLY"
+    links.new(mr_up.outputs["Result"], mul_up_dust.inputs[0])
+    links.new(n_dust.outputs["Fac"], mul_up_dust.inputs[1])
+    add_r3 = nodes.new("ShaderNodeMath")
+    add_r3.operation = "ADD"
+    add_r3.use_clamp = True
+    links.new(add_r2.outputs["Value"], add_r3.inputs[0])
+    links.new(mul_up_dust.outputs["Value"], add_r3.inputs[1])
+    links.new(add_r3.outputs["Value"], bsdf.inputs["Roughness"])
+
+    # Normal map ONLY (Follow-Up 17 #2c): CC0 metal_plate_02 + fine hammer dimples (Voronoi) + small dents + fine scratches!
+    tex_mn = _add_box_tex(nodes, links, metal["nor_gl"], tc.outputs["Object"], (3.4, 3.4, 3.4))
+    nmap_m = nodes.new("ShaderNodeNormalMap")
+    nmap_m.inputs["Strength"].default_value = 0.34
+    links.new(tex_mn.outputs["Color"], nmap_m.inputs["Color"])
+    vor_ham = nodes.new("ShaderNodeTexVoronoi")
+    vor_ham.feature = "SMOOTH_F1"
+    vor_ham.inputs["Scale"].default_value = 58.0
+    vor_ham.inputs["Smoothness"].default_value = 0.35
+    links.new(tc.outputs["Object"], vor_ham.inputs["Vector"])
+    bump_ham = nodes.new("ShaderNodeBump")
+    bump_ham.inputs["Strength"].default_value = 0.34
+    bump_ham.inputs["Distance"].default_value = 0.0024
+    links.new(vor_ham.outputs["Distance"], bump_ham.inputs["Height"])
+    links.new(nmap_m.outputs["Normal"], bump_ham.inputs["Normal"])
+    n_dent = nodes.new("ShaderNodeTexNoise")
+    n_dent.inputs["Scale"].default_value = 7.0
+    n_dent.inputs["Detail"].default_value = 3.0
+    links.new(tc.outputs["Object"], n_dent.inputs["Vector"])
+    bump_dent = nodes.new("ShaderNodeBump")
+    bump_dent.inputs["Strength"].default_value = 0.22
+    bump_dent.inputs["Distance"].default_value = 0.0045
+    links.new(n_dent.outputs["Fac"], bump_dent.inputs["Height"])
+    links.new(bump_ham.outputs["Normal"], bump_dent.inputs["Normal"])
+    bump_sc = nodes.new("ShaderNodeBump")
+    bump_sc.inputs["Strength"].default_value = 0.22
+    bump_sc.inputs["Distance"].default_value = 0.0018
+    links.new(n_sc.outputs["Fac"], bump_sc.inputs["Height"])
+    links.new(bump_dent.outputs["Normal"], bump_sc.inputs["Normal"])
+    links.new(bump_sc.outputs["Normal"], bsdf.inputs["Normal"])
 
     # 1b. Smooth polished dented gold for Pillar shaft (Follow-Up 11 Point 5):
     #     ZERO block/tile pattern! Smooth polished reflective gold with subtle organic hammer dents & wear matching LOOK!
@@ -281,7 +387,7 @@ def build_all_materials(cc0):
     uv_src.uv_map = "UVSource"
     sep_uv = nodes.new("ShaderNodeSeparateXYZ")
     links.new(uv_src.outputs["UV"], sep_uv.inputs["Vector"])
-    # Single downward-pointing V: phase = (v - 0.22 * u) * 10.0  -> at midline u=0 the band dips DOWN, 10 full bands!
+    # Single downward-pointing V: phase = (v - 0.22 * u) * 8.5 -> exact 8 blue + 9 gold = 17 bands matching T-D!
     mul_u = nodes.new("ShaderNodeMath")
     mul_u.operation = "MULTIPLY"
     mul_u.inputs[1].default_value = 0.22
@@ -292,30 +398,55 @@ def build_all_materials(cc0):
     links.new(mul_u.outputs["Value"], sub_v.inputs[1])
     mul_10 = nodes.new("ShaderNodeMath")
     mul_10.operation = "MULTIPLY"
-    mul_10.inputs[1].default_value = 10.0
+    mul_10.inputs[1].default_value = 8.5
     links.new(sub_v.outputs["Value"], mul_10.inputs[0])
-    # Wrap to [0, 1) via FRACT -> 0.0..0.52 = lapis blue band, 0.52..1.0 = metallic gold band
+    # Wrap to [0, 1) via FRACT -> equal 50/50 broad lapis blue & burnished gold chevron bands (Follow-Up 15 & 17)
     fract_v = nodes.new("ShaderNodeMath")
     fract_v.operation = "FRACT"
     links.new(mul_10.outputs["Value"], fract_v.inputs[0])
     ramp_band = nodes.new("ShaderNodeValToRGB")
-    ramp_band.color_ramp.elements[0].position = 0.50
+    ramp_band.color_ramp.elements[0].position = 0.48
     ramp_band.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
-    ramp_band.color_ramp.elements[1].position = 0.54
+    ramp_band.color_ramp.elements[1].position = 0.51
     ramp_band.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
     links.new(fract_v.outputs["Value"], ramp_band.inputs["Fac"])
+
+    # Fine inlaid stone-tile joints along each lapis chevron band (28 stones across front arc) — subtle darker lapis
+    # grout & bevel in normal/roughness ONLY (solid inlaid lapis bands like T-D, NO gold vertical bars across blue!)
+    mul_st = nodes.new("ShaderNodeMath")
+    mul_st.operation = "MULTIPLY"
+    mul_st.inputs[1].default_value = 56.0
+    links.new(sep_uv.outputs["X"], mul_st.inputs[0])
+    fr_st = nodes.new("ShaderNodeMath")
+    fr_st.operation = "FRACT"
+    links.new(mul_st.outputs["Value"], fr_st.inputs[0])
+    abs_st = nodes.new("ShaderNodeMath")
+    abs_st.operation = "SUBTRACT"
+    abs_st.inputs[1].default_value = 0.5
+    links.new(fr_st.outputs["Value"], abs_st.inputs[0])
+    abs_st2 = nodes.new("ShaderNodeMath")
+    abs_st2.operation = "ABSOLUTE"
+    links.new(abs_st.outputs["Value"], abs_st2.inputs[0])
+    ramp_st = nodes.new("ShaderNodeValToRGB")
+    ramp_st.color_ramp.elements[0].position = 0.455
+    ramp_st.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
+    ramp_st.color_ramp.elements[1].position = 0.488
+    ramp_st.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
+    links.new(abs_st2.outputs["Value"], ramp_st.inputs["Fac"])
 
     # Fine surface grain from untouched generated sheet + CC0 metal_plate_02 (Follow-Up 11 Point 3):
     # Pure royal lapis blue (low green so amber torchlight NEVER shifts it teal!) + polished metallic gold bands!
     tex_ks = _add_uvsource_tex(nodes, links, gen_king_sheath, extension="REPEAT")
     tex_km = _add_box_tex(nodes, links, metal["diff"], tc.outputs["Object"], (2.6, 2.6, 2.6))
     gold_albedo = _mix_rgb(nodes, links, 0.14, (0.98, 0.78, 0.28, 1.0), tex_km.outputs["Color"], blend="MULTIPLY")
-    lapis_albedo = _mix_rgb(nodes, links, 0.08, (0.02, 0.05, 1.00, 1.0), tex_ks.outputs["Color"], blend="OVERLAY")
+    lapis_base = _mix_rgb(nodes, links, 0.08, (0.02, 0.05, 1.00, 1.0), tex_ks.outputs["Color"], blend="OVERLAY")
+    # Subtle dark lapis stone-joint seam (no gold pinstripe!)
+    lapis_albedo = _mix_rgb(nodes, links, ramp_st.outputs["Color"], lapis_base, (0.01, 0.02, 0.35, 1.0))
     col_chev = _mix_rgb(nodes, links, ramp_band.outputs["Color"], lapis_albedo, gold_albedo)
     col = _add_ao_dirt(nodes, links, col_chev, dirt_col=(0.01, 0.02, 0.16, 1.0), strength=0.10, dist=0.12)
     links.new(col, bsdf.inputs["Base Color"])
 
-    # Drive Metallic (0.05 on lapis, 0.92 on gold -> exact same polished metal as skin!) and Roughness (0.36 lapis, 0.20 gold)
+    # Drive Metallic (0.05 on lapis, 0.92 on gold -> exact same polished metal as skin!) and Roughness (0.34 lapis, 0.18 gold + joint roughness)
     mr_met = nodes.new("ShaderNodeMapRange")
     mr_met.inputs["To Min"].default_value = 0.05
     mr_met.inputs["To Max"].default_value = 0.92
@@ -323,33 +454,92 @@ def build_all_materials(cc0):
     links.new(mr_met.outputs["Result"], bsdf.inputs["Metallic"])
 
     mr_r = nodes.new("ShaderNodeMapRange")
-    mr_r.inputs["To Min"].default_value = 0.36
-    mr_r.inputs["To Max"].default_value = 0.20
+    mr_r.inputs["To Min"].default_value = 0.34
+    mr_r.inputs["To Max"].default_value = 0.16
     links.new(ramp_band.outputs["Color"], mr_r.inputs["Value"])
     links.new(mr_r.outputs["Result"], bsdf.inputs["Roughness"])
 
-    # Crisp inlaid bevel bump at band boundaries + metal micro-normal
+    # Crisp inlaid bevel bump at band boundaries + subtle lapis stone-joint bevel + fine hammer dimples on gold
+    vor_kh = nodes.new("ShaderNodeTexVoronoi")
+    vor_kh.feature = "SMOOTH_F1"
+    vor_kh.inputs["Scale"].default_value = 58.0
+    vor_kh.inputs["Smoothness"].default_value = 0.35
+    links.new(tc.outputs["Object"], vor_kh.inputs["Vector"])
+    bump_kh = nodes.new("ShaderNodeBump")
+    bump_kh.inputs["Strength"].default_value = 0.24
+    bump_kh.inputs["Distance"].default_value = 0.0020
+    links.new(vor_kh.outputs["Distance"], bump_kh.inputs["Height"])
+    bump_st = nodes.new("ShaderNodeBump")
+    bump_st.inputs["Strength"].default_value = 0.28
+    bump_st.inputs["Distance"].default_value = 0.0025
+    links.new(ramp_st.outputs["Color"], bump_st.inputs["Height"])
+    links.new(bump_kh.outputs["Normal"], bump_st.inputs["Normal"])
     bump_k = nodes.new("ShaderNodeBump")
-    bump_k.inputs["Strength"].default_value = 0.45
-    bump_k.inputs["Distance"].default_value = 0.005
+    bump_k.inputs["Strength"].default_value = 0.48
+    bump_k.inputs["Distance"].default_value = 0.004
     links.new(ramp_band.outputs["Color"], bump_k.inputs["Height"])
+    links.new(bump_st.outputs["Normal"], bump_k.inputs["Normal"])
     links.new(bump_k.outputs["Normal"], bsdf.inputs["Normal"])
 
-    # 2b. King 1 collar/circlet inlays (pure cyan-turquoise beads under amber torch, terracotta red lines, royal lapis blue collar bands)
+    # 2b. King 1 collar/circlet inlays (pure cyan-turquoise beads under amber torch, terracotta red & lapis collar cloisonné stones)
     for mname, tint, r_lo, r_hi, met in [
         ("king_turquoise", (0.00, 0.34, 1.00, 1.0), 0.14, 0.26, 0.05),
-        ("king_terracotta", (0.76, 0.13, 0.05, 1.0), 0.30, 0.48, 0.02),
-        ("king_obsidian", (0.02, 0.06, 1.00, 1.0), 0.18, 0.34, 0.05),
+        ("king_terracotta", (0.76, 0.13, 0.05, 1.0), 0.26, 0.42, 0.02),
+        ("king_obsidian", (0.02, 0.06, 1.00, 1.0), 0.16, 0.32, 0.05),
     ]:
         _, nodes, links, bsdf, _, tc = _make_base_shader(mname)
         tex_p = _add_box_tex(nodes, links, plaster["diff"], tc.outputs["Object"], (2.5, 2.5, 2.5))
         mix_amt = 0.02 if mname in ("king_turquoise", "king_obsidian") else 0.10
         col = _mix_rgb(nodes, links, mix_amt, tint, tex_p.outputs["Color"], blend="MULTIPLY")
         col = _add_ao_dirt(nodes, links, col, dirt_col=(0.01, 0.03, 0.14, 1.0), strength=0.14, dist=0.10)
-        links.new(col, bsdf.inputs["Base Color"])
-        bsdf.inputs["Metallic"].default_value = met
-        _remap_roughness(nodes, links, plaster["rough"], tc.outputs["Object"], (2.5, 2.5, 2.5), r_lo, r_hi, bsdf)
-        _wire_normal(nodes, links, plaster["nor_gl"], tc.outputs["Object"], (2.5, 2.5, 2.5), 0.20, bsdf)
+        if mname in ("king_obsidian", "king_terracotta"):
+            # Hair-thin radial cloisonné gold wire stone dividers (68 around collar = 34 across front arc, matching T-D measured 34!)
+            uv_c = nodes.new("ShaderNodeUVMap")
+            uv_c.uv_map = "UVSource"
+            sep_c = nodes.new("ShaderNodeSeparateXYZ")
+            links.new(uv_c.outputs["UV"], sep_c.inputs["Vector"])
+            mul_c = nodes.new("ShaderNodeMath")
+            mul_c.operation = "MULTIPLY"
+            mul_c.inputs[1].default_value = 68.0
+            links.new(sep_c.outputs["X"], mul_c.inputs[0])
+            fr_c = nodes.new("ShaderNodeMath")
+            fr_c.operation = "FRACT"
+            links.new(mul_c.outputs["Value"], fr_c.inputs[0])
+            sub_c = nodes.new("ShaderNodeMath")
+            sub_c.operation = "SUBTRACT"
+            sub_c.inputs[1].default_value = 0.5
+            links.new(fr_c.outputs["Value"], sub_c.inputs[0])
+            abs_c = nodes.new("ShaderNodeMath")
+            abs_c.operation = "ABSOLUTE"
+            links.new(sub_c.outputs["Value"], abs_c.inputs[0])
+            ramp_c = nodes.new("ShaderNodeValToRGB")
+            ramp_c.color_ramp.elements[0].position = 0.455
+            ramp_c.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
+            ramp_c.color_ramp.elements[1].position = 0.485
+            ramp_c.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
+            links.new(abs_c.outputs["Value"], ramp_c.inputs["Fac"])
+            col_c = _mix_rgb(nodes, links, ramp_c.outputs["Color"], col, (0.96, 0.76, 0.26, 1.0))
+            links.new(col_c, bsdf.inputs["Base Color"])
+            mr_cm = nodes.new("ShaderNodeMapRange")
+            mr_cm.inputs["To Min"].default_value = met
+            mr_cm.inputs["To Max"].default_value = 0.90
+            links.new(ramp_c.outputs["Color"], mr_cm.inputs["Value"])
+            links.new(mr_cm.outputs["Result"], bsdf.inputs["Metallic"])
+            mr_cr = nodes.new("ShaderNodeMapRange")
+            mr_cr.inputs["To Min"].default_value = r_hi
+            mr_cr.inputs["To Max"].default_value = 0.16
+            links.new(ramp_c.outputs["Color"], mr_cr.inputs["Value"])
+            links.new(mr_cr.outputs["Result"], bsdf.inputs["Roughness"])
+            bump_c = nodes.new("ShaderNodeBump")
+            bump_c.inputs["Strength"].default_value = 0.42
+            bump_c.inputs["Distance"].default_value = 0.0025
+            links.new(ramp_c.outputs["Color"], bump_c.inputs["Height"])
+            links.new(bump_c.outputs["Normal"], bsdf.inputs["Normal"])
+        else:
+            links.new(col, bsdf.inputs["Base Color"])
+            bsdf.inputs["Metallic"].default_value = met
+            _remap_roughness(nodes, links, plaster["rough"], tc.outputs["Object"], (2.5, 2.5, 2.5), r_lo, r_hi, bsdf)
+            _wire_normal(nodes, links, plaster["nor_gl"], tc.outputs["Object"], (2.5, 2.5, 2.5), 0.20, bsdf)
 
     # 3. Plinth pale weathered grey stone block with worn edges (Follow-Up 11 Point 4 — ZERO dark wood stripes!)
     _, nodes, links, bsdf, _, tc = _make_base_shader("plinth_stone")
@@ -799,7 +989,10 @@ def main():
     # Save materials back into bay1_scene.blend so lightmap baking can reuse the calibrated diffuse albedos
     bpy.ops.wm.save_as_mainfile(filepath=blend_path)
 
+    only_king1 = os.environ.get("ONLY_KING1") == "1"
     for low_name, res in PARTS:
+        if only_king1 and low_name != "king_left1":
+            continue
         bake_part(low_name, res)
 
 
