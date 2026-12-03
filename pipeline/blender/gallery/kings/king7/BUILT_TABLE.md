@@ -11,8 +11,8 @@ Made by `measure_built.py` from the build's triangles (34378). Fractions of H = 
 | chin | 0.806 | 0.806 | -0.000 |
 | blade tip, sheet right | 0.801 | 0.801 | -0.000 |
 | blade tip, sheet left | 0.786 | 0.786 | -0.000 |
-| collar top | 0.770 | 0.784 | +0.014 |
-| collar bottom (front) | 0.722 | 0.730 | +0.008 |
+| collar top | 0.770 | 0.787 | +0.017 |
+| collar bottom (front) | 0.722 | 0.725 | +0.003 |
 | shoulders (top of the arm) | 0.730 | 0.748 | +0.018 |
 | wrists (crossing, mid) | 0.646 | 0.644 | -0.002 |
 | elbows (joint) | 0.581 | 0.562 | -0.018 |
@@ -22,11 +22,11 @@ Made by `measure_built.py` from the build's triangles (34378). Fractions of H = 
 |---|---|---|---|
 | shoulders | 0.273 | 0.281 | +0.008 |
 | elbows (widest) | 0.286 | 0.284 | -0.002 |
-| head at ears | 0.133 | 0.124 | -0.009 |
-| jaw | 0.082 | 0.070 | -0.011 |
-| neck | 0.067 | 0.062 | -0.005 |
-| crown at base (ring) | 0.123 | 0.128 | +0.004 |
-| cap dome at mid height | 0.065 | 0.065 | -0.000 |
+| head at ears | 0.133 | 0.134 | +0.001 |
+| jaw | 0.082 | 0.077 | -0.005 |
+| neck | 0.067 | 0.067 | +0.000 |
+| crown at base (ring) | 0.123 | 0.126 | +0.002 |
+| cap dome at mid height | 0.065 | 0.069 | +0.004 |
 | crown at top (horn span) | 0.048 | 0.049 | +0.001 |
 | collar reach | 0.153 | 0.157 | +0.004 |
 | robe at hips (widest below elbows) | 0.240 | 0.237 | -0.003 |
@@ -35,4 +35,4 @@ Made by `measure_built.py` from the build's triangles (34378). Fractions of H = 
 | feet block | 0.189 | 0.188 | -0.001 |
 | blade tips apart | 0.230 | 0.230 | -0.000 |
 
-Outline, both edges every 0.005 H (398 readings): mean gap 0.0035 H, 90 % under 0.0086 H, largest 0.0192 H (0.016 H at 0.545 H, sheet left; 0.019 H at 0.540 H, sheet right).
+Outline, both edges every 0.005 H (398 readings): mean gap 0.0032 H, 90 % under 0.0085 H, largest 0.0192 H (0.016 H at 0.545 H, sheet left; 0.019 H at 0.540 H, sheet right).

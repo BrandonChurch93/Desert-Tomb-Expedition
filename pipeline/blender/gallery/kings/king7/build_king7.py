@@ -41,7 +41,7 @@ MAT_NAMES = ("king7_gold", "king7_robe", "king7_red", "king7_black")
 # ---- numbers set by hand against the table (each is printed back, sheet against built) ----
 SB = 2.02            # body scale: MPFB units to metres (shoulder width)
 SH_TOP = 0.940       # skull top as a fraction of H (the cap's dome lies over it)
-HEAD_X = 1.22        # extra width of the head (temples)
+HEAD_X = 1.32        # extra width of the head (temples)
 SHOULDER_IN = 0.07   # shoulders drawn in, as a share of their width
 NECK_THIN = 0.24     # the neck drawn thin between shoulders and jaw
 DOME_TOP = 0.957     # the cap\'s dome top, fraction of H
@@ -529,8 +529,8 @@ def build():
     COLLAR_OFF = 0.014
     ct_f, cb_f = TH["collar top"], TH["collar bottom (beside the band)"]
     neck_c = Vector((0.0, lm["neck_01_head"].y))
-    neck_v = [v.co for v in bm_h.verts if abs(v.co.z - ct_f * H) < 0.02 and arm_w[v.index] < 0.05]
-    n_rx = min(max(abs(p.x) for p in neck_v) + 0.012, 0.5 * TW["collar reach"] * H - 0.034 * H)  # the band is about 0.04 H broad
+    neck_v = [v.co for v in bm_h.verts if abs(v.co.z - ct_f * H) < 0.02 and w(v, ["neck_01", "head"]) > 0.5]
+    n_rx = max(abs(p.x) for p in neck_v) + 0.010  # the band's inner rim lies close round the neck
     n_ry = 0.5 * (max(p.y for p in neck_v) - min(p.y for p in neck_v)) + 0.012
     n_cy = 0.5 * (max(p.y for p in neck_v) + min(p.y for p in neck_v))
     reach = 0.5 * TW["collar reach"] * H
@@ -630,12 +630,22 @@ def build():
     for k in range(NSTUD):
         ang = -math.pi / 2 + 2 * math.pi * k / NSTUD
         i = int(round(ang / (2 * math.pi) * NCAP)) % NCAP
-        r = base_r[i] + ring_add - 0.005
-        ellipsoid(bm, (hc.x + r * math.cos(ang), hc.y + r * math.sin(ang), zr), (0.013, 0.013, 0.013), u=8, v=6, mat=MAT_RED if k % 2 else MAT_BLACK)
+        r = base_r[i] + ring_add - 0.004  # set into the ring: a low round stone, not a knob
+        ellipsoid(bm, (hc.x + r * math.cos(ang), hc.y + r * math.sin(ang), zr), (0.010, 0.010, 0.010), u=8, v=6, mat=MAT_RED if k % 2 else MAT_BLACK)
 
     # --- the horned emblem on the ring's front: a scorpion, its two claws raised as horns to the crown's top ---
     fr_i = (3 * NCAP) // 4  # front, -Y
-    yf = lambda z: hc.y - (max(skull_r(-math.pi / 2, z - 0.03, z + 0.03), 0.02) + 0.012) if z < dome_top - 0.02 else hc.y - 0.06  # noqa: E731
+    cap_front = sorted((ring[fr_i].z, ring[fr_i].y) for ring in cap_rings)
+
+    def yf(z):
+        """The cap's front (y) at height z."""
+        if z >= cap_front[-1][0]:
+            return hc.y - 0.02
+        for (z0, y0), (z1, y1) in zip(cap_front, cap_front[1:]):
+            if z0 <= z <= z1:
+                return y0 + (y1 - y0) * (z - z0) / max(1e-6, z1 - z0)
+        return cap_front[0][1]
+
     z_emb0 = ring_b + 0.005
     z_emb1 = dome_top + 0.022 * H * 0.0 + 0.012
     nseg = 6
@@ -643,12 +653,12 @@ def build():
         t = k / (nseg - 1)
         z = z_emb0 + (z_emb1 - z_emb0) * t
         wseg = (0.030 - 0.010 * abs(t - 0.45) * 2) * 1.0
-        yb = min(yf(z), hc.y - 0.02) if z < dome_top - 0.02 else hc.y - (base_r[fr_i] + 0.012) * 0.55
-        ellipsoid(bm, (0.0, yb - 0.012, z), (wseg, 0.020, 0.026), u=10, v=6, mat=MAT_GOLD)
+        yb = yf(z)
+        ellipsoid(bm, (0.0, yb - 0.006, z), (wseg, 0.020, 0.024), u=10, v=6, mat=MAT_GOLD)
         if 0 < k < nseg - 1:  # legs
             for sx in (-1, 1):
                 tube(bm, [(sx * wseg * 0.8, yb - 0.012, z), (sx * (wseg + 0.030), yb - 0.004, z + 0.012), (sx * (wseg + 0.050), yb + 0.012, z - 0.012)], [0.007, 0.006, 0.004], segs=6, mat=MAT_GOLD)
-    y_h = hc.y - (base_r[fr_i] + 0.012) * 0.55 - 0.012
+    y_h = yf(dome_top - 0.01) - 0.006
     span = 0.5 * TW["crown at top (horn span)"] * H - 0.012
     ztip = TH["crown top (horn tips)"] * H
     for sx in (-1, 1):
