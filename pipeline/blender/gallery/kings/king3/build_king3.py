@@ -495,16 +495,22 @@ def build():
             v.co.x = sg * T["feet_cx"] * H + (v.co.x - xc) * sx
             v.co.y = 0.055 * H + (v.co.y - yc) * sy
             v.co.z = v.co.z * sz
-    # delete what the robe hides: thighs, belly, and the legs above the shins
+    # delete what the robe hides: thighs, belly, and the legs above the shins. A face between the pelvis and a thigh goes
+    # too: the feet's scaling above carries the thighs' tops up to 0.63-0.72 H, and 64 such faces (up to 0.96 m long)
+    # ran inside the trunk from the pelvis' rim at 0.39-0.45 H to there; two of them came out through the neck's skin
+    # above the collar's rim by 0.5 to 4.8 mm and were seen from their backs as two dark smudges (measure_neck_seen.py).
     kill = []
     for f in bm.faces:
         ids = [v.index for v in f.verts]
-        if all(belly[i] for i in ids) or all(leg[i] and bm.verts[i].co.z > 0.125 * H for i in ids):
+        if all(belly[i] or (leg[i] and bm.verts[i].co.z > 0.125 * H) for i in ids):
             kill.append(f)
     bmesh.ops.delete(bm, geom=kill, context="FACES")
     bm.verts.ensure_lookup_table()
     bm.faces.ensure_lookup_table()
     bm.verts.index_update()
+    n_long = sum(1 for f in bm.faces if max(e.calc_length() for e in f.edges) > 0.25)
+    print(f"[king3] faces of the skin with an edge over 0.25 m after the cut: {n_long}")
+    assert n_long == 0, "a face of the skin runs through the trunk"
     vl_dom = {v: None for v in bm.verts}
     bm.normal_update()
 

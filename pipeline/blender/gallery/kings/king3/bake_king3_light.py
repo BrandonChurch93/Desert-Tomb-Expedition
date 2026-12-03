@@ -284,6 +284,12 @@ sc.collection.objects.link(lobj)
 
 entries = []
 layers = []
+baked = []
+HIDDEN_SUM = 0.03      # the four layers' sum below which a texel is closed off from all light (open texels hold 0.1 and more)
+FILL_REACH = int(os.environ.get("KING3_FILL_REACH", "6"))         # texels
+HIDDEN_GROW = int(os.environ.get("KING3_HIDDEN_GROW", "2"))       # texels: the denoiser carries the dark this far over a rim
+RAW_DIR = os.path.join(REPO, "out", "work", "king3")          # the raw layers, kept as working files (git ignores them)
+FROM_RAW = os.environ.get("KING3_LIGHT_FROM_RAW") == "1"
 for fire_id, fire_name in FIRES:
     f = next(x for x in area["fires"] if x["name"] == fire_name)
     px, py, pz = f["p"]
@@ -293,10 +299,55 @@ for fire_id, fire_name in FIRES:
     ob.select_set(True)
     bpy.context.view_layer.objects.active = ob
     t1 = time.perf_counter()
-    bpy.ops.object.bake(type="DIFFUSE")
-    raw = np.empty(LIGHTMAP_RES * LIGHTMAP_RES * 4, dtype=np.float32)
-    img.pixels.foreach_get(raw)
-    rgb = np.flipud(raw.reshape((LIGHTMAP_RES, LIGHTMAP_RES, 4))[..., :3])
+    raw_path = os.path.join(RAW_DIR, f"fire_raw_{fire_id}.npy")
+    if FROM_RAW and os.path.exists(raw_path):
+        rgb = np.load(raw_path)                       # working only: the mend below tried again without a new bake
+    else:
+        bpy.ops.object.bake(type="DIFFUSE")
+        raw = np.empty(LIGHTMAP_RES * LIGHTMAP_RES * 4, dtype=np.float32)
+        img.pixels.foreach_get(raw)
+        rgb = np.flipud(raw.reshape((LIGHTMAP_RES, LIGHTMAP_RES, 4))[..., :3]).copy()
+        os.makedirs(RAW_DIR, exist_ok=True)
+        np.save(raw_path, rgb)
+    baked.append((fire_id, fire_name, f, rgb, time.perf_counter() - t1))
+
+# ----------------------------------------------------------------------------- closed-off texels at a rim, mended
+# Found Dec 3, 2026 (two dark smudges at the neck's base in the world still; measure_neck.py): faces of the skin that run
+# on under the collar's rim. Their texels below the rim are closed off from every fire and every bounce and hold nothing in
+# any of the four layers; the sheet is read with linear filtering (and the bake's denoiser works across the rim), so that
+# dark came up over the rim onto the open neck. Mended here on the raw layers: a texel that holds less than HIDDEN_SUM in
+# the four layers together is closed off; the closed-off texels, grown by HIDDEN_GROW texels, take the mean of their open neighbours,
+# FILL_REACH texels deep. What lies deeper stays dark and is never seen.
+total = sum(b[3].max(axis=2) for b in baked)
+hidden = total < HIDDEN_SUM
+for _ in range(HIDDEN_GROW):
+    pad = np.pad(hidden, 1, mode="edge")
+    hidden = np.zeros_like(hidden)
+    for dy in (0, 1, 2):
+        for dx in (0, 1, 2):
+            hidden |= pad[dy:dy + LIGHTMAP_RES, dx:dx + LIGHTMAP_RES]
+known = ~hidden
+filled = 0
+for _ in range(FILL_REACH):
+    kp = np.pad(known, 1, mode="constant").astype(np.float32)
+    cnt = np.zeros(known.shape, dtype=np.float32)
+    for dy in (0, 1, 2):
+        for dx in (0, 1, 2):
+            cnt += kp[dy:dy + LIGHTMAP_RES, dx:dx + LIGHTMAP_RES]
+    new = (~known) & (cnt > 0)
+    for b in baked:
+        vp = np.pad(b[3] * known[..., None], ((1, 1), (1, 1), (0, 0)), mode="constant")
+        acc = np.zeros_like(b[3])
+        for dy in (0, 1, 2):
+            for dx in (0, 1, 2):
+                acc += vp[dy:dy + LIGHTMAP_RES, dx:dx + LIGHTMAP_RES]
+        b[3][new] = acc[new] / cnt[new][:, None]
+    filled += int(new.sum())
+    known |= new
+print("[king3] closed-off texels at rims filled: %d (closed off and grown: %d of %d)" % (filled, int(hidden.sum()), hidden.size))
+
+for fire_id, fire_name, f, rgb, bake_s in baked:
+    t1 = time.perf_counter() - bake_s
     png = os.path.join(OUT, f"fires_{fire_id}.png")
     stats = write_rgbm_pow4_png(rgb, png)
     meta = {"group": "fires", "fireId": fire_id, "fireIndex": [x["name"] for x in area["fires"]].index(fire_name),
@@ -304,7 +355,8 @@ for fire_id, fire_name in FIRES:
             "premultiplyAlpha": False, "width": LIGHTMAP_RES, "height": LIGHTMAP_RES, "cyclesSamples": 64,
             "diffuseBounces": 4, "bakeSeconds": round(time.perf_counter() - t1, 2),
             "blockers": "world/layout.json Area 7: floor, walls, pillars, plinths, ceiling and beams as plain diffuse boxes and cylinders",
-            "kingPlaced": "as the layout has him: tilt_z_deg %.1f" % king_solid.get("tilt_z_deg", 0.0), "stats": stats}
+            "kingPlaced": "as the layout has him: tilt_z_deg %.1f" % king_solid.get("tilt_z_deg", 0.0),
+            "closedOffTexelsFilled": {"sumBelow": HIDDEN_SUM, "grownTexels": HIDDEN_GROW, "reachTexels": FILL_REACH, "texels": filled}, "stats": stats}
     jpath = os.path.join(OUT, f"fires_{fire_id}.json")
     with open(jpath, "w", encoding="utf-8") as fh:
         json.dump(meta, fh, indent=2)
