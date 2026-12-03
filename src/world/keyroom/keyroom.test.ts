@@ -1,0 +1,206 @@
+// Unit tests for src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling):
+// Verifies determinism, budgets across rough/preview/film, Area 6 layout bounds matching
+// world/layout.json, ceiling descent + key pedestal, zero stand-ins, flickering wall torches, and dispose().
+
+import { describe, it, expect } from 'vitest';
+import * as THREE from 'three';
+import layoutData from '../../../world/layout.json';
+import showcaseConfig from '../../../config/showcase.json';
+import {
+  buildKeyroomUnit,
+  KEYROOM_AREA_ID,
+  KEYROOM_BUDGET,
+  KEYROOM_DOORS,
+  KEYROOM_SPIKED_CEILING,
+  KEYROOM_UNIT,
+  type KeyroomTier,
+} from './index';
+
+interface LayoutAreaJson {
+  id: string;
+  bounds: { min: number[]; max: number[] };
+  floor_level: number;
+}
+
+const area6 = (layoutData.areas as unknown as LayoutAreaJson[]).find(
+  (a) => String(a.id) === KEYROOM_AREA_ID,
+)!;
+
+describe('src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling)', () => {
+  it('builds deterministically for the same seed and tier with identical geometry, lights, and update(t)', () => {
+    const a = buildKeyroomUnit({ seed: 42, tier: 'rough' });
+    const b = buildKeyroomUnit({ seed: 42, tier: 'rough' });
+
+    expect(a.getBudgetStats()).toEqual(b.getBudgetStats());
+    expect(a.meshes.map((m) => m.name)).toEqual(b.meshes.map((m) => m.name));
+    expect(a.lights.length).toBe(2);
+    expect(b.lights.length).toBe(2);
+
+    for (let i = 0; i < a.meshes.length; i++) {
+      const posA = a.meshes[i].geometry.attributes.position as THREE.BufferAttribute;
+      const posB = b.meshes[i].geometry.attributes.position as THREE.BufferAttribute;
+      expect(posA.count).toBe(posB.count);
+      for (const idx of [0, Math.floor(posA.count / 2), posA.count - 1]) {
+        expect(posA.getX(idx)).toBe(posB.getX(idx));
+        expect(posA.getY(idx)).toBe(posB.getY(idx));
+        expect(posA.getZ(idx)).toBe(posB.getZ(idx));
+      }
+    }
+
+    a.setCeilingHeight(-1.2);
+    b.setCeilingHeight(-1.2);
+    a.update(2.75);
+    b.update(2.75);
+    expect(a.lights[0].intensity).toBe(b.lights[0].intensity);
+    expect(a.lights[1].intensity).toBe(b.lights[1].intensity);
+    expect(a.spikedCeiling.position.y).toBe(b.spikedCeiling.position.y);
+
+    a.dispose();
+    b.dispose();
+  });
+
+  it('stays well within budgets.rough and unit targets across rough, preview, and film tiers', () => {
+    const roughBudget = showcaseConfig.budgets.rough;
+    const tiers: KeyroomTier[] = ['rough', 'preview', 'film'];
+
+    for (const tier of tiers) {
+      const unit = buildKeyroomUnit({ seed: 1, tier });
+      const stats = unit.getBudgetStats();
+
+      expect(stats.tier).toBe(tier);
+      expect(stats.triangles).toBeGreaterThan(2_000);
+      expect(stats.triangles).toBeLessThanOrEqual(roughBudget.triangles);
+      expect(stats.triangles).toBeLessThanOrEqual(KEYROOM_BUDGET.unitMaxTriangles);
+
+      expect(stats.drawCalls).toBeGreaterThan(0);
+      expect(stats.drawCalls).toBeLessThanOrEqual(roughBudget.drawCalls);
+      expect(stats.drawCalls).toBeLessThanOrEqual(KEYROOM_BUDGET.unitMaxDrawCalls);
+
+      expect(stats.textureMb).toBeGreaterThan(0);
+      expect(stats.textureMb).toBeLessThanOrEqual(roughBudget.textureMb);
+      expect(stats.textureMb).toBeLessThanOrEqual(KEYROOM_BUDGET.unitMaxTextureMb);
+
+      unit.dispose();
+    }
+  });
+
+  it('matches world/layout.json Area 6 bounds for floor, fixed ceiling, spiked slab, and key pedestal', () => {
+    const unit = buildKeyroomUnit({ seed: 1, tier: 'rough' });
+    unit.group.updateMatrixWorld(true);
+
+    const byName = new Map(unit.meshes.map((m) => [m.name, m]));
+
+    // Floor slab: x in [-2.6, 1.4], top y = -3.5, z in [-70, -66]
+    const floorBox = new THREE.Box3().setFromObject(byName.get('keyroom_floor_sandstone')!);
+    expect(floorBox.min.x).toBeCloseTo(area6.bounds.min[0], 3);
+    expect(floorBox.max.x).toBeCloseTo(area6.bounds.max[0], 3);
+    expect(floorBox.max.y).toBeCloseTo(area6.floor_level, 3);
+    expect(floorBox.min.z).toBeCloseTo(area6.bounds.min[2], 3);
+    expect(floorBox.max.z).toBeCloseTo(area6.bounds.max[2], 3);
+
+    // Fixed ceiling: x in [-2.6, 1.4], z in [-70, -66], above spiked slab rest (-0.5)
+    const ceilBox = new THREE.Box3().setFromObject(byName.get('keyroom_fixed_ceiling')!);
+    expect(ceilBox.min.x).toBeCloseTo(area6.bounds.min[0], 3);
+    expect(ceilBox.max.x).toBeCloseTo(area6.bounds.max[0], 3);
+    expect(ceilBox.max.y).toBeGreaterThan(area6.bounds.max[1]);
+    expect(ceilBox.min.z).toBeCloseTo(area6.bounds.min[2], 3);
+    expect(ceilBox.max.z).toBeCloseTo(area6.bounds.max[2], 3);
+
+    // Central key pedestal sits on floor y = -3.5 around [-0.6, -3.0, -68] inside Area 6 bounds
+    const pedBox = new THREE.Box3().setFromObject(unit.keyPedestal);
+    expect(pedBox.min.y).toBeCloseTo(area6.floor_level, 3);
+    expect(pedBox.max.y).toBeGreaterThan(-2.5);
+    expect(pedBox.min.x).toBeGreaterThan(area6.bounds.min[0]);
+    expect(pedBox.max.x).toBeLessThan(area6.bounds.max[0]);
+    expect(pedBox.min.z).toBeGreaterThan(area6.bounds.min[2]);
+    expect(pedBox.max.z).toBeLessThan(area6.bounds.max[2]);
+
+    // Spiked ceiling slab at rest sits inside horizontal room bounds with underside at -0.5
+    expect(unit.spikedCeiling.position.y).toBeCloseTo(KEYROOM_SPIKED_CEILING.restUndersideY, 4);
+    const slabBox = new THREE.Box3().setFromObject(byName.get('keyroom_spiked_slab')!);
+    expect(slabBox.min.x).toBeCloseTo(-2.1, 3);
+    expect(slabBox.max.x).toBeCloseTo(0.9, 3);
+    expect(slabBox.min.y).toBeCloseTo(area6.bounds.max[1], 3);
+    expect(slabBox.min.z).toBeCloseTo(-69.25, 3);
+    expect(slabBox.max.z).toBeCloseTo(-66.75, 3);
+
+    unit.dispose();
+  });
+
+  it('controls spiked ceiling descent via setCeilingHeight(y), counter-rotates gears, moves counterweights, and supports key/door/torch states', () => {
+    const unit = buildKeyroomUnit({ seed: 7, tier: 'rough', torchesLit: true });
+
+    const largeGear = unit.group.getObjectByName('keyroom_gear_large')!;
+    const smallGear = unit.group.getObjectByName('keyroom_gear_small')!;
+    const counterweights = unit.group.getObjectByName('keyroom_counterweights_iron')!;
+    const keyMesh = unit.keyPedestal.getObjectByName('keyroom_bronze_key')!;
+    const entryDoor = unit.group.getObjectByName('keyroom_door_entry')!;
+    const exitDoor = unit.group.getObjectByName('keyroom_door_exit')!;
+
+    const cwRestY = counterweights.position.y;
+    expect(largeGear.rotation.x).toBeCloseTo(0, 5);
+    expect(smallGear.rotation.x).toBeCloseTo(0, 5);
+
+    // Descend spiked ceiling to S07 state (0.7 m down -> y = -1.2)
+    unit.setCeilingHeight(KEYROOM_SPIKED_CEILING.s07UndersideY);
+    expect(unit.spikedCeiling.position.y).toBeCloseTo(-1.2, 4);
+    expect(counterweights.position.y).toBeGreaterThan(cwRestY);
+    expect(largeGear.rotation.x).toBeGreaterThan(0);
+    expect(smallGear.rotation.x).toBeLessThan(0);
+
+    // Clamping bounds: never above rest (-0.5) and never below floor (-3.5)
+    unit.setCeilingHeight(10);
+    expect(unit.spikedCeiling.position.y).toBeCloseTo(KEYROOM_SPIKED_CEILING.restUndersideY, 4);
+    unit.setCeilingHeight(-20);
+    expect(unit.spikedCeiling.position.y).toBeCloseTo(KEYROOM_SPIKED_CEILING.minUndersideY, 4);
+
+    // Key pedestal interaction & drop doors
+    expect(keyMesh.visible).toBe(true);
+    unit.setKeyTaken(true);
+    expect(keyMesh.visible).toBe(false);
+
+    unit.setDoorsShut(true, true);
+    expect(entryDoor.position.y).toBeCloseTo(KEYROOM_DOORS.entry.shutCenterY, 4);
+    expect(exitDoor.position.y).toBeCloseTo(KEYROOM_DOORS.exit.shutCenterY, 4);
+
+    // Flickering wall torches animate via update(t) and extinguish cleanly for SP5 dark start
+    const intensities: number[] = [];
+    for (const t of [0, 0.17, 0.51, 1.33, 2.9]) {
+      unit.update(t);
+      intensities.push(unit.lights[0].intensity);
+    }
+    expect(Math.min(...intensities)).toBeGreaterThan(2.0);
+    expect(Math.max(...intensities) - Math.min(...intensities)).toBeGreaterThan(0.05);
+
+    unit.setTorchesLit(false);
+    expect(unit.lights[0].visible).toBe(false);
+    expect(unit.lights[0].intensity).toBe(0);
+    expect(unit.lights[1].visible).toBe(false);
+    expect(unit.lights[1].intensity).toBe(0);
+
+    expect(() => unit.dispose()).not.toThrow();
+  });
+
+  it('has zero stand-ins on group, sub-groups, and every mesh (userData.isStandIn = false, unit = keyroom, areaId = 6)', () => {
+    const unit = buildKeyroomUnit({ seed: 1, tier: 'rough' });
+    for (const grp of [unit.group, unit.spikedCeiling, unit.keyPedestal]) {
+      expect(grp.userData.isStandIn).toBe(false);
+      expect(grp.userData.standin).toBe(false);
+      expect(grp.userData.unit).toBe(KEYROOM_UNIT);
+      expect(grp.userData.areaId).toBe(KEYROOM_AREA_ID);
+    }
+
+    let meshCount = 0;
+    unit.group.traverse((obj) => {
+      if (obj instanceof THREE.Mesh) {
+        meshCount += 1;
+        expect(obj.userData.isStandIn).toBe(false);
+        expect(obj.userData.standin).toBe(false);
+        expect(obj.userData.unit).toBe(KEYROOM_UNIT);
+        expect(obj.userData.areaId).toBe(KEYROOM_AREA_ID);
+      }
+    });
+    expect(meshCount).toBe(unit.meshes.length);
+    unit.dispose();
+  });
+});

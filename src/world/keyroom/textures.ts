@@ -1,0 +1,353 @@
+// Deterministic procedural PBR textures (albedo, roughness, bump) for Area 6 (The key room).
+// Uses hashInts / hashString / toUnit from src/core/random.ts only (zero Math.random, zero external URLs).
+// Creates THREE.CanvasTexture in browser environments and THREE.DataTexture with identical RGBA bytes
+// in headless Node/Vitest so visual output and unit tests are 100% deterministic.
+
+import * as THREE from 'three';
+import { hashInts, hashString, toUnit } from '../../core/random';
+import { KEYROOM_TIER_CONFIG, type KeyroomTier } from './spec';
+
+export interface PbrTextureSet {
+  readonly map: THREE.Texture;
+  readonly roughnessMap: THREE.Texture;
+  readonly bumpMap: THREE.Texture;
+  readonly byteSize: number;
+}
+
+export interface KeyroomTextureAtlas {
+  readonly sandstoneBlock: PbrTextureSet;
+  readonly flagstoneFloor: PbrTextureSet;
+  readonly verdigrisBronze: PbrTextureSet;
+  readonly forgedIron: PbrTextureSet;
+  readonly torchWood: PbrTextureSet;
+  readonly totalBytes: number;
+  readonly dispose: () => void;
+}
+
+function clampByte(v: number): number {
+  return v <= 0 ? 0 : v >= 255 ? 255 : Math.round(v);
+}
+
+/** Smooth 2D value noise tiled on [0, period) using stateless integer hashing. */
+function tiledNoise2D(
+  seed: number,
+  streamHash: number,
+  u: number,
+  v: number,
+  period: number,
+): number {
+  const x = u * period;
+  const y = v * period;
+  const x0 = Math.floor(x);
+  const y0 = Math.floor(y);
+  const fx = x - x0;
+  const fy = y - y0;
+  const sx = fx * fx * (3 - 2 * fx);
+  const sy = fy * fy * (3 - 2 * fy);
+
+  const ix0 = ((x0 % period) + period) % period;
+  const iy0 = ((y0 % period) + period) % period;
+  const ix1 = (ix0 + 1) % period;
+  const iy1 = (iy0 + 1) % period;
+
+  const n00 = toUnit(hashInts(seed, streamHash, ix0, iy0));
+  const n10 = toUnit(hashInts(seed, streamHash, ix1, iy0));
+  const n01 = toUnit(hashInts(seed, streamHash, ix0, iy1));
+  const n11 = toUnit(hashInts(seed, streamHash, ix1, iy1));
+
+  const nx0 = n00 + (n10 - n00) * sx;
+  const nx1 = n01 + (n11 - n01) * sx;
+  return nx0 + (nx1 - nx0) * sy;
+}
+
+/** 3-octave tiled fractal noise in [0, 1]. */
+function fbmTiled(seed: number, streamHash: number, u: number, v: number, basePeriod: number): number {
+  const n1 = tiledNoise2D(seed, streamHash, u, v, basePeriod);
+  const n2 = tiledNoise2D(seed, streamHash ^ 0x2f6e2b1, u, v, basePeriod * 2);
+  const n3 = tiledNoise2D(seed, streamHash ^ 0x517cc1b, u, v, basePeriod * 4);
+  return n1 * 0.58 + n2 * 0.28 + n3 * 0.14;
+}
+
+function createTextureFromRgba(
+  rgba: Uint8Array,
+  width: number,
+  height: number,
+  colorSpace: THREE.ColorSpace,
+  repeatX = 1,
+  repeatY = 1,
+): THREE.Texture {
+  let tex: THREE.Texture;
+  const hasDomCanvas =
+    typeof document !== 'undefined' && typeof document.createElement === 'function';
+
+  if (hasDomCanvas) {
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      const imgData = ctx.createImageData(width, height);
+      imgData.data.set(rgba);
+      ctx.putImageData(imgData, 0, 0);
+      tex = new THREE.CanvasTexture(canvas);
+    } else {
+      tex = new THREE.DataTexture(rgba, width, height, THREE.RGBAFormat);
+    }
+  } else {
+    tex = new THREE.DataTexture(rgba, width, height, THREE.RGBAFormat);
+  }
+
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(repeatX, repeatY);
+  tex.colorSpace = colorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function buildPbrSet(
+  width: number,
+  height: number,
+  repeatX: number,
+  repeatY: number,
+  pixelFn: (
+    u: number,
+    v: number,
+    outColor: [number, number, number],
+  ) => { roughness: number; height: number },
+): PbrTextureSet {
+  const pixelCount = width * height;
+  const albedoBytes = new Uint8Array(pixelCount * 4);
+  const roughBytes = new Uint8Array(pixelCount * 4);
+  const bumpBytes = new Uint8Array(pixelCount * 4);
+  const color: [number, number, number] = [0, 0, 0];
+
+  for (let y = 0; y < height; y++) {
+    const v = y / height;
+    for (let x = 0; x < width; x++) {
+      const u = x / width;
+      const idx = (y * width + x) * 4;
+      const res = pixelFn(u, v, color);
+
+      albedoBytes[idx] = clampByte(color[0]);
+      albedoBytes[idx + 1] = clampByte(color[1]);
+      albedoBytes[idx + 2] = clampByte(color[2]);
+      albedoBytes[idx + 3] = 255;
+
+      const rByte = clampByte(res.roughness * 255);
+      roughBytes[idx] = rByte;
+      roughBytes[idx + 1] = rByte;
+      roughBytes[idx + 2] = rByte;
+      roughBytes[idx + 3] = 255;
+
+      const hByte = clampByte(res.height * 255);
+      bumpBytes[idx] = hByte;
+      bumpBytes[idx + 1] = hByte;
+      bumpBytes[idx + 2] = hByte;
+      bumpBytes[idx + 3] = 255;
+    }
+  }
+
+  const map = createTextureFromRgba(albedoBytes, width, height, THREE.SRGBColorSpace, repeatX, repeatY);
+  const roughnessMap = createTextureFromRgba(roughBytes, width, height, THREE.NoColorSpace, repeatX, repeatY);
+  const bumpMap = createTextureFromRgba(bumpBytes, width, height, THREE.NoColorSpace, repeatX, repeatY);
+
+  return {
+    map,
+    roughnessMap,
+    bumpMap,
+    byteSize: albedoBytes.byteLength + roughBytes.byteLength + bumpBytes.byteLength,
+  };
+}
+
+/**
+ * Generates all deterministic PBR texture sets for Area 6 (The key room).
+ * Sizes scale with tier (256 for rough/preview, 512 for film) while staying well under 32 MB.
+ */
+export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rough'): KeyroomTextureAtlas {
+  const size = KEYROOM_TIER_CONFIG[tier].textureSize;
+
+  const hSandstone = hashString('keyroom.tex.sandstone');
+  const hFlagstone = hashString('keyroom.tex.flagstone');
+  const hBronze = hashString('keyroom.tex.verdigris_bronze');
+  const hIron = hashString('keyroom.tex.forged_iron');
+  const hWood = hashString('keyroom.tex.torch_wood');
+
+  // 1. Carved pale ashlar sandstone blocks (walls, pedestal, spiked slab, drop doors)
+  const sandstoneBlock = buildPbrSet(size, size, 2, 2, (u, v, out) => {
+    const rows = 5;
+    const cols = 3;
+    const rowIdx = Math.floor(v * rows);
+    const vInRow = (v * rows) - rowIdx;
+    const uShift = (rowIdx % 2) * 0.5;
+    const uScaled = (u * cols + uShift) % cols;
+    const colIdx = Math.floor(uScaled);
+    const uInCol = uScaled - colIdx;
+
+    const blockTone = toUnit(hashInts(seed, hSandstone, colIdx, rowIdx)) * 0.14 - 0.07;
+    const grain = fbmTiled(seed, hSandstone, u, v, 8);
+    const fineGrit = tiledNoise2D(seed, hSandstone ^ 0x41a7, u, v, 32);
+    const crack = Math.abs(tiledNoise2D(seed, hSandstone ^ 0x99d1, u * 1.5, v * 1.5, 10) - 0.5);
+
+    const mortarH = vInRow < 0.045 || vInRow > 0.955;
+    const mortarV = uInCol < 0.032 || uInCol > 0.968;
+    const isMortar = mortarH || mortarV;
+    const nearEdge =
+      vInRow < 0.09 || vInRow > 0.91 || uInCol < 0.065 || uInCol > 0.935;
+
+    // Warm ochre-buff sandstone matching S07
+    let r = 166 + (grain - 0.5) * 34 + (fineGrit - 0.5) * 16 + blockTone * 110;
+    let g = 134 + (grain - 0.5) * 28 + (fineGrit - 0.5) * 13 + blockTone * 92;
+    let b = 96 + (grain - 0.5) * 22 + (fineGrit - 0.5) * 10 + blockTone * 70;
+    let height = 0.62 + (grain - 0.5) * 0.24 + (fineGrit - 0.5) * 0.1;
+    let roughness = 0.85 + (fineGrit - 0.5) * 0.08;
+
+    if (crack < 0.018) {
+      r *= 0.68;
+      g *= 0.66;
+      b *= 0.64;
+      height -= 0.22;
+      roughness = 0.95;
+    }
+
+    if (isMortar) {
+      // Dark recessed mortar with slight trapped dust
+      r = 78 + grain * 24;
+      g = 62 + grain * 18;
+      b = 44 + grain * 14;
+      height = 0.18 + fineGrit * 0.08;
+      roughness = 0.96;
+    } else if (nearEdge) {
+      r *= 0.92;
+      g *= 0.92;
+      b *= 0.91;
+      height -= 0.08;
+    }
+
+    out[0] = r;
+    out[1] = g;
+    out[2] = b;
+    return { roughness: Math.min(0.98, Math.max(0.72, roughness)), height: Math.min(1, Math.max(0, height)) };
+  });
+
+  // 2. Worn sandstone flagstone floor with pale drifted sand in joints
+  const flagstoneFloor = buildPbrSet(size, size, 3, 3, (u, v, out) => {
+    const grid = 4;
+    const gx = Math.floor(u * grid);
+    const gy = Math.floor(v * grid);
+    const fu = (u * grid) - gx;
+    const fv = (v * grid) - gy;
+
+    const tileVar = toUnit(hashInts(seed, hFlagstone, gx, gy)) * 0.14 - 0.07;
+    const n = fbmTiled(seed, hFlagstone, u, v, 8);
+    const grit = tiledNoise2D(seed, hFlagstone ^ 0x77b3, u, v, 28);
+
+    const isJoint = fu < 0.04 || fu > 0.96 || fv < 0.04 || fv > 0.96;
+
+    let r = 148 + (n - 0.5) * 30 + (grit - 0.5) * 14 + tileVar * 95;
+    let g = 119 + (n - 0.5) * 24 + (grit - 0.5) * 12 + tileVar * 78;
+    let b = 85 + (n - 0.5) * 18 + (grit - 0.5) * 10 + tileVar * 58;
+    let height = 0.6 + (n - 0.5) * 0.22;
+    let roughness = 0.86 + (grit - 0.5) * 0.09;
+
+    if (isJoint) {
+      // Pale drifted sand packed into flagstone cracks
+      r = 168 + grit * 24;
+      g = 138 + grit * 20;
+      b = 98 + grit * 14;
+      height = 0.24 + grit * 0.1;
+      roughness = 0.95;
+    }
+
+    out[0] = r;
+    out[1] = g;
+    out[2] = b;
+    return { roughness: Math.min(0.98, Math.max(0.74, roughness)), height: Math.min(1, Math.max(0, height)) };
+  });
+
+  // 3. Verdigris-patinated cast bronze (spikes, gears, sun-ray key, pedestal mechanism)
+  const verdigrisBronze = buildPbrSet(size, size, 1, 1, (u, v, out) => {
+    const patina = fbmTiled(seed, hBronze, u, v, 6);
+    const streaks = tiledNoise2D(seed, hBronze ^ 0x3b21, u * 3, v, 12);
+    const pitting = tiledNoise2D(seed, hBronze ^ 0x8e47, u, v, 28);
+
+    // Blend between warm burnished cast bronze and green verdigris oxide
+    const ox = Math.max(0, Math.min(1, (patina * 0.65 + streaks * 0.35 - 0.28) * 1.55));
+    const bronzeR = 132 + pitting * 22;
+    const bronzeG = 104 + pitting * 18;
+    const bronzeB = 58 + pitting * 12;
+
+    const verdR = 54 + pitting * 18;
+    const verdG = 108 + pitting * 26;
+    const verdB = 82 + pitting * 20;
+
+    out[0] = bronzeR * (1 - ox) + verdR * ox;
+    out[1] = bronzeG * (1 - ox) + verdG * ox;
+    out[2] = bronzeB * (1 - ox) + verdB * ox;
+
+    const roughness = 0.28 + ox * 0.36 + (pitting - 0.5) * 0.08;
+    const height = 0.58 - ox * 0.14 + (pitting - 0.5) * 0.18;
+    return {
+      roughness: Math.min(0.82, Math.max(0.22, roughness)),
+      height: Math.min(1, Math.max(0, height)),
+    };
+  });
+
+  // 4. Forged dark iron (chains, counterweights, pulleys, torch brackets)
+  const forgedIron = buildPbrSet(size, size, 1, 1, (u, v, out) => {
+    const scale = fbmTiled(seed, hIron, u, v, 8);
+    const hammer = tiledNoise2D(seed, hIron ^ 0x5c91, u, v, 24);
+    const rustHint = Math.max(0, scale - 0.62) * 1.4;
+
+    out[0] = 38 + scale * 20 + rustHint * 36;
+    out[1] = 35 + scale * 18 + rustHint * 16;
+    out[2] = 33 + scale * 16 + rustHint * 6;
+
+    const roughness = 0.48 + (1 - hammer) * 0.18 + rustHint * 0.2;
+    const height = 0.5 + (hammer - 0.5) * 0.28 + (scale - 0.5) * 0.14;
+    return {
+      roughness: Math.min(0.88, Math.max(0.36, roughness)),
+      height: Math.min(1, Math.max(0, height)),
+    };
+  });
+
+  // 5. Charred dark torch wood
+  const torchWood = buildPbrSet(size, size, 1, 1, (u, v, out) => {
+    const grain = tiledNoise2D(seed, hWood, u * 4, v * 0.5, 10);
+    const fine = fbmTiled(seed, hWood ^ 0x1a7f, u, v, 12);
+
+    out[0] = 74 + grain * 28 + (fine - 0.5) * 16;
+    out[1] = 52 + grain * 20 + (fine - 0.5) * 12;
+    out[2] = 34 + grain * 14 + (fine - 0.5) * 8;
+
+    return {
+      roughness: Math.min(0.95, Math.max(0.75, 0.85 + (fine - 0.5) * 0.1)),
+      height: Math.min(1, Math.max(0, 0.52 + (grain - 0.5) * 0.3)),
+    };
+  });
+
+  const sets: PbrTextureSet[] = [
+    sandstoneBlock,
+    flagstoneFloor,
+    verdigrisBronze,
+    forgedIron,
+    torchWood,
+  ];
+  const totalBytes = sets.reduce((sum, s) => sum + s.byteSize, 0);
+
+  return {
+    sandstoneBlock,
+    flagstoneFloor,
+    verdigrisBronze,
+    forgedIron,
+    torchWood,
+    totalBytes,
+    dispose: () => {
+      for (const s of sets) {
+        s.map.dispose();
+        s.roughnessMap.dispose();
+        s.bumpMap.dispose();
+      }
+    },
+  };
+}

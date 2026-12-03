@@ -1,0 +1,234 @@
+// Shared PBR material palette for Area 6 (The key room / Spiked Ceiling).
+// Matches config/look.json recipes and kit/04-LOOK.md; all textures from createKeyroomTextureAtlas.
+
+import * as THREE from 'three';
+import type { KeyroomTextureAtlas } from './textures';
+
+export interface KeyroomMaterials {
+  readonly sandstoneFloor: THREE.MeshStandardMaterial;
+  readonly sandstoneWall: THREE.MeshStandardMaterial;
+  readonly sandstoneSlab: THREE.MeshStandardMaterial;
+  readonly sandstonePedestal: THREE.MeshStandardMaterial;
+  readonly fixedCeiling: THREE.MeshStandardMaterial;
+  readonly dropDoor: THREE.MeshStandardMaterial;
+  readonly verdigrisBronze: THREE.MeshStandardMaterial;
+  readonly keyBronze: THREE.MeshStandardMaterial;
+  readonly forgedIron: THREE.MeshStandardMaterial;
+  readonly blackGrease: THREE.MeshStandardMaterial;
+  readonly torchWood: THREE.MeshStandardMaterial;
+  readonly rubbleAndSand: THREE.MeshStandardMaterial;
+  readonly cobweb: THREE.MeshStandardMaterial;
+  readonly dustSheet: THREE.MeshBasicMaterial;
+  readonly dustMote: THREE.MeshBasicMaterial;
+  readonly flameCore: THREE.MeshBasicMaterial;
+  readonly flameOuter: THREE.MeshBasicMaterial;
+  readonly dispose: () => void;
+}
+
+export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMaterials {
+  const sandstoneFloor = new THREE.MeshStandardMaterial({
+    name: 'keyroom_sandstone_floor',
+    map: atlas.flagstoneFloor.map,
+    roughnessMap: atlas.flagstoneFloor.roughnessMap,
+    bumpMap: atlas.flagstoneFloor.bumpMap,
+    bumpScale: 0.04,
+    roughness: 0.9,
+    metalness: 0.02,
+  });
+
+  const sandstoneWall = new THREE.MeshStandardMaterial({
+    name: 'keyroom_sandstone_wall',
+    map: atlas.sandstoneBlock.map,
+    roughnessMap: atlas.sandstoneBlock.roughnessMap,
+    bumpMap: atlas.sandstoneBlock.bumpMap,
+    bumpScale: 0.055,
+    roughness: 0.88,
+    metalness: 0.02,
+  });
+
+  const sandstoneSlab = new THREE.MeshStandardMaterial({
+    name: 'keyroom_sandstone_slab',
+    map: atlas.sandstoneBlock.map,
+    roughnessMap: atlas.sandstoneBlock.roughnessMap,
+    bumpMap: atlas.sandstoneBlock.bumpMap,
+    bumpScale: 0.07,
+    color: 0xd9c6ab,
+    roughness: 0.92,
+    metalness: 0.02,
+  });
+
+  const sandstonePedestal = new THREE.MeshStandardMaterial({
+    name: 'keyroom_sandstone_pedestal',
+    map: atlas.sandstoneBlock.map,
+    roughnessMap: atlas.sandstoneBlock.roughnessMap,
+    bumpMap: atlas.sandstoneBlock.bumpMap,
+    bumpScale: 0.06,
+    color: 0xe2cfb4,
+    roughness: 0.9,
+    metalness: 0.02,
+  });
+
+  const fixedCeiling = new THREE.MeshStandardMaterial({
+    name: 'keyroom_fixed_ceiling',
+    map: atlas.sandstoneBlock.map,
+    roughnessMap: atlas.sandstoneBlock.roughnessMap,
+    bumpMap: atlas.sandstoneBlock.bumpMap,
+    bumpScale: 0.05,
+    color: 0x5c4c3a,
+    roughness: 0.95,
+    metalness: 0.02,
+  });
+
+  const dropDoor = new THREE.MeshStandardMaterial({
+    name: 'keyroom_drop_door',
+    map: atlas.sandstoneBlock.map,
+    roughnessMap: atlas.sandstoneBlock.roughnessMap,
+    bumpMap: atlas.sandstoneBlock.bumpMap,
+    bumpScale: 0.065,
+    color: 0xc2ab8d,
+    roughness: 0.9,
+    metalness: 0.03,
+  });
+
+  const verdigrisBronze = new THREE.MeshStandardMaterial({
+    name: 'keyroom_verdigris_bronze',
+    map: atlas.verdigrisBronze.map,
+    roughnessMap: atlas.verdigrisBronze.roughnessMap,
+    bumpMap: atlas.verdigrisBronze.bumpMap,
+    bumpScale: 0.032,
+    roughness: 0.42,
+    metalness: 0.78,
+  });
+
+  const keyBronze = new THREE.MeshStandardMaterial({
+    name: 'keyroom_key_bronze',
+    map: atlas.verdigrisBronze.map,
+    roughnessMap: atlas.verdigrisBronze.roughnessMap,
+    bumpMap: atlas.verdigrisBronze.bumpMap,
+    bumpScale: 0.025,
+    color: 0x8cc7a6,
+    roughness: 0.34,
+    metalness: 0.82,
+  });
+
+  const forgedIron = new THREE.MeshStandardMaterial({
+    name: 'keyroom_forged_iron',
+    map: atlas.forgedIron.map,
+    roughnessMap: atlas.forgedIron.roughnessMap,
+    bumpMap: atlas.forgedIron.bumpMap,
+    bumpScale: 0.03,
+    roughness: 0.56,
+    metalness: 0.84,
+  });
+
+  const blackGrease = new THREE.MeshStandardMaterial({
+    name: 'keyroom_black_grease',
+    color: 0x100f0e,
+    roughness: 0.16,
+    metalness: 0.08,
+  });
+
+  const torchWood = new THREE.MeshStandardMaterial({
+    name: 'keyroom_torch_wood',
+    map: atlas.torchWood.map,
+    roughnessMap: atlas.torchWood.roughnessMap,
+    bumpMap: atlas.torchWood.bumpMap,
+    bumpScale: 0.035,
+    roughness: 0.88,
+    metalness: 0.02,
+  });
+
+  const rubbleAndSand = new THREE.MeshStandardMaterial({
+    name: 'keyroom_rubble_and_sand',
+    color: 0xc2a274,
+    roughness: 0.94,
+    metalness: 0.0,
+  });
+
+  const cobweb = new THREE.MeshStandardMaterial({
+    name: 'keyroom_cobweb',
+    color: 0xcdc4b4,
+    roughness: 0.95,
+    metalness: 0.0,
+    transparent: true,
+    opacity: 0.26,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+
+  const dustSheet = new THREE.MeshBasicMaterial({
+    name: 'keyroom_dust_sheet',
+    color: 0xd9ba8c,
+    transparent: true,
+    opacity: 0.19,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+
+  const dustMote = new THREE.MeshBasicMaterial({
+    name: 'keyroom_dust_mote',
+    color: 0xf2d6a2,
+    transparent: true,
+    opacity: 0.52,
+    depthWrite: false,
+  });
+
+  const flameCore = new THREE.MeshBasicMaterial({
+    name: 'keyroom_flame_core',
+    color: 0xfff4d6,
+    transparent: true,
+    opacity: 0.95,
+    depthWrite: false,
+  });
+
+  const flameOuter = new THREE.MeshBasicMaterial({
+    name: 'keyroom_flame_outer',
+    color: 0xff8c2e,
+    transparent: true,
+    opacity: 0.72,
+    depthWrite: false,
+  });
+
+  const all: THREE.Material[] = [
+    sandstoneFloor,
+    sandstoneWall,
+    sandstoneSlab,
+    sandstonePedestal,
+    fixedCeiling,
+    dropDoor,
+    verdigrisBronze,
+    keyBronze,
+    forgedIron,
+    blackGrease,
+    torchWood,
+    rubbleAndSand,
+    cobweb,
+    dustSheet,
+    dustMote,
+    flameCore,
+    flameOuter,
+  ];
+
+  return {
+    sandstoneFloor,
+    sandstoneWall,
+    sandstoneSlab,
+    sandstonePedestal,
+    fixedCeiling,
+    dropDoor,
+    verdigrisBronze,
+    keyBronze,
+    forgedIron,
+    blackGrease,
+    torchWood,
+    rubbleAndSand,
+    cobweb,
+    dustSheet,
+    dustMote,
+    flameCore,
+    flameOuter,
+    dispose: () => {
+      for (const m of all) m.dispose();
+    },
+  };
+}
