@@ -1,0 +1,47 @@
+{
+  "sheet_beard_srgb": [
+    76,
+    77,
+    115
+  ],
+  "albedo_before": {
+    "beard": [
+      72,
+      73,
+      121
+    ],
+    "moustache": [
+      82,
+      84,
+      121
+    ],
+    "blue_scales": [
+      49,
+      47,
+      95
+    ]
+  },
+  "float_image": false,
+  "albedo_now": {
+    "beard": [
+      76,
+      77,
+      115
+    ],
+    "moustache": [
+      86,
+      89,
+      115
+    ],
+    "blue_scales": [
+      49,
+      47,
+      95
+    ]
+  },
+  "texels": {
+    "beard": 117803,
+    "moustache": 20988,
+    "blue_scales": 185417
+  }
+}
