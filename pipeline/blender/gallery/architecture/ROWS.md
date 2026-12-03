@@ -206,3 +206,21 @@ between the marks the gold keeps a roughness near 0.2 and metal 1.
   ceiling's light in the still). Ceiling blue (8, 13, 34), less blue, beam underside (0.245, 0.21, 0.168), plinth stone's mean (0.74, 0.715, 0.655), its
   sides darkened toward the floor by 0.10 (was 0.20). A first try at the plinth changed the tint handed to `stone`,
   which the painter overrides: it had no effect, and was found by measuring the map's mean.
+
+## Follow-up 4: sheets after the paint, shafts, floor, sand banks
+
+- The sixteen sheets and King 1's five were baked again after the last repaint and the last change of the sand's
+  mesh, in one process (`bake_lightmaps.py -- --torches all`): sheets, meshes and paint are of one state.
+- `measure_shafts.py` (with `measure_patches_lib.py`): the first pillars' shafts at six heights and the floor's and
+  the sand's colour, `LOOK` against a still, through the layout's camera; its table is `shaft_table.md`.
+- Pillars (`paint_pillar`): the paint is duller (saturation 0.90, value 0.94), flaked wider, thinned to a dusty film
+  in blotches (up to 0.24), and sooty toward the top (up to 0.38 off above 2.6 m over the floor, full at the lip); the
+  gold above the flame's height carries a soot film (albedo up to 0.22 off, roughness up to 0.16 on). The pale peak
+  that `LOOK` has on the shaft over each flame is the flame's glare and the light's cap and knee, not paint.
+- Floor (`paint_floor`): slabs a pale near-neutral stone (tint 0.60, 0.59, 0.58), sand pale (0.78, 0.725, 0.62, the
+  tint set a channel so that the source's yellow does not come through), sand on the map from about 2.0 m out.
+- Sand banks (`extras.py`, `part_sand`): against the walls 0.22 m at the pillars to 0.50 m in the bays, 1.95 to
+  2.30 m wide, so that they stand about 0.2 to 0.3 m up the plinths' aisle faces with the toe 2.1 to 2.45 m from the
+  centre line; five rows across. They read the floor map's strip that is sand for sure.
+- Side walls: the field a little lighter (0.88 to 1.48). The two mirrored wall patches beside torch 2 differ 1.8
+  times in `LOOK` itself (0.145 left, 0.081 right): one map serves both walls and cannot meet both.

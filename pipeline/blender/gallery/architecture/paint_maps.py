@@ -207,14 +207,14 @@ def paint_pillar():
     # toward the top, where the smoke of the torches has gone up the pillars for an age (kit/04-LOOK.md, 2)
     Hrow = np.interp(V, ss, hs)[:, None]
     soot = np.clip((Hrow - 2.6) / 2.4, 0, 1) * (0.60 + 0.40 * fbm(h, w, 1.8, 25))
-    pc = (pc * 0.72 + pc.mean(-1, keepdims=True) * 0.28) * 0.80
-    pc = mix(pc, np.array([0.40, 0.34, 0.26], np.float32)[None, None, :], np.clip((wear - 0.35) * 1.2, 0, 0.45))
-    pc = pc * (1 - 0.50 * soot[..., None])
+    pc = (pc * 0.90 + pc.mean(-1, keepdims=True) * 0.10) * 0.94
+    pc = mix(pc, np.array([0.46, 0.40, 0.30], np.float32)[None, None, :], np.clip((wear - 0.40) * 1.0, 0, 0.24))
+    pc = pc * (1 - 0.38 * soot[..., None])
     alb = mix(alb, pc, paint_eff)
     rough = mix(rough, 0.52 + 0.2 * wear, paint_eff)
     metal = (1 - paint_eff) * (1 - 0.6 * gold_layer.crease)
-    alb = np.where((paint_eff < 0.5)[..., None], alb * (1 - 0.30 * soot[..., None]), alb)        # a film of soot on the gold above the flame's height
-    rough = rough + 0.22 * soot * (1 - paint_eff)
+    alb = np.where((paint_eff < 0.5)[..., None], alb * (1 - 0.22 * soot[..., None]), alb)        # a film of soot on the gold above the flame's height
+    rough = rough + 0.16 * soot * (1 - paint_eff)
     height = height + paint_eff * 0.35
     # dust on upward faces only (the top of the foot disc, the ledges of the rings, the lip): where the profile's
     # outward normal points up
@@ -320,7 +320,7 @@ def paint_plinth():
 def paint_floor():
     W, Hh = 2048, 1024                       # 8.8 m across (u), 3.5 m along (v), tiles along the hall
     ppm_u, ppm_v = W / D.HALL_W, Hh / D.FLOOR_TILE_L
-    alb, rg, hh = stone(Hh, W, ppm_u, (0.62, 0.585, 0.52), 5)        # pale buff slabs (follow-up 4: the floor read orange)
+    alb, rg, hh = stone(Hh, W, ppm_u, (0.60, 0.59, 0.58), 5)        # pale buff slabs (follow-up 4: the floor read orange)
     rng = np.random.default_rng(SEED + 7)
     rows = int(round(D.FLOOR_TILE_L / D.SLAB_ALONG)); rh = Hh / rows
     joint = np.zeros((Hh, W), np.float32); slab_id = np.zeros((Hh, W), np.float32)
@@ -349,7 +349,7 @@ def paint_floor():
     # drifted sand: deep along both walls, thin drifts reaching into the aisle, dust in the joints
     sd = src('coast_sand_01', 'diff'); sh = src('coast_sand_01', 'disp')
     sand = tile(sd, Hh, W, sd.shape[0] / (1.5 * ppm_u)); sandh = tile(sh, Hh, W, sd.shape[0] / (1.5 * ppm_u))
-    sand = sand / sand.mean() * np.array([0.80, 0.735, 0.61], np.float32)[None, None, :]
+    sand = sand / sand.mean((0, 1), keepdims=True) * np.array([0.78, 0.725, 0.62], np.float32)[None, None, :]      # pale sand: the tint a channel, not the source's yellow
     X = (np.arange(W)[None, :] / W - 0.5) * D.HALL_W                 # metres from the centre line
     n = fbm(Hh, W, 2.2, 42); n2 = fbm(Hh, W, 1.4, 43)
     edge = np.clip((np.abs(X) - (2.05 + 0.8 * (n - 0.5) * 2)) / 0.55, 0, 1)        # sand from about 2.0 m out to the walls
