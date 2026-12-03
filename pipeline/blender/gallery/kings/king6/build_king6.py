@@ -677,13 +677,14 @@ def build():
     # The sheet's foot block is a wedge: a flat sole, a top that slopes straight down to the front from the hem, an
     # upright toe face, square in plan, wider than deep. Width at the hem and at the sole and the height are the
     # sheet's (measure_sheet.py); the reach to the front and the toe face's height are CHOSEN (one view).
-    FOOT_REACH, TOE_H = 0.196, 0.024 * H
+    FOOT_REACH, TOE_H = 0.196, 0.030 * H
     foot_depth = hem_f + FOOT_REACH + hem_b + 0.008      # front to back at the sole, metres
     print(f"[king6] foot block: width at the sole {2 * fa1 / H:.4f} H, front to back at the sole {foot_depth / H:.4f} H, toe face {TOE_H / H:.4f} H high")
-    for zf_, wq, ex in ((0.090, 0.0, 3.4), (0.080, 0.08, 3.8), (0.062, 0.37, 4.2), (0.044, 0.68, 4.4), (0.030, 0.93, 4.5)):
+    # the top is one straight slope from under the hem to the toe face's upper edge, and that edge is kept sharp
+    for zf_, wq, ex in ((0.090, 0.0, 3.4), (0.080, 0.107, 3.8), (0.062, 0.429, 4.2), (0.044, 0.75, 4.5)):
         aq = (hem_a + 0.003) if zf_ > 0.085 else fa0 + (fa1 - fa0) * wq
         rings.append(superellipse_ring(0.0, body_cy, zf_ * H, aq, hem_f + 0.012 + (FOOT_REACH - 0.018) * wq, hem_b + 0.006 * wq, NSEG, exp=ex))
-    rings.append(superellipse_ring(0.0, body_cy, TOE_H - 0.008, fa1, hem_f + FOOT_REACH, hem_b + 0.008, NSEG, exp=4.5))
+    rings.append(superellipse_ring(0.0, body_cy, TOE_H, fa1, hem_f + FOOT_REACH, hem_b + 0.008, NSEG, exp=4.5))
     rings.append(superellipse_ring(0.0, body_cy, 0.010, fa1, hem_f + FOOT_REACH, hem_b + 0.008, NSEG, exp=4.5))
     rings.append(superellipse_ring(0.0, body_cy, 0.0, fa1 - 0.010, hem_f + FOOT_REACH - 0.010, hem_b - 0.002, NSEG, exp=4.5))
     rings = list(reversed(rings))  # bottom to top
@@ -1222,6 +1223,10 @@ def build():
         f.smooth = not all(v[play] in hard for v in f.verts)
     for e in bm.edges:
         if len(e.link_faces) == 2 and e.calc_face_angle(0.0) > math.radians(55.0):
+            e.smooth = False
+        # the foot block's edge between its sloping top and its upright toe face
+        elif (len(e.link_faces) == 2 and all(v[play] == PARTS.index("robe") and v.co.z < 0.050 * H for v in e.verts)
+              and abs(e.verts[0].co.z - e.verts[1].co.z) < 0.002 and e.calc_face_angle(0.0) > math.radians(26.0)):
             e.smooth = False
     # the parts, kept on the mesh for the bake (as a float attribute per vertex)
     pf = bm.verts.layers.float.new("partf")

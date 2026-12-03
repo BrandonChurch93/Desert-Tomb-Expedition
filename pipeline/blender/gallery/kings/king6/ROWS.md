@@ -88,7 +88,8 @@ python3 pipeline/blender/gallery/kings/king6/measure_world_still.py out/work/sti
 
 - The zigzag's two turns under the crossed arms are CHOSEN: the sheet hides them. The stones follow the sheet by
   height (`measure_sheet_3.py`): turquoise below 0.155 H, lapis to 0.195, turquoise to 0.275, lapis to 0.355,
-  turquoise to 0.435, lapis above; above 0.47 H, where the arms hide the bands, the same step is carried on (CHOSEN).
+  turquoise to 0.435, lapis from there up to the arms; the V on the chest (0.64 to 0.71 H) is turquoise on the sheet
+  (MEASURED); between 0.52 and 0.64 H, where the arms hide the bands, turquoise is CHOSEN.
 - The ceiling blocker's colour in the light bake is CHOSEN (the bay has no ceiling map yet).
 - The fire layers are a first bake against plain blockers; the last bake follows when the hall's architecture stands.
 - The fire layers are bound at 0.3 of the bay's strength (`KING6_LIGHT_INTENSITY` in `king6.ts`): the lead's rule of
@@ -128,7 +129,7 @@ python3 pipeline/blender/gallery/kings/king6/measure_world_still.py out/work/sti
   to 0.73 H, so the arms lie inside the block.
 - The foot block is a wedge: flat sole, a top that slopes straight to the front from the hem, an upright toe face,
   square in plan. Width at the hem and at the sole and the height are the sheet's; the reach to the front (0.196 m)
-  and the toe face's height (0.024 H) are CHOSEN: the sheet is a front view and gives no depth.
+  and the toe face's height (0.030 H) are CHOSEN: the sheet is a front view and gives no depth.
 - The eyes are widened on the mesh to the sheet's opening (0.023 H, STATED by the lead), by scaling the base's eye
   region in the front plane about each eye's middle; the build prints the opening it finds by rays.
 - The zigzag band between its two gold edges, across the band: `measure_sheet_3.py` on the sheet and on the front

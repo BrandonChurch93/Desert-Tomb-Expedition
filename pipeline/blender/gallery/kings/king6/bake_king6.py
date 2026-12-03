@@ -44,9 +44,10 @@ BORDER = 0.0018         # the gold line on each side of it
 TESSERA = 0.0075        # one piece of stone along the band
 MARK_H = 0.00130        # the fine hammer marks' depth in metres: set so that the normal map's tilt stands near King 1's
 # Which stone lies at which height on the sheet (measure_sheet_3.py, both bands alike): turquoise below 0.155, lapis to
-# 0.195, turquoise to 0.275, lapis to 0.355, turquoise to 0.435, lapis above. Above 0.47 the arms hide the bands: lapis
-# to 0.52, turquoise to 0.60, lapis to 0.675 are CHOSEN to carry the same step on; the V on the chest is turquoise.
-TURQ_RANGES = [(0.0, 0.155), (0.195, 0.275), (0.355, 0.435), (0.52, 0.60), (0.675, 1.0)]
+# 0.195, turquoise to 0.275, lapis to 0.355, turquoise to 0.435, lapis from there up to the arms (0.50). The V on the
+# chest, 0.64 to 0.71, is turquoise on the sheet (MEASURED, both sides). Between 0.52 and 0.64 the arms hide the bands:
+# turquoise there is CHOSEN, so that the V runs on in one stone.
+TURQ_RANGES = [(0.0, 0.155), (0.195, 0.275), (0.355, 0.435), (0.52, 1.0)]
 # Colours named from the sheet (linear): lapis blue and turquoise; gold; pale dust.
 # measure_lapis.py: the sheet's lapis median sRGB (32, 40, 100), its turquoise (85, 152, 157); the maps are set to them.
 LAPIS = (0.0144, 0.0212, 0.127)
