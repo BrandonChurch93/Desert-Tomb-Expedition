@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cpus, totalmem, hostname, platform, arch, release } from 'node:os';
-import { mkdirSync, writeFileSync, readFileSync, statfsSync, readdirSync, statSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync, statfsSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -20,13 +20,19 @@ function walk(dir, out) {
     if (statSync(p).isDirectory()) walk(p, out); else out.push(p);
   }
 }
-/** One hash over every file that decides a pixel: src/, index.html, the config and the world data. */
-export function codeHash() {
+/** One hash over every file that decides a pixel: src/, public/, index.html, the configs and the world data. */
+export function codeHash(root = ROOT) {
   const files = [];
-  walk(join(ROOT, 'src'), files);
-  for (const f of ['index.html', 'config/showcase.json', 'world/layout.json', 'package-lock.json', 'vite.config.ts']) files.push(join(ROOT, f));
+  for (const dir of ['src', 'public']) {
+    const abs = join(root, dir);
+    if (existsSync(abs)) walk(abs, files);
+  }
+  for (const f of ['index.html', 'config/showcase.json', 'config/look.json', 'world/layout.json', 'package-lock.json', 'vite.config.ts']) {
+    const abs = join(root, f);
+    if (existsSync(abs)) files.push(abs);
+  }
   const h = createHash('sha256');
-  for (const f of files) { h.update(f.slice(ROOT.length)); h.update(readFileSync(f)); }
+  for (const f of files) { h.update(f.slice(root.length)); h.update('\0'); h.update(readFileSync(f)); }
   return h.digest('hex');
 }
 export function machine() {
@@ -41,7 +47,7 @@ export function mountainTime() {
   return new Intl.DateTimeFormat('en-US', { timeZone: 'America/Boise', dateStyle: 'medium', timeStyle: 'long' }).format(new Date());
 }
 export function baseRecord(extra = {}) {
-  const dirty = git(['status', '--porcelain', '--', 'src', 'index.html', 'config', 'world', 'tools', 'package-lock.json']);
+  const dirty = git(['status', '--porcelain', '--', 'src', 'public', 'index.html', 'config', 'world', 'tools', 'package-lock.json']);
   return {
     project: 'Desert Tomb Expedition',
     madeAtMountainTime: mountainTime(),

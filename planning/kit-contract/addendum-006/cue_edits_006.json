@@ -1,0 +1,526 @@
+{
+ "Desert-Tomb-Expedition": {
+  "add": [
+   {
+    "id": "P28",
+    "section": "P",
+    "section_name": "Things you pick up",
+    "name": "Metal dropped on sand",
+    "description": "A flat heavy thud, grains hissing away. The sun disc and the mask.",
+    "type": "shot",
+    "seconds": 0.6,
+    "files": 2,
+    "priority": "Should",
+    "credits_each": 7,
+    "credits_total": 14
+   },
+   {
+    "id": "P29",
+    "section": "P",
+    "section_name": "Things you pick up",
+    "name": "Into the satchel",
+    "description": "Heavy bronze slides into stiff canvas and the flap falls. The sun disc and the key, in and out.",
+    "type": "shot",
+    "seconds": 0.7,
+    "files": 2,
+    "priority": "Must",
+    "credits_each": 8,
+    "credits_total": 16
+   },
+   {
+    "id": "H30",
+    "section": "H",
+    "section_name": "Pry bar, torch and brush",
+    "name": "Brush dropped on stone",
+    "description": "A light wooden handle taps and rolls. On sand it makes no sound.",
+    "type": "shot",
+    "seconds": 0.5,
+    "files": 2,
+    "priority": "Could",
+    "credits_each": 6,
+    "credits_total": 12
+   },
+   {
+    "id": "M35",
+    "section": "M",
+    "section_name": "Doors, traps and mechanisms",
+    "name": "Pry bar pulled free of the gears",
+    "description": "Iron scrapes out from between bronze teeth and comes loose with a short ring. The key room.",
+    "type": "shot",
+    "seconds": 1.0,
+    "files": 1,
+    "priority": "Must",
+    "credits_each": 11,
+    "credits_total": 11
+   },
+   {
+    "id": "M36",
+    "section": "M",
+    "section_name": "Doors, traps and mechanisms",
+    "name": "Lid comes to rest",
+    "description": "The granite lid stops at half its width: one deep stone knock, then grit settling.",
+    "type": "shot",
+    "seconds": 2.0,
+    "files": 1,
+    "priority": "Must",
+    "credits_each": 22,
+    "credits_total": 22
+   }
+  ],
+  "change": {
+   "M13": {
+    "name": "Door seam cracks open",
+    "description": "The two stone leaves break their seam with a dry crack, dust and grit falling. Hall of pillars."
+   },
+   "M14": {
+    "description": "Two tall stone leaves slide apart into the wall, stone grinding on stone. Hall of pillars."
+   },
+   "M26": {
+    "description": "A stone slab grinding upward. Used for the entry slab too. The key room."
+   },
+   "P06": {
+    "name": "Bronze dropped on stone",
+    "description": "Bronze rings and settles. Two versions: the sun disc, the key.",
+    "files": 2
+   },
+   "M33": {
+    "description": "Not played and not bought again: the lid never falls; it comes to rest at half its width (M36). The one take bought with the sound test stays in the private sound repo. The row is kept so that the ids and the counts do not shift."
+   },
+   "H25": {
+    "description": "Not bought: the torch never goes out; under the sand it comes back to the hand lit. The row is kept so that the ids and the counts do not shift."
+   }
+  },
+  "changeWords": {
+   "M13": "new name and words: the seam between the two leaves cracks open; the gold seal stays whole",
+   "M14": "new words: the two leaves slide apart into the wall",
+   "M26": "new words: it is used for the entry slab too",
+   "P06": "new name and words, and a second file: the sun disc, and the key",
+   "M33": "new words only: not played and not bought again; its name, length and credits stay",
+   "H25": "new words only: not bought"
+  },
+  "notBought": [
+   "H25",
+   "M33"
+  ],
+  "rows": [
+   {
+    "cues": [
+     "M07"
+    ],
+    "at": [
+     "front_door_open"
+    ],
+    "words": "As the top of the slab clears the doorway, stale cool air flows out past the walker for about three seconds; the torch flame leans outward and sand on the drift stirs."
+   },
+   {
+    "cues": [
+     "M13",
+     "M14"
+    ],
+    "at": [
+     "pillars_mirrors_aligned"
+    ],
+    "words": "When the beam reaches the seal it glows; the seam between the two leaves cracks open and dust falls from it (M13); then the leaves slide apart into the wall (M14). The gold seal stays whole."
+   },
+   {
+    "cues": [
+     "P10"
+    ],
+    "at": [
+     "treasury_loose_treasure"
+    ],
+    "words": "A clay jar struck with the pry bar breaks where it stands, and its shards scatter and settle (P11)."
+   },
+   {
+    "cues": [
+     "P12"
+    ],
+    "at": [
+     "treasury_loose_treasure"
+    ],
+    "words": "One of the three large clay jars, struck hard with the pry bar or tipped over, breaks and spills old dry grain across the floor. Which jar holds the grain is the builder's, logged."
+   },
+   {
+    "cues": [
+     "P23"
+    ],
+    "at": [
+     "treasury_loose_treasure",
+     "burial_heaped_treasure"
+    ],
+    "words": "When a thing is pulled out of a heap or thrown into it, part of the heap slides a little and settles."
+   },
+   {
+    "cues": [
+     "M21"
+    ],
+    "at": [
+     "keyroom_trap_active"
+    ],
+    "words": "As the key comes off, the top stone of the pedestal sinks a few centimetres with a stone click; then both slabs drop (M22) and the ceiling starts (M23). The depth is the builder's number, logged. After a ceiling set-back the top stone is up again with the key on it."
+   },
+   {
+    "cues": [
+     "M35"
+    ],
+    "at": [
+     "keyroom_unlocked"
+    ],
+    "words": "Once both slabs have locked open the walker pulls the pry bar out of the gears. M35 plays there, in place of H07 and H14."
+   },
+   {
+    "cues": [
+     "C06"
+    ],
+    "at": [
+     "gallery_approaching"
+    ],
+    "words": "The scorpion waits in the dark end bay and is heard from there: low clicks, plates shifting. The table has this row already; it stands."
+   },
+   {
+    "cues": [
+     "C07"
+    ],
+    "at": [
+     "gallery_scorpion_fight"
+    ],
+    "words": "When it comes within reach and spreads its claws, and again each time it squares up after a miss, it gives a dry rattling hiss made by its plates, not a voice."
+   },
+   {
+    "cues": [
+     "C13"
+    ],
+    "at": [
+     "gallery_scorpion_defeated"
+    ],
+    "words": "For a few seconds after it falls its claws and tail tick on the stone, slower each time; then it is still. It does not get up."
+   },
+   {
+    "cues": [
+     "M36",
+     "M34"
+    ],
+    "at": [
+     "burial_lid_open"
+    ],
+    "words": "When the lid has gone about half its width it stops with one deep knock and grit settles along the rim (M36); a breath of old air and fine dust lifts out of the open half of the box and hangs in the firelight (M34). The lid stays on the box."
+   }
+  ],
+  "carried": [
+   {
+    "event": "The sun disc will not turn while a tool is missing",
+    "by": [
+     "P05"
+    ],
+    "at": [
+     "front_seal_cleared"
+    ],
+    "words": "the disc seats (M01) and knocks dead in its seat (P05), at `front_seal_cleared`; the message names the missing tool"
+   },
+   {
+    "event": "A tool falls down the shaft under the blade bridge",
+    "by": [
+     "H13",
+     "H21",
+     "P06",
+     "P21",
+     "P27"
+    ],
+    "at": [],
+    "words": "the fall is silent; the landing is the thing's own dropped-on-stone cue (H13, H21, P06, P21 or P27), placed at the shaft floor of `world/layout.json` and as late as the fall takes"
+   },
+   {
+    "event": "The key or the brush is picked up from the floor",
+    "by": [
+     "P24",
+     "H29"
+    ],
+    "at": [],
+    "words": "the key by P24, the brush by H29"
+   },
+   {
+    "event": "The entry slab locks open",
+    "by": [
+     "M06"
+    ],
+    "at": [],
+    "words": "M06, as the table has it"
+   }
+  ],
+  "silent": [],
+  "modelTest": 288,
+  "expect": {
+   "cues": 176,
+   "files": 373,
+   "seconds": 869.8,
+   "firstPassCredits": 9648,
+   "retakeCredits": 3064,
+   "byPriority": {
+    "Must": {
+     "cues": 115,
+     "files": 238,
+     "credits": 7280
+    },
+    "Should": {
+     "cues": 51,
+     "files": 115,
+     "credits": 2063
+    },
+    "Could": {
+     "cues": 10,
+     "files": 20,
+     "credits": 305
+    }
+   }
+  },
+  "changedLine": "December 3, 2026, [[now]]: addendum 006. Five cues were added (P28, P29, H30, M35, M36). The words of M13, M14, M26 and P06 were changed, and P06 got a second file. H25 is not bought, and M33 is not played and not bought again; both stay in the list and in the counts, so that no id shifts. The counts went from 171 cues, 364 files, 862.0 seconds and 9,560 credits to 176 cues, 373 files, 869.8 seconds and 9,648 credits."
+ },
+ "Swamp-Temple-Expedition": {
+  "add": [
+   {
+    "id": "H26",
+    "section": "H",
+    "section_name": "Machete and lantern",
+    "name": "Lantern set down or dropped into water",
+    "description": "A hollow tin body meets the water with a flat slap and a short gulp as it settles, and the glass rattles once. The crossing and the flooded room.",
+    "type": "shot",
+    "seconds": 1.0,
+    "files": 1,
+    "priority": "Must",
+    "credits_each": 11,
+    "credits_total": 11
+   },
+   {
+    "id": "H27",
+    "section": "H",
+    "section_name": "Machete and lantern",
+    "name": "Tool set down or dropped in mud and shallows",
+    "description": "The machete or the lantern meets soft mud under a skin of water: a short wet slap and a soft suck, no ring. By the causeway steps.",
+    "type": "shot",
+    "seconds": 0.8,
+    "files": 2,
+    "priority": "Should",
+    "credits_each": 9,
+    "credits_total": 18
+   },
+   {
+    "id": "P16",
+    "section": "P",
+    "section_name": "Things you pick up",
+    "name": "Heavy stone thing dropped into water",
+    "description": "The stone disc or the idol let go over water: a deep, heavy plunge, the splash falling back, a dull knock as it meets the bottom. The shallows, the crossing and the water of the escape.",
+    "type": "shot",
+    "seconds": 1.5,
+    "files": 2,
+    "priority": "Should",
+    "credits_each": 17,
+    "credits_total": 34
+   },
+   {
+    "id": "P17",
+    "section": "P",
+    "section_name": "Things you pick up",
+    "name": "Stone disc or idol picked up again",
+    "description": "A heavy stone thing lifted by hand off the stone or the wood it lay on: a short gritty scrape and it comes clear.",
+    "type": "shot",
+    "seconds": 0.8,
+    "files": 2,
+    "priority": "Should",
+    "credits_each": 9,
+    "credits_total": 18
+   },
+   {
+    "id": "P18",
+    "section": "P",
+    "section_name": "Things you pick up",
+    "name": "Something lands in reeds or leaf litter",
+    "description": "A thrown stone or a dropped tool lands soft: stems and dead leaves give with a rustle, and a dull thud under them. Reeds at the waterside, leaf litter in the hall of roots and the heart.",
+    "type": "shot",
+    "seconds": 0.6,
+    "files": 2,
+    "priority": "Could",
+    "credits_each": 7,
+    "credits_total": 14
+   },
+   {
+    "id": "M20",
+    "section": "M",
+    "section_name": "The door, the rings and the log run",
+    "name": "Disc comes to rest",
+    "description": "The hands let go before it locks: the grinding ends in a short gritty settle of stone on stone. The gate.",
+    "type": "shot",
+    "seconds": 0.8,
+    "files": 2,
+    "priority": "Must",
+    "credits_each": 9,
+    "credits_total": 18
+   }
+  ],
+  "change": {
+   "A08": {
+    "description": "A small swarm circling the glass. On the lantern while it is held up, where the insects are: outside, in the hall of roots and in the heart."
+   },
+   "H14": {
+    "description": "A swing into water, or into the shallows and the soft mud under them."
+   },
+   "H23": {
+    "description": "As it swings in your hand, and as it is picked up by its handle from where it lies."
+   },
+   "P06": {
+    "description": "A leather-bound book lifted off the stone slab, or laid back on it: one file for each. The explorer's camp.",
+    "files": 2
+   },
+   "P15": {
+    "description": "A small heavy stone figure knocks down. On stone, or on the wood of the boat."
+   },
+   "F14": {
+    "description": "Canvas, leather, a buckle, moving with the body; dragged along stone where the body squeezes through the last gap of the round door."
+   },
+   "M17": {
+    "description": "Every catch lets go at once. Pulled under the water it is the same file: the engine muffles it while the head is under."
+   },
+   "B03": {
+    "description": "Not bought: the mooring rope lies coiled on the floor of the boat and nothing stretches it (the manager's call, addendum 006). The row is kept so that the ids and the counts do not shift."
+   },
+   "B04": {
+    "description": "Not bought: the world has no pole and nobody poles the boat; it drifts in (the manager's call, addendum 006). The row is kept so that the ids and the counts do not shift."
+   }
+  },
+  "changeWords": {
+   "A08": "new words: it plays while the lantern is held up, outside, in the hall of roots and in the heart",
+   "H14": "new words: a swing into water, or into the shallows and the soft mud under them",
+   "H23": "new words: it carries the lantern picked up by its handle as well",
+   "P06": "new words, and a second file: one for picked up, one for put down",
+   "P15": "new words: on stone, or on the wood of the boat",
+   "F14": "new words: it carries the squeeze through the last gap of the round door as well",
+   "M17": "new words: pulled under the water it is the same file, muffled by the engine",
+   "B03": "new words only: not bought",
+   "B04": "new words only: not bought"
+  },
+  "notBought": [
+   "B03",
+   "B04"
+  ],
+  "rows": [
+   {
+    "cues": [
+     "A08"
+    ],
+    "at": [],
+    "words": "Wherever the lantern is held up outside, in the hall of roots or in the heart, a small swarm of moths and gnats gathers at the glass within a few seconds and circles it, lit by it; when the lantern goes back on the belt they thin away. A08 comes up and dies away with the swarm, on the lantern."
+   },
+   {
+    "cues": [
+     "L09"
+    ],
+    "at": [],
+    "words": "While the swarm is at the glass, now and then and not more than once in half a minute, one moth flies into the glass and taps it. On the lantern."
+   },
+   {
+    "cues": [
+     "C13"
+    ],
+    "at": [],
+    "words": "In the fight, each time the spider stands off between a strike and its next rear, it holds low and still, facing the walker, and gives low clicks and rasps. From its body."
+   }
+  ],
+  "carried": [
+   {
+    "event": "A ring pulled out of its turn under the water",
+    "by": [
+     "M17"
+    ],
+    "at": [],
+    "words": "M17, the same file; the engine muffles it while the head is under"
+   },
+   {
+    "event": "The walker's body in the last gap of the round door",
+    "by": [
+     "F14"
+    ],
+    "at": [],
+    "words": "F14, with no cue of its own"
+   }
+  ],
+  "silent": [
+   {
+    "event": "The fireflies",
+    "words": "silent; they are glow, and the kit lists them among the things with no sound of their own"
+   },
+   {
+    "event": "The machete swung into earth",
+    "words": "no cue; the world has no bare earth, and the mud under the shallows is carried by H14"
+   }
+  ],
+  "noEvent": {
+   "stand": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05",
+    "A06",
+    "A07",
+    "A09",
+    "A10",
+    "A11",
+    "A12",
+    "A14",
+    "L01",
+    "L02",
+    "L04",
+    "L05",
+    "L06",
+    "L07",
+    "L08",
+    "L10",
+    "L13",
+    "L14",
+    "L15",
+    "L16",
+    "L17",
+    "B02",
+    "F13",
+    "F14",
+    "H23"
+   ],
+   "notBought": [
+    "B03",
+    "B04",
+    "U01",
+    "U02"
+   ],
+   "getTheEvent": [
+    "A08",
+    "L09",
+    "C13"
+   ]
+  },
+  "modelTest": 420,
+  "expect": {
+   "cues": 166,
+   "files": 385,
+   "seconds": 891.9,
+   "firstPassCredits": 9899,
+   "retakeCredits": 2681,
+   "byPriority": {
+    "Must": {
+     "cues": 103,
+     "files": 246,
+     "credits": 7294
+    },
+    "Should": {
+     "cues": 52,
+     "files": 114,
+     "credits": 2293
+    },
+    "Could": {
+     "cues": 11,
+     "files": 25,
+     "credits": 312
+    }
+   }
+  },
+  "changedLine": "December 3, 2026, [[now]]: addendum 006. Six cues were added (H26, H27, P16, P17, P18, M20). The words of A08, H14, H23, P06, P15, F14 and M17 were changed, and P06 got a second file. B03 and B04 are not bought; both stay in the list and in the counts, so that no id shifts. The counts went from 160 cues, 373 files, 881.1 seconds and 9,777 credits to 166 cues, 385 files, 891.9 seconds and 9,899 credits."
+ }
+}

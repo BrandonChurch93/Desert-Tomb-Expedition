@@ -2,7 +2,7 @@
 // Covers: first-person weathered explorer hands/forearms, T-A Pitch Torch, T-B Iron Pry Bar,
 // T-C Bronze Sun Disc, Ancient Bronze Key (keyroom), Solid Gold Funerary Mask (burial, T-F),
 // Archaeological Brush, and Iron Wall/Stake/Standing Torch Holders (buildTorchHolderMesh).
-// Zero Math.random, zero wall clock, zero external URLs, userData.standin = false on every mesh.
+// Zero Math.random, zero wall clock, zero external URLs; staging in code, stand-in (userData.standin = true) on every mesh.
 
 import * as THREE from 'three';
 import { hashInts, hashString, smoothNoise } from '../core/random';
@@ -152,7 +152,8 @@ function markBuilt(root: THREE.Object3D, partId: string, extra?: Record<string, 
   root.traverse((obj) => {
     obj.userData = {
       ...obj.userData,
-      standin: false,
+      isStandIn: true,
+      standin: true,
       unit: 'hands',
       partId,
       ...extra,
@@ -1293,7 +1294,7 @@ export function buildExplorerHandsPair(options?: HandsBuildOptions): ExplorerHan
 // 9. Unified Tool Builder & Complete Hands Rig + Metrics
 // ---------------------------------------------------------------------------
 
-/** Builds any of the 6 ToolId models as a ready-to-mount THREE.Group (userData.standin = false). */
+/** Builds any of the 6 ToolId models as a ready-to-mount THREE.Group (staging in code, stand-in: userData.standin = true). */
 export function buildToolMesh(toolId: ToolId, options?: HandsBuildOptions): THREE.Group {
   switch (toolId) {
     case 'torch':
@@ -1378,7 +1379,7 @@ export function measureAssetMetrics(root: THREE.Object3D): AssetMetrics {
   };
 
   root.traverse((obj) => {
-    if (obj.userData?.standin === true) {
+    if (obj.userData?.isStandIn === true || obj.userData?.standin === true) {
       standinCount++;
     }
     if (obj instanceof THREE.Mesh) {

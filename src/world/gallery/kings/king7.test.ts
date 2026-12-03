@@ -209,10 +209,14 @@ describe('King 7 (gallery, right 1), in work: the staging figure is hidden, not 
 describe('King 7, in work: the baked fire light', () => {
   const manifest = JSON.parse(readFileSync(resolve(DIR, 'manifest.json'), 'utf8')) as { files: ManifestFile[] };
 
-  it('binds the light as the first bay does (rgbm.ts), into irradiance and indirect specular', () => {
-    const rgbm = readFileSync(resolve(REPO_ROOT, 'src/world/gallery/bay1/rgbm.ts'), 'utf8');
-    expect(rgbm).toContain('radiance += lmLinear * 0.62 + vec3(0.085, 0.048, 0.016)');
-    expect(rgbm).toContain('irradiance += lmLinear + vec3(0.055, 0.030, 0.010)');
+  // Round 9: since the landing (main, fa1d941) the hall's one loader, src/world/gallery/kings/loader.ts, loads this king and binds
+  // his two fire layers the hall's one way. king7.ts is no longer wired into the gallery; its own binding is kept and tested as it stands.
+  it('is loaded and lit by the landing loader; the binding of king7.ts stays as it was, not wired in', () => {
+    const landing = readFileSync(resolve(REPO_ROOT, 'src/world/gallery/kings/loader.ts'), 'utf8');
+    for (const f of ['king7/king7.glb', 'king7/king7_albedo.png', 'king7/king7_normal.png', 'king7/king7_orm.png',
+      'king7/king7_fires_left2.png', 'king7/king7_fires_right2.png']) expect(landing).toContain(f);
+    const index = readFileSync(resolve(REPO_ROOT, 'src/world/gallery/index.ts'), 'utf8');
+    expect(index).not.toContain('kings/king7');
     const mat = new THREE.MeshStandardMaterial();
     applyKing7Lightmaps(mat, {
       uKing7LmA: { value: null },

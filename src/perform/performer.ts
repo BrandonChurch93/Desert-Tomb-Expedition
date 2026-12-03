@@ -681,6 +681,111 @@ export function buildCampMotionClip(seed: number = showcaseConfig.seed): CampMot
 }
 
 /**
+ * Build the Review Stop 1 Human Motion Test clip (`quality.clipSeconds` = 8 s by default):
+ * Driven by the performer's input list (`timeline` + `walkCommands`) through `WalkSimulation`
+ * (real walking, looking around, and picking up the torch and pry bar from the camp crate).
+ */
+export function buildHumanMotionClip(
+  seed: number = showcaseConfig.seed,
+  clipSeconds: number = showcaseConfig.quality.clipSeconds,
+): CampMotionClipBundle {
+  const tickHz = showcaseConfig.clock.tickHz;
+  const targetSeconds = Number.isFinite(clipSeconds) && clipSeconds > 0 ? clipSeconds : showcaseConfig.quality.clipSeconds;
+  const targetTicks = Math.max(1, Math.round(targetSeconds * tickHz));
+  const startPos: Vec3 = [25.556, -1.2, 55.011];
+  const crateStandPos: Vec3 = [22.987, -1.2, 54.946];
+  const crateCenter: Vec3 = [22.225, -1.05, 54.381];
+
+  const distToCrate = Math.hypot(crateStandPos[0] - startPos[0], crateStandPos[2] - startPos[2]);
+  const walkDurationS = Math.max(0.25, distToCrate / showcaseConfig.walk.walkSpeedMps + 0.25);
+  const glance1S = 0.9;
+  const glance2S = 1.0;
+  const reachTorchS = 1.9;
+  const fixedTicks =
+    Math.max(1, Math.round(glance1S * tickHz)) +
+    Math.max(1, Math.round(walkDurationS * tickHz)) +
+    Math.max(1, Math.round(glance2S * tickHz)) +
+    Math.max(1, Math.round(reachTorchS * tickHz));
+  const remainingTicks = Math.max(Math.round(1.0 * tickHz), targetTicks - fixedTicks);
+  const reachPrybarS = remainingTicks / tickHz;
+
+  const timeline: PerformerSegment[] = [
+    {
+      cue: 'human_motion_arrive_glance',
+      kind: 'pause_look',
+      durationSeconds: glance1S,
+      lookAt: [22.225, -0.6, 54.381],
+    },
+    {
+      cue: 'human_motion_walk_to_crate',
+      kind: 'walk',
+      to: crateStandPos,
+      lookAt: [22.225, -0.85, 54.381],
+    },
+    {
+      cue: 'human_motion_look_around_camp',
+      kind: 'pause_look',
+      durationSeconds: glance2S,
+      lookAt: [24.008, -0.5, 52.523],
+    },
+    {
+      cue: 'human_motion_take_torch',
+      kind: 'reach',
+      durationSeconds: reachTorchS,
+      lookAt: [crateCenter[0] - 0.15, -1.02, crateCenter[2] + 0.08],
+      reach: {
+        hand: 'left',
+        targetWorld: [crateCenter[0] - 0.15, -0.98, crateCenter[2] + 0.08],
+        weight: 0.35,
+        curveId: 201,
+      },
+    },
+    {
+      cue: 'human_motion_take_prybar',
+      kind: 'reach',
+      durationSeconds: reachPrybarS,
+      lookAt: [crateCenter[0] + 0.18, -1.02, crateCenter[2] - 0.04],
+      reach: {
+        hand: 'right',
+        targetWorld: [crateCenter[0] + 0.18, -0.98, crateCenter[2] - 0.04],
+        weight: 0.65,
+        curveId: 202,
+      },
+    },
+  ];
+
+  const walkCommands: WalkScriptCommand[] = [
+    { kind: 'wait', seconds: glance1S },
+    { kind: 'move_to', to: crateStandPos },
+    { kind: 'wait', seconds: glance2S },
+    { kind: 'action', action: 'take_tool', toolId: 'torch' },
+    { kind: 'wait', seconds: reachTorchS },
+    { kind: 'action', action: 'take_tool', toolId: 'prybar' },
+    { kind: 'wait', seconds: reachPrybarS },
+  ];
+
+  const initialYawRad = Math.atan2(-(22.225 - startPos[0]), -(54.381 - startPos[2])) - 0.35;
+  const frames = evaluatePerformerTimeline(startPos, initialYawRad, timeline, seed, tickHz).slice(0, targetTicks);
+  const checks = runPerformerMotionChecks(frames);
+
+  const sim = new WalkSimulation(seed);
+  const walkSummary = sim.runScript(walkCommands);
+
+  return {
+    seed,
+    tickHz,
+    durationSeconds: frames.length / tickHz,
+    totalTicks: frames.length,
+    startPos,
+    timeline,
+    walkCommands,
+    frames,
+    walkSummary,
+    checks,
+  };
+}
+
+/**
  * Build the performer's first-pass `whole_take` script (Areas 1..9 including Area 4a treasury).
  * Unhurried play with planned stops from world/layout.json at full walkSpeedMps (1.3 m/s)
  * and escape at runSpeedMps (2.6 m/s).

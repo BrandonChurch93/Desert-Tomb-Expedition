@@ -180,10 +180,10 @@ describe('prompts and totals', () => {
     const res = verifyWholeListTotals(realCues);
     expect(res.ok).toBe(true);
     expect(res.measured).toEqual({
-      cues: 171,
-      files: 364,
-      seconds: 862,
-      firstPassCredits: 9560,
+      cues: 176,
+      files: 373,
+      seconds: 869.8,
+      firstPassCredits: 9648,
     });
   });
 

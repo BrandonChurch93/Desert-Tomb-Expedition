@@ -1,5 +1,5 @@
 // Phase 4 unit builder for Area 2 (The canyon and the tomb front).
-// Deterministic seeded PRNG, procedural Three.js geometry + PBR textures, zero external URLs, zero bpy, zero stand-ins.
+// Deterministic seeded PRNG, staging-in-code Three.js geometry + PBR textures (stand-in), zero external URLs, zero bpy.
 
 import * as THREE from 'three';
 import { SeededRandom } from '../../core/random';
@@ -44,7 +44,7 @@ export interface FrontUnitResult {
 
 /**
  * Builds the complete Phase 4 Area 2 (The canyon and the tomb front) unit.
- * Deterministic for a given (seed, tier); zero stand-ins; stays well within budgets.rough.
+ * Deterministic for a given (seed, tier); staging in code (stand-in); stays well within budgets.rough.
  */
 export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult {
   const seed = options.seed ?? FRONT_DEFAULT_SEED;
@@ -58,8 +58,8 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
   const group = new THREE.Group();
   group.name = `area_${FRONT_AREA_ID}_${FRONT_UNIT}`;
   group.userData = {
-    isStandIn: false,
-    standin: false,
+    isStandIn: true,
+    standin: true,
     unit: FRONT_UNIT,
     areaId: FRONT_AREA_ID,
     seed,

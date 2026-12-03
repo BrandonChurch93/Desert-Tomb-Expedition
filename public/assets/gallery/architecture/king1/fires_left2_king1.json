@@ -1,0 +1,35 @@
+{
+  "group": "fires",
+  "fireId": "left_2",
+  "fireIndex": 0,
+  "target": "king_left1",
+  "firePosition": [
+    -3.4,
+    -1.0,
+    -77.35
+  ],
+  "encoding": "rgbm_pow4",
+  "power": 4,
+  "range": 5.72348165512085,
+  "premultiplyAlpha": false,
+  "width": 1024,
+  "height": 1024,
+  "cyclesSamples": 96,
+  "diffuseBounces": 4,
+  "lightWatts": 500.0,
+  "lightColor": [
+    1.0,
+    0.6,
+    0.27
+  ],
+  "lightReachM": 10.0,
+  "distanceToKingM": 1.44,
+  "model": "public/assets/gallery/bay1/king_left1.glb at c677056",
+  "bakeSeconds": 10.7,
+  "stats": {
+    "peak": 5.72348165512085,
+    "mean": 0.023681553080677986,
+    "nonzero_fraction": 0.07379341125488281,
+    "max_abs_err_over_peak": 0.0019113939932025323
+  }
+}

@@ -284,7 +284,7 @@ function countGeometryTriangles(geom: THREE.BufferGeometry): number {
 
 /**
  * Builds the deterministic Phase 3 Review stop 1 sightline geometry for Area 6 (keyroom).
- * Every mesh has `userData.standin = false` and is positioned strictly from `world/layout.json`.
+ * Every mesh is staging in code, a stand-in (`userData.standin = true`), positioned strictly from `world/layout.json`.
  */
 export function buildKeyroomSample(seed = 1): KeyroomSampleResult {
   const group = new THREE.Group();
@@ -309,7 +309,8 @@ export function buildKeyroomSample(seed = 1): KeyroomSampleResult {
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     mesh.userData = {
-      standin: false,
+      isStandIn: true,
+    standin: true,
       areaId: '6',
       unit: 'keyroom',
       sample: true,
@@ -554,7 +555,8 @@ export function buildKeyroomSample(seed = 1): KeyroomSampleResult {
   const drawCalls = meshes.length;
 
   group.userData = {
-    standin: false,
+    isStandIn: true,
+    standin: true,
     areaId: '6',
     unit: 'keyroom',
     sample: true,
