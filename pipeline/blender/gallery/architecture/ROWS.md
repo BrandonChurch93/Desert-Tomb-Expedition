@@ -219,8 +219,14 @@ between the marks the gold keeps a roughness near 0.2 and metal 1.
   that `LOOK` has on the shaft over each flame is the flame's glare and the light's cap and knee, not paint.
 - Floor (`paint_floor`): slabs a pale near-neutral stone (tint 0.60, 0.59, 0.58), sand pale (0.78, 0.725, 0.62, the
   tint set a channel so that the source's yellow does not come through), sand on the map from about 2.0 m out.
-- Sand banks (`extras.py`, `part_sand`): against the walls 0.22 m at the pillars to 0.50 m in the bays, 1.95 to
-  2.30 m wide, so that they stand about 0.2 to 0.3 m up the plinths' aisle faces with the toe 2.1 to 2.45 m from the
-  centre line; five rows across. They read the floor map's strip that is sand for sure.
+- Sand banks (`extras.py`, `part_sand`): against the walls about 0.2 m at the pillars to about 0.55 m in the bays
+  (the mesh's top is 0.554 m over the floor), about 1.8 to 2.5 m wide, so that they stand about 0.2 to 0.3 m up the
+  plinths' aisle faces with the toe about 1.9 to 2.6 m from the centre line; five rows across; 1,162 triangles. They
+  read the floor map's strip that is sand for sure. The brief names them (part 4: "sand in drifts along both sides
+  between walls and plinths").
+- Measured on the take (`patch_table.md`, `shaft_table.md`), shares of the still over `LOOK`: floor near and mid 1.06,
+  beam undersides 1.03 and 0.98, ceiling 1.09, left wall beside torch 2 0.53, plinth face 0.45, floor past the lit
+  0.39, beam past the lit 5.00 (0.0055 against 0.0013, both near black: the 10 m reach, which stands). The sand at
+  the walls in bay 1 is dark (0.013 against 0.08 to 0.10): it lies in the shadow of pillar and king.
 - Side walls: the field a little lighter (0.88 to 1.48). The two mirrored wall patches beside torch 2 differ 1.8
   times in `LOOK` itself (0.145 left, 0.081 right): one map serves both walls and cannot meet both.
