@@ -940,7 +940,12 @@ def build():
     # upper edge lies in the cheek and is told by the curls alone.
     # Dec 3, 10:32 AM MT: in the hall the beard's upper slope faced up, away from the fires, and stood as a dark band
     # from ear to ear (read as a grin). The beard lies closer on the cheeks (2, 7 and 16 mm off the skin before).
-    WRAP = {0.0: (-0.004, 1.0), 0.06: (0.001, 1.0), 0.14: (0.004, 0.95), 0.24: (0.010, 0.70)}   # (offset from the skin, weight)
+    # Dec 3, 12:29 PM MT (the lead, follow-up 11: a jagged seam across both cheeks where the beard begins). The first
+    # ring stood 4 mm under the skin and the next 1 mm over it: the beard came out of the cheek at a flat angle, and
+    # the line where the two meshes cross wandered with every facet of the face. Now the first two rings lie on the
+    # skin (1.5 and 2.5 mm over it): the beard's upper edge is the ring's own even line, and its upper strip faces as
+    # the cheek under it and takes the cheek's light. The curls thin out toward that edge (bake_king6.py).
+    WRAP = {0.0: (0.0015, 1.0), 0.06: (0.0025, 1.0), 0.14: (0.005, 0.95), 0.24: (0.010, 0.70)}   # (offset from the skin, weight)
     wrap_hits = 0
 
     def wrap_ring(ring, t):

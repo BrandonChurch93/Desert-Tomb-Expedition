@@ -289,3 +289,33 @@ python3 pipeline/blender/gallery/kings/king6/measure_hall_colours.py out/work/st
   (`lapis_table.json`; the sheet [32, 40, 100] and [85, 152, 157] by the same rule). The hall values of follow-up 10
   ([27, 79, 248], [77, 168, 255]) stay in `bake_king6.py` (`LAPIS_HALL`, `TURQ_HALL`, used by nothing) and in
   `generated/RECIPE.md` as the measure of what the light lacks. The fire sheets stay baked with the hall's emitter.
+- The beard's curls and the tower's blocks now come from two generated sheets (take 1 of 4 each, references `T-E` and
+  `LOOK`): `generated/king6_beard_gen.png` (12 curls across and 12 down, by Fourier; a curl 0.0050 H wide, a row
+  0.0056 H; relief into the normal map, depth 2.264 mm, hollows into roughness and occlusion) and
+  `generated/king6_tower_gen.png` (hammered blocks; depth 0.585 mm). The gold and the stones stay at 1 take of 4 each:
+  no new take was made in this round. Recipes: `generated/RECIPE.md` sections 3 and 4.
+- The beard's edge on the cheeks. Cause of the seam, by the mesh: the beard's first ring stood 4 mm under the skin and
+  its closing face shared one normal with it; the line where beard and cheek cross followed every facet of the face.
+  Now (a) one more ring, 10 mm deeper in the head, carries the closing face; (b) the first two rings lie 1.5 and 2.5
+  mm over the skin, so the edge is the ring's own even line and its upper strip faces as the cheek under it; (c) the
+  curls thin out curl by curl toward the upper edge (kept on 0.859 of the beard's texels) and single curls stand on
+  the cheek up to 0.008 H over it (2,597 of 5,431 cheek texels in that strip).
+- The tower. Its albedo is the cap's gold (linear [0.955, 0.524, 0.142]). `measure_tower_light.py` (the fire sheets
+  and the occlusion, faces looking to the aisle): fire light on the tower's front 0.124, on the cap's 0.966, on the
+  chest's 0.473; green over red of that light 0.44 on the tower, 0.57 on the cap (the emitter itself 0.60). The
+  tower's aisle face is flat and looks down the aisle; both fires stand at the wall to either side of it, 81 to 83
+  degrees off its normal, so it gets almost no direct light, and what it gets has bounced off gold, which is redder.
+  Its sides get 0.70 to 0.75 against the cap's 1.46 to 1.92. The occlusion of the tower was lifted (0.60 + 0.40 x
+  bake, CHOSEN: mean 0.661 -> 0.844 on those faces), which gives +17 % and no more. The dark red is the light's place,
+  not the map; it goes to the audit with the blue.
+- The fist is solved to 0.0620 H (0.0645 before; the sheet 0.058 to 0.062). The bands' turn at the arms 0.2983 ->
+  0.2980 H (one map, mirrored, serves both sides; the two sides of the still read one row of pixels apart).
+- Against King 1 (`measure_against_king1.py`, 2,000,000 points by area, gold = metal over 0.8). King 6 binds two fire
+  sheets (left 2 and left 3: he stands at z -78.9 between fires at -77.35 and -80.85); fire light on his gold, mean
+  0.764 (0.444 + 0.320). King 1 at `ae2f89d` binds five, mean 0.3015 (0.274 from left 2; his next fire is 5.46 m
+  off). King 1 as `main` draws him: one sheet, 0.116, baked with the older point light (range 3.41), since
+  `public/assets/gallery/architecture/king1/sheets.json` names another model than the loader asks for and the loader
+  falls back. Occlusion mean 0.702 / 0.697 / 0.678; roughness 0.362 / 0.208 / 0.253; metal 0.878 / 0.899 / 0.900;
+  albedo sRGB median [250, 192, 105] / [220, 191, 110] / [222, 198, 123] (King 6, King 1 at `ae2f89d`, King 1 on
+  main). So the fire sheets carry the difference (6.6 x main's King 1, 2.5 x `ae2f89d`'s), by his place between two
+  fires; the maps differ in roughness and in the albedo's red.
