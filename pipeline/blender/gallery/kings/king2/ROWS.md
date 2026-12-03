@@ -241,3 +241,60 @@ State: in work.
 - Commands for the stills: as in "Commands" above; the look view for King 1's stripes:
   `npm run still -- --view gallery.look --tier film --size 2720x1530 --name king2_look_w`, then
   `python3 pipeline/blender/gallery/kings/king2/measure_hall_11.py <face still> <world still> <look still>`.
+
+## Follow-up 12 (Dec 3, 2026, read 12:29 PM MT)
+
+State: in work.
+
+- Merged `origin/main` at `d39472b` (as `67f961d`), keeping King 2's own newer files. Every hall still of this round
+  is made on that hall and light.
+- The skin tongue at each eye's outer corner. Its cause, found by building with one constant changed at a time and
+  looking at unmarked clay looks: the lids' rolls (`LID_OUT`), two bands (the upper roll and the lower rim) that ran
+  across the eye's whole width, over both corners, and met at the outer corner; with `LID_OUT` 0 it was gone. MPFB's
+  eye targets and `LID_DROP` did not make it. What the two mends of follow-up 11 did: (1) the corner's vertices were
+  evened toward the mean of their neighbours three times: no change to the eye, since the rolls' bands pushed the same
+  vertices out again; (2) only skin whose normal faces the aisle was moved: the tongues stayed and the upper lid tore
+  (a dark split over the eye). Both were taken out. Now (`build_king2.py`, `sculpt_face`): after the large-form pass
+  the eye's opening is measured on the mesh by rays from the front (where the eyeball shows between the lids): 0.41 of
+  the eyes' distance d wide, 0.21 to 0.22 d high. The rolls follow the measured upper and lower edges and end before
+  the corners (`LID_REACH`: full to 0.50 of the opening's half width, none from 0.88), so the corners' vertices stay
+  where MPFB's base and its targets put them.
+- The eyes' large form: brow ridge `BROW_OUT` 0.10 to 0.15 d; the eyes less deep `EYE_IN` 0.06 to 0.035 d; the eyeball
+  fuller `EYE_FULL` 0.04 to 0.065 d; the upper lid's edge less far down `LID_DROP` 0.07 to 0.03 d; the lower rim
+  `LID_LOW` 0.9 to 0.5 of the upper roll. MEASURED in the scene by `measure_eyes_12.py` (rays from the face still's
+  camera at a net over each eyeball's disc), `dedd0cb` against now: the part of the disc that shows 0.187 and 0.178
+  (left, right) to 0.341 and 0.291; the opening's height 0.170 d to 0.206 d; its width 0.285 and 0.257 d to 0.431
+  and 0.380 d. The sheet's eyes are gold on gold: their line lies at 0.8995 H, their distance is 0.055 H; the
+  opening's height on the sheet is not measured by code (UNKNOWN).
+- The nose's base: the sheet 0.852 H, before 0.840 H, now 0.8524 H (measured on the mesh by the moustache's step).
+  The lower face between the lower lids and the chin is moved in height as one (`NOSE_BASE_SHEET`, `NOSE_LIFT_GAIN`);
+  the nose keeps its length. The beard's top went from 0.850 to 0.854 H with it (the sheet 0.851).
+- The hands: MPFB's own detail at the hands `DETAIL_HAND` 0.22 to 0.26, at the fingers' last parts (its own nails)
+  `DETAIL_NAIL` 0.55 (before 0.22, as the hand); the knuckles' swell `KNUCKLE` 3.0 mm to 4.5 mm (the other joints a
+  quarter of it). The joints' folds are in the normal and roughness maps only (`bake_king2.py`, `FOLD_W`): at each of
+  the 20 middle and end joints one fold across the finger and a fainter one to each side, 3.2 mm half width, from the
+  joints' places and planes that `build_king2.py` stores (`k2_folds`). The fingers' thickness stays the sheet's
+  0.0146 H. Knuckles, folds and nails are not measured on the sheet (a fist is about 40 pixels there): UNKNOWN.
+- Maps from the sheet: two more generated sheets, one take each of 4 (rows above, `generated/RECIPE.md` 3 and 4): the
+  beard's strands and the blade's steel. Each gives its tone only; the beard's colour stays the sheet's: albedo ridges
+  (99, 100, 139) against the sheet's (99, 100, 139), grooves (57, 56, 86) against (56, 56, 91), all (77, 77, 111)
+  against (76, 77, 116). Gold: metalness mean 0.905, roughness mean 0.357. Takes so far: stones 1 of 4, gold wear 1
+  of 4, beard 1 of 4, steel 1 of 4.
+- Levels of detail (read by code; nothing made): `config/showcase.json` `budgets.rough` gives the rough tier 200,000
+  triangles, 100 draw calls and 256 MB of textures for the whole view; `kit/03-METHOD.md` asks for "lighter copies.
+  The same things at lower triangle counts and smaller maps". King 2 has one copy: 40,170 triangles, three maps and
+  two fire sheets at 2048. Eight kings at that weight are 321,360 triangles, over the rough budget alone. Needed: a
+  lighter copy of about 10,000 triangles or fewer with maps at 1024 or 512 and its normal map baked from the full
+  mesh, and the fire sheets baked on its own second UV set. None is made.
+- The second state (read by code; no work done on it): `world/layout.json` has the solid "Fallen king across the aisle
+  (King 2 in P12), broken open at the waist", centre [0.677, -3.15, -101.137], size [3.5, 0.7, 1.0], turned -155.5
+  degrees, basis ESTIMATED, only in 13a, 13b and P12. `parts/PARTS.json` has `escape.king-lying-broken-across-the-aisle`,
+  "King lying broken across the aisle (a second state of King 2)", state "stand-in", method "mesh", area 9.
+- In the hall of `d39472b` (MEASURED by `measure_hall_11.py` on unmarked stills that stay under `out/work/`), follow-up
+  11 against now: face view, beard box median (30, 13, 9) to (28, 11, 8), its upper quarter (95, 62, 54) to
+  (87, 56, 49), no pixel of blue hue in either (the audit's task 17; the albedo stays the sheet's); the blade
+  (64, 45, 36) to (64, 45, 37); the cap's gold (184, 103, 17), the same. Fire sheets baked again on the new mesh:
+  right 2 peak 14.69, mean 0.0506; right 3 peak 11.15, mean 0.0415.
+- Commands added: `blender --background out/work/k2/king2_build.blend --python pipeline/blender/gallery/kings/king2/measure_eyes_12.py`.
+- Working looks only (not part of the recipe): `K2_SET="NAME=value,..."` sets constants of `build_king2.py` for one
+  run and `K2_BLEND` names the build's file, read by `render_king2.py` too.
