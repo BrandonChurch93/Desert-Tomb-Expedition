@@ -1,9 +1,64 @@
 {
   "project": "Desert Tomb Expedition",
   "what": "Phase 0 engine scaffold: the hashes and measures, gathered by npm run phase0-report",
-  "gatheredAtMountainTime": "Dec 2, 2026, 6:54:39 PM MST",
+  "gatheredAtMountainTime": "Dec 2, 2026, 7:24:47 PM MST",
   "note": "Hashes are of the files in their places under out/work/ on the machine that drew them. A copy attached to a message has content credentials written into it and no longer has these file hashes; its decoded pixels are what to compare.",
   "stills": [
+    {
+      "file": "out/work/stills/Desert Tomb Expedition - Heavy Test Scene - 2720x1530.png",
+      "commandLine": "npm run still -- --view heavy-test.fixed --tier film --size 2720x1530 --name \"Desert Tomb Expedition - Heavy Test Scene - 2720x1530\"",
+      "seed": 1922,
+      "tier": "film",
+      "samples": 16,
+      "view": "heavy-test.fixed",
+      "preset": "heavy-test",
+      "diagnostic": null,
+      "width": 2720,
+      "height": 1530,
+      "bytes": 3611160,
+      "fileSha256": "8d04f37a34fdcde23dd8c07283b992ff446a848da28a5eccf5445ae9e1c68bc7",
+      "pixelsSha256": "16e7f7fa109263ea9dfe73849b6b09aa59b62b833f9cbbcf42523e483a134ca6",
+      "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+      "sameAsWhenDrawn": true,
+      "commit": "d5af8377241de193aaa5f0879c3b19b36c89c0a8",
+      "workingTreeClean": true,
+      "codeHash": "cfab2b7f9620cce22109ac47915549495c548c42f6409f59713d69db2a7bca2d",
+      "drawSeconds": 78.92,
+      "loadSeconds": 2.71,
+      "madeAtMountainTime": "Dec 2, 2026, 7:24:46 PM MST",
+      "machine": {
+        "hostname": "space-sandbox",
+        "platform": "linux",
+        "arch": "x64",
+        "release": "6.1.155",
+        "cpus": 4,
+        "cpuModel": "Intel(R) Xeon(R) Processor @ 2.90GHz",
+        "memGb": 7.8,
+        "node": "v20.20.2"
+      },
+      "browser": {
+        "executablePath": "/home/user/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell",
+        "revision": "1255",
+        "kind": "chromium headless shell",
+        "version": "Google Chrome for Testing 159.0.8154.6",
+        "browserVersion": "159.0.8154.6",
+        "flags": [
+          "--use-angle=swiftshader",
+          "--use-gl=angle",
+          "--enable-unsafe-swiftshader",
+          "--ignore-gpu-blocklist",
+          "--force-color-profile=srgb",
+          "--force-device-scale-factor=1",
+          "--disable-gpu-vsync",
+          "--disable-background-timer-throttling",
+          "--disable-renderer-backgrounding",
+          "--disable-backgrounding-occluded-windows",
+          "--hide-scrollbars",
+          "--mute-audio"
+        ]
+      },
+      "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
     {
       "file": "out/work/stills/heavy-test.fixed.film.1280x720.png",
       "commandLine": "npm run still -- --view heavy-test.fixed --tier film --size 1280x720",
@@ -20,12 +75,12 @@
       "pixelsSha256": "5b23ec398b7fdec8a8b698a62486d6c91e7e7527fe1554e1684033bcb5912e07",
       "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
       "sameAsWhenDrawn": true,
-      "commit": "3be78c3eda7e288dde412edbf7e1b9564ab31559",
+      "commit": "d5af8377241de193aaa5f0879c3b19b36c89c0a8",
       "workingTreeClean": true,
-      "codeHash": "3ead8635e2b9ee176b99e0a6efc905846089a6ac0d2ed76b4165456173091063",
-      "drawSeconds": 35.23,
-      "loadSeconds": 2.45,
-      "madeAtMountainTime": "Dec 2, 2026, 6:54:21 PM MST",
+      "codeHash": "cfab2b7f9620cce22109ac47915549495c548c42f6409f59713d69db2a7bca2d",
+      "drawSeconds": 35.41,
+      "loadSeconds": 2.48,
+      "madeAtMountainTime": "Dec 2, 2026, 7:23:22 PM MST",
       "machine": {
         "hostname": "space-sandbox",
         "platform": "linux",
@@ -75,12 +130,12 @@
       "pixelsSha256": "443f940a75a155418ab4572c20970b2d59db7e7336c595837a4df127ae72d188",
       "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
       "sameAsWhenDrawn": true,
-      "commit": "3be78c3eda7e288dde412edbf7e1b9564ab31559",
+      "commit": "d5af8377241de193aaa5f0879c3b19b36c89c0a8",
       "workingTreeClean": true,
-      "codeHash": "3ead8635e2b9ee176b99e0a6efc905846089a6ac0d2ed76b4165456173091063",
-      "drawSeconds": 10.03,
-      "loadSeconds": 2.4,
-      "madeAtMountainTime": "Dec 2, 2026, 6:53:42 PM MST",
+      "codeHash": "cfab2b7f9620cce22109ac47915549495c548c42f6409f59713d69db2a7bca2d",
+      "drawSeconds": 10.12,
+      "loadSeconds": 2.7,
+      "madeAtMountainTime": "Dec 2, 2026, 7:22:42 PM MST",
       "machine": {
         "hostname": "space-sandbox",
         "platform": "linux",
@@ -130,12 +185,12 @@
       "pixelsSha256": "808f249109eed05f5e27ada08111610d78b1f8ea21a78d7975a721b5567edbf0",
       "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
       "sameAsWhenDrawn": true,
-      "commit": "3be78c3eda7e288dde412edbf7e1b9564ab31559",
+      "commit": "d5af8377241de193aaa5f0879c3b19b36c89c0a8",
       "workingTreeClean": true,
-      "codeHash": "3ead8635e2b9ee176b99e0a6efc905846089a6ac0d2ed76b4165456173091063",
-      "drawSeconds": 2.88,
-      "loadSeconds": 1.29,
-      "madeAtMountainTime": "Dec 2, 2026, 6:53:28 PM MST",
+      "codeHash": "cfab2b7f9620cce22109ac47915549495c548c42f6409f59713d69db2a7bca2d",
+      "drawSeconds": 3.1,
+      "loadSeconds": 1.27,
+      "madeAtMountainTime": "Dec 2, 2026, 7:22:27 PM MST",
       "machine": {
         "hostname": "space-sandbox",
         "platform": "linux",
@@ -178,16 +233,16 @@
     "name": "heavy-test.walk",
     "seed": 1922,
     "commandLine": "npm run determinism",
-    "commit": "3be78c3eda7e288dde412edbf7e1b9564ab31559",
+    "commit": "a9aea0220d54b431b5cbeefcd939ad5c5d853f57",
     "madeTwiceSameFile": true
   },
   "determinism": {
     "project": "Desert Tomb Expedition",
-    "madeAtMountainTime": "Dec 2, 2026, 6:47:56 PM MST",
-    "commit": "3be78c3eda7e288dde412edbf7e1b9564ab31559",
+    "madeAtMountainTime": "Dec 2, 2026, 7:14:58 PM MST",
+    "commit": "a9aea0220d54b431b5cbeefcd939ad5c5d853f57",
     "branch": "agent/scaffold",
     "workingTreeClean": true,
-    "codeHash": "3ead8635e2b9ee176b99e0a6efc905846089a6ac0d2ed76b4165456173091063",
+    "codeHash": "cfab2b7f9620cce22109ac47915549495c548c42f6409f59713d69db2a7bca2d",
     "machine": {
       "hostname": "space-sandbox",
       "platform": "linux",
@@ -235,7 +290,7 @@
         "frames": 278,
         "seed": 1922,
         "preset": "heavy-test",
-        "unitSeconds": 2.04
+        "unitSeconds": 1.95
       },
       "b": {
         "file": "out/work/determinism/take-b.json",
@@ -246,7 +301,7 @@
         "frames": 278,
         "seed": 1922,
         "preset": "heavy-test",
-        "unitSeconds": 1.81
+        "unitSeconds": 1.99
       },
       "sameFile": true,
       "takeSha256": "6556e9d10f9b4b3cfa144fc0607f403dc69c51df94cd2382c3db4daa6044b759",
@@ -519,11 +574,11 @@
   },
   "budget": {
     "project": "Desert Tomb Expedition",
-    "madeAtMountainTime": "Dec 2, 2026, 6:53:09 PM MST",
-    "commit": "3be78c3eda7e288dde412edbf7e1b9564ab31559",
+    "madeAtMountainTime": "Dec 2, 2026, 7:22:21 PM MST",
+    "commit": "d5af8377241de193aaa5f0879c3b19b36c89c0a8",
     "branch": "agent/scaffold",
     "workingTreeClean": true,
-    "codeHash": "3ead8635e2b9ee176b99e0a6efc905846089a6ac0d2ed76b4165456173091063",
+    "codeHash": "cfab2b7f9620cce22109ac47915549495c548c42f6409f59713d69db2a7bca2d",
     "machine": {
       "hostname": "space-sandbox",
       "platform": "linux",
@@ -539,7 +594,7 @@
     "view": "heavy-test.fixed",
     "seed": 1922,
     "preset": "heavy-test",
-    "finished": false,
+    "finished": true,
     "drawing": {
       "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
       "browser": "Google Chrome for Testing 159.0.8154.6",
@@ -562,10 +617,13 @@
           "pixels": 921600,
           "measured": true,
           "how": "MEASURED",
-          "secondsPerFrame": 1,
-          "firstFrameSeconds": 2.89,
-          "loadSeconds": 1.45,
+          "secondsPerFrame": 0.94,
+          "firstFrameSeconds": 3.04,
+          "loadSeconds": 1.29,
           "samples": 1,
+          "drawCallsWholeFrame": 512,
+          "drawCallsASample": 183,
+          "trianglesASample": 37820,
           "samePixelsBothDraws": true,
           "pixelsSha256": "808f249109eed05f5e27ada08111610d78b1f8ea21a78d7975a721b5567edbf0",
           "what": "the second of two draws of the view on one load (the first also compiles shaders); it includes reading the pixels back and hashing them in the page"
@@ -576,10 +634,13 @@
           "pixels": 4161600,
           "measured": true,
           "how": "MEASURED",
-          "secondsPerFrame": 2.94,
-          "firstFrameSeconds": 5.11,
-          "loadSeconds": 1.17,
+          "secondsPerFrame": 3.15,
+          "firstFrameSeconds": 5.5,
+          "loadSeconds": 1.38,
           "samples": 1,
+          "drawCallsWholeFrame": 512,
+          "drawCallsASample": 183,
+          "trianglesASample": 37820,
           "samePixelsBothDraws": true,
           "pixelsSha256": "91885a097bd6fdd3c11868ff5eef6b01f7d499d1e41dc0bd2be1935298f9d78d",
           "what": "the second of two draws of the view on one load (the first also compiles shaders); it includes reading the pixels back and hashing them in the page"
@@ -590,10 +651,13 @@
           "pixels": 8294400,
           "measured": true,
           "how": "MEASURED",
-          "secondsPerFrame": 5.65,
-          "firstFrameSeconds": 7.84,
-          "loadSeconds": 1.29,
+          "secondsPerFrame": 5.74,
+          "firstFrameSeconds": 8.26,
+          "loadSeconds": 1.41,
           "samples": 1,
+          "drawCallsWholeFrame": 512,
+          "drawCallsASample": 183,
+          "trianglesASample": 37820,
           "samePixelsBothDraws": true,
           "pixelsSha256": "fd588b8813de39cd274bd790eb991639bb4ab1aeab04d53974a5dee916ba4d99",
           "what": "the second of two draws of the view on one load (the first also compiles shaders); it includes reading the pixels back and hashing them in the page"
@@ -606,10 +670,13 @@
           "pixels": 921600,
           "measured": true,
           "how": "MEASURED",
-          "secondsPerFrame": 5.87,
-          "firstFrameSeconds": 10.35,
-          "loadSeconds": 2.58,
+          "secondsPerFrame": 5.82,
+          "firstFrameSeconds": 10.23,
+          "loadSeconds": 2.7,
           "samples": 4,
+          "drawCallsWholeFrame": 1774,
+          "drawCallsASample": 183,
+          "trianglesASample": 470060,
           "samePixelsBothDraws": true,
           "pixelsSha256": "443f940a75a155418ab4572c20970b2d59db7e7336c595837a4df127ae72d188",
           "what": "the second of two draws of the view on one load (the first also compiles shaders); it includes reading the pixels back and hashing them in the page"
@@ -620,10 +687,13 @@
           "pixels": 4161600,
           "measured": true,
           "how": "MEASURED",
-          "secondsPerFrame": 15.76,
-          "firstFrameSeconds": 19.76,
-          "loadSeconds": 2.61,
+          "secondsPerFrame": 15.97,
+          "firstFrameSeconds": 20.35,
+          "loadSeconds": 2.88,
           "samples": 4,
+          "drawCallsWholeFrame": 1774,
+          "drawCallsASample": 183,
+          "trianglesASample": 470060,
           "samePixelsBothDraws": true,
           "pixelsSha256": "8c0a507ea4d843dd8f5a812c279342518cc7b64fb15494cb6182f234b2197476",
           "what": "the second of two draws of the view on one load (the first also compiles shaders); it includes reading the pixels back and hashing them in the page"
@@ -634,10 +704,13 @@
           "pixels": 8294400,
           "measured": true,
           "how": "MEASURED",
-          "secondsPerFrame": 27.49,
-          "firstFrameSeconds": 31.7,
-          "loadSeconds": 2.65,
+          "secondsPerFrame": 27.93,
+          "firstFrameSeconds": 32.09,
+          "loadSeconds": 2.69,
           "samples": 4,
+          "drawCallsWholeFrame": 1774,
+          "drawCallsASample": 183,
+          "trianglesASample": 470060,
           "samePixelsBothDraws": true,
           "pixelsSha256": "e20816882f19ae8cefa3ffab7799cf0b00c2906948ab632f0e432d2f918025b8",
           "what": "the second of two draws of the view on one load (the first also compiles shaders); it includes reading the pixels back and hashing them in the page"
@@ -650,10 +723,13 @@
           "pixels": 921600,
           "measured": true,
           "how": "MEASURED",
-          "secondsPerFrame": 30.42,
-          "firstFrameSeconds": 35.31,
-          "loadSeconds": 2.4,
+          "secondsPerFrame": 30.77,
+          "firstFrameSeconds": 35.42,
+          "loadSeconds": 2.52,
           "samples": 16,
+          "drawCallsWholeFrame": 5324,
+          "drawCallsASample": 183,
+          "trianglesASample": 470060,
           "samePixelsBothDraws": true,
           "pixelsSha256": "5b23ec398b7fdec8a8b698a62486d6c91e7e7527fe1554e1684033bcb5912e07",
           "what": "the second of two draws of the view on one load (the first also compiles shaders); it includes reading the pixels back and hashing them in the page"
@@ -664,12 +740,32 @@
           "pixels": 4161600,
           "measured": true,
           "how": "MEASURED",
-          "secondsPerFrame": 77.5,
-          "firstFrameSeconds": 77.5,
-          "loadSeconds": 2.5,
+          "secondsPerFrame": 77.83,
+          "firstFrameSeconds": 77.83,
+          "loadSeconds": 2.79,
           "samples": 16,
+          "drawCallsWholeFrame": 5324,
+          "drawCallsASample": 183,
+          "trianglesASample": 470060,
           "samePixelsBothDraws": null,
           "pixelsSha256": "16e7f7fa109263ea9dfe73849b6b09aa59b62b833f9cbbcf42523e483a134ca6",
+          "what": "one draw of the view on a fresh load (a long frame is drawn once; it includes compiling shaders, reading the pixels back and hashing them in the page)"
+        },
+        "final 3840x2160": {
+          "tier": "film",
+          "size": "3840x2160",
+          "pixels": 8294400,
+          "measured": true,
+          "how": "MEASURED",
+          "secondsPerFrame": 129.38,
+          "firstFrameSeconds": 129.38,
+          "loadSeconds": 2.55,
+          "samples": 16,
+          "drawCallsWholeFrame": 5324,
+          "drawCallsASample": 183,
+          "trianglesASample": 470060,
+          "samePixelsBothDraws": null,
+          "pixelsSha256": "a85639541c4959cd4f2b5aa97de80097a97b737511331c09d2d46fdb7cba1d29",
           "what": "one draw of the view on a fresh load (a long frame is drawn once; it includes compiling shaders, reading the pixels back and hashing them in the page)"
         }
       }
@@ -680,35 +776,39 @@
       "byUnit": [
         {
           "unit": "rough.1280x720",
-          "loadSeconds": 1.45
-        },
-        {
-          "unit": "rough.2720x1530",
-          "loadSeconds": 1.17
-        },
-        {
-          "unit": "rough.3840x2160",
           "loadSeconds": 1.29
         },
         {
+          "unit": "rough.2720x1530",
+          "loadSeconds": 1.38
+        },
+        {
+          "unit": "rough.3840x2160",
+          "loadSeconds": 1.41
+        },
+        {
           "unit": "preview.1280x720",
-          "loadSeconds": 2.58
+          "loadSeconds": 2.7
         },
         {
           "unit": "preview.2720x1530",
-          "loadSeconds": 2.61
+          "loadSeconds": 2.88
         },
         {
           "unit": "preview.3840x2160",
-          "loadSeconds": 2.65
+          "loadSeconds": 2.69
         },
         {
           "unit": "film.1280x720",
-          "loadSeconds": 2.4
+          "loadSeconds": 2.52
         },
         {
           "unit": "film.2720x1530",
-          "loadSeconds": 2.5
+          "loadSeconds": 2.79
+        },
+        {
+          "unit": "film.3840x2160",
+          "loadSeconds": 2.55
         }
       ]
     },
@@ -718,13 +818,23 @@
         "what": "the whole film at the preview tier at formats.preview",
         "frames": 5400,
         "framesFrom": "film.maxSeconds (180) x film.fps (30)",
-        "secondsPerFrame": 5.87,
-        "hoursOneProcess": 8.81,
-        "hoursIfProcessesScaled": 4.4,
+        "secondsPerFrame": 5.82,
+        "hoursOneProcess": 8.73,
+        "hoursIfProcessesScaled": 4.37,
         "processesNote": "work.renderProcessesPerMachine is 2. Whether 2 processes on this machine halve the time is UNKNOWN: software drawing already uses the processors, and it was not measured here.",
         "caution": "The frame time is the heavy test scene from its one fixed view with all sixteen fires lit. The real film is other scenes; this is a planning number, not a promise."
       },
-      "finalRender": null
+      "finalRender": {
+        "how": "WORKED OUT from a MEASURED frame time",
+        "what": "the final render at the film tier at 3840x2160",
+        "frames": 5400,
+        "framesFrom": "film.maxSeconds (180) x film.fps (30)",
+        "secondsPerFrame": 129.38,
+        "hoursOneProcess": 194.07,
+        "hoursIfProcessesScaled": 97.04,
+        "processesNote": "work.renderProcessesPerMachine is 2. Whether 2 processes on this machine halve the time is UNKNOWN: software drawing already uses the processors, and it was not measured here.",
+        "caution": "The frame time is the heavy test scene from its one fixed view with all sixteen fires lit. The real film is other scenes; this is a planning number, not a promise."
+      }
     },
     "sceneStats": {
       "triangles": 40380,
@@ -733,15 +843,31 @@
       "lights": 16,
       "specks": 3000,
       "sparks": 192
+    },
+    "roughBudgets": {
+      "from": "budgets.rough",
+      "limits": {
+        "triangles": 200000,
+        "drawCalls": 100,
+        "textureMb": 256,
+        "note": "STATED starting numbers for a Quest 3 browser, not measured; the Quest stage owns the real ones"
+      },
+      "measuredAtRough": {
+        "drawCallsASample": 183,
+        "drawCallsWholeFrame": 512,
+        "trianglesASample": 37820,
+        "textureMb": 73.3
+      },
+      "note": "The heavy test scene is not the world and nothing in it ships; these say how it sits against the live limits of the rough tier."
     }
   },
   "caps": {
     "project": "Desert Tomb Expedition",
-    "madeAtMountainTime": "Dec 2, 2026, 6:07:54 PM MST",
-    "commit": "4f4c22fe16571fb0e5537eb9a78ec8b9a0434cbd",
+    "madeAtMountainTime": "Dec 2, 2026, 7:01:24 PM MST",
+    "commit": "a9aea0220d54b431b5cbeefcd939ad5c5d853f57",
     "branch": "agent/scaffold",
-    "workingTreeClean": false,
-    "codeHash": "70e45d1effa4b440833e4d844a8b763a015537a17322d9cfa3626f80107a93e2",
+    "workingTreeClean": true,
+    "codeHash": "cfab2b7f9620cce22109ac47915549495c548c42f6409f59713d69db2a7bca2d",
     "machine": {
       "hostname": "space-sandbox",
       "platform": "linux",
