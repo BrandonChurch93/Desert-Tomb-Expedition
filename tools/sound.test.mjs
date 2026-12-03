@@ -333,4 +333,21 @@ describe('sound.mjs CLI helpers', () => {
     expect(plan.totalCalls).toBe(76);
     expect(plan.totalPlannedCredits).toBe(1979);
   });
+
+  it('validates outbound text and refuses empty, undefined, or null strings (manager item 3)', async () => {
+    const { validateOutboundText, buildRemakePlan, buildBracketTestPlan } = await import('./lib/sound-ops.mjs');
+    expect(validateOutboundText('dry desert sand blowing')).toBe('dry desert sand blowing');
+    expect(() => validateOutboundText('')).toThrow();
+    expect(() => validateOutboundText('   ')).toThrow();
+    expect(() => validateOutboundText('undefined ...')).toThrow();
+    expect(() => validateOutboundText('null sound')).toThrow();
+
+    const bt = buildBracketTestPlan(ROOT);
+    expect(bt).toHaveLength(3);
+    for (const c of bt) expect(c.text).toMatch(/^\[.+\]\s+\.\.\.$/);
+
+    const rm = buildRemakePlan(ROOT);
+    expect(rm.calls.length).toBe(13);
+    expect(rm.totalPlanned).toBeLessThanOrEqual(417);
+  });
 });

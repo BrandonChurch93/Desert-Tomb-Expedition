@@ -22,6 +22,12 @@ import {
   checkCallBudget,
   checkPrivateSoundRepo,
 } from './lib/sound-checks.mjs';
+import {
+  validateOutboundText,
+  applyFreeFixToWav,
+  buildRemakePlan,
+  buildBracketTestPlan,
+} from './lib/sound-ops.mjs';
 
 export function parseArgs(argv) {
   const args = {
@@ -37,6 +43,9 @@ export function parseArgs(argv) {
     noPush: false,
     json: false,
     help: false,
+    remake: false,
+    bracketTest: false,
+    cues: null,
   };
 
   for (let i = 0; i < argv.length; i++) {
@@ -49,8 +58,16 @@ export function parseArgs(argv) {
     } else if (a === '--check') {
       args.mode = 'check';
       args.checkFile = argv[++i];
+    } else if (a === '--fix') {
+      args.mode = 'fix';
     } else if (a === '--execute') {
       args.mode = 'execute';
+    } else if (a === '--remake') {
+      args.remake = true;
+    } else if (a === '--bracket-test') {
+      args.bracketTest = true;
+    } else if (a === '--cues') {
+      args.cues = (argv[++i] || '').split(',').map((s) => s.trim()).filter(Boolean);
     } else if (a === '--type') {
       args.type = argv[++i];
     } else if (a === '--seconds') {
@@ -432,6 +449,7 @@ async function executeRow1({ root = ROOT, maxCalls = Infinity, credHandle = '', 
       let url;
       let body;
       if (call.kind === 'sfx') {
+        validateOutboundText(call.prompt);
         url = `https://api.elevenlabs.io/v1/sound-generation?output_format=${encodeURIComponent(fmt)}`;
         body = {
           text: call.prompt,
@@ -441,6 +459,7 @@ async function executeRow1({ root = ROOT, maxCalls = Infinity, credHandle = '', 
           ...(call.loop ? { loop: true } : {}),
         };
       } else {
+        validateOutboundText(call.text);
         if (!voiceId) voiceId = fetchFirstVoiceId(credHandle);
         url = `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=${encodeURIComponent(fmt)}`;
         body = {
@@ -641,19 +660,184 @@ function formatCheck(res) {
   return lines.join('\n');
 }
 
+export async function executeRemakes({ root = ROOT, cueIds = null, credHandle = '', noPush = false } = {}) {
+  if (!credHandle) {
+    throw new Error('No ElevenLabs credential handle supplied. Pass --cred-handle <handle> or set ELEVENLABS_CRED_HANDLE.');
+  }
+  const config = JSON.parse(readFileSync(join(root, 'config/showcase.json'), 'utf8'));
+  const elevenlabs = config.elevenlabs;
+  const plan = buildRemakePlan(root, cueIds);
+  const ledgerPath = join(root, elevenlabs.ledger);
+  const privateRepoDir = join(root, 'audio/private');
+  const sourceDir = join(privateRepoDir, 'sfx/source');
+  const shipDir = join(privateRepoDir, 'sfx/ship');
+  const tmpDir = join(root, 'out/work/sound-tmp');
+  mkdirSync(sourceDir, { recursive: true });
+  mkdirSync(shipDir, { recursive: true });
+  mkdirSync(tmpDir, { recursive: true });
+
+  const results = [];
+  for (const call of plan.calls) {
+    validateOutboundText(call.text);
+    const repoState = checkPrivateSoundRepo(privateRepoDir);
+    if (!repoState.ok) throw new Error(`Private sound repo guard failed before ${call.cueId}: ${repoState.reason}`);
+
+    const ledgerBefore = readLedger(ledgerPath);
+    if (ledgerBefore.spent + call.plannedCredits > plan.limit) {
+      throw new Error(`Budget guard: ${call.cueId} (${call.plannedCredits} cr) would push spent ${ledgerBefore.spent} over Row 1 limit ${plan.limit}`);
+    }
+
+    const timeMt = nowMountainTime();
+    appendLedgerRow(ledgerPath, {
+      time_mt: timeMt,
+      cue_id: call.cueId,
+      file_num: call.file,
+      model: call.model,
+      seconds: call.seconds,
+      loop: call.loop ? 'true' : 'false',
+      planned_credits: call.plannedCredits,
+      charged_credits: '',
+      running_total: '',
+      note: `${call.step} (in_flight)`,
+    });
+
+    const rawOut = join(tmpDir, `${call.cueId}.${call.file}.${call.model}.raw`);
+    const hdrOut = join(tmpDir, `${call.cueId}.${call.file}.${call.model}.hdr`);
+    let chosenFormat = elevenlabs.soundFormats[0];
+    let httpRes = null;
+    for (const fmt of elevenlabs.soundFormats) {
+      chosenFormat = fmt;
+      const url = `https://api.elevenlabs.io/v1/sound-generation?output_format=${encodeURIComponent(fmt)}`;
+      const body = {
+        text: call.text,
+        duration_seconds: call.seconds,
+        prompt_influence: elevenlabs.promptInfluence,
+        model_id: call.model,
+        ...(call.loop ? { loop: true } : {}),
+      };
+      httpRes = credCurlPostBinary(credHandle, url, body, rawOut, hdrOut);
+      if (httpRes.status >= 200 && httpRes.status < 300) break;
+      if (httpRes.status !== 400 && httpRes.status !== 403) break;
+    }
+
+    const headerCost = httpRes.headers['character-cost'];
+    const charged = headerCost !== undefined && Number.isFinite(Number(headerCost)) ? Number(headerCost) : call.plannedCredits;
+    const newTotal = ledgerBefore.spent + charged;
+    const okHttp = httpRes.status >= 200 && httpRes.status < 300;
+    updateLastLedgerRow(ledgerPath, {
+      time_mt: timeMt,
+      cue_id: call.cueId,
+      file_num: call.file,
+      model: call.model,
+      seconds: call.seconds,
+      loop: call.loop ? 'true' : 'false',
+      planned_credits: call.plannedCredits,
+      charged_credits: charged,
+      running_total: newTotal,
+      note: okHttp ? call.step : `FAILED HTTP ${httpRes.status} (${call.step})`,
+    });
+    if (!okHttp) throw new Error(`ElevenLabs remake failed for ${call.cueId}: HTTP ${httpRes.status}`);
+
+    const rawBytes = readFileSync(rawOut);
+    const sr = Number(chosenFormat.split('_')[1]) || 48000;
+    const expectedMono = sr * 2 * call.seconds;
+    const expectedStereo = sr * 4 * call.seconds;
+    const channels = Math.abs(rawBytes.length - expectedStereo) < Math.abs(rawBytes.length - expectedMono) ? 2 : 1;
+    const wavBuf = wrapPcmToWav(rawBytes, sr, channels);
+    const savedSource = join(sourceDir, `${call.cueId}.${call.file}.${call.model}.wav`);
+    writeFileSync(savedSource, wavBuf);
+
+    const shipWav = join(shipDir, `${call.cueId}.1.wav`);
+    const fixRes = applyFreeFixToWav(
+      savedSource,
+      shipWav,
+      { type: call.loop ? 'loop' : 'shot', seconds: call.seconds },
+      elevenlabs.checks,
+      config.mix.truePeakMaxDb
+    );
+
+    const recPath = join(root, 'audio/records', `${call.cueId}.md`);
+    const appendLines = [
+      '',
+      `## Remake take 2 (${timeMt} MT, blind-eval remake)`,
+      `- model: \`${call.model}\``,
+      `- prompt: ${call.text}`,
+      `- charged_credits: ${charged} (running_total: ${newTotal})`,
+      `- source_file: \`sfx/source/${call.cueId}.${call.file}.${call.model}.wav\``,
+      `- ship_file: \`sfx/ship/${call.cueId}.1.wav\``,
+      `- free_fixes: ${fixRes.actions.length ? fixRes.actions.join('; ') : 'none'}`,
+      `- machine_check_ok: ${fixRes.ok} (dur=${fixRes.check.durationSeconds}s, peak=${fixRes.check.peakDb} dBFS, failures=${JSON.stringify(fixRes.check.failures)})`,
+      '',
+    ].join('\n');
+    writeFileSync(recPath, (existsSync(recPath) ? readFileSync(recPath, 'utf8') : '') + appendLines, 'utf8');
+
+    if (!noPush) {
+      execFileSync('git', ['add', savedSource, shipWav], { cwd: privateRepoDir, stdio: 'pipe' });
+      execFileSync('git', ['commit', '-m', `Row 1 remake: ${call.cueId} take 2`, '-m', 'Co-authored-by: Perplexity <noreply@perplexity.ai>'], { cwd: privateRepoDir, stdio: 'pipe' });
+      execFileSync('git', ['push', 'origin', 'HEAD'], { cwd: privateRepoDir, stdio: 'pipe' });
+    }
+    results.push({ cueId: call.cueId, charged, newTotal, ok: fixRes.ok, actions: fixRes.actions, peakDb: fixRes.check.peakDb });
+  }
+  return { ok: results.every((r) => r.ok), count: results.length, results };
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.help || !args.mode) {
     console.log(
       [
         'Usage:',
-        '  node tools/sound.mjs --dry-run [--row <1..7>] [--json]',
+        '  node tools/sound.mjs --dry-run [--row <1..7>] [--remake] [--bracket-test] [--cues ID1,ID2] [--json]',
         '  node tools/sound.mjs --plan row1 [--json]',
         '  node tools/sound.mjs --check <wav/mp3> [--type shot|loop] [--seconds <n>] [--sample-rate <hz>] [--json]',
+        '  node tools/sound.mjs --fix [--cues ID1,ID2]',
         '  node tools/sound.mjs --execute --row 1 [--max-calls <n>] [--cred-handle <handle>] [--no-push]',
+        '  node tools/sound.mjs --execute --remake [--cues ID1,ID2] [--cred-handle <handle>] [--no-push]',
       ].join('\n')
     );
     process.exit(args.help ? 0 : 1);
+  }
+
+  if (args.mode === 'dry-run' && args.remake) {
+    const plan = buildRemakePlan(ROOT, args.cues);
+    console.log(`Dry-run remake plan (${plan.calls.length} calls, ${plan.totalPlanned} cr, limit ${plan.limit}):`);
+    for (const c of plan.calls) {
+      console.log(`  - ${c.cueId} (${c.seconds}s, ${c.loop ? 'loop' : 'shot'}, ${c.plannedCredits} cr): "${c.text}"`);
+    }
+    process.exit(0);
+  }
+
+  if (args.mode === 'dry-run' && args.bracketTest) {
+    const plan = buildBracketTestPlan(ROOT);
+    console.log(`Dry-run amended bracket test (${plan.length} calls):`);
+    for (const c of plan) {
+      console.log(`  - ${c.cueId} (${c.model}): "${c.text}"`);
+    }
+    process.exit(0);
+  }
+
+  if (args.mode === 'fix') {
+    const config = JSON.parse(readFileSync(join(ROOT, 'config/showcase.json'), 'utf8'));
+    const cues = JSON.parse(readFileSync(join(ROOT, 'sound/cues.json'), 'utf8')).cues;
+    const byId = Object.fromEntries(cues.map((c) => [c.id, c]));
+    const ids = args.cues || config.elevenlabs.soundTest.cues;
+    const shipDir = join(ROOT, 'audio/private/sfx/ship');
+    let allOk = true;
+    for (const id of ids) {
+      const c = byId[id];
+      const wav = join(shipDir, `${id}.1.wav`);
+      if (!existsSync(wav)) continue;
+      const res = applyFreeFixToWav(
+        wav,
+        wav,
+        { type: c.kind === 'loop' ? 'loop' : 'shot', seconds: c.seconds },
+        config.elevenlabs.checks,
+        config.mix.truePeakMaxDb
+      );
+      if (!res.ok) allOk = false;
+      console.log(`${id}: ok=${res.ok} peak=${res.check.peakDb}dB actions=${res.actions.join('; ') || 'none'}`);
+    }
+    process.exit(allOk ? 0 : 1);
   }
 
   if (args.mode === 'dry-run') {
@@ -681,6 +865,17 @@ async function main() {
     });
     console.log(args.json ? JSON.stringify(res, null, 2) : formatCheck(res));
     process.exit(res.ok ? 0 : 1);
+  }
+
+  if (args.mode === 'execute' && args.remake) {
+    const res = await executeRemakes({
+      root: ROOT,
+      cueIds: args.cues,
+      credHandle: args.credHandle,
+      noPush: args.noPush,
+    });
+    console.log(JSON.stringify(res, null, 2));
+    process.exit(res.ok ? 0 : 2);
   }
 
   if (args.mode === 'execute') {
