@@ -1,7 +1,10 @@
 import { defineConfig } from 'vite';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 // @ts-ignore plain node module
 import { codeHash, sha256 } from './tools/lib/record.mjs';
+import { validateConfig, failureMessage } from './src/core/config-rules.mjs';
+import { pickConfig } from './src/core/config-pick.mjs';
 
 const lock = JSON.parse(readFileSync(new URL('./package-lock.json', import.meta.url), 'utf8'));
 const v = (name: string) => lock.packages?.[`node_modules/${name}`]?.version ?? 'UNKNOWN';
@@ -12,9 +15,41 @@ const build = {
 };
 const versions = { '@iwsdk/core': v('@iwsdk/core'), three: `super-three ${v('three')}`, vite: v('vite'), typescript: v('typescript') };
 
+// The page's copy of the config (src/core/config.ts imports it as 'virtual:dte-page-config').
+// The whole of config/showcase.json is read here, from disk, and checked; the page is handed only the keys listed in
+// src/core/config-pick.mjs. Nothing else of the file reaches dist/ (npm run dist-check reads dist/ and says so).
+const PAGE_CONFIG = 'virtual:dte-page-config';
+function pageConfig() {
+  const file = fileURLToPath(new URL('./config/showcase.json', import.meta.url));
+  return {
+    name: 'dte-page-config',
+    resolveId(id: string) { return id === PAGE_CONFIG ? '\0' + PAGE_CONFIG : null; },
+    load(this: any, id: string) {
+      if (id !== '\0' + PAGE_CONFIG) return null;
+      this.addWatchFile(file);
+      const whole = JSON.parse(readFileSync(file, 'utf8'));
+      const report = validateConfig(whole, {});
+      for (const n of [...report.warnings.map((w) => w.message), ...report.notes]) console.info('[config] ' + n);
+      if (!report.ok) throw new Error(failureMessage(report));
+      return `export default ${JSON.stringify(pickConfig(whole))};`;
+    },
+    // npm run dev: a change of the file makes the picked copy anew and loads the page again.
+    configureServer(server: any) {
+      server.watcher.add(file);
+      server.watcher.on('change', (changed: string) => {
+        if (changed !== file) return;
+        const mod = server.moduleGraph.getModuleById('\0' + PAGE_CONFIG);
+        if (mod) server.moduleGraph.invalidateModule(mod);
+        server.ws.send({ type: 'full-reload' });
+      });
+    },
+  };
+}
+
 // Static site, relative paths, no page framework (kit/05-ARCHITECTURE.md, Hosting and the live address).
 export default defineConfig({
   base: './',
+  plugins: [pageConfig()],
   define: { __DTE_BUILD__: JSON.stringify(build), __DTE_VERSIONS__: JSON.stringify(versions) },
   build: {
     outDir: 'dist',

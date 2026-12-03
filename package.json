@@ -12,6 +12,7 @@
     "world": "node tools/world.mjs",
     "dev": "vite",
     "build": "node tools/build.mjs",
+    "dist-check": "node tools/dist-check.mjs",
     "caps": "node tools/caps.mjs",
     "still": "node tools/still.mjs",
     "budget": "node tools/budget.mjs",
