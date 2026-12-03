@@ -17,7 +17,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (1) First in the next turn: one Session log line with the minute the forty-ninth status went out; then the fourth landing (step 3), the working copy anew, and the tenth helper's brief.
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (3) The fourth landing is owed: the 74 changed files of `agent/gallery-landing` at `bf4c083` (task 16: architecture `9e88367`, Kings 1, 2, 3, 6, 7, the tuned `config/look.json`), as `land3.sh` does it; the lead's look is made.
-  - (4) Reports read against their commits: the bay's (twenty-six, newest `ab79c1e`, `ae2f89d`), the audit's (`bf4c083`), the walk helper's (`bef5f74`, `bbfeb1b`), the kings' (sixty-one, newest `61cc3a7`, `dedd0cb`, `df849c4`, `d2d699d`), the architecture's (sixteen, newest `0eeed2d`), the headset's (thirteen, newest `dc7ac20`).
+  - (4) Reports read against their commits: the bay's (twenty-six, newest `ab79c1e`, `ae2f89d`), the audit's (`bf4c083`), the walk helper's (`bef5f74`, `bbfeb1b`), the kings' (sixty-one, newest `61cc3a7`, `dedd0cb`, `df849c4`, `d2d699d`), the architecture's (sixteen, newest `0eeed2d`), the headset's (fourteen, newest `ec7da63`).
   - (5) The walk helper's ten open points: ruled on by the lead, or mailed to the manager where a rule of addendum 006 is the manager's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Whether the steps before the cards of 12:48, 1:00, 1:17, 1:29, 6:41 and 9:37 AM MT ran before their cuts or after: looked up in the chat's own record.
@@ -25,7 +25,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (14) MPFB figures, 60 minutes each: King 7 (round 12) to about 12:57 PM MT; King 2 (follow-up 12), King 6 (follow-up 11) to about 1:30; King 3 (follow-up 10) to about 1:35; next kings 4, 5, 8, mask `T-F`.
   - (16) The gallery's architecture: follow-up 9 to about 1:30 PM MT, from `0eeed2d`: the bake by regions, the capitals' and bases' paint, the floor's fall and drifts, the plinths' stone, King 3's soles, a bake script for every king.
   - (17) Kept, not yet shown to Brandon: the architecture's looks (`9e88367`, `0eeed2d`), the bay's flame close, King 2's face and world (`dedd0cb`), King 6's (`df849c4`), King 3's closes and feet, King 7's close and feet, the audit's closes.
-  - (18) The headset: follow-up 9 to about 12:45 PM MT: the still blades mended, the missing runs, the list for `main`; rows 1 and 2 of its list of lacks wait for the lead's ruling; emulator runs before Phase 4.
+  - (18) The headset: report on follow-up 9 kept (`ec7da63`: blades mended; list for `main` unread); follow-up 10 to about 1:40 PM MT: the missing runs; rulings owed: rows 1 and 2 of its lacks, the escape's sand.
   - (19) Stills kept, unopened: the audit's closes of Kings 1, 2, 6, 7 (tasks 15, 16), the architecture's test and feet renders, the kings' clays, maps and newest world stills, the specks' four closes, older ones.
   - (21) The one light: task 16 tuned `config/look.json` (`bf4c083`): beams' undersides 16.2 to 8.5 against `LOOK`'s 3.4, median lightness (the audit's measure); the rest is the architecture's bake by regions; blue beside the fire: the audit's task 17.
   - (22) The still tool rebuilds `dist/` only when `src/` changes (MEASURED by two builders): mended in task 10; until then every builder builds fresh before each still; whether earlier stills of the hall were stale: UNKNOWN.
@@ -844,7 +844,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/king6_mpfb_figure_builder` (own machine; started 5:28 AM MT): King 6 of `T-E` at left 2, MPFB route; branch `agent/king6-mpfb` at `5fa3ee5` (report on follow-up 10 at `df849c4`), never merged into `main`; follow-up 11 running; limit about 1:30 PM MT.
 - `/root/king3_mpfb_figure_builder` (own machine; started 5:28 AM MT): King 3 of `T-D` at left 3, MPFB route; branch `agent/king3-mpfb` at `d2d699d` (report on follow-up 9 at `d2d699d`), never merged into `main`; follow-up 10 running; limit about 1:35 PM MT.
 - `/root/gallery_architecture_builder` (own machine; started 5:55 AM MT): the hall's architecture of `gallery`; branch `agent/gallery-architecture` at `f1edcea` (the take `0eeed2d`, report 15, 12:25 PM MT), never merged into `main`; follow-up 9 running; limit about 1:30 PM MT.
-- `/root/headset_session_builder` (own machine; started 6:20 AM MT): session inputs of the tick, emulator `iwer` 2.9.2; branch `agent/headset-session` at `ec7da63` (`8f67d47` is on `main` as `b0f2e2e`); follow-up 9 running; limit about 12:45 PM MT.
+- `/root/headset_session_builder` (own machine; started 6:20 AM MT): session inputs of the tick, emulator `iwer` 2.9.2; branch `agent/headset-session` at `ec7da63` (`8f67d47` is on `main` as `b0f2e2e`); follow-up 10 running; limit about 1:40 PM MT.
 
 ## Rounds
 
@@ -1496,6 +1496,9 @@ none
   - 12:36 PM MT: King 6's mail of 12:34 PM MT kept: `5fa3ee5` holds the stones' albedo at the sheet's medians (his measure); named to the audit for its join, with the three sentences.
   - 12:36 PM MT: the fourth landing waits for the next turn: six reports and a compaction's reading fell into this one, and the status was due at 12:23 PM MT; the lead's look at `bf4c083` is made.
   - 12:36 PM MT: the forty-ninth status made with the audit's look at `bf4c083`, the bay's look at `ab79c1e` and King 1's close at `ae2f89d`; the clock ticked; one mail to the manager this turn.
+  - 12:37 PM MT: the headset's report on follow-up 9 (12:36 PM MT, at the tick), `ec7da63` by fetch: blades mended with a test, draw record 60 of 60 (its measure); nine files kept, two sha256 equal.
+  - 12:37 PM MT: follow-up 10 sent to the headset before the status: the missing emulator runs each alone, the escape's sand by measure only; its list for `main` and three rulings wait for the lead's next turn.
+  - 12:37 PM MT: the text of record filled again after the mend and pushed; the status's Links name the mend's commit.
 
 ## From planning (Dec 1, 2026)
 
