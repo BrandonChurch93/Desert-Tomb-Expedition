@@ -12,7 +12,10 @@ import {
   MESSAGE_VISUAL_STYLE,
   PRIMARY_TOOL_IDS,
   createFloatingWordSprite,
+  DROPPED_THING_REACH,
+  DROPPED_WORDS_ABOVE_M,
   createToolSystemState,
+  droppedWordsHeightM,
   dropTool,
   evaluateDoorSealGate,
   holsterTool,
@@ -22,6 +25,7 @@ import {
   placeTorchInHolder,
   stepToolSystem,
 } from './tools';
+import { FAR_WORDS_FADE_SECONDS, FAR_WORDS_HOLD_SECONDS } from '../walk/state-table';
 
 const showcaseConfig = JSON.parse(
   readFileSync(new URL('../../config/showcase.json', import.meta.url), 'utf8'),
@@ -84,6 +88,13 @@ describe('src/hands/tools.ts', () => {
     expect(far).toHaveLength(1);
     expect(far[0].kind).toBe('dropped_far_once');
     expect(far[0].atReadingDistance).toBe(true);
+    expect(far[0].opacity).toBe(1);
+    // They stand whole (FAR_WORDS_HOLD_SECONDS), fade (FAR_WORDS_FADE_SECONDS) and are gone; they do not come again.
+    expect(stepToolSystem(sys, 0.5, [6.0, 0, 0])[0].opacity).toBe(1);
+    const fading = stepToolSystem(sys, FAR_WORDS_HOLD_SECONDS, [6.0, 0, 0]);
+    expect(fading).toHaveLength(1);
+    expect(fading[0].opacity).toBeCloseTo(0.5, 9);
+    expect(stepToolSystem(sys, FAR_WORDS_FADE_SECONDS, [6.0, 0, 0])).toEqual([]);
     expect(stepToolSystem(sys, 0.5, [6.0, 0, 0])).toEqual([]);
 
     // Unreachable tool: clears words immediately and returns after returnSeconds (8 s) with no message
@@ -92,6 +103,41 @@ describe('src/hands/tools.ts', () => {
     expect(sys.inventory.prybar.location).toBe('unreachable');
     expect(stepToolSystem(sys, 4.1, [0, -3.5, -55])).toEqual([]);
     expect(sys.inventory.prybar.location).toBe('rides_at');
+  });
+
+  // kit/03-METHOD.md, The pick-up messages, Verification test: every message "never hides the thing it names".
+  it('keeps the words above a dropped thing clear of its box, as a standing eye sees it from beside it and from further off', () => {
+    const half = MESSAGE_VISUAL_STYLE.worldLineHeightM / 2;
+    const eyeHeight = 1.65;
+    for (const thing of ['torch', 'prybar', 'disc', 'brush', 'key', 'mask'] as const) {
+      const reach = DROPPED_THING_REACH[thing];
+      for (const across of [0.3, 0.45, 0.5, 0.75, 1, 2, 3.9]) {
+        const lies: [number, number, number] = [2, 0.08, -3];
+        const eye: [number, number, number] = [2 + across, eyeHeight, -3];
+        const h = droppedWordsHeightM(thing, lies, eye);
+        // The words stand above the thing's top, and not above the eye.
+        expect(h - half).toBeGreaterThan(reach.up);
+        expect(h).toBeLessThanOrEqual(eye[1] - lies[1]);
+        // The lower edge of a line turned to the eye, as a point, and the far top edge of the thing's box:
+        // seen from the eye the line's lower edge stands above the thing's top (a smaller angle below the level).
+        const dy = lies[1] + h - eye[1];
+        const len = Math.hypot(across, dy);
+        const lowAcross = across - (half * dy) / len;
+        const lowUp = dy - (half * across) / len;
+        const lowEdge = Math.atan2(-lowUp, lowAcross);
+        const top = Math.atan2(eye[1] - lies[1] - reach.up, across + reach.side);
+        expect(lowEdge).toBeLessThan(top);
+      }
+      // Never lower than the plain height, and from further off near it.
+      const plain = Math.max(DROPPED_WORDS_ABOVE_M, reach.up + half + 0.05);
+      expect(droppedWordsHeightM(thing, [0, 0.08, 0], [0.5, eyeHeight, 0])).toBeGreaterThanOrEqual(plain);
+      expect(droppedWordsHeightM(thing, [0, 0.08, 0], [3.9, eyeHeight, 0]) - plain).toBeLessThan(0.15);
+    }
+    // A small thing seen from further off: its words stand at the plain height, as before.
+    expect(droppedWordsHeightM('brush', [0, 0.08, 0], [3.9, eyeHeight, 0])).toBe(DROPPED_WORDS_ABOVE_M);
+    expect(droppedWordsHeightM('brush', [0, 0.08, 0], [1.5, eyeHeight, 0])).toBe(DROPPED_WORDS_ABOVE_M);
+    // The same input gives the same number: the height is a pure number of the state.
+    expect(droppedWordsHeightM('brush', [1, 0.08, 1], [1.45, 1.65, 1])).toBe(droppedWordsHeightM('brush', [1, 0.08, 1], [1.45, 1.65, 1]));
   });
 
   it('counts the torch standing in the door-seal iron holder as with the walker at the door seal', () => {
