@@ -22,7 +22,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "review-page": "node tools/review-page.mjs",
-    "animatic": "node tools/animatic.mjs"
+    "animatic": "node tools/animatic.mjs",
+    "sound": "node tools/sound.mjs"
   },
   "dependencies": {
     "@iwsdk/core": "1.1.0",
