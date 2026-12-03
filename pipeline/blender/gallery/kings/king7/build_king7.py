@@ -38,7 +38,7 @@ OUTLINE = SHEET["outline_frac_H"]
 HAND_SCALE = 1.28
 # round 13, the hands' large form: the sheet's fists show their fingers' first joints to the aisle at the fist's outer end, four
 # fingers apart, with a row of knuckles; here the fists lay with their backs square to the aisle and the fingers behind them.
-FIST_TURN = float(os.environ.get("K7_FIST_TURN", "0.50"))      # how far the hand's axis leans to the aisle (its y over its length; it was 0.12)
+FIST_TURN = float(os.environ.get("K7_FIST_TURN", "0.25"))      # how far the hand's axis leans to the aisle (its y over its length; 0.12 in round 12, 0.50 in round 13: the sheet has no such lean, measure_fists.py, so round 14 takes half of it back)
 FINGER_PINCH = float(os.environ.get("K7_FINGER_PINCH", "0.30"))  # each finger drawn in to its own bones along the knuckle line by this share: the gaps between the fingers
 KNUCKLE = float(os.environ.get("K7_KNUCKLE", "0.0022"))        # each knuckle raised by this (fraction of H)
 NOSE_K, NOSE_A0, NOSE_A1 = float(os.environ.get("K7_NOSE_K", 0.64)), 0.015, 0.032  # the nose's strip: its width's share kept, its half width and where the easing ends (fractions of H)
@@ -68,6 +68,8 @@ BROW_EDGE = float(os.environ.get("K7_BROW_EDGE", "0.0010"))  # round 11: the bro
 LID_SX, LID_SZ = float(os.environ.get("K7_LID_SX", "1.07")), float(os.environ.get("K7_LID_SZ", "1.16"))  # round 11: the lid fills its socket
 LID_PROUD = float(os.environ.get("K7_LID_PROUD", "0.0015"))  # round 11: the lid's dome stands this far before the socket's skin (fraction of H)
 LID_LINE = float(os.environ.get("K7_LID_LINE", "0.0027"))  # round 12: 0.0016 read weaker than the sheet's line (0.90 against 0.82 of the lid's light)
+LID_ARC = float(os.environ.get("K7_LID_ARC", "0.78"))  # round 14: the lid line is an arc from corner to corner that hangs this far under the lid's middle (in its half heights): the sheet's line is the lid's lower edge, not a slit across its middle
+LID_UNDER = float(os.environ.get("K7_LID_UNDER", "0.0030"))  # and what lies under the line steps back by this (fraction of H), so the lid stands over the lower lid as a fold
 LID_OFF = float(os.environ.get("K7_LID_OFF", "0.12"))  # and how far above the lid's lower edge its middle lies (in the lid's half heights)
 JAW_DROP = float(os.environ.get("K7_JDROP", "0.0045"))  # round 10: the jaw's lower edge beside the chin comes down by this (fraction of H)
 JAW_IN = -0.19        # the jaw's width against the base's (below zero widens): the sheet's jaw is strong, 0.082 H just above the chin; the base's was 0.065 H
@@ -75,8 +77,8 @@ DOME_TOP = 0.955     # the cap\'s dome top, fraction of H
 ARM_DIAM = (0.067, 0.052)  # upper arm and forearm, thickness as fractions of H (the sheet's heavy arms)
 SHRUG = 12.0            # degrees: the collar bones raised, so the shoulders stand square
 SKULL_IN = 0.26        # the skull above the brows drawn in, so the ring is the sheet's width
-BLADE_RIDGE = float(os.environ.get("K7_BLADE_RIDGE", "0.020"))  # the mid ridge's height over the blade's plane, metres
-BLADE_W = 0.035       # a blade\'s greatest width, fraction of H (about a forearm\'s)
+BLADE_RIDGE = float(os.environ.get("K7_BLADE_RIDGE", "0.032"))  # the mid ridge's height over the blade's plane, metres
+BLADE_W = float(os.environ.get("K7_BLADE_W", "0.031"))  # round 14: the sheet's blades are 0.030 to 0.031 H broad (measure_blades.py; 0.035 before) # a blade\'s greatest width, fraction of H (about a forearm\'s)
 GRIP_SLANT = math.radians(30.0)  # how far the fist's grip line stands from the blade's line
 BLADE_TILT = math.radians(19.0)  # each blade leans outward across its shoulder (fist near the mid chest to the sheet's tip)
 SHOULDER_TOP_OVER_JOINT = 0.058
@@ -746,8 +748,12 @@ def build():
             for v_ in bm.verts[n_v0:]:
                 xr, zr = (v_.co.x - c.x) / LID_RX, (v_.co.z - c.z) / LID_RZ
                 zl = (0.8706 * H - c.z) / LID_RZ + LID_OFF + 0.22 * xr * xr
+                if LID_ARC > 0.0:
+                    zl = -LID_ARC * max(0.0, 1.0 - xr * xr)
                 if v_.co.y < y_c:
                     v_.co.y += LID_LINE * H * math.exp(-((zr - zl) / 0.17) ** 2) * max(0.0, 1.0 - xr * xr) ** 0.5
+                    if LID_ARC > 0.0 and zr < zl:
+                        v_.co.y += LID_UNDER * H * min(1.0, (zl - zr) / 0.17) * max(0.0, 1.0 - xr * xr) ** 0.5
                     # round 13: the bake carves and darkens the line from these two (the mesh's groove alone gave 0.91 of the
                     # lid's light against the sheet's 0.82)
                     v_[L_LD], v_[L_LW] = zr - zl, max(0.0, 1.0 - xr * xr) ** 0.5
@@ -1055,7 +1061,7 @@ def build():
     F_ZONE = top_f - 0.026
     if F_SMOOTH:
         fs_foot = [f_ for f_ in fs_foot if f_ <= F_ZONE or f_ >= top_f - 1e-9]
-        n_z = int(round((top_f - F_ZONE) / 0.0025))
+        n_z = int(round((top_f - F_ZONE) / float(os.environ.get("K7_FOOT_RING", "0.00125"))))  # round 14: a ring every 0.00125 H (0.0025 in round 12)
         fs_foot = sorted(set(fs_foot + [F_ZONE + (top_f - F_ZONE) * j_ / n_z for j_ in range(n_z)]))
     lower_edge = [(a_, h_) for a_, h_ in FEET["lower_edge"] if h_ is not None and h_ < 0.02]
     for li, f in enumerate(fs_foot):
