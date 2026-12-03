@@ -1,0 +1,326 @@
+// Phase 4 specification for Area 5 (The blade bridge / Chasm & Pendulum Bridge).
+// All coordinates, bounds, and dimensions come from world/layout.json (Area 5) and config/look.json.
+
+export type BridgeTier = 'rough' | 'preview' | 'film';
+
+export interface BridgeTierConfig {
+  readonly textureSize: number;
+  readonly radialSegments: number;
+  readonly chainLinkSegments: number;
+  readonly dustMoteCount: number;
+  readonly bladeCurveSegments: number;
+}
+
+export interface BridgeBudgetStats {
+  readonly triangles: number;
+  readonly drawCalls: number;
+  readonly textureBytes: number;
+  readonly textureMb: number;
+  readonly lights: number;
+  readonly meshes: number;
+}
+
+export interface PendulumBladeSpec {
+  readonly id: string;
+  readonly index: number;
+  readonly z: number;
+  readonly pivotY: number;
+  readonly chainLength: number;
+  readonly restCentreY: number;
+  readonly width: number;
+  readonly depth: number;
+  readonly thickness: number;
+  readonly maxLateralSwing: number;
+  readonly maxAngleRad: number;
+  readonly angularFreqRadPerSec: number;
+  readonly phaseOffsetRad: number;
+}
+
+export interface BridgePlankSpec {
+  readonly index: number;
+  readonly id: string;
+  readonly width: number;
+  readonly thickness: number;
+  readonly length: number;
+  /** Local Z offset relative to the far-ledge hinge at z = -63.5 (positive toward near ledge). */
+  readonly localZ: number;
+  /** World Z centre when bridge is deployed level. */
+  readonly worldZ: number;
+}
+
+export interface BridgeFireSpec {
+  readonly id: string;
+  readonly name: string;
+  readonly kind: 'oilBasin' | 'oilGutter' | 'fireBowl' | 'wallTorch';
+  readonly firePoint: readonly [number, number, number];
+  readonly color: number;
+  readonly intensity: number;
+  readonly distance: number;
+  readonly decay: number;
+  readonly flameScale: number;
+  readonly createsPointLight: boolean;
+}
+
+export const BRIDGE_AREA_ID = '5';
+export const BRIDGE_UNIT = 'bridge';
+export const BRIDGE_DEFAULT_SEED = 505;
+
+export const BRIDGE_BOUNDS = {
+  min: [-2.75, -15.5, -65.0] as const,
+  max: [2.75, 4.5, -54.0] as const,
+  floorLevel: -3.5,
+  shaftFloorLevel: -15.5,
+  ceilingLevel: 4.5,
+  chamberWidth: 5.5,
+  chamberLength: 11.0,
+  chamberHeight: 8.0,
+  shaftDepth: 12.0,
+  shaftSpanZ: 7.5,
+} as const;
+
+export const BRIDGE_BUDGET = {
+  maxTriangles: 35_000,
+  maxDrawCalls: 35,
+  maxTextureMb: 32,
+} as const;
+
+export function getBridgeTierConfig(tier: BridgeTier): BridgeTierConfig {
+  switch (tier) {
+    case 'film':
+      return {
+        textureSize: 512,
+        radialSegments: 20,
+        chainLinkSegments: 16,
+        dustMoteCount: 56,
+        bladeCurveSegments: 18,
+      };
+    case 'preview':
+      return {
+        textureSize: 256,
+        radialSegments: 14,
+        chainLinkSegments: 12,
+        dustMoteCount: 40,
+        bladeCurveSegments: 14,
+      };
+    case 'rough':
+    default:
+      return {
+        textureSize: 256,
+        radialSegments: 10,
+        chainLinkSegments: 9,
+        dustMoteCount: 28,
+        bladeCurveSegments: 10,
+      };
+  }
+}
+
+export const BRIDGE_SOLIDS = {
+  nearLedge: { centre: [0, -9.5, -55.0] as const, size: [5.5, 12.0, 2.0] as const },
+  farLedge: { centre: [0, -9.5, -64.25] as const, size: [5.5, 12.0, 1.5] as const },
+  shaftFloor: { centre: [0, -15.65, -59.75] as const, size: [5.5, 0.3, 7.5] as const },
+  ceiling: { centre: [0, 4.65, -59.5] as const, size: [5.5, 0.3, 11.0] as const },
+  leftWall: { centre: [-3.0, -5.5, -59.5] as const, size: [0.5, 20.0, 11.0] as const },
+  rightWall: { centre: [3.0, -5.5, -59.5] as const, size: [0.5, 20.0, 11.0] as const },
+  farWallLeft: { centre: [-1.675, 0.5, -65.5] as const, size: [2.15, 8.0, 1.0] as const },
+  farWallOver: { centre: [0, 1.6, -65.5] as const, size: [1.2, 5.8, 1.0] as const },
+  farWallRight: { centre: [1.675, 0.5, -65.5] as const, size: [2.15, 8.0, 1.0] as const },
+  farDoorSurroundLeft: { centre: [-0.8, -2.2, -64.96] as const, size: [0.4, 2.6, 0.08] as const },
+  farDoorSurroundRight: { centre: [0.8, -2.2, -64.96] as const, size: [0.4, 2.6, 0.08] as const },
+  farDoorSurroundTop: { centre: [0, -1.1, -64.96] as const, size: [1.2, 0.4, 0.08] as const },
+  sunDisc: { centre: [0, -0.1, -64.95] as const, size: [1.1, 1.1, 0.1] as const },
+  leftPillar: { centre: [-1.6, 0.5, -64.5] as const, size: [0.85, 8.0, 0.85] as const },
+  rightPillar: { centre: [1.6, 0.5, -64.5] as const, size: [0.85, 8.0, 0.85] as const },
+  leftFireBowl: { centre: [-2.1, -3.2, -64.2] as const, size: [1.0, 0.6, 1.0] as const },
+  rightFireBowl: { centre: [2.1, -3.2, -64.2] as const, size: [1.0, 0.6, 1.0] as const },
+  oilBasin: { centre: [-2.3, -3.3, -55.2] as const, size: [0.5, 0.4, 0.5] as const },
+  oilGutter: { centre: [-2.65, -3.6, -59.5] as const, size: [0.2, 0.2, 11.0] as const },
+  farOilChannel: { centre: [-0.225, -3.49, -64.825] as const, size: [4.65, 0.02, 0.15] as const },
+  pullChain: { centre: [2.2, -2.0, -55.6] as const, size: [0.1, 3.0, 0.1] as const },
+} as const;
+
+export const BRIDGE_DECK_SPEC = {
+  width: 1.6,
+  thickness: 0.4,
+  totalLength: 7.5,
+  plankCount: 5,
+  /** Hinge sits at the far ledge lip (z = -63.5, y = -3.7 centre of 0.4m thick slab). */
+  hingePos: [0, -3.7, -63.5] as const,
+  /** Deployed world centre matches world/layout.json Area 5 shown.centre. */
+  deployedCentre: [0, -3.7, -59.75] as const,
+} as const;
+
+export const BRIDGE_PLANKS: readonly BridgePlankSpec[] = Array.from(
+  { length: BRIDGE_DECK_SPEC.plankCount },
+  (_, index) => {
+    const length = BRIDGE_DECK_SPEC.totalLength / BRIDGE_DECK_SPEC.plankCount; // 1.5 m
+    // index 0 is nearest to near ledge (z = -56.75), index 4 is nearest to far ledge (z = -62.75)
+    const worldZ = -56.0 - (index + 0.5) * length;
+    const localZ = worldZ - BRIDGE_DECK_SPEC.hingePos[2]; // positive toward +z
+    return {
+      index,
+      id: `bridge_deck_plank_${index}`,
+      width: BRIDGE_DECK_SPEC.width,
+      thickness: BRIDGE_DECK_SPEC.thickness,
+      length,
+      localZ,
+      worldZ,
+    };
+  },
+);
+
+const BLADE_CHAIN_LENGTH = 7.45;
+const BLADE_MAX_SWING = 1.75;
+const BLADE_MAX_ANGLE_RAD = Math.asin(BLADE_MAX_SWING / BLADE_CHAIN_LENGTH); // ~0.2371 rad (~13.59 deg)
+
+export const BRIDGE_BLADES: readonly PendulumBladeSpec[] = [
+  {
+    id: 'bridge_pendulum_0',
+    index: 0,
+    z: -57.4,
+    pivotY: 4.5,
+    chainLength: BLADE_CHAIN_LENGTH,
+    restCentreY: -2.95,
+    width: 1.5,
+    depth: 0.7,
+    thickness: 0.08,
+    maxLateralSwing: BLADE_MAX_SWING,
+    maxAngleRad: BLADE_MAX_ANGLE_RAD,
+    angularFreqRadPerSec: 1.35,
+    phaseOffsetRad: -Math.PI * 0.5, // starts near left extreme as in P06
+  },
+  {
+    id: 'bridge_pendulum_1',
+    index: 1,
+    z: -58.9,
+    pivotY: 4.5,
+    chainLength: BLADE_CHAIN_LENGTH,
+    restCentreY: -2.95,
+    width: 1.5,
+    depth: 0.7,
+    thickness: 0.08,
+    maxLateralSwing: BLADE_MAX_SWING,
+    maxAngleRad: BLADE_MAX_ANGLE_RAD,
+    angularFreqRadPerSec: 1.48,
+    phaseOffsetRad: Math.PI * 0.5, // starts near right extreme as in P06
+  },
+  {
+    id: 'bridge_pendulum_2',
+    index: 2,
+    z: -60.4,
+    pivotY: 4.5,
+    chainLength: BLADE_CHAIN_LENGTH,
+    restCentreY: -2.95,
+    width: 1.5,
+    depth: 0.7,
+    thickness: 0.08,
+    maxLateralSwing: BLADE_MAX_SWING,
+    maxAngleRad: BLADE_MAX_ANGLE_RAD,
+    angularFreqRadPerSec: 1.62,
+    phaseOffsetRad: 0.18, // mid-swing fast sweep as in P06
+  },
+  {
+    id: 'bridge_pendulum_3',
+    index: 3,
+    z: -61.9,
+    pivotY: 4.5,
+    chainLength: BLADE_CHAIN_LENGTH,
+    restCentreY: -2.95,
+    width: 1.5,
+    depth: 0.7,
+    thickness: 0.08,
+    maxLateralSwing: BLADE_MAX_SWING,
+    maxAngleRad: BLADE_MAX_ANGLE_RAD,
+    angularFreqRadPerSec: 1.28,
+    phaseOffsetRad: Math.PI - 0.22, // opposing mid-swing sweep
+  },
+] as const;
+
+export const BRIDGE_WALL_TORCH_POSITIONS: readonly (readonly [number, number, number])[] = [
+  [-2.6, -1.25, -57.0],
+  [2.6, -1.25, -57.0],
+  [-2.6, -1.25, -62.2],
+  [2.6, -1.25, -62.2],
+] as const;
+
+export const BRIDGE_FIRES: readonly BridgeFireSpec[] = [
+  {
+    id: 'oil_basin_near',
+    name: 'Oil basin on the near ledge',
+    kind: 'oilBasin',
+    firePoint: [-2.3, -3.05, -55.2],
+    color: 0xff8c2e,
+    intensity: 2.4,
+    distance: 9.0,
+    decay: 2.0,
+    flameScale: 0.95,
+    createsPointLight: true,
+  },
+  {
+    id: 'oil_gutter_left',
+    name: 'Oil gutter along the left wall',
+    kind: 'oilGutter',
+    firePoint: [-2.65, -3.45, -59.75],
+    color: 0xff9130,
+    intensity: 2.8,
+    distance: 10.5,
+    decay: 2.0,
+    flameScale: 0.75,
+    createsPointLight: true,
+  },
+  {
+    id: 'fire_bowl_left',
+    name: 'Fire bowl, left, far ledge',
+    kind: 'fireBowl',
+    firePoint: [-2.1, -2.8, -64.2],
+    color: 0xff8628,
+    intensity: 4.0,
+    distance: 12.5,
+    decay: 2.0,
+    flameScale: 1.65,
+    createsPointLight: true,
+  },
+  {
+    id: 'fire_bowl_right',
+    name: 'Fire bowl, right, far ledge',
+    kind: 'fireBowl',
+    firePoint: [2.1, -2.8, -64.2],
+    color: 0xff8628,
+    intensity: 4.0,
+    distance: 12.5,
+    decay: 2.0,
+    flameScale: 1.65,
+    createsPointLight: true,
+  },
+  // Four chasm wall sconces (flames driven by the same instanced flame rig; no extra point lights needed for budget)
+  ...BRIDGE_WALL_TORCH_POSITIONS.map((pos, idx): BridgeFireSpec => ({
+    id: `wall_torch_${idx}`,
+    name: `Chasm wall torch ${idx + 1}`,
+    kind: 'wallTorch',
+    firePoint: [pos[0] + (pos[0] < 0 ? 0.14 : -0.14), pos[1] + 0.32, pos[2]],
+    color: 0xff8c2e,
+    intensity: 0,
+    distance: 0,
+    decay: 2.0,
+    flameScale: 0.85,
+    createsPointLight: false,
+  })),
+];
+
+export const BRIDGE_S06_FIRES_LIT: readonly boolean[] = [
+  true, // near oil basin
+  true, // left wall oil gutter
+  true, // left fire bowl
+  true, // right fire bowl
+  true, // wall torch 0
+  true, // wall torch 1
+  true, // wall torch 2
+  true, // wall torch 3
+] as const;
+
+export const BRIDGE_LIGHTING = {
+  flicker: {
+    amplitude: 0.14,
+    primaryHz: 6.2,
+    secondaryHz: 11.7,
+  },
+} as const;
