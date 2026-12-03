@@ -74,11 +74,14 @@ def area(loc, energy, size, col=(1, 1, 1)):
     o = bpy.data.objects.new("L", d); sc.collection.objects.link(o); o.location = loc
     o.rotation_euler = (Vector((base.x, base.y, base.z + 0.6 * H)) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
 # Neutral light: a large key from the front-left above, a fill from the right, a rim. White, no amber.
-area((base.x - 6.0, base.y - 4.0, base.z + 6.0), 330, 5.0)
+if mode == "maps":   # the sheet's light is soft and frontal: the key stands lower, so the face under the cap is lit
+    area((base.x - 7.0, base.y - 3.5, base.z + 3.6), 360, 6.0)
+else:
+    area((base.x - 6.0, base.y - 4.0, base.z + 6.0), 330, 5.0)
 area((base.x - 6.0, base.y + 5.0, base.z + 2.5), 110, 6.0)
 area((base.x - 1.0, base.y + 6.0, base.z + 5.0), 70, 3.0)
 w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True
-w.node_tree.nodes["Background"].inputs[0].default_value = (0.5, 0.5, 0.5, 1); w.node_tree.nodes["Background"].inputs[1].default_value = 0.12
+w.node_tree.nodes["Background"].inputs[0].default_value = (0.5, 0.5, 0.5, 1); w.node_tree.nodes["Background"].inputs[1].default_value = 0.30 if mode == "maps" else 0.12
 
 sc.render.engine = "CYCLES"
 sc.cycles.device = "CPU"; sc.cycles.samples = samples; sc.cycles.use_denoising = True

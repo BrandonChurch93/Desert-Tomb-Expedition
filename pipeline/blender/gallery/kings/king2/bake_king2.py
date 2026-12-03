@@ -34,7 +34,7 @@ def srgb(r, g, b):
 # Colours named from the sheet T-D (display values sampled by measure_sheet.py in the lit middle of each surface),
 # set a little lighter than the sampled pixel because the sheet's pixel is the surface under its light.
 GOLD_A, GOLD_B = srgb(255, 205, 110), srgb(232, 170, 84)
-STONE = {"k2_inlay_red": srgb(150, 44, 38), "k2_inlay_green": srgb(40, 118, 84), "k2_inlay_blue": srgb(52, 60, 132)}
+STONE = {"k2_inlay_red": srgb(136, 40, 36), "k2_inlay_green": srgb(36, 106, 78), "k2_inlay_blue": srgb(48, 52, 116)}
 BEARD, MOUSTACHE, STEEL = srgb(70, 78, 142), srgb(128, 134, 160), srgb(176, 178, 184)
 DUST, GRIME = srgb(178, 160, 132), srgb(46, 32, 20)
 
@@ -111,7 +111,7 @@ def build_material(mat):
     tone = g.noise(P, 5.0)
     gold_col = g.mix(tone, GOLD_A, GOLD_B)
     vor = g.node("ShaderNodeTexVoronoi", feature="F1")
-    nt.links.new(P, vor.inputs["Vector"]); vor.inputs["Scale"].default_value = 46.0
+    nt.links.new(P, vor.inputs["Vector"]); vor.inputs["Scale"].default_value = 64.0
     dimple = g.ramp(vor.outputs["Distance"], 0.0, 0.55)
     gold_rough = g.lerp(g.noise(P, 21.0), 0.20, 0.36)
     gold_h = g.math("ADD", g.math("MULTIPLY", dimple, 0.75), g.math("MULTIPLY", g.noise(P, 9.0), 0.25))
@@ -119,7 +119,7 @@ def build_material(mat):
     gold_mask = 1.0
     if name == "k2_gold":
         col, rough, metal = gold_col, gold_rough, 1.0
-        nrm = g.bump(gold_h, 0.55, 0.004)
+        nrm = g.bump(gold_h, 0.30, 0.0022)
     elif name in STONE:
         att = g.node("ShaderNodeAttribute", attribute_name="k2_edge")
         rim = g.ramp(att.outputs["Fac"], 0.70, 0.78)

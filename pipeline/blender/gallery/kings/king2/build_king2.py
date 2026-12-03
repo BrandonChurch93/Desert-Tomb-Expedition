@@ -42,13 +42,13 @@ MAT_NAMES = ["k2_gold", "k2_inlay_red", "k2_inlay_green", "k2_inlay_blue", "k2_b
 # sheet by code in measure_sheet.py's profile and written here with the row they came from.
 # ----------------------------------------------------------------------------------------------
 F_HEM = SH["hem"]
-F_ELBOW = 0.542            # elbow joint: between the widest row (0.597) and the forearm's middle
+F_ELBOW = 0.562            # elbow joint: between the widest row (0.597) and the forearm's middle
 F_CAPE_BOT = SH["cape_bottom_at_sides"]
 F_CAPE_TOP = SH["cape_top_at_neck"]
 F_BEARD_BOT = SH["beard_bottom"]
 F_BEARD_TOP = SH["beard_top"]
 F_CHIN = 0.803             # under the beard: ESTIMATED from the face's outline on the sheet
-F_EYES = 0.891
+F_EYES = 0.895
 F_BROW = SH["brow_crown_base"]
 F_NECK_BASE = 0.765
 W_HEAD = SW["head_with_ears"]
@@ -176,30 +176,32 @@ def make_body(H):
     RigService.refit_existing_armature(rig, base)
     bpy.context.view_layer.update()
 
-    z_sole0 = min(v.co.z for v in base.data.vertices if True)
+    # Legs together, feet large (the sheet's feet are 0.20 H across the pair).
+    for side, sg in (("l", 1.0), ("r", -1.0)):
+        _rot_world(rig, f"thigh_{side}", Quaternion((0, 1, 0), math.radians(sg * 5.0)))
+        _rot_world(rig, f"foot_{side}", Quaternion((0, 0, 1), math.radians(sg * 1.0)))
+        rig.pose.bones[f"foot_{side}"].scale = (2.05, 1.95, 1.85)
+    # The soles are read after the feet were enlarged, so nothing above them is lifted afterwards.
+    bpy.context.view_layer.update()
+    _ev = base.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    z_sole0 = min(v.co.z for v in _ev.data.vertices if v.co.z < -0.5)
     z_neck0 = _w(rig, "neck_01").z
     s_b = F_NECK_BASE * H / (z_neck0 - z_sole0)          # body scale, metres per MPFB unit
 
     def nat(x_m, y_m, z_m):                               # a point of the king's space, back in MPFB's
         return Vector((x_m / s_b, y_m / s_b, z_m / s_b + z_sole0))
 
-    # Legs together, feet large (the sheet's feet are 0.20 H across the pair).
-    for side, sg in (("l", 1.0), ("r", -1.0)):
-        _rot_world(rig, f"thigh_{side}", Quaternion((0, 1, 0), math.radians(sg * 5.0)))
-        _rot_world(rig, f"foot_{side}", Quaternion((0, 0, 1), math.radians(sg * 1.0)))
-        rig.pose.bones[f"foot_{side}"].scale = (2.05, 1.95, 1.85)
     # Arms: heavy, long forearms and large hands (the sheet's fist is 0.07 H high). The upper arm is as long as it
     # takes for the elbow to stand where the sheet has it; the forearm as long as it takes for the fist to reach its grip.
-    fist_r = Vector((FIST_ROD[0] * H, -0.57, FIST_ROD[1] * H))
-    fist_l = Vector((FIST_SICKLE[0] * H, -0.44, FIST_SICKLE[1] * H))
+    # the grip's middle lies 0.012 H under the point the forearm is aimed at
+    fist_r = Vector((FIST_ROD[0] * H, -0.57, (FIST_ROD[1] + 0.012) * H))
+    fist_l = Vector((FIST_SICKLE[0] * H, -0.44, (FIST_SICKLE[1] + 0.012) * H))
     THICK, THICK_U, HAND = 2.30, 1.90, 1.95
-    LIFT = 0.015 * H   # the enlarged feet lift the whole figure by this much when the soles are set on z = 0
     for side, sg, fist in (("l", 1.0, fist_l), ("r", -1.0, fist_r)):
         ua, la, ha = (rig.pose.bones[f"{n}_{side}"] for n in ("upperarm", "lowerarm", "hand"))
         rig.data.bones[la.name].inherit_scale = "NONE"
         rig.data.bones[ha.name].inherit_scale = "NONE"
         elbow = nat(sg * (0.5 * W_ELBOWS * H - 0.125), -0.07, F_ELBOW * H)
-        fist.z -= LIFT
         s_u = (elbow - _w(rig, ua.name)).length / ua.bone.length
         ua.scale = (THICK_U, s_u, THICK_U)
         l_y = ((nat(*fist) - elbow).length - 0.150) / la.bone.length
