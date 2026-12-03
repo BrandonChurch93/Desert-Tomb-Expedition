@@ -42,7 +42,7 @@ MAT_NAMES = ["k2_gold", "k2_inlay_red", "k2_inlay_green", "k2_inlay_blue", "k2_b
 # sheet by code in measure_sheet.py's profile and written here with the row they came from.
 # ----------------------------------------------------------------------------------------------
 F_HEM = SH["hem"]
-F_ELBOW = 0.585            # elbow joint: between the widest row (0.597) and the forearm's middle
+F_ELBOW = 0.542            # elbow joint: between the widest row (0.597) and the forearm's middle
 F_CAPE_BOT = SH["cape_bottom_at_sides"]
 F_CAPE_TOP = SH["cape_top_at_neck"]
 F_BEARD_BOT = SH["beard_bottom"]
@@ -65,7 +65,7 @@ FIST_SICKLE = (-0.063, 0.647)  # figure's left hand, the back arm, reaching to t
 ROD_TOP, ROD_BOT, ROD_DIAM = (0.075, 0.719), (0.040, 0.541), 0.045
 SICKLE_HANDLE_TOP = (-0.101, 0.700)
 SICKLE_C, SICKLE_R = (-0.108, 0.785), 0.088   # the blade's outer arc: centre and radius
-HORN_C, HORN_R0 = (0.123, 0.958), 0.034       # the horn's coil: centre (|x|, height), first radius of its centre line
+HORN_C, HORN_R0 = (0.122, 0.955), 0.040       # the horn's coil: centre (|x|, height), first radius of its centre line
 
 
 def _rot_world(rig, name, q):
@@ -185,17 +185,28 @@ def make_body(H):
 
     # Legs together, feet large (the sheet's feet are 0.20 H across the pair).
     for side, sg in (("l", 1.0), ("r", -1.0)):
-        _rot_world(rig, f"thigh_{side}", Quaternion((0, 1, 0), math.radians(sg * 5.6)))
-        _rot_world(rig, f"foot_{side}", Quaternion((0, 0, 1), math.radians(sg * 4.0)))
-        rig.pose.bones[f"foot_{side}"].scale = (1.55, 1.55, 1.55)
-    # Arms: heavy, long forearms and large hands (the sheet's fist is 0.07 H high).
-    for side, sg in (("l", 1.0), ("r", -1.0)):
-        rig.pose.bones[f"upperarm_{side}"].scale = (1.17, 1.17, 1.17)
-        rig.pose.bones[f"lowerarm_{side}"].scale = (1.24, 1.24, 1.24)
-        elbow = nat(sg * (0.5 * W_ELBOWS * H - 0.105), -0.07, F_ELBOW * H)
-        _aim(rig, f"upperarm_{side}", elbow)
+        _rot_world(rig, f"thigh_{side}", Quaternion((0, 1, 0), math.radians(sg * 5.0)))
+        _rot_world(rig, f"foot_{side}", Quaternion((0, 0, 1), math.radians(sg * 1.0)))
+        rig.pose.bones[f"foot_{side}"].scale = (2.05, 1.95, 1.85)
+    # Arms: heavy, long forearms and large hands (the sheet's fist is 0.07 H high). The upper arm is as long as it
+    # takes for the elbow to stand where the sheet has it; the forearm as long as it takes for the fist to reach its grip.
     fist_r = Vector((FIST_ROD[0] * H, -0.57, FIST_ROD[1] * H))
     fist_l = Vector((FIST_SICKLE[0] * H, -0.44, FIST_SICKLE[1] * H))
+    THICK, THICK_U, HAND = 2.30, 1.90, 1.95
+    LIFT = 0.015 * H   # the enlarged feet lift the whole figure by this much when the soles are set on z = 0
+    for side, sg, fist in (("l", 1.0, fist_l), ("r", -1.0, fist_r)):
+        ua, la, ha = (rig.pose.bones[f"{n}_{side}"] for n in ("upperarm", "lowerarm", "hand"))
+        rig.data.bones[la.name].inherit_scale = "NONE"
+        rig.data.bones[ha.name].inherit_scale = "NONE"
+        elbow = nat(sg * (0.5 * W_ELBOWS * H - 0.125), -0.07, F_ELBOW * H)
+        fist.z -= LIFT
+        s_u = (elbow - _w(rig, ua.name)).length / ua.bone.length
+        ua.scale = (THICK_U, s_u, THICK_U)
+        l_y = ((nat(*fist) - elbow).length - 0.150) / la.bone.length
+        la.scale = (THICK, l_y, THICK)
+        ha.scale = (HAND, HAND, HAND)
+        _aim(rig, ua.name, elbow)
+        print("K2 arm", side, "upper x%.2f forearm length x%.2f" % (s_u, l_y))
     rod_dir = Vector((ROD_TOP[0] - ROD_BOT[0], 0.0, ROD_TOP[1] - ROD_BOT[1])).normalized()
     han_dir = Vector((SICKLE_HANDLE_TOP[0] - FIST_SICKLE[0], 0.0, SICKLE_HANDLE_TOP[1] - FIST_SICKLE[1])).normalized()
     for side, fist, grip in (("r", fist_r, rod_dir), ("l", fist_l, han_dir)):
@@ -283,6 +294,16 @@ def make_body(H):
         if bones and max(bones)[1] in hidden:
             kill.append(v)
     bmesh.ops.delete(bm, geom=kill, context="VERTS")
+    HIDE = {"calf": [], "upperarm": []}
+    for v in bm.verts:
+        d = v[dl]
+        bones = [(w, names[g]) for g, w in d.items() if names[g] in rig.pose.bones]
+        if bones:
+            top = max(bones)[1]
+            if top.startswith("calf"):
+                HIDE["calf"].append(v)
+            elif top.startswith("upperarm"):
+                HIDE["upperarm"].append(v)
 
     # Into the king's space. The head is scaled on its own from a pivot in the neck, so the face keeps its form.
     z_chin0 = min(v.co.z for v in bm.verts if abs(v.co.x) < 0.012 and v.co.y < lm["head"].y - 0.055 and v.co.z > lm["neck_01"].z + 0.03)
@@ -309,12 +330,23 @@ def make_body(H):
     for v in bm.verts:
         v.co = to_king(v.co)
     lmk = {k: to_king(p) for k, p in lm.items()}
+    # The skull is drawn in under the cap, whose base (0.125 H) is narrower than the head across the ears (0.138 H).
+    zb0, zb1 = (F_BROW - 0.030) * H, (F_BROW - 0.004) * H
+    half = max(abs(v.co.x) for v in bm.verts if v.co.z > zb1)
+    k_in = min(1.0, (0.5 * W_CAP_BASE * H - 0.014) / half)
+    for v in bm.verts:
+        if v.co.z > zb0:
+            t = min(1.0, (v.co.z - zb0) / (zb1 - zb0))
+            v.co.x *= 1.0 + (k_in - 1.0) * t * t * (3 - 2 * t)
     # Soles exactly on z = 0 after the feet were enlarged.
     zmin = min(v.co.z for v in bm.verts)
     for v in bm.verts:
         v.co.z -= zmin
     for k in lmk:
         lmk[k].z -= zmin
+    # what the robe and the cape hide for good is not kept (the statue is hollow)
+    gone = [v for v in HIDE["calf"] if v.co.z > F_HEM * H + 0.16] + [v for v in HIDE["upperarm"] if v.co.z > F_CAPE_BOT * H + 0.16]
+    bmesh.ops.delete(bm, geom=gone, context="VERTS")
     for f in bm.faces:
         f.material_index = M_GOLD
         f.smooth = True
@@ -333,53 +365,58 @@ def make_headdress(bm, H, body_bvh, lmk):
     z0, z1 = F_BROW * H, 1.0 * H
     # the head at brow height, measured on the mesh, so the cap stays outside it
     ring_r = []
-    N = 48
+    N = 40
     for k in range(N):
         a = 2 * math.pi * k / N
         d = Vector((math.sin(a), -math.cos(a), 0.0))
         hit = body_bvh.ray_cast(Vector((head_c.x, head_c.y, z0 + 0.02)) + d * 2.0, -d)
         ring_r.append((2.0 - hit[3]) if hit[0] is not None else 0.2)
     rx_s, rx_t = 0.5 * W_CAP_BASE * H, 0.5 * W_CAP_TOP * H
-    depth = max(max(ring_r) + 0.02, rx_s * 1.18)
-    prof = [  # (height above the brow / cap height, x factor between base and top, inset)
-        (-0.06, 0.0, 0.0), (0.0, 0.0, 0.012), (0.16, 0.05, 0.012), (0.17, 0.07, 0.0), (0.5, 0.5, 0.0), (0.80, 0.9, 0.0),
-        (0.86, 1.0, 0.0), (0.90, 0.985, -0.012), (0.955, 0.80, -0.10), (0.99, 0.45, -0.24), (1.0, 0.0, -0.40)]
+    r_front, r_back = ring_r[0], ring_r[N // 2]
+    for dz in (-0.05, -0.02, 0.0, 0.05):                 # the brow ridge stays inside the cap's front
+        for dx in (-0.08, 0.0, 0.08):
+            hit = body_bvh.ray_cast(Vector((head_c.x + dx, head_c.y - 2.0, z0 + dz)), Vector((0, 1, 0)))
+            if hit[0] is not None:
+                r_front = max(r_front, 2.0 - hit[3] + 0.012)
+    head_c.y += 0.5 * (r_back - r_front)                 # the cap sits round the skull, its front just before the brow
+    depth = 0.5 * (r_front + r_back) + 0.022
+    # (height above the brow / cap height, half-width as a part of the way from base to top, extra in metres)
+    prof = [(-0.05, 0.0, -0.02), (0.0, 0.0, 0.004), (0.13, 0.13, 0.004), (0.15, 0.15, -0.004), (0.50, 0.55, 0.0), (0.84, 1.0, 0.0),
+            (0.90, 0.99, -0.010), (0.94, 0.90, -0.03), (0.97, 0.66, -0.06), (0.99, 0.36, -0.07), (1.0, 0.0, -0.08)]
     rings = []
-    for hgt, fx, inset in prof:
-        rx = rx_s + (rx_t - rx_s) * min(fx, 1.0) + inset * (1 if hgt < 0.87 else rx_t)
-        if hgt >= 0.9:
-            rx = rx_t * (1.0 + inset * 2.4)
-        ry = depth * rx / rx_s
-        z = z0 + hgt * (z1 - z0) if hgt < 0.9 else z0 + (0.86 + (hgt - 0.86) * 1.0) * (z1 - z0)
+    for hgt, fx, extra in prof:
+        rx = rx_s + (rx_t - rx_s) * fx + extra if hgt <= 0.9 else (rx_t * fx + extra * (1 - fx))
+        rx = max(rx, 0.03)
+        ry = depth * (rx / rx_s) ** 0.6
+        z = z0 + hgt * (z1 - z0)
         ring = []
         for k in range(N):
             a = 2 * math.pi * k / N
             c, s = math.cos(a), math.sin(a)
-            e = 2.6  # a soft square in plan, as a drum seen from the front keeps full width
+            e = 2.6  # a soft square in plan, so the drum keeps its full width seen from the front
             ring.append(Vector((head_c.x + rx * math.copysign(abs(s) ** (2 / e), s), head_c.y - ry * math.copysign(abs(c) ** (2 / e), c), z)))
         rings.append(ring)
     loft(bm, rings, cap0=True, cap1=True)
     # Horns: a coil in the front plane, drifting forward so a turn clears the one before it.
     for sg in (1.0, -1.0):
         pts, rad = [], []
-        n = 64
-        th0, th1 = math.radians(-18.0), math.radians(-18.0 + 455.0)
+        n = 44
+        th0, th1 = math.radians(-20.0), math.radians(-20.0 + 345.0)
         for i in range(n + 1):
             t = i / n
             th = th0 + (th1 - th0) * t
-            R = HORN_R0 * H * (1.0 - 0.50 * t ** 1.3)
-            cx = HORN_C[0] * H + 0.012 * H * t
-            # theta = 0 points to the cap (inward); the coil rises over the top and goes down the outer side
+            R = HORN_R0 * H * (1.0 - 0.34 * t ** 1.2)
+            cx = HORN_C[0] * H
+            # theta = 0 points to the cap (inward); the coil rises over the top, goes down the outer side and back in
             x = sg * (cx - R * math.cos(th))
-            z = HORN_C[1] * H + R * math.sin(th) - 0.006 * H * t
-            y = head_c.y + 0.02 - 0.085 * H * t ** 1.2 * 0.55
+            z = HORN_C[1] * H + R * math.sin(th)
+            y = head_c.y - 0.045 * H * t ** 1.3
             pts.append(Vector((x, y, z)))
-            rr = 0.0185 * H * (1.0 - t) ** 0.8 + 0.004
-            rad.append(rr * (1.0 + 0.10 * math.sin(i * math.pi)) * (1.07 if i % 2 == 0 else 0.95))
-        # root runs into the cap's side
-        root = Vector((sg * (rx_t * 0.80), head_c.y + 0.02, z0 + 0.74 * (z1 - z0)))
-        pts.insert(0, root); rad.insert(0, rad[0] * 1.05)
-        tube(bm, pts, rad, segs=12, cap=True)
+            rr = 0.0215 * H * (1.0 - t ** 1.6) ** 0.8 + 0.004
+            rad.append(rr * (1.07 if i % 2 == 0 else 0.92))   # the horn's ribs
+        root = Vector((sg * (rx_t * 0.70), head_c.y, pts[0].z + 0.01))
+        pts.insert(0, root); rad.insert(0, rad[0])
+        tube(bm, pts, rad, segs=10, cap=True)
     return {"cap_centre": head_c, "cap_rx_base": rx_s, "cap_rx_top": rx_t, "cap_depth": depth}
 
 
@@ -389,30 +426,34 @@ def make_headdress(bm, H, body_bvh, lmk):
 def make_beard(bm, H, body_bvh, lmk):
     zt_side, zt_mid = F_BEARD_TOP * H, (F_CHIN + 0.020) * H
     zb = F_BEARD_BOT * H
-    hw_top, hw_bot = 0.5 * SW["beard"] * H * 1.12, 0.5 * SW["beard"] * H * 0.93
+    hw_top, hw_bot = 0.5 * SW["beard"] * H * 1.22, 0.5 * SW["beard"] * H * 0.95
     eye_y = lmk["eye_l"].y
     chin_hit = body_bvh.ray_cast(Vector((0, -3, F_CHIN * H + 0.03)), Vector((0, 1, 0)))
     y_chin = chin_hit[0].y if chin_hit[0] is not None else eye_y - 0.1
-    NU, NV = 17, 12
+    NU, NV = 25, 10
     grid = []
     for iv in range(NV + 1):
         v = iv / NV
         row = []
         for iu in range(NU):
             u = -1 + 2 * iu / (NU - 1)
-            zt = zt_mid + (zt_side - zt_mid) * abs(u) ** 1.6
-            cleft = 0.022 * H * math.exp(-(u / 0.16) ** 2) - 0.006 * H * (1 - abs(u))
+            zt = zt_mid + (zt_side - zt_mid) * abs(u) ** 2.6
+            cleft = 0.003 * H * math.exp(-(u / 0.10) ** 2) - 0.003 * H * (1 - abs(u))
             z = zt + (zb + cleft - zt) * v
             hw = hw_top + (hw_bot - hw_top) * v ** 0.7
             x = u * hw
             # the upper rows lie on the face; lower rows hang as a block before the chest
             y_free = y_chin - 0.035 - 0.05 * (1 - abs(u) ** 2.2) + 0.10 * abs(u) ** 3 - 0.01 * math.sin(v * math.pi)
             hit = body_bvh.ray_cast(Vector((x, -3.0, z)), Vector((0, 1, 0)))
-            y_face = hit[0].y - 0.022 if hit[0] is not None else 9.0
-            y = min(y_free, y_face) if v < 0.5 else y_free
-            if v < 0.5 and hit[0] is not None:
-                k = v / 0.5
-                y = y_face * (1 - k) + min(y_free, y_face) * k if y_face < y_free else y_free
+            y_face = hit[0].y - 0.008 if hit[0] is not None else 9.0
+            # the top rows lie on the face (the beard grows out of the jaw); lower rows hang as a block before the chest
+            if hit[0] is not None and v < 0.4:
+                k = v / 0.4
+                k = k * k * (3 - 2 * k)
+                y = min(y_face * (1 - k) + y_free * k, y_face)
+            else:
+                y = y_free
+            y += (0.007 if iu % 2 else -0.007) * min(1.0, v * 4)      # the beard's strands, cut as grooves
             row.append(Vector((x, y, z)))
         grid.append(row)
     vs = [[bm.verts.new(p) for p in row] for row in grid]
@@ -436,11 +477,11 @@ def make_beard(bm, H, body_bvh, lmk):
         pts, rad = [], []
         for i in range(9):
             t = i / 8
-            x = sg * (0.006 * H + 0.030 * H * t ** 0.8)
-            z = z_m - 0.040 * H * t ** 1.7
+            x = sg * (0.005 * H + 0.034 * H * t ** 0.8)
+            z = z_m - 0.050 * H * t ** 1.7
             hit = body_bvh.ray_cast(Vector((x, -3.0, z)), Vector((0, 1, 0)))
             y = (hit[0].y if hit[0] is not None else y_chin) - 0.012
-            pts.append(Vector((x, y, z))); rad.append(0.0075 * H * (1 - 0.75 * t) + 0.002)
+            pts.append(Vector((x, y, z))); rad.append(0.0048 * H * (1 - 0.6 * t) + 0.002)
         tube(bm, pts, rad, segs=8, mat=M_MOUSTACHE)
     return {"y_chin": y_chin}
 
@@ -450,37 +491,88 @@ def make_beard(bm, H, body_bvh, lmk):
 # ----------------------------------------------------------------------------------------------
 def lay_scales(bm, surf, rows, colour_of, lift=0.016, tag=None):
     """rows: list of (t_top, t_bot, count, phase). surf(a, t) -> (point, outward normal)."""
-    prof = [(0.0, 1.0), (0.30, 1.0), (0.56, 0.96), (0.76, 0.80), (0.90, 0.52), (0.975, 0.22)]
+    prof = [(0.0, 1.0), (0.42, 1.0), (0.72, 0.86), (0.92, 0.46)]
+    edge_mid = [0.0, 0.0, 0.10, 0.42]            # how near the rim the middle vertex of each row lies (1 = on the rim)
+    ed = bm.loops.layers.float.get("k2_edge") or bm.loops.layers.float.new("k2_edge")
     made = 0
     for r, (t0, t1, n, phase) in enumerate(rows):
         for c in range(n):
             a_c = 2 * math.pi * (c + phase) / n
             da = math.pi / n * 0.94
-            mat = colour_of(r, c, n)
+            p_mid, n_mid = surf(a_c, t0 + (t1 - t0) * 0.6)
+            mat = colour_of(r, c, n, p_mid, n_mid)
             vrows = []
             for v, hwf in prof:
                 t = t0 + (t1 - t0) * v
                 line = []
-                for u in (-1.0, -0.5, 0.0, 0.5, 1.0):
+                for u in (-1.0, 0.0, 1.0):
                     p, nrm = surf(a_c + u * da * hwf, t)
-                    off = 0.003 + lift * v + 0.005 * (1 - u * u)
+                    off = 0.003 + lift * v + 0.006 * (1 - u * u)
                     line.append(bm.verts.new(p + nrm * off))
                 vrows.append(line)
             tip_p, tip_n = surf(a_c, t1)
             tip = bm.verts.new(tip_p + tip_n * (0.003 + lift))
+            def setf(f):
+                f.material_index = mat; f.smooth = True
+                for lp in f.loops:
+                    e = 1.0
+                    for i, line in enumerate(vrows):
+                        if lp.vert is line[1]:
+                            e = edge_mid[i]
+                    lp[ed] = e
             for i in range(len(vrows) - 1):
-                for j in range(4):
-                    f = bm.faces.new((vrows[i][j], vrows[i + 1][j], vrows[i + 1][j + 1], vrows[i][j + 1])); f.material_index = mat; f.smooth = True
-            for j in range(4):
-                f = bm.faces.new((vrows[-1][j], tip, vrows[-1][j + 1])); f.material_index = mat; f.smooth = True
+                for j in range(2):
+                    setf(bm.faces.new((vrows[i][j], vrows[i + 1][j], vrows[i + 1][j + 1], vrows[i][j + 1])))
+            for j in range(2):
+                setf(bm.faces.new((vrows[-1][j], tip, vrows[-1][j + 1])))
             made += 1
     return made
 
 
-def inlay_colour(r, c, n, seed=0):
-    """The sheet's order: runs of red, green and blue down the rows, each row stepped against the last."""
+_SHEET_PX = None
+
+
+def _sheet_pixels():
+    """The sheet T-D as an array (rows top to bottom), read once. Nothing is written to it."""
+    global _SHEET_PX
+    if _SHEET_PX is None:
+        import numpy as np
+        cfg = json.load(open(os.path.join(REPO_ROOT, "config", "showcase.json")))
+        img = bpy.data.images.load(os.path.join(REPO_ROOT, cfg["keys"]["T-D"]["file"]))
+        w, h = img.size
+        arr = np.empty(w * h * 4, dtype=np.float32)
+        img.pixels.foreach_get(arr)
+        _SHEET_PX = arr.reshape(h, w, 4)[::-1, :, :3] ** (1 / 2.2)   # Blender hands sRGB files over linear; back to display values
+        bpy.data.images.remove(img)
+    return _SHEET_PX
+
+
+def inlay_colour(r, c, n, p=None, nrm=None, seed=0, H=3.5):
+    """Each scale's colour is named from the sheet where the sheet shows that scale (the front);
+    round the sides and back the sheet's order goes on: runs of red, green and blue, each row stepped."""
+    import colorsys
     seq = (M_RED, M_GREEN, M_BLUE, M_RED, M_BLUE, M_GREEN)
-    return seq[(c + 2 * r + seed + (c * 7 + r * 3) // 5) % len(seq)]
+    rule = seq[(c + 2 * r + seed + (c * 7 + r * 3) // 5) % len(seq)]
+    if p is None or nrm is None or nrm.y > -0.45:
+        return rule
+    px = _sheet_pixels()
+    X = int(round(SHEET["centre_x_px"] + p.x / H * SHEET["H_px"]))
+    Y = int(round(SHEET["sole_y_px"] - p.z / H * SHEET["H_px"]))
+    win = px[Y - 5:Y + 6, X - 5:X + 6].reshape(-1, 3)
+    votes = {M_RED: 0, M_GREEN: 0, M_BLUE: 0}
+    for rr, gg, bb in win[::3]:
+        hh, ss, vv = colorsys.rgb_to_hsv(float(rr), float(gg), float(bb))
+        hh *= 360
+        if ss < 0.21 or vv < 0.12:
+            continue
+        if 195 < hh < 285:
+            votes[M_BLUE] += 1
+        elif 95 < hh < 190:
+            votes[M_GREEN] += 1
+        elif (hh > 335 or hh < 14) and ss > 0.5:
+            votes[M_RED] += 1
+    best = max(votes, key=votes.get)
+    return best if votes[best] >= 8 else rule
 
 
 # ----------------------------------------------------------------------------------------------
@@ -514,8 +606,8 @@ def make_robe(bm, H):
         n = Vector((s / rx, -c / ry, 0.0)).normalized()
         return p, n
 
-    N = 56
-    rings = [[surf(2 * math.pi * k / N, t)[0] for k in range(N)] for t in [i / 10 for i in range(11)]]
+    N = 40
+    rings = [[surf(2 * math.pi * k / N, t)[0] for k in range(N)] for t in [i / 6 for i in range(7)]]
     rings.append([Vector((p.x * 0.985, ROBE_YC + (p.y - ROBE_YC) * 0.985, p.z + 0.03)) for p in rings[-1]])  # the hem turned under
     loft(bm, rings, cap0=False, cap1=True)
     pitch = (SH["forearm_bottom"] - F_HEM) / 12.0 * H     # twelve rows show between the arms and the hem on the sheet
@@ -525,7 +617,7 @@ def make_robe(bm, H):
         zt = z_bot + pitch * (r + 1.42)
         zb = z_bot + pitch * r - 0.012
         rows.append(((z_top - min(zt, z_top + 0.05)) / (z_top - z_bot), (z_top - zb) / (z_top - z_bot), 26, 0.5 * (r % 2)))
-    made = lay_scales(bm, surf, rows, inlay_colour)
+    made = lay_scales(bm, surf, rows, lambda r, c, n, p, nr: inlay_colour(r, c, n, p, nr, H=H))
     return {"robe_rows": n_rows + 1, "robe_scales": made, "pitch": pitch}
 
 
@@ -543,7 +635,7 @@ def make_cape(bm, H, body_bvh, arm_pts):
     # the upper arms under it, measured: the cape stays 0.03 m outside them
     def arm_reach(z):
         xs = [abs(p.x) for p in arm_pts if abs(p.z - z) < 0.06]
-        return (max(xs) + 0.03) if xs else 0.0
+        return (max(xs) + 0.022) if xs else 0.0
 
     def outline(t):
         s = t * L
@@ -579,8 +671,8 @@ def make_cape(bm, H, body_bvh, arm_pts):
             n = -n
         return p, n
 
-    N = 64
-    ts = [i / 14 for i in range(15)]
+    N = 48
+    ts = [i / 12 for i in range(13)]
     rings = [[surf(2 * math.pi * k / N, t) for k in range(N)] for t in ts]
     # the neck: the cape's top turns in and up against the neck, so no gap opens round it
     top = [Vector((p.x * 0.55, ROBE_YC + 0.01 + (p.y - ROBE_YC - 0.01) * 0.55, p.z + 0.05)) for p in rings[0]]
@@ -596,7 +688,7 @@ def make_cape(bm, H, body_bvh, arm_pts):
         per = 2 * math.pi * math.sqrt((rx * rx + 0.30 * 0.30) / 2) if rx > 0.3 else 2 * math.pi * rx * 1.1
         n = max(12, int(round(per / (0.031 * H))))
         rows.append((t0, t1, n, 0.5 * (r % 2)))
-    made = lay_scales(bm, surf_n, rows, lambda r, c, n: inlay_colour(r, c, n, seed=1), lift=0.018)
+    made = lay_scales(bm, surf_n, rows, lambda r, c, n, p, nr: inlay_colour(r, c, n, p, nr, seed=1, H=H), lift=0.018)
     return {"cape_rows": n_rows, "cape_scales": made}
 
 
@@ -630,7 +722,7 @@ def make_held(bm, H, lmk):
     hd = Vector((SICKLE_HANDLE_TOP[0] - FIST_SICKLE[0], 0.0, SICKLE_HANDLE_TOP[1] - FIST_SICKLE[1])).normalized()
     h_top = g + hd * ((SICKLE_HANDLE_TOP[1] * H - g.z) / hd.z)
     h_bot = g - hd * 0.105
-    tube(bm, [h_bot, g, h_top, h_top + hd * 0.02], [0.034, 0.034, 0.036, 0.042], segs=12)
+    tube(bm, [h_bot, g, h_top, h_top + hd * 0.02], [0.042, 0.042, 0.044, 0.050], segs=12)
     R = SICKLE_R * H
     # the arc starts at the grip's top and keeps the sheet's radius; its centre follows the built fist
     c = Vector((h_top.x - (SICKLE_HANDLE_TOP[0] - SICKLE_C[0]) * H, g.y, h_top.z + (SICKLE_C[1] - SICKLE_HANDLE_TOP[1]) * H))
@@ -640,10 +732,10 @@ def make_held(bm, H, lmk):
     for i in range(n + 1):
         t = i / n
         th = a0 - t * math.radians(196.0)
-        wdt = 0.024 * H * (math.sin(math.pi * min(1.0, t * 1.15 + 0.08)) ** 0.6) * (1 - t) ** 0.45 + 0.004
+        wdt = 0.040 * H * min(1.0, 0.45 + t * 9.0) * (1 - t) ** 0.62 + 0.003   # broad at the handle, tapering to the point
         outer.append(c + Vector((math.cos(th), 0, math.sin(th))) * R)
         inner.append(c + Vector((math.cos(th), 0, math.sin(th))) * (R - wdt))
-    th_y = 0.011
+    th_y = 0.016
     for (ya, yb, flip) in ((-th_y, None, False), (th_y, None, True)):
         pass
     vo_f = [bm.verts.new(p + Vector((0, -0.002, 0))) for p in outer]
@@ -780,7 +872,7 @@ def measure_built(bm, H, lmk, held, parts, part_layer, names):
         "elbows": span(body, 0.50 * H, 0.64 * H) / H,
         "head_with_ears": span(body, F_CHIN * H + 0.05, F_BROW * H) / H,
         "beard": span(beard, (F_BEARD_BOT + 0.02) * H, (F_BEARD_TOP - 0.035) * H) / H,
-        "crown_base": span(cap, F_BROW * H, (F_BROW + 0.012) * H) / H,
+        "crown_base": span(cap, F_BROW * H - 0.001, (F_BROW + 0.02) * H) / H,
         "crown_top": span(cap, 0.95 * H, 1.0 * H) / H,
         "horn_span": span(head_dress, 0.9 * H, 1.02 * H) / H,
         "robe_hips": span(robe, 0.48 * H, 0.52 * H) / H,

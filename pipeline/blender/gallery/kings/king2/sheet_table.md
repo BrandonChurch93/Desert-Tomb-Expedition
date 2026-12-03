@@ -30,7 +30,7 @@ Figure: second from the left. H = soles to the cap's top = 1164 px of the 2720x1
 | elbows | 0.357 |
 | head_with_ears | 0.138 |
 | beard | 0.089 |
-| crown_base | 0.050 |
+| crown_base | 0.126 |
 | crown_top | 0.145 |
 | horn_span | 0.337 |
 | robe_hips | 0.225 |
