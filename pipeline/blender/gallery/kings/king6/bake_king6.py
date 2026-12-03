@@ -353,14 +353,20 @@ def main():
     tower = part == PID["tower"]
     # Dec 3, 9:52 AM MT: the tower is gold as the cap under it. The courses of masonry cut into it (0.9 mm, every
     # 0.0078 H) made it read as brown brick in the hall and are gone: its gold, roughness and hammer marks are the cap's.
+    # Read on the sheet beside the maps' still, unmarked (STATED): the lowest tier holds a shallow niche for a door,
+    # gold inside, with an upright slit on each side of it, the tier over it two slits; the sheet has no dark windows
+    # and no dark door. Before, door and windows were dark and not metal in the albedo and read as black holes. Now
+    # they are gold as the wall: a recess in the height (and so in the normal map), a little rougher, and shaded in
+    # the occlusion map only. The tower's faces are small and plain on the sheet: the hammer's marks stand lower there.
+    height = np.where(tower, 0.4 * height, height)
     tfront = tower & (n_fr > 0.6)
-    door = tfront & (np.abs(xf) < 0.0085) & (zf > 0.899) & (zf < 0.9190)
-    wins = tfront & (((np.abs(ax - 0.021) < 0.0028) & (zf > 0.9400) & (zf < 0.9490)) | ((np.abs(xf) < 0.0028) & (zf > 0.9650) & (zf < 0.9750)))
-    dark = door | wins
-    alb = np.where(dark[..., None], np.array((0.030, 0.022, 0.014), dtype=np.float32), alb)
-    rough = np.where(dark, 0.85, rough)
-    metal = np.where(dark, 0.0, metal)
-    height = np.where(dark, height - 0.0045, height)
+    door = tfront & (np.abs(xf) < 0.0075) & (zf > 0.899) & (zf < 0.9185)
+    slits = tfront & (((np.abs(ax - 0.0235) < 0.0015) & (zf > 0.9060) & (zf < 0.9215)) | ((np.abs(ax - 0.0165) < 0.0015) & (zf > 0.9360) & (zf < 0.9475)))
+    dark = np.zeros(x.shape, dtype=bool)          # no texel of the tower is dark or without metal now
+    height = np.where(door, height - 0.0040, height)
+    height = np.where(slits, height - 0.0022, height)
+    rough = np.where(door | slits, rough + 0.10, rough)
+    recess_ao = np.where(door, 0.50, np.where(slits, 0.62, 1.0)).astype(np.float32)
 
     # the cap's band: beads side by side along the brow
     band = (part == PID["cap"]) & (zf < 0.8425) & (zf > 0.8310)
@@ -442,8 +448,13 @@ def main():
     alb = np.clip(alb, 0.0, 1.0)
     rough = np.clip(rough, 0.08, 1.0)
     ao = np.clip(0.25 + 0.75 * np.power(np.clip(AO, 0.0, 1.0), 0.8), 0.0, 1.0)
-    ao = np.where(cover, ao, 1.0)
+    ao = np.where(cover, ao * recess_ao, 1.0)
 
+    for nm_ in ("cap", "tower", "robe", "head"):
+        sel_ = cover & (part == PID[nm_]) & ~inlay
+        if sel_.any():
+            print(f"[king6] MEASURED in the maps, part {nm_}: albedo mean (linear) {[round(float(v), 3) for v in alb[sel_].mean(axis=0)]}, "
+                  f"roughness mean {float(rough[sel_].mean()):.3f}, metal mean {float(metal[sel_].mean()):.3f}, occlusion mean {float(ao[sel_].mean()):.3f}")
     gold_px = cover & (part != PID["other"]) & ~inlay & ~dark & (dust < 0.05)
     print(f"[king6] MEASURED in the maps: gold texels' metal mean {float(metal[gold_px].mean()):.3f} min {float(metal[gold_px].min()):.3f}; "
           f"inlay texels {int(inlay.sum())} metal mean {float(metal[inlay].mean()) if inlay.any() else -1:.3f}; "

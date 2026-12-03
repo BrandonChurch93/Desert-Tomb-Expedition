@@ -635,10 +635,7 @@ def build():
     for v in bm.verts:
         if v[play] == hid and v.co.z < z_nk1:
             wn = smooth(max(0.0, min(1.0, (z_nk1 - v.co.z) / (z_nk1 - z_nk0))))
-            # Dec 3, 9:52 AM MT: at 0.740 and 0.735 H the mesh stood 0.027 H wider than the sheet (0.1107 against 0.0833,
-            # 0.1293 against 0.1019: widths_built.json): the neck's base, which made the shoulders' line start high
-            # at the neck and read sloped. Drawn in further (0.42 before).
-            v.co.x *= 1.0 - 0.565 * wn
+            v.co.x *= 1.0 - 0.42 * wn
 
     L = {  # the head's landmarks in the king's frame
         "chin": to_local(Vector((0, y_chin, z_chin))),
@@ -668,7 +665,11 @@ def build():
 
     # ---- the robe: one closed shell from the neck to the hem, then the foot block ------------------------------
     NSEG = 44
-    zs = [0.736, 0.730, 0.722, 0.7136, 0.705, 0.697, 0.6887, 0.676, 0.6638, 0.645, 0.6265, 0.600, 0.5767, 0.558,
+    # Dec 3, 9:52 AM MT: a ring at 0.726 H. Between the rings at 0.730 and 0.722 the shell ran straight and stood 0.0054 H
+    # wider than the sheet at 0.725 (0.1642 against 0.1588, widths_built.json): the one row of the shoulders' line
+    # that differed by more than 0.005 H. (The rows at 0.740 and 0.735 differed by the staff's top beside the neck,
+    # which the mesh's measure counted and the sheet's did not: measure_mesh_widths.py leaves the staff out now.)
+    zs = [0.736, 0.730, 0.726, 0.722, 0.7136, 0.705, 0.697, 0.6887, 0.676, 0.6638, 0.645, 0.6265, 0.600, 0.5767, 0.558,
           0.5393, 0.527, 0.515, 0.502, 0.4895, 0.477, 0.4521, 0.425, 0.400, 0.365, 0.3276, 0.290, 0.2654, 0.228,
           0.2031, 0.1658, 0.1284, 0.108, 0.094]
     body_cy = -0.02
@@ -706,8 +707,11 @@ def build():
     for side, sgn in (("l", 1.0), ("r", -1.0)):
         el = lm[f"lowerarm_{side}"][0]
         r0, r1 = 0.039 * H, 0.031 * H
-        sh = Vector((sgn * (lerp_table(ROBE_HALF, 0.676) * H - r0), -0.135, 0.676 * H))
-        el2 = Vector((sgn * (lerp_table(ROBE_HALF, el.z / H) * H - r1), -0.150, el.z))
+        # Dec 3, 9:52 AM MT, CHOSEN (depth, one view): the sheet's upper arms are full round arms with a clear crease
+        # to the chest; here they stood 2.5 mm proud of the chest's front and read from the aisle as thin, the
+        # shoulders as narrow. They stand 20 mm further to the front now; the front outline is the same.
+        sh = Vector((sgn * (lerp_table(ROBE_HALF, 0.676) * H - r0), -0.155, 0.676 * H))
+        el2 = Vector((sgn * (lerp_table(ROBE_HALF, el.z / H) * H - r1), -0.165, el.z))
         axis = (el2 - sh).normalized()
         apts, arads = [], []
         for k in range(5):                      # the shoulder's round cap: a half ball in five rings

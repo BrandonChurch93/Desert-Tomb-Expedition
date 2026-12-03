@@ -17,12 +17,20 @@ z0 = min(c.z for c in co)
 ext = [max(c.x for c in co) - min(c.x for c in co), max(c.y for c in co) - min(c.y for c in co)]
 ax = 0 if False else None
 # the width runs across the aisle's view: the king faces +X in the world, so his width lies along Blender's Y
-edges = [(co[e.vertices[0]], co[e.vertices[1]]) for e in me.edges]
+# Dec 3, 9:52 AM MT: over 0.727 H the staff's top stands free beside the neck (to 0.755 H, its outer edge 0.075 H from
+# the middle line). The sheet's rows there are the neck's and the shoulders' own run; the mesh's rows counted the staff
+# and stood 0.027 H wider at 0.740 and 0.735. The staff is left out of the rows over 0.727 H.
+pf = me.attributes["partf"].data if "partf" in me.attributes else None
+STAFF = 9       # PARTS.index("staff") in build_king6.py
+is_staff = [pf is not None and int(round(pf[i].value)) == STAFF for i in range(len(me.vertices))]
+edges = [(co[e.vertices[0]], co[e.vertices[1]], is_staff[e.vertices[0]] or is_staff[e.vertices[1]]) for e in me.edges]
 rows = {}
 for f in [round(0.74 - 0.005 * i, 3) for i in range(0, 131)]:
     z = z0 + f * H
     ys = []
-    for a, b in edges:
+    for a, b, st in edges:
+        if st and f > 0.727:
+            continue
         if (a.z - z) * (b.z - z) <= 0 and a.z != b.z:
             t = (z - a.z) / (b.z - a.z)
             ys.append(a.y + (b.y - a.y) * t)
