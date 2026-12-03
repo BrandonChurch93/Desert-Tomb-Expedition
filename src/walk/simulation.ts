@@ -1,0 +1,974 @@
+// Full headless deterministic walk simulation across the entire route from Area 1 (dig camp)
+// to Area 9 (stars outside), complementing src/walk/state.ts without altering any existing API.
+// Covers all areas (1..9 including 4a treasury), all mechanisms from the Phase 1 state table,
+// all 12 set-back obstacles from config/showcase.json danger.causes, and all tool/message rules.
+// Zero wall clock, zero Math.random, zero drawing required.
+
+import showcaseConfig from '../../config/showcase.json';
+import {
+  WALK_STATE_TABLE,
+  allSetBacks,
+  stateNodeMap,
+  type ToolId,
+  type Vec3,
+  type WalkSetBack,
+  type WalkStateNode,
+} from './state-table';
+import {
+  createToolSystemState,
+  cloneToolSystemState,
+  dropTool,
+  embedSunDiscInDoorSlab,
+  evaluateDoorSealGate,
+  holsterTool,
+  lightWalkerTorch,
+  markToolUnreachable,
+  pickUpTool,
+  placeTorchInHolder,
+  restoreToolsAfterSetBack,
+  stepToolSystem,
+  takeTorchFromHolder,
+  type DoorSealCheck,
+  type ToolSystemState,
+  type WorldMessagePlacement,
+} from '../hands/tools';
+import {
+  CEILING_SPIKE_REST_HEIGHT_M,
+  ESCAPE_BRIDGE_STALL_FALL_S,
+  createInitialMechanismState,
+  cloneMechanismState,
+  resetEscapeRoomAfterSetBack,
+  resetKeyRoomAfterCeilingSetBack,
+  resetScorpionAfterSetBack,
+  stepMechanisms,
+  type EscapeRoomId,
+  type MechanismState,
+} from '../scenes/mechanisms';
+import { areaIdAtPosition, floorHeightAt } from '../scenes/colliders';
+
+export interface WalkEvent {
+  tick: number;
+  type: 'state' | 'mechanism' | 'tool' | 'setback' | 'gate_blocked' | 'gate_opened';
+  cue?: string;
+  detail: string;
+}
+
+export interface SetBackRecord {
+  id: string;
+  cause: string;
+  unit: string;
+  cue: string;
+  returnCue: string;
+  fromStateId: string;
+  returnStateId: string;
+  setBackPosition: Vec3;
+  tick: number;
+}
+
+export interface FullWalkState {
+  tick: number;
+  seed: number;
+  tickHz: number;
+  elapsedSeconds: number;
+  stateId: string;
+  areaId: string;
+  unit: string;
+  visitedAreas: string[];
+  visitedStates: string[];
+  walker: {
+    x: number;
+    y: number;
+    z: number;
+    yaw: number;
+    pitch: number;
+    eyeY: number;
+    moving: boolean;
+    running: boolean;
+    speedScale: number;
+    movingTowardExit: boolean;
+  };
+  tools: ToolSystemState;
+  mechanisms: MechanismState;
+  danger: {
+    healthBar: false;
+    gameOver: false;
+    flashRemainingSeconds: number;
+    lastSetBack: SetBackRecord | null;
+    setBackCount: number;
+  };
+  lastDoorSealCheck: (DoorSealCheck & { worldMessages: WorldMessagePlacement[] }) | null;
+  events: WalkEvent[];
+}
+
+export type WalkActionKind =
+  | 'read_map'
+  | 'take_tool'
+  | 'drop_tool'
+  | 'holster_tool'
+  | 'mark_unreachable'
+  | 'place_torch_holder'
+  | 'take_torch_holder'
+  | 'light_torch'
+  | 'brush_door_seal'
+  | 'fit_and_turn_sun_disc'
+  | 'light_ramp_brazier'
+  | 'press_dart_stone_prybar'
+  | 'step_on_dart_stone'
+  | 'light_ramp_torches'
+  | 'light_pillars_oil'
+  | 'align_four_mirrors'
+  | 'pry_treasury_chest'
+  | 'brush_treasury_wall'
+  | 'light_bridge_oil'
+  | 'pull_bridge_chain'
+  | 'collide_blade'
+  | 'fall_from_bridge'
+  | 'light_keyroom_torches'
+  | 'take_key'
+  | 'jam_gears'
+  | 'light_gallery_torches'
+  | 'strike_scorpion'
+  | 'take_scorpion_hit'
+  | 'light_burial_oil'
+  | 'unlock_sarcophagus'
+  | 'push_sarcophagus_lid'
+  | 'lift_mask'
+  | 'transition_state';
+
+export interface WalkScriptCommand {
+  kind: 'move_to' | 'wait' | 'action' | 'stall_in_escape' | 'turn_back_in_escape';
+  /** Target position for move_to */
+  to?: Vec3;
+  run?: boolean;
+  speedScale?: number;
+  /** Duration in seconds for wait / stall_in_escape / turn_back_in_escape */
+  seconds?: number;
+  /** Optional target stateId to record when move_to finishes or action runs */
+  targetStateId?: string;
+  /** Action details */
+  action?: WalkActionKind;
+  toolId?: ToolId;
+  holderId?: string;
+  dropPos?: Vec3;
+  /** Optional override for gallery torch indices */
+  torchIndices?: number[];
+}
+
+export interface WalkRunSummary {
+  startStateId: string;
+  endStateId: string;
+  finished: boolean;
+  totalTicks: number;
+  durationSeconds: number;
+  durationMinutes: number;
+  visitedAreas: string[];
+  setBacks: SetBackRecord[];
+}
+
+const STATE_NODES = stateNodeMap(WALK_STATE_TABLE);
+const SETBACKS_BY_ID = new Map<string, WalkSetBack>(
+  allSetBacks(WALK_STATE_TABLE).map((sb) => [sb.id, sb]),
+);
+
+const ESCAPE_ROOM_SETBACK_ID: Record<Exclude<EscapeRoomId, 'outside'>, string> = {
+  burial: 'sb_escape_burial',
+  gallery: 'sb_escape_gallery',
+  keyroom: 'sb_escape_keyroom',
+  bridge: 'sb_escape_bridge_sand',
+  pillars: 'sb_escape_pillars',
+  ramp: 'sb_escape_ramp',
+};
+
+export class WalkSimulation {
+  state: FullWalkState;
+  private readonly tickHz: number;
+  private readonly dt: number;
+  private readonly walkSpeedMps: number;
+  private readonly runSpeedMps: number;
+  private readonly eyeHeightM: number;
+  private readonly flashSeconds: number;
+
+  constructor(seed: number = showcaseConfig.seed) {
+    this.tickHz = showcaseConfig.clock.tickHz;
+    this.dt = 1 / this.tickHz;
+    this.walkSpeedMps = showcaseConfig.walk.walkSpeedMps;
+    this.runSpeedMps = showcaseConfig.walk.runSpeedMps;
+    this.eyeHeightM = showcaseConfig.walk.eyeHeightM;
+    this.flashSeconds = showcaseConfig.danger.flashSeconds;
+
+    const startNode = STATE_NODES.get(WALK_STATE_TABLE.startStateId)!;
+    const [sx, sy, sz] = startNode.position;
+
+    this.state = {
+      tick: 0,
+      seed,
+      tickHz: this.tickHz,
+      elapsedSeconds: 0,
+      stateId: startNode.id,
+      areaId: startNode.areaId,
+      unit: startNode.unit,
+      visitedAreas: [startNode.areaId],
+      visitedStates: [startNode.id],
+      walker: {
+        x: sx,
+        y: sy,
+        z: sz,
+        yaw: 0,
+        pitch: 0,
+        eyeY: sy + this.eyeHeightM,
+        moving: false,
+        running: false,
+        speedScale: 1,
+        movingTowardExit: false,
+      },
+      tools: createToolSystemState(),
+      mechanisms: createInitialMechanismState(seed),
+      danger: {
+        healthBar: false,
+        gameOver: false,
+        flashRemainingSeconds: 0,
+        lastSetBack: null,
+        setBackCount: 0,
+      },
+      lastDoorSealCheck: null,
+      events: [],
+    };
+
+    // Populate initial start messages at tick 0
+    stepToolSystem(this.state.tools, 0, [sx, sy, sz], this.eyeHeightM, true);
+  }
+
+  private recordAreaAndState(node: WalkStateNode): void {
+    this.state.stateId = node.id;
+    this.state.areaId = node.areaId;
+    this.state.unit = node.unit;
+    if (!this.state.visitedAreas.includes(node.areaId)) {
+      this.state.visitedAreas.push(node.areaId);
+    }
+    if (this.state.visitedStates[this.state.visitedStates.length - 1] !== node.id) {
+      this.state.visitedStates.push(node.id);
+    }
+    this.state.events.push({
+      tick: this.state.tick,
+      type: 'state',
+      detail: `${node.id} (area ${node.areaId}: ${node.unit})`,
+    });
+  }
+
+  private isWalkerOnEscapeBridgeSpan(): boolean {
+    if (!this.state.mechanisms.escapeActive) return false;
+    const z = this.state.walker.z;
+    return z > -63.5 && z < -56.0;
+  }
+
+  /** Step one deterministic fixed tick. Returns true if a set-back triggered on this tick. */
+  stepOneTick(moveStep?: { dx: number; dz: number; running: boolean; speedScale: number; movingTowardExit: boolean }): boolean {
+    const s = this.state;
+    const m = s.mechanisms;
+
+    // Advance flash timer
+    if (s.danger.flashRemainingSeconds > 0) {
+      s.danger.flashRemainingSeconds = Math.max(0, s.danger.flashRemainingSeconds - this.dt);
+    }
+
+    // Apply movement
+    if (moveStep && (moveStep.dx !== 0 || moveStep.dz !== 0)) {
+      s.walker.x += moveStep.dx;
+      s.walker.z += moveStep.dz;
+      s.walker.y = floorHeightAt(s.walker.x, s.walker.z);
+      s.walker.eyeY = s.walker.y + this.eyeHeightM;
+      s.walker.yaw = Math.atan2(-moveStep.dx, -moveStep.dz);
+      s.walker.moving = true;
+      s.walker.running = moveStep.running;
+      s.walker.speedScale = moveStep.speedScale;
+      s.walker.movingTowardExit = moveStep.movingTowardExit;
+    } else {
+      s.walker.moving = false;
+      s.walker.running = false;
+      s.walker.movingTowardExit = false;
+    }
+
+    s.tick += 1;
+    s.elapsedSeconds = s.tick / this.tickHz;
+
+    const walkerPos: Vec3 = [s.walker.x, s.walker.y, s.walker.z];
+    const onBridgeSpan = this.isWalkerOnEscapeBridgeSpan();
+
+    // Advance mechanisms
+    stepMechanisms(m, this.dt, s.elapsedSeconds, walkerPos, s.walker.movingTowardExit, onBridgeSpan);
+
+    // Advance tool timers & floating messages
+    const isBrightOutside = s.areaId === '1' || s.areaId === '2';
+    stepToolSystem(s.tools, this.dt, walkerPos, this.eyeHeightM, isBrightOutside);
+
+    // Check continuous danger triggers:
+    // 1. Key room spiked ceiling reaches walker's eyes (spike tips start at 2.4 m above floor)
+    if (m.keyRoomTrapActive && !m.keyRoomGearsJammed) {
+      const spikeHeightAboveFloor = CEILING_SPIKE_REST_HEIGHT_M - m.keyRoomCeilingDropM;
+      if (spikeHeightAboveFloor <= this.eyeHeightM) {
+        this.triggerSetBack('sb_keyroom_ceiling');
+        return true;
+      }
+    }
+
+    // 2. Escape bridge span breaking away under walker who stops or turns back
+    if (m.escapeActive && onBridgeSpan && m.escapeBridgeStallS >= ESCAPE_BRIDGE_STALL_FALL_S) {
+      this.triggerSetBack('sb_escape_bridge_fall');
+      return true;
+    }
+
+    // 3. Escape rising sand reaches walker's eyes in furthest room
+    if (m.escapeActive && m.escapeFurthestRoom !== 'outside' && !onBridgeSpan) {
+      const room = m.escapeFurthestRoom;
+      if (m.escapeSandLevelM[room] >= this.eyeHeightM) {
+        this.triggerSetBack(ESCAPE_ROOM_SETBACK_ID[room]);
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  /** Trigger a configured set-back by its ID in src/walk/state-table.json. */
+  triggerSetBack(setBackId: string): SetBackRecord {
+    const sb = SETBACKS_BY_ID.get(setBackId);
+    if (!sb) throw new Error(`Unknown set-back id: ${setBackId}`);
+    const returnNode = STATE_NODES.get(sb.returnStateId);
+    if (!returnNode) throw new Error(`Unknown return state id: ${sb.returnStateId}`);
+
+    const s = this.state;
+    const m = s.mechanisms;
+    const [rx, ry, rz] = sb.setBackPosition;
+
+    // 1. Flash screen for danger.flashSeconds
+    s.danger.flashRemainingSeconds = sb.flashSeconds;
+
+    // 2. Move walker to exact configured set-back position
+    s.walker.x = rx;
+    s.walker.y = ry;
+    s.walker.z = rz;
+    s.walker.eyeY = ry + this.eyeHeightM;
+    s.walker.moving = false;
+    s.walker.running = false;
+    s.walker.movingTowardExit = false;
+
+    // 3. Reset obstacle per kit/02-SUBJECT.md, How danger works
+    if (setBackId === 'sb_keyroom_ceiling') {
+      resetKeyRoomAfterCeilingSetBack(m);
+      restoreToolsAfterSetBack(s.tools, { inEscape: false, keyRoomReset: true, walkerPos: [rx, ry, rz] });
+    } else if (setBackId === 'sb_gallery_scorpion') {
+      resetScorpionAfterSetBack(m);
+      restoreToolsAfterSetBack(s.tools, { inEscape: false, walkerPos: [rx, ry, rz] });
+    } else if (m.escapeActive && m.escapeFurthestRoom !== 'outside') {
+      resetEscapeRoomAfterSetBack(m, m.escapeFurthestRoom);
+      restoreToolsAfterSetBack(s.tools, { inEscape: true, walkerPos: [rx, ry, rz] });
+    } else {
+      restoreToolsAfterSetBack(s.tools, { inEscape: false, walkerPos: [rx, ry, rz] });
+    }
+
+    this.recordAreaAndState(returnNode);
+
+    const record: SetBackRecord = {
+      id: sb.id,
+      cause: sb.cause,
+      unit: sb.unit,
+      cue: sb.cue,
+      returnCue: sb.returnCue,
+      fromStateId: sb.fromStateId,
+      returnStateId: sb.returnStateId,
+      setBackPosition: [rx, ry, rz],
+      tick: s.tick,
+    };
+    s.danger.lastSetBack = record;
+    s.danger.setBackCount += 1;
+    s.events.push({
+      tick: s.tick,
+      type: 'setback',
+      cue: sb.cue,
+      detail: `${sb.id}: ${sb.cause} -> ${sb.returnStateId} @ [${rx}, ${ry}, ${rz}] (returnCue ${sb.returnCue})`,
+    });
+
+    return record;
+  }
+
+  /** Walk or run deterministically to target position `to`. Stops early if a set-back fires. */
+  moveTo(
+    to: Vec3,
+    opts: { run?: boolean; speedScale?: number; targetStateId?: string } = {},
+  ): { reached: boolean; setBackTriggered: boolean } {
+    const run = Boolean(opts.run);
+    const speedScale = opts.speedScale ?? 1;
+    const baseSpeed = (run ? this.runSpeedMps : this.walkSpeedMps) * speedScale;
+    const stepDist = baseSpeed * this.dt;
+
+    const maxTicks = 60 * 60 * 5; // 5 min safety cap per single leg
+    for (let i = 0; i < maxTicks; i++) {
+      const dx = to[0] - this.state.walker.x;
+      const dz = to[2] - this.state.walker.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist <= stepDist) {
+        const towardExit = dz > 0 || (Math.abs(dz) < 1e-6 && this.state.mechanisms.escapeActive);
+        const sb = this.stepOneTick({
+          dx,
+          dz,
+          running: run,
+          speedScale,
+          movingTowardExit: towardExit,
+        });
+        if (sb) return { reached: false, setBackTriggered: true };
+        // Snap exact Y to target if provided on floor
+        this.state.walker.x = to[0];
+        this.state.walker.y = to[1];
+        this.state.walker.z = to[2];
+        this.state.walker.eyeY = to[1] + this.eyeHeightM;
+        if (opts.targetStateId) {
+          const node = STATE_NODES.get(opts.targetStateId);
+          if (node) this.recordAreaAndState(node);
+        }
+        return { reached: true, setBackTriggered: false };
+      }
+      const nx = (dx / dist) * stepDist;
+      const nz = (dz / dist) * stepDist;
+      const sb = this.stepOneTick({
+        dx: nx,
+        dz: nz,
+        running: run,
+        speedScale,
+        movingTowardExit: nz > 0,
+      });
+      if (sb) return { reached: false, setBackTriggered: true };
+    }
+    return { reached: false, setBackTriggered: false };
+  }
+
+  /** Wait in place for `seconds` deterministic ticks. Stops early if a set-back fires. */
+  waitSeconds(seconds: number): { setBackTriggered: boolean } {
+    const ticks = Math.max(1, Math.round(seconds * this.tickHz));
+    for (let i = 0; i < ticks; i++) {
+      if (this.stepOneTick()) return { setBackTriggered: true };
+    }
+    return { setBackTriggered: false };
+  }
+
+  /** Execute a single scripted action at the current position. */
+  performAction(cmd: WalkScriptCommand): boolean {
+    const s = this.state;
+    const m = s.mechanisms;
+    const pos: Vec3 = [s.walker.x, s.walker.y, s.walker.z];
+
+    switch (cmd.action) {
+      case 'read_map':
+        m.campMapRead = true;
+        break;
+      case 'take_tool':
+        if (cmd.toolId) pickUpTool(s.tools, cmd.toolId);
+        break;
+      case 'drop_tool':
+        if (cmd.toolId) dropTool(s.tools, cmd.toolId, cmd.dropPos ?? pos);
+        break;
+      case 'holster_tool':
+        if (cmd.toolId) holsterTool(s.tools, cmd.toolId);
+        break;
+      case 'mark_unreachable':
+        if (cmd.toolId) markToolUnreachable(s.tools, cmd.toolId, cmd.dropPos);
+        break;
+      case 'place_torch_holder':
+        if (cmd.holderId) placeTorchInHolder(s.tools, cmd.holderId);
+        break;
+      case 'take_torch_holder':
+        takeTorchFromHolder(s.tools);
+        break;
+      case 'light_torch':
+        lightWalkerTorch(s.tools);
+        break;
+      case 'brush_door_seal': {
+        if (
+          s.tools.inventory.brush.location === 'main_hand' ||
+          s.tools.inventory.brush.location === 'other_hand' ||
+          s.tools.inventory.brush.location === 'rides_at'
+        ) {
+          m.doorSealBrushed = true;
+        } else {
+          // Brush missing -> evaluate gate so dropped brush message is produced
+          s.lastDoorSealCheck = evaluateDoorSealGate(s.tools, false, pos, this.eyeHeightM, true);
+          s.events.push({ tick: s.tick, type: 'gate_blocked', detail: 'brush missing at door seal' });
+          return false;
+        }
+        break;
+      }
+      case 'fit_and_turn_sun_disc': {
+        const check = evaluateDoorSealGate(s.tools, m.doorSealBrushed, pos, this.eyeHeightM, true);
+        s.lastDoorSealCheck = check;
+        if (!check.allowed) {
+          s.events.push({
+            tick: s.tick,
+            type: 'gate_blocked',
+            detail: `door seal blocked: missing [${check.missingTools.join(', ')}]`,
+          });
+          return false;
+        }
+        m.doorSunDiscFitted = true;
+        m.doorSunDiscTurned = true;
+        embedSunDiscInDoorSlab(s.tools);
+        s.events.push({ tick: s.tick, type: 'gate_opened', detail: 'sun disc turned in door seal' });
+        break;
+      }
+      case 'light_ramp_brazier':
+        m.rampBrazierLit = true;
+        break;
+      case 'press_dart_stone_prybar':
+        m.dartStonePressed = true;
+        m.dartsFired = true;
+        break;
+      case 'step_on_dart_stone':
+        m.dartStonePressed = true;
+        m.dartsFired = true;
+        this.triggerSetBack('sb_ramp_dart');
+        return true;
+      case 'light_ramp_torches':
+        m.rampWallTorchesLit = [true, true, true];
+        break;
+      case 'light_pillars_oil':
+        m.pillarsOilLit = true;
+        break;
+      case 'align_four_mirrors':
+        m.mirrorsAligned = [true, true, true, true];
+        m.sunBeamHitsSeal = true;
+        break;
+      case 'pry_treasury_chest':
+        m.treasuryChestOpened = true;
+        m.treasuryJewelTaken = true;
+        m.treasurySmallCreaturesScattered = true;
+        break;
+      case 'brush_treasury_wall':
+        m.treasuryWallBrushed = true;
+        break;
+      case 'light_bridge_oil':
+        m.bridgeOilBasinLit = true;
+        m.bridgeFarBowlsLit = true;
+        break;
+      case 'pull_bridge_chain':
+        m.bridgeChainPulled = true;
+        break;
+      case 'collide_blade':
+        this.triggerSetBack('sb_bridge_blade');
+        return true;
+      case 'fall_from_bridge':
+        this.triggerSetBack('sb_bridge_fall');
+        return true;
+      case 'light_keyroom_torches':
+        m.keyRoomWallTorchesLit = [true, true];
+        break;
+      case 'take_key':
+        m.keyTaken = true;
+        m.keyRoomTrapActive = true;
+        m.keyRoomDoorsDropped = true;
+        pickUpTool(s.tools, 'key', 'main');
+        holsterTool(s.tools, 'key'); // Rides in canvas satchel on left hip
+        break;
+      case 'jam_gears':
+        m.keyRoomGearsJammed = true;
+        m.keyRoomTrapActive = false;
+        m.keyRoomDoorsLockedOpen = true;
+        // SP16: pry bar comes free once far door locks open
+        pickUpTool(s.tools, 'prybar', 'main');
+        break;
+      case 'light_gallery_torches': {
+        const indices = cmd.torchIndices ?? [0, 9, 2, 11, 4, 13];
+        for (const idx of indices) {
+          if (idx >= 0 && idx < m.galleryTorchesLit.length) {
+            m.galleryTorchesLit[idx] = true;
+          }
+        }
+        break;
+      }
+      case 'strike_scorpion':
+        if (m.scorpionEmerged && !m.scorpionDefeated) {
+          m.scorpionHitsTaken += 1;
+          if (m.scorpionHitsTaken >= m.scorpionHitsRequired) {
+            m.scorpionDefeated = true;
+          }
+        }
+        break;
+      case 'take_scorpion_hit':
+        this.triggerSetBack('sb_gallery_scorpion');
+        return true;
+      case 'light_burial_oil':
+        m.burialOilLit = true;
+        break;
+      case 'unlock_sarcophagus':
+        m.sarcophagusUnlocked = true;
+        break;
+      case 'push_sarcophagus_lid':
+        m.sarcophagusLidOpenProgress = 0.01;
+        break;
+      case 'lift_mask':
+        m.maskLifted = true;
+        m.escapeActive = true;
+        m.escapeFurthestRoom = 'burial';
+        m.escapeRoomEntrySandM.burial = 0;
+        holsterTool(s.tools, 'prybar');
+        pickUpTool(s.tools, 'mask', 'main');
+        break;
+      case 'transition_state':
+        break;
+      default:
+        break;
+    }
+
+    if (cmd.targetStateId) {
+      const node = STATE_NODES.get(cmd.targetStateId);
+      if (node) this.recordAreaAndState(node);
+    }
+    this.stepOneTick();
+    return true;
+  }
+
+  /** Run a full list of scripted commands deterministically. */
+  runScript(commands: readonly WalkScriptCommand[]): WalkRunSummary {
+    const startStateId = this.state.stateId;
+    const setBacksBefore = this.state.danger.setBackCount;
+    const recordedSetBacks: SetBackRecord[] = [];
+
+    for (const cmd of commands) {
+      const before = this.state.danger.setBackCount;
+      if (cmd.kind === 'move_to' && cmd.to) {
+        this.moveTo(cmd.to, {
+          run: cmd.run,
+          speedScale: cmd.speedScale,
+          targetStateId: cmd.targetStateId,
+        });
+      } else if (cmd.kind === 'wait') {
+        this.waitSeconds(cmd.seconds ?? 1);
+      } else if (cmd.kind === 'stall_in_escape') {
+        this.waitSeconds(cmd.seconds ?? 25);
+      } else if (cmd.kind === 'turn_back_in_escape') {
+        // Walk backwards (-z) for given duration until caught by rising sand or breaking bridge
+        const backTarget: Vec3 = [
+          this.state.walker.x,
+          this.state.walker.y,
+          this.state.walker.z - 25,
+        ];
+        const ticks = Math.max(1, Math.round((cmd.seconds ?? 25) * this.tickHz));
+        const stepDist = this.walkSpeedMps * this.dt;
+        for (let t = 0; t < ticks; t++) {
+          const sb = this.stepOneTick({
+            dx: 0,
+            dz: -stepDist,
+            running: false,
+            speedScale: 1,
+            movingTowardExit: false,
+          });
+          if (sb) break;
+          if (this.state.walker.z <= backTarget[2]) {
+            const sb2 = this.stepOneTick();
+            if (sb2) break;
+          }
+        }
+      } else if (cmd.kind === 'action') {
+        this.performAction(cmd);
+      }
+      if (this.state.danger.setBackCount > before && this.state.danger.lastSetBack) {
+        recordedSetBacks.push(this.state.danger.lastSetBack);
+      }
+    }
+
+    // Also include any setBacks triggered before if none added
+    void setBacksBefore;
+
+    return {
+      startStateId,
+      endStateId: this.state.stateId,
+      finished: this.state.stateId === WALK_STATE_TABLE.endStateId,
+      totalTicks: this.state.tick,
+      durationSeconds: this.state.elapsedSeconds,
+      durationMinutes: this.state.elapsedSeconds / 60,
+      visitedAreas: [...this.state.visitedAreas],
+      setBacks: recordedSetBacks,
+    };
+  }
+
+  snapshot(): FullWalkState {
+    return {
+      ...this.state,
+      visitedAreas: [...this.state.visitedAreas],
+      visitedStates: [...this.state.visitedStates],
+      walker: { ...this.state.walker },
+      tools: cloneToolSystemState(this.state.tools),
+      mechanisms: cloneMechanismState(this.state.mechanisms),
+      danger: {
+        ...this.state.danger,
+        lastSetBack: this.state.danger.lastSetBack ? { ...this.state.danger.lastSetBack } : null,
+      },
+      events: this.state.events.map((e) => ({ ...e })),
+    };
+  }
+}
+
+/**
+ * Build a complete scripted input sequence from Area 1 (dig camp) to Area 9 (stars outside).
+ * Follows the exact path points and stop durations from world/layout.json.
+ */
+export function buildFullRouteScript(options: {
+  includeTreasury?: boolean;
+  escapeRun?: boolean;
+  escapeSpeedScale?: number;
+} = {}): WalkScriptCommand[] {
+  const includeTreasury = options.includeTreasury ?? true;
+  const escapeRun = options.escapeRun ?? true;
+  const escapeSpeedScale = options.escapeSpeedScale ?? 1;
+
+  const cmds: WalkScriptCommand[] = [
+    // Area 1: Dig camp
+    { kind: 'move_to', to: [24.303, -1.2, 53.293], targetStateId: 'camp_map_read' },
+    { kind: 'action', action: 'read_map' },
+    { kind: 'wait', seconds: 8 },
+    { kind: 'move_to', to: [22.987, -1.2, 54.946] },
+    { kind: 'action', action: 'take_tool', toolId: 'torch' },
+    { kind: 'wait', seconds: 3 },
+    { kind: 'action', action: 'take_tool', toolId: 'prybar' },
+    { kind: 'wait', seconds: 3 },
+    { kind: 'action', action: 'take_tool', toolId: 'disc' },
+    { kind: 'action', action: 'holster_tool', toolId: 'disc', targetStateId: 'camp_tools_taken' },
+    { kind: 'wait', seconds: 3 },
+    { kind: 'move_to', to: [24.795, -1.2, 52.949] },
+    { kind: 'action', action: 'light_torch', targetStateId: 'camp_torch_lit' },
+    { kind: 'wait', seconds: 4 },
+
+    // Area 2: Canyon and tomb front
+    { kind: 'move_to', to: [4.589, -1.2, 28.553], targetStateId: 'front_canyon_entry' },
+    { kind: 'move_to', to: [0, -1.2, 22] },
+    { kind: 'move_to', to: [0, -1.2, 10] },
+    { kind: 'move_to', to: [0, -1.2, 7] },
+    { kind: 'move_to', to: [0, -0.1, 1.1], targetStateId: 'front_door_seal' },
+    { kind: 'action', action: 'place_torch_holder', holderId: 'holder_door_seal' },
+    { kind: 'action', action: 'holster_tool', toolId: 'prybar' },
+    { kind: 'action', action: 'brush_door_seal', targetStateId: 'front_seal_cleared' },
+    { kind: 'wait', seconds: 6 },
+    { kind: 'action', action: 'fit_and_turn_sun_disc', targetStateId: 'front_door_open' },
+    { kind: 'wait', seconds: 13 }, // 5 s turn + 8 s slab grinds down
+    { kind: 'action', action: 'take_torch_holder' },
+    { kind: 'action', action: 'take_tool', toolId: 'prybar' },
+
+    // Area 3: Entry ramp
+    { kind: 'move_to', to: [0, 0, 0], targetStateId: 'ramp_top' },
+    { kind: 'move_to', to: [1, -0.62, -4.961] },
+    { kind: 'action', action: 'light_ramp_brazier', targetStateId: 'ramp_brazier_lit' },
+    { kind: 'wait', seconds: 4 },
+    { kind: 'move_to', to: [0.45, -0.819, -6.549], targetStateId: 'ramp_dart_trap' },
+    { kind: 'action', action: 'press_dart_stone_prybar' },
+    { kind: 'wait', seconds: 6 },
+    { kind: 'move_to', to: [-0.9, -0.974, -7.789], targetStateId: 'ramp_past_trap' },
+    { kind: 'move_to', to: [-1.5, -1.861, -14.884] },
+    { kind: 'wait', seconds: 2 },
+    { kind: 'move_to', to: [1.5, -2.481, -19.846] },
+    { kind: 'wait', seconds: 2 },
+    { kind: 'action', action: 'light_ramp_torches' },
+
+    // Area 4: Hall of pillars
+    { kind: 'move_to', to: [0, -3.5, -28], targetStateId: 'pillars_entry' },
+    { kind: 'move_to', to: [-1.9, -3.5, -29.6] },
+    { kind: 'action', action: 'light_pillars_oil', targetStateId: 'pillars_lit' },
+    { kind: 'wait', seconds: 10 },
+  ];
+
+  if (includeTreasury) {
+    cmds.push(
+      { kind: 'move_to', to: [0, -3.5, -39.75] },
+      { kind: 'move_to', to: [2.55, -3.5, -39.75] },
+      { kind: 'move_to', to: [5.3, -3.5, -39.75], targetStateId: 'treasury_entry' },
+      { kind: 'move_to', to: [10, -3.5, -40.162] },
+      { kind: 'action', action: 'pry_treasury_chest', targetStateId: 'treasury_chest_opened' },
+      { kind: 'wait', seconds: 11 },
+      { kind: 'move_to', to: [7.6, -3.5, -41.45] },
+      { kind: 'action', action: 'brush_treasury_wall', targetStateId: 'treasury_wall_cleared' },
+      { kind: 'wait', seconds: 6 },
+      { kind: 'move_to', to: [5.3, -3.5, -39.75] },
+      { kind: 'move_to', to: [0, -3.5, -39.75], targetStateId: 'pillars_lit' },
+    );
+  }
+
+  cmds.push(
+    // Align 4 mirrors and open far door
+    { kind: 'move_to', to: [1.4, -3.5, -32.037] },
+    { kind: 'wait', seconds: 5 },
+    { kind: 'move_to', to: [-1.267, -3.5, -37.696] },
+    { kind: 'wait', seconds: 5 },
+    { kind: 'move_to', to: [1.4, -3.5, -38.082] },
+    { kind: 'wait', seconds: 5 },
+    { kind: 'move_to', to: [0, -3.5, -51.5] },
+    { kind: 'action', action: 'align_four_mirrors', targetStateId: 'pillars_mirrors_aligned' },
+    { kind: 'wait', seconds: 3 },
+
+    // Area 5: Blade bridge
+    { kind: 'move_to', to: [0, -3.5, -53] },
+    { kind: 'move_to', to: [0, -3.5, -55], targetStateId: 'bridge_near_ledge' },
+    { kind: 'move_to', to: [-1.75, -3.5, -55.2] },
+    { kind: 'action', action: 'light_bridge_oil', targetStateId: 'bridge_lit' },
+    { kind: 'wait', seconds: 7 },
+    { kind: 'move_to', to: [1.8, -3.5, -55.4] },
+    { kind: 'action', action: 'pull_bridge_chain' },
+    { kind: 'wait', seconds: 11 },
+    { kind: 'move_to', to: [0, -3.5, -56], targetStateId: 'bridge_extended' },
+    { kind: 'move_to', to: [0, -3.5, -59], targetStateId: 'bridge_crossing' },
+    { kind: 'wait', seconds: 2 },
+    { kind: 'move_to', to: [0, -3.5, -63.5], targetStateId: 'bridge_far_ledge' },
+
+    // Area 6: Key room
+    { kind: 'move_to', to: [0, -3.5, -65], targetStateId: 'keyroom_entry' },
+    { kind: 'move_to', to: [0, -3.5, -66] },
+    { kind: 'action', action: 'light_keyroom_torches' },
+    { kind: 'move_to', to: [-0.5, -3.5, -67.2] },
+    { kind: 'action', action: 'take_key', targetStateId: 'keyroom_trap_active' },
+    { kind: 'wait', seconds: 3 },
+    { kind: 'move_to', to: [-1.9, -3.5, -68.8] },
+    { kind: 'action', action: 'jam_gears' },
+    { kind: 'wait', seconds: 5 },
+    { kind: 'move_to', to: [0, -3.5, -69.5], targetStateId: 'keyroom_unlocked' },
+    { kind: 'wait', seconds: 3 },
+
+    // Area 7: Gallery of kings & giant scorpion
+    { kind: 'move_to', to: [0, -3.5, -70.2], targetStateId: 'gallery_entry' },
+    { kind: 'move_to', to: [-2.6, -3.5, -77.35] },
+    { kind: 'wait', seconds: 2 },
+    { kind: 'move_to', to: [2.6, -3.5, -80.85] },
+    { kind: 'wait', seconds: 2 },
+    { kind: 'move_to', to: [-2.6, -3.5, -84.35] },
+    { kind: 'wait', seconds: 2 },
+    { kind: 'move_to', to: [2.6, -3.5, -87.85] },
+    { kind: 'wait', seconds: 2 },
+    { kind: 'move_to', to: [-2.6, -3.5, -91.35], targetStateId: 'gallery_approaching' },
+    { kind: 'action', action: 'light_gallery_torches', torchIndices: [0, 9, 2, 11, 4, 13] },
+    { kind: 'move_to', to: [0, -3.5, -96], targetStateId: 'gallery_scorpion_fight' },
+    // Strike 4 times (handles both seeded 3-hit and 4-hit scorpion fights)
+    { kind: 'action', action: 'strike_scorpion' },
+    { kind: 'wait', seconds: 2 },
+    { kind: 'action', action: 'strike_scorpion' },
+    { kind: 'wait', seconds: 2 },
+    { kind: 'action', action: 'strike_scorpion' },
+    { kind: 'wait', seconds: 2 },
+    { kind: 'action', action: 'strike_scorpion', targetStateId: 'gallery_scorpion_defeated' },
+    { kind: 'move_to', to: [0, -3.5, -103.5] },
+    { kind: 'action', action: 'light_gallery_torches', torchIndices: [6, 15] },
+
+    // Area 8: Burial chamber
+    { kind: 'move_to', to: [0, -3.5, -104.5], targetStateId: 'burial_entry' },
+    { kind: 'move_to', to: [-0.25, -3.5, -105.375] },
+    { kind: 'action', action: 'light_burial_oil', targetStateId: 'burial_lit' },
+    { kind: 'wait', seconds: 8 },
+    { kind: 'move_to', to: [0, -3.5, -107.375] },
+    { kind: 'move_to', to: [0, -3, -108.438] },
+    { kind: 'action', action: 'unlock_sarcophagus', targetStateId: 'burial_unlocked' },
+    { kind: 'wait', seconds: 4 },
+    { kind: 'move_to', to: [-1.312, -3, -110.25] },
+    { kind: 'action', action: 'place_torch_holder', holderId: 'holder_sarcophagus' },
+    { kind: 'action', action: 'holster_tool', toolId: 'prybar' },
+    { kind: 'action', action: 'push_sarcophagus_lid', targetStateId: 'burial_lid_open' },
+    { kind: 'wait', seconds: 6 },
+    { kind: 'move_to', to: [-1.312, -3, -111.125] },
+    { kind: 'action', action: 'lift_mask', targetStateId: 'escape_burial_start' },
+    { kind: 'wait', seconds: 1 },
+
+    // Area 9: The escape (mask in hand, run back out to canyon mouth)
+    { kind: 'move_to', to: [0, -3.5, -107.375], run: escapeRun, speedScale: escapeSpeedScale, targetStateId: 'escape_burial_run' },
+    { kind: 'move_to', to: [0, -3.5, -104.5], run: escapeRun, speedScale: escapeSpeedScale, targetStateId: 'escape_gallery_start' },
+    { kind: 'move_to', to: [-1.2, -3.5, -96], run: escapeRun, speedScale: escapeSpeedScale, targetStateId: 'escape_gallery_run' },
+    { kind: 'move_to', to: [0, -3.5, -70], run: escapeRun, speedScale: escapeSpeedScale, targetStateId: 'escape_keyroom_start' },
+    { kind: 'move_to', to: [0, -3.5, -68], run: escapeRun, speedScale: escapeSpeedScale, targetStateId: 'escape_keyroom_run' },
+    { kind: 'move_to', to: [0, -3.5, -65], run: escapeRun, speedScale: escapeSpeedScale, targetStateId: 'escape_bridge_start' },
+    { kind: 'move_to', to: [0, -3.5, -64], run: escapeRun, speedScale: escapeSpeedScale, targetStateId: 'escape_bridge_ledge_run' },
+    { kind: 'move_to', to: [0, -3.5, -59.5], run: escapeRun, speedScale: escapeSpeedScale, targetStateId: 'escape_bridge_span_run' },
+    { kind: 'move_to', to: [0, -3.5, -53], run: escapeRun, speedScale: escapeSpeedScale, targetStateId: 'escape_pillars_start' },
+    { kind: 'move_to', to: [0, -3.5, -40], run: escapeRun, speedScale: escapeSpeedScale, targetStateId: 'escape_pillars_run' },
+    { kind: 'move_to', to: [0, -3.5, -28], run: escapeRun, speedScale: escapeSpeedScale, targetStateId: 'escape_ramp_start' },
+    { kind: 'move_to', to: [0, -1.75, -14], run: escapeRun, speedScale: escapeSpeedScale, targetStateId: 'escape_ramp_run' },
+    { kind: 'move_to', to: [0, 0, 0], run: escapeRun, speedScale: escapeSpeedScale },
+    { kind: 'move_to', to: [0.043, -1.2, 16.882], run: escapeRun, speedScale: escapeSpeedScale, targetStateId: 'escape_tomb_front' },
+    { kind: 'move_to', to: [0, -1.2, 22], run: escapeRun, speedScale: escapeSpeedScale },
+    { kind: 'move_to', to: [4.589, -1.2, 28.553], run: false, speedScale: escapeSpeedScale, targetStateId: 'escape_canyon_mouth' },
+  );
+
+  return cmds;
+}
+
+/**
+ * Build a scripted input sequence that walks up to a specific obstacle and deliberately
+ * triggers its set-back, for every one of the 12 causes in config/showcase.json danger.causes.
+ */
+export function buildObstacleSetBackScript(setBackId: string): WalkScriptCommand[] {
+  const full = buildFullRouteScript({ includeTreasury: false, escapeRun: true });
+
+  const sliceUntilState = (stateId: string): WalkScriptCommand[] => {
+    const idx = full.findIndex((c) => c.targetStateId === stateId);
+    if (idx < 0) throw new Error(`State ${stateId} not found in full route script`);
+    return full.slice(0, idx + 1);
+  };
+
+  switch (setBackId) {
+    case 'sb_ramp_dart':
+      return [
+        ...sliceUntilState('ramp_dart_trap'),
+        { kind: 'action', action: 'step_on_dart_stone' },
+      ];
+    case 'sb_bridge_blade':
+      return [
+        ...sliceUntilState('bridge_crossing'),
+        { kind: 'action', action: 'collide_blade' },
+      ];
+    case 'sb_bridge_fall':
+      return [
+        ...sliceUntilState('bridge_crossing'),
+        { kind: 'action', action: 'fall_from_bridge' },
+      ];
+    case 'sb_keyroom_ceiling':
+      return [
+        ...sliceUntilState('keyroom_trap_active'),
+        // Wait 22 s without jamming gears so the spiked ceiling reaches walker's eye height (~20 s)
+        { kind: 'wait', seconds: 22 },
+      ];
+    case 'sb_gallery_scorpion':
+      return [
+        ...sliceUntilState('gallery_scorpion_fight'),
+        { kind: 'action', action: 'take_scorpion_hit' },
+      ];
+    case 'sb_escape_burial':
+      return [
+        ...sliceUntilState('escape_burial_run'),
+        { kind: 'stall_in_escape', seconds: 25 },
+      ];
+    case 'sb_escape_gallery':
+      return [
+        ...sliceUntilState('escape_gallery_run'),
+        { kind: 'stall_in_escape', seconds: 25 },
+      ];
+    case 'sb_escape_keyroom':
+      return [
+        ...sliceUntilState('escape_keyroom_run'),
+        { kind: 'stall_in_escape', seconds: 25 },
+      ];
+    case 'sb_escape_bridge_sand':
+      return [
+        ...sliceUntilState('escape_bridge_ledge_run'),
+        { kind: 'stall_in_escape', seconds: 25 },
+      ];
+    case 'sb_escape_bridge_fall':
+      return [
+        ...sliceUntilState('escape_bridge_span_run'),
+        { kind: 'stall_in_escape', seconds: 5 },
+      ];
+    case 'sb_escape_pillars':
+      return [
+        ...sliceUntilState('escape_pillars_run'),
+        { kind: 'stall_in_escape', seconds: 25 },
+      ];
+    case 'sb_escape_ramp':
+      return [
+        ...sliceUntilState('escape_ramp_run'),
+        { kind: 'stall_in_escape', seconds: 25 },
+      ];
+    default:
+      throw new Error(`No obstacle set-back script for id: ${setBackId}`);
+  }
+}
+
+export { allSetBacks, WALK_STATE_TABLE };

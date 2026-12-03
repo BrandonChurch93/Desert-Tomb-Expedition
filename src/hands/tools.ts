@@ -1,0 +1,611 @@
+// Tools, hand/holster/holder slots, dropped/unreachable timers, and floating world-space
+// pick-up messages (kit/02-SUBJECT.md, Things the walker holds or picks up & The pick-up messages;
+// kit/08-BUILD-ORDER.md, Phase 2, steps 1 and 4).
+// Deterministic: no wall clock, no Math.random. Works both headlessly and with Three.js.
+
+import * as THREE from 'three';
+import showcaseConfig from '../../config/showcase.json';
+import {
+  WALK_STATE_TABLE,
+  createInitialInventory,
+  canTurnSunDiscAtDoorSeal,
+  isToolWithWalker,
+  stepToolsAndMessages,
+  type ActiveMessage,
+  type DoorSealCheck,
+  type HandSlot,
+  type ToolId,
+  type ToolInventory,
+  type ToolLocation,
+  type ToolState,
+  type Vec3,
+} from '../walk/state-table';
+
+export type { ActiveMessage, DoorSealCheck, HandSlot, ToolId, ToolInventory, ToolLocation, ToolState, Vec3 };
+
+/** Primary four tools carried or used from the start/camp (plus key & mask found later). */
+export const PRIMARY_TOOL_IDS: readonly ToolId[] = ['torch', 'prybar', 'disc', 'brush'] as const;
+export const ALL_TOOL_IDS: readonly ToolId[] = ['torch', 'prybar', 'disc', 'brush', 'key', 'mask'] as const;
+
+export interface IronHolder {
+  id: string;
+  areaId: string;
+  unit: string;
+  position: Vec3;
+  note: string;
+  isDoorSealHolder?: boolean;
+}
+
+/**
+ * Builder-placed iron torch holders (kit/02-SUBJECT.md, What the walker can do: The torch's holders).
+ * At least one in every inside room (3, 4, 4a, 5 near & far ledge, 6, 7, 8 at sarcophagus)
+ * plus one stake-with-ring driven into the sand drift beside the door seal (area 2).
+ */
+export const IRON_TORCH_HOLDERS: readonly IronHolder[] = [
+  {
+    id: 'holder_door_seal',
+    areaId: '2',
+    unit: 'front',
+    position: [0.85, 0.85, 1.1],
+    note: 'Iron stake with ring driven into the sand drift beside the tomb door seal (nothing fixed to the carved front).',
+    isDoorSealHolder: true,
+  },
+  {
+    id: 'holder_ramp_top',
+    areaId: '3',
+    unit: 'ramp',
+    position: [2.1, 1.35, -3.0],
+    note: 'Wall iron holder near the top of the entry ramp.',
+  },
+  {
+    id: 'holder_pillars_entry',
+    areaId: '4',
+    unit: 'pillars',
+    position: [-2.4, -2.0, -30.5],
+    note: 'Iron holder beside the near-left column of the hall of pillars.',
+  },
+  {
+    id: 'holder_treasury_entry',
+    areaId: '4a',
+    unit: 'treasury',
+    position: [6.0, -2.1, -38.6],
+    note: 'Wall iron holder inside the treasury doorway.',
+  },
+  {
+    id: 'holder_bridge_near',
+    areaId: '5',
+    unit: 'bridge',
+    position: [-2.55, -2.0, -55.0],
+    note: 'Wall iron holder on the near ledge of the blade bridge.',
+  },
+  {
+    id: 'holder_bridge_far',
+    areaId: '5',
+    unit: 'bridge',
+    position: [-2.55, -2.0, -64.4],
+    note: 'Wall iron holder on the far ledge of the blade bridge.',
+  },
+  {
+    id: 'holder_keyroom',
+    areaId: '6',
+    unit: 'keyroom',
+    position: [1.25, -2.0, -66.8],
+    note: 'Wall iron holder on the right wall of the key room.',
+  },
+  {
+    id: 'holder_gallery',
+    areaId: '7',
+    unit: 'gallery',
+    position: [-3.3, -2.0, -73.0],
+    note: 'Iron holder on the near-left pillar of the gallery of kings.',
+  },
+  {
+    id: 'holder_sarcophagus',
+    areaId: '8',
+    unit: 'burial',
+    position: [-1.85, -1.8, -110.25],
+    note: 'Standing iron holder on the raised platform beside the sarcophagus lid stop.',
+  },
+] as const;
+
+/**
+ * Floating world-space message styling per config/showcase.json messages.look:
+ * "floating words, warm white, soft shadow, no panel"
+ * Zero sound (messages.sound === 'none'); never fixed to screen (messages.fixedToScreen === false).
+ */
+export interface MessageVisualStyle {
+  look: string;
+  fontFamily: string;
+  color: string;
+  shadowColor: string;
+  fallbackShadowColor: string;
+  shadowBlurPx: number;
+  fallbackShadowBlurPx: number;
+  hasPanel: false;
+  hasBox: false;
+  hasCard: false;
+  fixedToScreen: false;
+  sound: 'none';
+  readDistanceM: number;
+  /** World-space vertical height of a single message line sized to read at readDistanceM. */
+  worldLineHeightM: number;
+}
+
+export const MESSAGE_VISUAL_STYLE: MessageVisualStyle = {
+  look: showcaseConfig.messages.look,
+  fontFamily: 'Georgia, "Times New Roman", serif',
+  color: '#FFF6E5',
+  shadowColor: 'rgba(16, 12, 8, 0.72)',
+  fallbackShadowColor: 'rgba(10, 8, 5, 0.94)',
+  shadowBlurPx: 10,
+  fallbackShadowBlurPx: 18,
+  hasPanel: false,
+  hasBox: false,
+  hasCard: false,
+  fixedToScreen: false,
+  sound: 'none',
+  readDistanceM: showcaseConfig.messages.readDistanceM,
+  worldLineHeightM: 0.14,
+};
+
+export interface WorldMessagePlacement {
+  thing: ToolId;
+  kind: ActiveMessage['kind'];
+  text: string;
+  worldPosition: Vec3;
+  atReadingDistance: boolean;
+  strongShadow: boolean;
+  style: MessageVisualStyle;
+}
+
+/** Initial world positions of the tools in world/layout.json. */
+export const INITIAL_TOOL_POSITIONS: Record<ToolId, Vec3> = {
+  // Open crate centre is [22.225, -1.05, 54.381], size [1.1, 0.3, 0.6], rotY 62.2 deg.
+  // Spread slightly across the crate so each start message floats on its own free side.
+  torch: [22.05, -0.88, 54.15],
+  prybar: [22.225, -0.88, 54.381],
+  disc: [22.40, -0.88, 54.61],
+  brush: [25.556, -0.35, 55.011],
+  key: [-0.6, -2.46, -68.0],
+  mask: [0, -2.475, -111.188],
+};
+
+/** Non-overlapping local offsets for start messages at the open crate (never lies across another tool). */
+const CRATE_MESSAGE_OFFSETS: Record<'torch' | 'prybar' | 'disc', Vec3> = {
+  torch: [-0.42, 0.32, -0.25],
+  prybar: [0.0, 0.56, 0.0],
+  disc: [0.42, 0.32, 0.25],
+};
+
+export interface ToolSystemState {
+  inventory: ToolInventory;
+  positions: Record<ToolId, Vec3>;
+  torchHolderId: string | null;
+  activeMessages: WorldMessagePlacement[];
+  doorSealMessages: WorldMessagePlacement[];
+}
+
+export function createToolSystemState(): ToolSystemState {
+  const inventory = createInitialInventory();
+  const positions: Record<ToolId, Vec3> = {
+    torch: [...INITIAL_TOOL_POSITIONS.torch],
+    prybar: [...INITIAL_TOOL_POSITIONS.prybar],
+    disc: [...INITIAL_TOOL_POSITIONS.disc],
+    brush: [...INITIAL_TOOL_POSITIONS.brush],
+    key: [...INITIAL_TOOL_POSITIONS.key],
+    mask: [...INITIAL_TOOL_POSITIONS.mask],
+  };
+  return {
+    inventory,
+    positions,
+    torchHolderId: null,
+    activeMessages: [],
+    doorSealMessages: [],
+  };
+}
+
+export function cloneToolSystemState(s: ToolSystemState): ToolSystemState {
+  const inv = {} as ToolInventory;
+  const pos = {} as Record<ToolId, Vec3>;
+  for (const id of ALL_TOOL_IDS) {
+    inv[id] = { ...s.inventory[id] };
+    pos[id] = [s.positions[id][0], s.positions[id][1], s.positions[id][2]];
+  }
+  return {
+    inventory: inv,
+    positions: pos,
+    torchHolderId: s.torchHolderId,
+    activeMessages: s.activeMessages.map((m) => ({
+      ...m,
+      worldPosition: [m.worldPosition[0], m.worldPosition[1], m.worldPosition[2]],
+    })),
+    doorSealMessages: s.doorSealMessages.map((m) => ({
+      ...m,
+      worldPosition: [m.worldPosition[0], m.worldPosition[1], m.worldPosition[2]],
+    })),
+  };
+}
+
+function handToLocation(hand: HandSlot): ToolLocation {
+  return hand === 'main' ? 'main_hand' : 'other_hand';
+}
+
+function defaultHandForTool(id: ToolId): HandSlot {
+  if (id === 'torch') return 'other';
+  return 'main';
+}
+
+function canRideOnWalker(id: ToolId): boolean {
+  // A lit torch never rides on the walker; mask has no place to ride.
+  return id === 'prybar' || id === 'disc' || id === 'brush' || id === 'key';
+}
+
+function findInHand(inv: ToolInventory, hand: HandSlot): ToolState | undefined {
+  const loc = handToLocation(hand);
+  return Object.values(inv).find((t) => t.location === loc);
+}
+
+/** Pick up a tool into a hand (moves any previous occupant of that hand to its holster/belt if it can ride, else other hand). */
+export function pickUpTool(
+  sys: ToolSystemState,
+  id: ToolId,
+  preferredHand?: HandSlot,
+): void {
+  const tool = sys.inventory[id];
+  const hand: HandSlot = preferredHand ?? defaultHandForTool(id);
+  const occupant = findInHand(sys.inventory, hand);
+  if (occupant && occupant.id !== id) {
+    if (canRideOnWalker(occupant.id)) {
+      occupant.location = 'rides_at';
+    } else {
+      const altHand: HandSlot = hand === 'main' ? 'other' : 'main';
+      const altOcc = findInHand(sys.inventory, altHand);
+      if (!altOcc) {
+        occupant.location = handToLocation(altHand);
+        occupant.lastHand = altHand;
+      } else if (canRideOnWalker(altOcc.id)) {
+        altOcc.location = 'rides_at';
+        occupant.location = handToLocation(altHand);
+        occupant.lastHand = altHand;
+      }
+    }
+  }
+  if (id === 'torch') {
+    sys.torchHolderId = null;
+  }
+  tool.location = handToLocation(hand);
+  tool.everPickedUp = true;
+  tool.lastHand = hand;
+  tool.droppedElapsedS = 0;
+  tool.unreachableElapsedS = 0;
+  tool.farReminderShown = false;
+  tool.distanceM = 0;
+}
+
+/** Holster a tool at its ridesAt slot (pry bar -> belt loop, disc/key -> satchel, brush -> belt). */
+export function holsterTool(sys: ToolSystemState, id: ToolId): boolean {
+  if (!canRideOnWalker(id)) return false;
+  const tool = sys.inventory[id];
+  tool.location = 'rides_at';
+  tool.everPickedUp = true;
+  tool.droppedElapsedS = 0;
+  tool.unreachableElapsedS = 0;
+  tool.farReminderShown = false;
+  tool.distanceM = 0;
+  return true;
+}
+
+/** Place the torch in a specific iron holder (keeps it lit; door-seal holder counts as with the walker at the door seal). */
+export function placeTorchInHolder(sys: ToolSystemState, holderId: string): IronHolder {
+  const holder = IRON_TORCH_HOLDERS.find((h) => h.id === holderId);
+  if (!holder) throw new Error(`Unknown iron torch holder: ${holderId}`);
+  const torch = sys.inventory.torch;
+  torch.everPickedUp = true;
+  torch.location = holder.isDoorSealHolder ? 'door_seal_holder' : 'rides_at';
+  torch.droppedElapsedS = 0;
+  torch.unreachableElapsedS = 0;
+  torch.farReminderShown = false;
+  torch.distanceM = 0;
+  sys.torchHolderId = holder.id;
+  sys.positions.torch = [...holder.position];
+  return holder;
+}
+
+/** Take the torch back from an iron holder into a hand. */
+export function takeTorchFromHolder(sys: ToolSystemState, hand: HandSlot = 'other'): void {
+  sys.torchHolderId = null;
+  pickUpTool(sys, 'torch', hand);
+}
+
+/** Light the walker's torch (SP14: at the camp oil lamp). */
+export function lightWalkerTorch(sys: ToolSystemState): void {
+  sys.inventory.torch.lit = true;
+}
+
+/** Drop a tool on the ground at a world position. */
+export function dropTool(sys: ToolSystemState, id: ToolId, position: Vec3): void {
+  const tool = sys.inventory[id];
+  if (id === 'torch') sys.torchHolderId = null;
+  tool.location = 'ground';
+  tool.droppedElapsedS = 0;
+  tool.unreachableElapsedS = 0;
+  tool.farReminderShown = false;
+  sys.positions[id] = [position[0], position[1], position[2]];
+}
+
+/** Mark a tool as unreachable (e.g., down the bridge shaft, behind a dropped slab, under escape sand). */
+export function markToolUnreachable(sys: ToolSystemState, id: ToolId, position?: Vec3): void {
+  const tool = sys.inventory[id];
+  if (id === 'torch') sys.torchHolderId = null;
+  tool.location = 'unreachable';
+  tool.droppedElapsedS = 0;
+  tool.unreachableElapsedS = 0;
+  tool.farReminderShown = false;
+  if (position) {
+    sys.positions[id] = [position[0], position[1], position[2]];
+  }
+}
+
+/** Embed the sun disc into the tomb door slab (SP15: stays in the slab and goes down with it). */
+export function embedSunDiscInDoorSlab(sys: ToolSystemState): void {
+  const disc = sys.inventory.disc;
+  disc.location = 'door_slab_embedded';
+  disc.everPickedUp = true;
+  disc.droppedElapsedS = 0;
+  disc.unreachableElapsedS = 0;
+  disc.farReminderShown = false;
+  sys.positions.disc = [0, 0.9, 0.32];
+}
+
+/**
+ * Restore all carried tools to the walker after a set-back (kit/02-SUBJECT.md, How danger works).
+ * In the escape, the mask is always in the walker's main hand.
+ * After a key-room ceiling set-back, the key returns to the pedestal and the pry bar to the belt loop.
+ */
+export function restoreToolsAfterSetBack(
+  sys: ToolSystemState,
+  opts: { inEscape: boolean; keyRoomReset?: boolean; walkerPos: Vec3 },
+): void {
+  const inv = sys.inventory;
+  if (inv.torch.everPickedUp) {
+    sys.torchHolderId = null;
+    inv.torch.location = 'other_hand';
+    inv.torch.droppedElapsedS = 0;
+    inv.torch.unreachableElapsedS = 0;
+    inv.torch.farReminderShown = false;
+  }
+  if (inv.prybar.everPickedUp) {
+    inv.prybar.location = opts.inEscape || opts.keyRoomReset ? 'rides_at' : 'main_hand';
+    inv.prybar.droppedElapsedS = 0;
+    inv.prybar.unreachableElapsedS = 0;
+    inv.prybar.farReminderShown = false;
+  }
+  if (inv.disc.everPickedUp && inv.disc.location !== 'door_slab_embedded') {
+    inv.disc.location = 'rides_at';
+    inv.disc.droppedElapsedS = 0;
+    inv.disc.unreachableElapsedS = 0;
+    inv.disc.farReminderShown = false;
+  }
+  inv.brush.location = 'rides_at';
+  inv.brush.droppedElapsedS = 0;
+  inv.brush.unreachableElapsedS = 0;
+  inv.brush.farReminderShown = false;
+
+  if (opts.keyRoomReset) {
+    inv.key.location = 'pedestal';
+    inv.key.everPickedUp = false;
+    inv.key.droppedElapsedS = 0;
+    inv.key.unreachableElapsedS = 0;
+    sys.positions.key = [...INITIAL_TOOL_POSITIONS.key];
+  } else if (inv.key.everPickedUp) {
+    inv.key.location = 'rides_at';
+    inv.key.droppedElapsedS = 0;
+    inv.key.unreachableElapsedS = 0;
+  }
+
+  if (opts.inEscape) {
+    inv.mask.everPickedUp = true;
+    inv.mask.location = 'main_hand';
+    inv.mask.lastHand = 'main';
+    inv.mask.droppedElapsedS = 0;
+    inv.mask.unreachableElapsedS = 0;
+    inv.mask.farReminderShown = false;
+    if (inv.prybar.location === 'main_hand') {
+      inv.prybar.location = 'rides_at';
+    }
+  }
+  syncCarriedPositions(sys, opts.walkerPos);
+}
+
+/** Update world positions of held/riding tools to follow the walker. */
+export function syncCarriedPositions(sys: ToolSystemState, walkerPos: Vec3): void {
+  for (const id of ALL_TOOL_IDS) {
+    const tool = sys.inventory[id];
+    if (tool.location === 'main_hand') {
+      sys.positions[id] = [walkerPos[0] + 0.25, walkerPos[1] + 1.15, walkerPos[2] - 0.3];
+    } else if (tool.location === 'other_hand') {
+      sys.positions[id] = [walkerPos[0] - 0.25, walkerPos[1] + 1.15, walkerPos[2] - 0.3];
+    } else if (tool.location === 'rides_at') {
+      if (id === 'torch' && sys.torchHolderId) {
+        const holder = IRON_TORCH_HOLDERS.find((h) => h.id === sys.torchHolderId);
+        if (holder) sys.positions.torch = [...holder.position];
+      } else {
+        sys.positions[id] = [walkerPos[0], walkerPos[1] + 0.9, walkerPos[2]];
+      }
+    } else if (tool.location === 'door_seal_holder') {
+      const doorHolder = IRON_TORCH_HOLDERS.find((h) => h.isDoorSealHolder)!;
+      sys.positions[id] = [...doorHolder.position];
+    }
+  }
+}
+
+function distance3(a: Vec3, b: Vec3): number {
+  return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+}
+
+function computeMessageWorldPosition(
+  msg: ActiveMessage,
+  toolPos: Vec3,
+  walkerEye: Vec3,
+  indexInGroup: number,
+): Vec3 {
+  if (msg.kind === 'take' && (msg.thing === 'torch' || msg.thing === 'prybar' || msg.thing === 'disc')) {
+    const off = CRATE_MESSAGE_OFFSETS[msg.thing];
+    return [toolPos[0] + off[0], toolPos[1] + off[1], toolPos[2] + off[2]];
+  }
+  if (msg.atReadingDistance) {
+    const dx = toolPos[0] - walkerEye[0];
+    const dy = toolPos[1] - walkerEye[1];
+    const dz = toolPos[2] - walkerEye[2];
+    const len = Math.hypot(dx, dy, dz) || 1;
+    const d = MESSAGE_VISUAL_STYLE.readDistanceM;
+    return [
+      walkerEye[0] + (dx / len) * d,
+      walkerEye[1] + (dy / len) * d * 0.25 + 0.08 + indexInGroup * 0.2,
+      walkerEye[2] + (dz / len) * d,
+    ];
+  }
+  // Dropped above the thing
+  return [toolPos[0], toolPos[1] + 0.38, toolPos[2]];
+}
+
+/**
+ * Step tool timers (dropSeconds, dropFarM, returnSeconds) and compute floating world-space messages.
+ * `brightBackground` enables the fallback stronger shadow (never a panel or card).
+ */
+export function stepToolSystem(
+  sys: ToolSystemState,
+  dtSeconds: number,
+  walkerPos: Vec3,
+  eyeHeightM: number = showcaseConfig.walk.eyeHeightM,
+  brightBackground = false,
+): WorldMessagePlacement[] {
+  syncCarriedPositions(sys, walkerPos);
+  const walkerEye: Vec3 = [walkerPos[0], walkerPos[1] + eyeHeightM, walkerPos[2]];
+
+  for (const id of ALL_TOOL_IDS) {
+    const tool = sys.inventory[id];
+    if (tool.location === 'ground') {
+      tool.distanceM = distance3(walkerPos, sys.positions[id]);
+    } else {
+      tool.distanceM = 0;
+    }
+  }
+
+  const rawMessages = stepToolsAndMessages(sys.inventory, dtSeconds, WALK_STATE_TABLE);
+  // If an unreachable tool returned, sync its position right away.
+  syncCarriedPositions(sys, walkerPos);
+
+  sys.activeMessages = rawMessages.map((m, idx) => ({
+    thing: m.thing,
+    kind: m.kind,
+    text: m.text,
+    worldPosition: computeMessageWorldPosition(m, sys.positions[m.thing], walkerEye, idx),
+    atReadingDistance: m.atReadingDistance,
+    strongShadow: brightBackground,
+    style: MESSAGE_VISUAL_STYLE,
+  }));
+
+  return sys.activeMessages;
+}
+
+/**
+ * Check the door-seal way-forward gate and populate world-space messages if blocked.
+ * Torch standing in the door-seal iron holder counts as with the walker.
+ */
+export function evaluateDoorSealGate(
+  sys: ToolSystemState,
+  sealBrushed: boolean,
+  walkerPos: Vec3,
+  eyeHeightM: number = showcaseConfig.walk.eyeHeightM,
+  brightBackground = false,
+): DoorSealCheck & { worldMessages: WorldMessagePlacement[] } {
+  const check = canTurnSunDiscAtDoorSeal(sys.inventory, sealBrushed, WALK_STATE_TABLE);
+  const walkerEye: Vec3 = [walkerPos[0], walkerPos[1] + eyeHeightM, walkerPos[2]];
+  const worldMessages: WorldMessagePlacement[] = check.messages.map((m, idx) => ({
+    thing: m.thing,
+    kind: m.kind,
+    text: m.text,
+    worldPosition: computeMessageWorldPosition(m, sys.positions[m.thing], walkerEye, idx),
+    atReadingDistance: m.atReadingDistance,
+    strongShadow: brightBackground,
+    style: MESSAGE_VISUAL_STYLE,
+  }));
+  sys.doorSealMessages = worldMessages;
+  return { ...check, worldMessages };
+}
+
+/**
+ * Create a Three.js world-space floating words sprite for a message.
+ * Plain serif letters in warm white with a soft dark shadow; NO panel, box, or card; zero sound.
+ * Safe in headless/Node environments (falls back to a minimal transparent sprite without DOM canvas).
+ */
+export function createFloatingWordSprite(placement: WorldMessagePlacement): THREE.Sprite {
+  let texture: THREE.Texture | null = null;
+  let aspect = 4;
+
+  if (typeof document !== 'undefined' && typeof document.createElement === 'function') {
+    const canvas = document.createElement('canvas');
+    const fontPx = 64;
+    const padX = 36;
+    const padY = 28;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.font = `${fontPx}px ${placement.style.fontFamily}`;
+      const metrics = ctx.measureText(placement.text);
+      const w = Math.max(128, Math.ceil(metrics.width + padX * 2));
+      const h = Math.ceil(fontPx * 1.4 + padY * 2);
+      canvas.width = w;
+      canvas.height = h;
+      aspect = w / h;
+
+      // Clear transparent canvas — NO panel, box, or card.
+      ctx.clearRect(0, 0, w, h);
+      ctx.font = `${fontPx}px ${placement.style.fontFamily}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.shadowColor = placement.strongShadow
+        ? placement.style.fallbackShadowColor
+        : placement.style.shadowColor;
+      ctx.shadowBlur = placement.strongShadow
+        ? placement.style.fallbackShadowBlurPx
+        : placement.style.shadowBlurPx;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 2;
+      ctx.fillStyle = placement.style.color;
+      ctx.fillText(placement.text, w / 2, h / 2);
+
+      texture = new THREE.CanvasTexture(canvas);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.needsUpdate = true;
+    }
+  }
+
+  const material = new THREE.SpriteMaterial({
+    map: texture,
+    transparent: true,
+    depthTest: true,
+    depthWrite: false,
+  });
+  const sprite = new THREE.Sprite(material);
+  const lineH = placement.style.worldLineHeightM;
+  sprite.scale.set(lineH * aspect, lineH, 1);
+  sprite.position.set(
+    placement.worldPosition[0],
+    placement.worldPosition[1],
+    placement.worldPosition[2],
+  );
+  sprite.name = `msg_${placement.thing}_${placement.kind}`;
+  sprite.userData = {
+    messageThing: placement.thing,
+    messageKind: placement.kind,
+    messageText: placement.text,
+    fixedToScreen: false,
+    hasPanel: false,
+    sound: 'none',
+    strongShadow: placement.strongShadow,
+  };
+  return sprite;
+}
+
+export { isToolWithWalker };
