@@ -116,3 +116,7 @@ python3 pipeline/blender/gallery/kings/king6/measure_world_still.py out/work/sti
   eye of about 0.023 H are STATED by eye on an unmarked crop, not measured by code; the beard's bare place is the
   mouth only.
 - Below the arms the robe's section is squarer (exponent 3.2): a flat front between two corners, as the sheet's.
+- Between 0.54 H and 0.65 H the robe's front stands 0.006 to 0.011 H further out (CHOSEN, a depth), so that the
+  crossed forearms lie half sunk in the chest as one block and not as rods in front of it. The outline is unchanged.
+- The beard's curls: rows 0.0047 H high, curls 0.0045 H wide, in the normal and roughness maps (STATED by eye beside
+  the sheet, not counted).

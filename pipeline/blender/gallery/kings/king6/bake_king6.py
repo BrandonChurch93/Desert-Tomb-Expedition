@@ -357,7 +357,7 @@ def main():
     if np.any(beard & cover):
         fr_ax = float(np.median(fr[beard & cover])) - 0.06
         s_arc = np.arctan2(x, np.maximum(fr - fr_ax, 1e-3)) * 0.16      # metres round the beard, about
-        ROWH, CW = 0.0062 * H, 0.0058 * H
+        ROWH, CW = 0.0047 * H, 0.0045 * H      # finer: the sheet's curls are small and tight
         rk = np.floor(z / ROWH)
         vv = z / ROWH - rk
         uu = s_arc / CW + 0.5 * (rk % 2)
@@ -365,7 +365,7 @@ def main():
         d2 = ((uu - 0.5) / 0.5) ** 2 + ((vv - 0.5) / 0.5) ** 2
         dome = np.clip(1.0 - d2, 0.0, 1.0) ** 0.6
         ringc = dome - 0.55 * np.clip(1.0 - d2 / 0.16, 0.0, 1.0)
-        height = np.where(beard, 0.0042 * ringc - 0.0016, height)
+        height = np.where(beard, 0.0034 * ringc - 0.0013, height)
         rough = np.where(beard, 0.34 + 0.07 * (1.0 - dome), rough)
     # the cobra: ribs across its hood
     cobra = (part == PID["uraeus"]) & (zf > 0.84)
