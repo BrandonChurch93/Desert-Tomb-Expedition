@@ -16,10 +16,10 @@ on the sheet: `facet_share` is the share of the patch's swing of light that lies
 
 | | sheet | round 12 (take 1) | round 13 (take 2) | round 14 (take 2) | round 15 (take 3) |
 |---|---|---|---|---|---|
-| `facet_share` | 0.233 | 0.175 | 0.516 | 0.552 | 0.235 |
-| `swing` | 0.059 | 0.019 | 0.040 | 0.039 | 0.034 |
-| marks across, mm | 8.1 | | | 6.0 | 4.1 |
-| marks up, mm | 6.0 | | | 21.4 | 16.1 |
+| `facet_share` | 0.233 | 0.175 | 0.516 | 0.552 | 0.233 |
+| `swing` | 0.059 | 0.019 | 0.040 | 0.039 | 0.035 |
+| marks across, mm | 8.1 | | | 6.0 | 4.0 |
+| marks up, mm | 6.0 | | | 21.4 | 15.9 |
 
 How it is laid (`sheets_r12.py`, `hammer_tile`; `bake_king7.py`): height = the picture's light softened by 3 px less its blur
 over 40 px, 0.5 mm deep (was 1.0 mm); roughness = the same with the picture's broad patches (30 px less 400 px) over it, swing
@@ -40,23 +40,29 @@ show skin that looks down by more than 10 degrees (the dark under the brow), and
 
 | | sheet | round 12 | round 13 | round 14 | round 14's thrown-away hood take | round 15 |
 |---|---|---|---|---|---|---|
-| `corr`, left / right eye | 1 / 1 | 0.44 / 0.30 | 0.45 / 0.31 | 0.54 / 0.43 | 0.67 / 0.59 | first take 0.83 / 0.68; second take (laid) 0.88 / 0.73 |
-| dark band, H | 0.870 to 0.890 | | | 0.878 to 0.894 | 0.874 to 0.894 / 0.892 | first 0.872 to 0.894 / 0.874 to 0.892; second 0.872 to 0.890 / 0.868 to 0.890 |
-| `ball` | 0.82 / 0.72 | | | 1.03 / 1.22 | 0.68 / 0.87 | first 0.78 / 0.79; second 0.99 / 1.01 |
+| `corr`, left / right eye | 1 / 1 | 0.44 / 0.30 | 0.45 / 0.31 | 0.54 / 0.43 | 0.67 / 0.59 | first try 0.83 / 0.68; second try 0.88 / 0.73; the take 0.57 / 0.45 |
+| dark band, H | 0.870 to 0.890 | | | 0.878 to 0.894 | 0.874 to 0.894 / 0.892 | first 0.872 to 0.894 / 0.874 to 0.892; second 0.872 to 0.890 / 0.868 to 0.890; the take 0.876 to 0.894 / 0.878 to 0.892 |
+| `ball` | 0.82 / 0.72 | | | 1.03 / 1.22 | 0.68 / 0.87 | first 0.78 / 0.79; second 0.99 / 1.01; the take 1.00 / 1.21 |
+| `rms` | 0 | | | 0.263 / 0.343 | | first 0.175 / 0.253; second 0.286 / 0.265; the take 0.249 / 0.332 |
 | mesh: lid in sight, H | | | | | | first 0.868 to 0.876; second 0.862 to 0.880 |
 | mesh: dark wall under the brow, H | | | | | | first 0.878 to 0.888; second 0.882 to 0.886 |
 
 The old measure (round 14: the line's own row against the lid over it) threw away the nearer take: it judged one row.
 
-What was changed (`build_king7.py`): first take: the socket and the lid together 0.0035 H down (`EYE_DZ`), the lid leaning back by
-0.0045 H (`LID_HOOD`). Its lid stood behind the socket's wall: in sight over 0.008 H only, with the wall under the brow dark
-over 0.010 H above it; by the eye it read as dark slots. Second take, the one laid: the lid taller (`LID_SZ` 1.16 -> 1.45) and
-prouder (`LID_PROUD` 0.0015 -> 0.0030 H), leaning back less (`LID_HOOD` 0.0012), the socket shallower (`SOCKET` 0.0040 ->
-0.0025 H), the crease over the lid lighter (`CREASE` 0.0022 -> 0.0008 H). `rms` against the sheet's profile: round 14
-0.263 / 0.343, first take 0.175 / 0.253, second take 0.286 / 0.265 (the profile's form is nearer, its swing is too large).
+Two tries were built, baked and drawn whole in this round (`build_king7.py`, by the environment's values):
 
-Still apart, by the eye beside the sheet: the lids now read as shut, domed lids with their line under them, as the sheet's; they
-are larger than the sheet's and darker than the face round them (the sheet's lids have the face's own tone).
+- First try: the socket and the lid together 0.0035 H down (`K7_EYE_DZ`), the lid leaning back by 0.0045 H (`K7_LID_HOOD`). Its
+  lid stood behind the socket's wall: in sight over 0.008 H only, with the wall under the brow dark over 0.010 H above it. In
+  the front still it read as dark slots.
+- Second try: besides, the lid taller (`K7_LID_SZ` 1.16 -> 1.45) and prouder (`K7_LID_PROUD` 0.0015 -> 0.0030 H), leaning back
+  less (`K7_LID_HOOD` 0.0012), the socket shallower (`K7_SOCKET` 0.0040 -> 0.0025 H), the crease lighter (`K7_CREASE` 0.0022 ->
+  0.0008 H). In the front still it read as shut, domed lids, larger and darker than the sheet's. In the world's close view,
+  seen from the aisle below, a black rim stood round each lid and the eyes read as dark hollows: worse than round 14's.
+
+Both front-still measures moved toward the sheet, and the world's close view, which the front still's measure does not see,
+got worse. So the round's take keeps round 14's lids unchanged (all six values as in `29cd7e0`), and the lids are not mended in
+this round. What the measure lacks: the same rows read in the close view's own angle (from the aisle, below), which is where
+the lids are judged.
 
 ## 3. The instep
 
@@ -70,7 +76,7 @@ The mend: the zone twice as tall (0.026 -> 0.052 H, `K7_FOOT_ZONE`), so the twis
 | | before (round 14) | after |
 |---|---|---|
 | face normals: largest step from row to row (2 mm), degrees | 3.79 | 1.91 |
-| the baked normal map along the same rows: largest step, degrees | 8.81 | 2.72 |
+| the baked normal map along the same rows: largest step, degrees | 8.81 | 3.21 |
 | smooth normals: steps over the tolerance | 15 | 2 (both at the sole's edge, 10 and 12 mm) |
 
 ## 4. The thumbs
@@ -82,11 +88,11 @@ vertex inside a finger (at -0.0022 one vertex stood 1.2 mm inside).
 
 | | sheet | round 14 | round 15 |
 |---|---|---|---|
-| blade at the picture's left | 0.64 | 0.84 | 0.73 at 8 degrees (first take), 0.75 at 14 degrees (second take, laid) |
+| blade at the picture's left | 0.64 | 0.84 | 0.73 (the take, 8 degrees); 0.75 at 14 degrees (tried) |
 | blade at the picture's right | 0.71 | 0.65 | 0.65 |
 
-The blade at the picture's left is rolled about its own axis (`K7_BLADE_ROLL_L`, 14 degrees). Not mended: both blades' ridges
-lie 0.005 to 0.006 H to the picture's left of the sheet's (sheet +0.0032 / +0.0032 H from the blade's middle, ours -0.0048 / -0.0024).
+The blade at the picture's left is rolled about its own axis (`K7_BLADE_ROLL_L`, 8 degrees). Not mended: both blades' ridges
+lie 0.005 to 0.006 H to the picture's left of the sheet's (sheet +0.0032 / +0.0032 H from the blade's middle, ours -0.0040 / -0.0024).
 
 ## 6. The robe
 

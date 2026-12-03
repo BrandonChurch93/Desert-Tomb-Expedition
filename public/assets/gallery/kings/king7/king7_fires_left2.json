@@ -10,7 +10,7 @@
   ],
   "encoding": "rgbm_pow4",
   "power": 4,
-  "range": 16.347637176513672,
+  "range": 15.244522094726562,
   "premultiplyAlpha": false,
   "width": 1024,
   "height": 1024,
@@ -29,23 +29,23 @@
   "lightReachM": 10.0,
   "bounceGain": 1.6,
   "blockers": 43,
-  "bakeSeconds": 81.36,
+  "bakeSeconds": 89.0,
   "state": "in work: plain blockers; the hall's emitter (round 12)",
   "stats": {
-    "peak": 16.347637176513672,
-    "mean": 0.08269491046667099,
-    "nonzero_fraction": 0.6537952423095703,
+    "peak": 15.244522094726562,
+    "mean": 0.0852576419711113,
+    "nonzero_fraction": 0.6724538803100586,
     "lit_texels_mean_rgb": [
-      0.2510913908481598,
-      0.10018254071474075,
-      0.028170421719551086
+      0.25148364901542664,
+      0.1005067378282547,
+      0.0283320602029562
     ],
     "lit_texels_median_rgb": [
-      0.19741758704185486,
-      0.06940840184688568,
-      0.01536700688302517
+      0.1992184966802597,
+      0.07008174806833267,
+      0.015477004460990429
     ],
     "bytes_exact": true,
-    "max_abs_err_over_peak": 0.0013972101403271844
+    "max_abs_err_over_peak": 0.00155176401209643
   }
 }
