@@ -14,7 +14,7 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadConfig } from './lib/config.mjs';
+import { ROOT, loadConfig } from './lib/config.mjs';
 import {
   DEFAULT_CHECKS,
   decodeAudioFile,
@@ -31,6 +31,7 @@ export const DEFAULT_AAC_BITRATE = '192k';
 export const DEFAULT_TAKE_GAP_SECONDS = 1.0;
 export const DEFAULT_INTER_PART_SILENCE_SECONDS = 2.0;
 export const DEFAULT_DURATION_TOLERANCE_SECONDS = 0.1;
+export const DEFAULT_REVIEW_PEAK_DB = -3;
 
 export const DEFAULT_FONT_CANDIDATES = [
   '/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf',
@@ -137,15 +138,43 @@ export function containsModelName(text) {
   return MODEL_NAME_PATTERNS.some((re) => re.test(value));
 }
 
+export function sanitizeDrawtextLine(text) {
+  return String(text ?? '')
+    .replace(/[\r\n]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function formatGainDb(gainDb) {
+  if (typeof gainDb !== 'number' || !Number.isFinite(gainDb)) return '';
+  if (Math.abs(gainDb) < 0.05) return '+0.0 dB';
+  return `${gainDb >= 0 ? '+' : ''}${gainDb.toFixed(1)} dB`;
+}
+
+export function resolveTakeWavPath(rawWavPath, { repoRoot = ROOT, baseDir = process.cwd() } = {}) {
+  const trimmed = String(rawWavPath ?? '').trim();
+  if (!trimmed) return '';
+  if (isAbsolute(trimmed)) return trimmed;
+  const fromRoot = resolve(repoRoot, trimmed);
+  if (existsSync(fromRoot)) return fromRoot;
+  const fromBase = resolve(baseDir, trimmed);
+  if (existsSync(fromBase)) return fromBase;
+  return fromRoot;
+}
+
 function defaultPartHeading(part) {
   if (part.title && String(part.title).trim()) return String(part.title).trim();
   if (part.kind === 'model_test') return 'Model Test';
   if (part.kind === 'bracket_test') return 'Bracket Test';
+  if (part.kind === 'prompt_test') return 'Prompt Test';
   const grp = part.groupName || part.groupLabel || part.group || 'Sampler';
-  return `Sound Test - ${grp}`;
+  return grp;
 }
 
-export function validateManifest(manifest, { baseDir = process.cwd(), checkFiles = true } = {}) {
+export function validateManifest(
+  manifest,
+  { baseDir = process.cwd(), repoRoot = ROOT, checkFiles = true } = {}
+) {
   const errors = [];
   if (!manifest || typeof manifest !== 'object') {
     return { ok: false, errors: ['Manifest must be a JSON object.'], parts: [] };
@@ -166,19 +195,19 @@ export function validateManifest(manifest, { baseDir = process.cwd(), checkFiles
     }
 
     const kind = String(rawPart.kind || '').trim();
-    if (!['model_test', 'bracket_test', 'sampler', 'sampler_group'].includes(kind)) {
+    if (!['model_test', 'bracket_test', 'prompt_test', 'sampler', 'sampler_group'].includes(kind)) {
       errors.push(
-        `${pLabel}: unsupported kind "${kind}" (expected model_test, bracket_test, or sampler).`
+        `${pLabel}: unsupported kind "${kind}" (expected model_test, bracket_test, prompt_test, or sampler).`
       );
       continue;
     }
 
     const canonicalKind = kind === 'sampler_group' ? 'sampler' : kind;
     const heading = defaultPartHeading({ ...rawPart, kind: canonicalKind });
-
-    if (canonicalKind === 'model_test' && containsModelName(heading)) {
-      errors.push(`${pLabel}: model_test heading must never contain a model name ("${heading}").`);
-    }
+    const subtitle =
+      typeof rawPart.subtitle === 'string' && rawPart.subtitle.trim()
+        ? sanitizeDrawtextLine(rawPart.subtitle)
+        : null;
 
     const rawTakes = Array.isArray(rawPart.takes) ? rawPart.takes : [];
     const omitted = Boolean(rawPart.omitted) || rawTakes.length === 0;
@@ -186,6 +215,12 @@ export function validateManifest(manifest, { baseDir = process.cwd(), checkFiles
       typeof rawPart.omittedReason === 'string' && rawPart.omittedReason.trim()
         ? rawPart.omittedReason.trim()
         : 'Not made';
+
+    const forbidModelNames =
+      !omitted && ['model_test', 'bracket_test', 'prompt_test'].includes(canonicalKind);
+    if (forbidModelNames && (containsModelName(heading) || (subtitle && containsModelName(subtitle)))) {
+      errors.push(`${pLabel}: ${canonicalKind} heading must never contain a model name ("${heading}").`);
+    }
 
     const takes = [];
     if (!omitted) {
@@ -200,31 +235,40 @@ export function validateManifest(manifest, { baseDir = process.cwd(), checkFiles
         const cueId = String(rawTake.cueId ?? '').trim();
         const name = String(rawTake.name ?? '').trim();
         const label = String(rawTake.label ?? '').trim();
+        const sublabel = String(rawTake.sublabel ?? '').trim();
+        const description = String(rawTake.description ?? '').trim();
         const rawWavPath = String(rawTake.wavPath ?? '').trim();
 
         if (!cueId) errors.push(`${tLabel}: cueId is required.`);
         if (!name) errors.push(`${tLabel}: name is required.`);
-        if (!label) errors.push(`${tLabel}: label is required.`);
+        if (canonicalKind !== 'sampler' && !label) {
+          errors.push(`${tLabel}: label is required.`);
+        }
         if (!rawWavPath) errors.push(`${tLabel}: wavPath is required.`);
 
-        if (canonicalKind === 'model_test') {
+        if (canonicalKind === 'model_test' || canonicalKind === 'prompt_test') {
           if (!/^[AB]$/.test(label)) {
             errors.push(
-              `${tLabel}: model_test take label must be "A" or "B" (never a model name); got "${label}".`
-            );
-          }
-          if (containsModelName(name) || containsModelName(cueId)) {
-            errors.push(
-              `${tLabel}: model_test take must never contain a model name (cueId="${cueId}", name="${name}").`
+              `${tLabel}: ${canonicalKind} take label must be "A" or "B" (never a model name); got "${label}".`
             );
           }
         }
 
-        const resolvedWavPath = rawWavPath
-          ? isAbsolute(rawWavPath)
-            ? rawWavPath
-            : resolve(baseDir, rawWavPath)
-          : '';
+        if (forbidModelNames) {
+          if (
+            containsModelName(name) ||
+            containsModelName(cueId) ||
+            containsModelName(label) ||
+            containsModelName(sublabel) ||
+            containsModelName(description)
+          ) {
+            errors.push(
+              `${tLabel}: ${canonicalKind} take must never contain a model name (cueId="${cueId}", name="${name}", label="${label}").`
+            );
+          }
+        }
+
+        const resolvedWavPath = resolveTakeWavPath(rawWavPath, { repoRoot, baseDir });
 
         if (checkFiles && resolvedWavPath && !existsSync(resolvedWavPath)) {
           errors.push(`${tLabel}: wavPath does not exist: ${resolvedWavPath}`);
@@ -234,6 +278,8 @@ export function validateManifest(manifest, { baseDir = process.cwd(), checkFiles
           cueId,
           name,
           label,
+          sublabel,
+          description,
           wavPath: resolvedWavPath,
           remade: Boolean(rawTake.remade),
         });
@@ -243,6 +289,7 @@ export function validateManifest(manifest, { baseDir = process.cwd(), checkFiles
     normalizedParts.push({
       kind: canonicalKind,
       title: heading,
+      subtitle,
       group: rawPart.group ? String(rawPart.group).trim() : null,
       groupName: rawPart.groupName ? String(rawPart.groupName).trim() : null,
       groupLabel: rawPart.groupLabel ? String(rawPart.groupLabel).trim() : null,
@@ -407,9 +454,10 @@ function assembleCompilationPcm(partPcms, { sampleRate, channels, interPartSilen
   };
 }
 
-function wrapText(text, maxChars = 54, maxLines = 4) {
-  const words = String(text ?? '').trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return '';
+export function wrapTextLines(text, maxChars = 54, maxLines = 4) {
+  const clean = sanitizeDrawtextLine(text);
+  const words = clean ? clean.split(' ').filter(Boolean) : [];
+  if (words.length === 0) return [];
   const lines = [];
   let current = '';
   for (const word of words) {
@@ -426,7 +474,61 @@ function wrapText(text, maxChars = 54, maxLines = 4) {
   if (current && lines.length < maxLines) {
     lines.push(current);
   }
-  return lines.join('\n');
+  return lines.map((line) => sanitizeDrawtextLine(line)).filter(Boolean);
+}
+
+function measureDecodedPeak(decoded) {
+  let peak = 0;
+  for (let ch = 0; ch < decoded.channels; ch++) {
+    const data = decoded.channelData[ch];
+    for (let i = 0; i < data.length; i++) {
+      const abs = Math.abs(data[i]);
+      if (abs > peak) peak = abs;
+    }
+  }
+  return peak;
+}
+
+export function peakNormalizeDecodedTake(decoded, targetPeakDb) {
+  const sourcePeakAmp = measureDecodedPeak(decoded);
+  const sourcePeakDb = ampToDb(sourcePeakAmp);
+  if (targetPeakDb === null || targetPeakDb === undefined || !Number.isFinite(targetPeakDb)) {
+    return {
+      decoded,
+      sourcePeakAmp,
+      sourcePeakDb,
+      gainDb: null,
+      linearGain: 1,
+    };
+  }
+  if (sourcePeakAmp <= 1e-9) {
+    return {
+      decoded,
+      sourcePeakAmp,
+      sourcePeakDb: -Infinity,
+      gainDb: 0,
+      linearGain: 1,
+    };
+  }
+  const gainDb = targetPeakDb - sourcePeakDb;
+  const linearGain = Math.pow(10, gainDb / 20);
+  const scaledChannels = decoded.channelData.map((ch) => {
+    const out = new Float32Array(ch.length);
+    for (let i = 0; i < ch.length; i++) {
+      out[i] = ch[i] * linearGain;
+    }
+    return out;
+  });
+  return {
+    decoded: {
+      ...decoded,
+      channelData: scaledChannels,
+    },
+    sourcePeakAmp,
+    sourcePeakDb,
+    gainDb,
+    linearGain,
+  };
 }
 
 function escapeFilterPath(filePath) {
@@ -447,13 +549,56 @@ function renderPartVideo({
   height = DEFAULT_HEIGHT,
   fps = DEFAULT_FPS,
 }) {
-  const headingFile = join(workDir, `p${partIndex}_heading.txt`);
-  writeFileSync(headingFile, `Desert Tomb Expedition\n${part.title}`, 'utf8');
-
   const filters = [
     `color=c=0x111216:s=${width}x${height}:r=${fps}:d=${durationSeconds.toFixed(4)}`,
-    `drawtext=fontfile='${escapeFilterPath(boldFont)}':textfile='${escapeFilterPath(headingFile)}':fontsize=30:fontcolor=0xA89F91:line_spacing=10:x=72:y=56`,
   ];
+  const drawtextFiles = [];
+
+  function addDrawtext({ filename, text, font, fontsize, fontcolor, x, y, enable = null }) {
+    const clean = sanitizeDrawtextLine(text);
+    if (!clean) return;
+    const filePath = join(workDir, filename);
+    writeFileSync(filePath, clean, 'utf8');
+    drawtextFiles.push({ filename, text: clean, fontsize, y });
+    const enableClause = enable ? `:enable='${enable}'` : '';
+    filters.push(
+      `drawtext=fontfile='${escapeFilterPath(font)}':textfile='${escapeFilterPath(filePath)}':fontsize=${fontsize}:fontcolor=${fontcolor}:x=${x}:y=${y}${enableClause}`
+    );
+  }
+
+  // Heading lines drawn as separate drawtext filters (no \n inside any textfile)
+  addDrawtext({
+    filename: `p${partIndex}_heading_1.txt`,
+    text: 'Desert Tomb Expedition',
+    font: boldFont,
+    fontsize: 28,
+    fontcolor: '0xA89F91',
+    x: '72',
+    y: '52',
+  });
+  addDrawtext({
+    filename: `p${partIndex}_heading_2.txt`,
+    text: part.title,
+    font: boldFont,
+    fontsize: 30,
+    fontcolor: '0xD8C9B0',
+    x: '72',
+    y: '88',
+  });
+  if (part.subtitle) {
+    const subLines = wrapTextLines(part.subtitle, 64, 2);
+    for (let sIdx = 0; sIdx < subLines.length; sIdx++) {
+      addDrawtext({
+        filename: `p${partIndex}_heading_sub_${sIdx}.txt`,
+        text: subLines[sIdx],
+        font: regularFont,
+        fontsize: 24,
+        fontcolor: '0xA89F91',
+        x: '72',
+        y: String(128 + sIdx * 32),
+      });
+    }
+  }
 
   for (let tIdx = 0; tIdx < part.takes.length; tIdx++) {
     const take = part.takes[tIdx];
@@ -461,22 +606,77 @@ function renderPartVideo({
     const end = take.partEndSeconds.toFixed(4);
     const enable = `between(t,${start},${end})`;
 
-    const titleFile = join(workDir, `p${partIndex}_t${tIdx}_title.txt`);
-    const labelFile = join(workDir, `p${partIndex}_t${tIdx}_label.txt`);
+    const cueLine = `${take.cueId} — ${take.name}`;
+    addDrawtext({
+      filename: `p${partIndex}_t${tIdx}_title.txt`,
+      text: cueLine,
+      font: boldFont,
+      fontsize: 42,
+      fontcolor: '0xF5EFE6',
+      x: '(w-text_w)/2',
+      y: '265',
+      enable,
+    });
 
-    const cueLine = `${take.cueId}  —  ${take.name}`;
-    const displayLabel =
-      part.kind === 'model_test' ? `Clip ${take.label}` : wrapText(take.label, 52, 4);
-
-    writeFileSync(titleFile, cueLine, 'utf8');
-    writeFileSync(labelFile, displayLabel, 'utf8');
-
-    filters.push(
-      `drawtext=fontfile='${escapeFilterPath(boldFont)}':textfile='${escapeFilterPath(titleFile)}':fontsize=46:fontcolor=0xF5EFE6:x=(w-text_w)/2:y=290:enable='${enable}'`
-    );
-    filters.push(
-      `drawtext=fontfile='${escapeFilterPath(regularFont)}':textfile='${escapeFilterPath(labelFile)}':fontsize=${part.kind === 'model_test' ? 60 : 32}:fontcolor=0xD8C9B0:line_spacing=12:x=(w-text_w)/2:y=380:enable='${enable}'`
-    );
+    if (part.kind === 'model_test' || part.kind === 'prompt_test') {
+      addDrawtext({
+        filename: `p${partIndex}_t${tIdx}_label.txt`,
+        text: `Clip ${take.label}`,
+        font: regularFont,
+        fontsize: 58,
+        fontcolor: '0xD8C9B0',
+        x: '(w-text_w)/2',
+        y: '350',
+        enable,
+      });
+    } else if (part.kind === 'bracket_test') {
+      addDrawtext({
+        filename: `p${partIndex}_t${tIdx}_label.txt`,
+        text: take.label,
+        font: regularFont,
+        fontsize: 34,
+        fontcolor: '0xD8C9B0',
+        x: '(w-text_w)/2',
+        y: '345',
+        enable,
+      });
+      const subText = sanitizeDrawtextLine(take.sublabel || take.description || '');
+      if (subText) {
+        const subLines = wrapTextLines(subText, 58, 3);
+        for (let lIdx = 0; lIdx < subLines.length; lIdx++) {
+          addDrawtext({
+            filename: `p${partIndex}_t${tIdx}_sub_${lIdx}.txt`,
+            text: subLines[lIdx],
+            font: regularFont,
+            fontsize: 26,
+            fontcolor: '0xA89F91',
+            x: '(w-text_w)/2',
+            y: String(405 + lIdx * 36),
+            enable,
+          });
+        }
+      }
+    } else {
+      const descText = sanitizeDrawtextLine(take.description || take.label || '');
+      const isDuplicateTitle =
+        descText === sanitizeDrawtextLine(`${take.cueId} - ${take.name}`) ||
+        descText === sanitizeDrawtextLine(`${take.cueId} — ${take.name}`);
+      if (descText && !isDuplicateTitle) {
+        const descLines = wrapTextLines(descText, 54, 4);
+        for (let lIdx = 0; lIdx < descLines.length; lIdx++) {
+          addDrawtext({
+            filename: `p${partIndex}_t${tIdx}_desc_${lIdx}.txt`,
+            text: descLines[lIdx],
+            font: regularFont,
+            fontsize: 30,
+            fontcolor: '0xD8C9B0',
+            x: '(w-text_w)/2',
+            y: String(355 + lIdx * 42),
+            enable,
+          });
+        }
+      }
+    }
   }
 
   const filterScriptPath = join(workDir, `p${partIndex}_vf.txt`);
@@ -517,6 +717,8 @@ function renderPartVideo({
     ],
     { stdio: 'pipe', maxBuffer: 16 * 1024 * 1024 }
   );
+
+  return drawtextFiles;
 }
 
 export function buildTimeListMarkdown(timeline, { number, creditsSpent, cap }) {
@@ -540,10 +742,36 @@ export function buildTimeListMarkdown(timeline, { number, creditsSpent, cap }) {
 
     lines.push(`## ${part.title} (starts at ${formatTimestamp(part.compilationStartSeconds)})`);
     lines.push('');
+    if (part.subtitle) {
+      lines.push(part.subtitle);
+      lines.push('');
+    }
     for (const take of part.takes) {
       const ts = formatTimestamp(take.compilationStartSeconds);
-      const remadeTag = take.remade ? ' [remade]' : '';
-      lines.push(`- ${ts} | ${take.cueId} | ${take.name} | ${take.label}${remadeTag}`);
+      const gainText =
+        typeof take.gainDb === 'number' && Number.isFinite(take.gainDb)
+          ? formatGainDb(take.gainDb)
+          : '';
+      const remadeTag = take.remade ? '[remade]' : '';
+
+      let detail = '';
+      if (part.kind === 'model_test' || part.kind === 'prompt_test') {
+        const core = [take.label, gainText].filter(Boolean).join(', ');
+        detail = [core, remadeTag].filter(Boolean).join(' ');
+      } else if (part.kind === 'bracket_test') {
+        const bracketDesc = sanitizeDrawtextLine(take.sublabel || take.description || '');
+        const labelWithSub = bracketDesc ? `${take.label} — ${bracketDesc}` : take.label;
+        const core = [labelWithSub, gainText].filter(Boolean).join(', ');
+        detail = [core, remadeTag].filter(Boolean).join(' ');
+      } else {
+        detail = [gainText, remadeTag].filter(Boolean).join(' ');
+      }
+
+      if (detail) {
+        lines.push(`- ${ts} | ${take.cueId} | ${take.name} | ${detail}`);
+      } else {
+        lines.push(`- ${ts} | ${take.cueId} | ${take.name}`);
+      }
     }
     lines.push('');
   }
@@ -723,6 +951,7 @@ export function packageSoundTest({
   cap = null,
   takeGapSeconds = null,
   interPartSilenceSeconds = null,
+  reviewPeakDb = undefined,
   config = null,
   throwOnCheckFailure = true,
 } = {}) {
@@ -746,7 +975,7 @@ export function packageSoundTest({
     baseDir = dirname(resolvedManifestPath);
   }
 
-  const validation = validateManifest(manifestObj, { baseDir, checkFiles: true });
+  const validation = validateManifest(manifestObj, { baseDir, repoRoot: ROOT, checkFiles: true });
   if (!validation.ok) {
     throw new Error(`Manifest validation failed:\n- ${validation.errors.join('\n- ')}`);
   }
@@ -774,6 +1003,20 @@ export function packageSoundTest({
         ? manifestObj.interPartSilenceSeconds
         : DEFAULT_INTER_PART_SILENCE_SECONDS;
 
+  const resolvedReviewPeakDb =
+    reviewPeakDb === null
+      ? null
+      : typeof reviewPeakDb === 'number' && Number.isFinite(reviewPeakDb)
+        ? reviewPeakDb
+        : manifestObj.reviewPeakDb === null
+          ? null
+          : typeof manifestObj.reviewPeakDb === 'number' && Number.isFinite(manifestObj.reviewPeakDb)
+            ? manifestObj.reviewPeakDb
+            : typeof loadedConfig?.elevenlabs?.soundTest?.reviewPeakDb === 'number' &&
+                Number.isFinite(loadedConfig.elevenlabs.soundTest.reviewPeakDb)
+              ? loadedConfig.elevenlabs.soundTest.reviewPeakDb
+              : DEFAULT_REVIEW_PEAK_DB;
+
   const resolvedCreditsSpent =
     creditsSpent !== null && creditsSpent !== undefined
       ? Number(creditsSpent)
@@ -796,21 +1039,31 @@ export function packageSoundTest({
   const regularFont = resolveFont(DEFAULT_FONT_CANDIDATES);
   const boldFont = resolveFont(DEFAULT_BOLD_FONT_CANDIDATES);
 
-  // 1. Decode all source WAVs at target sample rate
+  // 1. Decode all source WAVs at target sample rate and apply review-only peak normalization
   let maxChannels = 1;
   const decodedByPart = new Map();
+  const levelStatsByPart = new Map();
   for (let pIdx = 0; pIdx < validation.parts.length; pIdx++) {
     const part = validation.parts[pIdx];
     if (part.omitted) continue;
-    const decodedTakes = part.takes.map((take) => {
+    const decodedTakes = [];
+    const levelStats = [];
+    for (const take of part.takes) {
       const dec = decodeTakeToSampleRate(take.wavPath, sampleRate);
       if (dec.channels > maxChannels) maxChannels = dec.channels;
-      return dec;
-    });
+      const leveled = peakNormalizeDecodedTake(dec, resolvedReviewPeakDb);
+      decodedTakes.push(leveled.decoded);
+      levelStats.push({
+        sourcePeakDb: leveled.sourcePeakDb,
+        gainDb: leveled.gainDb,
+        reviewPeakDb: resolvedReviewPeakDb,
+      });
+    }
     decodedByPart.set(pIdx, decodedTakes);
+    levelStatsByPart.set(pIdx, levelStats);
   }
 
-  // 2. Assemble per-part PCM directly from source WAVs
+  // 2. Assemble per-part PCM directly from leveled in-memory takes (source WAVs untouched)
   const includedPartPcms = [];
   const includedPartIndices = [];
   const timelineParts = [];
@@ -834,6 +1087,7 @@ export function packageSoundTest({
       channels: maxChannels,
       gapSeconds,
     });
+    const partLevelStats = levelStatsByPart.get(pIdx);
     includedPartPcms.push(pcm);
     includedPartIndices.push(timelineParts.length);
 
@@ -846,6 +1100,9 @@ export function packageSoundTest({
       videoPath: join(resolvedOutDir, buildPartVideoFilename(part, nn, loadedConfig)),
       takes: part.takes.map((take, tIdx) => ({
         ...take,
+        sourcePeakDb: partLevelStats[tIdx].sourcePeakDb,
+        gainDb: partLevelStats[tIdx].gainDb,
+        reviewPeakDb: partLevelStats[tIdx].reviewPeakDb,
         partStartSeconds: pcm.takeOffsets[tIdx].startSeconds,
         partEndSeconds: pcm.takeOffsets[tIdx].endSeconds,
         durationSeconds: pcm.takeOffsets[tIdx].durationSeconds,
@@ -877,6 +1134,7 @@ export function packageSoundTest({
     number: nn,
     sampleRate,
     channels: maxChannels,
+    reviewPeakDb: resolvedReviewPeakDb,
     takeGapSeconds: defaultGap,
     interPartSilenceSeconds: interPartSilence,
     totalDurationSeconds: compilationPcm.durationSeconds,
@@ -900,7 +1158,7 @@ export function packageSoundTest({
       const partWavPath = join(workDir, `part_${i}.wav`);
       writeFileSync(partWavPath, encodeWav16Buffer(partPcm.channelData, sampleRate));
 
-      renderPartVideo({
+      const drawtextFiles = renderPartVideo({
         part: partTimeline,
         partWavPath,
         outVideoPath: partTimeline.videoPath,
@@ -919,10 +1177,11 @@ export function packageSoundTest({
         videoPath: partTimeline.videoPath,
         probe: vProbe,
         bytes: statSync(partTimeline.videoPath).size,
+        drawtextFiles,
       });
     }
 
-    // 5. Encode the ONE compilation MP3 directly from the assembled WAV (NOT from videos, NOT re-levelled)
+    // 5. Encode the ONE compilation MP3 directly from the assembled WAV (NOT from videos)
     const compilationWavPath = join(workDir, 'compilation.wav');
     writeFileSync(compilationWavPath, encodeWav16Buffer(compilationPcm.channelData, sampleRate));
 

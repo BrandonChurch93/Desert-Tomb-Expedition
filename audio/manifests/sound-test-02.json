@@ -1,0 +1,610 @@
+{
+  "sampleRate": 48000,
+  "takeGapSeconds": 1,
+  "interPartSilenceSeconds": 2,
+  "reviewPeakDb": -3,
+  "creditsSpent": 2072,
+  "cap": 3000,
+  "parts": [
+    {
+      "kind": "model_test",
+      "title": "Model Test",
+      "takes": [
+        {
+          "cueId": "A07",
+          "name": "Torch flame",
+          "label": "A",
+          "wavPath": "audio/private/sfx/source/A07.1.eleven_text_to_sound_v2.wav"
+        },
+        {
+          "cueId": "A07",
+          "name": "Torch flame",
+          "label": "B",
+          "wavPath": "audio/private/sfx/source/A07.1.eleven_text_to_sound_v3.wav"
+        },
+        {
+          "cueId": "P09",
+          "name": "Pot smashes on stone",
+          "label": "A",
+          "wavPath": "audio/private/sfx/source/P09.1.eleven_text_to_sound_v2.wav"
+        },
+        {
+          "cueId": "P09",
+          "name": "Pot smashes on stone",
+          "label": "B",
+          "wavPath": "audio/private/sfx/source/P09.1.eleven_text_to_sound_v3.wav"
+        },
+        {
+          "cueId": "C07",
+          "name": "Scorpion hiss",
+          "label": "A",
+          "wavPath": "audio/private/sfx/source/C07.1.eleven_text_to_sound_v2.wav"
+        },
+        {
+          "cueId": "C07",
+          "name": "Scorpion hiss",
+          "label": "B",
+          "wavPath": "audio/private/sfx/source/C07.1.eleven_text_to_sound_v3.wav"
+        }
+      ]
+    },
+    {
+      "kind": "bracket_test",
+      "title": "Bracket Test",
+      "takes": [
+        {
+          "cueId": "A07",
+          "name": "Torch flame",
+          "label": "Speech model, from a bracket tag",
+          "sublabel": "[crackling pitch torch flame burning steadily] ...",
+          "wavPath": "audio/private/sfx/source/A07.1.eleven_v4.wav"
+        },
+        {
+          "cueId": "A07",
+          "name": "Torch flame",
+          "label": "Sound-effects model",
+          "wavPath": "audio/private/sfx/source/A07.1.eleven_text_to_sound_v3.wav"
+        },
+        {
+          "cueId": "P09",
+          "name": "Pot smashes on stone",
+          "label": "Speech model, from a bracket tag",
+          "sublabel": "[fired clay pot smashing and shattering on stone] ...",
+          "wavPath": "audio/private/sfx/source/P09.1.eleven_v4.wav"
+        },
+        {
+          "cueId": "P09",
+          "name": "Pot smashes on stone",
+          "label": "Sound-effects model",
+          "wavPath": "audio/private/sfx/source/P09.1.eleven_text_to_sound_v3.wav"
+        },
+        {
+          "cueId": "C07",
+          "name": "Scorpion hiss",
+          "label": "Speech model, from a bracket tag",
+          "sublabel": "[dry rattling scorpion hiss, sharp clicking threat] ...",
+          "wavPath": "audio/private/sfx/source/C07.1.eleven_v4.wav"
+        },
+        {
+          "cueId": "C07",
+          "name": "Scorpion hiss",
+          "label": "Sound-effects model",
+          "wavPath": "audio/private/sfx/source/C07.1.eleven_text_to_sound_v3.wav"
+        }
+      ]
+    },
+    {
+      "kind": "prompt_test",
+      "title": "Prompt Test",
+      "groupName": "Prompt Test",
+      "subtitle": "The same sound, asked for in two ways.",
+      "takes": [
+        {
+          "cueId": "F04",
+          "name": "Dusty stone floor",
+          "label": "A",
+          "wavPath": "audio/private/sfx/ship/F04.1.wav"
+        },
+        {
+          "cueId": "F04",
+          "name": "Dusty stone floor",
+          "label": "B",
+          "wavPath": "audio/private/sfx/b4-cause-test/stage1_F04.wav"
+        },
+        {
+          "cueId": "H05",
+          "name": "Pry bar on stone",
+          "label": "A",
+          "wavPath": "audio/private/sfx/ship/H05.1.wav"
+        },
+        {
+          "cueId": "H05",
+          "name": "Pry bar on stone",
+          "label": "B",
+          "wavPath": "audio/private/sfx/b4-cause-test/stage1_H05.wav"
+        },
+        {
+          "cueId": "M01",
+          "name": "Sun disc set into the seal",
+          "label": "A",
+          "wavPath": "audio/private/sfx/ship/M01.1.wav"
+        },
+        {
+          "cueId": "M01",
+          "name": "Sun disc set into the seal",
+          "label": "B",
+          "wavPath": "audio/private/sfx/b4-cause-test/stage1_M01.wav"
+        },
+        {
+          "cueId": "P10",
+          "name": "Pot broken by the pry bar",
+          "label": "A",
+          "wavPath": "audio/private/sfx/ship/P10.1.wav"
+        },
+        {
+          "cueId": "P10",
+          "name": "Pot broken by the pry bar",
+          "label": "B",
+          "wavPath": "audio/private/sfx/b4-cause-test/stage1_P10.wav"
+        },
+        {
+          "cueId": "M32",
+          "name": "Lid pushed",
+          "label": "A",
+          "wavPath": "audio/private/sfx/ship/M32.1.wav"
+        },
+        {
+          "cueId": "M32",
+          "name": "Lid pushed",
+          "label": "B",
+          "wavPath": "audio/private/sfx/b4-cause-test/stage1_M32.wav"
+        }
+      ]
+    },
+    {
+      "kind": "sampler",
+      "group": "A",
+      "groupName": "Beds",
+      "title": "Beds",
+      "takes": [
+        {
+          "cueId": "A08",
+          "name": "Wall torch",
+          "description": "A smaller steady flame, placed on every lit wall torch. Two versions.",
+          "wavPath": "audio/private/sfx/ship/A08.1.wav"
+        },
+        {
+          "cueId": "A19",
+          "name": "Sand pouring, close",
+          "description": "A heavy stream beside you. The escape, placed.",
+          "wavPath": "audio/private/sfx/ship/A19.1.wav"
+        }
+      ]
+    },
+    {
+      "kind": "sampler",
+      "group": "L",
+      "groupName": "Life and small movement",
+      "title": "Life and small movement",
+      "takes": [
+        {
+          "cueId": "L01",
+          "name": "Wind gust",
+          "description": "Outside.",
+          "wavPath": "audio/private/sfx/ship/L01.1.wav"
+        },
+        {
+          "cueId": "L05",
+          "name": "Pebbles and sand run down the canyon wall",
+          "description": "",
+          "wavPath": "audio/private/sfx/ship/L05.1.wav"
+        },
+        {
+          "cueId": "L06",
+          "name": "Bird of prey cries far overhead",
+          "description": "The canyon, rare.",
+          "wavPath": "audio/private/sfx/ship/L06.1.wav"
+        },
+        {
+          "cueId": "L08",
+          "name": "Flame pops and spits",
+          "description": "Every torch and fire.",
+          "wavPath": "audio/private/sfx/ship/L08.1.wav"
+        },
+        {
+          "cueId": "L09",
+          "name": "Sand runs from a crack, then stops",
+          "description": "Inside.",
+          "wavPath": "audio/private/sfx/ship/L09.1.wav"
+        },
+        {
+          "cueId": "L10",
+          "name": "The tomb settles",
+          "description": "A far deep knock in the rock. Inside, rare.",
+          "wavPath": "audio/private/sfx/ship/L10.1.wav"
+        }
+      ]
+    },
+    {
+      "kind": "sampler",
+      "group": "C",
+      "groupName": "Creatures",
+      "title": "Creatures",
+      "takes": [
+        {
+          "cueId": "C01",
+          "name": "Small scorpions scatter",
+          "description": "Many tiny legs on stone and pottery. The treasury.",
+          "wavPath": "audio/private/sfx/ship/C01.1.wav"
+        },
+        {
+          "cueId": "C03",
+          "name": "Scorpion comes out",
+          "description": "A heavy shell scraping stone and gold. The gallery.",
+          "wavPath": "audio/private/sfx/ship/C03.1.wav"
+        },
+        {
+          "cueId": "C04",
+          "name": "Scorpion footfalls",
+          "description": "Eight hard legs on stone, in quick runs.",
+          "wavPath": "audio/private/sfx/ship/C04.1.wav"
+        },
+        {
+          "cueId": "C05",
+          "name": "Claws snap",
+          "description": "",
+          "wavPath": "audio/private/sfx/ship/C05.1.wav"
+        },
+        {
+          "cueId": "C09",
+          "name": "Tail strikes",
+          "description": "A whip-fast lunge, the sting hitting stone.",
+          "wavPath": "audio/private/sfx/ship/C09.1.wav"
+        },
+        {
+          "cueId": "C10",
+          "name": "Scorpion hurt",
+          "description": "The shell cracks, legs scrabble, a harsh dry rattle cut short. One for each pry bar hit.",
+          "wavPath": "audio/private/sfx/ship/C10.1.wav"
+        },
+        {
+          "cueId": "C12",
+          "name": "Scorpion falls",
+          "description": "Legs buckle and the heavy shell crashes down.",
+          "wavPath": "audio/private/sfx/ship/C12.1.wav"
+        }
+      ]
+    },
+    {
+      "kind": "sampler",
+      "group": "F",
+      "groupName": "Feet and body",
+      "title": "Feet and body",
+      "takes": [
+        {
+          "cueId": "F02",
+          "name": "Sand over rock",
+          "description": "Gritty. Canyon and tomb front.",
+          "wavPath": "audio/private/sfx/ship/F02.1.wav"
+        },
+        {
+          "cueId": "F03",
+          "name": "Wooden boards",
+          "description": "The camp platform and the crates.",
+          "wavPath": "audio/private/sfx/ship/F03.1.wav"
+        },
+        {
+          "cueId": "F04",
+          "name": "Dusty stone floor",
+          "description": "Inside.",
+          "wavPath": "audio/private/sfx/ship/F04.1.wav"
+        },
+        {
+          "cueId": "F06",
+          "name": "The stone bridge",
+          "description": "Hollow steps, grit falling away into the drop.",
+          "wavPath": "audio/private/sfx/ship/F06.1.wav"
+        },
+        {
+          "cueId": "F07",
+          "name": "Coins and treasure underfoot",
+          "description": "The burial chamber.",
+          "wavPath": "audio/private/sfx/ship/F07.1.wav"
+        },
+        {
+          "cueId": "F10",
+          "name": "Pushing up through flowing sand",
+          "description": "The escape, on the ramp.",
+          "wavPath": "audio/private/sfx/ship/F10.1.wav"
+        }
+      ]
+    },
+    {
+      "kind": "sampler",
+      "group": "H",
+      "groupName": "Pry bar, torch and brush",
+      "title": "Pry bar, torch and brush",
+      "takes": [
+        {
+          "cueId": "H01",
+          "name": "Pry bar lifted from the crate",
+          "description": "The camp.",
+          "wavPath": "audio/private/sfx/ship/H01.1.wav"
+        },
+        {
+          "cueId": "H04",
+          "name": "Pry bar through air",
+          "description": "A heavy low swing.",
+          "wavPath": "audio/private/sfx/ship/H04.1.wav"
+        },
+        {
+          "cueId": "H05",
+          "name": "Pry bar on stone",
+          "description": "",
+          "wavPath": "audio/private/sfx/ship/H05.1.wav"
+        },
+        {
+          "cueId": "H07",
+          "name": "Pry bar on gold or bronze",
+          "description": "A bright ring.",
+          "wavPath": "audio/private/sfx/ship/H07.1.wav"
+        },
+        {
+          "cueId": "H08",
+          "name": "Pry bar into the scorpion",
+          "description": "Iron on shell.",
+          "wavPath": "audio/private/sfx/ship/H08.1.wav"
+        },
+        {
+          "cueId": "H09",
+          "name": "Crate lid levered up",
+          "description": "Nails squeal, wood cracks. The camp.",
+          "wavPath": "audio/private/sfx/ship/H09.1.wav"
+        },
+        {
+          "cueId": "H10",
+          "name": "Chest forced",
+          "description": "The lock breaks. The treasury.",
+          "wavPath": "audio/private/sfx/ship/H10.1.wav"
+        },
+        {
+          "cueId": "H13",
+          "name": "Pry bar dropped on stone",
+          "description": "It rings and rattles.",
+          "wavPath": "audio/private/sfx/ship/H13.1.wav"
+        },
+        {
+          "cueId": "H15",
+          "name": "Torch catches at the camp lamp",
+          "description": "The camp: the pitch takes fire from the oil lamp on the map table.",
+          "wavPath": "audio/private/sfx/ship/H15.1.wav"
+        },
+        {
+          "cueId": "H16",
+          "name": "Torch moved through air",
+          "description": "The flame roars and flutters with every swing.",
+          "wavPath": "audio/private/sfx/ship/H16.1.wav"
+        },
+        {
+          "cueId": "H17",
+          "name": "Wall torch lit",
+          "description": "Catch and flare.",
+          "wavPath": "audio/private/sfx/ship/H17.1.wav"
+        },
+        {
+          "cueId": "H18",
+          "name": "Brazier lit",
+          "description": "A wide low whoomp.",
+          "wavPath": "audio/private/sfx/b4-cause-test/stage1_H18.wav",
+          "remade": true
+        },
+        {
+          "cueId": "H19",
+          "name": "Torch set into a wall holder",
+          "description": "Wood into iron.",
+          "wavPath": "audio/private/sfx/ship/H19.1.wav"
+        }
+      ]
+    },
+    {
+      "kind": "sampler",
+      "group": "P",
+      "groupName": "Things you pick up",
+      "title": "Things you pick up",
+      "takes": [
+        {
+          "cueId": "P01",
+          "name": "Map unrolled and handled",
+          "description": "The camp.",
+          "wavPath": "audio/private/sfx/ship/P01.1.wav"
+        },
+        {
+          "cueId": "P04",
+          "name": "Sun disc lifted",
+          "description": "Heavy bronze. The camp.",
+          "wavPath": "audio/private/sfx/ship/P04.1.wav"
+        },
+        {
+          "cueId": "P07",
+          "name": "Pot picked up",
+          "description": "Fired clay, hollow. The treasury.",
+          "wavPath": "audio/private/sfx/ship/P07.1.wav"
+        },
+        {
+          "cueId": "P10",
+          "name": "Pot broken by the pry bar",
+          "description": "",
+          "wavPath": "audio/private/sfx/ship/P10.1.wav"
+        },
+        {
+          "cueId": "P11",
+          "name": "Shards scatter and settle",
+          "description": "After any break.",
+          "wavPath": "audio/private/sfx/ship/P11.1.wav"
+        },
+        {
+          "cueId": "P12",
+          "name": "Big storage jar breaks",
+          "description": "It spills grain.",
+          "wavPath": "audio/private/sfx/ship/P12.1.wav"
+        },
+        {
+          "cueId": "P17",
+          "name": "Coins poured or dropped",
+          "description": "",
+          "wavPath": "audio/private/sfx/ship/P17.1.wav"
+        },
+        {
+          "cueId": "P18",
+          "name": "One coin on stone",
+          "description": "It rings, spins and settles.",
+          "wavPath": "audio/private/sfx/ship/P18.1.wav"
+        }
+      ]
+    },
+    {
+      "kind": "sampler",
+      "group": "M",
+      "groupName": "Doors, traps and mechanisms",
+      "title": "Doors, traps and mechanisms",
+      "takes": [
+        {
+          "cueId": "M01",
+          "name": "Sun disc set into the seal",
+          "description": "Bronze seats in stone. The tomb front.",
+          "wavPath": "audio/private/sfx/ship/M01.1.wav"
+        },
+        {
+          "cueId": "M04",
+          "name": "Slab breaks its seal",
+          "description": "Dust and grit.",
+          "wavPath": "audio/private/sfx/ship/M04.1.wav"
+        },
+        {
+          "cueId": "M05",
+          "name": "Slab grinding down into the floor",
+          "description": "Used again for the other stone doors.",
+          "wavPath": "audio/private/sfx/ship/M05.1.wav"
+        },
+        {
+          "cueId": "M06",
+          "name": "Slab stops",
+          "description": "A boom, then settling.",
+          "wavPath": "audio/private/sfx/ship/M06.1.wav"
+        },
+        {
+          "cueId": "M09",
+          "name": "Darts fire",
+          "description": "A volley whistles across the corridor.",
+          "wavPath": "audio/private/sfx/ship/M09.1.wav"
+        },
+        {
+          "cueId": "M15",
+          "name": "Chain hauled",
+          "description": "Heavy bronze links through a ring. The blade bridge.",
+          "wavPath": "audio/private/sfx/ship/M15.1.wav"
+        },
+        {
+          "cueId": "M18",
+          "name": "Blade swings past",
+          "description": "A great bronze half-moon blade through air, on its chains.",
+          "wavPath": "audio/private/sfx/ship/M18.1.wav"
+        },
+        {
+          "cueId": "M22",
+          "name": "Doors drop",
+          "description": "Stone slabs slam down.",
+          "wavPath": "audio/private/sfx/ship/M22.1.wav"
+        },
+        {
+          "cueId": "M24",
+          "name": "Pry bar jams the gears",
+          "description": "Iron bites bronze, the metal squeals, the train locks.",
+          "wavPath": "audio/private/sfx/ship/M24.1.wav"
+        },
+        {
+          "cueId": "M28",
+          "name": "Oil catches",
+          "description": "The first whoomp. Hall of pillars, burial chamber, and the oil basin at the bridge.",
+          "wavPath": "audio/private/sfx/ship/M28.1.wav"
+        },
+        {
+          "cueId": "M32",
+          "name": "Lid pushed",
+          "description": "Massive stone sliding a hand's width at a time.",
+          "wavPath": "audio/private/sfx/ship/M32.1.wav"
+        }
+      ]
+    },
+    {
+      "kind": "sampler",
+      "group": "E",
+      "groupName": "The escape",
+      "title": "The escape",
+      "takes": [
+        {
+          "cueId": "E02",
+          "name": "Shudder",
+          "description": "A deep jolt through the tomb.",
+          "wavPath": "audio/private/sfx/ship/E02.1.wav"
+        },
+        {
+          "cueId": "E03",
+          "name": "Sand bursts through a seam",
+          "description": "A hard hissing jet.",
+          "wavPath": "audio/private/sfx/ship/E03.1.wav"
+        },
+        {
+          "cueId": "E05",
+          "name": "Block falls and breaks on the floor",
+          "description": "",
+          "wavPath": "audio/private/sfx/ship/E05.1.wav"
+        },
+        {
+          "cueId": "E07",
+          "name": "A gold king topples",
+          "description": "A tall gold statue tips off its plinth and crashes. The gallery.",
+          "wavPath": "audio/private/sfx/ship/E07.1.wav"
+        },
+        {
+          "cueId": "E10",
+          "name": "Column falls",
+          "description": "It cracks, leans, and its drums break apart. Hall of pillars.",
+          "wavPath": "audio/private/sfx/ship/E10.1.wav"
+        },
+        {
+          "cueId": "E13",
+          "name": "Tomb front collapses",
+          "description": "The carved front slumps and seals the door. Outside, in the canyon court.",
+          "wavPath": "audio/private/sfx/ship/E13.1.wav"
+        }
+      ]
+    },
+    {
+      "kind": "sampler",
+      "group": "U",
+      "groupName": "Messages and set-backs",
+      "title": "Messages and set-backs",
+      "takes": [
+        {
+          "cueId": "U03",
+          "name": "Set-back, struck",
+          "description": "A dull blow and the world drops away. Blade, scorpion and darts.",
+          "wavPath": "audio/private/sfx/ship/U03.1.wav"
+        },
+        {
+          "cueId": "U04",
+          "name": "Set-back, crushed",
+          "description": "Weight and dark close in. The spiked ceiling, and the rising sand in the escape.",
+          "wavPath": "audio/private/sfx/ship/U04.1.wav"
+        },
+        {
+          "cueId": "U06",
+          "name": "Return",
+          "description": "Air and sound come back.",
+          "wavPath": "audio/private/sfx/ship/U06.1.wav"
+        }
+      ]
+    }
+  ]
+}
