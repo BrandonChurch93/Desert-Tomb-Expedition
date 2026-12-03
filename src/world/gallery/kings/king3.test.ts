@@ -6,6 +6,8 @@ import { describe, expect, it } from 'vitest';
 import {
   KING3_FILES,
   KING3_FIRES,
+  KING3_LIGHT_INTENSITY,
+  KING3_STONE_LIGHT_NEUTRAL,
   KING3_HEIGHT_M,
   KING3_PART_ID,
   KING3_STAGING_BOX,
@@ -160,5 +162,28 @@ describe('King 3 (gallery, left 3) — place', () => {
 
   it('binds the fires of pillars 3 and 4 on both sides', () => {
     expect(king3FireTorchIndices()).toEqual([1, 2, 9, 10]);
+  });
+
+  it('binds the fire layers at 0.3 of the bay\'s strength (the lead\'s rule of Dec 3, 2026)', () => {
+    expect(KING3_LIGHT_INTENSITY).toBe(0.3);
+    // the constant scales the layers' light and the warm floors, before either goes into the irradiance or the indirect specular term
+    const src = readFileSync(resolve(__dirname, 'king3.ts'), 'utf8');
+    const scaleLm = src.indexOf('king3Lm *= ${KING3_LIGHT_INTENSITY.toFixed(3)};');
+    const scaleAny = src.indexOf('king3Any *= ${KING3_LIGHT_INTENSITY.toFixed(3)};');
+    const irr = src.indexOf('irradiance += king3Lm + vec3(0.055, 0.030, 0.010) * king3Any;');
+    const rad = src.indexOf('radiance += king3Lm * 0.62 + vec3(0.085, 0.048, 0.016) * king3Any;');
+    expect(scaleLm).toBeGreaterThan(0);
+    expect(scaleAny).toBeGreaterThan(scaleLm);
+    expect(irr).toBeGreaterThan(scaleAny);
+    expect(rad).toBeGreaterThan(irr);
+  });
+
+  it('draws the light toward grey on the stone only, in the diffuse terms, and never in a specular term', () => {
+    expect(KING3_STONE_LIGHT_NEUTRAL).toBeGreaterThanOrEqual(0);
+    expect(KING3_STONE_LIGHT_NEUTRAL).toBeLessThanOrEqual(1);
+    const src = readFileSync(resolve(__dirname, 'king3.ts'), 'utf8');
+    expect(src).toContain('float king3Neutral = ${KING3_STONE_LIGHT_NEUTRAL.toFixed(3)} * (1.0 - metalnessFactor);');
+    expect(src).not.toMatch(/reflectedLight\.(directSpecular|indirectSpecular)\s*=/);
+    expect(src).toContain('radiance += king3Lm * 0.62 + vec3(0.085, 0.048, 0.016) * king3Any;');
   });
 });

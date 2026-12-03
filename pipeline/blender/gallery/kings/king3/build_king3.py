@@ -287,7 +287,7 @@ def pose_and_fit(body, adj, par=None, iters=7):
         # corrections
         par["k"] = k * T["shoulder_top"] / meas["sh_top"]
         par["s_u"] *= (T["upper_arm_w"] / meas["ua_w"]) ** 0.9
-        par["s_f"] = 0.86 * par["s_u"]
+        par["s_f"] = 0.96 * par["s_u"]
         par["s_head"] *= T["head_w"] / meas["head_w"]
         cl = rig.pose.bones["clavicle_l"]
         clh, clt = body.bone_pt("clavicle_l"), body.bone_pt("clavicle_l", "tail")
@@ -713,8 +713,9 @@ def build():
 
     def edge_z(th):
         d = abs((th + math.pi) % (2 * math.pi) - math.pi)   # angle from the front
-        t = min(1.0, max(0.0, (d - th_f + math.radians(5.0)) / math.radians(15.0)))   # a rounded corner, not a square window
-        t = t * t * (3 - 2 * t)
+        # the window's upper corners are round and the cheek pieces narrow downward to the jaw (a quarter of an ellipse), not a square window
+        t = min(1.0, max(0.0, (d - th_f + math.radians(20.0)) / math.radians(22.0)))
+        t = 1.0 - math.sqrt(max(0.0, 1.0 - t * t))
         return z_brow + (z_flap - z_brow) * t
 
     def plate_top(th):

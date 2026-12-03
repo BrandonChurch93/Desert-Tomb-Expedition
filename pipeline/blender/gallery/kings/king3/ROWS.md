@@ -41,10 +41,12 @@ and no outside texture is used.
 
 ## The factors at which the fire layers are bound (`src/world/gallery/kings/king3.ts`)
 
-- A layer's light: its decoded value (RGB x alpha^4 x the layer's `range` from its `.json`) x the fire's flicker (`evaluateFlameState(...).flicker`, about 1; 0 when the torch is not lit). No other gain.
-- Into the irradiance: the sum of the four layers x 1.0, plus `vec3(0.055, 0.030, 0.010)` while any of the four burns.
-- Into the indirect specular term: the sum x 0.62, plus `vec3(0.085, 0.048, 0.016)` while any of the four burns.
-- These are the first bay's own numbers (`src/world/gallery/bay1/rgbm.ts`). The bake's fire is the bay's too (a point light of 260 W).
+- `KING3_LIGHT_INTENSITY = 0.3` (the lead's rule of Dec 3, 2026, for every king until the hall's light is decided): the sum of the layers and the two warm floors below are multiplied by it. `king3.test.ts` holds it.
+- A layer's light: its decoded value (RGB x alpha^4 x the layer's `range` from its `.json`) x the fire's flicker (`evaluateFlameState(...).flicker`, about 1; 0 when the torch is not lit).
+- Into the irradiance: the sum of the four layers x 0.3, plus 0.3 x `vec3(0.055, 0.030, 0.010)` while any of the four burns.
+- Into the indirect specular term: the sum x 0.3 x 0.62, plus 0.3 x `vec3(0.085, 0.048, 0.016)` while any of the four burns.
+- `KING3_STONE_LIGHT_NEUTRAL = 0.8`, King 3's own and not the bay's: on texels that are not metal, the colour of the light that falls on him (the fire layers and the hall's lamps alike) is drawn toward grey of the same luminance, in the diffuse terms only, so that the turquoise reads as teal under the amber fire. The maps keep the sheet's teal. The gold and every specular term keep the light's colour.
+- The other numbers are the first bay's own (`src/world/gallery/bay1/rgbm.ts`). The bake's fire is the bay's too (a point light of 260 W).
 
 ## Credits (row for `CREDITS.md`)
 

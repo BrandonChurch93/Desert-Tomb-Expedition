@@ -109,6 +109,22 @@ function loadTexture(loader: THREE.TextureLoader, url: string, colorSpace: THREE
   });
 }
 
+/**
+ * The lead's rule for every king until the hall's light is decided as one way for all gold (Dec 3, 2026):
+ * the fire layers are bound at 0.3 of the bay's strength, the layers' light and the bay's warm floors alike,
+ * so that the gold keeps its dark and its modelling.
+ */
+export const KING3_LIGHT_INTENSITY = 0.3;
+
+/**
+ * King 3's own: so that the robe's turquoise still reads as teal in torchlight (the lead's word of Dec 3, 2026),
+ * the colour of the light that falls on him (the fire layers and the hall's lamps alike) is drawn toward grey of
+ * the same luminance on the texels that are not metal, in the diffuse terms only. 0 leaves the amber as it is,
+ * 1 makes it grey. The gold is not touched: the share falls with the texel's metalness, and every specular term
+ * keeps the light's own colour.
+ */
+export const KING3_STONE_LIGHT_NEUTRAL = 0.8;
+
 interface King3LightUniforms {
   uKing3Lm0: { value: THREE.Texture | null };
   uKing3Lm1: { value: THREE.Texture | null };
@@ -124,7 +140,7 @@ interface King3LightUniforms {
  * bay's own factors, into the indirect specular term. The only difference: four layers are summed.
  */
 function applyKing3FireLayers(material: THREE.MeshStandardMaterial, uniforms: King3LightUniforms): void {
-  material.customProgramCacheKey = () => 'king3_rgbm_pow4_x4_v1';
+  material.customProgramCacheKey = () => `king3_rgbm_pow4_x4_v4_${KING3_LIGHT_INTENSITY.toFixed(3)}_${KING3_STONE_LIGHT_NEUTRAL.toFixed(3)}`;
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = shader.vertexShader
@@ -156,8 +172,24 @@ function applyKing3FireLayers(material: THREE.MeshStandardMaterial, uniforms: Ki
             + king3Layer(uKing3Lm1, uKing3Range.y, uKing3Intensity.y)
             + king3Layer(uKing3Lm2, uKing3Range.z, uKing3Intensity.z)
             + king3Layer(uKing3Lm3, uKing3Range.w, uKing3Intensity.w);
+          king3Lm *= ${KING3_LIGHT_INTENSITY.toFixed(3)}; // King 3: the lead's rule of Dec 3, the fire layers at 0.3 of the bay's strength
+          king3Any *= ${KING3_LIGHT_INTENSITY.toFixed(3)};
           irradiance += king3Lm + vec3(0.055, 0.030, 0.010) * king3Any;
           radiance += king3Lm * 0.62 + vec3(0.085, 0.048, 0.016) * king3Any;
+        }`,
+      )
+      .replace(
+        '#include <lights_fragment_end>',
+        `#include <lights_fragment_end>
+        {
+          // King 3: the teal stays teal. The light that falls on the stone (the fire layers and the hall's lamps alike)
+          // is drawn toward grey of the same luminance, in the diffuse terms only and by the texel's share that is not metal.
+          float king3Neutral = ${KING3_STONE_LIGHT_NEUTRAL.toFixed(3)} * (1.0 - metalnessFactor);
+          vec3 king3Albedo = max(material.diffuseColor, vec3(0.0001));
+          vec3 king3Direct = reflectedLight.directDiffuse / king3Albedo;
+          vec3 king3Indirect = reflectedLight.indirectDiffuse / king3Albedo;
+          reflectedLight.directDiffuse = mix(king3Direct, vec3(dot(king3Direct, vec3(0.2126, 0.7152, 0.0722))), king3Neutral) * king3Albedo;
+          reflectedLight.indirectDiffuse = mix(king3Indirect, vec3(dot(king3Indirect, vec3(0.2126, 0.7152, 0.0722))), king3Neutral) * king3Albedo;
         }`,
       );
   };
