@@ -59,8 +59,10 @@ MARK_H = 0.00130        # the fine hammer marks' depth in metres: set so that th
 TURQ_RANGES = [(0.0, 0.155), (0.185, 0.270), (0.355, 0.420), (0.60, 1.0)]
 # Colours named from the sheet (linear): lapis blue and turquoise; gold; pale dust.
 # measure_lapis.py: the sheet's lapis median sRGB (32, 40, 100), its turquoise (85, 152, 157); the maps are set to them.
-LAPIS = (0.0144, 0.0212, 0.127)
-TURQ = (0.091, 0.314, 0.337)
+# linear; set so the albedo's sRGB medians meet the sheet's [36, 44, 101] and [85, 152, 157] (measure_zigzag_2.py);
+# before: (0.0144, 0.0212, 0.127) and (0.091, 0.314, 0.337), medians [32, 40, 99] and [84, 151, 155]
+LAPIS = (0.0176, 0.0252, 0.1302)
+TURQ = (0.093, 0.3186, 0.342)
 # Gold, brought to the sheet beside Kings 5 and 7 (the lead, Dec 3, 9:12 AM MT). measure_sheet_4.py, the mid tones of
 # each figure's gold on the sheet, linear, as a ratio to red: King 5 [1, 0.300, 0.065], King 6 [1, 0.381, 0.086],
 # King 7 [1, 0.440, 0.110]. The sheet is lit warm, so its ratio is not an albedo. King 7's albedo, MEASURED by the

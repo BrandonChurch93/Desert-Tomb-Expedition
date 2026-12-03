@@ -64,8 +64,11 @@ python3 pipeline/blender/gallery/kings/king6/measure_widths.py      # the outlin
 $B --background --python pipeline/blender/gallery/kings/king6/build_king6.py -- --clay out/work/king6/clay.png
 # 2b. the mesh's widths beside the sheet's (writes widths_built.json)
 $B --background out/work/king6/king6.blend --python pipeline/blender/gallery/kings/king6/measure_mesh_widths.py
+python3 pipeline/blender/gallery/kings/king6/measure_foot.py        # the foot block's rows, sheet beside mesh (writes foot_table.json)
 # 3. the maps, on the figure's own mesh (writes the three maps and a still with maps, framed as on the sheet)
 $B --background --python pipeline/blender/gallery/kings/king6/bake_king6.py -- --still out/work/king6/maps.png
+# 3b. the zigzag and the stones' colours on the sheet, on that still and in the albedo (writes zigzag_table.json)
+python3 pipeline/blender/gallery/kings/king6/measure_zigzag_2.py out/work/king6/maps.png public/assets/gallery/kings/king6/king6_albedo.png
 # 4. the fire light of his place, on the second UV set (writes the two fire layers and their json)
 $B --background --python pipeline/blender/gallery/kings/king6/bake_king6_light.py
 # 5. the manifest
@@ -74,6 +77,7 @@ python3 pipeline/blender/gallery/kings/king6/write_manifest.py
 npx vitest run src/world/gallery/kings/king6.test.ts
 npm run build   # first: the still is drawn from dist/, and a change of the model or its maps alone does not rebuild it
 npm run still -- --view gallery.king6.close --tier film --size 2720x1530 --name king6_world
+npm run still -- --view gallery.king6.face --tier film --size 2720x1530 --name king6_face
 python3 pipeline/blender/gallery/kings/king6/measure_world_still.py out/work/stills/king6_world.png
 ```
 
@@ -193,3 +197,35 @@ python3 pipeline/blender/gallery/kings/king6/measure_world_still.py out/work/sti
   domes 1.3 mm, in the place of strands. Its upper edge stood 10 to 28 mm off the skin; now 2 to 16 mm.
 - The face's depth is CHOSEN (one view): sockets 0.0040 H back under the brow, cheekbones 0.0030 H forward.
 - Tilt p99 0.2568 -> 0.192 (King 1: 0.1969): rope twist 1.4 mm, inlay's steps and the cap's beads lower.
+- Follow-up 8 (the lead, Dec 3, 10:32 AM MT). Robe below the arms (`widths_table.json` / `widths_built.json`), sheet
+  and mesh: 0.50 H 0.2630, 0.2640; 0.40 0.2304, 0.2312; 0.30 0.1977, 0.1979; 0.20 0.1961, 0.1954; 0.10 0.1665,
+  0.1672. Nothing to close. In the hall the body still read narrow: the plan below the arms is squarer now
+  (superellipse power 4.0, 3.2 before; depth is CHOSEN, the widths are the same).
+- The foot block (`measure_foot.py`, `foot_table.json`): the sheet is 0.165 to 0.168 H wide from 0.090 down to
+  0.050 H and widens to 0.175 at 0.030 H (a dust heap on the viewer's left at 0.045 H); below 0.025 H the rows read
+  the floor: UNKNOWN. The mesh widened straight from the hem to 0.177 and stood up to 0.0073 H too wide (0.040 H);
+  with its rings at the sheet's rows the largest difference is 0.0050 H (the heap's row).
+- The zigzag (`measure_zigzag_2.py`, `zigzag_table.json`; the sheet's band on the viewer's right, the left one lies
+  under a glare and the staff). Sheet / before / after: breadth square to the band 0.0080 / 0.0106 / 0.0078; outer
+  turns 0.0682 / 0.0654 / 0.0673; inner turns 0.0285 / 0.0299 / 0.0290; amplitude 0.0397 / 0.0355 / 0.0383; period
+  0.0794 (left band 0.084) / 0.082 / 0.0822; begins 0.7035 / 0.7058 / 0.7043; ends 0.0981 / 0.0991 / 0.0998; centre
+  band 0.0346 / 0.037 / 0.0343, its two lines raised rolls now (cuts before). The sheet's band is thinner than the
+  mesh's was, not broader; its stones lie in two rows across it (one row before) and a second fine gold line runs
+  outside its border (STATED from an unmarked crop). Chevron at the shoulder, height and distance from the middle
+  line: sheet (0.704, 0.066), (0.661, 0.030), (0.638, 0.051); mesh (0.706, 0.072), (0.662, 0.031), (0.637, 0.051).
+- The stones' sRGB medians by the same mask: sheet lapis [36, 44, 101], turquoise [85, 152, 157]; albedo before
+  [32, 40, 99] and [84, 151, 155], after [36, 44, 101] and [85, 152, 157]. (`measure_lapis.py`, another mask, reads
+  the sheet's lapis as [32, 40, 100].)
+- The face (all CHOSEN, one view; the likeness of no real person): each eye is a closed gold lid, a dome inside the
+  rim with a fine roll for the lid's edge, in the place of an open socket that read as a dark hole in the hall;
+  the mouth is closed and narrower (the base's mouth width target 0.15 -> 0, lip volumes 0.30 and 0.20 -> 0.05 and
+  0); the moustache lies level over the lip and droops past the mouth's corners into the beard (seen from the
+  aisle its level ends read as a grin).
+- The beard (`measure_mesh_beard.py`, `beard_built.json`): bottom 0.707 H on sheet and mesh; from the lip line
+  (0.772 H) to its end 0.065 H; half widths, sheet and mesh: 0.760 H 0.0421, 0.0409; 0.744 0.0365, 0.0367;
+  0.732 0.0304, 0.0320. The chin under it is UNKNOWN on the sheet. It stands further off the neck (wrap table in
+  `build_king6.py`) and its curls are 1.5 mm domes (1.3 before; at 1.7 the tilt p99 passed King 1's).
+- The hands: the base's finger diameter target is 1.0 (0.60 before); the fists stay solved to the sheet's height
+  (0.060 H). The sheet's finger thickness itself is not measured by code: UNKNOWN.
+- Tilt p99 0.1916 -> 0.1925 (King 1: 0.1969). Triangles 40,650 -> 41,310 (King 1: 40,676).
+- The view `gallery.king6.face` in `src/core/engine.ts` (lines marked `// King 6`): the face from the aisle.

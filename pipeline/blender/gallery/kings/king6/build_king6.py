@@ -79,7 +79,7 @@ SHEET = {
     "knees_w": 0.1961,
     "hem_w": 0.1650,
     "foot_block_w": 0.1681,
-    "foot_block_bottom_w": 0.1770,  # read
+    "foot_block_bottom_w": 0.1751,  # the sheet's row at 0.030 H (measure_foot.py); the rows below read the floor
     "staff_w": 0.0100,
     "fist_w": 0.0600,             # read again on a crop at the build's own scale: the fists stand 0.058 to 0.062 high
     "forearm_w": 0.0520,          # read again at the same scale: 0.047 at the cuff, 0.058 toward the elbow
@@ -133,7 +133,7 @@ def robe_exp(z):
     if z >= 0.555:
         return CHEST
     # Below the arms the sheet's robe has a flat front between two clear corners, not a round column: squarer there too.
-    LOWER = 3.2
+    LOWER = 4.0     # 3.2 before: in the hall the body below the arms read as a narrow column at the sheet's own widths
     return LOWER + (CHEST - LOWER) * sm((z - 0.490) / (0.555 - 0.490))
 
 
@@ -696,11 +696,14 @@ def build():
     # upright toe face, square in plan, wider than deep. Width at the hem and at the sole and the height are the
     # sheet's (measure_sheet.py); the reach to the front and the toe face's height are CHOSEN (one view).
     FOOT_REACH, TOE_H = 0.196, 0.030 * H
+    FOOT_W = {0.080: 0.1655, 0.062: 0.1670, 0.044: 0.1720}
     foot_depth = hem_f + FOOT_REACH + hem_b + 0.008      # front to back at the sole, metres
     print(f"[king6] foot block: width at the sole {2 * fa1 / H:.4f} H, front to back at the sole {foot_depth / H:.4f} H, toe face {TOE_H / H:.4f} H high")
     # the top is one straight slope from under the hem to the toe face's upper edge, and that edge is kept sharp
     for zf_, wq, ex in ((0.090, 0.0, 3.4), (0.080, 0.107, 3.8), (0.062, 0.429, 4.2), (0.044, 0.75, 4.5)):
-        aq = (hem_a + 0.003) if zf_ > 0.085 else fa0 + (fa1 - fa0) * wq
+        # widths by the sheet's rows (measure_foot.py, foot_table.json): 0.165 to 0.168 H from 0.090 down to 0.050 H,
+        # widening to 0.175 at 0.030 H; a straight widening from the hem stood up to 0.0073 H too wide there
+        aq = (hem_a + 0.003) if zf_ > 0.085 else 0.5 * FOOT_W[zf_] * H
         rings.append(superellipse_ring(0.0, body_cy, zf_ * H, aq, hem_f + 0.012 + (FOOT_REACH - 0.018) * wq, hem_b + 0.006 * wq, NSEG, exp=ex))
     rings.append(superellipse_ring(0.0, body_cy, TOE_H, fa1, hem_f + FOOT_REACH, hem_b + 0.008, NSEG, exp=4.5))
     rings.append(superellipse_ring(0.0, body_cy, 0.010, fa1, hem_f + FOOT_REACH, hem_b + 0.008, NSEG, exp=4.5))
@@ -842,9 +845,12 @@ def build():
     mpts = []
     for i in range(13):
         u = -1.0 + 2.0 * i / 12
-        mpts.append((u * 0.0205 * H, my - 0.011 + 0.052 * u * u, mz + 0.0062 * H - 0.0075 * H * abs(u) ** 1.7))
+        mpts.append((u * 0.0205 * H, my - 0.011 + 0.052 * u * u, mz + 0.0062 * H - 0.0125 * H * abs(u) ** 2.6))
     # its ends thin out and run into the beard: an end of full thickness stood beside the mouth as a lump
-    tube(bm, mpts, lambda t: 0.0031 * (1.0 - 0.72 * abs(2 * t - 1) ** 2.5) * H, segs=8)
+    # Seen from the aisle, from below, a roll whose ends lay back and nearly level read as a wide grin: the ends now
+    # droop past the mouth's corners into the beard (0.0125 H, 0.0075 before; level over the lip, power 2.6, 1.7 before)
+    # and the roll is thinner (CHOSEN).
+    tube(bm, mpts, lambda t: 0.0027 * (1.0 - 0.72 * abs(2 * t - 1) ** 2.5) * H, segs=8)
     bm.verts.ensure_lookup_table()
     for v in bm.verts[n0:]:
         part_of[v] = "uraeus"
