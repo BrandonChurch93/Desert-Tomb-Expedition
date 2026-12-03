@@ -1629,6 +1629,8 @@ none
   - 3:10 PM MT: compaction, the sixty-first; the picture check passed. The summary dates the cut about 3:05 PM MT; the tick, the two commits and their push (3:08 PM MT) stand in memory, made before the cut; card first.
   - 3:13 PM MT: the manager's mail of 3:10 PM MT kept word for word: Brandon has the prompts as sent (STATED); none is gathered here; no prompt, setting or sound tool changes until an addendum says how.
   - 3:13 PM MT: the fifty-fourth status had not gone out when that mail came: its Open items line on the prompts changed, step 32 dropped, the clock ticked a second time (first tick 3:05 PM MT); late.
+  - 3:18 PM MT: the fifty-fourth status went out after 3:14:58 PM MT (clock read before its five shares) and by 3:17 PM MT (the stamp of King 7's report, which started the next turn).
+  - 3:18 PM MT: King 7's report on round 15 (`06578ab`) kept word for word, four stills sha256 equal: lids not mended, gold's swing 0.035 against the sheet's 0.059, robe take 3 not laid.
 
 ## From planning (Dec 1, 2026)
 
