@@ -497,7 +497,7 @@ def build():
     thick, hand_scale = FOREARM_THICK, HAND_SCALE
     want_c = {"l": (SHEET["fist_staff_x"] * H, SHEET["fist_staff"] * H), "r": (SHEET["fist_rope_x"] * H, SHEET["fist_rope"] * H)}
     tight = {}
-    for it in range(4):
+    for it in range(6):
         pose(rig, to_raw, adj, thick, hand_scale)
         posed = eval_positions()
         lm = {}
@@ -513,7 +513,11 @@ def build():
             z0, z1 = min(q.z for q in fgr), max(q.z for q in fgr)
             hz0, hz1 = min(q.z for q in fp), max(q.z for q in fp)   # the whole fist as the front view shows it
             # the fist's place: the middle of the closed fingers with the palm's knuckle end
-            cxm, czm = 0.5 * (x0 + x1), 0.5 * (z0 + z1)
+            czm = 0.5 * (z0 + z1)
+            # across, the fist is what the sheet shows of it: the back of the hand with the fingers, from knuckles to wrist
+            hx0, hx1 = min(q.x for q in fp), max(q.x for q in fp)
+            cxm = 0.5 * (hx0 + hx1)
+            x0, x1 = hx0, hx1
             tight[side] = {"x": cxm / H, "z": czm / H, "w": (x1 - x0) / H, "h": (z1 - z0) / H}
             fw_all.append(hz1 - hz0)
             # the forearm's width seen from the front, at its middle
@@ -537,7 +541,7 @@ def build():
         tight["forearm_w"] = sum(aw_all) / 2 / H
         print(f"[king6] pose pass {it}: fists {tight['l']} {tight['r']} forearm width {tight['forearm_w']:.4f} fist height {tight['fist_h']:.4f} "
               f"thick {thick:.3f} hand {hand_scale:.3f}")
-        if it < 3:
+        if it < 5:
             thick = max(0.8, min(1.8, thick * SHEET["forearm_w"] / tight["forearm_w"]))
             hand_scale = max(0.9, min(1.9, hand_scale * SHEET["fist_w"] / tight["fist_h"]))
     grips = {}
@@ -865,7 +869,7 @@ def build():
 
     # ---- the staff: a flat rule through the fist on the viewer's left, ending where the sheet ends it -----------
     gi, gp = grips["l"]
-    sx = 0.5 * (gi.x + gp.x)
+    sx = 0.5 * (gi.x + gp.x) + 0.004 * H      # in the grip, toward the palm
     sy = 0.5 * (gi.y + gp.y)
     sw = 0.5 * SHEET["staff_w"] * H * 1.1
     sd = 0.011
@@ -929,8 +933,9 @@ def build():
             pts.append((x, front_y(x, z) - rr * (1.0 + 1.1 * (NLOOP - 1 - k)), z))   # the outer loop lies in front
         tube(bm, pts + [pts[0]], rr, segs=8, cap=False)
     # the free end, hanging from under the fist
-    tail = [(gx - 0.01, gy - 0.006, gz - 0.02), (gx - 0.018, gy - 0.012, gz - 0.12), (gx - 0.03, gy + 0.004, gz - 0.24),
-            (gx - 0.035, gy + 0.03, SHEET["rope_tail"] * H + 0.06), (gx - 0.03, gy + 0.05, SHEET["rope_tail"] * H)]
+    tx = p0x                                                      # it leaves the fist where the loops meet
+    tail = [(tx - 0.01, gy - 0.006, gz - 0.02), (tx - 0.018, gy - 0.012, gz - 0.12), (tx - 0.03, gy + 0.004, gz - 0.24),
+            (tx - 0.035, gy + 0.03, SHEET["rope_tail"] * H + 0.06), (tx - 0.03, gy + 0.05, SHEET["rope_tail"] * H)]
     tube(bm, tail, rr, segs=8)
     bm.verts.ensure_lookup_table()
     for v in bm.verts[n0:]:

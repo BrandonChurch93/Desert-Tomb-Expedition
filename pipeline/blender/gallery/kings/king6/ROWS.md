@@ -72,6 +72,7 @@ $B --background --python pipeline/blender/gallery/kings/king6/bake_king6_light.p
 python3 pipeline/blender/gallery/kings/king6/write_manifest.py
 # 6. test, and the world still
 npx vitest run src/world/gallery/kings/king6.test.ts
+npm run build   # first: the still is drawn from dist/, and a change of the model or its maps alone does not rebuild it
 npm run still -- --view gallery.king6.close --tier film --size 2720x1530 --name king6_world
 python3 pipeline/blender/gallery/kings/king6/measure_world_still.py out/work/stills/king6_world.png
 ```
