@@ -1,0 +1,105 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>stored light: does a browser hand back the PNG's own bytes</title>
+<pre id="out">running</pre>
+<script type="module">
+// No decoder of our own: the browser's PNG reader only. Each way a page can get the bytes of
+// the picture is tried, and what comes back is compared with what the file holds.
+const out = {};
+const info = await (await fetch('info.json')).json();
+const w = info.width, h = info.height;
+const want8 = new Uint8Array(await (await fetch('expected_rgbm8.rgba')).arrayBuffer());
+const want16 = new Uint16Array(await (await fetch('expected_sqrt16.rgb16')).arrayBuffer());
+
+function compare(got, want, channels) {
+  let differ = 0, worst = 0, points = 0;
+  const n = got.length / channels;
+  for (let i = 0; i < n; i++) {
+    let bad = false;
+    for (let c = 0; c < channels; c++) {
+      const dlt = Math.abs(got[i * channels + c] - want[i * channels + c]);
+      if (dlt > 0) { bad = true; differ++; if (dlt > worst) worst = dlt; }
+    }
+    if (bad) points++;
+  }
+  return { values_that_differ: differ, points_that_differ: points, worst_difference: worst, values: got.length };
+}
+// worst error of the decoded light, as a share of the value, down to range/1e7
+function lightError(got) {
+  let worst = 0;
+  const P = info.power;
+  for (let i = 0; i < w * h; i++) {
+    const mw = Math.pow(want8[i * 4 + 3] / 255, P), mg = Math.pow(got[i * 4 + 3] / 255, P);
+    for (let c = 0; c < 3; c++) {
+      const a = want8[i * 4 + c] / 255 * mw, b = got[i * 4 + c] / 255 * mg;
+      if (a > 1e-7) worst = Math.max(worst, Math.abs(a - b) / a);
+    }
+  }
+  return worst;
+}
+function glRead(source, premultiply, float) {
+  const c = document.createElement('canvas');
+  const gl = c.getContext('webgl2', { premultipliedAlpha: false });
+  if (!gl) return null;
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, premultiply);
+  gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  const t = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  if (float) {
+    if (!gl.getExtension('EXT_color_buffer_float')) return null;
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, gl.RGBA, gl.FLOAT, source);
+  } else {
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+  }
+  const fb = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+  const px = float ? new Float32Array(w * h * 4) : new Uint8Array(w * h * 4);
+  gl.readPixels(0, 0, w, h, gl.RGBA, float ? gl.FLOAT : gl.UNSIGNED_BYTE, px);
+  return px;
+}
+try {
+  out.browser = navigator.userAgent;
+  const img = new Image();
+  img.src = 'sheet.rgbm8.png';
+  await img.decode();
+  let px = glRead(img, false, false);
+  out.rgbm8_image_to_webgl_texture = px ? { ...compare(px, want8, 4), worst_error_of_light: lightError(px) } : 'no webgl2';
+  px = glRead(img, true, false);
+  out.rgbm8_image_to_webgl_texture_premultiplied = px ? { ...compare(px, want8, 4) } : 'no webgl2';
+  const blob = await (await fetch('sheet.rgbm8.png')).blob();
+  const bmp = await createImageBitmap(blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+  px = glRead(bmp, false, false);
+  out.rgbm8_imagebitmap_to_webgl_texture = px ? { ...compare(px, want8, 4), worst_error_of_light: lightError(px) } : 'no webgl2';
+  const cv = document.createElement('canvas');
+  cv.width = w; cv.height = h;
+  const ctx = cv.getContext('2d');
+  ctx.drawImage(img, 0, 0);
+  const d2 = ctx.getImageData(0, 0, w, h).data;
+  out.rgbm8_canvas_2d_getImageData = { ...compare(d2, want8, 4), worst_error_of_light: lightError(d2) };
+  // 16-bit PNG: does more than 8 bits reach a float texture?
+  const img16 = new Image();
+  img16.src = 'sheet.sqrt16.png';
+  await img16.decode();
+  const f = glRead(img16, false, true);
+  if (f) {
+    const seen = new Set();
+    let worst = 0, exact = 0;
+    for (let i = 0; i < w * h; i++) {
+      for (let c = 0; c < 3; c++) {
+        const got = f[i * 4 + c] * 65535, want = want16[i * 3 + c];
+        const dlt = Math.abs(got - want);
+        if (dlt > worst) worst = dlt;
+        if (dlt < 0.5) exact++;
+      }
+      seen.add(f[i * 4]);
+    }
+    out.sqrt16_image_to_float_webgl_texture = { different_values_seen_in_red: seen.size, worst_difference_in_16_bit_steps: worst,
+      share_of_values_exact: exact / (w * h * 3), cut_to_8_bits: seen.size <= 256 };
+  } else out.sqrt16_image_to_float_webgl_texture = 'no float framebuffer';
+} catch (e) { out.error = String(e); }
+document.getElementById('out').textContent = JSON.stringify(out);
+await fetch('/result', { method: 'POST', body: JSON.stringify(out, null, 1) });
+document.title = 'done';
+</script>
