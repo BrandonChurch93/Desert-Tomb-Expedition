@@ -125,14 +125,14 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 Last tick of `npm run clock`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 2, 2026, 9:26 PM MT
+Quality clock of Desert Tomb Expedition, Dec 2, 2026, 11:39 PM MT
 - Quality hours: 0.00 used of 36, 36.00 left. The clock is not started: it starts when the first unit has no stand-in left in it.
 - Half is held back for the finished film: until the build team has finished, 18.00 hours may be used, and 18.00 of those are left.
 - Project's score: none yet. No unit has been judged. The aim is 9, the minimum 7.
 - Lowest unit: none yet.
-- Build time, measured only, with no cap: Phase 0: 3.47 h.
+- Build time, measured only, with no cap: Phase 0: 3.47 h, Phase 2: 1.07 h, Phase 3: 1.14 h.
 - Last status: 0 minutes ago. The next is due within 30 minutes, and not sooner than 10.
-- This tick added 0.0 minutes to the quality clock and 15.8 minutes to the build time.
+- This tick added 0.0 minutes to the quality clock and 22.9 minutes to the build time.
 ```
 
 ## Phases
@@ -156,18 +156,18 @@ Units and their pictures: `units` in `config/showcase.json`. Judged views: `kit/
 
 | Unit | State | Rounds run | Score | Lowest of the five | Commit | What ended its loop |
 | --- | --- | --- | --- | --- | --- | --- |
-| `camp` | not started | 0 | | | | |
-| `front` | not started | 0 | | | | |
-| `ramp` | not started | 0 | | | | |
-| `pillars` | not started | 0 | | | | |
-| `treasury` | not started | 0 | | | | |
-| `bridge` | not started | 0 | | | | |
-| `keyroom` | not started | 0 | | | | |
-| `gallery` (the look sample) | in progress | 0 | | | | |
-| `burial` | not started | 0 | | | | |
-| `escape` | not started | 0 | | | | |
-| `scorpion` | in progress | 0 | | | | |
-| `hands` | in progress | 0 | | | | |
+| `camp` | in progress | 0 | | | `06829de` | |
+| `front` | in progress | 0 | | | `06829de` | |
+| `ramp` | in progress | 0 | | | `06829de` | |
+| `pillars` | in progress | 0 | | | `06829de` | |
+| `treasury` | in progress | 0 | | | `06829de` | |
+| `bridge` | in progress | 0 | | | `06829de` | |
+| `keyroom` | in progress | 0 | | | `06829de` | |
+| `gallery` (the look sample) | in progress | 0 | | | `06829de` | |
+| `burial` | in progress | 0 | | | `06829de` | |
+| `escape` | in progress | 0 | | | `06829de` | |
+| `scorpion` | in progress | 0 | | | `06829de` | |
+| `hands` | in progress | 0 | | | `06829de` | |
 
 Score reads a number and its word, for example `6, clear` (`kit/07-QUALITY-BAR.md`, The critics). "What ended its loop" is one of `Accepted by Brandon`, `parked`, or the hours.
 
@@ -691,6 +691,9 @@ none
   - 11:01 PM MT: merged `agent/sound-packager` (`a93a617`, `tools/sound-package.mjs` + `tools/sound-package.test.mjs`, 6/6 tests PASS, zero paid calls) into `main` and wired `npm run sound-package`; spawned 4 Phase 4 unit helpers (`camp`, `front`, `ramp`, `treasury`) on isolated branches.
   - 11:06 PM MT: compaction at about 11:05 PM MT, the twenty-first, about 19 minutes after the twentieth; card read whole (45,177 bytes and notes 10,566 bytes; picture check passed); no slip.
   - 11:32 PM MT: compaction at about 11:24 PM MT, the twenty-second, about 19 minutes after the twenty-first; card read whole (45,178 bytes and notes 10,566 bytes; picture check passed); no slip.
+  - 11:35 PM MT: merged `agent/phase4-wire` (`1f183f3` -> `06829de`): all 12 units (10 world areas + scorpion + hands, 101 parts, 337 meshes, 0 stand-ins, 128,578 triangles, 49.75 MB textures) wired into `src/scenes/blockout.ts` and `parts/PARTS.json`; `typecheck`, 309/309 tests, `walk`, `build`, `dist-check` PASS.
+  - 11:38 PM MT: merged `agent/sound-package-02` (`0af0caf` -> `27769aa`, all 6 free Package 02 mends + committed `audio/manifests/sound-test-02.json` + `audio/records/{model-test,prompt-test}.md`), built Package 02 (12 videos, 275.95 s, peak -2.79 dBFS, zero paid calls, Package 01 untouched), visually inspected 1 frame of every single one of the 12 videos, pushed Package 02 to `Desert-Tomb-Expedition-Sound` (`c756c1c`), and mailed the manager the Part C `FOR THE MANAGER:` line; Review Stop 2 chat delivery held for manager check (or 30 min).
+  - 11:39 PM MT: working-copy deploy visual check caught 5 camp-view rendering defects (starry sky overlap, dark camp silhouettes, floating translucent planes, overlapping prompts, outdated Phase 2 HUD label); spawned `/root/camp_visual_fixer` (`agent/camp-visual-fix`) in parallel with `/root/phase3_views_builder` (`agent/phase3-views`); prepared Sixteenth Status.
 
 ## From planning (Dec 1, 2026)
 
