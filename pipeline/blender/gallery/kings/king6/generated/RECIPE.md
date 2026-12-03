@@ -181,15 +181,34 @@
   kind of clouding, fewer pyrite flecks. No map is made from it.
 - Untouched as generated.
 
+## 9. `king6_gold_gen_take3.png` (used on the head and the cap from follow-up 14)
+
+- Take 3 of 4 of the gold's sheet (the lead, follow-up 14, item 5, Dec 3, 2:43 PM MT: "one more take by the generator
+  (the third of 4) for a hammered surface with dents of the sheet's size").
+- Model: `nano_banana_pro` (Perplexity Computer's image generator, no paid call, no sign-up), aspect ratio 1:1,
+  2048x2048.
+- Inputs (references passed): image 1 `references/approved/Desert Tomb Expedition - SR1 Anchor Kings 5 to 8 - 2720x1530.png`
+  (the sheet `T-E`), image 2 `references/approved/Desert Tomb Expedition - R2 1B - 2720x1530.png` (`LOOK`). Nothing
+  from `planning/` or `references/drafts/`.
+- Prompt, word for word:
+  `Flat orthographic PBR material sheet, square, of one continuous surface of ancient hand-beaten gold sheet metal with a soft satin sheen, exactly like the gold of the face and of the tall crown of the second golden king statue from the left in image 1 (the king with the tall tower crown who holds a measuring rod and a coiled rope): the whole surface densely planished, covered edge to edge with very many small shallow hammer dents set close together, each dent small, about one fortieth of the sheet's width, of slightly uneven size and shape, with soft low ridges between them, a fine even grain of wear, a few slightly larger shallow dents, fine short scratches, the hollows a little duller and darker. Satin, not polished, nothing mirror smooth, no large smooth areas, no broad folds, no creases. Match the aged tomb gold finish and colour of image 2. The surface fills the whole square from edge to edge, seamless and tileable, seen straight on, lit by soft even light from the upper left so that the relief of the hammer marks reads clearly, zero perspective, no hot specular glare, no reflections of a room. No figure, no pattern, no ornament, no stones, no joints, no seams, no frame, no border, no grid, no lines, no text, no symbols, no watermark.`
+- sha256 `167308bdb0219484236a967b9d6ece6490b9bec615eeb332de8527692dcdd6d6`.
+- Seen by its maker beside take 1, unmarked (STATED): small round dents edge to edge, each about a 35th to a 40th of
+  the width, a few larger dents and fine scratches, a darker satin gold; no text, no frame, no lines.
+- Used: `bake_king6.py` lays it on the head and the cap, 0.36 m to its width (a dent about 10 mm, 0.0028 H, across:
+  CHOSEN), its light and shade read as relief (normal map), its specks and hollows into the roughness, its hollows
+  into the occlusion; nothing of its colour goes into the albedo. The robe, the fists and the arms keep take 1.
+- Untouched as generated.
+
 ## Maps made from the pictures
 
 - `public/assets/gallery/kings/king6/king6_albedo.png` (2048x2048): written by `bake_king6.py`; the stones' texels
   (about 31,000) take their variation from `king6_stones_gen.png`; everything else in the map is composed by code.
 - `public/assets/gallery/kings/king6/king6_normal.png` (2048x2048): written by `bake_king6.py`; the gold's hammer
-  marks come from `king6_gold_gen.png`, the tower's from `king6_tower_gen_take2.png` (take 1 to follow-up 12), the beard's curls from
+  marks come from `king6_gold_gen.png` (robe, fists, arms) and `king6_gold_gen_take3.png` (head and cap, from follow-up 14), the tower's from `king6_tower_gen_take2.png` (take 1 to follow-up 12), the beard's curls from
   `king6_beard_gen.png`; the dents, scratches, zigzag, rope, the tower's door
   and slits are composed by code.
 - `public/assets/gallery/kings/king6/king6_orm.png` (2048x2048): written by `bake_king6.py`; the gold's roughness
-  takes the specks and hollows of `king6_gold_gen.png`, the tower's those of `king6_tower_gen_take2.png`, the beard's those
+  takes the specks and hollows of `king6_gold_gen.png` and, on the head and the cap, of `king6_gold_gen_take3.png`, the tower's those of `king6_tower_gen_take2.png`, the beard's those
   of `king6_beard_gen.png`, the occlusion their hollows; all else composed by code.
 - Blender's PNG writing keeps no metadata of the sources; the untouched originals stay in this folder.

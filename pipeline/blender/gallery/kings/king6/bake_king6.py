@@ -488,9 +488,21 @@ def main():
     # the crown's grain (measure_hall_hammer.py, front still: 0.0416 with take 3's dents alone against the sheet's
     # 0.1287): the sheet's crown is finely pitted. Take 3's fine specks go on the cap as pits 0.4 mm deep (normal map)
     # and as 0.20 more roughness in each (CHOSEN); no colour.
+    # (the round's second bake: with pits from the take's sparse specks alone the crown's grain stood at 0.0385.) The
+    # same take is laid on the cap once more at a quarter of its tile (0.09 m: a dent 2.4 mm across, the map's finest
+    # grain), 1.0 mm deep, CHOSEN; on the cap no texel is smoother than 0.42, on the head than 0.58.
     cap_px = part == PID["cap"]
-    height = np.where(cap_px, height - 0.0004 * gold_specks / 1.5, height).astype(np.float32)
-    rough = np.where(cap_px, rough + 0.20 * gold_specks, rough).astype(np.float32)
+
+    def g3f_ix(t_):
+        t_ = np.mod(t_ / (0.25 * GOLD3_TILE), 2.0)
+        t_ = np.where(t_ > 1.0, 2.0 - t_, t_)
+        return np.minimum(g3_w - 1, (t_ * g3_w).astype(np.int32))
+
+    fx_x, fx_z, fx_f = g3f_ix(x), g3f_ix(z), g3f_ix(fr + 0.37)
+    fine = ((w_f * g3_relief[fx_z, fx_x] + w_s * g3_relief[fx_z, fx_f] + w_u * g3_relief[fx_f, fx_x]) / w_t).astype(np.float32)
+    height = np.where(cap_px, height + (0.0010 / 1.5) * fine - 0.0004 * gold_specks / 1.5, height).astype(np.float32)
+    rough = np.where(cap_px, np.maximum(rough - 0.08, 0.42) + 0.20 * gold_specks, rough).astype(np.float32)
+    rough = np.where(part == PID["head"], np.maximum(rough, 0.58), rough).astype(np.float32)
     skin = (part == PID["head"]) | (part == PID["fist"])
     height[part == PID["fist"]] *= 0.35                                # the fists are polished smoother
     height[part == PID["head"]] *= 0.9      # (1.0 to follow-up 14: take 3's dents at 0.30 stood on the cheeks as lumps beside the sheet's)

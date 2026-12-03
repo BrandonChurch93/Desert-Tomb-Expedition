@@ -110,189 +110,6 @@
   },
   "curl_to_curl_on_the_cheeks_down": null
  },
- "maps_38.png": {
-  "cheeks_breadth": [
-   {
-    "z": 0.8,
-    "breadth": 0.1167,
-    "left": 0.0587,
-    "right": 0.058
-   },
-   {
-    "z": 0.795,
-    "breadth": 0.1152,
-    "left": 0.058,
-    "right": 0.0572
-   },
-   {
-    "z": 0.79,
-    "breadth": 0.1129,
-    "left": 0.0564,
-    "right": 0.0564
-   },
-   {
-    "z": 0.785,
-    "breadth": 0.1091,
-    "left": 0.0549,
-    "right": 0.0542
-   },
-   {
-    "z": 0.78,
-    "breadth": 0.1045,
-    "left": 0.0526,
-    "right": 0.0519
-   },
-   {
-    "z": 0.775,
-    "breadth": 0.0862,
-    "left": 0.0435,
-    "right": 0.0427
-   },
-   {
-    "z": 0.77,
-    "breadth": 0.0847,
-    "left": 0.0427,
-    "right": 0.042
-   },
-   {
-    "z": 0.765,
-    "breadth": 0.0824,
-    "left": 0.042,
-    "right": 0.0404
-   }
-  ],
-  "eye_left": {
-   "forehead_brightest_z": 0.834,
-   "dark_from_z": 0.831,
-   "dark_to_z": 0.829,
-   "darkest_z": 0.831
-  },
-  "eye_right": {
-   "forehead_brightest_z": 0.832,
-   "dark_from_z": 0.826,
-   "dark_to_z": 0.824,
-   "darkest_z": 0.824
-  },
-  "nose_underside": {
-   "z": 0.773,
-   "dark_half_width_left_right": [
-    0.0,
-    0.0023
-   ]
-  },
-  "middle_line_dark_runs_z": [
-   [
-    0.773,
-    0.773
-   ]
-  ],
-  "beard_grain_over_brightness": {
-   "under_the_mouth": 0.1058,
-   "cheek_left": 0.0735,
-   "cheek_right": 0.1085,
-   "smooth_cheek_under_the_eyes": 0.068
-  },
-  "curl_to_curl_under_the_mouth": {
-   "across": 0.0053,
-   "across_peak": 0.458,
-   "down": 0.0053,
-   "down_peak": 0.468
-  },
-  "curl_to_curl_on_the_cheeks_down": null
- },
- "maps_42.png": {
-  "cheeks_breadth": [
-   {
-    "z": 0.8,
-    "breadth": 0.1167,
-    "left": 0.0587,
-    "right": 0.058
-   },
-   {
-    "z": 0.795,
-    "breadth": 0.1152,
-    "left": 0.058,
-    "right": 0.0572
-   },
-   {
-    "z": 0.79,
-    "breadth": 0.1129,
-    "left": 0.0564,
-    "right": 0.0564
-   },
-   {
-    "z": 0.785,
-    "breadth": 0.1091,
-    "left": 0.0549,
-    "right": 0.0542
-   },
-   {
-    "z": 0.78,
-    "breadth": 0.1045,
-    "left": 0.0526,
-    "right": 0.0519
-   },
-   {
-    "z": 0.775,
-    "breadth": 0.0862,
-    "left": 0.0435,
-    "right": 0.0427
-   },
-   {
-    "z": 0.77,
-    "breadth": 0.0831,
-    "left": 0.042,
-    "right": 0.0412
-   },
-   {
-    "z": 0.765,
-    "breadth": 0.0816,
-    "left": 0.0412,
-    "right": 0.0404
-   }
-  ],
-  "eye_left": {
-   "forehead_brightest_z": 0.834,
-   "dark_from_z": 0.831,
-   "dark_to_z": 0.817,
-   "darkest_z": 0.82
-  },
-  "eye_right": {
-   "forehead_brightest_z": 0.832,
-   "dark_from_z": 0.826,
-   "dark_to_z": 0.824,
-   "darkest_z": 0.824
-  },
-  "nose_underside": {
-   "z": 0.773,
-   "dark_half_width_left_right": [
-    0.0,
-    0.0031
-   ]
-  },
-  "middle_line_dark_runs_z": [
-   [
-    0.773,
-    0.773
-   ]
-  ],
-  "beard_grain_over_brightness": {
-   "under_the_mouth": 0.1573,
-   "cheek_left": 0.1345,
-   "cheek_right": 0.1569,
-   "smooth_cheek_under_the_eyes": 0.0713
-  },
-  "curl_to_curl_under_the_mouth": {
-   "across": 0.0038,
-   "across_peak": 0.5,
-   "down": 0.0053,
-   "down_peak": 0.585
-  },
-  "curl_to_curl_on_the_cheeks_down": {
-   "down": 0.0061,
-   "peak": 0.011
-  }
- },
  "maps_45.png": {
   "cheeks_breadth": [
    {
@@ -384,6 +201,99 @@
   "curl_to_curl_on_the_cheeks_down": {
    "down": 0.0038,
    "peak": 0.074
+  }
+ },
+ "maps_46.png": {
+  "cheeks_breadth": [
+   {
+    "z": 0.8,
+    "breadth": 0.1159,
+    "left": 0.058,
+    "right": 0.058
+   },
+   {
+    "z": 0.795,
+    "breadth": 0.1137,
+    "left": 0.0572,
+    "right": 0.0564
+   },
+   {
+    "z": 0.79,
+    "breadth": 0.1098,
+    "left": 0.0549,
+    "right": 0.0549
+   },
+   {
+    "z": 0.785,
+    "breadth": 0.106,
+    "left": 0.0534,
+    "right": 0.0526
+   },
+   {
+    "z": 0.78,
+    "breadth": 0.1037,
+    "left": 0.0519,
+    "right": 0.0519
+   },
+   {
+    "z": 0.775,
+    "breadth": 0.0938,
+    "left": 0.0473,
+    "right": 0.0465
+   },
+   {
+    "z": 0.77,
+    "breadth": 0.0923,
+    "left": 0.0465,
+    "right": 0.0458
+   },
+   {
+    "z": 0.765,
+    "breadth": 0.0908,
+    "left": 0.0458,
+    "right": 0.045
+   }
+  ],
+  "eye_left": {
+   "forehead_brightest_z": 0.835,
+   "dark_from_z": 0.819,
+   "dark_to_z": 0.816,
+   "darkest_z": 0.819
+  },
+  "eye_right": {
+   "forehead_brightest_z": 0.831,
+   "dark_from_z": null,
+   "dark_to_z": null,
+   "darkest_z": null
+  },
+  "nose_underside": {
+   "z": 0.7725,
+   "dark_half_width_left_right": [
+    0.013,
+    0.0122
+   ]
+  },
+  "middle_line_dark_runs_z": [
+   [
+    0.773,
+    0.772
+   ]
+  ],
+  "beard_grain_over_brightness": {
+   "under_the_mouth": 0.2142,
+   "cheek_left": 0.151,
+   "cheek_right": 0.1193,
+   "smooth_cheek_under_the_eyes": 0.0472
+  },
+  "curl_to_curl_under_the_mouth": {
+   "across": 0.0061,
+   "across_peak": -0.003,
+   "down": 0.0038,
+   "down_peak": 0.11
+  },
+  "curl_to_curl_on_the_cheeks_down": {
+   "down": 0.0038,
+   "peak": 0.133
   }
  }
 }

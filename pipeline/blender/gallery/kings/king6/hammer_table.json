@@ -28,58 +28,31 @@
  },
  "king6_face_47.png (hall, face)": {
   "cheeks": {
-   "pixels": 541,
-   "brightness_median": 40.0,
-   "grain": 0.1693,
-   "spread": 1.324,
-   "mirror_p995_over_median": 2.798,
+   "pixels": 527,
+   "brightness_median": 39.3,
+   "grain": 0.1632,
+   "spread": 1.264,
+   "mirror_p995_over_median": 2.824,
    "share_at_250_or_more": 0.0,
-   "still_pixels_to_one_H": 5596.2
+   "still_pixels_to_one_H": 5595.5
   },
   "forehead": {
-   "pixels": 701,
-   "brightness_median": 35.1,
-   "grain": 0.1072,
-   "spread": 1.934,
-   "mirror_p995_over_median": 5.204,
+   "pixels": 711,
+   "brightness_median": 35.2,
+   "grain": 0.1092,
+   "spread": 1.836,
+   "mirror_p995_over_median": 5.172,
    "share_at_250_or_more": 0.0,
-   "still_pixels_to_one_H": 5552.8
+   "still_pixels_to_one_H": 5553.0
   },
   "crown": {
-   "pixels": 3058,
-   "brightness_median": 116.2,
-   "grain": 0.0424,
-   "spread": 0.835,
-   "mirror_p995_over_median": 1.742,
+   "pixels": 3077,
+   "brightness_median": 115.0,
+   "grain": 0.0428,
+   "spread": 0.841,
+   "mirror_p995_over_median": 1.76,
    "share_at_250_or_more": 0.0,
-   "still_pixels_to_one_H": 5548.2
-  }
- },
- "maps_42.png (front, maps)": {
-  "pixels_to_one_H": 1311.0,
-  "cheeks": {
-   "pixels": 736,
-   "brightness_median": 193.4,
-   "grain": 0.0682,
-   "spread": 0.375,
-   "mirror_p995_over_median": 1.291,
-   "share_at_250_or_more": 0.0041
-  },
-  "forehead": {
-   "pixels": 858,
-   "brightness_median": 87.2,
-   "grain": 0.0826,
-   "spread": 0.912,
-   "mirror_p995_over_median": 2.867,
-   "share_at_250_or_more": 0.0058
-  },
-  "crown": {
-   "pixels": 3234,
-   "brightness_median": 125.2,
-   "grain": 0.0245,
-   "spread": 0.724,
-   "mirror_p995_over_median": 1.826,
-   "share_at_250_or_more": 0.0
+   "still_pixels_to_one_H": 5546.8
   }
  },
  "maps_45.png (front, maps)": {
@@ -106,6 +79,33 @@
    "grain": 0.0296,
    "spread": 0.556,
    "mirror_p995_over_median": 1.631,
+   "share_at_250_or_more": 0.0
+  }
+ },
+ "maps_46.png (front, maps)": {
+  "pixels_to_one_H": 1311.0,
+  "cheeks": {
+   "pixels": 704,
+   "brightness_median": 202.8,
+   "grain": 0.034,
+   "spread": 0.207,
+   "mirror_p995_over_median": 1.219,
+   "share_at_250_or_more": 0.0
+  },
+  "forehead": {
+   "pixels": 847,
+   "brightness_median": 92.7,
+   "grain": 0.1131,
+   "spread": 0.975,
+   "mirror_p995_over_median": 2.266,
+   "share_at_250_or_more": 0.0
+  },
+  "crown": {
+   "pixels": 3234,
+   "brightness_median": 145.7,
+   "grain": 0.0475,
+   "spread": 0.482,
+   "mirror_p995_over_median": 1.441,
    "share_at_250_or_more": 0.0
   }
  }
