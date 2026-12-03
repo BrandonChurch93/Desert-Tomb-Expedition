@@ -1,58 +1,129 @@
 {
-  "sheet_beard_srgb": [
-    76,
-    77,
-    115
-  ],
+  "sheet": {
+    "beard": {
+      "pixels_in_part": 6482,
+      "pixels_blue_hue": 6479,
+      "median_srgb": [
+        76,
+        77,
+        116
+      ],
+      "median_saturation": 0.34,
+      "median_hue_deg": 238.6
+    },
+    "blue_scales": {
+      "pixels_in_part": 11790,
+      "pixels_blue_hue": 11513,
+      "median_srgb": [
+        43,
+        42,
+        75
+      ],
+      "median_saturation": 0.451,
+      "median_hue_deg": 242.9
+    },
+    "moustache_box": {
+      "pixels_in_part": 4045,
+      "pixels_blue_hue": 5,
+      "median_srgb": [
+        117,
+        114,
+        129
+      ],
+      "median_saturation": 0.17,
+      "median_hue_deg": 252.5
+    }
+  },
   "albedo_before": {
-    "beard": [
-      72,
-      73,
-      121
-    ],
-    "moustache": [
-      84,
-      87,
-      125
-    ],
-    "blue_scales": [
-      49,
-      47,
-      95
-    ]
+    "beard": {
+      "texels_blue_hue": 128432,
+      "median_srgb": [
+        71,
+        72,
+        119
+      ],
+      "median_saturation": 0.405
+    },
+    "blue_scales": {
+      "texels_blue_hue": 186575,
+      "median_srgb": [
+        49,
+        47,
+        95
+      ],
+      "median_saturation": 0.51
+    },
+    "moustache": {
+      "texels_blue_hue": 20536,
+      "median_srgb": [
+        82,
+        84,
+        121
+      ],
+      "median_saturation": 0.328
+    }
+  },
+  "albedo_now": {
+    "beard": {
+      "texels_blue_hue": 128432,
+      "median_srgb": [
+        76,
+        77,
+        116
+      ],
+      "median_saturation": 0.347
+    },
+    "blue_scales": {
+      "texels_blue_hue": 184201,
+      "median_srgb": [
+        43,
+        42,
+        75
+      ],
+      "median_saturation": 0.446
+    },
+    "moustache": {
+      "texels_blue_hue": 20519,
+      "median_srgb": [
+        88,
+        90,
+        118
+      ],
+      "median_saturation": 0.263
+    }
   },
   "float_image": false,
-  "albedo_now": {
+  "albedo_now_all_texels": {
     "beard": [
       76,
       77,
-      115
+      116
     ],
     "moustache": [
-      89,
-      92,
-      119
+      88,
+      90,
+      118
     ],
     "blue_scales": [
-      49,
-      47,
-      95
+      43,
+      42,
+      75
     ]
   },
   "texels": {
-    "beard": 126426,
-    "moustache": 19939,
-    "blue_scales": 191322
+    "beard": 128432,
+    "moustache": 20675,
+    "blue_scales": 190367
   },
   "orm_median": {
     "beard": [
-      0.764,
+      0.722,
       0.624,
       0.0
     ],
     "moustache": [
-      0.645,
-      0.627,
+      0.411,
+      0.635,
       0.0
     ],
     "blue_scales": [

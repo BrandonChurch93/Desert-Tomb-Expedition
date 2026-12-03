@@ -179,3 +179,10 @@ Set to King 1's values as the lead's audit measured them (sRGB luminance 0.80, m
 - Face lines: cut three times as deep in the normal map (bump distance 0.010 to 0.030), roughness +0.40, and they
   carry the folds' dark patina in the albedo (`FACE_LINE_DARK` 0.70); the gold in them stays metal.
 - `render_king2.py -- clay <out> <samples> face [zoom]`: the world's face view, for working looks.
+- On the landed hall after a fresh build, this take (boxes measured by code on the stills, before / after): the
+  blade in the face view median sRGB (60, 29, 14), saturation 0.79 / (58, 41, 33), 0.44; in the close view
+  (48, 22, 16), 0.74 / (47, 29, 20), 0.44; the cap's gold beside it (167, 85, 12), 0.92; the beard (30, 13, 8) /
+  (31, 13, 8). Albedo, blue-hued texels alone, before / now: beard (71, 72, 119), 0.405 / (76, 77, 116), 0.347;
+  blue scales (49, 47, 95), 0.51 / (43, 42, 75), 0.446; moustache (82, 84, 121), 0.328 / (88, 90, 118), 0.263.
+- Two `npm run still` started at the same moment each build `dist/` and collide: start the second after the first
+  has begun to draw.
