@@ -5,3 +5,5 @@ time_mt,cue_id,file_num,model,seconds,loop,planned_credits,charged_credits,runni
 "12/02/2026, 21:39:32",P09,1,eleven_text_to_sound_v2,1.5,false,17,17,161,model_test_price_check
 "12/02/2026, 21:39:42",A07,1,eleven_text_to_sound_v2,10,true,110,110,271,model_test
 "12/02/2026, 21:39:53",C07,1,eleven_text_to_sound_v2,1.5,false,17,17,288,model_test
+"12/02/2026, 21:40:02",A07,1,eleven_v4,,false,27,0,288,FAILED HTTP 400 (bracket_test)
+"12/02/2026, 21:40:07",A04,1,eleven_text_to_sound_v3,14,true,154,154,442,sound_test_list
