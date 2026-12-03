@@ -65,7 +65,14 @@ FIST_SICKLE = (-0.063, 0.647)  # figure's left hand, the back arm, reaching to t
 ROD_TOP, ROD_BOT, ROD_DIAM = (0.075, 0.719), (0.040, 0.541), 0.045
 SICKLE_HANDLE_TOP = (-0.101, 0.700)
 SICKLE_C, SICKLE_R = (-0.103, 0.787), 0.082   # the blade's outer arc: centre and radius
-HORN_C, HORN_R0 = (0.122, 0.955), 0.040       # the horn's coil: centre (|x|, height), first radius of its centre line
+# The horn's centre line on the sheet, front view: (|x| from the centre line, height), read from the sheet's right
+# horn (measure_sheet_2.py gives its top 1.007, bottom 0.910, reach 0.164 to 0.172, tip at 0.942): out of the cap's
+# upper corner, over the top, down the outer side, in at the bottom, then the tip sweeps up and outward again.
+HORN_PTS = [(0.040, 0.968), (0.062, 0.984), (0.090, 0.9915), (0.114, 0.975), (0.118, 0.948), (0.104, 0.928),
+            (0.088, 0.936), (0.092, 0.954), (0.112, 0.966), (0.138, 0.965), (0.157, 0.953), (0.167, 0.936)]
+HORN_R_ROOT = 0.0205
+LEGS_IN, ANKLE_THICK = 5.0, 2.25
+F_CAP_EDGE, CAP_ARCH = 0.927, 0.009     # the cap's lower edge at its sides, and its rise in the middle (measure_sheet_2.py: 0.929 to 0.932, 0.937)
 
 
 def _rot_world(rig, name, q):
@@ -178,9 +185,12 @@ def make_body(H):
 
     # Legs together, feet large (the sheet's feet are 0.20 H across the pair).
     for side, sg in (("l", 1.0), ("r", -1.0)):
-        _rot_world(rig, f"thigh_{side}", Quaternion((0, 1, 0), math.radians(sg * 5.0)))
+        _rot_world(rig, f"thigh_{side}", Quaternion((0, 1, 0), math.radians(sg * LEGS_IN)))
         _rot_world(rig, f"foot_{side}", Quaternion((0, 0, 1), math.radians(sg * 1.0)))
         rig.pose.bones[f"foot_{side}"].scale = (2.05, 1.95, 1.85)
+        # the sheet shows no shin: the ankle is as broad as the foot's instep right under the hem
+        rig.data.bones[f"foot_{side}"].inherit_scale = "NONE"
+        rig.pose.bones[f"calf_{side}"].scale = (ANKLE_THICK, 1.0, ANKLE_THICK)
     # The soles are read after the feet were enlarged, so nothing above them is lifted afterwards.
     bpy.context.view_layer.update()
     _ev = base.evaluated_get(bpy.context.evaluated_depsgraph_get())
@@ -364,7 +374,7 @@ def make_body(H):
 # ----------------------------------------------------------------------------------------------
 def make_headdress(bm, H, body_bvh, lmk):
     head_c = Vector((0.0, 0.5 * (lmk["eye_l"].y + lmk["head"].y) + 0.03, 0.0))
-    z0, z1 = F_BROW * H, 1.0 * H
+    z0, z1 = F_CAP_EDGE * H, 1.0 * H
     # the head at brow height, measured on the mesh, so the cap stays outside it
     ring_r = []
     N = 40
@@ -382,42 +392,54 @@ def make_headdress(bm, H, body_bvh, lmk):
                 r_front = max(r_front, 2.0 - hit[3] + 0.012)
     head_c.y += 0.5 * (r_back - r_front)                 # the cap sits round the skull, its front just before the brow
     depth = 0.5 * (r_front + r_back) + 0.022
-    # (height above the brow / cap height, half-width as a part of the way from base to top, extra in metres)
-    prof = [(-0.05, 0.0, -0.02), (0.0, 0.0, 0.0), (0.45, 0.47, 0.0), (0.90, 1.0, 0.0),
-            (0.95, 1.0, 0.0), (0.985, 0.975, 0.0), (1.0, 0.90, 0.0)]            # no rim, no visor: a low drum, flat on top
+    # (height above the lower edge / cap height, half-width as a part of the top's): a low drum that flares a little,
+    # its upper edge rounded, closed by a low dome; no rim, no visor. The lower edge arches over the brow as on the
+    # sheet (measure_sheet_2.py: 0.937 in the middle, 0.929 to 0.932 at the sides; the brow line is F_BROW).
+    prof = [(-0.05, None), (0.0, None), (0.30, None), (0.58, None), (0.74, 1.0), (0.82, 0.985), (0.88, 0.94),
+            (0.925, 0.84), (0.96, 0.66), (0.985, 0.40), (1.0, 0.14)]
+    arch = CAP_ARCH * H
     rings = []
-    for hgt, fx, extra in prof:
-        rx = rx_s + (rx_t - rx_s) * fx + extra if hgt <= 0.9 else rx_t * fx
+    for hgt, fx in prof:
+        if fx is None:
+            rx = rx_s + (rx_t - rx_s) * max(0.0, hgt) / 0.74 - (0.02 if hgt < 0 else 0.0)
+        else:
+            rx = rx_t * fx
         rx = max(rx, 0.03)
         ry = depth * (rx / rx_s) ** 0.6
-        z = z0 + hgt * (z1 - z0)
         ring = []
         for k in range(N):
             a = 2 * math.pi * k / N
             c, s = math.cos(a), math.sin(a)
+            z_low = z0 + arch * max(0.0, c) ** 2            # the front of the lower edge stands a little higher
+            z = z_low + hgt * (z1 - z_low) if hgt >= 0 else z_low + hgt * (z1 - z0)
             e = 2.6  # a soft square in plan, so the drum keeps its full width seen from the front
             ring.append(Vector((head_c.x + rx * math.copysign(abs(s) ** (2 / e), s), head_c.y - ry * math.copysign(abs(c) ** (2 / e), c), z)))
         rings.append(ring)
     loft(bm, rings, cap0=True, cap1=True)
-    # Horns: a coil in the front plane, drifting forward so a turn clears the one before it.
+    global _CAP_PTS
+    _CAP_PTS = [p.copy() for ring in rings for p in ring]     # for the table: the cap's own points
+    global _CAP_EDGE
+    _CAP_EDGE = {"middle": rings[1][0].z, "sides": rings[1][N // 4].z, "width": max(p.x for p in rings[1]) - min(p.x for p in rings[1])}
+    # Horns: one open curve each, through the sheet's points, coming forward as it goes so the tip's sweep passes
+    # before the first turn; ribs run across it.
+    def cr(p0, p1, p2, p3, t):
+        return 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3)
+    ctrl = [Vector((x, 0.0, z)) for x, z in HORN_PTS]
+    ctrl = [ctrl[0] * 2 - ctrl[1]] + ctrl + [ctrl[-1] * 2 - ctrl[-2]]
+    line = []
+    for i in range(1, len(ctrl) - 2):
+        for j in range(6):
+            line.append(cr(ctrl[i - 1], ctrl[i], ctrl[i + 1], ctrl[i + 2], j / 6))
+    line.append(ctrl[-2])
     for sg in (1.0, -1.0):
         pts, rad = [], []
-        n = 44
-        th0, th1 = math.radians(-20.0), math.radians(-20.0 + 345.0)
-        for i in range(n + 1):
+        n = len(line) - 1
+        for i, q in enumerate(line):
             t = i / n
-            th = th0 + (th1 - th0) * t
-            R = HORN_R0 * H * (1.0 - 0.34 * t ** 1.2)
-            cx = HORN_C[0] * H
-            # theta = 0 points to the cap (inward); the coil rises over the top, goes down the outer side and back in
-            x = sg * (cx - R * math.cos(th))
-            z = HORN_C[1] * H + R * math.sin(th)
-            y = head_c.y - 0.045 * H * t ** 1.3
-            pts.append(Vector((x, y, z)))
-            rr = 0.0215 * H * (1.0 - t ** 1.6) ** 0.8 + 0.004
-            rad.append(rr * (1.07 if i % 2 == 0 else 0.92))   # the horn's ribs
-        root = Vector((sg * (rx_t * 0.70), head_c.y, pts[0].z + 0.01))
-        pts.insert(0, root); rad.insert(0, rad[0])
+            y = head_c.y + 0.012 * H - 0.070 * H * t ** 1.4
+            pts.append(Vector((sg * q.x * H, y, q.z * H)))
+            rr = HORN_R_ROOT * H * (1.0 - t) ** 0.85 + 0.0025 * H
+            rad.append(rr * (1.08 if i % 2 == 0 else 0.92))   # the horn's ribs
         tube(bm, pts, rad, segs=10, cap=True)
     return {"cap_centre": head_c, "cap_rx_base": rx_s, "cap_rx_top": rx_t, "cap_depth": depth}
 
@@ -494,14 +516,14 @@ def make_beard(bm, H, body_bvh, lmk):
 # ----------------------------------------------------------------------------------------------
 def lay_scales(bm, surf, rows, colour_of, lift=0.016, tag=None):
     """rows: list of (t_top, t_bot, count, phase). surf(a, t) -> (point, outward normal)."""
-    prof = [(0.0, 1.0), (0.42, 1.0), (0.72, 0.86), (0.92, 0.46)]
-    edge_mid = [0.0, 0.0, 0.10, 0.42]            # how near the rim the middle vertex of each row lies (1 = on the rim)
+    prof = [(0.0, 1.0), (0.55, 1.0), (0.80, 0.90), (0.94, 0.62)]   # straight sides and a round lower end, as on the sheet
+    edge_mid = [0.0, 0.0, 0.08, 0.30]            # how near the rim the middle vertex of each row lies (1 = on the rim)
     ed = bm.loops.layers.float.get("k2_edge") or bm.loops.layers.float.new("k2_edge")
     made = 0
     for r, (t0, t1, n, phase) in enumerate(rows):
         for c in range(n):
             a_c = 2 * math.pi * (c + phase) / n
-            da = math.pi / n * 0.94
+            da = math.pi / n * 0.99
             p_mid, n_mid = surf(a_c, t0 + (t1 - t0) * 0.6)
             mat = colour_of(r, c, n, p_mid, n_mid)
             vrows = []
@@ -533,6 +555,8 @@ def lay_scales(bm, surf, rows, colour_of, lift=0.016, tag=None):
 
 
 _SHEET_PX = None
+_CAP_PTS = []
+_CAP_EDGE = {}
 
 
 def _sheet_pixels():
@@ -844,6 +868,15 @@ def measure_built(bm, H, lmk, held, parts, part_layer, names):
         xs = [p.x for p in pts if z0 <= p.z <= z1]
         return (max(xs) - min(xs)) if xs else 0.0
 
+    def widest_row(pts, z0, z1, step=0.004 * 3.5):
+        best, z = (0.0, z0), z0
+        while z < z1:
+            w_ = span(pts, z, z + step)
+            if w_ > best[0]:
+                best = (w_, z + 0.5 * step)
+            z += step
+        return best[1]
+
     body = [v.co for v in pv["body"]]
     head_dress = [v.co for v in pv["headdress"]]
     beard = [v.co for v in pv["beard"]]
@@ -855,7 +888,7 @@ def measure_built(bm, H, lmk, held, parts, part_layer, names):
         "soles": min(p.z for p in allv) / H,
         "hem": min(p.z for p in robe) / H,
         "forearm_bottom": min(p.z for p in arms if abs(p.x) < 0.3) / H,
-        "elbows": 0.5 * (lmk["lowerarm_l"].z + lmk["lowerarm_r"].z) / H,
+        "elbows": widest_row(body + cape, 0.50 * H, 0.66 * H) / H,   # the widest row, as the sheet's table has it
         "fists_top": max(p.z for p in arms if abs(p.x) < 0.35 and p.y < -0.3) / H,
         "cape_bottom_at_sides": min(p.z for p in cape if abs(p.x) > 0.45) / H,
         "shoulders": max(p.z for p in cape if abs(p.x) > 300.0 / 1164.0 * H * 0.5) / H,
@@ -864,9 +897,9 @@ def measure_built(bm, H, lmk, held, parts, part_layer, names):
         "chin_under_lip_ESTIMATED": None,
         "beard_top": max(p.z for p in beard if abs(p.x) > 0.05 and p.z < F_EYES * H) / H,
         "eyes": lmk["eye_l"].z / H,
-        "brow_crown_base": min(p.z for p in cap) / H + 0.06 * (1.0 - F_BROW) ,
+        "brow_crown_base": _CAP_EDGE["sides"] / H,   # the cap's lower edge at its sides; the first pass's row was the horns' lower end
         "horn_curl_bottom": min(p.z for p in head_dress if abs(p.x) > 0.5 * W_CAP_TOP * H + 0.05) / H,
-        "crown_top": max(p.z for p in cap) / H,
+        "crown_top": max(p.z for p in _CAP_PTS) / H,
         "horn_top": max(p.z for p in head_dress if abs(p.x) > 0.5 * W_CAP_TOP * H + 0.02) / H,
         "sickle_tip_top": held["sickle"][2].z / H,
     }
@@ -875,8 +908,8 @@ def measure_built(bm, H, lmk, held, parts, part_layer, names):
         "elbows": span(body, 0.50 * H, 0.64 * H) / H,
         "head_with_ears": span(body, F_CHIN * H + 0.05, F_BROW * H) / H,
         "beard": span(beard, (F_BEARD_BOT + 0.02) * H, (F_BEARD_TOP - 0.035) * H) / H,
-        "crown_base": span(cap, F_BROW * H - 0.001, (F_BROW + 0.02) * H) / H,
-        "crown_top": span(cap, 0.95 * H, 1.0 * H) / H,
+        "crown_base": _CAP_EDGE["width"] / H,
+        "crown_top": (max(p.x for p in _CAP_PTS) - min(p.x for p in _CAP_PTS)) / H,   # the cap's own points
         "horn_span": span(head_dress, 0.9 * H, 1.02 * H) / H,
         "robe_hips": span(robe, 0.48 * H, 0.52 * H) / H,
         "robe_mid": span(robe, 0.26 * H, 0.29 * H) / H,
@@ -892,6 +925,13 @@ def measure_built(bm, H, lmk, held, parts, part_layer, names):
     for f in bm.faces:
         tris[names[f[part_layer] - 1]] += 1
     print("K2 triangles by part", tris)
+    extra["cap_lower_edge_middle"] = _CAP_EDGE["middle"] / H
+    extra["cap_lower_edge_sides"] = _CAP_EDGE["sides"] / H
+    low = [p for p in body if p.z < 0.045 * H]
+    extra["feet_gap_fraction_of_H"] = (min(p.x for p in low if p.x > 0) - max(p.x for p in low if p.x < 0)) / H
+    ank = [p for p in body if 0.062 * H < p.z < 0.074 * H]
+    extra["ankle_width_each_fraction_of_H"] = (max(p.x for p in ank if p.x > 0) - min(p.x for p in ank if p.x > 0)) / H if ank else None
+    print("K2 feet gap %.4f H, ankle width %s H" % (extra["feet_gap_fraction_of_H"], extra["ankle_width_each_fraction_of_H"]))
     return {"H_m": H, "heights": hgt, "widths": wid, "extra": extra, "triangles_by_part": tris}
 
 
@@ -910,6 +950,9 @@ def write_table_md(t):
               "| fist with the rod, height | %.3f | %.3f |" % (FIST_ROD[1], t["extra"]["fist_rod_z"]),
               "| fist with the sickle, x | %.3f | %.3f |" % (FIST_SICKLE[0], t["extra"]["fist_sickle_x"]),
               "| fist with the sickle, height | %.3f | %.3f |" % (FIST_SICKLE[1], t["extra"]["fist_sickle_z"]),
+              "| cap lower edge, middle (second pass) | 0.937 | %.3f |" % t["extra"]["cap_lower_edge_middle"],
+              "| cap lower edge, sides (second pass) | 0.930 | %.3f |" % t["extra"]["cap_lower_edge_sides"],
+              "| horn tip height (second pass) | 0.942 | %.3f |" % HORN_PTS[-1][1],
               "| rod top | %.3f | %.3f |" % (ROD_TOP[1], t["extra"]["rod_top_z"]),
               "| rod bottom | %.3f | %.3f |" % (ROD_BOT[1], t["extra"]["rod_bottom_z"]),
               "", "Triangles: %d. Whole width %.2f m, depth %.2f m." % (t["triangles"], t["extra"]["width_x_m"], t["extra"]["depth_y_max_m"] - t["extra"]["depth_y_min_m"])]

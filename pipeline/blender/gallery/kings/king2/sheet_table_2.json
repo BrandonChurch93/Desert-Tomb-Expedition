@@ -1,0 +1,122 @@
+{
+ "cap_top_outline_height": {
+  "-70": 0.9991,
+  "-60": 0.9888,
+  "-40": 0.994,
+  "-20": 0.9983,
+  "0": 0.9991,
+  "20": 0.9991,
+  "40": 0.9966,
+  "60": 0.9914,
+  "70": 0.9888
+ },
+ "cap_width_by_height_incl_horn_roots": {
+  "0.9983": 0.0464,
+  "0.9931": 0.0833,
+  "0.988": 0.1375,
+  "0.9828": 0.2509,
+  "0.9777": 0.2534,
+  "0.9725": 0.1383,
+  "0.9674": 0.1005,
+  "0.9622": 0.171,
+  "0.957": 0.1615,
+  "0.9519": 0.1529,
+  "0.9467": 0.1452,
+  "0.9416": 0.1409,
+  "0.9364": 0.1375,
+  "0.9313": 0.0747,
+  "0.9261": 0.0009,
+  "0.921": 0.0009,
+  "0.9158": 0.0043,
+  "0.9107": 0.0034
+ },
+ "cap_lower_edge_height": {
+  "middle": 0.9373,
+  "left_side": 0.9287,
+  "right_side": 0.9321
+ },
+ "horn_left": {
+  "top": 1.0069,
+  "bottom": 0.9098,
+  "reach_from_centre": 0.1641,
+  "top_at_x_from_centre": 0.0825,
+  "thickness_at_root": 0.0464,
+  "area_px": 5474,
+  "tip_height": 0.9433
+ },
+ "horn_right": {
+  "top": 1.0077,
+  "bottom": 0.9107,
+  "reach_from_centre": 0.1718,
+  "top_at_x_from_centre": 0.0928,
+  "thickness_at_root": 0.055,
+  "area_px": 5831,
+  "tip_height": 0.9416
+ },
+ "feet_by_height": {
+  "0.0704": {
+   "left_foot": 0.0223,
+   "gap": 0.006,
+   "right_foot": 0.0515
+  },
+  "0.0636": {
+   "left_foot": 0.0601,
+   "gap": 0.0412,
+   "right_foot": 0.0275
+  },
+  "0.0567": {
+   "left_foot": 0.0593,
+   "gap": 0.0369,
+   "right_foot": 0.0318
+  },
+  "0.0498": {
+   "left_foot": 0.061,
+   "gap": 0.0387,
+   "right_foot": 0.0301
+  },
+  "0.043": {
+   "left_foot": 0.0223,
+   "gap": 0.0009,
+   "right_foot": 0.0275
+  },
+  "0.0361": {
+   "left_foot": 0.0593,
+   "gap": 0.0352,
+   "right_foot": 0.0541
+  },
+  "0.0292": {
+   "left_foot": 0.061,
+   "gap": 0.0318,
+   "right_foot": 0.0344
+  },
+  "0.0223": {
+   "left_foot": 0.0223,
+   "gap": 0.0017,
+   "right_foot": 0.055
+  },
+  "0.0155": {
+   "left_foot": 0.0215,
+   "gap": 0.0498,
+   "right_foot": 0.0833
+  },
+  "0.0086": {
+   "left_foot": 0.0842,
+   "gap": 0.0361,
+   "right_foot": 0.0825
+  }
+ },
+ "hem_height": 0.0773,
+ "robe_scales_across_front": {
+  "median": 7.0,
+  "max": 11
+ },
+ "cape_scales_across_lowest_rows_incl_gap_at_arms": {
+  "median": 0.0,
+  "max": 6
+ },
+ "robe_rows_arms_to_hem": {
+  "count_of_rim_rows": 12,
+  "pitch_px_median": 47.0,
+  "scale_width_px": 37.4
+ }
+}

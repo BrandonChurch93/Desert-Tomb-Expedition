@@ -34,8 +34,8 @@ def srgb(r, g, b):
 # Colours named from the sheet T-D (display values sampled by measure_sheet.py in the lit middle of each surface),
 # set a little lighter than the sampled pixel because the sheet's pixel is the surface under its light.
 GOLD_A, GOLD_B = srgb(255, 205, 110), srgb(232, 170, 84)
-STONE = {"k2_inlay_red": srgb(136, 40, 36), "k2_inlay_green": srgb(36, 106, 78), "k2_inlay_blue": srgb(48, 52, 116)}
-BEARD, MOUSTACHE, STEEL = srgb(70, 78, 142), srgb(128, 134, 160), srgb(176, 178, 184)
+STONE = {"k2_inlay_red": srgb(150, 46, 42), "k2_inlay_green": srgb(40, 118, 86), "k2_inlay_blue": srgb(56, 64, 146)}
+BEARD, MOUSTACHE, STEEL = srgb(70, 78, 142), srgb(150, 150, 158), srgb(112, 114, 120)
 DUST, GRIME = srgb(178, 160, 132), srgb(46, 32, 20)
 
 
@@ -113,13 +113,13 @@ def build_material(mat):
     vor = g.node("ShaderNodeTexVoronoi", feature="F1")
     nt.links.new(P, vor.inputs["Vector"]); vor.inputs["Scale"].default_value = 64.0
     dimple = g.ramp(vor.outputs["Distance"], 0.0, 0.55)
-    gold_rough = g.lerp(g.noise(P, 21.0), 0.20, 0.36)
+    gold_rough = g.lerp(g.noise(P, 21.0), 0.20, 0.30)       # burnished, with fine wear only
     gold_h = g.math("ADD", g.math("MULTIPLY", dimple, 0.75), g.math("MULTIPLY", g.noise(P, 9.0), 0.25))
 
     gold_mask = 1.0
     if name == "k2_gold":
         col, rough, metal = gold_col, gold_rough, 1.0
-        nrm = g.bump(gold_h, 0.30, 0.0022)
+        nrm = g.bump(g.noise(P, 90.0, 2.0), 0.05, 0.0006)   # no lumps: the sheet's gold is smooth
     elif name in STONE:
         att = g.node("ShaderNodeAttribute", attribute_name="k2_edge")
         rim = g.ramp(att.outputs["Fac"], 0.70, 0.78)
@@ -146,19 +146,19 @@ def build_material(mat):
     else:  # steel of the sickle
         scr = g.noise(P, 60.0, 2.0)
         col = g.mix(scr, tuple(c * 0.7 for c in STEEL[:3]) + (1.0,), STEEL)
-        rough, metal, gold_mask = g.lerp(scr, 0.24, 0.42), 1.0, 0.0
-        nrm = g.bump(scr, 0.25, 0.002)
+        rough, metal, gold_mask = g.lerp(scr, 0.42, 0.62), 1.0, 0.0   # a darker, worn steel, no mirror
+        nrm = g.bump(scr, 0.35, 0.002)
 
     # Grime in the creases, then pale dust settled on faces that look up.
     ao = g.node("ShaderNodeAmbientOcclusion", samples=6, only_local=True)
     ao.inputs["Distance"].default_value = 0.10
-    crease = g.ramp(g.math("SUBTRACT", 1.0, ao.outputs["AO"]), 0.25, 0.85)
-    col = g.mix(g.math("MULTIPLY", crease, 0.55), col, GRIME)
-    rough = g.lerp(g.math("MULTIPLY", crease, 0.5), rough, 0.85)
+    crease = g.ramp(g.math("SUBTRACT", 1.0, ao.outputs["AO"]), 0.45, 0.92)
+    col = g.mix(g.math("MULTIPLY", crease, 0.40), col, GRIME)
+    rough = g.lerp(g.math("MULTIPLY", crease, 0.3), rough, 0.70)
     sep = g.node("ShaderNodeSeparateXYZ")
     nt.links.new(geo.outputs["Normal"], sep.inputs[0])
     up = g.ramp(sep.outputs["Z"], 0.45, 0.95)
-    dust = g.math("MULTIPLY", up, g.lerp(g.noise(P, 7.0), 0.25, 0.85), clamp=True)
+    dust = g.math("MULTIPLY", up, g.lerp(g.noise(P, 7.0), 0.10, 0.60), clamp=True)
     col = g.mix(dust, col, DUST)
     rough = g.lerp(dust, rough, 0.92)
     metal = g.lerp(dust, metal, 0.0)
@@ -177,6 +177,33 @@ def build_material(mat):
     nt.nodes.active = tex
     return {"nt": nt, "bsdf": bsdf, "out": out, "emit": emit, "tex": tex,
             "albedo": col, "rm": comb.outputs[0], "ident": ident.outputs[0]}
+
+
+def shrink_hidden_shells(ob, factor=0.42):
+    """The robe's and the cape's closed shells lie under the scales and show only in the gaps between them: their
+    islands of UVMap are made smaller and the whole sheet is packed again, so the scales, the face and the hands
+    get more of the map."""
+    me = ob.data
+    part = me.attributes.get("k2_part")
+    if part is None:
+        print("K2 no k2_part layer: islands left as they are")
+        return
+    uv = me.uv_layers["UVMap"].data
+    n = 0
+    for poly in me.polygons:
+        if part.data[poly.index].value in (5, 6) and poly.material_index == 0:
+            for li in poly.loop_indices:
+                uv[li].uv = uv[li].uv * factor
+            n += 1
+    bpy.ops.object.select_all(action="DESELECT")
+    bpy.context.view_layer.objects.active = ob
+    ob.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.select_all(action="SELECT")
+    bpy.ops.uv.pack_islands(rotate=True, scale=True, margin=0.002)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    print("K2 shell faces made smaller in UVMap:", n)
 
 
 def new_image(name, colorspace):
@@ -214,6 +241,7 @@ def main():
     smart_uv_unwrap(ob, uv_name="UVLightmap", angle_limit=72.0, island_margin=0.008)
     me.uv_layers.active = me.uv_layers["UVMap"]
     me.uv_layers["UVMap"].active_render = True
+    shrink_hidden_shells(ob)
 
     mats = [build_material(m) for m in me.materials]
     bpy.ops.object.select_all(action="DESELECT")
