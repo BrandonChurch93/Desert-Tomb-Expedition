@@ -1025,7 +1025,12 @@ export class BlockoutScene {
     for (const c of this.colliders) {
       if (c.escapeOnly) {
         c.active = m.escapeActive;
-      } else if (c.areaId === '2' && /^Door slab with the socket ring/i.test(c.name)) {
+      } else if (
+        c.areaId === '2' &&
+        (/^Door slab with the socket ring/i.test(c.name) || /^Socket ring on the door slab/i.test(c.name))
+      ) {
+        // The socket ring is on the slab and travels down with it (world/layout.json, the ring's note): its solid goes
+        // with the slab's. Left on, it holds the walker in the doorway after the slab is down.
         c.active = m.tombDoorOpenProgress < 0.85;
       } else if (c.areaId === '4' && /^Far door leaf/i.test(c.name)) {
         c.active = m.pillarsFarDoorOpenProgress < 0.85;
