@@ -134,29 +134,40 @@ def _apply_mpfb_targets(basemesh):
     HumanObjectProperties.set_value("asian", 0.05, entity_reference=basemesh)
     TargetService.reapply_macro_details(basemesh)
 
-    # Sculpted regal proportions by numbers (large heroic head, broad shoulders, stocky statue torso)
+    # Sculpted regal statue proportions by numbers (full cheeks, long almond eyes, firm lip edge, broad jaw)
     targets_dir = LocationService.get_mpfb_data("targets")
     face_targets = [
-        ("head/head-oval.target.gz", 0.35),
+        ("head/head-oval.target.gz", 0.30),
+        ("head/head-rectangular.target.gz", 0.30),
+        ("head/head-fat-incr.target.gz", 0.38),
         ("head/head-scale-horiz-incr.target.gz", 0.45),
         ("head/head-scale-vert-incr.target.gz", 0.40),
         ("head/head-scale-depth-incr.target.gz", 0.40),
         ("torso/torso-scale-horiz-incr.target.gz", 0.45),
         ("torso/torso-scale-depth-incr.target.gz", 0.35),
         ("forehead/forehead-scale-vert-decr.target.gz", 0.25),
-        ("eyebrows/eyebrows-trans-forward.target.gz", 0.30),
-        ("cheek/l-cheek-bones-incr.target.gz", 0.42),
-        ("cheek/r-cheek-bones-incr.target.gz", 0.42),
-        ("nose/nose-bridge-height-incr.target.gz", 0.25),
-        ("nose/nose-width2-incr.target.gz", 0.18),
-        ("nose/nose-flaring-incr.target.gz", 0.15),
-        ("mouth/mouth-scale-vert-incr.target.gz", 0.30),
-        ("mouth/mouth-cupidsbow-incr.target.gz", 0.35),
-        ("mouth/mouth-lowerlip-height-incr.target.gz", 0.25),
-        ("mouth/mouth-upperlip-height-incr.target.gz", 0.22),
+        ("eyebrows/eyebrows-trans-forward.target.gz", 0.48),
+        ("eyes/l-eye-scale-incr.target.gz", 0.32),
+        ("eyes/r-eye-scale-incr.target.gz", 0.32),
+        ("eyes/l-eye-corner2-up.target.gz", 0.22),
+        ("eyes/r-eye-corner2-up.target.gz", 0.22),
+        ("cheek/l-cheek-bones-incr.target.gz", 0.45),
+        ("cheek/r-cheek-bones-incr.target.gz", 0.45),
+        ("cheek/l-cheek-volume-incr.target.gz", 0.42),
+        ("cheek/r-cheek-volume-incr.target.gz", 0.42),
+        ("nose/nose-bridge-height-incr.target.gz", 0.30),
+        ("nose/nose-width2-incr.target.gz", 0.22),
+        ("nose/nose-flaring-incr.target.gz", 0.18),
+        ("mouth/mouth-scale-vert-incr.target.gz", 0.36),
+        ("mouth/mouth-scale-horiz-incr.target.gz", 0.22),
+        ("mouth/mouth-cupidsbow-incr.target.gz", 0.48),
+        ("mouth/mouth-lowerlip-height-incr.target.gz", 0.32),
+        ("mouth/mouth-upperlip-height-incr.target.gz", 0.28),
+        ("mouth/mouth-lowerlip-ext-incr.target.gz", 0.38),
+        ("mouth/mouth-upperlip-ext-incr.target.gz", 0.38),
         ("chin/chin-prominent-incr.target.gz", 0.28),
-        ("chin/chin-width-incr.target.gz", 0.20),
-        ("neck/measure-neck-circ-incr.target.gz", 0.32),
+        ("chin/chin-width-incr.target.gz", 0.26),
+        ("neck/measure-neck-circ-incr.target.gz", 0.38),
         ("arms/l-upperarm-muscle-incr.target.gz", 0.35),
         ("arms/r-upperarm-muscle-incr.target.gz", 0.35),
         ("arms/l-lowerarm-muscle-incr.target.gz", 0.25),
@@ -364,16 +375,48 @@ def build_king_left1_mpfb(area, col_low, col_high):
     fist_r = 0.5 * (lm_k["hand_r_tail"] + lm_k["middle_01_r_head"]) + Vector((0.022, 0.0, -0.012))
 
     def build_regalia_into(bm, high_detail=False):
-        # A. Solid golden eyeballs seated cleanly inside the MPFB eye sockets (behind eyelids)
+        # A. Solid golden eyeballs with carved iris ring + sculpted Egyptian almond eye outlines & arched brow ridges (matches T-D)
         for s in (-1, 1):
+            ey_c = head_cy + s * eye_y_off
             _append_ellipsoid(
                 bm,
-                (eye_x, head_cy + s * eye_y_off, eye_z),
-                (0.023, 0.023, 0.023),
+                (eye_x, ey_c, eye_z),
+                (0.024, 0.024, 0.024),
                 u_segs=14 if high_detail else 10,
                 v_segs=10 if high_detail else 8,
                 mat_idx=0,
             )
+            # Subtle incised iris ring on front of eyeball
+            _append_ellipsoid(
+                bm,
+                (eye_x + 0.022, ey_c, eye_z),
+                (0.004, 0.009, 0.009),
+                u_segs=10,
+                v_segs=6,
+                mat_idx=0,
+            )
+            # Sculpted carved almond eyelid rim (upper & lower cut outline extending slightly toward temple)
+            for lid_sign in (-1.0, 1.0):
+                pts = []
+                n_lid = 9
+                for il in range(n_lid):
+                    t = il / (n_lid - 1)  # 0 = inner corner, 1 = outer extended kohl corner
+                    yl = ey_c + s * (-0.024 + t * 0.056)
+                    zl = eye_z + lid_sign * 0.0115 * math.sin(math.pi * min(1.0, t * 1.08)) + 0.002 * t
+                    xl = eye_x + 0.019 - 0.012 * ((t - 0.42) ** 2)
+                    pts.append(Vector((xl, yl, zl)))
+                for il in range(n_lid - 1):
+                    _append_cylinder(bm, pts[il], pts[il + 1], 0.0032, 0.0028, segs=6, mat_idx=0)
+            # Sculpted arched pharaonic brow ridge above each eye
+            b_pts = []
+            for ib in range(7):
+                t = ib / 6.0
+                yb = ey_c + s * (-0.032 + t * 0.072)
+                zb = eye_z + 0.030 + 0.009 * math.sin(math.pi * t)
+                xb = eye_x + 0.022 - 0.016 * ((t - 0.35) ** 2)
+                b_pts.append(Vector((xb, yb, zb)))
+            for ib in range(6):
+                _append_cylinder(bm, b_pts[ib], b_pts[ib + 1], 0.0048, 0.0042, segs=6, mat_idx=0)
 
         # B. Gold brow circlet with 20 turquoise cabochons seated snugly on the MPFB forehead (matches T-D)
         rx_c = head_rx * 0.95
