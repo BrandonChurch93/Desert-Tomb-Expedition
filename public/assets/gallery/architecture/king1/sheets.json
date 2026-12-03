@@ -14,35 +14,35 @@
    "file": "fires_left2_king1.png",
    "fireId": "left_2",
    "torchIndex": 0,
-   "range": 5.2781662940979,
+   "range": 5.2892866134643555,
    "distanceToKingM": 1.44
   },
   {
    "file": "fires_left3_king1.png",
    "fireId": "left_3",
    "torchIndex": 1,
-   "range": 1.0042120218276978,
+   "range": 1.0197250843048096,
    "distanceToKingM": 4.94
   },
   {
    "file": "fires_left4_king1.png",
    "fireId": "left_4",
    "torchIndex": 2,
-   "range": 0.3764447271823883,
+   "range": 0.37606367468833923,
    "distanceToKingM": 8.44
   },
   {
    "file": "fires_right2_king1.png",
    "fireId": "right_2",
    "torchIndex": 8,
-   "range": 1.0432567596435547,
+   "range": 1.047947645187378,
    "distanceToKingM": 6.91
   },
   {
    "file": "fires_right3_king1.png",
    "fireId": "right_3",
    "torchIndex": 9,
-   "range": 0.9434974789619446,
+   "range": 0.9424810409545898,
    "distanceToKingM": 8.37
   }
  ]

@@ -341,3 +341,43 @@ between the marks the gold keeps a roughness near 0.2 and metal 1.
 - Not from a clean bake: the floor's walk (first 0.80 + 0.46) and the drum's patches (first seven, then five) were
   painted again after the bake of this take; the sheets hold the bounce of the first paint. A clean run of the
   commands bakes with the last paint.
+
+## Follow-up 8: the merge, the bake after the paint, the two patches' cause, chipped places, King 3 at `125aa08`, the emitter's sheet
+
+- Merged: `origin/main` at `e6cc299` (`0a2cbb4`). Main's side for the lead's files, `src/core/engine.ts`,
+  `src/world/gallery/index.ts`, this hall's loader and its test (rewritten on main onto `src/world/gallery/lighting.ts`)
+  and all of `bay1`; this branch's side for the hall's assets and scripts. The stills of this round, before and now,
+  are taken under the merged light code; "before" is `9e88367`'s assets under it.
+- One bake, after every repaint of the round; nothing was painted after it.
+- The cause of the two patches (`measure_patches.py` holds its points at fixed places of the picture):
+  - "pillar left 2, top band" at (0.253, 0.273): in `LOOK` that place shows the wall and a cobweb behind the pillar,
+    in the still the top of the gold shaft and its band. By the shaft's own heights (`measure_shafts.py`, "top band
+    (+0.50)") the band stood at 0.42 of `LOOK`'s, not over it. The top glow light, cut to 24 W for that patch, is
+    60 W again.
+  - "right wall beside torch 2" at (0.861, 0.129): in `LOOK` that place shows a king's crown and the wall, in the
+    still a gold block of the frieze. The frieze's gold was full leaf colour; it is half as light now.
+- The plinths' aisle faces stand at x 2.65 on either side, the flames at x 3.4: no flame of a plinth's own side
+  lights its aisle face. Their light is the far side's flames at 6.6 m (window 0.66) and bounce. The faces' albedo
+  is at the cap now (0.89, 0.79, 0.68); the tops 0.40 / 0.365 / 0.345 of the base.
+- The far floor (`far_floor_reach.py`, `far_floor_table.md`): by the emitter's own law, direct light only. With no
+  window at all the far floor would take 6.0 times what it takes at a reach of 10 m and the soffits there 5.5 times;
+  `LOOK`'s soffits there are black (0.0015) where its floor stands at 0.118. No reach brings both.
+- Wear: three small chipped places round the drum (about one to a face), down to a dark brown ground, with bright
+  smooth leaf beside each; the dings half as dark. `measure_wear.py` now also counts worn places: dark patches with a
+  hard edge (ring outside over 1.8 times the ring inside). `LOOK`'s compact dark patches have edges of 1.1 to 1.44:
+  none hard; at `9e88367` this hall's stood at 3.3 to 18.
+- King 3's footing is taken at `125aa08` (`king3_footing.json`); `king3_contact.md` holds the butt's point and both
+  soles against the stone. `main` holds his older file (sha256 `747b5b2b…`): for the feet still his files of
+  `125aa08` were laid over the working tree and taken off again; they are not in this branch's commits.
+- `EMITTER.md`: the hall's emitter for a king's builder.
+- MEASURED, `LOOK` / before (`9e88367` under the merged code) / now, at `gallery.look`:
+  - pillar left 2's top at the fixed point, still over `LOOK` by shares: 2.76, now 2.64; the same band by the shaft's
+    own height: 0.344 / 0.144 / 0.172 (0.42, now 0.50 of `LOOK`'s);
+  - right wall beside torch 2: 1.89, now 0.46: the frieze's gold at half is too deep (overshot);
+  - plinths' faces (median over `LOOK`'s): 0.49, now 0.63; tops 1.60, now 0.91;
+  - floor past the fires 0.29, now 0.30; between the fires 0.83, now 0.85; soffits among the fires 0.92, now 0.94;
+  - dark patches on the four shafts, share and number: 0.009 and 1.5 / 0.063 and 3.0 / 0.053 and 2.5; with a hard
+    edge: none / 0.060 and 2.2 / 0.050 and 2.0. Kings stand before right 2, left 3 and right 3 in the still and are
+    counted. Left 2, the one shaft with no king before it: 1 / 3 / 2 patches (0.003 / 0.044 / 0.013), hard 0 / 1 / 0.
+- Not reached: the chipped places read as small dark dots, not as `LOOK`'s broken places with stone showing; the
+  long crack is black and wider than `LOOK`'s; the plinths' faces stay under `LOOK`'s; the far floor stays dark.

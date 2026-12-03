@@ -14,6 +14,10 @@ round it (a blur of 60 px of the logarithm, which follows the light's fall along
                    broken edge; the mirror's picture of the dark hall fades over many pixels. Hard: the median luminance
                    (blur 1 px) of the 3 px ring outside the spot is over 1.8 times that of the 3 px ring inside it.
                    Dark reflections are no longer counted here; the two older columns stay for the comparison.
+  The place of the pillar's own torch (holder, bowl and flame, which stand before the shaft) is left out of the cut.
+  Not mended: a king who stands between the camera and a shaft is counted as dark patches of that shaft (in the
+  still of the merged code kings stand before right 2, left 3 and right 3; a mask of the layout's king boxes
+  took 0.52 to 0.86 of a cut away and was dropped).
 """
 import os, sys
 import numpy as np, cv2
@@ -29,13 +33,22 @@ def cut(path, x_in=3.62, x_out=4.32, ya=0.3, yb=-2.0):
     for name, side, z in D.PILLARS:
         xa, xb = sorted((side * x_out, side * x_in)); zf = z + 0.42
         (u0, v0), (u1, v1) = M.project((xa, ya, zf), w / h), M.project((xb, yb, zf), w / h)
-        out[name] = lum[int(v0 * h):int(v1 * h), int(u0 * w):int(u1 * w)]
+        y0, y1, x0, x1 = int(v0 * h), int(v1 * h), int(u0 * w), int(u1 * w)
+        c = lum[y0:y1, x0:x1].copy()
+        # follow-up 8: the pillar's own torch (holder, bowl, flame) stands before the shaft in the still: its place is
+        # left out of the cut (set to -1), from LOOK and the still alike
+        pts = [M.project((side * tx, ty, z + tz), w / h) for tx in (3.12, 3.68) for ty in (-2.05, -0.25) for tz in (-0.28, 0.28)]
+        ua, ub = min(q[0] for q in pts) * w - x0, max(q[0] for q in pts) * w - x0
+        va, vb = min(q[1] for q in pts) * h - y0, max(q[1] for q in pts) * h - y0
+        c[max(int(va), 0):max(int(vb) + 1, 0), max(int(ua), 0):max(int(ub) + 1, 0)] = -1.0
+        out[name] = c
     return out
 
 
 def share(a):
+    keep = a >= 0; a = np.where(keep, a, float(np.median(a[keep])))
     L = np.log(a + 0.004); d = cv2.GaussianBlur(L, (0, 0), 3.0) - cv2.GaussianBlur(L, (0, 0), 60.0)
-    dark = (d < np.log(0.35)).astype(np.uint8)
+    dark = ((d < np.log(0.35)) & (cv2.erode(keep.astype(np.uint8), np.ones((9, 9), np.uint8)) > 0)).astype(np.uint8)
     n, lab, st, _ = cv2.connectedComponentsWithStats(dark, connectivity=8)
     area = 0; count = 0; harea = 0; hcount = 0
     fine = cv2.GaussianBlur(a, (0, 0), 1.0); k3 = np.ones((3, 3), np.uint8)
@@ -48,7 +61,8 @@ def share(a):
             inner = (m - cv2.erode(m, k3, iterations=3)).astype(bool)
             if inner.any() and outer.any() and np.median(fine[outer]) > 1.8 * np.median(fine[inner]):
                 harea += ar; hcount += 1
-    return float(dark.mean()), area / dark.size, count, harea / dark.size, hcount
+    size = max(int(keep.sum()), 1)
+    return float(dark.sum()) / size, area / size, count, harea / size, hcount
 
 
 def main():
