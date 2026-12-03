@@ -36,6 +36,9 @@ TW = SHEET["widths_frac_H"]
 OUTLINE = SHEET["outline_frac_H"]
 
 HAND_SCALE = 1.28
+NOSE_K, NOSE_A0, NOSE_A1 = float(os.environ.get("K7_NOSE_K", 0.64)), 0.015, 0.032  # the nose's strip: its width's share kept, its half width and where the easing ends (fractions of H)
+AGE = float(os.environ.get("K7_AGE", 0.50))      # MPFB's head-age target: an old, gaunt face (0.25 read as young)
+LAUGH = float(os.environ.get("K7_LAUGH", 1.0))   # MPFB's laugh-lines target: the lines that run from the nose's wings down beside the mouth
 MAT_GOLD, MAT_ROBE, MAT_RED, MAT_BLACK = 0, 1, 2, 3
 MAT_NAMES = ("king7_gold", "king7_robe", "king7_red", "king7_black")
 
@@ -48,14 +51,17 @@ NECK_THIN = 0.24     # the neck drawn thin between shoulders and jaw
 TEMPLE_OUT = 0.07     # the temples widened, so the head fills the band
 JAW_IN = -0.19        # the jaw's width against the base's (below zero widens): the sheet's jaw is strong, 0.082 H just above the chin; the base's was 0.065 H
 DOME_TOP = 0.955     # the cap\'s dome top, fraction of H
-ARM_DIAM = (0.060, 0.052)  # upper arm and forearm, thickness as fractions of H (the sheet's heavy arms)
+ARM_DIAM = (0.067, 0.052)  # upper arm and forearm, thickness as fractions of H (the sheet's heavy arms)
 SHRUG = 12.0            # degrees: the collar bones raised, so the shoulders stand square
 SKULL_IN = 0.26        # the skull above the brows drawn in, so the ring is the sheet's width
 BLADE_W = 0.035       # a blade\'s greatest width, fraction of H (about a forearm\'s)
 GRIP_SLANT = math.radians(30.0)  # how far the fist's grip line stands from the blade's line
 BLADE_TILT = math.radians(19.0)  # each blade leans outward across its shoulder (fist near the mid chest to the sheet's tip)
 SHOULDER_TOP_OVER_JOINT = 0.058
-SHOULDER_DROP = 0.021   # fraction of H: with SHRUG, makes the shoulder line square and nearly level
+CAP_FULL = 0.85        # the share of the upper arm's added weight kept at the shoulder joint (a square, full cap)
+CHEST_HALF = 0.084     # half of the robe's width between the upper arms, fraction of H (the sheet shows 0.155 to 0.177 H of pattern there)
+ARM_TUCK = 0.0075      # fraction of H: the upper arm's middle drawn toward the body, so its added weight does not widen the outline (the sheet's outer edge stands straight at 0.137 H)
+SHOULDER_DROP = 0.023   # fraction of H: with SHRUG, makes the shoulder line square and nearly level
 
 
 def outline_half(f, win=0.03):
@@ -147,18 +153,18 @@ def shape_human(basemesh):
     tdir = LocationService.get_mpfb_data("targets")
     # Lean, old, strong cheekbones, deep eyes that read as open, a thin mouth: as the sheet has it (generic, likeness of no real person).
     sym = [
-        ("cheek/%s-cheek-volume-decr", 0.60), ("cheek/%s-cheek-bones-incr", 1.00),
+        ("cheek/%s-cheek-volume-decr", 1.00), ("cheek/%s-cheek-bones-incr", 1.00), ("cheek/%s-cheek-inner-decr", 1.00),  # round 8: hollow cheeks under high cheekbones
         ("ears/%s-ear-scale-incr", 0.90), ("ears/%s-ear-wing-decr", 0.10), ("ears/%s-ear-scale-vert-incr", 0.80),
         ("eyes/%s-eye-scale-incr", 1.00), ("eyes/%s-eye-trans-out", 1.00), ("eyes/%s-eye-push2-in", 0.60), ("eyes/%s-eye-push1-in", 0.85),
         ("eyes/%s-eye-height2-decr", 0.50), ("eyes/%s-eye-eyefold-down", 0.50),
     ]
     one = [
-        ("head/head-oval", 0.60), ("head/head-age-incr", 0.25), ("head/head-fat-decr", 0.85), ("head/head-scale-vert-incr", 0.25),
+        ("head/head-oval", 0.60), ("head/head-age-incr", AGE), ("head/head-fat-decr", 0.85), ("head/head-scale-vert-incr", 0.25),
         ("forehead/forehead-temple-decr", 0.30), ("eyebrows/eyebrows-trans-forward", 0.80), ("eyebrows/eyebrows-trans-up", 0.70),
         ("nose/nose-scale-horiz-decr", 0.50), ("nose/nose-width2-decr", 0.60), ("nose/nose-width3-decr", 0.60), ("nose/nose-point-down", 0.30),
         ("nose/nose-trans-up", 1.00), ("nose/nose-greek-incr", 0.40),
         ("mouth/mouth-scale-horiz-decr", 0.25), ("mouth/mouth-trans-down", 0.80), ("mouth/mouth-angles-down", 0.15),
-        ("mouth/mouth-philtrum-volume-incr", 0.3), ("mouth/mouth-scale-depth-decr", 0.60),
+        ("mouth/mouth-philtrum-volume-incr", 0.3), ("mouth/mouth-laugh-lines-in", LAUGH),  # round 8: the lines beside the nose ("mouth/mouth-scale-depth-decr", 0.60),
         ("chin/chin-bones-incr", 0.40), ("chin/chin-prominent-incr", 0.20),
         ("neck/neck-scale-vert-incr", 0.50), ("neck/neck-double-decr", 0.50),
         ("torso/torso-scale-horiz-incr", 0.25), ("torso/torso-vshape-incr", 0.3),
@@ -351,7 +357,15 @@ def build():
         wj = wj * wj * (3 - 2 * wj)
         wt = min(1.0, max(0.0, (zl - 0.868 * H) / (0.030 * H)))  # the temples: the sheet's head runs straight up from the cheekbones to the band
         wt = wt * wt * (3 - 2 * wt)
-        return Vector((p.x * SH * HEAD_X * (1.0 - SKULL_IN * u * u * (3 - 2 * u)) * (1.0 - JAW_IN * wj) * (1.0 + TEMPLE_OUT * wt), head_piv.y * SB + (p.y - head_piv.y) * SH, zl))
+        xl = p.x * SH * HEAD_X * (1.0 - SKULL_IN * u * u * (3 - 2 * u)) * (1.0 - JAW_IN * wj) * (1.0 + TEMPLE_OUT * wt)
+        # round 8: a long narrow nose. The head's widening had widened the nose and its bridge with it; the strip about the mid line
+        # is drawn narrow again from under the nose's base up to the brow, and the skin beside it is eased out to its old place.
+        wn = min(1.0, max(0.0, (zl - 0.836 * H) / (0.006 * H))) * min(1.0, max(0.0, (0.893 * H - zl) / (0.010 * H)))
+        if wn > 0.0 and abs(xl) < NOSE_A1 * H and (p.y - head_piv.y) < 0.0:
+            a_ = abs(xl)
+            g_ = a_ * NOSE_K if a_ <= NOSE_A0 * H else NOSE_K * NOSE_A0 * H + (a_ - NOSE_A0 * H) * (NOSE_A1 - NOSE_K * NOSE_A0) / (NOSE_A1 - NOSE_A0)
+            xl = math.copysign(a_ + (g_ - a_) * wn, xl)
+        return Vector((xl, head_piv.y * SB + (p.y - head_piv.y) * SH, zl))
 
     def to_native(x_m, y_m, z_m):  # below the neck only
         zn = z_shn + (z_m - Z_SH) / SB
@@ -369,14 +383,16 @@ def build():
 
     def robe_ab(f):
         if f <= robe_full_f:
-            a = outline_half(min(max(f, hem_f + 0.005), el_f - 0.02)) * H
-            b = max(0.066 * H, 0.70 * a)
+            a = outline_half(min(max(f, hem_f + 0.005), el_f - 0.02), win=0.018) * H
+            # round 8: the wrapped body narrows to the ankles in depth as in width (it kept 0.066 H of depth to the hem: a tube from the side)
+            q_ = min(1.0, max(0.0, (f - hem_f) / (0.46 - hem_f)))
+            b = a * (0.58 + 0.12 * q_ * q_ * (3 - 2 * q_))
         else:
             a0 = outline_half(el_f - 0.02) * H
             t = (f - robe_full_f) / (robe_top_f - robe_full_f)
             # chest between the arms: the sheet shows 0.18 H of robe between the upper arms; closes under the collar
-            a = a0 + (0.090 * H - a0) * min(1.0, t / 0.22)
-            b = max(0.066 * H, 0.70 * a0) * (1.0 - 0.22 * t * t)
+            a = a0 + (CHEST_HALF * H - a0) * min(1.0, t / 0.16)
+            b = 0.70 * a0 * (1.0 - 0.22 * t * t)
             if f > ROBE_SHOULDER_F:  # the robe's shoulder: it closes in a rounded slope to the neck, under the collar
                 q = (f - ROBE_SHOULDER_F) / (robe_top_f - ROBE_SHOULDER_F)
                 k = math.sqrt(max(0.0, 1.0 - q ** 1.6))
@@ -445,9 +461,13 @@ def build():
                     continue
                 ab = b - a
                 t = max(0.0, min(1.0, (v.co - a).dot(ab) / ab.length_squared))
-                ramp = 1.0 if t0 <= 0 else min(1.0, 0.35 + 0.65 * t / t0)  # eased at the shoulder joint
+                ramp = 1.0 if t0 <= 0 else min(1.0, CAP_FULL + (1.0 - CAP_FULL) * t / t0)  # round 8: the cap of the upper arm keeps most of the arm's weight (it was eased to 0.35 at the joint, which sloped the shoulder's corner)
                 move += (v.co - (a + ab * t)) * (k - 1.0) * wv * ramp
             v.co += move
+            wu = w(v, groups["upperarm"])
+            if wu > 0.0:
+                tu = max(0.0, min(1.0, (v.co - ua).dot(ub - ua) / (ub - ua).length_squared))
+                v.co.x -= (1.0 if side == "l" else -1.0) * ARM_TUCK * H * wu * math.sin(math.pi * tu ** 0.7) ** 2  # most just under the cap, none at the joint and little at the elbow
         print(f"[king7] arm {side}: made heavier by {ku:.2f} (upper) and {kl:.2f} (fore); now {arm_diam(side, 'upperarm', ua, ub) / H:.3f} and {arm_diam(side, 'lowerarm', la, lb) / H:.3f} H")
 
     for v in bm_h.verts:
@@ -482,7 +502,7 @@ def build():
     skull_top = max(v.co.z for v in head_v)
     # The band: the sheet is seen from below the head, so its band rides higher over the face (about 0.913 to 0.928 H at the
     # face's axis) than at the outline (0.895 to 0.917 H, the table's rows). The forehead reads by the axis rows: a narrow band there.
-    ring_b, ring_t = 0.909 * H, 0.924 * H
+    ring_b, ring_t = 0.912 * H, 0.928 * H  # round 8: the sheet's rows beside the axis by code (band lit 0.919 to 0.931 H, its shadow to 0.913 H, forehead lit below)
     if os.environ.get("K7_DEBUG"):
         import numpy as _np
         zz = _np.array([v.co.z for v in head_v]) / H
@@ -630,23 +650,32 @@ def build():
         im_ = next((i for i in range(iu + 1, len(prof) - 1) if prof[i][1] >= prof[i - 1][1] and prof[i][1] > prof[i + 1][1]), iu + 1)  # the line between the lips
         z_m = prof[im_][0]
         out["mouth"] = z_m / H
-        # nose width: through the wings, flank to flank (each flank is the section's steepest fall from the nose to the cheek)
-        # read on seven rows from just under the nose's base upward; the widest pair of flanks is the wings' width
+        # nose width, round 8: across the wings, where the nose stands half of its own depth before the cheek (its width at half depth). On rows from
+        # the nose's base up, the section's depth is read from the mid line outward; the cheek's depth is taken 0.026 H off the mid
+        # line; the nose ends where the skin has fallen back to half way between the ridge and the cheek. The widest
+        # row counts. (The sheet's number is the shadow under its nose: a rule of another kind, said so in FACE.md. A shadow cast by
+        # code on the mesh was tried and gave 0.007 to 0.060 H by the light's angle: not sound.)
+        z_nb, z_nt = prof[ib][0], prof[it][0]
         best_w = 0.0
-        for jz in range(7):
-            z_w = prof[ib][0] + (-0.002 + 0.0025 * jz) * H
-            sides = []
+        for jz in range(6):
+            z_w = z_nb + (0.001 + 0.002 * jz) * H
+            y_mid = skin_y(0.0, z_w)
+            wsum = 0.0
             for sg in (-1.0, 1.0):
-                sec = [(i * mm, skin_y(sg * i * mm, z_w)) for i in range(int(0.04 * H / mm))]
-                sec = [(x, y) for x, y in sec if y is not None]
-                if len(sec) < int(0.024 * H / mm):
-                    continue
-                k = max(range(int(0.004 * H / mm), int(0.022 * H / mm)), key=lambda i: sec[i + 2][1] - sec[i - 2][1])  # the wing's flank: the steepest fall toward the cheek
-                sides.append(sec[k][0])
-            if len(sides) == 2:
-                best_w = max(best_w, sum(sides) / H)
-        sides = [best_w * H]
-        out["nose width"] = sum(sides) / H
+                y_ck = skin_y(sg * 0.026 * H, z_w)
+                if y_mid is None or y_ck is None:
+                    wsum = 0.0
+                    break
+                lim = y_ck - 0.5 * (y_ck - y_mid)
+                x_end = 0.0
+                for i in range(1, int(0.026 * H / mm)):
+                    ys = skin_y(sg * i * mm, z_w)
+                    if ys is None or ys > lim:
+                        break
+                    x_end = i * mm
+                wsum += x_end
+            best_w = max(best_w, wsum / H)
+        out["nose width"] = best_w
         # mouth width: outward along the line of the mouth until its hollow between the lips is gone
         sides = []
         for sg in (-1.0, 1.0):
@@ -673,8 +702,8 @@ def build():
     NS = 72
     rings = []
     ab = [list(robe_ab(f)) for f in robe_fs]
-    for _ in range(3):  # one smooth sheath: no ring where the sheet's outline was read row by row
-        ab = [ab[i] if (i == 0 or robe_fs[i] > robe_full_f + 0.03) else [sum(ab[j][c] for j in range(max(0, i - 3), min(len(ab), i + 4))) / len(range(max(0, i - 3), min(len(ab), i + 4))) for c in (0, 1)] for i in range(len(ab))]
+    for _ in range(2):  # one smooth sheath: no ring where the sheet's outline was read row by row (round 8: a shorter window, so the taper to the ankles holds)
+        ab = [ab[i] if (i == 0 or robe_fs[i] > robe_full_f + 0.03) else [sum(ab[j][c] for j in range(max(0, i - 2), min(len(ab), i + 3))) / len(range(max(0, i - 2), min(len(ab), i + 3))) for c in (0, 1)] for i in range(len(ab))]
     for f, (a, b) in zip(robe_fs, ab):
         ring = []
         for i in range(NS):
@@ -726,27 +755,28 @@ def build():
     f_rows = [r for r in FEET["rows"] if r[0] < hem_f - 0.004]
     full_l = max(-r[1] for r in f_rows)
     full_r = max(r[2] for r in f_rows)
-    top_f = hem_f + 0.006  # its top lies a little inside the hem, so there is no step and no groove
-    F_TOE = 0.047 * H  # how far the toes stand before the hem's front
-    F_BAND = 0.025  # the upright band at the floor ends here (fraction of H)
-    levels = [(0.0, -f_rows[0][1] - 0.012, f_rows[0][2] - 0.012)] + [(r[0], -r[1], r[2]) for r in f_rows] + [(top_f, a_hem / H + 0.001, a_hem / H + 0.001)]
-    for _ in range(3):  # the sheet's rows waver by a pixel or two; the block's sides are smooth
+    top_f = hem_f + 0.004  # its top lies a little inside the hem, so there is no step and no groove
+    F_TOE = 0.050 * H  # how far the toes stand before the hem's front
+    F_BAND = 0.018  # the foot form is widest and furthest forward here (fraction of H); under it the lower edge is rounded
+    # Round 8: a rounded foot form, not a tub. Its top is the hem's own section (the same plan, no rim and no ledge); from there the
+    # front comes forward as the instep does, a little convex, to the toes near the floor, and the lower edge is rounded under.
+    # The sides are the sheet's rows (narrow at the ankles, widest at 0.015 to 0.025 H).
+    levels = [(0.0, -f_rows[0][1] - 0.003, f_rows[0][2] - 0.003)] + [(r[0], -r[1], r[2]) for r in f_rows] + [(top_f, a_hem / H, a_hem / H)]
+    for _ in range(2):  # the sheet's rows waver by a pixel or two; the form's sides are smooth
         levels = [levels[0], levels[1]] + [(levels[i][0], (levels[i - 1][1] + 2 * levels[i][1] + levels[i + 1][1]) / 4, (levels[i - 1][2] + 2 * levels[i][2] + levels[i + 1][2]) / 4)
                                            if levels[i][0] > 0.012 else levels[i] for i in range(2, len(levels) - 1)] + [levels[-1]]
     for li, (f, al, ar) in enumerate(levels):
         al, ar = al * H, ar * H
-        if 0 < li < len(levels) - 1 and f > 0.012:  # the sheet's rows waver by a pixel or two; the form is smooth
-            al = (levels[li - 1][1] + 2 * levels[li][1] + levels[li + 1][1]) * H / 4
-            ar = (levels[li - 1][2] + 2 * levels[li][2] + levels[li + 1][2]) * H / 4
         q = min(1.0, f / top_f)
-        # Round 7: a smooth block, not a ball. Its plan is a box with rounded corners; its front runs as one straight slope
-        # from the hem down to a low upright band at the floor (the sheet's rows: the block is widest from 0.010 to 0.025 H);
-        # only the very foot of that band is eased. No wear and no chip are cut into it.
-        round_k = min(1.0, 0.5 * (al / (full_l * H) + ar / (full_r * H))) if f < 0.012 else 1.0
-        slope = 1.0 if f <= F_BAND else max(0.0, 1.0 - (f - F_BAND) / (top_f - F_BAND))
-        bf = (b_hem + 0.003 + F_TOE * slope) * (0.95 + 0.05 * round_k if f < 0.012 else 1.0)
-        bb = (b_hem + 0.003 + 0.004 * H * (1.0 - q)) * (0.95 + 0.05 * round_k if f < 0.012 else 1.0)
-        n_exp = 4.2
+        if f >= F_BAND:
+            u_ = (f - F_BAND) / (top_f - F_BAND)
+            fwd = 1.0 - u_ ** 1.35  # the instep: a little convex
+        else:
+            u_ = 1.0 - f / F_BAND
+            fwd = math.sqrt(max(0.0, 1.0 - 0.42 * u_ * u_))  # the toes' lower edge turns under
+        bf = b_hem + F_TOE * fwd
+        bb = b_hem + 0.003 * H * (1.0 - q) * (1.0 if f >= F_BAND else math.sqrt(max(0.0, 1.0 - 0.42 * (1.0 - f / F_BAND) ** 2)))
+        n_exp = 2.6 + 0.9 * (1.0 - q)  # the hem's plan at the top, a little squarer at the toes
         ring = []
         for k in range(NS):
             th = 2 * math.pi * k / NS + math.pi / 2
@@ -887,7 +917,7 @@ def build():
     # studs on the ring: round stones, black and red by turns (the sheet's ring)
     NSTUD = 14
     zr = 0.5 * (ring_b + ring_t)
-    for k in range(NSTUD):
+    for k in range(1, NSTUD):  # round 8: none at the very front, where the scorpion's tail hangs over the band
         ang = -math.pi / 2 + 2 * math.pi * k / NSTUD
         i = int(round(ang / (2 * math.pi) * NCAP)) % NCAP
         r = base_r[i] + ring_add - 0.0050  # set into the band: a small low stud
@@ -906,26 +936,47 @@ def build():
                 return y0 + (y1 - y0) * (z - z0) / max(1e-6, z1 - z0)
         return cap_front[0][1]
 
-    # One scorpion standing on the cap's top, its pincers raised to the crown's top (the sheet's rows: body 0.933 to 0.969 H,
-    # pincers to 0.999 H, 0.048 H across). Nothing lies on the cap's front; the sheet's beaded tail loop over the band is left out.
+    # Round 8: the sheet's scorpion lies down the dome's front, head up. Read off the sheet's cap (rows by code where the outline
+    # gives them: pincer tips 0.999 H, 0.048 H across; the rest from the crop's own scale, band's lower edge to the tips = 0.090 H):
+    # body 0.929 to 0.968 H and 0.013 H wide, its upper third standing free over the dome's top; eight legs splayed 0.061 H across;
+    # two arms out and up to large claws; the tail a beaded loop hanging over the band's front.
     ztip = TH["crown top (horn tips)"] * H
     span = 0.5 * TW["crown at top (horn span)"] * H
-    z_b0, z_b1 = 0.943 * H, 0.969 * H
-    y_b = yf(0.947 * H) - 0.010  # the body stands upright where the dome's front turns over
-    nseg = 7
+    z_b0, z_b1, z_turn = 0.929 * H, 0.968 * H, 0.945 * H
+
+    def y_dome(x, z):
+        """The cap's front surface (y) at x off the axis and height z: the cap is round about its axis."""
+        r = hc.y - yf(z)
+        return hc.y - math.sqrt(max(r * r - x * x, (0.4 * r) ** 2))
+
+    def y_body(z):
+        return (yf(z) if z < z_turn else yf(z_turn) + (z - z_turn) * 0.40) - 0.009
+
+    nseg = 10
     for k in range(nseg):
         t = k / (nseg - 1)
-        wseg = 0.0062 * H * (0.72 + 0.28 * math.sin(math.pi * min(1.0, t * 1.15)))
-        ellipsoid(bm, (0.0, y_b, z_b0 + (z_b1 - z_b0) * t), (wseg, 0.014, 0.011), u=10, v=6, mat=MAT_GOLD)
-    for k in range(4):  # four thin legs to each side
-        zk = (0.946 + 0.0050 * k) * H
+        z = z_b0 + (z_b1 - z_b0) * t
+        wseg = 0.0066 * H * (0.66 + 0.34 * math.sin(math.pi * min(1.0, 0.12 + t * 0.95)))
+        ellipsoid(bm, (0.0, y_body(z), z), (wseg, 0.013, 0.0125), u=10, v=6, mat=MAT_GOLD)
+    feet = ((0.019, 0.927), (0.025, 0.935), (0.0295, 0.946), (0.0305, 0.957))
+    for k in range(4):  # four thin legs to each side, each with a knee, lying on the dome's front
+        zk = (0.936 + 0.0058 * k) * H
         for sx in (-1, 1):
-            tube(bm, [(sx * 0.005 * H, y_b, zk), (sx * 0.014 * H, y_b + 0.004, zk + 0.004 * H), (sx * (0.027 - 0.0025 * k) * H, y_b + 0.014, zk - 0.003 * H)], [0.0045, 0.004, 0.0025], segs=5, mat=MAT_GOLD)
+            pts = []
+            for x_, z_ in ((0.004 * H, zk), (0.5 * (0.004 + feet[k][0]) * H, zk + 0.0045 * H), (feet[k][0] * H, feet[k][1] * H)):
+                pts.append((sx * x_, min(y_dome(x_, min(z_, z_turn)) - 0.005, y_body(z_) + 0.020), z_))
+            tube(bm, pts, [0.0045, 0.004, 0.0022], segs=5, mat=MAT_GOLD)
+    y_p = y_body(z_b1)
+    x_c = span - 0.017  # the claw's middle: its outer edge is the sheet's span
     for sx in (-1, 1):
-        x_w = span - 0.016  # the pincer's outer edge is the sheet's span
-        tube(bm, [(0.0, y_b, z_b1 - 0.004), (sx * 0.009 * H, y_b, 0.966 * H), (sx * (x_w - 0.006), y_b, 0.970 * H), (sx * x_w, y_b, 0.978 * H)], [0.007, 0.006, 0.006, 0.008], segs=6, mat=MAT_GOLD)
-        tube(bm, [(sx * x_w, y_b, 0.978 * H), (sx * x_w, y_b, 0.987 * H), (sx * (x_w - 0.014), y_b, 0.9955 * H), (sx * (x_w - 0.030), y_b, ztip)], [0.009, 0.016, 0.011, 0.003], segs=8, mat=MAT_GOLD)
-        tube(bm, [(sx * (x_w - 0.006), y_b, 0.985 * H), (sx * (x_w - 0.026), y_b, 0.991 * H), (sx * (x_w - 0.040), y_b, 0.996 * H)], [0.008, 0.006, 0.002], segs=6, mat=MAT_GOLD)
+        tube(bm, [(0.0, y_p, z_b1 - 0.006), (sx * 0.010 * H, y_p, 0.9665 * H), (sx * (x_c - 0.004), y_p, 0.9685 * H), (sx * x_c, y_p, 0.9775 * H)], [0.006, 0.0055, 0.0055, 0.007], segs=6, mat=MAT_GOLD)
+        tube(bm, [(sx * x_c, y_p, 0.9775 * H), (sx * (x_c + 0.001), y_p, 0.9845 * H), (sx * (x_c - 0.010), y_p, 0.9925 * H), (sx * (x_c - 0.026), y_p, ztip)], [0.008, 0.017, 0.011, 0.002], segs=8, mat=MAT_GOLD)
+        tube(bm, [(sx * (x_c - 0.004), y_p, 0.9855 * H), (sx * (x_c - 0.020), y_p, 0.9905 * H), (sx * (x_c - 0.034), y_p, 0.9950 * H)], [0.008, 0.0055, 0.002], segs=6, mat=MAT_GOLD)
+    NB = 15  # the tail: a loop of beads over the band's front
+    for k in range(NB):
+        a_ = math.pi * k / (NB - 1)
+        x_, z_ = -0.0088 * H * math.cos(a_), 0.9300 * H - 0.0235 * H * math.sin(a_) ** 0.85
+        ellipsoid(bm, (x_, y_dome(x_, z_) - 0.005, z_), (0.0078, 0.0078, 0.0078), u=6, v=4, mat=MAT_GOLD)
 
     # --- blades: each rises from its fist; the handle ends at the fist's lower edge with a round knob ---
     blades = {}
