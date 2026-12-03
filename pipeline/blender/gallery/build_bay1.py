@@ -1050,9 +1050,12 @@ def main():
     bpy.ops.wm.save_as_mainfile(filepath=blend_path)
     print(f"Saved {blend_path}")
 
-    # Export all 6 game-ready .glb files to public/assets/gallery/bay1/
+    # Export game-ready .glb files to public/assets/gallery/bay1/
+    only_king1 = os.environ.get("ONLY_KING1") == "1"
     os.makedirs(PUBLIC_BAY1_DIR, exist_ok=True)
     for obj in low_objs:
+        if only_king1 and obj.name != "king_left1":
+            continue
         # Keep UVSource in bay1_scene.blend for baking, but export clean UVMap + UVLightmap only in the .glb
         uv_src = obj.data.uv_layers.get("UVSource")
         if uv_src is not None:

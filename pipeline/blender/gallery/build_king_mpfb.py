@@ -147,16 +147,16 @@ def _apply_mpfb_targets(basemesh):
         ("neck/neck-scale-vert-incr.target.gz", 0.18),
         ("forehead/forehead-scale-vert-decr.target.gz", 0.22),
         ("eyebrows/eyebrows-trans-forward.target.gz", 0.55),
-        ("eyes/l-eye-scale-incr.target.gz", 0.48),
-        ("eyes/r-eye-scale-incr.target.gz", 0.48),
-        ("eyes/l-eye-height1-incr.target.gz", 0.38),
-        ("eyes/r-eye-height1-incr.target.gz", 0.38),
-        ("eyes/l-eye-height2-incr.target.gz", 0.48),
-        ("eyes/r-eye-height2-incr.target.gz", 0.48),
-        ("eyes/l-eye-height3-incr.target.gz", 0.38),
-        ("eyes/r-eye-height3-incr.target.gz", 0.38),
-        ("eyes/l-eye-eyefold-up.target.gz", 0.32),
-        ("eyes/r-eye-eyefold-up.target.gz", 0.32),
+        ("eyes/l-eye-scale-incr.target.gz", 0.56),
+        ("eyes/r-eye-scale-incr.target.gz", 0.56),
+        ("eyes/l-eye-height1-incr.target.gz", 0.78),
+        ("eyes/r-eye-height1-incr.target.gz", 0.78),
+        ("eyes/l-eye-height2-incr.target.gz", 0.92),
+        ("eyes/r-eye-height2-incr.target.gz", 0.92),
+        ("eyes/l-eye-height3-incr.target.gz", 0.78),
+        ("eyes/r-eye-height3-incr.target.gz", 0.78),
+        ("eyes/l-eye-eyefold-up.target.gz", 0.62),
+        ("eyes/r-eye-eyefold-up.target.gz", 0.62),
         ("eyes/l-eye-bag-decr.target.gz", 0.50),
         ("eyes/r-eye-bag-decr.target.gz", 0.50),
         ("eyes/l-eye-corner2-up.target.gz", 0.30),
@@ -278,6 +278,32 @@ def _extract_posed_human_bmesh(basemesh, rig):
         pb = rig.pose.bones[bname]
         landmarks[f"{bname}_head"] = (rig.matrix_world @ pb.head).copy()
         landmarks[f"{bname}_tail"] = (rig.matrix_world @ pb.tail).copy()
+
+    # Measure exact left/right eye-socket centers directly from MPFB's own eye-opening target vertices (zero guessing!)
+    import gzip
+    from bl_ext.user_default.mpfb.services.locationservice import LocationService
+    tdir = LocationService.get_mpfb_data("targets")
+    for side in ("l", "r"):
+        tp = os.path.join(tdir, f"eyes/{side}-eye-height2-incr.target.gz")
+        e_pts = []
+        if os.path.exists(tp):
+            with gzip.open(tp, "rt") as tf:
+                for line in tf:
+                    s = line.strip()
+                    if not s or s.startswith("#"):
+                        continue
+                    parts = s.split()
+                    vi = int(parts[0])
+                    if vi < len(eval_mesh.vertices):
+                        e_pts.append(eval_mesh.vertices[vi].co.copy())
+        if e_pts:
+            xs = [p.x for p in e_pts]
+            ys = [p.y for p in e_pts]
+            zs = [p.z for p in e_pts]
+            # Front-center of the eye aperture (in MPFB coords -Y is forward, +Z is up, +/-X is left/right)
+            landmarks[f"eye_{side}_center"] = Vector((0.5 * (min(xs) + max(xs)), min(ys) + 0.35 * (max(ys) - min(ys)), 0.5 * (min(zs) + max(zs))))
+            landmarks[f"eye_{side}_min"] = Vector((min(xs), min(ys), min(zs)))
+            landmarks[f"eye_{side}_max"] = Vector((max(xs), max(ys), max(zs)))
 
     # Copy into bmesh and strip helper/joint vertices
     bm = bmesh.new()
@@ -432,10 +458,40 @@ def build_king_left1_mpfb(area, col_low, col_high):
     # Brow circlet sits directly on the forehead ABOVE the eyebrows (~0.846 H) so eyes, brows, nose & lips stay 100% open
     z_brow = head_base.z + 0.67 * (hz_max - head_base.z)
 
-    # Measure eye socket centers proportionally to the scaled statue head (cleanly seated inside MPFB's sculpted eyelids)
-    eye_z = head_base.z + 0.42 * (hz_max - head_base.z)
-    eye_x = hx_max - 0.31 * head_rx
-    eye_y_off = 0.30 * head_ry
+    # Exact eye socket centers directly from MPFB's own eye-opening vertices (dead-center on real lids!)
+    if "eye_l_center" in lm_k and "eye_r_center" in lm_k:
+        eye_c_l = lm_k["eye_l_center"]
+        eye_c_r = lm_k["eye_r_center"]
+        eye_z = 0.5 * (eye_c_l.z + eye_c_r.z)
+        eye_x = 0.5 * (eye_c_l.x + eye_c_r.x)
+        eye_y_off = 0.5 * abs(eye_c_l.y - eye_c_r.y)
+    else:
+        eye_z = head_base.z + 0.36 * (hz_max - head_base.z)
+        eye_x = hx_max - 0.25 * head_rx
+        eye_y_off = 0.30 * head_ry
+    hs_eye = head_ry / 0.145
+
+    # Open the MPFB eyelid aperture smoothly into a wide, calm almond opening right at the real eye centers
+    for s in (-1, 1):
+        ey_c = head_cy + s * eye_y_off
+        w_eye = 0.036 * hs_eye
+        h_eye = 0.018 * hs_eye
+        for v in bm_human.verts:
+            if v.co.x < eye_x - 0.04 * hs_eye:
+                continue
+            dy = (v.co.y - ey_c) / w_eye
+            dz = (v.co.z - eye_z) / h_eye
+            r2 = dy * dy + dz * dz
+            if r2 < 1.6:
+                fall = math.exp(-1.8 * r2)
+                # Gently recess the central eye socket slightly inward so the open eyeball sits cleanly inside the lids
+                v.co.x -= 0.007 * hs_eye * fall
+                # Gently open upper lid upward and lower lid slightly downward
+                if dz > 0.05:
+                    v.co.z += 0.0055 * hs_eye * math.exp(-1.2 * dy * dy) * math.exp(-1.8 * (dz - 0.45) ** 2)
+                elif dz < -0.05:
+                    v.co.z -= 0.0030 * hs_eye * math.exp(-1.2 * dy * dy) * math.exp(-1.8 * (dz + 0.45) ** 2)
+    bm_human.normal_update()
 
     # Measure neck/chest/shoulder/waist bounds for collar & chevron sheath
     neck_z = lm_k["neck_01_head"].z
@@ -449,43 +505,120 @@ def build_king_left1_mpfb(area, col_low, col_high):
     fist_r = 0.5 * (lm_k["hand_r_tail"] + lm_k["middle_01_r_head"]) + Vector((0.022, 0.0, -0.012))
 
     def build_regalia_into(bm, high_detail=False):
-        # A. Open, long almond golden eyeballs seated cleanly inside MPFB's opened eyelids (zero bumpy artifacts!)
+        # A. Open almond statue eyes with smooth eyeball, crisp raised upper/lower lid rim & engraved iris (Follow-Up 12 #1)
         hs = head_ry / 0.145
         for s in (-1, 1):
             ey_c = head_cy + s * eye_y_off
+            # 1. Smooth convex golden eyeball seated cleanly inside the open almond aperture, looking straight ahead (+X)
+            eb_x = eye_x - 0.0075 * hs
+            eb_rx = 0.024 * hs
+            eb_ry = 0.027 * hs
+            eb_rz = 0.021 * hs
             _append_ellipsoid(
                 bm,
-                (eye_x + 0.003 * hs, ey_c, eye_z),
-                (0.027 * hs, 0.028 * hs, 0.027 * hs),
-                u_segs=18 if high_detail else 12,
-                v_segs=14 if high_detail else 8,
+                (eb_x, ey_c, eye_z),
+                (eb_rx, eb_ry, eb_rz),
+                u_segs=20 if high_detail else 14,
+                v_segs=14 if high_detail else 10,
                 mat_idx=0,
             )
-            # Subtle carved iris disc on front of eyeball
-            _append_ellipsoid(
-                bm,
-                (eye_x + 0.028 * hs, ey_c, eye_z),
-                (0.003 * hs, 0.010 * hs, 0.010 * hs),
-                u_segs=12,
-                v_segs=6,
-                mat_idx=0,
-            )
+            # 2. Crisp raised sculpted iris ring on front of eyeball (facing straight ahead +X)
+            n_ir = 24 if high_detail else 16
+            ir_r = 0.0085 * hs
+            ir_t = 0.0012 * hs
+            ir_rings = []
+            for p_rad, p_dx in ((ir_r - ir_t, 0.0), (ir_r, 0.0014 * hs), (ir_r + ir_t, 0.0), (ir_r, -0.0008 * hs)):
+                ring = []
+                for k in range(n_ir):
+                    a = 2.0 * math.pi * k / n_ir
+                    py = ey_c + p_rad * math.cos(a)
+                    pz = eye_z + p_rad * math.sin(a)
+                    u_e = min(0.95, ((py - ey_c) / eb_ry) ** 2 + ((pz - eye_z) / eb_rz) ** 2)
+                    px = eb_x + eb_rx * math.sqrt(max(0.05, 1.0 - u_e)) + p_dx
+                    ring.append(Vector((px, py, pz)))
+                ir_rings.append(ring)
+            v_ir = [[bm.verts.new(p) for p in r] for r in ir_rings]
+            for j_p in range(len(v_ir)):
+                r0, r1 = v_ir[j_p], v_ir[(j_p + 1) % len(v_ir)]
+                for k in range(n_ir):
+                    kn = (k + 1) % n_ir
+                    bm.faces.new((r0[k], r0[kn], r1[kn], r1[k])).material_index = 0
+
+            # 3. Raised sculpted almond eyelid rim hugging flush around the open eyeball (zero bug-eyed protrusion)
+            n_al = 32 if high_detail else 24
+            al_w = 0.030 * hs   # half-width of almond eye opening
+            al_hu = 0.0135 * hs # upper lid arch height
+            al_hl = 0.0095 * hs # lower lid curve depth
+            al_pts = []
+            al_rad = []
+            for k in range(n_al):
+                u = k / n_al
+                if u <= 0.5:
+                    t = u * 2.0
+                    loc_y = (-1.0 + 2.0 * t) * al_w * s
+                    arch = math.sin(math.pi * t) ** 0.85
+                    loc_z = al_hu * arch + 0.0018 * hs * (t - 0.5)
+                    r_tube = (0.0026 + 0.0010 * arch) * hs
+                else:
+                    t = (1.0 - u) * 2.0
+                    loc_y = (-1.0 + 2.0 * t) * al_w * s
+                    arch = math.sin(math.pi * t) ** 0.90
+                    loc_z = -al_hl * arch + 0.0018 * hs * (t - 0.5)
+                    r_tube = (0.0020 + 0.0007 * arch) * hs
+                py = ey_c + loc_y
+                pz = eye_z + loc_z
+                curve_back = 0.015 * hs * ((loc_y / al_w) ** 2)
+                px = eb_x + eb_rx * 0.86 - curve_back + 0.0022 * hs
+                al_pts.append(Vector((px, py, pz)))
+                al_rad.append(r_tube)
+
+            n_sec = 8
+            rim_rings = []
+            for k in range(n_al):
+                p_prev = al_pts[(k - 1) % n_al]
+                p_curr = al_pts[k]
+                p_next = al_pts[(k + 1) % n_al]
+                tang = (p_next - p_prev).normalized()
+                rad_out = Vector((0.72, (p_curr.y - ey_c) * 10.0, (p_curr.z - eye_z) * 14.0)).normalized()
+                b1 = tang.cross(rad_out)
+                if b1.length < 1e-4:
+                    b1 = Vector((1.0, 0.0, 0.0))
+                else:
+                    b1.normalize()
+                b2 = tang.cross(b1).normalized()
+                rt = al_rad[k]
+                ring = []
+                for j in range(n_sec):
+                    ang = 2.0 * math.pi * j / n_sec
+                    ring.append(p_curr + b1 * (rt * 1.10 * math.cos(ang)) + b2 * (rt * 0.90 * math.sin(ang)))
+                rim_rings.append(ring)
+            v_rim = [[bm.verts.new(p) for p in r] for r in rim_rings]
+            for k in range(n_al):
+                r0, r1 = v_rim[k], v_rim[(k + 1) % n_al]
+                for j in range(n_sec):
+                    jn = (j + 1) % n_sec
+                    bm.faces.new((r0[j], r0[jn], r1[jn], r1[j])).material_index = 0
+
+            # Subtle tapered Egyptian cosmetic outer tail extending 9 mm past outer corner
+            outer_p = al_pts[n_al // 2]
+            tail_end = outer_p + Vector((-0.0055 * hs, s * 0.009 * hs, 0.0014 * hs))
+            _append_cylinder(bm, outer_p, tail_end, 0.0018 * hs, 0.0006 * hs, segs=8, mat_idx=0, cap=True)
 
         # B. Narrow turquoise bead band between TWO thin raised gold rims (~0.015 H total = ~10% of crown_h, matches T-D!)
-        rx_c = head_rx * 0.96
-        ry_c = head_ry * 0.98
-        band_half_h = 0.0075 * H  # total band height = 0.0150 H (~9.8% of 0.154 H crown!)
-        rim_h = 0.0022 * H
-        n_hb = 64 if high_detail else 40
-        hb_cx = head_cx - 0.008 * hs
-        # Lower thin gold rim, recessed turquoise backing channel, upper thin gold rim
+        #    Tight to the head at the brow (zero overhang, matching T-D crown_w_brow = head_w)
+        rx_c = head_rx * 0.86
+        ry_c = head_ry * 0.88
+        band_half_h = 0.0072 * H  # total band height = 0.0144 H (~9.4% of crown_h, matches T-D 0.0140 H!)
+        rim_h = 0.0020 * H
+        n_hb = 72 if high_detail else 48
+        hb_cx = head_cx - 0.006 * hs
         hb_prof = [
             (-band_half_h, 0.99),
-            (-band_half_h + rim_h, 1.045),
-            (-band_half_h + rim_h * 1.4, 1.005),
-            (+band_half_h - rim_h * 1.4, 1.005),
-            (+band_half_h - rim_h, 1.045),
-            (+band_half_h, 1.00),
+            (-band_half_h + rim_h, 1.030),
+            (-band_half_h + rim_h * 1.4, 1.002),
+            (+band_half_h - rim_h * 1.4, 1.002),
+            (+band_half_h - rim_h, 1.030),
+            (+band_half_h, 0.995),
         ]
         hb_rings = []
         for dz, s_r in hb_prof:
@@ -496,54 +629,51 @@ def build_king_left1_mpfb(area, col_low, col_high):
             hb_rings.append(r)
         _append_loft(bm, hb_rings, mat_idx=0, cap_bottom=True, cap_top=True)
 
-        # 42 small closely-packed turquoise beads seated tightly between the two gold rims
-        n_beads = 42
+        # 44 small closely-packed turquoise beads seated tightly between the two gold rims
+        n_beads = 44
         bead_r_z = max(0.004, band_half_h - rim_h * 1.15)
-        bead_r_xy = bead_r_z * 1.05
+        bead_r_xy = bead_r_z * 1.04
         for i in range(n_beads):
             a = 2.0 * math.pi * i / n_beads
-            bx = hb_cx + rx_c * 1.032 * math.cos(a)
-            by = head_cy + ry_c * 1.032 * math.sin(a)
+            bx = hb_cx + rx_c * 1.022 * math.cos(a)
+            by = head_cy + ry_c * 1.022 * math.sin(a)
             _append_ellipsoid(bm, (bx, by, z_brow), (bead_r_xy, bead_r_xy, bead_r_z), u_segs=8, v_segs=6, mat_idx=2)
 
-        # C. Flared lotus cup crown (Follow-Up 10 Point 1):
-        #    Broad overlapping petals closed side-by-side from the bead band up for ~72% of the height,
-        #    ending in pointed outward-flared tips with shallow notches between tips;
-        #    flares smoothly wider at top (~0.170 H) than at brow (~0.116 H), height = 0.154 H -> crown_top = 1.000 H.
+        # C. Smooth round flared lotus-cup crown (Follow-Up 12 #3):
+        #    Round smooth circular cup (ZERO flat facets, ZERO sharp upright creases!),
+        #    as wide as the head at the brow (zero overhang), flaring smoothly upward to ~0.170 H,
+        #    with 14 narrower leaves around the rim, each with a pointed tip and a soft C1 cosine midrib.
         crown_base_z = z_brow + band_half_h * 0.90
         crown_h = max(0.35, H - crown_base_z)
-        crown_cx = head_cx - 0.010 * hs
+        crown_cx = head_cx - 0.008 * hs
 
-        # Closed continuous flared lotus-cup crown built as ONE SINGLE revolved surface (Follow-Up 11 Point 1):
-        # Smooth polished flared cup with zero gaps and zero dark seams between petals;
-        # top rim smoothly cut into 10 pointed leaf tips, leaves sculpted as shallow relief on the single cup surface!
-        n_petals = 10
-        n_c = 120 if high_detail else 80  # 12 segments per petal -> crisp smooth pointed tips & shallow ribs
-        n_u = 18 if high_detail else 12
+        n_petals = 14
+        n_c = 168 if high_detail else 112  # 12/8 smooth segments per leaf -> round smooth cup, zero faceting!
+        n_u = 20 if high_detail else 14
         out_rings = []
         in_rings = []
         for iu in range(n_u + 1):
             u = iu / n_u  # 0 at brow -> 1 at rim
-            # Flared cup profile: ~1.44x wider at top tips than at brow (matches T-D 0.170 H / 0.116 H)
-            flare = 1.00 + 0.44 * (u ** 1.15) + 0.04 * (u ** 3.0)
-            wall_t = 0.014 * (1.0 - 0.55 * u)
+            # Smooth round flared cup profile: ~1.36x wider at top than at brow (matches T-D 0.170 / 0.116 without overhang)
+            flare = 1.00 + 0.34 * (u ** 1.25) + 0.03 * (u ** 3.0)
+            wall_t = 0.013 * (1.0 - 0.55 * u)
             row_out = []
             row_in = []
             for ic in range(n_c):
                 a = 2.0 * math.pi * ic / n_c
                 ca, sa = math.cos(a), math.sin(a)
-                # Phase within each leaf [0..1], 0.5 at pointed tip, 0 and 1 at shallow notch
+                # Phase within each leaf [0..1], 0.5 at pointed tip, 0 and 1 at notch
                 p_ang = ((a * n_petals) / (2.0 * math.pi)) % 1.0
-                # Smooth pointed leaf arch: 1.0 at tip (0.5), 0.0 at notch (0 or 1), smooth shallow V-notch
-                leaf_h = 1.0 - (abs(2.0 * p_ang - 1.0) ** 1.35)
-                # Closed up to 78% of crown_h; top 22% forms smooth pointed leaf tips
-                z_rim = crown_base_z + crown_h * (0.78 + 0.22 * leaf_h)
+                # Smooth pointed leaf arch at the rim (top 24% forms pointed tips; lower 76% is one closed smooth round cup)
+                c_leaf = 0.5 - 0.5 * math.cos(2.0 * math.pi * p_ang)  # C1 smooth [0..1]
+                leaf_h = c_leaf ** 0.72
+                z_rim = crown_base_z + crown_h * (0.76 + 0.24 * leaf_h)
                 pz = crown_base_z + u * (z_rim - crown_base_z)
-                # Shallow smooth relief per leaf (+4 mm belly, +2 mm center vein) — NO seams, NO dark creases!
-                belly = 0.0042 * math.sin(math.pi * p_ang) * (0.35 + 0.65 * math.sin(math.pi * u))
-                midrib = 0.0022 * ((1.0 - abs(2.0 * p_ang - 1.0)) ** 2.5) * (0.3 + 0.7 * u)
-                rx_u = rx_c * flare + belly + midrib
-                ry_u = ry_c * flare + belly + midrib
+                # Soft C1 cosine relief ONLY (no abs() creases!) -> smooth round polished cup with gentle leaf fullness & soft midrib
+                soft_rib = 0.0028 * c_leaf * (0.20 + 0.80 * (u ** 1.1))
+                soft_mid = 0.0014 * (c_leaf ** 3.0) * (0.35 + 0.65 * u)
+                rx_u = rx_c * flare + soft_rib + soft_mid
+                ry_u = ry_c * flare + soft_rib + soft_mid
                 p_out = Vector((crown_cx + rx_u * ca, head_cy + ry_u * sa, pz))
                 p_in = Vector((crown_cx + max(0.04, rx_u - wall_t) * ca, head_cy + max(0.04, ry_u - wall_t) * sa, pz))
                 row_out.append(bm.verts.new(p_out))
@@ -567,110 +697,85 @@ def build_king_left1_mpfb(area, col_low, col_high):
             jc = (ic + 1) % n_c
             bm.faces.new((in_rings[mid_iu][ic], in_rings[mid_iu][jc], cap_v)).material_index = 0
 
-        # D. Smooth, flat body-hugging Egyptian usekh collar (Follow-Up 10 Point 3):
-        #    10 thin concentric rings by radial distance from the neck (alternating lapis blue, gold, thin red lines),
-        #    Laplacian-smoothed and offset strictly OUTWARD (+15 mm) along guaranteed outward torso normal ->
-        #    sits 100% cleanly OUTSIDE chest & shoulders with ZERO throat ruff, ZERO shoulder crease, ZERO chest poke-through!
-        bm_torso = bm_human.copy()
-        for f in list(bm_torso.faces):
-            fc = f.calc_center_median()
-            if (
-                fc.z < sh_z - 0.24
-                or fc.z > neck_z - 0.015
-                or (abs(fc.y) > sh_half_y * 1.15 and fc.z < sh_z - 0.04)
-                or (fc.x > head_cx + 0.235 and fc.z < sh_z - 0.06)
-            ):
-                bm_torso.faces.remove(f)
-        bm_torso.normal_update()
-        bvh_torso = BVHTree.FromBMesh(bm_torso)
+        # D. Clean, smooth, broad Egyptian usekh collar (Follow-Up 12 #2):
+        #    100% smooth analytical curved shell (ZERO BVH triangle-snapping tearing, ZERO wavy edge, ZERO throat tab!).
+        #    10 crisp concentric bands (lapis blue, gold, thin red) with a smooth round outer edge lying over both
+        #    shoulder caps and across the upper chest, passing cleanly behind/under the crossed forearms.
+        neck_verts = [v.co for v in bm_human.verts if abs(v.co.z - neck_z) < 0.035 and abs(v.co.y) < 0.22]
+        neck_cx = 0.5 * (min(p.x for p in neck_verts) + max(p.x for p in neck_verts)) if neck_verts else head_cx
+        neck_rx = max(0.065, 0.5 * (max(p.x for p in neck_verts) - min(p.x for p in neck_verts))) if neck_verts else 0.085
+        neck_ry = max(0.065, 0.5 * (max(p.y for p in neck_verts) - min(p.y for p in neck_verts))) if neck_verts else 0.085
 
-        chest_verts = [v.co for v in bm_torso.verts if sh_z - 0.08 <= v.co.z <= neck_z - 0.02 and abs(v.co.y) < sh_half_y * 1.20]
-        chest_cx = 0.5 * (min(p.x for p in chest_verts) + max(p.x for p in chest_verts))
-        chest_rx = 0.5 * (max(p.x for p in chest_verts) - min(p.x for p in chest_verts))
-        spine_ref = Vector((chest_cx, 0.0, sh_z - 0.16))
+        # Measure upper chest front/back surface cleanly ABOVE the crossed forearms (so forearms never distort collar!)
+        upper_chest_v = [
+            v.co for v in bm_human.verts
+            if sh_z - 0.04 <= v.co.z <= neck_z - 0.025 and abs(v.co.y) < sh_half_y * 0.75
+        ]
+        chest_x_max = max(p.x for p in upper_chest_v) if upper_chest_v else neck_cx + 0.16
+        chest_x_min = min(p.x for p in upper_chest_v) if upper_chest_v else neck_cx - 0.15
+        chest_cx = 0.5 * (chest_x_min + chest_x_max)
+        chest_rx = 0.5 * (chest_x_max - chest_x_min)
 
-        def _snap_outward_n(pt_raw, offset=0.020):
-            loc, nor, _, _ = bvh_torso.find_nearest(pt_raw)
-            if loc is not None and nor is not None and nor.length > 1e-4:
-                out_n = nor.normalized()
-                # Guarantee outward direction away from torso core (never inward into chest!)
-                rad_v = loc - Vector((spine_ref.x, 0.0, min(loc.z - 0.04, spine_ref.z)))
-                if rad_v.length > 1e-4 and out_n.dot(rad_v) < 0.0:
-                    out_n = -out_n
-                return loc + out_n * offset, out_n
-            return pt_raw, Vector((1.0, 0.0, 0.0))
+        # Measure top of shoulder caps so the collar rests cleanly on both shoulders without gaps
+        sh_cap_v = [
+            v.co for v in bm_human.verts
+            if sh_z - 0.05 <= v.co.z <= neck_z - 0.01 and sh_half_y * 0.65 <= abs(v.co.y) <= sh_half_y * 1.15
+        ]
+        sh_top_z = max(p.z for p in sh_cap_v) if sh_cap_v else sh_z + 0.06
 
-        def _snap_outward(pt_raw, offset=0.020):
-            return _snap_outward_n(pt_raw, offset=offset)[0]
-
-        collar_z0 = sh_z - 0.098  # outer edge at mid-chest
-        collar_z1 = neck_z - 0.024  # clean seat at base of neck (below throat -> zero ruff!)
-        # 10 crisp concentric rings from outer rim to inner neck rim (0=gold, 4=lapis blue, 3=thin terracotta-red line)
+        # Smooth concentric rings from outer rim (frac=0) to inner neck rim (frac=1)
         ring_mats = [
             0,      # 1. outer gold border
-            4, 4,   # 2. lapis blue ring
-            0,      # 3. thin gold divider
+            4, 4,   # 2. lapis blue band
+            0,      # 3. gold divider
             3,      # 4. thin red line
-            0,      # 5. thin gold divider
-            4, 4,   # 6. lapis blue ring
-            0,      # 7. thin gold divider
-            4, 4,   # 8. lapis blue ring
-            0,      # 9. thin gold divider
+            0,      # 5. gold divider
+            4, 4,   # 6. lapis blue band
+            0,      # 7. gold divider
+            4, 4,   # 8. lapis blue band
+            0,      # 9. gold divider
             3,      # 10. thin red line
-            0,      # 11. thin gold divider
-            4, 4,   # 12. inner lapis blue ring
+            0,      # 11. gold divider
+            4, 4,   # 12. inner lapis blue band
             0,      # 13. inner gold neck rim
         ]
         n_rad = len(ring_mats)
-        n_c = 64 if high_detail else 48
+        n_c = 72 if high_detail else 56
+        z_neck_rim = neck_z - 0.015       # clean circular seat at base of neck (below chin, zero throat tab!)
+        z_chest_front = sh_z - 0.135      # smooth low U-curve across upper chest, passing cleanly under crossed wrists
+        z_shoulder_rim = sh_z + 0.012     # strictly LOWER than z_neck_rim -> drapes smoothly DOWN over both shoulder caps!
+        z_back_rim = sh_z - 0.055
+
         c_grid = []
+        c_grid_in = []
         for ir in range(n_rad + 1):
-            frac = ir / n_rad  # 0 = outer shoulder/chest rim, 1 = inner neck rim
-            z_b = collar_z0 + frac * (collar_z1 - collar_z0)
-            rx_b = chest_rx * (1.06 - 0.44 * frac)
-            ry_b = sh_half_y * (1.26 - 0.82 * frac)  # drapes smoothly over chest & shoulder tops inside bm_torso
-            dip_f = 0.055 * (1.0 - frac)
-            off_r = 0.017 + 0.004 * frac  # clean clearance over chest & base of neck -> zero poke-through
-            ring = []
+            frac = ir / n_rad  # 0 = smooth round outer edge, 1 = smooth circular neck rim
+            s_out = 1.0 - frac
+            # Gentle convex arch over the shoulders/collarbones (slopes downward to outer rim, never flared up!)
+            dome = math.sin(math.pi * frac) * 0.018
+            cx_r = chest_cx * s_out + neck_cx * frac
+            rx_front = (chest_rx + 0.022) * s_out + (neck_rx + 0.010) * frac
+            rx_back = (chest_rx + 0.018) * s_out + (neck_rx + 0.010) * frac
+            ry_r = (sh_half_y * 1.15) * s_out + (neck_ry + 0.010) * frac
+            row_out = []
+            row_in = []
             for i in range(n_c):
                 a = 2.0 * math.pi * i / n_c
                 ca, sa = math.cos(a), math.sin(a)
-                dip = -dip_f * (max(0.0, ca) ** 1.15)
-                sh_drape = -0.012 * (1.0 - frac) * (sa * sa)
-                raw_p = Vector((chest_cx + rx_b * ca, ry_b * sa, z_b + dip + sh_drape))
-                ring.append(_snap_outward(raw_p, offset=off_r))
-            c_grid.append(ring)
-
-        # 3 passes of Laplacian smoothing, re-projecting strictly OUTWARD after each pass ->
-        # completely smooth concentric rings lying flat on chest & shoulders with ZERO ruff and ZERO chest poke-through!
-        for _ in range(3):
-            new_grid = [[p.copy() for p in row] for row in c_grid]
-            for ir in range(n_rad + 1):
-                frac = ir / n_rad
-                off_r = 0.017 + 0.004 * frac
-                for i in range(n_c):
-                    prev_i = (i - 1) % n_c
-                    next_i = (i + 1) % n_c
-                    avg = (c_grid[ir][prev_i] + c_grid[ir][next_i]) * 0.5
-                    if 0 < ir < n_rad:
-                        avg = avg * 0.5 + (c_grid[ir - 1][i] + c_grid[ir + 1][i]) * 0.25
-                    blended = c_grid[ir][i].lerp(avg, 0.50)
-                    new_grid[ir][i] = _snap_outward(blended, offset=off_r)
-            c_grid = new_grid
-
-        # Build collar as a CLOSED manifold shell (outer surface + inner surface offset -8mm along same outward normal)
-        # so recalc_face_normals ALWAYS orients every outer ring face strictly OUTWARD (zero backface culling!)
-        c_grid_in = []
-        for ir in range(n_rad + 1):
-            frac = ir / n_rad
-            off_r = 0.020 + 0.004 * frac
-            row_in = []
-            for i in range(n_c):
-                p_out, out_n = _snap_outward_n(c_grid[ir][i], offset=off_r)
-                c_grid[ir][i] = p_out
-                row_in.append(p_out - out_n * 0.008)
+                rx_a = rx_front if ca >= 0.0 else rx_back
+                w_front = max(0.0, ca) ** 1.35
+                w_back = max(0.0, -ca) ** 1.35
+                w_side = sa * sa
+                z_outer = z_shoulder_rim * w_side + z_chest_front * w_front + z_back_rim * w_back
+                z_p = z_outer + (z_neck_rim - z_outer) * (frac ** 0.78) + dome * (0.35 + 0.65 * w_side)
+                x_p = cx_r + rx_a * ca
+                y_p = ry_r * sa
+                p_out = Vector((x_p, y_p, z_p))
+                n_out = Vector((ca * 0.72, sa * 0.55, 0.58 + 0.25 * frac)).normalized()
+                row_out.append(p_out)
+                row_in.append(p_out - n_out * 0.008)
+            c_grid.append(row_out)
             c_grid_in.append(row_in)
-        bm_torso.free()
 
         v_c = [[bm.verts.new(p) for p in r] for r in c_grid]
         v_ci = [[bm.verts.new(p) for p in r] for r in c_grid_in]
@@ -682,7 +787,7 @@ def build_king_left1_mpfb(area, col_low, col_high):
                 j = (i + 1) % n_c
                 bm.faces.new((r0[i], r0[j], r1[j], r1[i])).material_index = midx
                 bm.faces.new((ri0[j], ri0[i], ri1[i], ri1[j])).material_index = midx
-        # Close outer-bottom rim & inner-neck rim cleanly
+        # Close outer-bottom rim & inner-neck rim cleanly with gold border
         for i in range(n_c):
             j = (i + 1) % n_c
             bm.faces.new((v_ci[0][i], v_ci[0][j], v_c[0][j], v_c[0][i])).material_index = 0

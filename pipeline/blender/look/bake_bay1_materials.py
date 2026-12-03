@@ -799,7 +799,10 @@ def main():
     # Save materials back into bay1_scene.blend so lightmap baking can reuse the calibrated diffuse albedos
     bpy.ops.wm.save_as_mainfile(filepath=blend_path)
 
+    only_king1 = os.environ.get("ONLY_KING1") == "1"
     for low_name, res in PARTS:
+        if only_king1 and low_name != "king_left1":
+            continue
         bake_part(low_name, res)
 
 
