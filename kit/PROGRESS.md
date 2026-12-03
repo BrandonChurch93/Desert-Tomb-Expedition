@@ -14,14 +14,14 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Quality check: not reached
 - Wake-up: set. Every 15 minutes (:10, :25, :40, :55), "Desert Tomb Expedition - build wake-up", id `5dbbe003-4439-49f4-8420-344b8c6a1a21`, active; each accepted run stands `in_progress` and runs of the next 60 to 75 minutes fail (`overlapping_run`); helpers' reports start the turns.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) Next turn first: one Session log line with the minute the fifty-fourth status went out; then the eighth landing (step 3), the working copy anew, the prompts as sent (step 32), the rulings owed.
+  - (1) Next turn first: one Session log line with the minute the fifty-fourth status went out; then the eighth landing (step 3), the working copy anew, the rulings owed.
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (3) The eighth landing: the audit's 48 files of `agent/gallery-landing` at `c853208` (the light's four numbers, architecture `dcc68fe`, King 2 `d6adc2b`, King 7 `29cd7e0`); that branch alone is fetched; as `land7.sh` does it.
   - (4) Reports read against their commits, newest: the bay's (`b4fecd8`, `e89c9d5`), the audit's (`c853208`), the walk helper's (`bbfeb1b`), the kings' (`3c90bb8`, `012e15c`, `daf60e6`, `29cd7e0`), the architecture's (`6d23832`), the headset's (`9fc9382`).
   - (5) The walk helper's ten open points: ruled on by the lead, or mailed to the manager where a rule of addendum 006 is the manager's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Whether the steps before the cards of 12:48, 1:00, 1:17, 1:29, 6:41 and 9:37 AM MT ran before or after their cuts: looked up in the chat's record.
-  - (11) The fifty-fifth status: the last message of its turn, with the clock's tick, by 3:35 PM MT (30 minutes after the tick for the fifty-fourth) and no sooner than 10 minutes after the fifty-fourth went out.
+  - (11) The fifty-fifth status: the last message of its turn, with the clock's tick, by 3:43 PM MT (30 minutes after the second tick for the fifty-fourth) and no sooner than 10 minutes after the fifty-fourth went out.
   - (14) MPFB figures, 60 minutes each: King 3 (follow-up 13), King 2 (follow-up 15), King 6 (follow-up 14) to about 3:45 PM MT; King 7 (round 15) to about 3:20; next kings 4, 5, 8, mask `T-F`.
   - (16) The gallery's architecture: follow-up 12 to about 3:55 PM MT, from `6d23832`: light and dark by the audit's table, the soffits, the walls' blue, the columns' cracks with depth, the broken plinth's break faces.
   - (17) Kept, not yet shown to Brandon: the bay's flame close and King 1 close of follow-up 27, King 2's face and world still, King 6's world still, closes of Kings 3 and 7, the architecture's broken plinth, older ones.
@@ -35,7 +35,6 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (28) The disk: cleared 2:40 PM MT; next under 1,500 MB free: older status copies, package caches; only `main` and a landing's branch are fetched.
   - (29) The working copy: put up next after the eighth landing, after the publish reading whole; then a look without an account, its text kept.
   - (31) The seal: mend `9fc9382` on the headset's branch, the gate's check the audit's (task 21); landed after both report.
-  - (32) The prompts as sent (Brandon asks for them: the manager's mail of 2:49 PM MT): after the sound reading whole, compiled from the ledger into one file, mailed to the manager; no call.
 - Extensions: 0
 - Shared rules: `kit/shared/` copied from `studio-workflow` at commit: `f3d58b2`, by the planner. The Builder's own copy in Phase 0: done Dec 2, 2026, 5:41 PM MT, at commit `7921650`: five files unchanged, `PERPLEXITY-FACTS.md` not copied (addendum 001, Part E).
 - Review page: the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ (not published; made new at every phase gate; last put up Dec 2, 2026, 9:25 PM MT from commit `d025291`). The public review page on Vercel: none yet.
@@ -103,7 +102,7 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 
 ## Latest pictures
 
-- Dec 3, 2026, 3:05 PM MT (the clock's tick), the fifty-fourth status. Five files, each a copy made new under `out/work/attach/status54/` from the file in its place:
+- Dec 3, 2026, 3:13 PM MT (the clock's second tick; the first: 3:05 PM MT), the fifty-fourth status. Five files, each a copy made new under `out/work/attach/status54/` from the file in its place:
   - `Desert Tomb Expedition - Work in Progress 86 - Gallery Hall in the World - 2720x1530.png`: the join's still at `gallery.look`, film tier, on `agent/gallery-landing` at `c853208` (task 20, final, 2:43 PM MT): `main`'s King 1, the light's four numbers, architecture `dcc68fe`, King 2 `d6adc2b`, King 7 `29cd7e0`; not yet on `main`; from `out/work/audit/received/r1443_gallery.look.after.t20.png` (sha256 `43448e94fe52404fa7eadb49e2623f259401858022625a10d3aaa0786a0b3556`). Work in progress.
   - `Desert Tomb Expedition - Look Pick - 2720x1530.png`: a copy of `LOOK`, as a file of its own.
   - `Desert Tomb Expedition - Work in Progress 87 - Gallery Fire and Lit Air in the World - 2720x1530.png`: the bay's still at `gallery.look` with the fire and the lit air of `agent/gallery-fire` at `b4fecd8` (follow-up 27, 2:56 PM MT), built on `main` at `a9f5c5d` (STATED by its builder); not on `main`; from `out/work/bay1/received/r1456_gallery.look.2720x1530.png` (sha256 `400a58e5c61bd5a443ee16c99ddc3bf14b3ca39b233959dce48735b3a4ffc3ae`). Work in progress.
@@ -380,14 +379,14 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 Last tick of `npm run clock`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 3, 2026, 3:05 PM MT
+Quality clock of Desert Tomb Expedition, Dec 3, 2026, 3:13 PM MT
 - Quality hours: 0.00 used of 36, 36.00 left. The clock is not started: it starts when the first unit has no stand-in left in it.
 - Half is held back for the finished film: until the build team has finished, 18.00 hours may be used, and 18.00 of those are left.
 - Project's score: none yet. No unit has been judged. The aim is 9, the minimum 7.
 - Lowest unit: none yet.
-- Build time, measured only, with no cap: Phase 0: 3.47 h, Phase 2: 1.07 h, Phase 3: 16.58 h.
+- Build time, measured only, with no cap: Phase 0: 3.47 h, Phase 2: 1.07 h, Phase 3: 16.71 h.
 - Last status: 0 minutes ago. The next is due within 30 minutes, and not sooner than 10.
-- This tick added 0.0 minutes to the quality clock and 39.4 minutes to the build time.
+- This tick added 0.0 minutes to the quality clock and 7.9 minutes to the build time.
 ```
 
 ## Phases
@@ -839,8 +838,8 @@ none
 - Addendum 006, rule 16: each status until the bay is whole shows the bay's newest still at the look view with `LOOK` as a file of its own, named work in progress, and says in one line what is missing.
 - Addendum 007, Part B: every figure with a face or hands starts from MPFB's CC0 base, shaped by script; Blender Studio bundle second, meshes only, never a face; large form first; rows name the route; `CREDITS.md` begins with MPFB's line.
 - The kings' surface sheets: made with the workspace's picture generator (`kit/06-ASSETS.md`, line 110), 4 takes a sheet at most, each picture untouched with its recipe on its branch, takes counted in each report; told to the manager (11:20 AM MT).
-- Review stop 2: Brandon has the test as an explained video from the manager, pairs now at equal loudness; he named faults in cards 1 to 17 and stopped; nothing counts as approved; every later sound review carries such cards.
-- Sound stop (the manager's mail, Dec 3, 2:49 PM MT: Brandon's word of 2:46 PM MT in the manager's chat): no call to ElevenLabs of any kind until a mail or addendum of the manager's lifts it by name.
+- Review stop 2: Brandon has the explained video and the prompts as sent from the manager, whose web page of all 73 numbers follows; he named faults and stopped; nothing counts as approved; later reviews carry such cards.
+- Sound stop (the manager's mails of 2:49 and 3:10 PM MT, Dec 3; Brandon's word): no ElevenLabs call of any kind until lifted by name; no prompt, setting or sound tool changed until an addendum says how.
 - The manager's mail of 4:45 AM MT, Dec 3: before any mesh out of Blender Studio's Human Base Meshes bundle is used, the manager is asked; nothing out of it goes into a figure until the answer is back.
 - The manager's mail of 5:59 AM MT, Dec 3 (headset): the session inputs are on `main` since `b0f2e2e`, measured in the emulator only (`iwer` 2.9.2, a dev dependency), never in a headset; the emulator runs are due before Phase 4.
 
@@ -1627,6 +1626,9 @@ none
   - 3:05 PM MT: MEASURED: no sound process runs on the lead's machine; the ledger holds 2,072 credits spent, its last row Dec 2, 10:47 PM MT; no agent of the list holds a sound task.
   - 3:05 PM MT: the eighth landing (the audit's 48 files of `c853208`: the light's four numbers, architecture `dcc68fe`, King 2 `d6adc2b`, King 7 `29cd7e0`) is the next turn's first step: nine reports and two manager's mails came.
   - 3:05 PM MT: the fifty-fourth status made with the audit's look of task 20, the bay's look with the fire and King 6's face; the clock ticked; one mail to the manager follows the push, before the status.
+  - 3:10 PM MT: compaction, the sixty-first; the picture check passed. The summary dates the cut about 3:05 PM MT; the tick, the two commits and their push (3:08 PM MT) stand in memory, made before the cut; card first.
+  - 3:13 PM MT: the manager's mail of 3:10 PM MT kept word for word: Brandon has the prompts as sent (STATED); none is gathered here; no prompt, setting or sound tool changes until an addendum says how.
+  - 3:13 PM MT: the fifty-fourth status had not gone out when that mail came: its Open items line on the prompts changed, step 32 dropped, the clock ticked a second time (first tick 3:05 PM MT); late.
 
 ## From planning (Dec 1, 2026)
 
