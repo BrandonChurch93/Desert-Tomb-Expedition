@@ -37,8 +37,11 @@ PID = {n: i for i, n in enumerate(PARTS)}
 # The zigzag's middle line on the sheet, (height, distance from the centre line), fractions of H: measure_zigzag.py.
 # Between 0.66 and 0.50 the arms hide it on the sheet: the two turns there are CHOSEN to carry the same step on.
 ZIG = [(0.700, 0.072), (0.6615, 0.029), (0.612, 0.070), (0.563, 0.029), (0.4934, 0.061), (0.4636, 0.028), (0.4167, 0.071),
-       (0.3730, 0.028), (0.3347, 0.068), (0.2983, 0.027), (0.2578, 0.068), (0.2172, 0.030), (0.1783, 0.068), (0.1354, 0.028),
+       (0.3730, 0.028), (0.3347, 0.068), (0.2980, 0.027), (0.2578, 0.068), (0.2172, 0.030), (0.1783, 0.068), (0.1354, 0.028),
        (0.098, 0.066)]
+# Dec 3, 12:29 PM MT (follow-up 11, item 4): the turn at 0.2983 read 0.3011 on one side of the front still and 0.3018 on
+# the other (one row of the still is 0.0008 H; the sheet: 0.3012), so that the period read 0.0794 and 0.0808. It stands
+# 0.0003 lower now (0.2980), the mean of the two sides less the sheet's.
 # Dec 3, 11:35 AM MT: with the sheet's own heights here, the front still read every turn below the arms higher than
 # the sheet has it, by 0.0012 H at the first turn and 0.0047 H at the last (zigzag_table.json), so that the period read
 # 0.0778 against the sheet's 0.0794. The heights above are the sheet's less that difference, turn by turn: the table
@@ -87,10 +90,15 @@ TURQ_HALL = (0.0750, 0.4000, 1.0000)       # linear; albedo sRGB (77, 168, 255) 
 LAPIS = LAPIS_SHEET
 TURQ = TURQ_SHEET
 GOLD_TILE = 0.55        # metres of the figure to the generated gold sheet's width (a hammer facet about 5 cm), CHOSEN
+TOWER_TILE = 0.40       # metres of the tower to the generated tower sheet's width, CHOSEN
+TOWER_TILT = 0.07       # the tower's walls are calm on the sheet: half the robe's slope, CHOSEN
+BEARD_TILT = 1.10       # the slope of the beard sheet's relief at its 99th percentile in the picture, CHOSEN: at 0.24 the
+                        # map's own tilt on the beard read 0.111 at its 99th percentile and at 0.55 0.153 (mean 0.045): the
+                        # curls hardly read in the front still (the domes before: 0.269, mean 0.103)
 GOLD_TILT = 0.14        # the slope of the sheet's relief at its 99th percentile, so that the map's tilt stays near King 1's
 
 
-def gold_picture():
+def gold_picture(name="king6_gold_gen.png", tile=None, tilt=None, slow=8.0):
     """The generated gold sheet (generated/king6_gold_gen.png, recipe generated/RECIPE.md) as three fields of its
     own size: the hammered relief (-0.5 in a hollow, +0.5 on a crest), the fine dark specks and scratches (0 to 1) and
     the broad darker hollows (0 to 1); and the relief's depth in metres for GOLD_TILE and GOLD_TILT.
@@ -98,7 +106,9 @@ def gold_picture():
     The picture's light and shade are read as relief: its luminance over its own slow tone (a blur of an eighth of
     its width), smoothed to the map's texel. Nothing of the picture's colour goes into the albedo."""
     import os
-    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "generated", "king6_gold_gen.png")
+    tile = GOLD_TILE if tile is None else tile
+    tilt = GOLD_TILT if tilt is None else tilt
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "generated", name)
     img = bpy.data.images.load(path)
     img.colorspace_settings.name = "Non-Color"
     w_, h_ = img.size
@@ -114,7 +124,7 @@ def gold_picture():
         g_ = np.exp(-2.0 * (math.pi ** 2) * (sigma ** 2) * (fx ** 2 + fy ** 2))
         return np.fft.irfft2(np.fft.rfft2(a_) * g_, s=a_.shape)
 
-    d_ = lum / np.maximum(blur(lum, w_ / 8.0), 1e-3) - 1.0
+    d_ = lum / np.maximum(blur(lum, w_ / slow), 1e-3) - 1.0
     r_ = blur(d_, 9.0)
     relief = np.clip(r_ / (2.0 * np.percentile(np.abs(r_), 98)), -0.5, 0.5)
     f_ = blur(d_, 2.0) - blur(d_, 7.0)
@@ -123,8 +133,8 @@ def gold_picture():
     hollows = np.clip(-h2 / np.percentile(np.abs(h2), 98), 0.0, 1.0)
     gy_, gx_ = np.gradient(relief)
     p99 = float(np.percentile(np.hypot(gx_, gy_), 99))
-    depth = GOLD_TILT * GOLD_TILE / (w_ * p99)
-    print(f"[king6] gold sheet: {w_}x{h_}, relief slope p99 {p99:.5f} a pixel, depth {depth * 1000.0:.3f} mm for a tile of {GOLD_TILE} m")
+    depth = tilt * tile / (w_ * p99)
+    print(f"[king6] generated sheet {name}: {w_}x{h_}, relief slope p99 {p99:.5f} a pixel, depth {depth * 1000.0:.3f} mm for a tile of {tile:.4f} m")
     return relief.astype(np.float32), specks.astype(np.float32), hollows.astype(np.float32), depth
 
 
@@ -407,7 +417,30 @@ def main():
     marks = tri(g_relief)
     gold_specks = tri(g_specks)
     gold_hollows = tri(g_hollows)
-    height = (g_depth * marks - 0.0016 * dents - 0.00028 * scr).astype(np.float32)
+    # Dec 3, 12:29 PM MT (the lead, follow-up 11, item 5: the tower was from no sheet). The tower's walls take their
+    # relief, specks and hollows from the generated tower sheet (generated/king6_tower_gen.png, recipe
+    # generated/RECIPE.md), laid on from three sides as the robe's gold, in the place of the robe's sheet at 0.4 of its
+    # depth. The slow tone is taken out over a twentieth of the picture's width, so that the picture's broad lighter
+    # and darker leaves of gold do not stand on the tower as blocks.
+    t_relief, t_specks, t_hollows, t_depth = gold_picture("king6_tower_gen.png", TOWER_TILE, TOWER_TILT, slow=20.0)
+    t_w = t_relief.shape[1]
+
+    def t_ix(t_):
+        t_ = np.mod(t_ / TOWER_TILE, 2.0)
+        t_ = np.where(t_ > 1.0, 2.0 - t_, t_)
+        return np.minimum(t_w - 1, (t_ * t_w).astype(np.int32))
+
+    jx_x, jx_z, jx_f = t_ix(x), t_ix(z), t_ix(fr + 0.37)
+
+    def tri_t(field):
+        return ((w_f * field[jx_z, jx_x] + w_s * field[jx_z, jx_f] + w_u * field[jx_f, jx_x]) / w_t).astype(np.float32)
+
+    tower_px = part == PID["tower"]
+    depth_px = np.where(tower_px, t_depth, g_depth).astype(np.float32)
+    marks = np.where(tower_px, tri_t(t_relief), marks)
+    gold_specks = np.where(tower_px, tri_t(t_specks), gold_specks)
+    gold_hollows = np.where(tower_px, tri_t(t_hollows), gold_hollows)
+    height = (depth_px * marks - 0.0016 * dents - 0.00028 * scr).astype(np.float32)
     rough = (rough - 0.030 * marks + 0.050 * dents + 0.060 * scr + 0.10 * gold_specks + 0.05 * gold_hollows).astype(np.float32)
     skin = (part == PID["head"]) | (part == PID["fist"])
     height[skin] *= 0.35                                               # the face and the fists are polished smoother
@@ -493,7 +526,7 @@ def main():
     # and no dark door. Before, door and windows were dark and not metal in the albedo and read as black holes. Now
     # they are gold as the wall: a recess in the height (and so in the normal map), a little rougher, and shaded in
     # the occlusion map only. The tower's faces are small and plain on the sheet: the hammer's marks stand lower there.
-    height = np.where(tower, 0.4 * height, height)
+    # (the tower's relief is its own sheet's now, at TOWER_TILT; before: the robe's at 0.4 of its depth)
     tfront = tower & (n_fr > 0.6)
     door = tfront & (np.abs(xf) < 0.0075) & (zf > 0.899) & (zf < 0.9185)
     slits = tfront & (((np.abs(ax - 0.0235) < 0.0015) & (zf > 0.9060) & (zf < 0.9215)) | ((np.abs(ax - 0.0165) < 0.0015) & (zf > 0.9360) & (zf < 0.9475)))
@@ -542,11 +575,56 @@ def main():
         su = (s_arc + 0.0018 * H * np.sin(2.0 * math.pi * z / (0.014 * H))) / SW
         strand = 0.5 + 0.5 * np.cos(2.0 * math.pi * su)
         hang = np.clip((0.768 - zf) / 0.012, 0.0, 1.0)             # 0 on the cheeks, 1 from 0.756 H down
-        relief = dome
-        # 1.5 mm (1.3 before): the curls hardly read from the aisle. At 1.7 mm the whole's tilt p99 stood at 0.1998,
-        # over King 1's 0.1969, with 37 % of the steepest texels in the beard.
-        height = np.where(beard, 0.0015 * relief - 0.0005, height)
-        rough = np.where(beard, rough + 0.02 * (1.0 - relief), rough)
+        # Dec 3, 12:29 PM MT (the lead, follow-up 11, items 3 and 5). The curls come from the generated beard sheet
+        # (generated/king6_beard_gen.png, recipe generated/RECIPE.md): twelve curls across and down, one curl to CW
+        # across and ROWH down as measured on the sheet, mirrored at each tile's edge. The computed domes are no
+        # longer in the maps. Relief into the normal map, specks and hollows into the roughness, hollows a little
+        # into the occlusion; nothing into the albedo.
+        b_relief, b_specks, b_hollows, b_depth = gold_picture("king6_beard_gen.png", 12.0 * CW, BEARD_TILT)
+        b_w, b_h = b_relief.shape[1], b_relief.shape[0]
+
+        def b_ix(t_, n_):
+            t_ = np.mod(t_, 2.0)
+            t_ = np.where(t_ > 1.0, 2.0 - t_, t_)
+            return np.minimum(n_ - 1, (t_ * n_).astype(np.int32))
+
+        bi_u, bi_v = b_ix(s_arc / (12.0 * CW), b_w), b_ix(z / (12.0 * ROWH), b_h)
+        b_marks, b_sp, b_ho = b_relief[bi_v, bi_u], b_specks[bi_v, bi_u], b_hollows[bi_v, bi_u]
+        # The beard grows out of the cheeks in curls (the lead: no seam). Its upper edge by the distance from the
+        # middle line is read from the beard's own texels (the highest in each of 48 strips). Curl by curl, whole
+        # curls only: far under the edge every curl stands; toward the edge fewer and fewer; over the edge, on the
+        # cheek's own skin, single curls stand out of the cheek and thin out within 0.008 H.
+        # (the bake's margin fills every texel: the beard's own texels are told by their height, 0.69 to 0.81 H)
+        bsel = beard & cover & (zf > 0.69) & (zf < 0.81)
+        bax = np.abs(x[bsel])
+        edges_ = np.linspace(0.0, float(bax.max()) + 1e-6, 49)
+        which = np.clip(np.digitize(bax, edges_) - 1, 0, 47)
+        top_z = np.full(48, np.nan)
+        for k_ in range(48):
+            zz_ = z[bsel][which == k_]
+            if zz_.size:
+                top_z[k_] = float(np.percentile(zz_, 99.0))
+        ok_ = ~np.isnan(top_z)
+        mids_ = 0.5 * (edges_[:-1] + edges_[1:])
+        top_z = np.interp(mids_, mids_[ok_], top_z[ok_])
+        top_z = np.convolve(np.pad(top_z, 1, mode="edge"), np.ones(3) / 3.0, mode="valid")
+        edge_at = np.interp(np.abs(x), mids_, top_z)
+        cell_u, cell_v = np.floor(s_arc / CW).astype(np.int64), np.floor(z / ROWH).astype(np.int64)
+        d_c = ((cell_v + 0.5) * ROWH - edge_at) / H            # the curl's middle over the beard's upper edge, in H
+        p_keep = np.where(d_c > -0.003, 0.55 * (1.0 - (d_c + 0.003) / 0.011), 0.55 + 0.45 * (-0.003 - d_c) / 0.009)
+        p_keep = np.clip(p_keep, 0.0, 1.0)
+        n2_ = cell_u * 374761393 + cell_v * 668265263 + 1013904223
+        n2_ = ((n2_ ^ (n2_ >> 13)) * 1274126177) & 0xFFFFFFFF
+        keep = ((((n2_ ^ (n2_ >> 16)) & 0xFFFFFF) / float(1 << 24)) < p_keep).astype(np.float32)
+        cheek = ((part == PID["head"]) & (np.abs(xf) > 0.016) & (fr > fr_ax + 0.03) & (d_c > -0.008) & (d_c < 0.009)
+                 & (zf < 0.800))
+        print(f"[king6] beard from its sheet: beard texels {int(bsel.sum())}, curls kept on them {float(keep[bsel].mean()):.3f}; "
+              f"cheek texels with curls {int((cheek & cover & (keep > 0)).sum())} of {int((cheek & cover).sum())}; "
+              f"upper edge {float(top_z.min() / H):.4f} to {float(top_z.max() / H):.4f} H")
+        height = np.where(beard, keep * b_depth * b_marks, height)
+        height = np.where(cheek, height + keep * b_depth * b_marks, height)
+        rough = np.where(beard | cheek, rough + keep * (0.08 * b_sp + 0.04 * b_ho), rough)
+        gold_hollows = np.where(beard, 0.5 * keep * b_ho, gold_hollows)
     # the cobra: ribs across its hood
     cobra = (part == PID["uraeus"]) & (zf > 0.84)
     height = np.where(cobra, 0.0016 * np.abs(np.sin(math.pi * zf / 0.0042)), height)
@@ -585,6 +663,11 @@ def main():
     alb = np.clip(alb, 0.0, 1.0)
     rough = np.clip(rough, 0.08, 1.0)
     ao = np.clip(0.25 + 0.75 * np.power(np.clip(AO, 0.0, 1.0), 0.8), 0.0, 1.0)
+    # Dec 3, 12:29 PM MT (the lead, follow-up 11, item 3: the tower reads dark red in the hall). The fire sheets hold
+    # the fires' own shadows on the tower already; the occlusion map dimmed that light once more (mean 0.489 on the
+    # tower against 0.682 on the cap under it: its tiers and merlons shade one another under an even sky). The tower's
+    # occlusion is lifted to 0.60 + 0.40 of its bake, CHOSEN; the door's and the slits' shade stays.
+    ao = np.where(tower, 0.60 + 0.40 * ao, ao)
     ao = np.where(cover, ao * recess_ao * (1.0 - 0.40 * np.where(inlay, 0.0, gold_hollows)), 1.0)
     # the eyeballs (follow-up 10, item 2): a polished ball deep between its lids mirrored the dark hall and its
     # occlusion (0.3 there) dimmed even that. A ball of plain gold, less polished than the face (roughness 0.52) and
@@ -594,7 +677,7 @@ def main():
     ao = np.where(eye, np.maximum(ao, 0.85), ao)
     print(f"[king6] eyeballs: texels {int(eye.sum())}")
 
-    for nm_ in ("cap", "tower", "robe", "head"):
+    for nm_ in ("cap", "tower", "robe", "head", "beard"):
         sel_ = cover & (part == PID[nm_]) & ~inlay
         if sel_.any():
             print(f"[king6] MEASURED in the maps, part {nm_}: albedo mean (linear) {[round(float(v), 3) for v in alb[sel_].mean(axis=0)]}, "

@@ -89,7 +89,7 @@ SHEET = {
     # and the rope's to 0.0116, and stops there: the whole fist then stands 0.004 H over the height read on the sheet.
     # MEASURED after that build (measure_fingers.py on the front still): 0.0126 at the rod and at the rope, over the
     # sheet's 0.0117 and 0.0123 where 0.0630 stood under them (0.0112, 0.0111). 0.0645 lies between the two.
-    "fist_w": 0.0645,             # 0.0660, 0.0630 and 0.0600 before; read again on a crop at the build's own scale: the fists stand 0.058 to 0.062 high
+    "fist_w": 0.0620,             # the sheet's 0.058 to 0.062 (the lead, follow-up 11); 0.0645, 0.0660, 0.0630 and 0.0600 before; read again on a crop at the build's own scale: the fists stand 0.058 to 0.062 high
     "forearm_w": 0.0520,          # read again at the same scale: 0.047 at the cuff, 0.058 toward the elbow
     "rope_w": 0.0100,             # STATED by eye on an unmarked crop (0.0085 read as too thin beside the sheet, the lead, Dec 3)
     "eye_open_w": 0.0230,         # STATED by eye on an unmarked crop: the eye's opening from corner to corner
@@ -993,12 +993,23 @@ def build():
             return ztop_here + (zb - ztop_here) * min(t / 0.90, 1.0)
 
         ring = superellipse_ring(0, cy, 0, a, d, d, NB, exp=exp, zfn=zfn)
+        if t == 0.0:
+            # Dec 3, 12:29 PM MT (the lead: a jagged seam across both cheeks where the beard begins). The beard's top
+            # was closed by one face on its first ring, 4 mm under the skin: that face's upward normal was shared by
+            # the ring and bent the shading of the strip that comes out of the cheek. One more ring stands under
+            # it, 10 mm deeper in the head, and carries the closing face; the first ring's normal is the strip's own now.
+            inner = []
+            for q in wrap_ring(ring, 0.0):
+                pt = Vector(q)
+                dn = (Vector((0.0, head_cy, pt.z)) - pt).normalized()
+                inner.append(tuple(pt + dn * 0.010))
+            brings.append(inner)
         brings.append(wrap_ring(ring, t) if t in WRAP else ring)
     print(f"[king6] beard: {wrap_hits} ring points laid on the face")
     bv = loft(bm, brings, cap_bottom=True, cap_top=True)
     for _ in range(3):                      # the step between the rings on the face and the free rings is smoothed out
         moved = {}
-        for j in range(1, 6):
+        for j in range(2, 7):
             for i in range(NB):
                 avg = (bv[j][(i - 1) % NB].co + bv[j][(i + 1) % NB].co + bv[j - 1][i].co + bv[j + 1][i].co) / 4.0
                 moved[(j, i)] = bv[j][i].co.lerp(avg, 0.5)

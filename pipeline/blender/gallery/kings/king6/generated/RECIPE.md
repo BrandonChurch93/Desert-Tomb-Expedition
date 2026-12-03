@@ -54,13 +54,56 @@
   the occlusion). Nothing of it goes into the albedo, which holds no dust and no dirt. It is laid on the figure by
   position (three mirrored projections, tile `GOLD_TILE`), so no seam of the UV shows.
 
-## Maps made from the two pictures
+## 3. `king6_beard_gen.png`
+
+- Path: `pipeline/blender/gallery/kings/king6/generated/king6_beard_gen.png`
+- Size: `2048x2048`, RGB PNG
+- SHA-256: `36d9c25b4017cbeea9971fb2a90fc72553928576eba92d4c84e34f0561b51596`
+- Target part: `gallery.gold-kings-eight-designs` (King 6, the curls of the beard)
+- Inputs passed as references:
+  - Image 1 (`T-E`): `references/approved/Desert Tomb Expedition - SR1 Anchor Kings 5 to 8 - 2720x1530.png`
+  - Image 2 (`LOOK`): `references/approved/Desert Tomb Expedition - R2 1B - 2720x1530.png`
+- Aspect ratio asked: `1:1`
+- Takes made: `1` of `4` (`work.takesPerAsset`); take 1 is kept.
+- Prompt: `Flat orthographic PBR material sheet, square, of one continuous surface of a carved gold beard: many small tight round snail-shell curls set close together in level horizontal rows, every curl a little raised dome with a spiral groove, in aged hand-hammered gold, exactly like the curled beard of the second golden king statue from the left in image 1 (the king with the tall tower crown who holds a measuring rod and a coiled rope). Match the aged tomb gold finish and colour of image 2. The curls fill the whole square from edge to edge, about fourteen curls across and fourteen rows down, all of one size, seamless and tileable, seen straight on, lit by soft even light from the upper left so that the relief of the curls reads clearly, zero perspective, no hot specular glare, no reflections of a room. No face, no mouth, no figure, no stones, no frame, no border, no grid, no drawn lines, no text, no symbols, no watermark.`
+- Why kept: seen by its maker beside `T-E` and `LOOK`, unmarked: small round curls of gold, each a raised spiral,
+  twelve across and twelve down, of one size, in level rows; no text, no frame, no drawn line. The prompt asked for
+  about fourteen; the picture holds twelve (MEASURED by count), and the bake lays twelve to the tile. MEASURED: sRGB
+  median [141, 95, 42].
+- Used by: `bake_king6.py` (`gold_picture("king6_beard_gen.png", ...)`): the picture's brightness gives the curls'
+  relief (into the normal map), its specks and hollows the roughness, its hollows a little of the occlusion, on the
+  beard's texels and on the cheeks' texels just over the beard's edge, where single curls stand out of the cheek.
+  One curl is 0.0050 H across and 0.0056 H down (the sheet's, `curls_table.json`). Nothing of it goes into the albedo.
+
+## 4. `king6_tower_gen.png`
+
+- Path: `pipeline/blender/gallery/kings/king6/generated/king6_tower_gen.png`
+- Size: `2048x2048`, RGB PNG
+- SHA-256: `a23586d359ef3defaaa36bfc453db4118f3804ecac9202352003820daccbc02f`
+- Target part: `gallery.gold-kings-eight-designs` (King 6, the gold walls of the tower on the crown)
+- Inputs passed as references:
+  - Image 1 (`T-E`): `references/approved/Desert Tomb Expedition - SR1 Anchor Kings 5 to 8 - 2720x1530.png`
+  - Image 2 (`LOOK`): `references/approved/Desert Tomb Expedition - R2 1B - 2720x1530.png`
+- Aspect ratio asked: `1:1`
+- Takes made: `1` of `4` (`work.takesPerAsset`); take 1 is kept.
+- Prompt: `Flat orthographic PBR material sheet, square, of one continuous surface of aged beaten gold plate, exactly like the gold walls of the small tower with battlements that stands on top of the crown of the second golden king statue from the left in image 1 (the king who holds a measuring rod and a coiled rope): calm bright yellow gold sheet laid over a wall, broad flat planes with very soft shallow hammer facets, slightly worn and burnished, a few faint dents, lighter and smoother than a robe. Match the aged tomb gold finish and colour of image 2. The surface fills the whole square from edge to edge, seamless and tileable, seen straight on, lit by soft even light from the upper left so that the low relief reads, zero perspective, no hot specular glare, no reflections of a room. No bricks, no joints, no windows, no doors, no battlements, no figure, no pattern, no ornament, no stones, no frame, no border, no grid, no lines, no text, no symbols, no watermark.`
+- Why kept: seen by its maker beside `T-E` and `LOOK`, unmarked: calm beaten gold with soft creases and a few small
+  dents; no text, no frame, no drawn line. The picture shows broad lighter and darker leaves of gold, about four
+  across; the bake takes the slow tone out over a twentieth of the width, so that they do not stand on the tower as
+  blocks. MEASURED: sRGB median [171, 128, 67].
+- Used by: `bake_king6.py` (`gold_picture("king6_tower_gen.png", TOWER_TILE, TOWER_TILT, slow=20.0)`): relief into the
+  normal map on the tower's texels (in the place of the robe's sheet), specks and hollows into the roughness, hollows
+  into the occlusion. Nothing of it goes into the albedo: the tower's albedo is the figure's gold.
+
+## Maps made from the pictures
 
 - `public/assets/gallery/kings/king6/king6_albedo.png` (2048x2048): written by `bake_king6.py`; the stones' texels
   (about 31,000) take their variation from `king6_stones_gen.png`; everything else in the map is composed by code.
 - `public/assets/gallery/kings/king6/king6_normal.png` (2048x2048): written by `bake_king6.py`; the gold's hammer
-  marks come from `king6_gold_gen.png`; the dents, scratches, zigzag, beard, rope and tower courses are composed by
-  code.
+  marks come from `king6_gold_gen.png`, the tower's from `king6_tower_gen.png`, the beard's curls and the single curls
+  on the cheeks over the beard's edge from `king6_beard_gen.png`; the dents, scratches, zigzag, rope, the tower's door
+  and slits are composed by code.
 - `public/assets/gallery/kings/king6/king6_orm.png` (2048x2048): written by `bake_king6.py`; the gold's roughness
-  takes the specks and hollows of `king6_gold_gen.png`, its occlusion the hollows; all else composed by code.
+  takes the specks and hollows of `king6_gold_gen.png`, the tower's those of `king6_tower_gen.png`, the beard's those
+  of `king6_beard_gen.png`, the occlusion their hollows; all else composed by code.
 - Blender's PNG writing keeps no metadata of the sources; the untouched originals stay in this folder.
