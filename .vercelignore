@@ -1,0 +1,6 @@
+# What must not ship (kit/05-ARCHITECTURE.md, Hosting and the live address).
+# The source sounds: a deploy made from a workspace never uploads them.
+/audio/private/
+# Work folders that git ignores: frames, stills and records, and tools fetched for the build.
+/out/work/
+/.tools/
