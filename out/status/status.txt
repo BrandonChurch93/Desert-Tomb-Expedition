@@ -1,13 +1,13 @@
 Decision needed: Review stop 2, the sound test (delivered Dec 2, 2026, 11:53 PM MT): approve it, or send notes.
 The build keeps running while this waits: the work on the look goes on, and only further paid sound waits for the answer.
 
-Status (Dec 3, 2026, 1:24 AM MT): Phase 3 (The look sample), in progress
+Status (Dec 3, 2026, 1:37 AM MT): Phase 3 (The look sample), in progress
 What landed:
-- MEASURED (seen in the attached picture): the gallery's first bay now stands inside the world, at the look pick's camera. Work in progress, not judged.
-- Only the left front bay and the stone floor in front are new work; the other columns, kings and the ceiling are staging in code.
-- It is far from the look pick: the king has no readable face or hands, its patterns are coarse, and the wall has no painting.
-- Cost so far, STATED by its builder: about 48 minutes of work on this bay, and 74 seconds to draw this picture.
-Attached: Desert Tomb Expedition - Work in Progress 02 - Gallery First Bay in the World - 2720x1530.png (the world's own picture from the look pick's camera: work in progress, not judged); Desert Tomb Expedition - Look Pick - 2720x1530.png (your look pick, unchanged, to set beside it); Desert Tomb Expedition - Work in Progress 01 - Gallery First Bay Blender Render - 2720x1530.png (the newest Blender render of the same bay alone: work in progress); Desert Tomb Expedition - Preview 02 - Blockout Walk - 1280x720.mp4 (the newest finished preview video, of Phase 2, unchanged)
+- Decided: the last two parts listed as built, the falling sand streams and the floating words, are stand-ins too. No part counts as built yet.
+- MEASURED in the code: the floating words are not sharp at film size and use each machine's own font. Both mends are in the queue.
+- The check that guards the word built was read against the manager's rule: six gaps found, none passes anything wrongly today. They are closed next.
+- No new picture since the last status: the first bay's king is being reworked, face and hands first. The same pictures are attached again.
+Attached: Desert Tomb Expedition - Work in Progress 02 - Gallery First Bay in the World - 2720x1530.png (the world's own picture from the look pick's camera: work in progress, not judged; unchanged since the last status); Desert Tomb Expedition - Look Pick - 2720x1530.png (your look pick, unchanged, to set beside it); Desert Tomb Expedition - Work in Progress 01 - Gallery First Bay Blender Render - 2720x1530.png (the Blender render of the same bay alone: work in progress; unchanged since the last status); Desert Tomb Expedition - Preview 02 - Blockout Walk - 1280x720.mp4 (the newest finished preview video, of Phase 2, unchanged)
 
 Phases remaining:
 - Phase 3 (The look sample), in progress: The gallery of kings (`gallery`) finished, with the method tests; the parts of `burial`, `keyroom`, `bridge` and `pillars` that the frames of Review stop 1 have in sight; the scorpion, made for the creature motion test and in sight where it rests; the hands and the tools the human-motion clip shows | You receive: Review stop 1: the look-sample unit as two stills (one beside his look pick, one beside its scene picture), a clip of it, the human-motion test clip
@@ -17,11 +17,11 @@ Phases remaining:
 - Phase 7 (Quality finish and delivery): The last judged round on the frozen build, the final render, the review page, the checks | You receive: The two final cuts, the review page, the portfolio files, the live address
 
 Open items:
-- Missing in the first bay: the king's face, hands and inlay, the column's painted bands as planned, the wall painting, and one ceiling panel.
-- Missing around it (STATED by its builder): the other seven bays, the ceiling beams and five lit torches are still staging in code.
-- Next: the king's face and hands as modelled shapes; UNKNOWN whether modelling by script makes a face that holds. If not, the manager rules.
-- The parts list still calls parts built that are stand-ins; its correction is not finished. Review stop 1 is not reached.
+- The first bay is far from the look pick: no readable face or hands, plain column, no wall painting, one ceiling panel missing.
+- UNKNOWN whether modelling by script makes a king's face that holds beside its picture. If not, the manager rules.
+- The corrected parts list is not merged yet; the lead reads every change before it is taken.
+- Review stop 1 is not reached, and the quality clock is not started: both wait until the gallery has no stand-in left.
 Score: none yet. No unit has been judged, so there is no lowest unit. The aim is 9, the minimum 7.
-Quality hours: 0.00 used of 36, 36.00 left. The clock is not started: it starts when the first unit has no stand-in left in it. Half is held back for the finished film: until the build team has finished, 18.00 hours may be used, and 18.00 of those are left. (last tick Dec 3, 2026, 1:23 AM MT)
-ElevenLabs credits: 2,072 spent of the first cap of 3,000; 600 of the cap are kept for your notes. MEASURED from the ledger at 1:24 AM MT: no paid call since Dec 2, 2026, 10:47 PM MT.
-Links: https://github.com/BrandonChurch93/Desert-Tomb-Expedition, branch main, commit dbfeae4; the working copy, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q ; the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ
+Quality hours: 0.00 used of 36, 36.00 left. The clock is not started: it starts when the first unit has no stand-in left in it. Half is held back for the finished film: until the build team has finished, 18.00 hours may be used, and 18.00 of those are left. (last tick Dec 3, 2026, 1:36 AM MT)
+ElevenLabs credits: 2,072 spent of the first cap of 3,000; 600 of the cap are kept for your notes. MEASURED from the ledger at 1:37 AM MT: no paid call since Dec 2, 2026, 10:47 PM MT.
+Links: https://github.com/BrandonChurch93/Desert-Tomb-Expedition, branch main, commit d33a8fd; the working copy, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q ; the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ
