@@ -27,10 +27,13 @@ Two surface sheets were generated with the workspace's own picture generator (`g
 | `pipeline/blender/gallery/kings/king3/generated/king3_lattice_robe_field_512.png` | map made from the robe picture by `make_gen_maps.py`: the stone of the fields, sRGB | 512x512 | 516085 | `e8e598b1fb9573b95c615cc1df28f63e43dd681a29cdab46fab205b2534abbf3` |
 | `pipeline/blender/gallery/kings/king3/generated/king3_lattice_robe_relief_512.png` | map made from the robe picture by `make_gen_maps.py`: the relief of the fields, grey | 512x512 | 178937 | `3ebd558b0420a6954d922551a094b0b9bb116284fabd03a22ae3301fd756485d` |
 | `pipeline/blender/gallery/kings/king3/generated/king3_gold_wear_relief_512.png` | map made from the gold picture by `make_gen_maps.py`: facets (R) and scratches (G) | 512x512 | 359008 | `f06739ea639eb32be3e900942769f01bc36c147e177b732c6efd00bdc670820c` |
+| `pipeline/blender/gallery/kings/king3/generated/king3_lattice_robe_gen_t3.png` | generated picture (round 15): the lattice robe's bands of three twisted cords; take 3 of 4 of the robe's sheet, used for the cords beside take 2 for the fields; part `gallery.gold-kings-eight-designs`, King 3 | 2048x2048 | 8597446 | `c7fa3e9215dd76e775c131bd4e4a908ef83ef37ca0807dfe7d8a29fc924a1bd7` |
+| `pipeline/blender/gallery/kings/king3/generated/king3_lattice_robe_bands_1024.png` | map made from the picture of take 3 by `make_gen_maps.py`: the cords' shade (R) and relief (G) | 1024x1024 | 1674197 | `fa33681e335bc94d5ac4ba1879d1477660cf08f61735cf666e55e75fa8651899` |
 
 The three final maps (`maps/king3_albedo.png`, `king3_normal.png`, `king3_orm.png`) are made by `finish_king3.py` from the mesh and from
 the three maps above; their rows below hold their bytes and sha256 as `manifest.json` gives them. What of the surface is still by script
-alone: the cords and studs of the lattice (their places and widths are measured on `T-D`; the generated cords are narrower), the gold's
+alone: the places and widths of the lattice's bands, its studs and settings (measured on `T-D`; since round 15 the cords' twist and
+furrows are take 3's), the gold's
 albedo, the mark on the cheek, the face's furrows, the eyes' rims and iris line, the dust in the roughness.
 
 ## Built assets (rows for `ASSETS.md`, "Built assets")
@@ -110,6 +113,34 @@ albedo, the mark on the cheek, the face's furrows, the eyes' rims and iris line,
   scratches (relief and roughness only; depth 0.0012, after 0.0040 read as crumpled foil in the maps still).
 - The footing on the hall's shaped plinth: `plinth_gaps.json` (`measure_plinth_gaps.py`).
 - `finish_king3.py` needs 3.8 GB and is run alone.
+
+## Round 15 (the lead's mail of Dec 3, 2026, 12:34 MST), in work
+
+- Merged: `origin/main` at `91e2206` (the fourth landing, with the broken plinth of `9e88367`) as `166db70`; King 3's asset conflicts kept as this branch's; the stills of this round stand on it.
+- The hands (point 2), `build_king3.py`, `grip()`: the shaft's line is laid in the hand first, where a first segment at 65 degrees
+  meets it at 0.6 of its length; the middle finger is then closed joint by joint until each segment's bone lies R from the shaft's
+  line (R: the shaft's radius and half of the finger's half thickness, a closed fist's pressed flesh), and the other three fingers
+  take its angles, so the four lie one beside the other; the thumb steps back where it meets the shaft. MEASURED, model metres
+  before the figure's scale: spear hand R 0.0341, joints 45.2 / 59.2 / 48.2 degrees, the middle finger's three segments 0.0342,
+  0.0341, 0.0341 from the line (before: 0.0224, 0.0254, 0.0110, inside the shaft's flesh at the tip and open at the root); mace hand R
+  0.0300, joints 43.8 / 69.8 / 43.0, segments 0.0301, 0.0301, 0.0300 (before 0.0235, 0.0243, 0.0038). `KING3_GRIP_WRAP=0` closes
+  them the old way. Set by hand, not measured on the sheet: the 65 degrees, the 0.6, the pressed half (`KING3_GRIP_PRESS`).
+- The lids (point 3): the upper lid is drawn down over the ball before the rolls are raised (`LID_CLOSE`); MEASURED on the mesh by
+  rays: the opening 1.7 r broad and 0.875 r high before, 0.55 r high after (height over breadth 0.51 -> 0.32). The sheet's is not
+  measured by code.
+- The arms and shoulders (point 3): from the neck down the generated gold's facets stand 1.8 times as deep (0.0022 m to 1.0) and a
+  coarser set of facets, 9 cm apart and 2 mm deep, breaks the round forms into beaten planes (`finish_king3.py`, `KING3_BODY_HAMMER`,
+  `KING3_BODY_FACET`); normal and roughness only. The mesh's own form of the arms and shoulders is not changed.
+- The cords (point 4): see "Generated pictures", sheet 3 (`generated/RECIPE.md`, 3). In use: the cords' twist and furrows from take 3 (albedo shade and height on the
+  robe's bands only); the bands' place and width, the studs and the settings are by script still. Takes: robe 3 of 4, gold 1 of 4.
+- The gold's albedo stays the script's: `kit/04-LOOK.md` keeps the gold's marks in the normal and the roughness only, and the kit
+  holds over the mail. The brow's furrows and the cheek's mark are by script still.
+- The hall's cobweb across his face (point 5): `cobweb_place.json` (`measure_cobweb.py`).
+- The lean: `solve_lean.py` on this round's hands found the offset [0, 0.0821, -0.2680]; the ruled `KING3_LEAN_CONTACT`
+  ([0, 0.0821, -0.2678]) is kept in `lean_contact.json`, in `king3.ts` and in the layout (0.2 mm apart).
+- Still open by measure: the ring and little fingers' tips lie 0.043 to 0.064 model m from the shafts' lines (R 0.030 to 0.034),
+  so they do not lie on the shafts yet; the sheet's lid opening is not measured by code.
+- The footing (points 1 and 6): `footing.json` (the soles' plane and the butt's point, model and world), `plinth_gaps.json`.
 
 ## Credits (row for `CREDITS.md`)
 

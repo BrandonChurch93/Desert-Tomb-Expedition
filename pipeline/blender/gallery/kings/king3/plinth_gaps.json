@@ -5,17 +5,17 @@
     -3.15,
     -82.4
   ],
-  "stone_triangles": 99,
+  "stone_triangles": 962,
   "stone_bounds": [
     [
-      -4.25,
+      -4.2666,
       -3.5,
-      -83.1253
+      -83.0734
     ],
     [
-      -1.8503,
-      -2.6121,
-      -81.8
+      -1.9076,
+      -2.608,
+      -81.699
     ]
   ],
   "king_place": {
@@ -33,12 +33,12 @@
   },
   "parts": {
     "sole, his right (on the pillar's side, +z)": {
-      "vertices": 134,
-      "with_stone_under": 134,
+      "vertices": 159,
+      "with_stone_under": 158,
       "gap_min_m": -0.001,
-      "gap_median_m": 0.0094,
-      "gap_max_m": 0.0166,
-      "inside_stone_deepest_m": 0.0942,
+      "gap_median_m": 0.0097,
+      "gap_max_m": 0.0153,
+      "inside_stone_deepest_m": 0.001,
       "lowest_point_world": [
         -3.6603,
         -2.801,
@@ -46,11 +46,11 @@
       ]
     },
     "sole, his left (away from the pillar, -z)": {
-      "vertices": 104,
-      "with_stone_under": 104,
-      "gap_min_m": 0.0021,
-      "gap_median_m": 0.0122,
-      "gap_max_m": 0.0167,
+      "vertices": 116,
+      "with_stone_under": 116,
+      "gap_min_m": 0.0013,
+      "gap_median_m": 0.0112,
+      "gap_max_m": 0.016,
       "inside_stone_deepest_m": 0.0,
       "lowest_point_world": [
         -3.6029,
@@ -61,29 +61,29 @@
     "spear's butt, its lowest 12 mm": {
       "vertices": 32,
       "with_stone_under": 32,
-      "gap_min_m": 0.0054,
-      "gap_median_m": 0.0071,
-      "gap_max_m": 0.0088,
-      "inside_stone_deepest_m": 0.0942,
+      "gap_min_m": 0.0051,
+      "gap_median_m": 0.0068,
+      "gap_max_m": 0.0085,
+      "inside_stone_deepest_m": 0.0,
       "lowest_point_world": [
-        -3.3863,
+        -3.3864,
         -2.7476,
         -82.5563
       ]
     }
   },
   "king_vertices_inside_stone": {
-    "deeper_than_0.5mm": 33,
-    "deeper_than_5mm": 32,
-    "deepest_m": 0.0942
+    "deeper_than_0.5mm": 1,
+    "deeper_than_5mm": 0,
+    "deepest_m": 0.001
   },
   "butt_point": {
     "world": [
-      -3.3877,
+      -3.3878,
       -2.7464,
       -82.566
     ],
-    "gap_m": 0.0067
+    "gap_m": 0.0064
   },
   "soles_plane_world": {
     "point": [

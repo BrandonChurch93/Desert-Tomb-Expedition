@@ -55,5 +55,28 @@
    512,
    512
   ]
- }
+ },
+ "king3_lattice_robe_gen_t3.png": {
+  "bytes": 8597446,
+  "sha256": "c7fa3e9215dd76e775c131bd4e4a908ef83ef37ca0807dfe7d8a29fc924a1bd7",
+  "size": [
+   2048,
+   2048
+  ]
+ },
+ "bands_median_luminance": 0.4517,
+ "bands_share_of_picture": 0.2063,
+ "king3_lattice_robe_bands_1024.png": {
+  "bytes": 1674197,
+  "sha256": "fa33681e335bc94d5ac4ba1879d1477660cf08f61735cf666e55e75fa8651899",
+  "size": [
+   1024,
+   1024
+  ]
+ },
+ "bands_relief_range": [
+  -0.1122,
+  0.0981,
+  0.4894
+ ]
 }

@@ -56,47 +56,47 @@
  },
  "maps_still": {
   "patch_px": [
-   1264,
-   1341,
+   1262,
+   1339,
    874,
-   1139
+   1140
   ],
-  "H_px": 1324.0,
+  "H_px": 1325.0,
   "share": {
-   "turquoise": 0.469,
-   "red": 0.059,
-   "gold_and_dark": 0.473
+   "turquoise": 0.473,
+   "red": 0.049,
+   "gold_and_dark": 0.478
   },
-  "cord_w_all(gold and red), share_of_pitch": 0.315,
-  "cord_w_all_H": 0.0077,
-  "red_as_cord_w_H(if the red ran along the cords)": 0.0007,
+  "cord_w_all(gold and red), share_of_pitch": 0.312,
+  "cord_w_all_H": 0.0076,
+  "red_as_cord_w_H(if the red ran along the cords)": 0.0006,
   "level_run_median_H": {
-   "turquoise": 0.0098,
-   "red": 0.003,
-   "gold_and_dark": 0.0076
+   "turquoise": 0.0106,
+   "red": 0.0023,
+   "gold_and_dark": 0.0075
   },
   "median_srgb": {
    "turquoise": [
     63,
     104,
-    103
+    104
    ],
    "red": [
-    110,
-    44,
-    42
+    111,
+    47,
+    44
    ],
    "gold_and_dark": [
-    137,
-    112,
-    90
+    150,
+    134,
+    115
    ]
   },
   "gold_split": {
-   "bright(max > 0.62)": 0.174,
-   "mid": 0.21,
-   "dark(max <= 0.38)": 0.088
+   "bright(max > 0.62)": 0.213,
+   "mid": 0.23,
+   "dark(max <= 0.38)": 0.035
   },
-  "file": "maps_r14.png"
+  "file": "maps_r15b.png"
  }
 }

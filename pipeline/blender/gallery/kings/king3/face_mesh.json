@@ -14,56 +14,56 @@
  "mesh": {
   "profile_turning_points(z, y, kind) from the chin up": [
    [
-    0.736,
-    -0.0988,
+    0.7355,
+    -0.0986,
     "fore"
    ],
    [
     0.7405,
-    -0.0974,
+    -0.0972,
     "back"
    ],
    [
     0.7485,
-    -0.1031,
+    -0.103,
     "fore"
    ],
    [
     0.7525,
-    -0.0998,
+    -0.1003,
     "back"
    ],
    [
     0.7575,
-    -0.1038,
+    -0.1037,
     "fore"
    ],
    [
-    0.766,
-    -0.1013,
+    0.7655,
+    -0.1012,
     "back"
    ]
   ],
   "nose_tip_y": 0.776,
   "nose_tip_out(before the eyes' balls' front)": null,
-  "nose_bottom_y": 0.766,
+  "nose_bottom_y": 0.7655,
   "mouth_y": 0.7525,
-  "brow_ridge_y(middle line)": 0.809,
-  "nose_to_mouth": 0.0135,
+  "brow_ridge_y(middle line)": 0.8085,
+  "nose_to_mouth": 0.013,
   "lower_lip_y": 0.7485,
-  "chin_boss_y": 0.736,
-  "eye_w(viewer_left)": 0.019,
-  "eye_h(viewer_left)": 0.009,
-  "eye_middle_x(viewer_left)": -0.0237,
-  "eye_y(viewer_left)": 0.797,
-  "eye_w(viewer_right)": 0.019,
-  "eye_h(viewer_right)": 0.009,
-  "eye_middle_x(viewer_right)": 0.0238,
-  "eye_y(viewer_right)": 0.797,
-  "eyes_apart(middle to middle)": 0.0475,
-  "nose_w(wings)": 0.0085,
+  "chin_boss_y": 0.7355,
+  "eye_w(viewer_left)": 0.0185,
+  "eye_h(viewer_left)": 0.0065,
+  "eye_middle_x(viewer_left)": -0.024,
+  "eye_y(viewer_left)": 0.7958,
+  "eye_w(viewer_right)": 0.0185,
+  "eye_h(viewer_right)": 0.0065,
+  "eye_middle_x(viewer_right)": 0.024,
+  "eye_y(viewer_right)": 0.7958,
+  "eyes_apart(middle to middle)": 0.048,
+  "nose_w(wings)": 0.0075,
   "nose_out(tip before the cheeks beside it)": 0.0105,
-  "mouth_w(crease)": 0.0315,
+  "mouth_w(crease)": 0.0295,
   "mouth_corner_drop(corner's row less the middle's)": -0.001,
   "face_w(under the eyes, 0.790 H)": 0.0915,
   "face_w(at the nose's lower edge, 0.768 H)": 0.0985,
