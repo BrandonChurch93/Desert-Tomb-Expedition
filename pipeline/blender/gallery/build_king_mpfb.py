@@ -511,13 +511,12 @@ def build_king_left1_mpfb(area, col_low, col_high):
             r2 = dy * dy + dz * dz
             if r2 < 1.6:
                 fall = math.exp(-1.8 * r2)
-                # Gently recess the central eye socket slightly inward so the open eyeball sits softly inside the lids
-                v.co.x -= 0.0050 * hs_eye * fall
-                # Gently open upper lid upward and lower lid slightly downward
+                # Gently seat the eye socket so sculpted upper/lower lids close smoothly over the flattened eyeball
+                v.co.x -= 0.0040 * hs_eye * fall
                 if dz > 0.05:
-                    v.co.z += 0.0045 * hs_eye * math.exp(-1.2 * dy * dy) * math.exp(-1.8 * (dz - 0.45) ** 2)
+                    v.co.z += 0.0018 * hs_eye * math.exp(-1.2 * dy * dy) * math.exp(-1.8 * (dz - 0.45) ** 2)
                 elif dz < -0.05:
-                    v.co.z -= 0.0024 * hs_eye * math.exp(-1.2 * dy * dy) * math.exp(-1.8 * (dz + 0.45) ** 2)
+                    v.co.z -= 0.0010 * hs_eye * math.exp(-1.2 * dy * dy) * math.exp(-1.8 * (dz + 0.45) ** 2)
     bm_human.normal_update()
 
     # Measure neck/chest/shoulder/waist bounds for collar & chevron sheath
@@ -532,15 +531,15 @@ def build_king_left1_mpfb(area, col_low, col_high):
     fist_r = 0.5 * (lm_k["hand_r_tail"] + lm_k["middle_01_r_head"]) + Vector((0.022, 0.0, -0.012))
 
     def build_regalia_into(bm, high_detail=False):
-        # A. Open almond statue eyes with smooth eyeball, crisp raised upper/lower lid rim & engraved iris (Follow-Up 12 #1)
+        # A. Calm cast-gold statue eyes: sculpted upper & lower lids closing smoothly over a shallow eyeball (Follow-Up 17 #2a)
         hs = head_ry / 0.145
         for s in (-1, 1):
             ey_c = head_cy + s * eye_y_off
-            # 1. Smooth convex golden eyeball seated gently inside the open almond aperture, looking straight ahead (+X)
-            eb_x = eye_x - 0.0102 * hs
-            eb_rx = 0.022 * hs
-            eb_ry = 0.026 * hs
-            eb_rz = 0.020 * hs
+            # 1. Shallow, deeply seated eyeball (flattened in X so NO round ball ever bulges out!)
+            eb_x = eye_x - 0.0155 * hs
+            eb_rx = 0.0140 * hs
+            eb_ry = 0.0225 * hs
+            eb_rz = 0.0150 * hs
             _append_ellipsoid(
                 bm,
                 (eb_x, ey_c, eye_z),
@@ -549,12 +548,12 @@ def build_king_left1_mpfb(area, col_low, col_high):
                 v_segs=14 if high_detail else 10,
                 mat_idx=0,
             )
-            # 2. Subtle sculpted iris ring on front of eyeball (soft cast-gold relief, facing straight ahead +X)
+            # 2. Delicate engraved iris ring on the shallow eyeball (facing straight ahead +X)
             n_ir = 24 if high_detail else 16
-            ir_r = 0.0082 * hs
-            ir_t = 0.0007 * hs
+            ir_r = 0.0060 * hs
+            ir_t = 0.00055 * hs
             ir_rings = []
-            for p_rad, p_dx in ((ir_r - ir_t, 0.0), (ir_r, 0.0006 * hs), (ir_r + ir_t, 0.0), (ir_r, -0.0004 * hs)):
+            for p_rad, p_dx in ((ir_r - ir_t, 0.0), (ir_r, 0.00035 * hs), (ir_r + ir_t, 0.0), (ir_r, -0.00025 * hs)):
                 ring = []
                 for k in range(n_ir):
                     a = 2.0 * math.pi * k / n_ir
@@ -571,65 +570,58 @@ def build_king_left1_mpfb(area, col_low, col_high):
                     kn = (k + 1) % n_ir
                     bm.faces.new((r0[k], r0[kn], r1[kn], r1[k])).material_index = 0
 
-            # 3. Soft almond eyelid margin with a fine drawn line (flush with MPFB lids — matches T-D, no heavy rim)
-            n_al = 32 if high_detail else 24
-            al_w = 0.028 * hs   # half-width of almond eye opening
-            al_hu = 0.0102 * hs # calm upper lid arch height
-            al_hl = 0.0072 * hs # calm lower lid curve depth
-            al_pts = []
-            al_rad = []
-            for k in range(n_al):
-                u = k / n_al
-                if u <= 0.5:
-                    t = u * 2.0
-                    loc_y = (-1.0 + 2.0 * t) * al_w * s
-                    arch = math.sin(math.pi * t) ** 0.85
-                    loc_z = al_hu * arch + 0.0010 * hs * (t - 0.5)
-                    r_tube = (0.00062 + 0.00028 * arch) * hs
-                else:
-                    t = (1.0 - u) * 2.0
-                    loc_y = (-1.0 + 2.0 * t) * al_w * s
-                    arch = math.sin(math.pi * t) ** 0.90
-                    loc_z = -al_hl * arch + 0.0012 * hs * (t - 0.5)
-                    r_tube = (0.00058 + 0.00024 * arch) * hs
-                py = ey_c + loc_y
-                pz = eye_z + loc_z
-                curve_back = 0.015 * hs * ((loc_y / al_w) ** 2)
-                px = eb_x + eb_rx * 0.84 - curve_back + 0.0004 * hs
-                al_pts.append(Vector((px, py, pz)))
-                al_rad.append(r_tube)
+            # 3. Sculpted upper & lower cast-gold eyelid hoods closing smoothly OVER the eyeball (matches T-D calm hooded gaze!)
+            n_lid = 22 if high_detail else 16
+            n_rows = 6 if high_detail else 5
+            al_w = 0.0255 * hs   # calm almond half-width
+            al_hu = 0.0066 * hs  # calm upper lid opening (hooded over upper 45% of ball)
+            al_hl = 0.0044 * hs  # calm lower lid opening (cradling lower 35% of ball)
+            for is_upper in (True, False):
+                lid_grid = []
+                for ir in range(n_rows + 1):
+                    # f_r = 0 at lid margin (meeting eyeball), 1 at outer orbital fold blending into brow/cheek
+                    f_r = ir / n_rows
+                    row = []
+                    for k in range(n_lid + 1):
+                        t = k / n_lid  # 0 = inner canthus, 1 = outer canthus
+                        loc_y = (-1.0 + 2.0 * t) * al_w * s
+                        arch = math.sin(math.pi * t) ** 0.85
+                        # Inner/outer corners taper smoothly together
+                        if is_upper:
+                            z_margin = al_hu * arch + 0.0008 * hs * (t - 0.5)
+                            z_fold = (0.0155 * arch + 0.0032 * (1.0 - arch)) * hs + 0.0012 * hs * (t - 0.5)
+                            loc_z = z_margin + (z_fold - z_margin) * (f_r ** 0.85)
+                        else:
+                            z_margin = -al_hl * arch + 0.0008 * hs * (t - 0.5)
+                            z_fold = -(0.0115 * arch + 0.0024 * (1.0 - arch)) * hs + 0.0006 * hs * (t - 0.5)
+                            loc_z = z_margin + (z_fold - z_margin) * (f_r ** 0.88)
+                        py = ey_c + loc_y
+                        pz = eye_z + loc_z
+                        # Conform smoothly over the eyeball surface + gentle lid thickness that tapers into the socket at f_r=1
+                        u_e = min(0.96, ((py - ey_c) / (eb_ry * 1.08)) ** 2 + ((pz - eye_z) / (eb_rz * 1.12)) ** 2)
+                        x_ball = eb_x + eb_rx * math.sqrt(max(0.04, 1.0 - u_e))
+                        # Soft lid lip thickness at margin (0.0020*hs), gently full across hood (f_r~0.35), blending back into socket at f_r=1
+                        lid_thick = (0.0020 * (1.0 - 0.85 * f_r) + 0.0014 * math.sin(math.pi * f_r)) * hs * (0.25 + 0.75 * arch)
+                        x_recess = -0.0035 * hs * (f_r ** 1.6)
+                        px = x_ball + lid_thick + x_recess
+                        row.append(Vector((px, py, pz)))
+                    lid_grid.append(row)
+                v_lid = [[bm.verts.new(p) for p in r] for r in lid_grid]
+                for ir in range(n_rows):
+                    r0, r1 = v_lid[ir], v_lid[ir + 1]
+                    for k in range(n_lid):
+                        if (is_upper and s == 1) or (not is_upper and s == -1):
+                            bm.faces.new((r0[k], r0[k + 1], r1[k + 1], r1[k])).material_index = 0
+                        else:
+                            bm.faces.new((r0[k + 1], r0[k], r1[k], r1[k + 1])).material_index = 0
 
-            n_sec = 8
-            rim_rings = []
-            for k in range(n_al):
-                p_prev = al_pts[(k - 1) % n_al]
-                p_curr = al_pts[k]
-                p_next = al_pts[(k + 1) % n_al]
-                tang = (p_next - p_prev).normalized()
-                rad_out = Vector((0.72, (p_curr.y - ey_c) * 10.0, (p_curr.z - eye_z) * 14.0)).normalized()
-                b1 = tang.cross(rad_out)
-                if b1.length < 1e-4:
-                    b1 = Vector((1.0, 0.0, 0.0))
-                else:
-                    b1.normalize()
-                b2 = tang.cross(b1).normalized()
-                rt = al_rad[k]
-                ring = []
-                for j in range(n_sec):
-                    ang = 2.0 * math.pi * j / n_sec
-                    ring.append(p_curr + b1 * (rt * 1.15 * math.cos(ang)) + b2 * (rt * 0.65 * math.sin(ang)))
-                rim_rings.append(ring)
-            v_rim = [[bm.verts.new(p) for p in r] for r in rim_rings]
-            for k in range(n_al):
-                r0, r1 = v_rim[k], v_rim[(k + 1) % n_al]
-                for j in range(n_sec):
-                    jn = (j + 1) % n_sec
-                    bm.faces.new((r0[j], r0[jn], r1[jn], r1[j])).material_index = 0
-
-            # Subtle tapered Egyptian cosmetic outer tail extending 9 mm past outer corner
-            outer_p = al_pts[n_al // 2]
-            tail_end = outer_p + Vector((-0.0055 * hs, s * 0.009 * hs, 0.0014 * hs))
-            _append_cylinder(bm, outer_p, tail_end, 0.0018 * hs, 0.0006 * hs, segs=8, mat_idx=0, cap=True)
+            # Subtle tapered Egyptian cosmetic outer tail extending 8 mm past outer corner
+            outer_y = ey_c + al_w * s
+            outer_z = eye_z + 0.0004 * hs
+            outer_x = eb_x + eb_rx * 0.28 + 0.0008 * hs
+            outer_p = Vector((outer_x, outer_y, outer_z))
+            tail_end = outer_p + Vector((-0.0045 * hs, s * 0.008 * hs, 0.0012 * hs))
+            _append_cylinder(bm, outer_p, tail_end, 0.0011 * hs, 0.0004 * hs, segs=8, mat_idx=0, cap=True)
 
         # B. Narrow turquoise bead band between TWO thin raised gold rims (~0.015 H total = ~10% of crown_h, matches T-D!)
         #    Tight to the head at the brow (zero overhang, matching T-D crown_w_brow = head_w)
