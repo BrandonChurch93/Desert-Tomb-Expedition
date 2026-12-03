@@ -381,3 +381,48 @@ between the marks the gold keeps a roughness near 0.2 and metal 1.
     counted. Left 2, the one shaft with no king before it: 1 / 3 / 2 patches (0.003 / 0.044 / 0.013), hard 0 / 1 / 0.
 - Not reached: the chipped places read as small dark dots, not as `LOOK`'s broken places with stone showing; the
   long crack is black and wider than `LOOK`'s; the plinths' faces stay under `LOOK`'s; the far floor stays dark.
+
+## Follow-up 9: the bake by regions, the bands, the floor's sides, grey plinths, King 3's seats, every king in the bake
+
+- Merged: `origin/main` at `d39472b` (`f1edcea`), at `66e6423` (`4cedb8f`: record files only) and, after the bake and
+  before the stills, at `531611c` (`c522662`), which holds the fourth landing (`91e2206`: the audit's light in
+  `config/look.json` and `src/world/gallery/lighting.ts`, the kings' newest files, the hall as of `9e88367`). The hall's
+  files of this branch stand over the landing's older copies; the merge changed no file in this branch's three folders.
+  The stills stand on `531611c`. The "before" still is the take `0eeed2d` drawn again under that same light.
+- What in the bake carries each region: `carries_table.md` (trial bakes, six torches, sheet values at points).
+  Taken from it: the stone bounces 3.0 times its painted albedo (1.6 before), 8 bounces (4 before); 72 samples (96
+  before). The emitter's parts, watts, reach and clamp are unchanged. Against what that raises: the beams' undersides'
+  albedo at 0.62 of what it was; the wall's upper field at 0.78, darker upward, its gold leaf at a third of the metal.
+- The frieze: its gold at 0.62 of leaf colour (0.50 before, which overshot; full until follow-up 8), its red and green
+  duller.
+- The pillars' bands (`measure_bands.py`, `bands_table.md`): gold between the colours (the chevrons' gaps 0.082 m, the
+  bell's 0.062 m, the top bars at half their pitch, lines of 0.032 m), the bell's pigment deep again (it was made
+  2.1 times paler in follow-up 7 for a luminance point; that read bright and flat), more places flaked to the gold,
+  less red in the bell. A first trial with duller, chalkier pigment read pastel beside `LOOK` and was dropped.
+- The floor: the slabs 7 percent deeper from 1.4 m out to the plinths; a drift of sand in the floor's map at each
+  plinth's aisle face, 0.35 to 0.75 m into the aisle. By `measure_regions.py` the aisle's sides stand to its middle as
+  0.86 in `LOOK` and 0.90 at `0eeed2d`: by that measure `LOOK`'s floor falls little to the sides within the aisle.
+- The plinths: neutral grey stone (base 0.705, 0.70, 0.685), a grain of the map's own pixel (2.8 mm) in tone and
+  height. The broken plinth: every block's face is a grid of 5 by 5 with its inner points knocked in and out by up to
+  45 mm (3 by 3 and 30 mm before), the rubble 3 by 3; the break faces take the fresh stone at the map's full scale
+  (353 px to the metre; packed side by side they had 0.20 to 0.60 of it).
+- King 3's soles (`king3_contact.md`, `king3_soles.json`): his soles are not flat: their vertices stand up to 15 mm
+  over the plane fitted through them, so no flat stone holds them all within 7 mm. Under each sole the stone is now
+  cut to it: a low pad of the block's own top, 3 mm under each sole vertex, straight under it. The tipped block runs
+  0.05 m past the line where it met the flat top, so the vertex that lay 1.0 mm inside the stone is over it.
+  The gaps are so by construction; the king is not moved.
+- The bake script takes any king (`ARCH_KINGS`; `EMITTER.md`, "Every king"). Tried with King 3 at `125aa08` and one
+  torch at low settings; no full bake with other kings has been run.
+- MEASURED at `gallery.look` on `main` `531611c` (the audit's light), my regions (`measure_regions.py`, `regions_table.md`),
+  median of the still over `LOOK`'s, before (`0eeed2d` drawn again under the same light) then now:
+  soffits among the fires 0.48, 0.31; past the fires 0.96, 1.06; frieze 0.40, 0.54 (p95 0.31, 0.44); upper walls 0.54, 0.29
+  (p95 4.28, 1.56); columns' sides to the camera, away from the flame 0.26, 0.28; columns' sides to the aisle 1.35, 1.37;
+  floor past the fires 0.25, 0.26; floor's aisle sides 0.80, 0.81, its middle 0.79, 0.80; plinths' faces 0.56, 0.72
+  (saturation 0.88, 0.79 against `LOOK`'s 0.65), their tops 0.55, 0.53; the right wall's fixed point 0.27, 0.44.
+- Not reached: under the audit's light the soffits among the fires went further under `LOOK` (their albedo was cut to
+  0.62 while the older, stronger light was on `main`); the columns' sides away from the flame and the far floor rose by
+  a tenth or less in the still though their sheets rose 1.49 and 1.69 times: the shaft is metal and shows the room's
+  capture, and the far floor's light is the reach's; the capitals still read brighter and more saturated than `LOOK`'s;
+  `measure_bands.py` finds 7 and 18 band rows in the new still against `LOOK`'s 33 and 133, so its numbers do not stand;
+  the frieze and the blue field at the near bays still stand out; the broken plinth's break faces read warm and mottled
+  under the fire, with dark speckle on one block's edge; no full bake with a king other than King 1.
