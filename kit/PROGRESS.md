@@ -735,7 +735,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - Branch `agent/blender-gallery-bay1` (`420c611`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
 - `/root/ruling_audit_and_gate_builder` (own machine; branch `agent/ruling-parts-gate` at `e1eb124`, on `main` since the merge `152475e`): task 10 sent: the landing branch `agent/gallery-landing` with the one light function and the still tool; limit 120 minutes from its reading.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
-- `/root/king7_mpfb_figure_builder` (own machine; started 4:51 AM MT): King 7 of `T-E` at right 1, MPFB route; branch `agent/king7-mpfb` at `bac26ed` (round 6, report 1, 7:11 AM MT), never merged into `main`; limit 7:51 AM MT.
+- `/root/king7_mpfb_figure_builder` (own machine; started 4:51 AM MT): King 7 of `T-E` at right 1, MPFB route; branch `agent/king7-mpfb` at `f78b508` (MEASURED), never merged into `main`; full report on round 6 at 7:25 AM MT, kept unopened, unanswered.
 - `/root/king2_mpfb_figure_builder` (own machine; started 4:51 AM MT): King 2 of `T-D` at right 2, MPFB route; branch `agent/king2-mpfb` at `2e56ab9` (full report 7:09 AM MT), never merged into `main`; follow-up 6 sent: horns, feet, metalness; limit 60 minutes.
 - `/root/king6_mpfb_figure_builder` (own machine; started 5:28 AM MT): King 6 of `T-E` at left 2, MPFB route; branch `agent/king6-mpfb` at `ae960a2` (full report 7:06 AM MT), never merged into `main`; follow-up sent: chest block, staff, face; limit 60 minutes.
 - `/root/king3_mpfb_figure_builder` (own machine; started 5:28 AM MT): King 3 of `T-D` at left 3, MPFB route; branch `agent/king3-mpfb` at `f35505c` (full report 7:11 AM MT), never merged into `main`; follow-up 4 sent: grey term off, the lean; limit 60 minutes.
@@ -1152,6 +1152,8 @@ none
   - 7:23 AM MT: ruled, King 3's lean: contact, not a body inside the pillar or the plinth; its builder proposes the smallest change of angle and offset; the lead enters it in `world/layout.json`.
   - 7:23 AM MT: ruled, hammer marks: the kit holds over the lead's mail of 6:08 AM MT: fine hammer marks, dents, scratches and dust in creases come as the last pass, after form and face.
   - 7:23 AM MT: the thirty-fourth status made with the bay's stills of `420c611` and the hall's of `9e612f3`; the clock ticked; no mail to the manager in this turn.
+  - 7:31 AM MT: compaction, the forty-eighth; the picture check passed. The summary dates the cut about 7:19 AM MT; the chat shows it fell after the files were shared, after 7:23: no step between it and the card.
+  - 7:31 AM MT: King 7's builder sent its full report on round 6 (its stamp 7:25 AM MT), after the tick: `f78b508` (MEASURED by fetch); four stills kept as `r0725_king7_*`, sha256 as given, unopened; answered next turn.
 
 ## From planning (Dec 1, 2026)
 
