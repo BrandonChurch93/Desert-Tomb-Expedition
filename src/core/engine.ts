@@ -1467,13 +1467,34 @@ export class Engine {
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }
-      if (view === 'gallery.king6.close') { // King 6: a close view as a walker in the aisle sees him
-        this.blockout?.galleryUnit?.setTier(this.tier); // King 6
-        this.setPhase3View('gallery.look'); // King 6
-        this.setCamera([1.00, -1.85, -78.10], [-3.85, -1.00, -78.90], 50.0); // King 6: the eye at floor (-3.50) + walk.eyeHeightM (1.65)
-        const r = this.drawBlockoutFrame(true); // King 6
-        return { ...r, view }; // King 6
-      } // King 6
+      if (view === 'gallery.king3.feet') {
+        this.blockout?.galleryUnit?.setTier(this.tier);
+        this.setPhase3View('gallery.look');
+        this.setCamera([-1.55, -2.58, -81.70], [-3.58, -2.72, -82.58], 38.0);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
+      if (view === 'gallery.king6.close') {
+        this.blockout?.galleryUnit?.setTier(this.tier);
+        this.setPhase3View('gallery.look');
+        this.setCamera([1.00, -1.85, -78.10], [-3.85, -1.00, -78.90], 50.0);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
+      if (view === 'gallery.king2.close') {
+        this.blockout?.galleryUnit?.setTier(this.tier);
+        this.setPhase3View('gallery.look');
+        this.setCamera([0.0, -1.90, -76.6], [3.85, -1.12, -78.90], 52.0);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
+      if (view === 'gallery.king2.face') {
+        this.blockout?.galleryUnit?.setTier(this.tier);
+        this.setPhase3View('gallery.look');
+        this.setCamera([0.0, -1.90, -78.30], [3.85, 0.15, -78.90], 24.0);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
       if (view === 'gallery.king6.face') { // King 6: a close of the face from the same eye point in the aisle
         this.blockout?.galleryUnit?.setTier(this.tier); // King 6
         this.setPhase3View('gallery.look'); // King 6
