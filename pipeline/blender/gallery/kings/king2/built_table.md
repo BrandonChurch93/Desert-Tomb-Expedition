@@ -16,9 +16,9 @@
 | beard_top | 0.851 | 0.851 | +0.001 |
 | eyes | 0.899 | 0.891 | -0.009 |
 | brow_crown_base | 0.909 | 0.927 | +0.018 |
-| horn_curl_bottom | 0.911 | 0.910 | -0.001 |
+| horn_curl_bottom | 0.911 | 0.911 | +0.001 |
 | crown_top | 1.000 | 1.000 | +0.000 |
-| horn_top | 1.008 | 1.009 | +0.002 |
+| horn_top | 1.008 | 1.008 | -0.000 |
 | sickle_tip_top | 0.869 | 0.866 | -0.002 |
 | sickle_blade_bottom | 0.695 | hidden |  |
 
@@ -30,11 +30,11 @@
 | beard | 0.089 | 0.096 | +0.007 |
 | crown_base | 0.126 | 0.125 | -0.001 |
 | crown_top | 0.145 | 0.150 | +0.005 |
-| horn_span | 0.337 | 0.336 | -0.001 |
+| horn_span | 0.337 | 0.341 | +0.005 |
 | robe_hips | 0.225 | 0.231 | +0.006 |
 | robe_mid | 0.201 | 0.207 | +0.006 |
 | robe_hem | 0.194 | 0.183 | -0.011 |
-| feet | 0.201 | 0.216 | +0.015 |
+| feet | 0.201 | 0.200 | -0.001 |
 | sickle_outer_edge_from_centre | 0.181 | 0.183 | +0.002 |
 
 | Other | sheet | built |
@@ -45,8 +45,8 @@
 | fist with the sickle, height | 0.647 | 0.646 |
 | cap lower edge, middle (second pass) | 0.937 | 0.936 |
 | cap lower edge, sides (second pass) | 0.930 | 0.927 |
-| horn tip height (second pass) | 0.942 | 0.938 |
+| horn tip height (second pass) | 0.942 | 0.939 |
 | rod top | 0.719 | 0.719 |
 | rod bottom | 0.541 | 0.541 |
 
-Triangles: 36026. Whole width 1.27 m, depth 1.06 m.
+Triangles: 36506. Whole width 1.27 m, depth 1.06 m.

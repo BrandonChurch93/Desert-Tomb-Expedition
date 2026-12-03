@@ -35,10 +35,10 @@ def srgb(r, g, b):
 # set a little lighter than the sampled pixel because the sheet's pixel is the surface under its light.
 # King 1's gold, measured in its maps by the lead's audit: sRGB luminance 0.80, metalness 0.88, roughness 0.34.
 GOLD_A, GOLD_B = srgb(255, 222, 140), srgb(246, 208, 122)   # baked with grime: luminance about 0.80
-GOLD_METAL = 0.88
+GOLD_METAL = 0.91
 # The sheet's scales as lit there, medians by code: red (99, 39, 33), green (48, 72, 54), blue (43, 41, 71): deep and matt.
 STONE = {"k2_inlay_red": srgb(122, 44, 38), "k2_inlay_green": srgb(54, 90, 66), "k2_inlay_blue": srgb(50, 48, 98)}
-BEARD, MOUSTACHE, STEEL = srgb(82, 84, 138), srgb(184, 182, 180), srgb(140, 144, 152)
+BEARD, MOUSTACHE, STEEL = srgb(82, 84, 138), srgb(100, 104, 150), srgb(140, 144, 152)   # the moustache is the beard's blue stone, a tone lighter, as on the sheet
 DUST, GRIME = srgb(178, 160, 132), srgb(46, 32, 20)
 
 
@@ -172,14 +172,14 @@ def build_material(mat):
         fold = g.ramp(g.math("SUBTRACT", 1.0, ao2.outputs["AO"]), 0.58, 0.95)
         col = g.mix(g.math("MULTIPLY", fold, 0.80), col, GRIME)
         rough = g.lerp(g.math("MULTIPLY", fold, 0.6), rough, 0.75)
-        metal = g.lerp(g.math("MULTIPLY", fold, 0.5), metal, 0.0)
+        # follow-up 6: the patina is in albedo and roughness; the gold stays metal in the folds
     sep = g.node("ShaderNodeSeparateXYZ")
     nt.links.new(geo.outputs["Normal"], sep.inputs[0])
     up = g.ramp(sep.outputs["Z"], 0.45, 0.95)
     dust = g.math("MULTIPLY", up, g.lerp(g.noise(P, 7.0), 0.20, 0.75), clamp=True)
     col = g.mix(dust, col, DUST)
     rough = g.lerp(dust, rough, 0.92)
-    metal = g.lerp(dust, metal, 0.0)
+    metal = g.lerp(dust, metal, 0.0) if name not in ("k2_gold", "k2_eye") and name not in STONE else metal   # dust lies on the gold in albedo and roughness; the gold under it stays metal
 
     bsdf = g.node("ShaderNodeBsdfPrincipled")
     g.set(bsdf.inputs["Base Color"], col); g.set(bsdf.inputs["Roughness"], rough); g.set(bsdf.inputs["Metallic"], metal)

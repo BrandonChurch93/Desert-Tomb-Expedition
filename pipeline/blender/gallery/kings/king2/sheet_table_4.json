@@ -1,0 +1,244 @@
+{
+  "horn_right": {
+    "1 over the top (x 0.093)": 0.043,
+    "2 lower limb (x 0.099)": 0.0292,
+    "3 sweep, leaving (x 0.142)": 0.0163,
+    "4 sweep, before the hook (x 0.155)": 0.0155,
+    "5 hook (height 0.945)": 0.0077,
+    "top": 1.0077,
+    "bottom": 0.9107,
+    "reach": 0.1718,
+    "tip_lowest": 0.9356,
+    "sweep_top_at_x_0.150": 0.9716
+  },
+  "sheet_beard_blue_srgb": [
+    76,
+    77,
+    115
+  ],
+  "sheet_blue_scales_srgb": [
+    43,
+    42,
+    74
+  ],
+  "moustache_box_rows": [
+    0.8806,
+    0.8213
+  ],
+  "moustache_box_share": {
+    "gold": 0.677,
+    "blue": 0.026
+  },
+  "moustache_box_gold_srgb": [
+    156,
+    100,
+    55
+  ],
+  "moustache_box_blue_srgb": [
+    65,
+    62,
+    96
+  ],
+  "moustache_box_pale_grey_share": 0.005,
+  "albedo_blue_dark_group_srgb": [
+    49,
+    47,
+    96
+  ],
+  "albedo_blue_light_group_srgb": [
+    73,
+    74,
+    122
+  ],
+  "albedo_blue_texels": [
+    232408,
+    74345
+  ],
+  "cape_across_by_height": {
+    "0.7595": {
+      "scales_seen": 5,
+      "run_px_median": 17.0,
+      "rim_px_median": 2.5,
+      "cape_width": 0.2887,
+      "beard_width": 0.128
+    },
+    "0.7569": {
+      "scales_seen": 6,
+      "run_px_median": 16.0,
+      "rim_px_median": 2.0,
+      "cape_width": 0.2912,
+      "beard_width": 0.128
+    },
+    "0.7543": {
+      "scales_seen": 6,
+      "run_px_median": 12.0,
+      "rim_px_median": 3.0,
+      "cape_width": 0.2955,
+      "beard_width": 0.128
+    },
+    "0.7517": {
+      "scales_seen": 5,
+      "run_px_median": 16.0,
+      "rim_px_median": 2.0,
+      "cape_width": 0.2973,
+      "beard_width": 0.128
+    },
+    "0.7491": {
+      "scales_seen": 8,
+      "run_px_median": 11.0,
+      "rim_px_median": 2.0,
+      "cape_width": 0.2826,
+      "beard_width": 0.128
+    },
+    "0.7466": {
+      "scales_seen": 7,
+      "run_px_median": 11.0,
+      "rim_px_median": 2.0,
+      "cape_width": 0.262,
+      "beard_width": 0.128
+    },
+    "0.744": {
+      "scales_seen": 7,
+      "run_px_median": 16.0,
+      "rim_px_median": 2.0,
+      "cape_width": 0.262,
+      "beard_width": 0.128
+    },
+    "0.7414": {
+      "scales_seen": 7,
+      "run_px_median": 18.0,
+      "rim_px_median": 1.0,
+      "cape_width": 0.2431,
+      "beard_width": 0.128
+    },
+    "0.7388": {
+      "scales_seen": 7,
+      "run_px_median": 17.0,
+      "rim_px_median": 1.5,
+      "cape_width": 0.2448,
+      "beard_width": 0.128
+    },
+    "0.7363": {
+      "scales_seen": 7,
+      "run_px_median": 15.0,
+      "rim_px_median": 1.5,
+      "cape_width": 0.2448,
+      "beard_width": 0.128
+    },
+    "0.7337": {
+      "scales_seen": 5,
+      "run_px_median": 17.0,
+      "rim_px_median": 2.0,
+      "cape_width": 0.244,
+      "beard_width": 0.128
+    },
+    "0.7311": {
+      "scales_seen": 6,
+      "run_px_median": 16.0,
+      "rim_px_median": 2.0,
+      "cape_width": 0.2414,
+      "beard_width": 0.128
+    },
+    "0.7285": {
+      "scales_seen": 5,
+      "run_px_median": 12.0,
+      "rim_px_median": 1.0,
+      "cape_width": 0.2397,
+      "beard_width": 0.128
+    },
+    "0.7259": {
+      "scales_seen": 5,
+      "run_px_median": 8.0,
+      "rim_px_median": 3.0,
+      "cape_width": 0.171,
+      "beard_width": 0.128
+    },
+    "0.7234": {
+      "scales_seen": 5,
+      "run_px_median": 14.0,
+      "rim_px_median": 1.0,
+      "cape_width": 0.1684,
+      "beard_width": 0.128
+    },
+    "0.7208": {
+      "scales_seen": 5,
+      "run_px_median": 17.0,
+      "rim_px_median": 2.0,
+      "cape_width": 0.2242,
+      "beard_width": 0.128
+    },
+    "0.7182": {
+      "scales_seen": 4,
+      "run_px_median": 16.0,
+      "rim_px_median": 3.0,
+      "cape_width": 0.2259,
+      "beard_width": 0.128
+    },
+    "0.7156": {
+      "scales_seen": 4,
+      "run_px_median": 12.0,
+      "rim_px_median": 3.0,
+      "cape_width": 0.2285,
+      "beard_width": 0.128
+    },
+    "0.7131": {
+      "scales_seen": 3,
+      "run_px_median": 9.0,
+      "rim_px_median": 2.5,
+      "cape_width": 0.2405,
+      "beard_width": 0.128
+    },
+    "0.7105": {
+      "scales_seen": 1,
+      "run_px_median": 10.0,
+      "rim_px_median": 2.0,
+      "cape_width": 0.2423,
+      "beard_width": 0.128
+    },
+    "0.7079": {
+      "scales_seen": 2,
+      "run_px_median": 9.5,
+      "rim_px_median": 2.0,
+      "cape_width": 0.3282,
+      "beard_width": 0.128
+    },
+    "0.7053": {
+      "scales_seen": 2,
+      "run_px_median": 11.0,
+      "rim_px_median": 2.5,
+      "cape_width": 0.3247,
+      "beard_width": 0.128
+    }
+  },
+  "cape_scale_pitch_across_fraction_of_H": 0.0135,
+  "cape_scales_seen_across_median": 5.0,
+  "cape_scales_seen_across_max": 8,
+  "cape_width_there_fraction_of_H": 0.2444,
+  "cape_scales_across_if_no_beard_or_arm": 18.1,
+  "cape_rows_down": {
+    "left_shoulder": {
+      "rows_counted": [
+        2,
+        2,
+        3,
+        3,
+        2
+      ],
+      "run_px_median": 13.0
+    },
+    "right_shoulder": {
+      "rows_counted": [
+        2,
+        3,
+        2,
+        4,
+        2
+      ],
+      "run_px_median": 16.0
+    }
+  },
+  "cape_height_fraction_of_H": [
+    0.7869,
+    0.6143
+  ]
+}

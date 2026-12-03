@@ -68,13 +68,22 @@ SICKLE_C, SICKLE_R = (-0.103, 0.787), 0.082   # the blade's outer arc: centre an
 # The horn's centre line on the sheet, front view: (|x| from the centre line, height), read from the sheet's right
 # horn (measure_sheet_2.py gives its top 1.007, bottom 0.910, reach 0.164 to 0.172, tip at 0.942): out of the cap's
 # upper corner, over the top, down the outer side, in at the bottom, then the tip sweeps up and outward again.
-HORN_PTS = [(0.045, 0.972), (0.068, 0.984), (0.090, 0.992), (0.108, 0.981), (0.113, 0.958), (0.110, 0.937),
-            (0.100, 0.924), (0.088, 0.931), (0.089, 0.950), (0.105, 0.967), (0.132, 0.972), (0.154, 0.961), (0.1655, 0.938)]
-HORN_R_ROOT = 0.0145
+# Follow-up 6: the sweep leaves the curl lower (its top edge at 0.972 at x 0.150), runs nearly level and hooks down
+# at its end (tip's lowest point 0.936); the radius at each point is half the sheet's thickness there
+# (measure_sheet_4.py, horn_stations.py: 0.016 on the sweep, 0.008 at the hook, the first turn far thicker).
+# The sheet's mask (measure_sheet_4.py) shows the space between the first turn and the cap open from 0.917 to 0.968
+# of H, the turn at the bottom as one compact curl seen end-on (x 0.094 to 0.135), and the sweep rising out of that
+# curl before the outer leg: so the horn comes toward the viewer as it turns at the bottom (HORN_FWD, fractions of H).
+HORN_PTS = [(0.045, 0.968), (0.066, 0.980), (0.090, 0.9865), (0.109, 0.977), (0.1185, 0.962), (0.119, 0.946),
+            (0.115, 0.932), (0.108, 0.9265), (0.106, 0.936), (0.115, 0.944), (0.129, 0.954), (0.145, 0.9635),
+            (0.158, 0.9615), (0.165, 0.951), (0.167, 0.939)]
+HORN_RAD = [0.0205, 0.0205, 0.0205, 0.0175, 0.0145, 0.0135, 0.0140, 0.0150, 0.0135, 0.0115, 0.0095, 0.0083,
+            0.0079, 0.0056, 0.0022]
+HORN_FWD = [0.0, 0.0, 0.0, 0.002, 0.006, 0.012, 0.018, 0.028, 0.040, 0.050, 0.054, 0.054, 0.052, 0.050, 0.048]
 # Scales round the robe: measure_sheet_3.py counts 8 across the front on the sheet (7 to 10 by row); 18 round puts 9 on
 # the front half, the two at the sides edge-on. (22 round, 11 on the front half, until follow-up 5.)
 ROBE_SCALES_ROUND = 18
-LEGS_IN, ANKLE_THICK = 4.5, 2.25
+LEGS_IN, ANKLE_THICK = 5.0, 2.25
 F_CAP_EDGE, CAP_ARCH = 0.927, 0.009     # the cap's lower edge at its sides, and its rise in the middle (measure_sheet_2.py: 0.929 to 0.932, 0.937)
 
 
@@ -193,7 +202,7 @@ def make_body(H):
     for side, sg in (("l", 1.0), ("r", -1.0)):
         _rot_world(rig, f"thigh_{side}", Quaternion((0, 1, 0), math.radians(sg * LEGS_IN)))
         _rot_world(rig, f"foot_{side}", Quaternion((0, 0, 1), math.radians(sg * 1.0)))
-        rig.pose.bones[f"foot_{side}"].scale = (2.05, 1.95, 1.85)
+        rig.pose.bones[f"foot_{side}"].scale = (1.90, 1.95, 1.85)   # feet width to the sheet's 0.201 (follow-up 6)
         # the sheet shows no shin: the ankle is as broad as the foot's instep right under the hem
         rig.data.bones[f"foot_{side}"].inherit_scale = "NONE"
         rig.pose.bones[f"calf_{side}"].scale = (ANKLE_THICK, 1.0, ANKLE_THICK)
@@ -432,19 +441,21 @@ def make_headdress(bm, H, body_bvh, lmk):
         return 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3)
     ctrl = [Vector((x, 0.0, z)) for x, z in HORN_PTS]
     ctrl = [ctrl[0] * 2 - ctrl[1]] + ctrl + [ctrl[-1] * 2 - ctrl[-2]]
-    line = []
+    line, line_r, line_f = [], [], []
     for i in range(1, len(ctrl) - 2):
         for j in range(6):
             line.append(cr(ctrl[i - 1], ctrl[i], ctrl[i + 1], ctrl[i + 2], j / 6))
-    line.append(ctrl[-2])
+            line_r.append(HORN_RAD[i - 1] + (HORN_RAD[i] - HORN_RAD[i - 1]) * j / 6)
+            line_f.append(HORN_FWD[i - 1] + (HORN_FWD[i] - HORN_FWD[i - 1]) * j / 6)
+    line.append(ctrl[-2]); line_r.append(HORN_RAD[-1]); line_f.append(HORN_FWD[-1])
     for sg in (1.0, -1.0):
         pts, rad = [], []
         n = len(line) - 1
         for i, q in enumerate(line):
             t = i / n
-            y = head_c.y + 0.012 * H + 0.055 * H * t ** 1.4     # the tip's sweep passes behind the first turn, as on the sheet
+            y = head_c.y + 0.012 * H - line_f[i] * H     # the sweep passes before the first turn's outer leg, as on the sheet
             pts.append(Vector((sg * q.x * H, y, q.z * H)))
-            rr = HORN_R_ROOT * H * (1.0 - t ** 2.2) ** 0.9 + 0.0025 * H    # the sweep keeps its body and thins only near the tip, as on the sheet
+            rr = line_r[i] * H     # half the sheet's thickness at this point of the horn
             rad.append(rr * (1.08 if i % 2 == 0 else 0.92))   # the horn's ribs
         tube(bm, pts, rad, segs=10, cap=True)
     return {"cap_centre": head_c, "cap_rx_base": rx_s, "cap_rx_top": rx_t, "cap_depth": depth}

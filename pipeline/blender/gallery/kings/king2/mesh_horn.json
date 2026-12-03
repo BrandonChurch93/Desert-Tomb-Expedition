@@ -1,0 +1,17 @@
+{
+  "horn_right": {
+    "1 over the top (x 0.093)": 0.0421,
+    "2 lower limb (x 0.099)": 0.0335,
+    "3 sweep, leaving (x 0.142)": 0.018,
+    "4 sweep, before the hook (x 0.155)": 0.0163,
+    "5 hook (height 0.945)": 0.0069,
+    "top": 1.0077,
+    "bottom": 0.9115,
+    "reach": 0.1701,
+    "tip_lowest": 0.939,
+    "sweep_top_at_x_0.150": 0.9716
+  },
+  "cape_scales": 149,
+  "cape_scales_front": 61,
+  "cape_scale_width_front_fraction_of_H_median": 0.0376
+}
