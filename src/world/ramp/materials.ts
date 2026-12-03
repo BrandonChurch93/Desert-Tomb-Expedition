@@ -1,0 +1,251 @@
+// Shared PBR material palette for Area 3 (The entry ramp), derived from config/look.json and kit/04-LOOK.md.
+// All textures come from createRampTextureAtlas (procedural, deterministic, zero external URLs).
+
+import * as THREE from 'three';
+import type { RampTextureAtlas } from './textures';
+
+export interface RampMaterials {
+  readonly limestoneFloor: THREE.MeshStandardMaterial;
+  readonly trapStone: THREE.MeshStandardMaterial;
+  readonly corbelCeiling: THREE.MeshStandardMaterial;
+  readonly hieroglyphWall: THREE.MeshStandardMaterial;
+  readonly friezeStone: THREE.MeshStandardMaterial;
+  readonly footWallStone: THREE.MeshStandardMaterial;
+  readonly sandDrift: THREE.MeshStandardMaterial;
+  readonly hammeredGold: THREE.MeshStandardMaterial;
+  readonly dartHoleVoid: THREE.MeshStandardMaterial;
+  readonly bronzeHardware: THREE.MeshStandardMaterial;
+  readonly ironHardware: THREE.MeshStandardMaterial;
+  readonly terracottaClay: THREE.MeshStandardMaterial;
+  readonly limestoneRubble: THREE.MeshStandardMaterial;
+  readonly emberBed: THREE.MeshStandardMaterial;
+  readonly flameCore: THREE.MeshBasicMaterial;
+  readonly flameOuter: THREE.MeshBasicMaterial;
+  readonly cobweb: THREE.MeshBasicMaterial;
+  readonly daylightShaft: THREE.MeshBasicMaterial;
+  readonly dustMote: THREE.MeshBasicMaterial;
+  readonly dispose: () => void;
+}
+
+export function createRampMaterials(atlas: RampTextureAtlas): RampMaterials {
+  const limestoneFloor = new THREE.MeshStandardMaterial({
+    name: 'ramp_limestone_floor',
+    map: atlas.limestoneFloor.map,
+    roughnessMap: atlas.limestoneFloor.roughnessMap,
+    bumpMap: atlas.limestoneFloor.bumpMap,
+    bumpScale: 0.04,
+    roughness: 0.9,
+    metalness: 0.04,
+  });
+
+  const trapStone = new THREE.MeshStandardMaterial({
+    name: 'ramp_trap_stone',
+    map: atlas.limestoneFloor.map,
+    roughnessMap: atlas.limestoneFloor.roughnessMap,
+    bumpMap: atlas.limestoneFloor.bumpMap,
+    bumpScale: 0.035,
+    color: 0xd8c4a0,
+    roughness: 0.86,
+    metalness: 0.04,
+  });
+
+  const corbelCeiling = new THREE.MeshStandardMaterial({
+    name: 'ramp_corbel_ceiling',
+    map: atlas.corbelCeiling.map,
+    roughnessMap: atlas.corbelCeiling.roughnessMap,
+    bumpMap: atlas.corbelCeiling.bumpMap,
+    bumpScale: 0.05,
+    roughness: 0.92,
+    metalness: 0.03,
+  });
+
+  const hieroglyphWall = new THREE.MeshStandardMaterial({
+    name: 'ramp_hieroglyph_wall',
+    map: atlas.hieroglyphWall.map,
+    roughnessMap: atlas.hieroglyphWall.roughnessMap,
+    bumpMap: atlas.hieroglyphWall.bumpMap,
+    bumpScale: 0.038,
+    roughness: 0.84,
+    metalness: 0.08,
+  });
+
+  const friezeStone = new THREE.MeshStandardMaterial({
+    name: 'ramp_frieze_stone',
+    map: atlas.corbelCeiling.map,
+    roughnessMap: atlas.corbelCeiling.roughnessMap,
+    bumpMap: atlas.corbelCeiling.bumpMap,
+    bumpScale: 0.045,
+    color: 0xc8b28d,
+    roughness: 0.88,
+    metalness: 0.05,
+  });
+
+  const footWallStone = new THREE.MeshStandardMaterial({
+    name: 'ramp_foot_wall_stone',
+    map: atlas.corbelCeiling.map,
+    roughnessMap: atlas.corbelCeiling.roughnessMap,
+    bumpMap: atlas.corbelCeiling.bumpMap,
+    bumpScale: 0.04,
+    color: 0x9c886c,
+    roughness: 0.91,
+    metalness: 0.04,
+  });
+
+  const sandDrift = new THREE.MeshStandardMaterial({
+    name: 'ramp_sand_drift',
+    map: atlas.sandDrift.map,
+    roughnessMap: atlas.sandDrift.roughnessMap,
+    bumpMap: atlas.sandDrift.bumpMap,
+    bumpScale: 0.03,
+    roughness: 0.95,
+    metalness: 0.0,
+  });
+
+  const hammeredGold = new THREE.MeshStandardMaterial({
+    name: 'ramp_hammered_gold',
+    map: atlas.hammeredGold.map,
+    roughnessMap: atlas.hammeredGold.roughnessMap,
+    bumpMap: atlas.hammeredGold.bumpMap,
+    bumpScale: 0.03,
+    color: 0xf2c14e,
+    roughness: 0.26,
+    metalness: 0.9,
+  });
+
+  const dartHoleVoid = new THREE.MeshStandardMaterial({
+    name: 'ramp_dart_hole_void',
+    color: 0x0b0a09,
+    roughness: 0.98,
+    metalness: 0.0,
+  });
+
+  const bronzeHardware = new THREE.MeshStandardMaterial({
+    name: 'ramp_bronze_hardware',
+    color: 0x6a5337,
+    roughness: 0.42,
+    metalness: 0.76,
+  });
+
+  const ironHardware = new THREE.MeshStandardMaterial({
+    name: 'ramp_iron_hardware',
+    color: 0x262422,
+    roughness: 0.6,
+    metalness: 0.82,
+  });
+
+  const terracottaClay = new THREE.MeshStandardMaterial({
+    name: 'ramp_terracotta_clay',
+    map: atlas.terracottaClay.map,
+    roughnessMap: atlas.terracottaClay.roughnessMap,
+    bumpMap: atlas.terracottaClay.bumpMap,
+    bumpScale: 0.03,
+    roughness: 0.88,
+    metalness: 0.02,
+  });
+
+  const limestoneRubble = new THREE.MeshStandardMaterial({
+    name: 'ramp_limestone_rubble',
+    map: atlas.limestoneFloor.map,
+    roughnessMap: atlas.limestoneFloor.roughnessMap,
+    bumpMap: atlas.limestoneFloor.bumpMap,
+    bumpScale: 0.04,
+    color: 0xb6a07e,
+    roughness: 0.93,
+    metalness: 0.03,
+  });
+
+  const emberBed = new THREE.MeshStandardMaterial({
+    name: 'ramp_ember_bed',
+    color: 0x2b1208,
+    emissive: new THREE.Color(0xff5210),
+    emissiveIntensity: 1.4,
+    roughness: 0.9,
+    metalness: 0.05,
+  });
+
+  const flameCore = new THREE.MeshBasicMaterial({
+    name: 'ramp_flame_core',
+    color: 0xfff4d6,
+  });
+
+  const flameOuter = new THREE.MeshBasicMaterial({
+    name: 'ramp_flame_outer',
+    color: 0xff8c2e,
+    transparent: true,
+    opacity: 0.84,
+  });
+
+  const cobweb = new THREE.MeshBasicMaterial({
+    name: 'ramp_cobweb',
+    color: 0xd9d2c5,
+    transparent: true,
+    opacity: 0.22,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+
+  const daylightShaft = new THREE.MeshBasicMaterial({
+    name: 'ramp_daylight_shaft',
+    color: 0xffe8c8,
+    transparent: true,
+    opacity: 0.14,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+
+  const dustMote = new THREE.MeshBasicMaterial({
+    name: 'ramp_dust_mote',
+    color: 0xf5cf8c,
+    transparent: true,
+    opacity: 0.55,
+    depthWrite: false,
+  });
+
+  const allMaterials: THREE.Material[] = [
+    limestoneFloor,
+    trapStone,
+    corbelCeiling,
+    hieroglyphWall,
+    friezeStone,
+    footWallStone,
+    sandDrift,
+    hammeredGold,
+    dartHoleVoid,
+    bronzeHardware,
+    ironHardware,
+    terracottaClay,
+    limestoneRubble,
+    emberBed,
+    flameCore,
+    flameOuter,
+    cobweb,
+    daylightShaft,
+    dustMote,
+  ];
+
+  return {
+    limestoneFloor,
+    trapStone,
+    corbelCeiling,
+    hieroglyphWall,
+    friezeStone,
+    footWallStone,
+    sandDrift,
+    hammeredGold,
+    dartHoleVoid,
+    bronzeHardware,
+    ironHardware,
+    terracottaClay,
+    limestoneRubble,
+    emberBed,
+    flameCore,
+    flameOuter,
+    cobweb,
+    daylightShaft,
+    dustMote,
+    dispose: () => {
+      for (const m of allMaterials) m.dispose();
+    },
+  };
+}
