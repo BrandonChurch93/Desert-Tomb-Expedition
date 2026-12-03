@@ -1,0 +1,266 @@
+// The live tick of the walk (kit/05-ARCHITECTURE.md, The state): one code path for the desktop's keys and mouse
+// and for what a headset session tracks. The engine calls these; a node test can call them with no page.
+// No wall clock and no chance: the state changes from the inputs alone.
+import { areaIdAtPosition, BRIDGE_SHAFT, fallsIntoBridgeShaft, floorHeightAt, resolveHorizontalCollision, type BoxCollider } from '../scenes/colliders';
+import {
+  ALL_TOOL_IDS,
+  IRON_TORCH_HOLDERS,
+  dropTool,
+  evaluateDoorSealGate,
+  holsterTool,
+  lightWalkerTorch,
+  markToolUnreachable,
+  pickUpTool,
+  placeTorchInHolder,
+  stepToolSystem,
+  takeTorchFromHolder,
+  type ToolId,
+  type Vec3,
+} from '../hands/tools';
+import type { HandSlot } from './state-table';
+import type { WalkSimulation } from './simulation';
+
+/** The move and turn asked for in a tick. The keys, the mouse, the sticks and the head all fill this one shape. */
+export interface LiveMoveInput {
+  forward: number;
+  right: number;
+  turn: number;
+  run: boolean;
+  yawDelta?: number;
+  pitchDelta?: number;
+  /** A session only: the head's own step across the floor since the last stepped frame, world metres [dx, dz]. */
+  headShift?: readonly [number, number];
+}
+
+/** The numbers of `config/showcase.json` the live tick reads. */
+export interface LiveNumbers {
+  tickHz: number;
+  bodyWidthM: number;
+  eyeHeightM: number;
+  walkSpeedMps: number;
+  runSpeedMps: number;
+  smoothDegreesPerSecond: number;
+}
+
+export function liveNumbers(config: any): LiveNumbers {
+  return {
+    tickHz: config.clock.tickHz,
+    bodyWidthM: config.walk.bodyWidthM,
+    eyeHeightM: config.walk.eyeHeightM,
+    walkSpeedMps: config.walk.walkSpeedMps,
+    runSpeedMps: config.walk.runSpeedMps,
+    smoothDegreesPerSecond: config.walk.turn.smoothDegreesPerSecond,
+  };
+}
+
+/** A hand that grips, uses or lets go, and where it is in the world. Without it, the desktop's press. */
+export interface LiveHand {
+  hand: HandSlot;
+  at: Vec3;
+  /** True: the press is a use alone and picks nothing up (a controller's trigger). */
+  useOnly?: boolean;
+}
+
+/**
+ * How near a tracked hand must be to a thing, its riding place or an iron holder to take it or set it there.
+ * It has no key in `config/showcase.json`: the builder's number, as the desktop's 3.2 m below is.
+ */
+export const HAND_REACH_M = 0.35;
+/** Where the things that ride on the walker ride, above the floor under him (src/hands/tools.ts, syncCarriedPositions). */
+const RIDE_HEIGHT_M = 0.9;
+
+function moveTo(sim: WalkSimulation, colliders: readonly BoxCollider[], n: LiveNumbers, x: number, z: number): void {
+  const w = sim.state.walker;
+  const res = resolveHorizontalCollision(x, w.y, z, n.bodyWidthM * 0.5, n.eyeHeightM, colliders);
+  // The shaft under the blade bridge (world/layout.json, area 5, "Shaft"): a walker who steps off a ledge's edge or
+  // off the bridge's side has fallen, and is set back to the start of the bridge (kit/02-SUBJECT.md line 292:
+  // "A blade, or a fall from the bridge | The near ledge, at the start of the bridge: [0, -3.5, -55.0]").
+  const m = sim.state.mechanisms;
+  if (fallsIntoBridgeShaft(res.x, res.z, m.bridgeSwingProgress, m.escapeActive ? m.escapeBridgeSegmentsBroken : 0)) {
+    sim.triggerSetBack(m.escapeActive ? 'sb_escape_bridge_fall' : 'sb_bridge_fall');
+    sim.state.areaId = areaIdAtPosition(w.x, w.z);
+    return;
+  }
+  w.x = res.x;
+  w.z = res.z;
+  w.y = floorHeightAt(res.x, res.z);
+  w.eyeY = w.y + n.eyeHeightM;
+  sim.state.areaId = areaIdAtPosition(w.x, w.z);
+}
+
+/** Steps `ticks` whole ticks of the live walk from one input. Returns the ticks stepped. */
+export function stepLiveTicks(
+  sim: WalkSimulation,
+  colliders: readonly BoxCollider[],
+  n: LiveNumbers,
+  input: LiveMoveInput,
+  ticks = 1,
+): number {
+  const s = sim.state;
+  const dt = 1 / n.tickHz;
+  const turnRate = (n.smoothDegreesPerSecond * Math.PI) / 180;
+
+  if (input.yawDelta) s.walker.yaw += input.yawDelta;
+  if (input.pitchDelta) s.walker.pitch = Math.max(-1.35, Math.min(1.35, s.walker.pitch + input.pitchDelta));
+  if (input.headShift && (input.headShift[0] !== 0 || input.headShift[1] !== 0)) {
+    moveTo(sim, colliders, n, s.walker.x + input.headShift[0], s.walker.z + input.headShift[1]);
+  }
+
+  const steps = Math.max(0, Math.floor(ticks));
+  for (let i = 0; i < steps; i++) {
+    if (input.turn !== 0) s.walker.yaw -= input.turn * turnRate * dt;
+    let moved = false;
+    if (input.forward !== 0 || input.right !== 0) {
+      const len = Math.hypot(input.forward, input.right) || 1;
+      const f = input.forward / len;
+      const r = input.right / len;
+      const speed = input.run ? n.runSpeedMps : n.walkSpeedMps;
+      const sinY = Math.sin(s.walker.yaw);
+      const cosY = Math.cos(s.walker.yaw);
+      const dx = (-sinY * f + cosY * r) * speed * dt;
+      const dz = (-cosY * f - sinY * r) * speed * dt;
+      moveTo(sim, colliders, n, s.walker.x + dx, s.walker.z + dz);
+      moved = true;
+    }
+    sim.stepOneTick();
+    s.walker.moving = moved;
+    s.walker.running = moved && input.run;
+  }
+  return steps;
+}
+
+function isBrightArea(areaId: string): boolean {
+  return areaId === '1' || areaId === '2';
+}
+
+/**
+ * A press that picks up or uses: the nearest thing in reach is taken, or the torch is lit at the camp's lamp,
+ * or the door seal is tried. With a hand, reach is measured from the hand and the thing goes to that hand.
+ */
+export function interactLive(sim: WalkSimulation, n: LiveNumbers, by?: LiveHand): { action: string; detail: string } {
+  const s = sim.state;
+  const pos: Vec3 = [s.walker.x, s.walker.y, s.walker.z];
+  const isBright = isBrightArea(s.areaId);
+
+  // 1. Nearest pickable tool: within 3.2 m of the walker, or within a hand's reach of the hand
+  if (!by || !by.useOnly) {
+    let bestId: ToolId | null = null;
+    let bestDist = by ? HAND_REACH_M : 3.2;
+    for (const id of ALL_TOOL_IDS) {
+      const t = s.tools.inventory[id];
+      const lying = t.location === 'camp_crate' || t.location === 'ground' || t.location === 'pedestal' || t.location === 'sarcophagus';
+      // A hand also takes a thing back from where it rides: the belt, the satchel, an iron holder.
+      const riding = Boolean(by) && (t.location === 'rides_at' || t.location === 'door_seal_holder');
+      if (!lying && !riding) continue;
+      const tp = s.tools.positions[id];
+      const d = by
+        ? Math.hypot(tp[0] - by.at[0], tp[1] - by.at[1], tp[2] - by.at[2])
+        : Math.hypot(tp[0] - pos[0], tp[2] - pos[2]);
+      if (d < bestDist) { bestDist = d; bestId = id; }
+    }
+    if (bestId) {
+      const wasInHolder = bestId === 'torch' && (s.tools.torchHolderId !== null || s.tools.inventory.torch.location === 'door_seal_holder');
+      if (by && wasInHolder) takeTorchFromHolder(s.tools, by.hand);
+      else pickUpTool(s.tools, bestId, by ? by.hand : undefined);
+      s.tools.doorSealMessages = [];
+      stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);
+      return { action: 'pickup', detail: `Picked up ${bestId}` };
+    }
+  }
+
+  // 2. Light torch at camp map-table oil lamp
+  const lampDist = Math.hypot(24.36 - pos[0], 52.154 - pos[2]);
+  const torchLoc = s.tools.inventory.torch.location;
+  if (lampDist < 3.0 && !s.tools.inventory.torch.lit && (torchLoc === 'main_hand' || torchLoc === 'other_hand')) {
+    lightWalkerTorch(s.tools);
+    return { action: 'light_torch', detail: 'Lit torch at camp oil lamp' };
+  }
+
+  // 3. Door seal check at tomb front (Area 2)
+  const doorDist = Math.hypot(0 - pos[0], 1.1 - pos[2]);
+  if (doorDist < 3.0) {
+    if (!s.mechanisms.doorSealBrushed) {
+      const bLoc = s.tools.inventory.brush.location;
+      if (bLoc === 'main_hand' || bLoc === 'other_hand' || bLoc === 'rides_at') {
+        s.mechanisms.doorSealBrushed = true;
+      }
+    }
+    const check = evaluateDoorSealGate(s.tools, s.mechanisms.doorSealBrushed, pos, n.eyeHeightM, false);
+    s.lastDoorSealCheck = check;
+    if (check.allowed) {
+      s.mechanisms.doorSunDiscFitted = true;
+      s.mechanisms.doorSunDiscTurned = true;
+    }
+    return {
+      action: check.allowed ? 'door_open' : 'door_blocked',
+      detail: check.allowed ? 'Sun disc turned in door seal' : `Missing: ${check.missingTools.join(', ')}`,
+    };
+  }
+
+  return { action: 'none', detail: 'Nothing within reach' };
+}
+
+/**
+ * Lets go of a held thing. The desktop's press drops it 0.75 m ahead. A hand lets go where the hand is:
+ * at the thing's riding place it rides there, at an iron holder the torch stands there, inside a solid
+ * (behind a wall or a slab, in a shut crate) it is out of reach, and anywhere else it lies on the floor under the hand.
+ */
+export function dropHeldLive(
+  sim: WalkSimulation,
+  colliders: readonly BoxCollider[],
+  n: LiveNumbers,
+  by?: LiveHand,
+): { action: string; detail: string } {
+  const s = sim.state;
+  const inv = s.tools.inventory;
+  const walkerPos: Vec3 = [s.walker.x, s.walker.y, s.walker.z];
+  const held = by
+    ? ALL_TOOL_IDS.find((id) => inv[id].location === (by.hand === 'main' ? 'main_hand' : 'other_hand'))
+    : ALL_TOOL_IDS.find((id) => inv[id].location === 'main_hand') ??
+      ALL_TOOL_IDS.find((id) => inv[id].location === 'other_hand');
+  if (!held) return { action: 'none', detail: 'No tool held' };
+
+  let result = { action: 'drop', detail: `Dropped ${held}` };
+  const mech = s.mechanisms;
+  const overShaft = (x: number, z: number): boolean =>
+    fallsIntoBridgeShaft(x, z, mech.bridgeSwingProgress, mech.escapeActive ? mech.escapeBridgeSegmentsBroken : 0);
+  if (!by) {
+    const dropX = s.walker.x - Math.sin(s.walker.yaw) * 0.75;
+    const dropZ = s.walker.z - Math.cos(s.walker.yaw) * 0.75;
+    if (overShaft(dropX, dropZ)) {
+      markToolUnreachable(s.tools, held, [dropX, BRIDGE_SHAFT.floorY + 0.08, dropZ]);
+      result = { action: 'drop_unreachable', detail: `Dropped ${held} out of reach (down the shaft under the blade bridge)` };
+    } else {
+      const dropY = floorHeightAt(dropX, dropZ) + 0.08;
+      dropTool(s.tools, held, [dropX, dropY, dropZ]);
+    }
+  } else {
+    const at = by.at;
+    const holder = held === 'torch'
+      ? IRON_TORCH_HOLDERS.find((h) => Math.hypot(h.position[0] - at[0], h.position[1] - at[1], h.position[2] - at[2]) < HAND_REACH_M)
+      : undefined;
+    const atRide = Math.hypot(s.walker.x - at[0], s.walker.y + RIDE_HEIGHT_M - at[1], s.walker.z - at[2]) < HAND_REACH_M;
+    const bodyRadius = n.bodyWidthM * 0.5;
+    // Is the hand inside a solid at the hand's own height (a wall, a slab, a shut crate)? The walker's own
+    // collision test, in a band no taller than the hand: a point inside a solid is pushed further than the body's radius.
+    const stand = resolveHorizontalCollision(at[0], at[1] - 0.15, at[2], bodyRadius, 0.15, colliders);
+    const pushed = Math.hypot(stand.x - at[0], stand.z - at[2]);
+    if (holder) {
+      placeTorchInHolder(s.tools, holder.id);
+      result = { action: 'place_in_holder', detail: `Set torch in ${holder.id}` };
+    } else if (atRide && holsterTool(s.tools, held)) {
+      result = { action: 'holster', detail: `${held} rides on the walker` };
+    } else if (overShaft(at[0], at[2])) {
+      // kit/02-SUBJECT.md line 344, `messages.unreachable`: "down the shaft under the blade bridge".
+      markToolUnreachable(s.tools, held, [at[0], BRIDGE_SHAFT.floorY + 0.08, at[2]]);
+      result = { action: 'drop_unreachable', detail: `Dropped ${held} out of reach (down the shaft under the blade bridge)` };
+    } else if (pushed > bodyRadius) {
+      markToolUnreachable(s.tools, held, [at[0], at[1], at[2]]);
+      result = { action: 'drop_unreachable', detail: `Dropped ${held} out of reach (inside ${stand.collidedWith.join(', ') || 'a solid'})` };
+    } else {
+      dropTool(s.tools, held, [at[0], floorHeightAt(at[0], at[2]) + 0.08, at[2]]);
+    }
+  }
+  stepToolSystem(s.tools, 0, walkerPos, n.eyeHeightM, isBrightArea(s.areaId));
+  return result;
+}

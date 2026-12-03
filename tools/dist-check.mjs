@@ -30,7 +30,7 @@ export const ALLOWED_HOSTS = {
   'iwsdk.local': { kind: 'name', from: 'the headset SDK (@iwsdk/core)', why: 'a made-up base given to new URL() to read a path when there is no page address; never requested' },
   '[${}]': { kind: 'name', from: 'zod', why: 'its IPv6 check builds http://[<the text>] and hands it to new URL() to see if it parses; never requested' },
   'jcgt.org': { kind: 'name', from: 'three', why: 'a note inside a shader, naming the paper its GGX sampling comes from' },
-  'unpkg.com': { kind: 'named, never fetched', from: 'the headset SDK\'s model loader', why: 'the default place for its Draco and KTX2 decoders; the test scene loads no model file' },
+  'unpkg.com': { kind: 'named, never fetched', from: 'the headset SDK\'s model loader', why: 'the default place for its Draco and KTX2 decoders; the gallery\'s model files go through three\'s own loader and need no decoder (tools/network-hosts.test.mjs; MEASURED by tools/network-hosts.mjs: 0 requests leave the site)' },
   'cdn.jsdelivr.net': { kind: 'named, never fetched', from: 'the headset SDK\'s controller input', why: 'the default place for the models of the controllers; asked for only when a headset session shows them, and the test scene makes its world with xr: false' },
   'api.dicebear.com': { kind: 'named, never fetched', from: 'the headset SDK\'s panel kit', why: 'the default picture of its avatar part; the test scene makes no panel (spatialUI: false)' },
 };

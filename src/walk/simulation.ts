@@ -31,6 +31,7 @@ import {
   type DoorSealCheck,
   type ToolSystemState,
   type WorldMessagePlacement,
+  ALL_TOOL_IDS,
 } from '../hands/tools';
 import {
   CEILING_SPIKE_REST_HEIGHT_M,
@@ -43,8 +44,9 @@ import {
   stepMechanisms,
   type EscapeRoomId,
   type MechanismState,
+  escapeRoomAtZ,
 } from '../scenes/mechanisms';
-import { areaIdAtPosition, floorHeightAt } from '../scenes/colliders';
+import { areaIdAtPosition, floorHeightAt, KEY_ROOM_SLABS, keyRoomSide, keyRoomSlabStopsWalker } from '../scenes/colliders';
 
 export interface WalkEvent {
   tick: number;
@@ -261,6 +263,41 @@ export class WalkSimulation {
     return z > -63.5 && z < -56.0;
   }
 
+  /**
+   * Two of the known places a thing on the ground cannot be reached (kit/02-SUBJECT.md lines 344 and 345;
+   * `messages.unreachable`): behind a dropped slab, and under the sand of the escape whatever the depth. Such a
+   * thing is marked out of reach here, before the tools' step: it gets no dropped words, words already showing for
+   * it go at once (the tools' step lists none for it), and it comes back at its `returnsTo` after
+   * `messages.returnSeconds`, with no message.
+   */
+  private markThingsOutOfReach(): void {
+    const s = this.state;
+    const m = s.mechanisms;
+    const slabDown = KEY_ROOM_SLABS.some((slab) => keyRoomSlabStopsWalker(slab, m.keyRoomDoorDropProgress, this.eyeHeightM));
+    if (!slabDown && !m.escapeActive) return;
+    const walkerSide = keyRoomSide(s.walker.z);
+    for (const id of ALL_TOOL_IDS) {
+      if (s.tools.inventory[id].location !== 'ground') continue;
+      const [x, y, z] = s.tools.positions[id];
+      // Behind a dropped slab: the thing lies on the other side of a slab that stops the walker, or inside the slab.
+      if (slabDown) {
+        const side = keyRoomSide(z);
+        const between = KEY_ROOM_SLABS.some((slab) =>
+          keyRoomSlabStopsWalker(slab, m.keyRoomDoorDropProgress, this.eyeHeightM) &&
+          (side === -1 || (slab.z - z) * (slab.z - s.walker.z) < 0));
+        if (between && (side === -1 || side !== walkerSide)) {
+          markToolUnreachable(s.tools, id);
+          continue;
+        }
+      }
+      // Under the rising sand of the escape, whatever the depth (line 345).
+      if (m.escapeActive) {
+        const room = escapeRoomAtZ(z);
+        if (room !== 'outside' && y < floorHeightAt(x, z) + m.escapeSandLevelM[room]) markToolUnreachable(s.tools, id);
+      }
+    }
+  }
+
   /** Step one deterministic fixed tick. Returns true if a set-back triggered on this tick. */
   stepOneTick(moveStep?: { dx: number; dz: number; running: boolean; speedScale: number; movingTowardExit: boolean }): boolean {
     const s = this.state;
@@ -299,6 +336,7 @@ export class WalkSimulation {
 
     // Advance tool timers & floating messages
     const isBrightOutside = s.areaId === '1' || s.areaId === '2';
+    this.markThingsOutOfReach();
     stepToolSystem(s.tools, this.dt, walkerPos, this.eyeHeightM, isBrightOutside);
 
     // Check continuous danger triggers:
