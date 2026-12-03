@@ -155,10 +155,12 @@ export class Engine {
   private sessionAlpha = 1;
   // A test's paced frames: the frame times of a display of `hz`, made by the test, never read from a clock.
   private sessionBlendDrawn = false;
+  /** The moving things' numbers the last session frame was drawn from: the state's own, or blended between two ticks. */
+  private sessionDrawnMech: unknown = null;
   /** The walker's option of a smooth turn (walk.turn), when a test has switched it; null: as the config has it. */
   private sessionTurnMode: 'snap' | 'smooth' | null = null;
   private sessionPace: { clock: FixedClock; hz: number; frame: number; left: number; blend: boolean } | null = null;
-  private sessionDrawTrace: Array<{ ticks: number; alpha: number; x: number; y: number; z: number; yaw: number; eyeX: number; eyeZ: number; doorY: number | null }> = [];
+  private sessionDrawTrace: Array<{ ticks: number; alpha: number; x: number; y: number; z: number; yaw: number; eyeX: number; eyeZ: number; doorY: number | null; things: Record<string, number | null> }> = [];
   private handsMotionPhaseS = 0;
   private autopilotQueue: WalkScriptCommand[] = [];
   private autopilotWaitTicks = 0;
@@ -492,6 +494,7 @@ export class Engine {
     if (!this.walkSim || !this.blockout || !this.sessionRig || !this.sessionState) return;
     const w = this.walkSim.state.walker;
     let pose = sessionRigPose(this.sessionState, sample, w);
+    this.sessionDrawnMech = this.walkSim.state.mechanisms;
     // Between ticks: the floor space stands between where the last two ticks put it, by the part of a tick the
     // frame's time stands past the last one. The state is not touched; the head and the hands are never held back.
     const a = this.sessionAlpha;
@@ -507,9 +510,18 @@ export class Engine {
       for (const k of Object.keys(p1.progress)) {
         const v0 = p0.progress[k];
         const v1 = p1.progress[k];
-        if (v0 !== undefined && v0 !== v1) { mech[k] = v0 + (v1 - v0) * a; moving = true; }
+        if (v0 === undefined || v0 === v1) continue;
+        const dot = k.indexOf('.');
+        if (dot < 0) mech[k] = v0 + (v1 - v0) * a;
+        else {
+          // A number inside a record or a list of the state: the draw gets a copy, the state is not touched.
+          const outer = k.slice(0, dot);
+          if (mech[outer] === (this.walkSim.state.mechanisms as any)[outer]) mech[outer] = Array.isArray(mech[outer]) ? [...mech[outer]] : { ...mech[outer] };
+          mech[outer][k.slice(dot + 1)] = v0 + (v1 - v0) * a;
+        }
+        moving = true;
       }
-      if (moving) { this.syncBlockoutVisuals(mech); this.sessionBlendDrawn = true; }
+      if (moving) { this.syncBlockoutVisuals(mech); this.sessionBlendDrawn = true; this.sessionDrawnMech = mech; }
     }
     this.sessionRig.position.set(pose.x, pose.y, pose.z);
     this.sessionRig.rotation.set(0, pose.yaw, 0);
@@ -560,10 +572,30 @@ export class Engine {
       // The middle of the eye views as they were drawn, in the world: what the wearer's eye is carried by.
       const xr: any = this.renderer.xr;
       const e = (xr.isPresenting ? xr.getCamera() : this.camera).matrixWorld.elements;
-      this.sessionDrawTrace.push({ ticks: this.sessionCount.ticks, alpha: a, x: pose.x, y: pose.y, z: pose.z, yaw: pose.yaw, eyeX: e[12], eyeZ: e[14], doorY: this.blockout.refs.tombDoorSlab ? this.blockout.refs.tombDoorSlab.position.y : null });
+      this.sessionDrawTrace.push({ ticks: this.sessionCount.ticks, alpha: a, x: pose.x, y: pose.y, z: pose.z, yaw: pose.yaw, eyeX: e[12], eyeZ: e[14], doorY: this.blockout.refs.tombDoorSlab ? this.blockout.refs.tombDoorSlab.position.y : null, things: this.sessionDrawnThings() });
       if (this.sessionPace.left === 0) this.sessionPace = null;
     }
     if (this.clock.stepped && this.sessionQueue === 0 && !this.sessionPace) this.finishSessionWaits();
+  }
+
+  /**
+   * For the tests of the draw between ticks: where the other moving things were drawn in the last frame. A part's
+   * own place in the scene where the staging has one part to read, else the number the picture was drawn from.
+   */
+  private sessionDrawnThings(): Record<string, number | null> {
+    const refs = this.blockout!.refs;
+    const dm: any = this.sessionDrawnMech ?? this.walkSim!.state.mechanisms;
+    const blade = refs.blades && refs.blades[0] ? refs.blades[0] : null;
+    return {
+      farDoorX: refs.pillarsFarDoorLeft ? refs.pillarsFarDoorLeft.position.x : null,
+      bridgeDeployed: this.blockout!.bridgeUnit ? this.blockout!.bridgeUnit.breakableDeck.getDeployed() : null,
+      keySlabsDrawnFrom: dm.keyRoomDoorDropProgress,
+      ceilingY: refs.keyRoomCeilingSlab ? refs.keyRoomCeilingSlab.position.y : null,
+      lidX: refs.sarcophagusLid ? refs.sarcophagusLid.position.x : null,
+      sandBurialDrawnFrom: dm.escapeSandLevelM.burial,
+      bladeDrawnFrom: dm.bladeAnglesRad[0],
+      bladeTurn: blade ? blade.rotation.x + blade.rotation.y + blade.rotation.z : null,
+    };
   }
 
   /** Where the session's floor space stands now, and every progress of the moving things: what a draw blends. */
@@ -571,7 +603,16 @@ export class Engine {
     const pose = sessionRigPose(this.sessionState!, sample, this.walkSim!.state.walker);
     const progress: Record<string, number> = {};
     const mech: any = this.walkSim!.state.mechanisms;
-    for (const k of Object.keys(mech)) if (k.endsWith('Progress') && typeof mech[k] === 'number') progress[k] = mech[k];
+    // Every number of the state a moving thing is drawn from: the progresses, the lengths in metres (the spiked
+    // ceiling's drop), the sand's depth in each room of the escape, and the four blades' angles in the rooms they
+    // can be seen from (they swing on every tick, so elsewhere they would only cost a second sync of the scene).
+    const bladesSeen = ['4', '5', '6'].includes(this.walkSim!.state.areaId);
+    for (const k of Object.keys(mech)) {
+      const v = mech[k];
+      if (typeof v === 'number') { if (k.endsWith('Progress') || k.endsWith('M')) progress[k] = v; }
+      else if (k === 'escapeSandLevelM' && v) for (const r of Object.keys(v)) progress[`${k}.${r}`] = v[r];
+      else if (k === 'bladeAnglesRad' && bladesSeen && Array.isArray(v)) v.forEach((angle: number, i: number) => { progress[`${k}.${i}`] = angle; });
+    }
     return { x: pose.x, y: pose.y, z: pose.z, yaw: pose.yaw, progress };
   }
 

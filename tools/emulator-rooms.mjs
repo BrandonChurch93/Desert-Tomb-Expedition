@@ -275,14 +275,24 @@ try {
   say('out of reach', `the shaft under the blade bridge: the walker is put on the layout's "Near ledge" (z -56 to -54) at ${at([r.walker.x, r.walker.y, r.walker.z])}; the right hand lets the sun disc go at ${at(overShaft)}, ${f3(farShaft)} m from the head, 0.5 m past the ledge's edge, over the shaft (in the layout the shaft lies from z -56 to -63.5 and goes down to y -15.5; the layout's bridge hangs down in it until its chain is pulled); ${one(actions)}; the sun disc is now ${r.tools.disc.location} at ${at(fell)}`);
   r = await stepTo(shaftTick + M.dropSeconds * HZ + 2, 30);
   const shaftWords = of(r, 'disc');
-  say('out of reach', `${r.tools.disc.location === 'unreachable' ? 'the thing is out of reach' : `NOT AS THE KIT HAS IT: the thing is ${r.tools.disc.location} at y ${f3(fell[1])}, level with the ledge's floor (y ${f3(r.walker.y)}): the live floor (src/scenes/colliders.ts, floorHeightAt) gives the ledge's height there and no shaft, so a thing does not fall down it; ${shaftWords.length ? `its dropped words "${shaftWords[0].text}" come after dropSeconds` : 'no words came'}. The floor is the world's, not this branch's`}`);
-  // The disc is taken up again so that nothing lies about for the rooms below.
+  check('out of reach', r.tools.disc.location === 'unreachable' && shaftWords.length === 0 && fell[1] < -15, 'a thing let go over the shaft under the blade bridge is out of reach, with no words (kit/02-SUBJECT.md line 344)', `the sun disc is ${r.tools.disc.location} at y ${f3(fell[1])} (the layout's shaft goes down to y -15.5); ${shaftWords.length} messages for it ${r.tick - shaftTick} ticks after the let-go`);
+  // The ledge's edge: the walker walks by the left stick straight at the shaft, the bridge not raised.
   await w.setHead([0, 1.6, 0]);
-  await w.walkTo([fell[0], fell[2]], { stop: 0.45, perFrame: 2 });
-  r = await e.report();
-  say('out of reach', `the walker walks by the left stick toward the thing and stands at ${at([r.walker.x, r.walker.y, r.walker.z])}: ${r.walker.z < -56 ? `${f3(-56 - r.walker.z)} m past the ledge's edge, at the ledge's own height, where the layout has the shaft: the live floor lets the walker stand over the shaft with the bridge not raised` : 'still on the ledge'}`);
-  r = await hand('out of reach', 'disc', 'right', [fell[0], fell[1] + 0.03, fell[2]], 'where it lies', 1, 'pickup', 'main_hand');
-  r = await hand('out of reach', 'disc', 'right', rideOf(r), 'the satchel, where it rides', 0, 'holster', 'rides_at');
+  const edgeFrom = await e.report();
+  await e.set({ left: { stick: [0, -1] } });
+  let edge = edgeFrom;
+  let furthest = edgeFrom.walker.z;
+  let backAtTick = null;
+  for (let i = 0; i < 40 && backAtTick === null; i++) {
+    await e.step(1);
+    edge = await e.report();
+    if (edge.walker.z > furthest + 0.3) backAtTick = edge.tick; else furthest = Math.min(furthest, edge.walker.z);
+  }
+  await e.set({ left: { stick: [0, 0] } });
+  await e.step(1);
+  check('out of reach', backAtTick !== null && furthest > -56.0 && Math.abs(edge.walker.x) < 1e-6 && Math.abs(edge.walker.z + 55.0) < 1e-6 && Math.abs(edge.walker.y + 3.5) < 1e-6, 'a walker who steps off the ledge\'s edge has fallen and is set back to the start of the bridge, [0, -3.5, -55.0] (kit/02-SUBJECT.md line 292)', `from ${at([edgeFrom.walker.x, edgeFrom.walker.y, edgeFrom.walker.z])} by the left stick; the furthest the walker stood was z ${f3(furthest)} (the ledge's edge is z -56); at tick ${backAtTick} the walker is at ${at([edge.walker.x, edge.walker.y, edge.walker.z])}`);
+  r = await stepTo(shaftTick + M.returnSeconds * HZ + 12, 30);
+  check('out of reach', r.tools.disc.location === 'rides_at' && of(r, 'disc').length === 0, 'the thing down the shaft is back where it rides after returnSeconds, with no message', `the sun disc is ${r.tools.disc.location} at tick ${r.tick}, let go at tick ${shaftTick}; ${of(r, 'disc').length} messages for it`);
   await w.setHead([0, 1.6, 0]);
 
   // ---- 4. the key, in the key room ---------------------------------------------------------------------------------
@@ -365,9 +375,35 @@ try {
     r = await hand('dropped slab', 'disc', 'right', [laySlab[0], laySlab[1] + 0.03, laySlab[2]], 'where it lies, the slabs set up again by the test', 1, 'pickup', 'main_hand');
     r = await hand('dropped slab', 'disc', 'right', rideOf(r), 'the satchel, where it rides', 0, 'holster', 'rides_at');
   }
+  // Behind the dropped slab, and the walker at it. The hand goes through the slab to the far side (in the live code a
+  // hand is not stopped by a solid: the hands' and the tools' work, not this branch's) and lets the thing go there.
+  if (slabOut) {
+    await w.setHead([0, 1.6, 0]);
+    await e.place(0.2, -66.21, Math.PI);
+    await e.step(1);
+    r = await hand('dropped slab', 'disc', 'right', rideOf(await e.report()), 'the satchel, where it rides', 1, 'pickup', 'main_hand');
+    await w.setHead([0, 1.6, 0]);
+    r = await e.report();
+    const behind = [0.2, r.walker.y + 1.3, -65.6];
+    const farBehind = await reach('right', behind);
+    actions = await w.grip('right', 0);
+    const behindTick = (await e.report()).tick;
+    await e.step(2);
+    r = await e.report();
+    const layBehind = r.tools.disc.position;
+    check('dropped slab', farBehind <= ARM_M && r.tools.disc.location === 'unreachable' && of(r, 'disc').length === 0, 'a thing let go behind the dropped slab is out of reach, with no words (kit/02-SUBJECT.md line 344)', `the right hand lets the sun disc go at ${at(behind)}, ${f3(farBehind)} m from the head, on the bridge's side of the slab (the slab's solid lies from z -66 to -65.7); ${one(actions)}; it lies at ${at(layBehind)} and is ${r.tools.disc.location} two ticks later; walker ${at([r.walker.x, r.walker.y, r.walker.z])}`);
+    await w.setHead([0, 1.6, 0]);
+    await e.set({ left: { stick: [0, -1] } });
+    await e.step(40, 2);
+    await e.set({ left: { stick: [0, 0] } });
+    await e.step(1);
+    r = await e.report();
+    check('dropped slab', r.walker.z <= -66.0 - 0.19, 'the doorway under the dropped slab stops the walker', `40 ticks of the left stick straight at the slab: the walker stands at ${at([r.walker.x, r.walker.y, r.walker.z])}, ${f3(-66.0 - r.walker.z)} m from the slab's face (z -66); the body is ${f3(config.walk.bodyWidthM / 2)} m to its edge`);
+    r = await stepTo(behindTick + M.returnSeconds * HZ + 12, 30);
+    check('dropped slab', r.tools.disc.location === 'rides_at' && of(r, 'disc').length === 0, 'it is back where it rides after returnSeconds, with no message', `the sun disc is ${r.tools.disc.location} at tick ${r.tick}, let go at tick ${behindTick}`);
+  }
   await e.mech({ keyRoomDoorDropProgress: 0 });
   await e.step(2);
-  say('dropped slab', 'MISSING, emulator: a thing let go behind the dropped slab is not tried: with no solid in the doorway there is no behind');
   // ---- 5. the mask, in the burial chamber --------------------------------------------------------------------------
   await thingInRoom('mask', 'right', [0.96, -111.188, Math.PI / 2], false);
 
@@ -375,7 +411,8 @@ try {
   // The escape does not start by a hand in the live code yet, so the test sets the state: the escape runs, the walker
   // in the burial chamber, the sand 0.5 m deep there. From then the tick's own rule lets the sand rise.
   await w.setHead([0, 1.6, 0]);
-  await e.place(0.96, -109.6, 0);
+  // Open floor of the burial chamber, clear of every solid (the sarcophagus's box stands further in).
+  await e.place(0, -108, 0);
   await e.step(1);
   r = await hand('sand', 'disc', 'right', rideOf(await e.report()), 'the satchel, where it rides', 1, 'pickup', 'main_hand');
   await w.setHead([0, 1.6, 0]);
@@ -395,7 +432,9 @@ try {
   const sandWords = of(r, 'disc');
   const depthNow = r.mechanisms.escapeSandLevelM.burial;
   say('sand', `the right hand lets the sun disc go at ${at(sandPoint)}, ${f3(farSand)} m from the head; ${one(actions)}; it lies at ${at(inSand)}, ${f3(inSand[1] - floorY)} m above the floor (y ${f3(floorY)}), the sand ${f3(depthAtLetGo)} m deep at the let-go and ${f3(depthNow)} m deep ${r.tick - sandTick} ticks later: the thing is ${f3(depthNow - (inSand[1] - floorY))} m under the sand; walker now ${at([r.walker.x, r.walker.y, r.walker.z])}`);
-  say('sand', r.tools.disc.location === 'unreachable' && sandWords.length === 0 ? 'the thing under the sand is out of reach, with no words' : `NOT AS THE KIT HAS IT (config messages.unreachable: "In the escape a thing that has gone under the rising sand counts as out of reach whatever the depth"): the thing under the sand is ${r.tools.disc.location}, with ${sandWords.length ? `the words "${sandWords[0].text}" (${sandWords[0].kind})` : 'no words'}: the live tick has no rule for the sand. Left, not mended in this hour: a mend needs the sand's depth of the thing's room in the tools' step (src/walk/state-table.ts, stepToolsAndMessages; src/hands/tools.ts, stepToolSystem), which the performer's list shares`);
+  check('sand', r.tools.disc.location === 'unreachable' && sandWords.length === 0 && depthNow > inSand[1] - floorY, 'in the escape a thing under the rising sand is out of reach whatever the depth, with no words (kit/02-SUBJECT.md lines 344 and 345)', `the sun disc is ${r.tools.disc.location}, ${f3(depthNow - (inSand[1] - floorY))} m under the sand, ${sandWords.length} messages for it ${r.tick - sandTick} ticks after the let-go`);
+  r = await stepTo(sandTick + M.returnSeconds * HZ + 12, 30);
+  check('sand', r.tools.disc.location === 'rides_at' && of(r, 'disc').length === 0, 'it is back where it rides after returnSeconds, with no message', `the sun disc is ${r.tools.disc.location} at tick ${r.tick}, let go at tick ${sandTick}; the sand is ${f3(r.mechanisms.escapeSandLevelM.burial)} m deep then; walker ${at([r.walker.x, r.walker.y, r.walker.z])}`);
   say('all', 'MISSING: the way to the key room and the burial chamber is not walked: past the door seal the rooms\' mechanisms have no live use by a hand (not this branch\'s), so the test puts the walker there. The spiked ceiling, the gears and the sarcophagus\'s lid and lock are not tried');
   say('all', 'MISSING: nothing here is a picture read: the words and the things are measured from the scene by code, in the eye views the session drew last');
 } catch (err) {

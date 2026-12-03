@@ -45,6 +45,36 @@ async function second(hz, blend) {
   } finally { await e.close(); }
 }
 
+/** The other moving things: how the test sets each moving, and which drawn value of a frame is read. */
+const THINGS = [
+  { name: "the pillars hall's far door leaf", mech: { sunBeamHitsSeal: true }, key: 'farDoorX', read: 'drawn part, the left leaf\'s place across the door', unit: 'mm', scale: 1000, even: true },
+  { name: 'the blade bridge swinging level', mech: { bridgeChainPulled: true }, key: 'bridgeDeployed', read: 'drawn from, the deck\'s part of its quarter turn', unit: 'of the swing', scale: 1, even: true },
+  { name: "the key room's spiked ceiling", mech: { keyRoomTrapActive: true }, key: 'ceilingY', read: 'drawn part, the ceiling slab\'s height', unit: 'mm', scale: 1000, even: true },
+  { name: "the key room's door slabs", mech: { keyRoomTrapActive: true }, key: 'keySlabsDrawnFrom', read: 'drawn from, the slabs\' part of their drop', unit: 'of the drop', scale: 1, even: true, frames: 0.5 },
+  { name: "the sarcophagus's lid", mech: { sarcophagusUnlocked: true, sarcophagusLidOpenProgress: 0.001 }, key: 'lidX', read: 'drawn part, the lid\'s place along its slide', unit: 'mm', scale: 1000, even: true },
+  { name: "the escape's sand in the burial chamber", place: [0, -108], mech: { escapeActive: true, escapeFurthestRoom: 'burial' }, key: 'sandBurialDrawnFrom', read: 'drawn from, the sand\'s depth', unit: 'mm', scale: 1000, even: true },
+  { name: 'a swinging blade, seen from the near ledge', place: [0.5, -55.2], mech: null, key: 'bladeTurn', read: 'drawn part, the first blade\'s turn', unit: 'deg', scale: 180 / Math.PI, even: false },
+];
+
+/** One second of frames at `hz` (or the part of it `thing.frames` names) of one moving thing. */
+async function secondOfThing(thing, hz, blend) {
+  const e = await openEmulator({ tier: 'rough' });
+  try {
+    await e.enter();
+    await e.set({ head: { p: [0, 1.6, 0], q: [0, 0, 0, 1] }, left: { p: [-0.2, 1.2, -0.3], stick: [0, 0] }, right: { p: [0.2, 1.2, -0.3], stick: [0, 0] } });
+    if (thing.place) await e.place(thing.place[0], thing.place[1], 0);
+    if (thing.mech && !(await e.mech(thing.mech))) throw new Error(`the test could not set ${thing.name} moving`);
+    await e.step(6);
+    const before = await e.report();
+    await e.pace(Math.round(hz * (thing.frames ?? 1)), hz, blend);
+    const r = await e.report();
+    const d = r.drawn.map((f) => f.things[thing.key]);
+    if (d.some((v) => typeof v !== 'number')) throw new Error(`${thing.name}: the frame has no drawn value ${thing.key}`);
+    const steps = d.slice(2).map((v, i) => Math.abs(v - d[i + 1]));
+    return { frames: d.length, ticks: r.tick - before.tick, max: Math.max(...steps), min: Math.min(...steps), all: Math.abs(d[d.length - 1] - d[0]), inputs: r.inputsSha256, state: r.stateSha256 };
+  } finally { await e.close(); }
+}
+
 /** One second of frames at `hz`: the right stick held to the side with the turn set smooth, or the tomb door opening. */
 async function secondOf(what, hz, blend) {
   const e = await openEmulator({ tier: 'rough' });
@@ -109,7 +139,27 @@ try {
     check(blent.max - blent.min < EVEN_M && Math.abs(blent.max - (plain.max * HZ) / hz) < EVEN_M, `${hz} Hz emulator, with the blend the slab is drawn moving by even steps frame to frame`, `largest less smallest ${mm(blent.max - blent.min)} mm (the check allows ${mm(EVEN_M)} mm); the step ${mm(blent.max)} mm against ${mm((plain.max * HZ) / hz)} mm`);
     check(blent.state === plain.state && blent.inputs === plain.inputs && blent.ticks === plain.ticks, `${hz} Hz emulator, the blend does not touch the state of the opening door`, `${blent.ticks} ticks both; inputs sha256 ${blent.inputs}; end state sha256 ${blent.state}`);
   }
-  lines.push('MISSING, emulator: of the moving things one is measured, the tomb door\'s slab. The key room\'s slabs, the sand, the blade bridge and the others are blended by the same part of a tick and not measured here. Things in a hand follow the hand; a thing let go lies where the tick put it');
+  // The other moving things (follow-up 7, item 4): each set moving by the test's own setting of the state, then one
+  // second of frames at 72 and at 90 Hz, without the blend and with it.
+  lines.push('the other moving things, in the headset emulator. No hand sets them moving in the live code yet (the rooms\' mechanisms by a hand are not this branch\'s), so the test sets the state\'s own switch for each and the tick moves it. "drawn part" is the part\'s own place read from the scene; "drawn from" is the number the picture of that frame was made from, where the staging has no one part to read');
+  for (const thing of THINGS) {
+    for (const hz of [72, 90]) {
+      const plain = await secondOfThing(thing, hz, false);
+      const blent = await secondOfThing(thing, hz, true);
+      const u = (v) => `${(v * thing.scale).toFixed(6)} ${thing.unit}`;
+      lines.push(`${hz} Hz ${thing.name}, emulator | no blend | ${plain.frames} frames, ${plain.ticks} ticks | ${thing.read}: step frame to frame largest ${u(plain.max)}, smallest ${u(plain.min)}; ${u(plain.all)} from the first frame to the last`);
+      lines.push(`${hz} Hz ${thing.name}, emulator | blended between the last two ticks | ${blent.frames} frames, ${blent.ticks} ticks | ${thing.read}: step frame to frame largest ${u(blent.max)}, smallest ${u(blent.min)}; ${u(blent.all)} from the first frame to the last`);
+      if (thing.even) {
+        check(plain.min < 1e-12 && plain.max > 0, `${hz} Hz emulator, without the blend ${thing.name} judders: a frame of no tick stands still`, `smallest ${u(plain.min)}, largest ${u(plain.max)}`);
+        check(blent.min > 0 && (blent.max - blent.min) < 1e-6 * blent.max + 1e-9 && Math.abs(blent.max - (plain.max * HZ) / hz) < 1e-6 * blent.max + 1e-9, `${hz} Hz emulator, with the blend ${thing.name} is drawn moving by even steps frame to frame`, `largest less smallest ${u(blent.max - blent.min)}; the step ${u(blent.max)} against ${u((plain.max * HZ) / hz)}, a tick's way by ${HZ}/${hz}`);
+      } else {
+        check(plain.min < 1e-12 && blent.min > 0, `${hz} Hz emulator, ${thing.name} swings as a pendulum, so its steps are not even by its nature: without the blend a frame of no tick stands still, with it no frame does`, `no blend smallest ${u(plain.min)}, largest ${u(plain.max)}; blended smallest ${u(blent.min)}, largest ${u(blent.max)}`);
+      }
+      check(blent.state === plain.state && blent.inputs === plain.inputs && blent.ticks === plain.ticks, `${hz} Hz emulator, the blend does not touch the state of ${thing.name}`, `${blent.ticks} ticks both; inputs sha256 ${blent.inputs}; end state sha256 ${blent.state}`);
+    }
+  }
+  lines.push('emulator, the key room\'s two door slabs: the staging draws them as a switch, shut once the state\'s keyRoomDoorDropProgress passes 0.35 (src/scenes/blockout.ts, setDoorsShut), so no part of theirs travels in the picture and there is nothing to blend but the number above; their solid goes down with the progress on whole ticks (src/scenes/colliders.ts, keyRoomSlabCentreY)');
+  lines.push('MISSING, emulator: the scorpion and the falling things of the escape (kings, columns, the bridge\'s pieces, the tomb front) are not measured here. Things in a hand follow the hand; a thing let go lies where the tick put it');
   lines.push('MISSING: the walk drawn by the blend stands one tick (1/60 s) behind the state; the head and the hands are not held back. What a wearer feels of it is not known from an emulator');
 } catch (err) {
   failed = err;
