@@ -1,7 +1,7 @@
-// Joins the three part records of a headset emulator run into its whole record:
+// Joins the part records (three of the rooms run, four of the draw run) of a headset emulator run into its whole record:
 //   node tools/emulator-join.mjs rooms   -> tools/reports/phase-2/emulator-rooms.txt
 //   node tools/emulator-join.mjs draw    -> tools/reports/phase-2/emulator-draw.txt
-// Each part was run alone (ROOMS_PART / DRAW_PART = 1, 2, 3). The whole record names each part's sha256 and its count
+// Each part was run alone (ROOMS_PART = 1, 2, 3; DRAW_PART = 1, 2, 3, 4). The whole record names each part's sha256 and its count
 // of checks, then holds the parts' lines as they stand. It runs nothing itself and passes only if every part passed.
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
@@ -15,20 +15,23 @@ export function resultOf(text) {
   return m ? { passed: Number(m[2]), of: Number(m[3]), ok: m[1] === 'every check passed' } : null;
 }
 
-/** The whole record's lines from the three parts' texts (each line without its "emulator | " prefix). */
+/** How many parts each run is cut into. */
+export const PARTS = { rooms: 3, draw: 4 };
+
+/** The whole record's lines from the parts' texts (each line without its "emulator | " prefix). */
 export function joined(run, parts) {
-  const lines = [`the whole ${run} run, in the headset emulator, as its three parts joined; each part was run alone on the machine. The emulator is not a headset: no line of this record is a number from a headset`];
+  const lines = [`the whole ${run} run, in the headset emulator, as its ${parts.length} parts joined; each part was run alone on the machine. The emulator is not a headset: no line of this record is a number from a headset`];
   let passed = 0;
   let of = 0;
   let ok = true;
   parts.forEach((p, i) => {
     const r = p.text === null ? null : resultOf(p.text);
-    if (!r) { ok = false; lines.push(`part ${i + 1} of 3 | MISSING: ${p.name} ${p.text === null ? 'is not there' : 'has no result line'}`); return; }
+    if (!r) { ok = false; lines.push(`part ${i + 1} of ${parts.length} | MISSING: ${p.name} ${p.text === null ? 'is not there' : 'has no result line'}`); return; }
     passed += r.passed; of += r.of; ok = ok && r.ok && r.passed === r.of;
-    lines.push(`part ${i + 1} of 3 | ${p.name} | sha256 ${createHash('sha256').update(p.text).digest('hex')} | ${r.passed} of ${r.of} checks passed${r.ok ? '' : ' | NOT EVERY CHECK PASSED OR THE PART WAS STOPPED'}`);
+    lines.push(`part ${i + 1} of ${parts.length} | ${p.name} | sha256 ${createHash('sha256').update(p.text).digest('hex')} | ${r.passed} of ${r.of} checks passed${r.ok ? '' : ' | NOT EVERY CHECK PASSED OR THE PART WAS STOPPED'}`);
   });
   for (const p of parts) if (p.text !== null) for (const l of p.text.trimEnd().split('\n')) lines.push(l.replace(/^emulator \| /, ''));
-  lines.push(`result of the whole: ${ok ? 'every check passed' : 'A CHECK FAILED OR A PART IS MISSING'}; ${passed} of ${of} checks passed in the three parts; the lines marked MISSING or NOT AS THE KIT HAS IT are not passed`);
+  lines.push(`result of the whole: ${ok ? 'every check passed' : 'A CHECK FAILED OR A PART IS MISSING'}; ${passed} of ${of} checks passed in the ${parts.length} parts; the lines marked MISSING or NOT AS THE KIT HAS IT are not passed`);
   return { lines, ok, passed, of };
 }
 
@@ -36,7 +39,7 @@ if (process.argv[1] && process.argv[1].endsWith('emulator-join.mjs')) {
   const run = process.argv[2];
   if (run !== 'rooms' && run !== 'draw') { console.error('usage: node tools/emulator-join.mjs rooms|draw'); process.exit(2); }
   const dir = join(process.cwd(), 'tools', 'reports', 'phase-2');
-  const parts = [1, 2, 3].map((n) => {
+  const parts = Array.from({ length: PARTS[run] }, (_, i) => i + 1).map((n) => {
     const name = `emulator-${run}-part-${n}.txt`;
     const path = join(dir, name);
     return { name, text: existsSync(path) ? readFileSync(path, 'utf8') : null };
