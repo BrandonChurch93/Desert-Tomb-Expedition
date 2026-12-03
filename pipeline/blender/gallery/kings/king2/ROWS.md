@@ -301,3 +301,45 @@ State: in work.
 - Commands added: `blender --background out/work/k2/king2_build.blend --python pipeline/blender/gallery/kings/king2/measure_eyes_12.py`.
 - Working looks only (not part of the recipe): `K2_SET="NAME=value,..."` sets constants of `build_king2.py` for one
   run and `K2_BLEND` names the build's file, read by `render_king2.py` too.
+
+## Follow-up 13 (Dec 3, 2026, read 1:10 PM MT)
+
+State: in work.
+
+- Merged `origin/main` twice, keeping King 2's own newer files: at `da11177` (as `a49ff7a`) at the round's start, and
+  at `b3e0326` (as `e42536f`) before the hall stills. `config/look.json` there has `galleryLighting.flameColorLinear`
+  [1.0, 0.56, 0.42] (0.24 at `da11177`). Every hall still of this round stands on `b3e0326`.
+- Measured on `T-D` by code (`measure_sheet_13.py`, table `sheet_table_13.json`; d is the eyes' distance, 64 pixels):
+  the eye's opening between the lids' two dark lines 6 pixels, 0.094 d, 0.0052 H, both eyes; the upper lid's plate
+  from its edge to the dark line under the brow 0.094 d; the gold face's width at 0.870 H 0.1177 H; the fingers'
+  pitch on the fist round the roll (the dark gaps between the fingers) 21 pixels, 0.018 H; the gold arm's lightness
+  p05 0.066, p50 0.273, p95 0.406 (p05 over p50 0.241). The knuckles' height over the hand's back cannot be read from
+  a front view; no number is given for it.
+- The face's large form (`build_king2.py`, `sculpt_face`): the cheeks widened at the cheekbones (`CHEEK_WIDE` 0.03,
+  `CHEEK_FULL` 0.05): the mesh at 0.870 H 0.1152 H to 0.1176 H (the sheet 0.1177 H); the brow `BROW_OUT` 0.15 to
+  0.18 d (0.22 read as a block); the sockets `EYE_IN` 0.035 to 0.045 d. The baked face lines that cut the face
+  (the lead: "sharp creases", "a mask") are faint and soft now (`bake_king2.py`: `FACE_LINE_DARK` 0.70 to 0.25, their
+  bump 30 mm to 10 mm, wider ramps, the arcs under the eyes at 0.45 and fewer).
+- The lids: the upper lid's plate and its crease by the sheet's measure (`LID_PLATE` 0.094 d; the crease lay 0.16 d
+  over the edge until then). A first try closed the opening to the sheet's (0.12 d) and laid the lids on the
+  eyeball's dome: from the walker's place 0.07 of the eyeball's disc showed and the eyes read shut, and the lids'
+  rims crumpled; taken out. From the walker's place now (`measure_eyes_12.py`): the opening 0.166 d high (0.206 d in
+  follow-up 12; the sheet, from the front, 0.094 d), 0.427 and 0.376 d wide; 0.255 and 0.219 of the disc show (0.341
+  and 0.291 before: the brow is heavier and the eyes lie deeper).
+- The nails as form: on each of the ten fingers' last parts, on the side away from the palm, the nail's plate is laid
+  flat and sunk by `NAIL_SINK` 0.10 of the finger's half thickness; its root and sides are a groove in the normal and
+  roughness maps (`k2_nails`, `bake_king2.py`). From the front the nails face the body and the fists' undersides: they
+  do not show in the front stills. The fingers' pitch on the mesh between the middle joints, in 3D: 0.026 H (the
+  sheet's 0.018 H is read in the picture's plane; not like for like); the fingers' thickness stays 0.0146 H.
+- The gold: wear from the generated sheet, take 3 of 4 (rows above; `generated/RECIPE.md`, 2). Its dark patches are a
+  patina in the albedo and in the roughness; the hollows' patina from the mesh's own creases is wider and darker.
+  Metalness mean 0.906 (0.905), roughness mean 0.468 (0.357). On the maps still in neutral light the arm's lightness
+  is p05 0.275, p50 0.372, p95 0.857, p05 over p50 0.738 (follow-up 12: 0.286, 0.394, 0.973, 0.727): the mirror's
+  peak is down, the hollows are not as dark as the sheet's 0.241, whose darks are also its light's shadows.
+- The beard: generated sheet, take 2 of 4 (wavy strands). Its colour stays the sheet's: albedo ridges (99, 100, 139),
+  grooves (58, 56, 82), all (75, 74, 107). Steel 1 of 4 and stones 1 of 4 as before; no new take of them this round.
+- The fire sheets were baked again on the new mesh after the maps (a first run in this round read the old mesh's
+  file and was thrown away): right 2 peak 10.10, mean 0.0486 (follow-up 12: 14.69, 0.0506); right 3 peak 13.07, mean 0.0400 (11.15, 0.0415).
+- In the hall of `b3e0326` (`measure_hall_11.py` on unmarked stills that stay under `out/work/`): face view, follow-up 12 (flame blue 0.24) against now (0.42): the beard box median (28, 11, 8) to (26, 10, 10), its upper quarter (87, 56, 49) to (88, 53, 63), no pixel of blue hue in either; the blade (64, 45, 37) to (58, 40, 38); the cap's gold (184, 103, 17) to (165, 80, 16). The albedo stays the sheet's; no colour is set for the hall.
+- Not begun, as ruled: the second state and a lighter copy.
+- Commands added: `python3 pipeline/blender/gallery/kings/king2/measure_sheet_13.py out/work/k2/maps_f13.png`.
