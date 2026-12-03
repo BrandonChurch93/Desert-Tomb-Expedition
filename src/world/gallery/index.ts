@@ -325,6 +325,10 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     fireAndAir?.update(litFlags, timeS);
   };
 
+  if (typeof window !== 'undefined') {
+    (window as unknown as Record<string, unknown>).__DTE_GALLERY_TORCHES__ = setLitTorches;
+  }
+
   return {
     group,
     meshes,
