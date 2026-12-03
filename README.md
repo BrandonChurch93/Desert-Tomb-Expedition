@@ -46,7 +46,7 @@ Further parameters, never shown on the page:
 
 A value that is not allowed is repaired to the nearest one that is, with a note in the console.
 
-Keys in `live`, as the test scene has them: W and S or the up and down arrows to walk, A and D to step sideways, Q and E or the left and right arrows to turn, Shift to run, F to light the next fire. The walker's own keys come with the walk.
+Keys in `live`, as the test scene has them: W and S or the up and down arrows to walk, A and D to step sideways, Q and E or the left and right arrows to turn, Shift to run, F to light the next fire. The test scene has no light but its fires, so in `live` its first fire is lit at the start, and a note names the keys until one is pressed. The walker's own keys come with the walk.
 
 ## Helper commands
 

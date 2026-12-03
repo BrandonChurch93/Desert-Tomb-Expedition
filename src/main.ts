@@ -46,7 +46,13 @@ async function start() {
     pending = { tick: 0, move: [f, r], run: held.has('ShiftLeft') || held.has('ShiftRight'), turn: t, ...(pending && pending.light ? { light: pending.light } : {}) };
   };
   if (mode === 'live') {
+    // The test scene has no light but its fires. The first is lit at the start, so that the page does not open black,
+    // and a note names the keys until one is pressed. Stills and takes are made in capture and autopilot, which have neither.
+    engine.sim.addInputs([{ tick: 0, light: [0] }]);
+    let noteUp = !stats;
+    if (noteUp) say('Heavy test scene of Phase 0. It is not the world.\nF lights the next fire. W and S walk, A and D step sideways.\nQ and E turn, Shift runs.');
     addEventListener('keydown', (e) => {
+      if (noteUp) { noteUp = false; say(''); }
       held.add(e.code); controls();
       if (e.code === 'KeyF') { const next = engine.sim.state.fires.findIndex((v) => v < 0); if (next >= 0) pending = { ...(pending ?? { tick: 0 }), light: [next] }; }
     });
