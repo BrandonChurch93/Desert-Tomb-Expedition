@@ -292,9 +292,9 @@
     "scorpionState": "at-rest-in-end-bay"
   },
   "galleryLighting": {
-    "flameColorLinear": [1.0, 0.74, 0.54],
-    "gain": 0.9,
-    "glow": 0.35,
+    "flameColorLinear": [1.0, 0.6, 0.3],
+    "gain": 1.3,
+    "glow": 0.38,
     "goldGlowScale": 0.0,
     "envKnee": 0.45,
     "mirror": 1.15,
@@ -302,8 +302,8 @@
     "goldFirePointHdr": 7.5,
     "goldNormalScale": 0.35,
     "pillarNormalScale": 0.45,
-    "cobwebOpacity": 0.45,
-    "cobwebLift": 1.35,
+    "cobwebOpacity": 0.85,
+    "cobwebLift": 2.1,
     "pillarSootOpacity": 0.08,
     "torchLightCap": 4.5,
     "torchLiveStrength": 3.2,
