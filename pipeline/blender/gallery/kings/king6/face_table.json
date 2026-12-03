@@ -86,15 +86,15 @@
  },
  "maps_still": {
   "eye_left": {
-   "forehead_brightest_z": 0.829,
-   "dark_from_z": 0.827,
-   "dark_to_z": 0.818,
-   "darkest_z": 0.824
+   "forehead_brightest_z": 0.834,
+   "dark_from_z": 0.831,
+   "dark_to_z": 0.83,
+   "darkest_z": 0.831
   },
   "eye_right": {
    "forehead_brightest_z": 0.832,
    "dark_from_z": 0.826,
-   "dark_to_z": 0.824,
+   "dark_to_z": 0.823,
    "darkest_z": 0.824
   },
   "middle_line_dark_runs_z": [
@@ -106,7 +106,7 @@
   "nose_underside": {
    "z": 0.773,
    "dark_half_width_left_right": [
-    0.0015,
+    0.0,
     0.0031
    ]
   },
@@ -123,7 +123,7 @@
    },
    {
     "x": 0.026,
-    "beard_begins_z_left": 0.782,
+    "beard_begins_z_left": 0.806,
     "beard_begins_z_right": 0.806
    },
    {
@@ -147,6 +147,6 @@
     "beard_begins_z_right": null
    }
   ],
-  "file": "maps_31.png"
+  "file": "maps_34.png"
  }
 }

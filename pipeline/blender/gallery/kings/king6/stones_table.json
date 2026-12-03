@@ -2,7 +2,7 @@
  "folder": "public/assets/gallery/kings/king6",
  "lapis": {
   "all": {
-   "texels": 14529,
+   "texels": 11658,
    "metal_mean": 0.0,
    "metal_max": 0.0,
    "rough_mean": 0.461,
@@ -10,17 +10,17 @@
    "rough_p90": 0.62
   },
   "inner": {
-   "texels": 9670,
+   "texels": 2785,
    "metal_mean": 0.0,
    "metal_max": 0.0,
-   "rough_mean": 0.432,
+   "rough_mean": 0.417,
    "rough_p10": 0.314,
    "rough_p90": 0.62
   }
  },
  "turquoise": {
   "all": {
-   "texels": 16260,
+   "texels": 16387,
    "metal_mean": 0.0,
    "metal_max": 0.0,
    "rough_mean": 0.46,
@@ -28,7 +28,7 @@
    "rough_p90": 0.62
   },
   "inner": {
-   "texels": 10893,
+   "texels": 10863,
    "metal_mean": 0.0,
    "metal_max": 0.0,
    "rough_mean": 0.431,
@@ -38,7 +38,7 @@
  },
  "gold": {
   "all": {
-   "texels": 4163515,
+   "texels": 4163705,
    "metal_mean": 0.878,
    "metal_max": 0.878,
    "rough_mean": 0.343,
@@ -46,10 +46,10 @@
    "rough_p90": 0.384
   },
   "inner": {
-   "texels": 4138614,
+   "texels": 4138762,
    "metal_mean": 0.878,
    "metal_max": 0.878,
-   "rough_mean": 0.343,
+   "rough_mean": 0.344,
    "rough_p10": 0.306,
    "rough_p90": 0.384
   }

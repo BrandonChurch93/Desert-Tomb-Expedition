@@ -247,6 +247,8 @@ python3 pipeline/blender/gallery/kings/king6/measure_world_still.py out/work/sti
   The brow roll is 0.0030 H thick at the nose (0.0019 before), thinning to the temple and at its end by the nose.
   The fists are solved to 0.0630 H high (0.0600 before) after `measure_fingers.py`, which finds the creases between
   the fingers on the sheet and on the front still; its strips spread by about 0.003 H. The zigzag's first turn under
-  the arms stands at the sheet's height (0.4946 H in code; 0.512 before), which was the cause of the long period.
+  the arms stood at 0.512 H in code against the sheet's 0.4973, which was the cause of the long period; the turns below
+  the arms are now set so that the front still reads them at the sheet's heights (period 0.0794 on the sheet, 0.0822
+  before, 0.0792 after; every turn within 0.0008 H; `zigzag_table.json`).
 - Since the merge of the gallery's second landing (`origin/main` `f4335ff`), the view `gallery.king6.close` is main's;
   this branch keeps `gallery.king6.face` in `src/core/engine.ts` (lines marked `// King 6`).

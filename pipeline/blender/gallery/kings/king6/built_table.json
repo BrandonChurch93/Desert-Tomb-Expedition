@@ -1,5 +1,5 @@
 {
- "triangles": 41310,
+ "triangles": 41182,
  "soles_y": -2.8,
  "crown_top_y": 0.7,
  "height_m": 3.5,
@@ -210,9 +210,9 @@
   },
   {
    "what": "fist_w",
-   "sheet": 0.06,
-   "built": 0.06,
-   "diff": -0.0
+   "sheet": 0.063,
+   "built": 0.063,
+   "diff": 0.0
   },
   {
    "what": "forearm_w",
@@ -241,14 +241,14 @@
   {
    "what": "fist_staff_x",
    "sheet": -0.059,
-   "built": -0.0578,
-   "diff": 0.0012
+   "built": -0.0577,
+   "diff": 0.0013
   },
   {
    "what": "fist_rope_x",
    "sheet": 0.039,
-   "built": 0.0375,
-   "diff": -0.0015
+   "built": 0.0374,
+   "diff": -0.0016
   },
   {
    "what": "staff_x",
