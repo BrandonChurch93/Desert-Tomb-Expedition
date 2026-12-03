@@ -144,17 +144,19 @@ export function buildCauseTestPlan(root) {
     if (!validModels.has(c.model)) throw new Error(`Model "${c.model}" is not named in config/showcase.json`);
     const extraAllowedEndings = c.endingKind === 'short' ? [shortEnding] : [];
     const text = validatePromptRules(c.prompt, promptEnding, { extraAllowedEndings });
-    const plannedCredits = Math.ceil(c.seconds * rate);
+    const plannedCredits = Math.round(c.seconds * rate);
+    const promptInfluence = typeof c.promptInfluence === 'number' ? c.promptInfluence : config.elevenlabs.promptInfluence;
     return {
       cueId: c.id,
       cell: c.cell,
       endingKind: c.endingKind,
       model: c.model,
+      promptInfluence,
       seconds: c.seconds,
       loop: Boolean(c.loop),
       text,
       plannedCredits,
-      step: `b4_cause_test:${c.cell}`,
+      step: c.cell,
     };
   });
 

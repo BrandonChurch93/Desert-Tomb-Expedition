@@ -364,9 +364,10 @@ describe('sound.mjs CLI helpers', () => {
     expect(realConfig.elevenlabs.checks.maxTurnUpDb).toBe(20);
 
     const b4 = buildCauseTestPlan(ROOT);
-    expect(b4.calls).toHaveLength(20);
-    expect(b4.totalPlanned).toBe(284);
-    expect(b4.calls.filter((c) => c.endingKind === 'short')).toHaveLength(10);
-    expect(b4.calls.filter((c) => c.endingKind === 'kit')).toHaveLength(10);
+    expect(b4.calls).toHaveLength(6);
+    expect(b4.totalPlanned).toBe(89);
+    expect(b4.calls.every((c) => c.model === 'eleven_text_to_sound_v3')).toBe(true);
+    expect(b4.calls.every((c) => c.promptInfluence === 0.7)).toBe(true);
+    expect(b4.calls.every((c) => c.cell === 'cause-test stage 1: v3, short prompt, influence 0.7')).toBe(true);
   });
 });

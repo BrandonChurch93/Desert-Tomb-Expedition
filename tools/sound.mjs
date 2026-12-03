@@ -793,13 +793,14 @@ export async function executeRemakes({ root = ROOT, cueIds = null, credHandle = 
   return { ok: results.every((r) => r.ok), count: results.length, results };
 }
 
-export async function executeCauseTest({ root = ROOT, credHandle = '', noPush = false, maxCalls = Infinity } = {}) {
+export async function executeCauseTest({ root = ROOT, credHandle = '', noPush = false, maxCalls = Infinity, cueIds = null } = {}) {
   if (!credHandle) {
     throw new Error('No ElevenLabs credential handle supplied. Pass --cred-handle <handle> or set ELEVENLABS_CRED_HANDLE.');
   }
   const config = JSON.parse(readFileSync(join(root, 'config/showcase.json'), 'utf8'));
   const elevenlabs = config.elevenlabs;
   const plan = buildCauseTestPlan(root);
+  const selectedCalls = cueIds && cueIds.length > 0 ? plan.calls.filter((c) => cueIds.includes(c.cueId)) : plan.calls;
   const ledgerPath = join(root, 'audio/LEDGER.csv');
   const privateRepoDir = join(root, 'audio/private');
   const testDir = join(privateRepoDir, 'sfx/b4-cause-test');
@@ -808,137 +809,150 @@ export async function executeCauseTest({ root = ROOT, credHandle = '', noPush = 
   mkdirSync(tmpDir, { recursive: true });
 
   const results = [];
-  let mismatchCount = 0;
-  let deltaCheckPassed = false;
   let executed = 0;
 
-  for (const call of plan.calls) {
+  for (const call of selectedCalls) {
     if (executed >= maxCalls) break;
     validateOutboundText(call.text);
     const repoState = checkPrivateSoundRepo(privateRepoDir);
-    if (!repoState.ok) throw new Error(`Private sound repo guard failed before ${call.cell}/${call.cueId}: ${repoState.reason}`);
+    if (!repoState.ok) throw new Error(`Private sound repo guard failed before ${call.cueId}: ${repoState.reason}`);
 
-    const outPath = join(testDir, `${call.cell}_${call.cueId}.wav`);
+    const outPath = join(testDir, `stage1_${call.cueId}.wav`);
     if (existsSync(outPath)) continue;
 
     const ledgerBefore = readLedger(ledgerPath);
     if (ledgerBefore.spent + call.plannedCredits > plan.limit) {
-      throw new Error(`Budget guard: ${call.cell}/${call.cueId} (${call.plannedCredits} cr) would push spent ${ledgerBefore.spent} over Row 1 limit ${plan.limit}`);
+      throw new Error(`Budget guard: ${call.cueId} (${call.plannedCredits} cr) would push spent ${ledgerBefore.spent} over Row 1 limit ${plan.limit}`);
     }
-
-    // Manager Part A2: read account remaining right before and right after the first paid call (and second if first differs).
-    const needDeltaCheck = !deltaCheckPassed;
-    const beforeRemaining = needDeltaCheck ? await fetchSubscriptionRemaining(credHandle) : null;
 
     const timeMt = nowMountainTime();
     appendLedgerRow(ledgerPath, {
       time_mt: timeMt,
       cue_id: call.cueId,
-      file_num: call.cell,
+      file_num: 'stage1',
       model: call.model,
       seconds: call.seconds,
       loop: call.loop ? 'true' : 'false',
       planned_credits: call.plannedCredits,
       charged_credits: '',
-      running_total: ledgerBefore.spent,
-      cap: elevenlabs.cap,
-      status: 'requested',
-      step: call.step,
+      running_total: '',
+      note: `${call.cell} (in_flight)`,
       cost_source: '',
     });
 
-    const resp = await callElevenLabsSound({
-      credHandle,
-      text: call.text,
-      modelId: call.model,
-      durationSeconds: call.seconds,
-      loop: call.loop,
-      outputFormat: 'pcm_48000',
-    });
+    const rawOut = join(tmpDir, `stage1_${call.cueId}.${call.model}.raw`);
+    const hdrOut = join(tmpDir, `stage1_${call.cueId}.${call.model}.hdr`);
+    let chosenFormat = elevenlabs.soundFormats[0];
+    let httpRes = null;
+    for (const fmt of elevenlabs.soundFormats) {
+      chosenFormat = fmt;
+      const url = `https://api.elevenlabs.io/v1/sound-generation?output_format=${encodeURIComponent(fmt)}`;
+      const body = {
+        text: call.text,
+        duration_seconds: call.seconds,
+        prompt_influence: call.promptInfluence,
+        model_id: call.model,
+        ...(call.loop ? { loop: true } : {}),
+      };
+      httpRes = credCurlPostBinary(credHandle, url, body, rawOut, hdrOut);
+      if (httpRes.status >= 200 && httpRes.status < 300) break;
+      if (httpRes.status !== 400 && httpRes.status !== 403) break;
+    }
 
-    const afterRemaining = needDeltaCheck ? await fetchSubscriptionRemaining(credHandle) : null;
-    const accountDelta =
-      typeof beforeRemaining === 'number' && typeof afterRemaining === 'number'
-        ? beforeRemaining - afterRemaining
-        : null;
+    if (!httpRes || httpRes.status < 200 || httpRes.status >= 300) {
+      throw new Error(`ElevenLabs HTTP ${httpRes?.status || 'ERR'} on ${call.cueId}`);
+    }
 
-    const { charged, source } = resolveChargedCredits(resp.charCostHeader, accountDelta, call.plannedCredits);
+    const headerCost = httpRes.headers['character-cost'];
+    const { charged, source } = resolveChargedCredits(headerCost, null, call.plannedCredits);
     const newTotal = ledgerBefore.spent + charged;
 
     appendLedgerRow(ledgerPath, {
       time_mt: nowMountainTime(),
       cue_id: call.cueId,
-      file_num: call.cell,
+      file_num: 'stage1',
       model: call.model,
       seconds: call.seconds,
       loop: call.loop ? 'true' : 'false',
       planned_credits: call.plannedCredits,
       charged_credits: charged,
       running_total: newTotal,
-      cap: elevenlabs.cap,
-      status: 'bought',
-      step: call.step,
+      note: call.cell,
       cost_source: source,
     });
 
-    const pcmPath = join(tmpDir, `${call.cell}_${call.cueId}.pcm`);
-    writeFileSync(pcmPath, resp.audio);
-    execFileSync('ffmpeg', ['-y', '-f', 's16le', '-ar', '48000', '-ac', '1', '-i', pcmPath, outPath], { stdio: 'pipe' });
-    try { unlinkSync(pcmPath); } catch {}
+    if (chosenFormat.startsWith('pcm_')) {
+      const rate = Number(chosenFormat.split('_')[1]) || 48000;
+      execFileSync('ffmpeg', ['-y', '-f', 's16le', '-ar', String(rate), '-ac', '1', '-i', rawOut, outPath], { stdio: 'pipe' });
+    } else {
+      execFileSync('ffmpeg', ['-y', '-i', rawOut, '-ar', '48000', '-ac', '1', outPath], { stdio: 'pipe' });
+    }
 
-    const checkRes = checkAudioFile(outPath, {
+    let checkRes = checkAudioFile(outPath, {
       type: call.loop ? 'loop' : 'shot',
       seconds: call.seconds,
       checksConfig: elevenlabs.checks,
       truePeakMaxDb: config.mix.truePeakMaxDb,
     });
 
-    if (!noPush) {
-      execFileSync('git', ['add', outPath], { cwd: privateRepoDir, stdio: 'pipe' });
-      execFileSync('git', ['commit', '-m', `Part B4 cause test: ${call.cell} ${call.cueId}`, '-m', 'Co-authored-by: Perplexity <noreply@perplexity.ai>'], { cwd: privateRepoDir, stdio: 'pipe' });
-      execFileSync('git', ['push', 'origin', 'HEAD'], { cwd: privateRepoDir, stdio: 'pipe' });
+    // Manager 10:40 PM MT: "no free fix beyond the level"
+    let levelGainDb = 0;
+    if (checkRes.peakDb > config.mix.truePeakMaxDb) {
+      levelGainDb = Number((config.mix.truePeakMaxDb - checkRes.peakDb).toFixed(2));
+      const leveledTmp = join(tmpDir, `stage1_${call.cueId}.leveled.wav`);
+      execFileSync('ffmpeg', ['-y', '-i', outPath, '-af', `volume=${levelGainDb}dB`, leveledTmp], { stdio: 'pipe' });
+      execFileSync('mv', [leveledTmp, outPath], { stdio: 'pipe' });
+      checkRes = checkAudioFile(outPath, {
+        type: call.loop ? 'loop' : 'shot',
+        seconds: call.seconds,
+        checksConfig: elevenlabs.checks,
+        truePeakMaxDb: config.mix.truePeakMaxDb,
+      });
     }
 
-    const headerNum = resp.charCostHeader !== undefined ? Number(resp.charCostHeader) : null;
-    let deltaMatch = null;
-    if (needDeltaCheck && headerNum !== null && accountDelta !== null) {
-      deltaMatch = headerNum === accountDelta;
-      if (deltaMatch) {
-        deltaCheckPassed = true;
-      } else {
-        mismatchCount += 1;
-      }
+    const recPath = join(root, `audio/records/${call.cueId}.md`);
+    if (existsSync(recPath)) {
+      const prev = readFileSync(recPath, 'utf8');
+      const block = [
+        '',
+        `## Cause-test Stage 1 (${nowMountainTime()})`,
+        `- Cell: ${call.cell}`,
+        `- Model: ${call.model} (prompt_influence ${call.promptInfluence})`,
+        `- Prompt: "${call.text}"`,
+        `- Charged: ${charged} credits (source: ${source}, header: ${headerCost ?? 'missing'})`,
+        `- File in private repo: sfx/b4-cause-test/stage1_${call.cueId}.wav`,
+        `- Machine check: ${checkRes.ok ? 'PASS' : 'FAIL'} | duration ${checkRes.durationSeconds}s | peak ${checkRes.peakDb} dBFS | rms ${checkRes.rmsDb} dBFS | level trim ${levelGainDb} dB`,
+        `- Status: pending manager line (not yet called kept)`,
+        '',
+      ].join('\n');
+      writeFileSync(recPath, prev + block, 'utf8');
+    }
+
+    if (!noPush) {
+      execFileSync('git', ['add', outPath], { cwd: privateRepoDir, stdio: 'pipe' });
+      execFileSync('git', ['commit', '-m', `${call.cell}: ${call.cueId}`, '-m', 'Co-authored-by: Perplexity <noreply@perplexity.ai>'], { cwd: privateRepoDir, stdio: 'pipe' });
+      execFileSync('git', ['push', 'origin', 'HEAD'], { cwd: privateRepoDir, stdio: 'pipe' });
     }
 
     results.push({
       cell: call.cell,
       cueId: call.cueId,
       model: call.model,
-      endingKind: call.endingKind,
+      promptInfluence: call.promptInfluence,
       charged,
       costSource: source,
-      headerCost: headerNum,
-      accountDelta,
-      deltaMatch,
+      headerCost: headerCost !== undefined ? Number(headerCost) : null,
       newTotal,
       peakDb: checkRes.peakDb,
       rmsDb: checkRes.rmsDb,
+      levelGainDb,
       ok: checkRes.ok,
+      file: `sfx/b4-cause-test/stage1_${call.cueId}.wav`,
     });
     executed += 1;
-
-    if (mismatchCount >= 2) {
-      return {
-        ok: false,
-        stopReason: 'ACCOUNT_DELTA_MISMATCH_TWICE',
-        message: 'Manager Part A2 stop: account fall differed from character-cost header on two consecutive paid calls. Mail the manager before buying more.',
-        count: results.length,
-        results,
-      };
-    }
   }
 
-  return { ok: true, count: results.length, deltaCheckPassed, results };
+  return { ok: true, count: results.length, results };
 }
 
 async function main() {
@@ -961,9 +975,9 @@ async function main() {
 
   if (args.mode === 'dry-run' && args.causeTest) {
     const plan = buildCauseTestPlan(ROOT);
-    console.log(`Dry-run Part B4 cause test (${plan.calls.length} calls, ${plan.totalPlanned} cr, limit ${plan.limit}):`);
+    console.log(`Dry-run cause-test Stage 1 (${plan.calls.length} calls, ${plan.totalPlanned} cr, limit ${plan.limit}):`);
     for (const c of plan.calls) {
-      console.log(`  - [${c.cell}] ${c.cueId} (${c.model}, ${c.seconds}s, ${c.plannedCredits} cr): "${c.text}"`);
+      console.log(`  - [${c.cell}] ${c.cueId} (${c.model}, influence ${c.promptInfluence}, ${c.seconds}s, ${c.plannedCredits} cr): "${c.text}"`);
     }
     process.exit(0);
   }
@@ -1043,6 +1057,7 @@ async function main() {
       credHandle: args.credHandle,
       noPush: args.noPush,
       maxCalls: args.maxCalls,
+      cueIds: args.cues,
     });
     console.log(JSON.stringify(res, null, 2));
     process.exit(res.ok ? 0 : 2);
