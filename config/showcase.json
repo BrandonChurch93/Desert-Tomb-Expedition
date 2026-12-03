@@ -1445,26 +1445,26 @@
     },
     "list": {
       "file": "sound/cues.json",
-      "cues": 171,
-      "files": 364,
-      "seconds": 862.0,
-      "firstPassCredits": 9560,
-      "retakeCredits": 3152,
+      "cues": 176,
+      "files": 373,
+      "seconds": 869.8,
+      "firstPassCredits": 9648,
+      "retakeCredits": 3064,
       "byPriority": {
         "Must": {
-          "cues": 112,
-          "files": 234,
-          "credits": 7231
+          "cues": 115,
+          "files": 238,
+          "credits": 7280
         },
         "Should": {
-          "cues": 50,
-          "files": 112,
-          "credits": 2036
+          "cues": 51,
+          "files": 115,
+          "credits": 2063
         },
         "Could": {
-          "cues": 9,
-          "files": 18,
-          "credits": 293
+          "cues": 10,
+          "files": 20,
+          "credits": 305
         }
       },
       "groups": {
