@@ -529,3 +529,29 @@ the stills; the take's stills stand on it. The before still is `d00abea`'s asset
 - Tones repainted after the bake had begun (the sheets hold the older maps' bounces): the plinths' base and faces, the
   break's stone, the pillar's pigment and gilding, the frieze's red and green.
 - Not begun: a full bake with other kings' sheets (`ARCH_KINGS`).
+
+## Follow-up 12 (in work)
+
+In work; nothing here is called built. Take baked from 14:57 (bake13: sixteen torches and King 1, 1024 px, 72 samples).
+
+- The hall's light and dark by L* (`measure_lstar.py`, `lstar_table.md`): median L* of each region at `gallery.look`,
+  `LOOK` against the take before and this one, with saturation and chroma of the median colour. The regions are this
+  builder's (`measure_regions.py`'s map); the audit's bounds are not known here, so the numbers stand beside its table.
+- Whose each region's light is: a still of take `6d23832` was drawn with the carried torch's light at zero (one number in
+  `src/core/engine.ts`, kept local, not committed). Carried share of the region's luminance: plinth fronts 0.23,
+  columns' sides to the camera 0.28, lower walls 0.15, right wall behind King 1 0.14, upper walls 0.09, left wall 0.02,
+  soffits 0.01, ceiling, far floor, columns' sides to the aisle 0.00. All else is the sheets' and the maps'.
+- The emitter (`EMITTER.md`): glow 4 to 80 W, glow 5 to 30 W; glow 6 and 7 light the underside between two flames;
+  glow 8 to 11 light the shafts' sides turned to the camera and away. No trial of their own.
+- Maps repainted after the bake had begun (the sheets hold the older maps' bounces): the walls' field from deep blue
+  [24, 37, 121] to a dark slate [30, 46, 82], a fifth lighter; the dado from [63, 14, 11] to [84, 32, 26]; the frieze's
+  red to [128, 84, 46]; the ceiling's field greyer ([16, 32, 56]); the sand paler ([0.76, 0.685, 0.60]).
+- The columns' split: hairlines to 7 mm (a stroke 19 mm wide before), deep brown; two angular chips on it, each a
+  recess down to the ground under the leaf with the lip's shadow above, a pale lit edge below and a rubbed-bright
+  edge of leaf under it, a soft dark smudge round it; dings and worn places take the same lip and edge, smaller.
+  View `gallery.crack.close` (`src/core/engine.ts`): camera (-2.10, -1.35, -76.20), aim (-3.72, -1.38, -76.96), 40
+  degrees: the pillar at left 2 from the aisle, 1.8 m off.
+- The broken plinth: the break's faces painted in facets (cells 5 to 10 cm, each its own plane, dark seams in hollows,
+  pale arrises on ridges) and tilted in the height map; the break's roughness of form 0.022 to 0.032 m; the five
+  smallest lumps are out, the others lifted onto the sand; the sand's banks 1.2 times as high.
+- Not begun: a full bake with other kings' sheets (`ARCH_KINGS`); KTX2 and levels of detail (the lead's ruling).

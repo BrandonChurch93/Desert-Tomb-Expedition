@@ -388,7 +388,7 @@ def paint_plinth():
     alb = mix(alb, np.array([0.78, 0.735, 0.63], np.float32)[None, None, :] * (0.9 + 0.2 * n[..., None]), np.clip(dust, 0, 1))
     # follow-up 7, by measure_warmth.py: the tops stood at 4.96 times LOOK's median, the faces at 0.44. The top's stone and its dust
     # are deeper (the dust stays the paler of the two, as the kit has it); the faces a shade paler and redder.
-    alb = np.where(top[..., None], alb * np.array([0.60, 0.565, 0.535], np.float32)[None, None, :], np.clip(alb * np.array([1.0, 1.0, 1.0], np.float32)[None, None, :], 0, 0.92))      # follow-up 8: tops deeper again (1.79 times LOOK's), faces to the cap
+    alb = np.where(top[..., None], alb * np.array([0.60, 0.565, 0.535], np.float32)[None, None, :], np.clip(alb * np.array([1.2, 1.2, 1.2], np.float32)[None, None, :], 0, 0.92))      # follow-up 12: the fronts stood at L* 27.92 against LOOK's 31.79 (0.78 of its luminance, measure_lstar.py): 1.2 times as light;      # follow-up 8: tops deeper again (1.79 times LOOK's), faces to the cap
     # the sides darken a little toward the floor, with sand lying against the foot
     for oy in (1.26, 2.0):
         side = (V > oy) & (V < oy + 0.7)
@@ -583,7 +583,7 @@ def wall_bands(h, w, ppm_v, wall_h, U_m, Y_m, seed, tile_l):
     dado, bt, fz = D.WALL_DADO, D.WALL_BAND_TOP, D.WALL_FRIEZE
     # follow-up 6, by measure_regions.py: the lower band stood at 4.2 times LOOK's median on the left and at 9 to 13 times its p95
     # (the two gold bands were mirrors beside the fires). The dado is deeper; the bands are worn ochre paint, no metal.
-    band(0, dado, np.array([84, 32, 26], np.float32) / 255)      # follow-up 12: LOOK's lower walls read L* 4.01, [24, 10, 8], saturation 0.67; ours 1.76, [16, 3, 1], 0.94 (RED * 0.40 = [63, 14, 11] before)
+    band(0, dado, np.array([78, 44, 38], np.float32) / 255)      # second pass: [84, 32, 26] read [27, 5, 2], saturation 0.93;      # follow-up 12: LOOK's lower walls read L* 4.01, [24, 10, 8], saturation 0.67; ours 1.76, [16, 3, 1], 0.94 (RED * 0.40 = [63, 14, 11] before)
     band(dado, dado + 0.035, GOLD * 0.38); band(dado + 0.035, dado + 0.15, GREEN * 0.6); band(dado + 0.15, bt - 0.02, GOLD * 0.38); band(bt - 0.02, bt, RED * 0.6)
     band(bt, fz, np.array([30, 46, 82], np.float32) / 255)      # follow-up 12: behind the first kings the field read [16, 9, 20] (C* 6.2) where LOOK reads [20, 12, 10] (C* 3.2): a dark slate, muted (BLUE * 0.92 = [24, 37, 121] before)
     # frieze: gold line, a row of coloured blocks, gold line, red and green bands, gold top

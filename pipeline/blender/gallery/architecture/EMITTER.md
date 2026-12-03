@@ -18,8 +18,10 @@ A flame is nine point lights (seven until follow-up 10, eight in it), all of col
 | glow 1 | 0.68 | 0.12 | 260 | 0.40 | 1.5 |
 | glow 2 | 1.00 | 0.12 | 150 | 0.40 | 1.5 |
 | glow 3 | 1.40 | 0.12 | 60 | 0.40 | 1.5 |
-| glow 4 (follow-up 10; 240 W and a reach of 2.6 m until follow-up 11) | 2.00 | 0.20 | 110 | 0.90 | 2.2 |
-| glow 5 (follow-up 11) | 2.60 | 0.12 | 70 | 0.95 | 1.1 |
+| glow 4 (follow-up 10; 240 W and a reach of 2.6 m until follow-up 11; 110 W until follow-up 12) | 2.00 | 0.20 | 80 | 0.90 | 2.2 |
+| glow 5 (follow-up 11; 70 W until follow-up 12) | 2.60 | 0.12 | 30 | 0.95 | 1.1 |
+| glow 6 and 7 (follow-up 12), 1.75 m along the hall to either side of the flame | 2.00 | 0.20 | 45 each | 0.90 | 2.2 |
+| glow 8 to 11 (follow-up 12), 0.80 m along the hall to either side of the flame, at two heights | -0.50 and 0.50 | 0.12 | 70 each | 0.30 | 1.8 |
 
 The flame's four lights hold 500 W together (`ARCH_LIGHT_W`). The three glow lights are the picture's glare up the
 pillar's shaft, put into the sheet; with a reach of 1.5 m they light the shaft and the bell over it and little else. A king
@@ -36,6 +38,14 @@ flame and that the flame's own four lights, with stone that bounces, do not give
 | glow 3 (1.40 m) | the top band under the bell, still lit | 0.3 times at +1.25 m; 60 W since follow-up 8 (the top band stood at 0.40 of `LOOK`'s) |
 | glow 4 (2.00 m, 0.9 m toward the aisle) | the broad warmth of the beam's underside around a capital | `measure_regions.py`, soffits within 0.6 m of a fire along the hall: `LOOK`'s median 0.0339; without it the take stood at 0.36 of that, with it at 240 W at 1.47 |
 | glow 5 (2.60 m, 0.95 m toward the aisle) | the warm pool on the beam's underside close over each flame, which falls dark between two flames | the same region's 95th percentile: `LOOK` 0.173 over the flames against 0.112 between them; the take with glow 4 alone stood at 0.47 of `LOOK`'s over the flames, evenly lit |
+| glow 6 and 7 (2.00 m, 0.9 m toward the aisle, 1.75 m before and behind the flame along the hall) | the beam's underside between two flames, which `LOOK` holds as light as over them | `measure_lstar.py`, median L*: `LOOK` 21.56 over the flames and 21.19 between them; the take `6d23832` 26.28 and 15.90 |
+| glow 8 to 11 (0.50 m under and over the fire point, 0.30 m toward the aisle, 0.80 m before and behind the flame) | the shaft's sides turned to the camera and away from it, which `LOOK` holds as light as the side turned to the aisle | `measure_lstar.py`, median L* of the shafts of pillars 2 to 4: `LOOK` 60.59 to the camera and 58.86 to the aisle; the take `6d23832` 37.34 and 68.59 (0.34 of `LOOK`'s luminance to the camera) |
+
+Follow-up 12: glow 4 to 80 W and glow 5 to 30 W (the underside over the flames stood over `LOOK`'s median), glow 6 to 11 new.
+None of the six has had a trial of its own: their numbers are STATED from the distances and from the still's ratios
+(glow 4 gave about 0.0046 of `LOOK`'s median per watt over a flame and 0.0012 between two); the take's stills are their
+measure. A king who stands within 1.8 m of glow 8 to 11 (each king beside a torch does) takes light from them: the kings'
+builders' sheets baked before follow-up 12 hold none of the six.
 
 Glow 4 stands 1.0 m under the beam's underside (y +1.0), 0.9 m out from the flame toward the aisle. Follow-up 11: 110 W
 with a reach of 2.2 m (240 W and 2.6 m lit the underside evenly along its length, 1.47 times `LOOK`'s median over the flames,
@@ -48,6 +58,8 @@ Glow 5 has had no trial of its own: its numbers are STATED from the distances, t
 A king's head that stands within 2.2 m of glow 4 or 1.1 m of glow 5 takes light from it: a king's builder who bakes
 with this emitter adds both.
 "Toward the aisle": x moves by 0.40 m toward x = 0 (a left torch at x -3.4 has its glow lights at x -3.0).
+In the script each glow light is a list: height, radius, watts, then where given its reach, its move toward the aisle,
+and (follow-up 12) its move along the hall in metres (+ is the world's +z, toward the look camera).
 
 Each light's strength is cut by a window on the ray's length d, as a node tree on the light
 (Light Path, Ray Length -> the Emission's Strength):
