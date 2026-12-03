@@ -21,7 +21,8 @@
     "phase0-report": "node tools/phase0-report.mjs",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "review-page": "node tools/review-page.mjs"
+    "review-page": "node tools/review-page.mjs",
+    "animatic": "node tools/animatic.mjs"
   },
   "dependencies": {
     "@iwsdk/core": "1.1.0",
