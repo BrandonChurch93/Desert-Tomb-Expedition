@@ -1,5 +1,5 @@
 # gallery · The gallery of kings
-Commit: 028179a8136687fc5abc8e81f4d0416bfecbc320
+Commit: ae73eab821622ade6a52289d42684a7e981f5481
 The sheet adds nothing: where the sheet and a kit file differ, the kit file is the plan.
 
 ## The route
@@ -38,8 +38,10 @@ One creature is a unit of its own, the giant scorpion (`scorpion`). What it does
 ## The units
 | `gallery` | The gallery of kings (the look sample) | 7 | Phase 3 | The hall of gold kings on their plinths, the pillars, the star walls and ceiling, the wall torches, the sand stream, and with it the look the inside shares: gold, painted stone, fire light, hanging dust | `LOOK`, `S08`, `S09`, `T-D`, `T-E` | None | `kit/07-QUALITY-BAR.md`, Judged views | [kit/02-SUBJECT.md, The units]
 - The look-sample unit is `gallery`. Why: it is his own pick, and it holds most of what the inside shares: gold, painted stone, fire light, hanging dust, the star ceiling, the scorpion. `LOOK` is not the target for its clean surfaces or for where its scorpion stands; `S08` shows the aisle empty, and `S09`, `T-G` and `T-H` show the scorpion (SP13). [kit/02-SUBJECT.md, The units]
+- The fixed stills and the clip of every unit: `kit/07-QUALITY-BAR.md`, Judged views. Every unit has a test view, `<unit>.test` in `views`. The look-sample unit also has `gallery.look`, at the camera of `LOOK`, beside `LOOK`. [kit/02-SUBJECT.md, The units]
 
 ## Views no picture shows
+| 6 to 7 | Key room door opening into the gallery | [kit/02-SUBJECT.md, Views no picture shows]
 | 7 | Gallery dark before any torch is lit; far end: last king, scorpion's hiding place, door to the burial chamber; both rows of kings in order, eight a side; scorpion from the side and behind at gallery scale, backing from fire, and fallen | [kit/02-SUBJECT.md, Views no picture shows]
 
 ## Framing checks
@@ -232,3 +234,64 @@ areas[7].doors[1] = {"name": "Doorway to the burial chamber", "centre": [0.0, -2
 areas[7].obstacle_start = {"obstacle": "scorpion", "p": [0.0, -3.5, -70.2], "note": "The gallery door from the key room. A walker caught by this obstacle is set back to here."} [world/layout.json]
 differences[0] = "Look pick R2 1B (PASS on the pillar rows and the plinths, PART at the height of the nearest king): look target only for the height of the kings in the frame (the nearest crown is just over the mark) and where the scorpion stands." [world/layout.json]
 differences[5] = "09 (passes as a picture): look target only for where the scorpion stands (09 has it at the key room end; the fight is at the far end, as the outline)." [world/layout.json]
+
+## parts
+units.camp.parts[13].id = "camp.the-rayed-sun-shape-on-smaller-things" [parts/PARTS.json]
+units.camp.parts[13].name = "The rayed sun shape on smaller things" [parts/PARTS.json]
+| The places outside | `camp`, `front` | The places | [kit/03-METHOD.md, The parts register and fallback chain]
+units.front.parts[4].id = "front.sand-drifts-heaps-and-cones" [parts/PARTS.json]
+units.front.parts[4].name = "Sand drifts, heaps and cones" [parts/PARTS.json]
+| The places outside | `camp`, `front` | The places | [kit/03-METHOD.md, The parts register and fallback chain]
+units.front.parts[6].id = "front.bands-and-fields-of-gold-stars-on-blue" [parts/PARTS.json]
+units.front.parts[6].name = "Bands and fields of gold stars on blue" [parts/PARTS.json]
+| The places outside | `camp`, `front` | The places | [kit/03-METHOD.md, The parts register and fallback chain]
+units.ramp.parts[9].id = "ramp.wall-torches-in-holders" [parts/PARTS.json]
+units.ramp.parts[9].name = "Wall torches in holders (three holder designs: P03, P07, P08)" [parts/PARTS.json]
+| The sun, the sky's soft light, the roof-hole shaft and the mirror beam, every fixed fire, the night of the escape, the torch's light | `gallery`, then every unit | Light and the carried light; Fire gold and dust | [kit/03-METHOD.md, The parts register and fallback chain]
+| Flames, oil troughs, sparks, smoke, dust in the shafts, falling and blowing sand | `gallery`, then every unit | Fire gold and dust | [kit/03-METHOD.md, The parts register and fallback chain]
+units.ramp.parts[10].id = "ramp.iron-wall-holders-for-the-walker-s-own-torch" [parts/PARTS.json]
+units.ramp.parts[10].name = "Iron wall holders for the walker's own torch (outline only, none pictured)" [parts/PARTS.json]
+| The places inside | `ramp`, `pillars`, `treasury`, `bridge`, `keyroom`, `gallery`, `burial` | The places; Light and the carried light | [kit/03-METHOD.md, The parts register and fallback chain]
+units.ramp.parts[11].id = "ramp.stone-floor-slabs" [parts/PARTS.json]
+units.ramp.parts[11].name = "Stone floor slabs" [parts/PARTS.json]
+| The places inside | `ramp`, `pillars`, `treasury`, `bridge`, `keyroom`, `gallery`, `burial` | The places; Light and the carried light | [kit/03-METHOD.md, The parts register and fallback chain]
+units.ramp.parts[12].id = "ramp.cobwebs" [parts/PARTS.json]
+units.ramp.parts[12].name = "Cobwebs" [parts/PARTS.json]
+| The places inside | `ramp`, `pillars`, `treasury`, `bridge`, `keyroom`, `gallery`, `burial` | The places; Light and the carried light | [kit/03-METHOD.md, The parts register and fallback chain]
+units.pillars.parts[3].id = "pillars.painted-gilded-columns-and-pillars" [parts/PARTS.json]
+units.pillars.parts[3].name = "Painted gilded columns and pillars (three sizes)" [parts/PARTS.json]
+| The shared look inside: gold, painted stone, fire light, hanging dust, the star ceiling | `gallery` | The places; Light and the carried light; Fire gold and dust | [kit/03-METHOD.md, The parts register and fallback chain]
+| The places inside | `ramp`, `pillars`, `treasury`, `bridge`, `keyroom`, `gallery`, `burial` | The places; Light and the carried light | [kit/03-METHOD.md, The parts register and fallback chain]
+units.gallery.parts[0].id = "gallery.broken-plinth-and-rubble-under-the-toppled-king" [parts/PARTS.json]
+units.gallery.parts[0].name = "Broken plinth and rubble under the toppled king" [parts/PARTS.json]
+| The places inside | `ramp`, `pillars`, `treasury`, `bridge`, `keyroom`, `gallery`, `burial` | The places; Light and the carried light | [kit/03-METHOD.md, The parts register and fallback chain]
+units.gallery.parts[1].id = "gallery.the-long-crack-in-the-gallery-ceiling-with-its-s" [parts/PARTS.json]
+units.gallery.parts[1].name = "The long crack in the gallery ceiling, with its sand stream and sand cone" [parts/PARTS.json]
+| The places inside | `ramp`, `pillars`, `treasury`, `bridge`, `keyroom`, `gallery`, `burial` | The places; Light and the carried light | [kit/03-METHOD.md, The parts register and fallback chain]
+| Flames, oil troughs, sparks, smoke, dust in the shafts, falling and blowing sand | `gallery`, then every unit | Fire gold and dust | [kit/03-METHOD.md, The parts register and fallback chain]
+units.gallery.parts[2].id = "gallery.star-painted-ceilings" [parts/PARTS.json]
+units.gallery.parts[2].name = "Star-painted ceilings" [parts/PARTS.json]
+| The shared look inside: gold, painted stone, fire light, hanging dust, the star ceiling | `gallery` | The places; Light and the carried light; Fire gold and dust | [kit/03-METHOD.md, The parts register and fallback chain]
+| The places inside | `ramp`, `pillars`, `treasury`, `bridge`, `keyroom`, `gallery`, `burial` | The places; Light and the carried light | [kit/03-METHOD.md, The parts register and fallback chain]
+units.gallery.parts[3].id = "gallery.gold-kings-eight-designs" [parts/PARTS.json]
+units.gallery.parts[3].name = "Gold kings, eight designs" [parts/PARTS.json]
+| The kings, the mask, the sarcophagus, the sealed doors, the gold in the treasury | `gallery`, `burial`, `pillars`, `treasury` | Hero things | [kit/03-METHOD.md, The parts register and fallback chain]
+units.gallery.parts[4].id = "gallery.plinths-under-the-kings" [parts/PARTS.json]
+units.gallery.parts[4].name = "Plinths under the kings" [parts/PARTS.json]
+| The places inside | `ramp`, `pillars`, `treasury`, `bridge`, `keyroom`, `gallery`, `burial` | The places; Light and the carried light | [kit/03-METHOD.md, The parts register and fallback chain]
+units.gallery.parts[5].id = "gallery.painted-side-walls-of-the-gallery" [parts/PARTS.json]
+units.gallery.parts[5].name = "Painted side walls of the gallery" [parts/PARTS.json]
+| The shared look inside: gold, painted stone, fire light, hanging dust, the star ceiling | `gallery` | The places; Light and the carried light; Fire gold and dust | [kit/03-METHOD.md, The parts register and fallback chain]
+| The places inside | `ramp`, `pillars`, `treasury`, `bridge`, `keyroom`, `gallery`, `burial` | The places; Light and the carried light | [kit/03-METHOD.md, The parts register and fallback chain]
+units.gallery.parts[6].id = "gallery.beams-along-the-gallery-with-a-row-of-small-upri" [parts/PARTS.json]
+units.gallery.parts[6].name = "Beams along the gallery with a row of small uprights" [parts/PARTS.json]
+| The places inside | `ramp`, `pillars`, `treasury`, `bridge`, `keyroom`, `gallery`, `burial` | The places; Light and the carried light | [kit/03-METHOD.md, The parts register and fallback chain]
+units.escape.parts[3].id = "escape.sand-streams" [parts/PARTS.json]
+units.escape.parts[3].name = "Sand streams" [parts/PARTS.json]
+| Flames, oil troughs, sparks, smoke, dust in the shafts, falling and blowing sand | `gallery`, then every unit | Fire gold and dust | [kit/03-METHOD.md, The parts register and fallback chain]
+units.scorpion.parts[0].id = "scorpion.giant-scorpion" [parts/PARTS.json]
+units.scorpion.parts[0].name = "Giant scorpion" [parts/PARTS.json]
+| The scorpion and every action it has | `scorpion` | The creatures | [kit/03-METHOD.md, The parts register and fallback chain]
+units.scorpion.parts[1].id = "scorpion.giant-scorpion-dust-fx" [parts/PARTS.json]
+units.scorpion.parts[1].name = "Giant scorpion footfall dust puffs" [parts/PARTS.json]
+| The scorpion and every action it has | `scorpion` | The creatures | [kit/03-METHOD.md, The parts register and fallback chain]
