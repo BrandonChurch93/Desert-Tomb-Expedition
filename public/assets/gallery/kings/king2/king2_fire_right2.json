@@ -9,18 +9,27 @@
   ],
   "encoding": "rgbm_pow4",
   "power": 4,
-  "range": 4.854067802429199,
+  "range": 10.641704559326172,
   "premultiplyAlpha": false,
   "width": 2048,
   "height": 2048,
   "uvSet": "UVLightmap",
+  "emitter": "flame",
+  "lightWatts": 500.0,
+  "lightColor": [
+    1.0,
+    0.6,
+    0.27
+  ],
+  "lightReachM": 10.0,
+  "indirectClamp": 6.0,
   "distanceM": 1.615,
   "cyclesSamples": 128,
   "diffuseBounces": 4,
-  "bakeSeconds": 139.12,
+  "bakeSeconds": 138.32,
   "stats": {
-    "peak": 4.854067802429199,
-    "mean": 0.022722162306308746,
-    "nonzero_fraction": 0.18263769149780273
+    "peak": 10.641704559326172,
+    "mean": 0.04921058192849159,
+    "nonzero_fraction": 0.18260622024536133
   }
 }

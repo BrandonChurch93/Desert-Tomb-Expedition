@@ -8,28 +8,49 @@
     "sun": {
       "strength": 4.2,
       "color": "#ff9b42",
-      "linearRgb": [1.0, 0.328, 0.054],
+      "linearRgb": [
+        1.0,
+        0.328,
+        0.054
+      ],
       "temperatureK": 3100,
       "elevationDeg": 11.5,
       "azimuthDeg": 248.0,
-      "areas": ["camp", "front"],
+      "areas": [
+        "camp",
+        "front"
+      ],
       "shadowBias": -0.0004,
       "note": "Direct low sunset sun outside (areas 1 and 2); raking across dunes and carved sandstone with long hard shadows. Zero inside and zero in escape."
     },
     "sky": {
       "strength": 0.18,
       "color": "#2a3f66",
-      "linearRgb": [0.023, 0.050, 0.133],
+      "linearRgb": [
+        0.023,
+        0.05,
+        0.133
+      ],
       "temperatureK": 7200,
-      "areas": ["camp", "front"],
+      "areas": [
+        "camp",
+        "front"
+      ],
       "note": "Open sky soft light outside; kept very low so canyon walls and near sand remain nearly black."
     },
     "openings": {
       "strength": 2.8,
       "color": "#ffe8c8",
-      "linearRgb": [1.0, 0.807, 0.578],
+      "linearRgb": [
+        1.0,
+        0.807,
+        0.578
+      ],
       "temperatureK": 4600,
-      "areas": ["ramp", "pillars"],
+      "areas": [
+        "ramp",
+        "pillars"
+      ],
       "roofShaftStrength": 3.4,
       "rampDoorwayStrength": 1.4,
       "activeOnWayInOnly": true,
@@ -38,10 +59,16 @@
     "fires": {
       "strength": 3.6,
       "color": "#ff8c2e",
-      "linearRgb": [1.0, 0.262, 0.027],
+      "linearRgb": [
+        1.0,
+        0.262,
+        0.027
+      ],
       "temperatureK": 2250,
       "decay": 2.0,
-      "startsUnlitExcept": ["camp-map-table-oil-lamp"],
+      "startsUnlitExcept": [
+        "camp-map-table-oil-lamp"
+      ],
       "flicker": {
         "seedStream": "fires-flicker",
         "amplitude": 0.14,
@@ -49,19 +76,53 @@
         "secondaryHz": 11.7
       },
       "kinds": {
-        "campLamp": { "strength": 0.85, "rangeM": 4.2, "color": "#ff9f45", "burnsOnArrival": true },
-        "wallTorch": { "strength": 3.6, "rangeM": 11.5, "color": "#ff8c2e", "burnsOnArrival": false },
-        "brazier": { "strength": 4.4, "rangeM": 13.0, "color": "#ff8324", "burnsOnArrival": false },
-        "fireBowl": { "strength": 4.0, "rangeM": 12.5, "color": "#ff8628", "burnsOnArrival": false },
-        "oilTrough": { "strength": 5.2, "rangeM": 16.0, "color": "#ff9130", "burnsOnArrival": false },
-        "oilChannel": { "strength": 5.8, "rangeM": 18.0, "color": "#ff9635", "burnsOnArrival": false }
+        "campLamp": {
+          "strength": 0.85,
+          "rangeM": 4.2,
+          "color": "#ff9f45",
+          "burnsOnArrival": true
+        },
+        "wallTorch": {
+          "strength": 3.6,
+          "rangeM": 11.5,
+          "color": "#ff8c2e",
+          "burnsOnArrival": false
+        },
+        "brazier": {
+          "strength": 4.4,
+          "rangeM": 13.0,
+          "color": "#ff8324",
+          "burnsOnArrival": false
+        },
+        "fireBowl": {
+          "strength": 4.0,
+          "rangeM": 12.5,
+          "color": "#ff8628",
+          "burnsOnArrival": false
+        },
+        "oilTrough": {
+          "strength": 5.2,
+          "rangeM": 16.0,
+          "color": "#ff9130",
+          "burnsOnArrival": false
+        },
+        "oilChannel": {
+          "strength": 5.8,
+          "rangeM": 18.0,
+          "color": "#ff9635",
+          "burnsOnArrival": false
+        }
       },
       "note": "Fixed world fires, each baked and controlled individually so rooms light one fire at a time. Only the camp oil lamp burns on arrival."
     },
     "torch": {
       "strength": 2.4,
       "color": "#ff9838",
-      "linearRgb": [1.0, 0.314, 0.040],
+      "linearRgb": [
+        1.0,
+        0.314,
+        0.04
+      ],
       "temperatureK": 2400,
       "rangeM": 6.5,
       "decay": 2.0,
@@ -76,7 +137,11 @@
     "night": {
       "strength": 0.85,
       "color": "#b8cceb",
-      "linearRgb": [0.479, 0.604, 0.823],
+      "linearRgb": [
+        0.479,
+        0.604,
+        0.823
+      ],
       "temperatureK": 6800,
       "outside": {
         "moonStrength": 0.85,
@@ -90,7 +155,9 @@
         "rampDoorwayThresholdStrength": 0.25,
         "color": "#9eb8de"
       },
-      "areas": ["escape"],
+      "areas": [
+        "escape"
+      ],
       "note": "Escape night light: high overhead moon (out of frame in S13 and S13b) plus stars outside; pale cool moonlight through roof hole and ramp doorway inside."
     }
   },
@@ -137,9 +204,21 @@
     "singleGradeAcrossProject": true,
     "contrast": 1.14,
     "saturation": 1.08,
-    "lift": [-0.008, -0.004, 0.014],
-    "gamma": [1.01, 0.99, 0.97],
-    "gain": [1.06, 1.01, 0.93],
+    "lift": [
+      -0.008,
+      -0.004,
+      0.014
+    ],
+    "gamma": [
+      1.01,
+      0.99,
+      0.97
+    ],
+    "gain": [
+      1.06,
+      1.01,
+      0.93
+    ],
     "bloom": {
       "onlyBrightSources": true,
       "threshold": 1.65,
@@ -167,12 +246,36 @@
     "startDistanceM": 6.0,
     "farEndBlackDistanceM": 26.0,
     "byArea": {
-      "camp": { "color": "#261a14", "density": 0.004, "startDistanceM": 18.0 },
-      "front": { "color": "#211612", "density": 0.005, "startDistanceM": 14.0 },
-      "pillars": { "color": "#0c0e14", "density": 0.014, "startDistanceM": 8.0 },
-      "gallery": { "color": "#07090f", "density": 0.016, "startDistanceM": 6.0 },
-      "burial": { "color": "#140d09", "density": 0.012, "startDistanceM": 7.0 },
-      "escape": { "color": "#090d16", "density": 0.018, "startDistanceM": 5.0 }
+      "camp": {
+        "color": "#261a14",
+        "density": 0.004,
+        "startDistanceM": 18.0
+      },
+      "front": {
+        "color": "#211612",
+        "density": 0.005,
+        "startDistanceM": 14.0
+      },
+      "pillars": {
+        "color": "#0c0e14",
+        "density": 0.014,
+        "startDistanceM": 8.0
+      },
+      "gallery": {
+        "color": "#07090f",
+        "density": 0.016,
+        "startDistanceM": 6.0
+      },
+      "burial": {
+        "color": "#140d09",
+        "density": 0.012,
+        "startDistanceM": 7.0
+      },
+      "escape": {
+        "color": "#090d16",
+        "density": 0.018,
+        "startDistanceM": 5.0
+      }
     }
   },
   "dust": {
@@ -185,7 +288,10 @@
     },
     "airMotes": {
       "densityPerM3": 14,
-      "sizeMmRange": [0.8, 2.6],
+      "sizeMmRange": [
+        0.8,
+        2.6
+      ],
       "albedo": "#f2d6a2",
       "driftSpeedMps": 0.06
     },
@@ -205,7 +311,10 @@
       "baseColor": "#f2c14e",
       "metalness": 0.97,
       "roughness": 0.22,
-      "roughnessRange": [0.14, 0.34],
+      "roughnessRange": [
+        0.14,
+        0.34
+      ],
       "clearcoat": 0.15,
       "envReflectIntensity": 1.45,
       "microScratchScaleM": 0.015,
@@ -252,7 +361,11 @@
       "heatHazeDistortion": 0.014,
       "sootRadiusM": 0.65,
       "flickerSeedStream": "fire-flicker",
-      "carriedTorchOffsetM": [0.32, -0.18, -0.52],
+      "carriedTorchOffsetM": [
+        0.32,
+        -0.18,
+        -0.52
+      ],
       "note": "Fire as light first: animated licking flame volume, subtle smoke thread and heat haze, dynamic flickering specular on gold."
     },
     "hangingDust": {
@@ -286,17 +399,25 @@
       "pillar-4-L",
       "pillar-4-R"
     ],
-    "litTorchZ": [-77.35, -80.85, -84.35],
+    "litTorchZ": [
+      -77.35,
+      -80.85,
+      -84.35
+    ],
     "darkTorchesCount": 10,
     "farEndBlack": true,
     "scorpionState": "at-rest-in-end-bay"
   },
   "galleryLighting": {
-    "flameColorLinear": [1.0, 0.6, 0.3],
-    "gain": 1.3,
-    "glow": 0.38,
+    "flameColorLinear": [
+      1.0,
+      0.56,
+      0.42
+    ],
+    "gain": 1.22,
+    "glow": 0.16,
     "goldGlowScale": 0.0,
-    "envKnee": 0.45,
+    "envKnee": 0.95,
     "mirror": 1.15,
     "goldMirror": 1.45,
     "goldFirePointHdr": 7.5,
@@ -307,10 +428,14 @@
     "pillarSootOpacity": 0.08,
     "torchLightCap": 4.5,
     "torchLiveStrength": 3.2,
-    "torchLiveSpecularScale": 0.3,
+    "torchLiveSpecularScale": 0.22,
     "torchLiveDistanceM": 14.5,
     "torchLiveDecay": 1.65,
-    "zoneMirrorAt": [0.0, -1.85, -80.85],
+    "zoneMirrorAt": [
+      0.0,
+      -1.85,
+      -80.85
+    ],
     "filmPerGoldCapture": true,
     "filmPerGoldCaptureNearM": 14.0,
     "filmPerGoldCaptureSize": 256,
