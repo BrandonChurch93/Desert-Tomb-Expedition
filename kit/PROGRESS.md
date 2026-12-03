@@ -15,9 +15,10 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Wake-up: set. One repeating wake-up into this chat every 15 minutes (:10, :25, :40, :55), named "Desert Tomb Expedition - build wake-up", id `5dbbe003-4439-49f4-8420-344b8c6a1a21`. One that falls into a running turn starts nothing (addendum 006, rule 3).
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
   - (1) First in the next turn: one Session log line for the twenty-second status as it went out, with its minute against its hour of 2:21 AM MT.
+  - (12) The new king's first close still (a Blender render of 2:38 AM MT, kept unopened under `out/work/bay1/received/`): opened after the reading for a picture, beside `T-D`, and sent in the twenty-third status.
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (3) The audit's helper, without a task since 1:55 AM MT: its next task or its end.
-  - (4) Reports read against their commits: the bay's (`92e56f4`, `bea1c3b`), the audit's (`e1eb124`), the walk helper's (`bef5f74`, `bbfeb1b`).
+  - (4) Reports read against their commits: the bay's (`92e56f4`, `bea1c3b`, `eccb737`), the audit's (`e1eb124`), the walk helper's (`bef5f74`, `bbfeb1b`).
   - (5) The walk helper's ten open points: ruled on by the lead, or mailed to the manager where a rule of addendum 006 is the manager's to read; then its branch taken onto `main`, or its end.
   - (6) The audit's branch: its six commits read (`7f3a704`, `b94f271`, `0f9d19c`, `399e052`, `02f8572`, `e1eb124`), merged with `--no-commit`, typecheck, tests, walk, build, dist-check, committed; then `### Parts` with the counts, and the count by state mailed to the manager.
   - (7) The bay's branch: its code that does not import `bpy`, its manifest, its rows in `ASSETS.md` and `CREDITS.md` read (rule 13 of addendum 004); then outputs and those files onto `main`, in a lead commit naming branch and commit.
@@ -619,7 +620,7 @@ none
 - Addendum 006, rule 14: the walk table's rows of its rules 11 and 12, and the check of cues never bought, stand on `agent/walk-cues-006` (`bbfeb1b`), not on `main`; open until that branch is read and taken.
 - Addendum 006, rule 16: each status until the bay is whole shows the bay's newest still at the look view with `LOOK` as a file of its own, named work in progress, and says in one line what is missing.
 - The manager's hour of 4:00 AM MT for the script king's close still at the film tier beside `T-D`: it goes out with the twenty-second status and closes once that status is delivered.
-- The manager's ruling of 2:08 AM MT: the first king on the new route, head and hands close beside `T-D`, in a delivered status by 4:30 AM MT, whatever it shows; the builder's hour to the lead: 3:45 AM MT.
+- The manager's ruling of 2:08 AM MT: the first king on the new route, head and hands close beside `T-D`, in a delivered status by 4:30 AM MT, whatever it shows; its first still came at 2:38 AM MT, unopened.
 - The manager's mail of 12:30 AM MT: the first bay's still at `gallery.look` beside `LOOK` again in the first status after 6:30 AM MT, its paths to the manager.
 
 ## Review items not done
@@ -646,8 +647,8 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder` (own machine): at work since about 2:10 AM MT, Dec 3: King 1 from a CC0 human base, MPFB first, only asset packs marked CC0; first close still to the lead by 3:45 AM MT; limit 120 minutes.
-- Branch `agent/blender-gallery-bay1` (`c9ebd65`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
+- `/root/gallery_bay1_blender_builder` (own machine, limit 4:10 AM MT): at work on King 1 from MPFB v2.0.18, no asset pack used (STATED); first close still, a Blender render, reported 2:38 AM MT; next three mends, then the world's close still.
+- Branch `agent/blender-gallery-bay1` (`eccb737`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
 - `/root/ruling_audit_and_gate_builder` (own machine; branch `agent/ruling-parts-gate` at `e1eb124`, waiting to be merged): the parts' rows (MEASURED at `02f8572`: 0 `built`, 101 `stand-in`), the Phase 3 gate, the capture tool, the floating words; no task since 1:55 AM MT.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 
@@ -833,6 +834,7 @@ none
   - 2:36 AM MT: the trim (the manager's call of 2:19 AM MT): Status, Open items and Running agents hold one line a thing, 40 words at most; the commit before it is `c00c62f`; the lead's notes: one STATE line.
   - 2:38 AM MT: the file's checks after the trim: `node tools/gate.mjs --start` 14 PASS, 0 FAIL (the picture check among them); `npm test` 312 of 312 tests pass in 36 files.
   - 2:38 AM MT: the twenty-second status goes out after this commit, as this turn's last message; its text is written again by its script, for the time and the commit; no line of What landed or Open items changes.
+  - 2:40 AM MT: the bay's builder reported at 2:38 AM MT: King 1 from MPFB v2.0.18, no asset pack used (STATED), branch at `eccb737` (MEASURED); its close still, a Blender render, is kept unopened; open step (12).
 
 ## From planning (Dec 1, 2026)
 
