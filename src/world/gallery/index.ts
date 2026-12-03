@@ -19,6 +19,7 @@ import {
 import { createGalleryTextureAtlas } from './textures';
 import { buildGalleryTorches } from './torches';
 import { createGalleryEnvCapture, type GalleryEnvCaptureStats } from './lighting';
+import { createGalleryFireAndAir } from './fire';
 import { hideBay1CodeStaging } from './bay1/hideStaging';
 import { loadGalleryBay1, type LoadedGalleryBay1 } from './bay1/loader';
 import { hideArchitectureStaging, hideBay1Architecture } from './architecture/hideStaging';
@@ -192,6 +193,17 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   let lastTimeS = 0;
   let lastBay1Lit = lastLit[0] ?? true;
 
+  // Hide staging flat-cone flames and mount unified procedural fire & lit-air system across all 16 torches
+  for (const m of torches.meshes) {
+    if (m.name === 'gallery_torch_flames_core' || m.name === 'gallery_torch_flames_outer') {
+      m.visible = false;
+    }
+  }
+  const fireAndAir = createGalleryFireAndAir(seed, torches.lights, lastLit);
+  group.add(fireAndAir.group);
+  fireAndAir.update(lastLit, 0);
+  disposables.push(fireAndAir);
+
   const archReady: Promise<LoadedGalleryArchitecture | null> =
     typeof window !== 'undefined'
       ? loadGalleryArchitecture({ lit: lastLit, envCapture: envCapture ?? undefined })
@@ -222,7 +234,12 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
             }
             builtBay1 = loaded;
             hideBay1CodeStaging(meshes, torches.lights);
-            loaded.setTorchLit(lastBay1Lit, 0);
+            loaded.setTorchLit(lastBay1Lit, Math.round(lastTimeS * 60));
+            // Unified gallery fire system owns Torch Left 2's visual flame + live light
+            loaded.flame.group.visible = false;
+            loaded.flame.light.visible = false;
+            loaded.flame.light.intensity = 0;
+            fireAndAir.update(lastLit, lastTimeS);
             group.add(loaded.group);
             return loaded;
           })
@@ -252,7 +269,11 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     lastBay1Lit = litFlags[0] ?? false;
     if (builtBay1) {
       builtBay1.setTorchLit(lastBay1Lit, Math.round(timeS * 60));
+      builtBay1.flame.group.visible = false;
+      builtBay1.flame.light.visible = false;
+      builtBay1.flame.light.intensity = 0;
     }
+    fireAndAir.update(litFlags, timeS);
   };
 
   return {
