@@ -118,6 +118,8 @@ export interface ArchLightUniforms {
    * reflects is taken once, among the lit torches, and a spot in the dark must not shine with it.
    */
   uArchEnv: { value: number };
+  /** Per-channel weight on the baked sheets: the flame's colour, paler than the bake's (1.0, 0.60, 0.27). */
+  uArchTint: { value: THREE.Vector3 };
 }
 
 /**
@@ -135,6 +137,7 @@ export function applyArchLight(material: THREE.MeshStandardMaterial, uniforms: A
     shader.uniforms.uArchGlow = uniforms.uArchGlow;
     shader.uniforms.uArchFixed = uniforms.uArchFixed;
     shader.uniforms.uArchEnv = uniforms.uArchEnv;
+    shader.uniforms.uArchTint = uniforms.uArchTint;
 
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -195,13 +198,15 @@ export function applyArchLight(material: THREE.MeshStandardMaterial, uniforms: A
         uniform float uArchGlow;
         uniform vec3 uArchFixed;
         uniform float uArchEnv;
+        uniform vec3 uArchTint;
         varying vec2 vArchLmUv;`,
       )
       .replace('#include <lights_fragment_begin>', begin)
       .replace(
         '#include <lights_fragment_maps>',
         `#include <lights_fragment_maps>
-        vec3 archLight = texture2D( uArchLight, vArchLmUv ).rgb;
+        // the sheets are baked with one flame colour; the bake is linear in it, so a tint here is the same as a bake with a paler flame
+        vec3 archLight = texture2D( uArchLight, vArchLmUv ).rgb * uArchTint;
         // the hall's own picture (envMap) is mirrored only: its spread light is in the baked sheets already
         iblIrradiance = vec3( 0.0 );
         irradiance += archLight * uArchGain;
@@ -354,9 +359,10 @@ export async function loadGalleryArchitecture(
 
   const uniforms: ArchLightUniforms = {
     uArchLight: { value: sumTarget.texture },
-    uArchGain: { value: options.gain ?? 2.2 },
+    uArchGain: { value: options.gain ?? 1.25 },
     uArchGlow: { value: options.glow ?? 0.3 },
     uArchEnv: { value: 0.2 },
+    uArchTint: { value: new THREE.Vector3(1.0, 1.15, 1.45) },
     uArchFixed: {
       value: new THREE.Vector3(ARCH_FIXED_LIGHT_DISTANCES[0], ARCH_FIXED_LIGHT_DISTANCES[1], ARCH_BAY1_GLINT_SCALE),
     },

@@ -95,8 +95,8 @@ def mix(a, b, m):
 def gold_layer(h, w, seed):
     """Mirror gold: a clean deep colour, low roughness, only large soft dents (no grain)."""
     n1 = fbm(h, w, 2.6, seed); n2 = fbm(h, w, 1.6, seed + 1)
-    alb = GOLD[None, None, :] * (0.94 + 0.10 * n1[..., None])
-    rough = 0.16 + 0.10 * n1 + 0.05 * (n2 > 0.72)
+    alb = GOLD[None, None, :] * (0.80 + 0.22 * n1[..., None])      # deeper and less even than a fresh leaf
+    rough = 0.17 + 0.13 * n1 + 0.05 * (n2 > 0.72)
     height = n1 * 1.0
     return alb, rough, height
 
@@ -150,22 +150,20 @@ def paint_pillar():
         col[m] = c; paint[m] = 1
     r0 = D.H_TOPB - 0.245
     band(r0 + 0.004, r0 + 0.075, GREEN); band(r0 + 0.075 + line, r0 + 0.155, RED); band(r0 + 0.155 + line, D.H_TOPB - 0.004, GREEN)
-    # ---- bell: nested zigzags over the whole painted height, points down, as LOOK and S08 show it;
-    #      a row of leaf tips closes it under the gold lip ----
-    c0, c1 = D.H_TOPB + 0.01, D.H_BELLP
-    lh = c1 - c0
+    # ---- bell: nested zigzags, points down, painted along the surface up to the gold lip (LOOK and S08:
+    #      the flare is painted to its rim, only a thin lip is bare gold). Measured in metres along the
+    #      profile, not in height, so the zigzags keep their size where the bell turns outward ----
+    vb0, vb1 = v_of(D.H_TOPB + 0.01), v_of(D.H_LIP - 0.075)
+    Sm = np.repeat(((V - vb0) * tot)[:, None], w, 1)                # metres along the bell's surface
+    ls = (vb1 - vb0) * tot
     tri2 = np.abs(2 * ((Um * D.PETALS_ROUND + 0.5) % 1.0) - 1)      # 0 at a point, 1 between points
-    amp2 = lh * 0.55; pitch2 = lh / 4.2; gap2 = 0.030
-    wv2 = (Hm - c0) - tri2 * amp2 + amp2
+    amp2 = ls * 0.42; pitch2 = ls / 5.2; gap2 = 0.030
+    wv2 = Sm - tri2 * amp2 + amp2
     k2 = np.floor(wv2 / pitch2).astype(np.int32); f2 = wv2 / pitch2 - k2
-    inb = (Hm >= c0) & (Hm < c1)
-    for i, c in enumerate((BLUE, RED, GREEN, BLUE, RED, GREEN, BLUE, RED, GREEN, BLUE)):
+    inb = (Sm >= 0) & (Sm < ls)
+    for i, c in enumerate((BLUE, RED, GREEN, BLUE, RED, GREEN, BLUE, RED, GREEN, BLUE, RED, GREEN)):
         m = inb & (k2 == i) & (f2 > gap2 / pitch2 / 2) & (f2 < 1 - gap2 / pitch2 / 2)
         col[m] = c; paint[m] = 1
-    tri3 = np.abs(2 * ((Um * D.PETALS_ROUND * 2) % 1.0) - 1)
-    top_edge = c1 - 0.10 * (1 - tri3)                               # the painted field ends in small points under the lip
-    m = inb & (Hm > top_edge)
-    paint[m] = 0
     # ---- wear: pigment thinned and flaked in places, never the gold ----
     wear = fbm(h, w, 1.5, 21); flakes = (fbm(h, w, 1.1, 22) > 0.80) & (wear > 0.55)
     paint_eff = paint * (1 - 0.95 * flakes)
@@ -435,6 +433,9 @@ def paint_wall():
     du = np.minimum(np.abs(U_m - 0.15), np.abs(U_m - 0.15 - D.WALL_TILE_L))
     soot = np.exp(-(du / 0.55) ** 2) * np.clip((Y_m - 2.3) / 1.2, 0, 1) * (0.55 + 0.45 * fbm(Hh, W, 2.0, 66))
     alb = alb * (1 - 0.82 * np.clip(soot, 0, 1)[..., None])
+    # beside LOOK the field read too bright and too pure: an old, dusky paint (not metal: the gold leaf keeps its colour)
+    grey = alb.mean(-1, keepdims=True); aged = (alb * 0.78 + grey * 0.22) * 0.96
+    alb = mix(aged, alb, metal)
     # dust and sand lifted onto the foot of the wall
     foot = np.clip(1 - Y_m / (0.22 + 0.25 * fbm(Hh, W, 2.2, 67)), 0, 1)
     alb = mix(alb, np.array([0.66, 0.52, 0.33], np.float32)[None, None, :], foot * 0.8)
@@ -459,7 +460,7 @@ def paint_end_wall():
 
 def paint_beam():
     Wb = 1024; ppm_u = Wb / D.BEAM_TILE_L
-    alb, rg, hh = stone(Wb, Wb, ppm_u, (0.66, 0.57, 0.44), 8)       # the pale underside
+    alb, rg, hh = stone(Wb, Wb, ppm_u, (0.43, 0.37, 0.30), 8)       # the underside: dark stone in LOOK, not pale
     V = ((Wb - 1 - np.arange(Wb))[:, None] + 0.5) / Wb * np.ones((1, Wb)); U_m = (np.arange(Wb)[None, :] + 0.5) / ppm_u * np.ones((Wb, 1))
     metal = np.zeros((Wb, Wb), np.float32); rough = np.clip(0.78 + 0.18 * rg, 0, 1)
     face = V > 0.61

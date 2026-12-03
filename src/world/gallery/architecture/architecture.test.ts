@@ -110,6 +110,7 @@ describe('gallery architecture: helpers', () => {
       uArchGlow: { value: 1 },
       uArchFixed: { value: new THREE.Vector3(14.5, 16, 0.1) },
       uArchEnv: { value: 0.2 },
+      uArchTint: { value: new THREE.Vector3(1, 1, 1) },
     };
     const mat = new THREE.MeshStandardMaterial();
     applyArchLight(mat, uniforms);

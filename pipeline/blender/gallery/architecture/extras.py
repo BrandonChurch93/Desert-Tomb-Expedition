@@ -88,8 +88,9 @@ def part_funcs(Part, inset, plinth_uv):
                 z = L / 2 - i * step
                 # deeper in the bays between the plinths, thinner where a pillar stands
                 bay = 0.5 + 0.5 * math.cos(2 * math.pi * ((L / 2 - z) - 0.15 - 1.75) / 3.5)
-                wd = 1.25 + 0.55 * bay + 0.22 * math.sin(z * 1.7 + ph) + rng.uniform(-0.08, 0.08)
-                ht = 0.16 + 0.16 * bay + 0.05 * math.sin(z * 2.3 + ph * 2) + rng.uniform(-0.02, 0.02)
+                # LOOK: the sand lies deep at the walls and spills past the plinths' inner edge (2.65 m) into the aisle
+                wd = min(1.98, 1.50 + 0.50 * bay + 0.20 * math.sin(z * 1.7 + ph) + rng.uniform(-0.08, 0.08))
+                ht = 0.26 + 0.20 * bay + 0.05 * math.sin(z * 2.3 + ph * 2) + rng.uniform(-0.02, 0.02)
                 xw = side * W / 2
                 rows.append([(xw, ht, z), (xw - side * wd * 0.45, ht * 0.62, z), (xw - side * wd * 0.8, ht * 0.18, z), (xw - side * wd, -0.004, z)])
             for i in range(nseg):

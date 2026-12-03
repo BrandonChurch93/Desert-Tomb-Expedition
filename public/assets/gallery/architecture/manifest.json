@@ -5,7 +5,7 @@
  "madeBy": "pipeline/blender/gallery/architecture/",
  "placings": 70,
  "triangles": 73006,
- "bytes": 41545320,
+ "bytes": 41430225,
  "files": [
   {
    "path": "public/assets/gallery/architecture/beam.glb",
@@ -148,8 +148,8 @@
   {
    "path": "public/assets/gallery/architecture/maps/beam_albedo.png",
    "kind": "map albedo",
-   "bytes": 1808285,
-   "sha256": "ca0545ddc58d24f4ede67adb872a4f6009ad45479c07f9ac66a079910ce1a9be"
+   "bytes": 1633627,
+   "sha256": "33b3dd2c237f7c5dc31af8196047ce7cf877c5259567c9978ad3caa32061b7ab"
   },
   {
    "path": "public/assets/gallery/architecture/maps/beam_normal.png",
@@ -256,20 +256,20 @@
   {
    "path": "public/assets/gallery/architecture/maps/pillar_albedo.png",
    "kind": "map albedo",
-   "bytes": 284992,
-   "sha256": "b15d3aafc623a45e3dcb282faf98709498241168fd1d644f5cd470eea60b194a"
+   "bytes": 348954,
+   "sha256": "9cc4e14fac7f6601f13bf0f60525e86aa53b8d5c2411c6a490de9b672a19aaad"
   },
   {
    "path": "public/assets/gallery/architecture/maps/pillar_normal.png",
    "kind": "map normal",
-   "bytes": 223604,
-   "sha256": "8df01904127139e280b6ad4068b08850d695be84df5e113c0d48d110610d18a6"
+   "bytes": 223736,
+   "sha256": "71f73bcca9c75b85622ce5afb28b16201c36526b09ad8a2f868fb7d3006c69d1"
   },
   {
    "path": "public/assets/gallery/architecture/maps/pillar_orm.png",
    "kind": "map orm",
-   "bytes": 393932,
-   "sha256": "1ea02eb71a7b87db72aa3f9d4d1aa921c61e0bd46e0ff476d57759fbb2acc1f1"
+   "bytes": 426825,
+   "sha256": "452580f139779c53be78f61d577c51b607f52d2df13dcb00c63c16acc3a1e26e"
   },
   {
    "path": "public/assets/gallery/architecture/maps/plinth_albedo.png",
@@ -328,8 +328,8 @@
   {
    "path": "public/assets/gallery/architecture/maps/wall_side_albedo.png",
    "kind": "map albedo",
-   "bytes": 2347575,
-   "sha256": "3b1d0b2c2eb15a9fa6c376d70e33355068c08a383fcc5d896cbf55cd420cb56a"
+   "bytes": 2310151,
+   "sha256": "8a59e5618fb1566058d4b09a9d86bf2a1c4c8604bcea96e66c7f553ba7ba84d7"
   },
   {
    "path": "public/assets/gallery/architecture/maps/wall_side_normal.png",
@@ -371,7 +371,7 @@
    "path": "public/assets/gallery/architecture/sand.glb",
    "kind": "model",
    "bytes": 30328,
-   "sha256": "8cec815553ed67af52b75d7a52e0c48ed2596f9fc2fa65a1e81441988baabb2b"
+   "sha256": "8b840121242cdbcbb893249b38fd381439aced83fbc01bd5613d010a625e14ce"
   },
   {
    "path": "public/assets/gallery/architecture/torch.glb",
