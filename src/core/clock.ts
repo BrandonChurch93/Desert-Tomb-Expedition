@@ -41,6 +41,14 @@ export class FixedClock {
     if (n > this.maxCatchUpTicks) { n = this.maxCatchUpTicks; this.owedMs = 0; } else { this.owedMs -= n * tickMs; }
     return n;
   }
+  /**
+   * Live only: how far the time followed stands past the last whole tick, as a part of one tick, 0 to 1.
+   * It never reaches the state: a session's draw alone blends the last two ticks by it. 1 once the clock is taken.
+   */
+  get owedFraction(): number {
+    if (this.stepped) return 1;
+    return Math.max(0, Math.min(1, this.owedMs / (1000 / this.tickHz)));
+  }
   /** Stops following real time (tests, capture). */
   takeOver(): void { this.stepped = true; this.lastRealMs = null; this.owedMs = 0; }
   /** Gives the clock back to real time (live). */

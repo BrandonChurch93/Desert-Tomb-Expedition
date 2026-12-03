@@ -253,6 +253,8 @@ export interface ToolState {
   unreachableElapsedS: number;
   distanceM: number;
   farReminderShown: boolean;
+  /** Seconds the far words of this thing have stood, counted from the tick they came (see FAR_WORDS_*). */
+  farReminderElapsedS: number;
   lit: boolean;
   lastHand: HandSlot;
 }
@@ -264,6 +266,8 @@ export interface ActiveMessage {
   kind: 'take' | 'leftBehind' | 'dropped_above' | 'dropped_far_once';
   text: string;
   atReadingDistance: boolean;
+  /** How strongly the words are drawn, 1 to 0; left out where they stand whole. Only the far words fade. */
+  opacity?: number;
 }
 
 export interface DoorSealCheck {
@@ -282,6 +286,7 @@ export function createInitialInventory(): ToolInventory {
       unreachableElapsedS: 0,
       distanceM: 0,
       farReminderShown: false,
+      farReminderElapsedS: 0,
       lit: false,
       lastHand: 'other',
     },
@@ -293,6 +298,7 @@ export function createInitialInventory(): ToolInventory {
       unreachableElapsedS: 0,
       distanceM: 0,
       farReminderShown: false,
+      farReminderElapsedS: 0,
       lit: false,
       lastHand: 'main',
     },
@@ -304,6 +310,7 @@ export function createInitialInventory(): ToolInventory {
       unreachableElapsedS: 0,
       distanceM: 0,
       farReminderShown: false,
+      farReminderElapsedS: 0,
       lit: false,
       lastHand: 'main',
     },
@@ -315,6 +322,7 @@ export function createInitialInventory(): ToolInventory {
       unreachableElapsedS: 0,
       distanceM: 0,
       farReminderShown: false,
+      farReminderElapsedS: 0,
       lit: false,
       lastHand: 'main',
     },
@@ -326,6 +334,7 @@ export function createInitialInventory(): ToolInventory {
       unreachableElapsedS: 0,
       distanceM: 0,
       farReminderShown: false,
+      farReminderElapsedS: 0,
       lit: false,
       lastHand: 'main',
     },
@@ -337,6 +346,7 @@ export function createInitialInventory(): ToolInventory {
       unreachableElapsedS: 0,
       distanceM: 0,
       farReminderShown: false,
+      farReminderElapsedS: 0,
       lit: false,
       lastHand: 'main',
     },
@@ -538,6 +548,21 @@ function returnToHand(tool: ToolState, inv: ToolInventory, table: WalkStateTable
  * Steps tool timers by dtSeconds, auto-returning unreachable tools after returnSeconds
  * with no message, and computes currently active floating world messages.
  */
+/**
+ * The far words (kit/02-SUBJECT.md, The pick-up messages; config messages.note: "if the walker goes more than
+ * dropFarM away, the same words show once at reading distance, in the direction of the thing, then fade"):
+ * they stand whole for FAR_WORDS_HOLD_SECONDS and fade evenly to nothing over FAR_WORDS_FADE_SECONDS.
+ * The kit gives no number for either: both are CHOSEN here, starting numbers for the lead to rule on.
+ */
+export const FAR_WORDS_HOLD_SECONDS = 2;
+export const FAR_WORDS_FADE_SECONDS = 1;
+
+/** How strongly the far words are drawn after they have stood for `elapsedS`: 1 while held, then evenly down to 0. */
+export function farWordsOpacity(elapsedS: number): number {
+  if (elapsedS <= FAR_WORDS_HOLD_SECONDS) return 1;
+  return Math.max(0, 1 - (elapsedS - FAR_WORDS_HOLD_SECONDS) / FAR_WORDS_FADE_SECONDS);
+}
+
 export function stepToolsAndMessages(
   inv: ToolInventory,
   dtSeconds: number,
@@ -568,6 +593,7 @@ export function stepToolsAndMessages(
     if (tool.location === 'unreachable') {
       tool.droppedElapsedS = 0;
       tool.farReminderShown = false;
+      tool.farReminderElapsedS = 0;
       tool.unreachableElapsedS += dtSeconds;
       if (tool.unreachableElapsedS >= returnSeconds) {
         tool.unreachableElapsedS = 0;
@@ -586,16 +612,26 @@ export function stepToolsAndMessages(
       tool.droppedElapsedS += dtSeconds;
       if (tool.droppedElapsedS >= dropSeconds) {
         if (tool.distanceM > dropFarM) {
+          // Once for each time the thing is let go: the words come, stand, fade and are gone.
           if (!tool.farReminderShown) {
             tool.farReminderShown = true;
+            tool.farReminderElapsedS = 0;
+          } else {
+            tool.farReminderElapsedS += dtSeconds;
+          }
+          const opacity = farWordsOpacity(tool.farReminderElapsedS);
+          if (opacity > 0) {
             active.push({
               thing: tool.id,
               kind: 'dropped_far_once',
               text: meta.dropped,
               atReadingDistance: true,
+              opacity,
             });
           }
         } else {
+          // Back within dropFarM: the words stand above the thing, and the far words do not come a second time.
+          if (tool.farReminderShown) tool.farReminderElapsedS = FAR_WORDS_HOLD_SECONDS + FAR_WORDS_FADE_SECONDS;
           active.push({
             thing: tool.id,
             kind: 'dropped_above',
@@ -611,6 +647,7 @@ export function stepToolsAndMessages(
     tool.droppedElapsedS = 0;
     tool.unreachableElapsedS = 0;
     tool.farReminderShown = false;
+    tool.farReminderElapsedS = 0;
   }
 
   return active;
