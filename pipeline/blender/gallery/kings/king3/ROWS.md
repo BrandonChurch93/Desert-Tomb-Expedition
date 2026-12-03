@@ -62,6 +62,11 @@ and no outside texture is used.
 - The robe's lattice against the sheet (`measure_lattice.py` -> `lattice_check.json`; shares of a patch of the robe, cords' width in H, median colours; the same on a maps still when its path is given). Cords `LINE_HALF` 0.148 of the pitch, square red studs at the crossings only, cords' gold duller (roughness +0.20) and darker (`LATTICE_GOLD_TONE`) than the body's gold.
 - The face: the heavy jowls are in the mesh (`JOWL_*` in `build_king3.py`). In the normal map: the folds from the nose's wings past the mouth's corners, two creases between the brows, the brows' ridges with fine grooves. The mark on the cheek (king's right) is in the albedo, the metal, the roughness and the normal map.
 - The soles and the spear's butt against the plinth's top and the floor: `measure_contact.py` -> `contact_check.json`.
+- The two dark smudges at the neck's base (the lead's mail of Dec 3, 2026, 09:12 MST): `measure_neck_seen.py` casts the pixels of the close view onto the mesh as he stands in the hall and names the face each meets, with every map's and every fire layer's texel there -> `neck_seen.json`. Cause: 64 faces of the skin between the pelvis and the thighs (up to 0.96 m long) ran inside the trunk, since the feet's scaling carries the thighs' tops up to 0.63-0.72 H; two of them came out through the neck's skin by 0.5 to 4.8 mm and were seen from their backs. `build_king3.py` cuts them after the robe is laid and stops if one is left. `measure_neck.py` -> `neck_check.json` reads the four fire layers, the normals and the fires' rays on the neck's open faces.
+- Closed-off texels of the light sheet, mended by script (in the recipe, `bake_king3_light.py`, on the raw layers after the four bakes): texels whose four layers together hold less than 0.03, grown by 2 texels, take the mean of their open neighbours, 6 texels deep, so that linear filtering and the denoiser carry no dark over a rim. Each layer's json names the count (`closedOffTexelsFilled`). The raw layers are working files (`out/work/king3/fire_raw_<id>.npy`); `KING3_LIGHT_FROM_RAW=1` runs the mend again without a new bake.
+- Faces made after a delete are named by themselves (`faces_now()`, `new_faces_since()` in `build_king3.py`), not by their place in bmesh's list: by place, one eye's ball was marked skin and 162 other faces were marked eye.
+- The face against the sheet: `measure_face.py` reads the sheet's rows (and a clay still's, which is weak: grey on grey) -> `face_check.json`; `measure_face_mesh.py` reads the same rows on the mesh by rays from the front -> `face_mesh.json`. The MPFB targets' weights and the jaw line's lift are named constants in `build_king3.py`.
+- The crown's rays against the sheet: `measure_rays.py` walks arcs round the fan's centre on the sheet and on a maps still -> `rays_check.json` (count, the radius from which the rays stand free, widths along the radius).
 
 ## Credits (row for `CREDITS.md`)
 
@@ -85,6 +90,11 @@ $BL -b out/work/king3/king3_maps.blend --python pipeline/blender/gallery/kings/k
 node tools/build.mjs                               # the still tool rebuilds dist/ only when code changed: after new models or maps, build first
 npm run still -- --view gallery.king3.close --tier film --size 2720x1530 --name king3_world_close
 python3 pipeline/blender/gallery/kings/king3/measure_world_face.py out/work/stills/king3_world_close.png   # mean luminance of the face's gold pixels
+$BL -b out/work/king3/king3_maps.blend --python pipeline/blender/gallery/kings/king3/measure_neck.py        # the fire layers, normals and rays on the neck -> neck_check.json
+$BL -b out/work/king3/king3_maps.blend --python pipeline/blender/gallery/kings/king3/measure_neck_seen.py -- 1331,457 1402,432   # what lies under pixels of the close view -> neck_seen.json
+python3 pipeline/blender/gallery/kings/king3/measure_face.py out/work/king3/king3_clay_front.png          # the face's rows on the sheet -> face_check.json
+$BL -b out/work/king3/king3_form.blend --python pipeline/blender/gallery/kings/king3/measure_face_mesh.py  # the face's rows on the mesh -> face_mesh.json
+python3 pipeline/blender/gallery/kings/king3/measure_rays.py out/work/king3/king3_maps_front.png          # the rays' count, free length and taper -> rays_check.json
 python3 pipeline/blender/gallery/kings/king3/measure_still_arm.py out/work/king3/king3_maps_front.png   # the upper arm's gold run on a maps still, taken as on the sheet
 npx vitest run src/world/gallery/kings/king3.test.ts
 ```

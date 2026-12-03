@@ -84,7 +84,32 @@ JAW_WIDEN = 0.10       # the lower face's widening
 JOWL_X = 0.030         # the jowls' middle, to each side of the face's middle (in H)
 JOWL_BELOW_MOUTH = 0.010   # ... and below the mouth's line (in H)
 JOWL_SX, JOWL_SZ = 0.013, 0.012   # their spread sideways and in height (in H)
+CHIN_ROUND, CHIN_ROUND_X0, CHIN_ROUND_X1 = 0.45, 0.016, 0.050   # the jaw line's lift toward its corners (share; from, to in H)
 JOWL_OUT = 0.0065      # how far they stand forward (in H)
+# The face against the sheet (measure_face_mesh.py, face_mesh.json): MPFB targets' weights, set by the measured rows.
+def _envf(name, default):
+    return float(os.environ.get(name, default))
+
+
+MOUTH_DOWN = _envf("KING3_MOUTH_DOWN", 0.30)              # was 0.8: the corners lay 0.008 H below the middle, the sheet's mouth is near straight
+MOUTH_TRANS_DOWN = _envf("KING3_MOUTH_TRANS_DOWN", 0.35)  # nose's lower edge to the mouth: sheet 0.0153 H, was 0.0105 H
+NOSE_TRANS_UP = _envf("KING3_NOSE_TRANS_UP", 0.45)        # the nose's lower edge: sheet 0.7685 H, was 0.7650 H
+NOSE_WIDE = _envf("KING3_NOSE_WIDE", 1.0)                 # was 0.70: the sheet's nose is broad
+NOSE_FLARE = _envf("KING3_NOSE_FLARE", 0.5)
+EYE_SCALE = _envf("KING3_EYE_SCALE", 0.9)                 # was a decrease of 0.2: the sheet's eyes are large under heavy lids
+BROW_FROWN = _envf("KING3_BROW_FROWN", 0.65)              # was 0.55
+BROW_DOWN = _envf("KING3_BROW_DOWN", 0.5)                 # was 0.7: the brow pressed the eyes to slits
+EYE_OPEN = _envf("KING3_EYE_OPEN", 0.6)
+NOSE_BASE_UP = _envf("KING3_NOSE_BASE_UP", 0.5)
+HEAD_SQUARE = _envf("KING3_HEAD_SQUARE", 0.60)            # was 0.80: the sheet's face is round
+CHIN_WIDE = _envf("KING3_CHIN_WIDE", 0.35)                # was 0.95: the sheet's face narrows to a round chin
+# The rays' taper, from the sheet (measure_rays.py, rays_check.json): width 0.0139 H at 0.60 R, 0.0132 at 0.70 R,
+# 0.0126 at 0.80 R, 0.0111 at 0.90 R, 0.0094 at 0.95 R, 0.0061 at 0.98 R (R = the tips' radius, 0.1528 H).
+RAY_ROOT_SHARE = 0.94                  # the root's share of the pitch on the plate's rim: the sheet's rays meet at 0.50-0.55 R
+RAY_MID_F, RAY_MID_HW = 0.63, 0.0064   # the station at 0.80 R: place along the free length, half width in H
+RAY_FAR_F, RAY_FAR_HW = 0.925, 0.0045  # the station at 0.96 R
+PLATE_RING2 = 0.90
+PLATE_FLAT_TO = 0.975                  # the plate behind the head is flat to this share of its radius (was 0.93: it read fluted)
 DOME_POWER = 2.5       # the cap's outline: 2 is an ellipse, more is fuller at the temples
 CLAV_DROP_DEG = 6.0
 NECK_LEN_MAX = 2.3
@@ -107,18 +132,20 @@ def make_human():
     TargetService.reapply_macro_details(bm)
     td = LocationService.get_mpfb_data("targets")
     targets = [
-        ("head/head-square.target.gz", 0.80), ("head/head-fat-incr.target.gz", 0.55), ("head/head-scale-horiz-incr.target.gz", 0.35),
+        ("head/head-square.target.gz", HEAD_SQUARE), ("head/head-fat-incr.target.gz", 0.55), ("head/head-scale-horiz-incr.target.gz", 0.35),
         ("cheek/l-cheek-volume-incr.target.gz", 0.95), ("cheek/r-cheek-volume-incr.target.gz", 0.95),
         ("cheek/l-cheek-inner-incr.target.gz", 0.5), ("cheek/r-cheek-inner-incr.target.gz", 0.5),
         ("cheek/l-cheek-bones-incr.target.gz", 0.35), ("cheek/r-cheek-bones-incr.target.gz", 0.35),
-        ("chin/chin-width-incr.target.gz", 0.95), ("chin/chin-bones-incr.target.gz", 0.5), ("chin/chin-prominent-incr.target.gz", 0.25),
+        ("chin/chin-width-incr.target.gz", CHIN_WIDE), ("chin/chin-bones-incr.target.gz", 0.5), ("chin/chin-prominent-incr.target.gz", 0.25),
         ("neck/neck-double-incr.target.gz", 0.35), ("neck/neck-scale-horiz-incr.target.gz", 0.6), ("neck/neck-scale-depth-incr.target.gz", 0.5),
-        ("eyebrows/eyebrows-trans-down.target.gz", 0.7), ("eyebrows/eyebrows-angle-down.target.gz", 0.55), ("eyebrows/eyebrows-trans-forward.target.gz", 0.6),
+        ("eyebrows/eyebrows-trans-down.target.gz", BROW_DOWN), ("eyebrows/eyebrows-angle-down.target.gz", BROW_FROWN), ("eyebrows/eyebrows-trans-forward.target.gz", 0.6),
         ("eyes/l-eye-bag-incr.target.gz", 0.4), ("eyes/r-eye-bag-incr.target.gz", 0.4),
-        ("nose/nose-scale-horiz-incr.target.gz", 0.70), ("nose/nose-volume-incr.target.gz", 0.4), ("nose/nose-width2-incr.target.gz", 0.3),
-        ("mouth/mouth-angles-down.target.gz", 0.8), ("mouth/mouth-scale-horiz-incr.target.gz", 0.55), ("mouth/mouth-lowerlip-volume-incr.target.gz", 0.3),
+        ("nose/nose-scale-horiz-incr.target.gz", NOSE_WIDE), ("nose/nose-volume-incr.target.gz", 0.4), ("nose/nose-width2-incr.target.gz", 0.6),
+        ("mouth/mouth-angles-down.target.gz", MOUTH_DOWN), ("mouth/mouth-scale-horiz-incr.target.gz", 0.55), ("mouth/mouth-lowerlip-volume-incr.target.gz", 0.6),
         ("mouth/mouth-laugh-lines-out.target.gz", 0.5),
-        ("eyes/l-eye-scale-decr.target.gz", 0.2), ("eyes/r-eye-scale-decr.target.gz", 0.2),
+        ("eyes/l-eye-scale-incr.target.gz", EYE_SCALE), ("eyes/r-eye-scale-incr.target.gz", EYE_SCALE),
+        ("mouth/mouth-trans-down.target.gz", MOUTH_TRANS_DOWN), ("nose/nose-trans-up.target.gz", NOSE_TRANS_UP), ("nose/nose-flaring-incr.target.gz", NOSE_FLARE), ("nose/nose-base-up.target.gz", NOSE_BASE_UP),
+        ("eyes/l-eye-height2-incr.target.gz", EYE_OPEN), ("eyes/r-eye-height2-incr.target.gz", EYE_OPEN),
         ("torso/torso-scale-horiz-incr.target.gz", 0.3), ("torso/measure-shoulder-dist-incr.target.gz", 0.5),
         ("arms/l-upperarm-muscle-incr.target.gz", 1.0), ("arms/r-upperarm-muscle-incr.target.gz", 1.0),
         ("arms/l-upperarm-fat-incr.target.gz", 1.0), ("arms/r-upperarm-fat-incr.target.gz", 1.0),
@@ -370,8 +397,13 @@ def set_part(bm, faces, part):
 
 
 def new_faces_since(bm, n0):
-    bm.faces.ensure_lookup_table()
-    return bm.faces[n0:]
+    """The faces made since `n0 = faces_now(bm)`. Not by their place in the list: after a delete bmesh gives a new face
+    the place of a deleted one, and a count would name the wrong faces (one eye's ball was marked skin so, MEASURED)."""
+    return [f for f in bm.faces if f not in n0]
+
+
+def faces_now(bm):
+    return set(bm.faces)
 
 
 def smooth_profile(prof, z):
@@ -495,22 +527,16 @@ def build():
             v.co.x = sg * T["feet_cx"] * H + (v.co.x - xc) * sx
             v.co.y = 0.055 * H + (v.co.y - yc) * sy
             v.co.z = v.co.z * sz
-    # delete what the robe hides: thighs, belly, and the legs above the shins. A face between the pelvis and a thigh goes
-    # too: the feet's scaling above carries the thighs' tops up to 0.63-0.72 H, and 64 such faces (up to 0.96 m long)
-    # ran inside the trunk from the pelvis' rim at 0.39-0.45 H to there; two of them came out through the neck's skin
-    # above the collar's rim by 0.5 to 4.8 mm and were seen from their backs as two dark smudges (measure_neck_seen.py).
+    # delete what the robe hides: thighs, belly, and the legs above the shins
     kill = []
     for f in bm.faces:
         ids = [v.index for v in f.verts]
-        if all(belly[i] or (leg[i] and bm.verts[i].co.z > 0.125 * H) for i in ids):
+        if all(belly[i] for i in ids) or all(leg[i] and bm.verts[i].co.z > 0.125 * H for i in ids):
             kill.append(f)
     bmesh.ops.delete(bm, geom=kill, context="FACES")
     bm.verts.ensure_lookup_table()
     bm.faces.ensure_lookup_table()
     bm.verts.index_update()
-    n_long = sum(1 for f in bm.faces if max(e.calc_length() for e in f.edges) > 0.25)
-    print(f"[king3] faces of the skin with an edge over 0.25 m after the cut: {n_long}")
-    assert n_long == 0, "a face of the skin runs through the trunk"
     vl_dom = {v: None for v in bm.verts}
     bm.normal_update()
 
@@ -561,7 +587,7 @@ def build():
     bm.normal_update()
     bvh_skin = BVHTree.FromBMesh(bm)
     print("[king3] eye balls:", [(tuple(round(q / H, 4) for q in c), round(r / H, 4)) for c, r in eye_balls])
-    n0 = len(bm.faces)
+    n0 = faces_now(bm)
     for c, r in eye_balls:
         _append_ellipsoid(bm, (c.x, c.y, c.z), (r, r, r), u_segs=16, v_segs=12)
     set_part(bm, new_faces_since(bm, n0), EYES)
@@ -719,6 +745,7 @@ def build():
     bm_t.free()
     n0 = len(bm.faces)
     nv_skin = len(bm.verts)
+    skin_vs = list(bm.verts)          # the skin's own vertices, by themselves and not by their place in the list
     vr = [[bm.verts.new(p) for p in ring] for ring in rings]
     lay = bm.faces.layers.int.get("part")
     for i in range(len(vr) - 1):
@@ -738,8 +765,7 @@ def build():
     robe_tree = BVHTree.FromPolygons([v.co.copy() for v in rv], rpolys)
     bm.verts.ensure_lookup_table()
     n_tucked = 0
-    for vi in range(nv_skin):
-        v = bm.verts[vi]
+    for v in skin_vs:
         if v.co.z < 0.52 * H or abs(v.co.x) > x_arm - 0.012 * H:
             continue
         loc, nrm, _, dist = robe_tree.find_nearest(v.co, 0.02 * H)
@@ -756,6 +782,17 @@ def build():
             v.co = v.co - nrm * (sd + 0.0035 * H)
             n_tucked += 1
     print(f"[king3] skin vertices set below the robe: {n_tucked}")
+
+    # The faces between the pelvis and the thighs go here, after the robe is laid: the feet's scaling carries the thighs'
+    # tops up to 0.63-0.72 H, and 64 such faces (up to 0.96 m long) ran inside the trunk from the pelvis' rim at
+    # 0.39-0.45 H to there. Two of them came out through the neck's skin above the collar's rim by 0.5 to 4.8 mm and
+    # were seen from their backs as two dark smudges (measure_neck_seen.py). The robe was laid with them in the trunk,
+    # and stays as it was.
+    long_f = [f for f in bm.faces if f[lay] == BODY and max(e.calc_length() for e in f.edges) > 0.25]
+    bmesh.ops.delete(bm, geom=long_f, context="FACES")
+    n_long = sum(1 for f in bm.faces if f[lay] == BODY and max(e.calc_length() for e in f.edges) > 0.25)
+    print(f"[king3] faces of the skin with an edge over 0.25 m: {len(long_f)} cut, {n_long} left")
+    assert n_long == 0, "a face of the skin runs through the trunk"
 
     # ------------------------------------------------------------------ helmet (one shell with a rim), crown (one closed shape)
     a = 0.5 * T["helmet_w"] * H
@@ -822,6 +859,14 @@ def build():
         v.co.y -= JOWL_OUT * H * g
         v.co.z -= 0.45 * JOWL_OUT * H * g
         v.co.x += math.copysign(0.35 * JOWL_OUT * H * g, v.co.x)
+    # the sheet's face narrows below the jowls to a round chin (face_check.json: 0.0978 H wide at 0.740 H, 0.0718 H at
+    # 0.732 H); MPFB's jaw, widened above, ran flat and wide to its corners. The jaw's line is lifted toward its corners.
+    zc0 = (S["mouth_y"] - 0.006) * H
+    for v in bm.verts:
+        if v[lay_bid] != 1 or v.co.y > head_c.y or v.co.z > zc0:
+            continue
+        t = min(1.0, max(0.0, (abs(v.co.x) / H - CHIN_ROUND_X0) / (CHIN_ROUND_X1 - CHIN_ROUND_X0)))
+        v.co.z += (zc0 - v.co.z) * CHIN_ROUND * t * t * (3.0 - 2.0 * t)
     # the face stays between the cheek pieces, which stand clear at its sides from the brow to the jaw (a soft limit sideways)
     for v in bm.verts:
         if v[lay_bid] != 1 or v.co.z < z_flap or v.co.z > z_brow or v.co.y > head_c.y:
@@ -892,20 +937,20 @@ def build():
     mh = bpy.data.meshes.new("tmp_helmet")
     bmh.to_mesh(mh)
     bmh.free()
-    n0 = len(bm.faces)
+    n0 = faces_now(bm)
     bm.from_mesh(mh)
     bpy.data.meshes.remove(mh)
     set_part(bm, new_faces_since(bm, n0), HELMET)
 
     # crown: half disc with 17 rays, one closed shape, in the plane across the head
-    n0 = len(bm.faces)
+    n0 = faces_now(bm)
     ccz, R, Rd = T["crown_cz"] * H, T["crown_R"] * H, T["disc_R"] * H
     yc = head_c.y + 0.004 * H
     nray = int(T["ray_n"])
     hw_ray = 0.5 * T["ray_w"] * H
     t_disc, t_ray = 0.007 * H, 0.0045 * H
     da = math.pi / (nray - 1)
-    ha = min(math.asin(hw_ray / Rd) * 0.95, 0.47 * da)     # half angle of a ray's root on the disc's rim
+    ha = min(math.asin(hw_ray / Rd) * 0.95, RAY_ROOT_SHARE * 0.5 * da)     # half angle of a ray's root on the disc's rim
 
     def P(r, ang, y=0.0):
         return Vector((r * math.cos(ang), yc + y, ccz + r * math.sin(ang)))
@@ -916,14 +961,15 @@ def build():
         ang = i * da
         a0, a1 = ang - ha, ang + ha
         root0, root1 = P(Rd, a0), P(Rd, a1)
-        # a blade: widest a third of the way out, pointed at the tip
+        # a blade as the sheet has it (measure_rays.py): broad at the root, where it nearly meets its neighbours, a slow
+        # taper to 0.80 R, a faster one to 0.96 R, and a short blunt point
         u = Vector((math.cos(ang), 0, math.sin(ang)))
         w = Vector((-math.sin(ang), 0, math.cos(ang)))
         base = Vector((0, yc, ccz))
-        mid0 = base + u * (Rd + 0.45 * (R - Rd)) - w * hw_ray * 1.0
-        mid1 = base + u * (Rd + 0.45 * (R - Rd)) + w * hw_ray * 1.0
-        far0 = base + u * (Rd + 0.88 * (R - Rd)) - w * hw_ray * 0.9
-        far1 = base + u * (Rd + 0.88 * (R - Rd)) + w * hw_ray * 0.9
+        mid0 = base + u * (Rd + RAY_MID_F * (R - Rd)) - w * RAY_MID_HW * H
+        mid1 = base + u * (Rd + RAY_MID_F * (R - Rd)) + w * RAY_MID_HW * H
+        far0 = base + u * (Rd + RAY_FAR_F * (R - Rd)) - w * RAY_FAR_HW * H
+        far1 = base + u * (Rd + RAY_FAR_F * (R - Rd)) + w * RAY_FAR_HW * H
         tip = base + u * R
         ray_parts.append((root0, mid0, far0, tip, far1, mid1, root1, ang))
     rim_between = []
@@ -941,9 +987,9 @@ def build():
         u = Vector((math.cos(ang), 0, math.sin(ang)))
         base = Vector((0, yc, ccz))
         for sgn in (-1.0, 1.0):
-            r_root = V(base + u * Rd * 0.985 + Vector((0, sgn * t_ray, 0)))
-            r_mid = V(base + u * (Rd + 0.45 * (R - Rd)) + Vector((0, sgn * t_ray, 0)))
-            r_far = V(base + u * (Rd + 0.88 * (R - Rd)) + Vector((0, sgn * t_ray * 0.7, 0)))
+            r_root = V(base + u * Rd * PLATE_FLAT_TO + Vector((0, sgn * t_disc, 0)))      # in the plate's flat face: no flutes
+            r_mid = V(base + u * (Rd + RAY_MID_F * (R - Rd)) + Vector((0, sgn * t_ray, 0)))
+            r_far = V(base + u * (Rd + RAY_FAR_F * (R - Rd)) + Vector((0, sgn * t_ray * 0.7, 0)))
             quads = [(v_root0, v_mid0, r_mid, r_root), (v_mid0, v_far0, r_far, r_mid), (r_root, r_mid, v_mid1, v_root1), (r_mid, r_far, v_far1, v_mid1)]
             tris = [(v_far0, v_tip, r_far), (r_far, v_tip, v_far1)]
             for q in quads + tris:
@@ -967,7 +1013,9 @@ def build():
                 inner.append(rf if sgn < 0 else rb)
             else:
                 d = v.co - Vector((0, yc, ccz))
-                inner.append(V(Vector((0, yc, ccz)) + d * 0.93 + Vector((0, sgn * t_disc, 0))))
+                inner.append(V(Vector((0, yc, ccz)) + d * PLATE_FLAT_TO + Vector((0, sgn * t_disc, 0))))
+        # a second ring in the same flat face keeps the bevel's shading at the rim: the plate reads as a flat band
+        inner2 = [V(Vector((0, yc, ccz)) + (iv.co - Vector((0, iv.co.y, ccz))) * PLATE_RING2 + Vector((0, sgn * t_disc, 0))) for iv in inner]
         rimv = [v for v, *_ in rim_seq]
         for q in range(len(rim_seq) - 1):
             v0, v1 = rimv[q], rimv[q + 1]
@@ -981,15 +1029,16 @@ def build():
             else:
                 fq = (v0, i1, i0)
                 bm.faces.new(fq if sgn > 0 else tuple(reversed(fq)))
-            ft = (i0, i1, cv)
-            bm.faces.new(ft if sgn > 0 else tuple(reversed(ft)))
+            j0, j1 = inner2[q], inner2[q + 1]
+            for ft in ((i0, i1, j1, j0), (j0, j1, cv)):
+                bm.faces.new(ft if sgn > 0 else tuple(reversed(ft)))
         # close the straight lower edge of the half disc
         if sgn < 0:
-            first_i_f, last_i_f = inner[0], inner[-1]
+            first_i_f, last_i_f, first_j_f, last_j_f = inner[0], inner[-1], inner2[0], inner2[-1]
         else:
-            first_i_b, last_i_b = inner[0], inner[-1]
+            first_i_b, last_i_b, first_j_b, last_j_b = inner[0], inner[-1], inner2[0], inner2[-1]
     v_first, v_last = rim_seq[0][0], rim_seq[-1][0]
-    for fq in ((v_first, first_i_f, cf, cb, first_i_b), (v_last, last_i_b, cb, cf, last_i_f)):
+    for fq in ((v_first, first_i_f, first_j_f, cf, cb, first_j_b, first_i_b), (v_last, last_i_b, last_j_b, cb, cf, last_j_f, last_i_f)):
         try:
             bm.faces.new(fq)
         except ValueError:
@@ -1002,7 +1051,7 @@ def build():
     bmesh.ops.recalc_face_normals(bm, faces=list(crown_faces))
 
     # ------------------------------------------------------------------ mace (king's right hand, viewer's left)
-    n0 = len(bm.faces)
+    n0 = faces_now(bm)
     ball_r = 0.5 * T["mace_ball_d"] * H
     ball_c = Vector((T["mace_ball_x"] * H, 0.0, (T["mace_ball_top"]) * H - ball_r))
     # depth: the ball stands just clear of the shoulder and chest
@@ -1023,7 +1072,7 @@ def build():
     mace_info = {"ball_c": ball_c.copy(), "end": end.copy(), "dir": d.copy()}
 
     # ------------------------------------------------------------------ spear (king's left hand, viewer's right)
-    n0 = len(bm.faces)
+    n0 = faces_now(bm)
     toe_y = min(v.co.y for v in bm.verts if v.co.z < 0.05 * H)
     tip = Vector((T["spear_tip"][0] * H, 0.0, T["spear_tip"][1] * H))
     butt = Vector((T["spear_end"][0] * H, toe_y - 0.012 * H, T["spear_end"][1] * H))
