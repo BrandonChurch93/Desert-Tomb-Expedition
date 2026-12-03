@@ -91,3 +91,4 @@ Reconciliation with whole bars:
 
 - Two areas (`treasury` / `S05` and `keyroom` / `S07`) have no moment of their own in `film.moments` (`kit/01-BRIEF.md`, The nine moments); they remain in the playable world and are omitted from this rough cut to keep the nine moments focused inside 82 whole bars.
 - Every shot picture ID resolves to a read-only approved file under `references/approved/` via `keys` in `config/showcase.json`.
+- The body of the film shows only the first floating message via a take-only switch logged with the take, while the interactive world floats a message beside each carryable tool (manager call 6, Dec 2, 2026, 10:06 PM MT).
