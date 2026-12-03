@@ -1545,6 +1545,8 @@ none
   - 1:18 PM MT: the audit's mail on task 18's item 4 (1:14 PM MT) kept: the mend at `1f91e55`, five files (hint text's backing, camp's tools moved apart; six checks STATED); read against the layout before it lands.
   - 1:18 PM MT: mail to the manager at 1:16 PM MT (142 words): the fifth landing `2f4855e`, six reports kept and six helpers supplied since 12:56 PM MT, the mend `1f91e55`, KTX2 and levels held; nothing asked.
   - 1:18 PM MT: the fifty-first status made with the audit's look of task 17 (now on `main`), the architecture's look (`d00abea`) and King 2's face (`9b8591a`); the clock ticked; one mail to the manager this turn.
+  - 1:29 PM MT: compaction, the fifty-eighth; the picture check passed. The summary dates the cut about 1:25 PM MT; the fifty-first status's turn stands after the summary in memory, made before the cut; card first this turn.
+  - 1:29 PM MT: the fifty-first status went out with five files after 1:18:29 PM MT (clock read before its shares) and before 1:25 PM MT (stamp of the audit's next mail); the summary names 1:19 to 1:20 PM MT.
 
 ## From planning (Dec 1, 2026)
 
