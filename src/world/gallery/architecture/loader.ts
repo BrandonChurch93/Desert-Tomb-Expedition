@@ -455,7 +455,7 @@ export async function loadGalleryArchitecture(
         material.color.setScalar(GALLERY_LIGHTING_CONFIG.cobwebLift);
         material.depthWrite = false;
         material.side = THREE.DoubleSide;
-        material.alphaTest = 0.14;
+        material.alphaTest = 0.05;
         material.envMapIntensity = 0.0;
       }
       applyGalleryFireLight(material, {
