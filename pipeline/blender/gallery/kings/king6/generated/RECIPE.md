@@ -24,11 +24,38 @@
   above, turquoise with fine dark veins below; no text, no frame, no drawn line. MEASURED: sRGB medians of the halves
   [19, 29, 109] and [81, 159, 167] (the sheet's stones: [36, 44, 101] and [85, 152, 157]).
 - Used by: `bake_king6.py` (`stones_picture`): each piece of stone in the bands shows its own patch of its half; each
-  channel is divided by its half's median, so that the picture gives the stone's variation and the albedo's medians
-  stay the sheet's.
+  channel is divided by its half's median, so that the picture gives the stone's variation only. Since follow-up 10
+  the stones' medians in the albedo are no longer the sheet's own: they are the sheet's colour with the hall's flame
+  colour (1.0, 0.6, 0.3) taken out (`LAPIS`, `TURQ` in `bake_king6.py`, CHOSEN), so that under the hall's fire the
+  stones read as the sheet does.
 
-## Maps made from it
+## 2. `king6_gold_gen.png`
+
+- Path: `pipeline/blender/gallery/kings/king6/generated/king6_gold_gen.png`
+- Size: `2048x2048`, RGB PNG
+- SHA-256: `a25d10ed64bdafc1e2285c3287ac3f3ec9e295baf9d9f89642f5a49fcba6e9b8`
+- Target part: `gallery.gold-kings-eight-designs` (King 6, the hammered gold of the whole figure)
+- Inputs passed as references:
+  - Image 1 (`T-E`): `references/approved/Desert Tomb Expedition - SR1 Anchor Kings 5 to 8 - 2720x1530.png`
+  - Image 2 (`LOOK`): `references/approved/Desert Tomb Expedition - R2 1B - 2720x1530.png`
+- Aspect ratio asked: `1:1`
+- Takes made: `1` of `4` (`work.takesPerAsset`); take 1 is kept.
+- Prompt: `Flat orthographic PBR material sheet, square, of one continuous surface of aged hand-hammered gold sheet metal, exactly like the gold of the robe of the second golden king statue from the left in image 1 (the king with the tall tower crown who holds a measuring rod and a coiled rope): beaten gold with many soft rounded hammer facets of uneven size, a few broad shallow dents, fine short scratches, and darker hollows where the surface dips. Match the aged tomb gold finish and colour of image 2. The surface fills the whole square from edge to edge, seamless and tileable, seen straight on, lit by soft even light from the upper left so that the relief of the hammer marks reads clearly, zero perspective, no hot specular glare, no reflections of a room. No figure, no pattern, no ornament, no stones, no joints, no seams, no frame, no border, no grid, no lines, no text, no symbols, no watermark.`
+- Why kept: seen by its maker beside `T-E` and `LOOK`, unmarked: hammer facets of uneven size, soft dents, fine
+  scratches, darker hollows and dark specks; no text, no frame, no grid, no drawn line. MEASURED: sRGB median
+  [166, 125, 66].
+- Used by: `bake_king6.py` (`gold_picture`): the picture's brightness, split by blur into bands, gives the relief of
+  the hammer marks (into the normal map), the dark specks and the hollows (into the roughness) and the hollows (into
+  the occlusion). Nothing of it goes into the albedo, which holds no dust and no dirt. It is laid on the figure by
+  position (three mirrored projections, tile `GOLD_TILE`), so no seam of the UV shows.
+
+## Maps made from the two pictures
 
 - `public/assets/gallery/kings/king6/king6_albedo.png` (2048x2048): written by `bake_king6.py`; the stones' texels
   (about 31,000) take their variation from `king6_stones_gen.png`; everything else in the map is composed by code.
-  Blender's PNG writing keeps no metadata of the source; the untouched original stays in this folder.
+- `public/assets/gallery/kings/king6/king6_normal.png` (2048x2048): written by `bake_king6.py`; the gold's hammer
+  marks come from `king6_gold_gen.png`; the dents, scratches, zigzag, beard, rope and tower courses are composed by
+  code.
+- `public/assets/gallery/kings/king6/king6_orm.png` (2048x2048): written by `bake_king6.py`; the gold's roughness
+  takes the specks and hollows of `king6_gold_gen.png`, its occlusion the hollows; all else composed by code.
+- Blender's PNG writing keeps no metadata of the sources; the untouched originals stay in this folder.

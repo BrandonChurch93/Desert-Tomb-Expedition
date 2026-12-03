@@ -67,8 +67,61 @@ TURQ_RANGES = [(0.0, 0.155), (0.185, 0.270), (0.355, 0.420), (0.60, 1.0)]
 # measure_lapis.py: the sheet's lapis median sRGB (32, 40, 100), its turquoise (85, 152, 157); the maps are set to them.
 # linear; set so the albedo's sRGB medians meet the sheet's [36, 44, 101] and [85, 152, 157] (measure_zigzag_2.py);
 # before: (0.0144, 0.0212, 0.127) and (0.091, 0.314, 0.337), medians [32, 40, 99] and [84, 151, 155]
-LAPIS = (0.0176, 0.0252, 0.1302)
-TURQ = (0.093, 0.3186, 0.342)
+LAPIS_SHEET = (0.0176, 0.0252, 0.1302)     # the sheet's median of the lapis, linear (sRGB 36, 44, 101)
+TURQ_SHEET = (0.093, 0.3186, 0.342)        # the sheet's median of the turquoise, linear (sRGB 85, 152, 157)
+# Dec 3, 11:44 AM MT (the lead, follow-up 10, item 2): with the sheet's medians as the albedo the stones read black
+# and dark green in the hall. MEASURED: the stones' metal is 0.0 and their roughness 0.31 to 0.64, so they mirror
+# nothing; the hall's fire light is (1, 0.6, 0.3) (config/look.json, galleryLighting.flameColorLinear), and a stone
+# shows its albedo times that light: the lapis' blue of 0.130 came out as 0.039 beside a gold of 0.96 in the red.
+# King 1's blue stripes, which read blue in the hall, hold 0.768 in the blue of their albedo (sRGB 40, 63, 227; metal
+# 0.05, roughness 0.34). The sheet shows the stones as they look in the tomb's light, so the albedo is the sheet's
+# colour with the hall's flame colour taken out of it, both stones by one factor, set so that the turquoise's blue
+# stands at 0.90: albedo x flame colour = STONE_K x the sheet's colour. CHOSEN: the factor and the reading that the
+# sheet's picture is lit by fire.
+HALL_FLAME = (1.0, 0.6, 0.3)
+STONE_K = 0.90 * HALL_FLAME[2] / TURQ_SHEET[2]
+LAPIS = tuple(STONE_K * c_ / f_ for c_, f_ in zip(LAPIS_SHEET, HALL_FLAME))
+TURQ = tuple(STONE_K * c_ / f_ for c_, f_ in zip(TURQ_SHEET, HALL_FLAME))
+GOLD_TILE = 0.55        # metres of the figure to the generated gold sheet's width (a hammer facet about 5 cm), CHOSEN
+GOLD_TILT = 0.11        # the slope of the sheet's relief at its 99th percentile, so that the map's tilt stays near King 1's
+
+
+def gold_picture():
+    """The generated gold sheet (generated/king6_gold_gen.png, recipe generated/RECIPE.md) as three fields of its
+    own size: the hammered relief (-0.5 in a hollow, +0.5 on a crest), the fine dark specks and scratches (0 to 1) and
+    the broad darker hollows (0 to 1); and the relief's depth in metres for GOLD_TILE and GOLD_TILT.
+
+    The picture's light and shade are read as relief: its luminance over its own slow tone (a blur of an eighth of
+    its width), smoothed to the map's texel. Nothing of the picture's colour goes into the albedo."""
+    import os
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "generated", "king6_gold_gen.png")
+    img = bpy.data.images.load(path)
+    img.colorspace_settings.name = "Non-Color"
+    w_, h_ = img.size
+    px = np.empty(w_ * h_ * 4, dtype=np.float32)
+    img.pixels.foreach_get(px)
+    px = px.reshape(h_, w_, 4)[::-1, :, :3]
+    bpy.data.images.remove(img)
+    lum = (0.2126 * px[..., 0] + 0.7152 * px[..., 1] + 0.0722 * px[..., 2]).astype(np.float64)
+
+    def blur(a_, sigma):
+        fy = np.fft.fftfreq(a_.shape[0])[:, None]
+        fx = np.fft.rfftfreq(a_.shape[1])[None, :]
+        g_ = np.exp(-2.0 * (math.pi ** 2) * (sigma ** 2) * (fx ** 2 + fy ** 2))
+        return np.fft.irfft2(np.fft.rfft2(a_) * g_, s=a_.shape)
+
+    d_ = lum / np.maximum(blur(lum, w_ / 8.0), 1e-3) - 1.0
+    r_ = blur(d_, 9.0)
+    relief = np.clip(r_ / (2.0 * np.percentile(np.abs(r_), 98)), -0.5, 0.5)
+    f_ = blur(d_, 2.0) - blur(d_, 7.0)
+    specks = np.clip(-f_ / np.percentile(np.abs(f_), 99.5), 0.0, 1.0)
+    h2 = blur(d_, 28.0)
+    hollows = np.clip(-h2 / np.percentile(np.abs(h2), 98), 0.0, 1.0)
+    gy_, gx_ = np.gradient(relief)
+    p99 = float(np.percentile(np.hypot(gx_, gy_), 99))
+    depth = GOLD_TILT * GOLD_TILE / (w_ * p99)
+    print(f"[king6] gold sheet: {w_}x{h_}, relief slope p99 {p99:.5f} a pixel, depth {depth * 1000.0:.3f} mm for a tile of {GOLD_TILE} m")
+    return relief.astype(np.float32), specks.astype(np.float32), hollows.astype(np.float32), depth
 
 
 def stones_picture():
@@ -326,8 +379,32 @@ def main():
         on = hash01(li * 1.37 + seg * 9.73 + fam * 3.1) > 0.86
         scr = np.maximum(scr, np.where(on & (np.abs(pp - li) * sp < 0.0007), 1.0, 0.0))
     scr = scr.astype(np.float32)
-    height = (MARK_H * marks - 0.0016 * dents - 0.00028 * scr).astype(np.float32)
-    rough = (rough - 0.030 * marks + 0.050 * dents + 0.060 * scr).astype(np.float32)
+    # Dec 3, 11:44 AM MT (the lead, follow-up 10, item 5: the gold's sheet). The gold's hammered relief, its fine specks
+    # and its darker hollows come from the generated gold sheet; the dishes computed above (marks) are no longer in the
+    # maps. The sheet is laid on the figure from three sides by the way each texel faces, mirrored at each tile's edge
+    # so that no seam stands on the figure. Relief goes into the normal map, specks and hollows into the roughness,
+    # hollows into the occlusion; the albedo and the metal stay calm.
+    g_relief, g_specks, g_hollows, g_depth = gold_picture()
+    g_w = g_relief.shape[1]
+    n_sd = np.sqrt(np.clip(1.0 - n_up ** 2 - n_fr ** 2, 0.0, 1.0))
+    w_f, w_s, w_u = np.abs(n_fr) ** 4, n_sd ** 4, np.abs(n_up) ** 4
+    w_t = w_f + w_s + w_u + 1e-6
+
+    def g_ix(t_):
+        t_ = np.mod(t_ / GOLD_TILE, 2.0)
+        t_ = np.where(t_ > 1.0, 2.0 - t_, t_)
+        return np.minimum(g_w - 1, (t_ * g_w).astype(np.int32))
+
+    ix_x, ix_z, ix_f = g_ix(x), g_ix(z), g_ix(fr + 0.37)
+
+    def tri(field):
+        return ((w_f * field[ix_z, ix_x] + w_s * field[ix_z, ix_f] + w_u * field[ix_f, ix_x]) / w_t).astype(np.float32)
+
+    marks = tri(g_relief)
+    gold_specks = tri(g_specks)
+    gold_hollows = tri(g_hollows)
+    height = (g_depth * marks - 0.0016 * dents - 0.00028 * scr).astype(np.float32)
+    rough = (rough - 0.030 * marks + 0.050 * dents + 0.060 * scr + 0.10 * gold_specks + 0.05 * gold_hollows).astype(np.float32)
     skin = (part == PID["head"]) | (part == PID["fist"])
     height[skin] *= 0.35                                               # the face and the fists are polished smoother
 
@@ -370,8 +447,7 @@ def main():
     # picture, generated/king6_stones_gen.png (recipe: generated/RECIPE.md; references T-E and LOOK): lapis with pyrite
     # flecks in its upper half, turquoise with matrix veins in its lower half. Each piece of stone shows its own patch
     # of that half (0.09 H of the figure to the picture's width, shifted piece by piece). The picture gives the stone's
-    # variation only: each channel is divided by its half's median, so the albedo's medians stay the sheet's (LAPIS and
-    # TURQ above, matched by measure_zigzag_2.py).
+    # variation only: each channel is divided by its half's median, so the albedo's medians stay LAPIS and TURQ above.
     gen = stones_picture()
     gh, gw = gen.shape[0] // 2, gen.shape[1]
     gu = np.mod(xf / 0.09 + hsh * 7.31, 1.0)
@@ -505,7 +581,14 @@ def main():
     alb = np.clip(alb, 0.0, 1.0)
     rough = np.clip(rough, 0.08, 1.0)
     ao = np.clip(0.25 + 0.75 * np.power(np.clip(AO, 0.0, 1.0), 0.8), 0.0, 1.0)
-    ao = np.where(cover, ao * recess_ao, 1.0)
+    ao = np.where(cover, ao * recess_ao * (1.0 - 0.30 * np.where(inlay, 0.0, gold_hollows)), 1.0)
+    # the eyeballs (follow-up 10, item 2): a polished ball deep between its lids mirrored the dark hall and its
+    # occlusion (0.3 there) dimmed even that. A ball of plain gold, less polished than the face (roughness 0.52) and
+    # counted as open to the hall (occlusion 0.85 at least), CHOSEN. The place is the build's (the openings' middles).
+    eye = (part == PID["head"]) & (n_fr > 0.3) & ((((np.abs(xf) - 0.0214) / 0.0105) ** 2 + ((zf - 0.8118) / 0.0040) ** 2) < 1.0)
+    rough = np.where(eye, 0.52, rough)
+    ao = np.where(eye, np.maximum(ao, 0.85), ao)
+    print(f"[king6] eyeballs: texels {int(eye.sum())}")
 
     for nm_ in ("cap", "tower", "robe", "head"):
         sel_ = cover & (part == PID[nm_]) & ~inlay

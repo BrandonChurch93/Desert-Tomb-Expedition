@@ -7,7 +7,8 @@ the DIFFUSE pass without colour, and the packing as 8-bit RGBA PNG, "RGBM with t
   - Fires: the two torches nearest to the plinth "left 2" among the six the look view lights (pillars 2 to 4 on both
     sides): "left 2" and "left 3". Their flame points are read from world/layout.json.
   - Blockers: the layout's floor, walls, ceiling, pillars and plinths as plain boxes and cylinders. No king but this one.
-  - Black world, Cycles CPU, 64 samples, 4 diffuse bounces, no glossy bounce, indirect clamp 1.0.
+  - Black world, Cycles CPU, 96 samples, 4 diffuse bounces, no glossy bounce, indirect clamp 6.0, the hall's flame
+    emitter of 500 W (hall_emitter below; one 260 W point light and clamp 1.0 before Dec 3, 11:44 AM MT).
   - Out: public/assets/gallery/kings/king6/king6_fires_left2.png and king6_fires_left3.png (1024), each with its
     .json (range, flame point, statistics).
 
@@ -158,9 +159,9 @@ def main():
 
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
-    scene.cycles.samples = 64
+    scene.cycles.samples = HALL_SAMPLES
     scene.cycles.use_adaptive_sampling = False
-    scene.cycles.sample_clamp_indirect = 1.0
+    scene.cycles.sample_clamp_indirect = HALL_INDIRECT_CLAMP
     scene.cycles.max_bounces = 4
     scene.cycles.diffuse_bounces = 4
     scene.cycles.glossy_bounces = 0
@@ -182,13 +183,7 @@ def main():
         t0 = time.perf_counter()
         p = fires[name]
         fb = three_to_blender(*p)
-        ldata = bpy.data.lights.new(name="fire_" + fire_id, type="POINT")
-        ldata.color = (1.0, 0.50, 0.15)
-        ldata.energy = 260.0
-        ldata.shadow_soft_size = 0.11
-        lobj = bpy.data.objects.new("fire_" + fire_id, ldata)
-        lobj.location = (fb.x, fb.y, fb.z + 0.08)
-        scene.collection.objects.link(lobj)
+        emitters = hall_emitter(scene, fb, p[0])
 
         img.pixels.foreach_set(np.zeros(RES * RES * 4, dtype=np.float32))
         bpy.ops.object.select_all(action="DESELECT")
@@ -211,8 +206,13 @@ def main():
             "premultiplyAlpha": False,
             "width": RES,
             "height": RES,
-            "cyclesSamples": 64,
+            "cyclesSamples": HALL_SAMPLES,
             "diffuseBounces": 4,
+            "emitter": "flame",
+            "indirectClamp": HALL_INDIRECT_CLAMP,
+            "lightWatts": HALL_LIGHT_W,
+            "lightColor": list(HALL_LIGHT_COLOR),
+            "lightReachM": HALL_LIGHT_REACH,
             "stats": stats,
         }
         with open(png[:-4] + ".json", "w", encoding="utf-8") as f:
@@ -220,7 +220,68 @@ def main():
             f.write("\n")
         print(f"[king6] light {fire_id}: flame point {p}, peak {stats['peak']:.4f}, mean {stats['mean']:.5f}, "
               f"lit texels {stats['nonzero_fraction'] * 100:.1f}%, {time.perf_counter() - t0:.1f} s")
-        bpy.data.objects.remove(lobj, do_unlink=True)
+        for lobj in emitters:
+            bpy.data.objects.remove(lobj, do_unlink=True)
+
+
+# Dec 3, 11:44 AM MT (the lead, follow-up 10, item 3; MEASURED by the audit, task 15, item 3): these sheets were baked
+# with one 260 W point light of colour (1, 0.5, 0.15) and an indirect clamp of 1.0; the hall's sheets are baked with a
+# flame emitter of 500 W. The emitter below is the hall's, number for number, from
+# pipeline/blender/gallery/architecture/bake_lightmaps.py on agent/gallery-architecture at 41f56e5: four spheres up the
+# flame's height (height over the fire point, radius, share of the watts), three short-reach glow lights up the
+# shaft's aisle side, the colour (1, 0.6, 0.27), the reach window (1 - (d / reach)^4)^2 and the indirect clamp 6.0.
+HALL_LIGHT_COLOR = (1.0, 0.60, 0.27)
+HALL_LIGHT_W = 500.0
+HALL_LIGHT_REACH = 10.0
+HALL_INDIRECT_CLAMP = 6.0
+HALL_SAMPLES = 96
+HALL_FLAME = [(-0.03, 0.13, 0.22), (0.14, 0.15, 0.30), (0.31, 0.13, 0.28), (0.47, 0.09, 0.20)]
+HALL_GLOW = [(0.68, 0.12, 260.0), (1.00, 0.12, 150.0), (1.40, 0.12, 60.0)]
+HALL_GLOW_REACH = 1.5
+HALL_GLOW_OUT = 0.40
+
+
+def hall_emitter(scene, fb, fire_x):
+    """The hall's flame emitter at one fire point (fb: the point in Blender's axes). Returns its objects."""
+    def windowed(name, watts, radius, reach):
+        ld = bpy.data.lights.new(name=name, type="POINT")
+        ld.color = HALL_LIGHT_COLOR
+        ld.energy = watts
+        ld.shadow_soft_size = radius
+        ld.use_nodes = True
+        nt = ld.node_tree
+        em = next(n for n in nt.nodes if n.type == "EMISSION")
+        lp = nt.nodes.new("ShaderNodeLightPath")
+
+        def math_(op, a_, b_=None):
+            n = nt.nodes.new("ShaderNodeMath")
+            n.operation = op
+            for k, v in enumerate((a_, b_)):
+                if v is None:
+                    continue
+                if isinstance(v, (int, float)):
+                    n.inputs[k].default_value = v
+                else:
+                    nt.links.new(v, n.inputs[k])
+            return n.outputs[0]
+
+        q = math_("POWER", math_("DIVIDE", lp.outputs["Ray Length"], reach), 4.0)
+        nt.links.new(math_("POWER", math_("MAXIMUM", math_("SUBTRACT", 1.0, q), 0.0), 2.0), em.inputs["Strength"])
+        return ld
+
+    objs = []
+    for dy, rad, share in HALL_FLAME:
+        o = bpy.data.objects.new("fire", windowed("fire", HALL_LIGHT_W * share, rad, HALL_LIGHT_REACH))
+        o.location = (fb.x, fb.y, fb.z + dy)
+        scene.collection.objects.link(o)
+        objs.append(o)
+    out_x = -HALL_GLOW_OUT * (1.0 if fire_x > 0 else -1.0)          # metres toward the aisle
+    for dy, rad, watts in HALL_GLOW:
+        o = bpy.data.objects.new("fire_glow", windowed("fire_glow", watts, rad, HALL_GLOW_REACH))
+        o.location = (fb.x + out_x, fb.y, fb.z + dy)
+        scene.collection.objects.link(o)
+        objs.append(o)
+    return objs
 
 
 if __name__ == "__main__":
