@@ -5,80 +5,80 @@
   "state": "in work",
   "solid": "Gold king, right 2: King 2",
   "soleYThree": -2.799999952316284,
-  "crownTopYThree": 0.7421505451202393,
+  "crownTopYThree": 0.729902982711792,
   "textureFormatNote": "PNG; albedo sRGB, normal (tangent, +Y) and orm (R ao, G roughness, B metallic) linear.",
   "goldIsMetalCheck": {
-    "gold_texels": 1554524,
-    "gold_metal_mean": 0.8729873895645142,
-    "gold_metal_p05": 0.847058892250061,
-    "gold_roughness_mean": 0.3481772840023041,
-    "not_gold_texels": 744878,
-    "not_gold_metal_mean": 0.038457244634628296
+    "gold_texels": 1559946,
+    "gold_metal_mean": 0.825558066368103,
+    "gold_metal_p05": 0.4862745404243469,
+    "gold_roughness_mean": 0.3689461350440979,
+    "not_gold_texels": 821345,
+    "not_gold_metal_mean": 0.03722348064184189
   },
   "files": [
     {
       "path": "public/assets/gallery/kings/king2/king2.glb",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "model",
-      "triangles": 36682,
+      "triangles": 36026,
       "uvSets": [
         "UVMap",
         "UVLightmap"
       ],
-      "bytes": 2165916,
-      "sha256": "97e4beeaa68602f774f78b22f5662f3f2c36fb0fbc9c29fb81d790d99ec44647"
+      "bytes": 1992580,
+      "sha256": "74f7ae36e01d001ec128486a5e8aa2be29fc3ee7fa53b9dc2f4619aafd8faa01"
     },
     {
       "path": "public/assets/gallery/kings/king2/king2_albedo.png",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "map_albedo",
       "size": 2048,
-      "bytes": 3865454,
-      "sha256": "21d708d3c5087b689cd1ab5c8617b922ae8fa5fd2d2d3b30ab46d9a4ae7daa2a"
+      "bytes": 4089373,
+      "sha256": "6f6838c5f28fa77e6a10992a7a3087c2c98565b9fe7504ab912702606a59d556"
     },
     {
       "path": "public/assets/gallery/kings/king2/king2_normal.png",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "map_normal",
       "size": 2048,
-      "bytes": 2010678,
-      "sha256": "cde721e6a71e1092c36b939dd661d86715aec6486cbf8143cd5ce48f61c0f560"
+      "bytes": 2062870,
+      "sha256": "a84e1e07043f1d9a74c2309b1f9320dfcab71d5ec8aa6e3a198c354a08d3040b"
     },
     {
       "path": "public/assets/gallery/kings/king2/king2_orm.png",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "map_orm",
       "size": 2048,
-      "bytes": 4843047,
-      "sha256": "86c465e24c6d84f0ce88a4a3ea40993f1408852ffca3b019a60e91e8d1a05dfc"
+      "bytes": 5119288,
+      "sha256": "a6e0e43d83b925564919bd290e3ee678c78e1bb6a540718790fc0d199746fce3"
     },
     {
       "path": "public/assets/gallery/kings/king2/king2_fire_right2.png",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "lightmap",
-      "bytes": 1434490,
-      "sha256": "2dcc0a9abb313fb45c48ed6147e3941f635926e142b8b1a341c08d3fd77f9ec4"
+      "bytes": 2887221,
+      "sha256": "8262fbeed369f779c8d84f0075969716b972f2d15f9f6f4bf5db372b8c23905e"
     },
     {
       "path": "public/assets/gallery/kings/king2/king2_fire_right2.json",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "lightmap_meta",
-      "bytes": 519,
-      "sha256": "9dece68f5fb7198b77d435f4c8aec5eb9cf5e7ebad746aab856f1e3dbcaf0847"
+      "bytes": 521,
+      "sha256": "2094558030ffc9e41c8cae32ed7342c4551a913ec5acaedd82c09e24b0fbcad3"
     },
     {
       "path": "public/assets/gallery/kings/king2/king2_fire_right3.png",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "lightmap",
-      "bytes": 1428829,
-      "sha256": "40e5e40bb761bd78847a7445a10c190150aa0a53f1a48853484b2ee08c6a0506"
+      "bytes": 2868018,
+      "sha256": "fdea3c70a02acab5a9104a63687a7b9ccf8e536982a37d0e2e4f10761b56e080"
     },
     {
       "path": "public/assets/gallery/kings/king2/king2_fire_right3.json",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "lightmap_meta",
-      "bytes": 520,
-      "sha256": "431e9dc451b83a07864b6c5f26e2cb2ba2acafce5a07f5cfecddced6caccc483"
+      "bytes": 521,
+      "sha256": "bee640a9e4076999d845c7896602c6d01258772cf8a252dfa3c52e8dda13d565"
     }
   ]
 }

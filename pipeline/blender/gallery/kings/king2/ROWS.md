@@ -26,7 +26,7 @@ None. No picture was generated for King 2. Every surface is a procedural shader 
 | `public/assets/gallery/kings/king2/king2_albedo.png` | 2048, sRGB | `bake_king2.py` (emission bake of the base colour) |
 | `public/assets/gallery/kings/king2/king2_normal.png` | 2048, tangent space, linear | `bake_king2.py` (normal bake of the mesh's own bump) |
 | `public/assets/gallery/kings/king2/king2_orm.png` | 2048, linear, R ambient occlusion, G roughness, B metallic | `bake_king2.py` |
-| `public/assets/gallery/kings/king2/king2_fire_right2.png`, `king2_fire_right2.json` | baked light of the wall torch on pillar right 2, on `UVLightmap`, 1024, RGBM power 4, with its range | `bake_king2_light.py` |
+| `public/assets/gallery/kings/king2/king2_fire_right2.png`, `king2_fire_right2.json` | baked light of the wall torch on pillar right 2, on `UVLightmap`, 2048, RGBM power 4, with its range | `bake_king2_light.py` |
 | `public/assets/gallery/kings/king2/king2_fire_right3.png`, `king2_fire_right3.json` | the same for the wall torch on pillar right 3 | `bake_king2_light.py` |
 | `public/assets/gallery/kings/king2/manifest.json` | bytes, sha256, triangles, the gold-is-metal check | `bake_king2.py`, `bake_king2_light.py` |
 
@@ -42,9 +42,14 @@ B=.tools/blender-4.5.17-linux-x64/blender
 
 python3 pipeline/blender/gallery/kings/king2/measure_sheet.py            # sheet_table.json, sheet_table.md
 python3 pipeline/blender/gallery/kings/king2/measure_sheet_2.py          # sheet_table_2.json (cap edge, horns, feet, rows of scales)
+python3 pipeline/blender/gallery/kings/king2/measure_sheet_3.py          # sheet_table_3.json (scales across the robe's front)
 $B --background --python pipeline/blender/gallery/kings/king2/build_king2.py   # out/work/k2/king2_build.blend, built_table.md
 $B --background --python pipeline/blender/gallery/kings/king2/bake_king2.py    # the .glb, the three maps, manifest.json
 $B --background --python pipeline/blender/gallery/kings/king2/bake_king2_light.py   # the two fire layers; always after bake_king2.py, which writes the manifest anew
+
+# checks by code (no picture opened)
+$B --background out/work/k2/king2_build.blend --python pipeline/blender/gallery/kings/king2/count_scales.py   # mesh_scales.json
+$B --background out/work/k2/king2_baked.blend --python pipeline/blender/gallery/kings/king2/check_cheek.py    # cheek_check.json
 
 # stills (out/work/, never committed)
 $B --background --python pipeline/blender/gallery/kings/king2/render_king2.py -- clay out/work/k2/king2_clay_front.png 16
@@ -70,7 +75,7 @@ npx vitest run src/world/gallery/kings/king2.test.ts
 | the binding: decode on the second UV set, added to the irradiance and, times 0.62 plus a warm floor, to the indirect specular term | `src/world/gallery/bay1/rgbm.ts` (`applyRgbmPow4Lightmap`) | `src/world/gallery/kings/king2.ts` (`applyKing2FireLayers`) |
 | the type of the layer's data | `src/world/gallery/bay1/rgbm.ts` (`LightmapMeta`) | imported as a type in `king2.ts` |
 
-King 2's own, and different from the bay: two layers in place of one (right 2 at 1.62 m, right 3 at 2.00 m, the nearest of the six torches the look view lights); 192 samples without the denoiser where the bay has 64 with it (denoised, the layers showed patches on the cheek); `KING2_LIGHT_INTENSITY` 0.3 where the bay has 1.0 (at 1.0 the gold blew out to flat yellow in the film-tier still); no flicker; no envMap.
+King 2's own, and different from the bay: two layers in place of one (right 2 at 1.62 m, right 3 at 2.00 m, the nearest of the six torches the look view lights); 2048 where the bay has its own size, 128 samples without the denoiser where the bay has 64 with it, 4 texels of bake margin where the bay has 12; `KING2_LIGHT_INTENSITY` 0.3 where the bay has 1.0 (at 1.0 the gold blew out to flat yellow in the film-tier still); no flicker; no envMap.
 
 ## The gold
 
@@ -78,7 +83,7 @@ Set to King 1's values as the lead's audit measured them (sRGB luminance 0.80, m
 
 ## What is not there
 
-- The fire layers show patches on the cheek in the close view (island against island on `UVLightmap`); the cause is not found.
+- The cheek's patches in the close view, found by `check_cheek.py` on the first layers (1024): the head had 60 texels a metre on `UVLightmap` (a face of the mesh 0.12 texel; `UVMap` 267 a metre), and the baked value stepped 32 % (median) across the island seams of the head against 2 % across edges inside an island. The denoiser and the samples were not the cause (the patches stayed at 192 samples without it). Changed for it: head islands 2.2 times larger and hidden shells smaller on `UVLightmap`, layers at 2048, 8 texels between islands, 4 of bake margin. What `cheek_check.json` holds now is the measure after the change.
 - Blue stone (beard, blue scales) reads brown in the world: the torch colour holds 15 % blue.
 - The fire layers are a first bake: the blockers are the layout's plain boxes (floor, walls, plinth, ceiling, pillars 1 to 4), not the hall's architecture. The last bake follows when the hall stands.
 - The four other torches of the look view are not baked as layers.

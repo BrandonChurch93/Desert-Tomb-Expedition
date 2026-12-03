@@ -68,9 +68,12 @@ SICKLE_C, SICKLE_R = (-0.103, 0.787), 0.082   # the blade's outer arc: centre an
 # The horn's centre line on the sheet, front view: (|x| from the centre line, height), read from the sheet's right
 # horn (measure_sheet_2.py gives its top 1.007, bottom 0.910, reach 0.164 to 0.172, tip at 0.942): out of the cap's
 # upper corner, over the top, down the outer side, in at the bottom, then the tip sweeps up and outward again.
-HORN_PTS = [(0.040, 0.968), (0.062, 0.984), (0.090, 0.9915), (0.114, 0.975), (0.118, 0.948), (0.104, 0.928),
-            (0.088, 0.936), (0.092, 0.954), (0.112, 0.966), (0.138, 0.965), (0.157, 0.953), (0.167, 0.936)]
-HORN_R_ROOT = 0.0205
+HORN_PTS = [(0.045, 0.972), (0.068, 0.984), (0.092, 0.993), (0.111, 0.981), (0.116, 0.958), (0.113, 0.935),
+            (0.102, 0.921), (0.089, 0.929), (0.090, 0.950), (0.106, 0.967), (0.133, 0.973), (0.155, 0.961), (0.1655, 0.936)]
+HORN_R_ROOT = 0.0145
+# Scales round the robe: measure_sheet_3.py counts 8 across the front on the sheet (7 to 10 by row); 18 round puts 9 on
+# the front half, the two at the sides edge-on. (22 round, 11 on the front half, until follow-up 5.)
+ROBE_SCALES_ROUND = 18
 LEGS_IN, ANKLE_THICK = 4.5, 2.25
 F_CAP_EDGE, CAP_ARCH = 0.927, 0.009     # the cap's lower edge at its sides, and its rise in the middle (measure_sheet_2.py: 0.929 to 0.932, 0.937)
 
@@ -161,8 +164,11 @@ def make_body(H):
     tdir = LocationService.get_mpfb_data("targets")
     for rel, wt in (
         ("head/head-square.target.gz", 0.45), ("head/head-age-incr.target.gz", 0.6),
-        ("eyebrows/eyebrows-trans-forward.target.gz", 0.8), ("eyebrows/eyebrows-angle-down.target.gz", 0.5),
-        ("eyebrows/eyebrows-trans-down.target.gz", 0.5),
+        ("eyebrows/eyebrows-trans-forward.target.gz", 1.0), ("eyebrows/eyebrows-angle-down.target.gz", 0.7),
+        ("eyebrows/eyebrows-trans-down.target.gz", 0.7),
+        ("eyes/l-eye-push1-in.target.gz", 0.6), ("eyes/r-eye-push1-in.target.gz", 0.6),      # deep-set under the brow
+        ("eyes/l-eye-push2-in.target.gz", 0.6), ("eyes/r-eye-push2-in.target.gz", 0.6),
+        ("eyes/l-eye-height2-incr.target.gz", 0.6), ("eyes/r-eye-height2-incr.target.gz", 0.6),   # open
         ("forehead/forehead-bulge-incr.target.gz", 0.5),
         ("eyes/l-eye-bag-incr.target.gz", 0.7), ("eyes/r-eye-bag-incr.target.gz", 0.7),
         ("eyes/l-eye-eyefold-down.target.gz", 0.5), ("eyes/r-eye-eyefold-down.target.gz", 0.5),
@@ -420,8 +426,8 @@ def make_headdress(bm, H, body_bvh, lmk):
     _CAP_PTS = [p.copy() for ring in rings for p in ring]     # for the table: the cap's own points
     global _CAP_EDGE
     _CAP_EDGE = {"middle": rings[1][0].z, "sides": rings[1][N // 4].z, "width": max(p.x for p in rings[1]) - min(p.x for p in rings[1])}
-    # Horns: one open curve each, through the sheet's points, coming forward as it goes so the tip's sweep passes
-    # before the first turn; ribs run across it.
+    # Horns: one open curve each, through the sheet's points, going back as it goes so the tip's sweep passes
+    # behind the first turn; ribs run across it.
     def cr(p0, p1, p2, p3, t):
         return 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3)
     ctrl = [Vector((x, 0.0, z)) for x, z in HORN_PTS]
@@ -436,7 +442,7 @@ def make_headdress(bm, H, body_bvh, lmk):
         n = len(line) - 1
         for i, q in enumerate(line):
             t = i / n
-            y = head_c.y + 0.012 * H - 0.070 * H * t ** 1.4
+            y = head_c.y + 0.012 * H + 0.055 * H * t ** 1.4     # the tip's sweep passes behind the first turn, as on the sheet
             pts.append(Vector((sg * q.x * H, y, q.z * H)))
             rr = HORN_R_ROOT * H * (1.0 - t) ** 0.85 + 0.0025 * H
             rad.append(rr * (1.08 if i % 2 == 0 else 0.92))   # the horn's ribs
@@ -643,7 +649,7 @@ def make_robe(bm, H):
     for r in range(n_rows + 1):
         zt = z_bot + pitch * (r + 1.42)
         zb = z_bot + pitch * r - 0.012
-        rows.append(((z_top - min(zt, z_top + 0.05)) / (z_top - z_bot), (z_top - zb) / (z_top - z_bot), 22, 0.5 * (r % 2)))
+        rows.append(((z_top - min(zt, z_top + 0.05)) / (z_top - z_bot), (z_top - zb) / (z_top - z_bot), ROBE_SCALES_ROUND, 0.5 * (r % 2)))
     made = lay_scales(bm, surf, rows, lambda r, c, n, p, nr: inlay_colour(r, c, n, p, nr, H=H))
     return {"robe_rows": n_rows + 1, "robe_scales": made, "pitch": pitch}
 

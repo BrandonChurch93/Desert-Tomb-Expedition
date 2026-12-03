@@ -163,6 +163,16 @@ def build_material(mat):
     crease = g.ramp(g.math("SUBTRACT", 1.0, ao.outputs["AO"]), 0.45, 0.92)
     col = g.mix(g.math("MULTIPLY", crease, 0.40), col, GRIME)
     rough = g.lerp(g.math("MULTIPLY", crease, 0.3), rough, 0.70)
+    # The small folds (round the eyes, under the brow, beside the nose, between the fingers): a dark patina that is
+    # no mirror, so the face keeps its drawing where the gold shines.
+    # Only on the body's gold: over the scales' rims too (first try) it took the gold's metalness from 0.88 to 0.74.
+    if name in ("k2_gold", "k2_eye"):
+        ao2 = g.node("ShaderNodeAmbientOcclusion", samples=8, only_local=True)
+        ao2.inputs["Distance"].default_value = 0.03
+        fold = g.ramp(g.math("SUBTRACT", 1.0, ao2.outputs["AO"]), 0.50, 0.90)
+        col = g.mix(g.math("MULTIPLY", fold, 0.80), col, GRIME)
+        rough = g.lerp(g.math("MULTIPLY", fold, 0.6), rough, 0.75)
+        metal = g.lerp(g.math("MULTIPLY", fold, 0.5), metal, 0.0)
     sep = g.node("ShaderNodeSeparateXYZ")
     nt.links.new(geo.outputs["Normal"], sep.inputs[0])
     up = g.ramp(sep.outputs["Z"], 0.45, 0.95)
@@ -187,31 +197,41 @@ def build_material(mat):
             "albedo": col, "rm": comb.outputs[0], "ident": ident.outputs[0]}
 
 
-def shrink_hidden_shells(ob, factor=0.42):
+def shrink_hidden_shells(ob, factor=0.42, uv_name="UVMap", margin=0.002, head_factor=None):
     """The robe's and the cape's closed shells lie under the scales and show only in the gaps between them: their
-    islands of UVMap are made smaller and the whole sheet is packed again, so the scales, the face and the hands
-    get more of the map."""
+    islands of the UV set are made smaller and the whole sheet is packed again, so the scales, the face and the hands
+    get more of the map. With `head_factor` the head's islands (body and eyes above the beard's foot) are made
+    larger first: the close view looks at the face, and check_cheek.py measured 60 texels a metre there on the
+    first fire layers against 267 on UVMap."""
     me = ob.data
     part = me.attributes.get("k2_part")
     if part is None:
         print("K2 no k2_part layer: islands left as they are")
         return
-    uv = me.uv_layers["UVMap"].data
-    n = 0
+    me.uv_layers.active = me.uv_layers[uv_name]
+    uv = me.uv_layers[uv_name].data
+    zs = [v.co.z for v in me.vertices]
+    z_head = min(zs) + 0.80 * 3.5
+    n = m = 0
     for poly in me.polygons:
-        if part.data[poly.index].value in (5, 6) and poly.material_index == 0:
+        k = part.data[poly.index].value
+        if k in (5, 6) and poly.material_index == 0:
             for li in poly.loop_indices:
                 uv[li].uv = uv[li].uv * factor
             n += 1
+        elif head_factor and k in (1, 2) and sum(me.vertices[v].co.z for v in poly.vertices) / len(poly.vertices) > z_head:
+            for li in poly.loop_indices:
+                uv[li].uv = uv[li].uv * head_factor
+            m += 1
     bpy.ops.object.select_all(action="DESELECT")
     bpy.context.view_layer.objects.active = ob
     ob.select_set(True)
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.select_all(action="SELECT")
-    bpy.ops.uv.pack_islands(rotate=True, scale=True, margin=0.002)
+    bpy.ops.uv.pack_islands(rotate=True, scale=True, margin=margin)
     bpy.ops.object.mode_set(mode="OBJECT")
-    print("K2 shell faces made smaller in UVMap:", n)
+    print("K2 %s: shell faces made smaller: %d, head faces made larger: %d" % (uv_name, n, m))
 
 
 def new_image(name, colorspace):
@@ -246,7 +266,8 @@ def main():
     sc.render.threads_mode = "FIXED"; sc.render.threads = int(os.environ.get("K2_THREADS", "4"))
 
     smart_uv_unwrap(ob, uv_name="UVMap", angle_limit=66.0, island_margin=0.003)
-    smart_uv_unwrap(ob, uv_name="UVLightmap", angle_limit=72.0, island_margin=0.008)
+    smart_uv_unwrap(ob, uv_name="UVLightmap", angle_limit=72.0, island_margin=0.004)
+    shrink_hidden_shells(ob, uv_name="UVLightmap", margin=0.004, head_factor=2.2)   # 8 texels between islands at 2048
     me.uv_layers.active = me.uv_layers["UVMap"]
     me.uv_layers["UVMap"].active_render = True
     shrink_hidden_shells(ob)

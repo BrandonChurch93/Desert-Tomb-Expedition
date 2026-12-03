@@ -28,7 +28,7 @@ from common import REPO_ROOT, load_gallery_layout, three_to_blender  # noqa: E40
 
 WORK = os.path.join(REPO_ROOT, "out", "work", "k2")
 PUB = os.path.join(REPO_ROOT, "public", "assets", "gallery", "kings", "king2")
-RES, RGBM_POWER, LAYERS, SAMPLES = 1024, 4, 2, 192
+RES, RGBM_POWER, LAYERS, SAMPLES = 2048, 4, 2, 128   # 2048: check_cheek.py found 60 texels a metre on the head at 1024
 
 
 def sha(path):
@@ -159,7 +159,7 @@ def main():
     bk = scene.render.bake
     bk.use_selected_to_active = False
     bk.use_pass_direct = True; bk.use_pass_indirect = True; bk.use_pass_color = False
-    bk.margin = 12; bk.margin_type = "EXTEND"; bk.use_clear = True
+    bk.margin = 4; bk.margin_type = "EXTEND"; bk.use_clear = True
     mpath = os.path.join(PUB, "manifest.json")
     man = json.load(open(mpath))
     man["files"] = [f for f in man["files"] if f["kind"] not in ("lightmap", "lightmap_meta")]

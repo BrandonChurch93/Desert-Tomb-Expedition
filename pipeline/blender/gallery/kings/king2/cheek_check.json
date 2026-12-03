@@ -1,0 +1,30 @@
+{
+  "H_m": 3.529902935028076,
+  "head_faces": 4312,
+  "UVLightmap": {
+    "resolution": 2048,
+    "texels_per_face_median": 5.912886681500822,
+    "texels_per_face_p10": 1.3475865525426343,
+    "texels_per_metre_median": 417.351237360801,
+    "faces_under_4_texels_fraction": 0.3474025974025974,
+    "edges_seam": 909,
+    "edges_inner": 5460,
+    "step_across_seam_median": 0.04545477237048607,
+    "step_across_seam_p90": 0.8849123962253699,
+    "step_across_inner_median": 0.030359021119429185,
+    "step_across_inner_p90": 0.2749299582720301
+  },
+  "UVMap": {
+    "resolution": 2048,
+    "texels_per_face_median": 2.662723762448877,
+    "texels_per_face_p10": 0.6045087447389961,
+    "texels_per_metre_median": 280.03562244694876,
+    "faces_under_4_texels_fraction": 0.6416975881261595,
+    "edges_seam": 918,
+    "edges_inner": 5451,
+    "step_across_seam_median": 0.021527786173946496,
+    "step_across_seam_p90": 0.43654573272088165,
+    "step_across_inner_median": 0.011868288640956265,
+    "step_across_inner_p90": 0.09057851913165654
+  }
+}

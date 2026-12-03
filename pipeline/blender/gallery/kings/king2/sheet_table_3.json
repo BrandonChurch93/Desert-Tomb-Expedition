@@ -1,0 +1,144 @@
+{
+  "rim_rows": 12,
+  "rows": [
+    {
+      "height": 0.5026,
+      "scales_across": 9.5,
+      "counts": [
+        9,
+        10,
+        9,
+        10
+      ],
+      "robe_width_px": 252.0,
+      "scale_run_px_median": 21.5
+    },
+    {
+      "height": 0.4575,
+      "scales_across": 7.0,
+      "counts": [
+        7,
+        7,
+        7,
+        7
+      ],
+      "robe_width_px": 262.0,
+      "scale_run_px_median": 22.0
+    },
+    {
+      "height": 0.4149,
+      "scales_across": 8.0,
+      "counts": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "robe_width_px": 271.0,
+      "scale_run_px_median": 22.0
+    },
+    {
+      "height": 0.3737,
+      "scales_across": 8.0,
+      "counts": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "robe_width_px": 267.5,
+      "scale_run_px_median": 19.5
+    },
+    {
+      "height": 0.3342,
+      "scales_across": 10.0,
+      "counts": [
+        9,
+        10,
+        10,
+        10
+      ],
+      "robe_width_px": 251.0,
+      "scale_run_px_median": 17.0
+    },
+    {
+      "height": 0.293,
+      "scales_across": 8.0,
+      "counts": [
+        8,
+        8,
+        9,
+        7
+      ],
+      "robe_width_px": 237.0,
+      "scale_run_px_median": 19.0
+    },
+    {
+      "height": 0.2526,
+      "scales_across": 8.0,
+      "counts": [
+        8,
+        8,
+        9,
+        8
+      ],
+      "robe_width_px": 234.0,
+      "scale_run_px_median": 20.0
+    },
+    {
+      "height": 0.2135,
+      "scales_across": 7.0,
+      "counts": [
+        7,
+        7,
+        7,
+        6
+      ],
+      "robe_width_px": 237.0,
+      "scale_run_px_median": 20.0
+    },
+    {
+      "height": 0.174,
+      "scales_across": 9.0,
+      "counts": [
+        9,
+        10,
+        9,
+        8
+      ],
+      "robe_width_px": 278.0,
+      "scale_run_px_median": 20.0
+    },
+    {
+      "height": 0.1327,
+      "scales_across": 8.5,
+      "counts": [
+        8,
+        8,
+        9,
+        9
+      ],
+      "robe_width_px": 266.5,
+      "scale_run_px_median": 18.0
+    },
+    {
+      "height": 0.1044,
+      "scales_across": 7.0,
+      "counts": [
+        7,
+        7,
+        7,
+        7
+      ],
+      "robe_width_px": 261.5,
+      "scale_run_px_median": 19.0
+    }
+  ],
+  "scales_across_median": 8.0,
+  "scales_across_min": 7.0,
+  "scales_across_max": 10.0,
+  "scale_pitch_across_px_median": 31.352941176470587,
+  "scale_pitch_across_fraction_of_H": 0.0269,
+  "row_pitch_fraction_of_H": 0.0404,
+  "min_run_px": 9
+}

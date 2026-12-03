@@ -1,0 +1,104 @@
+{
+  "scales": 288,
+  "rows": 16,
+  "round_median": 18.0,
+  "front_median": 8.5,
+  "table": [
+    {
+      "height": 0.1047,
+      "round": 18,
+      "front": 9,
+      "width_fraction_of_H_median": 0.0315
+    },
+    {
+      "height": 0.143,
+      "round": 18,
+      "front": 8,
+      "width_fraction_of_H_median": 0.0281
+    },
+    {
+      "height": 0.1812,
+      "round": 18,
+      "front": 9,
+      "width_fraction_of_H_median": 0.0319
+    },
+    {
+      "height": 0.2194,
+      "round": 18,
+      "front": 8,
+      "width_fraction_of_H_median": 0.0285
+    },
+    {
+      "height": 0.2577,
+      "round": 18,
+      "front": 9,
+      "width_fraction_of_H_median": 0.0323
+    },
+    {
+      "height": 0.296,
+      "round": 18,
+      "front": 8,
+      "width_fraction_of_H_median": 0.0286
+    },
+    {
+      "height": 0.3342,
+      "round": 18,
+      "front": 9,
+      "width_fraction_of_H_median": 0.0333
+    },
+    {
+      "height": 0.3724,
+      "round": 18,
+      "front": 8,
+      "width_fraction_of_H_median": 0.0298
+    },
+    {
+      "height": 0.4107,
+      "round": 18,
+      "front": 9,
+      "width_fraction_of_H_median": 0.0346
+    },
+    {
+      "height": 0.4489,
+      "round": 18,
+      "front": 8,
+      "width_fraction_of_H_median": 0.0309
+    },
+    {
+      "height": 0.4871,
+      "round": 18,
+      "front": 9,
+      "width_fraction_of_H_median": 0.036
+    },
+    {
+      "height": 0.5253,
+      "round": 18,
+      "front": 8,
+      "width_fraction_of_H_median": 0.0325
+    },
+    {
+      "height": 0.5635,
+      "round": 18,
+      "front": 9,
+      "width_fraction_of_H_median": 0.0364
+    },
+    {
+      "height": 0.6017,
+      "round": 18,
+      "front": 8,
+      "width_fraction_of_H_median": 0.0323
+    },
+    {
+      "height": 0.6399,
+      "round": 18,
+      "front": 9,
+      "width_fraction_of_H_median": 0.0361
+    },
+    {
+      "height": 0.6617,
+      "round": 18,
+      "front": 8,
+      "width_fraction_of_H_median": 0.0318
+    }
+  ]
+}
