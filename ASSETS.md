@@ -347,10 +347,27 @@ none
 
 One row for each file that comes from outside and was not made by the build (a photograph, a surface set, a sky, a font): the file, its address, its licence, the credit it asks for, and the date. The row is written before the file is used, and its line goes into `CREDITS.md` in the same commit. Only public domain, CC0, or a licence that clearly allows commercial use in a public world on the web and in a published film (`kit/06-ASSETS.md`, Third-party files).
 
-none
+| File | Address | Licence | Credit | Date |
+| --- | --- | --- | --- | --- |
+| `pipeline/blender/look/sources/large_sandstone_blocks_01/` (1K Diffuse, nor_gl, Rough, disp) | https://polyhaven.com/a/large_sandstone_blocks_01 | CC0 (MEASURED on set page and https://polyhaven.com/license) | None required; credited to Rob Tuytel / Poly Haven | Dec 3, 2026 |
+| `pipeline/blender/look/sources/old_sandstone_02/` (1K Diffuse, nor_gl, Rough, disp) | https://polyhaven.com/a/old_sandstone_02 | CC0 (MEASURED on set page and https://polyhaven.com/license) | None required; credited to Dimitrios Savva / Poly Haven | Dec 3, 2026 |
+| `pipeline/blender/look/sources/blue_plaster_weathered/` (1K Diffuse, nor_gl, Rough, disp) | https://polyhaven.com/a/blue_plaster_weathered | CC0 (MEASURED on set page and https://polyhaven.com/license) | None required; credited to Amal Kumar / Poly Haven | Dec 3, 2026 |
+| `pipeline/blender/look/sources/coast_sand_01/` (1K Diffuse, nor_gl, Rough, disp) | https://polyhaven.com/a/coast_sand_01 | CC0 (MEASURED on set page and https://polyhaven.com/license) | None required; credited to Rob Tuytel / Poly Haven | Dec 3, 2026 |
+| `pipeline/blender/look/sources/metal_plate_02/` (1K Diffuse, nor_gl, Rough, disp) | https://polyhaven.com/a/metal_plate_02 | CC0 (MEASURED on set page and https://polyhaven.com/license) | None required; credited to Rob Tuytel / Poly Haven | Dec 3, 2026 |
+| `pipeline/blender/look/sources/green_metal_rust/` (1K Diffuse, nor_gl, Rough, disp) | https://polyhaven.com/a/green_metal_rust | CC0 (MEASURED on set page and https://polyhaven.com/license) | None required; credited to Rob Tuytel / Poly Haven | Dec 3, 2026 |
 
 ## Built assets
 
 One row for each kind of asset the world loads that a script of this repo makes (models, skeletons, actions, pre-broken pieces, baked light, textures, packs): what it is and the script or `RECIPE.md` that makes it again (`kit/06-ASSETS.md`, Built assets). A splat file or a paid hero mesh would be listed here with the paid call that made it, and only if the manager has switched it on by addendum.
 
-none
+| File | What it is | Script or recipe |
+| --- | --- | --- |
+| `public/assets/gallery/bay1/king_left1.glb` | Sculpted King 1 (left 1) mesh with `UVMap` and shared `UVLightmap` (`gallery.gold-kings-eight-designs`) | `pipeline/blender/gallery/build_bay1.py` |
+| `public/assets/gallery/bay1/plinth_left1.glb` | Sculpted weathered sandstone Plinth left 1 mesh (`gallery.plinths-under-the-kings`) | `pipeline/blender/gallery/build_bay1.py` |
+| `public/assets/gallery/bay1/pillar_left2.glb` | Sculpted painted gilded Pillar left 2 mesh (`pillars.painted-gilded-columns-and-pillars`) | `pipeline/blender/gallery/build_bay1.py` |
+| `public/assets/gallery/bay1/torch_left2.glb` | Sculpted wrought-iron & bronze Wall torch left 2 mesh (`ramp.wall-torches-in-holders`) | `pipeline/blender/gallery/build_bay1.py` |
+| `public/assets/gallery/bay1/wall_left_bay1.glb` | Sculpted Bay Left 1 painted wall segment with flaked plaster (`gallery.painted-side-walls-of-the-gallery`) | `pipeline/blender/gallery/build_bay1.py` |
+| `public/assets/gallery/bay1/floor_bay1.glb` | Sculpted Bay Left 1 sandstone floor slabs and drifted sand (`ramp.stone-floor-slabs`) | `pipeline/blender/gallery/build_bay1.py` |
+| `public/assets/gallery/bay1/maps/*_{albedo,normal,orm}.png` | 18 baked PBR maps (albedo sRGB, normal linear, packed ORM linear; PNG fallback logged because `toktx`/`ktx` is unavailable on build host) from the 6 CC0 Poly Haven sets and sculpted high-poly meshes | `pipeline/blender/look/bake_bay1_materials.py` |
+| `public/assets/gallery/bay1/fires_left2.png` + `fires_left2.json` | Cycles path-traced per-fire diffuse lightmap in group `fires` for `areas[7].fires[0]`, encoded Phase 0 RGBM power 4 (8-bit RGBA PNG, unassociated alpha, linear) with peak range JSON | `pipeline/blender/look/bake_bay1_lightmap.py` |
+| `public/assets/gallery/bay1/manifest.json` | Shipping manifest listing each Bay Left 1 file, its `parts/PARTS.json` id, triangles or pixel dimensions, byte size, and sha256 | `pipeline/blender/look/bake_bay1_lightmap.py` |
