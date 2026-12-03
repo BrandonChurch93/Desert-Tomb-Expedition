@@ -83,7 +83,7 @@ After `build_hall.py --export` the rectangles of baked light may move: bake ever
 - The cobwebs (part `cobweb`, ten pillars): a sheet with alpha, drawn see-through from both sides. It has no rectangle
   of its own in the baked light and takes no part in the bake: each reads its pillar's rectangle (`lightFrom`).
 - The light in the world: one sheet a torch (RGBM pow4, 1024 x 1024, Cycles, 96 samples, 4 diffuse bounces; light
-  (1, 0.60, 0.27), 400 W, cut at 6.5 m by the window (1 - (d / 6.5)^4)^2; every number is in the table below). The world sums the sheets of
+  (1, 0.60, 0.27), 500 W, cut at 10 m by the window (1 - (d / 10)^4)^2; every number is in the table below). The world sums the sheets of
   the torches that burn into one half-float sheet, read on the second UV set into the irradiance and, as a small share,
   into the indirect specular term. A torch's sheet is fetched when the torch is first lit.
   The sheets hold the bake's flame colour; the loader weighs their channels by (1.0, 1.15, 1.45), which is the same
@@ -119,8 +119,8 @@ After `build_hall.py --export` the rectangles of baked light may move: bake ever
 |---|---|---|
 | flame colour in the bake | (1.0, 0.60, 0.27), linear | `bake_lightmaps.py` `LIGHT_COLOR` |
 | flame weight at run time | (1.0, 1.15, 1.45) on the sheets, so the flame reads as (1.0, 0.69, 0.39) | `loader.ts` `uArchTint` |
-| torch strength in the bake | point light 400 W, radius 0.11 m, 0.08 m over the flame point | `LIGHT_W` |
-| reach and falloff in the bake | inverse square times (1 - (d / 6.5 m)^4)^2 | `LIGHT_REACH` |
+| torch strength in the bake | point light 500 W, radius 0.11 m, 0.08 m over the flame point | `LIGHT_W` |
+| reach and falloff in the bake | inverse square times (1 - (d / 10 m)^4)^2 | `LIGHT_REACH` |
 | bake | Cycles, 96 samples, 4 diffuse bounces, indirect clamp 1.0, value clamp 40, RGBM pow 4, 1024 x 1024 | `bake_lightmaps.py` |
 | shadow casters in the bake | the hall's own parts; the 16 king solids of the layout at 0.7 width and depth | `KING_BOX` |
 | gain on the summed sheets into the irradiance | 1.25 | `uArchGain` |
@@ -156,8 +156,10 @@ half size would take about 60 MiB off. `budgets.site.firstLoadMb` is 25: the hal
 `measure_patches.py` takes 15 patches (`quality.measures.patchesPerView`) of a still at `gallery.look` and the same
 patches of `LOOK`, through the layout's camera, with no line drawn on either; `patch_table.md` is its table for the
 sheets of this commit. With the reach of 14.5 m the beam undersides stood at 1.75 times `LOOK`'s share, the ceiling at
-2.28 and the beam past the lit torches at 8.70. The reach, the strength and the king solids of the bake were changed,
-no gain; the numbers stand in the table above.
+2.28 and the beam past the lit torches at 8.70. A first cut to 6.5 m and 400 W (commit `fafa901`) overshot: floor
+mid-hall 0.38, plinth face 0.05. The sheets of this commit have 10 m and 500 W and the king solids as shadow casters:
+floor 0.85 and 0.86, beam undersides 1.17, walls 0.52 to 1.18, ceiling 2.21, beam past the lit torches 4.74. No gain
+was touched.
 
 ## The gold's surface (follow-up 2)
 
