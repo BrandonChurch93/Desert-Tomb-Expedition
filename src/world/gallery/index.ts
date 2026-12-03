@@ -196,7 +196,10 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
             group.add(loaded.group);
             return loaded;
           })
-          .catch(() => null)
+          .catch((err) => {
+            console.warn('[gallery.bay1] load failed:', err);
+            return null;
+          })
       : Promise.resolve(null);
 
   const setLitTorches = (litFlags: readonly boolean[], timeS = 0): void => {

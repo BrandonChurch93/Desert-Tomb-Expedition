@@ -232,19 +232,20 @@ def build_king_left1(area, col_low, col_high):
             for iseg in range(seg_body):
                 a = 2.0 * math.pi * iseg / seg_body
                 ca, sa = math.cos(a), math.sin(a)
-                # V-chevron wave: dips downward at front (a=0) and back (a=pi), peaks on sides (a=+-pi/2)
-                chevron_phase = (hn - 0.055) * 20.0 + 0.65 * abs(sa)
+                # Crisp deep V-chevron bands matching T-D King 1 (~8 bold chevrons dipping at front centerline)
+                chevron_phase = (hn - 0.055) * 13.5 + 1.35 * abs(sa)
                 frac = chevron_phase - math.floor(chevron_phase)
-                # Raised gold border ridges between lapis bands in sheath zone (h = 0.065..0.60)
+                # Sleek smooth sheath with crisp subtle inlaid grooves (not stacked rings!)
                 relief = 0.0
-                if 0.065 <= hn <= 0.605:
-                    if frac < 0.46:
-                        # Raised gold chevron band with slight rounded crown
-                        relief = 0.0085 * math.sin(math.pi * frac / 0.46)
+                if 0.068 <= hn <= 0.595:
+                    if frac < 0.44:
+                        relief = 0.0028 * math.sin(math.pi * frac / 0.44)
                     else:
-                        # Recessed lapis-blue enamel chevron channel
-                        relief = -0.0045
-                # Subtle anatomical chest/back shaping above sheath
+                        relief = -0.0022
+                # Subtle pectoral/chest shaping above sheath
+                if hn > 0.60 and ca > 0.15:
+                    pect = math.exp(-((hn - 0.64) / 0.04) ** 2) * math.exp(-((abs(sa) - 0.35) / 0.35) ** 2)
+                    relief += 0.014 * pect
                 x = (rx + relief) * ca
                 y = (ry + relief) * sa
                 # Flatten back slightly so king stands close to wall
@@ -262,9 +263,9 @@ def build_king_left1(area, col_low, col_high):
             for iseg in range(seg_body):
                 jseg = (iseg + 1) % seg_body
                 a_mid = 2.0 * math.pi * (iseg + 0.5) / seg_body
-                chevron_phase = (hn_mid - 0.055) * 20.0 + 0.65 * abs(math.sin(a_mid))
+                chevron_phase = (hn_mid - 0.055) * 13.5 + 1.35 * abs(math.sin(a_mid))
                 frac = chevron_phase - math.floor(chevron_phase)
-                if 0.065 <= hn_mid <= 0.605 and frac >= 0.46:
+                if 0.068 <= hn_mid <= 0.595 and frac >= 0.44:
                     midx = 1  # king_lapis
                 else:
                     midx = 0  # king_gold
@@ -308,69 +309,67 @@ def build_king_left1(area, col_low, col_high):
                     mat_idx=0,
                 )
 
-        # 3. Wide curved multi-band inlaid collar (h = 0.645..0.725)
+        # 3. Wide curved multi-band inlaid usekh collar draping across upper chest (h = 0.652..0.728)
         collar_bands = [
-            (0.650, 0.39, 0.255, 0.018, 0),  # gold outer rim
-            (0.664, 0.37, 0.245, 0.018, 1),  # lapis band
-            (0.678, 0.34, 0.230, 0.016, 2),  # turquoise band
-            (0.692, 0.31, 0.212, 0.016, 3),  # terracotta red band
-            (0.706, 0.27, 0.192, 0.016, 1),  # lapis inner band
-            (0.718, 0.23, 0.172, 0.014, 0),  # gold neck rim
+            (0.654, 0.395, 0.258, 0.022, 0),  # gold outer rim
+            (0.668, 0.372, 0.246, 0.022, 1),  # lapis band
+            (0.682, 0.345, 0.232, 0.022, 2),  # turquoise band
+            (0.696, 0.315, 0.214, 0.022, 3),  # terracotta red band
+            (0.710, 0.278, 0.194, 0.020, 1),  # lapis inner band
+            (0.722, 0.235, 0.174, 0.018, 0),  # gold neck rim
         ]
         for h_b, ry_b, rx_b, thick, midx in collar_bands:
             z_b = h_b * H
             r_in, r_out = [], []
-            n_c = 36 if high_detail else 24
+            n_c = 40 if high_detail else 28
             for i in range(n_c):
                 a = 2.0 * math.pi * i / n_c
                 ca, sa = math.cos(a), math.sin(a)
-                dip = -0.055 * max(0.0, ca)  # dips down gracefully over front sternum
-                r_in.append(Vector(((rx_b - 0.01) * ca, (ry_b - 0.01) * sa, z_b + dip + thick * 0.5)))
-                r_out.append(Vector(((rx_b + 0.018) * ca, (ry_b + 0.018) * sa, z_b + dip - thick * 0.5)))
+                dip = -0.068 * max(0.0, ca)  # sweeps cleanly down over sternum
+                r_in.append(Vector(((rx_b - 0.012) * ca, (ry_b - 0.012) * sa, z_b + dip + thick * 0.55)))
+                r_out.append(Vector(((rx_b + 0.024) * ca, (ry_b + 0.024) * sa, z_b + dip - thick * 0.55)))
             _append_loft(bm, [r_in, r_out], mat_idx=midx, cap_bottom=False, cap_top=False)
 
-        # 4. Bare shoulders, upper arms, crossed forearms, sculpted hands & sun-disc scepters
+        # 4. Anatomical bare shoulders, upper arms, crossed forearms, sculpted hands & sun-disc scepters
         for side in (-1, 1):
-            # Deltoid / shoulder
-            sh = Vector((0.02, side * 0.40, 0.675 * H))
-            el = Vector((0.06, side * 0.45, 0.555 * H))
-            # Wrist crosses across front of chest toward opposite shoulder
-            wr = Vector((0.255 + (0.022 if side == 1 else 0.0), -side * 0.10, 0.605 * H))
-            _append_ellipsoid(bm, sh, (0.115, 0.115, 0.12), u_segs=14, v_segs=10, mat_idx=0)
-            _append_cylinder(bm, sh, el, 0.095, 0.080, segs=14 if high_detail else 10, mat_idx=0)
-            _append_ellipsoid(bm, el, (0.082, 0.082, 0.085), u_segs=12, v_segs=8, mat_idx=0)
-            _append_cylinder(bm, el, wr, 0.076, 0.056, segs=14 if high_detail else 10, mat_idx=0)
-            # Sculpted clenched hand with 4 curved fingers + thumb
-            hand_c = wr + Vector((0.025, -side * 0.045, 0.02))
-            _append_ellipsoid(bm, hand_c, (0.052, 0.058, 0.048), u_segs=12, v_segs=8, mat_idx=0)
+            sh = Vector((0.025, side * 0.395, 0.676 * H))
+            el = Vector((0.075, side * 0.445, 0.562 * H))
+            wr = Vector((0.260 + (0.026 if side == 1 else 0.0), -side * 0.095, 0.608 * H))
+            # Sculpted deltoid + trapezius blend
+            _append_ellipsoid(bm, sh, (0.118, 0.122, 0.125), u_segs=16, v_segs=12, mat_idx=0)
+            _append_cylinder(bm, sh, el, 0.098, 0.082, segs=16 if high_detail else 12, mat_idx=0)
+            _append_ellipsoid(bm, el, (0.084, 0.084, 0.086), u_segs=14, v_segs=10, mat_idx=0)
+            _append_cylinder(bm, el, wr, 0.078, 0.058, segs=16 if high_detail else 12, mat_idx=0)
+            # Sculpted palm + 4 curled fingers + opposing thumb gripping scepter shaft
+            hand_c = wr + Vector((0.028, -side * 0.048, 0.022))
+            _append_ellipsoid(bm, hand_c, (0.058, 0.064, 0.052), u_segs=14, v_segs=10, mat_idx=0)
             for f_i in range(4):
-                fz = hand_c.z - 0.028 + f_i * 0.018
+                fz = hand_c.z - 0.032 + f_i * 0.021
+                # Proximal + distal curled finger phalanges
                 _append_ellipsoid(
                     bm,
-                    (hand_c.x + 0.036, hand_c.y - side * 0.012, fz),
-                    (0.024, 0.018, 0.011),
-                    u_segs=8,
-                    v_segs=6,
+                    (hand_c.x + 0.042, hand_c.y - side * 0.015, fz),
+                    (0.030, 0.022, 0.012),
+                    u_segs=10,
+                    v_segs=8,
                     mat_idx=0,
                 )
-            # Thumb resting atop fist
             _append_ellipsoid(
                 bm,
-                (hand_c.x + 0.026, hand_c.y + side * 0.022, hand_c.z + 0.032),
-                (0.026, 0.014, 0.014),
-                u_segs=8,
-                v_segs=6,
+                (hand_c.x + 0.032, hand_c.y + side * 0.026, hand_c.z + 0.036),
+                (0.032, 0.016, 0.016),
+                u_segs=10,
+                v_segs=8,
                 mat_idx=0,
             )
 
-            # Crossed round sun-disc scepter held in each hand, rising to disc above shoulder
-            s_bot = hand_c + Vector((0.015, side * 0.04, -0.09))
-            s_top = Vector((0.23, -side * 0.34, 0.745 * H))
-            _append_cylinder(bm, s_bot, s_top, 0.014, 0.013, segs=10, mat_idx=0)
-            # Flat bevelled circular sun disc facing +X (into the aisle)
+            # Crossed golden sun-disc scepter held in each hand, rising to disc above opposite shoulder
+            s_bot = hand_c + Vector((0.018, side * 0.045, -0.10))
+            s_top = Vector((0.245, -side * 0.34, 0.748 * H))
+            _append_cylinder(bm, s_bot, s_top, 0.016, 0.014, segs=12, mat_idx=0)
             disc_rings = []
-            n_d = 24 if high_detail else 16
-            for dx, rad in [(-0.016, 0.095), (-0.008, 0.118), (0.008, 0.118), (0.016, 0.095)]:
+            n_d = 28 if high_detail else 20
+            for dx, rad in [(-0.018, 0.105), (-0.008, 0.132), (0.008, 0.132), (0.018, 0.105)]:
                 d_r = []
                 for i in range(n_d):
                     a = 2.0 * math.pi * i / n_d
@@ -378,14 +377,13 @@ def build_king_left1(area, col_low, col_high):
                 disc_rings.append(d_r)
             _append_loft(bm, disc_rings, mat_idx=0, cap_bottom=True, cap_top=True)
 
-        # 5. Neck & Sculpted Youthful Face / Head (h = 0.72..0.85)
+        # 5. Neck & Sculpted Royal Face / Head (h = 0.72..0.855) matching T-D King 1
         _append_cylinder(
-            bm, (0.01, 0.0, 0.705 * H), (0.02, 0.0, 0.768 * H), 0.125, 0.105, segs=16, mat_idx=0
+            bm, (0.012, 0.0, 0.708 * H), (0.025, 0.0, 0.768 * H), 0.130, 0.110, segs=18, mat_idx=0
         )
-        head_c = Vector((0.035, 0.0, 0.806 * H))
-        # Sculpted head shell (detailed ovoid with jaw taper, brow, cheekbones, chin)
-        hu = 36 if high_detail else 24
-        hv = 24 if high_detail else 16
+        head_c = Vector((0.040, 0.0, 0.808 * H))
+        hu = 44 if high_detail else 32
+        hv = 32 if high_detail else 22
         head_rings = []
         for iv in range(1, hv):
             phi = math.pi * iv / hv - 0.5 * math.pi  # -pi/2 chin to +pi/2 crown
@@ -394,122 +392,129 @@ def build_king_left1(area, col_low, col_high):
             for iu in range(hu):
                 th = 2.0 * math.pi * iu / hu  # 0 = front (+X)
                 ct, st = math.cos(th), math.sin(th)
-                rx = 0.165
-                ry = 0.145
-                rz = 0.195
-                # Jawline taper below mid-face
+                rx = 0.182
+                ry = 0.158
+                rz = 0.212
+                # Royal jawline taper below mid-face
                 if sp < 0.0:
-                    ry *= (1.0 + 0.22 * sp)
+                    ry *= (1.0 + 0.24 * sp)
                     rx *= (1.0 + 0.12 * sp)
-                # Subtle front facial landmarks (brow ridge, eye sockets, cheekbones, lips, chin)
+                # Pronounced royal facial landmarks (brow ridge, deep eye sockets, cheekbones, lips, chin)
                 feat = 0.0
-                if ct > 0.25:
-                    # Brow ridge
-                    brow_g = math.exp(-((sp - 0.26) / 0.11) ** 2) * math.exp(-((abs(st) - 0.22) / 0.30) ** 2)
-                    feat += 0.014 * brow_g
-                    # Eye sockets (recessed)
-                    eye_g = math.exp(-((sp - 0.10) / 0.10) ** 2) * math.exp(-((abs(st) - 0.30) / 0.15) ** 2)
-                    feat -= 0.014 * eye_g
-                    # Cheekbones
-                    cheek_g = math.exp(-((sp + 0.08) / 0.16) ** 2) * math.exp(-((abs(st) - 0.42) / 0.22) ** 2)
-                    feat += 0.012 * cheek_g
-                    # Mouth / lips (upper + lower lip fullness)
-                    ulip = math.exp(-((sp + 0.32) / 0.055) ** 2) * math.exp(-(st / 0.22) ** 2)
-                    llip = math.exp(-((sp + 0.41) / 0.055) ** 2) * math.exp(-(st / 0.20) ** 2)
-                    feat += 0.013 * (ulip + llip)
-                    # Chin prominence
-                    chin_g = math.exp(-((sp + 0.65) / 0.16) ** 2) * math.exp(-(st / 0.26) ** 2)
-                    feat += 0.015 * chin_g
+                if ct > 0.20:
+                    # Strong arched brow ridge
+                    brow_g = math.exp(-((sp - 0.26) / 0.095) ** 2) * math.exp(-((abs(st) - 0.22) / 0.30) ** 2)
+                    feat += 0.022 * brow_g
+                    # Recessed almond eye sockets
+                    eye_g = math.exp(-((sp - 0.10) / 0.095) ** 2) * math.exp(-((abs(st) - 0.29) / 0.15) ** 2)
+                    feat -= 0.022 * eye_g
+                    # High sculpted cheekbones
+                    cheek_g = math.exp(-((sp + 0.08) / 0.15) ** 2) * math.exp(-((abs(st) - 0.42) / 0.20) ** 2)
+                    feat += 0.018 * cheek_g
+                    # Sculpted upper + lower lips with mouth cleft
+                    ulip = math.exp(-((sp + 0.30) / 0.050) ** 2) * math.exp(-(st / 0.21) ** 2)
+                    cleft = math.exp(-((sp + 0.355) / 0.025) ** 2) * math.exp(-(st / 0.20) ** 2)
+                    llip = math.exp(-((sp + 0.41) / 0.052) ** 2) * math.exp(-(st / 0.19) ** 2)
+                    feat += 0.020 * (ulip + llip) - 0.012 * cleft
+                    # Strong chin
+                    chin_g = math.exp(-((sp + 0.65) / 0.15) ** 2) * math.exp(-(st / 0.24) ** 2)
+                    feat += 0.022 * chin_g
                 px = (rx + feat) * cp * ct
-                py = (ry + feat * 0.3) * cp * st
+                py = (ry + feat * 0.35) * cp * st
                 pz = rz * sp
                 ring.append(head_c + Vector((px, py, pz)))
             head_rings.append(ring)
         _append_loft(bm, head_rings, mat_idx=0, cap_bottom=True, cap_top=True)
 
-        # Sculpted nose bridge + tip + nostrils
+        # Sculpted straight royal nose bridge + tip + nostrils
         _append_cylinder(
             bm,
-            head_c + Vector((0.155, 0.0, 0.032)),
-            head_c + Vector((0.188, 0.0, -0.025)),
-            0.018,
-            0.022,
-            segs=10,
+            head_c + Vector((0.168, 0.0, 0.042)),
+            head_c + Vector((0.208, 0.0, -0.024)),
+            0.021,
+            0.026,
+            segs=12,
             mat_idx=0,
         )
         for s in (-1, 1):
-            _append_ellipsoid(bm, head_c + Vector((0.172, s * 0.019, -0.030)), (0.015, 0.013, 0.012), 8, 6, mat_idx=0)
-            # Almond eyes (lids + eyeball)
-            _append_ellipsoid(bm, head_c + Vector((0.145, s * 0.048, 0.022)), (0.016, 0.024, 0.012), 10, 8, mat_idx=0)
-            # Sculpted ears
-            _append_ellipsoid(bm, head_c + Vector((0.005, s * 0.148, 0.005)), (0.022, 0.018, 0.046), 10, 8, mat_idx=0)
+            # Nostrils
+            _append_ellipsoid(bm, head_c + Vector((0.188, s * 0.022, -0.032)), (0.018, 0.016, 0.014), 10, 8, mat_idx=0)
+            # Almond eye with dark black-glass kohl rim & inlaid eyebrow (kit/04-LOOK.md: black glass inlay)
+            _append_ellipsoid(bm, head_c + Vector((0.156, s * 0.054, 0.022)), (0.019, 0.030, 0.015), 12, 8, mat_idx=4)
+            _append_ellipsoid(bm, head_c + Vector((0.162, s * 0.054, 0.022)), (0.015, 0.022, 0.010), 10, 8, mat_idx=0)
+            # Arched inlaid black-glass eyebrow
+            _append_cylinder(
+                bm,
+                head_c + Vector((0.168, s * 0.022, 0.058)),
+                head_c + Vector((0.145, s * 0.092, 0.052)),
+                0.008,
+                0.006,
+                segs=8,
+                mat_idx=4,
+            )
+            # Sculpted outer ears
+            _append_ellipsoid(bm, head_c + Vector((0.008, s * 0.162, 0.005)), (0.026, 0.022, 0.054), 12, 8, mat_idx=0)
 
-        # 6. Gold headband with turquoise cabochon beads (h = 0.845..0.868)
-        z_hb = 0.855 * H
+        # 6. Bold gold headband with raised turquoise cabochon stones (h = 0.850..0.874)
+        z_hb = 0.860 * H
         hb_rings = []
-        n_hb = 32 if high_detail else 24
-        for dz, rx_h, ry_h in [(-0.032, 0.165, 0.152), (0.0, 0.176, 0.162), (0.032, 0.170, 0.156)]:
+        n_hb = 36 if high_detail else 28
+        for dz, rx_h, ry_h in [(-0.038, 0.180, 0.165), (0.0, 0.194, 0.178), (0.038, 0.186, 0.170)]:
             r = []
             for i in range(n_hb):
                 a = 2.0 * math.pi * i / n_hb
-                r.append(Vector((0.030 + rx_h * math.cos(a), ry_h * math.sin(a), z_hb + dz)))
+                r.append(Vector((0.035 + rx_h * math.cos(a), ry_h * math.sin(a), z_hb + dz)))
             hb_rings.append(r)
         _append_loft(bm, hb_rings, mat_idx=0, cap_bottom=True, cap_top=True)
 
-        # 18 inlaid turquoise cabochon beads encircling the headband
-        for i in range(18):
-            a = 2.0 * math.pi * i / 18.0
-            bx = 0.030 + 0.177 * math.cos(a)
-            by = 0.163 * math.sin(a)
-            _append_ellipsoid(bm, (bx, by, z_hb), (0.016, 0.018, 0.019), u_segs=8, v_segs=6, mat_idx=2)
+        # 16 large raised turquoise cabochon jewels around brow circlet
+        for i in range(16):
+            a = 2.0 * math.pi * i / 16.0
+            bx = 0.035 + 0.196 * math.cos(a)
+            by = 0.180 * math.sin(a)
+            _append_ellipsoid(bm, (bx, by, z_hb), (0.022, 0.024, 0.025), u_segs=10, v_segs=8, mat_idx=2)
 
-        # 7. Tall 5-petal flared gold lotus crown (h = 0.865..1.000) matching T-D King 1
-        crown_base_z = 0.862 * H
-        crown_h = 0.138 * H  # ~0.483 m tall
-        # Inner core cylinder of crown
+        # 7. Tall 7-petal flared gold lotus crown (h = 0.868..1.000) matching T-D King 1
+        crown_base_z = 0.868 * H
+        crown_h = 0.132 * H
         _append_cylinder(
-            bm, (0.025, 0.0, crown_base_z), (0.025, 0.0, crown_base_z + crown_h * 0.82), 0.152, 0.175, segs=20, mat_idx=0
+            bm, (0.032, 0.0, crown_base_z), (0.032, 0.0, crown_base_z + crown_h * 0.84), 0.172, 0.215, segs=24, mat_idx=0
         )
-        # 5 flared pointed lotus petals around crown circumference
-        n_petals = 5
+        n_petals = 7
         for ip in range(n_petals):
             ang = 2.0 * math.pi * ip / n_petals
             ca, sa = math.cos(ang), math.sin(ang)
             tang = Vector((-sa, ca, 0.0))
             rad_dir = Vector((ca, sa, 0.0))
             p_rings = []
-            p_steps = 10 if high_detail else 7
+            p_steps = 12 if high_detail else 8
             for st in range(p_steps + 1):
-                u = st / p_steps  # 0 base -> 1 pointed tip
-                # Petal widens slightly then tapers cleanly to a pointed lotus tip
-                half_w = 0.115 * math.sin(math.pi * (0.18 + 0.80 * u)) * (1.0 - 0.15 * u)
+                u = st / p_steps
+                half_w = 0.118 * math.sin(math.pi * (0.20 + 0.78 * u)) * (1.0 - 0.12 * u)
                 half_w = max(0.008, half_w)
-                flare_r = 0.158 + 0.068 * (u ** 1.35)
+                flare_r = 0.175 + 0.088 * (u ** 1.30)
                 pz = crown_base_z + u * crown_h
-                thick = 0.024 * (1.0 - 0.55 * u)
-                center = Vector((0.025, 0.0, pz)) + rad_dir * flare_r
-                # 6-point cross-section with central raised petal spine ridge
+                thick = 0.026 * (1.0 - 0.50 * u)
+                center = Vector((0.032, 0.0, pz)) + rad_dir * flare_r
                 ring = [
                     center - tang * half_w,
-                    center - tang * (half_w * 0.45) + rad_dir * (thick * 0.7),
-                    center + rad_dir * (thick * 1.15),
-                    center + tang * (half_w * 0.45) + rad_dir * (thick * 0.7),
+                    center - tang * (half_w * 0.45) + rad_dir * (thick * 0.75),
+                    center + rad_dir * (thick * 1.25),
+                    center + tang * (half_w * 0.45) + rad_dir * (thick * 0.75),
                     center + tang * half_w,
                     center - rad_dir * (thick * 0.45),
                 ]
                 p_rings.append(ring)
             _append_loft(bm, p_rings, mat_idx=0, cap_bottom=True, cap_top=True)
 
-        # Subtle hammered-gold sculptural relief on high-poly mesh
         if high_detail:
-            displace_bmesh_fbm(bm, amp=0.0022, scale=14.0, seed=101, normal_only=True)
+            displace_bmesh_fbm(bm, amp=0.0018, scale=16.0, seed=101, normal_only=True)
 
-        # Translate into exact world space
         for v in bm.verts:
             v.co += base_bl
 
         obj = make_object_from_bmesh(name, bm, col, smooth=True)
-        for mname in ("king_gold", "king_lapis", "king_turquoise", "king_terracotta"):
+        for mname in ("king_gold", "king_lapis", "king_turquoise", "king_terracotta", "king_obsidian"):
             _add_mat_slot(obj, mname)
         return obj
 
@@ -594,17 +599,19 @@ def build_pillar_left2(area, col_low, col_high):
             (3.15, rad * 0.94, 0),
             (3.65, rad * 0.935, 0),
             (4.08, rad * 0.93, 0),  # shaft end
-            (4.13, rad * 0.99, 0),  # upper torus ring
+            (4.13, rad * 1.03, 0),  # upper torus ring 1
             (4.18, rad * 0.94, 2),  # upper striped neck start
-            (4.48, rad * 0.94, 2),
-            (4.72, rad * 0.95, 2),  # neck end
-            (4.77, rad * 1.01, 0),  # capital collar ring
-            (4.86, rad * 0.98, 3),  # flared bell capital start
-            (5.04, rad * 1.08, 3),
-            (5.22, rad * 1.24, 3),
-            (5.36, rad * 1.36, 3),
-            (5.43, rad * 1.34, 0),  # capital rim
-            (5.50, rad * 1.22, 0),
+            (4.46, rad * 0.94, 2),
+            (4.66, rad * 0.95, 2),  # neck end
+            (4.71, rad * 1.05, 0),  # capital collar torus ring 2
+            (4.78, rad * 1.01, 0),
+            (4.84, rad * 1.05, 0),  # capital collar torus ring 3
+            (4.90, rad * 1.00, 3),  # flared sculpted bell capital start
+            (5.05, rad * 1.15, 3),
+            (5.20, rad * 1.32, 3),
+            (5.35, rad * 1.48, 3),
+            (5.43, rad * 1.44, 0),  # gilded capital rim
+            (5.50, rad * 1.28, 0),
         ]
 
         rings = []
@@ -614,12 +621,16 @@ def build_pillar_left2(area, col_low, col_high):
             for i in range(segs):
                 a = 2.0 * math.pi * i / segs
                 r = r_base
-                # Carved petal flutes on bell capital
+                # Deep 3D sculpted lotus petals & chevron ribs on flared bell capital (matches LOOK)
                 if midx == 3:
-                    r += 0.016 * math.cos(16.0 * a)
-                # Subtle carved chevron relief on lower drum
-                elif midx == 1 and high_detail:
-                    r += 0.005 * math.sin(10.0 * a + z * 18.0)
+                    petal_u = (z - 4.90) / 0.50
+                    r += (0.022 + 0.016 * petal_u) * abs(math.cos(8.0 * a))
+                # Carved vertical grooves on upper necking blocks
+                elif midx == 2:
+                    r += 0.008 * math.cos(16.0 * a)
+                # Carved chevron relief on lower drum
+                elif midx == 1:
+                    r += (0.010 if high_detail else 0.006) * math.cos(10.0 * a + z * 16.0)
                 # Weathered crack/chip scar on front-inner shaft face around z=1.6..2.2 (as in LOOK)
                 if 1.55 <= z <= 2.30 and -0.45 <= a <= 0.65:
                     scar_d = math.hypot((z - 1.90) * 1.3, (a - 0.10) * 0.55)
@@ -812,7 +823,12 @@ def build_wall_left_bay1(col_low, col_high):
         else:
             displace_bmesh_fbm(bm, amp=0.003, scale=3.5, seed=505, normal_only=True)
 
-        obj = make_object_from_bmesh(name, bm, col, smooth=True)
+        bm.normal_update()
+        for f in bm.faces:
+            if f.normal.x < 0.0:
+                f.normal_flip()
+
+        obj = make_object_from_bmesh(name, bm, col, smooth=True, recalc_normals=False)
         for mname in ("wall_blue_plaster", "wall_dado_red", "wall_trim_gold", "wall_exposed_stone"):
             _add_mat_slot(obj, mname)
         return obj
@@ -828,7 +844,7 @@ def build_floor_bay1(col_low, col_high):
       1 = floor_sand (drifted golden-tan desert sand banking against wall, plinth & column)
     """
     x0 = BAY1_X_WALL    # -4.40
-    x1 = BAY1_X_CENTER  #  0.00
+    x1 = -BAY1_X_WALL   # +4.40 (full aisle width of Bay 1 so torchlight falls naturally across flagstones)
     y0 = -BAY1_Z_NEAR   # 73.85
     y1 = -BAY1_Z_FAR    # 77.35
     z_floor = BAY1_Y_FLOOR  # -3.50
@@ -837,50 +853,61 @@ def build_floor_bay1(col_low, col_high):
         bm = bmesh.new()
         rng = random.Random(606)
 
-        # 1. Staggered stone slabs (5 courses along Y, 4 slabs per course along X)
+        # 0. Continuous dusty-sandstone mortar sub-floor so joints never show black void
+        _append_box(
+            bm,
+            (0.5 * (x0 + x1), 0.5 * (y0 + y1), z_floor - 0.055),
+            (x1 - x0, y1 - y0, 0.07),
+            mat_idx=1,
+            bevel=0.0,
+            subdiv=0,
+        )
+
+        # 1. Staggered stone slabs across full bay aisle (5 courses along Y, 8-9 slabs per course along X)
         n_courses = 5
         dy = (y1 - y0) / n_courses
         sub_slab = 3 if high_detail else 1
         for ic in range(n_courses):
             cy = y0 + (ic + 0.5) * dy
-            n_x = 4 if ic % 2 == 0 else 5
+            n_x = 8 if ic % 2 == 0 else 9
             dx = (x1 - x0) / n_x
             for ix in range(n_x):
                 cx = x0 + (ix + 0.5) * dx
-                gap = 0.022
-                tilt_z = rng.uniform(-0.006, 0.006)
+                gap = 0.018
+                tilt_z = rng.uniform(-0.004, 0.004)
                 _append_box(
                     bm,
-                    (cx, cy, z_floor - 0.045 + tilt_z),
+                    (cx, cy, z_floor - 0.044 + tilt_z),
                     (dx - gap, dy - gap, 0.09),
                     mat_idx=0,
                     bevel=0.014,
                     subdiv=sub_slab,
                 )
 
-        # 2. Sculpted drifted sand sheet banking along left wall, curling around plinth & pillar
-        nx_s = 36 if high_detail else 22
+        # Ensure closed slab/mortar boxes have outward normals before adding open sand drift sheet
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+
+        # 2. Sculpted drifted sand sheet banking along left wall, curling smoothly around plinth & pillar
+        nx_s = 32 if high_detail else 20
         ny_s = 32 if high_detail else 20
+        sx1 = -1.65  # sand drift lives on the left edge and feathers cleanly under slabs before aisle center
         s_grid = []
         for iy in range(ny_s + 1):
             vy = y0 + (y1 - y0) * (iy / ny_s)
             row = []
             for ix in range(nx_s + 1):
-                vx = x0 + (x1 - x0) * (ix / nx_s)
-                # Sand height: banked up to 0.24 m against left wall (x=-4.4), tapering into aisle
+                vx = x0 + (sx1 - x0) * (ix / nx_s)
                 wall_dist = max(0.0, vx - x0)
-                bank = 0.22 * math.exp(-((wall_dist / 1.45) ** 1.6))
-                # Extra sand drift pillow curling around plinth (x=-3.45, y=75.4) and pillar (x=-3.95, y=77.35)
-                d_plinth = math.hypot((vx - (-2.65)) * 1.1, (vy - 75.4) * 0.9)
-                d_pillar = math.hypot((vx - (-3.35)) * 1.2, (vy - 77.15) * 1.0)
-                drift = 0.09 * math.exp(-(d_plinth / 0.85) ** 2) + 0.12 * math.exp(-(d_pillar / 0.95) ** 2)
-                # Gentle wind ripples
-                ripple = 0.008 * math.sin(vx * 7.5 + vy * 3.2) * math.exp(-wall_dist * 0.6)
-                # Drop slightly below slab top in center aisle so clean stone slabs show through!
-                h_sand = bank + drift + ripple - 0.038
+                bank = 0.20 * math.exp(-((wall_dist / 1.15) ** 1.7))
+                d_plinth = math.hypot((vx - (-2.65)) * 1.15, (vy - 75.4) * 0.95)
+                d_pillar = math.hypot((vx - (-3.30)) * 1.25, (vy - 77.15) * 1.05)
+                drift = 0.075 * math.exp(-(d_plinth / 0.78) ** 2) + 0.11 * math.exp(-(d_pillar / 0.88) ** 2)
+                ripple = 0.006 * math.sin(vx * 8.0 + vy * 3.5) * math.exp(-wall_dist * 0.7)
+                h_sand = bank + drift + ripple - 0.028
                 row.append(bm.verts.new(Vector((vx, vy, z_floor + h_sand))))
             s_grid.append(row)
 
+        sand_faces = []
         for iy in range(ny_s):
             for ix in range(nx_s):
                 v00 = s_grid[iy][ix]
@@ -890,11 +917,17 @@ def build_floor_bay1(col_low, col_high):
                 # Continuous smooth sand sheet (feathers gently beneath floor slabs with no jagged quad cutouts)
                 f = bm.faces.new((v00, v10, v11, v01))
                 f.material_index = 1
+                sand_faces.append(f)
+
+        bm.normal_update()
+        for f in sand_faces:
+            if f.normal.z < 0.0:
+                f.normal_flip()
 
         if high_detail:
             displace_bmesh_fbm(bm, amp=0.0055, scale=5.0, seed=607, normal_only=True)
 
-        obj = make_object_from_bmesh(name, bm, col, smooth=True)
+        obj = make_object_from_bmesh(name, bm, col, smooth=True, recalc_normals=False)
         for mname in ("floor_sandstone", "floor_sand"):
             _add_mat_slot(obj, mname)
         return obj

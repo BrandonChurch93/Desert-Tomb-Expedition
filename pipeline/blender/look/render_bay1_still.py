@@ -147,22 +147,22 @@ def add_torch_flame_mesh(fire_bl):
     nt.nodes.clear()
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     emit = nt.nodes.new("ShaderNodeEmission")
-    emit.inputs["Strength"].default_value = 28.0
+    emit.inputs["Strength"].default_value = 9.5
     geom = nt.nodes.new("ShaderNodeNewGeometry")
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(geom.outputs["Position"], sep.inputs["Vector"])
     mr = nt.nodes.new("ShaderNodeMapRange")
     mr.clamp = True
     mr.inputs["From Min"].default_value = fire_bl.z - 0.03
-    mr.inputs["From Max"].default_value = fire_bl.z + 0.40
+    mr.inputs["From Max"].default_value = fire_bl.z + 0.42
     nt.links.new(sep.outputs["Z"], mr.inputs["Value"])
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.0
-    ramp.color_ramp.elements[0].color = (1.0, 0.92, 0.55, 1.0)
-    ramp.color_ramp.elements[1].position = 0.55
-    ramp.color_ramp.elements[1].color = (1.0, 0.42, 0.06, 1.0)
-    e2 = ramp.color_ramp.elements.new(0.95)
-    e2.color = (0.75, 0.12, 0.01, 1.0)
+    ramp.color_ramp.elements[0].color = (1.0, 0.86, 0.32, 1.0)
+    ramp.color_ramp.elements[1].position = 0.45
+    ramp.color_ramp.elements[1].color = (1.0, 0.34, 0.03, 1.0)
+    e2 = ramp.color_ramp.elements.new(0.90)
+    e2.color = (0.55, 0.06, 0.005, 1.0)
     nt.links.new(mr.outputs["Result"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], emit.inputs["Color"])
     nt.links.new(emit.outputs["Emission"], out.inputs["Surface"])
@@ -200,9 +200,9 @@ def main():
     fire_three = area["fires"][0]["p"]
     fire_bl = three_to_blender(fire_three[0], fire_three[1], fire_three[2])
     ldata = bpy.data.lights.new(name="TorchLeft2Fire", type="POINT")
-    ldata.color = (1.0, 0.56, 0.20)
-    ldata.energy = 520.0
-    ldata.shadow_soft_size = 0.12
+    ldata.color = (1.0, 0.58, 0.22)
+    ldata.energy = 780.0
+    ldata.shadow_soft_size = 0.14
     lobj = bpy.data.objects.new(name="TorchLeft2Fire", object_data=ldata)
     lobj.location = (fire_bl.x, fire_bl.y, fire_bl.z + 0.10)
     scene.collection.objects.link(lobj)
@@ -236,8 +236,8 @@ def main():
     scene.cycles.use_adaptive_sampling = True
     scene.cycles.adaptive_threshold = 0.02
     scene.cycles.max_bounces = 6
-    scene.cycles.diffuse_bounces = 4
-    scene.cycles.glossy_bounces = 4
+    scene.cycles.diffuse_bounces = 6
+    scene.cycles.glossy_bounces = 6
     scene.cycles.use_denoising = True
     scene.cycles.denoiser = "OPENIMAGEDENOISE"
 
@@ -248,7 +248,7 @@ def main():
     scene.render.image_settings.color_mode = "RGB"
     scene.render.image_settings.color_depth = "8"
     scene.view_settings.view_transform = "AgX"
-    scene.view_settings.exposure = 0.80
+    scene.view_settings.exposure = 0.95
 
     out_path = os.path.join(OUT_WORK_DIR, "bay1_blender_gallery_look_2720x1530.png")
     scene.render.filepath = out_path

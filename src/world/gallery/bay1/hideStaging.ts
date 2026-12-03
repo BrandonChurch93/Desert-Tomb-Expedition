@@ -71,11 +71,19 @@ export function hideBay1CodeStaging(
           .replace(
             '#include <clipping_planes_fragment>',
             `#include <clipping_planes_fragment>
-            if (
+            bool inBay1Left =
               vBay1ClipWorldPos.x >= -4.55 && vBay1ClipWorldPos.x <= 0.01 &&
-              vBay1ClipWorldPos.z >= -77.85 && vBay1ClipWorldPos.z <= -73.85 &&
-              vBay1ClipWorldPos.y >= -3.65 && vBay1ClipWorldPos.y <= 2.95
-            ) {
+              vBay1ClipWorldPos.z >= -77.36 && vBay1ClipWorldPos.z <= -73.84 &&
+              vBay1ClipWorldPos.y >= -3.65 && vBay1ClipWorldPos.y <= 2.68;
+            bool inBay1Pillar2 =
+              vBay1ClipWorldPos.x >= -4.38 && vBay1ClipWorldPos.x <= -3.30 &&
+              vBay1ClipWorldPos.z >= -77.82 && vBay1ClipWorldPos.z <= -76.88 &&
+              vBay1ClipWorldPos.y >= -3.48 && vBay1ClipWorldPos.y <= 2.68;
+            bool inBay1Floor =
+              vBay1ClipWorldPos.x >= -4.55 && vBay1ClipWorldPos.x <= 4.55 &&
+              vBay1ClipWorldPos.z >= -77.36 && vBay1ClipWorldPos.z <= -73.84 &&
+              vBay1ClipWorldPos.y >= -3.65 && vBay1ClipWorldPos.y <= -3.38;
+            if (inBay1Left || inBay1Pillar2 || inBay1Floor) {
               discard;
             }`,
           );

@@ -156,39 +156,38 @@ def build_all_materials(cc0):
     metal = cc0["metal_plate_02"]
     patina = cc0["green_metal_rust"]
 
-    # 1. Hammered ancient gold (King 1 & Pillar shaft)
+    # 1. Hammered ancient gold (King 1 & Pillar shaft) — rich luminous yellow gold (kit/04-LOOK.md)
     for mname, gold_tint, r_lo, r_hi, add_soot in [
-        ("king_gold", (0.86, 0.61, 0.17, 1.0), 0.18, 0.42, False),
-        ("pillar_gold", (0.82, 0.57, 0.16, 1.0), 0.22, 0.48, True),
+        ("king_gold", (0.98, 0.76, 0.22, 1.0), 0.16, 0.34, False),
+        ("pillar_gold", (0.95, 0.72, 0.20, 1.0), 0.18, 0.38, True),
     ]:
         _, nodes, links, bsdf, _, tc = _make_base_shader(mname)
         tex_m = _add_box_tex(nodes, links, metal["diff"], tc.outputs["Object"], (1.6, 1.6, 1.6))
-        # Modulate gold tint by photographed metal variation (warm bright gold with aged patches)
-        col = _mix_rgb(nodes, links, 0.22, gold_tint, tex_m.outputs["Color"], blend="MULTIPLY")
-        col = _add_ao_dirt(nodes, links, col, dirt_col=(0.14, 0.08, 0.02, 1.0), strength=0.55, dist=0.22)
+        col = _mix_rgb(nodes, links, 0.14, gold_tint, tex_m.outputs["Color"], blend="MULTIPLY")
+        col = _add_ao_dirt(nodes, links, col, dirt_col=(0.18, 0.10, 0.025, 1.0), strength=0.42, dist=0.20)
         if add_soot:
-            # Subtle torch soot & floor sand dust on the pillar
             tex_s = _add_box_tex(nodes, links, sand["diff"], tc.outputs["Object"], (1.2, 1.2, 1.2))
-            col = _add_floor_dust(nodes, links, col, tex_s.outputs["Color"], -3.52, -3.05, 0.62)
+            col = _add_floor_dust(nodes, links, col, tex_s.outputs["Color"], -3.52, -3.05, 0.55)
         links.new(col, bsdf.inputs["Base Color"])
-        bsdf.inputs["Metallic"].default_value = 0.92
+        bsdf.inputs["Metallic"].default_value = 0.84
         _remap_roughness(nodes, links, metal["rough"], tc.outputs["Object"], (1.6, 1.6, 1.6), r_lo, r_hi, bsdf)
-        _wire_normal(nodes, links, metal["nor_gl"], tc.outputs["Object"], (1.6, 1.6, 1.6), 0.35, bsdf)
+        _wire_normal(nodes, links, metal["nor_gl"], tc.outputs["Object"], (1.6, 1.6, 1.6), 0.30, bsdf)
 
-    # 2. King 1 enamel inlays (lapis blue, turquoise cabochon, terracotta red)
+    # 2. King 1 inlays (lapis blue, turquoise cabochon, terracotta red, black glass eye/brow inlay)
     for mname, tint, r_lo, r_hi, met in [
-        ("king_lapis", (0.045, 0.10, 0.36, 1.0), 0.30, 0.55, 0.08),
-        ("king_turquoise", (0.05, 0.48, 0.44, 1.0), 0.22, 0.44, 0.05),
-        ("king_terracotta", (0.42, 0.09, 0.055, 1.0), 0.40, 0.68, 0.02),
+        ("king_lapis", (0.06, 0.18, 0.68, 1.0), 0.24, 0.48, 0.08),
+        ("king_turquoise", (0.05, 0.62, 0.56, 1.0), 0.18, 0.38, 0.05),
+        ("king_terracotta", (0.58, 0.11, 0.06, 1.0), 0.36, 0.62, 0.02),
+        ("king_obsidian", (0.015, 0.015, 0.022, 1.0), 0.08, 0.18, 0.05),
     ]:
         _, nodes, links, bsdf, _, tc = _make_base_shader(mname)
         tex_p = _add_box_tex(nodes, links, plaster["diff"], tc.outputs["Object"], (2.5, 2.5, 2.5))
-        col = _mix_rgb(nodes, links, 0.35, tint, tex_p.outputs["Color"], blend="MULTIPLY")
-        col = _add_ao_dirt(nodes, links, col, dirt_col=(0.02, 0.02, 0.03, 1.0), strength=0.45, dist=0.14)
+        col = _mix_rgb(nodes, links, 0.22, tint, tex_p.outputs["Color"], blend="MULTIPLY")
+        col = _add_ao_dirt(nodes, links, col, dirt_col=(0.02, 0.02, 0.03, 1.0), strength=0.35, dist=0.12)
         links.new(col, bsdf.inputs["Base Color"])
         bsdf.inputs["Metallic"].default_value = met
         _remap_roughness(nodes, links, plaster["rough"], tc.outputs["Object"], (2.5, 2.5, 2.5), r_lo, r_hi, bsdf)
-        _wire_normal(nodes, links, plaster["nor_gl"], tc.outputs["Object"], (2.5, 2.5, 2.5), 0.30, bsdf)
+        _wire_normal(nodes, links, plaster["nor_gl"], tc.outputs["Object"], (2.5, 2.5, 2.5), 0.25, bsdf)
 
     # 3. Plinth weathered grey-buff sandstone + drifted sand collar at floor
     _, nodes, links, bsdf, _, tc = _make_base_shader("plinth_stone")
@@ -255,9 +254,21 @@ def build_all_materials(cc0):
             links.new(atan.outputs["Value"], comb.inputs["X"])
             wave.inputs["Scale"].default_value = 1.9
         else:
-            # Capital upward petals
-            links.new(atan.outputs["Value"], comb.inputs["X"])
-            wave.inputs["Scale"].default_value = 2.55
+            # Capital: bold chevron-lotus petals (Z + pingpong(angle)) matching LOOK's ornate painted bell capital
+            tri_c = nodes.new("ShaderNodeMath")
+            tri_c.operation = "PINGPONG"
+            tri_c.inputs[1].default_value = 0.35
+            mul_c = nodes.new("ShaderNodeMath")
+            mul_c.operation = "MULTIPLY"
+            mul_c.inputs[1].default_value = 2.55
+            links.new(atan.outputs["Value"], mul_c.inputs[0])
+            links.new(mul_c.outputs["Value"], tri_c.inputs[0])
+            add_zc = nodes.new("ShaderNodeMath")
+            add_zc.operation = "ADD"
+            links.new(sep.outputs["Z"], add_zc.inputs[0])
+            links.new(tri_c.outputs["Value"], add_zc.inputs[1])
+            links.new(add_zc.outputs["Value"], comb.inputs["X"])
+            wave.inputs["Scale"].default_value = 1.65
         links.new(comb.outputs["Vector"], wave.inputs["Vector"])
 
         ramp = nodes.new("ShaderNodeValToRGB")
@@ -315,20 +326,20 @@ def build_all_materials(cc0):
     bsdf.inputs["Metallic"].default_value = 0.0
     bsdf.inputs["Roughness"].default_value = 0.90
 
-    # 7. Painted side wall materials (deep weathered lapis plaster, terracotta dado, gold/turquoise trim, exposed stone)
+    # 7. Painted side wall materials (deep royal indigo-lapis plaster, deep crimson dado, gold trim, exposed stone)
     _, nodes, links, bsdf, _, tc = _make_base_shader("wall_blue_plaster")
     tex_wp = _add_box_tex(nodes, links, plaster["diff"], tc.outputs["Object"], (0.65, 0.65, 0.65))
-    # Grade weathered blue plaster deeper toward gallery lapis/indigo from LOOK
-    col = _mix_rgb(nodes, links, 0.68, tex_wp.outputs["Color"], (0.045, 0.085, 0.24, 1.0), blend="MULTIPLY")
-    col = _add_ao_dirt(nodes, links, col, dirt_col=(0.02, 0.02, 0.03, 1.0), strength=0.40, dist=0.35)
+    # Deep royal indigo-blue matching LOOK (never pale plaster)
+    col = _mix_rgb(nodes, links, 0.88, tex_wp.outputs["Color"], (0.025, 0.068, 0.24, 1.0), blend="MULTIPLY")
+    col = _add_ao_dirt(nodes, links, col, dirt_col=(0.015, 0.015, 0.025, 1.0), strength=0.42, dist=0.35)
     links.new(col, bsdf.inputs["Base Color"])
     bsdf.inputs["Metallic"].default_value = 0.0
-    _remap_roughness(nodes, links, plaster["rough"], tc.outputs["Object"], (0.65, 0.65, 0.65), 0.62, 0.92, bsdf)
-    _wire_normal(nodes, links, plaster["nor_gl"], tc.outputs["Object"], (0.65, 0.65, 0.65), 0.70, bsdf)
+    _remap_roughness(nodes, links, plaster["rough"], tc.outputs["Object"], (0.65, 0.65, 0.65), 0.62, 0.90, bsdf)
+    _wire_normal(nodes, links, plaster["nor_gl"], tc.outputs["Object"], (0.65, 0.65, 0.65), 0.72, bsdf)
 
     _, nodes, links, bsdf, _, tc = _make_base_shader("wall_dado_red")
     tex_wd = _add_box_tex(nodes, links, plaster["diff"], tc.outputs["Object"], (0.7, 0.7, 0.7))
-    col = _mix_rgb(nodes, links, 0.65, tex_wd.outputs["Color"], (0.34, 0.085, 0.055, 1.0), blend="MULTIPLY")
+    col = _mix_rgb(nodes, links, 0.85, tex_wd.outputs["Color"], (0.34, 0.055, 0.038, 1.0), blend="MULTIPLY")
     tex_sd2 = _add_box_tex(nodes, links, sand["diff"], tc.outputs["Object"], (1.0, 1.0, 1.0))
     col = _add_floor_dust(nodes, links, col, tex_sd2.outputs["Color"], -3.52, -2.95, 0.60)
     links.new(col, bsdf.inputs["Base Color"])

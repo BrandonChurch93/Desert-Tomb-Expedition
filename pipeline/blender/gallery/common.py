@@ -93,9 +93,10 @@ def set_smooth(obj, angle_deg=None):
     mesh.update()
 
 
-def make_object_from_bmesh(name, bm, col, smooth=True):
+def make_object_from_bmesh(name, bm, col, smooth=True, recalc_normals=True):
     """Create a mesh object from a bmesh, link to col, and free the bmesh."""
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if recalc_normals:
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     mesh = bpy.data.meshes.new(name)
     bm.to_mesh(mesh)
     bm.free()
