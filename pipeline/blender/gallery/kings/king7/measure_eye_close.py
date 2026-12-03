@@ -18,6 +18,7 @@ figure stands between). Given for each eye:
 With `-- front` the rays come level from the front (the sheet's and the front still's angle).
 """
 import json
+import os
 import math
 import sys
 
@@ -46,8 +47,11 @@ front = Vector((1.0 if dfr.x > 0 else -1.0, 0.0, 0.0)) if abs(dfr.x) > abs(dfr.y
 up = Vector((0.0, 0.0, 1.0))
 side = up.cross(front)  # with the front at -X (Blender) this is -Y, which is the world's +Z: the side the close camera stands on
 # the world (three.js: x, y up, z) seen from the soles' middle [3.85, -2.80, -75.4]: front = -x
+# the model's own box in the world (king7.glb holds the world's coordinates): its middle is not the solid's centre 3.85 but 3.672
+# (the plinth's side of the king is the narrower one), so the camera stands 4.22 m before the box's middle, not 4.40
+GX, GY, GZ = float(os.environ.get("K7_BOX_X", "3.672")), -2.80, float(os.environ.get("K7_BOX_Z", "-75.39"))
 def rel(world_xyz):
-    dx, dy, dz = world_xyz[0] - 3.85, world_xyz[1] + 2.80, world_xyz[2] + 75.4
+    dx, dy, dz = world_xyz[0] - GX, world_xyz[1] - GY, world_xyz[2] - GZ
     return mid + front * (-dx) + up * dy + side * dz
 cam = rel((-0.55, -1.85, -73.95))
 torches = {"left 2": rel((-3.4, -1.05, -77.35)), "right 2": rel((3.4, -1.05, -77.35))}  # the torch's top (centre y -1.5, 0.9 tall)
@@ -70,6 +74,7 @@ def cast(o, d, dist=1e9):
     return M @ hit, n, k
 
 eyes = {}
+dump = {}
 for v in eyev:
     p = M @ v.co
     eyes.setdefault("near the camera" if (p - mid).dot(side) > 0 else "far from the camera", []).append(p)
@@ -109,6 +114,10 @@ for name, pts in sorted(eyes.items()):
                 n_dark += 1
             if abs(a) <= 1.0 and abs(b) <= 1.0:
                 n_alm += 1
+            if os.environ.get("K7_EYE_DUMP") and k in (0, 1):
+                q = p - mid  # back to the world's (three.js) frame, for measure_eye_close_still.py
+                dump.setdefault(name, {"ball": [], "skin": []})["ball" if k == 1 else "skin"].append(
+                    [GX - q.dot(front), GY + q.dot(up), GZ + q.dot(side)])
             if k == 1:
                 n_ball += 1
                 ball_rows.append((p.z - z0) / H)
@@ -127,3 +136,9 @@ for name, pts in sorted(eyes.items()):
                     "ball_proud_mm": round((max(ball_front) - skin_front[len(skin_front) // 2]) * 1000.0, 1) if skin_front else None})
     out[name] = res
 print("[king7] EYE_CLOSE " + json.dumps(out))
+if os.environ.get("K7_EYE_DUMP"):
+    # the whole mesh's box in the same frame, so that the reader can lay it on the model's own box (king7.glb)
+    qs = [p - mid for p in ps]
+    w3 = [[GX - q.dot(front), GY + q.dot(up), GZ + q.dot(side)] for q in qs]
+    dump["box"] = [[min(c[i] for c in w3) for i in range(3)], [max(c[i] for c in w3) for i in range(3)]]
+    json.dump(dump, open(os.environ["K7_EYE_DUMP"], "w"))

@@ -15,8 +15,8 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GEN = {k: os.path.join(HERE, "generated", f"king7_{k}_gen.png") for k in ("gold_hammer", "dust", "collar", "ring", "dagger")}
-GEN["gold_hammer"] = os.path.join(HERE, "generated", os.environ.get("K7_GOLD_TAKE", "king7_gold_hammer_gen_take3.png"))  # round 15: take 3 of 4 is laid (takes 1 and 2 stay beside it, untouched)
-HAMMER_SIZE = float(os.environ.get("K7_HAMMER_SIZE", "0.80"))  # metres the gold sheet's picture spans on the figure. Round 15, take 3 (a brushed sheet: hairlines
+GEN["gold_hammer"] = os.path.join(HERE, "generated", os.environ.get("K7_GOLD_TAKE", "king7_gold_hammer_gen_take4.png"))  # round 16: take 4 of 4 is laid (short hammer marks); round 15: take 3 of 4 was laid (takes 1 and 2 stay beside it, untouched)
+HAMMER_SIZE = float(os.environ.get("K7_HAMMER_SIZE", "0.85"))  # metres the gold sheet's picture spans on the figure. Round 16, take 4: 0.85 m (a pixel 0.415 mm, a mark of 14 to 18 px comes to 6 to 7.5 mm; 0.80 for take 3). Round 15, take 3 (a brushed sheet: hairlines
                     # 1.8 px broad and 32 px long, small dents of 20 to 40 px): a picture pixel comes to 0.39 mm, a dent to 8 to 16 mm, a map texel
                     # (2.4 mm) is 6 px of the picture. Round 13, take 2: 0.40 m (13 hammer facets across, 31 mm each: they read as scales beside
                     # the sheet's brushed gold). Round 12, take 1: 1.5 m.

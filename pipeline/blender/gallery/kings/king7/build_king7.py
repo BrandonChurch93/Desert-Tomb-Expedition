@@ -759,7 +759,7 @@ def build():
         y_c = c.y
         lids.append(c)
         n_v0 = len(bm.verts)
-        ellipsoid(bm, (c.x, y_c, c.z), (LID_RX, LID_RY, LID_RZ), u=44 if EYE_OPEN > 0.0 else 28 if LID_LINE > 0.0 else 20, v=52 if EYE_OPEN > 0.0 else 26 if LID_LINE > 0.0 else 12, mat=MAT_GOLD)
+        ellipsoid(bm, (c.x, y_c, c.z), (LID_RX, LID_RY, LID_RZ), u=32 if EYE_OPEN > 0.0 else 28 if LID_LINE > 0.0 else 20, v=36 if EYE_OPEN > 0.0 else 26 if LID_LINE > 0.0 else 12, mat=MAT_GOLD)
         if EYE_OPEN > 0.0:
             bm.verts.ensure_lookup_table()
             for v_ in bm.verts[n_v0:]:
