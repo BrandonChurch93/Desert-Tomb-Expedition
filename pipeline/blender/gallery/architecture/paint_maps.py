@@ -398,8 +398,8 @@ def paint_floor():
     # (0.80 + 0.46 first: the middle then stood at 1.56 times the sides where LOOK has 1.08; this is by that measure)
     # follow-up 9, by measure_regions.py: the aisle's sides (1.6 to 2.6 m) stand to its middle as 0.86 in LOOK, 0.90 in the take before
     # follow-up 10, by measure_warmth.py: the middle (to 0.7 m) over the sides (1.4 to 2.4 m) stood at 1.18, LOOK 1.08: the worn
-    # walk is fainter (0.12, was 0.23) and the fall begins further out (from 2.0 m, see the end)
-    alb = np.clip(alb * (0.87 + 0.12 * np.exp(-(Xc / 0.95) ** 2))[..., None], 0, 0.92)       # the worn walk down the middle
+    # walk is 0.2125 (was 0.23; with paler sand at the sides 0.12 gave 0.86 in the still and 0.245 gave 1.14) and the fall begins further out (from 2.0 m, see the end)
+    alb = np.clip(alb * (0.87 + 0.2125 * np.exp(-(Xc / 0.95) ** 2))[..., None], 0, 0.92)       # the worn walk down the middle
     alb = mix(alb, np.array([0.10, 0.08, 0.06], np.float32)[None, None, :], np.clip(joint * 1.3, 0, 1) * 0.85)
     # cracks across a few slabs
     cr = Image.new('L', (W, Hh), 0); dr = ImageDraw.Draw(cr)
@@ -440,7 +440,7 @@ def paint_floor():
     sm = np.clip(np.maximum(np.maximum(edge + thin, injoint), drift), 0, 1)
     alb = alb * np.array([0.94, 1.06, 1.18], np.float32)[None, None, :]      # follow-up 10: the slabs less red (the still's floor stood at sRGB [144, 77, 44] against LOOK's [140, 94, 65]); the sand keeps its own tint
     alb = mix(alb, sand, sm)
-    alb = alb * (1 - 0.20 * np.clip((ax - 2.0) / 0.7, 0, 1) * (1 - sm))[..., None]      # follow-up 10: the slabs a shade deeper from 2.0 m out to the plinths; the sand keeps its tone
+    alb = alb * (1 - 0.20 * np.clip((ax - 2.0) / 0.7, 0, 1) * (1 - 0.5 * sm))[..., None]      # follow-up 10: the slabs a shade deeper from 2.0 m out to the plinths, the sand half as much
     hgt = hh * 0.6 - joint * 3.0 * (1 - injoint) - crk * 1.5
     hgt = hgt * (1 - sm) + (sandh * 0.8 + 1.5 + n * 3.0) * sm
     rough = np.clip(0.72 + 0.2 * rg, 0, 1) * (1 - sm) + 0.95 * sm

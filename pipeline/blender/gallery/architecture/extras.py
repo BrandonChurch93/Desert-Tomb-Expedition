@@ -227,13 +227,13 @@ def part_funcs(Part, inset, plinth_uv):
                 # 0.05 to 0.2 m up them. Lower at the wall, and hollow across: steep at the wall, thin toward the aisle.
                 ht = 0.16 + 0.26 * bay + 0.03 * math.sin(z * 2.3 + ph * 2) + rng.uniform(-0.015, 0.015)
                 xw = side * W / 2
-                # follow-up 10, beside LOOK: the sand stands about a third up the plinths' aisle faces and lies wider
-                # there; between the plinths the bank keeps its hollow profile
-                # (the toe stays within 2.58 m of the wall: the bank's light sheet is laid out to 2.6 m)
-                wd = min(2.58, wd + 0.42 * bay); ht = ht + 0.04 * bay
+                # follow-up 10, beside LOOK: the sand stands about a third up the plinths' aisle faces. Only the heights change:
+                # the bank's light sheet is laid out by the distance from the wall, and a wider bank reads texels that no
+                # bake has written (a first take widened it and showed a dark rim at the toe)
+                ht = ht + 0.04 * bay
                 f1, f2, f3, f4 = 0.72 + 0.08 * bay, 0.46 + 0.20 * bay, 0.24 + 0.26 * bay, 0.07 + 0.13 * bay
                 rows.append([(xw, ht, z), (xw - side * wd * 0.30, ht * f1, z), (xw - side * wd * 0.55, ht * f2, z),
-                             (xw - side * wd * 0.72, ht * f3, z), (xw - side * wd * 0.90, ht * f4, z), (xw - side * wd, -0.004, z)])
+                             (xw - side * wd * 0.78, ht * f3, z), (xw - side * wd * 0.92, ht * f4, z), (xw - side * wd, -0.004, z)])
             # follow-up 10: banked against the columns' feet: within 0.45 m of a drum the sand stands up to 0.12 m higher
             for r_ in rows:
                 for k_, q in enumerate(r_[:-1]):
