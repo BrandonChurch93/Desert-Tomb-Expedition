@@ -95,7 +95,9 @@ TOWER_TILT = 0.07       # the tower's walls are calm on the sheet: half the robe
 BEARD_TILT = 1.10       # the slope of the beard sheet's relief at its 99th percentile in the picture, CHOSEN: at 0.24 the
                         # map's own tilt on the beard read 0.111 at its 99th percentile and at 0.55 0.153 (mean 0.045): the
                         # curls hardly read in the front still (the domes before: 0.269, mean 0.103)
-GOLD_TILT = 0.14        # the slope of the sheet's relief at its 99th percentile, so that the map's tilt stays near King 1's
+GOLD_TILT = 0.21        # (0.14 to Dec 3, 1:10 PM MT; the lead, follow-up 12: the gold reads smooth and polished where the
+                        # sheet's is hammered and worn; half as steep again, CHOSEN)
+                        # the slope of the sheet's relief at its 99th percentile, so that the map's tilt stays near King 1's
 
 
 def gold_picture(name="king6_gold_gen.png", tile=None, tilt=None, slow=8.0):
@@ -554,6 +556,13 @@ def main():
     beard = part == PID["beard"]
     if np.any(beard & cover):
         fr_ax = float(np.median(fr[beard & cover])) - 0.06
+        # Dec 3, 1:10 PM MT (the lead, follow-up 12: the beard as form). The curls are knobs of the mesh now
+        # (build_king6.py); the build writes the axis it laid them round, so that each curl of the sheet lies on its knob.
+        ax_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "beard_axis.json")
+        if os.path.exists(ax_path):
+            with open(ax_path) as fh_:
+                fr_ax = float(json.load(fh_)["fr_ax"])
+            print(f"[king6] beard's axis from the build: fr {fr_ax:.4f} m")
         s_arc = np.arctan2(x, np.maximum(fr - fr_ax, 1e-3)) * 0.16      # metres round the beard, about
         # measure_curls.py (curls_table.json): on the sheet's cheeks one curl stands 0.005 H from the next, across and
         # down; lower the rows stand 0.007 H apart. Small curls in level rows all over the beard (the lead, Dec 3,
@@ -616,8 +625,15 @@ def main():
         n2_ = cell_u * 374761393 + cell_v * 668265263 + 1013904223
         n2_ = ((n2_ ^ (n2_ >> 13)) * 1274126177) & 0xFFFFFFFF
         keep = ((((n2_ ^ (n2_ >> 16)) & 0xFFFFFF) / float(1 << 24)) < p_keep).astype(np.float32)
+        if os.path.exists(ax_path):
+            keep = np.where(beard, 1.0, keep).astype(np.float32)       # every knob of the mesh carries its curl of the sheet
         cheek = ((part == PID["head"]) & (np.abs(xf) > 0.016) & (fr > fr_ax + 0.03) & (d_c > -0.008) & (d_c < 0.009)
                  & (zf < 0.800))
+        if os.path.exists(ax_path):
+            # Dec 3, 1:10 PM MT (the lead, follow-up 12: the line across the cheeks gone). The beard's curls are form
+            # now, the cheeks and the moustache included (build_king6.py): no curl is drawn on the cheek's skin by the
+            # normal map any more; the strip of drawn curls over the beard's edge was the line across the cheeks.
+            cheek = cheek & False
         print(f"[king6] beard from its sheet: beard texels {int(bsel.sum())}, curls kept on them {float(keep[bsel].mean()):.3f}; "
               f"cheek texels with curls {int((cheek & cover & (keep > 0)).sum())} of {int((cheek & cover).sum())}; "
               f"upper edge {float(top_z.min() / H):.4f} to {float(top_z.max() / H):.4f} H")

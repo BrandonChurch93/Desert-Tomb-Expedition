@@ -1,0 +1,10 @@
+{
+ "fr_ax": 0.24857,
+ "curl_w_m": 0.0175,
+ "row_h_m": 0.0196,
+ "knob_height_m": 0.003,
+ "curls_standing": 309,
+ "curls_left_out_toward_the_edge": 5,
+ "shell_quads": 2854,
+ "basis": "CHOSEN height; lattice as the generated beard sheet's"
+}

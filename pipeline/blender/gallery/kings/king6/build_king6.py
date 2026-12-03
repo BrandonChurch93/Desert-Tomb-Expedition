@@ -945,7 +945,10 @@ def build():
     # the line where the two meshes cross wandered with every facet of the face. Now the first two rings lie on the
     # skin (1.5 and 2.5 mm over it): the beard's upper edge is the ring's own even line, and its upper strip faces as
     # the cheek under it and takes the cheek's light. The curls thin out toward that edge (bake_king6.py).
-    WRAP = {0.0: (0.0015, 1.0), 0.06: (0.0025, 1.0), 0.14: (0.005, 0.95), 0.24: (0.010, 0.70)}   # (offset from the skin, weight)
+    # Dec 3, 1:10 PM MT (the lead, follow-up 12: the beard as form, rows of curls growing out of the cheeks, the line
+    # across the cheeks gone). The wedge is the curls' ground now and its upper rings stand under the skin again (4 mm
+    # and 0.5 mm): what comes out of the cheek first is the curls' tops (the shell below), not the wedge's edge.
+    WRAP = {0.0: (-0.004, 1.0), 0.06: (-0.0005, 1.0), 0.14: (0.004, 0.95), 0.24: (0.010, 0.70)}   # (offset from the skin, weight)
     wrap_hits = 0
 
     def wrap_ring(ring, t):
@@ -1023,6 +1026,123 @@ def build():
     for ring in bv:
         for v in ring:
             part_of[v] = "beard"
+
+    # ---- the beard's curls as form (the lead, Dec 3, 1:10 PM MT) --------------------------------------------------
+    # A shell of knobs over the wedge, one knob to each curl of the generated beard sheet as the bake lays it
+    # (bake_king6.py: a curl CW across round the beard's axis and ROWH down, the sheet's twelve by twelve in level
+    # rows). Three nodes to a curl each way: the node lines between two curls are the grooves, the four nodes within
+    # a curl its top. The shell's nodes lie on the wedge (rays toward the beard's upright axis); the knobs' height is
+    # CHOSEN (the sheet is one front view). Toward the beard's upper edge whole curls are left out one by one, and the
+    # wedge under them dives under the skin: single curls stand out of the cheek, then rows of them. The shell's own
+    # rim is tucked under the wedge.
+    CW_B, ROWH_B, CURL_D, GROOVE_D = 0.0050 * H, 0.0056 * H, 0.0030, 0.0006
+    y_ax = y_face + 0.09                      # the beard's upright axis, in the head, 9 cm behind the mouth's front
+    bpts = [v.co.copy() for ring in bv[1:] for v in ring]
+    bpolys = []
+    for j in range(len(bv) - 2):
+        for i in range(NB):
+            i2 = (i + 1) % NB
+            bpolys.append([j * NB + i, j * NB + i2, (j + 1) * NB + i2, (j + 1) * NB + i])
+    beard_bvh = BVHTree.FromPolygons(bpts, bpolys)
+    # Dec 3, 1:10 PM MT, second step (seen beside the sheet, unmarked: the sheet's beard runs up the cheeks to the ears
+    # in one dense field with a clean upper edge, and a band of curls arches over the upper lip into it; the built
+    # curls ended 0.015 H lower at the ears, thinned out over 0.012 H, and the moustache was a smooth roll). The shell
+    # also lies on the face's own skin and on the moustache's roll wherever the sheet's field reaches: its upper edge
+    # by the distance from the middle line as read on the sheet's still (0.780 H over the lip, 0.781 at 0.021 H, 0.786
+    # at 0.035 H, 0.797 at 0.045 H, 0.803 at the ears; STATED by eye beside measure_face.py's 0.776 to 0.797), the
+    # lips bare under the moustache's roll.
+    bm.verts.ensure_lookup_table()
+    bm.faces.ensure_lookup_table()
+    skin_ids, skin_pts, skin_polys = {}, [], []
+    for f in bm.faces:
+        if all(PARTS[v[play]] in ("head", "uraeus", "moustache") for v in f.verts) and min(v.co.z for v in f.verts) < 0.82 * H:
+            ix_ = []
+            for v in f.verts:
+                if v not in skin_ids:
+                    skin_ids[v] = len(skin_pts)
+                    skin_pts.append(v.co.copy())
+                ix_.append(skin_ids[v])
+            skin_polys.append(ix_)
+    skin_bvh = BVHTree.FromPolygons(skin_pts, skin_polys)
+    FIELD_TOP = ((0.0, 0.7800), (0.012, 0.7800), (0.021, 0.7810), (0.035, 0.7860), (0.045, 0.7970), (0.050, 0.8030))
+    mz_b = L["mouth"].z
+
+    def in_field(pt):
+        xa = abs(pt.x) / H
+        if xa > 0.050:
+            return False
+        zt = FIELD_TOP[-1][1]
+        for (xa0, z0), (xa1, z1) in zip(FIELD_TOP[:-1], FIELD_TOP[1:]):
+            if xa <= xa1:
+                zt = z0 + (z1 - z0) * (xa - xa0) / (xa1 - xa0)
+                break
+        if pt.z > zt * H:
+            return False
+        if xa < 0.0205:                       # the lips stay bare under the moustache's roll
+            return pt.z > mz_b + (0.0062 - 0.0125 * (xa / 0.0205) ** 2.6 - 0.0032) * H
+        return True
+    dphi, dzn = (CW_B / 3.0) / 0.16, ROWH_B / 3.0
+    m_max = int(math.radians(84.0) / dphi)
+    nodes = {}
+    skin_nodes = 0
+    for n in range(int(math.floor(z_bb / dzn)) - 1, int(math.ceil(0.806 * H / dzn)) + 2):
+        for m in range(-m_max, m_max + 1):
+            ph = m * dphi
+            dirv = Vector((math.sin(ph), -math.cos(ph), 0.0))
+            hit, nrm, _ix, _d = beard_bvh.ray_cast(Vector((0.0, y_ax, n * dzn)) + dirv * 0.6, -dirv, 0.6)
+            hit_s, nrm_s, _ix, d_s = skin_bvh.ray_cast(Vector((0.0, y_ax, n * dzn)) + dirv * 0.6, -dirv, 0.6)
+            if hit_s is not None and in_field(hit_s) and (hit is None or d_s < _d + 0.0005):
+                hit, nrm = hit_s, nrm_s
+                skin_nodes += 1
+            if hit is not None:
+                if nrm.dot(dirv) < 0.0:
+                    nrm = -nrm
+                nodes[(m, n)] = (hit, (nrm + dirv).normalized())
+    top_n = {}
+    for (m, n) in nodes:
+        top_n[m] = max(top_n.get(m, n), n)
+
+    def curl_hash(a, b):
+        q = (a * 374761393 + b * 668265263 + 1013904223) & 0xFFFFFFFF
+        q = ((q ^ (q >> 13)) * 1274126177) & 0xFFFFFFFF
+        return ((q ^ (q >> 16)) & 0xFFFFFF) / float(1 << 24)
+
+    sv, curls_up, curls_left_out = {}, set(), set()
+    for (m, n), (hit, out_) in nodes.items():
+        rim = any((m + a_, n + b_) not in nodes for a_ in (-1, 0, 1) for b_ in (-1, 0, 1))
+        if rim:
+            h_ = -0.0025
+        elif m % 3 == 0 or n % 3 == 0:
+            h_ = GROOVE_D
+        else:
+            cu, cv = m // 3, n // 3
+            under = (top_n.get(3 * cu + 1, top_n[m]) - (3 * cv + 1.5)) * dzn        # the curl's middle under the upper edge
+            if curl_hash(cu, cv) < min(1.0, 0.60 + 0.40 * under / (0.005 * H)):      # the sheet's edge is dense: only its first row thins
+                h_ = GROOVE_D + CURL_D
+                curls_up.add((cu, cv))
+            else:
+                h_ = GROOVE_D
+                curls_left_out.add((cu, cv))
+        v = bm.verts.new(hit + out_ * h_)
+        part_of[v] = "beard"
+        sv[(m, n)] = v
+    shell_quads = 0
+    for (m, n) in list(sv):
+        ks = [(m, n), (m + 1, n), (m + 1, n + 1), (m, n + 1)]
+        if all(k_ in sv for k_ in ks):
+            q4 = [sv[k_] for k_ in ks]
+            if max((q4[i].co - q4[(i + 1) % 4].co).length for i in range(4)) < 0.030:
+                bm.faces.new(q4)
+                shell_quads += 1
+    for v in list(sv.values()):
+        if not v.link_faces:
+            bm.verts.remove(v)
+    print(f"[king6] beard's curls as form: {len(curls_up)} curls stand, {len(curls_left_out)} left out toward the upper edge; "
+          f"{len(nodes)} nodes ({skin_nodes} on the face's skin and the moustache), {shell_quads} quads; a knob {CURL_D * 1000.0:.1f} mm high, {CW_B / H:.4f} H by {ROWH_B / H:.4f} H")
+    with open(os.path.join(HERE, "beard_axis.json"), "w") as fh:
+        json.dump({"fr_ax": round(-y_ax, 5), "curl_w_m": round(CW_B, 5), "row_h_m": round(ROWH_B, 5), "knob_height_m": CURL_D,
+                   "curls_standing": len(curls_up), "curls_left_out_toward_the_edge": len(curls_left_out),
+                   "shell_quads": shell_quads, "basis": "CHOSEN height; lattice as the generated beard sheet's"}, fh, indent=1)
 
     # ---- the face: raised rims round the eyes and raised brows, laid on the face by rays from the front ----------
     # The eye's opening is found on the mesh: rays from the front that end on the eyeball (a ball round the eye's
