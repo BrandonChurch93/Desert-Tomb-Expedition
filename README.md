@@ -4,7 +4,7 @@ A walk-through adventure for VR, in two versions: a showcase version at the high
 
 This repo is building the showcase version: the world at full quality and the film made from it.
 
-Stage: the build is running. It started on Dec 2, 2026 and is in Phase 0, ground truth. Nothing of the world is built yet. What the page draws today is a test scene, made to measure the machines and the render path, and it does not ship.
+Stage: the build is running. It started on Dec 2, 2026 and is in Phase 3, the look sample. Phases 0 to 2 are complete. What the page draws today is the world in staging shapes made in code: every part of it is still a stand-in, the look of no part, and it does not ship. The first place, the gallery of kings, is being made by its planned method on work branches.
 
 Written anew by the lead of the build on Dec 2, 2026, in Phase 0 (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground truth, step 10). It is finished at delivery.
 
