@@ -310,7 +310,7 @@ def paint_plinth():
     Wp = 1024; S = 2.9; ppm = Wp / S
     alb, rg, hh = stone(Wp, Wp, ppm, (0.86, 0.83, 0.76), 3)      # grey-buff plinth stone
     # a dressed block, not gravel: the grain is kept faint and the tone grey
-    g0 = alb.mean(2, keepdims=True); m0 = np.array([0.56, 0.515, 0.465], np.float32)[None, None, :]      # follow-up 10: grey-brown blocks (0.705, 0.70, 0.685 read as light sandy stone)
+    g0 = alb.mean(2, keepdims=True); m0 = np.array([0.62, 0.585, 0.54], np.float32)[None, None, :]      # follow-up 10: grey-brown blocks (0.705, 0.70, 0.685 read as light sandy stone)
     #      # follow-up 9: grey cut stone (it read yellow)
     alb = m0 + (g0 - g0.mean()) * 0.55 + (alb - g0) * 0.25
     n = fbm(Wp, Wp, 1.7, 31); n2 = fbm(Wp, Wp, 1.2, 34)
@@ -339,7 +339,7 @@ def paint_plinth():
     alb = mix(alb, np.array([0.78, 0.735, 0.63], np.float32)[None, None, :] * (0.9 + 0.2 * n[..., None]), np.clip(dust, 0, 1))
     # follow-up 7, by measure_warmth.py: the tops stood at 4.96 times LOOK's median, the faces at 0.44. The top's stone and its dust
     # are deeper (the dust stays the paler of the two, as the kit has it); the faces a shade paler and redder.
-    alb = np.where(top[..., None], alb * np.array([0.40, 0.365, 0.345], np.float32)[None, None, :], np.clip(alb * np.array([1.0, 1.0, 1.0], np.float32)[None, None, :], 0, 0.92))      # follow-up 8: tops deeper again (1.79 times LOOK's), faces to the cap
+    alb = np.where(top[..., None], alb * np.array([0.60, 0.565, 0.535], np.float32)[None, None, :], np.clip(alb * np.array([1.0, 1.0, 1.0], np.float32)[None, None, :], 0, 0.92))      # follow-up 8: tops deeper again (1.79 times LOOK's), faces to the cap
     # the sides darken a little toward the floor, with sand lying against the foot
     for oy in (1.26, 2.0):
         side = (V > oy) & (V < oy + 0.7)
@@ -433,12 +433,14 @@ def paint_floor():
     # aisle faces at 2.65 m: sand lies against the face and thins out 0.35 to 0.75 m into the aisle, widest at the corners
     Zt = (np.arange(Hh)[:, None] + 0.5) / Hh * D.FLOOR_TILE_L
     along = np.minimum(np.abs(Zt - 1.70), np.abs(Zt - 1.80))
-    reach = 0.35 + 0.40 * fbm(Hh, W, 1.6, 45) + 0.18 * np.clip(1 - np.abs(along - 0.6) / 0.3, 0, 1)
-    drift = np.clip(1 - (2.65 - ax) / reach, 0, 1) * np.clip((0.95 - along) / 0.30, 0, 1) * (ax < 2.75)
-    drift = np.clip(drift * 1.6 - 0.45 * hf * (1 - drift), 0, 1)
+    # follow-up 10: the bank's mesh stands a third up the aisle faces, its toe 0.83 m into the aisle there: the map is sand under it
+    reach = 0.80 + 0.40 * fbm(Hh, W, 1.6, 45) + 0.18 * np.clip(1 - np.abs(along - 0.6) / 0.3, 0, 1)
+    drift = np.clip(1 - (2.65 - ax) / reach, 0, 1) * np.clip((1.25 - along) / 0.45, 0, 1) * (ax < 2.75)
+    drift = np.clip(drift * 2.4 - 0.45 * hf * (1 - drift), 0, 1)
     sm = np.clip(np.maximum(np.maximum(edge + thin, injoint), drift), 0, 1)
+    alb = alb * np.array([0.94, 1.06, 1.18], np.float32)[None, None, :]      # follow-up 10: the slabs less red (the still's floor stood at sRGB [144, 77, 44] against LOOK's [140, 94, 65]); the sand keeps its own tint
     alb = mix(alb, sand, sm)
-    alb = alb * (1 - 0.20 * np.clip((ax - 2.0) / 0.7, 0, 1))[..., None]      # follow-up 10: slabs and sand a shade deeper from 2.0 m out to the plinths
+    alb = alb * (1 - 0.20 * np.clip((ax - 2.0) / 0.7, 0, 1) * (1 - sm))[..., None]      # follow-up 10: the slabs a shade deeper from 2.0 m out to the plinths; the sand keeps its tone
     hgt = hh * 0.6 - joint * 3.0 * (1 - injoint) - crk * 1.5
     hgt = hgt * (1 - sm) + (sandh * 0.8 + 1.5 + n * 3.0) * sm
     rough = np.clip(0.72 + 0.2 * rg, 0, 1) * (1 - sm) + 0.95 * sm
