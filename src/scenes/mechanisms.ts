@@ -133,6 +133,17 @@ export const ESCAPE_ROOM_THRESHOLDS: Record<Exclude<EscapeRoomId, 'burial'>, num
   outside: 0.0,
 };
 
+/** The escape's room at a depth z into the tomb, by the thresholds above (a thing's room, as the walker's is found). */
+export function escapeRoomAtZ(z: number): EscapeRoomId {
+  if (z > ESCAPE_ROOM_THRESHOLDS.outside) return 'outside';
+  if (z > ESCAPE_ROOM_THRESHOLDS.ramp) return 'ramp';
+  if (z > ESCAPE_ROOM_THRESHOLDS.pillars) return 'pillars';
+  if (z > ESCAPE_ROOM_THRESHOLDS.bridge) return 'bridge';
+  if (z > ESCAPE_ROOM_THRESHOLDS.keyroom) return 'keyroom';
+  if (z > ESCAPE_ROOM_THRESHOLDS.gallery) return 'gallery';
+  return 'burial';
+}
+
 export const ESCAPE_ROOM_ORDER: readonly EscapeRoomId[] = [
   'burial',
   'gallery',

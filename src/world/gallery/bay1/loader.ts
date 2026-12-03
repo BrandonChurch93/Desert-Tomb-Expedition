@@ -125,9 +125,9 @@ export async function loadGalleryBay1(
   king1LmTex.needsUpdate = true;
 
   // Prefer architecture's 5-torch King 1 sheets (/assets/gallery/architecture/king1/sheets.json) ONLY when
-  // they were baked on the landed king_left1.glb commit (34b5f85); otherwise fall back to bay1's own
+  // they were baked on the landed king_left1.glb commit (9dd1e3a); otherwise fall back to bay1's own
   // fires_left2_king1.png baked on the current UV1 so there is zero UV1 mismatch.
-  const KING1_MODEL_COMMIT = '34b5f85';
+  const KING1_MODEL_COMMIT = '9dd1e3a';
   let multiSheets: Array<{ torchIndex: number; range: number; tex: THREE.Texture }> | null = null;
   let multiLampColor: readonly [number, number, number] = [1.0, 0.6, 0.27];
   try {
