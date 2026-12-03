@@ -163,11 +163,11 @@ Units and their pictures: `units` in `config/showcase.json`. Judged views: `kit/
 | `treasury` | not started | 0 | | | | |
 | `bridge` | not started | 0 | | | | |
 | `keyroom` | not started | 0 | | | | |
-| `gallery` (the look sample) | not started | 0 | | | | |
+| `gallery` (the look sample) | in progress | 0 | | | | |
 | `burial` | not started | 0 | | | | |
 | `escape` | not started | 0 | | | | |
-| `scorpion` | not started | 0 | | | | |
-| `hands` | not started | 0 | | | | |
+| `scorpion` | in progress | 0 | | | | |
+| `hands` | in progress | 0 | | | | |
 
 Score reads a number and its word, for example `6, clear` (`kit/07-QUALITY-BAR.md`, The critics). "What ended its loop" is one of `Accepted by Brandon`, `parked`, or the hours.
 
@@ -515,6 +515,8 @@ Later calls:
 - Dec 2, 2026, 9:56 PM MT (mail from manager): (2) A paid call that went out wrong by the build's own fault (9:51 PM MT `undefined ...`, 18 cr) is not made again on the builder's reading; one `FOR THE MANAGER:` line first, with what was sent and what it cost, and wait for the manager's answer; the 9:52 PM MT calls stand as the first making of the test as called. (3) Paid calls only by `npm run sound` and free fixes only by a repo command on `main` with tests; dry-run prints exact outbound text and refuses empty/`undefined`/`null` (implemented in `c386eec`). (4) Add `targetPeakTurnDownDb: -1.5` and `targetPeakTurnUpDb: -6.0` under `elevenlabs.checks` in `config/showcase.json` as starting numbers (implemented in `c386eec`).
 - Dec 2, 2026, 10:06 PM MT (mail from manager): (2) Deliver-status tool check: this chat has no `send_message` tool with a `final` switch; a delivered chat reply ends the turn, and helpers' reports or the wake-up start the next. (5) Cut list whole bars hold now on the grid (already met). (6) Film's floating messages: the world floats a message beside each thing the walker must carry, while the body of the film shows the first only via a take-only switch logged with the take and noted at the foot of `cut/CUT-LIST.md`. (7) A delivered chat file gains a content credentials block (~12.8 KB); check delivered files against repo files by pictures, never by hash, and never strip the block (addendum 004, rule 14).
 
+- Dec 2, 2026, 10:51 PM MT (by mail): correction on automated audio descriptions — manager tested `evaluate_audio` on 8 real recordings and measured 0 of 12 right under 1 second (and inconsistent outputs on Stage 1 F04). Marks of 10:32 PM MT (7/7/53), manager count of 36, and lead first 13 are withdrawn as findings about the takes; how many of the 67 takes miss is UNKNOWN. Put one correction line in the next status. No record listening status moves from UNKNOWN on the tool word. Measured checks (level, 20 dB turn-up cap, length, clipping, loop joins, 3 fault takes left out, M33 not played) stand. Still no paid call of any kind (no Stage 2, no remake); manager is testing a text-audio scoring instrument on own machine and will send next line by 12:00 AM MT. Free work meanwhile: make the video + compilation + time-list packager take its list of takes as an input (build nothing final yet).
+
 ## Notes from Brandon
 
 - Dec 2, 2026, 5:11 PM MT, in this chat: "Start listen to manager". Read as: the wait this chat was in is over, and what the manager sends is followed. The manager was told by mail.
@@ -575,7 +577,8 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 ## Running agents
 
 At work:
-- Active: `/root/gallery_look_sample_builder`, started 10:07 PM MT, fresh sandbox helper. Branch `agent/gallery`: writing `kit/sheets/gallery.md` and Phase 3 look-sample unit `src/world/gallery/` + tests.
+- Ended: `/root/gallery_look_sample_builder`, 10:07–10:32 PM MT (`agent/gallery`, `a692f64`), `/root/hands_unit_builder` (`agent/hands`, `6620260`), `/root/sightlines_sample_builder` (`agent/sample-sightlines`, `89bd8ff`), `/root/phase3_gate_and_look_builder` (`agent/phase3-gate`, `ccdbddb`), `/root/scorpion_unit_builder` (`agent/scorpion`, `089a906`): all 5 Phase 3 branches merged cleanly into `main` (251/251 tests PASS, zero `bpy` imports).
+- Ended: `/root/walk_proofs_auditor` (`agent/walk-proofs`, `5b05ee0`, merged into `main`) and `/root/sound_blind_auditor` (read-only blind auditor for Row 1 and Stage 1).
 - Ended: `/root/phase2_mends_builder`, 10:07 to 10:15 PM MT, fresh sandbox helper. Branch `agent/phase2-mends` (`00e5ba7`, all four 10:06 PM MT manager mends + `tools/gates/phase-2.mjs`, 198 tests PASS, `dist/THIRD-PARTY-NOTICES.txt` 77,332 bytes, Phase 2 gate 23 PASS / 0 FAIL / 1 LOOK) merged into `main` (`3b75104`, with commit trailer).
 - Ended: `/root/blockout_builder`, 9:25 to 9:37 PM MT, fresh sandbox helper. Branch `agent/blockout` (`83393b5`, 9 files under `src/scenes/`, `src/hands/`, `src/walk/`, `tools/walk.mjs`, 183 tests pass, `npm run walk` PASS across all 10 areas, 12 set-backs, and door-seal gate, zero `bpy` imports) merged into `main` and `npm run walk` wired.
 - Ended: `/root/sound_tool_builder`, 9:25 to 9:34 PM MT, fresh sandbox helper. Branch `agent/sound-tool` (`216dbe4`, 5 files: `audio/prompts/row1-prompts.json`, `audio/prompts/ROW1-PROMPTS.md`, `tools/lib/sound-checks.mjs`, `tools/sound.mjs`, `tools/sound.test.mjs`, 17 new tests, 157 tests pass, zero `bpy` imports, zero paid calls) merged into `main` and `npm run sound` wired.
@@ -678,6 +681,7 @@ none
   - 10:34 PM MT: compaction at about 10:33 PM MT, the nineteenth, about 19 minutes after the eighteenth; card read whole (44,448 bytes and notes 10,566 bytes; picture check passed); no slip.
   - 10:47 PM MT: compaction at about 10:46 PM MT, the twentieth, about 13 minutes after the nineteenth; card read whole (44,293 bytes and notes 10,566 bytes; picture check passed); no slip.
   - 10:50 PM MT: Stage 1 cause test complete (6 calls, 89 cr, cumulative 2,072 of 3,000, sound repo `24883ae`, 0/6 `names the thing`, buying paused awaiting manager Stage 2 line); Phase 2 gate passed (23 PASS, 0 FAIL, 1 LOOK, 218/218 tests, `dist-check` PASS); Phase 2 marked `done`, Phase 3 marked `in progress`.
+  - 10:52 PM MT: merged all 5 Phase 3 branches (`agent/gallery`, `agent/hands`, `agent/sample-sightlines`, `agent/phase3-gate`, `agent/scorpion`) into `main` (251/251 tests PASS, `tsc --noEmit` green, zero `references/` changes); logged manager 10:51 PM MT correction mail; saved private review-page fetch wall (`out/work/deploy/review-signed-out-fetch-1051.txt`).
 
 ## From planning (Dec 1, 2026)
 
