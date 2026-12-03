@@ -5,6 +5,18 @@
 
 import * as THREE from 'three';
 import {
+  MESSAGE_FONT_FAMILY,
+  MESSAGE_FONT_LICENSE,
+  MESSAGE_FONT_PACKAGE,
+  MESSAGE_FONT_STYLE,
+  MESSAGE_FONT_URL,
+  MESSAGE_FONT_WEIGHT,
+  ensureMessageFontLoaded,
+  getLoadedMessageFontFaces,
+  isMessageFontLoadedInBrowser,
+  type LoadedFontFaceSummary,
+} from './font';
+import {
   WALK_STATE_TABLE,
   createInitialInventory,
   canTurnSunDiscAtDoorSeal,
@@ -132,7 +144,7 @@ export interface MessageVisualStyle {
 
 export const MESSAGE_VISUAL_STYLE: MessageVisualStyle = {
   look: 'floating words, warm white, soft shadow, no panel',
-  fontFamily: 'Georgia, "Times New Roman", serif',
+  fontFamily: `"${MESSAGE_FONT_FAMILY}"`,
   color: '#F6EFE0',
   shadowColor: 'rgba(14, 10, 6, 0.78)',
   fallbackShadowColor: 'rgba(8, 6, 4, 0.96)',
@@ -146,6 +158,21 @@ export const MESSAGE_VISUAL_STYLE: MessageVisualStyle = {
   readDistanceM: WALK_STATE_TABLE.timing.readDistanceM,
   worldLineHeightM: 0.14,
 };
+
+/**
+ * Film-tier canvas sizing for floating world-space messages (exact 4x scale of Phase 2's
+ * 64 px / 146 px layout so CAP_RATIO stays identical while keeping <= 1.0 frame pixel
+ * per letter pixel at 4K 2160p from messages.readDistanceM down to half that distance).
+ */
+export const MESSAGE_CANVAS_SPEC = {
+  fontPx: 256,
+  padX: 144,
+  padY: 112,
+  canvasHeightPx: 584,
+  shadowScale: 4,
+  shadowOffsetYPx: 8,
+  minAnisotropy: 4,
+} as const;
 
 export interface WorldMessagePlacement {
   thing: ToolId;
@@ -545,35 +572,44 @@ export function evaluateDoorSealGate(
 export function createFloatingWordSprite(placement: WorldMessagePlacement): THREE.Sprite {
   let texture: THREE.Texture | null = null;
   let aspect = 4;
+  let canvasHeightPx: number = MESSAGE_CANVAS_SPEC.canvasHeightPx;
 
   if (typeof document !== 'undefined' && typeof document.createElement === 'function') {
+    if (document.fonts && !isMessageFontLoadedInBrowser()) {
+      throw new Error(
+        `Required message font "${MESSAGE_FONT_FAMILY}" (${MESSAGE_FONT_WEIGHT}) is not loaded; refusing to draw floating words with a machine font.`,
+      );
+    }
+
     const canvas = document.createElement('canvas');
-    const fontPx = 64;
-    const padX = 36;
-    const padY = 28;
+    const { fontPx, padX, canvasHeightPx: specH, shadowScale, shadowOffsetYPx, minAnisotropy } =
+      MESSAGE_CANVAS_SPEC;
+    const fontSpec = `${MESSAGE_FONT_WEIGHT} ${fontPx}px ${placement.style.fontFamily}`;
     const ctx = canvas.getContext('2d');
     if (ctx) {
-      ctx.font = `${fontPx}px ${placement.style.fontFamily}`;
+      ctx.font = fontSpec;
       const metrics = ctx.measureText(placement.text);
-      const w = Math.max(128, Math.ceil(metrics.width + padX * 2));
-      const h = Math.ceil(fontPx * 1.4 + padY * 2);
+      const w = Math.max(256, Math.ceil(metrics.width + padX * 2));
+      const h = specH;
       canvas.width = w;
       canvas.height = h;
+      canvasHeightPx = h;
       aspect = w / h;
 
       // Clear transparent canvas — NO panel, box, or card.
       ctx.clearRect(0, 0, w, h);
-      ctx.font = `${fontPx}px ${placement.style.fontFamily}`;
+      ctx.font = fontSpec;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.shadowColor = placement.strongShadow
         ? placement.style.fallbackShadowColor
         : placement.style.shadowColor;
-      ctx.shadowBlur = placement.strongShadow
-        ? placement.style.fallbackShadowBlurPx
-        : placement.style.shadowBlurPx;
+      ctx.shadowBlur =
+        (placement.strongShadow
+          ? placement.style.fallbackShadowBlurPx
+          : placement.style.shadowBlurPx) * shadowScale;
       ctx.shadowOffsetX = 0;
-      ctx.shadowOffsetY = 2;
+      ctx.shadowOffsetY = shadowOffsetYPx;
       ctx.fillStyle = placement.style.color;
       if (placement.strongShadow) {
         // Fallback stronger soft shadow over bright sunlit sand/sky — still plain floating letters, never a card.
@@ -583,6 +619,10 @@ export function createFloatingWordSprite(placement: WorldMessagePlacement): THRE
 
       texture = new THREE.CanvasTexture(canvas);
       texture.colorSpace = THREE.SRGBColorSpace;
+      texture.generateMipmaps = true;
+      texture.minFilter = THREE.LinearMipmapLinearFilter;
+      texture.magFilter = THREE.LinearFilter;
+      texture.anisotropy = minAnisotropy;
       texture.needsUpdate = true;
     }
   }
@@ -610,6 +650,8 @@ export function createFloatingWordSprite(placement: WorldMessagePlacement): THRE
     messageThing: placement.thing,
     messageKind: placement.kind,
     messageText: placement.text,
+    fontFamily: MESSAGE_FONT_FAMILY,
+    canvasHeightPx,
     fixedToScreen: false,
     hasPanel: false,
     sound: 'none',
@@ -618,7 +660,19 @@ export function createFloatingWordSprite(placement: WorldMessagePlacement): THRE
   return sprite;
 }
 
-export { isToolWithWalker };
+export {
+  isToolWithWalker,
+  MESSAGE_FONT_FAMILY,
+  MESSAGE_FONT_LICENSE,
+  MESSAGE_FONT_PACKAGE,
+  MESSAGE_FONT_STYLE,
+  MESSAGE_FONT_URL,
+  MESSAGE_FONT_WEIGHT,
+  ensureMessageFontLoaded,
+  getLoadedMessageFontFaces,
+  isMessageFontLoadedInBrowser,
+  type LoadedFontFaceSummary,
+};
 
 export {
   DEFAULT_HANDS_SEED,
