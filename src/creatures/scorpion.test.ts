@@ -4,6 +4,7 @@ import showcaseConfig from '../../config/showcase.json';
 import {
   GALLERY_FLOOR_Y,
   SCORPION_FIGHT_FLOOR_POS,
+  SCORPION_MOTION_STATES,
   SCORPION_REST_FLOOR_POS,
   ScorpionRig,
   WALKER_BODY_RADIUS_M,
@@ -101,41 +102,140 @@ function runFullActionSequence(seed: number): {
   };
 }
 
-describe('grey stand-in giant scorpion rig (Phase 2, step 5)', () => {
-  it('flags root and every mesh with userData.standin = true and builds all articulated parts', () => {
+describe('Phase 3 hero giant scorpion rig & procedural chitin PBR surface', () => {
+  it('has ZERO stand-ins (userData.isStandIn === false, unit === scorpion) and builds all anatomical hero parts', () => {
     const rig = new ScorpionRig(showcaseConfig.seed);
-    expect(rig.root.userData.standin).toBe(true);
+    expect(rig.root.userData.isStandIn).toBe(false);
+    expect(rig.root.userData.standin).toBe(false);
+    expect(rig.root.userData.unit).toBe('scorpion');
 
     const meshNames: string[] = [];
+    const groupNames: string[] = [];
     rig.root.traverse((obj) => {
-      if ((obj as THREE.Mesh).isMesh) {
-        expect(obj.userData.standin).toBe(true);
+      expect(obj.userData.isStandIn).toBe(false);
+      expect(obj.userData.standin).toBe(false);
+      expect(obj.userData.unit).toBe('scorpion');
+      if (obj instanceof THREE.Mesh) {
         meshNames.push(obj.name);
+        // Zero emissive / glow on any material
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (const m of mats) {
+          if (m instanceof THREE.MeshStandardMaterial) {
+            expect(m.emissive.getHex()).toBe(0x000000);
+            expect(m.emissiveIntensity).toBe(0);
+          }
+        }
+      } else {
+        groupNames.push(obj.name);
       }
     });
 
-    expect(meshNames).toContain('scorpion_prosoma');
-    expect(meshNames).toContain('scorpion_mesosoma_0');
-    expect(meshNames).toContain('scorpion_mesosoma_3');
-    expect(meshNames).toContain('scorpion_tail_mesh_0');
-    expect(meshNames).toContain('scorpion_tail_mesh_5');
-    expect(meshNames).toContain('scorpion_stinger');
-    expect(meshNames).toContain('scorpion_claw_palm_mesh_L');
-    expect(meshNames).toContain('scorpion_claw_palm_mesh_R');
+    // Core hero body & sensory parts
+    expect(meshNames).toContain('scorpion_carapace');
+    expect(meshNames).toContain('scorpion_eyes');
+    expect(meshNames).toContain('scorpion_chelicera_jaw_L');
+    expect(meshNames).toContain('scorpion_chelicera_jaw_R');
+
+    // 5 articulated metasoma tail segments + bulbous telson & curved stinger
+    for (let i = 0; i < 5; i++) {
+      expect(groupNames).toContain(`scorpion_tail_seg_${i}`);
+      expect(meshNames).toContain(`scorpion_tail_mesh_${i}`);
+    }
+    expect(groupNames).toContain('scorpion_telson');
+    expect(meshNames).toContain('scorpion_telson_mesh');
+    expect(groupNames).toContain('scorpion_stinger_tip');
+
+    // 2 heavy articulated pedipalps (upper arm, forearm, palm + fixed finger, movable finger)
+    for (const side of ['L', 'R']) {
+      expect(meshNames).toContain(`scorpion_claw_upper_mesh_${side}`);
+      expect(meshNames).toContain(`scorpion_claw_forearm_mesh_${side}`);
+      expect(meshNames).toContain(`scorpion_claw_palm_mesh_${side}`);
+      expect(meshNames).toContain(`scorpion_claw_movable_mesh_${side}`);
+    }
 
     // All 8 articulated legs (L0..L3, R0..R3)
     for (const side of ['L', 'R']) {
       for (let i = 0; i < 4; i++) {
+        expect(groupNames).toContain(`scorpion_leg_${side}${i}_coxa`);
+        expect(groupNames).toContain(`scorpion_leg_${side}${i}_femur`);
+        expect(groupNames).toContain(`scorpion_leg_${side}${i}_tibia`);
         expect(meshNames).toContain(`scorpion_leg_${side}${i}_femur_mesh`);
         expect(meshNames).toContain(`scorpion_leg_${side}${i}_tibia_mesh`);
       }
     }
+
+    // Procedural PBR chitin texture maps present on carapace & dorsal materials
+    expect(rig.materials.albedoMap).toBeDefined();
+    expect(rig.materials.normalMap).toBeDefined();
+    expect(rig.materials.roughnessMap).toBeDefined();
+    expect(rig.materials.carapace.map).toBe(rig.materials.albedoMap);
+    expect(rig.materials.carapace.normalMap).toBe(rig.materials.normalMap);
+    expect(rig.materials.carapace.roughnessMap).toBe(rig.materials.roughnessMap);
 
     // Rests in dark end bay on gallery floor y = -3.5
     const startState = rig.getStateSummary();
     expect(startState.position[0]).toBeCloseTo(SCORPION_REST_FLOOR_POS[0], 4);
     expect(startState.position[1]).toBeCloseTo(GALLERY_FLOOR_Y, 4);
     expect(startState.position[2]).toBeCloseTo(SCORPION_REST_FLOOR_POS[2], 4);
+
+    rig.dispose();
+  });
+
+  it('meets Phase 3 performance budgets (tris <= 25,000, draw calls <= 35, textures <= 4 MB) and ~2.5-3.5 m body dimensions', () => {
+    const rig = new ScorpionRig(showcaseConfig.seed);
+    const stats = rig.getBudgetStats();
+
+    expect(stats.standInMeshCount).toBe(0);
+    expect(stats.totalMeshCount).toBeGreaterThan(0);
+    expect(stats.triangles).toBeGreaterThan(2000);
+    expect(stats.triangles).toBeLessThanOrEqual(25000);
+    expect(stats.drawCalls).toBeLessThanOrEqual(35);
+    expect(stats.textureMemoryMB).toBeLessThanOrEqual(4.0);
+
+    // Measure local carapace + chelicerae + folded body length (~2.5-3.5 m)
+    const carapaceMesh = rig.bodyGroup.getObjectByName('scorpion_carapace') as THREE.Mesh;
+    expect(carapaceMesh).toBeDefined();
+    carapaceMesh.geometry.computeBoundingBox();
+    const cBox = carapaceMesh.geometry.boundingBox!;
+    const carapaceLengthM = cBox.max.z - cBox.min.z;
+    expect(carapaceLengthM).toBeGreaterThanOrEqual(2.3);
+    expect(carapaceLengthM).toBeLessThanOrEqual(3.2);
+
+    // Full body bounding length (carapace + chelicerae + tail base in rest pose)
+    const fullBox = new THREE.Box3().setFromObject(rig.bodyGroup);
+    const size = new THREE.Vector3();
+    fullBox.getSize(size);
+    const horizontalSpanM = Math.max(size.x, size.z);
+    expect(horizontalSpanM).toBeGreaterThanOrEqual(2.5);
+    expect(horizontalSpanM).toBeLessThanOrEqual(5.5);
+
+    rig.dispose();
+  });
+
+  it('supports all deterministic motion states and subtle idle breathing/tail sway while resting', () => {
+    const rig = new ScorpionRig(showcaseConfig.seed);
+
+    // Subtle idle breathing & tail sway during rest in the dark end bay
+    rig.setMotionState('resting');
+    const restFrames: ScorpionTickTelemetry[] = [];
+    for (let i = 0; i < 90; i++) {
+      restFrames.push(rig.step());
+    }
+    const minY = Math.min(...restFrames.map((f) => f.bodyWorld[1]));
+    const maxY = Math.max(...restFrames.map((f) => f.bodyWorld[1]));
+    const minStingerX = Math.min(...restFrames.map((f) => f.stingerWorld[0]));
+    const maxStingerX = Math.max(...restFrames.map((f) => f.stingerWorld[0]));
+    expect(maxY - minY).toBeGreaterThan(0.002);
+    expect(maxStingerX - minStingerX).toBeGreaterThan(0.01);
+
+    // Every named motion state transitions cleanly and steps without error
+    for (const state of SCORPION_MOTION_STATES) {
+      rig.setMotionState(state);
+      expect(rig.getMotionState()).toBe(state);
+      const t = rig.step();
+      expect(t.motionState).toBe(state);
+      expect(t.floorPenetrationM).toBeLessThanOrEqual(0.005);
+    }
 
     rig.dispose();
   });
@@ -178,12 +278,6 @@ describe('grey stand-in giant scorpion rig (Phase 2, step 5)', () => {
     );
     expect(strikeDiff).toBeGreaterThan(0.15);
 
-    // Per-tick deterministic creature checks (kit/03-METHOD.md):
-    // 1. Stance-phase foot world XZ drift <= 0.005 m per tick (and <= 0.001 m)
-    // 2. Leg IK error <= 0.01 m (and <= 0.001 m)
-    // 3. No joint past its limit
-    // 4. No part penetrates gallery floor y = -3.5
-    // 5. Never enters walker's space at [0, -3.5, -96.0]
     let maxStanceSlideM = 0;
     let maxIkErrorM = 0;
     let maxJointPastLimitDeg = 0;
@@ -223,7 +317,6 @@ describe('grey stand-in giant scorpion rig (Phase 2, step 5)', () => {
     expect(maxFloorPenetrationM).toBeLessThanOrEqual(
       showcaseConfig.method.creatureChecks.throughFloorOrBodyMaxMm / 1000,
     );
-    // Body center never enters walker's space (walker body radius + scorpion front extent)
     expect(minDistToWalkerM).toBeGreaterThan(WALKER_BODY_RADIUS_M + 1.5);
     expect(WALKER_FIGHT_POS[1]).toBe(GALLERY_FLOOR_Y);
   });
