@@ -1,0 +1,83 @@
+emulator | the hands' early test in the headset emulator: kit/03-METHOD.md, The hands and the tools, Verification test (Phase 2, on stand-ins). The emulator is iwer 2.9.2, profile metaQuest3, in a headless Chromium on software drawing, the page 320x180.
+emulator | the emulator is not a headset: no line of this record is a number from a headset. Every thing and both hands are stand-ins.
+emulator | session | enter | the page's own button | check pass | presenting true, 2 eye views, tick 0
+emulator | brush | reach | controller, squeeze | check pass | right hand at the belt, x 25.556 y -0.300 z 55.011, 0.700 m from the head (an arm here is 1 m at most); the walker stands 0.000 m off
+emulator | brush | grab | controller, squeeze | check pass | main hand grab at tick 4: pickup (Picked up brush); the brush is now main_hand
+emulator | brush | use | controller, trigger | main hand use at tick 5: none (Nothing within reach); its uses are at the door seal and the treasury wall: the seal is brushed clear below, at the door
+emulator | brush | reach | controller, squeeze | check pass | right hand at the floor beside the walker, x 25.106 y -0.700 z 55.011, 0.541 m from the head (an arm here is 1 m at most); the walker stands 0.450 m off
+emulator | brush | put-down | controller, squeeze | check pass | main hand release at tick 9: drop (Dropped brush); the brush is now ground at x 25.156 y -1.120 z 55.016
+emulator | brush | reach | controller, squeeze | check pass | right hand at the brush on the floor, x 25.156 y -1.090 z 55.016, 0.798 m from the head (an arm here is 1 m at most); the walker stands 0.401 m off
+emulator | brush | grab | controller, squeeze | check pass | main hand grab at tick 12: pickup (Picked up brush); the brush is now main_hand
+emulator | brush | reach | controller, squeeze | check pass | right hand at the belt, x 25.556 y -0.300 z 55.011, 0.700 m from the head (an arm here is 1 m at most); the walker stands 0.000 m off
+emulator | brush | put-down | controller, squeeze | check pass | main hand release at tick 15: holster (brush rides on the walker); the brush is now rides_at at x 25.556 y -0.300 z 55.011
+emulator | prybar | reach | controller, squeeze | check pass | right hand at the pry bar in the open crate, x 22.225 y -0.850 z 54.381, 0.673 m from the head (an arm here is 1 m at most); the walker stands 0.500 m off
+emulator | prybar | grab | controller, squeeze | check pass | main hand grab at tick 219: pickup (Picked up prybar); the prybar is now main_hand
+emulator | prybar | use | controller, trigger | main hand use at tick 220: none (Nothing within reach); MISSING: the live code has no use of the pry bar by a hand or a key (crates, the trap stone, the gears and the scorpion are steps of the walk's script only)
+emulator | prybar | reach | controller, squeeze | check pass | right hand at the floor beside the walker, x 22.474 y -0.700 z 53.756, 0.541 m from the head (an arm here is 1 m at most); the walker stands 0.450 m off
+emulator | prybar | put-down | controller, squeeze | check pass | main hand release at tick 224: drop (Dropped prybar); the prybar is now ground at x 22.523 y -1.120 z 53.761
+emulator | prybar | reach | controller, squeeze | check pass | right hand at the pry bar on the floor, x 22.523 y -1.090 z 53.761, 0.811 m from the head (an arm here is 1 m at most); the walker stands 0.425 m off
+emulator | prybar | grab | controller, squeeze | check pass | main hand grab at tick 227: pickup (Picked up prybar); the prybar is now main_hand
+emulator | prybar | reach | controller, squeeze | check pass | right hand at the place where it rides (the belt loop), x 22.673 y -0.300 z 54.159, 0.700 m from the head (an arm here is 1 m at most); the walker stands 0.000 m off
+emulator | prybar | put-down | controller, squeeze | check pass | main hand release at tick 230: holster (prybar rides on the walker); the prybar is now rides_at at x 22.673 y -0.300 z 54.159
+emulator | disc | reach | controller, squeeze | check pass | right hand at the sun disc in the open crate, x 22.400 y -0.850 z 54.610, 0.693 m from the head (an arm here is 1 m at most); the walker stands 0.527 m off
+emulator | disc | grab | controller, squeeze | check pass | main hand grab at tick 233: pickup (Picked up disc); the disc is now main_hand
+emulator | disc | use | controller | its use is at the door seal: below, at the door. MISSING: `hands` gives it to both hands; the live code holds it in one
+emulator | disc | reach | controller, squeeze | check pass | right hand at the floor beside the walker, x 22.288 y -0.700 z 53.926, 0.541 m from the head (an arm here is 1 m at most); the walker stands 0.450 m off
+emulator | disc | put-down | controller, squeeze | check pass | main hand release at tick 236: drop (Dropped disc); the disc is now ground at x 22.338 y -1.120 z 53.931
+emulator | disc | reach | controller, squeeze | check pass | right hand at the sun disc on the floor, x 22.338 y -1.090 z 53.931, 0.800 m from the head (an arm here is 1 m at most); the walker stands 0.405 m off
+emulator | disc | grab | controller, squeeze | check pass | main hand grab at tick 239: pickup (Picked up disc); the disc is now main_hand
+emulator | disc | reach | controller, squeeze | check pass | right hand at the place where it rides (the satchel), x 22.673 y -0.300 z 54.159, 0.700 m from the head (an arm here is 1 m at most); the walker stands 0.000 m off
+emulator | disc | put-down | controller, squeeze | check pass | main hand release at tick 242: holster (disc rides on the walker); the disc is now rides_at at x 22.673 y -0.300 z 54.159
+emulator | torch | reach | controller, squeeze | check pass | left hand at the torch in the open crate, x 22.050 y -0.850 z 54.150, 0.708 m from the head (an arm here is 1 m at most); the walker stands 0.547 m off
+emulator | torch | grab | controller, squeeze | check pass | other hand grab at tick 320: pickup (Picked up torch); the torch is now other_hand
+emulator | torch | reach | controller, squeeze | check pass | left hand at the floor beside the walker, x 22.741 y -0.700 z 54.306, 0.541 m from the head (an arm here is 1 m at most); the walker stands 0.450 m off
+emulator | torch | put-down | controller, squeeze | check pass | other hand release at tick 323: drop (Dropped torch); the torch is now ground at x 22.789 y -1.120 z 54.319
+emulator | torch | reach | controller, squeeze | check pass | left hand at the torch on the floor, x 22.789 y -1.090 z 54.319, 0.843 m from the head (an arm here is 1 m at most); the walker stands 0.485 m off
+emulator | torch | grab | controller, squeeze | check pass | other hand grab at tick 326: pickup (Picked up torch); the torch is now other_hand
+emulator | torch | use | controller, trigger | check pass | walked 140 ticks to the map table, the torch held over the lamp; other hand use at tick 468: light_torch (Lit torch at camp oil lamp); the torch is lit: true
+emulator | torch | hold | tracked hand, pinch | check pass | the emulator changed from controllers to tracked hands with the left hand kept shut: the torch is other_hand
+emulator | prybar | reach | tracked hand, pinch | check pass | right hand at the place where it rides, x 24.898 y -0.300 z 52.993, 0.700 m from the head (an arm here is 1 m at most); the walker stands 0.000 m off
+emulator | prybar | grab | tracked hand, pinch | check pass | main hand grab at tick 473: pickup (Picked up prybar); the prybar is now main_hand
+emulator | prybar | reach | tracked hand, pinch | check pass | right hand at the floor beside the walker, x 24.448 y -0.700 z 52.993, 0.541 m from the head (an arm here is 1 m at most); the walker stands 0.450 m off
+emulator | prybar | put-down | tracked hand, pinch | check pass | main hand release at tick 476: drop (Dropped prybar); the prybar is now ground at x 24.572 y -1.120 z 52.966
+emulator | prybar | reach | tracked hand, pinch | check pass | right hand at the pry bar on the floor, x 24.572 y -1.090 z 52.966, 0.764 m from the head (an arm here is 1 m at most); the walker stands 0.327 m off
+emulator | prybar | grab | tracked hand, pinch | check pass | main hand grab at tick 479: pickup (Picked up prybar); the prybar is now main_hand
+emulator | torch | reach | tracked hand, pinch | check pass | left hand at the floor beside the walker, x 24.862 y -0.700 z 53.441, 0.541 m from the head (an arm here is 1 m at most); the walker stands 0.450 m off
+emulator | torch | put-down | tracked hand, pinch | check pass | other hand release at tick 482: drop (Dropped torch); the torch is now ground at x 24.968 y -1.120 z 53.511
+emulator | torch | put-down | tracked hand, pinch | check pass | on the floor the torch stays lit: true
+emulator | disc | reach | tracked hand, pinch | check pass | left hand at the place where it rides, x 24.898 y -0.300 z 52.993, 0.700 m from the head (an arm here is 1 m at most); the walker stands 0.000 m off
+emulator | disc | grab | tracked hand, pinch | check pass | other hand grab at tick 485: pickup (Picked up disc); the disc is now other_hand
+emulator | disc | reach | tracked hand, pinch | check pass | left hand at the floor beside the walker, x 25.348 y -0.700 z 52.993, 0.541 m from the head (an arm here is 1 m at most); the walker stands 0.450 m off
+emulator | disc | put-down | tracked hand, pinch | check pass | other hand release at tick 488: drop (Dropped disc); the disc is now ground at x 25.454 y -1.120 z 53.063
+emulator | brush | reach | tracked hand, pinch | check pass | left hand at the belt, x 24.898 y -0.300 z 52.993, 0.700 m from the head (an arm here is 1 m at most); the walker stands 0.000 m off
+emulator | brush | grab | tracked hand, pinch | check pass | other hand grab at tick 491: pickup (Picked up brush); the brush is now other_hand
+emulator | brush | reach | tracked hand, pinch | check pass | left hand at the floor beside the walker, 0.3 m ahead of the sun disc, x 25.348 y -0.700 z 53.293, 0.618 m from the head (an arm here is 1 m at most); the walker stands 0.541 m off
+emulator | brush | put-down | tracked hand, pinch | check pass | other hand release at tick 494: drop (Dropped brush); the brush is now ground at x 25.454 y -1.120 z 53.363
+emulator | brush | reach | tracked hand, pinch | check pass | left hand at the brush on the floor, x 25.454 y -1.090 z 53.363, 0.960 m from the head (an arm here is 1 m at most); the walker stands 0.668 m off
+emulator | brush | grab | tracked hand, pinch | check pass | other hand grab at tick 509: pickup (Picked up brush); the brush is now other_hand
+emulator | brush | reach | tracked hand, pinch | check pass | left hand at the belt, x 24.898 y -0.300 z 52.993, 0.700 m from the head (an arm here is 1 m at most); the walker stands 0.000 m off
+emulator | brush | put-down | tracked hand, pinch | check pass | other hand release at tick 512: holster (brush rides on the walker); the brush is now rides_at at x 24.898 y -0.300 z 52.993
+emulator | disc | reach | tracked hand, pinch | check pass | left hand at the sun disc on the floor, x 25.454 y -1.090 z 53.063, 0.889 m from the head (an arm here is 1 m at most); the walker stands 0.560 m off
+emulator | disc | grab | tracked hand, pinch | check pass | other hand grab at tick 522: pickup (Picked up disc); the disc is now other_hand
+emulator | disc | reach | tracked hand, pinch | check pass | left hand at the place where it rides (the satchel), x 24.898 y -0.300 z 52.993, 0.700 m from the head (an arm here is 1 m at most); the walker stands 0.000 m off
+emulator | disc | put-down | tracked hand, pinch | check pass | other hand release at tick 525: holster (disc rides on the walker); the disc is now rides_at at x 24.898 y -0.300 z 52.993
+emulator | prybar | reach | tracked hand, pinch | check pass | right hand at the place where it rides (the belt loop), x 24.898 y -0.300 z 52.993, 0.700 m from the head (an arm here is 1 m at most); the walker stands 0.000 m off
+emulator | prybar | put-down | tracked hand, pinch | check pass | main hand release at tick 528: holster (prybar rides on the walker); the prybar is now rides_at at x 24.898 y -0.300 z 52.993
+emulator | torch | reach | tracked hand, pinch | check pass | left hand at the torch on the floor, x 24.968 y -1.090 z 53.511, 0.866 m from the head (an arm here is 1 m at most); the walker stands 0.523 m off
+emulator | torch | grab | tracked hand, pinch | check pass | other hand grab at tick 531: pickup (Picked up torch); the torch is now other_hand
+emulator | walk | to the door seal | controller, left stick | check pass | 1556 ticks, run by the left stick with its click held, round the camp's solids and then along the layout's path points, the torch in the left hand; walker at x 0.248 y -0.229 z 1.337, area 2
+emulator | brush | use | tracked hand, pinch | check pass | the empty right hand shut at the socket ring; main hand grab at tick 2091: door_open (Sun disc turned in door seal); the seal is brushed clear: true, the brush rides_at
+emulator | disc | use | tracked hand, pinch | check pass | the same press: main hand grab at tick 2091: door_open (Sun disc turned in door seal); disc fitted true, turned true; the disc is rides_at. MISSING: one press does both in the live code, and no hand carries the disc to the socket or turns it
+emulator | torch | reach | tracked hand, pinch | check pass | left hand at the iron holder at the door seal (src/hands/tools.ts, holder_door_seal), x 0.850 y 0.850 z 1.100, 0.830 m from the head (an arm here is 1 m at most); the walker stands 0.646 m off
+emulator | torch | put-down | tracked hand, pinch | check pass | other hand release at tick 2106: place_in_holder (Set torch in holder_door_seal); the torch is now door_seal_holder at x 0.850 y 0.850 z 1.100
+emulator | torch | put-down | tracked hand, pinch | check pass | the torch stands in holder_door_seal, lit: true
+emulator | torch | reach | tracked hand, pinch | check pass | left hand at the iron holder at the door seal, x 0.850 y 0.850 z 1.100, 0.830 m from the head (an arm here is 1 m at most); the walker stands 0.646 m off
+emulator | torch | grab | tracked hand, pinch | check pass | other hand grab at tick 2120: pickup (Picked up torch); the torch is now other_hand
+emulator | key | reach, grab, use, put-down | none | MISSING: not reached in this run. The key lies on the pedestal of the key room (area 6), behind the rooms of the way in; this run ends at the door seal
+emulator | mask | reach, grab, use, put-down | none | MISSING: not reached in this run. The mask lies in the sarcophagus (area 8); this run ends at the door seal
+emulator | all | walking with tracked hands | MISSING: a tracked hand has no stick, so with tracked hands the walker moves only by the wearer's own steps across his floor; every walk of this run is by a controller's stick
+emulator | all | nothing passes through the hand, the thing or the world | MISSING: not measured. The live code has no shape for a hand or a held thing, so nothing stops a hand at a solid
+emulator | all | the riding places | MISSING: the pry bar, the sun disc and the brush ride at one point over the walker's floor in the live code, so a hand there takes the first of them and cannot choose
+emulator | end of the run: tick 2120, 713 stepped session frames, 2.973 ticks to a frame on average and never more than 4; every grab, use and let-go above is one tick of the session, named by its tick
+emulator | 713 session inputs, sha256 c7ca784b06a3e71e6f8df3e57293e6fcc507d031e1ce777ed79faa5bd737d439; end state sha256 ace6a9aefaa0e65d020c276798b4c1d719c00e10f9d12bf87f34724d2462da68
+emulator | result: every check passed; 70 of 70 checks passed; the lines marked MISSING are not passed
