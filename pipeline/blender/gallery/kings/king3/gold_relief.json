@@ -13,20 +13,6 @@
   "planes_mean": 0.5194,
   "fine_mean": 0.2767
  },
- "maps_r16.png": {
-  "viewer_left": {
-   "mean_luminance": 0.3291,
-   "planes": 0.6126,
-   "fine": 0.3453
-  },
-  "viewer_right": {
-   "mean_luminance": 0.3746,
-   "planes": 0.475,
-   "fine": 0.3466
-  },
-  "planes_mean": 0.5438,
-  "fine_mean": 0.3459
- },
  "maps_r17.png": {
   "viewer_left": {
    "mean_luminance": 0.2964,
@@ -54,5 +40,19 @@
   },
   "planes_mean": 0.6046,
   "fine_mean": 0.3801
+ },
+ "maps_r19.png": {
+  "viewer_left": {
+   "mean_luminance": 0.2702,
+   "planes": 0.6729,
+   "fine": 0.3738
+  },
+  "viewer_right": {
+   "mean_luminance": 0.4247,
+   "planes": 0.4883,
+   "fine": 0.3048
+  },
+  "planes_mean": 0.5806,
+  "fine_mean": 0.3393
  }
 }

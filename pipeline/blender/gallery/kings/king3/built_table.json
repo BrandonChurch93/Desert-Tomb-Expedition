@@ -10,7 +10,7 @@
  "helmet_flap_bottom_y": 0.7325,
  "eyes_y": 0.7994,
  "chin_y": 0.7235,
- "collar_top_y(centre)": 0.6764,
+ "collar_top_y(centre)": 0.6763,
  "collar_bottom_y(centre, first teal)": 0.6701,
  "robe_neckline_top_y(straps)": 0.6933,
  "hem_bottom_y": 0.0764,
@@ -52,7 +52,7 @@
  "fist_w(viewer_left)": 0.0934,
  "fist_centre_x_off(viewer_left)": -0.0449,
  "finger_thick(viewer_left, middle finger's second segment)": 0.0305,
- "mace_head_w": 0.0656,
+ "mace_head_w": 0.0647,
  "mace_head_top_y(with_knob)": 0.7624,
  "mace_head_centre_x_off": -0.0944,
  "mace_lower_end_y(by eye)": 0.4636,
@@ -574,24 +574,24 @@
  },
  "_eyes_brought_forward": [
   {
-   "ball_front_behind_lids_before_H": 0.0087,
-   "brought_forward_H": 0.0053,
+   "ball_front_behind_lids_before_H": 0.0049,
+   "brought_forward_H": 0.0015,
    "after_H": 0.0034,
    "centre_model(x his left, y up, z front)_m": [
     0.0794,
     2.7978,
-    0.3073
+    0.2938
    ],
    "radius_m": 0.0378
   },
   {
-   "ball_front_behind_lids_before_H": 0.0087,
-   "brought_forward_H": 0.0053,
+   "ball_front_behind_lids_before_H": 0.0049,
+   "brought_forward_H": 0.0015,
    "after_H": 0.0034,
    "centre_model(x his left, y up, z front)_m": [
     -0.0794,
     2.7978,
-    0.3073
+    0.2938
    ],
    "radius_m": 0.0378
   }

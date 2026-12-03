@@ -1,5 +1,19 @@
 {
   "sheet": {
+    "0.65": {
+      "outer(left, right)": [
+        0.1578,
+        0.16
+      ],
+      "robe_edge(left, right)": [
+        0.0623,
+        0.0783
+      ],
+      "gold_between(left, right)": [
+        0.0955,
+        0.0817
+      ]
+    },
     "0.64": {
       "outer(left, right)": [
         0.1608,
@@ -70,6 +84,20 @@
         0.1474
       ]
     },
+    "0.55": {
+      "outer(left, right)": [
+        0.1807,
+        0.1837
+      ],
+      "robe_edge(left, right)": [
+        0.0905,
+        0.047
+      ],
+      "gold_between(left, right)": [
+        0.0901,
+        0.1367
+      ]
+    },
     "0.54": {
       "outer(left, right)": [
         0.1822,
@@ -99,107 +127,21 @@
       ]
     }
   },
-  "maps_r17.png": {
-    "0.64": {
+  "maps_r18.png": {
+    "0.65": {
       "outer(left, right)": [
-        0.1556,
-        0.1633
+        0.1541,
+        0.1618
       ],
       "robe_edge(left, right)": [
-        0.0823,
-        0.093
+        0.0339,
+        0.0779
       ],
       "gold_between(left, right)": [
-        0.0733,
-        0.0703
-      ]
-    },
-    "0.62": {
-      "outer(left, right)": [
-        0.1587,
-        0.1656
-      ],
-      "robe_edge(left, right)": [
-        0.0838,
-        0.0885
-      ],
-      "gold_between(left, right)": [
-        0.0748,
-        0.0771
-      ]
-    },
-    "0.60": {
-      "outer(left, right)": [
-        0.1617,
-        0.1686
-      ],
-      "robe_edge(left, right)": [
-        0.0816,
-        0.0847
-      ],
-      "gold_between(left, right)": [
-        0.0801,
+        0.1202,
         0.0839
       ]
     },
-    "0.58": {
-      "outer(left, right)": [
-        0.1685,
-        0.1754
-      ],
-      "robe_edge(left, right)": [
-        0.0695,
-        0.0726
-      ],
-      "gold_between(left, right)": [
-        0.099,
-        0.1028
-      ]
-    },
-    "0.56": {
-      "outer(left, right)": [
-        0.1738,
-        0.1822
-      ],
-      "robe_edge(left, right)": [
-        0.0785,
-        0.0613
-      ],
-      "gold_between(left, right)": [
-        0.0952,
-        0.1209
-      ]
-    },
-    "0.54": {
-      "outer(left, right)": [
-        0.1768,
-        0.186
-      ],
-      "robe_edge(left, right)": [
-        -0.0016,
-        0.0462
-      ],
-      "gold_between(left, right)": [
-        0.1784,
-        0.1398
-      ]
-    },
-    "0.52": {
-      "outer(left, right)": [
-        0.1791,
-        0.189
-      ],
-      "robe_edge(left, right)": [
-        0.006,
-        0.05
-      ],
-      "gold_between(left, right)": [
-        0.1731,
-        0.1391
-      ]
-    }
-  },
-  "maps_r18.png": {
     "0.64": {
       "outer(left, right)": [
         0.1564,
@@ -270,6 +212,20 @@
         0.1209
       ]
     },
+    "0.55": {
+      "outer(left, right)": [
+        0.1745,
+        0.1837
+      ],
+      "robe_edge(left, right)": [
+        0.0778,
+        0.0568
+      ],
+      "gold_between(left, right)": [
+        0.0967,
+        0.127
+      ]
+    },
     "0.54": {
       "outer(left, right)": [
         0.1768,
@@ -282,6 +238,134 @@
       "gold_between(left, right)": [
         0.1784,
         0.1406
+      ]
+    },
+    "0.52": {
+      "outer(left, right)": [
+        0.1791,
+        0.189
+      ],
+      "robe_edge(left, right)": [
+        0.006,
+        0.05
+      ],
+      "gold_between(left, right)": [
+        0.1731,
+        0.1391
+      ]
+    }
+  },
+  "maps_r19.png": {
+    "0.65": {
+      "outer(left, right)": [
+        0.1541,
+        0.1618
+      ],
+      "robe_edge(left, right)": [
+        0.0339,
+        0.0779
+      ],
+      "gold_between(left, right)": [
+        0.1202,
+        0.0839
+      ]
+    },
+    "0.64": {
+      "outer(left, right)": [
+        0.1564,
+        0.1641
+      ],
+      "robe_edge(left, right)": [
+        0.0823,
+        0.093
+      ],
+      "gold_between(left, right)": [
+        0.0741,
+        0.0711
+      ]
+    },
+    "0.62": {
+      "outer(left, right)": [
+        0.1587,
+        0.1664
+      ],
+      "robe_edge(left, right)": [
+        0.0831,
+        0.0885
+      ],
+      "gold_between(left, right)": [
+        0.0756,
+        0.0779
+      ]
+    },
+    "0.60": {
+      "outer(left, right)": [
+        0.1617,
+        0.1686
+      ],
+      "robe_edge(left, right)": [
+        0.0838,
+        0.0847
+      ],
+      "gold_between(left, right)": [
+        0.0779,
+        0.0839
+      ]
+    },
+    "0.58": {
+      "outer(left, right)": [
+        0.1685,
+        0.1762
+      ],
+      "robe_edge(left, right)": [
+        0.0853,
+        0.0477
+      ],
+      "gold_between(left, right)": [
+        0.0831,
+        0.1285
+      ]
+    },
+    "0.56": {
+      "outer(left, right)": [
+        0.1738,
+        0.1822
+      ],
+      "robe_edge(left, right)": [
+        0.0778,
+        0.0621
+      ],
+      "gold_between(left, right)": [
+        0.096,
+        0.1202
+      ]
+    },
+    "0.55": {
+      "outer(left, right)": [
+        0.1745,
+        0.1837
+      ],
+      "robe_edge(left, right)": [
+        0.0778,
+        0.0568
+      ],
+      "gold_between(left, right)": [
+        0.0967,
+        0.127
+      ]
+    },
+    "0.54": {
+      "outer(left, right)": [
+        0.1768,
+        0.186
+      ],
+      "robe_edge(left, right)": [
+        -0.0016,
+        0.0462
+      ],
+      "gold_between(left, right)": [
+        0.1784,
+        0.1398
       ]
     },
     "0.52": {

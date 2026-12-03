@@ -1,0 +1,97 @@
+{
+ "sheet_arm_at_row_0.60(picture: from the dark line beside the robe to the outer edge)": [
+  0.099,
+  0.17,
+  0.071
+ ],
+ "row_0.65": {
+  "runs(part, from, to)": [
+   [
+    "robe",
+    0.05,
+    0.0885
+   ],
+   [
+    "body",
+    0.0885,
+    0.092
+   ],
+   [
+    "spear",
+    0.092,
+    0.113
+   ],
+   [
+    "body",
+    0.113,
+    0.1605
+   ],
+   [
+    "none",
+    0.1605,
+    0.21
+   ]
+  ],
+  "outer_edge": 0.1605,
+  "arm_from": 0.113,
+  "arm_breadth": 0.0475,
+  "spear_shaft(from, to)": [
+   0.092,
+   0.113
+  ]
+ },
+ "row_0.60": {
+  "runs(part, from, to)": [
+   [
+    "robe",
+    0.05,
+    0.082
+   ],
+   [
+    "spear",
+    0.082,
+    0.099
+   ],
+   [
+    "body",
+    0.099,
+    0.169
+   ],
+   [
+    "none",
+    0.169,
+    0.21
+   ]
+  ],
+  "outer_edge": 0.169,
+  "arm_from": 0.099,
+  "arm_breadth": 0.07,
+  "spear_shaft(from, to)": [
+   0.082,
+   0.099
+  ]
+ },
+ "row_0.55": {
+  "runs(part, from, to)": [
+   [
+    "robe",
+    0.05,
+    0.0525
+   ],
+   [
+    "body",
+    0.0525,
+    0.1835
+   ],
+   [
+    "none",
+    0.1835,
+    0.21
+   ]
+  ],
+  "outer_edge": 0.1835,
+  "arm_from": 0.11,
+  "arm_breadth": 0.0735,
+  "spear_shaft(from, to)": null
+ }
+}

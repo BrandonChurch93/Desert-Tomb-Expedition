@@ -274,6 +274,80 @@ albedo, the mark on the cheek, the face's furrows, the eyes' rims and iris line,
 - Takes: the gold 3 of 4, the robe 3 of 4.
 - Not begun, as ruled (point 7): the second state, a lighter copy.
 
+## Round 19 (the lead's mail of Dec 3, 2026, 15:31 MST), in work
+
+- Merged: `origin/main` at `57c9359` as `45db25e` (the eighth landing, addendum 008), and once more before the world
+  still at `42ad271` (addendum 009); the world still stands on that. No
+  colour was changed for the hall, no call was made to the sound service.
+- The cobweb: `measure_cobweb.py` after the merge, from the camera of `gallery.king3.close` ([1.9, -1.85, -81.9]): no
+  cobweb sheet lies before any of the 416 points of his face or before the crown's top; the web at pillar left 3 now hangs
+  from y 0.6365 to 1.1, above the crown's top (0.632). The webs come from
+  `public/assets/gallery/architecture/cobweb.glb`, placed by `public/assets/gallery/architecture/placement.json`.
+- The face (point 1). The sheet's "breadth at the nose 0.131" is a reading that runs on over the cheek pieces (the sheet's
+  face meets them with no dark slot, and `measure_face.py` walks outward to the first dark gap); between the cheek pieces
+  the sheet's face is 0.0947 under the eyes, 0.1047 at the mouth, 0.0978 at the jowls (`face_check.json`).
+  `build_king3.py`: the lower face broader (`JAW_WIDEN` 0.10 -> 0.14), the face's sides farther out from the mouth up
+  (`FACE_WIDEN_EYES` 0.0045 -> 0.0060 H), the gap kept to the cheek pieces smaller (`FACE_GAP_LOW` 0.0085 -> 0.0040,
+  `FACE_GAP_EYES` 0.0035 -> 0.0020 H); the brow lighter (`BROW_FROWN` 0.65 -> 0.40, `BROW_DOWN` 0.5 -> 0.3, forward 0.6 ->
+  0.35); the mouth set by its own slot (`mouth-scale-horiz-incr`, `KING3_MOUTH_WIDE` 0.55 -> 0.25 with the jaw's widening; 1.0 and 0.70
+  were built and seen on the clay first; 0.70 read 0.0555 along the lips' slot, over the sheet's 0.0474) and its corners less drawn down (`MOUTH_DOWN` 0.30 -> 0.15). `finish_king3.py`: the face's furrows stand at
+  0.45 of their depth in the normal map (`FACE_FURROW`). Sheet / round 18 / after (`measure_face_mesh.py`,
+  `measure_face_front.py`): breadth under the eyes 0.0947 / 0.0915 / 0.0925; at the mouth 0.1047 / 0.0995 / 0.1025; at the jowls 0.0978 /
+  0.1005 / 0.1005; the mouth along the lips' slot (a new reading on the mesh) 0.0474 / unknown (round 18's blend is gone;
+  its 0.0325 was a level row's reading that ends early at the corners and is not sound) / 0.0495; the brow's shadow over
+  the eyes' row 0.0109 / 0.0217 / 0.0217, its luminance over the cheeks' 0.615 / 0.332 / 0.230 (`face_r19.png`): not
+  mended. By the face still the dark band is the slot under the helmet's level rim, over the brow, not the brow itself.
+  The picture's reading of the mouth on the face still (0.0183, 0.012 H off the middle line) is not sound.
+  Still apart, by the clay beside the sheet: the helmet's opening reads as a box with a level upper edge where the sheet's
+  cheek pieces are round and close on the face; the collar's top at the middle is 0.012 H low (0.6763 against 0.6883), so
+  that a neck 0.047 H high shows under the chin where the sheet's heavy jaw sits on the collar.
+- The mace's head (point 2). Measured before the build: the head's breadth, sheet 0.0657, round 18 0.0656; the mace
+  fist's height, sheet 0.0890, round 18 0.0879: head over fist 0.74 against 0.75. The size held; what read as a plain ball
+  was the ribs: broad and low (`rib_half` 0.17, `rib_h` 0.075), lost under the gold. Now narrow raised seams
+  (`rib_half` 0.08, `rib_h` 0.06), as the sheet's. After: breadth 0.0647, top with knob 0.7624 (sheet 0.0657, 0.7639), fist 0.0879 (0.0890): head over fist 0.74. By the
+  still with maps beside the sheet the seams read faintly; the sheet's are darker lines with red in them. The shaft from
+  upright: sheet 15.8, round 18 16.87, now 17.02 degrees (`measure_mace_shaft.py`).
+- The right arm (point 3). `measure_arm_rows.py` -> `arm_rows.json` (rays from the front on the mesh, each naming the
+  part it meets) and `measure_arm_profile.py` -> `arm_profile.json` (the same rows on the sheet and on the still with
+  maps, each pixel named turquoise, gold, dark or outside). At row 0.60 the sheet has: the spear's shaft's outer side at
+  0.094, a dark slot with a sliver of turquoise to about 0.100, the arm (its inner side in shadow to 0.115) to the outer
+  edge at 0.169: the arm itself 0.069 to 0.071. Ours, on the mesh: the shaft 0.082 to 0.099, the arm 0.099 to 0.169:
+  0.070. The 0.0839 of the earlier reading is the arm with the shaft, which lies against it and closes the slot. At row
+  0.65: the sheet's shaft's outer side at 0.104, its arm to 0.161 (about 0.056); ours the shaft to 0.113, the arm to
+  0.1605 (0.0475, the shaft before it). At row 0.55 the outer edge: sheet 0.184, ours 0.1835. So the arm itself is not
+  broader than the sheet's at these rows and was not slimmed. The spear's shaft stands 0.005 H (row 0.60) and 0.009 H
+  (row 0.65) farther out than the sheet's; its lean from upright is 11.43 degrees against the sheet's 9.18
+  (`BUILT_TABLE.md`). To set it by the sheet moves its butt 0.08 m (turned about the grip) to 0.12 m (turned about the
+  tip) along the stone, away from the point the architecture's builder laid the stone to: not done; it waits for the
+  lead's word.
+- The gold (point 4). Take 3 is laid off (`KING3_GEN_GOLD3` 0 by default; its roughness and occlusion changes go with
+  it); take 2's planes and dull patches stand as in round 17 (`KING3_GEN_GOLD2_DEPTH` 0.0095, `KING3_GEN_GOLD2_ROUGH`
+  0.22). The fourth take was not made. On the spear's blade, above its socket, the generated sheets are not laid at all
+  (`blade_m`, 21423 texels): the blade keeps the script's dents, scratches and fine grain. `measure_gold_relief.py`:
+  planes, sheet 0.519, round 17 0.548, round 18 0.605, after 0.581 (left 0.673, right 0.488); fine, sheet 0.277, round 17 0.278, round 18
+  0.380, after 0.339. It did not come back to round 17's numbers, though the gold's code and
+  values are round 17's (compared by `git diff 3c90bb8`); the patches lie on the upper arms, whose inner sides round 18
+  moved out (`ARM_INNER`): the likely cause, not proven.
+- The crown's rays (point 5). A ray's breadth at mid-length (0.75 to 0.80 R): sheet 0.0128 / 0.0126; round 18, clay
+  0.0136 / 0.0137, still with maps 0.0051 / 0.0057. The breadth held on the mesh; each ray was a rhombus in section,
+  0.0045 H thick, and under the gold only its ridge's light read, as a spike. Now 0.0020 H thick (`KING3_RAY_THICK`): a
+  flat blade with a low ridge. After: clay 0.0136 / 0.0137, still with maps 0.0057 / 0.0057 (by share 0.0108 / 0.0102): the rays' light still breaks into a narrow run under the
+  gold; not mended in the still with maps.
+- The left shoulder's outermost column (point 6). Two raises of the aim there were built and seen on the clay: +0.022 H
+  read 0.6251 (0.018 low) with a square corner on the shoulder; +0.034 H read 0.6296 (0.014 low) with a spike. Neither
+  is kept: the column lies on the outline's steep fall, where the clay's outer edge stands 0.005 H inside the sheet's
+  (0.1556 against 0.1608 at row 0.64). After: 0.6153 against 0.6432, as in round 18 (0.028 low). The mend is the shoulder's breadth at that row; it is not made.
+- Footing: `measure_plinth_gaps.py` on `main` `42ad271`: his right sole 0.0008 / 0.0030 / 0.0068 m over the stone (least, median,
+  most), his left 0.0008 / 0.0030 / 0.0030, the butt 0.0030; none inside. The lean is `KING3_LEAN_CONTACT`, unchanged
+  (`lean_contact.json` untouched; pillar left 3: one vertex 0.002 m inside, allowed 0.005; the plinth's top: none).
+- Checks: `npx vitest run src/world/gallery` 41 of 41 (6 files); `npx tsc --noEmit` clean; `npm run build` fresh before the
+  world still (`gallery.king3.close`, film tier, 2720x1530, on `main` `42ad271`). In it no web lies before his head, by
+  eye as by code. The face's gold there (`measure_world_face.py`): median 0.496 (round 17 0.610, round 18 0.595), under the
+  hall's light as merged; no colour and no light was changed by this branch. The fire layers were baked again on this
+  take (`bake_king3_light.py`).
+- Not begun: the second state, the lighter copy. Generator: gold 3 takes of 4 (take 2 in use, take 3 kept untouched and
+  logged, the fourth not made), robe 3 of 4.
+
 ## Credits (row for `CREDITS.md`)
 
 King 3 stands on the MPFB row that `CREDITS.md` already has (MPFB v2.0.18, bundled base mesh, targets and rigs, CC0 1.0 Universal).
