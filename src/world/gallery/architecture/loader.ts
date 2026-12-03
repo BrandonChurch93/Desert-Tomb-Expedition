@@ -28,8 +28,8 @@ export const ARCH_FIXED_LIGHT_DISTANCES: readonly [number, number] = [
   GALLERY_LIGHTING_CONFIG.torchLiveDistanceM,
   GALLERY_LIGHTING_CONFIG.torchLiveDistanceM,
 ];
-/** Bay 1's torch light now matches the staging torches' common strength (3.2), so its glint scale is 1.0. */
-export const ARCH_BAY1_GLINT_SCALE = 1.0;
+/** All fixed torches share the common live specular scale from config/look.json. */
+export const ARCH_BAY1_GLINT_SCALE = GALLERY_LIGHTING_CONFIG.torchLiveSpecularScale;
 
 export interface ArchPartDef {
   readonly glb: string;
@@ -68,10 +68,12 @@ export interface ArchLightLayer {
   readonly firePosition: readonly [number, number, number];
   readonly file: string;
   readonly range: number;
+  /** packed4_pow4: channel index (0..3 = r, g, b, a) holding this torch. */
+  readonly channel?: number;
 }
 
 export interface ArchLightFile {
-  readonly encoding: 'rgbm_pow4';
+  readonly encoding: 'rgbm_pow4' | 'packed4_pow4';
   readonly power: number;
   readonly premultiplyAlpha: boolean;
   readonly width: number;
@@ -146,6 +148,7 @@ export function applyArchLight(
     uGalleryIntensity: { value: 1.0 },
     uGalleryGain: uniforms.uArchGain,
     uGalleryGlow: uniforms.uArchGlow,
+    uGalleryGoldGlowScale: { value: GALLERY_LIGHTING_CONFIG.goldGlowScale },
     uGalleryEnv: uniforms.uArchEnv,
     uGalleryLocalCapture: { value: 0.0 },
     uGalleryTint: uniforms.uArchTint,
@@ -169,12 +172,27 @@ void main() {
 const SUM_FRAGMENT = `
 uniform sampler2D tLayer;
 uniform float uScale;
+uniform vec4 uChan;
+uniform vec3 uColor;
 varying vec2 vUv;
 void main() {
   vec4 t = texture2D( tLayer, vUv );
-  float a2 = t.a * t.a;
-  gl_FragColor = vec4( t.rgb * a2 * a2 * uScale, 1.0 );
+  if ( dot( uChan, uChan ) > 0.5 ) {
+    float c = dot( t, uChan );
+    float c2 = c * c;
+    gl_FragColor = vec4( uColor * ( c2 * c2 * uScale ), 1.0 );
+  } else {
+    float a2 = t.a * t.a;
+    gl_FragColor = vec4( t.rgb * a2 * a2 * uScale, 1.0 );
+  }
 }`;
+
+const PACKED_CHANNELS: readonly [number, number, number, number][] = [
+  [1, 0, 0, 0],
+  [0, 1, 0, 0],
+  [0, 0, 1, 0],
+  [0, 0, 0, 1],
+];
 
 export interface LoadedGalleryArchitecture {
   readonly group: THREE.Group;
@@ -263,13 +281,17 @@ export async function loadGalleryArchitecture(
   const layerMaterials: THREE.ShaderMaterial[] = [];
   const layerWanted: (Promise<void> | null)[] = layers.map(() => null);
   const layerHere: boolean[] = layers.map(() => false);
+  const sheetWanted = new Map<string, Promise<THREE.Texture>>();
+  const bakeLampColor = lightFile?.lightColor ?? [1.0, 0.6, 0.27];
   let onLayerHere: () => void = () => undefined;
 
   const fetchLayer = (i: number): Promise<void> => {
     const known = layerWanted[i];
     if (known) return known;
-    const p = loadTexture(texLoader, `${baseUrl}/lightmaps/${layers[i]!.file}`, THREE.NoColorSpace, false)
-      .then((tex) => {
+    const file = layers[i]!.file;
+    let sheet = sheetWanted.get(file);
+    if (!sheet) {
+      sheet = loadTexture(texLoader, `${baseUrl}/lightmaps/${file}`, THREE.NoColorSpace, false).then((tex) => {
         tex.premultiplyAlpha = false;
         tex.generateMipmaps = false;
         tex.minFilter = THREE.LinearFilter;
@@ -277,6 +299,12 @@ export async function loadGalleryArchitecture(
         tex.anisotropy = 1;
         tex.needsUpdate = true;
         disposables.push(tex);
+        return tex;
+      });
+      sheetWanted.set(file, sheet);
+    }
+    const p = sheet
+      .then((tex) => {
         layerMaterials[i]!.uniforms.tLayer!.value = tex;
         layerHere[i] = true;
         onLayerHere();
@@ -287,8 +315,15 @@ export async function loadGalleryArchitecture(
   };
 
   layers.forEach((layer) => {
+    const chan =
+      layer.channel === undefined ? [0, 0, 0, 0] : (PACKED_CHANNELS[layer.channel] ?? [0, 0, 0, 0]);
     const mat = new THREE.ShaderMaterial({
-      uniforms: { tLayer: { value: null }, uScale: { value: 0 } },
+      uniforms: {
+        tLayer: { value: null },
+        uScale: { value: 0 },
+        uChan: { value: new THREE.Vector4(chan[0], chan[1], chan[2], chan[3]) },
+        uColor: { value: new THREE.Vector3(bakeLampColor[0], bakeLampColor[1], bakeLampColor[2]) },
+      },
       vertexShader: SUM_VERTEX,
       fragmentShader: SUM_FRAGMENT,
       blending: THREE.AdditiveBlending,
@@ -309,7 +344,6 @@ export async function loadGalleryArchitecture(
   await Promise.all(layers.map((layer, i) => (startLit[layer.torchIndex] ? fetchLayer(i) : Promise.resolve())));
 
   // Divide out lightmaps.json's bake lamp colour and apply config/look.json's flame colour
-  const bakeLampColor = lightFile?.lightColor ?? [1.0, 0.6, 0.27];
   const unifiedUniforms = createGalleryLightUniforms({
     lightTex: sumTarget.texture,
     bakeLampColor,

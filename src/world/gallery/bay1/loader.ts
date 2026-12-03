@@ -8,14 +8,34 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
   applyGalleryFireLight,
+  computeBakeTint,
   createGalleryLightUniforms,
   GALLERY_LIGHTING_CONFIG,
   type GalleryEnvCapture,
 } from '../lighting';
+import { torchFlicker } from '../architecture/loader';
 import { createBay1TorchFlame, type Bay1FlameRig } from './flame';
 import type { LightmapMeta } from './rgbm';
 
 export const BAY1_BASE_URL = '/assets/gallery/bay1';
+export const KING1_MULTI_SHEETS_BASE_URL = '/assets/gallery/architecture/king1';
+
+const KING1_SUM_VERTEX = `
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  gl_Position = vec4( position.xy, 0.0, 1.0 );
+}`;
+
+const KING1_SUM_FRAGMENT = `
+uniform sampler2D tLayer;
+uniform float uScale;
+varying vec2 vUv;
+void main() {
+  vec4 t = texture2D( tLayer, vUv );
+  float a2 = t.a * t.a;
+  gl_FragColor = vec4( t.rgb * a2 * a2 * uScale, 1.0 );
+}`;
 
 /** Lamp colour used by bake_bay1_lightmap.py when lightColor is omitted from the lightmap JSON. */
 export const BAY1_BAKE_LAMP_COLOR: readonly [number, number, number] = [1.0, 0.5, 0.15];
@@ -51,6 +71,7 @@ export interface LoadedGalleryBay1 {
   readonly flame: Bay1FlameRig;
   readonly lightmapMeta: LightmapMeta;
   readonly setTorchLit: (lit: boolean, tick?: number) => void;
+  readonly setLitTorches: (litFlags: readonly boolean[], timeS?: number) => void;
   readonly dispose: () => void;
 }
 
@@ -103,12 +124,117 @@ export async function loadGalleryBay1(
   king1LmTex.magFilter = THREE.LinearFilter;
   king1LmTex.needsUpdate = true;
 
+  // Prefer architecture follow-up 3's 5-torch King 1 sheets (/assets/gallery/architecture/king1/sheets.json)
+  // so King 1 receives baked firelight from left 2, left 3, left 4, right 2, and right 3.
+  let multiSheets: Array<{ torchIndex: number; range: number; tex: THREE.Texture }> | null = null;
+  let multiLampColor: readonly [number, number, number] = [1.0, 0.6, 0.27];
+  try {
+    const sheetsRes = await fetch(`${KING1_MULTI_SHEETS_BASE_URL}/sheets.json`);
+    if (sheetsRes.ok) {
+      const sheetsDoc = (await sheetsRes.json()) as {
+        sheets: Array<{ file: string; torchIndex: number; range: number }>;
+      };
+      multiSheets = await Promise.all(
+        sheetsDoc.sheets.map(async (s) => {
+          const tex = await loadTexture(
+            texLoader,
+            `${KING1_MULTI_SHEETS_BASE_URL}/${s.file}`,
+            THREE.NoColorSpace,
+            false,
+          );
+          tex.premultiplyAlpha = false;
+          tex.generateMipmaps = false;
+          tex.minFilter = THREE.LinearFilter;
+          tex.magFilter = THREE.LinearFilter;
+          tex.needsUpdate = true;
+          return { torchIndex: s.torchIndex, range: s.range, tex };
+        }),
+      );
+    }
+  } catch {
+    multiSheets = null;
+  }
+
+  let sumTarget: THREE.WebGLRenderTarget | null = null;
+  let sumScene: THREE.Scene | null = null;
+  let sumCamera: THREE.OrthographicCamera | null = null;
+  let sumDirty = true;
+  const multiLayerMats: Array<{ torchIndex: number; range: number; mat: THREE.ShaderMaterial }> = [];
+
+  const extraDisposables: Array<{ dispose(): void }> = [];
+  if (multiSheets && multiSheets.length > 0) {
+    sumTarget = new THREE.WebGLRenderTarget(512, 512, {
+      type: THREE.HalfFloatType,
+      format: THREE.RGBAFormat,
+      minFilter: THREE.LinearFilter,
+      magFilter: THREE.LinearFilter,
+      depthBuffer: false,
+      stencilBuffer: false,
+    });
+    sumTarget.texture.colorSpace = THREE.NoColorSpace;
+    sumTarget.texture.flipY = false;
+    sumScene = new THREE.Scene();
+    sumCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const sumGeom = new THREE.PlaneGeometry(2, 2);
+    extraDisposables.push(sumTarget, sumGeom);
+    for (const s of multiSheets) {
+      extraDisposables.push(s.tex);
+      const lmat = new THREE.ShaderMaterial({
+        uniforms: { tLayer: { value: s.tex }, uScale: { value: 0 } },
+        vertexShader: KING1_SUM_VERTEX,
+        fragmentShader: KING1_SUM_FRAGMENT,
+        blending: THREE.AdditiveBlending,
+        depthTest: false,
+        depthWrite: false,
+        toneMapped: false,
+      });
+      const quad = new THREE.Mesh(sumGeom, lmat);
+      quad.frustumCulled = false;
+      lmat.visible = false;
+      sumScene.add(quad);
+      multiLayerMats.push({ torchIndex: s.torchIndex, range: s.range, mat: lmat });
+      extraDisposables.push(lmat);
+    }
+  }
+
+  const sumKing1Layers = (renderer: THREE.WebGLRenderer): void => {
+    if (!sumDirty || !sumTarget || !sumScene || !sumCamera) return;
+    sumDirty = false;
+    const prevTarget = renderer.getRenderTarget();
+    const prevXr = renderer.xr.enabled;
+    const prevShadow = renderer.shadowMap.autoUpdate;
+    const prevAutoClear = renderer.autoClear;
+    const prevClear = new THREE.Color();
+    renderer.getClearColor(prevClear);
+    const prevAlpha = renderer.getClearAlpha();
+    renderer.xr.enabled = false;
+    renderer.shadowMap.autoUpdate = false;
+    renderer.autoClear = true;
+    renderer.setRenderTarget(sumTarget);
+    renderer.setClearColor(0x000000, 1);
+    renderer.clear();
+    renderer.render(sumScene, sumCamera);
+    renderer.setRenderTarget(prevTarget);
+    renderer.setClearColor(prevClear, prevAlpha);
+    renderer.autoClear = prevAutoClear;
+    renderer.shadowMap.autoUpdate = prevShadow;
+    renderer.xr.enabled = prevXr;
+  };
+
+  const usingMultiSheets = Boolean(sumTarget);
   const king1LmUniforms = createGalleryLightUniforms({
-    lightTex: king1LmTex,
-    range: king1LightmapMeta.range,
+    lightTex: sumTarget ? sumTarget.texture : king1LmTex,
+    range: usingMultiSheets ? 1.0 : king1LightmapMeta.range,
     intensity: 1.0,
-    bakeLampColor: king1LightmapMeta.lightColor ?? BAY1_BAKE_LAMP_COLOR,
+    bakeLampColor: usingMultiSheets
+      ? multiLampColor
+      : (king1LightmapMeta.lightColor ?? BAY1_BAKE_LAMP_COLOR),
   });
+  if (usingMultiSheets) {
+    king1LmUniforms.uGalleryTint.value.copy(
+      computeBakeTint(GALLERY_LIGHTING_CONFIG.flameColorLinear, multiLampColor),
+    );
+  }
 
   const group = new THREE.Group();
   group.name = 'gallery_bay_left_1_built';
@@ -121,7 +247,7 @@ export async function loadGalleryBay1(
   };
 
   const meshes: THREE.Mesh[] = [];
-  const disposables: Array<{ dispose(): void }> = [king1LmTex];
+  const disposables: Array<{ dispose(): void }> = [king1LmTex, ...extraDisposables];
 
   for (const part of BAY1_PARTS) {
     const glbUrl = part.glb.replace(BAY1_BASE_URL, baseUrl);
@@ -155,10 +281,11 @@ export async function loadGalleryBay1(
     applyGalleryFireLight(mat, {
       uniforms: king1LmUniforms,
       instanced: false,
-      decodeRgbmPow4: true,
+      decodeRgbmPow4: !usingMultiSheets,
     });
     disposables.push(mat);
 
+    let hookedSum = false;
     gltf.scene.traverse((child) => {
       if (child instanceof THREE.Mesh) {
         child.material = mat;
@@ -173,6 +300,14 @@ export async function loadGalleryBay1(
           unit: 'gallery',
           partId: part.partId,
         };
+        if (usingMultiSheets && !hookedSum) {
+          hookedSum = true;
+          const prevRender = child.onBeforeRender;
+          child.onBeforeRender = function (renderer, scene, camera, geometry, material, grp) {
+            sumKing1Layers(renderer);
+            prevRender.call(this, renderer, scene, camera, geometry, material, grp);
+          };
+        }
         meshes.push(child);
         disposables.push(child.geometry);
       }
@@ -197,8 +332,32 @@ export async function loadGalleryBay1(
 
   const setTorchLit = (lit: boolean, tick = 0): void => {
     const flicker = flame.update(lit, tick);
-    const intensity = lit ? flicker : 0.0;
-    king1LmUniforms.uGalleryIntensity.value = intensity;
+    if (!usingMultiSheets) {
+      king1LmUniforms.uGalleryIntensity.value = lit ? flicker : 0.0;
+    } else {
+      for (const lm of multiLayerMats) {
+        if (lm.torchIndex === 0) {
+          lm.mat.visible = lit;
+          lm.mat.uniforms.uScale!.value = lit ? lm.range * flicker : 0;
+        }
+      }
+      sumDirty = true;
+    }
+  };
+
+  const setLitTorches = (litFlags: readonly boolean[], timeS = 0): void => {
+    const tick = Math.round(timeS * 60);
+    flame.update(Boolean(litFlags[0]), tick);
+    if (!usingMultiSheets) {
+      king1LmUniforms.uGalleryIntensity.value = litFlags[0] ? torchFlicker(0, timeS) : 0.0;
+      return;
+    }
+    for (const lm of multiLayerMats) {
+      const on = Boolean(litFlags[lm.torchIndex]);
+      lm.mat.visible = on;
+      lm.mat.uniforms.uScale!.value = on ? lm.range * torchFlicker(lm.torchIndex, timeS) : 0;
+    }
+    sumDirty = true;
   };
 
   return {
@@ -207,6 +366,7 @@ export async function loadGalleryBay1(
     flame,
     lightmapMeta: king1LightmapMeta,
     setTorchLit,
+    setLitTorches,
     dispose: () => {
       flame.dispose();
       for (const d of disposables) d.dispose();

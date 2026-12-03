@@ -17,6 +17,7 @@ export interface GalleryLightingConfig {
   readonly flameColorLinear: readonly [number, number, number];
   readonly gain: number;
   readonly glow: number;
+  readonly goldGlowScale: number;
   readonly envKnee: number;
   readonly mirror: number;
   readonly goldMirror: number;
@@ -26,6 +27,7 @@ export interface GalleryLightingConfig {
   readonly cobwebOpacity: number;
   readonly torchLightCap: number;
   readonly torchLiveStrength: number;
+  readonly torchLiveSpecularScale: number;
   readonly torchLiveDistanceM: number;
   readonly torchLiveDecay: number;
   readonly zoneMirrorAt: readonly [number, number, number];
@@ -43,6 +45,7 @@ export const GALLERY_LIGHTING_CONFIG: GalleryLightingConfig = {
   flameColorLinear: rawGalleryLighting.flameColorLinear ?? [1.0, 0.69, 0.39],
   gain: rawGalleryLighting.gain ?? 1.25,
   glow: rawGalleryLighting.glow ?? 0.3,
+  goldGlowScale: rawGalleryLighting.goldGlowScale ?? 0.0,
   envKnee: rawGalleryLighting.envKnee ?? 0.2,
   mirror: rawGalleryLighting.mirror ?? 1.15,
   goldMirror: rawGalleryLighting.goldMirror ?? 1.45,
@@ -52,6 +55,7 @@ export const GALLERY_LIGHTING_CONFIG: GalleryLightingConfig = {
   cobwebOpacity: rawGalleryLighting.cobwebOpacity ?? 0.35,
   torchLightCap: rawGalleryLighting.torchLightCap ?? 1.5,
   torchLiveStrength: rawGalleryLighting.torchLiveStrength ?? 3.2,
+  torchLiveSpecularScale: rawGalleryLighting.torchLiveSpecularScale ?? 0.22,
   torchLiveDistanceM: rawGalleryLighting.torchLiveDistanceM ?? 14.5,
   torchLiveDecay: rawGalleryLighting.torchLiveDecay ?? 1.65,
   zoneMirrorAt: rawGalleryLighting.zoneMirrorAt ?? [0.0, -1.85, -80.85],
@@ -89,6 +93,8 @@ export interface GalleryLightUniforms {
   uGalleryGain: { value: number };
   /** Indirect specular glow share of baked firelight from look.file. */
   uGalleryGlow: { value: number };
+  /** Scale on uGalleryGlow for gold targets with per-gold local capture (0.0 avoids flat diffuse-sheet specular wash). */
+  uGalleryGoldGlowScale: { value: number };
   /** Luminance knee for envMap mirroring (keeps unlit dark surfaces dark under zone capture). */
   uGalleryEnv: { value: number };
   /** 1.0 when material uses its own per-gold local CubeCamera capture (no diffuse-crushing knee), 0.0 for zone capture. */
@@ -122,11 +128,16 @@ export function createGalleryLightUniforms(
     uGalleryIntensity: { value: options.intensity ?? 1.0 },
     uGalleryGain: { value: cfg.gain },
     uGalleryGlow: { value: cfg.glow },
+    uGalleryGoldGlowScale: { value: cfg.goldGlowScale },
     uGalleryEnv: { value: cfg.envKnee },
     uGalleryLocalCapture: { value: options.localCapture ? 1.0 : 0.0 },
     uGalleryTint: { value: computeBakeTint(cfg.flameColorLinear, options.bakeLampColor) },
     uGalleryFixed: {
-      value: new THREE.Vector3(fixedDist[0], fixedDist[1], options.secondFixedGlintScale ?? 1.0),
+      value: new THREE.Vector3(
+        fixedDist[0],
+        fixedDist[1],
+        options.secondFixedGlintScale ?? cfg.torchLiveSpecularScale,
+      ),
     },
   };
 }
@@ -169,6 +180,7 @@ export function applyGalleryFireLight(
     shader.uniforms.uGalleryIntensity = uniforms.uGalleryIntensity;
     shader.uniforms.uGalleryGain = uniforms.uGalleryGain;
     shader.uniforms.uGalleryGlow = uniforms.uGalleryGlow;
+    shader.uniforms.uGalleryGoldGlowScale = uniforms.uGalleryGoldGlowScale;
     shader.uniforms.uGalleryEnv = uniforms.uGalleryEnv;
     shader.uniforms.uGalleryLocalCapture = uniforms.uGalleryLocalCapture;
     shader.uniforms.uGalleryTint = uniforms.uGalleryTint;
@@ -231,9 +243,7 @@ export function applyGalleryFireLight(
         `$1galleryPrevDiffuse = reflectedLight.directDiffuse;
         galleryPrevSpecular = reflectedLight.directSpecular;
         $2
-        if ( abs( pointLight.distance - uGalleryFixed.x ) < 0.001 ) {
-          reflectedLight.directDiffuse = galleryPrevDiffuse;
-        } else if ( abs( pointLight.distance - uGalleryFixed.y ) < 0.001 ) {
+        if ( abs( pointLight.distance - uGalleryFixed.x ) < 0.001 || abs( pointLight.distance - uGalleryFixed.y ) < 0.001 ) {
           reflectedLight.directDiffuse = galleryPrevDiffuse;
           reflectedLight.directSpecular = galleryPrevSpecular + ( reflectedLight.directSpecular - galleryPrevSpecular ) * uGalleryFixed.z;
         }`,
@@ -254,6 +264,7 @@ export function applyGalleryFireLight(
         uniform float uGalleryIntensity;
         uniform float uGalleryGain;
         uniform float uGalleryGlow;
+        uniform float uGalleryGoldGlowScale;
         uniform float uGalleryEnv;
         uniform float uGalleryLocalCapture;
         uniform vec3 uGalleryTint;
@@ -272,7 +283,8 @@ export function applyGalleryFireLight(
         irradiance += galleryLight * uGalleryGain;
         float galleryLum = dot( galleryLight, vec3( 0.3, 0.5, 0.2 ) );
         float galleryEnvWeight = mix( galleryLum / ( galleryLum + uGalleryEnv ), 1.0, uGalleryLocalCapture );
-        radiance = radiance * galleryEnvWeight + galleryLight * uGalleryGlow;`,
+        float galleryGlowScale = mix( 1.0, uGalleryGoldGlowScale, uGalleryLocalCapture );
+        radiance = radiance * galleryEnvWeight + galleryLight * uGalleryGlow * galleryGlowScale;`,
       );
   };
   material.needsUpdate = true;
