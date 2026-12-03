@@ -10,7 +10,7 @@
   ],
   "encoding": "rgbm_pow4",
   "power": 4,
-  "range": 1.3016247749328613,
+  "range": 1.0903987884521484,
   "premultiplyAlpha": false,
   "width": 1024,
   "height": 1024,
@@ -28,11 +28,11 @@
   "modelVertices": 34566,
   "modelSha256": "875b58af6cdf586d7878dca840305de0590d00c6988233d63a22e910054ec28e",
   "uv2Sha256": "7d8299fd1d67b67ccaa2e4fe44b6e95fbf08f467c0eff1b8f622c33a24bd68ef",
-  "bakeSeconds": 16.7,
+  "bakeSeconds": 10.7,
   "stats": {
-    "peak": 1.3016247749328613,
-    "mean": 0.001291488530114293,
-    "nonzero_fraction": 0.06699085235595703,
-    "max_abs_err_over_peak": 0.0016954845453744528
+    "peak": 1.0903987884521484,
+    "mean": 0.001376149244606495,
+    "nonzero_fraction": 0.06960296630859375,
+    "max_abs_err_over_peak": 0.0016408328036337455
   }
 }

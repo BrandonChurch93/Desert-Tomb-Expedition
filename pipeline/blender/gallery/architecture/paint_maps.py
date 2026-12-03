@@ -222,12 +222,18 @@ def paint_pillar():
     pc = np.where(inb[..., None], np.clip((pc * 0.82 + pc.mean(-1, keepdims=True) * 0.18) * 1.0, 0, 0.86), pc)      # follow-up 9: the bell's pigment deep again (2.1 times made it bright and flat); its light comes from the gold between the colours         # follow-up 7: 0.10 against 0.27 still: 2.1 times
     # follow-up 11, by measure_bands.py: over the top band and bell 0.54 of the pixels read as colour (saturation over 0.25, lightness
     # over 8) where LOOK has 0.88, and L stood at 16.4 against 26.7: the pigment there was too deep to show its colour by
-    # torchlight. From the shaft's top upward it is 1.5 times as light, and less of its colour is taken out.
+    # torchlight. From the shaft's top upward it was made 1.5 times as light, with less of its colour taken out.
     topz = (Hm >= D.H_SHAFT)[..., None]
-    pc = np.where(topz, np.clip(pc * 1.5 + (pc - pc.mean(-1, keepdims=True)) * 0.25, 0, 0.90), pc)
+    # The same round, after the take's close of King 3: at 1.5 times the top band read pastel beside the flame, and by rows of the
+    # layout 0.49 of the band's pixels stood dark (L to 8) and none unsaturated: light is missing there, not colour. 1.2 times.
+    pc = np.where(topz, np.clip(pc * 1.2 + (pc - pc.mean(-1, keepdims=True)) * 0.25, 0, 0.90), pc)
     alb = mix(alb, pc, paint_eff)
     rough = mix(rough, 0.52 + 0.2 * wear, paint_eff)
     metal = (1 - paint_eff) * (1 - 0.6 * gold_layer.crease)
+    # follow-up 11: over the top band and bell the still held gold on 0.20 of the pixels where LOOK holds it on 0.54, and L 17.1
+    # against 26.7 (measure_bands.py): the bare gold there, a mirror of the dark hall, read deep red-brown. From the shaft's top
+    # upward the gilding is old and matt: 0.55 of the metal, so that it takes the torches' baked light as the paint beside it does.
+    metal = np.where(Hm >= D.H_SHAFT, metal * float(os.environ.get('ARCH_BELL_METAL', 0.55)), metal)
     alb = np.where((paint_eff < 0.5)[..., None], alb * (1 - 0.22 * soot[..., None]), alb)        # a film of soot on the gold above the flame's height
     rough = rough + 0.16 * soot * (1 - paint_eff)
     height = height + paint_eff * 0.35

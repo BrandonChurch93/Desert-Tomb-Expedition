@@ -491,3 +491,41 @@ the stills; the take's stills stand on it. The before still is `d00abea`'s asset
   bell; the columns' sides away from the flame (0.33) and the far floor (0.65); a wider bank of sand needs a bake of
   its own; several maps and the bank's height were changed after the bake had begun; item 7 (every king's sheets,
   a full bake) was not begun.
+
+## Follow-up 11 (in work)
+
+- Merged `origin/main` twice: `1a1dde4` as `6cf1866` at the start, `a9f5c5d` as `8dff010` before the stills; the stills
+  stand on `a9f5c5d`. Since `d8def62` (the before still's commit) `main` changed kings 3, 6 and 7, the camp, the hands,
+  `src/scenes/blockout.ts` and planning files; no light (by diff).
+- The broken plinth's sides, the cause MEASURED (`measure_break.py`, `break_table.md`): the part's second coordinates were
+  its first ones, so 2,390 triangles of the break (8.30 m2 of stone) shared one square of 1.44 m2 in the light's sheet at
+  66 mm a texel: 275 of 576 texels lay under triangles more than 30 degrees apart, up to 16 triangles under one. Beside
+  it the plinth's normal map stood 50 degrees (median) off the face, and the break's own triangles 22 degrees. The
+  mend (`extras.py`, `paint_maps.py`): each face of the break has its own rectangle in a light chart of its own, the
+  break is smooth-shaded and milder, the map's grain is lower. Now: 5 of 2,182 texels under triangles more than 30
+  degrees apart, at most 2 under one; the normal map 11.1 degrees off the face on the break, 4.7 on hewn sides and tops.
+  View `gallery.plinth3.aisle` (`src/core/engine.ts`): camera (-0.60, -3.10, -81.30), aim (-3.20, -3.20, -82.45), 42
+  degrees, 0.40 m over the floor. Seen in it: the sides read as plain stone; three small lumps on the sand show dark
+  under-edges, as thin sheets. King 3's soles 0.0024 to 0.0031 m over the new stone, none inside (`king3_contact.md`).
+- The plinth tops: the strokes are out of the tone and the height; the share of the top's normal-map energy at their
+  wave (pitch 39 mm, slant 28.5 degrees) 0.0592 at `dcc68fe`, 0.0016 now.
+- The beams' undersides: glow 4 from 240 W and 2.6 m of reach to 110 W and 2.2 m, a fifth glow light 0.4 m under the
+  underside with a reach of 1.1 m (`EMITTER.md` names what each stands for in `LOOK`). MEASURED at `gallery.look`,
+  median over `LOOK`'s, before then now: over the flames 1.47, 1.43 (p95 0.47, 0.68); between them 0.74, 0.63 (p95 0.35,
+  0.30); the frieze 0.75, 0.79, its sheet value between pillars 2 and 3 1.400, 1.382. The median over the flames is
+  not at `LOOK`'s: the pool is deeper, the level beside it stays.
+- The plinths' faces, upper 0.30 m (where `LOOK` holds stone): 0.36 of `LOOK`'s before, 0.87 now, saturation 0.78 then
+  0.69 against `LOOK`'s 0.68; to the aisle 0.74, 0.92; along the hall 0.36, 0.93; hue 21 against 25 degrees.
+- The bands: by the layout's rows over the top band and bell 0.55 of the pixels stood dark (L to 8) before and 0.46 now,
+  none unsaturated; `LOOK` 0.05 dark. The coloured share is missing light on the sides turned to the camera, not colour
+  in the paint. Pigment there 1.2 times as light (1.5 read pastel beside the flame), the gilding from the shaft's top
+  upward matt (0.55 of the metal), the top band's bars narrower, more gold in the bell. The near-left frieze: 0.77 of
+  `LOOK`'s median before, 0.84 now; its red toward ochre, colour [79, 26, 7] then [77, 29, 8] against `LOOK`'s
+  [65, 45, 17]: still redder.
+- The sand: the bank keeps its shape and has a thin apron 0.38 to 0.70 m further into the aisle, baked with this take
+  (its chart reaches 3.15 m from the wall); no dark rim at its toe in the still. Lower and browner than `LOOK`'s.
+- The floor's middle over its sides: `regions_table.md` holds middle 0.95 and sides 0.96 of `LOOK`'s; `warmth_table.md`
+  holds 1.26 against `LOOK`'s 1.10 (before 1.27) on this round's region map: the two differ, which holds is not known.
+- Tones repainted after the bake had begun (the sheets hold the older maps' bounces): the plinths' base and faces, the
+  break's stone, the pillar's pigment and gilding, the frieze's red and green.
+- Not begun: a full bake with other kings' sheets (`ARCH_KINGS`).
