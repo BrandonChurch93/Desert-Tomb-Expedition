@@ -93,15 +93,44 @@ def mix(a, b, m):
 
 
 def gold_layer(h, w, seed):
-    """Mirror gold: a clean deep colour, low roughness, only large soft dents (no grain)."""
-    n1 = fbm(h, w, 2.6, seed); n2 = fbm(h, w, 1.6, seed + 1)
-    alb = GOLD[None, None, :] * (0.86 + 0.16 * n1[..., None])      # deeper and less even than a fresh leaf
+    """Mirror gold, old and worked (kit/04-LOOK.md, 2): a deep colour and a low roughness, and in the surface the
+    marks of the hand and of the years: hammer marks, a few dents, hairline cracks; dust lies in those creases only.
+    No grain: between the marks the gold stays a mirror. Returns albedo, roughness, height; gold_layer.crease is the
+    dust in the creases (0..1), for the metal map."""
+    n1 = fbm(h, w, 2.6, seed); n2 = fbm(h, w, 1.6, seed + 1); fine = fbm(h, w, 1.2, seed + 3)
+    rng = np.random.default_rng(SEED + seed)
+    alb = GOLD[None, None, :] * (0.86 + 0.16 * n1[..., None])
     rough = 0.11 + 0.09 * n1 + 0.04 * (n2 > 0.72)                  # a mirror: measured mean on the bare gold was 0.33, too dull
-    # old leaf: a few large, soft, darker and duller clouds (no grain: the gold stays a mirror between them)
+    # old leaf: a few large, soft, darker and duller clouds
     tar = np.clip((fbm(h, w, 2.5, seed + 2) - 0.56) * 4.0, 0, 1)
     alb = alb * (1 - 0.22 * tar[..., None]) * np.array([1.0, 0.96, 0.90], np.float32)[None, None, :] ** tar[..., None]
     rough = rough + 0.12 * tar
-    height = n1 * 1.0
+    # hammer marks: shallow round dimples, one beside the other, each a few centimetres across
+    im = Image.new('L', (w, h), 0); dr = ImageDraw.Draw(im)
+    for _ in range(int(w * h / (46 * 46))):
+        x, y = rng.uniform(0, w), rng.uniform(0, h); r = rng.uniform(9, 19); e = rng.uniform(0.75, 1.3)
+        dr.ellipse([x - r * e, y - r / e, x + r * e, y + r / e], fill=int(rng.uniform(70, 210)))
+    ham = cv2.GaussianBlur(np.asarray(im).astype(np.float32) / 255, (0, 0), 5.0)
+    # dents: a few, a hand to two hands across
+    im = Image.new('L', (w, h), 0); dr = ImageDraw.Draw(im)
+    for _ in range(16):
+        x, y = rng.uniform(0, w), rng.uniform(0, h); r = rng.uniform(38, 100); e = rng.uniform(0.7, 1.4)
+        dr.ellipse([x - r * e, y - r / e, x + r * e, y + r / e], fill=int(rng.uniform(120, 255)))
+    dent = cv2.GaussianBlur(np.asarray(im).astype(np.float32) / 255, (0, 0), 20.0)
+    # hairline cracks: thin wandering lines, mostly up and down the drum
+    im = Image.new('L', (w, h), 0); dr = ImageDraw.Draw(im)
+    for _ in range(46):
+        x, y = rng.uniform(0, w), rng.uniform(0, h); ang = rng.normal(np.pi / 2, 0.5)
+        for _k in range(int(rng.integers(8, 26))):
+            ang += rng.normal(0, 0.35); nx, ny = x + np.cos(ang) * rng.uniform(12, 30), y + np.sin(ang) * rng.uniform(12, 30)
+            dr.line([(x, y), (nx, ny)], fill=int(rng.uniform(150, 255)), width=int(rng.integers(1, 3))); x, y = nx, ny
+    hair = cv2.GaussianBlur(np.asarray(im).astype(np.float32) / 255, (0, 0), 0.9)
+    height = n1 * 1.0 - ham * 0.7 - dent * 1.7 - hair * 2.4
+    crease = np.clip(hair * 1.3 + np.clip(dent - 0.30, 0, 1) * 0.9 + np.clip(ham - 0.42, 0, 1) * 0.8, 0, 1) * (0.45 + 0.55 * fine)
+    dust = np.array([0.55, 0.47, 0.34], np.float32)[None, None, :]
+    alb = mix(alb, dust, crease * 0.6)
+    rough = np.clip(rough + 0.07 * ham + 0.6 * crease, 0, 1)
+    gold_layer.crease = crease
     return alb, rough, height
 
 
@@ -175,8 +204,17 @@ def paint_pillar():
     pc = col * shade[..., None]
     alb = mix(alb, pc, paint_eff)
     rough = mix(rough, 0.52 + 0.2 * wear, paint_eff)
-    metal = 1 - paint_eff
+    metal = (1 - paint_eff) * (1 - 0.6 * gold_layer.crease)
     height = height + paint_eff * 0.35
+    # dust on upward faces only (the top of the foot disc, the ledges of the rings, the lip): where the profile's
+    # outward normal points up
+    pr = np.array([q[0] for q in prof]); ph = np.array([q[1] for q in prof])
+    seg = np.clip(np.searchsorted(ss, V) - 1, 0, len(prof) - 2)
+    drr = pr[seg + 1] - pr[seg]; dhh = ph[seg + 1] - ph[seg]
+    up_row = np.clip(-drr / np.maximum(np.hypot(drr, dhh), 1e-6), 0, 1)             # 1 on a face that looks straight up
+    up = np.repeat(np.clip((up_row - 0.45) / 0.4, 0, 1)[:, None], w, 1) * (0.55 + 0.45 * fbm(h, w, 1.6, 24))
+    alb = mix(alb, np.array([0.62, 0.55, 0.42], np.float32)[None, None, :], up * 0.8)
+    rough = mix(rough, 0.93, up * 0.9); metal = metal * (1 - 0.85 * up)
     # the long black split in the gilding that LOOK shows on the near pillars (one, turned differently on each pillar)
     rng = np.random.default_rng(SEED + 5)
     crack = Image.new('L', (w, h), 0); dr = ImageDraw.Draw(crack)
@@ -195,7 +233,7 @@ def paint_pillar():
     alb = mix(alb, np.array([0.03, 0.025, 0.02], np.float32)[None, None, :], cm)
     rough = mix(rough, 0.9, cm); metal = metal * (1 - cm); height = height - cm * 2.5
     ao = 1 - 0.5 * cm
-    nrm = normal_from_height(cv2.GaussianBlur(height, (0, 0), 1.5 * SS), 2.2)
+    nrm = normal_from_height(cv2.GaussianBlur(height, (0, 0), 1.2 * SS), 4.2)
     save('pillar', down(alb, SS), down(nrm, SS), down(ao, SS), down(rough, SS), down(metal, SS))
 
 
@@ -419,11 +457,13 @@ def paint_wall():
     y0 = Hh - int(D.WALL_FRIEZE * ppm_v)
     # two figures a bay, facing each other, in the gaps that pillar and king leave on either wall
     # (pillar axis at u 0.15 m; king at 1.70 m on the left wall and 2.10 m on the right)
+    figm = np.zeros((Hh, W), np.float32)                              # where a figure is painted: it keeps its colour
     for centre_m, flip in ((0.98, False), (2.78, True)):
         f2 = fig[:, ::-1] if flip else fig; k2 = keep[:, ::-1] if flip else keep
         x0 = int(centre_m * ppm_u) - pw // 2
         sub = alb[y0:y0 + ph, x0:x0 + pw]
-        alb[y0:y0 + ph, x0:x0 + pw] = mix(sub, f2, k2)
+        alb[y0:y0 + ph, x0:x0 + pw] = mix(sub, np.clip(f2 * 1.25, 0, 1), k2)
+        figm[y0:y0 + ph, x0:x0 + pw] = np.maximum(figm[y0:y0 + ph, x0:x0 + pw], k2)
         stars[y0:y0 + ph, x0:x0 + pw] *= (1 - np.clip(cv2.GaussianBlur(k2, (0, 0), 6) * 3, 0, 1))
     alb = mix(alb, GOLD[None, None, :], stars); metal = np.maximum(metal, stars)
     # age: plaster tone, cracks, flaking to pale plaster, soot rising over the torch's place (the pillar axis at u 0.15 m)
@@ -439,7 +479,7 @@ def paint_wall():
     alb = alb * (1 - 0.82 * np.clip(soot, 0, 1)[..., None])
     # beside LOOK the field read too bright and too pure: an old, dusky paint (not metal: the gold leaf keeps its colour)
     grey = alb.mean(-1, keepdims=True); aged = (alb * 0.78 + grey * 0.22) * 0.96
-    alb = mix(aged, alb, metal)
+    alb = mix(aged, alb, np.maximum(metal, figm * 0.85))             # the figures read at gallery.look: they are not dusked
     # dust and sand lifted onto the foot of the wall
     foot = np.clip(1 - Y_m / (0.22 + 0.25 * fbm(Hh, W, 2.2, 67)), 0, 1)
     alb = mix(alb, np.array([0.66, 0.52, 0.33], np.float32)[None, None, :], foot * 0.8)
@@ -540,12 +580,12 @@ def paint_cobweb():
                     y = 4 * depth * t * (1 - t) * (0.6 + 0.4 * t) + 0.02 * h
                     pts.append((x, y))
                 ropes.append(pts)
-                dr.line(pts, fill=int(rng.uniform(200, 255)), width=int(rng.uniform(5.0, 12.0) * SS))   # ropes of old web: thick enough to read from the aisle
+                dr.line(pts, fill=int(rng.uniform(200, 255)), width=int(rng.uniform(7.0, 16.0) * SS))   # ropes of old web: thick enough to read from the aisle
         # threads that fall straight from the ropes, with ragged ends
         for pts in ropes:
             for k in range(0, len(pts), 3):
                 x, y = pts[k]; ln = rng.uniform(0.03, 0.16) * h
-                if rng.uniform() < 0.30:
+                if rng.uniform() < 0.50:
                     dr.line([(x, y), (x + rng.normal(0, 5) * SS, min(h * 0.97, y + ln))], fill=int(rng.uniform(110, 220)), width=max(1, int(rng.uniform(1.0, 2.6) * SS)))
         # two wheels of web between the ropes: spokes from a hub and sagging rings round it
         for _ in range(2):
@@ -574,10 +614,10 @@ def paint_cobweb():
     t = np.maximum(t, cv2.GaussianBlur(t, (0, 0), 2.0 * SS) * 0.9)
     holes = fbm(h, w, 1.5, 78); fine = fbm(h, w, 0.9, 79)
     f = cv2.GaussianBlur(f, (0, 0), 3.0 * SS) * np.clip((holes - 0.42) * 5, 0, 1) * (0.55 + 0.45 * fine)
-    alpha = np.clip(np.maximum(t * (0.75 + 0.25 * fine), f * 1.15), 0, 1)
+    alpha = np.clip(np.maximum(t * (0.75 + 0.25 * fine), f * 1.45), 0, 1)
     V = (np.arange(h) / h)[:, None]; Ux = ((np.arange(w) % (w // 2)) / (w // 2))[None, :]
     alpha *= np.clip((1 - V) / 0.10, 0, 1) * np.clip(Ux / 0.03, 0, 1) * np.clip((1 - Ux) / 0.03, 0, 1)     # nothing at the borders
-    col = np.array([0.62, 0.59, 0.53], np.float32)[None, None, :] * (0.8 + 0.3 * fine[..., None])
+    col = np.array([0.80, 0.77, 0.70], np.float32)[None, None, :] * (0.8 + 0.3 * fine[..., None])
     rgba = np.dstack([col, alpha])
     os.makedirs(OUT, exist_ok=True)
     def u8(a):

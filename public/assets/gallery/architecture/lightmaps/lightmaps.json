@@ -7,13 +7,14 @@
  "height": 1024,
  "cyclesSamples": 96,
  "diffuseBounces": 4,
- "lightWatts": 260.0,
+ "lightWatts": 400.0,
  "lightColor": [
   1.0,
   0.6,
   0.27
  ],
- "kingsInBake": false,
+ "lightReachM": 6.5,
+ "kingsInBake": "the layout solids, at 0.7 of width and depth",
  "layers": [
   {
    "id": "torch_left_2",
@@ -26,11 +27,11 @@
    ],
    "file": "torch_left_2.png",
    "range": 40.0,
-   "mean": 0.011723,
-   "litShare": 0.2811,
-   "worstErrOverRange": 0.0019583150452258556,
-   "bytes": 970837,
-   "bakeSeconds": 70.0
+   "mean": 0.008662,
+   "litShare": 0.1832,
+   "worstErrOverRange": 0.001942753324321611,
+   "bytes": 786399,
+   "bakeSeconds": 34.3
   },
   {
    "id": "torch_left_3",
@@ -43,11 +44,11 @@
    ],
    "file": "torch_left_3.png",
    "range": 40.0,
-   "mean": 0.011949,
-   "litShare": 0.3014,
-   "worstErrOverRange": 0.001955144545611187,
-   "bytes": 963411,
-   "bakeSeconds": 64.7
+   "mean": 0.008582,
+   "litShare": 0.2093,
+   "worstErrOverRange": 0.0019605683345420566,
+   "bytes": 864760,
+   "bakeSeconds": 34.2
   },
   {
    "id": "torch_left_4",
@@ -60,11 +61,11 @@
    ],
    "file": "torch_left_4.png",
    "range": 40.0,
-   "mean": 0.011939,
-   "litShare": 0.3125,
-   "worstErrOverRange": 0.0019500638924393244,
-   "bytes": 955802,
-   "bakeSeconds": 54.1
+   "mean": 0.00847,
+   "litShare": 0.2249,
+   "worstErrOverRange": 0.0019402952755198655,
+   "bytes": 918807,
+   "bakeSeconds": 38.1
   },
   {
    "id": "torch_left_5",
@@ -77,11 +78,11 @@
    ],
    "file": "torch_left_5.png",
    "range": 40.0,
-   "mean": 0.012208,
-   "litShare": 0.3155,
-   "worstErrOverRange": 0.001913837358063386,
-   "bytes": 951776,
-   "bakeSeconds": 52.3
+   "mean": 0.008778,
+   "litShare": 0.2303,
+   "worstErrOverRange": 0.0019498338886334565,
+   "bytes": 935680,
+   "bakeSeconds": 37.8
   },
   {
    "id": "torch_left_6",
@@ -94,11 +95,11 @@
    ],
    "file": "torch_left_6.png",
    "range": 40.0,
-   "mean": 0.011794,
-   "litShare": 0.3106,
-   "worstErrOverRange": 0.0019480985753676627,
-   "bytes": 953190,
-   "bakeSeconds": 53.1
+   "mean": 0.008341,
+   "litShare": 0.2255,
+   "worstErrOverRange": 0.0019107884051752678,
+   "bytes": 908299,
+   "bakeSeconds": 49.0
   },
   {
    "id": "torch_left_7",
@@ -111,11 +112,11 @@
    ],
    "file": "torch_left_7.png",
    "range": 40.0,
-   "mean": 0.012267,
-   "litShare": 0.2977,
-   "worstErrOverRange": 0.0019605730094161443,
-   "bytes": 972952,
-   "bakeSeconds": 63.0
+   "mean": 0.008769,
+   "litShare": 0.2093,
+   "worstErrOverRange": 0.0019369312361174895,
+   "bytes": 848563,
+   "bakeSeconds": 52.8
   },
   {
    "id": "torch_left_8",
@@ -128,11 +129,11 @@
    ],
    "file": "torch_left_8.png",
    "range": 40.0,
-   "mean": 0.012078,
-   "litShare": 0.279,
-   "worstErrOverRange": 0.0019547340916652445,
-   "bytes": 977925,
-   "bakeSeconds": 78.9
+   "mean": 0.008449,
+   "litShare": 0.1862,
+   "worstErrOverRange": 0.00187068266027115,
+   "bytes": 784838,
+   "bakeSeconds": 55.6
   },
   {
    "id": "torch_left_9",
@@ -145,11 +146,11 @@
    ],
    "file": "torch_left_9.png",
    "range": 40.0,
-   "mean": 0.012208,
-   "litShare": 0.2567,
-   "worstErrOverRange": 0.0019397670147466074,
-   "bytes": 978906,
-   "bakeSeconds": 70.5
+   "mean": 0.010708,
+   "litShare": 0.1719,
+   "worstErrOverRange": 0.001952764099719495,
+   "bytes": 756130,
+   "bakeSeconds": 57.8
   },
   {
    "id": "torch_right_2",
@@ -162,11 +163,11 @@
    ],
    "file": "torch_right_2.png",
    "range": 40.0,
-   "mean": 0.01158,
-   "litShare": 0.2821,
-   "worstErrOverRange": 0.0019335536395801878,
-   "bytes": 987673,
-   "bakeSeconds": 52.1
+   "mean": 0.008508,
+   "litShare": 0.1831,
+   "worstErrOverRange": 0.001948851230097759,
+   "bytes": 784603,
+   "bakeSeconds": 35.7
   },
   {
    "id": "torch_right_3",
@@ -179,11 +180,11 @@
    ],
    "file": "torch_right_3.png",
    "range": 40.0,
-   "mean": 0.01191,
-   "litShare": 0.3019,
-   "worstErrOverRange": 0.0019527201559029095,
-   "bytes": 978693,
-   "bakeSeconds": 55.9
+   "mean": 0.008525,
+   "litShare": 0.2089,
+   "worstErrOverRange": 0.001920072705137965,
+   "bytes": 862010,
+   "bakeSeconds": 38.7
   },
   {
    "id": "torch_right_4",
@@ -196,11 +197,11 @@
    ],
    "file": "torch_right_4.png",
    "range": 40.0,
-   "mean": 0.012289,
-   "litShare": 0.3129,
-   "worstErrOverRange": 0.0019243371252919417,
-   "bytes": 968601,
-   "bakeSeconds": 75.6
+   "mean": 0.005653,
+   "litShare": 0.1779,
+   "worstErrOverRange": 0.0019537420833811935,
+   "bytes": 733678,
+   "bakeSeconds": 35.8
   },
   {
    "id": "torch_right_5",
@@ -213,11 +214,11 @@
    ],
    "file": "torch_right_5.png",
    "range": 40.0,
-   "mean": 0.011792,
-   "litShare": 0.3159,
-   "worstErrOverRange": 0.0019333044687907196,
-   "bytes": 964488,
-   "bakeSeconds": 76.8
+   "mean": 0.008301,
+   "litShare": 0.2309,
+   "worstErrOverRange": 0.0019530156079460071,
+   "bytes": 933750,
+   "bakeSeconds": 42.9
   },
   {
    "id": "torch_right_6",
@@ -230,11 +231,11 @@
    ],
    "file": "torch_right_6.png",
    "range": 40.0,
-   "mean": 0.012182,
-   "litShare": 0.3108,
-   "worstErrOverRange": 0.0019450767367493072,
-   "bytes": 968291,
-   "bakeSeconds": 62.2
+   "mean": 0.008801,
+   "litShare": 0.2256,
+   "worstErrOverRange": 0.0019556026832729502,
+   "bytes": 908856,
+   "bakeSeconds": 33.5
   },
   {
    "id": "torch_right_7",
@@ -247,11 +248,11 @@
    ],
    "file": "torch_right_7.png",
    "range": 40.0,
-   "mean": 0.011908,
-   "litShare": 0.2973,
-   "worstErrOverRange": 0.001935111775117715,
-   "bytes": 974029,
-   "bakeSeconds": 52.6
+   "mean": 0.008423,
+   "litShare": 0.2098,
+   "worstErrOverRange": 0.001957334256639598,
+   "bytes": 849571,
+   "bakeSeconds": 33.3
   },
   {
    "id": "torch_right_8",
@@ -264,11 +265,11 @@
    ],
    "file": "torch_right_8.png",
    "range": 40.0,
-   "mean": 0.012314,
-   "litShare": 0.2786,
-   "worstErrOverRange": 0.0019559224446615174,
-   "bytes": 977650,
-   "bakeSeconds": 57.9
+   "mean": 0.008764,
+   "litShare": 0.1863,
+   "worstErrOverRange": 0.0019287600236780555,
+   "bytes": 782624,
+   "bakeSeconds": 34.2
   },
   {
    "id": "torch_right_9",
@@ -281,11 +282,11 @@
    ],
    "file": "torch_right_9.png",
    "range": 40.0,
-   "mean": 0.01172,
-   "litShare": 0.2554,
-   "worstErrOverRange": 0.001918455198699398,
-   "bytes": 976170,
-   "bakeSeconds": 68.5
+   "mean": 0.010193,
+   "litShare": 0.1704,
+   "worstErrOverRange": 0.0019547368965896704,
+   "bytes": 752742,
+   "bakeSeconds": 38.5
   }
  ]
 }

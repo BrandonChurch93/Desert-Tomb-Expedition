@@ -77,11 +77,13 @@ After `build_hall.py --export` the rectangles of baked light may move: bake ever
 - The world side: `src/world/gallery/architecture/loader.ts` draws one instanced mesh a part; `hideStaging.ts` hides the
   hall's staging in code and the first bay's five parts of architecture without deleting them. The wiring in
   `src/world/gallery/index.ts` stands in lines marked `// architecture`.
-- No king is in the bake of the light: no king casts a baked shadow on the hall, and none bounces light.
+- The kings in the bake of the light: each stands in as the layout's own solid (0.8 x 3.5 x 1.0 m, taken at 0.7 of
+  its width and depth, upright, dark and matt) and casts his shadow into the sheets. No king's own mesh is in the bake;
+  King 3 leans in the world and stands upright in the bake.
 - The cobwebs (part `cobweb`, ten pillars): a sheet with alpha, drawn see-through from both sides. It has no rectangle
   of its own in the baked light and takes no part in the bake: each reads its pillar's rectangle (`lightFrom`).
 - The light in the world: one sheet a torch (RGBM pow4, 1024 x 1024, Cycles, 96 samples, 4 diffuse bounces; light
-  (1, 0.60, 0.27), 260 W, cut at 14.5 m with the window of the world's own torch lights). The world sums the sheets of
+  (1, 0.60, 0.27), 400 W, cut at 6.5 m by the window (1 - (d / 6.5)^4)^2; every number is in the table below). The world sums the sheets of
   the torches that burn into one half-float sheet, read on the second UV set into the irradiance and, as a small share,
   into the indirect specular term. A torch's sheet is fetched when the torch is first lit.
   The sheets hold the bake's flame colour; the loader weighs their channels by (1.0, 1.15, 1.45), which is the same
@@ -110,3 +112,55 @@ After `build_hall.py --export` the rectangles of baked light may move: bake ever
   0.39 m; the torch's bowl is 0.33 m across (layout box 0.15); the beams have their underside and inner face only; the
   maps are painted in the parts' own UVs by `paint_maps.py` and not baked by Cycles from materials; the pillar's base
   band is painted to 1.60 m (the pictured pillars are taller than the layout's 5.5 m, and the plinth hides 0.70 m).
+
+## Every number of the hall's light, in one table
+
+| number | value | where | 
+|---|---|---|
+| flame colour in the bake | (1.0, 0.60, 0.27), linear | `bake_lightmaps.py` `LIGHT_COLOR` |
+| flame weight at run time | (1.0, 1.15, 1.45) on the sheets, so the flame reads as (1.0, 0.69, 0.39) | `loader.ts` `uArchTint` |
+| torch strength in the bake | point light 400 W, radius 0.11 m, 0.08 m over the flame point | `LIGHT_W` |
+| reach and falloff in the bake | inverse square times (1 - (d / 6.5 m)^4)^2 | `LIGHT_REACH` |
+| bake | Cycles, 96 samples, 4 diffuse bounces, indirect clamp 1.0, value clamp 40, RGBM pow 4, 1024 x 1024 | `bake_lightmaps.py` |
+| shadow casters in the bake | the hall's own parts; the 16 king solids of the layout at 0.7 width and depth | `KING_BOX` |
+| gain on the summed sheets into the irradiance | 1.25 | `uArchGain` |
+| share of the sheets into the indirect specular | 0.3 | `uArchGlow` |
+| mirror picture | cube, 128 px a face, half float, from [0, -1.85, -80.85], PMREM; `envMapIntensity` 1.6 | `ARCH_MIRROR_AT`, `mirror` |
+| knee of the mirror | mirrored light times L / (L + 0.2), L the baked light at the spot | `uArchEnv` |
+| cap on the torch body's own baked light | 1.5 (no other part capped) | `ARCH_TORCH_LIGHT_CAP` |
+| live lights of the fixed torches | glint only; distances 14.5 and 16.0; the first bay's 34.0 scaled to 3.2 | `uArchFixed` |
+| constant term | none: `iblIrradiance` is set to zero; a part no sheet lights is black | `loader.ts` |
+| exposure | 1.12 (`config/look.json`, `exposure.byArea.gallery`; the lead's, not set here) | engine |
+
+## Memory on the graphics card (by code from the files' sizes; the formats are those the loader asks for)
+
+| what | size and format | bytes |
+|---|---|---|
+| 33 maps (albedo, normal, orm of 11 map sets) | RGBA8 with mips | 165,347,988 (157.7 MiB) |
+| one light sheet | 1024 x 1024 RGBA8 (RGBM), no mips | 4,194,304 |
+| all sixteen sheets, when every torch is lit | 16 of the above | 67,108,864 (64.0 MiB) |
+| the summed sheet | 1024 x 1024 RGBA16F, no mips | 8,388,608 |
+| mirror picture | cube 128 px RGBA16F (786,432) and its PMREM sheet, 384 x 512 RGBA16F (1,572,864) | 2,359,296 |
+| meshes | 13 parts, 73,006 triangles placed, 475,216 bytes of glb | about 500,000 |
+| all, six torches lit (LOOK) | | about 201,800,000 (192 MiB) |
+| all, sixteen torches lit | | about 243,700,000 (232 MiB) |
+
+Against the kit: `kit/03-METHOD.md`, What has to be true of any technique, asks that no shipped file is over
+`repo.hostedFileMaxMb` (10 MB): the largest file here is `maps/floor_albedo.png`, 4,982,832 bytes. `budgets.rough`
+(the Quest's, for the world) has `textureMb` 256: this hall alone, with sixteen torches lit, takes 232 MiB of it. That
+is too much for the headset tier and is said, not solved: the maps of the flat parts (walls, floor, ceiling, beams) at
+half size would take about 60 MiB off. `budgets.site.firstLoadMb` is 25: the hall's maps are 25.4 MB on disk.
+
+## The even light, measured (follow-up 2)
+
+`measure_patches.py` takes 15 patches (`quality.measures.patchesPerView`) of a still at `gallery.look` and the same
+patches of `LOOK`, through the layout's camera, with no line drawn on either; `patch_table.md` is its table for the
+sheets of this commit. With the reach of 14.5 m the beam undersides stood at 1.75 times `LOOK`'s share, the ceiling at
+2.28 and the beam past the lit torches at 8.70. The reach, the strength and the king solids of the bake were changed,
+no gain; the numbers stand in the table above.
+
+## The gold's surface (follow-up 2)
+
+`paint_maps.py`, `gold_layer`: hammer marks (round dimples 1.3 to 2.6 cm across), 16 dents, 46 hairline cracks, in
+the normal map and the roughness; pale dust in those creases and on the upward faces of bell, rings and foot only;
+between the marks the gold keeps a roughness near 0.2 and metal 1.

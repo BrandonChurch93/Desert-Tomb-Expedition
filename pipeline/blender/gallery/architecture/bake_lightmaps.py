@@ -25,14 +25,14 @@ import dims as D
 import build_hall as BH
 
 RGBM_POWER = 4
-OUT = os.path.join(BH.OUT_ASSETS, 'lightmaps')
+OUT = os.environ.get('ARCH_LIGHT_OUT') or os.path.join(BH.OUT_ASSETS, 'lightmaps')   # a trial bake may go elsewhere
 MAPS = os.path.join(BH.OUT_ASSETS, 'maps')
 LIGHT_COLOR = (1.0, 0.60, 0.27)      # warmer than white, less red than the first bay's (1, 0.5, 0.15): LOOK keeps blue walls blue
-LIGHT_W = 400.0
+LIGHT_W = float(os.environ.get('ARCH_LIGHT_W', 400.0))
 # metres. Measured by patches against LOOK (measure_patches.py): with a reach of 14.5 m (the staging's PointLight
 # distance) the beam 6 m past the last lit torch stood at 8.7 times LOOK's share and the hall read evenly lit. LOOK
 # holds a shaft 3.5 m from a flame lit and a beam 6 m from it black: the window ends at 6.5 m.
-LIGHT_REACH = 6.5
+LIGHT_REACH = float(os.environ.get('ARCH_LIGHT_REACH', 6.5))
 KING_BOX = 0.7                        # the layout's king solids, 0.8 x 3.5 x 1.0 m, taken at this share of width and depth
 CLAMP = 40.0                          # the inside of a bowl sits in its own flame: clamp so the range serves the hall
 
@@ -177,7 +177,7 @@ def main():
         json.dump({'what': 'Baked light of the wall torches of Area 7, one sheet a torch; the world adds the sheets of the torches that burn.',
                    'encoding': 'rgbm_pow4', 'power': RGBM_POWER, 'premultiplyAlpha': False, 'width': res, 'height': res,
                    'cyclesSamples': samples, 'diffuseBounces': 4, 'lightWatts': LIGHT_W, 'lightColor': LIGHT_COLOR,
-                   'kingsInBake': False, 'layers': sorted(layers.values(), key=lambda l: l['torchIndex'])}, open(idx_path, 'w'), indent=1)
+                   'lightReachM': LIGHT_REACH, 'kingsInBake': 'the layout solids, at %.1f of width and depth' % KING_BOX, 'layers': sorted(layers.values(), key=lambda l: l['torchIndex'])}, open(idx_path, 'w'), indent=1)
 
 
 if __name__ == '__main__':
