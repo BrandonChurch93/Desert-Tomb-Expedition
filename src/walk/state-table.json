@@ -246,7 +246,7 @@
           "areaId": "2",
           "unit": "front",
           "name": "Door seal brushed clear",
-          "description": "Sand is brushed clear of the socket ring. The way forward remains shut until all three camp tools (torch, pry bar, sun disc) are with the walker (in a hand or where they ride; the torch standing in the iron stake holder at the door seal counts as with the walker).",
+          "description": "Sand is brushed clear of the socket ring. The way forward remains shut until all three camp tools (torch, pry bar, sun disc) are with the walker (in a hand or where they ride; the torch standing in the iron stake holder at the door seal counts as with the walker). While a tool is missing the sun disc will not turn: the disc seats (cue M01) and knocks dead in its seat (cue P05); the message names the missing tool.",
           "position": [0, -0.1, 1.1],
           "terminal": false,
           "optional": false,
@@ -276,7 +276,7 @@
           "areaId": "2",
           "unit": "front",
           "name": "Tomb doorway open",
-          "description": "Door slab has ground 3.2 m down into the floor, carrying the sun disc with it (SP15). The dark entry ramp opens ahead.",
+          "description": "Door slab has ground 3.2 m down into the floor, carrying the sun disc with it (SP15). The dark entry ramp opens ahead. As the top of the slab clears the doorway, stale cool air flows out past the walker for about three seconds; the torch flame leans outward and sand on the drift stirs (cue M07).",
           "position": [0, -0.1, 1.1],
           "terminal": false,
           "optional": false,
@@ -564,7 +564,7 @@
           "areaId": "4",
           "unit": "pillars",
           "name": "Mirrors aligned, far door opening",
-          "description": "Sunlight beam hits the gold sun seal; the seal glows and the far door's two stone leaves slide apart 1.4 m each into the wall (SP4). Walker may also visit the optional treasury (area 4a) before leaving.",
+          "description": "Sunlight beam hits the gold sun seal. When the beam reaches the seal it glows; the seam between the two leaves cracks open and dust falls from it (cue M13); then the leaves slide apart 1.4 m each into the wall (cue M14; SP4). The gold seal stays whole. Walker may also visit the optional treasury (area 4a) before leaving.",
           "position": [0, -3.5, -51.5],
           "terminal": false,
           "optional": false,
@@ -739,10 +739,12 @@
           "id": "treasury_loose_treasure",
           "name": "Loose treasury jars, coins, and heaped treasure (optional)",
           "trigger": "Walker reaches into the heap of gold vessels, bangles, and beads (cue P22) or picks up/throws loose clay jars and coins.",
-          "changes": "Hand disturbs heaped treasure (cue P22); loose jars can be picked up, set down, or thrown to break; no pick-up messages.",
+          "changes": "Hand disturbs heaped treasure (cue P22); loose jars can be picked up, set down, or thrown to break; no pick-up messages. A clay jar struck with the pry bar breaks where it stands (cue P10), and its shards scatter and settle (cue P11). One of the three large clay jars, struck hard with the pry bar or tipped over, breaks and spills old dry grain across the floor (cue P12). When a thing is pulled out of a heap or thrown into it, part of the heap slides a little and settles (cue P23).",
           "parts": ["3 large clay jars", "heap of gold vessels, bangles and beads", "coins"],
           "settledRefs": [],
-          "openPoints": []
+          "openPoints": [
+            "Which of the three large clay jars holds the grain (cue P12) is the builder's, logged (addendum 006, rule 11)."
+          ]
         }
       ],
       "setBacks": [],
@@ -937,6 +939,15 @@
           "openPoints": [
             "Point 14 (speeds): blade swing speeds and phases are builder's starting values, logged."
           ]
+        },
+        {
+          "id": "bridge_shaft_tool_fall",
+          "name": "A tool falls down the shaft under the blade bridge",
+          "trigger": "A tool falls down the shaft under the blade bridge.",
+          "changes": "The fall is silent; the landing is the thing's own dropped-on-stone cue (H13, H21, P06, P21 or P27), placed at the shaft floor of world/layout.json and as late as the fall takes.",
+          "parts": ["shaft", "shaft floor"],
+          "settledRefs": [],
+          "openPoints": []
         }
       ],
       "setBacks": [
@@ -1018,13 +1029,14 @@
           "areaId": "6",
           "unit": "keyroom",
           "name": "Spiked ceiling descending",
-          "description": "Key lifted; entry slab (z -65.85, 2.2 m travel) and far slab (z -70.15, 2.0 m travel) have dropped shut; gears turn and spiked ceiling descends. Ceiling catches a standing walker at eye height (1.65 m, 0.75 m of travel; ~20 s planning time).",
+          "description": "Key lifted; entry slab (z -65.85, 2.2 m travel) and far slab (z -70.15, 2.0 m travel) have dropped shut; gears turn and spiked ceiling descends. Ceiling catches a standing walker at eye height (1.65 m, 0.75 m of travel; ~20 s planning time). As the key comes off, the top stone of the pedestal sinks a few centimetres with a stone click (cue M21); then both slabs drop (cue M22) and the ceiling starts (cue M23). After a ceiling set-back the top stone is up again with the key on it.",
           "position": [-0.5, -3.5, -67.2],
           "terminal": false,
           "optional": false,
           "settledRefs": ["SP16"],
           "openPoints": [
-            "Point 14 (speeds): ceiling descent speed is builder's starting value, logged (planning number: ~20 s from key lifted to catch for a standing walker at 1.65 m)."
+            "Point 14 (speeds): ceiling descent speed is builder's starting value, logged (planning number: ~20 s from key lifted to catch for a standing walker at 1.65 m).",
+            "Depth the top stone of the pedestal sinks as the key comes off (a few centimetres, cue M21) is the builder's number, logged (addendum 006, rule 11)."
           ],
           "transitions": [
             {
@@ -1048,7 +1060,7 @@
           "areaId": "6",
           "unit": "keyroom",
           "name": "Key room gears jammed and both doors locked open",
-          "description": "Ceiling slab stopped permanently where jammed; both entry and far door slabs are lifted and locked open (staying open in the escape too); walker has taken the pry bar back (SP16) and carries the key in the left-hip satchel.",
+          "description": "Ceiling slab stopped permanently where jammed; both entry and far door slabs are lifted and locked open (staying open in the escape too); walker has taken the pry bar back (SP16) and carries the key in the left-hip satchel. Once both slabs have locked open the walker pulls the pry bar out of the gears (cue M35, in place of H07 and H14).",
           "position": [0, -3.5, -69.5],
           "terminal": false,
           "optional": false,
@@ -1069,7 +1081,7 @@
           "id": "keyroom_spiked_ceiling",
           "name": "Spiked ceiling and drop doors",
           "trigger": "Lifting the key from the pedestal; then jamming the pry bar into the left-wall gears.",
-          "changes": "Lifting key drops both door slabs and starts gears and spiked ceiling descending (0.75 m travel to catch at 1.65 m eye height). Jamming pry bar stops ceiling where it is, lifts and locks both door slabs open (far door and entry slab at z -65.85: cues M26, M06), and frees the pry bar from the bronze gears for the walker to take back (cues H07, H14; SP16; manager ruling Dec 2, 2026).",
+          "changes": "Lifting key drops both door slabs and starts gears and spiked ceiling descending (0.75 m travel to catch at 1.65 m eye height). Jamming pry bar stops ceiling where it is, lifts and locks both door slabs open (far door and entry slab at z -65.85: cues M26, M06), and frees the pry bar from the bronze gears for the walker to take back (cue M35, in place of H07 and H14; SP16; manager ruling Dec 2, 2026).",
           "parts": ["pedestal", "green bronze key", "spiked ceiling slab (~45 spikes)", "2 bronze gears and chain in wall recess", "entry and far drop door slabs", "pry bar"],
           "settledRefs": ["SP16"],
           "openPoints": [
@@ -1170,7 +1182,7 @@
           "areaId": "7",
           "unit": "scorpion",
           "name": "Giant scorpion fight",
-          "description": "Walker faces the giant scorpion from [0, -3.5, -96.0]. Scorpion walks on 8 legs, spreads claws, lifts tail before each strike, strikes with tail, and backs away from fire. No health bar, no glow, no roar/scream. Takes 3 or 4 good pry bar hits (seeded) to fall.",
+          "description": "Walker faces the giant scorpion from [0, -3.5, -96.0]. Scorpion walks on 8 legs, spreads claws, lifts tail before each strike, strikes with tail, and backs away from fire. No health bar, no glow, no roar/scream. Takes 3 or 4 good pry bar hits (seeded) to fall. When it comes within reach and spreads its claws, and again each time it squares up after a miss, it gives a dry rattling hiss made by its plates, not a voice (cue C07).",
           "position": [0, -3.5, -96.0],
           "terminal": false,
           "optional": false,
@@ -1200,7 +1212,7 @@
           "areaId": "7",
           "unit": "gallery",
           "name": "Giant scorpion fallen",
-          "description": "Giant scorpion has fallen. Walker may light the remaining torches (pillars 8 and 9) and continue to the burial chamber doorway.",
+          "description": "Giant scorpion has fallen. For a few seconds after it falls its claws and tail tick on the stone, slower each time; then it is still (cue C13). It does not get up. Walker may light the remaining torches (pillars 8 and 9) and continue to the burial chamber doorway.",
           "position": [0, -3.5, -103.5],
           "terminal": false,
           "optional": false,
@@ -1345,7 +1357,7 @@
           "areaId": "8",
           "unit": "burial",
           "name": "Sarcophagus lid pushed aside",
-          "description": "Granite lid is pushed aside about half its width, revealing the wrapped body wearing the life-size gold burial mask.",
+          "description": "Granite lid is pushed aside about half its width, revealing the wrapped body wearing the life-size gold burial mask. When the lid has gone about half its width it stops with one deep knock and grit settles along the rim (cue M36); a breath of old air and fine dust lifts out of the open half of the box and hangs in the firelight (cue M34). The lid stays on the box.",
           "position": [-1.312, -3.0, -110.25],
           "terminal": false,
           "optional": false,
@@ -1399,7 +1411,7 @@
           "id": "burial_heaped_treasure",
           "name": "Burial chamber heaped treasure and gold vessels (optional)",
           "trigger": "Walker reaches into the heaped treasure along both side walls (cue P22) or picks up/drops loose gold cups, bowls, or ornaments (cues P20, P21).",
-          "changes": "Hand disturbs heaped treasure (cue P22); loose gold vessels and ornaments can be picked up and set down or dropped (cues P20, P21); no pick-up messages.",
+          "changes": "Hand disturbs heaped treasure (cue P22); loose gold vessels and ornaments can be picked up and set down or dropped (cues P20, P21); no pick-up messages. When a thing is pulled out of a heap or thrown into it, part of the heap slides a little and settles (cue P23).",
           "parts": ["heaped chests, jars and gold bowls along both side walls", "polished gold vessels and ornaments"],
           "settledRefs": [],
           "openPoints": [
@@ -1994,6 +2006,7 @@
       {
         "thing": "key",
         "mustCarry": false,
+        "pickedUpFromFloorCue": "P24",
         "dropped": "Pick up the key.",
         "returnsTo": "the satchel on the left hip",
         "returnKind": "rides_at",
@@ -2010,6 +2023,7 @@
       {
         "thing": "brush",
         "mustCarry": false,
+        "pickedUpFromFloorCue": "H29",
         "dropped": "Pick up your brush.",
         "returnsTo": "the belt",
         "returnKind": "rides_at",

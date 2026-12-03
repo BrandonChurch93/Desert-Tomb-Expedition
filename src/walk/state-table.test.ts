@@ -20,6 +20,8 @@ import {
   expectedSetBackPositionFromLayout,
   proveDoorSealGate,
   proveUnreachableToolReturns,
+  proveCueRows,
+  type CueRowExpectation,
   type ToolId,
   type WalkStateTable,
 } from './state-table';
@@ -29,6 +31,9 @@ const showcaseConfig = JSON.parse(
 );
 const worldLayout = JSON.parse(
   readFileSync(new URL('../../world/layout.json', import.meta.url), 'utf8'),
+);
+const soundCues = JSON.parse(
+  readFileSync(new URL('../../sound/cues.json', import.meta.url), 'utf8'),
 );
 const stateTableJsonText = readFileSync(
   new URL('./state-table.json', import.meta.url),
@@ -210,10 +215,11 @@ describe('walk state table structure and source alignment', () => {
       expect(stateTableMarkdown).toContain(`\`${sb.id}\``);
     }
     // Part E reconciliation: scorpion at rest uses C06 (never "waits silently");
-    // P20, P22, M26, M06, H07, H14 are referenced in both JSON and Markdown.
+    // P20, P22, M26, M06 are referenced in both JSON and Markdown. H07 and H14 left this
+    // list with addendum 006, rule 11: M35 plays in their place (proof 6 holds that row).
     expect(stateTableJsonText).not.toContain('waits silently');
     expect(stateTableMarkdown).not.toContain('waits silently');
-    for (const cue of ['C06', 'P20', 'P22', 'M26', 'M06', 'H07', 'H14']) {
+    for (const cue of ['C06', 'P20', 'P22', 'M26', 'M06']) {
       expect(stateTableJsonText).toContain(cue);
       expect(stateTableMarkdown).toContain(cue);
     }
@@ -757,5 +763,162 @@ describe('proof 5: dropped tool messages and unreachable tool auto-return', () =
     expect(inv.torch.location).toBe('other_hand');
     expect(inv.mask.location).toBe('main_hand');
     expect(inv.prybar.location).toBe('rides_at');
+  });
+});
+
+/**
+ * The cue rows of `kit/addenda/006-a-status-and-its-turn-cue-list.md`, rules 11 and 12,
+ * hardcoded from the two rules and independent of `src/walk/state-table.json`, so Proof 6
+ * cannot pass by reading the table's own words.
+ */
+const ADDENDUM_006_CUE_ROWS: readonly CueRowExpectation[] = [
+  // Rule 11
+  { rule: '006 rule 11', kind: 'state', at: 'front_door_open', cues: ['M07'] },
+  { rule: '006 rule 11', kind: 'state', at: 'pillars_mirrors_aligned', cues: ['M13', 'M14'] },
+  { rule: '006 rule 11', kind: 'mechanism', at: 'treasury_loose_treasure', cues: ['P10', 'P11'] },
+  { rule: '006 rule 11', kind: 'mechanism', at: 'treasury_loose_treasure', cues: ['P12'] },
+  { rule: '006 rule 11', kind: 'mechanism', at: 'treasury_loose_treasure', cues: ['P23'] },
+  { rule: '006 rule 11', kind: 'mechanism', at: 'burial_heaped_treasure', cues: ['P23'] },
+  { rule: '006 rule 11', kind: 'state', at: 'keyroom_trap_active', cues: ['M21', 'M22', 'M23'] },
+  { rule: '006 rule 11', kind: 'state', at: 'keyroom_unlocked', cues: ['M35'], inPlaceOf: ['H07', 'H14'] },
+  { rule: '006 rule 11', kind: 'state', at: 'gallery_approaching', cues: ['C06'], markdownIn: 'area' },
+  { rule: '006 rule 11', kind: 'state', at: 'gallery_scorpion_fight', cues: ['C07'] },
+  { rule: '006 rule 11', kind: 'state', at: 'gallery_scorpion_defeated', cues: ['C13'] },
+  { rule: '006 rule 11', kind: 'state', at: 'burial_lid_open', cues: ['M36', 'M34'] },
+  // Rule 12
+  { rule: '006 rule 12', kind: 'state', at: 'front_seal_cleared', cues: ['M01', 'P05'] },
+  { rule: '006 rule 12', kind: 'mechanism', at: 'bridge_shaft_tool_fall', cues: ['H13', 'H21', 'P06', 'P21', 'P27'] },
+  { rule: '006 rule 12', kind: 'item', at: 'key', cues: ['P24'] },
+  { rule: '006 rule 12', kind: 'item', at: 'brush', cues: ['H29'] },
+  { rule: '006 rule 12', kind: 'mechanism', at: 'keyroom_spiked_ceiling', cues: ['M06'] },
+];
+
+const SOUND_CUE_IDS: ReadonlySet<string> = new Set(
+  (soundCues.cues as { id: string }[]).map((c) => c.id),
+);
+
+/** Takes one cue id out of a text, the way a row that lost its cue would read. */
+function stripCue(text: string, cue: string): string {
+  return text.split(cue).join('(no cue)');
+}
+
+/** Breaks the table at one row: the cue leaves the row's own words. */
+function tableWithoutCueAt(row: CueRowExpectation, cue: string): WalkStateTable {
+  const mutated = cloneTable();
+  if (row.kind === 'item') {
+    const item = [...mutated.globalMessages.items, ...mutated.globalMessages.neededLater].find(
+      (i) => i.thing === row.at,
+    )!;
+    delete item.pickedUpFromFloorCue;
+    return mutated;
+  }
+  for (const area of mutated.areas) {
+    for (const st of area.states) {
+      if (row.kind === 'state' && st.id === row.at) st.description = stripCue(st.description, cue);
+    }
+    for (const m of area.mechanisms) {
+      if (row.kind === 'mechanism' && m.id === row.at) {
+        m.trigger = stripCue(m.trigger, cue);
+        m.changes = stripCue(m.changes, cue);
+      }
+    }
+  }
+  return mutated;
+}
+
+describe('proof 6: the cue rows of addendum 006 (rules 11 and 12) stand in the table and its copy', () => {
+  it('passes on the real table, the real STATE-TABLE.md and the ids of sound/cues.json', () => {
+    const proof = proveCueRows(WALK_STATE_TABLE, stateTableMarkdown, SOUND_CUE_IDS, ADDENDUM_006_CUE_ROWS);
+    expect(proof.errors).toEqual([]);
+    expect(proof.ok).toBe(true);
+  });
+
+  it('reads a cue list that holds the five new ids of addendum 006', () => {
+    for (const id of ['P28', 'P29', 'H30', 'M35', 'M36']) {
+      expect(SOUND_CUE_IDS.has(id), id).toBe(true);
+    }
+  });
+
+  for (const row of ADDENDUM_006_CUE_ROWS) {
+    for (const cue of row.cues) {
+      it(`FAILS if cue ${cue} leaves ${row.kind} ${row.at} in the table (${row.rule})`, () => {
+        const proof = proveCueRows(
+          tableWithoutCueAt(row, cue),
+          stateTableMarkdown,
+          SOUND_CUE_IDS,
+          ADDENDUM_006_CUE_ROWS,
+        );
+        expect(proof.ok).toBe(false);
+        expect(proof.errors.join('\n')).toContain(`"${row.at}": the table does not name cue ${cue} there`);
+      });
+
+      it(`FAILS if cue ${cue} leaves the line of ${row.kind} ${row.at} in STATE-TABLE.md (${row.rule})`, () => {
+        const proof = proveCueRows(
+          WALK_STATE_TABLE,
+          stripCue(stateTableMarkdown, `\`${cue}\``),
+          SOUND_CUE_IDS,
+          ADDENDUM_006_CUE_ROWS,
+        );
+        expect(proof.ok).toBe(false);
+        expect(proof.errors.join('\n')).toContain(
+          `"${row.at}": STATE-TABLE.md does not name cue ${cue} there`,
+        );
+      });
+
+      it(`FAILS if cue ${cue} is not in the cue list (${row.rule}, ${row.kind} ${row.at})`, () => {
+        const ids = new Set(SOUND_CUE_IDS);
+        ids.delete(cue);
+        const proof = proveCueRows(WALK_STATE_TABLE, stateTableMarkdown, ids, ADDENDUM_006_CUE_ROWS);
+        expect(proof.ok).toBe(false);
+        expect(proof.errors.join('\n')).toContain(`"${row.at}": cue ${cue} is not in the cue list`);
+      });
+    }
+  }
+
+  it('FAILS if the mechanism row treasury_loose_treasure is renamed away', () => {
+    const mutated = cloneTable();
+    for (const area of mutated.areas) {
+      for (const m of area.mechanisms) {
+        if (m.id === 'treasury_loose_treasure') m.id = 'treasury_loose_things';
+      }
+    }
+    const proof = proveCueRows(mutated, stateTableMarkdown, SOUND_CUE_IDS, ADDENDUM_006_CUE_ROWS);
+    expect(proof.ok).toBe(false);
+    expect(proof.errors.join('\n')).toContain('mechanism "treasury_loose_treasure": the table has no such mechanism');
+  });
+
+  it('FAILS if the key room row plays H07 and H14 again where M35 plays in their place', () => {
+    const mutated = cloneTable();
+    for (const area of mutated.areas) {
+      for (const m of area.mechanisms) {
+        if (m.id === 'keyroom_spiked_ceiling') {
+          expect(m.changes).toContain('(cue M35, in place of H07 and H14;');
+          m.changes = m.changes.replace('(cue M35, in place of H07 and H14;', '(cues H07, H14;');
+        }
+      }
+    }
+    const proof = proveCueRows(mutated, stateTableMarkdown, SOUND_CUE_IDS, ADDENDUM_006_CUE_ROWS);
+    expect(proof.ok).toBe(false);
+    const text = proof.errors.join('\n');
+    expect(text).toContain('"keyroom_unlocked": the table still plays cue H07 in that area');
+    expect(text).toContain('"keyroom_unlocked": the table still plays cue H14 in that area');
+  });
+
+  it('FAILS if STATE-TABLE.md plays H07 and H14 again in the key room', () => {
+    const old = 'for walker to take back (cue `M35`, in place of `H07` and `H14`). |';
+    expect(stateTableMarkdown).toContain(old);
+    const brokenMarkdown = stateTableMarkdown.replace(old, 'for walker to take back (cues `H07`, `H14`). |');
+    const proof = proveCueRows(WALK_STATE_TABLE, brokenMarkdown, SOUND_CUE_IDS, ADDENDUM_006_CUE_ROWS);
+    expect(proof.ok).toBe(false);
+    expect(proof.errors.join('\n')).toContain('"keyroom_unlocked": STATE-TABLE.md still plays cue H07 in that area');
+  });
+
+  it('FAILS if the words "in place of H07 and H14" leave keyroom_unlocked', () => {
+    const mutated = cloneTable();
+    const st = allStates(mutated).find((s) => s.id === 'keyroom_unlocked')!;
+    st.description = st.description.replace(', in place of H07 and H14', '');
+    const proof = proveCueRows(mutated, stateTableMarkdown, SOUND_CUE_IDS, ADDENDUM_006_CUE_ROWS);
+    expect(proof.ok).toBe(false);
+    expect(proof.errors.join('\n')).toContain('"keyroom_unlocked": the table does not say that cue H07 is replaced there');
   });
 });

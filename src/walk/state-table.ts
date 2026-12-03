@@ -106,6 +106,8 @@ export interface WalkArea {
 export interface GlobalMessageItem {
   thing: ToolId;
   mustCarry: boolean;
+  /** Cue played when the thing is picked up from the floor (addendum 006, rule 12). Read by `proveCueRows`. */
+  pickedUpFromFloorCue?: string;
   take?: string;
   where?: string;
   dropped: string;
@@ -1175,6 +1177,154 @@ export function proveUnreachableToolReturns(
       }
     } else if (afterLoc !== 'rides_at') {
       errors.push(`Tool "${thing}" returned to "${afterLoc}", expected "rides_at"`);
+    }
+  }
+
+  return { ok: errors.length === 0, errors };
+}
+
+// ---------------------------------------------------------------------------
+// Cue rows (kit/addenda/006-a-status-and-its-turn-cue-list.md, rules 11 and 12)
+// ---------------------------------------------------------------------------
+
+/**
+ * One row the cue list asks of the table: the cues named at a state, at a mechanism row,
+ * or on a thing of `globalMessages` (picked up from the floor).
+ */
+export interface CueRowExpectation {
+  /** Where the row comes from, e.g. "006 rule 11". */
+  rule: string;
+  kind: 'state' | 'mechanism' | 'item';
+  /** State id, mechanism id, or thing. */
+  at: string;
+  cues: string[];
+  /** Cues the row names only as replaced ("in place of ..."); the area plays them nowhere. */
+  inPlaceOf?: string[];
+  /** Where the Markdown copy holds the cue: the row itself (default) or the row's area section. */
+  markdownIn?: 'row' | 'area';
+}
+
+function hasCueId(text: string, cueId: string): boolean {
+  return new RegExp(`(^|[^A-Za-z0-9])${cueId}([^A-Za-z0-9]|$)`).test(text);
+}
+
+function withoutInPlaceOf(text: string): string {
+  return text.replace(/in place of [^.;)|]*/g, '');
+}
+
+function areaOwnText(area: WalkArea): string {
+  const parts: string[] = [];
+  for (const s of area.states) {
+    parts.push(s.description, ...s.openPoints, ...s.transitions.map((t) => t.description));
+  }
+  for (const m of area.mechanisms) parts.push(m.trigger, m.changes, ...m.openPoints);
+  for (const c of area.creatures) parts.push(c.trigger, c.behavior);
+  return parts.join('\n');
+}
+
+interface CueRowPlace {
+  /** The table's own words at the row. */
+  text: string;
+  /** The words of the row's area (empty for a thing, which has no area). */
+  areaText: string;
+  /** How the Markdown copy starts the row's line. */
+  markdownLineStart: string;
+}
+
+function findCueRowPlace(table: WalkStateTable, row: CueRowExpectation): CueRowPlace | undefined {
+  if (row.kind === 'item') {
+    const item = [...table.globalMessages.items, ...table.globalMessages.neededLater].find(
+      (i) => i.thing === row.at,
+    );
+    if (!item) return undefined;
+    return {
+      text: item.pickedUpFromFloorCue ?? '',
+      areaText: '',
+      markdownLineStart: '- Picked up from the floor',
+    };
+  }
+  for (const area of table.areas) {
+    if (row.kind === 'state') {
+      const state = area.states.find((s) => s.id === row.at);
+      if (state) {
+        return {
+          text: state.description,
+          areaText: areaOwnText(area),
+          markdownLineStart: `| \`${state.id}\` |`,
+        };
+      }
+    } else {
+      const mech = area.mechanisms.find((m) => m.id === row.at);
+      if (mech) {
+        return {
+          text: `${mech.trigger}\n${mech.changes}`,
+          areaText: areaOwnText(area),
+          markdownLineStart: `| ${mech.name} |`,
+        };
+      }
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Proof 6: every cue row of addendum 006 (rules 11 and 12) stands in the table at the place
+ * named, with an id the cue list holds, and the Markdown copy holds the same row.
+ * `rows` and `cueIds` come from outside the table (the rules and `sound/cues.json`).
+ */
+export function proveCueRows(
+  table: WalkStateTable,
+  markdown: string,
+  cueIds: ReadonlySet<string>,
+  rows: readonly CueRowExpectation[],
+): ProofResult {
+  const errors: string[] = [];
+  const mdLines = markdown.split('\n');
+  const mdSections = markdown.split('\n## ');
+
+  for (const row of rows) {
+    const label = `${row.rule}, ${row.kind} "${row.at}"`;
+    for (const cue of [...row.cues, ...(row.inPlaceOf ?? [])]) {
+      if (!cueIds.has(cue)) errors.push(`${label}: cue ${cue} is not in the cue list`);
+    }
+
+    const place = findCueRowPlace(table, row);
+    if (!place) {
+      errors.push(`${label}: the table has no such ${row.kind}`);
+      continue;
+    }
+    for (const cue of row.cues) {
+      if (!hasCueId(withoutInPlaceOf(place.text), cue)) {
+        errors.push(`${label}: the table does not name cue ${cue} there`);
+      }
+    }
+
+    const mdLine = mdLines.find((l) => l.startsWith(place.markdownLineStart));
+    const mdSection = mdLine === undefined ? undefined : mdSections.find((sec) => sec.includes(mdLine));
+    if (mdLine === undefined || mdSection === undefined) {
+      errors.push(`${label}: STATE-TABLE.md has no line for it`);
+      continue;
+    }
+    const mdText = row.markdownIn === 'area' ? mdSection : mdLine;
+    for (const cue of row.cues) {
+      if (!hasCueId(withoutInPlaceOf(mdText), cue)) {
+        errors.push(`${label}: STATE-TABLE.md does not name cue ${cue} there`);
+      }
+    }
+
+    for (const cue of row.inPlaceOf ?? []) {
+      if (!hasCueId(place.text, cue)) {
+        errors.push(`${label}: the table does not say that cue ${cue} is replaced there`);
+      }
+      if (hasCueId(withoutInPlaceOf(place.areaText), cue)) {
+        errors.push(`${label}: the table still plays cue ${cue} in that area`);
+      }
+      if (!hasCueId(mdLine, cue)) {
+        errors.push(`${label}: STATE-TABLE.md does not say that cue ${cue} is replaced there`);
+      }
+      if (hasCueId(withoutInPlaceOf(mdSection), cue)) {
+        errors.push(`${label}: STATE-TABLE.md still plays cue ${cue} in that area`);
+      }
     }
   }
 

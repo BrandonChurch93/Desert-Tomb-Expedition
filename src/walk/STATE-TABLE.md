@@ -4,6 +4,7 @@ Phase 1, step 1 (`kit/08-BUILD-ORDER.md`).
 Structured data: `src/walk/state-table.json` and `src/walk/state-table.ts`.
 Proof suite: `src/walk/state-table.test.ts`.
 Sources: `kit/02-SUBJECT.md`, `config/showcase.json`, `world/layout.json`, `world/inventory.json`.
+Cue rows: `sound/cues.json` as addendum 006 has it (`kit/addenda/006-a-status-and-its-turn-cue-list.md`, rules 11 and 12).
 
 Every row whose detail is left open by the pictures or layout takes the reading of `kit/02-SUBJECT.md` ("Points the pictures do not settle") and is marked `[OPEN POINT]`.
 
@@ -14,6 +15,7 @@ Every row whose detail is left open by the pictures or layout takes the reading 
 - Danger (SP2): no health bar, no score, no game over. Every set-back flashes the picture for `0.5 s` (`danger.flashSeconds`), plays its cause cue (`U03`, `U04`, or `U05`), returns the walker to a state strictly before the obstacle with return cue `U06`, and keeps tools in hand or where they ride (mask in hand in the escape).
 - Pick-up messages: floating words in warm white with soft dark shadow, no panel, never fixed to the screen, no sound (`messages.look`, `messages.sound = "none"`), sized to read at `1.5 m` (`messages.readDistanceM`).
 - Dropped and unreachable tools: a reachable dropped tool shows its dropped words above it after `3 s` (`messages.dropSeconds`) until picked up; past `4 m` (`messages.dropFarM`) the same words show once at `1.5 m` reading distance in the direction of the thing, then fade. An unreachable tool (down the bridge shaft, behind a shut door or dropped slab, under escape sand, or inside after the tomb front falls) shows no dropped words (any showing clear at once) and returns automatically to its `returnsTo` after `8 s` (`messages.returnSeconds`) with no message.
+- Picked up from the floor (addendum 006, rule 12): the key by cue `P24`, the brush by cue `H29`.
 - No-message items: `the map`, `jars`, `coins`, `the gold scorpion jewel`.
 - Way-forward gate (`messages.wayForward`): the sun disc will not turn in the tomb front door seal until `torch`, `prybar`, and `disc` are all with the walker (in a hand or where each rides; the torch standing in the iron stake holder at the door seal counts as with the walker), and the seal is brushed clear with `brush`.
 
@@ -64,8 +66,8 @@ Pictures: `S02`, `S13`. Floor level: `-1.2 m` (drift rises to `0 m` at threshold
 | --- | --- | --- | --- | --- |
 | `front_canyon_entry` | `[4.589, -1.2, 28.553]` | Slot canyon mouth (20 m long, 2.5 m wide, 35-deg bend at 8 m; tomb front hidden until past bend). | `walk_canyon_to_door` -> `front_door_seal`; `return_to_camp_for_tools` (optional) -> `camp_arrival` | SP4, layout. |
 | `front_door_seal` | `[0, -0.1, 1.1]` | At carved tomb front; door seal starts under sand (SP10); iron stake torch holder stands in drift beside door. | `brush_door_seal` (requires `brush`) -> `front_seal_cleared`; `return_to_camp_from_door` (optional) -> `camp_arrival` | SP1, SP10. `[OPEN POINT]` Point 16: exact placement of iron stake torch holder beside door seal is builder's to log. |
-| `front_seal_cleared` | `[0, -0.1, 1.1]` | Sand brushed clear. Way forward stays shut until `torch`, `prybar`, and `disc` are all with walker (torch in door-seal iron holder counts as with walker). | `fit_and_turn_sun_disc` (door-seal gate: requires `torch`, `prybar`, `disc`) -> `front_door_open`; `return_to_camp_for_missing_tool` (optional) -> `camp_arrival` | SP3, SP10, SP15. `[OPEN POINT]` Point 14: slab grind speed not settled (layout estimates 8 s). |
-| `front_door_open` | `[0, -0.1, 1.1]` | Door slab has ground 3.2 m into floor with sun disc embedded (SP15); dark entry ramp opens ahead. | `enter_tomb_threshold` -> `ramp_top` | SP15. |
+| `front_seal_cleared` | `[0, -0.1, 1.1]` | Sand brushed clear. Way forward stays shut until `torch`, `prybar`, and `disc` are all with walker (torch in door-seal iron holder counts as with walker). While a tool is missing the sun disc will not turn: the disc seats (cue `M01`) and knocks dead in its seat (cue `P05`); the message names the missing tool. | `fit_and_turn_sun_disc` (door-seal gate: requires `torch`, `prybar`, `disc`) -> `front_door_open`; `return_to_camp_for_missing_tool` (optional) -> `camp_arrival` | SP3, SP10, SP15. `[OPEN POINT]` Point 14: slab grind speed not settled (layout estimates 8 s). |
+| `front_door_open` | `[0, -0.1, 1.1]` | Door slab has ground 3.2 m into floor with sun disc embedded (SP15); dark entry ramp opens ahead. As the top of the slab clears the doorway, stale cool air flows out past the walker for about three seconds; the torch flame leans outward and sand on the drift stirs (cue `M07`). | `enter_tomb_threshold` -> `ramp_top` | SP15. |
 
 ### Mechanisms
 
@@ -131,7 +133,7 @@ Pictures: `S04`. Floor level: `-3.5 m`. Optional: no.
 | --- | --- | --- | --- | --- |
 | `pillars_entry` | `[0, -3.5, -28]` | Tall 25 m x 10 m x 9 m hall. Starts dark except roof-hole sun shaft (SP5, SP17). Oil troughs in front of columns (SP7). | `light_pillars_oil_troughs` -> `pillars_lit` | SP4, SP5, SP7, SP17. `[OPEN POINT]` Point 16 (wall holder). |
 | `pillars_lit` | `[-1.9, -3.5, -29.6]` | Fire burns around hall in both oil troughs. Four bronze mirrors on stands (SP7); optional treasury doorway off right trough gap at z -39.75. | `align_four_mirrors` -> `pillars_mirrors_aligned`; `enter_treasury_before_mirrors` (optional) -> `treasury_entry` | SP7. `[OPEN POINT]` Point 14 (fire race speed; layout estimate 6 s). |
-| `pillars_mirrors_aligned` | `[0, -3.5, -51.5]` | Sun beam hits gold sun seal; seal glows; far door's two stone leaves slide apart 1.4 m each into wall (SP4). | `cross_pillars_far_door` -> `bridge_near_ledge`; `enter_treasury_after_mirrors` (optional) -> `treasury_entry` | SP4, SP7. `[OPEN POINT]` Point 14 (mirror/door speeds; layout estimate 6 s). |
+| `pillars_mirrors_aligned` | `[0, -3.5, -51.5]` | Sun beam hits gold sun seal. When the beam reaches the seal it glows; the seam between the two leaves cracks open and dust falls from it (cue `M13`); then the leaves slide apart 1.4 m each into the wall (cue `M14`; SP4). The gold seal stays whole. | `cross_pillars_far_door` -> `bridge_near_ledge`; `enter_treasury_after_mirrors` (optional) -> `treasury_entry` | SP4, SP7. `[OPEN POINT]` Point 14 (mirror/door speeds; layout estimate 6 s). |
 
 ### Mechanisms
 
@@ -165,7 +167,7 @@ Pictures: `S05`. Floor level: `-3.5 m`. Optional: yes (leaves and returns to Hal
 | --- | --- | --- | --- |
 | Treasury chest lid | Pry bar levers shut chest lid. | Lid tips back, revealing gold scorpion jewel. | SP8. |
 | Hidden carved wall drawing | Brush clears dust off carved wall. | Carved and painted relief of what waits ahead is revealed. | SP8. |
-| Loose treasury jars, coins, and heaped treasure (optional) | Hand reaches into heaped gold vessels/bangles/beads (cue `P22`) or picks up/throws loose clay jars and coins. | Heaped treasure shifts (cue `P22`); thrown jars break; no pick-up messages. | — |
+| Loose treasury jars, coins, and heaped treasure (optional) | Hand reaches into heaped gold vessels/bangles/beads (cue `P22`) or picks up/throws loose clay jars and coins. | Heaped treasure shifts (cue `P22`); thrown jars break; no pick-up messages. A clay jar struck with the pry bar breaks where it stands (cue `P10`), and its shards scatter and settle (cue `P11`). One of the three large clay jars, struck hard with the pry bar or tipped over, breaks and spills old dry grain across the floor (cue `P12`). When a thing is pulled out of a heap or thrown into it, part of the heap slides a little and settles (cue `P23`). | `[OPEN POINT]` Which of the three large clay jars holds the grain (cue `P12`) is the builder's, logged (addendum 006, rule 11). |
 
 ### Set-backs and creatures
 
@@ -196,6 +198,7 @@ Pictures: `S06`. Floor level: `-3.5 m` (shaft floor `-15.5 m`). Optional: no.
 | Bridge oil basin, gutter and fire bowls | Lit torch touched to near-ledge oil basin. | Fire runs along left-wall oil gutter and far-ledge floor channel to light both far fire bowls. | SP14. `[OPEN POINT]` Point 14 (gutter speed). |
 | Bridge and pull chain | Walker pulls chain on near ledge. | Stone bridge swings into place across shaft. | SP1. `[OPEN POINT]` Point 14 (bridge swing speed; layout estimate 6 s). |
 | Swinging half-moon blades | Always swinging out of step on way in. | Four half-moon blades on chain pairs swing across span; hit sets walker back to near ledge. | SP9. `[OPEN POINT]` Point 14 (blade speeds/phases). |
+| A tool falls down the shaft under the blade bridge | A tool falls down the shaft under the blade bridge. | The fall is silent; the landing is the thing's own dropped-on-stone cue (`H13`, `H21`, `P06`, `P21` or `P27`), placed at the shaft floor of `world/layout.json` and as late as the fall takes. | — |
 
 ### Set-backs
 
@@ -219,14 +222,14 @@ Pictures: `S07`. Floor level: `-3.5 m`. Optional: no.
 | State ID | Position | Description | Acts to move on | Settled / Open points |
 | --- | --- | --- | --- | --- |
 | `keyroom_entry` | `[0, -3.5, -65.0]` | 4 m x 4 m x 3 m room entered straight from far ledge (SP4, SP19). Starts dark with 2 unlit wall torches (SP5). Spiked ceiling at rest (spike tips 2.4 m above floor); key on pedestal; 2 bronze gears in left wall recess. Set-back point. | `take_key_from_pedestal` -> `keyroom_trap_active` | SP4, SP5, SP19. `[OPEN POINT]` Point 16 (wall holder). |
-| `keyroom_trap_active` | `[-0.5, -3.5, -67.2]` | Key lifted (rides in left-hip satchel); entry slab (2.2 m) and far slab (2.0 m) drop shut; gears turn; spiked ceiling descends (catches standing walker at 1.65 m eye height after 0.75 m travel; ~20 s planning number). | `jam_gears_with_prybar` (requires `prybar`) -> `keyroom_unlocked`; `caught_by_spiked_ceiling` (set-back) -> `keyroom_entry` | SP16. `[OPEN POINT]` Point 14 (ceiling descent speed; planning number ~20 s). |
-| `keyroom_unlocked` | `[0, -3.5, -69.5]` | Pry bar jammed into gears: ceiling stops where it is, both slabs lift and lock open (including for escape), and pry bar comes free for walker to take back (SP16, manager ruling Dec 2, 2026). | `enter_gallery` -> `gallery_entry` | SP16. |
+| `keyroom_trap_active` | `[-0.5, -3.5, -67.2]` | Key lifted (rides in left-hip satchel); entry slab (2.2 m) and far slab (2.0 m) drop shut; gears turn; spiked ceiling descends (catches standing walker at 1.65 m eye height after 0.75 m travel; ~20 s planning number). As the key comes off, the top stone of the pedestal sinks a few centimetres with a stone click (cue `M21`); then both slabs drop (cue `M22`) and the ceiling starts (cue `M23`). After a ceiling set-back the top stone is up again with the key on it. | `jam_gears_with_prybar` (requires `prybar`) -> `keyroom_unlocked`; `caught_by_spiked_ceiling` (set-back) -> `keyroom_entry` | SP16. `[OPEN POINT]` Point 14 (ceiling descent speed; planning number ~20 s). `[OPEN POINT]` Depth the top stone of the pedestal sinks (a few centimetres, cue `M21`) is the builder's number, logged (addendum 006, rule 11). |
+| `keyroom_unlocked` | `[0, -3.5, -69.5]` | Pry bar jammed into gears: ceiling stops where it is, both slabs lift and lock open (including for escape), and pry bar comes free for walker to take back (SP16, manager ruling Dec 2, 2026). Once both slabs have locked open the walker pulls the pry bar out of the gears (cue `M35`, in place of `H07` and `H14`). | `enter_gallery` -> `gallery_entry` | SP16. |
 
 ### Mechanisms
 
 | Mechanism | Trigger | What it changes | Settled / Open points |
 | --- | --- | --- | --- |
-| Spiked ceiling and drop doors | Key lifted from pedestal; then pry bar jammed into left-wall gears. | Lifting key drops both slabs and starts ceiling descending; jamming gears stops ceiling, lifts and locks both slabs open (far door and entry slab at z -65.85: cues `M26`, `M06`), and frees pry bar from the bronze gears for walker to take back (cues `H07`, `H14`). | SP16. `[OPEN POINT]` Point 14 (descent and door lift speeds). |
+| Spiked ceiling and drop doors | Key lifted from pedestal; then pry bar jammed into left-wall gears. | Lifting key drops both slabs and starts ceiling descending; jamming gears stops ceiling, lifts and locks both slabs open (far door and entry slab at z -65.85: cues `M26`, `M06`), and frees pry bar from the bronze gears for walker to take back (cue `M35`, in place of `H07` and `H14`). | SP16. `[OPEN POINT]` Point 14 (descent and door lift speeds). |
 
 ### Set-backs
 
@@ -251,8 +254,8 @@ Pictures: `LOOK`, `S08`, `S09`, `T-D`, `T-E`, `T-G`, `T-H`. Floor level: `-3.5 m
 | --- | --- | --- | --- | --- |
 | `gallery_entry` | `[0, -3.5, -70.2]` | Door from key room. 34.3 m x 8.8 m x 6.5 m hall with 8 standing gold kings on plinths per side (SP4, SP6; King 3 leans 18 deg on broken plinth). Starts dark (SP5); 16 wall torches lit only by touch (SP18). Giant scorpion waits in dark end bay (SP13). Set-back point. | `walk_gallery_lighting_torches` -> `gallery_approaching` | SP4, SP5, SP6, SP13, SP18. `[OPEN POINT]` Point 5 (far eight kings arrangement chosen and logged by builder), Point 16 (wall holder). |
 | `gallery_approaching` | `[-2.6, -3.5, -91.35]` | Advancing down gallery lighting wall torches as sand trickles from ceiling crack. | `trigger_scorpion_emergence` -> `gallery_scorpion_fight` | SP13, SP18. |
-| `gallery_scorpion_fight` | `[0, -3.5, -96.0]` | Giant scorpion emerges when right pillar 7 torch is lit OR walker passes z = -94.85 (whichever comes first) to within striking reach of `[0, -3.5, -96.0]`. | `defeat_scorpion` (requires `prybar`) -> `gallery_scorpion_defeated`; `struck_by_scorpion` (set-back) -> `gallery_entry` | SP2, SP13. `[OPEN POINT]` Point 14 (scorpion walk/strike speeds). |
-| `gallery_scorpion_defeated` | `[0, -3.5, -103.5]` | Giant scorpion fallen after 3 or 4 pry bar hits (seeded). Walker may light remaining torches (pillars 8-9). | `enter_burial_chamber` -> `burial_entry` | SP18. |
+| `gallery_scorpion_fight` | `[0, -3.5, -96.0]` | Giant scorpion emerges when right pillar 7 torch is lit OR walker passes z = -94.85 (whichever comes first) to within striking reach of `[0, -3.5, -96.0]`. When it comes within reach and spreads its claws, and again each time it squares up after a miss, it gives a dry rattling hiss made by its plates, not a voice (cue `C07`). | `defeat_scorpion` (requires `prybar`) -> `gallery_scorpion_defeated`; `struck_by_scorpion` (set-back) -> `gallery_entry` | SP2, SP13. `[OPEN POINT]` Point 14 (scorpion walk/strike speeds). |
+| `gallery_scorpion_defeated` | `[0, -3.5, -103.5]` | Giant scorpion fallen after 3 or 4 pry bar hits (seeded). For a few seconds after it falls its claws and tail tick on the stone, slower each time; then it is still (cue `C13`). It does not get up. Walker may light remaining torches (pillars 8-9). | `enter_burial_chamber` -> `burial_entry` | SP18. |
 
 ### Mechanisms
 
@@ -284,7 +287,7 @@ Pictures: `S10`, `S11`, `T-F`. Floor level: `-3.5 m` (raised sarcophagus floor `
 | `burial_entry` | `[0, -3.5, -104.5]` | 6.25 m x 7.5 m x 4.2 m chamber on one floor level (SP4) with gold walls, star ceiling, black granite sarcophagus (1.5 m x 2.75 m x 1.0 m), heaped treasure, 2 short fire troughs, back-wall oil channel. Starts dark (SP5). Small scorpions and scarabs scatter. | `light_burial_oil_channel` -> `burial_lit` | SP4, SP5. `[OPEN POINT]` Point 11 (dark heaps beside platform: coins or rubble has no ruling), Point 16 (standing iron holder beside sarcophagus), Point 17 (scarabs count/placement/timing). |
 | `burial_lit` | `[-0.25, -3.5, -105.375]` | Both short fire troughs and back-wall oil channel ablaze. | `unlock_sarcophagus` (requires `key`) -> `burial_unlocked` | SP5. `[OPEN POINT]` Point 14 (oil fire race speed; layout estimate 5 s). |
 | `burial_unlocked` | `[0, -3.0, -108.438]` | Key taken from satchel and turned in lock at foot of sarcophagus. Torch set in standing iron holder; pry bar on belt loop. | `push_sarcophagus_lid` -> `burial_lid_open` | `[OPEN POINT]` Point 16 (standing iron holder placement). |
-| `burial_lid_open` | `[-1.312, -3.0, -110.25]` | Granite lid pushed aside about half its width with both hands, exposing wrapped body with life-size gold burial mask. | `lift_burial_mask` -> `escape_burial_start` | SP4. |
+| `burial_lid_open` | `[-1.312, -3.0, -110.25]` | Granite lid pushed aside about half its width with both hands, exposing wrapped body with life-size gold burial mask. When the lid has gone about half its width it stops with one deep knock and grit settles along the rim (cue `M36`); a breath of old air and fine dust lifts out of the open half of the box and hangs in the firelight (cue `M34`). The lid stays on the box. | `lift_burial_mask` -> `escape_burial_start` | SP4. |
 
 ### Mechanisms
 
@@ -293,7 +296,7 @@ Pictures: `S10`, `S11`, `T-F`. Floor level: `-3.5 m` (raised sarcophagus floor `
 | Burial chamber oil channel and fire troughs | Lit torch touched to short fire trough / oil channel. | Fire races around chamber and blazes. | SP5. `[OPEN POINT]` Point 14 (fire speed). |
 | Sarcophagus lock and lid | Key turned in lock; then both hands push lid. | Lock opens; granite lid slides aside about half its width. | SP4. `[OPEN POINT]` Point 16 (standing iron holder). |
 | The collapse | Lifting the gold burial mask off the body. | Floor shudders, sand pours through seams, cracks run up walls; starts escape sequence through areas 8, 7, 6, 5, 4, 3, 2 (SP12). | SP12. `[OPEN POINT]` Point 14 (collapse and sand rise speeds). |
-| Burial chamber heaped treasure and gold vessels (optional) | Hand reaches into heaped treasure along both side walls (cue `P22`) or picks up/drops loose gold cups, bowls, or ornaments (cues `P20`, `P21`). | Heaped treasure shifts (cue `P22`); loose gold vessels and ornaments can be picked up/dropped (cues `P20`, `P21`); no pick-up messages. | `[OPEN POINT]` Point 11 (dark heaps beside platform: coins or rubble). |
+| Burial chamber heaped treasure and gold vessels (optional) | Hand reaches into heaped treasure along both side walls (cue `P22`) or picks up/drops loose gold cups, bowls, or ornaments (cues `P20`, `P21`). | Heaped treasure shifts (cue `P22`); loose gold vessels and ornaments can be picked up/dropped (cues `P20`, `P21`); no pick-up messages. When a thing is pulled out of a heap or thrown into it, part of the heap slides a little and settles (cue `P23`). | `[OPEN POINT]` Point 11 (dark heaps beside platform: coins or rubble). |
 
 ### Pick-up messages and creatures
 
