@@ -65,7 +65,7 @@ def part_funcs(Part, inset, plinth_uv):
             r = random.Random(hash((round(pt[0], 4), round(pt[1], 4), round(pt[2], 4), SEED)))
             return (pt[0] + r.uniform(-amp, amp), pt[1] + r.uniform(-amp, amp), pt[2] + r.uniform(-amp, amp))
 
-        def block(c, tops=None, amp=0.016, n=5, skip=(), top_kind='fresh', top_fn=None, rough=0.022):      # follow-up 11: 0.045 stood the break's triangles 22 degrees (median) off their face: crumpled, not broken
+        def block(c, tops=None, amp=0.016, n=5, skip=(), top_kind='fresh', top_fn=None, rough=0.032):      # follow-up 11: 0.045 stood the break's triangles 22 degrees (median) off their face: crumpled, not broken
             """c[(i, j, k)]: eight corners (i across x, j up, k along z). Each face is a grid of n by n, its points
             shifted by jig; points of the top keep to top_fn(x, z) if given. skip: faces left out (hidden ones)."""
             F = {'+y': ([(0, 1, 0), (1, 1, 0), (1, 1, 1), (0, 1, 1)], (0, 1, 0)), '+x': ([(1, 0, 0), (1, 0, 1), (1, 1, 1), (1, 1, 0)], (1, 0, 0)),
@@ -131,14 +131,17 @@ def part_funcs(Part, inset, plinth_uv):
         lumps = [(1.02, 0.38, 0.34, 0.24, 0.30), (1.24, -0.16, 0.26, 0.17, 0.22), (1.00, -0.50, 0.22, 0.14, 0.26), (1.46, 0.20, 0.16, 0.11, 0.15),
                  (1.34, -0.60, 0.13, 0.09, 0.12), (0.92, 0.05, 0.15, 0.10, 0.13), (1.12, 0.62, 0.11, 0.07, 0.10), (1.40, -0.30, 0.09, 0.06, 0.08),
                  (0.88, -0.24, 0.10, 0.07, 0.09), (1.22, 0.14, 0.07, 0.05, 0.07), (1.50, -0.05, 0.06, 0.04, 0.06)]             # x, z, size x, size y, size z
-        for (cx, cz, sx, sy, sz) in lumps:
+        # follow-up 12: the lumps stood on the floor under the bank and showed thin slivers with dark under-edges. The five
+        # smallest are out; the others are lifted onto the sand (0.07 m at 1.0 m before the plinth's middle, none from 1.4 m).
+        for (cx, cz, sx, sy, sz) in [l for l in lumps if l[3] >= 0.10]:
+            y0l = y0 + 0.07 * max(0.0, min(1.0, (1.4 - cx) / 0.4))
             turn = rng.uniform(0, math.pi); ca, sa = math.cos(turn), math.sin(turn)
             c = {}
             for i in (0, 1):
                 for k in (0, 1):
                     lx = (i - 0.5) * sx * rng.uniform(0.8, 1.15); lz = (k - 0.5) * sz * rng.uniform(0.8, 1.15)
                     px, pz = cx + lx * ca - lz * sa, cz + lx * sa + lz * ca
-                    c[(i, 0, k)] = (px, y0, pz); c[(i, 1, k)] = (cx + (px - cx) * 0.78, y0 + sy * rng.uniform(0.7, 1.0), cz + (pz - cz) * 0.78)
+                    c[(i, 0, k)] = (px, y0l, pz); c[(i, 1, k)] = (cx + (px - cx) * 0.78, y0l + sy * rng.uniform(0.7, 1.0), cz + (pz - cz) * 0.78)
             block(c, amp=min(0.012, sx * 0.07), n=3, rough=min(0.014, sx * 0.06))
         # the faces of broken stone: each in a rect of its own of the fresh square, packed in shelves at one scale
         def size(grid):
@@ -264,6 +267,7 @@ def part_funcs(Part, inset, plinth_uv):
                 # the bank's light sheet is laid out by the distance from the wall, and a wider bank reads texels that no
                 # bake has written (a first take widened it and showed a dark rim at the toe)
                 ht = ht + 0.04 * bay
+                ht = ht * 1.2      # follow-up 12: a fifth higher; beside LOOK the bank lay lower
                 f1, f2, f3, f4 = 0.72 + 0.08 * bay, 0.46 + 0.20 * bay, 0.24 + 0.26 * bay, 0.07 + 0.13 * bay
                 rows.append([(xw, ht, z), (xw - side * wd * 0.30, ht * f1, z), (xw - side * wd * 0.55, ht * f2, z),
                              (xw - side * wd * 0.78, ht * f3, z), (xw - side * wd * 0.92, ht * f4, z), (xw - side * wd, 0.035 + 0.03 * bay, z), (xw - side * wd2, -0.004, z)])

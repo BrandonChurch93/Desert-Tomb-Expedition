@@ -61,7 +61,9 @@ BOUNCE_GAIN = float(os.environ.get('ARCH_BOUNCE_GAIN', 3.0))
 # 0.66 m by 0.33 m. The emitter: spheres up that height, (height over the fire point's y, radius, share of the watts),
 # and a lobe upward from the tip (watts as a point light's, cone in degrees).
 FLAME = json.loads(os.environ['ARCH_FLAME']) if os.environ.get('ARCH_FLAME') else [(-0.03, 0.13, 0.22), (0.14, 0.15, 0.30), (0.31, 0.13, 0.28), (0.47, 0.09, 0.20)]
-GLOW = json.loads(os.environ['ARCH_GLOW']) if os.environ.get('ARCH_GLOW') else [(0.68, 0.12, 260.0), (1.00, 0.12, 150.0), (1.40, 0.12, 60.0), (2.00, 0.20, 110.0, 2.2, 0.90), (2.60, 0.12, 70.0, 1.1, 0.95)]      # (height over the fire point's y, radius, watts); the top one: 95 W, then 24 W (follow-up 7), now 60 W (follow-up 8: the patch that asked for less lay, in LOOK, on the wall behind the pillar; by the shaft's own heights the top band stood at 0.40 of LOOK's)
+GLOW = json.loads(os.environ['ARCH_GLOW']) if os.environ.get('ARCH_GLOW') else [(0.68, 0.12, 260.0), (1.00, 0.12, 150.0), (1.40, 0.12, 60.0), (2.00, 0.20, 80.0, 2.2, 0.90), (2.60, 0.12, 30.0, 1.1, 0.95),
+        (2.00, 0.20, 45.0, 2.2, 0.90, 1.75), (2.00, 0.20, 45.0, 2.2, 0.90, -1.75),
+        (-0.50, 0.12, 70.0, 1.8, 0.30, 0.80), (0.50, 0.12, 70.0, 1.8, 0.30, 0.80), (-0.50, 0.12, 70.0, 1.8, 0.30, -0.80), (0.50, 0.12, 70.0, 1.8, 0.30, -0.80)]      # (height over the fire point's y, radius, watts); the top one: 95 W, then 24 W (follow-up 7), now 60 W (follow-up 8: the patch that asked for less lay, in LOOK, on the wall behind the pillar; by the shaft's own heights the top band stood at 0.40 of LOOK's)
 GLOW_REACH = float(os.environ.get('ARCH_GLOW_REACH', 1.5)); GLOW_OUT = float(os.environ.get('ARCH_GLOW_OUT', 0.40))
 PROBE_OUT = os.path.join(D.REPO, 'out', 'work', 'arch', 'probe_uv.json')
 # follow-up 6: King 1's sheets are baked on his mesh at 9dd1e3a of agent/blender-gallery-bay1 (the audit's helper found
@@ -388,7 +390,7 @@ def main():
         ld.energy = LIGHT_W * FLAME[0][2]; ld.shadow_soft_size = FLAME[0][1]
         for dy, rad, share in FLAME[1:]:
             l2 = ld.copy(); l2.energy = LIGHT_W * share; l2.shadow_soft_size = rad
-            o2 = bpy.data.objects.new('fire', l2); sc.collection.objects.link(o2); extra.append((o2, dy, 0.0))
+            o2 = bpy.data.objects.new('fire', l2); sc.collection.objects.link(o2); extra.append((o2, dy, 0.0, 0.0))
         # the glow up the shaft: LOOK reads the shaft brightest over the flame and still bright under the capital
         # (2.5, 1.9, about 1 and 0.3 times its value beside the flame, at -0.45, -0.05, +0.5 and +1.25 m). Small
         # lights up the shaft's aisle side with a reach of their own (GLOW_REACH), so that they light the shaft and
@@ -397,7 +399,7 @@ def main():
         # stands 1.0 m under the beam's underside, 0.9 m out from the flame: LOOK's soffits glow warm over each flame and
         # fall dark between; the flame's own lights, 3 m under them, light them nearly evenly (0.65 between two flames).
         for g in GLOW:
-            dy, rad, watts = g[:3]; g_reach = g[3] if len(g) > 3 else GLOW_REACH; g_out = g[4] if len(g) > 4 else GLOW_OUT
+            dy, rad, watts = g[:3]; g_reach = g[3] if len(g) > 3 else GLOW_REACH; g_out = g[4] if len(g) > 4 else GLOW_OUT; g_dz = g[5] if len(g) > 5 else 0.0      # follow-up 12: a sixth number, metres along the hall (+ toward the hall's near end)
             gl = bpy.data.lights.new('fire_glow', 'POINT'); gl.color = LIGHT_COLOR; gl.energy = watts; gl.shadow_soft_size = rad
             gl.use_nodes = True; gnt = gl.node_tree; gem = next(n for n in gnt.nodes if n.type == 'EMISSION'); glp = gnt.nodes.new('ShaderNodeLightPath')
             def gmath(op, a, b=None):
@@ -409,7 +411,7 @@ def main():
                 return n.outputs[0]
             gq = gmath('POWER', gmath('DIVIDE', glp.outputs['Ray Length'], g_reach), 4.0)
             gnt.links.new(gmath('POWER', gmath('MAXIMUM', gmath('SUBTRACT', 1.0, gq), 0.0), 2.0), gem.inputs['Strength'])
-            go = bpy.data.objects.new('fire_glow', gl); sc.collection.objects.link(go); extra.append((go, dy, g_out))
+            go = bpy.data.objects.new('fire_glow', gl); sc.collection.objects.link(go); extra.append((go, dy, g_out, g_dz))
     sc.render.engine = 'CYCLES'; c = sc.cycles
     c.device = 'CPU'; c.samples = samples; c.use_adaptive_sampling = False; c.sample_clamp_indirect = INDIRECT_CLAMP
     c.max_bounces = BOUNCES; c.diffuse_bounces = BOUNCES; c.glossy_bounces = 0; c.transmission_bounces = 0; c.volume_bounces = 0
@@ -432,8 +434,8 @@ def main():
         lid = f'torch_{side}_{num}'
         y0 = p[1] + (FLAME[0][0] if EMITTER == 'flame' else 0.08)
         lo.location = (p[0], -p[2], y0)
-        for o2, dy, out_ in extra:
-            o2.location = (p[0] - out_ * (1.0 if p[0] > 0 else -1.0), -p[2], p[1] + dy)      # out_: metres toward the aisle
+        for o2, dy, out_, dz_ in extra:
+            o2.location = (p[0] - out_ * (1.0 if p[0] > 0 else -1.0), -(p[2] + dz_), p[1] + dy)      # out_: metres toward the aisle
         bpy.ops.object.select_all(action='DESELECT'); hall.select_set(True); bpy.context.view_layer.objects.active = hall
         bpy.ops.object.bake(type='DIFFUSE')
         raw = np.empty(res * res * 4, np.float32); target.pixels.foreach_get(raw)
