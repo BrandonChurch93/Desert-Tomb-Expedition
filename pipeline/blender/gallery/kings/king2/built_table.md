@@ -34,7 +34,7 @@
 | robe_hips | 0.225 | 0.231 | +0.006 |
 | robe_mid | 0.201 | 0.207 | +0.006 |
 | robe_hem | 0.194 | 0.183 | -0.011 |
-| feet | 0.201 | 0.207 | +0.006 |
+| feet | 0.201 | 0.216 | +0.015 |
 | sickle_outer_edge_from_centre | 0.181 | 0.183 | +0.002 |
 
 | Other | sheet | built |

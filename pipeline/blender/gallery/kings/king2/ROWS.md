@@ -26,7 +26,9 @@ None. No picture was generated for King 2. Every surface is a procedural shader 
 | `public/assets/gallery/kings/king2/king2_albedo.png` | 2048, sRGB | `bake_king2.py` (emission bake of the base colour) |
 | `public/assets/gallery/kings/king2/king2_normal.png` | 2048, tangent space, linear | `bake_king2.py` (normal bake of the mesh's own bump) |
 | `public/assets/gallery/kings/king2/king2_orm.png` | 2048, linear, R ambient occlusion, G roughness, B metallic | `bake_king2.py` |
-| `public/assets/gallery/kings/king2/manifest.json` | bytes, sha256, triangles, the gold-is-metal check | `bake_king2.py` |
+| `public/assets/gallery/kings/king2/king2_fire_right2.png`, `king2_fire_right2.json` | baked light of the wall torch on pillar right 2, on `UVLightmap`, 1024, RGBM power 4, with its range | `bake_king2_light.py` |
+| `public/assets/gallery/kings/king2/king2_fire_right3.png`, `king2_fire_right3.json` | the same for the wall torch on pillar right 3 | `bake_king2_light.py` |
+| `public/assets/gallery/kings/king2/manifest.json` | bytes, sha256, triangles, the gold-is-metal check | `bake_king2.py`, `bake_king2_light.py` |
 
 Bytes and sha256 of each file: `manifest.json` (checked by `src/world/gallery/kings/king2.test.ts`).
 
@@ -42,10 +44,14 @@ python3 pipeline/blender/gallery/kings/king2/measure_sheet.py            # sheet
 python3 pipeline/blender/gallery/kings/king2/measure_sheet_2.py          # sheet_table_2.json (cap edge, horns, feet, rows of scales)
 $B --background --python pipeline/blender/gallery/kings/king2/build_king2.py   # out/work/k2/king2_build.blend, built_table.md
 $B --background --python pipeline/blender/gallery/kings/king2/bake_king2.py    # the .glb, the three maps, manifest.json
+$B --background --python pipeline/blender/gallery/kings/king2/bake_king2_light.py   # the two fire layers; always after bake_king2.py, which writes the manifest anew
 
 # stills (out/work/, never committed)
 $B --background --python pipeline/blender/gallery/kings/king2/render_king2.py -- clay out/work/k2/king2_clay_front.png 16
 $B --background --python pipeline/blender/gallery/kings/king2/render_king2.py -- maps out/work/k2/king2_maps_front.png 24
+# The still tool builds dist/ anew only when the code changed. After a bake alone, bring the new files into dist/ first,
+# or the still shows the maps of the last build:
+cp public/assets/gallery/kings/king2/* dist/assets/gallery/kings/king2/
 npm run still -- --view gallery.king2.close --tier film --size 2720x1530 --name king2_world_close
 
 npx vitest run src/world/gallery/kings/king2.test.ts
@@ -55,6 +61,25 @@ npx vitest run src/world/gallery/kings/king2.test.ts
 
 `build_king2.py` makes the figure in separate steps, each marked on its faces in the layer `k2_part` of `king2_build.blend` (1 body, 2 eyes, 3 head-dress, 4 beard, 5 robe, 6 cape, 7 what the hands hold): `make_body`, `make_eyes`, `make_headdress`, `make_beard`, `make_robe`, `make_cape`, `make_held`. The robe is one closed tube from the hem to under the cape; the cape is its own closed mantle. No work was done on the broken state.
 
+## What came from the first bay (branch `agent/blender-gallery-bay1`, read with `git show`, its files not edited)
+
+| Taken | From | Where it is now |
+|---|---|---|
+| the way of baking fire light: Cycles, black world, one torch a layer as a point light (colour 1.0, 0.50, 0.15; 260 W), diffuse pass without colour | `pipeline/blender/look/bake_bay1_lightmap.py` | `bake_king2_light.py` |
+| the packing: 8-bit RGBA, RGBM power 4, unassociated alpha, the fields of the layer's JSON | the same script, `public/assets/gallery/bay1/fires_left2.json` | `bake_king2_light.py` |
+| the binding: decode on the second UV set, added to the irradiance and, times 0.62 plus a warm floor, to the indirect specular term | `src/world/gallery/bay1/rgbm.ts` (`applyRgbmPow4Lightmap`) | `src/world/gallery/kings/king2.ts` (`applyKing2FireLayers`) |
+| the type of the layer's data | `src/world/gallery/bay1/rgbm.ts` (`LightmapMeta`) | imported as a type in `king2.ts` |
+
+King 2's own, and different from the bay: two layers in place of one (right 2 at 1.62 m, right 3 at 2.00 m, the nearest of the six torches the look view lights); 192 samples without the denoiser where the bay has 64 with it (denoised, the layers showed patches on the cheek); `KING2_LIGHT_INTENSITY` 0.3 where the bay has 1.0 (at 1.0 the gold blew out to flat yellow in the film-tier still); no flicker; no envMap.
+
+## The gold
+
+Set to King 1's values as the lead's audit measured them (sRGB luminance 0.80, metalness 0.88, roughness 0.34); what the maps hold is in `manifest.json` (`goldIsMetalCheck`).
+
 ## What is not there
 
-No light is baked for King 2: the model carries the second UV set `UVLightmap`, and no lightmap is made for it yet. In the world it is lit by the hall's own lights only.
+- The fire layers show patches on the cheek in the close view (island against island on `UVLightmap`); the cause is not found.
+- Blue stone (beard, blue scales) reads brown in the world: the torch colour holds 15 % blue.
+- The fire layers are a first bake: the blockers are the layout's plain boxes (floor, walls, plinth, ceiling, pillars 1 to 4), not the hall's architecture. The last bake follows when the hall stands.
+- The four other torches of the look view are not baked as layers.
+- The second state (broken at the waist): no work was done on it.

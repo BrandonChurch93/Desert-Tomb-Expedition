@@ -71,7 +71,7 @@ SICKLE_C, SICKLE_R = (-0.103, 0.787), 0.082   # the blade's outer arc: centre an
 HORN_PTS = [(0.040, 0.968), (0.062, 0.984), (0.090, 0.9915), (0.114, 0.975), (0.118, 0.948), (0.104, 0.928),
             (0.088, 0.936), (0.092, 0.954), (0.112, 0.966), (0.138, 0.965), (0.157, 0.953), (0.167, 0.936)]
 HORN_R_ROOT = 0.0205
-LEGS_IN, ANKLE_THICK = 5.0, 2.25
+LEGS_IN, ANKLE_THICK = 4.5, 2.25
 F_CAP_EDGE, CAP_ARCH = 0.927, 0.009     # the cap's lower edge at its sides, and its rise in the middle (measure_sheet_2.py: 0.929 to 0.932, 0.937)
 
 

@@ -34,7 +34,7 @@ def srgb(r, g, b):
 # Colours named from the sheet T-D (display values sampled by measure_sheet.py in the lit middle of each surface),
 # set a little lighter than the sampled pixel because the sheet's pixel is the surface under its light.
 # King 1's gold, measured in its maps by the lead's audit: sRGB luminance 0.80, metalness 0.88, roughness 0.34.
-GOLD_A, GOLD_B = srgb(244, 208, 128), srgb(230, 194, 112)
+GOLD_A, GOLD_B = srgb(255, 222, 140), srgb(246, 208, 122)   # baked with grime: luminance about 0.80
 GOLD_METAL = 0.88
 # The sheet's scales as lit there, medians by code: red (99, 39, 33), green (48, 72, 54), blue (43, 41, 71): deep and matt.
 STONE = {"k2_inlay_red": srgb(122, 44, 38), "k2_inlay_green": srgb(54, 90, 66), "k2_inlay_blue": srgb(50, 48, 98)}
@@ -116,7 +116,7 @@ def build_material(mat):
     vor = g.node("ShaderNodeTexVoronoi", feature="F1")
     nt.links.new(P, vor.inputs["Vector"]); vor.inputs["Scale"].default_value = 64.0
     dimple = g.ramp(vor.outputs["Distance"], 0.0, 0.55)
-    gold_rough = g.lerp(g.noise(P, 21.0), 0.28, 0.40)       # burnished, with fine wear only
+    gold_rough = g.lerp(g.noise(P, 21.0), 0.25, 0.37)       # burnished, with fine wear only
     gold_h = g.math("ADD", g.math("MULTIPLY", dimple, 0.75), g.math("MULTIPLY", g.noise(P, 9.0), 0.25))
 
     gold_mask = 1.0
@@ -125,8 +125,8 @@ def build_material(mat):
         nrm = g.bump(g.noise(P, 90.0, 2.0), 0.05, 0.0006)   # no lumps: the sheet's gold is smooth
     elif name == "k2_eye":
         # the eyeballs: gold of a deeper tone and less polish, so the eyes read as open between the lids
-        col = g.mix(0.55, gold_col, GRIME)
-        rough, metal = 0.50, GOLD_METAL
+        col = g.mix(0.88, gold_col, GRIME)
+        rough, metal = 0.60, 0.5
         nrm = g.bump(g.noise(P, 90.0, 2.0), 0.05, 0.0006)
     elif name in STONE:
         att = g.node("ShaderNodeAttribute", attribute_name="k2_edge")

@@ -1,7 +1,7 @@
 """King 2: the baked fire light, on the model's second UV set (UVLightmap), the first bay's way
 (read from origin/agent/blender-gallery-bay1: pipeline/blender/look/bake_bay1_lightmap.py and
 src/world/gallery/bay1/rgbm.ts): Cycles, black world, one wall torch a layer as a point light of the bay's colour and
-wattage, diffuse pass (direct and indirect, without colour), 64 samples, each layer an 8-bit RGBA PNG, RGBM power 4,
+wattage, diffuse pass (direct and indirect, without colour), 192 samples, each layer an 8-bit RGBA PNG, RGBM power 4,
 unassociated alpha, top row first, with its JSON beside it (the bay's fields).
 
 The layers are the two torches nearest to the plinth among the six the look view lights (pillars 2 to 4, both sides):
@@ -28,7 +28,7 @@ from common import REPO_ROOT, load_gallery_layout, three_to_blender  # noqa: E40
 
 WORK = os.path.join(REPO_ROOT, "out", "work", "k2")
 PUB = os.path.join(REPO_ROOT, "public", "assets", "gallery", "kings", "king2")
-RES, RGBM_POWER, LAYERS = 1024, 4, 2
+RES, RGBM_POWER, LAYERS, SAMPLES = 1024, 4, 2, 192
 
 
 def sha(path):
@@ -152,9 +152,9 @@ def main():
 
     scene.render.engine = "CYCLES"
     c = scene.cycles
-    c.device = "CPU"; c.samples = 64; c.use_adaptive_sampling = False; c.sample_clamp_indirect = 1.0
+    c.device = "CPU"; c.samples = SAMPLES; c.use_adaptive_sampling = False; c.sample_clamp_indirect = 1.0
     c.max_bounces = 4; c.diffuse_bounces = 4; c.glossy_bounces = 0; c.transmission_bounces = 0; c.volume_bounces = 0
-    c.use_denoising = True
+    c.use_denoising = False     # denoised, the layers showed patches on the cheek, island by island
     scene.render.threads_mode = "FIXED"; scene.render.threads = int(os.environ.get("K2_THREADS", "2"))
     bk = scene.render.bake
     bk.use_selected_to_active = False
@@ -188,7 +188,7 @@ def main():
         # the same fields as the first bay's fires_left2.json, and a few of this bake's own
         meta = {"group": "fires", "fireId": f["name"], "fireIndex": index, "firePosition": f["p"], "encoding": "rgbm_pow4",
                 "power": RGBM_POWER, "range": stats["peak"], "premultiplyAlpha": False, "width": RES, "height": RES,
-                "uvSet": "UVLightmap", "distanceM": round(dist, 3), "cyclesSamples": 64, "diffuseBounces": 4,
+                "uvSet": "UVLightmap", "distanceM": round(dist, 3), "cyclesSamples": SAMPLES, "diffuseBounces": 4,
                 "bakeSeconds": round(time.perf_counter() - t1, 2), "stats": stats}
         jpath = os.path.join(PUB, "king2_fire_%s.json" % fid)
         json.dump(meta, open(jpath, "w"), indent=2)
