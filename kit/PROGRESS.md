@@ -16,13 +16,13 @@ The Builder's memory. Read it at the start of every task and after every compact
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
   - (1) First in the next turn: one Session log line with the minute the forty-sixth status went out, and its mail if one went.
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
-  - (3) Task 14's result (`f9df840`; seen, ruled to land as work in progress): the second landing as soon as the audit reports its merge of `origin/main` (task 15, item 1); then the working copy anew.
+  - (3) The second landing, first in the next turn: from `agent/gallery-landing` at `348b0a6` (task 15, item 1; 84 files against `main`, file by file, without `pipeline/`), with the four checks and the rows; then the working copy anew.
   - (4) Reports read against their commits: the bay's (twenty-four, newest `435f33b`, `e3f9fe8`), the audit's (`f9df840`), the walk helper's (`bef5f74`, `bbfeb1b`), the kings' (fifty-one, newest `ed6309d`, `a5c94bc`, `22ce4ea`, `05472ba`), the architecture's (fourteen, newest `41f56e5`), the headset's (twelve, newest `8f67d47`).
   - (5) The walk helper's ten open points: ruled on by the lead, or mailed to the manager where a rule of addendum 006 is the manager's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Whether the steps before the cards of 12:48, 1:00, 1:17, 1:29, 6:41 and 9:37 AM MT ran before their cuts or after: looked up in the chat's own record.
   - (11) The forty-seventh status: the last message of its turn, with the clock's tick, by 11:37 AM MT (30 minutes after the tick for the forty-sixth) and no sooner than 10 minutes after the forty-sixth went out.
-  - (14) MPFB figures, 60 minutes each: King 7 (round 10) to 11:33 AM MT; King 2 (follow-up 10) to 11:47; King 3 (follow-up 8) to 12:03 PM; King 6 (follow-up 9) to 12:10; next kings 4, 5, 8, mask `T-F`.
+  - (14) MPFB figures, 60 minutes each: King 2 (follow-up 10) to 11:47 AM MT; King 3 (follow-up 8) to 12:03 PM; King 6 (follow-up 9) to 12:10; King 7 (round 11) to 12:13; next kings 4, 5, 8, mask `T-F`.
   - (16) The gallery's architecture: follow-up 7 to about 12:05 PM MT, from the take `41f56e5`: the plinth of left 3 in several blocks as `S08`, the warmth of stone by measure, the far floor, the gold's wear.
   - (17) Kept, not yet shown to Brandon: the architecture's look at `41f56e5`, King 3's close and King 1's close of this hour, the audit's closes of task 14, task 13's stills, clays and maps, the headset's emulator records.
   - (18) The headset: `agent/headset-session` at `8f67d47` is on `main` as `b0f2e2e`; follow-up 8 to about 11:47 AM MT: the cut emulator runs whole, determinism at the head, a list of what a headset session lacks; emulator runs before Phase 4.
@@ -816,9 +816,9 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 - `/root/gallery_bay1_blender_builder` (own machine): follow-up 22 running (limit about 12:08 PM MT): rays, flames on `agent/gallery-fire` (`435f33b`), then King 1's gold on `agent/blender-gallery-bay1`; full report on follow-up 21 kept.
 - Branch `agent/blender-gallery-bay1` (`e3f9fe8`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
-- `/root/ruling_audit_and_gate_builder` (own machine): task 15 running on `agent/gallery-landing` (`348b0a6`; task 14's result `f9df840` lands after its merge of `origin/main`): the merge reported at once, newer takes, stale sheets' table, colour by regions, cobwebs; limit about 11:57 AM MT.
+- `/root/ruling_audit_and_gate_builder` (own machine): task 15 running on `agent/gallery-landing` (item 1 reported 11:08 AM MT at `348b0a6`, ready to land): newer takes, stale sheets' table, colour by regions, cobwebs; limit about 11:57 AM MT.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
-- `/root/king7_mpfb_figure_builder` (own machine; started 4:51 AM MT): King 7 of `T-E` at right 1, MPFB route; branch `agent/king7-mpfb` at `22e0e31` (report on round 9 at `ed6309d`), never merged into `main`; round 10 running; limit about 11:33 AM MT.
+- `/root/king7_mpfb_figure_builder` (own machine; started 4:51 AM MT): King 7 of `T-E` at right 1, MPFB route; branch `agent/king7-mpfb` at `03d21ba` (report on round 10, 11:09 AM MT), never merged into `main`; round 11 running; limit about 12:13 PM MT.
 - `/root/king2_mpfb_figure_builder` (own machine; started 4:51 AM MT): King 2 of `T-D` at right 2, MPFB route; branch `agent/king2-mpfb` at `93c7777` (full report on follow-up 9 at `a5c94bc`), never merged into `main`; follow-up 10 running; limit about 11:47 AM MT.
 - `/root/king6_mpfb_figure_builder` (own machine; started 5:28 AM MT): King 6 of `T-E` at left 2, MPFB route; branch `agent/king6-mpfb` at `22ce4ea` (report on follow-up 8 at `22ce4ea`), never merged into `main`; follow-up 9 running; limit about 12:10 PM MT.
 - `/root/king3_mpfb_figure_builder` (own machine; started 5:28 AM MT): King 3 of `T-D` at left 3, MPFB route; branch `agent/king3-mpfb` at `05472ba` (report at `de37ed9`; new footing at `05472ba`), never merged into `main`; follow-up 8 running; limit 12:03 PM MT.
@@ -1424,6 +1424,9 @@ none
   - 11:07 AM MT: seen, King 6's world and face stills at `22ce4ea` beside `T-E`: centre band, shoulder chevrons, beard in rows of curls, mouth closed; the eyes are shut, the face reads asleep; follow-up 9 sent (he was idle).
   - 11:07 AM MT: King 3's note came (11:06 AM MT): `05472ba` (MEASURED by fetch): the spear's butt 0.0013 m off the soles' plane in his manifest, `origin/main` merged, six pruned bay files removed; kept.
   - 11:07 AM MT: the forty-sixth status made with the landing's look at `f9df840`, the fire's look at `435f33b` and the architecture's feet render at `41f56e5`; the clock ticked; no mail to the manager this turn.
+  - 11:11 AM MT: the audit's report on task 15, item 1, came (11:08 AM MT, after the tick): `348b0a6` (MEASURED by fetch) holds `origin/main` at `3db2153`; 84 files to ship; mail and still kept, sha256 equal, unopened.
+  - 11:11 AM MT: King 7's report on round 10 came (11:09 AM MT, after the tick): `03d21ba` (MEASURED by fetch); faces inside out mended on blades and neck band, foot's edges and gash; four stills kept, sha256 equal.
+  - 11:11 AM MT: seen, King 7's close and feet at `03d21ba` beside `T-E`: blades gold, neck band reads, foot block flat-faced; the gash a black stair-stepped line, the front face wavy; round 11 sent before the status.
 
 ## From planning (Dec 1, 2026)
 
