@@ -351,14 +351,14 @@ def build_all_materials(cc0):
     mul_10.operation = "MULTIPLY"
     mul_10.inputs[1].default_value = 10.0
     links.new(sub_v.outputs["Value"], mul_10.inputs[0])
-    # Wrap to [0, 1) via FRACT -> 0.0..0.52 = lapis blue band, 0.52..1.0 = metallic gold band
+    # Wrap to [0, 1) via FRACT -> equal 50/50 broad lapis blue & burnished gold chevron bands (Follow-Up 15)
     fract_v = nodes.new("ShaderNodeMath")
     fract_v.operation = "FRACT"
     links.new(mul_10.outputs["Value"], fract_v.inputs[0])
     ramp_band = nodes.new("ShaderNodeValToRGB")
-    ramp_band.color_ramp.elements[0].position = 0.50
+    ramp_band.color_ramp.elements[0].position = 0.48
     ramp_band.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
-    ramp_band.color_ramp.elements[1].position = 0.54
+    ramp_band.color_ramp.elements[1].position = 0.51
     ramp_band.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
     links.new(fract_v.outputs["Value"], ramp_band.inputs["Fac"])
 

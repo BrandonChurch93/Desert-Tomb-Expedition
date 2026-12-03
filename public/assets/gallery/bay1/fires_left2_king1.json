@@ -1,0 +1,27 @@
+{
+  "group": "fires",
+  "fireId": "left_2",
+  "fireIndex": 0,
+  "target": "king_left1",
+  "firePosition": [
+    -3.4,
+    -1.0,
+    -77.35
+  ],
+  "encoding": "rgbm_pow4",
+  "power": 4,
+  "range": 5.757692813873291,
+  "premultiplyAlpha": false,
+  "width": 1024,
+  "height": 1024,
+  "cyclesSamples": 64,
+  "diffuseBounces": 4,
+  "bakeSeconds": 5.58,
+  "stats": {
+    "peak": 5.757692813873291,
+    "mean": 0.04462814703583717,
+    "nonzero_fraction": 0.3291158676147461,
+    "bytes_exact": true,
+    "max_abs_err_over_peak": 0.0012163607954521823
+  }
+}

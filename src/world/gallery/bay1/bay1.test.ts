@@ -73,7 +73,7 @@ describe('Gallery Bay Left 1 — shipping manifest and assets on disk', () => {
     expect(manifest.unit).toBe('gallery');
     expect(manifest.bay).toBe('bay_left_1');
     expect(manifest.lightGroup).toBe('fires');
-    expect(manifest.files.length).toBe(BAY1_PARTS.length * 4 + 2);
+    expect(manifest.files.length).toBe(BAY1_PARTS.length * 4 + 4);
 
     for (const entry of manifest.files) {
       const fullPath = resolve(REPO_ROOT, entry.path);
@@ -85,13 +85,15 @@ describe('Gallery Bay Left 1 — shipping manifest and assets on disk', () => {
       expect(actualSha).toBe(entry.sha256);
     }
 
-    const lmMeta = JSON.parse(
-      readFileSync(resolve(BAY1_PUBLIC_DIR, 'fires_left2.json'), 'utf8'),
-    ) as { group: string; encoding: string; power: number; range: number; premultiplyAlpha: boolean };
-    expect(lmMeta.group).toBe('fires');
-    expect(lmMeta.encoding).toBe('rgbm_pow4');
-    expect(lmMeta.power).toBe(4);
-    expect(lmMeta.premultiplyAlpha).toBe(false);
-    expect(lmMeta.range).toBeGreaterThan(0);
+    for (const metaFile of ['fires_left2.json', 'fires_left2_king1.json']) {
+      const lmMeta = JSON.parse(
+        readFileSync(resolve(BAY1_PUBLIC_DIR, metaFile), 'utf8'),
+      ) as { group: string; encoding: string; power: number; range: number; premultiplyAlpha: boolean };
+      expect(lmMeta.group).toBe('fires');
+      expect(lmMeta.encoding).toBe('rgbm_pow4');
+      expect(lmMeta.power).toBe(4);
+      expect(lmMeta.premultiplyAlpha).toBe(false);
+      expect(lmMeta.range).toBeGreaterThan(0);
+    }
   });
 });

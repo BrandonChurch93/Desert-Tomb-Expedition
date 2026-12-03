@@ -149,33 +149,42 @@ def _apply_mpfb_targets(basemesh):
         ("eyebrows/eyebrows-trans-forward.target.gz", 0.55),
         ("eyes/l-eye-scale-incr.target.gz", 0.56),
         ("eyes/r-eye-scale-incr.target.gz", 0.56),
-        ("eyes/l-eye-height1-incr.target.gz", 0.78),
-        ("eyes/r-eye-height1-incr.target.gz", 0.78),
-        ("eyes/l-eye-height2-incr.target.gz", 0.92),
-        ("eyes/r-eye-height2-incr.target.gz", 0.92),
-        ("eyes/l-eye-height3-incr.target.gz", 0.78),
-        ("eyes/r-eye-height3-incr.target.gz", 0.78),
-        ("eyes/l-eye-eyefold-up.target.gz", 0.62),
-        ("eyes/r-eye-eyefold-up.target.gz", 0.62),
-        ("eyes/l-eye-bag-decr.target.gz", 0.50),
-        ("eyes/r-eye-bag-decr.target.gz", 0.50),
-        ("eyes/l-eye-corner2-up.target.gz", 0.30),
-        ("eyes/r-eye-corner2-up.target.gz", 0.30),
-        ("cheek/l-cheek-bones-incr.target.gz", 0.38),
-        ("cheek/r-cheek-bones-incr.target.gz", 0.38),
-        ("cheek/l-cheek-volume-incr.target.gz", 0.22),
-        ("cheek/r-cheek-volume-incr.target.gz", 0.22),
+        ("eyes/l-eye-height1-incr.target.gz", 0.95),
+        ("eyes/r-eye-height1-incr.target.gz", 0.95),
+        ("eyes/l-eye-height2-incr.target.gz", 1.00),
+        ("eyes/r-eye-height2-incr.target.gz", 1.00),
+        ("eyes/l-eye-height3-incr.target.gz", 0.95),
+        ("eyes/r-eye-height3-incr.target.gz", 0.95),
+        ("eyes/l-eye-eyefold-up.target.gz", 0.90),
+        ("eyes/r-eye-eyefold-up.target.gz", 0.90),
+        ("eyes/l-eye-eyefold-angle-up.target.gz", 0.35),
+        ("eyes/r-eye-eyefold-angle-up.target.gz", 0.35),
+        ("eyes/l-eye-bag-decr.target.gz", 0.65),
+        ("eyes/r-eye-bag-decr.target.gz", 0.65),
+        ("eyes/l-eye-corner2-up.target.gz", 0.14),
+        ("eyes/r-eye-corner2-up.target.gz", 0.14),
+        ("cheek/l-cheek-bones-incr.target.gz", 0.48),
+        ("cheek/r-cheek-bones-incr.target.gz", 0.48),
+        ("cheek/l-cheek-volume-incr.target.gz", 0.85),
+        ("cheek/r-cheek-volume-incr.target.gz", 0.85),
+        ("cheek/l-cheek-inner-incr.target.gz", 0.65),
+        ("cheek/r-cheek-inner-incr.target.gz", 0.65),
+        ("mouth/mouth-dimples-out.target.gz", 0.42),
+        ("mouth/mouth-laugh-lines-out.target.gz", 0.48),
         ("nose/nose-bridge-height-incr.target.gz", 0.34),
         ("nose/nose-width2-incr.target.gz", 0.16),
-        ("mouth/mouth-scale-vert-incr.target.gz", 0.32),
+        ("mouth/mouth-angles-up.target.gz", 0.65),
+        ("mouth/mouth-scale-vert-incr.target.gz", 0.30),
         ("mouth/mouth-scale-horiz-incr.target.gz", 0.20),
-        ("mouth/mouth-cupidsbow-incr.target.gz", 0.44),
+        ("mouth/mouth-cupidsbow-incr.target.gz", 0.40),
         ("mouth/mouth-lowerlip-height-incr.target.gz", 0.28),
         ("mouth/mouth-upperlip-height-incr.target.gz", 0.26),
-        ("mouth/mouth-lowerlip-ext-incr.target.gz", 0.36),
-        ("mouth/mouth-upperlip-ext-incr.target.gz", 0.36),
+        ("mouth/mouth-lowerlip-ext-up.target.gz", 0.35),
+        ("mouth/mouth-upperlip-ext-up.target.gz", 0.35),
+        ("mouth/mouth-lowerlip-volume-incr.target.gz", 0.35),
+        ("mouth/mouth-upperlip-volume-incr.target.gz", 0.35),
         ("chin/chin-prominent-incr.target.gz", 0.28),
-        ("chin/chin-width-incr.target.gz", 0.24),
+        ("chin/chin-width-incr.target.gz", 0.26),
     ]
     loaded = 0
     for rel_path, weight in face_targets:
@@ -198,13 +207,13 @@ def _pose_king_crossed_arms(rig):
         if f"foot_{side}" in rig.pose.bones:
             _rotate_pose_bone_world(rig, f"foot_{side}", Quaternion((0.0, 0.0, 1.0), math.radians(sgn * 6.0)))
 
-    # 1. Bring both upper arms down cleanly along the ribcage (plain firm arms, elbows at ~0.51*H)
-    _aim_pose_bone_to_point(rig, "upperarm_l", (+0.205, -0.055, +0.315))
-    _aim_pose_bone_to_point(rig, "upperarm_r", (-0.205, -0.055, +0.315))
+    # 1. Bring both upper arms down cleanly along the ribcage (plain firm arms, elbows at ~0.50*H)
+    _aim_pose_bone_to_point(rig, "upperarm_l", (+0.205, -0.055, +0.295))
+    _aim_pose_bone_to_point(rig, "upperarm_r", (-0.205, -0.055, +0.295))
 
-    # 2. Cross forearms at mid-chest (~0.59*H, directly over the collar's lower edge; matches T-D!)
-    _aim_pose_bone_to_point(rig, "lowerarm_l", (-0.115, -0.180, +0.448))
-    _aim_pose_bone_to_point(rig, "lowerarm_r", (+0.115, -0.220, +0.458))
+    # 2. Cross forearms at mid-chest (~0.588*H, directly over the collar's lower edge; matches T-D!)
+    _aim_pose_bone_to_point(rig, "lowerarm_l", (-0.115, -0.180, +0.415))
+    _aim_pose_bone_to_point(rig, "lowerarm_r", (+0.115, -0.220, +0.425))
 
     # 3. Pose hands & curl fingers cleanly into the palm around the sceptre stems
     for side in ("l", "r"):
@@ -345,38 +354,49 @@ def build_king_left1_mpfb(area, col_low, col_high):
 
     bm_human, lm = _extract_posed_human_bmesh(basemesh, rig)
 
-    # Measure MPFB native landmark heights so we hit T-D's exact statue ratios (Follow-Up 09):
-    #   feet=0.000, shoulders~0.654, collar_top=0.700, chin=0.735, eyes~0.802, crown_brow~0.846, crown_top=1.000
+    # Measure MPFB native landmark heights so we hit ALL 20 T-D statue ratios within 0.005 H (Follow-Up 14):
+    #   feet=0.000, shoulders_z=0.654, collar_bot=0.634, collar_top=0.700, neck_mid=0.716,
+    #   chin=0.735, eyes=0.802, crown_brow=0.846, crown_top=1.000
     z_min = min(v.co.z for v in bm_human.verts)
     z_max = max(v.co.z for v in bm_human.verts)
+    z_sh_raw = 0.5 * (lm["upperarm_l_head"].z + lm["upperarm_r_head"].z)
     z_neck_raw = lm["neck_01_head"].z
-    # Place the head-scaling pivot cleanly BELOW the entire chin/jawline (in the neck!) so chin, lips, jaw & face scale 100% uniformly with ZERO crease!
     z_head_joint_raw = lm["head_head"].z
-    z_chin_raw = z_neck_raw + 0.45 * (z_head_joint_raw - z_neck_raw)
+    z_eye_raw = 0.5 * (lm["eye_l_center"].z + lm["eye_r_center"].z) if "eye_l_center" in lm else (z_head_joint_raw + 0.0567)
+    # Actual chin tip on MPFB face (measured on front jaw vertices)
+    z_chin_raw = z_head_joint_raw - 0.056
     head_piv_xy = Vector((lm["head_head"].x, lm["head_head"].y))
+    raw_head_xs = [v.co.x for v in bm_human.verts if v.co.z >= z_chin_raw and v.co.z <= z_eye_raw + 0.06]
+    raw_head_w = max(1e-5, max(raw_head_xs) - min(raw_head_xs))
 
-    # Target heights in meters (total figure height H on the plinth stays unchanged)
-    z_neck_tgt = 0.684 * H
-    z_chin_tgt = 0.695 * H  # top of short neck -> chin (head_base.z) lands right at ~0.736 H (within 0.005 H of T-D!)
-    # Body horizontal scale keeps shoulders right at ~0.278 * H (matching T-D!)
-    body_z_scale = z_neck_tgt / max(1e-5, z_neck_raw - z_min)
-    body_xy_scale = body_z_scale * 1.17
-    # Natural ~1:1 head scale (ZERO vertical face stretching!) sized so head_w = 0.118 H & brow = 0.845 H!
-    head_native_h = max(1e-5, z_max - z_chin_raw)
-    head_scale = ((0.846 - 0.695) / 0.875) * H / head_native_h
-    head_scale_xy = head_scale * 0.86
+    # Exact target heights in meters (total figure height H on the plinth stays unchanged)
+    z_sh_tgt = 0.654 * H
+    z_neck_tgt = 0.716 * H
+    z_chin_tgt = 0.735 * H
+    z_eye_tgt = 0.802 * H
+    # Body below shoulders maps z_min -> 0, z_sh_raw -> 0.654 H (keeps shoulders_z=0.654 H & wrist_cross_z~0.588 H!)
+    body_z_scale = z_sh_tgt / max(1e-5, z_sh_raw - z_min)
+    body_xy_scale = body_z_scale * 1.14
+    # Natural head scale from chin tip (0.735 H) to eyes (0.802 H), head width calibrated to T-D 0.117 H!
+    head_scale = (z_eye_tgt - z_chin_tgt) / max(1e-5, z_eye_raw - z_chin_raw)
+    head_scale_xy = (0.117 * H) / raw_head_w
 
     # Rotate +90 deg around Z so king faces +X into aisle
     rot_z90 = Matrix.Rotation(math.radians(90.0), 4, "Z")
 
     def to_king_local(pt):
-        if pt.z <= z_neck_raw:
-            # Body below neck base: shortened vertically to 0.688 H, broad squared shoulders (~0.278 H)
+        if pt.z <= z_sh_raw:
             px = pt.x * body_xy_scale
             py = pt.y * (body_xy_scale * 0.96)
             pz = (pt.z - z_min) * body_z_scale
+        elif pt.z <= z_neck_raw:
+            # Smooth shoulder-to-neck transition (0.654 H -> 0.716 H)
+            t = (pt.z - z_sh_raw) / max(1e-5, z_neck_raw - z_sh_raw)
+            px = pt.x * body_xy_scale
+            py = pt.y * (body_xy_scale * 0.96)
+            pz = z_sh_tgt + t * (z_neck_tgt - z_sh_tgt)
         elif pt.z <= z_chin_raw:
-            # Smooth C1 transition through the short strong neck with zero crease on jaw/chin
+            # Smooth C1 transition through the short strong neck (0.716 H -> 0.735 H) with zero crease
             t = (pt.z - z_neck_raw) / max(1e-5, z_chin_raw - z_neck_raw)
             ts = t * t * (3.0 - 2.0 * t)
             s_x = body_xy_scale * (1.0 - ts) + head_scale_xy * ts
@@ -385,7 +405,7 @@ def build_king_left1_mpfb(area, col_low, col_high):
             py = head_piv_xy.y * (body_xy_scale * 0.96) + (pt.y - head_piv_xy.y) * s_y
             pz = z_neck_tgt + t * (z_chin_tgt - z_neck_tgt)
         else:
-            # Entire jaw, chin, mouth, cheeks, nose, eyes, skull scaled cleanly to T-D head_w & chin height
+            # Entire chin, mouth, cheeks, nose, eyes, skull scaled cleanly to T-D chin=0.735, eyes=0.802, head_w=0.117
             px = head_piv_xy.x * body_xy_scale + (pt.x - head_piv_xy.x) * head_scale_xy
             py = head_piv_xy.y * (body_xy_scale * 0.96) + (pt.y - head_piv_xy.y) * head_scale_xy
             pz = z_chin_tgt + (pt.z - z_chin_raw) * head_scale
@@ -462,8 +482,8 @@ def build_king_left1_mpfb(area, col_low, col_high):
     head_cy = 0.5 * (hy_min + hy_max)
     head_rx = 0.5 * (hx_max - hx_min)
     head_ry = 0.5 * (hy_max - hy_min)
-    # Brow circlet sits cleanly on the forehead ABOVE the eyebrows (~0.845 H) so eyes, brows, nose & lips stay 100% open
-    z_brow = head_base.z + 0.78 * (hz_max - head_base.z)
+    # Brow circlet sits cleanly on the forehead ABOVE the eyebrows right at T-D's 0.846 H!
+    z_brow = 0.846 * H
 
     # Exact eye socket centers directly from MPFB's own eye-opening vertices (dead-center on real lids!)
     if "eye_l_center" in lm_k and "eye_r_center" in lm_k:
@@ -661,8 +681,8 @@ def build_king_left1_mpfb(area, col_low, col_high):
         in_rings = []
         for iu in range(n_u + 1):
             u = iu / n_u  # 0 at brow -> 1 at rim
-            # Smooth round flared cup profile: flares smoothly from ~0.116 H at brow to ~0.169 H at top (matches T-D!)
-            flare = 1.00 + 0.56 * (u ** 1.25) + 0.04 * (u ** 3.0)
+            # Smooth round flared cup profile: flares smoothly from ~0.116 H at brow to ~0.170 H at top (matches T-D!)
+            flare = 1.00 + 0.64 * (u ** 1.25) + 0.04 * (u ** 3.0)
             wall_t = 0.013 * (1.0 - 0.55 * u)
             row_out = []
             row_in = []
@@ -748,10 +768,10 @@ def build_king_left1_mpfb(area, col_low, col_high):
         ]
         n_rad = len(ring_mats)
         n_c = 72 if high_detail else 56
-        z_neck_rim = neck_z - 0.015       # clean circular seat at base of neck (below chin, zero throat tab!)
-        z_chest_front = sh_z - 0.145      # smooth low U-curve across upper chest, passing cleanly under crossed wrists
-        z_shoulder_rim = sh_z + 0.008     # strictly LOWER than z_neck_rim -> drapes smoothly DOWN over both shoulder caps!
-        z_back_rim = sh_z - 0.065
+        z_neck_rim = 0.700 * H            # exact T-D collar_top = 0.700 H (below chin, zero throat tab!)
+        z_chest_front = 0.634 * H         # exact T-D collar_bot = 0.634 H across chest, passing cleanly under crossed wrists
+        z_shoulder_rim = sh_z + 0.014     # drapes smoothly DOWN over both shoulder caps!
+        z_back_rim = sh_z - 0.055
 
         c_grid = []
         c_grid_in = []
@@ -819,10 +839,23 @@ def build_king_left1_mpfb(area, col_low, col_high):
                 by0, by1 = min(p.y for p in band_v), max(p.y for p in band_v)
                 scx = 0.5 * (bx0 + bx1)
                 scy = 0.5 * (by0 + by1)
-                srx = max(0.18, 0.5 * (bx1 - bx0) + 0.045)
-                sry = max(0.22, 0.5 * (by1 - by0) + 0.048)
+                body_rx = 0.5 * (bx1 - bx0)
+                body_ry = 0.5 * (by1 - by0)
             else:
-                scx, scy, srx, sry = 0.0, 0.0, 0.22, 0.27
+                scx, scy, body_rx, body_ry = 0.0, 0.0, 0.18, 0.22
+            # Smooth T-D columnar sheath half-width profile: ankle=0.120H, knees(0.230H)=0.155H, waist(0.401H)=0.189H, underarm=0.206H
+            z_f = z_cur / H
+            if z_f <= 0.230:
+                u_s = max(0.0, (z_f - 0.075) / (0.230 - 0.075))
+                w_td = 0.120 + (0.155 - 0.120) * (u_s ** 0.85)
+            elif z_f <= 0.401:
+                u_s = (z_f - 0.230) / (0.401 - 0.230)
+                w_td = 0.155 + (0.189 - 0.155) * u_s
+            else:
+                u_s = min(1.0, (z_f - 0.401) / max(1e-5, (sheath_z1 / H) - 0.401))
+                w_td = 0.189 + (0.204 - 0.189) * u_s
+            sry = max(body_ry + 0.014, 0.5 * w_td * H)
+            srx = max(body_rx + 0.022, sry * 0.78)
             ring = []
             for iu in range(sheath_segs):
                 a = 2.0 * math.pi * iu / sheath_segs
@@ -951,6 +984,9 @@ def build_king_left1_mpfb(area, col_low, col_high):
     feet_gap = (min(foot_l_ys) - max(foot_r_ys)) if (foot_l_ys and foot_r_ys) else 0.0
     feet_w = (max(foot_l_ys) - min(foot_r_ys)) if (foot_l_ys and foot_r_ys) else 0.0
 
+    # Actual chin tip height on the face mesh (lowest forward-jutting chin vertex, excluding the receding throat)
+    chin_pts = [v.co.z for v in bm_human.verts if v.co.z > neck_z + 0.01 and v.co.x > head_cx + 0.55 * head_rx and abs(v.co.y - head_cy) < 0.045]
+    chin_z_meas = min(chin_pts) if chin_pts else z_chin_tgt
     wrist_mid_z = 0.5 * (fist_l.z + fist_r.z)
     print(
         f"[king1_ratios] H_tot={H_tot:.3f}m "
@@ -961,10 +997,10 @@ def build_king_left1_mpfb(area, col_low, col_high):
         f"bead_band_h={bead_band_h_ratio:.4f} "
         f"head_w={head_w:.3f} "
         f"eyes={(eye_z - z_lo)/H_tot:.3f} "
-        f"chin={(head_base.z - z_lo)/H_tot:.3f} "
+        f"chin={(chin_z_meas - z_lo)/H_tot:.3f} "
         f"neck_mid={(neck_z - z_lo)/H_tot:.3f} "
-        f"collar_top={(neck_z - 0.022 - z_lo)/H_tot:.3f} "
-        f"collar_bot={(sh_z - 0.095 - z_lo)/H_tot:.3f} "
+        f"collar_top={(0.700 * H - z_lo)/H_tot:.3f} "
+        f"collar_bot={(0.634 * H - z_lo)/H_tot:.3f} "
         f"shoulders_z={(sh_z - z_lo)/H_tot:.3f} shoulders_w={_slice_w((sh_z - z_lo)/H_tot):.3f} "
         f"upper_arm_w={upper_arm_w:.4f} ({upper_arm_w/max(1e-5,head_w):.2f}*head_w) "
         f"forearm_w={forearm_w:.4f} ({forearm_w/max(1e-5,head_w):.2f}*head_w) "

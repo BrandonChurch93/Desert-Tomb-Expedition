@@ -1041,8 +1041,12 @@ def main():
     for obj in low_objs:
         smart_uv_unwrap(obj, uv_name="UVMap", angle_limit=62.0, island_margin=0.015)
 
-    # Pack shared non-overlapping UVLightmap across all 6 bay objects
-    pack_shared_lightmap_uvs(low_objs, uv_name="UVLightmap", margin=0.012)
+    # Pack shared non-overlapping UVLightmap for the 5 architectural bay objects,
+    # and give king_left1 its own full [0..1] UVLightmap for its dedicated fire lightmap (fires_left2_king1.png).
+    king_obj = next(o for o in low_objs if o.name == "king_left1")
+    other_objs = [o for o in low_objs if o.name != "king_left1"]
+    pack_shared_lightmap_uvs(other_objs, uv_name="UVLightmap", margin=0.012)
+    smart_uv_unwrap(king_obj, uv_name="UVLightmap", angle_limit=62.0, island_margin=0.02)
 
     # Save intermediate .blend for Cycles material baking & lightmap baking
     os.makedirs(OUT_WORK_DIR, exist_ok=True)
