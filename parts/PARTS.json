@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "about": "Every part, its unit, its state, its files and the hash of its stand-in files (kit/05-ARCHITECTURE.md, Placeholders; kit/03-METHOD.md). Started in Phase 0 with every unit of `units` in config/showcase.json and no parts (kit/08-BUILD-ORDER.md, Phase 0, step 15). Phase 2, step 8, lists every part as stand-in. Nothing is ever removed from this file: a part changes its state.",
+  "states": [
+    "stand-in",
+    "built",
+    "fallback"
+  ],
+  "part": {
+    "id": "the name of the part; it never changes",
+    "state": "one of `states`",
+    "files": "the files of the part, each as { path, sha256 }",
+    "standInSha256": "the sha256 of each stand-in file, by path, as it was when the part was a stand-in; kept when the part is built, because the parts check passes only when the hash has changed since",
+    "usedBy": "the other units that use the part, by id; left out when only its own unit uses it",
+    "sample": "true while a part built in Phase 3 for the frames of Review stop 1 has not been finished by its unit; left out otherwise",
+    "why": "for a fallback: what was tried and why the fallback was taken"
+  },
+  "units": {
+    "camp": {
+      "parts": []
+    },
+    "front": {
+      "parts": []
+    },
+    "ramp": {
+      "parts": []
+    },
+    "pillars": {
+      "parts": []
+    },
+    "treasury": {
+      "parts": []
+    },
+    "bridge": {
+      "parts": []
+    },
+    "keyroom": {
+      "parts": []
+    },
+    "gallery": {
+      "parts": []
+    },
+    "burial": {
+      "parts": []
+    },
+    "escape": {
+      "parts": []
+    },
+    "scorpion": {
+      "parts": []
+    },
+    "hands": {
+      "parts": []
+    }
+  }
+}
