@@ -79,6 +79,10 @@ export async function openEmulator({ tier = 'rough', width = RUN_SIZE.width, hei
     async step(ticks, perFrame = 1) {
       return page.evaluate(([n, f]) => window.__DTE__.sessionStep(n, f), [ticks, perFrame]);
     },
+    /** `frames` frames of a display of `hz`: the test makes each frame's time, the ticks follow by the clock's rule. */
+    async pace(frames, hz, blend = true) {
+      return page.evaluate(([n, h, b]) => window.__DTE__.sessionPace(n, h, b), [frames, hz, blend]);
+    },
     async report() { return page.evaluate(() => window.__DTE__.sessionReport()); },
     async close() { await b.browser.close(); await server.close(); },
   };

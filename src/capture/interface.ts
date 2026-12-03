@@ -58,6 +58,7 @@ export function frameInterface(engine: Engine) {
     /** A headset session (the emulator's runs): the test takes the clock and the session's frames step its ticks. */
     sessionTestStart: () => { engine.clock.takeOver(); engine.reset(); return engine.sessionReport(); },
     sessionStep: (ticks: number, perFrame?: number) => engine.queueSessionTicks(ticks, perFrame),
+    sessionPace: (frames: number, hz: number, blend?: boolean) => engine.queueSessionFrames(frames, hz, blend),
     sessionReport: () => engine.sessionReport(),
     drop: () => engine.dropHeldBlockout(),
     events: () => ({ built: false, events: [], note: 'no sound events yet: Phase 0 has no sound and a take holds none' }),

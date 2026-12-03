@@ -12,7 +12,7 @@ import { HEAVY_PRESET, HEAVY_TAKE, HEAVY_VIEW, heavyArena, heavyInitial, heavyVi
 import { repair, TIERS } from '../capture/presets';
 import { BlockoutScene } from '../scenes/blockout';
 import { areaIdAtPosition, floorHeightAt, resolveHorizontalCollision } from '../scenes/colliders';
-import { SCORPION_FIGHT_POS, SCORPION_REST_POS } from '../scenes/mechanisms';
+import { SCORPION_FIGHT_POS, SCORPION_REST_POS, type MechanismState } from '../scenes/mechanisms';
 import { LOOK_SAMPLE_TORCHES_LIT } from '../world/gallery/spec';
 import { WalkSimulation, buildFullRouteScript, type WalkScriptCommand } from '../walk/simulation';
 import {
@@ -114,6 +114,9 @@ export function verticalFovFromHorizontal(horizontalFovDeg: number, aspect: numb
   return (vRad * 180) / Math.PI;
 }
 
+/** What a session's draw blends between two ticks: where the floor space stands, and each moving thing's progress. */
+interface SessionDrawn { x: number; y: number; z: number; yaw: number; progress: Record<string, number> }
+
 export class Engine {
   config: any; seed: number; preset: string; mode: string; sceneKind: SceneKind;
   tier: TierName = 'rough';
@@ -146,6 +149,13 @@ export class Engine {
   private sessionWaits: Array<() => void> = [];
   private sessionActions: Array<{ tick: number } & SessionFrameResult['actions'][number]> = [];
   private sessionTrace: string[] = [];
+  // The session's draw between ticks: the floor space and the moving things of the last two ticks, blended.
+  private sessionPrev: SessionDrawn | null = null;
+  private sessionCur: SessionDrawn | null = null;
+  private sessionAlpha = 1;
+  // A test's paced frames: the frame times of a display of `hz`, made by the test, never read from a clock.
+  private sessionPace: { clock: FixedClock; hz: number; frame: number; left: number; blend: boolean } | null = null;
+  private sessionDrawTrace: Array<{ ticks: number; alpha: number; x: number; y: number; z: number; yaw: number; eyeX: number; eyeZ: number }> = [];
   private handsMotionPhaseS = 0;
   private autopilotQueue: WalkScriptCommand[] = [];
   private autopilotWaitTicks = 0;
@@ -262,13 +272,13 @@ export class Engine {
 
   // ---- blockout live / autopilot / reading test --------------------------------------------------------------
 
-  private syncBlockoutVisuals(): void {
+  private syncBlockoutVisuals(mechanisms?: MechanismState): void {
     if (!this.blockout || !this.walkSim) return;
     const s = this.walkSim.state;
     const msgs: WorldMessagePlacement[] = this.readingTestView
       ? this.readingTestMessages
       : [...s.tools.activeMessages, ...s.tools.doorSealMessages];
-    this.blockout.syncFromMechanisms(s.mechanisms, msgs);
+    this.blockout.syncFromMechanisms(mechanisms ?? s.mechanisms, msgs);
     this.blockout.syncTools(s.tools);
     if (!this.readingTestView) {
       const outside = s.walker.z > 0;
@@ -380,6 +390,11 @@ export class Engine {
     this.sessionQueue = 0;
     this.sessionActions = [];
     this.sessionTrace = [];
+    this.sessionPrev = null;
+    this.sessionCur = null;
+    this.sessionAlpha = 1;
+    this.sessionPace = null;
+    this.sessionDrawTrace = [];
     // The ticks now follow the session's frames: the count of owed time starts again at the session's first frame.
     if (!this.clock.stepped) this.clock.release();
     return true;
@@ -404,6 +419,9 @@ export class Engine {
     this.sessionRig = null;
     this.sessionState = null;
     this.sessionQueue = 0;
+    this.sessionPrev = null;
+    this.sessionCur = null;
+    this.sessionPace = null;
     this.finishSessionWaits();
     this.unmountToolsFromHands();
     if (!this.clock.stepped) this.clock.release();
@@ -422,17 +440,36 @@ export class Engine {
     if (!this.walkSim || !this.blockout || !this.sessionState) return none;
     this.sessionCount.frames++;
     let ticks: number;
-    if (this.clock.stepped) {
+    const pace = this.sessionPace;
+    if (pace && pace.left > 0) {
+      // A test's display of `hz`: this frame's time is its number over hz, and the whole ticks owed are chosen
+      // by the clock's own rule, as live. The part of a tick left over blends the draw.
+      pace.frame++;
+      pace.left--;
+      ticks = pace.clock.followRealTime((pace.frame * 1000) / pace.hz);
+      this.sessionAlpha = pace.blend ? pace.clock.owedFraction : 1;
+    } else if (this.clock.stepped) {
       ticks = Math.min(this.sessionQueue, this.sessionPerFrame);
       this.sessionQueue -= ticks;
+      this.sessionAlpha = 1;
     } else {
       ticks = this.clock.followRealTime(frameTimeMs);
+      this.sessionAlpha = this.clock.owedFraction;
     }
     if (ticks <= 0) return none;
+    const before = this.sessionCur;
+    let mid: SessionDrawn | null = null;
     const r = stepSessionFrame(
       this.walkSim, this.blockout.colliders, liveNumbers(this.config), sessionNumbers(this.config),
       this.sessionState, sample, ticks,
+      () => { mid = this.sessionDrawnNow(sample); },
     );
+    const cur = this.sessionDrawnNow(sample);
+    let prev: SessionDrawn = mid ?? before ?? cur;
+    // A snap turn is drawn whole in the frame it happens: no part of a snap is ever shown.
+    if (sessionNumbers(this.config).turn === 'snap' && prev.yaw !== cur.yaw) prev = cur;
+    this.sessionPrev = prev;
+    this.sessionCur = cur;
     this.clock.advance(r.ticks);
     this.sessionCount.steppedFrames++;
     this.sessionCount.ticks += r.ticks;
@@ -448,7 +485,26 @@ export class Engine {
   drawSession(sample: SessionSample): void {
     if (!this.walkSim || !this.blockout || !this.sessionRig || !this.sessionState) return;
     const w = this.walkSim.state.walker;
-    const pose = sessionRigPose(this.sessionState, sample, w);
+    let pose = sessionRigPose(this.sessionState, sample, w);
+    // Between ticks: the floor space stands between where the last two ticks put it, by the part of a tick the
+    // frame's time stands past the last one. The state is not touched; the head and the hands are never held back.
+    const a = this.sessionAlpha;
+    const p0 = this.sessionPrev;
+    const p1 = this.sessionCur;
+    if (p0 && p1 && a < 1) {
+      let dyaw = p1.yaw - p0.yaw;
+      dyaw -= Math.round(dyaw / (2 * Math.PI)) * 2 * Math.PI;
+      pose = { x: p0.x + (p1.x - p0.x) * a, y: p0.y + (p1.y - p0.y) * a, z: p0.z + (p1.z - p0.z) * a, yaw: p0.yaw + dyaw * a };
+      // Every moving thing the state keeps as a progress: drawn between its last two ticks as well.
+      let moving = false;
+      const mech: any = { ...this.walkSim.state.mechanisms };
+      for (const k of Object.keys(p1.progress)) {
+        const v0 = p0.progress[k];
+        const v1 = p1.progress[k];
+        if (v0 !== undefined && v0 !== v1) { mech[k] = v0 + (v1 - v0) * a; moving = true; }
+      }
+      if (moving) this.syncBlockoutVisuals(mech);
+    }
     this.sessionRig.position.set(pose.x, pose.y, pose.z);
     this.sessionRig.rotation.set(0, pose.yaw, 0);
     this.sessionRig.updateMatrixWorld(true);
@@ -494,7 +550,37 @@ export class Engine {
     handsPair.root.updateMatrixWorld(true);
 
     this.renderer.render(this.scene, this.camera);
-    if (this.clock.stepped && this.sessionQueue === 0) this.finishSessionWaits();
+    if (this.sessionPace) {
+      // The middle of the eye views as they were drawn, in the world: what the wearer's eye is carried by.
+      const xr: any = this.renderer.xr;
+      const e = (xr.isPresenting ? xr.getCamera() : this.camera).matrixWorld.elements;
+      this.sessionDrawTrace.push({ ticks: this.sessionCount.ticks, alpha: a, x: pose.x, y: pose.y, z: pose.z, yaw: pose.yaw, eyeX: e[12], eyeZ: e[14] });
+      if (this.sessionPace.left === 0) this.sessionPace = null;
+    }
+    if (this.clock.stepped && this.sessionQueue === 0 && !this.sessionPace) this.finishSessionWaits();
+  }
+
+  /** Where the session's floor space stands now, and every progress of the moving things: what a draw blends. */
+  private sessionDrawnNow(sample: SessionSample): SessionDrawn {
+    const pose = sessionRigPose(this.sessionState!, sample, this.walkSim!.state.walker);
+    const progress: Record<string, number> = {};
+    const mech: any = this.walkSim!.state.mechanisms;
+    for (const k of Object.keys(mech)) if (k.endsWith('Progress') && typeof mech[k] === 'number') progress[k] = mech[k];
+    return { x: pose.x, y: pose.y, z: pose.z, yaw: pose.yaw, progress };
+  }
+
+  /**
+   * A test asks for `frames` frames of a display of `hz`: each frame's time is made by the test (its number over
+   * hz), the whole ticks follow by the clock's own rule, and the draw blends the last two ticks, or not (`blend`).
+   */
+  queueSessionFrames(frames: number, hz: number, blend = true): Promise<number> {
+    if (!this.sessionRig) return Promise.reject(new Error('no session is running'));
+    if (!this.clock.stepped) this.clock.takeOver();
+    const pace = new FixedClock(this.config.clock);
+    pace.followRealTime(0);
+    this.sessionDrawTrace = [];
+    this.sessionPace = { clock: pace, hz, frame: 0, left: Math.max(1, Math.floor(frames)), blend };
+    return new Promise((done) => { this.sessionWaits.push(() => done(this.walkSim ? this.walkSim.state.tick : 0)); });
   }
 
   private finishSessionWaits(): void {
@@ -558,6 +644,7 @@ export class Engine {
       })) : [],
       mechanisms: s ? { doorSealBrushed: s.mechanisms.doorSealBrushed, doorSunDiscFitted: s.mechanisms.doorSunDiscFitted, doorSunDiscTurned: s.mechanisms.doorSunDiscTurned } : {},
       actions: this.sessionActions,
+      drawn: this.sessionDrawTrace,
       inputsSha256: sha256Bytes(text.encode(this.sessionTrace.join('\n'))),
       inputsCount: this.sessionTrace.length,
       stateSha256: s ? sha256Bytes(text.encode(JSON.stringify(this.walkSim!.snapshot()))) : '',

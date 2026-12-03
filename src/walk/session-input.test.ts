@@ -5,6 +5,7 @@ import config from '../../config/showcase.json';
 import { buildLayoutColliders } from '../scenes/colliders';
 import { INITIAL_TOOL_POSITIONS } from '../hands/tools';
 import { WalkSimulation } from './simulation';
+import { FixedClock } from '../core/clock';
 import { HAND_REACH_M, dropHeldLive, interactLive, liveNumbers, stepLiveTicks } from './live-step';
 import {
   headYawPitch,
@@ -72,6 +73,34 @@ describe('a session’s inputs as the inputs of the tick', () => {
     // The list does move the walker: the proof is not of a still world.
     const start = freshWalk().state.walker;
     expect(Math.hypot(a.sim.state.walker.x - start.x, a.sim.state.walker.z - start.z)).toBeGreaterThan(1);
+  });
+
+  it('the draw between ticks does not touch the state: a frame read before its last tick ends in the same state', () => {
+    const plain = runList(sessionList());
+    const sim = freshWalk();
+    const st = newSessionRigState();
+    let reads = 0;
+    for (const f of sessionList()) stepSessionFrame(sim, colliders, live, numbers, st, f.sample, f.ticks, () => { reads++; });
+    expect(JSON.stringify(sim.snapshot())).toBe(plain.text);
+    // It is read once in each frame of more than one tick, and in no other.
+    expect(reads).toBe(sessionList().filter((f) => f.ticks > 1).length);
+  });
+
+  it('the part of a tick the draw blends by: the clock’s time past its last whole tick, and 1 once a test holds the clock', () => {
+    const clock = new FixedClock(config.clock);
+    clock.followRealTime(0);
+    // A display of 72 Hz: frame k stands at k / 72 s. The whole ticks and the part left over make up that time.
+    let ticks = 0;
+    for (let k = 1; k <= 72; k++) {
+      ticks += clock.followRealTime((k * 1000) / 72);
+      expect(ticks + clock.owedFraction).toBeCloseTo((k * config.clock.tickHz) / 72, 6);
+      expect(clock.owedFraction).toBeGreaterThanOrEqual(0);
+      expect(clock.owedFraction).toBeLessThanOrEqual(1);
+    }
+    // By the end of the second every tick is stepped or stands whole in the part left over.
+    expect(ticks + clock.owedFraction).toBeCloseTo(config.clock.tickHz, 6);
+    clock.takeOver();
+    expect(clock.owedFraction).toBe(1);
   });
 
   it('a frame of no ticks changes nothing and its sample is not read', () => {

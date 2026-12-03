@@ -234,13 +234,22 @@ export function stepSessionFrame(
   st: SessionRigState,
   sample: SessionSample,
   ticks: number,
+  /** Called before the frame's last tick when the frame steps more than one: the draw blends the last two ticks. */
+  beforeLastTick?: () => void,
 ): SessionFrameResult {
   const whole = Math.max(0, Math.floor(ticks));
   const out: SessionFrameResult = { ticks: whole, actions: [] };
   if (whole === 0) return out;
   const w = sim.state.walker;
   const { input, events } = mapSessionSample(st, sample, w, n, whole);
-  stepLiveTicks(sim, colliders, live, input, whole);
+  if (beforeLastTick && whole > 1) {
+    // The same ticks in two calls: the head's turn and step are given once, in the first.
+    stepLiveTicks(sim, colliders, live, input, whole - 1);
+    beforeLastTick();
+    stepLiveTicks(sim, colliders, live, { forward: input.forward, right: input.right, turn: input.turn, run: input.run }, 1);
+  } else {
+    stepLiveTicks(sim, colliders, live, input, whole);
+  }
   for (const e of events) {
     const at = sessionToWorld(st, sample, w, e.local);
     const r = e.kind === 'release'

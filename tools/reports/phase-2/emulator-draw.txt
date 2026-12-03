@@ -1,0 +1,17 @@
+emulator | the session's draw between ticks, in the headset emulator. The emulator is iwer 2.9.2, profile metaQuest3, in a headless Chromium on software drawing, the page 320x180.
+emulator | the emulator is not a headset: no line of this record is a number from a headset. The display rates are made by the test: frame k is given the time k over the rate, and no clock is read.
+emulator | the state steps 60 whole ticks a second (clock.tickHz); the walker walks at 1.3 m/s (walk.walkSpeedMps) by the left stick, on the open sand of the camp, the head still.
+emulator | 72 Hz | drawn at the last whole tick, no blend | 72 frames, 59 ticks, 12 frames of no tick | the eye's step frame to frame: largest 21.6667 mm, smallest 0.0000 mm | the floor space's: largest 21.6667 mm, smallest 0.0000 mm
+emulator | 72 Hz | blended between the last two ticks | 72 frames, 59 ticks, 12 frames of no tick | the eye's step frame to frame: largest 18.0556 mm, smallest 18.0556 mm | the floor space's: largest 18.0556 mm, smallest 18.0556 mm | 1.3 m/s over 72 is 18.0556 mm
+emulator | check | pass | 72 Hz without the blend the drawn place judders: a frame of no tick stands still, the others step a whole tick's way | smallest 0.0000 mm, largest 21.6667 mm; a tick's way is 21.6667 mm
+emulator | check | pass | 72 Hz with the blend the drawn place moves by even steps frame to frame | largest less smallest 0.0000 mm (the check allows 0.0010 mm); each step 18.0556 mm against 18.0556 mm
+emulator | check | pass | 72 Hz the blend does not touch the state: the same frames with and without it end in the same state | 59 ticks both; inputs sha256 3fa1bf51b038a5c6 both; end state sha256 ba110ee9ae552448 both
+emulator | 90 Hz | drawn at the last whole tick, no blend | 90 frames, 59 ticks, 30 frames of no tick | the eye's step frame to frame: largest 21.6667 mm, smallest 0.0000 mm | the floor space's: largest 21.6667 mm, smallest 0.0000 mm
+emulator | 90 Hz | blended between the last two ticks | 90 frames, 59 ticks, 30 frames of no tick | the eye's step frame to frame: largest 14.4444 mm, smallest 14.4444 mm | the floor space's: largest 14.4444 mm, smallest 14.4444 mm | 1.3 m/s over 90 is 14.4444 mm
+emulator | check | pass | 90 Hz without the blend the drawn place judders: a frame of no tick stands still, the others step a whole tick's way | smallest 0.0000 mm, largest 21.6667 mm; a tick's way is 21.6667 mm
+emulator | check | pass | 90 Hz with the blend the drawn place moves by even steps frame to frame | largest less smallest 0.0000 mm (the check allows 0.0010 mm); each step 14.4444 mm against 14.4444 mm
+emulator | check | pass | 90 Hz the blend does not touch the state: the same frames with and without it end in the same state | 59 ticks both; inputs sha256 3fa1bf51b038a5c6 both; end state sha256 ba110ee9ae552448 both
+emulator | MISSING: a smooth turn drawn between ticks is in the code and not measured here: walk.turn.headset is snap, and a snap is drawn whole in its frame, no part of it shown
+emulator | MISSING: the moving things: each progress the state keeps (a door, a slab, the sand) is blended in the draw by the same part of a tick; no run here measures one. Things in a hand follow the hand; a thing let go lies where the tick put it
+emulator | MISSING: the walk drawn by the blend stands one tick (1/60 s) behind the state; the head and the hands are not held back. What a wearer feels of it is not known from an emulator
+emulator | result: every check passed; 6 of 6 checks passed; the lines marked MISSING are not passed
