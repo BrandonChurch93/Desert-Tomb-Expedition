@@ -19,6 +19,7 @@ args = sys.argv[sys.argv.index("--") + 1:]
 mode, out = args[0], args[1]
 pct = int(args[2]) if len(args) > 2 else 100
 samples = int(args[3]) if len(args) > 3 else 64
+framing = args[4] if len(args) > 4 else ("centre" if mode == "clay" else "sheet")  # centre: the figure in the frame's middle; sheet: as it stands on its sheet
 S = json.load(open(os.path.join(HERE, "sheet_measure.json")))
 obj = bpy.data.objects["king7"]
 base = Vector(obj["king7_base_blender"])
@@ -55,8 +56,13 @@ centre_z = base.z - soles_from_bottom + frame_h * 0.5
 axis_off = (S["axis_col_px"] - W / 2) / W * frame_w
 cam.location = Vector((base.x - dist, base.y, cam_z))
 cam.rotation_euler = (math.radians(90.0), 0.0, math.radians(-90.0))
-cam_d.shift_y = (centre_z - cam_z) / frame_w
-cam_d.shift_x = -axis_off / frame_w
+if framing == "sheet":
+    cam_d.shift_y = (centre_z - cam_z) / frame_w
+    cam_d.shift_x = -axis_off / frame_w
+else:  # one fixed camera, level, at the figure's mid height, the figure centred and 86 % of the frame's height
+    frame_h = Hm / 0.86
+    frame_w = frame_h * W / Hh
+    cam_d.lens = 36.0 * dist / frame_w
 scene.camera = cam
 
 # the sheet's backdrop: a plain grey wall behind and a stone-grey floor at the soles

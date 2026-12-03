@@ -40,10 +40,17 @@ MAT_NAMES = ("king7_gold", "king7_robe", "king7_red", "king7_black")
 
 # ---- numbers set by hand against the table (each is printed back, sheet against built) ----
 SB = 2.02            # body scale: MPFB units to metres (shoulder width)
-SH_TOP = 0.948       # skull top as a fraction of H (the cap's dome lies over it)
-HEAD_X = 1.06        # extra width of the head (temples)
+SH_TOP = 0.940       # skull top as a fraction of H (the cap's dome lies over it)
+HEAD_X = 1.22        # extra width of the head (temples)
+SHOULDER_IN = 0.07   # shoulders drawn in, as a share of their width
+NECK_THIN = 0.24     # the neck drawn thin between shoulders and jaw
+DOME_TOP = 0.957     # the cap\'s dome top, fraction of H
+ARM_DIAM = (0.060, 0.052)  # upper arm and forearm, thickness as fractions of H (the sheet's heavy arms)
+SHRUG = 8.0            # degrees: the collar bones raised, so the shoulders stand square
+SKULL_IN = 0.10        # the skull above the brows drawn in, so the ring is the sheet's width
+BLADE_W = 0.046       # a blade\'s greatest width, fraction of H (about a forearm\'s)
 BLADE_TILT = math.radians(15.0)
-SHOULDER_TOP_OVER_JOINT = 0.025
+SHOULDER_TOP_OVER_JOINT = 0.058
 
 
 def outline_half(f, win=0.03):
@@ -168,6 +175,8 @@ def pose(rig, P):
     """
     info = {}
     for side, sx in (("r", -1.0), ("l", 1.0)):
+        if f"clavicle_{side}" in rig.pose.bones:  # square shoulders
+            rot_bone_world(rig, f"clavicle_{side}", Quaternion((0.0, 1.0, 0.0), math.radians(-sx * SHRUG)))
         aim_and_reach(rig, f"upperarm_{side}", P[f"elbow_{side}"])
         s = aim_and_reach(rig, f"lowerarm_{side}", P[f"wrist_{side}"])
         info[f"lowerarm_scale_{side}"] = s
@@ -252,6 +261,13 @@ def build():
 
     # rest measures in MPFB units
     co = np.array([v.co[:] for v in basemesh.data.vertices])
+    sk = basemesh.data.shape_keys
+    if sk is not None:  # the shaped human is the mix of its targets, not the basis
+        basis = np.array([d.co[:] for d in sk.reference_key.data])
+        co = basis.copy()
+        for kb in sk.key_blocks:
+            if kb != sk.reference_key and abs(kb.value) > 1e-6:
+                co += kb.value * (np.array([d.co[:] for d in kb.data]) - basis)
     vg = {g.name: g.index for g in basemesh.vertex_groups}
     body_idx = [v.index for v in basemesh.data.vertices if any(g.group == vg["body"] for g in v.groups)]
     cb = co[body_idx]
@@ -259,12 +275,12 @@ def build():
     z_shn = sj.z + SHOULDER_TOP_OVER_JOINT  # top of the arm over the shoulder joint, MPFB units (checked on the built outline)
     eye_n = []
     for n in ("helper-l-eye", "helper-r-eye"):
-        pts = np.array([v.co[:] for v in basemesh.data.vertices if any(g.group == vg[n] for g in v.groups)])
+        pts = co[[v.index for v in basemesh.data.vertices if any(g.group == vg[n] for g in v.groups)]]
         eye_n.append((Vector(pts.mean(0)), float(0.5 * (pts[:, 0].max() - pts[:, 0].min()))))
     z_hj = bone_pts(rig, "head")[0].z
     z_top_n = float(cb[:, 2].max())
     # chin: the lowest point of the jaw on the mid line, under the lips and in front of the neck
-    lips = np.array([v.co[:] for v in basemesh.data.vertices if any(g.group == vg["lips"] for g in v.groups)])
+    lips = co[[v.index for v in basemesh.data.vertices if any(g.group == vg["lips"] for g in v.groups)]]
     z_lips, y_lips = float(lips[:, 2].mean()), float(lips[:, 1].min())
     midl = cb[(np.abs(cb[:, 0]) < 0.012) & (cb[:, 2] < z_lips) & (cb[:, 2] > z_lips - 0.09) & (cb[:, 1] < y_lips + 0.030)]
     z_chin_n = float(midl[:, 2].min())
@@ -281,35 +297,52 @@ def build():
     head_piv = Vector((0.0, bone_pts(rig, "head")[0].y))
     print(f"[king7] SB={SB} SH={SH:.3f} neck base at {Z_NB / H:.3f} H, pivot at {Z_PIV / H:.3f} H")
 
+    z_eye_n = float(eye_n[0][0].z)
+    z_el_n = z_shn - 0.16  # about the elbows' height at rest pose scale, MPFB units
+
     def to_local(p):
         if p.z <= z_nb:
-            return Vector((p.x * SB, p.y * SB, Z_SH + (p.z - z_shn) * SB))
+            t = min(1.0, max(0.0, (p.z - z_el_n) / (z_shn - z_el_n)))
+            sx = 1.0 - SHOULDER_IN * t * t * (3 - 2 * t)  # the sheet's shoulders are narrower than its elbows
+            return Vector((p.x * SB * sx, p.y * SB, Z_SH + (p.z - z_shn) * SB))
         if p.z <= z_piv:
             t = (p.z - z_nb) / (z_piv - z_nb)
             ts = t * t * (3 - 2 * t)
-            sxy = SB * (1 - ts) + SH * ts
-            return Vector((p.x * (SB * (1 - ts) + SH * HEAD_X * ts), head_piv.y * SB + (p.y - head_piv.y) * sxy, Z_NB + t * (Z_PIV - Z_NB)))
-        return Vector((p.x * SH * HEAD_X, head_piv.y * SB + (p.y - head_piv.y) * SH, Z_PIV + (p.z - z_piv) * SH))
+            thin = 1.0
+            sxy = (SB * (1 - ts) + SH * ts) * thin
+            return Vector((p.x * (SB * (1 - SHOULDER_IN) * (1 - ts) + SH * HEAD_X * ts) * thin, head_piv.y * SB + (p.y - head_piv.y) * sxy, Z_NB + t * (Z_PIV - Z_NB)))
+        u = min(1.0, max(0.0, (p.z - z_eye_n) / 0.035))
+        return Vector((p.x * SH * HEAD_X * (1.0 - SKULL_IN * u * u * (3 - 2 * u)), head_piv.y * SB + (p.y - head_piv.y) * SH, Z_PIV + (p.z - z_piv) * SH))
 
     def to_native(x_m, y_m, z_m):  # below the neck only
-        return Vector((x_m / SB, y_m / SB, z_shn + (z_m - Z_SH) / SB))
+        zn = z_shn + (z_m - Z_SH) / SB
+        t = min(1.0, max(0.0, (zn - z_el_n) / (z_shn - z_el_n)))
+        return Vector((x_m / (SB * (1.0 - SHOULDER_IN * t * t * (3 - 2 * t))), y_m / SB, zn))
 
     # --- robe sections (king-local metres), from the sheet's outline ---
     hem_f = TH["hem"]
     el_f = TH["elbows (outline steps in)"]
-    robe_top_f = 0.752
+    robe_top_f = 0.762
+    ROBE_SHOULDER_F = 0.705
     CY = -0.02
 
+    robe_full_f = el_f + 0.035  # the column keeps its width up to under the forearms: no ledge below the elbows
+
     def robe_ab(f):
-        if f <= el_f - 0.015:
-            a = outline_half(max(f, hem_f + 0.005)) * H
+        if f <= robe_full_f:
+            a = outline_half(min(max(f, hem_f + 0.005), el_f - 0.02)) * H
             b = max(0.066 * H, 0.70 * a)
         else:
             a0 = outline_half(el_f - 0.02) * H
-            t = (f - (el_f - 0.015)) / (robe_top_f - (el_f - 0.015))
+            t = (f - robe_full_f) / (robe_top_f - robe_full_f)
             # chest between the arms: the sheet shows 0.18 H of robe between the upper arms; closes under the collar
-            a = a0 + (0.090 * H - a0) * min(1.0, t / 0.35) if t < 0.72 else 0.090 * H + (0.062 * H - 0.090 * H) * (t - 0.72) / 0.28
+            a = a0 + (0.090 * H - a0) * min(1.0, t / 0.22)
             b = max(0.066 * H, 0.70 * a0) * (1.0 - 0.22 * t * t)
+            if f > ROBE_SHOULDER_F:  # the robe's shoulder: it closes in a rounded slope to the neck, under the collar
+                q = (f - ROBE_SHOULDER_F) / (robe_top_f - ROBE_SHOULDER_F)
+                k = math.sqrt(max(0.0, 1.0 - q ** 1.6))
+                a = 0.030 * H + (a - 0.030 * H) * k
+                b = 0.030 * H + (b - 0.030 * H) * k
         return a, b
 
     chest_front = CY - robe_ab(0.63)[1]
@@ -318,9 +351,9 @@ def build():
     y_front_arm = y_back_arm - 1.6 * arm_r           # the figure's right arm, in front
     wz = TH["wrists (crossing, mid)"] * H
     P = {
-        "elbow_r": to_native(-0.119 * H, -0.17, 0.566 * H), "elbow_l": to_native(0.119 * H, -0.12, 0.566 * H),
+        "elbow_r": to_native(-0.114 * H, -0.17, 0.562 * H), "elbow_l": to_native(0.120 * H, -0.12, 0.562 * H),
         # each wrist lies just past the mid line, on the far side
-        "wrist_r": to_native(+0.012 * H, y_front_arm, wz - 0.012 * H), "wrist_l": to_native(-0.012 * H, y_back_arm, wz - 0.012 * H),
+        "wrist_r": to_native(+0.012 * H, y_front_arm, wz - 0.002 * H), "wrist_l": to_native(-0.012 * H, y_back_arm, wz - 0.002 * H),
     }
     info = pose(rig, P)
     print(f"[king7] pose: {info}")
@@ -348,8 +381,54 @@ def build():
     arm_w = {v.index: w(v, arm_groups) for v in bm_h.verts}
     low_w = {v.index: w(v, low_groups) for v in bm_h.verts}
     ear_w = {v.index: v[dl].get(vg["ears"], 0.0) for v in bm_h.verts}
+    # heavy arms, as the sheet has them: each arm's flesh is pushed out from its bone's axis
+    def arm_diam(side, part, a, b):
+        rr = []
+        ab = b - a
+        for v in bm_h.verts:
+            if w(v, [g for g in vg if g.startswith(part) and g.endswith(f"_{side}")]) > 0.6:
+                t = (v.co - a).dot(ab) / ab.length_squared
+                if 0.35 < t < 0.65:
+                    rr.append((v.co - (a + ab * t)).length)
+        return 2.0 * float(np.percentile(rr, 85)) if rr else 0.0
+
+    def thicken(side):
+        ua, ub, la, lb = lm[f"upperarm_{side}_head"], lm[f"lowerarm_{side}_head"], lm[f"lowerarm_{side}_head"], lm[f"hand_{side}_head"]
+        ku = min(1.8, max(1.0, ARM_DIAM[0] * H / max(1e-6, arm_diam(side, "upperarm", ua, ub))))
+        kl = min(1.8, max(1.0, ARM_DIAM[1] * H / max(1e-6, arm_diam(side, "lowerarm", la, lb))))
+        segs = [(ua, ub, "upperarm", ku, 0.30), (la, lb, "lowerarm", kl, 0.0)]
+        groups = {n: [g for g in vg if g.startswith(n) and g.endswith(f"_{side}")] for n in ("upperarm", "lowerarm")}
+        for v in bm_h.verts:
+            move = Vector()
+            for a, b, name, k, t0 in segs:
+                wv = w(v, groups[name])
+                if wv <= 0.0:
+                    continue
+                ab = b - a
+                t = max(0.0, min(1.0, (v.co - a).dot(ab) / ab.length_squared))
+                ramp = 1.0 if t0 <= 0 else min(1.0, 0.35 + 0.65 * t / t0)  # eased at the shoulder joint
+                move += (v.co - (a + ab * t)) * (k - 1.0) * wv * ramp
+            v.co += move
+        print(f"[king7] arm {side}: made heavier by {ku:.2f} (upper) and {kl:.2f} (fore); now {arm_diam(side, 'upperarm', ua, ub) / H:.3f} and {arm_diam(side, 'lowerarm', la, lb) / H:.3f} H")
+
     for v in bm_h.verts:
         v.co = to_local(v.co)
+    for side in ("l", "r"):
+        thicken(side)
+    # a thin neck, as the sheet has it: the neck's flesh drawn toward its axis by its own weight
+    nk_a, nk_b = lm["neck_01_head"], lm["head_head"]
+    for v in bm_h.verts:
+        wv = w(v, ["neck_01"])
+        if wv > 0.0:
+            t = max(0.0, min(1.0, (v.co.z - nk_a.z) / max(1e-6, nk_b.z - nk_a.z)))
+            ax = nk_a + (nk_b - nk_a) * t
+            k = NECK_THIN * min(1.0, wv * 1.5)
+            v.co.x -= (v.co.x - ax.x) * k
+            v.co.y -= (v.co.y - ax.y) * k * 0.6
+    for side, sgn in (("l", 1.0), ("r", -1.0)):
+        ua = [v.co.x * sgn for v in bm_h.verts if w(v, [f"upperarm_{side}"]) > 0.5 and 0.63 * H < v.co.z < 0.67 * H]
+        if ua:
+            print(f"[king7] upper arm {side}: thickness at 0.65 H = {(max(ua) - min(ua)) / H:.3f} H (sheet {TW['upper arm thickness']:.3f}), outer edge {max(ua) / H:.3f} H")
     # drop what the robe hides: belly, hips, legs, feet
     kill = [f for f in bm_h.faces if all(low_w[v.index] > 0.5 and arm_w[v.index] < 0.2 for v in f.verts) or all(v.co.z < 0.45 * H and arm_w[v.index] < 0.2 for v in f.verts)]
     bmesh.ops.delete(bm_h, geom=kill, context="FACES")
@@ -381,7 +460,7 @@ def build():
         ellipsoid(bm, (c.x, c.y, c.z), (r * HEAD_X, r, r), u=16, v=10, mat=MAT_GOLD)
 
     # --- robe: one closed column from the hem to under the collar, with the pattern's own UV (arc, height) ---
-    robe_fs = [hem_f + (robe_top_f - hem_f) * i / 56 for i in range(57)]
+    robe_fs = [hem_f + (ROBE_SHOULDER_F - hem_f) * i / 50 for i in range(51)] + [ROBE_SHOULDER_F + (robe_top_f - ROBE_SHOULDER_F) * (1 - (1 - i / 10) ** 1.8) for i in range(1, 11)]
     NS = 72
     rings = []
     for f in robe_fs:
@@ -426,19 +505,21 @@ def build():
             l[uvp].uv = (a, l.vert.co.z)
     # feet block: gold, one closed shape under the hem
     fr = []
+    a_blk = 0.5 * TW["feet block"] * H
+    a_hem, b_hem = robe_ab(hem_f)
     for i in range(9):
         f = hem_f * i / 8
-        a = outline_half(max(0.006, f), win=0.012) * H
-        t = 1 - i / 8
-        bf = (0.070 + 0.022 * t ** 0.7) * H
-        bb = 0.062 * H
+        t = 1 - i / 8  # 1 at the soles
+        edge = 1.0 - 0.10 * max(0.0, (i - 6) / 2) ** 2 - (0.03 if i == 0 else 0.0)  # rounded top edge, eased foot
+        a = (a_blk * (0.985 + 0.015 * t)) * edge
+        bf = (b_hem + 0.045 + 0.050 * t ** 0.8) * edge  # deeper than the hem, most at the toes
+        bb = (b_hem + 0.030) * edge
         ring = []
         for k in range(48):
             th = 2 * math.pi * k / 48 + math.pi / 2
             ct, st = math.cos(th), math.sin(th)
             bx = bf if st < 0 else bb
-            rr = 0.985 if i == 0 else 1.0
-            ring.append(Vector((rr * a * math.copysign(abs(ct) ** (2 / 3.2), ct), CY + rr * bx * math.copysign(abs(st) ** (2 / 3.2), st), f * H)))
+            ring.append(Vector((a * math.copysign(abs(ct) ** (2 / 3.2), ct), CY + bx * math.copysign(abs(st) ** (2 / 3.2), st), f * H)))
         fr.append(ring)
     loft(bm, fr, mat=MAT_GOLD, cap_bottom=True, cap_top=True)
 
@@ -448,8 +529,8 @@ def build():
     COLLAR_OFF = 0.014
     ct_f, cb_f = TH["collar top"], TH["collar bottom (beside the band)"]
     neck_c = Vector((0.0, lm["neck_01_head"].y))
-    neck_v = [v.co for v in bm_h.verts if abs(v.co.z - ct_f * H) < 0.03]
-    n_rx = max(abs(p.x) for p in neck_v) + 0.012
+    neck_v = [v.co for v in bm_h.verts if abs(v.co.z - ct_f * H) < 0.02 and arm_w[v.index] < 0.05]
+    n_rx = min(max(abs(p.x) for p in neck_v) + 0.012, 0.5 * TW["collar reach"] * H - 0.034 * H)  # the band is about 0.04 H broad
     n_ry = 0.5 * (max(p.y for p in neck_v) - min(p.y for p in neck_v)) + 0.012
     n_cy = 0.5 * (max(p.y for p in neck_v) + min(p.y for p in neck_v))
     reach = 0.5 * TW["collar reach"] * H
@@ -457,13 +538,12 @@ def build():
     bmesh.ops.recalc_face_normals(bm_tmp, faces=bm_tmp.faces)
     bvh_all = BVHTree.FromBMesh(bm_tmp)
 
-    def on_surface(p, core):
-        """The point of the outer surface on the line from far outside through p toward core, lifted by COLLAR_OFF."""
-        d = (p - core).normalized()
-        hit, nor, _, _ = bvh_all.ray_cast(core + d * 3.0, -d)
-        if hit is None:
-            return p
-        return hit + d * (COLLAR_OFF / max(0.35, abs(d.dot(nor))))
+    z_cast = ct_f * H + 0.03
+
+    def lift_of(p):
+        """How far p must rise to lie COLLAR_OFF over the shoulders and the chest (never sideways: the reach is the sheet's)."""
+        hit, nor, _, _ = bvh_all.ray_cast(Vector((p.x, p.y, z_cast)), Vector((0, 0, -1)))
+        return max(0.0, hit.z + COLLAR_OFF - p.z) if hit is not None else 0.0
 
     grid = []
     for ir in range(NR + 1):
@@ -474,22 +554,22 @@ def build():
             ca, sa = math.cos(a), math.sin(a)  # sa = -1 at the front
             front = max(0.0, -sa)
             rx = n_rx + (reach - n_rx) * t
-            ry = n_ry + ((reach * (0.95 if sa < 0 else 0.80)) - n_ry) * t
-            z = ct_f * H - t * ((ct_f - cb_f) * H * (0.60 + 0.70 * front ** 1.5))
-            p = Vector((rx * ca, n_cy + ry * sa, z))
-            core = Vector((0.0, n_cy, z - 0.30 - 0.25 * t))
-            ring.append(on_surface(p, core) if ir > 0 else p)
-        grid.append(ring)
-    # give it thickness: top sheet lifted by 0.012 along the surface normal, closed at both rims
+            ry = n_ry + ((reach * (0.80 if sa < 0 else 0.66)) - n_ry) * t
+            # a flat round band: its outer rim lies a little lower than its neck rim, lowest at the front
+            z = ct_f * H - (0.004 + t * (ct_f - cb_f) * H * (0.45 + 0.55 * front ** 2))
+            ring.append(Vector((rx * ca, n_cy + ry * sa, z)))
+        lifts = [lift_of(p) for p in ring]
+        lifts = [max(lifts[(i + k) % NC] for k in range(-3, 4)) for i in range(NC)]
+        lifts = [sum(lifts[(i + k) % NC] for k in range(-3, 4)) / 7 for i in range(NC)]  # a smooth rim, not a wavy one
+        grid.append([Vector((p.x, p.y, p.z + l)) for p, l in zip(ring, lifts)])
+    # thickness: an upper sheet 0.016 above, closed at both rims
     top, bot = [], []
-    for ring in grid:
+    for ir, ring in enumerate(grid):
         tr = []
-        for p in ring:
-            loc, nor, _, _ = bvh_all.find_nearest(p)
-            nn = nor.normalized()
-            if (p - loc).dot(nn) < 0:
-                nn = -nn
-            tr.append(p + nn * 0.016)
+        for i, p in enumerate(ring):
+            a = 2 * math.pi * i / NC
+            up = Vector((0.45 * math.cos(a), 0.45 * math.sin(a), 1.0)).normalized()
+            tr.append(p + up * 0.016)
         top.append(tr)
         bot.append(ring)
     loft(bm, [bot[0]] + top + [bot[-1]], mat=MAT_GOLD)
@@ -511,17 +591,17 @@ def build():
                     best = max(best, r)
         return best
 
-    dome_top = TH["cap dome top"] * H
-    dome_top = max(dome_top, skull_top + 0.012)
+    dome_top = max(DOME_TOP * H, skull_top + 0.012)  # the dome's own top under the emblem (the sheet's "cap dome top" row is the emblem's)
     ring_out = 0.5 * TW["crown at base (ring)"] * H
     temple = max(abs(v.co.x) for v in head_v if ring_b - 0.02 <= v.co.z <= ring_b + 0.02 and ear_w[v.index] < 0.5)
-    ring_add = max(0.014, ring_out - temple)
+    ring_add = 0.014
     levels = [(ring_b, 0.004, "in"), (ring_b - 0.004, ring_add * 0.85, "ring"), (ring_b + 0.010, ring_add, "ring"), (ring_t - 0.010, ring_add, "ring"), (ring_t, ring_add * 0.85, "ring"), (ring_t + 0.004, 0.012, "cap")]
     nlev = 9
     for i in range(1, nlev):
         levels.append((ring_t + (dome_top - ring_t) * i / nlev, 0.012, "cap"))
     base_r = [max(skull_r(2 * math.pi * i / NCAP, ring_b - 0.03, ring_t + 0.02), 0.05) for i in range(NCAP)]
     base_r = [(base_r[i - 1] + 2 * base_r[i] + base_r[(i + 1) % NCAP]) / 4 for i in range(NCAP)]
+    ring_add = max(0.010, ring_out - max(base_r[0], base_r[NCAP // 2]))  # the ring's width is the sheet's
     cap_rings = []
     for z, add, kind in levels:
         ring = []
@@ -529,7 +609,7 @@ def build():
             ang = 2 * math.pi * i / NCAP
             if kind == "cap" and z > ring_t + 0.01:
                 u = (z - ring_t) / (dome_top - ring_t)
-                r = max(skull_r(ang, z - 0.02, z + 0.05) + add, (base_r[i] + 0.012) * math.sqrt(max(0.0, 1 - u ** 2.4)) )
+                r = max(skull_r(ang, z - 0.01, z + 0.05) + 0.008, (base_r[i] + 0.012) * math.sqrt(max(0.0, 1 - u ** 1.5)))
                 r = min(r, base_r[i] + 0.012)
             else:
                 r = base_r[i] + add
@@ -548,10 +628,10 @@ def build():
     NSTUD = 14
     zr = 0.5 * (ring_b + ring_t)
     for k in range(NSTUD):
-        ang = -math.pi / 2 + 2 * math.pi * (k + 0.5) / NSTUD
+        ang = -math.pi / 2 + 2 * math.pi * k / NSTUD
         i = int(round(ang / (2 * math.pi) * NCAP)) % NCAP
-        r = base_r[i] + ring_add
-        ellipsoid(bm, (hc.x + r * math.cos(ang), hc.y + r * math.sin(ang), zr), (0.016, 0.016, 0.016), u=8, v=6, mat=MAT_RED if k % 2 else MAT_BLACK)
+        r = base_r[i] + ring_add - 0.005
+        ellipsoid(bm, (hc.x + r * math.cos(ang), hc.y + r * math.sin(ang), zr), (0.013, 0.013, 0.013), u=8, v=6, mat=MAT_RED if k % 2 else MAT_BLACK)
 
     # --- the horned emblem on the ring's front: a scorpion, its two claws raised as horns to the crown's top ---
     fr_i = (3 * NCAP) // 4  # front, -Y
@@ -569,7 +649,7 @@ def build():
             for sx in (-1, 1):
                 tube(bm, [(sx * wseg * 0.8, yb - 0.012, z), (sx * (wseg + 0.030), yb - 0.004, z + 0.012), (sx * (wseg + 0.050), yb + 0.012, z - 0.012)], [0.007, 0.006, 0.004], segs=6, mat=MAT_GOLD)
     y_h = hc.y - (base_r[fr_i] + 0.012) * 0.55 - 0.012
-    span = 0.5 * TW["crown at top (horn span)"] * H
+    span = 0.5 * TW["crown at top (horn span)"] * H - 0.012
     ztip = TH["crown top (horn tips)"] * H
     for sx in (-1, 1):
         pts = [(sx * 0.012, y_h, z_emb1), (sx * span * 0.75, y_h, z_emb1 + 0.25 * (ztip - z_emb1)), (sx * span * 0.98, y_h, z_emb1 + 0.55 * (ztip - z_emb1)),
@@ -589,8 +669,9 @@ def build():
         g = sum(joints, Vector()) / len(joints)
         proj = [(j - g).dot(d) for j in joints]
         lo, hi = min(proj), max(proj)
-        tip_f = SHEET["blade_tips_frac_H"]["sheet_right" if fx > 0 else "sheet_left"][1]
-        tip = g + d * ((tip_f * H - g.z) / d.z)
+        tip_x, tip_f = SHEET["blade_tips_frac_H"]["sheet_right" if fx > 0 else "sheet_left"][:2]
+        tip = Vector((tip_x * H, g.y, tip_f * H))  # the sheet's own tip
+        d = (tip - g).normalized()
         top_fist = g + d * (hi + 0.035)
         bot_fist = g + d * (lo - 0.030)
         hr = 0.026
@@ -598,7 +679,7 @@ def build():
         ellipsoid(bm, bot_fist - d * 0.02, (0.040, 0.040, 0.040), u=10, v=8, mat=MAT_GOLD)  # knob
         side_v = Vector((d.z, 0.0, -d.x))  # across the blade, in the front plane
         nrm = Vector((0.0, -1.0, 0.0))
-        gw = 0.5 * 0.046 * H
+        gw = 0.5 * 0.034 * H
         # guard
         gr = []
         for s, hw, th in ((0.0, gw * 0.9, 0.022), (0.02, gw, 0.024), (0.045, gw, 0.024), (0.06, gw * 0.75, 0.018)):
@@ -608,9 +689,9 @@ def build():
         # leaf blade with a mid ridge: sections are flat diamonds
         b0 = top_fist + d * 0.055
         L = (tip - b0).length
-        bw = 0.5 * 0.036 * H
+        bw = 0.5 * BLADE_W * H
         secs = []
-        for s, wf in ((0.0, 0.70), (0.10, 0.92), (0.25, 1.0), (0.45, 0.93), (0.65, 0.74), (0.82, 0.46), (0.94, 0.18)):
+        for s, wf in ((0.0, 0.62), (0.08, 0.86), (0.20, 0.98), (0.32, 1.0), (0.50, 0.88), (0.68, 0.66), (0.84, 0.38), (0.95, 0.14)):
             c = b0 + d * (L * s)
             hw = bw * wf
             tk = 0.016 * (0.5 + 0.5 * wf)
@@ -634,6 +715,7 @@ def build():
         "blade_tips": {k: list(v["tip"]) for k, v in blades.items()}, "fists": {k: list(v["fist"]) for k, v in blades.items()},
         "handle_bottoms": {k: list(v["handle_bottom"]) for k, v in blades.items()},
         "shoulder_joint_z": lm["upperarm_l_head"].z, "elbow_z": [lm["lowerarm_l_head"].z, lm["lowerarm_r_head"].z],
+        "shoulder_top_z": max(v.co.z for v in bm_h.verts if sum(v[dl].get(vg[n], 0.0) for n in ("upperarm_l", "upperarm_r") if n in vg) > 0.5),
         "wrist_z": [lm["hand_l_head"].z, lm["hand_r_head"].z], "wrist_x": [lm["hand_l_head"].x, lm["hand_r_head"].x],
         "H": H, "hem_z": hem_f * H, "robe_top_z": robe_top_f * H, "SB": SB, "SH": SH,
         "pose": info, "temple_half": temple,
