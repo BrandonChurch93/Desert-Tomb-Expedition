@@ -1907,3 +1907,60 @@ What was not done, for the record:
 - No reader read the two rewordings of 3:54 PM MT.
 - Partner had not read the addendum when this was written. It reads the two commits and answers; what it changes comes as a commit after them.
 - No sound was generated, no account was opened, no repo was created, and nothing was spent.
+
+## After the builds had started: addendum 002, written at 6:10 PM MT, Dec 2, 2026
+
+Why. The kit and addendum 001 plan a new chat for each build, titled with the project's name and (Building). On Dec 2, 2026, between 5:11 and 5:31 PM MT, Brandon did it another way and added two things, and the builds found a fault of the tools on their first evening. Addendum 002 is `kit/addenda/002-this-chat-first-cap-compilation.md` in each repo, the same text but for the repo's names, the commit and the line numbers. It has four parts, A to D. All of its rules are the manager's calls. Partner was told of the calls of Parts A to C by mail at about 5:35 PM MT and had not read the addendum when it was pushed; its mails are not copied here.
+
+What happened, in order (Dec 2, 2026, Mountain Time):
+
+- 4:57 PM: the manager mailed each planning chat what to do if the opener were pasted into it and not into a new chat: ask him once whether he wants the build started there.
+- 5:11 PM: he wrote one line in each planning chat. The manager read it as no start, since no opener came with it, and no build started on it.
+- 5:28 PM: he pasted the opener into each planning chat. STATED by each chat in its mail to the manager, which gave the block in full. MEASURED by the manager at 5:47 PM, on those mails: each block is the opener of its kit, line for line.
+- 5:29 PM: one line of his in the manager's chat, on the chats that already exist.
+- 5:30 PM: asked by each chat, he picked the answer that starts the build there.
+- 5:31 PM: one line of his in the manager's chat: the first cap as a number of his own, and the sound test as an audio file, given to him in the manager's chat.
+- About 5:35 PM: the manager's first `MANAGER:` mail to both chats with the calls that are now Part A, a reply to him, and a mail to Partner. Both builds log that mail at 5:34 PM.
+- 5:43 PM (the Swamp) and 5:46 PM (the Desert): the first commits of the two builds, by their times in git. Each build logs the opener word for word with no difference from its kit, and each waited for this addendum to carry his words.
+- 6:01 to 6:04 PM: the fault of Part D, found by the Swamp's lead and, apart from it, by the manager's check of the kits.
+
+C232. His words of that evening are on the list of the contract (the manager's call (Dec 2, 2026)).
+
+- Section 4 of `KIT-DESIGN.md` gained four entries, each to be quoted whole or not at all: his line of 5:11 PM in each planning chat, his line of 5:29 PM in the manager's chat, his picked answer of 5:30 PM in each planning chat, and his line of 5:31 PM in the manager's chat. The entry of 5:11 PM was added at 5:59 PM, after both builds had quoted it in their logs; the other three before any kit file used them.
+- The line of 5:31 PM is voice-typed. The manager reads it as: the first cap for ElevenLabs is 3,000 credits for each of the two projects, and the sound test is to reach him as an audio file as well, one compilation of its sounds, in the manager's chat. The reading is given beside the quote wherever the quote stands, marked as the manager's.
+
+C233. Addendum 002, Part A: this chat builds (9 rules).
+
+- The chat a project was planned in is its build chat. He settled that twice, by where he pasted the opener and by his answer. The chat does not change its own title; the mark at the end of a title is his to set, and nothing waits on it. The opener check reads the project's name as the title without its mark.
+- What a planning chat remembers is not the plan. The build works from a fresh clone, opens no picture of the planning days, and makes new helpers. Nothing from the folders of the planning days goes into the repo, and none of it is deleted: if the disk runs short, the manager is told before anything is removed.
+- Memory. A long chat is cut sooner, and the kit is too long to be read whole after every cut. The Desert's lead found that and logged its way; the manager took it over for both: after a cut the lead reads `kit/PROGRESS.md`, the addenda and the shared rules whole, and of the files a step names those the step rests on. In Phase 0 every kit file is read whole once. Notes are never the plan. If turns fail for length, the lead tells the manager, and the build never moves itself to another chat.
+- One chat at a time builds a project and pushes to its repo.
+
+C234. Addendum 002, Part B: the first cap is his own number (6 rules).
+
+- From 5:31 PM MT on Dec 2, 2026, 3,000 credits is his own number for the first cap of each project. Until then it was the manager's number inside the range he had named. No number of the config changes: `elevenlabs.cap` was 3,000 already.
+- `elevenlabs.capWords` gains his words and their reading at its end, in the commit that brings the addendum. Nothing that stood there is removed, so the key still tells how the number stood before. The change is one exact replacement of one line of each config, made by `addenda/make_addendum_002.py`.
+- Unchanged: the credits kept for his notes, the limit of the sound test's row, the 15,000 after his approval, and house rule 17. Each project has its own cap and its own ledger.
+
+C235. Addendum 002, Part C: the sound test as one audio file (13 rules).
+
+- Review stop 2 stays as the kit has it, videos and all. Added to it: one audio file that plays what the videos play, in the same order, with two seconds of silence between its parts, and a time list beside it, since he cannot see what he hears. It costs no credits. Nobody in the build can hear, so it is checked by machine.
+- Both files go to the project's private sound repo. The lead mails the manager one line; the manager fetches both and gives them to him in the manager's chat, because that is where he asked for them. His answer counts wherever he gives it.
+- Why the private repo and his own chat only. STATED by ElevenLabs (https://elevenlabs.io/creative-terms, Exhibit 4, section 2, read by the manager on Dec 2, 2026): output may not be made available as isolated audio files or as a collection of sounds. The manager's reading, which is no lawyer's: a compilation for the buyer's own review is not that, and a compilation at a public address would be.
+
+C236. Addendum 002, Part D: a file is attached as a copy (6 rules).
+
+- MEASURED by the Swamp's lead at 6:02 PM and by the manager at 6:04 PM, each apart from the other: the step that attaches a file to a delivered message writes a block of content credentials into the file where it lies. The look pick of the Swamp, attached from `references/approved/` as Phase 0, step 5 of the kit asks, gained 12,733 bytes and lost its sha256; its picture data stayed the same byte for byte. The changed file was in one commit of that build, and its lead put it back in the next. The manager's own commit that put it back was not needed and was never pushed. MEASURED by that lead: a video is changed the same way. UNKNOWN: an audio file.
+- The rules: a file is attached as a copy from a folder git ignores; what is logged or compared is measured on the file in its place; where bytes count, a file travels by git or with its sha256; a build's commit never changes a file that lies under `references/`; and a picture of `keys` that such a step changed is put back from the repo's own history, which is not the stop of `AGENTS.md`, Stop conditions, 1. The sha256 on record is never changed to fit a file.
+
+C237. The tools and the checks.
+
+- `addenda/template_002.md`, `phrases_002.json`, `locate_002.py` and `make_addendum_002.py` do for addendum 002 what the files of addendum 001 did. The builds had rewritten the line of `kit/PROGRESS.md` that one phrase looked for, so that phrase now finds the heading of the section. Line numbers are given as each repo stood at the commit the addendum names; the builds' logs move on from there.
+- `checks/check_kits.py` was written for the kit before a build. Since 5:30 PM, `kit/PROGRESS.md` is each build's own file, and the check still asks it for the two status lines of a build that has not started, takes eight sentences of the Desert's log for unmarked words of the manager's, and takes the clock time 6:02 PM for a number that left the Swamp's kit in an earlier round. Those findings are no faults of the kit. The check gets a mode for the build later. It did find the changed look pick, at 6:02 PM, by its sha256.
+- The checks on the last version: the count of his words found what it found before and nothing new, the one run of six everyday words in the Swamp's `kit/02-SUBJECT.md`; the search for private words found in the addendum only what is meant to be there, the link to the manager's chat.
+
+What was not done, for the record:
+
+- No reader but the manager read addendum 002 before the push, and Partner had not read it.
+- Nobody has made a compilation yet, so nothing of Part C is tried. Whether attaching changes an audio file is not measured.
+- No sound was generated, no call was made to ElevenLabs, and nothing was spent.

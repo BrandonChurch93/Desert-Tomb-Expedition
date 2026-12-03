@@ -1,0 +1,113 @@
+{
+ "phrases": {
+  "README.md": {
+   "root_start": "The build starts when Brandon pastes the opener",
+   "root_sound": "- The sound. ElevenLabs credits, in two steps"
+  },
+  "AGENTS.md": {
+   "a_grid": "- So: never draw a grid, cells, numbered squares",
+   "a_briefgrid": "- Every agent's brief carries the rule on grids",
+   "a_nomemory": "- You have no memory between tasks or after a compaction.",
+   "a_readdisk": "- At the start of every task and after every compaction, read from disk:",
+   "a_agents": "- Use them wherever they help.",
+   "a_reviewers": "- Reviewers are fresh agents that get files only",
+   "a_cap": "- The ElevenLabs cap, `elevenlabs.cap`: the cap in force.",
+   "a_music11": "- Music and ElevenLabs: see `kit/shared/HOUSE-RULES.md`",
+   "a_words1042": "- Brandon, Dec 2, 2026, 10:42 AM MT, on the budget and the sound test",
+   "a_sixkeys": "- A cap, an approval of the sound test or a model that comes after a build has started",
+   "a_stop2": "- Review stop 2 is the sound test (`review.stops`; `elevenlabs.soundTest`",
+   "a_soundfiles": "- Sound files (the manager's call, Dec 2, 2026, until Brandon has answered",
+   "a_stop1": "1. The approved pictures are missing or changed.",
+   "a_status": "- Every status is a delivered chat message with its pictures and videos attached as files."
+  },
+  "config/showcase.json": {
+   "c_capwords": "    \"capWords\"",
+   "c_stop2shows": "        \"shows\": \"the sound test: the model test",
+   "c_testnote": "      \"note\": \"The sound test is Brandon's own (capWords)"
+  },
+  "kit/01-BRIEF.md": {
+   "b_cap": "- The ElevenLabs cap (`elevenlabs.capWords`).",
+   "b_budget": "- ElevenLabs credit budget:"
+  },
+  "kit/05-ARCHITECTURE.md": {
+   "h_quality": "- `quality.aim` 9, `quality.minimum` 7",
+   "h_chunks": "- Chunks are cut at shot boundaries"
+  },
+  "kit/07-QUALITY-BAR.md": {
+   "q_cap": "- The ElevenLabs cap, `elevenlabs.cap`.",
+   "q_hear": "Nobody in the build can hear. Direct listening is Brandon's",
+   "q_private": "- Every kept sound file is in the private sound repo",
+   "q_manifest": "| The approved pictures match `references/approved/MANIFEST.sha256` |",
+   "q_gate": "- At every gate: what the phase's \"Brandon receives\" line names"
+  },
+  "kit/08-BUILD-ORDER.md": {
+   "o_opener": "1. Check the opener",
+   "o_sound9": "9. Sound. This step is started at the start of the phase",
+   "o_recv2": "Brandon receives: the whole walk on grey stand-ins",
+   "o_title3": "5. Review stop 3 is delivered, made from the frozen commit",
+   "o_stop2": "2. Stop 2, Phase 2.",
+   "o_answer": "- Brandon's answer may come from him in the build chat",
+   "o_log": "Log his approval in his words with the date",
+   "o_s9": "9. Only on Brandon's approval of Review stop 3",
+   "o_open5": "5. Deliver the opening status.",
+   "o_pics11": "11. The pictures. Check that every file named in `keys`"
+  },
+  "kit/09-QA-GAUNTLET.md": {
+   "g_soundfiles": "- Every kept sound file is in the private sound repo"
+  },
+  "kit/10-KICKOFF.md": {
+   "k_5": "5. The ElevenLabs budget has two steps",
+   "k_8": "8. The build chat is titled",
+   "k_youpaste": "You paste this into the chat",
+   "k_open": "BUILD MODE",
+   "k_notes": "Notes: This chat builds the showcase version only",
+   "k_projrow": "| Project | The chat's title",
+   "k_row": "| ElevenLabs budget |",
+   "k_see4": "4. Review stop 2, the sound test (from Phase 2)",
+   "k_stoprow2": "| 2 | The sound test."
+  },
+  "kit/12-SOUND.md": {
+   "n_15000": "- The 15,000 is his own number",
+   "n_twosteps": "- The cap comes in two steps",
+   "n_modeltest": "- The model test: one short video",
+   "n_bracket": "- The bracket test: one short video",
+   "n_samplers": "- The samplers of the sound test:",
+   "n_allvideos": "- All of these are videos in the sampler's format",
+   "n_stop2": "- Review stop 2 is the sound test (`review.stops`; `kit/08-BUILD-ORDER.md`",
+   "n_folders": "- Its folders:",
+   "n_ownfiles": "- Samplers, the videos of the sound test, stems and the mixed soundtrack",
+   "n_textonly": "- The public repo keeps text only"
+  },
+  "kit/PROGRESS.md": {
+   "p_stop2": "- Review stop 2 (the sound test, from Phase 2;",
+   "p_opener": "## Opener",
+   "p_words": "- His words on the budget and the sound test.",
+   "p_soundtest": "- Dec 2, 2026, 1:59 PM MT (the manager's call): the sound test and Review stop 2.",
+   "p_firstcap": "- The number of the first cap:"
+  },
+  "kit/addenda/001-hosting-pushes-opener.md": {
+   "x_c1": "1. Compare the whole pasted block",
+   "x_d1": "1. On the first cap, `kit/10-KICKOFF.md` tells half of it",
+   "x_d2": "2. The opener names 3,000, and 3,000 stands."
+  },
+  "kit/shared/HOUSE-RULES.md": {
+   "hr_name": "The chat title is the source of truth for a project's name.",
+   "hr_stage": "Brandon marks each project's stage in parentheses",
+   "hr_17": "17. No ElevenLabs credits are spent on a project",
+   "hr_4": "4. Every status is a real delivered chat message"
+  },
+  "kit/03-METHOD.md": {
+   "m_attach": "- Attach generated working pictures as files in delivered status messages"
+  },
+  "kit/06-ASSETS.md": {
+   "s_keys": "Every picture of the final picture set is a key (`keysPendingWords`), and `keys` in the config lists them.",
+   "s_attach": "- Kept working pictures are attached to a delivered status"
+  },
+  "kit/shared/status.md": {
+   "st_deliver": "Deliver every status as a real chat message"
+  },
+  "kit/shared/closing-blocks.md": {
+   "cb_attach": "Attach the newest screenshots and preview/final video files directly"
+  }
+ }
+}

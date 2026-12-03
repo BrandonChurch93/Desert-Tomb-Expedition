@@ -16,3 +16,4 @@ Once a build has started, two more changes come as addenda, each with Brandon's 
 In force:
 
 - `001-hosting-pushes-opener.md`, from the manager, Dec 2, 2026, before the build started: where things are hosted (Brandon's words of that day, written in Partner's chat), a failed push, an edited opener, the first cap, and the copy of the shared rules.
+- `002-this-chat-first-cap-compilation.md`, from the manager, Dec 2, 2026, after the build started: the build runs in the chat the project was planned in (Brandon's words of that day); the first cap is his own number (his words of that day, written in the manager's chat); the sound test comes as one audio file as well, which the manager brings to him; and a file is attached to a message as a copy, because attaching writes into the file.
