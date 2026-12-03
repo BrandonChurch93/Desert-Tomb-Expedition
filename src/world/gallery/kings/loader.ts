@@ -1,8 +1,8 @@
 // Loader for the four in-work gold king statues in Area 7 (The gallery of kings):
-// - King 7 (right 1, origin/agent/king7-mpfb @ 755c06a, stand-in)
-// - King 6 (left 2, origin/agent/king6-mpfb @ 36e593d, stand-in)
-// - King 2 (right 2, origin/agent/king2-mpfb @ 4d9bfff, stand-in)
-// - King 3 (left 3, origin/agent/king3-mpfb @ 6bd3497, stand-in; leaning by KING3_LEAN_CONTACT)
+// - King 7 (right 1, origin/agent/king7-mpfb @ ed6309d, stand-in)
+// - King 6 (left 2, origin/agent/king6-mpfb @ 1e65f4e, stand-in)
+// - King 2 (right 2, origin/agent/king2-mpfb @ a5c94bc, stand-in)
+// - King 3 (left 3, origin/agent/king3-mpfb @ de37ed9, stand-in; leaning by KING3_LEAN_CONTACT)
 //
 // Uses the unified Gallery lighting law (src/world/gallery/lighting.ts):
 // - Each king's per-torch RGBM-pow4 fire sheets are summed into one HalfFloat sheet when lit torches change.
@@ -64,7 +64,7 @@ export const IN_WORK_KINGS: readonly InWorkKingSpec[] = [
     slot: 'right_1',
     label: 'Gold king, right 1: King 7 (stand-in)',
     sourceBranch: 'origin/agent/king7-mpfb',
-    sourceCommit: '755c06a',
+    sourceCommit: 'ed6309d',
     glb: 'king7/king7.glb',
     albedo: 'king7/king7_albedo.png',
     normal: 'king7/king7_normal.png',
@@ -81,7 +81,7 @@ export const IN_WORK_KINGS: readonly InWorkKingSpec[] = [
     slot: 'left_2',
     label: 'Gold king, left 2: King 6 (stand-in)',
     sourceBranch: 'origin/agent/king6-mpfb',
-    sourceCommit: '36e593d',
+    sourceCommit: '1e65f4e',
     glb: 'king6/king6.glb',
     albedo: 'king6/king6_albedo.png',
     normal: 'king6/king6_normal.png',
@@ -98,7 +98,7 @@ export const IN_WORK_KINGS: readonly InWorkKingSpec[] = [
     slot: 'right_2',
     label: 'Gold king, right 2: King 2 (stand-in)',
     sourceBranch: 'origin/agent/king2-mpfb',
-    sourceCommit: '4d9bfff',
+    sourceCommit: 'a5c94bc',
     glb: 'king2/king2.glb',
     albedo: 'king2/king2_albedo.png',
     normal: 'king2/king2_normal.png',
@@ -115,7 +115,7 @@ export const IN_WORK_KINGS: readonly InWorkKingSpec[] = [
     slot: 'left_3',
     label: 'Gold king, left 3: King 3 (stand-in, leaning)',
     sourceBranch: 'origin/agent/king3-mpfb',
-    sourceCommit: '0ced2e4',
+    sourceCommit: 'de37ed9',
     glb: 'king3/king3.glb',
     albedo: 'king3/maps/king3_albedo.png',
     normal: 'king3/maps/king3_normal.png',
