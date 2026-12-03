@@ -21,10 +21,10 @@ Made by `measure_sheet.py`; no mark is drawn on any picture.
 | blade tip, sheet right | 0.801 |
 | chin | 0.806 |
 | mouth | 0.829 |
-| nose base | 0.836 |
-| eyes | 0.847 |
+| nose base | 0.847 |
 | ears (widest head row) | 0.872 |
-| brow | 0.891 |
+| eyes | 0.879 |
+| brow | 0.890 |
 | crown base (ring bottom) | 0.895 |
 | ring top | 0.917 |
 | cap dome top | 0.974 |
@@ -48,7 +48,7 @@ Made by `measure_sheet.py`; no mark is drawn on any picture.
 | robe at hem | 0.177 |
 | feet block | 0.189 |
 | centre gold band | 0.037 |
-| upper arm thickness | 0.102 |
+| upper arm thickness | 0.060 |
 | blade tips apart | 0.230 |
 
 | Pattern and colour | value |

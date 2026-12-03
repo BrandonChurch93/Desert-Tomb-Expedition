@@ -133,8 +133,10 @@ eye_strip = 0.5 * (sub_lum[:, int(axis) - eo - ew:int(axis) - eo + ew].mean(axis
                    + sub_lum[:, int(axis) + eo - ew:int(axis) + eo + ew].mean(axis=1))
 es = ndi.uniform_filter1d(eye_strip, 3)
 face_top, face_bot = ring_bot + 3, chin_y
-eye_y = min(range(face_top + int(0.2 * (face_bot - face_top)), face_top + int(0.55 * (face_bot - face_top))), key=lambda y: es[y])
-brow_y = max(range(face_top + 2, eye_y), key=lambda y: es[y] - es[min(y + 5, eye_y)])
+# under the ring the brow's shadow is the darkest row; the eyes' lid line is the next dark row below it
+socket_y = min(range(face_top, face_top + int(0.35 * (face_bot - face_top))), key=lambda y: es[y])
+brow_y = max(range(face_top, socket_y), key=lambda y: es[y] - es[min(y + 4, socket_y)]) + 2
+eye_y = min(range(socket_y + 6, face_top + int(0.35 * (face_bot - face_top))), key=lambda y: es[y])
 # mouth: darkest row of the centre strip in the lower 40 % of the face
 mouth_y = min(range(face_top + int(0.62 * (face_bot - face_top)), face_top + int(0.80 * (face_bot - face_top))), key=lambda y: sm[y])
 nose_y = min(range(eye_y + int(0.2 * (face_bot - eye_y)), mouth_y - 6), key=lambda y: sm[y])
@@ -235,7 +237,7 @@ robe_w_hem = int(width[hem_y - 3])
 feet_w = int(max(width[y] for y in range(hem_y + 5, bot - 3)))
 arm_w_upper = None
 # upper-arm thickness: at the row halfway between shoulder and elbow, the gold run from the outer edge to the first dark
-ya = (sh_y + elbow_step_y) // 2
+ya = sh_y + int(0.045 * Hpx)
 def arm_thick(y, side):
     c0 = left[y] if side < 0 else right[y]
     n = 0
@@ -308,6 +310,11 @@ out = {
     },
     "colours_rgb_median": {"gold": col_gold, "red drop": col_red, "black inlay": col_dark},
 }
+# the outline, every 0.005 H: [fraction of H, left edge, right edge] as offsets from the axis in H
+out["outline_frac_H"] = [[round(f, 3), round((left[row_at(f)] - axis) / Hpx, 4), round((right[row_at(f)] - axis) / Hpx, 4)]
+                         for f in np.arange(0.005, 1.0, 0.005) if left[row_at(f)] >= 0]
+out["fists"] = {"hands_rows_frac_H": [frac(wrist_bot), frac(wrist_top)]}
+out["blade_tips_frac_H"] = {"sheet_left": [round((tipL[1] - axis) / Hpx, 4), frac(tipL[0])], "sheet_right": [round((tipR[1] - axis) / Hpx, 4), frac(tipR[0])]}
 json.dump(out, open(os.path.join(HERE, "sheet_measure.json"), "w"), indent=1)
 lines = ["# King 7 on its sheet, measured by code", "",
          f"Sheet: `{out['sheet']}` (key `T-E`). Figure taken: the third from the left.",
