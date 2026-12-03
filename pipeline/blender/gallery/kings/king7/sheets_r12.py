@@ -15,10 +15,11 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GEN = {k: os.path.join(HERE, "generated", f"king7_{k}_gen.png") for k in ("gold_hammer", "dust", "collar", "ring", "dagger")}
-GEN["gold_hammer"] = os.path.join(HERE, "generated", "king7_gold_hammer_gen_take2.png")  # round 13: take 2 of 4 is laid (take 1, king7_gold_hammer_gen.png, stays beside it, untouched)
-HAMMER_SIZE = 0.40  # metres the gold sheet's picture spans on the figure. Round 13, take 2: its 13 hammer facets across come to 31 mm each (the sheet's
-                    # marks on the forearms run 11 to 23 mm broad, read from T-E at 2.86 mm to a pixel); a map texel (2.4 mm) is 12 px of the picture.
-                    # Round 12, take 1: 1.5 m (marks of 4 to 7 mm, which read smooth in the hall).
+GEN["gold_hammer"] = os.path.join(HERE, "generated", os.environ.get("K7_GOLD_TAKE", "king7_gold_hammer_gen_take3.png"))  # round 15: take 3 of 4 is laid (takes 1 and 2 stay beside it, untouched)
+HAMMER_SIZE = float(os.environ.get("K7_HAMMER_SIZE", "0.80"))  # metres the gold sheet's picture spans on the figure. Round 15, take 3 (a brushed sheet: hairlines
+                    # 1.8 px broad and 32 px long, small dents of 20 to 40 px): a picture pixel comes to 0.39 mm, a dent to 8 to 16 mm, a map texel
+                    # (2.4 mm) is 6 px of the picture. Round 13, take 2: 0.40 m (13 hammer facets across, 31 mm each: they read as scales beside
+                    # the sheet's brushed gold). Round 12, take 1: 1.5 m.
 DUST_SIZE = 1.2     # metres the dust sheet's picture spans
 
 
@@ -75,11 +76,15 @@ def data(h):
 
 
 def hammer_tile(arr):
-    # round 13, take 2: softened by 5 px (1 mm; a map texel is 12 px), less its own blur over 110 px (a facet is 160 px): the facets' own
-    # pillows and the grooves between them stay; the hairline scratches (1 to 2 px, 0.2 to 0.4 mm) fall below the map's texel.
-    # (round 12, take 1: 40 px and 2 px)
-    # second look of round 13: laid with wrap2, not beside its mirror pictures (mirror2), which drew a two-sided shape at each mirror line
-    return data(wrap2(relief(arr, 110.0, 5.0)))
+    # round 15, take 3: the sheet's gold is brushed and worn, with no facets (looked at beside T-E, unmarked; measure_gold_grain.py).
+    # Height: the picture's light softened by 3 px (half a map texel), less its own blur over 40 px: the brushing's streaks and the small
+    # dents. Roughness: the same, with the picture's broad dull and rubbed patches (softened by 30 px, less its blur over 400 px) laid
+    # over it: worn patches change how the gold shines, not its form. Laid with wrap2 (no mirror picture).
+    # (round 13, take 2: relief(arr, 110.0, 5.0) for both; round 12, take 1: 40 px and 2 px)
+    fine = relief(arr, 40.0, 3.0)
+    broad = relief(arr, 400.0, 30.0)
+    rub = np.clip(0.5 + 0.6 * (fine - 0.5) + 0.7 * (broad - 0.5), 0.0, 1.0)
+    return np.stack([wrap2(fine), 1.0 - wrap2(rub), np.zeros((2 * arr.shape[0], 2 * arr.shape[1]))], axis=-1)
 
 
 def blade_tile(arr):
@@ -141,7 +146,7 @@ if __name__ == "__main__":
         os.makedirs(folder, exist_ok=True)
         half = h.shape[0] // 2
         cp, rp = band_profile(load("collar"), True)[0], band_profile(ring, False)[0]
-        made = {"king7_gold_hammer_relief_take2.png": ("gold_hammer", h[:half, :half, 0]), "king7_dust_cover.png": ("dust", d[:d.shape[0] // 2, :d.shape[1] // 2, 0]),
+        made = {"king7_gold_hammer_relief_take3.png": ("gold_hammer", h[:half, :half, 0]), "king7_dust_cover.png": ("dust", d[:d.shape[0] // 2, :d.shape[1] // 2, 0]),
                 "king7_dagger_relief.png": ("dagger", b[..., 0]), "king7_collar_profile.png": ("collar", np.repeat(cp[:1, :, 0], 16, axis=0)),
                 "king7_ring_profile.png": ("ring", np.repeat(rp[:1, :, 0], 16, axis=0))}
         rows = {}
