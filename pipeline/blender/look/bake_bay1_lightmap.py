@@ -101,16 +101,17 @@ def write_rgbm_pow4_png(rgb_top_first, filepath):
     }
 
 
-def write_manifest(low_objs):
+def write_manifest(low_objs, only_king1=False):
     """Write public/assets/gallery/bay1/manifest.json listing every shipping file, part id, tris/px, and sha256."""
     tri_map = {
         o.name: sum(max(0, len(p.vertices) - 2) for p in o.data.polygons)
         for o in low_objs
     }
+    part_items = [("king_left1", PART_IDS["king_left1"])] if only_king1 else list(PART_IDS.items())
     files = []
 
     # 1. GLB models
-    for name, part_id in PART_IDS.items():
+    for name, part_id in part_items:
         rel = f"{name}.glb"
         full = os.path.join(PUBLIC_BAY1_DIR, rel)
         files.append({
@@ -123,7 +124,7 @@ def write_manifest(low_objs):
         })
 
     # 2. Baked PBR maps
-    for name, part_id in PART_IDS.items():
+    for name, part_id in part_items:
         for suffix, cs in [("albedo", "sRGB"), ("normal", "linear"), ("orm", "linear")]:
             rel = f"maps/{name}_{suffix}.png"
             full = os.path.join(PUBLIC_BAY1_DIR, rel)
@@ -143,10 +144,16 @@ def write_manifest(low_objs):
             })
 
     # 3. Baked lightmaps + metadata JSON (group: fires)
-    for lm_stem, lm_part in [
-        ("fires_left2", "ramp.wall-torches-in-holders"),
+    lm_entries = [
         ("fires_left2_king1", "gallery.gold-kings-eight-designs"),
-    ]:
+        ("fires_left3_king1", "gallery.gold-kings-eight-designs"),
+        ("fires_left4_king1", "gallery.gold-kings-eight-designs"),
+        ("fires_right2_king1", "gallery.gold-kings-eight-designs"),
+        ("fires_right3_king1", "gallery.gold-kings-eight-designs"),
+    ]
+    if not only_king1:
+        lm_entries.insert(0, ("fires_left2", "ramp.wall-torches-in-holders"))
+    for lm_stem, lm_part in lm_entries:
         lm_png = os.path.join(PUBLIC_BAY1_DIR, f"{lm_stem}.png")
         lm_json = os.path.join(PUBLIC_BAY1_DIR, f"{lm_stem}.json")
         if not (os.path.exists(lm_png) and os.path.exists(lm_json)):
@@ -174,6 +181,16 @@ def write_manifest(low_objs):
             "group": "fires",
             "bytes": os.path.getsize(lm_json),
             "sha256": sha256_file(lm_json),
+        })
+    sheets_json = os.path.join(PUBLIC_BAY1_DIR, "sheets.json")
+    if os.path.exists(sheets_json):
+        files.append({
+            "path": "public/assets/gallery/bay1/sheets.json",
+            "partId": "gallery.gold-kings-eight-designs",
+            "kind": "lightmap_index",
+            "group": "fires",
+            "bytes": os.path.getsize(sheets_json),
+            "sha256": sha256_file(sheets_json),
         })
 
     manifest = {
@@ -253,21 +270,56 @@ def main():
         bg.inputs["Strength"].default_value = 0.0
     scene.world = world
 
-    # Single torch light at exact areas[7].fires[0] position (slightly above ember cup rim)
-    ldata = bpy.data.lights.new(name="TorchLeft2Fire", type="POINT")
-    ldata.color = (1.0, 0.50, 0.15)
-    ldata.energy = 260.0  # warm torch fire wattage
-    ldata.shadow_soft_size = 0.11
-    lobj = bpy.data.objects.new(name="TorchLeft2Fire", object_data=ldata)
-    lobj.location = (fire_bl.x, fire_bl.y, fire_bl.z + 0.08)
-    scene.collection.objects.link(lobj)
+    # Hall's exact 500 W flame emitter from agent/gallery-architecture (41f56e5):
+    #   emitter="flame", 500.0 W, lightColor=(1.0, 0.60, 0.27), lightReach=10.0 m, indirectClamp=6.0, bounces=4
+    LIGHT_COLOR = (1.0, 0.60, 0.27)
+    LIGHT_W = 500.0
+    LIGHT_REACH = 10.0
+    INDIRECT_CLAMP = 6.0
+    FLAME = [(-0.03, 0.13, 0.22), (0.14, 0.15, 0.30), (0.31, 0.13, 0.28), (0.47, 0.09, 0.20)]
+    GLOW = [(0.68, 0.12, 260.0), (1.00, 0.12, 150.0), (1.40, 0.12, 60.0)]
+    GLOW_REACH = 1.5
+    GLOW_OUT = 0.40
 
-    # Exact Phase 0 Cycles lightmap settings
+    def _make_windowed_point(name, energy, radius, reach):
+        ld = bpy.data.lights.new(name=name, type="POINT")
+        ld.color = LIGHT_COLOR
+        ld.energy = energy
+        ld.shadow_soft_size = radius
+        ld.use_nodes = True
+        nt = ld.node_tree
+        em = next(n for n in nt.nodes if n.type == "EMISSION")
+        lp = nt.nodes.new("ShaderNodeLightPath")
+        def mnode(op, a, b=None):
+            n = nt.nodes.new("ShaderNodeMath")
+            n.operation = op
+            for k, v in enumerate((a, b)):
+                if v is None:
+                    continue
+                if isinstance(v, (int, float)):
+                    n.inputs[k].default_value = v
+                else:
+                    nt.links.new(v, n.inputs[k])
+            return n.outputs[0]
+        q = mnode("POWER", mnode("DIVIDE", lp.outputs["Ray Length"], reach), 4.0)
+        wdw = mnode("POWER", mnode("MAXIMUM", mnode("SUBTRACT", 1.0, q), 0.0), 2.0)
+        nt.links.new(wdw, em.inputs["Strength"])
+        lo = bpy.data.objects.new(name=name, object_data=ld)
+        scene.collection.objects.link(lo)
+        return lo
+
+    emitter_nodes = []
+    for idx_f, (dy, rad, share) in enumerate(FLAME):
+        emitter_nodes.append((_make_windowed_point(f"Flame_{idx_f}", LIGHT_W * share, rad, LIGHT_REACH), dy, 0.0))
+    for idx_g, (dy, rad, watts) in enumerate(GLOW):
+        emitter_nodes.append((_make_windowed_point(f"Glow_{idx_g}", watts, rad, GLOW_REACH), dy, GLOW_OUT))
+
+    # Cycles lightmap settings matching agent/gallery-architecture (41f56e5)
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
     scene.cycles.samples = 64
     scene.cycles.use_adaptive_sampling = False
-    scene.cycles.sample_clamp_indirect = 1.0
+    scene.cycles.sample_clamp_indirect = INDIRECT_CLAMP
     scene.cycles.max_bounces = 4
     scene.cycles.diffuse_bounces = 4
     scene.cycles.glossy_bounces = 0
@@ -287,58 +339,121 @@ def main():
 
     only_king1 = os.environ.get("ONLY_KING1") == "1"
     bake_objs = [o for o in low_objs if o.name == "king_left1"] if only_king1 else low_objs
-    out_stem = "fires_left2_king1" if only_king1 else "fires_left2"
 
-    # Clear target once, then bake selected objects into their UVLightmap
-    # (all 6 bay objects remain visible in Cycles for accurate indirect bounce & occlusion!)
-    img_lm.pixels.foreach_set(np.zeros(LIGHTMAP_RES * LIGHTMAP_RES * 4, dtype=np.float32))
-    bpy.ops.object.select_all(action="DESELECT")
-    for obj in bake_objs:
-        obj.select_set(True)
-    bpy.context.view_layer.objects.active = bake_objs[0]
+    # Determine King 1 world-space center (Three.js coords) to find every torch within LIGHT_REACH = 10.0 m
+    king_obj = bpy.data.objects["king_left1"]
+    k_pts = np.array([king_obj.matrix_world @ v.co for v in king_obj.data.vertices])
+    k_center_three = np.array([
+        float(0.5 * (k_pts[:, 0].min() + k_pts[:, 0].max())),
+        float(0.5 * (k_pts[:, 2].min() + k_pts[:, 2].max())),
+        float(-0.5 * (k_pts[:, 1].min() + k_pts[:, 1].max())),
+    ])
 
-    bpy.ops.object.bake(type="DIFFUSE")
+    torches_to_bake = []
+    if only_king1:
+        for fi, fire_entry in enumerate(area["fires"]):
+            fp = fire_entry["p"]
+            dist = float(np.linalg.norm(np.array(fp) - k_center_three))
+            if dist <= LIGHT_REACH:
+                # Parse side & pillar number from name e.g. "Wall torch, left 2"
+                parts = fire_entry["name"].split(", ")[-1].split(" ")
+                side, num = parts[0], parts[1]
+                torches_to_bake.append((fi, f"{side}_{num}", f"fires_{side}{num}_king1", fp, round(dist, 2)))
+    else:
+        torches_to_bake.append((0, "left_2", "fires_left2", fire_three, 1.44))
 
-    # Extract float32 RGB top-row-first and encode as RGBM power 4 8-bit RGBA PNG
-    raw = np.empty(LIGHTMAP_RES * LIGHTMAP_RES * 4, dtype=np.float32)
-    img_lm.pixels.foreach_get(raw)
-    rgb_bottom_first = raw.reshape((LIGHTMAP_RES, LIGHTMAP_RES, 4))[..., :3]
-    rgb_top_first = np.flipud(rgb_bottom_first)
+    king1_sheets = []
+    for fi, fire_id, out_stem, fp_three, dist_m in torches_to_bake:
+        t_start = time.perf_counter()
+        fp_bl = three_to_blender(fp_three[0], fp_three[1], fp_three[2])
+        inward_sign = -1.0 if fp_three[0] > 0 else 1.0
+        for lo, dy, out_m in emitter_nodes:
+            lo.location = (fp_bl.x + inward_sign * out_m, fp_bl.y, fp_bl.z + dy)
 
-    lm_png_path = os.path.join(PUBLIC_BAY1_DIR, f"{out_stem}.png")
-    stats = write_rgbm_pow4_png(rgb_top_first, lm_png_path)
-    elapsed = time.perf_counter() - t0
+        img_lm.pixels.foreach_set(np.zeros(LIGHTMAP_RES * LIGHTMAP_RES * 4, dtype=np.float32))
+        bpy.ops.object.select_all(action="DESELECT")
+        for obj in bake_objs:
+            obj.select_set(True)
+        bpy.context.view_layer.objects.active = bake_objs[0]
 
-    meta = {
-        "group": "fires",
-        "fireId": "left_2",
-        "fireIndex": 0,
-        "target": "king_left1" if only_king1 else "bay1_all",
-        "firePosition": list(fire_three),
-        "encoding": "rgbm_pow4",
-        "power": RGBM_POWER,
-        "range": stats["peak"],
-        "premultiplyAlpha": False,
-        "width": LIGHTMAP_RES,
-        "height": LIGHTMAP_RES,
-        "cyclesSamples": 64,
-        "diffuseBounces": 4,
-        "bakeSeconds": round(elapsed, 2),
-        "stats": stats,
-    }
-    lm_json_path = os.path.join(PUBLIC_BAY1_DIR, f"{out_stem}.json")
-    with open(lm_json_path, "w", encoding="utf-8") as f:
-        json.dump(meta, f, indent=2)
-        f.write("\n")
+        bpy.ops.object.bake(type="DIFFUSE")
 
-    print(
-        f"Baked {out_stem}.png ({LIGHTMAP_RES}x{LIGHTMAP_RES}) in {elapsed:.1f}s: "
-        f"peak={stats['peak']:.4f}, mean={stats['mean']:.5f}, "
-        f"coverage={stats['nonzero_fraction']*100:.1f}%, "
-        f"exact={stats['bytes_exact']}, max_err/peak={stats['max_abs_err_over_peak']:.6f}"
-    )
+        raw = np.empty(LIGHTMAP_RES * LIGHTMAP_RES * 4, dtype=np.float32)
+        img_lm.pixels.foreach_get(raw)
+        rgb_bottom_first = raw.reshape((LIGHTMAP_RES, LIGHTMAP_RES, 4))[..., :3]
+        rgb_top_first = np.flipud(rgb_bottom_first)
 
-    write_manifest(low_objs)
+        lm_png_path = os.path.join(PUBLIC_BAY1_DIR, f"{out_stem}.png")
+        stats = write_rgbm_pow4_png(rgb_top_first, lm_png_path)
+        elapsed = time.perf_counter() - t_start
+
+        meta = {
+            "group": "fires",
+            "fireId": fire_id,
+            "fireIndex": fi,
+            "target": "king_left1" if only_king1 else "bay1_all",
+            "firePosition": list(fp_three),
+            "distanceToKingM": dist_m,
+            "emitter": "flame",
+            "watts": LIGHT_W,
+            "lightColor": list(LIGHT_COLOR),
+            "lightReach": LIGHT_REACH,
+            "indirectClamp": INDIRECT_CLAMP,
+            "encoding": "rgbm_pow4",
+            "power": RGBM_POWER,
+            "range": stats["peak"],
+            "premultiplyAlpha": False,
+            "width": LIGHTMAP_RES,
+            "height": LIGHTMAP_RES,
+            "cyclesSamples": 64,
+            "diffuseBounces": 4,
+            "bakeSeconds": round(elapsed, 2),
+            "stats": stats,
+        }
+        lm_json_path = os.path.join(PUBLIC_BAY1_DIR, f"{out_stem}.json")
+        with open(lm_json_path, "w", encoding="utf-8") as f:
+            json.dump(meta, f, indent=2)
+            f.write("\n")
+
+        king1_sheets.append({
+            "file": f"{out_stem}.png",
+            "fireId": fire_id,
+            "torchIndex": fi,
+            "range": stats["peak"],
+            "distanceToKingM": dist_m,
+        })
+        print(
+            f"Baked {out_stem}.png ({LIGHTMAP_RES}x{LIGHTMAP_RES}, flame {LIGHT_W:.0f}W, d={dist_m:.2f}m) in {elapsed:.1f}s: "
+            f"peak={stats['peak']:.4f}, mean={stats['mean']:.5f}, "
+            f"coverage={stats['nonzero_fraction']*100:.1f}%, "
+            f"exact={stats['bytes_exact']}, max_err/peak={stats['max_abs_err_over_peak']:.6f}"
+        )
+
+    if only_king1 and king1_sheets:
+        glb_path = os.path.join(PUBLIC_BAY1_DIR, "king_left1.glb")
+        sheets_doc = {
+            "what": "King 1's own baked light, one sheet per torch within 10 m, baked on his current mesh with the hall's 500 W flame emitter.",
+            "target": "king_left1",
+            "model": "public/assets/gallery/bay1/king_left1.glb",
+            "modelSha256": sha256_file(glb_path) if os.path.exists(glb_path) else "",
+            "emitter": "flame",
+            "watts": LIGHT_W,
+            "lightColor": list(LIGHT_COLOR),
+            "lightReach": LIGHT_REACH,
+            "indirectClamp": INDIRECT_CLAMP,
+            "encoding": "rgbm_pow4",
+            "power": RGBM_POWER,
+            "width": LIGHTMAP_RES,
+            "height": LIGHTMAP_RES,
+            "sheets": king1_sheets,
+        }
+        sheets_path = os.path.join(PUBLIC_BAY1_DIR, "sheets.json")
+        with open(sheets_path, "w", encoding="utf-8") as f:
+            json.dump(sheets_doc, f, indent=2)
+            f.write("\n")
+        print(f"Wrote {sheets_path} ({len(king1_sheets)} sheets)")
+
+    write_manifest(low_objs, only_king1=only_king1)
 
 
 if __name__ == "__main__":

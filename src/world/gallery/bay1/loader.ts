@@ -124,41 +124,51 @@ export async function loadGalleryBay1(
   king1LmTex.magFilter = THREE.LinearFilter;
   king1LmTex.needsUpdate = true;
 
-  // Prefer architecture's 5-torch King 1 sheets (/assets/gallery/architecture/king1/sheets.json) ONLY when
-  // they were baked on the landed king_left1.glb commit (9dd1e3a); otherwise fall back to bay1's own
-  // fires_left2_king1.png baked on the current UV1 so there is zero UV1 mismatch.
+  // Prefer bay1's own 5-torch King 1 sheets (${baseUrl}/sheets.json) baked on his current mesh with the hall's
+  // 500 W flame emitter; fall back to architecture's sheets or single fires_left2_king1.png if absent.
   const KING1_MODEL_COMMIT = 'e3f9fe8';
   let multiSheets: Array<{ torchIndex: number; range: number; tex: THREE.Texture }> | null = null;
   let multiLampColor: readonly [number, number, number] = [1.0, 0.6, 0.27];
-  try {
-    const sheetsRes = await fetch(`${KING1_MULTI_SHEETS_BASE_URL}/sheets.json`);
-    if (sheetsRes.ok) {
-      const sheetsDoc = (await sheetsRes.json()) as {
-        model?: string;
-        sheets: Array<{ file: string; torchIndex: number; range: number }>;
-      };
-      const modelMatches = typeof sheetsDoc.model === 'string' && sheetsDoc.model.includes(KING1_MODEL_COMMIT);
-      if (modelMatches && Array.isArray(sheetsDoc.sheets) && sheetsDoc.sheets.length > 0) {
-        multiSheets = await Promise.all(
-          sheetsDoc.sheets.map(async (s) => {
-            const tex = await loadTexture(
-              texLoader,
-              `${KING1_MULTI_SHEETS_BASE_URL}/${s.file}`,
-              THREE.NoColorSpace,
-              false,
-            );
-            tex.premultiplyAlpha = false;
-            tex.generateMipmaps = false;
-            tex.minFilter = THREE.LinearFilter;
-            tex.magFilter = THREE.LinearFilter;
-            tex.needsUpdate = true;
-            return { torchIndex: s.torchIndex, range: s.range, tex };
-          }),
-        );
+  for (const [sheetsBase, requireCommit] of [
+    [baseUrl, false] as const,
+    [KING1_MULTI_SHEETS_BASE_URL, true] as const,
+  ]) {
+    if (multiSheets) break;
+    try {
+      const sheetsRes = await fetch(`${sheetsBase}/sheets.json`);
+      if (sheetsRes.ok) {
+        const sheetsDoc = (await sheetsRes.json()) as {
+          model?: string;
+          lightColor?: [number, number, number];
+          sheets: Array<{ file: string; torchIndex: number; range: number }>;
+        };
+        const modelMatches =
+          !requireCommit || (typeof sheetsDoc.model === 'string' && sheetsDoc.model.includes(KING1_MODEL_COMMIT));
+        if (modelMatches && Array.isArray(sheetsDoc.sheets) && sheetsDoc.sheets.length > 0) {
+          if (Array.isArray(sheetsDoc.lightColor) && sheetsDoc.lightColor.length === 3) {
+            multiLampColor = sheetsDoc.lightColor;
+          }
+          multiSheets = await Promise.all(
+            sheetsDoc.sheets.map(async (s) => {
+              const tex = await loadTexture(
+                texLoader,
+                `${sheetsBase}/${s.file}`,
+                THREE.NoColorSpace,
+                false,
+              );
+              tex.premultiplyAlpha = false;
+              tex.generateMipmaps = false;
+              tex.minFilter = THREE.LinearFilter;
+              tex.magFilter = THREE.LinearFilter;
+              tex.needsUpdate = true;
+              return { torchIndex: s.torchIndex, range: s.range, tex };
+            }),
+          );
+        }
       }
+    } catch {
+      multiSheets = null;
     }
-  } catch {
-    multiSheets = null;
   }
 
   let sumTarget: THREE.WebGLRenderTarget | null = null;

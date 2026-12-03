@@ -245,22 +245,46 @@ def build_all_materials(cc0):
     n_sc.inputs["Roughness"].default_value = 0.68
     links.new(map_sc.outputs["Vector"], n_sc.inputs["Vector"])
 
-    # Smooth burnished cast gold on open planes + oxidized bronze wear strictly in local geometric hollows (Follow-Up 22)
-    col_g = _mix_rgb(nodes, links, n_wear.outputs["Fac"], (0.95, 0.76, 0.26, 1.0), (1.00, 0.84, 0.34, 1.0))
-    col_g = _mix_rgb(nodes, links, 0.05, col_g, tex_m.outputs["Color"], blend="MULTIPLY")
-    # Smooth oxidized bronze wear in local geometric hollows ONLY (eye sockets, nose/mouth creases, crown valleys, knuckles)
+    # Spatial face-vs-body wear mask in normalized Generated Z (Follow-Up 23):
+    #   Face/cheek (Gen.Z in 0.71..0.84) stays smooth burnished cast gold like T-D (~4% mottle),
+    #   while chest, arms, shoulders (<0.70) and crown (>0.85) carry T-D's richer antique hammered gold wear (~14% mottle)!
+    sep_gen = nodes.new("ShaderNodeSeparateXYZ")
+    links.new(tc.outputs["Generated"], sep_gen.inputs["Vector"])
+    ramp_wear_zone = nodes.new("ShaderNodeValToRGB")
+    ramp_wear_zone.color_ramp.interpolation = "EASE"
+    ramp_wear_zone.color_ramp.elements[0].position = 0.68
+    ramp_wear_zone.color_ramp.elements[0].color = (1.0, 1.0, 1.0, 1.0)
+    ramp_wear_zone.color_ramp.elements[1].position = 0.73
+    ramp_wear_zone.color_ramp.elements[1].color = (0.0, 0.0, 0.0, 1.0)
+    e_wz2 = ramp_wear_zone.color_ramp.elements.new(0.83)
+    e_wz2.color = (0.0, 0.0, 0.0, 1.0)
+    e_wz3 = ramp_wear_zone.color_ramp.elements.new(0.87)
+    e_wz3.color = (1.0, 1.0, 1.0, 1.0)
+    links.new(sep_gen.outputs["Z"], ramp_wear_zone.inputs["Fac"])
+
+    # Rich antique bronze-gold hue matching T-D (warmer amber-gold than lemon yellow), with hammered wear on chest/arms/crown
+    col_g = _mix_rgb(nodes, links, n_wear.outputs["Fac"], (0.85, 0.60, 0.17, 1.0), (0.94, 0.70, 0.22, 1.0))
+    mr_albedo_wear = nodes.new("ShaderNodeMapRange")
+    mr_albedo_wear.clamp = True
+    mr_albedo_wear.inputs["From Min"].default_value = 0.0
+    mr_albedo_wear.inputs["From Max"].default_value = 1.0
+    mr_albedo_wear.inputs["To Min"].default_value = 0.04
+    mr_albedo_wear.inputs["To Max"].default_value = 0.22
+    links.new(ramp_wear_zone.outputs["Color"], mr_albedo_wear.inputs["Value"])
+    col_g = _mix_rgb(nodes, links, mr_albedo_wear.outputs["Result"], col_g, tex_m.outputs["Color"], blend="MULTIPLY")
+    # Oxidized bronze wear in local geometric hollows ONLY (eye sockets, nose/mouth creases, crown valleys, knuckles)
     ao_g = nodes.new("ShaderNodeAmbientOcclusion")
     ao_g.samples = 16
     ao_g.only_local = True
-    ao_g.inputs["Distance"].default_value = 0.075
+    ao_g.inputs["Distance"].default_value = 0.088
     ramp_ao = nodes.new("ShaderNodeValToRGB")
     ramp_ao.color_ramp.interpolation = "EASE"
     ramp_ao.color_ramp.elements[0].position = 0.10
-    ramp_ao.color_ramp.elements[0].color = (0.72, 0.72, 0.72, 1.0)
-    ramp_ao.color_ramp.elements[1].position = 0.72
+    ramp_ao.color_ramp.elements[0].color = (0.78, 0.78, 0.78, 1.0)
+    ramp_ao.color_ramp.elements[1].position = 0.74
     ramp_ao.color_ramp.elements[1].color = (0.0, 0.0, 0.0, 1.0)
     links.new(ao_g.outputs["AO"], ramp_ao.inputs["Fac"])
-    col_g = _mix_rgb(nodes, links, ramp_ao.outputs["Color"], col_g, (0.10, 0.055, 0.015, 1.0))
+    col_g = _mix_rgb(nodes, links, ramp_ao.outputs["Color"], col_g, (0.09, 0.048, 0.012, 1.0))
     links.new(col_g, bsdf.inputs["Base Color"])
     # Metallic stays 0.90 on smooth burnished open planes, dipping to 0.66 in tarnished dark hollows
     mr_met_g = nodes.new("ShaderNodeMapRange")
@@ -325,33 +349,53 @@ def build_all_materials(cc0):
     links.new(mul_up_dust.outputs["Value"], add_r3.inputs[1])
     links.new(add_r3.outputs["Value"], bsdf.inputs["Roughness"])
 
-    # Normal map ONLY: calm subtle micro-grain & fine hairline wear — NO heavy orange-peel mottle on cheeks/chest (Follow-Up 22)
+    # Normal map: smooth on cheeks (0.04-0.06), T-D hammered antique wear on chest, arms, and crown (0.20-0.28) (Follow-Up 23)
     tex_mn = _add_box_tex(nodes, links, metal["nor_gl"], tc.outputs["Object"], (3.4, 3.4, 3.4))
+    mr_nm_str = nodes.new("ShaderNodeMapRange")
+    mr_nm_str.clamp = True
+    mr_nm_str.inputs["To Min"].default_value = 0.06
+    mr_nm_str.inputs["To Max"].default_value = 0.26
+    links.new(ramp_wear_zone.outputs["Color"], mr_nm_str.inputs["Value"])
     nmap_m = nodes.new("ShaderNodeNormalMap")
-    nmap_m.inputs["Strength"].default_value = 0.08
+    links.new(mr_nm_str.outputs["Result"], nmap_m.inputs["Strength"])
     links.new(tex_mn.outputs["Color"], nmap_m.inputs["Color"])
     vor_ham = nodes.new("ShaderNodeTexVoronoi")
     vor_ham.feature = "SMOOTH_F1"
-    vor_ham.inputs["Scale"].default_value = 58.0
-    vor_ham.inputs["Smoothness"].default_value = 0.45
+    vor_ham.inputs["Scale"].default_value = 54.0
+    vor_ham.inputs["Smoothness"].default_value = 0.42
     links.new(tc.outputs["Object"], vor_ham.inputs["Vector"])
+    mr_ham_str = nodes.new("ShaderNodeMapRange")
+    mr_ham_str.clamp = True
+    mr_ham_str.inputs["To Min"].default_value = 0.04
+    mr_ham_str.inputs["To Max"].default_value = 0.28
+    links.new(ramp_wear_zone.outputs["Color"], mr_ham_str.inputs["Value"])
     bump_ham = nodes.new("ShaderNodeBump")
-    bump_ham.inputs["Strength"].default_value = 0.06
-    bump_ham.inputs["Distance"].default_value = 0.0012
+    bump_ham.inputs["Distance"].default_value = 0.0020
+    links.new(mr_ham_str.outputs["Result"], bump_ham.inputs["Strength"])
     links.new(vor_ham.outputs["Distance"], bump_ham.inputs["Height"])
     links.new(nmap_m.outputs["Normal"], bump_ham.inputs["Normal"])
     n_dent = nodes.new("ShaderNodeTexNoise")
     n_dent.inputs["Scale"].default_value = 7.0
     n_dent.inputs["Detail"].default_value = 3.0
     links.new(tc.outputs["Object"], n_dent.inputs["Vector"])
+    mr_dent_str = nodes.new("ShaderNodeMapRange")
+    mr_dent_str.clamp = True
+    mr_dent_str.inputs["To Min"].default_value = 0.04
+    mr_dent_str.inputs["To Max"].default_value = 0.20
+    links.new(ramp_wear_zone.outputs["Color"], mr_dent_str.inputs["Value"])
     bump_dent = nodes.new("ShaderNodeBump")
-    bump_dent.inputs["Strength"].default_value = 0.05
-    bump_dent.inputs["Distance"].default_value = 0.0020
+    bump_dent.inputs["Distance"].default_value = 0.0025
+    links.new(mr_dent_str.outputs["Result"], bump_dent.inputs["Strength"])
     links.new(n_dent.outputs["Fac"], bump_dent.inputs["Height"])
     links.new(bump_ham.outputs["Normal"], bump_dent.inputs["Normal"])
+    mr_sc_str = nodes.new("ShaderNodeMapRange")
+    mr_sc_str.clamp = True
+    mr_sc_str.inputs["To Min"].default_value = 0.05
+    mr_sc_str.inputs["To Max"].default_value = 0.16
+    links.new(ramp_wear_zone.outputs["Color"], mr_sc_str.inputs["Value"])
     bump_sc = nodes.new("ShaderNodeBump")
-    bump_sc.inputs["Strength"].default_value = 0.06
-    bump_sc.inputs["Distance"].default_value = 0.0010
+    bump_sc.inputs["Distance"].default_value = 0.0014
+    links.new(mr_sc_str.outputs["Result"], bump_sc.inputs["Strength"])
     links.new(n_sc.outputs["Fac"], bump_sc.inputs["Height"])
     links.new(bump_dent.outputs["Normal"], bump_sc.inputs["Normal"])
     links.new(bump_sc.outputs["Normal"], bsdf.inputs["Normal"])

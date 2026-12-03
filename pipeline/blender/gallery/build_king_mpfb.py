@@ -594,10 +594,10 @@ def build_king_left1_mpfb(area, col_low, col_high):
                 v_segs=14 if high_detail else 10,
                 mat_idx=0,
             )
-            # 2. Recessed dark-bronze iris disc, pupil & upper lash-crease line (Follow-Up 20: matches T-D's calm focused bronze-gold eye)
+            # 2. Recessed dark-bronze iris disc, pupil & upper lash-crease line (Follow-Up 20 & 23: calm focused bronze-gold eye)
             n_ir = 24 if high_detail else 16
-            ir_r = 0.0064 * hs
-            pup_r = 0.0028 * hs
+            ir_r = 0.0072 * hs
+            pup_r = 0.0033 * hs
             # Subtle recessed dark-bronze iris disc sitting flush on the eyeball front (material_index = 5: king_eye_bronze)
             c_center_x = eb_x + eb_rx + 0.00018 * hs
             v_ctr = bm.verts.new(Vector((c_center_x - 0.00022 * hs, ey_c, eye_z + 0.0004 * hs)))
@@ -650,9 +650,9 @@ def build_king_left1_mpfb(area, col_low, col_high):
             # 3. Thin, clean cast-gold eyelid rims closing smoothly OVER the eyeball (Follow-Up 19 #3: matches T-D thin rims, zero double rings!)
             n_lid = 22 if high_detail else 16
             n_rows = 6 if high_detail else 5
-            al_w = 0.0250 * hs   # calm almond half-width
-            al_hu = 0.0058 * hs  # calm open upper lid aperture
-            al_hl = 0.0040 * hs  # calm open lower lid aperture
+            al_w = 0.0252 * hs   # calm almond half-width
+            al_hu = 0.0062 * hs  # calm open upper lid aperture
+            al_hl = 0.0042 * hs  # calm open lower lid aperture
             for is_upper in (True, False):
                 lid_grid = []
                 for ir in range(n_rows + 1):
@@ -895,10 +895,11 @@ def build_king_left1_mpfb(area, col_low, col_high):
             bm.faces.new((v_c[-1][i], v_c[-1][j], v_ci[-1][j], v_ci[-1][i])).material_index = 0
 
         # E. Clinging columnar chevron-inlaid royal robe starting under the arms down to the ankles (matches T-D!)
+        #    Follow-Up 23: real 3D carved bevelled grooves along every chevron band boundary matching UVSource phase!
         sheath_z0 = 0.075 * H
         sheath_z1 = sh_z - 0.125
-        sheath_steps = 44 if high_detail else 26
-        sheath_segs = 48 if high_detail else 32
+        sheath_steps = 92 if high_detail else 48
+        sheath_segs = 64 if high_detail else 36
         sheath_rings = []
         sheath_mats = []
         for iz in range(sheath_steps + 1):
@@ -929,12 +930,22 @@ def build_king_left1_mpfb(area, col_low, col_high):
                 w_td = 0.189 + (0.204 - 0.189) * u_s
             sry = max(body_ry + 0.014, 0.5 * w_td * H)
             srx = max(body_rx + 0.022, sry * 0.78)
+            in_chevron = (0.035 <= t <= 0.965)
             ring = []
             for iu in range(sheath_segs):
                 a = 2.0 * math.pi * iu / sheath_segs
-                ring.append(Vector((scx + srx * math.cos(a), scy + sry * math.sin(a), z_cur)))
+                groove = 0.0
+                if in_chevron:
+                    a_wrap = a if a <= math.pi else 2.0 * math.pi - a
+                    u_chev = a_wrap / math.pi
+                    phase = (t - 0.26 * u_chev) * 8.5
+                    frac = phase - math.floor(phase)
+                    d_edge = min(frac, abs(frac - 0.5), 1.0 - frac)
+                    if d_edge < 0.095:
+                        groove = 0.0056 * ((1.0 - d_edge / 0.095) ** 1.35)
+                ring.append(Vector((scx + (srx - groove) * math.cos(a), scy + (sry - groove) * math.sin(a), z_cur)))
             sheath_rings.append(ring)
-            sheath_mats.append(0 if (t < 0.035 or t > 0.965) else 1)
+            sheath_mats.append(0 if not in_chevron else 1)
 
         v_rings = [[bm.verts.new(p) for p in r] for r in sheath_rings]
         for iz in range(len(v_rings) - 1):
