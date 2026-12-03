@@ -43,7 +43,7 @@ How the build was started. The chat he pasted it into is the one the pictures an
 
 The first-minute check (`kit/shared/openers.md`). MEASURED: the block carries every field of the `BUILD MODE` opener (Project, Mode, Repo, Kit path, Final resolution, Render host, Music file, ElevenLabs budget, Quality clock, Review stops, Notes), no placeholder is left in it, and it lists no attachment. Mode: Multi-agent; this chat can make helper agents.
 
-The opener check (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground truth, step 1; addendum 001, Part C). Run by code on Dec 2, 2026, 5:33 PM MT on the planning-era clone and again at 5:44 PM MT on the fresh clone the build works in.
+The opener check (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground truth, step 1; addendum 001, Part C). Run by code on Dec 2, 2026, 5:33 PM MT on the planning-era clone and again at about 5:41 PM MT on the fresh clone the build works in.
 
 - The whole block against `kit/10-KICKOFF.md`, lines 23 to 34. MEASURED: 12 lines pasted, 12 lines in the kit, each the same byte for byte, at commit `5c21609` and at the commit the build started from, `73433df`. No difference, so nothing is read two ways.
 - Final resolution: the opener says "4K only"; `film.finalResolution` is "4K only". The same.
@@ -57,7 +57,7 @@ The opener check (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground truth, step 1; adde
 
 ### The start check
 
-`kit/08-BUILD-ORDER.md`, Before Phase 0, in every task. Run by code on Dec 2, 2026, 5:33 PM MT and again at 5:44 PM MT on the fresh clone. Result: passed.
+`kit/08-BUILD-ORDER.md`, Before Phase 0, in every task. Run by code on Dec 2, 2026, 5:33 PM MT and again at about 5:41 PM MT on the fresh clone. Result: passed.
 
 - The kit does not say draft: the "Build:" line of this file read "not started. The kit is final (Dec 2, 2026) ..." before the build wrote on it, and the first lines of `kit/10-KICKOFF.md` say that the hold was lifted on Dec 2, 2026. MEASURED.
 - The kit does not sit under `planning/kit-draft/`: that folder is not in the repo, and the kit is at the root. MEASURED.
@@ -79,13 +79,24 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 
 ## Latest pictures
 
-none
+- Dec 2, 2026, 5:58 PM MT, the opening status (step 5 of Phase 0). Neither file is a picture of the world: nothing of the world is built yet.
+  - `Desert Tomb Expedition - Look Pick - 2720x1530.png`: Brandon's own look pick, the picture `LOOK` of `keys`, the approved file with not a byte changed (MEASURED: its sha256 is the one in the config), 7,212,015 bytes.
+  - `Desert Tomb Expedition - Delivery Test 01 - Look Pick Push-In - 1920x1080.mp4`: a 6-second push-in made from that picture with `ffmpeg`, 180 frames at 30 a second, 5,094,459 bytes. It proves that a delivered message carries an attached picture and an attached video.
 
 ## Clock
 
 Last tick of `npm run clock`.
 
-none
+```
+Quality clock of Desert Tomb Expedition, Dec 2, 2026, 5:53 PM MT
+- Quality hours: 0.00 used of 36, 36.00 left. The clock is not started: it starts when the first unit has no stand-in left in it.
+- Half is held back for the finished film: until the build team has finished, 18.00 hours may be used, and 18.00 of those are left.
+- Project's score: none yet. No unit has been judged. The aim is 9, the minimum 7.
+- Lowest unit: none yet.
+- Build time, measured only, with no cap: Phase 0: 0.06 h.
+- Statuses: none delivered yet.
+- This tick added 0.0 minutes to the quality clock and 3.8 minutes to the build time.
+```
 
 ## Phases
 
@@ -135,7 +146,7 @@ none
 - His words on the budget and the sound test. Brandon, Dec 2, 2026, 10:42 AM MT: "I think I'm OK with a 15,000 budget each. But I think we need to have a sound test upfront probably wants the first like a couple thousand tokens are spent. They can put together videos of the sound effects and I can listen to them before proving more budget spend so I think we need like a beginning cap of like two or 3000 and then once that sounds good and as approved then they get access to the full 15,000 to finish the project." He named no single number for the first cap. 3,000 is inside his words and is what the manager told him on Dec 2, 2026; it is not his number. The opener he pastes names it, and he may change it there before he pastes (`kit/10-KICKOFF.md`, Start the build). The 15,000 is his own number (`elevenlabs.capWords`)
 - While the cap or the credits kept for his notes holds no number: no call to ElevenLabs of any kind, not even a test [HOUSE-RULES.md rule 17]
 - The sound test (`elevenlabs.soundTest`), row 1 of `elevenlabs.order`: not bought. Its planned credits and its limit are in `elevenlabs.soundTest.credits`. Brandon's approval of it: not given (`elevenlabs.soundTest.approvedWords`). Until the manager's addendum puts his words there, rows 2 to 5 are not bought
-- The private sound repo (`elevenlabs.sourceRepo`): not created. The lead creates it in Phase 0. No paid call is made until it exists and a test push to it has succeeded (`kit/12-SOUND.md`, 10. Where the sound files live)
+- The private sound repo (`elevenlabs.sourceRepo`): created by the lead on Dec 2, 2026, 5:52 PM MT, on the word of the opener's sentence that names it: https://github.com/BrandonChurch93/Desert-Tomb-Expedition-Sound. MEASURED at GitHub: it is private. It is cloned at `audio/private/`, and the test push to it went through (its commit `c0aae9d`, one README and no sound). MEASURED: `.gitignore` held both lines before the clone, and `git status` in this repo lists nothing under `audio/private/`. Whether a helper can clone it and push to it: being tested ("Running agents"). No paid call has been made, and none is made in Phase 0 (`kit/12-SOUND.md`, 10. Where the sound files live)
 - The cap is raised only by the manager's addendum, which quotes Brandon's own words approving the sound test, with their date, puts them in `elevenlabs.soundTest.approvedWords`, and in the same commit sets `elevenlabs.cap` to `elevenlabs.capAfterSoundTest`, or to another number if he names one, and with it `elevenlabs.capWords` and `elevenlabs.heldForNotes`. A model he names comes in the same way (`elevenlabs.soundModel`, `elevenlabs.soundModelWords`). If he types an approval of the sound test or a number in the build chat: log his words with their time under "Notes from Brandon", write one `FOR THE MANAGER:` line, edit no config, buy nothing on it, and keep building. If he names a model in the build chat: log his words and write the line the same way, edit no config, and buy nothing more on rows 2 to 5 of `elevenlabs.order` until the addendum; no other work waits (`kit/12-SOUND.md`, 5. Spending)
 - Sound model: `elevenlabs.soundModel`, the manager's pick (Dec 2, 2026). Brandon has named no model (`elevenlabs.soundModelWords`). The model test is part of the sound test (row 1 of `elevenlabs.order`), on both models. No row of buying waits for Brandon to choose a model. Rows 2 to 5 wait for one thing: his approval of the sound test (Review stop 2). The test's clips go to him at Review stop 2, marked A and B, with no model name. The stop asks him one thing, to approve the sound test or send notes, and the model is not a question to him. Which clip was which is told once he has answered Review stop 2, or sooner if he asks. If a clip on the model in use fails a check that the other model's clip passes: one `FOR THE MANAGER:` line, and buying goes on (`kit/12-SOUND.md`, 5. Spending). A model named by Brandon: none
 - Ledger: no calls made, 0 credits spent. The ledger file is `audio/LEDGER.csv` (`kit/12-SOUND.md`, 5. Spending)
@@ -181,6 +192,10 @@ none
   - What Vercel itself does with the file is UNKNOWN until a project is connected (rule 24).
 - Dec 2, 2026, 5:45 PM MT. Where the start check is logged: this file has no section for it, so it is kept under "Opener", as "The start check", with the pictures' check of the first stop condition beside it.
 - Dec 2, 2026, 5:45 PM MT. Reading after a compaction. `AGENTS.md`, Memory, is followed for this file, the addenda and the shared rules: they are read again from disk, whole. The "Read first" files of Phase 0 are the whole kit, about 730 KB. The lead reads each of them whole once, keeps its own notes on each outside the repo, and after a compaction reads those notes again together with the parts of the kit that the step in hand names; a kit file is read again from disk whenever a step rests on it. The kit files stay the plan: the notes add nothing and are never quoted as the kit. Why: reading the whole kit again after every compaction would by itself fill the lead's working memory and bring on the next compaction. The manager is told in one line.
+- Dec 2, 2026, 5:50 PM MT. `npm run clock` and the file it keeps. `kit/CLOCK.json` shipped with the kit in the planner's shape, and that shape is kept; the build adds four fields to it: which start of the machine the last tick ran on, the phase, whether the build waits for Brandon, and the build hours of each phase, which are a measurement and no cap. How a tick counts: the time since the last tick is added, to the quality clock only while the quality team is working and the build is not waiting for Brandon. A tick adds nothing when it is the first, when it is run with `--start`, when the machine has been started again since the last tick, or when no tick has run for more than `work.statusMaxGapMinutes` times `work.overrunFactor` minutes: with a wake-up every `work.statusMaxGapMinutes` minutes, a gap that long means that no task was running (`kit/shared/quality-bar.md`, rule 7). Each such tick is written in the file's log. The scores it prints are read from the "Units" table of this file. The script decides nothing.
+- Dec 2, 2026, 5:50 PM MT. The package's name is `slug` in the config, because a package name cannot hold capitals or spaces; its description is the project's name in full.
+- Dec 2, 2026, 5:51 PM MT. Blender: 4.5.17, the newest release of the 4.5 long-term-support line, for Linux, unpacked under `.tools/`, which is git-ignored. Why this line and not the newer 5.2 or 5.3: it is a long-term-support line with seventeen rounds of fixes in it, and its scripting interface is the one the build's agents know best, so fewer scripts fail on a renamed call. It is moved up only for a fix this build needs, logged. The main download site answered with a robot check (MEASURED: 403), so the file is taken from a mirror and its sha256 is compared with the lists of two mirrors.
+- Dec 2, 2026, 5:55 PM MT. Until `npm run status` exists, the files of a status are made in `out/work/status/`, which is git-ignored.
 
 ## Calls by the manager
 
@@ -267,11 +282,11 @@ none
 
 ## Running jobs
 
-none
+- Blender's download and unpacking, a detached job on the lead's machine. Started Dec 2, 2026, 5:51 PM MT; expected 10 minutes. Its log: `.tools/dl/get-blender.log`. It also shows whether a detached job outlives the end of a turn, which is UNKNOWN (`kit/shared/PERPLEXITY-FACTS.md`).
 
 ## Running agents
 
-none
+- `/root/phase0_machine_tester`, a helper on its own fresh machine. Started Dec 2, 2026, 5:54 PM MT; its limit is `work.agentWaitMinutes` minutes, so 7:54 PM MT at the latest; expected within 30 minutes. It tests step 7 of Phase 0: its machine; a clone; a video returned by message; larger files by message; a push to its own branch `agent/phase0-helper-test`, twice; a clone of the private sound repo and a push to a branch of it; the largest picture an agent sees unscaled (a few small words on a plain ground, nothing else drawn); a detached job. It builds nothing.
 
 ## Rounds
 
@@ -295,14 +310,16 @@ none
 
 ## Push log
 
-- Dec 2, 2026: the first push of the build carries `vercel.json` with both locks shut, `tools/vercel-locks.mjs` and the start records in this file. Its commit and result are in the next entry, written after it went through.
+- Dec 2, 2026, 5:46 PM MT: the first push of the build, commit `8ef8cd7`, to `main`. It went through at the first try (`73433df..8ef8cd7`). It carries `vercel.json` with both locks shut.
+- Dec 2, 2026, 5:52 PM MT: the test push to the private sound repo, its commit `c0aae9d`, to its `main`. It went through at the first try. It is the newest push to that repo, and it went through (addendum 001, Part B).
 
 ## Session log
 
 - Task 1, Dec 2, 2026, from 5:30 PM MT (the first task of the build; it follows the planning work in the same chat).
   - 5:30 to 5:37 PM MT: `main` fetched; the pictures of `keys` checked against the config (the first stop condition): all match; the start check and the opener check run by code: both passed ("Opener"). The manager's mail of 5:34 PM MT read. A fresh clone made, and the checks run again there.
   - 5:37 to 5:41 PM MT: `studio-workflow` cloned fresh and its six shared files compared with `kit/shared/`; five copied (no change resulted), one left (addendum 001, Part E). Vercel's pages on its two settings read. The wake-up set.
-  - 5:41 to 5:55 PM MT: `vercel.json` written and its skip step run by hand; `AGENTS.md`, the addenda and the shared rules read again from disk after a compaction; the start records written; the "Build:" line set to `in progress`.
+  - 5:41 to 5:46 PM MT: `vercel.json` written and its skip step run by hand; `AGENTS.md`, the addenda and the shared rules read again from disk after a compaction; the start records written; the "Build:" line set to `in progress`; the first push of the build went through at 5:46 PM MT.
+  - 5:46 to 5:58 PM MT: `ffmpeg` and `ffprobe` confirmed on the path; `npm run clock` built and ticked for the first time; the look pick's test video made; Blender's download started as a detached job; the private sound repo created, cloned and pushed to; the first helper started; the opening status delivered.
 
 ## From planning (Dec 1, 2026)
 

@@ -1,3 +1,10 @@
 # Generated sound is never in this repo (kit/12-SOUND.md, 10. Where the sound files live).
 audio/private/
 public/audio/
+
+# Build outputs and working files (kit/05-ARCHITECTURE.md, Folders and The helper commands).
+node_modules/
+dist/
+out/work/
+# Tools the workspace lacks are installed here, never committed (kit/08-BUILD-ORDER.md, Phase 0, steps 4 and 6).
+.tools/

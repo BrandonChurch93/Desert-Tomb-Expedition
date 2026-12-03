@@ -1,0 +1,11 @@
+{
+  "name": "desert-tomb-expedition",
+  "version": "0.0.0",
+  "description": "Desert Tomb Expedition",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "clock": "node tools/clock.mjs",
+    "vercel-locks": "node tools/vercel-locks.mjs"
+  }
+}

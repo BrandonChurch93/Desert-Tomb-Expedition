@@ -10,7 +10,20 @@
     "buildTeamDone": false,
     "check": "not reached"
   },
-  "lastTickAt": null,
+  "lastTickAt": "2026-12-03T00:53:54.462Z",
   "lastStatusAt": null,
-  "log": []
+  "log": [
+    {
+      "at": "2026-12-03T00:50:04.081Z",
+      "text": "Phase set to 0."
+    }
+  ],
+  "bootId": "3a74d9fe-5943-4c60-a171-5efef8f3a496",
+  "phase": 0,
+  "waitingForBrandon": false,
+  "build": {
+    "hoursByPhase": {
+      "0": 0.06399472222222222
+    }
+  }
 }
