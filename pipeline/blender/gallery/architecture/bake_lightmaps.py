@@ -11,7 +11,7 @@ point (world/layout.json, fires): four spheres up the height of the flame as the
 draws it, and small short-reach lights up the shaft's aisle side (the glow LOOK reads over each
 flame). The world is black, and the diffuse light that reaches every surface (direct and bounced,
 without the surface's own colour) is baked into the sheet. Each surface takes part in the bounce
-with 1.6 times the colour of its painted albedo map, never over 0.93 (the fill). The sheet is stored as
+with 3.0 times (follow-up 9; 1.6 before) the colour of its painted albedo map, never over 0.93 (the fill). The sheet is stored as
 Phase 0 stores baked light (pipeline/blender/test/encode.py): 8-bit RGBA PNG, linear =
 (rgb/255) * (a/255)^4 * range, alpha not premultiplied, row 0 at the top (v = 1). A torch's sheet
 is a layer of its own: the world adds the layers of the torches that burn.
@@ -48,10 +48,14 @@ RAW = os.environ.get('ARCH_RAW') or os.path.join(D.REPO, 'out', 'work', 'arch', 
 # follow-up 5. Trials: ARCH_PASS=direct|indirect|both, ARCH_BOUNCES, ARCH_CLAMP (0: no clamp), ARCH_EMITTER=point|flame,
 # ARCH_KING_SHEETS=0 (hall only), ARCH_PROBE=1 (writes the sheet's place of every measured point, see probe()).
 BAKE_PASS = os.environ.get('ARCH_PASS', 'both')
-BOUNCES = int(os.environ.get('ARCH_BOUNCES', 4))
+# follow-up 9, by trials of the six lit torches (512 px, 32 samples; sheet values at points, see ROWS.md): the columns' sides away
+# from the flame are bounces alone (1.00 of the value), the far floor 0.46, the plinths' aisle faces 0.64, the beams' undersides
+# among the fires 0.27. Gain 3.0 with 8 bounces against 1.6 with 4: columns' far sides 1.49 times, far floor 1.69, plinth faces
+# 1.30, undersides past the fires 1.32 (taken back in the beam's albedo, 0.62), frieze 1.19. The clamp carries nothing there.
+BOUNCES = int(os.environ.get('ARCH_BOUNCES', 8))
 EMITTER = os.environ.get('ARCH_EMITTER', 'flame')
 KING_SHEETS = os.environ.get('ARCH_KING_SHEETS', '1') != '0'
-BOUNCE_GAIN = float(os.environ.get('ARCH_BOUNCE_GAIN', 1.6))
+BOUNCE_GAIN = float(os.environ.get('ARCH_BOUNCE_GAIN', 3.0))
 # the flame as the fire's builder draws it (agent/gallery-fire at f8b6d95, torchFire.ts): root in the bowl at y -1.11,
 # the luminous flame about 130 px high and 65 px wide at left 2 in the look view, which the layout's camera sets at
 # 0.66 m by 0.33 m. The emitter: spheres up that height, (height over the fire point's y, radius, share of the watts),
@@ -157,6 +161,19 @@ def probe(hall):
                   ('left wall beside torch 2', (0.140, 0.132)), ('left wall between 2 and 3', (0.253, 0.273)), ('right wall beside torch 2', (0.861, 0.129)),
                   ('shaft past the lit, left 5', (0.399, 0.501)), ('star ceiling', (0.500, 0.094)), ('plinth left 1, face to the aisle', (0.232, 0.807))):
         pts[n] = ('p', uv)
+    # follow-up 9: the regions the lead names, each by a ray of its own (origin, direction), not from the camera
+    for n, og, dr in (('beam underside left, between torches 2 and 3 (ray up)', (-3.0, 1.5, -79.1), (0, 1, 0)),
+                      ('beam underside left, past the fires, z -90 (ray up)', (-3.0, 1.5, -90.0), (0, 1, 0)),
+                      ('frieze, left wall between pillars 2 and 3', (-4.0, 1.4, -79.1), (-1, 0, 0)),
+                      ('upper wall (blue field), left, between pillars 2 and 3', (-4.0, 0.3, -79.1), (-1, 0, 0)),
+                      ('column left 3, side to the camera, away from the flame', (-4.2, -1.0, -79.9), (0, 0, -1)),
+                      ('column left 3, side to the far end', (-3.95, -1.0, -82.0), (0, 0, 1)),
+                      ('column left 3, side to the aisle, at the flame', (-3.0, -0.45, -80.85), (-1, 0, 0)),
+                      ('floor, aisle middle, z -79.1', (0.0, -3.0, -79.1), (0, -1, 0)),
+                      ('floor, aisle side x -2.2, z -79.1', (-2.2, -3.0, -79.1), (0, -1, 0)),
+                      ('far floor, aisle middle, z -91', (0.0, -3.0, -91.0), (0, -1, 0)),
+                      ('plinth left 2, face to the aisle', (-2.0, -3.1, -78.9), (-1, 0, 0))):
+        pts[n] = ('r', (og, dr))
     f = M.CAM_AT - M.CAM_P; f = f / np.linalg.norm(f)
     r = np.cross(f, np.array([0.0, 1.0, 0.0])); r /= np.linalg.norm(r); u = np.cross(r, f)
     t = math.tan(math.radians(M.VFOV) / 2); asp = 16 / 9
@@ -164,9 +181,12 @@ def probe(hall):
     inv = hall.matrix_world.inverted(); lm = hall.data.uv_layers['LightmapUV'].data
     out = {}
     for n, (kind, v) in pts.items():
-        d = (np.array(v) - M.CAM_P) if kind == 'w' else (f + (2 * v[0] - 1) * t * asp * r + (1 - 2 * v[1]) * t * u)
-        d = d / np.linalg.norm(d)
-        o = inv @ bl(M.CAM_P); dl = (inv.to_3x3() @ bl(d)).normalized()
+        if kind == 'r':
+            o = inv @ bl(v[0]); dl = (inv.to_3x3() @ bl(v[1])).normalized()
+        else:
+            d = (np.array(v) - M.CAM_P) if kind == 'w' else (f + (2 * v[0] - 1) * t * asp * r + (1 - 2 * v[1]) * t * u)
+            d = d / np.linalg.norm(d)
+            o = inv @ bl(M.CAM_P); dl = (inv.to_3x3() @ bl(d)).normalized()
         hit, loc, nor, fi = hall.ray_cast(o, dl)
         if not hit:
             out[n] = None; continue

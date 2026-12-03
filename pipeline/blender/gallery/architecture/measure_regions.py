@@ -56,7 +56,14 @@ def regions(m):
          ('floor, aisle, between the fires', floor & among & ~near_fire),
          ('floor, aisle, past the fires (z -86..-97)', floor & past),
          ("left wall's lower band, among the fires (dado and bands, to 1.68 m)", wall & (x < 0) & (z > -86.1)),
-         ("right wall's lower band, among the fires", wall & (x > 0) & (z > -86.1))]
+         ("right wall's lower band, among the fires", wall & (x > 0) & (z > -86.1)),
+         # follow-up 9: the regions the lead names
+         ('frieze, both walls, among the fires (y +0.95..+2.0)', part('wall_side') & (y > 0.95) & (y < 2.0) & among),
+         ('upper walls (blue field, y -0.5..+0.95), among the fires', part('wall_side') & (y > -0.5) & (y <= 0.95) & among),
+         ("columns' sides to the camera, away from the flame (shaft, y -2..0), pillars 2 to 4", part('pillar') & (N[..., 2] > 0.6) & (y > -2.0) & (y < 0.0) & (z < -76.0) & (z > -86.1)),
+         ("columns' sides to the aisle (shaft, y -2..0), pillars 2 to 4", part('pillar') & (np.abs(N[..., 0]) > 0.6) & (y > -2.0) & (y < 0.0) & (z < -76.0) & (z > -86.1)),
+         ('floor, aisle sides (1.6 to 2.6 m from the middle), among the fires', part('floor') & (np.abs(x) >= 1.6) & (np.abs(x) < 2.6) & among),
+         ('floor, aisle middle (to 0.8 m), among the fires', part('floor') & (np.abs(x) < 0.8) & among)]
     return R
 
 

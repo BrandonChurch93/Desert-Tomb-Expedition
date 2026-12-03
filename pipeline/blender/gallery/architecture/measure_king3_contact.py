@@ -38,7 +38,7 @@ def glb_mesh(path):
 
 def main():
     out = sys.argv[sys.argv.index('--out') + 1] if '--out' in sys.argv else None
-    loc, _ = glb_mesh(KING)
+    loc, ktri = glb_mesh(KING)
     f, t = math.pi / 2, math.radians(TILT)
     ry = np.array([[math.cos(f), 0, math.sin(f)], [0, 1, 0], [-math.sin(f), 0, math.cos(f)]])
     rz = np.array([[math.cos(t), -math.sin(t), 0], [math.sin(t), math.cos(t), 0], [0, 0, 1]])
@@ -72,6 +72,15 @@ def main():
 
     sole = loc[:, 1] < 0.004 * 3.5
     groups = [("sole on the pillar's side (+z)", sole & (loc[:, 0] < 0)), ('sole away from the pillar (-z)', sole & (loc[:, 0] >= 0))]
+    # follow-up 9: the soles' undersides alone: vertices of faces that look down in his own frame (the group above also
+    # holds the sandals' edges, up to 14 mm above his base)
+    kn = np.cross(loc[ktri[:, 1]] - loc[ktri[:, 0]], loc[ktri[:, 2]] - loc[ktri[:, 0]]); kl = np.linalg.norm(kn, axis=1); kl[kl == 0] = 1
+    dn = np.zeros(len(loc), bool); dn[np.unique(ktri[(kn[:, 1] / kl) < -0.7])] = True
+    groups += [("underside of the sole on the pillar's side (+z)", sole & dn & (loc[:, 0] < 0)), ('underside of the sole away from the pillar (-z)', sole & dn & (loc[:, 0] >= 0))]
+    if '--dump-soles' in sys.argv:
+        # the soles' vertices in the world, for extras.py (the seats cut to them)
+        json.dump({'from': 'king3.glb as his loader places him (see king3_footing.json for the commit)', 'sole_vertices_world': [[round(float(c), 5) for c in v] for v in W[sole]]},
+                  open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'king3_soles.json'), 'w'))
     butt = (loc[:, 2] > 0.44) & (loc[:, 1] < 0.6)
     lowest = W[butt][np.argmin(W[butt][:, 1])]
     bsel = butt & (W[:, 1] < lowest[1] + 0.012)

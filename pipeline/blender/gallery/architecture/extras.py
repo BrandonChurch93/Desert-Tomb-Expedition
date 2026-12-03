@@ -31,7 +31,7 @@ SLAB_SLOPE = _n[2] / _n[1]                    # dy/dz of the soles' plane, with 
 SLAB_SX = _n[0] / _n[1]
 # the stone lies under the lowest vertex of the soles (his plane is fitted through them: the largest distance from it
 # is in his manifest) and 1.5 mm more
-SLAB_A = (_pp[1] - PLACE[1]) + SLAB_SLOPE * (_pp[2] - PLACE[2]) + SLAB_SX * (_pp[0] - PLACE[0]) - _F['largest_distance_from_plane_m'] - 0.0015
+SLAB_A = (_pp[1] - PLACE[1]) + SLAB_SLOPE * (_pp[2] - PLACE[2]) + SLAB_SX * (_pp[0] - PLACE[0]) - _F['largest_distance_from_plane_m'] - 0.0010      # follow-up 9: 1.0 mm (was 1.5): his sole points then stand 0.001 to 0.007 m over the stone
 BUTT = tuple(_F['spear_butt_world'][i] - PLACE[i] for i in range(3))     # the spear's butt in the plinth's own space
 
 
@@ -42,6 +42,7 @@ def plane_y(x, z):
 
 BUTT_OFF = BUTT[1] - 0.0015 - plane_y(BUTT[0], BUTT[2])          # how far the butt stands off the stone of the soles
 ZH = (SLAB_A - 0.35) / SLAB_SLOPE             # where the tipped block's top meets the layout's flat top (z about -0.02)
+ZJ = ZH + 0.05                                 # follow-up 9: the tipped block runs 0.05 m past that line, so the pillar-side sole's last vertex (it lay 1.0 mm inside the flat top) has the tipped stone under it
 FRESH = (1.66, 0.02, 1.2, 1.2)      # the free square of the plinth's chart: broken stone (x, y, w, h in metres)
 
 
@@ -64,7 +65,7 @@ def part_funcs(Part, inset, plinth_uv):
             r = random.Random(hash((round(pt[0], 4), round(pt[1], 4), round(pt[2], 4), SEED)))
             return (pt[0] + r.uniform(-amp, amp), pt[1] + r.uniform(-amp, amp), pt[2] + r.uniform(-amp, amp))
 
-        def block(c, tops=None, amp=0.016, n=3, skip=(), top_kind='fresh', top_fn=None, rough=0.03):
+        def block(c, tops=None, amp=0.016, n=5, skip=(), top_kind='fresh', top_fn=None, rough=0.045):
             """c[(i, j, k)]: eight corners (i across x, j up, k along z). Each face is a grid of n by n, its points
             shifted by jig; points of the top keep to top_fn(x, z) if given. skip: faces left out (hidden ones)."""
             F = {'+y': ([(0, 1, 0), (1, 1, 0), (1, 1, 1), (0, 1, 1)], (0, 1, 0)), '+x': ([(1, 0, 0), (1, 0, 1), (1, 1, 1), (1, 1, 0)], (1, 0, 0)),
@@ -108,8 +109,8 @@ def part_funcs(Part, inset, plinth_uv):
         xs = BUTT[0] - 0.050 if raised else max(0.21, BUTT[0] + 0.10)        # the aisle edge of the block under the soles (and, once it lies in their plane, under the butt)
         # 1. the top course past the break, tipped with the soles' plane: it bears both soles (and the butt, once it lies in the plane)
         # (cracked across between the two soles: two blocks of one course, the far one shorter and thinner)
-        block(hexa(-0.80, xs, -0.262, ZH, lambda x, z: plane_y(x, z) - 0.25, plane_y), amp=0.010, top_kind='top', top_fn=plane_y, skip=('+z',), rough=0.022)
-        block(hexa(-0.80, xs - 0.09, -0.60, -0.280, lambda x, z: plane_y(x, z) - 0.21, plane_y), amp=0.010, top_kind='top', top_fn=plane_y, rough=0.022)
+        block(hexa(-0.80, xs, -0.262, ZJ, lambda x, z: plane_y(x, z) - 0.25, plane_y), amp=0.012, top_kind='top', top_fn=plane_y, rough=0.035)
+        block(hexa(-0.80, xs - 0.09, -0.60, -0.280, lambda x, z: plane_y(x, z) - 0.21, plane_y), amp=0.012, top_kind='top', top_fn=plane_y, rough=0.035)
         if raised:
             # 1b. a taller broken block beside it, standing on the floor: its top parallel to the soles' plane, under the butt
             off = BUTT_OFF - 0.0005
@@ -119,10 +120,10 @@ def part_funcs(Part, inset, plinth_uv):
             block(hexa(xs + 0.024, xs + 0.26, -0.60, -0.455, y0, lambda x, z: plane_y(x, z) - 0.075, jit=0.008), amp=0.012)
         # 2. the course under it: two blocks, stepped, their tops under the tipped block
         block(hexa(-0.80, -0.04, -0.60, -0.31, y0, lambda x, z: plane_y(x, z) - 0.205, jit=0.0), amp=0.014, skip=('+y', '+z'))
-        block(hexa(-0.80, 0.11, -0.31, ZH, y0, lambda x, z: plane_y(x, z) - 0.245, jit=0.0), amp=0.014, skip=('+y', '+z'))
+        block(hexa(-0.80, 0.11, -0.31, ZJ, y0, lambda x, z: plane_y(x, z) - 0.245, jit=0.0), amp=0.014, skip=('+y', '+z'))
         # 3. the pillar's side: the plinth to its full height, its face to the aisle broken away
-        c = hexa(-0.80, 0.30, ZH, 0.60, y0, 0.35); c[(1, 1, 0)] = (0.20, 0.35, ZH); c[(1, 0, 0)] = (0.36, y0, ZH); c[(1, 0, 1)] = (0.42, y0, 0.60)
-        block(c, amp=0.014, top_kind='top', top_fn=lambda x, z: 0.35, skip=('-z',))
+        c = hexa(-0.80, 0.30, ZJ, 0.60, y0, 0.35); c[(1, 1, 0)] = (0.20, 0.35, ZJ); c[(1, 0, 0)] = (0.36, y0, ZJ); c[(1, 0, 1)] = (0.42, y0, 0.60)
+        block(c, amp=0.014, top_kind='top', top_fn=lambda x, z: 0.35)
         # 4. before it, toward the aisle: a low block that has kept its place, and a block of the top that fell and leans there
         block(hexa(0.40, 0.70, 0.12, 0.58, y0, lambda x, z: -0.02 - 0.10 * (x - 0.40), jit=0.02), amp=0.016)
         block(hexa(xs + 0.36 if raised else 0.26, 0.82, -0.56, 0.02, y0, lambda x, z: 0.10 - 0.52 * (x - 0.26) + 0.10 * (z + 0.3), lean=(-0.05, 0.0), jit=0.025), amp=0.018)
@@ -138,24 +139,21 @@ def part_funcs(Part, inset, plinth_uv):
                     lx = (i - 0.5) * sx * rng.uniform(0.8, 1.15); lz = (k - 0.5) * sz * rng.uniform(0.8, 1.15)
                     px, pz = cx + lx * ca - lz * sa, cz + lx * sa + lz * ca
                     c[(i, 0, k)] = (px, y0, pz); c[(i, 1, k)] = (cx + (px - cx) * 0.78, y0 + sy * rng.uniform(0.7, 1.0), cz + (pz - cz) * 0.78)
-            block(c, amp=min(0.014, sx * 0.07), n=2)
+            block(c, amp=min(0.016, sx * 0.09), n=3, rough=min(0.03, sx * 0.12))
         # the faces of broken stone: each in a rect of its own of the fresh square, packed in shelves at one scale
         def size(grid):
             a = (Vector(grid[-1][0]) - Vector(grid[0][0])).length; b = (Vector(grid[0][-1]) - Vector(grid[0][0])).length
             return max(a, 0.02), max(b, 0.02)
         fresh = [(i, size(g)) for i, (g, w, kind) in enumerate(faces) if kind == 'fresh']
         pad = 0.012
-        for scale in (0.60, 0.55, 0.50, 0.45, 0.40, 0.36, 0.32, 0.28, 0.24, 0.20):
-            rects = {}; x = y = pad; shelf = 0.0; ok = True
-            for i, (a, b) in sorted(fresh, key=lambda t: -t[1][1]):
-                wq, hq = a * scale, b * scale
-                if x + wq + pad > FRESH[2]:
-                    x = pad; y += shelf + pad; shelf = 0.0
-                if y + hq + pad > FRESH[3]:
-                    ok = False; break
-                rects[i] = (x, y, wq, hq); x += wq + pad; shelf = max(shelf, hq)
-            if ok:
-                break
+        # follow-up 9: the break faces read soft at close range: packed side by side they had 0.20 to 0.60 of the map's
+        # scale. Each face now takes the fresh square at the map's full scale (353 px to the metre) at a place of its
+        # own; faces may lie over one another in the map, which is one broken stone (the light's UV set stays apart).
+        rects = {}; scale = 1.0
+        for i, (a_, b_) in fresh:
+            sc = min(1.0, (FRESH[2] - 2 * pad) / a_, (FRESH[3] - 2 * pad) / b_); scale = min(scale, sc)
+            wq, hq = a_ * sc, b_ * sc
+            rects[i] = (rng.uniform(pad, FRESH[2] - pad - wq), rng.uniform(pad, FRESH[3] - pad - hq), wq, hq)
         p.fresh_scale = scale
         for i, (grid, want, kind) in enumerate(faces):
             n = len(grid) - 1
@@ -169,6 +167,40 @@ def part_funcs(Part, inset, plinth_uv):
                         uvs = [((FRESH[0] + rx + rw * u / n) / S, (FRESH[1] + ry + rh * v / n) / S) for (u, v) in ((a, b), (a + 1, b), (a + 1, b + 1), (a, b + 1))]
                     p.face([pts[0], pts[1], pts[2]], [uvs[0], uvs[1], uvs[2]], want=want)
                     p.face([pts[0], pts[2], pts[3]], [uvs[0], uvs[2], uvs[3]], want=want)
+        # follow-up 9: a seat for each sole. His soles are not flat (their vertices stand up to 15 mm over the plane fitted
+        # through them): under each sole the stone is cut to it, a low pad of the block's own top, 2 mm under the lowest
+        # sole vertex near each of its points (king3_soles.json, written by measure_king3_contact.py --dump-soles).
+        sp = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'king3_soles.json')
+        p.seat_triangles = 0
+        if os.path.exists(sp):
+            SV = [(v[0] - PLACE[0], v[1] - PLACE[1], v[2] - PLACE[2]) for v in json.load(open(sp))['sole_vertices_world']]
+            from mathutils.geometry import delaunay_2d_cdt
+            for sel in (lambda v: v[2] >= -0.265, lambda v: v[2] < -0.265):          # the sole on the pillar's side, the sole away from it
+                G = [v for v in SV if sel(v)]
+                if len(G) < 3:
+                    continue
+                vc, _, tris, orig, _, _ = delaunay_2d_cdt([Vector((v[0], v[2])) for v in G], [], [], 0, 1e-5)
+                # the stone 3 mm under each sole vertex, straight under it (the lowest where several stand over one place)
+                node = [(c[0], min(G[o][1] for o in og) - 0.003, c[1]) for c, og in zip(vc, orig)]
+                cx = sum(n[0] for n in node) / len(node); cz = sum(n[2] for n in node) / len(node)
+                uvn = lambda q: plinth_uv(Vector((q[0], 0.35, q[2])), Vector((0, 1, 0)))[0]
+                count = {}
+                for t in tris:
+                    pts = [node[i] for i in t]
+                    p.face(pts, [uvn(q) for q in pts], want=(0, 1, 0)); p.seat_triangles += 1
+                    for e in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0])):
+                        count[tuple(sorted(e))] = count.get(tuple(sorted(e)), 0) + 1
+                for (i, j), c in count.items():
+                    if c != 1:
+                        continue                                                  # the pad's rim: a skirt 15 mm outward, down into the block's top
+                    out = []
+                    for q in (node[i], node[j]):
+                        dx, dz = q[0] - cx, q[2] - cz; l = math.hypot(dx, dz) or 1.0
+                        x, z = q[0] + dx / l * 0.015, q[2] + dz / l * 0.015
+                        out.append((x, plane_y(x, z) - 0.004, z))
+                    quad = [node[i], node[j], out[1], out[0]]
+                    p.face([quad[0], quad[1], quad[2]], [uvn(q) for q in quad[:3]], want=(0, 1, 0))
+                    p.face([quad[0], quad[2], quad[3]], [uvn(quad[0]), uvn(quad[2]), uvn(quad[3])], want=(0, 1, 0)); p.seat_triangles += 2
         return p
 
     def part_sand():

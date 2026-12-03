@@ -160,13 +160,16 @@ def paint_pillar():
     col = np.zeros((h, w, 3), np.float32)
     def band(y0, y1, c):
         m = (Hm >= y0) & (Hm < y1); col[m] = c; paint[m] = 1
-    line = 0.018
+    # follow-up 9, by measure_bands.py (LOOK / the take before): base L 15.6 / 19.8, S 0.72 / 0.79, gold among the colours 0.28 / 0.24;
+    # top L 17.0 / 18.4, S 0.59 / 0.79, gold 0.36 / 0.09, red 0.18 / 0.47. The colours stand apart with gold between them (wider
+    # gaps and lines), the pigment is duller, deeper and flaked to the gold in more places, and the bell has less red.
+    line = 0.032
     # ---- base band: a few large nested chevrons, points down ----
     # the band is painted to 1.60 m (the layout's plinth hides 0.70 m of it): over the plinth it then stands
     # to the gold shaft about as 1 to 2.2, which is what LOOK shows at the near pillars
     HB = 1.60
     y0, y1 = D.H_FOOT + 0.03, HB - 0.11
-    amp = 0.62; pitch = 0.215; gap = 0.042
+    amp = 0.62; pitch = 0.215; gap = 0.082
     tri = np.abs(2 * ((Um * D.CHEVRONS_ROUND) % 1.0) - 1)         # 0 at the point, 1 between points
     wv = (Hm - y0) - tri * amp + amp
     k = np.floor(wv / pitch).astype(np.int32); fr = wv / pitch - k
@@ -182,7 +185,7 @@ def paint_pillar():
     b0, b1 = t0 + 0.09 + line * 1.5, D.H_TOPB - 0.25 - line
     nb = 30; fb = (Um * nb) % 1.0; kb = np.floor(Um * nb).astype(np.int32) % 3
     for i, c in enumerate((BLUE, GREEN, RED)):
-        m = (Hm >= b0 + 0.02) & (Hm < b1 - 0.02) & (kb == i) & (fb > 0.14) & (fb < 0.86)
+        m = (Hm >= b0 + 0.02) & (Hm < b1 - 0.02) & (kb == i) & (fb > 0.25) & (fb < 0.75)
         col[m] = c; paint[m] = 1
     r0 = D.H_TOPB - 0.245
     band(r0 + 0.004, r0 + 0.075, GREEN); band(r0 + 0.075 + line, r0 + 0.155, RED); band(r0 + 0.155 + line, D.H_TOPB - 0.004, GREEN)
@@ -193,15 +196,15 @@ def paint_pillar():
     Sm = np.repeat(((V - vb0) * tot)[:, None], w, 1)                # metres along the bell's surface
     ls = (vb1 - vb0) * tot
     tri2 = np.abs(2 * ((Um * D.PETALS_ROUND + 0.5) % 1.0) - 1)      # 0 at a point, 1 between points
-    amp2 = ls * 0.42; pitch2 = ls / 5.2; gap2 = 0.030
+    amp2 = ls * 0.42; pitch2 = ls / 5.2; gap2 = 0.062
     wv2 = Sm - tri2 * amp2 + amp2
     k2 = np.floor(wv2 / pitch2).astype(np.int32); f2 = wv2 / pitch2 - k2
     inb = (Sm >= 0) & (Sm < ls)
-    for i, c in enumerate((BLUE, RED, GREEN, BLUE, RED, GREEN, BLUE, RED, GREEN, BLUE, RED, GREEN)):
+    for i, c in enumerate((BLUE, GREEN, RED, GREEN, BLUE, GREEN, RED, GREEN, BLUE, GREEN, RED, GREEN)):
         m = inb & (k2 == i) & (f2 > gap2 / pitch2 / 2) & (f2 < 1 - gap2 / pitch2 / 2)
         col[m] = c; paint[m] = 1
     # ---- wear: pigment thinned and flaked in places, never the gold ----
-    wear = fbm(h, w, 1.5, 21); flakes = (fbm(h, w, 1.1, 22) > 0.72) & (wear > 0.50)
+    wear = fbm(h, w, 1.5, 21); flakes = (fbm(h, w, 1.1, 22) > 0.60) & (wear > 0.42)
     paint_eff = paint * (1 - 0.95 * flakes)
     shade = 0.80 + 0.30 * fbm(h, w, 2.0, 23)
     pc = col * shade[..., None]
@@ -209,12 +212,12 @@ def paint_pillar():
     # toward the top, where the smoke of the torches has gone up the pillars for an age (kit/04-LOOK.md, 2)
     Hrow = np.interp(V, ss, hs)[:, None]
     soot = np.clip((Hrow - 2.6) / 2.4, 0, 1) * (0.60 + 0.40 * fbm(h, w, 1.8, 25))
-    pc = (pc * 0.90 + pc.mean(-1, keepdims=True) * 0.10) * 0.94
-    pc = mix(pc, np.array([0.46, 0.40, 0.30], np.float32)[None, None, :], np.clip((wear - 0.40) * 1.0, 0, 0.24))
+    pc = (pc * 0.92 + pc.mean(-1, keepdims=True) * 0.08) * 0.80      # follow-up 9: deep, not chalky (a duller trial read pastel beside LOOK)
+    pc = mix(pc, np.array([0.46, 0.40, 0.30], np.float32)[None, None, :], np.clip((wear - 0.40) * 1.0, 0, 0.22))
     pc = pc * (1 - 0.18 * soot[..., None])        # follow-up 5: 0.38 held the bell at 0.07 of the flame's height where LOOK reads 0.27
     # follow-up 6: the bell stood at 0.08 of the flame's height in the still where LOOK reads 0.27, though its sheet holds 0.50:
     # the bell's pigment was too deep. It is paler, chalky old paint there now (1.55 times, capped).
-    pc = np.where(inb[..., None], np.clip(pc * 2.1, 0, 0.86), pc)         # follow-up 7: 0.10 against 0.27 still: 2.1 times
+    pc = np.where(inb[..., None], np.clip(pc * 1.0, 0, 0.86), pc)      # follow-up 9: the bell's pigment deep again (2.1 times made it bright and flat); its light comes from the gold between the colours         # follow-up 7: 0.10 against 0.27 still: 2.1 times
     alb = mix(alb, pc, paint_eff)
     rough = mix(rough, 0.52 + 0.2 * wear, paint_eff)
     metal = (1 - paint_eff) * (1 - 0.6 * gold_layer.crease)
@@ -305,7 +308,7 @@ def paint_plinth():
     Wp = 1024; S = 2.9; ppm = Wp / S
     alb, rg, hh = stone(Wp, Wp, ppm, (0.86, 0.83, 0.76), 3)      # grey-buff plinth stone
     # a dressed block, not gravel: the grain is kept faint and the tone grey
-    g0 = alb.mean(2, keepdims=True); m0 = np.array([0.74, 0.715, 0.655], np.float32)[None, None, :]
+    g0 = alb.mean(2, keepdims=True); m0 = np.array([0.705, 0.70, 0.685], np.float32)[None, None, :]      # follow-up 9: grey cut stone (it read yellow)
     alb = m0 + (g0 - g0.mean()) * 0.55 + (alb - g0) * 0.25
     n = fbm(Wp, Wp, 1.7, 31); n2 = fbm(Wp, Wp, 1.2, 34)
     alb *= (0.86 + 0.28 * n[..., None])
@@ -323,13 +326,17 @@ def paint_plinth():
     strokes = np.sin((U * 0.55 + V) * 2 * np.pi / 0.045 + 6.0 * n2) * 0.5 + 0.5
     strokes = cv2.GaussianBlur((strokes * (n > 0.35)).astype(np.float32), (0, 0), 0.8)
     alb *= (0.95 + 0.08 * strokes[..., None])
+    # follow-up 9: sharp at close range: a grain of the map's own pixel (2.8 mm), unblurred, in tone and (below) in height
+    fine = np.random.default_rng(SEED + 91).normal(0, 1, (Wp, Wp)).astype(np.float32)
+    speck = (np.random.default_rng(SEED + 92).uniform(0, 1, (Wp, Wp)) > 0.985).astype(np.float32)
+    alb *= (1 + 0.055 * fine[..., None]) * (1 - 0.30 * speck[..., None])
     # pale dust on the top
     top = (U > 0.02) & (U < 1.62) & (V > 0.02) & (V < 1.22)
     dust = top * (0.35 + 0.4 * fbm(Wp, Wp, 2.0, 32))
     alb = mix(alb, np.array([0.78, 0.735, 0.63], np.float32)[None, None, :] * (0.9 + 0.2 * n[..., None]), np.clip(dust, 0, 1))
     # follow-up 7, by measure_warmth.py: the tops stood at 4.96 times LOOK's median, the faces at 0.44. The top's stone and its dust
     # are deeper (the dust stays the paler of the two, as the kit has it); the faces a shade paler and redder.
-    alb = np.where(top[..., None], alb * np.array([0.40, 0.365, 0.345], np.float32)[None, None, :], np.clip(alb * np.array([1.20, 1.10, 1.04], np.float32)[None, None, :], 0, 0.92))      # follow-up 8: tops deeper again (1.79 times LOOK's), faces to the cap
+    alb = np.where(top[..., None], alb * np.array([0.40, 0.365, 0.345], np.float32)[None, None, :], np.clip(alb * np.array([1.15, 1.13, 1.11], np.float32)[None, None, :], 0, 0.92))      # follow-up 8: tops deeper again (1.79 times LOOK's), faces to the cap
     # the sides darken a little toward the floor, with sand lying against the foot
     for oy in (1.26, 2.0):
         side = (V > oy) & (V < oy + 0.7)
@@ -352,12 +359,13 @@ def paint_plinth():
     # the free square: fresh broken stone, paler and sharper
     fr = (U > 1.64) & (U < 2.88) & (V > 0.0) & (V < 1.24)
     fa, frg, fh = stone(Wp, Wp, ppm * 0.6, (0.69, 0.655, 0.58), 7)
-    fg = fa.mean(2, keepdims=True); fa = np.array([0.70, 0.675, 0.62], np.float32)[None, None, :] + (fg - fg.mean()) * 0.7 + (fa - fg) * 0.3
+    fg = fa.mean(2, keepdims=True); fa = np.array([0.76, 0.755, 0.735], np.float32)[None, None, :] + (fg - fg.mean()) * 0.7 + (fa - fg) * 0.2
+    fa *= (1 + 0.07 * fine[..., None]) * (1 - 0.30 * speck[..., None])       # follow-up 9: fresh breaks grey, with the grain of the pixel
     facet = fbm(Wp, Wp, 1.0, 36)
     fa *= (0.72 + 0.5 * facet[..., None])
     alb = np.where(fr[..., None], fa, alb)
     hgt = np.where(fr, fh * 2.0 + facet * 6.0, hgt); ao = np.where(fr, 0.75 + 0.25 * facet, ao); rough = np.where(fr, 0.92, rough)
-    save('plinth', alb, normal_from_height(cv2.GaussianBlur(hgt, (0, 0), 0.8), 6.0), ao, rough, np.zeros((Wp, Wp), np.float32))
+    save('plinth', alb, normal_from_height(cv2.GaussianBlur(hgt, (0, 0), 0.8) + fine * 0.22 - speck * 0.8, 6.0), ao, rough, np.zeros((Wp, Wp), np.float32))
 
 
 def paint_floor():
@@ -385,7 +393,8 @@ def paint_floor():
     alb = alb * tone[..., None]
     Xc = (np.arange(W)[None, :] / W - 0.5) * D.HALL_W
     # (0.80 + 0.46 first: the middle then stood at 1.56 times the sides where LOOK has 1.08; this is by that measure)
-    alb = np.clip(alb * (0.87 + 0.23 * np.exp(-(Xc / 0.95) ** 2))[..., None], 0, 0.92)       # the worn walk down the middle
+    # follow-up 9, by measure_regions.py: the aisle's sides (1.6 to 2.6 m) stand to its middle as 0.86 in LOOK, 0.90 in the take before
+    alb = np.clip(alb * ((0.87 + 0.23 * np.exp(-(Xc / 0.95) ** 2)) * (1 - 0.07 * np.clip((np.abs(Xc) - 1.4) / 1.2, 0, 1)))[..., None], 0, 0.92)       # the worn walk down the middle
     alb = mix(alb, np.array([0.10, 0.08, 0.06], np.float32)[None, None, :], np.clip(joint * 1.3, 0, 1) * 0.85)
     # cracks across a few slabs
     cr = Image.new('L', (W, Hh), 0); dr = ImageDraw.Draw(cr)
@@ -413,7 +422,14 @@ def paint_floor():
     edge = np.maximum(edge, np.clip((ax - 2.45) / 0.30, 0, 1))
     thin = np.clip((n2 - 0.60) * 4, 0, 1) * 0.55 * (0.35 + 0.65 * np.clip(ax / 4.4, 0, 1))
     injoint = np.clip(joint * 1.4, 0, 1) * np.clip((ax - 0.5) / 1.3, 0.25, 1.0) * 0.9
-    sm = np.clip(np.maximum(edge + thin, injoint), 0, 1)
+    # follow-up 9: a drift at each plinth's foot. The plinths stand 1.70 m into each 3.5 m of the floor's tile, 1.2 m long, their
+    # aisle faces at 2.65 m: sand lies against the face and thins out 0.35 to 0.75 m into the aisle, widest at the corners
+    Zt = (np.arange(Hh)[:, None] + 0.5) / Hh * D.FLOOR_TILE_L
+    along = np.minimum(np.abs(Zt - 1.70), np.abs(Zt - 1.80))
+    reach = 0.35 + 0.40 * fbm(Hh, W, 1.6, 45) + 0.18 * np.clip(1 - np.abs(along - 0.6) / 0.3, 0, 1)
+    drift = np.clip(1 - (2.65 - ax) / reach, 0, 1) * np.clip((0.95 - along) / 0.30, 0, 1) * (ax < 2.75)
+    drift = np.clip(drift * 1.6 - 0.45 * hf * (1 - drift), 0, 1)
+    sm = np.clip(np.maximum(np.maximum(edge + thin, injoint), drift), 0, 1)
     alb = mix(alb, sand, sm)
     hgt = hh * 0.6 - joint * 3.0 * (1 - injoint) - crk * 1.5
     hgt = hgt * (1 - sm) + (sandh * 0.8 + 1.5 + n * 3.0) * sm
@@ -489,15 +505,18 @@ def wall_bands(h, w, ppm_v, wall_h, U_m, Y_m, seed, tile_l):
     band(dado, dado + 0.035, GOLD * 0.38); band(dado + 0.035, dado + 0.15, GREEN * 0.6); band(dado + 0.15, bt - 0.02, GOLD * 0.38); band(bt - 0.02, bt, RED * 0.6)
     band(bt, fz, BLUE * 0.92)
     # frieze: gold line, a row of coloured blocks, gold line, red and green bands, gold top
-    FG = GOLD * 0.50      # follow-up 8: the frieze's gold stood at 2.17 times LOOK's at the right wall beside torch 2 (measure_patches.py): worn, half as light
+    FG = GOLD * 0.62      # follow-up 9: half was too deep (0.46 of LOOK's at the right wall's point; the frieze 0.80 of its median, 0.60 of its p95, measure_regions.py)
+    FR = RED * 0.72 + GOLD * 0.10    # the frieze's red and green duller: LOOK's frieze reads [73, 47, 17], the take before [82, 27, 5]
+    FGR = GREEN * 0.80 + GOLD * 0.06
+    _FG_OLD = GOLD * 0.50      # follow-up 8: the frieze's gold stood at 2.17 times LOOK's at the right wall beside torch 2 (measure_patches.py): worn, half as light
     band(fz, fz + 0.05, FG, 1)
     b0, b1 = fz + 0.05, fz + 0.40
     nb = int(round(tile_l / 0.175)); kb = np.floor(U_m / tile_l * nb).astype(np.int32); fb = (U_m / tile_l * nb) % 1.0
-    for i, c in enumerate((RED, FG, GREEN, FG, BLUE, FG)):
+    for i, c in enumerate((FR, FG, FGR, FG, BLUE, FG)):
         k = (Y_m >= b0) & (Y_m < b1) & (kb % 6 == i)
         alb[k] = c; metal[k] = 1.0 if i % 2 else 0.0
-    band(b1, b1 + 0.05, FG, 1); band(b1 + 0.05, b1 + 0.25, RED); band(b1 + 0.25, b1 + 0.29, FG, 1)
-    band(b1 + 0.29, b1 + 0.47, GREEN); band(b1 + 0.47, wall_h + 1, FG, 1)
+    band(b1, b1 + 0.05, FG, 1); band(b1 + 0.05, b1 + 0.25, FR); band(b1 + 0.25, b1 + 0.29, FG, 1)
+    band(b1 + 0.29, b1 + 0.47, FGR); band(b1 + 0.47, wall_h + 1, FG, 1)
     return alb, metal, lum, hm, rg
 
 
@@ -576,6 +595,11 @@ def paint_wall():
     # dust and sand lifted onto the foot of the wall
     foot = np.clip(1 - Y_m / (0.22 + 0.25 * fbm(Hh, W, 2.2, 67)), 0, 1)
     alb = mix(alb, np.array([0.66, 0.52, 0.33], np.float32)[None, None, :], foot * 0.8)
+    # follow-up 9: the upper field's bright places stood at 5.27 times LOOK's p95 (measure_regions.py, upper walls): its gold leaf
+    # mirrored the fires. In the blue field the leaf is worn thin (a third of the metal, deeper), and the field darkens upward.
+    fld = (Y_m >= D.WALL_BAND_TOP) & (Y_m < D.WALL_FRIEZE)
+    alb = np.where(fld[..., None], alb * (1 - 0.40 * np.clip(metal, 0, 1)[..., None]) * (0.78 * (1 - 0.30 * np.clip((Y_m - 2.4) / 2.0, 0, 1)))[..., None], alb)
+    metal = np.where(fld, metal * 0.35, metal)
     rough = mix(np.clip(0.66 + 0.25 * rg, 0, 1), 0.30, metal)
     hgt = hm * 1.4 - craze * 2.0 - fl * 1.6
     save('wall_side', alb, normal_from_height(cv2.GaussianBlur(hgt, (0, 0), 1.0), 3.0), 1 - 0.35 * craze, rough, metal)
@@ -598,7 +622,7 @@ def paint_end_wall():
 def paint_beam():
     Wb = 1024; ppm_u = Wb / D.BEAM_TILE_L
     # follow-up 6, by measure_regions.py: the soffits among the fires stood at 1.99 times LOOK's median (0.0688 against 0.0346)
-    alb, rg, hh = stone(Wb, Wb, ppm_u, (0.172, 0.116, 0.100), 8)       # follow-up 7: 0.79 of LOOK's median, hue 27 against 20 degrees: paler in red
+    alb, rg, hh = stone(Wb, Wb, ppm_u, (0.172 * 0.62, 0.116 * 0.62, 0.100 * 0.62), 8)      # follow-up 9: 0.62 of it: past the fires 2.17 times LOOK's, and the bounces are raised (1.32 there)       # follow-up 7: 0.79 of LOOK's median, hue 27 against 20 degrees: paler in red
     #       # the underside: dark stone in LOOK, not pale
     V = ((Wb - 1 - np.arange(Wb))[:, None] + 0.5) / Wb * np.ones((1, Wb)); U_m = (np.arange(Wb)[None, :] + 0.5) / ppm_u * np.ones((Wb, 1))
     metal = np.zeros((Wb, Wb), np.float32); rough = np.clip(0.78 + 0.18 * rg, 0, 1)
