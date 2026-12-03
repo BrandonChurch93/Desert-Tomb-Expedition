@@ -110,7 +110,7 @@ python3 pipeline/blender/gallery/kings/king6/measure_world_still.py out/work/sti
   of the gold stay calm. Dust lies on upward faces and in creases only.
 - Lapis and turquoise are set to the sheet's median colours: `python3 pipeline/blender/gallery/kings/king6/measure_lapis.py`
   writes `lapis_table.json` (sheet beside albedo map).
-- The face (follow-up 4): the band's lower edge stands at the sheet's 0.841 H less 0.0015, so that a strip of forehead
+- The face (follow-up 4): the band's lower edge stands at the sheet's 0.841 H less 0.0015 in front and comes down to 0.830 H at the sides (sheet 0.826), so that a strip of forehead
   shows between band and brows; the eyes' targets are at the add-on's full weight and the brow ridge is halved; the
   brows' arch (0.011 H over the eye's middle at the nose, 0.014 at its highest, 0.004 at the temple) and the sheet's
   eye of about 0.023 H are STATED by eye on an unmarked crop, not measured by code; the beard's bare place is the

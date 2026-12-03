@@ -31,8 +31,8 @@
   {
    "what": "cap_side_edge",
    "sheet": 0.826,
-   "built": 0.8365,
-   "diff": 0.0105
+   "built": 0.83,
+   "diff": 0.004
   },
   {
    "what": "brow",
@@ -133,14 +133,14 @@
   {
    "what": "cap_top_w",
    "sheet": 0.1331,
-   "built": 0.1287,
-   "diff": -0.0044
+   "built": 0.1292,
+   "diff": -0.0039
   },
   {
    "what": "cap_bottom_w",
    "sheet": 0.1074,
-   "built": 0.112,
-   "diff": 0.0046
+   "built": 0.1097,
+   "diff": 0.0023
   },
   {
    "what": "head_ears_w",

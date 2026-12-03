@@ -714,7 +714,8 @@ def build():
     # ---- the crown: a flared cap as one closed shape, its lower edge by the brow; the tower on its flat top -----
     # the band's lower edge, level, at the sheet's height: the sheet shows a strip of forehead between band and brows
     z_cap_front = max(L["brow"].z + 0.0065 * H, (SHEET["cap_front_edge"] - 0.0015) * H)
-    z_cap_side = z_cap_front - 0.003 * H
+    # at the sides the band comes down toward the ears, as the sheet's outline has it (0.826 H there)
+    z_cap_side = min(z_cap_front - 0.003 * H, (SHEET["cap_side_edge"] + 0.004) * H)
     z_cap_back = z_cap_side - 0.012 * H
     z_cap_top = SHEET["tower_base"] * H
     cap_a0 = max(0.5 * SHEET["cap_bottom_w"] * H, temple_half + 0.012)
