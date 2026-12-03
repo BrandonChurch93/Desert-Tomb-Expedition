@@ -214,7 +214,7 @@ def paint_pillar():
     pc = pc * (1 - 0.18 * soot[..., None])        # follow-up 5: 0.38 held the bell at 0.07 of the flame's height where LOOK reads 0.27
     # follow-up 6: the bell stood at 0.08 of the flame's height in the still where LOOK reads 0.27, though its sheet holds 0.50:
     # the bell's pigment was too deep. It is paler, chalky old paint there now (1.55 times, capped).
-    pc = np.where(inb[..., None], np.clip(pc * 1.55, 0, 0.80), pc)
+    pc = np.where(inb[..., None], np.clip(pc * 2.1, 0, 0.86), pc)         # follow-up 7: 0.10 against 0.27 still: 2.1 times
     alb = mix(alb, pc, paint_eff)
     rough = mix(rough, 0.52 + 0.2 * wear, paint_eff)
     metal = (1 - paint_eff) * (1 - 0.6 * gold_layer.crease)
@@ -234,6 +234,24 @@ def paint_pillar():
     alb = mix(alb, np.array([0.17, 0.115, 0.06], np.float32)[None, None, :], patm * 0.8)
     rough = mix(rough, 0.62, patm * 0.8); metal = metal * (1 - 0.55 * patm)
     height = height - (ding * 0.96 + pat * 0.15) * bare          # follow-up 6: by the same ratio (1.6 -> 0.96, 0.25 -> 0.15)
+    # follow-up 7: the gold is worn. LOOK's shafts carry a few large dark patches, a hand to two hands across, ragged, where the
+    # leaf is gone to the dark ground under it (measure_wear.py). Five on the drum; each pillar is turned otherwise.
+    rngw = np.random.default_rng(SEED + 77); ppm_w = w / (math.pi * 0.9)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    wm = np.zeros((h, w), np.float32)
+    for _ in range(5):
+        cx = rngw.uniform(0, w); cy = h * (1 - v_of(rngw.uniform(1.05, 3.9))); rx = rngw.uniform(0.08, 0.17) * ppm_w; ry = rngw.uniform(0.10, 0.22) * ppm_w
+        for _l in range(3):                                   # three lobes to a patch: no ovals
+            ox, oy = rngw.normal(0, 0.55) * rx, rngw.normal(0, 0.55) * ry; k = rngw.uniform(0.55, 1.0)
+            dx = ((xx - cx - ox + w / 2) % w) - w / 2
+            wm = np.maximum(wm, np.clip(1.25 - np.sqrt((dx / (rx * k)) ** 2 + ((yy - cy - oy) / (ry * k)) ** 2), 0, 1))
+    # ragged: the edge is where a rough noise cuts the patch's soft form; round it a halo of dull brown patina
+    worn_gold = np.clip((wm - 0.06 - 0.80 * fbm(h, w, 1.25, 78)) * 9.0, 0, 1) * bare
+    halo = np.clip(wm * 1.3 - 0.15, 0, 1) * (0.35 + 0.65 * fbm(h, w, 1.6, 79)) * bare
+    alb = mix(alb, np.array([0.17, 0.115, 0.06], np.float32)[None, None, :], halo * 0.55)
+    rough = mix(rough, 0.55, halo * 0.5); metal = metal * (1 - 0.4 * halo)
+    alb = mix(alb, np.array([0.050, 0.036, 0.024], np.float32)[None, None, :], worn_gold * 0.94)
+    rough = mix(rough, 0.86, worn_gold); metal = metal * (1 - worn_gold); height = height - worn_gold * 1.2
     # dust on upward faces only (the top of the foot disc, the ledges of the rings, the lip): where the profile's
     # outward normal points up
     pr = np.array([q[0] for q in prof]); ph = np.array([q[1] for q in prof])
@@ -305,6 +323,9 @@ def paint_plinth():
     top = (U > 0.02) & (U < 1.62) & (V > 0.02) & (V < 1.22)
     dust = top * (0.35 + 0.4 * fbm(Wp, Wp, 2.0, 32))
     alb = mix(alb, np.array([0.78, 0.735, 0.63], np.float32)[None, None, :] * (0.9 + 0.2 * n[..., None]), np.clip(dust, 0, 1))
+    # follow-up 7, by measure_warmth.py: the tops stood at 4.96 times LOOK's median, the faces at 0.44. The top's stone and its dust
+    # are deeper (the dust stays the paler of the two, as the kit has it); the faces a shade paler and redder.
+    alb = np.where(top[..., None], alb * np.array([0.60, 0.55, 0.52], np.float32)[None, None, :], alb * np.array([1.10, 1.02, 0.98], np.float32)[None, None, :])
     # the sides darken a little toward the floor, with sand lying against the foot
     for oy in (1.26, 2.0):
         side = (V > oy) & (V < oy + 0.7)
@@ -339,7 +360,10 @@ def paint_floor():
     W, Hh = 2048, 1024                       # 8.8 m across (u), 3.5 m along (v), tiles along the hall
     ppm_u, ppm_v = W / D.HALL_W, Hh / D.FLOOR_TILE_L
     # follow-up 6, by measure_regions.py: the aisle stood at 1.62 (before the fires), 1.28 (at them) and 1.17 (between) times LOOK's median
-    alb, rg, hh = stone(Hh, W, ppm_u, (0.47, 0.46, 0.45), 5)        # buff slabs (follow-up 4: the floor read orange)
+    # follow-up 7, by measure_warmth.py: the aisle's floor stood under LOOK (0.67 of its median between the fires, 0.81 at them),
+    # yellower (hue 30 against 24 degrees) and darker down the middle than at its sides (0.73 where LOOK has 1.08). The slabs
+    # are paler and a shade redder, and worn pale down the middle of the aisle where the feet went. The stone's albedo, not the light's colour.
+    alb, rg, hh = stone(Hh, W, ppm_u, (0.60, 0.525, 0.485), 5)        # buff slabs
     rng = np.random.default_rng(SEED + 7)
     rows = int(round(D.FLOOR_TILE_L / D.SLAB_ALONG)); rh = Hh / rows
     joint = np.zeros((Hh, W), np.float32); slab_id = np.zeros((Hh, W), np.float32)
@@ -355,6 +379,8 @@ def paint_floor():
     joint = cv2.GaussianBlur(np.asarray(jm).astype(np.float32) / 255, (0, 0), 1.0)
     tone = 0.84 + 0.30 * slab_id + 0.10 * fbm(Hh, W, 2.0, 41)
     alb = alb * tone[..., None]
+    Xc = (np.arange(W)[None, :] / W - 0.5) * D.HALL_W
+    alb = np.clip(alb * (0.80 + 0.46 * np.exp(-(Xc / 0.95) ** 2))[..., None], 0, 0.92)       # the worn walk down the middle
     alb = mix(alb, np.array([0.10, 0.08, 0.06], np.float32)[None, None, :], np.clip(joint * 1.3, 0, 1) * 0.85)
     # cracks across a few slabs
     cr = Image.new('L', (W, Hh), 0); dr = ImageDraw.Draw(cr)
@@ -368,7 +394,7 @@ def paint_floor():
     # drifted sand: deep along both walls, thin drifts reaching into the aisle, dust in the joints
     sd = src('coast_sand_01', 'diff'); sh = src('coast_sand_01', 'disp')
     sand = tile(sd, Hh, W, sd.shape[0] / (1.5 * ppm_u)); sandh = tile(sh, Hh, W, sd.shape[0] / (1.5 * ppm_u))
-    sand = sand / sand.mean((0, 1), keepdims=True) * np.array([0.66, 0.61, 0.52], np.float32)[None, None, :]      # pale sand: the tint a channel, not the source's yellow
+    sand = sand / sand.mean((0, 1), keepdims=True) * np.array([0.70, 0.615, 0.53], np.float32)[None, None, :]      # pale sand: the tint a channel, not the source's yellow
     X = (np.arange(W)[None, :] / W - 0.5) * D.HALL_W                 # metres from the centre line
     n = fbm(Hh, W, 2.2, 42); n2 = fbm(Hh, W, 1.4, 43)
     # follow-up 5: the sand's edge is feathered. It thins out over 0.9 m, broken by a fine noise so that it ends in
@@ -566,7 +592,8 @@ def paint_end_wall():
 def paint_beam():
     Wb = 1024; ppm_u = Wb / D.BEAM_TILE_L
     # follow-up 6, by measure_regions.py: the soffits among the fires stood at 1.99 times LOOK's median (0.0688 against 0.0346)
-    alb, rg, hh = stone(Wb, Wb, ppm_u, (0.125, 0.107, 0.086), 8)       # the underside: dark stone in LOOK, not pale
+    alb, rg, hh = stone(Wb, Wb, ppm_u, (0.172, 0.116, 0.100), 8)       # follow-up 7: 0.79 of LOOK's median, hue 27 against 20 degrees: paler in red
+    #       # the underside: dark stone in LOOK, not pale
     V = ((Wb - 1 - np.arange(Wb))[:, None] + 0.5) / Wb * np.ones((1, Wb)); U_m = (np.arange(Wb)[None, :] + 0.5) / ppm_u * np.ones((Wb, 1))
     metal = np.zeros((Wb, Wb), np.float32); rough = np.clip(0.78 + 0.18 * rg, 0, 1)
     face = V > 0.61

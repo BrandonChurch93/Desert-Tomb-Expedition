@@ -1,0 +1,67 @@
+"""The gold's wear on the first shafts, by measure: the share of dark patches, LOOK against stills at gallery.look.
+
+  python3 pipeline/blender/gallery/architecture/measure_wear.py <before still> [<now still>] [--out wear_table.md]
+
+For pillars left 2, right 2, left 3 and right 3 the shaft's face to the camera (0.70 m of its width, y -2.00 to 0.30)
+is cut out through the layout's camera, from LOOK and from the still alike, both at 2720 px across; no line is drawn
+on any picture. A pixel is dark when its linear luminance (blur 3 px) lies under 0.35 times the shaft's own level
+round it (a blur of 60 px of the logarithm, which follows the light's fall along the shaft and across it).
+  dark, all      = the share of such pixels in the cut: wear, but also the mirror's picture of the dark hall and the
+                   shaft's unlit side
+  dark patches   = of those, the connected spots that are compact: over 120 px, no more than 2.5 times as long one way
+                   as the other, filling over 0.35 of their box. Their share of the cut, and their number.
+"""
+import os, sys
+import numpy as np, cv2
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import measure_patches_lib as M
+import measure_dents as D
+
+
+def cut(path, x_in=3.62, x_out=4.32, ya=0.3, yb=-2.0):
+    _, lum = M.read(path); h, w = lum.shape
+    lum = cv2.resize(lum, (D.WIDE, int(round(h * D.WIDE / w))), interpolation=cv2.INTER_AREA); h, w = lum.shape
+    out = {}
+    for name, side, z in D.PILLARS:
+        xa, xb = sorted((side * x_out, side * x_in)); zf = z + 0.42
+        (u0, v0), (u1, v1) = M.project((xa, ya, zf), w / h), M.project((xb, yb, zf), w / h)
+        out[name] = lum[int(v0 * h):int(v1 * h), int(u0 * w):int(u1 * w)]
+    return out
+
+
+def share(a):
+    L = np.log(a + 0.004); d = cv2.GaussianBlur(L, (0, 0), 3.0) - cv2.GaussianBlur(L, (0, 0), 60.0)
+    dark = (d < np.log(0.35)).astype(np.uint8)
+    n, lab, st, _ = cv2.connectedComponentsWithStats(dark, connectivity=8)
+    area = 0; count = 0
+    for i in range(1, n):
+        x, y, w, h, ar = st[i]
+        if ar > 120 and max(w, h) <= 2.5 * min(w, h) and ar > 0.35 * w * h:
+            area += ar; count += 1
+    return float(dark.mean()), area / dark.size, count
+
+
+def main():
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    out = sys.argv[sys.argv.index('--out') + 1] if '--out' in sys.argv else None
+    if out in args: args.remove(out)
+    cols = [('LOOK', M.look_path())] + [(('before' if i == 0 and len(args) > 1 else 'now'), p) for i, p in enumerate(args)]
+    cuts = [(nm, cut(p)) for nm, p in cols]
+    md = ['# The gold\'s wear on the first shafts, share of dark patches: ' + ' / '.join(nm for nm, _ in cols), '',
+          'Made by `measure_wear.py`; see its head. ' + '; '.join(f'{nm}: `{os.path.relpath(p, M.REPO)}`' for nm, p in cols) + '.', '',
+          '| shaft | ' + ' | '.join(f'dark, all, {nm}' for nm, _ in cols) + ' | ' + ' | '.join(f'dark patches, share, {nm}' for nm, _ in cols) + ' | ' + ' | '.join(f'dark patches, number, {nm}' for nm, _ in cols) + ' |',
+          '|' + '---|' * (1 + 3 * len(cols))]
+    tot = []
+    for name, _, _ in D.PILLARS:
+        r = [share(c[name]) for _, c in cuts]; tot.append(r)
+        md.append(f'| {name} | ' + ' | '.join(f'{x[0]:.3f}' for x in r) + ' | ' + ' | '.join(f'{x[1]:.3f}' for x in r) + ' | ' + ' | '.join(f'{x[2]}' for x in r) + ' |')
+    t = np.mean(np.array(tot), axis=0)
+    md.append('| mean of the four | ' + ' | '.join(f'{x[0]:.3f}' for x in t) + ' | ' + ' | '.join(f'{x[1]:.3f}' for x in t) + ' | ' + ' | '.join(f'{x[2]:.1f}' for x in t) + ' |')
+    md += ['', 'LOOK is a painted picture: its dark patches hold reflections of the dark hall beside wear.']
+    print('\n'.join(md))
+    if out:
+        open(out, 'w').write('\n'.join(md) + '\n')
+
+
+if __name__ == '__main__':
+    main()

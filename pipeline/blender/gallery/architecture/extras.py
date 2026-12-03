@@ -64,7 +64,7 @@ def part_funcs(Part, inset, plinth_uv):
             r = random.Random(hash((round(pt[0], 4), round(pt[1], 4), round(pt[2], 4), SEED)))
             return (pt[0] + r.uniform(-amp, amp), pt[1] + r.uniform(-amp, amp), pt[2] + r.uniform(-amp, amp))
 
-        def block(c, tops=None, amp=0.016, n=3, skip=(), top_kind='fresh', top_fn=None):
+        def block(c, tops=None, amp=0.016, n=3, skip=(), top_kind='fresh', top_fn=None, rough=0.03):
             """c[(i, j, k)]: eight corners (i across x, j up, k along z). Each face is a grid of n by n, its points
             shifted by jig; points of the top keep to top_fn(x, z) if given. skip: faces left out (hidden ones)."""
             F = {'+y': ([(0, 1, 0), (1, 1, 0), (1, 1, 1), (0, 1, 1)], (0, 1, 0)), '+x': ([(1, 0, 0), (1, 0, 1), (1, 1, 1), (1, 1, 0)], (1, 0, 0)),
@@ -82,6 +82,10 @@ def part_funcs(Part, inset, plinth_uv):
                         on_top = name == '+y' or (keys[2][1] == 1 and v == 1.0)        # the face's last row is its top edge
                         on_floor = name != '+y' and v == 0.0 and abs(pt.y - y0) < 1e-6
                         pj = jig(tuple(pt), amp)
+                        if 0 < a < n and 0 < b < n and not (name == '+y' and top_fn is not None):
+                            # a point within a break face: knocked in or out along the face, each on its own (the edges stay closed)
+                            k = rng.uniform(-rough, rough * 0.35)
+                            pj = (pj[0] + want[0] * k, pj[1] + want[1] * k, pj[2] + want[2] * k)
                         if on_floor:
                             pj = (pj[0], y0, pj[2])
                         if on_top and top_fn is not None:
@@ -101,9 +105,11 @@ def part_funcs(Part, inset, plinth_uv):
             return c
 
         raised = BUTT_OFF > 0.012                       # the butt stands off the soles' plane: a thicker block bears it
-        xs = BUTT[0] - 0.050 if raised else 0.21        # the aisle edge of the block under the soles
+        xs = BUTT[0] - 0.050 if raised else max(0.21, BUTT[0] + 0.10)        # the aisle edge of the block under the soles (and, once it lies in their plane, under the butt)
         # 1. the top course past the break, tipped with the soles' plane: it bears both soles (and the butt, once it lies in the plane)
-        block(hexa(-0.80, xs, -0.60, ZH, lambda x, z: plane_y(x, z) - 0.25, plane_y), amp=0.006, top_kind='top', top_fn=plane_y, skip=('+z',))
+        # (cracked across between the two soles: two blocks of one course, the far one shorter and thinner)
+        block(hexa(-0.80, xs, -0.262, ZH, lambda x, z: plane_y(x, z) - 0.25, plane_y), amp=0.010, top_kind='top', top_fn=plane_y, skip=('+z',), rough=0.022)
+        block(hexa(-0.80, xs - 0.09, -0.60, -0.280, lambda x, z: plane_y(x, z) - 0.21, plane_y), amp=0.010, top_kind='top', top_fn=plane_y, rough=0.022)
         if raised:
             # 1b. a taller broken block beside it, standing on the floor: its top parallel to the soles' plane, under the butt
             off = BUTT_OFF - 0.0005
@@ -112,7 +118,7 @@ def part_funcs(Part, inset, plinth_uv):
             # 1c. and the lower piece beside it, toward the far end
             block(hexa(xs + 0.024, xs + 0.26, -0.60, -0.455, y0, lambda x, z: plane_y(x, z) - 0.075, jit=0.008), amp=0.012)
         # 2. the course under it: two blocks, stepped, their tops under the tipped block
-        block(hexa(-0.80, -0.04, -0.60, -0.31, y0, lambda x, z: plane_y(x, z) - 0.245, jit=0.0), amp=0.014, skip=('+y', '+z'))
+        block(hexa(-0.80, -0.04, -0.60, -0.31, y0, lambda x, z: plane_y(x, z) - 0.205, jit=0.0), amp=0.014, skip=('+y', '+z'))
         block(hexa(-0.80, 0.11, -0.31, ZH, y0, lambda x, z: plane_y(x, z) - 0.245, jit=0.0), amp=0.014, skip=('+y', '+z'))
         # 3. the pillar's side: the plinth to its full height, its face to the aisle broken away
         c = hexa(-0.80, 0.30, ZH, 0.60, y0, 0.35); c[(1, 1, 0)] = (0.20, 0.35, ZH); c[(1, 0, 0)] = (0.36, y0, ZH); c[(1, 0, 1)] = (0.42, y0, 0.60)
