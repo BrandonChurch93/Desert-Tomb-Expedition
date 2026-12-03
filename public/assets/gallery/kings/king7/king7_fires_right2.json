@@ -10,37 +10,42 @@
   ],
   "encoding": "rgbm_pow4",
   "power": 4,
-  "range": 9.702367782592773,
+  "range": 13.774972915649414,
   "premultiplyAlpha": false,
   "width": 1024,
   "height": 1024,
   "uvSet": "UVLightmap (TEXCOORD_1)",
   "cyclesSamples": 64,
   "diffuseBounces": 4,
-  "lightWatts": 260.0,
+  "emitter": "flame",
+  "denoised": false,
+  "indirectClamp": 6.0,
+  "lightWatts": 500.0,
   "lightColour": [
     1.0,
-    0.5,
-    0.15
+    0.6,
+    0.27
   ],
+  "lightReachM": 10.0,
+  "bounceGain": 1.6,
   "blockers": 43,
-  "bakeSeconds": 55.46,
-  "state": "in work: a first bake, plain blockers",
+  "bakeSeconds": 45.94,
+  "state": "in work: plain blockers; the hall's emitter (round 12)",
   "stats": {
-    "peak": 9.702367782592773,
-    "mean": 0.1472168266773224,
-    "nonzero_fraction": 0.6774320602416992,
+    "peak": 13.774972915649414,
+    "mean": 0.38512280583381653,
+    "nonzero_fraction": 0.6844778060913086,
     "lit_texels_mean_rgb": [
-      0.4194861650466919,
-      0.18383024632930756,
-      0.04858187586069107
+      1.0125936269760132,
+      0.4936336278915405,
+      0.18158435821533203
     ],
     "lit_texels_median_rgb": [
-      0.1505092978477478,
-      0.05245400592684746,
-      0.009362617507576942
+      0.5564936399459839,
+      0.22385668754577637,
+      0.05880246311426163
     ],
     "bytes_exact": true,
-    "max_abs_err_over_peak": 0.0017687653388792916
+    "max_abs_err_over_peak": 0.0017128978381338682
   }
 }
