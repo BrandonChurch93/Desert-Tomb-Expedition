@@ -91,8 +91,9 @@ LEGS_IN, ANKLE_THICK = 5.0, 2.25
 EYE_FULL = 0.04                         # the eyeball before its socket's push, part of the eyes' distance (follow-up 7)
 # how much more the hands' and the feet's own small forms stand out (follow-up 8); the hands less than the feet: at
 # 0.8 the finger joints read as knobs again
-DETAIL_HAND, DETAIL = 0.45, 0.8
-KNUCKLE = 0.006                         # the swelling at a knuckle, metres (follow-up 7; 0.016 read as knobs, follow-up 8)
+DETAIL_HAND, DETAIL = 0.30, 0.8         # the hands: 0.45 until follow-up 9 (fingers thick at the joints)
+ANKLE_SMOOTH = 6                        # passes that even the ankle, where the calf's and the foot's scales meet (follow-up 9)
+KNUCKLE = 0.004                         # the swelling at a knuckle, metres (follow-up 7; 0.016 read as knobs, follow-up 8)
 SKULL_BACK = 0.55                       # the back half of the skull, drawn in under the cap (follow-up 7)
 NOSE_LONG, BROW_OUT, EYE_IN, FOLD_IN = 0.0, 0.10, 0.06, 0.07   # the nose is not made longer: on the sheet it ends 0.035 H under the eyes, on the mesh 0.041 H   # the face's large form, parts of the eyes' distance (follow-up 7)
 LID_OUT, LID_CREASE = 0.065, 0.075       # lid rims and their creases, parts of the eyes' distance (follow-up 8)
@@ -408,7 +409,7 @@ def make_body(H):
     # Follow-up 7: knuckles. Each finger swells at its joints (most at the row of knuckles on the hand's back), so a
     # closed fist reads as fingers with joints and not as rolls. MPFB's own hand is moved along its own normals.
     bm.normal_update()
-    joints = [(p, (0.042, KNUCKLE) if k.startswith("kn1") and "thumb" not in k else (0.028, 0.6 * KNUCKLE)) for k, p in lmk.items() if k.startswith("kn")]
+    joints = [(p, (0.042, KNUCKLE) if k.startswith("kn1") and "thumb" not in k else (0.028, 0.25 * KNUCKLE)) for k, p in lmk.items() if k.startswith("kn")]
     for v in bm.verts:
         if v.co.z < 0.5 * H or v.co.z > 0.75 * H or v.co.y > -0.25:
             continue
@@ -440,7 +441,28 @@ def make_body(H):
         dlt = p0[i] - cur[i]
         if dlt.length > 0.012:
             dlt *= 0.012 / dlt.length
-        v.co = p0[i] + dlt * (DETAIL_HAND if p0[i].z > 0.3 * H else DETAIL)
+        if p0[i].z > 0.3 * H:
+            v.co = p0[i] + dlt * DETAIL_HAND
+        else:
+            # follow-up 9: on the feet the toes and nails only; above them it fades out (it roughened the ankle)
+            t = min(1.0, max(0.0, (p0[i].z - zlo - 0.020 * H) / (0.018 * H)))
+            v.co = p0[i] + dlt * DETAIL * (1.0 - t * t * (3 - 2 * t))
+    # Follow-up 9: the ankles. The calf is scaled broad and the foot on its own, and where their weights meet the
+    # outline stepped in and out. The band from over the toes to under the hem is evened: each vertex goes part of
+    # the way to the mean of its neighbours, a few times.
+    band = []
+    for v in bm.verts:
+        zr = v.co.z - zlo
+        if 0.018 * H < zr < F_HEM * H + 0.16:
+            t = min(1.0, (zr - 0.018 * H) / (0.014 * H))
+            band.append((v, t * t * (3 - 2 * t)))
+    for _ in range(ANKLE_SMOOTH):
+        new = []
+        for v, wgt in band:
+            nb = [e.other_vert(v).co for e in v.link_edges]
+            new.append(v.co.lerp(sum(nb, Vector()) / len(nb), 0.5 * wgt) if nb else v.co.copy())
+        for (v, _w8), c in zip(band, new):
+            v.co = c
     # Soles exactly on z = 0 after the feet were enlarged.
     zmin = min(v.co.z for v in bm.verts)
     for v in bm.verts:
@@ -1021,6 +1043,8 @@ def build():
     base = three_to_blender(cx, y_sole, cz)
     ob.matrix_world = Matrix.Translation(base) @ Matrix.Rotation(math.radians(-90.0), 4, "Z")
     ob["k2_H"] = H
+    # for the bake's fine lines of the face (follow-up 9): the eyes and the cap's edge, in the king's own space
+    ob["k2_eye_l"] = list(lmk["eye_l"]); ob["k2_eye_r"] = list(lmk["eye_r"]); ob["k2_cap_edge_z"] = F_CAP_EDGE * H
     ob["k2_base_three"] = [cx, y_sole, cz]
     os.makedirs(WORK, exist_ok=True)
     json.dump(table, open(os.path.join(WORK, "built_table.json"), "w"), indent=1)

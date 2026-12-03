@@ -138,12 +138,48 @@ def build_material(mat):
         nz.inputs["Detail"].default_value = 1.0; nz.inputs["Roughness"].default_value = 0.4
         return g.ramp(nz.outputs["Fac"], 0.66, 0.74)
     scr = g.math("MAXIMUM", scratches(0.55, 1.0), scratches(-0.9, 2.0))
+    scr = g.math("MAXIMUM", scr, scratches(1.9, 3.0))       # follow-up 9: a third direction, and all three deeper
+    # Follow-up 9: the face's fine lines, in the normal and roughness maps only. Read on the sheet: wavy lines on the
+    # forehead that rise over each brow, two upright lines between the brows, two or three arcs under each eye,
+    # short lines that fan from the eyes' outer corners. Lengths are parts of the eyes' distance d.
+    face = 0.0
+    kob = next((o for o in bpy.data.objects if "k2_eye_l" in o.keys()), None)
+    if kob is not None:
+        el, er = kob["k2_eye_l"], kob["k2_eye_r"]
+        d = abs(el[0] - er[0]); cx0 = 0.5 * (el[0] + er[0]); ze = 0.5 * (el[2] + er[2]); ey = 0.5 * (el[1] + er[1])
+        w_cap = (kob["k2_cap_edge_z"] - ze) / d
+        sp = g.node("ShaderNodeSeparateXYZ")
+        nt.links.new(P, sp.inputs[0])
+        M = g.math
+        u = M("DIVIDE", M("SUBTRACT", sp.outputs["X"], cx0), d)
+        au = M("ABSOLUTE", u)
+        w = M("DIVIDE", M("SUBTRACT", sp.outputs["Z"], ze), d)
+        gauss = lambda x, sg: M("EXPONENT", M("MULTIPLY", M("POWER", M("DIVIDE", x, sg), 2.0), -1.0))
+        below = lambda x, lo, hi: M("SUBTRACT", 1.0, g.ramp(x, lo, hi))
+        band = lambda x, lo, hi, soft: M("MULTIPLY", g.ramp(x, lo - soft, lo + soft), below(x, hi - soft, hi + soft))
+        front = below(sp.outputs["Y"], ey + 0.35 * d, ey + 0.75 * d)
+        sfh = M("SUBTRACT", w, M("MULTIPLY", gauss(M("SUBTRACT", au, 0.55), 0.35), 0.10))
+        forehead = M("MULTIPLY", g.ramp(M("SINE", M("MULTIPLY", sfh, 2 * math.pi / 0.115)), 0.5, 0.95),
+                     M("MULTIPLY", band(w, 0.54, w_cap - 0.03, 0.04), below(au, 1.0, 1.3)))
+        frown = M("MULTIPLY", gauss(M("SUBTRACT", au, 0.085), 0.03), band(w, 0.22, 0.62, 0.06))
+        rr = M("SQRT", M("ADD", M("POWER", M("SUBTRACT", au, 0.5), 2.0), M("POWER", M("MULTIPLY", w, 1.25), 2.0)))
+        under = M("MULTIPLY", g.ramp(M("COSINE", M("MULTIPLY", M("SUBTRACT", rr, 0.40), 2 * math.pi / 0.13)), 0.5, 0.95),
+                  M("MULTIPLY", band(rr, 0.34, 0.72, 0.03), below(w, -0.16, -0.08)))
+        th = M("ARCTAN2", w, M("SUBTRACT", au, 0.78))
+        crow = M("MULTIPLY", g.ramp(M("COSINE", M("MULTIPLY", th, 8.0)), 0.55, 0.95),
+                 M("MULTIPLY", band(au, 0.98, 1.24, 0.04), band(w, -0.28, 0.25, 0.05)))
+        face = M("MULTIPLY", M("MAXIMUM", M("MAXIMUM", forehead, frown), M("MAXIMUM", under, crow)), front)
     gold_rough = g.math("ADD", gold_rough, g.math("ADD", g.math("MULTIPLY", scr, 0.12), g.math("ADD", g.math("MULTIPLY", dent, 0.06), g.math("MULTIPLY", ham, 0.03))))
+    if not isinstance(face, float):
+        gold_rough = g.math("ADD", gold_rough, g.math("MULTIPLY", face, 0.16))
     def gold_normal():
         n1 = g.bump(g.noise(P, 90.0, 2.0), 0.05, 0.0006)
         n2 = g.bump(ham, 0.30, 0.0008, normal=n1)
         n3 = g.bump(g.math("MULTIPLY", dent, -1.0), 0.40, 0.0018, normal=n2)
-        return g.bump(g.math("MULTIPLY", scr, -1.0), 0.35, 0.0006, normal=n3)
+        n4 = g.bump(g.math("MULTIPLY", scr, -1.0), 0.50, 0.0012, normal=n3)   # 0.35, 0.0006 until follow-up 9
+        if isinstance(face, float):
+            return n4
+        return g.bump(g.math("MULTIPLY", face, -1.0), 0.70, 0.004, normal=n4)
     gold_h = g.math("ADD", g.math("MULTIPLY", dimple, 0.75), g.math("MULTIPLY", g.noise(P, 9.0), 0.25))
 
     gold_mask = 1.0
@@ -371,6 +407,9 @@ def main():
     orm[..., 0] = np.clip(ao[..., 0], 0, 1) ** 0.5
     orm[..., 1] = np.clip(rm[..., 1], 0, 1)
     orm[..., 2] = np.clip(rm[..., 2], 0, 1)
+    # Follow-up 9: what a loader reads for the beard's stone, written beside the blue (AO, roughness, metalness medians).
+    blue["orm_median"] = {k: [round(float(q), 3) for q in np.median(orm[..., :3][m], axis=0)] for k, m in part.items() if m.any()}
+    json.dump(blue, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "albedo_blue.json"), "w"), indent=2)
     img_orm = new_image("king2_orm", "Non-Color")
     img_orm.pixels.foreach_set(orm.ravel())
 
