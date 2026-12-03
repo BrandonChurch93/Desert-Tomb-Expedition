@@ -20,7 +20,7 @@ Every row is in work; none is called more than that.
 | torch_holder | none pictured / 1 | at least one in every inside room | [-4.400, -2.310, -72.046]..[-4.214, -1.990, -71.954] at [-4.4, -2.15, -72.0] | placed by the builder; logged in ROWS.md |
 | ceiling_crack | 1 / 1 | path from S08 and LOOK (not in the layout) | [-0.950, 2.996, -89.800]..[1.550, 2.996, -78.600] | path set by eye from the two pictures; over the sand cone at z -85 |
 | cobweb | - / 10 | S08 / LOOK | first: [-3.450, -1.210, -78.500]..[-3.136, 1.100, -76.100] |  |
-| sand | - / 1 | S08 / LOOK | first: [-4.400, -3.504, -104.500]..[4.400, -2.946, -70.200] |  |
+| sand | - / 1 | S08 / LOOK | first: [-4.400, -3.504, -104.500]..[4.400, -3.039, -70.200] |  |
 
 ## Triangles
 
@@ -37,6 +37,6 @@ Every row is in work; none is called more than that.
 | beam | 3114 | 2 | 6228 |
 | end_wall | 14 | 1 | 14 |
 | torch_holder | 290 | 1 | 290 |
-| sand | 1162 | 1 | 1162 |
+| sand | 1442 | 1 | 1442 |
 | cobweb | 96 | 10 | 960 |
-| all | | 70 | 73286 |
+| all | | 70 | 73566 |

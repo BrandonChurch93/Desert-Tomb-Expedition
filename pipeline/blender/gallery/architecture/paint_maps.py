@@ -209,7 +209,7 @@ def paint_pillar():
     soot = np.clip((Hrow - 2.6) / 2.4, 0, 1) * (0.60 + 0.40 * fbm(h, w, 1.8, 25))
     pc = (pc * 0.90 + pc.mean(-1, keepdims=True) * 0.10) * 0.94
     pc = mix(pc, np.array([0.46, 0.40, 0.30], np.float32)[None, None, :], np.clip((wear - 0.40) * 1.0, 0, 0.24))
-    pc = pc * (1 - 0.38 * soot[..., None])
+    pc = pc * (1 - 0.18 * soot[..., None])        # follow-up 5: 0.38 held the bell at 0.07 of the flame's height where LOOK reads 0.27
     alb = mix(alb, pc, paint_eff)
     rough = mix(rough, 0.52 + 0.2 * wear, paint_eff)
     metal = (1 - paint_eff) * (1 - 0.6 * gold_layer.crease)
@@ -362,7 +362,7 @@ def paint_floor():
     # drifted sand: deep along both walls, thin drifts reaching into the aisle, dust in the joints
     sd = src('coast_sand_01', 'diff'); sh = src('coast_sand_01', 'disp')
     sand = tile(sd, Hh, W, sd.shape[0] / (1.5 * ppm_u)); sandh = tile(sh, Hh, W, sd.shape[0] / (1.5 * ppm_u))
-    sand = sand / sand.mean((0, 1), keepdims=True) * np.array([0.78, 0.725, 0.62], np.float32)[None, None, :]      # pale sand: the tint a channel, not the source's yellow
+    sand = sand / sand.mean((0, 1), keepdims=True) * np.array([0.66, 0.61, 0.52], np.float32)[None, None, :]      # pale sand: the tint a channel, not the source's yellow
     X = (np.arange(W)[None, :] / W - 0.5) * D.HALL_W                 # metres from the centre line
     n = fbm(Hh, W, 2.2, 42); n2 = fbm(Hh, W, 1.4, 43)
     # follow-up 5: the sand's edge is feathered. It thins out over 0.9 m, broken by a fine noise so that it ends in
@@ -411,7 +411,7 @@ def paint_ceiling():
     # follow-up 5: LOOK's ceiling reads [40, 34, 40] and the still's [43, 26, 18]: the field was near black and the
     # gold of the stars and the pale flakes carried the patch's colour. The field takes more blue, stars and flakes
     # less of the light, so that the patch's brightness stays.
-    cblue = np.array([20, 30, 66], np.float32) / 255
+    cblue = np.array([16, 24, 53], np.float32) / 255      # second pass: with the fill the patch stood at 1.74 times LOOK's share
     #cblue = np.array([22, 42, 118], np.float32) / 255      # deeper: beside LOOK the first (30, 50, 150) read bright and violet
     base = cblue[None, None, :] * (0.60 + 0.55 * lum[..., None]) * (0.85 + 0.3 * fbm(w, w, 2.2, 51)[..., None])
     im = Image.new('L', (w, w), 0); dr = ImageDraw.Draw(im)
@@ -424,7 +424,7 @@ def paint_ceiling():
                 dr.polygon(star_mask(w, w, cx + ox, cy, 0.052 * ppm, rng.normal(0, 0.05)), fill=255)
     stars = cv2.GaussianBlur(np.asarray(im).astype(np.float32) / 255, (0, 0), 0.8)
     worn = np.clip(1.15 - 0.9 * (fbm(w, w, 1.3, 52) > 0.78), 0, 1)
-    sm = stars * worn * 0.42                 # worn leaf: the stars carried most of the ceiling's light (measured)
+    sm = stars * worn * 0.28                 # worn leaf: the stars carried most of the ceiling's light (measured)
     alb = mix(base, GOLD[None, None, :] * 0.97, sm)
     # cracked paint: fine dark craze and a few flakes down to pale plaster
     craze = np.clip((np.abs(fbm(w, w, 1.0, 53) - 0.5) < 0.012).astype(np.float32), 0, 1)
@@ -432,7 +432,7 @@ def paint_ceiling():
     alb = alb * (1 - 0.65 * craze[..., None])
     fl = ((fbm(w, w, 1.2, 55) > 0.86) & (fbm(w, w, 2.0, 56) > 0.5)).astype(np.float32)
     fl = cv2.GaussianBlur(fl, (0, 0), 1.0)
-    alb = mix(alb, np.array([0.30, 0.29, 0.27], np.float32)[None, None, :], fl * 0.5)
+    alb = mix(alb, np.array([0.30, 0.29, 0.27], np.float32)[None, None, :], fl * 0.32)
     metal = sm * (1 - fl); rough = mix(0.70 + 0.2 * rg, 0.22, metal)
     hgt = hm * 1.2 - craze * 2 - fl * 1.5 + sm * 0.3
     save('ceiling', down(alb, SS), down(normal_from_height(cv2.GaussianBlur(hgt, (0, 0), 1.2), 2.5), SS), down(1 - 0.4 * craze, SS), down(rough, SS), down(metal, SS))
