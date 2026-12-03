@@ -33,22 +33,21 @@ export function hideBay1CodeStaging(
   }
 
   // 3. Patch staging materials to discard fragments strictly inside Bay Left 1's footprint
-  //    (x in [-4.50, 0.00], z in [-77.85, -73.85], y in [-3.65, 2.95])
+  //    (including Torch Left 2's instanced staging flame, since torches.ts updates instance matrices each tick)
   const patched = new Set<THREE.Material>();
   for (const mesh of stagingMeshes) {
     const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
     for (const mat of mats) {
       if (!mat || patched.has(mat)) continue;
-      if (
-        mesh.name === 'gallery_torch_flames_core' ||
-        mesh.name === 'gallery_torch_flames_outer' ||
-        mesh.name === 'gallery_giant_scorpion'
-      ) {
+      if (mesh.name === 'gallery_giant_scorpion') {
         continue;
       }
       patched.add(mat);
+      const isInstancedFlame =
+        mesh.name === 'gallery_torch_flames_core' || mesh.name === 'gallery_torch_flames_outer';
       const prevCompile = mat.onBeforeCompile;
-      mat.customProgramCacheKey = () => `staging_hide_bay1_${mat.type}`;
+      mat.customProgramCacheKey = () =>
+        `staging_hide_bay1_${isInstancedFlame ? 'flame_' : ''}${mat.type}`;
       mat.onBeforeCompile = (shader, renderer) => {
         if (prevCompile) prevCompile(shader, renderer);
         shader.vertexShader = shader.vertexShader
@@ -60,7 +59,11 @@ export function hideBay1CodeStaging(
           .replace(
             '#include <worldpos_vertex>',
             `#include <worldpos_vertex>
-            vBay1ClipWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;`,
+            vec4 bay1ClipWp = vec4(transformed, 1.0);
+            #ifdef USE_INSTANCING
+              bay1ClipWp = instanceMatrix * bay1ClipWp;
+            #endif
+            vBay1ClipWorldPos = (modelMatrix * bay1ClipWp).xyz;`,
           );
         shader.fragmentShader = shader.fragmentShader
           .replace(
@@ -70,7 +73,16 @@ export function hideBay1CodeStaging(
           )
           .replace(
             '#include <clipping_planes_fragment>',
-            `#include <clipping_planes_fragment>
+            isInstancedFlame
+              ? `#include <clipping_planes_fragment>
+            bool inBay1Flame =
+              vBay1ClipWorldPos.x >= -3.65 && vBay1ClipWorldPos.x <= -3.15 &&
+              vBay1ClipWorldPos.z >= -77.65 && vBay1ClipWorldPos.z <= -77.05 &&
+              vBay1ClipWorldPos.y >= -1.50 && vBay1ClipWorldPos.y <= -0.30;
+            if (inBay1Flame) {
+              discard;
+            }`
+              : `#include <clipping_planes_fragment>
             bool inBay1Wall =
               vBay1ClipWorldPos.x >= -4.58 && vBay1ClipWorldPos.x <= -4.42 &&
               vBay1ClipWorldPos.z >= -77.36 && vBay1ClipWorldPos.z <= -73.84 &&
