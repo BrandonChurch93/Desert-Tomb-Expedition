@@ -1,0 +1,209 @@
+{
+ "what": "the plane of both soles and the point of the spear's butt, so that the plinth's broken top can be laid under them; the lean is the layout's and is not changed",
+ "frames": {
+  "model": "the glTF file's axes, metres: x to his own left, y up, +z his front, origin at the soles",
+  "world": "three.js axes, metres: world = Ry(90 deg) * Rz(tilt_z_deg) * model + [box centre x, box bottom y, box centre z] + lean_offset_m"
+ },
+ "placing": {
+  "layout_box_centre": [
+   -3.85,
+   -1.05,
+   -82.4
+  ],
+  "layout_box_size": [
+   0.8,
+   3.5,
+   1.0
+  ],
+  "turn_to_the_aisle_deg": 90.0,
+  "tilt_z_deg": 18.0,
+  "lean_offset_m": [
+   0.0,
+   0.0821,
+   -0.2678
+  ]
+ },
+ "plane_of_both_soles": {
+  "model": {
+   "point": [
+    0.0,
+    0.0037,
+    0.2163
+   ],
+   "normal": [
+    0.0,
+    -1.0,
+    -0.0024
+   ],
+   "d(normal . p = d)": -0.0043,
+   "largest_distance_from_plane_m": 0.0037
+  },
+  "world": {
+   "point": [
+    -3.6337,
+    -2.7143,
+    -82.6666
+   ],
+   "normal": [
+    -0.0024,
+    -0.9511,
+    -0.309
+   ],
+   "d(normal . p = d)": 28.1355,
+   "tilt_from_level_deg": 18.0
+  }
+ },
+ "soles": {
+  "sole_left(his own left, +x)": {
+   "vertices": 25,
+   "model": {
+    "middle": [
+     0.1473,
+     0.0037,
+     0.2163
+    ],
+    "normal": [
+     -0.0005,
+     -1.0,
+     -0.0025
+    ],
+    "largest_distance_from_plane_m": 0.0037,
+    "toe(most +z)": [
+     0.0712,
+     0.0045,
+     0.3922
+    ],
+    "heel(most -z)": [
+     0.1344,
+     0.0058,
+     -0.1188
+    ],
+    "x_min_max": [
+     0.0689,
+     0.2799
+    ],
+    "z_min_max": [
+     -0.1188,
+     0.3922
+    ]
+   },
+   "world": {
+    "middle": [
+     -3.6337,
+     -2.6688,
+     -82.8067
+    ],
+    "normal": [
+     -0.0025,
+     -0.9512,
+     -0.3085
+    ],
+    "lowest_point": [
+     -3.4879,
+     -2.6945,
+     -82.7326
+    ],
+    "highest_point": [
+     -3.6326,
+     -2.6264,
+     -82.9323
+    ],
+    "toe": [
+     -3.4578,
+     -2.6916,
+     -82.7341
+    ],
+    "heel": [
+     -3.9688,
+     -2.6708,
+     -82.7939
+    ]
+   }
+  },
+  "sole_right(his own right, -x)": {
+   "vertices": 25,
+   "model": {
+    "middle": [
+     -0.1473,
+     0.0037,
+     0.2163
+    ],
+    "normal": [
+     0.0005,
+     -1.0,
+     -0.0025
+    ],
+    "largest_distance_from_plane_m": 0.0037,
+    "toe(most +z)": [
+     -0.0712,
+     0.0045,
+     0.3922
+    ],
+    "heel(most -z)": [
+     -0.1344,
+     0.0058,
+     -0.1188
+    ],
+    "x_min_max": [
+     -0.2799,
+     -0.0689
+    ],
+    "z_min_max": [
+     -0.1188,
+     0.3922
+    ]
+   },
+   "world": {
+    "middle": [
+     -3.6337,
+     -2.7598,
+     -82.5266
+    ],
+    "normal": [
+     -0.0025,
+     -0.9509,
+     -0.3095
+    ],
+    "lowest_point": [
+     -3.6326,
+     -2.7994,
+     -82.4
+    ],
+    "highest_point": [
+     -3.4966,
+     -2.7343,
+     -82.6004
+    ],
+    "toe": [
+     -3.4578,
+     -2.7356,
+     -82.5987
+    ],
+    "heel": [
+     -3.9688,
+     -2.7539,
+     -82.5381
+    ]
+   }
+  }
+ },
+ "spear_butt": {
+  "model": {
+   "point": [
+    -0.0877,
+    0.093,
+    0.4654
+   ],
+   "lowest_y": 0.0918
+  },
+  "world": {
+   "point": [
+    -3.3846,
+    -2.6565,
+    -82.5557
+   ],
+   "above_layout_plinth_top_m": 0.1435
+  }
+ },
+ "layout_plinth_top_y": -2.8
+}
