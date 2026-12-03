@@ -215,36 +215,75 @@ print("[king3] stray texels mended: %d texels of %d faces" % (stray_texels, stra
 # its four fire layers at 0.22 to 0.59 against 2.25 beside it. The mend: every small face that joins no neighbour in the sheet
 # takes, in the occlusion here and in the fire layers (bake_king3_light.py reads tiny_islands.json), the value of the
 # largest face beside it on the mesh, read at that face's middle.
-TINY_AREA = float(os.environ.get("KING3_TINY_AREA", "160"))       # texels (of RES) squared
+# Second pass of the same round: the speck's own face was NOT among the 722 lone faces of the first pass. MEASURED: face 22637
+# lies in an island of 26 faces, a strip 6 texels broad and 56 long (213 texels squared for 19 square cm of skin). So the rule
+# now goes by the island: every face of an island smaller than TINY_AREA takes the value of the largest face beside it across
+# a seam that lies in a large island; a face with no such seam takes its neighbour's source.
+TINY_AREA = float(os.environ.get("KING3_TINY_AREA", "400"))       # texels (of RES) squared, the whole island
 _edge_faces = {}
 for p in me.polygons:
     for k in p.edge_keys:
         _edge_faces.setdefault(k, []).append(p.index)
 _luv = lambda p, vi: next(_uv[li] for li in p.loop_indices if me.loops[li].vertex_index == vi)
-tiny_islands = []
+_nf = len(me.polygons)
+_par = list(range(_nf))
+def _find(i):
+    while _par[i] != i:
+        _par[i] = _par[_par[i]]
+        i = _par[i]
+    return i
+_farea = np.zeros(_nf)
 for p in me.polygons:
     us = _uv[p.loop_start:p.loop_start + p.loop_total]
     n_ = len(us)
-    area = 0.5 * abs(sum(us[i][0] * us[(i + 1) % n_][1] - us[(i + 1) % n_][0] * us[i][1] for i in range(n_)))
-    if area > TINY_AREA:
-        continue
-    joined, best = False, None
-    for (va, vb) in p.edge_keys:
-        for qi in _edge_faces[(va, vb)]:
-            if qi == p.index:
-                continue
-            q = me.polygons[qi]
+    _farea[p.index] = 0.5 * abs(sum(us[i][0] * us[(i + 1) % n_][1] - us[(i + 1) % n_][0] * us[i][1] for i in range(n_)))
+_seam = [[] for _ in range(_nf)]
+for (va, vb), fs in _edge_faces.items():
+    for i_ in range(len(fs)):
+        for j_ in range(i_ + 1, len(fs)):
+            p, q = me.polygons[fs[i_]], me.polygons[fs[j_]]
             if np.abs(_luv(p, va) - _luv(q, va)).max() < 0.02 and np.abs(_luv(p, vb) - _luv(q, vb)).max() < 0.02:
-                joined = True
-            elif best is None or q.area > best.area:
-                best = q
-    if joined or best is None:
-        continue
+                ra, rb = _find(p.index), _find(q.index)
+                if ra != rb:
+                    _par[ra] = rb
+            else:
+                _seam[p.index].append(q.index)
+                _seam[q.index].append(p.index)
+_root = [_find(i) for i in range(_nf)]
+_iarea, _icount = {}, {}
+for i in range(_nf):
+    _iarea[_root[i]] = _iarea.get(_root[i], 0.0) + _farea[i]
+    _icount[_root[i]] = _icount.get(_root[i], 0) + 1
+_small = [_iarea[_root[i]] <= TINY_AREA for i in range(_nf)]
+_src = {}
+for i in range(_nf):
+    if _small[i]:
+        c_ = [q for q in _seam[i] if not _small[q]]
+        if c_:
+            _src[i] = max(c_, key=lambda q: me.polygons[q].area)
+for _ in range(12):
+    add_ = {}
+    for i in range(_nf):
+        if _small[i] and i not in _src:
+            for k in me.polygons[i].edge_keys:
+                got = [q for q in _edge_faces[k] if q in _src]
+                if got:
+                    add_[i] = _src[got[0]]
+                    break
+    if not add_:
+        break
+    _src.update(add_)
+tiny_islands = []
+for i in sorted(_src):
+    p, best = me.polygons[i], me.polygons[_src[i]]
+    us = _uv[p.loop_start:p.loop_start + p.loop_total]
     bu = _uv[best.loop_start:best.loop_start + best.loop_total].mean(axis=0)
-    tiny_islands.append({"face": p.index, "texels2": round(float(area), 1),
+    tiny_islands.append({"face": p.index, "texels2": round(float(_farea[i]), 1), "island_faces": _icount[_root[i]], "island_texels2": round(float(_iarea[_root[i]]), 1),
                          "bbox_uv": [float(us[:, 0].min()) / RES, float(us[:, 1].min()) / RES, float(us[:, 0].max()) / RES, float(us[:, 1].max()) / RES],
                          "from_face": best.index, "from_uv": [float(bu[0]) / RES, float(bu[1]) / RES],
                          "at_H": [round(float(c) / H, 4) for c in (_mw @ p.center)]})
+print("[king3] small islands: %d islands, %d faces, %d of them with a source; face 22637 among them: %s" % (
+    len({_root[i] for i in range(_nf) if _small[i]}), sum(_small), len(_src), 22637 in _src))
 for t_ in tiny_islands:
     x0, y0, x1, y1 = [int(math.floor(v * RES)) for v in t_["bbox_uv"]]
     sx, sy = min(RES - 1, int(t_["from_uv"][0] * RES)), min(RES - 1, int(t_["from_uv"][1] * RES))
@@ -252,8 +291,8 @@ for t_ in tiny_islands:
     t_["occlusion_after"] = round(float(AO[sy, sx]), 3)
     AO[max(0, y0 - 2):y1 + 3, max(0, x0 - 2):x1 + 3] = AO[sy, sx]
 with open(os.path.join(HERE, "tiny_islands.json"), "w", encoding="utf-8") as fh:
-    json.dump({"what": "small faces that lie alone in the sheet (finish_king3.py); uv with v upward, 0 to 1", "area_below_texels2": TINY_AREA, "islands": tiny_islands}, fh, indent=1)
-print("[king3] small faces alone in the sheet, mended: %d" % len(tiny_islands), [(t_["face"], t_["at_H"], t_["occlusion_before"], t_["occlusion_after"]) for t_ in tiny_islands[:8]])
+    json.dump({"what": "faces of small islands of the sheet (finish_king3.py); uv with v upward, 0 to 1", "island_area_below_texels2": TINY_AREA, "islands": tiny_islands}, fh, indent=1)
+print("[king3] faces of small islands, mended: %d" % len(tiny_islands), [(t_["face"], t_["at_H"], t_["occlusion_before"], t_["occlusion_after"]) for t_ in tiny_islands[:8]])
 
 # ----------------------------------------------------------------------------- noise in the figure's own space
 def hash3(ix, iy, iz, seed=0):
@@ -358,7 +397,9 @@ stone = (1.0 - gold_on_robe) * (1.0 - stud)
 # space (no seam), one tile to GEN_GOLD_TILE_M metres, mirrored at its edges. Its colour is not used.
 GEN_DIR = os.path.join(HERE, "generated")
 USE_GEN = os.environ.get("KING3_GEN_MAPS", "1") != "0" and os.path.exists(os.path.join(GEN_DIR, "king3_gold_wear_relief_512.png"))
-GEN_FIELD_SCALE, GEN_STONE_DEPTH, GEN_GOLD_DEPTH, GEN_GOLD_TILE_M = 1.12, 0.0035, 0.0040, 0.22
+# GEN_GOLD_DEPTH: at 0.0040 the gold read as crumpled foil in the maps still and broke up the face; 0.0012 gives facets of about 0.18 mm,
+# as deep as the script's own hammer marks were (0.22 mm)
+GEN_FIELD_SCALE, GEN_STONE_DEPTH, GEN_GOLD_DEPTH, GEN_GOLD_TILE_M = 1.12, 0.0035, float(os.environ.get("KING3_GEN_GOLD_DEPTH", "0.0012")), 0.22
 
 
 def _load_png(name):
@@ -450,11 +491,14 @@ if os.path.exists(_lp):
                + 0.0008 * _band(_dl, 0.07, 0.03, 0.11) - 0.0008 * _band(_dl, 0.27, 0.03, 0.09)) * _tx
         h += np.where(_skin, _eh, 0.0)
         _rim = np.where(_skin, np.maximum(_band(_du, 0.0, 0.035, 0.075), 0.7 * _band(_dl, 0.0, 0.025, 0.06)) * _tx, 0.0)
-        _brim = np.where(_ball, np.maximum(1.0 - sstep(0.0, 0.09 * _r, _zu - _dz), 0.7 * (1.0 - sstep(0.0, 0.06 * _r, _dz - _zl))), 0.0)
+        # the first take (rims of 0.09 and 0.06 r on the ball, an iris ring 0.40 r out and 0.10 r broad at 0.8) left hardly any gold on
+        # the ball's open front: both eyes read dark in the maps still. Now: a narrow rim under the upper lid, a faint one over the lower,
+        # and a thin, faint ring.
+        _brim = np.where(_ball, np.maximum(1.0 - sstep(0.0, 0.05 * _r, _zu - _dz), 0.35 * (1.0 - sstep(0.0, 0.03 * _r, _dz - _zl))), 0.0)
         _x0, _z0 = 0.5 * (_xs[0] + _xs[-1]), float(np.median(0.5 * (_up + _lo))) + 0.08 * _r
         _rr = np.sqrt((_dx - _x0) ** 2 + (_dz - _z0) ** 2)
-        _iris = np.where(_ball, 0.8 * _band(_rr, 0.40, 0.03, 0.07), 0.0)
-        h -= np.where(_ball, 0.0006 * _band(_rr, 0.40, 0.03, 0.07), 0.0)
+        _iris = np.where(_ball, 0.45 * _band(_rr, 0.30, 0.015, 0.04), 0.0)
+        h -= np.where(_ball, 0.0006 * _band(_rr, 0.30, 0.015, 0.04), 0.0)
         eye_dark = np.maximum(eye_dark, np.clip(np.maximum(np.maximum(_rim, _brim), _iris), 0.0, 1.0) * EYE_LINE)
     print("[king3] eyes: texels of the dark rims and the iris' line (over 0.5): %d; of the balls' open front: %d" % (int((eye_dark > 0.5).sum()), int(eye_open.sum())))
 
