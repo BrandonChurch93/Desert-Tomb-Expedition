@@ -1,15 +1,18 @@
-// Blockout & Phase 3 integrated scene of the entire Desert Tomb Expedition route (Areas 1..9, including 4a treasury).
-// Every dimension and coordinate is read directly from world/layout.json via src/scenes/colliders.ts.
-// Phase 3 units wired with ZERO stand-ins (userData.standin = false, userData.isStandIn = false):
-//   - Area 7 (gallery): src/world/gallery/
-//   - Giant scorpion hero rig (scorpion): src/creatures/scorpion.ts
-//   - Explorer hands, tools, and iron torch holders (hands): src/hands/
-// Phase 3 Review stop 1 sightline samples wired alongside non-overlapping fallback stand-ins:
-//   - Area 8 (burial): src/scenes/burial/sample/
-//   - Area 6 (keyroom): src/scenes/keyroom/sample/
-//   - Area 5 (bridge): src/scenes/bridge/sample/
-//   - Area 4 (pillars): src/scenes/pillars/sample/
-// Remaining fallback meshes flag themselves as stand-ins (userData.standin = true, userData.isStandIn = true).
+// Phase 4 integrated scene of the entire Desert Tomb Expedition route (Areas 1..9, including 4a treasury).
+// Every dimension and coordinate matches world/layout.json via src/scenes/colliders.ts.
+// All 12 units (10 world units + scorpion + hands) are wired with ZERO stand-ins:
+//   - Area 1 (camp):     src/world/camp/
+//   - Area 2 (front):    src/world/front/
+//   - Area 3 (ramp):     src/world/ramp/
+//   - Area 4 (pillars):  src/world/pillars/
+//   - Area 4a (treasury):src/world/treasury/
+//   - Area 5 (bridge):   src/world/bridge/
+//   - Area 6 (keyroom):  src/world/keyroom/
+//   - Area 7 (gallery):  src/world/gallery/
+//   - Area 8 (burial):   src/world/burial/
+//   - Area 9 (escape):   src/world/escape/
+//   - Giant scorpion:    src/creatures/scorpion.ts
+//   - Explorer hands:    src/hands/
 // Deterministic: seeded PRNG only, no wall clock, no Math.random.
 
 import * as THREE from 'three';
@@ -18,13 +21,9 @@ import {
   buildLayoutColliders,
   type BoxCollider,
   type LayoutArea,
-  type LayoutSolid,
 } from './colliders';
-import {
-  BLADE_Z_POSITIONS,
-  type EscapeRoomId,
-  type MechanismState,
-} from './mechanisms';
+import type { EscapeRoomId, MechanismState } from './mechanisms';
+import type { FullWalkState } from '../walk/simulation';
 import {
   ALL_TOOL_IDS,
   INITIAL_TOOL_POSITIONS,
@@ -47,66 +46,68 @@ import {
   type TorchHolderVariant,
   type WorldMessagePlacement,
 } from '../hands';
+import { buildCampUnit, type CampUnitResult } from '../world/camp';
+import { buildFrontUnit, type FrontUnitResult } from '../world/front';
+import { buildRampUnit, type RampUnitResult } from '../world/ramp';
+import { buildPillarsUnit, PILLARS_FAR_DOOR, type PillarsUnitResult } from '../world/pillars';
+import { buildTreasuryUnit, type TreasuryUnitResult } from '../world/treasury';
+import { buildBridgeUnit, type BridgeUnitResult } from '../world/bridge';
 import {
-  buildGalleryLookSample,
-  type GalleryBuildResult,
-} from '../world/gallery';
+  buildKeyroomUnit,
+  KEYROOM_SPIKED_CEILING,
+  type KeyroomUnitResult,
+} from '../world/keyroom';
+import { buildGalleryLookSample, type GalleryBuildResult } from '../world/gallery';
+import {
+  buildBurialUnit,
+  BURIAL_SARCOPHAGUS,
+  type BurialUnitResult,
+} from '../world/burial';
+import { buildEscapeUnit, type EscapeUnitResult } from '../world/escape';
 import { ScorpionRig } from '../creatures/scorpion';
-import { buildBurialSample, type BurialSampleResult } from './burial/sample';
-import { buildKeyroomSample, type KeyroomSampleResult } from './keyroom/sample';
-import { buildBridgeSample, type BridgeSampleResult } from './bridge/sample';
-import { buildPillarsSample, type PillarsSampleResult } from './pillars/sample';
 
-const DEG2RAD = Math.PI / 180;
+export type WorldUnitId =
+  | 'camp'
+  | 'front'
+  | 'ramp'
+  | 'pillars'
+  | 'treasury'
+  | 'bridge'
+  | 'keyroom'
+  | 'gallery'
+  | 'burial'
+  | 'escape';
 
-/** Matte grey palette by solid kind so every remaining stand-in room and prop is readable. */
-const GREY_BY_KIND: Record<string, number> = {
-  floor: 0x6f6f6f,
-  platform: 0x7c7c7c,
-  step: 0x868686,
-  wall: 0x5c5c5c,
-  ceiling: 0x454545,
-  pillar: 0x8a8a8a,
-  plinth: 0x7a7a7a,
-  statue: 0x9b9b9b,
-  prop: 0x8f8f8f,
-  rock: 0x545454,
-  void: 0x161616,
-};
+export type AllUnitId = WorldUnitId | 'scorpion' | 'hands';
 
-export type SightlineSampleUnit = 'burial' | 'keyroom' | 'bridge' | 'pillars';
+export const ALL_UNIT_IDS: readonly AllUnitId[] = [
+  'camp',
+  'front',
+  'ramp',
+  'pillars',
+  'treasury',
+  'bridge',
+  'keyroom',
+  'gallery',
+  'burial',
+  'escape',
+  'scorpion',
+  'hands',
+] as const;
 
-export interface SightlineSamplesMap {
-  burial: BurialSampleResult;
-  keyroom: KeyroomSampleResult;
-  bridge: BridgeSampleResult;
-  pillars: PillarsSampleResult;
-}
-
-export interface Phase3UnitStandInSummary {
-  unit: string;
+export interface UnitStandInSummary {
+  unit: AllUnitId;
   totalMeshes: number;
   builtMeshes: number;
   standInMeshes: number;
 }
 
-export interface Phase3SightlineSummary {
-  areaId: string;
-  unit: SightlineSampleUnit;
-  sampleMeshes: number;
-  replacedSolids: number;
-  fallbackStandInMeshes: number;
-  triangles: number;
-  drawCalls: number;
-}
-
-export interface Phase3SceneSummary {
+export interface Phase4SceneSummary {
   seed: number;
-  gallery: Phase3UnitStandInSummary;
-  scorpion: Phase3UnitStandInSummary;
-  hands: Phase3UnitStandInSummary;
-  sightlineSamples: Record<SightlineSampleUnit, Phase3SightlineSummary>;
-  allCoreUnitsZeroStandIns: boolean;
+  units: Record<AllUnitId, UnitStandInSummary>;
+  totalMeshes: number;
+  totalStandInMeshes: number;
+  allUnitsZeroStandIns: boolean;
 }
 
 export interface AreaBlockout {
@@ -117,31 +118,29 @@ export interface AreaBlockout {
   meshes: THREE.Mesh[];
   lights: THREE.Light[];
   bounds: LayoutArea['bounds'];
-  sampleGroup?: THREE.Group;
-  replacedSolidNames?: string[];
 }
 
 export interface MechanismVisualRefs {
   tombDoorSlab: THREE.Mesh | null;
   tombDoorBaseY: number;
-  pillarsFarDoorLeft: THREE.Mesh | null;
-  pillarsFarDoorRight: THREE.Mesh | null;
+  pillarsFarDoorLeft: THREE.Object3D | null;
+  pillarsFarDoorRight: THREE.Object3D | null;
   pillarsFarDoorBaseX: [number, number];
-  mirrors: THREE.Mesh[];
+  mirrors: THREE.Object3D[];
   bridgePlatform: THREE.Object3D | null;
   bridgeBasePos: THREE.Vector3;
-  blades: THREE.Mesh[];
+  blades: THREE.Object3D[];
   bladeBaseY: number[];
-  keyRoomEntrySlab: THREE.Mesh | null;
-  keyRoomFarSlab: THREE.Mesh | null;
-  keyRoomCeilingSlab: THREE.Mesh | null;
-  keyRoomSpikes: THREE.Mesh | null;
-  keyRoomKey: THREE.Mesh | null;
+  keyRoomEntrySlab: THREE.Object3D | null;
+  keyRoomFarSlab: THREE.Object3D | null;
+  keyRoomCeilingSlab: THREE.Object3D | null;
+  keyRoomSpikes: THREE.Object3D | null;
+  keyRoomKey: THREE.Object3D | null;
   keyRoomBaseY: { entry: number; far: number; ceiling: number; spikes: number };
   scorpionMesh: THREE.Object3D | null;
   sarcophagusLid: THREE.Object3D | null;
   sarcophagusLidBaseX: number;
-  burialMaskMesh: THREE.Mesh | null;
+  burialMaskMesh: THREE.Object3D | null;
   escapeOnlyMeshes: THREE.Mesh[];
   risingSandPlanes: Map<Exclude<EscapeRoomId, 'outside'>, THREE.Mesh>;
 }
@@ -153,17 +152,28 @@ function markBuiltTree(
 ): THREE.Mesh[] {
   const meshes: THREE.Mesh[] = [];
   root.traverse((obj) => {
-    obj.userData = {
-      ...obj.userData,
+    const merged: Record<string, unknown> = {
       ...extraUserData,
+      ...obj.userData,
       standin: false,
       isStandIn: false,
     };
+    obj.userData = merged;
     if (obj instanceof THREE.Mesh) {
       meshes.push(obj);
     }
   });
   return meshes;
+}
+
+function collectLights(root: THREE.Object3D): THREE.Light[] {
+  const lights: THREE.Light[] = [];
+  root.traverse((obj) => {
+    if (obj instanceof THREE.Light) {
+      lights.push(obj);
+    }
+  });
+  return lights;
 }
 
 export class BlockoutScene {
@@ -180,19 +190,34 @@ export class BlockoutScene {
   readonly toolMeshes = new Map<ToolId, THREE.Object3D>();
   readonly stats = { triangles: 0, meshes: 0, textureMb: 0, lights: 0 };
 
+  // All 10 Phase 4 world units + scorpion + hands
+  readonly campUnit!: CampUnitResult;
+  readonly frontUnit!: FrontUnitResult;
+  readonly rampUnit!: RampUnitResult;
+  readonly pillarsUnit!: PillarsUnitResult;
+  readonly treasuryUnit!: TreasuryUnitResult;
+  readonly bridgeUnit!: BridgeUnitResult;
+  readonly keyroomUnit!: KeyroomUnitResult;
+  readonly galleryUnit!: GalleryBuildResult;
+  readonly burialUnit!: BurialUnitResult;
+  readonly escapeUnit!: EscapeUnitResult;
+
   readonly scorpionRig!: ScorpionRig;
   readonly handsPair!: ExplorerHandsPair;
+  readonly handsRig!: ExplorerHandsPair;
   readonly torchAsset!: TorchAsset;
+  readonly carriedLight!: THREE.PointLight;
   readonly torchHolderAssets: TorchHolderAsset[] = [];
-  readonly sightlineSamples!: SightlineSamplesMap;
 
-  private materials = new Map<string, THREE.MeshStandardMaterial>();
   private handsMaterials: HandsMaterialLibrary;
   private disposables: Array<{ dispose(): void }> = [];
   private messageSprites = new Map<string, THREE.Sprite>();
   private hemiLight: THREE.HemisphereLight | null = null;
   private sunLight: THREE.DirectionalLight | null = null;
-  private galleryLookSample: GalleryBuildResult | null = null;
+  private hemiBaseIntensity = 0.65;
+  private sunBaseIntensity = 1.15;
+  private simTimeS = 0;
+  private lastTorchLit = false;
 
   constructor(seed = 1) {
     this.seed = seed >>> 0;
@@ -206,10 +231,13 @@ export class BlockoutScene {
       tombDoorBaseY: 1.6,
       pillarsFarDoorLeft: null,
       pillarsFarDoorRight: null,
-      pillarsFarDoorBaseX: [-0.7, 0.7],
+      pillarsFarDoorBaseX: [
+        PILLARS_FAR_DOOR.leafLeftCentre[0],
+        PILLARS_FAR_DOOR.leafRightCentre[0],
+      ],
       mirrors: [],
       bridgePlatform: null,
-      bridgeBasePos: new THREE.Vector3(0, -7.25, -63.3),
+      bridgeBasePos: new THREE.Vector3(0, -3.7, -59.75),
       blades: [],
       bladeBaseY: [],
       keyRoomEntrySlab: null,
@@ -217,26 +245,19 @@ export class BlockoutScene {
       keyRoomCeilingSlab: null,
       keyRoomSpikes: null,
       keyRoomKey: null,
-      keyRoomBaseY: { entry: -0.2, far: -0.5, ceiling: -0.275, spikes: -0.8 },
+      keyRoomBaseY: {
+        entry: -0.2,
+        far: -0.5,
+        ceiling: KEYROOM_SPIKED_CEILING.restUndersideY,
+        spikes: KEYROOM_SPIKED_CEILING.restUndersideY,
+      },
       scorpionMesh: null,
       sarcophagusLid: null,
-      sarcophagusLidBaseX: 0,
+      sarcophagusLidBaseX: BURIAL_SARCOPHAGUS.lidRestCentre[0],
       burialMaskMesh: null,
       escapeOnlyMeshes: [],
       risingSandPlanes: new Map(),
     };
-
-    const burialSample = buildBurialSample(this.seed);
-    const keyroomSample = buildKeyroomSample(this.seed);
-    const bridgeSample = buildBridgeSample(this.seed);
-    const pillarsSample = buildPillarsSample(this.seed);
-    this.sightlineSamples = {
-      burial: burialSample,
-      keyroom: keyroomSample,
-      bridge: bridgeSample,
-      pillars: pillarsSample,
-    };
-    this.disposables.push(burialSample, keyroomSample, bridgeSample, pillarsSample);
 
     this.scorpionRig = new ScorpionRig(this.seed);
     this.disposables.push(this.scorpionRig);
@@ -244,9 +265,7 @@ export class BlockoutScene {
     this.buildAllAreas();
     this.buildIronHolders();
     this.buildBuiltToolsAndHands();
-    this.buildRisingSandStandIns();
     this.buildColliderHelpers();
-    this.buildBasicLighting();
     this.computeStats();
 
     this.colliderHelpersGroup.name = 'blockout-colliders';
@@ -263,264 +282,270 @@ export class BlockoutScene {
     this.root.add(this.messagesGroup);
   }
 
-  private getMaterial(kind: string): THREE.MeshStandardMaterial {
-    let mat = this.materials.get(kind);
-    if (!mat) {
-      mat = new THREE.MeshStandardMaterial({
-        color: GREY_BY_KIND[kind] ?? 0x777777,
-        roughness: kind === 'void' ? 1.0 : 0.88,
-        metalness: 0.05,
-      });
-      this.materials.set(kind, mat);
-      this.disposables.push(mat);
-    }
-    return mat;
-  }
-
-  private makeSolidMesh(area: LayoutArea, solid: LayoutSolid, index: number): THREE.Mesh {
-    let sx = solid.size[0];
-    let sy = solid.size[1];
-    let sz = solid.size[2];
-    let cx = solid.centre[0];
-    let cy = solid.centre[1];
-    let cz = solid.centre[2];
-
-    // Area 4 (pillars) sightline sample replaces the far 8 m strip of 'Hall floor' (z in [-53, -45]).
-    // Trim the grey stand-in floor to z in [-45, -28] so there is zero coplanar z-fighting.
-    if (area.id === '4' && solid.name === 'Hall floor') {
-      const stripMaxZ = -45.0;
-      const floorMaxZ = cz + sz / 2;
-      if (floorMaxZ > stripMaxZ) {
-        sz = floorMaxZ - stripMaxZ;
-        cz = (stripMaxZ + floorMaxZ) / 2;
-      }
-    }
-
-    const geom =
-      solid.shape === 'cylinder'
-        ? new THREE.CylinderGeometry(sx / 2, sx / 2, sy, 16)
-        : new THREE.BoxGeometry(sx, sy, sz);
-    this.disposables.push(geom);
-
-    const mesh = new THREE.Mesh(geom, this.getMaterial(solid.kind));
-    mesh.name = `${area.unit}_${index}_${solid.name}`;
-    mesh.position.set(cx, cy, cz);
-    mesh.rotation.order = 'YXZ';
-    mesh.rotation.y = (solid.turn_y_deg ?? 0) * DEG2RAD;
-    mesh.rotation.x = (solid.tilt_x_deg ?? 0) * DEG2RAD;
-    mesh.rotation.z = (solid.tilt_z_deg ?? 0) * DEG2RAD;
-
-    const escapeOnly = Boolean(solid.only_in && solid.only_in.length > 0);
-    if (escapeOnly) {
-      mesh.visible = false;
-      this.refs.escapeOnlyMeshes.push(mesh);
-    }
-
-    mesh.userData = {
-      standin: true,
-      isStandIn: true,
-      areaId: area.id,
-      unit: area.unit,
-      solidName: solid.name,
-      kind: solid.kind,
-      moves: Boolean(solid.moves),
-      escapeOnly,
-    };
-
-    this.bindMechanismRef(area.id, solid, mesh);
-    return mesh;
-  }
-
-  private bindMechanismRef(areaId: string, solid: LayoutSolid, mesh: THREE.Mesh): void {
-    const n = solid.name;
-    if (areaId === '2' && /^Door slab with the socket ring/i.test(n)) {
-      this.refs.tombDoorSlab = mesh;
-      this.refs.tombDoorBaseY = solid.centre[1];
-    } else if (areaId === '4' && /^Far door leaf, left/i.test(n)) {
-      this.refs.pillarsFarDoorLeft = mesh;
-      this.refs.pillarsFarDoorBaseX[0] = solid.centre[0];
-    } else if (areaId === '4' && /^Far door leaf, right/i.test(n)) {
-      this.refs.pillarsFarDoorRight = mesh;
-      this.refs.pillarsFarDoorBaseX[1] = solid.centre[0];
-    } else if (areaId === '4' && /^Bronze mirror on a stand/i.test(n)) {
-      this.refs.mirrors.push(mesh);
-    } else if (areaId === '5' && /^Stone bridge, no rails/i.test(n)) {
-      this.refs.bridgePlatform = mesh;
-      this.refs.bridgeBasePos.set(solid.centre[0], solid.centre[1], solid.centre[2]);
-    } else if (areaId === '5' && /^Bronze blade \d/i.test(n)) {
-      this.refs.blades.push(mesh);
-      this.refs.bladeBaseY.push(solid.centre[1]);
-    } else if (areaId === '6' && /^Entry door slab/i.test(n)) {
-      this.refs.keyRoomEntrySlab = mesh;
-      this.refs.keyRoomBaseY.entry = solid.centre[1];
-    } else if (areaId === '6' && /^Far door slab/i.test(n)) {
-      this.refs.keyRoomFarSlab = mesh;
-      this.refs.keyRoomBaseY.far = solid.centre[1];
-    } else if (areaId === '6' && /^Spiked ceiling slab/i.test(n)) {
-      this.refs.keyRoomCeilingSlab = mesh;
-      this.refs.keyRoomBaseY.ceiling = solid.centre[1];
-    } else if (areaId === '6' && /^Bronze spikes under the slab/i.test(n)) {
-      this.refs.keyRoomSpikes = mesh;
-      this.refs.keyRoomBaseY.spikes = solid.centre[1];
-    } else if (areaId === '6' && /^Key on the pedestal/i.test(n)) {
-      this.refs.keyRoomKey = mesh;
-    } else if (areaId === '7' && /^Giant scorpion/i.test(n)) {
-      this.refs.scorpionMesh = mesh;
-    } else if (areaId === '8' && /^Sarcophagus lid/i.test(n)) {
-      this.refs.sarcophagusLid = mesh;
-      this.refs.sarcophagusLidBaseX = solid.centre[0];
-    } else if (areaId === '8' && /^Gold burial mask/i.test(n)) {
-      this.refs.burialMaskMesh = mesh;
-    }
-  }
-
-  private getSightlineSampleForArea(
-    areaId: string,
-  ): BurialSampleResult | KeyroomSampleResult | BridgeSampleResult | PillarsSampleResult | null {
-    switch (areaId) {
-      case '8':
-        return this.sightlineSamples.burial;
-      case '6':
-        return this.sightlineSamples.keyroom;
-      case '5':
-        return this.sightlineSamples.bridge;
-      case '4':
-        return this.sightlineSamples.pillars;
-      default:
-        return null;
-    }
-  }
-
-  /** Binds mechanism refs that live inside Phase 3 sightline sample geometry (bridge span, keyroom trap, sarcophagus lid). */
-  private bindSightlineSampleMechanisms(
-    area: LayoutArea,
-    sample: BurialSampleResult | KeyroomSampleResult | BridgeSampleResult | PillarsSampleResult,
-  ): void {
-    if (area.id === '5') {
-      // Group the 5 weathered bridge slabs around their raised centre (0, -3.7, -59.75)
-      // so syncFromMechanisms can swing them smoothly from bridgeBasePos into level position.
-      const bridgeSolid = area.solids.find((s) => /^Stone bridge, no rails/i.test(s.name));
-      if (bridgeSolid) {
-        this.refs.bridgeBasePos.set(
-          bridgeSolid.centre[0],
-          bridgeSolid.centre[1],
-          bridgeSolid.centre[2],
-        );
-      }
-      const slabs = sample.meshes.filter((m) => m.name.startsWith('bridge_sample_span_slab_'));
-      if (slabs.length > 0) {
-        const spanGroup = new THREE.Group();
-        spanGroup.name = 'bridge_sample_span_group';
-        spanGroup.position.set(0, -3.7, -59.75);
-        spanGroup.userData = { standin: false, isStandIn: false, areaId: '5', unit: 'bridge', sample: true };
-        for (const slab of slabs) {
-          slab.position.set(
-            slab.position.x,
-            slab.position.y - -3.7,
-            slab.position.z - -59.75,
-          );
-          spanGroup.add(slab);
-        }
-        sample.group.add(spanGroup);
-        this.refs.bridgePlatform = spanGroup;
-      }
-    } else if (area.id === '6') {
-      const slabMesh = sample.meshes.find((m) => m.name === 'keyroom_sample_spiked_slab') ?? null;
-      if (slabMesh) {
-        this.refs.keyRoomCeilingSlab = slabMesh;
-        this.refs.keyRoomBaseY.ceiling = slabMesh.position.y;
-      }
-      const spikesMesh = sample.meshes.find((m) => m.name === 'keyroom_sample_bronze_spikes') ?? null;
-      if (spikesMesh) {
-        this.refs.keyRoomSpikes = spikesMesh;
-        this.refs.keyRoomBaseY.spikes = spikesMesh.position.y;
-      }
-    } else if (area.id === '8') {
-      const lidSolid = area.solids.find((s) => /^Sarcophagus lid/i.test(s.name));
-      const baseX = lidSolid ? lidSolid.centre[0] : 0;
-      this.refs.sarcophagusLidBaseX = baseX;
-      const lidParts = sample.meshes.filter(
-        (m) =>
-          m.name === 'burial_sample_sarcophagus_lid_base' ||
-          m.name === 'burial_sample_sarcophagus_lid_crown',
-      );
-      if (lidParts.length > 0) {
-        const lidGroup = new THREE.Group();
-        lidGroup.name = 'burial_sample_sarcophagus_lid_group';
-        lidGroup.position.set(baseX, 0, 0);
-        lidGroup.userData = { standin: false, isStandIn: false, areaId: '8', unit: 'burial', sample: true };
-        for (const part of lidParts) {
-          part.position.x -= baseX;
-          lidGroup.add(part);
-        }
-        sample.group.add(lidGroup);
-        this.refs.sarcophagusLid = lidGroup;
-      }
-    }
-  }
-
   private buildAllAreas(): void {
-    for (const area of LAYOUT_AREAS) {
-      if (area.id === '7') {
-        const gallery = buildGalleryLookSample({ seed: this.seed });
-        this.galleryLookSample = gallery;
-        this.disposables.push(gallery);
+    const areaById = new Map<string, LayoutArea>(LAYOUT_AREAS.map((a) => [a.id, a]));
 
-        // Replace gallery's simplified scorpion placeholder with the upgraded articulated ScorpionRig.
-        gallery.group.remove(gallery.scorpionMesh);
-        const galleryOnlyMeshes = gallery.meshes.filter((m) => m !== gallery.scorpionMesh);
-        for (const m of galleryOnlyMeshes) {
-          m.userData = { ...m.userData, standin: false, isStandIn: false };
+    // Area 1: Camp
+    {
+      const area = areaById.get('1')!;
+      const camp = buildCampUnit({ seed: this.seed });
+      (this as { campUnit: CampUnitResult }).campUnit = camp;
+      this.disposables.push(camp);
+
+      const meshes = markBuiltTree(camp.group, { areaId: area.id, unit: area.unit });
+      const lights = collectLights(camp.group);
+      for (const l of lights) {
+        if (l instanceof THREE.HemisphereLight) {
+          this.hemiLight = l;
+          this.hemiBaseIntensity = l.intensity;
+        } else if (l instanceof THREE.DirectionalLight) {
+          this.sunLight = l;
+          this.sunBaseIntensity = l.intensity;
         }
-
-        const scorpionMeshes = markBuiltTree(this.scorpionRig.root, { areaId: area.id });
-        gallery.group.add(this.scorpionRig.root);
-        this.refs.scorpionMesh = this.scorpionRig.bodyGroup;
-
-        this.root.add(gallery.group);
-        this.areas.set(area.id, {
-          areaId: area.id,
-          unit: area.unit,
-          name: area.name,
-          group: gallery.group,
-          meshes: [...galleryOnlyMeshes, ...scorpionMeshes],
-          lights: [...gallery.lights],
-          bounds: area.bounds,
-        });
-        continue;
       }
 
-      const group = new THREE.Group();
-      group.name = `area_${area.id}_${area.unit}`;
-      const meshes: THREE.Mesh[] = [];
-
-      const sample = this.getSightlineSampleForArea(area.id);
-      const replacedSet = new Set<string>(sample ? sample.replacedSolidNames : []);
-
-      if (sample) {
-        markBuiltTree(sample.group);
-        this.bindSightlineSampleMechanisms(area, sample);
-        group.add(sample.group);
-        meshes.push(...sample.meshes);
-      }
-
-      area.solids.forEach((solid, idx) => {
-        if (replacedSet.has(solid.name)) return;
-        const mesh = this.makeSolidMesh(area, solid, idx);
-        group.add(mesh);
-        meshes.push(mesh);
-      });
-
-      this.root.add(group);
+      this.root.add(camp.group);
       this.areas.set(area.id, {
         areaId: area.id,
         unit: area.unit,
         name: area.name,
-        group,
+        group: camp.group,
         meshes,
-        lights: [],
+        lights,
         bounds: area.bounds,
-        ...(sample ? { sampleGroup: sample.group, replacedSolidNames: [...sample.replacedSolidNames] } : {}),
+      });
+    }
+
+    // Area 2: Tomb Front & Slot Canyon
+    {
+      const area = areaById.get('2')!;
+      const front = buildFrontUnit({ seed: this.seed });
+      (this as { frontUnit: FrontUnitResult }).frontUnit = front;
+      this.disposables.push(front);
+
+      const meshes = markBuiltTree(front.group, { areaId: area.id, unit: area.unit });
+      const lights = collectLights(front.group);
+      this.refs.tombDoorSlab = front.entrySlab;
+      this.refs.tombDoorBaseY = front.entrySlab.position.y;
+
+      this.root.add(front.group);
+      this.areas.set(area.id, {
+        areaId: area.id,
+        unit: area.unit,
+        name: area.name,
+        group: front.group,
+        meshes,
+        lights,
+        bounds: area.bounds,
+      });
+    }
+
+    // Area 3: Entry Ramp
+    {
+      const area = areaById.get('3')!;
+      const ramp = buildRampUnit({ seed: this.seed });
+      (this as { rampUnit: RampUnitResult }).rampUnit = ramp;
+      this.disposables.push(ramp);
+
+      const meshes = markBuiltTree(ramp.group, { areaId: area.id, unit: area.unit });
+      this.root.add(ramp.group);
+      this.areas.set(area.id, {
+        areaId: area.id,
+        unit: area.unit,
+        name: area.name,
+        group: ramp.group,
+        meshes,
+        lights: [...ramp.lights],
+        bounds: area.bounds,
+      });
+    }
+
+    // Area 4: Hall of Pillars
+    {
+      const area = areaById.get('4')!;
+      const pillars = buildPillarsUnit({ seed: this.seed });
+      (this as { pillarsUnit: PillarsUnitResult }).pillarsUnit = pillars;
+      this.disposables.push(pillars);
+
+      const meshes = markBuiltTree(pillars.group, { areaId: area.id, unit: area.unit });
+      // Bind door leaf pivots & mirror pivots for direct inspection / test compatibility
+      pillars.group.traverse((obj) => {
+        if (obj.name === 'pillars_far_door_left_pivot') {
+          this.refs.pillarsFarDoorLeft = obj;
+          this.refs.pillarsFarDoorBaseX[0] = obj.position.x;
+        } else if (obj.name === 'pillars_far_door_right_pivot') {
+          this.refs.pillarsFarDoorRight = obj;
+          this.refs.pillarsFarDoorBaseX[1] = obj.position.x;
+        } else if (obj.name.startsWith('pillars_mirror_pivot_')) {
+          this.refs.mirrors.push(obj);
+        }
+      });
+
+      this.root.add(pillars.group);
+      this.areas.set(area.id, {
+        areaId: area.id,
+        unit: area.unit,
+        name: area.name,
+        group: pillars.group,
+        meshes,
+        lights: [...pillars.lights],
+        bounds: area.bounds,
+      });
+    }
+
+    // Area 4a: Treasury
+    {
+      const area = areaById.get('4a')!;
+      const treasury = buildTreasuryUnit({ seed: this.seed });
+      (this as { treasuryUnit: TreasuryUnitResult }).treasuryUnit = treasury;
+      this.disposables.push(treasury);
+
+      const meshes = markBuiltTree(treasury.group, { areaId: area.id, unit: area.unit });
+      this.root.add(treasury.group);
+      this.areas.set(area.id, {
+        areaId: area.id,
+        unit: area.unit,
+        name: area.name,
+        group: treasury.group,
+        meshes,
+        lights: [...treasury.lights],
+        bounds: area.bounds,
+      });
+    }
+
+    // Area 5: Blade Bridge
+    {
+      const area = areaById.get('5')!;
+      const bridge = buildBridgeUnit({ seed: this.seed });
+      (this as { bridgeUnit: BridgeUnitResult }).bridgeUnit = bridge;
+      this.disposables.push(bridge);
+
+      const meshes = markBuiltTree(bridge.group, { areaId: area.id, unit: area.unit });
+      this.refs.bridgePlatform = bridge.breakableDeck.group;
+      this.refs.bridgeBasePos.copy(bridge.breakableDeck.group.position);
+      this.refs.blades = bridge.blades.map((b) => b.pivotGroup);
+      this.refs.bladeBaseY = bridge.blades.map((b) => b.pivotGroup.position.y);
+
+      this.root.add(bridge.group);
+      this.areas.set(area.id, {
+        areaId: area.id,
+        unit: area.unit,
+        name: area.name,
+        group: bridge.group,
+        meshes,
+        lights: [...bridge.lights],
+        bounds: area.bounds,
+      });
+    }
+
+    // Area 6: Key Room
+    {
+      const area = areaById.get('6')!;
+      const keyroom = buildKeyroomUnit({ seed: this.seed });
+      (this as { keyroomUnit: KeyroomUnitResult }).keyroomUnit = keyroom;
+      this.disposables.push(keyroom);
+
+      const meshes = markBuiltTree(keyroom.group, { areaId: area.id, unit: area.unit });
+      this.refs.keyRoomCeilingSlab = keyroom.spikedCeiling;
+      this.refs.keyRoomSpikes = keyroom.spikedCeiling;
+      this.refs.keyRoomBaseY.ceiling = KEYROOM_SPIKED_CEILING.restUndersideY;
+      this.refs.keyRoomBaseY.spikes = KEYROOM_SPIKED_CEILING.restUndersideY;
+
+      this.root.add(keyroom.group);
+      this.areas.set(area.id, {
+        areaId: area.id,
+        unit: area.unit,
+        name: area.name,
+        group: keyroom.group,
+        meshes,
+        lights: [...keyroom.lights],
+        bounds: area.bounds,
+      });
+    }
+
+    // Area 7: Gallery of Kings + Articulated Giant Scorpion
+    {
+      const area = areaById.get('7')!;
+      const gallery = buildGalleryLookSample({ seed: this.seed });
+      (this as { galleryUnit: GalleryBuildResult }).galleryUnit = gallery;
+      this.disposables.push(gallery);
+
+      // Replace gallery's simplified scorpion placeholder with the upgraded articulated ScorpionRig.
+      gallery.group.remove(gallery.scorpionMesh);
+      const galleryOnlyMeshes = gallery.meshes.filter((m) => m !== gallery.scorpionMesh);
+      for (const m of galleryOnlyMeshes) {
+        m.userData = { ...m.userData, standin: false, isStandIn: false };
+      }
+
+      const scorpionMeshes = markBuiltTree(this.scorpionRig.root, { areaId: area.id });
+      gallery.group.add(this.scorpionRig.root);
+      this.refs.scorpionMesh = this.scorpionRig.bodyGroup;
+
+      this.root.add(gallery.group);
+      this.areas.set(area.id, {
+        areaId: area.id,
+        unit: area.unit,
+        name: area.name,
+        group: gallery.group,
+        meshes: [...galleryOnlyMeshes, ...scorpionMeshes],
+        lights: [...gallery.lights],
+        bounds: area.bounds,
+      });
+    }
+
+    // Area 8: Burial Chamber
+    {
+      const area = areaById.get('8')!;
+      const burial = buildBurialUnit({ seed: this.seed });
+      (this as { burialUnit: BurialUnitResult }).burialUnit = burial;
+      this.disposables.push(burial);
+
+      const meshes = markBuiltTree(burial.group, { areaId: area.id, unit: area.unit });
+      this.refs.sarcophagusLid = burial.sarcophagusLid;
+      this.refs.sarcophagusLidBaseX = BURIAL_SARCOPHAGUS.lidRestCentre[0];
+      this.refs.burialMaskMesh = burial.maskGroup;
+
+      this.root.add(burial.group);
+      this.areas.set(area.id, {
+        areaId: area.id,
+        unit: area.unit,
+        name: area.name,
+        group: burial.group,
+        meshes,
+        lights: [...burial.lights],
+        bounds: area.bounds,
+      });
+    }
+
+    // Area 9: Escape Sequence Overlay (inactive until mask is lifted)
+    {
+      const area = areaById.get('9')!;
+      const escape = buildEscapeUnit({
+        seed: this.seed,
+        initialActive: false,
+        initialProgress: 0,
+      });
+      (this as { escapeUnit: EscapeUnitResult }).escapeUnit = escape;
+      this.disposables.push(escape);
+
+      const meshes = markBuiltTree(escape.group, { areaId: area.id, unit: area.unit });
+      this.refs.escapeOnlyMeshes = [...meshes];
+      this.refs.risingSandPlanes.set('burial', escape.sandFloodInteriorMesh);
+      this.refs.risingSandPlanes.set('gallery', escape.sandFloodInteriorMesh);
+      this.refs.risingSandPlanes.set('keyroom', escape.sandFloodInteriorMesh);
+      this.refs.risingSandPlanes.set('bridge', escape.sandFloodInteriorMesh);
+      this.refs.risingSandPlanes.set('pillars', escape.sandFloodInteriorMesh);
+      this.refs.risingSandPlanes.set('ramp', escape.sandFloodRampMesh);
+
+      this.root.add(escape.group);
+      this.areas.set(area.id, {
+        areaId: area.id,
+        unit: area.unit,
+        name: area.name,
+        group: escape.group,
+        meshes,
+        lights: [...escape.lights],
+        bounds: area.bounds,
       });
     }
   }
@@ -564,7 +589,9 @@ export class BlockoutScene {
     const handsPair = buildExplorerHandsPair(sharedOpts);
 
     (this as { torchAsset: TorchAsset }).torchAsset = torch;
+    (this as { carriedLight: THREE.PointLight }).carriedLight = torch.light;
     (this as { handsPair: ExplorerHandsPair }).handsPair = handsPair;
+    (this as { handsRig: ExplorerHandsPair }).handsRig = handsPair;
 
     this.disposables.push(torch, prybar, disc, brush, key, mask, handsPair);
 
@@ -596,6 +623,26 @@ export class BlockoutScene {
     this.handsGroup.add(handsPair.root);
   }
 
+  private buildColliderHelpers(): void {
+    const wallMat = new THREE.MeshBasicMaterial({ color: 0x00cc88, wireframe: true });
+    this.disposables.push(wallMat);
+    for (const c of this.colliders) {
+      if (c.category !== 'wall' && c.category !== 'obstacle') continue;
+      const geom = new THREE.BoxGeometry(c.size[0], c.size[1], c.size[2]);
+      this.disposables.push(geom);
+      const mesh = new THREE.Mesh(geom, wallMat);
+      mesh.position.set(c.centre[0], c.centre[1], c.centre[2]);
+      mesh.rotation.y = c.turnYRad;
+      mesh.name = `col_${c.id}`;
+      mesh.userData = {
+        colliderHelper: true,
+        standin: false,
+        isStandIn: false,
+      };
+      this.colliderHelpersGroup.add(mesh);
+    }
+  }
+
   private computeStats(): void {
     let meshes = 0;
     let triangles = 0;
@@ -606,6 +653,7 @@ export class BlockoutScene {
     };
 
     this.root.traverse((obj) => {
+      if (obj === this.colliderHelpersGroup || obj.userData?.colliderHelper === true) return;
       if (obj instanceof THREE.Mesh) {
         meshes += 1;
         const g = obj.geometry;
@@ -645,17 +693,18 @@ export class BlockoutScene {
   }
 
   /**
-   * Returns a deterministic summary of Phase 3 built units (`gallery`, `scorpion`, `hands`)
-   * and the four Review stop 1 sightline samples (`burial`, `keyroom`, `bridge`, `pillars`)
-   * for verification by `tools/gates/phase-3.mjs` and unit tests.
+   * Returns a deterministic summary of all 12 built units (`camp`, `front`, `ramp`, `pillars`,
+   * `treasury`, `bridge`, `keyroom`, `gallery`, `burial`, `escape`, `scorpion`, `hands`)
+   * verifying zero stand-in meshes remain anywhere in the scene.
    */
-  getPhase3Summary(): Phase3SceneSummary {
-    const tallyUnit = (unit: string): Phase3UnitStandInSummary => {
+  getPhase4Summary(): Phase4SceneSummary {
+    const tallyUnit = (unit: AllUnitId): UnitStandInSummary => {
       let totalMeshes = 0;
       let builtMeshes = 0;
       let standInMeshes = 0;
       this.root.traverse((obj) => {
         if (!(obj instanceof THREE.Mesh)) return;
+        if (obj.userData?.colliderHelper === true) return;
         if (obj.userData?.unit !== unit) return;
         totalMeshes += 1;
         if (obj.userData?.standin === true || obj.userData?.isStandIn === true) {
@@ -667,176 +716,65 @@ export class BlockoutScene {
       return { unit, totalMeshes, builtMeshes, standInMeshes };
     };
 
-    const gallery = tallyUnit('gallery');
-    const scorpion = tallyUnit('scorpion');
-    const hands = tallyUnit('hands');
+    const units = {} as Record<AllUnitId, UnitStandInSummary>;
+    let totalMeshes = 0;
+    let totalStandInMeshes = 0;
+    let allUnitsZeroStandIns = true;
 
-    const summarizeSample = (unit: SightlineSampleUnit): Phase3SightlineSummary => {
-      const sample = this.sightlineSamples[unit];
-      const area = this.areas.get(sample.areaId);
-      let fallbackStandInMeshes = 0;
-      if (area) {
-        for (const m of area.meshes) {
-          if (m.userData?.standin === true || m.userData?.isStandIn === true) {
-            fallbackStandInMeshes += 1;
-          }
-        }
+    for (const unit of ALL_UNIT_IDS) {
+      const s = tallyUnit(unit);
+      units[unit] = s;
+      totalMeshes += s.totalMeshes;
+      totalStandInMeshes += s.standInMeshes;
+      if (s.builtMeshes === 0 || s.standInMeshes > 0) {
+        allUnitsZeroStandIns = false;
       }
-      return {
-        areaId: sample.areaId,
-        unit,
-        sampleMeshes: sample.meshes.length,
-        replacedSolids: sample.replacedSolidNames.length,
-        fallbackStandInMeshes,
-        triangles: sample.triangles,
-        drawCalls: sample.drawCalls,
-      };
-    };
-
-    const sightlineSamples: Record<SightlineSampleUnit, Phase3SightlineSummary> = {
-      burial: summarizeSample('burial'),
-      keyroom: summarizeSample('keyroom'),
-      bridge: summarizeSample('bridge'),
-      pillars: summarizeSample('pillars'),
-    };
-
-    const allCoreUnitsZeroStandIns =
-      gallery.builtMeshes > 0 &&
-      gallery.standInMeshes === 0 &&
-      scorpion.builtMeshes > 0 &&
-      scorpion.standInMeshes === 0 &&
-      hands.builtMeshes > 0 &&
-      hands.standInMeshes === 0;
+    }
 
     return {
       seed: this.seed,
-      gallery,
-      scorpion,
-      hands,
-      sightlineSamples,
-      allCoreUnitsZeroStandIns,
+      units,
+      totalMeshes,
+      totalStandInMeshes,
+      allUnitsZeroStandIns,
     };
-  }
-
-  private buildRisingSandStandIns(): void {
-    const sandMat = new THREE.MeshStandardMaterial({
-      color: 0xa08e72,
-      roughness: 0.95,
-      metalness: 0.0,
-    });
-    this.disposables.push(sandMat);
-
-    const roomAreas: Array<{ room: Exclude<EscapeRoomId, 'outside'>; areaId: string }> = [
-      { room: 'burial', areaId: '8' },
-      { room: 'gallery', areaId: '7' },
-      { room: 'keyroom', areaId: '6' },
-      { room: 'bridge', areaId: '5' },
-      { room: 'pillars', areaId: '4' },
-      { room: 'ramp', areaId: '3' },
-    ];
-    for (const { room, areaId } of roomAreas) {
-      const area = this.areas.get(areaId);
-      if (!area) continue;
-      const w = Math.max(1, area.bounds.max[0] - area.bounds.min[0]);
-      const d = Math.max(1, area.bounds.max[2] - area.bounds.min[2]);
-      const cx = (area.bounds.min[0] + area.bounds.max[0]) / 2;
-      const cz = (area.bounds.min[2] + area.bounds.max[2]) / 2;
-      const geom = new THREE.BoxGeometry(w, 0.12, d);
-      this.disposables.push(geom);
-      const mesh = new THREE.Mesh(geom, sandMat);
-      mesh.name = `escape_sand_${room}`;
-      mesh.position.set(cx, area.bounds.min[1] - 0.5, cz);
-      mesh.visible = false;
-      mesh.userData = {
-        standin: true,
-        isStandIn: true,
-        areaId: '9',
-        unit: 'escape',
-        escapeSandRoom: room,
-      };
-      this.root.add(mesh);
-      this.refs.risingSandPlanes.set(room, mesh);
-    }
-  }
-
-  private buildColliderHelpers(): void {
-    const wallMat = new THREE.MeshBasicMaterial({ color: 0x00cc88, wireframe: true });
-    this.disposables.push(wallMat);
-    for (const c of this.colliders) {
-      if (c.category !== 'wall' && c.category !== 'obstacle') continue;
-      const geom = new THREE.BoxGeometry(c.size[0], c.size[1], c.size[2]);
-      this.disposables.push(geom);
-      const mesh = new THREE.Mesh(geom, wallMat);
-      mesh.position.set(c.centre[0], c.centre[1], c.centre[2]);
-      mesh.rotation.y = c.turnYRad;
-      mesh.name = `col_${c.id}`;
-      this.colliderHelpersGroup.add(mesh);
-    }
-  }
-
-  /** Basic readable lighting for every area (1..9 including 4a) so no room is pitch black on blockout. */
-  private buildBasicLighting(): void {
-    const hemi = new THREE.HemisphereLight(0xe8e0d5, 0x3b3630, 0.65);
-    hemi.name = 'blockout_hemi';
-    this.hemiLight = hemi;
-    this.root.add(hemi);
-
-    const sun = new THREE.DirectionalLight(0xfff1dc, 1.15);
-    sun.name = 'blockout_sun';
-    sun.position.set(28, 32, 48);
-    this.sunLight = sun;
-    this.root.add(sun);
-
-    for (const area of LAYOUT_AREAS) {
-      const ab = this.areas.get(area.id);
-      if (!ab) continue;
-      if (area.id === '9' || area.id === '7') continue;
-      const cx = (area.bounds.min[0] + area.bounds.max[0]) / 2;
-      const cy = Math.min(area.bounds.max[1] - 0.6, area.floor_level + 2.8);
-      const cz = (area.bounds.min[2] + area.bounds.max[2]) / 2;
-      const range = Math.max(
-        14,
-        Math.hypot(
-          area.bounds.max[0] - area.bounds.min[0],
-          area.bounds.max[2] - area.bounds.min[2],
-        ) * 0.9,
-      );
-      const light = new THREE.PointLight(0xffebd2, 1.2, range, 1.2);
-      light.name = `blockout_light_${area.unit}`;
-      light.position.set(cx, cy, cz);
-      ab.group.add(light);
-      ab.lights.push(light);
-    }
   }
 
   setShowColliders(visible: boolean): void {
     this.colliderHelpersGroup.visible = visible;
   }
 
-  /** Switch lighting for the Phase 2 step 4 message reading test (bright sunlit camp vs dark unlit tomb entry). */
+  /** Switch lighting for the message reading test (bright sunlit camp vs dark unlit tomb entry). */
   setReadingTestLighting(mode: 'default' | 'bright' | 'dark'): void {
     if (mode === 'bright') {
-      if (this.hemiLight) this.hemiLight.intensity = 1.05;
-      if (this.sunLight) this.sunLight.intensity = 1.65;
-      for (const ab of this.areas.values()) {
-        if (ab.areaId === '7') continue;
-        for (const l of ab.lights) l.intensity = ab.areaId === '1' ? 1.5 : 1.0;
-      }
+      if (this.hemiLight) this.hemiLight.intensity = this.hemiBaseIntensity * 1.4;
+      if (this.sunLight) this.sunLight.intensity = this.sunBaseIntensity * 1.35;
+      this.rampUnit.setDaylightStrength(1.0);
     } else if (mode === 'dark') {
       if (this.hemiLight) this.hemiLight.intensity = 0.06;
       if (this.sunLight) this.sunLight.intensity = 0.04;
-      for (const ab of this.areas.values()) {
-        if (ab.areaId === '7') continue;
-        for (const l of ab.lights) l.intensity = ab.areaId === '2' || ab.areaId === '3' ? 0.0 : 0.2;
-      }
+      this.rampUnit.setDaylightStrength(0.0);
     } else {
-      if (this.hemiLight) this.hemiLight.intensity = 0.65;
-      if (this.sunLight) this.sunLight.intensity = 1.15;
-      for (const ab of this.areas.values()) {
-        if (ab.areaId === '7') continue;
-        for (const l of ab.lights) l.intensity = 1.2;
-      }
+      if (this.hemiLight) this.hemiLight.intensity = this.hemiBaseIntensity;
+      if (this.sunLight) this.sunLight.intensity = this.sunBaseIntensity;
+      this.rampUnit.setDaylightStrength(1.0);
     }
+  }
+
+  /** Advance deterministic time-based animation on all 10 world units and carried torch. */
+  step(tick: number, dt = 1 / 60): void {
+    const t = Number.isFinite(tick) && Number.isFinite(dt) ? tick * dt : 0;
+    this.simTimeS = t;
+    this.campUnit.update(t);
+    this.frontUnit.update(t);
+    this.rampUnit.update(t);
+    this.pillarsUnit.update(t);
+    this.treasuryUnit.update(t);
+    this.bridgeUnit.update(t);
+    this.keyroomUnit.update(t);
+    this.burialUnit.update(t);
+    this.escapeUnit.update(t);
+    this.torchAsset.update(t, this.lastTorchLit);
   }
 
   /** Sync visible built tool models from ToolSystemState. */
@@ -853,78 +791,83 @@ export class BlockoutScene {
         state.location === 'door_seal_holder' ||
         state.location === 'door_slab_embedded';
     }
-    this.torchAsset.update(0, tools.inventory.torch.lit);
+    this.lastTorchLit = tools.inventory.torch.lit;
+    this.torchAsset.update(this.simTimeS, this.lastTorchLit);
+  }
+
+  /** Convenience helper to sync mechanisms, tools, and time-stepped unit animations from a FullWalkState. */
+  syncFromWalkState(
+    state: FullWalkState,
+    messages?: readonly WorldMessagePlacement[],
+  ): void {
+    this.simTimeS = state.elapsedSeconds;
+    const msgs = messages ?? [...state.tools.activeMessages, ...state.tools.doorSealMessages];
+    this.syncFromMechanisms(state.mechanisms, msgs);
+    this.syncTools(state.tools);
+    this.step(state.tick, 1 / (state.tickHz || 60));
   }
 
   /** Sync every mechanism mesh, collider, and floating world-space message from deterministic simulation state. */
   syncFromMechanisms(m: MechanismState, messages: readonly WorldMessagePlacement[] = []): void {
-    // Area 2: tomb door slab grinds 3.2 m down into floor
+    // Area 2 (front): tomb door slab (and parented sealSocket) grinds 3.2 m down into floor
     if (this.refs.tombDoorSlab) {
       this.refs.tombDoorSlab.position.y = this.refs.tombDoorBaseY - m.tombDoorOpenProgress * 3.2;
     }
 
-    // Area 4: far door leaves slide apart 1.4 m each
-    if (this.refs.pillarsFarDoorLeft && this.refs.pillarsFarDoorRight) {
-      this.refs.pillarsFarDoorLeft.position.x =
-        this.refs.pillarsFarDoorBaseX[0] - m.pillarsFarDoorOpenProgress * 1.4;
-      this.refs.pillarsFarDoorRight.position.x =
-        this.refs.pillarsFarDoorBaseX[1] + m.pillarsFarDoorOpenProgress * 1.4;
-    }
+    // Area 3 (ramp): brazier + wall torches, trap stone, and doorway daylight
+    this.rampUnit.setFiresLit(
+      [
+        m.rampBrazierLit,
+        m.rampWallTorchesLit[0],
+        m.rampWallTorchesLit[1],
+        m.rampWallTorchesLit[2],
+      ],
+      this.simTimeS,
+    );
+    this.rampUnit.setTrapPressed(m.dartStonePressed ? 1 : 0);
+    this.rampUnit.setDaylightStrength(m.tombDoorOpenProgress > 0.05 ? 1.0 : 0.2);
 
-    // Area 4: four mirrors rotate when aligned
-    this.refs.mirrors.forEach((mirror, i) => {
-      mirror.rotation.y = m.mirrorsAligned[i] ? Math.PI * 0.25 : 0;
-    });
+    // Area 4 (pillars): oil troughs, reflected sun beam, far door leaves, mirrors, and escape night
+    this.pillarsUnit.setTroughsLit(m.pillarsOilLit);
+    this.pillarsUnit.setBeamActive(m.sunBeamHitsSeal);
+    this.pillarsUnit.setFarDoorOpen(m.pillarsFarDoorOpenProgress);
+    for (let i = 0; i < 4; i++) {
+      this.pillarsUnit.setMirrorAngle(i, m.mirrorsAligned[i] ? Math.PI * 0.25 : 0);
+    }
+    this.pillarsUnit.setEscapeNight(m.escapeActive);
 
-    // Area 5: bridge swings up from stowed position into place at y = -3.7, z = -59.75
-    if (this.refs.bridgePlatform) {
-      const t = m.bridgeSwingProgress;
-      this.refs.bridgePlatform.position.set(
-        this.refs.bridgeBasePos.x,
-        THREE.MathUtils.lerp(this.refs.bridgeBasePos.y, -3.7, t),
-        THREE.MathUtils.lerp(this.refs.bridgeBasePos.z, -59.75, t),
-      );
-      this.refs.bridgePlatform.visible = !m.escapeActive || m.escapeBridgeSegmentsBroken < 5;
-    }
+    // Area 4a (treasury): hero chest lid & brushed relief wall
+    this.treasuryUnit.setChestOpen(m.treasuryChestOpened ? 1 : 0);
+    this.treasuryUnit.setWallBrushed(m.treasuryWallBrushed);
 
-    // Area 5: four swinging blades (pendulums; drop into shaft during escape)
-    this.refs.blades.forEach((blade, i) => {
-      if (m.bladeFallen[i]) {
-        blade.position.y = -14.0;
-      } else {
-        const angle = m.bladeAnglesRad[i] ?? 0;
-        blade.position.x = Math.sin(angle) * 2.2;
-        blade.position.y = (this.refs.bladeBaseY[i] ?? -2.95) + (1 - Math.cos(angle)) * 1.2;
-        blade.position.z = BLADE_Z_POSITIONS[i] ?? blade.position.z;
-        blade.rotation.z = angle;
-      }
-    });
+    // Area 5 (bridge): breakable deck deployment & escape collapse, pendulum blades, and fires
+    this.bridgeUnit.breakableDeck.setDeployed(m.bridgeSwingProgress);
+    const plankCount = this.bridgeUnit.breakableDeck.planks.length;
+    for (let i = 0; i < plankCount; i++) {
+      const broken = m.escapeActive && i < m.escapeBridgeSegmentsBroken;
+      this.bridgeUnit.breakableDeck.breakPlank(i, broken ? 1 : 0);
+    }
+    for (let i = 0; i < this.bridgeUnit.blades.length; i++) {
+      this.bridgeUnit.blades[i].setDropped(m.bladeFallen[i] ? 1 : 0);
+    }
+    const basinLit = m.bridgeOilBasinLit;
+    const farLit = m.bridgeFarBowlsLit;
+    this.bridgeUnit.setFiresLit(
+      [basinLit, basinLit || farLit, farLit, farLit, basinLit, basinLit, farLit, farLit],
+      this.simTimeS,
+    );
 
-    // Area 6: key room doors, spiked ceiling, and key
-    if (this.refs.keyRoomEntrySlab) {
-      this.refs.keyRoomEntrySlab.position.y =
-        this.refs.keyRoomBaseY.entry - m.keyRoomDoorDropProgress * 2.2;
-    }
-    if (this.refs.keyRoomFarSlab) {
-      this.refs.keyRoomFarSlab.position.y =
-        this.refs.keyRoomBaseY.far - m.keyRoomDoorDropProgress * 2.0;
-    }
-    if (this.refs.keyRoomCeilingSlab) {
-      this.refs.keyRoomCeilingSlab.position.y =
-        this.refs.keyRoomBaseY.ceiling - m.keyRoomCeilingDropM;
-    }
-    if (this.refs.keyRoomSpikes) {
-      this.refs.keyRoomSpikes.position.y =
-        this.refs.keyRoomBaseY.spikes - m.keyRoomCeilingDropM;
-    }
-    if (this.refs.keyRoomKey) {
-      this.refs.keyRoomKey.visible = !m.keyTaken;
-    }
+    // Area 6 (keyroom): spiked ceiling descent, slab doors, key pickup, and wall torches
+    this.keyroomUnit.setCeilingHeight(
+      KEYROOM_SPIKED_CEILING.restUndersideY - m.keyRoomCeilingDropM,
+    );
+    const keyDoorsShut = m.keyRoomDoorDropProgress > 0.35;
+    this.keyroomUnit.setDoorsShut(keyDoorsShut, keyDoorsShut);
+    this.keyroomUnit.setKeyTaken(m.keyTaken);
+    this.keyroomUnit.setTorchesLit(m.keyRoomWallTorchesLit[0] || m.keyRoomWallTorchesLit[1]);
 
-    // Area 7: gallery wall torches + upgraded scorpion position & defeated tilt
-    if (this.galleryLookSample) {
-      this.galleryLookSample.setLitTorches(m.galleryTorchesLit);
-    }
+    // Area 7 (gallery + scorpion): wall torches and articulated scorpion position & defeated tilt
+    this.galleryUnit.setLitTorches(m.galleryTorchesLit, this.simTimeS);
     if (this.refs.scorpionMesh) {
       this.refs.scorpionMesh.position.set(
         m.scorpionPosition[0],
@@ -934,26 +877,29 @@ export class BlockoutScene {
       this.refs.scorpionMesh.rotation.z = m.scorpionDefeated ? Math.PI : 0;
     }
 
-    // Area 8: sarcophagus lid slides half its width (0.75 m) & burial mask visibility
-    if (this.refs.sarcophagusLid) {
-      this.refs.sarcophagusLid.position.x =
-        this.refs.sarcophagusLidBaseX + m.sarcophagusLidOpenProgress * 0.75;
-    }
-    if (this.refs.burialMaskMesh) {
-      this.refs.burialMaskMesh.visible = !m.maskLifted;
-    }
+    // Area 8 (burial): sarcophagus lid slide, gold burial mask visibility, and oil troughs
+    this.burialUnit.setLidSlide(m.sarcophagusLidOpenProgress);
+    this.burialUnit.setMaskTaken(m.maskLifted);
+    this.burialUnit.setFiresLit(m.burialOilLit);
 
-    // Area 9: escape-only debris & rising sand planes
-    for (const em of this.refs.escapeOnlyMeshes) {
-      em.visible = m.escapeActive;
-    }
-    for (const [room, plane] of this.refs.risingSandPlanes.entries()) {
-      const level = m.escapeSandLevelM[room];
-      plane.visible = m.escapeActive && level > 0.01;
-      if (plane.visible) {
-        const floorY = room === 'burial' ? -3.5 : room === 'ramp' ? -3.5 : -3.5;
-        plane.position.y = floorY + level;
-      }
+    // Area 9 (escape): active flag and overall collapse/flood progression
+    this.escapeUnit.setActive(m.escapeActive);
+    if (m.escapeActive) {
+      const maxSand = Math.max(
+        m.escapeSandLevelM.burial,
+        m.escapeSandLevelM.gallery,
+        m.escapeSandLevelM.keyroom,
+        m.escapeSandLevelM.bridge,
+        m.escapeSandLevelM.pillars,
+        m.escapeSandLevelM.ramp,
+      );
+      const escapeProgress = Math.min(
+        1,
+        Math.max(m.escapeTombFrontCollapseProgress, maxSand / 1.65),
+      );
+      this.escapeUnit.setEscapeProgress(escapeProgress);
+    } else {
+      this.escapeUnit.setEscapeProgress(0);
     }
 
     // Sync collider active flags for opened doors and escape debris
@@ -964,7 +910,10 @@ export class BlockoutScene {
         c.active = m.tombDoorOpenProgress < 0.85;
       } else if (c.areaId === '4' && /^Far door leaf/i.test(c.name)) {
         c.active = m.pillarsFarDoorOpenProgress < 0.85;
-      } else if (c.areaId === '6' && (/^Entry door slab/i.test(c.name) || /^Far door slab/i.test(c.name))) {
+      } else if (
+        c.areaId === '6' &&
+        (/^Entry door slab/i.test(c.name) || /^Far door slab/i.test(c.name))
+      ) {
         c.active = m.keyRoomDoorDropProgress > 0.35;
       }
     }
@@ -1006,6 +955,5 @@ export class BlockoutScene {
     this.messageSprites.clear();
     for (const d of this.disposables) d.dispose();
     this.disposables = [];
-    this.materials.clear();
   }
 }

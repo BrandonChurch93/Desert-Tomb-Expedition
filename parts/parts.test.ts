@@ -19,10 +19,10 @@ describe('Phase 2 step 8 — parts/PARTS.json and parts/judged-views.json', () =
     }
   });
 
-  it('marks every part as stand-in with required schema fields and unique ids', () => {
+  it('marks every part as built with required schema fields, file hashes, and unique ids', () => {
     const seenIds = new Set<string>();
     const validStates = new Set(partsDoc.states);
-    expect(validStates.has('stand-in')).toBe(true);
+    expect(validStates.has('built')).toBe(true);
 
     for (const unit of unitKeys) {
       for (const p of partsDoc.units[unit].parts) {
@@ -34,12 +34,13 @@ describe('Phase 2 step 8 — parts/PARTS.json and parts/judged-views.json', () =
 
         expect(typeof p.name).toBe('string');
         expect(p.name.length).toBeGreaterThan(0);
-        expect(p.state).toBe('stand-in');
+        expect(p.state).toBe('built');
         expect(typeof p.method).toBe('string');
         expect(p.method.length).toBeGreaterThan(0);
         expect(typeof p.notes).toBe('string');
         expect(p.notes.length).toBeGreaterThan(0);
         expect(Array.isArray(p.files)).toBe(true);
+        expect(p.files.length).toBeGreaterThan(0);
         expect(typeof p.standInSha256).toBe('object');
         if (p.usedBy !== undefined) {
           expect(Array.isArray(p.usedBy)).toBe(true);
