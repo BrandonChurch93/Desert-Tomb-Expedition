@@ -1,0 +1,275 @@
+// Phase 4 builder for Area 8 (The burial chamber & sarcophagus).
+// Deterministic seeded PRNG, procedural Three.js geometry + PBR textures, zero external URLs, zero bpy, zero stand-ins.
+
+import * as THREE from 'three';
+import { hashString, SeededRandom, smoothNoise } from '../../core/random';
+import { buildBurialGeometry, countGeometryTriangles, makeTransform } from './geometry';
+import { createBurialMaterials } from './materials';
+import {
+  BURIAL_AREA_ID,
+  BURIAL_BOUNDS,
+  BURIAL_BUDGET,
+  BURIAL_DAIS,
+  BURIAL_DEFAULT_SEED,
+  BURIAL_DOORWAY,
+  BURIAL_FIRE_LIGHTS,
+  BURIAL_FLICKER,
+  BURIAL_MASK,
+  BURIAL_SARCOPHAGUS,
+  BURIAL_UNIT,
+  type BurialTier,
+} from './spec';
+import { createBurialTextureAtlas } from './textures';
+
+const FLICKER_STREAM = hashString('burial.fires.flicker');
+
+export interface BurialBuildOptions {
+  readonly seed?: number;
+  readonly tier?: BurialTier;
+  /** Whether the oil channel and short fire troughs start lit (defaults to true; set false for SP5 dark-start gameplay). */
+  readonly firesLit?: boolean;
+}
+
+export interface BurialBudgetStats {
+  readonly triangles: number;
+  readonly drawCalls: number;
+  readonly textureBytes: number;
+  readonly textureMb: number;
+  readonly lights: number;
+  readonly tier: BurialTier;
+}
+
+export interface BurialUnitResult {
+  readonly group: THREE.Group;
+  readonly sarcophagusLid: THREE.Group;
+  readonly maskGroup: THREE.Group;
+  readonly meshes: THREE.Mesh[];
+  readonly lights: THREE.PointLight[];
+  readonly setLidSlide: (frac: number) => void;
+  readonly setMaskTaken: (taken: boolean) => void;
+  readonly setFiresLit: (lit: boolean) => void;
+  readonly update: (t: number) => void;
+  readonly dispose: () => void;
+  readonly getBudgetStats: () => BurialBudgetStats;
+}
+
+/**
+ * Builds the complete Phase 4 Burial Chamber & Sarcophagus unit (Area 8).
+ * 100% deterministic from `seed` and `tier`; zero stand-ins; well within unit and rough-tier budgets.
+ */
+export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitResult {
+  const seed = options.seed ?? BURIAL_DEFAULT_SEED;
+  const tier: BurialTier = options.tier ?? 'rough';
+  const rng = new SeededRandom(seed);
+
+  const atlas = createBurialTextureAtlas(seed, tier);
+  const materials = createBurialMaterials(atlas);
+  const built = buildBurialGeometry(materials, rng, tier);
+
+  const group = new THREE.Group();
+  group.name = `area_${BURIAL_AREA_ID}_${BURIAL_UNIT}`;
+  group.userData = {
+    isStandIn: false,
+    standin: false,
+    unit: BURIAL_UNIT,
+    areaId: BURIAL_AREA_ID,
+  };
+
+  group.add(built.sarcophagusLid);
+  group.add(built.maskGroup);
+  for (const m of built.meshes) {
+    if (m.parent !== built.sarcophagusLid && m.parent !== built.maskGroup) {
+      group.add(m);
+    }
+  }
+
+  // Create the 4 flickering fire PointLights (back oil channel + two short front troughs)
+  const lights: THREE.PointLight[] = BURIAL_FIRE_LIGHTS.map((spec) => {
+    const light = new THREE.PointLight(spec.color, spec.baseIntensity, spec.distance, spec.decay);
+    light.name = spec.id;
+    light.position.set(spec.pos[0], spec.pos[1], spec.pos[2]);
+    light.userData = {
+      isStandIn: false,
+      standin: false,
+      unit: BURIAL_UNIT,
+      areaId: BURIAL_AREA_ID,
+      lightGroup: 'fires',
+    };
+    group.add(light);
+    return light;
+  });
+
+  let isFiresLit = options.firesLit ?? true;
+  let lastTime = 0;
+  const tmpMatrix = new THREE.Matrix4();
+
+  const applyFireState = (t: number): void => {
+    built.flameCoresMesh.visible = isFiresLit;
+    built.flameOuterMesh.visible = isFiresLit;
+    built.ceilingSmokeMesh.visible = isFiresLit;
+    built.dustMotesMesh.visible = isFiresLit;
+
+    for (let i = 0; i < lights.length; i++) {
+      const light = lights[i];
+      const spec = BURIAL_FIRE_LIGHTS[i];
+      light.visible = isFiresLit;
+      if (!isFiresLit) {
+        light.intensity = 0;
+        continue;
+      }
+      const n1 = smoothNoise(seed, FLICKER_STREAM, i * 2, t * BURIAL_FLICKER.primaryHz + spec.phaseOffset);
+      const n2 = smoothNoise(seed, FLICKER_STREAM, i * 2 + 1, t * BURIAL_FLICKER.secondaryHz + spec.phaseOffset);
+      const flicker = 1.0 + (n1 * 0.68 + n2 * 0.32) * BURIAL_FLICKER.amplitude;
+      light.intensity = spec.baseIntensity * Math.max(0.65, flicker);
+    }
+
+    if (!isFiresLit) return;
+
+    // Update animated flame tongues along the back channel and both short troughs
+    for (let i = 0; i < built.flameSeeds.length; i++) {
+      const f = built.flameSeeds[i];
+      const wave = Math.sin(t * f.speed + f.phase);
+      const wave2 = Math.cos(t * f.speed * 1.43 + f.phase * 1.7);
+      const hMul = 0.85 + wave * 0.22 + wave2 * 0.1;
+      const swayX = wave2 * 0.018;
+      const swayZ = wave * 0.014;
+      const tiltZ = wave2 * 0.12;
+
+      tmpMatrix.copy(
+        makeTransform(
+          f.baseX + swayX * 0.5,
+          f.baseY,
+          f.baseZ + swayZ * 0.5,
+          0,
+          f.phase,
+          tiltZ * 0.6,
+          f.scaleX * 0.72,
+          f.scaleY * hMul * 0.78,
+          f.scaleZ * 0.72,
+        ),
+      );
+      built.flameCoresMesh.setMatrixAt(i, tmpMatrix);
+
+      tmpMatrix.copy(
+        makeTransform(
+          f.baseX + swayX,
+          f.baseY,
+          f.baseZ + swayZ,
+          0,
+          f.phase * 1.3,
+          tiltZ,
+          f.scaleX * (1.0 + wave * 0.08),
+          f.scaleY * hMul,
+          f.scaleZ * (1.0 + wave2 * 0.08),
+        ),
+      );
+      built.flameOuterMesh.setMatrixAt(i, tmpMatrix);
+    }
+    built.flameCoresMesh.instanceMatrix.needsUpdate = true;
+    built.flameOuterMesh.instanceMatrix.needsUpdate = true;
+  };
+
+  const update = (t: number): void => {
+    lastTime = t;
+    applyFireState(t);
+
+    if (isFiresLit) {
+      for (let i = 0; i < built.dustMoteSeeds.length; i++) {
+        const m = built.dustMoteSeeds[i];
+        const dx = Math.sin(t * m.speed + m.phase) * 0.08;
+        const dy = Math.sin(t * m.speed * 0.65 + m.phase * 1.4) * 0.06;
+        const dz = Math.cos(t * m.speed * 0.8 + m.phase) * 0.08;
+        tmpMatrix.copy(
+          makeTransform(
+            m.baseX + dx,
+            m.baseY + dy,
+            m.baseZ + dz,
+            0,
+            t * 0.35 + m.phase,
+            0,
+            m.size,
+            m.size,
+            m.size,
+          ),
+        );
+        built.dustMotesMesh.setMatrixAt(i, tmpMatrix);
+      }
+      built.dustMotesMesh.instanceMatrix.needsUpdate = true;
+    }
+  };
+
+  /** Slides the heavy granite sarcophagus lid horizontally along +x (never falls). */
+  const setLidSlide = (frac: number): void => {
+    const clamped = Math.max(0, Math.min(1, frac));
+    built.sarcophagusLid.position.set(
+      BURIAL_SARCOPHAGUS.lidRestCentre[0] + clamped * BURIAL_SARCOPHAGUS.lidMaxSlideX,
+      BURIAL_SARCOPHAGUS.lidRestCentre[1],
+      BURIAL_SARCOPHAGUS.lidRestCentre[2],
+    );
+    built.sarcophagusLid.rotation.set(0, 0, 0);
+  };
+
+  /** Detaches/hides the resting hero gold burial mask when picked up by the walker. */
+  const setMaskTaken = (taken: boolean): void => {
+    built.maskGroup.visible = !taken;
+  };
+
+  const setFiresLit = (lit: boolean): void => {
+    isFiresLit = lit;
+    applyFireState(lastTime);
+  };
+
+  // Initialize deterministic rest state at t = 0
+  setLidSlide(0);
+  setMaskTaken(false);
+  update(0);
+
+  // Accurate triangle & draw call accounting across all meshes (including sarcophagusLid & maskGroup children)
+  let triangles = 0;
+  for (const m of built.meshes) {
+    const baseTris = countGeometryTriangles(m.geometry);
+    triangles += m instanceof THREE.InstancedMesh ? baseTris * m.count : baseTris;
+  }
+
+  const budgetStats: BurialBudgetStats = {
+    triangles,
+    drawCalls: built.meshes.length,
+    textureBytes: atlas.totalBytes,
+    textureMb: Number((atlas.totalBytes / (1024 * 1024)).toFixed(3)),
+    lights: lights.length,
+    tier,
+  };
+
+  const dispose = (): void => {
+    for (const d of built.disposables) d.dispose();
+    materials.dispose();
+    atlas.dispose();
+  };
+
+  return {
+    group,
+    sarcophagusLid: built.sarcophagusLid,
+    maskGroup: built.maskGroup,
+    meshes: built.meshes,
+    lights,
+    setLidSlide,
+    setMaskTaken,
+    setFiresLit,
+    update,
+    dispose,
+    getBudgetStats: () => ({ ...budgetStats }),
+  };
+}
+
+export {
+  BURIAL_AREA_ID,
+  BURIAL_BOUNDS,
+  BURIAL_BUDGET,
+  BURIAL_DAIS,
+  BURIAL_DEFAULT_SEED,
+  BURIAL_DOORWAY,
+  BURIAL_MASK,
+  BURIAL_SARCOPHAGUS,
+  BURIAL_UNIT,
+  type BurialTier,
+};
