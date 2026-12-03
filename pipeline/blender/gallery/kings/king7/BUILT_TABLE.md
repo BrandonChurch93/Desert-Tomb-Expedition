@@ -35,4 +35,4 @@ Made by `measure_built.py` from the build's triangles (35506). Fractions of H = 
 | feet block | 0.189 | 0.190 | +0.001 |
 | blade tips apart | 0.230 | 0.230 | -0.000 |
 
-Outline, both edges every 0.005 H (398 readings): mean gap 0.0031 H, 90 % under 0.0070 H, largest 0.0209 H (0.020 H at 0.750 H, sheet left; 0.021 H at 0.535 H, sheet right).
+Outline, both edges every 0.005 H (398 readings): mean gap 0.0031 H, 90 % under 0.0069 H, largest 0.0209 H (0.020 H at 0.750 H, sheet left; 0.021 H at 0.535 H, sheet right).
