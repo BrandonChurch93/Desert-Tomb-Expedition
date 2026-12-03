@@ -298,3 +298,16 @@ between the marks the gold keeps a roughness near 0.2 and metal 1.
 - Dents (`measure_dents.py`, `dents_table.md`): fine marks and dents on the bare gold of the first four shafts as
   contrasts in two bands, `LOOK` against the stills; the heights of the hammer marks, dents and dings are brought
   down by the measured ratios (0.63 and 0.60). The albedo is not changed by it.
+- MEASURED on this take (`regions_table.md`, `before_now_table.md`, `dents_table.md`, `sheet_table.md`): the soffits
+  among the fires stand at 0.79 of `LOOK`'s median (before 1.99), the aisle's floor at 0.87 before, 0.81 at and 0.67
+  between the fires (before 1.62, 1.28, 1.17: the floor is now under `LOOK`), the left wall's lower band at 1.49
+  (4.15), the right at 0.47 (0.94: under `LOOK`). Worse: the floor past the fires, 0.13 of `LOOK`'s median (0.23);
+  it is the light's reach, and the darker slabs take from it. Not moved: the patch at pillar left 2's top band (2.73
+  times `LOOK`'s share, before 3.03), the right wall beside torch 2 (1.73, before 1.88), the bell (0.10 of the
+  flame's height, `LOOK` 0.27). The dents' measure did not move with the heights (fine marks 0.300 against `LOOK`
+  0.114, before 0.297; dents 0.337 against 0.176, before 0.342): the shafts' contrast in those bands is not the
+  normal map's.
+- King 1 in this branch's own stills is the bay's mesh of `c677056` (the `bay1` folder is not this builder's to
+  change) under sheets baked for the mesh of `9dd1e3a`: his light in these stills is not valid.
+- The broken plinth reads as one block with a tipped top and one block under the spear: it is not yet broken into
+  several blocks at other heights as `S08` shows it. Chunks on the floor: 0.719 m from the path's line.
