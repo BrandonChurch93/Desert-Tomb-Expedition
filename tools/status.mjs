@@ -148,7 +148,7 @@ if (hadFfmpeg && typeof count === 'number' && typeof edge === 'number') {
     const w = Math.max(1, Math.round(size.width * f)); const h = Math.max(1, Math.round(size.height * f));
     const base = basename(c.path, extname(c.path));
     const m = patternRe.exec(base);
-    const what = m ? m[1] : `Status Still ${String(screenshots.length + 1).padStart(2, '0')} ${tidy(base)}`;
+    const what = m ? m[1] : `Status Still ${String(screenshots.length + 1).padStart(2, '0')} ${tidy(base.replace(/[.\s_-]*\d{3,5}x\d{3,5}/, ''))}`;
     const ext = f === 1 ? extname(c.path).toLowerCase() : '.png';
     let file = named(what, `${w}x${h}`) + ext;
     for (let k = 2; usedNames.has(file); k++) file = named(`${what} (${k})`, `${w}x${h}`) + ext;
