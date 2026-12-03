@@ -50,6 +50,24 @@ def main():
     def wmin(f0, f1):
         return min(width(f) for f in np.arange(f0, f1, 0.002))
 
+    # shoulders and elbows by the sheet's own rules (measure_sheet.py), run on the built outline: the shoulder's top is the first
+    # filled row in the columns 6 % of the arm span inside each outer edge; the elbows' row is the widest row above the step in.
+    def frac(r):
+        return (Hpx - 20 - r) / PX
+
+    filled = [np.where(m[r])[0] for r in range(Hpx)]
+    lefts = np.array([xs.min() if len(xs) else Wpx for xs in filled])
+    rights = np.array([xs.max() if len(xs) else 0 for xs in filled])
+    wpx = np.where(rights > lefts, rights - lefts, 0).astype(float)
+    r0, r1 = int(Hpx - 20 - 0.80 * PX), int(Hpx - 20 - 0.45 * PX)
+    lmin, rmax = lefts[r0:r1].min(), rights[r0:r1].max()
+    span = rmax - lmin + 1
+    sh_rows = [int(np.where(m[r0 - 40:r1, c])[0][0]) + r0 - 40 for c in (lmin + int(0.06 * span), rmax - int(0.06 * span))]
+    sh_r = int(round(sum(sh_rows) / 2))
+    ws = np.convolve(wpx, np.ones(5) / 5, mode="same")
+    step_r = max(range(sh_r + int(0.08 * PX), int(Hpx - 20 - 0.40 * PX)), key=lambda r: ws[r] - ws[r + 8]) + 4
+    wide_r = max(range(sh_r, step_r), key=lambda r: wpx[r])
+
     top = V[:, 2].max() / H
     bt = lm["blade_tips"]
     hrows = [
@@ -62,9 +80,10 @@ def main():
         ("blade tip, sheet left", TH["blade tip, sheet left"], min(bt["r"][2], bt["l"][2]) / H),
         ("collar top", TH["collar top"], lm["collar_top_z"] / H),
         ("collar bottom (front)", TH["collar bottom (beside the band)"], lm["collar_bot_z"] / H),
-        ("shoulders (top of the arm)", TH["shoulders (top of the arm)"], lm.get("shoulder_top_z", 0) / H),
+        ("shoulders (top of the arm), the sheet's rule on the outline", TH["shoulders (top of the arm)"], frac(sh_r)),
         ("wrists (crossing, mid)", TH["wrists (crossing, mid)"], float(np.mean(lm["wrist_z"])) / H),
-        ("elbows (joint)", TH["elbows (widest row)"], float(np.mean(lm["elbow_z"])) / H),
+        ("elbows (widest row), the sheet's rule on the outline", TH["elbows (widest row)"], frac(wide_r)),
+        ("elbows (outline steps in), the sheet's rule on the outline", TH["elbows (outline steps in)"], frac(step_r)),
         ("hem", TH["hem"], lm.get("hem_z", 0) / H),
     ]
     wrows = [
@@ -73,7 +92,7 @@ def main():
         ("head at ears", TW["head at ears"], wmax(0.84, 0.89)),
         ("jaw", TW["jaw"], width(0.82)),
         ("neck", TW["neck"], wmin(0.775, 0.805)),
-        ("crown at base (ring)", TW["crown at base (ring)"], wmax(0.896, 0.917)),
+        ("crown at base (ring)", TW["crown at base (ring)"], wmax(lm["ring_b"] / H + 0.002, lm["ring_t"] / H - 0.002)),
         ("cap dome at mid height", TW["cap dome at mid height"], width(0.5 * (TH["ring top"] + TH["cap dome top"]))),
         ("crown at top (horn span)", TW["crown at top (horn span)"], wmax(0.975, 0.997)),
         ("collar reach", TW["collar reach"], lm["collar_w"] / H),
@@ -96,6 +115,9 @@ def main():
            "| Height | sheet | built | built minus sheet |", "|---|---|---|---|"]
     for n, s, b in hrows:
         out.append(f"| {n} | {s:.3f} | {b:.3f} | {b - s:+.3f} |")
+    out += ["", f"Until round 7 the shoulder and elbow rows compared unlike things (the highest arm vertex, {lm.get('shoulder_top_z', 0) / H:.3f} H, and the elbow "
+            f"joints, {float(np.mean(lm['elbow_z'])) / H:.3f} H, against the sheet's outline rows). The ring's rows are the sheet's at the outline; the build "
+            "sets the band by the rows at the face's axis (the sheet is seen from below the head), so the band stands higher here.", ""]
     out += ["", "| Width | sheet | built | built minus sheet |", "|---|---|---|---|"]
     for n, s, b in wrows:
         out.append(f"| {n} | {s:.3f} | {b:.3f} | {b - s:+.3f} |")
@@ -113,6 +135,24 @@ def main():
     out += ["", f"Foot block edges, {len(gaps)} readings: mean gap {np.mean(gaps):.4f} H, largest {np.max(gaps):.4f} H. "
             f"The mesh's block stands {(lm.get('robe_front_y_hem', 0.0) - float(yv.min())) / H:.3f} H before the hem's front (the sheet is a front view and gives no depth).", ""]
     open(os.path.join(HERE, "BUILT_TABLE.md"), "w").write("\n".join(out))
+    # the face: the sheet's numbers (measure_face.py) against the mesh's (face_measure in build_king7.py)
+    sf = json.load(open(os.path.join(HERE, "sheet_face.json")))
+    bf = lm.get("face", {})
+    fo = ["# King 7: the face, sheet against mesh, measured by code", "",
+          "Fractions of H. Sheet: `measure_face.py` (`sheet_face.json`). Mesh: `face_measure` in `build_king7.py`, by rays cast at the head from the front.", "",
+          "| Measure | sheet | mesh | mesh minus sheet |", "|---|---|---|---|"]
+    pairs = [("face width at the cheekbones", "face width at the cheekbones"), ("brow to chin", "brow to chin"), ("eye spacing (centre to centre)", "eye spacing (centre to centre)"),
+             ("lid line height", "lid line height"), ("nose length (brow to nose base)", "nose length (brow to nose base)"), ("mouth width", "mouth width"),
+             ("ear height", "ear height"), ("ear top", "ear top"), ("ear bottom", "ear bottom"), ("head width at the ears", "head width at the ears"), ("jaw", "jaw width just above the chin")]
+    for ks, kb in pairs:
+        if ks in sf and kb in bf:
+            fo.append(f"| {ks} | {sf[ks]:.4f} | {bf[kb]:.4f} | {bf[kb] - sf[ks]:+.4f} |")
+    fo += ["", f"Eye width: the sheet's lid line (its dark run) is {sf['eye width (lit side)']:.4f} H on the lit side and {sf['eye width (shaded side)']:.4f} H on the shaded side; "
+           f"the mesh's closed lid is {bf.get('eye width', 0):.4f} H wide and {bf.get('lid height', 0):.4f} H high where it shows. The two are not the same thing: the lid is wider than its line.",
+           "", f"Nose width: the sheet's is {sf['nose width']:.4f} H (the shadow under the nose). The mesh's is not measured: the rule tried (the wings' flanks, "
+           f"the steepest fall of the section) gave {bf.get('nose width', 0):.4f} H and is not sound.", ""]
+    open(os.path.join(HERE, "FACE.md"), "w").write("\n".join(fo))
+    print("\n".join(fo))
     print("\n".join(out))
     # where the outline is off, in bands of 0.05 H
     fs = np.array([f[0] for f in sheet["outline_frac_H"]])
