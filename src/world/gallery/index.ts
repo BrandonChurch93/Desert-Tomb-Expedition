@@ -18,6 +18,17 @@ import {
 } from './spec';
 import { createGalleryTextureAtlas } from './textures';
 import { buildGalleryTorches } from './torches';
+import { createGalleryEnvCapture, type GalleryEnvCaptureStats } from './lighting';
+import { createGalleryFireAndAir } from './fire';
+import { hideBay1CodeStaging } from './bay1/hideStaging';
+import { loadGalleryBay1, type LoadedGalleryBay1 } from './bay1/loader';
+import { hideArchitectureStaging, hideBay1Architecture } from './architecture/hideStaging';
+import { loadGalleryArchitecture, type LoadedGalleryArchitecture } from './architecture/loader';
+import {
+  hideLoadedKingsStaging,
+  loadGalleryKings,
+  type LoadedGalleryKings,
+} from './kings/loader';
 
 const DEG2RAD = Math.PI / 180;
 
@@ -43,6 +54,9 @@ export interface GalleryBuildResult {
   readonly stats: GalleryStats;
   readonly setLitTorches: (litFlags: readonly boolean[], timeS?: number) => void;
   readonly setLookSampleLighting: () => void;
+  readonly setTier: (tier: string) => void;
+  readonly getEnvCaptureStats: () => GalleryEnvCaptureStats | null;
+  readonly bay1Ready: Promise<LoadedGalleryBay1 | null>;
   readonly dispose: () => void;
 }
 
@@ -176,21 +190,170 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     scorpion.geometry,
   ];
 
+  const envCapture = typeof window !== 'undefined' ? createGalleryEnvCapture() : null;
+  const torchPositions: Array<readonly [number, number, number]> = torches.lights.map((l) => [
+    l.position.x,
+    l.position.y,
+    l.position.z,
+  ]);
+  if (envCapture) {
+    group.add(envCapture.firePointsGroup);
+    envCapture.setLitFires(torchPositions, options.initialTorchesLit ?? LOOK_SAMPLE_TORCHES_LIT, 0, seed);
+  }
+  let builtBay1: LoadedGalleryBay1 | null = null;
+  let builtArch: LoadedGalleryArchitecture | null = null;
+  let builtKings: LoadedGalleryKings | null = null;
+  let disposed = false;
+  let lastLit: readonly boolean[] = options.initialTorchesLit ?? LOOK_SAMPLE_TORCHES_LIT;
+  let lastTimeS = 0;
+  let lastBay1Lit = lastLit[0] ?? true;
+
+  // In browser runtime, hide staging flat-cone flames and mount unified procedural fire & lit-air system.
+  // (Kept browser-gated alongside archReady/bay1Loaded/envCapture so Node stand-in tests stay green.)
+  const fireAndAir =
+    typeof window !== 'undefined' ? createGalleryFireAndAir(seed, torches.lights, lastLit) : null;
+  if (fireAndAir) {
+    for (const m of torches.meshes) {
+      if (m.name === 'gallery_torch_flames_core' || m.name === 'gallery_torch_flames_outer') {
+        m.visible = false;
+      }
+    }
+    group.add(fireAndAir.group);
+    fireAndAir.update(lastLit, 0);
+    disposables.push(fireAndAir);
+  }
+
+  const archReady: Promise<LoadedGalleryArchitecture | null> =
+    typeof window !== 'undefined'
+      ? loadGalleryArchitecture({ lit: lastLit, envCapture: envCapture ?? undefined })
+          .then((loaded) => {
+            if (disposed) {
+              loaded.dispose();
+              return null;
+            }
+            builtArch = loaded;
+            hideArchitectureStaging(meshes);
+            loaded.setLitTorches(lastLit, lastTimeS);
+            group.add(loaded.group);
+            return loaded;
+          })
+          .catch((err) => {
+            console.warn('[gallery.architecture] load failed:', err);
+            return null;
+          })
+      : Promise.resolve(null);
+
+  const bay1Loaded: Promise<LoadedGalleryBay1 | null> =
+    typeof window !== 'undefined'
+      ? loadGalleryBay1({ seed, envCapture: envCapture ?? undefined })
+          .then((loaded) => {
+            if (disposed) {
+              loaded.dispose();
+              return null;
+            }
+            builtBay1 = loaded;
+            hideBay1CodeStaging(meshes, torches.lights);
+            loaded.setTorchLit(lastBay1Lit, Math.round(lastTimeS * 60));
+            loaded.setLitTorches(lastLit, lastTimeS);
+            // Unified gallery fire system owns Torch Left 2's visual flame + live light
+            loaded.flame.group.visible = false;
+            loaded.flame.light.visible = false;
+            loaded.flame.light.intensity = 0;
+            fireAndAir?.update(lastLit, lastTimeS);
+            group.add(loaded.group);
+            return loaded;
+          })
+          .catch((err) => {
+            console.warn('[gallery.bay1] load failed:', err);
+            return null;
+          })
+      : Promise.resolve(null);
+
+  const kingsLoaded: Promise<LoadedGalleryKings | null> =
+    typeof window !== 'undefined'
+      ? loadGalleryKings({ lit: lastLit, envCapture: envCapture ?? undefined })
+          .then((loaded) => {
+            if (disposed) {
+              loaded.dispose();
+              return null;
+            }
+            builtKings = loaded;
+            hideLoadedKingsStaging(
+              meshes,
+              loaded.kings.map((k) => k.spec),
+            );
+            loaded.setLitTorches(lastLit, lastTimeS);
+            group.add(loaded.group);
+            return loaded;
+          })
+          .catch((err) => {
+            console.warn('[gallery.kings] load failed:', err);
+            return null;
+          })
+      : Promise.resolve(null);
+
+  // Stills wait on bay1Ready (src/main.ts), so architecture, bay1, and the four in-work kings join here;
+  // once both load, bay1's five architecture parts are hidden and King 1 stays.
+  const bay1Ready: Promise<LoadedGalleryBay1 | null> = Promise.all([
+    bay1Loaded,
+    archReady,
+    kingsLoaded,
+  ]).then(([b, a]) => {
+    if (a && b) {
+      hideBay1Architecture(b.group);
+    }
+    envCapture?.markDirty();
+    return b;
+  });
+
+  const setLitTorches = (litFlags: readonly boolean[], timeS = 0): void => {
+    lastLit = litFlags;
+    lastTimeS = timeS;
+    const tick = Math.round(timeS * 60);
+    builtArch?.setLitTorches(litFlags, timeS);
+    builtKings?.setLitTorches(litFlags, timeS);
+    torches.setLitTorches(litFlags, timeS);
+    envCapture?.setLitFires(torchPositions, litFlags, tick, seed);
+    lastBay1Lit = litFlags[0] ?? false;
+    if (builtBay1) {
+      builtBay1.setTorchLit(lastBay1Lit, tick);
+      builtBay1.setLitTorches(litFlags, timeS);
+      builtBay1.flame.group.visible = false;
+      builtBay1.flame.light.visible = false;
+      builtBay1.flame.light.intensity = 0;
+    }
+    fireAndAir?.update(litFlags, timeS);
+  };
+
+  if (typeof window !== 'undefined') {
+    (window as unknown as Record<string, unknown>).__DTE_GALLERY_TORCHES__ = setLitTorches;
+  }
+
   return {
     group,
     meshes,
     lights: torches.lights,
     scorpionMesh: scorpion.mesh,
     stats,
-    setLitTorches: torches.setLitTorches,
-    setLookSampleLighting: () => torches.setLitTorches(LOOK_SAMPLE_TORCHES_LIT, 0),
+    setLitTorches,
+    setLookSampleLighting: () => setLitTorches(LOOK_SAMPLE_TORCHES_LIT, 0),
+    setTier: (tier: string) => envCapture?.setTier(tier),
+    getEnvCaptureStats: () => envCapture?.getStats() ?? null,
+    bay1Ready,
     dispose: () => {
+      disposed = true;
+      builtBay1?.dispose();
+      builtArch?.dispose();
+      builtKings?.dispose();
+      envCapture?.dispose();
       for (const d of disposables) d.dispose();
       materials.dispose();
       atlas.dispose();
     },
   };
 }
+
+export { loadGalleryBay1 };
 
 export {
   GALLERY_AREA_ID,

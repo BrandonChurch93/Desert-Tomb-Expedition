@@ -1112,7 +1112,15 @@ export class Engine {
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }
+      if (view === 'gallery.king1.close') {
+        this.blockout?.galleryUnit?.setTier(this.tier);
+        this.setPhase3View('gallery.look');
+        this.setCamera([-1.90, -0.05, -74.30], [-4.15, -0.08, -75.60], 48.0);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
       if (isPhase3View(view)) {
+        this.blockout?.galleryUnit?.setTier(this.tier);
         this.setPhase3View(view);
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };

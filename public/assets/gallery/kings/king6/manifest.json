@@ -1,0 +1,67 @@
+{
+  "unit": "gallery",
+  "king": "King 6",
+  "areaId": "7",
+  "plinth": "left 2",
+  "lightGroup": "fires",
+  "textureFormatNote": "PNG; albedo sRGB, normal, orm and fire layers linear; orm = occlusion, roughness, metal in R, G, B; fire layers on the second UV set, RGBM with the multiplier to the power 4, range in each layer's json.",
+  "files": [
+    {
+      "path": "public/assets/gallery/kings/king6/king6.glb",
+      "partId": "gallery.gold-kings-eight-designs",
+      "kind": "model",
+      "triangles": 40456,
+      "bytes": 2036724,
+      "sha256": "cf59badbb250bdf9ff729c79d6fc1347473ace91758aadf498161d61c4c5e083"
+    },
+    {
+      "path": "public/assets/gallery/kings/king6/king6_albedo.png",
+      "partId": "gallery.gold-kings-eight-designs",
+      "kind": "albedo",
+      "bytes": 911620,
+      "sha256": "4ca628e218d50d601395893d5208b7cd8025856cf3d80192a3e858ddfd614198"
+    },
+    {
+      "path": "public/assets/gallery/kings/king6/king6_normal.png",
+      "partId": "gallery.gold-kings-eight-designs",
+      "kind": "normal",
+      "bytes": 3591326,
+      "sha256": "caeb1f9b6a4984c891b8eaf7e838df456cd05d4d8378c0e6e1877a1881fa5cd5"
+    },
+    {
+      "path": "public/assets/gallery/kings/king6/king6_orm.png",
+      "partId": "gallery.gold-kings-eight-designs",
+      "kind": "orm",
+      "bytes": 3686798,
+      "sha256": "c584cbe611ed2b41aa1727ac635c6583a0c7079183caab90460f14f4d6f2e0d5"
+    },
+    {
+      "path": "public/assets/gallery/kings/king6/king6_fires_left2.png",
+      "partId": "gallery.gold-kings-eight-designs",
+      "kind": "lightmap",
+      "bytes": 1121835,
+      "sha256": "57de4df7fbda315195928474df14e29e1bc59a55de1729d9bdcc3a0fbb9f5303"
+    },
+    {
+      "path": "public/assets/gallery/kings/king6/king6_fires_left2.json",
+      "partId": "gallery.gold-kings-eight-designs",
+      "kind": "lightmap_meta",
+      "bytes": 502,
+      "sha256": "b6e2a5d06bc7b9829f6220325cfd476cf24af373559b09b675f001853d496c84"
+    },
+    {
+      "path": "public/assets/gallery/kings/king6/king6_fires_left3.png",
+      "partId": "gallery.gold-kings-eight-designs",
+      "kind": "lightmap",
+      "bytes": 1085495,
+      "sha256": "89cb5206367b097aeea4ef6a13488318f0b9e6d72f741246ec492ffcc00c2b15"
+    },
+    {
+      "path": "public/assets/gallery/kings/king6/king6_fires_left3.json",
+      "partId": "gallery.gold-kings-eight-designs",
+      "kind": "lightmap_meta",
+      "bytes": 504,
+      "sha256": "3d783ef06ab266650d7e4cdcd2c4fb9425e9001f6905ea921fa9c508ca16aee9"
+    }
+  ]
+}

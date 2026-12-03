@@ -1,0 +1,46 @@
+{
+ "what": "King 1's own baked light, one sheet a torch whose reach covers him, in the first bay's form (rgbm_pow4, his second UV set).",
+ "target": "king_left1",
+ "model": "public/assets/gallery/bay1/king_left1.glb at c677056",
+ "encoding": "rgbm_pow4",
+ "power": 4,
+ "width": 1024,
+ "height": 1024,
+ "sheets": [
+  {
+   "file": "fires_left2_king1.png",
+   "fireId": "left_2",
+   "torchIndex": 0,
+   "range": 5.72348165512085,
+   "distanceToKingM": 1.44
+  },
+  {
+   "file": "fires_left3_king1.png",
+   "fireId": "left_3",
+   "torchIndex": 1,
+   "range": 0.535261332988739,
+   "distanceToKingM": 4.94
+  },
+  {
+   "file": "fires_left4_king1.png",
+   "fireId": "left_4",
+   "torchIndex": 2,
+   "range": 0.1835252344608307,
+   "distanceToKingM": 8.44
+  },
+  {
+   "file": "fires_right2_king1.png",
+   "fireId": "right_2",
+   "torchIndex": 8,
+   "range": 0.4004652202129364,
+   "distanceToKingM": 6.94
+  },
+  {
+   "file": "fires_right3_king1.png",
+   "fireId": "right_3",
+   "torchIndex": 9,
+   "range": 0.32007837295532227,
+   "distanceToKingM": 8.39
+  }
+ ]
+}
