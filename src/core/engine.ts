@@ -1126,6 +1126,27 @@ export class Engine {
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }
+      if (view === 'gallery.king6.close') {
+        this.blockout?.galleryUnit?.setTier(this.tier);
+        this.setPhase3View('gallery.look');
+        this.setCamera([1.00, -1.85, -78.10], [-3.85, -1.00, -78.90], 50.0);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
+      if (view === 'gallery.king2.close') {
+        this.blockout?.galleryUnit?.setTier(this.tier);
+        this.setPhase3View('gallery.look');
+        this.setCamera([0.0, -1.90, -76.6], [3.85, -1.12, -78.90], 52.0);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
+      if (view === 'gallery.king2.face') {
+        this.blockout?.galleryUnit?.setTier(this.tier);
+        this.setPhase3View('gallery.look');
+        this.setCamera([0.0, -1.90, -78.30], [3.85, 0.15, -78.90], 24.0);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
       if (isPhase3View(view)) {
         this.blockout?.galleryUnit?.setTier(this.tier);
         this.setPhase3View(view);
