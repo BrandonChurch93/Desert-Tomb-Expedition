@@ -34,101 +34,176 @@
       "median_hue_deg": 252.5
     }
   },
-  "albedo_before": {
-    "beard": {
-      "texels_blue_hue": 128432,
-      "median_srgb": [
-        71,
-        72,
-        119
-      ],
-      "median_saturation": 0.405
-    },
-    "blue_scales": {
-      "texels_blue_hue": 186575,
-      "median_srgb": [
-        49,
-        47,
-        95
-      ],
-      "median_saturation": 0.51
-    },
-    "moustache": {
-      "texels_blue_hue": 20536,
-      "median_srgb": [
-        82,
-        84,
-        121
-      ],
-      "median_saturation": 0.328
-    }
-  },
-  "albedo_now": {
-    "beard": {
-      "texels_blue_hue": 128432,
+  "sheet_beard_ridges": {
+    "beard_all_blue_hued": {
+      "pixels": 6479,
       "median_srgb": [
         76,
         77,
         116
       ],
-      "median_saturation": 0.347
+      "median_saturation": 0.34,
+      "median_hue_deg": 238.6
     },
-    "blue_scales": {
-      "texels_blue_hue": 184201,
+    "beard_ridges_upper_quarter_by_lightness": {
+      "pixels": 1620,
       "median_srgb": [
-        43,
-        42,
-        75
+        99,
+        100,
+        139
       ],
-      "median_saturation": 0.446
+      "median_saturation": 0.284,
+      "median_hue_deg": 238.6
+    },
+    "beard_grooves_lower_quarter_by_lightness": {
+      "pixels": 1620,
+      "median_srgb": [
+        56,
+        56,
+        91
+      ],
+      "median_saturation": 0.404,
+      "median_hue_deg": 240.0
+    },
+    "beard_top_tenth_by_lightness": {
+      "pixels": 648,
+      "median_srgb": [
+        108,
+        109,
+        148
+      ],
+      "median_saturation": 0.266,
+      "median_hue_deg": 238.7
+    }
+  },
+  "albedo_before": {
+    "beard": {
+      "texels_blue_hue": 12539,
+      "median_srgb": [
+        77,
+        77,
+        112
+      ],
+      "median_saturation": 0.311
+    },
+    "beard_ridges": [
+      91,
+      92,
+      129
+    ],
+    "blue_scales": {
+      "texels_blue_hue": 13532,
+      "median_srgb": [
+        45,
+        44,
+        92
+      ],
+      "median_saturation": 0.521
     },
     "moustache": {
-      "texels_blue_hue": 20519,
+      "texels_blue_hue": 1787,
       "median_srgb": [
-        88,
-        90,
+        77,
+        76,
+        109
+      ],
+      "median_saturation": 0.303
+    }
+  },
+  "albedo_now": {
+    "beard": {
+      "texels_blue_hue": 12539,
+      "median_srgb": [
+        84,
+        84,
+        121
+      ],
+      "median_saturation": 0.304
+    },
+    "blue_scales": {
+      "texels_blue_hue": 12140,
+      "median_srgb": [
+        42,
+        42,
+        76
+      ],
+      "median_saturation": 0.452
+    },
+    "moustache": {
+      "texels_blue_hue": 1784,
+      "median_srgb": [
+        84,
+        83,
         118
       ],
-      "median_saturation": 0.263
+      "median_saturation": 0.296
+    },
+    "beard_quarters": {
+      "ridges_upper_quarter": [
+        99,
+        100,
+        139
+      ],
+      "ridges_saturation": 0.287,
+      "grooves_lower_quarter": [
+        69,
+        68,
+        103
+      ],
+      "grooves_saturation": 0.339
+    },
+    "moustache_quarters": {
+      "ridges_upper_quarter": [
+        100,
+        101,
+        140
+      ],
+      "ridges_saturation": 0.283,
+      "grooves_lower_quarter": [
+        69,
+        68,
+        99
+      ],
+      "grooves_saturation": 0.325
     }
   },
   "float_image": false,
   "albedo_now_all_texels": {
     "beard": [
-      76,
-      77,
-      116
+      84,
+      84,
+      121
     ],
     "moustache": [
-      88,
       90,
-      118
+      89,
+      120
     ],
     "blue_scales": [
-      43,
-      42,
-      75
+      47,
+      45,
+      76
     ]
   },
   "texels": {
-    "beard": 128432,
-    "moustache": 20675,
-    "blue_scales": 190367
+    "beard": 12539,
+    "moustache": 2453,
+    "blue_scales": 17217
   },
   "orm_median": {
     "beard": [
-      0.722,
-      0.624,
+      0.728,
+      0.8,
       0.0
     ],
     "moustache": [
-      0.411,
-      0.635,
+      0.485,
+      0.776,
       0.0
     ],
     "blue_scales": [
-      0.89,
-      0.702,
+      0.854,
+      0.698,
       0.0
     ]
   }

@@ -1,0 +1,42 @@
+{
+  "beard_all_blue_hued": {
+    "pixels": 6479,
+    "median_srgb": [
+      76,
+      77,
+      116
+    ],
+    "median_saturation": 0.34,
+    "median_hue_deg": 238.6
+  },
+  "beard_ridges_upper_quarter_by_lightness": {
+    "pixels": 1620,
+    "median_srgb": [
+      99,
+      100,
+      139
+    ],
+    "median_saturation": 0.284,
+    "median_hue_deg": 238.6
+  },
+  "beard_grooves_lower_quarter_by_lightness": {
+    "pixels": 1620,
+    "median_srgb": [
+      56,
+      56,
+      91
+    ],
+    "median_saturation": 0.404,
+    "median_hue_deg": 240.0
+  },
+  "beard_top_tenth_by_lightness": {
+    "pixels": 648,
+    "median_srgb": [
+      108,
+      109,
+      148
+    ],
+    "median_saturation": 0.266,
+    "median_hue_deg": 238.7
+  }
+}

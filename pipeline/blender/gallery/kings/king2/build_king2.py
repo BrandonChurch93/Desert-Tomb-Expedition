@@ -94,7 +94,7 @@ LID_DROP = 0.07   # how far the upper lid's edge is drawn down over the eyeball,
 EYE_FULL = 0.04                         # the eyeball before its socket's push, part of the eyes' distance (follow-up 7)
 # how much more the hands' and the feet's own small forms stand out (follow-up 8); the hands less than the feet: at
 # 0.8 the finger joints read as knobs again
-DETAIL_HAND, DETAIL = 0.12, 0.8         # the hands: 0.30 until follow-up 10 (hard knuckles)
+DETAIL_HAND, DETAIL = 0.22, 0.8   # follow-up 11: 0.22 (0.12 read as soft tubes, 0.30 as hard knuckles) #        # the hands: 0.30 until follow-up 10 (hard knuckles)
 # The moustache by the sheet (follow-up 9): (x from the face's middle line, height, radius), parts of H, from the start
 # under the nose's wings over the corner beside the mouth to the hanging end's tip; and the sheet's nose base.
 # Follow-up 10: a full band over the whole upper lip, from the face's middle line (it started 0.008 H beside it), its
@@ -107,10 +107,12 @@ MOUSTACHE_DEEP = 0.55
 MOUSTACHE_NOSE_BASE = 0.852
 FINGER_SHEET = 0.0146                   # the fingers' pitch down the fist on the rod, part of H (measure_sheet_7.py)
 ANKLE_SMOOTH = 6                        # passes that even the ankle, where the calf's and the foot's scales meet (follow-up 9)
-KNUCKLE = 0.002                         # 0.004 until follow-up 10 (hard knuckles)
+KNUCKLE = 0.003   # follow-up 11 (0.002 read as soft tubes) #                        # 0.004 until follow-up 10 (hard knuckles)
 SKULL_BACK = 0.55                       # the back half of the skull, drawn in under the cap (follow-up 7)
 NOSE_LONG, BROW_OUT, EYE_IN, FOLD_IN = 0.0, 0.10, 0.06, 0.07   # the nose is not made longer: on the sheet it ends 0.035 H under the eyes, on the mesh 0.041 H   # the face's large form, parts of the eyes' distance (follow-up 7)
-LID_OUT, LID_CREASE = 0.065, 0.075       # lid rims and their creases, parts of the eyes' distance (follow-up 8)
+LID_OUT, LID_CREASE = 0.095, 0.075   # LID_OUT 0.065 until follow-up 11 (the lids as form)
+LID_LOW = 0.9   # the lower lid's rim, part of the upper lid's roll (0.6 until follow-up 11)
+#       # lid rims and their creases, parts of the eyes' distance (follow-up 8)
 HORN_DEEP, HORN_BACK, HORN_FWD_K = 1.45, 0.012, 1.6    # the horn's section front to back, its start behind the cap's middle, its way forward (follow-up 7)
 F_CAP_EDGE, CAP_ARCH = 0.927, 0.009     # the cap's lower edge at its sides, and its rise in the middle (measure_sheet_2.py: 0.929 to 0.932, 0.937)
 
@@ -579,7 +581,7 @@ def sculpt_face(bm, lmk, H):
             wl = lx * g((zz - 0.070 * d) / (0.075 * d))
             dz -= LID_DROP * d * wl; dy -= 0.35 * LID_DROP * d * wl
             dy += LID_CREASE * d * lx * g((zz - 0.200 * d) / (0.050 * d))       # the crease over it, under the brow
-            dy -= 0.6 * LID_OUT * d * lx * g((zz + 0.075 * d) / (0.040 * d))    # the lower lid's rim
+            dy -= LID_LOW * LID_OUT * d * lx * g((zz + 0.075 * d) / (0.040 * d))    # the lower lid's rim
             dy += 0.7 * LID_CREASE * d * lx * g((zz + 0.160 * d) / (0.045 * d)) # the crease under it
         # the lines beside the mouth: from the nose's wing down and outward
         ax0, az0, ax1, az1 = 0.33 * d, z_base + 0.06 * d, 0.66 * d, z_base - 0.80 * d
@@ -1140,6 +1142,7 @@ def build():
     ob["k2_H"] = H
     # for the bake's fine lines of the face (follow-up 9): the eyes and the cap's edge, in the king's own space
     ob["k2_eye_l"] = list(lmk["eye_l"]); ob["k2_eye_r"] = list(lmk["eye_r"]); ob["k2_cap_edge_z"] = F_CAP_EDGE * H
+    ob["k2_eye_rad"] = float(info["eye_rad"])   # for the bake's iris line (follow-up 11)
     ob["k2_base_three"] = [cx, y_sole, cz]
     os.makedirs(WORK, exist_ok=True)
     json.dump(table, open(os.path.join(WORK, "built_table.json"), "w"), indent=1)

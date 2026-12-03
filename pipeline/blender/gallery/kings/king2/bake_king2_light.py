@@ -29,6 +29,8 @@ from common import REPO_ROOT, load_gallery_layout, three_to_blender  # noqa: E40
 WORK = os.path.join(REPO_ROOT, "out", "work", "k2")
 PUB = os.path.join(REPO_ROOT, "public", "assets", "gallery", "kings", "king2")
 RES, RGBM_POWER, LAYERS, SAMPLES = 2048, 4, 2, 128   # 2048: check_cheek.py found 60 texels a metre on the head at 1024
+LIGHT_COLOR, LIGHT_W, LIGHT_REACH, INDIRECT_CLAMP = (1.0, 0.60, 0.27), 500.0, 10.0, 6.0   # the hall's, at 41f56e5
+FLAME = [(-0.03, 0.13, 0.22), (0.14, 0.15, 0.30), (0.31, 0.13, 0.28), (0.47, 0.09, 0.20)]   # (height over the fire point, radius, share of the watts)
 
 
 def sha(path):
@@ -152,7 +154,7 @@ def main():
 
     scene.render.engine = "CYCLES"
     c = scene.cycles
-    c.device = "CPU"; c.samples = SAMPLES; c.use_adaptive_sampling = False; c.sample_clamp_indirect = 1.0
+    c.device = "CPU"; c.samples = SAMPLES; c.use_adaptive_sampling = False; c.sample_clamp_indirect = INDIRECT_CLAMP
     c.max_bounces = 4; c.diffuse_bounces = 4; c.glossy_bounces = 0; c.transmission_bounces = 0; c.volume_bounces = 0
     c.use_denoising = False     # denoised, the layers showed patches on the cheek, island by island
     scene.render.threads_mode = "FIXED"; scene.render.threads = int(os.environ.get("K2_THREADS", "2"))
@@ -168,17 +170,38 @@ def main():
             os.remove(os.path.join(PUB, stale))
     for index, (dist, fid, f) in enumerate(layers):
         t1 = time.perf_counter()
-        ld = bpy.data.lights.new("k2_fire_" + fid, "POINT")
-        ld.color = (1.0, 0.50, 0.15); ld.energy = 260.0; ld.shadow_soft_size = 0.11     # as the first bay's torch
-        lo = bpy.data.objects.new(ld.name, ld)
+        # Follow-up 11: the hall's own emitter (agent/gallery-architecture at 41f56e5, bake_lightmaps.py, emitter
+        # "flame"): four spheres up the flame's height, 500 W in all, of the hall's lamp colour, each with the
+        # hall's window of reach (10 m), indirect clamp 6.0. Until then: one point light of 260 W, (1, 0.5, 0.15).
+        # The hall's small glow lights up the shaft (reach 1.5 m, the picture's glare on the pillar) are left out.
         b = three_to_blender(*f["p"])
-        lo.location = (b.x, b.y, b.z + 0.08)
-        scene.collection.objects.link(lo)
+        flame_objs = []
+        for dy, rad, share in FLAME:
+            ld = bpy.data.lights.new("k2_fire_" + fid, "POINT")
+            ld.color = LIGHT_COLOR; ld.energy = LIGHT_W * share; ld.shadow_soft_size = rad
+            ld.use_nodes = True
+            lnt = ld.node_tree
+            em = next(n for n in lnt.nodes if n.type == "EMISSION")
+            lp = lnt.nodes.new("ShaderNodeLightPath")
+            def lmath(op, a, b2=None, lnt=lnt):
+                n = lnt.nodes.new("ShaderNodeMath"); n.operation = op
+                for k, v in enumerate((a, b2)):
+                    if v is None: continue
+                    if isinstance(v, (int, float)): n.inputs[k].default_value = v
+                    else: lnt.links.new(v, n.inputs[k])
+                return n.outputs[0]
+            q = lmath("POWER", lmath("DIVIDE", lp.outputs["Ray Length"], LIGHT_REACH), 4.0)
+            lnt.links.new(lmath("POWER", lmath("MAXIMUM", lmath("SUBTRACT", 1.0, q), 0.0), 2.0), em.inputs["Strength"])
+            lo = bpy.data.objects.new(ld.name, ld)
+            lo.location = (b.x, b.y, b.z + dy)
+            scene.collection.objects.link(lo)
+            flame_objs.append(lo)
         bpy.ops.object.select_all(action="DESELECT")
         king.select_set(True)
         bpy.context.view_layer.objects.active = king
         bpy.ops.object.bake(type="DIFFUSE")
-        bpy.data.objects.remove(lo, do_unlink=True)
+        for lo in flame_objs:
+            bpy.data.objects.remove(lo, do_unlink=True)
 
         raw = np.empty(RES * RES * 4, dtype=np.float32)
         img.pixels.foreach_get(raw)
@@ -188,7 +211,7 @@ def main():
         # the same fields as the first bay's fires_left2.json, and a few of this bake's own
         meta = {"group": "fires", "fireId": f["name"], "fireIndex": index, "firePosition": f["p"], "encoding": "rgbm_pow4",
                 "power": RGBM_POWER, "range": stats["peak"], "premultiplyAlpha": False, "width": RES, "height": RES,
-                "uvSet": "UVLightmap", "distanceM": round(dist, 3), "cyclesSamples": SAMPLES, "diffuseBounces": 4,
+                "uvSet": "UVLightmap", "emitter": "flame", "lightWatts": LIGHT_W, "lightColor": list(LIGHT_COLOR), "lightReachM": LIGHT_REACH, "indirectClamp": INDIRECT_CLAMP, "distanceM": round(dist, 3), "cyclesSamples": SAMPLES, "diffuseBounces": 4,
                 "bakeSeconds": round(time.perf_counter() - t1, 2), "stats": stats}
         jpath = os.path.join(PUB, "king2_fire_%s.json" % fid)
         json.dump(meta, open(jpath, "w"), indent=2)

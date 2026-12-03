@@ -50,6 +50,41 @@ BEARD, MOUSTACHE, STEEL = srgb(82, 84, 138), srgb(100, 104, 150), srgb(*STEEL_SR
 DUST, GRIME = srgb(178, 160, 132), srgb(46, 32, 20)
 STEEL_EDGE = srgb(222, 225, 230)
 SHEET_BEARD = (76, 77, 115)
+# Follow-up 11: the beard's colour is the sheet's lit ridges (measure_sheet_8.py: the upper quarter by lightness of
+# the beard's blue-hued pixels, median sRGB (99, 100, 139); the grooves, the lower quarter, (56, 56, 91)), not the
+# mean over ridges and grooves. The stone is matt (roughness 0.80; 0.62 until then mirrored the warm hall).
+BEARD_RIDGE, BEARD_GROOVE, BEARD_ROUGH = srgb(99, 100, 139), srgb(56, 56, 91), 0.80
+# Follow-up 11: surface sheets made with the workspace's picture generator, the sheet T-D and LOOK passed as
+# references (generated/RECIPE.md). They stay untouched; this script reads them and bakes what it makes of them.
+GEN = os.path.join(HERE, "generated")
+GEN_STONES, GEN_GOLD = "king2_scale_stones_gen_take1.png", "king2_gold_wear_gen_take1.png"
+STONE_BAND = {"k2_inlay_red": 0, "k2_inlay_green": 1, "k2_inlay_blue": 2}   # the sheet's three bands, from the top
+IRIS_R, IRIS_DOWN = 0.50, 0.22   # the iris line's radius and how far its middle lies under the eye's, parts of the eyeball's radius
+HEART = (0.80, 1.40)      # the scale's tone at its rim and at its heart (the sheet's scales have a lighter heart)
+
+
+def gen_stats():
+    """Per band of the stones' sheet the mean linear colour; of the gold's sheet the mean and spread of its tone."""
+    out = {}
+    lin = lambda v: np.where(v > 0.04045, ((v + 0.055) / 1.055) ** 2.4, v / 12.92)
+    img = bpy.data.images.load(os.path.join(GEN, GEN_STONES), check_existing=True)
+    w, h = img.size
+    px = np.empty(w * h * 4, dtype=np.float32); img.pixels.foreach_get(px)
+    px = lin(px.reshape(h, w, 4)[..., :3])            # row 0 is the picture's bottom
+    for name, band in STONE_BAND.items():
+        r0, r1 = int(h * ((2 - band) / 3 + 0.04)), int(h * ((3 - band) / 3 - 0.04))
+        out[name] = tuple(float(q) for q in px[r0:r1].reshape(-1, 3).mean(0))
+    gimg = bpy.data.images.load(os.path.join(GEN, GEN_GOLD), check_existing=True)
+    gimg.colorspace_settings.name = "Non-Color"
+    w, h = gimg.size
+    px = np.empty(w * h * 4, dtype=np.float32); gimg.pixels.foreach_get(px)
+    lum = px.reshape(h, w, 4)[..., :3] @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
+    out["gold"] = (float(lum.mean()), float(lum.std()))
+    out["img_stones"], out["img_gold"] = img, gimg
+    return out
+
+
+GEN_STATS = None
 
 
 class G:
@@ -147,6 +182,19 @@ def build_material(mat):
         return g.ramp(nz.outputs["Fac"], 0.66, 0.74)
     scr = g.math("MAXIMUM", scratches(0.55, 1.0), scratches(-0.9, 2.0))
     scr = g.math("MAXIMUM", scr, scratches(1.9, 3.0))       # follow-up 9: a third direction, and all three deeper
+    # Follow-up 11: the gold's wear from the generated sheet (generated/king2_gold_wear_gen_take1.png), laid by box
+    # projection in the king's own space, one tile to 0.6 m; its tone goes into roughness and normal only.
+    global GEN_STATS
+    if GEN_STATS is None:
+        GEN_STATS = gen_stats()
+    wmap = g.node("ShaderNodeMapping")
+    nt.links.new(P, wmap.inputs["Vector"]); wmap.inputs["Scale"].default_value = (1.65, 1.65, 1.65)
+    wtex = g.node("ShaderNodeTexImage", image=GEN_STATS["img_gold"], projection="BOX", projection_blend=0.3)
+    nt.links.new(wmap.outputs["Vector"], wtex.inputs["Vector"])
+    wbw = g.node("ShaderNodeRGBToBW"); nt.links.new(wtex.outputs["Color"], wbw.inputs["Color"])
+    wm, ws = GEN_STATS["gold"]
+    wear = wbw.outputs["Val"]                                # the sheet's tone, 0 to 1
+    wear_dark = g.ramp(wear, wm + 2.0 * ws, wm - 2.0 * ws)   # 1 where the sheet is tarnished, 0 where it is bright
     # Follow-up 9: the face's fine lines, in the normal and roughness maps only. Read on the sheet: wavy lines on the
     # forehead that rise over each brow, two upright lines between the brows, two or three arcs under each eye,
     # short lines that fan from the eyes' outer corners. Lengths are parts of the eyes' distance d.
@@ -177,6 +225,7 @@ def build_material(mat):
         crow = M("MULTIPLY", g.ramp(M("COSINE", M("MULTIPLY", th, 8.0)), 0.55, 0.95),
                  M("MULTIPLY", band(au, 0.98, 1.24, 0.04), band(w, -0.28, 0.25, 0.05)))
         face = M("MULTIPLY", M("MAXIMUM", M("MAXIMUM", forehead, frown), M("MAXIMUM", under, crow)), front)
+    gold_rough = g.math("ADD", gold_rough, g.math("MULTIPLY", g.math("SUBTRACT", wear_dark, 0.5), 0.14))
     gold_rough = g.math("ADD", gold_rough, g.math("ADD", g.math("MULTIPLY", scr, 0.12), g.math("ADD", g.math("MULTIPLY", dent, 0.06), g.math("MULTIPLY", ham, 0.03))))
     if not isinstance(face, float):
         gold_rough = g.math("ADD", gold_rough, g.math("MULTIPLY", face, 0.40))   # 0.30 until follow-up 10
@@ -188,6 +237,7 @@ def build_material(mat):
         n2 = g.bump(ham, 0.30, 0.0008, normal=n1)
         n3 = g.bump(g.math("MULTIPLY", dent, -1.0), 0.40, 0.0018, normal=n2)
         n4 = g.bump(g.math("MULTIPLY", scr, -1.0), 0.50, 0.0012, normal=n3)   # 0.35, 0.0006 until follow-up 9
+        n4 = g.bump(wear, 0.45, 0.0020, normal=n4)                            # follow-up 11: the generated sheet's wear
         if isinstance(face, float):
             return n4
         return g.bump(g.math("MULTIPLY", face, -1.0), 1.0, 0.030, normal=n4)   # 0.70, 0.004 in the first take; the landed loader takes the normal map at 0.35
@@ -202,6 +252,17 @@ def build_material(mat):
         col = g.mix(0.72, gold_col, GRIME)
         rough, metal = 0.55, 0.6
         nrm = g.bump(g.noise(P, 90.0, 2.0), 0.05, 0.0006)
+        if kob is not None and "k2_eye_rad" in kob.keys():
+            # follow-up 11: the line of the iris and the pupil, cut into the eyeball and dark, the gaze a little
+            # down toward the walker in the aisle
+            er_ = kob["k2_eye_rad"]
+            ix = M("MULTIPLY", M("SUBTRACT", au, 0.5), d / er_)
+            iz = M("ADD", M("MULTIPLY", w, d / er_), IRIS_DOWN)
+            ir = M("SQRT", M("ADD", M("POWER", ix, 2.0), M("POWER", iz, 2.0)))
+            iris = M("MAXIMUM", band(ir, IRIS_R - 0.07, IRIS_R + 0.07, 0.03), below(ir, 0.16, 0.22))
+            col = g.mix(M("MULTIPLY", iris, 0.9), col, GRIME)
+            rough = M("ADD", rough, M("MULTIPLY", iris, 0.25))
+            nrm = g.bump(M("MULTIPLY", iris, -1.0), 1.0, 0.006, normal=nrm)
     elif name in STONE:
         att = g.node("ShaderNodeAttribute", attribute_name="k2_edge")
         rim = g.ramp(att.outputs["Fac"], 0.79, 0.86)
@@ -209,7 +270,24 @@ def build_material(mat):
         base = STONE[name]
         dark = tuple(c * 0.72 for c in base[:3]) + (1.0,)
         lite = tuple(min(1.0, c * 1.22) for c in base[:3]) + (1.0,)
-        stone = g.mix(vein, dark, lite)
+        # follow-up 11: the stone's cloud and veins from the generated sheet's band of this colour (its tone over the
+        # band's mean, so the colour named from T-D stays), and a lighter heart inside the gold rim
+        spz = g.node("ShaderNodeSeparateXYZ"); nt.links.new(P, spz.inputs[0])
+        band_i = STONE_BAND[name]
+        uu = g.math("PINGPONG", g.math("MULTIPLY", g.math("ADD", spz.outputs["X"], g.math("MULTIPLY", spz.outputs["Y"], 0.6)), 0.9), 1.0)
+        vv = g.math("ADD", g.math("MULTIPLY", g.math("PINGPONG", g.math("MULTIPLY", spz.outputs["Z"], 2.6), 1.0), 1.0 / 3 - 0.08), (2 - band_i) / 3 + 0.04)
+        cuv = g.node("ShaderNodeCombineXYZ"); g.set(cuv.inputs[0], uu); g.set(cuv.inputs[1], vv)
+        stex = g.node("ShaderNodeTexImage", image=GEN_STATS["img_stones"])
+        nt.links.new(cuv.outputs[0], stex.inputs["Vector"])
+        dv = g.node("ShaderNodeVectorMath", operation="DIVIDE")
+        nt.links.new(stex.outputs["Color"], dv.inputs[0]); dv.inputs[1].default_value = GEN_STATS[name]
+        ratio = g.mix(0.8, (1.0, 1.0, 1.0, 1.0), dv.outputs[0])
+        mulc = g.node("ShaderNodeMix", data_type="RGBA", blend_type="MULTIPLY")
+        mulc.inputs["Factor"].default_value = 1.0; g.set(mulc.inputs[6], base); nt.links.new(ratio, mulc.inputs[7])
+        heart = g.lerp(g.ramp(att.outputs["Fac"], 0.0, 0.7), HEART[1], HEART[0])
+        hs = g.node("ShaderNodeVectorMath", operation="SCALE")
+        nt.links.new(mulc.outputs[2], hs.inputs[0]); nt.links.new(heart, hs.inputs["Scale"])
+        stone = hs.outputs[0]
         col = g.mix(rim, stone, gold_col)
         rough = g.lerp(rim, g.lerp(vein, 0.62, 0.78), gold_rough)   # matt like stone
         metal = g.math("MULTIPLY", rim, GOLD_METAL)
@@ -221,9 +299,9 @@ def build_material(mat):
         nt.links.new(P, wave.inputs["Vector"]); wave.inputs["Scale"].default_value = 14.0
         wave.inputs["Distortion"].default_value = 1.6; wave.inputs["Detail"].default_value = 2.0; wave.inputs["Detail Scale"].default_value = 1.2
         base = BEARD if name == "k2_beard_blue" else MOUSTACHE
-        dark = tuple(c * 0.62 for c in base[:3]) + (1.0,)
-        col = g.mix(wave.outputs["Fac"], dark, base)
-        rough, metal, gold_mask = 0.62, 0.0, 0.0
+        lift = 1.0 if name == "k2_beard_blue" else 1.12      # the moustache a tone lighter
+        col = g.mix(wave.outputs["Fac"], tuple(c * lift for c in BEARD_GROOVE[:3]) + (1.0,), tuple(c * lift for c in BEARD_RIDGE[:3]) + (1.0,))
+        rough, metal, gold_mask = BEARD_ROUGH, 0.0, 0.0
         nrm = g.bump(wave.outputs["Fac"], 0.8, 0.008)
     else:  # steel of the sickle
         # Follow-up 7: pale worn steel with a brighter edge: a metal with steel's colour and roughness.
@@ -416,7 +494,8 @@ def main():
             return None, sel
         return {"texels_blue_hue": int(sel.sum()), "median_srgb": [int(round(q * 255)) for q in np.median(v[sel], axis=0)],
                 "median_saturation": round(float(np.median((mx[sel] - mn[sel]) / np.maximum(mx[sel], 1e-9))), 3)}, sel
-    blue = {"sheet": {k: sheet7[k] for k in ("beard", "blue_scales", "moustache_box")}, "albedo_before": {}, "albedo_now": {}}
+    sheet8 = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sheet_table_8.json")))
+    blue = {"sheet": {k: sheet7[k] for k in ("beard", "blue_scales", "moustache_box")}, "sheet_beard_ridges": sheet8, "albedo_before": {}, "albedo_now": {}}
     rgb3 = alb[..., :3]
     factors = {}
     for name, key in (("beard", "beard"), ("blue_scales", "blue_scales")):
@@ -425,13 +504,32 @@ def main():
         if rec is None:
             continue
         target = np.array(srgb(*sheet7[key]["median_srgb"])[:3], dtype=np.float32)
-        factors[name] = target / np.maximum(1e-6, np.median(to_lin(rgb3[part[name]][sel]), axis=0))
+        pick = sel
+        if name == "beard":
+            # follow-up 11: the beard by its lit ridges: the upper quarter by lightness, on the sheet and here
+            target = np.array(srgb(*sheet8["beard_ridges_upper_quarter_by_lightness"]["median_srgb"])[:3], dtype=np.float32)
+            lum_ = enc(rgb3[part[name]]).astype(np.float64) @ np.array([0.2126, 0.7152, 0.0722])
+            pick = sel & (lum_ >= np.percentile(lum_[sel], 75))
+            blue["albedo_before"]["beard_ridges"] = [int(round(float(q) * 255)) for q in np.median(enc(rgb3[part[name]][pick]), axis=0)]
+        factors[name] = target / np.maximum(1e-6, np.median(to_lin(rgb3[part[name]][pick]), axis=0))
         rgb3[part[name]] = from_lin(np.clip(to_lin(rgb3[part[name]]) * factors[name], 0, 1))
     blue["albedo_before"]["moustache"] = blue_only(part["moustache"])[0]
     if "beard" in factors:
         rgb3[part["moustache"]] = from_lin(np.clip(to_lin(rgb3[part["moustache"]]) * factors["beard"], 0, 1))
     for name in ("beard", "blue_scales", "moustache"):
         blue["albedo_now"][name] = blue_only(part[name])[0]
+    def quarters(mask):
+        v = enc(rgb3[mask]).astype(np.float64)
+        _, sel = blue_only(mask)
+        if not sel.any():
+            return None
+        lum_ = v @ np.array([0.2126, 0.7152, 0.0722])
+        hi, lo = sel & (lum_ >= np.percentile(lum_[sel], 75)), sel & (lum_ <= np.percentile(lum_[sel], 25))
+        sat_ = lambda m: round(float(np.median((v[m].max(1) - v[m].min(1)) / np.maximum(v[m].max(1), 1e-9))), 3)
+        return {"ridges_upper_quarter": [int(round(q * 255)) for q in np.median(v[hi], axis=0)], "ridges_saturation": sat_(hi),
+                "grooves_lower_quarter": [int(round(q * 255)) for q in np.median(v[lo], axis=0)], "grooves_saturation": sat_(lo)}
+    blue["albedo_now"]["beard_quarters"] = quarters(part["beard"])
+    blue["albedo_now"]["moustache_quarters"] = quarters(part["moustache"])
     blue["float_image"] = bool(img_alb.is_float)
     img_alb.pixels.foreach_set(alb.ravel())
     blue["albedo_now_all_texels"] = {k: med(m) for k, m in part.items()}
