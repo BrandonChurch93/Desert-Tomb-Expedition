@@ -14,17 +14,17 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Quality check: not reached
 - Wake-up: set. Every 15 minutes (:10, :25, :40, :55), "Desert Tomb Expedition - build wake-up", id `5dbbe003-4439-49f4-8420-344b8c6a1a21`, active; each accepted run stands `in_progress` and runs of the next 60 to 75 minutes fail (`overlapping_run`); helpers' reports start the turns.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) First in the next turn: one Session log line with the minute the forty-eighth status went out, and its mail if one went.
+  - (1) First in the next turn: one Session log line with the minute the forty-eighth status went out; the next mail to the manager says why its tick came 31 minutes after the forty-seventh's.
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (3) The third landing is on `main` (`76b7899`, from `3327029`); task 16 goes on: the light's fall by regions, newer takes (Kings 1, 2, 3, then 6, 7, the architecture's), the emitter's table; then the fourth landing.
-  - (4) Reports read against their commits: the bay's (twenty-five, newest `9049f58`, `33aa02c`), the audit's (`3327029`), the walk helper's (`bef5f74`, `bbfeb1b`), the kings' (fifty-seven, newest `03d21ba`, `16d0d89`, `c6f644c`, `125aa08`), the architecture's (fifteen, newest `9e88367`), the headset's (thirteen, newest `dc7ac20`).
+  - (4) Reports read against their commits: the bay's (twenty-five, newest `9049f58`, `33aa02c`), the audit's (`3327029`), the walk helper's (`bef5f74`, `bbfeb1b`), the kings' (fifty-eight, newest `61cc3a7`, `16d0d89`, `c6f644c`, `125aa08`), the architecture's (fifteen, newest `9e88367`), the headset's (thirteen, newest `dc7ac20`).
   - (5) The walk helper's ten open points: ruled on by the lead, or mailed to the manager where a rule of addendum 006 is the manager's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Whether the steps before the cards of 12:48, 1:00, 1:17, 1:29, 6:41 and 9:37 AM MT ran before their cuts or after: looked up in the chat's own record.
   - (11) The forty-ninth status: the last message of its turn, with the clock's tick, by 12:23 PM MT (30 minutes after the tick for the forty-eighth) and no sooner than 10 minutes after the forty-eighth went out.
-  - (14) MPFB figures, 60 minutes each: King 7 (round 11) to 12:11 PM MT; King 2 (follow-up 11) and King 3 (follow-up 9) to about 12:40; King 6 (follow-up 10) to about 12:45; next kings 4, 5, 8, mask `T-F`.
+  - (14) MPFB figures, 60 minutes each: King 2 (follow-up 11), King 3 (follow-up 9) to about 12:40 PM MT; King 6 (follow-up 10) to about 12:45; King 7 (round 12) to about 12:57; next kings 4, 5, 8, mask `T-F`.
   - (16) The gallery's architecture: follow-up 8 to about 12:50 PM MT, from the take `9e88367`: the shafts' dark patches, pillar left 2's top and the right wall, the plinth faces, King 3's newest footing, the bake after the repaint.
-  - (17) Kept, not yet shown to Brandon: the architecture's look at `9e88367`, the bay's look, flame close and King 1 close of follow-up 22, King 2's world still, King 3's close and feet, King 6's world still, the audit's closes.
+  - (17) Kept, not yet shown to Brandon: the architecture's look at `9e88367`, the bay's three of follow-up 22, King 2's world still, King 3's close and feet, King 6's world still, King 7's close and feet, the audit's closes.
   - (18) The headset: follow-up 9 to about 12:45 PM MT: the still blades mended, the missing runs, the list for `main`; rows 1 and 2 of its list of lacks wait for the lead's ruling; emulator runs before Phase 4.
   - (19) Stills kept, unopened: the audit's closes of Kings 6 and 7 (task 15), the architecture's test and feet render, the kings' clays and maps of this hour, the specks' four closes, older ones of tasks 13 and 14.
   - (21) The one light: task 15 warmed floor and plinths and darkened the walls (`3327029`); still apart: beams and soffits pale, floor evenly bright, gold flat; the light's fall by regions is the audit's (task 16), the bake's the architecture's.
@@ -32,7 +32,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (23) By the manager's mail of 6:57 AM MT and the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why to the manager.
   - (24) Fire and lit air: the landing keeps `agent/gallery-fire` at `435f33b`; `9049f58` not taken (low dust gone, cores dimmer); follow-up 23 to about 12:40 PM MT: dust back, fans of shafts, bright cores, then King 1's sheets and gold.
   - (25) King 3's footing: the landed plinth (`41f56e5`) is laid to his soles at `de37ed9`; his longer shaft (`125aa08`, butt 0.0012 m off the soles' plane) and the stone of `9e88367` laid to it join in task 16.
-  - (26) Every king's fire sheets: baked again with the hall's emitter (flame, 500 W, `indirectClamp` 6.0; they had 260 W point lights, the audit's measure); asked of Kings 1, 2, 3, 6; King 7 at his next round.
+  - (26) Every king's fire sheets: baked again with the hall's emitter (flame, 500 W, `indirectClamp` 6.0; they had 260 W point lights, the audit's measure); asked of Kings 1, 2, 3, 6 and 7 in their rounds.
 - Extensions: 0
 - Shared rules: `kit/shared/` copied from `studio-workflow` at commit: `f3d58b2`, by the planner. The Builder's own copy in Phase 0: done Dec 2, 2026, 5:41 PM MT, at commit `7921650`: five files unchanged, `PERPLEXITY-FACTS.md` not copied (addendum 001, Part E).
 - Review page: the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ (not published; made new at every phase gate; last put up Dec 2, 2026, 9:25 PM MT from commit `d025291`). The public review page on Vercel: none yet.
@@ -796,11 +796,11 @@ none
 
 - The lead's disk: 20 GB, 2,297 MB free at 11:53 AM MT, Dec 3; `work.freeDiskGb` is 10: heavy work goes to helpers' machines; under about 2 GB the manager is mailed; planning's folders are never removed for room.
 - The picture generator's row of `ASSETS.md` holds UNKNOWN ("Tool record"). If it still does when a review stop is first delivered, the block of that stop names it in one line, with no question.
-- The first models load on `main` since `fa1d941`: MEASURED by the headset's builder: 103 requests while `gallery` loads, none leaves the site, no decoder needed; its test is on `main` since `b0f2e2e`.
 - Addendum 006, rule 14: the walk table's rows of its rules 11 and 12, and the check of cues never bought, stand on `agent/walk-cues-006` (`bbfeb1b`), not on `main`; open until that branch is read and taken.
 - Addendum 006, rule 16: each status until the bay is whole shows the bay's newest still at the look view with `LOOK` as a file of its own, named work in progress, and says in one line what is missing.
 - Addendum 007, Part B: every figure with a face or hands starts from MPFB's CC0 base, shaped by script; Blender Studio bundle second, meshes only, never a face; large form first; rows name the route; `CREDITS.md` begins with MPFB's line.
 - The kings' surface sheets: made with the workspace's picture generator (`kit/06-ASSETS.md`, line 110), 4 takes a sheet at most, each picture untouched with its recipe on its branch, takes counted in each report; told to the manager (11:20 AM MT).
+- Review stop 2 (the manager's mail, 11:48 AM MT, Dec 3): Brandon has the test as an explained video in the manager's chat and answers by number; every later sound review carries such cards; no paid call meanwhile.
 - The manager's mail of 4:45 AM MT, Dec 3: before any mesh out of Blender Studio's Human Base Meshes bundle is used, the manager is asked; nothing out of it goes into a figure until the answer is back.
 - The manager's mail of 5:59 AM MT, Dec 3 (headset): the session inputs are on `main` since `b0f2e2e`, measured in the emulator only (`iwer` 2.9.2, a dev dependency), never in a headset; the emulator runs are due before Phase 4.
 
@@ -832,7 +832,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - Branch `agent/blender-gallery-bay1` (`33aa02c`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
 - `/root/ruling_audit_and_gate_builder` (own machine): task 16 running on `agent/gallery-landing` (`0067cb9`; `3327029` is on `main` as `76b7899`): the light's fall by regions, newer takes, the emitter's table, the list for `main`; limit about 12:45 PM MT.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
-- `/root/king7_mpfb_figure_builder` (own machine; started 4:51 AM MT): King 7 of `T-E` at right 1, MPFB route; branch `agent/king7-mpfb` at `61cc3a7` (report on round 10 at `03d21ba`), never merged into `main`; round 11 running; limit 12:11 PM MT.
+- `/root/king7_mpfb_figure_builder` (own machine; started 4:51 AM MT): King 7 of `T-E` at right 1, MPFB route; branch `agent/king7-mpfb` at `61cc3a7` (report on round 11), never merged into `main`; round 12 running; limit about 12:57 PM MT.
 - `/root/king2_mpfb_figure_builder` (own machine; started 4:51 AM MT): King 2 of `T-D` at right 2, MPFB route; branch `agent/king2-mpfb` at `a6e35af` (report on follow-up 10 at `16d0d89`), never merged into `main`; follow-up 11 running; limit about 12:40 PM MT.
 - `/root/king6_mpfb_figure_builder` (own machine; started 5:28 AM MT): King 6 of `T-E` at left 2, MPFB route; branch `agent/king6-mpfb` at `5a8c9ff` (report on follow-up 9 at `c6f644c`), never merged into `main`; follow-up 10 running; limit about 12:45 PM MT.
 - `/root/king3_mpfb_figure_builder` (own machine; started 5:28 AM MT): King 3 of `T-D` at left 3, MPFB route; branch `agent/king3-mpfb` at `d76d751` (report on follow-up 8 at `125aa08`), never merged into `main`; follow-up 9 running; limit about 12:40 PM MT.
@@ -1467,6 +1467,12 @@ none
   - 11:53 AM MT: messages: follow-ups to the bay (23), King 2 (11), King 3 (9), King 6 (10), the headset (9), the architecture (8); task 16 to the audit; the generator's ruling told to Kings 2 and 3.
   - 11:53 AM MT: mail to the manager at 11:47 AM MT (150 words): the third landing `76b7899`, the working copy anew, the fire sheets' emitter, the disk and what went; nothing asked.
   - 11:53 AM MT: the forty-eighth status made with the audit's look at `3327029`, King 2's face at `16d0d89` and King 6's face at `c6f644c`; the clock ticked; one mail to the manager this turn.
+  - 11:56 AM MT: King 7's report on round 11 (11:47 AM MT, read after the tick), `61cc3a7` by fetch: gash a groove, foot's front flat, robe's inlay from a generated sheet (1 of 4 takes); stills kept, sha256 equal.
+  - 11:56 AM MT: seen beside `T-E`, King 7's close and feet (`61cc3a7`): daggers, robe and crown read as the sheet's; the gash a thin straight groove, bands on the instep; round 12 sent before the status, with the rebake.
+  - 11:56 AM MT: the manager's mail (11:48 AM MT, read after the tick), kept word for word: landings noted, the generator's ruling stands; Brandon has the sound test as an explained video, 73 numbered cards, in the manager's chat.
+  - 11:56 AM MT: by that mail: Brandon said at 10:31 AM MT (the manager's words, no quote) he cannot approve from audio alone; he answers by number; later sound reviews carry such cards; no paid call until then.
+  - 11:56 AM MT: the forty-eighth status's tick came at 11:53 AM MT, 31 minutes after the forty-seventh's: eight reports, the third landing and the manager's mail fell into one turn; owed to the manager in the next mail.
+  - 11:56 AM MT: the status's first line now names the explained video, STATED by the manager; the text of record filled again and pushed in a mend after the tick.
 
 ## From planning (Dec 1, 2026)
 
