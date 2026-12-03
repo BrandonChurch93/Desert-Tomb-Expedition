@@ -96,7 +96,7 @@ SHEET = {
 
 # The robe's outline: (height, half width), from the outline profile of sheet_table.json.
 ROBE_HALF = [
-    (0.736, 0.050), (0.730, 0.0727), (0.726, 0.079), (0.720, 0.0934), (0.7136, 0.1075), (0.705, 0.119), (0.700, 0.124),
+    (0.736, 0.050), (0.730, 0.0727), (0.726, 0.0765), (0.720, 0.0934), (0.7136, 0.1075), (0.705, 0.119), (0.700, 0.124),
     (0.6887, 0.130), (0.6638, 0.137),   # the rows over 0.69 from measure_widths.py
     (0.6265, 0.1405), (0.600, 0.1444), (0.5767, 0.1475), (0.5393, 0.150), (0.515, 0.143), (0.502, 0.1335),
     (0.4895, 0.124), (0.477, 0.119), (0.4521, 0.1165), (0.400, 0.1156), (0.365, 0.111), (0.3276, 0.1047),
@@ -635,7 +635,10 @@ def build():
     for v in bm.verts:
         if v[play] == hid and v.co.z < z_nk1:
             wn = smooth(max(0.0, min(1.0, (z_nk1 - v.co.z) / (z_nk1 - z_nk0))))
-            v.co.x *= 1.0 - 0.42 * wn
+            # Dec 3, 9:52 AM MT: at 0.740 and 0.735 H the mesh stood 0.027 H wider than the sheet (0.1107 against 0.0833,
+            # 0.1293 against 0.1019: widths_built.json): the neck's base, which made the shoulders' line start high
+            # at the neck and read sloped. Drawn in further (0.42 before).
+            v.co.x *= 1.0 - 0.565 * wn
 
     L = {  # the head's landmarks in the king's frame
         "chin": to_local(Vector((0, y_chin, z_chin))),
@@ -858,6 +861,7 @@ def build():
     # the sheet's is wider. The face round each eye is scaled in the front plane about the eye's middle, full within
     # the eye and fading out before the nose's middle line, the brow and the cheek; the back of the head stays.
     EYE_S = max(1.0, SHEET["eye_open_w"] / 0.0165)
+    SOCKET_D, CHEEK_D = 0.0040 * H, 0.0030 * H
     eye_mid = []
     for gname, ids in eye_ids.items():
         ep_ = [to_local(rest[i]) for i in ids]
@@ -879,6 +883,22 @@ def build():
                 dzs += 0.6 * (EYE_S - 1.0) * w_ * wy_ * ddz      # less in height: the sheet's eye is a long almond
             v.co.x += dxs
             v.co.z += dzs
+    # The face's depth, CHOSEN (the sheet is one front view; the lead, Dec 3, 9:52 AM MT): as a carved face has it, the
+    # eyes lie in sockets under the brow's ridge (the eye and its lids set back 0.0040 H, the brow and the nose's
+    # bridge stay), and the cheekbones stand forward under and outside the eyes (0.0030 H).
+    for v in bm.verts:
+        if v[play] != hid:
+            continue
+        dy_ = 0.0
+        for c_, er_ in eye_mid:
+            ddx, ddz = v.co.x - c_.x, v.co.z - c_.z
+            wy_ = 1.0 - smooth(max(0.0, min(1.0, (v.co.y - (c_.y + 0.5 * er_)) / 0.06)))
+            r_ = math.hypot(ddx, ddz * (2.0 if ddz > 0 else 1.2))      # the socket ends sooner toward the brow
+            R0 = max(0.0085 * H, 1.12 * er_)
+            dy_ += SOCKET_D * (1.0 - smooth(max(0.0, min(1.0, (r_ - R0) / (0.0240 * H - R0))))) * wy_
+            r2_ = math.hypot(v.co.x - 1.28 * c_.x, v.co.z - (c_.z - 0.0210 * H))
+            dy_ -= CHEEK_D * (1.0 - smooth(max(0.0, min(1.0, r2_ / (0.0200 * H))))) * wy_
+        v.co.y += dy_
     hv, hp, hix = [], [], {}
     for f in bm.faces:
         if all(v[play] == hid for v in f.verts):
@@ -890,7 +910,10 @@ def build():
                 poly.append(hix[v.index])
             hp.append(poly)
     head_bvh = BVHTree.FromPolygons(hv, hp)
-    WRAP = {0.0: (-0.004, 1.0), 0.06: (0.010, 1.0), 0.14: (0.022, 0.65), 0.24: (0.028, 0.3)}   # (offset from the skin, weight)
+    # Dec 3, 9:52 AM MT: the upper edge without the step. The rings on the face stood 10 mm out of the skin 6 % of the way
+    # down and 22 mm at 14 %: a ledge across the cheeks. Now the beard leaves the skin slowly (2, 7 and 16 mm), so its
+    # upper edge lies in the cheek and is told by the curls alone.
+    WRAP = {0.0: (-0.004, 1.0), 0.06: (0.002, 1.0), 0.14: (0.007, 0.9), 0.24: (0.016, 0.55)}   # (offset from the skin, weight)
     wrap_hits = 0
 
     def wrap_ring(ring, t):
@@ -970,6 +993,7 @@ def build():
             continue
         ec = sum(ep, Vector()) / len(ep)
         e_r = sum((q - ec).length for q in ep) / len(ep)
+        ec = ec + Vector((0.0, SOCKET_D, 0.0))      # the ball stands back in its socket
         inside = []
         ST = e_r / 14.0
         for ix in range(-36, 37):

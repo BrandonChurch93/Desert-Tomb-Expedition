@@ -339,20 +339,20 @@ def main():
     alb = np.where(inlay[..., None], stone, alb)       # the joints between the pieces are in height and roughness only
     rough = np.where(inlay, np.where(joint, 0.62, 0.30 + 0.10 * hsh), rough)
     metal = np.where(inlay, 0.0, metal)
-    height = np.where(inlay, -0.0013 - np.where(joint, 0.0008, 0.0) + 0.0004 * hsh, height)
-    height = np.where(border, height + 0.0010, height)
+    height = np.where(inlay, -0.0009 - np.where(joint, 0.0004, 0.0) + 0.0002 * hsh, height)
+    height = np.where(border, height + 0.0006, height)
     rough = np.where(border, 0.28, rough)
     # the middle strip's two fine lines and the hem's line
     lines = (part == PID["robe"]) & (n_fr > 0.15) & (zf > 0.096) & (zf < 0.700) & (np.abs(ax - 0.0185) < 0.0011)
     hem = (part == PID["robe"]) & (np.abs(zf - 0.094) < 0.0012)
     cut = lines | hem
-    height = np.where(cut, height - 0.0015, height)
+    height = np.where(cut, height - 0.0010, height)
     rough = np.where(cut, 0.46, rough)
 
     # the tower: courses of masonry, a door in the lowest tier, windows above (dark, not metal)
     tower = part == PID["tower"]
-    course = tower & (np.abs((zf / 0.0078) - np.rint(zf / 0.0078)) < 0.07)
-    height = np.where(course, height - 0.0009, height)
+    # Dec 3, 9:52 AM MT: the tower is gold as the cap under it. The courses of masonry cut into it (0.9 mm, every
+    # 0.0078 H) made it read as brown brick in the hall and are gone: its gold, roughness and hammer marks are the cap's.
     tfront = tower & (n_fr > 0.6)
     door = tfront & (np.abs(xf) < 0.0085) & (zf > 0.899) & (zf < 0.9190)
     wins = tfront & (((np.abs(ax - 0.021) < 0.0028) & (zf > 0.9400) & (zf < 0.9490)) | ((np.abs(xf) < 0.0028) & (zf > 0.9650) & (zf < 0.9750)))
@@ -366,7 +366,7 @@ def main():
     band = (part == PID["cap"]) & (zf < 0.8425) & (zf > 0.8310)
     ang = np.arctan2(x, fr - 0.02)
     bead = np.abs(np.sin(ang * 0.22 * H / (0.0062 * H) * math.pi))
-    height = np.where(band, height + 0.0022 * bead - 0.0008, height)
+    height = np.where(band, height + 0.0015 * bead - 0.0006, height)
 
     # the beard and the moustache: rows of curls
     hair = (part == PID["beard"]) | ((part == PID["uraeus"]) & (zf < 0.80))
@@ -381,7 +381,10 @@ def main():
     if np.any(beard & cover):
         fr_ax = float(np.median(fr[beard & cover])) - 0.06
         s_arc = np.arctan2(x, np.maximum(fr - fr_ax, 1e-3)) * 0.16      # metres round the beard, about
-        ROWH, CW = 0.0047 * H, 0.0045 * H      # finer: the sheet's curls are small and tight
+        # measure_curls.py (curls_table.json): on the sheet's cheeks one curl stands 0.005 H from the next, across and
+        # down; lower the rows stand 0.007 H apart. Small curls in level rows all over the beard (the lead, Dec 3,
+        # 9:52 AM MT), in the place of the wavy strands that hung under the mouth.
+        ROWH, CW = 0.0056 * H, 0.0050 * H
         rk = np.floor(z / ROWH)
         vv = z / ROWH - rk
         uu = s_arc / CW + 0.5 * (rk % 2)
@@ -398,8 +401,8 @@ def main():
         su = (s_arc + 0.0018 * H * np.sin(2.0 * math.pi * z / (0.014 * H))) / SW
         strand = 0.5 + 0.5 * np.cos(2.0 * math.pi * su)
         hang = np.clip((0.768 - zf) / 0.012, 0.0, 1.0)             # 0 on the cheeks, 1 from 0.756 H down
-        relief = (1.0 - hang) * dome + hang * strand
-        height = np.where(beard, 0.0015 * relief - 0.0006, height)
+        relief = dome
+        height = np.where(beard, 0.0013 * relief - 0.0005, height)
         rough = np.where(beard, rough + 0.02 * (1.0 - relief), rough)
     # the cobra: ribs across its hood
     cobra = (part == PID["uraeus"]) & (zf > 0.84)
@@ -410,7 +413,9 @@ def main():
     # Dec 3, 9:12 AM MT: with the sliver islands welded, 56 % of the texels over the normal map's 99th hundredth of tilt
     # lay on the rope's twist and 39 % on the inlay's edges (printed by this script). The twist is 2.0 mm now (3.0 before)
     # and the inlay's steps are two thirds of what they were, so the figure's tilt comes nearer King 1's.
-    height = np.where(rope, 0.0020 * tw, height)
+    # Dec 3, 9:52 AM MT, tilt toward King 1's: twist 1.4 mm (2.0 before), the inlay's steps, the cut lines and the
+    # cap's beads lower again.
+    height = np.where(rope, 0.0014 * tw, height)
     rough = np.where(rope, 0.30 - 0.05 * tw, rough)
     # the staff: a rule with its marks, each fifth one longer
     staff = (part == PID["staff"]) & (n_fr > 0.6)

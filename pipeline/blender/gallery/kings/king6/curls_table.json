@@ -1,0 +1,50 @@
+{
+ "cheek_left": {
+  "across": {
+   "pixels": 7,
+   "in_H": 0.0054,
+   "peak": -0.049
+  },
+  "down": {
+   "pixels": 7,
+   "in_H": 0.0054,
+   "peak": 0.024
+  }
+ },
+ "cheek_right": {
+  "across": {
+   "pixels": 4,
+   "in_H": 0.0031,
+   "peak": 0.127
+  },
+  "down": {
+   "pixels": 6,
+   "in_H": 0.0047,
+   "peak": -0.071
+  }
+ },
+ "under_the_mouth": {
+  "across": {
+   "pixels": 3,
+   "in_H": 0.0023,
+   "peak": 0.109
+  },
+  "down": {
+   "pixels": 9,
+   "in_H": 0.007,
+   "peak": 0.105
+  }
+ },
+ "hanging_end": {
+  "across": {
+   "pixels": 3,
+   "in_H": 0.0023,
+   "peak": 0.268
+  },
+  "down": {
+   "pixels": 9,
+   "in_H": 0.007,
+   "peak": 0.022
+  }
+ }
+}
