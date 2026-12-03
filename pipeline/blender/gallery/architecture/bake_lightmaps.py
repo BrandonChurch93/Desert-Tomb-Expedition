@@ -28,8 +28,12 @@ RGBM_POWER = 4
 OUT = os.path.join(BH.OUT_ASSETS, 'lightmaps')
 MAPS = os.path.join(BH.OUT_ASSETS, 'maps')
 LIGHT_COLOR = (1.0, 0.60, 0.27)      # warmer than white, less red than the first bay's (1, 0.5, 0.15): LOOK keeps blue walls blue
-LIGHT_W = 260.0
-LIGHT_REACH = 14.5                    # metres, as the staging's torch lights (PointLight distance)
+LIGHT_W = 400.0
+# metres. Measured by patches against LOOK (measure_patches.py): with a reach of 14.5 m (the staging's PointLight
+# distance) the beam 6 m past the last lit torch stood at 8.7 times LOOK's share and the hall read evenly lit. LOOK
+# holds a shaft 3.5 m from a flame lit and a beam 6 m from it black: the window ends at 6.5 m.
+LIGHT_REACH = 6.5
+KING_BOX = 0.7                        # the layout's king solids, 0.8 x 3.5 x 1.0 m, taken at this share of width and depth
 CLAMP = 40.0                          # the inside of a bowl sits in its own flame: clamp so the range serves the hall
 
 
@@ -109,6 +113,21 @@ def main():
     hall.data.uv_layers.active = hall.data.uv_layers['LightmapUV']
     for m in hall.data.materials:
         m.node_tree.nodes.active = m.node_tree.nodes['target']
+    # the kings are other builders': here each stands in as the layout's own solid, so that he casts his shadow into
+    # the sheets (wall behind him, floor and plinth beside him). He is not baked and not exported.
+    import json as _json
+    lay = _json.load(open(os.path.join(D.REPO, 'world', 'layout.json')))
+    kmat = bpy.data.materials.new('king_stand_in'); kmat.use_nodes = True
+    kb = kmat.node_tree.nodes['Principled BSDF']; kb.inputs['Base Color'].default_value = (0.20, 0.14, 0.05, 1); kb.inputs['Roughness'].default_value = 1.0
+    nk = 0
+    for s_ in lay['areas'][7]['solids']:
+        if s_.get('kind') == 'statue' and str(s_.get('name', '')).startswith('Gold king'):
+            cx, cy, cz = s_['centre']; sx, sy, sz = s_['size']
+            bpy.ops.mesh.primitive_cube_add(size=1.0, location=(cx, -cz, cy))
+            kob = bpy.context.view_layer.objects.active; kob.scale = (sx * KING_BOX, sz * KING_BOX, sy)
+            kob.data.materials.append(kmat); kob.select_set(False); nk += 1
+    print('king stand-ins in the bake:', nk)
+    bpy.ops.object.select_all(action='DESELECT'); hall.select_set(True); bpy.context.view_layer.objects.active = hall
     world = bpy.data.worlds.new('black'); world.use_nodes = True
     world.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.0; sc.world = world
     ld = bpy.data.lights.new('fire', 'POINT'); ld.color = LIGHT_COLOR; ld.energy = LIGHT_W; ld.shadow_soft_size = 0.11

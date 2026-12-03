@@ -96,11 +96,11 @@ def gold_layer(h, w, seed):
     """Mirror gold: a clean deep colour, low roughness, only large soft dents (no grain)."""
     n1 = fbm(h, w, 2.6, seed); n2 = fbm(h, w, 1.6, seed + 1)
     alb = GOLD[None, None, :] * (0.86 + 0.16 * n1[..., None])      # deeper and less even than a fresh leaf
-    rough = 0.17 + 0.13 * n1 + 0.05 * (n2 > 0.72)
+    rough = 0.11 + 0.09 * n1 + 0.04 * (n2 > 0.72)                  # a mirror: measured mean on the bare gold was 0.33, too dull
     # old leaf: a few large, soft, darker and duller clouds (no grain: the gold stays a mirror between them)
     tar = np.clip((fbm(h, w, 2.5, seed + 2) - 0.56) * 4.0, 0, 1)
     alb = alb * (1 - 0.22 * tar[..., None]) * np.array([1.0, 0.96, 0.90], np.float32)[None, None, :] ** tar[..., None]
-    rough = rough + 0.16 * tar
+    rough = rough + 0.12 * tar
     height = n1 * 1.0
     return alb, rough, height
 
@@ -334,7 +334,7 @@ def paint_ceiling():
     lum, hm, rg = plaster(w, w, ppm, 2)
     lum = lum / lum.mean()
     # a blue that stays blue under the torches' warm light (LOOK): lighter and cooler than the walls' deep field
-    cblue = np.array([30, 50, 150], np.float32) / 255
+    cblue = np.array([22, 42, 118], np.float32) / 255      # deeper: beside LOOK the first (30, 50, 150) read bright and violet
     base = cblue[None, None, :] * (0.60 + 0.55 * lum[..., None]) * (0.85 + 0.3 * fbm(w, w, 2.2, 51)[..., None])
     im = Image.new('L', (w, w), 0); dr = ImageDraw.Draw(im)
     rng = np.random.default_rng(SEED + 11)
@@ -464,7 +464,7 @@ def paint_end_wall():
 
 def paint_beam():
     Wb = 1024; ppm_u = Wb / D.BEAM_TILE_L
-    alb, rg, hh = stone(Wb, Wb, ppm_u, (0.43, 0.37, 0.30), 8)       # the underside: dark stone in LOOK, not pale
+    alb, rg, hh = stone(Wb, Wb, ppm_u, (0.29, 0.25, 0.20), 8)       # the underside: dark stone in LOOK, not pale
     V = ((Wb - 1 - np.arange(Wb))[:, None] + 0.5) / Wb * np.ones((1, Wb)); U_m = (np.arange(Wb)[None, :] + 0.5) / ppm_u * np.ones((Wb, 1))
     metal = np.zeros((Wb, Wb), np.float32); rough = np.clip(0.78 + 0.18 * rg, 0, 1)
     face = V > 0.61

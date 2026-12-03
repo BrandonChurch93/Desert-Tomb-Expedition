@@ -94,7 +94,7 @@ After `build_hall.py --export` the rectangles of baked light may move: bake ever
   of a map or a model alone, delete `dist/build-record.json` (git ignores `dist/`) before the still.
 - Set beside `LOOK` in the world, in the maps: the bell is painted along its surface up to the gold lip; the gold is
   deeper, with a few large soft clouds of duller leaf; the side walls' paint is duskier (less pure, the gold leaf kept); the beams' underside is dark
-  stone; the sand drifts are deeper at the walls (0.26 to 0.53 m) and reach to 2.0 m from them.
+  stone; the ceiling's blue is deeper, (22, 42, 118) for (30, 50, 150); the sand drifts are deeper at the walls (0.26 to 0.53 m) and reach to 2.0 m from them.
 - What the gold reflects: the scene sets no environment, so the loader takes one picture of the hall all round (a
   cube, 128 px a face) from the aisle at `[0, -1.85, -80.85]`, blurs it by roughness (PMREM) and gives it to the hall's
   materials as their mirror picture, weighted at each spot by the baked light there (a pillar in the dark does not
