@@ -311,3 +311,33 @@ between the marks the gold keeps a roughness near 0.2 and metal 1.
   change) under sheets baked for the mesh of `9dd1e3a`: his light in these stills is not valid.
 - The broken plinth reads as one block with a tipped top and one block under the spear: it is not yet broken into
   several blocks at other heights as `S08` shows it. Chunks on the floor: 0.719 m from the path's line.
+
+## Follow-up 7: the plinth of left 3 in several blocks, the warmth of stone, the gold's wear
+
+- The plinth of left 3 (`extras.py`, `part_plinth_broken`; 962 triangles): the top course past the break has tipped
+  with the plane of King 3's soles and is cracked across between them into two blocks, the far one shorter and
+  thinner; under it two stepped blocks of the base course; on the pillar's side the plinth stands to its full height
+  with its aisle face broken away; before it a low block, a fallen block that leans, and eleven chunks on the floor.
+  Break faces: every face is a grid whose inner points are knocked in or out on their own; edges stay closed.
+- King 3's footing is read from `king3_footing.json`, which `take_king3_footing.py` takes from his manifest by fetch
+  (`agent/king3-mpfb` at `05472ba`: the butt 0.0013 m off the plane of both soles). The block under the butt is out;
+  the butt's point lies over the same block as the sole on the pillar's side. MEASURED (`king3_contact.md`): his
+  point of the butt 0.0065 m over the stone; the soles' own points 0.0006 to 0.0071 m; one vertex of him 0.0010 m
+  inside the stone. His `king3.glb` on that branch (sha256 `747b5b2b…`, to `5f2e881`) is the file of `de37ed9` still:
+  in it the butt's lowest vertices stand 0.098 to 0.102 m over the stone. The feet render shows that file.
+- The chunks: 0.757 m from the path's line (the leg (2.6, -80.85) to (-2.6, -84.35)); before 0.719 m.
+- Warmth (`measure_warmth.py`, `warmth_table.md`): hue and saturation of the median colour over the aisle's floor,
+  the plinths' faces and tops and the soffits. MEASURED at `41f56e5`: this hall stood yellower than `LOOK` (floor
+  between the fires hue 30 against 24 degrees), more saturated (0.68 against 0.57), and darker (0.67); the floor
+  darker down the middle than at its sides (0.73 where `LOOK` has 1.08). Changed: the stone's albedo
+  (`paint_maps.py`), not the light's colour (the flame's colour is the loader's and stays): slabs (0.60, 0.525, 0.485)
+  with a worn pale walk down the middle (0.87 + 0.23 at the axis), sand (0.70, 0.615, 0.53), the soffits' stone
+  (0.172, 0.116, 0.100), the plinths' tops 0.60 / 0.55 / 0.52 of what they were, their faces 1.10 / 1.02 / 0.98.
+  The saturation stays over `LOOK`'s: `LOOK`'s blue is higher at the same red and green, which is its haze and a
+  paler flame, neither of them the stone's.
+- Wear (`measure_wear.py`, `wear_table.md`): three ragged patches on the drum where the leaf is gone to the dark
+  ground, with a halo of dull patina. The measure does not part wear from the mirror's picture of the dark hall.
+- Bake: the top glow light 24 W (was 60 W). The bell's pigment 2.1 times (was 1.55).
+- Not from a clean bake: the floor's walk (first 0.80 + 0.46) and the drum's patches (first seven, then five) were
+  painted again after the bake of this take; the sheets hold the bounce of the first paint. A clean run of the
+  commands bakes with the last paint.

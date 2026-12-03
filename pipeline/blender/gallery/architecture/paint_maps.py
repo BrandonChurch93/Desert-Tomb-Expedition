@@ -235,11 +235,11 @@ def paint_pillar():
     rough = mix(rough, 0.62, patm * 0.8); metal = metal * (1 - 0.55 * patm)
     height = height - (ding * 0.96 + pat * 0.15) * bare          # follow-up 6: by the same ratio (1.6 -> 0.96, 0.25 -> 0.15)
     # follow-up 7: the gold is worn. LOOK's shafts carry a few large dark patches, a hand to two hands across, ragged, where the
-    # leaf is gone to the dark ground under it (measure_wear.py). Five on the drum; each pillar is turned otherwise.
+    # leaf is gone to the dark ground under it (measure_wear.py). Three on the drum (five stood at 3.5 compact dark patches to a shaft's face where LOOK has 1.2); each pillar is turned otherwise.
     rngw = np.random.default_rng(SEED + 77); ppm_w = w / (math.pi * 0.9)
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     wm = np.zeros((h, w), np.float32)
-    for _ in range(5):
+    for _ in range(3):
         cx = rngw.uniform(0, w); cy = h * (1 - v_of(rngw.uniform(1.05, 3.9))); rx = rngw.uniform(0.08, 0.17) * ppm_w; ry = rngw.uniform(0.10, 0.22) * ppm_w
         for _l in range(3):                                   # three lobes to a patch: no ovals
             ox, oy = rngw.normal(0, 0.55) * rx, rngw.normal(0, 0.55) * ry; k = rngw.uniform(0.55, 1.0)
@@ -380,7 +380,8 @@ def paint_floor():
     tone = 0.84 + 0.30 * slab_id + 0.10 * fbm(Hh, W, 2.0, 41)
     alb = alb * tone[..., None]
     Xc = (np.arange(W)[None, :] / W - 0.5) * D.HALL_W
-    alb = np.clip(alb * (0.80 + 0.46 * np.exp(-(Xc / 0.95) ** 2))[..., None], 0, 0.92)       # the worn walk down the middle
+    # (0.80 + 0.46 first: the middle then stood at 1.56 times the sides where LOOK has 1.08; this is by that measure)
+    alb = np.clip(alb * (0.87 + 0.23 * np.exp(-(Xc / 0.95) ** 2))[..., None], 0, 0.92)       # the worn walk down the middle
     alb = mix(alb, np.array([0.10, 0.08, 0.06], np.float32)[None, None, :], np.clip(joint * 1.3, 0, 1) * 0.85)
     # cracks across a few slabs
     cr = Image.new('L', (W, Hh), 0); dr = ImageDraw.Draw(cr)

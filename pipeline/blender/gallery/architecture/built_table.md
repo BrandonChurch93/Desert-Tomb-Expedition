@@ -8,7 +8,7 @@ Every row is in work; none is called more than that.
 | pillar | 18 / 18 | drum 0.9 across, 5.5 high, base y -3.5, top y 2.0; x +-3.95; z -73.85..-101.85 step 3.5 | height 5.500, y -3.500..2.000; drum 0.900 across; z -73.85..-101.85 step 3.50 | foot disc 1.32 and bell rim 1.68 across are wider than the layout's 0.9 cylinder (from LOOK); the bell enters the wall by 0.39 m |
 | pillar splits | - / 0 | pictured (fractions of the pictured height): foot 0.022, base band to 0.195, shaft to 0.65, top band to 0.8, painted bell to 0.915, lip to 0.965 | m above the floor: foot 0.12, base band 1.07, shaft 3.58, top band 4.40, painted bell 5.03, lip 5.31, abacus 5.50 | pictured pillar 6.7 m (S08) to 7.2 m (LOOK) by the layout cameras; the layout's 5.5 m holds |
 | plinth | 16 / 15 | [1.6, 0.7, 1.2] m, top y -2.80, x +-3.45, z -75.4..-99.9 step 3.5 | [1.600, 0.700, 1.200] m, top y -2.800; first at [-3.450, -3.150, -75.400] | left 3 is the broken one (extras.py) |
-| plinth, broken, left 3 | 1 / 0 | centre [-3.45, -3.15, -82.4]; king 3 leans 18 deg about z, soles at y -2.80 | bounds [-4.250, -3.500, -83.125]..[-1.850, -2.612, -81.800] | see extras.py for the top it leaves |
+| plinth, broken, left 3 | 1 / 0 | centre [-3.45, -3.15, -82.4]; king 3 leans 18 deg about z, soles at y -2.80 | bounds [-4.267, -3.500, -83.073]..[-1.908, -2.608, -81.699] | see extras.py for the top it leaves |
 | wall_side | 1 / 2 | inner face x -+4.40, 34.3 long, 6.8 high (y -3.5..3.3) | [-4.400, -3.500, -104.500]..[-4.400, 2.000, -70.200] | face made 5.5 m high: the 1.3 m above y +2.0 lies behind the beam |
 | wall_side | 1 / 2 | inner face x -+4.40, 34.3 long, 6.8 high (y -3.5..3.3) | [4.400, -3.500, -104.500]..[4.400, 2.000, -70.200] | face made 5.5 m high: the 1.3 m above y +2.0 lies behind the beam |
 | floor | 1 / 1 | 8.8 x 34.3, top y -3.50 | [-4.400, -3.500, -104.500]..[4.400, -3.500, -70.200] |  |
@@ -28,7 +28,7 @@ Every row is in work; none is called more than that.
 |---|---|---|---|
 | pillar | 3040 | 18 | 54720 |
 | plinth | 30 | 15 | 450 |
-| plinth_broken | 99 | 1 | 99 |
+| plinth_broken | 962 | 1 | 962 |
 | torch | 584 | 16 | 9344 |
 | wall_side | 2 | 2 | 4 |
 | floor | 2 | 1 | 2 |
@@ -39,4 +39,4 @@ Every row is in work; none is called more than that.
 | torch_holder | 290 | 1 | 290 |
 | sand | 1442 | 1 | 1442 |
 | cobweb | 96 | 10 | 960 |
-| all | | 70 | 73583 |
+| all | | 70 | 74446 |
