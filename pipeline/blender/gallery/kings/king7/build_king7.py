@@ -37,6 +37,8 @@ OUTLINE = SHEET["outline_frac_H"]
 
 HAND_SCALE = 1.28
 NOSE_K, NOSE_A0, NOSE_A1 = float(os.environ.get("K7_NOSE_K", 0.64)), 0.015, 0.032  # the nose's strip: its width's share kept, its half width and where the easing ends (fractions of H)
+THUMB_OFF = 0.020  # how far behind the fingers' second joints (toward the chest) the thumb's tip lies, before the hand's scale
+THUMB_DOWN = os.environ.get("K7_THUMB", "1") == "1"  # the thumb laid over the fingers (0: round 7's thumb)
 AGE = float(os.environ.get("K7_AGE", 0.50))      # MPFB's head-age target: an old, gaunt face (0.25 read as young)
 LAUGH = float(os.environ.get("K7_LAUGH", 1.0))   # MPFB's laugh-lines target: the lines that run from the nose's wings down beside the mouth
 MAT_GOLD, MAT_ROBE, MAT_RED, MAT_BLACK = 0, 1, 2, 3
@@ -250,14 +252,39 @@ def pose(rig, P):
             sg = 1.0 if across.cross((ft - fh).normalized()).dot(n_palm) > 0 else -1.0
             for seg, deg in ((1, 78.0), (2, 96.0), (3, 58.0)):
                 rot_bone_world(rig, f"{finger}_0{seg}_{side}", Quaternion(across, math.radians(sg * deg)))
-        # the thumb wraps round the grip toward the index finger's tip (it stood up beside the blade's foot before)
-        tgt = bone_pts(rig, f"index_03_{side}")[1]
-        for seg, lim in ((1, 60.0), (2, 75.0), (3, 75.0)):
-            bname = f"thumb_0{seg}_{side}"
-            th, tt = bone_pts(rig, bname)
-            q = (tt - th).normalized().rotation_difference((tgt - th).normalized())
-            if q.angle > 1e-4:
-                rot_bone_world(rig, bname, Quaternion(q.axis, min(q.angle, math.radians(lim))))
+        # Round 8: the thumb lies over the fingers (it stood up over the fist as a peak). In a fist round a handle the thumb goes
+        # round the handle's far side and lies on the second joints of the fore and middle fingers, on the side of the chest. So
+        # the thumb is first laid straight toward a point bowed out to the chest, then its tip is brought, joint by joint, onto
+        # the second joints of those two fingers from the chest's side.
+        if THUMB_DOWN:
+            back = Vector((0.0, 1.0, 0.0))
+            i2h, i2t = bone_pts(rig, f"index_02_{side}")
+            m2h, m2t = bone_pts(rig, f"middle_02_{side}")
+            tgt = (i2h + i2t + m2h + m2t) / 4.0 + back * (THUMB_OFF * HAND_SCALE)
+            tb = bone_pts(rig, f"thumb_01_{side}")[0]
+            bow = (tb + tgt) / 2.0 + back * 0.05 - across * 0.012
+            for seg in (1, 2, 3):
+                th, tt = bone_pts(rig, f"thumb_0{seg}_{side}")
+                q = (tt - th).normalized().rotation_difference((bow - tb).normalized())
+                if q.angle > 1e-4:
+                    rot_bone_world(rig, f"thumb_0{seg}_{side}", q)
+            for _ in range(8):
+                for seg, lim in ((3, 25.0), (2, 25.0), (1, 12.0)):
+                    bname = f"thumb_0{seg}_{side}"
+                    th, _t = bone_pts(rig, bname)
+                    tip = bone_pts(rig, f"thumb_03_{side}")[1]
+                    q = (tip - th).normalized().rotation_difference((tgt - th).normalized())
+                    if q.angle > 1e-4:
+                        rot_bone_world(rig, bname, Quaternion(q.axis, min(q.angle, math.radians(lim))))
+            print(f"[king7] thumb {side}: tip to its place {(bone_pts(rig, f'thumb_03_{side}')[1] - tgt).length:.4f} m; place from the forefinger's knuckle {tuple(round(x, 3) for x in (tgt - bone_pts(rig, f'index_01_{side}')[0]))}")
+        else:
+            tgt = bone_pts(rig, f"index_03_{side}")[1]
+            for seg, lim in ((1, 60.0), (2, 75.0), (3, 75.0)):
+                bname = f"thumb_0{seg}_{side}"
+                th, tt = bone_pts(rig, bname)
+                q = (tt - th).normalized().rotation_difference((tgt - th).normalized())
+                if q.angle > 1e-4:
+                    rot_bone_world(rig, bname, Quaternion(q.axis, min(q.angle, math.radians(lim))))
     bpy.context.view_layer.update()
     for side in ("r", "l"):  # what the hands do, printed
         wr, _ = bone_pts(rig, f"hand_{side}")
@@ -360,7 +387,8 @@ def build():
         xl = p.x * SH * HEAD_X * (1.0 - SKULL_IN * u * u * (3 - 2 * u)) * (1.0 - JAW_IN * wj) * (1.0 + TEMPLE_OUT * wt)
         # round 8: a long narrow nose. The head's widening had widened the nose and its bridge with it; the strip about the mid line
         # is drawn narrow again from under the nose's base up to the brow, and the skin beside it is eased out to its old place.
-        wn = min(1.0, max(0.0, (zl - 0.836 * H) / (0.006 * H))) * min(1.0, max(0.0, (0.893 * H - zl) / (0.010 * H)))
+        wn = min(1.0, max(0.0, (zl - 0.836 * H) / (0.006 * H))) * min(1.0, max(0.0, (0.893 * H - zl) / (0.008 * H)))
+        wn *= 1.0 - 0.55 * min(1.0, max(0.0, (zl - 0.866 * H) / (0.010 * H)))  # less between the eyes: the lids' inner corners stay closed
         if wn > 0.0 and abs(xl) < NOSE_A1 * H and (p.y - head_piv.y) < 0.0:
             a_ = abs(xl)
             g_ = a_ * NOSE_K if a_ <= NOSE_A0 * H else NOSE_K * NOSE_A0 * H + (a_ - NOSE_A0 * H) * (NOSE_A1 - NOSE_K * NOSE_A0) / (NOSE_A1 - NOSE_A0)

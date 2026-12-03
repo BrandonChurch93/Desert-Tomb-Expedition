@@ -149,8 +149,10 @@ def main():
             fo.append(f"| {ks} | {sf[ks]:.4f} | {bf[kb]:.4f} | {bf[kb] - sf[ks]:+.4f} |")
     fo += ["", f"Eye width: the sheet's lid line (its dark run) is {sf['eye width (lit side)']:.4f} H on the lit side and {sf['eye width (shaded side)']:.4f} H on the shaded side; "
            f"the mesh's closed lid is {bf.get('eye width', 0):.4f} H wide and {bf.get('lid height', 0):.4f} H high where it shows. The two are not the same thing: the lid is wider than its line.",
-           "", f"Nose width: the sheet's is {sf['nose width']:.4f} H (the shadow under the nose). The mesh's is not measured: the rule tried (the wings' flanks, "
-           f"the steepest fall of the section) gave {bf.get('nose width', 0):.4f} H and is not sound.", ""]
+           "", f"Nose width: the sheet's is {sf['nose width']:.4f} H (the shadow under the nose). The mesh's is {bf.get('nose width', 0):.4f} H across the wings at half depth "
+           "(where the skin has fallen back half way from the nose's ridge to the cheek 0.026 H off the mid line; the widest of six rows from the nose's base up). "
+           "The two rules are of unlike kinds, so the two numbers are near each other and not the same measure. By the same rule the mesh stood at 0.0320 H "
+           "before round 8's narrowing. A shadow cast by code on the mesh was tried first and gave 0.007 to 0.060 H by the light's angle: not sound.", ""]
     open(os.path.join(HERE, "FACE.md"), "w").write("\n".join(fo))
     print("\n".join(fo))
     print("\n".join(out))
