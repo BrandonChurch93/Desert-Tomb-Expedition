@@ -77,3 +77,4 @@ time_mt,cue_id,file_num,model,seconds,loop,planned_credits,charged_credits,runni
 "12/02/2026, 21:51:21",P09,1,eleven_v4,,false,27,6,1908,bracket_test_amended (dots)
 "12/02/2026, 21:51:27",C07,1,eleven_v4,,false,27,6,1914,bracket_test_amended (dots)
 "12/02/2026, 21:52:11",A07,1,eleven_v4,,false,27,22,1936,bracket_test_real (dots)
+"12/02/2026, 21:52:19",P09,1,eleven_v4,,false,27,23,1959,bracket_test_real (dots)
