@@ -5,7 +5,7 @@
  "madeBy": "pipeline/blender/gallery/architecture/",
  "placings": 70,
  "triangles": 73006,
- "bytes": 41430225,
+ "bytes": 41489234,
  "files": [
   {
    "path": "public/assets/gallery/architecture/beam.glb",
@@ -202,8 +202,8 @@
   {
    "path": "public/assets/gallery/architecture/maps/cobweb_albedo.png",
    "kind": "map albedo",
-   "bytes": 778230,
-   "sha256": "ff1c7f76afefee4fc16d334b0121616ae6bc91b3442c2cbfc3973cfdf59ff4ca"
+   "bytes": 794645,
+   "sha256": "e44a8b75501ddb38b60759295d1b03ed87e5464e44777615a54d678006bc7b62"
   },
   {
    "path": "public/assets/gallery/architecture/maps/cobweb_normal.png",
@@ -256,8 +256,8 @@
   {
    "path": "public/assets/gallery/architecture/maps/pillar_albedo.png",
    "kind": "map albedo",
-   "bytes": 348954,
-   "sha256": "9cc4e14fac7f6601f13bf0f60525e86aa53b8d5c2411c6a490de9b672a19aaad"
+   "bytes": 372098,
+   "sha256": "b240aec008a4a521c56c2f93d43b308b8a460ae8f114502ca0609a2021f87063"
   },
   {
    "path": "public/assets/gallery/architecture/maps/pillar_normal.png",
@@ -268,8 +268,8 @@
   {
    "path": "public/assets/gallery/architecture/maps/pillar_orm.png",
    "kind": "map orm",
-   "bytes": 426825,
-   "sha256": "452580f139779c53be78f61d577c51b607f52d2df13dcb00c63c16acc3a1e26e"
+   "bytes": 446275,
+   "sha256": "d61feea38b94a99d3a0863c2017d5cb4dbe12fd695495583323679b28b03d4de"
   },
   {
    "path": "public/assets/gallery/architecture/maps/plinth_albedo.png",

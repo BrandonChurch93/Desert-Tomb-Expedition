@@ -95,8 +95,12 @@ def mix(a, b, m):
 def gold_layer(h, w, seed):
     """Mirror gold: a clean deep colour, low roughness, only large soft dents (no grain)."""
     n1 = fbm(h, w, 2.6, seed); n2 = fbm(h, w, 1.6, seed + 1)
-    alb = GOLD[None, None, :] * (0.80 + 0.22 * n1[..., None])      # deeper and less even than a fresh leaf
+    alb = GOLD[None, None, :] * (0.86 + 0.16 * n1[..., None])      # deeper and less even than a fresh leaf
     rough = 0.17 + 0.13 * n1 + 0.05 * (n2 > 0.72)
+    # old leaf: a few large, soft, darker and duller clouds (no grain: the gold stays a mirror between them)
+    tar = np.clip((fbm(h, w, 2.5, seed + 2) - 0.56) * 4.0, 0, 1)
+    alb = alb * (1 - 0.22 * tar[..., None]) * np.array([1.0, 0.96, 0.90], np.float32)[None, None, :] ** tar[..., None]
+    rough = rough + 0.16 * tar
     height = n1 * 1.0
     return alb, rough, height
 
@@ -536,7 +540,7 @@ def paint_cobweb():
                     y = 4 * depth * t * (1 - t) * (0.6 + 0.4 * t) + 0.02 * h
                     pts.append((x, y))
                 ropes.append(pts)
-                dr.line(pts, fill=int(rng.uniform(190, 255)), width=int(rng.uniform(2.5, 6.0) * SS))
+                dr.line(pts, fill=int(rng.uniform(200, 255)), width=int(rng.uniform(5.0, 12.0) * SS))   # ropes of old web: thick enough to read from the aisle
         # threads that fall straight from the ropes, with ragged ends
         for pts in ropes:
             for k in range(0, len(pts), 3):
@@ -570,10 +574,10 @@ def paint_cobweb():
     t = np.maximum(t, cv2.GaussianBlur(t, (0, 0), 2.0 * SS) * 0.9)
     holes = fbm(h, w, 1.5, 78); fine = fbm(h, w, 0.9, 79)
     f = cv2.GaussianBlur(f, (0, 0), 3.0 * SS) * np.clip((holes - 0.42) * 5, 0, 1) * (0.55 + 0.45 * fine)
-    alpha = np.clip(np.maximum(t * (0.7 + 0.3 * fine), f * 0.8), 0, 1)
+    alpha = np.clip(np.maximum(t * (0.75 + 0.25 * fine), f * 1.15), 0, 1)
     V = (np.arange(h) / h)[:, None]; Ux = ((np.arange(w) % (w // 2)) / (w // 2))[None, :]
     alpha *= np.clip((1 - V) / 0.10, 0, 1) * np.clip(Ux / 0.03, 0, 1) * np.clip((1 - Ux) / 0.03, 0, 1)     # nothing at the borders
-    col = np.array([0.56, 0.53, 0.47], np.float32)[None, None, :] * (0.8 + 0.3 * fine[..., None])
+    col = np.array([0.62, 0.59, 0.53], np.float32)[None, None, :] * (0.8 + 0.3 * fine[..., None])
     rgba = np.dstack([col, alpha])
     os.makedirs(OUT, exist_ok=True)
     def u8(a):

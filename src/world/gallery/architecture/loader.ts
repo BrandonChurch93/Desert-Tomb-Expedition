@@ -67,6 +67,10 @@ export interface ArchLightFile {
   readonly layers: readonly ArchLightLayer[];
 }
 
+/** No cap on the baked light of a part, and the cap on the torch's own body (linear, after the tint). */
+export const ARCH_NO_LIGHT_CAP = 1e6;
+export const ARCH_TORCH_LIGHT_CAP = 1.5;
+
 /** Where the picture that the gold mirrors is taken: the aisle, at a walker's eye, among the six torches LOOK has lit. */
 export const ARCH_MIRROR_AT: readonly [number, number, number] = [0, -1.85, -80.85];
 
@@ -129,9 +133,13 @@ export interface ArchLightUniforms {
  * - takes from the fixed torches' live lights their glint only: their spread light is in the baked sheets, with
  *   its shadows. Any other live light (the carried torch) lights the hall in full.
  */
-export function applyArchLight(material: THREE.MeshStandardMaterial, uniforms: ArchLightUniforms): void {
-  material.customProgramCacheKey = () => 'gallery_architecture_v2';
+export function applyArchLight(material: THREE.MeshStandardMaterial, uniforms: ArchLightUniforms, maxLight = ARCH_NO_LIGHT_CAP): void {
+  material.customProgramCacheKey = () => 'gallery_architecture_v3';
+  // A cap on the baked light of this material alone: the torch's own bowl sits a hand from its flame, where the sheet
+  // holds the bake's clamp and every colour burns out to white. The hue is kept, only the level is held.
+  const cap = { value: maxLight };
   material.onBeforeCompile = (shader) => {
+    shader.uniforms.uArchMax = cap;
     shader.uniforms.uArchLight = uniforms.uArchLight;
     shader.uniforms.uArchGain = uniforms.uArchGain;
     shader.uniforms.uArchGlow = uniforms.uArchGlow;
@@ -199,6 +207,7 @@ export function applyArchLight(material: THREE.MeshStandardMaterial, uniforms: A
         uniform vec3 uArchFixed;
         uniform float uArchEnv;
         uniform vec3 uArchTint;
+        uniform float uArchMax;
         varying vec2 vArchLmUv;`,
       )
       .replace('#include <lights_fragment_begin>', begin)
@@ -207,6 +216,7 @@ export function applyArchLight(material: THREE.MeshStandardMaterial, uniforms: A
         `#include <lights_fragment_maps>
         // the sheets are baked with one flame colour; the bake is linear in it, so a tint here is the same as a bake with a paler flame
         vec3 archLight = texture2D( uArchLight, vArchLmUv ).rgb * uArchTint;
+        archLight *= min( 1.0, uArchMax / max( max( archLight.r, max( archLight.g, archLight.b ) ), 1e-4 ) );
         // the hall's own picture (envMap) is mirrored only: its spread light is in the baked sheets already
         iblIrradiance = vec3( 0.0 );
         irradiance += archLight * uArchGain;
@@ -443,7 +453,7 @@ export async function loadGalleryArchitecture(
         material.side = THREE.DoubleSide;
         material.alphaTest = 0.02;
       }
-      applyArchLight(material, uniforms);
+      applyArchLight(material, uniforms, partName === 'torch' ? ARCH_TORCH_LIGHT_CAP : ARCH_NO_LIGHT_CAP);
       disposables.push(material);
 
       const mesh = new THREE.InstancedMesh(geom, material, placings.length);

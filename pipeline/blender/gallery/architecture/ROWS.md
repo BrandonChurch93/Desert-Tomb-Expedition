@@ -88,8 +88,12 @@ After `build_hall.py --export` the rectangles of baked light may move: bake ever
   as a bake with a paler flame of (1.0, 0.69, 0.39), since the bake is linear in the light's colour. Gain on the
   sheets 1.25. Both were set beside `LOOK`: with the bake's own colour and a gain of 2.2 the floor read orange and the
   hall flat and bright.
+- The torch's own body holds its baked light at 1.5 (linear, hue kept): a hand from the flame the sheet holds the
+  bake's clamp of 40, and the bronze bowl burned out to white. No other part is capped.
+- The stills: `npm run still` builds `dist/` again only when `src/`, the config or the layout changes. After a change
+  of a map or a model alone, delete `dist/build-record.json` (git ignores `dist/`) before the still.
 - Set beside `LOOK` in the world, in the maps: the bell is painted along its surface up to the gold lip; the gold is
-  deeper and less even; the side walls' paint is duskier (less pure, the gold leaf kept); the beams' underside is dark
+  deeper, with a few large soft clouds of duller leaf; the side walls' paint is duskier (less pure, the gold leaf kept); the beams' underside is dark
   stone; the sand drifts are deeper at the walls (0.26 to 0.53 m) and reach to 2.0 m from them.
 - What the gold reflects: the scene sets no environment, so the loader takes one picture of the hall all round (a
   cube, 128 px a face) from the aisle at `[0, -1.85, -80.85]`, blurs it by roughness (PMREM) and gives it to the hall's
