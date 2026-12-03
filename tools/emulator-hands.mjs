@@ -40,7 +40,7 @@ async function floorBeside(side, ahead = 0) {
 /** The reach: the walker comes within an arm of the place, bends, and the open hand goes there. */
 async function reach(thing, side, point, label) {
   let r = await e.report();
-  if (Math.hypot(point[0] - r.walker.x, point[2] - r.walker.z) > 0.6) await w.walkTo([point[0], point[2]], { stop: 0.5, perFrame: 2 });
+  if (Math.hypot(point[0] - r.walker.x, point[2] - r.walker.z) > 0.55) await w.walkTo([point[0], point[2]], { stop: 0.4, perFrame: 2 });
   r = await e.report();
   await w.lookAt(point);
   const up = point[1] - r.walker.y;
@@ -129,7 +129,7 @@ try {
   await grab('disc', 'left', await ridePoint(), 'the place where it rides');
   await letGo('disc', 'left', await floorBeside('left'), 'the floor beside the walker', 'drop', ['ground']);
   await grab('brush', 'left', await ridePoint(), 'the belt');
-  await letGo('brush', 'left', await floorBeside('left', 0.45), 'the floor beside the walker, 0.45 m ahead of the sun disc', 'drop', ['ground']);
+  await letGo('brush', 'left', await floorBeside('left', 0.3), 'the floor beside the walker, 0.3 m ahead of the sun disc', 'drop', ['ground']);
   await grab('brush', 'left', await placeOf('brush'), 'the brush on the floor');
   await letGo('brush', 'left', await ridePoint(), 'the belt', 'holster', ['rides_at']);
   await grab('disc', 'left', await placeOf('disc'), 'the sun disc on the floor');
@@ -167,6 +167,7 @@ try {
   // The key and the mask.
   say('key', 'reach, grab, use, put-down', 'none', 'MISSING: not reached in this run. The key lies on the pedestal of the key room (area 6), behind the rooms of the way in; this run ends at the door seal');
   say('mask', 'reach, grab, use, put-down', 'none', 'MISSING: not reached in this run. The mask lies in the sarcophagus (area 8); this run ends at the door seal');
+  lines.push('all | walking with tracked hands | MISSING: a tracked hand has no stick, so with tracked hands the walker moves only by the wearer\'s own steps across his floor; every walk of this run is by a controller\'s stick');
   lines.push('all | nothing passes through the hand, the thing or the world | MISSING: not measured. The live code has no shape for a hand or a held thing, so nothing stops a hand at a solid');
   lines.push('all | the riding places | MISSING: the pry bar, the sun disc and the brush ride at one point over the walker\'s floor in the live code, so a hand there takes the first of them and cannot choose');
   const end = await e.report();

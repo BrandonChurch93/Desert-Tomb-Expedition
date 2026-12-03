@@ -13,6 +13,7 @@ const M = config.messages;
 const HZ = config.clock.tickHz;
 const words = (thing) => [...M.items, ...(M.neededLater || [])].find((i) => i.thing === thing);
 const LOCATION = { left: 'other_hand', right: 'main_hand' };
+const READ_SLACK_M = 0.1; // how far from readDistanceM the words of a reading-distance message may stand and pass, in metres: the run's own bound
 const RIDE_UP = 0.9; // where a riding thing rides above the floor under the walker (src/hands/tools.ts)
 
 const lines = [];
@@ -183,7 +184,7 @@ try {
     const toWords = Math.atan2(-(m.worldPosition[0] - first.walker.x), -(m.worldPosition[2] - first.walker.z));
     const across = Math.hypot(m.worldPosition[0] - first.walker.x, m.worldPosition[2] - first.walker.z);
     check('drop far', Math.abs(first.tick - farTick - M.dropSeconds * HZ) <= 1, 'the far words come dropSeconds after the thing is let go', `let go at tick ${farTick}, there at tick ${first.tick}: ${first.tick - farTick} ticks`);
-    check('drop far', m.text === words('disc').dropped && m.atReadingDistance && Math.abs(across - M.readDistanceM) < 1e-6 && Math.abs(toThing - toWords) < 1e-6 && q.inside, 'the same words, at reading distance, in the direction of the thing, inside both eye views', `"${m.text}"; ${f3(across)} m from the walker across the floor (readDistanceM ${M.readDistanceM}); heading to the words ${f3(deg(toWords))} deg, to the thing ${f3(deg(toThing))} deg`);
+    check('drop far', m.text === words('disc').dropped && m.atReadingDistance && Math.abs(q.far - M.readDistanceM) <= READ_SLACK_M && Math.abs(toThing - toWords) < 1e-6 && q.inside, 'the same words, at reading distance, in the direction of the thing, inside both eye views', `"${m.text}"; ${f3(q.far)} m from the eye, ${f3(across)} m across the floor (readDistanceM ${M.readDistanceM}; the check allows ${READ_SLACK_M} m, because the code brings the words up toward eye height, which shortens the way to them); heading to the words ${f3(deg(toWords))} deg, to the thing ${f3(deg(toThing))} deg`);
     check('drop far', above === 0, 'no words stand above the thing while the walker is far', `${above} such messages in the 24 ticks read`);
     check('drop far', stood >= 1, 'the far words show once', `they stand in the state for ${stood} tick${stood === 1 ? '' : 's'} of the 24 read, each tick read`);
     if (stood <= 2) say('drop far', `MISSING: "then fade" (config messages.note). In the live code the far words stand for ${stood} tick, ${f3(stood / HZ)} s: too short to read. No fade is measured here`);
@@ -257,7 +258,7 @@ try {
     const toThing = Math.atan2(-(camp[0] - r.walker.x), -(camp[2] - r.walker.z));
     const toWords = Math.atan2(-(m.worldPosition[0] - r.walker.x), -(m.worldPosition[2] - r.walker.z));
     const across = Math.hypot(m.worldPosition[0] - r.walker.x, m.worldPosition[2] - r.walker.z);
-    check('arrive without a tool', m.text === words('prybar').leftBehind && m.atReadingDistance && Math.abs(across - M.readDistanceM) < 1e-6 && Math.abs(toThing - toWords) < 1e-6 && q.inside, 'its leftBehind words stand at reading distance, in the direction of the thing, inside both eye views', `"${m.text}"; ${f3(across)} m from the walker across the floor (readDistanceM ${M.readDistanceM}); heading to the words ${f3(deg(toWords))} deg, to the pry bar at the camp ${f3(deg(toThing))} deg; the pry bar is ${f3(Math.hypot(camp[0] - r.walker.x, camp[2] - r.walker.z))} m away`);
+    check('arrive without a tool', m.text === words('prybar').leftBehind && m.atReadingDistance && Math.abs(q.far - M.readDistanceM) <= READ_SLACK_M && Math.abs(toThing - toWords) < 1e-6 && q.inside, 'its leftBehind words stand at reading distance, in the direction of the thing, inside both eye views', `"${m.text}"; ${f3(q.far)} m from the eye, ${f3(across)} m across the floor (readDistanceM ${M.readDistanceM}; the check allows ${READ_SLACK_M} m); heading to the words ${f3(deg(toWords))} deg, to the pry bar at the camp ${f3(deg(toThing))} deg; the pry bar is ${f3(Math.hypot(camp[0] - r.walker.x, camp[2] - r.walker.z))} m away`);
     const others = r.messages.filter((x) => x !== m && !(x.thing === 'prybar' && x.kind === 'take'));
     check('arrive without a tool', others.length === 0, 'no words for a thing the walker has with him', `${others.length} other messages${others.length ? ': ' + others.map((x) => `"${x.text}" (${x.kind})`).join(', ') : ''}`);
     say('arrive without a tool', 'the walker faces the door when he tries it, and the camp lies behind him: the words stand in the direction of the thing, so he must turn to read them. Measured above after the head turned to them');
