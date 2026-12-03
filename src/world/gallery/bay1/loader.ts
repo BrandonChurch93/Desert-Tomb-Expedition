@@ -9,6 +9,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
   applyGalleryFireLight,
   createGalleryLightUniforms,
+  GALLERY_LIGHTING_CONFIG,
   type GalleryEnvCapture,
 } from '../lighting';
 import { createBay1TorchFlame, type Bay1FlameRig } from './flame';
@@ -140,7 +141,10 @@ export async function loadGalleryBay1(
       name: `bay1_${part.id}_mat`,
       map: albedoTex,
       normalMap: normalTex,
-      normalScale: new THREE.Vector2(1.0, 1.0),
+      normalScale: new THREE.Vector2(
+        GALLERY_LIGHTING_CONFIG.goldNormalScale,
+        GALLERY_LIGHTING_CONFIG.goldNormalScale,
+      ),
       aoMap: ormTex,
       aoMapIntensity: 0.7,
       roughnessMap: ormTex,

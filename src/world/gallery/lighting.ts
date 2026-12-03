@@ -21,6 +21,9 @@ export interface GalleryLightingConfig {
   readonly mirror: number;
   readonly goldMirror: number;
   readonly goldFirePointHdr: number;
+  readonly goldNormalScale: number;
+  readonly pillarNormalScale: number;
+  readonly cobwebOpacity: number;
   readonly torchLightCap: number;
   readonly torchLiveStrength: number;
   readonly torchLiveDistanceM: number;
@@ -41,9 +44,12 @@ export const GALLERY_LIGHTING_CONFIG: GalleryLightingConfig = {
   gain: rawGalleryLighting.gain ?? 1.25,
   glow: rawGalleryLighting.glow ?? 0.3,
   envKnee: rawGalleryLighting.envKnee ?? 0.2,
-  mirror: rawGalleryLighting.mirror ?? 1.6,
-  goldMirror: rawGalleryLighting.goldMirror ?? 2.4,
-  goldFirePointHdr: rawGalleryLighting.goldFirePointHdr ?? 22.0,
+  mirror: rawGalleryLighting.mirror ?? 1.15,
+  goldMirror: rawGalleryLighting.goldMirror ?? 1.45,
+  goldFirePointHdr: rawGalleryLighting.goldFirePointHdr ?? 7.5,
+  goldNormalScale: rawGalleryLighting.goldNormalScale ?? 0.35,
+  pillarNormalScale: rawGalleryLighting.pillarNormalScale ?? 0.45,
+  cobwebOpacity: rawGalleryLighting.cobwebOpacity ?? 0.35,
   torchLightCap: rawGalleryLighting.torchLightCap ?? 1.5,
   torchLiveStrength: rawGalleryLighting.torchLiveStrength ?? 3.2,
   torchLiveDistanceM: rawGalleryLighting.torchLiveDistanceM ?? 14.5,

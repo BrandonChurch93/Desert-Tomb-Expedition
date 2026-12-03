@@ -1,0 +1,28 @@
+{
+  "group": "fires",
+  "fireId": "left_3",
+  "fireIndex": 1,
+  "firePosition": [
+    -3.4,
+    -1.0,
+    -80.85
+  ],
+  "encoding": "rgbm_pow4",
+  "power": 4,
+  "range": 11.265419006347656,
+  "premultiplyAlpha": false,
+  "width": 1024,
+  "height": 1024,
+  "cyclesSamples": 64,
+  "diffuseBounces": 4,
+  "bakeSeconds": 74.48,
+  "blockers": "world/layout.json Area 7: floor, walls, pillars, plinths, ceiling and beams as plain diffuse boxes and cylinders",
+  "kingPlaced": "as the layout has him: tilt_z_deg 18.0",
+  "stats": {
+    "peak": 11.265419006347656,
+    "mean": 0.2110947221517563,
+    "nonzero_fraction": 0.5889368057250977,
+    "bytes_exact": true,
+    "max_abs_err_over_peak": 0.0019453915405077402
+  }
+}

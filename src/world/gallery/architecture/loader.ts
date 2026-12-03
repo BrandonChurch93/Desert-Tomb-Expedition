@@ -409,11 +409,19 @@ export async function loadGalleryArchitecture(
         metalnessMap: orm,
         metalness: 1.0,
       });
+      if (partName === 'pillar') {
+        material.normalScale.set(
+          GALLERY_LIGHTING_CONFIG.pillarNormalScale,
+          GALLERY_LIGHTING_CONFIG.pillarNormalScale,
+        );
+      }
       if (def.alpha) {
         material.transparent = true;
+        material.opacity = GALLERY_LIGHTING_CONFIG.cobwebOpacity;
         material.depthWrite = false;
         material.side = THREE.DoubleSide;
         material.alphaTest = 0.02;
+        material.envMapIntensity = 0.0;
       }
       applyGalleryFireLight(material, {
         uniforms: unifiedUniforms,
@@ -421,7 +429,9 @@ export async function loadGalleryArchitecture(
         instanced: true,
         decodeRgbmPow4: false,
       });
-      envCapture.registerMaterial(material);
+      if (!def.alpha) {
+        envCapture.registerMaterial(material);
+      }
       disposables.push(material);
 
       const mesh = new THREE.InstancedMesh(geom, material, placings.length);

@@ -1,0 +1,114 @@
+{
+  "unit": "gallery",
+  "areaId": "7",
+  "kingDesign": "King 7 (T-E, third figure from the left)",
+  "state": "in work",
+  "solid": "Gold king, right 1: King 7",
+  "plinth": "Plinth, right 1",
+  "place": {
+    "solesY": -2.8,
+    "crownTopY": 0.6986,
+    "heightM": 3.4986,
+    "baseThree": [
+      3.85,
+      -2.8,
+      -75.4
+    ],
+    "faces": "-X (the aisle)"
+  },
+  "textureFormatNote": "PNG; albedo sRGB, normal and orm linear. Baked on the figure's own mesh in Blender 4.5.17 (Cycles).",
+  "files": [
+    {
+      "path": "public/assets/gallery/kings/king7/king7.glb",
+      "partId": "gallery.gold-kings-eight-designs",
+      "kind": "model",
+      "triangles": 35778,
+      "uvSets": [
+        "UVMap",
+        "UVLightmap"
+      ],
+      "bytes": 1726872,
+      "sha256": "2cfabd25a8750fd3fcb28c5ccf41f23e9b30f454bf69e4cde774ae0a469c33fe"
+    },
+    {
+      "path": "public/assets/gallery/kings/king7/king7_albedo.png",
+      "partId": "gallery.gold-kings-eight-designs",
+      "kind": "map.albedo",
+      "size": [
+        2048,
+        2048
+      ],
+      "colourSpace": "sRGB",
+      "bytes": 2266874,
+      "sha256": "3b55047d5212117c40144d43183f75021f2bef4c4a28da2a314903da986b9efd"
+    },
+    {
+      "path": "public/assets/gallery/kings/king7/king7_normal.png",
+      "partId": "gallery.gold-kings-eight-designs",
+      "kind": "map.normal",
+      "size": [
+        2048,
+        2048
+      ],
+      "colourSpace": "linear, tangent space, +Y",
+      "bytes": 1262176,
+      "sha256": "15beeaf525d7f25994e379d4c772c36be9f83209a9ce3ebf2af9d3940d099368"
+    },
+    {
+      "path": "public/assets/gallery/kings/king7/king7_orm.png",
+      "partId": "gallery.gold-kings-eight-designs",
+      "kind": "map.orm",
+      "size": [
+        2048,
+        2048
+      ],
+      "colourSpace": "linear: R occlusion, G roughness, B metal",
+      "bytes": 4037269,
+      "sha256": "0f8b09f2438e64246df7a7ba6d88e56b104d17265763cbdb2eacdd9f468196db"
+    },
+    {
+      "path": "public/assets/gallery/kings/king7/king7_fires_right2.png",
+      "kind": "lightmap",
+      "group": "fires",
+      "fireIndex": 8,
+      "encoding": "rgbm_pow4",
+      "colorSpace": "linear",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 1651627,
+      "sha256": "94b51fafaa956d0eac54e69898db816bd6f1304f29f6f0038684be7065c9780e"
+    },
+    {
+      "path": "public/assets/gallery/kings/king7/king7_fires_right2.json",
+      "kind": "lightmap_meta",
+      "group": "fires",
+      "fireIndex": 8,
+      "bytes": 987,
+      "sha256": "f02ac89674c7e3c84c08654cdf9317c60f6b0ae914d1c6bca4507a5a2d34a55f"
+    },
+    {
+      "path": "public/assets/gallery/kings/king7/king7_fires_left2.png",
+      "kind": "lightmap",
+      "group": "fires",
+      "fireIndex": 0,
+      "encoding": "rgbm_pow4",
+      "colorSpace": "linear",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 1725332,
+      "sha256": "bceb0e7a2bc02cbda78a6a4dd2e744b7637ea7b3aaef67ab02cc74c6dde4f358"
+    },
+    {
+      "path": "public/assets/gallery/kings/king7/king7_fires_left2.json",
+      "kind": "lightmap_meta",
+      "group": "fires",
+      "fireIndex": 0,
+      "bytes": 990,
+      "sha256": "e2439df6edaa6b8d571c57d416dbf2ca18b78f38ba7554d5a3c8d519d5deafd8"
+    }
+  ]
+}

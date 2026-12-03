@@ -1,0 +1,46 @@
+{
+  "group": "fires",
+  "fireId": "right_2",
+  "fireIndex": 8,
+  "fireName": "Wall torch on pillar, right 2",
+  "firePosition": [
+    3.4,
+    -1.0,
+    -77.35
+  ],
+  "encoding": "rgbm_pow4",
+  "power": 4,
+  "range": 9.48994255065918,
+  "premultiplyAlpha": false,
+  "width": 1024,
+  "height": 1024,
+  "uvSet": "UVLightmap (TEXCOORD_1)",
+  "cyclesSamples": 64,
+  "diffuseBounces": 4,
+  "lightWatts": 260.0,
+  "lightColour": [
+    1.0,
+    0.5,
+    0.15
+  ],
+  "blockers": 43,
+  "bakeSeconds": 45.08,
+  "state": "in work: a first bake, plain blockers",
+  "stats": {
+    "peak": 9.48994255065918,
+    "mean": 0.1411670744419098,
+    "nonzero_fraction": 0.6815881729125977,
+    "lit_texels_mean_rgb": [
+      0.39974266290664673,
+      0.17524389922618866,
+      0.046310972422361374
+    ],
+    "lit_texels_median_rgb": [
+      0.1498749554157257,
+      0.05214916542172432,
+      0.009501621127128601
+    ],
+    "bytes_exact": true,
+    "max_abs_err_over_peak": 0.0017771691228908718
+  }
+}
