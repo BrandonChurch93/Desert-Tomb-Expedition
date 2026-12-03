@@ -81,7 +81,10 @@ export const KING7_LIGHT_LAYERS = [
   { id: 'left2', png: 'king7_fires_left2.png', meta: 'king7_fires_left2.json', torchIndex: 0 },
 ] as const;
 
-export const KING7_LIGHT_KEY = 'king7_rgbm_pow4_two_fires_v1';
+export const KING7_LIGHT_KEY = 'king7_rgbm_pow4_two_fires_v2';
+
+/** The lead's rule for every king until the hall's light is decided (Dec 3): the fire layers are bound at 0.3 of the bay's strength, light and warm floors alike, so the gold keeps its dark and its modelling. */
+export const KING7_LIGHT_INTENSITY = 0.3;
 
 export interface King7LightUniforms {
   uKing7LmA: { value: THREE.Texture | null };
@@ -131,6 +134,8 @@ export function applyKing7Lightmaps(material: THREE.MeshStandardMaterial, unifor
             float k7B2 = k7B.a * k7B.a;
             vec3 k7Linear = k7A.rgb * (k7A2 * k7A2 * uKing7Range.x * uKing7Lit.x)
               + k7B.rgb * (k7B2 * k7B2 * uKing7Range.y * uKing7Lit.y);
+            k7Linear *= ${KING7_LIGHT_INTENSITY.toFixed(3)}; // the lead's rule of Dec 3: the fire layers at 0.3 of the bay's strength
+            k7Lit *= ${KING7_LIGHT_INTENSITY.toFixed(3)};
             irradiance += k7Linear + vec3(0.055, 0.030, 0.010) * k7Lit;
             radiance += k7Linear * 0.62 + vec3(0.085, 0.048, 0.016) * k7Lit;
           }
