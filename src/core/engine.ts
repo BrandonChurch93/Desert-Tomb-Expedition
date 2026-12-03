@@ -1474,13 +1474,34 @@ export class Engine {
         const r = this.drawBlockoutFrame(true); // King 3
         return { ...r, view }; // King 3
       } // King 3
-      if (view === 'gallery.king3.feet') { // King 3: from the aisle at foot height, the soles and the spear's butt over the plinth
-        this.blockout?.galleryUnit?.setTier(this.tier); // King 3
-        this.setPhase3View('gallery.look'); // King 3
-        this.setCamera([-0.7, -2.72, -82.5], [-3.6, -2.72, -82.5], 30.0); // King 3: eye at the plinth top's height
-        const r = this.drawBlockoutFrame(true); // King 3
-        return { ...r, view }; // King 3
-      } // King 3
+      if (view === 'gallery.king3.feet') {
+        this.blockout?.galleryUnit?.setTier(this.tier);
+        this.setPhase3View('gallery.look');
+        this.setCamera([-1.55, -2.58, -81.70], [-3.58, -2.72, -82.58], 38.0);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
+      if (view === 'gallery.king6.close') {
+        this.blockout?.galleryUnit?.setTier(this.tier);
+        this.setPhase3View('gallery.look');
+        this.setCamera([1.00, -1.85, -78.10], [-3.85, -1.00, -78.90], 50.0);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
+      if (view === 'gallery.king2.close') {
+        this.blockout?.galleryUnit?.setTier(this.tier);
+        this.setPhase3View('gallery.look');
+        this.setCamera([0.0, -1.90, -76.6], [3.85, -1.12, -78.90], 52.0);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
+      if (view === 'gallery.king2.face') {
+        this.blockout?.galleryUnit?.setTier(this.tier);
+        this.setPhase3View('gallery.look');
+        this.setCamera([0.0, -1.90, -78.30], [3.85, 0.15, -78.90], 24.0);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
       if (isPhase3View(view)) {
         this.blockout?.galleryUnit?.setTier(this.tier);
         this.setPhase3View(view);

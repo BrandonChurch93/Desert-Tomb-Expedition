@@ -124,32 +124,38 @@ export async function loadGalleryBay1(
   king1LmTex.magFilter = THREE.LinearFilter;
   king1LmTex.needsUpdate = true;
 
-  // Prefer architecture follow-up 3's 5-torch King 1 sheets (/assets/gallery/architecture/king1/sheets.json)
-  // so King 1 receives baked firelight from left 2, left 3, left 4, right 2, and right 3.
+  // Prefer architecture's 5-torch King 1 sheets (/assets/gallery/architecture/king1/sheets.json) ONLY when
+  // they were baked on the landed king_left1.glb commit (9dd1e3a); otherwise fall back to bay1's own
+  // fires_left2_king1.png baked on the current UV1 so there is zero UV1 mismatch.
+  const KING1_MODEL_COMMIT = '9dd1e3a';
   let multiSheets: Array<{ torchIndex: number; range: number; tex: THREE.Texture }> | null = null;
   let multiLampColor: readonly [number, number, number] = [1.0, 0.6, 0.27];
   try {
     const sheetsRes = await fetch(`${KING1_MULTI_SHEETS_BASE_URL}/sheets.json`);
     if (sheetsRes.ok) {
       const sheetsDoc = (await sheetsRes.json()) as {
+        model?: string;
         sheets: Array<{ file: string; torchIndex: number; range: number }>;
       };
-      multiSheets = await Promise.all(
-        sheetsDoc.sheets.map(async (s) => {
-          const tex = await loadTexture(
-            texLoader,
-            `${KING1_MULTI_SHEETS_BASE_URL}/${s.file}`,
-            THREE.NoColorSpace,
-            false,
-          );
-          tex.premultiplyAlpha = false;
-          tex.generateMipmaps = false;
-          tex.minFilter = THREE.LinearFilter;
-          tex.magFilter = THREE.LinearFilter;
-          tex.needsUpdate = true;
-          return { torchIndex: s.torchIndex, range: s.range, tex };
-        }),
-      );
+      const modelMatches = typeof sheetsDoc.model === 'string' && sheetsDoc.model.includes(KING1_MODEL_COMMIT);
+      if (modelMatches && Array.isArray(sheetsDoc.sheets) && sheetsDoc.sheets.length > 0) {
+        multiSheets = await Promise.all(
+          sheetsDoc.sheets.map(async (s) => {
+            const tex = await loadTexture(
+              texLoader,
+              `${KING1_MULTI_SHEETS_BASE_URL}/${s.file}`,
+              THREE.NoColorSpace,
+              false,
+            );
+            tex.premultiplyAlpha = false;
+            tex.generateMipmaps = false;
+            tex.minFilter = THREE.LinearFilter;
+            tex.magFilter = THREE.LinearFilter;
+            tex.needsUpdate = true;
+            return { torchIndex: s.torchIndex, range: s.range, tex };
+          }),
+        );
+      }
     }
   } catch {
     multiSheets = null;
