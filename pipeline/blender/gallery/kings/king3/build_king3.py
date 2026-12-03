@@ -100,6 +100,8 @@ EYE_SCALE = _envf("KING3_EYE_SCALE", 0.9)                 # was a decrease of 0.
 BROW_FROWN = _envf("KING3_BROW_FROWN", 0.65)              # was 0.55
 BROW_DOWN = _envf("KING3_BROW_DOWN", 0.5)                 # was 0.7: the brow pressed the eyes to slits
 EYE_OPEN = _envf("KING3_EYE_OPEN", 0.15)
+EYE_BEHIND_LIDS = _envf("KING3_EYE_BEHIND_LIDS", 0.0034)    # in H: how far the ball's front lies behind the lids' foremost edge
+EYE_STATS = {}
 EYEFOLD_DOWN = _envf("KING3_EYEFOLD_DOWN", 0.9)             # the fold of the upper lid hangs lower over the eye (the sheet's heavy lids)
 EYEFOLD_CONVEX = _envf("KING3_EYEFOLD_CONVEX", 0.7)         # ... and is fuller
 SPEAR_BUTT_CLEAR = 0.0016                                  # metres: the butt's end above the plane of the soles
@@ -113,8 +115,10 @@ CHIN_WIDE = _envf("KING3_CHIN_WIDE", 0.35)                # was 0.95: the sheet'
 # The rays' taper, from the sheet (measure_rays.py, rays_check.json): width 0.0139 H at 0.60 R, 0.0132 at 0.70 R,
 # 0.0126 at 0.80 R, 0.0111 at 0.90 R, 0.0094 at 0.95 R, 0.0061 at 0.98 R (R = the tips' radius, 0.1528 H).
 RAY_ROOT_SHARE = 0.94                  # the root's share of the pitch on the plate's rim: the sheet's rays meet at 0.50-0.55 R
-RAY_MID_F, RAY_MID_HW = 0.58, 0.0067   # the station at 0.80 R: place along the free length, half width in H
-RAY_FAR_F, RAY_FAR_HW = 0.95, 0.0050   # the station at 0.976 R (round 12: was 0.916, 0.0047; the sheet's rays hold their breadth nearly to the tip)
+RAY_MID_F, RAY_MID_HW = 0.58, _envf("KING3_RAY_MID_HW", 0.0072)   # the station at 0.80 R: place along the free length, half width in H
+RAY_FAR_F, RAY_FAR_HW = 0.90, _envf("KING3_RAY_FAR_HW", 0.0049)   # the station at 0.952 R (round 12: 0.976 R, 0.0050)
+RAY_NIB_F, RAY_NIB_HW = 0.96, _envf("KING3_RAY_NIB_HW", 0.0035)   # round 13, a station more at 0.981 R: the sheet's tips are lancets
+# (0.0096 H broad at 0.95 R, 0.0068 H at 0.98 R, by measure_rays.py); with one far station the tip read as a blunt end with a nib
 PLATE_RING2 = 0.90
 # the hands (the lead's mail of Dec 3, 2026, 10:18 MST): the sheet's fingers are thick and lie one on the other (the creases
 # between them stand 0.018 H apart, fingers_check.json); MPFB's are slender. Each finger bone is scaled across its length.
@@ -355,6 +359,13 @@ def pose_and_fit(body, adj, par=None, iters=7):
     return par, z_sole, fists
 
 
+FINGER_CURL = tuple(float(v) for v in os.environ.get("KING3_FINGER_CURL", "62,92,55").split(","))   # degrees at the three joints of each finger
+GRIP_STATS = {}
+FINGER_CLOSE = os.environ.get("KING3_FINGER_CLOSE", "1") == "1"
+FINGER_SHARES = tuple(float(v) for v in os.environ.get("KING3_FINGER_SHARES", "1.06,1.12,1.18,1.24").split(","))
+FINGER_TIP_FLOOR = float(os.environ.get("KING3_FINGER_TIP_FLOOR", "0.018"))   # m, native: no fingertip nearer the shaft's line than this
+
+
 def grip(body, side, shaft_dir):
     """Roll the hand so the knuckle line lies along the shaft, then close the fingers. Returns the grip's centre."""
     rig = body.rig
@@ -388,9 +399,18 @@ def grip(body, side, shaft_dir):
         pb.rotation_quaternion = bq
         bpy.context.view_layer.update()
 
+    q_open = {f"{f}_0{i}_{side}": rig.pose.bones[f"{f}_0{i}_{side}"].rotation_quaternion.copy()
+              for f in ("index", "middle", "ring", "pinky") for i in (1, 2, 3)}
+
+    def close_finger(f, k):
+        for i in (1, 2, 3):
+            rig.pose.bones[f"{f}_0{i}_{side}"].rotation_quaternion = q_open[f"{f}_0{i}_{side}"].copy()
+        bpy.context.view_layer.update()
+        for i, deg in enumerate(FINGER_CURL, start=1):
+            curl(f"{f}_0{i}_{side}", min(deg * k, 118.0), across)
+
     for f in ("index", "middle", "ring", "pinky"):
-        for i, deg in enumerate((62.0, 92.0, 55.0), start=1):
-            curl(f"{f}_0{i}_{side}", deg, across)
+        close_finger(f, 1.0)
     for i, deg in enumerate((38.0, 30.0, 48.0), start=1):
         pb = rig.pose.bones[f"thumb_0{i}_{side}"]
         t_dir = ((rig.matrix_world @ pb.tail) - (rig.matrix_world @ pb.head)).normalized()
@@ -405,7 +425,36 @@ def grip(body, side, shaft_dir):
     c = Vector((0, 0, 0))
     for p in pts:
         c += p
-    return c / len(pts)
+    c = c / len(pts)
+    # how far the fingers close: each fingertip's distance from the line of the shaft through the grip's centre, and from the palm
+    sd = shaft_dir.normalized()
+
+    def tip_off(f):
+        t = body.bone_pt(f"{f}_03_{side}", "tail")
+        return ((t - c) - sd * (t - c).dot(sd)).length
+
+    # Round 13: with one curl for all four, the ring and the little finger stood off the shaft (their tips 0.040 to 0.056 m
+    # from its line, the index and middle 0.018 to 0.027 m). Each finger is now closed further, joint by joint in one share,
+    # until its tip lies as near the shaft's line as the nearer of index and middle does (never through the shaft).
+    open_before = {f: round(tip_off(f), 4) for f in ("index", "middle", "ring", "pinky")}
+    aim = max(FINGER_TIP_FLOOR, min(open_before["index"], open_before["middle"]))
+    shares = {}
+    if FINGER_CLOSE:
+        for f in ("index", "middle", "ring", "pinky"):
+            best_k, best_d = 1.0, abs(open_before[f] - aim)
+            for k in FINGER_SHARES:
+                close_finger(f, k)
+                d = abs(tip_off(f) - aim)
+                if d < best_d - 1e-5:
+                    best_k, best_d = k, d
+            close_finger(f, best_k)
+            shares[f] = best_k
+    GRIP_STATS[side + "_before"] = {"tips_from_shaft_line_m": [open_before[f] for f in ("index", "middle", "ring", "pinky")], "aim_m": round(aim, 4), "curl_share": shares}
+    tips = [body.bone_pt(f"{f}_03_{side}", "tail") for f in ("index", "middle", "ring", "pinky")]
+    GRIP_STATS[side] = {"tips_from_shaft_line_m": [round(((t - c) - sd * (t - c).dot(sd)).length, 4) for t in tips],
+                        "tips_from_palm_m": [round((t - palm_c).length, 4) for t in tips]}
+    print(f"[king3] fingers' closing {side}:", GRIP_STATS[side + "_before"], "->", GRIP_STATS[side])
+    return c
 
 
 def _append_ribbed_ball(bm, c, r, axis, ribs=8, rib_h=0.075, rib_half=0.17, u_segs=48, v_segs=14, squash=0.96):
@@ -645,8 +694,21 @@ def build():
     bvh_skin = BVHTree.FromBMesh(bm)
     print("[king3] eye balls:", [(tuple(round(q / H, 4) for q in c), round(r / H, 4)) for c, r in eye_balls])
     n0 = faces_now(bm)
+    # Round 13: the balls sat about 0.006 H behind the lids' edges, and from the aisle each eye read as a dark hole (a deep slot,
+    # dark in the occlusion and in the fire light). Each ball is brought forward until its front lies EYE_BEHIND_LIDS behind
+    # the foremost skin over its middle (the lids' edges); its size and its place in x and z are MPFB's, unchanged.
+    eye_set = []
     for c, r in eye_balls:
+        lid = [v.co.y for v in bm.verts if math.hypot(v.co.x - c.x, v.co.z - c.z) < 0.6 * r and v.co.y < c.y]
+        fwd = max(0.0, (c.y - r) - (min(lid) + EYE_BEHIND_LIDS * H)) if lid else 0.0
+        eye_set.append({"ball_front_behind_lids_before_H": round(((c.y - r) - min(lid)) / H, 4) if lid else None,
+                        "brought_forward_H": round(fwd / H, 4), "after_H": round(((c.y - fwd - r) - min(lid)) / H, 4) if lid else None})
+        c = Vector((c.x, c.y - fwd, c.z))
+        eye_set[-1]["centre_model(x his left, y up, z front)_m"] = [round(c.x, 4), round(c.z, 4), round(-c.y, 4)]
+        eye_set[-1]["radius_m"] = round(r, 4)
         _append_ellipsoid(bm, (c.x, c.y, c.z), (r, r, r), u_segs=16, v_segs=12)
+    EYE_STATS["eyes"] = eye_set
+    print("[king3] eyes:", eye_set)
     set_part(bm, new_faces_since(bm, n0), EYES)
 
     # ------------------------------------------------------------------ robe (one closed loft: hem band, robe, collar)
@@ -1036,8 +1098,10 @@ def build():
         mid1 = base + u * (Rd + RAY_MID_F * (R - Rd)) + w * RAY_MID_HW * H
         far0 = base + u * (Rd + RAY_FAR_F * (R - Rd)) - w * RAY_FAR_HW * H
         far1 = base + u * (Rd + RAY_FAR_F * (R - Rd)) + w * RAY_FAR_HW * H
+        nib0 = base + u * (Rd + RAY_NIB_F * (R - Rd)) - w * RAY_NIB_HW * H
+        nib1 = base + u * (Rd + RAY_NIB_F * (R - Rd)) + w * RAY_NIB_HW * H
         tip = base + u * R
-        ray_parts.append((root0, mid0, far0, tip, far1, mid1, root1, ang))
+        ray_parts.append((root0, mid0, far0, nib0, tip, nib1, far1, mid1, root1, ang))
     rim_between = []
     for i in range(nray - 1):
         a_s, a_e = i * da + ha, (i + 1) * da - ha
@@ -1048,16 +1112,18 @@ def build():
     rim_seq = []      # (vertex on rim, angle)
     for i in range(nray):
         rp = ray_parts[i]
-        v_root0, v_mid0, v_far0, v_tip, v_far1, v_mid1, v_root1 = [V(p) for p in rp[:7]]
-        ang = rp[7]
+        v_root0, v_mid0, v_far0, v_nib0, v_tip, v_nib1, v_far1, v_mid1, v_root1 = [V(p) for p in rp[:9]]
+        ang = rp[9]
         u = Vector((math.cos(ang), 0, math.sin(ang)))
         base = Vector((0, yc, ccz))
         for sgn in (-1.0, 1.0):
             r_root = V(base + u * Rd * PLATE_FLAT_TO + Vector((0, sgn * t_disc, 0)))      # in the plate's flat face: no flutes
             r_mid = V(base + u * (Rd + RAY_MID_F * (R - Rd)) + Vector((0, sgn * t_ray, 0)))
             r_far = V(base + u * (Rd + RAY_FAR_F * (R - Rd)) + Vector((0, sgn * t_ray * 0.7, 0)))
-            quads = [(v_root0, v_mid0, r_mid, r_root), (v_mid0, v_far0, r_far, r_mid), (r_root, r_mid, v_mid1, v_root1), (r_mid, r_far, v_far1, v_mid1)]
-            tris = [(v_far0, v_tip, r_far), (r_far, v_tip, v_far1)]
+            r_nib = V(base + u * (Rd + RAY_NIB_F * (R - Rd)) + Vector((0, sgn * t_ray * 0.5, 0)))
+            quads = [(v_root0, v_mid0, r_mid, r_root), (v_mid0, v_far0, r_far, r_mid), (r_root, r_mid, v_mid1, v_root1), (r_mid, r_far, v_far1, v_mid1),
+                     (v_far0, v_nib0, r_nib, r_far), (r_far, r_nib, v_nib1, v_far1)]
+            tris = [(v_nib0, v_tip, r_nib), (r_nib, v_tip, v_nib1)]
             for q in quads + tris:
                 bm.faces.new(q if sgn < 0 else tuple(reversed(q)))
             rp_ridge = r_root
@@ -1318,6 +1384,8 @@ def measure(ob, info):
     ds = np.array(info["spear"]["dir"])
     B["spear_lean_deg(from vertical, top toward viewer right)"] = round(float(np.degrees(np.arctan2(ds[0], ds[2]))), 2)
     B["spear_lower_end_y(by eye)"] = r4(Z[sp].min())      # the sheet's number is the butt as drawn, before the toes; built, it stands on the soles' plane (ruled)
+    B["_fingers_closing(native m, before the hand's scale)"] = GRIP_STATS
+    B["_eyes_brought_forward"] = EYE_STATS.get("eyes")
     B["_spear_shaft_made_longer_m"] = round(float(info["spear"]["shaft_longer_m"][0]), 4)
     B["spear_shaft_w(perpendicular)"] = r4(T["spear_shaft_d"])
     B["_spear_lean_depth_deg(top toward the front)"] = round(float(np.degrees(np.arctan2(-ds[1], ds[2]))), 2)
