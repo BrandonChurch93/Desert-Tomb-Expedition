@@ -10,6 +10,7 @@ import { PRESETS, TIERS, repair } from './capture/presets';
 import { DIAGNOSTICS } from './testscene/scene';
 import { HEAVY_TAKE } from './testscene/take';
 import type { Input } from './walk/state';
+import { readSessionSample } from './walk/session-read';
 
 const MODES = ['live', 'autopilot', 'capture', 'probe'] as const;
 const SCENES = ['blockout', 'heavy-test'] as const;
@@ -59,10 +60,17 @@ async function attachWebXRButton(engine: Engine): Promise<void> {
         activeSession = null;
         engine.renderer.xr.enabled = false;
         engine.renderer.setAnimationLoop(null);
+        engine.endSession();
         btn.textContent = 'Enter VR';
       });
-      engine.renderer.setAnimationLoop(() => {
-        engine.renderer.render(engine.scene, engine.camera);
+      // In a session the ticks follow the session's own frames, in whole ticks, and the world is drawn there, both eyes.
+      // What the session tracks becomes the inputs of the tick (src/walk/session-input.ts). `time` is the session frame's own.
+      engine.beginSession();
+      engine.renderer.setAnimationLoop((time: number, frame?: unknown) => {
+        const sample = readSessionSample(frame, engine.renderer.xr.getReferenceSpace(), session);
+        if (!sample) return;
+        engine.stepSession(sample, time);
+        engine.drawSession(sample);
       });
     } catch (err) {
       console.info('[xr] unable to start immersive-vr session:', err);

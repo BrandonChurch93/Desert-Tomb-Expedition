@@ -1,0 +1,252 @@
+// What a headset session tracks, made into the inputs of a tick (kit/05-ARCHITECTURE.md, The state).
+// The head, both hands, a squeeze or a pinch closes a hand, the other hand's stick walks, the main hand's
+// stick turns as walk.turn has it. Nothing here reads a page, a clock or chance: a list of samples in, a state out.
+import type { BoxCollider } from '../scenes/colliders';
+import type { Vec3 } from '../hands/tools';
+import type { HandSlot } from './state-table';
+import type { WalkSimulation } from './simulation';
+import { dropHeldLive, interactLive, stepLiveTicks, type LiveMoveInput, type LiveNumbers } from './live-step';
+
+export type Quat = readonly [number, number, number, number];
+
+/** One hand as the session gives it, in the session's own floor space, metres. */
+export interface SessionHandSample {
+  kind: 'controller' | 'hand';
+  position: Vec3;
+  quaternion: Quat;
+  /** A controller's squeeze, 0 to 1. */
+  squeeze: number;
+  /** A controller's trigger or a tracked hand's pinch, 0 to 1. */
+  pinch: number;
+  stick: readonly [number, number];
+  stickPressed: boolean;
+}
+
+/** One frame of a session: the head and both hands. A hand that is not tracked is null. */
+export interface SessionSample {
+  head: { position: Vec3; quaternion: Quat };
+  left: SessionHandSample | null;
+  right: SessionHandSample | null;
+}
+
+/** The main hand is the right one: the pry bar's hand in the hands' models (`hands.items`, hand "main"). */
+export const MAIN_SIDE = 'right' as const;
+export const OTHER_SIDE = 'left' as const;
+
+/** Builder's numbers with no key in `config/showcase.json`. */
+export const STICK_DEAD_ZONE = 0.15;
+export const SNAP_FIRE_AT = 0.5;
+export const SNAP_REARM_BELOW = 0.3;
+export const HAND_CLOSES_AT = 0.5;
+export const HAND_OPENS_BELOW = 0.3;
+
+export interface SessionNumbers {
+  tickHz: number;
+  turn: 'snap' | 'smooth';
+  snapDegrees: number;
+  smoothDegreesPerSecond: number;
+}
+
+export function sessionNumbers(config: any): SessionNumbers {
+  return {
+    tickHz: config.clock.tickHz,
+    turn: config.walk.turn.headset === 'smooth' ? 'smooth' : 'snap',
+    snapDegrees: config.walk.turn.snapDegrees,
+    smoothDegreesPerSecond: config.walk.turn.smoothDegreesPerSecond,
+  };
+}
+
+/** What the session carries from one stepped frame to the next. It is no part of the walker's state. */
+export interface SessionRigState {
+  started: boolean;
+  /** The turn of the session's floor space in the world, radians about the upright. */
+  rigYaw: number;
+  /** The head's place in the session's floor space at the last stepped frame. */
+  headX: number;
+  headZ: number;
+  turnArmed: boolean;
+  closed: { main: boolean; other: boolean };
+  using: { main: boolean; other: boolean };
+}
+
+export function newSessionRigState(): SessionRigState {
+  return {
+    started: false, rigYaw: 0, headX: 0, headZ: 0, turnArmed: true,
+    closed: { main: false, other: false }, using: { main: false, other: false },
+  };
+}
+
+export interface SessionHandEvent {
+  hand: HandSlot;
+  kind: 'grab' | 'release' | 'use';
+  /** The hand's place in the session's floor space. */
+  local: Vec3;
+}
+
+/** The head's turn and tilt from its quaternion: yaw 0 looks along -z, as the walker's does. */
+export function headYawPitch(q: Quat): { yaw: number; pitch: number } {
+  const [x, y, z, w] = q;
+  // The quaternion applied to (0, 0, -1)
+  const fx = -(2 * (x * z + w * y));
+  const fy = -(2 * (y * z - w * x));
+  const fz = -(1 - 2 * (x * x + y * y));
+  const flat = Math.hypot(fx, fz);
+  const yaw = flat > 1e-6 ? Math.atan2(-fx, -fz) : 0;
+  const pitch = Math.atan2(fy, flat);
+  return { yaw, pitch };
+}
+
+/** A point of the session's floor space, turned by `yaw` about the upright: [x, z] in the world's directions. */
+function turnFlat(x: number, z: number, yaw: number): [number, number] {
+  const c = Math.cos(yaw);
+  const s = Math.sin(yaw);
+  return [x * c + z * s, -x * s + z * c];
+}
+
+function stickAxis(v: number): number {
+  return Math.abs(v) < STICK_DEAD_ZONE ? 0 : v;
+}
+
+/**
+ * One sample of a session becomes the move and turn of its ticks and the hands' grabs, uses and let-gos.
+ * `walker` is the walker before the frame's ticks. Changes `st`.
+ */
+export function mapSessionSample(
+  st: SessionRigState,
+  sample: SessionSample,
+  walker: { yaw: number; pitch: number },
+  n: SessionNumbers,
+  ticks: number,
+): { input: LiveMoveInput; events: SessionHandEvent[] } {
+  const head = headYawPitch(sample.head.quaternion);
+  const hx = sample.head.position[0];
+  const hz = sample.head.position[2];
+  if (!st.started) {
+    // The session opens looking where the walker looked.
+    st.started = true;
+    st.rigYaw = walker.yaw - head.yaw;
+    st.headX = hx;
+    st.headZ = hz;
+  }
+
+  const main = sample[MAIN_SIDE];
+  const other = sample[OTHER_SIDE];
+
+  // The main hand's stick turns, as walk.turn has it. A push to the right turns right, as the right arrow does.
+  const turnX = main ? main.stick[0] : 0;
+  if (n.turn === 'snap') {
+    if (st.turnArmed && Math.abs(turnX) >= SNAP_FIRE_AT) {
+      st.rigYaw -= Math.sign(turnX) * (n.snapDegrees * Math.PI) / 180;
+      st.turnArmed = false;
+    } else if (Math.abs(turnX) < SNAP_REARM_BELOW) {
+      st.turnArmed = true;
+    }
+  } else {
+    st.rigYaw -= stickAxis(turnX) * ((n.smoothDegreesPerSecond * Math.PI) / 180) * (ticks / n.tickHz);
+  }
+
+  // The head's own step across the floor moves the walker; the head's turn and tilt are the walker's.
+  const [sx, sz] = turnFlat(hx - st.headX, hz - st.headZ, st.rigYaw);
+  st.headX = hx;
+  st.headZ = hz;
+
+  // The other hand's stick walks: forward is the stick pushed away, which WebXR gives as -y.
+  const input: LiveMoveInput = {
+    forward: other ? -stickAxis(other.stick[1]) : 0,
+    right: other ? stickAxis(other.stick[0]) : 0,
+    turn: 0,
+    run: other ? other.stickPressed : false,
+    yawDelta: st.rigYaw + head.yaw - walker.yaw,
+    pitchDelta: head.pitch - walker.pitch,
+    headShift: [sx, sz],
+  };
+
+  // A squeeze or a pinch closes a hand. A hand that is not tracked keeps what it holds.
+  const events: SessionHandEvent[] = [];
+  const hands: Array<[HandSlot, SessionHandSample | null]> = [['main', main], ['other', other]];
+  for (const [slot, h] of hands) {
+    if (!h) continue;
+    const grip = h.kind === 'hand' ? h.pinch : h.squeeze;
+    const local: Vec3 = [h.position[0], h.position[1], h.position[2]];
+    if (!st.closed[slot] && grip >= HAND_CLOSES_AT) {
+      st.closed[slot] = true;
+      events.push({ hand: slot, kind: 'grab', local });
+    } else if (st.closed[slot] && grip < HAND_OPENS_BELOW) {
+      st.closed[slot] = false;
+      events.push({ hand: slot, kind: 'release', local });
+    }
+    // A controller's trigger uses, and picks nothing up (the builder's choice: a full hand cannot close again).
+    const trigger = h.kind === 'controller' ? h.pinch : 0;
+    if (!st.using[slot] && trigger >= HAND_CLOSES_AT) {
+      st.using[slot] = true;
+      events.push({ hand: slot, kind: 'use', local });
+    } else if (st.using[slot] && trigger < HAND_OPENS_BELOW) {
+      st.using[slot] = false;
+    }
+  }
+  return { input, events };
+}
+
+/**
+ * Where the session's floor space stands in the world: so that the head, where it was at the last stepped
+ * frame, is over the walker. Between ticks the floor space stands still and the head moves in it freely.
+ * Before the first stepped frame the space is laid so that the head looks where the walker looks.
+ */
+export function sessionRigPose(
+  st: SessionRigState,
+  sample: SessionSample,
+  walker: { x: number; y: number; z: number; yaw: number },
+): { x: number; y: number; z: number; yaw: number } {
+  const yaw = st.started ? st.rigYaw : walker.yaw - headYawPitch(sample.head.quaternion).yaw;
+  const hx = st.started ? st.headX : sample.head.position[0];
+  const hz = st.started ? st.headZ : sample.head.position[2];
+  const [ox, oz] = turnFlat(hx, hz, yaw);
+  return { x: walker.x - ox, y: walker.y, z: walker.z - oz, yaw };
+}
+
+/** A point of the session's floor space, in the world. */
+export function sessionToWorld(
+  st: SessionRigState,
+  sample: SessionSample,
+  walker: { x: number; y: number; z: number; yaw: number },
+  local: Vec3,
+): Vec3 {
+  const rig = sessionRigPose(st, sample, walker);
+  const [px, pz] = turnFlat(local[0], local[2], rig.yaw);
+  return [rig.x + px, rig.y + local[1], rig.z + pz];
+}
+
+export interface SessionFrameResult {
+  ticks: number;
+  actions: Array<{ hand: HandSlot; kind: 'grab' | 'release' | 'use'; at: Vec3; action: string; detail: string }>;
+}
+
+/**
+ * One frame of a session: its sample, stepped `ticks` whole ticks through the live tick, then its hands'
+ * grabs, uses and let-gos through the same pick-up and drop code as the desktop's presses.
+ * A frame of no ticks changes nothing and its sample is not read.
+ */
+export function stepSessionFrame(
+  sim: WalkSimulation,
+  colliders: readonly BoxCollider[],
+  live: LiveNumbers,
+  n: SessionNumbers,
+  st: SessionRigState,
+  sample: SessionSample,
+  ticks: number,
+): SessionFrameResult {
+  const whole = Math.max(0, Math.floor(ticks));
+  const out: SessionFrameResult = { ticks: whole, actions: [] };
+  if (whole === 0) return out;
+  const w = sim.state.walker;
+  const { input, events } = mapSessionSample(st, sample, w, n, whole);
+  stepLiveTicks(sim, colliders, live, input, whole);
+  for (const e of events) {
+    const at = sessionToWorld(st, sample, w, e.local);
+    const r = e.kind === 'release'
+      ? dropHeldLive(sim, colliders, live, { hand: e.hand, at })
+      : interactLive(sim, live, { hand: e.hand, at, useOnly: e.kind === 'use' });
+    out.actions.push({ hand: e.hand, kind: e.kind, at, action: r.action, detail: r.detail });
+  }
+  return out;
+}

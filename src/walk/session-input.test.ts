@@ -1,0 +1,195 @@
+// What a session tracks becomes the inputs of the tick: the rules, and the proof that the same list of session
+// inputs ends in the same state. Run in node: no page, no headset and no emulator. Nothing here is a headset's number.
+import { describe, expect, it } from 'vitest';
+import config from '../../config/showcase.json';
+import { buildLayoutColliders } from '../scenes/colliders';
+import { INITIAL_TOOL_POSITIONS } from '../hands/tools';
+import { WalkSimulation } from './simulation';
+import { HAND_REACH_M, dropHeldLive, interactLive, liveNumbers, stepLiveTicks } from './live-step';
+import {
+  headYawPitch,
+  mapSessionSample,
+  newSessionRigState,
+  sessionNumbers,
+  sessionRigPose,
+  sessionToWorld,
+  stepSessionFrame,
+  type Quat,
+  type SessionHandSample,
+  type SessionSample,
+} from './session-input';
+
+const live = liveNumbers(config);
+const numbers = sessionNumbers(config);
+const colliders = buildLayoutColliders();
+
+function yawQuat(yaw: number): Quat { return [0, Math.sin(yaw / 2), 0, Math.cos(yaw / 2)]; }
+function hand(over: Partial<SessionHandSample> = {}): SessionHandSample {
+  return { kind: 'controller', position: [0, 1.2, -0.3], quaternion: [0, 0, 0, 1], squeeze: 0, pinch: 0, stick: [0, 0], stickPressed: false, ...over };
+}
+function sample(over: Partial<SessionSample> = {}): SessionSample {
+  return { head: { position: [0, 1.6, 0], quaternion: [0, 0, 0, 1] }, left: hand({ position: [-0.2, 1.2, -0.3] }), right: hand({ position: [0.2, 1.2, -0.3] }), ...over };
+}
+function freshWalk(): WalkSimulation {
+  const sim = new WalkSimulation(config.seed, config.clock.tickHz);
+  return sim;
+}
+
+/** A fixed list of session frames: walk by the left stick, snap turns by the right, a lean, grabs and let-gos. */
+function sessionList(): Array<{ sample: SessionSample; ticks: number }> {
+  const list: Array<{ sample: SessionSample; ticks: number }> = [];
+  for (let i = 0; i < 600; i++) {
+    const lean = 0.05 * Math.sin(i / 40);
+    const look = 0.3 * Math.sin(i / 90);
+    const turn = i % 150 === 100 ? 1 : i % 150 === 130 ? -1 : 0;
+    const squeezeRight = i > 200 && i < 320 ? 1 : 0;
+    const squeezeLeft = i > 380 && i < 500 ? 1 : 0;
+    list.push({
+      ticks: 1 + (i % 3 === 0 ? 1 : 0),
+      sample: sample({
+        head: { position: [lean, 1.6, lean * 0.5], quaternion: yawQuat(look) },
+        left: hand({ position: [-0.2 + lean, 1.1, -0.35], stick: [i % 200 < 20 ? 0.6 : 0, i % 400 < 300 ? -1 : 0.8], squeeze: squeezeLeft, stickPressed: i > 500 }),
+        right: hand({ position: [0.2 + lean, 1.1, -0.35], stick: [turn, 0], squeeze: squeezeRight, pinch: i === 350 ? 1 : 0 }),
+      }),
+    });
+  }
+  return list;
+}
+
+function runList(list: Array<{ sample: SessionSample; ticks: number }>): { text: string; sim: WalkSimulation } {
+  const sim = freshWalk();
+  const st = newSessionRigState();
+  for (const f of list) stepSessionFrame(sim, colliders, live, numbers, st, f.sample, f.ticks);
+  return { text: JSON.stringify(sim.snapshot()), sim };
+}
+
+describe('a session’s inputs as the inputs of the tick', () => {
+  it('the same list of session inputs ends in the same state', () => {
+    const a = runList(sessionList());
+    const b = runList(sessionList());
+    expect(a.text).toBe(b.text);
+    expect(a.sim.state.tick).toBe(sessionList().reduce((n, f) => n + f.ticks, 0));
+    // The list does move the walker: the proof is not of a still world.
+    const start = freshWalk().state.walker;
+    expect(Math.hypot(a.sim.state.walker.x - start.x, a.sim.state.walker.z - start.z)).toBeGreaterThan(1);
+  });
+
+  it('a frame of no ticks changes nothing and its sample is not read', () => {
+    const sim = freshWalk();
+    const st = newSessionRigState();
+    const before = JSON.stringify(sim.snapshot());
+    const r = stepSessionFrame(sim, colliders, live, numbers, st, sample({ left: hand({ stick: [0, -1], squeeze: 1 }) }), 0);
+    expect(r.ticks).toBe(0);
+    expect(JSON.stringify(sim.snapshot())).toBe(before);
+    expect(st.started).toBe(false);
+  });
+
+  it('the other hand’s stick walks through the live tick, as the W key does', () => {
+    const byStick = freshWalk();
+    const st = newSessionRigState();
+    for (let i = 0; i < 120; i++) stepSessionFrame(byStick, colliders, live, numbers, st, sample({ left: hand({ stick: [0, -1] }) }), 1);
+    const byKey = freshWalk();
+    stepLiveTicks(byKey, colliders, live, { forward: 1, right: 0, turn: 0, run: false }, 120);
+    expect(byStick.state.walker.x).toBeCloseTo(byKey.state.walker.x, 9);
+    expect(byStick.state.walker.z).toBeCloseTo(byKey.state.walker.z, 9);
+    expect(byStick.state.tick).toBe(byKey.state.tick);
+    const start = freshWalk().state.walker;
+    const went = Math.hypot(byStick.state.walker.x - start.x, byStick.state.walker.z - start.z);
+    expect(went).toBeGreaterThan(0.5);
+    expect(went).toBeLessThanOrEqual(config.walk.walkSpeedMps * 2 + 1e-9);
+  });
+
+  it('the main hand’s stick turns by walk.turn: one snap of snapDegrees for one push, and no more while it is held', () => {
+    expect(config.walk.turn.headset).toBe('snap');
+    const sim = freshWalk();
+    const st = newSessionRigState();
+    const yaw0 = sim.state.walker.yaw;
+    stepSessionFrame(sim, colliders, live, numbers, st, sample(), 1);
+    for (let i = 0; i < 30; i++) stepSessionFrame(sim, colliders, live, numbers, st, sample({ right: hand({ stick: [1, 0] }) }), 1);
+    const snap = (config.walk.turn.snapDegrees * Math.PI) / 180;
+    expect(sim.state.walker.yaw).toBeCloseTo(yaw0 - snap, 9);
+    stepSessionFrame(sim, colliders, live, numbers, st, sample(), 1);
+    stepSessionFrame(sim, colliders, live, numbers, st, sample({ right: hand({ stick: [-1, 0] }) }), 1);
+    expect(sim.state.walker.yaw).toBeCloseTo(yaw0, 9);
+  });
+
+  it('smooth turning, when walk.turn is switched to it, turns smoothDegreesPerSecond', () => {
+    const sim = freshWalk();
+    const st = newSessionRigState();
+    const yaw0 = sim.state.walker.yaw;
+    const smooth = { ...numbers, turn: 'smooth' as const };
+    for (let i = 0; i < 60; i++) stepSessionFrame(sim, colliders, live, smooth, st, sample({ right: hand({ stick: [1, 0] }) }), 1);
+    expect(sim.state.walker.yaw).toBeCloseTo(yaw0 - (config.walk.turn.smoothDegreesPerSecond * Math.PI) / 180, 6);
+  });
+
+  it('the head’s turn and tilt are the walker’s, and the head’s step across the floor moves the walker', () => {
+    const sim = freshWalk();
+    const st = newSessionRigState();
+    const w0 = { ...sim.state.walker };
+    stepSessionFrame(sim, colliders, live, numbers, st, sample(), 1);
+    expect(sim.state.walker.yaw).toBeCloseTo(w0.yaw, 9);
+    stepSessionFrame(sim, colliders, live, numbers, st, sample({ head: { position: [0, 1.6, 0], quaternion: yawQuat(0.4) } }), 1);
+    expect(sim.state.walker.yaw).toBeCloseTo(w0.yaw + 0.4, 9);
+    expect(headYawPitch(yawQuat(0.4)).yaw).toBeCloseTo(0.4, 9);
+    expect(headYawPitch([Math.sin(0.15), 0, 0, Math.cos(0.15)]).pitch).toBeCloseTo(0.3, 9);
+    // A step of 0.2 m of the head, straight ahead in the session's space, is 0.2 m of the walker along his first heading.
+    const before = { ...sim.state.walker };
+    stepSessionFrame(sim, colliders, live, numbers, st, sample({ head: { position: [0, 1.6, -0.2], quaternion: yawQuat(0.4) } }), 1);
+    const moved = [sim.state.walker.x - before.x, sim.state.walker.z - before.z];
+    expect(moved[0]).toBeCloseTo(-Math.sin(w0.yaw) * 0.2, 6);
+    expect(moved[1]).toBeCloseTo(-Math.cos(w0.yaw) * 0.2, 6);
+    // The session's floor space stands so that the head is over the walker.
+    const s = sample({ head: { position: [0, 1.6, -0.2], quaternion: yawQuat(0.4) } });
+    const eye = sessionToWorld(st, s, sim.state.walker, s.head.position);
+    expect(eye[0]).toBeCloseTo(sim.state.walker.x, 9);
+    expect(eye[2]).toBeCloseTo(sim.state.walker.z, 9);
+    expect(sessionRigPose(st, s, sim.state.walker).y).toBe(sim.state.walker.y);
+  });
+
+  it('a squeeze or a pinch closes a hand once; a controller’s trigger uses and does not close', () => {
+    const st = newSessionRigState();
+    const walker = { yaw: 0, pitch: 0 };
+    expect(mapSessionSample(st, sample({ right: hand({ squeeze: 1 }) }), walker, numbers, 1).events.map((e) => `${e.hand}:${e.kind}`)).toEqual(['main:grab']);
+    expect(mapSessionSample(st, sample({ right: hand({ squeeze: 1 }) }), walker, numbers, 1).events).toEqual([]);
+    expect(mapSessionSample(st, sample({ right: hand({ squeeze: 0.4 }) }), walker, numbers, 1).events).toEqual([]);
+    expect(mapSessionSample(st, sample({ right: hand({ squeeze: 0 }) }), walker, numbers, 1).events.map((e) => `${e.hand}:${e.kind}`)).toEqual(['main:release']);
+    expect(mapSessionSample(st, sample({ left: hand({ kind: 'hand', pinch: 1 }) }), walker, numbers, 1).events.map((e) => `${e.hand}:${e.kind}`)).toEqual(['other:grab']);
+    expect(mapSessionSample(st, sample({ right: hand({ pinch: 1 }), left: hand({ kind: 'hand', pinch: 1 }) }), walker, numbers, 1).events.map((e) => `${e.hand}:${e.kind}`)).toEqual(['main:use']);
+    // A hand that is not tracked keeps what it holds.
+    expect(mapSessionSample(st, sample({ left: null }), walker, numbers, 1).events).toEqual([]);
+    expect(st.closed.other).toBe(true);
+  });
+
+  it('a hand takes the thing it closes on, into that hand, through the desktop’s pick-up code, and lets go where it is', () => {
+    const sim = freshWalk();
+    const w = sim.state.walker;
+    const p = INITIAL_TOOL_POSITIONS.prybar;
+    // Out of a hand's reach nothing is taken.
+    expect(interactLive(sim, live, { hand: 'main', at: [p[0], p[1] + HAND_REACH_M + 0.1, p[2]] }).action).not.toBe('pickup');
+    expect(interactLive(sim, live, { hand: 'main', at: [p[0], p[1] + 0.05, p[2]] })).toEqual({ action: 'pickup', detail: 'Picked up prybar' });
+    expect(sim.state.tools.inventory.prybar.location).toBe('main_hand');
+    // Let go at the place where it rides: it rides.
+    expect(dropHeldLive(sim, colliders, live, { hand: 'main', at: [w.x, w.y + 0.9, w.z] }).action).toBe('holster');
+    expect(sim.state.tools.inventory.prybar.location).toBe('rides_at');
+    // Taken back from where it rides, by the other hand, and let go beside the walker: it lies on the floor there.
+    stepLiveTicks(sim, colliders, live, { forward: 0, right: 0, turn: 0, run: false }, 1);
+    expect(interactLive(sim, live, { hand: 'other', at: [w.x, w.y + 0.9, w.z] }).action).toBe('pickup');
+    expect(sim.state.tools.inventory.prybar.location).toBe('other_hand');
+    expect(dropHeldLive(sim, colliders, live, { hand: 'main', at: [w.x, w.y + 1.3, w.z - 0.4] }).action).toBe('none');
+    expect(dropHeldLive(sim, colliders, live, { hand: 'other', at: [w.x, w.y + 1.3, w.z - 0.4] }).action).toBe('drop');
+    expect(sim.state.tools.inventory.prybar.location).toBe('ground');
+    expect(sim.state.tools.positions.prybar[0]).toBe(w.x);
+    expect(sim.state.tools.positions.prybar[2]).toBe(w.z - 0.4);
+  });
+
+  it('the desktop’s press with no hand does what it did: the nearest thing within 3.2 m, dropped 0.75 m ahead', () => {
+    const sim = freshWalk();
+    const w = sim.state.walker;
+    w.x = INITIAL_TOOL_POSITIONS.prybar[0]; w.z = INITIAL_TOOL_POSITIONS.prybar[2] + 0.05;
+    expect(interactLive(sim, live)).toEqual({ action: 'pickup', detail: 'Picked up prybar' });
+    expect(sim.state.tools.inventory.prybar.location).toBe('main_hand');
+    expect(dropHeldLive(sim, colliders, live)).toEqual({ action: 'drop', detail: 'Dropped prybar' });
+    expect(sim.state.tools.positions.prybar[0]).toBeCloseTo(w.x - Math.sin(w.yaw) * 0.75, 9);
+    expect(sim.state.tools.positions.prybar[2]).toBeCloseTo(w.z - Math.cos(w.yaw) * 0.75, 9);
+  });
+});

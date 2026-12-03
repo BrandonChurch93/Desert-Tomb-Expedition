@@ -24,15 +24,22 @@ import {
   ALL_TOOL_IDS,
   INITIAL_TOOL_POSITIONS,
   MESSAGE_VISUAL_STYLE,
-  dropTool,
-  evaluateDoorSealGate,
-  lightWalkerTorch,
   pickUpTool,
   stepToolSystem,
   type ToolId,
   type Vec3,
   type WorldMessagePlacement,
 } from '../hands/tools';
+import { dropHeldLive, interactLive, liveNumbers, stepLiveTicks, type LiveHand, type LiveMoveInput } from '../walk/live-step';
+import {
+  newSessionRigState,
+  sessionNumbers,
+  sessionRigPose,
+  stepSessionFrame,
+  type SessionFrameResult,
+  type SessionRigState,
+  type SessionSample,
+} from '../walk/session-input';
 
 declare const __DTE_BUILD__: Record<string, string>;
 declare const __DTE_VERSIONS__: Record<string, string>;
@@ -82,14 +89,7 @@ export interface FrameResult {
   trianglesASample: number;
 }
 
-export interface LiveMoveInput {
-  forward: number;
-  right: number;
-  turn: number;
-  run: boolean;
-  yawDelta?: number;
-  pitchDelta?: number;
-}
+export type { LiveMoveInput } from '../walk/live-step';
 
 export interface BlockoutMessageMetric {
   thing: string;
@@ -138,6 +138,14 @@ export class Engine {
   private carriedTorchLight: THREE.PointLight | null = null;
   private carriedTorchActive = false;
   private mountedToolsInHands = false;
+  private sessionRig: THREE.Group | null = null;
+  private sessionState: SessionRigState | null = null;
+  private sessionCount = { frames: 0, steppedFrames: 0, ticks: 0 };
+  private sessionQueue = 0;
+  private sessionPerFrame = 1;
+  private sessionWaits: Array<() => void> = [];
+  private sessionActions: Array<{ tick: number } & SessionFrameResult['actions'][number]> = [];
+  private sessionTrace: string[] = [];
   private handsMotionPhaseS = 0;
   private autopilotQueue: WalkScriptCommand[] = [];
   private autopilotWaitTicks = 0;
@@ -269,51 +277,11 @@ export class Engine {
     }
   }
 
-  /** Apply one deterministic live tick of desktop WASD/mouse input in blockout mode. */
+  /** Apply whole deterministic live ticks of one input in blockout mode: the keys and mouse, or a session's frame. */
   stepBlockoutLive(input: LiveMoveInput, ticks = 1): void {
     if (!this.walkSim || !this.blockout) return;
-    const s = this.walkSim.state;
-    const dt = 1 / this.config.clock.tickHz;
-    const bodyRadius = this.config.walk.bodyWidthM * 0.5;
-    const eyeHeight = this.config.walk.eyeHeightM;
-    const turnRate = (this.config.walk.turn.smoothDegreesPerSecond * Math.PI) / 180;
-
-    if (input.yawDelta) s.walker.yaw += input.yawDelta;
-    if (input.pitchDelta) s.walker.pitch = Math.max(-1.35, Math.min(1.35, s.walker.pitch + input.pitchDelta));
-
-    const steps = Math.max(0, Math.floor(ticks));
-    for (let i = 0; i < steps; i++) {
-      if (input.turn !== 0) s.walker.yaw -= input.turn * turnRate * dt;
-      let moved = false;
-      if (input.forward !== 0 || input.right !== 0) {
-        const len = Math.hypot(input.forward, input.right) || 1;
-        const f = input.forward / len;
-        const r = input.right / len;
-        const speed = input.run ? this.config.walk.runSpeedMps : this.config.walk.walkSpeedMps;
-        const sinY = Math.sin(s.walker.yaw);
-        const cosY = Math.cos(s.walker.yaw);
-        const dx = (-sinY * f + cosY * r) * speed * dt;
-        const dz = (-cosY * f - sinY * r) * speed * dt;
-        const res = resolveHorizontalCollision(
-          s.walker.x + dx,
-          s.walker.y,
-          s.walker.z + dz,
-          bodyRadius,
-          eyeHeight,
-          this.blockout.colliders,
-        );
-        s.walker.x = res.x;
-        s.walker.z = res.z;
-        s.walker.y = floorHeightAt(res.x, res.z);
-        s.walker.eyeY = s.walker.y + eyeHeight;
-        s.areaId = areaIdAtPosition(s.walker.x, s.walker.z);
-        moved = true;
-      }
-      this.walkSim.stepOneTick();
-      s.walker.moving = moved;
-      s.walker.running = moved && input.run;
-      this.clock.advance(1);
-    }
+    const stepped = stepLiveTicks(this.walkSim, this.blockout.colliders, liveNumbers(this.config), input, ticks);
+    this.clock.advance(stepped);
     this.syncBlockoutVisuals();
   }
 
@@ -374,81 +342,204 @@ export class Engine {
     this.syncBlockoutVisuals();
   }
 
-  /** Interactive E / click pick-up, camp lamp light, or door-seal check in blockout mode. */
-  interactBlockout(): { action: string; detail: string } {
+  /** Interactive E / click pick-up, camp lamp light, or door-seal check in blockout mode. A session gives the hand. */
+  interactBlockout(by?: LiveHand): { action: string; detail: string } {
     if (!this.walkSim) return { action: 'none', detail: 'no blockout walk active' };
-    const s = this.walkSim.state;
-    const pos: Vec3 = [s.walker.x, s.walker.y, s.walker.z];
-    const isBright = s.areaId === '1' || s.areaId === '2';
-
-    // 1. Nearest pickable tool within 3.2 m
-    let bestId: ToolId | null = null;
-    let bestDist = 3.2;
-    for (const id of ALL_TOOL_IDS) {
-      const t = s.tools.inventory[id];
-      if (t.location !== 'camp_crate' && t.location !== 'ground' && t.location !== 'pedestal' && t.location !== 'sarcophagus') continue;
-      const tp = s.tools.positions[id];
-      const d = Math.hypot(tp[0] - pos[0], tp[2] - pos[2]);
-      if (d < bestDist) { bestDist = d; bestId = id; }
-    }
-    if (bestId) {
-      pickUpTool(s.tools, bestId);
-      s.tools.doorSealMessages = [];
-      stepToolSystem(s.tools, 0, pos, this.config.walk.eyeHeightM, isBright);
-      this.syncBlockoutVisuals();
-      return { action: 'pickup', detail: `Picked up ${bestId}` };
-    }
-
-    // 2. Light torch at camp map-table oil lamp
-    const lampDist = Math.hypot(24.36 - pos[0], 52.154 - pos[2]);
-    const torchLoc = s.tools.inventory.torch.location;
-    if (lampDist < 3.0 && !s.tools.inventory.torch.lit && (torchLoc === 'main_hand' || torchLoc === 'other_hand')) {
-      lightWalkerTorch(s.tools);
-      this.syncBlockoutVisuals();
-      return { action: 'light_torch', detail: 'Lit torch at camp oil lamp' };
-    }
-
-    // 3. Door seal check at tomb front (Area 2)
-    const doorDist = Math.hypot(0 - pos[0], 1.1 - pos[2]);
-    if (doorDist < 3.0) {
-      if (!s.mechanisms.doorSealBrushed) {
-        const bLoc = s.tools.inventory.brush.location;
-        if (bLoc === 'main_hand' || bLoc === 'other_hand' || bLoc === 'rides_at') {
-          s.mechanisms.doorSealBrushed = true;
-        }
-      }
-      const check = evaluateDoorSealGate(s.tools, s.mechanisms.doorSealBrushed, pos, this.config.walk.eyeHeightM, false);
-      s.lastDoorSealCheck = check;
-      if (check.allowed) {
-        s.mechanisms.doorSunDiscFitted = true;
-        s.mechanisms.doorSunDiscTurned = true;
-      }
-      this.syncBlockoutVisuals();
-      return {
-        action: check.allowed ? 'door_open' : 'door_blocked',
-        detail: check.allowed ? 'Sun disc turned in door seal' : `Missing: ${check.missingTools.join(', ')}`,
-      };
-    }
-
-    return { action: 'none', detail: 'Nothing within reach' };
+    const r = interactLive(this.walkSim, liveNumbers(this.config), by);
+    if (r.action !== 'none') this.syncBlockoutVisuals();
+    return r;
   }
 
-  /** Interactive Q drop of currently held tool in blockout mode. */
-  dropHeldBlockout(): { action: string; detail: string } {
+  /** Interactive Q drop of currently held tool in blockout mode. A session gives the hand that lets go. */
+  dropHeldBlockout(by?: LiveHand): { action: string; detail: string } {
     if (!this.walkSim) return { action: 'none', detail: 'no blockout walk active' };
-    const s = this.walkSim.state;
-    const held =
-      ALL_TOOL_IDS.find((id) => s.tools.inventory[id].location === 'main_hand') ??
-      ALL_TOOL_IDS.find((id) => s.tools.inventory[id].location === 'other_hand');
-    if (!held) return { action: 'none', detail: 'No tool held' };
-    const dropX = s.walker.x - Math.sin(s.walker.yaw) * 0.75;
-    const dropZ = s.walker.z - Math.cos(s.walker.yaw) * 0.75;
-    const dropY = floorHeightAt(dropX, dropZ) + 0.08;
-    dropTool(s.tools, held, [dropX, dropY, dropZ]);
-    const isBright = s.areaId === '1' || s.areaId === '2';
-    stepToolSystem(s.tools, 0, [s.walker.x, s.walker.y, s.walker.z], this.config.walk.eyeHeightM, isBright);
+    const r = dropHeldLive(this.walkSim, this.blockout ? this.blockout.colliders : [], liveNumbers(this.config), by);
+    if (r.action !== 'none') this.syncBlockoutVisuals();
+    return r;
+  }
+
+  // ---- headset session (kit/05-ARCHITECTURE.md, The state): what a session tracks becomes the inputs of the tick --
+
+  /** True while a session's frames step the ticks and draw the world. */
+  get inSession(): boolean { return this.sessionRig !== null; }
+
+  /** A session opens: the eye hangs in the session's floor space, and that space stands where the walker stands. */
+  beginSession(): boolean {
+    if (!this.blockout || !this.walkSim || this.sessionRig) return false;
+    this.unmountToolsFromHands();
+    const rig = new THREE.Group();
+    rig.name = 'session-floor-space';
+    this.scene.add(rig);
+    this.camera.clearViewOffset();
+    this.camera.position.set(0, 0, 0);
+    this.camera.quaternion.identity();
+    rig.add(this.camera);
+    this.sessionRig = rig;
+    this.sessionState = newSessionRigState();
+    this.sessionCount = { frames: 0, steppedFrames: 0, ticks: 0 };
+    this.sessionQueue = 0;
+    this.sessionActions = [];
+    this.sessionTrace = [];
+    // The ticks now follow the session's frames: the count of owed time starts again at the session's first frame.
+    if (!this.clock.stepped) this.clock.release();
+    return true;
+  }
+
+  /** A session closes: the eye is the desktop's again, and the ticks follow the page's frames again. */
+  endSession(): void {
+    if (!this.sessionRig) return;
+    if (this.blockout) {
+      const { handsPair, toolMeshes, toolsGroup } = this.blockout;
+      for (const id of ALL_TOOL_IDS) {
+        const obj = toolMeshes.get(id);
+        if (obj && obj.parent !== toolsGroup) { toolsGroup.add(obj); obj.rotation.set(0, 0, 0); }
+      }
+      handsPair.left.setGrip('relaxed');
+      handsPair.right.setGrip('relaxed');
+      handsPair.root.position.set(0, 0, 0);
+      handsPair.root.quaternion.identity();
+    }
+    this.sessionRig.remove(this.camera);
+    this.scene.remove(this.sessionRig);
+    this.sessionRig = null;
+    this.sessionState = null;
+    this.sessionQueue = 0;
+    this.finishSessionWaits();
+    this.unmountToolsFromHands();
+    if (!this.clock.stepped) this.clock.release();
+    this.setFormat(this.format.width, this.format.height);
+    this.placeBlockoutCamera();
     this.syncBlockoutVisuals();
-    return { action: 'drop', detail: `Dropped ${held}` };
+  }
+
+  /**
+   * One frame of a session. The whole number of ticks it steps: live, the ticks owed at clock.tickHz since the
+   * session's last frame by that frame's own time, at most clock.maxCatchUpTicks, the rest carried; once a test
+   * has taken the clock, the ticks the test asked for and no others. A frame of no ticks changes nothing.
+   */
+  stepSession(sample: SessionSample, frameTimeMs: number): SessionFrameResult {
+    const none: SessionFrameResult = { ticks: 0, actions: [] };
+    if (!this.walkSim || !this.blockout || !this.sessionState) return none;
+    this.sessionCount.frames++;
+    let ticks: number;
+    if (this.clock.stepped) {
+      ticks = Math.min(this.sessionQueue, this.sessionPerFrame);
+      this.sessionQueue -= ticks;
+    } else {
+      ticks = this.clock.followRealTime(frameTimeMs);
+    }
+    if (ticks <= 0) return none;
+    const r = stepSessionFrame(
+      this.walkSim, this.blockout.colliders, liveNumbers(this.config), sessionNumbers(this.config),
+      this.sessionState, sample, ticks,
+    );
+    this.clock.advance(r.ticks);
+    this.sessionCount.steppedFrames++;
+    this.sessionCount.ticks += r.ticks;
+    this.syncBlockoutVisuals();
+    if (this.clock.stepped) {
+      this.sessionTrace.push(JSON.stringify({ ticks: r.ticks, sample }));
+      for (const a of r.actions) this.sessionActions.push({ tick: this.walkSim.state.tick, ...a });
+    }
+    return r;
+  }
+
+  /** Draws the world for the session, both eyes: the renderer draws once for each eye of the session's view. */
+  drawSession(sample: SessionSample): void {
+    if (!this.walkSim || !this.blockout || !this.sessionRig || !this.sessionState) return;
+    const w = this.walkSim.state.walker;
+    const pose = sessionRigPose(this.sessionState, sample, w);
+    this.sessionRig.position.set(pose.x, pose.y, pose.z);
+    this.sessionRig.rotation.set(0, pose.yaw, 0);
+    this.sessionRig.updateMatrixWorld(true);
+
+    // The hands' models stand where the session tracks the hands, and each carries what the state says it holds.
+    const { handsPair, toolMeshes, toolsGroup } = this.blockout;
+    const inv = this.walkSim.state.tools.inventory;
+    handsPair.root.position.set(pose.x, pose.y, pose.z);
+    handsPair.root.rotation.set(0, pose.yaw, 0);
+    const sides = [
+      { model: handsPair.right, hand: sample.right, location: 'main_hand' },
+      { model: handsPair.left, hand: sample.left, location: 'other_hand' },
+    ] as const;
+    let anyHand = false;
+    for (const side of sides) {
+      side.model.root.visible = side.hand !== null;
+      if (side.hand) {
+        anyHand = true;
+        side.model.root.position.set(side.hand.position[0], side.hand.position[1], side.hand.position[2]);
+        side.model.root.quaternion.set(side.hand.quaternion[0], side.hand.quaternion[1], side.hand.quaternion[2], side.hand.quaternion[3]);
+      }
+      const heldId = ALL_TOOL_IDS.find((id) => inv[id].location === side.location);
+      side.model.setGrip(heldId ?? 'relaxed');
+      for (const id of ALL_TOOL_IDS) {
+        const obj = toolMeshes.get(id);
+        if (!obj) continue;
+        if (id === heldId) {
+          if (obj.parent !== side.model.toolMount) side.model.toolMount.add(obj);
+          obj.position.set(0, id === 'torch' ? -0.02 : 0, 0);
+          if (id === 'torch') obj.rotation.set(-0.2, 0, 0.08);
+          else if (id === 'prybar') obj.rotation.set(-0.24, -0.35, -0.1);
+          else obj.rotation.set(0, 0, 0);
+          obj.visible = side.hand !== null;
+        } else if (obj.parent === side.model.toolMount) {
+          toolsGroup.add(obj);
+          obj.rotation.set(0, 0, 0);
+          const p = this.walkSim.state.tools.positions[id];
+          obj.position.set(p[0], p[1], p[2]);
+        }
+      }
+    }
+    handsPair.root.visible = anyHand;
+    handsPair.root.updateMatrixWorld(true);
+
+    this.renderer.render(this.scene, this.camera);
+    if (this.clock.stepped && this.sessionQueue === 0) this.finishSessionWaits();
+  }
+
+  private finishSessionWaits(): void {
+    const waits = this.sessionWaits;
+    this.sessionWaits = [];
+    for (const done of waits) done();
+  }
+
+  /** A test asks the session's frames to step `ticks` ticks, `perFrame` to a frame; it has taken the clock. */
+  queueSessionTicks(ticks: number, perFrame = 1): Promise<number> {
+    if (!this.sessionRig) return Promise.reject(new Error('no session is running'));
+    if (!this.clock.stepped) this.clock.takeOver();
+    this.sessionPerFrame = Math.max(1, Math.min(this.clock.maxCatchUpTicks, Math.floor(perFrame)));
+    this.sessionQueue += Math.max(0, Math.floor(ticks));
+    return new Promise((done) => { this.sessionWaits.push(() => done(this.walkSim ? this.walkSim.state.tick : 0)); });
+  }
+
+  /** What a test reads of a session: its counts, the walker, the hands' things, the actions and two hashes. */
+  sessionReport(): any {
+    const s = this.walkSim ? this.walkSim.state : null;
+    const text = new TextEncoder();
+    const xr: any = this.renderer.xr;
+    const eyes = xr.isPresenting ? xr.getCamera().cameras.length : 0;
+    return {
+      inSession: this.inSession,
+      presenting: Boolean(xr.isPresenting),
+      eyes,
+      clockTaken: this.clock.stepped,
+      frames: this.sessionCount.frames,
+      steppedFrames: this.sessionCount.steppedFrames,
+      ticks: this.sessionCount.ticks,
+      queued: this.sessionQueue,
+      tick: s ? s.tick : 0,
+      areaId: s ? s.areaId : '',
+      walker: s ? { x: s.walker.x, y: s.walker.y, z: s.walker.z, yaw: s.walker.yaw, pitch: s.walker.pitch, moving: s.walker.moving, running: s.walker.running } : null,
+      rig: this.sessionRig ? { x: this.sessionRig.position.x, y: this.sessionRig.position.y, z: this.sessionRig.position.z, yaw: this.sessionRig.rotation.y } : null,
+      tools: s ? Object.fromEntries(ALL_TOOL_IDS.map((id) => [id, { location: s.tools.inventory[id].location, lit: s.tools.inventory[id].lit, position: s.tools.positions[id] }])) : {},
+      torchHolderId: s ? s.tools.torchHolderId : null,
+      messages: s ? [...s.tools.activeMessages, ...s.tools.doorSealMessages].map((m) => ({ thing: m.thing, kind: m.kind, text: m.text, worldPosition: m.worldPosition, atReadingDistance: m.atReadingDistance })) : [],
+      mechanisms: s ? { doorSealBrushed: s.mechanisms.doorSealBrushed, doorSunDiscFitted: s.mechanisms.doorSunDiscFitted, doorSunDiscTurned: s.mechanisms.doorSunDiscTurned } : {},
+      actions: this.sessionActions,
+      inputsSha256: sha256Bytes(text.encode(this.sessionTrace.join('\n'))),
+      inputsCount: this.sessionTrace.length,
+      stateSha256: s ? sha256Bytes(text.encode(JSON.stringify(this.walkSim!.snapshot()))) : '',
+    };
   }
 
   /** Configure the Phase 2 step 4 message reading test view at exact messages.readDistanceM (1.5 m). */

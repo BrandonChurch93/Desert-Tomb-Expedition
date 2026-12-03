@@ -55,6 +55,9 @@ export function frameInterface(engine: Engine) {
     messageMetrics: () => engine.messageMetrics(),
     setReadingTestView: (view: 'msg-bright' | 'msg-dark') => engine.setReadingTestView(view),
     interact: () => engine.interactBlockout(),
+    /** A headset session (the emulator's runs): the test takes the clock and the session's frames step its ticks. */
+    sessionStep: (ticks: number, perFrame?: number) => engine.queueSessionTicks(ticks, perFrame),
+    sessionReport: () => engine.sessionReport(),
     drop: () => engine.dropHeldBlockout(),
     events: () => ({ built: false, events: [], note: 'no sound events yet: Phase 0 has no sound and a take holds none' }),
     film: () => ({ built: false, frames: 0, fps: engine.config.film.fps, shots: [], note: 'the film runner is not built yet (Phase 6); there are no shots' }),
