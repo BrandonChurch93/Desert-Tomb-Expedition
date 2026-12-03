@@ -1,0 +1,143 @@
+// Phase 4 unit builder for Area 2 (The canyon and the tomb front).
+// Deterministic seeded PRNG, procedural Three.js geometry + PBR textures, zero external URLs, zero bpy, zero stand-ins.
+
+import * as THREE from 'three';
+import { SeededRandom } from '../../core/random';
+import { buildFrontGeometry, countGeometryTriangles } from './geometry';
+import { createFrontMaterials } from './materials';
+import {
+  FRONT_AREA_ID,
+  FRONT_BOUNDS,
+  FRONT_BUDGET,
+  FRONT_DEFAULT_SEED,
+  FRONT_LOOSE_ROCKS,
+  FRONT_SEATED_FIGURES,
+  FRONT_SOLIDS,
+  FRONT_TEST_CAMERA,
+  FRONT_TIER_CONFIG,
+  FRONT_UNIT,
+  type FrontTier,
+} from './spec';
+import { createFrontTextureAtlas } from './textures';
+
+export interface FrontBuildOptions {
+  readonly seed?: number;
+  readonly tier?: FrontTier;
+}
+
+export interface FrontBudgetStats {
+  readonly triangles: number;
+  readonly drawCalls: number;
+  readonly textureBytes: number;
+  readonly textureMb: number;
+  readonly lights: number;
+}
+
+export interface FrontUnitResult {
+  readonly group: THREE.Group;
+  readonly entrySlab: THREE.Mesh;
+  readonly sealSocket: THREE.Mesh;
+  readonly update: (t: number) => void;
+  readonly dispose: () => void;
+  readonly getBudgetStats: () => FrontBudgetStats;
+}
+
+/**
+ * Builds the complete Phase 4 Area 2 (The canyon and the tomb front) unit.
+ * Deterministic for a given (seed, tier); zero stand-ins; stays well within budgets.rough.
+ */
+export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult {
+  const seed = options.seed ?? FRONT_DEFAULT_SEED;
+  const tier: FrontTier = options.tier ?? 'rough';
+  const rng = new SeededRandom(seed);
+
+  const atlas = createFrontTextureAtlas(seed, tier);
+  const materials = createFrontMaterials(atlas);
+  const built = buildFrontGeometry(materials, tier, rng);
+
+  const group = new THREE.Group();
+  group.name = `area_${FRONT_AREA_ID}_${FRONT_UNIT}`;
+  group.userData = {
+    isStandIn: false,
+    standin: false,
+    unit: FRONT_UNIT,
+    areaId: FRONT_AREA_ID,
+    seed,
+    tier,
+  };
+
+  // Add top-level meshes only so child hierarchies (entrySlab -> sealSocket -> rayRing) stay intact
+  for (const mesh of built.meshes) {
+    if (mesh.parent === null) {
+      group.add(mesh);
+    }
+  }
+
+  let triangles = 0;
+  let drawCalls = 0;
+  group.traverse((obj) => {
+    if (obj instanceof THREE.Mesh) {
+      drawCalls += 1;
+      const baseTris = countGeometryTriangles(obj.geometry);
+      if (obj instanceof THREE.InstancedMesh) {
+        triangles += baseTris * obj.count;
+      } else {
+        triangles += baseTris;
+      }
+    }
+  });
+
+  const stats: FrontBudgetStats = {
+    triangles,
+    drawCalls,
+    textureBytes: atlas.totalBytes,
+    textureMb: Number((atlas.totalBytes / (1024 * 1024)).toFixed(3)),
+    lights: 0, // Area 2 has zero fixed fires; lit by exterior sun + sky groups (config/look.json)
+  };
+
+  const update = (t: number): void => {
+    const time = Number.isFinite(t) ? t : 0;
+    for (const w of built.sandWisps) {
+      // Pure deterministic function of t (modulo 1 cycle) so any timestamp reproduces exact transforms
+      const raw = (w.phase + time * w.speed) % 1;
+      const cycle = raw < 0 ? raw + 1 : raw;
+      const y = w.baseY - cycle * w.fallSpan;
+      const swayX = Math.sin(time * 1.4 + w.phase * Math.PI * 2) * w.swayAmp;
+      const swayZ = Math.cos(time * 0.9 + w.phase * Math.PI * 2) * (w.swayAmp * 0.5);
+      w.mesh.position.set(w.baseX + swayX, y, w.baseZ + swayZ);
+      // Gently taper scale at start & end of fall cycle
+      const fadeScale = Math.sin(cycle * Math.PI);
+      w.mesh.scale.set(0.85 + fadeScale * 0.35, 0.7 + fadeScale * 0.5, 1);
+    }
+  };
+
+  // Initialize deterministic rest pose at t = 0
+  update(0);
+
+  return {
+    group,
+    entrySlab: built.entrySlab,
+    sealSocket: built.sealSocket,
+    update,
+    dispose: () => {
+      for (const d of built.disposables) d.dispose();
+      materials.dispose();
+      atlas.dispose();
+    },
+    getBudgetStats: () => ({ ...stats }),
+  };
+}
+
+export {
+  FRONT_AREA_ID,
+  FRONT_BOUNDS,
+  FRONT_BUDGET,
+  FRONT_DEFAULT_SEED,
+  FRONT_LOOSE_ROCKS,
+  FRONT_SEATED_FIGURES,
+  FRONT_SOLIDS,
+  FRONT_TEST_CAMERA,
+  FRONT_TIER_CONFIG,
+  FRONT_UNIT,
+  type FrontTier,
+};
