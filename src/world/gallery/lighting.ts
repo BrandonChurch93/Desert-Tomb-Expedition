@@ -154,6 +154,12 @@ export interface ApplyGalleryFireLightOptions {
   readonly instanced?: boolean;
   /** True when uGalleryLight is an un-summed Phase 0 RGBM-pow4 texture (decoded in-shader). */
   readonly decodeRgbmPow4?: boolean;
+  /**
+   * Optional local-UV1 rectangle [u0, v0, u1, v1] whose baked light is bilinearly interpolated from
+   * its own four border edges on uGalleryLight (used on plinth_broken to remove the upright
+   * layout-solid contact-shadow hole baked into pack_0..3 while keeping zero constant floor).
+   */
+  readonly inpaintUv1Rect?: readonly [number, number, number, number];
 }
 
 /**
@@ -171,10 +177,11 @@ export function applyGalleryFireLight(
 ): void {
   const instanced = options.instanced ?? false;
   const decodeRgbmPow4 = options.decodeRgbmPow4 ?? false;
+  const inpaintRect = options.inpaintUv1Rect;
   const cap = { value: options.maxLight ?? GALLERY_NO_LIGHT_CAP };
   const uniforms = options.uniforms;
 
-  const cacheKey = `gallery_fire_light_v1_${instanced ? 'inst' : 'single'}_${decodeRgbmPow4 ? 'rgbm' : 'lin'}`;
+  const cacheKey = `gallery_fire_light_v2_${instanced ? 'inst' : 'single'}_${decodeRgbmPow4 ? 'rgbm' : 'lin'}_${inpaintRect ? 'inp' : 'std'}`;
   material.customProgramCacheKey = () => cacheKey;
 
   material.onBeforeCompile = (shader) => {
@@ -198,7 +205,7 @@ export function applyGalleryFireLight(
           attribute vec2 uv1;
           attribute vec4 aLmRect;
           attribute vec2 aUvOff;
-          varying vec2 vGalleryLmUv;`,
+          varying vec2 vGalleryLmUv;${inpaintRect ? '\n          varying vec2 vGalleryRawUv1;\n          varying vec4 vGalleryLmRect;' : ''}`,
         )
         .replace(
           '#include <uv_vertex>',
@@ -218,7 +225,7 @@ export function applyGalleryFireLight(
           #ifdef USE_METALNESSMAP
             vMetalnessMapUv += aUvOff;
           #endif
-          vGalleryLmUv = vec2(aLmRect.x + uv1.x * aLmRect.z, 1.0 - (aLmRect.y + (1.0 - uv1.y) * aLmRect.w));`,
+          vGalleryLmUv = vec2(aLmRect.x + uv1.x * aLmRect.z, 1.0 - (aLmRect.y + (1.0 - uv1.y) * aLmRect.w));${inpaintRect ? '\n          vGalleryRawUv1 = uv1;\n          vGalleryLmRect = aLmRect;' : ''}`,
         );
     } else {
       shader.vertexShader = shader.vertexShader
@@ -253,11 +260,27 @@ export function applyGalleryFireLight(
         }`,
       );
 
+    const inpaintBlock =
+      instanced && inpaintRect && !decodeRgbmPow4
+        ? `
+        if ( vGalleryRawUv1.x >= ${inpaintRect[0].toFixed(4)} && vGalleryRawUv1.x <= ${inpaintRect[2].toFixed(4)} && vGalleryRawUv1.y >= ${inpaintRect[1].toFixed(4)} && vGalleryRawUv1.y <= ${inpaintRect[3].toFixed(4)} ) {
+          float iu = clamp( ( vGalleryRawUv1.x - ${inpaintRect[0].toFixed(4)} ) / ${(inpaintRect[2] - inpaintRect[0]).toFixed(4)}, 0.0, 1.0 );
+          float iv = clamp( ( vGalleryRawUv1.y - ${inpaintRect[1].toFixed(4)} ) / ${(inpaintRect[3] - inpaintRect[1]).toFixed(4)}, 0.0, 1.0 );
+          vec2 uvL = vec2( vGalleryLmRect.x + ${inpaintRect[0].toFixed(4)} * vGalleryLmRect.z, vGalleryLmUv.y );
+          vec2 uvR = vec2( vGalleryLmRect.x + ${inpaintRect[2].toFixed(4)} * vGalleryLmRect.z, vGalleryLmUv.y );
+          vec2 uvT = vec2( vGalleryLmUv.x, 1.0 - ( vGalleryLmRect.y + ( 1.0 - ${inpaintRect[1].toFixed(4)} ) * vGalleryLmRect.w ) );
+          vec2 uvB = vec2( vGalleryLmUv.x, 1.0 - ( vGalleryLmRect.y + ( 1.0 - ${inpaintRect[3].toFixed(4)} ) * vGalleryLmRect.w ) );
+          vec3 sH = mix( texture2D( uGalleryLight, uvL ).rgb, texture2D( uGalleryLight, uvR ).rgb, iu );
+          vec3 sV = mix( texture2D( uGalleryLight, uvT ).rgb, texture2D( uGalleryLight, uvB ).rgb, iv );
+          galleryLight = 0.5 * ( sH + sV ) * uGalleryTint * uGalleryIntensity;
+        }`
+        : '';
+
     const sampleBlock = decodeRgbmPow4
       ? `vec4 galleryRaw = texture2D( uGalleryLight, vGalleryLmUv );
         float galleryA2 = galleryRaw.a * galleryRaw.a;
         vec3 galleryLight = galleryRaw.rgb * ( galleryA2 * galleryA2 * uGalleryRange ) * uGalleryTint * uGalleryIntensity;`
-      : `vec3 galleryLight = texture2D( uGalleryLight, vGalleryLmUv ).rgb * uGalleryTint * uGalleryIntensity;`;
+      : `vec3 galleryLight = texture2D( uGalleryLight, vGalleryLmUv ).rgb * uGalleryTint * uGalleryIntensity;${inpaintBlock}`;
 
     shader.fragmentShader = shader.fragmentShader
       .replace(
@@ -274,7 +297,7 @@ export function applyGalleryFireLight(
         uniform vec3 uGalleryTint;
         uniform vec3 uGalleryFixed;
         uniform float uGalleryMax;
-        varying vec2 vGalleryLmUv;`,
+        varying vec2 vGalleryLmUv;${instanced && inpaintRect ? '\n        varying vec2 vGalleryRawUv1;\n        varying vec4 vGalleryLmRect;' : ''}`,
       )
       .replace('#include <lights_fragment_begin>', begin)
       .replace(
@@ -288,7 +311,9 @@ export function applyGalleryFireLight(
         float galleryLum = dot( galleryLight, vec3( 0.3, 0.5, 0.2 ) );
         float galleryEnvWeight = mix( galleryLum / ( galleryLum + uGalleryEnv ), 1.0, uGalleryLocalCapture );
         float galleryGlowScale = mix( 1.0, uGalleryGoldGlowScale, uGalleryLocalCapture );
-        radiance = radiance * galleryEnvWeight + galleryLight * uGalleryGlow * galleryGlowScale;`,
+        // On local-capture kings, scale environment mirror by metalness so gold's warm mirror does not sit on dielectric stone inlays.
+        float galleryStoneEnv = mix( 1.0, mix( 0.06, 1.0, metalnessFactor ), uGalleryLocalCapture );
+        radiance = radiance * galleryEnvWeight * galleryStoneEnv + galleryLight * uGalleryGlow * galleryGlowScale;`,
       );
   };
   material.needsUpdate = true;

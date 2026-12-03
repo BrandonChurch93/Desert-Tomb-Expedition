@@ -42,35 +42,37 @@ const FAN_FRAG = /* glsl */ `
   void main() {
     if (uFlicker <= 0.001) discard;
 
-    // Smooth grazing-angle fade so crossed sheets never read as flat cards
+    // Preserve strong volumetric brightness across both left & right viewing angles while preventing edge pops
     float ndv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
-    float viewFade = pow(clamp(ndv, 0.0, 1.0), 1.15);
+    float viewFade = mix(0.28, 1.0, pow(clamp(ndv, 0.0, 1.0), 0.72));
 
-    // Torch apex sits at top-center (u = 0.5, v = 1.0); fan spreads wide & soft downward & inward toward v = 0.0
+    // Torch apex sits at top-center (u = 0.5, v = 1.0); fan spreads wide downward & inward toward mid-hall floor (v = 0.0)
     float down = clamp(1.0 - vUv.y, 0.0, 1.0);
-    float halfSpread = mix(0.22, 0.50, pow(down, 0.68));
+    float halfSpread = mix(0.18, 0.50, pow(down, 0.62));
     float dx = abs(vUv.x - 0.5) / max(halfSpread, 0.08);
-    float beamShape = exp(-dx * dx * 1.45) * smoothstep(1.30, 0.15, dx);
+    float beamShape = exp(-dx * dx * 1.15) * smoothstep(1.25, 0.12, dx);
 
-    // Wide, feathered start around the flame halo and gentle dissipation into the floor dust
-    float apexFade = smoothstep(0.0, 0.18, down);
-    float tailFade = 1.0 - smoothstep(0.35, 1.0, down);
-    float border = smoothstep(0.0, 0.14, vUv.x) * smoothstep(1.0, 0.86, vUv.x);
+    // Strong start near the flame halo, carrying bright diagonal streaks all the way to the floor haze
+    float apexFade = smoothstep(0.0, 0.10, down);
+    float tailFade = pow(1.0 - smoothstep(0.18, 1.0, down), 0.85);
+    float border = smoothstep(0.0, 0.10, vUv.x) * smoothstep(1.0, 0.90, vUv.x);
 
-    // Soft multi-ray volumetric dust shafts + slow 3D world-space turbulence (irrational frequencies, never loops)
-    float rayAngle = (vUv.x - 0.5) / max(0.24 + down * 0.78, 0.24);
-    float t = uTimeS * 0.22;
-    float rays = 0.74
-      + 0.16 * sin(rayAngle * 11.0 + uSeed * 2.3 + t * 0.732)
-      + 0.10 * cos(rayAngle * 19.0 - uSeed * 1.7 - t * 1.118);
+    // Distinct bright diagonal god-rays separated by deep dark gaps (matches LOOK's streak-vs-gap contrast!)
+    float rayAngle = (vUv.x - 0.5) / max(0.16 + down * 0.82, 0.16);
+    float t = uTimeS * 0.18;
+    float r1 = 0.5 + 0.5 * sin(rayAngle * 17.5 + uSeed * 2.3 + t * 0.512);
+    float r2 = 0.5 + 0.5 * cos(rayAngle * 29.0 - uSeed * 1.7 - t * 0.818);
+    float r3 = 0.5 + 0.5 * sin(rayAngle * 9.5 + uSeed * 4.1 + t * 0.371);
+    float streakCore = pow(clamp(r1 * 0.58 + r2 * 0.27 + r3 * 0.15, 0.0, 1.0), 2.35);
+    float rays = 0.09 + 1.55 * streakCore;
 
     vec3 w = vWorldPos * 1.05;
-    float dust = 0.68
-      + 0.20 * sin(w.x * 1.8 + w.y * 1.4 - t * 1.4142 + uSeed)
-      + 0.12 * cos(w.z * 2.0 - w.y * 1.3 + t * 1.7321 + uSeed * 2.1);
+    float dust = 0.62
+      + 0.24 * sin(w.x * 1.8 + w.y * 1.4 - t * 1.4142 + uSeed)
+      + 0.14 * cos(w.z * 2.0 - w.y * 1.3 + t * 1.7321 + uSeed * 2.1);
 
-    // Warm golden-amber volumetric scatter through dusty air (#f2b860 -> #ffdfa0 near flame)
-    vec3 col = mix(vec3(0.95, 0.68, 0.30), vec3(1.0, 0.85, 0.52), exp(-down * 2.4));
+    // Warm golden-amber volumetric god-rays in linear space (renders as LOOK's golden firelit streaks in sRGB)
+    vec3 col = mix(vec3(0.96, 0.44, 0.08), vec3(1.0, 0.68, 0.20), exp(-down * 1.9));
     float alpha = beamShape * apexFade * tailFade * border * viewFade * rays * dust * uFlicker * uOpacity;
     if (alpha < 0.002) discard;
 
@@ -218,23 +220,90 @@ const ROLLING_DUST_FRAG = /* glsl */ `
       float edgeZ = smoothstep(0.0, 0.16, vUv.y) * smoothstep(1.0, 0.84, vUv.y);
       shapeMask = edgeX * edgeZ * smoothstep(0.01, 0.10, ndv);
     } else if (uMode < 1.5) {
-      // Vertical floor-hugging billowing bank: loose curling wisps rising high from pillar bases with dark gaps between
-      float wispReach = 0.26 + billows * 0.72;
-      float topFade = 1.0 - smoothstep(0.12, max(0.30, wispReach), vUv.y);
-      float botFade = smoothstep(0.0, 0.08, vUv.y);
-      shapeMask = edgeX * topFade * botFade * pow(clamp(ndv, 0.0, 1.0), 0.85);
+      // Vertical floor-hugging billowing bank: taller loose curling wisps rising from pillar bases with dark gaps between
+      float wispReach = 0.32 + billows * 0.68;
+      float topFade = 1.0 - smoothstep(0.14, max(0.36, wispReach), vUv.y);
+      float botFade = smoothstep(0.0, 0.06, vUv.y);
+      shapeMask = edgeX * topFade * botFade * pow(clamp(ndv, 0.0, 1.0), 0.78);
     } else {
       // Shaped mid-hall depth veil: soft perimeter & wispy cloud voids
       float edgeY = smoothstep(0.0, 0.22, vUv.y) * smoothstep(1.0, 0.78, vUv.y);
       shapeMask = edgeX * edgeY * pow(clamp(ndv, 0.0, 1.0), 1.15);
     }
 
-    float alpha = billows * shapeMask * clamp(lightSum * 1.85, 0.0, 1.45) * uOpacity;
+    float alpha = billows * shapeMask * clamp(lightSum * 2.15, 0.0, 1.65) * uOpacity;
     if (alpha < 0.002) discard;
 
-    // Warm desert dust illuminated by firelight (#d4b483 -> #f5cf8c)
-    vec3 col = mix(vec3(0.80, 0.58, 0.30), vec3(0.96, 0.78, 0.48), clamp(lightSum * 1.05, 0.0, 1.0));
+    // Warm golden-amber desert dust in linear space (renders as LOOK's warm firelit floor haze in sRGB)
+    vec3 col = mix(vec3(0.76, 0.36, 0.09), vec3(0.96, 0.54, 0.16), clamp(lightSum * 1.05, 0.0, 1.0));
     gl_FragColor = vec4(col * alpha, alpha);
+  }
+`;
+
+// --- 4. Deterministic low near-field drifting embers (LOOK foreground sparks near plinths & flagstones) ---
+
+const NEAR_EMBER_COUNT = 140;
+
+const EMBER_VERT = /* glsl */ `
+  attribute vec3 aBasePos;
+  attribute vec4 aSeedParams; // x = speed, y = phase, z = size, w = driftAmp
+  uniform float uTimeS;
+  uniform float uSeed;
+  uniform float uFireGain;
+  varying float vGlow;
+  varying float vTilt;
+
+  void main() {
+    if (uFireGain <= 0.005) {
+      vGlow = 0.0;
+      vTilt = 0.0;
+      gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+      gl_PointSize = 0.0;
+      return;
+    }
+
+    float p = aSeedParams.y * 23.17 + uSeed * 1.13;
+    float t = uTimeS * (0.22 + aSeedParams.x * 0.32);
+
+    // Non-looping gentle upward & lateral curl over the flagstones and plinths
+    float cycle = fract(t * 0.28 + aSeedParams.y);
+    float rise = cycle * 1.35;
+    float swayX = sin(t * 1.4142 + p) * aSeedParams.w + cos(t * 0.7321 + p * 1.9) * (aSeedParams.w * 0.5);
+    float swayZ = cos(t * 1.1180 + p * 1.3) * aSeedParams.w;
+
+    vec3 pos = aBasePos + vec3(swayX, rise, swayZ);
+    float lifeFade = smoothstep(0.0, 0.14, cycle) * (1.0 - smoothstep(0.68, 1.0, cycle));
+    float pulse = 0.68 + 0.32 * sin(uTimeS * 5.3 + p * 4.1);
+    vGlow = uFireGain * lifeFade * pulse;
+    vTilt = sin(p * 3.7) * 0.45;
+
+    vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
+    gl_Position = projectionMatrix * mvPos;
+    float sz = aSeedParams.z * (440.0 / max(-mvPos.z, 0.5));
+    gl_PointSize = clamp(sz, 2.5, 15.0);
+  }
+`;
+
+const EMBER_FRAG = /* glsl */ `
+  varying float vGlow;
+  varying float vTilt;
+
+  void main() {
+    if (vGlow <= 0.01) discard;
+    vec2 d = gl_PointCoord * 2.0 - 1.0;
+    // Slight vertical elongation like LOOK's rising near-field embers (4x10 px streaks)
+    float ca = cos(vTilt);
+    float sa = sin(vTilt);
+    vec2 rot = vec2(d.x * ca - d.y * sa, d.x * sa + d.y * ca);
+    vec2 stretched = vec2(rot.x * 1.85, rot.y * 0.92);
+    float r2 = dot(stretched, stretched);
+    if (r2 > 1.0) discard;
+
+    float core = exp(-r2 * 6.5);
+    float halo = exp(-r2 * 2.4);
+    vec3 col = mix(vec3(1.0, 0.22, 0.02), vec3(1.0, 0.72, 0.20), core) * (1.75 + 1.55 * core) * vGlow;
+    float alpha = clamp((halo * 0.88 + core * 0.45) * vGlow, 0.0, 1.0);
+    gl_FragColor = vec4(col, alpha);
   }
 `;
 
@@ -259,9 +328,9 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   const fanMats: THREE.ShaderMaterial[] = [];
   const fanGroups: THREE.Group[] = [];
 
-  // Fan geometry: wide soft volumetric shaft extending downward & inward into the dusty aisle
-  const fanGeo = new THREE.PlaneGeometry(5.2, 5.1, 1, 1);
-  fanGeo.translate(0, -2.55, 0);
+  // Fan geometry: wide bright volumetric god-ray shaft extending downward & inward from each lit torch to the floor haze
+  const fanGeo = new THREE.PlaneGeometry(6.4, 5.8, 1, 1);
+  fanGeo.translate(0, -2.90, 0);
   disposables.push(fanGeo);
 
   for (const t of GALLERY_TORCHES) {
@@ -269,10 +338,10 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     const tSeed = (seed % 1000) * 0.7319 + t.index * 2.399963 + 3.17;
     const fanGroup = new THREE.Group();
     fanGroup.name = `gallery_air_fan_${t.side}_${t.pillarNumber}`;
-    // Anchor apex around the burning torch flame so the soft halo feathers out smoothly
-    fanGroup.position.set(t.firePoint[0] + inwardSign * 0.06, t.firePoint[1] + 0.18, t.firePoint[2]);
-    // Tilt the fan inward & downward into the dark center aisle (~40 deg, matching LOOK's diagonal light fans!)
-    fanGroup.rotation.z = inwardSign * 0.70;
+    // Anchor apex around the burning torch flame so rays cross diagonally down into the center aisle
+    fanGroup.position.set(t.firePoint[0] + inwardSign * 0.08, t.firePoint[1] + 0.16, t.firePoint[2]);
+    // Tilt ~44 deg inward & downward (matches LOOK's crossing diagonal rays!)
+    fanGroup.rotation.z = inwardSign * 0.76;
 
     const mat = new THREE.ShaderMaterial({
       vertexShader: FAN_VERT,
@@ -281,7 +350,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
         uTimeS: { value: 0 },
         uSeed: { value: tSeed },
         uFlicker: { value: 0 },
-        uOpacity: { value: 0.25 },
+        uOpacity: { value: 0.34 },
       },
       transparent: true,
       depthWrite: false,
@@ -291,10 +360,10 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     disposables.push(mat);
     fanMats.push(mat);
 
-    // 3 crossed planes around the tilted beam axis — full 3D volumetric fan from every angle, zero view-sliding
-    for (let k = 0; k < 3; k++) {
+    // 4 crossed planes around the tilted beam axis — symmetric left/right brightness & width, zero view-sliding
+    for (let k = 0; k < 4; k++) {
       const sheet = new THREE.Mesh(fanGeo, mat);
-      sheet.rotation.y = (k * Math.PI) / 3 + (inwardSign > 0 ? 0.14 : -0.14);
+      sheet.rotation.y = (k * Math.PI) / 4 + 0.12;
       sheet.renderOrder = 6;
       sheet.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT };
       fanGroup.add(sheet);
@@ -370,12 +439,12 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
 
   const dustMats: THREE.ShaderMaterial[] = [];
   const floorY = GALLERY_BOUNDS.floorLevel; // -3.5 m
-  const floorLayerGeo = new THREE.PlaneGeometry(7.0, 22.0, 1, 1);
+  const floorLayerGeo = new THREE.PlaneGeometry(7.2, 24.0, 1, 1);
   floorLayerGeo.rotateX(-Math.PI * 0.5);
   disposables.push(floorLayerGeo);
 
-  const floorHeights = [0.06, 0.22, 0.40];
-  const floorOpacities = [0.24, 0.19, 0.13];
+  const floorHeights = [0.06, 0.24, 0.46];
+  const floorOpacities = [0.24, 0.18, 0.12];
 
   for (let li = 0; li < floorHeights.length; li++) {
     const mat = new THREE.ShaderMaterial({
@@ -397,7 +466,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     });
     const sheet = new THREE.Mesh(floorLayerGeo, mat);
     sheet.name = `gallery_rolling_floor_dust_${li}`;
-    sheet.position.set(0, floorY + floorHeights[li], -84.0);
+    sheet.position.set(0, floorY + floorHeights[li], -81.5);
     sheet.renderOrder = 7;
     sheet.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT };
     group.add(sheet);
@@ -405,11 +474,11 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     disposables.push(mat);
   }
 
-  // 8 staggered floor-hugging billowing dust banks across the lit mid-aisle (taller loose curling wisps, zero far-end glow)
-  const bankGeo = new THREE.PlaneGeometry(7.6, 2.55, 1, 1);
-  bankGeo.translate(0, 1.275, 0);
+  // 10 staggered floor-hugging billowing dust banks reaching closer to the viewer (z=-73..-89.5) with taller curling wisps
+  const bankGeo = new THREE.PlaneGeometry(7.6, 3.15, 1, 1);
+  bankGeo.translate(0, 1.575, 0);
   disposables.push(bankGeo);
-  const bankZs = [-77.2, -79.0, -80.8, -82.6, -84.4, -86.2, -88.0, -89.6];
+  const bankZs = [-73.2, -75.0, -76.8, -78.6, -80.4, -82.2, -84.0, -85.8, -87.6, -89.2];
   for (let bi = 0; bi < bankZs.length; bi++) {
     const mat = new THREE.ShaderMaterial({
       vertexShader: ROLLING_DUST_VERT,
@@ -417,7 +486,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       uniforms: {
         uTimeS: { value: 0 },
         uSeed: { value: (seed % 1000) * 0.7319 + 14.9 },
-        uOpacity: { value: 0.25 },
+        uOpacity: { value: 0.22 },
         uLayerPhase: { value: bi * 1.93 + 0.8 },
         uMode: { value: 1.0 },
         uTorchPos: { value: torchPositions },
@@ -470,14 +539,68 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     disposables.push(mat);
   }
 
+  // --- 5. Deterministic low near-field drifting embers (single draw call, gated by active lit torches) ---
+  const ePos = new Float32Array(NEAR_EMBER_COUNT * 3);
+  const eBase = new Float32Array(NEAR_EMBER_COUNT * 3);
+  const eParams = new Float32Array(NEAR_EMBER_COUNT * 4);
+  for (let ei = 0; ei < NEAR_EMBER_COUNT; ei++) {
+    const h0 = hash01(seed, ei * 97 + 13, 101);
+    const h1 = hash01(seed, ei * 97 + 29, 103);
+    const h2 = hash01(seed, ei * 97 + 43, 107);
+    const h3 = hash01(seed, ei * 97 + 61, 109);
+    const h4 = hash01(seed, ei * 97 + 79, 113);
+    // Distribute across near foreground (near left/right plinths and center flagstones: z in -71.2..-84.0)
+    const bx = (h0 * 2.0 - 1.0) * 3.75;
+    const by = floorY + 0.08 + h1 * 1.20;
+    const bz = -71.2 - Math.pow(h2, 1.10) * 12.8;
+    ePos[ei * 3 + 0] = bx;
+    ePos[ei * 3 + 1] = by;
+    ePos[ei * 3 + 2] = bz;
+    eBase[ei * 3 + 0] = bx;
+    eBase[ei * 3 + 1] = by;
+    eBase[ei * 3 + 2] = bz;
+    eParams[ei * 4 + 0] = h3; // speed
+    eParams[ei * 4 + 1] = h4; // phase
+    eParams[ei * 4 + 2] = 0.042 + 0.068 * hash01(seed, ei * 53 + 7, 127); // size (matches LOOK 3..14 px embers)
+    eParams[ei * 4 + 3] = 0.14 + 0.24 * hash01(seed, ei * 71 + 11, 131); // lateral drift amp
+  }
+  const emberGeo = new THREE.BufferGeometry();
+  emberGeo.setAttribute('position', new THREE.BufferAttribute(ePos, 3));
+  emberGeo.setAttribute('aBasePos', new THREE.BufferAttribute(eBase, 3));
+  emberGeo.setAttribute('aSeedParams', new THREE.BufferAttribute(eParams, 4));
+  emberGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, floorY + 0.8, -77.5), 14);
+
+  const emberMat = new THREE.ShaderMaterial({
+    vertexShader: EMBER_VERT,
+    fragmentShader: EMBER_FRAG,
+    uniforms: {
+      uTimeS: { value: 0 },
+      uSeed: { value: (seed % 1000) * 0.7319 + 23.4 },
+      uFireGain: { value: 0 },
+    },
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+  const emberPoints = new THREE.Points(emberGeo, emberMat);
+  emberPoints.name = 'gallery_near_field_embers';
+  emberPoints.frustumCulled = false;
+  emberPoints.renderOrder = 9;
+  emberPoints.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT };
+  group.add(emberPoints);
+  disposables.push(emberGeo, emberMat);
+
   const update = (states: readonly TorchFireState[], tick: number): void => {
     const timeS = tick / 60;
     moteMat.uniforms.uTimeS.value = timeS;
+    emberMat.uniforms.uTimeS.value = timeS;
 
+    let maxNearFlicker = 0;
     for (let i = 0; i < GALLERY_TORCHES.length; i++) {
       const flk = states[i]?.flicker ?? 0;
       flickerUniform[i] = flk;
       torchIntensities[i] = flk;
+      if (flk > maxNearFlicker) maxNearFlicker = flk;
 
       const fg = fanGroups[i];
       const fm = fanMats[i];
@@ -487,6 +610,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
         fm.uniforms.uFlicker.value = flk;
       }
     }
+    emberMat.uniforms.uFireGain.value = maxNearFlicker;
 
     for (let i = 0; i < dustMats.length; i++) {
       dustMats[i].uniforms.uTimeS.value = timeS;
