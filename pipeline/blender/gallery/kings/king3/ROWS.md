@@ -31,6 +31,8 @@ Two surface sheets were generated with the workspace's own picture generator (`g
 | `pipeline/blender/gallery/kings/king3/generated/king3_lattice_robe_bands_1024.png` | map made from the picture of take 3 by `make_gen_maps.py`: the cords' shade (R) and relief (G) | 1024x1024 | 1674197 | `fa33681e335bc94d5ac4ba1879d1477660cf08f61735cf666e55e75fa8651899` |
 | `pipeline/blender/gallery/kings/king3/generated/king3_gold_wear_gen_t2.png` | generated picture (round 16): the gold's broad beaten planes and rubbed patches; take 2 of 4 of the gold's sheet, used beside take 1; part `gallery.gold-kings-eight-designs`, King 3 | 2048x2048 | 8558228 | `1b3524272e1779daa719b4a1fb0b79d83dfd3f0e8e722617153bf51fdb688721` |
 | `pipeline/blender/gallery/kings/king3/generated/king3_gold_wear2_512.png` | map made from the picture of the gold's take 2 by `make_gen_maps.py`: the planes' relief (R) and the rubbed patches (G) | 512x512 | 118605 | `e69878a5abba0d0ddd188ff59ffbb30958e62db1b9d1ff76773957a4b556c6d0` |
+| `pipeline/blender/gallery/kings/king3/generated/king3_gold_wear_gen_t3.png` | generated picture (round 18): the gold's satin grain and its hollows; take 3 of 4 of the gold's sheet, used beside takes 1 and 2; part `gallery.gold-kings-eight-designs`, King 3 | 2048x2048 | 8204952 | `5d9d2c5bb52cf53492a93badad2ae47145668c363fda7708246489719c80310f` |
+| `pipeline/blender/gallery/kings/king3/generated/king3_gold_wear3_512.png` | map made from the picture of the gold's take 3 by `make_gen_maps.py`: the satin grain (R) and the hollows (G), for roughness and occlusion | 512x512 | 436493 | `9a5becbafc3738e04033ad1008fc9750409a7c28ea37ef7871840cb74d78480c` |
 
 The three final maps (`maps/king3_albedo.png`, `king3_normal.png`, `king3_orm.png`) are made by `finish_king3.py` from the mesh and from
 the three maps above; their rows below hold their bytes and sha256 as `manifest.json` gives them. What of the surface is still by script
@@ -224,6 +226,54 @@ albedo, the mark on the cheek, the face's furrows, the eyes' rims and iris line,
 - The generator (point 7): no new take this round; the gold stands at 2 of 4, the robe at 3 of 4.
 - Not begun, as ruled (point 8): the second state, a lighter copy for the levels of detail.
 
+## Round 18 (the lead's mail of Dec 3, 2026, 14:43 MST), in work
+
+- Merged: `origin/main` at `a9f5c5d` as `787d387`, and once more before the world still (`7c371d4`, merge `f1b4e47`); the
+  world still stands on it. No colour was changed for the hall.
+- The shoulders' tops (point 2). `measure_shoulder_top.py` -> `shoulder_top.json` reads the outline's height above the soles
+  across each shoulder (columns 0.12 to 0.16 H from the middle line), the same way on the sheet and on clay stills.
+  `build_king3.py`, `SHOULDER_TOP`: the outline's height in each column is fitted to the sheet's, measured on the mesh by
+  the edges that cross the column (four passes; nothing within 0.105 H of the middle line is moved). From the clay stills:
+  viewer's left, sheet 0.6891 / 0.6845 / 0.6769 / 0.6654 / 0.6432, round 17 0.6795 / 0.6750 / 0.6689 / 0.6538 / 0.6122,
+  after 0.6909 / 0.6833 / 0.6742 / 0.6591 / 0.6153 (mean difference 0.0139 -> 0.0080 H; the outermost column is still
+  0.028 H low); viewer's right, columns 0.14 to 0.16 (the spear hides the inner ones on the stills), sheet 0.6799 / 0.6692 /
+  0.6501, round 17 0.6735 / 0.6659 / 0.6500, after 0.6818 / 0.6720 / 0.6538 (mean difference 0.0033 -> 0.0028 H).
+- The right arm at row 0.60 (point 3). `ARM_INNER`: the upper arm's inner side is moved outward (rows 0.565 to 0.60; at most
+  0.011 H on the viewer's left and 0.0184 H on the viewer's right), because the sheet's arm stands off the robe there
+  (a dark line at 0.0985 H) and its inner edge runs outward going down, where ours ran inward. The reading did not move:
+  gold between the robe's edge and the outer edge, viewer's right, rows 0.64 / 0.62 / 0.60: sheet 0.0741 / 0.0817 / 0.0710,
+  round 17 0.0703 / 0.0771 / 0.0839, after 0.0711 / 0.0779 / 0.0839. What shows there beside the robe is the body's own
+  side, not the arm: the robe's edge at row 0.60 reads 0.0847 before and after against the sheet's 0.0982. The mend is the
+  robe's edge at that row, not the arm; it is not made yet.
+- The mace (point 4). `measure_mace_shaft.py` -> `mace_shaft.json`: the shaft's lean from upright (the body's axis on a
+  standing figure) in the picture's plane: sheet 15.8 degrees, round 17 16.78, after 16.87 (nothing was changed; the
+  reading holds to about 1 degree). In depth the ball's centre is set 0.05 H behind the grip, so the shaft also leans back
+  by about 12 degrees, which a camera below him reads as more slant; the sheet gives no depth. The little finger: a turn at
+  its root (`GRIP_PINKY_YAW`, up to 32 degrees either way) and a closing about the shaft's line were tried and scored; the
+  tip came to 0.043 to 0.046 m from the shaft's line, but the finger then lay along the shaft, pointing down out of the
+  fist. None was kept: 0.0586 m before and after (the shaft's radius with the finger's half is 0.030).
+- The gold (point 5): take 3 of 4 of the gold's sheet (`generated/RECIPE.md`, 5): its satin grain goes into the roughness,
+  its hollows into the roughness and the occlusion (`finish_king3.py`, `USE_GEN_GOLD3`); take 2's broad dull patches stand
+  back (0.22 -> 0.08), the form's own hollows are darker in the occlusion (0.22 + 0.78 AO in place of 0.35 + 0.65 AO).
+  Nothing of it goes into the albedo or the height. The maps' gold: luminance 0.811, metalness 0.88, roughness 0.34.
+  `measure_gold_relief.py`, on both upper arms in the still with maps under white light: planes, sheet 0.519, round 17
+  0.548, after 0.605; fine, sheet 0.277, round 17 0.278, after 0.380. Both bands stand further from the sheet's than
+  before: the grain adds to the fine band, and the fine creases were not kept at 0.278. In the hall's still the hollows at
+  the armpits and beside the robe read darker than in round 17's, and the face's gold median is 0.610 -> 0.595. On the
+  spear's blade the grain shows as bands across its narrow faces in the still with maps.
+- The face from the front (point 6): `render_king3.py -- face` (his own scene, white light, camera level at 0.795 H, the
+  frame 0.21 H high); `measure_face_front.py` -> `face_front.json`. Sheet / this still: the brow's shadow over the eyes'
+  row 0.0109 / 0.0217 H high, its luminance over the cheeks' 0.615 / 0.332; the mouth's row under the eyes' row 0.0403 /
+  0.0417; the eyes apart 0.0468 / 0.0465; the mouth's breadth 0.0474 on the sheet (0.037 to 0.041 by eye), 0.0325 on the
+  mesh (its crease; the still's reading, 0.0183, breaks at the highlights and does not hold); the lids, height over
+  breadth, 0.224 / 0.221 (mesh). The face's breadth at the nose's lower edge 0.1314 / 0.0985, at the mouth 0.1047 / 0.0995
+  (`measure_face_mesh.py`). By eye beside the sheet: the brow's shadow is twice as high and darker, the face is furrowed
+  where the sheet's is smooth and calm, the nose shorter, the mouth turned down.
+- Footing, unchanged: right sole 0.0008 / 0.0030 / 0.0068 m, left 0.0008 / 0.0030 / 0.0030, butt 0.0030; none inside the
+  stone. The lean stands as ruled; one vertex 0.002 m inside pillar left 3 (0.005 allowed), as before.
+- Takes: the gold 3 of 4, the robe 3 of 4.
+- Not begun, as ruled (point 7): the second state, a lighter copy.
+
 ## Credits (row for `CREDITS.md`)
 
 King 3 stands on the MPFB row that `CREDITS.md` already has (MPFB v2.0.18, bundled base mesh, targets and rigs, CC0 1.0 Universal).
@@ -262,6 +312,12 @@ python3 pipeline/blender/gallery/kings/king3/measure_eyes_seen.py after=out/work
 python3 pipeline/blender/gallery/kings/king3/measure_robe_colours.py                                      # the robe's field, red and lines: median sRGB on the sheet and in the albedo (robe_albedo.json, written by finish_king3.py) -> robe_colours.json
 $BL -b out/work/king3/king3_maps.blend --python pipeline/blender/gallery/kings/king3/measure_footing.py   # after the bake: the plane of both soles and the spear's butt, model and world -> footing.json and "footing" in manifest.json
 python3 pipeline/blender/gallery/kings/king3/measure_plinth_gaps.py    # the gap under each sole and under the butt on the hall's shaped plinth -> plinth_gaps.json
+$BL -b out/work/king3/king3_maps.blend --python pipeline/blender/gallery/kings/king3/render_king3.py -- face out/work/king3/king3_face_front.png 48   # round 18: the face from the front, white light
+(cd pipeline/blender/gallery/kings/king3 && python3 measure_shoulder_top.py ../../../../../out/work/king3/king3_clay_front.png)   # the shoulders' outline, sheet and clay -> shoulder_top.json
+(cd pipeline/blender/gallery/kings/king3 && python3 measure_mace_shaft.py ../../../../../out/work/king3/king3_maps_front.png)     # the mace's shaft from upright, sheet and still -> mace_shaft.json
+(cd pipeline/blender/gallery/kings/king3 && python3 measure_face_front.py ../../../../../out/work/king3/king3_face_front.png)     # brow's shadow, mouth, eyes: sheet and face still -> face_front.json
+python3 pipeline/blender/gallery/kings/king3/measure_arm_inner.py out/work/king3/king3_maps_front.png     # the gold between the robe's edge and the arm's outer edge -> arm_inner.json
+python3 pipeline/blender/gallery/kings/king3/measure_gold_relief.py out/work/king3/king3_maps_front.png   # the gold's planes and fine creases on both upper arms -> gold_relief.json
 npx vitest run src/world/gallery/kings/king3.test.ts
 ```
 

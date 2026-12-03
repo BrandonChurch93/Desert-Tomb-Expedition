@@ -40,7 +40,7 @@
   "brow_above_eye(viewer_left)": 0.0219,
   "brow_ridge_y(viewer_right)": 0.834,
   "brow_above_eye(viewer_right)": 0.0219,
-  "nose_w(shadow under it)": 0.0257,
+  "nose_w(shadow under it)": 0.0249,
   "mouth_w(dark line)": 0.0181,
   "face_w(under the eyes, 0.790 H)": 0.145,
   "face_w(at the nose's lower edge, 0.768 H)": 0.1495,
@@ -49,7 +49,7 @@
   "face_w(above the chin, 0.732 H)": 0.1495,
   "jowl_over_eyes(face_w at the jowls / under the eyes)": 0.614,
   "_frame": {
-   "file": "clay_r17.png",
+   "file": "clay_r18.png",
    "H_px": 1324.0,
    "soles_row_px": 1430.28,
    "centre_x_px": 1359.888

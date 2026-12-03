@@ -1,39 +1,5 @@
 {
  "before": {
-  "still": "out/work/stills/king3_world_close_r16.png",
-  "balls_set_back_m": 0.0,
-  "face_gold_median": 0.6105,
-  "eyes": [
-   {
-    "centre_px": [
-     1352.8,
-     310.6
-    ],
-    "radius_px": 12.83,
-    "ball_pixels": 329,
-    "ball_median": 0.5155,
-    "ball_p10": 0.3893,
-    "rim_median": 0.5175,
-    "rim_p10": 0.4002
-   },
-   {
-    "centre_px": [
-     1301.5,
-     326.8
-    ],
-    "radius_px": 12.84,
-    "ball_pixels": 330,
-    "ball_median": 0.681,
-    "ball_p10": 0.5046,
-    "rim_median": 0.7039,
-    "rim_p10": 0.6135
-   }
-  ],
-  "ball_median_over_face_median": 0.98,
-  "rim_p10_over_face_median": 0.83,
-  "ball_p10_over_face_median": 0.732
- },
- "after": {
   "still": "out/work/stills/king3_world_close_r17.png",
   "balls_set_back_m": 0.0,
   "face_gold_median": 0.6103,
@@ -66,5 +32,39 @@
   "ball_median_over_face_median": 0.981,
   "rim_p10_over_face_median": 0.82,
   "ball_p10_over_face_median": 0.758
+ },
+ "after": {
+  "still": "out/work/stills/king3_world_close_r18.png",
+  "balls_set_back_m": 0.0,
+  "face_gold_median": 0.5954,
+  "eyes": [
+   {
+    "centre_px": [
+     1352.8,
+     310.6
+    ],
+    "radius_px": 12.83,
+    "ball_pixels": 329,
+    "ball_median": 0.5142,
+    "ball_p10": 0.3857,
+    "rim_median": 0.4932,
+    "rim_p10": 0.391
+   },
+   {
+    "centre_px": [
+     1301.5,
+     326.8
+    ],
+    "radius_px": 12.84,
+    "ball_pixels": 330,
+    "ball_median": 0.6647,
+    "ball_p10": 0.535,
+    "rim_median": 0.6817,
+    "rim_p10": 0.5767
+   }
+  ],
+  "ball_median_over_face_median": 0.99,
+  "rim_p10_over_face_median": 0.813,
+  "ball_p10_over_face_median": 0.773
  }
 }

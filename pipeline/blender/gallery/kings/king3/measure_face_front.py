@@ -10,8 +10,8 @@ middle row, 0.21 H to its height) and the mesh (the eyes at 0.7958 H, the middle
         between 0.010 and 0.022 H above the eyes' row (under the cap's rim): the shadow under the brow. Given as its height over the eyes' row, and
         its luminance over that of the cheeks 0.012 to 0.020 H under the eyes (how heavy the brow reads).
   mouth: the row of least luminance in the middle strip (0.012 H broad) between 0.034 and 0.046 H below the eyes' row; along
-        that row (the darkest of five rows per column) the run about the middle line that is darker than MOUTH_DARK of the
-        skin 0.008 to 0.014 H above and below it. Given as the row under the eyes and the run's breadth.
+        that row (the darkest of nine rows per column, since the corners hang) the run about the middle line that is darker than MOUTH_DARK of the
+        skin 0.010 to 0.016 H above and below it. Given as the row under the eyes and the run's breadth.
 Writes face_front.json beside this file.
 """
 import json, os, sys
@@ -23,7 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", "..", "..", ".."))
 SHEET = os.path.join(REPO, "references", "approved", "Desert Tomb Expedition - DS K1 - 2720x1530.png")
 PX = 1309.0
-MOUTH_DARK = 0.82
+MOUTH_DARK = 0.86
 
 
 def lum_of(im):
@@ -45,8 +45,8 @@ def read(L, mid_x, eye_row, eyes_dx):
     mr = r0 + int(np.argmin(prof))
     out["mouth_row_under_eyes_row_H"] = round((mr - eye_row) / PX, 4)
     x0, x1 = int(round(mid_x - 0.05 * PX)), int(round(mid_x + 0.05 * PX))
-    line = L[mr - 2:mr + 3, x0:x1].min(axis=0)
-    a0, a1, b0, b1 = (int(round(v * PX)) for v in (0.014, 0.008, 0.008, 0.014))
+    line = L[mr - 4:mr + 5, x0:x1].min(axis=0)
+    a0, a1, b0, b1 = (int(round(v * PX)) for v in (0.016, 0.010, 0.010, 0.016))
     skin = 0.5 * (L[mr - a0:mr - a1, x0:x1].mean(axis=0) + L[mr + b0:mr + b1, x0:x1].mean(axis=0))
     dark = line < MOUTH_DARK * skin
     c = int(round(mid_x)) - x0
@@ -57,14 +57,14 @@ def read(L, mid_x, eye_row, eyes_dx):
     lo = hi = c
     gap = 0
     i = c
-    while i > 0 and gap <= 2:
+    while i > 0 and gap <= 3:
         i -= 1
         if dark[i]:
             lo, gap = i, 0
         else:
             gap += 1
     gap, i = 0, c
-    while i < len(dark) - 1 and gap <= 2:
+    while i < len(dark) - 1 and gap <= 3:
         i += 1
         if dark[i]:
             hi, gap = i, 0

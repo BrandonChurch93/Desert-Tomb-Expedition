@@ -100,5 +100,23 @@
    512,
    512
   ]
+ },
+ "king3_gold_wear_gen_t3.png": {
+  "bytes": 8204952,
+  "sha256": "5d9d2c5bb52cf53492a93badad2ae47145668c363fda7708246489719c80310f",
+  "size": [
+   2048,
+   2048
+  ]
+ },
+ "gold3_grain_sd": 0.04417,
+ "gold3_hollow_share_over_0.5": 0.1411,
+ "king3_gold_wear3_512.png": {
+  "bytes": 436493,
+  "sha256": "9a5becbafc3738e04033ad1008fc9750409a7c28ea37ef7871840cb74d78480c",
+  "size": [
+   512,
+   512
+  ]
  }
 }

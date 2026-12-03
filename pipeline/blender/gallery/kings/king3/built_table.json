@@ -32,8 +32,8 @@
   0.5279
  ],
  "shoulder_top_y(viewer_left/right)": [
-  0.66,
-  0.666
+  0.664,
+  0.672
  ],
  "shoulder_w(at 0.02H below shoulder top)": 0.3234,
  "upper_arm_w(viewer_right, mid)": 0.0663,
@@ -42,15 +42,15 @@
  "upper_arm_w_own(viewer_left, mid)": 0.1189,
  "fist_h(viewer_right)": 0.0872,
  "fist_top_y(viewer_right)": 0.5763,
- "fist_bottom_y(viewer_right)": 0.4892,
- "fist_w(viewer_right)": 0.0807,
- "fist_centre_x_off(viewer_right)": 0.0832,
+ "fist_bottom_y(viewer_right)": 0.4891,
+ "fist_w(viewer_right)": 0.0806,
+ "fist_centre_x_off(viewer_right)": 0.0834,
  "finger_thick(viewer_right, middle finger's second segment)": 0.0272,
  "fist_h(viewer_left)": 0.0879,
- "fist_top_y(viewer_left)": 0.568,
- "fist_bottom_y(viewer_left)": 0.4801,
- "fist_w(viewer_left)": 0.0932,
- "fist_centre_x_off(viewer_left)": -0.0453,
+ "fist_top_y(viewer_left)": 0.5683,
+ "fist_bottom_y(viewer_left)": 0.4805,
+ "fist_w(viewer_left)": 0.0934,
+ "fist_centre_x_off(viewer_left)": -0.0449,
  "finger_thick(viewer_left, middle finger's second segment)": 0.0305,
  "mace_head_w": 0.0656,
  "mace_head_top_y(with_knob)": 0.7624,
@@ -99,7 +99,7 @@
     "index": [
      0.0328,
      0.0327,
-     0.0326
+     0.0325
     ],
     "ring": [
      0.0326,
@@ -129,7 +129,7 @@
      0.0224
     ],
     "pinky": [
-     0.0025,
+     0.0024,
      0.0174,
      0.0251
     ]
@@ -186,6 +186,8 @@
     0.0942
    ]
   },
+  "r_pinky_closes_about_shaft_line": 0,
+  "r_pinky_root_turn_deg": 0.0,
   "r_wrap": {
    "half_finger_m": 0.0288,
    "shaft_radius_m": 0.0155,
@@ -219,26 +221,26 @@
      0.0299
     ],
     "index": [
-     0.03,
+     0.0299,
      0.0275,
      0.0304
     ],
     "ring": [
-     0.0299,
+     0.03,
      0.0298,
      0.0306
     ],
     "pinky": [
      0.0173,
-     0.0271,
+     0.027,
      0.0484
     ]
    },
    "segments_from_shaft_line_before_m": {
     "index": [
      0.0335,
-     0.024,
-     0.0215
+     0.0239,
+     0.0214
     ],
     "middle": [
      0.0233,
@@ -287,17 +289,17 @@
   "r_before": {
    "tips_from_shaft_line_m": [
     0.0359,
-    0.0343,
+    0.0344,
     0.0341,
     0.0586
    ],
-   "aim_m": 0.0343,
+   "aim_m": 0.0344,
    "curl_share": {}
   },
   "r": {
    "tips_from_shaft_line_m": [
     0.0359,
-    0.0343,
+    0.0344,
     0.0341,
     0.0586
    ],
@@ -330,7 +332,7 @@
     0.0614,
     0.063,
     0.057,
-    0.046
+    0.0459
    ],
    "lowerarm_r": [
     0.0477,
@@ -343,7 +345,7 @@
   "smoothed_vertices": 1044,
   "smoothing_moved_m_median_max": [
    0.0058,
-   0.0249
+   0.025
   ],
   "outer_edge_H": {
    "rows": [
@@ -371,8 +373,8 @@
     0.1551
    ],
    "before_viewer_left": [
-    0.1678,
-    0.1786,
+    0.1676,
+    0.1785,
     0.1858,
     0.1836,
     0.1805,
@@ -384,7 +386,7 @@
    ],
    "before_viewer_right": [
     0.1717,
-    0.181,
+    0.1811,
     0.1866,
     0.1826,
     0.1799,
@@ -468,10 +470,73 @@
    }
   },
   "depth_share": 0.72,
+  "inner_edge_moved_out_H(viewer_left, viewer_right)": [
+   0.0111,
+   0.0184
+  ],
+  "shoulder_top_H": {
+   "columns": [
+    0.11,
+    0.12,
+    0.13,
+    0.14,
+    0.15,
+    0.16,
+    0.17
+   ],
+   "sheet": {
+    "viewer_left": [
+     null,
+     0.6891,
+     0.6845,
+     0.6769,
+     0.6654,
+     0.6432,
+     null
+    ],
+    "viewer_right": [
+     null,
+     0.6914,
+     0.686,
+     0.6799,
+     0.6692,
+     0.6501,
+     null
+    ]
+   },
+   "before_viewer_left": [
+    0.6795,
+    0.6758,
+    0.6709,
+    0.6609,
+    0.638
+   ],
+   "before_viewer_right": [
+    0.6796,
+    0.676,
+    0.6717,
+    0.6638,
+    0.6462
+   ],
+   "after_viewer_left": [
+    0.6888,
+    0.6848,
+    0.6769,
+    0.6654,
+    0.6432
+   ],
+   "after_viewer_right": [
+    0.6907,
+    0.6872,
+    0.6799,
+    0.6692,
+    0.6501
+   ]
+  },
   "radius_H_along_bone_fifths": {
    "upperarm_l": [
-    0.0601,
-    0.0531,
+    0.0586,
+    0.0521,
     0.0579,
     0.0539,
     0.0477
@@ -484,15 +549,15 @@
     0.0217
    ],
    "upperarm_r": [
-    0.0594,
-    0.0513,
+    0.0584,
+    0.0517,
     0.0571,
     0.0518,
     0.046
    ],
    "lowerarm_r": [
     0.0498,
-    0.045,
+    0.0451,
     0.036,
     0.0254,
     0.0214
@@ -533,6 +598,6 @@
  ],
  "_spear_shaft_made_longer_m": 0.0905,
  "spear_shaft_w(perpendicular)": 0.0183,
- "_spear_lean_depth_deg(top toward the front)": 2.05,
+ "_spear_lean_depth_deg(top toward the front)": 2.07,
  "_triangles": 43554
 }

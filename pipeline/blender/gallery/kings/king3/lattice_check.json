@@ -64,7 +64,7 @@
   "H_px": 1324.0,
   "share": {
    "turquoise": 0.471,
-   "red": 0.049,
+   "red": 0.05,
    "gold_and_dark": 0.479
   },
   "cord_w_all(gold and red), share_of_pitch": 0.314,
@@ -82,21 +82,21 @@
     104
    ],
    "red": [
-    111,
+    110,
     48,
-    46
+    45
    ],
    "gold_and_dark": [
-    151,
-    136,
+    150,
+    135,
     116
    ]
   },
   "gold_split": {
-   "bright(max > 0.62)": 0.218,
-   "mid": 0.229,
-   "dark(max <= 0.38)": 0.032
+   "bright(max > 0.62)": 0.217,
+   "mid": 0.221,
+   "dark(max <= 0.38)": 0.041
   },
-  "file": "maps_r17.png"
+  "file": "maps_r18.png"
  }
 }

@@ -1,0 +1,26 @@
+{
+ "sheet": {
+  "rows_on_the_line": 40,
+  "rows_read": 84,
+  "lean_from_upright_deg": 15.8,
+  "x_at_row_0.60_H": -0.0533,
+  "x_at_row_0.65_H": -0.0674,
+  "shaft_breadth_H(median)": 0.0252
+ },
+ "maps_r17.png": {
+  "rows_on_the_line": 41,
+  "rows_read": 76,
+  "lean_from_upright_deg": 16.78,
+  "x_at_row_0.60_H": -0.0534,
+  "x_at_row_0.65_H": -0.0685,
+  "shaft_breadth_H(median)": 0.0212
+ },
+ "maps_r18.png": {
+  "rows_on_the_line": 41,
+  "rows_read": 75,
+  "lean_from_upright_deg": 16.87,
+  "x_at_row_0.60_H": -0.0534,
+  "x_at_row_0.65_H": -0.0686,
+  "shaft_breadth_H(median)": 0.0219
+ }
+}

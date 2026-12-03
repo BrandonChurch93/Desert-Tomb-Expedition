@@ -6,7 +6,7 @@
  ],
  "sheet_teal_hue_deg": 178.0,
  "sheet_teal_saturation": 0.421,
- "albedo_stone_texels": 347491,
+ "albedo_stone_texels": 346468,
  "albedo_teal_srgb_median": [
   60,
   121,
@@ -27,7 +27,7 @@
   104,
   105
  ],
- "share_of_stone_texels_dark": 0.626,
+ "share_of_stone_texels_dark": 0.624,
  "albedo_teal_hue_deg": 179.0,
  "albedo_teal_saturation": 0.504,
  "difference_srgb(albedo - sheet)": [
