@@ -297,6 +297,8 @@
     "glow": 0.3,
     "envKnee": 0.2,
     "mirror": 1.6,
+    "goldMirror": 2.4,
+    "goldFirePointHdr": 22.0,
     "torchLightCap": 1.5,
     "torchLiveStrength": 3.2,
     "torchLiveDistanceM": 14.5,

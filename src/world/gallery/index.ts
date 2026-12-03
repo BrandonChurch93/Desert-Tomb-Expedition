@@ -185,6 +185,15 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   ];
 
   const envCapture = typeof window !== 'undefined' ? createGalleryEnvCapture() : null;
+  const torchPositions: Array<readonly [number, number, number]> = torches.lights.map((l) => [
+    l.position.x,
+    l.position.y,
+    l.position.z,
+  ]);
+  if (envCapture) {
+    group.add(envCapture.firePointsGroup);
+    envCapture.setLitFires(torchPositions, options.initialTorchesLit ?? LOOK_SAMPLE_TORCHES_LIT, 0, seed);
+  }
   let builtBay1: LoadedGalleryBay1 | null = null;
   let builtArch: LoadedGalleryArchitecture | null = null;
   let disposed = false;
@@ -247,11 +256,13 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   const setLitTorches = (litFlags: readonly boolean[], timeS = 0): void => {
     lastLit = litFlags;
     lastTimeS = timeS;
+    const tick = Math.round(timeS * 60);
     builtArch?.setLitTorches(litFlags, timeS);
     torches.setLitTorches(litFlags, timeS);
+    envCapture?.setLitFires(torchPositions, litFlags, tick, seed);
     lastBay1Lit = litFlags[0] ?? false;
     if (builtBay1) {
-      builtBay1.setTorchLit(lastBay1Lit, Math.round(timeS * 60));
+      builtBay1.setTorchLit(lastBay1Lit, tick);
     }
   };
 
