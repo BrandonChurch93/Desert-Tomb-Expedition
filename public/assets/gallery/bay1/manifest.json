@@ -1,0 +1,68 @@
+{
+  "unit": "gallery",
+  "bay": "bay_left_1",
+  "areaId": "7",
+  "kingDesign": "King 1 (T-D)",
+  "lightGroup": "fires",
+  "textureFormatNote": "PNG fallback used (toktx/ktx not installed on build host); albedo sRGB, normal/orm/lightmap linear.",
+  "files": [
+    {
+      "path": "public/assets/gallery/bay1/king_left1.glb",
+      "partId": "gallery.gold-kings-eight-designs",
+      "kind": "model",
+      "triangles": 45684,
+      "bytes": 2270204,
+      "sha256": "79d9b7bbff8ca54263e262ae0d5b31c665282db73b3af009565a29415792cd46"
+    },
+    {
+      "path": "public/assets/gallery/bay1/maps/king_left1_albedo.png",
+      "partId": "gallery.gold-kings-eight-designs",
+      "kind": "map_albedo",
+      "colorSpace": "sRGB",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 3142348,
+      "sha256": "289f7fb8577e17e6fdc7c7d00fef4d3f85affc67bde3d1e265375b9a6628eaff"
+    },
+    {
+      "path": "public/assets/gallery/bay1/maps/king_left1_normal.png",
+      "partId": "gallery.gold-kings-eight-designs",
+      "kind": "map_normal",
+      "colorSpace": "linear",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 4221352,
+      "sha256": "7ee683f87a429442ab364cb8262fedd3e525e228c482d0e452124374bc303f93"
+    },
+    {
+      "path": "public/assets/gallery/bay1/maps/king_left1_orm.png",
+      "partId": "gallery.gold-kings-eight-designs",
+      "kind": "map_orm",
+      "colorSpace": "linear",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 4173100,
+      "sha256": "7f4f11d64251e1091c920606a4f2ffaa0e61408ce98fc64fe114f469221f5ad1"
+    },
+    {
+      "path": "public/assets/gallery/bay1/fires_left2_king1.png",
+      "partId": "gallery.gold-kings-eight-designs",
+      "kind": "lightmap",
+      "group": "fires",
+      "encoding": "rgbm_pow4",
+      "colorSpace": "linear",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 890378,
+      "sha256": "956a6e9d22fb3fa7a9ec1f610ee20835c347ed0ee930a942079d89a1dda49b50"
+    },
+    {
+      "path": "public/assets/gallery/bay1/fires_left2_king1.json",
+      "partId": "gallery.gold-kings-eight-designs",
+      "kind": "lightmap_meta",
+      "group": "fires",
+      "bytes": 553,
+      "sha256": "c1ec01a3eda9875d09bd86dca02061b02d1ab7de8bdbff6d1f4bb70d4a766864"
+    }
+  ]
+}

@@ -113,6 +113,9 @@ async function start() {
 
   if (mode === 'capture' || mode === 'probe') {
     engine.clock.takeOver();
+    if (engine.blockout?.galleryUnit?.bay1Ready) {
+      await engine.blockout.galleryUnit.bay1Ready;
+    }
     if (mode === 'probe') console.info('[probe] thin in Phase 0: no probe is drawn yet; info(), still() and frame() work as in capture');
     return api;
   }
