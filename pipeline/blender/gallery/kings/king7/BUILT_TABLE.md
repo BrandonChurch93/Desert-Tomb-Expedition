@@ -26,10 +26,10 @@ Until round 7 the shoulder and elbow rows compared unlike things (the highest ar
 |---|---|---|---|
 | shoulders | 0.273 | 0.275 | +0.002 |
 | elbows (widest) | 0.286 | 0.284 | -0.002 |
-| head at ears | 0.133 | 0.132 | -0.001 |
+| head at ears | 0.133 | 0.136 | +0.002 |
 | jaw | 0.082 | 0.080 | -0.002 |
 | neck | 0.067 | 0.062 | -0.005 |
-| crown at base (ring) | 0.123 | 0.126 | +0.002 |
+| crown at base (ring) | 0.123 | 0.125 | +0.002 |
 | cap dome at mid height | 0.065 | 0.074 | +0.009 |
 | crown at top (horn span) | 0.048 | 0.047 | -0.001 |
 | collar reach | 0.153 | 0.149 | -0.004 |
@@ -39,7 +39,7 @@ Until round 7 the shoulder and elbow rows compared unlike things (the highest ar
 | feet block | 0.189 | 0.187 | -0.002 |
 | blade tips apart | 0.230 | 0.230 | -0.000 |
 
-Outline, both edges every 0.005 H (398 readings): mean gap 0.0025 H, 90 % under 0.0061 H, largest 0.0184 H (0.016 H at 0.965 H, sheet left; 0.018 H at 0.535 H, sheet right).
+Outline, both edges every 0.005 H (398 readings): mean gap 0.0025 H, 90 % under 0.0053 H, largest 0.0184 H (0.016 H at 0.965 H, sheet left; 0.018 H at 0.535 H, sheet right).
 
 | Foot block, height | sheet left | built left | sheet right | built right | sheet width | built width |
 |---|---|---|---|---|---|---|

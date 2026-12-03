@@ -45,12 +45,14 @@ SH_TOP = 0.940       # skull top as a fraction of H (the cap's dome lies over it
 HEAD_X = 1.285       # extra width of the head (temples)
 SHOULDER_IN = 0.07   # shoulders drawn in, as a share of their width
 NECK_THIN = 0.24     # the neck drawn thin between shoulders and jaw
+TEMPLE_OUT = 0.07     # the temples widened, so the head fills the band
 JAW_IN = -0.19        # the jaw's width against the base's (below zero widens): the sheet's jaw is strong, 0.082 H just above the chin; the base's was 0.065 H
 DOME_TOP = 0.955     # the cap\'s dome top, fraction of H
 ARM_DIAM = (0.060, 0.052)  # upper arm and forearm, thickness as fractions of H (the sheet's heavy arms)
 SHRUG = 12.0            # degrees: the collar bones raised, so the shoulders stand square
 SKULL_IN = 0.26        # the skull above the brows drawn in, so the ring is the sheet's width
 BLADE_W = 0.035       # a blade\'s greatest width, fraction of H (about a forearm\'s)
+GRIP_SLANT = math.radians(30.0)  # how far the fist's grip line stands from the blade's line
 BLADE_TILT = math.radians(19.0)  # each blade leans outward across its shoulder (fist near the mid chest to the sheet's tip)
 SHOULDER_TOP_OVER_JOINT = 0.058
 SHOULDER_DROP = 0.021   # fraction of H: with SHRUG, makes the shoulder line square and nearly level
@@ -185,6 +187,9 @@ def pose(rig, P):
         info[f"lowerarm_scale_{side}"] = s
         # hand: wrist bent so the handle stands BLADE_TILT from upright, leaning outward on the far side
         d = Vector((-sx * math.sin(BLADE_TILT), 0.0, math.cos(BLADE_TILT)))  # the blade's direction (the fist lies on the far side)
+        # round 7: the sheet's fist carries on along its forearm, rising past the crossing, and the grip lies slanted in it; so the
+        # hand is set to a grip line GRIP_SLANT nearer upright than the blade (the blade itself still runs to the sheet's tip)
+        d = Vector((-sx * math.sin(BLADE_TILT - GRIP_SLANT), 0.0, math.cos(BLADE_TILT - GRIP_SLANT)))
         fa_h, fa_t = bone_pts(rig, f"lowerarm_{side}")
         fa = (fa_t - fa_h).normalized()
         h_t = (fa - d * fa.dot(d))
@@ -336,7 +341,7 @@ def build():
             sxy = (SB * (1 - ts) + SH * ts) * thin
             return Vector((p.x * (SB * (1 - SHOULDER_IN) * (1 - ts) + SH * HEAD_X * ts) * thin, head_piv.y * SB + (p.y - head_piv.y) * sxy, Z_NB + t * (Z_PIV - Z_NB)))
         zl = Z_PIV + (p.z - z_piv) * SH
-        u = min(1.0, max(0.0, (zl - 0.905 * H) / (0.022 * H)))  # the skull draws in under the cap only: the forehead's sides run straight up to the band
+        u = min(1.0, max(0.0, (zl - 0.912 * H) / (0.018 * H)))  # the skull draws in under the cap only: the forehead's sides run straight up to the band
         # the jaw's width set to the sheet's, from the cheekbones down: most at the mouth's row, none at the head's pivot
         Zc_, Zm_ = 0.860 * H, 0.822 * H
         if zl >= Zm_:
@@ -344,7 +349,9 @@ def build():
         else:
             wj = min(1.0, max(0.0, (zl - Z_PIV) / max(1e-6, Zm_ - Z_PIV)))
         wj = wj * wj * (3 - 2 * wj)
-        return Vector((p.x * SH * HEAD_X * (1.0 - SKULL_IN * u * u * (3 - 2 * u)) * (1.0 - JAW_IN * wj), head_piv.y * SB + (p.y - head_piv.y) * SH, zl))
+        wt = min(1.0, max(0.0, (zl - 0.868 * H) / (0.030 * H)))  # the temples: the sheet's head runs straight up from the cheekbones to the band
+        wt = wt * wt * (3 - 2 * wt)
+        return Vector((p.x * SH * HEAD_X * (1.0 - SKULL_IN * u * u * (3 - 2 * u)) * (1.0 - JAW_IN * wj) * (1.0 + TEMPLE_OUT * wt), head_piv.y * SB + (p.y - head_piv.y) * SH, zl))
 
     def to_native(x_m, y_m, z_m):  # below the neck only
         zn = z_shn + (z_m - Z_SH) / SB
