@@ -20,7 +20,7 @@ export function emulatorVersion() {
 /** The page's size in the runs: small, because this machine draws by software and the runs measure the state, not the picture. */
 export const RUN_SIZE = { width: 320, height: 180 };
 
-export async function openEmulator({ tier = 'rough', width = RUN_SIZE.width, height = RUN_SIZE.height } = {}) {
+export async function openEmulator({ tier = 'rough', width = RUN_SIZE.width, height = RUN_SIZE.height, onPage } = {}) {
   const version = emulatorVersion();
   if (version !== '2.9.2') throw new Error(`the emulator must be iwer 2.9.2 exactly; node_modules has ${version}`);
   const source = readFileSync(join(ROOT, 'node_modules', 'iwer', 'build', 'iwer.min.js'), 'utf8');
@@ -30,6 +30,8 @@ export async function openEmulator({ tier = 'rough', width = RUN_SIZE.width, hei
   // forceInstall: this Chromium has a navigator.xr of its own that supports no session; the emulator's replaces it.
   await page.addInitScript({ content: `${source}
 ;(() => { const d = new IWER.XRDevice(IWER.${EMULATOR.profile}, { stereoEnabled: true }); d.installRuntime({ forceInstall: true }); window.__EMU__ = d; })();` });
+  // onPage: a run that listens to the page (its requests, say) hooks in before the page's first request leaves.
+  if (onPage) onPage(page, server.url);
   await page.goto(`${server.url}?mode=live&tier=${tier}`);
   await page.evaluate(() => window.__DTE__.ready);
 

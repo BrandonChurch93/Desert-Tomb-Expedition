@@ -1,0 +1,6 @@
+plain browser (no emulator in the page, no headset) | mode live, tier rough: 103 requests while the page and the gallery load, 18 of them model files
+plain browser (no emulator in the page, no headset) | host the site (127.0.0.1:port): 103 requests, 18 model files (.glb); kinds document 1, fetch 32, font 1, image 66, script 3; the site itself
+plain browser (no emulator in the page, no headset) | PASS: 0 requests leave the site; unpkg.com asked 0 times
+emulator (iwer 2.9.2, never a headset) | mode live, tier rough: 103 requests before the session, 0 after entering it and 120 ticks; 18 model files
+emulator (iwer 2.9.2, never a headset) | host the site (127.0.0.1:port): 103 requests, 18 model files (.glb); kinds document 1, fetch 32, font 1, image 66, script 3; the site itself
+emulator (iwer 2.9.2, never a headset) | PASS: 0 requests leave the site; unpkg.com asked 0 times
