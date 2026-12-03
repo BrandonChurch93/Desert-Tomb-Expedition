@@ -15,11 +15,11 @@
   "height": 1024,
   "cyclesSamples": 64,
   "diffuseBounces": 4,
-  "bakeSeconds": 15.49,
+  "bakeSeconds": 15.81,
   "stats": {
     "peak": 307.79339599609375,
-    "mean": 0.5414683818817139,
-    "nonzero_fraction": 0.46460914611816406,
+    "mean": 0.5405754446983337,
+    "nonzero_fraction": 0.46590328216552734,
     "bytes_exact": true,
     "max_abs_err_over_peak": 0.001955237382172248
   }

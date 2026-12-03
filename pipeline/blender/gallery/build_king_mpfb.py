@@ -169,13 +169,13 @@ def _apply_mpfb_targets(basemesh):
 def _pose_king_crossed_arms(rig):
     """Pose MPFB game_engine rig into T-D King 1's regal crossed-arms sceptre grip."""
     # Note: MPFB human stands facing -Y, +Z up, +X is character's left (_l), -X is character's right (_r).
-    # 1. Bring both upper arms snugly down along the sides of the ribcage (matching T-D silhouette)
-    _aim_pose_bone_to_point(rig, "upperarm_l", (+0.205, -0.040, +0.265))
-    _aim_pose_bone_to_point(rig, "upperarm_r", (-0.205, -0.040, +0.265))
+    # 1. Bring both upper arms down along the ribcage with elbows slightly forward & high so forearms cross over the chest
+    _aim_pose_bone_to_point(rig, "upperarm_l", (+0.185, -0.075, +0.305))
+    _aim_pose_bone_to_point(rig, "upperarm_r", (-0.185, -0.075, +0.305))
 
-    # 2. Cross forearms across the chest: right forearm (R) crosses cleanly IN FRONT of left forearm (L) (matches T-D!)
-    _aim_pose_bone_to_point(rig, "lowerarm_l", (-0.080, -0.175, +0.355))
-    _aim_pose_bone_to_point(rig, "lowerarm_r", (+0.080, -0.225, +0.365))
+    # 2. Cross forearms high over the upper chest: right forearm (R) crosses cleanly IN FRONT of left forearm (L) (matches T-D!)
+    _aim_pose_bone_to_point(rig, "lowerarm_l", (-0.175, -0.165, +0.465))
+    _aim_pose_bone_to_point(rig, "lowerarm_r", (+0.175, -0.220, +0.475))
 
     # 3. Pose hands & curl fingers cleanly into the palm around the sceptre stems
     for side in ("l", "r"):
@@ -517,17 +517,20 @@ def build_king_left1_mpfb(area, col_low, col_high):
         bm.faces.new(list(reversed(v_rings[0]))).material_index = 0
         bm.faces.new(v_rings[-1]).material_index = 0
 
-        # F. Two slender golden sun-disc sceptres threaded directly through the posed MPFB fists!
-        # Left fist (over right chest, y < 0) holds sceptre angling up past right shoulder (y < 0) to ear height;
-        # Right fist (over left chest, y > 0) holds sceptre angling up past left shoulder (y > 0) to ear height.
+        # F. Two short golden sun-disc sceptres gripped at chest height, shafts crossing over the chest,
+        #    with the two discs standing just above the shoulders beside the neck (matches T-D!).
+        # Note: after rotating +90 deg around Z, character's left (+X MPFB) is +Y king-local and right (-X MPFB) is -Y.
+        # fist_l has crossed to the right chest (y < 0); fist_r has crossed to the left chest (y > 0).
         for fist_pt, y_sign in ((fist_l, -1.0), (fist_r, +1.0)):
-            s_top = Vector((head_cx + 0.14, y_sign * (sh_half_y * 0.96), eye_z - 0.02))
+            # Disc just above shoulder, beside the neck (chin/neck height, not up at ear height)
+            s_top = Vector((head_cx + 0.145, y_sign * (sh_half_y * 1.12), neck_z + 0.055))
             s_dir = (s_top - fist_pt).normalized()
-            s_bot = fist_pt - s_dir * 0.16
-            _append_cylinder(bm, s_bot, s_top, 0.0085, 0.0075, segs=12, mat_idx=0)
+            # Short lower butt extending down-inward across the chest so the two shafts cross each other
+            s_bot = fist_pt - s_dir * 0.19
+            _append_cylinder(bm, s_bot, s_top, 0.011, 0.0095, segs=12, mat_idx=0)
             disc_rings = []
             n_d = 32 if high_detail else 22
-            for dx, rad in [(-0.011, 0.052), (-0.005, 0.068), (0.005, 0.068), (0.011, 0.052)]:
+            for dx, rad in [(-0.012, 0.064), (-0.005, 0.084), (0.005, 0.084), (0.012, 0.064)]:
                 d_r = []
                 for i in range(n_d):
                     a = 2.0 * math.pi * i / n_d
