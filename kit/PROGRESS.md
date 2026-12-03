@@ -14,29 +14,28 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Quality check: not reached
 - Wake-up: set. Every 15 minutes (:10, :25, :40, :55), "Desert Tomb Expedition - build wake-up", id `5dbbe003-4439-49f4-8420-344b8c6a1a21`, active; each accepted run stands `in_progress` and runs of the next 60 to 75 minutes fail (`overlapping_run`); helpers' reports start the turns.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) First in the next turn: one Session log line with the minute the forty-third status went out, and its mail if one went.
+  - (1) First in the next turn: one Session log line with the minute the forty-fourth status went out, and its mail if one went.
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
-  - (3) Task 14, the rest, on `agent/gallery-landing` (to about 11:22 AM MT): the whole picture's light against `LOOK` by regions on the new sheets, takes `3866ade`, `9dd1e3a`, `0ced2e4`, `b72cf51`, stones without the gold's mirror, thinner cobwebs; then the second landing.
-  - (4) Reports read against their commits: the bay's (twenty-three, newest `3866ade`, `9dd1e3a`), the audit's (`96b0f4f`), the walk helper's (`bef5f74`, `bbfeb1b`), the kings' (forty-four, newest `755c06a`, `4d9bfff`, `36e593d`, `0ced2e4`), the architecture's (thirteen, newest `b72cf51`), the headset's (eleven, newest `da8a215`).
+  - (3) Task 14 on `agent/gallery-landing` (to about 11:22 AM MT): the whole picture's light against `LOOK` by regions, takes `3866ade`, `9dd1e3a`, `0ced2e4`, `b72cf51`, stones without the gold's mirror, thinner cobwebs; then the second landing and the working copy anew.
+  - (4) Reports read against their commits: the bay's (twenty-three, newest `3866ade`, `9dd1e3a`), the audit's (`96b0f4f`), the walk helper's (`bef5f74`, `bbfeb1b`), the kings' (forty-seven, newest `ed6309d`, `4d9bfff`, `1e65f4e`, `c091f7c`), the architecture's (thirteen, newest `b72cf51`), the headset's (eleven, newest `da8a215`).
   - (5) The walk helper's ten open points: ruled on by the lead, or mailed to the manager where a rule of addendum 006 is the manager's to read; then its branch taken onto `main`, or its end.
-  - (7) After the first landing (`main` at `fa1d941`): the working copy put up anew from `main`, private, after the whole reading for a publish, so that its link shows the landed hall.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Whether the steps before the cards of 12:48, 1:00, 1:17, 1:29, 6:41 and 9:37 AM MT ran before their cuts or after: looked up in the chat's own record.
-  - (11) The forty-fourth status: the last message of its turn, with the clock's tick, by 10:52 AM MT (30 minutes after the tick for the forty-third) and no sooner than 10 minutes after the forty-third went out.
-  - (14) MPFB figures, 60 minutes each: Kings 7 (round 9), 6 (follow-up 7), 2 (follow-up 9, reordered by the lead's look) to about 10:53 AM MT; King 3 (follow-up 7) to about 11:22; next kings 4, 5, 8, mask `T-F`.
+  - (11) The forty-fifth status: the last message of its turn, with the clock's tick, by 11:09 AM MT (30 minutes after the tick for the forty-fourth) and no sooner than 10 minutes after the forty-fourth went out.
+  - (14) MPFB figures, 60 minutes each: King 2 (follow-up 9) to 10:55 AM MT; King 3 (follow-up 7) to about 11:22; Kings 6 (follow-up 8) and 7 (round 10) to about 11:33; next kings 4, 5, 8, mask `T-F`.
   - (16) The gallery's architecture: follow-up 6 to about 11:22 AM MT, from the take `b72cf51` (report 12): King 1's sheets on his mesh at `9dd1e3a`, King 3's plinth to `S08`, the darks by regions, dents; `b72cf51` named to the audit.
-  - (17) Kept, not yet shown to Brandon: King 2's face view and King 3's feet on the landing, King 2's own stills (9:55), task 13's stills, the kings' closes of task 14, the architecture's look (10:18), the headset's emulator stills.
+  - (17) Kept, not yet shown to Brandon: King 2's face view and King 3's feet on the landing, King 2's own stills (9:55), task 13's stills, the kings' closes of task 14, clays and maps, the headset's emulator stills.
   - (18) The headset: follow-up 7 to 10:49 AM MT (merge done, no request leaves the site; then shaft, dropped slab, sand rule, blends); its branch read and taken onto `main` by the lead; emulator runs before Phase 4.
   - (19) Stills kept, unopened: task 13's look, test and King 1 close, task 14's closes of Kings 6 and 2, King 2's four (9:55), King 3's clay, maps and feet (9:59), the architecture's test (10:18), clays, maps, the headset's stills.
   - (21) The one light: task 13 raised the whole picture above `LOOK` (seen this turn); task 14 brings the dark regions down by measure over six regions; the bake's part is the architecture's; numbers through `config/look.json`.
   - (22) The still tool rebuilds `dist/` only when `src/` changes (MEASURED by two builders): mended in task 10; until then every builder builds fresh before each still; whether earlier stills of the hall were stale: UNKNOWN.
   - (23) By the manager's mail of 6:57 AM MT and the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why to the manager.
   - (24) Fire and lit air: `agent/gallery-fire` at `3866ade` (rays, haze, embers; taken, named to the audit); follow-up 21 to about 11:22 AM MT: the square specks at close cameras, embers, rays; then King 1's five largest differences from `T-D`.
-  - (25) King 3's footing: ruled by the sheet (as `S08` shows it); the architecture's builder shapes the plinth's break (follow-up 6), King 3's builder writes his soles' plane into his manifest; owed: the lead's own look at `S08`.
+  - (25) King 3's footing: the stone comes to him, as `S08` shows it (seen by the lead); the architecture's builder shapes the broken plinth to the soles' plane in his manifest (`c091f7c`); the king is not moved.
 - Extensions: 0
 - Shared rules: `kit/shared/` copied from `studio-workflow` at commit: `f3d58b2`, by the planner. The Builder's own copy in Phase 0: done Dec 2, 2026, 5:41 PM MT, at commit `7921650`: five files unchanged, `PERPLEXITY-FACTS.md` not copied (addendum 001, Part E).
 - Review page: the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ (not published; made new at every phase gate; last put up Dec 2, 2026, 9:25 PM MT from commit `d025291`). The public review page on Vercel: none yet.
-- Live address: the working address, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q (the private working copy, not published; last put up Dec 2, 2026, 11:51 PM MT from `337174b`; staging in code, the look of no part). Nothing goes to Vercel before Brandon's go.
+- Live address: the working address, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q (the private working copy, not published; last put up Dec 3, 2026, 10:37 AM MT from `9181317`: the landed hall, the rest staging in code). Nothing goes to Vercel before Brandon's go.
 - Repo: public. MEASURED by the planner, Dec 2, 2026, 5:32 AM MT. It stays public while the build runs (`repo.publicNote`).
 
 The "Build:" line takes one of three values: `not started`, `in progress`, `complete`. The "Opener hold:" line reads `not checked` until the opener check of Phase 0 has run, and from then on `none` or what the check holds back (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground truth, step 1). `npm run sound` makes no paid call unless it reads `none`.
@@ -100,6 +99,12 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 
 ## Latest pictures
 
+- Dec 3, 2026, 10:39 AM MT (the clock's tick), the forty-fourth status. Five files, each a copy made new under `out/work/attach/status44/` from the file in its place:
+  - `Desert Tomb Expedition - Work in Progress 58 - Gallery Hall in the World - 2720x1530.png`: the architecture's still at `gallery.look`, film tier, on `agent/gallery-architecture` at `b72cf51` (report 12, 10:18 AM MT), from `out/work/architecture/received/r1018_gallery.look.final_b72cf51.png` (sha256 `ae2ba55f1fc5e260b23e8e67b3d080de7c6be8fb14969c86238340285ecb999b`): light climbs the shafts, darks nearer `LOOK`. Work in progress.
+  - `Desert Tomb Expedition - Look Pick - 2720x1530.png`: a copy of `LOOK`, as a file of its own.
+  - `Desert Tomb Expedition - Work in Progress 59 - King 6 in the World - 2720x1530.png`: King 6's world still in the landed hall, on `agent/king6-mpfb` at `1e65f4e` (follow-up 7, 10:26 AM MT), from `out/work/kings/received/r1026_king6_world_29.png` (sha256 `c3718876c6ac64c00178ab21f138b16f92a239a69772f90b10b90f6eebe8ad6f`). Work in progress.
+  - `Desert Tomb Expedition - Work in Progress 60 - King 7 in the World - 2720x1530.png`: King 7's world close in the landed hall, on `agent/king7-mpfb` at `ed6309d` (round 9, 10:28 AM MT), from `out/work/kings/received/r1028_king7_world_close_r9.png` (sha256 `e142f3a804104bdeb11d935dfdebc61c61615e50b7d40fc03e5dc58b58cbd967`). Work in progress.
+  - `Desert Tomb Expedition - Preview 02 - Blockout Walk - 1280x720.mp4`: the newest finished preview video, of Phase 2, from `out/work/phase2/Preview 02 - Blockout Walk - 1280x720.mp4`.
 - Dec 3, 2026, 10:22 AM MT (the clock's tick), the forty-third status. Five files, each a copy made new under `out/work/attach/status43/` from the file in its place:
   - `Desert Tomb Expedition - Work in Progress 55 - Gallery Hall and First Bay in the World - 2720x1530.png`: the fire's still at `gallery.look`, film tier, on `agent/gallery-fire` at `3866ade` (follow-up 20, 10:00 AM MT), from `out/work/bay1/received/r1000_gallery.look.fire_air_f20.png` (sha256 `16f4f30750c2e76c98f1271ffc64c4b5b2f7ffddd734aaf1a9ed714da203d3d4`): rays, haze, embers. Work in progress.
   - `Desert Tomb Expedition - Look Pick - 2720x1530.png`: a copy of `LOOK`, as a file of its own.
@@ -311,14 +316,14 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 Last tick of `npm run clock`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 3, 2026, 10:22 AM MT
+Quality clock of Desert Tomb Expedition, Dec 3, 2026, 10:39 AM MT
 - Quality hours: 0.00 used of 36, 36.00 left. The clock is not started: it starts when the first unit has no stand-in left in it.
 - Half is held back for the finished film: until the build team has finished, 18.00 hours may be used, and 18.00 of those are left.
 - Project's score: none yet. No unit has been judged. The aim is 9, the minimum 7.
 - Lowest unit: none yet.
-- Build time, measured only, with no cap: Phase 0: 3.47 h, Phase 2: 1.07 h, Phase 3: 11.86 h.
+- Build time, measured only, with no cap: Phase 0: 3.47 h, Phase 2: 1.07 h, Phase 3: 12.14 h.
 - Last status: 0 minutes ago. The next is due within 30 minutes, and not sooner than 10.
-- This tick added 0.0 minutes to the quality clock and 22.3 minutes to the build time.
+- This tick added 0.0 minutes to the quality clock and 17.0 minutes to the build time.
 ```
 
 ## Phases
@@ -764,7 +769,7 @@ none
 
 ## Open items
 
-- The lead's disk: 20 GB, 2,728 MB free at 10:22 AM MT, Dec 3; `work.freeDiskGb` is 10: heavy work goes to helpers' machines; under about 2 GB the manager is mailed; planning's folders are never removed for room.
+- The lead's disk: 20 GB, 2,626 MB free at 10:39 AM MT, Dec 3; `work.freeDiskGb` is 10: heavy work goes to helpers' machines; under about 2 GB the manager is mailed; planning's folders are never removed for room.
 - The picture generator's row of `ASSETS.md` holds UNKNOWN ("Tool record"). If it still does when a review stop is first delivered, the block of that stop names it in one line, with no question.
 - The first models load on `main` since `fa1d941`: MEASURED by the headset's builder (first report on follow-up 7): 103 requests while `gallery` loads, none leaves the site, no decoder needed; its test is on its branch.
 - Addendum 006, rule 14: the walk table's rows of its rules 11 and 12, and the check of cues never bought, stand on `agent/walk-cues-006` (`bbfeb1b`), not on `main`; open until that branch is read and taken.
@@ -797,16 +802,16 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder` (own machine): follow-up 21 running (limit about 11:22 AM MT): specks, embers, rays on `agent/gallery-fire` (`3866ade`), then King 1 on `agent/blender-gallery-bay1`; full report on follow-up 20 kept.
+- `/root/gallery_bay1_blender_builder` (own machine): follow-up 21 running (limit about 11:22 AM MT): specks, embers, rays on `agent/gallery-fire` (`435f33b`), then King 1 on `agent/blender-gallery-bay1`; full report on follow-up 20 kept.
 - Branch `agent/blender-gallery-bay1` (`9dd1e3a`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
-- `/root/ruling_audit_and_gate_builder` (own machine): task 14, the rest, running on `agent/gallery-landing` (`96b0f4f`; item 1 reported 10:11 AM MT at `96b0f4f`); nothing lands from it as it stands; limit about 11:22 AM MT.
+- `/root/ruling_audit_and_gate_builder` (own machine): task 14, the rest, running on `agent/gallery-landing` (`f9df840`, in work; item 1 reported 10:11 AM MT at `96b0f4f`); nothing lands from it as it stands; limit about 11:22 AM MT.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
-- `/root/king7_mpfb_figure_builder` (own machine; started 4:51 AM MT): King 7 of `T-E` at right 1, MPFB route; branch `agent/king7-mpfb` at `ad8438f` (in work; full report on round 8 at `755c06a`), never merged into `main`; round 9 running; limit 10:53 AM MT.
-- `/root/king2_mpfb_figure_builder` (own machine; started 4:51 AM MT): King 2 of `T-D` at right 2, MPFB route; branch `agent/king2-mpfb` at `33b1973` (in work; final report on follow-up 8 at `4d9bfff`), never merged into `main`; follow-up 9 running; limit 10:55 AM MT.
-- `/root/king6_mpfb_figure_builder` (own machine; started 5:28 AM MT): King 6 of `T-E` at left 2, MPFB route; branch `agent/king6-mpfb` at `712718c` (in work; report on follow-up 6 at `36e593d`), never merged into `main`; follow-up 7 running; limit 10:53 AM MT.
-- `/root/king3_mpfb_figure_builder` (own machine; started 5:28 AM MT): King 3 of `T-D` at left 3, MPFB route; branch `agent/king3-mpfb` at `44977ba` (round report 9:59 AM MT at `0ced2e4`), never merged into `main`; follow-up 7 running; limit about 11:22 AM MT.
-- `/root/gallery_architecture_builder` (own machine; started 5:55 AM MT): the hall's architecture of `gallery`; branch `agent/gallery-architecture` at `b72cf51` (the take, report 12, 10:18 AM MT), never merged into `main`; follow-up 6 running; limit about 11:22 AM MT.
-- `/root/headset_session_builder` (own machine; started 6:20 AM MT): session inputs of the tick, emulator `iwer` 2.9.2; branch `agent/headset-session` at `c50aa55` (in work; first report on follow-up 7 at `da8a215`; waiting to be taken); follow-up 7 running; limit 10:49 AM MT.
+- `/root/king7_mpfb_figure_builder` (own machine; started 4:51 AM MT): King 7 of `T-E` at right 1, MPFB route; branch `agent/king7-mpfb` at `be03ada` (report on round 9, 10:28 AM MT), never merged into `main`; round 10 running; limit about 11:33 AM MT.
+- `/root/king2_mpfb_figure_builder` (own machine; started 4:51 AM MT): King 2 of `T-D` at right 2, MPFB route; branch `agent/king2-mpfb` at `ac1ef30` (in work; final report on follow-up 8 at `4d9bfff`), never merged into `main`; follow-up 9 running; limit 10:55 AM MT.
+- `/root/king6_mpfb_figure_builder` (own machine; started 5:28 AM MT): King 6 of `T-E` at left 2, MPFB route; branch `agent/king6-mpfb` at `1e65f4e` (report on follow-up 7, 10:26 AM MT), never merged into `main`; follow-up 8 running; limit about 11:33 AM MT.
+- `/root/king3_mpfb_figure_builder` (own machine; started 5:28 AM MT): King 3 of `T-D` at left 3, MPFB route; branch `agent/king3-mpfb` at `c091f7c` (in work; footing in his manifest at `c091f7c`), never merged into `main`; follow-up 7 running; limit about 11:22 AM MT.
+- `/root/gallery_architecture_builder` (own machine; started 5:55 AM MT): the hall's architecture of `gallery`; branch `agent/gallery-architecture` at `74fb14f` (the take `b72cf51`, report 12, 10:18 AM MT), never merged into `main`; follow-up 6 running; limit about 11:22 AM MT.
+- `/root/headset_session_builder` (own machine; started 6:20 AM MT): session inputs of the tick, emulator `iwer` 2.9.2; branch `agent/headset-session` at `40fbe0c` (in work; first report on follow-up 7 at `da8a215`; waiting to be taken); follow-up 7 running; limit 10:49 AM MT.
 
 ## Rounds
 
@@ -1364,6 +1369,18 @@ none
   - 10:22 AM MT: ruled, King 3's footing: the sheet holds (he leans on a broken plinth, as `S08` shows it); the architecture's builder shapes the plinth's break to it; the lead's own look at `S08` is owed.
   - 10:22 AM MT: follow-up 6 to the architecture's builder, 60 minutes: King 1's sheets on his mesh at `9dd1e3a`, King 3's plinth shaped to `S08`, the darks by regions, dents; the audit told to take `b72cf51` and tune again.
   - 10:22 AM MT: the forty-third status made with the fire's look at `3866ade`, the landing's look at `96b0f4f` and King 1's close at `9dd1e3a`; the clock ticked; no mail to the manager this turn.
+  - 10:29 AM MT: compaction, the fifty-fourth; the picture check passed. The summary dates the cut about 10:26 AM MT; the forty-third status's last steps stand after the summary in memory, made before the cut; card first this turn.
+  - 10:39 AM MT: the forty-third status went out between 10:23 and 10:26 AM MT with five files (clock read 10:23:13 before the shares; the next mail stamped 10:26); no mail went.
+  - 10:39 AM MT: King 6's report on follow-up 7 came (10:26 AM MT, in work): `1e65f4e` (MEASURED by fetch); shoulders within 0.0039 H, tower gold, stones not metal by its measure, beard in curls; four stills kept, sha256 equal.
+  - 10:39 AM MT: King 7's report on round 9 came (10:28 AM MT, in work): `ed6309d` (MEASURED by fetch); foot, jaw, brow, thumbs by measure; `bay1.test.ts` fails on its branch (six pruned files left); three stills kept, sha256 equal.
+  - 10:39 AM MT: the agents' list read at 10:29 AM MT: idle were King 6's and King 7's builders; each has its next message since (follow-up 8, round 10; 60 minutes); the walk helper waits for the ten rulings.
+  - 10:39 AM MT: seen, King 6's world still at `1e65f4e` beside `T-E`: tower gold as the cap, rod and rope read; zigzags thin dark lines, eyes dark holes, mouth a grin, beard hardly reads, body narrow below the arms.
+  - 10:39 AM MT: seen, King 7's world close at `ed6309d` beside `T-E`: gaunt face, scorpion cap, crossed daggers, scale robe read; foot block smooth and round, blades dark, chest above the arms black, scorpion small.
+  - 10:39 AM MT: seen, `S08`: the leaning king's plinth is broken into blocks, chunks and rubble on the floor before it, his feet rest on stone, his shoulder at the pillar; the ruling stands: the stone comes to him.
+  - 10:39 AM MT: the footing's ruling sent to King 3's builder and, with the look at `S08`, to the architecture's; King 3's footing came (10:34 AM MT): soles' plane and butt's point in his manifest, `c091f7c` (MEASURED by fetch).
+  - 10:39 AM MT: step (7) done: whole reading for a publish (10:34 AM MT); `main` built fresh at `9181317`; the working copy put up anew between 10:35 and 10:37 AM MT, private, same address; signed-out look refused, text kept.
+  - 10:39 AM MT: the publish handed a temporary address (addendum 005, rule 10): written nowhere, used for nothing, left to run out; the hosting tool's check of the look stayed on.
+  - 10:39 AM MT: the forty-fourth status made with the architecture's look at `b72cf51`, King 6's world still at `1e65f4e` and King 7's close at `ed6309d`; the clock ticked; no mail to the manager this turn.
 
 ## From planning (Dec 1, 2026)
 
