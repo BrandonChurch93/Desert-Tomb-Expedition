@@ -530,6 +530,15 @@ export class Engine {
       tick: s ? s.tick : 0,
       areaId: s ? s.areaId : '',
       walker: s ? { x: s.walker.x, y: s.walker.y, z: s.walker.z, yaw: s.walker.yaw, pitch: s.walker.pitch, moving: s.walker.moving, running: s.walker.running } : null,
+      // The middle of the eye views the session's camera drew last, in the world.
+      eye: (() => {
+        const views: THREE.Camera[] = xr.isPresenting ? xr.getCamera().cameras : [this.camera];
+        const sum = new THREE.Vector3();
+        const v = new THREE.Vector3();
+        for (const c of views) sum.add(v.setFromMatrixPosition(c.matrixWorld));
+        if (views.length) sum.multiplyScalar(1 / views.length);
+        return [sum.x, sum.y, sum.z];
+      })(),
       rig: this.sessionRig ? { x: this.sessionRig.position.x, y: this.sessionRig.position.y, z: this.sessionRig.position.z, yaw: this.sessionRig.rotation.y } : null,
       tools: s ? Object.fromEntries(ALL_TOOL_IDS.map((id) => [id, { location: s.tools.inventory[id].location, lit: s.tools.inventory[id].lit, position: s.tools.positions[id] }])) : {},
       torchHolderId: s ? s.tools.torchHolderId : null,

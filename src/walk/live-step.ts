@@ -193,8 +193,8 @@ export function interactLive(sim: WalkSimulation, n: LiveNumbers, by?: LiveHand)
 
 /**
  * Lets go of a held thing. The desktop's press drops it 0.75 m ahead. A hand lets go where the hand is:
- * at the thing's riding place it rides there, at an iron holder the torch stands there, over a place the
- * walker's body cannot stand it is out of reach, and anywhere else it lies on the floor under the hand.
+ * at the thing's riding place it rides there, at an iron holder the torch stands there, inside a solid
+ * (behind a wall or a slab, in a shut crate) it is out of reach, and anywhere else it lies on the floor under the hand.
  */
 export function dropHeldLive(
   sim: WalkSimulation,
@@ -224,7 +224,9 @@ export function dropHeldLive(
       : undefined;
     const atRide = Math.hypot(s.walker.x - at[0], s.walker.y + RIDE_HEIGHT_M - at[1], s.walker.z - at[2]) < HAND_REACH_M;
     const bodyRadius = n.bodyWidthM * 0.5;
-    const stand = resolveHorizontalCollision(at[0], s.walker.y, at[2], bodyRadius, n.eyeHeightM, colliders);
+    // Is the hand inside a solid at the hand's own height (a wall, a slab, a shut crate)? The walker's own
+    // collision test, in a band no taller than the hand: a point inside a solid is pushed further than the body's radius.
+    const stand = resolveHorizontalCollision(at[0], at[1] - 0.15, at[2], bodyRadius, 0.15, colliders);
     const pushed = Math.hypot(stand.x - at[0], stand.z - at[2]);
     if (holder) {
       placeTorchInHolder(s.tools, holder.id);

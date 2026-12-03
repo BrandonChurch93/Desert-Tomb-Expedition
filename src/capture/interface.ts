@@ -56,6 +56,7 @@ export function frameInterface(engine: Engine) {
     setReadingTestView: (view: 'msg-bright' | 'msg-dark') => engine.setReadingTestView(view),
     interact: () => engine.interactBlockout(),
     /** A headset session (the emulator's runs): the test takes the clock and the session's frames step its ticks. */
+    sessionTestStart: () => { engine.clock.takeOver(); engine.reset(); return engine.sessionReport(); },
     sessionStep: (ticks: number, perFrame?: number) => engine.queueSessionTicks(ticks, perFrame),
     sessionReport: () => engine.sessionReport(),
     drop: () => engine.dropHeldBlockout(),
