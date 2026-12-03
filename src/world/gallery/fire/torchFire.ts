@@ -361,14 +361,14 @@ export function createGalleryTorchFires(
     evaluateGalleryTorchFire(0, seed, t.index, false),
   );
 
-  // Shared geometries across all 16 torches
-  const outerGeo = createSculptedFlameGeometry(0.105, 0.56, 22, 20);
-  const midGeo = createSculptedFlameGeometry(0.076, 0.44, 20, 18);
-  const lickGeo = createSculptedFlameGeometry(0.058, 0.50, 18, 16);
-  const coreGeo = createSculptedFlameGeometry(0.040, 0.24, 16, 14);
-  const smokeGeo = createPlumeColumnGeometry(0.032, 0.145, 1.18, 14, 18);
-  const hazeGeo = createPlumeColumnGeometry(0.080, 0.165, 0.70, 14, 14);
-  const sootGeo = createPillarSootArcGeometry(0.456, 1.20, 0.96);
+  // Shared geometries across all 16 torches — scaled to match LOOK's bold, tall golden flames
+  const outerGeo = createSculptedFlameGeometry(0.165, 0.92, 22, 20);
+  const midGeo = createSculptedFlameGeometry(0.125, 0.76, 20, 18);
+  const lickGeo = createSculptedFlameGeometry(0.095, 0.86, 18, 16);
+  const coreGeo = createSculptedFlameGeometry(0.072, 0.50, 16, 14);
+  const smokeGeo = createPlumeColumnGeometry(0.042, 0.175, 1.35, 14, 18);
+  const hazeGeo = createPlumeColumnGeometry(0.105, 0.215, 0.85, 14, 14);
+  const sootGeo = createPillarSootArcGeometry(0.456, 1.38, 1.02);
   disposables.push(outerGeo, midGeo, lickGeo, coreGeo, smokeGeo, hazeGeo, sootGeo);
 
   // Vivid cinematic golden-amber fire matching LOOK: bright incandescent core, dancing golden-orange
@@ -376,51 +376,51 @@ export function createGalleryTorchFires(
   const layerSpecs = [
     {
       geo: outerGeo,
-      height: 0.56,
-      wobble: 0.074,
-      base: 0xffa018,
-      mid: 0xff5a06,
+      height: 0.92,
+      wobble: 0.115,
+      base: 0xffa820,
+      mid: 0xff6208,
       tip: 0xb82000,
-      opacity: 0.88,
+      opacity: 0.90,
       offset: [0, 0, 0] as const,
-      blending: THREE.NormalBlending,
-      intensityScale: 1.55,
-    },
-    {
-      geo: midGeo,
-      height: 0.44,
-      wobble: 0.052,
-      base: 0xffe268,
-      mid: 0xff8c12,
-      tip: 0xd93604,
-      opacity: 0.88,
-      offset: [0.007, 0.012, -0.006] as const,
       blending: THREE.NormalBlending,
       intensityScale: 1.75,
     },
     {
+      geo: midGeo,
+      height: 0.76,
+      wobble: 0.085,
+      base: 0xffe878,
+      mid: 0xff9416,
+      tip: 0xd93804,
+      opacity: 0.90,
+      offset: [0.010, 0.018, -0.008] as const,
+      blending: THREE.NormalBlending,
+      intensityScale: 1.95,
+    },
+    {
       geo: lickGeo,
-      height: 0.50,
-      wobble: 0.082,
-      base: 0xffcf42,
-      mid: 0xff6e0a,
+      height: 0.86,
+      wobble: 0.125,
+      base: 0xffd64e,
+      mid: 0xff740c,
       tip: 0xb82402,
-      opacity: 0.58,
-      offset: [-0.012, 0.020, 0.009] as const,
+      opacity: 0.62,
+      offset: [-0.016, 0.028, 0.012] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 1.25,
+      intensityScale: 1.45,
     },
     {
       geo: coreGeo,
-      height: 0.24,
-      wobble: 0.018,
-      base: 0xfffce8,
-      mid: 0xffe070,
-      tip: 0xff921c,
-      opacity: 0.82,
-      offset: [0.001, 0.014, 0.002] as const,
+      height: 0.50,
+      wobble: 0.032,
+      base: 0xfffef0,
+      mid: 0xffe880,
+      tip: 0xffa024,
+      opacity: 0.88,
+      offset: [0.002, 0.018, 0.003] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 1.55,
+      intensityScale: 1.85,
     },
   ];
 
@@ -490,7 +490,7 @@ export function createGalleryTorchFires(
       side: THREE.DoubleSide,
     });
     const smokeMesh = new THREE.Mesh(smokeGeo, smokeMat);
-    smokeMesh.position.set(0, 0.28, 0);
+    smokeMesh.position.set(0, 0.55, 0);
     smokeMesh.renderOrder = 9;
     smokeMesh.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT };
     root.add(smokeMesh);
@@ -503,8 +503,8 @@ export function createGalleryTorchFires(
       uniforms: {
         uPhase: { value: 0 },
         uSeed: { value: tSeed + 14.7 },
-        uHeight: { value: 0.64 },
-        uOpacity: { value: 0.16 },
+        uHeight: { value: 0.85 },
+        uOpacity: { value: 0.14 },
       },
       transparent: true,
       depthWrite: false,
@@ -512,7 +512,7 @@ export function createGalleryTorchFires(
       side: THREE.DoubleSide,
     });
     const hazeMesh = new THREE.Mesh(hazeGeo, hazeMat);
-    hazeMesh.position.set(0, 0.24, 0);
+    hazeMesh.position.set(0, 0.48, 0);
     hazeMesh.renderOrder = 14;
     hazeMesh.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT };
     root.add(hazeMesh);

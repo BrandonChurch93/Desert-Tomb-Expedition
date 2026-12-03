@@ -46,31 +46,31 @@ const FAN_FRAG = /* glsl */ `
     float ndv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
     float viewFade = pow(clamp(ndv, 0.0, 1.0), 1.15);
 
-    // Torch apex sits at top-center (u = 0.5, v = 1.0); fan spreads downward & inward toward v = 0.0
+    // Torch apex sits at top-center (u = 0.5, v = 1.0); fan spreads wide & soft downward & inward toward v = 0.0
     float down = clamp(1.0 - vUv.y, 0.0, 1.0);
-    float halfSpread = mix(0.08, 0.48, pow(down, 0.78));
-    float dx = abs(vUv.x - 0.5) / max(halfSpread, 0.04);
-    float beamShape = exp(-dx * dx * 2.15) * smoothstep(1.15, 0.25, dx);
+    float halfSpread = mix(0.22, 0.50, pow(down, 0.68));
+    float dx = abs(vUv.x - 0.5) / max(halfSpread, 0.08);
+    float beamShape = exp(-dx * dx * 1.45) * smoothstep(1.30, 0.15, dx);
 
-    // Soft longitudinal fade from apex down toward flagstones
-    float apexFade = smoothstep(0.0, 0.09, down);
-    float tailFade = 1.0 - smoothstep(0.42, 1.0, down);
-    float border = smoothstep(0.0, 0.08, vUv.x) * smoothstep(1.0, 0.92, vUv.x);
+    // Wide, feathered start around the flame halo and gentle dissipation into the floor dust
+    float apexFade = smoothstep(0.0, 0.18, down);
+    float tailFade = 1.0 - smoothstep(0.35, 1.0, down);
+    float border = smoothstep(0.0, 0.14, vUv.x) * smoothstep(1.0, 0.86, vUv.x);
 
-    // Radiating dust-shaft streaks + slow 3D world-space turbulence (irrational frequencies, never loops)
-    float rayAngle = (vUv.x - 0.5) / max(0.14 + down * 0.85, 0.14);
+    // Soft multi-ray volumetric dust shafts + slow 3D world-space turbulence (irrational frequencies, never loops)
+    float rayAngle = (vUv.x - 0.5) / max(0.24 + down * 0.78, 0.24);
     float t = uTimeS * 0.22;
-    float rays = 0.68
-      + 0.20 * sin(rayAngle * 14.0 + uSeed * 2.3 + t * 0.732)
-      + 0.12 * cos(rayAngle * 23.0 - uSeed * 1.7 - t * 1.118);
+    float rays = 0.74
+      + 0.16 * sin(rayAngle * 11.0 + uSeed * 2.3 + t * 0.732)
+      + 0.10 * cos(rayAngle * 19.0 - uSeed * 1.7 - t * 1.118);
 
-    vec3 w = vWorldPos * 1.15;
-    float dust = 0.66
-      + 0.20 * sin(w.x * 1.9 + w.y * 1.5 - t * 1.4142 + uSeed)
-      + 0.14 * cos(w.z * 2.1 - w.y * 1.4 + t * 1.7321 + uSeed * 2.1);
+    vec3 w = vWorldPos * 1.05;
+    float dust = 0.68
+      + 0.20 * sin(w.x * 1.8 + w.y * 1.4 - t * 1.4142 + uSeed)
+      + 0.12 * cos(w.z * 2.0 - w.y * 1.3 + t * 1.7321 + uSeed * 2.1);
 
-    // Warm golden-amber volumetric scatter (#f5cf8c -> #ffdfa0 near apex)
-    vec3 col = mix(vec3(0.92, 0.66, 0.30), vec3(1.0, 0.86, 0.55), exp(-down * 3.0));
+    // Warm golden-amber volumetric scatter through dusty air (#f2b860 -> #ffdfa0 near flame)
+    vec3 col = mix(vec3(0.95, 0.68, 0.30), vec3(1.0, 0.85, 0.52), exp(-down * 2.4));
     float alpha = beamShape * apexFade * tailFade * border * viewFade * rays * dust * uFlicker * uOpacity;
     if (alpha < 0.002) discard;
 
@@ -176,13 +176,19 @@ const ROLLING_DUST_FRAG = /* glsl */ `
   varying vec3 vViewDir;
 
   float dustBillow(vec3 wp, float t) {
-    vec2 p = wp.xz * 0.46 + vec2(t * 0.095, t * 0.18) + vec2(uSeed * 0.31, uLayerPhase * 1.9);
-    float w1 = sin(p.x * 2.2 + cos(p.y * 1.8 - t * 0.24) + wp.y * 1.6);
-    float w2 = cos(p.y * 2.5 - sin(p.x * 2.1 + t * 0.19) - wp.y * 1.9);
-    float w3 = sin((p.x + p.y) * 3.8 - t * 0.33 + wp.y * 2.8);
-    float w4 = cos((p.x - p.y * 1.4) * 5.6 + t * 0.29);
-    float raw = 0.50 + 0.24 * w1 + 0.16 * w2 + 0.07 * w3 + 0.03 * w4;
-    return smoothstep(0.32, 0.84, raw);
+    // Domain-warped curling wisps rolling inward from the pillars into the center aisle (never a flat horizontal band)
+    vec2 p = wp.xz * 0.56 + vec2(t * 0.085, t * 0.16) + vec2(uSeed * 0.31, uLayerPhase * 2.17);
+    float warpX = sin(p.y * 1.7 + wp.y * 1.4 - t * 0.21 + uLayerPhase) * 0.85;
+    float warpZ = cos(p.x * 1.9 - wp.y * 1.6 + t * 0.18) * 0.85;
+    vec2 q = p + vec2(warpX, warpZ);
+    float w1 = sin(q.x * 2.1 + cos(q.y * 1.8 - t * 0.24) + wp.y * 1.35);
+    float w2 = cos(q.y * 2.6 - sin(q.x * 2.3 + t * 0.19) - wp.y * 1.75);
+    float w3 = sin((q.x + q.y * 0.85) * 4.1 - t * 0.31 + wp.y * 2.4);
+    float w4 = cos((q.x * 1.3 - q.y) * 6.2 + t * 0.27);
+    float raw = 0.48 + 0.26 * w1 + 0.17 * w2 + 0.06 * w3 + 0.03 * w4;
+    // Stronger rolling plumes near pillars tapering into looser tendrils across the center aisle
+    float pillarRoll = 0.72 + 0.42 * smoothstep(0.5, 3.3, abs(wp.x));
+    return pow(smoothstep(0.30, 0.86, raw), 1.35) * pillarRoll;
   }
 
   void main() {
@@ -212,9 +218,10 @@ const ROLLING_DUST_FRAG = /* glsl */ `
       float edgeZ = smoothstep(0.0, 0.16, vUv.y) * smoothstep(1.0, 0.84, vUv.y);
       shapeMask = edgeX * edgeZ * smoothstep(0.01, 0.10, ndv);
     } else if (uMode < 1.5) {
-      // Vertical floor-hugging billowing bank: thick along flagstones, wispy curling top edge
-      float topFade = 1.0 - smoothstep(0.22, 0.96, vUv.y + (0.5 - billows) * 0.32);
-      float botFade = smoothstep(0.0, 0.10, vUv.y);
+      // Vertical floor-hugging billowing bank: loose curling wisps rising high from pillar bases with dark gaps between
+      float wispReach = 0.26 + billows * 0.72;
+      float topFade = 1.0 - smoothstep(0.12, max(0.30, wispReach), vUv.y);
+      float botFade = smoothstep(0.0, 0.08, vUv.y);
       shapeMask = edgeX * topFade * botFade * pow(clamp(ndv, 0.0, 1.0), 0.85);
     } else {
       // Shaped mid-hall depth veil: soft perimeter & wispy cloud voids
@@ -252,9 +259,9 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   const fanMats: THREE.ShaderMaterial[] = [];
   const fanGroups: THREE.Group[] = [];
 
-  // Fan geometry: apex at top (y = 0) extending downward to y = -4.35 m so rotating around Z angles cleanly into the aisle!
-  const fanGeo = new THREE.PlaneGeometry(3.1, 4.35, 1, 1);
-  fanGeo.translate(0, -2.175, 0);
+  // Fan geometry: wide soft volumetric shaft extending downward & inward into the dusty aisle
+  const fanGeo = new THREE.PlaneGeometry(5.2, 5.1, 1, 1);
+  fanGeo.translate(0, -2.55, 0);
   disposables.push(fanGeo);
 
   for (const t of GALLERY_TORCHES) {
@@ -262,8 +269,8 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     const tSeed = (seed % 1000) * 0.7319 + t.index * 2.399963 + 3.17;
     const fanGroup = new THREE.Group();
     fanGroup.name = `gallery_air_fan_${t.side}_${t.pillarNumber}`;
-    // Anchor apex right at the burning torch flame
-    fanGroup.position.set(t.firePoint[0] + inwardSign * 0.04, t.firePoint[1] + 0.06, t.firePoint[2]);
+    // Anchor apex around the burning torch flame so the soft halo feathers out smoothly
+    fanGroup.position.set(t.firePoint[0] + inwardSign * 0.06, t.firePoint[1] + 0.18, t.firePoint[2]);
     // Tilt the fan inward & downward into the dark center aisle (~40 deg, matching LOOK's diagonal light fans!)
     fanGroup.rotation.z = inwardSign * 0.70;
 
@@ -274,7 +281,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
         uTimeS: { value: 0 },
         uSeed: { value: tSeed },
         uFlicker: { value: 0 },
-        uOpacity: { value: 0.34 },
+        uOpacity: { value: 0.25 },
       },
       transparent: true,
       depthWrite: false,
@@ -398,11 +405,11 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     disposables.push(mat);
   }
 
-  // 6 staggered floor-hugging billowing dust banks across the lit mid-aisle (visible from eye height, zero far-end glow)
-  const bankGeo = new THREE.PlaneGeometry(7.2, 1.38, 1, 1);
-  bankGeo.translate(0, 0.69, 0);
+  // 8 staggered floor-hugging billowing dust banks across the lit mid-aisle (taller loose curling wisps, zero far-end glow)
+  const bankGeo = new THREE.PlaneGeometry(7.6, 2.55, 1, 1);
+  bankGeo.translate(0, 1.275, 0);
   disposables.push(bankGeo);
-  const bankZs = [-78.2, -80.2, -82.2, -84.2, -86.2, -88.0];
+  const bankZs = [-77.2, -79.0, -80.8, -82.6, -84.4, -86.2, -88.0, -89.6];
   for (let bi = 0; bi < bankZs.length; bi++) {
     const mat = new THREE.ShaderMaterial({
       vertexShader: ROLLING_DUST_VERT,
@@ -410,7 +417,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       uniforms: {
         uTimeS: { value: 0 },
         uSeed: { value: (seed % 1000) * 0.7319 + 14.9 },
-        uOpacity: { value: 0.26 },
+        uOpacity: { value: 0.25 },
         uLayerPhase: { value: bi * 1.93 + 0.8 },
         uMode: { value: 1.0 },
         uTorchPos: { value: torchPositions },
