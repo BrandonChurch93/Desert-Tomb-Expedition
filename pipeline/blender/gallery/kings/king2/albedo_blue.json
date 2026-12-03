@@ -11,9 +11,9 @@
       121
     ],
     "moustache": [
-      82,
       84,
-      121
+      87,
+      125
     ],
     "blue_scales": [
       49,
@@ -29,9 +29,9 @@
       115
     ],
     "moustache": [
-      86,
       89,
-      115
+      92,
+      119
     ],
     "blue_scales": [
       49,
@@ -40,8 +40,25 @@
     ]
   },
   "texels": {
-    "beard": 117803,
-    "moustache": 20988,
-    "blue_scales": 185417
+    "beard": 126426,
+    "moustache": 19939,
+    "blue_scales": 191322
+  },
+  "orm_median": {
+    "beard": [
+      0.764,
+      0.624,
+      0.0
+    ],
+    "moustache": [
+      0.645,
+      0.627,
+      0.0
+    ],
+    "blue_scales": [
+      0.89,
+      0.702,
+      0.0
+    ]
   }
 }
