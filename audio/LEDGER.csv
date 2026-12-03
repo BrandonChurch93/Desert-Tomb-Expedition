@@ -36,3 +36,4 @@ time_mt,cue_id,file_num,model,seconds,loop,planned_credits,charged_credits,runni
 "12/02/2026, 21:45:49",H08,1,eleven_text_to_sound_v3,0.7,false,8,8,985,sound_test_list
 "12/02/2026, 21:45:55",H09,1,eleven_text_to_sound_v3,1.5,false,17,17,1002,sound_test_list
 "12/02/2026, 21:46:01",H10,1,eleven_text_to_sound_v3,2,false,22,22,1024,sound_test_list
+"12/02/2026, 21:46:05",H13,1,eleven_text_to_sound_v3,1,false,11,11,1035,sound_test_list
