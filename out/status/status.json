@@ -1,0 +1,190 @@
+{
+  "status": "out/status/status.txt",
+  "slotsLeft": 3,
+  "phase": "0 (Ground truth), in progress",
+  "phasesRemaining": [
+    {
+      "phase": 0,
+      "name": "Ground truth",
+      "status": "in progress",
+      "receives": "The first status with his look pick and a still of the heavy test scene"
+    },
+    {
+      "phase": 1,
+      "name": "The adventure on paper and the rough cut",
+      "status": "pending",
+      "receives": "The rough cut made from the pictures on the cut list, and the question for the prompt text"
+    },
+    {
+      "phase": 2,
+      "name": "Engine and blockout",
+      "status": "pending",
+      "receives": "The whole walk on grey stand-ins at the live address, a preview of the blockout walk, the first motion test clip. Review stop 2, the sound test, in the first status after row 1 of `elevenlabs.order` ends, in Phase 2 or in whatever phase the build then is. It holds further paid ElevenLabs calls and never the gate of the phase; while rows 2 to 5 wait for his approval, the final render and `BUILD COMPLETE` wait for them"
+    },
+    {
+      "phase": 3,
+      "name": "The look sample",
+      "status": "pending",
+      "receives": "Review stop 1: the look-sample unit as two stills (one beside his look pick, one beside its scene picture), a clip of it, the human-motion test clip"
+    },
+    {
+      "phase": 4,
+      "name": "The remaining units",
+      "status": "pending",
+      "receives": "Each unit beside its picture as it lands. A unit whose test view stands at no picture's camera (`beside: \"none\"` in `views`: `scorpion` and `hands`) is shown as its still beside its look targets, marked \"look targets: what this was made from\", not as a camera match. The mark is in the words that go with the pictures, never drawn on a still or on a picture"
+    },
+    {
+      "phase": 5,
+      "name": "Sound",
+      "status": "pending",
+      "receives": "The samplers of everything kept, in the first status after row 5 of `elevenlabs.order` ends, with the credits spent of the cap. It is not a stop and nothing waits for an answer (`kit/08-BUILD-ORDER.md`, Phase 5 · Sound (build team))"
+    },
+    {
+      "phase": 6,
+      "name": "The whole piece and the film preview",
+      "status": "pending",
+      "receives": "Review stop 3, naming the frozen commit: the whole-film preview, the live address, every unit beside its picture; `scorpion` and `hands` beside their look targets, marked as in the row of Phase 4"
+    },
+    {
+      "phase": 7,
+      "name": "Quality finish and delivery",
+      "status": "pending",
+      "receives": "The two final cuts, the review page, the portfolio files, the live address"
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "out/status/Desert Tomb Expedition - Status Still 01 heavy-test.fixed.rough - 1280x720.png",
+      "width": 1280,
+      "height": 720,
+      "scaled": false,
+      "sha256": "a9b776032d455edfc09657f0ddefd4a21e985d396eb3543739150144dd3eeccb",
+      "bytes": 1231319,
+      "from": {
+        "file": "out/work/stills/heavy-test.fixed.rough.1280x720.png",
+        "width": 1280,
+        "height": 720,
+        "written": "Dec 2, 2026, 7:42 PM MT",
+        "sha256": "a9b776032d455edfc09657f0ddefd4a21e985d396eb3543739150144dd3eeccb",
+        "bytes": 1231319
+      }
+    },
+    {
+      "file": "out/status/Desert Tomb Expedition - Heavy Test Scene - 1280x720.png",
+      "width": 1280,
+      "height": 720,
+      "scaled": true,
+      "sha256": "48c8ee9ebbe79edc80375f18b95c1f1d250c3e06724700434dec138a560d917d",
+      "bytes": 1098113,
+      "from": {
+        "file": "out/work/stills/Desert Tomb Expedition - Heavy Test Scene - 2720x1530.png",
+        "width": 2720,
+        "height": 1530,
+        "written": "Dec 2, 2026, 7:30 PM MT",
+        "sha256": "8d04f37a34fdcde23dd8c07283b992ff446a848da28a5eccf5445ae9e1c68bc7",
+        "bytes": 3611160
+      }
+    },
+    {
+      "file": "out/status/Desert Tomb Expedition - Status Still 03 heavy-test.fixed.film - 1280x720.png",
+      "width": 1280,
+      "height": 720,
+      "scaled": false,
+      "sha256": "b7c5553c3b34c0543b4f080788d4de31cfb657d3c8aced2e2406f252d9bd8e57",
+      "bytes": 958044,
+      "from": {
+        "file": "out/work/stills/heavy-test.fixed.film.1280x720.png",
+        "width": 1280,
+        "height": 720,
+        "written": "Dec 2, 2026, 6:57 PM MT",
+        "sha256": "b7c5553c3b34c0543b4f080788d4de31cfb657d3c8aced2e2406f252d9bd8e57",
+        "bytes": 958044
+      }
+    },
+    {
+      "file": "out/status/Desert Tomb Expedition - Status Still 04 heavy-test.fixed.preview - 1280x720.png",
+      "width": 1280,
+      "height": 720,
+      "scaled": false,
+      "sha256": "feca1b5e2b67cebd8639705ca0be510833b6c414d27dec07d431f8584640636a",
+      "bytes": 961120,
+      "from": {
+        "file": "out/work/stills/heavy-test.fixed.preview.1280x720.png",
+        "width": 1280,
+        "height": 720,
+        "written": "Dec 2, 2026, 6:57 PM MT",
+        "sha256": "feca1b5e2b67cebd8639705ca0be510833b6c414d27dec07d431f8584640636a",
+        "bytes": 961120
+      }
+    }
+  ],
+  "preview": null,
+  "attach": [
+    {
+      "copy": "out/work/attach/Desert Tomb Expedition - Status Still 01 heavy-test.fixed.rough - 1280x720.png",
+      "of": "out/status/Desert Tomb Expedition - Status Still 01 heavy-test.fixed.rough - 1280x720.png"
+    },
+    {
+      "copy": "out/work/attach/Desert Tomb Expedition - Heavy Test Scene - 1280x720.png",
+      "of": "out/status/Desert Tomb Expedition - Heavy Test Scene - 1280x720.png"
+    },
+    {
+      "copy": "out/work/attach/Desert Tomb Expedition - Status Still 03 heavy-test.fixed.film - 1280x720.png",
+      "of": "out/status/Desert Tomb Expedition - Status Still 03 heavy-test.fixed.film - 1280x720.png"
+    },
+    {
+      "copy": "out/work/attach/Desert Tomb Expedition - Status Still 04 heavy-test.fixed.preview - 1280x720.png",
+      "of": "out/status/Desert Tomb Expedition - Status Still 04 heavy-test.fixed.preview - 1280x720.png"
+    }
+  ],
+  "liveAddress": "the working address, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q . It is the private working copy on this chat's own hosting (`host.whileBuilding`), put up Dec 2, 2026, 7:43 PM MT from the built files of commit `01fbd04` (\"Workspace record\", the working deploy). It is not published: it opens for Brandon from the thread, and a look without an account does not get the world. What it shows today is the heavy test scene of Phase 0, not the world. The live address on Vercel: none yet. Nothing goes to Vercel before Brandon's go (addendum 001, Part A)",
+  "score": {
+    "project": null,
+    "lowestUnit": null,
+    "judged": 0,
+    "units": 12
+  },
+  "clock": {
+    "usedHours": 0,
+    "limitHours": 36,
+    "leftHours": 36,
+    "started": false,
+    "running": false,
+    "halfHours": 18,
+    "leftBeforeBuildDoneHours": 18,
+    "lastTick": "Dec 2, 2026, 7:46 PM MT"
+  },
+  "credits": {
+    "spent": 0,
+    "calls": 0,
+    "cap": 3000,
+    "ledger": null
+  },
+  "managerLines": [],
+  "notes": [],
+  "wrote": [
+    "out/status/status.txt",
+    "out/status/status.json",
+    "out/status/Desert Tomb Expedition - Status Still 01 heavy-test.fixed.rough - 1280x720.png",
+    "out/status/Desert Tomb Expedition - Heavy Test Scene - 1280x720.png",
+    "out/status/Desert Tomb Expedition - Status Still 03 heavy-test.fixed.film - 1280x720.png",
+    "out/status/Desert Tomb Expedition - Status Still 04 heavy-test.fixed.preview - 1280x720.png"
+  ],
+  "record": {
+    "project": "Desert Tomb Expedition",
+    "when": "Dec 2, 2026, 7:47 PM MT",
+    "commit": "01fbd04",
+    "branch": "main",
+    "workingTreeClean": false,
+    "machine": {
+      "host": "space-sandbox",
+      "platform": "linux",
+      "arch": "x64",
+      "processors": 2,
+      "memoryGb": 7.8,
+      "node": "v20.20.2"
+    },
+    "command": "status",
+    "note": "A sha256 and a length here are of the file in its place, never of a copy under out/work/attach/."
+  }
+}
