@@ -56,17 +56,18 @@ T = {
     "head_w": 0.132,             # skull with ears (the helmet with flaps is 0.113 wide on the sheet)
     "neck_w": 0.096,
     "chin": S["chin_y"], "eyes": S["eyes_y"], "brow_edge": S["crown_base_y(helmet_brow_edge)"],
-    "helmet_w": S["head_w(helmet_with_flaps)"], "helmet_top": 0.888, "flap_bottom": 0.733, "face_w": S["face_w(between_flaps)"],
+    "helmet_w": S["head_w(helmet_with_flaps)"], "helmet_top": 0.874, "flap_bottom": 0.733, "face_w": S["face_w(between_flaps)"],
     "brow_plate_top": S["helmet_brow_plate_top_y"],
     "crown_cz": 1.0 - S["ray_tip_radius(from_fan_centre)"], "crown_R": S["ray_tip_radius(from_fan_centre)"],
-    "disc_R": 0.062, "ray_n": S["ray_count"], "ray_w": 0.0135,
+    "disc_R": 0.070, "ray_n": S["ray_count"], "ray_w": 0.0146,
     "collar_top": S["collar_top_y(centre)"], "collar_bot": S["collar_bottom_y(centre, first teal)"],
     "strap_top": S["robe_neckline_top_y(straps)"], "neck_loop_rx": 0.075,
     "hem": S["hem_bottom_y"], "teal_bot": S["teal_bottom_y"],
     # robe half widths by height (sheet: teal extents), front view
-    "robe_prof": [(S["hem_bottom_y"], 0.5 * S["robe_w_at_hem"]), (0.10, 0.5 * S["robe_w_at_0.10H"]), (0.20, 0.5 * S["robe_w_at_0.20H"]),
-                  (0.30, 0.5 * S["robe_w_at_0.30H"]), (0.40, 0.5 * S["robe_w_at_0.40H(hips)"]), (0.47, 0.105), (0.54, 0.100),
-                  (0.60, 0.5 * S["robe_w_at_0.60H(chest)"])],
+    "robe_prof": [(S["hem_bottom_y"], 0.5 * (S["robe_w_at_hem"] + S["robe_outline_w_at_0.10H"] - S["robe_w_at_0.10H"])),
+                  (0.10, 0.5 * S["robe_outline_w_at_0.10H"]), (0.15, 0.5 * S["robe_outline_w_at_0.15H"]), (0.20, 0.5 * S["robe_outline_w_at_0.20H"]),
+                  (0.30, 0.5 * S["robe_outline_w_at_0.30H"]), (0.35, 0.5 * S["robe_outline_w_at_0.35H"]), (0.40, 0.5 * S["robe_outline_w_at_0.40H"]),
+                  (0.47, 0.110), (0.54, 0.104), (0.60, 0.5 * S["robe_w_at_0.60H(chest)"] + 0.004)],
     "feet_cx": 0.050, "foot_w": 0.082,
     "mace_ball_d": S["mace_head_w"], "mace_ball_x": S["mace_head_centre_x_off"], "mace_ball_top": S["mace_ball_top_y"],
     "mace_knob_top": S["mace_head_top_y(with_knob)"], "mace_end_z": S["mace_lower_end_y(by eye)"], "mace_shaft_d": 0.0145,
@@ -712,7 +713,7 @@ def build():
 
     def edge_z(th):
         d = abs((th + math.pi) % (2 * math.pi) - math.pi)   # angle from the front
-        t = min(1.0, max(0.0, (d - th_f) / math.radians(7.0)))
+        t = min(1.0, max(0.0, (d - th_f + math.radians(5.0)) / math.radians(15.0)))   # a rounded corner, not a square window
         t = t * t * (3 - 2 * t)
         return z_brow + (z_flap - z_brow) * t
 
@@ -785,7 +786,7 @@ def build():
     hw_ray = 0.5 * T["ray_w"] * H
     t_disc, t_ray = 0.007 * H, 0.0045 * H
     da = math.pi / (nray - 1)
-    ha = math.asin(hw_ray / Rd) * 0.95     # half angle of a ray's root on the disc's rim
+    ha = min(math.asin(hw_ray / Rd) * 0.95, 0.47 * da)     # half angle of a ray's root on the disc's rim
 
     def P(r, ang, y=0.0):
         return Vector((r * math.cos(ang), yc + y, ccz + r * math.sin(ang)))
@@ -800,10 +801,10 @@ def build():
         u = Vector((math.cos(ang), 0, math.sin(ang)))
         w = Vector((-math.sin(ang), 0, math.cos(ang)))
         base = Vector((0, yc, ccz))
-        mid0 = base + u * (Rd + 0.45 * (R - Rd)) - w * hw_ray * 0.92
-        mid1 = base + u * (Rd + 0.45 * (R - Rd)) + w * hw_ray * 0.92
-        far0 = base + u * (Rd + 0.88 * (R - Rd)) - w * hw_ray * 0.66
-        far1 = base + u * (Rd + 0.88 * (R - Rd)) + w * hw_ray * 0.66
+        mid0 = base + u * (Rd + 0.45 * (R - Rd)) - w * hw_ray * 1.0
+        mid1 = base + u * (Rd + 0.45 * (R - Rd)) + w * hw_ray * 1.0
+        far0 = base + u * (Rd + 0.88 * (R - Rd)) - w * hw_ray * 0.9
+        far1 = base + u * (Rd + 0.88 * (R - Rd)) + w * hw_ray * 0.9
         tip = base + u * R
         ray_parts.append((root0, mid0, far0, tip, far1, mid1, root1, ang))
     rim_between = []
@@ -1002,7 +1003,9 @@ def measure(ob, info):
     B["robe_neckline_top_y(straps)"] = r4(Z[robe].max() - 0.010)   # the back stands 0.010 higher than the straps by design
     B["hem_bottom_y"] = r4(Z[pm[HEM]].min())
     B["teal_bottom_y"] = r4(Z[robe].min())
-    for key, f in (("robe_w_at_0.10H", 0.10), ("robe_w_at_0.20H", 0.20), ("robe_w_at_0.30H", 0.30), ("robe_w_at_0.40H(hips)", 0.40), ("robe_w_at_0.60H(chest)", 0.60)):
+    for key, f in (("robe_outline_w_at_0.10H", 0.10), ("robe_outline_w_at_0.15H", 0.15), ("robe_outline_w_at_0.20H", 0.20), ("robe_outline_w_at_0.25H", 0.25),
+                   ("robe_outline_w_at_0.30H", 0.30), ("robe_outline_w_at_0.35H", 0.35), ("robe_outline_w_at_0.40H", 0.40), ("robe_outline_w_at_0.44H", 0.44),
+                   ("robe_w_at_0.60H(chest)", 0.60)):
         m = robe & (np.abs(Z - f) < 0.012)
         B[key] = r4(np.ptp(X[m]))
     m = robe & (Z < T["teal_bot"] + 0.03)

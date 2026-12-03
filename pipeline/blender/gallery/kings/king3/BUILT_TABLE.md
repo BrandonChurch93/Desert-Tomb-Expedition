@@ -11,30 +11,34 @@ Fractions of H (soles to the crown's top; built H = 3.5 m).
 | ray_tip_radius(from_fan_centre) | 0.1528 | 0.1528 | +0.0000 |
 | ray_count | 17 | 17 | +0.0000 |
 | head_w(helmet_with_flaps) | 0.1131 | 0.1131 | +0.0000 |
-| crown_base_y(helmet_brow_edge) | 0.822 | 0.8213 | -0.0007 |
-| helmet_top_y | - | 0.888 | |
+| crown_base_y(helmet_brow_edge) | 0.822 | 0.8209 | -0.0011 |
+| helmet_top_y | - | 0.874 | |
 | helmet_flap_bottom_y | - | 0.733 | |
 | eyes_y | 0.7998 | 0.7998 | +0.0000 |
 | chin_y | 0.7265 | 0.7237 | -0.0028 |
 | collar_top_y(centre) | 0.6883 | 0.6766 | -0.0117 |
-| collar_bottom_y(centre, first teal) | 0.6707 | 0.67 | -0.0007 |
+| collar_bottom_y(centre, first teal) | 0.6707 | 0.6699 | -0.0008 |
 | robe_neckline_top_y(straps) | 0.6975 | 0.689 | -0.0085 |
 | hem_bottom_y | 0.0764 | 0.0764 | +0.0000 |
 | teal_bottom_y | 0.0863 | 0.0868 | +0.0005 |
-| robe_w_at_0.10H | 0.1459 | 0.1463 | +0.0004 |
-| robe_w_at_0.20H | 0.1734 | 0.1744 | +0.0010 |
-| robe_w_at_0.30H | 0.1879 | 0.1876 | -0.0003 |
-| robe_w_at_0.40H(hips) | 0.2093 | 0.2093 | +0.0000 |
+| robe_outline_w_at_0.10H | 0.1581 | 0.1586 | +0.0005 |
+| robe_outline_w_at_0.15H | 0.1772 | 0.179 | +0.0018 |
+| robe_outline_w_at_0.20H | 0.1849 | 0.186 | +0.0011 |
+| robe_outline_w_at_0.25H | 0.1849 | 0.1929 | +0.0080 |
+| robe_outline_w_at_0.30H | 0.2002 | 0.1999 | -0.0003 |
+| robe_outline_w_at_0.35H | 0.2162 | 0.2167 | +0.0005 |
+| robe_outline_w_at_0.40H | 0.2193 | 0.2193 | +0.0000 |
+| robe_outline_w_at_0.44H | 0.2086 | 0.2198 | +0.0112 |
 | robe_w_at_0.60H(chest) | 0.1833 | 0.188 | +0.0047 |
-| robe_w_at_hem | 0.1383 | 0.1463 | +0.0080 |
+| robe_w_at_hem | 0.1383 | 0.1586 | +0.0203 |
 | feet_w(both) | 0.1841 | 0.182 | -0.0021 |
 | elbow_span_w(widest) | 0.3736 | 0.373 | -0.0006 |
 | elbow_y(widest_row, viewer_left/right) | [0.5248, 0.5241] | [0.5368, 0.529] | |
 | shoulder_top_y(viewer_left/right) | [0.6684, 0.6677] | [0.656, 0.656] | |
 | shoulder_w(at 0.02H below shoulder top) | 0.3193 | 0.3324 | +0.0131 |
-| upper_arm_w(viewer_right, mid) | 0.0947 | 0.0812 | -0.0135 |
+| upper_arm_w(viewer_right, mid) | 0.0947 | 0.0774 | -0.0173 |
 | upper_arm_w_own(viewer_right, mid) | - | 0.1247 | |
-| upper_arm_w(viewer_left, mid) | 0.0817 | 0.0812 | -0.0005 |
+| upper_arm_w(viewer_left, mid) | 0.0817 | 0.0774 | -0.0043 |
 | upper_arm_w_own(viewer_left, mid) | - | 0.1247 | |
 | fist_h(viewer_right) | 0.0867 | 0.0854 | -0.0013 |
 | fist_top_y(viewer_right) | 0.5768 | 0.5757 | -0.0011 |

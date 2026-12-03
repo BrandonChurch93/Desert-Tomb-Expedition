@@ -102,6 +102,21 @@ for name, f in (("robe_w_at_0.10H", 0.10), ("robe_w_at_0.20H", 0.20), ("robe_w_a
 ys_hem = range(teal_bot - 14, teal_bot - 2)
 T["robe_w_at_hem"] = fw(np.median([np.ptp(np.where(teal[y])[0]) for y in ys_hem]))
 
+# the robe's outline (the lead's follow-up of 06:28: its width against the shoulders'): below the fists the figure's
+# silhouette is the robe alone, so its width is the run of the figure's mask through the centre line. The teal extents
+# above stop short of the outline where the robe turns away into shade.
+def sil_w(yfrac):
+    y = int(round(bot - yfrac * H))
+    ws = []
+    for yy in range(y - 6, y + 7):
+        for s_, e_ in runs(fig[yy]):
+            if s_ <= cx <= e_:
+                ws.append(e_ - s_)
+    return fw(np.median(ws)) if ws else None
+
+for f in (0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.44):
+    T["robe_outline_w_at_%.2fH" % f] = sil_w(f)
+
 # --- feet
 fe = [row_extent(y) for y in range(hem + 8, bot - 4)]
 T["feet_w(both)"] = fw(max(e[1] for e in fe) - min(e[0] for e in fe))
