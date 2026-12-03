@@ -4,7 +4,7 @@
 // place in the world, how far it is from the eye, how far off the view's axis, and where it falls in each eye view.
 // Every line of the record says "emulator": nothing here is a number from a headset.
 import { readFileSync } from 'node:fs';
-import { openEmulator, wearer, writeRecord, f3, deg, emulatorVersion, RUN_SIZE } from './lib/emulator.mjs';
+import { openEmulator, wearer, writeRecord, f3, deg, emulatorVersion, RUN_SIZE, CAMP_WAY_OUT, ARM_M, BENT_HEAD_M } from './lib/emulator.mjs';
 
 const config = JSON.parse(readFileSync(new URL('../config/showcase.json', import.meta.url), 'utf8'));
 const layout = JSON.parse(readFileSync(new URL('../world/layout.json', import.meta.url), 'utf8'));
@@ -16,6 +16,9 @@ const LOCATION = { left: 'other_hand', right: 'main_hand' };
 const RIDE_UP = 0.9; // where a riding thing rides above the floor under the walker (src/hands/tools.ts)
 
 const lines = [];
+// Each line is also said at once on the error stream, so that a long run shows where it is.
+const keep = lines.push.bind(lines);
+lines.push = (line) => { process.stderr.write(`. ${String(line).slice(0, 140)}\n`); return keep(line); };
 const checks = [];
 const say = (part, text) => lines.push(`${part} | ${text}`);
 const check = (part, ok, what, text) => { checks.push(ok); lines.push(`${part} | check ${ok ? 'pass' : 'FAIL'} | ${what} | ${text}`); };
@@ -55,7 +58,7 @@ async function reach(side, point) {
   if (Math.hypot(point[0] - r.walker.x, point[2] - r.walker.z) > 0.6) await w.walkTo([point[0], point[2]], { stop: 0.5, perFrame: 2 });
   r = await e.report();
   await w.lookAt(point);
-  await w.setHead([0, point[1] - r.walker.y < 0.7 ? 1.0 : 1.6, 0]);
+  await w.setHead([0, point[1] - r.walker.y < 0.7 ? BENT_HEAD_M : 1.6, 0]);
   await e.step(1);
   const far = await w.hand(side, point);
   await e.step(1);
@@ -65,14 +68,14 @@ async function grab(part, thing, side, point) {
   const far = await reach(side, point);
   const actions = await w.grip(side, 1);
   const r = await e.report();
-  check(part, actions.length === 1 && actions[0].action === 'pickup' && r.tools[thing].location === LOCATION[side], `the ${side} hand picks up the ${thing}`, `hand ${f3(far)} m from the head; ${one(actions)}; the ${thing} is now ${r.tools[thing].location}`);
+  check(part, far <= ARM_M && actions.length === 1 && actions[0].action === 'pickup' && r.tools[thing].location === LOCATION[side], `the ${side} hand picks up the ${thing} from within an arm (${ARM_M} m)`, `hand ${f3(far)} m from the head; ${one(actions)}; the ${thing} is now ${r.tools[thing].location}`);
   return r;
 }
 async function letGo(part, thing, side, point, want, wantLocation) {
   const far = await reach(side, point);
   const actions = await w.grip(side, 0);
   const r = await e.report();
-  check(part, actions.length === 1 && actions[0].action === want && r.tools[thing].location === wantLocation, `the ${side} hand lets the ${thing} go`, `hand at ${at(point)}, ${f3(far)} m from the head; ${one(actions)}; the ${thing} is now ${r.tools[thing].location} at ${at(r.tools[thing].position)}`);
+  check(part, far <= ARM_M && actions.length === 1 && actions[0].action === want && r.tools[thing].location === wantLocation, `the ${side} hand lets the ${thing} go from within an arm (${ARM_M} m)`, `hand at ${at(point)}, ${f3(far)} m from the head; ${one(actions)}; the ${thing} is now ${r.tools[thing].location} at ${at(r.tools[thing].position)}`);
   return r;
 }
 async function floorBeside(side) {
@@ -152,13 +155,11 @@ try {
   const farTick = r.tick;
   const lies = thingAt(r, 'disc');
   await w.setHead([0, 1.6, 0]);
-  // Away along the walk's own way: the layout's path points of the camp, then 4 m toward the canyon.
+  // Away round the camp's solids to the open sand, at a run: more than dropFarM off before dropSeconds are over.
   const p1 = pathOf(1);
-  const leg = [p1[4][0] - p1[3][0], p1[4][2] - p1[3][2]];
-  const legLen = Math.hypot(leg[0], leg[1]);
-  const away = [p1[3][0] + (leg[0] / legLen) * 4, p1[3][2] + (leg[1] / legLen) * 4];
+  const away = [20.0, 49.0];
   let walked = 0;
-  for (const p of [[p1[1][0], p1[1][2]], [p1[3][0], p1[3][2]], away]) walked += (await w.walkTo(p, { stop: 0.1, run: true })).ticks;
+  for (const p of [CAMP_WAY_OUT[1], CAMP_WAY_OUT[2], away]) walked += (await w.walkTo(p, { stop: 0.1, run: true })).ticks;
   r = await e.report();
   const farAway = Math.hypot(lies[0] - r.walker.x, lies[1] - r.walker.y, lies[2] - r.walker.z);
   check('drop far', farAway > M.dropFarM && r.tick < farTick + M.dropSeconds * HZ - 6 && of(r, 'disc').length === 0, 'the walker is more than dropFarM away before dropSeconds are over', `ran ${walked} ticks by the left stick with its click held; at tick ${r.tick} the walker is ${f3(farAway)} m from the sun disc; let go at tick ${farTick}`);
@@ -189,7 +190,7 @@ try {
   } else check('drop far', false, 'the far words come dropSeconds after the thing is let go', 'no far words in the 24 ticks read');
   // Back to the thing: within dropFarM its words stand above it again, until it is picked up.
   await w.setHead([0, 1.6, 0]);
-  for (const p of [[p1[3][0], p1[3][2]], [p1[1][0], p1[1][2]]]) await w.walkTo(p, { stop: 0.1, run: true });
+  for (const p of [CAMP_WAY_OUT[2], CAMP_WAY_OUT[1]]) await w.walkTo(p, { stop: 0.1, run: true });
   await w.walkTo([lies[0], lies[2]], { stop: 0.6, perFrame: 2 });
   r = await lookAndRead([lies[0], lies[1] + 0.38, lies[2]]);
   await e.step(1);
@@ -237,10 +238,10 @@ try {
   r = await e.report();
   say('arrive without a tool', `before the walk: the torch is ${r.tools.torch.location}, the sun disc ${r.tools.disc.location}, the brush ${r.tools.brush.location}, the pry bar ${r.tools.prybar.location} (never picked up); the pry bar's take words still stand at the crate: ${of(r, 'prybar', 'take').length === 1}`);
   walked = 0;
-  for (const p of [p1[3], p1[4], ...pathOf(2).slice(1, 4)]) walked += (await w.walkTo([p[0], p[2]], { stop: 0.3, run: true })).ticks;
+  for (const p of [...CAMP_WAY_OUT, ...[p1[4], ...pathOf(2).slice(1, 4)].map((q) => [q[0], q[2]])]) walked += (await w.walkTo(p, { stop: 0.3, run: true })).ticks;
   walked += (await w.walkTo([0.25, 1.3], { stop: 0.05 })).ticks;
   r = await e.report();
-  check('arrive without a tool', Math.hypot(r.walker.x - 0.25, r.walker.z - 1.3) < 0.3, 'the walker reaches the door seal by the sticks', `${walked} ticks along the layout's path points; walker at ${at([r.walker.x, r.walker.y, r.walker.z])}, area ${r.areaId}, tick ${r.tick}`);
+  check('arrive without a tool', Math.hypot(r.walker.x - 0.25, r.walker.z - 1.3) < 0.3, 'the walker reaches the door seal by the sticks', `${walked} ticks, run by the left stick with its click held, round the camp's solids and then along the layout's path points; walker at ${at([r.walker.x, r.walker.y, r.walker.z])}, area ${r.areaId}, tick ${r.tick}`);
   check('arrive without a tool', r.messages.filter((m) => m.thing !== 'prybar' || m.kind !== 'take').length === 0, 'no words about the missing tool before the way forward is tried', `${r.messages.length} messages: ${r.messages.map((m) => `"${m.text}" (${m.kind})`).join(', ')}`);
   await w.lookAt([0, 0.9, 0.32]);
   await e.step(1);

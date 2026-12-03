@@ -94,6 +94,17 @@ export function writeRecord(name, lines) {
   return { path, sha256: createHash('sha256').update(text).digest('hex'), lines: lines.length };
 }
 
+/**
+ * The scripted wearer's way out of the camp, [x, z]: from the map table round the table and the crates to the open
+ * sand toward the canyon. Found from the colliders by code; the runs' own points, not the layout's path points
+ * (the walk's script goes from the table straight through the table's solid, which a walker with a body cannot).
+ */
+export const CAMP_WAY_OUT = [[24.303, 53.293], [22.6, 53.2], [21.5, 51.0]];
+/** The farthest a scripted hand may be from the head for a reach to count, in metres: the runs' own bound of an arm. */
+export const ARM_M = 1.0;
+/** How high the head is over the floor when the wearer bends to something low, in metres. */
+export const BENT_HEAD_M = 0.8;
+
 export const f3 = (v) => (Math.round(v * 1000) / 1000).toFixed(3);
 export const yawQuat = (yaw) => [0, Math.sin(yaw / 2), 0, Math.cos(yaw / 2)];
 /** A head turned by `yaw` about the upright, then tilted up by `pitch`. */
@@ -134,7 +145,7 @@ export function wearer(e, config) {
         const dz = point[1] - r.walker.z;
         const d = Math.hypot(dx, dz);
         if (d <= stop) break;
-        if (d > last - 1e-4 && i > 2) break; // held by a solid: no nearer than before
+        if (d > last - 1e-4 && i > 0) break; // held by a solid: no nearer than before
         last = d;
         await w.look(Math.atan2(-dx, -dz));
         const n = Math.max(1, Math.min(240, Math.floor((d - stop) / speed(run))));

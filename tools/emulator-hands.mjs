@@ -3,7 +3,7 @@
 // controllers (squeeze, trigger) and by emulated tracked hands (pinch). Every thing is a stand-in.
 // Every line of the record says "emulator": nothing here is a number from a headset.
 import { readFileSync } from 'node:fs';
-import { openEmulator, wearer, writeRecord, f3, emulatorVersion, RUN_SIZE } from './lib/emulator.mjs';
+import { openEmulator, wearer, writeRecord, f3, emulatorVersion, RUN_SIZE, CAMP_WAY_OUT, ARM_M, BENT_HEAD_M } from './lib/emulator.mjs';
 
 const config = JSON.parse(readFileSync(new URL('../config/showcase.json', import.meta.url), 'utf8'));
 const layout = JSON.parse(readFileSync(new URL('../world/layout.json', import.meta.url), 'utf8'));
@@ -13,6 +13,9 @@ const LOCATION = { left: 'other_hand', right: 'main_hand' };
 const RIDE_UP = 0.9; // where a riding thing rides above the floor under the walker (src/hands/tools.ts)
 
 const lines = [];
+// Each line is also said at once on the error stream, so that a long run shows where it is.
+const keep = lines.push.bind(lines);
+lines.push = (line) => { process.stderr.write(`. ${String(line).slice(0, 140)}\n`); return keep(line); };
 const checks = [];
 const say = (thing, step, by, text) => lines.push(`${thing} | ${step} | ${by} | ${text}`);
 const check = (thing, step, by, ok, text) => { checks.push(ok); lines.push(`${thing} | ${step} | ${by} | check ${ok ? 'pass' : 'FAIL'} | ${text}`); };
@@ -24,11 +27,15 @@ const at = (p) => `x ${f3(p[0])} y ${f3(p[1])} z ${f3(p[2])}`;
 const one = (actions) => (actions.length ? actions.map((a) => `${a.hand} hand ${a.kind} at tick ${a.tick}: ${a.action} (${a.detail})`).join('; ') : 'no action');
 
 async function ridePoint() { const r = await e.report(); return [r.walker.x, r.walker.y + RIDE_UP, r.walker.z]; }
-async function floorBeside(side) {
-  // A place on the floor 0.45 m to the hand's own side of the walker, let go from 0.5 m above the floor.
+async function floorBeside(side, ahead = 0) {
+  // A place on the floor 0.45 m to the hand's own side of the walker and `ahead` m in front, let go from 0.5 m above the floor.
   const r = await e.report();
   const sign = side === 'right' ? 1 : -1;
-  return [r.walker.x + Math.cos(r.walker.yaw) * 0.45 * sign, r.walker.y + 0.5, r.walker.z - Math.sin(r.walker.yaw) * 0.45 * sign];
+  return [
+    r.walker.x + Math.cos(r.walker.yaw) * 0.45 * sign - Math.sin(r.walker.yaw) * ahead,
+    r.walker.y + 0.5,
+    r.walker.z - Math.sin(r.walker.yaw) * 0.45 * sign - Math.cos(r.walker.yaw) * ahead,
+  ];
 }
 /** The reach: the walker comes within an arm of the place, bends, and the open hand goes there. */
 async function reach(thing, side, point, label) {
@@ -37,23 +44,27 @@ async function reach(thing, side, point, label) {
   r = await e.report();
   await w.lookAt(point);
   const up = point[1] - r.walker.y;
-  await w.setHead([0, up < 0.7 ? 1.0 : 1.6, 0]);
+  await w.setHead([0, up < 0.7 ? BENT_HEAD_M : 1.6, 0]);
   await e.step(1);
   const far = await w.hand(side, point);
   await e.step(1);
-  say(thing, 'reach', by(), `${side} hand open at ${label}, ${at(point)}, ${f3(far)} m from the head; the walker stands ${f3(Math.hypot(point[0] - (await e.report()).walker.x, point[2] - (await e.report()).walker.z))} m off`);
+  r = await e.report();
+  const stands = Math.hypot(point[0] - r.walker.x, point[2] - r.walker.z);
+  // A reach counts only from within an arm: the emulator would put a hand anywhere.
+  check(thing, 'reach', by(), far <= ARM_M, `${side} hand at ${label}, ${at(point)}, ${f3(far)} m from the head (an arm here is ${ARM_M} m at most); the walker stands ${f3(stands)} m off`);
+  return far <= ARM_M;
 }
 async function grab(thing, side, point, label) {
-  await reach(thing, side, point, label);
+  const inArm = await reach(thing, side, point, label);
   const actions = await w.grip(side, 1);
   const r = await e.report();
-  check(thing, 'grab', by(), actions.length === 1 && actions[0].action === 'pickup' && r.tools[thing].location === LOCATION[side], `${one(actions)}; the ${thing} is now ${r.tools[thing].location}`);
+  check(thing, 'grab', by(), inArm && actions.length === 1 && actions[0].action === 'pickup' && r.tools[thing].location === LOCATION[side], `${one(actions)}; the ${thing} is now ${r.tools[thing].location}`);
 }
 async function letGo(thing, side, point, label, want, wantLocation) {
-  await reach(thing, side, point, label);
+  const inArm = await reach(thing, side, point, label);
   const actions = await w.grip(side, 0);
   const r = await e.report();
-  check(thing, 'put-down', by(), actions.length === 1 && actions[0].action === want && wantLocation.includes(r.tools[thing].location), `${one(actions)}; the ${thing} is now ${r.tools[thing].location} at ${at(r.tools[thing].position)}`);
+  check(thing, 'put-down', by(), inArm && actions.length === 1 && actions[0].action === want && wantLocation.includes(r.tools[thing].location), `${one(actions)}; the ${thing} is now ${r.tools[thing].location} at ${at(r.tools[thing].position)}`);
 }
 /** Where a thing is now, a little above its own place so that the hand is not in the floor. */
 async function placeOf(thing) { const r = await e.report(); const p = r.tools[thing].position; return [p[0], p[1] + 0.03, p[2]]; }
@@ -118,7 +129,7 @@ try {
   await grab('disc', 'left', await ridePoint(), 'the place where it rides');
   await letGo('disc', 'left', await floorBeside('left'), 'the floor beside the walker', 'drop', ['ground']);
   await grab('brush', 'left', await ridePoint(), 'the belt');
-  await letGo('brush', 'left', await floorBeside('left'), 'the floor beside the walker', 'drop', ['ground']);
+  await letGo('brush', 'left', await floorBeside('left', 0.45), 'the floor beside the walker, 0.45 m ahead of the sun disc', 'drop', ['ground']);
   await grab('brush', 'left', await placeOf('brush'), 'the brush on the floor');
   await letGo('brush', 'left', await ridePoint(), 'the belt', 'holster', ['rides_at']);
   await grab('disc', 'left', await placeOf('disc'), 'the sun disc on the floor');
@@ -130,10 +141,10 @@ try {
   // ---- to the door seal, by the sticks -----------------------------------------------------------------------
   await w.setMode('controller', { left: true });
   let walked = 0;
-  for (const p of [pathOf(1)[4], ...pathOf(2).slice(1, 4)]) walked += (await w.walkTo([p[0], p[2]], { stop: 0.3, run: true })).ticks;
+  for (const p of [...CAMP_WAY_OUT, ...[pathOf(1)[4], ...pathOf(2).slice(1, 4)].map((q) => [q[0], q[2]])]) walked += (await w.walkTo(p, { stop: 0.3, run: true })).ticks;
   walked += (await w.walkTo([0.25, 1.3], { stop: 0.05 })).ticks;
   r = await e.report();
-  check('walk', 'to the door seal', 'controller, left stick', Math.hypot(r.walker.x - 0.25, r.walker.z - 1.3) < 0.3 && r.tools.torch.location === 'other_hand', `${walked} ticks along the layout's path points, the torch in the left hand; walker at ${at([r.walker.x, r.walker.y, r.walker.z])}, area ${r.areaId}`);
+  check('walk', 'to the door seal', 'controller, left stick', Math.hypot(r.walker.x - 0.25, r.walker.z - 1.3) < 0.3 && r.tools.torch.location === 'other_hand', `${walked} ticks, run by the left stick with its click held, round the camp's solids and then along the layout's path points, the torch in the left hand; walker at ${at([r.walker.x, r.walker.y, r.walker.z])}, area ${r.areaId}`);
 
   // The brush and the sun disc are used at the seal: a tracked hand has no trigger, so an empty hand shut on nothing is the use.
   await w.setMode('hand', { left: true });
