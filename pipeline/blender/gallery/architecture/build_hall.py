@@ -367,7 +367,15 @@ def build(collection=None):
     parts = {k: f() for k, f in PART_FUNCS.items()}
     meshes = {k: p.to_mesh() for k, p in parts.items()}
     P = placements()
-    k, rects = pack_rects([parts[part].lm_size for (_, part, _, _) in P])
+    own = [i for i, (_, part, _, _) in enumerate(P) if parts[part].lm_size is not None]
+    k, packed = pack_rects([parts[P[i][1]].lm_size for i in own])
+    rects = {i: r for i, r in zip(own, packed)}
+    for i, (_, part, pos, _) in enumerate(P):          # a part with no chart of its own reads the light of its neighbour
+        if i not in rects:
+            src_part = parts[part].light_from
+            j = next(j for j in own if P[j][1] == src_part and abs(P[j][2][0] - pos[0]) < 1e-6 and abs(P[j][2][2] - pos[2]) < 1e-6)
+            rects[i] = rects[j]
+    rects = [rects[i] for i in range(len(P))]
     objs = []; rows = []
     for (name, part, pos, turn), rect in zip(P, rects):
         ob = bpy.data.objects.new(name, meshes[part])
@@ -376,6 +384,8 @@ def build(collection=None):
         objs.append(ob)
         rows.append({'id': name, 'part': part, 'position': [round(c, 4) for c in pos], 'turnYDeg': turn,
                      'lightmapRect': [round(c, 6) for c in rect]})
+        if parts[part].lm_size is None:
+            rows[-1]['lightFrom'] = parts[part].light_from
         if name == 'Gallery right wall':
             # the wall's painting repeats with the pillars (3.5 m); the right wall is the left one turned about y,
             # and the hall is not the same from both ends: slide its painting so that its soot lies at its own pillars
@@ -469,7 +479,7 @@ def export(parts, rows, objs, k):
         bpy.data.objects.remove(tmp)
         me = ob.data
         seen[r['part']] = {'glb': r['part'] + '.glb', 'triangles': sum(len(p.vertices) - 2 for p in me.polygons),
-                           'maps': list(parts[r['part']].maps), 'wrap': parts[r['part']].wrap, 'mapsOf': getattr(parts[r['part']], 'maps_of', None) or r['part'], 'lightmapChartM': [round(c, 3) for c in parts[r['part']].lm_size]}
+                           'maps': list(parts[r['part']].maps), 'wrap': parts[r['part']].wrap, 'mapsOf': getattr(parts[r['part']], 'maps_of', None) or r['part'], 'lightmapChartM': [round(c, 3) for c in parts[r['part']].lm_size] if parts[r['part']].lm_size else None, 'alpha': bool(getattr(parts[r['part']], 'alpha', False))}
     json.dump({'what': 'Every placing of the hall of Area 7 (made by build_hall.py from world/layout.json). lightmapRect: x, y, w, h of the placing in the sheet of baked light, v up.',
                'lightmapScaleUnitsPerM': round(k, 6), 'parts': seen, 'placements': rows}, open(os.path.join(OUT_ASSETS, 'placement.json'), 'w'), indent=1)
     print('exported', len(seen), 'parts')

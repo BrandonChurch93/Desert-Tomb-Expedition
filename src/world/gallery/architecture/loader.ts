@@ -26,6 +26,8 @@ export interface ArchPartDef {
   readonly wrap: boolean;
   /** The part whose maps this part reads (itself, unless it shares another part's set). */
   readonly mapsOf?: string;
+  /** The albedo carries alpha (cobwebs): drawn see-through, from both sides, after the solid parts. */
+  readonly alpha?: boolean;
 }
 
 export interface ArchPlacement {
@@ -37,6 +39,8 @@ export interface ArchPlacement {
   readonly lightmapRect: readonly [number, number, number, number];
   /** Shift of the first UV set for this placing (the right wall's painting is slid to its own pillars). */
   readonly uvOffset?: readonly [number, number];
+  /** Set where the placing has no rectangle of its own and reads the baked light of a neighbour of this part. */
+  readonly lightFrom?: string;
 }
 
 export interface ArchPlacementFile {
@@ -395,6 +399,12 @@ export async function loadGalleryArchitecture(
         metalnessMap: orm,
         metalness: 1.0,
       });
+      if (def.alpha) {
+        material.transparent = true;
+        material.depthWrite = false;
+        material.side = THREE.DoubleSide;
+        material.alphaTest = 0.02;
+      }
       applyArchLight(material, uniforms);
       disposables.push(material);
 
@@ -413,6 +423,7 @@ export async function loadGalleryArchitecture(
       mesh.frustumCulled = false;
       mesh.castShadow = false;
       mesh.receiveShadow = false;
+      if (def.alpha) mesh.renderOrder = 5;
       mesh.userData = {
         standin: false,
         builtBy: 'blender',

@@ -27,8 +27,9 @@ import build_hall as BH
 RGBM_POWER = 4
 OUT = os.path.join(BH.OUT_ASSETS, 'lightmaps')
 MAPS = os.path.join(BH.OUT_ASSETS, 'maps')
-LIGHT_COLOR = (1.0, 0.50, 0.15)      # as the first bay's torch
+LIGHT_COLOR = (1.0, 0.60, 0.27)      # warmer than white, less red than the first bay's (1, 0.5, 0.15): LOOK keeps blue walls blue
 LIGHT_W = 260.0
+LIGHT_REACH = 14.5                    # metres, as the staging's torch lights (PointLight distance)
 CLAMP = 40.0                          # the inside of a bowl sits in its own flame: clamp so the range serves the hall
 
 
@@ -68,6 +69,11 @@ def main():
     res = int(BH.arg('--res', 1024)); samples = int(BH.arg('--samples', 96)); which = BH.arg('--torches', 'look')
     BH.clear_scene()
     parts, rows, objs, k = BH.build()
+    for r, ob in list(zip(rows, objs)):               # sheets with alpha (cobwebs) take no part in the bake
+        if parts[r['part']].lm_size is None:
+            bpy.data.objects.remove(ob)
+    keep = [i for i, r in enumerate(rows) if parts[r['part']].lm_size is not None]
+    rows = [rows[i] for i in keep]; objs = [objs[i] for i in keep]
     sc = bpy.context.scene
     target = bpy.data.images.new('light', res, res, alpha=False, float_buffer=True)
     mats = {}
@@ -106,6 +112,21 @@ def main():
     world = bpy.data.worlds.new('black'); world.use_nodes = True
     world.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.0; sc.world = world
     ld = bpy.data.lights.new('fire', 'POINT'); ld.color = LIGHT_COLOR; ld.energy = LIGHT_W; ld.shadow_soft_size = 0.11
+    # the world's own torch lights end at LIGHT_REACH (three.js: distance 14.5): the baked light takes the same
+    # window, (1 - (d / reach)^4)^2, so that the far end of the hall stays black as the kit asks
+    ld.use_nodes = True; nt = ld.node_tree
+    em = next(n for n in nt.nodes if n.type == 'EMISSION')
+    lp = nt.nodes.new('ShaderNodeLightPath')
+    def math(op, a, b=None):
+        n = nt.nodes.new('ShaderNodeMath'); n.operation = op
+        for k, v in enumerate((a, b)):
+            if v is None: continue
+            if isinstance(v, (int, float)): n.inputs[k].default_value = v
+            else: nt.links.new(v, n.inputs[k])
+        return n.outputs[0]
+    q = math('POWER', math('DIVIDE', lp.outputs['Ray Length'], LIGHT_REACH), 4.0)
+    wdw = math('POWER', math('MAXIMUM', math('SUBTRACT', 1.0, q), 0.0), 2.0)
+    nt.links.new(wdw, em.inputs['Strength'])
     lo = bpy.data.objects.new('fire', ld); sc.collection.objects.link(lo)
     sc.render.engine = 'CYCLES'; c = sc.cycles
     c.device = 'CPU'; c.samples = samples; c.use_adaptive_sampling = False; c.sample_clamp_indirect = 1.0

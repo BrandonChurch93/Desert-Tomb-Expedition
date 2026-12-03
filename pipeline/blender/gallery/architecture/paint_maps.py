@@ -119,8 +119,11 @@ def paint_pillar():
         m = (Hm >= y0) & (Hm < y1); col[m] = c; paint[m] = 1
     line = 0.018
     # ---- base band: a few large nested chevrons, points down ----
-    y0, y1 = D.H_FOOT + 0.03, D.H_BASE - 0.11
-    amp = 0.36; pitch = 0.132; gap = 0.030
+    # the band is painted to 1.60 m (the layout's plinth hides 0.70 m of it): over the plinth it then stands
+    # to the gold shaft about as 1 to 2.2, which is what LOOK shows at the near pillars
+    HB = 1.60
+    y0, y1 = D.H_FOOT + 0.03, HB - 0.11
+    amp = 0.62; pitch = 0.215; gap = 0.042
     tri = np.abs(2 * ((Um * D.CHEVRONS_ROUND) % 1.0) - 1)         # 0 at the point, 1 between points
     wv = (Hm - y0) - tri * amp + amp
     k = np.floor(wv / pitch).astype(np.int32); fr = wv / pitch - k
@@ -129,7 +132,7 @@ def paint_pillar():
     for i, c in enumerate(seq):
         m = inb & (k == i) & (fr > gap / pitch / 2) & (fr < 1 - gap / pitch / 2)
         col[m] = c; paint[m] = 1
-    band(y1 + line, D.H_BASE - line, RED)                           # the red ring over the chevrons
+    band(y1 + line, HB - line, RED)                                 # the red ring over the chevrons
     # ---- top band: ring, upright bars, three rings ----
     t0 = D.H_SHAFT
     band(t0 + 0.005, t0 + 0.09, BLUE)
@@ -198,32 +201,68 @@ def stone(h, w, px_per_m, tint, seed, src_name='coast_sand_01', src_m=1.4):
 
 
 def paint_plinth():
+    """Hewn grey-buff blocks with worn, chipped arrises. Charts in metres inside a 2.9 m square, v up:
+    top (0.02..1.62, 0.02..1.22), long sides (0.02..1.62, 1.26..1.96 and 2.0..2.7), short sides (1.66..2.86, same rows),
+    and the free square (1.66..2.86, 0.02..1.22) holds fresh broken stone for the break at left 3 and its rubble."""
     Wp = 1024; S = 2.9; ppm = Wp / S
-    alb, rg, hh = stone(Wp, Wp, ppm, (0.50, 0.47, 0.42), 3)       # grey-buff plinth stone
-    n = fbm(Wp, Wp, 1.7, 31)
-    alb *= (0.82 + 0.36 * n[..., None])
-    # pale dust on the top (the chart at the bottom-left, v up): rows counted from the bottom
-    V = (Wp - 1 - np.arange(Wp))[:, None] / Wp * S; U = np.arange(Wp)[None, :] / Wp * S
+    alb, rg, hh = stone(Wp, Wp, ppm, (0.60, 0.575, 0.52), 3)      # grey-buff plinth stone
+    # a dressed block, not gravel: the grain is kept faint and the tone grey
+    g0 = alb.mean(2, keepdims=True); m0 = np.array([0.60, 0.58, 0.535], np.float32)[None, None, :]
+    alb = m0 + (g0 - g0.mean()) * 0.55 + (alb - g0) * 0.25
+    n = fbm(Wp, Wp, 1.7, 31); n2 = fbm(Wp, Wp, 1.2, 34)
+    alb *= (0.86 + 0.28 * n[..., None])
+    V = (Wp - 1 - np.arange(Wp))[:, None] / Wp * S + np.zeros((1, Wp), np.float32)
+    U = np.arange(Wp)[None, :] / Wp * S + np.zeros((Wp, 1), np.float32)
+    rects = {'top': (0.02, 1.62, 0.02, 1.22), 'z+': (0.02, 1.62, 1.26, 1.96), 'z-': (0.02, 1.62, 2.0, 2.7),
+             'x+': (1.66, 2.86, 1.26, 1.96), 'x-': (1.66, 2.86, 2.0, 2.7)}
+    edge = np.full((Wp, Wp), 9.0, np.float32)                     # metres to the nearest arris of the own face
+    inside = np.zeros((Wp, Wp), bool)
+    for u0, u1, v0, v1 in rects.values():
+        m = (U >= u0) & (U <= u1) & (V >= v0) & (V <= v1)
+        d = np.minimum(np.minimum(U - u0, u1 - U), np.minimum(V - v0, v1 - V))
+        edge = np.where(m, d, edge); inside |= m
+    # tool marks of the hewing: short slanting strokes, only in the height and a little in the tone
+    strokes = np.sin((U * 0.55 + V) * 2 * np.pi / 0.045 + 6.0 * n2) * 0.5 + 0.5
+    strokes = cv2.GaussianBlur((strokes * (n > 0.35)).astype(np.float32), (0, 0), 0.8)
+    alb *= (0.95 + 0.08 * strokes[..., None])
+    # pale dust on the top
     top = (U > 0.02) & (U < 1.62) & (V > 0.02) & (V < 1.22)
-    dust = top * (0.45 + 0.4 * fbm(Wp, Wp, 2.0, 32))
-    alb = mix(alb, np.array([0.80, 0.70, 0.52], np.float32)[None, None, :] * (0.9 + 0.2 * n[..., None]), np.clip(dust, 0, 1))
-    # the sides darken toward the floor and are chipped along the arrises
+    dust = top * (0.35 + 0.4 * fbm(Wp, Wp, 2.0, 32))
+    alb = mix(alb, np.array([0.78, 0.735, 0.63], np.float32)[None, None, :] * (0.9 + 0.2 * n[..., None]), np.clip(dust, 0, 1))
+    # the sides darken a little toward the floor, with sand lying against the foot
     for oy in (1.26, 2.0):
         side = (V > oy) & (V < oy + 0.7)
         g = np.clip((V - oy) / 0.7, 0, 1)
-        alb = np.where(side[..., None], alb * (0.62 + 0.38 * g[..., None]), alb)
-        sand = side & (g < 0.10 + 0.08 * n)
-        alb = mix(alb, np.array([0.74, 0.60, 0.40], np.float32)[None, None, :], sand * 0.7)
-    chips = (fbm(Wp, Wp, 1.2, 33) > 0.83).astype(np.float32)
-    hgt = hh * 1.0 - chips * 0.8 + n * 0.5
-    alb = alb * (1 - 0.25 * chips[..., None])
-    save('plinth', alb, normal_from_height(cv2.GaussianBlur(hgt, (0, 0), 0.8), 6.0), 1 - 0.3 * chips, np.clip(0.75 + 0.2 * rg, 0, 1), np.zeros((Wp, Wp), np.float32))
+        alb = np.where(side[..., None], alb * (0.80 + 0.20 * g[..., None]), alb)
+        sand = cv2.GaussianBlur((side & (g < 0.05 + 0.12 * n)).astype(np.float32), (0, 0), 2.0)
+        alb = mix(alb, np.array([0.72, 0.65, 0.52], np.float32)[None, None, :], sand * 0.6)
+    # worn arrises: the edge is rounded off (height falls), pale where the stone is rubbed, with larger chips knocked out
+    wear_w = 0.010 + 0.034 * n2                                   # metres, uneven along the edge
+    worn = np.clip(1 - edge / wear_w, 0, 1) * inside
+    chip = ((fbm(Wp, Wp, 1.0, 33) > 0.60) & (edge < 0.025 + 0.07 * fbm(Wp, Wp, 1.3, 37)) & inside).astype(np.float32)
+    chip = cv2.GaussianBlur(chip, (0, 0), 1.0)
+    alb = mix(alb, np.array([0.78, 0.76, 0.70], np.float32)[None, None, :], worn * 0.45)
+    alb = mix(alb, np.array([0.70, 0.66, 0.58], np.float32)[None, None, :] * (0.8 + 0.4 * n[..., None]), chip * 0.8)
+    pits = (fbm(Wp, Wp, 1.2, 35) > 0.84).astype(np.float32)
+    alb *= (1 - 0.22 * pits[..., None])
+    hgt = hh * 1.0 + n * 0.6 + strokes * 0.5 - pits * 0.9 - worn ** 2 * 5.0 - chip * 3.0
+    ao = 1 - 0.3 * pits - 0.15 * chip
+    rough = np.clip(0.78 + 0.18 * rg, 0, 1)
+    # the free square: fresh broken stone, paler and sharper
+    fr = (U > 1.64) & (U < 2.88) & (V > 0.0) & (V < 1.24)
+    fa, frg, fh = stone(Wp, Wp, ppm * 0.6, (0.69, 0.655, 0.58), 7)
+    fg = fa.mean(2, keepdims=True); fa = np.array([0.70, 0.675, 0.62], np.float32)[None, None, :] + (fg - fg.mean()) * 0.7 + (fa - fg) * 0.3
+    facet = fbm(Wp, Wp, 1.0, 36)
+    fa *= (0.72 + 0.5 * facet[..., None])
+    alb = np.where(fr[..., None], fa, alb)
+    hgt = np.where(fr, fh * 2.0 + facet * 6.0, hgt); ao = np.where(fr, 0.75 + 0.25 * facet, ao); rough = np.where(fr, 0.92, rough)
+    save('plinth', alb, normal_from_height(cv2.GaussianBlur(hgt, (0, 0), 0.8), 6.0), ao, rough, np.zeros((Wp, Wp), np.float32))
 
 
 def paint_floor():
     W, Hh = 2048, 1024                       # 8.8 m across (u), 3.5 m along (v), tiles along the hall
     ppm_u, ppm_v = W / D.HALL_W, Hh / D.FLOOR_TILE_L
-    alb, rg, hh = stone(Hh, W, ppm_u, (0.62, 0.52, 0.38), 5)        # buff floor slabs
+    alb, rg, hh = stone(Hh, W, ppm_u, (0.60, 0.54, 0.44), 5)        # buff floor slabs
     rng = np.random.default_rng(SEED + 7)
     rows = int(round(D.FLOOR_TILE_L / D.SLAB_ALONG)); rh = Hh / rows
     joint = np.zeros((Hh, W), np.float32); slab_id = np.zeros((Hh, W), np.float32)
@@ -252,7 +291,7 @@ def paint_floor():
     # drifted sand: deep along both walls, thin drifts reaching into the aisle, dust in the joints
     sd = src('coast_sand_01', 'diff'); sh = src('coast_sand_01', 'disp')
     sand = tile(sd, Hh, W, sd.shape[0] / (1.5 * ppm_u)); sandh = tile(sh, Hh, W, sd.shape[0] / (1.5 * ppm_u))
-    sand = sand / sand.mean() * np.array([0.72, 0.56, 0.34], np.float32)[None, None, :]
+    sand = sand / sand.mean() * np.array([0.74, 0.64, 0.47], np.float32)[None, None, :]
     X = (np.arange(W)[None, :] / W - 0.5) * D.HALL_W                 # metres from the centre line
     n = fbm(Hh, W, 2.2, 42); n2 = fbm(Hh, W, 1.4, 43)
     edge = np.clip((np.abs(X) - (2.35 + 1.1 * (n - 0.5) * 2)) / 0.55, 0, 1)        # sand from about 2.4 m out to the walls
@@ -464,7 +503,61 @@ def paint_crack():
     save('ceiling_crack', alb, nrm, np.full((s, s), 0.3, np.float32), np.ones((s, s), np.float32), np.zeros((s, s), np.float32))
 
 
-PAINTERS = {'pillar': paint_pillar, 'plinth': paint_plinth, 'floor': paint_floor, 'ceiling': paint_ceiling, 'wall_side': paint_wall,
+def paint_cobweb():
+    """Two ragged sheets of old web side by side (left half, right half), with alpha: hung threads, cross threads,
+    dusty torn film between them. Colour of pale dust. The top edge of the map is the line the web hangs from."""
+    W, Hh, SS = 1024, 512, 2
+    w, h = W * SS, Hh * SS
+    rng = np.random.default_rng(SEED + 77)
+    thr = Image.new('L', (w, h), 0); dr = ImageDraw.Draw(thr)
+    film = Image.new('L', (w, h), 0); df = ImageDraw.Draw(film)
+    for half in (0, 1):
+        x0 = half * w // 2; hw = w // 2
+        # the hanging lines: ropes of web from points along the top, each sagging to a point further on
+        anchors = sorted(rng.uniform(0.03, 0.97, 9))
+        ropes = []
+        for i, a in enumerate(anchors):
+            for _ in range(2):
+                b = float(np.clip(a + rng.uniform(-0.5, 0.5), 0.02, 0.98)); depth = rng.uniform(0.25, 0.92) * h
+                pts = []
+                for t in np.linspace(0, 1, 40):
+                    x = x0 + (a + (b - a) * t) * hw
+                    y = 4 * depth * t * (1 - t) * (0.6 + 0.4 * t) + 0.02 * h
+                    pts.append((x, y))
+                ropes.append(pts)
+                dr.line(pts, fill=int(rng.uniform(150, 255)), width=int(rng.uniform(1.5, 4.0) * SS))
+        # threads that fall straight from the ropes, with ragged ends
+        for pts in ropes:
+            for k in range(0, len(pts), 3):
+                x, y = pts[k]; ln = rng.uniform(0.04, 0.30) * h
+                if rng.uniform() < 0.75:
+                    dr.line([(x, y), (x + rng.normal(0, 5) * SS, min(h * 0.97, y + ln))], fill=int(rng.uniform(70, 170)), width=max(1, int(rng.uniform(0.8, 1.8) * SS)))
+        # the dusty film between neighbouring ropes
+        for i in range(len(ropes) - 1):
+            if rng.uniform() < 0.8:
+                a, b = ropes[i], ropes[i + 1]
+                df.polygon(a + b[::-1], fill=int(rng.uniform(60, 130)))
+    t = np.asarray(thr).astype(np.float32) / 255; f = np.asarray(film).astype(np.float32) / 255
+    t = np.maximum(t, cv2.GaussianBlur(t, (0, 0), 2.0 * SS) * 0.9)
+    holes = fbm(h, w, 1.5, 78); fine = fbm(h, w, 0.9, 79)
+    f = cv2.GaussianBlur(f, (0, 0), 3.0 * SS) * np.clip((holes - 0.42) * 5, 0, 1) * (0.55 + 0.45 * fine)
+    alpha = np.clip(np.maximum(t * (0.65 + 0.35 * fine), f * 0.75), 0, 1)
+    V = (np.arange(h) / h)[:, None]; Ux = ((np.arange(w) % (w // 2)) / (w // 2))[None, :]
+    alpha *= np.clip((1 - V) / 0.10, 0, 1) * np.clip(Ux / 0.03, 0, 1) * np.clip((1 - Ux) / 0.03, 0, 1)     # nothing at the borders
+    col = np.array([0.80, 0.76, 0.68], np.float32)[None, None, :] * (0.8 + 0.3 * fine[..., None])
+    rgba = np.dstack([col, alpha])
+    os.makedirs(OUT, exist_ok=True)
+    def u8(a):
+        return (np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8)
+    Image.fromarray(u8(down(rgba, SS)), 'RGBA').save(os.path.join(OUT, 'cobweb_albedo.png'), optimize=True)
+    flat = np.zeros((Hh, W, 3), np.float32); flat[..., 0] = 0.5; flat[..., 1] = 0.5; flat[..., 2] = 1.0
+    Image.fromarray(u8(flat)).save(os.path.join(OUT, 'cobweb_normal.png'), optimize=True)
+    orm = np.zeros((Hh, W, 3), np.float32); orm[..., 0] = 1.0; orm[..., 1] = 1.0
+    Image.fromarray(u8(orm)).save(os.path.join(OUT, 'cobweb_orm.png'), optimize=True)
+    print('painted cobweb', W, 'x', Hh, 'cover', round(float((alpha > 0.1).mean()), 3))
+
+
+PAINTERS = {'cobweb': paint_cobweb, 'pillar': paint_pillar, 'plinth': paint_plinth, 'floor': paint_floor, 'ceiling': paint_ceiling, 'wall_side': paint_wall,
             'end_wall': paint_end_wall, 'beam': paint_beam, 'torch': lambda: paint_metal('torch', 512, 0.60),
             'torch_holder': lambda: paint_metal('torch_holder', 256, 0.0), 'ceiling_crack': paint_crack}
 try:

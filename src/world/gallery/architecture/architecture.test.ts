@@ -55,7 +55,12 @@ describe('gallery architecture: placings', () => {
   });
 
   it('gives every placing a rectangle of its own in the sheet of baked light', () => {
-    const rects = placement.placements.map((p) => p.lightmapRect);
+    // a sheet of cobweb has no rectangle of its own: it reads its pillar's
+    const rects = placement.placements.filter((p) => !p.lightFrom).map((p) => p.lightmapRect);
+    for (const p of placement.placements.filter((q) => q.lightFrom)) {
+      const host = placement.placements.find((q) => q.part === p.lightFrom && q.position[0] === p.position[0] && q.position[2] === p.position[2]);
+      expect(host?.lightmapRect, p.id).toEqual(p.lightmapRect);
+    }
     for (const r of rects) {
       expect(r[0]).toBeGreaterThanOrEqual(0);
       expect(r[1]).toBeGreaterThanOrEqual(0);

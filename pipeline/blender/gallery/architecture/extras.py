@@ -7,6 +7,7 @@ Imported by build_hall.py (part_funcs, placements). Pure geometry on build_hall'
   floor. Five pieces of rubble lie on the aisle side. It reads the plinth's own maps (maps_of).
 - sand: drifts along both walls, between wall and plinths, and the cone under the ceiling crack
   (layout: 'Sand cone under the ceiling crack', 0.5 m across, 0.2 m high). It reads the floor's maps.
+- cobweb: two ragged sheets hung from under a pillar's bell toward the two kings beside it; maps with alpha.
 Everything from the fixed seed 1922.
 """
 import math, random
@@ -115,8 +116,48 @@ def part_funcs(Part, inset, plinth_uv):
                 p.face(pts, [cuv(a) for a in pts], [clm(a) for a in pts], want=(0, 1, 0), smooth=True)
         return p
 
-    return {'plinth_broken': part_plinth_broken, 'sand': part_sand}
+    def part_cobweb():
+        """Two ragged sheets of web, hung from under a pillar's bell toward the heads of the two kings beside it.
+        In the pillar's own frame (y from the floor, +x to the aisle). The sheet has no chart of its own in the baked
+        light: it reads its pillar's, at the aisle side of the drum and at its own height (light_from)."""
+        import dims as D
+        p = Part('cobweb', None, maps=(1024, 512)); p.maps_of = 'cobweb'; p.alpha = True; p.light_from = 'pillar'
+        prof = D.pillar_profile()[1:]; sl = D.profile_lengths(prof); tot = sl[-1]
+        def v_of(hm):
+            for i in range(3, len(prof) - 1):
+                (r0, h0, _), (r1, h1, _) = prof[i], prof[i + 1]
+                if h1 > h0 and h0 - 1e-9 <= hm <= h1 + 1e-9:
+                    return (sl[i] + (sl[i + 1] - sl[i]) * (hm - h0) / (h1 - h0)) / tot
+            return 0.6
+        nu, nv = 6, 4
+        for half, sgn in ((0, 1.0), (1, -1.0)):
+            top_h = D.H_TOPB - 0.05; far_h = top_h - (0.62 if half == 0 else 0.48); span = 1.22 if half == 0 else 1.12
+            drop = 1.05 if half == 0 else 0.85
+            def pt(a, b):
+                z = sgn * (0.22 + a * (span - 0.22))
+                sag = 0.20 * math.sin(math.pi * a)                       # the top line hangs like a rope
+                y = top_h + (far_h - top_h) * a - sag - b * drop * (0.55 + 0.45 * math.sin(math.pi * (0.15 + 0.7 * a)))
+                x = 0.40 + 0.10 * a + 0.16 * math.sin(math.pi * a) * (0.3 + b) + 0.05 * b
+                return (x, y, z)
+            for i in range(nu):
+                for j in range(nv):
+                    a0, a1, b0, b1 = i / nu, (i + 1) / nu, j / nv, (j + 1) / nv
+                    pts = [pt(a0, b0), pt(a1, b0), pt(a1, b1), pt(a0, b1)]
+                    uvs = [((half + a) * 0.5, 1 - b) for a, b in ((a0, b0), (a1, b0), (a1, b1), (a0, b1))]
+                    uv2 = [(0.5 - sgn * 0.09, min(0.97, v_of(max(1.3, q[1])))) for q in pts]
+                    p.face(pts, uvs, uv2, want=(1, 0, 0), smooth=True)
+        return p
+
+    return {'plinth_broken': part_plinth_broken, 'sand': part_sand, 'cobweb': part_cobweb}
 
 
 def placements(D):
-    return [('Sand in drifts along both sides and the cone under the crack', 'sand', (0, D.FLOOR_Y, D.ZC), 0)]
+    P = [('Sand in drifts along both sides and the cone under the crack', 'sand', (0, D.FLOOR_Y, D.ZC), 0)]
+    # cobwebs between kings and pillars (S08, LOOK): at the pillars that have a king on both sides (2 to 8), not at all of them
+    skip = {'left 5', 'right 4', 'right 7', 'left 8'}
+    for name, x, z in D.PILLARS:
+        tag = ' '.join(name.replace(',', '').split()[-2:])
+        n = int(tag.split()[-1])
+        if 2 <= n <= 8 and tag not in skip:
+            P.append((f'Cobwebs at pillar, {tag}', 'cobweb', (x, D.PILLAR_BASE_Y, z), 0 if x < 0 else 180))
+    return P
