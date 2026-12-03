@@ -1,5 +1,5 @@
 {
- "triangles": 51954,
+ "triangles": 46920,
  "soles_y": -2.8,
  "crown_top_y": 0.7,
  "height_m": 3.5,
@@ -25,14 +25,14 @@
   {
    "what": "cap_front_edge",
    "sheet": 0.841,
-   "built": 0.841,
-   "diff": 0.0
+   "built": 0.8327,
+   "diff": -0.0083
   },
   {
    "what": "cap_side_edge",
    "sheet": 0.826,
-   "built": 0.8218,
-   "diff": -0.0042
+   "built": 0.8297,
+   "diff": 0.0037
   },
   {
    "what": "brow",
@@ -85,26 +85,26 @@
   {
    "what": "fist_staff",
    "sheet": 0.623,
-   "built": 0.6076,
-   "diff": -0.0154
+   "built": 0.6225,
+   "diff": -0.0005
   },
   {
    "what": "fist_rope",
    "sheet": 0.604,
-   "built": 0.5973,
-   "diff": -0.0067
+   "built": 0.6034,
+   "diff": -0.0006
   },
   {
    "what": "rope_bottom",
    "sheet": 0.518,
-   "built": 0.4959,
-   "diff": -0.0221
+   "built": 0.5195,
+   "diff": 0.0015
   },
   {
    "what": "rope_tail",
    "sheet": 0.479,
-   "built": 0.4778,
-   "diff": -0.0012
+   "built": 0.4775,
+   "diff": -0.0015
   },
   {
    "what": "hem",
@@ -115,32 +115,32 @@
   {
    "what": "tower_top_w",
    "sheet": 0.072,
-   "built": 0.072,
-   "diff": 0.0
+   "built": 0.0745,
+   "diff": 0.0025
   },
   {
    "what": "tower_mid_w",
    "sheet": 0.0825,
-   "built": 0.0,
-   "diff": -0.0825
+   "built": 0.0826,
+   "diff": 0.0001
   },
   {
    "what": "tower_base_w",
    "sheet": 0.0918,
-   "built": 0.0,
-   "diff": -0.0918
+   "built": 0.0914,
+   "diff": -0.0004
   },
   {
    "what": "cap_top_w",
    "sheet": 0.1331,
-   "built": 0.1331,
-   "diff": -0.0
+   "built": 0.1292,
+   "diff": -0.0039
   },
   {
    "what": "cap_bottom_w",
    "sheet": 0.1074,
-   "built": 0.112,
-   "diff": 0.0046
+   "built": 0.1099,
+   "diff": 0.0025
   },
   {
    "what": "head_ears_w",
@@ -157,14 +157,14 @@
   {
    "what": "beard_w_at_chin",
    "sheet": 0.084,
-   "built": 0.0796,
-   "diff": -0.0044
+   "built": 0.0836,
+   "diff": -0.0004
   },
   {
    "what": "beard_bottom_w",
    "sheet": 0.053,
-   "built": 0.0524,
-   "diff": -0.0006
+   "built": 0.0599,
+   "diff": 0.0069
   },
   {
    "what": "widest_w",
@@ -193,8 +193,8 @@
   {
    "what": "foot_block_w",
    "sheet": 0.1681,
-   "built": 0.1704,
-   "diff": 0.0023
+   "built": 0.1715,
+   "diff": 0.0034
   },
   {
    "what": "foot_block_bottom_w",
@@ -211,56 +211,56 @@
   {
    "what": "fist_w",
    "sheet": 0.06,
-   "built": 0.0813,
-   "diff": 0.0213
+   "built": 0.06,
+   "diff": -0.0
   },
   {
    "what": "forearm_w",
    "sheet": 0.043,
-   "built": 0.0568,
-   "diff": 0.0138
+   "built": 0.043,
+   "diff": -0.0
   },
   {
    "what": "rope_w",
-   "sheet": 0.0075,
-   "built": 0.0075,
+   "sheet": 0.0095,
+   "built": 0.0095,
    "diff": 0.0
   },
   {
    "what": "coil_w",
    "sheet": 0.086,
-   "built": 0.0934,
-   "diff": 0.0074
+   "built": 0.0904,
+   "diff": 0.0044
   },
   {
    "what": "coil_h",
    "sheet": 0.117,
-   "built": 0.1244,
-   "diff": 0.0074
+   "built": 0.1139,
+   "diff": -0.0031
   },
   {
    "what": "fist_staff_x",
    "sheet": -0.059,
-   "built": -0.0364,
-   "diff": 0.0226
+   "built": -0.0585,
+   "diff": 0.0005
   },
   {
    "what": "fist_rope_x",
    "sheet": 0.039,
-   "built": 0.0462,
-   "diff": 0.0072
+   "built": 0.0389,
+   "diff": -0.0001
   },
   {
    "what": "staff_x",
    "sheet": -0.07,
-   "built": -0.0738,
-   "diff": -0.0038
+   "built": -0.0591,
+   "diff": 0.0109
   },
   {
    "what": "coil_x",
    "sheet": 0.07,
-   "built": 0.0823,
-   "diff": 0.0123
+   "built": 0.0679,
+   "diff": -0.0021
   }
  ]
 }
