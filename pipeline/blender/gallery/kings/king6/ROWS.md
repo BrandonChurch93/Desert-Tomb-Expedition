@@ -17,22 +17,24 @@ no paid call.
 
 ## Generated pictures (for `ASSETS.md`, "Working and generated pictures")
 
-One, since Dec 3, 2026, 11:22 AM MT (the lead's word of 11:19 AM MT on step 5 of follow-up 9). Its recipe (model,
-prompt, inputs, takes) is `pipeline/blender/gallery/kings/king6/generated/RECIPE.md`.
+Two, since Dec 3, 2026 (the lead's word of 11:19 AM MT on step 5 of follow-up 9, and follow-up 10, item 5). Their
+recipes (model, prompt, inputs, takes) are in `pipeline/blender/gallery/kings/king6/generated/RECIPE.md`.
 
 | File | What it is | Tool and model | Inputs | Takes | Recipe |
 | --- | --- | --- | --- | --- | --- |
 | `pipeline/blender/gallery/kings/king6/generated/king6_stones_gen.png` (2048x2048, sha256 `6ffa703d2917a18cd4e8d08e76897798e909b62331ba59edbe0b5237136b6bbf`, untouched as generated) | Surface sheet of King 6's inlay stones: lapis in the upper half, turquoise in the lower (`gallery.gold-kings-eight-designs`) | `generate_image`, `nano_banana_pro` | `T-E` and `LOOK`, both from `references/approved/` | 1 of 4, take 1 kept | `pipeline/blender/gallery/kings/king6/generated/RECIPE.md` |
+| `pipeline/blender/gallery/kings/king6/generated/king6_gold_gen.png` (2048x2048, sha256 `a25d10ed64bdafc1e2285c3287ac3f3ec9e295baf9d9f89642f5a49fcba6e9b8`, untouched as generated) | Surface sheet of King 6's hammered gold: hammer facets, soft dents, fine scratches, darker hollows (`gallery.gold-kings-eight-designs`) | `generate_image`, `nano_banana_pro` | `T-E` and `LOOK`, both from `references/approved/` | 1 of 4, take 1 kept | `pipeline/blender/gallery/kings/king6/generated/RECIPE.md` |
 
-The map made from it:
+The maps made from them:
 
 | File | What it is | Script or recipe |
 | --- | --- | --- |
-| `public/assets/gallery/kings/king6/king6_albedo.png` (2048x2048) | King 6's albedo; its stone texels take their variation from `king6_stones_gen.png`, each half divided by its own median so that the medians stay the sheet's; all else composed by code | `pipeline/blender/gallery/kings/king6/bake_king6.py` (`stones_picture`), `generated/RECIPE.md` |
+| `public/assets/gallery/kings/king6/king6_albedo.png` (2048x2048) | King 6's albedo; its stone texels take their variation from `king6_stones_gen.png`, each half divided by its own median, so that the picture gives the variation only; all else composed by code | `pipeline/blender/gallery/kings/king6/bake_king6.py` (`stones_picture`), `generated/RECIPE.md` |
+| `public/assets/gallery/kings/king6/king6_normal.png` (2048x2048) | King 6's normal map; the gold's hammer marks are the relief read from `king6_gold_gen.png`, laid on by position; all else composed by code | `pipeline/blender/gallery/kings/king6/bake_king6.py` (`gold_picture`), `generated/RECIPE.md` |
+| `public/assets/gallery/kings/king6/king6_orm.png` (2048x2048) | King 6's occlusion, roughness and metal; the gold's roughness takes the specks and hollows of `king6_gold_gen.png`, its occlusion the hollows; all else composed by code | `pipeline/blender/gallery/kings/king6/bake_king6.py` (`gold_picture`), `generated/RECIPE.md` |
 
-Everything else is still made by script on the figure's own mesh (`bake_king6.py`): the gold, the zigzag's course,
-the beard's curls, the rope's twist, the tower's courses and the dust. No gold surface sheet is generated yet: the
-lead's word is that gold and lights stay alone until they are judged on the landing.
+Everything else is still made by script on the figure's own mesh (`bake_king6.py`): the gold's colour, the zigzag's
+course, the beard's curls, the rope's twist, the tower and the dust. Nothing of the gold's picture is in the albedo.
 
 ## Built assets (for `ASSETS.md`, "Built assets")
 
@@ -40,7 +42,7 @@ lead's word is that gold and lights stay alone until they are judged on the land
 | --- | --- | --- |
 | `public/assets/gallery/kings/king6/king6.glb` | King 6 (left 2): one mesh in world coordinates, soles at y = -2.80, 3.5 m high, facing +X, with `UVMap` and `UVLightmap` (`gallery.gold-kings-eight-designs`) | `pipeline/blender/gallery/kings/king6/build_king6.py` |
 | `public/assets/gallery/kings/king6/king6_{albedo,normal,orm}.png` | Three maps at 2048 baked on the figure's own mesh (albedo sRGB; normal and ORM linear; ORM = occlusion, roughness, metal) | `pipeline/blender/gallery/kings/king6/bake_king6.py` |
-| `public/assets/gallery/kings/king6/king6_fires_left2.png` + `.json`, `king6_fires_left3.png` + `.json` | The fire light of his place on `UVLightmap`, one layer a fire (torches "left 2" and "left 3"), Cycles, 1024, RGBM with the multiplier to the power 4, range in the json; group `fires` | `pipeline/blender/gallery/kings/king6/bake_king6_light.py` |
+| `public/assets/gallery/kings/king6/king6_fires_left2.png` + `.json`, `king6_fires_left3.png` + `.json` | The fire light of his place on `UVLightmap`, one layer a fire (torches "left 2" and "left 3"), Cycles, 1024, RGBM with the multiplier to the power 4, range in the json; group `fires`. Since follow-up 10 baked with the hall's emitter (flame, 500 W, indirect clamp 6.0, 96 samples; the json names them) | `pipeline/blender/gallery/kings/king6/bake_king6_light.py` |
 | `public/assets/gallery/kings/king6/manifest.json` | Each file of King 6 with its part id, bytes and sha256 | `pipeline/blender/gallery/kings/king6/write_manifest.py` |
 
 ## For `CREDITS.md`
@@ -53,6 +55,7 @@ No new line. King 6 rests on the line that stands: "MPFB (MakeHuman Plugin For B
 | From | Into | What |
 | --- | --- | --- |
 | `pipeline/blender/look/bake_bay1_lightmap.py` | `bake_king6_light.py` | Cycles settings (64 samples, 4 diffuse bounces, no glossy bounce, indirect clamp 1.0, denoise), the light (colour 1.0, 0.50, 0.15; 260 W; size 0.11; 0.08 m over the flame point), DIFFUSE pass without colour, the RGBM power 4 packing and its json |
+| `pipeline/blender/gallery/architecture/bake_lightmaps.py` at `41f56e5` (`agent/gallery-architecture`) | `bake_king6_light.py` (`hall_emitter`) | Since follow-up 10, in the place of the bay's 260 W point light: the hall's flame emitter, number for number (colour 1.0, 0.6, 0.27; 500 W over four flame spheres; three glow lights of 260, 150 and 60 W; reach 1.5 m; indirect clamp 6.0; 96 samples) |
 | `src/world/gallery/bay1/rgbm.ts` | `src/world/gallery/kings/king6.ts` | The shader patch: the layer sampled on `TEXCOORD_1`, decoded, added into the irradiance and into the indirect specular term with the bay's factors (0.62; 0.055, 0.030, 0.010; 0.085, 0.048, 0.016); widened to two layers |
 | `src/world/gallery/bay1/loader.ts` | `src/world/gallery/kings/king6.ts` | The material (maps, `aoMapIntensity` 0.7) and the way a layer's texture is set (linear, alpha not premultiplied, no mipmaps) |
 | `public/assets/gallery/bay1/maps/*_albedo.png` | `bake_king6_light.py` | The blockers' plain colours: the mean of the bay's wall, floor, pillar and plinth albedo maps, measured by code |
@@ -92,6 +95,11 @@ npm run build   # first: the still is drawn from dist/, and a change of the mode
 npm run still -- --view gallery.king6.close --tier film --size 2720x1530 --name king6_world
 npm run still -- --view gallery.king6.face --tier film --size 2720x1530 --name king6_face
 python3 pipeline/blender/gallery/kings/king6/measure_world_still.py out/work/stills/king6_world.png
+# 7. the stones', the gold's and the eyeballs' colour in the hall (and King 1's blue stripes), read from a world still
+python3 pipeline/blender/gallery/kings/king6/measure_hall_colours.py out/work/stills/king6_world.png close king6
+python3 pipeline/blender/gallery/kings/king6/measure_hall_colours.py out/work/stills/king6_face.png face king6
+npm run still -- --view gallery.look --tier film --size 2720x1530 --name king6_look
+python3 pipeline/blender/gallery/kings/king6/measure_hall_colours.py out/work/stills/king6_look.png look king1
 ```
 
 ## In the world (on this branch only)
@@ -128,8 +136,8 @@ python3 pipeline/blender/gallery/kings/king6/measure_world_still.py out/work/sti
 - Fine hammer marks, small dents and scratches are in the normal and roughness maps only; the albedo and the metal
   of the gold stay calm. Dust lies on upward faces and in creases only, and in the roughness map only: the albedo
   holds no dust and no dirt (the lead's rule of Dec 3, 8:02 AM MT).
-- Lapis and turquoise are set to the sheet's median colours: `python3 pipeline/blender/gallery/kings/king6/measure_lapis.py`
-  writes `lapis_table.json` (sheet beside albedo map).
+- Lapis and turquoise were set to the sheet's median colours until follow-up 10 (`measure_lapis.py` writes
+  `lapis_table.json`, sheet beside albedo map); since then they are set for the hall's light, see the last entry.
 - The face (follow-up 4): the band's lower edge stands at the sheet's 0.841 H less 0.0015 in front and comes down to 0.830 H at the sides (sheet 0.826), so that a strip of forehead
   shows between band and brows; the eyes' targets are at the add-on's full weight and the brow ridge is halved; the
   brows' arch (0.011 H over the eye's middle at the nose, 0.014 at its highest, 0.004 at the temple) and the sheet's

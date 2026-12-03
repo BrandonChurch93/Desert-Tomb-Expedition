@@ -21,10 +21,10 @@ TOP, SOLE, CX = 71, 1356, 1060.5          # King 6 on the sheet: crown's top row
 H = SOLE - TOP
 
 
-def classes(im):
+def classes(im, lap=0.55, turq=0.8):
     r, g, b = im[..., 0], im[..., 1], im[..., 2]
     blue = (b > r + 25) & (b > 80) & (g > r - 10)
-    return blue & (g < b * 0.55), blue & (g > b * 0.8)
+    return blue & (g < b * lap), blue & (g > b * turq)
 
 
 def stats(px):
@@ -40,11 +40,11 @@ x0, x1 = int(CX - 0.10 * H), int(CX + 0.10 * H)
 crop = sheet[y0:y1, x0:x1]
 s_lapis, s_turq = classes(crop)
 alb = np.asarray(Image.open(ALBEDO).convert("RGB")).astype(float)
-a_lapis, a_turq = classes(alb)
+a_lapis, a_turq = classes(alb, 0.50, 0.50)  # the map's turquoise is the sheet's with the hall's flame colour taken out
 out = {
     "sheet": {"lapis": stats(crop[s_lapis]), "turquoise": stats(crop[s_turq])},
     "albedo_map": {"lapis": stats(alb[a_lapis]), "turquoise": stats(alb[a_turq])},
-    "rule": "blue: b > r + 25, b > 80, g > r - 10; lapis: g < 0.55 b; turquoise: g > 0.8 b",
+    "rule": "blue: b > r + 25, b > 80, g > r - 10; lapis: g < 0.55 b; turquoise: g > 0.8 b on the sheet, in the map lapis g < 0.50 b and turquoise g > 0.50 b",
 }
 with open(os.path.join(HERE, "lapis_table.json"), "w") as f:
     json.dump(out, f, indent=1)

@@ -70,20 +70,20 @@ TURQ_RANGES = [(0.0, 0.155), (0.185, 0.270), (0.355, 0.420), (0.60, 1.0)]
 LAPIS_SHEET = (0.0176, 0.0252, 0.1302)     # the sheet's median of the lapis, linear (sRGB 36, 44, 101)
 TURQ_SHEET = (0.093, 0.3186, 0.342)        # the sheet's median of the turquoise, linear (sRGB 85, 152, 157)
 # Dec 3, 11:44 AM MT (the lead, follow-up 10, item 2): with the sheet's medians as the albedo the stones read black
-# and dark green in the hall. MEASURED: the stones' metal is 0.0 and their roughness 0.31 to 0.64, so they mirror
-# nothing; the hall's fire light is (1, 0.6, 0.3) (config/look.json, galleryLighting.flameColorLinear), and a stone
-# shows its albedo times that light: the lapis' blue of 0.130 came out as 0.039 beside a gold of 0.96 in the red.
-# King 1's blue stripes, which read blue in the hall, hold 0.768 in the blue of their albedo (sRGB 40, 63, 227; metal
-# 0.05, roughness 0.34). The sheet shows the stones as they look in the tomb's light, so the albedo is the sheet's
-# colour with the hall's flame colour taken out of it, both stones by one factor, set so that the turquoise's blue
-# stands at 0.90: albedo x flame colour = STONE_K x the sheet's colour. CHOSEN: the factor and the reading that the
-# sheet's picture is lit by fire.
+# and dark green in the hall. MEASURED (measure_hall_colours.py, the close view on the hall's third landing): the
+# stones' metal is 0.0 and their roughness 0.31 to 0.64, so they mirror nothing; the loss is the hall's light, which
+# holds little blue. With the albedo at the sheet's medians, sRGB (34, 41, 100) and (86, 152, 157), the hall showed
+# (30, 14, 14) and (52, 64, 30). With the sheet's colour divided by the flame colour (1, 0.6, 0.3) of config/look.json
+# (albedo sRGB (31, 50, 159) and (77, 172, 242)) it showed (35, 25, 52) and (60, 104, 95): the turquoise reads
+# turquoise, the lapis a dark violet. King 1's blue stripes, which read blue in the hall, hold sRGB (40, 63, 227) in
+# their albedo (metal 0.05, roughness 0.34). So the albedo is no longer the sheet's median: it is set so that the
+# stones read as the sheet's in the hall's fire light. CHOSEN, both colours, from those two readings: the lapis' blue
+# and green raised until the hall's reading nears the sheet's (36, 44, 101); the turquoise's blue raised to the full.
 HALL_FLAME = (1.0, 0.6, 0.3)
-STONE_K = 0.90 * HALL_FLAME[2] / TURQ_SHEET[2]
-LAPIS = tuple(STONE_K * c_ / f_ for c_, f_ in zip(LAPIS_SHEET, HALL_FLAME))
-TURQ = tuple(STONE_K * c_ / f_ for c_, f_ in zip(TURQ_SHEET, HALL_FLAME))
+LAPIS = (0.0120, 0.0850, 0.9500)           # linear; sRGB about (28, 81, 249)
+TURQ = (0.0750, 0.4000, 1.0000)            # linear; sRGB about (77, 168, 255)
 GOLD_TILE = 0.55        # metres of the figure to the generated gold sheet's width (a hammer facet about 5 cm), CHOSEN
-GOLD_TILT = 0.11        # the slope of the sheet's relief at its 99th percentile, so that the map's tilt stays near King 1's
+GOLD_TILT = 0.14        # the slope of the sheet's relief at its 99th percentile, so that the map's tilt stays near King 1's
 
 
 def gold_picture():
@@ -581,7 +581,7 @@ def main():
     alb = np.clip(alb, 0.0, 1.0)
     rough = np.clip(rough, 0.08, 1.0)
     ao = np.clip(0.25 + 0.75 * np.power(np.clip(AO, 0.0, 1.0), 0.8), 0.0, 1.0)
-    ao = np.where(cover, ao * recess_ao * (1.0 - 0.30 * np.where(inlay, 0.0, gold_hollows)), 1.0)
+    ao = np.where(cover, ao * recess_ao * (1.0 - 0.40 * np.where(inlay, 0.0, gold_hollows)), 1.0)
     # the eyeballs (follow-up 10, item 2): a polished ball deep between its lids mirrored the dark hall and its
     # occlusion (0.3 there) dimmed even that. A ball of plain gold, less polished than the face (roughness 0.52) and
     # counted as open to the hall (occlusion 0.85 at least), CHOSEN. The place is the build's (the openings' middles).

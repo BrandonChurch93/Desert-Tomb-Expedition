@@ -87,7 +87,9 @@ SHEET = {
     # Dec 3, 11:44 AM MT (follow-up 10, item 4): at 0.0630 the creases read 0.0112 (rod) and 0.0111 (rope) against the
     # sheet's 0.0117 and 0.0123. The creases' spacing is the hand's scale; 0.0660 brings the rod's fingers to the sheet's
     # and the rope's to 0.0116, and stops there: the whole fist then stands 0.004 H over the height read on the sheet.
-    "fist_w": 0.0660,             # 0.0630 and 0.0600 before; read again on a crop at the build's own scale: the fists stand 0.058 to 0.062 high
+    # MEASURED after that build (measure_fingers.py on the front still): 0.0126 at the rod and at the rope, over the
+    # sheet's 0.0117 and 0.0123 where 0.0630 stood under them (0.0112, 0.0111). 0.0645 lies between the two.
+    "fist_w": 0.0645,             # 0.0660, 0.0630 and 0.0600 before; read again on a crop at the build's own scale: the fists stand 0.058 to 0.062 high
     "forearm_w": 0.0520,          # read again at the same scale: 0.047 at the cuff, 0.058 toward the elbow
     "rope_w": 0.0100,             # STATED by eye on an unmarked crop (0.0085 read as too thin beside the sheet, the lead, Dec 3)
     "eye_open_w": 0.0230,         # STATED by eye on an unmarked crop: the eye's opening from corner to corner

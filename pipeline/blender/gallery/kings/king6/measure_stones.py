@@ -4,7 +4,8 @@
       -> stones_table.json (the folder's name is written in it; default: public/assets/gallery/kings/king6)
 
 The stones are found in the albedo by the rule of measure_lapis.py (blue: b > r + 25, b > 80, g > r - 10; lapis:
-g < 0.55 b; turquoise: g > 0.8 b). In the ORM map green is the roughness and blue the metalness (glTF). "inner" leaves
+g < 0.50 b; turquoise: g >= 0.50 b, since
+follow-up 10, when the map's turquoise became bluer: the sheet's colour with the hall's flame colour taken out). In the ORM map green is the roughness and blue the metalness (glTF). "inner" leaves
 out the texels that touch another stone or the gold, where a drawn texel mixes two.
 """
 import json, os, sys
@@ -19,7 +20,7 @@ alb = np.asarray(Image.open(os.path.join(folder, "king6_albedo.png")).convert("R
 orm = np.asarray(Image.open(os.path.join(folder, "king6_orm.png")).convert("RGB")).astype(np.float64) / 255.0
 r, g, b = alb[..., 0], alb[..., 1], alb[..., 2]
 blue = (b > r + 25) & (b > 80) & (g > r - 10)
-masks = {"lapis": blue & (g < 0.55 * b), "turquoise": blue & (g > 0.8 * b),
+masks = {"lapis": blue & (g < 0.50 * b), "turquoise": blue & (g >= 0.50 * b),
          "gold": (r > 200) & (g > 120) & (b < 140) & (r > b + 80)}
 out = {"folder": os.path.relpath(folder, REPO)}
 for name, m in masks.items():

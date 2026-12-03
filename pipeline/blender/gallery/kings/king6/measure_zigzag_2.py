@@ -118,7 +118,7 @@ def main():
         r, g, b = al[..., 0], al[..., 1], al[..., 2]
         blue = (b > r + 25) & (b > 60)
         out["albedo"] = {"file": sys.argv[2]}
-        for nm, m in (("lapis", blue & (g < b * 0.62)), ("turquoise", blue & (g > b * 0.80))):
+        for nm, m in (("lapis", blue & (g < b * 0.50)), ("turquoise", blue & (g > b * 0.50))):  # the map: the hall's flame colour is taken out
             px = al[m]
             out["albedo"][nm + "_srgb_median"] = [int(v) for v in np.median(px, axis=0)] if len(px) else None
             out["albedo"][nm + "_texels"] = int(len(px))
