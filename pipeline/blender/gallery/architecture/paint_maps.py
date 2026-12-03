@@ -23,7 +23,7 @@ import dims as D
 SRC = os.path.join(D.REPO, 'pipeline', 'blender', 'look', 'sources')
 OUT = os.path.join(D.REPO, 'public', 'assets', 'gallery', 'architecture', 'maps')
 SEED = 1922
-GOLD = np.array([255, 208, 118], np.float32) / 255
+GOLD = np.array([255, 196, 96], np.float32) / 255
 RED = np.array([158, 36, 28], np.float32) / 255
 BLUE = np.array([26, 40, 132], np.float32) / 255
 GREEN = np.array([24, 112, 84], np.float32) / 255
@@ -187,7 +187,8 @@ def paint_pillar():
 
 
 # ------------------------------------------------------------------------------- stone parts
-def stone(h, w, px_per_m, tint, seed, src_name='old_sandstone_02', src_m=2.0):
+def stone(h, w, px_per_m, tint, seed, src_name='coast_sand_01', src_m=1.4):
+    # the grain of coast_sand_01: a stone face with no courses of its own (the two sandstone sets carry block joints)
     d = src(src_name, 'diff'); r = src(src_name, 'rough'); hm = src(src_name, 'disp')
     sc = d.shape[0] / (src_m * px_per_m)
     alb = tile(d, h, w, sc, (seed * 37, seed * 91)); rg = tile(r, h, w, sc, (seed * 37, seed * 91)); hh = tile(hm, h, w, sc, (seed * 37, seed * 91))
@@ -347,10 +348,11 @@ def paint_wall():
     gw, gh = g.size
     fy0, fy1 = int(gh * 0.085), int(gh * 0.685)
     field_h = D.WALL_FRIEZE - D.WALL_BAND_TOP
-    need_w = int((fy1 - fy0) * (D.WALL_TILE_L * 0.62) / field_h)             # the figure's panel: 62% of the bay
-    cx = int(gw * 0.50)
+    panel_m = 1.36                                                            # one figure's panel on the wall, metres
+    need_w = int((fy1 - fy0) * panel_m / field_h)
+    cx = int(gw * 0.485)
     crop = g.crop((cx - need_w // 2, fy0, cx + need_w // 2, fy1))
-    pw = int(D.WALL_TILE_L * 0.62 * ppm_u); ph = int(field_h * ppm_v)
+    pw = int(panel_m * ppm_u); ph = int(field_h * ppm_v)
     fig = np.asarray(crop.resize((pw, ph), Image.LANCZOS)).astype(np.float32) / 255
     hsv = cv2.cvtColor((fig * 255).astype(np.uint8), cv2.COLOR_RGB2HSV).astype(np.float32)
     hue, sat, val = hsv[..., 0] * 2, hsv[..., 1] / 255, hsv[..., 2] / 255
@@ -363,10 +365,15 @@ def paint_wall():
     # fade the panel's edges so that only the figure is laid on the wall's own blue
     ex = np.clip(np.minimum(np.arange(pw), pw - 1 - np.arange(pw)) / (0.10 * pw), 0, 1)[None, :]
     keep = keep * ex
-    x0 = int(1.02 * ppm_u); y0 = Hh - int(D.WALL_FRIEZE * ppm_v)           # the figure stands between a pillar and a king
-    sub = alb[y0:y0 + ph, x0:x0 + pw]
-    alb[y0:y0 + ph, x0:x0 + pw] = mix(sub, fig, keep)
-    stars[y0:y0 + ph, x0:x0 + pw] *= (1 - np.clip(cv2.GaussianBlur(keep, (0, 0), 6) * 3, 0, 1))
+    y0 = Hh - int(D.WALL_FRIEZE * ppm_v)
+    # two figures a bay, facing each other, in the gaps that pillar and king leave on either wall
+    # (pillar axis at u 0.15 m; king at 1.70 m on the left wall and 2.10 m on the right)
+    for centre_m, flip in ((0.98, False), (2.78, True)):
+        f2 = fig[:, ::-1] if flip else fig; k2 = keep[:, ::-1] if flip else keep
+        x0 = int(centre_m * ppm_u) - pw // 2
+        sub = alb[y0:y0 + ph, x0:x0 + pw]
+        alb[y0:y0 + ph, x0:x0 + pw] = mix(sub, f2, k2)
+        stars[y0:y0 + ph, x0:x0 + pw] *= (1 - np.clip(cv2.GaussianBlur(k2, (0, 0), 6) * 3, 0, 1))
     alb = mix(alb, GOLD[None, None, :], stars); metal = np.maximum(metal, stars)
     # age: plaster tone, cracks, flaking to pale plaster, soot rising over the torch's place (the pillar axis at u 0.15 m)
     alb = alb * (0.62 + 0.42 * lum[..., None]) * (0.86 + 0.28 * fbm(Hh, W, 2.2, 61)[..., None])

@@ -1,0 +1,463 @@
+// Loader for the hall of the Gallery of Kings (Area 7): pillars, plinths, walls, ceiling, beams, floor,
+// wall torches and the walker's torch holder. The meshes, maps and sheets of baked light are made by
+// pipeline/blender/gallery/architecture/ and lie under public/assets/gallery/architecture/.
+// Nothing is fetched from another host.
+//
+// A part that repeats is one mesh and one set of maps, drawn as one instanced mesh; placement.json
+// gives each placing its place, its turn and its rectangle in the sheets of baked light.
+// Each torch's light is a sheet of its own (lightmaps/torch_<side>_<n>.png, Phase 0's RGBM power 4).
+// The sheets of the torches that burn are added into one half-float sheet, which every material reads.
+
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+
+export const ARCH_BASE_URL = '/assets/gallery/architecture';
+export const ARCH_RGBM_POWER = 4;
+
+/** Distances of the fixed torches' live lights in the scene (staging torches 14.5, first bay's flame 16.0). */
+export const ARCH_FIXED_LIGHT_DISTANCES: readonly [number, number] = [14.5, 16.0];
+/** The first bay's flame light is about ten times the staging torches': its glint on this hall is scaled to theirs. */
+export const ARCH_BAY1_GLINT_SCALE = 3.2 / 34.0;
+
+export interface ArchPartDef {
+  readonly glb: string;
+  readonly triangles: number;
+  readonly maps: readonly [number, number];
+  readonly wrap: boolean;
+  /** The part whose maps this part reads (itself, unless it shares another part's set). */
+  readonly mapsOf?: string;
+}
+
+export interface ArchPlacement {
+  readonly id: string;
+  readonly part: string;
+  readonly position: readonly [number, number, number];
+  readonly turnYDeg: number;
+  /** x, y, w, h in the sheet of baked light, v up. */
+  readonly lightmapRect: readonly [number, number, number, number];
+  /** Shift of the first UV set for this placing (the right wall's painting is slid to its own pillars). */
+  readonly uvOffset?: readonly [number, number];
+}
+
+export interface ArchPlacementFile {
+  readonly parts: Record<string, ArchPartDef>;
+  readonly placements: readonly ArchPlacement[];
+}
+
+export interface ArchLightLayer {
+  readonly id: string;
+  readonly name: string;
+  /** Index in the gallery's sixteen torches (left 2..9 are 0..7, right 2..9 are 8..15). */
+  readonly torchIndex: number;
+  readonly firePosition: readonly [number, number, number];
+  readonly file: string;
+  readonly range: number;
+}
+
+export interface ArchLightFile {
+  readonly encoding: 'rgbm_pow4';
+  readonly power: number;
+  readonly premultiplyAlpha: boolean;
+  readonly width: number;
+  readonly height: number;
+  readonly layers: readonly ArchLightLayer[];
+}
+
+/** Which of the kit's parts each mesh serves (parts/PARTS.json ids, as the first bay names them). */
+export const ARCH_PART_IDS: Record<string, string> = {
+  pillar: 'pillars.painted-gilded-columns-and-pillars',
+  plinth: 'gallery.plinths-under-the-kings',
+  plinth_broken: 'gallery.plinths-under-the-kings',
+  sand: 'ramp.stone-floor-slabs',
+  wall_side: 'gallery.painted-side-walls-of-the-gallery',
+  floor: 'ramp.stone-floor-slabs',
+  torch: 'ramp.wall-torches-in-holders',
+};
+
+/** Where a point of a placing's second UV set (glTF, v down) lies in the summed sheet (texture space, v down). */
+export function lightmapUv(
+  uv1: readonly [number, number],
+  rect: readonly [number, number, number, number],
+): [number, number] {
+  const u = rect[0] + uv1[0] * rect[2];
+  const vUp = rect[1] + (1 - uv1[1]) * rect[3];
+  return [u, 1 - vUp];
+}
+
+/** The matrix of one placing: turned about y, then moved to its place. */
+export function placementMatrix(p: ArchPlacement): THREE.Matrix4 {
+  const m = new THREE.Matrix4().makeRotationY((p.turnYDeg * Math.PI) / 180);
+  m.setPosition(p.position[0], p.position[1], p.position[2]);
+  return m;
+}
+
+/** Deterministic flicker of one torch's baked light (never Math.random, never the wall clock). */
+export function torchFlicker(torchIndex: number, timeS: number): number {
+  const a = Math.sin(timeS * 9.7 + torchIndex * 2.399) * 0.045;
+  const b = Math.sin(timeS * 23.1 + torchIndex * 1.618) * 0.025;
+  return 1 + a + b;
+}
+
+export interface ArchLightUniforms {
+  uArchLight: { value: THREE.Texture | null };
+  /** Scale of the summed baked light where it lights a surface's colour. */
+  uArchGain: { value: number };
+  /** Share of the baked light that a metal gives back as its glow (gold has no colour of its own to light). */
+  uArchGlow: { value: number };
+  /** x, y: distances that mark the fixed torches' live lights; z: glint scale of the second kind. */
+  uArchFixed: { value: THREE.Vector3 };
+}
+
+/**
+ * Patches a MeshStandardMaterial of this hall:
+ * - reads the summed sheet of baked torch light through the placing's rectangle (second UV set);
+ * - slides the first UV set by the placing's own offset;
+ * - takes from the fixed torches' live lights their glint only: their spread light is in the baked sheets, with
+ *   its shadows. Any other live light (the carried torch) lights the hall in full.
+ */
+export function applyArchLight(material: THREE.MeshStandardMaterial, uniforms: ArchLightUniforms): void {
+  material.customProgramCacheKey = () => 'gallery_architecture_v1';
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uArchLight = uniforms.uArchLight;
+    shader.uniforms.uArchGain = uniforms.uArchGain;
+    shader.uniforms.uArchGlow = uniforms.uArchGlow;
+    shader.uniforms.uArchFixed = uniforms.uArchFixed;
+
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        attribute vec2 uv1;
+        attribute vec4 aLmRect;
+        attribute vec2 aUvOff;
+        varying vec2 vArchLmUv;`,
+      )
+      .replace(
+        '#include <uv_vertex>',
+        `#include <uv_vertex>
+        #ifdef USE_MAP
+          vMapUv += aUvOff;
+        #endif
+        #ifdef USE_NORMALMAP
+          vNormalMapUv += aUvOff;
+        #endif
+        #ifdef USE_AOMAP
+          vAoMapUv += aUvOff;
+        #endif
+        #ifdef USE_ROUGHNESSMAP
+          vRoughnessMapUv += aUvOff;
+        #endif
+        #ifdef USE_METALNESSMAP
+          vMetalnessMapUv += aUvOff;
+        #endif
+        vArchLmUv = vec2(aLmRect.x + uv1.x * aLmRect.z, 1.0 - (aLmRect.y + (1.0 - uv1.y) * aLmRect.w));`,
+      );
+
+    const begin = THREE.ShaderChunk.lights_fragment_begin
+      .replace(
+        'PointLight pointLight;',
+        `PointLight pointLight;
+        vec3 archPrevDiffuse;
+        vec3 archPrevSpecular;`,
+      )
+      .replace(
+        /(getPointLightInfo\( pointLight, geometryPosition, directLight \);[\s\S]*?)(RE_Direct\( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight \);)/,
+        `$1archPrevDiffuse = reflectedLight.directDiffuse;
+        archPrevSpecular = reflectedLight.directSpecular;
+        $2
+        if ( abs( pointLight.distance - uArchFixed.x ) < 0.001 ) {
+          reflectedLight.directDiffuse = archPrevDiffuse;
+        } else if ( abs( pointLight.distance - uArchFixed.y ) < 0.001 ) {
+          reflectedLight.directDiffuse = archPrevDiffuse;
+          reflectedLight.directSpecular = archPrevSpecular + ( reflectedLight.directSpecular - archPrevSpecular ) * uArchFixed.z;
+        }`,
+      );
+
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        uniform sampler2D uArchLight;
+        uniform float uArchGain;
+        uniform float uArchGlow;
+        uniform vec3 uArchFixed;
+        varying vec2 vArchLmUv;`,
+      )
+      .replace('#include <lights_fragment_begin>', begin)
+      .replace(
+        '#include <lights_fragment_maps>',
+        `#include <lights_fragment_maps>
+        vec3 archLight = texture2D( uArchLight, vArchLmUv ).rgb;
+        irradiance += archLight * uArchGain;
+        radiance += archLight * uArchGlow;`,
+      );
+  };
+  material.needsUpdate = true;
+}
+
+const SUM_VERTEX = `
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  gl_Position = vec4( position.xy, 0.0, 1.0 );
+}`;
+
+const SUM_FRAGMENT = `
+uniform sampler2D tLayer;
+uniform float uScale;
+varying vec2 vUv;
+void main() {
+  vec4 t = texture2D( tLayer, vUv );
+  float a2 = t.a * t.a;
+  gl_FragColor = vec4( t.rgb * a2 * a2 * uScale, 1.0 );
+}`;
+
+export interface LoadedGalleryArchitecture {
+  readonly group: THREE.Group;
+  readonly meshes: THREE.InstancedMesh[];
+  readonly placement: ArchPlacementFile;
+  readonly layers: readonly ArchLightLayer[];
+  readonly uniforms: ArchLightUniforms;
+  readonly triangles: number;
+  /** Which torches burn (the gallery's sixteen flags); their baked sheets are summed on the next draw. */
+  readonly setLitTorches: (litFlags: readonly boolean[], timeS?: number) => void;
+  readonly dispose: () => void;
+}
+
+function loadTexture(
+  loader: THREE.TextureLoader,
+  url: string,
+  colorSpace: THREE.ColorSpace,
+  wrap: boolean,
+): Promise<THREE.Texture> {
+  return new Promise((resolve, reject) => {
+    loader.load(
+      url,
+      (tex) => {
+        tex.colorSpace = colorSpace;
+        tex.flipY = false;
+        tex.wrapS = wrap ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
+        tex.wrapT = wrap ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
+        tex.anisotropy = 8;
+        tex.needsUpdate = true;
+        resolve(tex);
+      },
+      undefined,
+      reject,
+    );
+  });
+}
+
+async function fetchJson<T>(url: string): Promise<T | null> {
+  const res = await fetch(url);
+  if (!res.ok) return null;
+  return (await res.json()) as T;
+}
+
+/** Loads the hall from the site's own public/ folder. */
+export async function loadGalleryArchitecture(
+  options: { baseUrl?: string; gain?: number; glow?: number } = {},
+): Promise<LoadedGalleryArchitecture> {
+  const baseUrl = options.baseUrl ?? ARCH_BASE_URL;
+  const gltfLoader = new GLTFLoader();
+  const texLoader = new THREE.TextureLoader();
+
+  const placement = await fetchJson<ArchPlacementFile>(`${baseUrl}/placement.json`);
+  if (!placement) throw new Error('gallery architecture: placement.json did not load');
+  const lightFile = await fetchJson<ArchLightFile>(`${baseUrl}/lightmaps/lightmaps.json`);
+  const layers = lightFile?.layers ?? [];
+
+  const disposables: Array<{ dispose(): void }> = [];
+
+  // The sheets of baked light, one a torch, and the sheet they are summed into.
+  const sumW = lightFile?.width ?? 4;
+  const sumH = lightFile?.height ?? 4;
+  const sumTarget = new THREE.WebGLRenderTarget(sumW, sumH, {
+    type: THREE.HalfFloatType,
+    format: THREE.RGBAFormat,
+    minFilter: THREE.LinearFilter,
+    magFilter: THREE.LinearFilter,
+    depthBuffer: false,
+    stencilBuffer: false,
+    generateMipmaps: false,
+  });
+  sumTarget.texture.colorSpace = THREE.NoColorSpace;
+  disposables.push(sumTarget);
+
+  const sumScene = new THREE.Scene();
+  const sumCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const sumGeometry = new THREE.PlaneGeometry(2, 2);
+  disposables.push(sumGeometry);
+  const layerMaterials: THREE.ShaderMaterial[] = [];
+  const layerTextures = await Promise.all(
+    layers.map((l) => loadTexture(texLoader, `${baseUrl}/lightmaps/${l.file}`, THREE.NoColorSpace, false)),
+  );
+  layers.forEach((layer, i) => {
+    const tex = layerTextures[i]!;
+    tex.premultiplyAlpha = false;
+    tex.generateMipmaps = false;
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.anisotropy = 1;
+    tex.needsUpdate = true;
+    const mat = new THREE.ShaderMaterial({
+      uniforms: { tLayer: { value: tex }, uScale: { value: 0 } },
+      vertexShader: SUM_VERTEX,
+      fragmentShader: SUM_FRAGMENT,
+      blending: THREE.AdditiveBlending,
+      depthTest: false,
+      depthWrite: false,
+      toneMapped: false,
+    });
+    mat.name = `arch_light_${layer.id}`;
+    const quad = new THREE.Mesh(sumGeometry, mat);
+    quad.frustumCulled = false;
+    sumScene.add(quad);
+    layerMaterials.push(mat);
+    disposables.push(tex, mat);
+  });
+
+  const uniforms: ArchLightUniforms = {
+    uArchLight: { value: sumTarget.texture },
+    uArchGain: { value: options.gain ?? 3.0 },
+    uArchGlow: { value: options.glow ?? 1.2 },
+    uArchFixed: {
+      value: new THREE.Vector3(ARCH_FIXED_LIGHT_DISTANCES[0], ARCH_FIXED_LIGHT_DISTANCES[1], ARCH_BAY1_GLINT_SCALE),
+    },
+  };
+
+  let sumDirty = true;
+  const sumLayers = (renderer: THREE.WebGLRenderer): void => {
+    if (!sumDirty) return;
+    sumDirty = false;
+    const prevTarget = renderer.getRenderTarget();
+    const prevXr = renderer.xr.enabled;
+    const prevShadow = renderer.shadowMap.autoUpdate;
+    const prevAutoClear = renderer.autoClear;
+    const prevClear = new THREE.Color();
+    renderer.getClearColor(prevClear);
+    const prevAlpha = renderer.getClearAlpha();
+    renderer.xr.enabled = false;
+    renderer.shadowMap.autoUpdate = false;
+    renderer.autoClear = true;
+    renderer.setRenderTarget(sumTarget);
+    renderer.setClearColor(0x000000, 1);
+    renderer.clear();
+    renderer.render(sumScene, sumCamera);
+    renderer.setRenderTarget(prevTarget);
+    renderer.setClearColor(prevClear, prevAlpha);
+    renderer.autoClear = prevAutoClear;
+    renderer.shadowMap.autoUpdate = prevShadow;
+    renderer.xr.enabled = prevXr;
+  };
+
+  const group = new THREE.Group();
+  group.name = 'gallery_architecture';
+  group.userData = { standin: false, builtBy: 'blender', areaId: '7', unit: 'gallery', state: 'in work' };
+
+  const meshes: THREE.InstancedMesh[] = [];
+  let triangles = 0;
+  const byPart = new Map<string, ArchPlacement[]>();
+  for (const p of placement.placements) {
+    const list = byPart.get(p.part) ?? [];
+    list.push(p);
+    byPart.set(p.part, list);
+  }
+
+  await Promise.all(
+    [...byPart.entries()].map(async ([partName, placings]) => {
+      const def = placement.parts[partName];
+      if (!def) throw new Error(`gallery architecture: no part ${partName}`);
+      const mapsOf = def.mapsOf ?? partName;
+      const [gltf, albedo, normal, orm] = await Promise.all([
+        gltfLoader.loadAsync(`${baseUrl}/${def.glb}`),
+        loadTexture(texLoader, `${baseUrl}/maps/${mapsOf}_albedo.png`, THREE.SRGBColorSpace, def.wrap),
+        loadTexture(texLoader, `${baseUrl}/maps/${mapsOf}_normal.png`, THREE.NoColorSpace, def.wrap),
+        loadTexture(texLoader, `${baseUrl}/maps/${mapsOf}_orm.png`, THREE.NoColorSpace, def.wrap),
+      ]);
+      disposables.push(albedo, normal, orm);
+      let geometry: THREE.BufferGeometry | null = null;
+      gltf.scene.traverse((child) => {
+        if (!geometry && child instanceof THREE.Mesh) geometry = child.geometry as THREE.BufferGeometry;
+      });
+      if (!geometry) throw new Error(`gallery architecture: ${def.glb} holds no mesh`);
+      const geom = geometry as THREE.BufferGeometry;
+      disposables.push(geom);
+
+      const material = new THREE.MeshStandardMaterial({
+        name: `arch_${partName}_mat`,
+        map: albedo,
+        normalMap: normal,
+        aoMap: orm,
+        aoMapIntensity: 1.0,
+        roughnessMap: orm,
+        roughness: 1.0,
+        metalnessMap: orm,
+        metalness: 1.0,
+      });
+      applyArchLight(material, uniforms);
+      disposables.push(material);
+
+      const mesh = new THREE.InstancedMesh(geom, material, placings.length);
+      mesh.name = `arch_${partName}`;
+      const rects = new Float32Array(placings.length * 4);
+      const offs = new Float32Array(placings.length * 2);
+      placings.forEach((p, i) => {
+        mesh.setMatrixAt(i, placementMatrix(p));
+        rects.set(p.lightmapRect, i * 4);
+        offs.set(p.uvOffset ?? [0, 0], i * 2);
+      });
+      geom.setAttribute('aLmRect', new THREE.InstancedBufferAttribute(rects, 4));
+      geom.setAttribute('aUvOff', new THREE.InstancedBufferAttribute(offs, 2));
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.frustumCulled = false;
+      mesh.castShadow = false;
+      mesh.receiveShadow = false;
+      mesh.userData = {
+        standin: false,
+        builtBy: 'blender',
+        areaId: '7',
+        unit: 'gallery',
+        part: partName,
+        partId: ARCH_PART_IDS[partName] ?? null,
+        placings: placings.map((p) => p.id),
+      };
+      triangles += def.triangles * placings.length;
+      meshes.push(mesh);
+      group.add(mesh);
+    }),
+  );
+
+  // The first mesh that is drawn sums the sheets before the hall reads them.
+  for (const mesh of meshes) {
+    mesh.onBeforeRender = (renderer) => sumLayers(renderer as THREE.WebGLRenderer);
+  }
+
+  const scales = layers.map(() => -1);
+  const setLitTorches = (litFlags: readonly boolean[], timeS = 0): void => {
+    layers.forEach((layer, i) => {
+      const lit = litFlags[layer.torchIndex] ?? false;
+      const scale = lit ? layer.range * torchFlicker(layer.torchIndex, timeS) : 0;
+      if (scale !== scales[i]) {
+        scales[i] = scale;
+        const mat = layerMaterials[i]!;
+        mat.uniforms.uScale!.value = scale;
+        mat.visible = scale > 0;
+        sumDirty = true;
+      }
+    });
+  };
+
+  return {
+    group,
+    meshes,
+    placement,
+    layers,
+    uniforms,
+    triangles,
+    setLitTorches,
+    dispose: () => {
+      for (const d of disposables) d.dispose();
+    },
+  };
+}

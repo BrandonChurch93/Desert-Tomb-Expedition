@@ -20,6 +20,8 @@ import { createGalleryTextureAtlas } from './textures';
 import { buildGalleryTorches } from './torches';
 import { hideBay1CodeStaging } from './bay1/hideStaging';
 import { loadGalleryBay1, type LoadedGalleryBay1 } from './bay1/loader';
+import { hideArchitectureStaging, hideBay1Architecture } from './architecture/hideStaging'; // architecture
+import { loadGalleryArchitecture, type LoadedGalleryArchitecture } from './architecture/loader'; // architecture
 
 const DEG2RAD = Math.PI / 180;
 
@@ -182,7 +184,24 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   let disposed = false;
   let lastBay1Lit = (options.initialTorchesLit ?? LOOK_SAMPLE_TORCHES_LIT)[0] ?? true;
 
-  const bay1Ready: Promise<LoadedGalleryBay1 | null> =
+  let builtArch: LoadedGalleryArchitecture | null = null; // architecture
+  let lastLit: readonly boolean[] = options.initialTorchesLit ?? LOOK_SAMPLE_TORCHES_LIT; // architecture
+  let lastTimeS = 0; // architecture
+  const archReady: Promise<LoadedGalleryArchitecture | null> = // architecture
+    typeof window !== 'undefined' // architecture
+      ? loadGalleryArchitecture() // architecture
+          .then((loaded) => { // architecture
+            if (disposed) { loaded.dispose(); return null; } // architecture
+            builtArch = loaded; // architecture
+            hideArchitectureStaging(meshes); // architecture
+            loaded.setLitTorches(lastLit, lastTimeS); // architecture
+            group.add(loaded.group); // architecture
+            return loaded; // architecture
+          }) // architecture
+          .catch((err) => { console.warn('[gallery.architecture] load failed:', err); return null; }) // architecture
+      : Promise.resolve(null); // architecture
+
+  const bay1Loaded: Promise<LoadedGalleryBay1 | null> =
     typeof window !== 'undefined'
       ? loadGalleryBay1({ seed })
           .then((loaded) => {
@@ -202,7 +221,17 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
           })
       : Promise.resolve(null);
 
+  // architecture: the still waits on bay1Ready (src/main.ts), so the hall's own load is joined into it here,
+  // architecture: and the first bay's five parts are hidden once both have loaded (King 1 stays)
+  const bay1Ready: Promise<LoadedGalleryBay1 | null> = Promise.all([bay1Loaded, archReady]).then(([b, a]) => { // architecture
+    if (a && b) hideBay1Architecture(b.group); // architecture
+    return b; // architecture
+  }); // architecture
+
   const setLitTorches = (litFlags: readonly boolean[], timeS = 0): void => {
+    lastLit = litFlags; // architecture
+    lastTimeS = timeS; // architecture
+    builtArch?.setLitTorches(litFlags, timeS); // architecture
     torches.setLitTorches(litFlags, timeS);
     lastBay1Lit = litFlags[0] ?? false;
     if (builtBay1) {
@@ -222,6 +251,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     dispose: () => {
       disposed = true;
       builtBay1?.dispose();
+      builtArch?.dispose(); // architecture
       for (const d of disposables) d.dispose();
       materials.dispose();
       atlas.dispose();

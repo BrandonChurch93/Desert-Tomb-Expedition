@@ -376,6 +376,12 @@ def build(collection=None):
         objs.append(ob)
         rows.append({'id': name, 'part': part, 'position': [round(c, 4) for c in pos], 'turnYDeg': turn,
                      'lightmapRect': [round(c, 6) for c in rect]})
+        if name == 'Gallery right wall':
+            # the wall's painting repeats with the pillars (3.5 m); the right wall is the left one turned about y,
+            # and the hall is not the same from both ends: slide its painting so that its soot lies at its own pillars
+            zp = D.PILLARS[0][2] - D.ZC
+            ul = (D.HALL_L / 2 - zp) / D.WALL_TILE_L; ur = (D.HALL_L / 2 + zp) / D.WALL_TILE_L
+            rows[-1]['uvOffset'] = [round((ul - ur) % 1.0, 6), 0.0]
     return parts, rows, objs, k
 
 
@@ -463,9 +469,9 @@ def export(parts, rows, objs, k):
         bpy.data.objects.remove(tmp)
         me = ob.data
         seen[r['part']] = {'glb': r['part'] + '.glb', 'triangles': sum(len(p.vertices) - 2 for p in me.polygons),
-                           'maps': list(parts[r['part']].maps), 'wrap': parts[r['part']].wrap, 'lightmapChartM': [round(c, 3) for c in parts[r['part']].lm_size]}
+                           'maps': list(parts[r['part']].maps), 'wrap': parts[r['part']].wrap, 'mapsOf': getattr(parts[r['part']], 'maps_of', None) or r['part'], 'lightmapChartM': [round(c, 3) for c in parts[r['part']].lm_size]}
     json.dump({'what': 'Every placing of the hall of Area 7 (made by build_hall.py from world/layout.json). lightmapRect: x, y, w, h of the placing in the sheet of baked light, v up.',
-               'lightmapScaleUnitsPerM': round(k, 6), 'parts': seen, 'placements': rows}, open(os.path.join(HERE, 'placement.json'), 'w'), indent=1)
+               'lightmapScaleUnitsPerM': round(k, 6), 'parts': seen, 'placements': rows}, open(os.path.join(OUT_ASSETS, 'placement.json'), 'w'), indent=1)
     print('exported', len(seen), 'parts')
 
 

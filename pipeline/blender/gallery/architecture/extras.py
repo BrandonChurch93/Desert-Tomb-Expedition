@@ -1,0 +1,122 @@
+"""Step 5 of the architecture brief: the broken plinth at left 3 with its rubble, and the sand.
+
+Imported by build_hall.py (part_funcs, placements). Pure geometry on build_hall's Part class.
+- plinth_broken: the plinth at left 3 (layout centre [-3.45, -3.15, -82.4]) with its aisle side broken away.
+  Its flat top stays at y -2.80 from the wall side (x -4.25) to the break line (x -3.35 at the nearest tooth,
+  -3.13 at the furthest), over the plinth's full 1.2 m along the hall; from there a rough face falls to the
+  floor. Five pieces of rubble lie on the aisle side. It reads the plinth's own maps (maps_of).
+- sand: drifts along both walls, between wall and plinths, and the cone under the ceiling crack
+  (layout: 'Sand cone under the ceiling crack', 0.5 m across, 0.2 m high). It reads the floor's maps.
+Everything from the fixed seed 1922.
+"""
+import math, random
+from mathutils import Vector
+
+SEED = 1922
+BREAK_TOP = [(0.60, 0.30), (0.34, 0.12), (0.06, 0.32), (-0.24, 0.10), (-0.60, 0.24)]     # (z, x) of the break line on the top
+BREAK_MID = [(0.60, 0.52), (0.33, 0.40), (0.05, 0.58), (-0.26, 0.36), (-0.60, 0.50)]     # half way down
+BREAK_FOOT = [(0.60, 0.74), (0.30, 0.62), (0.02, 0.80), (-0.28, 0.58), (-0.60, 0.70)]    # on the floor
+FRESH = (1.66, 0.02, 1.2, 1.2)      # the free square of the plinth's chart: broken stone (x, y, w, h in metres)
+
+
+def part_funcs(Part, inset, plinth_uv):
+    S = 2.9
+
+    def fresh_uv(a, b):
+        """a, b in 0..1 across the fresh-stone square of the plinth's chart."""
+        uv = ((FRESH[0] + a * FRESH[2]) / S, (FRESH[1] + b * FRESH[3]) / S)
+        return uv
+
+    def part_plinth_broken():
+        p = Part('plinth_broken', (S, S)); p.maps_of = 'plinth'
+        x0, y0, y1 = -0.8, -0.35, 0.35
+        def q(pts, n):
+            pairs = [plinth_uv(Vector(a), Vector(n)) for a in pts]
+            p.face(pts, [a for a, b in pairs], [b for a, b in pairs], want=n)
+        # the top that is left, in strips from the wall side to the break line
+        for (za, xa), (zb, xb) in zip(BREAK_TOP[:-1], BREAK_TOP[1:]):
+            q([(x0, y1, za), (xa, y1, za), (xb, y1, zb), (x0, y1, zb)], (0, 1, 0))
+        q([(x0, y0, -0.6), (x0, y1, -0.6), (x0, y1, 0.6), (x0, y0, 0.6)], (-1, 0, 0))                    # the wall side
+        for sgn, (zt, xt), (zm, xm), (zf, xf) in ((1, BREAK_TOP[0], BREAK_MID[0], BREAK_FOOT[0]), (-1, BREAK_TOP[-1], BREAK_MID[-1], BREAK_FOOT[-1])):
+            z = 0.6 * sgn                                                                                    # the two ends
+            q([(x0, y0, z), (x0, y1, z), (xt, y1, z), (xm, 0.0, z)], (0, 0, sgn))
+            q([(x0, y0, z), (xm, 0.0, z), (xf, y0, z)], (0, 0, sgn))
+        # the break: two bands of rough faces from the top's line down to the floor
+        n = len(BREAK_TOP)
+        for (ra, ya, rb, yb, b0, b1) in ((BREAK_TOP, y1, BREAK_MID, 0.0, 1.0, 0.75), (BREAK_MID, 0.0, BREAK_FOOT, y0, 0.75, 0.5)):
+            for i in range(n - 1):
+                pts = [(ra[i][1], ya, ra[i][0]), (ra[i + 1][1], ya, ra[i + 1][0]), (rb[i + 1][1], yb, rb[i + 1][0]), (rb[i][1], yb, rb[i][0])]
+                a0, a1 = i / (n - 1), (i + 1) / (n - 1)
+                uvs = [fresh_uv(a0, b0), fresh_uv(a1, b0), fresh_uv(a1, b1), fresh_uv(a0, b1)]
+                p.face([pts[0], pts[1], pts[2]], [uvs[0], uvs[1], uvs[2]], want=(1, 0.5, 0))
+                p.face([pts[0], pts[2], pts[3]], [uvs[0], uvs[2], uvs[3]], want=(1, 0.5, 0))
+        # rubble: five hewn lumps on the floor on the aisle side, each face in a cell of its own of the fresh square
+        rng = random.Random(SEED + 3)
+        lumps = [(0.98, 0.36, 0.34, 0.24, 0.30), (1.22, -0.18, 0.26, 0.17, 0.22), (0.92, -0.52, 0.20, 0.13, 0.24),
+                 (1.48, 0.20, 0.16, 0.11, 0.15), (1.34, -0.62, 0.13, 0.09, 0.12)]             # x, z, size x, size y, size z
+        cell = 0
+        for (cx, cz, sx, sy, sz) in lumps:
+            turn = rng.uniform(0, math.pi); ca, sa = math.cos(turn), math.sin(turn)
+            def corner(i, j, k):
+                jx = rng.uniform(-0.18, 0.18) * sx; jz = rng.uniform(-0.18, 0.18) * sz; jy = rng.uniform(-0.25, 0.0) * sy if j else 0.0
+                lx = (i - 0.5) * sx + jx; lz = (k - 0.5) * sz + jz
+                return (cx + lx * ca - lz * sa, y0 + j * sy + jy, cz + lx * sa + lz * ca)
+            c = {(i, j, k): corner(i, j, k) for i in (0, 1) for j in (0, 1) for k in (0, 1)}
+            faces = [([(0, 1, 0), (1, 1, 0), (1, 1, 1), (0, 1, 1)], (0, 1, 0)),
+                     ([(1, 0, 0), (1, 1, 0), (1, 1, 1), (1, 0, 1)], (ca, 0, sa)), ([(0, 0, 0), (0, 1, 0), (0, 1, 1), (0, 0, 1)], (-ca, 0, -sa)),
+                     ([(0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1)], (-sa, 0, ca)), ([(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0)], (sa, 0, -ca))]
+            for keys, want in faces:
+                gx, gy = cell % 8, cell // 8; cell += 1
+                a0, b0 = gx / 8 + 0.01, gy / 8 + 0.01; d = 1 / 8 - 0.02
+                uvs = [fresh_uv(a0, b0 * 0.5), fresh_uv(a0 + d, b0 * 0.5), fresh_uv(a0 + d, (b0 + d) * 0.5), fresh_uv(a0, (b0 + d) * 0.5)]
+                p.face([c[k] for k in keys], uvs, want=want)
+        return p
+
+    def part_sand():
+        import dims as D
+        L = D.HALL_L; W = D.HALL_W
+        p = Part('sand', (3.6, L), maps=(2048, 1024), wrap=True); p.maps_of = 'floor'
+        rng = random.Random(SEED + 9)
+        step = 0.49; nseg = int(round(L / step)); step = L / nseg
+        def uv(pt):
+            return (pt[0] / W + 0.5, (L / 2 - pt[2]) / D.FLOOR_TILE_L)
+        for side in (-1, 1):
+            rows = []
+            ph = rng.uniform(0, 6.28)
+            for i in range(nseg + 1):
+                z = L / 2 - i * step
+                # deeper in the bays between the plinths, thinner where a pillar stands
+                bay = 0.5 + 0.5 * math.cos(2 * math.pi * ((L / 2 - z) - 0.15 - 1.75) / 3.5)
+                wd = 1.25 + 0.55 * bay + 0.22 * math.sin(z * 1.7 + ph) + rng.uniform(-0.08, 0.08)
+                ht = 0.16 + 0.16 * bay + 0.05 * math.sin(z * 2.3 + ph * 2) + rng.uniform(-0.02, 0.02)
+                xw = side * W / 2
+                rows.append([(xw, ht, z), (xw - side * wd * 0.45, ht * 0.62, z), (xw - side * wd * 0.8, ht * 0.18, z), (xw - side * wd, -0.004, z)])
+            for i in range(nseg):
+                for j in range(3):
+                    pts = [rows[i][j], rows[i][j + 1], rows[i + 1][j + 1], rows[i + 1][j]]
+                    def lm(pt):
+                        a = abs(pt[0] - side * W / 2) / 2.0            # 0 at the wall, to about 1 at the drift's toe
+                        u = (0.47 * min(a, 1.0)) if side < 0 else (1.0 - 0.47 * min(a, 1.0))
+                        return (u, (L / 2 - pt[2]) / L)
+                    p.face(pts, [uv(a) for a in pts], [lm(a) for a in pts], want=(0, 1, 0), smooth=True)
+        # the cone under the crack: its place from the layout, its sand from the floor map's sandy side
+        c = D.SAND_CONE['centre']; r = D.SAND_CONE['size'][0] / 2; h = D.SAND_CONE['size'][1]
+        cx, cz = c[0], c[2] - D.ZC
+        segs = 14
+        for i in range(segs):
+            a0, a1 = 2 * math.pi * i / segs, 2 * math.pi * (i + 1) / segs
+            ring = lambda a, rr, y: (cx + rr * math.cos(a), y, cz + rr * math.sin(a))
+            for (r0, y0, r1, y1) in ((r * 1.5, 0.004, r * 0.6, h * 0.45), (r * 0.6, h * 0.45, 0.0, h)):
+                pts = [ring(a0, r0, y0), ring(a1, r0, y0), ring(a1, r1, y1), ring(a0, r1, y1)] if r1 > 0 else [ring(a0, r0, y0), ring(a1, r0, y0), (cx, y1, cz)]
+                def cuv(pt):
+                    return ((4.0 + (pt[0] - cx)) / W + 0.5, (L / 2 - pt[2]) / D.FLOOR_TILE_L)
+                def clm(pt):
+                    return (0.5 + (pt[0] - cx) / (r * 3) * 0.024, 0.004 + ((pt[2] - cz) / (r * 3) + 0.5) * 0.02)
+                p.face(pts, [cuv(a) for a in pts], [clm(a) for a in pts], want=(0, 1, 0), smooth=True)
+        return p
+
+    return {'plinth_broken': part_plinth_broken, 'sand': part_sand}
+
+
+def placements(D):
+    return [('Sand in drifts along both sides and the cone under the crack', 'sand', (0, D.FLOOR_Y, D.ZC), 0)]
