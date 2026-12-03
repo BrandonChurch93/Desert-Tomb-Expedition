@@ -188,13 +188,13 @@ const ROLLING_DUST_FRAG = /* glsl */ `
     float w3 = sin((q.x + q.y * 0.85) * 4.1 - t * 0.31 + wp.y * 2.4);
     float w4 = cos((q.x * 1.3 - q.y) * 6.2 + t * 0.27);
     float raw = 0.48 + 0.26 * w1 + 0.17 * w2 + 0.06 * w3 + 0.03 * w4;
-    // Thickest low at the columns' feet (|x| ~ 2.2..3.6 m), lifted base across mid-hall so p50 -> 46.3 with meanL <= 47.3
+    // One continuous low haze across the floor from mid-hall toward far end, ~1.86x thicker at columns' feet than center
     float pillarRoll = (uMode > 1.5)
-      ? (1.00 + 0.22 * smoothstep(0.5, 3.2, abs(wp.x)))
-      : (0.38 + 1.45 * pow(smoothstep(0.65, 3.35, abs(wp.x)), 1.20));
+      ? (1.05 + 0.25 * smoothstep(0.6, 3.2, abs(wp.x)))
+      : (0.88 + 0.72 * pow(smoothstep(0.80, 3.35, abs(wp.x)), 1.15));
     float billowShape = (uMode > 1.5)
-      ? (0.62 + 0.38 * smoothstep(0.18, 0.85, raw))
-      : pow(smoothstep(0.24, 0.86, raw), 1.20);
+      ? (0.68 + 0.32 * smoothstep(0.16, 0.84, raw))
+      : (0.32 + 0.68 * pow(smoothstep(0.20, 0.84, raw), 1.10));
     return billowShape * pillarRoll;
   }
 
@@ -236,7 +236,7 @@ const ROLLING_DUST_FRAG = /* glsl */ `
       shapeMask = edgeX * edgeY * pow(clamp(ndv, 0.0, 1.0), 1.15);
     }
 
-    float alpha = billows * shapeMask * clamp(lightSum * 1.45, 0.0, 0.92) * uOpacity;
+    float alpha = billows * shapeMask * clamp(lightSum * 1.55, 0.0, 0.96) * uOpacity;
     if (alpha < 0.002) discard;
 
     // Rich firelit amber desert dust in linear space (low green ratio -> warm amber, zero greenish cast)
@@ -449,7 +449,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   disposables.push(floorLayerGeo);
 
   const floorHeights = [0.06, 0.24, 0.46];
-  const floorOpacities = [0.14, 0.10, 0.07];
+  const floorOpacities = [0.16, 0.12, 0.09];
 
   for (let li = 0; li < floorHeights.length; li++) {
     const mat = new THREE.ShaderMaterial({
@@ -491,7 +491,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       uniforms: {
         uTimeS: { value: 0 },
         uSeed: { value: (seed % 1000) * 0.7319 + 14.9 },
-        uOpacity: { value: 0.13 },
+        uOpacity: { value: 0.165 },
         uLayerPhase: { value: bi * 1.93 + 0.8 },
         uMode: { value: 1.0 },
         uTorchPos: { value: torchPositions },
@@ -512,10 +512,10 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     disposables.push(mat);
   }
 
-  // --- 4. Shaped mid-hall depth haze veils (ONLY in the lit zone; far end z < -88 stays dark!) ---
-  const veilGeo = new THREE.PlaneGeometry(6.8, 3.1, 1, 1);
+  // --- 4. Shaped mid-hall low depth haze veils (ONLY in the lit zone; far end z < -88 stays dark!) ---
+  const veilGeo = new THREE.PlaneGeometry(7.0, 2.7, 1, 1);
   disposables.push(veilGeo);
-  const veilZs = [-80.5, -84.5];
+  const veilZs = [-79.0, -83.0, -87.0];
   for (let vi = 0; vi < veilZs.length; vi++) {
     const mat = new THREE.ShaderMaterial({
       vertexShader: ROLLING_DUST_VERT,
@@ -523,7 +523,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       uniforms: {
         uTimeS: { value: 0 },
         uSeed: { value: (seed % 1000) * 0.7319 + 19.7 },
-        uOpacity: { value: 0.145 },
+        uOpacity: { value: 0.16 },
         uLayerPhase: { value: vi * 3.11 + 1.4 },
         uMode: { value: 2.0 },
         uTorchPos: { value: torchPositions },
@@ -536,7 +536,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     });
     const veil = new THREE.Mesh(veilGeo, mat);
     veil.name = `gallery_shaped_haze_veil_${vi}`;
-    veil.position.set(0, -1.05, veilZs[vi]);
+    veil.position.set(0, -1.75, veilZs[vi]);
     veil.renderOrder = 6;
     veil.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT };
     group.add(veil);
