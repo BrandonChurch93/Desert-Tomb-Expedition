@@ -107,8 +107,14 @@ CHIN_WIDE = _envf("KING3_CHIN_WIDE", 0.35)                # was 0.95: the sheet'
 # 0.0126 at 0.80 R, 0.0111 at 0.90 R, 0.0094 at 0.95 R, 0.0061 at 0.98 R (R = the tips' radius, 0.1528 H).
 RAY_ROOT_SHARE = 0.94                  # the root's share of the pitch on the plate's rim: the sheet's rays meet at 0.50-0.55 R
 RAY_MID_F, RAY_MID_HW = 0.58, 0.0067   # the station at 0.80 R: place along the free length, half width in H
-RAY_FAR_F, RAY_FAR_HW = 0.916, 0.0047  # the station at 0.96 R
+RAY_FAR_F, RAY_FAR_HW = 0.916, 0.0060  # the station at 0.96 R
 PLATE_RING2 = 0.90
+# the hands (the lead's mail of Dec 3, 2026, 10:18 MST): the sheet's fingers are thick and lie one on the other (the creases
+# between them stand 0.018 H apart, fingers_check.json); MPFB's are slender. Each finger bone is scaled across its length.
+FINGER_THICK = _envf("KING3_FINGER_THICK", 1.45)
+THUMB_THICK = _envf("KING3_THUMB_THICK", 1.30)
+FINGER_BONES = lambda s: [f"{f}_0{i}_{s}" for f in ("index", "middle", "ring", "pinky", "thumb") for i in (1, 2, 3)]
+MACE_RIBS = 8                          # the sheet's mace head: a ball with ribs from pole to pole, a collar under it
 PLATE_FLAT_TO = 0.975                  # the plate behind the head is flat to this share of its radius (was 0.93: it read fluted)
 DOME_POWER = 2.5       # the cap's outline: 2 is an ellipse, more is fuller at the temples
 CLAV_DROP_DEG = 6.0
@@ -240,7 +246,7 @@ def pose_and_fit(body, adj, par=None, iters=7):
     """Pose the arms, then fit the bone scales so the measured widths and heights meet the sheet's."""
     rig = body.rig
     for b in rig.data.bones:
-        if b.name.startswith(("upperarm", "lowerarm", "hand_", "head", "neck")):
+        if b.name.startswith(("upperarm", "lowerarm", "hand_", "head", "neck", "index_", "middle_", "ring_", "pinky_", "thumb_")):
             b.inherit_scale = "NONE"
     for pb in rig.pose.bones:
         pb.rotation_mode = "QUATERNION"
@@ -264,6 +270,9 @@ def pose_and_fit(body, adj, par=None, iters=7):
             rig.pose.bones[f"upperarm_{s}"].scale = (par["s_u"], par["L_u"], par["s_u"])
             rig.pose.bones[f"lowerarm_{s}"].scale = (par["s_f"], 1.0, par["s_f"])
             rig.pose.bones[f"hand_{s}"].scale = (par["s_h"],) * 3
+            for nm in FINGER_BONES(s):         # the hand's size, and thicker across the finger (y runs along the bone)
+                ft = THUMB_THICK if nm.startswith("thumb") else FINGER_THICK
+                rig.pose.bones[nm].scale = (par["s_h"] * ft, par["s_h"], par["s_h"] * ft)
         rig.pose.bones["neck_01"].scale = (par["s_neck"], par["neck_len"], par["s_neck"])
         rig.pose.bones["head"].scale = (par["s_head"], par["s_head"] * HEAD_TALL, par["s_head"] * 0.84)
         bpy.context.view_layer.update()
@@ -390,6 +399,32 @@ def grip(body, side, shaft_dir):
     return c / len(pts)
 
 
+def _append_ribbed_ball(bm, c, r, axis, ribs=8, rib_h=0.075, rib_half=0.17, u_segs=48, v_segs=14, squash=0.96):
+    """A ball round `axis` with `ribs` ridges from pole to pole (they fade at the poles). One closed shape, normals outward."""
+    ax = axis.normalized()
+    e1 = ax.orthogonal().normalized()
+    e2 = ax.cross(e1)
+    rows = []
+    for j in range(1, v_segs):
+        ph = math.pi * j / v_segs
+        row = []
+        for i in range(u_segs):
+            th = 2.0 * math.pi * i / u_segs
+            q = (th * ribs / (2.0 * math.pi)) % 1.0
+            dd = min(q, 1.0 - q) * 2.0 * math.pi / ribs
+            t = max(0.0, 1.0 - dd / rib_half)
+            rr = r * (1.0 + rib_h * t * t * (3.0 - 2.0 * t) * math.sqrt(math.sin(ph)))
+            row.append(bm.verts.new(c + ax * (rr * squash * math.cos(ph)) + (e1 * math.cos(th) + e2 * math.sin(th)) * (rr * math.sin(ph))))
+        rows.append(row)
+    top, bot = bm.verts.new(c + ax * r * squash), bm.verts.new(c - ax * r * squash)
+    for i in range(u_segs):
+        i2 = (i + 1) % u_segs
+        bm.faces.new((top, rows[0][i], rows[0][i2]))
+        bm.faces.new((bot, rows[-1][i2], rows[-1][i]))
+        for j in range(len(rows) - 1):
+            bm.faces.new((rows[j][i], rows[j + 1][i], rows[j + 1][i2], rows[j][i2]))
+
+
 def set_part(bm, faces, part):
     lay = bm.faces.layers.int.get("part") or bm.faces.layers.int.new("part")
     for f in faces:
@@ -453,6 +488,19 @@ def build():
         if ps < 2:
             adj["s_h"] *= T["fist_h"] / (0.5 * (hs[0] + hs[1]))
     print("[king3] adj", adj)
+    # the fingers' thickness, measured on the closed hands: twice the 90th percentile of the distance of the middle
+    # finger's second segment's vertices from its bone
+    finger_thick = {}
+    co_f = body.arrays()
+    for s, nm in (("l", "viewer_right"), ("r", "viewer_left")):
+        a, b = body.bone_pt(f"middle_02_{s}"), body.bone_pt(f"middle_02_{s}", "tail")
+        ax = (b - a).normalized()
+        m = body.mask([f"middle_02_{s}"])
+        rel = co_f[m] - np.array(a)
+        along = rel @ np.array(ax)
+        dist = np.linalg.norm(rel - along[:, None] * np.array(ax)[None, :], axis=1)
+        finger_thick[nm] = round(float(2.0 * np.percentile(dist, 90) * k / H), 4) if m.any() else None
+    print("[king3] finger thickness (H)", finger_thick)
 
     # ---- what the hands hold: lines through the grips, from the sheet's ends
     # spear (king's left hand): from the butt in front of the toes to the tip beside the head
@@ -1063,11 +1111,12 @@ def build():
     d = (ball_c - end).normalized()
     rs = 0.5 * T["mace_shaft_d"] * H
     _append_cylinder(bm, end, ball_c - d * ball_r * 0.8, rs * 1.05, rs * 0.95, segs=14)
-    _append_ellipsoid(bm, ball_c, (ball_r, ball_r, ball_r), u_segs=24, v_segs=16)
-    _append_cylinder(bm, ball_c - d * ball_r * 1.12, ball_c - d * ball_r * 0.86, rs * 1.7, rs * 1.9, segs=14)   # socket ring under the ball
+    _append_ribbed_ball(bm, ball_c, ball_r / 1.07, d, ribs=MACE_RIBS)                                                   # the sheet's head: ribbed from pole to pole
+    _append_cylinder(bm, ball_c - d * ball_r * 1.34, ball_c - d * ball_r * 1.22, rs * 1.95, rs * 1.95, segs=16)   # the collar's ring
+    _append_cylinder(bm, ball_c - d * ball_r * 1.22, ball_c - d * ball_r * 0.88, rs * 1.45, rs * 2.35, segs=16)   # the collar's cup under the ball
     knob_h = (T["mace_knob_top"] - T["mace_ball_top"]) * H
     _append_ellipsoid(bm, ball_c + d * (ball_r + 0.35 * knob_h), (rs * 1.25, rs * 1.25, knob_h * 0.75), u_segs=12, v_segs=8)
-    _append_ellipsoid(bm, end + d * rs * 0.9, (rs * 1.7, rs * 1.7, rs * 1.9), u_segs=12, v_segs=8)   # pommel
+    _append_ellipsoid(bm, end + d * rs * 2.6, (rs * 1.65, rs * 1.65, rs * 3.0), u_segs=12, v_segs=8)   # pommel: the sheet's is a long bulb
     set_part(bm, new_faces_since(bm, n0), MACE)
     mace_info = {"ball_c": ball_c.copy(), "end": end.copy(), "dir": d.copy()}
 
@@ -1118,7 +1167,8 @@ def build():
     ob = make_object_from_bmesh("king3_form", bm, col, smooth=True, recalc_normals=False)
     info = {"par": par, "k": k, "gl": list(gl), "gr": list(gr), "eye_z": eye_z / H, "head_c_y": head_c.y,
             "lm": {a_: list(b_) for a_, b_ in lm.items()}, "mace": {a_: list(b_) for a_, b_ in mace_info.items()},
-            "spear": {a_: list(b_) for a_, b_ in spear_info.items()}, "neck_c_y": neck_c.y, "robe_cy": cy, "NT": NT}
+            "spear": {a_: list(b_) for a_, b_ in spear_info.items()}, "neck_c_y": neck_c.y, "robe_cy": cy, "NT": NT,
+            "finger_thick": finger_thick}
     ob["king3_info"] = json.dumps(info)
     return ob, info
 
@@ -1214,6 +1264,7 @@ def measure(ob, info):
         B[f"fist_bottom_y({nm})"] = r4(Z[m].min())
         B[f"fist_w({nm})"] = r4(np.ptp(X[m]))
         B[f"fist_centre_x_off({nm})"] = r4(0.5 * (X[m].max() + X[m].min()))
+        B[f"finger_thick({nm}, middle finger's second segment)"] = info["finger_thick"][nm]
     mc = pm[MACE]
     bc = np.array(info["mace"]["ball_c"]) / H
     B["mace_head_w"] = r4(np.ptp(X[mc & (np.abs(Z - bc[2]) < 0.01)]))

@@ -258,6 +258,11 @@ def worley(Pm, cell, seed=0):
     return best, val
 
 
+def srgb_to_lin(x):
+    x = np.clip(np.asarray(x, dtype=np.float64), 0.0, 1.0)
+    return np.where(x <= 0.04045, x / 12.92, np.power((x + 0.055) / 1.055, 2.4))
+
+
 def lin_to_srgb(x):
     x = np.clip(x, 0.0, 1.0)
     return np.where(x <= 0.0031308, 12.92 * x, 1.055 * np.power(x, 1 / 2.4) - 0.055)
@@ -397,6 +402,25 @@ for _ in range(4):
 LATTICE_GOLD_TONE = 0.40      # linear; 0.66 in sRGB
 k_cord = np.where(is_robe, np.clip(gold_on_robe, 0.0, 1.0), 0.0) * (1.0 - LATTICE_GOLD_TONE)
 alb = alb * (1.0 - k_cord[..., None])
+# the robe's colours are brought to the sheet's (the lead's mail of Dec 3, 2026, 10:18 MST, point 5): the median sRGB of the
+# field, of the red stones and of the cords' lit face, MEASURED on the sheet by measure_robe_colours.py over three patches of
+# the robe that nothing crosses. Each class of texels is scaled, channel by channel, until its median is the sheet's.
+# Field and red: the median over all three patches. Cords: their lit face on the chest patch, where the sheet's cords stand in
+# full light (a metal shows its own colour only where light reaches it; lower on the sheet the cords' face is 121, 89, 58).
+_env3 = lambda name, dflt: tuple(int(v) for v in os.environ[name].split(",")) if os.environ.get(name) else dflt
+ROBE_SHEET_SRGB = {"field": _env3("KING3_ROBE_FIELD", (55, 110, 110)), "red": _env3("KING3_ROBE_RED", (122, 39, 37)), "line": _env3("KING3_ROBE_LINE", (216, 172, 132))}
+_cls = {"field": stone, "red": stud, "line": gold_on_robe}
+robe_albedo = {"before": {}, "sheet": {k: list(v) for k, v in ROBE_SHEET_SRGB.items()}}
+for _k, _w in _cls.items():
+    _m = covered & is_robe & (_w > 0.95)
+    _med = np.median(alb[_m], axis=0)
+    robe_albedo["before"][_k] = [int(round(float(v) * 255)) for v in lin_to_srgb(_med)]
+    _gain = srgb_to_lin(np.array(ROBE_SHEET_SRGB[_k]) / 255.0) / np.maximum(_med, 1e-6)
+    alb = np.where(is_robe[..., None], alb * (1.0 + np.clip(_w, 0.0, 1.0)[..., None] * (_gain[None, None, :] - 1.0)), alb)
+for _k, _w in _cls.items():
+    _m = covered & is_robe & (_w > 0.95)
+    robe_albedo[_k] = [int(round(float(v) * 255)) for v in lin_to_srgb(np.median(alb[_m], axis=0))]
+json.dump(robe_albedo, open(os.path.join(HERE, "robe_albedo.json"), "w"), indent=1)
 ao_out = np.clip(0.35 + 0.65 * AO, 0.0, 1.0)
 
 # ----------------------------------------------------------------------------- tangent-space normal from the heights

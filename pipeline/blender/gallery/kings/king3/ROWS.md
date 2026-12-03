@@ -97,10 +97,13 @@ $BL -b out/work/king3/king3_form.blend --python pipeline/blender/gallery/kings/k
 python3 pipeline/blender/gallery/kings/king3/measure_rays.py out/work/king3/king3_maps_front.png          # the rays' count, free length and taper -> rays_check.json
 python3 pipeline/blender/gallery/kings/king3/measure_rays_clay.py out/work/king3/king3_clay_front.png     # the rays' outline on the clay still (a ray's width from the clay's share of each arc) -> rays_clay_check.json
 python3 pipeline/blender/gallery/kings/king3/measure_still_arm.py out/work/king3/king3_maps_front.png   # the upper arm's gold run on a maps still, taken as on the sheet
+python3 pipeline/blender/gallery/kings/king3/measure_fingers.py out/work/king3/king3_clay_front.png       # the fingers' thickness (the creases' spacing in each fist) on the sheet and on the clay still -> fingers_check.json
+python3 pipeline/blender/gallery/kings/king3/measure_robe_colours.py                                      # the robe's field, red and lines: median sRGB on the sheet and in the albedo (robe_albedo.json, written by finish_king3.py) -> robe_colours.json
+$BL -b out/work/king3/king3_maps.blend --python pipeline/blender/gallery/kings/king3/measure_footing.py   # after the bake: the plane of both soles and the spear's butt, model and world -> footing.json and "footing" in manifest.json
 npx vitest run src/world/gallery/kings/king3.test.ts
 ```
 
 ## Lines outside King 3's folders (each marked with a comment that names King 3)
 
-- `src/world/gallery/index.ts`: the import, the load after the first bay, the hiding of the staging king at left 3, the lit flags passed on, the dispose.
+- `src/world/gallery/index.ts`: none since the merge of `main` at `fa1d941`: the landing's shared `kings/loader.ts` loads and lights King 3 from his asset files; `king3.ts` is kept, with its test, and is not wired.
 - `src/core/engine.ts`: the views `gallery.king3.close` and `gallery.king3.feet` (from the aisle at foot height: `npm run still -- --view gallery.king3.feet --tier film --size 2720x1530 --name king3_world_feet`).
