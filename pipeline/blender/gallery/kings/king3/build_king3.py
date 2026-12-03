@@ -103,7 +103,7 @@ EYE_OPEN = _envf("KING3_EYE_OPEN", 0.15)
 EYE_BEHIND_LIDS = _envf("KING3_EYE_BEHIND_LIDS", 0.0034)    # in H: how far the ball's front lies behind the lids' foremost edge
 EYE_STATS = {}
 LID_UP = _envf("KING3_LID_UP", 0.12)                         # in ball radii: the upper lid's roll, brought forward over the opening's edge
-LID_CLOSE = _envf("KING3_LID_CLOSE", 0.55)                   # in ball radii: the opening's height at its middle once the upper lid is drawn down (round 15: the sheet's half-closed lids; it stood at 0.875). 0 = off
+LID_CLOSE = _envf("KING3_LID_CLOSE", 0.62)                   # in ball radii: the opening's height at its middle once the upper lid is drawn down (round 15: the sheet's half-closed lids; it stood at 0.875). 0 = off
 LID_LO = _envf("KING3_LID_LO", 0.08)                         # the lower lid's roll
 EYEFOLD_DOWN = _envf("KING3_EYEFOLD_DOWN", 0.9)             # the fold of the upper lid hangs lower over the eye (the sheet's heavy lids)
 EYEFOLD_CONVEX = _envf("KING3_EYEFOLD_CONVEX", 0.7)         # ... and is fuller

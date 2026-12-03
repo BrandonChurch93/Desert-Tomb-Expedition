@@ -425,6 +425,7 @@ def _load_png(name):
     return np.flipud(a.reshape(h_, w_, 4))[..., :3].astype(np.float64)
 
 
+USE_GEN_CORDS = False
 if USE_GEN:
     _ia, _ib = np.floor(a_), np.floor(b_)
     _ga = _ia + 0.5 + np.clip((a_ - _ia - 0.5) * GEN_FIELD_SCALE, -0.40, 0.40)
@@ -434,6 +435,27 @@ if USE_GEN:
     gen_field = srgb_to_lin(_load_png("king3_lattice_robe_field_512.png")).astype(np.float32)[_gy, _gx]
     gen_stone_rel = (_load_png("king3_lattice_robe_relief_512.png")[:, :, 0] - 0.5).astype(np.float32)[_gy, _gx]
     del _ia, _ib, _ga, _gb, _gx, _gy
+    # Round 15 (the lead's mail of 12:34 MST, point 4: "the cords ... are by script still"): the cords' twist and the furrows
+    # between them are taken from the generated sheet of take 3 (three twisted cords to a band, a stud in a collar at each
+    # crossing; MEASURED by code: 32 studs on the 256 px lattice, 9.4 and 13.8 px off, on the odd places; teal run on a
+    # diamond's diagonal 0.732, T-D 0.69). The band's place, its width, the studs and the settings stay the script's, measured
+    # on T-D; the picture's band (half width GEN_BAND_HALF of the pitch) is drawn out across the cord to the script's band.
+    # R of the map: the picture's luminance over its bands' median (0.5 = the median); G: 0.5 + luminance less its blur.
+    USE_GEN_CORDS = os.environ.get("KING3_GEN_CORDS", "1") != "0" and os.path.exists(os.path.join(GEN_DIR, "king3_lattice_robe_bands_1024.png"))
+    if USE_GEN_CORDS:
+        GEN_BAND_HALF, GEN_CORD_DEPTH = 0.134, float(os.environ.get("KING3_GEN_CORD_DEPTH", "0.006"))
+        _s = LINE_HALF / GEN_BAND_HALF
+        _ra, _rb = np.rint(a_), np.rint(b_)
+        _as = np.where(da < db, _ra + (a_ - _ra) / _s, a_)          # da < db: the cord runs along b, a lies across it
+        _bs = np.where(da < db, b_, _rb + (b_ - _rb) / _s)
+        _cx = np.floor(128.0 * (_as + _bs) + 128.0 + 4.7).astype(np.int64) % 1024
+        _cy = np.floor(-128.0 * (_as - _bs) + 6.9).astype(np.int64) % 1024
+        _bands = _load_png("king3_lattice_robe_bands_1024.png").astype(np.float32)
+        gen_cord_shade = np.clip(_bands[:, :, 0][_cy, _cx] * 2.0, 0.45, 1.30) ** 2.2      # linear; 1.0 = the bands' median
+        gen_cord_rel = _bands[:, :, 1][_cy, _cx] - 0.5
+        del _ra, _rb, _as, _bs, _cx, _cy, _bands
+        print("[king3] generated cords in use: shade %.3f to %.3f (median %.3f over the bands), relief sd %.4f" % (
+            float(gen_cord_shade[line > 0.9].min()), float(gen_cord_shade[line > 0.9].max()), float(np.median(gen_cord_shade[line > 0.9])), float(gen_cord_rel[line > 0.9].std())))
     _tile = (_load_png("king3_gold_wear_relief_512.png")[:, :, :2] - 0.5).astype(np.float32)
 
     def _samp(A, B):
@@ -455,6 +477,17 @@ ham_d, ham_v = worley(P, 0.026, seed=5)                 # fine hammer marks: sha
 hammer = (sstep(0.0, 0.80, ham_d) - 0.5) * HAMMER_DEPTH * (0.45 + 0.55 * ham_v)
 if USE_GEN:
     hammer = gen_gold[..., 0] * GEN_GOLD_DEPTH + gen_gold[..., 1] * 0.5 * GEN_GOLD_DEPTH      # the generated sheet's facets and scratches
+    # Round 15 (the lead, seen beside the sheet: "his arms and shoulders read smooth and swollen beside the sheet's worn,
+    # hammered gold"): from the neck down the generated facets stand BODY_HAMMER times as deep, and a coarser set of
+    # facets, 9 cm apart, breaks the round arms and shoulders into beaten planes. The face and the crown stay as they were.
+    BODY_HAMMER = float(os.environ.get("KING3_BODY_HAMMER", "1.8"))
+    BODY_FACET = float(os.environ.get("KING3_BODY_FACET", "0.0020"))
+    if BODY_HAMMER != 1.0 or BODY_FACET > 0.0:
+        body_m = 1.0 - sstep(0.725 * H, 0.745 * H, Z)
+        bf_d, bf_v = worley(P, 0.09, seed=33)
+        hammer = hammer * (1.0 + (BODY_HAMMER - 1.0) * body_m) + body_m * (sstep(0.0, 0.80, bf_d) - 0.5) * BODY_FACET * (0.45 + 0.55 * bf_v)
+        print("[king3] body hammer: x%.2f, coarse facets %.4f m, share of texels %.3f" % (BODY_HAMMER, BODY_FACET, float(body_m.mean())))
+        del bf_d, bf_v, body_m
 dent_d, dent_v = worley(P, 0.16, seed=71)               # small dents: few, a centimetre or two across
 dent = (1.0 - sstep(0.05, 0.16, dent_d)) * sstep(0.55, 0.80, dent_v)
 sc_n = vnoise(P * np.array([1.0, 1.0, 0.045])[None, None, :], 300.0, seed=73)   # scratches: fine, long, running mostly up and down
@@ -466,7 +499,7 @@ h = np.zeros((RES, RES))
 gold_w = np.where(is_robe, gold_on_robe, 1.0)
 h += gold_w * (hammer + fine)
 dome = np.sqrt(np.clip(1.0 - (r_stud / 0.140) ** 2, 0.0, 1.0))
-robe_h = line * 0.0022 - groove * line * 0.0016 + bezel * 0.0026 + stud * (0.0018 + 0.0030 * dome)
+robe_h = line * 0.0022 + ((line * gen_cord_rel * GEN_CORD_DEPTH) if USE_GEN_CORDS else (-groove * line * 0.0016)) + bezel * 0.0026 + stud * (0.0018 + 0.0030 * dome)
 robe_h += stone * ((gen_stone_rel * GEN_STONE_DEPTH) if USE_GEN else (fbm(P, 60.0, 3, seed=21) - 0.5) * 0.0005)
 h += np.where(is_robe, robe_h, 0.0)
 
@@ -558,7 +591,7 @@ if USE_GEN:
     teal_col = gen_field                                  # the stone as generated; its median is set to the sheet's below
     vein = np.clip(-gen_stone_rel * 4.0, 0.0, 1.0)        # its cracks and pits, for the roughness
 red_col = RED[None, None, :] * (0.75 + 0.6 * dome[..., None])
-robe_col = teal_col * stone[..., None] + gold_col * gold_on_robe[..., None] * (1.0 - 0.72 * (groove * line)[..., None]) + red_col * stud[..., None]
+robe_col = teal_col * stone[..., None] + gold_col * gold_on_robe[..., None] * ((1.0 + line * (gen_cord_shade - 1.0)) if USE_GEN_CORDS else (1.0 - 0.72 * (groove * line)))[..., None] + red_col * stud[..., None]
 alb = np.where(is_robe[..., None], robe_col, gold_col)
 metal = np.where(is_robe, gold_on_robe, 1.0) * GOLD_METAL
 _gen_r = (-0.25 * gen_gold[..., 0] - 0.30 * gen_gold[..., 1]) if USE_GEN else 0.05 * (ham_v - 0.5)      # duller facets and scratches roughen

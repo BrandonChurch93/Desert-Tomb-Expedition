@@ -54,5 +54,19 @@ broad, fine = rs(broad), rs(fine)
 out["gold_relief_range"] = {"broad": [round(float(np.percentile(broad, q)), 4) for q in (1, 50, 99)],
                             "fine": [round(float(np.percentile(fine, q)), 4) for q in (1, 50, 99)]}
 save(np.stack([0.5 + broad, 0.5 + 2.0 * fine, np.full_like(broad, 0.5)], axis=2), "king3_gold_wear_relief_512.png", "RGB")
+# round 15: the robe's sheet of take 3 (bands of three twisted cords): the cords' shade and relief
+src = os.path.join(G, "king3_lattice_robe_gen_t3.png")
+if os.path.exists(src):
+    im = Image.open(src).convert("RGB")
+    out["king3_lattice_robe_gen_t3.png"] = {"bytes": os.path.getsize(src), "sha256": sha(src), "size": list(im.size)}
+    a3 = np.asarray(im, np.float64)
+    lum = (a3 / 255.0) @ LUM
+    band = (a3[..., 0] > 1.5 * a3[..., 2]) & (a3[..., 0] > 90) & ~((a3[..., 0] > 1.8 * a3[..., 1]) & (a3[..., 0] > 70))
+    med = float(np.median(lum[band]))
+    out["bands_median_luminance"] = round(med, 4); out["bands_share_of_picture"] = round(float(band.mean()), 4)
+    rel = lum - gaussian_filter(lum, 10.0, mode="wrap")
+    rs2 = lambda a: np.asarray(Image.fromarray(a.astype(np.float32), "F").resize((1024, 1024), Image.LANCZOS), np.float64)
+    save(np.stack([np.clip(0.5 * rs2(lum) / med, 0.0, 1.0), 0.5 + rs2(rel), np.full((1024, 1024), 0.5)], axis=2), "king3_lattice_robe_bands_1024.png", "RGB")
+    out["bands_relief_range"] = [round(float(np.percentile(rel[band], q)), 4) for q in (1, 50, 99)]
 json.dump(out, open(os.path.join(G, "gen_maps.json"), "w"), indent=1)
 print(json.dumps(out, indent=1))
