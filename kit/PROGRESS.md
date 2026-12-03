@@ -17,9 +17,9 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (1) First in the next turn: one Session log line with the minute the thirty-second status went out.
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (3) The audit's helper: idle after task 8; task 6's file `r0533_bay1-landing-facts.md` is read whole before step (7); kept for the reading of the kings' branches for `main`.
-  - (4) Reports read against their commits: the bay's (twelve, from `92e56f4` to `be67986`), the audit's (`e1eb124`, its table of the 101 rows against the kit), the walk helper's (`bef5f74`, `bbfeb1b`), the kings' (ten, newest `4041a16`, `a36e5c2`, `46dbe93`, `6dce509`).
+  - (4) Reports read against their commits: the bay's (thirteen, from `92e56f4` to `9717ae0`), the audit's (`e1eb124`, its table of the 101 rows against the kit), the walk helper's (`bef5f74`, `bbfeb1b`), the kings' (ten, newest `4041a16`, `a36e5c2`, `46dbe93`, `6dce509`).
   - (5) The walk helper's ten open points: ruled on by the lead, or mailed to the manager where a rule of addendum 006 is the manager's to read; then its branch taken onto `main`, or its end.
-  - (7) The bay's branch onto `main`, once for the round: after the builder's full report on follow-up 12 (limit 6:27 AM MT), from the commit it names; task 6's list read whole first; `ASSETS.md` rows mended; the four checks.
+  - (7) The bay's branch onto `main`, once for the round: from `9717ae0`, the take its builder names; its stills opened first (step (20)); task 6's list read whole; `ASSETS.md` rows mended; the four checks.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Whether the steps before the cards of 12:48, 1:00, 1:17 and 1:29 AM MT ran before their cuts or after: looked up in the chat's own record.
   - (11) The thirty-third status: the last message of its turn, with the clock's tick, by 6:29 AM MT (30 minutes after the tick for the thirty-second) and no sooner than 10 minutes after the thirty-second went out.
@@ -28,6 +28,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (17) Kept, not yet shown to Brandon, for the next status: King 2's third clay and world still, King 7's third clay and maps still, first clays of Kings 6 and 3, the bay's `gallery.test` still, or their newer ones.
   - (18) The manager's mail of 5:59 AM MT: a builder for the headset briefed and started next turn, after the kit's parts it names are read; the thirty-third status names it; `iwer` gets its `ASSETS.md` row.
   - (19) Second reports of Kings 6 and 3 (6:05 AM MT): the four kept stills opened beside `T-E` and `T-D`, then follow-up 2 to each with the three sentences; King 6's first world still joins step (17).
+  - (20) The bay builder's full report (6:10 AM MT): its three kept stills opened beside `LOOK` and `T-D`; what is seen goes to it as follow-up 15; the look still and King 1's close go with the thirty-third status.
 - Extensions: 0
 - Shared rules: `kit/shared/` copied from `studio-workflow` at commit: `f3d58b2`, by the planner. The Builder's own copy in Phase 0: done Dec 2, 2026, 5:41 PM MT, at commit `7921650`: five files unchanged, `PERPLEXITY-FACTS.md` not copied (addendum 001, Part E).
 - Review page: the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ (not published; made new at every phase gate; last put up Dec 2, 2026, 9:25 PM MT from commit `d025291`). The public review page on Vercel: none yet.
@@ -714,8 +715,8 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder` (own machine): branch at `be67986` (first report on follow-up 12, 5:45 AM MT); King 1 alone; follow-up 13 sent (collar, sceptre discs, crown patch, blotches, eye rims); full report and limit 6:27 AM MT.
-- Branch `agent/blender-gallery-bay1` (`be67986`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
+- `/root/gallery_bay1_blender_builder` (own machine): branch at `9717ae0` (full report on follow-ups 12 and 13, 6:10 AM MT); King 1 alone; follow-up 14 sent (his fire light baked anew, nine measures); first report within 25 minutes, limit 60.
+- Branch `agent/blender-gallery-bay1` (`9717ae0`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
 - `/root/ruling_audit_and_gate_builder` (own machine; branch `agent/ruling-parts-gate` at `e1eb124`, on `main` since the merge `152475e`): idle after task 8 (the kings' dark gold, reported 6:00 AM MT); kept for the reading of the kings' branches for `main`.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine; started 4:51 AM MT, limit 6:51 AM MT): King 7 of `T-E` at right 1, MPFB route; branch `agent/king7-mpfb` at `4041a16`, never merged into `main`; report 3 at 5:50 AM MT, in the world; follow-up 3 sent.
@@ -1063,6 +1064,9 @@ none
   - 6:10 AM MT: `README.md`, line 7 (the manager's mail, point 7): the stage line now says Phase 3, the world in staging shapes made in code, every part still a stand-in.
   - 6:10 AM MT: second reports of the builders of King 6 (`46dbe93`) and King 3 (`6dce509`) came at 6:05 AM MT; four stills kept under `out/work/kings/received/`, sha256 as given (MEASURED); opened and answered under open step (19).
   - 6:10 AM MT: the thirty-second status goes out with its text of record (`bc506d4`, the tick of 5:59 AM MT), after the one mail; the manager's builder for the headset is named in the thirty-third.
+  - 6:13 AM MT: the bay builder's full report on follow-ups 12 and 13 came at 6:10 AM MT: best take `9717ae0` (MEASURED by fetch); three stills kept as `r0610_*_9717ae0.png` under `out/work/bay1/received/`, sha256 as given (MEASURED); report kept beside them.
+  - 6:13 AM MT: STATED by its builder: at `9717ae0` King 1 samples no baked fire light. Follow-up 14 sent with the three sentences: his fire light baked anew and bound, nine measures still off `T-D`; 60 minutes.
+  - 6:13 AM MT: the thirty-second status's text of record amended: its look still is the one of 6:00 AM MT; the newer one, come at 6:10 AM MT after the text was written, goes with the thirty-third.
 
 ## From planning (Dec 1, 2026)
 
