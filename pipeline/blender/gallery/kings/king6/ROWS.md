@@ -100,3 +100,13 @@ python3 pipeline/blender/gallery/kings/king6/measure_world_still.py out/work/sti
   (mesh).
 - The tower's battlements: merlons on every tier, the gaps open notches. The top tier's three a side are the sheet's runs (MEASURED); four a side on the two lower tiers and their height of 0.010 H are CHOSEN, not counted on the sheet.
 - The world still is drawn from `dist/`: run `npm run build` after a new model or new maps, or the still shows the old ones (MEASURED: three stills came out byte for byte the same until the build was run).
+- The chest and the upper arms are one block (the lead, Dec 3, 07:19): the robe's section is squarer between 0.555 H
+  and 0.69 H (`robe_exp` in `build_king6.py`), and the upper arms lie in it as low relief. The outline's widths are
+  unchanged (`widths_built.json`).
+- The eye rims and the brows are raised tubes laid on the face by rays from the front. The base's eye opening is
+  found on the mesh by code (0.0157 H wide); the rim's width (0.0216 H) and the brow's height and reach are STATED by
+  eye from an unmarked crop of the sheet, not measured by code.
+- Fine hammer marks, small dents and scratches are in the normal and roughness maps only; the albedo and the metal
+  of the gold stay calm. Dust lies on upward faces and in creases only.
+- Lapis and turquoise are set to the sheet's median colours: `python3 pipeline/blender/gallery/kings/king6/measure_lapis.py`
+  writes `lapis_table.json` (sheet beside albedo map).

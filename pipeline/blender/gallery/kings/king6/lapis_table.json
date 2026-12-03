@@ -29,7 +29,7 @@
  },
  "albedo_map": {
   "lapis": {
-   "pixels": 11062,
+   "pixels": 11151,
    "median_srgb": [
     33,
     41,
@@ -42,15 +42,15 @@
    ]
   },
   "turquoise": {
-   "pixels": 20067,
+   "pixels": 19751,
    "median_srgb": [
     85,
     151,
     155
    ],
    "mean_srgb": [
-    82.4,
-    143.4,
+    82.3,
+    143.5,
     147.6
    ]
   }

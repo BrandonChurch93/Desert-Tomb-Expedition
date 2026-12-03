@@ -648,7 +648,7 @@ def build():
           f"brow {L['brow'].z / H:.3f} skull top {L['top'].z / H:.3f} half width with ears {hx / H:.4f} face {face_half / H:.4f}")
 
     # ---- the robe: one closed shell from the neck to the hem, then the foot block ------------------------------
-    NSEG = 56
+    NSEG = 48
     zs = [0.736, 0.730, 0.722, 0.7136, 0.705, 0.697, 0.6887, 0.676, 0.6638, 0.645, 0.6265, 0.600, 0.5767, 0.558,
           0.5393, 0.527, 0.515, 0.502, 0.4895, 0.477, 0.4521, 0.425, 0.400, 0.365, 0.3276, 0.290, 0.2654, 0.228,
           0.2031, 0.1658, 0.1284, 0.108, 0.094]
@@ -701,7 +701,7 @@ def build():
             return arads[max(0, min(NPT - 1, int(round(t * (NPT - 1)))))]
 
         n0 = len(bm.verts)
-        tube(bm, apts, rad, segs=16)
+        tube(bm, apts, rad, segs=14)
         bm.verts.ensure_lookup_table()
         for v in bm.verts[n0:]:
             part_of[v] = "upperarm"
@@ -949,7 +949,7 @@ def build():
         for i in range(NBW):
             u = i / (NBW - 1)                              # 0 at the nose, 1 at the temple: one long arch
             bx = sgn * (0.0065 + 0.0345 * u) * H
-            bz = ocz + (0.0080 + 0.0085 * u - 0.0130 * u * u) * H
+            bz = ocz + (0.0055 + 0.0238 * u - 0.0283 * u * u) * H   # low at the nose, highest over the eye, down to the temple
             q = on_face(bx, bz, 0.0005 * H)
             if q is not None:
                 brow.append(q)
@@ -1028,12 +1028,12 @@ def build():
             x = cxk + ex * ct - ez * st
             z = czk + ex * st + ez * ct
             pts.append((x, front_y(x, z) - rr * (1.0 + 1.1 * (NLOOP - 1 - k)), z))   # the outer loop lies in front
-        tube(bm, pts + [pts[0]], rr, segs=8, cap=False)
+        tube(bm, pts + [pts[0]], rr, segs=6, cap=False)
     # the free end, hanging from under the fist
     tx = p0x                                                      # it leaves the fist where the loops meet
     tail = [(tx - 0.01, gy - 0.006, gz - 0.02), (tx - 0.018, gy - 0.012, gz - 0.12), (tx - 0.03, gy + 0.004, gz - 0.24),
             (tx - 0.035, gy + 0.03, SHEET["rope_tail"] * H + 0.06), (tx - 0.03, gy + 0.05, SHEET["rope_tail"] * H)]
-    tube(bm, tail, rr, segs=8)
+    tube(bm, tail, rr, segs=6)
     bm.verts.ensure_lookup_table()
     for v in bm.verts[n0:]:
         part_of[v] = "rope"

@@ -275,12 +275,12 @@ def main():
         pp = (x * nn[0] + fr * nn[1] + z * nn[2]) / sp
         qq = x * mm[0] + fr * mm[1] + z * mm[2]
         li = np.rint(pp)
-        seg = np.floor(qq / rs.uniform(0.10, 0.22) + hash01(li + 17.0 * fam) * 7.0)
-        on = hash01(li * 1.37 + seg * 9.73 + fam * 3.1) > 0.80
-        scr = np.maximum(scr, np.where(on & (np.abs(pp - li) * sp < 0.0009), 1.0, 0.0))
+        seg = np.floor(qq / rs.uniform(0.05, 0.11) + hash01(li + 17.0 * fam) * 7.0)     # short: 5 to 11 cm
+        on = hash01(li * 1.37 + seg * 9.73 + fam * 3.1) > 0.86
+        scr = np.maximum(scr, np.where(on & (np.abs(pp - li) * sp < 0.0007), 1.0, 0.0))
     scr = scr.astype(np.float32)
-    height = (0.00045 * marks - 0.0016 * dents - 0.0005 * scr).astype(np.float32)
-    rough = (rough - 0.030 * marks + 0.050 * dents + 0.100 * scr).astype(np.float32)
+    height = (0.00045 * marks - 0.0016 * dents - 0.00028 * scr).astype(np.float32)
+    rough = (rough - 0.030 * marks + 0.050 * dents + 0.060 * scr).astype(np.float32)
     skin = (part == PID["head"]) | (part == PID["fist"])
     height[skin] *= 0.35                                               # the face and the fists are polished smoother
 
