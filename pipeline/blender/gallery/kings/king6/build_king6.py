@@ -80,8 +80,8 @@ SHEET = {
     "foot_block_w": 0.1681,
     "foot_block_bottom_w": 0.1770,  # read
     "staff_w": 0.0100,
-    "fist_w": 0.0600,             # read: 0.055 and 0.068
-    "forearm_w": 0.0430,          # read
+    "fist_w": 0.0600,             # read again on a crop at the build's own scale: the fists stand 0.058 to 0.062 high
+    "forearm_w": 0.0520,          # read again at the same scale: 0.047 at the cuff, 0.058 toward the elbow
     "rope_w": 0.0115,             # read again: the twisted rope with its strands, about a fifth of the fist
     "coil_w": 0.0860,             # read
     "coil_h": 0.1170,             # read
@@ -101,7 +101,7 @@ ROBE_HALF = [
     (0.094, 0.0825),
 ]
 # The beard's half width by height (second measuring pass: 0.77, 0.74, 0.73, 0.72, 0.71 on the sheet's right side).
-BEARD_HALF = [(0.790, 0.050), (0.770, 0.049), (0.755, 0.048), (0.740, 0.046), (0.730, 0.040), (0.720, 0.034), (0.712, 0.030), (0.706, 0.0265)]
+BEARD_HALF = [(0.790, 0.050), (0.770, 0.049), (0.755, 0.048), (0.740, 0.0455), (0.730, 0.037), (0.720, 0.032), (0.712, 0.028), (0.706, 0.024)]
 # Depths are not on the sheet (one view). CHOSEN: (height, front, back) in fractions of H from the body's axis.
 ROBE_DEPTH = [
     (0.736, 0.040, 0.045), (0.713, 0.058, 0.060), (0.690, 0.066, 0.064), (0.650, 0.071, 0.064), (0.600, 0.073, 0.063),
@@ -509,10 +509,11 @@ def build():
             fgr = [q for q, i in ((to_local(posed[i]), i) for i in body_ids if (dom[i] or "").endswith("_" + side) and (dom[i] or "").startswith(FING[:4]))]
             x0, x1 = min(q.x for q in fgr), max(q.x for q in fgr)
             z0, z1 = min(q.z for q in fgr), max(q.z for q in fgr)
+            hz0, hz1 = min(q.z for q in fp), max(q.z for q in fp)   # the whole fist as the front view shows it
             # the fist's place: the middle of the closed fingers with the palm's knuckle end
             cxm, czm = 0.5 * (x0 + x1), 0.5 * (z0 + z1)
             tight[side] = {"x": cxm / H, "z": czm / H, "w": (x1 - x0) / H, "h": (z1 - z0) / H}
-            fw_all.append(z1 - z0)
+            fw_all.append(hz1 - hz0)
             # the forearm's width seen from the front, at its middle
             a, b = lm[f"lowerarm_{side}"]
             ax2 = Vector((b.x - a.x, b.z - a.z))
@@ -536,7 +537,7 @@ def build():
               f"thick {thick:.3f} hand {hand_scale:.3f}")
         if it < 3:
             thick = max(0.8, min(1.8, thick * SHEET["forearm_w"] / tight["forearm_w"]))
-            hand_scale = max(0.9, min(1.7, hand_scale * SHEET["fist_w"] / tight["fist_h"]))
+            hand_scale = max(0.9, min(1.9, hand_scale * SHEET["fist_w"] / tight["fist_h"]))
     grips = {}
     for side in ("l", "r"):
         pts_i = [bone_pts(rig, f"index_0{i}_{side}")[0] for i in (1, 2, 3)] + [bone_pts(rig, f"index_03_{side}")[1]]
@@ -818,7 +819,7 @@ def build():
     coil_w = SHEET["coil_w"] * H
     z_coil_bot = SHEET["rope_bottom"] * H
     n0 = len(bm.verts)
-    NLOOP = 4
+    NLOOP = 5
     sa, sb = lm["lowerarm_l"]                                     # the arm that lies under the coil
 
     def robe_front_y(x, z):
@@ -840,11 +841,11 @@ def build():
 
     ccx = SHEET["coil_x"] * H
     ccz = z_coil_bot + 0.5 * coil_h
-    offs = ((0.0, 0.0, 1.0), (-0.004, 0.0, 0.87), (0.003, 0.0, 0.74), (-0.002, 0.0, 0.61))
+    offs = ((0.0, 0.0, 1.0), (-0.004, 0.0, 0.925), (0.003, 0.0, 0.85), (-0.002, 0.0, 0.775), (0.002, 0.0, 0.70))
     for k in range(NLOOP):
         dx, dz, s_k = offs[k]
         ra, rb = 0.5 * coil_w * s_k - rr, 0.5 * coil_h * s_k - rr
-        dz = (0.5 * coil_h - rr) - rb - 0.004 * k                 # the loops hang from one place: their tops lie together
+        dz = (0.5 * coil_h - rr) - rb - 0.002 * k                 # the loops hang from one place: their tops lie together
         tilt = math.radians(-16.0 + 3.0 * k)
         pts = []
         NP = 32
@@ -853,7 +854,7 @@ def build():
             ex, ez = ra * math.cos(th), rb * math.sin(th)
             x = ccx + dx + ex * math.cos(tilt) - ez * math.sin(tilt)
             z = ccz + dz + ex * math.sin(tilt) + ez * math.cos(tilt)
-            pts.append((x, front_y(x, z) - rr * (1.0 + 0.9 * k), z))
+            pts.append((x, front_y(x, z) - rr * (1.0 + 0.7 * (k % 2)), z))
         tube(bm, pts + [pts[0]], rr, segs=6, cap=False)
     # the free end, hanging from under the fist
     tail = [(gx - 0.01, gy - 0.006, gz - 0.02), (gx - 0.018, gy - 0.012, gz - 0.12), (gx - 0.03, gy + 0.004, gz - 0.24),

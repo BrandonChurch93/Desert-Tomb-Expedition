@@ -1,0 +1,38 @@
+{
+  "unit": "gallery",
+  "king": "King 6",
+  "areaId": "7",
+  "plinth": "left 2",
+  "textureFormatNote": "PNG; albedo sRGB, normal and orm linear; orm = occlusion, roughness, metal in R, G, B.",
+  "files": [
+    {
+      "path": "public/assets/gallery/kings/king6/king6.glb",
+      "partId": "gallery.gold-kings-eight-designs",
+      "kind": "model",
+      "triangles": 47304,
+      "bytes": 2326732,
+      "sha256": "71b4fcc2f3f1ecd24b5102d796fcddc7afa49c4b1826817d04ff5e7d7ea69734"
+    },
+    {
+      "path": "public/assets/gallery/kings/king6/king6_albedo.png",
+      "partId": "gallery.gold-kings-eight-designs",
+      "kind": "albedo",
+      "bytes": 3233040,
+      "sha256": "d32b63aac7e8a60adfcbd8818cfd24ef1147ef8a4ee4642b0d59c6d88d5ca79c"
+    },
+    {
+      "path": "public/assets/gallery/kings/king6/king6_normal.png",
+      "partId": "gallery.gold-kings-eight-designs",
+      "kind": "normal",
+      "bytes": 3387938,
+      "sha256": "042a61117786514ca3585fbb3a2aed2d4b68c8129074d9f565a79ae3fb2244f6"
+    },
+    {
+      "path": "public/assets/gallery/kings/king6/king6_orm.png",
+      "partId": "gallery.gold-kings-eight-designs",
+      "kind": "orm",
+      "bytes": 5129120,
+      "sha256": "cee48cb86dde0a837b65da06c9a4b6007029a38d7036896cd88cdb4fc94cb5b1"
+    }
+  ]
+}

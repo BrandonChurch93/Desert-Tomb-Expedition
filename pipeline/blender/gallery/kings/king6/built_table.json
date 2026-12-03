@@ -1,5 +1,5 @@
 {
- "triangles": 46920,
+ "triangles": 47304,
  "soles_y": -2.8,
  "crown_top_y": 0.7,
  "height_m": 3.5,
@@ -97,14 +97,14 @@
   {
    "what": "rope_bottom",
    "sheet": 0.518,
-   "built": 0.5195,
-   "diff": 0.0015
+   "built": 0.5196,
+   "diff": 0.0016
   },
   {
    "what": "rope_tail",
    "sheet": 0.479,
-   "built": 0.4775,
-   "diff": -0.0015
+   "built": 0.4772,
+   "diff": -0.0018
   },
   {
    "what": "hem",
@@ -157,14 +157,14 @@
   {
    "what": "beard_w_at_chin",
    "sheet": 0.084,
-   "built": 0.0836,
-   "diff": -0.0004
+   "built": 0.079,
+   "diff": -0.005
   },
   {
    "what": "beard_bottom_w",
    "sheet": 0.053,
-   "built": 0.0599,
-   "diff": 0.0069
+   "built": 0.0557,
+   "diff": 0.0027
   },
   {
    "what": "widest_w",
@@ -212,31 +212,31 @@
    "what": "fist_w",
    "sheet": 0.06,
    "built": 0.06,
-   "diff": -0.0
+   "diff": 0.0
   },
   {
    "what": "forearm_w",
-   "sheet": 0.043,
-   "built": 0.043,
+   "sheet": 0.052,
+   "built": 0.052,
    "diff": -0.0
   },
   {
    "what": "rope_w",
-   "sheet": 0.0095,
-   "built": 0.0095,
+   "sheet": 0.0115,
+   "built": 0.0115,
    "diff": 0.0
   },
   {
    "what": "coil_w",
    "sheet": 0.086,
-   "built": 0.0904,
-   "diff": 0.0044
+   "built": 0.0913,
+   "diff": 0.0053
   },
   {
    "what": "coil_h",
    "sheet": 0.117,
-   "built": 0.1139,
-   "diff": -0.0031
+   "built": 0.1141,
+   "diff": -0.0029
   },
   {
    "what": "fist_staff_x",
@@ -259,8 +259,8 @@
   {
    "what": "coil_x",
    "sheet": 0.07,
-   "built": 0.0679,
-   "diff": -0.0021
+   "built": 0.0674,
+   "diff": -0.0026
   }
  ]
 }
