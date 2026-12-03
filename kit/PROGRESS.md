@@ -14,10 +14,10 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Quality check: not reached
 - Wake-up: set. Every 15 minutes (:10, :25, :40, :55), "Desert Tomb Expedition - build wake-up", id `5dbbe003-4439-49f4-8420-344b8c6a1a21`, active; each accepted run stands `in_progress` and runs of the next 60 to 75 minutes fail (`overlapping_run`); helpers' reports start the turns.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) First in the next turn: one Session log line with the minute the fiftieth status went out; then the look at task 17's stills, the fifth landing (step 3), the tenth helper's brief, the headset's rulings, the disk.
+  - (1) First in the next turn: one Session log line with the minute the fiftieth status went out; then the looks at task 17's and the bay's stills, the fifth landing, the tenth helper's brief, the headset's rulings, the disk.
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (3) The fifth landing is owed: the 39 files of `agent/gallery-landing` at `7e7762a` (task 17: fire `ab79c1e`, Kings 1 `ae2f89d`, 2 `dedd0cb`, 6 `5fa3ee5`, the flame's colour); first the lead's look at its stills; then as `land4.sh` does it.
-  - (4) Reports read against their commits: the bay's (twenty-six, newest `ab79c1e`, `ae2f89d`), the audit's (`7e7762a`, unread), the walk helper's (`bef5f74`, `bbfeb1b`), the kings' (sixty-two, newest `93317c5`, `dedd0cb`, `df849c4`, `d2d699d`), the architecture's (sixteen, newest `0eeed2d`), the headset's (fourteen, newest `ec7da63`).
+  - (4) Reports read against their commits: the bay's (twenty-seven, newest `580faa6`, `356a5db`, unread), the audit's (`7e7762a`, unread), the walk helper's (`bef5f74`, `bbfeb1b`), the kings' (sixty-two, newest `93317c5`, `dedd0cb`, `df849c4`, `d2d699d`), the architecture's (sixteen, newest `0eeed2d`), the headset's (fourteen, newest `ec7da63`).
   - (5) The walk helper's ten open points: ruled on by the lead, or mailed to the manager where a rule of addendum 006 is the manager's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Whether the steps before the cards of 12:48, 1:00, 1:17, 1:29, 6:41 and 9:37 AM MT ran before their cuts or after: looked up in the chat's own record.
@@ -26,11 +26,11 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (16) The gallery's architecture: follow-up 9 to about 1:30 PM MT, from `0eeed2d`: the bake by regions, the capitals' and bases' paint, the floor's fall and drifts, the plinths' stone, King 3's soles, a bake script for every king.
   - (17) Kept, not yet shown to Brandon: the architecture's looks (`9e88367`, `0eeed2d`), the bay's flame close, King 2's face and world (`dedd0cb`), King 6's (`df849c4`), King 3's feet, King 7's feet (`93317c5`), the audit's closes.
   - (18) The headset: report on follow-up 9 kept (`ec7da63`: blades mended; list for `main` unread); follow-up 10 to about 1:40 PM MT: the missing runs; rulings owed: rows 1 and 2 of its lacks, the escape's sand.
-  - (19) Stills kept, unopened: the audit's four of task 17, its closes of Kings 1, 2, 6, 7 (tasks 15, 16), the architecture's test and feet renders, the kings' clays, maps and newest world stills, the specks' closes, older ones.
+  - (19) Stills kept, unopened: the audit's four of task 17, the bay's three of follow-up 24, the audit's closes of Kings 1, 2, 6, 7, the architecture's test and feet renders, the kings' clays, maps and world stills, older ones.
   - (21) The one light: task 16's tuned `config/look.json` is on `main` (`91e2206`); task 17 raised the flame's linear blue 0.24 to 0.42 (`7e7762a`; the audit's measures; not yet seen, not on `main`); the rest is the architecture's bake by regions.
   - (22) The still tool rebuilds `dist/` only when `src/` changes (MEASURED by two builders): mended in task 10; until then every builder builds fresh before each still; whether earlier stills of the hall were stale: UNKNOWN.
   - (23) By the manager's mail of 6:57 AM MT and the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why to the manager.
-  - (24) Fire and lit air: `agent/gallery-fire` at `ab79c1e` is joined in task 17 (`7e7762a`), not yet on `main`; follow-up 24 to about 1:30 PM MT: King 1's surface from the sheet, then the dust's colour and place.
+  - (24) Fire and lit air: `ab79c1e` is joined in task 17 (`7e7762a`); the bay's newer `580faa6` and King 1 `356a5db` are unseen; follow-up 25 to about 2:00 PM MT: the dust's median, the flames' core, King 1's lapis.
   - (26) Every king's fire sheets with the hall's emitter (flame, 500 W, `indirectClamp` 6.0): STATED done by King 1 (`ae2f89d`), King 2 (`dedd0cb`), King 6 (`df849c4`), King 3 (`d2d699d`), King 7 (`93317c5`); the audit's table checks each.
   - (27) Ruled: a king's colours are his sheet's; blue beside the fire is the one light's question (the audit's task 17, item 1); King 6's stones and King 1's stripes go back to the sheets' medians.
   - (28) The disk: after the remove reading, kept files that are twins of the mail's own copies become hard links to them (about 1.2 GB); delivered status copies go.
@@ -842,7 +842,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder` (own machine): follow-up 24 running (limit about 1:30 PM MT): King 1's surface from the sheet on `agent/blender-gallery-bay1`, the dust and the fans on `agent/gallery-fire` (`580faa6`); full report on follow-up 23 kept.
+- `/root/gallery_bay1_blender_builder` (own machine): follow-up 25 running (limit about 2:00 PM MT): the dust's median and the flames' core on `agent/gallery-fire` (`580faa6`), King 1's lapis, crown and grooves on `agent/blender-gallery-bay1`; report on follow-up 24 kept, unread.
 - Branch `agent/blender-gallery-bay1` (`356a5db`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
 - `/root/ruling_audit_and_gate_builder` (own machine): task 18 running on `agent/gallery-landing` (`7e7762a`; task 17's 39 files wait for the fifth landing): hint text and camp's tools mended, then architecture `0eeed2d`, King 3 `d2d699d` joined where no worse; limit about 2:00 PM MT.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
@@ -1523,6 +1523,9 @@ none
   - 12:59 PM MT: the audit's final report on task 17 (12:56 PM MT, at the tick), `7e7762a` by fetch: fire `ab79c1e`, Kings 1, 2, 6 joined, `93317c5` left; flame's blue raised; 39 files listed; five kept, sha256 equal.
   - 12:59 PM MT: task 18 sent to the audit before the status, 60 minutes, three sentences: the hint text and the camp's tools mended with tests, then architecture `0eeed2d` and King 3 `d2d699d` joined where no worse.
   - 12:59 PM MT: the text of record filled again after the mend and pushed; the status's Links name the mend's commit.
+  - 1:02 PM MT: the bay's report on follow-up 24 (12:57 PM MT, after the tick) kept word for word, three stills sha256 equal; `356a5db` and `580faa6` by fetch; King 1's surface from two generated sheets (its measures).
+  - 1:02 PM MT: follow-up 25 sent to the bay before the status, 60 minutes, three sentences: the dust's median, the flames' core share, King 1's crown, grooves and lapis by its own measures; the lead's look waits a turn.
+  - 1:02 PM MT: the text of record filled a third time after the second mend and pushed; the status's Links name that commit.
 
 ## From planning (Dec 1, 2026)
 
