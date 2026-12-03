@@ -8,49 +8,49 @@
   "crownTopYThree": 0.744318962097168,
   "textureFormatNote": "PNG; albedo sRGB, normal (tangent, +Y) and orm (R ao, G roughness, B metallic) linear.",
   "goldIsMetalCheck": {
-    "gold_texels": 1375594,
-    "gold_metal_mean": 0.9971157908439636,
-    "gold_metal_p05": 0.9843137860298157,
-    "gold_roughness_mean": 0.4092465341091156,
-    "not_gold_texels": 398644,
-    "not_gold_metal_mean": 0.05060693249106407
+    "gold_texels": 1372127,
+    "gold_metal_mean": 0.9972154498100281,
+    "gold_metal_p05": 0.988235354423523,
+    "gold_roughness_mean": 0.4061680734157562,
+    "not_gold_texels": 391482,
+    "not_gold_metal_mean": 0.04895593598484993
   },
   "files": [
     {
       "path": "public/assets/gallery/kings/king2/king2.glb",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "model",
-      "triangles": 35418,
+      "triangles": 35522,
       "uvSets": [
         "UVMap",
         "UVLightmap"
       ],
-      "bytes": 2003940,
-      "sha256": "2017d00454d356ca933c4e0c9d20cb688b1dffa778fc818ba80efac211e2f01e"
+      "bytes": 2025116,
+      "sha256": "e1612614e1e290c579cb8c955d5d4c4fe22d66ef2d4f2d66222595e9b1c03586"
     },
     {
       "path": "public/assets/gallery/kings/king2/king2_albedo.png",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "map_albedo",
       "size": 2048,
-      "bytes": 3507307,
-      "sha256": "27b72b6dd65318b5b527e7ec59f5cd6486821ee6389fb9b7bc4579ad79a4a4b7"
+      "bytes": 3445183,
+      "sha256": "b5533a7bce899abab30e3a24943b3b377f80cc05c3b5863f4e6e047a07616575"
     },
     {
       "path": "public/assets/gallery/kings/king2/king2_normal.png",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "map_normal",
       "size": 2048,
-      "bytes": 3128804,
-      "sha256": "c8c6146ad1a81d59dacb9f84920cf73a7c32fe5a5bfa62f89cffdca2f1735716"
+      "bytes": 2773340,
+      "sha256": "9781480e048f1fbce9454ac38db46fdd8b1ee8dde847e4632482633064796d1c"
     },
     {
       "path": "public/assets/gallery/kings/king2/king2_orm.png",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "map_orm",
       "size": 2048,
-      "bytes": 4186837,
-      "sha256": "d6c4ba8adf8022ccd780496cf04f3a2dc04d696a5d7f5d3dd972c65d50d47b87"
+      "bytes": 4135930,
+      "sha256": "24cfc14f9dbe917e1177dca3986a59d15d87eec746016621ab520eff471c74d1"
     }
   ]
 }
