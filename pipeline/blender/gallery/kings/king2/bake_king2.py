@@ -124,24 +124,24 @@ def build_material(mat):
     ham = g.ramp(vh.outputs["Distance"], 0.0, 0.5)
     vd = g.node("ShaderNodeTexVoronoi", feature="F1")
     nt.links.new(P, vd.inputs["Vector"]); vd.inputs["Scale"].default_value = 6.0
-    dent = g.math("MULTIPLY", g.math("SUBTRACT", 1.0, g.ramp(vd.outputs["Distance"], 0.02, 0.085)), g.ramp(g.noise(P, 2.3), 0.50, 0.58))
+    dent = g.math("MULTIPLY", g.math("SUBTRACT", 1.0, g.ramp(vd.outputs["Distance"], 0.03, 0.14)), g.ramp(g.noise(P, 2.3), 0.58, 0.66))
     def scratches(rot, seed):
         mp = g.node("ShaderNodeMapping")
         nt.links.new(P, mp.inputs["Vector"])
         mp.inputs["Rotation"].default_value = (0.3 * seed, rot, 0.2)
         mp.inputs["Location"].default_value = (seed * 3.1, seed * 1.7, 0.0)
-        mp.inputs["Scale"].default_value = (2.2, 70.0, 70.0)
+        mp.inputs["Scale"].default_value = (1.6, 30.0, 30.0)   # at 70 the lines were thinner than a texel and baked as specks
         nz = g.node("ShaderNodeTexNoise")
         nt.links.new(mp.outputs["Vector"], nz.inputs["Vector"]); nz.inputs["Scale"].default_value = 1.0
         nz.inputs["Detail"].default_value = 1.0; nz.inputs["Roughness"].default_value = 0.4
-        return g.ramp(nz.outputs["Fac"], 0.685, 0.715)
+        return g.ramp(nz.outputs["Fac"], 0.66, 0.74)
     scr = g.math("MAXIMUM", scratches(0.55, 1.0), scratches(-0.9, 2.0))
-    gold_rough = g.math("ADD", gold_rough, g.math("ADD", g.math("MULTIPLY", scr, 0.14), g.math("ADD", g.math("MULTIPLY", dent, 0.06), g.math("MULTIPLY", ham, 0.03))))
+    gold_rough = g.math("ADD", gold_rough, g.math("ADD", g.math("MULTIPLY", scr, 0.12), g.math("ADD", g.math("MULTIPLY", dent, 0.06), g.math("MULTIPLY", ham, 0.03))))
     def gold_normal():
         n1 = g.bump(g.noise(P, 90.0, 2.0), 0.05, 0.0006)
-        n2 = g.bump(ham, 0.22, 0.0007, normal=n1)
-        n3 = g.bump(g.math("MULTIPLY", dent, -1.0), 0.6, 0.0022, normal=n2)
-        return g.bump(g.math("MULTIPLY", scr, -1.0), 0.5, 0.0005, normal=n3)
+        n2 = g.bump(ham, 0.30, 0.0008, normal=n1)
+        n3 = g.bump(g.math("MULTIPLY", dent, -1.0), 0.40, 0.0018, normal=n2)
+        return g.bump(g.math("MULTIPLY", scr, -1.0), 0.35, 0.0006, normal=n3)
     gold_h = g.math("ADD", g.math("MULTIPLY", dimple, 0.75), g.math("MULTIPLY", g.noise(P, 9.0), 0.25))
 
     gold_mask = 1.0

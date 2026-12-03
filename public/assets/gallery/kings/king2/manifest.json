@@ -11,7 +11,7 @@
     "gold_texels": 1475967,
     "gold_metal_mean": 0.9059813618659973,
     "gold_metal_p05": 0.9058824181556702,
-    "gold_roughness_mean": 0.34666430950164795,
+    "gold_roughness_mean": 0.3461029827594757,
     "not_gold_texels": 659282,
     "not_gold_metal_mean": 0.03984537720680237
   },
@@ -26,7 +26,7 @@
         "UVLightmap"
       ],
       "bytes": 2353252,
-      "sha256": "3d0c4f800df301f0989edf8cc2d5d0df67e82631d50c4c28ba35754b1f07b1c3"
+      "sha256": "337ae711da72dc80fc8f49262e55609594e505c17d6317d60db050aec55f31cf"
     },
     {
       "path": "public/assets/gallery/kings/king2/king2_albedo.png",
@@ -41,16 +41,16 @@
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "map_normal",
       "size": 2048,
-      "bytes": 2663443,
-      "sha256": "ea6ebdadd9c5b6a4d2b376b1b5693aa5bbe2b791b5e4625e94887ee26cf12d4b"
+      "bytes": 2657502,
+      "sha256": "01a2436019897ccde24a03842de75bbd29769bd062a5139d091f252fca45f942"
     },
     {
       "path": "public/assets/gallery/kings/king2/king2_orm.png",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "map_orm",
       "size": 2048,
-      "bytes": 5046627,
-      "sha256": "40099d5d3eed280d1d172f5695159530358c8b02d7c8bcc6dbaf3c8f2f019a62"
+      "bytes": 4991284,
+      "sha256": "8d00048521933c4cb2827ec75017e0b0c35968984eb6b3715d2c96cc74332057"
     },
     {
       "path": "public/assets/gallery/kings/king2/king2_fire_right2.png",
@@ -63,8 +63,8 @@
       "path": "public/assets/gallery/kings/king2/king2_fire_right2.json",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "lightmap_meta",
-      "bytes": 522,
-      "sha256": "f4ae5df9d88cf926a127ff30e3a0dffffb7bab92128ecb36d14e53eb2d91cad1"
+      "bytes": 521,
+      "sha256": "be69845a4b7f3357474cadb27e7df829d272d4935807274db5a80a70a83c6710"
     },
     {
       "path": "public/assets/gallery/kings/king2/king2_fire_right3.png",
@@ -77,8 +77,8 @@
       "path": "public/assets/gallery/kings/king2/king2_fire_right3.json",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "lightmap_meta",
-      "bytes": 524,
-      "sha256": "e82f3e29c746592012749ccbe1bbbdea7a9731896e724e6cd325d9c348acb85a"
+      "bytes": 523,
+      "sha256": "63572d35c1b76fd07199ccd3436870976b12fe931a5f6c3ab92314653a788225"
     }
   ]
 }
