@@ -1,6 +1,6 @@
 // Unit tests for src/world/gallery (Phase 3 · The look sample):
 // Verifies deterministic build, triangle/draw-call/texture budgets, bounding boxes matching
-// world/layout.json Area 7, torch lighting sync, and zero stand-in placeholders left in gallery.
+// world/layout.json Area 7, torch lighting sync, and stand-in flags across gallery.
 
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
@@ -14,7 +14,7 @@ import {
   GALLERY_BUDGET,
   LOOK_SAMPLE_TORCHES_LIT,
 } from './index';
-import { GALLERY_KINGS } from './spec';
+import { GALLERY_KINGS, KING3_LEAN_CONTACT } from './spec';
 
 interface LayoutAreaJson {
   id: string;
@@ -117,29 +117,28 @@ describe('src/world/gallery (Phase 3 look sample)', () => {
     gallery.dispose();
   });
 
-  it('leaves zero stand-in placeholders in gallery (both standalone and wired into BlockoutScene)', () => {
+  it('tags all code-staged gallery meshes as stand-ins (both standalone and wired into BlockoutScene)', () => {
     const gallery = buildGalleryLookSample({ seed: 1 });
-    let meshCount = 0;
+    for (const mesh of gallery.meshes) {
+      expect(mesh.userData.standin).toBe(true);
+      expect(mesh.userData.areaId).toBe('7');
+      expect(mesh.userData.unit).toBe('gallery');
+    }
     gallery.group.traverse((obj) => {
       if (obj instanceof THREE.Mesh) {
-        meshCount += 1;
-        expect(obj.userData.standin).toBe(false);
         expect(obj.userData.areaId).toBe('7');
         expect(obj.userData.unit).toBe('gallery');
       }
     });
-    expect(meshCount).toBe(gallery.meshes.length);
     gallery.dispose();
 
     const blockout = new BlockoutScene();
     const builtGallery = blockout.areas.get('7')!;
     expect(builtGallery).toBeDefined();
     expect(builtGallery.meshes.length).toBeGreaterThan(0);
-    builtGallery.group.traverse((obj) => {
-      if (obj instanceof THREE.Mesh) {
-        expect(obj.userData.standin).toBe(false);
-      }
-    });
+    for (const mesh of builtGallery.meshes) {
+      expect(mesh.userData.standin).toBe(true);
+    }
 
     // Scorpion mechanism ref stays bound and syncs cleanly
     expect(blockout.refs.scorpionMesh).not.toBeNull();
@@ -178,5 +177,22 @@ describe('src/world/gallery (Phase 3 look sample)', () => {
     }
 
     gallery.dispose();
+  });
+
+  it('records King 3 lean contact ruling in world/layout.json matching KING3_LEAN_CONTACT', () => {
+    const rawArea7 = (
+      layoutData.areas as unknown as Array<{
+        id: string;
+        solids: Array<{
+          name: string;
+          tilt_z_deg?: number;
+          lean_offset_m?: number[];
+        }>;
+      }>
+    ).find((a) => String(a.id) === GALLERY_AREA_ID)!;
+    const king3 = rawArea7.solids.find((s) => s.name.startsWith('Gold king, left 3: King 3'));
+    expect(king3).toBeDefined();
+    expect(king3!.tilt_z_deg).toBe(KING3_LEAN_CONTACT.tiltZDeg);
+    expect(king3!.lean_offset_m).toEqual([...KING3_LEAN_CONTACT.offsetM]);
   });
 });

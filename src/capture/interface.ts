@@ -43,6 +43,14 @@ export function frameInterface(engine: Engine) {
     ) => engine.setCamera(pos, lookAt, vfovDeg),
     /** Deterministic first-person hands stride bob, wrist sway, and torch flicker (seconds). */
     setHandsMotion: (phaseS: number) => engine.setHandsMotion(phaseS),
+    /** Start a performer-driven clip stepped through real walking, grabbing, and tool simulation. */
+    startPerformerClip: (
+      clipName?: 'human-motion' | 'camp-motion',
+      seed?: number | null,
+      clipSeconds?: number | null,
+    ) => engine.startPerformerClip(clipName, seed, clipSeconds),
+    /** Advance the active performer clip and real WalkSimulation by fixed-clock ticks. */
+    stepPerformerClip: (ticks?: number) => engine.stepPerformerClip(ticks),
     /** Phase 2 step 4: projected pixel metrics for active floating world-space messages. */
     messageMetrics: () => engine.messageMetrics(),
     setReadingTestView: (view: 'msg-bright' | 'msg-dark') => engine.setReadingTestView(view),
