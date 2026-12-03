@@ -375,12 +375,12 @@ def build_king_left1_mpfb(area, col_low, col_high):
                 mat_idx=0,
             )
 
-        # B. Gold brow circlet with 18 turquoise cabochons seated snugly on the MPFB forehead
-        rx_c = head_rx * 0.94
-        ry_c = head_ry * 0.96
+        # B. Gold brow circlet with 20 turquoise cabochons seated snugly on the MPFB forehead (matches T-D)
+        rx_c = head_rx * 0.95
+        ry_c = head_ry * 0.97
         hb_rings = []
-        n_hb = 44 if high_detail else 28
-        for dz, s_r in [(-0.026, 0.97), (0.0, 1.03), (0.026, 0.99)]:
+        n_hb = 48 if high_detail else 32
+        for dz, s_r in [(-0.024, 0.97), (0.0, 1.03), (0.024, 0.99)]:
             r = []
             for i in range(n_hb):
                 a = 2.0 * math.pi * i / n_hb
@@ -388,71 +388,79 @@ def build_king_left1_mpfb(area, col_low, col_high):
             hb_rings.append(r)
         _append_loft(bm, hb_rings, mat_idx=0, cap_bottom=True, cap_top=True)
 
-        for i in range(18):
-            a = 2.0 * math.pi * i / 18.0
-            bx = head_cx - 0.008 + rx_c * 1.05 * math.cos(a)
-            by = head_cy + ry_c * 1.05 * math.sin(a)
-            _append_ellipsoid(bm, (bx, by, z_brow), (0.015, 0.017, 0.017), u_segs=10, v_segs=8, mat_idx=2)
+        for i in range(20):
+            a = 2.0 * math.pi * i / 20.0
+            bx = head_cx - 0.008 + rx_c * 1.045 * math.cos(a)
+            by = head_cy + ry_c * 1.045 * math.sin(a)
+            _append_ellipsoid(bm, (bx, by, z_brow), (0.013, 0.015, 0.015), u_segs=10, v_segs=8, mat_idx=2)
 
-        # C. Tall 7-petal flared gold lotus crown seated directly on the brow circlet (softer rounded T-D silhouette)
-        crown_base_z = z_brow + 0.020
-        crown_h = max(0.36, 0.88 * (H - crown_base_z))
-        _append_cylinder(
-            bm,
-            (head_cx - 0.012, head_cy, crown_base_z),
-            (head_cx - 0.012, head_cy, crown_base_z + crown_h * 0.82),
-            rx_c * 0.96,
-            rx_c * 1.18,
-            segs=28,
-            mat_idx=0,
-        )
-        n_petals = 7
-        for ip in range(n_petals):
-            ang = 2.0 * math.pi * ip / n_petals
-            ca, sa = math.cos(ang), math.sin(ang)
-            tang = Vector((-sa, ca, 0.0))
-            rad_dir = Vector((ca, sa, 0.0))
-            p_rings = []
-            p_steps = 14 if high_detail else 9
-            for st in range(p_steps + 1):
-                u = st / p_steps
-                # Broad, softly rounded lotus petal profile matching T-D
-                half_w = 0.096 * math.sin(math.pi * (0.24 + 0.72 * u)) * (1.0 - 0.05 * u)
-                half_w = max(0.018, half_w)
-                flare_r = rx_c * 0.98 + 0.082 * (u ** 1.18)
-                pz = crown_base_z + u * crown_h
-                thick = 0.022 * (1.0 - 0.35 * u)
-                center = Vector((head_cx - 0.012, head_cy, pz)) + rad_dir * flare_r
-                ring = [
-                    center - tang * half_w,
-                    center - tang * (half_w * 0.50) + rad_dir * (thick * 0.80),
-                    center + rad_dir * (thick * 1.18),
-                    center + tang * (half_w * 0.50) + rad_dir * (thick * 0.80),
-                    center + tang * half_w,
-                    center - rad_dir * (thick * 0.42),
-                ]
-                p_rings.append(ring)
-            _append_loft(bm, p_rings, mat_idx=0, cap_bottom=True, cap_top=True)
+        # C. Closed flared lotus crown (~1 head tall) with 8 equal pointed petals, tips flared slightly outward, zero gaps (matches T-D)
+        head_h = hz_max - head_base.z
+        crown_base_z = z_brow + 0.022
+        crown_h = 0.96 * head_h  # about as tall as the head
+        n_petals = 8
+        n_ang = n_petals * (12 if high_detail else 8)
+        n_steps = 16 if high_detail else 10
+        crown_cx = head_cx - 0.010
 
-        # D. Continuous, smooth 5-row inlaid usekh collar seated cleanly on collarbones & upper chest (matches T-D)
-        chest_verts = [v.co for v in bm_human.verts if sh_z - 0.06 <= v.co.z <= neck_z + 0.04 and abs(v.co.y) < sh_half_y * 0.78]
+        outer_rings = []
+        inner_rings = []
+        for st in range(n_steps + 1):
+            u = st / n_steps
+            flare = 1.0 + 0.22 * (u ** 1.15) + 0.10 * (u ** 3.0)
+            r_out_ring = []
+            r_in_ring = []
+            for i in range(n_ang):
+                a = 2.0 * math.pi * i / n_ang
+                p_phase = abs(((i % (n_ang // n_petals)) / (n_ang // n_petals)) * 2.0 - 1.0)
+                tip_shape = (1.0 - p_phase) ** 1.35
+                z_top_at_a = crown_base_z + crown_h * (0.74 + 0.26 * tip_shape)
+                pz = crown_base_z + u * (z_top_at_a - crown_base_z)
+                rib = 0.012 * (math.sin(math.pi * (1.0 - p_phase)) ** 1.4) * (0.35 + 0.65 * u)
+                tip_flare = 0.020 * tip_shape * (u ** 2.2)
+                ca, sa = math.cos(a), math.sin(a)
+                rx_u = rx_c * flare + rib + tip_flare
+                ry_u = ry_c * flare + rib + tip_flare
+                wall_t = 0.022 * (1.0 - 0.45 * u)
+                r_out_ring.append(Vector((crown_cx + rx_u * ca, head_cy + ry_u * sa, pz)))
+                r_in_ring.append(Vector((crown_cx + max(0.04, rx_u - wall_t) * ca, head_cy + max(0.04, ry_u - wall_t) * sa, pz)))
+            outer_rings.append(r_out_ring)
+            inner_rings.append(r_in_ring)
+
+        v_out = [[bm.verts.new(p) for p in r] for r in outer_rings]
+        v_in = [[bm.verts.new(p) for p in r] for r in inner_rings]
+        for st in range(n_steps):
+            ro0, ro1 = v_out[st], v_out[st + 1]
+            ri0, ri1 = v_in[st], v_in[st + 1]
+            for i in range(n_ang):
+                j = (i + 1) % n_ang
+                bm.faces.new((ro0[i], ro0[j], ro1[j], ro1[i])).material_index = 0
+                bm.faces.new((ri0[j], ri0[i], ri1[i], ri1[j])).material_index = 0
+        ro_t, ri_t = v_out[-1], v_in[-1]
+        for i in range(n_ang):
+            j = (i + 1) % n_ang
+            bm.faces.new((ro_t[i], ro_t[j], ri_t[j], ri_t[i])).material_index = 0
+        bm.faces.new(list(reversed(v_in[n_steps // 2]))).material_index = 0
+
+        # D. Broad shoulder-spanning Egyptian usekh collar in alternating lapis blue & gold bands (matches T-D!)
+        chest_verts = [v.co for v in bm_human.verts if sh_z - 0.08 <= v.co.z <= neck_z + 0.04 and abs(v.co.y) < sh_half_y * 0.92]
         chest_cx = 0.5 * (min(p.x for p in chest_verts) + max(p.x for p in chest_verts))
         chest_rx = 0.5 * (max(p.x for p in chest_verts) - min(p.x for p in chest_verts))
 
-        # Build ONE continuous multi-band loft (no gaps, no waviness) from outer gold rim up to neck gold rim
-        collar_z0 = sh_z + 0.012
-        collar_z1 = neck_z + 0.018
-        # (frac, rx_scale, ry_scale, dip_front, band_mat_idx)
+        collar_z0 = sh_z - 0.015
+        collar_z1 = neck_z + 0.022
+        # Broad bands spanning both shoulders/clavicles and upper chest in lapis blue (4) and gold (0)
         c_prof = [
-            (0.00, 1.18, 0.80, 0.115, 0),  # outer gold rim
-            (0.14, 1.15, 0.76, 0.104, 2),  # turquoise band
-            (0.32, 1.10, 0.71, 0.090, 3),  # terracotta red band
-            (0.50, 1.04, 0.65, 0.074, 2),  # turquoise band
-            (0.68, 0.96, 0.58, 0.056, 4),  # deep lapis inner band
-            (0.84, 0.86, 0.50, 0.038, 0),  # gold neck rim
-            (1.00, 0.72, 0.42, 0.022, 0),  # inner collar seat
+            (0.00, 1.18, 1.06, 0.135, 0),  # outer gold rim
+            (0.16, 1.15, 1.01, 0.120, 4),  # wide lapis blue band
+            (0.36, 1.10, 0.94, 0.100, 0),  # gold band
+            (0.52, 1.04, 0.85, 0.082, 4),  # lapis blue band
+            (0.70, 0.96, 0.74, 0.060, 0),  # gold band
+            (0.84, 0.88, 0.62, 0.040, 4),  # inner lapis blue band
+            (0.94, 0.78, 0.50, 0.024, 0),  # gold neck rim
+            (1.00, 0.68, 0.42, 0.015, 0),  # inner collar seat
         ]
-        n_c = 48 if high_detail else 32
+        n_c = 56 if high_detail else 36
         c_rings = []
         for frac, rxs, rys, dip_f, _ in c_prof:
             z_b = collar_z0 + frac * (collar_z1 - collar_z0)
@@ -462,11 +470,12 @@ def build_king_left1_mpfb(area, col_low, col_high):
             for i in range(n_c):
                 a = 2.0 * math.pi * i / n_c
                 ca, sa = math.cos(a), math.sin(a)
-                dip = -dip_f * (max(0.0, ca) ** 1.25)
-                ring.append(Vector((chest_cx + rx_b * ca, ry_b * sa, z_b + dip)))
+                dip = -dip_f * (max(0.0, ca) ** 1.15)
+                # Gentle shoulder drape downward at the sides so collar sits over both clavicles/deltoid tops
+                sh_drape = -0.028 * (1.0 - frac) * (sa * sa)
+                ring.append(Vector((chest_cx + rx_b * ca, ry_b * sa, z_b + dip + sh_drape)))
             c_rings.append(ring)
 
-        # Loft outer surface + underside bevel so collar has solid sculptural thickness
         v_c = [[bm.verts.new(p) for p in r] for r in c_rings]
         for ir in range(len(v_c) - 1):
             r0, r1 = v_c[ir], v_c[ir + 1]
@@ -475,50 +484,44 @@ def build_king_left1_mpfb(area, col_low, col_high):
                 j = (i + 1) % n_c
                 f = bm.faces.new((r0[i], r0[j], r1[j], r1[i]))
                 f.material_index = midx
-        # Tuck bottom edge inward toward chest so there is no thin floating lip
-        r_bot_in = [bm.verts.new(Vector((chest_cx + (p.x - chest_cx) * 0.88, p.y * 0.88, p.z - 0.010))) for p in c_rings[0]]
+        r_bot_in = [bm.verts.new(Vector((chest_cx + (p.x - chest_cx) * 0.86, p.y * 0.86, p.z - 0.012))) for p in c_rings[0]]
         for i in range(n_c):
             j = (i + 1) % n_c
             f = bm.faces.new((r_bot_in[i], r_bot_in[j], v_c[0][j], v_c[0][i]))
             f.material_index = 0
 
-        # Small gold & turquoise drop beads hugging the outer front rim of the collar
-        for ib in range(-8, 9):
-            a = ib * 0.145
-            ca, sa = math.cos(a), math.sin(a)
-            bx = chest_cx + (chest_rx * 1.19) * ca
-            by = (sh_half_y * 0.81) * sa
-            bz = (collar_z0 - 0.012) - 0.118 * (max(0.0, ca) ** 1.25)
-            _append_ellipsoid(bm, (bx, by, bz), (0.009, 0.009, 0.016), u_segs=8, v_segs=6, mat_idx=2 if ib % 2 == 0 else 0)
-
-        # E. Tapered chevron-inlaid ceremonial sheath/kilt from below forearms down to ankles (exposing bare MPFB feet!)
-        sheath_z0 = 0.095 * H
-        sheath_z1 = 0.505 * H
-        sheath_steps = 40 if high_detail else 22
-        sheath_segs = 44 if high_detail else 28
+        # E. Clinging columnar chevron-inlaid royal robe starting under the arms down to the ankles (matches T-D!)
+        sheath_z0 = 0.075 * H
+        sheath_z1 = sh_z - 0.125  # starts directly under the arms / armpits, behind crossed forearms
+        sheath_steps = 44 if high_detail else 26
+        sheath_segs = 48 if high_detail else 32
         sheath_rings = []
         sheath_mats = []
+        # Measure torso/hip/leg widths cleanly (excluding arms above waist!) so robe clings smoothly with zero hip poke-through
         for iz in range(sheath_steps + 1):
             t = iz / sheath_steps
             z_cur = sheath_z0 + t * (sheath_z1 - sheath_z0)
-            # Measure body envelope at this height so sheath hugs cleanly outside the legs/hips without clipping
-            band_v = [v.co for v in bm_human.verts if abs(v.co.z - z_cur) < 0.09]
+            # Exclude upper arms/elbows when measuring torso width above hip level
+            y_lim = sh_half_y * 0.84 if z_cur > 0.45 * H else 1.5
+            band_v = [v.co for v in bm_human.verts if abs(v.co.z - z_cur) < 0.11 and abs(v.co.y) < y_lim]
             if band_v:
                 bx0, bx1 = min(p.x for p in band_v), max(p.x for p in band_v)
                 by0, by1 = min(p.y for p in band_v), max(p.y for p in band_v)
                 scx = 0.5 * (bx0 + bx1)
                 scy = 0.5 * (by0 + by1)
-                srx = max(0.20, 0.5 * (bx1 - bx0) + 0.028)
-                sry = max(0.24, 0.5 * (by1 - by0) + 0.028)
+                # Clinging columnar taper: generous enough at hips (+0.036 m) so zero skin patches poke through,
+                # gently tapering inward toward the ankles so it never flares like a bell
+                ankle_taper = 0.82 + 0.18 * (t ** 0.55)
+                srx = max(0.18, 0.5 * (bx1 - bx0) + 0.036) * ankle_taper
+                sry = max(0.21, 0.5 * (by1 - by0) + 0.036) * ankle_taper
             else:
-                scx, scy, srx, sry = 0.0, 0.0, 0.24, 0.30
+                scx, scy, srx, sry = 0.0, 0.0, 0.22, 0.27
             ring = []
             for iu in range(sheath_segs):
                 a = 2.0 * math.pi * iu / sheath_segs
                 ring.append(Vector((scx + srx * math.cos(a), scy + sry * math.sin(a), z_cur)))
             sheath_rings.append(ring)
-            # Material index 1 (king_lapis) triggers the generated chevron inlay sheet in bake_bay1_materials.py!
-            sheath_mats.append(0 if (t < 0.04 or t > 0.96) else 1)
+            sheath_mats.append(0 if (t < 0.035 or t > 0.965) else 1)
 
         v_rings = [[bm.verts.new(p) for p in r] for r in sheath_rings]
         for iz in range(len(v_rings) - 1):
@@ -528,7 +531,6 @@ def build_king_left1_mpfb(area, col_low, col_high):
                 j = (i + 1) % sheath_segs
                 f = bm.faces.new((r0[i], r0[j], r1[j], r1[i]))
                 f.material_index = midx
-        # Cap bottom & top of sheath
         bm.faces.new(list(reversed(v_rings[0]))).material_index = 0
         bm.faces.new(v_rings[-1]).material_index = 0
 
