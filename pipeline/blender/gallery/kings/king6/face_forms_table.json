@@ -3,21 +3,21 @@
   "cheeks_breadth": [
    {
     "z": 0.8,
-    "breadth": 0.0817,
-    "left": 0.0545,
-    "right": 0.0272
+    "breadth": 0.1152,
+    "left": 0.0553,
+    "right": 0.0599
    },
    {
     "z": 0.795,
-    "breadth": 0.0786,
-    "left": 0.0537,
-    "right": 0.0249
+    "breadth": 0.1128,
+    "left": 0.0545,
+    "right": 0.0584
    },
    {
     "z": 0.79,
-    "breadth": 0.0716,
+    "breadth": 0.1097,
     "left": 0.0529,
-    "right": 0.0187
+    "right": 0.0568
    },
    {
     "z": 0.785,
@@ -27,15 +27,27 @@
    },
    {
     "z": 0.78,
-    "breadth": 0.1019,
-    "left": 0.0498,
-    "right": 0.0521
+    "breadth": 0.1035,
+    "left": 0.0506,
+    "right": 0.0529
    },
    {
     "z": 0.775,
     "breadth": 0.0942,
     "left": 0.0467,
     "right": 0.0475
+   },
+   {
+    "z": 0.77,
+    "breadth": 0.0926,
+    "left": 0.0459,
+    "right": 0.0467
+   },
+   {
+    "z": 0.765,
+    "breadth": 0.0911,
+    "left": 0.0451,
+    "right": 0.0459
    }
   ],
   "eye_left": {
@@ -102,39 +114,51 @@
   "cheeks_breadth": [
    {
     "z": 0.8,
+    "breadth": 0.1167,
+    "left": 0.0587,
+    "right": 0.058
+   },
+   {
+    "z": 0.795,
     "breadth": 0.1152,
     "left": 0.058,
     "right": 0.0572
    },
    {
-    "z": 0.795,
-    "breadth": 0.0572,
-    "left": 0.0,
-    "right": 0.0572
-   },
-   {
     "z": 0.79,
-    "breadth": 0.0564,
-    "left": 0.0008,
-    "right": 0.0557
+    "breadth": 0.1129,
+    "left": 0.0564,
+    "right": 0.0564
    },
    {
     "z": 0.785,
-    "breadth": 0.0656,
-    "left": 0.0122,
-    "right": 0.0534
+    "breadth": 0.1091,
+    "left": 0.0549,
+    "right": 0.0542
    },
    {
     "z": 0.78,
-    "breadth": 0.0534,
-    "left": 0.0023,
-    "right": 0.0511
+    "breadth": 0.1045,
+    "left": 0.0526,
+    "right": 0.0519
    },
    {
     "z": 0.775,
-    "breadth": 0.061,
-    "left": 0.0191,
+    "breadth": 0.0862,
+    "left": 0.0435,
+    "right": 0.0427
+   },
+   {
+    "z": 0.77,
+    "breadth": 0.0847,
+    "left": 0.0427,
     "right": 0.042
+   },
+   {
+    "z": 0.765,
+    "breadth": 0.0824,
+    "left": 0.042,
+    "right": 0.0404
    }
   ],
   "eye_left": {
@@ -176,43 +200,55 @@
   },
   "curl_to_curl_on_the_cheeks_down": null
  },
- "maps_39.png": {
+ "maps_42.png": {
   "cheeks_breadth": [
    {
     "z": 0.8,
+    "breadth": 0.1167,
+    "left": 0.0587,
+    "right": 0.058
+   },
+   {
+    "z": 0.795,
     "breadth": 0.1152,
     "left": 0.058,
     "right": 0.0572
    },
    {
-    "z": 0.795,
-    "breadth": 0.0572,
-    "left": 0.0,
-    "right": 0.0572
-   },
-   {
     "z": 0.79,
-    "breadth": 0.0564,
-    "left": 0.0008,
-    "right": 0.0557
+    "breadth": 0.1129,
+    "left": 0.0564,
+    "right": 0.0564
    },
    {
     "z": 0.785,
-    "breadth": 0.0656,
-    "left": 0.0122,
-    "right": 0.0534
+    "breadth": 0.1091,
+    "left": 0.0549,
+    "right": 0.0542
    },
    {
     "z": 0.78,
-    "breadth": 0.0542,
-    "left": 0.0031,
-    "right": 0.0511
+    "breadth": 0.1045,
+    "left": 0.0526,
+    "right": 0.0519
    },
    {
     "z": 0.775,
-    "breadth": 0.0625,
-    "left": 0.0206,
-    "right": 0.042
+    "breadth": 0.0862,
+    "left": 0.0435,
+    "right": 0.0427
+   },
+   {
+    "z": 0.77,
+    "breadth": 0.0831,
+    "left": 0.042,
+    "right": 0.0412
+   },
+   {
+    "z": 0.765,
+    "breadth": 0.0816,
+    "left": 0.0412,
+    "right": 0.0404
    }
   ],
   "eye_left": {
@@ -241,17 +277,20 @@
    ]
   ],
   "beard_grain_over_brightness": {
-   "under_the_mouth": 0.163,
-   "cheek_left": 0.1096,
-   "cheek_right": 0.1214,
-   "smooth_cheek_under_the_eyes": 0.0749
+   "under_the_mouth": 0.1573,
+   "cheek_left": 0.1345,
+   "cheek_right": 0.1569,
+   "smooth_cheek_under_the_eyes": 0.0713
   },
   "curl_to_curl_under_the_mouth": {
    "across": 0.0038,
-   "across_peak": 0.499,
+   "across_peak": 0.5,
    "down": 0.0053,
-   "down_peak": 0.572
+   "down_peak": 0.585
   },
-  "curl_to_curl_on_the_cheeks_down": null
+  "curl_to_curl_on_the_cheeks_down": {
+   "down": 0.0061,
+   "peak": 0.011
+  }
  }
 }

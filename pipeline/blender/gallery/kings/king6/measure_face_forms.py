@@ -47,14 +47,20 @@ def forms(path=SHEET, top=TOP, sole=SOLE, cx=CX):
     row = lambda zf: int(round(sole - zf * H))
     col = lambda xf: int(round(cx + xf * H))
     out = {"cheeks_breadth": []}
-    for zf in (0.800, 0.795, 0.790, 0.785, 0.780, 0.775):
-        line = gold[row(zf) - 1:row(zf) + 2].sum(axis=0) >= 2
+    # the figure against the picture's ground: a pixel is the figure's where its colour stands more than 40 away
+    # from the ground's (the row's median at 0.085 to 0.095 H to both sides); from the middle line outward to the
+    # first four ground pixels in a row. At 0.800 to 0.790 H the ears stand in the outline; from 0.785 H down it is
+    # the cheeks' and the jaw's own.
+    for zf in (0.800, 0.795, 0.790, 0.785, 0.780, 0.775, 0.770, 0.765):
+        rows = im[row(zf) - 1:row(zf) + 2]
+        ground = np.median(np.concatenate([rows[:, col(-0.095):col(-0.085)], rows[:, col(0.085):col(0.095)]], axis=1).reshape(-1, 3), axis=0)
+        fig = (np.abs(rows - ground).sum(axis=2) > 40).sum(axis=0) >= 2
         c = int(round(cx))
         l_ = c
-        while l_ > 1 and (line[l_ - 1] or line[l_ - 2] or line[max(0, l_ - 3)]):
+        while l_ > 4 and fig[l_ - 4:l_].any():
             l_ -= 1
         r_ = c
-        while r_ < len(line) - 3 and (line[r_ + 1] or line[r_ + 2] or line[r_ + 3]):
+        while r_ < len(fig) - 5 and fig[r_ + 1:r_ + 5].any():
             r_ += 1
         out["cheeks_breadth"].append({"z": zf, "breadth": round((r_ - l_) / H, 4), "left": round((c - l_) / H, 4), "right": round((r_ - c) / H, 4)})
     fr = face_rows(path, top, sole, cx)

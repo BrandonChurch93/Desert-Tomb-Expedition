@@ -44,7 +44,7 @@
   - Image 1 (`T-E`): `references/approved/Desert Tomb Expedition - SR1 Anchor Kings 5 to 8 - 2720x1530.png`
   - Image 2 (`LOOK`): `references/approved/Desert Tomb Expedition - R2 1B - 2720x1530.png`
 - Aspect ratio asked: `1:1`
-- Takes made: `1` of `4` (`work.takesPerAsset`); take 1 is kept.
+- Takes made: `2` of `4` (`work.takesPerAsset`); take 1 is kept (take 2: section 5).
 - Prompt: `Flat orthographic PBR material sheet, square, of one continuous surface of aged hand-hammered gold sheet metal, exactly like the gold of the robe of the second golden king statue from the left in image 1 (the king with the tall tower crown who holds a measuring rod and a coiled rope): beaten gold with many soft rounded hammer facets of uneven size, a few broad shallow dents, fine short scratches, and darker hollows where the surface dips. Match the aged tomb gold finish and colour of image 2. The surface fills the whole square from edge to edge, seamless and tileable, seen straight on, lit by soft even light from the upper left so that the relief of the hammer marks reads clearly, zero perspective, no hot specular glare, no reflections of a room. No figure, no pattern, no ornament, no stones, no joints, no seams, no frame, no border, no grid, no lines, no text, no symbols, no watermark.`
 - Why kept: seen by its maker beside `T-E` and `LOOK`, unmarked: hammer facets of uneven size, soft dents, fine
   scratches, darker hollows and dark specks; no text, no frame, no grid, no drawn line. MEASURED: sRGB median
@@ -94,6 +94,25 @@
 - Used by: `bake_king6.py` (`gold_picture("king6_tower_gen.png", TOWER_TILE, TOWER_TILT, slow=20.0)`): relief into the
   normal map on the tower's texels (in the place of the robe's sheet), specks and hollows into the roughness, hollows
   into the occlusion. Nothing of it goes into the albedo: the tower's albedo is the figure's gold.
+
+## 5. `king6_gold_gen_take2.png` (not used)
+
+- Path: `pipeline/blender/gallery/kings/king6/generated/king6_gold_gen_take2.png`
+- Size: `2048x2048`, RGB PNG
+- SHA-256: `13d878df53a41dc0f6394b2db991c377ea80f41e46e25b9437263111e3a29e8c`
+- Target part: `gallery.gold-kings-eight-designs` (King 6, the hammered gold of the whole figure)
+- Model and tool: `nano_banana_pro`, `generate_image`
+- Inputs passed as references:
+  - Image 1 (`T-E`): `references/approved/Desert Tomb Expedition - SR1 Anchor Kings 5 to 8 - 2720x1530.png`
+  - Image 2 (`LOOK`): `references/approved/Desert Tomb Expedition - R2 1B - 2720x1530.png`
+- Aspect ratio asked: `1:1`
+- Takes made: take `2` of `4` of the gold's sheet (Dec 3, 2026, follow-up 12: the gold's hammer marks and wear).
+- Prompt: `Flat orthographic PBR material sheet, square, of one continuous surface of ancient hand-hammered gold sheet metal that is heavily worn, exactly like the gold of the robe of the second golden king statue from the left in image 1 (the king with the tall tower crown who holds a measuring rod and a coiled rope): beaten gold covered edge to edge with distinct rounded hammer facets of uneven size, each facet clearly dished with a soft raised rim, many broad shallow dents, the high rims rubbed bright and the hollows dull, matte and darker with age, fine short scratches in every direction, small pits. Nothing polished, nothing mirror smooth. Match the aged tomb gold finish and colour of image 2. The surface fills the whole square from edge to edge, seamless and tileable, seen straight on, lit by soft even light from the upper left so that the relief of the hammer marks reads clearly, zero perspective, no hot specular glare, no reflections of a room. No figure, no pattern, no ornament, no stones, no joints, no seams, no frame, no border, no grid, no lines, no text, no symbols, no watermark.`
+- Not used; take 1 is kept. Seen by its maker beside take 1, `T-E` and `LOOK`, unmarked (STATED): separate round
+  dished pits with dull hollows, unlike the sheet's dense hammer marks; take 1's facets stand closer to the sheet's.
+  MEASURED: sRGB median [155, 120, 68] (take 1 [166, 125, 66]); the brightness's step at its 99th percentile 0.150
+  (take 1 0.105); share of dark texels 0.040 (take 1 0.015).
+- Untouched as generated. No map is made from it.
 
 ## Maps made from the pictures
 

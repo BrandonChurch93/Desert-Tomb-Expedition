@@ -23,7 +23,8 @@ recipes (model, prompt, inputs, takes) are in `pipeline/blender/gallery/kings/ki
 | File | What it is | Tool and model | Inputs | Takes | Recipe |
 | --- | --- | --- | --- | --- | --- |
 | `pipeline/blender/gallery/kings/king6/generated/king6_stones_gen.png` (2048x2048, sha256 `6ffa703d2917a18cd4e8d08e76897798e909b62331ba59edbe0b5237136b6bbf`, untouched as generated) | Surface sheet of King 6's inlay stones: lapis in the upper half, turquoise in the lower (`gallery.gold-kings-eight-designs`) | `generate_image`, `nano_banana_pro` | `T-E` and `LOOK`, both from `references/approved/` | 1 of 4, take 1 kept | `pipeline/blender/gallery/kings/king6/generated/RECIPE.md` |
-| `pipeline/blender/gallery/kings/king6/generated/king6_gold_gen.png` (2048x2048, sha256 `a25d10ed64bdafc1e2285c3287ac3f3ec9e295baf9d9f89642f5a49fcba6e9b8`, untouched as generated) | Surface sheet of King 6's hammered gold: hammer facets, soft dents, fine scratches, darker hollows (`gallery.gold-kings-eight-designs`) | `generate_image`, `nano_banana_pro` | `T-E` and `LOOK`, both from `references/approved/` | 1 of 4, take 1 kept | `pipeline/blender/gallery/kings/king6/generated/RECIPE.md` |
+| `pipeline/blender/gallery/kings/king6/generated/king6_gold_gen.png` (2048x2048, sha256 `a25d10ed64bdafc1e2285c3287ac3f3ec9e295baf9d9f89642f5a49fcba6e9b8`, untouched as generated) | Surface sheet of King 6's hammered gold: hammer facets, soft dents, fine scratches, darker hollows (`gallery.gold-kings-eight-designs`) | `generate_image`, `nano_banana_pro` | `T-E` and `LOOK`, both from `references/approved/` | 2 of 4, take 1 kept | `pipeline/blender/gallery/kings/king6/generated/RECIPE.md` |
+| `pipeline/blender/gallery/kings/king6/generated/king6_gold_gen_take2.png` (2048x2048, sha256 `13d878df53a41dc0f6394b2db991c377ea80f41e46e25b9437263111e3a29e8c`, untouched as generated) | Second take of the surface sheet of King 6's hammered gold; not used, no map made from it (`gallery.gold-kings-eight-designs`) | `generate_image`, `nano_banana_pro` | `T-E` and `LOOK`, both from `references/approved/` | 2 of 4, not used | `pipeline/blender/gallery/kings/king6/generated/RECIPE.md` |
 | `pipeline/blender/gallery/kings/king6/generated/king6_beard_gen.png` (2048x2048, sha256 `36d9c25b4017cbeea9971fb2a90fc72553928576eba92d4c84e34f0561b51596`, untouched as generated) | Surface sheet of King 6's beard: small round curls of gold in level rows, twelve across and down (`gallery.gold-kings-eight-designs`) | `generate_image`, `nano_banana_pro` | `T-E` and `LOOK`, both from `references/approved/` | 1 of 4, take 1 kept | `pipeline/blender/gallery/kings/king6/generated/RECIPE.md` |
 | `pipeline/blender/gallery/kings/king6/generated/king6_tower_gen.png` (2048x2048, sha256 `a23586d359ef3defaaa36bfc453db4118f3804ecac9202352003820daccbc02f`, untouched as generated) | Surface sheet of the gold walls of King 6's tower: calm beaten gold, soft creases, a few dents (`gallery.gold-kings-eight-designs`) | `generate_image`, `nano_banana_pro` | `T-E` and `LOOK`, both from `references/approved/` | 1 of 4, take 1 kept | `pipeline/blender/gallery/kings/king6/generated/RECIPE.md` |
 
@@ -331,3 +332,50 @@ python3 pipeline/blender/gallery/kings/king6/measure_hall_colours.py out/work/st
 - Seen in the face still (STATED, by eye, unmarked): the jagged line across the cheeks is gone; the beard now begins
   at one even edge. The curls read in the beard's lower half; at the cheeks they do not read in the hall's light, and
   the edge is a line, not curls growing out of the cheek as on the sheet. That is still missing.
+
+### Follow-up 12 (the lead, Dec 3, 1:10 PM MT)
+
+- Merged `origin/main` twice: `da11177` (`5a75c31`) and `4beafc2` (`4d60393`, the fifth landing `2f4855e` with the
+  flame's blue at 0.42 linear in `config/look.json`). King 6's assets: this branch's side kept. The world and face
+  stills of this round stand on main `4beafc2`.
+- The stones in the hall under the new light (MEASURED, `measure_hall_colours.py`, close view, sRGB medians), sheet |
+  under main `da11177`'s light | now: lapis [36,44,101] | [37,19,22] | [39,20,28]; turquoise [85,152,157] | [65,83,41] |
+  [68,79,52]; blue over red of the linear means: lapis 0.182 to 0.332, turquoise 0.042 to 0.188. The gold [200,100,11] to
+  [192,93,16], luminance 0.2262 to 0.2032. No colour was changed for the hall: the albedo's medians are the sheet's.
+- The beard as form (`build_king6.py`): a shell of knobs, one to a curl of the generated beard sheet (0.0050 H across
+  round the beard's upright axis, 0.0056 H down, 3.0 mm high; CHOSEN), over the wedge, over the face's own skin up the
+  cheeks to the ears and over the moustache's roll, inside the field read on the sheet (upper edge 0.780 H over the
+  lip, 0.781 at 0.021 H from the middle, 0.786 at 0.035, 0.797 at 0.045, 0.803 at the ears; STATED by eye beside
+  `measure_face.py`'s 0.776 to 0.797). 309 curls stand, 5 are left out in the first row; 3,037 nodes, 388 of them on
+  the skin and the roll. Beard 6,536 triangles (828 before), the figure 46,954 (41,246 before; the test allows 48,811).
+  `bake_king6.py` lays each curl of the sheet on its knob (`beard_axis.json`) and draws no curl on the cheeks' skin
+  any more: that strip of drawn curls over the beard's edge was the line across the cheeks.
+- Found in the round and mended: the shell is an open sheet and came out of `recalc_face_normals` inside out (the
+  beard's occlusion mean 0.273 in the bake against 0.649 for the round's first shell); turned face by face, 135 steep faces beside the mouth
+  stayed inside out and stood as dark holes in the hall's face still; now each connected sheet of the beard is turned
+  as a whole by the vote of its faces (occlusion mean 0.656).
+- `measure_face_forms.py` (`face_forms_table.json`), the sheet | before (the still of follow-up 11) | after, MEASURED on
+  front stills with the maps. The beard's grain over the face's brightness: under the mouth 0.2807 | 0.1058 | 0.1573;
+  on the cheeks 0.1243 and 0.1379 | 0.0735 and 0.1085 | 0.1345 and 0.1569; on the bare cheek under the eyes 0.0583 |
+  0.0680 | 0.0713. Breadth from outline to outline: at 0.800 H 0.1152 | 0.1167 | 0.1167; 0.790 0.1097 | 0.1129 |
+  0.1129; 0.785 0.1066 | 0.1091 | 0.1091; 0.780 0.1035 | 0.1045 | 0.1045; 0.775 0.0942 | 0.0862 | 0.0862; 0.770
+  0.0926 | 0.0847 | 0.0831; 0.765 0.0911 | 0.0824 | 0.0816. The upper lid's dark rows: viewer's left 0.828 | 0.831 to
+  0.829 | 0.831 to 0.817; viewer's right 0.826 to 0.820 | 0.826 to 0.824 | 0.826 to 0.824. The line between the lips
+  0.772 | 0.773 | 0.773; it runs dark 0.0210 and 0.0132 H to the sides on the sheet and 0.000 and 0.003 on the still.
+  The build's own table: brow 0.8300 | 0.8271, mouth 0.7710 | 0.7699, face 0.0970 | 0.0963, head with ears 0.1198 |
+  0.1220.
+- Still missing, by these measures: the jaw under the ears is 0.008 to 0.0095 H narrower than the sheet's (0.765 to
+  0.775 H) and the head 0.0015 to 0.003 H broader at the ears' height; neither was changed in this round. The curls
+  are 0.0050 H across where the sheet's are about half that (STATED by eye; the sheet's own autocorrelation gives no
+  peak, 0.069: UNKNOWN by measure), the grain under the mouth 0.157 against the sheet's 0.281, and the sheet's lower
+  rows run in waves where the built rows are level. The lips are fuller than the sheet's and the line between them is
+  not dark to the sides.
+- The gold's hammer marks and wear: take 2 of the gold's sheet was generated (`generated/king6_gold_gen_take2.png`,
+  recipe section 5) and is not used; take 1 is kept (CHOSEN beside the sheet, unmarked; measures in the recipe). The
+  relief of take 1 is laid on half as steep again (`GOLD_TILT` 0.14 to 0.21, CHOSEN; depth 1.38 to 2.07 mm): the robe's
+  tilt mean 0.0303 to 0.0419, p99 0.1659 to 0.1891; the head's mean 0.0108 to 0.0138; the whole's p99 0.1979 to 0.2044.
+  Takes: gold 2 of 4, stones 1 of 4 (no new take in this round), beard 1 of 4, tower 1 of 4.
+- In the close view after the round (MEASURED, `measure_world_parts.py`): the tower's front 0.0513 (0.0691 before),
+  the cap's 0.1971 (0.2057), the chest's 0.0539 (0.0704): the new light, no map of these parts was darkened.
+- Fire sheets after the round: left 2 peak 11.194, mean 0.2081; left 3 peak 6.165, mean 0.1613.
+- The second state and a lighter copy for the levels of detail: not begun, as ruled.

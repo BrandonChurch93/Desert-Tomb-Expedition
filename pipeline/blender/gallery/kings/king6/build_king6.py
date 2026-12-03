@@ -1462,6 +1462,40 @@ def build():
     bmesh.ops.delete(bm, geom=hidden, context="FACES")
     bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    # Dec 3, 1:10 PM MT: the shell of curls is an open sheet, and with its part on the cheeks the step above turned
+    # it inside out (MEASURED: the beard's occlusion mean fell from 0.649 to 0.273 in the bake, 5206 of its 6532 faces
+    # looked toward the beard's middle). Every beard face looks away from the beard's upright axis.
+    # Each connected sheet of the beard is turned as a whole, by the vote of its faces weighed by area: turning face
+    # by face left the steep faces beside the mouth inside out (seen in the hall's face still as dark holes).
+    bid = PARTS.index("beard")
+    bfaces = [f for f in bm.faces if all(v[play] == bid for v in f.verts)]
+    bset, seen, turned, sheets = set(bfaces), set(), 0, 0
+    for f0 in bfaces:
+        if f0 in seen:
+            continue
+        comp, stack = [], [f0]
+        seen.add(f0)
+        while stack:
+            f = stack.pop()
+            comp.append(f)
+            for e in f.edges:
+                for g in e.link_faces:
+                    if g in bset and g not in seen:
+                        seen.add(g)
+                        stack.append(g)
+        vote = 0.0
+        for f in comp:
+            c_ = f.calc_center_median()
+            d_ = Vector((c_.x, c_.y - y_ax, 0.0))
+            if d_.length > 1e-6:
+                vote += f.normal.dot(d_.normalized()) * f.calc_area()
+        sheets += 1
+        if vote < 0.0:
+            for f in comp:
+                f.normal_flip()
+            turned += len(comp)
+    print(f"[king6] beard: {sheets} connected sheets, {len(bfaces)} faces")
+    print(f"[king6] beard faces turned to look outward: {turned}")
     hard = {PARTS.index("tower"), PARTS.index("staff")}
     for f in bm.faces:
         f.smooth = not all(v[play] in hard for v in f.verts)
