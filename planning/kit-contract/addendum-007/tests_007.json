@@ -1,0 +1,4 @@
+{
+ "Swamp-Temple-Expedition": "MEASURED by the manager on Dec 3, 2026, 3:58 AM MT, on a copy of `main` at commit c5f1e60 with this change made: the build's own tests passed, 994 of 999 in 89 files. The other 5 are tests the build skips where its page is not built or the audio map's environment is absent, as on that copy.",
+ "Desert-Tomb-Expedition": "MEASURED by the manager on Dec 3, 2026, 3:59 AM MT, on a copy of `main` at commit 671df0f with this change made: the build's own tests passed, 327 of 327 in 37 files."
+}

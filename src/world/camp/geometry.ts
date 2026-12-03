@@ -661,56 +661,9 @@ export function buildCratesAndCansGeometry(
         matrix: toWorld(makeTransform(sx, 0.07 + stream.range(0, 0.03), sz, tilt, ry, 0)),
       });
     }
-
-    // Resting Tool A: Unlit 1930s expedition torch (0.6 m long)
-    const torchBase = toWorld(makeTransform(-0.16, 0.11, 0.05, 0.06, 0.25, Math.PI / 2 - 0.08));
-    woodParts.push({
-      geometry: new THREE.CylinderGeometry(0.02, 0.024, 0.44, segs),
-      matrix: torchBase,
-    });
-    goldParts.push({
-      geometry: new THREE.CylinderGeometry(0.036, 0.026, 0.06, segs),
-      matrix: new THREE.Matrix4().multiplyMatrices(torchBase, makeTransform(0, 0.22, 0)),
-    });
-    ironParts.push({
-      geometry: new THREE.CylinderGeometry(0.052, 0.042, 0.15, segs),
-      matrix: new THREE.Matrix4().multiplyMatrices(torchBase, makeTransform(0, 0.31, 0)),
-    });
-
-    // Resting Tool B: Gooseneck hex pry bar (0.6 m long)
-    const pryBase = toWorld(makeTransform(-0.22, 0.1, -0.14, 0.04, -0.18, Math.PI / 2));
-    ironParts.push({
-      geometry: new THREE.CylinderGeometry(0.014, 0.014, 0.54, 6),
-      matrix: pryBase,
-    });
-    // Hooked gooseneck claw at end
-    ironParts.push({
-      geometry: new THREE.TorusGeometry(0.048, 0.013, 5, 10, Math.PI * 1.1),
-      matrix: new THREE.Matrix4().multiplyMatrices(pryBase, makeTransform(0.035, 0.27, 0, 0, 0, Math.PI / 2)),
-    });
-
-    // Resting Tool C: Bronze sun disc (camp.the-rayed-sun-shape-on-smaller-things, 0.36 m across)
-    const discBase = toWorld(makeTransform(0.24, 0.125, 0.0, 0.18, 0.2, -0.12));
-    bronzeParts.push({
-      geometry: new THREE.CylinderGeometry(0.18, 0.185, 0.032, Math.max(16, segs)),
-      matrix: discBase,
-    });
-    // Central domed gold boss
-    goldParts.push({
-      geometry: new THREE.SphereGeometry(0.055, Math.max(10, segs), 8, 0, Math.PI * 2, 0, Math.PI * 0.5),
-      matrix: new THREE.Matrix4().multiplyMatrices(discBase, makeTransform(0, 0.014, 0)),
-    });
-    // 12 raised sun rays radiating from boss to rim
-    for (let r = 0; r < 12; r++) {
-      const a = (r / 12) * Math.PI * 2;
-      goldParts.push({
-        geometry: new THREE.BoxGeometry(0.014, 0.012, 0.115),
-        matrix: new THREE.Matrix4().multiplyMatrices(
-          discBase,
-          makeTransform(Math.sin(a) * 0.11, 0.018, Math.cos(a) * 0.11, 0, a, 0),
-        ),
-      });
-    }
+    // The three tools (torch, pry bar, sun disc) are placed as single interactive pickup meshes
+    // inside this crate's straw bed by BlockoutScene (using INITIAL_TOOL_POSITIONS and
+    // CRATE_TOOL_ROTATIONS in src/hands/tools.ts) so each tool is seen once and disappears when taken.
   }
 
   // 2. Closed camp crates (5 total across 3 layout groups)
