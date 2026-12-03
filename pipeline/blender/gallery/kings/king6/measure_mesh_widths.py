@@ -25,7 +25,7 @@ STAFF = 9       # PARTS.index("staff") in build_king6.py
 is_staff = [pf is not None and int(round(pf[i].value)) == STAFF for i in range(len(me.vertices))]
 edges = [(co[e.vertices[0]], co[e.vertices[1]], is_staff[e.vertices[0]] or is_staff[e.vertices[1]]) for e in me.edges]
 rows = {}
-for f in [round(0.74 - 0.005 * i, 3) for i in range(0, 131)]:
+for f in [round(0.74 - 0.005 * i, 3) for i in range(0, 148)]:      # to 0.005 H: the foot block's rows too (measure_foot.py)
     z = z0 + f * H
     ys = []
     for a, b, st in edges:

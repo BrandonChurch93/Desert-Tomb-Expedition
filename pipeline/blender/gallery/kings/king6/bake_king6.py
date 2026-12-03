@@ -39,9 +39,14 @@ PID = {n: i for i, n in enumerate(PARTS)}
 ZIG = [(0.700, 0.072), (0.6615, 0.029), (0.612, 0.070), (0.563, 0.029), (0.512, 0.066), (0.4646, 0.028), (0.4195, 0.071),
        (0.3759, 0.028), (0.3377, 0.068), (0.3012, 0.027), (0.2615, 0.068), (0.2202, 0.030), (0.1821, 0.068), (0.1401, 0.028),
        (0.098, 0.066)]
-BAND_HALF = 0.0055      # the blue band's half thickness, across the band
+# Dec 3, 10:32 AM MT, measure_zigzag_2.py (zigzag_table.json), the sheet's band on the viewer's right, where no glare
+# lies on it: the stone is 0.0080 H broad square to the band (0.0106 here before), its middle line turns at 0.0682
+# and 0.0285 H from the middle line (0.0654 and 0.0299 here, read the same way). The turns go out 0.002 and in 0.001.
+ZIG = [(z_, x_ + 0.002 if x_ > 0.05 else x_ - 0.001) for z_, x_ in ZIG]
+BAND_HALF = 0.0042      # the stone band's half thickness, across the band (0.0055 before)
 BORDER = 0.0018         # the gold line on each side of it
-TESSERA = 0.0075        # one piece of stone along the band
+TESSERA = 0.0042        # one piece of stone along the band: the sheet's pieces are small squares, two rows across
+                        # the band (0.0075 long and one row before)
 MARK_H = 0.00130        # the fine hammer marks' depth in metres: set so that the normal map's tilt stands near King 1's
 # Which stone lies at which height on the sheet (measure_sheet_3.py, both bands alike): turquoise below 0.155, lapis to
 # 0.195, turquoise to 0.275, lapis to 0.355, turquoise to 0.435, lapis from there up to the arms (0.50). The V on the
@@ -308,6 +313,7 @@ def main():
     ax = np.abs(xf)
     dmin = np.full(x.shape, 9.0, dtype=np.float32)
     seg_i = np.zeros(x.shape, dtype=np.int32)
+    row_side = np.zeros(x.shape, dtype=bool)      # which side of the band's middle line: the two rows of pieces
     seg_u = np.zeros(x.shape, dtype=np.float32)
     for i, ((z0, x0), (z1, x1)) in enumerate(zip(ZIG[:-1], ZIG[1:])):
         dx, dz = x1 - x0, z1 - z0
@@ -316,16 +322,19 @@ def main():
         d = np.hypot(ax - (x0 + dx * t), zf - (z0 + dz * t))
         better = d < dmin
         dmin = np.where(better, d, dmin)
+        row_side = np.where(better, ((ax - x0) * dz - (zf - z0) * dx) > 0, row_side)
         seg_i = np.where(better, i, seg_i)
         seg_u = np.where(better, t * math.sqrt(ln2), seg_u)
     inlay = robe & (dmin < BAND_HALF)
     border = robe & (dmin >= BAND_HALF) & (dmin < BAND_HALF + BORDER)
+    # two rows of pieces across the band, the second set half a piece along
+    seg_u = seg_u + np.where(row_side, 0.5 * TESSERA, 0.0)
     cell = np.floor(seg_u / TESSERA).astype(np.int32)
     cu = seg_u / TESSERA - cell
     side = (xf > 0).astype(np.int32)
     # one number per piece of stone, 0 to 1, evenly spread and alike for no two neighbours (a whole-number hash: the
     # sine hash before it ran in slow waves along the band and turned whole stretches to the other stone)
-    n_ = cell.astype(np.int64) * 374761393 + seg_i.astype(np.int64) * 668265263 + side.astype(np.int64) * 982451653
+    n_ = cell.astype(np.int64) * 374761393 + seg_i.astype(np.int64) * 668265263 + side.astype(np.int64) * 982451653 + row_side.astype(np.int64) * 2246822519
     n_ = ((n_ ^ (n_ >> 13)) * 1274126177) & 0xFFFFFFFF
     hsh = (((n_ ^ (n_ >> 16)) & 0xFFFFFF) / float(1 << 24)).astype(np.float32)
     # the sheet's bands change from lapis to turquoise turn by turn, with single pieces of the other stone among them
@@ -335,19 +344,27 @@ def main():
     is_turq = by_height ^ (hsh > 0.955)
     stone = np.where(is_turq[..., None], np.array(TURQ, dtype=np.float32), np.array(LAPIS, dtype=np.float32))
     stone = stone * (0.82 + 0.36 * hsh)[..., None]
-    joint = (cu < 0.11) | (cu > 0.89) | (dmin > BAND_HALF - 0.0009)
+    joint = (cu < 0.11) | (cu > 0.89) | (dmin > BAND_HALF - 0.0006) | (dmin < 0.00035)
     alb = np.where(inlay[..., None], stone, alb)       # the joints between the pieces are in height and roughness only
     rough = np.where(inlay, np.where(joint, 0.62, 0.30 + 0.10 * hsh), rough)
     metal = np.where(inlay, 0.0, metal)
     height = np.where(inlay, -0.0009 - np.where(joint, 0.0004, 0.0) + 0.0002 * hsh, height)
     height = np.where(border, height + 0.0006, height)
     rough = np.where(border, 0.28, rough)
+    # the sheet's band has a second fine gold line outside its border, on each side (seen on an unmarked crop, STATED)
+    line2 = robe & (dmin >= BAND_HALF + BORDER + 0.0024) & (dmin < BAND_HALF + BORDER + 0.0036)
+    height = np.where(line2, height + 0.0005, height)
+    rough = np.where(line2, 0.28, rough)
     # the middle strip's two fine lines and the hem's line
-    lines = (part == PID["robe"]) & (n_fr > 0.15) & (zf > 0.096) & (zf < 0.700) & (np.abs(ax - 0.0185) < 0.0011)
+    # Dec 3, 10:32 AM MT: the centre band is 0.0346 H wide on the sheet between its two lines (0.037 here before), and the
+    # lines are raised gold rolls there, not cuts
+    lines = (part == PID["robe"]) & (n_fr > 0.15) & (zf > 0.096) & (zf < 0.700) & (np.abs(ax - 0.0173) < 0.0011)
     hem = (part == PID["robe"]) & (np.abs(zf - 0.094) < 0.0012)
     cut = lines | hem
-    height = np.where(cut, height - 0.0010, height)
-    rough = np.where(cut, 0.46, rough)
+    height = np.where(hem, height - 0.0010, height)
+    height = np.where(lines, height + 0.0010 * (1.0 - (np.abs(ax - 0.0173) / 0.0011) ** 2), height)
+    rough = np.where(hem, 0.46, rough)
+    rough = np.where(lines, 0.28, rough)
 
     # the tower: courses of masonry, a door in the lowest tier, windows above (dark, not metal)
     tower = part == PID["tower"]
@@ -408,7 +425,9 @@ def main():
         strand = 0.5 + 0.5 * np.cos(2.0 * math.pi * su)
         hang = np.clip((0.768 - zf) / 0.012, 0.0, 1.0)             # 0 on the cheeks, 1 from 0.756 H down
         relief = dome
-        height = np.where(beard, 0.0013 * relief - 0.0005, height)
+        # 1.5 mm (1.3 before): the curls hardly read from the aisle. At 1.7 mm the whole's tilt p99 stood at 0.1998,
+        # over King 1's 0.1969, with 37 % of the steepest texels in the beard.
+        height = np.where(beard, 0.0015 * relief - 0.0005, height)
         rough = np.where(beard, rough + 0.02 * (1.0 - relief), rough)
     # the cobra: ribs across its hood
     cobra = (part == PID["uraeus"]) & (zf > 0.84)

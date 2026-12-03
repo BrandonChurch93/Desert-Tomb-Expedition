@@ -268,16 +268,20 @@ def apply_targets(basemesh):
         ("cheek/l-cheek-bones-incr", 0.35), ("cheek/r-cheek-bones-incr", 0.35),
         ("nose/nose-scale-vert-incr", 0.35), ("nose/nose-greek-incr", 0.45), ("nose/nose-width2-incr", 0.20),
         ("nose/nose-scale-depth-incr", 0.20),
-        ("mouth/mouth-scale-horiz-incr", 0.15), ("mouth/mouth-lowerlip-volume-incr", 0.30),
+        # Dec 3, 10:32 AM MT (the lead: the mouth read as a wide grin; the sheet's is closed and small). CHOSEN: the
+        # mouth is the base's own width (0.15 wider before) and the lips are thinner (lower 0.30 and upper 0.20 before).
+        ("mouth/mouth-scale-horiz-incr", 0.0), ("mouth/mouth-lowerlip-volume-incr", 0.05),
         # Dec 3, 9:12 AM MT round, measure_face.py: the sheet's lip line stands at 0.772 H, the mesh's stood at 0.768
         ("mouth/mouth-trans-up", 0.50),
         # the sheet's cheeks are full and round over the beard (STATED by eye beside the clay; one view gives no depth)
         ("cheek/l-cheek-volume-incr", 0.35), ("cheek/r-cheek-volume-incr", 0.35),
-        ("mouth/mouth-upperlip-volume-incr", 0.20),
+        ("mouth/mouth-upperlip-volume-incr", 0.0),
         ("chin/chin-width-incr", 0.35), ("chin/chin-bones-incr", 0.30),
         ("ears/l-ear-scale-incr", 0.30), ("ears/r-ear-scale-incr", 0.30),
         ("ears/l-ear-wing-incr", 0.35), ("ears/r-ear-wing-incr", 0.35),
-        ("hands/l-hand-fingers-diameter-incr", 0.60), ("hands/r-hand-fingers-diameter-incr", 0.60),
+        # Dec 3, 10:32 AM MT: the fingers at the add-on's full thickness (0.60 before); the fist's height is still solved
+        # to the sheet's (fist_w)
+        ("hands/l-hand-fingers-diameter-incr", 1.0), ("hands/r-hand-fingers-diameter-incr", 1.0),
         ("arms/l-lowerarm-muscle-incr", 0.50), ("arms/r-lowerarm-muscle-incr", 0.50),
         ("arms/l-lowerarm-fat-incr", 0.40), ("arms/r-lowerarm-fat-incr", 0.40),
     ]
@@ -920,7 +924,9 @@ def build():
     # Dec 3, 9:52 AM MT: the upper edge without the step. The rings on the face stood 10 mm out of the skin 6 % of the way
     # down and 22 mm at 14 %: a ledge across the cheeks. Now the beard leaves the skin slowly (2, 7 and 16 mm), so its
     # upper edge lies in the cheek and is told by the curls alone.
-    WRAP = {0.0: (-0.004, 1.0), 0.06: (0.002, 1.0), 0.14: (0.007, 0.9), 0.24: (0.016, 0.55)}   # (offset from the skin, weight)
+    # Dec 3, 10:32 AM MT: in the hall the beard's upper slope faced up, away from the fires, and stood as a dark band
+    # from ear to ear (read as a grin). The beard lies closer on the cheeks (2, 7 and 16 mm off the skin before).
+    WRAP = {0.0: (-0.004, 1.0), 0.06: (0.001, 1.0), 0.14: (0.004, 0.95), 0.24: (0.010, 0.70)}   # (offset from the skin, weight)
     wrap_hits = 0
 
     def wrap_ring(ring, t):
@@ -1038,6 +1044,46 @@ def build():
                 rim.append(q)
         if len(rim) >= 12:
             tube(bm, rim + [rim[0]], rr_rim, segs=5, cap=False)
+        # Dec 3, 10:32 AM MT (the lead: the eyes read as dark holes; the sheet's are lidded gold eyes). The opening is
+        # closed by a lid: one low gold dome inside the rim, its edge on the face under the rim, its middle 0.0022 H
+        # in front of the lids' foremost edge, and the lid's own edge as a fine roll across its lower part. CHOSEN.
+        LID_BULGE = 0.0022 * H
+        lw, lh = ohw - 0.2 * rr_rim, ohh - 0.2 * rr_rim
+        edge = []
+        for i in range(NR):
+            th = 2 * math.pi * i / NR
+            c, sn = math.cos(th), math.sin(th)
+            ex_, ez_ = ocx + lw * c, ocz + lh * (1.0 if sn >= 0 else -1.0) * abs(sn) ** 1.25
+            q = on_face(ex_, ez_, 0.0)
+            edge.append((ex_, q[1] if q is not None else None, ez_))
+        ys_ = [q[1] for q in edge if q[1] is not None]
+        if len(ys_) >= 12:
+            y_mean, y_front = sum(ys_) / len(ys_), min(ys_) - LID_BULGE
+            lid_rings = []
+            for s_ in (1.0, 0.72, 0.44, 0.18):
+                ring_ = []
+                for ex_, ey_, ez_ in edge:
+                    ey_ = y_mean if ey_ is None else ey_
+                    ring_.append(bm.verts.new((ocx + (ex_ - ocx) * s_, s_ * s_ * ey_ + (1.0 - s_ * s_) * y_front, ocz + (ez_ - ocz) * s_)))
+                lid_rings.append(ring_)
+            mid_ = bm.verts.new((ocx, y_front, ocz))
+            for ra, rb in zip(lid_rings[:-1], lid_rings[1:]):
+                for i in range(NR):
+                    j = (i + 1) % NR
+                    bm.faces.new((ra[i], ra[j], rb[j], rb[i]))
+            for i in range(NR):
+                bm.faces.new((lid_rings[-1][i], lid_rings[-1][(i + 1) % NR], mid_))
+            # closed at the back, inside the head, so that the normals' outside is not in doubt
+            back_ = bm.verts.new((ocx, y_mean + 0.0030 * H, ocz))
+            for i in range(NR):
+                bm.faces.new((lid_rings[0][(i + 1) % NR], lid_rings[0][i], back_))
+            lid_line = []
+            for i in range(13):
+                u = -0.86 + 1.72 * i / 12
+                vz = -0.42 * (1.0 - u * u)
+                s2 = min(1.0, u * u + vz * vz)
+                lid_line.append((ocx + lw * u, s2 * y_mean + (1.0 - s2) * y_front - 0.0003 * H, ocz + lh * vz))
+            tube(bm, lid_line, lambda t: 0.00055 * H * (1.0 - 0.6 * abs(2 * t - 1) ** 3), segs=4)
         sgn = 1.0 if ocx > 0 else -1.0
         brow = []
         NBW = 18

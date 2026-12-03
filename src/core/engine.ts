@@ -1126,6 +1126,13 @@ export class Engine {
         const r = this.drawBlockoutFrame(true); // King 6
         return { ...r, view }; // King 6
       } // King 6
+      if (view === 'gallery.king6.face') { // King 6: a close of the face from the same eye point in the aisle
+        this.blockout?.galleryUnit?.setTier(this.tier); // King 6
+        this.setPhase3View('gallery.look'); // King 6
+        this.setCamera([1.00, -1.85, -78.10], [-3.75, 0.02, -78.90], 11.0); // King 6: the face stands at 0.80 H (y 0.0)
+        const r = this.drawBlockoutFrame(true); // King 6
+        return { ...r, view }; // King 6
+      } // King 6
       if (isPhase3View(view)) {
         this.blockout?.galleryUnit?.setTier(this.tier);
         this.setPhase3View(view);
