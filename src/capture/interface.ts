@@ -25,6 +25,10 @@ export function frameInterface(engine: Engine) {
     step: (ticks: number) => engine.step(ticks),
     state: () => engine.sim.snapshot(),
     inputs: (list: Input[]) => { engine.sim.addInputs(list); return engine.sim.state.tick; },
+    /** The ids of the parts of the scene (for `npm run look -- --part <id>`). */
+    parts: () => engine.place.parts.map((p) => p.id),
+    /** A tuning look at one part: the fixed lighting of the view, the eye before the part. */
+    lookAt: (part: string) => engine.lookAt(part),
     /** Draws the stepped state as it stands (the rough picture of a test). */
     draw: () => engine.drawLive(true),
     events: () => ({ built: false, events: [], note: 'no sound events yet: Phase 0 has no sound and a take holds none' }),

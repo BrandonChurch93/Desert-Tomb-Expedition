@@ -17,6 +17,7 @@
     "budget": "node tools/budget.mjs",
     "determinism": "node tools/determinism.mjs",
     "look": "node tools/look.mjs",
+    "phase0-report": "node tools/phase0-report.mjs",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },

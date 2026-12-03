@@ -311,9 +311,9 @@ export class HeavyTestScene {
       }
       // a speck far off covers less than a pixel: its light falls with the square of its distance from the eye
       const ex = x - this.eye.x, ey = y - this.eye.y, ez = z - this.eye.z; const far2 = ex * ex + ey * ey + ez * ez;
-      lit *= far2 > 9 ? 9 / far2 : 1;
+      lit *= far2 > 16 ? 16 / far2 : 1;
       pa[i * 3] = x; pa[i * 3 + 1] = y; pa[i * 3 + 2] = z;
-      ca[i * 3] = lit * 0.9; ca[i * 3 + 1] = lit * 0.6; ca[i * 3 + 2] = lit * 0.32;
+      ca[i * 3] = lit * 1.2; ca[i * 3 + 1] = lit * 0.8; ca[i * 3 + 2] = lit * 0.42;
     }
     dp.needsUpdate = true; dc.needsUpdate = true;
   }

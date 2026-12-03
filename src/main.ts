@@ -43,7 +43,7 @@ async function start() {
     const f = (held.has('KeyW') || held.has('ArrowUp') ? 1 : 0) - (held.has('KeyS') || held.has('ArrowDown') ? 1 : 0);
     const r = (held.has('KeyD') ? 1 : 0) - (held.has('KeyA') ? 1 : 0);
     const t = (held.has('ArrowRight') || held.has('KeyE') ? 1 : 0) - (held.has('ArrowLeft') || held.has('KeyQ') ? 1 : 0);
-    pending = { tick: 0, move: [f, r], run: held.has('ShiftLeft') || held.has('ShiftRight'), turn: t };
+    pending = { tick: 0, move: [f, r], run: held.has('ShiftLeft') || held.has('ShiftRight'), turn: t, ...(pending && pending.light ? { light: pending.light } : {}) };
   };
   if (mode === 'live') {
     addEventListener('keydown', (e) => {

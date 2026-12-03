@@ -149,6 +149,21 @@ export class Engine {
     return { ...r, view };
   }
 
+  /** A tuning look at one part: the eye stands on the hall's middle line, a little before the part, and looks at it. */
+  lookAt(partId: string): FrameResult & { part: string; eye: number[] } {
+    const part = this.place.parts.find((p) => p.id === partId);
+    if (!part) throw new Error(`no part "${partId}" in preset ${this.preset}`);
+    const box = new THREE.Box3(); for (const m of part.meshes) box.expandByObject(m);
+    const c = box.getCenter(new THREE.Vector3()); const hall = this.place.hall;
+    const eyeY = hall.floorY + this.config.walk.eyeHeightM;
+    const x = Math.abs(c.x) < 0.5 ? 0 : c.x * 0.15;
+    const z = Math.min(hall.max[2] - 0.5, c.z + 2.6);
+    const dx = c.x - x, dy = c.y - eyeY, dz = c.z - z;
+    const m: Moment = { time: 0, x, z, floorY: hall.floorY, yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(dy, Math.hypot(dx, dz)), fires: hall.fires.map(() => -100000) };
+    const r = this.drawMoment(() => m, 0, 0);
+    return { ...r, part: partId, eye: [x, eyeY, z] };
+  }
+
   // ---- the stepped state -------------------------------------------------------------------------------------
 
   step(ticks: number): number { this.clock.takeOver(); this.sim.step(ticks); this.clock.advance(ticks); return this.sim.state.tick; }

@@ -5,6 +5,7 @@
 //      run          the frames in order on one load; their PNG files are written
 //      run-again    the same, on another fresh load; its PNG files are compared with the first run's, byte for byte
 //      out-of-order the frames in a seeded shuffled order on one load, each drawn twice in a row
+// Frames are picked after the first fire is lit: before it the dark hall is black, which proves little.
 // Writes out/work/determinism/determinism.json with the take's sha256 and each frame's sha256.
 // Works in chunks that can be picked up again (work.stepMinutes), with a log.
 import { join } from 'node:path';
@@ -44,7 +45,7 @@ for (const n of ['a', 'b']) {
 let frames = [];
 if (takes.length === 2) {
   const n = takes[0].frames;
-  frames = frameArg === 'auto' ? [0, Math.round(n * 0.2), Math.round(n * 0.45), Math.round(n * 0.7), n - 1] : frameArg.split(',').map(Number);
+  frames = frameArg === 'auto' ? [Math.round(n * 0.1), Math.round(n * 0.3), Math.round(n * 0.5), Math.round(n * 0.75), n - 1] : frameArg.split(',').map(Number);
 }
 // a seeded shuffle (a fixed order for a fixed seed; no unseeded random in a tool that proves sameness)
 const shuffled = frames.map((f, i) => ({ f, k: parseInt(sha256(`${config.seed}:${f}:${i}`).slice(0, 8), 16) })).sort((x, y) => x.k - y.k).map((x) => x.f);

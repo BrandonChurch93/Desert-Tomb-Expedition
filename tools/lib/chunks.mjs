@@ -24,7 +24,9 @@ export function openJob({ file, log, key, stepMinutes, fresh = false }) {
     /** Runs a unit unless it is done. Returns its result, or undefined if the step has no time left for it. */
     async unit(name, seconds, fn) {
       if (name in state.units) return state.units[name];
-      if (!this.timeFor(seconds)) { this.stopped = true; return undefined; }
+      // a unit longer than a whole step still runs, as the only unit of its step
+      if (!this.timeFor(seconds) && this.ran > 0) { this.stopped = true; return undefined; }
+      this.ran++;
       const t0 = Number(process.hrtime.bigint()) / 1e9;
       const result = await fn();
       const took = Number(process.hrtime.bigint()) / 1e9 - t0;
@@ -34,5 +36,6 @@ export function openJob({ file, log, key, stepMinutes, fresh = false }) {
       return state.units[name];
     },
     stopped: false,
+    ran: 0,
   };
 }
