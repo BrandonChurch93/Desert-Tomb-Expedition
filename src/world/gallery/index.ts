@@ -254,6 +254,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
             builtBay1 = loaded;
             hideBay1CodeStaging(meshes, torches.lights);
             loaded.setTorchLit(lastBay1Lit, Math.round(lastTimeS * 60));
+            loaded.setLitTorches(lastLit, lastTimeS);
             // Unified gallery fire system owns Torch Left 2's visual flame + live light
             loaded.flame.group.visible = false;
             loaded.flame.light.visible = false;
@@ -316,6 +317,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     lastBay1Lit = litFlags[0] ?? false;
     if (builtBay1) {
       builtBay1.setTorchLit(lastBay1Lit, tick);
+      builtBay1.setLitTorches(litFlags, timeS);
       builtBay1.flame.group.visible = false;
       builtBay1.flame.light.visible = false;
       builtBay1.flame.light.intensity = 0;

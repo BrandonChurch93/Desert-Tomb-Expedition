@@ -1,8 +1,8 @@
 // Loader for the four in-work gold king statues in Area 7 (The gallery of kings):
-// - King 7 (right 1, origin/agent/king7-mpfb @ 27a8855, stand-in)
-// - King 6 (left 2, origin/agent/king6-mpfb @ b290075, stand-in)
+// - King 7 (right 1, origin/agent/king7-mpfb @ e7d9861, stand-in)
+// - King 6 (left 2, origin/agent/king6-mpfb @ f972966, stand-in)
 // - King 2 (right 2, origin/agent/king2-mpfb @ c3156a2, stand-in)
-// - King 3 (left 3, origin/agent/king3-mpfb @ e4b95aa, stand-in; leaning by KING3_LEAN_CONTACT)
+// - King 3 (left 3, origin/agent/king3-mpfb @ ed15765, stand-in; leaning by KING3_LEAN_CONTACT)
 //
 // Uses the unified Gallery lighting law (src/world/gallery/lighting.ts):
 // - Each king's per-torch RGBM-pow4 fire sheets are summed into one HalfFloat sheet when lit torches change.
@@ -64,7 +64,7 @@ export const IN_WORK_KINGS: readonly InWorkKingSpec[] = [
     slot: 'right_1',
     label: 'Gold king, right 1: King 7 (stand-in)',
     sourceBranch: 'origin/agent/king7-mpfb',
-    sourceCommit: '27a8855',
+    sourceCommit: 'e7d9861',
     glb: 'king7/king7.glb',
     albedo: 'king7/king7_albedo.png',
     normal: 'king7/king7_normal.png',
@@ -81,7 +81,7 @@ export const IN_WORK_KINGS: readonly InWorkKingSpec[] = [
     slot: 'left_2',
     label: 'Gold king, left 2: King 6 (stand-in)',
     sourceBranch: 'origin/agent/king6-mpfb',
-    sourceCommit: 'b290075',
+    sourceCommit: 'f972966',
     glb: 'king6/king6.glb',
     albedo: 'king6/king6_albedo.png',
     normal: 'king6/king6_normal.png',
@@ -115,7 +115,7 @@ export const IN_WORK_KINGS: readonly InWorkKingSpec[] = [
     slot: 'left_3',
     label: 'Gold king, left 3: King 3 (stand-in, leaning)',
     sourceBranch: 'origin/agent/king3-mpfb',
-    sourceCommit: 'e4b95aa',
+    sourceCommit: 'ed15765',
     glb: 'king3/king3.glb',
     albedo: 'king3/maps/king3_albedo.png',
     normal: 'king3/maps/king3_normal.png',
@@ -358,7 +358,6 @@ async function loadSingleKing(
       GALLERY_LIGHTING_CONFIG.torchLiveDistanceM,
       GALLERY_LIGHTING_CONFIG.torchLiveDistanceM,
     ],
-    secondFixedGlintScale: 1.0,
   });
   uniforms.uGalleryTint.value.copy(
     computeBakeTint(GALLERY_LIGHTING_CONFIG.flameColorLinear, lampColor),

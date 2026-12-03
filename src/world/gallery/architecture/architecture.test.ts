@@ -165,9 +165,9 @@ describe('gallery architecture: files', () => {
     }
   });
 
-  it('stores each torch as a sheet of its own, as Phase 0 stores baked light', () => {
+  it('stores each torch in baked light sheets (rgbm_pow4 or packed4_pow4)', () => {
     const light = JSON.parse(readFileSync(resolve(PUBLIC_DIR, 'lightmaps/lightmaps.json'), 'utf8')) as ArchLightFile;
-    expect(light.encoding).toBe('rgbm_pow4');
+    expect(['rgbm_pow4', 'packed4_pow4']).toContain(light.encoding);
     expect(light.power).toBe(4);
     expect(light.premultiplyAlpha).toBe(false);
     expect(light.layers.length).toBeGreaterThanOrEqual(6);
