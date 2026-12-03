@@ -21,6 +21,7 @@ import {
   checkCallBudget,
   verifyWholeListTotals,
   validateRow1Prompts,
+  NOT_BOUGHT_CUE_IDS,
   buildRow1CallPlan,
 } from './lib/sound-checks.mjs';
 import { runDryRun, runPlan, runCheck } from './sound.mjs';
@@ -203,6 +204,22 @@ describe('prompts and totals', () => {
       soundTestList: 1610,
       totalPlanned: 1979,
     });
+  });
+
+  it('refuses a sound test list that holds a cue that is not bought: U01, U02, and H25 (addendum 006, rule 10)', () => {
+    expect([...NOT_BOUGHT_CUE_IDS]).toEqual(['U01', 'U02', 'H25']);
+    for (const id of ['U01', 'U02', 'H25']) {
+      expect(realCues.cues.some((c) => c.id === id), `${id} keeps its row in the list`).toBe(true);
+      const prompts = structuredClone(realPrompts);
+      const elevenlabs = structuredClone(realConfig.elevenlabs);
+      prompts.soundTest.cues[0].id = id;
+      elevenlabs.soundTest.cues[0] = id;
+      const res = validateRow1Prompts(prompts, realCues, elevenlabs);
+      expect(res.ok).toBe(false);
+      expect(res.errors).toContain(`soundTest must not include unbought cue ${id}`);
+    }
+    const ids = new Set(realPrompts.soundTest.cues.map((c) => c.id));
+    for (const id of NOT_BOUGHT_CUE_IDS) expect(ids.has(id), id).toBe(false);
   });
 
   it('builds exact row 1 call plan starting with price test P09 on eleven_text_to_sound_v3', () => {

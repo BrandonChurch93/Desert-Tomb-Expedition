@@ -828,6 +828,11 @@ export function verifyWholeListTotals(cuesData) {
   };
 }
 
+// Cues of sound/cues.json that are never bought: U01 and U02 (kit/07-QUALITY-BAR.md, line 111),
+// and H25, which is held as they are (kit/addenda/006-a-status-and-its-turn-cue-list.md, rule 10).
+// M33 is not in this list: its one take was bought with the sound test, and it gets no other.
+export const NOT_BOUGHT_CUE_IDS = Object.freeze(['U01', 'U02', 'H25']);
+
 export function validateRow1Prompts(promptsDoc, cuesData, elevenlabs) {
   const errors = [];
   const byId = new Map((cuesData.cues || []).map((c) => [c.id, c]));
@@ -916,7 +921,7 @@ export function validateRow1Prompts(promptsDoc, cuesData, elevenlabs) {
       continue;
     }
     if (got.id !== expId) errors.push(`soundTest[${i}].id (${got.id}) != ${expId}`);
-    if (got.id === 'U01' || got.id === 'U02') errors.push(`soundTest must not include unbought cue ${got.id}`);
+    if (NOT_BOUGHT_CUE_IDS.includes(got.id)) errors.push(`soundTest must not include unbought cue ${got.id}`);
     if (got.seconds !== cue.seconds) errors.push(`soundTest ${expId} seconds (${got.seconds}) != ${cue.seconds}`);
     if (got.type !== cue.type) errors.push(`soundTest ${expId} type (${got.type}) != ${cue.type}`);
     if (got.credits !== cue.credits_each) errors.push(`soundTest ${expId} credits (${got.credits}) != ${cue.credits_each}`);
