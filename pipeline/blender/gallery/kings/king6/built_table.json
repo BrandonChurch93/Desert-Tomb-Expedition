@@ -1,0 +1,266 @@
+{
+ "triangles": 51954,
+ "soles_y": -2.8,
+ "crown_top_y": 0.7,
+ "height_m": 3.5,
+ "place": {
+  "x": -3.85,
+  "z": -78.9,
+  "plinth_top_y": -2.8,
+  "faces": "+X, the aisle"
+ },
+ "rows": [
+  {
+   "what": "crown_top",
+   "sheet": 1.0,
+   "built": 1.0,
+   "diff": 0.0
+  },
+  {
+   "what": "tower_base",
+   "sheet": 0.899,
+   "built": 0.899,
+   "diff": 0.0
+  },
+  {
+   "what": "cap_front_edge",
+   "sheet": 0.841,
+   "built": 0.841,
+   "diff": 0.0
+  },
+  {
+   "what": "cap_side_edge",
+   "sheet": 0.826,
+   "built": 0.8218,
+   "diff": -0.0042
+  },
+  {
+   "what": "brow",
+   "sheet": 0.83,
+   "built": 0.8262,
+   "diff": -0.0038
+  },
+  {
+   "what": "eyes",
+   "sheet": 0.812,
+   "built": 0.8133,
+   "diff": 0.0013
+  },
+  {
+   "what": "mouth",
+   "sheet": 0.771,
+   "built": 0.7681,
+   "diff": -0.0029
+  },
+  {
+   "what": "chin",
+   "sheet": 0.74,
+   "built": 0.74,
+   "diff": -0.0
+  },
+  {
+   "what": "beard_bottom",
+   "sheet": 0.707,
+   "built": 0.7059,
+   "diff": -0.0011
+  },
+  {
+   "what": "shoulders",
+   "sheet": 0.693,
+   "built": 0.692,
+   "diff": -0.001
+  },
+  {
+   "what": "staff_top",
+   "sheet": 0.755,
+   "built": 0.755,
+   "diff": -0.0
+  },
+  {
+   "what": "staff_bottom",
+   "sheet": 0.528,
+   "built": 0.528,
+   "diff": 0.0
+  },
+  {
+   "what": "fist_staff",
+   "sheet": 0.623,
+   "built": 0.6076,
+   "diff": -0.0154
+  },
+  {
+   "what": "fist_rope",
+   "sheet": 0.604,
+   "built": 0.5973,
+   "diff": -0.0067
+  },
+  {
+   "what": "rope_bottom",
+   "sheet": 0.518,
+   "built": 0.4959,
+   "diff": -0.0221
+  },
+  {
+   "what": "rope_tail",
+   "sheet": 0.479,
+   "built": 0.4778,
+   "diff": -0.0012
+  },
+  {
+   "what": "hem",
+   "sheet": 0.094,
+   "built": 0.094,
+   "diff": 0.0
+  },
+  {
+   "what": "tower_top_w",
+   "sheet": 0.072,
+   "built": 0.072,
+   "diff": 0.0
+  },
+  {
+   "what": "tower_mid_w",
+   "sheet": 0.0825,
+   "built": 0.0,
+   "diff": -0.0825
+  },
+  {
+   "what": "tower_base_w",
+   "sheet": 0.0918,
+   "built": 0.0,
+   "diff": -0.0918
+  },
+  {
+   "what": "cap_top_w",
+   "sheet": 0.1331,
+   "built": 0.1331,
+   "diff": -0.0
+  },
+  {
+   "what": "cap_bottom_w",
+   "sheet": 0.1074,
+   "built": 0.112,
+   "diff": 0.0046
+  },
+  {
+   "what": "head_ears_w",
+   "sheet": 0.1198,
+   "built": 0.122,
+   "diff": 0.0022
+  },
+  {
+   "what": "face_w",
+   "sheet": 0.097,
+   "built": 0.0963,
+   "diff": -0.0007
+  },
+  {
+   "what": "beard_w_at_chin",
+   "sheet": 0.084,
+   "built": 0.0796,
+   "diff": -0.0044
+  },
+  {
+   "what": "beard_bottom_w",
+   "sheet": 0.053,
+   "built": 0.0524,
+   "diff": -0.0006
+  },
+  {
+   "what": "widest_w",
+   "sheet": 0.3004,
+   "built": 0.3,
+   "diff": -0.0004
+  },
+  {
+   "what": "hips_w",
+   "sheet": 0.2311,
+   "built": 0.2312,
+   "diff": 0.0001
+  },
+  {
+   "what": "knees_w",
+   "sheet": 0.1961,
+   "built": 0.194,
+   "diff": -0.0021
+  },
+  {
+   "what": "hem_w",
+   "sheet": 0.165,
+   "built": 0.165,
+   "diff": -0.0
+  },
+  {
+   "what": "foot_block_w",
+   "sheet": 0.1681,
+   "built": 0.1704,
+   "diff": 0.0023
+  },
+  {
+   "what": "foot_block_bottom_w",
+   "sheet": 0.177,
+   "built": 0.177,
+   "diff": -0.0
+  },
+  {
+   "what": "staff_w",
+   "sheet": 0.01,
+   "built": 0.011,
+   "diff": 0.001
+  },
+  {
+   "what": "fist_w",
+   "sheet": 0.06,
+   "built": 0.0813,
+   "diff": 0.0213
+  },
+  {
+   "what": "forearm_w",
+   "sheet": 0.043,
+   "built": 0.0568,
+   "diff": 0.0138
+  },
+  {
+   "what": "rope_w",
+   "sheet": 0.0075,
+   "built": 0.0075,
+   "diff": 0.0
+  },
+  {
+   "what": "coil_w",
+   "sheet": 0.086,
+   "built": 0.0934,
+   "diff": 0.0074
+  },
+  {
+   "what": "coil_h",
+   "sheet": 0.117,
+   "built": 0.1244,
+   "diff": 0.0074
+  },
+  {
+   "what": "fist_staff_x",
+   "sheet": -0.059,
+   "built": -0.0364,
+   "diff": 0.0226
+  },
+  {
+   "what": "fist_rope_x",
+   "sheet": 0.039,
+   "built": 0.0462,
+   "diff": 0.0072
+  },
+  {
+   "what": "staff_x",
+   "sheet": -0.07,
+   "built": -0.0738,
+   "diff": -0.0038
+  },
+  {
+   "what": "coil_x",
+   "sheet": 0.07,
+   "built": 0.0823,
+   "diff": 0.0123
+  }
+ ]
+}
