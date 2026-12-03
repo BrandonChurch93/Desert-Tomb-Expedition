@@ -415,7 +415,7 @@
       0.42
     ],
     "gain": 1.22,
-    "glow": 0.05,
+    "glow": 0.15,
     "goldGlowScale": 0.0,
     "envKnee": 0.10,
     "mirror": 1.25,
@@ -428,7 +428,7 @@
     "pillarSootOpacity": 0.08,
     "torchLightCap": 4.5,
     "torchLiveStrength": 3.2,
-    "torchLiveSpecularScale": 0.08,
+    "torchLiveSpecularScale": 0.22,
     "stoneLiveSpecularScale": 2.5,
     "stoneEnvScale": 6.0,
     "torchLiveDistanceM": 14.5,
