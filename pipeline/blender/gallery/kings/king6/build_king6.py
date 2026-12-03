@@ -95,7 +95,8 @@ SHEET = {
 
 # The robe's outline: (height, half width), from the outline profile of sheet_table.json.
 ROBE_HALF = [
-    (0.736, 0.052), (0.726, 0.077), (0.7136, 0.106), (0.700, 0.122), (0.6887, 0.130), (0.6638, 0.137),
+    (0.736, 0.050), (0.730, 0.0727), (0.726, 0.079), (0.720, 0.0934), (0.7136, 0.1075), (0.705, 0.119), (0.700, 0.124),
+    (0.6887, 0.130), (0.6638, 0.137),   # the rows over 0.69 from measure_widths.py
     (0.6265, 0.1405), (0.600, 0.1444), (0.5767, 0.1475), (0.5393, 0.150), (0.515, 0.143), (0.502, 0.1335),
     (0.4895, 0.124), (0.477, 0.119), (0.4521, 0.1165), (0.400, 0.1156), (0.365, 0.111), (0.3276, 0.1047),
     (0.290, 0.0969), (0.2654, 0.095), (0.228, 0.097), (0.2031, 0.098), (0.1658, 0.0945), (0.1284, 0.0887),
@@ -236,9 +237,9 @@ def apply_targets(basemesh):
     targets = [
         ("head/head-rectangular", 0.30), ("head/head-oval", 0.20), ("head/head-scale-horiz-incr", 0.30),
         ("forehead/forehead-scale-vert-decr", 0.15),
-        ("eyebrows/eyebrows-trans-forward", 0.45), ("eyebrows/eyebrows-trans-down", 0.20),
-        ("eyes/l-eye-scale-incr", 0.55), ("eyes/r-eye-scale-incr", 0.55),
-        ("eyes/l-eye-height2-incr", 0.35), ("eyes/r-eye-height2-incr", 0.35),
+        ("eyebrows/eyebrows-trans-forward", 0.75), ("eyebrows/eyebrows-trans-down", 0.20),
+        ("eyes/l-eye-scale-incr", 0.85), ("eyes/r-eye-scale-incr", 0.85),
+        ("eyes/l-eye-height2-incr", 0.55), ("eyes/r-eye-height2-incr", 0.55),
         ("eyes/l-eye-eyefold-up", 0.30), ("eyes/r-eye-eyefold-up", 0.30),
         ("eyes/l-eye-bag-decr", 0.50), ("eyes/r-eye-bag-decr", 0.50),
         ("cheek/l-cheek-bones-incr", 0.35), ("cheek/r-cheek-bones-incr", 0.35),
@@ -594,6 +595,14 @@ def build():
     # the skull's top stands inside the closed cap: not kept
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if v[play] == hid and v.co.z > (SHEET["cap_front_edge"] + 0.022) * H], context="VERTS")
 
+    # The neck stands behind the beard: on the sheet the outline's narrowest row there is the beard's (0.083 of H at
+    # 0.74, measure_widths.py), so the base's neck is drawn in under the jaw.
+    z_nk1, z_nk0 = 0.764 * H, 0.744 * H
+    for v in bm.verts:
+        if v[play] == hid and v.co.z < z_nk1:
+            wn = smooth(max(0.0, min(1.0, (z_nk1 - v.co.z) / (z_nk1 - z_nk0))))
+            v.co.x *= 1.0 - 0.42 * wn
+
     L = {  # the head's landmarks in the king's frame
         "chin": to_local(Vector((0, y_chin, z_chin))),
         "mouth": to_local(Vector((0, y_lip, z_mouth))),
@@ -794,7 +803,7 @@ def build():
                 poly.append(hix[v.index])
             hp.append(poly)
     head_bvh = BVHTree.FromPolygons(hv, hp)
-    WRAP = {0.0: (-0.005, 1.0), 0.06: (0.003, 1.0), 0.14: (0.009, 0.65), 0.24: (0.012, 0.3)}   # (offset from the skin, weight)
+    WRAP = {0.0: (-0.004, 1.0), 0.06: (0.006, 1.0), 0.14: (0.014, 0.65), 0.24: (0.018, 0.3)}   # (offset from the skin, weight)
     wrap_hits = 0
 
     def wrap_ring(ring, t):
@@ -815,20 +824,20 @@ def build():
             out.append((pt.x, pt.y, pt.z))
         return out
 
-    END = {0.90: (0.018, 1.00), 0.95: (0.009, 0.95), 0.98: (0.003, 0.84), 1.0: (0.0, 0.60)}   # the rounded end: (height over the bottom, scale)
+    END = {0.90: (0.014, 1.00), 0.95: (0.006, 0.97), 0.98: (0.002, 0.90), 1.0: (0.0, 0.72)}   # the rounded end: (height over the bottom, scale)
     for t in (0.0, 0.06, 0.14, 0.24, 0.36, 0.5, 0.64, 0.78, 0.90, 0.95, 0.98, 1.0):
         zf = z_ft + (z_bb - z_ft) * t
         a = lerp_table(BEARD_HALF, zf / H) * H
         if zf > L["chin"].z:
             a = max(a, face_half + 0.001 + 0.010 * smooth(t * 4.0))
         puff = smooth(min(1.0, t / 0.22))          # the beard grows out of the cheeks: its upper edge lies in the face
-        a *= 0.90 + 0.10 * puff
+        a *= 0.94 + 0.06 * puff
         front_y = y_face - 0.001 - 0.005 * puff - 0.040 * smooth(t * 3.0) + 0.030 * t   # a little proud of the chin, slants back
         back_y = y_back_top + (front_y + 0.13 - y_back_top) * smooth(t * 1.5)
         cy = 0.5 * (front_y + back_y)
         d = 0.5 * (back_y - front_y)
-        exp = 2.0 + 0.3 * t
-        z_off, sc_end = END.get(t, (0.018, 1.0))
+        exp = 2.2 + 0.5 * t
+        z_off, sc_end = END.get(t, (0.014, 1.0))
         a, d = a * sc_end, d * sc_end
 
         def zfn(th, t=t, z_off=z_off):
@@ -844,7 +853,7 @@ def build():
     bv = loft(bm, brings, cap_bottom=True, cap_top=True)
     for _ in range(3):                      # the step between the rings on the face and the free rings is smoothed out
         moved = {}
-        for j in range(1, len(bv) - 3):
+        for j in range(1, 6):
             for i in range(NB):
                 avg = (bv[j][(i - 1) % NB].co + bv[j][(i + 1) % NB].co + bv[j - 1][i].co + bv[j + 1][i].co) / 4.0
                 moved[(j, i)] = bv[j][i].co.lerp(avg, 0.5)

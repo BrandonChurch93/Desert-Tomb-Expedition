@@ -59,8 +59,11 @@ B=.tools/blender-4.5.17-linux-x64/blender
 python3 pipeline/blender/gallery/kings/king6/measure_sheet.py
 python3 pipeline/blender/gallery/kings/king6/measure_sheet_2.py
 python3 pipeline/blender/gallery/kings/king6/measure_zigzag.py
+python3 pipeline/blender/gallery/kings/king6/measure_widths.py      # the outline's width by height, dust kept (writes widths_table.json)
 # 2. shape, pose, dress, export (writes king6.glb, built_table.json, out/work/king6/king6.blend, a clay still)
 $B --background --python pipeline/blender/gallery/kings/king6/build_king6.py -- --clay out/work/king6/clay.png
+# 2b. the mesh's widths beside the sheet's (writes widths_built.json)
+$B --background out/work/king6/king6.blend --python pipeline/blender/gallery/kings/king6/measure_mesh_widths.py
 # 3. the maps, on the figure's own mesh (writes the three maps and a still with maps, framed as on the sheet)
 $B --background --python pipeline/blender/gallery/kings/king6/bake_king6.py -- --still out/work/king6/maps.png
 # 4. the fire light of his place, on the second UV set (writes the two fire layers and their json)
@@ -86,3 +89,11 @@ python3 pipeline/blender/gallery/kings/king6/measure_world_still.py out/work/sti
   them or does not fix them.
 - The ceiling blocker's colour in the light bake is CHOSEN (the bay has no ceiling map yet).
 - The fire layers are a first bake against plain blockers; the last bake follows when the hall's architecture stands.
+- The fire layers are bound at 0.3 of the bay's strength (`KING6_LIGHT_INTENSITY` in `king6.ts`): the lead's rule of
+  Dec 3 for every king, until the hall's light is decided.
+- The rope's thickness (0.0085 of H) is STATED by eye on an unmarked crop of the sheet, not measured by code.
+- Depths (front to back) are CHOSEN: the sheet is one view.
+- The beard's upper rings are laid on the base's face by rays toward the head's axis; the base's neck is drawn in
+  under the jaw so that the beard is the outline's narrowest row there, as on the sheet.
+- The outline's widths at shoulder, elbow, hip, knee and hem: `widths_table.json` (sheet) beside `widths_built.json`
+  (mesh).

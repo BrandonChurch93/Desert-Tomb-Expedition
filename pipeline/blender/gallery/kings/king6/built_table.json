@@ -25,20 +25,20 @@
   {
    "what": "cap_front_edge",
    "sheet": 0.841,
-   "built": 0.8327,
-   "diff": -0.0083
+   "built": 0.8328,
+   "diff": -0.0082
   },
   {
    "what": "cap_side_edge",
    "sheet": 0.826,
-   "built": 0.8297,
-   "diff": 0.0037
+   "built": 0.8298,
+   "diff": 0.0038
   },
   {
    "what": "brow",
    "sheet": 0.83,
-   "built": 0.8262,
-   "diff": -0.0038
+   "built": 0.8263,
+   "diff": -0.0037
   },
   {
    "what": "eyes",
@@ -139,8 +139,8 @@
   {
    "what": "cap_bottom_w",
    "sheet": 0.1074,
-   "built": 0.1099,
-   "diff": 0.0025
+   "built": 0.1098,
+   "diff": 0.0024
   },
   {
    "what": "head_ears_w",
@@ -157,14 +157,14 @@
   {
    "what": "beard_w_at_chin",
    "sheet": 0.084,
-   "built": 0.0758,
-   "diff": -0.0082
+   "built": 0.0764,
+   "diff": -0.0076
   },
   {
    "what": "beard_bottom_w",
    "sheet": 0.053,
-   "built": 0.0516,
-   "diff": -0.0014
+   "built": 0.056,
+   "diff": 0.003
   },
   {
    "what": "widest_w",
