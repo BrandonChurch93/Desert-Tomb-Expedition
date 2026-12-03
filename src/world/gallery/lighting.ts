@@ -25,6 +25,7 @@ export interface GalleryLightingConfig {
   readonly goldNormalScale: number;
   readonly pillarNormalScale: number;
   readonly cobwebOpacity: number;
+  readonly cobwebLift: number;
   readonly pillarSootOpacity: number;
   readonly torchLightCap: number;
   readonly torchLiveStrength: number;
@@ -43,8 +44,8 @@ const rawGalleryLighting =
 
 /** Gallery lighting parameters loaded from config/look.json (look.file). */
 export const GALLERY_LIGHTING_CONFIG: GalleryLightingConfig = {
-  flameColorLinear: rawGalleryLighting.flameColorLinear ?? [1.0, 0.85, 0.70],
-  gain: rawGalleryLighting.gain ?? 1.55,
+  flameColorLinear: rawGalleryLighting.flameColorLinear ?? [1.0, 0.74, 0.54],
+  gain: rawGalleryLighting.gain ?? 1.35,
   glow: rawGalleryLighting.glow ?? 0.65,
   goldGlowScale: rawGalleryLighting.goldGlowScale ?? 0.0,
   envKnee: rawGalleryLighting.envKnee ?? 0.12,
@@ -54,6 +55,7 @@ export const GALLERY_LIGHTING_CONFIG: GalleryLightingConfig = {
   goldNormalScale: rawGalleryLighting.goldNormalScale ?? 0.35,
   pillarNormalScale: rawGalleryLighting.pillarNormalScale ?? 0.45,
   cobwebOpacity: rawGalleryLighting.cobwebOpacity ?? 1.0,
+  cobwebLift: rawGalleryLighting.cobwebLift ?? 2.2,
   pillarSootOpacity: rawGalleryLighting.pillarSootOpacity ?? 0.14,
   torchLightCap: rawGalleryLighting.torchLightCap ?? 4.5,
   torchLiveStrength: rawGalleryLighting.torchLiveStrength ?? 3.2,
