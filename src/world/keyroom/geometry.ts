@@ -1,5 +1,5 @@
 // Procedural Three.js geometry builders for Area 6 (The key room / Spiked Ceiling).
-// Pure Three.js BufferGeometry, deterministic seeded PRNG, zero external assets, zero bpy, zero stand-ins.
+// Pure Three.js BufferGeometry, deterministic seeded PRNG, staging in code (stand-in), zero external assets, zero bpy.
 
 import * as THREE from 'three';
 import type { SeededRandom } from '../../core/random';

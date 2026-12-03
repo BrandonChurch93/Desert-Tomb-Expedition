@@ -6,7 +6,7 @@
 // - Doorway-sealing boulder heap, broken tilted lintels & court boulders (S13)
 // - Billowing dust/haze sheets & airborne stone chips / ember sparks
 // - Blinding warm canyon-mouth & exit-threshold daylight rescue shafts (Area 2/1 exit)
-// Zero Math.random, zero external URLs, zero stand-in placeholders.
+// Zero Math.random, zero external URLs; staging in code, stand-in until planned assets and particles are built.
 
 import * as THREE from 'three';
 import type { SeededRandom } from '../../core/random';
@@ -366,8 +366,8 @@ function buildSandCurtains(
   mesh.name = 'escape_sand_curtains';
   tagMesh(mesh, 'sand_curtains', {
     partId: 'escape.sand-streams',
-    isStandIn: false,
-    standin: false,
+    isStandIn: true,
+    standin: true,
   });
   return { mesh, geometry };
 }

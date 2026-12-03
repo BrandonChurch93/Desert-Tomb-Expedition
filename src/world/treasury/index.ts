@@ -1,5 +1,5 @@
 // Phase 4 builder for Area 4a (The side room / treasury).
-// Deterministic seeded PRNG, procedural Three.js geometry + PBR textures, zero external URLs, zero bpy, zero stand-ins.
+// Deterministic seeded PRNG, staging-in-code Three.js geometry + PBR textures (stand-in), zero external URLs, zero bpy.
 
 import * as THREE from 'three';
 import { hashString, SeededRandom, smoothNoise } from '../../core/random';
@@ -51,7 +51,7 @@ export interface TreasuryUnitResult {
 
 /**
  * Builds the complete Phase 4 Side Treasury unit (Area 4a).
- * 100% deterministic from `seed` and `tier`; zero stand-ins; well within rough-tier budgets.
+ * 100% deterministic from `seed` and `tier`; staging in code (stand-in); well within rough-tier budgets.
  */
 export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryUnitResult {
   const seed = options.seed ?? TREASURY_DEFAULT_SEED;

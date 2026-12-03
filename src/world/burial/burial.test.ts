@@ -1,6 +1,6 @@
 // Unit tests for src/world/burial (Phase 4 · Area 8 Burial Chamber & Sarcophagus):
 // Verifies deterministic seeded builds, rough/preview/film budgets, Area 8 layout bounds,
-// horizontal sliding sarcophagus lid + hero mask pickup controls, zero stand-ins, and dispose().
+// horizontal sliding sarcophagus lid + hero mask pickup controls, stand-in flags, and dispose().
 
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
@@ -191,7 +191,7 @@ describe('src/world/burial (Phase 4 · Area 8 Burial Chamber & Sarcophagus)', ()
     expect(() => unit.dispose()).not.toThrow();
   });
 
-  it('has zero stand-ins on group, sub-groups, and every mesh', () => {
+  it('tags group, sub-groups, and every code-staged mesh as stand-ins', () => {
     const unit = buildBurialUnit({ seed: 1, tier: 'rough' });
     expect(unit.group.userData.isStandIn).toBe(true);
     expect(unit.group.userData.standin).toBe(true);

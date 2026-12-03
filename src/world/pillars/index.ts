@@ -1,5 +1,5 @@
 // Phase 4 builder for Area 4 (The hall of pillars).
-// Deterministic seeded PRNG, procedural Three.js geometry + PBR textures, zero external URLs, zero bpy, zero stand-ins.
+// Deterministic seeded PRNG, staging-in-code Three.js geometry + PBR textures (stand-in), zero external URLs, zero bpy.
 
 import * as THREE from 'three';
 import { hashString, SeededRandom, smoothNoise } from '../../core/random';
@@ -56,7 +56,7 @@ export interface PillarsUnitResult {
 
 /**
  * Builds the complete Phase 4 Hall of Pillars unit (Area 4).
- * 100% deterministic from `seed` and `tier`; zero stand-ins; well within rough-tier and unit budgets.
+ * 100% deterministic from `seed` and `tier`; staging in code (stand-in); well within rough-tier and unit budgets.
  */
 export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnitResult {
   const seed = options.seed ?? PILLARS_DEFAULT_SEED;

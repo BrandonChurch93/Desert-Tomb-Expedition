@@ -19,14 +19,13 @@ describe('Phase 2 step 8 — parts/PARTS.json and parts/judged-views.json', () =
     }
   });
 
-  it('audits all 101 parts with valid states, stand-in hashes, pure-code built notes, and unique ids', () => {
+  it('audits all 101 parts as stand-in with valid states, stand-in hashes, notes, and unique ids', () => {
     const seenIds = new Set<string>();
     const validStates = new Set(partsDoc.states);
     expect(validStates.has('built')).toBe(true);
     expect(validStates.has('stand-in')).toBe(true);
     expect(validStates.has('fallback')).toBe(true);
 
-    const expectedBuiltIds = new Set(['escape.sand-streams', 'hands.pickup-messages']);
     let builtCount = 0;
     let standInCount = 0;
     let fallbackCount = 0;
@@ -52,24 +51,19 @@ describe('Phase 2 step 8 — parts/PARTS.json and parts/judged-views.json', () =
         expect(p.files.length).toBeGreaterThan(0);
         expect(typeof p.standInSha256).toBe('object');
 
-        if (expectedBuiltIds.has(p.id)) {
-          expect(p.state).toBe('built');
-          expect(p.note).toContain('kit/03-METHOD.md');
-          builtCount += 1;
-        } else {
-          expect(p.state).toBe('stand-in');
-          expect(p.sourceBranch).toBeUndefined();
-          expect(p.sourceCommit).toBeUndefined();
-          // Every stand-in row keeps its files and records their sha256 in standInSha256
-          for (const f of p.files) {
-            expect(typeof f.path).toBe('string');
-            expect(typeof f.sha256).toBe('string');
-            expect(f.sha256).toMatch(/^[0-9a-f]{64}$/);
-            expect(p.standInSha256[f.path]).toBe(f.sha256);
-          }
-          standInCount += 1;
+        expect(p.state).toBe('stand-in');
+        expect(p.sourceBranch).toBeUndefined();
+        expect(p.sourceCommit).toBeUndefined();
+        // Every stand-in row keeps its files and records their sha256 in standInSha256
+        for (const f of p.files) {
+          expect(typeof f.path).toBe('string');
+          expect(typeof f.sha256).toBe('string');
+          expect(f.sha256).toMatch(/^[0-9a-f]{64}$/);
+          expect(p.standInSha256[f.path]).toBe(f.sha256);
         }
+        standInCount += 1;
 
+        if (p.state === 'built') builtCount += 1;
         if (p.state === 'fallback') fallbackCount += 1;
 
         if (p.usedBy !== undefined) {
@@ -83,8 +77,8 @@ describe('Phase 2 step 8 — parts/PARTS.json and parts/judged-views.json', () =
     }
 
     expect(seenIds.size).toBe(101);
-    expect(builtCount).toBe(2);
-    expect(standInCount).toBe(99);
+    expect(builtCount).toBe(0);
+    expect(standInCount).toBe(101);
     expect(fallbackCount).toBe(0);
   });
 

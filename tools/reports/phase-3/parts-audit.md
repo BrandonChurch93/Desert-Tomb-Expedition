@@ -5,8 +5,8 @@ Audited against `kit/03-METHOD.md` (The parts register and fallback chain; Part-
 ## Counts by State
 
 - Total: 101
-- `built`: 2
-- `stand-in`: 99
+- `built`: 0
+- `stand-in`: 101
 - `fallback`: 0
 
 ## Counts by Unit
@@ -22,9 +22,9 @@ Audited against `kit/03-METHOD.md` (The parts register and fallback chain; Part-
 | `keyroom` | 5 | 0 | 5 | 0 |
 | `gallery` | 7 | 0 | 7 | 0 |
 | `burial` | 10 | 0 | 10 | 0 |
-| `escape` | 6 | 1 | 5 | 0 |
+| `escape` | 6 | 0 | 6 | 0 |
 | `scorpion` | 2 | 0 | 2 | 0 |
-| `hands` | 11 | 1 | 10 | 0 |
+| `hands` | 11 | 0 | 11 | 0 |
 
 ## All 101 Parts
 
@@ -115,7 +115,7 @@ Audited against `kit/03-METHOD.md` (The parts register and fallback chain; Part-
 | 83 | `escape` | `escape.king-lying-broken-across-the-aisle` | Rooms that break | `stand-in` | Code staging only; planned Blender pre-broken meshes and data-backed surface maps (Rooms that break) are not built. |
 | 84 | `escape` | `escape.doorway-at-the-end-of-the-gallery` | Rooms that break | `stand-in` | Code staging only; planned Blender pre-broken meshes and data-backed surface maps (Rooms that break) are not built. |
 | 85 | `escape` | `escape.night-sky-with-the-band-of-the-galaxy` | The places | `stand-in` | Code staging only; planned painted sky dome asset (The places) is currently a code-drawn canvas texture. |
-| 86 | `escape` | `escape.sand-streams` | Fire gold and dust; Rooms that break | `built` | Pure-code animated sand streams implemented in src/world/escape/geometry.ts and index.ts; planned as code particles in Fire gold and dust ("sand trickles from cracks") and Rooms that break ("streams from every seam ... as particles from the tick and the seed"). |
+| 86 | `escape` | `escape.sand-streams` | Rooms that break | `stand-in` | Staging in code, a stand-in: rule 55 lists code-written shapes and surfaces as stand-ins and does not hold sand; Rooms that break plans streams stepped on the fixed clock and written into the take with streams from every seam, cones where they land, and dust clouds as particles from tick and seed, whereas what stands is eleven pairs of crossed planes on fixed vents. |
 | 87 | `escape` | `escape.falling-ceiling-pieces` | Rooms that break | `stand-in` | Code staging only; Rooms that break plans ceiling pieces broken ahead of time by script in Blender. |
 | 88 | `escape` | `escape.broken-lintel-pieces-over-the-blocked-doorway` | Rooms that break | `stand-in` | Code staging only; planned Blender pre-broken meshes and data-backed surface maps (Rooms that break) are not built. |
 | 89 | `scorpion` | `scorpion.giant-scorpion` | The creatures | `stand-in` | Code staging only; code gait rig exists, but planned Blender-scripted body parts and quality-team glossy black armour surfaces are not built. |
@@ -130,4 +130,4 @@ Audited against `kit/03-METHOD.md` (The parts register and fallback chain; Part-
 | 98 | `hands` | `hands.in-the-hand-gold-burial-mask` | Hero things; The hands and the tools | `stand-in` | Code staging only; planned Blender-sculpted hero prop from sheet and data-backed surface maps are not built. |
 | 99 | `hands` | `hands.walker-hands` | The hands and the tools | `stand-in` | Code staging only; tool logic/grips exist in code, but planned Blender-scripted models and quality-team data-backed surfaces are not built. |
 | 100 | `hands` | `hands.canvas-satchel` | The hands and the tools | `stand-in` | Code staging only; tool logic/grips exist in code, but planned Blender-scripted models and quality-team data-backed surfaces are not built. |
-| 101 | `hands` | `hands.pickup-messages` | Words in the world | `built` | Pure-code floating world-space serif lettering implemented in src/hands/tools.ts and src/scenes/blockout.ts; planned in Words in the world ("floats in the world near its thing ... plain serif letters in warm white with a soft dark shadow, and nothing else"). |
+| 101 | `hands` | `hands.pickup-messages` | Words in the world | `stand-in` | Staging in code, a stand-in: planned in code (Words in the world), but letters are drawn 64 px high on a 146 px canvas (~1.75 frame px per letter px at film 2160, not sharp at film tier) and use the machine's own Georgia/Times New Roman instead of a bundled SIL OFL font loaded before capture. |

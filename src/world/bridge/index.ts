@@ -1,6 +1,6 @@
 // Phase 4 unit builder for Area 5 (The blade bridge / Chasm & Pendulum Bridge).
 // Deterministic seeded PRNG, procedural Three.js geometry + PBR textures, zero external URLs, zero bpy.
-// Zero stand-ins (userData.isStandIn = false, userData.standin = false, userData.unit = 'bridge', areaId = '5').
+// Staging in code, stand-in (userData.isStandIn = true, userData.standin = true, userData.unit = 'bridge', areaId = '5').
 
 import * as THREE from 'three';
 import { hashString, SeededRandom, smoothNoise } from '../../core/random';

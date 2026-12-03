@@ -1,6 +1,6 @@
 // Unit tests for src/world/gallery (Phase 3 · The look sample):
 // Verifies deterministic build, triangle/draw-call/texture budgets, bounding boxes matching
-// world/layout.json Area 7, torch lighting sync, and zero stand-in placeholders left in gallery.
+// world/layout.json Area 7, torch lighting sync, and stand-in flags across gallery.
 
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
@@ -117,7 +117,7 @@ describe('src/world/gallery (Phase 3 look sample)', () => {
     gallery.dispose();
   });
 
-  it('leaves zero stand-in placeholders in gallery (both standalone and wired into BlockoutScene)', () => {
+  it('tags all code-staged gallery meshes as stand-ins (both standalone and wired into BlockoutScene)', () => {
     const gallery = buildGalleryLookSample({ seed: 1 });
     let meshCount = 0;
     gallery.group.traverse((obj) => {

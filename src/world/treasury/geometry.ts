@@ -1,5 +1,5 @@
 // Procedural Three.js geometry builders for Area 4a (The side room / treasury).
-// Pure Three.js, deterministic from seed, zero bpy, zero stand-ins, disposes intermediate buffers cleanly.
+// Pure Three.js, deterministic from seed, staging in code (stand-in), zero bpy, disposes intermediate buffers cleanly.
 
 import * as THREE from 'three';
 import { SeededRandom } from '../../core/random';

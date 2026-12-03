@@ -1,6 +1,6 @@
 // Phase 4 unit builder for Area 9 (The escape: Rising Sand, Sand Falls, Falling Masonry, Daylight Rescue).
 // Deterministic seeded PRNG, procedural Three.js geometry + PBR textures, zero external URLs, zero bpy.
-// Zero stand-ins (userData.isStandIn = false, userData.standin = false, userData.unit = 'escape', userData.areaId = '9').
+// Staging in code, stand-in (userData.isStandIn = true, userData.standin = true, userData.unit = 'escape', userData.areaId = '9').
 
 import * as THREE from 'three';
 import { hashString, SeededRandom, smoothNoise } from '../../core/random';

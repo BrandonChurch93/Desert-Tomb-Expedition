@@ -1,6 +1,6 @@
 // Phase 4 integrated scene of the entire Desert Tomb Expedition route (Areas 1..9, including 4a treasury).
 // Every dimension and coordinate matches world/layout.json via src/scenes/colliders.ts.
-// All 12 units (10 world units + scorpion + hands) are wired with ZERO stand-ins:
+// All 12 units (10 world units + scorpion + hands) are wired as staging in code (stand-ins) until built assets replace them:
 //   - Area 1 (camp):     src/world/camp/
 //   - Area 2 (front):    src/world/front/
 //   - Area 3 (ramp):     src/world/ramp/
@@ -145,11 +145,8 @@ export interface MechanismVisualRefs {
   risingSandPlanes: Map<Exclude<EscapeRoomId, 'outside'>, THREE.Mesh>;
 }
 
-/** Pure-code planned parts currently implemented and `state: "built"` (`isStandIn = false`). */
-export const PURE_CODE_BUILT_PART_IDS: ReadonlySet<string> = new Set([
-  'hands.pickup-messages',
-  'escape.sand-streams',
-]);
+/** Pure-code planned parts currently `state: "built"` (empty while all 101 parts are staging in code / stand-ins). */
+export const PURE_CODE_BUILT_PART_IDS: ReadonlySet<string> = new Set();
 
 function isBuiltAssetOrPureCodePart(userData: Record<string, unknown> | undefined): boolean {
   if (!userData) return false;
@@ -162,8 +159,8 @@ function isBuiltAssetOrPureCodePart(userData: Record<string, unknown> | undefine
 
 /**
  * Stamps `standin` and `isStandIn` on an object tree without erasing existing metadata.
- * Code-built visual staging meshes/groups are marked `true`, except meshes belonging to
- * the 3 pure-code planned parts or loaded Blender assets (`blenderAsset: true`).
+ * Staging in code is marked `true` (stand-in), except parts in `PURE_CODE_BUILT_PART_IDS`
+ * or loaded Blender assets (`blenderAsset: true`).
  */
 function markBuiltTree(
   root: THREE.Object3D,
@@ -297,8 +294,8 @@ export class BlockoutScene {
     this.messagesGroup.userData = {
       unit: 'hands',
       partId: 'hands.pickup-messages',
-      isStandIn: false,
-      standin: false,
+      isStandIn: true,
+      standin: true,
     };
 
     this.root.add(this.holdersGroup);
@@ -663,8 +660,6 @@ export class BlockoutScene {
       mesh.name = `col_${c.id}`;
       mesh.userData = {
         colliderHelper: true,
-        standin: false,
-        isStandIn: false,
       };
       this.colliderHelpersGroup.add(mesh);
     }
@@ -720,9 +715,9 @@ export class BlockoutScene {
   }
 
   /**
-   * Returns a deterministic summary of all 12 built units (`camp`, `front`, `ramp`, `pillars`,
+   * Returns a deterministic summary of all 12 units (`camp`, `front`, `ramp`, `pillars`,
    * `treasury`, `bridge`, `keyroom`, `gallery`, `burial`, `escape`, `scorpion`, `hands`)
-   * verifying zero stand-in meshes remain anywhere in the scene.
+   * reporting mesh counts and how many remain staging in code (stand-ins).
    */
   getPhase4Summary(): Phase4SceneSummary {
     const tallyUnit = (unit: AllUnitId): UnitStandInSummary => {
@@ -769,16 +764,19 @@ export class BlockoutScene {
 
   private standInsDiagnosticActive = false;
   private savedMaterials = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
+  private savedSpriteMaterials = new Map<THREE.Sprite, THREE.SpriteMaterial>();
   private standInDiagMat: THREE.MeshBasicMaterial | null = null;
   private builtDiagMat: THREE.MeshBasicMaterial | null = null;
+  private standInSpriteDiagMat: THREE.SpriteMaterial | null = null;
+  private builtSpriteDiagMat: THREE.SpriteMaterial | null = null;
 
   setShowColliders(visible: boolean): void {
     this.colliderHelpersGroup.visible = visible;
   }
 
   /**
-   * Toggles the `standins` diagnostic view: highlights every code-built staging mesh
-   * (`userData.isStandIn === true`) in flat magenta and renders built pure-code parts
+   * Toggles the `standins` diagnostic view: highlights every staging-in-code stand-in mesh or sprite
+   * (`userData.isStandIn === true`) in flat magenta and renders built parts
    * and loaded Blender assets in dark charcoal.
    */
   setStandInsDiagnostic(enabled: boolean): void {
@@ -793,19 +791,36 @@ export class BlockoutScene {
         this.builtDiagMat = new THREE.MeshBasicMaterial({ color: 0x0d0d0d });
         this.disposables.push(this.builtDiagMat);
       }
+      if (!this.standInSpriteDiagMat) {
+        this.standInSpriteDiagMat = new THREE.SpriteMaterial({ color: 0xff008c });
+        this.disposables.push(this.standInSpriteDiagMat);
+      }
+      if (!this.builtSpriteDiagMat) {
+        this.builtSpriteDiagMat = new THREE.SpriteMaterial({ color: 0x0d0d0d });
+        this.disposables.push(this.builtSpriteDiagMat);
+      }
       this.savedMaterials.clear();
+      this.savedSpriteMaterials.clear();
       this.root.traverse((obj) => {
         if (obj === this.colliderHelpersGroup || obj.userData?.colliderHelper === true) return;
-        if (!(obj instanceof THREE.Mesh)) return;
-        this.savedMaterials.set(obj, obj.material);
         const isStandIn = obj.userData?.isStandIn === true || obj.userData?.standin === true;
-        obj.material = isStandIn ? this.standInDiagMat! : this.builtDiagMat!;
+        if (obj instanceof THREE.Mesh) {
+          this.savedMaterials.set(obj, obj.material);
+          obj.material = isStandIn ? this.standInDiagMat! : this.builtDiagMat!;
+        } else if (obj instanceof THREE.Sprite) {
+          this.savedSpriteMaterials.set(obj, obj.material);
+          obj.material = isStandIn ? this.standInSpriteDiagMat! : this.builtSpriteDiagMat!;
+        }
       });
     } else {
       for (const [mesh, mat] of this.savedMaterials.entries()) {
         mesh.material = mat;
       }
       this.savedMaterials.clear();
+      for (const [sprite, mat] of this.savedSpriteMaterials.entries()) {
+        sprite.material = mat;
+      }
+      this.savedSpriteMaterials.clear();
     }
   }
 
@@ -1024,10 +1039,11 @@ export class BlockoutScene {
       if (!sprite) {
         sprite = createFloatingWordSprite(msg);
         sprite.userData = {
+          ...sprite.userData,
           unit: 'hands',
           partId: 'hands.pickup-messages',
-          isStandIn: false,
-          standin: false,
+          isStandIn: true,
+          standin: true,
         };
         this.messageSprites.set(key, sprite);
         this.messagesGroup.add(sprite);

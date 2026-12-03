@@ -1,6 +1,6 @@
 // Tests for src/scenes/blockout.ts, colliders.ts, and mechanisms.ts:
 // Verifies every area (1..9 including 4a) and all 12 units (10 world units + scorpion + hands)
-// are wired with ZERO stand-ins, deterministic across seeds, synchronized with mechanisms and time stepping,
+// are wired as staging in code (stand-ins), deterministic across seeds, synchronized with mechanisms and time stepping,
 // and preserve exact floor heights and horizontal collision geometry.
 
 import { describe, it, expect } from 'vitest';
@@ -11,7 +11,7 @@ import { KEYROOM_SPIKED_CEILING } from '../world/keyroom';
 import { BURIAL_SARCOPHAGUS } from '../world/burial';
 
 describe('src/scenes/blockout.ts', () => {
-  it('wires all 10 world units plus scorpion and hands with code staging flagged as stand-ins (except pure-code built parts) and supports the standins diagnostic', () => {
+  it('wires all 10 world units plus scorpion and hands with all code staging flagged as stand-ins and supports the standins diagnostic', () => {
     const blockout = new BlockoutScene(1);
     expect([...blockout.areas.keys()]).toEqual(['1', '2', '3', '4', '4a', '5', '6', '7', '8', '9']);
 
@@ -32,18 +32,19 @@ describe('src/scenes/blockout.ts', () => {
       }
     }
 
-    // All 12 units (10 world units + scorpion + hands) must report staging meshes as stand-ins
-    // while escape.sand-streams remains a built pure-code mesh.
+    // All 12 units (10 world units + scorpion + hands) report staging meshes as stand-ins
+    // (0 built parts across all 101 rows).
     const summary = blockout.getPhase4Summary();
     expect(summary.seed).toBe(1);
     expect(summary.allUnitsZeroStandIns).toBe(false);
     expect(summary.totalStandInMeshes).toBeGreaterThan(0);
     for (const unit of ALL_UNIT_IDS) {
       expect(summary.units[unit].standInMeshes).toBeGreaterThan(0);
+      expect(summary.units[unit].builtMeshes).toBe(0);
     }
-    expect(summary.units.escape.builtMeshes).toBeGreaterThanOrEqual(1);
     expect(blockout.messagesGroup.userData.partId).toBe('hands.pickup-messages');
-    expect(blockout.messagesGroup.userData.isStandIn).toBe(false);
+    expect(blockout.messagesGroup.userData.isStandIn).toBe(true);
+    expect(blockout.messagesGroup.userData.standin).toBe(true);
 
     // standins diagnostic swaps staging mesh materials and restores them cleanly
     const sampleMesh = blockout.areas.get('7')!.meshes[0];

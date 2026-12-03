@@ -1,6 +1,6 @@
 // Procedural Three.js geometry builder for Area 8 (The burial chamber).
 // Matches world/layout.json Area 8 bounds, world/inventory.json props, and approved keys S10, S11, T-F.
-// 100% deterministic via SeededRandom; zero external URLs; zero stand-ins.
+// 100% deterministic via SeededRandom; zero external URLs; staging in code (stand-in).
 
 import * as THREE from 'three';
 import { SeededRandom } from '../../core/random';

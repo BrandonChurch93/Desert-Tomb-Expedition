@@ -1,6 +1,6 @@
 // Phase 4 unit builder for Area 3 (The entry ramp / descending entry corridor).
 // Deterministic seeded PRNG, procedural Three.js geometry + PBR textures, zero external URLs, zero bpy.
-// Zero stand-ins (userData.isStandIn = false, userData.standin = false, userData.unit = 'ramp').
+// Staging in code, stand-in (userData.isStandIn = true, userData.standin = true, userData.unit = 'ramp').
 
 import * as THREE from 'three';
 import { hashString, SeededRandom, smoothNoise } from '../../core/random';

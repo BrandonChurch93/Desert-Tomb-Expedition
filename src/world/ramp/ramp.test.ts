@@ -1,7 +1,7 @@
 // Unit tests for src/world/ramp (Phase 4 · Area 3 Entry Ramp):
 // Verifies deterministic build & update(t), triangle/draw-call/texture budgets across tiers,
 // bounding boxes matching world/layout.json Area 3, daylight-to-torchlight transition gradient,
-// trap stone & fire controls, and zero stand-in placeholders.
+// trap stone & fire controls, and stand-in flags.
 
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
@@ -126,7 +126,7 @@ describe('src/world/ramp (Phase 4 Area 3 entry ramp)', () => {
     ramp.dispose();
   });
 
-  it('has zero stand-in placeholders and tags every mesh with unit = ramp and isStandIn = false', () => {
+  it('tags every code-staged mesh as a stand-in with unit = ramp and isStandIn = true', () => {
     const ramp = buildRampUnit({ seed: 1, tier: 'rough' });
     expect(ramp.group.userData.isStandIn).toBe(true);
     expect(ramp.group.userData.unit).toBe(RAMP_UNIT);

@@ -603,6 +603,10 @@ export function createFloatingWordSprite(placement: WorldMessagePlacement): THRE
   );
   sprite.name = `msg_${placement.thing}_${placement.kind}`;
   sprite.userData = {
+    unit: 'hands',
+    partId: 'hands.pickup-messages',
+    isStandIn: true,
+    standin: true,
     messageThing: placement.thing,
     messageKind: placement.kind,
     messageText: placement.text,

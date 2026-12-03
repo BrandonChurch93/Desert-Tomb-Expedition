@@ -1,5 +1,5 @@
 // Pure Three.js procedural geometry builders for Area 3 (The entry ramp / entry corridor).
-// Deterministic from SeededRandom, low-draw-call merged & instanced meshes, zero stand-ins, zero bpy.
+// Deterministic from SeededRandom, low-draw-call merged & instanced staging meshes (stand-in), zero bpy.
 
 import * as THREE from 'three';
 import { SeededRandom } from '../../core/random';

@@ -345,7 +345,7 @@ function countGeometryTriangles(geom: THREE.BufferGeometry): number {
 
 /**
  * Builds the deterministic Phase 3 Review stop 1 sightline geometry for Area 8 (burial).
- * Every mesh has `userData.standin = false` and is positioned strictly from `world/layout.json`.
+ * Every mesh is staging in code, a stand-in (`userData.standin = true`), positioned strictly from `world/layout.json`.
  */
 export function buildBurialSample(seed = 1): BurialSampleResult {
   const group = new THREE.Group();

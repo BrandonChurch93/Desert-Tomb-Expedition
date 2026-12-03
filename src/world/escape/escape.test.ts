@@ -1,7 +1,7 @@
 // Unit tests for src/world/escape (Phase 4 · Area 9 Escape Sequence):
 // Verifies deterministic build & update(t), triangle/draw-call/texture budgets across rough/preview/film tiers,
 // Area 9 layout bounds matching world/layout.json, setEscapeProgress(0..1) animation, setActive(active),
-// zero stand-in placeholders, and clean dispose().
+// staging-in-code stand-in flags, and clean dispose().
 
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
@@ -179,7 +179,7 @@ describe('src/world/escape (Phase 4 Area 9 escape sequence)', () => {
     unit.dispose();
   });
 
-  it('tags code staging meshes as stand-ins and keeps escape.sand-streams as a built pure-code part', () => {
+  it('tags all code staging meshes (including escape.sand-streams) as stand-ins and disposes cleanly', () => {
     const unit = buildEscapeUnit({ seed: 1, tier: 'rough' });
     expect(unit.group.userData.isStandIn).toBe(true);
     expect(unit.group.userData.standin).toBe(true);
@@ -193,8 +193,8 @@ describe('src/world/escape (Phase 4 Area 9 escape sequence)', () => {
         meshCount += 1;
         const isSandStreams = obj.userData.partId === 'escape.sand-streams';
         if (isSandStreams) sandStreamsFound = true;
-        expect(obj.userData.isStandIn).toBe(!isSandStreams);
-        expect(obj.userData.standin).toBe(!isSandStreams);
+        expect(obj.userData.isStandIn).toBe(true);
+        expect(obj.userData.standin).toBe(true);
         expect(obj.userData.unit).toBe(ESCAPE_UNIT);
         expect(obj.userData.areaId).toBe(ESCAPE_AREA_ID);
       }

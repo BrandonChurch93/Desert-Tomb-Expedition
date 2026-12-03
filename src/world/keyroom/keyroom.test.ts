@@ -1,6 +1,6 @@
 // Unit tests for src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling):
 // Verifies determinism, budgets across rough/preview/film, Area 6 layout bounds matching
-// world/layout.json, ceiling descent + key pedestal, zero stand-ins, flickering wall torches, and dispose().
+// world/layout.json, ceiling descent + key pedestal, stand-in flags, flickering wall torches, and dispose().
 
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
@@ -181,7 +181,7 @@ describe('src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling)', () =
     expect(() => unit.dispose()).not.toThrow();
   });
 
-  it('has zero stand-ins on group, sub-groups, and every mesh (userData.isStandIn = false, unit = keyroom, areaId = 6)', () => {
+  it('tags group, sub-groups, and every code-staged mesh as stand-ins (userData.isStandIn = true, unit = keyroom, areaId = 6)', () => {
     const unit = buildKeyroomUnit({ seed: 1, tier: 'rough' });
     for (const grp of [unit.group, unit.spikedCeiling, unit.keyPedestal]) {
       expect(grp.userData.isStandIn).toBe(true);

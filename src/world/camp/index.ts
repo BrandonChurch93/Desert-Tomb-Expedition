@@ -1,6 +1,6 @@
 // Phase 4 builder for Area 1 (The dig camp).
 // Deterministic seeded PRNG, procedural Three.js geometry + PBR textures, zero external URLs, zero bpy.
-// Zero stand-ins (userData.isStandIn = false, userData.standin = false, userData.unit = 'camp').
+// Staging in code, stand-in (userData.isStandIn = true, userData.standin = true, userData.unit = 'camp').
 
 import * as THREE from 'three';
 import { hashString, SeededRandom, smoothNoise } from '../../core/random';
@@ -74,7 +74,7 @@ function tagCampMesh(
 
 /**
  * Builds the complete Phase 4 Expedition Camp unit (Area 1).
- * 100% deterministic for a given (seed, tier); zero stand-ins; stays within budgets.rough.
+ * 100% deterministic for a given (seed, tier); staging in code (stand-in); stays within budgets.rough.
  */
 export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   const seed = options.seed ?? CAMP_DEFAULT_SEED;
@@ -103,7 +103,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     tier,
   };
 
-  // Assemble low-draw-call merged meshes (zero stand-ins)
+  // Assemble low-draw-call merged staging meshes (stand-ins)
   const sandMesh = tagCampMesh(
     terrain.sand,
     materials.sandGround,

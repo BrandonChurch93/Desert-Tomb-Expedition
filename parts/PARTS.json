@@ -18,7 +18,7 @@
     "name": "human-readable part name from world/inventory.json or config/showcase.json",
     "method": "planned build method (mesh, rigged-mesh, mesh-with-fire, particle-fx, sky-dome, world-text)",
     "notes": "provenance and placement notes from world/inventory.json and config/showcase.json",
-    "note": "status note explaining why a part is stand-in, built, or fallback (built pure-code rows quote kit/03-METHOD.md)",
+    "note": "status note explaining why a part is stand-in, built, or fallback",
     "sourceBranch": "for built visual parts: git work branch that produced the exported model and baked/surface maps",
     "sourceCommit": "for built visual parts: git commit SHA that produced the exported model and baked/surface maps"
   },
@@ -3513,7 +3513,7 @@
           "unit": "escape",
           "id": "escape.sand-streams",
           "name": "Sand streams",
-          "state": "built",
+          "state": "stand-in",
           "method": "particle-fx",
           "notes": "count: 2 wisps off the cliff in area 2; 1 from the ceiling crack in area 7; 5 or more in the gallery and thin falls over the blocks in the doorway of the fallen front in area 9; areas: 2, 7, 9; ref: Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png",
           "files": [
@@ -3538,12 +3538,18 @@
               "sha256": "a93aff5a58a163babcc99a8112071101d4bc4aa28d28b775633f04b716514fa5"
             }
           ],
-          "standInSha256": {},
+          "standInSha256": {
+            "src/world/escape/geometry.ts": "1e6df0a9899274752f4e9a709e57aca39df26e37109d71e38654039fbc6da2f5",
+            "src/world/escape/index.ts": "fa43fc580ab786c012ae752b1268ea40c387d28cdef5f045a673a23de4a40d86",
+            "src/world/escape/materials.ts": "738673fe6b65a4a8f6815180f8a9d6bc3a44fcfc87f7a8ce5bce802851508986",
+            "src/world/escape/spec.ts": "82b049fe6be7ca1190f6c6a1bf595d8cac2deff40c03d343d97056e4db1b9a01",
+            "src/world/escape/textures.ts": "a93aff5a58a163babcc99a8112071101d4bc4aa28d28b775633f04b716514fa5"
+          },
           "usedBy": [
             "front",
             "gallery"
           ],
-          "note": "Pure-code planned part (kit/03-METHOD.md, Rooms that break: \"with streams from every seam, cones where they land, and dust clouds as particles from the tick and the seed\"; Fire gold and dust: \"and sand trickles from cracks\")."
+          "note": "Staging in code, a stand-in: rule 55 lists shapes and surfaces written in code as stand-ins and does not include sand; kit/03-METHOD.md (Rooms that break) plans rising sand streams stepped on the fixed clock and written into the take with streams from every seam, cones where they land, and dust clouds as particles from the tick and the seed, whereas what stands is eleven pairs of crossed planes on fixed vents."
         },
         {
           "unit": "escape",
@@ -4085,7 +4091,7 @@
           "unit": "hands",
           "id": "hands.pickup-messages",
           "name": "Floating world-space pick-up, drop, and door-seal messages",
-          "state": "built",
+          "state": "stand-in",
           "method": "world-text",
           "notes": "config/showcase.json messages: warm white #F6EFE0 serif letters with soft shadow, no panel, readDistanceM 1.5",
           "files": [
@@ -4110,8 +4116,14 @@
               "sha256": "37c5212fec4bb33864dc1de7f3bdb0b82654af7e05b4c24b19bc59eaaeef13de"
             }
           ],
-          "standInSha256": {},
-          "note": "Pure-code planned part (kit/03-METHOD.md, Words in the world: \"Planned: a message floats in the world near its thing, turned to the walker, sized to read at messages.readDistanceM. It is never fixed to the screen.\")."
+          "standInSha256": {
+            "src/hands/geometry.ts": "6c15f06d000c1beb0a1824e91c3fb5564216fbd455fe974e41888bc681ec944a",
+            "src/hands/index.ts": "3ee6244a950868af96095a0e6af247ba4209ff6675c9da2875eef07a0020726a",
+            "src/hands/models.ts": "5e865821a864ce698492fc45ad6871269ee5d4643812bb626f9629261022a732",
+            "src/hands/textures.ts": "4f00caf5500631b993c38db83c43a120068d3aa87a2a05045771a1e03103c088",
+            "src/hands/tools.ts": "37c5212fec4bb33864dc1de7f3bdb0b82654af7e05b4c24b19bc59eaaeef13de"
+          },
+          "note": "Staging in code, a stand-in: code is the planned method (kit/03-METHOD.md, Words in the world), but two requirements do not hold yet — letters are drawn 64 px high on a 146 px canvas covering ~256 px at film height 2160 (~1.75 frame px per letter px, not sharp at film tier), and the face uses the machine's own Georgia/Times New Roman instead of a bundled SIL OFL font loaded before capture."
         }
       ]
     }

@@ -1,6 +1,6 @@
 // Unit tests for src/world/treasury (Phase 4 · Area 4a Side Treasury):
 // Verifies deterministic seeded builds, rough/preview/film budgets, layout bounds matching
-// world/layout.json Area 4a, zero stand-ins, flickering wall sconce update(t), and interactive states.
+// world/layout.json Area 4a, stand-in flags, flickering wall sconce update(t), and interactive states.
 
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
@@ -130,7 +130,7 @@ describe('src/world/treasury (Phase 4 · Area 4a Side Treasury)', () => {
     unit.dispose();
   });
 
-  it('has zero stand-ins on group and every mesh (userData.isStandIn = false, unit = treasury)', () => {
+  it('tags group and every code-staged mesh as stand-ins (userData.isStandIn = true, unit = treasury)', () => {
     const unit = buildTreasuryUnit({ seed: 1, tier: 'rough' });
     expect(unit.group.userData.isStandIn).toBe(true);
     expect(unit.group.userData.standin).toBe(true);
