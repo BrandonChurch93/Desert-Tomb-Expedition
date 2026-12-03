@@ -229,6 +229,11 @@ def part_funcs(Part, inset, plinth_uv):
                 xw = side * W / 2
                 rows.append([(xw, ht, z), (xw - side * wd * 0.30, ht * 0.72, z), (xw - side * wd * 0.55, ht * 0.46, z),
                              (xw - side * wd * 0.78, ht * 0.24, z), (xw - side * wd * 0.92, ht * 0.07, z), (xw - side * wd, -0.004, z)])
+            # follow-up 10: banked against the columns' feet: within 0.45 m of a drum the sand stands up to 0.12 m higher
+            for r_ in rows:
+                for k_, q in enumerate(r_[:-1]):
+                    dmin = min(math.hypot(q[0] - px, q[2] - (pz - D.ZC)) for _, px, pz in D.PILLARS if px * side > 0)
+                    r_[k_] = (q[0], q[1] + 0.12 * max(0.0, min(1.0, 1 - (dmin - 0.45) / 0.45)), q[2])
             for i in range(nseg):
                 for j in range(5):
                     pts = [rows[i][j], rows[i][j + 1], rows[i + 1][j + 1], rows[i + 1][j]]
@@ -268,13 +273,17 @@ def part_funcs(Part, inset, plinth_uv):
             return 0.6
         nu, nv = 6, 4
         for half, sgn in ((0, 1.0), (1, -1.0)):
-            top_h = D.H_TOPB + 0.20; far_h = top_h - (0.95 if half == 0 else 0.78); span = 1.25 if half == 0 else 1.15
-            drop = 1.55 if half == 0 else 1.25
+            # follow-up 10: King 3's builder measured the sheet at pillar left 3 crossing his king's face from the aisle
+            # ([-3.2995, -0.1855, -81.824], 0.243 m before the face). The sheets hang high now, from under the bell toward
+            # the crowns' tops, and their lowest edge stays 4.0 m over the floor (y +0.50) or more, over every face
+            # (check_cobwebs.py); toward the far end they draw back from the aisle, to the line of the crowns.
+            top_h = D.H_TOPB + 0.20; far_h = top_h - (0.20 if half == 0 else 0.16); span = 1.45 if half == 0 else 1.05
+            drop = 0.26 if half == 0 else 0.22
             def pt(a, b):
                 z = sgn * (0.22 + a * (span - 0.22))
-                sag = 0.20 * math.sin(math.pi * a)                       # the top line hangs like a rope
+                sag = 0.09 * math.sin(math.pi * a)                       # the top line hangs like a rope
                 y = top_h + (far_h - top_h) * a - sag - b * drop * (0.55 + 0.45 * math.sin(math.pi * (0.15 + 0.7 * a)))
-                x = 0.50 + 0.06 * a + 0.18 * math.sin(math.pi * a) * (0.3 + b) + 0.05 * b
+                x = 0.50 - 0.15 * a + 0.10 * math.sin(math.pi * a) * (0.3 + b) + 0.03 * b
                 return (x, y, z)
             for i in range(nu):
                 for j in range(nv):
