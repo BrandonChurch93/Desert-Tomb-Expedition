@@ -74,7 +74,88 @@ What the kit seems not to know, or leaves open:
 
 ### The workspace's own picture generator
 
-Row not yet written. In progress, Dec 2, 2026.
+- Used for: working pictures (a look to aim at) and, where the kit allows it, a picture that becomes a texture (`kit/03-METHOD.md`, Where image generation and other tools help; `kit/06-ASSETS.md`, Generated and working pictures).
+- What the workspace calls it, MEASURED Dec 2, 2026 by reading the workspace's own `media` skill, with nothing generated: the tool is `generate_image`, the image generation built into Perplexity Computer. Its models, by the names the workspace gives:
+
+| Name in the workspace | What the workspace says it is | Maker |
+| --- | --- | --- |
+| `gpt_image_2_6_flare` | GPT Image 2.6 Flare | OpenAI |
+| `gpt_image_2_6_sunburst` | GPT Image 2.6 Sunburst | OpenAI |
+| `nano_banana_2_1` | Nano Banana 2.1 (a call that asks for `nano_banana_2` is served by it) | Google |
+| `nano_banana_pro` | Nano Banana Pro | Google |
+| `seedream_5` | Seedream 5 Pro (`dola-seedream-5-0-pro-260628`) | ByteDance |
+
+- A call that names no model runs on one of the two GPT Image models, and the workspace does not say which one ran; such a picture's row can only say "the default model". A row that must name its model has to ask for the model by name.
+
+Perplexity's terms. Which set governs depends on the kind of account, and this file does not record which kind is in use. All pages read Dec 2, 2026, all MEASURED unless marked.
+
+| Set of terms | Address | What the page says of its date |
+| --- | --- | --- |
+| Enterprise Terms and Conditions (an account of an organization) | https://www.perplexity.ai/hub/legal/enterprise-terms-of-service , sections 1.1, 1.3, 1.4, 1.6, 7.2 | "Last updated August 3, 2026" |
+| Enterprise Agentic-Specific Terms (they name "the Computer functionality") | https://www.perplexity.ai/hub/legal/enterprise-agentic-specific-terms | "Last updated August 3, 2026" |
+| Terms of Service in force today (an account of a person) | https://www.perplexity.ai/hub/legal/terms-of-service-prior-2026-01-23 , sections 1.1, 5.1, 5.2, 6.4; reached by the link "Read the current Terms" at the head of the next page | "Last updated January 23, 2026" |
+| Terms of Service that take over on January 1, 2027 | https://www.perplexity.ai/hub/legal/terms-of-service , sections 1.2, 5.1, 5.2, 6.4, 8.1 | "Effective: January 1, 2027" |
+| Acceptable Use Policy (part of every set above) | https://www.perplexity.ai/hub/legal/aup , sections 2, 3, 4 | "Effective: January 1, 2027; Read the current AUP". The version in force today was not read. |
+| Third-Party Models & Terms | https://www.perplexity.ai/hub/legal/third-party-models | "Last updated November 25, 2025" |
+
+No terms written for generated pictures, or for what Computer makes, were found apart from these. Looked for: the list of documents on https://www.perplexity.ai/hub/legal , a search of perplexity.ai for terms of Computer and of generated content, and the help page "What is Computer?" (https://www.perplexity.ai/help-center/en/articles/13837784-what-is-computer , STATED through a summary: it says nothing of who owns what Computer makes).
+
+An account of an organization (Enterprise terms), in the terms' own words:
+
+- Who the terms are with: "the organization on whose behalf you are accessing or using the Services (“Customer”)".
+- 1.1: "Customer may, on a non-exclusive, non-sublicensable and non-transferable basis during the term of this Agreement, use the Services for Customer’s business purposes."
+- 1.3.1: "As between Perplexity and Customer, and to the extent permitted by applicable law, Customer (i) retains all ownership rights in Input and (ii) owns all Output. Perplexity asserts no ownership rights in any Output and, to the extent it obtains any such rights by operation of law or otherwise, hereby assigns such rights to Customer."
+- 1.6: "Customer agrees to comply with Third-Party Terms, to the extent applicable to Customer’s use of the Service."
+- 7.2: "OUTPUTS MAY NOT BE SUBJECT TO PROTECTION UNDER INTELLECTUAL PROPERTY LAW".
+- The Agentic-Specific Terms add nothing on who owns a picture. They say what a user does through Computer is the user's own doing: "all Actions taken by Agentic Features are deemed to be taken by the applicable Authorized User and not by Perplexity".
+- (a) and (b): no sentence of these terms limits where Output may be shown, and none names a public web page or a film. The owner they name is the organization, not the person at the keyboard.
+
+An account of a person, today and until January 1, 2027, in the terms' own words:
+
+- 5.1: "We hereby permit you to use the Services for your personal, non-commercial use only".
+- 5.2(e), in the list of what a user may not do: "exploit the Services for any commercial purpose, including without limitation communicating or facilitating any commercial advertisement or solicitation".
+- 1.1.2: "You may not (i) publish any Output generated by the Services without clearly citing the Services, or (ii) misrepresent the source of any Output or the fact that it was generated by artificial intelligence."
+- 6.4.1: "the Company does not claim any ownership in Your Content; provided that, the Company or its affiliates and their respective licensors own and will continue to own the Services and any and all other software or technology that was used to generate any Output." "Your Content" is what the user puts in; the terms do not say in so many words who owns Output.
+- (a) and (b): publishing is not forbidden, but it is tied to two limits: personal, non-commercial use only, and no Output published "without clearly citing the Services".
+
+An account of a person, from January 1, 2027, in the terms' own words:
+
+- 5.1: "We hereby permit you to use the Services for purposes that comply with these Terms and our Acceptable Use Policy". The words "non-commercial" and "citing" are no longer on the page.
+- 1.2(b): "You may not misrepresent the source of any Output or the fact that it was generated by artificial intelligence."
+- 1.2(a): "Your use of the Perplexity Engine, including any Outputs, may also be subject to license and use restrictions set forth in a third-party LLM license, if applicable."
+- 6.4(a): the same sentence as 6.4.1 above. Who owns Output is still not said in so many words, and commercial use is not named at all.
+
+For every kind of account, the Acceptable Use Policy (the version effective January 1, 2027), in its own words. A user may not:
+
+- section 2: "Create content that you subsequently claim was created solely by humans, or otherwise misrepresent the provenance of information or content";
+- section 3: "Remove watermarks, metadata or other indicia intended to identify outputs as artificially generated or manipulated, or circumvent abuse protections or safety filters, whether Perplexity’s or those of a third party";
+- section 4: "The Services may use AI models provided by third parties. When using the Services, therefore, you must comply with those parties’ acceptable usage policies."
+
+The model makers' terms. Each is a contract between the maker and its own customer; a user of the workspace is not that customer, and reaches these terms only through the sentences of Perplexity's terms quoted above. All read Dec 2, 2026, MEASURED.
+
+| Maker | Is it on Perplexity's list of third-party terms | Page read | In the terms' own words |
+| --- | --- | --- | --- |
+| OpenAI (the two GPT Image models) | Yes, as "GPT, DALL-E and o models", with the address openai.com/policies/business-terms. The list does not name GPT Image. | OpenAI Services Agreement, https://openai.com/policies/business-terms , sections 4.1, 4.3, 4.4; "Updated: December 1, 2025", "Effective: January 1, 2026" | 4.1: "As between Customer and OpenAI, to the extent permitted by applicable law, Customer: (a) retains all ownership rights in Input; and (b) owns all Output. OpenAI hereby assigns to Customer all OpenAI’s right, title, and interest, if any, in and to Output." 4.3: "Customer is solely responsible for all use of the Outputs and for evaluating the accuracy and appropriateness of Output for Customer’s use case." |
+| Google (the two Nano Banana models) | Yes, as "Gemini and Veo models", with the addresses developers.google.com/terms and ai.google.dev/gemini-api/terms. The list does not name Nano Banana. | Gemini API Additional Terms of Service, https://ai.google.dev/gemini-api/terms , Use of Generated Content, and Disclaimers; "Effective March 23, 2026" | "Some of our Services allow you to generate original content. Google won't claim ownership over that content. You acknowledge that Google may generate the same or similar content for others and that we reserve all rights to do so." "You're responsible for your use of generated content, and for the use of that content by anyone you share it with." "Use discretion before relying on, publishing, or otherwise using content provided by the Services." |
+| ByteDance (Seedream 5 Pro) | No. The list has no row for ByteDance or Seedream. | BytePlus General Terms for AI Services, https://docs.byteplus.com/en/docs/legal/AI-Services-terms , section 2.1; "Last updated: August 28, 2026 11:39:50". BytePlus is ByteDance's service for developers. | 2.1: "To the extent permitted by applicable law, as between you and BytePlus, you own the Output generated in response to your Input, and BytePlus does not claim ownership of such Output." and "Any intellectual property rights or other lawful rights or interests in underlying data or content embodied in the Output remain with BytePlus, its Affiliates, or the relevant third-party rights holder." |
+
+- None of the three pages names commercial use of a generated picture, a public web page or a film, and none sets a limit on them. Each maker also has a usage policy on what may be made at all (Perplexity's list gives openai.com/policies/usage-policies and policies.google.com/terms/generative-ai/use-policy); those were not read.
+- UNKNOWN: through which service of ByteDance the workspace reaches Seedream, and so whether the BytePlus terms above are the ones that apply. Looked for: a row on Perplexity's list of third-party terms; there is none.
+- UNKNOWN: whether Perplexity's list, dated November 25, 2025, is complete for the image models the workspace offers on Dec 2, 2026.
+
+Which of the kit's three cases holds (`kit/06-ASSETS.md`, Terms of the tools):
+
+- The terms forbid use in a public world on the web or in a published film: no. Nothing read says so, for any kind of account.
+- The terms clearly allow it: for an account of an organization, as far as terms go. The organization "owns all Output", may use the Services for its "business purposes", and no sentence limits where Output is shown. What stays open there is not in any terms read: that the owner is the organization and not the person. That is UNKNOWN and is Brandon's to know.
+- A clear restriction: for an account of a person, until January 1, 2027. "personal, non-commercial use only", and nothing published "without clearly citing the Services". This is the case the kit sends to "For Brandon to decide" and to the manager in one line.
+- Silent or unclear: for an account of a person from January 1, 2027 (commercial use and the owner of Output are not named), and for Seedream on every kind of account.
+
+Limits that matter to this build, for every kind of account:
+
+- Say that it was generated. No generated picture, and no texture made from one, may be passed off as made by hand. A line in `CREDITS.md` and in each picture's row here that says the picture was generated, and by which model, meets the sentences quoted above. The name of the service is not an address, so this does not collide with the rule that `README.md` and the finished pages name no Perplexity address.
+- Leave the marks in. The Acceptable Use Policy forbids removing "watermarks, metadata or other indicia intended to identify outputs as artificially generated". Whether turning a generated picture into a texture (a new size, a new format) counts as removing its metadata is UNKNOWN: the policy does not say. Until it is settled, keep each generated picture exactly as it came beside whatever is made from it, and crop or paint out no visible mark.
+- Name the model. Ask for the model by name, so the row can say which maker's terms apply, and do not use `seedream_5` for a picture that ships while its terms are UNKNOWN.
+- Sameness. Every set of terms read says another user may be given the same or a similar picture.
 
 ### Blender
 
