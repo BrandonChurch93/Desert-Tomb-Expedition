@@ -154,7 +154,7 @@
       0.6128
      ],
      "finger": 0.0103,
-     "depth": 0.166
+     "depth": 0.167
     },
     {
      "x": -0.077,
@@ -170,28 +170,38 @@
      "x": -0.0732,
      "creases_at": [
       0.6212,
-      0.6082,
+      0.609,
       0.5968
      ],
      "finger": 0.0122,
-     "depth": 0.102
+     "depth": 0.11
     },
     {
      "x": -0.0694,
      "creases_at": [
+      0.6288,
       0.6197,
-      0.609,
-      0.5968
+      0.609
      ],
-     "finger": 0.0114,
-     "depth": 0.104
+     "finger": 0.0099,
+     "depth": 0.092
     }
    ],
-   "finger_median": 0.0118,
-   "four_fingers": 0.0472
+   "finger_median": 0.0112,
+   "four_fingers": 0.045
   },
   "rope": {
    "strips": [
+    {
+     "x": 0.045,
+     "creases_at": [
+      0.6014,
+      0.5922,
+      0.5785
+     ],
+     "finger": 0.0114,
+     "depth": 0.173
+    },
     {
      "x": 0.0488,
      "creases_at": [
@@ -200,17 +210,7 @@
       0.5785
      ],
      "finger": 0.0118,
-     "depth": 0.183
-    },
-    {
-     "x": 0.0526,
-     "creases_at": [
-      0.6021,
-      0.5922,
-      0.5777
-     ],
-     "finger": 0.0122,
-     "depth": 0.193
+     "depth": 0.182
     },
     {
      "x": 0.0602,
@@ -220,7 +220,7 @@
       0.6029
      ],
      "finger": 0.0118,
-     "depth": 0.163
+     "depth": 0.161
     },
     {
      "x": 0.064,
@@ -233,9 +233,9 @@
      "depth": 0.151
     }
    ],
-   "finger_median": 0.012,
-   "four_fingers": 0.048
+   "finger_median": 0.0118,
+   "four_fingers": 0.0472
   },
-  "file": "out/work/king6/maps_45.png"
+  "file": "out/work/king6/maps_47.png"
  }
 }

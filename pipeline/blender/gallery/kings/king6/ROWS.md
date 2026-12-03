@@ -480,7 +480,7 @@ Labels as in the reports: MEASURED, STATED, UNKNOWN, CHOSEN. The figure is in wo
 
 ## Follow-up 14 (Dec 3, 2026, 2:43 PM MT): almond eyes of the face's gold, the mouth, the upper arms, the gold's third take
 
-In work. Labels: MEASURED, STATED, UNKNOWN, CHOSEN. Build 60, bake 46, stills `_48`. Before = `daf60e6` (build 59, bake 45).
+In work. Labels: MEASURED, STATED, UNKNOWN, CHOSEN. Build 61, bake 47, stills `_49` (the fourth pass of this round; the third, build 60, bake 46, stills `_48`, is commit `2eee5ef`). Before = `daf60e6` (build 59, bake 45).
 
 - Ruling kept: the round rim round each eye is gone; the eye's plate and its darker colour are gone (the albedo's
   factor 0.38, 0.25, 0.17 and the eye's own roughness 0.60 are out of `bake_king6.py`). The eye is of the face's
@@ -491,32 +491,34 @@ In work. Labels: MEASURED, STATED, UNKNOWN, CHOSEN. Build 60, bake 46, stills `_
   under the brow 0.826 to 0.820 H, the upper lid's bright edge 0.819, the ball 0.818 to 0.809, the lower lid's
   bright edge 0.808. The opening is 0.009 H tall with its middle at 0.813 H. Follow-up 13's "0.016 H tall" took the
   band under the brow and the opening as one; the round rimmed opening followed from that error.
-- Eyes as built (MEASURED on the mesh, the build's log): each a sheet of 14 by 16 points over the face; the opening
+- Eyes as built (MEASURED on the mesh, the build's log): each a sheet of 24 by 16 points over the face (14 by 16 in the third pass); the opening
   almond, 0.0232 H wide, 0.0090 H tall, its middle at 0.8115 H, the same numbers for both eyes (level: difference 0).
   In the maps' front still (neutral light), sheet | before | after: the left eye's dark band 0.826 to 0.820 | 0.821 to
-  0.812 | 0.819 to 0.818; the ball over the forehead 0.465 | 0.777 | 0.675; the right eye: 0.826 to 0.820, ball 0.385
-  | no row under 0.6 of the forehead | none (darkest 0.619). Not reached: in neutral light a gold ball of the face's
+  0.812 | 0.819 to 0.818; the ball over the forehead 0.465 | 0.777 | 0.669; the right eye: 0.826 to 0.820, ball 0.385
+  | no row under 0.6 of the forehead | none (darkest 0.632). Not reached: in neutral light a gold ball of the face's
   colour does not stand at the sheet's 0.39 to 0.47.
 - Mouth (MEASURED): on the mesh the lower lip's front stood 0.0010 H behind the upper lip's front before and stands
   0.0018 H behind it now; the hollow under the lower lip is 0.0035 H deeper (middle 0.7632 H), the hollow under the
-  nose 0.0055 H (0.790 down to 0.7825 H), depths CHOSEN. In the maps' front still, sheet | before | after: dark rows
+  nose 0.0040 H (0.790 down to 0.7825 H; 0.0055 H in the third pass), depths CHOSEN. In the maps' front still, sheet | before | after: dark rows
   under the nose 0.789 to 0.782 | none | none; the lips' line 0.773 to 0.771 | 0.773 to 0.772 | 0.773 to 0.772; the
   lower lip 0.770 to 0.767 (0.004 H high) | from 0.771, no dark row ends it | the same; dark under it 0.766 to 0.762
   | none | none. Not reached by this measure. The script's lower lip's width does not hold (it reads the sheet's
   highlight alone, 0.012, and finds no end on the built mouth); by the columns read at follow-up 14's start the
   sheet's lower lip is about 0.024 H wide and the built about 0.026 (before; not measured again).
 - Upper arms (MEASURED): 20 sides (10 before), the shoulder's cap in nine rings (five); 1,432 triangles (672). The
-  robe's 44 sides are unchanged. Triangles 47,990 (47,460 before; cap 48,811).
+  robe's 44 sides are unchanged. Triangles 48,590 (47,460 before; 47,990 in the third pass; cap 48,811).
 - Gold: take 3 of 4 (`generated/king6_gold_gen_take3.png`, sha256
   `167308bdb0219484236a967b9d6ece6490b9bec615eeb332de8527692dcdd6d6`, recipe `generated/RECIPE.md` section 9) on the
   head and the cap, 0.36 m to its width (a dent about 10 mm, 0.0028 H: CHOSEN), and on the cap once more at 0.09 m
   as fine grain. Front still of the maps (`measure_hall_hammer.py`), sheet | before | after: crown grain 0.1287 |
-  0.0296 | 0.0475, mirror 2.082 | 1.631 | 1.441; forehead grain 0.1213 | 0.1001 | 0.1131, mirror 1.543 | 2.864 |
-  2.266; cheeks grain 0.0445 | 0.0493 | 0.0340, mirror 1.241 | 1.241 | 1.219. Roughness means: head 0.470 | 0.611,
+  0.0296 | 0.0465, mirror 2.082 | 1.631 | 1.442; forehead grain 0.1213 | 0.1001 | 0.1116, mirror 1.543 | 2.864 |
+  2.262; cheeks grain 0.0445 | 0.0493 | 0.0340, mirror 1.241 | 1.241 | 1.218. Roughness means: head 0.470 | 0.611,
   cap 0.450 | 0.466. Tilt at the 99th percentile: head 0.1350 | 0.1172, cap 0.3077 | 0.2578, whole 0.1774 | 0.1705.
-  Not reached: the crown's grain is 0.37 of the sheet's, the forehead's mirror 1.47 times the sheet's.
+  Not reached: the crown's grain is 0.36 of the sheet's, the forehead's mirror 1.47 times the sheet's.
+  Hall, face view (`_47` | `_49`): cheeks grain 0.1699 | 0.1286, mirror 2.699 | 2.427; forehead 0.1092 | 0.1214,
+  5.201 | 4.467; crown 0.0428 | 0.0442, 1.753 | 1.607.
 - Jaw (MEASURED, `measure_face_forms.py`), sheet | before | after: 0.780 H 0.1035 | 0.1030 | 0.1037; 0.775 H 0.0942 |
-  0.0923 | 0.0938; 0.770 H 0.0926 | 0.0923 | 0.0923; 0.800 H 0.1152 | 0.1152 | 0.1159.
+  0.0923 | 0.0938; 0.770 H 0.0926 | 0.0923 | 0.0923; 0.800 H 0.1152 | 0.1152 | 0.1167 (0.0015 H wide there now).
 - Takes so far: gold 3 of 4, stones 2, beard 2, tower 2.
 - Rows for `ASSETS.md` (the lead writes them):
   - `pipeline/blender/gallery/kings/king6/generated/king6_gold_gen_take3.png`: generated picture, `nano_banana_pro`,
@@ -524,3 +526,15 @@ In work. Labels: MEASURED, STATED, UNKNOWN, CHOSEN. Build 60, bake 46, stills `_
   - Maps made from it: `public/assets/gallery/kings/king6/king6_normal.png` (the head's and the cap's dents and the
     cap's grain) and `king6_orm.png` (their specks and hollows in the roughness, hollows in the occlusion), by
     `bake_king6.py`. Nothing of it is in `king6_albedo.png`.
+- Not mended (MEASURED, `measure_beard_edge.py`, hall face still, as the script runs now): specks 7 (share 0.0029) on
+  `_47`, 11 (share 0.0042) on `_49`; the sheet 0. The "4" of the report before is not reproduced by this run. The
+  bare strip between ear and beard: unchanged, the beard's field still ends at 0.050 H and 84 degrees to each side.
+- Hall (MEASURED; no colour changed for the hall), stills `_49` on `origin/main` `a9f5c5d`: close view lapis
+  [37,19,28], turquoise [66,79,51], gold [192,92,15] luminance 0.1993 (0.1988 before); eyeballs [167,58,5] 0.1105
+  beside the cheeks under the eyes [132,43,5] 0.0774 (before: plates [83,15,2] beside cheeks [99,30,4]). Face view:
+  gold 0.1337, eyeballs [169,61,5], cheeks [118,37,4]. Tower's front 0.0522, cap 0.2048, chest 0.0486.
+- Seen, unmarked (STATED): from the walker's place the eyes read as two almond forms of the face's gold under the
+  brows, nearer closed than open; no rim, no dark holes. In the face view the eye's sheet still shows as a panel
+  with straight edges round each eye, with facets in the hollow under the brow and slivers beside the nose; the
+  fourth pass has fewer facets than the third, the panel's edges stand in both. Not reached.
+

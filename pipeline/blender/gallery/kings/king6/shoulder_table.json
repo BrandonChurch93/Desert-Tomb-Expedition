@@ -8,12 +8,12 @@
  },
  "mesh": {
   "neck_base_z": 0.733,
-  "corner_z": 0.7042,
-  "corner_half_w": 0.119,
-  "corner_drop_under_neck_base": 0.0288,
-  "top_line_lean_degrees": 26.0
+  "corner_z": 0.7032,
+  "corner_half_w": 0.1204,
+  "corner_drop_under_neck_base": 0.0298,
+  "top_line_lean_degrees": 26.3
  },
- "difference_in_drop": -0.0018,
+ "difference_in_drop": -0.0008,
  "outline_half_widths_0.740_to_0.690": {
   "0.740": [
    0.0416,
@@ -41,23 +41,23 @@
   ],
   "0.710": [
    0.1136,
-   0.1123
+   0.1133
   ],
   "0.705": [
    0.1191,
-   0.119
+   0.1204
   ],
   "0.700": [
    0.1241,
-   0.1231
+   0.125
   ],
   "0.695": [
    0.1273,
-   0.1267
+   0.1284
   ],
   "0.690": [
    0.1295,
-   0.1293
+   0.1309
   ]
  }
 }

@@ -106,7 +106,7 @@
    "width": 0.06
   }
  },
- "maps_46.png": {
+ "maps_47.png": {
   "pixels_to_one_H": 1311.0,
   "eye_left": {
    "forehead_z": 0.835,
@@ -120,16 +120,16 @@
     "from_z": 0.816,
     "to_z": 0.805,
     "height": 0.012,
-    "median_over_forehead": 0.675
+    "median_over_forehead": 0.669
    },
-   "darkest_over_forehead": 0.518
+   "darkest_over_forehead": 0.516
   },
   "eye_right": {
    "forehead_z": 0.831,
    "lid_band": null,
    "lid_edge_z": null,
    "ball": null,
-   "darkest_over_forehead": 0.619
+   "darkest_over_forehead": 0.632
   },
   "under_nose_dark_rows": [],
   "lip_line_dark_rows": [

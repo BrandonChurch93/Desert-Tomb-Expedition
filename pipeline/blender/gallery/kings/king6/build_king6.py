@@ -1001,10 +1001,10 @@ def build():
         if xa < 0.017 and abs(dz_) < 2.2:
             v.co.y += 0.0035 * H * math.exp(-dz_ * dz_) * (1.0 - smooth(max(0.0, min(1.0, (xa - 0.009) / 0.008))))
         # the hollow under the nose: it deepens from 0.790 H down to 0.7825 H and ends on the moustache's upper edge
-        # at 0.780 H (0.0055 H deep, CHOSEN); the nose's own tip and underside stay
-        if xa < 0.012 and 0.7795 < zh < 0.7900 and v.co.y > y_up - 0.0060 * H:
+        # at 0.780 H (0.0040 H deep, CHOSEN); the nose's own tip and underside stay
+        if xa < 0.009 and 0.7795 < zh < 0.7900 and v.co.y > y_up - 0.0030 * H:
             pz_ = (0.7900 - zh) / 0.0075 if zh > 0.7825 else (zh - 0.7795) / 0.0030
-            v.co.y += 0.0055 * H * smooth(max(0.0, min(1.0, pz_))) * (1.0 - smooth(max(0.0, min(1.0, (xa - 0.007) / 0.005))))
+            v.co.y += 0.0040 * H * smooth(max(0.0, min(1.0, pz_))) * (1.0 - smooth(max(0.0, min(1.0, (xa - 0.004) / 0.005))))
     print(f"[king6] the mouth: the upper lip's front at y {y_up:.4f}; {lip_back} points of the lower lip stood in front of it (by up to {lip_most:.4f} H) and are set back")
     hv, hp, hix = [], [], {}
     for f in bm.faces:
@@ -1300,11 +1300,12 @@ def build():
         # is one half mirrored: MEASURED, printed below). Depths CHOSEN (the sheet is one view).
         EYE_Z, EYE_HU, EYE_HL, EYE_HW = 0.8115 * H, 0.0060 * H, 0.0030 * H, 0.0116 * H
         Z_T, Z_B = 0.8285 * H, 0.8040 * H
-        # the sheet ends 0.0063 H from the middle line at the nose's side (the nose's bridge stays the base's) and
-        # 0.0162 H beyond the outer corner
-        US = (-1.30, -1.14, -1.0, -0.8, -0.55, -0.28, 0.0, 0.28, 0.55, 0.8, 1.0, 1.14, 1.27, 1.40)
+        # the sheet ends 0.0063 H from the middle line at the nose's side (the nose's bridge stays the
+        # base's) and 0.0046 H beyond the outer corner; 24 columns, so that no fold stands between two of them
+        US = (-1.30, -1.20, -1.10, -1.0, -0.9, -0.8, -0.68, -0.55, -0.42, -0.28, -0.14, 0.0, 0.14, 0.28, 0.42, 0.55, 0.68, 0.8, 0.9, 1.0, 1.10, 1.20, 1.30, 1.40)
         if ocx < 0:
             US = tuple(-u for u in reversed(US))
+        SGN_IN = -1.0 if ocx > 0 else 1.0      # the nose's side of this eye, in u
 
         def col_rows(u):
             e = max(0.12, 1.0 - u * u)
@@ -1322,9 +1323,16 @@ def build():
                     (zl, 0.0001), (zl - 0.0008 * H * q_, -0.0008), (zl - 0.0024 * H * q_, 0.0009), (zl - 0.0045 * H * q_, 0.0002)]
 
         def w_col(u):
+            # the relief dies away toward the corners and beyond them, evenly, so that no edge of the sheet and no
+            # fold between two columns stands on the face; it ends at the sheet's border (1.30 at the nose's side,
+            # 1.40 at the outer side)
             ua = abs(u)
-            # the relief dies away toward the corners and beyond them, so that no edge of the sheet stands on the face
-            return 1.0 if ua <= 0.56 else (0.85 if ua <= 0.8 else (0.50 if ua <= 1.0 else (0.22 if ua <= 1.14 else (0.06 if ua <= 1.28 else 0.0))))
+            end = 1.30 if u * SGN_IN > 0 else 1.40
+            if ua <= 0.5:
+                return 1.0
+            if ua <= 1.0:
+                return 1.0 - 0.55 * smooth((ua - 0.5) / 0.5)
+            return 0.45 * (1.0 - smooth(min(1.0, (ua - 1.0) / (end - 1.0))))
 
         NRW = len(col_rows(0.0)) + 2
         xs_ = [ocx + u * EYE_HW for u in US]
@@ -1357,7 +1365,7 @@ def build():
                     wc = wc0 * wc0 if ri in (1, 2, 3) else wc0      # the hollow under the brow ends sooner toward the corners: no pit under the brow's ends
                     # the sheet lies 0.0001 H in front of the skin at its border; the socket under the brow is
                     # 0.0012 H deep at the opening's height (CHOSEN)
-                    dep = -0.0001 * H if edge_ else (d_ * H * wc - (0.0003 + 0.0003 * wc) * H + 0.0012 * H * wc * math.sin(math.pi * sv))
+                    dep = -0.00005 * H if edge_ else (d_ * H * wc - (0.00015 + 0.0004 * wc) * H + 0.0012 * H * wc * math.sin(math.pi * sv))
                     colv.append(bm.verts.new((xs_[ci], y_ref(ci, z_) + dep, z_)))
                 grid.append(colv)
             for ci in range(len(US) - 1):

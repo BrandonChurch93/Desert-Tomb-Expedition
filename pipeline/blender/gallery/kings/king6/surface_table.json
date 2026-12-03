@@ -1,12 +1,12 @@
 {
  "king6": {
-  "gold_texels": 4171442,
-  "tilt_mean": 0.0314,
-  "tilt_p90": 0.0798,
-  "tilt_p99": 0.1775,
-  "rough_mean": 0.398,
-  "rough_p10": 0.333,
-  "rough_p90": 0.475
+  "gold_texels": 4173262,
+  "tilt_mean": 0.03,
+  "tilt_p90": 0.0752,
+  "tilt_p99": 0.1689,
+  "rough_mean": 0.415,
+  "rough_p10": 0.337,
+  "rough_p90": 0.569
  },
  "king1_stated_by_the_lead": {
   "commit": "c677056",
