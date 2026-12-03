@@ -46,11 +46,12 @@ SHOULDER_IN = 0.07   # shoulders drawn in, as a share of their width
 NECK_THIN = 0.24     # the neck drawn thin between shoulders and jaw
 DOME_TOP = 0.957     # the cap\'s dome top, fraction of H
 ARM_DIAM = (0.060, 0.052)  # upper arm and forearm, thickness as fractions of H (the sheet's heavy arms)
-SHRUG = 8.0            # degrees: the collar bones raised, so the shoulders stand square
+SHRUG = 12.0            # degrees: the collar bones raised, so the shoulders stand square
 SKULL_IN = 0.10        # the skull above the brows drawn in, so the ring is the sheet's width
 BLADE_W = 0.046       # a blade\'s greatest width, fraction of H (about a forearm\'s)
-BLADE_TILT = math.radians(15.0)
+BLADE_TILT = math.radians(19.0)  # each blade leans outward across its shoulder (fist near the mid chest to the sheet's tip)
 SHOULDER_TOP_OVER_JOINT = 0.058
+SHOULDER_DROP = 0.024   # fraction of H: with SHRUG, makes the shoulder line square and nearly level
 
 
 def outline_half(f, win=0.03):
@@ -289,7 +290,7 @@ def build():
     print(f"[king7] rest: z_shn={z_shn:.3f} z_nb={z_nb:.3f} z_piv={z_piv:.3f} z_chin={z_chin_n:.3f} z_hj={z_hj:.3f} z_top={z_top_n:.3f}")
 
     # --- the map from MPFB units to king-local metres ---
-    Z_SH = TH["shoulders (top of the arm)"] * H
+    Z_SH = (TH["shoulders (top of the arm)"] - SHOULDER_DROP) * H  # the neck side lies lower; the raised collar bones bring the outer points back up
     Z_CHIN = TH["chin"] * H
     SH = (SH_TOP * H - Z_CHIN) / (z_top_n - z_chin_n)  # head scale: chin to skull top
     Z_NB = Z_SH + (z_nb - z_shn) * SB
@@ -351,9 +352,9 @@ def build():
     y_front_arm = y_back_arm - 1.6 * arm_r           # the figure's right arm, in front
     wz = TH["wrists (crossing, mid)"] * H
     P = {
-        "elbow_r": to_native(-0.114 * H, -0.17, 0.562 * H), "elbow_l": to_native(0.120 * H, -0.12, 0.562 * H),
+        "elbow_r": to_native(-0.114 * H, -0.17, 0.550 * H), "elbow_l": to_native(0.120 * H, -0.12, 0.550 * H),
         # each wrist lies just past the mid line, on the far side
-        "wrist_r": to_native(+0.012 * H, y_front_arm, wz - 0.002 * H), "wrist_l": to_native(-0.012 * H, y_back_arm, wz - 0.002 * H),
+        "wrist_r": to_native(-0.006 * H, y_front_arm, wz - 0.002 * H), "wrist_l": to_native(+0.006 * H, y_back_arm, wz - 0.002 * H),  # the wrists cross at the mid chest; the fists lie near it
     }
     info = pose(rig, P)
     print(f"[king7] pose: {info}")
@@ -463,8 +464,10 @@ def build():
     robe_fs = [hem_f + (ROBE_SHOULDER_F - hem_f) * i / 50 for i in range(51)] + [ROBE_SHOULDER_F + (robe_top_f - ROBE_SHOULDER_F) * (1 - (1 - i / 10) ** 1.8) for i in range(1, 11)]
     NS = 72
     rings = []
-    for f in robe_fs:
-        a, b = robe_ab(f)
+    ab = [list(robe_ab(f)) for f in robe_fs]
+    for _ in range(3):  # one smooth sheath: no ring where the sheet's outline was read row by row
+        ab = [ab[i] if (i == 0 or robe_fs[i] > robe_full_f + 0.03) else [sum(ab[j][c] for j in range(max(0, i - 3), min(len(ab), i + 4))) / len(range(max(0, i - 3), min(len(ab), i + 4))) for c in (0, 1)] for i in range(len(ab))]
+    for f, (a, b) in zip(robe_fs, ab):
         ring = []
         for i in range(NS):
             th = 2 * math.pi * i / NS + math.pi / 2  # i = 0 at the back (+Y), so the UV seam lies at the back
@@ -507,26 +510,29 @@ def build():
     fr = []
     a_blk = 0.5 * TW["feet block"] * H
     a_hem, b_hem = robe_ab(hem_f)
-    for i in range(9):
-        f = hem_f * i / 8
-        t = 1 - i / 8  # 1 at the soles
-        edge = 1.0 - 0.10 * max(0.0, (i - 6) / 2) ** 2 - (0.03 if i == 0 else 0.0)  # rounded top edge, eased foot
-        a = (a_blk * (0.985 + 0.015 * t)) * edge
-        bf = (b_hem + 0.045 + 0.050 * t ** 0.8) * edge  # deeper than the hem, most at the toes
-        bb = (b_hem + 0.030) * edge
+    a_hem, b_hem = ab[0]
+    for i in range(13):  # the gold form flows out of the hem: rounded, wider and lower at the front, no groove
+        f = hem_f * i / 12
+        t = 1 - i / 12  # 1 at the soles, 0 at the hem
+        swell = math.sin(0.5 * math.pi * min(1.0, t / 0.85)) ** 0.8
+        foot = 0.975 if i == 0 else (0.992 if i == 1 else 1.0)  # an eased edge at the soles
+        a = (a_hem + (a_blk - a_hem) * swell) * foot
+        bf = (b_hem + 0.105 * swell * (0.35 + 0.65 * t)) * foot  # deeper than the hem, most at the toes
+        bb = (b_hem + 0.030 * swell) * foot
+        n_exp = 2.6 + 0.6 * t
         ring = []
-        for k in range(48):
-            th = 2 * math.pi * k / 48 + math.pi / 2
+        for k in range(NS):
+            th = 2 * math.pi * k / NS + math.pi / 2
             ct, st = math.cos(th), math.sin(th)
             bx = bf if st < 0 else bb
-            ring.append(Vector((a * math.copysign(abs(ct) ** (2 / 3.2), ct), CY + bx * math.copysign(abs(st) ** (2 / 3.2), st), f * H)))
+            ring.append(Vector((a * math.copysign(abs(ct) ** (2 / n_exp), ct), CY + bx * math.copysign(abs(st) ** (2 / n_exp), st), f * H)))
         fr.append(ring)
     loft(bm, fr, mat=MAT_GOLD, cap_bottom=True, cap_top=True)
 
     bm_tmp = bm.copy()
 
     # --- collar: a plain gold band lying on the shoulders and chest, kept outside by a measured offset ---
-    COLLAR_OFF = 0.014
+    COLLAR_OFF = 0.007
     ct_f, cb_f = TH["collar top"], TH["collar bottom (beside the band)"]
     neck_c = Vector((0.0, lm["neck_01_head"].y))
     neck_v = [v.co for v in bm_h.verts if abs(v.co.z - ct_f * H) < 0.02 and w(v, ["neck_01", "head"]) > 0.5]
@@ -569,7 +575,7 @@ def build():
         for i, p in enumerate(ring):
             a = 2 * math.pi * i / NC
             up = Vector((0.45 * math.cos(a), 0.45 * math.sin(a), 1.0)).normalized()
-            tr.append(p + up * 0.016)
+            tr.append(p + up * 0.006)  # a thin flat band: next to no thickness from the front
         top.append(tr)
         bot.append(ring)
     loft(bm, [bot[0]] + top + [bot[-1]], mat=MAT_GOLD)
@@ -630,7 +636,7 @@ def build():
     for k in range(NSTUD):
         ang = -math.pi / 2 + 2 * math.pi * k / NSTUD
         i = int(round(ang / (2 * math.pi) * NCAP)) % NCAP
-        r = base_r[i] + ring_add - 0.004  # set into the ring: a low round stone, not a knob
+        r = base_r[i] + ring_add - 0.0075  # set into the ring: a low round stone, not a knob
         ellipsoid(bm, (hc.x + r * math.cos(ang), hc.y + r * math.sin(ang), zr), (0.010, 0.010, 0.010), u=8, v=6, mat=MAT_RED if k % 2 else MAT_BLACK)
 
     # --- the horned emblem on the ring's front: a scorpion, its two claws raised as horns to the crown's top ---
@@ -682,22 +688,14 @@ def build():
         tip_x, tip_f = SHEET["blade_tips_frac_H"]["sheet_right" if fx > 0 else "sheet_left"][:2]
         tip = Vector((tip_x * H, g.y, tip_f * H))  # the sheet's own tip
         d = (tip - g).normalized()
-        top_fist = g + d * (hi + 0.035)
-        bot_fist = g + d * (lo - 0.030)
-        hr = 0.026
-        tube(bm, [bot_fist, top_fist], [hr, hr], segs=10, mat=MAT_GOLD)
-        ellipsoid(bm, bot_fist - d * 0.02, (0.040, 0.040, 0.040), u=10, v=8, mat=MAT_GOLD)  # knob
+        top_fist = g + d * (hi + 0.012)
+        bot_fist = g + d * (lo - 0.010)
+        hr = 0.024
+        tube(bm, [bot_fist, top_fist], [hr, hr], segs=10, mat=MAT_GOLD)  # a plain grip, hidden in the fist
         side_v = Vector((d.z, 0.0, -d.x))  # across the blade, in the front plane
         nrm = Vector((0.0, -1.0, 0.0))
-        gw = 0.5 * 0.034 * H
-        # guard
-        gr = []
-        for s, hw, th in ((0.0, gw * 0.9, 0.022), (0.02, gw, 0.024), (0.045, gw, 0.024), (0.06, gw * 0.75, 0.018)):
-            c = top_fist + d * s
-            gr.append([c + side_v * (hw * math.cos(2 * math.pi * k / 12)) + nrm * (th * math.sin(2 * math.pi * k / 12)) for k in range(12)])
-        loft(bm, gr, mat=MAT_GOLD, cap_bottom=True, cap_top=True)
         # leaf blade with a mid ridge: sections are flat diamonds
-        b0 = top_fist + d * 0.055
+        b0 = top_fist - d * 0.010
         L = (tip - b0).length
         bw = 0.5 * BLADE_W * H
         secs = []
@@ -713,7 +711,7 @@ def build():
                 if (q[2] - q[3]).length < 1e-6:
                     q = q[:3]
                 bm.faces.new([bm.verts.new(x) for x in q]).material_index = MAT_GOLD
-        blades[side] = {"tip": tip, "fist": g, "handle_bottom": bot_fist - d * 0.06}
+        blades[side] = {"tip": tip, "fist": g, "handle_bottom": bot_fist}
 
     # --- finish: normals, turn to the aisle, move to the plinth ---
     bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])

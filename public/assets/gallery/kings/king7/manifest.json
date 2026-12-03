@@ -1,0 +1,70 @@
+{
+  "unit": "gallery",
+  "areaId": "7",
+  "kingDesign": "King 7 (T-E, third figure from the left)",
+  "state": "in work",
+  "solid": "Gold king, right 1: King 7",
+  "plinth": "Plinth, right 1",
+  "place": {
+    "solesY": -2.8,
+    "crownTopY": 0.6986,
+    "heightM": 3.4986,
+    "baseThree": [
+      3.85,
+      -2.8,
+      -75.4
+    ],
+    "faces": "-X (the aisle)"
+  },
+  "textureFormatNote": "PNG; albedo sRGB, normal and orm linear. Baked on the figure's own mesh in Blender 4.5.17 (Cycles).",
+  "files": [
+    {
+      "path": "public/assets/gallery/kings/king7/king7.glb",
+      "partId": "gallery.gold-kings-eight-designs",
+      "kind": "model",
+      "triangles": 34930,
+      "uvSets": [
+        "UVMap",
+        "UVLightmap"
+      ],
+      "bytes": 1640752,
+      "sha256": "87cbba5687c0530036cfb88a6b595c2bcb89584e1759f511c3a6b2452ecad45d"
+    },
+    {
+      "path": "public/assets/gallery/kings/king7/king7_albedo.png",
+      "partId": "gallery.gold-kings-eight-designs",
+      "kind": "map.albedo",
+      "size": [
+        2048,
+        2048
+      ],
+      "colourSpace": "sRGB",
+      "bytes": 2103537,
+      "sha256": "4682f405b337701b1516eac795760d29470fd1267c6207fb1f5005f787e8fcc5"
+    },
+    {
+      "path": "public/assets/gallery/kings/king7/king7_normal.png",
+      "partId": "gallery.gold-kings-eight-designs",
+      "kind": "map.normal",
+      "size": [
+        2048,
+        2048
+      ],
+      "colourSpace": "linear, tangent space, +Y",
+      "bytes": 3063532,
+      "sha256": "47140ac6680a10eec1044c4c6c977a317ac076d65073209e169dbd0ff15a1827"
+    },
+    {
+      "path": "public/assets/gallery/kings/king7/king7_orm.png",
+      "partId": "gallery.gold-kings-eight-designs",
+      "kind": "map.orm",
+      "size": [
+        2048,
+        2048
+      ],
+      "colourSpace": "linear: R occlusion, G roughness, B metal",
+      "bytes": 3889845,
+      "sha256": "92f58714ff6b7cc99f19c1f496746bfebcd0c3d724ef7e8212c9d78394edf55c"
+    }
+  ]
+}

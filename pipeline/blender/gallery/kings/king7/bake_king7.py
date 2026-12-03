@@ -1,0 +1,438 @@
+"""King 7: the robe's pattern, the surfaces, the maps and the export (steps 3 and 4), in work.
+
+  blender -b out/work/king7/king7.blend --python pipeline/blender/gallery/kings/king7/bake_king7.py
+
+Reads the figure that build_king7.py wrote, and writes:
+  public/assets/gallery/kings/king7/king7.glb            (UVMap + UVLightmap, one placeholder material)
+  public/assets/gallery/kings/king7/king7_albedo.png     (sRGB)
+  public/assets/gallery/kings/king7/king7_normal.png     (tangent space, +Y)
+  public/assets/gallery/kings/king7/king7_orm.png        (R occlusion, G roughness, B metal)
+  public/assets/gallery/kings/king7/manifest.json        (bytes, sha256)
+  out/work/king7/king7_baked.blend                       (for the maps still; never committed)
+
+Every surface is made by this script: no outside picture, no generated picture.
+The maps are baked on the figure's own mesh (no second mesh, no cage).
+The pattern is the sheet's: U-shaped scales in rows set off by half a scale, each with a double gold
+rim, a black field and one dark red round drop in a gold ring; a plain gold band down the front.
+"""
+import hashlib
+import json
+import math
+import os
+import sys
+
+import bpy
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+GALLERY_DIR = os.path.abspath(os.path.join(HERE, "..", ".."))
+if GALLERY_DIR not in sys.path:
+    sys.path.insert(0, GALLERY_DIR)
+REPO_ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", "..", ".."))
+OUT = os.path.join(REPO_ROOT, "out", "work", "king7")
+ASSET_REL = "public/assets/gallery/kings/king7"
+ASSET = os.path.join(REPO_ROOT, ASSET_REL)
+SHEET = json.load(open(os.path.join(HERE, "sheet_measure.json")))
+RES = int(os.environ.get("K7_RES", "2048"))
+AO_SAMPLES = int(os.environ.get("K7_AO_SAMPLES", "24"))
+H = 3.5
+
+# --- the pattern's measures, from the sheet (SHEET_TABLE.md), in metres at H = 3.5 m ---
+CELL_W = 0.0245 * H      # one scale's width
+ROW_P = 0.0237 * H       # one row's pitch
+BAND_HALF = 0.5 * 0.037 * H   # the plain gold band down the front
+HEM_Z = SHEET["heights_frac_H"]["hem"] * H
+HEM_BAND = 0.035         # a plain gold edge above the hem
+VEST_Z = 0.585 * H       # above the arms the pattern lies on the chest only
+VEST_HALF = 0.30         # and ends this far from the front mid line
+TOP_Z = 0.752 * H        # under the collar: plain gold
+# colours named from the sheet (sampled there by code, sRGB 0..255): gold, dark red stone, black glass
+GOLD_LIN = (0.90, 0.66, 0.25)      # polished gold: a metal's own colour, rich yellow (kit/04-LOOK)
+RED_SRGB = (150, 44, 26)
+BLACK_SRGB = (24, 17, 14)
+DUST_LIN = (0.56, 0.48, 0.37)
+
+
+def srgb_to_lin(c):
+    c = np.asarray(c, dtype=np.float64) / 255.0
+    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+
+
+RED_LIN = tuple(float(x) for x in srgb_to_lin(RED_SRGB))
+BLACK_LIN = tuple(float(x) for x in srgb_to_lin(BLACK_SRGB))
+
+
+def scale_tile(px_per_m=4000.0):
+    """One tile of the scale pattern: CELL_W wide, two rows high. Returns colour (linear RGB) and data (metal, rough, height)."""
+    w = int(round(CELL_W * px_per_m))
+    h = int(round(2 * ROW_P * px_per_m))
+    x = (np.arange(w) + 0.5) / w * CELL_W
+    y = (np.arange(h) + 0.5) / h * 2 * ROW_P
+    X, Y = np.meshgrid(x, y)
+    R = CELL_W * 0.5
+    d_in = np.full(X.shape, -1.0)      # distance inside the scale that shows here
+    d_drop = np.full(X.shape, 9.0)     # distance from that scale's drop centre
+    done = np.zeros(X.shape, dtype=bool)
+    for r in range(5, -3, -1):         # upper rows lie over lower rows
+        cy = r * ROW_P
+        off = 0.5 * CELL_W if r % 2 else 0.0
+        for k in range(-1, 3):
+            cx = k * CELL_W + off
+            dx, dy = X - cx, Y - cy
+            rad = np.hypot(dx, dy)
+            inside = np.where(dy >= 0, (np.abs(dx) <= R) & (dy <= ROW_P * 1.2), rad <= R)
+            d = np.where(dy >= 0, R - np.abs(dx), R - rad)
+            take = inside & ~done
+            d_in[take] = d[take]
+            d_drop[take] = np.hypot(dx, dy + 0.004)[take]
+            done |= take
+    rim1 = d_in < 0.0055                              # outer gold rim
+    rim2 = (d_in >= 0.0115) & (d_in < 0.0155)         # second, thinner gold line
+    drop = d_drop < 0.0125                            # the red drop
+    ring = (d_drop >= 0.0125) & (d_drop < 0.0165)     # its gold ring
+    gold = rim1 | rim2 | ring
+    col = np.empty(X.shape + (3,))
+    col[:] = BLACK_LIN
+    col[drop] = RED_LIN
+    col[gold] = GOLD_LIN
+    metal = gold.astype(np.float64)
+    rough = np.where(gold, 0.27, np.where(drop, 0.22, 0.16))
+    height = np.where(gold, 1.0, 0.0) + np.where(drop, 0.75 * np.sqrt(np.clip(1 - (d_drop / 0.0125) ** 2, 0, 1)), 0.0)
+    data = np.stack([metal, rough, np.clip(height, 0, 1)], axis=-1)
+    return col, data
+
+
+def image_from_array(name, arr, srgb):
+    """A working picture held in memory only (never written to disk, never packed)."""
+    hh, ww = arr.shape[:2]
+    img = bpy.data.images.new(name, ww, hh, alpha=False, float_buffer=False)
+    img.colorspace_settings.name = "sRGB" if srgb else "Non-Color"
+    rgba = np.ones((hh, ww, 4), dtype=np.float32)
+    a = np.clip(arr, 0.0, 1.0)
+    if srgb:  # the byte buffer holds sRGB values
+        a = np.where(a <= 0.0031308, a * 12.92, 1.055 * a ** (1 / 2.4) - 0.055)
+    rgba[..., :3] = a
+    img.pixels.foreach_set(rgba.ravel())
+    img.update()
+    return img
+
+
+class Mat:
+    """One slot's node tree: sockets for colour, metal, roughness and height, a dust layer, and a switch for the bake passes."""
+
+    def __init__(self, mat, kind, tiles):
+        self.mat = mat
+        mat.use_nodes = True
+        nt = self.nt = mat.node_tree
+        nt.nodes.clear()
+        N, L = nt.nodes, nt.links
+        self.out = N.new("ShaderNodeOutputMaterial")
+        self.bsdf = N.new("ShaderNodeBsdfPrincipled")
+        self.emit = N.new("ShaderNodeEmission")
+        self.target = N.new("ShaderNodeTexImage")
+        self.target.name = "bake_target"
+
+        def val(v):
+            n = N.new("ShaderNodeValue")
+            n.outputs[0].default_value = v
+            return n.outputs[0]
+
+        def rgb(c):
+            n = N.new("ShaderNodeRGB")
+            n.outputs[0].default_value = (*c, 1.0)
+            return n.outputs[0]
+
+        def math_(op, a, b=None, clamp=False):
+            n = N.new("ShaderNodeMath")
+            n.operation = op
+            n.use_clamp = clamp
+            for i, s in enumerate((a, b)):
+                if s is None:
+                    continue
+                if isinstance(s, (int, float)):
+                    n.inputs[i].default_value = s
+                else:
+                    L.new(s, n.inputs[i])
+            return n.outputs[0]
+
+        def mixf(f, a, b):  # a + (b - a) * f for values
+            return math_("ADD", a, math_("MULTIPLY", math_("SUBTRACT", b, a), f))
+
+        def mixc(f, a, b):
+            n = N.new("ShaderNodeMix")
+            n.data_type = "RGBA"
+            for s, key in ((f, 0), (a, 6), (b, 7)):
+                if isinstance(s, (int, float)):
+                    n.inputs[key].default_value = s
+                else:
+                    L.new(s, n.inputs[key])
+            return n.outputs[2]
+
+        self.one = val(1.0)
+        tc = N.new("ShaderNodeTexCoord")
+        geo = N.new("ShaderNodeNewGeometry")
+
+        # hammered gold: small shallow dents, a little change of polish from dent to dent
+        vor = N.new("ShaderNodeTexVoronoi")
+        vor.feature = "SMOOTH_F1"
+        vor.inputs["Scale"].default_value = 34.0
+        vor.inputs["Smoothness"].default_value = 0.6
+        L.new(tc.outputs["Object"], vor.inputs["Vector"])
+        noi = N.new("ShaderNodeTexNoise")
+        noi.inputs["Scale"].default_value = 7.0
+        noi.inputs["Detail"].default_value = 4.0
+        L.new(tc.outputs["Object"], noi.inputs["Vector"])
+        gold_col = mixc(math_("MULTIPLY", noi.outputs["Fac"], 0.22), rgb(GOLD_LIN), rgb((0.80, 0.52, 0.16)))
+        gold_rough = math_("ADD", 0.20, math_("MULTIPLY", noi.outputs["Fac"], 0.16))
+        hammer_h = math_("MULTIPLY", vor.outputs["Distance"], 0.0016)
+
+        if kind == "gold":
+            col, metal, rough, height = gold_col, val(1.0), gold_rough, hammer_h
+            self.goldmask = val(1.0)
+        elif kind in ("red", "black"):
+            col = rgb(RED_LIN if kind == "red" else BLACK_LIN)
+            metal, rough, height = val(0.0), val(0.22 if kind == "red" else 0.16), val(0.0)
+            self.goldmask = val(0.0)
+        else:  # the robe
+            uvn = N.new("ShaderNodeUVMap")
+            uvn.uv_map = "UVPattern"
+            sep = N.new("ShaderNodeSeparateXYZ")
+            L.new(uvn.outputs["UV"], sep.inputs[0])
+            u, v = sep.outputs["X"], sep.outputs["Y"]
+            au = math_("ABSOLUTE", u)
+            mp = N.new("ShaderNodeMapping")
+            mp.inputs["Scale"].default_value = (1.0 / CELL_W, 1.0 / (2 * ROW_P), 1.0)
+            L.new(uvn.outputs["UV"], mp.inputs["Vector"])
+            tcol = N.new("ShaderNodeTexImage")
+            tcol.image = tiles[0]
+            tdat = N.new("ShaderNodeTexImage")
+            tdat.image = tiles[1]
+            for t in (tcol, tdat):
+                t.extension = "REPEAT"
+                t.interpolation = "Cubic"
+                L.new(mp.outputs["Vector"], t.inputs["Vector"])
+            sd = N.new("ShaderNodeSeparateColor")
+            L.new(tdat.outputs["Color"], sd.inputs[0])
+            # where the robe is plain gold: the front band, the hem's edge, under the collar, beside the chest above the arms
+            band = math_("LESS_THAN", au, BAND_HALF)
+            hem = math_("LESS_THAN", v, HEM_Z + HEM_BAND)
+            top = math_("GREATER_THAN", v, TOP_Z)
+            vest = math_("MULTIPLY", math_("GREATER_THAN", v, VEST_Z), math_("GREATER_THAN", au, VEST_HALF))
+            g = math_("MAXIMUM", math_("MAXIMUM", band, hem), math_("MAXIMUM", top, vest))
+            # a raised edge line beside the band
+            edge = math_("MULTIPLY", math_("GREATER_THAN", au, BAND_HALF - 0.012), band)
+            col = mixc(g, tcol.outputs["Color"], gold_col)
+            metal = mixf(g, sd.outputs[0], 1.0)
+            rough = mixf(g, sd.outputs[1], gold_rough)
+            pat_h = math_("MULTIPLY", sd.outputs[2], 0.0035)
+            height = math_("ADD", mixf(g, pat_h, math_("ADD", hammer_h, 0.0035)), math_("MULTIPLY", edge, 0.002))
+            self.goldmask = math_("MAXIMUM", g, sd.outputs[0])
+
+        # pale dust on faces that look up
+        sn = N.new("ShaderNodeSeparateXYZ")
+        L.new(geo.outputs["True Normal"], sn.inputs[0])
+        up = N.new("ShaderNodeMapRange")
+        up.interpolation_type = "SMOOTHSTEP"
+        up.inputs["From Min"].default_value = 0.45
+        up.inputs["From Max"].default_value = 0.95
+        L.new(sn.outputs["Z"], up.inputs["Value"])
+        dn = N.new("ShaderNodeTexNoise")
+        dn.inputs["Scale"].default_value = 16.0
+        dn.inputs["Detail"].default_value = 5.0
+        L.new(tc.outputs["Object"], dn.inputs["Vector"])
+        dust = math_("MULTIPLY", up.outputs["Result"], math_("ADD", 0.30, math_("MULTIPLY", dn.outputs["Fac"], 0.55)), clamp=True)
+        self.col = mixc(dust, col, rgb(DUST_LIN))
+        self.metal = mixf(dust, metal, 0.0)
+        self.rough = mixf(dust, rough, 0.92)
+        bump = N.new("ShaderNodeBump")
+        bump.inputs["Strength"].default_value = 1.0
+        bump.inputs["Distance"].default_value = 1.0
+        L.new(height, bump.inputs["Height"])
+        L.new(self.col, self.bsdf.inputs["Base Color"])
+        L.new(self.metal, self.bsdf.inputs["Metallic"])
+        L.new(self.rough, self.bsdf.inputs["Roughness"])
+        L.new(bump.outputs["Normal"], self.bsdf.inputs["Normal"])
+        L.new(self.bsdf.outputs[0], self.out.inputs["Surface"])
+
+    def show(self, socket=None):
+        L = self.nt.links
+        for l in list(self.out.inputs["Surface"].links):
+            L.remove(l)
+        if socket is None:
+            L.new(self.bsdf.outputs[0], self.out.inputs["Surface"])
+        else:
+            for l in list(self.emit.inputs["Color"].links):
+                L.remove(l)
+            L.new(socket, self.emit.inputs["Color"])
+            L.new(self.emit.outputs[0], self.out.inputs["Surface"])
+
+    def set_target(self, img):
+        self.target.image = img
+        for n in self.nt.nodes:
+            n.select = False
+        self.target.select = True
+        self.nt.nodes.active = self.target
+
+
+def bake(obj, mats, name, kind, srgb, sockets=None, samples=4):
+    img = bpy.data.images.new(name, RES, RES, alpha=False)
+    img.colorspace_settings.name = "sRGB" if srgb else "Non-Color"
+    for m in mats:
+        m.set_target(img)
+        m.show(None if sockets is None else getattr(m, sockets))
+    scene = bpy.context.scene
+    scene.cycles.samples = samples
+    bpy.ops.object.bake(type=kind, margin=12, use_clear=True, use_selected_to_active=False,
+                        **({"normal_space": "TANGENT"} if kind == "NORMAL" else {}))
+    px = np.empty(RES * RES * 4, dtype=np.float32)
+    img.pixels.foreach_get(px)
+    print(f"[king7] baked {name} ({kind})")
+    return img, px.reshape(RES, RES, 4)
+
+
+def save_png(img, path):
+    img.filepath_raw = path
+    img.file_format = "PNG"
+    img.save()
+
+
+def sha(path):
+    return hashlib.sha256(open(path, "rb").read()).hexdigest()
+
+
+def main():
+    os.makedirs(ASSET, exist_ok=True)
+    obj = bpy.data.objects["king7"]
+    me = obj.data
+    scene = bpy.context.scene
+    scene.render.engine = "CYCLES"
+    scene.cycles.device = "CPU"
+    scene.cycles.use_denoising = False
+    scene.render.threads_mode = "FIXED"
+    scene.render.threads = 4
+    bpy.ops.object.select_all(action="DESELECT")
+    bpy.context.view_layer.objects.active = obj
+    obj.select_set(True)
+
+    # --- UVMap: the maps' own unwrap, on the figure's own mesh ---
+    for l in [l for l in me.uv_layers if l.name not in ("UVMap", "UVPattern")]:
+        me.uv_layers.remove(l)
+    uv = me.uv_layers.get("UVMap") or me.uv_layers.new(name="UVMap")  # the base's own unwrap, if it came along, is written over
+    me.uv_layers.active = uv
+    uv.active_render = True
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.smart_project(angle_limit=math.radians(66.0), island_margin=0.004, area_weight=0.0, correct_aspect=True, scale_to_bounds=False)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    me.uv_layers.active = me.uv_layers["UVMap"]
+
+    tile_col, tile_dat = scale_tile()
+    tiles = (image_from_array("k7_tile_colour", tile_col, True), image_from_array("k7_tile_data", tile_dat, False))
+    kinds = {"king7_gold": "gold", "king7_robe": "robe", "king7_red": "red", "king7_black": "black"}
+    mats = [Mat(slot.material, kinds[slot.material.name], tiles) for slot in obj.material_slots]
+
+    alb_img, alb = bake(obj, mats, "king7_albedo", "EMIT", True, "col", samples=6)
+    _, met = bake(obj, mats, "k7_metal", "EMIT", False, "metal", samples=6)
+    _, rgh = bake(obj, mats, "k7_rough", "EMIT", False, "rough", samples=6)
+    _, gmask = bake(obj, mats, "k7_goldmask", "EMIT", False, "goldmask", samples=1)
+    _, cover = bake(obj, mats, "k7_cover", "EMIT", False, "one", samples=1)
+    nor_img, _ = bake(obj, mats, "king7_normal", "NORMAL", False, None, samples=6)
+    _, ao = bake(obj, mats, "k7_ao", "AO", False, None, samples=AO_SAMPLES)
+    for m in mats:
+        m.show(None)
+
+    orm = np.ones((RES, RES, 4), dtype=np.float32)
+    orm[..., 0], orm[..., 1], orm[..., 2] = ao[..., 0], rgh[..., 0], met[..., 0]
+    orm_img = bpy.data.images.new("king7_orm", RES, RES, alpha=False)
+    orm_img.colorspace_settings.name = "Non-Color"
+    orm_img.pixels.foreach_set(orm.ravel())
+    paths = {k: os.path.join(ASSET, f"king7_{k}.png") for k in ("albedo", "normal", "orm")}
+    save_png(alb_img, paths["albedo"])
+    save_png(nor_img, paths["normal"])
+    save_png(orm_img, paths["orm"])
+
+    # --- the check King 1 taught: where the surface is gold, the baked map says metal ---
+    on = cover[..., 0] > 0.5
+    g = on & (gmask[..., 0] > 0.9)
+    s = on & (gmask[..., 0] < 0.1)
+    check = {
+        "gold_texels": int(g.sum()), "gold_metal_mean": float(met[..., 0][g].mean()), "gold_metal_p10": float(np.percentile(met[..., 0][g], 10)),
+        "gold_share_metal_over_0.5": float((met[..., 0][g] > 0.5).mean()),
+        "stone_texels": int(s.sum()), "stone_metal_mean": float(met[..., 0][s].mean()) if s.any() else None,
+        "gold_rough_mean": float(rgh[..., 0][g].mean()), "ao_mean": float(ao[..., 0][on].mean()),
+        "texels_on_the_figure_share": float(on.mean()),
+    }
+    print("[king7] metal check", json.dumps(check))
+    json.dump(check, open(os.path.join(OUT, "bake_check.json"), "w"), indent=1)
+
+    # --- one material that reads the maps; the pattern's working UV goes; the second UV set for baked light ---
+    baked = bpy.data.materials.new("king7_maps")
+    baked.use_nodes = True
+    nt = baked.node_tree
+    b = nt.nodes["Principled BSDF"]
+
+    def tex(path, cs):
+        n = nt.nodes.new("ShaderNodeTexImage")
+        n.image = bpy.data.images.load(path)
+        n.image.colorspace_settings.name = cs
+        return n
+    ta, tn, to = tex(paths["albedo"], "sRGB"), tex(paths["normal"], "Non-Color"), tex(paths["orm"], "Non-Color")
+    nm = nt.nodes.new("ShaderNodeNormalMap")
+    so = nt.nodes.new("ShaderNodeSeparateColor")
+    mx = nt.nodes.new("ShaderNodeMix")
+    mx.data_type = "RGBA"
+    mx.blend_type = "MULTIPLY"
+    mx.inputs[0].default_value = 0.7
+    nt.links.new(to.outputs["Color"], so.inputs[0])
+    nt.links.new(ta.outputs["Color"], mx.inputs[6])
+    nt.links.new(so.outputs[0], mx.inputs[7])
+    nt.links.new(mx.outputs[2], b.inputs["Base Color"])
+    nt.links.new(so.outputs[1], b.inputs["Roughness"])
+    nt.links.new(so.outputs[2], b.inputs["Metallic"])
+    nt.links.new(tn.outputs["Color"], nm.inputs["Color"])
+    nt.links.new(nm.outputs["Normal"], b.inputs["Normal"])
+    me.materials.clear()
+    me.materials.append(baked)
+    for p in me.polygons:
+        p.material_index = 0
+    me.uv_layers.remove(me.uv_layers["UVPattern"])
+    lm = me.uv_layers.new(name="UVLightmap")  # a copy of the first: no island lies over another
+    src = me.uv_layers["UVMap"]
+    buf = np.empty(len(me.loops) * 2, dtype=np.float32)
+    src.data.foreach_get("uv", buf)
+    lm.data.foreach_set("uv", buf)
+    me.uv_layers.active = me.uv_layers["UVMap"]
+    me.uv_layers["UVMap"].active_render = True
+    assert [l.name for l in me.uv_layers] == ["UVMap", "UVLightmap"], [l.name for l in me.uv_layers]
+
+    glb = os.path.join(ASSET, "king7.glb")
+    bpy.ops.object.select_all(action="DESELECT")
+    bpy.context.view_layer.objects.active = obj
+    obj.select_set(True)
+    bpy.ops.export_scene.gltf(filepath=glb, export_format="GLB", use_selection=True, export_yup=True, export_apply=True,
+                              export_texcoords=True, export_normals=True, export_tangents=True, export_materials="PLACEHOLDER",
+                              export_cameras=False, export_lights=False, export_animations=False)
+    tris = len(me.polygons)
+    zs = [v.co.z for v in me.vertices]
+    base = list(obj["king7_base_blender"])
+    files = [{"path": f"{ASSET_REL}/king7.glb", "partId": "gallery.gold-kings-eight-designs", "kind": "model", "triangles": tris,
+              "uvSets": ["UVMap", "UVLightmap"], "bytes": os.path.getsize(glb), "sha256": sha(glb)}]
+    for k, cs in (("albedo", "sRGB"), ("normal", "linear, tangent space, +Y"), ("orm", "linear: R occlusion, G roughness, B metal")):
+        files.append({"path": f"{ASSET_REL}/king7_{k}.png", "partId": "gallery.gold-kings-eight-designs", "kind": f"map.{k}",
+                      "size": [RES, RES], "colourSpace": cs, "bytes": os.path.getsize(paths[k]), "sha256": sha(paths[k])})
+    manifest = {
+        "unit": "gallery", "areaId": "7", "kingDesign": "King 7 (T-E, third figure from the left)", "state": "in work",
+        "solid": "Gold king, right 1: King 7", "plinth": "Plinth, right 1",
+        "place": {"solesY": round(min(zs), 4), "crownTopY": round(max(zs), 4), "heightM": round(max(zs) - min(zs), 4),
+                  "baseThree": [round(base[0], 4), round(base[2], 4), round(-base[1], 4)], "faces": "-X (the aisle)"},
+        "textureFormatNote": "PNG; albedo sRGB, normal and orm linear. Baked on the figure's own mesh in Blender 4.5.17 (Cycles).",
+        "files": files,
+    }
+    json.dump(manifest, open(os.path.join(ASSET, "manifest.json"), "w"), indent=2)
+    open(os.path.join(ASSET, "manifest.json"), "a").write("\n")
+    print(f"[king7] exported {glb} triangles={tris} soles z={min(zs):.4f} crown z={max(zs):.4f}")
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "king7_baked.blend"))
+
+
+if __name__ == "__main__":
+    main()

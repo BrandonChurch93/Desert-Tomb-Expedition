@@ -20,6 +20,7 @@ import { createGalleryTextureAtlas } from './textures';
 import { buildGalleryTorches } from './torches';
 import { hideBay1CodeStaging } from './bay1/hideStaging';
 import { loadGalleryBay1, type LoadedGalleryBay1 } from './bay1/loader';
+import { hideKing7CodeStaging, loadKing7, type LoadedKing7 } from './kings/king7'; // King 7 (right 1), in work
 
 const DEG2RAD = Math.PI / 180;
 
@@ -46,6 +47,7 @@ export interface GalleryBuildResult {
   readonly setLitTorches: (litFlags: readonly boolean[], timeS?: number) => void;
   readonly setLookSampleLighting: () => void;
   readonly bay1Ready: Promise<LoadedGalleryBay1 | null>;
+  readonly king7Ready: Promise<LoadedKing7 | null>; // King 7 (right 1), in work
   readonly dispose: () => void;
 }
 
@@ -202,6 +204,29 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
           })
       : Promise.resolve(null);
 
+  // King 7 (right 1), in work: the Blender figure is loaded after the first bay (so its staging hider chains on the
+  // bay's), added to the group, and the code staging figure at that plinth is hidden without being deleted.
+  let king7: LoadedKing7 | null = null; // King 7
+  const king7Ready: Promise<LoadedKing7 | null> = // King 7
+    typeof window !== 'undefined' // King 7
+      ? bay1Ready // King 7
+          .then(() => loadKing7()) // King 7
+          .then((loaded) => { // King 7
+            if (disposed) { // King 7
+              loaded.dispose(); // King 7
+              return null; // King 7
+            } // King 7
+            king7 = loaded; // King 7
+            hideKing7CodeStaging(meshes); // King 7
+            group.add(loaded.group); // King 7
+            return loaded; // King 7
+          }) // King 7
+          .catch((err) => { // King 7
+            console.warn('[gallery.king7] load failed:', err); // King 7
+            return null; // King 7
+          }) // King 7
+      : Promise.resolve(null); // King 7
+
   const setLitTorches = (litFlags: readonly boolean[], timeS = 0): void => {
     torches.setLitTorches(litFlags, timeS);
     lastBay1Lit = litFlags[0] ?? false;
@@ -218,10 +243,12 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     stats,
     setLitTorches,
     setLookSampleLighting: () => setLitTorches(LOOK_SAMPLE_TORCHES_LIT, 0),
-    bay1Ready,
+    bay1Ready: king7Ready.then(() => bay1Ready), // King 7 (right 1), in work: capture waits on bay1Ready (src/main.ts), so it waits for this king too
+    king7Ready, // King 7 (right 1), in work
     dispose: () => {
       disposed = true;
       builtBay1?.dispose();
+      king7?.dispose(); // King 7 (right 1), in work
       for (const d of disposables) d.dispose();
       materials.dispose();
       atlas.dispose();
