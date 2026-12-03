@@ -239,8 +239,8 @@ const ROLLING_DUST_FRAG = /* glsl */ `
     float alpha = billows * shapeMask * clamp(lightSum * 1.55, 0.0, 0.96) * uOpacity;
     if (alpha < 0.002) discard;
 
-    // Rich firelit amber desert dust in linear space (low green ratio -> warm amber, zero greenish cast)
-    vec3 col = mix(vec3(0.82, 0.27, 0.045), vec3(1.00, 0.38, 0.075), clamp(lightSum * 1.05, 0.0, 1.0));
+    // Warm golden-tan firelit desert dust in linear space (matches LOOK's G/R ~ 0.64, never heavy orange fog)
+    vec3 col = mix(vec3(0.84, 0.56, 0.20), vec3(1.00, 0.72, 0.28), clamp(lightSum * 1.05, 0.0, 1.0));
     gl_FragColor = vec4(col * alpha, alpha);
   }
 `;
@@ -479,9 +479,9 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     disposables.push(mat);
   }
 
-  // 10 staggered floor-hugging billowing dust banks reaching closer to the viewer (z=-73..-89.5) with warm golden wisps
-  const bankGeo = new THREE.PlaneGeometry(7.6, 2.95, 1, 1);
-  bankGeo.translate(0, 1.475, 0);
+  // 10 staggered floor-hugging billowing dust banks strictly low on the floor (height 1.55 m so far end above floor stays pitch black!)
+  const bankGeo = new THREE.PlaneGeometry(7.6, 1.55, 1, 1);
+  bankGeo.translate(0, 0.775, 0);
   disposables.push(bankGeo);
   const bankZs = [-73.2, -75.0, -76.8, -78.6, -80.4, -82.2, -84.0, -85.8, -87.6, -89.2];
   for (let bi = 0; bi < bankZs.length; bi++) {
@@ -491,7 +491,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       uniforms: {
         uTimeS: { value: 0 },
         uSeed: { value: (seed % 1000) * 0.7319 + 14.9 },
-        uOpacity: { value: 0.165 },
+        uOpacity: { value: 0.125 },
         uLayerPhase: { value: bi * 1.93 + 0.8 },
         uMode: { value: 1.0 },
         uTorchPos: { value: torchPositions },
@@ -512,8 +512,8 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     disposables.push(mat);
   }
 
-  // --- 4. Shaped mid-hall low depth haze veils (ONLY in the lit zone; far end z < -88 stays dark!) ---
-  const veilGeo = new THREE.PlaneGeometry(7.0, 2.7, 1, 1);
+  // --- 4. Low floor-hugging mid-hall haze veils (height 1.15 m resting on floorY -> far doorway above floor stays black!) ---
+  const veilGeo = new THREE.PlaneGeometry(7.0, 1.15, 1, 1);
   disposables.push(veilGeo);
   const veilZs = [-79.0, -83.0, -87.0];
   for (let vi = 0; vi < veilZs.length; vi++) {
@@ -523,7 +523,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       uniforms: {
         uTimeS: { value: 0 },
         uSeed: { value: (seed % 1000) * 0.7319 + 19.7 },
-        uOpacity: { value: 0.16 },
+        uOpacity: { value: 0.145 },
         uLayerPhase: { value: vi * 3.11 + 1.4 },
         uMode: { value: 2.0 },
         uTorchPos: { value: torchPositions },
@@ -536,7 +536,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     });
     const veil = new THREE.Mesh(veilGeo, mat);
     veil.name = `gallery_shaped_haze_veil_${vi}`;
-    veil.position.set(0, -1.75, veilZs[vi]);
+    veil.position.set(0, floorY + 0.58, veilZs[vi]);
     veil.renderOrder = 6;
     veil.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT };
     group.add(veil);

@@ -124,10 +124,11 @@ const FLAME_FRAG = /* glsl */ `
     float wisp = 0.5 + 0.28 * w1 + 0.15 * w2 + 0.07 * w3;
     float finger = 0.5 + 0.5 * sin(vAngle * 4.0 + vH * 5.2 - ph * 1.85);
 
-    // Rich thermal gradient: incandescent core -> vivid amber -> deep crimson-orange licking tips
-    vec3 col = mix(uColorBase, uColorMid, smoothstep(0.10, 0.50, vH));
-    col = mix(col, uColorTip, smoothstep(0.46, 0.90, vH));
-    col *= (0.90 + 0.28 * uHeat) * (0.78 + 0.44 * wisp) * uIntensityScale;
+    // Sculpted internal yellow-to-orange tongues: turbulence shifts thermal phase inside the body so it never reads flat white
+    float thermalH = clamp(vH + (0.5 - wisp) * 0.44 - (finger - 0.5) * 0.22, 0.0, 1.0);
+    vec3 col = mix(uColorBase, uColorMid, smoothstep(0.08, 0.52, thermalH));
+    col = mix(col, uColorTip, smoothstep(0.42, 0.88, thermalH));
+    col *= (0.86 + 0.24 * uHeat) * (0.72 + 0.52 * wisp) * uIntensityScale;
 
     // Carved flame-tongue tips so individual licking flames separate cleanly into sharp tips
     float tipCut = vH + (wisp - 0.5) * 0.48 - (finger - 0.5) * 0.28;
@@ -366,79 +367,79 @@ export function createGalleryTorchFires(
     evaluateGalleryTorchFire(0, seed, t.index, false),
   );
 
-  // Shared geometries across all 16 torches — tall slender tongues matching LOOK's H/W (~2.6-3.1), bright core, and vivid red tips
-  const outerGeo = createSculptedFlameGeometry(0.155, 1.48, 22, 22);
-  const midGeo = createSculptedFlameGeometry(0.134, 1.12, 20, 20);
-  const lickGeo = createSculptedFlameGeometry(0.088, 1.54, 18, 18);
-  const lick2Geo = createSculptedFlameGeometry(0.080, 1.34, 18, 16);
-  const coreGeo = createSculptedFlameGeometry(0.144, 1.14, 18, 16);
+  // Shared geometries across all 16 torches — sculpted yellow-to-orange tongues with a small white-yellow heart (never flat white)
+  const outerGeo = createSculptedFlameGeometry(0.172, 1.54, 22, 22);
+  const midGeo = createSculptedFlameGeometry(0.132, 1.18, 20, 20);
+  const lickGeo = createSculptedFlameGeometry(0.108, 1.62, 18, 18);
+  const lick2Geo = createSculptedFlameGeometry(0.098, 1.44, 18, 16);
+  const coreGeo = createSculptedFlameGeometry(0.068, 0.44, 18, 16);
   const smokeGeo = createPlumeColumnGeometry(0.042, 0.175, 1.35, 14, 18);
   const hazeGeo = createPlumeColumnGeometry(0.105, 0.215, 0.85, 14, 14);
   const sootGeo = createPillarSootArcGeometry(0.456, 1.38, 1.02);
   disposables.push(outerGeo, midGeo, lickGeo, lick2Geo, coreGeo, smokeGeo, hazeGeo, sootGeo);
 
-  // Vivid cinematic golden-amber fire matching LOOK: bright tall incandescent core, distinct dancing licking
-  // tongues, warm crimson-amber tips — never flat card, never round drop.
+  // Follow-Up 27 Item 2: sculpted golden-yellow -> deep orange -> crimson-red licking tongues with ONLY a tiny
+  // ~1-2% white-yellow incandescent heart at the base (matching LOOK's 1.3% fullWhite, 28% yellow, 57% orange).
   const layerSpecs = [
     {
       geo: outerGeo,
-      height: 1.48,
-      wobble: 0.145,
-      base: 0xff8c12,
-      mid: 0xf44a04,
-      tip: 0xd81e00,
+      height: 1.54,
+      wobble: 0.155,
+      base: 0xff8c10,
+      mid: 0xe84204,
+      tip: 0xc41400,
       opacity: 0.94,
       offset: [0, 0, 0] as const,
       blending: THREE.NormalBlending,
-      intensityScale: 2.20,
+      intensityScale: 1.45,
     },
     {
       geo: midGeo,
-      height: 1.12,
-      wobble: 0.110,
-      base: 0xffffff,
-      mid: 0xfffce8,
-      tip: 0xff5a08,
-      opacity: 0.97,
+      height: 1.18,
+      wobble: 0.125,
+      base: 0xffe266,
+      mid: 0xff8c14,
+      tip: 0xe03204,
+      opacity: 0.92,
       offset: [0.012, 0.018, -0.010] as const,
       blending: THREE.NormalBlending,
-      intensityScale: 12.5,
+      intensityScale: 1.65,
     },
     {
       geo: lickGeo,
-      height: 1.54,
-      wobble: 0.175,
-      base: 0xffb830,
-      mid: 0xf04806,
-      tip: 0xd01c00,
-      opacity: 0.92,
-      offset: [-0.040, 0.040, 0.024] as const,
-      blending: THREE.AdditiveBlending,
-      intensityScale: 2.10,
+      height: 1.62,
+      wobble: 0.185,
+      base: 0xffa41c,
+      mid: 0xec4604,
+      tip: 0xc21400,
+      opacity: 0.88,
+      offset: [-0.044, 0.040, 0.026] as const,
+      blending: THREE.NormalBlending,
+      intensityScale: 1.40,
     },
     {
       geo: lick2Geo,
-      height: 1.34,
-      wobble: 0.165,
-      base: 0xffae28,
-      mid: 0xec4406,
-      tip: 0xc81a00,
-      opacity: 0.88,
-      offset: [0.042, 0.032, -0.026] as const,
-      blending: THREE.AdditiveBlending,
-      intensityScale: 2.00,
+      height: 1.44,
+      wobble: 0.175,
+      base: 0xff9a18,
+      mid: 0xe64004,
+      tip: 0xbc1200,
+      opacity: 0.86,
+      offset: [0.044, 0.032, -0.028] as const,
+      blending: THREE.NormalBlending,
+      intensityScale: 1.35,
     },
     {
       geo: coreGeo,
-      height: 1.14,
-      wobble: 0.055,
-      base: 0xffffff,
-      mid: 0xffffff,
-      tip: 0xfff6d8,
-      opacity: 0.99,
-      offset: [0.002, 0.018, 0.003] as const,
+      height: 0.44,
+      wobble: 0.045,
+      base: 0xfffce8,
+      mid: 0xffe068,
+      tip: 0xff7c10,
+      opacity: 0.94,
+      offset: [0.002, 0.024, 0.003] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 24.0,
+      intensityScale: 3.65,
     },
   ];
 
