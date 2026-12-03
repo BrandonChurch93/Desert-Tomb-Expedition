@@ -20,6 +20,9 @@ HAMMER_SIZE = float(os.environ.get("K7_HAMMER_SIZE", "0.80"))  # metres the gold
                     # 1.8 px broad and 32 px long, small dents of 20 to 40 px): a picture pixel comes to 0.39 mm, a dent to 8 to 16 mm, a map texel
                     # (2.4 mm) is 6 px of the picture. Round 13, take 2: 0.40 m (13 hammer facets across, 31 mm each: they read as scales beside
                     # the sheet's brushed gold). Round 12, take 1: 1.5 m.
+_T4 = "take4" in os.path.basename(GEN["gold_hammer"])
+FINE_OVER, FINE_SOFT = float(os.environ.get("K7_FINE_OVER", "12.0" if _T4 else "40.0")), float(os.environ.get("K7_FINE_SOFT", "2.0" if _T4 else "3.0"))
+BROAD_SOFT = float(os.environ.get("K7_BROAD_SOFT", "120.0" if _T4 else "30.0"))
 DUST_SIZE = 1.2     # metres the dust sheet's picture spans
 
 
@@ -81,8 +84,11 @@ def hammer_tile(arr):
     # dents. Roughness: the same, with the picture's broad dull and rubbed patches (softened by 30 px, less its blur over 400 px) laid
     # over it: worn patches change how the gold shines, not its form. Laid with wrap2 (no mirror picture).
     # (round 13, take 2: relief(arr, 110.0, 5.0) for both; round 12, take 1: 40 px and 2 px)
-    fine = relief(arr, 40.0, 3.0)
-    broad = relief(arr, 400.0, 30.0)
+    # round 16, take 4 (short hammer marks, 14 to 18 px each, on a wavy ground with strong worn patches): the height keeps the marks
+    # alone (less its blur over 12 px; over 40 px the wavy ground came through as marks of 20 to 45 mm, the facets' share rose from
+    # 0.233 to 0.333), and the worn patches are taken broader (softened by 120 px), so that they lie over the facets' band.
+    fine = relief(arr, FINE_OVER, FINE_SOFT)
+    broad = relief(arr, 400.0, BROAD_SOFT)
     rub = np.clip(0.5 + 0.6 * (fine - 0.5) + 0.7 * (broad - 0.5), 0.0, 1.0)
     return np.stack([wrap2(fine), 1.0 - wrap2(rub), np.zeros((2 * arr.shape[0], 2 * arr.shape[1]))], axis=-1)
 
@@ -146,7 +152,7 @@ if __name__ == "__main__":
         os.makedirs(folder, exist_ok=True)
         half = h.shape[0] // 2
         cp, rp = band_profile(load("collar"), True)[0], band_profile(ring, False)[0]
-        made = {"king7_gold_hammer_relief_take3.png": ("gold_hammer", h[:half, :half, 0]), "king7_dust_cover.png": ("dust", d[:d.shape[0] // 2, :d.shape[1] // 2, 0]),
+        made = {"king7_gold_hammer_relief_" + os.path.basename(GEN["gold_hammer"]).split("_")[-1]: ("gold_hammer", h[:half, :half, 0]), "king7_dust_cover.png": ("dust", d[:d.shape[0] // 2, :d.shape[1] // 2, 0]),
                 "king7_dagger_relief.png": ("dagger", b[..., 0]), "king7_collar_profile.png": ("collar", np.repeat(cp[:1, :, 0], 16, axis=0)),
                 "king7_ring_profile.png": ("ring", np.repeat(rp[:1, :, 0], 16, axis=0))}
         rows = {}
