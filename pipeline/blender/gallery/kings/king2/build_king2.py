@@ -74,21 +74,27 @@ SICKLE_C, SICKLE_R = (-0.103, 0.787), 0.082   # the blade's outer arc: centre an
 # The sheet's mask (measure_sheet_4.py) shows the space between the first turn and the cap open from 0.917 to 0.968
 # of H, the turn at the bottom as one compact curl seen end-on (x 0.094 to 0.135), and the sweep rising out of that
 # curl before the outer leg: so the horn comes toward the viewer as it turns at the bottom (HORN_FWD, fractions of H).
-HORN_PTS = [(0.045, 0.968), (0.066, 0.980), (0.090, 0.9865), (0.109, 0.977), (0.1185, 0.962), (0.119, 0.946),
-            (0.115, 0.932), (0.108, 0.9255), (0.106, 0.936), (0.115, 0.944), (0.129, 0.954), (0.145, 0.9635),
+# Follow-up 8: the root. Read with a mask that keeps the horn's pale highlight (measure_sheet_5.py), the sheet's horn
+# is 0.052 H thick at 0.086 H from the centre line and 0.047 at 0.090 (its top at 1.009, its lower end at 0.957 to
+# 0.962), 0.045 over the top, 0.030 at the lower limb, 0.018 and 0.017 on the sweep; the mesh had 0.040 at the root.
+HORN_PTS = [(0.045, 0.966), (0.066, 0.9755), (0.090, 0.9870), (0.1082, 0.9758), (0.1185, 0.962), (0.119, 0.946),
+            (0.115, 0.932), (0.108, 0.9255), (0.106, 0.933), (0.115, 0.944), (0.129, 0.954), (0.145, 0.9635),
             (0.158, 0.9615), (0.1655, 0.951), (0.1685, 0.9365)]
-HORN_RAD = [0.0205, 0.0205, 0.0205, 0.0175, 0.0145, 0.0135, 0.0138, 0.0138, 0.0120, 0.0104, 0.0080, 0.0074,
-            0.0072, 0.0052, 0.0022]
+HORN_RAD = [0.0200, 0.0310, 0.0222, 0.0190, 0.0150, 0.0135, 0.0138, 0.0138, 0.0110, 0.0104, 0.0090, 0.0084,
+            0.0080, 0.0054, 0.0022]
+HORN_RIDGE = 0.0067   # the ridges' pitch along the horn, part of H (measure_sheet_5.py: 11 to 12 on the first turn's 0.080 H)
 HORN_FWD = [0.0, 0.0, 0.0, 0.002, 0.006, 0.012, 0.018, 0.028, 0.040, 0.050, 0.054, 0.054, 0.052, 0.050, 0.048]
 # Scales round the robe: measure_sheet_3.py counts 8 across the front on the sheet (7 to 10 by row); 18 round puts 9 on
 # the front half, the two at the sides edge-on. (22 round, 11 on the front half, until follow-up 5.)
 ROBE_SCALES_ROUND = 18
 LEGS_IN, ANKLE_THICK = 5.0, 2.25
 EYE_FULL = 0.04                         # the eyeball before its socket's push, part of the eyes' distance (follow-up 7)
-KNUCKLE = 0.016                         # the swelling at a knuckle, metres (follow-up 7)
+DETAIL = 0.8                            # how much more the hands' and feet's own small forms stand out (follow-up 8)
+KNUCKLE = 0.008                         # the swelling at a knuckle, metres (follow-up 7; 0.016 read as knobs, follow-up 8)
 SKULL_BACK = 0.55                       # the back half of the skull, drawn in under the cap (follow-up 7)
 NOSE_LONG, BROW_OUT, EYE_IN, FOLD_IN = 0.0, 0.10, 0.06, 0.07   # the nose is not made longer: on the sheet it ends 0.035 H under the eyes, on the mesh 0.041 H   # the face's large form, parts of the eyes' distance (follow-up 7)
-HORN_DEEP, HORN_BACK, HORN_FWD_K = 1.45, 0.040, 1.6    # the horn's section front to back, its start behind the cap's middle, its way forward (follow-up 7)
+LID_OUT, LID_CREASE = 0.065, 0.075       # lid rims and their creases, parts of the eyes' distance (follow-up 8)
+HORN_DEEP, HORN_BACK, HORN_FWD_K = 1.45, 0.012, 1.6    # the horn's section front to back, its start behind the cap's middle, its way forward (follow-up 7)
 F_CAP_EDGE, CAP_ARCH = 0.927, 0.009     # the cap's lower edge at its sides, and its rise in the middle (measure_sheet_2.py: 0.929 to 0.932, 0.937)
 
 
@@ -411,6 +417,28 @@ def make_body(H):
                 push = max(push, amp * math.exp(-q * q))
         if push:
             v.co += v.normal * push
+    # Follow-up 8: nails, the creases at the joints and the toes' partings. MPFB's own hands and feet carry them, too
+    # faintly to read at the statue's size: what stands out of the smoothed surface is made to stand out more
+    # (each vertex is moved away from the mean of its neighbours, taken twice), on the hands and the feet only.
+    zlo = min(v.co.z for v in bm.verts)
+    sel = [v for v in bm.verts if (0.5 * H < v.co.z < 0.75 * H and v.co.y < -0.25) or v.co.z - zlo < 0.045 * H]
+    idx = {v: i for i, v in enumerate(sel)}
+    p0 = [v.co.copy() for v in sel]
+    cur = list(p0)
+    for _ in range(2):
+        nxt = []
+        for i, v in enumerate(sel):
+            nb = [e.other_vert(v) for e in v.link_edges]
+            acc = Vector((0, 0, 0))
+            for w in nb:
+                acc += cur[idx[w]] if w in idx else w.co
+            nxt.append(acc / len(nb) if nb else cur[i])
+        cur = nxt
+    for i, v in enumerate(sel):
+        dlt = p0[i] - cur[i]
+        if dlt.length > 0.012:
+            dlt *= 0.012 / dlt.length
+        v.co = p0[i] + dlt * DETAIL
     # Soles exactly on z = 0 after the feet were enlarged.
     zmin = min(v.co.z for v in bm.verts)
     for v in bm.verts:
@@ -460,6 +488,15 @@ def sculpt_face(bm, lmk, H):
             if p.z < e.z - 0.10 * d:
                 r = math.hypot(p.x - e.x, (p.z - e.z) * 1.25)
                 dy += 0.035 * d * g((r - 0.50 * d) / (0.08 * d))
+            # Follow-up 8: lid rims. On the sheet the eyes are narrow between heavy lids: the upper lid a full roll
+            # under a deep crease, the lower lid a rim over a second crease. MPFB's own lids are moved.
+            lx = g((p.x - e.x) / (0.42 * d))
+            arch = -0.10 * d * ((p.x - e.x) / (0.30 * d)) ** 2      # the lids' arc: lower toward both corners
+            zz = p.z - e.z - arch
+            dy -= LID_OUT * d * lx * g((zz - 0.085 * d) / (0.050 * d))          # the upper lid's roll
+            dy += LID_CREASE * d * lx * g((zz - 0.200 * d) / (0.050 * d))       # the crease over it, under the brow
+            dy -= 0.6 * LID_OUT * d * lx * g((zz + 0.075 * d) / (0.040 * d))    # the lower lid's rim
+            dy += 0.7 * LID_CREASE * d * lx * g((zz + 0.160 * d) / (0.045 * d)) # the crease under it
         # the lines beside the mouth: from the nose's wing down and outward
         ax0, az0, ax1, az1 = 0.33 * d, z_base + 0.06 * d, 0.66 * d, z_base - 0.80 * d
         ux, uz = ax1 - ax0, az1 - az0
@@ -538,11 +575,26 @@ def make_headdress(bm, H, body_bvh, lmk):
     ctrl = [ctrl[0] * 2 - ctrl[1]] + ctrl + [ctrl[-1] * 2 - ctrl[-2]]
     line, line_r, line_f = [], [], []
     for i in range(1, len(ctrl) - 2):
-        for j in range(9):     # nine rings a span: the ridges across the horn are fine and many, as on the sheet
-            line.append(cr(ctrl[i - 1], ctrl[i], ctrl[i + 1], ctrl[i + 2], j / 9))
-            line_r.append(HORN_RAD[i - 1] + (HORN_RAD[i] - HORN_RAD[i - 1]) * j / 9)
-            line_f.append(HORN_FWD[i - 1] + (HORN_FWD[i] - HORN_FWD[i - 1]) * j / 9)
+        for j in range(24):
+            line.append(cr(ctrl[i - 1], ctrl[i], ctrl[i + 1], ctrl[i + 2], j / 24))
+            line_r.append(HORN_RAD[i - 1] + (HORN_RAD[i] - HORN_RAD[i - 1]) * j / 24)
+            line_f.append(HORN_FWD[i - 1] + (HORN_FWD[i] - HORN_FWD[i - 1]) * j / 24)
     line.append(ctrl[-2]); line_r.append(HORN_RAD[-1]); line_f.append(HORN_FWD[-1])
+    # Follow-up 8: the ridges at the sheet's pitch. The line is cut again by its length, three rings a ridge: two on
+    # the ridge's broad back, one in the narrow groove behind it.
+    acc = [0.0]
+    for i in range(1, len(line)):
+        acc.append(acc[-1] + (line[i] - line[i - 1]).length)
+    step, u, k = HORN_RIDGE / 3.0, 0.0, 0
+    l2, r2, f2 = [], [], []
+    while u < acc[-1]:
+        while acc[k + 1] < u:
+            k += 1
+        t = (u - acc[k]) / max(1e-9, acc[k + 1] - acc[k])
+        l2.append(line[k].lerp(line[k + 1], t)); r2.append(line_r[k] + (line_r[k + 1] - line_r[k]) * t)
+        f2.append(line_f[k] + (line_f[k + 1] - line_f[k]) * t)
+        u += step
+    line, line_r, line_f = l2 + [line[-1]], r2 + [line_r[-1]], f2 + [line_f[-1]]
     for sg in (1.0, -1.0):
         pts, rad = [], []
         n = len(line) - 1
@@ -551,7 +603,7 @@ def make_headdress(bm, H, body_bvh, lmk):
             y = head_c.y + HORN_BACK * H - HORN_FWD_K * line_f[i] * H     # the sweep passes before the first turn's outer leg, as on the sheet
             pts.append(Vector((sg * q.x * H, y, q.z * H)))
             rr = line_r[i] * H     # half the sheet's thickness at this point of the horn
-            rad.append(rr * (1.06 if i % 2 == 0 else 0.94))   # the horn's ribs
+            rad.append(rr * (0.915 if i % 3 == 2 else 1.03))   # the horn's ridges, each with a groove behind it
         tube(bm, pts, rad, segs=10, cap=True, deep=HORN_DEEP)   # a ram's horn is deeper than it is thick seen from the front
     return {"cap_centre": head_c, "cap_rx_base": rx_s, "cap_rx_top": rx_t, "cap_depth": depth}
 

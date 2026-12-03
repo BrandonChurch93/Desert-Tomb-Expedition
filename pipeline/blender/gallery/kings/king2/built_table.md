@@ -4,21 +4,21 @@
 |---|---|---|---|
 | soles | 0.000 | 0.000 | +0.000 |
 | hem | 0.077 | 0.074 | -0.003 |
-| forearm_bottom | 0.536 | 0.540 | +0.004 |
-| elbows | 0.597 | 0.618 | +0.021 |
+| forearm_bottom | 0.536 | 0.542 | +0.006 |
+| elbows | 0.597 | 0.610 | +0.013 |
 | wrists_forearm_band_top | 0.619 | hidden |  |
-| fists_top | 0.699 | 0.694 | -0.005 |
-| cape_bottom_at_sides | 0.614 | 0.614 | -0.000 |
+| fists_top | 0.699 | 0.696 | -0.003 |
+| cape_bottom_at_sides | 0.614 | 0.612 | -0.003 |
 | shoulders | 0.768 | 0.773 | +0.005 |
 | cape_top_at_neck | 0.787 | 0.786 | -0.001 |
 | beard_bottom | 0.735 | 0.733 | -0.002 |
 | chin_under_lip_ESTIMATED | 0.827 | hidden |  |
 | beard_top | 0.851 | 0.852 | +0.001 |
-| eyes | 0.899 | 0.891 | -0.009 |
+| eyes | 0.899 | 0.893 | -0.007 |
 | brow_crown_base | 0.909 | 0.927 | +0.018 |
-| horn_curl_bottom | 0.911 | 0.908 | -0.002 |
+| horn_curl_bottom | 0.911 | 0.911 | +0.001 |
 | crown_top | 1.000 | 1.000 | +0.000 |
-| horn_top | 1.008 | 1.007 | -0.001 |
+| horn_top | 1.008 | 1.009 | +0.001 |
 | sickle_tip_top | 0.869 | 0.866 | -0.002 |
 | sickle_blade_bottom | 0.695 | hidden |  |
 
@@ -34,19 +34,19 @@
 | robe_hips | 0.225 | 0.231 | +0.006 |
 | robe_mid | 0.201 | 0.207 | +0.006 |
 | robe_hem | 0.194 | 0.183 | -0.011 |
-| feet | 0.201 | 0.200 | -0.001 |
-| sickle_outer_edge_from_centre | 0.181 | 0.183 | +0.001 |
+| feet | 0.201 | 0.204 | +0.003 |
+| sickle_outer_edge_from_centre | 0.181 | 0.181 | -0.000 |
 
 | Other | sheet | built |
 |---|---|---|
 | fist with the rod, x | 0.053 | 0.051 |
-| fist with the rod, height | 0.633 | 0.635 |
+| fist with the rod, height | 0.633 | 0.637 |
 | fist with the sickle, x | -0.063 | -0.060 |
-| fist with the sickle, height | 0.647 | 0.646 |
+| fist with the sickle, height | 0.647 | 0.648 |
 | cap lower edge, middle (second pass) | 0.937 | 0.936 |
 | cap lower edge, sides (second pass) | 0.930 | 0.927 |
 | horn tip height (second pass) | 0.942 | 0.936 |
 | rod top | 0.719 | 0.719 |
 | rod bottom | 0.541 | 0.541 |
 
-Triangles: 40594. Whole width 1.27 m, depth 1.06 m.
+Triangles: 39658. Whole width 1.29 m, depth 1.06 m.

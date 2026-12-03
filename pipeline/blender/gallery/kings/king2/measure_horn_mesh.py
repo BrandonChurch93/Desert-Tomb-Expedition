@@ -13,6 +13,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import horn_stations as HS
+import horn_root as HR
 
 ob = bpy.data.objects["king_right2"]
 bm = bmesh.new(); bm.from_mesh(ob.data)
@@ -42,7 +43,7 @@ for f in bm.faces:
     mask[y0:y1 + 1, x0:x1 + 1] |= inside
 mask[:, :int(round(cx + HS.CUT_X * HPX))] = False
 mask[int(round(y_sole - HS.CUT_F * HPX)):, :] = False
-out = {"horn_right": HS.stations(mask, cx, HPX, y_sole)}
+out = {"horn_right": HS.stations(mask, cx, HPX, y_sole), "horn_root": HR.root(mask, cx, HPX, y_sole)}
 
 # the cape's scales: one connected piece of the cape's faces that carries a stone material
 seen, scales = set(), []

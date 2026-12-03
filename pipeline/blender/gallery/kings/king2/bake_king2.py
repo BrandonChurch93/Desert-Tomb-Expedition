@@ -41,6 +41,7 @@ STONE = {"k2_inlay_red": srgb(122, 44, 38), "k2_inlay_green": srgb(54, 90, 66), 
 BEARD, MOUSTACHE, STEEL = srgb(82, 84, 138), srgb(100, 104, 150), srgb(158, 163, 172)   # the moustache is the beard's blue stone, a tone lighter, as on the sheet
 DUST, GRIME = srgb(178, 160, 132), srgb(46, 32, 20)
 STEEL_EDGE = srgb(222, 225, 230)
+SHEET_BEARD = (76, 77, 115)
 
 
 class G:
@@ -173,7 +174,7 @@ def build_material(mat):
         nt.links.new(P, wave.inputs["Vector"]); wave.inputs["Scale"].default_value = 14.0
         wave.inputs["Distortion"].default_value = 1.6; wave.inputs["Detail"].default_value = 2.0; wave.inputs["Detail Scale"].default_value = 1.2
         base = BEARD if name == "k2_beard_blue" else MOUSTACHE
-        dark = tuple(c * 0.55 for c in base[:3]) + (1.0,)
+        dark = tuple(c * 0.62 for c in base[:3]) + (1.0,)
         col = g.mix(wave.outputs["Fac"], dark, base)
         rough, metal, gold_mask = 0.62, 0.0, 0.0
         nrm = g.bump(wave.outputs["Fac"], 0.8, 0.008)
@@ -220,7 +221,9 @@ def build_material(mat):
     comb.inputs[0].default_value = 1.0
     g.set(comb.inputs[1], rough); g.set(comb.inputs[2], metal)
     ident = g.node("ShaderNodeCombineColor")
-    g.set(ident.inputs[0], gold_mask); g.set(ident.inputs[1], dust); ident.inputs[2].default_value = 0.0
+    g.set(ident.inputs[0], gold_mask); g.set(ident.inputs[1], dust)
+    # the third channel names the blue stones, so their albedo is measured by part (follow-up 8)
+    ident.inputs[2].default_value = {"k2_beard_blue": 1.0, "k2_moustache": 0.66, "k2_inlay_blue": 0.33}.get(name, 0.0)
     tex = g.node("ShaderNodeTexImage")
     nt.nodes.active = tex
     return {"nt": nt, "bsdf": bsdf, "out": out, "emit": emit, "tex": tex,
@@ -338,6 +341,30 @@ def main():
     bake(img_ao, "AO", 24)
 
     rm, ao, ident = pixels(img_rm), pixels(img_ao), pixels(img_id)
+    # Follow-up 8: the beard's blue brought to the sheet's. The sheet's beard has the median sRGB (76, 77, 115)
+    # (measure_sheet_4.py, sheet_table_4.json); the beard's texels of the albedo are scaled, channel by channel, so
+    # their median is that colour, and the moustache's by the same factors (it stays a tone lighter).
+    alb = pixels(img_alb)
+    # a byte image's pixels are its stored display values (sRGB); a float image's are linear
+    enc = (lambda v: np.where(v > 0.0031308, 1.055 * np.clip(v, 0, None) ** (1 / 2.4) - 0.055, 12.92 * v)) if img_alb.is_float else (lambda v: v)
+    lin = lambda v: np.where(v > 0.04045, ((np.clip(v, 0, None) + 0.055) / 1.055) ** 2.4, v / 12.92)
+    to_lin = (lambda v: v) if img_alb.is_float else lin
+    from_lin = (lambda v: v) if img_alb.is_float else (lambda v: np.where(v > 0.0031308, 1.055 * np.clip(v, 0, None) ** (1 / 2.4) - 0.055, 12.92 * v))
+    med = lambda mask: [int(round(float(q) * 255)) for q in np.median(enc(alb[..., :3][mask]), axis=0)] if mask.any() else None
+    part = {"beard": np.abs(ident[..., 2] - 1.0) < 0.1, "moustache": np.abs(ident[..., 2] - 0.66) < 0.1,
+            "blue_scales": (np.abs(ident[..., 2] - 0.33) < 0.1) & (ident[..., 0] < 0.1)}
+    blue = {"sheet_beard_srgb": list(SHEET_BEARD), "albedo_before": {k: med(m) for k, m in part.items()}}
+    target = np.array(srgb(*SHEET_BEARD)[:3], dtype=np.float32)
+    k_b = target / np.maximum(1e-6, np.median(to_lin(alb[..., :3][part["beard"]]), axis=0))
+    rgb3 = alb[..., :3]
+    for name in ("beard", "moustache"):
+        rgb3[part[name]] = from_lin(np.clip(to_lin(rgb3[part[name]]) * k_b, 0, 1))
+    blue["float_image"] = bool(img_alb.is_float)
+    img_alb.pixels.foreach_set(alb.ravel())
+    blue["albedo_now"] = {k: med(m) for k, m in part.items()}
+    blue["texels"] = {k: int(m.sum()) for k, m in part.items()}
+    json.dump(blue, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "albedo_blue.json"), "w"), indent=2)
+    print("K2 blue by part:", json.dumps(blue))
     orm = np.ones((SIZE, SIZE, 4), dtype=np.float32)
     # Among the overlapping scales the raw pass is very dark (mean 0.45 on the gold, King 1's 0.94): lifted, so the
     # baked and bounced light it scales is not halved all over.

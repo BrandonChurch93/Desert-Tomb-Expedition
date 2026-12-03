@@ -1,0 +1,83 @@
+{
+  "backdrop_srgb": [
+    86,
+    79,
+    75
+  ],
+  "horn_root": {
+    "x 0.078": {
+      "thickness": 0.0584,
+      "top": 1.0069,
+      "lower_end": 0.9485
+    },
+    "x 0.082": {
+      "thickness": 0.0558,
+      "top": 1.0077,
+      "lower_end": 0.9519
+    },
+    "x 0.086": {
+      "thickness": 0.0515,
+      "top": 1.0086,
+      "lower_end": 0.957
+    },
+    "x 0.090": {
+      "thickness": 0.0473,
+      "top": 1.0095,
+      "lower_end": 0.9622
+    }
+  },
+  "horn_stations_with_this_mask": {
+    "1 over the top (x 0.093)": 0.0447,
+    "2 lower limb (x 0.099)": 0.0301,
+    "3 sweep, leaving (x 0.142)": 0.018,
+    "4 sweep, before the hook (x 0.155)": 0.0172,
+    "5 hook (height 0.945)": 0.0077,
+    "top": 1.0103,
+    "bottom": 0.9107,
+    "reach": 0.1718,
+    "area_front_H2": 0.00486
+  },
+  "horn_ridges_first_turn": {
+    "centre": {
+      "ridges": 11,
+      "length_H": 0.0803,
+      "pitch_H": 0.0073,
+      "pitch_px": 8.5
+    },
+    "outer third": {
+      "ridges": 12,
+      "length_H": 0.0803,
+      "pitch_H": 0.00669,
+      "pitch_px": 7.79
+    },
+    "inner third": {
+      "ridges": 6,
+      "length_H": 0.0803,
+      "pitch_H": 0.01339,
+      "pitch_px": 15.58
+    }
+  },
+  "horn_ridge_pitch_H_median": 0.0073,
+  "eye_box_right_eye_of_picture": {
+    "gold": 0.951,
+    "blue": 0.0,
+    "pale (sat < 0.2, val > 0.6)": 0.0,
+    "dark (val < 0.2)": 0.0,
+    "median_srgb": [
+      123,
+      77,
+      39
+    ]
+  },
+  "eye_box_left_eye_of_picture": {
+    "gold": 0.987,
+    "blue": 0.0,
+    "pale (sat < 0.2, val > 0.6)": 0.0,
+    "dark (val < 0.2)": 0.0,
+    "median_srgb": [
+      114,
+      65,
+      27
+    ]
+  }
+}
