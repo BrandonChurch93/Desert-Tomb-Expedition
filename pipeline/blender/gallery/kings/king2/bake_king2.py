@@ -125,8 +125,8 @@ def build_material(mat):
         nrm = g.bump(g.noise(P, 90.0, 2.0), 0.05, 0.0006)   # no lumps: the sheet's gold is smooth
     elif name == "k2_eye":
         # the eyeballs: gold of a deeper tone and less polish, so the eyes read as open between the lids
-        col = g.mix(0.88, gold_col, GRIME)
-        rough, metal = 0.60, 0.5
+        col = g.mix(0.72, gold_col, GRIME)
+        rough, metal = 0.55, 0.6
         nrm = g.bump(g.noise(P, 90.0, 2.0), 0.05, 0.0006)
     elif name in STONE:
         att = g.node("ShaderNodeAttribute", attribute_name="k2_edge")
@@ -169,7 +169,7 @@ def build_material(mat):
     if name in ("k2_gold", "k2_eye"):
         ao2 = g.node("ShaderNodeAmbientOcclusion", samples=8, only_local=True)
         ao2.inputs["Distance"].default_value = 0.03
-        fold = g.ramp(g.math("SUBTRACT", 1.0, ao2.outputs["AO"]), 0.50, 0.90)
+        fold = g.ramp(g.math("SUBTRACT", 1.0, ao2.outputs["AO"]), 0.58, 0.95)
         col = g.mix(g.math("MULTIPLY", fold, 0.80), col, GRIME)
         rough = g.lerp(g.math("MULTIPLY", fold, 0.6), rough, 0.75)
         metal = g.lerp(g.math("MULTIPLY", fold, 0.5), metal, 0.0)

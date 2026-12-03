@@ -81,10 +81,11 @@ King 2's own, and different from the bay: two layers in place of one (right 2 at
 
 Set to King 1's values as the lead's audit measured them (sRGB luminance 0.80, metalness 0.88, roughness 0.34); what the maps hold is in `manifest.json` (`goldIsMetalCheck`).
 
-## What is not there
+## What was found by code, and what is not there
 
+- Scales across the robe's front: the sheet has 8 (7 to 10 by row; `measure_sheet_3.py`, `sheet_table_3.json`); the mesh has 8 to 9 of 18 round (`count_scales.py`, `mesh_scales.json`). The cape's count is not measured.
 - The cheek's patches in the close view, found by `check_cheek.py` on the first layers (1024): the head had 60 texels a metre on `UVLightmap` (a face of the mesh 0.12 texel; `UVMap` 267 a metre), and the baked value stepped 32 % (median) across the island seams of the head against 2 % across edges inside an island. The denoiser and the samples were not the cause (the patches stayed at 192 samples without it). Changed for it: head islands 2.2 times larger and hidden shells smaller on `UVLightmap`, layers at 2048, 8 texels between islands, 4 of bake margin. What `cheek_check.json` holds now is the measure after the change.
-- Blue stone (beard, blue scales) reads brown in the world: the torch colour holds 15 % blue.
+- Blue stone (beard, blue scales) reads brown in the world: the torch colour holds 15 % blue, and the light's share of 0.3 dims the stones with the gold. The albedo is the sheet's; the hall's light is the lead's to decide.
 - The fire layers are a first bake: the blockers are the layout's plain boxes (floor, walls, plinth, ceiling, pillars 1 to 4), not the hall's architecture. The last bake follows when the hall stands.
 - The four other torches of the look view are not baked as layers.
 - The second state (broken at the waist): no work was done on it.

@@ -16,9 +16,9 @@
 | beard_top | 0.851 | 0.851 | +0.001 |
 | eyes | 0.899 | 0.891 | -0.009 |
 | brow_crown_base | 0.909 | 0.927 | +0.018 |
-| horn_curl_bottom | 0.911 | 0.910 | -0.000 |
+| horn_curl_bottom | 0.911 | 0.910 | -0.001 |
 | crown_top | 1.000 | 1.000 | +0.000 |
-| horn_top | 1.008 | 1.009 | +0.001 |
+| horn_top | 1.008 | 1.009 | +0.002 |
 | sickle_tip_top | 0.869 | 0.866 | -0.002 |
 | sickle_blade_bottom | 0.695 | hidden |  |
 
@@ -45,7 +45,7 @@
 | fist with the sickle, height | 0.647 | 0.646 |
 | cap lower edge, middle (second pass) | 0.937 | 0.936 |
 | cap lower edge, sides (second pass) | 0.930 | 0.927 |
-| horn tip height (second pass) | 0.942 | 0.936 |
+| horn tip height (second pass) | 0.942 | 0.938 |
 | rod top | 0.719 | 0.719 |
 | rod bottom | 0.541 | 0.541 |
 

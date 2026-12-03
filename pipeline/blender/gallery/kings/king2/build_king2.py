@@ -68,8 +68,8 @@ SICKLE_C, SICKLE_R = (-0.103, 0.787), 0.082   # the blade's outer arc: centre an
 # The horn's centre line on the sheet, front view: (|x| from the centre line, height), read from the sheet's right
 # horn (measure_sheet_2.py gives its top 1.007, bottom 0.910, reach 0.164 to 0.172, tip at 0.942): out of the cap's
 # upper corner, over the top, down the outer side, in at the bottom, then the tip sweeps up and outward again.
-HORN_PTS = [(0.045, 0.972), (0.068, 0.984), (0.092, 0.993), (0.111, 0.981), (0.116, 0.958), (0.113, 0.935),
-            (0.102, 0.921), (0.089, 0.929), (0.090, 0.950), (0.106, 0.967), (0.133, 0.973), (0.155, 0.961), (0.1655, 0.936)]
+HORN_PTS = [(0.045, 0.972), (0.068, 0.984), (0.090, 0.992), (0.108, 0.981), (0.113, 0.958), (0.110, 0.937),
+            (0.100, 0.924), (0.088, 0.931), (0.089, 0.950), (0.105, 0.967), (0.132, 0.972), (0.154, 0.961), (0.1655, 0.938)]
 HORN_R_ROOT = 0.0145
 # Scales round the robe: measure_sheet_3.py counts 8 across the front on the sheet (7 to 10 by row); 18 round puts 9 on
 # the front half, the two at the sides edge-on. (22 round, 11 on the front half, until follow-up 5.)
@@ -444,7 +444,7 @@ def make_headdress(bm, H, body_bvh, lmk):
             t = i / n
             y = head_c.y + 0.012 * H + 0.055 * H * t ** 1.4     # the tip's sweep passes behind the first turn, as on the sheet
             pts.append(Vector((sg * q.x * H, y, q.z * H)))
-            rr = HORN_R_ROOT * H * (1.0 - t) ** 0.85 + 0.0025 * H
+            rr = HORN_R_ROOT * H * (1.0 - t ** 2.2) ** 0.9 + 0.0025 * H    # the sweep keeps its body and thins only near the tip, as on the sheet
             rad.append(rr * (1.08 if i % 2 == 0 else 0.92))   # the horn's ribs
         tube(bm, pts, rad, segs=10, cap=True)
     return {"cap_centre": head_c, "cap_rx_base": rx_s, "cap_rx_top": rx_t, "cap_depth": depth}

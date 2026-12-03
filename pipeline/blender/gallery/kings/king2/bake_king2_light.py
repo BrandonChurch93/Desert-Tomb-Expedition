@@ -1,7 +1,7 @@
 """King 2: the baked fire light, on the model's second UV set (UVLightmap), the first bay's way
 (read from origin/agent/blender-gallery-bay1: pipeline/blender/look/bake_bay1_lightmap.py and
 src/world/gallery/bay1/rgbm.ts): Cycles, black world, one wall torch a layer as a point light of the bay's colour and
-wattage, diffuse pass (direct and indirect, without colour), 192 samples, each layer an 8-bit RGBA PNG, RGBM power 4,
+wattage, diffuse pass (direct and indirect, without colour), 128 samples without the denoiser, at 2048, each layer an 8-bit RGBA PNG, RGBM power 4,
 unassociated alpha, top row first, with its JSON beside it (the bay's fields).
 
 The layers are the two torches nearest to the plinth among the six the look view lights (pillars 2 to 4, both sides):
