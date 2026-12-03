@@ -1,0 +1,49 @@
+{
+ "what": "King 1's own baked light, one sheet a torch whose reach covers him, in the first bay's form (rgbm_pow4, his second UV set).",
+ "target": "king_left1",
+ "model": "public/assets/gallery/bay1/king_left1.glb at 9dd1e3a",
+ "modelVertices": 34566,
+ "modelSha256": "875b58af6cdf586d7878dca840305de0590d00c6988233d63a22e910054ec28e",
+ "uv2Sha256": "7d8299fd1d67b67ccaa2e4fe44b6e95fbf08f467c0eff1b8f622c33a24bd68ef",
+ "encoding": "rgbm_pow4",
+ "power": 4,
+ "width": 1024,
+ "height": 1024,
+ "sheets": [
+  {
+   "file": "fires_left2_king1.png",
+   "fireId": "left_2",
+   "torchIndex": 0,
+   "range": 5.261397361755371,
+   "distanceToKingM": 1.44
+  },
+  {
+   "file": "fires_left3_king1.png",
+   "fireId": "left_3",
+   "torchIndex": 1,
+   "range": 0.9944688677787781,
+   "distanceToKingM": 4.94
+  },
+  {
+   "file": "fires_left4_king1.png",
+   "fireId": "left_4",
+   "torchIndex": 2,
+   "range": 0.36246901750564575,
+   "distanceToKingM": 8.44
+  },
+  {
+   "file": "fires_right2_king1.png",
+   "fireId": "right_2",
+   "torchIndex": 8,
+   "range": 1.0519198179244995,
+   "distanceToKingM": 6.91
+  },
+  {
+   "file": "fires_right3_king1.png",
+   "fireId": "right_3",
+   "torchIndex": 9,
+   "range": 1.4848957061767578,
+   "distanceToKingM": 8.37
+  }
+ ]
+}

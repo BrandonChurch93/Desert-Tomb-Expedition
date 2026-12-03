@@ -1,5 +1,5 @@
 // Phase 4 builder for Area 6 (The key room / Spiked Ceiling).
-// Deterministic seeded PRNG, procedural Three.js geometry + PBR textures, zero external URLs, zero bpy, zero stand-ins.
+// Deterministic seeded PRNG, staging-in-code Three.js geometry + PBR textures (stand-in), zero external URLs, zero bpy.
 
 import * as THREE from 'three';
 import { hashString, SeededRandom, smoothNoise } from '../../core/random';
@@ -58,7 +58,7 @@ export interface KeyroomUnitResult {
 
 /**
  * Builds the complete Phase 4 Key Room / Spiked Ceiling unit (Area 6).
- * 100% deterministic from `seed` and `tier`; zero stand-ins; well within rough-tier budgets.
+ * 100% deterministic from `seed` and `tier`; staging in code (stand-in); well within rough-tier budgets.
  */
 export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnitResult {
   const seed = options.seed ?? KEYROOM_DEFAULT_SEED;
@@ -72,8 +72,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   const group = new THREE.Group();
   group.name = `area_${KEYROOM_AREA_ID}_${KEYROOM_UNIT}`;
   group.userData = {
-    isStandIn: false,
-    standin: false,
+    isStandIn: true,
+    standin: true,
     areaId: KEYROOM_AREA_ID,
     unit: KEYROOM_UNIT,
   };
@@ -99,8 +99,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     light.name = `${spec.id}_light`;
     light.position.set(spec.flamePos[0], spec.flamePos[1], spec.flamePos[2]);
     light.userData = {
-      isStandIn: false,
-      standin: false,
+      isStandIn: true,
+      standin: true,
       areaId: KEYROOM_AREA_ID,
       unit: KEYROOM_UNIT,
     };

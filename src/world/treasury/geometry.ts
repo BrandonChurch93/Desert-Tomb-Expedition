@@ -1,5 +1,5 @@
 // Procedural Three.js geometry builders for Area 4a (The side room / treasury).
-// Pure Three.js, deterministic from seed, zero bpy, zero stand-ins, disposes intermediate buffers cleanly.
+// Pure Three.js, deterministic from seed, staging in code (stand-in), zero bpy, disposes intermediate buffers cleanly.
 
 import * as THREE from 'three';
 import { SeededRandom } from '../../core/random';
@@ -142,8 +142,8 @@ export function countGeometryTriangles(g: THREE.BufferGeometry): number {
 function tagMesh<T extends THREE.Mesh>(mesh: T, name: string, kind: string): T {
   mesh.name = name;
   mesh.userData = {
-    isStandIn: false,
-    standin: false,
+    isStandIn: true,
+    standin: true,
     areaId: TREASURY_AREA_ID,
     unit: TREASURY_UNIT,
     solidName: name,
@@ -503,8 +503,8 @@ export function buildTreasuryGeometry(
   const heroChestLidPivot = new THREE.Group();
   heroChestLidPivot.name = 'treasury_hero_chest_lid_pivot';
   heroChestLidPivot.userData = {
-    isStandIn: false,
-    standin: false,
+    isStandIn: true,
+    standin: true,
     areaId: TREASURY_AREA_ID,
     unit: TREASURY_UNIT,
     kind: 'mechanism',

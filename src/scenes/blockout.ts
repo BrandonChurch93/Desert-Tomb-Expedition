@@ -1,6 +1,6 @@
 // Phase 4 integrated scene of the entire Desert Tomb Expedition route (Areas 1..9, including 4a treasury).
 // Every dimension and coordinate matches world/layout.json via src/scenes/colliders.ts.
-// All 12 units (10 world units + scorpion + hands) are wired with ZERO stand-ins:
+// All 12 units (10 world units + scorpion + hands) are wired as staging in code (stand-ins) until built assets replace them:
 //   - Area 1 (camp):     src/world/camp/
 //   - Area 2 (front):    src/world/front/
 //   - Area 3 (ramp):     src/world/ramp/
@@ -21,6 +21,8 @@ import {
   buildLayoutColliders,
   type BoxCollider,
   type LayoutArea,
+  KEY_ROOM_SLABS,
+  keyRoomSlabCentreY,
 } from './colliders';
 import type { EscapeRoomId, MechanismState } from './mechanisms';
 import type { FullWalkState } from '../walk/simulation';
@@ -145,7 +147,23 @@ export interface MechanismVisualRefs {
   risingSandPlanes: Map<Exclude<EscapeRoomId, 'outside'>, THREE.Mesh>;
 }
 
-/** Stamps both `standin = false` and `isStandIn = false` on an object tree without erasing existing metadata. */
+/** Pure-code planned parts currently `state: "built"` (empty while all 101 parts are staging in code / stand-ins). */
+export const PURE_CODE_BUILT_PART_IDS: ReadonlySet<string> = new Set();
+
+function isBuiltAssetOrPureCodePart(userData: Record<string, unknown> | undefined): boolean {
+  if (!userData) return false;
+  if (userData.blenderAsset === true) return true;
+  if (typeof userData.partId === 'string' && PURE_CODE_BUILT_PART_IDS.has(userData.partId)) {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Stamps `standin` and `isStandIn` on an object tree without erasing existing metadata.
+ * Staging in code is marked `true` (stand-in), except parts in `PURE_CODE_BUILT_PART_IDS`
+ * or loaded Blender assets (`blenderAsset: true`).
+ */
 function markBuiltTree(
   root: THREE.Object3D,
   extraUserData: Record<string, unknown> = {},
@@ -155,9 +173,10 @@ function markBuiltTree(
     const merged: Record<string, unknown> = {
       ...extraUserData,
       ...obj.userData,
-      standin: false,
-      isStandIn: false,
     };
+    const isBuilt = isBuiltAssetOrPureCodePart(merged);
+    merged.standin = !isBuilt;
+    merged.isStandIn = !isBuilt;
     obj.userData = merged;
     if (obj instanceof THREE.Mesh) {
       meshes.push(obj);
@@ -274,6 +293,12 @@ export class BlockoutScene {
     this.toolsGroup.name = 'hands-tools';
     this.handsGroup.name = 'explorer-hands';
     this.messagesGroup.name = 'world-messages';
+    this.messagesGroup.userData = {
+      unit: 'hands',
+      partId: 'hands.pickup-messages',
+      isStandIn: true,
+      standin: true,
+    };
 
     this.root.add(this.holdersGroup);
     this.root.add(this.toolsGroup);
@@ -474,7 +499,8 @@ export class BlockoutScene {
       gallery.group.remove(gallery.scorpionMesh);
       const galleryOnlyMeshes = gallery.meshes.filter((m) => m !== gallery.scorpionMesh);
       for (const m of galleryOnlyMeshes) {
-        m.userData = { ...m.userData, standin: false, isStandIn: false };
+        const isBuilt = isBuiltAssetOrPureCodePart(m.userData);
+        m.userData = { ...m.userData, standin: !isBuilt, isStandIn: !isBuilt };
       }
 
       const scorpionMeshes = markBuiltTree(this.scorpionRig.root, { areaId: area.id });
@@ -636,8 +662,6 @@ export class BlockoutScene {
       mesh.name = `col_${c.id}`;
       mesh.userData = {
         colliderHelper: true,
-        standin: false,
-        isStandIn: false,
       };
       this.colliderHelpersGroup.add(mesh);
     }
@@ -693,9 +717,9 @@ export class BlockoutScene {
   }
 
   /**
-   * Returns a deterministic summary of all 12 built units (`camp`, `front`, `ramp`, `pillars`,
+   * Returns a deterministic summary of all 12 units (`camp`, `front`, `ramp`, `pillars`,
    * `treasury`, `bridge`, `keyroom`, `gallery`, `burial`, `escape`, `scorpion`, `hands`)
-   * verifying zero stand-in meshes remain anywhere in the scene.
+   * reporting mesh counts and how many remain staging in code (stand-ins).
    */
   getPhase4Summary(): Phase4SceneSummary {
     const tallyUnit = (unit: AllUnitId): UnitStandInSummary => {
@@ -740,8 +764,70 @@ export class BlockoutScene {
     };
   }
 
+  private standInsDiagnosticActive = false;
+  private savedMaterials = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
+  private savedSpriteMaterials = new Map<THREE.Sprite, THREE.SpriteMaterial>();
+  private standInDiagMat: THREE.MeshBasicMaterial | null = null;
+  private builtDiagMat: THREE.MeshBasicMaterial | null = null;
+  private standInSpriteDiagMat: THREE.SpriteMaterial | null = null;
+  private builtSpriteDiagMat: THREE.SpriteMaterial | null = null;
+
   setShowColliders(visible: boolean): void {
     this.colliderHelpersGroup.visible = visible;
+  }
+
+  /**
+   * Toggles the `standins` diagnostic view: highlights every staging-in-code stand-in mesh or sprite
+   * (`userData.isStandIn === true`) in flat magenta and renders built parts
+   * and loaded Blender assets in dark charcoal.
+   */
+  setStandInsDiagnostic(enabled: boolean): void {
+    if (enabled === this.standInsDiagnosticActive) return;
+    this.standInsDiagnosticActive = enabled;
+    if (enabled) {
+      if (!this.standInDiagMat) {
+        this.standInDiagMat = new THREE.MeshBasicMaterial({ color: 0xff008c });
+        this.disposables.push(this.standInDiagMat);
+      }
+      if (!this.builtDiagMat) {
+        this.builtDiagMat = new THREE.MeshBasicMaterial({ color: 0x0d0d0d });
+        this.disposables.push(this.builtDiagMat);
+      }
+      if (!this.standInSpriteDiagMat) {
+        this.standInSpriteDiagMat = new THREE.SpriteMaterial({ color: 0xff008c });
+        this.disposables.push(this.standInSpriteDiagMat);
+      }
+      if (!this.builtSpriteDiagMat) {
+        this.builtSpriteDiagMat = new THREE.SpriteMaterial({ color: 0x0d0d0d });
+        this.disposables.push(this.builtSpriteDiagMat);
+      }
+      this.savedMaterials.clear();
+      this.savedSpriteMaterials.clear();
+      this.root.traverse((obj) => {
+        if (obj === this.colliderHelpersGroup || obj.userData?.colliderHelper === true) return;
+        const isStandIn = obj.userData?.isStandIn === true || obj.userData?.standin === true;
+        if (obj instanceof THREE.Mesh) {
+          this.savedMaterials.set(obj, obj.material);
+          obj.material = isStandIn ? this.standInDiagMat! : this.builtDiagMat!;
+        } else if (obj instanceof THREE.Sprite) {
+          this.savedSpriteMaterials.set(obj, obj.material);
+          obj.material = isStandIn ? this.standInSpriteDiagMat! : this.builtSpriteDiagMat!;
+        }
+      });
+    } else {
+      for (const [mesh, mat] of this.savedMaterials.entries()) {
+        mesh.material = mat;
+      }
+      this.savedMaterials.clear();
+      for (const [sprite, mat] of this.savedSpriteMaterials.entries()) {
+        sprite.material = mat;
+      }
+      this.savedSpriteMaterials.clear();
+    }
+  }
+
+  isStandInsDiagnosticActive(): boolean {
+    return this.standInsDiagnosticActive;
   }
 
   /** Switch lighting for the message reading test (bright sunlit camp vs dark unlit tomb entry). */
@@ -914,7 +1000,11 @@ export class BlockoutScene {
         c.areaId === '6' &&
         (/^Entry door slab/i.test(c.name) || /^Far door slab/i.test(c.name))
       ) {
-        c.active = m.keyRoomDoorDropProgress > 0.35;
+        // The solid goes down with the slab (kit/02-SUBJECT.md line 79; `messages.unreachable`: "behind a shut door or a
+        // dropped slab"): at rest it hangs over the doorway, clear of the walker's head, and shut it fills the doorway.
+        const slab = KEY_ROOM_SLABS.find((k) => k.name.test(c.name));
+        if (slab) c.centre[1] = keyRoomSlabCentreY(slab, m.keyRoomDoorDropProgress);
+        c.active = true;
       }
     }
 
@@ -954,11 +1044,20 @@ export class BlockoutScene {
       let sprite = this.messageSprites.get(key);
       if (!sprite) {
         sprite = createFloatingWordSprite(msg);
+        sprite.userData = {
+          ...sprite.userData,
+          unit: 'hands',
+          partId: 'hands.pickup-messages',
+          isStandIn: true,
+          standin: true,
+        };
         this.messageSprites.set(key, sprite);
         this.messagesGroup.add(sprite);
       } else {
         sprite.position.set(msg.worldPosition[0], msg.worldPosition[1], msg.worldPosition[2]);
       }
+      // The far words fade (kit/02-SUBJECT.md, The pick-up messages): the state gives how strongly they are drawn.
+      if (sprite.material instanceof THREE.SpriteMaterial) sprite.material.opacity = msg.opacity ?? 1;
     }
     for (const [key, sprite] of this.messageSprites.entries()) {
       if (!wantedKeys.has(key)) {

@@ -2,6 +2,10 @@
 
 Project: Desert Tomb Expedition.
 
+## Build-time human base mesh (MakeHuman / MPFB, CC0 1.0 Universal assets)
+
+- MPFB (MakeHuman Plugin For Blender) v2.0.18 by the MakeHuman Team (https://github.com/makehumancommunity/mpfb2/releases/tag/v2.0.18; terms: https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.md) — bundled human base mesh, targets, and rigs released under CC0 1.0 Universal (source code GPLv3, build-time only, never shipped; external MakeHuman asset packs used: none). Installed locally via `pipeline/install_mpfb.sh` (pinned sha256 `2909fdf3de140d7ba13b024f3316e8c9862b312d80b39469dfeaba25af30d1c8`).
+
 ## Outside surface sets (Poly Haven, CC0)
 
 - Large Sandstone Blocks 01 by Rob Tuytel — Poly Haven (https://polyhaven.com/a/large_sandstone_blocks_01), CC0.
@@ -16,7 +20,3 @@ Project: Desert Tomb Expedition.
 - `pipeline/blender/look/generated/king_left1_chevron_inlay_gen.png` — AI-generated via Perplexity Computer `generate_image` (model `nano_banana_pro`, Google), Dec 3, 2026.
 - `pipeline/blender/look/generated/pillar_left2_painted_bands_gen.png` — AI-generated via Perplexity Computer `generate_image` (model `nano_banana_pro`, Google), Dec 3, 2026.
 - `pipeline/blender/look/generated/wall_left_bay1_painting_gen.png` — AI-generated via Perplexity Computer `generate_image` (model `nano_banana_pro`, Google), Dec 3, 2026.
-
-## Build-time human base mesh (MakeHuman / MPFB, CC0 1.0 Universal assets)
-
-- MPFB (MakeHuman Plugin For Blender) v2.0.18 by the MakeHuman Team (https://github.com/makehumancommunity/mpfb2/releases/tag/v2.0.18; terms: https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.md) — bundled human base mesh, targets, and rigs released under CC0 1.0 Universal (source code GPLv3, build-time only, never shipped; external MakeHuman asset packs used: none). Installed locally via `pipeline/install_mpfb.sh` (pinned sha256 `2909fdf3de140d7ba13b024f3316e8c9862b312d80b39469dfeaba25af30d1c8`).

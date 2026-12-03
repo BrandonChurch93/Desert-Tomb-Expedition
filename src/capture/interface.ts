@@ -43,10 +43,26 @@ export function frameInterface(engine: Engine) {
     ) => engine.setCamera(pos, lookAt, vfovDeg),
     /** Deterministic first-person hands stride bob, wrist sway, and torch flicker (seconds). */
     setHandsMotion: (phaseS: number) => engine.setHandsMotion(phaseS),
+    /** Start a performer-driven clip stepped through real walking, grabbing, and tool simulation. */
+    startPerformerClip: (
+      clipName?: 'human-motion' | 'camp-motion',
+      seed?: number | null,
+      clipSeconds?: number | null,
+    ) => engine.startPerformerClip(clipName, seed, clipSeconds),
+    /** Advance the active performer clip and real WalkSimulation by fixed-clock ticks. */
+    stepPerformerClip: (ticks?: number) => engine.stepPerformerClip(ticks),
     /** Phase 2 step 4: projected pixel metrics for active floating world-space messages. */
     messageMetrics: () => engine.messageMetrics(),
     setReadingTestView: (view: 'msg-bright' | 'msg-dark') => engine.setReadingTestView(view),
     interact: () => engine.interactBlockout(),
+    /** A headset session (the emulator's runs): the test takes the clock and the session's frames step its ticks. */
+    sessionTestStart: () => { engine.clock.takeOver(); engine.reset(); return engine.sessionReport(); },
+    sessionStep: (ticks: number, perFrame?: number) => engine.queueSessionTicks(ticks, perFrame),
+    sessionPace: (frames: number, hz: number, blend?: boolean) => engine.queueSessionFrames(frames, hz, blend),
+    sessionPlace: (x: number, z: number, yaw?: number) => engine.placeWalkerInSession(x, z, yaw),
+    sessionMechanisms: (patch: Record<string, unknown>) => engine.setSessionMechanisms(patch),
+    sessionTurn: (mode: 'snap' | 'smooth') => engine.setSessionTurn(mode),
+    sessionReport: () => engine.sessionReport(),
     drop: () => engine.dropHeldBlockout(),
     events: () => ({ built: false, events: [], note: 'no sound events yet: Phase 0 has no sound and a take holds none' }),
     film: () => ({ built: false, frames: 0, fps: engine.config.film.fps, shots: [], note: 'the film runner is not built yet (Phase 6); there are no shots' }),

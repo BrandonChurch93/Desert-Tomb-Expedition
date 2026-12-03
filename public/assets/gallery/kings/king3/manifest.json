@@ -1,0 +1,370 @@
+{
+ "id": "king3",
+ "label": "Gold king, left 3: King 3 (T-D, third figure from the left)",
+ "status": "in work",
+ "heightM": 3.5,
+ "origin": "soles",
+ "faces": "+Z in the glTF file (-Y in Blender)",
+ "uvSets": [
+  "UVMap",
+  "UVLightmap"
+ ],
+ "files": [
+  {
+   "path": "public/assets/gallery/kings/king3/king3.glb",
+   "partId": "gallery.gold-kings-eight-designs",
+   "kind": "model",
+   "bytes": 2059640,
+   "sha256": "747b5b2bd8a97a46735c6b3a758c6f4952994ff3ba46ecef28303caf31234b9e",
+   "triangles": 43418
+  },
+  {
+   "path": "public/assets/gallery/kings/king3/maps/king3_albedo.png",
+   "partId": "gallery.gold-kings-eight-designs",
+   "kind": "albedo",
+   "bytes": 2749107,
+   "sha256": "aeb51ff54f17e2a6d40aab2ea8135ae29814db5ad91ab53f9a93779ac29c6b5c",
+   "size": 2048
+  },
+  {
+   "path": "public/assets/gallery/kings/king3/maps/king3_normal.png",
+   "partId": "gallery.gold-kings-eight-designs",
+   "kind": "normal",
+   "bytes": 3471069,
+   "sha256": "976465900f86d90c898d2ac85e71d6830361a660bb5bb9781779889709e428d5",
+   "size": 2048
+  },
+  {
+   "path": "public/assets/gallery/kings/king3/maps/king3_orm.png",
+   "partId": "gallery.gold-kings-eight-designs",
+   "kind": "orm",
+   "bytes": 3477344,
+   "sha256": "35cb076f0135686ab83abe2d1aa5cd85d47fe7882bc60e24a1ddf2191c6e086a",
+   "size": 2048,
+   "channels": "R occlusion, G roughness, B metal"
+  },
+  {
+   "path": "public/assets/gallery/kings/king3/fires_left_3.png",
+   "partId": "ramp.wall-torches-in-holders",
+   "kind": "lightmap",
+   "group": "fires",
+   "fireId": "left_3",
+   "bytes": 1799376,
+   "sha256": "aacdb34605c872f149bb35b9453874b0929319ddd7d6d155992cde5cbe47c55d",
+   "encoding": "rgbm_pow4",
+   "colorSpace": "linear",
+   "width": 1024,
+   "height": 1024
+  },
+  {
+   "path": "public/assets/gallery/kings/king3/fires_left_3.json",
+   "partId": "ramp.wall-torches-in-holders",
+   "kind": "lightmap_meta",
+   "group": "fires",
+   "fireId": "left_3",
+   "bytes": 834,
+   "sha256": "a90a75f428b75a56a55cbe47b0b4e83d66fd3c4390ae55e973d7344cfc475b15"
+  },
+  {
+   "path": "public/assets/gallery/kings/king3/fires_left_4.png",
+   "partId": "ramp.wall-torches-in-holders",
+   "kind": "lightmap",
+   "group": "fires",
+   "fireId": "left_4",
+   "bytes": 1689746,
+   "sha256": "aef67056671a871c072d43faf3281ff7f256ee609c1f8624ea0c51d01c0325d4",
+   "encoding": "rgbm_pow4",
+   "colorSpace": "linear",
+   "width": 1024,
+   "height": 1024
+  },
+  {
+   "path": "public/assets/gallery/kings/king3/fires_left_4.json",
+   "partId": "ramp.wall-torches-in-holders",
+   "kind": "lightmap_meta",
+   "group": "fires",
+   "fireId": "left_4",
+   "bytes": 837,
+   "sha256": "0ce7e57e80bec1a1d2db6170a1b39c5538700dae4ddf2317fa79089927440caa"
+  },
+  {
+   "path": "public/assets/gallery/kings/king3/fires_right_3.png",
+   "partId": "ramp.wall-torches-in-holders",
+   "kind": "lightmap",
+   "group": "fires",
+   "fireId": "right_3",
+   "bytes": 1741082,
+   "sha256": "79da8691814853c2301e7ca27d31fa29de8d382b85b9d93229e54c959e2212ef",
+   "encoding": "rgbm_pow4",
+   "colorSpace": "linear",
+   "width": 1024,
+   "height": 1024
+  },
+  {
+   "path": "public/assets/gallery/kings/king3/fires_right_3.json",
+   "partId": "ramp.wall-torches-in-holders",
+   "kind": "lightmap_meta",
+   "group": "fires",
+   "fireId": "right_3",
+   "bytes": 835,
+   "sha256": "344bfa800d6d59f5146db5aeb7b7ac8ac0b5c76a31d4f88848c670b990d555ec"
+  },
+  {
+   "path": "public/assets/gallery/kings/king3/fires_right_4.png",
+   "partId": "ramp.wall-torches-in-holders",
+   "kind": "lightmap",
+   "group": "fires",
+   "fireId": "right_4",
+   "bytes": 1745714,
+   "sha256": "24319dc671993a7888021425efd27f4f169366efaeb4ecca032035a621533ba7",
+   "encoding": "rgbm_pow4",
+   "colorSpace": "linear",
+   "width": 1024,
+   "height": 1024
+  },
+  {
+   "path": "public/assets/gallery/kings/king3/fires_right_4.json",
+   "partId": "ramp.wall-torches-in-holders",
+   "kind": "lightmap_meta",
+   "group": "fires",
+   "fireId": "right_4",
+   "bytes": 839,
+   "sha256": "66d3e235f88ac1d321bc380625bf4a07b4c4677cf9e3452c72df135d20641278"
+  }
+ ],
+ "checks": {
+  "gold_texels(covered, metal > 0.8)": {
+   "share": 0.546,
+   "albedo_srgb_luminance": 0.79,
+   "albedo_srgb_mean": [
+    0.939,
+    0.778,
+    0.473
+   ],
+   "metal": 0.88,
+   "roughness": 0.34
+  },
+  "metal_mean_on_gold_parts(no dust)": 0.88,
+  "metal_mean_on_lattice_lines(no dust)": 0.88,
+  "metal_mean_on_teal_stone": 0.0,
+  "robe_texels_share_gold_lines": 0.444,
+  "robe_texels_share_red_studs": 0.069,
+  "dust_mean": 0.066,
+  "texel_mm_median": 2.78,
+  "lattice": {
+   "diamonds_round_the_robe": 16,
+   "row_pitch_H": 0.039,
+   "rows_neckline_to_hem": 15.0
+  }
+ },
+ "lightGroup": "fires",
+ "footing": {
+  "what": "the plane of both soles and the point of the spear's butt, so that the plinth's broken top can be laid under them; the lean is the layout's and is not changed",
+  "frames": {
+   "model": "the glTF file's axes, metres: x to his own left, y up, +z his front, origin at the soles",
+   "world": "three.js axes, metres: world = Ry(90 deg) * Rz(tilt_z_deg) * model + [box centre x, box bottom y, box centre z] + lean_offset_m"
+  },
+  "placing": {
+   "layout_box_centre": [
+    -3.85,
+    -1.05,
+    -82.4
+   ],
+   "layout_box_size": [
+    0.8,
+    3.5,
+    1.0
+   ],
+   "turn_to_the_aisle_deg": 90.0,
+   "tilt_z_deg": 18.0,
+   "lean_offset_m": [
+    0.0,
+    0.0821,
+    -0.2678
+   ]
+  },
+  "plane_of_both_soles": {
+   "model": {
+    "point": [
+     0.0,
+     0.0037,
+     0.2163
+    ],
+    "normal": [
+     -0.0,
+     -1.0,
+     -0.0024
+    ],
+    "d(normal . p = d)": -0.0043,
+    "largest_distance_from_plane_m": 0.0037
+   },
+   "world": {
+    "point": [
+     -3.6337,
+     -2.7143,
+     -82.6666
+    ],
+    "normal": [
+     -0.0024,
+     -0.9511,
+     -0.309
+    ],
+    "d(normal . p = d)": 28.1355,
+    "tilt_from_level_deg": 18.0
+   }
+  },
+  "soles": {
+   "sole_left(his own left, +x)": {
+    "vertices": 25,
+    "model": {
+     "middle": [
+      0.1473,
+      0.0037,
+      0.2163
+     ],
+     "normal": [
+      -0.0005,
+      -1.0,
+      -0.0025
+     ],
+     "largest_distance_from_plane_m": 0.0037,
+     "toe(most +z)": [
+      0.0712,
+      0.0045,
+      0.3922
+     ],
+     "heel(most -z)": [
+      0.1344,
+      0.0058,
+      -0.1188
+     ],
+     "x_min_max": [
+      0.0689,
+      0.2799
+     ],
+     "z_min_max": [
+      -0.1188,
+      0.3922
+     ]
+    },
+    "world": {
+     "middle": [
+      -3.6337,
+      -2.6688,
+      -82.8067
+     ],
+     "normal": [
+      -0.0025,
+      -0.9512,
+      -0.3085
+     ],
+     "lowest_point": [
+      -3.4879,
+      -2.6945,
+      -82.7326
+     ],
+     "highest_point": [
+      -3.6326,
+      -2.6264,
+      -82.9323
+     ],
+     "toe": [
+      -3.4578,
+      -2.6916,
+      -82.7341
+     ],
+     "heel": [
+      -3.9688,
+      -2.6708,
+      -82.7939
+     ]
+    }
+   },
+   "sole_right(his own right, -x)": {
+    "vertices": 25,
+    "model": {
+     "middle": [
+      -0.1473,
+      0.0037,
+      0.2163
+     ],
+     "normal": [
+      0.0005,
+      -1.0,
+      -0.0025
+     ],
+     "largest_distance_from_plane_m": 0.0037,
+     "toe(most +z)": [
+      -0.0712,
+      0.0045,
+      0.3922
+     ],
+     "heel(most -z)": [
+      -0.1344,
+      0.0058,
+      -0.1188
+     ],
+     "x_min_max": [
+      -0.2799,
+      -0.0689
+     ],
+     "z_min_max": [
+      -0.1188,
+      0.3922
+     ]
+    },
+    "world": {
+     "middle": [
+      -3.6337,
+      -2.7598,
+      -82.5266
+     ],
+     "normal": [
+      -0.0025,
+      -0.9509,
+      -0.3095
+     ],
+     "lowest_point": [
+      -3.6326,
+      -2.7994,
+      -82.4
+     ],
+     "highest_point": [
+      -3.4966,
+      -2.7343,
+      -82.6004
+     ],
+     "toe": [
+      -3.4578,
+      -2.7356,
+      -82.5987
+     ],
+     "heel": [
+      -3.9688,
+      -2.7539,
+      -82.5381
+     ]
+    }
+   }
+  },
+  "spear_butt": {
+   "model": {
+    "point": [
+     -0.0883,
+     0.0932,
+     0.4649
+    ],
+    "lowest_y": 0.0919
+   },
+   "world": {
+    "point": [
+     -3.3851,
+     -2.6566,
+     -82.555
+    ],
+    "above_layout_plinth_top_m": 0.1434
+   }
+  },
+  "layout_plinth_top_y": -2.8
+ }
+}

@@ -1,6 +1,6 @@
 // Phase 4 unit builder for Area 5 (The blade bridge / Chasm & Pendulum Bridge).
 // Deterministic seeded PRNG, procedural Three.js geometry + PBR textures, zero external URLs, zero bpy.
-// Zero stand-ins (userData.isStandIn = false, userData.standin = false, userData.unit = 'bridge', areaId = '5').
+// Staging in code, stand-in (userData.isStandIn = true, userData.standin = true, userData.unit = 'bridge', areaId = '5').
 
 import * as THREE from 'three';
 import { hashString, SeededRandom, smoothNoise } from '../../core/random';
@@ -95,8 +95,8 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
   const group = new THREE.Group();
   group.name = `area_${BRIDGE_AREA_ID}_${BRIDGE_UNIT}`;
   group.userData = {
-    isStandIn: false,
-    standin: false,
+    isStandIn: true,
+    standin: true,
     areaId: BRIDGE_AREA_ID,
     unit: BRIDGE_UNIT,
     tier,
@@ -121,8 +121,8 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
     light.position.set(spec.firePoint[0], spec.firePoint[1], spec.firePoint[2]);
     light.visible = false;
     light.userData = {
-      isStandIn: false,
-      standin: false,
+      isStandIn: true,
+      standin: true,
       areaId: BRIDGE_AREA_ID,
       unit: BRIDGE_UNIT,
       lightGroup: 'fires',

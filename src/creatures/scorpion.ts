@@ -4,7 +4,7 @@
 // Body ~3.0 m long on gallery floor y = -3.5; claws spread 6.0-6.5 m in threat display;
 // tail lifts to ~3.0 m above floor before each strike.
 // Analytic 2-bone IK places all 8 feet on the gallery floor with zero stance slide.
-// Zero stand-ins (userData.isStandIn = false, userData.unit = 'scorpion').
+// Staging in code, a stand-in (userData.isStandIn = true, userData.unit = 'scorpion').
 // No wall clock, no Math.random — pure function of seed, fixed tickHz (60 Hz), and motion/action state.
 
 import * as THREE from 'three';
@@ -237,9 +237,10 @@ function wrapAngle(rad: number): number {
 
 function markHeroPart(obj: THREE.Object3D, partName: string): void {
   obj.name = partName;
-  obj.userData.isStandIn = false;
-  obj.userData.standin = false;
+  obj.userData.isStandIn = true;
+  obj.userData.standin = true;
   obj.userData.unit = 'scorpion';
+  obj.userData.partId = 'scorpion.giant-scorpion';
   obj.userData.creature = 'scorpion';
 }
 

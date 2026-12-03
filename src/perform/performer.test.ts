@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import showcaseConfig from '../../config/showcase.json';
 import {
   buildCampMotionClip,
+  buildHumanMotionClip,
   buildWholeTakeFallback,
   buildWholeTakeFirstPass,
   MIN_PLAY_SECONDS,
@@ -97,5 +98,16 @@ describe('human-motion performer (Phase 2, step 6)', () => {
     const report2 = runWholeTakeWithFallback(showcaseConfig.seed);
     expect(report2.firstPass.summary.totalTicks).toBe(report.firstPass.summary.totalTicks);
     expect(report2.fallback!.summary.totalTicks).toBe(report.fallback!.summary.totalTicks);
+  });
+
+  it('builds the 8 s Review Stop 1 human-motion clip driven through WalkSimulation and passing all motion checks', () => {
+    const clip = buildHumanMotionClip(showcaseConfig.seed, showcaseConfig.quality.clipSeconds);
+    expect(clip.durationSeconds).toBe(showcaseConfig.quality.clipSeconds);
+    expect(clip.totalTicks).toBe(Math.round(showcaseConfig.quality.clipSeconds * showcaseConfig.clock.tickHz));
+    expect(clip.walkCommands.some((c) => c.kind === 'move_to')).toBe(true);
+    expect(clip.walkCommands.some((c) => c.kind === 'action' && c.action === 'take_tool' && c.toolId === 'torch')).toBe(true);
+    expect(clip.walkCommands.some((c) => c.kind === 'action' && c.action === 'take_tool' && c.toolId === 'prybar')).toBe(true);
+    expect(clip.walkSummary.setBacks.length).toBe(0);
+    expect(clip.checks.passed).toBe(true);
   });
 });
