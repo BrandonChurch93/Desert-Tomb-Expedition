@@ -103,6 +103,7 @@ EYE_OPEN = _envf("KING3_EYE_OPEN", 0.15)
 EYE_BEHIND_LIDS = _envf("KING3_EYE_BEHIND_LIDS", 0.0034)    # in H: how far the ball's front lies behind the lids' foremost edge
 EYE_STATS = {}
 LID_UP = _envf("KING3_LID_UP", 0.12)                         # in ball radii: the upper lid's roll, brought forward over the opening's edge
+LID_CLOSE = _envf("KING3_LID_CLOSE", 0.55)                   # in ball radii: the opening's height at its middle once the upper lid is drawn down (round 15: the sheet's half-closed lids; it stood at 0.875). 0 = off
 LID_LO = _envf("KING3_LID_LO", 0.08)                         # the lower lid's roll
 EYEFOLD_DOWN = _envf("KING3_EYEFOLD_DOWN", 0.9)             # the fold of the upper lid hangs lower over the eye (the sheet's heavy lids)
 EYEFOLD_CONVEX = _envf("KING3_EYEFOLD_CONVEX", 0.7)         # ... and is fuller
@@ -370,7 +371,19 @@ FINGER_SHARES = tuple(float(v) for v in os.environ.get("KING3_FINGER_SHARES", "1
 FINGER_TIP_FLOOR = float(os.environ.get("KING3_FINGER_TIP_FLOOR", "0.018"))   # m, native: no fingertip nearer the shaft's line than this
 
 
-def grip(body, side, shaft_dir):
+# Round 15 (the lead's mail of Dec 3, 2026, 12:34 MST, point 2: the fingers closed around the mace and the spear). Until now
+# every finger took the same three angles and the shaft was laid through the middle of the finger joints: the fingers neither
+# met the shaft nor lay round it. Now the shaft's line is laid in the hand first (R = the shaft's radius + half a finger's
+# thickness from the first segments' bones, on the palm's side), and each
+# finger is closed joint by joint, each joint only until its segment meets the shaft (its bone R from the shaft's line).
+GRIP_WRAP = os.environ.get("KING3_GRIP_WRAP", "1") == "1"
+GRIP_T1 = _envf("KING3_GRIP_T1", 65.0)
+GRIP_FOOT = _envf("KING3_GRIP_FOOT", 0.6)
+GRIP_PRESS = _envf("KING3_GRIP_PRESS", 0.5)
+GRIP_MAX = tuple(float(v) for v in os.environ.get("KING3_GRIP_MAX", "100,112,88").split(","))   # degrees, the most each joint closes
+
+
+def grip(body, side, shaft_dir, shaft_r=0.015):
     """Roll the hand so the knuckle line lies along the shaft, then close the fingers. Returns the grip's centre."""
     rig = body.rig
     lo = (body.bone_pt(f"lowerarm_{side}", "tail") - body.bone_pt(f"lowerarm_{side}")).normalized()
@@ -413,14 +426,119 @@ def grip(body, side, shaft_dir):
         for i, deg in enumerate(FINGER_CURL, start=1):
             curl(f"{f}_0{i}_{side}", min(deg * k, 118.0), across)
 
-    for f in ("index", "middle", "ring", "pinky"):
+    sd = shaft_dir.normalized()
+    FOUR = ("index", "middle", "ring", "pinky")
+
+    def seg_off(bname, a0, lo_t=0.15):
+        """The least distance of a bone's segment from the line through a0 along the shaft."""
+        pb = rig.pose.bones[bname]
+        h_, t_ = rig.matrix_world @ pb.head, rig.matrix_world @ pb.tail
+        best = 1e9
+        for u in np.linspace(lo_t, 1.0, 7):
+            q = h_.lerp(t_, float(u)) - a0
+            best = min(best, (q - sd * q.dot(sd)).length)
+        return best
+
+    for f in FOUR:
         close_finger(f, 1.0)
+    wrap = None
+    if GRIP_WRAP:
+        # the closing as it was, measured against its own line (through the middle of the finger joints)
+        pts0 = [body.bone_pt(f"{f}_0{i}_{side}") for f in FOUR for i in (1, 2, 3)] + [body.bone_pt(f"{f}_03_{side}", "tail") for f in FOUR]
+        c_old = sum(pts0, Vector()) / len(pts0)
+        before = {f: [round(seg_off(f"{f}_0{i}_{side}", c_old), 4) for i in (1, 2, 3)] for f in FOUR}
+        for f in FOUR:
+            for i in (1, 2, 3):
+                rig.pose.bones[f"{f}_0{i}_{side}"].rotation_quaternion = q_open[f"{f}_0{i}_{side}"].copy()
+        # half a finger's thickness: the median distance of the middle finger's second segment's vertices from its bone, open hand
+        co_o = body.arrays()
+        a_, b_ = body.bone_pt(f"middle_02_{side}"), body.bone_pt(f"middle_02_{side}", "tail")
+        ax_ = (b_ - a_).normalized()
+        m_ = body.mask([f"middle_02_{side}"])
+        rel_ = co_o[m_] - np.array(a_)
+        al_ = rel_ @ np.array(ax_)
+        hf = float(np.median(np.linalg.norm(rel_ - al_[:, None] * np.array(ax_)[None, :], axis=1))) if m_.any() else 0.02
+        # R: how near a finger's bone comes to the shaft's line. With the whole half thickness the fingers, which are as thick
+        # as their segments are long, went only 137 degrees round and stood open (seen in the clay beside the sheet); the
+        # finger's flesh is pressed by GRIP_PRESS of its half thickness, as a closed fist's is.
+        R = shaft_r + GRIP_PRESS * hf
+        k_mid = body.bone_pt(f"middle_01_{side}")
+        # the shaft's line: where a first segment closed by GRIP_T1 degrees touches it at GRIP_FOOT of its length (the fingers
+        # are as thick as their segments are long; a line set further off lets the first segment pass it by its end only,
+        # and the next segments then start inside the shaft)
+        L1 = (body.bone_pt(f"middle_01_{side}", "tail") - body.bone_pt(f"middle_01_{side}")).length
+        th1 = math.radians(GRIP_T1)
+        a0 = k_mid + (hand_dir * math.cos(th1) + n * math.sin(th1)) * (GRIP_FOOT * L1) + (n * math.cos(th1) - hand_dir * math.sin(th1)) * R
+        seg_len = {f: [round((body.bone_pt(f"{f}_0{i}_{side}", "tail") - body.bone_pt(f"{f}_0{i}_{side}")).length, 4) for i in (1, 2, 3)] for f in FOUR}
+
+        def set_curl(bname, deg, sgn):
+            pb = rig.pose.bones[bname]
+            pb.rotation_quaternion = q_open[bname].copy()
+            bpy.context.view_layer.update()
+            if deg > 0.0:
+                _rotate_pose_bone_world(rig, bname, Quaternion(across, math.radians(sgn * deg)))
+                bpy.context.view_layer.update()
+
+        # the middle finger is closed joint by joint until each segment meets the shaft; the other three take its angles, so
+        # that the four lie one beside the other as the sheet's do
+        angles, offs = {}, {}
+        for f in ("middle", "index", "ring", "pinky"):
+            b1 = f"{f}_01_{side}"
+            d_s = {}
+            for sgn in (1.0, -1.0):
+                set_curl(b1, 60.0, sgn)
+                d_s[sgn] = ((rig.matrix_world @ rig.pose.bones[b1].tail) - palm_c).length
+            sgn = 1.0 if d_s[1.0] < d_s[-1.0] else -1.0
+            set_curl(b1, 0.0, sgn)
+            angles[f], offs[f] = [], []
+            for i in (1, 2, 3):
+                bn = f"{f}_0{i}_{side}"
+                lo_t = 0.45 if i == 1 else 0.6           # the first segment's root lies in the palm; the next ones start at the shaft already
+                if f != "middle":
+                    set_curl(bn, angles["middle"][i - 1], sgn)
+                    angles[f].append(angles["middle"][i - 1])
+                    offs[f].append(round(seg_off(bn, a0, lo_t), 4))
+                    continue
+                got, prev = None, 0.0
+                for deg in np.arange(0.0, GRIP_MAX[i - 1] + 0.1, 4.0):
+                    set_curl(bn, float(deg), sgn)
+                    if seg_off(bn, a0, lo_t) <= R:
+                        got = float(deg)
+                        break
+                    prev = float(deg)
+                if got is None:
+                    got = GRIP_MAX[i - 1]
+                elif got > 0.0:
+                    lo_d, hi_d = prev, got
+                    for _ in range(4):
+                        mid = 0.5 * (lo_d + hi_d)
+                        set_curl(bn, mid, sgn)
+                        if seg_off(bn, a0, lo_t) <= R:
+                            hi_d = mid
+                        else:
+                            lo_d = mid
+                    got = lo_d
+                set_curl(bn, got, sgn)
+                angles[f].append(round(got, 1))
+                offs[f].append(round(seg_off(bn, a0, lo_t), 4))
+        wrap = {"half_finger_m": round(hf, 4), "shaft_radius_m": round(shaft_r, 4), "R_m": round(R, 4), "joint_angles_deg": angles,
+                "segments_from_shaft_line_m": offs, "segments_from_shaft_line_before_m": before, "segment_lengths_m": seg_len, "axis": a0}
     for i, deg in enumerate((38.0, 30.0, 48.0), start=1):
         pb = rig.pose.bones[f"thumb_0{i}_{side}"]
         t_dir = ((rig.matrix_world @ pb.tail) - (rig.matrix_world @ pb.head)).normalized()
         ax = t_dir.cross((palm_c - (rig.matrix_world @ pb.head)).normalized())
         ax = ax.normalized() if ax.length > 1e-4 else hand_dir
+        q_free = pb.rotation_quaternion.copy()
         curl(f"thumb_0{i}_{side}", deg, ax)
+        if wrap is not None:        # the thumb stops where it meets the shaft
+            bn = f"thumb_0{i}_{side}"
+            q_full = pb.rotation_quaternion.copy()
+            for u in (1.0, 0.8, 0.6, 0.4, 0.2, 0.0):
+                pb.rotation_quaternion = q_free.slerp(q_full, u)
+                bpy.context.view_layer.update()
+                if seg_off(bn, wrap["axis"], 0.3) >= shaft_r + 0.8 * wrap["half_finger_m"]:
+                    break
+            wrap.setdefault("thumb_share", []).append(u)
     pts = []
     for f in ("index", "middle", "ring", "pinky"):
         for i in (1, 2, 3):
@@ -430,8 +548,12 @@ def grip(body, side, shaft_dir):
     for p in pts:
         c += p
     c = c / len(pts)
+    if wrap is not None:            # the grip's centre is the point of the shaft's line beside the middle of the finger joints
+        a0 = wrap.pop("axis")
+        c = a0 + sd * (c - a0).dot(sd)
+        GRIP_STATS[side + "_wrap"] = wrap
+        print(f"[king3] grip {side}, fingers laid round the shaft:", wrap)
     # how far the fingers close: each fingertip's distance from the line of the shaft through the grip's centre, and from the palm
-    sd = shaft_dir.normalized()
 
     def tip_off(f):
         t = body.bone_pt(f"{f}_03_{side}", "tail")
@@ -526,8 +648,8 @@ def build():
         g_r0 = to_final(Vector(fist_targets["r"]))
         mace_top0 = Vector((T["mace_ball_x"] * H, g_r0.y + 0.05 * H, (T["mace_ball_top"] - 0.5 * T["mace_ball_d"]) * H))
         mc_dir0 = (mace_top0 - g_r0).normalized()
-        gl = to_final(grip(body, "l", sp_dir0))
-        gr = to_final(grip(body, "r", mc_dir0))
+        gl = to_final(grip(body, "l", sp_dir0, 0.5 * T["spear_shaft_d"] * H / k))
+        gr = to_final(grip(body, "r", mc_dir0, 0.5 * T["mace_shaft_d"] * H / k))
         co_p = body.arrays()
         hs = []
         for s in ("l", "r"):
@@ -710,19 +832,48 @@ def build():
     for c, r in eye_balls:
         lidv = [v.co.y for v in bm.verts if math.hypot(v.co.x - c.x, v.co.z - c.z) < 0.6 * r and v.co.y < c.y]
         cy0 = c.y - (max(0.0, (c.y - r) - (min(lidv) + EYE_BEHIND_LIDS * H)) if lidv else 0.0)
-        xs_, up_, lo_ = [], [], []
-        for dx in np.linspace(-1.5 * r, 1.5 * r, 61):
-            op = []
-            for dz in np.linspace(-1.2 * r, 1.2 * r, 97):
-                rr = dx * dx + dz * dz
-                if rr >= 0.98 * r * r:
+        def _opening(tree):
+            xs_, up_, lo_ = [], [], []
+            for dx in np.linspace(-1.5 * r, 1.5 * r, 61):
+                op = []
+                for dz in np.linspace(-1.2 * r, 1.2 * r, 97):
+                    rr = dx * dx + dz * dz
+                    if rr >= 0.98 * r * r:
+                        continue
+                    yb = cy0 - math.sqrt(r * r - rr)
+                    hit = tree.ray_cast(Vector((c.x + dx, cy0 - 3.0 * r, c.z + dz)), Vector((0.0, 1.0, 0.0)), 6.0 * r)
+                    if hit[0] is None or hit[0].y > yb:
+                        op.append(dz)
+                if op:
+                    xs_.append(float(dx)); up_.append(float(max(op))); lo_.append(float(min(op)))
+            return xs_, up_, lo_
+
+        xs_, up_, lo_ = _opening(bvh_skin)
+        h_open0 = float((np.array(up_) - np.array(lo_)).max()) / r if xs_ else None
+        # Round 15 (the lead's mail of Dec 3, 2026, 12:34 MST, point 3): the lids half closed as the sheet's. The upper lid is drawn
+        # down over the ball (most at the opening's middle, nothing at its corners) until the opening is LID_CLOSE ball radii high;
+        # the skin above follows, less with height, and what comes to lie on the ball is laid just in front of it.
+        if len(xs_) >= 5 and LID_CLOSE > 0.0 and h_open0 > LID_CLOSE:
+            xa, ua = np.array(xs_), np.array(up_)
+            drop0 = (h_open0 - LID_CLOSE) * r
+            xm, hw = 0.5 * (xa[0] + xa[-1]), 0.5 * (xa[-1] - xa[0])
+            for v in bm.verts:
+                dx, dz = v.co.x - c.x, v.co.z - c.z
+                if abs(dx - xm) > 1.1 * hw or v.co.y > cy0 - 0.2 * r or v.co.y < cy0 - 2.2 * r:
                     continue
-                yb = cy0 - math.sqrt(r * r - rr)
-                hit = bvh_skin.ray_cast(Vector((c.x + dx, cy0 - 3.0 * r, c.z + dz)), Vector((0.0, 1.0, 0.0)), 6.0 * r)
-                if hit[0] is None or hit[0].y > yb:
-                    op.append(dz)
-            if op:
-                xs_.append(float(dx)); up_.append(float(max(op))); lo_.append(float(min(op)))
+                du = dz - float(np.interp(dx, xa, ua))
+                if du < -0.12 * r or du > 1.0 * r:
+                    continue
+                prof = max(0.0, 1.0 - ((dx - xm) / hw) ** 2)
+                t_ = min(1.0, max(0.0, (du - 0.1 * r) / (0.9 * r)))
+                nz = dz - drop0 * prof * (1.0 - t_ * t_ * (3.0 - 2.0 * t_))
+                v.co.z = c.z + nz
+                rr = dx * dx + nz * nz
+                if rr < 0.96 * r * r:
+                    v.co.y = min(v.co.y, cy0 - math.sqrt(r * r - rr) - 0.035 * r)
+            bm.normal_update()
+            bvh_skin = BVHTree.FromBMesh(bm)
+            xs_, up_, lo_ = _opening(bvh_skin)
         if len(xs_) < 5:
             print("[king3] lids: no opening found for the eye at", tuple(c)); continue
         xa, ua, la = np.array(xs_), np.array(up_), np.array(lo_)
@@ -743,7 +894,7 @@ def build():
             if b * tx > 1e-5:
                 v.co.y -= b * tx; moved += 1
         lid_curves.append({"xs": [round(q, 5) for q in xs_], "up": [round(q, 5) for q in up_], "lo": [round(q, 5) for q in lo_],
-                           "opening_width_r": round(float(xa[-1] - xa[0]) / r, 3), "opening_height_r": round(float((ua - la).max()) / r, 3),
+                           "opening_width_r": round(float(xa[-1] - xa[0]) / r, 3), "opening_height_r": round(float((ua - la).max()) / r, 3), "opening_height_before_the_lid_was_drawn_down_r": round(h_open0, 3),
                            "skin_vertices_moved": moved})
     eye_set = []
     for c, r in eye_balls:
