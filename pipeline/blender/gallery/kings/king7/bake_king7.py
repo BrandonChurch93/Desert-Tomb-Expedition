@@ -67,7 +67,9 @@ GASH_WANDER, GASH_WANDER_FREQ = float(os.environ.get("K7_GASH_WANDER", "0.075"))
 GASH_RAG, GASH_RAG_FREQ = float(os.environ.get("K7_GASH_RAG", "0.005")), 90.0            # the fine raggedness of the edges
 GASH_LIP_AT, GASH_LIP_W, GASH_LIP_H = 1.12, 0.15, 0.0005   # the raised rim: where (in half breadths), how broad, how high (metres)
 GASH_LIP_LIN = (1.0, 0.80, 0.42)                           # bare rubbed metal on the rim
-HAMMER_DEPTH, HAMMER_ROUGH = 0.0004, 0.10   # the gold sheet's marks: their depth (metres, full swing) and the roughness's swing
+HAMMER_DEPTH, HAMMER_ROUGH = float(os.environ.get("K7_HAMMER_DEPTH", "0.0010")), float(os.environ.get("K7_HAMMER_ROUGH", "0.14"))  # the gold sheet's marks: their depth (metres, full swing) and the roughness's swing (round 12, take 1: 0.0004 and 0.10, which read smooth in the hall)
+DUST_SMOOTH = os.environ.get("K7_DUST_SMOOTH", "1") == "1"  # round 13: the dust reads the smooth normal, not each triangle's own
+DUST_FROM = float(os.environ.get("K7_DUST_FROM", "0.60"))   # round 13: how far a face must look up before dust lies on it (it was 0.45; the instep's flat face looks up 0.527)
 BLADE_DEPTH, BLADE_RV = 0.0012, 0.12        # the dagger sheet's
 COLLAR_DEPTH, RING_DEPTH = 0.0020, 0.0016   # the band profiles' full swing, metres
 PARTS = {"blade": [0.5, 0.05], "collar": [0.1, 0.3]}  # main() reads the blade's length and half breadth and the band's radii off the mesh
@@ -363,12 +365,17 @@ class Mat:
             height = math_("ADD", mixf(g, pat_h, math_("ADD", hammer_h, 0.0035)), math_("MULTIPLY", edge, 0.002))
             self.goldmask = math_("MAXIMUM", g, sd.outputs[0])
 
-        # pale dust on faces that look up
+        # pale dust on faces that look up.
+        # round 13, MEASURED (measure_foot_front_views.py): the dust was read from each triangle's own flat normal ("True Normal"),
+        # so every triangle of a rounded edge took its own share of dust (metalness stepped 0.127 at the 95th percentile between
+        # neighbouring triangles of the foot's front, 0.003 inside one), and the instep's flat face (normal z 0.527, just over the
+        # old start of 0.45) took a level share with hard edges (metalness 0.869 on it, 0.921 on the upright band under it).
+        # Now the smooth normal, carried across each triangle, and a start of DUST_FROM: the steep instep takes none.
         sn = N.new("ShaderNodeSeparateXYZ")
-        L.new(geo.outputs["True Normal"], sn.inputs[0])
+        L.new(geo.outputs["Normal" if DUST_SMOOTH else "True Normal"], sn.inputs[0])
         up = N.new("ShaderNodeMapRange")
         up.interpolation_type = "SMOOTHSTEP"
-        up.inputs["From Min"].default_value = 0.45
+        up.inputs["From Min"].default_value = DUST_FROM
         up.inputs["From Max"].default_value = 0.95
         L.new(sn.outputs["Z"], up.inputs["Value"])
         dn = N.new("ShaderNodeTexNoise")

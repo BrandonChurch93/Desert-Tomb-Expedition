@@ -15,7 +15,10 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GEN = {k: os.path.join(HERE, "generated", f"king7_{k}_gen.png") for k in ("gold_hammer", "dust", "collar", "ring", "dagger")}
-HAMMER_SIZE = 1.5   # metres the gold sheet's picture spans on the figure: its marks of 5 to 10 px come to 4 to 7 mm (a map texel is 2.4 mm)
+GEN["gold_hammer"] = os.path.join(HERE, "generated", "king7_gold_hammer_gen_take2.png")  # round 13: take 2 of 4 is laid (take 1, king7_gold_hammer_gen.png, stays beside it, untouched)
+HAMMER_SIZE = 0.40  # metres the gold sheet's picture spans on the figure. Round 13, take 2: its 13 hammer facets across come to 31 mm each (the sheet's
+                    # marks on the forearms run 11 to 23 mm broad, read from T-E at 2.86 mm to a pixel); a map texel (2.4 mm) is 12 px of the picture.
+                    # Round 12, take 1: 1.5 m (marks of 4 to 7 mm, which read smooth in the hall).
 DUST_SIZE = 1.2     # metres the dust sheet's picture spans
 
 
@@ -57,7 +60,10 @@ def data(h):
 
 
 def hammer_tile(arr):
-    return data(mirror2(relief(arr, 40.0, 2.0)))  # softened by 2 px (1.5 mm): a map texel is 2.4 mm, finer marks would only flicker
+    # round 13, take 2: softened by 5 px (1 mm; a map texel is 12 px), less its own blur over 110 px (a facet is 160 px): the facets' own
+    # pillows and the grooves between them stay; the hairline scratches (1 to 2 px, 0.2 to 0.4 mm) fall below the map's texel.
+    # (round 12, take 1: 40 px and 2 px)
+    return data(mirror2(relief(arr, 110.0, 5.0)))
 
 
 def blade_tile(arr):
@@ -119,7 +125,7 @@ if __name__ == "__main__":
         os.makedirs(folder, exist_ok=True)
         half = h.shape[0] // 2
         cp, rp = band_profile(load("collar"), True)[0], band_profile(ring, False)[0]
-        made = {"king7_gold_hammer_relief.png": ("gold_hammer", h[:half, :half, 0]), "king7_dust_cover.png": ("dust", d[:d.shape[0] // 2, :d.shape[1] // 2, 0]),
+        made = {"king7_gold_hammer_relief_take2.png": ("gold_hammer", h[:half, :half, 0]), "king7_dust_cover.png": ("dust", d[:d.shape[0] // 2, :d.shape[1] // 2, 0]),
                 "king7_dagger_relief.png": ("dagger", b[..., 0]), "king7_collar_profile.png": ("collar", np.repeat(cp[:1, :, 0], 16, axis=0)),
                 "king7_ring_profile.png": ("ring", np.repeat(rp[:1, :, 0], 16, axis=0))}
         rows = {}

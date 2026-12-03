@@ -36,6 +36,11 @@ TW = SHEET["widths_frac_H"]
 OUTLINE = SHEET["outline_frac_H"]
 
 HAND_SCALE = 1.28
+# round 13, the hands' large form: the sheet's fists show their fingers' first joints to the aisle at the fist's outer end, four
+# fingers apart, with a row of knuckles; here the fists lay with their backs square to the aisle and the fingers behind them.
+FIST_TURN = float(os.environ.get("K7_FIST_TURN", "0.50"))      # how far the hand's axis leans to the aisle (its y over its length; it was 0.12)
+FINGER_PINCH = float(os.environ.get("K7_FINGER_PINCH", "0.30"))  # each finger drawn in to its own bones along the knuckle line by this share: the gaps between the fingers
+KNUCKLE = float(os.environ.get("K7_KNUCKLE", "0.0022"))        # each knuckle raised by this (fraction of H)
 NOSE_K, NOSE_A0, NOSE_A1 = float(os.environ.get("K7_NOSE_K", 0.64)), 0.015, 0.032  # the nose's strip: its width's share kept, its half width and where the easing ends (fractions of H)
 THUMB_OFF = float(os.environ.get("K7_THUMB_OFF", 0.004))  # how far behind the fingers' second joints (toward the chest) the thumb's tip lies, before the hand's scale
 FINGER_PLANE = os.environ.get("K7_FINGER_PLANE", "1") == "1"  # round 9: fingers curl square to the knuckle line
@@ -216,7 +221,7 @@ def pose(rig, P):
         fa_h, fa_t = bone_pts(rig, f"lowerarm_{side}")
         fa = (fa_t - fa_h).normalized()
         h_t = (fa - d * fa.dot(d))
-        h_t.y = -0.12 * h_t.length  # the fist lies flat to the chest, its back to the aisle
+        h_t.y = -FIST_TURN * h_t.length  # round 13: the fist's outer end, with the fingers' first joints, turns to the aisle (0.12: flat to the chest)
         h_t = (h_t - d * h_t.dot(d)).normalized()
         wr, _ = bone_pts(rig, f"hand_{side}")
         kn, _ = bone_pts(rig, f"middle_01_{side}")
@@ -554,6 +559,64 @@ def build():
         v.co = to_local(v.co)
     for side in ("l", "r"):
         thicken(side)
+
+    def shape_hand(side):
+        """Round 13: the fingers stand apart and the knuckles stand up (the base's fingers, scaled with the hand, lay skin to skin
+        and read as one smooth block). Returns the measures before and after: the gap between neighbouring fingers' skins at the
+        first joint's middle, and the knuckles' rise over the line between their neighbours' valleys."""
+        fingers = ("index", "middle", "ring", "pinky")
+        i0, p0 = lm[f"index_01_{side}_head"], lm[f"pinky_01_{side}_head"]
+        across = (p0 - i0).normalized()
+        pitch = (p0 - i0).length / 3.0
+
+        def gaps():
+            # along the knuckle line: each finger's skin about its first joint's middle; the clear space between neighbours
+            ext = []
+            for fn in fingers:
+                a, b = lm[f"{fn}_01_{side}_head"], lm[f"{fn}_01_{side}_tail"]
+                mid, ab = (a + b) / 2.0, (b - a)
+                xs = [(v.co - i0).dot(across) for v in bm_h.verts if w(v, [f"{fn}_01_{side}"]) > 0.5 and abs((v.co - mid).dot(ab) / ab.length_squared) < 0.25]
+                ext.append((min(xs), max(xs)) if xs else (0.0, 0.0))
+            return [round(ext[k + 1][0] - ext[k][1], 4) for k in range(3)]
+
+        g0 = gaps()
+        for fn in fingers:
+            segs = [(lm[f"{fn}_0{k}_{side}_head"], lm[f"{fn}_0{k}_{side}_tail"]) for k in (1, 2, 3)]
+            names = [f"{fn}_0{k}_{side}" for k in (1, 2, 3)]
+            for v in bm_h.verts:
+                wv = w(v, names)
+                if wv <= 0.05:
+                    continue
+                best = None
+                for a, b in segs:
+                    ab = b - a
+                    t = max(0.0, min(1.0, (v.co - a).dot(ab) / ab.length_squared))
+                    q = a + ab * t
+                    d = (v.co - q).length
+                    if best is None or d < best[0]:
+                        best = (d, q)
+                v.co -= across * ((v.co - best[1]).dot(across) * FINGER_PINCH * min(1.0, wv))
+        bm_h.normal_update()
+        rise = []
+        for fn in fingers:
+            kn = lm[f"{fn}_01_{side}_head"]
+            moved = 0.0
+            for v in bm_h.verts:
+                if w(v, [f"hand_{side}"] + [f"{f2}_01_{side}" for f2 in fingers]) <= 0.3:
+                    continue
+                dv = v.co - kn
+                if dv.dot(v.normal) <= 0.0:
+                    continue
+                da = dv.dot(across)
+                dr = (dv - across * da).length
+                k = math.exp(-(da / (0.36 * pitch)) ** 2) * math.exp(-(dr / (0.75 * pitch)) ** 2)
+                v.co += v.normal * (KNUCKLE * H * k)
+                moved = max(moved, KNUCKLE * H * k)
+            rise.append(round(moved, 4))
+        return {"gaps between the fingers' skins at the first joint (m), before": g0, "after": gaps(), "knuckles raised by (m)": rise, "finger pitch (m)": round(pitch, 4)}
+
+    hand_m = {side: shape_hand(side) for side in ("l", "r")}
+    print("[king7] HANDS", json.dumps(hand_m))
     # a thin neck, as the sheet has it: the neck's flesh drawn toward its axis by its own weight
     nk_a, nk_b = lm["neck_01_head"], lm["head_head"]
     for v in bm_h.verts:
