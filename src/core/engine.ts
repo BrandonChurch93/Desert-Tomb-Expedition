@@ -12,6 +12,8 @@ import { HEAVY_PRESET, HEAVY_TAKE, HEAVY_VIEW, heavyArena, heavyInitial, heavyVi
 import { repair, TIERS } from '../capture/presets';
 import { BlockoutScene } from '../scenes/blockout';
 import { areaIdAtPosition, floorHeightAt, resolveHorizontalCollision } from '../scenes/colliders';
+import { SCORPION_FIGHT_POS, SCORPION_REST_POS } from '../scenes/mechanisms';
+import { LOOK_SAMPLE_TORCHES_LIT } from '../world/gallery/spec';
 import { WalkSimulation, buildFullRouteScript, type WalkScriptCommand } from '../walk/simulation';
 import {
   ALL_TOOL_IDS,
@@ -32,6 +34,35 @@ declare const __DTE_VERSIONS__: Record<string, string>;
 
 export type SceneKind = 'blockout' | 'heavy-test';
 export type ReadingTestView = 'msg-bright' | 'msg-dark';
+export type Phase3ViewName = 'gallery.look' | 'gallery.test' | 'hands.test' | 'scorpion.test';
+
+export const PHASE3_VIEWS: readonly Phase3ViewName[] = [
+  'gallery.look',
+  'gallery.test',
+  'hands.test',
+  'scorpion.test',
+] as const;
+
+export function isPhase3View(view: string): view is Phase3ViewName {
+  return (PHASE3_VIEWS as readonly string[]).includes(view);
+}
+
+/** Exact Area 7 cameras from world/layout.json for Phase 3 Review Stop 1. */
+export const PHASE3_GALLERY_CAMERAS = {
+  'gallery.look': {
+    p: [0.047, -1.911, -70.048] as readonly [number, number, number],
+    lookAt: [-0.011, -1.001, -80.006] as readonly [number, number, number],
+    vfovDeg: 56.35,
+  },
+  'gallery.test': {
+    p: [-0.023, -1.479, -70.308] as readonly [number, number, number],
+    lookAt: [0.052, -1.542, -80.307] as readonly [number, number, number],
+    vfovDeg: 57.59,
+  },
+} as const;
+
+export const PHASE3_CARRIED_TORCH_OFFSET: readonly [number, number, number] = [-0.35, 0.15, -0.55];
+export const PHASE3_STILL_TICK = 120;
 
 export interface FrameResult {
   width: number;
@@ -95,8 +126,14 @@ export class Engine {
   versions: Record<string, string> = {};
   gl: { renderer: string; maxTextureSize: number } = { renderer: '', maxTextureSize: 0 };
   readingTestView: ReadingTestView | null = null;
+  activePhase3View: Phase3ViewName | null = null;
   private readingTestMessages: WorldMessagePlacement[] = [];
   private readingTestCamera: { pos: Vec3; yaw: number; pitch: number } | null = null;
+  private customCamera: { pos: [number, number, number]; lookAt: [number, number, number]; vfovDeg?: number } | null = null;
+  private carriedTorchLight: THREE.PointLight | null = null;
+  private carriedTorchActive = false;
+  private mountedToolsInHands = false;
+  private handsMotionPhaseS = 0;
   private autopilotQueue: WalkScriptCommand[] = [];
   private autopilotWaitTicks = 0;
   private jitters: SampleJitter[] = [];
@@ -158,8 +195,16 @@ export class Engine {
       return;
     }
     this.readingTestView = null;
+    this.activePhase3View = null;
     this.readingTestMessages = [];
     this.readingTestCamera = null;
+    this.customCamera = null;
+    this.carriedTorchActive = false;
+    this.handsMotionPhaseS = 0;
+    if (this.carriedTorchLight) this.carriedTorchLight.visible = false;
+    this.unmountToolsFromHands();
+    this.scene.fog = null;
+    this.sampler.exposure = 1.0;
     this.walkSim = new WalkSimulation(this.seed, this.config.clock.tickHz);
     // Start at Area 1 (camp_arrival) facing the open crate with the three start messages
     const w = this.walkSim.state.walker;
@@ -402,6 +447,13 @@ export class Engine {
   /** Configure the Phase 2 step 4 message reading test view at exact messages.readDistanceM (1.5 m). */
   setReadingTestView(view: ReadingTestView): { view: ReadingTestView; distanceM: number; messageText: string } {
     if (!this.blockout || !this.walkSim) throw new Error(`reading test view "${view}" requires scene=blockout`);
+    this.activePhase3View = null;
+    this.customCamera = null;
+    this.carriedTorchActive = false;
+    if (this.carriedTorchLight) this.carriedTorchLight.visible = false;
+    this.unmountToolsFromHands();
+    this.scene.fog = null;
+    this.sampler.exposure = 1.0;
     this.readingTestView = view;
     const d = MESSAGE_VISUAL_STYLE.readDistanceM;
 
@@ -495,13 +547,272 @@ export class Engine {
     });
   }
 
+  // ---- Phase 3 views & camera override ----------------------------------------------------------------------
+
+  private ensureCarriedTorchLight(): THREE.PointLight {
+    if (!this.carriedTorchLight) {
+      // Warm torchlight matching config/look.json lightGroups.torch (#ff9838)
+      const light = new THREE.PointLight(0xff9838, 3.0, 11.5, 1.8);
+      light.name = 'phase3_carried_torch_light';
+      light.visible = false;
+      this.scene.add(light);
+      this.carriedTorchLight = light;
+    }
+    return this.carriedTorchLight;
+  }
+
+  private mountToolsInHands(timeS: number): void {
+    if (!this.blockout) return;
+    const { handsPair, torchAsset, toolMeshes } = this.blockout;
+    handsPair.left.setGrip('torch');
+    handsPair.right.setGrip('prybar');
+
+    const torchRoot = torchAsset.root;
+    handsPair.left.toolMount.add(torchRoot);
+    torchRoot.visible = true;
+    torchRoot.position.set(0, -0.02, 0);
+    torchRoot.rotation.set(-0.20, 0.0, 0.08);
+    torchAsset.update(timeS, true);
+
+    const prybarRoot = toolMeshes.get('prybar');
+    if (prybarRoot) {
+      handsPair.right.toolMount.add(prybarRoot);
+      prybarRoot.visible = true;
+      prybarRoot.position.set(0, 0.0, 0);
+      prybarRoot.rotation.set(-0.24, -0.35, -0.10);
+    }
+
+    handsPair.root.visible = true;
+    this.mountedToolsInHands = true;
+    this.applyHandsMotionPose(this.handsMotionPhaseS);
+  }
+
+  private unmountToolsFromHands(): void {
+    if (!this.blockout) return;
+    const { handsPair, torchAsset, toolMeshes, toolsGroup } = this.blockout;
+    if (this.mountedToolsInHands) {
+      toolsGroup.add(torchAsset.root);
+      torchAsset.root.rotation.set(0, 0, 0);
+      torchAsset.update(0, false);
+      const prybarRoot = toolMeshes.get('prybar');
+      if (prybarRoot) {
+        toolsGroup.add(prybarRoot);
+        prybarRoot.rotation.set(0, 0, 0);
+      }
+      this.mountedToolsInHands = false;
+    }
+    handsPair.root.visible = false;
+    handsPair.left.root.position.set(-0.24, -0.22, -0.36);
+    handsPair.left.root.rotation.set(0.18, 0.22, -0.12);
+    handsPair.right.root.position.set(0.24, -0.22, -0.36);
+    handsPair.right.root.rotation.set(0.18, -0.22, 0.12);
+  }
+
+  private applyHandsMotionPose(phaseS: number): void {
+    if (!this.blockout || !this.mountedToolsInHands) return;
+    const { handsPair, torchAsset } = this.blockout;
+    const strideHz = 1.85;
+    const w = phaseS * Math.PI * 2 * strideHz;
+    // Natural walking stride bob (double frequency vertical) + gentle lateral & wrist sway
+    const bob = Math.abs(Math.sin(w * 0.5)) * 0.018;
+    const swayX = Math.sin(w * 0.5) * 0.012;
+    const wristPitchL = Math.sin(w * 0.5 + 0.4) * 0.045;
+    const wristRollL = Math.cos(w * 0.5) * 0.032;
+    const wristPitchR = Math.sin(w * 0.5 + Math.PI + 0.2) * 0.055;
+    const wristRollR = Math.cos(w * 0.5 + Math.PI) * 0.038;
+
+    // Frame both hands, full lit torch (grip through flame), and forged pry bar cleanly inside 16:9
+    handsPair.left.root.position.set(-0.22 + swayX, -0.17 + bob * 0.85, -0.54);
+    handsPair.left.root.rotation.set(0.14 + wristPitchL, 0.24, -0.12 + wristRollL);
+
+    handsPair.right.root.position.set(0.22 + swayX, -0.17 + bob, -0.52);
+    handsPair.right.root.rotation.set(0.14 + wristPitchR, -0.24, 0.12 + wristRollR);
+
+    torchAsset.update(PHASE3_STILL_TICK / this.config.clock.tickHz + phaseS, true);
+  }
+
+  private syncCarriedTorchAndHands(): void {
+    if (this.carriedTorchActive && this.carriedTorchLight) {
+      const p = this.camera.position;
+      this.carriedTorchLight.position.set(
+        p.x + PHASE3_CARRIED_TORCH_OFFSET[0],
+        p.y + PHASE3_CARRIED_TORCH_OFFSET[1],
+        p.z + PHASE3_CARRIED_TORCH_OFFSET[2],
+      );
+      this.carriedTorchLight.visible = true;
+    } else if (this.carriedTorchLight) {
+      this.carriedTorchLight.visible = false;
+    }
+
+    if (this.blockout && this.mountedToolsInHands) {
+      const handsRoot = this.blockout.handsPair.root;
+      handsRoot.visible = true;
+      handsRoot.position.copy(this.camera.position);
+      handsRoot.quaternion.copy(this.camera.quaternion);
+      handsRoot.updateMatrixWorld(true);
+    }
+  }
+
+  /** Set deterministic camera position, look-at target, and optional vertical FOV (degrees). */
+  setCamera(
+    pos: readonly [number, number, number],
+    lookAt: readonly [number, number, number],
+    vfovDeg?: number,
+  ): { pos: [number, number, number]; lookAt: [number, number, number]; vfovDeg: number } {
+    this.readingTestCamera = null;
+    const nextFov =
+      typeof vfovDeg === 'number' && Number.isFinite(vfovDeg) && vfovDeg > 5 && vfovDeg < 150
+        ? vfovDeg
+        : this.camera.fov;
+    this.customCamera = {
+      pos: [pos[0], pos[1], pos[2]],
+      lookAt: [lookAt[0], lookAt[1], lookAt[2]],
+      vfovDeg: nextFov,
+    };
+    this.camera.fov = nextFov;
+    this.camera.updateProjectionMatrix();
+    this.placeBlockoutCamera();
+    return {
+      pos: [...this.customCamera.pos],
+      lookAt: [...this.customCamera.lookAt],
+      vfovDeg: nextFov,
+    };
+  }
+
+  /** Advance deterministic first-person hands stride bob, wrist sway, and torch flicker (for motion clips). */
+  setHandsMotion(phaseS: number): { phaseS: number; mounted: boolean } {
+    this.handsMotionPhaseS = Number.isFinite(phaseS) ? phaseS : 0;
+    this.applyHandsMotionPose(this.handsMotionPhaseS);
+    this.syncCarriedTorchAndHands();
+    return { phaseS: this.handsMotionPhaseS, mounted: this.mountedToolsInHands };
+  }
+
+  /** Configure one of the Phase 3 Review Stop 1 views (`gallery.look`, `gallery.test`, `hands.test`, `scorpion.test`). */
+  setPhase3View(view: Phase3ViewName): {
+    view: Phase3ViewName;
+    tick: number;
+    camera: { pos: [number, number, number]; lookAt: [number, number, number]; vfovDeg: number };
+    carriedTorchPos: [number, number, number] | null;
+  } {
+    if (!this.blockout || !this.walkSim) {
+      throw new Error(`Phase 3 view "${view}" requires scene=blockout`);
+    }
+    this.readingTestView = null;
+    this.readingTestMessages = [];
+    this.readingTestCamera = null;
+    this.activePhase3View = view;
+    this.handsMotionPhaseS = 0;
+
+    const s = this.walkSim.state;
+    const timeS = PHASE3_STILL_TICK / this.config.clock.tickHz;
+    s.tick = PHASE3_STILL_TICK;
+    this.clock.tick = PHASE3_STILL_TICK;
+    s.areaId = '7';
+    s.mechanisms.escapeActive = false;
+    s.mechanisms.scorpionDefeated = false;
+
+    // Dark underground gallery lighting + exponential haze + gallery exposure from config/look.json
+    this.blockout.setReadingTestLighting('dark');
+    this.scene.background = new THREE.Color(0x050507);
+    this.scene.fog = new THREE.FogExp2(0x07090f, 0.016);
+    this.sampler.exposure = 1.12;
+
+    const torchLight = this.ensureCarriedTorchLight();
+    const defaultVfov = verticalFovFromHorizontal(this.config.formats.captureFovDegrees, this.camera.aspect);
+
+    if (view === 'gallery.look' || view === 'gallery.test') {
+      this.unmountToolsFromHands();
+      s.mechanisms.galleryTorchesLit = [...LOOK_SAMPLE_TORCHES_LIT];
+      s.mechanisms.scorpionEmerged = false;
+      s.mechanisms.scorpionPosition = [...SCORPION_REST_POS];
+      this.blockout.scorpionRig.resetToRest();
+      this.syncBlockoutVisuals();
+      // Keep scorpion rig cleanly at rest in far dark bay
+      this.blockout.scorpionRig.resetToRest();
+
+      const camSpec = PHASE3_GALLERY_CAMERAS[view];
+      torchLight.intensity = 3.2;
+      torchLight.distance = 11.5;
+      this.carriedTorchActive = true;
+      const cam = this.setCamera(camSpec.p, camSpec.lookAt, camSpec.vfovDeg);
+      return {
+        view,
+        tick: PHASE3_STILL_TICK,
+        camera: cam,
+        carriedTorchPos: [torchLight.position.x, torchLight.position.y, torchLight.position.z],
+      };
+    }
+
+    if (view === 'hands.test') {
+      // Builder-placed close-up view of walker's hands holding lit torch (left) & pry bar (right)
+      // in warm-lit Gallery of Kings on the aisle centerline at walk.eyeHeightM (-3.5 + 1.65 = -1.85).
+      s.mechanisms.galleryTorchesLit = [...LOOK_SAMPLE_TORCHES_LIT];
+      s.mechanisms.scorpionEmerged = false;
+      s.mechanisms.scorpionPosition = [...SCORPION_REST_POS];
+      this.syncBlockoutVisuals();
+      this.blockout.scorpionRig.resetToRest();
+
+      torchLight.intensity = 2.6;
+      torchLight.distance = 9.5;
+      this.carriedTorchActive = true;
+      this.mountToolsInHands(timeS);
+      const cam = this.setCamera([0.0, -1.85, -78.2], [0.0, -2.02, -88.2], defaultVfov);
+      return {
+        view,
+        tick: PHASE3_STILL_TICK,
+        camera: cam,
+        carriedTorchPos: [torchLight.position.x, torchLight.position.y, torchLight.position.z],
+      };
+    }
+
+    // scorpion.test: builder-placed view framing the hero giant scorpion in Area 7 end bay
+    // Emerged from dark end bay into warm gallery torchlight, camera at walk.eyeHeightM 7.5 m back on aisle centerline.
+    this.unmountToolsFromHands();
+    // Light all 16 gallery wall torches so the far end bay and hero scorpion stand whole in warm torchlight
+    s.mechanisms.galleryTorchesLit = LOOK_SAMPLE_TORCHES_LIT.map(() => true);
+    s.mechanisms.scorpionEmerged = true;
+    s.mechanisms.scorpionPosition = [...SCORPION_FIGHT_POS];
+    this.syncBlockoutVisuals();
+
+    // Deterministically step ScorpionRig out of rest bay into threat pose facing +Z
+    const rig = this.blockout.scorpionRig;
+    rig.resetToRest();
+    rig.setAction({ action: 'emerge', targetXZ: [SCORPION_FIGHT_POS[0], SCORPION_FIGHT_POS[2]] });
+    for (let i = 0; i < 240; i++) rig.step();
+    rig.setAction({ action: 'hiss' });
+    for (let i = 0; i < 60; i++) rig.step();
+
+    const scPos = rig.bodyGroup.position;
+    // Frame at walk.eyeHeightM (-1.85) on aisle centerline, 7.5 m in front of the scorpion looking down-aisle
+    const camPos: [number, number, number] = [0.0, -1.85, scPos.z + 7.5];
+    const camTarget: [number, number, number] = [scPos.x, -2.3, scPos.z];
+    torchLight.intensity = 4.2;
+    torchLight.distance = 14.0;
+    this.carriedTorchActive = true;
+    const cam = this.setCamera(camPos, camTarget, defaultVfov);
+    return {
+      view,
+      tick: PHASE3_STILL_TICK,
+      camera: cam,
+      carriedTorchPos: [torchLight.position.x, torchLight.position.y, torchLight.position.z],
+    };
+  }
+
   // ---- rendering ---------------------------------------------------------------------------------------------
 
   private placeBlockoutCamera(): void {
     const cam = this.camera;
     cam.clearViewOffset();
     cam.rotation.order = 'YXZ';
-    if (this.readingTestCamera) {
+    if (this.customCamera) {
+      cam.position.set(this.customCamera.pos[0], this.customCamera.pos[1], this.customCamera.pos[2]);
+      if (typeof this.customCamera.vfovDeg === 'number') {
+        cam.fov = this.customCamera.vfovDeg;
+        cam.updateProjectionMatrix();
+      }
+      cam.up.set(0, 1, 0);
+      cam.lookAt(this.customCamera.lookAt[0], this.customCamera.lookAt[1], this.customCamera.lookAt[2]);
+    } else if (this.readingTestCamera) {
       cam.position.set(this.readingTestCamera.pos[0], this.readingTestCamera.pos[1], this.readingTestCamera.pos[2]);
       cam.rotation.set(this.readingTestCamera.pitch, this.readingTestCamera.yaw, 0);
     } else if (this.walkSim) {
@@ -510,6 +821,7 @@ export class Engine {
       cam.rotation.set(w.pitch, w.yaw, 0);
     }
     cam.updateMatrixWorld(true);
+    this.syncCarriedTorchAndHands();
   }
 
   drawBlockoutFrame(read = false): FrameResult {
@@ -624,7 +936,14 @@ export class Engine {
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }
-      throw new Error(`no blockout view named "${view}"; supported reading-test views are: msg-bright, msg-dark`);
+      if (isPhase3View(view)) {
+        this.setPhase3View(view);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
+      throw new Error(
+        `no blockout view named "${view}"; supported views are: msg-bright, msg-dark, ${PHASE3_VIEWS.join(', ')}`,
+      );
     }
     if (view !== HEAVY_VIEW) throw new Error(`no view named "${view}" is built yet; Phase 0 builds one: ${HEAVY_VIEW}. The views of config views are built with their units.`);
     const m = heavyViewMoment(this.config, this.place.hall);
@@ -679,6 +998,10 @@ export class Engine {
 
   setDiagnostic(name: string | null): { built: boolean; message: string } {
     if (this.sceneKind === 'heavy-test') return this.place.setDiagnostic(name);
+    if (name && isPhase3View(name)) {
+      this.setPhase3View(name);
+      return { built: true, message: `Phase 3 view "${name}" active` };
+    }
     if (name === 'colliders') {
       this.blockout?.setShowColliders(true);
       return { built: true, message: 'blockout collider wireframes shown' };
@@ -706,7 +1029,8 @@ export class Engine {
         extensionsUsed: [...EXTENSIONS_USED],
         gl: this.gl,
         readingTestView: this.readingTestView,
-        views: ['msg-bright', 'msg-dark'],
+        activePhase3View: this.activePhase3View,
+        views: ['msg-bright', 'msg-dark', ...PHASE3_VIEWS],
         messages: this.messageMetrics(),
         state: this.walkSim ? {
           tick: this.walkSim.state.tick,
