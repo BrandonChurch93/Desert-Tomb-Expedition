@@ -1,0 +1,41 @@
+{
+ "figure": "second from the left on T-D",
+ "H_px": 1164,
+ "centre_x_px": 1062,
+ "sole_y_px": 1365,
+ "heights_fraction_of_H": {
+  "soles": 0.0,
+  "hem": 0.0773,
+  "forearm_bottom": 0.5361,
+  "elbows": 0.5971,
+  "wrists_forearm_band_top": 0.6186,
+  "fists_top": 0.6993,
+  "cape_bottom_at_sides": 0.6143,
+  "shoulders": 0.768,
+  "cape_top_at_neck": 0.7869,
+  "beard_bottom": 0.7354,
+  "chin_under_lip_ESTIMATED": 0.8273,
+  "beard_top": 0.8505,
+  "eyes": 0.8995,
+  "brow_crown_base": 0.9089,
+  "horn_curl_bottom": 0.9107,
+  "crown_top": 1.0,
+  "horn_top": 1.0077,
+  "sickle_tip_top": 0.8686,
+  "sickle_blade_bottom": 0.695
+ },
+ "widths_fraction_of_H": {
+  "shoulders_cape": 0.3393,
+  "elbows": 0.3574,
+  "head_with_ears": 0.1383,
+  "beard": 0.0893,
+  "crown_base": 0.0498,
+  "crown_top": 0.1452,
+  "horn_span": 0.3368,
+  "robe_hips": 0.2251,
+  "robe_mid": 0.201,
+  "robe_hem": 0.1942,
+  "feet": 0.201,
+  "sickle_outer_edge_from_centre": 0.1813
+ }
+}
