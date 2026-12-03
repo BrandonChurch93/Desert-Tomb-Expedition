@@ -254,11 +254,24 @@ bg.inputs["Color"].default_value = (0, 0, 0, 1)
 bg.inputs["Strength"].default_value = 0.0
 sc.world = world
 
+# The hall's emitter (the lead's mail of Dec 3, 2026, 11:39 MST; MEASURED by the audit, task 15, item 3: these sheets were
+# baked with a 260 W point light, the hall's with a flame emitter of 500 W). Copied, not imported, from
+# pipeline/blender/gallery/architecture/bake_lightmaps.py on origin/agent/gallery-architecture at 613cd4d (the hall of
+# 41f56e5; 613cd4d set the top glow light from 60 W to 24 W): the lamp's colour, 500 W shared over four spheres up the
+# flame's height, the reach window (1 - (d / reach)^4)^2 of 10 m, three glow lights up the shaft's aisle side with a
+# reach of 1.5 m, and clamp indirect 6.0. KING3_EMITTER=point bakes the older way (260 W, colour 1.0, 0.50, 0.15, clamp 1.0).
+EMITTER = os.environ.get("KING3_EMITTER", "flame")
+HALL_LIGHT_W, HALL_LIGHT_REACH, HALL_CLAMP = 500.0, 10.0, 6.0
+HALL_FLAME = [(-0.03, 0.13, 0.22), (0.14, 0.15, 0.30), (0.31, 0.13, 0.28), (0.47, 0.09, 0.20)]     # (height over the fire point, radius, share of the watts)
+HALL_GLOW = [(0.68, 0.12, 260.0), (1.00, 0.12, 150.0), (1.40, 0.12, 24.0)]                         # (height, radius, watts)
+HALL_GLOW_REACH, HALL_GLOW_OUT = 1.5, 0.40
+LIGHT_COLOR = (1.0, 0.60, 0.27) if EMITTER == "flame" else (1.0, 0.50, 0.15)
+
 sc.render.engine = "CYCLES"
 sc.cycles.device = "CPU"
 sc.cycles.samples = 64
 sc.cycles.use_adaptive_sampling = False
-sc.cycles.sample_clamp_indirect = 1.0
+sc.cycles.sample_clamp_indirect = HALL_CLAMP if EMITTER == "flame" else 1.0
 sc.cycles.max_bounces = 4
 sc.cycles.diffuse_bounces = 4
 sc.cycles.glossy_bounces = 0
@@ -276,16 +289,60 @@ sc.render.bake.margin_type = "EXTEND"
 sc.render.bake.use_clear = True
 
 ldata = bpy.data.lights.new(name="King3Fire", type="POINT")
-ldata.color = (1.0, 0.50, 0.15)
+ldata.color = LIGHT_COLOR
 ldata.energy = 260.0
 ldata.shadow_soft_size = 0.11
 lobj = bpy.data.objects.new(name="King3Fire", object_data=ldata)
 sc.collection.objects.link(lobj)
+extra_lights = []      # (object, height over the fire point, metres toward the aisle)
+if EMITTER == "flame":
+    # the hall's emitter, built as bake_lightmaps.py of agent/gallery-architecture builds it (see the constants above)
+    def _window(light, reach):
+        light.use_nodes = True
+        nt = light.node_tree
+        em = next(n for n in nt.nodes if n.type == "EMISSION")
+        lp = nt.nodes.new("ShaderNodeLightPath")
+
+        def m(op, a, b=None):
+            n = nt.nodes.new("ShaderNodeMath")
+            n.operation = op
+            for k, v in enumerate((a, b)):
+                if v is None:
+                    continue
+                if isinstance(v, (int, float)):
+                    n.inputs[k].default_value = v
+                else:
+                    nt.links.new(v, n.inputs[k])
+            return n.outputs[0]
+        q = m("POWER", m("DIVIDE", lp.outputs["Ray Length"], reach), 4.0)
+        nt.links.new(m("POWER", m("MAXIMUM", m("SUBTRACT", 1.0, q), 0.0), 2.0), em.inputs["Strength"])
+
+    _window(ldata, HALL_LIGHT_REACH)
+    ldata.energy = HALL_LIGHT_W * HALL_FLAME[0][2]
+    ldata.shadow_soft_size = HALL_FLAME[0][1]
+    for dy, rad, share in HALL_FLAME[1:]:
+        l2 = ldata.copy()
+        l2.energy = HALL_LIGHT_W * share
+        l2.shadow_soft_size = rad
+        o2 = bpy.data.objects.new("King3Fire", l2)
+        sc.collection.objects.link(o2)
+        extra_lights.append((o2, dy, 0.0))
+    for dy, rad, watts in HALL_GLOW:
+        gl = bpy.data.lights.new("King3FireGlow", "POINT")
+        gl.color = LIGHT_COLOR
+        gl.energy = watts
+        gl.shadow_soft_size = rad
+        _window(gl, HALL_GLOW_REACH)
+        go = bpy.data.objects.new("King3FireGlow", gl)
+        sc.collection.objects.link(go)
+        extra_lights.append((go, dy, HALL_GLOW_OUT))
 
 entries = []
 layers = []
 baked = []
-HIDDEN_SUM = 0.03      # the four layers' sum below which a texel is closed off from all light (open texels hold 0.1 and more)
+_tp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tiny_islands.json")
+TINY = json.load(open(_tp))["islands"] if os.path.exists(_tp) else []
+HIDDEN_SUM = float(os.environ.get("KING3_HIDDEN_SUM", "0.03"))      # the four layers' sum below which a texel is closed off from all light (open texels hold 0.1 and more)
 FILL_REACH = int(os.environ.get("KING3_FILL_REACH", "6"))         # texels
 HIDDEN_GROW = int(os.environ.get("KING3_HIDDEN_GROW", "2"))       # texels: the denoiser carries the dark this far over a rim
 RAW_DIR = os.path.join(REPO, "out", "work", "king3")          # the raw layers, kept as working files (git ignores them)
@@ -293,7 +350,9 @@ FROM_RAW = os.environ.get("KING3_LIGHT_FROM_RAW") == "1"
 for fire_id, fire_name in FIRES:
     f = next(x for x in area["fires"] if x["name"] == fire_name)
     px, py, pz = f["p"]
-    lobj.location = (px, -pz, py + 0.08)
+    lobj.location = (px, -pz, py + (HALL_FLAME[0][0] if EMITTER == "flame" else 0.08))
+    for o2, dy, out_ in extra_lights:
+        o2.location = (px - out_ * (1.0 if px > 0 else -1.0), -pz, py + dy)      # out_: metres toward the aisle
     bpy.context.view_layer.update()
     bpy.ops.object.select_all(action="DESELECT")
     ob.select_set(True)
@@ -309,6 +368,16 @@ for fire_id, fire_name in FIRES:
         rgb = np.flipud(raw.reshape((LIGHTMAP_RES, LIGHTMAP_RES, 4))[..., :3]).copy()
         os.makedirs(RAW_DIR, exist_ok=True)
         np.save(raw_path, rgb)
+    # small faces that lie alone in the sheet (finish_king3.py, tiny_islands.json; the dark speck by the mouth): each takes
+    # the light of the largest face beside it on the mesh
+    for t_ in TINY:
+        x0, y0, x1, y1 = [int(math.floor(v * LIGHTMAP_RES)) for v in t_["bbox_uv"]]
+        sx = min(LIGHTMAP_RES - 1, int(t_["from_uv"][0] * LIGHTMAP_RES))
+        sy = min(LIGHTMAP_RES - 1, int(t_["from_uv"][1] * LIGHTMAP_RES))
+        r0, r1 = LIGHTMAP_RES - 1 - y1, LIGHTMAP_RES - 1 - y0          # the layer's rows run from the top
+        t_.setdefault("light_before", {})[fire_id] = round(float(rgb[max(0, r0):r1 + 1, max(0, x0):x1 + 1].max(axis=2).mean()), 3)
+        t_.setdefault("light_after", {})[fire_id] = round(float(rgb[LIGHTMAP_RES - 1 - sy, sx].max()), 3)
+        rgb[max(0, r0 - 1):r1 + 2, max(0, x0 - 1):x1 + 2] = rgb[LIGHTMAP_RES - 1 - sy, sx]
     baked.append((fire_id, fire_name, f, rgb, time.perf_counter() - t1))
 
 # ----------------------------------------------------------------------------- closed-off texels at a rim, mended
@@ -353,6 +422,8 @@ for fire_id, fire_name, f, rgb, bake_s in baked:
     meta = {"group": "fires", "fireId": fire_id, "fireIndex": [x["name"] for x in area["fires"]].index(fire_name),
             "firePosition": list(f["p"]), "encoding": "rgbm_pow4", "power": RGBM_POWER, "range": stats["peak"],
             "premultiplyAlpha": False, "width": LIGHTMAP_RES, "height": LIGHTMAP_RES, "cyclesSamples": 64,
+            "emitter": EMITTER, "lightWatts": HALL_LIGHT_W if EMITTER == "flame" else 260.0, "lightColor": list(LIGHT_COLOR),
+            "indirectClamp": HALL_CLAMP if EMITTER == "flame" else 1.0,
             "diffuseBounces": 4, "bakeSeconds": round(time.perf_counter() - t1, 2),
             "blockers": "world/layout.json Area 7: floor, walls, pillars, plinths, ceiling and beams as plain diffuse boxes and cylinders",
             "kingPlaced": "as the layout has him: tilt_z_deg %.1f" % king_solid.get("tilt_z_deg", 0.0),

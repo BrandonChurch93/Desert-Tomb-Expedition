@@ -207,6 +207,54 @@ for p in me.polygons:
     stray_faces += 1 if wrote else 0
 print("[king3] stray texels mended: %d texels of %d faces" % (stray_texels, stray_faces))
 
+# ----------------------------------------------------------------------------- small faces unwrapped alone, mended
+# Round 14 (the lead's mail of Dec 3, 2026, 11:39 MST, point 4: the dark speck by the mouth). MEASURED by
+# measure_neck_seen.py at the speck's pixel (1328, 385) of the world close still: face 22637 of the skin, at the mouth's
+# corner, lies in the sheet as an island of its own of a few texels, far from the face's island (uv 0.957, 0.986 against
+# 0.497, 0.727 of the face beside it). So small an island takes no light of its own in a bake: its occlusion stood at 0.0 and
+# its four fire layers at 0.22 to 0.59 against 2.25 beside it. The mend: every small face that joins no neighbour in the sheet
+# takes, in the occlusion here and in the fire layers (bake_king3_light.py reads tiny_islands.json), the value of the
+# largest face beside it on the mesh, read at that face's middle.
+TINY_AREA = float(os.environ.get("KING3_TINY_AREA", "160"))       # texels (of RES) squared
+_edge_faces = {}
+for p in me.polygons:
+    for k in p.edge_keys:
+        _edge_faces.setdefault(k, []).append(p.index)
+_luv = lambda p, vi: next(_uv[li] for li in p.loop_indices if me.loops[li].vertex_index == vi)
+tiny_islands = []
+for p in me.polygons:
+    us = _uv[p.loop_start:p.loop_start + p.loop_total]
+    n_ = len(us)
+    area = 0.5 * abs(sum(us[i][0] * us[(i + 1) % n_][1] - us[(i + 1) % n_][0] * us[i][1] for i in range(n_)))
+    if area > TINY_AREA:
+        continue
+    joined, best = False, None
+    for (va, vb) in p.edge_keys:
+        for qi in _edge_faces[(va, vb)]:
+            if qi == p.index:
+                continue
+            q = me.polygons[qi]
+            if np.abs(_luv(p, va) - _luv(q, va)).max() < 0.02 and np.abs(_luv(p, vb) - _luv(q, vb)).max() < 0.02:
+                joined = True
+            elif best is None or q.area > best.area:
+                best = q
+    if joined or best is None:
+        continue
+    bu = _uv[best.loop_start:best.loop_start + best.loop_total].mean(axis=0)
+    tiny_islands.append({"face": p.index, "texels2": round(float(area), 1),
+                         "bbox_uv": [float(us[:, 0].min()) / RES, float(us[:, 1].min()) / RES, float(us[:, 0].max()) / RES, float(us[:, 1].max()) / RES],
+                         "from_face": best.index, "from_uv": [float(bu[0]) / RES, float(bu[1]) / RES],
+                         "at_H": [round(float(c) / H, 4) for c in (_mw @ p.center)]})
+for t_ in tiny_islands:
+    x0, y0, x1, y1 = [int(math.floor(v * RES)) for v in t_["bbox_uv"]]
+    sx, sy = min(RES - 1, int(t_["from_uv"][0] * RES)), min(RES - 1, int(t_["from_uv"][1] * RES))
+    t_["occlusion_before"] = round(float(AO[max(0, y0):y1 + 1, max(0, x0):x1 + 1].mean()), 3)
+    t_["occlusion_after"] = round(float(AO[sy, sx]), 3)
+    AO[max(0, y0 - 2):y1 + 3, max(0, x0 - 2):x1 + 3] = AO[sy, sx]
+with open(os.path.join(HERE, "tiny_islands.json"), "w", encoding="utf-8") as fh:
+    json.dump({"what": "small faces that lie alone in the sheet (finish_king3.py); uv with v upward, 0 to 1", "area_below_texels2": TINY_AREA, "islands": tiny_islands}, fh, indent=1)
+print("[king3] small faces alone in the sheet, mended: %d" % len(tiny_islands), [(t_["face"], t_["at_H"], t_["occlusion_before"], t_["occlusion_after"]) for t_ in tiny_islands[:8]])
+
 # ----------------------------------------------------------------------------- noise in the figure's own space
 def hash3(ix, iy, iz, seed=0):
     h = (ix.astype(np.int64) * 73856093) ^ (iy.astype(np.int64) * 19349663) ^ (iz.astype(np.int64) * 83492791) ^ (seed * 2654435761)
@@ -298,11 +346,60 @@ bezel = (1.0 - sstep(0.165, 0.185, r_stud)) * (1.0 - stud)                  # it
 gold_on_robe = np.clip(np.maximum(line * (1.0 - 0.0 * groove), bezel), 0, 1) * (1.0 - stud)
 stone = (1.0 - gold_on_robe) * (1.0 - stud)
 
+# ----------------------------------------------------------------------------- maps made from the generated surface sheets
+# Round 14 (the lead's mail of Dec 3, 2026, 11:39 MST, point 5; generated/RECIPE.md; make_gen_maps.py). KING3_GEN_MAPS=0
+# makes the maps as before, by script alone.
+# The lattice robe: the generated sheet holds 4 diamonds across and 4 down, its cords' crossings on multiples of 256 px of
+# 2048 (MEASURED: 34 studs, 2.9 px and 0.4 px off, sd 1.0 and 0.6), so it lies on this robe's own lattice (16 diamonds round:
+# 4 sheets). Its cords are narrower than the sheet T-D's (teal run on a diamond's diagonal 421 of 512 px, 0.82; T-D 0.69), so
+# the cords, studs and their widths stay the script's, measured on T-D, and each field takes the stone of its own diamond of
+# the generated sheet, drawn in about its middle by GEN_FIELD_SCALE so that no cord of the picture comes into a field.
+# The gold: the picture's facets and scratches go into the height and the roughness, three ways across the figure's own
+# space (no seam), one tile to GEN_GOLD_TILE_M metres, mirrored at its edges. Its colour is not used.
+GEN_DIR = os.path.join(HERE, "generated")
+USE_GEN = os.environ.get("KING3_GEN_MAPS", "1") != "0" and os.path.exists(os.path.join(GEN_DIR, "king3_gold_wear_relief_512.png"))
+GEN_FIELD_SCALE, GEN_STONE_DEPTH, GEN_GOLD_DEPTH, GEN_GOLD_TILE_M = 1.12, 0.0035, 0.0040, 0.22
+
+
+def _load_png(name):
+    im = bpy.data.images.load(os.path.join(GEN_DIR, name))
+    im.colorspace_settings.name = "Non-Color"
+    w_, h_ = im.size
+    a = np.empty(w_ * h_ * 4, dtype=np.float32)
+    im.pixels.foreach_get(a)
+    return np.flipud(a.reshape(h_, w_, 4))[..., :3].astype(np.float64)
+
+
+if USE_GEN:
+    _ia, _ib = np.floor(a_), np.floor(b_)
+    _ga = _ia + 0.5 + np.clip((a_ - _ia - 0.5) * GEN_FIELD_SCALE, -0.40, 0.40)
+    _gb = _ib + 0.5 + np.clip((b_ - _ib - 0.5) * GEN_FIELD_SCALE, -0.40, 0.40)
+    _gx = np.floor(64.0 * (_ga + _gb) + 0.75).astype(np.int64) % 512
+    _gy = np.floor(-64.0 * (_ga - _gb)).astype(np.int64) % 512
+    gen_field = srgb_to_lin(_load_png("king3_lattice_robe_field_512.png")).astype(np.float32)[_gy, _gx]
+    gen_stone_rel = (_load_png("king3_lattice_robe_relief_512.png")[:, :, 0] - 0.5).astype(np.float32)[_gy, _gx]
+    del _ia, _ib, _ga, _gb, _gx, _gy
+    _tile = (_load_png("king3_gold_wear_relief_512.png")[:, :, :2] - 0.5).astype(np.float32)
+
+    def _samp(A, B):
+        ix = np.floor(A / GEN_GOLD_TILE_M * 512.0).astype(np.int64) % 1024
+        iy = np.floor(B / GEN_GOLD_TILE_M * 512.0).astype(np.int64) % 1024
+        return _tile[np.where(iy >= 512, 1023 - iy, iy), np.where(ix >= 512, 1023 - ix, ix)]
+    _w = (np.abs(N[:, :, :3]) ** 4).astype(np.float32)
+    _w = _w / np.maximum(_w.sum(axis=2, keepdims=True), 1e-9)
+    gen_gold = _w[..., 0:1] * _samp(Y, Z)                 # [..., 0] facets, [..., 1] scratches (twice)
+    gen_gold += _w[..., 1:2] * _samp(X, Z)
+    gen_gold += _w[..., 2:3] * _samp(X, Y)
+    del _w, _tile
+    print("[king3] generated maps in use: field, stone relief, gold relief")
+
 # ----------------------------------------------------------------------------- heights (metres) for the normal map
 # The last pass, in the normal and roughness maps only (kit/04-LOOK.md, 2, line 1; the lead's ruling of Dec 3, 07:19 MST:
 # the kit holds over the mail of 06:08): fine hammer marks, small dents, scratches. The albedo is not touched by them.
 ham_d, ham_v = worley(P, 0.026, seed=5)                 # fine hammer marks: shallow facets, 2.6 cm apart on a 3.5 m figure
 hammer = (sstep(0.0, 0.80, ham_d) - 0.5) * HAMMER_DEPTH * (0.45 + 0.55 * ham_v)
+if USE_GEN:
+    hammer = gen_gold[..., 0] * GEN_GOLD_DEPTH + gen_gold[..., 1] * 0.5 * GEN_GOLD_DEPTH      # the generated sheet's facets and scratches
 dent_d, dent_v = worley(P, 0.16, seed=71)               # small dents: few, a centimetre or two across
 dent = (1.0 - sstep(0.05, 0.16, dent_d)) * sstep(0.55, 0.80, dent_v)
 sc_n = vnoise(P * np.array([1.0, 1.0, 0.045])[None, None, :], 300.0, seed=73)   # scratches: fine, long, running mostly up and down
@@ -315,7 +412,7 @@ gold_w = np.where(is_robe, gold_on_robe, 1.0)
 h += gold_w * (hammer + fine)
 dome = np.sqrt(np.clip(1.0 - (r_stud / 0.140) ** 2, 0.0, 1.0))
 robe_h = line * 0.0022 - groove * line * 0.0016 + bezel * 0.0026 + stud * (0.0018 + 0.0030 * dome)
-robe_h += stone * (fbm(P, 60.0, 3, seed=21) - 0.5) * 0.0005
+robe_h += stone * ((gen_stone_rel * GEN_STONE_DEPTH) if USE_GEN else (fbm(P, 60.0, 3, seed=21) - 0.5) * 0.0005)
 h += np.where(is_robe, robe_h, 0.0)
 
 # the mark on the cheek (king's right cheek, the viewer's left): a short slanting cut
@@ -328,6 +425,38 @@ d_sc = np.sqrt((X - (sc_a[0] + tt * ab[0])) ** 2 + (Z - (sc_a[1] + tt * ab[1])) 
 face_front = (PART == BODY) & (Y < info["head_c_y"] - 0.02 * H) & (Z > eye_z - 0.07 * H) & (Z < eye_z + 0.01 * H)
 scar = np.where(face_front, 1.0 - sstep(0.0016 * H * 0.5, 0.0016 * H * 1.6, d_sc), 0.0) * (0.55 + 0.45 * np.sin(tt * math.pi))
 h -= scar * 0.0016
+
+# the eyes (round 14): the lids' fine relief, the dark rims and the iris' line, at the opening's edges that build_king3.py
+# found by rays (eye_lids.json). The rolls themselves are in the mesh.
+eye_dark = np.zeros((RES, RES))
+eye_open = np.zeros((RES, RES), dtype=bool)
+_lp = os.path.join(HERE, "eye_lids.json")
+EYE_LINE = float(os.environ.get("KING3_EYE_LINE", "0.85"))
+if os.path.exists(_lp):
+    for _e in json.load(open(_lp))["eyes"]:
+        _cx, _cy, _cz = _e["c_blender_m"]
+        _r = _e["r_m"]
+        _xs, _up, _lo = np.array(_e["xs"]), np.array(_e["up"]), np.array(_e["lo"])
+        _dx, _dz = X - _cx, Z - _cz
+        _zu, _zl = np.interp(_dx, _xs, _up), np.interp(_dx, _xs, _lo)
+        _beyond = np.maximum(0.0, np.maximum(_xs[0] - _dx, _dx - _xs[-1]))
+        _tx = np.exp(-(_beyond / (0.15 * _r)) ** 2)
+        _du, _dl = _dz - _zu, _zl - _dz
+        _skin = (PART == BODY) & (Y < _cy - 0.45 * _r) & (Y > _cy - 2.2 * _r) & (np.abs(_dx) < 1.9 * _r) & (np.abs(_dz) < 1.5 * _r)
+        _ball = (PART == EYES) & (Y < _cy - 0.3 * _r)
+        eye_open |= _ball
+        _band = lambda d, mid, a, b: 1.0 - sstep(a * _r, b * _r, np.abs(d - mid * _r))
+        _eh = (0.0012 * _band(_du, 0.09, 0.04, 0.14) - 0.0014 * _band(_du, 0.38, 0.03, 0.10)
+               + 0.0008 * _band(_dl, 0.07, 0.03, 0.11) - 0.0008 * _band(_dl, 0.27, 0.03, 0.09)) * _tx
+        h += np.where(_skin, _eh, 0.0)
+        _rim = np.where(_skin, np.maximum(_band(_du, 0.0, 0.035, 0.075), 0.7 * _band(_dl, 0.0, 0.025, 0.06)) * _tx, 0.0)
+        _brim = np.where(_ball, np.maximum(1.0 - sstep(0.0, 0.09 * _r, _zu - _dz), 0.7 * (1.0 - sstep(0.0, 0.06 * _r, _dz - _zl))), 0.0)
+        _x0, _z0 = 0.5 * (_xs[0] + _xs[-1]), float(np.median(0.5 * (_up + _lo))) + 0.08 * _r
+        _rr = np.sqrt((_dx - _x0) ** 2 + (_dz - _z0) ** 2)
+        _iris = np.where(_ball, 0.8 * _band(_rr, 0.40, 0.03, 0.07), 0.0)
+        h -= np.where(_ball, 0.0006 * _band(_rr, 0.40, 0.03, 0.07), 0.0)
+        eye_dark = np.maximum(eye_dark, np.clip(np.maximum(np.maximum(_rim, _brim), _iris), 0.0, 1.0) * EYE_LINE)
+    print("[king3] eyes: texels of the dark rims and the iris' line (over 0.5): %d; of the balls' open front: %d" % (int((eye_dark > 0.5).sum()), int(eye_open.sum())))
 
 # the face's furrows, as the sheet has them, in the normal map: the folds from the nose's wings down past the mouth's corners
 # (they set off the heavy cheeks), the two creases between the brows, and the brows' ridges with their fine grooves
@@ -367,11 +496,15 @@ speck = sstep(0.62, 0.78, vnoise(P, 520.0, seed=53))
 teal_col = TEAL[None, None, :] * (0.80 + 0.45 * fbm(P, 22.0, 3, seed=55)[..., None])
 teal_col = teal_col + (TEAL_LIGHT - TEAL)[None, None, :] * (0.45 * speck[..., None])
 teal_col = teal_col * (1 - vein[..., None]) + TEAL_DARK[None, None, :] * vein[..., None]
+if USE_GEN:
+    teal_col = gen_field                                  # the stone as generated; its median is set to the sheet's below
+    vein = np.clip(-gen_stone_rel * 4.0, 0.0, 1.0)        # its cracks and pits, for the roughness
 red_col = RED[None, None, :] * (0.75 + 0.6 * dome[..., None])
 robe_col = teal_col * stone[..., None] + gold_col * gold_on_robe[..., None] * (1.0 - 0.72 * (groove * line)[..., None]) + red_col * stud[..., None]
 alb = np.where(is_robe[..., None], robe_col, gold_col)
 metal = np.where(is_robe, gold_on_robe, 1.0) * GOLD_METAL
-rough_gold = 0.305 + 0.06 * mott + 0.12 * crease + 0.05 * (ham_v - 0.5) + 0.10 * dent + 0.16 * scratch   # the marks roughen the gold a little
+_gen_r = (-0.25 * gen_gold[..., 0] - 0.30 * gen_gold[..., 1]) if USE_GEN else 0.05 * (ham_v - 0.5)      # duller facets and scratches roughen
+rough_gold = 0.305 + 0.06 * mott + 0.12 * crease + _gen_r + 0.10 * dent + 0.16 * scratch   # the marks roughen the gold a little
 rough = np.where(is_robe, gold_on_robe * (rough_gold + 0.20) + stone * (0.34 + 0.25 * vein) + stud * 0.22, rough_gold)   # the sheet's cords are dull beside the polished gold
 # gold set to King 1's measured values (the lead, Dec 3): the mean over the gold's clean texels is brought to
 # sRGB luminance 0.80 and roughness 0.34 (metal is GOLD_METAL by construction)
@@ -396,6 +529,11 @@ for _ in range(4):
     alb = np.where(isg[..., None], np.clip(alb * (0.80 / float((lin_to_srgb(alb[gm_]) @ LUM).mean())) ** 2.2, 0.0, 1.0), alb)
     rough = np.where(isg, rough + (0.34 - float(rough[gm_].mean())), rough)
     metal = np.where(isg, np.clip(metal * (0.88 / float(metal[gm_].mean())), 0.0, 1.0), metal)
+# the eyes' dark rims and the iris' line (the sheet draws them as dark lines on the gold: they are no dust and no shadow)
+EYE_RIM_LIN = np.array([0.034, 0.017, 0.008])
+alb = alb * (1 - eye_dark[..., None]) + EYE_RIM_LIN[None, None, :] * eye_dark[..., None]
+metal = metal * (1 - 0.8 * eye_dark)
+rough = rough * (1 - eye_dark) + 0.6 * eye_dark
 # the lattice's cords: on the sheet they are a darker, duller gold than the body's (MEASURED by measure_lattice.py and on the
 # upper arm: cords' median sRGB (97, 71, 44) against the arm's (180, 132, 71), 0.54 to 0.62 of it; about half of the cords'
 # pixels there are shadow at their edges, which the relief gives). Their albedo is toned down after the gold's means are set.
@@ -422,6 +560,10 @@ for _k, _w in _cls.items():
     robe_albedo[_k] = [int(round(float(v) * 255)) for v in lin_to_srgb(np.median(alb[_m], axis=0))]
 json.dump(robe_albedo, open(os.path.join(HERE, "robe_albedo.json"), "w"), indent=1)
 ao_out = np.clip(0.35 + 0.65 * AO, 0.0, 1.0)
+# round 14: the balls' open fronts keep at least EYE_AO_FLOOR of the light (their own occlusion under the lids made each eye
+# a dark hollow from the aisle; the sheet's eyes stand as light as the cheeks). This is a set value, not a baked one.
+EYE_AO_FLOOR = float(os.environ.get("KING3_EYE_AO_FLOOR", "0.80"))
+ao_out = np.where(eye_open, np.maximum(ao_out, EYE_AO_FLOOR), ao_out)
 
 # ----------------------------------------------------------------------------- tangent-space normal from the heights
 def central(a, axis):

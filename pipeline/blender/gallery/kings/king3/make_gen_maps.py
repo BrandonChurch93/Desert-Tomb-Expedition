@@ -1,0 +1,58 @@
+"""Maps made from the two generated surface sheets of King 3 (generated/RECIPE.md), each a new file beside the untouched
+picture (the lead's mail of Dec 3, 2026, 11:39 MST, point 5). System python with numpy, scipy and Pillow; no Blender.
+
+  python3 pipeline/blender/gallery/kings/king3/make_gen_maps.py
+
+  generated/king3_lattice_robe_gen.png  ->  generated/king3_lattice_robe_field_512.png   the picture at 512 (Lanczos), sRGB: the stone of the fields
+                                        ->  generated/king3_lattice_robe_relief_512.png  grey: 0.5 + luminance less its own blur (sigma 24 px of 2048): veins, pits, cracks
+  generated/king3_gold_wear_gen.png     ->  generated/king3_gold_wear_relief_512.png     R: 0.5 + luminance less its blur (sigma 60 px): the hammer facets;
+                                                                                         G: 0.5 + luminance less its blur (sigma 4 px): scratches; B: 0.5
+The gold picture's colour is not used: the gold's albedo stays the script's (marks in normal and roughness only).
+finish_king3.py reads the three maps. No line is drawn on any picture; none is opened by this script but the two above.
+"""
+import hashlib, json, os
+import numpy as np
+from PIL import Image
+from scipy.ndimage import gaussian_filter
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+G = os.path.join(HERE, "generated")
+LUM = np.array([0.2126, 0.7152, 0.0722])
+out = {}
+
+
+def sha(p):
+    return hashlib.sha256(open(p, "rb").read()).hexdigest()
+
+
+def save(arr, name, mode):
+    p = os.path.join(G, name)
+    Image.fromarray(np.clip(np.rint(arr * 255.0), 0, 255).astype(np.uint8), mode).save(p, optimize=True)
+    out[name] = {"bytes": os.path.getsize(p), "sha256": sha(p), "size": list(arr.shape[:2][::-1])}
+
+
+src = os.path.join(G, "king3_lattice_robe_gen.png")
+im = Image.open(src).convert("RGB")
+out["king3_lattice_robe_gen.png"] = {"bytes": os.path.getsize(src), "sha256": sha(src), "size": list(im.size)}
+im.resize((512, 512), Image.LANCZOS).save(os.path.join(G, "king3_lattice_robe_field_512.png"), optimize=True)
+p = os.path.join(G, "king3_lattice_robe_field_512.png")
+out["king3_lattice_robe_field_512.png"] = {"bytes": os.path.getsize(p), "sha256": sha(p), "size": [512, 512]}
+lum = (np.asarray(im, np.float64) / 255.0) @ LUM
+hp = lum - gaussian_filter(lum, 24.0, mode="wrap")
+hp = np.asarray(Image.fromarray(hp.astype(np.float32), "F").resize((512, 512), Image.LANCZOS), np.float64)
+out["robe_relief_range"] = [round(float(np.percentile(hp, q)), 4) for q in (1, 50, 99)]
+save(0.5 + hp, "king3_lattice_robe_relief_512.png", "L")
+
+src = os.path.join(G, "king3_gold_wear_gen.png")
+im = Image.open(src).convert("RGB")
+out["king3_gold_wear_gen.png"] = {"bytes": os.path.getsize(src), "sha256": sha(src), "size": list(im.size)}
+lum = (np.asarray(im, np.float64) / 255.0) @ LUM
+broad = lum - gaussian_filter(lum, 60.0, mode="wrap")
+fine = lum - gaussian_filter(lum, 4.0, mode="wrap")
+rs = lambda a: np.asarray(Image.fromarray(a.astype(np.float32), "F").resize((512, 512), Image.LANCZOS), np.float64)
+broad, fine = rs(broad), rs(fine)
+out["gold_relief_range"] = {"broad": [round(float(np.percentile(broad, q)), 4) for q in (1, 50, 99)],
+                            "fine": [round(float(np.percentile(fine, q)), 4) for q in (1, 50, 99)]}
+save(np.stack([0.5 + broad, 0.5 + 2.0 * fine, np.full_like(broad, 0.5)], axis=2), "king3_gold_wear_relief_512.png", "RGB")
+json.dump(out, open(os.path.join(G, "gen_maps.json"), "w"), indent=1)
+print(json.dumps(out, indent=1))

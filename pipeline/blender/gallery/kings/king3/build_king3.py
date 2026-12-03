@@ -102,6 +102,8 @@ BROW_DOWN = _envf("KING3_BROW_DOWN", 0.5)                 # was 0.7: the brow pr
 EYE_OPEN = _envf("KING3_EYE_OPEN", 0.15)
 EYE_BEHIND_LIDS = _envf("KING3_EYE_BEHIND_LIDS", 0.0034)    # in H: how far the ball's front lies behind the lids' foremost edge
 EYE_STATS = {}
+LID_UP = _envf("KING3_LID_UP", 0.12)                         # in ball radii: the upper lid's roll, brought forward over the opening's edge
+LID_LO = _envf("KING3_LID_LO", 0.08)                         # the lower lid's roll
 EYEFOLD_DOWN = _envf("KING3_EYEFOLD_DOWN", 0.9)             # the fold of the upper lid hangs lower over the eye (the sheet's heavy lids)
 EYEFOLD_CONVEX = _envf("KING3_EYEFOLD_CONVEX", 0.7)         # ... and is fuller
 SPEAR_BUTT_CLEAR = 0.0016                                  # metres: the butt's end above the plane of the soles
@@ -699,6 +701,50 @@ def build():
     # Round 13: the balls sat about 0.006 H behind the lids' edges, and from the aisle each eye read as a dark hole (a deep slot,
     # dark in the occlusion and in the fire light). Each ball is brought forward until its front lies EYE_BEHIND_LIDS behind
     # the foremost skin over its middle (the lids' edges); its size and its place in x and z are MPFB's, unchanged.
+    # Round 14 (the lead's mail of Dec 3, 2026, 11:39 MST, point 4): the upper and the lower lid as form. The eye's opening
+    # is found by code: rays from the front, on a field of points before each ball, meet the ball or the skin first; per
+    # column the open span gives the lower and the upper lid's edge. The skin just over the upper edge and just under the
+    # lower edge is brought forward as a roll (LID_UP, LID_LO, in ball radii). The edges go to eye_lids.json, from which
+    # finish_king3.py draws the lids' fine relief, the dark rims and the iris' line at the same places.
+    lid_curves = []
+    for c, r in eye_balls:
+        lidv = [v.co.y for v in bm.verts if math.hypot(v.co.x - c.x, v.co.z - c.z) < 0.6 * r and v.co.y < c.y]
+        cy0 = c.y - (max(0.0, (c.y - r) - (min(lidv) + EYE_BEHIND_LIDS * H)) if lidv else 0.0)
+        xs_, up_, lo_ = [], [], []
+        for dx in np.linspace(-1.5 * r, 1.5 * r, 61):
+            op = []
+            for dz in np.linspace(-1.2 * r, 1.2 * r, 97):
+                rr = dx * dx + dz * dz
+                if rr >= 0.98 * r * r:
+                    continue
+                yb = cy0 - math.sqrt(r * r - rr)
+                hit = bvh_skin.ray_cast(Vector((c.x + dx, cy0 - 3.0 * r, c.z + dz)), Vector((0.0, 1.0, 0.0)), 6.0 * r)
+                if hit[0] is None or hit[0].y > yb:
+                    op.append(dz)
+            if op:
+                xs_.append(float(dx)); up_.append(float(max(op))); lo_.append(float(min(op)))
+        if len(xs_) < 5:
+            print("[king3] lids: no opening found for the eye at", tuple(c)); continue
+        xa, ua, la = np.array(xs_), np.array(up_), np.array(lo_)
+        moved = 0
+        for v in bm.verts:
+            dx, dz = v.co.x - c.x, v.co.z - c.z
+            if abs(dx) > 1.9 * r or abs(dz) > 1.5 * r or v.co.y > cy0 - 0.45 * r or v.co.y < cy0 - 2.2 * r:
+                continue
+            zu, zl = float(np.interp(dx, xa, ua)), float(np.interp(dx, xa, la))
+            beyond = max(0.0, xa[0] - dx, dx - xa[-1])
+            tx = math.exp(-(beyond / (0.22 * r)) ** 2)
+            du, dl = dz - zu, zl - dz
+            b = 0.0
+            if du > -0.03 * r:
+                b += LID_UP * r * math.exp(-((du - 0.10 * r) / (0.20 * r)) ** 2)
+            if dl > -0.03 * r:
+                b += LID_LO * r * math.exp(-((dl - 0.08 * r) / (0.16 * r)) ** 2)
+            if b * tx > 1e-5:
+                v.co.y -= b * tx; moved += 1
+        lid_curves.append({"xs": [round(q, 5) for q in xs_], "up": [round(q, 5) for q in up_], "lo": [round(q, 5) for q in lo_],
+                           "opening_width_r": round(float(xa[-1] - xa[0]) / r, 3), "opening_height_r": round(float((ua - la).max()) / r, 3),
+                           "skin_vertices_moved": moved})
     eye_set = []
     for c, r in eye_balls:
         lid = [v.co.y for v in bm.verts if math.hypot(v.co.x - c.x, v.co.z - c.z) < 0.6 * r and v.co.y < c.y]
@@ -710,6 +756,14 @@ def build():
         eye_set[-1]["radius_m"] = round(r, 4)
         _append_ellipsoid(bm, (c.x, c.y, c.z), (r, r, r), u_segs=16, v_segs=12)
     EYE_STATS["eyes"] = eye_set
+    if len(lid_curves) == len(eye_set):
+        for e, lc in zip(eye_set, lid_curves):
+            lc["c_blender_m"] = [e["centre_model(x his left, y up, z front)_m"][0], -e["centre_model(x his left, y up, z front)_m"][2], e["centre_model(x his left, y up, z front)_m"][1]]
+            lc["r_m"] = e["radius_m"]
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "eye_lids.json"), "w", encoding="utf-8") as fh:
+            json.dump({"what": "the eyes' openings found by rays from the front (build_king3.py): per column xs (metres from the ball's centre, x), the upper and the lower lid's edge (metres from the centre, z)",
+                       "LID_UP_r": LID_UP, "LID_LO_r": LID_LO, "eyes": lid_curves}, fh, indent=1)
+        print("[king3] lids:", [(lc["opening_width_r"], lc["opening_height_r"], lc["skin_vertices_moved"]) for lc in lid_curves])
     print("[king3] eyes:", eye_set)
     set_part(bm, new_faces_since(bm, n0), EYES)
 
