@@ -58,6 +58,8 @@ BEARD_RIDGE, BEARD_GROOVE, BEARD_ROUGH = srgb(99, 100, 139), srgb(56, 56, 91), 0
 # references (generated/RECIPE.md). They stay untouched; this script reads them and bakes what it makes of them.
 GEN = os.path.join(HERE, "generated")
 GEN_STONES, GEN_GOLD = "king2_scale_stones_gen_take1.png", "king2_gold_wear_gen_take1.png"
+GEN_BEARD, GEN_STEEL = "king2_beard_lapis_gen_take1.png", "king2_blade_steel_gen_take1.png"   # follow-up 12
+FOLD_W = 0.0032   # the joint folds' half width, metres (a texel of the 2048 maps is about 2 mm on the hands)
 STONE_BAND = {"k2_inlay_red": 0, "k2_inlay_green": 1, "k2_inlay_blue": 2}   # the sheet's three bands, from the top
 IRIS_R, IRIS_DOWN = 0.50, 0.22   # the iris line's radius and how far its middle lies under the eye's, parts of the eyeball's radius
 HEART = (0.80, 1.40)      # the scale's tone at its rim and at its heart (the sheet's scales have a lighter heart)
@@ -81,7 +83,30 @@ def gen_stats():
     lum = px.reshape(h, w, 4)[..., :3] @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
     out["gold"] = (float(lum.mean()), float(lum.std()))
     out["img_stones"], out["img_gold"] = img, gimg
+    for key, fn in (("beard", GEN_BEARD), ("steel", GEN_STEEL)):      # follow-up 12: their tone only, as the gold's
+        im = bpy.data.images.load(os.path.join(GEN, fn), check_existing=True)
+        im.colorspace_settings.name = "Non-Color"
+        w, h = im.size
+        px = np.empty(w * h * 4, dtype=np.float32); im.pixels.foreach_get(px)
+        lum = px.reshape(h, w, 4)[..., :3] @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
+        out[key] = (float(lum.mean()), float(lum.std())); out["img_" + key] = im
     return out
+
+
+def gen_tone(g, nt, P, key, scale):
+    """A generated sheet's tone over its mean (1.0: the mean), laid by box projection in the king's own space."""
+    mp = g.node("ShaderNodeMapping")
+    nt.links.new(P, mp.inputs["Vector"]); mp.inputs["Scale"].default_value = (scale, scale, scale)
+    t = g.node("ShaderNodeTexImage", image=GEN_STATS["img_" + key], projection="BOX", projection_blend=0.2)
+    nt.links.new(mp.outputs["Vector"], t.inputs["Vector"])
+    bw = g.node("ShaderNodeRGBToBW"); nt.links.new(t.outputs["Color"], bw.inputs["Color"])
+    return g.math("DIVIDE", bw.outputs["Val"], GEN_STATS[key][0])
+
+
+def scale_col(g, nt, col, k):
+    n = g.node("ShaderNodeVectorMath", operation="SCALE")
+    g.set(n.inputs[0], col); nt.links.new(k, n.inputs["Scale"])
+    return n.outputs[0]
 
 
 GEN_STATS = None
@@ -232,12 +257,31 @@ def build_material(mat):
         # follow-up 10: so that the lines read in the hall they carry the folds' dark patina in the albedo too (the
         # gold in them stays metal); in the normal map they are cut three times as deep (the landed loader takes the normal map at 0.35)
         gold_col = g.mix(g.math("MULTIPLY", face, FACE_LINE_DARK), gold_col, GRIME)   # 0.16 in the first take: too faint in the mirror gold
+    # Follow-up 12: the folds across the fingers' joints, in the normal and roughness maps only: at each joint of
+    # MPFB's own fingers (places and planes from build_king2.py) one fold across the finger, and a fainter one to each side.
+    fold = 0.0
+    if kob is not None and "k2_folds" in kob.keys():
+        fl = list(kob["k2_folds"])
+        M = g.math
+        for j in range(0, len(fl), 7):
+            J, ax, reach = tuple(fl[j:j + 3]), tuple(fl[j + 3:j + 6]), fl[j + 6]
+            sub = g.node("ShaderNodeVectorMath", operation="SUBTRACT"); nt.links.new(P, sub.inputs[0]); sub.inputs[1].default_value = J
+            dot = g.node("ShaderNodeVectorMath", operation="DOT_PRODUCT"); nt.links.new(sub.outputs[0], dot.inputs[0]); dot.inputs[1].default_value = ax
+            ln = g.node("ShaderNodeVectorMath", operation="LENGTH"); nt.links.new(sub.outputs[0], ln.inputs[0])
+            sabs = M("ABSOLUTE", dot.outputs["Value"])
+            line = lambda off, amp: M("MULTIPLY", M("EXPONENT", M("MULTIPLY", M("POWER", M("DIVIDE", M("SUBTRACT", sabs, off), FOLD_W), 2.0), -1.0)), amp)
+            f = M("MULTIPLY", M("MAXIMUM", line(0.0, 1.0), line(3.0 * FOLD_W, 0.55)), M("LESS_THAN", ln.outputs["Value"], reach))
+            fold = f if isinstance(fold, float) else M("MAXIMUM", fold, f)
+    if not isinstance(fold, float):
+        gold_rough = g.math("ADD", gold_rough, g.math("MULTIPLY", fold, 0.30))
     def gold_normal():
         n1 = g.bump(g.noise(P, 90.0, 2.0), 0.05, 0.0006)
         n2 = g.bump(ham, 0.30, 0.0008, normal=n1)
         n3 = g.bump(g.math("MULTIPLY", dent, -1.0), 0.40, 0.0018, normal=n2)
         n4 = g.bump(g.math("MULTIPLY", scr, -1.0), 0.50, 0.0012, normal=n3)   # 0.35, 0.0006 until follow-up 9
         n4 = g.bump(wear, 0.45, 0.0020, normal=n4)                            # follow-up 11: the generated sheet's wear
+        if not isinstance(fold, float):
+            n4 = g.bump(g.math("MULTIPLY", fold, -1.0), 1.0, 0.012, normal=n4)   # the landed loader takes the normal map at 0.35
         if isinstance(face, float):
             return n4
         return g.bump(g.math("MULTIPLY", face, -1.0), 1.0, 0.030, normal=n4)   # 0.70, 0.004 in the first take; the landed loader takes the normal map at 0.35
@@ -301,8 +345,12 @@ def build_material(mat):
         base = BEARD if name == "k2_beard_blue" else MOUSTACHE
         lift = 1.0 if name == "k2_beard_blue" else 1.12      # the moustache a tone lighter
         col = g.mix(wave.outputs["Fac"], tuple(c * lift for c in BEARD_GROOVE[:3]) + (1.0,), tuple(c * lift for c in BEARD_RIDGE[:3]) + (1.0,))
+        # follow-up 12: the strands' fine ridges, the stone's veins and flecks from the generated sheet
+        # (generated/king2_beard_lapis_gen_take1.png): its tone over its mean, strands upright, one tile to 0.5 m
+        btone = gen_tone(g, nt, P, "beard", 2.0)
+        col = scale_col(g, nt, col, g.lerp(0.75, 1.0, btone))
         rough, metal, gold_mask = BEARD_ROUGH, 0.0, 0.0
-        nrm = g.bump(wave.outputs["Fac"], 0.8, 0.008)
+        nrm = g.bump(btone, 0.5, 0.003, normal=g.bump(wave.outputs["Fac"], 0.8, 0.008))
     else:  # steel of the sickle
         # Follow-up 7: pale worn steel with a brighter edge: a metal with steel's colour and roughness.
         scr = g.noise(P, 60.0, 2.0)
@@ -310,8 +358,13 @@ def build_material(mat):
         edge = g.ramp(att.outputs["Fac"], 0.45, 0.95)     # the cutting edge, marked on the mesh by build_king2.py
         col = g.mix(scr, tuple(c * 0.82 for c in STEEL[:3]) + (1.0,), STEEL)
         col = g.mix(edge, col, STEEL_EDGE)
-        rough, metal, gold_mask = g.lerp(edge, g.lerp(scr, STEEL_ROUGH[0], STEEL_ROUGH[1]), 0.34), STEEL_METAL, 0.0   # worn, no mirror; the edge is honed
-        nrm = g.bump(scr, 0.35, 0.002)
+        # follow-up 12: the steel's scratches, pits and stains from the generated sheet
+        # (generated/king2_blade_steel_gen_take1.png): its tone over its mean, one tile to 0.5 m
+        stone_ = gen_tone(g, nt, P, "steel", 2.0)
+        col = scale_col(g, nt, col, g.lerp(0.8, 1.0, stone_))
+        srough = g.math("ADD", g.lerp(scr, STEEL_ROUGH[0], STEEL_ROUGH[1]), g.math("MULTIPLY", g.math("SUBTRACT", 1.0, stone_), 0.5))
+        rough, metal, gold_mask = g.lerp(edge, srough, 0.34), STEEL_METAL, 0.0   # worn, no mirror; the edge is honed
+        nrm = g.bump(stone_, 0.5, 0.0015, normal=g.bump(scr, 0.35, 0.002))
 
     # Grime in the creases, then pale dust settled on faces that look up.
     ao = g.node("ShaderNodeAmbientOcclusion", samples=6, only_local=True)

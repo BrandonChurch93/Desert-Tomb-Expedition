@@ -18,7 +18,7 @@ out = argv[1] if len(argv) > 1 else os.path.join(WORK, f"king2_{mode}_front.png"
 samples = int(argv[2]) if len(argv) > 2 else 48
 close = len(argv) > 3 and argv[3] == "close"
 
-bpy.ops.wm.open_mainfile(filepath=os.path.join(WORK, "king2_baked.blend" if mode == "maps" else "king2_build.blend"))
+bpy.ops.wm.open_mainfile(filepath=os.path.join(WORK, "king2_baked.blend" if mode == "maps" else os.environ.get("K2_BLEND", "king2_build.blend")))
 sc = bpy.context.scene
 ob = bpy.data.objects["king_right2"]
 H = ob["k2_H"]

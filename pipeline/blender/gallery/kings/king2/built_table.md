@@ -13,7 +13,7 @@
 | cape_top_at_neck | 0.787 | 0.786 | -0.001 |
 | beard_bottom | 0.735 | 0.733 | -0.002 |
 | chin_under_lip_ESTIMATED | 0.827 | hidden |  |
-| beard_top | 0.851 | 0.850 | -0.000 |
+| beard_top | 0.851 | 0.854 | +0.004 |
 | eyes | 0.899 | 0.893 | -0.007 |
 | brow_crown_base | 0.909 | 0.927 | +0.018 |
 | horn_curl_bottom | 0.911 | 0.911 | +0.001 |

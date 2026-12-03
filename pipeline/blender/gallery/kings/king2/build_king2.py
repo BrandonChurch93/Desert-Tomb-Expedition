@@ -89,12 +89,16 @@ HORN_FWD = [0.0, 0.0, 0.0, 0.002, 0.006, 0.012, 0.018, 0.028, 0.040, 0.050, 0.05
 ROBE_SCALES_ROUND = 18
 LEGS_IN, ANKLE_THICK = 5.0, 2.25
 EYE_LID, EYE_FOLD = 0.15, 0.5           # how far MPFB's lids are closed (its eye-height targets), and its fold over the lid
-LID_DROP = 0.07   # how far the upper lid's edge is drawn down over the eyeball, part of the eyes' distance (follow-up 10)
+EYE_TARGETS = 1.0   # a working switch: all of MPFB's eye targets at this part of their weights (1.0: as written below)
+LID_DROP = 0.03   # follow-up 12: 0.07 to 0.03 (open eyes) #  # how far the upper lid's edge is drawn down over the eyeball, part of the eyes' distance (follow-up 10)
                           # how far MPFB's lids are closed (its eye-height targets), follow-up 10
-EYE_FULL = 0.04                         # the eyeball before its socket's push, part of the eyes' distance (follow-up 7)
+EYE_FULL = 0.065   # follow-up 12: 0.04 to 0.065 (the eyeball's dome stands fuller between the lids) #                        # the eyeball before its socket's push, part of the eyes' distance (follow-up 7)
 # how much more the hands' and the feet's own small forms stand out (follow-up 8); the hands less than the feet: at
 # 0.8 the finger joints read as knobs again
-DETAIL_HAND, DETAIL = 0.22, 0.8   # follow-up 11: 0.22 (0.12 read as soft tubes, 0.30 as hard knuckles) #        # the hands: 0.30 until follow-up 10 (hard knuckles)
+DETAIL_NAIL = 0.55   # follow-up 12: MPFB's own detail at the fingers' last parts (the nails)
+NOSE_LIFT_GAIN = 1.65
+NOSE_BASE_SHEET = 0.852   # the nose's base on the sheet, of H (sheet_table_6.json)
+DETAIL_HAND, DETAIL = 0.26, 0.8   # follow-up 12: 0.26 (0.22 read as smooth rolls); follow-up 11: 0.22 (0.12 read as soft tubes, 0.30 as hard knuckles) #        # the hands: 0.30 until follow-up 10 (hard knuckles)
 # The moustache by the sheet (follow-up 9): (x from the face's middle line, height, radius), parts of H, from the start
 # under the nose's wings over the corner beside the mouth to the hanging end's tip; and the sheet's nose base.
 # Follow-up 10: a full band over the whole upper lip, from the face's middle line (it started 0.008 H beside it), its
@@ -107,11 +111,13 @@ MOUSTACHE_DEEP = 0.55
 MOUSTACHE_NOSE_BASE = 0.852
 FINGER_SHEET = 0.0146                   # the fingers' pitch down the fist on the rod, part of H (measure_sheet_7.py)
 ANKLE_SMOOTH = 6                        # passes that even the ankle, where the calf's and the foot's scales meet (follow-up 9)
-KNUCKLE = 0.003   # follow-up 11 (0.002 read as soft tubes) #                        # 0.004 until follow-up 10 (hard knuckles)
+KNUCKLE = 0.0045   # follow-up 12 (0.003 read as smooth rolls); follow-up 11: 0.003 (0.002 read as soft tubes) #                        # 0.004 until follow-up 10 (hard knuckles)
 SKULL_BACK = 0.55                       # the back half of the skull, drawn in under the cap (follow-up 7)
-NOSE_LONG, BROW_OUT, EYE_IN, FOLD_IN = 0.0, 0.10, 0.06, 0.07   # the nose is not made longer: on the sheet it ends 0.035 H under the eyes, on the mesh 0.041 H   # the face's large form, parts of the eyes' distance (follow-up 7)
+NOSE_LONG, BROW_OUT, EYE_IN, FOLD_IN = 0.0, 0.15, 0.035, 0.07   # follow-up 12: BROW_OUT 0.10 to 0.15 (a heavier ridge), EYE_IN 0.06 to 0.035 (the eyes less deep in their hollows) #  # the nose is not made longer: on the sheet it ends 0.035 H under the eyes, on the mesh 0.041 H   # the face's large form, parts of the eyes' distance (follow-up 7)
 LID_OUT, LID_CREASE = 0.095, 0.075   # LID_OUT 0.065 until follow-up 11 (the lids as form)
-LID_LOW = 0.9   # the lower lid's rim, part of the upper lid's roll (0.6 until follow-up 11)
+LID_REACH = (0.50, 0.88)   # follow-up 12: the lids' rolls are whole to this part of the opening's half width and gone at that
+EYES_MEASURE = {}
+LID_LOW = 0.5   # follow-up 12: 0.9 to 0.5, so the lower rim hides less of the eye from below #  # the lower lid's rim, part of the upper lid's roll (0.6 until follow-up 11)
 #       # lid rims and their creases, parts of the eyes' distance (follow-up 8)
 HORN_DEEP, HORN_BACK, HORN_FWD_K = 1.45, 0.012, 1.6    # the horn's section front to back, its start behind the cap's middle, its way forward (follow-up 7)
 F_CAP_EDGE, CAP_ARCH = 0.927, 0.009     # the cap's lower edge at its sides, and its rise in the middle (measure_sheet_2.py: 0.929 to 0.932, 0.937)
@@ -238,7 +244,7 @@ def make_body(H):
     ):
         p = os.path.join(tdir, rel)
         if os.path.exists(p):
-            TargetService.load_target(base, p, weight=wt)
+            TargetService.load_target(base, p, weight=wt * (EYE_TARGETS if rel.startswith("eyes/") else 1.0))
         else:
             print("K2 target not bundled, skipped:", rel)
     rig = HumanService.add_builtin_rig(base, "game_engine", import_weights=True)
@@ -343,6 +349,7 @@ def make_body(H):
         for finger in ("index", "middle", "ring", "pinky", "thumb"):
             for i in (1, 2, 3):
                 lm[f"kn{i}_{finger}_{side}"] = _w(rig, f"{finger}_0{i}_{side}")
+            lm[f"kt_{finger}_{side}"] = _w(rig, f"{finger}_03_{side}", True)   # the finger's tip (follow-up 12)
 
     dg = bpy.context.evaluated_depsgraph_get()
     ev = base.evaluated_get(dg)
@@ -425,7 +432,9 @@ def make_body(H):
         if v.co.y > y_mid:
             t = min(1.0, (v.co.z - F_CHIN * H) / (0.03 * H))
             v.co.y = y_mid + (v.co.y - y_mid) * (1.0 + (SKULL_BACK - 1.0) * t * t * (3 - 2 * t))
+    lmk["eye_rad"] = eye_rad * s_hx
     sculpt_face(bm, lmk, H)
+    del lmk["eye_rad"]
     # Follow-up 10: the fingers as thick as the sheet's. measure_sheet_7.py reads the pitch of the four fingers down the
     # fist on the rod: FINGER_SHEET of H. On the mesh a finger's thickness is twice the median distance of its middle
     # part's vertices (weighted to its second bone) from that bone's line; each finger is drawn in toward its bones'
@@ -480,6 +489,7 @@ def make_body(H):
     # Follow-up 8: nails, the creases at the joints and the toes' partings. MPFB's own hands and feet carry them, too
     # faintly to read at the statue's size: what stands out of the smoothed surface is made to stand out more
     # (each vertex is moved away from the mean of its neighbours, taken twice), on the hands and the feet only.
+    tips = [(lmk[k], lmk["kn3_" + k[3:]]) for k in lmk if k.startswith("kt_")]
     zlo = min(v.co.z for v in bm.verts)
     sel = [v for v in bm.verts if (0.5 * H < v.co.z < 0.75 * H and v.co.y < -0.25) or v.co.z - zlo < 0.045 * H]
     idx = {v: i for i, v in enumerate(sel)}
@@ -499,7 +509,9 @@ def make_body(H):
         if dlt.length > 0.012:
             dlt *= 0.012 / dlt.length
         if p0[i].z > 0.3 * H:
-            v.co = p0[i] + dlt * DETAIL_HAND
+            # follow-up 12: at the fingers' last parts (MPFB's own nails) more of it, so the nails read
+            nail = any((p0[i] - tp).length < 0.8 * (tp - k3).length for tp, k3 in tips)
+            v.co = p0[i] + dlt * (DETAIL_NAIL if nail else DETAIL_HAND)
         else:
             # follow-up 9: on the feet the toes and nails only; above them it fades out (it roughened the ankle)
             t = min(1.0, max(0.0, (p0[i].z - zlo - 0.020 * H) / (0.018 * H)))
@@ -569,20 +581,6 @@ def sculpt_face(bm, lmk, H):
             if p.z < e.z - 0.10 * d:
                 r = math.hypot(p.x - e.x, (p.z - e.z) * 1.25)
                 dy += 0.035 * d * g((r - 0.50 * d) / (0.08 * d))
-            # Follow-up 8: lid rims. On the sheet the eyes are narrow between heavy lids: the upper lid a full roll
-            # under a deep crease, the lower lid a rim over a second crease. MPFB's own lids are moved.
-            # follow-up 10: the arc no longer falls on past the corners, and the rolls end nearer to them: beyond the
-            # outer corner the upper lid's roll ran on down as a sliver before the eyeball (0.42, and no bound, until then)
-            lx = g((p.x - e.x) / (0.34 * d))
-            arch = -0.10 * d * min(0.8, ((p.x - e.x) / (0.30 * d)) ** 2)      # the lids' arc: lower toward both corners
-            zz = p.z - e.z - arch
-            dy -= LID_OUT * d * lx * g((zz - 0.085 * d) / (0.050 * d))          # the upper lid's roll
-            # follow-up 10: the upper lid's edge drawn down over the eyeball, and forward by what the ball stands out there
-            wl = lx * g((zz - 0.070 * d) / (0.075 * d))
-            dz -= LID_DROP * d * wl; dy -= 0.35 * LID_DROP * d * wl
-            dy += LID_CREASE * d * lx * g((zz - 0.200 * d) / (0.050 * d))       # the crease over it, under the brow
-            dy -= LID_LOW * LID_OUT * d * lx * g((zz + 0.075 * d) / (0.040 * d))    # the lower lid's rim
-            dy += 0.7 * LID_CREASE * d * lx * g((zz + 0.160 * d) / (0.045 * d)) # the crease under it
         # the lines beside the mouth: from the nose's wing down and outward
         ax0, az0, ax1, az1 = 0.33 * d, z_base + 0.06 * d, 0.66 * d, z_base - 0.80 * d
         ux, uz = ax1 - ax0, az1 - az0
@@ -593,6 +591,89 @@ def sculpt_face(bm, lmk, H):
         # the cheek beside the line stands out a little, so the line reads as a fold
         dy -= 0.030 * d * g((dist - 0.20 * d) / (0.10 * d)) * (1.0 if ax > ax0 + ux * t else 0.0) * g((p.z - (az0 - 0.2 * d)) / (0.5 * d))
         p.y += dy; p.z += dz
+    # Follow-up 12: the lids, shaped again from MPFB's own, by measure. Until then the upper lid's roll and the lower
+    # lid's rim were two bands round the eye's centre that ran on over both corners: there they met, and the corner's
+    # skin stood out before the eyeball as a small tongue (seen in the clay; with LID_OUT 0 it is gone). Now the
+    # opening is measured on the mesh first (rays from the front that reach the eyeball's place between the lids): its corners
+    # and, at each place across, its upper and lower edge. The rolls follow those edges and end before the corners, so
+    # the corners' vertices stay where MPFB's base has them.
+    r_eye = lmk["eye_rad"]
+    bm.normal_update(); bm.faces.ensure_lookup_table()
+    tree = BVHTree.FromBMesh(bm)
+    step = 0.01 * d
+    EYES_MEASURE.clear()
+    for nm, e in (("l", el), ("r", er)):
+        cy_ball = e.y + (EYE_IN * 0.93 - EYE_FULL) * d      # where the eyeball will stand (see the end of this function)
+        cols = {}
+        for ix in range(-40, 41):
+            zs = []
+            for iz in range(-40, 41):
+                q = r_eye * r_eye - (ix * step) ** 2 - (iz * step) ** 2
+                if q <= 0.0:
+                    continue
+                hit = tree.ray_cast(Vector((e.x + ix * step, e.y - 1.0, e.z + iz * step)), Vector((0, 1, 0)))[0]
+                if hit is None or hit.y > cy_ball - math.sqrt(q):      # the eyeball shows here from the front
+                    zs.append(iz)
+            best, cur = [], []
+            for iz in zs:
+                if cur and iz != cur[-1] + 1:
+                    cur = []
+                cur.append(iz)
+                if len(cur) > len(best):
+                    best = list(cur)
+            if len(best) >= 2:
+                cols[ix] = (e.z + best[0] * step, e.z + best[-1] * step)
+        if len(cols) < 8:
+            print("K2 eye", nm, "opening not found, lids left as MPFB's"); continue
+        # the widest unbroken run of open places across
+        runs, cur = [], []
+        for ix in sorted(cols):
+            if cur and ix != cur[-1] + 1:
+                runs.append(cur); cur = []
+            cur.append(ix)
+        runs.append(cur)
+        run = max(runs, key=len)
+        x0, x1 = e.x + run[0] * step, e.x + run[-1] * step
+        xc, hw = 0.5 * (x0 + x1), 0.5 * (x1 - x0)
+        h_open = max(cols[i][1] - cols[i][0] for i in run)
+        EYES_MEASURE[nm] = {"width": x1 - x0, "height": h_open, "d": d}
+        def edges(x):
+            i = min(run[-1], max(run[0], int(round((x - e.x) / step))))
+            return cols[i]
+        sm = lambda t: t * t * (3 - 2 * t)
+        for v in front:
+            p = v.co
+            if abs(p.x - xc) > 2.2 * hw or abs(p.z - e.z) > 0.5 * d:
+                continue
+            u = abs(p.x - xc) / hw
+            wx = 1.0 - sm(min(1.0, max(0.0, (u - LID_REACH[0]) / (LID_REACH[1] - LID_REACH[0]))))   # the rolls end before the corners
+            wide = g((p.x - xc) / (0.34 * d))
+            z_lo, z_up = edges(p.x)
+            dy = dz = 0.0
+            dy -= LID_OUT * d * wx * g((p.z - (z_up + 0.045 * d)) / (0.050 * d))            # the upper lid's roll
+            wl = wx * g((p.z - (z_up + 0.030 * d)) / (0.075 * d))
+            dz -= LID_DROP * d * wl; dy -= 0.35 * LID_DROP * d * wl                          # its edge a little down over the ball
+            dy += LID_CREASE * d * wide * g((p.z - (z_up + 0.160 * d)) / (0.050 * d))        # the crease over it, under the brow
+            dy -= LID_LOW * LID_OUT * d * wx * g((p.z - (z_lo - 0.035 * d)) / (0.040 * d))   # the lower lid's rim
+            dy += 0.7 * LID_CREASE * d * wide * g((p.z - (z_lo - 0.120 * d)) / (0.045 * d))  # the crease under it
+            p.y += dy; p.z += dz
+        print("K2 eye %s: opening %.3f of the eyes' distance wide, %.3f high (before the lids' shaping)" % (nm, (x1 - x0) / d, h_open / d))
+    # Follow-up 12: the nose's base to the sheet's (NOSE_BASE_SHEET of H; on the mesh it lay 0.012 H lower). The face
+    # between the eyes' line and the chin is moved in height only: the lower lids and the chin stay, the nose's base
+    # goes to the sheet's, what lies between follows evenly; toward the ears it fades out. (A first try raised the
+    # nose's tip alone, NOSE_LONG -0.22, which shortens the nose; this moves the lower face as one and keeps its length.)
+    # NOSE_LIFT_GAIN: the base as the moustache's step measures it on the mesh rose by 0.0104 H for 0.0132 H moved (the band starts under the lower lids).
+    z_eye, z_chin, z_b0 = ze - 0.35 * d, F_CHIN * H, z_base   # from under the lower lids and their bags, so the lids stay
+    lift = (NOSE_BASE_SHEET * H - z_b0) * NOSE_LIFT_GAIN
+    y_f = min(v.co.y for v in front); y_ear = lmk["head"].y
+    for v in front:
+        p = v.co
+        if not (z_chin < p.z < z_eye):
+            continue
+        t = (z_eye - p.z) / (z_eye - z_b0) if p.z > z_b0 else (p.z - z_chin) / (z_b0 - z_chin)
+        wy = min(1.0, max(0.0, (y_ear - p.y) / (0.45 * (y_ear - y_f))))
+        p.z += lift * t * wy * wy * (3 - 2 * wy)
+    print("K2 nose: base on the mesh %.4f H, the sheet's %.4f H, moved by %.4f H" % (z_b0 / H, NOSE_BASE_SHEET, lift / H))
     for k in ("eye_l", "eye_r"):
         # the eyeball goes back with its socket, a little less than the lids, so it stands full between them
         lmk[k] = lmk[k] + Vector((0.0, EYE_IN * d * 0.93 - EYE_FULL * d, 0.0))
@@ -1088,6 +1169,11 @@ def make_eyes(bm, lmk, info):
 
 # ----------------------------------------------------------------------------------------------
 def build():
+    # working looks only: K2_SET="NAME=value,..." sets constants of this file for one run, K2_BLEND names the file
+    # written; a still of a report is made without either.
+    for kv in os.environ.get("K2_SET", "").split(","):
+        if "=" in kv:
+            globals()[kv.split("=")[0].strip()] = float(kv.split("=")[1])
     clear_scene()
     area = load_gallery_layout()
     solid = find_solid(area, "Gold king, right 2: King 2")
@@ -1142,12 +1228,24 @@ def build():
     ob["k2_H"] = H
     # for the bake's fine lines of the face (follow-up 9): the eyes and the cap's edge, in the king's own space
     ob["k2_eye_l"] = list(lmk["eye_l"]); ob["k2_eye_r"] = list(lmk["eye_r"]); ob["k2_cap_edge_z"] = F_CAP_EDGE * H
+    # follow-up 12: the fingers' joints for the bake's fold marks: place, the fold's plane (the bisector of the two
+    # parts that meet there) and the finger's reach, in the king's own space
+    folds = []
+    for k in lmk:
+        if not k.startswith("kn") or k.startswith("kn1"):
+            continue
+        i, rest = int(k[2]), k[4:]
+        a = lmk[k] - lmk[f"kn{i - 1}_{rest}"]
+        b = (lmk[f"kn{i + 1}_{rest}"] if i < 3 else lmk[f"kt_{rest}"]) - lmk[k]
+        ax = (a.normalized() + b.normalized()).normalized()
+        folds += [*lmk[k], *ax, (0.040 if "thumb" in k else 0.034)]
+    ob["k2_folds"] = [float(q) for q in folds]
     ob["k2_eye_rad"] = float(info["eye_rad"])   # for the bake's iris line (follow-up 11)
     ob["k2_base_three"] = [cx, y_sole, cz]
     os.makedirs(WORK, exist_ok=True)
     json.dump(table, open(os.path.join(WORK, "built_table.json"), "w"), indent=1)
     write_table_md(table)
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(WORK, "king2_build.blend"))
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(WORK, os.environ.get("K2_BLEND", "king2_build.blend")))
     print("K2 triangles", len(me.polygons))
 
 
