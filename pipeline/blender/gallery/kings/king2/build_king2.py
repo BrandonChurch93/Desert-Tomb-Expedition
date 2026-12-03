@@ -75,10 +75,10 @@ SICKLE_C, SICKLE_R = (-0.103, 0.787), 0.082   # the blade's outer arc: centre an
 # of H, the turn at the bottom as one compact curl seen end-on (x 0.094 to 0.135), and the sweep rising out of that
 # curl before the outer leg: so the horn comes toward the viewer as it turns at the bottom (HORN_FWD, fractions of H).
 HORN_PTS = [(0.045, 0.968), (0.066, 0.980), (0.090, 0.9865), (0.109, 0.977), (0.1185, 0.962), (0.119, 0.946),
-            (0.115, 0.932), (0.108, 0.9265), (0.106, 0.936), (0.115, 0.944), (0.129, 0.954), (0.145, 0.9635),
-            (0.158, 0.9615), (0.165, 0.951), (0.167, 0.939)]
-HORN_RAD = [0.0205, 0.0205, 0.0205, 0.0175, 0.0145, 0.0135, 0.0140, 0.0150, 0.0135, 0.0115, 0.0095, 0.0083,
-            0.0079, 0.0056, 0.0022]
+            (0.115, 0.932), (0.108, 0.9255), (0.106, 0.936), (0.115, 0.944), (0.129, 0.954), (0.145, 0.9635),
+            (0.158, 0.9615), (0.1655, 0.951), (0.1685, 0.9365)]
+HORN_RAD = [0.0205, 0.0205, 0.0205, 0.0175, 0.0145, 0.0135, 0.0138, 0.0138, 0.0120, 0.0104, 0.0080, 0.0074,
+            0.0072, 0.0052, 0.0022]
 HORN_FWD = [0.0, 0.0, 0.0, 0.002, 0.006, 0.012, 0.018, 0.028, 0.040, 0.050, 0.054, 0.054, 0.052, 0.050, 0.048]
 # Scales round the robe: measure_sheet_3.py counts 8 across the front on the sheet (7 to 10 by row); 18 round puts 9 on
 # the front half, the two at the sides edge-on. (22 round, 11 on the front half, until follow-up 5.)
@@ -443,10 +443,10 @@ def make_headdress(bm, H, body_bvh, lmk):
     ctrl = [ctrl[0] * 2 - ctrl[1]] + ctrl + [ctrl[-1] * 2 - ctrl[-2]]
     line, line_r, line_f = [], [], []
     for i in range(1, len(ctrl) - 2):
-        for j in range(6):
-            line.append(cr(ctrl[i - 1], ctrl[i], ctrl[i + 1], ctrl[i + 2], j / 6))
-            line_r.append(HORN_RAD[i - 1] + (HORN_RAD[i] - HORN_RAD[i - 1]) * j / 6)
-            line_f.append(HORN_FWD[i - 1] + (HORN_FWD[i] - HORN_FWD[i - 1]) * j / 6)
+        for j in range(9):     # nine rings a span: the ridges across the horn are fine and many, as on the sheet
+            line.append(cr(ctrl[i - 1], ctrl[i], ctrl[i + 1], ctrl[i + 2], j / 9))
+            line_r.append(HORN_RAD[i - 1] + (HORN_RAD[i] - HORN_RAD[i - 1]) * j / 9)
+            line_f.append(HORN_FWD[i - 1] + (HORN_FWD[i] - HORN_FWD[i - 1]) * j / 9)
     line.append(ctrl[-2]); line_r.append(HORN_RAD[-1]); line_f.append(HORN_FWD[-1])
     for sg in (1.0, -1.0):
         pts, rad = [], []
@@ -456,8 +456,8 @@ def make_headdress(bm, H, body_bvh, lmk):
             y = head_c.y + 0.012 * H - line_f[i] * H     # the sweep passes before the first turn's outer leg, as on the sheet
             pts.append(Vector((sg * q.x * H, y, q.z * H)))
             rr = line_r[i] * H     # half the sheet's thickness at this point of the horn
-            rad.append(rr * (1.08 if i % 2 == 0 else 0.92))   # the horn's ribs
-        tube(bm, pts, rad, segs=10, cap=True)
+            rad.append(rr * (1.06 if i % 2 == 0 else 0.94))   # the horn's ribs
+        tube(bm, pts, rad, segs=8, cap=True)
     return {"cap_centre": head_c, "cap_rx_base": rx_s, "cap_rx_top": rx_t, "cap_depth": depth}
 
 
@@ -730,7 +730,7 @@ def make_cape(bm, H, body_bvh, arm_pts):
         t1 = (r + 1.0) / n_rows + (0.012 if r == n_rows - 1 else 0.0)
         z, rx = outline(0.5 * (r + 0.5) / n_rows + 0.5 * t1)
         per = 2 * math.pi * math.sqrt((rx * rx + 0.30 * 0.30) / 2) if rx > 0.3 else 2 * math.pi * rx * 1.1
-        n = max(12, int(round(per / (0.031 * H))))
+        n = max(12, int(round(per / (0.019 * H))))   # the sheet's pitch across the cape: 0.0135 to 0.02 of H (measure_sheet_4.py); 0.031 until follow-up 6
         rows.append((t0, t1, n, 0.5 * (r % 2)))
     made = lay_scales(bm, surf_n, rows, lambda r, c, n, p, nr: inlay_colour(r, c, n, p, nr, seed=1, H=H), lift=0.018)
     return {"cape_rows": n_rows, "cape_scales": made}

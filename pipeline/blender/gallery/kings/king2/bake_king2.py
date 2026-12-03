@@ -116,13 +116,38 @@ def build_material(mat):
     vor = g.node("ShaderNodeTexVoronoi", feature="F1")
     nt.links.new(P, vor.inputs["Vector"]); vor.inputs["Scale"].default_value = 64.0
     dimple = g.ramp(vor.outputs["Distance"], 0.0, 0.55)
-    gold_rough = g.lerp(g.noise(P, 21.0), 0.25, 0.37)       # burnished, with fine wear only
+    gold_rough = g.lerp(g.noise(P, 21.0), 0.21, 0.31)       # burnished, with fine wear only
+    # Follow-up 6 (f), in the normal and roughness maps only: fine hammer marks (shallow dishes about 2 cm across),
+    # a few small dents, fine scratches in two directions.
+    vh = g.node("ShaderNodeTexVoronoi", feature="SMOOTH_F1")
+    nt.links.new(P, vh.inputs["Vector"]); vh.inputs["Scale"].default_value = 46.0
+    ham = g.ramp(vh.outputs["Distance"], 0.0, 0.5)
+    vd = g.node("ShaderNodeTexVoronoi", feature="F1")
+    nt.links.new(P, vd.inputs["Vector"]); vd.inputs["Scale"].default_value = 6.0
+    dent = g.math("MULTIPLY", g.math("SUBTRACT", 1.0, g.ramp(vd.outputs["Distance"], 0.02, 0.085)), g.ramp(g.noise(P, 2.3), 0.50, 0.58))
+    def scratches(rot, seed):
+        mp = g.node("ShaderNodeMapping")
+        nt.links.new(P, mp.inputs["Vector"])
+        mp.inputs["Rotation"].default_value = (0.3 * seed, rot, 0.2)
+        mp.inputs["Location"].default_value = (seed * 3.1, seed * 1.7, 0.0)
+        mp.inputs["Scale"].default_value = (2.2, 70.0, 70.0)
+        nz = g.node("ShaderNodeTexNoise")
+        nt.links.new(mp.outputs["Vector"], nz.inputs["Vector"]); nz.inputs["Scale"].default_value = 1.0
+        nz.inputs["Detail"].default_value = 1.0; nz.inputs["Roughness"].default_value = 0.4
+        return g.ramp(nz.outputs["Fac"], 0.685, 0.715)
+    scr = g.math("MAXIMUM", scratches(0.55, 1.0), scratches(-0.9, 2.0))
+    gold_rough = g.math("ADD", gold_rough, g.math("ADD", g.math("MULTIPLY", scr, 0.14), g.math("ADD", g.math("MULTIPLY", dent, 0.06), g.math("MULTIPLY", ham, 0.03))))
+    def gold_normal():
+        n1 = g.bump(g.noise(P, 90.0, 2.0), 0.05, 0.0006)
+        n2 = g.bump(ham, 0.22, 0.0007, normal=n1)
+        n3 = g.bump(g.math("MULTIPLY", dent, -1.0), 0.6, 0.0022, normal=n2)
+        return g.bump(g.math("MULTIPLY", scr, -1.0), 0.5, 0.0005, normal=n3)
     gold_h = g.math("ADD", g.math("MULTIPLY", dimple, 0.75), g.math("MULTIPLY", g.noise(P, 9.0), 0.25))
 
     gold_mask = 1.0
     if name == "k2_gold":
         col, rough, metal = gold_col, gold_rough, GOLD_METAL
-        nrm = g.bump(g.noise(P, 90.0, 2.0), 0.05, 0.0006)   # no lumps: the sheet's gold is smooth
+        nrm = gold_normal()   # no lumps: fine hammer marks, a few small dents, scratches
     elif name == "k2_eye":
         # the eyeballs: gold of a deeper tone and less polish, so the eyes read as open between the lids
         col = g.mix(0.72, gold_col, GRIME)

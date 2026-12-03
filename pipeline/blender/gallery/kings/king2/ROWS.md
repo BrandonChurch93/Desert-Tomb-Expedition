@@ -43,12 +43,14 @@ B=.tools/blender-4.5.17-linux-x64/blender
 python3 pipeline/blender/gallery/kings/king2/measure_sheet.py            # sheet_table.json, sheet_table.md
 python3 pipeline/blender/gallery/kings/king2/measure_sheet_2.py          # sheet_table_2.json (cap edge, horns, feet, rows of scales)
 python3 pipeline/blender/gallery/kings/king2/measure_sheet_3.py          # sheet_table_3.json (scales across the robe's front)
+python3 pipeline/blender/gallery/kings/king2/measure_sheet_4.py          # sheet_table_4.json (the horn at five stations, the blues, the cape's scales)
 $B --background --python pipeline/blender/gallery/kings/king2/build_king2.py   # out/work/k2/king2_build.blend, built_table.md
 $B --background --python pipeline/blender/gallery/kings/king2/bake_king2.py    # the .glb, the three maps, manifest.json
 $B --background --python pipeline/blender/gallery/kings/king2/bake_king2_light.py   # the two fire layers; always after bake_king2.py, which writes the manifest anew
 
 # checks by code (no picture opened)
 $B --background out/work/k2/king2_build.blend --python pipeline/blender/gallery/kings/king2/count_scales.py   # mesh_scales.json
+$B --background out/work/k2/king2_build.blend --python pipeline/blender/gallery/kings/king2/measure_horn_mesh.py   # mesh_horn.json (the horn as the sheet's is read, the cape's scales)
 $B --background out/work/k2/king2_baked.blend --python pipeline/blender/gallery/kings/king2/check_cheek.py    # cheek_check.json
 
 # stills (out/work/, never committed)
@@ -79,11 +81,15 @@ King 2's own, and different from the bay: two layers in place of one (right 2 at
 
 ## The gold
 
-Set to King 1's values as the lead's audit measured them (sRGB luminance 0.80, metalness 0.88, roughness 0.34); what the maps hold is in `manifest.json` (`goldIsMetalCheck`).
+Set to King 1's values as the lead's audit measured them (sRGB luminance 0.80, metalness 0.88 or above, roughness 0.34): the patina of the folds and the dust lie in albedo and roughness and leave the gold metal; hammer marks, dents and scratches lie in the normal and roughness maps only; what the maps hold is in `manifest.json` (`goldIsMetalCheck`).
 
 ## What was found by code, and what is not there
 
-- Scales across the robe's front: the sheet has 8 (7 to 10 by row; `measure_sheet_3.py`, `sheet_table_3.json`); the mesh has 8 to 9 of 18 round (`count_scales.py`, `mesh_scales.json`). The cape's count is not measured.
+- Scales across the robe's front: the sheet has 8 (7 to 10 by row; `measure_sheet_3.py`, `sheet_table_3.json`); the mesh has 8 to 9 of 18 round (`count_scales.py`, `mesh_scales.json`).
+- Scales across the cape: on the sheet a pitch across of about 0.0135 of H where no beard or arm covers it, about 18 across its 0.244 of H (`measure_sheet_4.py`; rough: thin rims are partly missed, so the true pitch is nearer 0.017); the mesh has 6 rows of 30 to 45 round, 21 to 23 on the front half, pitch 0.017 to 0.019 (`measure_horn_mesh.py`). Until follow-up 6 the mesh had 149 scales at a pitch of 0.031.
+- The horn: its thickness at five stations is read the same way on the sheet's mask and on a mask of the mesh made by code (`horn_stations.py`); the numbers stand in `sheet_table_4.json` and `mesh_horn.json`.
+- The blue: median sRGB on the sheet, beard (76, 77, 115), blue scales (43, 42, 74); in the albedo map, beard (73, 74, 122), blue scales (49, 47, 96) (`measure_sheet_4.py`).
+- The moustache is the beard's blue stone, a tone lighter, as the sheet shows it; it is not gold.
 - The cheek's patches in the close view, found by `check_cheek.py` on the first layers (1024): the head had 60 texels a metre on `UVLightmap` (a face of the mesh 0.12 texel; `UVMap` 267 a metre), and the baked value stepped 32 % (median) across the island seams of the head against 2 % across edges inside an island. The denoiser and the samples were not the cause (the patches stayed at 192 samples without it). Changed for it: head islands 2.2 times larger and hidden shells smaller on `UVLightmap`, layers at 2048, 8 texels between islands, 4 of bake margin. What `cheek_check.json` holds now is the measure after the change.
 - Blue stone (beard, blue scales) reads brown in the world: the torch colour holds 15 % blue, and the light's share of 0.3 dims the stones with the gold. The albedo is the sheet's; the hall's light is the lead's to decide.
 - The fire layers are a first bake: the blockers are the layout's plain boxes (floor, walls, plinth, ceiling, pillars 1 to 4), not the hall's architecture. The last bake follows when the hall stands.

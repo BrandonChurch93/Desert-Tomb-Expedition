@@ -63,6 +63,17 @@ for f in bm.faces:
     xs = [v.co.x for g in comp for v in g.verts]
     scales.append((round((c.z - z0) / H, 4), n.y, (max(xs) - min(xs)) / H, c.x / H))
 out["cape_scales"] = len(scales)
+scales.sort()
+rows, cur = [], [scales[0]]
+for sc in scales[1:]:
+    if sc[0] - cur[-1][0] > 0.003:      # a row is a ring of scales at one height
+        rows.append(cur); cur = [sc]
+    else:
+        cur.append(sc)
+rows.append(cur)
+out["cape_rows"] = [{"height": round(float(np.mean([q[0] for q in r])), 4), "round": len(r), "front_half": sum(1 for q in r if q[1] < 0.0),
+                     "pitch_across_front_fraction_of_H": round(float(np.median(np.diff(sorted(q[3] for q in r if q[1] < -0.5)))), 4) if sum(1 for q in r if q[1] < -0.5) > 2 else None}
+                    for r in reversed(rows)]
 out["cape_scales_front"] = sum(1 for s in scales if s[1] < -0.15)
 fw = [s[2] for s in scales if s[1] < -0.5]
 out["cape_scale_width_front_fraction_of_H_median"] = round(float(np.median(fw)), 4) if fw else None

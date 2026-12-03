@@ -1,17 +1,55 @@
 {
   "horn_right": {
-    "1 over the top (x 0.093)": 0.0421,
-    "2 lower limb (x 0.099)": 0.0335,
-    "3 sweep, leaving (x 0.142)": 0.018,
+    "1 over the top (x 0.093)": 0.043,
+    "2 lower limb (x 0.099)": 0.0309,
+    "3 sweep, leaving (x 0.142)": 0.0163,
     "4 sweep, before the hook (x 0.155)": 0.0163,
-    "5 hook (height 0.945)": 0.0069,
+    "5 hook (height 0.945)": 0.0077,
     "top": 1.0077,
-    "bottom": 0.9115,
-    "reach": 0.1701,
-    "tip_lowest": 0.939,
+    "bottom": 0.9124,
+    "reach": 0.171,
+    "tip_lowest": 0.9364,
     "sweep_top_at_x_0.150": 0.9716
   },
-  "cape_scales": 149,
-  "cape_scales_front": 61,
-  "cape_scale_width_front_fraction_of_H_median": 0.0376
+  "cape_scales": 241,
+  "cape_rows": [
+    {
+      "height": 0.7854,
+      "round": 30,
+      "front_half": 15,
+      "pitch_across_front_fraction_of_H": null
+    },
+    {
+      "height": 0.776,
+      "round": 37,
+      "front_half": 18,
+      "pitch_across_front_fraction_of_H": null
+    },
+    {
+      "height": 0.7522,
+      "round": 41,
+      "front_half": 21,
+      "pitch_across_front_fraction_of_H": 0.0186
+    },
+    {
+      "height": 0.7185,
+      "round": 43,
+      "front_half": 22,
+      "pitch_across_front_fraction_of_H": 0.017
+    },
+    {
+      "height": 0.6812,
+      "round": 45,
+      "front_half": 23,
+      "pitch_across_front_fraction_of_H": 0.0175
+    },
+    {
+      "height": 0.6427,
+      "round": 45,
+      "front_half": 22,
+      "pitch_across_front_fraction_of_H": 0.0179
+    }
+  ],
+  "cape_scales_front": 99,
+  "cape_scale_width_front_fraction_of_H_median": 0.0246
 }
