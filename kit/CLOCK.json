@@ -10,8 +10,8 @@
     "buildTeamDone": false,
     "check": "not reached"
   },
-  "lastTickAt": "2026-12-03T01:36:56.038Z",
-  "lastStatusAt": "2026-12-03T01:36:56.038Z",
+  "lastTickAt": "2026-12-03T01:42:45.361Z",
+  "lastStatusAt": "2026-12-03T01:42:45.361Z",
   "log": [
     {
       "at": "2026-12-03T00:50:04.081Z",
@@ -27,7 +27,7 @@
   "waitingForBrandon": false,
   "build": {
     "hoursByPhase": {
-      "0": 0.6336619444444445
+      "0": 0.7306961111111111
     }
   }
 }

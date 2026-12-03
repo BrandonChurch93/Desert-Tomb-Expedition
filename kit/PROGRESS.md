@@ -79,7 +79,7 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 
 ## Latest pictures
 
-- Dec 2, 2026, 6:36 PM MT, the third status. Still no picture of the world: the scaffold's helper has the heavy test scene drawing on its machine, and its still comes with its report. The same two files go out, each as a copy made new under `out/work/attach/`:
+- Dec 2, 2026, 6:42 PM MT, the third status. Still no picture of the world: the scaffold's helper has the heavy test scene drawing on its machine, and its still comes with its report. The same two files go out, each as a copy made new under `out/work/attach/`:
   - `Desert Tomb Expedition - Look Pick - 2720x1530.png`: Brandon's own look pick, a copy of the approved file.
   - `Desert Tomb Expedition - Delivery Test 01 - Look Pick Push-In - 1920x1080.mp4`: the 6-second push-in made from that picture.
 - Dec 2, 2026, 6:18 PM MT, the second status. No picture of the world exists yet: the first will be the still of the heavy test scene. So the two files of the opening status go out again, each as a copy made new under `out/work/attach/` (addendum 002, Part D):
@@ -94,14 +94,14 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 Last tick of `npm run clock`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 2, 2026, 6:36 PM MT
+Quality clock of Desert Tomb Expedition, Dec 2, 2026, 6:42 PM MT
 - Quality hours: 0.00 used of 36, 36.00 left. The clock is not started: it starts when the first unit has no stand-in left in it.
 - Half is held back for the finished film: until the build team has finished, 18.00 hours may be used, and 18.00 of those are left.
 - Project's score: none yet. No unit has been judged. The aim is 9, the minimum 7.
 - Lowest unit: none yet.
-- Build time, measured only, with no cap: Phase 0: 0.63 h.
+- Build time, measured only, with no cap: Phase 0: 0.73 h.
 - Last status: 0 minutes ago. The next is due within 30 minutes, and not sooner than 10.
-- This tick added 0.0 minutes to the quality clock and 9.9 minutes to the build time.
+- This tick added 0.0 minutes to the quality clock and 5.8 minutes to the build time.
 ```
 
 ## Phases
@@ -331,6 +331,7 @@ none
 - The lead's disk. MEASURED Dec 2, 2026, 5:35 PM MT: the lead's machine has a 20 GB disk with 7.7 GB free, 2 processors and 7 GB of memory; at 5:55 PM MT, with Blender on it, 6.6 GB free. `work.freeDiskGb` is 10. A helper's fresh machine has 18 GB free and 4 processors (MEASURED by the first helper), so heavy work and renders go to helpers' machines; the decision is logged once step 7 of Phase 0 has its numbers. The folders this workspace kept from planning are not deleted to make room (the manager's mail of 5:34 PM MT).
 - The picture generator's row of `ASSETS.md` holds UNKNOWN ("Tool record"). If it still does when a review stop is first delivered, the block of that stop names it in one line, with no question.
 - Not measured yet in Phase 0: the largest file a delivered status carries; whether a detached job outlives the end of a turn; what a wake-up does where no turn runs; WebGL2 on the lead's own machine; whether a browser of the build can open the private working address, and the headset permission there. Steps 9, 10 and 13 wait for the scaffold's report and its merge.
+- This chat's memory. MEASURED from this file's Session log: it has been cut six times since 5:30 PM MT, three of them between 6:25 and 6:36 PM MT. What is read again after each cut is about 232 KB (this file 118 KB, the addenda 56 KB, the shared rules 39 KB, the lead's notes 23 KB), and that reading fills most of what the lead can hold, so the next cut follows a few steps later. Nothing is lost, because the files hold the work, but little work fits between two readings. The manager was told in one line at 6:42 PM MT (addendum 002, Part A, rule 8).
 
 ## Review items not done
 
@@ -338,21 +339,22 @@ none
 
 ## For Brandon to decide
 
-Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows for the build; `kit/06-ASSETS.md`, Terms of the tools). None holds work. Each went to the manager in one line on Dec 2, 2026, 6:36 PM MT.
+Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows for the build; `kit/06-ASSETS.md`, Terms of the tools). None holds work. Each went to the manager in one line on Dec 2, 2026, 6:38 PM MT.
 
 - Vercel, by plan. Its terms say: "You shall only use the Services under a Hobby plan for your personal or non-commercial use." Whether the public world and the page with the film are that, or go on a paid plan, is his. Which plan his account is on is not written here.
 - Vercel and training. Its terms say that on a Hobby plan or a trial of Pro it "may use Your Content to train" its models, and may share it with others for that, unless that is turned off in the team's settings. Whether it is turned off is his to set.
-- The licence of this repo. The repo is public and has no licence file, and no kit file names one. Two terms bear on the choice. Blender's page says that scripts that use its Python API, "if published", are to be "shared under a GPL compliant license"; whether it means every such script or only add-ons is UNK6:36 PM MTN. ElevenLabs forbids passing its output on "on terms more permissive than those that apply to you", so a licence would have to leave the generated sound out in so many words. Whether the repo gets a licence, and which, is his.
+- The licence of this repo. The repo is public and has no licence file, and no kit file names one. Two terms bear on the choice. Blender's page says that scripts that use its Python API, "if published", are to be "shared under a GPL compliant license"; whether it means every such script or only add-ons is UNKNOWN. ElevenLabs forbids passing its output on "on terms more permissive than those that apply to you", so a licence would have to leave the generated sound out in so many words. Whether the repo gets a licence, and which, is his.
 
 ## Running jobs
 
-none
+- A detached test job on the lead's machine, started Dec 2, 2026, 6:42 PM MT: it writes one line every 10 seconds for 15 minutes to `detached-test.log` in the lead's notes folder, outside the repo. It measures whether a detached job outlives the end of a turn: the next task reads the log and writes the result under "Workspace record".
+- The scaffold's branch for the lead's check, started as a detached job at the same time: a second working folder of this clone, beside the clone and outside it, at `origin/agent/scaffold` (`3be78c3`), and `npm ci` in it; its log is `scaffold-check.log` in the lead's notes folder. Nothing of it is merged. The next task reads the log before it starts anything of the kind again.
 
 ## Running agents
 
 - `/root/engine_scaffolder`, a helper on its own fresh machine, branch `agent/scaffold`. Started Dec 2, 2026, 6:02 PM MT; its limit is `work.agentWaitMinutes` minutes, so 8:02 PM MT at the latest. It builds the scaffold of steps 6, 8, 13 and 14 of Phase 0 ("Decisions made by the Builder") and reports at four milestones. The first came at 6:08 PM MT ("Tool record"). The second came at 6:29 PM MT, with the branch at `3f44c93`, MEASURED on its machine: the validator, the seeded random, the fixed clock, the state, the takes, the frame interface and the heavy test scene stand; `npm test` passes there, 57 tests in 5 files; `npm run build` and `npm run still` work. Still to come: `budget`, `look`, the measures at 2720x1530 and at 4K, the result of `determinism`, and its report with the test-scene still, the two small stills and their hashes.
 - `/root/bake_timer`, a helper on its own fresh machine, branch `agent/bake-test`. Started Dec 2, 2026, 6:04 PM MT; limit 8:04 PM MT. It times the bake of one fire's light, and of all sixteen if time allows, on a test hall of the gallery's size at three lightmap sizes, and writes the first estimate for the whole world against `budgets.site` (step 14). Its first milestone came at 6:18 PM MT ("Render budget").
-- `/root/gate_toolsmith`, a helper on its own fresh machine, branch `agent/lead-tools`. Started Dec 2, 2026, 6:30 PM MT; limit 8:30 PM MT. It writes `tools/lib/checks.mjs`, `tools/gate.mjs`, `tools/status.mjs`, `tests/quality-clock.test.mjs`, `kit/FAULTS.md`, `kit/REQUESTS.md` and `parts/PARTS.json`, and reports at four milestones ("Decisions made by the Builder"). Its first came at 6:40 PM MT, with the branch at `94c54bb`: `node tools/gate.mjs --start` runs the start check and the check of the approved pictures, and with `--restore` puts a changed picture back from the repo's own history. MEASURED on its machine: 14 lines pass and none fails. Not yet read or run by the lead.
+- `/root/gate_toolsmith`, a helper on its own fresh machine, branch `agent/lead-tools`. Started Dec 2, 2026, 6:30 PM MT; limit 8:30 PM MT. It writes `tools/lib/checks.mjs`, `tools/gate.mjs`, `tools/status.mjs`, `tests/quality-clock.test.mjs`, `kit/FAULTS.md`, `kit/REQUESTS.md` and `parts/PARTS.json`, and reports at four milestones ("Decisions made by the Builder"). Its first reached the lead at 6:37 PM MT (the message itself gives 6:40 PM MT), with the branch at `94c54bb`: `node tools/gate.mjs --start` runs the start check and the check of the approved pictures, and with `--restore` puts a changed picture back from the repo's own history. MEASURED on its machine: 14 lines pass and none fails. Not yet read or run by the lead.
 - Ended: `/root/tool_terms_reader`, 6:07 to 6:25 PM MT. Its branch `agent/terms`, at `df72646`, is merged into `main` (`d6e6acf`).
 - Ended: `/root/phase0_machine_tester`, 5:54 to 6:05 PM MT. Its ten tests are under "Workspace record". It left the branch `agent/phase0-helper-test` in both repos; each holds test text only.
 
@@ -383,6 +385,7 @@ none
 - Dec 2, 2026, 5:55 and 5:57 PM MT: a helper's two test pushes to its own branch `agent/phase0-helper-test` of this repo (`cfdc0e1`, `62b0d74`), and one to a branch of the same name in the private sound repo (`29ce17d`). Each went through at the first try.
 - Dec 2, 2026, 6:18 PM MT: commit `b03a888`, to `main`. It went through at the first try (`47239ee..b03a888`).
 - Dec 2, 2026, 6:28 PM MT: a fetch and a merge brought the manager's commit `1f8165c`, which holds one file under `planning/`: a fast-forward. Nothing of the build's was unpushed.
+- Dec 2, 2026, 6:38 PM MT: commit `039c967`, to `main`, with the merge `d6e6acf` under it. It went through at the first try (`1f8165c..039c967`).
 
 ## Session log
 
@@ -395,7 +398,8 @@ none
   - 6:08 to 6:18 PM MT: the scaffold's first milestone came in (WebGL2 proven in the helper's own browser, the packages pinned); `tools/world.mjs` written and run: green; the account's figures mailed to the manager (6:12 PM MT); the wake-up's first run reached the running turn at 6:11 PM MT and the manager's mail on addendum 002 at 6:13 PM MT; after a compaction this file, the addenda and the shared rules read again from disk; addendum 002 pulled as the mail says and read whole. Rule 6 of its Part D, in one line: no file under `references/` shows as changed, the check of the approved pictures passes (23 of 23), nothing was put back. Its rule on attaching copies sent to the three helpers.
   - 6:18 to 6:25 PM MT: commit `b03a888` pushed; three lines mailed to the manager at 6:20 PM MT (addendum 002 applied; the wake-up measured in a running turn; the picture generator's terms as the helper then stated them); the second status delivered at about 6:22 PM MT with two fresh copies attached; the terms' helper sent its last report at 6:25 PM MT.
   - 6:25 to 6:31 PM MT: after a compaction this file, the addenda, the shared rules and the lead's notes read again from disk, whole; the check of the approved pictures run again (23 of 23 as on record, nothing changed under `references/`) and both world files compared with the config (the same); the clock ticked at 6:27 PM MT; the manager's commit `1f8165c` fetched and merged; a fourth helper started for the lead's tools at 6:30 PM MT.
-  - 6:31 PM MT to 6:36 PM MT: after another compaction the same files read again from disk, whole (6:32 to 6:33 PM MT); the scaffold's second milestone came in (6:29 PM MT); `ASSETS.md` checked against its pages and merged (`d6e6acf`); the restrictions written under "For Brandon to decide"; five lines mailed to the manager; the third status.
+  - 6:31 PM MT to 6:36 PM MT: after another compaction the same files read again from disk, whole (6:32 to 6:33 PM MT); the scaffold's second milestone came in (6:29 PM MT); `ASSETS.md` checked against its pages and merged (`d6e6acf`); the restrictions written under "For Brandon to decide".
+  - 6:36 PM MT to 6:42 PM MT: commit `039c967` pushed and five lines mailed to the manager, both at 6:38 PM MT. A slip, logged as it happened: the memory was cut again at about 6:36 PM MT, and the lead wrote this file, committed, pushed and mailed before it had read again what addendum 002, Part A, rule 8 names. The reading was made after, at 6:39 to 6:41 PM MT, whole: this file, the three files of the addenda, the six shared files and the lead's notes. It found one fault in what had been written without it: one word under "For Brandon to decide" was damaged by the script that wrote the time into the text. It is mended in the next commit; nothing else was found to differ from the rules. The check of the approved pictures was run again (23 of 23). The first milestone of the tools' helper reached the lead at 6:37 PM MT. The manager was told of the cuts in one line. Two detached jobs started ("Running jobs"). The third status delivered.
 
 ## From planning (Dec 1, 2026)
 
