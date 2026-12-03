@@ -79,7 +79,7 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 
 ## Latest pictures
 
-- Dec 2, 2026, 5:58 PM MT, the opening status (step 5 of Phase 0). Neither file is a picture of the world: nothing of the world is built yet.
+- Dec 2, 2026, 5:56 PM MT, the opening status (step 5 of Phase 0). Neither file is a picture of the world: nothing of the world is built yet.
   - `Desert Tomb Expedition - Look Pick - 2720x1530.png`: Brandon's own look pick, the picture `LOOK` of `keys`, the approved file with not a byte changed (MEASURED: its sha256 is the one in the config), 7,212,015 bytes.
   - `Desert Tomb Expedition - Delivery Test 01 - Look Pick Push-In - 1920x1080.mp4`: a 6-second push-in made from that picture with `ffmpeg`, 180 frames at 30 a second, 5,094,459 bytes. It proves that a delivered message carries an attached picture and an attached video.
 
@@ -88,14 +88,14 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 Last tick of `npm run clock`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 2, 2026, 5:53 PM MT
+Quality clock of Desert Tomb Expedition, Dec 2, 2026, 5:56 PM MT
 - Quality hours: 0.00 used of 36, 36.00 left. The clock is not started: it starts when the first unit has no stand-in left in it.
 - Half is held back for the finished film: until the build team has finished, 18.00 hours may be used, and 18.00 of those are left.
 - Project's score: none yet. No unit has been judged. The aim is 9, the minimum 7.
 - Lowest unit: none yet.
-- Build time, measured only, with no cap: Phase 0: 0.06 h.
-- Statuses: none delivered yet.
-- This tick added 0.0 minutes to the quality clock and 3.8 minutes to the build time.
+- Build time, measured only, with no cap: Phase 0: 0.11 h.
+- Last status: 0 minutes ago. The next is due within 30 minutes, and not sooner than 10.
+- This tick added 0.0 minutes to the quality clock and 2.7 minutes to the build time.
 ```
 
 ## Phases
@@ -155,7 +155,16 @@ none
 
 ## Workspace record
 
-none
+Being filled in Phase 0 (steps 6 and 7). What is measured so far, Dec 2, 2026:
+
+- The lead's machine. MEASURED: 2 processors, 7 GB of memory, a 20 GB disk with 6.6 GB free at 5:55 PM MT (after Blender, 1.2 GB), node v20.20.2, npm 10.8.2, Python 3.14.8, `ffmpeg` and `ffprobe` 8.0.1 on the path, a Chromium of Playwright in `~/.cache/ms-playwright` (chromium-1255 and its headless shell), `gh` and `git`. Blender was not on the path; Blender 4.5.17 LTS now lies under `.tools/` and runs with no window (MEASURED, 5:55 PM MT: it starts, runs a line of Python 3.11.15 and quits in about half a second, and its Cycles engine is there). Its file's sha256, the same on both mirrors: `b7d09d1aa7c346fed1e56390e815dbf1589d47324734fbad9e2007fe75ca0b8d`.
+- A helper's machine (`/root/phase0_machine_tester`, a fresh machine of its own). MEASURED by the helper, 5:53 PM MT: 4 processors, 7.8 GB of memory, a 25 GB disk with 18 GB free, Ubuntu 26.04.1, node v20.20.2, npm 10.8.2, Python 3.14.8, git 2.53.0, `ffmpeg` and `ffprobe` 8.0.1, the same Chromium folders, `gh` 2.103.3, no Blender. A clone of this repo took it 18.3 seconds and fills 1.6 GB, of which `.git` is 688 MB. `node tools/vercel-locks.mjs` passed there. Its sha256 of the look pick is the config's.
+- A detached job. MEASURED: Blender's download and unpacking, started detached at 5:51:44 PM MT, ran to its end at 5:52:44 PM MT across several commands of the same turn. Whether such a job outlives the end of a turn is still UNKNOWN: this one ended before the turn did.
+- Hand-off ways and the largest file each carries, so far:
+  - A helper's message to the lead, with a file attached. MEASURED: a 1,835,275-byte video and a 51,470,454-byte file (49.09 MiB) each arrived with the sha256 the helper gave. A 60,477,641-byte file and a 250,915,309-byte file were refused, and the message with them was not sent; the error's words: "Attachment is larger than 50 MiB". So this way carries 50 MiB a file (STATED by the error; MEASURED from both sides of it).
+  - A push to this repo: `repo.maxFileMb` holds, by the kit. A helper's push: being tested.
+  - A file attached to a delivered message of the lead: MEASURED for a 7,212,015-byte picture and a 5,094,459-byte video (the opening status). The largest it carries: not measured yet.
+- A wake-up that fires in the middle of a turn: nothing seen yet (first run 6:10 PM MT).
 
 ## Tool record
 
@@ -270,7 +279,7 @@ none
 
 ## Open items
 
-- The lead's disk. MEASURED Dec 2, 2026, 5:35 PM MT: the lead's machine has a 20 GB disk with 7.7 GB free, 2 processors and 7 GB of memory. `work.freeDiskGb` is 10. What a helper's machine has is measured in step 7 of Phase 0, and where the renders run is decided from it and logged. The folders this workspace kept from planning are not deleted to make room (the manager's mail of 5:34 PM MT).
+- The lead's disk. MEASURED Dec 2, 2026, 5:35 PM MT: the lead's machine has a 20 GB disk with 7.7 GB free, 2 processors and 7 GB of memory; at 5:55 PM MT, with Blender on it, 6.6 GB free. `work.freeDiskGb` is 10. A helper's fresh machine has 18 GB free and 4 processors (MEASURED by the first helper), so heavy work and renders go to helpers' machines; the decision is logged once step 7 of Phase 0 has its numbers. The folders this workspace kept from planning are not deleted to make room (the manager's mail of 5:34 PM MT).
 
 ## Review items not done
 
@@ -282,7 +291,7 @@ none
 
 ## Running jobs
 
-- Blender's download and unpacking, a detached job on the lead's machine. Started Dec 2, 2026, 5:51 PM MT; expected 10 minutes. Its log: `.tools/dl/get-blender.log`. It also shows whether a detached job outlives the end of a turn, which is UNKNOWN (`kit/shared/PERPLEXITY-FACTS.md`).
+none
 
 ## Running agents
 
@@ -319,7 +328,7 @@ none
   - 5:30 to 5:37 PM MT: `main` fetched; the pictures of `keys` checked against the config (the first stop condition): all match; the start check and the opener check run by code: both passed ("Opener"). The manager's mail of 5:34 PM MT read. A fresh clone made, and the checks run again there.
   - 5:37 to 5:41 PM MT: `studio-workflow` cloned fresh and its six shared files compared with `kit/shared/`; five copied (no change resulted), one left (addendum 001, Part E). Vercel's pages on its two settings read. The wake-up set.
   - 5:41 to 5:46 PM MT: `vercel.json` written and its skip step run by hand; `AGENTS.md`, the addenda and the shared rules read again from disk after a compaction; the start records written; the "Build:" line set to `in progress`; the first push of the build went through at 5:46 PM MT.
-  - 5:46 to 5:58 PM MT: `ffmpeg` and `ffprobe` confirmed on the path; `npm run clock` built and ticked for the first time; the look pick's test video made; Blender's download started as a detached job; the private sound repo created, cloned and pushed to; the first helper started; the opening status delivered.
+  - 5:46 to 5:56 PM MT: `ffmpeg` and `ffprobe` confirmed on the path; `npm run clock` built and ticked for the first time; the look pick's test video made; Blender's download started as a detached job; the private sound repo created, cloned and pushed to; the first helper started; the opening status delivered.
 
 ## From planning (Dec 1, 2026)
 
