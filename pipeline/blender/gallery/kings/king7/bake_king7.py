@@ -34,11 +34,11 @@ ASSET_REL = "public/assets/gallery/kings/king7"
 ASSET = os.path.join(REPO_ROOT, ASSET_REL)
 SHEET = json.load(open(os.path.join(HERE, "sheet_measure.json")))
 RES = int(os.environ.get("K7_RES", "2048"))
-AO_SAMPLES = int(os.environ.get("K7_AO_SAMPLES", "24"))
+AO_SAMPLES = int(os.environ.get("K7_AO_SAMPLES", "16"))
 H = 3.5
 
 # --- the pattern's measures, from the sheet (SHEET_TABLE.md), in metres at H = 3.5 m ---
-CELL_W = 0.0245 * H      # one scale's width
+CELL_W = 0.0265 * H      # one scale's width
 ROW_P = 0.0237 * H       # one row's pitch
 BAND_HALF = 0.5 * 0.037 * H   # the plain gold band down the front
 HEM_Z = SHEET["heights_frac_H"]["hem"] * H
@@ -47,8 +47,8 @@ VEST_Z = 0.585 * H       # above the arms the pattern lies on the chest only
 VEST_HALF = 0.30         # and ends this far from the front mid line
 TOP_Z = 0.752 * H        # under the collar: plain gold
 # colours named from the sheet (sampled there by code, sRGB 0..255): gold, dark red stone, black glass
-GOLD_LIN = (0.90, 0.66, 0.25)      # polished gold: a metal's own colour, rich yellow (kit/04-LOOK)
-RED_SRGB = (150, 44, 26)
+GOLD_LIN = (1.0, 0.64, 0.19)      # polished gold: a metal's own colour, rich yellow (kit/04-LOOK)
+RED_SRGB = (166, 40, 26)
 BLACK_SRGB = (24, 17, 14)
 DUST_LIN = (0.56, 0.48, 0.37)
 
@@ -172,19 +172,19 @@ class Mat:
         tc = N.new("ShaderNodeTexCoord")
         geo = N.new("ShaderNodeNewGeometry")
 
-        # hammered gold: small shallow dents, a little change of polish from dent to dent
+        # burnished gold: very small, very shallow marks and fine wear in the polish
         vor = N.new("ShaderNodeTexVoronoi")
         vor.feature = "SMOOTH_F1"
-        vor.inputs["Scale"].default_value = 34.0
+        vor.inputs["Scale"].default_value = 120.0
         vor.inputs["Smoothness"].default_value = 0.6
         L.new(tc.outputs["Object"], vor.inputs["Vector"])
         noi = N.new("ShaderNodeTexNoise")
         noi.inputs["Scale"].default_value = 7.0
         noi.inputs["Detail"].default_value = 4.0
         L.new(tc.outputs["Object"], noi.inputs["Vector"])
-        gold_col = mixc(math_("MULTIPLY", noi.outputs["Fac"], 0.22), rgb(GOLD_LIN), rgb((0.80, 0.52, 0.16)))
-        gold_rough = math_("ADD", 0.20, math_("MULTIPLY", noi.outputs["Fac"], 0.16))
-        hammer_h = math_("MULTIPLY", vor.outputs["Distance"], 0.0016)
+        gold_col = mixc(math_("MULTIPLY", noi.outputs["Fac"], 0.22), rgb(GOLD_LIN), rgb((0.92, 0.52, 0.13)))
+        gold_rough = math_("ADD", 0.15, math_("MULTIPLY", noi.outputs["Fac"], 0.12))
+        hammer_h = math_("MULTIPLY", vor.outputs["Distance"], 0.00022)
 
         if kind == "gold":
             col, metal, rough, height = gold_col, val(1.0), gold_rough, hammer_h

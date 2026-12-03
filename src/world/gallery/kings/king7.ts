@@ -63,6 +63,42 @@ function loadTexture(loader: THREE.TextureLoader, url: string, colorSpace: THREE
   });
 }
 
+/**
+ * King 7: what the gold has to mirror.
+ *
+ * The first bay's king takes its baked light map into both the diffuse and the mirrored light of its
+ * material (src/world/gallery/bay1/rgbm.ts: radiance += light map * 0.62 + [0.085, 0.048, 0.016]).
+ * No light is baked for this bay yet and the hall sets no environment map, so a metal here had nothing
+ * to mirror and showed only the small highlights of the point lights: dark bronze. Until this bay's
+ * light is baked, this term stands in for it: the first bay's constant warm floor, plus a warm band
+ * that is brightest level with the torches and toward the aisle (-X), darker toward the roof and floor.
+ */
+export const KING7_WARM_INDIRECT = {
+  key: 'king7_warm_indirect_v1',
+  floor: [0.085, 0.048, 0.016] as const, // the first bay's constant term, as it stands in rgbm.ts
+  band: [0.27, 0.15, 0.052] as const, // the warm band's peak (linear)
+  diffuse: [0.055, 0.03, 0.01] as const, // the first bay's constant diffuse term
+};
+
+export function applyKing7WarmIndirect(material: THREE.MeshStandardMaterial): void {
+  const w = KING7_WARM_INDIRECT;
+  const v3 = (c: readonly number[]) => `vec3(${c.map((x) => x.toFixed(4)).join(', ')})`;
+  material.customProgramCacheKey = () => w.key;
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <lights_fragment_maps>',
+      `#include <lights_fragment_maps>
+      {
+        vec3 k7R = inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix);
+        float k7Level = 1.0 - 0.8 * abs(k7R.y);
+        float k7Aisle = 0.3 + 0.7 * smoothstep(-0.3, 0.9, -k7R.x);
+        irradiance += ${v3(w.diffuse)};
+        radiance += ${v3(w.floor)} + ${v3(w.band)} * k7Level * k7Aisle;
+      }`,
+    );
+  };
+}
+
 /** Loads King 7 (model and its three maps) from the site's own public/ folder. */
 export async function loadKing7(options: { baseUrl?: string } = {}): Promise<LoadedKing7> {
   const baseUrl = options.baseUrl ?? KING7_BASE_URL;
@@ -87,6 +123,8 @@ export async function loadKing7(options: { baseUrl?: string } = {}): Promise<Loa
     metalnessMap: ormTex,
     metalness: 1.0,
   });
+
+  applyKing7WarmIndirect(mat); // King 7: what the gold has to mirror until this bay's light is baked
 
   const group = new THREE.Group();
   group.name = 'gallery_king7_blender';

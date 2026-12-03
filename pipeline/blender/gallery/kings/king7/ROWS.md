@@ -50,6 +50,7 @@ K=pipeline/blender/gallery/kings/king7
 
 python3 $K/measure_sheet.py                         # step 1: the sheet's numbers -> sheet_measure.json, SHEET_TABLE.md (python3 with numpy, scipy, Pillow)
 $B -b --python $K/build_king7.py                    # step 2: the large form -> out/work/king7/king7.blend, geom.npz, built_landmarks.json
+python3 $K/measure_scales.py                        # the sheet's scales (width, row pitch) -> sheet_scales.json, SCALES.md
 python3 $K/measure_built.py                         # the table, sheet against built -> BUILT_TABLE.md
 $B -b out/work/king7/king7.blend --python $K/bake_king7.py   # steps 3 and 4: pattern, surfaces, maps, king7.glb, manifest.json
 
@@ -70,5 +71,6 @@ npx vitest run src/world/gallery/kings/king7.test.ts
 
 ## What is not there
 
-- No baked light for this king: `UVLightmap` is in the model, but no lightmap is baked for bay right 1. In the world the king is lit by the hall's own lights.
+- No baked light for this king: `UVLightmap` is in the model, but no lightmap is baked for bay right 1. In the world the king is lit by the hall's own lights, and by a term in its own loader that stands in for baked light (`KING7_WARM_INDIRECT` in `king7.ts`).
+- Why that term is there (found by code, Dec 3, 2026): the first bay's king takes its baked light map into the mirrored light of its material (`src/world/gallery/bay1/rgbm.ts`: `radiance += light map * 0.62 + [0.085, 0.048, 0.016]`); the hall sets no environment map; King 7 had neither, so its metal (metal 0.97, roughness 0.29 in the maps) mirrored nothing and showed only the point lights' small highlights. The term takes the first bay's constant floor and adds a warm band, brightest level with the torches and toward the aisle. It is a stand-in: when this bay's light is baked, the loader should take the light map as the first bay does, and the term goes.
 - No KTX2 maps: PNG, as in the first bay.

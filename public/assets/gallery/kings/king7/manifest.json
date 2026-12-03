@@ -22,13 +22,13 @@
       "path": "public/assets/gallery/kings/king7/king7.glb",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "model",
-      "triangles": 34930,
+      "triangles": 35506,
       "uvSets": [
         "UVMap",
         "UVLightmap"
       ],
-      "bytes": 1640752,
-      "sha256": "87cbba5687c0530036cfb88a6b595c2bcb89584e1759f511c3a6b2452ecad45d"
+      "bytes": 1666440,
+      "sha256": "88fd563b09599df4815ebdc25cb887da787d3dba7ccf206f8b07ddcce1e86665"
     },
     {
       "path": "public/assets/gallery/kings/king7/king7_albedo.png",
@@ -39,8 +39,8 @@
         2048
       ],
       "colourSpace": "sRGB",
-      "bytes": 2103537,
-      "sha256": "4682f405b337701b1516eac795760d29470fd1267c6207fb1f5005f787e8fcc5"
+      "bytes": 2151599,
+      "sha256": "ac06848896c8211f5d47d491fca8c2f3cff596ccdff40ef3189a56f417924d54"
     },
     {
       "path": "public/assets/gallery/kings/king7/king7_normal.png",
@@ -51,8 +51,8 @@
         2048
       ],
       "colourSpace": "linear, tangent space, +Y",
-      "bytes": 3063532,
-      "sha256": "47140ac6680a10eec1044c4c6c977a317ac076d65073209e169dbd0ff15a1827"
+      "bytes": 3246441,
+      "sha256": "ccaa86e1911e8c5dabae6726303f0fdbe306f2765aa51f10bad7bc53722d24cb"
     },
     {
       "path": "public/assets/gallery/kings/king7/king7_orm.png",
@@ -63,8 +63,8 @@
         2048
       ],
       "colourSpace": "linear: R occlusion, G roughness, B metal",
-      "bytes": 3889845,
-      "sha256": "92f58714ff6b7cc99f19c1f496746bfebcd0c3d724ef7e8212c9d78394edf55c"
+      "bytes": 3744811,
+      "sha256": "9ecff18ba59cf8fea1eb08e5f3c93e159e66b43d435ec1b44614254f34060410"
     }
   ]
 }

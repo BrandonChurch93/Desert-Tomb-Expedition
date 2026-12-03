@@ -48,7 +48,7 @@ DOME_TOP = 0.957     # the cap\'s dome top, fraction of H
 ARM_DIAM = (0.060, 0.052)  # upper arm and forearm, thickness as fractions of H (the sheet's heavy arms)
 SHRUG = 12.0            # degrees: the collar bones raised, so the shoulders stand square
 SKULL_IN = 0.10        # the skull above the brows drawn in, so the ring is the sheet's width
-BLADE_W = 0.046       # a blade\'s greatest width, fraction of H (about a forearm\'s)
+BLADE_W = 0.035       # a blade\'s greatest width, fraction of H (about a forearm\'s)
 BLADE_TILT = math.radians(19.0)  # each blade leans outward across its shoulder (fist near the mid chest to the sheet's tip)
 SHOULDER_TOP_OVER_JOINT = 0.058
 SHOULDER_DROP = 0.024   # fraction of H: with SHRUG, makes the shoulder line square and nearly level
@@ -141,20 +141,20 @@ def shape_human(basemesh):
         HumanObjectProperties.set_value(k, v, entity_reference=basemesh)
     TargetService.reapply_macro_details(basemesh)
     tdir = LocationService.get_mpfb_data("targets")
-    # A gaunt, long, older face as the sheet has it (generic, likeness of no real person).
+    # Lean, old, strong cheekbones, deep eyes that read as open, a thin mouth: as the sheet has it (generic, likeness of no real person).
     sym = [
-        ("cheek/%s-cheek-volume-decr", 0.75), ("cheek/%s-cheek-bones-incr", 0.70), ("cheek/%s-cheek-inner-decr", 0.40),
+        ("cheek/%s-cheek-volume-decr", 1.00), ("cheek/%s-cheek-bones-incr", 1.00), ("cheek/%s-cheek-inner-decr", 0.75),
         ("ears/%s-ear-scale-incr", 0.55), ("ears/%s-ear-wing-incr", 0.60), ("ears/%s-ear-scale-vert-incr", 0.35),
-        ("eyes/%s-eye-height2-decr", 0.80), ("eyes/%s-eye-height1-decr", 0.40), ("eyes/%s-eye-height3-decr", 0.50),
-        ("eyes/%s-eye-push1-in", 0.35), ("eyes/%s-eye-eyefold-down", 0.45), ("eyes/%s-eye-bag-incr", 0.45),
-        ("eyes/%s-eye-scale-incr", 0.25),
+        ("eyes/%s-eye-height2-incr", 1.00), ("eyes/%s-eye-height1-incr", 0.60), ("eyes/%s-eye-height3-incr", 0.60), ("eyes/%s-eye-push2-in", 0.60),
+        ("eyes/%s-eye-push1-in", 0.85), ("eyes/%s-eye-eyefold-up", 0.35), ("eyes/%s-eye-bag-incr", 0.55),
+        ("eyes/%s-eye-scale-incr", 0.60),
     ]
     one = [
-        ("head/head-rectangular", 0.55), ("head/head-age-incr", 0.60), ("head/head-fat-decr", 0.45), ("head/head-scale-vert-incr", 0.25),
+        ("head/head-rectangular", 0.55), ("head/head-age-incr", 0.90), ("head/head-fat-decr", 0.85), ("head/head-scale-vert-incr", 0.25),
         ("forehead/forehead-temple-decr", 0.30), ("eyebrows/eyebrows-trans-forward", 0.55), ("eyebrows/eyebrows-trans-down", 0.40),
         ("nose/nose-scale-vert-incr", 0.30), ("nose/nose-width2-incr", 0.25), ("nose/nose-bridge-height-incr", 0.30), ("nose/nose-hump-incr", 0.15),
-        ("mouth/mouth-scale-horiz-incr", 0.45), ("mouth/mouth-scale-vert-decr", 0.35), ("mouth/mouth-angles-down", 0.55),
-        ("mouth/mouth-lowerlip-volume-decr", 0.30), ("mouth/mouth-upperlip-volume-decr", 0.40), ("mouth/mouth-philtrum-volume-incr", 0.3),
+        ("mouth/mouth-scale-horiz-incr", 0.45), ("mouth/mouth-scale-vert-decr", 0.65), ("mouth/mouth-angles-down", 0.55), ("mouth/mouth-laugh-lines-in", 0.80),
+        ("mouth/mouth-lowerlip-volume-decr", 0.75), ("mouth/mouth-upperlip-volume-decr", 0.85), ("mouth/mouth-philtrum-volume-incr", 0.3),
         ("chin/chin-width-incr", 0.45), ("chin/chin-height-incr", 0.30), ("chin/chin-bones-incr", 0.40), ("chin/chin-prominent-incr", 0.20),
         ("neck/neck-scale-vert-incr", 0.50), ("neck/neck-double-decr", 0.50),
         ("torso/torso-scale-horiz-incr", 0.25), ("torso/torso-vshape-incr", 0.3),
@@ -511,14 +511,15 @@ def build():
     a_blk = 0.5 * TW["feet block"] * H
     a_hem, b_hem = robe_ab(hem_f)
     a_hem, b_hem = ab[0]
-    for i in range(13):  # the gold form flows out of the hem: rounded, wider and lower at the front, no groove
-        f = hem_f * i / 12
-        t = 1 - i / 12  # 1 at the soles, 0 at the hem
-        swell = math.sin(0.5 * math.pi * min(1.0, t / 0.85)) ** 0.8
-        foot = 0.975 if i == 0 else (0.992 if i == 1 else 1.0)  # an eased edge at the soles
-        a = (a_hem + (a_blk - a_hem) * swell) * foot
-        bf = (b_hem + 0.105 * swell * (0.35 + 0.65 * t)) * foot  # deeper than the hem, most at the toes
-        bb = (b_hem + 0.030 * swell) * foot
+    NF = 16
+    for i in range(NF + 1):  # the gold form is as wide as the hem where it leaves it, and swells forward and down: one rounded mass
+        f = (hem_f + 0.006) * i / NF  # its top lies a little inside the hem, so there is no step and no groove
+        t = 1 - i / NF  # 1 at the soles, 0 at the hem
+        swell = t ** 1.35
+        foot = (0.90, 0.955, 0.985, 0.997)[i] if i < 4 else 1.0  # a round edge at the soles
+        a = (a_hem + 0.003 + (a_blk + 0.004 - a_hem) * swell) * foot
+        bf = (b_hem + 0.003 + 0.150 * swell) * foot  # deeper than the hem, most at the toes
+        bb = (b_hem + 0.003 + 0.020 * swell) * foot
         n_exp = 2.6 + 0.6 * t
         ring = []
         for k in range(NS):
@@ -601,13 +602,14 @@ def build():
     ring_out = 0.5 * TW["crown at base (ring)"] * H
     temple = max(abs(v.co.x) for v in head_v if ring_b - 0.02 <= v.co.z <= ring_b + 0.02 and ear_w[v.index] < 0.5)
     ring_add = 0.014
-    levels = [(ring_b, 0.004, "in"), (ring_b - 0.004, ring_add * 0.85, "ring"), (ring_b + 0.010, ring_add, "ring"), (ring_t - 0.010, ring_add, "ring"), (ring_t, ring_add * 0.85, "ring"), (ring_t + 0.004, 0.012, "cap")]
-    nlev = 9
-    for i in range(1, nlev):
-        levels.append((ring_t + (dome_top - ring_t) * i / nlev, 0.012, "cap"))
     base_r = [max(skull_r(2 * math.pi * i / NCAP, ring_b - 0.03, ring_t + 0.02), 0.05) for i in range(NCAP)]
     base_r = [(base_r[i - 1] + 2 * base_r[i] + base_r[(i + 1) % NCAP]) / 4 for i in range(NCAP)]
     ring_add = max(0.010, ring_out - max(base_r[0], base_r[NCAP // 2]))  # the ring's width is the sheet's
+    ring_add = max(ring_add, 0.020)  # the band stands proud of the dome, as on the sheet
+    levels = [(ring_b, 0.004, "in"), (ring_b - 0.004, ring_add * 0.85, "ring"), (ring_b + 0.008, ring_add, "ring"), (ring_t - 0.008, ring_add, "ring"), (ring_t, ring_add * 0.85, "ring"), (ring_t + 0.004, 0.012, "cap")]
+    nlev = 9
+    for i in range(1, nlev):
+        levels.append((ring_t + (dome_top - ring_t) * i / nlev, 0.012, "cap"))
     cap_rings = []
     for z, add, kind in levels:
         ring = []
@@ -636,7 +638,7 @@ def build():
     for k in range(NSTUD):
         ang = -math.pi / 2 + 2 * math.pi * k / NSTUD
         i = int(round(ang / (2 * math.pi) * NCAP)) % NCAP
-        r = base_r[i] + ring_add - 0.0075  # set into the ring: a low round stone, not a knob
+        r = base_r[i] + ring_add - 0.0090  # set into the ring: a low round stone, not a knob
         ellipsoid(bm, (hc.x + r * math.cos(ang), hc.y + r * math.sin(ang), zr), (0.010, 0.010, 0.010), u=8, v=6, mat=MAT_RED if k % 2 else MAT_BLACK)
 
     # --- the horned emblem on the ring's front: a scorpion, its two claws raised as horns to the crown's top ---
@@ -702,7 +704,7 @@ def build():
         for s, wf in ((0.0, 0.62), (0.08, 0.86), (0.20, 0.98), (0.32, 1.0), (0.50, 0.88), (0.68, 0.66), (0.84, 0.38), (0.95, 0.14)):
             c = b0 + d * (L * s)
             hw = bw * wf
-            tk = 0.016 * (0.5 + 0.5 * wf)
+            tk = 0.011 * (0.5 + 0.5 * wf)
             secs.append([c + side_v * hw, c + nrm * tk, c - side_v * hw, c - nrm * tk])
         secs.append([tip, tip, tip, tip])
         for sa_, sb_ in zip(secs, secs[1:]):  # each facet has its own corners, so the ridge and the edges stay crisp

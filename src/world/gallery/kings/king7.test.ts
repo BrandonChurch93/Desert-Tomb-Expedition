@@ -4,12 +4,14 @@ import { resolve } from 'node:path';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import {
+  applyKing7WarmIndirect,
   hideKing7CodeStaging,
   inKing7StagingBox,
   KING7_BASE_URL,
   KING7_FILES,
   KING7_PLACE,
   KING7_STAGING_BOX,
+  KING7_WARM_INDIRECT,
 } from './king7';
 
 const REPO_ROOT = resolve(__dirname, '../../../..');
@@ -200,5 +202,23 @@ describe('King 7 (gallery, right 1), in work: the staging figure is hidden, not 
     goldMat.onBeforeCompile(shader, undefined as unknown as THREE.WebGLRenderer);
     expect(shader.fragmentShader).toContain('discard');
     expect(shader.vertexShader).toContain('vKing7ClipWorldPos');
+  });
+});
+
+describe('King 7, in work: what the gold has to mirror', () => {
+  it('takes the first bay\'s constant warm term, as it stands in bay1/rgbm.ts', () => {
+    const rgbm = readFileSync(resolve(REPO_ROOT, 'src/world/gallery/bay1/rgbm.ts'), 'utf8');
+    expect(rgbm).toContain('radiance += lmLinear * 0.62 + vec3(0.085, 0.048, 0.016)');
+    expect([...KING7_WARM_INDIRECT.floor]).toEqual([0.085, 0.048, 0.016]);
+  });
+
+  it('adds mirrored and diffuse warm light to the king\'s own material', () => {
+    const mat = new THREE.MeshStandardMaterial();
+    applyKing7WarmIndirect(mat);
+    expect(mat.customProgramCacheKey()).toBe(KING7_WARM_INDIRECT.key);
+    const shader = { fragmentShader: '#include <lights_fragment_maps>' } as unknown as THREE.WebGLProgramParametersWithUniforms;
+    mat.onBeforeCompile(shader, undefined as unknown as THREE.WebGLRenderer);
+    expect(shader.fragmentShader).toContain('radiance += vec3(0.0850, 0.0480, 0.0160)');
+    expect(shader.fragmentShader).toContain('irradiance +=');
   });
 });

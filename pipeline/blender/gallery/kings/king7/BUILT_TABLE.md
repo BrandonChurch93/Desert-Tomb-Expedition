@@ -1,6 +1,6 @@
 # King 7: sheet against built, measured from the mesh by code
 
-Made by `measure_built.py` from the build's triangles (34930). Fractions of H = 3.5 m.
+Made by `measure_built.py` from the build's triangles (35506). Fractions of H = 3.5 m.
 
 | Height | sheet | built | built minus sheet |
 |---|---|---|---|
@@ -11,9 +11,9 @@ Made by `measure_built.py` from the build's triangles (34930). Fractions of H = 
 | chin | 0.806 | 0.806 | -0.000 |
 | blade tip, sheet right | 0.801 | 0.801 | -0.000 |
 | blade tip, sheet left | 0.786 | 0.786 | -0.000 |
-| collar top | 0.770 | 0.774 | +0.003 |
+| collar top | 0.770 | 0.774 | +0.004 |
 | collar bottom (front) | 0.722 | 0.723 | +0.001 |
-| shoulders (top of the arm) | 0.730 | 0.746 | +0.015 |
+| shoulders (top of the arm) | 0.730 | 0.746 | +0.016 |
 | wrists (crossing, mid) | 0.646 | 0.644 | -0.002 |
 | elbows (joint) | 0.581 | 0.550 | -0.031 |
 | hem | 0.106 | 0.106 | -0.000 |
@@ -23,7 +23,7 @@ Made by `measure_built.py` from the build's triangles (34930). Fractions of H = 
 | shoulders | 0.273 | 0.275 | +0.002 |
 | elbows (widest) | 0.286 | 0.284 | -0.002 |
 | head at ears | 0.133 | 0.134 | +0.001 |
-| jaw | 0.082 | 0.077 | -0.005 |
+| jaw | 0.082 | 0.075 | -0.007 |
 | neck | 0.067 | 0.065 | -0.002 |
 | crown at base (ring) | 0.123 | 0.123 | -0.000 |
 | cap dome at mid height | 0.065 | 0.069 | +0.004 |
@@ -35,4 +35,4 @@ Made by `measure_built.py` from the build's triangles (34930). Fractions of H = 
 | feet block | 0.189 | 0.190 | +0.001 |
 | blade tips apart | 0.230 | 0.230 | -0.000 |
 
-Outline, both edges every 0.005 H (398 readings): mean gap 0.0031 H, 90 % under 0.0072 H, largest 0.0209 H (0.020 H at 0.750 H, sheet left; 0.021 H at 0.535 H, sheet right).
+Outline, both edges every 0.005 H (398 readings): mean gap 0.0031 H, 90 % under 0.0069 H, largest 0.0209 H (0.020 H at 0.750 H, sheet left; 0.021 H at 0.535 H, sheet right).

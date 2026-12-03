@@ -1,0 +1,15 @@
+{
+ "drops_found": 74,
+ "lower robe (0.12 to 0.50 H)": {
+  "drops": 43,
+  "scale_width_frac_H_median": 0.0258,
+  "row_pitch_frac_H_median": 0.0242,
+  "drop_diameter_frac_H_median": 0.0051
+ },
+ "chest (0.60 to 0.76 H)": {
+  "drops": 14,
+  "scale_width_frac_H_median": 0.0264,
+  "row_pitch_frac_H_median": 0.0223,
+  "drop_diameter_frac_H_median": 0.005
+ }
+}
