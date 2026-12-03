@@ -10,9 +10,9 @@
       "path": "public/assets/gallery/bay1/king_left1.glb",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "model",
-      "triangles": 14700,
-      "bytes": 793336,
-      "sha256": "b3e84a0ad3f2fdcbb519293245052cfdcf676667e39055b0f3ab394b4afcc363"
+      "triangles": 18728,
+      "bytes": 1066240,
+      "sha256": "0846279342838b9bf00febc09f8d916d536fdcc44c32f5fd582a992fcfe3752f"
     },
     {
       "path": "public/assets/gallery/bay1/plinth_left1.glb",
@@ -20,7 +20,7 @@
       "kind": "model",
       "triangles": 780,
       "bytes": 47988,
-      "sha256": "874c298be8ff01738dcebc2020a8ccefa0835887d1c46dd9639c615afaceceae"
+      "sha256": "faf15efd471c00f79019fcd58c1f4e532d5846a879ae2d6eb585e73e709b664a"
     },
     {
       "path": "public/assets/gallery/bay1/pillar_left2.glb",
@@ -28,7 +28,7 @@
       "kind": "model",
       "triangles": 2096,
       "bytes": 107380,
-      "sha256": "8b2acd55e81f24e63412dac255b79740b754080d55625c332a264f45c67ee7bd"
+      "sha256": "2d1c23b65313f2601bec1fc72c03a0ca99201cccf7989f500e2dae2cbe9d956f"
     },
     {
       "path": "public/assets/gallery/bay1/torch_left2.glb",
@@ -36,7 +36,7 @@
       "kind": "model",
       "triangles": 728,
       "bytes": 49908,
-      "sha256": "2274949875c9a6479bdb8ec748167afbff2813e81e1b7462b7e4e52d0989d4be"
+      "sha256": "a3145e2c158afb388d044e4e9f83411b191c9c159ad1b9fa1edb0bd5d76c74ff"
     },
     {
       "path": "public/assets/gallery/bay1/wall_left_bay1.glb",
@@ -52,37 +52,37 @@
       "kind": "model",
       "triangles": 10892,
       "bytes": 728772,
-      "sha256": "e994e0c4d07a67a12c973268b6ce95c250f132913201ae0fe4c0ffbc05b5e4c6"
+      "sha256": "a4774bdfe67ecc15fa21e22df22807c3f457b3d38fad216401b8a9e293f7719d"
     },
     {
       "path": "public/assets/gallery/bay1/maps/king_left1_albedo.png",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "map_albedo",
       "colorSpace": "sRGB",
-      "width": 1024,
-      "height": 1024,
-      "bytes": 716498,
-      "sha256": "f6ca03fe853955e75b6f96b92353cf3c13d1a2146190137e52a07553d5e0dc15"
+      "width": 2048,
+      "height": 2048,
+      "bytes": 2024307,
+      "sha256": "6e749292c25e7cfedd66493fc00b92982f2a11b654b70eb0e3704ba80f6a1f48"
     },
     {
       "path": "public/assets/gallery/bay1/maps/king_left1_normal.png",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "map_normal",
       "colorSpace": "linear",
-      "width": 1024,
-      "height": 1024,
-      "bytes": 814267,
-      "sha256": "c4f324269a6ad1b90b66997e75fc507afec44b3de9ca346fbbe089df913a9359"
+      "width": 2048,
+      "height": 2048,
+      "bytes": 2019595,
+      "sha256": "81dbccf0863b564318608b00111278c29f6a0df6029292012bdc379ce2142f9b"
     },
     {
       "path": "public/assets/gallery/bay1/maps/king_left1_orm.png",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "map_orm",
       "colorSpace": "linear",
-      "width": 1024,
-      "height": 1024,
-      "bytes": 930348,
-      "sha256": "a6e07e23241ca66952f2716ac0d274857776af3699fdee8e53944aec182c7d45"
+      "width": 2048,
+      "height": 2048,
+      "bytes": 2202536,
+      "sha256": "96bb4030a3aae68d2d0d4e73dda11e9efd3b186b097ef1bfc0ae1afd110e2559"
     },
     {
       "path": "public/assets/gallery/bay1/maps/plinth_left1_albedo.png",
@@ -121,8 +121,8 @@
       "colorSpace": "sRGB",
       "width": 1024,
       "height": 1024,
-      "bytes": 727139,
-      "sha256": "b2450f834042d296cdb50a1ce3097bf2a5942c74b78b094ed39bcae2ba4b4075"
+      "bytes": 804207,
+      "sha256": "7c376198f6711e9f9ae09567fd543e0190616a3d67bc627489b826091960dd76"
     },
     {
       "path": "public/assets/gallery/bay1/maps/pillar_left2_normal.png",
@@ -131,8 +131,8 @@
       "colorSpace": "linear",
       "width": 1024,
       "height": 1024,
-      "bytes": 550930,
-      "sha256": "373a109e12b2090f54eac2e4965c41fb7ee165514987fa7f602eef4c205d8683"
+      "bytes": 633378,
+      "sha256": "b36cce0a01ed4196a7227bc502f416a8ebb61030587bedb357eef8d999129caa"
     },
     {
       "path": "public/assets/gallery/bay1/maps/pillar_left2_orm.png",
@@ -141,8 +141,8 @@
       "colorSpace": "linear",
       "width": 1024,
       "height": 1024,
-      "bytes": 762291,
-      "sha256": "d2698871c2615b8d81bf566dcf80b48c85e0f5407f511b4da484cf7c46f4e0f7"
+      "bytes": 819318,
+      "sha256": "4b2908f45e8a3c60150c08dfcc22e506699e3f281149469cb852cef0c28aaec9"
     },
     {
       "path": "public/assets/gallery/bay1/maps/torch_left2_albedo.png",
@@ -181,8 +181,8 @@
       "colorSpace": "sRGB",
       "width": 1024,
       "height": 1024,
-      "bytes": 1537658,
-      "sha256": "46b37e16797c6e77529e32d6c777aa6063f082a706188468e935327933f9530d"
+      "bytes": 1736927,
+      "sha256": "f4917fa76f79c876ff00968c45c03db942cbfade66b88ea3e5e167125ff5a719"
     },
     {
       "path": "public/assets/gallery/bay1/maps/wall_left_bay1_normal.png",
@@ -191,8 +191,8 @@
       "colorSpace": "linear",
       "width": 1024,
       "height": 1024,
-      "bytes": 1486964,
-      "sha256": "3aa6baee484e031e9b0278a57c12c8c6579f11caa26c6c7b3ce509df02c52a29"
+      "bytes": 1473790,
+      "sha256": "b5f295148cf3d22e03a0ff8be6a4eff11ce88349d9b3f1cfce668b9955accd55"
     },
     {
       "path": "public/assets/gallery/bay1/maps/wall_left_bay1_orm.png",
@@ -201,8 +201,8 @@
       "colorSpace": "linear",
       "width": 1024,
       "height": 1024,
-      "bytes": 440858,
-      "sha256": "6e62a015fa12d8b2898d05c0784dceee7bc49be1e1a24bcc6a88802393c0e5e3"
+      "bytes": 258685,
+      "sha256": "60239becde5a64c53550ebcfe659671a336dcdddbb8b345c748be11f51d86f2a"
     },
     {
       "path": "public/assets/gallery/bay1/maps/floor_bay1_albedo.png",
@@ -243,8 +243,8 @@
       "colorSpace": "linear",
       "width": 1024,
       "height": 1024,
-      "bytes": 1602975,
-      "sha256": "0c66d9881daeabdbac3bf7f18e0dedcab351b9819328aa2c8d0acc102c70b711"
+      "bytes": 1491291,
+      "sha256": "1dcb24934de7657ac235c7fccbcc38d0f6f46362775dd47967601fff22c74f82"
     },
     {
       "path": "public/assets/gallery/bay1/fires_left2.json",
@@ -252,7 +252,7 @@
       "kind": "lightmap_meta",
       "group": "fires",
       "bytes": 524,
-      "sha256": "b258a042677301fadfdf4eb0fae5b7174aab754700edf630cdf5f5da0d1919a7"
+      "sha256": "113e594ab6957ab9b6a5a2721f816ebeb27a38abb1c7cfc2ceb889ec8abc079d"
     }
   ]
 }

@@ -329,7 +329,11 @@ Each line is something the lead must act on. "To Brandon" means an entry under "
 
 One row for each kept picture the build generates. A working picture's row says "working picture", which view it stands for, which pictures were passed to it, the tool and its version as the workspace names them, and where its `RECIPE.md` is. A generated picture that becomes a texture gets its row and its recipe before it is used (`kit/06-ASSETS.md`, Generated and working pictures, and Recipes). No generated picture is committed before the row of the picture generator, above, is written.
 
-none
+| File | Kind & Target | References passed | Tool & model | Recipe | Date |
+| --- | --- | --- | --- | --- | --- |
+| `pipeline/blender/look/generated/king_left1_chevron_inlay_gen.png` | Generated surface texture source (untouched original, kept with any metadata intact per rule 14); King 1 chevron/inlay sheath (`gallery.gold-kings-eight-designs`) | `T-D`, `LOOK` | `generate_image` (`nano_banana_pro`) | `pipeline/blender/look/generated/RECIPE.md` | Dec 3, 2026 |
+| `pipeline/blender/look/generated/pillar_left2_painted_bands_gen.png` | Generated surface texture source (untouched original, kept with any metadata intact per rule 14); Pillar left 2 painted capital, necking & lower chevron bands (`pillars.painted-gilded-columns-and-pillars`) | `LOOK`, `S08` | `generate_image` (`nano_banana_pro`) | `pipeline/blender/look/generated/RECIPE.md` | Dec 3, 2026 |
+| `pipeline/blender/look/generated/wall_left_bay1_painting_gen.png` | Generated surface texture source (untouched original, kept with any metadata intact per rule 14); Bay Left 1 painted plaster wall panel (`gallery.painted-side-walls-of-the-gallery`) | `LOOK`, `S08` | `generate_image` (`nano_banana_pro`) | `pipeline/blender/look/generated/RECIPE.md` | Dec 3, 2026 |
 
 ## Music
 
@@ -368,6 +372,6 @@ One row for each kind of asset the world loads that a script of this repo makes 
 | `public/assets/gallery/bay1/torch_left2.glb` | Sculpted wrought-iron & bronze Wall torch left 2 mesh (`ramp.wall-torches-in-holders`) | `pipeline/blender/gallery/build_bay1.py` |
 | `public/assets/gallery/bay1/wall_left_bay1.glb` | Sculpted Bay Left 1 painted wall segment with flaked plaster (`gallery.painted-side-walls-of-the-gallery`) | `pipeline/blender/gallery/build_bay1.py` |
 | `public/assets/gallery/bay1/floor_bay1.glb` | Sculpted Bay Left 1 sandstone floor slabs and drifted sand (`ramp.stone-floor-slabs`) | `pipeline/blender/gallery/build_bay1.py` |
-| `public/assets/gallery/bay1/maps/*_{albedo,normal,orm}.png` | 18 baked PBR maps (albedo sRGB, normal linear, packed ORM linear; PNG fallback logged because `toktx`/`ktx` is unavailable on build host) from the 6 CC0 Poly Haven sets and sculpted high-poly meshes | `pipeline/blender/look/bake_bay1_materials.py` |
+| `public/assets/gallery/bay1/maps/*_{albedo,normal,orm}.png` | 18 baked PBR maps (albedo sRGB, normal linear, packed ORM linear; PNG fallback logged because `toktx`/`ktx` is unavailable on build host) baked from the 6 CC0 Poly Haven sets, the 3 untouched generated surface sheets under `pipeline/blender/look/generated/` (Blender PNG baking drops any source content-credentials metadata on the derived maps while the untouched originals stay in the repo, per rule 14), and sculpted high-poly meshes | `pipeline/blender/look/bake_bay1_materials.py`, `pipeline/blender/look/generated/RECIPE.md` |
 | `public/assets/gallery/bay1/fires_left2.png` + `fires_left2.json` | Cycles path-traced per-fire diffuse lightmap in group `fires` for `areas[7].fires[0]`, encoded Phase 0 RGBM power 4 (8-bit RGBA PNG, unassociated alpha, linear) with peak range JSON | `pipeline/blender/look/bake_bay1_lightmap.py` |
 | `public/assets/gallery/bay1/manifest.json` | Shipping manifest listing each Bay Left 1 file, its `parts/PARTS.json` id, triangles or pixel dimensions, byte size, and sha256 | `pipeline/blender/look/bake_bay1_lightmap.py` |

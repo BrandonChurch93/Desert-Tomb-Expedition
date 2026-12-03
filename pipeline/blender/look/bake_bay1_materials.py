@@ -26,14 +26,82 @@ import numpy as np
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "gallery")))
 from common import OUT_WORK_DIR, PUBLIC_MAPS_DIR, SOURCES_DIR
 
+GENERATED_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "generated"))
+
 PARTS = [
-    ("king_left1", 1024),
+    ("king_left1", 2048),
     ("plinth_left1", 512),
     ("pillar_left2", 1024),
     ("torch_left2", 512),
     ("wall_left_bay1", 1024),
     ("floor_bay1", 1024),
 ]
+
+
+def load_generated_sheet(filename):
+    """Load an untouched generated surface sheet from pipeline/blender/look/generated/ (sRGB)."""
+    p = os.path.join(GENERATED_DIR, filename)
+    if not os.path.exists(p):
+        raise FileNotFoundError(f"Missing generated surface sheet: {p}")
+    img = bpy.data.images.load(p, check_existing=True)
+    img.colorspace_settings.name = "sRGB"
+    return img
+
+
+def _add_uvsource_tex(nodes, links, img, extension="REPEAT"):
+    """Sample a generated surface sheet via explicit UVSource UV map."""
+    uvm = nodes.new("ShaderNodeUVMap")
+    uvm.uv_map = "UVSource"
+    tex = nodes.new("ShaderNodeTexImage")
+    tex.image = img
+    tex.extension = extension
+    links.new(uvm.outputs["UV"], tex.inputs["Vector"])
+    return tex
+
+
+def _wire_gen_gold_mask_pbr(nodes, links, tex_col_socket, bsdf, met_hi=0.86, met_lo=0.05, r_gold=0.24, r_pigment=0.76, bump_str=0.42, bump_dist=0.008):
+    """Derive Metallic, Roughness, and Bump relief from a generated gold+pigment surface sheet."""
+    sep = nodes.new("ShaderNodeSeparateColor")
+    links.new(tex_col_socket, sep.inputs["Color"])
+    # Gold mask: R > B and G > B (warm yellow-gold stands out cleanly from lapis/turquoise/red/sandstone)
+    rb = nodes.new("ShaderNodeMath")
+    rb.operation = "SUBTRACT"
+    links.new(sep.outputs["Red"], rb.inputs[0])
+    links.new(sep.outputs["Blue"], rb.inputs[1])
+    gb = nodes.new("ShaderNodeMath")
+    gb.operation = "SUBTRACT"
+    links.new(sep.outputs["Green"], gb.inputs[0])
+    links.new(sep.outputs["Blue"], gb.inputs[1])
+    gmin = nodes.new("ShaderNodeMath")
+    gmin.operation = "MINIMUM"
+    links.new(rb.outputs["Value"], gmin.inputs[0])
+    links.new(gb.outputs["Value"], gmin.inputs[1])
+
+    mr_m = nodes.new("ShaderNodeMapRange")
+    mr_m.clamp = True
+    mr_m.inputs["From Min"].default_value = 0.08
+    mr_m.inputs["From Max"].default_value = 0.28
+    mr_m.inputs["To Min"].default_value = met_lo
+    mr_m.inputs["To Max"].default_value = met_hi
+    links.new(gmin.outputs["Value"], mr_m.inputs["Value"])
+    links.new(mr_m.outputs["Result"], bsdf.inputs["Metallic"])
+
+    mr_r = nodes.new("ShaderNodeMapRange")
+    mr_r.clamp = True
+    mr_r.inputs["From Min"].default_value = 0.08
+    mr_r.inputs["From Max"].default_value = 0.28
+    mr_r.inputs["To Min"].default_value = r_pigment
+    mr_r.inputs["To Max"].default_value = r_gold
+    links.new(gmin.outputs["Value"], mr_r.inputs["Value"])
+    links.new(mr_r.outputs["Result"], bsdf.inputs["Roughness"])
+
+    bw = nodes.new("ShaderNodeRGBToBW")
+    links.new(tex_col_socket, bw.inputs["Color"])
+    bump = nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = bump_str
+    bump.inputs["Distance"].default_value = bump_dist
+    links.new(bw.outputs["Val"], bump.inputs["Height"])
+    links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
 
 
 def load_cc0_set(asset_id):
@@ -173,21 +241,35 @@ def build_all_materials(cc0):
         _remap_roughness(nodes, links, metal["rough"], tc.outputs["Object"], (1.6, 1.6, 1.6), r_lo, r_hi, bsdf)
         _wire_normal(nodes, links, metal["nor_gl"], tc.outputs["Object"], (1.6, 1.6, 1.6), 0.30, bsdf)
 
-    # 2. King 1 inlays (lapis blue, turquoise cabochon, terracotta red, black glass eye/brow inlay)
+    # Load the 3 untouched generated surface sheets (logged in ASSETS.md, CREDITS.md & RECIPE.md)
+    gen_king_sheath = load_generated_sheet("king_left1_chevron_inlay_gen.png")
+    gen_pillar_bands = load_generated_sheet("pillar_left2_painted_bands_gen.png")
+    gen_wall_mural = load_generated_sheet("wall_left_bay1_painting_gen.png")
+
+    # 2a. King 1 chevron/inlay sheath driven by generated surface sheet (T-D + LOOK reference)
+    _, nodes, links, bsdf, _, tc = _make_base_shader("king_lapis")
+    tex_ks = _add_uvsource_tex(nodes, links, gen_king_sheath, extension="REPEAT")
+    col = _add_ao_dirt(nodes, links, tex_ks.outputs["Color"], dirt_col=(0.06, 0.04, 0.02, 1.0), strength=0.32, dist=0.14)
+    links.new(col, bsdf.inputs["Base Color"])
+    _wire_gen_gold_mask_pbr(
+        nodes, links, tex_ks.outputs["Color"], bsdf,
+        met_hi=0.88, met_lo=0.06, r_gold=0.22, r_pigment=0.38, bump_str=0.45, bump_dist=0.007,
+    )
+
+    # 2b. King 1 collar/circlet inlays (turquoise cabochon, terracotta red, deep lapis inner collar band)
     for mname, tint, r_lo, r_hi, met in [
-        ("king_lapis", (0.06, 0.18, 0.68, 1.0), 0.24, 0.48, 0.08),
-        ("king_turquoise", (0.05, 0.62, 0.56, 1.0), 0.18, 0.38, 0.05),
-        ("king_terracotta", (0.58, 0.11, 0.06, 1.0), 0.36, 0.62, 0.02),
-        ("king_obsidian", (0.015, 0.015, 0.022, 1.0), 0.08, 0.18, 0.05),
+        ("king_turquoise", (0.06, 0.64, 0.58, 1.0), 0.16, 0.34, 0.05),
+        ("king_terracotta", (0.58, 0.11, 0.06, 1.0), 0.34, 0.58, 0.02),
+        ("king_obsidian", (0.04, 0.12, 0.48, 1.0), 0.22, 0.42, 0.06),
     ]:
         _, nodes, links, bsdf, _, tc = _make_base_shader(mname)
         tex_p = _add_box_tex(nodes, links, plaster["diff"], tc.outputs["Object"], (2.5, 2.5, 2.5))
-        col = _mix_rgb(nodes, links, 0.22, tint, tex_p.outputs["Color"], blend="MULTIPLY")
-        col = _add_ao_dirt(nodes, links, col, dirt_col=(0.02, 0.02, 0.03, 1.0), strength=0.35, dist=0.12)
+        col = _mix_rgb(nodes, links, 0.20, tint, tex_p.outputs["Color"], blend="MULTIPLY")
+        col = _add_ao_dirt(nodes, links, col, dirt_col=(0.02, 0.02, 0.03, 1.0), strength=0.32, dist=0.12)
         links.new(col, bsdf.inputs["Base Color"])
         bsdf.inputs["Metallic"].default_value = met
         _remap_roughness(nodes, links, plaster["rough"], tc.outputs["Object"], (2.5, 2.5, 2.5), r_lo, r_hi, bsdf)
-        _wire_normal(nodes, links, plaster["nor_gl"], tc.outputs["Object"], (2.5, 2.5, 2.5), 0.25, bsdf)
+        _wire_normal(nodes, links, plaster["nor_gl"], tc.outputs["Object"], (2.5, 2.5, 2.5), 0.22, bsdf)
 
     # 3. Plinth weathered grey-buff sandstone + drifted sand collar at floor
     _, nodes, links, bsdf, _, tc = _make_base_shader("plinth_stone")
@@ -205,93 +287,23 @@ def build_all_materials(cc0):
     _wire_normal(nodes, links, old_stone["nor_gl"], tc.outputs["Object"], (0.9, 0.9, 0.9), 0.85, bsdf)
 
     # 4. Pillar painted architectural bands (lower chevron drum, upper vertical stripes, flared capital)
-    # Driven by photographed blue_plaster_weathered flaking & normal/roughness so paint is weathered & ancient
-    for mname, mode in [
-        ("pillar_lower_chevron", "chevron"),
-        ("pillar_upper_stripes", "stripes"),
-        ("pillar_capital", "capital"),
+    # Driven by generated painted-column atlas pillar_left2_painted_bands_gen.png (LOOK + S08 reference)
+    for mname, add_dust in [
+        ("pillar_lower_chevron", True),
+        ("pillar_upper_stripes", False),
+        ("pillar_capital", False),
     ]:
         _, nodes, links, bsdf, _, tc = _make_base_shader(mname)
-        geom = nodes.new("ShaderNodeNewGeometry")
-        # Compute local cylindrical angle around pillar axis (-3.95, 77.35)
-        vec_sub = nodes.new("ShaderNodeVectorMath")
-        vec_sub.operation = "SUBTRACT"
-        vec_sub.inputs[1].default_value = (-3.95, 77.35, -3.50)
-        links.new(geom.outputs["Position"], vec_sub.inputs[0])
-        sep = nodes.new("ShaderNodeSeparateXYZ")
-        links.new(vec_sub.outputs["Vector"], sep.inputs["Vector"])
-
-        atan = nodes.new("ShaderNodeMath")
-        atan.operation = "ARCTAN2"
-        links.new(sep.outputs["Y"], atan.inputs[0])
-        links.new(sep.outputs["X"], atan.inputs[1])
-
-        wave = nodes.new("ShaderNodeTexWave")
-        wave.wave_type = "BANDS"
-        wave.bands_direction = "X"
-        wave.wave_profile = "SAW"
-        wave.inputs["Distortion"].default_value = 0.35
-        wave.inputs["Detail"].default_value = 1.5
-        comb = nodes.new("ShaderNodeCombineXYZ")
-        if mode == "chevron":
-            # Zigzag chevron bands around drum
-            tri = nodes.new("ShaderNodeMath")
-            tri.operation = "PINGPONG"
-            tri.inputs[1].default_value = 0.5
-            mul_a = nodes.new("ShaderNodeMath")
-            mul_a.operation = "MULTIPLY"
-            mul_a.inputs[1].default_value = 2.6
-            links.new(atan.outputs["Value"], mul_a.inputs[0])
-            links.new(mul_a.outputs["Value"], tri.inputs[0])
-            add_z = nodes.new("ShaderNodeMath")
-            add_z.operation = "ADD"
-            links.new(sep.outputs["Z"], add_z.inputs[0])
-            links.new(tri.outputs["Value"], add_z.inputs[1])
-            links.new(add_z.outputs["Value"], comb.inputs["X"])
-            wave.inputs["Scale"].default_value = 1.35
-        elif mode == "stripes":
-            # Vertical stripes of lapis, crimson, turquoise, gold
-            links.new(atan.outputs["Value"], comb.inputs["X"])
-            wave.inputs["Scale"].default_value = 1.9
-        else:
-            # Capital: bold chevron-lotus petals (Z + pingpong(angle)) matching LOOK's ornate painted bell capital
-            tri_c = nodes.new("ShaderNodeMath")
-            tri_c.operation = "PINGPONG"
-            tri_c.inputs[1].default_value = 0.35
-            mul_c = nodes.new("ShaderNodeMath")
-            mul_c.operation = "MULTIPLY"
-            mul_c.inputs[1].default_value = 2.55
-            links.new(atan.outputs["Value"], mul_c.inputs[0])
-            links.new(mul_c.outputs["Value"], tri_c.inputs[0])
-            add_zc = nodes.new("ShaderNodeMath")
-            add_zc.operation = "ADD"
-            links.new(sep.outputs["Z"], add_zc.inputs[0])
-            links.new(tri_c.outputs["Value"], add_zc.inputs[1])
-            links.new(add_zc.outputs["Value"], comb.inputs["X"])
-            wave.inputs["Scale"].default_value = 1.65
-        links.new(comb.outputs["Vector"], wave.inputs["Vector"])
-
-        ramp = nodes.new("ShaderNodeValToRGB")
-        ramp.color_ramp.interpolation = "CONSTANT"
-        e0 = ramp.color_ramp.elements[0]
-        e0.position = 0.0
-        e0.color = (0.06, 0.14, 0.46, 1.0)  # deep lapis blue
-        e1 = ramp.color_ramp.elements[1]
-        e1.position = 0.26
-        e1.color = (0.62, 0.12, 0.06, 1.0)  # terracotta crimson
-        e2 = ramp.color_ramp.elements.new(0.52)
-        e2.color = (0.08, 0.52, 0.46, 1.0)  # turquoise green-blue
-        e3 = ramp.color_ramp.elements.new(0.76)
-        e3.color = (0.90, 0.66, 0.20, 1.0)  # ochre gold
-        links.new(wave.outputs["Fac"], ramp.inputs["Fac"])
-
-        tex_p = _add_box_tex(nodes, links, plaster["diff"], tc.outputs["Object"], (1.4, 1.4, 1.4))
-        col = _mix_rgb(nodes, links, 0.24, ramp.outputs["Color"], tex_p.outputs["Color"], blend="MULTIPLY")
-        col = _add_ao_dirt(nodes, links, col, dirt_col=(0.06, 0.04, 0.025, 1.0), strength=0.45, dist=0.24)
+        tex_pb = _add_uvsource_tex(nodes, links, gen_pillar_bands, extension="REPEAT")
+        col = _add_ao_dirt(nodes, links, tex_pb.outputs["Color"], dirt_col=(0.06, 0.04, 0.025, 1.0), strength=0.38, dist=0.22)
+        if add_dust:
+            tex_sd_p = _add_box_tex(nodes, links, sand["diff"], tc.outputs["Object"], (1.2, 1.2, 1.2))
+            col = _add_floor_dust(nodes, links, col, tex_sd_p.outputs["Color"], -3.52, -3.12, 0.48)
         links.new(col, bsdf.inputs["Base Color"])
-        bsdf.inputs["Metallic"].default_value = 0.12
-        _remap_roughness(nodes, links, plaster["rough"], tc.outputs["Object"], (1.4, 1.4, 1.4), 0.50, 0.86, bsdf)
-        _wire_normal(nodes, links, plaster["nor_gl"], tc.outputs["Object"], (1.4, 1.4, 1.4), 0.65, bsdf)
+        _wire_gen_gold_mask_pbr(
+            nodes, links, tex_pb.outputs["Color"], bsdf,
+            met_hi=0.80, met_lo=0.04, r_gold=0.28, r_pigment=0.76, bump_str=0.48, bump_dist=0.008,
+        )
 
     # 5. Pillar weathered scar (cracked plaster exposing dark stone)
     _, nodes, links, bsdf, _, tc = _make_base_shader("pillar_scar")
@@ -326,41 +338,16 @@ def build_all_materials(cc0):
     bsdf.inputs["Metallic"].default_value = 0.0
     bsdf.inputs["Roughness"].default_value = 0.90
 
-    # 7. Painted side wall materials (deep royal indigo-lapis plaster, deep crimson dado, gold trim, exposed stone)
-    _, nodes, links, bsdf, _, tc = _make_base_shader("wall_blue_plaster")
-    tex_wp = _add_box_tex(nodes, links, plaster["diff"], tc.outputs["Object"], (0.65, 0.65, 0.65))
-    # Deep royal indigo-blue matching LOOK (never pale plaster)
-    col = _mix_rgb(nodes, links, 0.88, tex_wp.outputs["Color"], (0.025, 0.068, 0.24, 1.0), blend="MULTIPLY")
-    col = _add_ao_dirt(nodes, links, col, dirt_col=(0.015, 0.015, 0.025, 1.0), strength=0.42, dist=0.35)
-    links.new(col, bsdf.inputs["Base Color"])
-    bsdf.inputs["Metallic"].default_value = 0.0
-    _remap_roughness(nodes, links, plaster["rough"], tc.outputs["Object"], (0.65, 0.65, 0.65), 0.62, 0.90, bsdf)
-    _wire_normal(nodes, links, plaster["nor_gl"], tc.outputs["Object"], (0.65, 0.65, 0.65), 0.72, bsdf)
-
-    _, nodes, links, bsdf, _, tc = _make_base_shader("wall_dado_red")
-    tex_wd = _add_box_tex(nodes, links, plaster["diff"], tc.outputs["Object"], (0.7, 0.7, 0.7))
-    col = _mix_rgb(nodes, links, 0.85, tex_wd.outputs["Color"], (0.34, 0.055, 0.038, 1.0), blend="MULTIPLY")
-    tex_sd2 = _add_box_tex(nodes, links, sand["diff"], tc.outputs["Object"], (1.0, 1.0, 1.0))
-    col = _add_floor_dust(nodes, links, col, tex_sd2.outputs["Color"], -3.52, -2.95, 0.60)
-    links.new(col, bsdf.inputs["Base Color"])
-    bsdf.inputs["Metallic"].default_value = 0.0
-    _remap_roughness(nodes, links, plaster["rough"], tc.outputs["Object"], (0.7, 0.7, 0.7), 0.68, 0.94, bsdf)
-    _wire_normal(nodes, links, plaster["nor_gl"], tc.outputs["Object"], (0.7, 0.7, 0.7), 0.65, bsdf)
-
-    _, nodes, links, bsdf, _, tc = _make_base_shader("wall_trim_gold")
-    tex_wt = _add_box_tex(nodes, links, plaster["diff"], tc.outputs["Object"], (1.0, 1.0, 1.0))
-    col = _mix_rgb(nodes, links, 0.45, (0.66, 0.46, 0.14, 1.0), tex_wt.outputs["Color"], blend="MULTIPLY")
-    links.new(col, bsdf.inputs["Base Color"])
-    bsdf.inputs["Metallic"].default_value = 0.42
-    _remap_roughness(nodes, links, plaster["rough"], tc.outputs["Object"], (1.0, 1.0, 1.0), 0.40, 0.75, bsdf)
-    _wire_normal(nodes, links, plaster["nor_gl"], tc.outputs["Object"], (1.0, 1.0, 1.0), 0.55, bsdf)
-
-    _, nodes, links, bsdf, _, tc = _make_base_shader("wall_exposed_stone")
-    tex_ws = _add_box_tex(nodes, links, old_stone["diff"], tc.outputs["Object"], (0.9, 0.9, 0.9))
-    links.new(tex_ws.outputs["Color"], bsdf.inputs["Base Color"])
-    bsdf.inputs["Metallic"].default_value = 0.0
-    _remap_roughness(nodes, links, old_stone["rough"], tc.outputs["Object"], (0.9, 0.9, 0.9), 0.78, 0.96, bsdf)
-    _wire_normal(nodes, links, old_stone["nor_gl"], tc.outputs["Object"], (0.9, 0.9, 0.9), 0.90, bsdf)
+    # 7. Painted side wall panel driven by generated wall mural wall_left_bay1_painting_gen.png (LOOK + S08 reference)
+    for mname in ("wall_blue_plaster", "wall_dado_red", "wall_trim_gold", "wall_exposed_stone"):
+        _, nodes, links, bsdf, _, tc = _make_base_shader(mname)
+        tex_wm = _add_uvsource_tex(nodes, links, gen_wall_mural, extension="EXTEND")
+        col = _add_ao_dirt(nodes, links, tex_wm.outputs["Color"], dirt_col=(0.02, 0.015, 0.015, 1.0), strength=0.35, dist=0.30)
+        links.new(col, bsdf.inputs["Base Color"])
+        _wire_gen_gold_mask_pbr(
+            nodes, links, tex_wm.outputs["Color"], bsdf,
+            met_hi=0.68, met_lo=0.02, r_gold=0.34, r_pigment=0.84, bump_str=0.52, bump_dist=0.010,
+        )
 
     # 8. Floor stone slabs (large_sandstone_blocks_01) + drifted desert sand (coast_sand_01)
     _, nodes, links, bsdf, _, tc = _make_base_shader("floor_sandstone")
