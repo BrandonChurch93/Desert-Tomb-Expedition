@@ -147,6 +147,12 @@ try {
   await w.walkTo([disc0[0], disc0[2]], { stop: 0.5, perFrame: 2 });
   r = await hand('take words', 'disc', 'right', [disc0[0], disc0[1] + 0.03, disc0[2]], 'the open crate', 1, 'pickup', 'main_hand');
   await w.setHead([0, 1.6, 0]);
+  if (PART === '3') {
+    // Part 3 alone: the whole run comes to the key room with the sun disc riding in the satchel (it came back there
+    // from the shaft in part 2), so here the hand puts it there.
+    r = await hand('take words', 'disc', 'right', rideOf(await e.report()), 'the satchel, where it rides', 0, 'holster', 'rides_at');
+    await w.setHead([0, 1.6, 0]);
+  }
 
   if (does('2')) {
   // ---- 2. the dropped words against the thing; then the far words, each tick ----------------------------------------
