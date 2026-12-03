@@ -131,7 +131,7 @@
       "of": "out/work/animatic/Desert Tomb Expedition - Preview 01 - Rough Cut - 1280x720.mp4"
     }
   ],
-  "liveAddress": "the working address, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q . It is the private working copy on this chat's own hosting (`host.whileBuilding`), first put up Dec 2, 2026, 7:43 PM MT, 8:42 PM MT (`18e3346`), and 9:25 PM MT from the built files of commit `d025291` (with validation ON passing after the window-fill mend, horizontal FOV, and `THIRD-PARTY-NOTICES.txt`; no-cache fetch wall kept in `out/work/deploy/working-signed-out-fetch-0926.txt`; \"Workspace record\", the working deploy). It is not published: it opens for Brandon from the thread, and a look without an account does not get the world. What it shows today is the Phase 2 grey stand-in blockout of the full 10-area walk (redeployed at 10:21 PM MT from `3b75104`, verified private via no-cache fetch in `out/work/deploy/working-signed-out-fetch-1021.txt`). The live address on Vercel: none yet. Nothing goes to Vercel before Brandon's go (addendum 001, Part A)",
+  "liveAddress": "the working address, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q . It is the private working copy on this chat's own hosting (`host.whileBuilding`), first put up Dec 2, 2026, 7:43 PM MT, 8:42 PM MT (`18e3346`), and 9:25 PM MT from the built files of commit `d025291` (with validation ON passing after the window-fill mend, horizontal FOV, and `THIRD-PARTY-NOTICES.txt`; no-cache fetch wall kept in `out/work/deploy/working-signed-out-fetch-0926.txt`; \"Workspace record\", the working deploy). It is not published: it opens for Brandon from the thread, and a look without an account does not get the world. What it shows today is the staging in code of all twelve units, which is the look of no part (redeployed Dec 2, 2026, 11:51 PM MT from `337174b`, verified private via no-cache fetch in `out/work/deploy/working-signed-out-fetch-1151.txt`). The live address on Vercel: none yet. Nothing goes to Vercel before Brandon's go (addendum 001, Part A)",
   "score": {
     "project": null,
     "lowestUnit": null,
@@ -146,7 +146,7 @@
     "running": false,
     "halfHours": 18,
     "leftBeforeBuildDoneHours": 18,
-    "lastTick": "Dec 2, 2026, 11:16 PM MT"
+    "lastTick": "Dec 3, 2026, 12:16 AM MT"
   },
   "credits": {
     "spent": 2072,
@@ -156,7 +156,7 @@
   },
   "managerLines": [],
   "notes": [
-    "the \"Clock\" block of kit/PROGRESS.md is of Dec 2, 2026, 9:26 PM MT, and kit/CLOCK.json was last ticked Dec 2, 2026, 11:16 PM MT: the status gives the hours of kit/CLOCK.json"
+    "the \"Clock\" block of kit/PROGRESS.md is of Dec 3, 2026, 12:08 AM MT, and kit/CLOCK.json was last ticked Dec 3, 2026, 12:16 AM MT: the status gives the hours of kit/CLOCK.json"
   ],
   "wrote": [
     "out/status/status.txt",
@@ -168,8 +168,8 @@
   ],
   "record": {
     "project": "Desert Tomb Expedition",
-    "when": "Dec 2, 2026, 11:16 PM MT",
-    "commit": "e15a6ad",
+    "when": "Dec 3, 2026, 12:16 AM MT",
+    "commit": "db972b4",
     "branch": "main",
     "workingTreeClean": false,
     "machine": {
