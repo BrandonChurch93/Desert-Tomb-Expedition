@@ -1,7 +1,8 @@
 // npm run dist-check [-- --dist <folder>]
 // Reads every file of dist/ and fails when the built site carries what it must not:
 //   1. any of the strings of FORBIDDEN (text of config/showcase.json that the page never reads);
-//   2. any http:// or https:// address whose host is not in ALLOWED_HOSTS below.
+//   2. any http:// or https:// address whose host is not in ALLOWED_HOSTS below;
+//   3. the machine that built it, in the build record that ships (dist/build-record.json).
 // The page carries only the config keys listed in src/core/config-pick.mjs; this check is the proof of it.
 // It reads dist/ as it stands and builds nothing: run npm run build first.
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
@@ -99,6 +100,14 @@ export function checkDist(dist, { forbidden = FORBIDDEN, allowed = ALLOWED_HOSTS
   return result;
 }
 
+/** True when the build record in a built site carries the machine that built it (a host name, a processor). */
+export function machineNamedIn(dist) {
+  const p = join(dist, 'build-record.json');
+  if (!existsSync(p)) return false;
+  const record = JSON.parse(readFileSync(p, 'utf8'));
+  return ['machine', 'hostname', 'cpuModel'].some((k) => Object.prototype.hasOwnProperty.call(record, k));
+}
+
 function main() {
   const argv = process.argv.slice(2);
   const i = argv.indexOf('--dist');
@@ -120,8 +129,11 @@ function main() {
     console.log(`  ${h} (${r.allowed[h].count}; ${a.kind}; ${a.from}): ${a.why}`);
   }
   for (const h of Object.keys(ALLOWED_HOSTS)) if (!r.allowed[h]) console.log(`  note: ${h} is on the allow-list and is not in dist/ any more; it can come off the list`);
-  console.log(r.ok ? 'dist-check: PASS' : 'dist-check: FAIL');
-  process.exit(r.ok ? 0 : 1);
+  const names = machineNamedIn(dist);
+  console.log(`the build record that ships (build-record.json) names the machine that built it: ${names ? 'YES, FAIL' : 'no'}`);
+  const ok = r.ok && !names;
+  console.log(ok ? 'dist-check: PASS' : 'dist-check: FAIL');
+  process.exit(ok ? 0 : 1);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

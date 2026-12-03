@@ -21,17 +21,24 @@ const versions = { '@iwsdk/core': v('@iwsdk/core'), three: `super-three ${v('thr
 const PAGE_CONFIG = 'virtual:dte-page-config';
 function pageConfig() {
   const file = fileURLToPath(new URL('./config/showcase.json', import.meta.url));
+  // The whole file, read from disk and checked by the one validator. A config that fails throws here, naming the key.
+  const readChecked = (say: boolean) => {
+    const whole = JSON.parse(readFileSync(file, 'utf8'));
+    const report = validateConfig(whole, {});
+    if (say) for (const n of [...report.warnings.map((w) => w.message), ...report.notes]) console.info('[config] ' + n);
+    if (!report.ok) throw new Error(failureMessage(report));
+    return whole;
+  };
   return {
     name: 'dte-page-config',
+    // At the start of the build of the site and of the dev server (npm run build, npm run dev), before a page is
+    // made or served: a config that fails builds no site and starts no server.
+    buildStart() { readChecked(true); },
     resolveId(id: string) { return id === PAGE_CONFIG ? '\0' + PAGE_CONFIG : null; },
     load(this: any, id: string) {
       if (id !== '\0' + PAGE_CONFIG) return null;
       this.addWatchFile(file);
-      const whole = JSON.parse(readFileSync(file, 'utf8'));
-      const report = validateConfig(whole, {});
-      for (const n of [...report.warnings.map((w) => w.message), ...report.notes]) console.info('[config] ' + n);
-      if (!report.ok) throw new Error(failureMessage(report));
-      return `export default ${JSON.stringify(pickConfig(whole))};`;
+      return `export default ${JSON.stringify(pickConfig(readChecked(false)))};`;
     },
     // npm run dev: a change of the file makes the picked copy anew and loads the page again.
     configureServer(server: any) {

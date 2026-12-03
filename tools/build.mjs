@@ -9,5 +9,9 @@ loadConfig(); // fails loudly, naming the key, before anything is built
 await build({ root: ROOT, logLevel: 'warn' });
 const seconds = Number(process.hrtime.bigint() - started) / 1e9;
 const record = baseRecord({ what: 'npm run build', buildSeconds: Math.round(seconds * 10) / 10 });
-writeJson(join(ROOT, 'dist', 'build-record.json'), record);
+// What ships with the site names no machine: the record in dist/ leaves out the machine that built it.
+// The whole record, machine included, stays on that machine under out/work/build/, which git ignores.
+const { machine, ...shipped } = record;
+writeJson(join(ROOT, 'out', 'work', 'build', 'build-record.json'), record);
+writeJson(join(ROOT, 'dist', 'build-record.json'), shipped);
 console.log(`built dist/ in ${seconds.toFixed(1)} s (code ${record.codeHash.slice(0, 12)})`);
