@@ -155,7 +155,10 @@ SHOULDER_TOP = os.environ.get("KING3_SHOULDER_TOP", "1") != "0"   # round 18: th
 # row 0.60 the sheet's arm begins 0.099 from the centre line on the viewer's right (ours 0.086) and 0.087 on the left (0.082);
 # at row 0.58 0.099 and 0.092 (ours 0.073 and 0.069).
 SHOULDER_TOP_BIAS_COLS = (0.13, 0.14, 0.15, 0.16)
-SHOULDER_TOP_BIAS = {"viewer_left": (0.0, 0.002, 0.001, 0.034), "viewer_right": (0.0, 0.0, 0.0, 0.0)}
+# Round 19, tried and not kept: (0.0, 0.002, 0.005, 0.022) read 0.6765 / 0.6712 / 0.6251 on the clay (the outermost column 0.018 low)
+# with a square corner on the shoulder; (0.0, 0.002, 0.001, 0.034) read 0.6750 / 0.6750 / 0.6296 with a spike. The column lies
+# on the outline's steep fall, where the clay's outer edge stands 0.005 H inside the sheet's: the mend is the shoulder's breadth.
+SHOULDER_TOP_BIAS = {"viewer_left": (0.0, 0.0, 0.0, 0.0), "viewer_right": (0.0, 0.0, 0.0, 0.0)}
 ARM_INNER = os.environ.get("KING3_ARM_INNER", "1") != "0"
 ARM_INNER_ROWS = (0.55, 0.565, 0.585, 0.60, 0.635)
 ARM_INNER_OUT = {-1.0: (0.0, 0.006, 0.012, 0.005, 0.0), 1.0: (0.0, 0.010, 0.020, 0.013, 0.0)}
@@ -191,7 +194,7 @@ def make_human():
         ("eyebrows/eyebrows-trans-down.target.gz", BROW_DOWN), ("eyebrows/eyebrows-angle-down.target.gz", BROW_FROWN), ("eyebrows/eyebrows-trans-forward.target.gz", _envf("KING3_BROW_FORWARD", 0.35)),
         ("eyes/l-eye-bag-incr.target.gz", 0.4), ("eyes/r-eye-bag-incr.target.gz", 0.4),
         ("nose/nose-scale-horiz-incr.target.gz", NOSE_WIDE), ("nose/nose-volume-incr.target.gz", 0.4), ("nose/nose-width2-incr.target.gz", 0.6),
-        ("mouth/mouth-angles-down.target.gz", MOUTH_DOWN), ("mouth/mouth-scale-horiz-incr.target.gz", _envf("KING3_MOUTH_WIDE", 0.70)), ("mouth/mouth-lowerlip-volume-incr.target.gz", 0.6),
+        ("mouth/mouth-angles-down.target.gz", MOUTH_DOWN), ("mouth/mouth-scale-horiz-incr.target.gz", _envf("KING3_MOUTH_WIDE", 0.25)), ("mouth/mouth-lowerlip-volume-incr.target.gz", 0.6),
         ("mouth/mouth-laugh-lines-out.target.gz", 0.5),
         ("eyes/l-eye-scale-incr.target.gz", EYE_SCALE), ("eyes/r-eye-scale-incr.target.gz", EYE_SCALE),
         ("mouth/mouth-trans-down.target.gz", MOUTH_TRANS_DOWN), ("nose/nose-trans-up.target.gz", NOSE_TRANS_UP), ("nose/nose-flaring-incr.target.gz", NOSE_FLARE), ("nose/nose-base-up.target.gz", NOSE_BASE_UP),

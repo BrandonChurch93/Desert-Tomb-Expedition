@@ -71,6 +71,8 @@ Map made from it (`make_gen_maps.py`):
 Map made from it (`make_gen_maps.py`):
 - `king3_gold_wear3_512.png`: `512x512`, 436493 bytes, SHA-256 `9a5becbafc3738e04033ad1008fc9750409a7c28ea37ef7871840cb74d78480c`. R: 0.5 + the luminance less its blur (sigma 6 px of 2048), over six of its standard deviations: the satin grain. G: the hollows: 0 at the middle of the luminance blurred over 5 px less its blur over 40 px, 1 at its darkest 3 in 100. B: 0.5. Used by `finish_king3.py` on the gold, one tile to 0.60 m, laid three ways: R in the roughness (`KING3_GEN_GOLD3_GRAIN`, 0.30), G in the roughness (`KING3_GEN_GOLD3_HOLLOW`, 0.22) and in the occlusion (the gold's occlusion is `(0.22 + 0.78 AO) (1 - 0.35 G)`). Nothing of it goes into the albedo or the height. With it, take 2's dull patches stand back in the roughness (`KING3_GEN_GOLD2_ROUGH` 0.22 to 0.08) and the planes stand 0.0090 m to 1.0 (`KING3_GEN_GOLD2_DEPTH`, 0.0095 before). `KING3_GEN_GOLD3=0` leaves take 3 out.
 
+Round 19 (the lead's mail of Dec 3, 2026, 15:31 MST, point 4): take 3 measured further from the sheet on both counts (planes 0.605, fine 0.380; the sheet 0.519 and 0.277) and is laid off: `finish_king3.py`, `KING3_GEN_GOLD3` is `0` by default. The picture and its map stay here untouched, logged, and not in use. Takes 1 and 2 are in use as in round 17. The gold's sheet stands at 3 takes of 4; the fourth is not made.
+
 ## The final maps
 
 `public/assets/gallery/kings/king3/maps/king3_albedo.png`, `king3_normal.png` and `king3_orm.png` are written by `finish_king3.py` from the figure's own mesh and from the maps above. `KING3_GEN_MAPS=0` makes them by script alone, as before round 14.

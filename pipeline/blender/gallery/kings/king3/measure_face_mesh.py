@@ -103,6 +103,26 @@ if mouth:
         return float(np.arange(mouth[0] - 0.008, mouth[0] + 0.0081, STEP)[int(np.nanargmax(col))])
     if len(w):
         out["mouth_corner_drop(corner's row less the middle's)"] = round(crease_z(0.8 * w.max()) - mouth[0], 4)
+# Round 19: the mouth's breadth along its own line. The reading above takes one level row, so it ends early on a mouth whose
+# corners turn down (0.0325 in round 18) and runs on over the folds beside a level mouth (0.0765 in round 19). Here the slot
+# between the lips is followed outward from the middle, step by step (its row may move 0.001 H a step), and ends where the
+# slot no longer lies 0.0004 H deeper than BOTH the lip 0.003 H above it and the lip 0.003 H below it.
+if mouth:
+    def slot_end(sign):
+        zc, x, last = mouth[0], 0.0, 0.0
+        while abs(x) < 0.06:
+            x += sign * STEP
+            cand = np.arange(zc - 0.001, zc + 0.00101, STEP)
+            col = np.array([hit(x, z)[0] if hit(x, z)[0] is not None else -9 for z in cand])
+            zc = float(cand[int(np.argmax(col))])
+            yc, ya, yb = hit(x, zc)[0], hit(x, zc + 0.003)[0], hit(x, zc - 0.003)[0]
+            if yc is None or ya is None or yb is None or yc - max(ya, yb) < 0.0004:
+                break
+            last = x
+        return last, zc
+    (xl, zl), (xr, zr) = slot_end(-1.0), slot_end(1.0)
+    out["mouth_w(along the lips' slot)"] = round(float(xr - xl + STEP), 4)
+    out["mouth_slot_ends_row_less_the_middle's(viewer left, right)"] = [round(zl - mouth[0], 4), round(zr - mouth[0], 4)]
 # the face between the cheek pieces
 for label, z in (("under the eyes, 0.790 H", 0.790), ("at the nose's lower edge, 0.768 H", 0.768), ("at the mouth, 0.753 H", 0.753),
                  ("at the jowls, 0.740 H", 0.740), ("above the chin, 0.732 H", 0.732)):
