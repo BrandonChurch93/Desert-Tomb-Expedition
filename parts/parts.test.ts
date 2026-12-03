@@ -1,0 +1,80 @@
+import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+const ROOT = resolve(import.meta.dirname, '..');
+const config = JSON.parse(readFileSync(resolve(ROOT, 'config/showcase.json'), 'utf8'));
+const partsDoc = JSON.parse(readFileSync(resolve(ROOT, 'parts/PARTS.json'), 'utf8'));
+const judgedDoc = JSON.parse(readFileSync(resolve(ROOT, 'parts/judged-views.json'), 'utf8'));
+
+describe('Phase 2 step 8 — parts/PARTS.json and parts/judged-views.json', () => {
+  const unitKeys = Object.keys(config.units);
+
+  it('registers all 12 units from config/showcase.json in parts/PARTS.json', () => {
+    expect(Object.keys(partsDoc.units)).toEqual(unitKeys);
+    for (const unit of unitKeys) {
+      const bucket = partsDoc.units[unit];
+      expect(Array.isArray(bucket?.parts)).toBe(true);
+      expect(bucket.parts.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('marks every part as stand-in with required schema fields and unique ids', () => {
+    const seenIds = new Set<string>();
+    const validStates = new Set(partsDoc.states);
+    expect(validStates.has('stand-in')).toBe(true);
+
+    for (const unit of unitKeys) {
+      for (const p of partsDoc.units[unit].parts) {
+        expect(p.unit).toBe(unit);
+        expect(typeof p.id).toBe('string');
+        expect(p.id.length).toBeGreaterThan(0);
+        expect(seenIds.has(p.id)).toBe(false);
+        seenIds.add(p.id);
+
+        expect(typeof p.name).toBe('string');
+        expect(p.name.length).toBeGreaterThan(0);
+        expect(p.state).toBe('stand-in');
+        expect(typeof p.method).toBe('string');
+        expect(p.method.length).toBeGreaterThan(0);
+        expect(typeof p.notes).toBe('string');
+        expect(p.notes.length).toBeGreaterThan(0);
+        expect(Array.isArray(p.files)).toBe(true);
+        expect(typeof p.standInSha256).toBe('object');
+        if (p.usedBy !== undefined) {
+          expect(Array.isArray(p.usedBy)).toBe(true);
+          for (const other of p.usedBy) {
+            expect(unitKeys).toContain(other);
+            expect(other).not.toBe(unit);
+          }
+        }
+      }
+    }
+  });
+
+  it('lists every judged view from config/showcase.json in parts/judged-views.json', () => {
+    const configViewIds = Object.keys(config.views);
+    const listedIds = judgedDoc.views.map((v: any) => v.id);
+    expect(listedIds).toEqual(configViewIds);
+
+    for (const view of judgedDoc.views) {
+      const cfgView = config.views[view.id];
+      expect(view.unit).toBe(cfgView.unit);
+      expect(view.camera).toBe(cfgView.camera);
+      expect(typeof view.beside).toBe('string');
+      expect(typeof view.lowView).toBe('boolean');
+      if (view.beside === 'none' && view.id !== 'whole.film') {
+        expect(Array.isArray(view.lookTargets)).toBe(true);
+        expect(view.lookTargets.length).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('covers every unit from config/showcase.json in parts/judged-views.json', () => {
+    const coveredUnits = new Set(judgedDoc.views.map((v: any) => v.unit));
+    for (const unit of unitKeys) {
+      expect(coveredUnits.has(unit)).toBe(true);
+      expect(judgedDoc.views.some((v: any) => v.id === `${unit}.test`)).toBe(true);
+    }
+  });
+});

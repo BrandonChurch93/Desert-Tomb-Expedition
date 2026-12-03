@@ -92,7 +92,7 @@ export default defineConfig({
   },
   server: { host: '127.0.0.1' },
   test: {
-    include: ['src/**/*.test.ts', 'tools/**/*.test.mjs', 'tests/**/*.test.mjs', 'tests/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'parts/**/*.test.ts', 'tools/**/*.test.mjs', 'tests/**/*.test.mjs', 'tests/**/*.test.ts'],
     environment: 'node',
     testTimeout: 120000,
   },

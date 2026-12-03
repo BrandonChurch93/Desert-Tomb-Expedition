@@ -23,7 +23,7 @@ export function parseSize(text, fallback) {
 export const nowS = () => Number(process.hrtime.bigint()) / 1e9;
 
 /** Checks the config (disk checks included), makes sure dist/ matches the code, and opens the page. */
-export async function openSession({ mode = 'capture', tier = 'rough', seed = null, width = 1280, height = 720, quiet = false } = {}) {
+export async function openSession({ mode = 'capture', tier = 'rough', seed = null, scene = null, view = null, width = 1280, height = 720, quiet = false } = {}) {
   const config = loadConfig({ quiet: true });
   const disk = checkDisk(config, 0);
   const code = codeHash();
@@ -34,7 +34,7 @@ export async function openSession({ mode = 'capture', tier = 'rough', seed = nul
   const requests = [];
   b.page.on('request', (r) => { if (!r.url().startsWith(server.url) && !r.url().startsWith('data:') && !r.url().startsWith('blob:')) requests.push(r.url()); });
   const t0 = nowS();
-  const url = `${server.url}?mode=${mode}&tier=${tier}${seed === null ? '' : `&seed=${seed}`}`;
+  const url = `${server.url}?mode=${mode}&tier=${tier}${seed === null ? '' : `&seed=${seed}`}${scene ? `&scene=${encodeURIComponent(scene)}` : ''}${view ? `&view=${encodeURIComponent(view)}` : ''}`;
   await b.page.goto(url);
   await b.page.evaluate(() => window.__DTE__.ready);
   const loadSeconds = nowS() - t0;

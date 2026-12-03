@@ -4,7 +4,6 @@
 // all 12 set-back obstacles from config/showcase.json danger.causes, and all tool/message rules.
 // Zero wall clock, zero Math.random, zero drawing required.
 
-import showcaseConfig from '../../config/showcase.json';
 import {
   WALK_STATE_TABLE,
   allSetBacks,
@@ -188,13 +187,13 @@ export class WalkSimulation {
   private readonly eyeHeightM: number;
   private readonly flashSeconds: number;
 
-  constructor(seed: number = showcaseConfig.seed) {
-    this.tickHz = showcaseConfig.clock.tickHz;
+  constructor(seed = 1922, tickHz = 60) {
+    this.tickHz = tickHz;
     this.dt = 1 / this.tickHz;
-    this.walkSpeedMps = showcaseConfig.walk.walkSpeedMps;
-    this.runSpeedMps = showcaseConfig.walk.runSpeedMps;
-    this.eyeHeightM = showcaseConfig.walk.eyeHeightM;
-    this.flashSeconds = showcaseConfig.danger.flashSeconds;
+    this.walkSpeedMps = WALK_STATE_TABLE.timing.walkSpeedMps;
+    this.runSpeedMps = WALK_STATE_TABLE.timing.runSpeedMps;
+    this.eyeHeightM = WALK_STATE_TABLE.timing.eyeHeightM;
+    this.flashSeconds = WALK_STATE_TABLE.timing.flashSeconds;
 
     const startNode = STATE_NODES.get(WALK_STATE_TABLE.startStateId)!;
     const [sx, sy, sz] = startNode.position;

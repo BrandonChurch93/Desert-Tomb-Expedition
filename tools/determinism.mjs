@@ -18,6 +18,7 @@ import { openJob } from './lib/chunks.mjs';
 const a = args();
 const config = loadConfig({ quiet: true });
 const TAKE = a.take || 'heavy-test.walk';
+const SCENE = a.scene || (/^heavy-test\./.test(TAKE) ? 'heavy-test' : 'blockout');
 const tiers = String(a.tiers || 'rough,preview,film').split(',');
 const size = parseSize(a.size, { width: 640, height: 360 });
 const dir = join(OUT, 'determinism');
@@ -33,7 +34,7 @@ const scale = (size.width * size.height) / (640 * 360);
 const takes = [];
 for (const n of ['a', 'b']) {
   const u = await job.unit(`take.${n}`, 8, async () => {
-    const s = await openSession({ tier: 'rough', width: size.width, height: size.height, quiet: true });
+    const s = await openSession({ tier: 'rough', scene: SCENE, width: size.width, height: size.height, quiet: true });
     try {
       const made = await s.call('loadTake', TAKE); const text = await s.call('takeText');
       const file = join(dir, `take-${n}.json`); writeFileSync(file, text);
@@ -61,7 +62,7 @@ if (frames.length) for (const tier of tiers) {
   const cost = (perFrame[tier] || 14) * scale;
   for (const index of frames) {
     await job.unit(`${tier}.alone.${index}`, cost + 6, async () => {
-      const s = await openSession({ tier, width: size.width, height: size.height, quiet: true });
+      const s = await openSession({ tier, scene: SCENE, width: size.width, height: size.height, quiet: true });
       try { await s.call('loadTake', TAKE); return await drawOne(s, tier, 'alone', index, false); } finally { await s.close(); }
     });
   }
@@ -72,7 +73,7 @@ if (frames.length) for (const tier of tiers) {
         if (job.done(`${tier}.${way}.${index}`)) continue;
         if (!job.timeFor(cost + 6)) { job.stopped = true; break; }
         if (!s) { // a run picked up again draws the frames before it too, so that every frame of a run is drawn after the others
-          s = await openSession({ tier, width: size.width, height: size.height, quiet: true }); await s.call('loadTake', TAKE);
+          s = await openSession({ tier, scene: SCENE, width: size.width, height: size.height, quiet: true }); await s.call('loadTake', TAKE);
           for (const before of frames) { if (before === index) break; await s.call('frame', before); }
         }
         await job.unit(`${tier}.${way}.${index}`, cost, () => drawOne(s, tier, way, index, true));
@@ -80,7 +81,7 @@ if (frames.length) for (const tier of tiers) {
     } finally { if (s) await s.close(); }
   }
   await job.unit(`${tier}.out-of-order`, cost * frames.length * 2 + 6, async () => {
-    const s = await openSession({ tier, width: size.width, height: size.height, quiet: true });
+    const s = await openSession({ tier, scene: SCENE, width: size.width, height: size.height, quiet: true });
     try {
       await s.call('loadTake', TAKE); const got = {}; const again = {};
       for (const index of shuffled) { got[index] = (await s.call('frame', index)).sha256; again[index] = (await s.call('frame', index)).sha256; }

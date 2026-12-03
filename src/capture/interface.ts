@@ -15,7 +15,7 @@ export function frameInterface(engine: Engine) {
     info: () => engine.info(),
     setFormat: (width: number, height: number, fps?: number) => engine.setFormat(width, height, fps),
     setTier: (name: string) => engine.setTier(name),
-    setDiagnostic: (name: string | null) => engine.place.setDiagnostic(name),
+    setDiagnostic: (name: string | null) => engine.setDiagnostic(name),
     /** Loads a take: its text, its object, or the name of a take the build can make itself (heavy-test.walk). */
     loadTake: (take: any) => engine.loadTake(take),
     /** The loaded take as its file's text (one fixed text for one take). */
@@ -23,14 +23,23 @@ export function frameInterface(engine: Engine) {
     frame: (index: number) => engine.frame(index),
     still: (view: string) => engine.still(view),
     step: (ticks: number) => engine.step(ticks),
-    state: () => engine.sim.snapshot(),
-    inputs: (list: Input[]) => { engine.sim.addInputs(list); return engine.sim.state.tick; },
+    state: () => (engine.sceneKind === 'blockout' ? engine.walkSim?.snapshot() ?? null : engine.sim.snapshot()),
+    inputs: (list: Input[]) => {
+      if (engine.sceneKind !== 'heavy-test') return engine.walkSim?.state.tick ?? 0;
+      engine.sim.addInputs(list);
+      return engine.sim.state.tick;
+    },
     /** The ids of the parts of the scene (for `npm run look -- --part <id>`). */
-    parts: () => engine.place.parts.map((p) => p.id),
+    parts: () => (engine.sceneKind === 'heavy-test' ? engine.place.parts.map((p) => p.id) : []),
     /** A tuning look at one part: the fixed lighting of the view, the eye before the part. */
     lookAt: (part: string) => engine.lookAt(part),
     /** Draws the stepped state as it stands (the rough picture of a test). */
     draw: () => engine.drawLive(true),
+    /** Phase 2 step 4: projected pixel metrics for active floating world-space messages. */
+    messageMetrics: () => engine.messageMetrics(),
+    setReadingTestView: (view: 'msg-bright' | 'msg-dark') => engine.setReadingTestView(view),
+    interact: () => engine.interactBlockout(),
+    drop: () => engine.dropHeldBlockout(),
     events: () => ({ built: false, events: [], note: 'no sound events yet: Phase 0 has no sound and a take holds none' }),
     film: () => ({ built: false, frames: 0, fps: engine.config.film.fps, shots: [], note: 'the film runner is not built yet (Phase 6); there are no shots' }),
     filmState: (frame: number) => ({ built: false, frame, state: null, note: 'the film runner is not built yet (Phase 6); no state for any frame of the film' }),

@@ -7,7 +7,8 @@ import { baseRecord, writeJson, OUT } from './lib/record.mjs';
 const a = args();
 const view = a.view || 'heavy-test.fixed';
 const tier = a.tier || 'film';
-const s = await openSession({ tier, seed: a.seed ?? null, quiet: true });
+const scene = a.scene || (/^heavy-test\./.test(view) ? 'heavy-test' : 'blockout');
+const s = await openSession({ tier, seed: a.seed ?? null, scene, quiet: true });
 try {
   const size = parseSize(a.size, s.config.formats.sceneStill);
   await s.call('setFormat', size.width, size.height);

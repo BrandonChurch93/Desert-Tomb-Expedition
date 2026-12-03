@@ -17,8 +17,12 @@ import {
   type MechanismState,
 } from './mechanisms';
 import {
+  ALL_TOOL_IDS,
+  INITIAL_TOOL_POSITIONS,
   IRON_TORCH_HOLDERS,
   createFloatingWordSprite,
+  type ToolId,
+  type ToolSystemState,
   type WorldMessagePlacement,
 } from '../hands/tools';
 
@@ -80,11 +84,17 @@ export class BlockoutScene {
   readonly colliders: BoxCollider[];
   readonly colliderHelpersGroup = new THREE.Group();
   readonly holdersGroup = new THREE.Group();
+  readonly toolsGroup = new THREE.Group();
   readonly messagesGroup = new THREE.Group();
   readonly refs: MechanismVisualRefs;
+  readonly toolMeshes = new Map<ToolId, THREE.Mesh>();
+  readonly stats = { triangles: 0, meshes: 0, textureMb: 0, lights: 0 };
 
   private materials = new Map<string, THREE.MeshStandardMaterial>();
   private disposables: Array<{ dispose(): void }> = [];
+  private messageSprites = new Map<string, THREE.Sprite>();
+  private hemiLight: THREE.HemisphereLight | null = null;
+  private sunLight: THREE.DirectionalLight | null = null;
 
   constructor() {
     this.root.name = 'desert-tomb-blockout';
@@ -116,16 +126,20 @@ export class BlockoutScene {
 
     this.buildAllAreas();
     this.buildIronHolders();
+    this.buildToolStandIns();
     this.buildRisingSandStandIns();
     this.buildColliderHelpers();
     this.buildBasicLighting();
+    this.computeStats();
 
     this.colliderHelpersGroup.name = 'blockout-colliders';
     this.colliderHelpersGroup.visible = false;
     this.holdersGroup.name = 'iron-torch-holders';
+    this.toolsGroup.name = 'tool-standins';
     this.messagesGroup.name = 'world-messages';
 
     this.root.add(this.holdersGroup);
+    this.root.add(this.toolsGroup);
     this.root.add(this.colliderHelpersGroup);
     this.root.add(this.messagesGroup);
   }
@@ -259,6 +273,48 @@ export class BlockoutScene {
     }
   }
 
+  private buildToolStandIns(): void {
+    const specs: Array<{ id: ToolId; geom: THREE.BufferGeometry; color: number }> = [
+      { id: 'torch', geom: new THREE.CylinderGeometry(0.035, 0.025, 0.55, 10), color: 0x9c7b55 },
+      { id: 'prybar', geom: new THREE.BoxGeometry(0.05, 0.04, 0.55), color: 0x70757a },
+      { id: 'disc', geom: new THREE.CylinderGeometry(0.16, 0.16, 0.03, 18), color: 0xb89c60 },
+      { id: 'brush', geom: new THREE.BoxGeometry(0.07, 0.03, 0.22), color: 0x8f7a60 },
+      { id: 'key', geom: new THREE.BoxGeometry(0.05, 0.02, 0.16), color: 0xb89c60 },
+      { id: 'mask', geom: new THREE.BoxGeometry(0.24, 0.3, 0.2), color: 0xc2a866 },
+    ];
+    for (const spec of specs) {
+      const mat = new THREE.MeshStandardMaterial({ color: spec.color, roughness: 0.75, metalness: 0.2 });
+      this.disposables.push(spec.geom, mat);
+      const mesh = new THREE.Mesh(spec.geom, mat);
+      const p = INITIAL_TOOL_POSITIONS[spec.id];
+      mesh.position.set(p[0], p[1], p[2]);
+      mesh.name = `tool_standin_${spec.id}`;
+      mesh.visible = spec.id === 'torch' || spec.id === 'prybar' || spec.id === 'disc';
+      mesh.userData = { standin: true, unit: 'hands', toolId: spec.id };
+      this.toolsGroup.add(mesh);
+      this.toolMeshes.set(spec.id, mesh);
+    }
+  }
+
+  private computeStats(): void {
+    let meshes = 0;
+    let triangles = 0;
+    let lights = 0;
+    this.root.traverse((obj) => {
+      if (obj instanceof THREE.Mesh) {
+        meshes += 1;
+        const g = obj.geometry;
+        if (g.index) triangles += Math.floor(g.index.count / 3);
+        else if (g.attributes.position) triangles += Math.floor(g.attributes.position.count / 3);
+      } else if (obj instanceof THREE.Light) {
+        lights += 1;
+      }
+    });
+    this.stats.meshes = meshes;
+    this.stats.triangles = triangles;
+    this.stats.lights = lights;
+  }
+
   private buildRisingSandStandIns(): void {
     const sandMat = new THREE.MeshStandardMaterial({
       color: 0xa08e72,
@@ -313,11 +369,13 @@ export class BlockoutScene {
   private buildBasicLighting(): void {
     const hemi = new THREE.HemisphereLight(0xe8e0d5, 0x3b3630, 0.65);
     hemi.name = 'blockout_hemi';
+    this.hemiLight = hemi;
     this.root.add(hemi);
 
     const sun = new THREE.DirectionalLight(0xfff1dc, 1.15);
     sun.name = 'blockout_sun';
     sun.position.set(28, 32, 48);
+    this.sunLight = sun;
     this.root.add(sun);
 
     for (const area of LAYOUT_AREAS) {
@@ -344,6 +402,45 @@ export class BlockoutScene {
 
   setShowColliders(visible: boolean): void {
     this.colliderHelpersGroup.visible = visible;
+  }
+
+  /** Switch lighting for the Phase 2 step 4 message reading test (bright sunlit camp vs dark unlit tomb entry). */
+  setReadingTestLighting(mode: 'default' | 'bright' | 'dark'): void {
+    if (mode === 'bright') {
+      if (this.hemiLight) this.hemiLight.intensity = 1.05;
+      if (this.sunLight) this.sunLight.intensity = 1.65;
+      for (const ab of this.areas.values()) {
+        for (const l of ab.lights) l.intensity = ab.areaId === '1' ? 1.5 : 1.0;
+      }
+    } else if (mode === 'dark') {
+      if (this.hemiLight) this.hemiLight.intensity = 0.06;
+      if (this.sunLight) this.sunLight.intensity = 0.04;
+      for (const ab of this.areas.values()) {
+        for (const l of ab.lights) l.intensity = ab.areaId === '2' || ab.areaId === '3' ? 0.0 : 0.2;
+      }
+    } else {
+      if (this.hemiLight) this.hemiLight.intensity = 0.65;
+      if (this.sunLight) this.sunLight.intensity = 1.15;
+      for (const ab of this.areas.values()) {
+        for (const l of ab.lights) l.intensity = 1.2;
+      }
+    }
+  }
+
+  /** Sync visible stand-in tool meshes from ToolSystemState. */
+  syncTools(tools: ToolSystemState): void {
+    for (const id of ALL_TOOL_IDS) {
+      const mesh = this.toolMeshes.get(id);
+      if (!mesh) continue;
+      const state = tools.inventory[id];
+      const pos = tools.positions[id];
+      mesh.position.set(pos[0], pos[1], pos[2]);
+      mesh.visible =
+        state.location === 'camp_crate' ||
+        state.location === 'ground' ||
+        state.location === 'door_seal_holder' ||
+        state.location === 'door_slab_embedded';
+    }
   }
 
   /** Sync every mechanism mesh, collider, and floating world-space message from deterministic simulation state. */
@@ -456,21 +553,41 @@ export class BlockoutScene {
       }
     }
 
-    // Rebuild floating world-space messages
-    while (this.messagesGroup.children.length > 0) {
-      const child = this.messagesGroup.children[0] as THREE.Sprite;
-      this.messagesGroup.remove(child);
-      if (child.material instanceof THREE.SpriteMaterial) {
-        child.material.map?.dispose();
-        child.material.dispose();
+    // Sync floating world-space messages (cache sprites by key so live mode does not re-upload textures every frame)
+    const wantedKeys = new Set<string>();
+    for (const msg of messages) {
+      const key = `${msg.thing}|${msg.kind}|${msg.text}|${msg.strongShadow ? 1 : 0}`;
+      wantedKeys.add(key);
+      let sprite = this.messageSprites.get(key);
+      if (!sprite) {
+        sprite = createFloatingWordSprite(msg);
+        this.messageSprites.set(key, sprite);
+        this.messagesGroup.add(sprite);
+      } else {
+        sprite.position.set(msg.worldPosition[0], msg.worldPosition[1], msg.worldPosition[2]);
       }
     }
-    for (const msg of messages) {
-      this.messagesGroup.add(createFloatingWordSprite(msg));
+    for (const [key, sprite] of this.messageSprites.entries()) {
+      if (!wantedKeys.has(key)) {
+        this.messagesGroup.remove(sprite);
+        if (sprite.material instanceof THREE.SpriteMaterial) {
+          sprite.material.map?.dispose();
+          sprite.material.dispose();
+        }
+        this.messageSprites.delete(key);
+      }
     }
   }
 
   dispose(): void {
+    for (const sprite of this.messageSprites.values()) {
+      this.messagesGroup.remove(sprite);
+      if (sprite.material instanceof THREE.SpriteMaterial) {
+        sprite.material.map?.dispose();
+        sprite.material.dispose();
+      }
+    }
+    this.messageSprites.clear();
     for (const d of this.disposables) d.dispose();
     this.disposables = [];
     this.materials.clear();
