@@ -68,7 +68,7 @@ export function king3Spec(): GalleryKingSpec {
  */
 export const KING3_LEAN_CONTACT = {
   tiltZDeg: 18.0,
-  offset: [0.0, 0.0821, -0.2657] as const,
+  offset: [0.0, 0.0821, -0.2678] as const,
 } as const;
 
 /**

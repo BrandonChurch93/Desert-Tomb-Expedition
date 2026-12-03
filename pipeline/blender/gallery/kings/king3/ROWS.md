@@ -45,8 +45,19 @@ and no outside texture is used.
 - A layer's light: its decoded value (RGB x alpha^4 x the layer's `range` from its `.json`) x the fire's flicker (`evaluateFlameState(...).flicker`, about 1; 0 when the torch is not lit).
 - Into the irradiance: the sum of the four layers x 0.3, plus 0.3 x `vec3(0.055, 0.030, 0.010)` while any of the four burns.
 - Into the indirect specular term: the sum x 0.3 x 0.62, plus 0.3 x `vec3(0.085, 0.048, 0.016)` while any of the four burns.
-- `KING3_STONE_LIGHT_NEUTRAL = 0.8`, King 3's own and not the bay's: on texels that are not metal, the colour of the light that falls on him (the fire layers and the hall's lamps alike) is drawn toward grey of the same luminance, in the diffuse terms only, so that the turquoise reads as teal under the amber fire. The maps keep the sheet's teal. The gold and every specular term keep the light's colour.
+- `KING3_STONE_LIGHT_NEUTRAL = 0` (the lead's ruling of Dec 3, 2026, 07:19 MST: a fill with no thing behind it). The shader block behind it is not emitted at 0; `king3.test.ts` holds the 0. The maps keep the sheet's teal: `measure_teal.py` writes `teal_check.json` (the sheet's teal against the albedo's median on the stone texels).
+- The light is the lead's from here: `src/world/gallery/lighting.ts` on the landing branch replaces this loader's own binding once its commit is named.
 - The other numbers are the first bay's own (`src/world/gallery/bay1/rgbm.ts`). The bake's fire is the bay's too (a point light of 260 W).
+
+## The lean as contact (`KING3_LEAN_CONTACT` in `src/world/gallery/kings/king3.ts`; `world/layout.json` is not changed)
+
+- The lead's ruling of Dec 3, 2026: contact, never a body inside another; no vertex deeper than 0.005 m inside pillar left 3 or the plinth's top.
+- `solve_lean.py` keeps x, searches the tilt, sets the lowest vertex on the plinth's top (y -2.80) and moves the figure along z until its deepest point lies 0.001 m in the pillar. "Smallest" is the largest distance any vertex moves from the layout's placing. Its numbers, the two other answers it found and the touch point are in `lean_contact.json`.
+- The numbers are for the lead to enter in the layout; until then the loader adds them to the layout's placing. The staging king is hidden at the layout's own placing.
+
+## The surface pass (`finish_king3.py`; `kit/04-LOOK.md`, 2, line 1)
+
+- In the normal and roughness maps only: fine hammer marks, small dents, scratches. Dust in creases and on upward faces only. The albedo and the metal of the gold carry none of the three.
 
 ## Credits (row for `CREDITS.md`)
 
@@ -61,12 +72,15 @@ BL=.tools/blender-4.5.17-linux-x64/blender         # Blender 4.5.17 LTS, with MP
 python3 pipeline/blender/gallery/kings/king3/measure_sheet.py          # the sheet's numbers -> sheet_table.json, SHEET_TABLE.md
 $BL -b --python pipeline/blender/gallery/kings/king3/build_king3.py    # the form -> out/work/king3/king3_form.blend, built_table.json, BUILT_TABLE.md
 $BL -b out/work/king3/king3_form.blend --python pipeline/blender/gallery/kings/king3/finish_king3.py   # UV sets, maps, king3.glb, manifest.json
-$BL -b out/work/king3/king3_maps.blend --python pipeline/blender/gallery/kings/king3/bake_king3_light.py   # lean_check.json, the four fire layers
+$BL -b out/work/king3/king3_maps.blend --python pipeline/blender/gallery/kings/king3/solve_lean.py           # the lean as contact -> lean_contact.json; copy its numbers into KING3_LEAN_CONTACT (the test compares)
+python3 pipeline/blender/gallery/kings/king3/measure_teal.py           # the stone's albedo against the sheet's teal -> teal_check.json
+$BL -b out/work/king3/king3_maps.blend --python pipeline/blender/gallery/kings/king3/bake_king3_light.py   # the four fire layers, the king placed by lean_contact.json
 $BL -b out/work/king3/king3_form.blend --python pipeline/blender/gallery/kings/king3/render_king3.py -- clay out/work/king3/king3_clay_front.png 32
 $BL -b out/work/king3/king3_maps.blend --python pipeline/blender/gallery/kings/king3/render_king3.py -- maps out/work/king3/king3_maps_front.png 48
 node tools/build.mjs                               # the still tool rebuilds dist/ only when code changed: after new models or maps, build first
 npm run still -- --view gallery.king3.close --tier film --size 2720x1530 --name king3_world_close
 python3 pipeline/blender/gallery/kings/king3/measure_world_face.py out/work/stills/king3_world_close.png   # mean luminance of the face's gold pixels
+python3 pipeline/blender/gallery/kings/king3/measure_still_arm.py out/work/king3/king3_maps_front.png   # the upper arm's gold run on a maps still, taken as on the sheet
 npx vitest run src/world/gallery/kings/king3.test.ts
 ```
 

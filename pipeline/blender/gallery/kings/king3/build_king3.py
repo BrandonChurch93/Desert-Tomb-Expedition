@@ -81,6 +81,7 @@ SHOULDER_SCULPT = {"x0": 0.105, "x1": 0.170, "out": 0.008, "out_z": 0.585, "out_
 FLAP_FLARE = 0.07      # the cheek pieces' lower ends stand this share farther out than the helmet's band
 BROW_ARCH = 0.009      # the brow edge's drop from the middle to the temples (H)
 JAW_WIDEN = 0.10       # the lower face's widening
+DOME_POWER = 2.5       # the cap's outline: 2 is an ellipse, more is fuller at the temples
 CLAV_DROP_DEG = 6.0
 NECK_LEN_MAX = 2.3
 ARM_BONES = lambda s: [f"upperarm_{s}", f"lowerarm_{s}", f"hand_{s}"] + [f"{f}_0{i}_{s}" for f in ("index", "middle", "ring", "pinky", "thumb") for i in (1, 2, 3)]
@@ -757,9 +758,14 @@ def build():
     th_f = math.asin(min(1.0, 0.5 * T["face_w"] * H / a))   # where the flap's front edge stands, from the front
     NH, NV = 72, 22
 
+    def dome_s(z):
+        """The cap's outline above its widest row: fuller than an ellipse, a round cap close to the skull (sheet)."""
+        u = min(1.0, max(0.0, (z - z_eq) / c))
+        return (1.0 - u ** DOME_POWER) ** (1.0 / DOME_POWER)
+
     def helmet_pt(th, z, bump=0.0):
         if z >= z_eq:
-            s = math.sqrt(max(0.0, 1.0 - ((z - z_eq) / c) ** 2))
+            s = dome_s(z)
         else:
             s = 1.0 + FLAP_FLARE * ((z_eq - z) / (z_eq - z_flap)) ** 1.5   # the cheek pieces stand out to the jaw's sides (sheet)
         s += bump / a
@@ -809,16 +815,26 @@ def build():
             continue
         zz = min(v.co.z, z_top - 0.012 * H)
         dth = abs(math.atan2(v.co.x, -(v.co.y - head_c.y)))
-        if not (zz > z_brow + 0.003 * H or dth > th_f + math.radians(3.0)):
-            continue
-        s_ = math.sqrt(max(0.0, 1.0 - ((zz - z_eq) / c) ** 2)) if zz >= z_eq else 1.0 + FLAP_FLARE * ((z_eq - zz) / (z_eq - z_flap)) ** 1.5
+        # inside the window the brow stands free; toward the temples and up under the band it goes back in by a soft step,
+        # so that no bar with square ends stands across the forehead
+        if zz > z_brow + 0.003 * H or dth > th_f + math.radians(3.0):
+            w_in = 1.0
+        else:
+            k1 = min(1.0, max(0.0, (dth - (th_f - math.radians(16.0))) / math.radians(19.0)))
+            k2 = min(1.0, max(0.0, (zz - (z_brow - 0.014 * H)) / (0.017 * H)))
+            w_in = max(k1 * k1 * (3 - 2 * k1), k2 * k2 * (3 - 2 * k2))
+            if w_in <= 0.0:
+                continue
+        s_ = dome_s(zz) if zz >= z_eq else 1.0 + FLAP_FLARE * ((z_eq - zz) / (z_eq - z_flap)) ** 1.5
         ai, bi = max(1e-3, a * s_ - 0.0075 * H), max(1e-3, b * s_ - 0.0075 * H)
         rel = (v.co.x / ai) ** 2 + ((v.co.y - head_c.y) / bi) ** 2
         if rel > 1.0:
             q = 1.0 / math.sqrt(rel)
+            q = 1.0 + (q - 1.0) * w_in
             v.co.x *= q
             v.co.y = head_c.y + (v.co.y - head_c.y) * q
-        v.co.z = zz
+        if w_in >= 1.0:
+            v.co.z = zz
     hv = []
     for i in range(NV + 1):
         row = []
@@ -831,11 +847,11 @@ def build():
             bump = 0.0
             if d < th_f + math.radians(4):
                 if z < brow_z(d) + 0.016 * H:
-                    bump = 0.0028 * H          # the brow band
+                    bump = 0.0050 * H          # the brow band
                 elif z < plate_top(th):
-                    bump = 0.0022 * H          # the peaked brow plate
+                    bump = 0.0032 * H          # the peaked brow plate
             elif z < z_flap + 0.012 * H:
-                bump = 0.002 * H               # the flap's lower rim
+                bump = 0.0035 * H              # the flap's lower rim
             row.append(helmet_pt(th, z, bump))
         hv.append(row)
     bmh = bmesh.new()
