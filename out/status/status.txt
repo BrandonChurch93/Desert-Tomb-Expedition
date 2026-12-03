@@ -1,13 +1,13 @@
 Decision needed: Review stop 2, the sound test (delivered Dec 2, 2026, 11:53 PM MT): approve it, or send notes.
 The build keeps running while this waits: the work on the look goes on, and only further paid sound waits for the answer.
 
-Status (Dec 3, 2026, 10:01 AM MT): Phase 3 (The look sample), in progress
+Status (Dec 3, 2026, 10:23 AM MT): Phase 3 (The look sample), in progress
 What landed:
-- This hour's world is now the build's current world in the repo: hall, flames, lit air and five kings; each part still a stand-in.
-- The tower-crowned king has a narrower beard and gold set from his sheet; his blue zigzags still read black and green.
-- The leaning king's dark smudges at the neck are mended; his feet still hang above his plinth.
-- Headset choices approved by the manager until you say otherwise: right main hand, trigger is "use", stick click runs, hand-tracking optional, reach 0.35 m.
-Attached: Desert Tomb Expedition - Work in Progress 50 - Gallery Hall and First Bay in the World - 2720x1530.png (the hall from the look pick's camera, the same picture as in the last status, reported 9:22 AM MT: still the newest from this camera that the lead has checked; work in progress, not judged; still missing in it: light rays through the dust, embers, cobwebs that read, sand banks, worn gold, a paler floor; the figures further back are staging in code); Desert Tomb Expedition - Look Pick - 2720x1530.png (your look pick, to set beside it); Desert Tomb Expedition - Work in Progress 53 - King 6 in the World - 2720x1530.png (the tower-crowned king, newest, reported 9:40 AM MT, in his builder's own copy of the hall: work in progress, not judged; narrower beard, rod and rope read; his zigzags read black and green where his sheet has blue, and the tower on his crown reads brown; orange square specks float over the wall; the red figure at the right is staging in code); Desert Tomb Expedition - Work in Progress 54 - King 3 in the World - 2720x1530.png (the leaning king, newest, reported 9:59 AM MT, in his builder's own copy of the hall: work in progress, not judged; sun-ray crown, mace, spear and lattice robe read; his feet hang in the air above the tilted plinth; orange square specks float over the wall; the dark red figures at both sides are staging in code); Desert Tomb Expedition - Preview 02 - Blockout Walk - 1280x720.mp4 (the newest finished preview video, of Phase 2, unchanged)
+- Light rays cross from the torches to the floor, golden haze reaches nearer and embers drift low: nearer your look pick than any still before.
+- The first king's eyes now read inside their lids, his ears lie close, and his collar shows blue, turquoise and one red line.
+- The joined hall's newest state has cobwebs and stronger light, but reads far brighter and flatter than your look pick; it is being corrected.
+- Found by measure why the kings' blue stone reads dark: the gold's mirror shine was also applied to stone; the mend is in work.
+Attached: Desert Tomb Expedition - Work in Progress 55 - Gallery Hall and First Bay in the World - 2720x1530.png (the hall from the look pick's camera, newest from the flames' builder, reported 10:00 AM MT: work in progress, not judged; light rays, golden haze and embers are in; still missing in it: darkness between the fires, sharper rays, more embers, cobwebs, worn gold; the kings in it are an hour old); Desert Tomb Expedition - Look Pick - 2720x1530.png (your look pick, to set beside it); Desert Tomb Expedition - Work in Progress 56 - Gallery Hall in the World - 2720x1530.png (the joined hall's newest state, reported 10:11 AM MT, with the newest tower-crowned and ram-horned kings and readable cobwebs: work in progress, not judged; it reads far brighter and flatter than your look pick and has no rays or embers yet; it is being corrected and is not in the repo); Desert Tomb Expedition - Work in Progress 57 - King Close in the World - 2720x1530.png (the first king close up, newest, reported 10:00 AM MT, in his builder's own bay: work in progress, not judged; eyes inside the lids, ears close, collar in blue, turquoise and one red line; the wall behind him is not the hall's, and the red blocks at the right edge are staging in code); Desert Tomb Expedition - Preview 02 - Blockout Walk - 1280x720.mp4 (the newest finished preview video, of Phase 2, unchanged)
 
 Phases remaining:
 - Phase 3 (The look sample), in progress: the gallery of kings finished, with scorpion and hands | You receive: Review stop 1: two stills, a clip, the human-motion clip
@@ -17,11 +17,11 @@ Phases remaining:
 - Phase 7 (Quality finish and delivery): the last judged round, the final render, the review page | You receive: the two final cuts, the review page, the live address
 
 Open items:
-- Next: a reported newer hall, with brighter pillars, readable cobwebs and blues that read blue, is checked by the lead and then taken in.
-- Still missing in the hall: light rays through the dust, embers, softer sand, worn gold, a blue ceiling; dust specks draw as orange squares.
-- Still missing on the kings: the first king's eyes, ears and collar colours; finished faces and hands on the others; the leaning king's footing.
+- Next: the joined hall brought down to your look pick's darkness, with rays, embers and newest kings taken in; then it goes into the repo.
+- Still missing in the hall: darkness between the fires, sharper rays, more embers, thinner cobwebs, softer sand, worn gold, small soft dust specks.
+- Still missing on the kings: wear on the first king's gold; the ram-horned king's moustache and steel sickle; the leaning king's footing; finished hands.
 - The scorpion, the hands and every other place are staging in code, the look of no part. Review stop 1 and the quality clock wait.
 Score: none yet. No unit has been judged, so there is no lowest unit. The aim is 9, the minimum 7.
-Quality hours: 0.00 used of 36, 36.00 left. The clock is not started: it starts when the first unit has no stand-in left in it. Half is held back for the finished film: until the build team has finished, 18.00 hours may be used, and 18.00 of those are left. (last tick Dec 3, 2026, 10:00 AM MT)
-ElevenLabs credits: 2,072 spent of the first cap of 3,000; 600 of the cap are kept for your notes. MEASURED from the ledger at 10:01 AM MT: no paid call since Dec 2, 2026, 10:47 PM MT.
-Links: https://github.com/BrandonChurch93/Desert-Tomb-Expedition, branch main, commit 57b6cb1; the working copy, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q ; the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ
+Quality hours: 0.00 used of 36, 36.00 left. The clock is not started: it starts when the first unit has no stand-in left in it. Half is held back for the finished film: until the build team has finished, 18.00 hours may be used, and 18.00 of those are left. (last tick Dec 3, 2026, 10:22 AM MT)
+ElevenLabs credits: 2,072 spent of the first cap of 3,000; 600 of the cap are kept for your notes. MEASURED from the ledger at 10:23 AM MT: no paid call since Dec 2, 2026, 10:47 PM MT.
+Links: https://github.com/BrandonChurch93/Desert-Tomb-Expedition, branch main, commit 9c18724; the working copy, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q ; the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ
