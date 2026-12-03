@@ -216,6 +216,8 @@ export class BlockoutScene {
   readonly pillarsUnit!: PillarsUnitResult;
   readonly treasuryUnit!: TreasuryUnitResult;
   readonly bridgeUnit!: BridgeUnitResult;
+  /** The blades' angles and fallen flags of the state drawn last (see `drawBladesFromState`); null before any state is drawn. */
+  private lastBladeState: { anglesRad: number[]; fallen: boolean[] } | null = null;
   readonly keyroomUnit!: KeyroomUnitResult;
   readonly galleryUnit!: GalleryBuildResult;
   readonly burialUnit!: BurialUnitResult;
@@ -857,6 +859,8 @@ export class BlockoutScene {
     this.pillarsUnit.update(t);
     this.treasuryUnit.update(t);
     this.bridgeUnit.update(t);
+    // The bridge unit swings its blades by its own time; once a state has been drawn, the state's angles stand.
+    if (this.lastBladeState) this.drawBladesFromState(this.lastBladeState);
     this.keyroomUnit.update(t);
     this.burialUnit.update(t);
     this.escapeUnit.update(t);
@@ -879,6 +883,22 @@ export class BlockoutScene {
     }
     this.lastTorchLit = tools.inventory.torch.lit;
     this.torchAsset.update(this.simTimeS, this.lastTorchLit);
+  }
+
+  /**
+   * The drawn blade's turn is the state's (`MechanismState.bladeAnglesRad`), in every frame: what is seen is what the
+   * state holds (kit/02-SUBJECT.md line 249, each step timed between the blades). The bridge unit swings its blades by
+   * a time of its own, with its own period and phases, and nothing in the live draw steps that time, so the drawn blades
+   * stood still while the state's swung. Here the pivot is turned to the state's angle, also for a frame drawn between
+   * two ticks. A fallen blade keeps the unit's fallen look (15 % of the angle, dropped down the shaft). No state is written.
+   */
+  private drawBladesFromState(b: { readonly anglesRad: readonly number[]; readonly fallen: readonly boolean[] }): void {
+    const blades = this.bridgeUnit.blades;
+    for (let i = 0; i < blades.length; i++) {
+      const angle = b.anglesRad[i];
+      if (!Number.isFinite(angle)) continue;
+      blades[i].pivotGroup.rotation.z = b.fallen[i] ? angle * 0.15 : angle;
+    }
   }
 
   /** Convenience helper to sync mechanisms, tools, and time-stepped unit animations from a FullWalkState. */
@@ -936,6 +956,8 @@ export class BlockoutScene {
     for (let i = 0; i < this.bridgeUnit.blades.length; i++) {
       this.bridgeUnit.blades[i].setDropped(m.bladeFallen[i] ? 1 : 0);
     }
+    this.lastBladeState = { anglesRad: [...m.bladeAnglesRad], fallen: [...m.bladeFallen] };
+    this.drawBladesFromState(this.lastBladeState);
     const basinLit = m.bridgeOilBasinLit;
     const farLit = m.bridgeFarBowlsLit;
     this.bridgeUnit.setFiresLit(

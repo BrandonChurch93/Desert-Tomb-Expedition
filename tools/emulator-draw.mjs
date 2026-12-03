@@ -54,7 +54,7 @@ const THINGS = [
   { name: "the sarcophagus's lid", mech: { sarcophagusUnlocked: true, sarcophagusLidOpenProgress: 0.001 }, key: 'lidX', read: 'drawn part, the lid\'s place along its slide', unit: 'mm', scale: 1000, even: true },
   { name: "the escape's sand in the burial chamber", place: [0, -108], mech: { escapeActive: true, escapeFurthestRoom: 'burial' }, key: 'sandBurialDrawnFrom', read: 'drawn from, the sand\'s depth', unit: 'mm', scale: 1000, even: true },
   // The blade: the number the picture is made from is measured (the state's angle, blended). The drawn part itself is
-  // read beside it (`also`): in the live staging it stands still, which the run reports as found and does not pass.
+  // read beside it (`also`) and checked against that number in every frame (the mend of follow-up 9: src/scenes/blockout.ts, drawBladesFromState).
   { name: 'a swinging blade, seen from the near ledge', place: [0.5, -55.2], mech: null, key: 'bladeDrawnFrom', also: 'bladeTurn', read: 'drawn from, the state\'s angle of the first blade', unit: 'deg', scale: 180 / Math.PI, even: false },
 ];
 
@@ -74,8 +74,11 @@ async function secondOfThing(thing, hz, blend) {
     if (d.some((v) => typeof v !== 'number')) throw new Error(`${thing.name}: the frame has no drawn value ${thing.key}`);
     const steps = d.slice(2).map((v, i) => Math.abs(v - d[i + 1]));
     const also = thing.also ? r.drawn.map((f) => f.things[thing.also]) : null;
-    const alsoRange = also && also.every((v) => typeof v === 'number') ? Math.max(...also) - Math.min(...also) : null;
-    return { frames: d.length, ticks: r.tick - before.tick, max: Math.max(...steps), min: Math.min(...steps), all: Math.abs(d[d.length - 1] - d[0]), alsoRange, inputs: r.inputsSha256, state: r.stateSha256 };
+    const alsoOk = also && also.every((v) => typeof v === 'number');
+    const alsoRange = alsoOk ? Math.max(...also) - Math.min(...also) : null;
+    // The drawn part against the number its frame was drawn from, frame by frame: the largest difference.
+    const alsoOff = alsoOk ? Math.max(...also.map((v, i) => Math.abs(v - d[i]))) : null;
+    return { frames: d.length, ticks: r.tick - before.tick, max: Math.max(...steps), min: Math.min(...steps), all: Math.abs(d[d.length - 1] - d[0]), alsoRange, alsoOff, inputs: r.inputsSha256, state: r.stateSha256 };
   } finally { await e.close(); }
 }
 
@@ -170,8 +173,8 @@ try {
         check(plain.min < 1e-12 && blent.min > 0, `${hz} Hz emulator, ${thing.name} swings as a pendulum, so its steps are not even by its nature: without the blend a frame of no tick stands still, with it no frame does`, `no blend smallest ${u(plain.min)}, largest ${u(plain.max)}; blended smallest ${u(blent.min)}, largest ${u(blent.max)}`);
       }
       if (thing.also) {
-        const still = plain.alsoRange !== null && blent.alsoRange !== null && plain.alsoRange < 1e-12 && blent.alsoRange < 1e-12;
-        lines.push(`${hz} Hz ${thing.name}, emulator | the drawn part itself (the first blade's pivot, its turn read from the scene): it turns ${plain.alsoRange === null ? 'UNKNOWN (no part to read)' : u(plain.alsoRange)} in the second without the blend and ${blent.alsoRange === null ? 'UNKNOWN' : u(blent.alsoRange)} with it${still ? ' | NOT AS THE KIT HAS IT (kit/02-SUBJECT.md line 249, "Crosses the bridge": each step is timed between the blades): the drawn blade stands still while the state\'s blade swings. The live draw (src/core/engine.ts, syncBlockoutVisuals) never calls the staging\'s time step (src/scenes/blockout.ts, step), which is what swings the bridge unit\'s blades (src/world/bridge/index.ts, update). Left as it is: to swing them changes what the staging draws. For the lead to rule' : ''}`);
+        lines.push(`${hz} Hz ${thing.name}, emulator | the drawn part itself (the first blade's pivot, its turn read from the scene): it turns through ${plain.alsoRange === null ? 'UNKNOWN (no part to read)' : u(plain.alsoRange)} in the second without the blend and ${blent.alsoRange === null ? 'UNKNOWN' : u(blent.alsoRange)} with it; against the state's angle its frame was drawn from, the largest difference in any frame is ${plain.alsoOff === null ? 'UNKNOWN' : u(plain.alsoOff)} without the blend and ${blent.alsoOff === null ? 'UNKNOWN' : u(blent.alsoOff)} with it`);
+        check(plain.alsoOff !== null && blent.alsoOff !== null && plain.alsoOff < 1e-12 && blent.alsoOff < 1e-12 && plain.alsoRange > 0 && blent.alsoRange > 0, `${hz} Hz emulator, the drawn blade's turn is the state's angle in every frame, with and without the blend, and it swings (kit/02-SUBJECT.md line 249)`, `largest difference ${plain.alsoOff === null ? 'UNKNOWN' : u(plain.alsoOff)} without the blend, ${blent.alsoOff === null ? 'UNKNOWN' : u(blent.alsoOff)} with it; it turns through ${plain.alsoRange === null ? 'UNKNOWN' : u(plain.alsoRange)} and ${blent.alsoRange === null ? 'UNKNOWN' : u(blent.alsoRange)}`);
       }
       check(blent.state === plain.state && blent.inputs === plain.inputs && blent.ticks === plain.ticks, `${hz} Hz emulator, the blend does not touch the state of ${thing.name}`, `${blent.ticks} ticks both; inputs sha256 ${blent.inputs}; end state sha256 ${blent.state}`);
     }

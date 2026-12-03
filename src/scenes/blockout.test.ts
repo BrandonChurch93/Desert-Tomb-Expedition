@@ -6,7 +6,7 @@
 import { describe, it, expect } from 'vitest';
 import { ALL_UNIT_IDS, BlockoutScene, PURE_CODE_BUILT_PART_IDS } from './blockout';
 import { LAYOUT_AREAS, floorHeightAt, resolveHorizontalCollision } from './colliders';
-import { createInitialMechanismState, stepMechanisms } from './mechanisms';
+import { BLADE_Z_POSITIONS, createInitialMechanismState, stepMechanisms } from './mechanisms';
 import { KEYROOM_SPIKED_CEILING } from '../world/keyroom';
 import { BURIAL_SARCOPHAGUS } from '../world/burial';
 
@@ -156,6 +156,45 @@ describe('src/scenes/blockout.ts', () => {
     // Escape overlay active and progressed
     expect(blockout.escapeUnit.isActive()).toBe(true);
     expect(blockout.escapeUnit.getEscapeProgress()).toBeGreaterThan(0.4);
+
+    blockout.dispose();
+  });
+
+  it('draws each swinging blade at the state\'s angle, at every tick and between two ticks, and a time step does not take it back', () => {
+    // kit/02-SUBJECT.md line 249: the walker crosses the bridge with each step timed between the blades. What is drawn
+    // must be what the state holds (the lead's ruling, follow-up 9): the drawn blade's turn is `bladeAnglesRad`.
+    const blockout = new BlockoutScene(1);
+    const mech = createInitialMechanismState(1);
+    const drawn = (i: number): number => blockout.bridgeUnit.blades[i].pivotGroup.rotation.z;
+    for (let i = 0; i < 4; i++) expect(blockout.bridgeUnit.blades[i].z).toBeCloseTo(BLADE_Z_POSITIONS[i], 6);
+
+    const seen: number[] = [];
+    for (let tick = 1; tick <= 600; tick++) {
+      stepMechanisms(mech, 1 / 60, tick / 60, [0, -3.5, -55.2], false, false);
+      if (tick === 1 || tick === 37 || tick === 120 || tick === 600) {
+        blockout.syncFromMechanisms(mech);
+        for (let i = 0; i < 4; i++) expect(drawn(i)).toBe(mech.bladeAnglesRad[i]);
+        // The staging's time step (the units' own animation by time) leaves the blades where the state has them.
+        blockout.step(tick, 1 / 60);
+        for (let i = 0; i < 4; i++) expect(drawn(i)).toBe(mech.bladeAnglesRad[i]);
+        seen.push(drawn(0));
+      }
+    }
+    // The drawn blade moves: no two of the four ticks read show it at the same turn.
+    expect(new Set(seen).size).toBe(4);
+
+    // A frame between two ticks (the session's blend) is drawn from a state of its own: the blade is drawn at that angle.
+    const between = createInitialMechanismState(1);
+    between.bladeAnglesRad = [0.123456, -0.2, 0.3, -0.45];
+    blockout.syncFromMechanisms(between);
+    for (let i = 0; i < 4; i++) expect(drawn(i)).toBe(between.bladeAnglesRad[i]);
+
+    // A fallen blade (the escape) keeps the unit's fallen look: 15 % of the angle the state stopped it at, dropped down the shaft.
+    between.bladeFallen = [true, false, false, false];
+    blockout.syncFromMechanisms(between);
+    expect(drawn(0)).toBeCloseTo(0.123456 * 0.15, 12);
+    expect(drawn(1)).toBe(-0.2);
+    expect(blockout.bridgeUnit.blades[0].pivotGroup.position.y).toBeLessThan(blockout.refs.bladeBaseY[0] - 12);
 
     blockout.dispose();
   });
