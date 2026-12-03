@@ -452,9 +452,10 @@ export async function loadGalleryArchitecture(
       if (def.alpha) {
         material.transparent = true;
         material.opacity = GALLERY_LIGHTING_CONFIG.cobwebOpacity;
+        material.color.setScalar(GALLERY_LIGHTING_CONFIG.cobwebLift);
         material.depthWrite = false;
         material.side = THREE.DoubleSide;
-        material.alphaTest = 0.02;
+        material.alphaTest = 0.05;
         material.envMapIntensity = 0.0;
       }
       applyGalleryFireLight(material, {
@@ -462,6 +463,9 @@ export async function loadGalleryArchitecture(
         maxLight: partName === 'torch' ? ARCH_TORCH_LIGHT_CAP : ARCH_NO_LIGHT_CAP,
         instanced: true,
         decodeRgbmPow4: false,
+        // Remove the 0.00 upright-layout-solid shadow rectangle baked onto plinth_broken's top face
+        // (pack_0..3, kingsInBake) by bilinearly interpolating plinth_broken's own surrounding baked firelight.
+        inpaintUv1Rect: partName === 'plinth_broken' ? [0.035, 0.65, 0.255, 0.91] : undefined,
       });
       if (!def.alpha) {
         envCapture.registerMaterial(material);

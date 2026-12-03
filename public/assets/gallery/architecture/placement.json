@@ -34,7 +34,7 @@
   },
   "plinth_broken": {
    "glb": "plinth_broken.glb",
-   "triangles": 82,
+   "triangles": 99,
    "maps": [
     1024,
     1024
@@ -169,7 +169,7 @@
   },
   "sand": {
    "glb": "sand.glb",
-   "triangles": 882,
+   "triangles": 1442,
    "maps": [
     2048,
     1024
