@@ -1,6 +1,6 @@
 // Phase 4 unit builder for Area 3 (The entry ramp / descending entry corridor).
 // Deterministic seeded PRNG, procedural Three.js geometry + PBR textures, zero external URLs, zero bpy.
-// Zero stand-ins (userData.isStandIn = false, userData.standin = false, userData.unit = 'ramp').
+// Staging in code, stand-in (userData.isStandIn = true, userData.standin = true, userData.unit = 'ramp').
 
 import * as THREE from 'three';
 import { hashString, SeededRandom, smoothNoise } from '../../core/random';
@@ -67,8 +67,8 @@ export function buildRampUnit(options: RampBuildOptions = {}): RampUnitResult {
   const group = new THREE.Group();
   group.name = `area_${RAMP_AREA_ID}_${RAMP_UNIT}`;
   group.userData = {
-    isStandIn: false,
-    standin: false,
+    isStandIn: true,
+    standin: true,
     areaId: RAMP_AREA_ID,
     unit: RAMP_UNIT,
     tier,
@@ -100,8 +100,8 @@ export function buildRampUnit(options: RampBuildOptions = {}): RampUnitResult {
     RAMP_LIGHTING.daylight.targetPosition[2],
   );
   daylightLight.userData = {
-    isStandIn: false,
-    standin: false,
+    isStandIn: true,
+    standin: true,
     areaId: RAMP_AREA_ID,
     unit: RAMP_UNIT,
     lightGroup: 'openings',
@@ -136,8 +136,8 @@ export function buildRampUnit(options: RampBuildOptions = {}): RampUnitResult {
     light.position.set(spec.firePoint[0], spec.firePoint[1], spec.firePoint[2]);
     light.visible = false;
     light.userData = {
-      isStandIn: false,
-      standin: false,
+      isStandIn: true,
+      standin: true,
       areaId: RAMP_AREA_ID,
       unit: RAMP_UNIT,
       lightGroup: 'fires',

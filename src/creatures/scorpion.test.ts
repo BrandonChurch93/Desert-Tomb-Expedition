@@ -103,17 +103,17 @@ function runFullActionSequence(seed: number): {
 }
 
 describe('Phase 3 hero giant scorpion rig & procedural chitin PBR surface', () => {
-  it('has ZERO stand-ins (userData.isStandIn === false, unit === scorpion) and builds all anatomical hero parts', () => {
+  it('flags code-staged scorpion meshes as stand-ins (userData.isStandIn === true, unit === scorpion) and builds all anatomical hero parts', () => {
     const rig = new ScorpionRig(showcaseConfig.seed);
-    expect(rig.root.userData.isStandIn).toBe(false);
-    expect(rig.root.userData.standin).toBe(false);
+    expect(rig.root.userData.isStandIn).toBe(true);
+    expect(rig.root.userData.standin).toBe(true);
     expect(rig.root.userData.unit).toBe('scorpion');
 
     const meshNames: string[] = [];
     const groupNames: string[] = [];
     rig.root.traverse((obj) => {
-      expect(obj.userData.isStandIn).toBe(false);
-      expect(obj.userData.standin).toBe(false);
+      expect(obj.userData.isStandIn).toBe(true);
+      expect(obj.userData.standin).toBe(true);
       expect(obj.userData.unit).toBe('scorpion');
       if (obj instanceof THREE.Mesh) {
         meshNames.push(obj.name);
@@ -185,7 +185,7 @@ describe('Phase 3 hero giant scorpion rig & procedural chitin PBR surface', () =
     const rig = new ScorpionRig(showcaseConfig.seed);
     const stats = rig.getBudgetStats();
 
-    expect(stats.standInMeshCount).toBe(0);
+    expect(stats.standInMeshCount).toBe(stats.totalMeshCount);
     expect(stats.totalMeshCount).toBeGreaterThan(0);
     expect(stats.triangles).toBeGreaterThan(2000);
     expect(stats.triangles).toBeLessThanOrEqual(25000);

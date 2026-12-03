@@ -5,6 +5,10 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import {
   IRON_TORCH_HOLDERS,
+  MESSAGE_CANVAS_SPEC,
+  MESSAGE_FONT_FAMILY,
+  MESSAGE_FONT_LICENSE,
+  MESSAGE_FONT_WEIGHT,
   MESSAGE_VISUAL_STYLE,
   PRIMARY_TOOL_IDS,
   createFloatingWordSprite,
@@ -103,5 +107,39 @@ describe('src/hands/tools.ts', () => {
     expect(check.allowed).toBe(true);
     expect(check.missingTools).toEqual([]);
     expect(check.worldMessages).toEqual([]);
+  });
+
+  it('uses the bundled SIL OFL regular-weight Gelasio serif face with no system font fallback', () => {
+    expect(MESSAGE_FONT_FAMILY).toBe('Gelasio');
+    expect(MESSAGE_FONT_WEIGHT).toBe('400');
+    expect(MESSAGE_FONT_LICENSE).toBe('OFL-1.1');
+    expect(MESSAGE_VISUAL_STYLE.fontFamily).toBe('"Gelasio"');
+    expect(MESSAGE_VISUAL_STYLE.fontFamily).not.toMatch(/Georgia|Times|serif/i);
+  });
+
+  it('draws letters sharp at 4K film resolution from messages.readDistanceM down to half that distance', () => {
+    // 16:9 horizontal capture FOV from config/showcase.json (70 deg) -> vertical half-tan
+    const hFovDeg = showcaseConfig.formats.captureFovDegrees;
+    const aspect = 16 / 9;
+    const tanHalfV = Math.tan(((hFovDeg * Math.PI) / 180) / 2) / aspect;
+    const filmHeightPx = 2160; // film.finalResolution: 4K (3840x2160)
+    const readDistM = showcaseConfig.messages.readDistanceM;
+    const worldH = MESSAGE_VISUAL_STYLE.worldLineHeightM;
+
+    // World size remains unchanged at Phase 2's 0.14 m
+    expect(worldH).toBe(0.14);
+
+    // At readDistanceM and at half readDistanceM, 1 letter pixel covers <= 1 frame pixel at 4K
+    for (const d of [readDistM, readDistM / 2]) {
+      const frustumHeightM = 2 * d * tanHalfV;
+      const projectedSpritePx = (worldH / frustumHeightM) * filmHeightPx;
+      const framePxPerLetterPx = projectedSpritePx / MESSAGE_CANVAS_SPEC.canvasHeightPx;
+      expect(framePxPerLetterPx).toBeLessThanOrEqual(1.0);
+    }
+
+    // Exact 4x scale preserves Phase 2 CAP_RATIO
+    const phase2CapRatio = (64 * 0.7) / Math.ceil(64 * 1.4 + 28 * 2);
+    const currentCapRatio = (MESSAGE_CANVAS_SPEC.fontPx * 0.7) / MESSAGE_CANVAS_SPEC.canvasHeightPx;
+    expect(currentCapRatio).toBeCloseTo(phase2CapRatio, 6);
   });
 });

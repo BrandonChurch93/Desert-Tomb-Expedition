@@ -135,8 +135,8 @@ function tagFrontMesh(
   moves = false,
 ): THREE.Mesh {
   mesh.userData = {
-    isStandIn: false,
-    standin: false,
+    isStandIn: true,
+    standin: true,
     unit: FRONT_UNIT,
     areaId: FRONT_AREA_ID,
     solidName,

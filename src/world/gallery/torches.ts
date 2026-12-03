@@ -89,7 +89,8 @@ export function buildGalleryTorches(
   const bronzeMesh = new THREE.Mesh(bronzeGeom, materials.bronzeSconce);
   bronzeMesh.name = 'gallery_torch_sconces_bronze';
   bronzeMesh.userData = {
-    standin: false,
+    isStandIn: true,
+    standin: true,
     areaId: GALLERY_AREA_ID,
     unit: GALLERY_UNIT,
     solidName: bronzeMesh.name,
@@ -100,7 +101,8 @@ export function buildGalleryTorches(
   const ironMesh = new THREE.Mesh(ironGeom, materials.ironBracket);
   ironMesh.name = 'gallery_torch_brackets_iron';
   ironMesh.userData = {
-    standin: false,
+    isStandIn: true,
+    standin: true,
     areaId: GALLERY_AREA_ID,
     unit: GALLERY_UNIT,
     solidName: ironMesh.name,
@@ -116,7 +118,8 @@ export function buildGalleryTorches(
   const flameCores = new THREE.InstancedMesh(coreGeom, materials.flameCore, GALLERY_TORCHES.length);
   flameCores.name = 'gallery_torch_flames_core';
   flameCores.userData = {
-    standin: false,
+    isStandIn: true,
+    standin: true,
     areaId: GALLERY_AREA_ID,
     unit: GALLERY_UNIT,
     solidName: flameCores.name,
@@ -126,7 +129,8 @@ export function buildGalleryTorches(
   const flameOuters = new THREE.InstancedMesh(outerGeom, materials.flameOuter, GALLERY_TORCHES.length);
   flameOuters.name = 'gallery_torch_flames_outer';
   flameOuters.userData = {
-    standin: false,
+    isStandIn: true,
+    standin: true,
     areaId: GALLERY_AREA_ID,
     unit: GALLERY_UNIT,
     solidName: flameOuters.name,
