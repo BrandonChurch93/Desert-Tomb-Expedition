@@ -238,8 +238,7 @@ def build_all_materials(cc0):
     rgb_bw = nodes.new("ShaderNodeRGBToBW")
     links.new(tex_gg.outputs["Color"], rgb_bw.inputs["Color"])
 
-    # Follow-Up 27 Item 5: satin beaten antique gold with fine albedo patina variation from king1_gold_surface_t1.png
-    # (gives crown ~14% and cheek ~20% beaten mottle while keeping gold satin, with smooth non-blotchy hollow AO!)
+    # Follow-Up 28 Item 4: smooth softly worn satin gold (no fine glitter/speckle), matching T-D's smooth worn cast gold
     mr_pat = nodes.new("ShaderNodeMapRange")
     mr_pat.clamp = True
     mr_pat.inputs["From Min"].default_value = 0.22
@@ -247,8 +246,8 @@ def build_all_materials(cc0):
     mr_pat.inputs["To Min"].default_value = 0.0
     mr_pat.inputs["To Max"].default_value = 1.0
     links.new(rgb_bw.outputs["Val"], mr_pat.inputs["Value"])
-    col_pat = _mix_rgb(nodes, links, mr_pat.outputs["Result"], (0.58, 0.40, 0.11, 1.0), (1.00, 0.80, 0.28, 1.0))
-    col_g = _mix_rgb(nodes, links, 0.55, tex_gg.outputs["Color"], col_pat)
+    col_pat = _mix_rgb(nodes, links, mr_pat.outputs["Result"], (0.74, 0.54, 0.15, 1.0), (0.98, 0.78, 0.28, 1.0))
+    col_g = _mix_rgb(nodes, links, 0.22, tex_gg.outputs["Color"], col_pat)
     # Gentle smooth bronze hollow darkening (Distance 0.038, wide ramp 0.02..0.88, max 0.30 -> ZERO pale blotches on fists/knuckles!)
     ao_g = nodes.new("ShaderNodeAmbientOcclusion")
     ao_g.samples = 16
@@ -262,6 +261,32 @@ def build_all_materials(cc0):
     ramp_ao.color_ramp.elements[1].color = (0.0, 0.0, 0.0, 1.0)
     links.new(ao_g.outputs["AO"], ramp_ao.inputs["Fac"])
     col_g = _mix_rgb(nodes, links, ramp_ao.outputs["Color"], col_g, (0.20, 0.12, 0.025, 1.0))
+    # Follow-Up 28 Item 4: macro crown-flute valley AO (Generated Z > 0.78) to lift crown contrast toward T-D 14.42% without adding fine glitter
+    sep_gen_crown = nodes.new("ShaderNodeSeparateXYZ")
+    links.new(tc.outputs["Generated"], sep_gen_crown.inputs["Vector"])
+    mr_crown_mask = nodes.new("ShaderNodeMapRange")
+    mr_crown_mask.clamp = True
+    mr_crown_mask.inputs["From Min"].default_value = 0.78
+    mr_crown_mask.inputs["From Max"].default_value = 0.84
+    mr_crown_mask.inputs["To Min"].default_value = 0.0
+    mr_crown_mask.inputs["To Max"].default_value = 1.0
+    links.new(sep_gen_crown.outputs["Z"], mr_crown_mask.inputs["Value"])
+    ao_crown = nodes.new("ShaderNodeAmbientOcclusion")
+    ao_crown.samples = 16
+    ao_crown.only_local = True
+    ao_crown.inputs["Distance"].default_value = 0.14
+    ramp_crown_ao = nodes.new("ShaderNodeValToRGB")
+    ramp_crown_ao.color_ramp.interpolation = "EASE"
+    ramp_crown_ao.color_ramp.elements[0].position = 0.10
+    ramp_crown_ao.color_ramp.elements[0].color = (0.72, 0.72, 0.72, 1.0)
+    ramp_crown_ao.color_ramp.elements[1].position = 0.86
+    ramp_crown_ao.color_ramp.elements[1].color = (0.0, 0.0, 0.0, 1.0)
+    links.new(ao_crown.outputs["AO"], ramp_crown_ao.inputs["Fac"])
+    mul_crown_ao = nodes.new("ShaderNodeMath")
+    mul_crown_ao.operation = "MULTIPLY"
+    links.new(ramp_crown_ao.outputs["Color"], mul_crown_ao.inputs[0])
+    links.new(mr_crown_mask.outputs["Result"], mul_crown_ao.inputs[1])
+    col_g = _mix_rgb(nodes, links, mul_crown_ao.outputs["Value"], col_g, (0.10, 0.06, 0.012, 1.0))
     links.new(col_g, bsdf.inputs["Base Color"])
 
     # Metallic stays 0.88 on beaten satin gold, dipping smoothly to 0.72 in crevices
@@ -309,35 +334,34 @@ def build_all_materials(cc0):
     links.new(mr_up.outputs["Result"], add_r3.inputs[1])
     links.new(add_r3.outputs["Value"], bsdf.inputs["Roughness"])
 
-    # Normal map: EVEN hand-hammered dimples & fine micro-scratches from king1_gold_surface_t1.png over face, chest, arms, hands, crown
-    # Follow-Up 27 Item 5: restore crown (~14.4%) and cheek (~20%) beaten micro-contrast under satin roughness
+    # Normal map: Follow-Up 28 Item 4 — smooth softly worn cast gold (eliminate fine sandpaper/glitter speckle!)
     sep_gen_c = nodes.new("ShaderNodeSeparateXYZ")
     links.new(tc.outputs["Generated"], sep_gen_c.inputs["Vector"])
     mr_crown_b = nodes.new("ShaderNodeMapRange")
     mr_crown_b.clamp = True
     mr_crown_b.inputs["From Min"].default_value = 0.80
     mr_crown_b.inputs["From Max"].default_value = 0.88
-    mr_crown_b.inputs["To Min"].default_value = 0.72
-    mr_crown_b.inputs["To Max"].default_value = 0.62
+    mr_crown_b.inputs["To Min"].default_value = 0.10
+    mr_crown_b.inputs["To Max"].default_value = 0.08
     links.new(sep_gen_c.outputs["Z"], mr_crown_b.inputs["Value"])
     bump_gen = nodes.new("ShaderNodeBump")
-    bump_gen.inputs["Distance"].default_value = 0.0034
+    bump_gen.inputs["Distance"].default_value = 0.0012
     links.new(mr_crown_b.outputs["Result"], bump_gen.inputs["Strength"])
     links.new(rgb_bw.outputs["Val"], bump_gen.inputs["Height"])
     vor_ham = nodes.new("ShaderNodeTexVoronoi")
     vor_ham.feature = "SMOOTH_F1"
-    vor_ham.inputs["Scale"].default_value = 56.0
-    vor_ham.inputs["Smoothness"].default_value = 0.42
+    vor_ham.inputs["Scale"].default_value = 14.0
+    vor_ham.inputs["Smoothness"].default_value = 0.72
     links.new(tc.outputs["Object"], vor_ham.inputs["Vector"])
     mr_crown_h = nodes.new("ShaderNodeMapRange")
     mr_crown_h.clamp = True
     mr_crown_h.inputs["From Min"].default_value = 0.80
     mr_crown_h.inputs["From Max"].default_value = 0.88
-    mr_crown_h.inputs["To Min"].default_value = 0.48
-    mr_crown_h.inputs["To Max"].default_value = 0.42
+    mr_crown_h.inputs["To Min"].default_value = 0.14
+    mr_crown_h.inputs["To Max"].default_value = 0.12
     links.new(sep_gen_c.outputs["Z"], mr_crown_h.inputs["Value"])
     bump_ham = nodes.new("ShaderNodeBump")
-    bump_ham.inputs["Distance"].default_value = 0.0024
+    bump_ham.inputs["Distance"].default_value = 0.0014
     links.new(mr_crown_h.outputs["Result"], bump_ham.inputs["Strength"])
     links.new(vor_ham.outputs["Distance"], bump_ham.inputs["Height"])
     links.new(bump_gen.outputs["Normal"], bump_ham.inputs["Normal"])
@@ -441,22 +465,22 @@ def build_all_materials(cc0):
     ramp_groove = nodes.new("ShaderNodeValToRGB")
     ramp_groove.color_ramp.elements[0].position = 0.00
     ramp_groove.color_ramp.elements[0].color = (1.0, 1.0, 1.0, 1.0)
-    ramp_groove.color_ramp.elements[1].position = 0.110
+    ramp_groove.color_ramp.elements[1].position = 0.135
     ramp_groove.color_ramp.elements[1].color = (0.0, 0.0, 0.0, 1.0)
-    e_g2 = ramp_groove.color_ramp.elements.new(0.390)
+    e_g2 = ramp_groove.color_ramp.elements.new(0.365)
     e_g2.color = (0.0, 0.0, 0.0, 1.0)
     e_g3 = ramp_groove.color_ramp.elements.new(0.495)
     e_g3.color = (1.0, 1.0, 1.0, 1.0)
-    e_g4 = ramp_groove.color_ramp.elements.new(0.610)
+    e_g4 = ramp_groove.color_ramp.elements.new(0.635)
     e_g4.color = (0.0, 0.0, 0.0, 1.0)
-    e_g5 = ramp_groove.color_ramp.elements.new(0.890)
+    e_g5 = ramp_groove.color_ramp.elements.new(0.865)
     e_g5.color = (0.0, 0.0, 0.0, 1.0)
     e_g6 = ramp_groove.color_ramp.elements.new(1.00)
     e_g6.color = (1.0, 1.0, 1.0, 1.0)
     links.new(fract_v.outputs["Value"], ramp_groove.inputs["Fac"])
 
     col_chev = _mix_rgb(nodes, links, ramp_band.outputs["Color"], lapis_albedo, gold_albedo)
-    col_chev = _mix_rgb(nodes, links, ramp_groove.outputs["Color"], col_chev, (0.012, 0.008, 0.003, 1.0))
+    col_chev = _mix_rgb(nodes, links, ramp_groove.outputs["Color"], col_chev, (0.002, 0.001, 0.0005, 1.0))
     col = _add_ao_dirt(nodes, links, col_chev, dirt_col=(0.03, 0.02, 0.01, 1.0), strength=0.30, dist=0.16)
     links.new(col, bsdf.inputs["Base Color"])
 
@@ -484,15 +508,15 @@ def build_all_materials(cc0):
     links.new(mr_r.outputs["Result"], mix_r_g.inputs["A"])
     links.new(mix_r_g.outputs["Result"], bsdf.inputs["Roughness"])
 
-    # Crisp inlaid bevel bump at band boundaries + subtle lapis stone-joint bevel + fine hammer dimples on gold
+    # Crisp inlaid bevel bump at band boundaries + recessed groove bevel + broad gentle antique wear (no fine glitter!)
     vor_kh = nodes.new("ShaderNodeTexVoronoi")
     vor_kh.feature = "SMOOTH_F1"
-    vor_kh.inputs["Scale"].default_value = 58.0
-    vor_kh.inputs["Smoothness"].default_value = 0.35
+    vor_kh.inputs["Scale"].default_value = 16.0
+    vor_kh.inputs["Smoothness"].default_value = 0.70
     links.new(tc.outputs["Object"], vor_kh.inputs["Vector"])
     bump_kh = nodes.new("ShaderNodeBump")
-    bump_kh.inputs["Strength"].default_value = 0.28
-    bump_kh.inputs["Distance"].default_value = 0.0020
+    bump_kh.inputs["Strength"].default_value = 0.10
+    bump_kh.inputs["Distance"].default_value = 0.0014
     links.new(vor_kh.outputs["Distance"], bump_kh.inputs["Height"])
     bump_st = nodes.new("ShaderNodeBump")
     bump_st.inputs["Strength"].default_value = 0.30
@@ -500,15 +524,21 @@ def build_all_materials(cc0):
     links.new(ramp_st.outputs["Color"], bump_st.inputs["Height"])
     links.new(bump_kh.outputs["Normal"], bump_st.inputs["Normal"])
     bump_k = nodes.new("ShaderNodeBump")
-    bump_k.inputs["Strength"].default_value = 0.84
-    bump_k.inputs["Distance"].default_value = 0.006
+    bump_k.inputs["Strength"].default_value = 1.00
+    bump_k.inputs["Distance"].default_value = 0.009
     links.new(ramp_band.outputs["Color"], bump_k.inputs["Height"])
     links.new(bump_st.outputs["Normal"], bump_k.inputs["Normal"])
-    links.new(bump_k.outputs["Normal"], bsdf.inputs["Normal"])
+    bump_grv = nodes.new("ShaderNodeBump")
+    bump_grv.invert = True
+    bump_grv.inputs["Strength"].default_value = 0.90
+    bump_grv.inputs["Distance"].default_value = 0.007
+    links.new(ramp_groove.outputs["Color"], bump_grv.inputs["Height"])
+    links.new(bump_k.outputs["Normal"], bump_grv.inputs["Normal"])
+    links.new(bump_grv.outputs["Normal"], bsdf.inputs["Normal"])
 
-    # 2b. King 1 collar/circlet inlays & eye bronze (Follow-Up 26 Item 5: collar lapis calibrated to T-D collar median (76, 65, 108) with matte stone roughness)
+    # 2b. King 1 collar/circlet inlays & eye bronze (Follow-Up 28 Item 4: sky-turquoise faience matching T-D's turquoise, not jade green)
     for mname, tint, r_lo, r_hi, met in [
-        ("king_turquoise", (0.04, 0.34, 0.42, 1.0), 0.24, 0.38, 0.05),
+        ("king_turquoise", (0.055, 0.28, 0.54, 1.0), 0.24, 0.38, 0.05),
         ("king_terracotta", (0.24, 0.045, 0.035, 1.0), 0.38, 0.54, 0.02),
         ("king_obsidian", (0.068, 0.052, 0.165, 1.0), 0.58, 0.72, 0.04),
         ("king_eye_bronze", (0.24, 0.13, 0.035, 1.0), 0.42, 0.54, 0.76),
