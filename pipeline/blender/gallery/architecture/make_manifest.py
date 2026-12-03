@@ -16,10 +16,33 @@ def kind(rel):
         return 'map ' + rel.rsplit('_', 1)[-1].split('.')[0]
     if rel.startswith('lightmaps/'):
         return 'baked light' if rel.endswith('.png') else 'baked light index'
+    if rel.startswith('king1/'):
+        return "King 1's baked light" if rel.endswith('.png') else "King 1's baked light, notes"
     return 'placement' if rel == 'placement.json' else 'other'
 
 
+def king_sheets():
+    """king1/sheets.json: the list of King 1's own sheets (one a torch whose reach covers him), for the loader."""
+    kd = os.path.join(ROOT, 'king1')
+    if not os.path.isdir(kd):
+        return
+    rows = []
+    for n in sorted(os.listdir(kd)):
+        if n.startswith('fires_') and n.endswith('.json'):
+            j = json.load(open(os.path.join(kd, n)))
+            rows.append({'file': n[:-5] + '.png', 'fireId': j['fireId'], 'torchIndex': j['fireIndex'], 'range': j['range'],
+                         'distanceToKingM': j.get('distanceToKingM')})
+    if rows:
+        rows.sort(key=lambda r: r['torchIndex'])
+        j0 = json.load(open(os.path.join(kd, rows[0]['file'][:-4] + '.json')))
+        json.dump({'what': "King 1's own baked light, one sheet a torch whose reach covers him, in the first bay's form (rgbm_pow4, his second UV set).",
+                   'target': 'king_left1', 'model': j0.get('model'), 'encoding': 'rgbm_pow4', 'power': 4, 'width': j0['width'], 'height': j0['height'],
+                   'sheets': rows}, open(os.path.join(kd, 'sheets.json'), 'w'), indent=1)
+        print('king 1 sheets:', [r['fireId'] for r in rows])
+
+
 def main():
+    king_sheets()
     files = []
     for d, _, names in os.walk(ROOT):
         for n in sorted(names):

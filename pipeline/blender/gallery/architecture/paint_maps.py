@@ -254,9 +254,9 @@ def paint_plinth():
     top (0.02..1.62, 0.02..1.22), long sides (0.02..1.62, 1.26..1.96 and 2.0..2.7), short sides (1.66..2.86, same rows),
     and the free square (1.66..2.86, 0.02..1.22) holds fresh broken stone for the break at left 3 and its rubble."""
     Wp = 1024; S = 2.9; ppm = Wp / S
-    alb, rg, hh = stone(Wp, Wp, ppm, (0.76, 0.73, 0.66), 3)      # grey-buff plinth stone
+    alb, rg, hh = stone(Wp, Wp, ppm, (0.86, 0.83, 0.76), 3)      # grey-buff plinth stone
     # a dressed block, not gravel: the grain is kept faint and the tone grey
-    g0 = alb.mean(2, keepdims=True); m0 = np.array([0.60, 0.58, 0.535], np.float32)[None, None, :]
+    g0 = alb.mean(2, keepdims=True); m0 = np.array([0.74, 0.715, 0.655], np.float32)[None, None, :]
     alb = m0 + (g0 - g0.mean()) * 0.55 + (alb - g0) * 0.25
     n = fbm(Wp, Wp, 1.7, 31); n2 = fbm(Wp, Wp, 1.2, 34)
     alb *= (0.86 + 0.28 * n[..., None])
@@ -282,7 +282,7 @@ def paint_plinth():
     for oy in (1.26, 2.0):
         side = (V > oy) & (V < oy + 0.7)
         g = np.clip((V - oy) / 0.7, 0, 1)
-        alb = np.where(side[..., None], alb * (0.80 + 0.20 * g[..., None]), alb)
+        alb = np.where(side[..., None], alb * (0.90 + 0.10 * g[..., None]), alb)
         sand = cv2.GaussianBlur((side & (g < 0.05 + 0.12 * n)).astype(np.float32), (0, 0), 2.0)
         alb = mix(alb, np.array([0.72, 0.65, 0.52], np.float32)[None, None, :], sand * 0.6)
     # worn arrises: the edge is rounded off (height falls), pale where the stone is rubbed, with larger chips knocked out
@@ -373,7 +373,7 @@ def paint_ceiling():
     lum, hm, rg = plaster(w, w, ppm, 2)
     lum = lum / lum.mean()
     # a blue that stays blue under the torches' warm light (LOOK): lighter and cooler than the walls' deep field
-    cblue = np.array([10, 19, 56], np.float32) / 255      # follow-up 3: the ceiling stood at 2.21 times LOOK's share
+    cblue = np.array([7, 14, 42], np.float32) / 255      # follow-up 3: the ceiling stood at 2.21 times LOOK's share
     #cblue = np.array([22, 42, 118], np.float32) / 255      # deeper: beside LOOK the first (30, 50, 150) read bright and violet
     base = cblue[None, None, :] * (0.60 + 0.55 * lum[..., None]) * (0.85 + 0.3 * fbm(w, w, 2.2, 51)[..., None])
     im = Image.new('L', (w, w), 0); dr = ImageDraw.Draw(im)
@@ -623,10 +623,10 @@ def paint_cobweb():
     t = np.maximum(t, cv2.GaussianBlur(t, (0, 0), 1.5 * SS) * 0.35)
     holes = fbm(h, w, 1.5, 78); fine = fbm(h, w, 0.9, 79)
     f = cv2.GaussianBlur(f, (0, 0), 3.0 * SS) * np.clip((holes - 0.42) * 5, 0, 1) * (0.55 + 0.45 * fine)
-    alpha = np.clip(np.maximum(t * (0.72 + 0.25 * fine), f * 0.50), 0, 1)      # veils one sees through
+    alpha = np.clip(np.maximum(t * (0.86 + 0.14 * fine), f * 0.40), 0, 1)      # veils one sees through
     V = (np.arange(h) / h)[:, None]; Ux = ((np.arange(w) % (w // 2)) / (w // 2))[None, :]
     alpha *= np.clip((1 - V) / 0.10, 0, 1) * np.clip(Ux / 0.03, 0, 1) * np.clip((1 - Ux) / 0.03, 0, 1)     # nothing at the borders
-    col = np.array([0.46, 0.45, 0.43], np.float32)[None, None, :] * (0.8 + 0.3 * fine[..., None])
+    col = np.array([0.72, 0.70, 0.66], np.float32)[None, None, :] * (0.8 + 0.3 * fine[..., None])
     rgba = np.dstack([col, alpha])
     os.makedirs(OUT, exist_ok=True)
     def u8(a):
