@@ -11,6 +11,7 @@ export const PAGE_CONFIG_KEYS = [
   'seed',
   'clock.tickHz', 'clock.physicsSubsteps', 'clock.captureFps', 'clock.maxCatchUpTicks',
   'walk.eyeHeightM', 'walk.bodyWidthM', 'walk.walkSpeedMps', 'walk.runSpeedMps', 'walk.turn.smoothDegreesPerSecond',
+  'walk.turn.headset', 'walk.turn.snapDegrees',
   'formats.preview.width', 'formats.preview.height', 'formats.preview.fps',
   'formats.sceneStill.width', 'formats.sceneStill.height', 'formats.captureFovDegrees',
   'quality.measures.texelsPerPixelMin',

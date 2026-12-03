@@ -184,6 +184,8 @@ export interface WorldMessagePlacement {
   style: MessageVisualStyle;
   /** Optional 3D distance from walker to the referenced tool (used to gate in-reach prompt display). */
   walkerDistanceM?: number;
+  /** How strongly the words are drawn, 1 to 0; left out where they stand whole (only the far words fade). */
+  opacity?: number;
 }
 
 /** Initial world positions of the tools in world/layout.json. */
@@ -471,6 +473,54 @@ function distance3(a: Vec3, b: Vec3): number {
   return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 }
 
+/**
+ * How far each thing's stand-in reaches above the point where it lies, and to its sides, in metres: the box round
+ * the dropped stand-in, MEASURED from the scene in the headset emulator (tools/emulator-rooms.mjs sets the drawn
+ * words against the scene's own boxes), rounded up. To be measured again when a stand-in gives way to its model.
+ */
+export const DROPPED_THING_REACH: Record<ToolId, { up: number; side: number }> = {
+  torch: { up: 0.56, side: 0.1 },
+  prybar: { up: 0.28, side: 0.13 },
+  disc: { up: 0.16, side: 0.16 },
+  brush: { up: 0.13, side: 0.03 },
+  key: { up: 0.21, side: 0.07 },
+  mask: { up: 0.23, side: 0.28 },
+};
+/** The words above a dropped thing stand at least this far above where it lies. */
+export const DROPPED_WORDS_ABOVE_M = 0.38;
+/** The least gap between a thing's top and the lower edge of its words, and the least angle between them at the eye. */
+const DROPPED_WORDS_GAP_M = 0.05;
+const DROPPED_WORDS_CLEAR_RAD = (1 * Math.PI) / 180;
+
+/**
+ * How far above a dropped thing its words stand, so that their line never hides the thing it names
+ * (kit/03-METHOD.md, The pick-up messages, Verification test: a message "never hides the thing it names").
+ * The words stand above the thing's top. Seen from above, from a standing eye beside the thing, a line just over
+ * the thing would lie across it: there the words are raised until their lower edge clears the far top edge of the
+ * thing's box as the eye sees it. From further off the height is the plain one. A pure number from the state.
+ */
+export function droppedWordsHeightM(thing: ToolId, toolPos: Vec3, walkerEye: Vec3): number {
+  const reach = DROPPED_THING_REACH[thing];
+  const half = MESSAGE_VISUAL_STYLE.worldLineHeightM / 2;
+  const plain = Math.max(DROPPED_WORDS_ABOVE_M, reach.up + half + DROPPED_WORDS_GAP_M);
+  const eyeUp = walkerEye[1] - toolPos[1];
+  const across = Math.hypot(walkerEye[0] - toolPos[0], walkerEye[2] - toolPos[2]);
+  if (eyeUp <= plain) return plain;
+  // Angles below the level of the eye: to the far top edge of the thing's box, and to the lower edge of the words.
+  const top = Math.atan2(eyeUp - reach.up, across + reach.side) - DROPPED_WORDS_CLEAR_RAD;
+  const lowEdge = (h: number) => Math.atan2(eyeUp - h, across) + Math.atan2(half, Math.hypot(across, eyeUp - h));
+  if (lowEdge(plain) <= top) return plain;
+  let lo = plain;
+  let hi = eyeUp;
+  if (lowEdge(hi) > top) return hi;
+  for (let i = 0; i < 24; i++) {
+    const mid = (lo + hi) / 2;
+    if (lowEdge(mid) <= top) hi = mid;
+    else lo = mid;
+  }
+  return hi;
+}
+
 function computeMessageWorldPosition(
   msg: ActiveMessage,
   toolPos: Vec3,
@@ -493,8 +543,8 @@ function computeMessageWorldPosition(
       walkerEye[2] + (dz / len) * d,
     ];
   }
-  // Dropped above the thing
-  return [toolPos[0], toolPos[1] + 0.38, toolPos[2]];
+  // Dropped above the thing, clear of it as the walker's eye sees it
+  return [toolPos[0], toolPos[1] + droppedWordsHeightM(msg.thing, toolPos, walkerEye), toolPos[2]];
 }
 
 /**
@@ -533,6 +583,7 @@ export function stepToolSystem(
     strongShadow: brightBackground,
     style: MESSAGE_VISUAL_STYLE,
     walkerDistanceM: distance3(walkerPos, sys.positions[m.thing]),
+    ...(m.opacity !== undefined ? { opacity: m.opacity } : {}),
   }));
 
   return sys.activeMessages;
