@@ -96,3 +96,15 @@ Set to King 1's values as the lead's audit measured them (sRGB luminance 0.80, m
 - The fire layers are a first bake: the blockers are the layout's plain boxes (floor, walls, plinth, ceiling, pillars 1 to 4), not the hall's architecture. The last bake follows when the hall stands.
 - The four other torches of the look view are not baked as layers.
 - The second state (broken at the waist): no work was done on it.
+
+## Follow-up 7: what was found by code and changed
+
+- The head-dress from the front already matched the sheet (spread, first turn, stations, the horn's area seen from the front: 0.0043 of H squared on the sheet, 0.0044 on the mesh; `horn_stations.py`). The fault was in depth, which the sheet's front view does not show: `measure_depth_glb.py` reads it from the exported model. Cap, front to back: 0.717 m at `c3156a2` against 0.525 m across, now 0.568 m (the skull's back half is drawn in under it). Horn, front to back: 0.294 m, now 0.455 m (the section is 1.45 times deeper than it is wide seen from the front, and the horn starts further back and comes further forward).
+- The cap's upper edge: the full width ends at 0.982 of H on the sheet (0.988 on the mesh until now), and the dome over it is at 0.990 at 0.052 of H from the middle (0.997 until now): both are now the sheet's.
+- The face: the eyes stand 0.055 of H apart on the sheet (read in its face), 0.047 on the mesh until now, 0.054 now. The nose ends 0.035 of H under the eyes on the sheet and 0.041 on the mesh: it is not made longer. `sculpt_face` moves MPFB's own face: brow ridge out, sockets and eyes back, bags, lines beside the mouth.
+- The beard: 18 strands that wave from side to side, in three rows; its albedo is unchanged.
+- The steel: albedo median sRGB (152, 157, 165), the cutting edge up to (219, 222, 227), roughness 0.41 (edge 0.25), metalness 1.0.
+- No dust in the albedo: the dust on faces that look up is in the roughness only. The dark patina in creases and folds stays in albedo and roughness.
+- Knuckles: the fingers swell at their joints along the mesh's own normals; nails are MPFB's own and were not worked.
+- The walker's view in Blender, unmarked, for the large form: `render_king2.py -- clay <out.png> 16 walk [zoom]`.
+- The head-dress's depth: `blender --background --python pipeline/blender/gallery/kings/king2/measure_depth_glb.py -- public/assets/gallery/kings/king2/king2.glb`.

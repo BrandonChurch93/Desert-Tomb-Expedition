@@ -84,6 +84,8 @@ HORN_FWD = [0.0, 0.0, 0.0, 0.002, 0.006, 0.012, 0.018, 0.028, 0.040, 0.050, 0.05
 # the front half, the two at the sides edge-on. (22 round, 11 on the front half, until follow-up 5.)
 ROBE_SCALES_ROUND = 18
 LEGS_IN, ANKLE_THICK = 5.0, 2.25
+EYE_FULL = 0.04                         # the eyeball before its socket's push, part of the eyes' distance (follow-up 7)
+KNUCKLE = 0.016                         # the swelling at a knuckle, metres (follow-up 7)
 SKULL_BACK = 0.55                       # the back half of the skull, drawn in under the cap (follow-up 7)
 NOSE_LONG, BROW_OUT, EYE_IN, FOLD_IN = 0.0, 0.10, 0.06, 0.07   # the nose is not made longer: on the sheet it ends 0.035 H under the eyes, on the mesh 0.041 H   # the face's large form, parts of the eyes' distance (follow-up 7)
 HORN_DEEP, HORN_BACK, HORN_FWD_K = 1.45, 0.040, 1.6    # the horn's section front to back, its start behind the cap's middle, its way forward (follow-up 7)
@@ -200,7 +202,10 @@ def make_body(H):
         ("nose/nose-hump-incr.target.gz", 0.4), ("nose/nose-width3-incr.target.gz", 0.4),
         ("mouth/mouth-scale-horiz-incr.target.gz", 0.2), ("mouth/mouth-angles-down.target.gz", 0.6),
         ("ears/l-ear-scale-incr.target.gz", 0.5), ("ears/r-ear-scale-incr.target.gz", 0.5),
-        ("hands/l-hand-fingers-diameter-incr.target.gz", 0.6), ("hands/r-hand-fingers-diameter-incr.target.gz", 0.6),
+        # follow-up 7: the fingers keep their own thickness (0.6 thicker read as rolls) and stand a little apart, so each
+        # finger, its knuckle and its nail read; the hand as a whole is scaled by its bone (HAND)
+        ("hands/l-hand-fingers-diameter-incr.target.gz", 0.15), ("hands/r-hand-fingers-diameter-incr.target.gz", 0.15),
+        ("hands/l-hand-fingers-distance-incr.target.gz", 0.5), ("hands/r-hand-fingers-distance-incr.target.gz", 0.5),
     ):
         p = os.path.join(tdir, rel)
         if os.path.exists(p):
@@ -305,6 +310,10 @@ def make_body(H):
               "thumb_02_l", "thumb_02_r", "foot_l", "foot_r"):
         lm[b] = _w(rig, b)
         lm[b + "_tail"] = _w(rig, b, True)
+    for side in ("l", "r"):          # the fingers' joints, for the knuckles (follow-up 7)
+        for finger in ("index", "middle", "ring", "pinky", "thumb"):
+            for i in (1, 2, 3):
+                lm[f"kn{i}_{finger}_{side}"] = _w(rig, f"{finger}_0{i}_{side}")
 
     dg = bpy.context.evaluated_depsgraph_get()
     ev = base.evaluated_get(dg)
@@ -388,6 +397,20 @@ def make_body(H):
             t = min(1.0, (v.co.z - F_CHIN * H) / (0.03 * H))
             v.co.y = y_mid + (v.co.y - y_mid) * (1.0 + (SKULL_BACK - 1.0) * t * t * (3 - 2 * t))
     sculpt_face(bm, lmk, H)
+    # Follow-up 7: knuckles. Each finger swells at its joints (most at the row of knuckles on the hand's back), so a
+    # closed fist reads as fingers with joints and not as rolls. MPFB's own hand is moved along its own normals.
+    bm.normal_update()
+    joints = [(p, (0.042, KNUCKLE) if k.startswith("kn1") and "thumb" not in k else (0.028, 0.6 * KNUCKLE)) for k, p in lmk.items() if k.startswith("kn")]
+    for v in bm.verts:
+        if v.co.z < 0.5 * H or v.co.z > 0.75 * H or v.co.y > -0.25:
+            continue
+        push = 0.0
+        for p, (rad, amp) in joints:
+            q = (v.co - p).length / rad
+            if q < 2.2:
+                push = max(push, amp * math.exp(-q * q))
+        if push:
+            v.co += v.normal * push
     # Soles exactly on z = 0 after the feet were enlarged.
     zmin = min(v.co.z for v in bm.verts)
     for v in bm.verts:
@@ -448,7 +471,8 @@ def sculpt_face(bm, lmk, H):
         dy -= 0.030 * d * g((dist - 0.20 * d) / (0.10 * d)) * (1.0 if ax > ax0 + ux * t else 0.0) * g((p.z - (az0 - 0.2 * d)) / (0.5 * d))
         p.y += dy; p.z += dz
     for k in ("eye_l", "eye_r"):
-        lmk[k] = lmk[k] + Vector((0.0, EYE_IN * d * 0.93, 0.0))
+        # the eyeball goes back with its socket, a little less than the lids, so it stands full between them
+        lmk[k] = lmk[k] + Vector((0.0, EYE_IN * d * 0.93 - EYE_FULL * d, 0.0))
     print("K2 face: eyes' distance %.3f m, nose tip z %.3f H" % (d, tip.z / H))
 
 
@@ -596,7 +620,7 @@ def make_beard(bm, H, body_bvh, lmk):
             z = z_m - 0.050 * H * t ** 1.7
             hit = body_bvh.ray_cast(Vector((x, -3.0, z)), Vector((0, 1, 0)))
             y = (hit[0].y if hit[0] is not None else y_chin) - 0.012
-            pts.append(Vector((x, y, z))); rad.append(0.0048 * H * (1 - 0.6 * t) + 0.002)
+            pts.append(Vector((x, y, z))); rad.append(0.0060 * H * (1 - 0.6 * t) + 0.002)   # thicker (follow-up 7: the moustache lies over the beard)
         tube(bm, pts, rad, segs=8, mat=M_MOUSTACHE)
     return {"y_chin": y_chin}
 
