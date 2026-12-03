@@ -7,17 +7,17 @@
   "top_line_lean_degrees": 25.5
  },
  "mesh": {
-  "neck_base_z": 0.738,
+  "neck_base_z": 0.7375,
   "corner_z": 0.7042,
   "corner_half_w": 0.119,
-  "corner_drop_under_neck_base": 0.0338,
-  "top_line_lean_degrees": 29.8
+  "corner_drop_under_neck_base": 0.0333,
+  "top_line_lean_degrees": 29.4
  },
- "difference_in_drop": 0.0032,
+ "difference_in_drop": 0.0027,
  "outline_half_widths_0.740_to_0.690": {
   "0.740": [
    0.0416,
-   0.057
+   0.0554
   ],
   "0.735": [
    0.051,

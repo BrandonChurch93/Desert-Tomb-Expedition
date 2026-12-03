@@ -72,7 +72,7 @@ SHEET = {
     "cap_bottom_w": 0.1074,
     "head_ears_w": 0.1198,
     "face_w": 0.0970,             # read: cheek to cheek without the ears
-    "beard_w_at_chin": 0.0840,
+    "beard_w_at_chin": 0.0740,    # measure_beard.py at 0.745 H (0.084 before was the outline's row, not the beard's)
     "beard_bottom_w": 0.0530,     # read
     "widest_w": 0.3004,
     "hips_w": 0.2311,
@@ -103,8 +103,11 @@ ROBE_HALF = [
     (0.290, 0.0969), (0.2654, 0.095), (0.228, 0.097), (0.2031, 0.098), (0.1658, 0.0945), (0.1284, 0.0887),
     (0.094, 0.0825),
 ]
-# The beard's half width by height (second measuring pass: 0.77, 0.74, 0.73, 0.72, 0.71 on the sheet's right side).
-BEARD_HALF = [(0.790, 0.050), (0.770, 0.049), (0.755, 0.050), (0.740, 0.0495), (0.730, 0.040), (0.720, 0.032), (0.712, 0.028), (0.706, 0.024)]
+# The beard's half width by height: measure_beard.py (beard_table.json), the mean of the sheet's two sides, by the
+# carved field's grain (the lead's follow-up of Dec 3, 9:12 AM MT). The rows before it were read from the outline, which
+# under 0.745 H is the shoulders' and not the beard's: they made the beard too broad below, and it looked short.
+BEARD_HALF = [(0.790, 0.0460), (0.776, 0.0470), (0.768, 0.0465), (0.760, 0.0430), (0.752, 0.0385), (0.744, 0.0370), (0.736, 0.0325),
+              (0.728, 0.0290), (0.720, 0.0275), (0.712, 0.0265), (0.706, 0.0255)]
 # Depths are not on the sheet (one view). CHOSEN: (height, front, back) in fractions of H from the body's axis.
 ROBE_DEPTH = [
     (0.736, 0.047, 0.050), (0.713, 0.068, 0.064), (0.690, 0.075, 0.066), (0.650, 0.077, 0.064), (0.600, 0.084, 0.063),
@@ -266,6 +269,10 @@ def apply_targets(basemesh):
         ("nose/nose-scale-vert-incr", 0.35), ("nose/nose-greek-incr", 0.45), ("nose/nose-width2-incr", 0.20),
         ("nose/nose-scale-depth-incr", 0.20),
         ("mouth/mouth-scale-horiz-incr", 0.15), ("mouth/mouth-lowerlip-volume-incr", 0.30),
+        # Dec 3, 9:12 AM MT round, measure_face.py: the sheet's lip line stands at 0.772 H, the mesh's stood at 0.768
+        ("mouth/mouth-trans-up", 0.50),
+        # the sheet's cheeks are full and round over the beard (STATED by eye beside the clay; one view gives no depth)
+        ("cheek/l-cheek-volume-incr", 0.35), ("cheek/r-cheek-volume-incr", 0.35),
         ("mouth/mouth-upperlip-volume-incr", 0.20),
         ("chin/chin-width-incr", 0.35), ("chin/chin-bones-incr", 0.30),
         ("ears/l-ear-scale-incr", 0.30), ("ears/r-ear-scale-incr", 0.30),
@@ -821,8 +828,9 @@ def build():
     mpts = []
     for i in range(13):
         u = -1.0 + 2.0 * i / 12
-        mpts.append((u * 0.019 * H, my - 0.011 + 0.040 * u * u, mz + 0.0060 * H - 0.0048 * H * abs(u) ** 1.6))
-    tube(bm, mpts, lambda t: (0.0026 - 0.0010 * abs(2 * t - 1) ** 2) * H, segs=8)
+        mpts.append((u * 0.0205 * H, my - 0.011 + 0.052 * u * u, mz + 0.0062 * H - 0.0075 * H * abs(u) ** 1.7))
+    # its ends thin out and run into the beard: an end of full thickness stood beside the mouth as a lump
+    tube(bm, mpts, lambda t: 0.0031 * (1.0 - 0.72 * abs(2 * t - 1) ** 2.5) * H, segs=8)
     bm.verts.ensure_lookup_table()
     for v in bm.verts[n0:]:
         part_of[v] = "uraeus"
@@ -830,7 +838,10 @@ def build():
     # ---- the beard: one closed wedge from under the lower lip and along the jaw down to its squared end ----------
     z_bb = SHEET["beard_bottom"] * H
     z_ft = L["mouth"].z - 0.011 * H          # under the lower lip
-    z_st = L["mouth"].z + 0.024 * H            # the beard's edge on the cheeks, toward the ears
+    # measure_face.py (face_table.json): the beard's carved field begins at 0.776 to 0.777 H at 0.022 H from the middle
+    # line, at 0.776 at 0.030, 0.780 at 0.034, 0.781 to 0.787 at 0.038 and 0.784 at 0.042, and climbs to the ear from there
+    z_st = L["mouth"].z + 0.022 * H            # the beard's edge on the cheeks, toward the ears
+    z_mo = L["mouth"].z + 0.0050 * H           # where the beard meets the moustache's ends beside the mouth
     y_face = L["mouth"].y
     a_top = face_half + 0.004
     a_chin = 0.5 * SHEET["beard_w_at_chin"] * H
@@ -879,7 +890,7 @@ def build():
                 poly.append(hix[v.index])
             hp.append(poly)
     head_bvh = BVHTree.FromPolygons(hv, hp)
-    WRAP = {0.0: (-0.004, 1.0), 0.06: (0.006, 1.0), 0.14: (0.014, 0.65), 0.24: (0.018, 0.3)}   # (offset from the skin, weight)
+    WRAP = {0.0: (-0.004, 1.0), 0.06: (0.010, 1.0), 0.14: (0.022, 0.65), 0.24: (0.028, 0.3)}   # (offset from the skin, weight)
     wrap_hits = 0
 
     def wrap_ring(ring, t):
@@ -900,12 +911,14 @@ def build():
             out.append((pt.x, pt.y, pt.z))
         return out
 
-    END = {0.90: (0.014, 1.00), 0.95: (0.006, 0.97), 0.98: (0.002, 0.90), 1.0: (0.0, 0.72)}   # the rounded end: (height over the bottom, scale)
+    END = {0.90: (0.014, 1.00), 0.95: (0.006, 0.99), 0.98: (0.002, 0.95), 1.0: (0.0, 0.84)}   # the rounded end: (height over the bottom, scale)
     for t in (0.0, 0.06, 0.14, 0.24, 0.36, 0.5, 0.64, 0.78, 0.90, 0.95, 0.98, 1.0):
         zf = z_ft + (z_bb - z_ft) * t
-        a = lerp_table(BEARD_HALF, zf / H) * H
-        if zf > L["chin"].z:
-            a = max(a, face_half + 0.001 + 0.010 * smooth(t * 4.0))
+        # the half width is the sheet's at the height where this ring's sides stand (they start higher than its front)
+        z_side = z_st + (z_bb + END.get(t, (0.014, 1.0))[0] - z_st) * min(t / 0.90, 1.0)
+        a = lerp_table(BEARD_HALF, z_side / H) * H
+        if t <= 0.14:                            # the rings that are laid on the face start as wide as the face
+            a = max(a, face_half + 0.001)
         puff = smooth(min(1.0, t / 0.22))          # the beard grows out of the cheeks: its upper edge lies in the face
         a *= 0.94 + 0.06 * puff
         front_y = y_face - 0.001 - 0.005 * puff - 0.040 * smooth(t * 3.0) + 0.030 * t   # a little proud of the chin, slants back
@@ -916,10 +929,16 @@ def build():
         z_off, sc_end = END.get(t, (0.014, 1.0))
         a, d = a * sc_end, d * sc_end
 
-        def zfn(th, t=t, z_off=z_off):
+        def zfn(th, t=t, z_off=z_off, a=a, exp=exp):
             c = math.cos(th)
-            side = smooth(min(1.0, (1 - c) / 0.30))      # 0 at the front, 1 from the cheeks to the back: the bare place is the mouth only
-            ztop_here = z_ft + (z_st - z_ft) * side
+            # The beard's upper edge by the distance from the middle line (read on the sheet beside the clay, unmarked,
+            # STATED): bare lips to 0.012 H each side; beside the mouth's corners the beard climbs to the moustache's
+            # ends; from there its edge runs up the cheek in one slant to the ear. Before, the edge was level from the
+            # ear to the mouth and fell in one step beside it: that step was the lump beside the mouth.
+            xa = a * abs(math.sin(th)) ** (2.0 / exp) if c > 0 else a
+            k1 = smooth(max(0.0, min(1.0, (xa - 0.0105 * H) / (0.0085 * H))))
+            k2 = max(0.0, min(1.0, (xa - 0.019 * H) / max(1e-6, a_top - 0.019 * H)))
+            ztop_here = z_ft + (z_mo - z_ft) * k1 + (z_st - z_mo) * k2
             zb = z_bb + z_off
             return ztop_here + (zb - ztop_here) * min(t / 0.90, 1.0)
 
@@ -1263,6 +1282,80 @@ def build():
     return obj, base_bl, H
 
 
+def weld_sliver_islands(me, layer, res):
+    """Smart projection leaves single small faces (in the lids, the nostrils, the ears, between the fingers) as UV
+    islands of their own, smaller than a texel or thinner than one: no texel's centre lies in them, so the bake writes
+    nothing there and its margin fills them from whatever island lies nearest, which shows as specks (found by King 3's
+    builder; the lead's follow-up of Dec 3, 9:12 AM MT). Each such face takes the UVs its own corners have in a
+    neighbouring island of full size, so it reads the same texels as the surface beside it."""
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.faces.ensure_lookup_table()
+    bm.faces.index_update()
+    bm.verts.index_update()
+    uvl = bm.loops.layers.uv[layer]
+    parent = {}
+
+    def find(a):
+        while parent.setdefault(a, a) != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+
+    def key(l):
+        return (l.vert.index, round(l[uvl].uv.x, 6), round(l[uvl].uv.y, 6))
+
+    for f in bm.faces:
+        ks = [key(l) for l in f.loops]
+        for k in ks[1:]:
+            ra, rb = find(ks[0]), find(k)
+            if ra != rb:
+                parent[ra] = rb
+    isl = {}
+    for f in bm.faces:
+        r = find(key(f.loops[0]))
+        uv = [l[uvl].uv for l in f.loops]
+        ar = sum(abs((uv[i] - uv[0]).cross(uv[i + 1] - uv[0])) * 0.5 for i in range(1, len(uv) - 1))
+        d = isl.setdefault(r, [0.0, 9.0, 9.0, -9.0, -9.0, []])
+        d[0] += ar
+        for u in uv:
+            d[1], d[2], d[3], d[4] = min(d[1], u.x), min(d[2], u.y), max(d[3], u.x), max(d[4], u.y)
+        d[5].append(f)
+    small = {r for r, d in isl.items() if d[0] * res * res < 4.0 or min(d[3] - d[1], d[4] - d[2]) * res < 1.0}
+    # each corner's island and UV as they stand before any face is moved
+    was = {(l.face.index, l.vert.index): (find(key(l)), l[uvl].uv.copy()) for f in bm.faces for l in f.loops}
+    n_faces = sum(len(isl[r][5]) for r in small)
+    welded, pinned = 0, 0
+    for r in small:
+        for f in isl[r][5]:
+            # every corner from one and the same neighbouring island (corners taken from two islands would stretch
+            # the face across the map): the island that holds most of the face's corners
+            cand = {}
+            for ci, l in enumerate(f.loops):
+                for l2 in l.vert.link_loops:
+                    r2, uv2 = was[(l2.face.index, l2.vert.index)]
+                    if r2 not in small:
+                        cand.setdefault(r2, {}).setdefault(ci, uv2)
+            if not cand:
+                continue
+            r_best = max(cand, key=lambda q: (len(cand[q]), isl[q][0]))
+            got = cand[r_best]
+            if len(got) == len(f.loops):
+                welded += 1
+            else:
+                pinned += 1
+            first = got[min(got)]
+            uvs = [got.get(ci, first) for ci in range(len(f.loops))]
+            if max((uvs[i] - uvs[i - 1]).length for i in range(len(uvs))) * res > 12.0:
+                uvs = [first] * len(uvs)        # corners from two sides of a seam: the face is held at one corner instead
+            for l, g in zip(f.loops, uvs):
+                l[uvl].uv = g
+    bm.to_mesh(me)
+    bm.free()
+    print(f"[king6] UV {layer}: {len(isl)} islands, {len(small)} of them under 4 texels or thinner than one texel at {res} ({n_faces} faces); "
+          f"{welded} faces laid into their neighbours' islands, {pinned} more held at a neighbour's corner")
+
+
 def uv_and_export(obj):
     me = obj.data
     bpy.ops.object.select_all(action="DESELECT")
@@ -1278,6 +1371,7 @@ def uv_and_export(obj):
         bpy.ops.object.mode_set(mode="OBJECT")
     me.uv_layers.active = me.uv_layers["UVMap"]
     me.uv_layers["UVMap"].active_render = True
+    weld_sliver_islands(me, "UVMap", 2048)
     os.makedirs(OUT_PUBLIC, exist_ok=True)
     os.makedirs(OUT_WORK, exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT_WORK, "king6.blend"))

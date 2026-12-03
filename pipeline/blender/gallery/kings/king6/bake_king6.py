@@ -47,12 +47,21 @@ MARK_H = 0.00130        # the fine hammer marks' depth in metres: set so that th
 # 0.195, turquoise to 0.275, lapis to 0.355, turquoise to 0.435, lapis from there up to the arms (0.50). The V on the
 # chest, 0.64 to 0.71, is turquoise on the sheet (MEASURED, both sides). Between 0.52 and 0.64 the arms hide the bands:
 # turquoise there is CHOSEN, so that the V runs on in one stone.
-TURQ_RANGES = [(0.0, 0.155), (0.195, 0.275), (0.355, 0.435), (0.52, 1.0)]
+# measure_sheet_4.py (Dec 3, 9:12 AM MT round), row by row across the band: nearly every run holds one stone only, and
+# the stone changes by height: under the arms down to 0.42 lapis, to 0.355 turquoise, to 0.27 lapis, to 0.185 turquoise,
+# to 0.155 lapis, turquoise below. Only the V on the chest (over 0.60) is turquoise: the stretch from the arms down
+# to 0.52 was turquoise here before and is lapis on the sheet.
+TURQ_RANGES = [(0.0, 0.155), (0.185, 0.270), (0.355, 0.420), (0.60, 1.0)]
 # Colours named from the sheet (linear): lapis blue and turquoise; gold; pale dust.
 # measure_lapis.py: the sheet's lapis median sRGB (32, 40, 100), its turquoise (85, 152, 157); the maps are set to them.
 LAPIS = (0.0144, 0.0212, 0.127)
 TURQ = (0.091, 0.314, 0.337)
-GOLD = (0.716, 0.571, 0.235)   # linear; sRGB about (220, 199, 133): King 1's gold as measured in its albedo map (median 218, 199, 135)
+# Gold, brought to the sheet beside Kings 5 and 7 (the lead, Dec 3, 9:12 AM MT). measure_sheet_4.py, the mid tones of
+# each figure's gold on the sheet, linear, as a ratio to red: King 5 [1, 0.300, 0.065], King 6 [1, 0.381, 0.086],
+# King 7 [1, 0.440, 0.110]. The sheet is lit warm, so its ratio is not an albedo. King 7's albedo, MEASURED by the
+# landing's builder, is [1, 0.634, 0.190]: King 6's is set to stand to King 7's as the sheet's King 6 stands to its
+# King 7: [1, 0.634 * 0.381 / 0.440, 0.190 * 0.086 / 0.110] = [1, 0.549, 0.149]. Before: [1, 0.797, 0.331] (King 1's).
+GOLD = (0.960, 0.527, 0.143)
 DUST = (0.560, 0.470, 0.340)
 
 
@@ -258,7 +267,10 @@ def main():
     alb[...] = GOLD
     alb *= (1.0 + 0.030 * broad)[..., None]
     # King 1's roughness at c677056 as the lead gave it (Dec 3, 8:03 AM MT): mean 0.433, p10 0.392, p90 0.471
-    rough = (0.421 + 0.030 * broad + 0.008 * fine).astype(np.float32)
+    # Dec 3, 9:12 AM MT: on the sheet King 6's highlights stand as far over its mid tone as King 7's and further
+    # (p99 / p50 of the gold's luminance 7.4 against 6.2, p90 / p50 3.29 against 2.93: measure_sheet_4.py), so its gold
+    # is polished as King 7's at least; King 7's roughness is 0.341 (MEASURED by the landing's builder). Base 0.421 before.
+    rough = (0.328 + 0.030 * broad + 0.008 * fine).astype(np.float32)
     metal = np.full_like(x, 0.88)                                      # King 1's measured metalness, 0.880
     # Fine hammer marks, small dents and scratches, in the normal and roughness maps only (the lead, Dec 3; the kit's
     # 04-LOOK, 2, line 1): the albedo and the metal stay calm.
@@ -327,14 +339,14 @@ def main():
     alb = np.where(inlay[..., None], stone, alb)       # the joints between the pieces are in height and roughness only
     rough = np.where(inlay, np.where(joint, 0.62, 0.30 + 0.10 * hsh), rough)
     metal = np.where(inlay, 0.0, metal)
-    height = np.where(inlay, -0.0020 - np.where(joint, 0.0012, 0.0) + 0.0006 * hsh, height)
-    height = np.where(border, height + 0.0016, height)
+    height = np.where(inlay, -0.0013 - np.where(joint, 0.0008, 0.0) + 0.0004 * hsh, height)
+    height = np.where(border, height + 0.0010, height)
     rough = np.where(border, 0.28, rough)
     # the middle strip's two fine lines and the hem's line
     lines = (part == PID["robe"]) & (n_fr > 0.15) & (zf > 0.096) & (zf < 0.700) & (np.abs(ax - 0.0185) < 0.0011)
     hem = (part == PID["robe"]) & (np.abs(zf - 0.094) < 0.0012)
     cut = lines | hem
-    height = np.where(cut, height - 0.0022, height)
+    height = np.where(cut, height - 0.0015, height)
     rough = np.where(cut, 0.46, rough)
 
     # the tower: courses of masonry, a door in the lowest tier, windows above (dark, not metal)
@@ -360,9 +372,10 @@ def main():
     hair = (part == PID["beard"]) | ((part == PID["uraeus"]) & (zf < 0.80))
     # wavy strands that hang down, crossed by the rows of the curls
     # small tight curls side by side, each a low dome
-    curl = np.clip(1.0 - worley(0.0050 * H, 21) / 0.70, 0.0, 1.0) ** 0.7
-    height = np.where(hair, 0.0030 * curl - 0.0012, height)
-    rough = np.where(hair, rough + 0.06 * (1.0 - curl), rough)
+    curl = np.clip(1.0 - worley(0.0050 * H, 21) / 0.70, 0.0, 1.0)
+    curl = curl * curl * (3.0 - 2.0 * curl)                # a low round dome, no sharp pit between two of them
+    height = np.where(hair, 0.0014 * curl - 0.0006, height)
+    rough = np.where(hair, rough + 0.02 * (1.0 - curl), rough)
     # the beard: curls in level rows, each row set half a curl against the next, each curl a small ring
     beard = part == PID["beard"]
     if np.any(beard & cover):
@@ -374,23 +387,30 @@ def main():
         uu = s_arc / CW + 0.5 * (rk % 2)
         uu = uu - np.floor(uu)
         d2 = ((uu - 0.5) / 0.5) ** 2 + ((vv - 0.5) / 0.5) ** 2
-        dome = np.clip(1.0 - d2, 0.0, 1.0) ** 0.6
-        ringc = dome - 0.55 * np.clip(1.0 - d2 / 0.16, 0.0, 1.0)
-        # under the chin the sheet's beard hangs in wavy strands; on the cheeks it is curls
-        SW = 0.0042 * H
-        su = (s_arc + 0.0016 * H * np.sin(2.0 * math.pi * z / (0.017 * H))) / SW
-        strand = np.abs(np.sin(math.pi * su)) ** 0.7
-        hang = np.clip((0.750 - zf) / 0.012, 0.0, 1.0)             # 0 on the cheeks, 1 from 0.738 H down
-        relief = (1.0 - hang) * ringc + hang * strand
-        height = np.where(beard, 0.0034 * relief - 0.0013, height)
-        rough = np.where(beard, 0.43 + 0.06 * (1.0 - (1.0 - hang) * dome - hang * strand), rough)
+        # Gold strands without dark gaps (the lead, Dec 3, 9:12 AM MT): the rings with a pit in each and the strands
+        # with a sharp groove between two (|sin| to the power 0.7, 3.4 mm deep) tilted the normal so far that the
+        # gaps mirrored the dark hall: a grille. Now every form is a low round ridge, 1.5 mm high, its flank at most
+        # about 18 degrees, and the roughness stays the gold's own.
+        dome = np.clip(1.0 - d2, 0.0, 1.0)
+        dome = dome * dome * (3.0 - 2.0 * dome)
+        # under the mouth the sheet's beard hangs in wavy strands; on the cheeks it is small curls
+        SW = 0.0043 * H
+        su = (s_arc + 0.0018 * H * np.sin(2.0 * math.pi * z / (0.014 * H))) / SW
+        strand = 0.5 + 0.5 * np.cos(2.0 * math.pi * su)
+        hang = np.clip((0.768 - zf) / 0.012, 0.0, 1.0)             # 0 on the cheeks, 1 from 0.756 H down
+        relief = (1.0 - hang) * dome + hang * strand
+        height = np.where(beard, 0.0015 * relief - 0.0006, height)
+        rough = np.where(beard, rough + 0.02 * (1.0 - relief), rough)
     # the cobra: ribs across its hood
     cobra = (part == PID["uraeus"]) & (zf > 0.84)
     height = np.where(cobra, 0.0016 * np.abs(np.sin(math.pi * zf / 0.0042)), height)
     # the rope: its twist
     rope = part == PID["rope"]
     tw = np.sin(2 * math.pi * (x * 0.62 + z * 0.78 + fr * 0.4) / 0.036)
-    height = np.where(rope, 0.0030 * tw, height)
+    # Dec 3, 9:12 AM MT: with the sliver islands welded, 56 % of the texels over the normal map's 99th hundredth of tilt
+    # lay on the rope's twist and 39 % on the inlay's edges (printed by this script). The twist is 2.0 mm now (3.0 before)
+    # and the inlay's steps are two thirds of what they were, so the figure's tilt comes nearer King 1's.
+    height = np.where(rope, 0.0020 * tw, height)
     rough = np.where(rope, 0.30 - 0.05 * tw, rough)
     # the staff: a rule with its marks, each fifth one longer
     staff = (part == PID["staff"]) & (n_fr > 0.6)
@@ -454,6 +474,16 @@ def main():
     dev = np.abs(N[cover] - np.array((0.5, 0.5, 1.0))).mean()
     print(f"[king6] normal map: mean distance from flat {float(dev):.4f}")
     save_png(N, os.path.join(OUT_PUBLIC, "king6_normal.png"))
+    # the tilt by part, over the texels a face covers: where the 99th hundredth comes from
+    nv = N * 2.0 - 1.0
+    tl = np.hypot(nv[..., 0], nv[..., 1]) / np.maximum(np.linalg.norm(nv, axis=2), 1e-6)
+    gm = cover & (metal > 0.8)
+    p99_all = float(np.percentile(tl[gm], 99))
+    for name, pid in PID.items():
+        m = gm & (part == pid)
+        if m.sum() > 200:
+            print(f"[king6] tilt, part {name}: texels {int(m.sum())}, mean {float(tl[m].mean()):.4f}, p99 {float(np.percentile(tl[m], 99)):.4f}, "
+                  f"share of the texels over the whole's p99 ({p99_all:.4f}) {float((tl[m] > p99_all).sum() / max(1, (tl[gm] > p99_all).sum())):.3f}")
 
     # ---- 4. the still with maps: front, neutral light, framed as the figure stands on its sheet --------------------
     if "--still" in argv:

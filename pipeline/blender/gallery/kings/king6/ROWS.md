@@ -141,3 +141,23 @@ python3 pipeline/blender/gallery/kings/king6/measure_world_still.py out/work/sti
   the joints between the stones are in the height and roughness only.
 - Triangles: the face's one level of subdivision reaches only as far out as the eyes' outer corners (0.041 H), and
   the skull's faces inside the closed cap are left out.
+- Follow-up 6 (the lead, Dec 3, 9:12 AM MT). The beard: `measure_beard.py` reads its outline on the sheet by the
+  carved field's grain (`beard_table.json`); the rows before were the outline's, which under 0.745 H is the shoulders'
+  and made the beard too broad below (half width at 0.74 H: 0.0495 before, 0.033 on the sheet). Its upper edge on the
+  cheek is read column by column by `measure_face.py` (`face_table.json`). The lump beside the mouth was the step
+  where the beard's edge fell from the cheek's height to the lip's; the mesh is the same on both sides (mirror test,
+  0.0008 H at most), the clay's light showed it on one. The edge now slants from the ear to the mouth's corner.
+- The beard's surface: low round ridges 1.7 mm high in place of rings with pits and strands with sharp grooves 3.4 mm
+  deep; the roughness is the gold's own. The deep narrow gaps mirrored the dark hall as a grille.
+- The gold: `measure_sheet_4.py` reads the mid tones of each king's gold on the sheet (`sheet_table_4.json`). King 6's
+  albedo is set to stand to King 7's (STATED by the lead: [1, 0.634, 0.190]) as the sheet's King 6 stands to its
+  King 7: [1, 0.549, 0.149]. CHOSEN: the sheet is lit warm and its own ratio ([1, 0.381, 0.086]) is no albedo. The
+  roughness's base goes from 0.421 to 0.328: on the sheet King 6's highlights stand further over its mid tone than
+  King 7's (roughness 0.341, STATED by the lead). This leaves follow-up 5's mark (King 1's 0.433) for the sheet.
+- The zigzag's stones: across the band nearly every row holds one stone; the stone changes by height. The stretch
+  from the arms down to 0.42 H is lapis on the sheet (turquoise before, from 0.52 up).
+- The normal map's specks: smart projection left 338 islands (524 faces: lids, nostrils, ears, between the fingers)
+  under 4 texels or thinner than one; no texel's centre lay in them and the bake's margin filled them from the nearest
+  island. `weld_sliver_islands` in `build_king6.py` lays each such face into one neighbouring island.
+- The face: `measure_face.py`. Lip line 0.772 H on the sheet (mesh 0.768 before); nose's underside 0.7855 (mesh 0.786);
+  brow's upper edge 0.826 to 0.828 (mesh 0.827); fuller cheeks are STATED by eye (one view gives no depth).
