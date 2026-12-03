@@ -1,0 +1,103 @@
+{
+ "sheet": "references/approved/Desert Tomb Expedition - SR1 Anchor Kings 5 to 8 - 2720x1530.png",
+ "figure_from_left": 3,
+ "figure_columns_px": [
+  1524,
+  1872
+ ],
+ "soles_row_px": 1359,
+ "crown_top_row_px": 137,
+ "H_px": 1223,
+ "axis_col_px": 1695.0,
+ "heights_frac_H": {
+  "soles": 0.0,
+  "hem": 0.1063,
+  "elbows (outline steps in)": 0.5364,
+  "elbows (widest row)": 0.5805,
+  "wrists (crossing, mid)": 0.646,
+  "hands top": 0.7155,
+  "hands bottom": 0.5765,
+  "shoulders (top of the arm)": 0.7302,
+  "collar bottom (beside the band)": 0.722,
+  "collar top": 0.7702,
+  "neck (narrowest)": 0.7972,
+  "chin": 0.8062,
+  "mouth": 0.8291,
+  "nose base": 0.8357,
+  "eyes": 0.8471,
+  "brow": 0.8913,
+  "crown base (ring bottom)": 0.8953,
+  "ring top": 0.9174,
+  "cap dome top": 0.9738,
+  "crown top (horn tips)": 0.9992,
+  "blade tip, sheet left": 0.7858,
+  "blade tip, sheet right": 0.8013,
+  "ears (widest head row)": 0.8724
+ },
+ "widths_frac_H": {
+  "shoulders": 0.2731,
+  "elbows (widest)": 0.2862,
+  "arm span (outer edges)": 0.2862,
+  "head at ears": 0.1333,
+  "head at temples": 0.1104,
+  "jaw": 0.0818,
+  "neck": 0.067,
+  "crown at base (ring)": 0.1235,
+  "cap dome at mid height": 0.0646,
+  "crown at top (horn span)": 0.0482,
+  "collar reach": 0.1529,
+  "robe at hips (widest below elbows)": 0.2404,
+  "robe at 0.30 H": 0.1995,
+  "robe at hem": 0.1774,
+  "feet block": 0.1889,
+  "centre gold band": 0.0368,
+  "upper arm thickness": 0.1022,
+  "blade tips apart": 0.2298
+ },
+ "pattern": {
+  "drop_rows_below_arms": 19,
+  "drop_rows_above_arms": 6,
+  "drops_per_row_below_arms_median": 3.0,
+  "drops_per_row_list": [
+   5,
+   7,
+   7,
+   7,
+   7,
+   3,
+   2,
+   1,
+   1,
+   1,
+   2,
+   4,
+   3,
+   4,
+   1,
+   4,
+   5,
+   1,
+   1
+  ],
+  "drops_total": 93,
+  "row_pitch_frac_H": 0.0237,
+  "col_pitch_frac_H": 0.0245
+ },
+ "colours_rgb_median": {
+  "gold": [
+   196,
+   152,
+   106
+  ],
+  "red drop": [
+   152,
+   67,
+   30
+  ],
+  "black inlay": [
+   27,
+   18,
+   14
+  ]
+ }
+}
