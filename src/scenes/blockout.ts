@@ -28,6 +28,7 @@ import type { EscapeRoomId, MechanismState } from './mechanisms';
 import type { FullWalkState } from '../walk/simulation';
 import {
   ALL_TOOL_IDS,
+  CRATE_TOOL_ROTATIONS,
   INITIAL_TOOL_POSITIONS,
   IRON_TORCH_HOLDERS,
   HandsMaterialLibrary,
@@ -636,6 +637,10 @@ export class BlockoutScene {
     for (const entry of builtTools) {
       const p = INITIAL_TOOL_POSITIONS[entry.id];
       entry.root.position.set(p[0], p[1], p[2]);
+      if (entry.id === 'torch' || entry.id === 'prybar' || entry.id === 'disc') {
+        const rot = CRATE_TOOL_ROTATIONS[entry.id];
+        entry.root.rotation.set(rot[0], rot[1], rot[2], 'YXZ');
+      }
       entry.root.name = `tool_${entry.id}`;
       entry.root.visible = entry.id === 'torch' || entry.id === 'prybar' || entry.id === 'disc';
       markBuiltTree(entry.root, { unit: 'hands', toolId: entry.id });
@@ -871,6 +876,12 @@ export class BlockoutScene {
       const state = tools.inventory[id];
       const pos = tools.positions[id];
       obj.position.set(pos[0], pos[1], pos[2]);
+      if (state.location === 'camp_crate' && (id === 'torch' || id === 'prybar' || id === 'disc')) {
+        const rot = CRATE_TOOL_ROTATIONS[id];
+        obj.rotation.set(rot[0], rot[1], rot[2], 'YXZ');
+      } else {
+        obj.rotation.set(0, 0, 0, 'XYZ');
+      }
       obj.visible =
         state.location === 'camp_crate' ||
         state.location === 'ground' ||
