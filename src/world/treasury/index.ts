@@ -1,0 +1,267 @@
+// Phase 4 builder for Area 4a (The side room / treasury).
+// Deterministic seeded PRNG, procedural Three.js geometry + PBR textures, zero external URLs, zero bpy, zero stand-ins.
+
+import * as THREE from 'three';
+import { hashString, SeededRandom, smoothNoise } from '../../core/random';
+import { buildTreasuryGeometry, countGeometryTriangles, makeTransform } from './geometry';
+import { createTreasuryMaterials } from './materials';
+import {
+  TREASURY_AREA_ID,
+  TREASURY_BOUNDS,
+  TREASURY_BUDGET,
+  TREASURY_DEFAULT_SEED,
+  TREASURY_DOOR,
+  TREASURY_SCONCE,
+  TREASURY_SMALL_CREATURES,
+  TREASURY_UNIT,
+  type TreasuryTier,
+} from './spec';
+import { createTreasuryTextureAtlas } from './textures';
+
+const DEG2RAD = Math.PI / 180;
+const FLICKER_STREAM = hashString('treasury.sconce.flicker');
+
+export interface TreasuryBuildOptions {
+  readonly seed?: number;
+  readonly tier?: TreasuryTier;
+  /** Whether the warm wall sconce starts lit (defaults to true; set false for SP5 dark-start gameplay). */
+  readonly sconceLit?: boolean;
+}
+
+export interface TreasuryBudgetStats {
+  readonly triangles: number;
+  readonly drawCalls: number;
+  readonly textureBytes: number;
+  readonly textureMb: number;
+  readonly lights: number;
+  readonly tier: TreasuryTier;
+}
+
+export interface TreasuryUnitResult {
+  readonly group: THREE.Group;
+  readonly meshes: THREE.Mesh[];
+  readonly lights: THREE.PointLight[];
+  readonly update: (t: number) => void;
+  readonly dispose: () => void;
+  readonly getBudgetStats: () => TreasuryBudgetStats;
+  readonly setSconceLit: (lit: boolean) => void;
+  readonly setChestOpen: (openProgress: number) => void;
+  readonly setWallBrushed: (brushed: boolean) => void;
+}
+
+/**
+ * Builds the complete Phase 4 Side Treasury unit (Area 4a).
+ * 100% deterministic from `seed` and `tier`; zero stand-ins; well within rough-tier budgets.
+ */
+export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryUnitResult {
+  const seed = options.seed ?? TREASURY_DEFAULT_SEED;
+  const tier: TreasuryTier = options.tier ?? 'rough';
+  const rng = new SeededRandom(seed);
+
+  const atlas = createTreasuryTextureAtlas(seed, tier);
+  const materials = createTreasuryMaterials(atlas);
+  const built = buildTreasuryGeometry(materials, rng, tier);
+
+  const group = new THREE.Group();
+  group.name = `area_${TREASURY_AREA_ID}_${TREASURY_UNIT}`;
+  group.userData = {
+    isStandIn: false,
+    standin: false,
+    areaId: TREASURY_AREA_ID,
+    unit: TREASURY_UNIT,
+  };
+
+  group.add(built.heroChestLidPivot);
+  for (const m of built.meshes) {
+    if (m.parent !== built.heroChestLidPivot) {
+      group.add(m);
+    }
+  }
+
+  // Warm flickering wall sconce PointLight (config/look.json fires: #ff8c2e, 2250 K, decay 2.0)
+  const sconceLight = new THREE.PointLight(
+    TREASURY_SCONCE.lightColor,
+    TREASURY_SCONCE.baseIntensity,
+    TREASURY_SCONCE.distance,
+    TREASURY_SCONCE.decay,
+  );
+  sconceLight.name = 'treasury_wall_sconce_light';
+  sconceLight.position.set(
+    TREASURY_SCONCE.flamePos[0],
+    TREASURY_SCONCE.flamePos[1],
+    TREASURY_SCONCE.flamePos[2],
+  );
+  sconceLight.userData = {
+    isStandIn: false,
+    standin: false,
+    areaId: TREASURY_AREA_ID,
+    unit: TREASURY_UNIT,
+  };
+  group.add(sconceLight);
+  const lights: THREE.PointLight[] = [sconceLight];
+
+  let isSconceLit = options.sconceLit ?? true;
+  let lastTime = 0;
+
+  const scorpSpecs = TREASURY_SMALL_CREATURES.filter((c) => c.kind === 'scorpion');
+  const scarabSpecs = TREASURY_SMALL_CREATURES.filter((c) => c.kind === 'scarab');
+  const tmpMatrix = new THREE.Matrix4();
+
+  const applySconceState = (t: number): void => {
+    sconceLight.visible = isSconceLit;
+    built.flameCoreMesh.visible = isSconceLit;
+    built.flameOuterMesh.visible = isSconceLit;
+    built.dustMotesMesh.visible = isSconceLit;
+
+    if (!isSconceLit) {
+      sconceLight.intensity = 0;
+      return;
+    }
+
+    const n1 = smoothNoise(seed, FLICKER_STREAM, 0, t * TREASURY_SCONCE.primaryFlickerHz);
+    const n2 = smoothNoise(seed, FLICKER_STREAM, 1, t * TREASURY_SCONCE.secondaryFlickerHz);
+    const flicker = 1.0 + (n1 * 0.68 + n2 * 0.32) * TREASURY_SCONCE.flickerAmplitude;
+    sconceLight.intensity = TREASURY_SCONCE.baseIntensity * Math.max(0.65, flicker);
+
+    // Subtle deterministic flame sway and height pulse
+    const swayX = n2 * 0.012;
+    const swayZ = n1 * 0.012;
+    const scaleY = 0.92 + (flicker - 1.0) * 1.1;
+    built.flameCoreMesh.scale.set(1.0, scaleY, 1.0);
+    built.flameCoreMesh.position.set(
+      TREASURY_SCONCE.flamePos[0] + swayX * 0.5,
+      TREASURY_SCONCE.flamePos[1],
+      TREASURY_SCONCE.flamePos[2] + swayZ * 0.5,
+    );
+    built.flameOuterMesh.scale.set(1.0 + (flicker - 1.0) * 0.4, scaleY * 1.05, 1.0 + (flicker - 1.0) * 0.4);
+    built.flameOuterMesh.position.set(
+      TREASURY_SCONCE.flamePos[0] + swayX,
+      TREASURY_SCONCE.flamePos[1] + 0.04,
+      TREASURY_SCONCE.flamePos[2] + swayZ,
+    );
+  };
+
+  const update = (t: number): void => {
+    lastTime = t;
+    applySconceState(t);
+
+    // Gentle deterministic drift for floating dust motes in warm sconce light
+    if (isSconceLit) {
+      for (let i = 0; i < built.dustMoteSeeds.length; i++) {
+        const m = built.dustMoteSeeds[i];
+        const dx = Math.sin(t * m.speed + m.phase) * 0.09;
+        const dy = Math.sin(t * m.speed * 0.7 + m.phase * 1.3) * 0.06;
+        const dz = Math.cos(t * m.speed * 0.85 + m.phase) * 0.09;
+        tmpMatrix.copy(
+          makeTransform(m.baseX + dx, m.baseY + dy, m.baseZ + dz, 0, t * 0.3 + m.phase, 0, m.size, m.size, m.size),
+        );
+        built.dustMotesMesh.setMatrixAt(i, tmpMatrix);
+      }
+      built.dustMotesMesh.instanceMatrix.needsUpdate = true;
+    }
+
+    // Subtle deterministic idle/skitter motion for small scorpions and scarabs
+    for (let i = 0; i < scorpSpecs.length; i++) {
+      const s = scorpSpecs[i];
+      const twitch = Math.sin(t * (1.8 + i * 0.4) + i * 2.1) * 0.04;
+      const yaw = s.headingRad + Math.sin(t * 0.9 + i * 1.7) * 0.14;
+      tmpMatrix.copy(
+        makeTransform(
+          s.homePos[0] + twitch * 0.4,
+          s.homePos[1],
+          s.homePos[2] + twitch * 0.3,
+          0,
+          yaw,
+          0,
+          s.scale,
+          s.scale,
+          s.scale,
+        ),
+      );
+      built.smallScorpionsMesh.setMatrixAt(i, tmpMatrix);
+    }
+    built.smallScorpionsMesh.instanceMatrix.needsUpdate = true;
+
+    for (let i = 0; i < scarabSpecs.length; i++) {
+      const s = scarabSpecs[i];
+      const skitter = Math.sin(t * (2.6 + i * 0.35) + i * 1.5) * 0.035;
+      const yaw = s.headingRad + Math.cos(t * 1.4 + i) * 0.18;
+      tmpMatrix.copy(
+        makeTransform(
+          s.homePos[0] + Math.cos(s.headingRad) * skitter,
+          s.homePos[1],
+          s.homePos[2] + Math.sin(s.headingRad) * skitter,
+          0,
+          yaw,
+          0,
+          s.scale,
+          s.scale,
+          s.scale,
+        ),
+      );
+      built.scarabsMesh.setMatrixAt(i, tmpMatrix);
+    }
+    built.scarabsMesh.instanceMatrix.needsUpdate = true;
+  };
+
+  // Initialize deterministic t = 0 state
+  update(0);
+
+  let triangles = 0;
+  for (const m of built.meshes) {
+    const baseTris = countGeometryTriangles(m.geometry);
+    triangles += m instanceof THREE.InstancedMesh ? baseTris * m.count : baseTris;
+  }
+
+  const budgetStats: TreasuryBudgetStats = {
+    triangles,
+    drawCalls: built.meshes.length,
+    textureBytes: atlas.totalBytes,
+    textureMb: Number((atlas.totalBytes / (1024 * 1024)).toFixed(3)),
+    lights: lights.length,
+    tier,
+  };
+
+  const setSconceLit = (lit: boolean): void => {
+    isSconceLit = lit;
+    applySconceState(lastTime);
+  };
+
+  const setChestOpen = (openProgress: number): void => {
+    const clamped = Math.max(0, Math.min(1, openProgress));
+    // Tips lid back up to 100 degrees around rear +x hinge
+    built.heroChestLidPivot.rotation.z = -clamped * 100 * DEG2RAD;
+  };
+
+  const setWallBrushed = (brushed: boolean): void => {
+    built.wallDustVeilMesh.visible = !brushed;
+  };
+
+  const dispose = (): void => {
+    for (const d of built.disposables) d.dispose();
+    materials.dispose();
+    atlas.dispose();
+  };
+
+  return {
+    group,
+    meshes: built.meshes,
+    lights,
+    update,
+    dispose,
+    getBudgetStats: () => ({ ...budgetStats }),
+    setSconceLit,
+    setChestOpen,
+    setWallBrushed,
+  };
+}
+
+export {
+  TREASURY_AREA_ID,
+  TREASURY_BOUNDS,
+  TREASURY_BUDGET,
+  TREASURY_DEFAULT_SEED,
+  TREASURY_DOOR,
+  TREASURY_UNIT,
+  type TreasuryTier,
+};
