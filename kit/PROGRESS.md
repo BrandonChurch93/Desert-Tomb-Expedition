@@ -11,7 +11,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Review stop 3 (Phase 6, holds the final render and `BUILD COMPLETE`): not reached
 - Opener hold: none
 - Quality check: not reached
-- Wake-up: set. Dec 2, 2026, 5:40 PM MT: one repeating wake-up into this chat every `work.statusMaxGapMinutes` minutes, named "Desert Tomb Expedition - build wake-up", id `5dbbe003-4439-49f4-8420-344b8c6a1a21`, first run 6:10 PM MT. What it does when it fires in the middle of a turn is UNKNOWN (`kit/shared/PERPLEXITY-FACTS.md`); what is seen is logged under "Workspace record"
+- Wake-up: set. Dec 2, 2026, 5:40 PM MT: one repeating wake-up into this chat every `work.statusMaxGapMinutes` minutes, named "Desert Tomb Expedition - build wake-up", id `5dbbe003-4439-49f4-8420-344b8c6a1a21`, first run 6:10 PM MT. What it does when it fires in the middle of a turn: MEASURED once, Dec 2, 2026, at its first run: it is handed to the running turn as a message at that turn's next step, and it starts no second turn ("Workspace record")
 - Extensions: 0
 - Shared rules: `kit/shared/` copied from `studio-workflow` at commit: `f3d58b2`, by the planner on Dec 1, 2026. The Builder's own copy in Phase 0: done Dec 2, 2026, 5:41 PM MT, from a fresh clone of `studio-workflow` at commit `7921650` (its newest, of Dec 2, 2026, 1:03 PM MT). Five files copied: `HOUSE-RULES.md`, `quality-bar.md`, `status.md`, `openers.md`, `closing-blocks.md`. MEASURED: each is byte for byte the copy that was here, so the copy changed nothing. The sixth, `PERPLEXITY-FACTS.md`, was not copied and stands as the planner left it (addendum 001, Part E): the newer file holds a section with details of an account of Brandon's, and this repo is public. The lead read the newer file where it lies, in the private repo at that commit, and follows it. MEASURED: against the copy here it differs in the line with its date and in that one section and in nothing else, so there is nothing new in it for the tasks
 - Review page: none
@@ -79,21 +79,24 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 
 ## Latest pictures
 
+- Dec 2, 2026, 6:18 PM MT, the second status. No picture of the world exists yet: the first will be the still of the heavy test scene. So the two files of the opening status go out again, each as a copy made new under `out/work/attach/` (addendum 002, Part D):
+  - `Desert Tomb Expedition - Look Pick - 2720x1530.png`: Brandon's own look pick, the picture `LOOK` of `keys`, a copy of the approved file.
+  - `Desert Tomb Expedition - Delivery Test 01 - Look Pick Push-In - 1920x1080.mp4`: the 6-second push-in made from that picture for the opening status.
 - Dec 2, 2026, 5:56 PM MT, the opening status (step 5 of Phase 0). Neither file is a picture of the world: nothing of the world is built yet.
-  - `Desert Tomb Expedition - Look Pick - 2720x1530.png`: Brandon's own look pick, the picture `LOOK` of `keys`, the approved file with not a byte changed (MEASURED: its sha256 is the one in the config), 7,212,015 bytes.
-  - `Desert Tomb Expedition - Delivery Test 01 - Look Pick Push-In - 1920x1080.mp4`: a 6-second push-in made from that picture with `ffmpeg`, 180 frames at 30 a second, 5,094,459 bytes. It proves that a delivered message carries an attached picture and an attached video.
+  - `Desert Tomb Expedition - Look Pick - 2720x1530.png`: Brandon's own look pick, the picture `LOOK` of `keys`, the approved file with not a byte changed (MEASURED: its sha256 is the one in the config), 7,212,015 bytes. It went out as a copy from `out/work/status/`.
+  - `Desert Tomb Expedition - Delivery Test 01 - Look Pick Push-In - 1920x1080.mp4`: a 6-second push-in made from that picture with `ffmpeg`, 180 frames at 30 a second, 5,094,459 bytes as made. It proves that a delivered message carries an attached picture and an attached video.
 
 ## Clock
 
 Last tick of `npm run clock`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 2, 2026, 5:56 PM MT
+Quality clock of Desert Tomb Expedition, Dec 2, 2026, 6:18 PM MT
 - Quality hours: 0.00 used of 36, 36.00 left. The clock is not started: it starts when the first unit has no stand-in left in it.
 - Half is held back for the finished film: until the build team has finished, 18.00 hours may be used, and 18.00 of those are left.
 - Project's score: none yet. No unit has been judged. The aim is 9, the minimum 7.
 - Lowest unit: none yet.
-- Build time, measured only, with no cap: Phase 0: 0.11 h.
+- Build time, measured only, with no cap: Phase 0: 0.47 h.
 - Last status: 0 minutes ago. The next is due within 30 minutes, and not sooner than 10.
 - This tick added 0.0 minutes to the quality clock and 2.7 minutes to the build time.
 ```
@@ -152,6 +155,7 @@ none
 - Ledger: no calls made, 0 credits spent. The ledger file is `audio/LEDGER.csv` (`kit/12-SOUND.md`, 5. Spending)
 - Music: no file yet (`music.file`). Brandon picks it himself. When it arrives it is kept, unchanged, in the private sound repo (`music.sourceDir`)
 - Waiting for credits: none
+- The first cap is Brandon's own number from Dec 2, 2026, 5:31 PM MT: 3,000 credits. His words, written in the manager's chat, are under "Notes from Brandon" (addendum 002, Part B). No number changed, and nothing is bought sooner or later than before. The older lines here tell how the number stood until then, and they are left as they are.
 
 ## Workspace record
 
@@ -167,15 +171,25 @@ Being filled in Phase 0 (steps 6 and 7). What is measured so far, Dec 2, 2026:
   - A file attached to a delivered message of the lead: MEASURED for a 7,212,015-byte picture and a 5,094,459-byte video (the opening status). The largest it carries: not measured yet.
 - What a reviewer sees of a picture. MEASURED by the helper (its test 8; one trial a size, on a few small words on a plain ground with nothing else drawn): a picture of 1024x576 reaches an agent unscaled, and every larger one is shrunk to about 1430 px wide (about 1430x804). Letters 10 px tall were read without a fault at 1568x882, 2048x1152 and 2720x1530 (30 of 30 letters), and with faults at 3840x2160 (25 of 30). So a detail has to be about 5 px tall after the shrinking to be seen. A judged still of 2720x1530 can go to a reviewer whole for the picture as a whole; for detail up close a reviewer needs crops of at most about 1430x804, which arrive unscaled. Whether the limit is by the longer edge or by the count of pixels is UNKNOWN.
 - The ElevenLabs account, read at no cost (step 7). MEASURED by the lead at 6:01 PM MT and by the helper at 6:04 PM MT (its test 10), each with one read of the account's subscription record through the saved credential, which neither saw: the plan is Creator and its status is active. The credential is listed for a helper as it is for the lead and asks for no approval, so a helper can read the account's remaining credits, and a helper can be the buyer. The remaining credits were read by both and are the same number; they are many times the first cap, so the cap is what bounds this build and not the account. The figures are not written in this repo, which is public; they went to the manager by mail, and they are read again at the start and the end of every task that buys (`kit/12-SOUND.md`, 5. Spending). No call that makes a sound has been made, and none is made in Phase 0.
-- A wake-up that fires in the middle of a turn: nothing seen yet (first run 6:10 PM MT).
+- A wake-up that fires in the middle of a turn. MEASURED once, Dec 2, 2026: the first run was due at 6:10 PM MT, while a turn of the build was running. Its text reached that turn at 6:11 PM MT, between two of the turn's steps, marked as sent while the lead was working. No second turn started, nothing was interrupted and nothing was lost; the turn went on and delivers the status that was due. So a wake-up that falls into a running turn waits for that turn's next step and is answered inside it. A mail from the manager reached the running turn the same way at 6:13 PM MT. A wake-up that falls where no turn runs has not been seen yet in this build.
+- The step that attaches a file to a delivered message writes into the file (addendum 002, Part D). MEASURED here, Dec 2, 2026, 6:14 PM MT, on the two copies that the opening status attached from `out/work/status/`: the picture's copy grew from 7,212,015 to 7,224,760 bytes (12,745 more) and the video's from 5,094,459 to 5,107,314 bytes (12,855 more), and the sha256 of each copy changed. No file in its place was touched: the opening status attached copies from a folder git ignores. Every picture of `keys` has the sha256 on record (23 of 23), `MANIFEST.sha256` agrees with the config for each, and git lists no changed file under `references/`. From here on a copy is made new under `out/work/attach/` for each attaching, and every hash and length that is logged is taken from the file in its place.
 
 ## Tool record
 
-none
+- WebGL2 in the workspace's own browser (step 6). MEASURED by the scaffold's helper on its machine, Dec 2, 2026, 6:08 PM MT (its first milestone): a WebGL2 context is made with no window. The renderer names itself "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)": drawing is done in software, on the processors. The browser is Chrome for Testing 159.0.8154.6, the headless shell that lies in `~/.cache/ms-playwright/chromium_headless_shell-1255/`; `tools/lib/browser.mjs` finds it by code, and no browser is downloaded. Limits read there: the largest texture 8192 px, the largest cube face 16384 px, 32 texture units, 4 samples at most. 31 extensions are there; the render path uses one of them, `EXT_color_buffer_float`, and no other. The package's `World.create()` runs with no window and can be stepped by hand. On the lead's own machine: not yet measured; it is measured when the lead draws the stills of the cross-machine test.
+- `npm run world` (step 12), written by the lead: `tools/world.mjs`. MEASURED Dec 2, 2026, 6:11 PM MT, and again at 6:15 PM MT with addendum 002 in the clone: green. Both world files have the sha256 the config gives. Each of the ten units that has an area of its own has it there (`scorpion` stands in the gallery's area, and `hands` has `all`). Each of the eleven views that names a camera of the layout has it there. The seven numbers of `walk.measured` come out of the layout's path points as the config has them: the way in 239.64 m (240), of which the side room 20.90 m; the escape 142.52 m (143); 394 s in, 120 s out and 514 s whole at `walk.walkSpeedMps` with the planned stops; 65 s out at `walk.runSpeedMps`. The layout holds 10 areas, 264 solids, 33 fires (one burning on arrival), 15 cameras and 91 path points. The whole walk on paper, 514 s, is under the 600 s of `walk.minPlayMinutes`; that is reported and never failed, and the performer's play is measured on the blockout in Phase 2. The plan lies at `out/work/world/plan.svg`, written from `world/layout.json` alone; nobody of the build has opened it as a picture.
 
 ## Pinned versions
 
-none
+On the scaffold's branch, `agent/scaffold`, at its commit `97fe766`; not on `main` until the lead has checked and merged it. Each is an exact version, with a lock file:
+
+- `@iwsdk/core` 1.1.0
+- `three`, as `npm:super-three@0.185.0`
+- `typescript` 5.9.3, `vite` 7.3.1, `vitest` 3.2.4
+- `playwright-core` 1.65.0. Its own browser would be revision 1254; it drives the workspace's revision 1255 by its path (MEASURED by the helper)
+- `pngjs` 7.0.0, `@types/node` 20.19.43
+
+Outside npm, MEASURED: node v20.20.2, npm 10.8.2, Blender 4.5.17 LTS (its sha256 is under "Workspace record"), `ffmpeg` and `ffprobe` 8.0.1, Chrome for Testing 159.0.8154.6 (headless shell, revision 1255).
 
 ## Render budget
 
@@ -214,6 +228,9 @@ none
 - Dec 2, 2026, 6:05 PM MT. Where heavy work runs: on helpers' machines. The lead's machine is under `work.freeDiskGb` (6.6 GB free against 10) and has half the processors. The lead's machine draws only what a check needs: the stills of the cross-machine test and the look at what a helper sends.
 - Dec 2, 2026, 6:07 PM MT. The rows of `ASSETS.md`, Terms of the tools (step 6), are read and written by a third helper, on its branch `agent/terms`: it reads public pages only, signs up for nothing and generates nothing. The lead checks the rows that decide something (ElevenLabs, the picture generator, the two hosts) against their pages before the file reaches `main`.
 - Dec 2, 2026, 6:08 PM MT. The figures of Brandon's ElevenLabs account (credits used and left, and when the month's count starts again) are not written in this repo. The plan's name is, because the kit asks for it in the ElevenLabs row of `ASSETS.md`. Why: the repo is public (addendum 001, Part E, rule 1, in its own words on another account of his). What this build has spent is in the ledger and in every status, which is what the kit asks for.
+- Dec 2, 2026, 6:11 PM MT. `npm run world`: what it checks is under "Tool record". A key's camera in the layout is found by the rule of `kit/06-ASSETS.md`: `S13` and `S13b` are keyed `13a` and `13b` there, `S01` to `S12` are `P01` to `P12`, and `LOOK` is `LOOK`. The plan is an SVG seen from above, 12 px to the metre, with the way in running up the page: the solids as plain shapes in a few stone colours, the fires as dots, the way in as one green line and the escape as one dashed blue line, and each area's name beside it. Floors, ceilings, pits, pieces that hang overhead and pieces that stand only in the escape pictures are left out. It carries no grid, ruler, scale bar or number. A mismatch prints the line for the manager and mends nothing.
+- Dec 2, 2026, 6:16 PM MT. The script lines of `package.json` for `gate`, `status` and `world` come to `main` with the scaffold's branch, which holds them already, so that the merge is clean. Until then the lead runs its own tools as `node tools/<name>.mjs`.
+- Dec 2, 2026, 6:16 PM MT. Attaching (addendum 002, Part D). A file that goes out with a message is copied new into `out/work/attach/`, which git ignores, and the copy is attached. The lead reads the list of files of each commit before it is made.
 
 ## Calls by the manager
 
@@ -262,17 +279,26 @@ Later calls:
   - Part C, an edited opener. The whole pasted block was compared with lines 23 to 34 of `kit/10-KICKOFF.md`. MEASURED: no difference ("Opener"). "Opener hold" reads `none`.
   - Part D, the first cap and clock times. 3,000 stands as he pasted it. A time of day without a zone is read as Mountain Time.
   - Part E, the copy of the shared rules. Five files copied; `kit/shared/PERPLEXITY-FACTS.md` left as it stood; the newer file read where it lies; the commit, and why the one file was not copied, are on the "Shared rules" line under Status. Nothing of the newer section is written in this repo.
-- Dec 2, 2026, 5:34 PM MT: the manager's mail to this chat, in five parts. Its calls on how the build is done count as addenda from that moment.
+- Dec 2, 2026, 5:34 PM MT: the manager's mail to this chat, in five parts. Its calls on how the build is done count as addenda from that moment. Addendum 002 (the next entry) now carries what this mail said of his words and of this chat, and it holds where the two differ; what the mail's part 3 said stays out of this repo.
   - Parts 1 and 3 are named here by their headings only, as the mail asks: "1. Brandon's words in my chat since your start" and "3. The rest of the hosting note (addendum 001, Part E, rule 3)". Both were read and are followed. Nothing of either is written into this repo.
   - Part 2. This chat is the build chat, and it is not renamed. The build works in a fresh clone of `main`, in a new folder. Nothing from the disk of the planning time goes into the repo; those files are left where they are or moved aside, and none is deleted; if one of them seems needed, it is named to the manager in one line first. No picture file of that disk is opened. New helpers are made for the build; the helpers of the picture rounds are not reused and are left idle; if new helpers cannot be made, the manager is told in one line.
   - Part 4. Every `FOR THE MANAGER:` line is sent to the manager's chat as mail as well as written in the status. One line by mail when a phase ends and when a review stop is shown, with the commit. No answer is waited for.
   - Part 5. A new cap, his approval of the sound test, or a model he names reaches the build only by the manager's addendum.
+- Dec 2, 2026, 6:13 PM MT: the manager's mail on addendum 002, and the addendum itself, `kit/addenda/002-this-chat-first-cap-compilation.md` (written 6:11 PM MT, commit `47239ee`), in force from then. It starts no work and stops none. The mail asked for a pull with a rebase, and that one pull was made so at 6:15 PM MT: the lead's one commit that was not yet pushed was set on top of `47239ee` (it is `ef06149` now), and no pushed commit was changed (see the correction two entries below). The addendum was read whole. How each part is applied:
+  - Part A, this chat builds. Applied since 5:36 PM MT ("Decisions made by the Builder"): this chat is the build chat and leaves its title alone; the build works in a fresh clone; nothing of the planning days is in the repo and none of it is deleted; no picture file of those days is opened; the helpers are new. Rule 3: "Opener" says already which chat the block was pasted into and what its title then read, so nothing is added. Rule 8 confirms the lead's way of reading after a compaction (its decision of 5:45 PM MT): after the compaction of about 6:09 PM MT this file, both addenda and the shared rules were read again from disk, whole, and a rule is read in its kit file before it is acted on. Rule 9: no other chat is known to build this project.
+  - Part B, the first cap is his own number. No number changed; `elevenlabs.capWords` gained his words in the manager's commit. From now on a status, a record, the ledger and a `REVIEW` block give the first cap as Brandon's own number, with the date and time of his words ("Sound").
+  - Part C, the sound test as one audio file. Kept for Review stop 2: with the videos of the stop the build makes the compilation and its time list at no cost in credits, checks both by machine, pushes them to `audio/private/videos/` in the private sound repo and mails the manager one line; the status that delivers the stop says it in one sentence. Not due yet: nothing is bought before Phase 2.
+  - Part D, a file is attached as a copy. Rule 6, done at 6:14 PM MT: git lists no changed file under `references/`; the check of the approved pictures was run again, and 23 of 23 pictures of `keys` have the sha256 on record, `MANIFEST.sha256` agrees and `keysPending` is empty. Nothing had to be put back, because the opening status attached copies from `out/work/status/`, which git ignores. MEASURED here as well: those two copies were changed by the attaching ("Workspace record"). Rules 1 to 3 went to the three running helpers by message at 6:16 PM MT and stand in every brief from now on. Rule 4: the lead reads the list of files of each commit before it is made.
+- Dec 2, 2026, 6:17 PM MT: the manager's correction by mail. The words "pull with a rebase" in the mail of 6:13 PM MT were a mistake and not a call: `AGENTS.md`, Git, holds as written, fetch and merge, never rebase. The one rebase already made, of a commit that was not pushed, lost nothing and is not undone. From here on every fetch is a merge.
+- Dec 2, 2026, 6:17 PM MT, the same mail: Partner read addendum 002 whole in both repos and passed it at 6:14 PM MT with no change. No addendum follows from its check.
 
 ## Notes from Brandon
 
 - Dec 2, 2026, 5:11 PM MT, in this chat: "Start listen to manager". Read as: the wait this chat was in is over, and what the manager sends is followed. The manager was told by mail.
 - Dec 2, 2026, 5:28 PM MT, in this chat: he pasted the `BUILD MODE` opener. It is recorded word for word under "Opener". He wrote no words outside the block.
 - Dec 2, 2026, 5:30 PM MT, in this chat. The lead had asked whether he wanted the build started in this chat all the same, because its title says "(Planning)" and the kit names a chat titled "Desert Tomb Expedition (Building)". His answer: "Start it here".
+- Dec 2, 2026, 5:29 PM MT, in the manager's chat (https://www.perplexity.ai/computer/tasks/e3024a60-59ab-4d07-9194-addf68eb2230), whole, as addendum 002 gives it: "They should be working now in the already existing chats". Read by the manager: the build of this project runs in this chat (addendum 002, Part A). Logged here at 6:17 PM MT.
+- Dec 2, 2026, 5:31 PM MT, in the manager's chat (https://www.perplexity.ai/computer/tasks/e3024a60-59ab-4d07-9194-addf68eb2230), whole, as addendum 002 gives it: "Sound cap for 11 land 3000 each provide audio file here for me to review the sounds complication". Read by the manager, and none of the reading is his wording: 11 land is ElevenLabs and complication is compilation; the first cap is 3,000 credits for each of the two projects, and the sound test is to reach him as one audio file as well, in the manager's chat (addendum 002, Parts B and C). Logged here at 6:17 PM MT.
 
 ## Blocked turns
 
@@ -308,6 +334,7 @@ none
 - `/root/bake_timer`, a helper on its own fresh machine, branch `agent/bake-test`. Started Dec 2, 2026, 6:04 PM MT; limit 8:04 PM MT. It times the bake of one fire's light, and of all sixteen if time allows, on a test hall of the gallery's size at three lightmap sizes, and writes the first estimate for the whole world against `budgets.site` (step 14).
 - `/root/tool_terms_reader`, a helper on its own fresh machine, branch `agent/terms`. Started Dec 2, 2026, 6:07 PM MT; limit 8:07 PM MT, expected within 45 minutes. It reads the terms of every tool the build uses and writes `ASSETS.md` with the rows of Terms of the tools (step 6).
 - Ended: `/root/phase0_machine_tester`, 5:54 to 6:05 PM MT. Its ten tests are under "Workspace record". It left the branch `agent/phase0-helper-test` in both repos; each holds test text only.
+- Seen on the branches at 6:15 PM MT: `agent/scaffold` at `97fe766` (the packages pinned and locked, `caps`, the browser found by code; its first milestone came by message at 6:08 PM MT); `agent/terms` at `dd367f6` (`ASSETS.md`: its sections and the ElevenLabs row); `agent/bake-test` not pushed yet. The rule on attaching copies (addendum 002, Part D) went to all three at 6:16 PM MT.
 
 ## Rounds
 
@@ -343,6 +370,7 @@ none
   - 5:41 to 5:46 PM MT: `vercel.json` written and its skip step run by hand; `AGENTS.md`, the addenda and the shared rules read again from disk after a compaction; the start records written; the "Build:" line set to `in progress`; the first push of the build went through at 5:46 PM MT.
   - 5:46 to 5:58 PM MT: `ffmpeg` and `ffprobe` confirmed on the path; `npm run clock` built and ticked for the first time; the look pick's test video made; Blender's download started as a detached job; the private sound repo created, cloned and pushed to; the first helper started; the opening status delivered.
   - 5:58 to 6:08 PM MT: the first helper's ten tests came in (step 7, all of it); the ElevenLabs account read at no cost by the lead and by the helper; `AGENTS.md`'s memory rule followed after a compaction (this file, the addenda and the shared rules read again from disk); `kit/05-ARCHITECTURE.md` read whole; three helpers started: the scaffold, the bake timing, the terms of the tools.
+  - 6:08 to 6:18 PM MT: the scaffold's first milestone came in (WebGL2 proven in the helper's own browser, the packages pinned); `tools/world.mjs` written and run: green; the account's figures mailed to the manager (6:12 PM MT); the wake-up's first run reached the running turn at 6:11 PM MT and the manager's mail on addendum 002 at 6:13 PM MT; after a compaction this file, the addenda and the shared rules read again from disk; addendum 002 pulled as the mail says and read whole. Rule 6 of its Part D, in one line: no file under `references/` shows as changed, the check of the approved pictures passes (23 of 23), nothing was put back. Its rule on attaching copies sent to the three helpers.
 
 ## From planning (Dec 1, 2026)
 
