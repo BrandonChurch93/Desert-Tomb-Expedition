@@ -25,6 +25,8 @@ export interface GalleryLightingConfig {
   readonly goldNormalScale: number;
   readonly pillarNormalScale: number;
   readonly cobwebOpacity: number;
+  readonly cobwebLift: number;
+  readonly pillarSootOpacity: number;
   readonly torchLightCap: number;
   readonly torchLiveStrength: number;
   readonly torchLiveSpecularScale: number;
@@ -42,20 +44,22 @@ const rawGalleryLighting =
 
 /** Gallery lighting parameters loaded from config/look.json (look.file). */
 export const GALLERY_LIGHTING_CONFIG: GalleryLightingConfig = {
-  flameColorLinear: rawGalleryLighting.flameColorLinear ?? [1.0, 0.69, 0.39],
-  gain: rawGalleryLighting.gain ?? 1.25,
-  glow: rawGalleryLighting.glow ?? 0.3,
+  flameColorLinear: rawGalleryLighting.flameColorLinear ?? [1.0, 0.74, 0.54],
+  gain: rawGalleryLighting.gain ?? 1.48,
+  glow: rawGalleryLighting.glow ?? 0.65,
   goldGlowScale: rawGalleryLighting.goldGlowScale ?? 0.0,
-  envKnee: rawGalleryLighting.envKnee ?? 0.2,
+  envKnee: rawGalleryLighting.envKnee ?? 0.12,
   mirror: rawGalleryLighting.mirror ?? 1.15,
   goldMirror: rawGalleryLighting.goldMirror ?? 1.45,
   goldFirePointHdr: rawGalleryLighting.goldFirePointHdr ?? 7.5,
   goldNormalScale: rawGalleryLighting.goldNormalScale ?? 0.35,
   pillarNormalScale: rawGalleryLighting.pillarNormalScale ?? 0.45,
-  cobwebOpacity: rawGalleryLighting.cobwebOpacity ?? 0.35,
-  torchLightCap: rawGalleryLighting.torchLightCap ?? 1.5,
+  cobwebOpacity: rawGalleryLighting.cobwebOpacity ?? 1.5,
+  cobwebLift: rawGalleryLighting.cobwebLift ?? 3.6,
+  pillarSootOpacity: rawGalleryLighting.pillarSootOpacity ?? 0.08,
+  torchLightCap: rawGalleryLighting.torchLightCap ?? 4.5,
   torchLiveStrength: rawGalleryLighting.torchLiveStrength ?? 3.2,
-  torchLiveSpecularScale: rawGalleryLighting.torchLiveSpecularScale ?? 0.22,
+  torchLiveSpecularScale: rawGalleryLighting.torchLiveSpecularScale ?? 0.3,
   torchLiveDistanceM: rawGalleryLighting.torchLiveDistanceM ?? 14.5,
   torchLiveDecay: rawGalleryLighting.torchLiveDecay ?? 1.65,
   zoneMirrorAt: rawGalleryLighting.zoneMirrorAt ?? [0.0, -1.85, -80.85],

@@ -452,6 +452,7 @@ export async function loadGalleryArchitecture(
       if (def.alpha) {
         material.transparent = true;
         material.opacity = GALLERY_LIGHTING_CONFIG.cobwebOpacity;
+        material.color.setScalar(GALLERY_LIGHTING_CONFIG.cobwebLift);
         material.depthWrite = false;
         material.side = THREE.DoubleSide;
         material.alphaTest = 0.02;

@@ -11,8 +11,8 @@
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "model",
       "triangles": 45684,
-      "bytes": 2270204,
-      "sha256": "79d9b7bbff8ca54263e262ae0d5b31c665282db73b3af009565a29415792cd46"
+      "bytes": 2266280,
+      "sha256": "e15d83ea3219deddb941290c927971313174ddb9472ff9cc1c43e38de8f67113"
     },
     {
       "path": "public/assets/gallery/bay1/maps/king_left1_albedo.png",
@@ -21,8 +21,8 @@
       "colorSpace": "sRGB",
       "width": 4096,
       "height": 4096,
-      "bytes": 3142348,
-      "sha256": "289f7fb8577e17e6fdc7c7d00fef4d3f85affc67bde3d1e265375b9a6628eaff"
+      "bytes": 3182465,
+      "sha256": "ea00a790d57ec1f1580bf5824c3dd797584b417388b40022c73dbf350d50320d"
     },
     {
       "path": "public/assets/gallery/bay1/maps/king_left1_normal.png",
@@ -31,8 +31,8 @@
       "colorSpace": "linear",
       "width": 4096,
       "height": 4096,
-      "bytes": 4221352,
-      "sha256": "7ee683f87a429442ab364cb8262fedd3e525e228c482d0e452124374bc303f93"
+      "bytes": 4317803,
+      "sha256": "3ef7777c5d5141e411f67766dbe914019d8bdc31f96f938492cfd7925a49e95e"
     },
     {
       "path": "public/assets/gallery/bay1/maps/king_left1_orm.png",
@@ -41,8 +41,8 @@
       "colorSpace": "linear",
       "width": 4096,
       "height": 4096,
-      "bytes": 4173100,
-      "sha256": "7f4f11d64251e1091c920606a4f2ffaa0e61408ce98fc64fe114f469221f5ad1"
+      "bytes": 4245783,
+      "sha256": "515e37ee7263052f7b17216128c4e82af60006b92a212f517ebb6302b573e6ec"
     },
     {
       "path": "public/assets/gallery/bay1/fires_left2_king1.png",
@@ -53,16 +53,16 @@
       "colorSpace": "linear",
       "width": 1024,
       "height": 1024,
-      "bytes": 890378,
-      "sha256": "956a6e9d22fb3fa7a9ec1f610ee20835c347ed0ee930a942079d89a1dda49b50"
+      "bytes": 875490,
+      "sha256": "6726e3f58924c58c3b19bcb0face7c9579653be745f875b492b3fa273b4f5ee9"
     },
     {
       "path": "public/assets/gallery/bay1/fires_left2_king1.json",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "lightmap_meta",
       "group": "fires",
-      "bytes": 553,
-      "sha256": "c1ec01a3eda9875d09bd86dca02061b02d1ab7de8bdbff6d1f4bb70d4a766864"
+      "bytes": 554,
+      "sha256": "7c657d2d67c0bdf927a84fdb34e20137152aed2788ee21b13d6c3ae735816893"
     }
   ]
 }
