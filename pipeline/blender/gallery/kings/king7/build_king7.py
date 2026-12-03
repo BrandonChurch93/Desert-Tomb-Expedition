@@ -42,9 +42,10 @@ MAT_NAMES = ("king7_gold", "king7_robe", "king7_red", "king7_black")
 # ---- numbers set by hand against the table (each is printed back, sheet against built) ----
 SB = 2.02            # body scale: MPFB units to metres (shoulder width)
 SH_TOP = 0.940       # skull top as a fraction of H (the cap's dome lies over it)
-HEAD_X = 1.32        # extra width of the head (temples)
+HEAD_X = 1.285       # extra width of the head (temples)
 SHOULDER_IN = 0.07   # shoulders drawn in, as a share of their width
 NECK_THIN = 0.24     # the neck drawn thin between shoulders and jaw
+JAW_IN = -0.12        # the jaw's width against the base's (below zero widens): the sheet's jaw is strong, 0.082 H just above the chin; the base's was 0.065 H
 DOME_TOP = 0.957     # the cap\'s dome top, fraction of H
 ARM_DIAM = (0.060, 0.052)  # upper arm and forearm, thickness as fractions of H (the sheet's heavy arms)
 SHRUG = 12.0            # degrees: the collar bones raised, so the shoulders stand square
@@ -137,26 +138,26 @@ def shape_human(basemesh):
     from bl_ext.user_default.mpfb.services.locationservice import LocationService
     from bl_ext.user_default.mpfb.services.targetservice import TargetService
 
-    for k, v in (("gender", 1.0), ("age", 0.78), ("muscle", 0.62), ("weight", 0.30), ("proportions", 0.5), ("height", 0.5),
+    for k, v in (("gender", 1.0), ("age", 0.55), ("muscle", 0.62), ("weight", 0.30), ("proportions", 0.5), ("height", 0.5),
                  ("african", 0.34), ("caucasian", 0.33), ("asian", 0.33)):
         HumanObjectProperties.set_value(k, v, entity_reference=basemesh)
     TargetService.reapply_macro_details(basemesh)
     tdir = LocationService.get_mpfb_data("targets")
     # Lean, old, strong cheekbones, deep eyes that read as open, a thin mouth: as the sheet has it (generic, likeness of no real person).
     sym = [
-        ("cheek/%s-cheek-volume-decr", 1.00), ("cheek/%s-cheek-bones-incr", 1.00), ("cheek/%s-cheek-inner-decr", 0.75),
-        ("ears/%s-ear-scale-incr", 0.55), ("ears/%s-ear-wing-incr", 0.60), ("ears/%s-ear-scale-vert-incr", 0.35),
-        ("eyes/%s-eye-height2-incr", 1.00), ("eyes/%s-eye-height1-incr", 0.60), ("eyes/%s-eye-height3-incr", 0.60), ("eyes/%s-eye-push2-in", 0.60),
-        ("eyes/%s-eye-push1-in", 0.85), ("eyes/%s-eye-eyefold-up", 0.35), ("eyes/%s-eye-bag-incr", 0.55),
-        ("eyes/%s-eye-scale-incr", 0.60),
+        ("cheek/%s-cheek-volume-decr", 1.00), ("cheek/%s-cheek-bones-incr", 1.00), ("cheek/%s-cheek-inner-decr", 0.35),
+        ("ears/%s-ear-scale-incr", 0.90), ("ears/%s-ear-wing-decr", 0.10), ("ears/%s-ear-scale-vert-incr", 0.80),
+        ("eyes/%s-eye-scale-incr", 1.00), ("eyes/%s-eye-trans-out", 1.00), ("eyes/%s-eye-push2-in", 0.60), ("eyes/%s-eye-push1-in", 0.85),
+        ("eyes/%s-eye-height2-decr", 0.50), ("eyes/%s-eye-eyefold-down", 0.50),
     ]
     one = [
-        ("head/head-rectangular", 0.55), ("head/head-age-incr", 0.90), ("head/head-fat-decr", 0.85), ("head/head-scale-vert-incr", 0.25),
-        ("forehead/forehead-temple-decr", 0.30), ("eyebrows/eyebrows-trans-forward", 0.55), ("eyebrows/eyebrows-trans-down", 0.40),
-        ("nose/nose-scale-vert-incr", 0.30), ("nose/nose-width2-incr", 0.25), ("nose/nose-bridge-height-incr", 0.30), ("nose/nose-hump-incr", 0.15),
-        ("mouth/mouth-scale-horiz-incr", 0.45), ("mouth/mouth-scale-vert-decr", 0.65), ("mouth/mouth-angles-down", 0.55), ("mouth/mouth-laugh-lines-in", 0.80),
-        ("mouth/mouth-lowerlip-volume-decr", 0.75), ("mouth/mouth-upperlip-volume-decr", 0.85), ("mouth/mouth-philtrum-volume-incr", 0.3),
-        ("chin/chin-width-incr", 0.45), ("chin/chin-height-incr", 0.30), ("chin/chin-bones-incr", 0.40), ("chin/chin-prominent-incr", 0.20),
+        ("head/head-oval", 0.60), ("head/head-age-incr", 0.25), ("head/head-fat-decr", 0.85), ("head/head-scale-vert-incr", 0.25),
+        ("forehead/forehead-temple-decr", 0.30), ("eyebrows/eyebrows-trans-forward", 0.80), ("eyebrows/eyebrows-trans-down", 0.20),
+        ("nose/nose-scale-horiz-decr", 1.00), ("nose/nose-width2-decr", 0.60), ("nose/nose-width3-decr", 0.60), ("nose/nose-bridge-height-incr", 0.30),
+        ("nose/nose-trans-up", 0.50), ("nose/nose-greek-incr", 0.40),
+        ("mouth/mouth-scale-horiz-incr", 0.45), ("mouth/mouth-trans-down", 0.80), ("mouth/mouth-angles-down", 0.15),
+        ("mouth/mouth-philtrum-volume-incr", 0.3),
+        ("chin/chin-bones-incr", 0.40), ("chin/chin-prominent-incr", 0.20),
         ("neck/neck-scale-vert-incr", 0.50), ("neck/neck-double-decr", 0.50),
         ("torso/torso-scale-horiz-incr", 0.25), ("torso/torso-vshape-incr", 0.3),
     ]
@@ -334,8 +335,16 @@ def build():
             thin = 1.0
             sxy = (SB * (1 - ts) + SH * ts) * thin
             return Vector((p.x * (SB * (1 - SHOULDER_IN) * (1 - ts) + SH * HEAD_X * ts) * thin, head_piv.y * SB + (p.y - head_piv.y) * sxy, Z_NB + t * (Z_PIV - Z_NB)))
-        u = min(1.0, max(0.0, (p.z - z_eye_n) / 0.035))
-        return Vector((p.x * SH * HEAD_X * (1.0 - SKULL_IN * u * u * (3 - 2 * u)), head_piv.y * SB + (p.y - head_piv.y) * SH, Z_PIV + (p.z - z_piv) * SH))
+        zl = Z_PIV + (p.z - z_piv) * SH
+        u = min(1.0, max(0.0, (zl - 0.900 * H) / (0.030 * H)))  # the skull draws in under the cap only: the forehead's sides run straight up to the band
+        # the jaw's width set to the sheet's, from the cheekbones down: most at the mouth's row, none at the head's pivot
+        Zc_, Zm_ = 0.860 * H, 0.822 * H
+        if zl >= Zm_:
+            wj = min(1.0, max(0.0, (Zc_ - zl) / (Zc_ - Zm_)))
+        else:
+            wj = min(1.0, max(0.0, (zl - Z_PIV) / max(1e-6, Zm_ - Z_PIV)))
+        wj = wj * wj * (3 - 2 * wj)
+        return Vector((p.x * SH * HEAD_X * (1.0 - SKULL_IN * u * u * (3 - 2 * u)) * (1.0 - JAW_IN * wj), head_piv.y * SB + (p.y - head_piv.y) * SH, zl))
 
     def to_native(x_m, y_m, z_m):  # below the neck only
         zn = z_shn + (z_m - Z_SH) / SB
@@ -464,7 +473,9 @@ def build():
     # --- head measures (king-local) ---
     head_v = [v for v in bm_h.verts if v.co.z > Z_CHIN]
     skull_top = max(v.co.z for v in head_v)
-    ring_b, ring_t = TH["crown base (ring bottom)"] * H, TH["ring top"] * H
+    # The band: the sheet is seen from below the head, so its band rides higher over the face (about 0.913 to 0.928 H at the
+    # face's axis) than at the outline (0.895 to 0.917 H, the table's rows). The forehead reads by the axis rows: a narrow band there.
+    ring_b, ring_t = 0.909 * H, 0.924 * H
     if os.environ.get("K7_DEBUG"):
         import numpy as _np
         zz = _np.array([v.co.z for v in head_v]) / H
@@ -473,14 +484,174 @@ def build():
             print("[king7] DEBUG top vert", [round(c, 3) for c in v.co], {g: round(v[dl].get(i, 0), 2) for g, i in vg.items() if v[dl].get(i, 0) > 0})
         print("[king7] DEBUG eyes", eye_n, [to_local(c) for c, r in eye_n])
     eyes = [to_local(c) for c, r in eye_n]
+    if os.environ.get("K7_FACE_DEBUG"):
+        be = [e for e in bm_h.edges if e.is_boundary and e.verts[0].co.z > Z_CHIN]
+        seen, loops = set(), []
+        adjv = {}
+        for e in be:
+            for v in e.verts:
+                adjv.setdefault(v.index, []).append(e)
+        for e in be:
+            if e.index in seen:
+                continue
+            st, vs_ = [e], set()
+            seen.add(e.index)
+            while st:
+                x = st.pop()
+                for v in x.verts:
+                    vs_.add(v)
+                    for e2 in adjv[v.index]:
+                        if e2.index not in seen:
+                            seen.add(e2.index)
+                            st.append(e2)
+            loops.append(vs_)
+        for L in loops:
+            xs_ = [v.co.x / H for v in L]; ys_ = [v.co.y / H for v in L]; zs_ = [v.co.z / H for v in L]
+            print(f"[king7] FACE loop n={len(L)} x {min(xs_):+.4f}..{max(xs_):+.4f} y {min(ys_):+.4f}..{max(ys_):+.4f} z {min(zs_):.4f}..{max(zs_):.4f}")
+        mid = sorted([v for v in head_v if abs(v.co.x) < 0.0012 * H and v.co.y < eyes[0].y + 0.02 * H], key=lambda v: -v.co.z)
+        print("[king7] FACE midline z,y:", [(round(v.co.z / H, 4), round(v.co.y / H, 4)) for v in mid])
+        print("[king7] FACE eyes", [(round(c.x / H, 4), round(c.y / H, 4), round(c.z / H, 4)) for c in eyes], [r for c, r in eye_n], "SH", SH, "Z_CHIN", Z_CHIN / H)
 
     bm = bm_h.copy()
     bvh_body = BVHTree.FromBMesh(bm_h)
 
     # --- eyes: lidded balls set in the openings (gold, carved, no pupil: the sheet's eyes are nearly shut) ---
-    for c, (cn, rn) in zip(eyes, eye_n):
-        r = rn * SH * 1.03
-        ellipsoid(bm, (c.x, c.y, c.z), (r * HEAD_X, r, r), u=16, v=10, mat=MAT_GOLD)
+    # The sheet's eyes are shut: a large heavy lid over each, its lower edge the lid line. Each is one carved almond set into the
+    # socket (width and height from sheet_face.json and the sheet's rows: lid line 0.871 H, brow's shadow 0.890 H).
+    LID_RX, LID_RZ, LID_RY = 0.0145 * H, 0.0082 * H, 0.0075 * H
+    lids = []
+    LID_X, LID_Z = 0.5 * 0.0511 * H, (0.8706 * H + 0.0062 * H)  # the sheet's eye spacing and lid line (sheet_face.json)
+    y_fr = []
+    for sx in (-1.0, 1.0):
+        for dx in (-0.6, -0.3, 0.0, 0.3, 0.6):
+            for dz in (-0.5, 0.0, 0.5):
+                h_ = bvh_body.ray_cast(Vector((sx * LID_X + dx * LID_RX, -2.0, LID_Z + dz * LID_RZ)), Vector((0.0, 1.0, 0.0)))[0]
+                if h_ is not None:
+                    y_fr.append(h_.y)
+    y_fr.sort()
+    y_apex = y_fr[len(y_fr) // 4] - 0.0002 * H  # the lid's crest stands just before the socket's skin, behind the brow
+    for sx in (-1.0, 1.0):
+        c = Vector((sx * LID_X, y_apex + LID_RY, LID_Z))
+        y_c = c.y
+        lids.append(c)
+        ellipsoid(bm, (c.x, y_c, c.z), (LID_RX, LID_RY, LID_RZ), u=20, v=12, mat=MAT_GOLD)
+
+    # --- the face, measured from the mesh by code (fractions of H; the sheet's column is measure_face.py's) ---
+    def skin_y(x, z):
+        hit, _, _, _ = bvh_body.ray_cast(Vector((x, -2.0, z)), Vector((0.0, 1.0, 0.0)))
+        return hit.y if hit is not None else None
+
+    def face_measure():
+        mm = 0.0005
+        out = {}
+        # the cheek's edge at the cheekbones: seen from the front, where the skin falls back to the ear (the largest step in depth)
+        cw = []
+        for sg in (-1.0, 1.0):
+            xs_ = []
+            for zf in (0.858, 0.862, 0.866):
+                sec = [(i * 0.001, skin_y(sg * i * 0.001, zf * H)) for i in range(int(0.035 * H / 0.001), int(0.085 * H / 0.001))]
+                sec = [(x, y) for x, y in sec if y is not None]
+                k = max(range(1, len(sec)), key=lambda i: sec[i][1] - sec[i - 1][1])
+                xs_.append(sec[k - 1][0])
+            cw.append(sum(xs_) / len(xs_))
+        out["face width at the cheekbones"] = sum(cw) / H
+        jw = []
+        for sg in (-1.0, 1.0):  # the jaw just above the chin, the sheet's row (chin + 0.012 H): the outline's width
+            x = 0.08 * H
+            while x > 0.0 and skin_y(sg * x, Z_CHIN + 0.012 * H) is None:
+                x -= mm
+            jw.append(x)
+        out["jaw width just above the chin"] = sum(jw) / H
+        # ears: the rows where the head's outer edge steps out and in again, read as on the sheet (rows one sheet pixel apart)
+        px = H / 1223.0
+        rows_, halfs = [], []
+        z = 0.897 * H
+        while z > 0.818 * H:
+            e = []
+            for sg in (-1.0, 1.0):
+                last = 0.0
+                for i in range(int(0.03 * H / 0.001), int(0.10 * H / 0.001)):
+                    if skin_y(sg * i * 0.001, z) is not None:
+                        last = i * 0.001
+                e.append(last)
+            rows_.append(z / H)
+            halfs.append(0.5 * (e[0] + e[1]) / H)
+            z -= px
+        hs_ = [sum(halfs[max(0, i - 1):i + 2]) / len(halfs[max(0, i - 1):i + 2]) for i in range(len(halfs))]
+        st = [hs_[i + 4] - hs_[i] for i in range(len(hs_) - 4)]
+        ti = max((i for i in range(len(st)) if 0.868 < rows_[i] < 0.895), key=lambda i: st[i])
+        bi = min((i for i in range(len(st)) if 0.822 < rows_[i] < 0.862), key=lambda i: st[i])
+        out["ear top"], out["ear bottom"] = rows_[ti + 2], rows_[bi + 2]
+        out["ear height"] = out["ear top"] - out["ear bottom"]
+        out["head width at the ears"] = 2.0 * max(hs_[i] for i in range(len(hs_)) if out["ear bottom"] < rows_[i] < out["ear top"])
+        out["eye spacing (centre to centre)"] = abs(lids[0].x - lids[1].x) / H
+        # the eye's opening: where the ball lies before the skin, seen from the front
+        ws, hs = [], []
+        for c in lids:
+            xs_, zs_ = [], []
+            x = c.x - 1.05 * LID_RX
+            while x < c.x + 1.05 * LID_RX:
+                z = c.z - 1.05 * LID_RZ
+                while z < c.z + 1.05 * LID_RZ:
+                    q = 1.0 - ((x - c.x) / LID_RX) ** 2 - ((z - c.z) / LID_RZ) ** 2
+                    if q > 0.0:
+                        ys = skin_y(x, z)
+                        if ys is None or c.y - LID_RY * math.sqrt(q) < ys - 1e-4:
+                            xs_.append(x)
+                            zs_.append(z)
+                    z += mm
+                x += mm
+            ws.append((max(xs_) - min(xs_)) / H if xs_ else 0.0)
+            hs.append((max(zs_) - min(zs_)) / H if zs_ else 0.0)
+            out.setdefault("lid line height", (min(zs_) / H) if zs_ else 0.0)
+        out["eye width"], out["lid height"] = sum(ws) / 2, sum(hs) / 2
+        # brow: the foremost point over the eye's centre, under the ring
+        zs_ = [eyes[0].z + 0.003 * H + i * mm for i in range(int((ring_b - eyes[0].z - 0.003 * H) / mm))]
+        col = [(skin_y(eyes[0].x, z), z) for z in zs_]
+        col = [(y, z) for y, z in col if y is not None]
+        brow_z = min(col)[1]
+        out["brow"] = brow_z / H
+        out["brow to chin"] = (brow_z - Z_CHIN) / H
+        # the mid line from the brow down: nose tip, nose base (the first hollow under the tip), the line of the mouth
+        prof = [(z, skin_y(0.0, z)) for z in [brow_z - i * mm for i in range(int((brow_z - Z_CHIN) / mm))]]
+        prof = [(z, y) for z, y in prof if y is not None]
+        it = min(range(len(prof)), key=lambda i: prof[i][1])
+        ib = next((i for i in range(it + 2, len(prof) - 1) if prof[i][1] >= prof[i - 1][1] and prof[i][1] > prof[i + 1][1]), it + 2)
+        out["nose tip"], out["nose base"] = prof[it][0] / H, prof[ib][0] / H
+        out["nose length (brow to nose base)"] = (brow_z - prof[ib][0]) / H
+        iu = next((i for i in range(ib + 1, len(prof) - 1) if prof[i][1] <= prof[i - 1][1] and prof[i][1] < prof[i + 1][1]), ib + 1)  # upper lip
+        im_ = next((i for i in range(iu + 1, len(prof) - 1) if prof[i][1] >= prof[i - 1][1] and prof[i][1] > prof[i + 1][1]), iu + 1)  # the line between the lips
+        z_m = prof[im_][0]
+        out["mouth"] = z_m / H
+        # nose width: through the wings, flank to flank (each flank is the section's steepest fall from the nose to the cheek)
+        z_w = prof[ib][0] + 0.004 * H
+        sides = []
+        for sg in (-1.0, 1.0):
+            sec = [(i * mm, skin_y(sg * i * mm, z_w)) for i in range(int(0.04 * H / mm))]
+            sec = [(x, y) for x, y in sec if y is not None]
+            k = max(range(int(0.004 * H / mm), min(len(sec) - 1, int(0.022 * H / mm))), key=lambda i: sec[i + 1][1] - sec[i - 1][1])  # the wing's flank: the steepest fall toward the cheek
+            sides.append(sec[k][0])
+        out["nose width"] = sum(sides) / H
+        # mouth width: outward along the line of the mouth until its hollow between the lips is gone
+        sides = []
+        for sg in (-1.0, 1.0):
+            x_end = 0.0
+            for i in range(1, int(0.045 * H / mm)):
+                x = sg * i * mm
+                colm = [skin_y(x, z_m + k * mm) for k in range(-14, 15)]
+                if any(y is None for y in colm):
+                    break
+                ctr = max(range(8, 21), key=lambda k: colm[k])
+                depth = colm[ctr] - max(min(colm[:ctr]), min(colm[ctr + 1:]))
+                if depth < 0.0006:
+                    break
+                x_end = i * mm
+            sides.append(x_end)
+        out["mouth width"] = sum(sides) / H
+        return {k: round(float(v), 4) for k, v in out.items()}
+
+    face_m = face_measure()
+    print("[king7] FACE measured", json.dumps(face_m))
 
     # --- robe: one closed column from the hem to under the collar, with the pattern's own UV (arc, height) ---
     robe_fs = [hem_f + (ROBE_SHOULDER_F - hem_f) * i / 50 for i in range(51)] + [ROBE_SHOULDER_F + (robe_top_f - ROBE_SHOULDER_F) * (1 - (1 - i / 10) ** 1.8) for i in range(1, 11)]
@@ -666,11 +837,12 @@ def build():
     base_r = [max(skull_r(2 * math.pi * i / NCAP, ring_b - 0.03, ring_t + 0.02), 0.05) for i in range(NCAP)]
     base_r = [(base_r[i - 1] + 2 * base_r[i] + base_r[(i + 1) % NCAP]) / 4 for i in range(NCAP)]
     ring_add = max(0.010, ring_out - max(base_r[0], base_r[NCAP // 2]))  # the ring's width is the sheet's
-    ring_add = max(ring_add, 0.020)  # the band stands proud of the dome, as on the sheet
-    levels = [(ring_b, 0.004, "in"), (ring_b - 0.004, ring_add * 0.85, "ring"), (ring_b + 0.008, ring_add, "ring"), (ring_t - 0.008, ring_add, "ring"), (ring_t, ring_add * 0.85, "ring"), (ring_t + 0.004, 0.012, "cap")]
+    ring_add = max(ring_add, 0.012)
+    CAP_IN = 0.005  # the dome springs from the band's own top, the band standing only this proud of it (a low round cap, no brim)
+    levels = [(ring_b, 0.004, "in"), (ring_b - 0.004, ring_add * 0.85, "ring"), (ring_b + 0.008, ring_add, "ring"), (ring_t - 0.008, ring_add, "ring"), (ring_t, ring_add * 0.92, "ring"), (ring_t + 0.004, ring_add - CAP_IN, "cap")]
     nlev = 9
     for i in range(1, nlev):
-        levels.append((ring_t + (dome_top - ring_t) * i / nlev, 0.012, "cap"))
+        levels.append((ring_t + (dome_top - ring_t) * i / nlev, ring_add - CAP_IN, "cap"))
     cap_rings = []
     for z, add, kind in levels:
         ring = []
@@ -678,8 +850,8 @@ def build():
             ang = 2 * math.pi * i / NCAP
             if kind == "cap" and z > ring_t + 0.01:
                 u = (z - ring_t) / (dome_top - ring_t)
-                r = max(skull_r(ang, z - 0.01, z + 0.05) + 0.008, (base_r[i] + 0.012) * math.sqrt(max(0.0, 1 - u ** 1.5)))
-                r = min(r, base_r[i] + 0.012)
+                r = max(skull_r(ang, z - 0.01, z + 0.05) + 0.008, (base_r[i] + ring_add - CAP_IN) * math.sqrt(max(0.0, 1 - u ** 2.0)))
+                r = min(r, base_r[i] + ring_add - CAP_IN)
             else:
                 r = base_r[i] + add
             ring.append(Vector((hc.x + r * math.cos(ang), hc.y + r * math.sin(ang), z)))
@@ -699,8 +871,8 @@ def build():
     for k in range(NSTUD):
         ang = -math.pi / 2 + 2 * math.pi * k / NSTUD
         i = int(round(ang / (2 * math.pi) * NCAP)) % NCAP
-        r = base_r[i] + ring_add - 0.0090  # set into the ring: a low round stone, not a knob
-        ellipsoid(bm, (hc.x + r * math.cos(ang), hc.y + r * math.sin(ang), zr), (0.010, 0.010, 0.010), u=8, v=6, mat=MAT_RED if k % 2 else MAT_BLACK)
+        r = base_r[i] + ring_add - 0.0050  # set into the band: a small low stud
+        ellipsoid(bm, (hc.x + r * math.cos(ang), hc.y + r * math.sin(ang), zr), (0.0115, 0.0085, 0.0115), u=8, v=6, mat=MAT_RED if k % 2 else MAT_BLACK)
 
     # --- the horned emblem on the ring's front: a scorpion, its two claws raised as horns to the crown's top ---
     fr_i = (3 * NCAP) // 4  # front, -Y
@@ -715,27 +887,26 @@ def build():
                 return y0 + (y1 - y0) * (z - z0) / max(1e-6, z1 - z0)
         return cap_front[0][1]
 
-    z_emb0 = ring_b + 0.005
-    z_emb1 = dome_top + 0.022 * H * 0.0 + 0.012
-    nseg = 6
+    # One scorpion standing on the cap's top, its pincers raised to the crown's top (the sheet's rows: body 0.933 to 0.969 H,
+    # pincers to 0.999 H, 0.048 H across). Nothing lies on the cap's front; the sheet's beaded tail loop over the band is left out.
+    ztip = TH["crown top (horn tips)"] * H
+    span = 0.5 * TW["crown at top (horn span)"] * H
+    z_b0, z_b1 = 0.943 * H, 0.969 * H
+    y_b = yf(0.947 * H) - 0.010  # the body stands upright where the dome's front turns over
+    nseg = 7
     for k in range(nseg):
         t = k / (nseg - 1)
-        z = z_emb0 + (z_emb1 - z_emb0) * t
-        wseg = (0.030 - 0.010 * abs(t - 0.45) * 2) * 1.0
-        yb = yf(z)
-        ellipsoid(bm, (0.0, yb - 0.006, z), (wseg, 0.020, 0.024), u=10, v=6, mat=MAT_GOLD)
-        if 0 < k < nseg - 1:  # legs
-            for sx in (-1, 1):
-                tube(bm, [(sx * wseg * 0.8, yb - 0.012, z), (sx * (wseg + 0.030), yb - 0.004, z + 0.012), (sx * (wseg + 0.050), yb + 0.012, z - 0.012)], [0.007, 0.006, 0.004], segs=6, mat=MAT_GOLD)
-    y_h = yf(dome_top - 0.01) - 0.006
-    span = 0.5 * TW["crown at top (horn span)"] * H - 0.012
-    ztip = TH["crown top (horn tips)"] * H
+        wseg = 0.0062 * H * (0.72 + 0.28 * math.sin(math.pi * min(1.0, t * 1.15)))
+        ellipsoid(bm, (0.0, y_b, z_b0 + (z_b1 - z_b0) * t), (wseg, 0.014, 0.011), u=10, v=6, mat=MAT_GOLD)
+    for k in range(4):  # four thin legs to each side
+        zk = (0.946 + 0.0050 * k) * H
+        for sx in (-1, 1):
+            tube(bm, [(sx * 0.005 * H, y_b, zk), (sx * 0.014 * H, y_b + 0.004, zk + 0.004 * H), (sx * (0.027 - 0.0025 * k) * H, y_b + 0.014, zk - 0.003 * H)], [0.0045, 0.004, 0.0025], segs=5, mat=MAT_GOLD)
     for sx in (-1, 1):
-        pts = [(sx * 0.012, y_h, z_emb1), (sx * span * 0.75, y_h, z_emb1 + 0.25 * (ztip - z_emb1)), (sx * span * 0.98, y_h, z_emb1 + 0.55 * (ztip - z_emb1)),
-               (sx * span * 0.92, y_h, z_emb1 + 0.80 * (ztip - z_emb1)), (sx * span * 0.62, y_h, ztip - 0.012), (sx * span * 0.36, y_h, ztip - 0.03)]
-        tube(bm, pts, [0.013, 0.014, 0.016, 0.015, 0.010, 0.004], segs=8, mat=MAT_GOLD)
-        # outer tip of the claw, reaching the crown's top
-        tube(bm, [(sx * span * 0.86, y_h, z_emb1 + 0.72 * (ztip - z_emb1)), (sx * span * 0.80, y_h, ztip - 0.02), (sx * span * 0.66, y_h, ztip)], [0.010, 0.008, 0.003], segs=6, mat=MAT_GOLD)
+        x_w = span - 0.016  # the pincer's outer edge is the sheet's span
+        tube(bm, [(0.0, y_b, z_b1 - 0.004), (sx * 0.009 * H, y_b, 0.966 * H), (sx * (x_w - 0.006), y_b, 0.970 * H), (sx * x_w, y_b, 0.978 * H)], [0.007, 0.006, 0.006, 0.008], segs=6, mat=MAT_GOLD)
+        tube(bm, [(sx * x_w, y_b, 0.978 * H), (sx * x_w, y_b, 0.987 * H), (sx * (x_w - 0.014), y_b, 0.9955 * H), (sx * (x_w - 0.030), y_b, ztip)], [0.009, 0.016, 0.011, 0.003], segs=8, mat=MAT_GOLD)
+        tube(bm, [(sx * (x_w - 0.006), y_b, 0.985 * H), (sx * (x_w - 0.026), y_b, 0.991 * H), (sx * (x_w - 0.040), y_b, 0.996 * H)], [0.008, 0.006, 0.002], segs=6, mat=MAT_GOLD)
 
     # --- blades: each rises from its fist; the handle ends at the fist's lower edge with a round knob ---
     blades = {}
@@ -780,7 +951,7 @@ def build():
     bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
     local_pts = {
         "skull_top": skull_top, "dome_top": dome_top, "ring_b": ring_b, "ring_t": ring_t, "Z_CHIN": Z_CHIN,
-        "eyes_z": [c.z for c in eyes], "collar_min_offset_m": collar_min_off,
+        "face": face_m, "eyes_z": [c.z for c in eyes], "collar_min_offset_m": collar_min_off,
         "collar_top_z": max(p.z for p in collar_pts), "collar_bot_z": min(p.z for p in collar_pts),
         "collar_w": max(p.x for p in collar_pts) - min(p.x for p in collar_pts),
         "blade_tips": {k: list(v["tip"]) for k, v in blades.items()}, "fists": {k: list(v["fist"]) for k, v in blades.items()},
