@@ -13,22 +13,28 @@ describe('src/scenes/blockout.ts', () => {
     expect([...blockout.areas.keys()]).toEqual(['1', '2', '3', '4', '4a', '5', '6', '7', '8', '9']);
 
     let totalLayoutSolids = 0;
-    let totalBlockoutMeshes = 0;
     for (const area of LAYOUT_AREAS) {
       const built = blockout.areas.get(area.id)!;
       expect(built).toBeDefined();
       expect(built.unit).toBe(area.unit);
-      expect(built.meshes.length).toBe(area.solids.length);
       totalLayoutSolids += area.solids.length;
-      totalBlockoutMeshes += built.meshes.length;
-      for (const mesh of built.meshes) {
-        expect(mesh.userData.standin).toBe(true);
-      }
-      if (area.id !== '9') {
-        expect(built.lights.length).toBeGreaterThan(0);
+      if (area.id === '7') {
+        // Area 7 (gallery) is the Phase 3 look-sample: replaces grey stand-ins
+        expect(built.meshes.length).toBeGreaterThan(0);
+        for (const mesh of built.meshes) {
+          expect(mesh.userData.standin).toBe(false);
+        }
+        expect(built.lights.length).toBe(16);
+      } else {
+        expect(built.meshes.length).toBe(area.solids.length);
+        for (const mesh of built.meshes) {
+          expect(mesh.userData.standin).toBe(true);
+        }
+        if (area.id !== '9') {
+          expect(built.lights.length).toBeGreaterThan(0);
+        }
       }
     }
-    expect(totalBlockoutMeshes).toBe(totalLayoutSolids);
     expect(blockout.colliders.length).toBe(totalLayoutSolids);
     blockout.dispose();
   });
