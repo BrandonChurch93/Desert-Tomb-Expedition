@@ -1,6 +1,6 @@
 emulator | the whole messages run, in the headset emulator, as its 3 parts joined; each part was run alone on the machine. The emulator is not a headset: no line of this record is a number from a headset
-emulator | part 1 of 3 | emulator-messages-part-1.txt | sha256 af64fd01b7b2d11ef7b891586c644d8ccc3866af2b175a88e4001c628d182600 | 24 of 24 checks passed
-emulator | part 2 of 3 | emulator-messages-part-2.txt | sha256 bd4c29d8e2d82e5103a0d560ca9fe127580180f8039b748874cd22342d0096af | 13 of 13 checks passed
+emulator | part 1 of 3 | emulator-messages-part-1.txt | sha256 5919e4f96c5489527329e5646c377e2acef6ae530b7d00f8b3bdf9277a2ec5fc | 24 of 24 checks passed
+emulator | part 2 of 3 | emulator-messages-part-2.txt | sha256 ca0b2cd71e7c14cd76d6c160a241c637890cbc26bda2d3a15f6cff158f0f8776 | 13 of 13 checks passed
 emulator | part 3 of 3 | emulator-messages-part-3.txt | sha256 746839e7bed8c8b522b841235b88f4051e94c1a17111ecb017a678b370d6e05e | 14 of 14 checks passed
 emulator | this record is part 1 of 3 of the messages run (MESSAGES_PART=1), run alone, in the headset emulator: the pick up, then drop near and drop far. The three parts together are the whole run
 emulator | the messages' early test in the headset emulator: kit/03-METHOD.md, The pick-up messages, Verification test (Phase 2, on the blockout). The emulator is iwer 2.9.2, profile metaQuest3, emulated controllers, in a headless Chromium on software drawing, the page 320x180.
@@ -8,44 +8,44 @@ emulator | the emulator is not a headset: no line of this record is a number fro
 emulator | config messages: dropSeconds 3 (180 ticks), dropFarM 4, returnSeconds 8 (480 ticks), readDistanceM 1.5; tickHz 60
 emulator | session | check pass | the page presents a session at tick 0 | presenting true, 2 eye views, tick 0
 emulator | pick up | the walker stands at its start, x 25.556 y -1.200 z 55.011, and looks at the open crate
-emulator | pick up | message "Take the torch." | kind take | thing torch | tick 1 | at x 21.730 y -0.160 z 53.950 | 4.010 m from the eye | 8.294 deg off the view's axis | in the eye views (-1 to 1 across each): left eye x 0.103 y 0.119, right eye x 0.085 y 0.119 | inside both eye views: true
-emulator | pick up | check pass | the take words of the torch float beside it at the start | "Take the torch." is messages.items' take; 0.813 m from the torch at x 22.050 y -0.880 z 54.150
-emulator | pick up | message "Take the pry bar." | kind take | thing prybar | tick 1 | at x 22.225 y -0.160 z 54.381 | 3.436 m from the eye | 5.488 deg off the view's axis | in the eye views (-1 to 1 across each): left eye x 0.010 y 0.096, right eye x -0.010 y 0.096 | inside both eye views: true
-emulator | pick up | check pass | the take words of the prybar float beside it at the start | "Take the pry bar." is messages.items' take; 0.720 m from the prybar at x 22.225 y -0.880 z 54.381
-emulator | pick up | message "Take the sun disc." | kind take | thing disc | tick 1 | at x 22.720 y -0.160 z 54.810 | 2.898 m from the eye | 7.478 deg off the view's axis | in the eye views (-1 to 1 across each): left eye x -0.117 y 0.064, right eye x -0.141 y 0.064 | inside both eye views: true
-emulator | pick up | check pass | the take words of the disc float beside it at the start | "Take the sun disc." is messages.items' take; 0.813 m from the disc at x 22.400 y -0.880 z 54.610
+emulator | pick up | message "Take the torch." | kind take | thing torch | tick 1 | at x 22.079 y -0.215 z 54.194 | 3.624 m from the eye | 5.660 deg off the view's axis | in the eye views (-1 to 1 across each): left eye x 0.059 y 0.089, right eye x 0.039 y 0.089 | inside both eye views: true
+emulator | pick up | check pass | the take words of the torch float beside it at the start | "Take the torch." is messages.items' take; 0.813 m from the torch at x 22.399 y -0.935 z 54.394
+emulator | pick up | message "Take the pry bar." | kind take | thing prybar | tick 1 | at x 22.000 y -0.235 z 54.454 | 3.655 m from the eye | 5.176 deg off the view's axis | in the eye views (-1 to 1 across each): left eye x -0.025 y 0.085, right eye x -0.045 y 0.085 | inside both eye views: true
+emulator | pick up | check pass | the take words of the prybar float beside it at the start | "Take the pry bar." is messages.items' take; 0.720 m from the prybar at x 22.000 y -0.955 z 54.454
+emulator | pick up | message "Take the sun disc." | kind take | thing disc | tick 1 | at x 22.624 y -0.225 z 54.261 | 3.091 m from the eye | 4.777 deg off the view's axis | in the eye views (-1 to 1 across each): left eye x 0.082 y 0.056, right eye x 0.059 y 0.056 | inside both eye views: true
+emulator | pick up | check pass | the take words of the disc float beside it at the start | "Take the sun disc." is messages.items' take; 0.813 m from the disc at x 22.304 y -0.945 z 54.061
 emulator | pick up | check pass | no other message stands at the start | 3 messages
-emulator | pick up | check pass | the left hand picks up the torch from within an arm (1 m) | hand 0.709 m from the head; other hand grab at tick 213: pickup (Picked up torch); the torch is now other_hand
-emulator | pick up | check pass | the torch's words go at the tick it is picked up; the others stay | tick 213: "Take the pry bar.", "Take the sun disc."
-emulator | pick up | check pass | the right hand picks up the disc from within an arm (1 m) | hand 0.670 m from the head; main hand grab at tick 241: pickup (Picked up disc); the disc is now main_hand
-emulator | pick up | check pass | the sun disc's words go at the tick it is picked up; the pry bar's stay | tick 241: "Take the pry bar."
+emulator | pick up | check pass | the left hand picks up the torch from within an arm (1 m) | hand 0.701 m from the head; other hand grab at tick 130: pickup (Picked up torch); the torch is now other_hand
+emulator | pick up | check pass | the torch's words go at the tick it is picked up; the others stay | tick 130: "Take the pry bar.", "Take the sun disc."
+emulator | pick up | check pass | the right hand picks up the disc from within an arm (1 m) | hand 0.718 m from the head; main hand grab at tick 145: pickup (Picked up disc); the disc is now main_hand
+emulator | pick up | check pass | the sun disc's words go at the tick it is picked up; the pry bar's stay | tick 145: "Take the pry bar."
 emulator | pick up | the pry bar is left in the open crate and never picked up in this run: the last part needs it left behind
-emulator | drop near | check pass | the right hand lets the disc go from within an arm (1 m) | hand at x 22.349 y -0.700 z 53.942, 0.541 m from the head; main hand release at tick 244: drop (Dropped disc); the disc is now ground at x 22.399 y -1.120 z 53.947
-emulator | drop near | check pass | no words for the sun disc before dropSeconds are over | read every 30 ticks from tick 244 to tick 418: 0 messages for it
-emulator | drop near | check pass | the dropped words come dropSeconds after the thing is let go | let go at tick 244, first there at tick 425: 181 ticks, 3.017 s; read at every tick from tick 418
-emulator | drop near | message "Pick up your sun disc." | kind dropped_above | thing disc | tick 425 | at x 22.399 y -0.335 z 53.947 | 0.841 m from the eye | 0.000 deg off the view's axis | in the eye views (-1 to 1 across each): left eye x 0.042 y 0.000, right eye x -0.042 y 0.000 | inside both eye views: true
-emulator | drop near | check pass | the words are the thing's dropped words and stand above the thing, inside both eye views | "Pick up your sun disc."; 0.785 m straight above the sun disc at x 22.399 y -1.120 z 53.947; the walker is 0.408 m from it across the floor
-emulator | drop near | check pass | the right hand picks up the disc from within an arm (1 m) | hand 0.802 m from the head; main hand grab at tick 428: pickup (Picked up disc); the disc is now main_hand
-emulator | drop near | check pass | the words go at the tick the thing is picked up | tick 428: 0 messages for the sun disc
-emulator | drop far | check pass | the right hand lets the disc go from within an arm (1 m) | hand at x 23.003 y -0.700 z 53.881, 0.541 m from the head; main hand release at tick 431: drop (Dropped disc); the disc is now ground at x 23.052 y -1.120 z 53.887
-emulator | drop far | check pass | the walker is more than dropFarM away before dropSeconds are over | ran 136 ticks by the left stick with its click held; at tick 567 the walker is 5.679 m from the sun disc; let go at tick 431
-emulator | drop far | message "Pick up your sun disc." | kind dropped_far_once | thing disc | tick 612 | at x 20.814 y 0.630 z 50.294 | 1.464 m from the eye | 9.042 deg off the view's axis | in the eye views (-1 to 1 across each): left eye x 0.025 y 0.159, right eye x -0.025 y 0.159 | inside both eye views: true
-emulator | drop far | check pass | the far words come dropSeconds after the thing is let go | let go at tick 431, there at tick 612: 181 ticks
-emulator | drop far | check pass | the same words, at reading distance, in the direction of the thing, inside both eye views | "Pick up your sun disc."; 1.464 m from the eye, 1.446 m across the floor (readDistanceM 1.5; the check allows 0.1 m, because the code brings the words up toward eye height, which shortens the way to them); heading to the words -148.077 deg, to the thing -148.077 deg
+emulator | drop near | check pass | the right hand lets the disc go from within an arm (1 m) | hand at x 22.956 y -0.700 z 53.898, 0.541 m from the head; main hand release at tick 148: drop (Dropped disc); the disc is now ground at x 23.006 y -1.120 z 53.903
+emulator | drop near | check pass | no words for the sun disc before dropSeconds are over | read every 30 ticks from tick 148 to tick 322: 0 messages for it
+emulator | drop near | check pass | the dropped words come dropSeconds after the thing is let go | let go at tick 148, first there at tick 329: 181 ticks, 3.017 s; read at every tick from tick 322
+emulator | drop near | message "Pick up your sun disc." | kind dropped_above | thing disc | tick 329 | at x 23.006 y -0.390 z 53.903 | 0.920 m from the eye | 0.000 deg off the view's axis | in the eye views (-1 to 1 across each): left eye x 0.039 y 0.000, right eye x -0.039 y 0.000 | inside both eye views: true
+emulator | drop near | check pass | the words are the thing's dropped words and stand above the thing, inside both eye views | "Pick up your sun disc."; 0.730 m straight above the sun disc at x 23.006 y -1.120 z 53.903; the walker is 0.471 m from it across the floor
+emulator | drop near | check pass | the right hand picks up the disc from within an arm (1 m) | hand 0.835 m from the head; main hand grab at tick 332: pickup (Picked up disc); the disc is now main_hand
+emulator | drop near | check pass | the words go at the tick the thing is picked up | tick 332: 0 messages for the sun disc
+emulator | drop far | check pass | the right hand lets the disc go from within an arm (1 m) | hand at x 23.120 y -0.700 z 54.544, 0.541 m from the head; main hand release at tick 335: drop (Dropped disc); the disc is now ground at x 23.169 y -1.120 z 54.550
+emulator | drop far | check pass | the walker is more than dropFarM away before dropSeconds are over | ran 138 ticks by the left stick with its click held; at tick 473 the walker is 6.313 m from the sun disc; let go at tick 335
+emulator | drop far | message "Pick up your sun disc." | kind dropped_far_once | thing disc | tick 516 | at x 20.767 y 0.639 z 50.329 | 1.475 m from the eye | 9.343 deg off the view's axis | in the eye views (-1 to 1 across each): left eye x 0.024 y 0.165, right eye x -0.024 y 0.165 | inside both eye views: true
+emulator | drop far | check pass | the far words come dropSeconds after the thing is let go | let go at tick 335, there at tick 516: 181 ticks
+emulator | drop far | check pass | the same words, at reading distance, in the direction of the thing, inside both eye views | "Pick up your sun disc."; 1.475 m from the eye, 1.456 m across the floor (readDistanceM 1.5; the check allows 0.1 m, because the code brings the words up toward eye height, which shortens the way to them); heading to the words -150.355 deg, to the thing -150.355 deg
 emulator | drop far | check pass | no words stand above the thing while the walker is far | 0 such messages in the 24 ticks read
 emulator | drop far | check pass | the far words show once | they stand in the state for 18 ticks of the 24 read, each tick read
 emulator | drop far | the far words still stand at the last of the 24 ticks read here; how long they stand and how they fade is measured tick by tick in the rooms' run (tools/reports/phase-2/emulator-rooms.txt, the lines "far words")
-emulator | drop far | message "Pick up your sun disc." | kind dropped_above | thing disc | tick 755 | at x 23.052 y -0.466 z 53.887 | 1.044 m from the eye | 6.863 deg off the view's axis | in the eye views (-1 to 1 across each): left eye x 0.034 y 0.120, right eye x -0.034 y 0.120 | inside both eye views: true
-emulator | drop far | check pass | back within dropFarM the dropped words stand above the thing | the walker is 0.583 m from it
-emulator | drop far | check pass | the right hand picks up the disc from within an arm (1 m) | hand 0.903 m from the head; main hand grab at tick 758: pickup (Picked up disc); the disc is now main_hand
-emulator | drop far | check pass | the words go at the tick the thing is picked up | tick 758: 0 messages for the sun disc
+emulator | drop far | message "Pick up your sun disc." | kind dropped_above | thing disc | tick 689 | at x 23.169 y -0.464 z 54.550 | 1.041 m from the eye | 6.896 deg off the view's axis | in the eye views (-1 to 1 across each): left eye x 0.034 y 0.121, right eye x -0.034 y 0.121 | inside both eye views: true
+emulator | drop far | check pass | back within dropFarM the dropped words stand above the thing | the walker is 0.580 m from it
+emulator | drop far | check pass | the right hand picks up the disc from within an arm (1 m) | hand 0.902 m from the head; main hand grab at tick 692: pickup (Picked up disc); the disc is now main_hand
+emulator | drop far | check pass | the words go at the tick the thing is picked up | tick 692: 0 messages for the sun disc
 emulator | all | faces the walker | STATED, not measured: the words are drawn as a sprite of the renderer, which is turned to each eye's view by the renderer itself (src/hands/tools.ts)
 emulator | all | never hides the thing it names | MISSING: not measured in this run
 emulator | all | the reading test and the letter size in the emulator's views | MISSING: not measured in this run; the letter size stands as the desktop's reading test set it
 emulator | all | the drawing of the words | MISSING: the run measures the state's messages and where each falls in the eye views by the eyes' own matrices; no picture of the words was read
 emulator | all | key, mask, brush | MISSING: their dropped words are not tried in this run; the torch's and the pry bar's dropped words neither
-emulator | end of the run: tick 758, 307 stepped session frames, never more than 4 ticks to a frame
-emulator | 307 session inputs, sha256 8b9e2802a30ae455dd92f9cbdbbfc8ff843525d6b796e6032e0b29c3edf2ac53; end state sha256 27c908d5cdc3780cccc1aa45b940ba4190ad8f19d3132f32a41d17d055262800
+emulator | end of the run: tick 692, 269 stepped session frames, never more than 4 ticks to a frame
+emulator | 269 session inputs, sha256 ba4f0b68326cf3524adce1debef6f4a97e6ec809b80c619ca393db67e80c10f2; end state sha256 5de86f4d61b36f9a56468b4c453e2c7181496a66a1e87218b9278308392af5f6
 emulator | result: every check passed; 24 of 24 checks passed; the lines marked MISSING are not passed
 emulator | this record is part 2 of 3 of the messages run (MESSAGES_PART=2), run alone, in the headset emulator: the pick up, then drop out of reach. The three parts together are the whole run
 emulator | the messages' early test in the headset emulator: kit/03-METHOD.md, The pick-up messages, Verification test (Phase 2, on the blockout). The emulator is iwer 2.9.2, profile metaQuest3, emulated controllers, in a headless Chromium on software drawing, the page 320x180.
@@ -53,22 +53,22 @@ emulator | the emulator is not a headset: no line of this record is a number fro
 emulator | config messages: dropSeconds 3 (180 ticks), dropFarM 4, returnSeconds 8 (480 ticks), readDistanceM 1.5; tickHz 60
 emulator | session | check pass | the page presents a session at tick 0 | presenting true, 2 eye views, tick 0
 emulator | pick up | the walker stands at its start, x 25.556 y -1.200 z 55.011, and looks at the open crate
-emulator | pick up | message "Take the torch." | kind take | thing torch | tick 1 | at x 21.730 y -0.160 z 53.950 | 4.010 m from the eye | 8.294 deg off the view's axis | in the eye views (-1 to 1 across each): left eye x 0.103 y 0.119, right eye x 0.085 y 0.119 | inside both eye views: true
-emulator | pick up | check pass | the take words of the torch float beside it at the start | "Take the torch." is messages.items' take; 0.813 m from the torch at x 22.050 y -0.880 z 54.150
-emulator | pick up | message "Take the pry bar." | kind take | thing prybar | tick 1 | at x 22.225 y -0.160 z 54.381 | 3.436 m from the eye | 5.488 deg off the view's axis | in the eye views (-1 to 1 across each): left eye x 0.010 y 0.096, right eye x -0.010 y 0.096 | inside both eye views: true
-emulator | pick up | check pass | the take words of the prybar float beside it at the start | "Take the pry bar." is messages.items' take; 0.720 m from the prybar at x 22.225 y -0.880 z 54.381
-emulator | pick up | message "Take the sun disc." | kind take | thing disc | tick 1 | at x 22.720 y -0.160 z 54.810 | 2.898 m from the eye | 7.478 deg off the view's axis | in the eye views (-1 to 1 across each): left eye x -0.117 y 0.064, right eye x -0.141 y 0.064 | inside both eye views: true
-emulator | pick up | check pass | the take words of the disc float beside it at the start | "Take the sun disc." is messages.items' take; 0.813 m from the disc at x 22.400 y -0.880 z 54.610
+emulator | pick up | message "Take the torch." | kind take | thing torch | tick 1 | at x 22.079 y -0.215 z 54.194 | 3.624 m from the eye | 5.660 deg off the view's axis | in the eye views (-1 to 1 across each): left eye x 0.059 y 0.089, right eye x 0.039 y 0.089 | inside both eye views: true
+emulator | pick up | check pass | the take words of the torch float beside it at the start | "Take the torch." is messages.items' take; 0.813 m from the torch at x 22.399 y -0.935 z 54.394
+emulator | pick up | message "Take the pry bar." | kind take | thing prybar | tick 1 | at x 22.000 y -0.235 z 54.454 | 3.655 m from the eye | 5.176 deg off the view's axis | in the eye views (-1 to 1 across each): left eye x -0.025 y 0.085, right eye x -0.045 y 0.085 | inside both eye views: true
+emulator | pick up | check pass | the take words of the prybar float beside it at the start | "Take the pry bar." is messages.items' take; 0.720 m from the prybar at x 22.000 y -0.955 z 54.454
+emulator | pick up | message "Take the sun disc." | kind take | thing disc | tick 1 | at x 22.624 y -0.225 z 54.261 | 3.091 m from the eye | 4.777 deg off the view's axis | in the eye views (-1 to 1 across each): left eye x 0.082 y 0.056, right eye x 0.059 y 0.056 | inside both eye views: true
+emulator | pick up | check pass | the take words of the disc float beside it at the start | "Take the sun disc." is messages.items' take; 0.813 m from the disc at x 22.304 y -0.945 z 54.061
 emulator | pick up | check pass | no other message stands at the start | 3 messages
-emulator | pick up | check pass | the left hand picks up the torch from within an arm (1 m) | hand 0.709 m from the head; other hand grab at tick 213: pickup (Picked up torch); the torch is now other_hand
-emulator | pick up | check pass | the torch's words go at the tick it is picked up; the others stay | tick 213: "Take the pry bar.", "Take the sun disc."
-emulator | pick up | check pass | the right hand picks up the disc from within an arm (1 m) | hand 0.670 m from the head; main hand grab at tick 241: pickup (Picked up disc); the disc is now main_hand
-emulator | pick up | check pass | the sun disc's words go at the tick it is picked up; the pry bar's stay | tick 241: "Take the pry bar."
+emulator | pick up | check pass | the left hand picks up the torch from within an arm (1 m) | hand 0.701 m from the head; other hand grab at tick 130: pickup (Picked up torch); the torch is now other_hand
+emulator | pick up | check pass | the torch's words go at the tick it is picked up; the others stay | tick 130: "Take the pry bar.", "Take the sun disc."
+emulator | pick up | check pass | the right hand picks up the disc from within an arm (1 m) | hand 0.718 m from the head; main hand grab at tick 145: pickup (Picked up disc); the disc is now main_hand
+emulator | pick up | check pass | the sun disc's words go at the tick it is picked up; the pry bar's stay | tick 145: "Take the pry bar."
 emulator | pick up | the pry bar is left in the open crate and never picked up in this run: the last part needs it left behind
-emulator | drop out of reach | the walker walked 143 ticks to the shut crate at the right edge of the camp and is held by it 0.616 m from its middle; the hand goes inside the crate's solid
-emulator | drop out of reach | check pass | the right hand lets the disc go from within an arm (1 m) | hand at x 24.821 y -0.900 z 52.499, 0.705 m from the head; main hand release at tick 468: drop_unreachable (Dropped disc out of reach (inside Folding trestle map table, Closed crate at the right edge)); the disc is now unreachable at x 24.871 y -0.916 z 52.504
-emulator | drop out of reach | check pass | the thing stays out of reach until returnSeconds are over | at tick 942, 474 ticks after it was let go, the sun disc is unreachable
-emulator | drop out of reach | check pass | after returnSeconds the thing is back where it rides | let go at tick 468, back at tick 949: 481 ticks, 8.017 s; the sun disc is rides_at at x 24.893 y -0.300 z 52.990 (messages returnsTo: "the satchel on the left hip")
+emulator | drop out of reach | the walker walked 144 ticks to the shut crate at the right edge of the camp and is held by it 0.616 m from its middle; the hand goes inside the crate's solid
+emulator | drop out of reach | check pass | the right hand lets the disc go from within an arm (1 m) | hand at x 24.821 y -0.900 z 52.499, 0.705 m from the head; main hand release at tick 373: drop_unreachable (Dropped disc out of reach (inside Folding trestle map table, Closed crate at the right edge)); the disc is now unreachable at x 24.871 y -0.916 z 52.504
+emulator | drop out of reach | check pass | the thing stays out of reach until returnSeconds are over | at tick 847, 474 ticks after it was let go, the sun disc is unreachable
+emulator | drop out of reach | check pass | after returnSeconds the thing is back where it rides | let go at tick 373, back at tick 854: 481 ticks, 8.017 s; the sun disc is rides_at at x 24.893 y -0.300 z 52.990 (messages returnsTo: "the satchel on the left hip")
 emulator | drop out of reach | check pass | a thing out of reach gets no words, and none when it comes back | 0 messages for the sun disc in 38 readings: every 20 ticks, then every tick from 6 ticks before returnSeconds to 6 ticks after the return
 emulator | drop out of reach | MISSING: the places the kit names (the shaft under the blade bridge, a shut door, a dropped slab, the sand of the escape) are not reached in this run; a shut crate stands in for them. That a hand letting go inside a solid puts the thing out of reach is this branch's own rule
 emulator | all | faces the walker | STATED, not measured: the words are drawn as a sprite of the renderer, which is turned to each eye's view by the renderer itself (src/hands/tools.ts)
@@ -76,8 +76,8 @@ emulator | all | never hides the thing it names | MISSING: not measured in this 
 emulator | all | the reading test and the letter size in the emulator's views | MISSING: not measured in this run; the letter size stands as the desktop's reading test set it
 emulator | all | the drawing of the words | MISSING: the run measures the state's messages and where each falls in the eye views by the eyes' own matrices; no picture of the words was read
 emulator | all | key, mask, brush | MISSING: their dropped words are not tried in this run; the torch's and the pry bar's dropped words neither
-emulator | end of the run: tick 955, 361 stepped session frames, never more than 4 ticks to a frame
-emulator | 361 session inputs, sha256 d558698d6fbc975423b665b8859ab5b42de8522c95d9a9fa6ac2a545b83eb52e; end state sha256 1349e0d7c86620c028d95873f6303c43d12aa46ed9a87f9c7a996e9dd18075a2
+emulator | end of the run: tick 860, 308 stepped session frames, never more than 4 ticks to a frame
+emulator | 308 session inputs, sha256 c5b74ee5f584513000c5bed0ebc73c2b3ee13c070509f7fec7deb436145b180c; end state sha256 5969ea2b940d856f5fa90276176926c711d552c447d1553619083fcb669e198b
 emulator | result: every check passed; 13 of 13 checks passed; the lines marked MISSING are not passed
 emulator | this record is part 3 of 3 of the messages run (MESSAGES_PART=3), run alone, in the headset emulator: the pick up, then arrive without a tool. The three parts together are the whole run
 emulator | the messages' early test in the headset emulator: kit/03-METHOD.md, The pick-up messages, Verification test (Phase 2, on the blockout). The emulator is iwer 2.9.2, profile metaQuest3, emulated controllers, in a headless Chromium on software drawing, the page 320x180.
