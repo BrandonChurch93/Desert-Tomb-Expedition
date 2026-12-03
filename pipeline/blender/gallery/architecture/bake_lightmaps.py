@@ -14,7 +14,8 @@ Phase 0 stores baked light (pipeline/blender/test/encode.py): 8-bit RGBA PNG, li
 (rgb/255) * (a/255)^4 * range, alpha not premultiplied, row 0 at the top (v = 1). A torch's sheet
 is a layer of its own: the world adds the layers of the torches that burn.
 
-The kings are other builders' and are not in this bake: no king casts a shadow in these sheets.
+The kings are other builders'. King 1 stands in the bake as his own model (the first bay's king_left1.glb) and the
+other fifteen as the layout's solids: each casts his shadow into every torch's sheet. King 1 also takes sheets of his own.
 """
 import bpy, sys, os, json, math, time
 sys.dont_write_bytecode = True

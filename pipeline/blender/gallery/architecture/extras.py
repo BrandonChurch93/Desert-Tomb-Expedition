@@ -80,7 +80,9 @@ def part_funcs(Part, inset, plinth_uv):
         rng = random.Random(SEED + 9)
         step = 0.49; nseg = int(round(L / step)); step = L / nseg
         def uv(pt):
-            return (pt[0] / W + 0.5, (L / 2 - pt[2]) / D.FLOOR_TILE_L)
+            # the floor map's strip that is sand for sure (3.3 m out to the wall), whatever the bank's width
+            ax = abs(pt[0]); sx = 3.3 + max(0.0, ax - 1.8) * (1.1 / 2.6)
+            return (math.copysign(sx, pt[0]) / W + 0.5, (L / 2 - pt[2]) / D.FLOOR_TILE_L)
         for side in (-1, 1):
             rows = []
             ph = rng.uniform(0, 6.28)
@@ -89,15 +91,17 @@ def part_funcs(Part, inset, plinth_uv):
                 # deeper in the bays between the plinths, thinner where a pillar stands
                 bay = 0.5 + 0.5 * math.cos(2 * math.pi * ((L / 2 - z) - 0.15 - 1.75) / 3.5)
                 # LOOK: the sand lies deep at the walls and spills past the plinths' inner edge (2.65 m) into the aisle
-                wd = min(1.98, 1.50 + 0.50 * bay + 0.20 * math.sin(z * 1.7 + ph) + rng.uniform(-0.08, 0.08))
-                ht = 0.26 + 0.20 * bay + 0.05 * math.sin(z * 2.3 + ph * 2) + rng.uniform(-0.02, 0.02)
+                # follow-up 4: banked against the plinths' faces to about a third of their height, the toe in the aisle's edge
+                wd = min(2.58, 2.05 + 0.42 * bay + 0.16 * math.sin(z * 1.7 + ph) + rng.uniform(-0.06, 0.06))
+                ht = 0.24 + 0.34 * bay + 0.05 * math.sin(z * 2.3 + ph * 2) + rng.uniform(-0.02, 0.02)
                 xw = side * W / 2
-                rows.append([(xw, ht, z), (xw - side * wd * 0.45, ht * 0.62, z), (xw - side * wd * 0.8, ht * 0.18, z), (xw - side * wd, -0.004, z)])
+                rows.append([(xw, ht, z), (xw - side * wd * 0.42, ht * 0.80, z), (xw - side * wd * 0.72, ht * 0.46, z),
+                             (xw - side * wd * 0.90, ht * 0.16, z), (xw - side * wd, -0.004, z)])
             for i in range(nseg):
-                for j in range(3):
+                for j in range(4):
                     pts = [rows[i][j], rows[i][j + 1], rows[i + 1][j + 1], rows[i + 1][j]]
                     def lm(pt):
-                        a = abs(pt[0] - side * W / 2) / 2.0            # 0 at the wall, to about 1 at the drift's toe
+                        a = abs(pt[0] - side * W / 2) / 2.6            # 0 at the wall, to about 1 at the drift's toe
                         u = (0.47 * min(a, 1.0)) if side < 0 else (1.0 - 0.47 * min(a, 1.0))
                         return (u, (L / 2 - pt[2]) / L)
                     p.face(pts, [uv(a) for a in pts], [lm(a) for a in pts], want=(0, 1, 0), smooth=True)

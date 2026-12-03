@@ -199,13 +199,22 @@ def paint_pillar():
         m = inb & (k2 == i) & (f2 > gap2 / pitch2 / 2) & (f2 < 1 - gap2 / pitch2 / 2)
         col[m] = c; paint[m] = 1
     # ---- wear: pigment thinned and flaked in places, never the gold ----
-    wear = fbm(h, w, 1.5, 21); flakes = (fbm(h, w, 1.1, 22) > 0.80) & (wear > 0.55)
+    wear = fbm(h, w, 1.5, 21); flakes = (fbm(h, w, 1.1, 22) > 0.72) & (wear > 0.50)
     paint_eff = paint * (1 - 0.95 * flakes)
     shade = 0.80 + 0.30 * fbm(h, w, 2.0, 23)
     pc = col * shade[..., None]
+    # follow-up 4: the paint read new. Old pigment: duller, thinned to a dusty film in blotches, and sooty and dark
+    # toward the top, where the smoke of the torches has gone up the pillars for an age (kit/04-LOOK.md, 2)
+    Hrow = np.interp(V, ss, hs)[:, None]
+    soot = np.clip((Hrow - 2.6) / 2.4, 0, 1) * (0.60 + 0.40 * fbm(h, w, 1.8, 25))
+    pc = (pc * 0.72 + pc.mean(-1, keepdims=True) * 0.28) * 0.80
+    pc = mix(pc, np.array([0.40, 0.34, 0.26], np.float32)[None, None, :], np.clip((wear - 0.35) * 1.2, 0, 0.45))
+    pc = pc * (1 - 0.50 * soot[..., None])
     alb = mix(alb, pc, paint_eff)
     rough = mix(rough, 0.52 + 0.2 * wear, paint_eff)
     metal = (1 - paint_eff) * (1 - 0.6 * gold_layer.crease)
+    alb = np.where((paint_eff < 0.5)[..., None], alb * (1 - 0.30 * soot[..., None]), alb)        # a film of soot on the gold above the flame's height
+    rough = rough + 0.22 * soot * (1 - paint_eff)
     height = height + paint_eff * 0.35
     # dust on upward faces only (the top of the foot disc, the ledges of the rings, the lip): where the profile's
     # outward normal points up
@@ -311,7 +320,7 @@ def paint_plinth():
 def paint_floor():
     W, Hh = 2048, 1024                       # 8.8 m across (u), 3.5 m along (v), tiles along the hall
     ppm_u, ppm_v = W / D.HALL_W, Hh / D.FLOOR_TILE_L
-    alb, rg, hh = stone(Hh, W, ppm_u, (0.60, 0.54, 0.44), 5)        # buff floor slabs
+    alb, rg, hh = stone(Hh, W, ppm_u, (0.62, 0.585, 0.52), 5)        # pale buff slabs (follow-up 4: the floor read orange)
     rng = np.random.default_rng(SEED + 7)
     rows = int(round(D.FLOOR_TILE_L / D.SLAB_ALONG)); rh = Hh / rows
     joint = np.zeros((Hh, W), np.float32); slab_id = np.zeros((Hh, W), np.float32)
@@ -340,10 +349,10 @@ def paint_floor():
     # drifted sand: deep along both walls, thin drifts reaching into the aisle, dust in the joints
     sd = src('coast_sand_01', 'diff'); sh = src('coast_sand_01', 'disp')
     sand = tile(sd, Hh, W, sd.shape[0] / (1.5 * ppm_u)); sandh = tile(sh, Hh, W, sd.shape[0] / (1.5 * ppm_u))
-    sand = sand / sand.mean() * np.array([0.74, 0.64, 0.47], np.float32)[None, None, :]
+    sand = sand / sand.mean() * np.array([0.80, 0.735, 0.61], np.float32)[None, None, :]
     X = (np.arange(W)[None, :] / W - 0.5) * D.HALL_W                 # metres from the centre line
     n = fbm(Hh, W, 2.2, 42); n2 = fbm(Hh, W, 1.4, 43)
-    edge = np.clip((np.abs(X) - (2.35 + 1.1 * (n - 0.5) * 2)) / 0.55, 0, 1)        # sand from about 2.4 m out to the walls
+    edge = np.clip((np.abs(X) - (2.05 + 0.8 * (n - 0.5) * 2)) / 0.55, 0, 1)        # sand from about 2.0 m out to the walls
     thin = np.clip((n2 - 0.60) * 4, 0, 1) * 0.55 + joint * 0.35
     sm = np.clip(edge + thin * (0.35 + 0.65 * np.clip(np.abs(X) / 4.4, 0, 1)), 0, 1)
     alb = mix(alb, sand, sm)
@@ -477,7 +486,7 @@ def paint_wall():
     stars = np.maximum(stars, np.clip(leaf, 0, 1))
     alb = mix(alb, GOLD[None, None, :], stars); metal = np.maximum(metal, stars)
     # age: plaster tone, cracks, flaking to pale plaster, soot rising over the torch's place (the pillar axis at u 0.15 m)
-    alb = alb * (0.62 + 0.42 * lum[..., None]) * (0.82 + 0.60 * fbm(Hh, W, 2.2, 61)[..., None])      # the field is blotched, not flat
+    alb = alb * (0.62 + 0.42 * lum[..., None]) * (0.88 + 0.60 * fbm(Hh, W, 2.2, 61)[..., None])      # the field is blotched, not flat
     craze = (np.abs(fbm(Hh, W, 1.0, 62) - 0.5) < 0.014).astype(np.float32) * (fbm(Hh, W, 2.0, 63) > 0.42)
     craze = cv2.GaussianBlur(craze, (0, 0), 0.8)
     alb = alb * (1 - 0.7 * craze[..., None])
