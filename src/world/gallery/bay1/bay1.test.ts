@@ -75,7 +75,8 @@ describe('Gallery Bay Left 1 — shipping manifest and assets on disk', () => {
     expect(manifest.lightGroup).toBe('fires');
     expect(BAY1_PARTS.length).toBe(1);
     expect(BAY1_PARTS[0]?.id).toBe('king_left1');
-    expect(manifest.files.length).toBe(BAY1_PARTS.length * 4 + 2);
+    // 1 King 1 model + 3 PBR maps + 5 fire-sheet pairs (png + json) + sheets.json = 15
+    expect(manifest.files.length).toBe(BAY1_PARTS.length * 4 + 11);
 
     // Unused bay1 architecture files must stay pruned
     for (const pruned of ['plinth_left1.glb', 'pillar_left2.glb', 'torch_left2.glb', 'wall_left_bay1.glb', 'floor_bay1.glb', 'fires_left2.png']) {
