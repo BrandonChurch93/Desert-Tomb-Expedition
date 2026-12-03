@@ -16,6 +16,7 @@ REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 KING = os.path.join(REPO, 'out', 'work', 'arch', 'k3', 'king3.glb')
 STONE = os.environ.get('ARCH_STONE') or os.path.join(REPO, 'public', 'assets', 'gallery', 'architecture', 'plinth_broken.glb')
 PLACE = np.array([-3.45, -3.15, -82.4])
+FOOT = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'king3_footing.json')))
 BASE = np.array([-3.85, -2.80, -82.4]); OFFSET = np.array([0.0, 0.0821, -0.2678]); TILT = 18.0
 
 
@@ -88,8 +89,8 @@ def main():
            f'{int((dep > 0.005).sum())} deeper than 5 mm; deepest {dep.max():.4f} m.',
            f'The stone: bounds x {sv[:, 0].min():.3f}..{sv[:, 0].max():.3f}, y {sv[:, 1].min():.3f}..{sv[:, 1].max():.3f}, z {sv[:, 2].min():.3f}..{sv[:, 2].max():.3f}; {len(st)} triangles.',
            f'The king: {len(loc)} vertices in the file; placing tilt {TILT} degrees, offset {OFFSET.tolist()} m.']
-    # the king's own numbers (his manifest's `footing`, agent/king3-mpfb at c091f7c), held against the stone
-    man = os.path.join(REPO, 'out', 'work', 'arch', 'k3', 'manifest_c091f7c.json')
+    # the king's own numbers (his manifest's `footing`, agent/king3-mpfb as fetched), held against the stone
+    man = os.path.join(REPO, 'out', 'work', 'arch', 'k3', 'manifest.json')
     if os.path.exists(man):
         fo = json.load(open(man))['footing']
         pts = []
@@ -98,7 +99,7 @@ def main():
                 pts.append((f'{k.split("(")[0]} {q}', v['world'][q]))
         pts.append(("spear's butt, his point", fo['spear_butt']['world']['point']))
         P = np.array([q[1] for q in pts], np.float64); g = gaps(P)
-        md += ['', "## His manifest's points (`footing`, `agent/king3-mpfb` at `c091f7c`) against the stone", '',
+        md += ['', "## His manifest's points (`footing`, `agent/king3-mpfb` at `" + FOOT['commit'] + "`) against the stone", '',
                '| his point | world (x, y, z) | stone straight under it, y | gap, m |', '|---|---|---|---|']
         for (nm, q), gg in zip(pts, g):
             md.append(f'| {nm} | ({q[0]:.4f}, {q[1]:.4f}, {q[2]:.4f}) | {q[1] - gg:.4f} | {gg:.4f} |')
