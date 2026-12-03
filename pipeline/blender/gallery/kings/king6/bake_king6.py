@@ -43,8 +43,9 @@ BAND_HALF = 0.0055      # the blue band's half thickness, across the band
 BORDER = 0.0018         # the gold line on each side of it
 TESSERA = 0.0075        # one piece of stone along the band
 # Colours named from the sheet (linear): lapis blue and turquoise; gold; pale dust.
-LAPIS = (0.010, 0.026, 0.200)
-TURQ = (0.040, 0.300, 0.330)
+# measure_lapis.py: the sheet's lapis median sRGB (32, 40, 100), its turquoise (85, 152, 157); the maps are set to them.
+LAPIS = (0.0144, 0.0212, 0.127)
+TURQ = (0.091, 0.314, 0.337)
 GOLD = (0.716, 0.571, 0.235)   # linear; sRGB about (220, 199, 133): King 1's gold as measured in its albedo map (median 218, 199, 135)
 DUST = (0.560, 0.470, 0.340)
 
@@ -252,7 +253,34 @@ def main():
     alb *= (1.0 + 0.030 * broad)[..., None]
     rough = (0.340 + 0.030 * broad + 0.008 * fine).astype(np.float32)     # King 1's measured roughness, 0.343
     metal = np.full_like(x, 0.88)                                      # King 1's measured metalness, 0.880
-    height = np.zeros_like(x)                                          # calm, burnished: no dimples (the lead, Dec 3)
+    # Fine hammer marks, small dents and scratches, in the normal and roughness maps only (the lead, Dec 3; the kit's
+    # 04-LOOK, 2, line 1): the albedo and the metal stay calm.
+    hm = np.clip(worley(0.034, 31) / 0.62, 0.0, 1.0) ** 2             # fine dishes, about 3.4 cm
+    hm2 = np.clip(worley(0.052, 32) / 0.62, 0.0, 1.0) ** 2
+    marks = (0.6 * hm + 0.4 * hm2 - 0.5).astype(np.float32)           # -0.5 in a dish, +0.5 on a ridge
+    dents = (np.clip(1.0 - worley(0.42, 33) / 0.085, 0.0, 1.0) ** 1.5).astype(np.float32)   # few, each about 3.5 cm across
+
+    def hash01(a):
+        h = np.sin(a * 127.1 + 311.7) * 43758.5453
+        return h - np.floor(h)
+
+    scr = np.zeros_like(x)
+    rs = np.random.default_rng(41)
+    for fam in range(6):
+        nn = rs.normal(size=3)
+        nn /= np.linalg.norm(nn)
+        mm = np.cross(nn, rs.normal(size=3))
+        mm /= np.linalg.norm(mm)
+        sp = rs.uniform(0.05, 0.09)
+        pp = (x * nn[0] + fr * nn[1] + z * nn[2]) / sp
+        qq = x * mm[0] + fr * mm[1] + z * mm[2]
+        li = np.rint(pp)
+        seg = np.floor(qq / rs.uniform(0.10, 0.22) + hash01(li + 17.0 * fam) * 7.0)
+        on = hash01(li * 1.37 + seg * 9.73 + fam * 3.1) > 0.80
+        scr = np.maximum(scr, np.where(on & (np.abs(pp - li) * sp < 0.0009), 1.0, 0.0))
+    scr = scr.astype(np.float32)
+    height = (0.00045 * marks - 0.0016 * dents - 0.0005 * scr).astype(np.float32)
+    rough = (rough - 0.030 * marks + 0.050 * dents + 0.100 * scr).astype(np.float32)
     skin = (part == PID["head"]) | (part == PID["fist"])
     height[skin] *= 0.35                                               # the face and the fists are polished smoother
 
@@ -321,9 +349,24 @@ def main():
     hair = (part == PID["beard"]) | ((part == PID["uraeus"]) & (zf < 0.80))
     # wavy strands that hang down, crossed by the rows of the curls
     # small tight curls side by side, each a low dome
-    curl = np.clip(1.0 - worley(0.0080 * H, 21) / 0.70, 0.0, 1.0) ** 0.7
-    height = np.where(hair, 0.0036 * curl - 0.0014, height)
+    curl = np.clip(1.0 - worley(0.0050 * H, 21) / 0.70, 0.0, 1.0) ** 0.7
+    height = np.where(hair, 0.0030 * curl - 0.0012, height)
     rough = np.where(hair, rough + 0.06 * (1.0 - curl), rough)
+    # the beard: curls in level rows, each row set half a curl against the next, each curl a small ring
+    beard = part == PID["beard"]
+    if np.any(beard & cover):
+        fr_ax = float(np.median(fr[beard & cover])) - 0.06
+        s_arc = np.arctan2(x, np.maximum(fr - fr_ax, 1e-3)) * 0.16      # metres round the beard, about
+        ROWH, CW = 0.0062 * H, 0.0058 * H
+        rk = np.floor(z / ROWH)
+        vv = z / ROWH - rk
+        uu = s_arc / CW + 0.5 * (rk % 2)
+        uu = uu - np.floor(uu)
+        d2 = ((uu - 0.5) / 0.5) ** 2 + ((vv - 0.5) / 0.5) ** 2
+        dome = np.clip(1.0 - d2, 0.0, 1.0) ** 0.6
+        ringc = dome - 0.55 * np.clip(1.0 - d2 / 0.16, 0.0, 1.0)
+        height = np.where(beard, 0.0042 * ringc - 0.0016, height)
+        rough = np.where(beard, 0.34 + 0.07 * (1.0 - dome), rough)
     # the cobra: ribs across its hood
     cobra = (part == PID["uraeus"]) & (zf > 0.84)
     height = np.where(cobra, 0.0016 * np.abs(np.sin(math.pi * zf / 0.0042)), height)
@@ -351,8 +394,7 @@ def main():
     # pale dust: on faces that look up, in the folds, and over the foot block
     dust = 0.85 * smoothstep(0.45, 0.92, n_up)
     dust = np.maximum(dust, 0.30 * smoothstep(0.70, 0.30, AO))
-    feet = (part == PID["robe"]) & (zf < 0.094)
-    dust = np.where(feet, np.maximum(dust, 0.16 + 0.30 * smoothstep(0.094, 0.0, zf) + 0.12 * broad), dust)
+    # dust in the creases and on the upward faces only (the kit's 04-LOOK, 2, line 1): no blanket over the foot block
     dust = np.clip(dust * (0.85 + 0.25 * fine), 0.0, 0.92).astype(np.float32)
     alb = alb * (1.0 - dust[..., None]) + np.array(DUST, dtype=np.float32) * dust[..., None]
     rough = rough * (1.0 - dust) + 0.88 * dust

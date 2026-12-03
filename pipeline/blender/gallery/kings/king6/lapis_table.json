@@ -1,0 +1,59 @@
+{
+ "sheet": {
+  "lapis": {
+   "pixels": 2893,
+   "median_srgb": [
+    32,
+    40,
+    100
+   ],
+   "mean_srgb": [
+    32.4,
+    42.3,
+    104.2
+   ]
+  },
+  "turquoise": {
+   "pixels": 7241,
+   "median_srgb": [
+    85,
+    152,
+    157
+   ],
+   "mean_srgb": [
+    87.5,
+    150.4,
+    156.0
+   ]
+  }
+ },
+ "albedo_map": {
+  "lapis": {
+   "pixels": 11062,
+   "median_srgb": [
+    33,
+    41,
+    103
+   ],
+   "mean_srgb": [
+    32.2,
+    40.2,
+    99.9
+   ]
+  },
+  "turquoise": {
+   "pixels": 20067,
+   "median_srgb": [
+    85,
+    151,
+    155
+   ],
+   "mean_srgb": [
+    82.4,
+    143.4,
+    147.6
+   ]
+  }
+ },
+ "rule": "blue: b > r + 25, b > 80, g > r - 10; lapis: g < 0.55 b; turquoise: g > 0.8 b"
+}

@@ -117,6 +117,20 @@ HAND_SCALE = 1.22        # fists: 0.060 H on the sheet
 FOREARM_THICK = 1.15
 
 
+def robe_exp(z):
+    """The robe's section by height (z in H). Between the elbows and the shoulders the sheet's chest and upper arms
+    are one broad block: the section is squarer there, so the upper arms lie in it as low relief and not as lumps."""
+    def sm(t):
+        t = max(0.0, min(1.0, t))
+        return t * t * (3.0 - 2.0 * t)
+    CHEST = 3.6
+    if z >= 0.690:
+        return 2.0 + (CHEST - 2.0) * sm((0.722 - z) / (0.722 - 0.690))
+    if z >= 0.555:
+        return CHEST
+    return 2.35 + (CHEST - 2.35) * sm((z - 0.490) / (0.555 - 0.490))
+
+
 def lerp_table(tab, z, col=1):
     tab = sorted(tab)
     if z <= tab[0][0]:
@@ -644,8 +658,7 @@ def build():
         a = lerp_table(ROBE_HALF, z) * H
         f = lerp_table(ROBE_DEPTH, z, 1) * H
         b = lerp_table(ROBE_DEPTH, z, 2) * H
-        exp = 2.0 if z > 0.70 else 2.35
-        rings.append(superellipse_ring(0.0, body_cy, z * H, a, f, b, NSEG, exp=exp))
+        rings.append(superellipse_ring(0.0, body_cy, z * H, a, f, b, NSEG, exp=robe_exp(z)))
     hem_a = lerp_table(ROBE_HALF, 0.094) * H
     hem_f = lerp_table(ROBE_DEPTH, 0.094, 1) * H
     hem_b = lerp_table(ROBE_DEPTH, 0.094, 2) * H
@@ -790,7 +803,7 @@ def build():
     mpts = []
     for i in range(13):
         u = -1.0 + 2.0 * i / 12
-        mpts.append((u * 0.024 * H, my - 0.011 + 0.050 * u * u, mz + 0.0060 * H - 0.0065 * H * abs(u) ** 1.6))
+        mpts.append((u * 0.019 * H, my - 0.011 + 0.040 * u * u, mz + 0.0060 * H - 0.0048 * H * abs(u) ** 1.6))
     tube(bm, mpts, lambda t: (0.0026 - 0.0010 * abs(2 * t - 1) ** 2) * H, segs=8)
     bm.verts.ensure_lookup_table()
     for v in bm.verts[n0:]:
@@ -883,9 +896,76 @@ def build():
         for v in ring:
             part_of[v] = "beard"
 
+    # ---- the face: raised rims round the eyes and raised brows, laid on the face by rays from the front ----------
+    # The eye's opening is found on the mesh: rays from the front that end on the eyeball (a ball round the eye's
+    # middle) and not on a lid. The rim follows that opening. The brow's height over the eye (0.0095 H) and its
+    # reach are STATED by eye from an unmarked crop of the sheet.
+    n0 = len(bm.verts)
+    face_rows = {}
+    for gname, ids in eye_ids.items():
+        ep = [to_local(rest[i]) for i in ids]
+        if not ep:
+            continue
+        ec = sum(ep, Vector()) / len(ep)
+        e_r = sum((q - ec).length for q in ep) / len(ep)
+        inside = []
+        ST = e_r / 14.0
+        for ix in range(-24, 25):
+            for iz in range(-16, 17):
+                o = Vector((ec.x + ix * ST, ec.y - 1.0, ec.z + iz * ST))
+                hit = head_bvh.ray_cast(o, Vector((0, 1, 0)), 2.0)[0]
+                if hit is not None and (hit - ec).length <= e_r * 1.035 and hit.y < ec.y:
+                    inside.append((o.x, o.z))
+        if len(inside) >= 12:
+            ox0, ox1 = min(q[0] for q in inside), max(q[0] for q in inside)
+            oz0, oz1 = min(q[1] for q in inside), max(q[1] for q in inside)
+        else:
+            ox0, ox1, oz0, oz1 = ec.x - 1.2 * e_r, ec.x + 1.2 * e_r, ec.z - 0.42 * e_r, ec.z + 0.42 * e_r
+        rr_rim = 0.0013 * H
+        ocx, ocz = 0.5 * (ox0 + ox1), 0.5 * (oz0 + oz1)
+        # the sheet's eyes are wider than the base's (about 0.023 H across, STATED by eye): the rim is drawn to that
+        ohw, ohh = max(0.5 * (ox1 - ox0) + 0.8 * rr_rim, 0.0108 * H), max(0.5 * (oz1 - oz0) + 0.8 * rr_rim, 0.0042 * H)
+        face_rows[gname] = (len(inside), (ox1 - ox0) / H, (oz1 - oz0) / H, ocx / H, ocz / H)
+
+        def on_face(px, pz, lift):
+            hit, nrm = head_bvh.ray_cast(Vector((px, ec.y - 1.0, pz)), Vector((0, 1, 0)), 2.0)[:2]
+            if hit is None:
+                return None
+            return (hit.x, hit.y - lift, hit.z)
+
+        rim = []
+        NR = 28
+        for i in range(NR):
+            th = 2 * math.pi * i / NR
+            c, sn = math.cos(th), math.sin(th)
+            q = on_face(ocx + ohw * c, ocz + ohh * (1.0 if sn >= 0 else -1.0) * abs(sn) ** 1.25, 0.35 * rr_rim)
+            if q is not None:
+                rim.append(q)
+        if len(rim) >= 12:
+            tube(bm, rim + [rim[0]], rr_rim, segs=6, cap=False)
+        sgn = 1.0 if ocx > 0 else -1.0
+        brow = []
+        NBW = 18
+        for i in range(NBW):
+            u = i / (NBW - 1)                              # 0 at the nose, 1 at the temple: one long arch
+            bx = sgn * (0.0065 + 0.0345 * u) * H
+            bz = ocz + (0.0080 + 0.0085 * u - 0.0130 * u * u) * H
+            q = on_face(bx, bz, 0.0005 * H)
+            if q is not None:
+                brow.append(q)
+        if len(brow) >= 6:
+            tube(bm, brow, lambda t: (0.0019 - 0.0008 * t) * H, segs=6)
+    print("[king6] eyes' openings found on the mesh (rays on the ball, width, height, middle x, middle z in H): "
+          + "; ".join(f"{k}: {v[0]} {v[1]:.4f} {v[2]:.4f} {v[3]:.4f} {v[4]:.4f}" for k, v in face_rows.items()))
+    bm.verts.ensure_lookup_table()
+    for v in bm.verts[n0:]:
+        part_of[v] = "uraeus"
+
     # ---- the staff: a flat rule through the fist on the viewer's left, ending where the sheet ends it -----------
     gi, gp = grips["l"]
-    sx = 0.5 * (gi.x + gp.x) + 0.004 * H      # in the grip, toward the palm
+    sx_grip = 0.5 * (gi.x + gp.x)
+    sx = SHEET["staff_x"] * H               # the sheet's place; it lies inside the closed fist (printed)
+    print(f"[king6] staff: x {sx / H:.4f}, the grip's middle {sx_grip / H:.4f}")
     sy = 0.5 * (gi.y + gp.y)
     sw = 0.5 * SHEET["staff_w"] * H * 1.1
     sd = 0.011
@@ -911,7 +991,8 @@ def build():
         aa = lerp_table(ROBE_HALF, zf) * H
         ff = lerp_table(ROBE_DEPTH, zf, 1) * H
         q = min(0.999, abs(x) / aa)
-        return body_cy - ff * (1.0 - q ** 2.35) ** (1.0 / 2.35)
+        ex = robe_exp(zf)
+        return body_cy - ff * (1.0 - q ** ex) ** (1.0 / ex)
 
     def front_y(x, z):
         y = robe_front_y(x, z)

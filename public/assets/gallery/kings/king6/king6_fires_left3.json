@@ -9,17 +9,17 @@
   ],
   "encoding": "rgbm_pow4",
   "power": 4,
-  "range": 3.1832902431488037,
+  "range": 3.1887056827545166,
   "premultiplyAlpha": false,
   "width": 1024,
   "height": 1024,
   "cyclesSamples": 64,
   "diffuseBounces": 4,
   "stats": {
-    "peak": 3.1832902431488037,
-    "mean": 0.07657503336668015,
-    "nonzero_fraction": 0.4423074722290039,
+    "peak": 3.1887056827545166,
+    "mean": 0.07477013021707535,
+    "nonzero_fraction": 0.43988800048828125,
     "bytes_exact": true,
-    "max_abs_err_over_peak": 0.0019105900264272306
+    "max_abs_err_over_peak": 0.0019336349944885085
   }
 }
