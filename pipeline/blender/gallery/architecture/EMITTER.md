@@ -7,7 +7,7 @@ branch are baked with exactly this emitter.
 ## Its kind
 
 Cycles, CPU. The world is black (background strength 0). One torch is baked at a time: one sheet (or channel) a torch.
-A flame is seven point lights, all of colour `(1.0, 0.60, 0.27)` (linear), none of them a mesh:
+A flame is eight point lights (seven until follow-up 10), all of colour `(1.0, 0.60, 0.27)` (linear), none of them a mesh:
 
 | part | height over the fire point's y, m | radius (`shadow_soft_size`), m | watts (Blender `energy`) | moved toward the aisle, m | reach, m |
 |---|---|---|---|---|---|
@@ -18,10 +18,18 @@ A flame is seven point lights, all of colour `(1.0, 0.60, 0.27)` (linear), none 
 | glow 1 | 0.68 | 0.12 | 260 | 0.40 | 1.5 |
 | glow 2 | 1.00 | 0.12 | 150 | 0.40 | 1.5 |
 | glow 3 | 1.40 | 0.12 | 60 | 0.40 | 1.5 |
+| glow 4 (follow-up 10) | 2.00 | 0.20 | 240 | 0.90 | 2.6 |
 
 The flame's four lights hold 500 W together (`ARCH_LIGHT_W`). The three glow lights are the picture's glare up the
 pillar's shaft, put into the sheet; with a reach of 1.5 m they light the shaft and the bell over it and little else. A king
 who stands further than 1.5 m from every glow light takes nothing from them and may leave them out.
+Glow 4 (follow-up 10) stands 1.0 m under the beam's underside (y +1.0), 0.9 m out from the flame toward the aisle, with a
+reach of 2.6 m: it puts `LOOK`'s warm pool on the beam's underside over each flame and leaves the stretch between two
+flames darker. It is the picture's glare put into the sheet, not a flame's physics. MEASURED in a trial (six lit torches,
+512 px, 16 samples, sheet values at points, with glow 4 at 180 W against without): the underside over torch left 3 2.09
+times, between torches 2 and 3 1.19 times; the frieze 1.06, the upper wall 0.89 and the column's side away from the flame
+0.82 (noise of 16 samples in the last two: UNKNOWN which part is the light's). A king's head that stands within 2.6 m of
+it takes light from it: a king's builder who bakes with this emitter adds it.
 "Toward the aisle": x moves by 0.40 m toward x = 0 (a left torch at x -3.4 has its glow lights at x -3.0).
 
 Each light's strength is cut by a window on the ray's length d, as a node tree on the light
@@ -35,8 +43,8 @@ so that beyond its reach a light gives nothing. Blender's own inverse square law
 
 | setting | value |
 |---|---|
-| samples | 96, adaptive sampling off |
-| `sample_clamp_indirect` | 6.0 (`ARCH_CLAMP`) |
+| samples | 96 by default, adaptive sampling off; the takes of follow-ups 9 and 10 were baked with `--samples 72` |
+| `sample_clamp_indirect` | 12.0 (`ARCH_CLAMP`; 6.0 until follow-up 10: the plinths' faces to the aisle were cut by it) |
 | `max_bounces`, `diffuse_bounces` | 8 (`ARCH_BOUNCES`; 4 until follow-up 9) |
 | glossy, transmission, volume bounces | 0 |
 | bake | `bpy.ops.object.bake(type='DIFFUSE')`, direct and indirect, colour off: light without the surface's own colour |

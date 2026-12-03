@@ -47,7 +47,8 @@ def regions(m):
     soffit = part('beam') & (np.abs(y - 2.0) < 0.03) & (N[..., 1] < -0.5)
     side = part('beam') & (N[..., 1] > -0.5) & (y > 2.03)
     floor = part('floor') & (np.abs(x) < 2.0)
-    near_fire = np.min(np.abs(z[..., None] - np.array(FIRES_Z)), axis=2) < 0.9
+    dz_fire = np.min(np.abs(z[..., None] - np.array(FIRES_Z)), axis=2)
+    near_fire = dz_fire < 0.9
     wall = part('wall_side') & (y < -3.5 + 1.68)
     R = [('soffits among the fires (z -74..-86)', soffit & among), ('soffits past the fires (z -86..-97)', soffit & past),
          ("beams' inner faces among the fires", side & among), ("beams' inner faces past the fires", side & past),
@@ -63,7 +64,10 @@ def regions(m):
          ("columns' sides to the camera, away from the flame (shaft, y -2..0), pillars 2 to 4", part('pillar') & (N[..., 2] > 0.6) & (y > -2.0) & (y < 0.0) & (z < -76.0) & (z > -86.1)),
          ("columns' sides to the aisle (shaft, y -2..0), pillars 2 to 4", part('pillar') & (np.abs(N[..., 0]) > 0.6) & (y > -2.0) & (y < 0.0) & (z < -76.0) & (z > -86.1)),
          ('floor, aisle sides (1.6 to 2.6 m from the middle), among the fires', part('floor') & (np.abs(x) >= 1.6) & (np.abs(x) < 2.6) & among),
-         ('floor, aisle middle (to 0.8 m), among the fires', part('floor') & (np.abs(x) < 0.8) & among)]
+         ('floor, aisle middle (to 0.8 m), among the fires', part('floor') & (np.abs(x) < 0.8) & among),
+         # follow-up 10: warm near each flame, dark between
+         ('soffits over the flames (within 0.6 m of a fire along the hall, z -76..-85.6)', soffit & (dz_fire < 0.6) & (z < -76.0) & (z > -85.6)),
+         ('soffits between the flames (further than 1.15 m from each, z -77.35..-84.35)', soffit & (dz_fire > 1.15) & (z < -77.35) & (z > -84.35))]
     return R
 
 
