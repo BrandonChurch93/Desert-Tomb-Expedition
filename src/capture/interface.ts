@@ -35,6 +35,14 @@ export function frameInterface(engine: Engine) {
     lookAt: (part: string) => engine.lookAt(part),
     /** Draws the stepped state as it stands (the rough picture of a test). */
     draw: () => engine.drawLive(true),
+    /** Deterministic camera placement for motion sweeps and Phase 3 views. */
+    setCamera: (
+      pos: readonly [number, number, number],
+      lookAt: readonly [number, number, number],
+      vfovDeg?: number,
+    ) => engine.setCamera(pos, lookAt, vfovDeg),
+    /** Deterministic first-person hands stride bob, wrist sway, and torch flicker (seconds). */
+    setHandsMotion: (phaseS: number) => engine.setHandsMotion(phaseS),
     /** Phase 2 step 4: projected pixel metrics for active floating world-space messages. */
     messageMetrics: () => engine.messageMetrics(),
     setReadingTestView: (view: 'msg-bright' | 'msg-dark') => engine.setReadingTestView(view),
