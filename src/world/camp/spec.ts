@@ -1,0 +1,288 @@
+// Deterministic layout constants, prop placements, lighting, and budgets for Area 1 (The dig camp).
+// Every dimension and coordinate matches world/layout.json (Area 1), config/look.json, and kit/sheets/camp.md.
+
+export type CampTier = 'rough' | 'preview' | 'film';
+
+export interface BoxSolidSpec {
+  readonly id: string;
+  readonly name: string;
+  readonly partId: string;
+  readonly centre: readonly [number, number, number];
+  readonly size: readonly [number, number, number];
+  readonly turnYDeg: number;
+}
+
+export interface CampTierConfig {
+  readonly textureSize: number;
+  readonly sandSegmentsX: number;
+  readonly sandSegmentsZ: number;
+  readonly cliffSubdiv: number;
+  readonly radialSegments: number;
+  readonly pebbleCount: number;
+  readonly dustMoteCount: number;
+  readonly hazeRibbonCount: number;
+}
+
+export const CAMP_AREA_ID = '1';
+export const CAMP_UNIT = 'camp';
+export const CAMP_DEFAULT_SEED = 1922;
+
+/** Exact Area 1 camp bounds from world/layout.json. */
+export const CAMP_BOUNDS = {
+  min: [12.85, -1.2, 43.63] as const,
+  max: [30.75, 1.8, 62.63] as const,
+  floorLevel: -1.2,
+  turnYDeg: 35,
+  campLengthM: 15,
+  campWidthM: 12,
+} as const;
+
+/** Render budgets from config/showcase.json (budgets.rough). */
+export const CAMP_BUDGET = {
+  rough: {
+    maxTriangles: 200_000,
+    maxDrawCalls: 100,
+    maxTextureMb: 256,
+  },
+  preview: {
+    maxTriangles: 350_000,
+    maxDrawCalls: 100,
+    maxTextureMb: 256,
+  },
+  film: {
+    maxTriangles: 600_000,
+    maxDrawCalls: 100,
+    maxTextureMb: 256,
+  },
+} as const;
+
+/** Tier-specific detail settings. Positions, bounds, and silhouettes never change across tiers. */
+export const CAMP_TIER_CONFIG: Record<CampTier, CampTierConfig> = {
+  rough: {
+    textureSize: 128,
+    sandSegmentsX: 40,
+    sandSegmentsZ: 36,
+    cliffSubdiv: 4,
+    radialSegments: 10,
+    pebbleCount: 36,
+    dustMoteCount: 64,
+    hazeRibbonCount: 5,
+  },
+  preview: {
+    textureSize: 256,
+    sandSegmentsX: 64,
+    sandSegmentsZ: 56,
+    cliffSubdiv: 6,
+    radialSegments: 14,
+    pebbleCount: 60,
+    dustMoteCount: 96,
+    hazeRibbonCount: 7,
+  },
+  film: {
+    textureSize: 512,
+    sandSegmentsX: 96,
+    sandSegmentsZ: 84,
+    cliffSubdiv: 8,
+    radialSegments: 20,
+    pebbleCount: 90,
+    dustMoteCount: 140,
+    hazeRibbonCount: 9,
+  },
+};
+
+/** Open sand slab from world/layout.json Area 1 solids[0]. */
+export const CAMP_SAND_GROUND: BoxSolidSpec = {
+  id: 'sand_ground',
+  name: 'Open sand from the cliff out past the camp',
+  partId: 'camp.dunes-and-sand-ground',
+  centre: [20.362, -1.35, 51.08],
+  size: [64.0, 0.3, 55.0],
+  turnYDeg: 35,
+};
+
+/** Canyon gap opening from world/layout.json Area 1 doors[0]. */
+export const CAMP_CANYON_OPENING = {
+  name: 'Canyon gap in the cliff, seen from the camp',
+  centre: [4.589, 6.3, 28.553] as const,
+  width: 2.5,
+  height: 15.0,
+  leadsTo: '2',
+} as const;
+
+/** All 6 red layered sandstone cliff masses from world/layout.json Area 1 solids[1..6]. */
+export const CAMP_CLIFFS: readonly BoxSolidSpec[] = [
+  {
+    id: 'cliff_straight_left',
+    name: 'Cliff, left of the straight canyon',
+    partId: 'camp.red-rock-cliffs',
+    centre: [-16.25, 13.8, 16.0],
+    size: [30.0, 30.0, 12.0],
+    turnYDeg: 0,
+  },
+  {
+    id: 'cliff_straight_right',
+    name: 'Cliff, right of the straight canyon',
+    partId: 'camp.red-rock-cliffs',
+    centre: [7.575, 13.8, 16.0],
+    size: [12.65, 30.0, 12.0],
+    turnYDeg: 0,
+  },
+  {
+    id: 'cliff_bent_left',
+    name: 'Cliff, left of the bent canyon, out to the face at the mouth',
+    partId: 'camp.red-rock-cliffs',
+    centre: [-12.051, 13.7, 34.864],
+    size: [32.0, 29.8, 8.75],
+    turnYDeg: 35,
+  },
+  {
+    id: 'cliff_bent_right',
+    name: 'Cliff, right of the bent canyon, out to the face at the mouth',
+    partId: 'camp.red-rock-cliffs',
+    centre: [16.539, 13.7, 15.546],
+    size: [32.0, 29.8, 7.6],
+    turnYDeg: 35,
+  },
+  {
+    id: 'cliff_bend_fill_1',
+    name: 'Cliff, fill behind the outside of the bend, 1',
+    partId: 'camp.red-rock-cliffs',
+    centre: [-16.345, 13.6, 27.0],
+    size: [29.81, 29.6, 10.0],
+    turnYDeg: 0,
+  },
+  {
+    id: 'cliff_bend_fill_2',
+    name: 'Cliff, fill behind the outside of the bend, 2',
+    partId: 'camp.red-rock-cliffs',
+    centre: [-24.125, 13.6, 36.25],
+    size: [14.25, 29.6, 8.5],
+    turnYDeg: 0,
+  },
+];
+
+/** Canvas ridge tent from world/layout.json Area 1 solids[10]. */
+export const CAMP_TENT: BoxSolidSpec = {
+  id: 'canvas_ridge_tent',
+  name: 'Canvas ridge tent',
+  partId: 'camp.canvas-ridge-tent',
+  centre: [17.497, 0.0, 52.397],
+  size: [3.5, 2.4, 3.0],
+  turnYDeg: 10,
+};
+
+/** Open straw-lined wooden crate from world/layout.json Area 1 solids[7]. */
+export const CAMP_OPEN_CRATE: BoxSolidSpec = {
+  id: 'open_crate',
+  name: 'Open crate lined with straw (holds the torch, the pry bar and the sun disc)',
+  partId: 'camp.open-crate-lined-with-straw',
+  centre: [22.225, -1.05, 54.381],
+  size: [1.1, 0.3, 0.6],
+  turnYDeg: 62.2,
+};
+
+/** Folding trestle map table from world/layout.json Area 1 solids[8]. */
+export const CAMP_MAP_TABLE: BoxSolidSpec = {
+  id: 'map_table',
+  name: 'Folding trestle map table',
+  partId: 'camp.folding-trestle-map-table',
+  centre: [24.008, -0.825, 52.523],
+  size: [1.5, 0.75, 0.7],
+  turnYDeg: 8.2,
+};
+
+/** Lit oil lamp on map table from world/layout.json Area 1 solids[9] & fires[0]. */
+export const CAMP_OIL_LAMP = {
+  id: 'oil_lamp',
+  name: 'Oil lamp on the table, lit',
+  partId: 'camp.oil-lamp-on-the-table',
+  centre: [24.36, -0.325, 52.154] as const,
+  size: [0.12, 0.25, 0.12] as const,
+  turnYDeg: 0,
+  firePoint: [24.36, -0.2, 52.154] as const,
+} as const;
+
+/** Closed camp crates (5 total in 3 layout placements) from world/layout.json Area 1 solids[11..13]. */
+export const CAMP_CLOSED_CRATES: readonly (BoxSolidSpec & { readonly stackCount: number })[] = [
+  {
+    id: 'closed_crates_stack_right',
+    name: 'Closed crates, stack of 3 right of the tent',
+    partId: 'camp.closed-camp-crates',
+    centre: [20.021, -0.75, 51.375],
+    size: [1.6, 0.9, 0.5],
+    turnYDeg: 35,
+    stackCount: 3,
+  },
+  {
+    id: 'closed_crate_left',
+    name: 'Closed crate left of the tent',
+    partId: 'camp.closed-camp-crates',
+    centre: [19.042, -0.975, 53.892],
+    size: [0.8, 0.45, 0.5],
+    turnYDeg: 35,
+    stackCount: 1,
+  },
+  {
+    id: 'closed_crate_edge_right',
+    name: 'Closed crate at the right edge',
+    partId: 'camp.closed-camp-crates',
+    centre: [24.804, -0.975, 52.38],
+    size: [0.8, 0.45, 0.5],
+    turnYDeg: 35,
+    stackCount: 1,
+  },
+];
+
+/** Two dull grey metal cans from world/layout.json Area 1 solids[14]. */
+export const CAMP_METAL_CANS: BoxSolidSpec = {
+  id: 'metal_cans',
+  name: 'Metal cans (2)',
+  partId: 'camp.metal-cans',
+  centre: [20.984, -1.025, 51.558],
+  size: [0.6, 0.35, 0.3],
+  turnYDeg: 35,
+};
+
+/** Walker path waypoints in Area 1 (used to keep walking corridor level on sand). */
+export const CAMP_PATH_POINTS: readonly (readonly [number, number, number])[] = [
+  [25.556, -1.2, 55.011],
+  [24.303, -1.2, 53.293],
+  [22.987, -1.2, 54.946],
+  [24.795, -1.2, 52.949],
+  [4.589, -1.2, 28.553],
+];
+
+/** Area 1 lighting & atmosphere targets from config/look.json. */
+export const CAMP_LIGHT_SPEC = {
+  sun: {
+    color: 0xff9b42,
+    strength: 4.2,
+    elevationDeg: 11.5,
+    azimuthDeg: 248.0,
+    shadowBias: -0.0004,
+  },
+  sky: {
+    color: 0x2a3f66,
+    groundColor: 0x3a2416,
+    strength: 0.18,
+  },
+  campLamp: {
+    color: 0xff9f45,
+    strength: 0.85,
+    rangeM: 4.2,
+    decay: 2.0,
+    burnsOnArrival: true,
+    flicker: {
+      seedStream: 'fires-flicker',
+      amplitude: 0.14,
+      primaryHz: 6.2,
+      secondaryHz: 11.7,
+    },
+  },
+  fog: {
+    color: 0x261a14,
+    density: 0.004,
+    startDistanceM: 18.0,
+  },
+  exposure: 0.95,
+} as const;

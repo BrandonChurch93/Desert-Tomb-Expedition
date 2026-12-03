@@ -1,0 +1,1026 @@
+// Pure Three.js BufferGeometry utilities and procedural builders for Area 1 (The dig camp).
+// Deterministic from SeededRandom, zero external dependencies, zero bpy, disposes intermediates cleanly.
+
+import * as THREE from 'three';
+import type { SeededRandom } from '../../core/random';
+import {
+  CAMP_BOUNDS,
+  CAMP_CANYON_OPENING,
+  CAMP_CLIFFS,
+  CAMP_CLOSED_CRATES,
+  CAMP_MAP_TABLE,
+  CAMP_METAL_CANS,
+  CAMP_OIL_LAMP,
+  CAMP_OPEN_CRATE,
+  CAMP_SAND_GROUND,
+  CAMP_TENT,
+  CAMP_TIER_CONFIG,
+  type BoxSolidSpec,
+  type CampTier,
+} from './spec';
+
+const DEG2RAD = Math.PI / 180;
+
+export interface GeometryPart {
+  geometry: THREE.BufferGeometry;
+  matrix?: THREE.Matrix4;
+}
+
+/**
+ * Merges an array of BufferGeometries (with optional world/local transforms) into one
+ * non-indexed BufferGeometry with position, normal, and uv attributes.
+ * Disposes all input geometries after copying.
+ */
+export function mergeGeometryParts(parts: GeometryPart[]): THREE.BufferGeometry {
+  let totalVertices = 0;
+  const prepared: THREE.BufferGeometry[] = [];
+
+  for (const part of parts) {
+    const g = part.geometry.index ? part.geometry.toNonIndexed() : part.geometry.clone();
+    if (part.matrix) {
+      g.applyMatrix4(part.matrix);
+    }
+    if (!g.attributes.normal) {
+      g.computeVertexNormals();
+    }
+    const pos = g.attributes.position;
+    if (!g.attributes.uv) {
+      const uvs = new Float32Array(pos.count * 2);
+      g.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+    }
+    totalVertices += pos.count;
+    prepared.push(g);
+    part.geometry.dispose();
+  }
+
+  const positions = new Float32Array(totalVertices * 3);
+  const normals = new Float32Array(totalVertices * 3);
+  const uvs = new Float32Array(totalVertices * 2);
+
+  let offset = 0;
+  for (const g of prepared) {
+    const pos = g.attributes.position as THREE.BufferAttribute;
+    const norm = g.attributes.normal as THREE.BufferAttribute;
+    const uv = g.attributes.uv as THREE.BufferAttribute;
+    const count = pos.count;
+
+    for (let i = 0; i < count; i++) {
+      const o3 = (offset + i) * 3;
+      const o2 = (offset + i) * 2;
+      positions[o3] = pos.getX(i);
+      positions[o3 + 1] = pos.getY(i);
+      positions[o3 + 2] = pos.getZ(i);
+      normals[o3] = norm.getX(i);
+      normals[o3 + 1] = norm.getY(i);
+      normals[o3 + 2] = norm.getZ(i);
+      uvs[o2] = uv.getX(i);
+      uvs[o2 + 1] = uv.getY(i);
+    }
+
+    offset += count;
+    g.dispose();
+  }
+
+  const merged = new THREE.BufferGeometry();
+  merged.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  merged.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+  merged.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  merged.computeBoundingBox();
+  merged.computeBoundingSphere();
+  return merged;
+}
+
+/** Convenience helper to build a YXZ TRS matrix cleanly. */
+export function makeTransform(
+  x: number,
+  y: number,
+  z: number,
+  rx = 0,
+  ry = 0,
+  rz = 0,
+  sx = 1,
+  sy = 1,
+  sz = 1,
+): THREE.Matrix4 {
+  const m = new THREE.Matrix4();
+  const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ'));
+  m.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(sx, sy, sz));
+  return m;
+}
+
+/** Counts triangles in a single BufferGeometry. */
+export function countGeometryTriangles(g: THREE.BufferGeometry): number {
+  if (g.index) return Math.floor(g.index.count / 3);
+  const pos = g.attributes.position;
+  return pos ? Math.floor(pos.count / 3) : 0;
+}
+
+function smoothstep(edge0: number, edge1: number, x: number): number {
+  const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+}
+
+/** Distance from 2D point (px, pz) to segment (ax, az)-(bx, bz). */
+function distToSegment2D(
+  px: number,
+  pz: number,
+  ax: number,
+  az: number,
+  bx: number,
+  bz: number,
+): number {
+  const abx = bx - ax;
+  const abz = bz - az;
+  const apx = px - ax;
+  const apz = pz - az;
+  const abLenSq = abx * abx + abz * abz;
+  const t = abLenSq > 1e-8 ? Math.max(0, Math.min(1, (apx * abx + apz * abz) / abLenSq)) : 0;
+  const dx = px - (ax + abx * t);
+  const dz = pz - (az + abz * t);
+  return Math.sqrt(dx * dx + dz * dz);
+}
+
+/**
+ * Builds the wind-rippled desert sand ground and perimeter dune swells for Area 1.
+ * Keeps the camp apron and walker path to the canyon mouth level at y = -1.2 m.
+ */
+export function buildDesertSandGeometry(
+  tier: CampTier,
+  rng: SeededRandom,
+): { sand: THREE.BufferGeometry; pebbles: THREE.BufferGeometry } {
+  const cfg = CAMP_TIER_CONFIG[tier];
+  const stream = rng.stream('camp-sand');
+  const phaseA = stream.range(0, Math.PI * 2);
+  const phaseB = stream.range(0, Math.PI * 2);
+
+  const [cx, cy, cz] = CAMP_SAND_GROUND.centre;
+  const [sx, sy, sz] = CAMP_SAND_GROUND.size;
+  const rotY = CAMP_SAND_GROUND.turnYDeg * DEG2RAD;
+  const cosY = Math.cos(rotY);
+  const sinY = Math.sin(rotY);
+
+  // Top surface plane with dune sculpting outside the flat camp & path corridor
+  const plane = new THREE.PlaneGeometry(sx, sz, cfg.sandSegmentsX, cfg.sandSegmentsZ);
+  plane.rotateX(-Math.PI / 2);
+
+  const pos = plane.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < pos.count; i++) {
+    const lx = pos.getX(i);
+    const lz = pos.getZ(i);
+    const wx = cx + lx * cosY + lz * sinY;
+    const wz = cz - lx * sinY + lz * cosY;
+
+    // Flat camp apron around [21.0, 52.5] and flat path corridor to canyon mouth [4.589, 28.553]
+    const dCamp = Math.hypot(wx - 21.0, wz - 52.5);
+    const dPath = distToSegment2D(
+      wx,
+      wz,
+      22.0,
+      53.0,
+      CAMP_CANYON_OPENING.centre[0],
+      CAMP_CANYON_OPENING.centre[2],
+    );
+    const campBlend = smoothstep(10.5, 17.5, dCamp);
+    const pathBlend = smoothstep(4.2, 9.8, dPath);
+    const duneMask = campBlend * pathBlend;
+
+    // Gentle wind-carved dunes + fine ripple micro-relief
+    const duneWave =
+      Math.sin(wx * 0.11 + wz * 0.08 + phaseA) * 0.65 +
+      Math.cos(wx * 0.07 - wz * 0.13 + phaseB) * 0.55 +
+      Math.sin((wx + wz) * 0.22 + phaseA * 0.5) * 0.25;
+    const ripple = Math.sin(wx * 1.4 + wz * 0.9 + phaseB) * 0.018 * duneMask;
+    const heightOffset = Math.max(0, (duneWave + 0.55) * 0.85) * duneMask + ripple;
+
+    pos.setY(i, heightOffset);
+  }
+  plane.computeVertexNormals();
+
+  const sandParts: GeometryPart[] = [
+    {
+      geometry: plane,
+      matrix: makeTransform(cx, CAMP_BOUNDS.floorLevel, cz, 0, rotY, 0),
+    },
+    // Solid slab skirt underneath so the ground has thickness matching layout.json (0.3 m)
+    {
+      geometry: new THREE.BoxGeometry(sx, sy, sz),
+      matrix: makeTransform(cx, cy - 0.01, cz, 0, rotY, 0),
+    },
+  ];
+  const sand = mergeGeometryParts(sandParts);
+
+  // Scattered desert pebbles & small stones around camp apron
+  const pebbleStream = rng.stream('camp-pebbles');
+  const pebbleParts: GeometryPart[] = [];
+  for (let i = 0; i < cfg.pebbleCount; i++) {
+    const angle = pebbleStream.range(0, Math.PI * 2);
+    const radius = pebbleStream.range(2.2, 10.5);
+    const px = 21.2 + Math.cos(angle) * radius;
+    const pz = 52.8 + Math.sin(angle) * radius;
+    const rx = pebbleStream.range(0.03, 0.11);
+    const ry = rx * pebbleStream.range(0.35, 0.62);
+    const rz = rx * pebbleStream.range(0.7, 1.25);
+    const yaw = pebbleStream.range(0, Math.PI * 2);
+
+    pebbleParts.push({
+      geometry: new THREE.DodecahedronGeometry(1, 0),
+      matrix: makeTransform(px, CAMP_BOUNDS.floorLevel + ry * 0.35, pz, 0, yaw, 0, rx, ry, rz),
+    });
+  }
+  const pebbles = mergeGeometryParts(pebbleParts);
+
+  return { sand, pebbles };
+}
+
+/**
+ * Builds the 6 red layered sandstone cliff masses framing the canyon mouth and tomb approach.
+ * Displaces faces with horizontal sedimentary strata while keeping the canyon gap at [4.589, 6.3, 28.553] clear.
+ */
+export function buildCanyonCliffsGeometry(
+  tier: CampTier,
+  rng: SeededRandom,
+): THREE.BufferGeometry {
+  const cfg = CAMP_TIER_CONFIG[tier];
+  const stream = rng.stream('camp-cliffs');
+  const parts: GeometryPart[] = [];
+
+  for (let c = 0; c < CAMP_CLIFFS.length; c++) {
+    const spec: BoxSolidSpec = CAMP_CLIFFS[c];
+    const [sx, sy, sz] = spec.size;
+    const [cx, cy, cz] = spec.centre;
+    const phase = stream.range(0, Math.PI * 2);
+
+    const segX = Math.max(3, Math.round((sx / 10) * cfg.cliffSubdiv * 0.5));
+    const segY = Math.max(6, cfg.cliffSubdiv * 2);
+    const segZ = Math.max(2, Math.round((sz / 10) * cfg.cliffSubdiv * 0.5));
+
+    const box = new THREE.BoxGeometry(sx, sy, sz, segX, segY, segZ);
+    const pos = box.attributes.position as THREE.BufferAttribute;
+
+    for (let i = 0; i < pos.count; i++) {
+      let x = pos.getX(i);
+      let y = pos.getY(i);
+      let z = pos.getZ(i);
+
+      // Normalize height in [0, 1] from base (-sy/2) to summit (+sy/2)
+      const hNorm = (y + sy * 0.5) / sy;
+
+      // Horizontal sedimentary strata + vertical fracture erosion (strictly inward/neutral so canyon gap never narrows)
+      const strata = Math.sin(hNorm * 18.0 + phase) * 0.5 + 0.5;
+      const fineStrata = Math.sin(hNorm * 42.0 + phase * 1.7) * 0.5 + 0.5;
+      const verticalCrag = Math.sin((x + z) * 0.35 + phase) * 0.5 + 0.5;
+      const topTaper = 1 - smoothstep(0.65, 1.0, hNorm) * 0.12;
+      const inset = 1 - (strata * 0.045 + fineStrata * 0.015 + verticalCrag * 0.03) * smoothstep(0.05, 0.2, hNorm);
+
+      x *= topTaper * inset;
+      z *= topTaper * inset;
+
+      // Slightly irregular sandstone mesa crest
+      if (hNorm > 0.96) {
+        y -= (1 - verticalCrag) * 1.4;
+      }
+
+      pos.setXYZ(i, x, y, z);
+    }
+    box.computeVertexNormals();
+
+    parts.push({
+      geometry: box,
+      matrix: makeTransform(cx, cy, cz, 0, spec.turnYDeg * DEG2RAD, 0),
+    });
+  }
+
+  // Talus rock boulders flanking the canyon mouth base (outside the 2.5 m opening)
+  const talusOffsets: readonly [number, number, number, number, number][] = [
+    [-0.6, -1.2, 30.8, 1.4, 0.85],
+    [8.2, -1.2, 26.2, 1.6, 0.95],
+    [-2.4, -1.2, 33.4, 1.2, 0.72],
+    [10.5, -1.2, 24.5, 1.8, 1.05],
+    [13.2, -1.2, 22.8, 1.3, 0.75],
+    [-5.8, -1.2, 35.6, 1.5, 0.88],
+  ];
+  for (const [tx, ty, tz, rx, ry] of talusOffsets) {
+    const yaw = stream.range(0, Math.PI * 2);
+    parts.push({
+      geometry: new THREE.DodecahedronGeometry(1, 1),
+      matrix: makeTransform(tx, ty + ry * 0.42, tz, 0, yaw, 0, rx, ry, rx * 0.85),
+    });
+  }
+
+  return mergeGeometryParts(parts);
+}
+
+/**
+ * Builds the weathered canvas ridge tent, interior liner, wooden poles, taut guy-lines + stakes,
+ * leaning expedition shovel, and small wooden barrel inside the tent mouth.
+ */
+export function buildExpeditionTentGeometry(
+  tier: CampTier,
+): {
+  canvas: THREE.BufferGeometry;
+  interior: THREE.BufferGeometry;
+  wood: THREE.BufferGeometry;
+  ropes: THREE.BufferGeometry;
+  iron: THREE.BufferGeometry;
+} {
+  const cfg = CAMP_TIER_CONFIG[tier];
+  const [cx, cy, cz] = CAMP_TENT.centre;
+  const [w, h, d] = CAMP_TENT.size; // 3.5, 2.4, 3.0
+  const tentMat = makeTransform(cx, cy, cz, 0, CAMP_TENT.turnYDeg * DEG2RAD, 0);
+
+  const halfW = w * 0.5; // 1.75
+  const halfH = h * 0.5; // 1.2 (floor at -1.2, ridge at +1.2)
+  const halfD = d * 0.5; // 1.5
+  const wallH = 0.92;
+  const eaveY = -halfH + wallH; // -0.28
+  const ridgeY = halfH; // +1.2
+  const roofRise = ridgeY - eaveY; // 1.48
+  const roofLen = Math.hypot(halfW, roofRise);
+  const roofAngle = Math.atan2(roofRise, halfW);
+
+  const canvasParts: GeometryPart[] = [];
+  const interiorParts: GeometryPart[] = [];
+  const woodParts: GeometryPart[] = [];
+  const ropeParts: GeometryPart[] = [];
+  const ironParts: GeometryPart[] = [];
+
+  // Helper to apply tent local-to-world matrix
+  const toWorld = (local: THREE.Matrix4) => new THREE.Matrix4().multiplyMatrices(tentMat, local);
+
+  // Left & Right pitched roof slopes (subdivided slightly for natural canvas sag)
+  for (const side of [-1, 1]) {
+    const slope = new THREE.PlaneGeometry(roofLen, d + 0.16, 6, 6);
+    const sp = slope.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < sp.count; i++) {
+      const u = sp.getX(i) / (roofLen * 0.5); // -1..1
+      const v = sp.getY(i) / (d * 0.5);
+      // Gentle inward fabric catenary sag
+      const sag = (1 - u * u) * (1 - v * v * 0.35) * 0.065;
+      sp.setZ(i, -sag);
+    }
+    slope.computeVertexNormals();
+    slope.rotateX(-Math.PI / 2);
+
+    const midX = side * halfW * 0.5;
+    const midY = (ridgeY + eaveY) * 0.5;
+    canvasParts.push({
+      geometry: slope,
+      matrix: toWorld(makeTransform(midX, midY, 0, 0, 0, -side * roofAngle)),
+    });
+
+    // Vertical lower side canvas wall
+    const sideWall = new THREE.PlaneGeometry(d, wallH, 4, 2);
+    sideWall.rotateY(side > 0 ? Math.PI / 2 : -Math.PI / 2);
+    canvasParts.push({
+      geometry: sideWall,
+      matrix: toWorld(makeTransform(side * halfW, -halfH + wallH * 0.5, 0)),
+    });
+  }
+
+  // Rear gable wall (closed triangle + lower rectangle)
+  const rearWall = new THREE.PlaneGeometry(w, wallH, 2, 1);
+  rearWall.rotateY(Math.PI);
+  canvasParts.push({
+    geometry: rearWall,
+    matrix: toWorld(makeTransform(0, -halfH + wallH * 0.5, -halfD)),
+  });
+
+  const rearTriShape = new THREE.Shape();
+  rearTriShape.moveTo(-halfW, eaveY);
+  rearTriShape.lineTo(halfW, eaveY);
+  rearTriShape.lineTo(0, ridgeY);
+  rearTriShape.closePath();
+  const rearTri = new THREE.ShapeGeometry(rearTriShape);
+  rearTri.rotateY(Math.PI);
+  canvasParts.push({
+    geometry: rearTri,
+    matrix: toWorld(makeTransform(0, 0, -halfD)),
+  });
+
+  // Front entrance gable: left panel semi-closed, right flap tied back wide to show dark interior
+  const frontLeftShape = new THREE.Shape();
+  frontLeftShape.moveTo(-halfW, -halfH);
+  frontLeftShape.lineTo(-0.22, -halfH);
+  frontLeftShape.lineTo(-0.08, ridgeY - 0.12);
+  frontLeftShape.lineTo(0, ridgeY);
+  frontLeftShape.lineTo(-halfW, eaveY);
+  frontLeftShape.closePath();
+  canvasParts.push({
+    geometry: new THREE.ShapeGeometry(frontLeftShape),
+    matrix: toWorld(makeTransform(0, 0, halfD)),
+  });
+
+  // Tied-back right entrance flap (angled outward with drape)
+  const frontRightShape = new THREE.Shape();
+  frontRightShape.moveTo(0, ridgeY);
+  frontRightShape.lineTo(halfW, eaveY);
+  frontRightShape.lineTo(halfW, -halfH);
+  frontRightShape.lineTo(0.88, -halfH);
+  frontRightShape.lineTo(0.68, -0.2);
+  frontRightShape.closePath();
+  canvasParts.push({
+    geometry: new THREE.ShapeGeometry(frontRightShape),
+    matrix: toWorld(makeTransform(0, 0, halfD + 0.04, 0, -0.14, 0)),
+  });
+
+  // Shadowed tent interior backdrop & groundsheet
+  const innerBack = new THREE.BoxGeometry(w * 0.88, h * 0.65, d * 0.85);
+  interiorParts.push({
+    geometry: innerBack,
+    matrix: toWorld(makeTransform(0, -halfH + h * 0.34, -0.15)),
+  });
+
+  // Wooden ridge pole, front/rear upright poles, and 4 corner eave poles
+  const poleSegs = Math.max(6, Math.floor(cfg.radialSegments * 0.7));
+  woodParts.push({
+    geometry: new THREE.CylinderGeometry(0.035, 0.035, d + 0.3, poleSegs),
+    matrix: toWorld(makeTransform(0, ridgeY - 0.02, 0, Math.PI / 2, 0, 0)),
+  });
+  for (const zSign of [-1, 1]) {
+    woodParts.push({
+      geometry: new THREE.CylinderGeometry(0.032, 0.038, h + 0.08, poleSegs),
+      matrix: toWorld(makeTransform(0, 0.02, zSign * (halfD - 0.02))),
+    });
+  }
+  for (const xSign of [-1, 1]) {
+    for (const zSign of [-1, 1]) {
+      woodParts.push({
+        geometry: new THREE.CylinderGeometry(0.022, 0.026, wallH + 0.05, poleSegs),
+        matrix: toWorld(makeTransform(xSign * (halfW - 0.02), -halfH + wallH * 0.5, zSign * (halfD - 0.02))),
+      });
+    }
+  }
+
+  // 6 taut guy-lines (3 per side) + wooden ground stakes
+  const guyZ = [-halfD + 0.1, 0, halfD - 0.1];
+  for (const xSign of [-1, 1]) {
+    for (const gz of guyZ) {
+      const start = new THREE.Vector3(xSign * halfW, eaveY, gz);
+      const end = new THREE.Vector3(xSign * (halfW + 0.85), -halfH + 0.04, gz);
+      const dir = new THREE.Vector3().subVectors(end, start);
+      const len = dir.length();
+      const mid = new THREE.Vector3().addVectors(start, end).multiplyScalar(0.5);
+      const quat = new THREE.Quaternion().setFromUnitVectors(
+        new THREE.Vector3(0, 1, 0),
+        dir.clone().normalize(),
+      );
+      const ropeLocal = new THREE.Matrix4().compose(mid, quat, new THREE.Vector3(1, 1, 1));
+      ropeParts.push({
+        geometry: new THREE.CylinderGeometry(0.008, 0.008, len, 5),
+        matrix: toWorld(ropeLocal),
+      });
+
+      // Wooden stake driven at slight angle into sand
+      woodParts.push({
+        geometry: new THREE.CylinderGeometry(0.018, 0.012, 0.28, 6),
+        matrix: toWorld(makeTransform(end.x, -halfH + 0.09, end.z, 0, 0, -xSign * 0.25)),
+      });
+    }
+  }
+
+  // Shovel leaning against the front-left tent wall (camp.shovel, 1.0 m long)
+  const shovelLocal = makeTransform(-0.72, -halfH + 0.52, halfD + 0.18, -0.22, 0.15, 0.12);
+  woodParts.push({
+    geometry: new THREE.CylinderGeometry(0.018, 0.02, 0.78, 6),
+    matrix: toWorld(new THREE.Matrix4().multiplyMatrices(shovelLocal, makeTransform(0, 0.08, 0))),
+  });
+  // D-grip at top of shovel handle
+  woodParts.push({
+    geometry: new THREE.BoxGeometry(0.11, 0.024, 0.028),
+    matrix: toWorld(new THREE.Matrix4().multiplyMatrices(shovelLocal, makeTransform(0, 0.49, 0))),
+  });
+  // Steel shovel blade at bottom
+  ironParts.push({
+    geometry: new THREE.BoxGeometry(0.21, 0.28, 0.018),
+    matrix: toWorld(new THREE.Matrix4().multiplyMatrices(shovelLocal, makeTransform(0, -0.36, 0.02, 0.12, 0, 0))),
+  });
+
+  // Small banded wooden barrel in tent mouth (camp.small-barrel-or-box-in-the-tent-mouth, 0.4 m tall)
+  const barrelLocal = makeTransform(0.32, -halfH + 0.2, halfD - 0.35);
+  woodParts.push({
+    geometry: new THREE.CylinderGeometry(0.15, 0.16, 0.4, poleSegs),
+    matrix: toWorld(barrelLocal),
+  });
+  for (const hoopY of [-0.12, 0.12]) {
+    ironParts.push({
+      geometry: new THREE.TorusGeometry(0.158, 0.008, 5, poleSegs),
+      matrix: toWorld(
+        new THREE.Matrix4().multiplyMatrices(barrelLocal, makeTransform(0, hoopY, 0, Math.PI / 2, 0, 0)),
+      ),
+    });
+  }
+
+  return {
+    canvas: mergeGeometryParts(canvasParts),
+    interior: mergeGeometryParts(interiorParts),
+    wood: mergeGeometryParts(woodParts),
+    ropes: mergeGeometryParts(ropeParts),
+    iron: mergeGeometryParts(ironParts),
+  };
+}
+
+/** Appends a detailed wooden closed crate (w × h × d) with perimeter rails & diagonal batten. */
+function appendClosedCrate(
+  woodParts: GeometryPart[],
+  ropeParts: GeometryPart[],
+  worldMatrix: THREE.Matrix4,
+  w: number,
+  h: number,
+  d: number,
+): void {
+  const toWorld = (local: THREE.Matrix4) => new THREE.Matrix4().multiplyMatrices(worldMatrix, local);
+
+  // Recessed inner crate body
+  woodParts.push({
+    geometry: new THREE.BoxGeometry(w - 0.05, h - 0.05, d - 0.05),
+    matrix: worldMatrix.clone(),
+  });
+
+  // Horizontal & vertical corner battens framing all sides
+  const rail = 0.045;
+  for (const ySign of [-1, 1]) {
+    const ry = ySign * (h * 0.5 - rail * 0.5);
+    woodParts.push({
+      geometry: new THREE.BoxGeometry(w, rail, rail),
+      matrix: toWorld(makeTransform(0, ry, d * 0.5 - rail * 0.5)),
+    });
+    woodParts.push({
+      geometry: new THREE.BoxGeometry(w, rail, rail),
+      matrix: toWorld(makeTransform(0, ry, -d * 0.5 + rail * 0.5)),
+    });
+    woodParts.push({
+      geometry: new THREE.BoxGeometry(rail, rail, d),
+      matrix: toWorld(makeTransform(w * 0.5 - rail * 0.5, ry, 0)),
+    });
+    woodParts.push({
+      geometry: new THREE.BoxGeometry(rail, rail, d),
+      matrix: toWorld(makeTransform(-w * 0.5 + rail * 0.5, ry, 0)),
+    });
+  }
+
+  for (const xSign of [-1, 1]) {
+    for (const zSign of [-1, 1]) {
+      woodParts.push({
+        geometry: new THREE.BoxGeometry(rail, h, rail),
+        matrix: toWorld(makeTransform(xSign * (w * 0.5 - rail * 0.5), 0, zSign * (d * 0.5 - rail * 0.5))),
+      });
+    }
+    // Rope carry handles on left & right ends
+    ropeParts.push({
+      geometry: new THREE.TorusGeometry(0.055, 0.01, 5, 8, Math.PI),
+      matrix: toWorld(makeTransform(xSign * (w * 0.5 + 0.005), 0.02, 0, Math.PI, Math.PI / 2, 0)),
+    });
+  }
+}
+
+/**
+ * Builds the open straw-lined crate (with resting torch, pry bar, and rayed bronze sun disc),
+ * all 5 closed expedition crates, and the 2 galvanized metal cans.
+ */
+export function buildCratesAndCansGeometry(
+  tier: CampTier,
+  rng: SeededRandom,
+): {
+  crateWood: THREE.BufferGeometry;
+  straw: THREE.BufferGeometry;
+  ropes: THREE.BufferGeometry;
+  metalCans: THREE.BufferGeometry;
+  ironTools: THREE.BufferGeometry;
+  bronzeDisc: THREE.BufferGeometry;
+  goldBoss: THREE.BufferGeometry;
+} {
+  const cfg = CAMP_TIER_CONFIG[tier];
+  const segs = cfg.radialSegments;
+  const stream = rng.stream('camp-crates');
+
+  const woodParts: GeometryPart[] = [];
+  const strawParts: GeometryPart[] = [];
+  const ropeParts: GeometryPart[] = [];
+  const canParts: GeometryPart[] = [];
+  const ironParts: GeometryPart[] = [];
+  const bronzeParts: GeometryPart[] = [];
+  const goldParts: GeometryPart[] = [];
+
+  // 1. Open straw-lined wooden crate (1.1 × 0.3 × 0.6)
+  {
+    const [cx, cy, cz] = CAMP_OPEN_CRATE.centre;
+    const [w, h, d] = CAMP_OPEN_CRATE.size;
+    const m = makeTransform(cx, cy, cz, 0, CAMP_OPEN_CRATE.turnYDeg * DEG2RAD, 0);
+    const toWorld = (local: THREE.Matrix4) => new THREE.Matrix4().multiplyMatrices(m, local);
+
+    const wallT = 0.032;
+    // Bottom floor planks
+    woodParts.push({
+      geometry: new THREE.BoxGeometry(w - 0.02, 0.03, d - 0.02),
+      matrix: toWorld(makeTransform(0, -h * 0.5 + 0.015, 0)),
+    });
+
+    // 3 horizontal slats along front & back walls, and left & right walls
+    const slatH = (h - 0.04) / 3;
+    for (let s = 0; s < 3; s++) {
+      const sy = -h * 0.5 + 0.035 + slatH * (s + 0.5);
+      for (const zSign of [-1, 1]) {
+        woodParts.push({
+          geometry: new THREE.BoxGeometry(w, slatH * 0.84, wallT),
+          matrix: toWorld(makeTransform(0, sy, zSign * (d * 0.5 - wallT * 0.5))),
+        });
+      }
+      for (const xSign of [-1, 1]) {
+        woodParts.push({
+          geometry: new THREE.BoxGeometry(wallT, slatH * 0.84, d - wallT * 2),
+          matrix: toWorld(makeTransform(xSign * (w * 0.5 - wallT * 0.5), sy, 0)),
+        });
+      }
+    }
+
+    // 4 inner corner cleats
+    for (const xSign of [-1, 1]) {
+      for (const zSign of [-1, 1]) {
+        woodParts.push({
+          geometry: new THREE.BoxGeometry(0.045, h, 0.045),
+          matrix: toWorld(
+            makeTransform(xSign * (w * 0.5 - 0.045), 0, zSign * (d * 0.5 - 0.045)),
+          ),
+        });
+      }
+    }
+
+    // Golden straw bed filling interior + scattered straw tufts
+    strawParts.push({
+      geometry: new THREE.BoxGeometry(w - 0.09, h * 0.56, d - 0.09),
+      matrix: toWorld(makeTransform(0, -0.02, 0)),
+    });
+    for (let i = 0; i < 18; i++) {
+      const sx = stream.range(-w * 0.4, w * 0.4);
+      const sz = stream.range(-d * 0.36, d * 0.36);
+      const ry = stream.range(0, Math.PI);
+      const tilt = stream.range(-0.18, 0.18);
+      strawParts.push({
+        geometry: new THREE.BoxGeometry(0.18, 0.012, 0.016),
+        matrix: toWorld(makeTransform(sx, 0.07 + stream.range(0, 0.03), sz, tilt, ry, 0)),
+      });
+    }
+
+    // Resting Tool A: Unlit 1930s expedition torch (0.6 m long)
+    const torchBase = toWorld(makeTransform(-0.16, 0.11, 0.05, 0.06, 0.25, Math.PI / 2 - 0.08));
+    woodParts.push({
+      geometry: new THREE.CylinderGeometry(0.02, 0.024, 0.44, segs),
+      matrix: torchBase,
+    });
+    goldParts.push({
+      geometry: new THREE.CylinderGeometry(0.036, 0.026, 0.06, segs),
+      matrix: new THREE.Matrix4().multiplyMatrices(torchBase, makeTransform(0, 0.22, 0)),
+    });
+    ironParts.push({
+      geometry: new THREE.CylinderGeometry(0.052, 0.042, 0.15, segs),
+      matrix: new THREE.Matrix4().multiplyMatrices(torchBase, makeTransform(0, 0.31, 0)),
+    });
+
+    // Resting Tool B: Gooseneck hex pry bar (0.6 m long)
+    const pryBase = toWorld(makeTransform(-0.22, 0.1, -0.14, 0.04, -0.18, Math.PI / 2));
+    ironParts.push({
+      geometry: new THREE.CylinderGeometry(0.014, 0.014, 0.54, 6),
+      matrix: pryBase,
+    });
+    // Hooked gooseneck claw at end
+    ironParts.push({
+      geometry: new THREE.TorusGeometry(0.048, 0.013, 5, 10, Math.PI * 1.1),
+      matrix: new THREE.Matrix4().multiplyMatrices(pryBase, makeTransform(0.035, 0.27, 0, 0, 0, Math.PI / 2)),
+    });
+
+    // Resting Tool C: Bronze sun disc (camp.the-rayed-sun-shape-on-smaller-things, 0.36 m across)
+    const discBase = toWorld(makeTransform(0.24, 0.125, 0.0, 0.18, 0.2, -0.12));
+    bronzeParts.push({
+      geometry: new THREE.CylinderGeometry(0.18, 0.185, 0.032, Math.max(16, segs)),
+      matrix: discBase,
+    });
+    // Central domed gold boss
+    goldParts.push({
+      geometry: new THREE.SphereGeometry(0.055, Math.max(10, segs), 8, 0, Math.PI * 2, 0, Math.PI * 0.5),
+      matrix: new THREE.Matrix4().multiplyMatrices(discBase, makeTransform(0, 0.014, 0)),
+    });
+    // 12 raised sun rays radiating from boss to rim
+    for (let r = 0; r < 12; r++) {
+      const a = (r / 12) * Math.PI * 2;
+      goldParts.push({
+        geometry: new THREE.BoxGeometry(0.014, 0.012, 0.115),
+        matrix: new THREE.Matrix4().multiplyMatrices(
+          discBase,
+          makeTransform(Math.sin(a) * 0.11, 0.018, Math.cos(a) * 0.11, 0, a, 0),
+        ),
+      });
+    }
+  }
+
+  // 2. Closed camp crates (5 total across 3 layout groups)
+  for (const groupSpec of CAMP_CLOSED_CRATES) {
+    const [cx, cy, cz] = groupSpec.centre;
+    const rotY = groupSpec.turnYDeg * DEG2RAD;
+    const baseMat = makeTransform(cx, cy, cz, 0, rotY, 0);
+
+    if (groupSpec.stackCount === 3) {
+      // 2 base crates (0.8 × 0.45 × 0.5) side by side + 1 crate centered on top
+      const leftBottom = new THREE.Matrix4().multiplyMatrices(
+        baseMat,
+        makeTransform(-0.4, -0.225, 0),
+      );
+      const rightBottom = new THREE.Matrix4().multiplyMatrices(
+        baseMat,
+        makeTransform(0.4, -0.225, 0.02, 0, 0.04, 0),
+      );
+      const topCrate = new THREE.Matrix4().multiplyMatrices(
+        baseMat,
+        makeTransform(-0.08, 0.225, -0.01, 0, -0.06, 0),
+      );
+      appendClosedCrate(woodParts, ropeParts, leftBottom, 0.78, 0.45, 0.5);
+      appendClosedCrate(woodParts, ropeParts, rightBottom, 0.78, 0.45, 0.5);
+      appendClosedCrate(woodParts, ropeParts, topCrate, 0.78, 0.45, 0.5);
+    } else {
+      appendClosedCrate(
+        woodParts,
+        ropeParts,
+        baseMat,
+        groupSpec.size[0],
+        groupSpec.size[1],
+        groupSpec.size[2],
+      );
+    }
+  }
+
+  // 3. Two dull grey metal cans (camp.metal-cans)
+  {
+    const [cx, cy, cz] = CAMP_METAL_CANS.centre;
+    const baseMat = makeTransform(cx, cy, cz, 0, CAMP_METAL_CANS.turnYDeg * DEG2RAD, 0);
+    const offsets = [
+      [-0.15, 0, 0.02, 0.15],
+      [0.15, 0, -0.02, -0.25],
+    ];
+    for (const [ox, oy, oz, yaw] of offsets) {
+      const cm = new THREE.Matrix4().multiplyMatrices(baseMat, makeTransform(ox, oy, oz, 0, yaw, 0));
+      // Can body (0.35 m total height: base cylinder 0.27 + shoulder/cap)
+      canParts.push({
+        geometry: new THREE.CylinderGeometry(0.105, 0.11, 0.26, segs),
+        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0, -0.045, 0)),
+      });
+      // Tapered shoulder
+      canParts.push({
+        geometry: new THREE.CylinderGeometry(0.065, 0.105, 0.055, segs),
+        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0, 0.112, 0)),
+      });
+      // Filler cap + angled spout
+      canParts.push({
+        geometry: new THREE.CylinderGeometry(0.026, 0.026, 0.035, 8),
+        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0, 0.155, 0)),
+      });
+      canParts.push({
+        geometry: new THREE.CylinderGeometry(0.012, 0.018, 0.075, 8),
+        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0.06, 0.135, 0, 0, 0, -0.55)),
+      });
+      // Top carry handle
+      canParts.push({
+        geometry: new THREE.TorusGeometry(0.048, 0.008, 5, 8, Math.PI),
+        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(-0.02, 0.135, 0)),
+      });
+    }
+  }
+
+  return {
+    crateWood: mergeGeometryParts(woodParts),
+    straw: mergeGeometryParts(strawParts),
+    ropes: mergeGeometryParts(ropeParts),
+    metalCans: mergeGeometryParts(canParts),
+    ironTools: mergeGeometryParts(ironParts),
+    bronzeDisc: mergeGeometryParts(bronzeParts),
+    goldBoss: mergeGeometryParts(goldParts),
+  };
+}
+
+/**
+ * Builds the folding wooden trestle map table, flat parchment map, 2 rolled maps,
+ * 2 smooth map-holding stones, open leather field journal, and lit brass-and-glass oil lamp.
+ */
+export function buildMapTableAndPropsGeometry(
+  tier: CampTier,
+): {
+  tableWood: THREE.BufferGeometry;
+  parchment: THREE.BufferGeometry;
+  journalLeather: THREE.BufferGeometry;
+  journalPages: THREE.BufferGeometry;
+  stones: THREE.BufferGeometry;
+  brassLamp: THREE.BufferGeometry;
+  lampGlass: THREE.BufferGeometry;
+  flameCore: THREE.BufferGeometry;
+  flameOuter: THREE.BufferGeometry;
+} {
+  const cfg = CAMP_TIER_CONFIG[tier];
+  const segs = cfg.radialSegments;
+
+  const [tx, ty, tz] = CAMP_MAP_TABLE.centre;
+  const [tw, th, td] = CAMP_MAP_TABLE.size; // 1.5, 0.75, 0.7
+  const tableMat = makeTransform(tx, ty, tz, 0, CAMP_MAP_TABLE.turnYDeg * DEG2RAD, 0);
+  const toTableWorld = (local: THREE.Matrix4) => new THREE.Matrix4().multiplyMatrices(tableMat, local);
+
+  const woodParts: GeometryPart[] = [];
+  const parchmentParts: GeometryPart[] = [];
+  const leatherParts: GeometryPart[] = [];
+  const pageParts: GeometryPart[] = [];
+  const stoneParts: GeometryPart[] = [];
+  const brassParts: GeometryPart[] = [];
+  const glassParts: GeometryPart[] = [];
+
+  // Tabletop: 5 weathered planks across depth (top surface at local y = +th/2 = +0.375)
+  const plankCount = 5;
+  const plankD = (td - 0.04) / plankCount;
+  const topY = th * 0.5 - 0.018;
+  for (let p = 0; p < plankCount; p++) {
+    const pz = -td * 0.5 + 0.02 + plankD * (p + 0.5);
+    woodParts.push({
+      geometry: new THREE.BoxGeometry(tw, 0.036, plankD * 0.93),
+      matrix: toTableWorld(makeTransform(0, topY, pz)),
+    });
+  }
+
+  // Underside cross cleats
+  for (const xSign of [-1, 1]) {
+    woodParts.push({
+      geometry: new THREE.BoxGeometry(0.05, 0.04, td * 0.88),
+      matrix: toTableWorld(makeTransform(xSign * (tw * 0.34), topY - 0.038, 0)),
+    });
+  }
+
+  // Crossed folding X-legs at left & right ends + lower horizontal stretchers
+  const legLen = Math.hypot(th - 0.04, td * 0.78);
+  const legTilt = Math.atan2(td * 0.78, th - 0.04);
+  for (const xSign of [-1, 1]) {
+    const lx = xSign * (tw * 0.36);
+    woodParts.push({
+      geometry: new THREE.BoxGeometry(0.048, legLen, 0.048),
+      matrix: toTableWorld(makeTransform(lx, -0.018, 0, legTilt, 0, 0)),
+    });
+    woodParts.push({
+      geometry: new THREE.BoxGeometry(0.048, legLen, 0.048),
+      matrix: toTableWorld(makeTransform(lx, -0.018, 0, -legTilt, 0, 0)),
+    });
+  }
+  // Longitudinal bottom stretcher bars
+  for (const zSign of [-1, 1]) {
+    woodParts.push({
+      geometry: new THREE.BoxGeometry(tw * 0.76, 0.036, 0.036),
+      matrix: toTableWorld(makeTransform(0, -th * 0.34, zSign * (td * 0.32))),
+    });
+  }
+
+  // Flat parchment map (0.9 × 0.5 m) resting on tabletop (local y = +0.378)
+  const mapPlane = new THREE.PlaneGeometry(0.9, 0.5, 8, 4);
+  mapPlane.rotateX(-Math.PI / 2);
+  const mp = mapPlane.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < mp.count; i++) {
+    const mx = mp.getX(i);
+    const mz = mp.getZ(i);
+    // Gentle paper curl at corners
+    const curl = Math.pow(Math.abs(mx) / 0.45, 3) * 0.012 + Math.sin(mx * 8 + mz * 5) * 0.003;
+    mp.setY(i, curl);
+  }
+  mapPlane.computeVertexNormals();
+  parchmentParts.push({
+    geometry: mapPlane,
+    matrix: toTableWorld(makeTransform(-0.04, th * 0.5 + 0.004, 0.02, 0, 0.04, 0)),
+  });
+
+  // 2 Rolled parchment maps (camp.rolled-maps, 0.6 m long)
+  parchmentParts.push({
+    geometry: new THREE.CylinderGeometry(0.032, 0.034, 0.58, segs, 1, true),
+    matrix: toTableWorld(makeTransform(-0.56, th * 0.5 + 0.032, -0.02, Math.PI / 2, 0.14, 0)),
+  });
+  parchmentParts.push({
+    geometry: new THREE.CylinderGeometry(0.03, 0.033, 0.6, segs, 1, true),
+    matrix: toTableWorld(makeTransform(0.54, th * 0.5 + 0.031, 0.04, Math.PI / 2, -0.1, 0)),
+  });
+
+  // 2 Smooth grey stones holding the map down (camp.stones-holding-the-map-down)
+  stoneParts.push({
+    geometry: new THREE.DodecahedronGeometry(0.058, 1),
+    matrix: toTableWorld(makeTransform(-0.38, th * 0.5 + 0.028, -0.16, 0, 0.4, 0, 1.1, 0.55, 0.9)),
+  });
+  stoneParts.push({
+    geometry: new THREE.DodecahedronGeometry(0.052, 1),
+    matrix: toTableWorld(makeTransform(-0.14, th * 0.5 + 0.026, -0.2, 0, 1.2, 0, 1.0, 0.58, 1.15)),
+  });
+
+  // Open leather-bound field journal resting near front-left of tabletop
+  const journalMat = toTableWorld(makeTransform(-0.46, th * 0.5 + 0.014, 0.21, 0, 0.28, 0));
+  leatherParts.push({
+    geometry: new THREE.BoxGeometry(0.28, 0.012, 0.2),
+    matrix: journalMat,
+  });
+  pageParts.push({
+    geometry: new THREE.BoxGeometry(0.125, 0.016, 0.18),
+    matrix: new THREE.Matrix4().multiplyMatrices(journalMat, makeTransform(-0.066, 0.011, 0, 0, 0, 0.05)),
+  });
+  pageParts.push({
+    geometry: new THREE.BoxGeometry(0.125, 0.016, 0.18),
+    matrix: new THREE.Matrix4().multiplyMatrices(journalMat, makeTransform(0.066, 0.011, 0, 0, 0, -0.05)),
+  });
+
+  // Lit brass-and-glass oil lamp at exact world coordinates CAMP_OIL_LAMP
+  const [lx, ly, lz] = CAMP_OIL_LAMP.centre;
+  const lampBaseY = ly - CAMP_OIL_LAMP.size[1] * 0.5; // -0.45 (tabletop surface)
+  // Stepped brass base & bulbous fuel reservoir
+  brassParts.push({
+    geometry: new THREE.CylinderGeometry(0.048, 0.06, 0.022, segs),
+    matrix: makeTransform(lx, lampBaseY + 0.011, lz),
+  });
+  brassParts.push({
+    geometry: new THREE.SphereGeometry(0.056, segs, 8),
+    matrix: makeTransform(lx, lampBaseY + 0.056, lz, 0, 0, 0, 1, 0.68, 1),
+  });
+  // Burner collar & curved brass carry ring
+  brassParts.push({
+    geometry: new THREE.CylinderGeometry(0.032, 0.038, 0.032, segs),
+    matrix: makeTransform(lx, lampBaseY + 0.105, lz),
+  });
+  brassParts.push({
+    geometry: new THREE.TorusGeometry(0.022, 0.004, 5, 10),
+    matrix: makeTransform(lx + 0.062, lampBaseY + 0.062, lz),
+  });
+
+  // Clear flared glass chimney around the flame
+  glassParts.push({
+    geometry: new THREE.CylinderGeometry(0.024, 0.036, 0.145, segs, 1, true),
+    matrix: makeTransform(lx, lampBaseY + 0.19, lz),
+  });
+
+  // Separate inner & outer flame meshes centred at local origin (placed at CAMP_OIL_LAMP.firePoint in index.ts)
+  const flameCore = new THREE.ConeGeometry(0.012, 0.042, 8);
+  const flameOuter = new THREE.ConeGeometry(0.02, 0.064, 8);
+
+  return {
+    tableWood: mergeGeometryParts(woodParts),
+    parchment: mergeGeometryParts(parchmentParts),
+    journalLeather: mergeGeometryParts(leatherParts),
+    journalPages: mergeGeometryParts(pageParts),
+    stones: mergeGeometryParts(stoneParts),
+    brassLamp: mergeGeometryParts(brassParts),
+    lampGlass: mergeGeometryParts(glassParts),
+    flameCore,
+    flameOuter,
+  };
+}
+
+/**
+ * Builds low blowing desert sand haze ribbons and suspended warm sunlit dust motes.
+ * Animated smoothly right-to-left in update(t).
+ */
+export function buildDesertHazeGeometry(
+  tier: CampTier,
+  rng: SeededRandom,
+): {
+  hazeRibbons: THREE.BufferGeometry;
+  dustMotes: THREE.BufferGeometry;
+} {
+  const cfg = CAMP_TIER_CONFIG[tier];
+  const stream = rng.stream('camp-haze');
+
+  // Curved low translucent sand-drift ribbons skimming over the camp & dune approach
+  const ribbonParts: GeometryPart[] = [];
+  for (let i = 0; i < cfg.hazeRibbonCount; i++) {
+    const len = stream.range(5.5, 11.5);
+    const height = stream.range(0.6, 1.35);
+    const ribbon = new THREE.PlaneGeometry(len, height, 8, 2);
+    const rp = ribbon.attributes.position as THREE.BufferAttribute;
+    const curve = stream.range(0.3, 0.9);
+    for (let v = 0; v < rp.count; v++) {
+      const x = rp.getX(v);
+      rp.setZ(v, Math.sin((x / len) * Math.PI * 2) * curve);
+    }
+    ribbon.computeVertexNormals();
+
+    const rx = stream.range(10.0, 27.0);
+    const ry = CAMP_BOUNDS.floorLevel + height * 0.55 + stream.range(0.05, 0.45);
+    const rz = stream.range(36.0, 56.0);
+    const yaw = stream.range(-0.4, 0.6);
+
+    ribbonParts.push({
+      geometry: ribbon,
+      matrix: makeTransform(rx, ry, rz, 0, yaw, 0),
+    });
+  }
+
+  // Suspended sunlit dust motes hanging in the warm raking sunset light
+  const moteParts: GeometryPart[] = [];
+  for (let i = 0; i < cfg.dustMoteCount; i++) {
+    const mx = stream.range(13.5, 29.5);
+    const my = CAMP_BOUNDS.floorLevel + stream.range(0.2, 2.8);
+    const mz = stream.range(42.0, 58.5);
+    const r = stream.range(0.012, 0.028);
+    moteParts.push({
+      geometry: new THREE.OctahedronGeometry(r, 0),
+      matrix: makeTransform(mx, my, mz),
+    });
+  }
+
+  return {
+    hazeRibbons: mergeGeometryParts(ribbonParts),
+    dustMotes: mergeGeometryParts(moteParts),
+  };
+}
