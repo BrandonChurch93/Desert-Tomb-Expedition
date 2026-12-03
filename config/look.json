@@ -293,10 +293,10 @@
   },
   "galleryLighting": {
     "flameColorLinear": [1.0, 0.74, 0.54],
-    "gain": 0.75,
+    "gain": 0.9,
     "glow": 0.35,
     "goldGlowScale": 0.0,
-    "envKnee": 0.35,
+    "envKnee": 0.45,
     "mirror": 1.15,
     "goldMirror": 1.45,
     "goldFirePointHdr": 7.5,

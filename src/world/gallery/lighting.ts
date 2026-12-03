@@ -45,17 +45,17 @@ const rawGalleryLighting =
 /** Gallery lighting parameters loaded from config/look.json (look.file). */
 export const GALLERY_LIGHTING_CONFIG: GalleryLightingConfig = {
   flameColorLinear: rawGalleryLighting.flameColorLinear ?? [1.0, 0.74, 0.54],
-  gain: rawGalleryLighting.gain ?? 1.48,
-  glow: rawGalleryLighting.glow ?? 0.65,
+  gain: rawGalleryLighting.gain ?? 0.9,
+  glow: rawGalleryLighting.glow ?? 0.35,
   goldGlowScale: rawGalleryLighting.goldGlowScale ?? 0.0,
-  envKnee: rawGalleryLighting.envKnee ?? 0.12,
+  envKnee: rawGalleryLighting.envKnee ?? 0.45,
   mirror: rawGalleryLighting.mirror ?? 1.15,
   goldMirror: rawGalleryLighting.goldMirror ?? 1.45,
   goldFirePointHdr: rawGalleryLighting.goldFirePointHdr ?? 7.5,
   goldNormalScale: rawGalleryLighting.goldNormalScale ?? 0.35,
   pillarNormalScale: rawGalleryLighting.pillarNormalScale ?? 0.45,
-  cobwebOpacity: rawGalleryLighting.cobwebOpacity ?? 1.5,
-  cobwebLift: rawGalleryLighting.cobwebLift ?? 3.6,
+  cobwebOpacity: rawGalleryLighting.cobwebOpacity ?? 0.45,
+  cobwebLift: rawGalleryLighting.cobwebLift ?? 1.35,
   pillarSootOpacity: rawGalleryLighting.pillarSootOpacity ?? 0.08,
   torchLightCap: rawGalleryLighting.torchLightCap ?? 4.5,
   torchLiveStrength: rawGalleryLighting.torchLiveStrength ?? 3.2,
@@ -256,7 +256,8 @@ export function applyGalleryFireLight(
         $2
         if ( abs( pointLight.distance - uGalleryFixed.x ) < 0.001 || abs( pointLight.distance - uGalleryFixed.y ) < 0.001 ) {
           reflectedLight.directDiffuse = galleryPrevDiffuse;
-          reflectedLight.directSpecular = galleryPrevSpecular + ( reflectedLight.directSpecular - galleryPrevSpecular ) * uGalleryFixed.z;
+          float gallerySpecMetal = mix( 1.0, mix( 0.10, 1.0, metalnessFactor ), uGalleryLocalCapture );
+          reflectedLight.directSpecular = galleryPrevSpecular + ( reflectedLight.directSpecular - galleryPrevSpecular ) * uGalleryFixed.z * gallerySpecMetal;
         }`,
       );
 
@@ -312,7 +313,7 @@ export function applyGalleryFireLight(
         float galleryEnvWeight = mix( galleryLum / ( galleryLum + uGalleryEnv ), 1.0, uGalleryLocalCapture );
         float galleryGlowScale = mix( 1.0, uGalleryGoldGlowScale, uGalleryLocalCapture );
         // On local-capture kings, scale environment mirror by metalness so gold's warm mirror does not sit on dielectric stone inlays.
-        float galleryStoneEnv = mix( 1.0, mix( 0.06, 1.0, metalnessFactor ), uGalleryLocalCapture );
+        float galleryStoneEnv = mix( 1.0, mix( 0.04, 1.0, metalnessFactor ), uGalleryLocalCapture );
         radiance = radiance * galleryEnvWeight * galleryStoneEnv + galleryLight * uGalleryGlow * galleryGlowScale;`,
       );
   };
