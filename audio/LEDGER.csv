@@ -79,3 +79,9 @@ time_mt,cue_id,file_num,model,seconds,loop,planned_credits,charged_credits,runni
 "12/02/2026, 21:52:11",A07,1,eleven_v4,,false,27,22,1936,bracket_test_real (dots)
 "12/02/2026, 21:52:19",P09,1,eleven_v4,,false,27,23,1959,bracket_test_real (dots)
 "12/02/2026, 21:52:27",C07,1,eleven_v4,,false,27,24,1983,bracket_test_real (dots)
+"12/02/2026, 22:44:29",F04,stage1,eleven_text_to_sound_v3,0.5,false,6,6,1989,"cause-test stage 1: v3, short prompt, influence 0.7"
+"12/02/2026, 22:46:48",H05,stage1,eleven_text_to_sound_v3,0.6,false,7,7,1996,"cause-test stage 1: v3, short prompt, influence 0.7"
+"12/02/2026, 22:46:52",M01,stage1,eleven_text_to_sound_v3,1.2,false,13,13,2009,"cause-test stage 1: v3, short prompt, influence 0.7"
+"12/02/2026, 22:46:55",P10,stage1,eleven_text_to_sound_v3,1.2,false,13,13,2022,"cause-test stage 1: v3, short prompt, influence 0.7"
+"12/02/2026, 22:46:58",H18,stage1,eleven_text_to_sound_v3,2,false,22,22,2044,"cause-test stage 1: v3, short prompt, influence 0.7"
+"12/02/2026, 22:47:02",M32,stage1,eleven_text_to_sound_v3,2.5,false,28,28,2072,"cause-test stage 1: v3, short prompt, influence 0.7"

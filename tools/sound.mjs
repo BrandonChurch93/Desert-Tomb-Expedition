@@ -867,7 +867,7 @@ export async function executeCauseTest({ root = ROOT, credHandle = '', noPush = 
     const { charged, source } = resolveChargedCredits(headerCost, null, call.plannedCredits);
     const newTotal = ledgerBefore.spent + charged;
 
-    appendLedgerRow(ledgerPath, {
+    updateLastLedgerRow(ledgerPath, {
       time_mt: nowMountainTime(),
       cue_id: call.cueId,
       file_num: 'stage1',
