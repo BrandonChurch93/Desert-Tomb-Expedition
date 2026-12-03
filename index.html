@@ -9,7 +9,8 @@
       html, body { margin: 0; height: 100%; background: #000; color: #e8dcc4; font: 15px/1.4 Georgia, 'Times New Roman', serif; overflow: hidden; }
       #stage { position: fixed; inset: 0; }
       #stage canvas { display: block; }
-      #note { position: fixed; left: 12px; bottom: 10px; max-width: 70ch; white-space: pre-wrap; text-shadow: 0 1px 3px #000; pointer-events: none; }
+      #note { position: fixed; left: 12px; bottom: 10px; max-width: 70ch; white-space: pre-wrap; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); pointer-events: none; }
+      #note:not(:empty) { padding: 6px 10px; border-radius: 6px; background: rgba(12, 9, 6, 0.74); }
       #note.error { color: #ffb4a0; pointer-events: auto; top: 12px; bottom: auto; }
     </style>
   </head>
