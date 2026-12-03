@@ -80,5 +80,20 @@ if os.path.exists(src):
     out["gold2_planes_range"] = [round(float(np.percentile(planes, q)), 4) for q in (1, 50, 99)]
     out["gold2_dull_share_over_0.1"] = round(float((dull > 0.1).mean()), 4)
     save(np.stack([0.5 + rs(planes), rs(dull), np.full((512, 512), 0.5)], axis=2), "king3_gold_wear2_512.png", "RGB")
+# round 18 (the lead's mail of 14:43 MST, point 5): the gold's sheet of take 3 (satin grain, tarnish settled in the hollows).
+# R: 0.5 + the fine grain (luminance less its blur of 6 px of 2048) over six of its standard deviations; G: the hollows,
+# 0 at the middle of the luminance blurred over 5 px less its blur over 40 px, 1 at its darkest 3 in 100. For roughness and occlusion only.
+src = os.path.join(G, "king3_gold_wear_gen_t3.png")
+if os.path.exists(src):
+    im = Image.open(src).convert("RGB")
+    out["king3_gold_wear_gen_t3.png"] = {"bytes": os.path.getsize(src), "sha256": sha(src), "size": list(im.size)}
+    lum = (np.asarray(im, np.float64) / 255.0) @ LUM
+    grain = lum - gaussian_filter(lum, 6.0, mode="wrap")
+    low = gaussian_filter(lum, 5.0, mode="wrap") - gaussian_filter(lum, 40.0, mode="wrap")
+    med, p3 = float(np.median(low)), float(np.percentile(low, 3))
+    hollow = np.clip((med - low) / (med - p3), 0.0, 1.0)
+    out["gold3_grain_sd"] = round(float(grain.std()), 5)
+    out["gold3_hollow_share_over_0.5"] = round(float((hollow > 0.5).mean()), 4)
+    save(np.stack([np.clip(0.5 + rs(grain) / (6.0 * float(grain.std())), 0.0, 1.0), rs(hollow), np.full((512, 512), 0.5)], axis=2), "king3_gold_wear3_512.png", "RGB")
 json.dump(out, open(os.path.join(G, "gen_maps.json"), "w"), indent=1)
 print(json.dumps(out, indent=1))

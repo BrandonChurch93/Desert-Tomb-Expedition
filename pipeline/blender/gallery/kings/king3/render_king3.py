@@ -1,8 +1,9 @@
 """Stills of King 3 from one fixed camera: front, level, 2720x1530, the figure centred as it stands on its sheet.
 
-  blender -b <file.blend> --python render_king3.py -- clay|maps <out.png> [samples] [percent]
+  blender -b <file.blend> --python render_king3.py -- clay|maps|face <out.png> [samples] [percent]
 
 clay: one grey matte material on everything. maps: the figure's own materials, neutral light.
+face: the maps' materials and the same white lights, the camera close on the face, front and level.
 No mark, no label, no composite. The plinth under the feet is a plain staging block and is not exported.
 """
 import math
@@ -64,6 +65,11 @@ cam_d.sensor_fit = "VERTICAL"
 cam_d.sensor_height = 24.0
 frame_h = H / 0.856           # on the sheet the figure fills 1309 of 1530 px
 cam_d.lens = 24.0 * dist / frame_h
+if mode == "face":
+    # round 18 (the lead's mail of 14:43 MST, point 6): the face from the front, level, in this scene, white light, with the
+    # figure's own materials: the camera at the eyes' height, the frame 0.21 H high (crown's base to the collar)
+    cam.location = (0.0, -dist, 0.795 * H)
+    cam_d.lens = 24.0 * dist / (0.21 * H)
 sc.camera = cam
 sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 2720, 1530, percent
 
@@ -74,7 +80,7 @@ def area(name, loc, energy, size, col=(1, 1, 1)):
     o = bpy.data.objects.new(name, d)
     sc.collection.objects.link(o)
     o.location = loc
-    v = Vector((0, 0, 0.55 * H)) - Vector(loc)
+    v = Vector((0, 0, (0.795 if mode == "face" else 0.55) * H)) - Vector(loc)
     o.rotation_euler = v.to_track_quat("-Z", "Y").to_euler()
     return o
 

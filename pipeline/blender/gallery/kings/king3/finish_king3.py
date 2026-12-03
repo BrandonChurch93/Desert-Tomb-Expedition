@@ -427,6 +427,7 @@ def _load_png(name):
 
 USE_GEN_CORDS = False
 USE_GEN_GOLD2 = False
+USE_GEN_GOLD3 = False
 if USE_GEN:
     _ia, _ib = np.floor(a_), np.floor(b_)
     _ga = _ia + 0.5 + np.clip((a_ - _ia - 0.5) * GEN_FIELD_SCALE, -0.40, 0.40)
@@ -497,6 +498,20 @@ if USE_GEN:
         GEN_GOLD_TILE_M = _tile_m1
         del _tile1
         print("[king3] generated gold wear of take 2 in use: planes sd %.4f, dull mean %.3f" % (float(gen_gold2[..., 0].std()), float(gen_gold2[..., 1].mean())))
+    # Round 18 (the lead's mail of 14:43 MST, point 5: "satin, worn gold, dark in the hollows"): the gold's sheet of take 3,
+    # one tile to 0.60 m, laid three ways. R: its fine satin grain; G: its hollows, where the tarnish has settled. Both go
+    # into the roughness, the hollows into the occlusion as well; none into the albedo.
+    USE_GEN_GOLD3 = os.environ.get("KING3_GEN_GOLD3", "1") != "0" and os.path.exists(os.path.join(GEN_DIR, "king3_gold_wear3_512.png"))
+    if USE_GEN_GOLD3:
+        _tile_m3 = GEN_GOLD_TILE_M
+        _tile = _load_png("king3_gold_wear3_512.png")[:, :, :2].astype(np.float32)
+        GEN_GOLD_TILE_M = 0.60
+        gen_gold3 = _w[..., 0:1] * _samp(Y, Z)
+        gen_gold3 += _w[..., 1:2] * _samp(X, Z)
+        gen_gold3 += _w[..., 2:3] * _samp(X, Y)
+        gen_gold3[..., 0] -= 0.5
+        GEN_GOLD_TILE_M = _tile_m3
+        print("[king3] generated gold wear of take 3 in use: grain sd %.4f, hollows mean %.3f" % (float(gen_gold3[..., 0].std()), float(gen_gold3[..., 1].mean())))
     del _w, _tile
     print("[king3] generated maps in use: field, stone relief, gold relief")
 
@@ -512,7 +527,7 @@ if USE_GEN:
     # facets, 9 cm apart, breaks the round arms and shoulders into beaten planes. The face and the crown stay as they were.
     BODY_HAMMER = float(os.environ.get("KING3_BODY_HAMMER", "1.8"))
     BODY_FACET = float(os.environ.get("KING3_BODY_FACET", "0.0020"))
-    GEN_GOLD2_DEPTH = float(os.environ.get("KING3_GEN_GOLD2_DEPTH", "0.0095"))      # metres to 1.0 of the planes' relief (its range is about -0.08 to 0.08)
+    GEN_GOLD2_DEPTH = float(os.environ.get("KING3_GEN_GOLD2_DEPTH", "0.0090"))      # metres to 1.0 of the planes' relief (its range is about -0.08 to 0.08)
     if BODY_HAMMER != 1.0 or BODY_FACET > 0.0:
         body_m = 1.0 - sstep(0.725 * H, 0.745 * H, Z)
         bf_d, bf_v = worley(P, 0.09, seed=33)
@@ -630,8 +645,10 @@ alb = np.where(is_robe[..., None], robe_col, gold_col)
 metal = np.where(is_robe, gold_on_robe, 1.0) * GOLD_METAL
 _gen_r = (-0.25 * gen_gold[..., 0] - 0.30 * gen_gold[..., 1]) if USE_GEN else 0.05 * (ham_v - 0.5)      # duller facets and scratches roughen
 if USE_GEN_GOLD2:
-    _gen_r = _gen_r + float(os.environ.get("KING3_GEN_GOLD2_ROUGH", "0.22")) * gen_gold2[..., 1]      # take 2's rubbed patches are duller
-rough_gold = 0.305 + 0.06 * mott + 0.12 * crease + _gen_r + 0.10 * dent + 0.16 * scratch   # the marks roughen the gold a little
+    _gen_r = _gen_r + float(os.environ.get("KING3_GEN_GOLD2_ROUGH", "0.08")) * gen_gold2[..., 1]      # take 2's rubbed patches are duller
+if USE_GEN_GOLD3:      # round 18: take 3's satin grain, and its hollows duller; the broad dull patches of take 2 stand back (they read as pale blotches)
+    _gen_r = _gen_r - float(os.environ.get("KING3_GEN_GOLD3_GRAIN", "0.30")) * gen_gold3[..., 0] + float(os.environ.get("KING3_GEN_GOLD3_HOLLOW", "0.22")) * gen_gold3[..., 1]
+rough_gold = 0.305 + (0.03 if USE_GEN_GOLD3 else 0.06) * mott + (0.20 if USE_GEN_GOLD3 else 0.12) * crease + _gen_r + 0.10 * dent + 0.16 * scratch   # the marks roughen the gold a little
 rough = np.where(is_robe, gold_on_robe * (rough_gold + 0.20) + stone * (0.34 + 0.25 * vein) + stud * 0.22, rough_gold)   # the sheet's cords are dull beside the polished gold
 # gold set to King 1's measured values (the lead, Dec 3): the mean over the gold's clean texels is brought to
 # sRGB luminance 0.80 and roughness 0.34 (metal is GOLD_METAL by construction)
@@ -687,6 +704,8 @@ for _k, _w in _cls.items():
     robe_albedo[_k] = [int(round(float(v) * 255)) for v in lin_to_srgb(np.median(alb[_m], axis=0))]
 json.dump(robe_albedo, open(os.path.join(HERE, "robe_albedo.json"), "w"), indent=1)
 ao_out = np.clip(0.35 + 0.65 * AO, 0.0, 1.0)
+if USE_GEN_GOLD3:      # round 18: the gold is darker in the hollows: the form's own (a steeper curve) and take 3's small ones
+    ao_out = np.where(metal > 0.5, np.clip(0.22 + 0.78 * AO, 0.0, 1.0) * (1.0 - 0.35 * gen_gold3[..., 1]), ao_out)
 # round 14: the balls' open fronts keep at least EYE_AO_FLOOR of the light (their own occlusion under the lids made each eye
 # a dark hollow from the aisle; the sheet's eyes stand as light as the cheeks). This is a set value, not a baked one.
 EYE_AO_FLOOR = float(os.environ.get("KING3_EYE_AO_FLOOR", "0.80"))

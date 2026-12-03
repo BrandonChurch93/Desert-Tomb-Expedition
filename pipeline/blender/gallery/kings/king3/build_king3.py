@@ -148,6 +148,15 @@ ARM_TAPER = float(os.environ.get("KING3_ARM_TAPER", "0.16"))       # the forearm
 ARM_SMOOTH_IT = int(os.environ.get("KING3_ARM_SMOOTH", "30"))      # Taubin steps on the shoulders' and the arms' skin (the hands not)
 ARMHOLE_L, ARMHOLE_R = _envf("KING3_ARMHOLE_L", 0.0967), _envf("KING3_ARMHOLE_R", 0.1047)   # H from the centre line: the robe's edge at the armhole, the viewer's left and right
 ARM_DEPTH = _envf("KING3_ARM_DEPTH", 0.72)                         # round 17: the upper arm's and the shoulder's depth (front to back) about the arm's bone, as a share of what it was
+SHOULDER_TOP = os.environ.get("KING3_SHOULDER_TOP", "1") != "0"   # round 18: the outline's height across each shoulder fitted to the sheet's (measure_shoulder_top.py, shoulder_top.json)
+# round 18: the upper arm's inner edge, moved out from the robe, in H, by row (H above the soles): the viewer's left and right.
+# MEASURED on the sheet and on the round-17 still with maps, the same way on both (the gold run next to the outer edge): at
+# row 0.60 the sheet's arm begins 0.099 from the centre line on the viewer's right (ours 0.086) and 0.087 on the left (0.082);
+# at row 0.58 0.099 and 0.092 (ours 0.073 and 0.069).
+ARM_INNER = os.environ.get("KING3_ARM_INNER", "1") != "0"
+ARM_INNER_ROWS = (0.55, 0.565, 0.585, 0.60, 0.635)
+ARM_INNER_OUT = {-1.0: (0.0, 0.006, 0.012, 0.005, 0.0), 1.0: (0.0, 0.010, 0.020, 0.013, 0.0)}
+GRIP_PINKY_YAW = os.environ.get("KING3_GRIP_PINKY_YAW", "1") != "0"   # round 18: the little finger's root turns in the palm's plane toward the shaft
 ARM_EDGE_X0 = 0.105                                              # H from the centre line: inside of it the edge's fit moves nothing
 HERE_K3 = os.path.dirname(os.path.abspath(__file__))
 ARM_STATS = {}
@@ -491,12 +500,18 @@ def grip(body, side, shaft_dir, shaft_r=0.015):
         a0 = k_mid + (hand_dir * math.cos(th1) + n * math.sin(th1)) * (GRIP_FOOT * L1) + (n * math.cos(th1) - hand_dir * math.sin(th1)) * R
         seg_len = {f: [round((body.bone_pt(f"{f}_0{i}_{side}", "tail") - body.bone_pt(f"{f}_0{i}_{side}")).length, 4) for i in (1, 2, 3)] for f in FOUR}
 
+        ax_of = {}                                # round 18: a finger's own axis of closing (the others close about the knuckles' row)
+        yaw = {}                                  # round 18: a turn of a finger's root in the palm's plane (about the palm's normal), degrees
+
         def set_curl(bname, deg, sgn):
             pb = rig.pose.bones[bname]
             pb.rotation_quaternion = q_open[bname].copy()
             bpy.context.view_layer.update()
+            if yaw.get(bname):
+                _rotate_pose_bone_world(rig, bname, Quaternion(n, math.radians(yaw[bname])))
+                bpy.context.view_layer.update()
             if deg > 0.0:
-                _rotate_pose_bone_world(rig, bname, Quaternion(across, math.radians(sgn * deg)))
+                _rotate_pose_bone_world(rig, bname, Quaternion(ax_of.get(bname, across), math.radians(sgn * deg)))
                 bpy.context.view_layer.update()
 
         # the middle finger is closed joint by joint until each segment meets the shaft; the other three take its angles, so
@@ -572,6 +587,48 @@ def grip(body, side, shaft_dir, shaft_r=0.015):
                     for i in (1, 2, 3):
                         set_curl(f"{f}_0{i}_{side}", angles[f][i - 1], sgn)
                     offs[f] = [round(seg_off(f"{f}_0{i}_{side}", a0, 0.45 if i == 1 else 0.6), 4) for i in (1, 2, 3)]
+                if f == "pinky" and GRIP_PINKY_YAW and abs(seg_off(b3, a0, 0.98) - R) > 0.35 * R:
+                    # round 18: the shaft runs oblique to the knuckles' row, away from the little finger: its root turns in the
+                    # palm's plane toward the shaft (at most 32 degrees either way), then its three joints close again, each
+                    # to the angle at which its segment lies nearest to R from the shaft's line
+                    def _tip():
+                        # the tip's distance from R off the shaft's line, and how far the finger runs along the shaft (a finger
+                        # that lies along the shaft is not round it: over 0.012 m from root to tip along the line counts in full)
+                        d_ = seg_off(b3, a0, 0.98)
+                        al_ = abs(((rig.matrix_world @ rig.pose.bones[b3].tail) - (rig.matrix_world @ rig.pose.bones[b1].head)).dot(sd))
+                        return (d_ - R if d_ >= R else 3.0 * (R - d_)) + max(0.0, al_ - 0.012)
+                    best_ = (_tip(), 0.0, list(angles[f]), 0)
+                    sd_ax = (sd if sd.dot(across) >= 0.0 else -sd).normalized()
+                    for y_, own_ in [(y, o) for o in (0, 1, -1) for y in range(-32, 33, 8)]:
+                        if y_ == 0 and not own_:
+                            continue
+                        yaw[b1] = float(y_)
+                        for i in (1, 2, 3):          # own_: the finger closes about the shaft's own line (in either sense), so that it winds round it
+                            if own_:
+                                ax_of[f"{f}_0{i}_{side}"] = sd_ax * float(own_)
+                            else:
+                                ax_of.pop(f"{f}_0{i}_{side}", None)
+                        ang_ = []
+                        for i in (1, 2, 3):
+                            bn = f"{f}_0{i}_{side}"
+                            lo_t = 0.45 if i == 1 else 0.6
+                            scan = [(float(d_), seg_off(bn, a0, lo_t)) for d_ in np.arange(20.0, GRIP_MAX[i - 1] + 0.1, 6.0) if (set_curl(bn, float(d_), sgn) or True)]
+                            got = min(scan, key=lambda q: (q[1] - R if q[1] >= R else 3.0 * (R - q[1])))[0]
+                            set_curl(bn, got, sgn); ang_.append(round(got, 1))
+                        t_ = _tip() + 0.0001 * abs(y_)
+                        if t_ < best_[0]:
+                            best_ = (t_, float(y_), ang_, own_)
+                    yaw[b1] = best_[1]; angles[f] = best_[2]
+                    for i in (1, 2, 3):
+                        if best_[3]:
+                            ax_of[f"{f}_0{i}_{side}"] = sd_ax * float(best_[3])
+                        else:
+                            ax_of.pop(f"{f}_0{i}_{side}", None)
+                    GRIP_STATS[side + "_pinky_closes_about_shaft_line"] = best_[3]
+                    for i in (1, 2, 3):
+                        set_curl(f"{f}_0{i}_{side}", angles[f][i - 1], sgn)
+                    offs[f] = [round(seg_off(f"{f}_0{i}_{side}", a0, 0.45 if i == 1 else 0.6), 4) for i in (1, 2, 3)]
+                    GRIP_STATS[side + "_pinky_root_turn_deg"] = best_[1]
         wrap = {"half_finger_m": round(hf, 4), "shaft_radius_m": round(shaft_r, 4), "R_m": round(R, 4), "joint_angles_deg": angles,
                 "segments_from_shaft_line_m": offs, "segments_from_shaft_line_before_m": before, "segment_lengths_m": seg_len, "axis": a0}
     for i, deg in enumerate((38.0, 30.0, 48.0), start=1):
@@ -886,6 +943,60 @@ def build():
                 w_ = (abs(v.co.x) / H - ARM_EDGE_X0) / max(1e-6, c_ - ARM_EDGE_X0)
                 w_ = 0.0 if w_ <= 0.0 else (1.0 if w_ >= 1.0 else w_ * w_ * (3.0 - 2.0 * w_))
                 v.co.x += sg_ * w_ * d_ * H
+        if ARM_INNER:
+            # round 18: the upper arm's inner side is moved out from the robe (a full move at 0.095 H from the centre line and
+            # nearer, none at 0.135 H and farther; none nearer than 0.065 H, where the chest lies)
+            arm_only = [v for v in bm.verts if dom[v.index] in {f"{b_}_{s_}" for b_ in ("upperarm", "lowerarm") for s_ in ("l", "r")}]
+            moved_ = {-1.0: 0.0, 1.0: 0.0}
+            for v in arm_only:
+                sg_ = 1.0 if v.co.x > 0.0 else -1.0
+                zf, xf = v.co.z / H, abs(v.co.x) / H
+                d_ = float(np.interp(zf, ARM_INNER_ROWS, ARM_INNER_OUT[sg_], left=0.0, right=0.0))
+                if d_ <= 0.0:
+                    continue
+                w_ = min(1.0, max(0.0, (0.135 - xf) / 0.04)) * min(1.0, max(0.0, (xf - 0.065) / 0.015))
+                w_ = w_ * w_ * (3.0 - 2.0 * w_)
+                v.co.x += sg_ * w_ * d_ * H
+                moved_[sg_] = max(moved_[sg_], w_ * d_)
+            ARM_STATS["inner_edge_moved_out_H(viewer_left, viewer_right)"] = [round(moved_[-1.0], 4), round(moved_[1.0], 4)]
+        if SHOULDER_TOP and os.path.exists(os.path.join(HERE_K3, "shoulder_top.json")):
+            # round 18: the outline's height across each shoulder, column by column, brought to the sheet's. Each vertex of the
+            # shoulder's skin is moved up by its column's difference: in full at the column's top, by nothing 0.05 H below
+            # it; by nothing at the armhole (0.105 H from the centre line), where the robe's strap lies on the skin.
+            st_ = json.load(open(os.path.join(HERE_K3, "shoulder_top.json")))
+            ARM_STATS["shoulder_top_H"] = {"columns": st_["columns_from_centre_H"], "sheet": st_["sheet"]}
+            for it_ in range(4):
+                for sg_, nm_ in ((-1.0, "viewer_left"), (1.0, "viewer_right")):
+                    pr_ = [(c_, t_) for c_, t_ in zip(st_["columns_from_centre_H"], st_["sheet"][nm_]) if t_ is not None]
+                    cs_ = np.array([p_[0] for p_ in pr_]); ts_ = np.array([p_[1] for p_ in pr_])
+                    on_ = [v for v in sel if sg_ * v.co.x > 0.0 and v.co.z / H > 0.57]
+                    # the outline's height at a column: the highest crossing of the skin's edges with it (a band of vertices
+                    # reads too high where the outline falls steeply)
+                    ids_ = {v.index for v in on_}
+                    ed_ = np.array([[abs(e.verts[0].co.x), e.verts[0].co.z, abs(e.verts[1].co.x), e.verts[1].co.z] for e in bm.edges if e.verts[0].index in ids_ and e.verts[1].index in ids_]) / H
+                    cur_ = []
+                    for c_, t_ in zip(cs_, ts_):
+                        x0_, x1_ = np.minimum(ed_[:, 0], ed_[:, 2]), np.maximum(ed_[:, 0], ed_[:, 2])
+                        k_ = (x0_ <= c_) & (x1_ >= c_) & (x1_ - x0_ > 1e-7)
+                        if not k_.any():
+                            cur_.append(t_); continue
+                        u_ = (c_ - ed_[k_, 0]) / (ed_[k_, 2] - ed_[k_, 0])
+                        cur_.append(float((ed_[k_, 1] + u_ * (ed_[k_, 3] - ed_[k_, 1])).max()))
+                    cur_ = np.array(cur_)
+                    if it_ == 0:
+                        ARM_STATS["shoulder_top_H"]["before_" + nm_] = cur_.round(4).tolist()
+                    if it_ == 3:
+                        ARM_STATS["shoulder_top_H"]["after_" + nm_] = cur_.round(4).tolist()
+                        continue
+                    dd_ = np.clip(ts_ - cur_, -0.02, 0.035)
+                    for v in on_:
+                        xf, zf = abs(v.co.x) / H, v.co.z / H
+                        if xf <= 0.105:
+                            continue
+                        d_ = float(np.interp(xf, cs_, dd_)); c_ = float(np.interp(xf, cs_, cur_))
+                        wx = min(1.0, (xf - 0.105) / 0.015)
+                        wz = min(1.0, max(0.0, (zf - (c_ - 0.05)) / 0.05))
+                        v.co.z += wx * wx * (3.0 - 2.0 * wx) * wz * wz * (3.0 - 2.0 * wz) * d_ * H
         xs_ = np.array([abs(v.co.x) for v in sel]) / H; zs_ = np.array([v.co.z for v in sel]) / H
         ARM_STATS["outer_edge_H"]["after"] = [round(float(xs_[np.abs(zs_ - r_) < 0.008].max()), 4) if (np.abs(zs_ - r_) < 0.008).any() else None for r_ in rows_]
         ARM_STATS["outer_edge_H"]["sheet_viewer_left_right"] = [tgt_side[-1.0].round(4).tolist(), tgt_side[1.0].round(4).tolist()]
