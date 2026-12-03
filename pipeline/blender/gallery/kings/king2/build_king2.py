@@ -64,7 +64,7 @@ FIST_ROD = (0.053, 0.633)      # figure's right hand, the front arm, reaching to
 FIST_SICKLE = (-0.063, 0.647)  # figure's left hand, the back arm, reaching to the figure's right
 ROD_TOP, ROD_BOT, ROD_DIAM = (0.075, 0.719), (0.040, 0.541), 0.045
 SICKLE_HANDLE_TOP = (-0.101, 0.700)
-SICKLE_C, SICKLE_R = (-0.108, 0.785), 0.088   # the blade's outer arc: centre and radius
+SICKLE_C, SICKLE_R = (-0.103, 0.787), 0.082   # the blade's outer arc: centre and radius
 HORN_C, HORN_R0 = (0.122, 0.955), 0.040       # the horn's coil: centre (|x|, height), first radius of its centre line
 
 
@@ -381,11 +381,11 @@ def make_headdress(bm, H, body_bvh, lmk):
     head_c.y += 0.5 * (r_back - r_front)                 # the cap sits round the skull, its front just before the brow
     depth = 0.5 * (r_front + r_back) + 0.022
     # (height above the brow / cap height, half-width as a part of the way from base to top, extra in metres)
-    prof = [(-0.05, 0.0, -0.02), (0.0, 0.0, 0.004), (0.13, 0.13, 0.004), (0.15, 0.15, -0.004), (0.50, 0.55, 0.0), (0.84, 1.0, 0.0),
-            (0.90, 0.99, -0.010), (0.94, 0.90, -0.03), (0.97, 0.66, -0.06), (0.99, 0.36, -0.07), (1.0, 0.0, -0.08)]
+    prof = [(-0.05, 0.0, -0.02), (0.0, 0.0, 0.0), (0.45, 0.47, 0.0), (0.90, 1.0, 0.0),
+            (0.95, 1.0, 0.0), (0.985, 0.975, 0.0), (1.0, 0.90, 0.0)]            # no rim, no visor: a low drum, flat on top
     rings = []
     for hgt, fx, extra in prof:
-        rx = rx_s + (rx_t - rx_s) * fx + extra if hgt <= 0.9 else (rx_t * fx + extra * (1 - fx))
+        rx = rx_s + (rx_t - rx_s) * fx + extra if hgt <= 0.9 else rx_t * fx
         rx = max(rx, 0.03)
         ry = depth * (rx / rx_s) ** 0.6
         z = z0 + hgt * (z1 - z0)
@@ -446,11 +446,12 @@ def make_beard(bm, H, body_bvh, lmk):
             y_free = y_chin - 0.035 - 0.05 * (1 - abs(u) ** 2.2) + 0.10 * abs(u) ** 3 - 0.01 * math.sin(v * math.pi)
             hit = body_bvh.ray_cast(Vector((x, -3.0, z)), Vector((0, 1, 0)))
             y_face = hit[0].y - 0.008 if hit[0] is not None else 9.0
-            # the top rows lie on the face (the beard grows out of the jaw); lower rows hang as a block before the chest
-            if hit[0] is not None and v < 0.4:
-                k = v / 0.4
+            # the beard is a block before the jaw; its top edge is tucked back into the face, so no shelf shows
+            if v < 0.22:
+                k = v / 0.22
                 k = k * k * (3 - 2 * k)
-                y = min(y_face * (1 - k) + y_free * k, y_face)
+                y_tuck = (hit[0].y + 0.02) if hit[0] is not None else (y_free + 0.10)
+                y = y_tuck * (1 - k) + y_free * k
             else:
                 y = y_free
             y += (0.007 if iu % 2 else -0.007) * min(1.0, v * 4)      # the beard's strands, cut as grooves
@@ -616,7 +617,7 @@ def make_robe(bm, H):
     for r in range(n_rows + 1):
         zt = z_bot + pitch * (r + 1.42)
         zb = z_bot + pitch * r - 0.012
-        rows.append(((z_top - min(zt, z_top + 0.05)) / (z_top - z_bot), (z_top - zb) / (z_top - z_bot), 26, 0.5 * (r % 2)))
+        rows.append(((z_top - min(zt, z_top + 0.05)) / (z_top - z_bot), (z_top - zb) / (z_top - z_bot), 22, 0.5 * (r % 2)))
     made = lay_scales(bm, surf, rows, lambda r, c, n, p, nr: inlay_colour(r, c, n, p, nr, H=H))
     return {"robe_rows": n_rows + 1, "robe_scales": made, "pitch": pitch}
 

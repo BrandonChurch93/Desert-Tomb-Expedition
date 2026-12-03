@@ -1,7 +1,9 @@
 """Stills of King 2 from the sheet's own angle (front, level), framed as the figure stands on its sheet.
 
   blender --background --python pipeline/blender/gallery/kings/king2/render_king2.py -- clay|maps [out.png] [samples] [close]
-Reads out/work/k2/king2_build.blend (build_king2.py). Draws nothing on the picture.
+Reads out/work/k2/king2_build.blend (build_king2.py); in the mode "maps", out/work/k2/king2_baked.blend (bake_king2.py).
+The clay still keeps one fixed camera (the figure in the middle of the frame); the still with maps stands the figure
+at the sheet's own column. Draws nothing on the picture.
 """
 import math, os, sys
 import bpy
@@ -16,7 +18,7 @@ out = argv[1] if len(argv) > 1 else os.path.join(WORK, f"king2_{mode}_front.png"
 samples = int(argv[2]) if len(argv) > 2 else 48
 close = len(argv) > 3 and argv[3] == "close"
 
-bpy.ops.wm.open_mainfile(filepath=os.path.join(WORK, "king2_build.blend"))
+bpy.ops.wm.open_mainfile(filepath=os.path.join(WORK, "king2_baked.blend" if mode == "maps" else "king2_build.blend"))
 sc = bpy.context.scene
 ob = bpy.data.objects["king_right2"]
 H = ob["k2_H"]
@@ -39,6 +41,9 @@ cam.location = base + fwd * dist; cam.location.z = cz
 look = Vector((base.x, base.y, cz)) - cam.location
 cam.rotation_euler = look.to_track_quat("-Z", "Y").to_euler()
 sc.camera = cam
+if mode == "maps" and not close:
+    # framed as the figure stands on its sheet: its middle at column 1065 of 2720 (measure_sheet.py)
+    cam_d.shift_x = (1360.0 - 1065.0) / 2720.0
 
 def mat(name, col, metal, rough):
     m = bpy.data.materials.new(name); m.use_nodes = True

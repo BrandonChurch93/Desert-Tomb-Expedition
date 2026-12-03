@@ -20,6 +20,7 @@ import { createGalleryTextureAtlas } from './textures';
 import { buildGalleryTorches } from './torches';
 import { hideBay1CodeStaging } from './bay1/hideStaging';
 import { loadGalleryBay1, type LoadedGalleryBay1 } from './bay1/loader';
+import { hideKing2CodeStaging, loadKing2, type LoadedKing2 } from './kings/king2'; // King 2 (agent/king2-mpfb)
 
 const DEG2RAD = Math.PI / 180;
 
@@ -179,6 +180,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   ];
 
   let builtBay1: LoadedGalleryBay1 | null = null;
+  let builtKing2: LoadedKing2 | null = null; // King 2
   let disposed = false;
   let lastBay1Lit = (options.initialTorchesLit ?? LOOK_SAMPLE_TORCHES_LIT)[0] ?? true;
 
@@ -200,6 +202,18 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
             console.warn('[gallery.bay1] load failed:', err);
             return null;
           })
+          .then(async (loaded) => { // King 2: its figure loads before the first bay reports ready
+            try { // King 2
+              const king2 = await loadKing2(); // King 2
+              if (disposed) { king2.dispose(); return loaded; } // King 2
+              builtKing2 = king2; // King 2
+              hideKing2CodeStaging(meshes); // King 2: the staging figure at "Plinth, right 2" is hidden, not deleted
+              group.add(king2.group); // King 2
+            } catch (err) { // King 2
+              console.warn('[gallery.king2] load failed:', err); // King 2
+            } // King 2
+            return loaded; // King 2
+          }) // King 2
       : Promise.resolve(null);
 
   const setLitTorches = (litFlags: readonly boolean[], timeS = 0): void => {
@@ -222,6 +236,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     dispose: () => {
       disposed = true;
       builtBay1?.dispose();
+      builtKing2?.dispose(); // King 2
       for (const d of disposables) d.dispose();
       materials.dispose();
       atlas.dispose();

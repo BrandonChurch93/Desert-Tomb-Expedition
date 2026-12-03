@@ -1,0 +1,323 @@
+"""King 2: surfaces, maps baked on the figure's own mesh, the model and its manifest.
+
+  blender --background --python pipeline/blender/gallery/kings/king2/bake_king2.py [-- 2048]
+
+Reads  out/work/k2/king2_build.blend (build_king2.py).
+Writes public/assets/gallery/kings/king2/king2.glb, king2_albedo.png, king2_normal.png, king2_orm.png, manifest.json
+and    out/work/k2/king2_baked.blend (for the stills; never committed).
+
+No outside picture is used: every surface is a procedural shader written here (gold with hammer marks, stone inlay
+inside raised gold rims, pale dust on upper faces). The bakes are emission, ambient occlusion and tangent normal
+passes of the mesh itself: no second mesh, no cage. ORM: R = ambient occlusion, G = roughness, B = metallic.
+"""
+import hashlib, json, math, os, sys
+
+import bpy
+import numpy as np
+from mathutils import Matrix
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.abspath(os.path.join(HERE, "..", "..")))
+from common import REPO_ROOT, export_glb, smart_uv_unwrap  # noqa: E402
+
+WORK = os.path.join(REPO_ROOT, "out", "work", "k2")
+PUB = os.path.join(REPO_ROOT, "public", "assets", "gallery", "kings", "king2")
+argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+SIZE = int(argv[0]) if argv else 2048
+
+
+def srgb(r, g, b):
+    f = lambda c: ((c / 255.0 + 0.055) / 1.055) ** 2.4 if c / 255.0 > 0.04045 else c / 255.0 / 12.92
+    return (f(r), f(g), f(b), 1.0)
+
+
+# Colours named from the sheet T-D (display values sampled by measure_sheet.py in the lit middle of each surface),
+# set a little lighter than the sampled pixel because the sheet's pixel is the surface under its light.
+GOLD_A, GOLD_B = srgb(255, 205, 110), srgb(232, 170, 84)
+STONE = {"k2_inlay_red": srgb(150, 44, 38), "k2_inlay_green": srgb(40, 118, 84), "k2_inlay_blue": srgb(52, 60, 132)}
+BEARD, MOUSTACHE, STEEL = srgb(70, 78, 142), srgb(128, 134, 160), srgb(176, 178, 184)
+DUST, GRIME = srgb(178, 160, 132), srgb(46, 32, 20)
+
+
+class G:
+    """A small helper over one node tree."""
+
+    def __init__(self, nt):
+        self.nt, self.N, self.L = nt, nt.nodes, nt.links
+
+    def node(self, kind, **props):
+        n = self.N.new(kind)
+        for k, v in props.items():
+            setattr(n, k, v)
+        return n
+
+    def set(self, sock, v):
+        if isinstance(v, (int, float)):
+            sock.default_value = v
+        elif isinstance(v, tuple):
+            sock.default_value = v
+        else:
+            self.L.new(v, sock)
+
+    def math(self, op, a, b=None, clamp=False):
+        n = self.node("ShaderNodeMath", operation=op, use_clamp=clamp)
+        self.set(n.inputs[0], a)
+        if b is not None:
+            self.set(n.inputs[1], b)
+        return n.outputs[0]
+
+    def mix(self, fac, a, b):
+        n = self.node("ShaderNodeMix", data_type="RGBA")
+        self.set(n.inputs["Factor"], fac); self.set(n.inputs[6], a); self.set(n.inputs[7], b)
+        return n.outputs[2]
+
+    def lerp(self, fac, a, b):
+        n = self.node("ShaderNodeMix", data_type="FLOAT")
+        self.set(n.inputs["Factor"], fac); self.set(n.inputs[2], a); self.set(n.inputs[3], b)
+        return n.outputs[0]
+
+    def ramp(self, v, lo, hi):
+        n = self.node("ShaderNodeMapRange", interpolation_type="SMOOTHSTEP")
+        self.set(n.inputs["Value"], v); n.inputs["From Min"].default_value = lo; n.inputs["From Max"].default_value = hi
+        return n.outputs["Result"]
+
+    def noise(self, vec, scale, detail=3.0, rough=0.55):
+        n = self.node("ShaderNodeTexNoise")
+        self.L.new(vec, n.inputs["Vector"]); n.inputs["Scale"].default_value = scale
+        n.inputs["Detail"].default_value = detail; n.inputs["Roughness"].default_value = rough
+        return n.outputs["Fac"]
+
+    def bump(self, height, strength, dist, normal=None):
+        n = self.node("ShaderNodeBump")
+        n.inputs["Strength"].default_value = strength; n.inputs["Distance"].default_value = dist
+        self.L.new(height, n.inputs["Height"])
+        if normal is not None:
+            self.L.new(normal, n.inputs["Normal"])
+        return n.outputs["Normal"]
+
+
+def build_material(mat):
+    """Returns the sockets (colour, roughness, metallic, gold mask, dust mask) and wires the surface."""
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    g = G(nt)
+    tc = g.node("ShaderNodeTexCoord")
+    P = tc.outputs["Object"]            # the king's own space, metres
+    geo = g.node("ShaderNodeNewGeometry")
+    name = mat.name
+
+    # Gold: polished, with hammer marks (small shallow dimples) and a slow change of tone.
+    tone = g.noise(P, 5.0)
+    gold_col = g.mix(tone, GOLD_A, GOLD_B)
+    vor = g.node("ShaderNodeTexVoronoi", feature="F1")
+    nt.links.new(P, vor.inputs["Vector"]); vor.inputs["Scale"].default_value = 46.0
+    dimple = g.ramp(vor.outputs["Distance"], 0.0, 0.55)
+    gold_rough = g.lerp(g.noise(P, 21.0), 0.20, 0.36)
+    gold_h = g.math("ADD", g.math("MULTIPLY", dimple, 0.75), g.math("MULTIPLY", g.noise(P, 9.0), 0.25))
+
+    gold_mask = 1.0
+    if name == "k2_gold":
+        col, rough, metal = gold_col, gold_rough, 1.0
+        nrm = g.bump(gold_h, 0.55, 0.004)
+    elif name in STONE:
+        att = g.node("ShaderNodeAttribute", attribute_name="k2_edge")
+        rim = g.ramp(att.outputs["Fac"], 0.70, 0.78)
+        vein = g.noise(P, 34.0, 4.0, 0.7)
+        base = STONE[name]
+        dark = tuple(c * 0.55 for c in base[:3]) + (1.0,)
+        lite = tuple(min(1.0, c * 1.35) for c in base[:3]) + (1.0,)
+        stone = g.mix(vein, dark, lite)
+        col = g.mix(rim, stone, gold_col)
+        rough = g.lerp(rim, g.lerp(vein, 0.34, 0.52), gold_rough)
+        metal = rim
+        gold_mask = rim
+        h = g.math("ADD", g.math("MULTIPLY", rim, 1.0), g.math("MULTIPLY", vein, 0.08))
+        nrm = g.bump(h, 0.9, 0.006)
+    elif name in ("k2_beard_blue", "k2_moustache"):
+        wave = g.node("ShaderNodeTexWave", wave_type="BANDS", bands_direction="X")
+        nt.links.new(P, wave.inputs["Vector"]); wave.inputs["Scale"].default_value = 14.0
+        wave.inputs["Distortion"].default_value = 1.6; wave.inputs["Detail"].default_value = 2.0; wave.inputs["Detail Scale"].default_value = 1.2
+        base = BEARD if name == "k2_beard_blue" else MOUSTACHE
+        dark = tuple(c * 0.55 for c in base[:3]) + (1.0,)
+        col = g.mix(wave.outputs["Fac"], dark, base)
+        rough, metal, gold_mask = 0.62, 0.0, 0.0
+        nrm = g.bump(wave.outputs["Fac"], 0.8, 0.008)
+    else:  # steel of the sickle
+        scr = g.noise(P, 60.0, 2.0)
+        col = g.mix(scr, tuple(c * 0.7 for c in STEEL[:3]) + (1.0,), STEEL)
+        rough, metal, gold_mask = g.lerp(scr, 0.24, 0.42), 1.0, 0.0
+        nrm = g.bump(scr, 0.25, 0.002)
+
+    # Grime in the creases, then pale dust settled on faces that look up.
+    ao = g.node("ShaderNodeAmbientOcclusion", samples=6, only_local=True)
+    ao.inputs["Distance"].default_value = 0.10
+    crease = g.ramp(g.math("SUBTRACT", 1.0, ao.outputs["AO"]), 0.25, 0.85)
+    col = g.mix(g.math("MULTIPLY", crease, 0.55), col, GRIME)
+    rough = g.lerp(g.math("MULTIPLY", crease, 0.5), rough, 0.85)
+    sep = g.node("ShaderNodeSeparateXYZ")
+    nt.links.new(geo.outputs["Normal"], sep.inputs[0])
+    up = g.ramp(sep.outputs["Z"], 0.45, 0.95)
+    dust = g.math("MULTIPLY", up, g.lerp(g.noise(P, 7.0), 0.25, 0.85), clamp=True)
+    col = g.mix(dust, col, DUST)
+    rough = g.lerp(dust, rough, 0.92)
+    metal = g.lerp(dust, metal, 0.0)
+
+    bsdf = g.node("ShaderNodeBsdfPrincipled")
+    g.set(bsdf.inputs["Base Color"], col); g.set(bsdf.inputs["Roughness"], rough); g.set(bsdf.inputs["Metallic"], metal)
+    nt.links.new(nrm, bsdf.inputs["Normal"])
+    out = g.node("ShaderNodeOutputMaterial")
+    emit = g.node("ShaderNodeEmission")
+    comb = g.node("ShaderNodeCombineColor")
+    comb.inputs[0].default_value = 1.0
+    g.set(comb.inputs[1], rough); g.set(comb.inputs[2], metal)
+    ident = g.node("ShaderNodeCombineColor")
+    g.set(ident.inputs[0], gold_mask); g.set(ident.inputs[1], dust); ident.inputs[2].default_value = 0.0
+    tex = g.node("ShaderNodeTexImage")
+    nt.nodes.active = tex
+    return {"nt": nt, "bsdf": bsdf, "out": out, "emit": emit, "tex": tex,
+            "albedo": col, "rm": comb.outputs[0], "ident": ident.outputs[0]}
+
+
+def new_image(name, colorspace):
+    img = bpy.data.images.new(name, SIZE, SIZE, alpha=False)
+    img.colorspace_settings.name = colorspace
+    return img
+
+
+def pixels(img):
+    a = np.empty(SIZE * SIZE * 4, dtype=np.float32)
+    img.pixels.foreach_get(a)
+    return a.reshape(SIZE, SIZE, 4)
+
+
+def save_png(img, path):
+    img.filepath_raw = path
+    img.file_format = "PNG"
+    img.save()
+
+
+def sha(path):
+    return hashlib.sha256(open(path, "rb").read()).hexdigest()
+
+
+def main():
+    bpy.ops.wm.open_mainfile(filepath=os.path.join(WORK, "king2_build.blend"))
+    sc = bpy.context.scene
+    ob = bpy.data.objects["king_right2"]
+    me = ob.data
+    sc.render.engine = "CYCLES"
+    sc.cycles.device = "CPU"
+    sc.render.threads_mode = "FIXED"; sc.render.threads = int(os.environ.get("K2_THREADS", "4"))
+
+    smart_uv_unwrap(ob, uv_name="UVMap", angle_limit=66.0, island_margin=0.003)
+    smart_uv_unwrap(ob, uv_name="UVLightmap", angle_limit=72.0, island_margin=0.008)
+    me.uv_layers.active = me.uv_layers["UVMap"]
+    me.uv_layers["UVMap"].active_render = True
+
+    mats = [build_material(m) for m in me.materials]
+    bpy.ops.object.select_all(action="DESELECT")
+    ob.select_set(True)
+    bpy.context.view_layer.objects.active = ob
+
+    def bake(img, kind, samples, socket=None):
+        for m in mats:
+            m["tex"].image = img
+            m["nt"].nodes.active = m["tex"]
+            for l in list(m["out"].inputs["Surface"].links):
+                m["nt"].links.remove(l)
+            if socket is None:
+                m["nt"].links.new(m["bsdf"].outputs[0], m["out"].inputs["Surface"])
+            else:
+                m["nt"].links.new(m[socket], m["emit"].inputs["Color"])
+                m["nt"].links.new(m["emit"].outputs[0], m["out"].inputs["Surface"])
+        sc.cycles.samples = samples
+        sc.cycles.use_denoising = False
+        if kind == "NORMAL":
+            bpy.ops.object.bake(type="NORMAL", normal_space="TANGENT", margin=8, use_clear=True)
+        else:
+            bpy.ops.object.bake(type=kind, margin=8, use_clear=True)
+        print("K2 baked", img.name, kind, samples)
+
+    img_alb = new_image("king2_albedo", "sRGB")
+    img_rm = new_image("king2_rm", "Non-Color")
+    img_id = new_image("king2_ident", "Non-Color")
+    img_ao = new_image("king2_ao", "Non-Color")
+    img_nor = new_image("king2_normal", "Non-Color")
+    bake(img_alb, "EMIT", 12, "albedo")
+    bake(img_rm, "EMIT", 12, "rm")
+    bake(img_id, "EMIT", 1, "ident")
+    bake(img_nor, "NORMAL", 4)
+    bake(img_ao, "AO", 24)
+
+    rm, ao, ident = pixels(img_rm), pixels(img_ao), pixels(img_id)
+    orm = np.ones((SIZE, SIZE, 4), dtype=np.float32)
+    orm[..., 0] = np.clip(ao[..., 0], 0, 1)
+    orm[..., 1] = np.clip(rm[..., 1], 0, 1)
+    orm[..., 2] = np.clip(rm[..., 2], 0, 1)
+    img_orm = new_image("king2_orm", "Non-Color")
+    img_orm.pixels.foreach_set(orm.ravel())
+
+    # Is the gold metal in the baked maps? Over texels the shaders call clean gold (gold mask > 0.9, dust < 0.1).
+    gold = (ident[..., 0] > 0.9) & (ident[..., 1] < 0.1)
+    stone = (ident[..., 0] < 0.1) & (ident[..., 1] < 0.1) & (rm[..., 0] > 0.5)
+    check = {
+        "gold_texels": int(gold.sum()),
+        "gold_metal_mean": float(orm[..., 2][gold].mean()) if gold.any() else None,
+        "gold_metal_p05": float(np.percentile(orm[..., 2][gold], 5)) if gold.any() else None,
+        "gold_roughness_mean": float(orm[..., 1][gold].mean()) if gold.any() else None,
+        "not_gold_texels": int(stone.sum()),
+        "not_gold_metal_mean": float(orm[..., 2][stone].mean()) if stone.any() else None,
+    }
+    print("K2 check gold is metal:", json.dumps(check))
+
+    os.makedirs(PUB, exist_ok=True)
+    paths = {"albedo": os.path.join(PUB, "king2_albedo.png"), "normal": os.path.join(PUB, "king2_normal.png"), "orm": os.path.join(PUB, "king2_orm.png")}
+    save_png(img_alb, paths["albedo"]); save_png(img_nor, paths["normal"]); save_png(img_orm, paths["orm"])
+
+    # One material that reads the baked maps (what the stills and the world show).
+    m = bpy.data.materials.new("king2_mat"); m.use_nodes = True
+    nt = m.node_tree; b = nt.nodes["Principled BSDF"]
+    def tex(path, cs):
+        t = nt.nodes.new("ShaderNodeTexImage"); t.image = bpy.data.images.load(path); t.image.colorspace_settings.name = cs
+        return t
+    ta, tn, to = tex(paths["albedo"], "sRGB"), tex(paths["normal"], "Non-Color"), tex(paths["orm"], "Non-Color")
+    nt.links.new(ta.outputs["Color"], b.inputs["Base Color"])
+    nm = nt.nodes.new("ShaderNodeNormalMap"); nm.uv_map = "UVMap"
+    nt.links.new(tn.outputs["Color"], nm.inputs["Color"]); nt.links.new(nm.outputs["Normal"], b.inputs["Normal"])
+    sp = nt.nodes.new("ShaderNodeSeparateColor")
+    nt.links.new(to.outputs["Color"], sp.inputs["Color"])
+    nt.links.new(sp.outputs["Green"], b.inputs["Roughness"]); nt.links.new(sp.outputs["Blue"], b.inputs["Metallic"])
+    me.polygons.foreach_set("material_index", [0] * len(me.polygons))
+    while len(me.materials) > 1:
+        me.materials.pop(index=len(me.materials) - 1)
+    me.materials[0] = m
+    me.update()
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(WORK, "king2_baked.blend"))
+
+    # The model, in the world's own coordinates (as the first bay's parts are), with UVMap and UVLightmap.
+    me.transform(ob.matrix_world)
+    ob.matrix_world = Matrix.Identity(4)
+    me.update()
+    glb = os.path.join(PUB, "king2.glb")
+    tris = export_glb(ob, glb)
+    zs = [v.co.z for v in me.vertices]
+    files = [{"path": os.path.relpath(glb, REPO_ROOT), "partId": "gallery.gold-kings-eight-designs", "kind": "model", "triangles": tris,
+              "uvSets": [l.name for l in me.uv_layers], "bytes": os.path.getsize(glb), "sha256": sha(glb)}]
+    for kind in ("albedo", "normal", "orm"):
+        p = paths[kind]
+        files.append({"path": os.path.relpath(p, REPO_ROOT), "partId": "gallery.gold-kings-eight-designs", "kind": "map_" + kind,
+                      "size": SIZE, "bytes": os.path.getsize(p), "sha256": sha(p)})
+    manifest = {
+        "unit": "gallery", "areaId": "7", "kingDesign": "King 2 (T-D, second figure from the left)", "state": "in work",
+        "solid": "Gold king, right 2: King 2", "soleYThree": min(zs), "crownTopYThree": max(zs),
+        "textureFormatNote": "PNG; albedo sRGB, normal (tangent, +Y) and orm (R ao, G roughness, B metallic) linear.",
+        "goldIsMetalCheck": check,
+        "files": files,
+    }
+    json.dump(manifest, open(os.path.join(PUB, "manifest.json"), "w"), indent=2)
+    open(os.path.join(PUB, "manifest.json"), "a").write("\n")
+    print("K2 exported", glb, "triangles", tris, "z range", min(zs), max(zs))
+
+
+main()

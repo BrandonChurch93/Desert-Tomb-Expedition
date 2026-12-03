@@ -19,7 +19,7 @@
 | horn_curl_bottom | 0.911 | 0.917 | +0.006 |
 | crown_top | 1.000 | 1.000 | +0.000 |
 | horn_top | 1.008 | 1.013 | +0.005 |
-| sickle_tip_top | 0.869 | 0.871 | +0.003 |
+| sickle_tip_top | 0.869 | 0.866 | -0.002 |
 | sickle_blade_bottom | 0.695 | hidden |  |
 
 | Width | sheet | built | built - sheet |
@@ -28,14 +28,14 @@
 | elbows | 0.357 | 0.349 | -0.009 |
 | head_with_ears | 0.138 | 0.134 | -0.004 |
 | beard | 0.089 | 0.096 | +0.007 |
-| crown_base | 0.126 | 0.131 | +0.004 |
+| crown_base | 0.126 | 0.125 | -0.001 |
 | crown_top | 0.145 | 0.161 | +0.016 |
 | horn_span | 0.337 | 0.342 | +0.006 |
 | robe_hips | 0.225 | 0.231 | +0.005 |
 | robe_mid | 0.201 | 0.207 | +0.006 |
-| robe_hem | 0.194 | 0.197 | +0.003 |
+| robe_hem | 0.194 | 0.196 | +0.002 |
 | feet | 0.201 | 0.215 | +0.014 |
-| sickle_outer_edge_from_centre | 0.181 | 0.201 | +0.019 |
+| sickle_outer_edge_from_centre | 0.181 | 0.190 | +0.008 |
 
 | Other | sheet | built |
 |---|---|---|
@@ -46,4 +46,4 @@
 | rod top | 0.719 | 0.719 |
 | rod bottom | 0.541 | 0.541 |
 
-Triangles: 36634. Whole width 1.36 m, depth 1.08 m.
+Triangles: 35418. Whole width 1.32 m, depth 1.08 m.
