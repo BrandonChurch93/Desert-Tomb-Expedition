@@ -509,7 +509,7 @@
   }
  },
  "maps_still": {
-  "file": "maps_23.png",
+  "file": "maps_24.png",
   "gold": {
    "columns": [
     1169,
@@ -517,31 +517,31 @@
    ],
    "crown_row": 60,
    "sole_row": 1371,
-   "gold_pixels": 124386,
+   "gold_pixels": 124748,
    "mid_tone_linear_median": [
-    0.4678,
-    0.2542,
+    0.4621,
+    0.2502,
     0.0685
    ],
    "mid_tone_ratio_to_red": [
     1.0,
-    0.543,
-    0.146
+    0.541,
+    0.148
    ],
    "mid_tone_srgb_median": [
-    182,
-    138,
+    181,
+    137,
     74
    ],
    "luminance_p10_p50_p90_p99": [
-    0.1615,
-    0.2716,
-    0.671,
-    0.8232
+    0.1616,
+    0.2698,
+    0.6706,
+    0.8234
    ],
-   "highlight_p99_over_p50": 3.03,
-   "highlight_p90_over_p50": 2.47,
-   "shade_p10_over_p50": 0.59
+   "highlight_p99_over_p50": 3.05,
+   "highlight_p90_over_p50": 2.49,
+   "shade_p10_over_p50": 0.6
   },
   "zigzag": {
    "left": [
@@ -608,7 +608,7 @@
      "both_lapis_inside": 5,
      "both_lapis_outside": 6,
      "run_px_median": 16.0,
-     "lapis_px_median_where_both": 6.0,
+     "lapis_px_median_where_both": 8.0,
      "turquoise_px_median_where_both": 6.0
     },
     {
@@ -651,8 +651,8 @@
      "turquoise_only": 29,
      "both_lapis_inside": 6,
      "both_lapis_outside": 5,
-     "run_px_median": 18.0,
-     "lapis_px_median_where_both": 6.0,
+     "run_px_median": 20.0,
+     "lapis_px_median_where_both": 8.0,
      "turquoise_px_median_where_both": 10.0
     },
     {
@@ -669,13 +669,13 @@
     {
      "z": 0.3,
      "runs": 39,
-     "lapis_only": 25,
-     "turquoise_only": 6,
-     "both_lapis_inside": 0,
-     "both_lapis_outside": 7,
+     "lapis_only": 26,
+     "turquoise_only": 3,
+     "both_lapis_inside": 2,
+     "both_lapis_outside": 8,
      "run_px_median": 20.0,
-     "lapis_px_median_where_both": 8.0,
-     "turquoise_px_median_where_both": 8.0
+     "lapis_px_median_where_both": 5.0,
+     "turquoise_px_median_where_both": 10.0
     },
     {
      "z": 0.27,
@@ -792,7 +792,7 @@
     {
      "z": 0.51,
      "runs": 12,
-     "lapis_only": 3,
+     "lapis_only": 1,
      "turquoise_only": 0,
      "both_lapis_inside": 0,
      "both_lapis_outside": 0,
@@ -803,7 +803,7 @@
     {
      "z": 0.48,
      "runs": 39,
-     "lapis_only": 28,
+     "lapis_only": 29,
      "turquoise_only": 0,
      "both_lapis_inside": 0,
      "both_lapis_outside": 0,
@@ -825,13 +825,13 @@
     {
      "z": 0.42,
      "runs": 39,
-     "lapis_only": 3,
-     "turquoise_only": 15,
-     "both_lapis_inside": 4,
+     "lapis_only": 0,
+     "turquoise_only": 18,
+     "both_lapis_inside": 1,
      "both_lapis_outside": 0,
      "run_px_median": 18.0,
      "lapis_px_median_where_both": 2.0,
-     "turquoise_px_median_where_both": 9.0
+     "turquoise_px_median_where_both": 12.0
     },
     {
      "z": 0.39,
@@ -858,7 +858,7 @@
     {
      "z": 0.33,
      "runs": 39,
-     "lapis_only": 10,
+     "lapis_only": 3,
      "turquoise_only": 2,
      "both_lapis_inside": 0,
      "both_lapis_outside": 0,
@@ -869,7 +869,7 @@
     {
      "z": 0.3,
      "runs": 39,
-     "lapis_only": 30,
+     "lapis_only": 27,
      "turquoise_only": 0,
      "both_lapis_inside": 0,
      "both_lapis_outside": 7,
@@ -880,13 +880,13 @@
     {
      "z": 0.27,
      "runs": 40,
-     "lapis_only": 10,
-     "turquoise_only": 18,
-     "both_lapis_inside": 4,
+     "lapis_only": 9,
+     "turquoise_only": 19,
+     "both_lapis_inside": 3,
      "both_lapis_outside": 0,
      "run_px_median": 18.0,
      "lapis_px_median_where_both": 2.0,
-     "turquoise_px_median_where_both": 9.0
+     "turquoise_px_median_where_both": 6.0
     },
     {
      "z": 0.24,
@@ -913,7 +913,7 @@
     {
      "z": 0.18,
      "runs": 40,
-     "lapis_only": 1,
+     "lapis_only": 0,
      "turquoise_only": 28,
      "both_lapis_inside": 0,
      "both_lapis_outside": 0,
@@ -925,12 +925,12 @@
      "z": 0.15,
      "runs": 39,
      "lapis_only": 0,
-     "turquoise_only": 35,
-     "both_lapis_inside": 1,
-     "both_lapis_outside": 3,
+     "turquoise_only": 38,
+     "both_lapis_inside": 0,
+     "both_lapis_outside": 1,
      "run_px_median": 18.0,
      "lapis_px_median_where_both": 2.0,
-     "turquoise_px_median_where_both": 9.0
+     "turquoise_px_median_where_both": 14.0
     },
     {
      "z": 0.12,
@@ -956,8 +956,8 @@
     }
    ],
    "pixels": {
-    "lapis": 3670,
-    "turquoise": 13716
+    "lapis": 3759,
+    "turquoise": 13703
    }
   }
  }

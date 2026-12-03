@@ -161,3 +161,10 @@ python3 pipeline/blender/gallery/kings/king6/measure_world_still.py out/work/sti
   island. `weld_sliver_islands` in `build_king6.py` lays each such face into one neighbouring island.
 - The face: `measure_face.py`. Lip line 0.772 H on the sheet (mesh 0.768 before); nose's underside 0.7855 (mesh 0.786);
   brow's upper edge 0.826 to 0.828 (mesh 0.827); fuller cheeks are STATED by eye (one view gives no depth).
+- `measure_face.py` with a front still of the maps reads the same rows on the still (`face_table.json`): brow's upper
+  edge 0.828 and 0.826 H on the sheet, 0.827 and 0.825 on the still; nose's underside 0.7855, 0.784; lip line 0.772,
+  0.773. The dark widths and the beard's edge it prints for the still hang on the still's light and are not to be
+  set beside the sheet's. `measure_mesh_beard.py` cuts the beard on the mesh (`beard_built.json`).
+- With the slivers welded the bake prints the normal map's tilt part by part: of the texels over the 99th hundredth,
+  56 % lay on the rope's twist and 39 % on the inlay's edges, 0.2 % on head and fists. The twist is 2.0 mm deep now
+  (3.0 before) and the inlay's steps two thirds of before: tilt p99 0.3735 -> 0.3533 (weld) -> 0.2568.

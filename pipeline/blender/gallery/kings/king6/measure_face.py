@@ -1,7 +1,9 @@
 """King 6: the face on its sheet: brow, sockets, cheeks, mouth (the lead's follow-up of Dec 3, 9:12 AM MT, point 5).
 No line is drawn on any picture; nothing is saved but numbers.
 
-  python3 pipeline/blender/gallery/kings/king6/measure_face.py        -> face_table.json
+  python3 pipeline/blender/gallery/kings/king6/measure_face.py [a front still of the maps]   -> face_table.json
+
+With a still the same rows are read on it as well (the figure found as in measure_sheet_4.py), sheet beside built.
 
 In fractions of H (soles to the crown's top), from the figure's middle line:
   brow      the first row under the bright forehead where the gold over each eye turns dark (the brow's upper edge),
@@ -21,8 +23,8 @@ from measure_beard import SHEET, TOP, SOLE, CX, box
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
-def measure():
-    im = np.asarray(Image.open(SHEET).convert("RGB")).astype(np.float64)
+def measure(path=SHEET, TOP=TOP, SOLE=SOLE, CX=CX):
+    im = np.asarray(Image.open(path).convert("RGB")).astype(np.float64)
     lum = im @ np.array([0.2126, 0.7152, 0.0722])
     H = float(SOLE - TOP)
     row = lambda zf: int(round(SOLE - zf * H))
@@ -101,7 +103,14 @@ def measure():
 
 
 if __name__ == "__main__":
-    res = measure()
+    import sys
+    res = {"sheet": measure()}
+    if len(sys.argv) > 1:
+        from measure_sheet_4 import figures
+        st = np.asarray(Image.open(sys.argv[1]).convert("RGB")).astype(np.float64)
+        x0, x1, top, sole = figures(st)[1][0]
+        res["maps_still"] = dict(measure(sys.argv[1], top, sole, 0.5 * (x0 + x1)), file=os.path.basename(sys.argv[1]))
     json.dump(res, open(os.path.join(HERE, "face_table.json"), "w"), indent=1)
-    for k, v in res.items():
-        print(k, v)
+    for name, d in res.items():
+        for k, v in d.items():
+            print(name, k, v)

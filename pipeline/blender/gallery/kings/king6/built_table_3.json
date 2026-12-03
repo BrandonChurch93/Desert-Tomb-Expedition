@@ -4,13 +4,13 @@
    "rows": 486,
    "band_between_gold_edges_across_median": 0.0108,
    "band_between_gold_edges_across_p25_p75": [
-    0.0105,
+    0.0103,
     0.0109
    ],
    "band_width_across_median": 0.0102,
    "band_width_across_p25_p75": [
     0.01,
-    0.0103
+    0.0104
    ],
    "stone_by_height": [
     [
@@ -163,12 +163,12 @@
    "rows": 486,
    "band_between_gold_edges_across_median": 0.0107,
    "band_between_gold_edges_across_p25_p75": [
-    0.0104,
-    0.0109
+    0.0102,
+    0.0108
    ],
-   "band_width_across_median": 0.0102,
+   "band_width_across_median": 0.0101,
    "band_width_across_p25_p75": [
-    0.01,
+    0.0098,
     0.0104
    ],
    "stone_by_height": [

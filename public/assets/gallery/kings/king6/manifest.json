@@ -10,58 +10,58 @@
       "path": "public/assets/gallery/kings/king6/king6.glb",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "model",
-      "triangles": 40456,
-      "bytes": 2036724,
-      "sha256": "cf59badbb250bdf9ff729c79d6fc1347473ace91758aadf498161d61c4c5e083"
+      "triangles": 40474,
+      "bytes": 1996960,
+      "sha256": "c83d810d5d724d48c8ac13325928db6e36d9cbf1a990a5d5cfc81898e7cd6ac0"
     },
     {
       "path": "public/assets/gallery/kings/king6/king6_albedo.png",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "albedo",
-      "bytes": 911620,
-      "sha256": "4ca628e218d50d601395893d5208b7cd8025856cf3d80192a3e858ddfd614198"
+      "bytes": 875700,
+      "sha256": "025912b4c476aae4610375b78889fbea39cca0a884e3e0cb71318182b0861aaa"
     },
     {
       "path": "public/assets/gallery/kings/king6/king6_normal.png",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "normal",
-      "bytes": 3591326,
-      "sha256": "caeb1f9b6a4984c891b8eaf7e838df456cd05d4d8378c0e6e1877a1881fa5cd5"
+      "bytes": 3427389,
+      "sha256": "b41e2e34c625be0fc6c614039171503bfc2b9a33baf4b6dad79bcc3aaaf6b5a7"
     },
     {
       "path": "public/assets/gallery/kings/king6/king6_orm.png",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "orm",
-      "bytes": 3686798,
-      "sha256": "c584cbe611ed2b41aa1727ac635c6583a0c7079183caab90460f14f4d6f2e0d5"
+      "bytes": 3546522,
+      "sha256": "7814dc61bfa7fae7fb83c515213572bd104e05bcd3aef7f3efc754c7ac77c7be"
     },
     {
       "path": "public/assets/gallery/kings/king6/king6_fires_left2.png",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "lightmap",
-      "bytes": 1121835,
-      "sha256": "57de4df7fbda315195928474df14e29e1bc59a55de1729d9bdcc3a0fbb9f5303"
+      "bytes": 1121342,
+      "sha256": "b19dce16843011cc0fc355d0ad2d06a2c6518afd98b72d6db8153c620252229a"
     },
     {
       "path": "public/assets/gallery/kings/king6/king6_fires_left2.json",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "lightmap_meta",
-      "bytes": 502,
-      "sha256": "b6e2a5d06bc7b9829f6220325cfd476cf24af373559b09b675f001853d496c84"
+      "bytes": 503,
+      "sha256": "8714eea9a229fa661e788306dfa406962398b19d2a59aa3a501e16137a5ebf0a"
     },
     {
       "path": "public/assets/gallery/kings/king6/king6_fires_left3.png",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "lightmap",
-      "bytes": 1085495,
-      "sha256": "89cb5206367b097aeea4ef6a13488318f0b9e6d72f741246ec492ffcc00c2b15"
+      "bytes": 1087154,
+      "sha256": "b594a35d440afe734a770f3715f507f7845da8537d7b80cacea9c0063b0a1b17"
     },
     {
       "path": "public/assets/gallery/kings/king6/king6_fires_left3.json",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "lightmap_meta",
-      "bytes": 504,
-      "sha256": "3d783ef06ab266650d7e4cdcd2c4fb9425e9001f6905ea921fa9c508ca16aee9"
+      "bytes": 502,
+      "sha256": "60c4b8c3d7cff3cb2f2b39ffab567a74043feff1a3494394032971b64e9dacb9"
     }
   ]
 }
