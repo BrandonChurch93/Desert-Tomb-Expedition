@@ -168,3 +168,28 @@ python3 pipeline/blender/gallery/kings/king6/measure_world_still.py out/work/sti
 - With the slivers welded the bake prints the normal map's tilt part by part: of the texels over the 99th hundredth,
   56 % lay on the rope's twist and 39 % on the inlay's edges, 0.2 % on head and fists. The twist is 2.0 mm deep now
   (3.0 before) and the inlay's steps two thirds of before: tilt p99 0.3735 -> 0.3533 (weld) -> 0.2568.
+- Follow-up 7 (the lead, Dec 3, 9:52 AM MT). The branch holds `main`'s first landing (`fa1d941`); the hall loads
+  King 6 through `src/world/gallery/kings/loader.ts`, which reads this folder's maps and the metalness map.
+- Shoulders: `measure_mesh_widths.py` had counted the staff's top beside the neck (to 0.755 H) in the rows over
+  0.727 H; the sheet's rows there are the neck's and the shoulders'. With the staff left out the mesh stood at
+  0.740 H 0.0703 against the sheet's 0.0833, at 0.735 0.1076 against 0.1019, at 0.725 0.1653 against 0.1588. The
+  shell has a ring at 0.741 H and one at 0.726 H now and its ring at 0.736 is 0.0472 H half wide: 0.0837, 0.1029,
+  0.1586. No row from 0.740 to 0.090 H differs by more than 0.004 H (`widths_built.json`). The upper arm's own
+  width (outline to the crease at the chest) could not be read on the sheet: UNKNOWN. CHOSEN (depth): the upper
+  arms stand 20 mm further to the front, so that they read as arms from the aisle.
+- The tower (`measure_tower.py`, `tower_table.json`): on the sheet 0.101 H high over the cap (base 0.899 H), 0.0724 H
+  wide at the top tier and 0.0918 at the lowest, three merlons 0.015 to 0.019 H wide. The mesh was within 0.005 H.
+  What read as brick was the bake: masonry courses in the height map and windows and a door that were dark and
+  not metal. The courses are gone; the door is a gold niche and the windows are gold slits. The albedo, metal and
+  roughness of the tower are the cap's (the bake prints them part by part).
+- In the hall the tower's front is as light as the chest's front (linear luminance 0.065 and 0.061 in the world
+  still, `measure_world_parts.py`) and darker than the cap's flare (0.172): the two fires stand 1.5 m under the
+  tower and strike its upright front at 81 and 83 degrees from the normal (from `world/layout.json`).
+- The stones (`measure_stones.py`, `stones_table.json`): lapis and turquoise are metal 0.000 in the ORM, roughness
+  0.41 inside the stones (0.45 with the joints); the gold is metal 0.878, roughness 0.344. Nothing to mend. Under
+  the bake's lamp colour [1.0, 0.5, 0.15] the lapis albedo (0.014, 0.021, 0.127) gives back next to nothing and the
+  turquoise (0.091, 0.314, 0.337) gives back green: STATED from the numbers, the light is not this folder's.
+- The beard (`measure_curls.py`, `curls_table.json`): small curls in level rows, 0.0056 H high and 0.0050 H wide,
+  domes 1.3 mm, in the place of strands. Its upper edge stood 10 to 28 mm off the skin; now 2 to 16 mm.
+- The face's depth is CHOSEN (one view): sockets 0.0040 H back under the brow, cheekbones 0.0030 H forward.
+- Tilt p99 0.2568 -> 0.192 (King 1: 0.1969): rope twist 1.4 mm, inlay's steps and the cap's beads lower.

@@ -96,7 +96,7 @@ SHEET = {
 
 # The robe's outline: (height, half width), from the outline profile of sheet_table.json.
 ROBE_HALF = [
-    (0.736, 0.050), (0.730, 0.0727), (0.726, 0.0765), (0.720, 0.0934), (0.7136, 0.1075), (0.705, 0.119), (0.700, 0.124),
+    (0.741, 0.0405), (0.736, 0.0472), (0.730, 0.0727), (0.726, 0.0765), (0.720, 0.0934), (0.7136, 0.1075), (0.705, 0.119), (0.700, 0.124),
     (0.6887, 0.130), (0.6638, 0.137),   # the rows over 0.69 from measure_widths.py
     (0.6265, 0.1405), (0.600, 0.1444), (0.5767, 0.1475), (0.5393, 0.150), (0.515, 0.143), (0.502, 0.1335),
     (0.4895, 0.124), (0.477, 0.119), (0.4521, 0.1165), (0.400, 0.1156), (0.365, 0.111), (0.3276, 0.1047),
@@ -667,9 +667,12 @@ def build():
     NSEG = 44
     # Dec 3, 9:52 AM MT: a ring at 0.726 H. Between the rings at 0.730 and 0.722 the shell ran straight and stood 0.0054 H
     # wider than the sheet at 0.725 (0.1642 against 0.1588, widths_built.json): the one row of the shoulders' line
-    # that differed by more than 0.005 H. (The rows at 0.740 and 0.735 differed by the staff's top beside the neck,
-    # which the mesh's measure counted and the sheet's did not: measure_mesh_widths.py leaves the staff out now.)
-    zs = [0.736, 0.730, 0.726, 0.722, 0.7136, 0.705, 0.697, 0.6887, 0.676, 0.6638, 0.645, 0.6265, 0.600, 0.5767, 0.558,
+    # that differed by more than 0.005 H. The rows at 0.740 and 0.735 had differed by the staff's top beside the neck,
+    # which the mesh's measure counted and the sheet's did not (measure_mesh_widths.py leaves the staff out now).
+    # Without the staff the mesh stood 0.013 H narrower than the sheet at 0.740 (0.0703, the beard alone, against
+    # 0.0833) and 0.0057 H wider at 0.735 (0.1076 against 0.1019): the shell's top ring is 0.0472 H half wide now
+    # (0.050 before) and one ring is added over it at 0.741 H, 0.0405 H half wide.
+    zs = [0.741, 0.736, 0.730, 0.726, 0.722, 0.7136, 0.705, 0.697, 0.6887, 0.676, 0.6638, 0.645, 0.6265, 0.600, 0.5767, 0.558,
           0.5393, 0.527, 0.515, 0.502, 0.4895, 0.477, 0.4521, 0.425, 0.400, 0.365, 0.3276, 0.290, 0.2654, 0.228,
           0.2031, 0.1658, 0.1284, 0.108, 0.094]
     body_cy = -0.02
