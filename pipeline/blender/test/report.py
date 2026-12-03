@@ -116,6 +116,11 @@ if r1 and r2:
         "pixel_sha256": [r1["pixel_sha256_float32"], r2["pixel_sha256_float32"]],
         "denoised_pixels_identical": r1["denoised"]["pixel_sha256_float32"] == r2["denoised"]["pixel_sha256_float32"],
         "files_byte_identical": same_files, "file_sha256_first": r1["file_sha256"], "file_sha256_second": r2["file_sha256"]}
+    dc = load(os.path.join(C.OUT, "exr_date_check.json"))
+    if dc:
+        rep["determinism_4a"]["exr_files_differ_because"] = ("OpenImageIO stamps the hour of writing into the EXR header (capDate): 4 bytes differ. "
+                                                             "Written again with a fixed date the files are byte-identical (exr_date_check.py); encode.py now always writes the fixed date.")
+        rep["determinism_4a"]["exr_with_fixed_date"] = dc["forms"]
     other = load(os.path.join(C.RUNS, "threads2_t1024_s64.json"))
     if other:
         rep["determinism_4a"]["with_2_threads_pixels_identical_to_4_threads"] = other["pixel_sha256_float32"] == r1["pixel_sha256_float32"]
@@ -433,6 +438,9 @@ if d4["label"] == "MEASURED":
     L.append("- %s." % d4["bake"])
     L.append("- Baked points identical: %s. Denoised points identical: %s." % (d4["pixels_identical"], d4["denoised_pixels_identical"]))
     L.append("- Stored files byte-identical: " + ", ".join("%s %s" % (k, v) for k, v in d4["files_byte_identical"].items()))
+    if "exr_files_differ_because" in d4:
+        L.append("- Why the EXR files differ: %s Identical with a fixed date: raw %s, denoised %s." % (d4["exr_files_differ_because"],
+                 d4["exr_with_fixed_date"]["raw"]["with_fixed_date_identical"], d4["exr_with_fixed_date"]["dn"]["with_fixed_date_identical"]))
     if "with_2_threads_pixels_identical_to_4_threads" in d4:
         L.append("- With 2 threads instead of 4, baked points identical: %s." % d4["with_2_threads_pixels_identical_to_4_threads"])
 s16 = rep["sixteen_fires_4b"]

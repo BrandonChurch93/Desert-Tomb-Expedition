@@ -14,6 +14,7 @@ RGBM_POWER = 4   # the multiplier is stored as its 4th root, so 8 bits span 255^
 RGBM_NOTE = ("8-bit RGBA PNG, 'RGBM with the multiplier to the power %d': "
              "linear = (rgb/255) * (a/255)^%d * range; range is the sheet's own peak, "
              "kept beside the file in its JSON. Alpha is NOT premultiplied." % (RGBM_POWER, RGBM_POWER))
+FIXED_DATE = "1922:11:04 00:00:00"   # any fixed date; kept out of the way of the clock
 PNG16_NOTE = "16-bit RGB PNG: linear = (v/65535)^2 * range"
 
 
@@ -22,6 +23,10 @@ def _write(path, arr, fmt, attrs):
     spec = oiio.ImageSpec(w, h, c, fmt)
     for k, v in attrs.items():
         spec.attribute(k, v)
+    if path.endswith(".exr") and "DateTime" not in attrs:
+        # MEASURED: without this OpenImageIO stamps the hour of writing into the EXR header
+        # (capDate), and two bakes with the same points give files that differ by a few bytes.
+        spec.attribute("DateTime", FIXED_DATE)
     out = oiio.ImageOutput.create(path)
     if out is None:
         raise RuntimeError(oiio.geterror())

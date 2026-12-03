@@ -24,6 +24,7 @@ Made by `pipeline/blender/test/report.py` from the measurements. 1 MB = 1,000,00
 | 2048 | 16 | 4 | 30.3 | 2.9 | 1144 / 2977 | 0.967 |
 | 2048 | 64 | 4 | 120.1 | 2.7 | 1147 / 2983 | 0.959 |
 | 4096 | 16 | 4 | 128.7 | 10.4 | 3748 / 4378 | 1.027 |
+| 4096 | 64 | 4 | 478.6 | 10.3 | 3758 / 4376 | 0.955 |
 
 Bytes of the stored sheet, MB (raw bake / after the denoiser):
 
@@ -35,6 +36,7 @@ Bytes of the stored sheet, MB (raw bake / after the denoiser):
 | 2048 | 16 | 29.25 / 37.49 | 11.94 / 10.85 | 12.71 / 11.23 | 4.59 / 2.00 | 6.95 / 7.15 | 7.90 / 5.33 |
 | 2048 | 64 | 29.43 / 37.52 | 11.59 / 10.75 | 12.35 / 11.13 | 4.33 / 1.99 | 6.67 / 6.96 | 7.31 / 5.21 |
 | 4096 | 16 | 113.05 / 135.02 | 43.65 / 36.15 | 45.53 / 36.11 | 15.43 / 5.52 | 25.95 / 21.72 | 28.90 / 15.75 |
+| 4096 | 64 | 113.56 / 134.83 | 42.11 / 35.56 | 43.95 / 35.47 | 14.40 / 5.39 | 24.68 / 20.86 | 26.92 / 15.26 |
 
 Worst error against the float sheet, as a share of the value (denoised sheet):
 
@@ -46,6 +48,7 @@ Worst error against the float sheet, as a share of the value (denoised sheet):
 | 2048 | 16 | 0.41% | 0.39% | 4.7% | 4.8% | 44% |
 | 2048 | 64 | 0.41% | 0.39% | 4.7% | 4.4% | 42% |
 | 4096 | 16 | 0.41% | 0.39% | 4.7% | 4.5% | 39% |
+| 4096 | 64 | 0.41% | 0.39% | 4.7% | 4.6% | 43% |
 
 ## Step 5: the world (CALCULATED)
 
@@ -77,10 +80,10 @@ Gallery-sheet equivalents: inside the tomb 26.02, outside 2.70, world 28.72. Fir
 | 32 points/m (2048 sheet) | 0.98 / 0.89 | half-float EXR, DWAA 45 | 1.99 | 57 | 119 | 52 | 14% | 1 | 2.0 |
 | 32 points/m (2048 sheet) | 0.98 / 0.89 | 8-bit RGBA PNG, RGBM power 4 | 6.96 | 200 | 416 | 181 | 50% | 1 | 7.1 |
 | 32 points/m (2048 sheet) | 0.98 / 0.89 | 16-bit RGB PNG, square root | 5.21 | 150 | 312 | 136 | 37% | 1 | 5.3 |
-| 65 points/m (4096 sheet) | 4.19 / 3.80 | half-float EXR, ZIP (lossless) | 36.15 | 1038 | 2163 | 941 | 260% | 4 | 36.7 |
-| 65 points/m (4096 sheet) | 4.19 / 3.80 | half-float EXR, DWAA 45 | 5.52 | 159 | 330 | 144 | 40% | 1 | 5.6 |
-| 65 points/m (4096 sheet) | 4.19 / 3.80 | 8-bit RGBA PNG, RGBM power 4 | 21.72 | 624 | 1300 | 565 | 156% | 3 | 22.0 |
-| 65 points/m (4096 sheet) | 4.19 / 3.80 | 16-bit RGB PNG, square root | 15.75 | 452 | 942 | 410 | 113% | 2 | 16.0 |
+| 65 points/m (4096 sheet) | 3.90 / 3.53 | half-float EXR, ZIP (lossless) | 35.56 | 1022 | 2128 | 925 | 255% | 4 | 36.1 |
+| 65 points/m (4096 sheet) | 3.90 / 3.53 | half-float EXR, DWAA 45 | 5.39 | 155 | 323 | 140 | 39% | 1 | 5.5 |
+| 65 points/m (4096 sheet) | 3.90 / 3.53 | 8-bit RGBA PNG, RGBM power 4 | 20.86 | 599 | 1248 | 543 | 150% | 3 | 21.2 |
+| 65 points/m (4096 sheet) | 3.90 / 3.53 | 16-bit RGB PNG, square root | 15.26 | 438 | 913 | 397 | 110% | 2 | 15.5 |
 
 ## How close a cheap bake is to a dear one (MEASURED)
 
@@ -97,8 +100,12 @@ Error = |sheet - reference| / reference over points inside islands that the refe
 | 2048 | 16 | denoised | 33.2 | 7.7% | 5.8% | 20.6% | 0.947 | 64 samples, denoised |
 | 2048 | 64 | raw | 120.1 | 40.0% | 19.3% | 61.4% | 1.000 | 64 samples, denoised |
 
-## 4a: the same bake twice (UNKNOWN)
+## 4a: the same bake twice (MEASURED)
 
+- 1024, 64 samples, 4 threads, seed 1922, two separate Blender processes.
+- Baked points identical: True. Denoised points identical: True.
+- Stored files byte-identical: raw.half_zip False, raw.png_rgbm8 True, denoised.half_zip False, denoised.png_rgbm8 True
+- Why the EXR files differ: OpenImageIO stamps the hour of writing into the EXR header (capDate): 4 bytes differ. Written again with a fixed date the files are byte-identical (exr_date_check.py); encode.py now always writes the fixed date. Identical with a fixed date: raw True, denoised True.
 
 ## 4b: all the fires of the hall, each stored on its own (UNKNOWN)
 

@@ -696,12 +696,109 @@
      "dwaa45_mean_error_of_value_down_to_peak_div_65025": 0.010012068094310588,
      "sheet_mean_over_raw_mean": 0.9883707165718079
     }
+   },
+   {
+    "tag": "t4096_s64",
+    "size": 4096,
+    "samples": 64,
+    "threads": 4,
+    "bake_seconds": 478.6243912740001,
+    "denoise_seconds": 10.319885611000245,
+    "seconds_with_denoiser": 488.94427688500036,
+    "peak_memory_mb_bake": 3757.97265625,
+    "peak_memory_mb_with_denoiser": 4376.3984375,
+    "microseconds_per_surface_point_sample": 0.9546108186486332,
+    "pixel_sha256": "c261cf349ea0cb9bf14bd556113cfaf11c1e94827abb490962b9f379b5b13bfb",
+    "sheet_peak": 369.7817687988281,
+    "sheet_median_lit": 0.0033602758776396513,
+    "raw": {
+     "bytes": {
+      "exr_float32_zip": 113557836,
+      "exr_half_zip": 42113765,
+      "exr_half_piz": 43947142,
+      "exr_half_dwaa45": 14404475,
+      "png_rgbm8": 24683335,
+      "png_sqrt16": 26918741
+     },
+     "png_rgbm8_worst_error_of_value_down_to_peak_div_1e7": 0.004052451844279437,
+     "png_rgbm8_worst_abs_error_over_peak": 0.0019458900828627397,
+     "png_rgbm8_read_back_equal": true,
+     "png_sqrt16_worst_error_of_value_down_to_peak_div_65025": 0.003887293379521542,
+     "png_sqrt16_worst_error_of_value_down_to_peak_div_1e7": 0.04704602024600106,
+     "half_float_worst_error_of_value": 0.0008032659571617013,
+     "dwaa45_worst_error_of_value_down_to_peak_div_1000": 0.05361368129779503,
+     "dwaa45_worst_error_of_value_down_to_peak_div_65025": 0.5018293790644878,
+     "dwaa45_mean_error_of_value_down_to_peak_div_65025": 0.029581786627092856
+    },
+    "denoised": {
+     "bytes": {
+      "exr_float32_zip": 134829094,
+      "exr_half_zip": 35563365,
+      "exr_half_piz": 35466679,
+      "exr_half_dwaa45": 5393090,
+      "png_rgbm8": 20862145,
+      "png_sqrt16": 15261433
+     },
+     "png_rgbm8_worst_error_of_value_down_to_peak_div_1e7": 0.004059877338781324,
+     "png_rgbm8_worst_abs_error_over_peak": 0.001853467186060525,
+     "png_rgbm8_read_back_equal": true,
+     "png_sqrt16_worst_error_of_value_down_to_peak_div_65025": 0.0038868980860286037,
+     "png_sqrt16_worst_error_of_value_down_to_peak_div_1e7": 0.047038761066186596,
+     "half_float_worst_error_of_value": 0.0007795406258950287,
+     "dwaa45_worst_error_of_value_down_to_peak_div_1000": 0.04614161011988944,
+     "dwaa45_worst_error_of_value_down_to_peak_div_65025": 0.4323841644692842,
+     "dwaa45_mean_error_of_value_down_to_peak_div_65025": 0.009625470305026968,
+     "sheet_mean_over_raw_mean": 1.009870171546936
+    }
    }
   ]
  },
  "determinism_4a": {
-  "label": "UNKNOWN",
-  "note": "not run"
+  "label": "MEASURED",
+  "bake": "1024, 64 samples, 4 threads, seed 1922, two separate Blender processes",
+  "pixels_identical": true,
+  "pixel_sha256": [
+   "36b01f8b1f5c1cf938dc90512089486008c6eb086b9b5311451722addf295d67",
+   "36b01f8b1f5c1cf938dc90512089486008c6eb086b9b5311451722addf295d67"
+  ],
+  "denoised_pixels_identical": true,
+  "files_byte_identical": {
+   "raw.half_zip": false,
+   "raw.png_rgbm8": true,
+   "denoised.half_zip": false,
+   "denoised.png_rgbm8": true
+  },
+  "file_sha256_first": {
+   "raw.half_zip": "931dbaafa57ab0c253cb4c213f40920dbda4cbc0be8fe0c32a2ed0a35c819391",
+   "raw.png_rgbm8": "ce0911394b9735c0a2932abcddfd44f6e9ea8435e74148f6164ead6b7a11af0b",
+   "denoised.half_zip": "abaf59f63f52869ad7ecc31cb4c79204d313a300752abf08e4904c4c575f19e5",
+   "denoised.png_rgbm8": "fe42464611e31661523fa0b1c3b8a46a00d47200b5838df721f0d575c4a5b9a7"
+  },
+  "file_sha256_second": {
+   "raw.half_zip": "ddb2243aac16464f3b4db5c395507df6e68dd60ef74a7785b9da539c29f3e219",
+   "raw.png_rgbm8": "ce0911394b9735c0a2932abcddfd44f6e9ea8435e74148f6164ead6b7a11af0b",
+   "denoised.half_zip": "80c763a062ad53f9f941c3480f80198334faabb68b9d90f80cb325369c7b83cf",
+   "denoised.png_rgbm8": "fe42464611e31661523fa0b1c3b8a46a00d47200b5838df721f0d575c4a5b9a7"
+  },
+  "exr_files_differ_because": "OpenImageIO stamps the hour of writing into the EXR header (capDate): 4 bytes differ. Written again with a fixed date the files are byte-identical (exr_date_check.py); encode.py now always writes the fixed date.",
+  "exr_with_fixed_date": {
+   "raw": {
+    "as_first_written_identical": false,
+    "with_fixed_date_identical": true,
+    "sha256_with_fixed_date": [
+     "4fc3d3ecde5d74b2965eb12887c9e495570d1fb0818a3818567510d37e78c653",
+     "4fc3d3ecde5d74b2965eb12887c9e495570d1fb0818a3818567510d37e78c653"
+    ]
+   },
+   "dn": {
+    "as_first_written_identical": false,
+    "with_fixed_date_identical": true,
+    "sha256_with_fixed_date": [
+     "6b8aac9b3a01eaf599786db9368d42a943fd2debfbf5617253cc111267702463",
+     "6b8aac9b3a01eaf599786db9368d42a943fd2debfbf5617253cc111267702463"
+    ]
+   }
+  }
  },
  "sixteen_fires_4b": {
   "label": "UNKNOWN",
@@ -1236,77 +1333,77 @@
     "gallery_sheet_size": 4096,
     "points_per_metre": 64.76582566214628,
     "millimetres_per_point": 15.440241667211085,
-    "seconds_per_gallery_sheet": 525.4229573410012,
-    "seconds_how": "CALCULATED from 16 samples, in proportion to samples",
-    "bake_hours_world": 4.192226654775918,
-    "bake_hours_world_by_raw_surface_upper_bound": 8.732355145607771,
-    "bake_hours_fires_only": 3.391479699190938,
-    "bake_hours_inside_the_tomb": 3.798199431440011,
-    "bake_hours_outside": 0.39402722333590623,
+    "seconds_per_gallery_sheet": 488.94427688500036,
+    "seconds_how": "MEASURED at 64 samples",
+    "bake_hours_world": 3.9011718114310163,
+    "bake_hours_world_by_raw_surface_upper_bound": 8.126091584919456,
+    "bake_hours_fires_only": 3.156018529306221,
+    "bake_hours_inside_the_tomb": 3.53450082171645,
+    "bake_hours_outside": 0.36667098971456624,
     "formats": {
      "exr_half_zip": {
       "what": "half-float EXR, ZIP (lossless)",
-      "bytes_per_gallery_sheet": 36149288,
-      "world_mb": 1038.3361132488594,
-      "inside_the_tomb_mb": 940.7429415803504,
-      "outside_mb": 97.59317166850894,
-      "world_mb_by_raw_surface_upper_bound": 2162.8410026613183,
-      "share_of_budgets.site.totalMb": 2.5958402831221488,
+      "bytes_per_gallery_sheet": 35563365,
+      "world_mb": 1021.5063209032089,
+      "inside_the_tomb_mb": 925.4949807751588,
+      "outside_mb": 96.01134012805018,
+      "world_mb_by_raw_surface_upper_bound": 2127.7847578798905,
+      "share_of_budgets.site.totalMb": 2.553765802258022,
       "fits_totalMb": false,
-      "gallery_sheet_mb": 36.149288,
+      "gallery_sheet_mb": 35.563365,
       "gallery_sheet_fits_largestFileMb": false,
       "pieces_a_gallery_sheet_must_be_cut_into": 4,
-      "gallery_alone_mb_16_fires": 578.388608,
-      "first_load_camp_mb": 36.65615185445297,
-      "first_load_share_of_firstLoadMb": 1.466246074178119
+      "gallery_alone_mb_16_fires": 569.01384,
+      "first_load_camp_mb": 36.062013390010286,
+      "first_load_share_of_firstLoadMb": 1.4424805356004113
      },
      "exr_half_dwaa45": {
       "what": "half-float EXR, DWAA 45",
-      "bytes_per_gallery_sheet": 5518515,
-      "world_mb": 158.5113769323902,
-      "inside_the_tomb_mb": 143.61289866221674,
-      "outside_mb": 14.898478270173445,
-      "world_mb_by_raw_surface_upper_bound": 330.17719507508764,
-      "share_of_budgets.site.totalMb": 0.3962784423309755,
+      "bytes_per_gallery_sheet": 5393090,
+      "world_mb": 154.90872486897368,
+      "inside_the_tomb_mb": 140.34885972878834,
+      "outside_mb": 14.559865140185304,
+      "world_mb_by_raw_surface_upper_bound": 322.6729163529509,
+      "share_of_budgets.site.totalMb": 0.38727181217243417,
       "fits_totalMb": true,
-      "gallery_sheet_mb": 5.518515,
+      "gallery_sheet_mb": 5.39309,
       "gallery_sheet_fits_largestFileMb": true,
       "pieces_a_gallery_sheet_must_be_cut_into": 1,
-      "gallery_alone_mb_16_fires": 88.29624,
-      "first_load_camp_mb": 5.595892340979899,
-      "first_load_share_of_firstLoadMb": 0.22383569363919595
+      "gallery_alone_mb_16_fires": 86.28944,
+      "first_load_camp_mb": 5.468708706094898,
+      "first_load_share_of_firstLoadMb": 0.2187483482437959
      },
      "png_rgbm8": {
       "what": "8-bit RGBA PNG, RGBM power 4",
-      "bytes_per_gallery_sheet": 21722066,
-      "world_mb": 623.9349882126363,
-      "inside_the_tomb_mb": 565.2913624755906,
-      "outside_mb": 58.64362573704582,
-      "world_mb_by_raw_surface_upper_bound": 1299.6486959111155,
-      "share_of_budgets.site.totalMb": 1.5598374705315907,
+      "bytes_per_gallery_sheet": 20862145,
+      "world_mb": 599.2349988562464,
+      "inside_the_tomb_mb": 542.9129241764264,
+      "outside_mb": 56.322074679820126,
+      "world_mb_by_raw_surface_upper_bound": 1248.198930210349,
+      "share_of_budgets.site.totalMb": 1.498087497140616,
       "fits_totalMb": false,
-      "gallery_sheet_mb": 21.722066,
+      "gallery_sheet_mb": 20.862145,
       "gallery_sheet_fits_largestFileMb": false,
       "pieces_a_gallery_sheet_must_be_cut_into": 3,
-      "gallery_alone_mb_16_fires": 347.553056,
-      "first_load_camp_mb": 22.026639913030927,
-      "first_load_share_of_firstLoadMb": 0.8810655965212371
+      "gallery_alone_mb_16_fires": 333.79432,
+      "first_load_camp_mb": 21.15466161130523,
+      "first_load_share_of_firstLoadMb": 0.8461864644522091
      },
      "png_sqrt16": {
       "what": "16-bit RGB PNG, square root",
-      "bytes_per_gallery_sheet": 15748941,
-      "world_mb": 452.3655952981869,
-      "inside_the_tomb_mb": 409.8477702552644,
-      "outside_mb": 42.51782504292253,
-      "world_mb_by_raw_surface_upper_bound": 942.2718185568121,
-      "share_of_budgets.site.totalMb": 1.1309139882454673,
+      "bytes_per_gallery_sheet": 15261433,
+      "world_mb": 438.3626317571698,
+      "inside_the_tomb_mb": 397.16094472321095,
+      "outside_mb": 41.20168703395894,
+      "world_mb_by_raw_surface_upper_bound": 913.103822453392,
+      "share_of_budgets.site.totalMb": 1.0959065793929246,
       "fits_totalMb": false,
-      "gallery_sheet_mb": 15.748941,
+      "gallery_sheet_mb": 15.261433,
       "gallery_sheet_fits_largestFileMb": false,
       "pieces_a_gallery_sheet_must_be_cut_into": 2,
-      "gallery_alone_mb_16_fires": 251.983056,
-      "first_load_camp_mb": 15.969763300533623,
-      "first_load_share_of_firstLoadMb": 0.638790532021345
+      "gallery_alone_mb_16_fires": 244.182928,
+      "first_load_camp_mb": 15.475419752791806,
+      "first_load_share_of_firstLoadMb": 0.6190167901116722
      }
     }
    }
