@@ -13,7 +13,7 @@ import { repair, TIERS } from '../capture/presets';
 
 declare const __DTE_BUILD__: Record<string, string>;
 declare const __DTE_VERSIONS__: Record<string, string>;
-export interface FrameResult { width: number; height: number; tier: string; diagnostic: string | null; time: number; samples: number; sha256: string }
+export interface FrameResult { width: number; height: number; tier: string; diagnostic: string | null; time: number; samples: number; sha256: string; drawCalls: number; drawCallsASample: number; trianglesASample: number }
 
 export class Engine {
   config: any; seed: number; preset: string; mode: string;
@@ -90,12 +90,14 @@ export class Engine {
   drawMoment(at: (time: number) => Moment, time: number, shutterTicks: number, read = true): FrameResult {
     const cam = this.camera, place = this.place, w = this.format.width, h = this.format.height;
     const focalPx = (h / 2) / Math.tan((cam.fov * Math.PI) / 360);
+    this.renderer.info.autoReset = false; const callsAtStart = this.renderer.info.render.calls;
     // once a frame: the state at the shutter's opening, the shadows and the gold's reflections
     const open = at(time);
     cam.clearViewOffset(); place.placeCamera(cam, open);
     place.applyTime(time, open.fires);
     place.prepareFrame(this.renderer, this.scene, cam.position.clone());
     const right = new THREE.Vector3(), up = new THREE.Vector3();
+    const counts = this.renderer.info; let callsBefore = 0, trisBefore = 0, callsASample = 0, trisASample = 0;
     const pixels = this.sampler.draw(this.jitters, (j, target) => {
       const t = time + j.shutter * shutterTicks;
       const m = j.shutter === 0 ? open : at(t);
@@ -109,10 +111,12 @@ export class Engine {
       const k = focalPx / place.lens.focusDistanceM;
       cam.setViewOffset(w, h, j.pixel[0] - lx * k, j.pixel[1] + ly * k, w, h);
       this.renderer.setRenderTarget(target);
+      callsBefore = counts.render.calls; trisBefore = counts.render.triangles;
       this.renderer.render(this.scene, cam);
+      if (j.index === 0) { callsASample = counts.render.calls - callsBefore; trisASample = counts.render.triangles - trisBefore; }
     }, place.graded, read);
     this.lastPixels = pixels;
-    this.last = { width: w, height: h, tier: this.tier, diagnostic: place.diagnosticName, time, samples: this.jitters.length, sha256: read ? sha256Bytes(pixels) : '' };
+    this.last = { width: w, height: h, tier: this.tier, diagnostic: place.diagnosticName, time, samples: this.jitters.length, sha256: read ? sha256Bytes(pixels) : '', drawCalls: counts.render.calls - callsAtStart, drawCallsASample: callsASample, trianglesASample: trisASample };
     return this.last;
   }
 
@@ -153,6 +157,7 @@ export class Engine {
   lookAt(partId: string): FrameResult & { part: string; eye: number[] } {
     const part = this.place.parts.find((p) => p.id === partId);
     if (!part) throw new Error(`no part "${partId}" in preset ${this.preset}`);
+    this.scene.updateMatrixWorld(true); // the first call on a fresh load: nothing has been drawn yet
     const box = new THREE.Box3(); for (const m of part.meshes) box.expandByObject(m);
     const c = box.getCenter(new THREE.Vector3()); const hall = this.place.hall;
     const eyeY = hall.floorY + this.config.walk.eyeHeightM;

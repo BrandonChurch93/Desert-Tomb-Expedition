@@ -1,0 +1,1043 @@
+{
+  "project": "Desert Tomb Expedition",
+  "what": "Phase 0 engine scaffold: the hashes and measures, gathered by npm run phase0-report",
+  "gatheredAtMountainTime": "Dec 2, 2026, 7:24:47 PM MST",
+  "note": "Hashes are of the files in their places under out/work/ on the machine that drew them. A copy attached to a message has content credentials written into it and no longer has these file hashes; its decoded pixels are what to compare.",
+  "stills": [
+    {
+      "file": "out/work/stills/Desert Tomb Expedition - Heavy Test Scene - 2720x1530.png",
+      "commandLine": "npm run still -- --view heavy-test.fixed --tier film --size 2720x1530 --name \"Desert Tomb Expedition - Heavy Test Scene - 2720x1530\"",
+      "seed": 1922,
+      "tier": "film",
+      "samples": 16,
+      "view": "heavy-test.fixed",
+      "preset": "heavy-test",
+      "diagnostic": null,
+      "width": 2720,
+      "height": 1530,
+      "bytes": 3611160,
+      "fileSha256": "8d04f37a34fdcde23dd8c07283b992ff446a848da28a5eccf5445ae9e1c68bc7",
+      "pixelsSha256": "16e7f7fa109263ea9dfe73849b6b09aa59b62b833f9cbbcf42523e483a134ca6",
+      "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+      "sameAsWhenDrawn": true,
+      "commit": "d5af8377241de193aaa5f0879c3b19b36c89c0a8",
+      "workingTreeClean": true,
+      "codeHash": "cfab2b7f9620cce22109ac47915549495c548c42f6409f59713d69db2a7bca2d",
+      "drawSeconds": 78.92,
+      "loadSeconds": 2.71,
+      "madeAtMountainTime": "Dec 2, 2026, 7:24:46 PM MST",
+      "machine": {
+        "hostname": "space-sandbox",
+        "platform": "linux",
+        "arch": "x64",
+        "release": "6.1.155",
+        "cpus": 4,
+        "cpuModel": "Intel(R) Xeon(R) Processor @ 2.90GHz",
+        "memGb": 7.8,
+        "node": "v20.20.2"
+      },
+      "browser": {
+        "executablePath": "/home/user/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell",
+        "revision": "1255",
+        "kind": "chromium headless shell",
+        "version": "Google Chrome for Testing 159.0.8154.6",
+        "browserVersion": "159.0.8154.6",
+        "flags": [
+          "--use-angle=swiftshader",
+          "--use-gl=angle",
+          "--enable-unsafe-swiftshader",
+          "--ignore-gpu-blocklist",
+          "--force-color-profile=srgb",
+          "--force-device-scale-factor=1",
+          "--disable-gpu-vsync",
+          "--disable-background-timer-throttling",
+          "--disable-renderer-backgrounding",
+          "--disable-backgrounding-occluded-windows",
+          "--hide-scrollbars",
+          "--mute-audio"
+        ]
+      },
+      "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    {
+      "file": "out/work/stills/heavy-test.fixed.film.1280x720.png",
+      "commandLine": "npm run still -- --view heavy-test.fixed --tier film --size 1280x720",
+      "seed": 1922,
+      "tier": "film",
+      "samples": 16,
+      "view": "heavy-test.fixed",
+      "preset": "heavy-test",
+      "diagnostic": null,
+      "width": 1280,
+      "height": 720,
+      "bytes": 958044,
+      "fileSha256": "b7c5553c3b34c0543b4f080788d4de31cfb657d3c8aced2e2406f252d9bd8e57",
+      "pixelsSha256": "5b23ec398b7fdec8a8b698a62486d6c91e7e7527fe1554e1684033bcb5912e07",
+      "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+      "sameAsWhenDrawn": true,
+      "commit": "d5af8377241de193aaa5f0879c3b19b36c89c0a8",
+      "workingTreeClean": true,
+      "codeHash": "cfab2b7f9620cce22109ac47915549495c548c42f6409f59713d69db2a7bca2d",
+      "drawSeconds": 35.41,
+      "loadSeconds": 2.48,
+      "madeAtMountainTime": "Dec 2, 2026, 7:23:22 PM MST",
+      "machine": {
+        "hostname": "space-sandbox",
+        "platform": "linux",
+        "arch": "x64",
+        "release": "6.1.155",
+        "cpus": 4,
+        "cpuModel": "Intel(R) Xeon(R) Processor @ 2.90GHz",
+        "memGb": 7.8,
+        "node": "v20.20.2"
+      },
+      "browser": {
+        "executablePath": "/home/user/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell",
+        "revision": "1255",
+        "kind": "chromium headless shell",
+        "version": "Google Chrome for Testing 159.0.8154.6",
+        "browserVersion": "159.0.8154.6",
+        "flags": [
+          "--use-angle=swiftshader",
+          "--use-gl=angle",
+          "--enable-unsafe-swiftshader",
+          "--ignore-gpu-blocklist",
+          "--force-color-profile=srgb",
+          "--force-device-scale-factor=1",
+          "--disable-gpu-vsync",
+          "--disable-background-timer-throttling",
+          "--disable-renderer-backgrounding",
+          "--disable-backgrounding-occluded-windows",
+          "--hide-scrollbars",
+          "--mute-audio"
+        ]
+      },
+      "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    {
+      "file": "out/work/stills/heavy-test.fixed.preview.1280x720.png",
+      "commandLine": "npm run still -- --view heavy-test.fixed --tier preview --size 1280x720",
+      "seed": 1922,
+      "tier": "preview",
+      "samples": 4,
+      "view": "heavy-test.fixed",
+      "preset": "heavy-test",
+      "diagnostic": null,
+      "width": 1280,
+      "height": 720,
+      "bytes": 961120,
+      "fileSha256": "feca1b5e2b67cebd8639705ca0be510833b6c414d27dec07d431f8584640636a",
+      "pixelsSha256": "443f940a75a155418ab4572c20970b2d59db7e7336c595837a4df127ae72d188",
+      "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+      "sameAsWhenDrawn": true,
+      "commit": "d5af8377241de193aaa5f0879c3b19b36c89c0a8",
+      "workingTreeClean": true,
+      "codeHash": "cfab2b7f9620cce22109ac47915549495c548c42f6409f59713d69db2a7bca2d",
+      "drawSeconds": 10.12,
+      "loadSeconds": 2.7,
+      "madeAtMountainTime": "Dec 2, 2026, 7:22:42 PM MST",
+      "machine": {
+        "hostname": "space-sandbox",
+        "platform": "linux",
+        "arch": "x64",
+        "release": "6.1.155",
+        "cpus": 4,
+        "cpuModel": "Intel(R) Xeon(R) Processor @ 2.90GHz",
+        "memGb": 7.8,
+        "node": "v20.20.2"
+      },
+      "browser": {
+        "executablePath": "/home/user/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell",
+        "revision": "1255",
+        "kind": "chromium headless shell",
+        "version": "Google Chrome for Testing 159.0.8154.6",
+        "browserVersion": "159.0.8154.6",
+        "flags": [
+          "--use-angle=swiftshader",
+          "--use-gl=angle",
+          "--enable-unsafe-swiftshader",
+          "--ignore-gpu-blocklist",
+          "--force-color-profile=srgb",
+          "--force-device-scale-factor=1",
+          "--disable-gpu-vsync",
+          "--disable-background-timer-throttling",
+          "--disable-renderer-backgrounding",
+          "--disable-backgrounding-occluded-windows",
+          "--hide-scrollbars",
+          "--mute-audio"
+        ]
+      },
+      "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    {
+      "file": "out/work/stills/heavy-test.fixed.rough.1280x720.png",
+      "commandLine": "npm run still -- --view heavy-test.fixed --tier rough --size 1280x720",
+      "seed": 1922,
+      "tier": "rough",
+      "samples": 1,
+      "view": "heavy-test.fixed",
+      "preset": "heavy-test",
+      "diagnostic": null,
+      "width": 1280,
+      "height": 720,
+      "bytes": 1231319,
+      "fileSha256": "a9b776032d455edfc09657f0ddefd4a21e985d396eb3543739150144dd3eeccb",
+      "pixelsSha256": "808f249109eed05f5e27ada08111610d78b1f8ea21a78d7975a721b5567edbf0",
+      "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+      "sameAsWhenDrawn": true,
+      "commit": "d5af8377241de193aaa5f0879c3b19b36c89c0a8",
+      "workingTreeClean": true,
+      "codeHash": "cfab2b7f9620cce22109ac47915549495c548c42f6409f59713d69db2a7bca2d",
+      "drawSeconds": 3.1,
+      "loadSeconds": 1.27,
+      "madeAtMountainTime": "Dec 2, 2026, 7:22:27 PM MST",
+      "machine": {
+        "hostname": "space-sandbox",
+        "platform": "linux",
+        "arch": "x64",
+        "release": "6.1.155",
+        "cpus": 4,
+        "cpuModel": "Intel(R) Xeon(R) Processor @ 2.90GHz",
+        "memGb": 7.8,
+        "node": "v20.20.2"
+      },
+      "browser": {
+        "executablePath": "/home/user/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell",
+        "revision": "1255",
+        "kind": "chromium headless shell",
+        "version": "Google Chrome for Testing 159.0.8154.6",
+        "browserVersion": "159.0.8154.6",
+        "flags": [
+          "--use-angle=swiftshader",
+          "--use-gl=angle",
+          "--enable-unsafe-swiftshader",
+          "--ignore-gpu-blocklist",
+          "--force-color-profile=srgb",
+          "--force-device-scale-factor=1",
+          "--disable-gpu-vsync",
+          "--disable-background-timer-throttling",
+          "--disable-renderer-backgrounding",
+          "--disable-backgrounding-occluded-windows",
+          "--hide-scrollbars",
+          "--mute-audio"
+        ]
+      },
+      "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    }
+  ],
+  "take": {
+    "file": "out/work/determinism/take-a.json",
+    "bytes": 20566,
+    "fileSha256": "6556e9d10f9b4b3cfa144fc0607f403dc69c51df94cd2382c3db4daa6044b759",
+    "what": "the take is a text file: the sha256 of the file is the sha256 of its content, byte for byte",
+    "name": "heavy-test.walk",
+    "seed": 1922,
+    "commandLine": "npm run determinism",
+    "commit": "a9aea0220d54b431b5cbeefcd939ad5c5d853f57",
+    "madeTwiceSameFile": true
+  },
+  "determinism": {
+    "project": "Desert Tomb Expedition",
+    "madeAtMountainTime": "Dec 2, 2026, 7:14:58 PM MST",
+    "commit": "a9aea0220d54b431b5cbeefcd939ad5c5d853f57",
+    "branch": "agent/scaffold",
+    "workingTreeClean": true,
+    "codeHash": "cfab2b7f9620cce22109ac47915549495c548c42f6409f59713d69db2a7bca2d",
+    "machine": {
+      "hostname": "space-sandbox",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "6.1.155",
+      "cpus": 4,
+      "cpuModel": "Intel(R) Xeon(R) Processor @ 2.90GHz",
+      "memGb": 7.8,
+      "node": "v20.20.2"
+    },
+    "what": "npm run determinism",
+    "commandLine": "npm run determinism",
+    "take": "heavy-test.walk",
+    "seed": 1922,
+    "format": {
+      "width": 640,
+      "height": 360
+    },
+    "tiers": [
+      "rough",
+      "preview",
+      "film"
+    ],
+    "frames": [
+      28,
+      83,
+      139,
+      209,
+      277
+    ],
+    "finished": true,
+    "disk": {
+      "freeGb": 15.6,
+      "wantGb": 10,
+      "short": false,
+      "line": "free disk: 15.6 GB; work.freeDiskGb asks 10 GB -- ok"
+    },
+    "takeMadeTwice": {
+      "a": {
+        "file": "out/work/determinism/take-a.json",
+        "bytes": 20566,
+        "sha256": "6556e9d10f9b4b3cfa144fc0607f403dc69c51df94cd2382c3db4daa6044b759",
+        "pageSha256": "6556e9d10f9b4b3cfa144fc0607f403dc69c51df94cd2382c3db4daa6044b759",
+        "ticks": 555,
+        "frames": 278,
+        "seed": 1922,
+        "preset": "heavy-test",
+        "unitSeconds": 1.95
+      },
+      "b": {
+        "file": "out/work/determinism/take-b.json",
+        "bytes": 20566,
+        "sha256": "6556e9d10f9b4b3cfa144fc0607f403dc69c51df94cd2382c3db4daa6044b759",
+        "pageSha256": "6556e9d10f9b4b3cfa144fc0607f403dc69c51df94cd2382c3db4daa6044b759",
+        "ticks": 555,
+        "frames": 278,
+        "seed": 1922,
+        "preset": "heavy-test",
+        "unitSeconds": 1.99
+      },
+      "sameFile": true,
+      "takeSha256": "6556e9d10f9b4b3cfa144fc0607f403dc69c51df94cd2382c3db4daa6044b759",
+      "what": "sha256 of the take file in its place (out/work/determinism/take-a.json); the page gives the same hash of the same text"
+    },
+    "byTier": {
+      "rough": {
+        "samples": 1,
+        "outOfOrderOrder": [
+          277,
+          209,
+          83,
+          139,
+          28
+        ],
+        "frames": [
+          {
+            "frame": 28,
+            "tick": 56,
+            "pixelsSha256": "0a19efd0b57bb73bc247be99d5cf46a17bd25c31cdf4b3d37d7fa944e9152c45",
+            "file": "out/work/determinism/run/heavy-test.walk.rough.640x360.frame00028.png",
+            "fileSha256": "892c36295963cb3c654a9299eb0dd7b318d46ab2d676db665ecbd62065d4168d",
+            "alone": "0a19efd0b57bb73bc247be99d5cf46a17bd25c31cdf4b3d37d7fa944e9152c45",
+            "inARun": "0a19efd0b57bb73bc247be99d5cf46a17bd25c31cdf4b3d37d7fa944e9152c45",
+            "inARunAgain": "0a19efd0b57bb73bc247be99d5cf46a17bd25c31cdf4b3d37d7fa944e9152c45",
+            "outOfOrder": "0a19efd0b57bb73bc247be99d5cf46a17bd25c31cdf4b3d37d7fa944e9152c45",
+            "twiceInARow": "0a19efd0b57bb73bc247be99d5cf46a17bd25c31cdf4b3d37d7fa944e9152c45",
+            "measured": true,
+            "samePixelsEveryWay": true,
+            "sameFileBothRuns": true
+          },
+          {
+            "frame": 83,
+            "tick": 166,
+            "pixelsSha256": "8220c9e5367faead3dc4c8632afaf9f98b7db4e7d0bf9fe995038acfe8ad8eb0",
+            "file": "out/work/determinism/run/heavy-test.walk.rough.640x360.frame00083.png",
+            "fileSha256": "41647554c99222f84cc5c3cd0664c980327fd13e12af02dbf61da48cc1792488",
+            "alone": "8220c9e5367faead3dc4c8632afaf9f98b7db4e7d0bf9fe995038acfe8ad8eb0",
+            "inARun": "8220c9e5367faead3dc4c8632afaf9f98b7db4e7d0bf9fe995038acfe8ad8eb0",
+            "inARunAgain": "8220c9e5367faead3dc4c8632afaf9f98b7db4e7d0bf9fe995038acfe8ad8eb0",
+            "outOfOrder": "8220c9e5367faead3dc4c8632afaf9f98b7db4e7d0bf9fe995038acfe8ad8eb0",
+            "twiceInARow": "8220c9e5367faead3dc4c8632afaf9f98b7db4e7d0bf9fe995038acfe8ad8eb0",
+            "measured": true,
+            "samePixelsEveryWay": true,
+            "sameFileBothRuns": true
+          },
+          {
+            "frame": 139,
+            "tick": 278,
+            "pixelsSha256": "3f6434ebf72c8fe480e767c03fe9dcecb50f3e9e41d5404d50029ee3c16f0de1",
+            "file": "out/work/determinism/run/heavy-test.walk.rough.640x360.frame00139.png",
+            "fileSha256": "e174adb4bedf46bec708b345190411602edd9b70c0fd54e2abce6df0f2529a33",
+            "alone": "3f6434ebf72c8fe480e767c03fe9dcecb50f3e9e41d5404d50029ee3c16f0de1",
+            "inARun": "3f6434ebf72c8fe480e767c03fe9dcecb50f3e9e41d5404d50029ee3c16f0de1",
+            "inARunAgain": "3f6434ebf72c8fe480e767c03fe9dcecb50f3e9e41d5404d50029ee3c16f0de1",
+            "outOfOrder": "3f6434ebf72c8fe480e767c03fe9dcecb50f3e9e41d5404d50029ee3c16f0de1",
+            "twiceInARow": "3f6434ebf72c8fe480e767c03fe9dcecb50f3e9e41d5404d50029ee3c16f0de1",
+            "measured": true,
+            "samePixelsEveryWay": true,
+            "sameFileBothRuns": true
+          },
+          {
+            "frame": 209,
+            "tick": 418,
+            "pixelsSha256": "0ad963c1c07521dc3f034b337daac363b4b4d80b59b826b6c034dab1de3901ce",
+            "file": "out/work/determinism/run/heavy-test.walk.rough.640x360.frame00209.png",
+            "fileSha256": "e5fc5306c76b36f93888abfb29a6b8bde8fdae038b8cde7232f8262aaad12a09",
+            "alone": "0ad963c1c07521dc3f034b337daac363b4b4d80b59b826b6c034dab1de3901ce",
+            "inARun": "0ad963c1c07521dc3f034b337daac363b4b4d80b59b826b6c034dab1de3901ce",
+            "inARunAgain": "0ad963c1c07521dc3f034b337daac363b4b4d80b59b826b6c034dab1de3901ce",
+            "outOfOrder": "0ad963c1c07521dc3f034b337daac363b4b4d80b59b826b6c034dab1de3901ce",
+            "twiceInARow": "0ad963c1c07521dc3f034b337daac363b4b4d80b59b826b6c034dab1de3901ce",
+            "measured": true,
+            "samePixelsEveryWay": true,
+            "sameFileBothRuns": true
+          },
+          {
+            "frame": 277,
+            "tick": 554,
+            "pixelsSha256": "0fb6f72bfc2634bedf3151b53b5de909717d579ef3c8cbe645fb671eb98139a5",
+            "file": "out/work/determinism/run/heavy-test.walk.rough.640x360.frame00277.png",
+            "fileSha256": "460e84319ddcee2af6c5f5e295f9bbc8f7d0a632a46e8bb92fc217e7bc69b5cb",
+            "alone": "0fb6f72bfc2634bedf3151b53b5de909717d579ef3c8cbe645fb671eb98139a5",
+            "inARun": "0fb6f72bfc2634bedf3151b53b5de909717d579ef3c8cbe645fb671eb98139a5",
+            "inARunAgain": "0fb6f72bfc2634bedf3151b53b5de909717d579ef3c8cbe645fb671eb98139a5",
+            "outOfOrder": "0fb6f72bfc2634bedf3151b53b5de909717d579ef3c8cbe645fb671eb98139a5",
+            "twiceInARow": "0fb6f72bfc2634bedf3151b53b5de909717d579ef3c8cbe645fb671eb98139a5",
+            "measured": true,
+            "samePixelsEveryWay": true,
+            "sameFileBothRuns": true
+          }
+        ]
+      },
+      "preview": {
+        "samples": 4,
+        "outOfOrderOrder": [
+          277,
+          209,
+          83,
+          139,
+          28
+        ],
+        "frames": [
+          {
+            "frame": 28,
+            "tick": 56,
+            "pixelsSha256": "8e145435aa2b3d9f317da76a0227cabea11eea9015587f5649321200bc69d5c3",
+            "file": "out/work/determinism/run/heavy-test.walk.preview.640x360.frame00028.png",
+            "fileSha256": "fc5f61259f10d528fc10f077174b597a9e59efc6d8ef96996f80fe32b23d95a8",
+            "alone": "8e145435aa2b3d9f317da76a0227cabea11eea9015587f5649321200bc69d5c3",
+            "inARun": "8e145435aa2b3d9f317da76a0227cabea11eea9015587f5649321200bc69d5c3",
+            "inARunAgain": "8e145435aa2b3d9f317da76a0227cabea11eea9015587f5649321200bc69d5c3",
+            "outOfOrder": "8e145435aa2b3d9f317da76a0227cabea11eea9015587f5649321200bc69d5c3",
+            "twiceInARow": "8e145435aa2b3d9f317da76a0227cabea11eea9015587f5649321200bc69d5c3",
+            "measured": true,
+            "samePixelsEveryWay": true,
+            "sameFileBothRuns": true
+          },
+          {
+            "frame": 83,
+            "tick": 166,
+            "pixelsSha256": "e230f9eb3ed3aa9c1be19f867df881fe5c2d186fe3d0df3552e25fce9bc5eede",
+            "file": "out/work/determinism/run/heavy-test.walk.preview.640x360.frame00083.png",
+            "fileSha256": "a275249cfd9e33e3ded122335a8d55c7569ab2c15aec9cc2fc54955c1b4808df",
+            "alone": "e230f9eb3ed3aa9c1be19f867df881fe5c2d186fe3d0df3552e25fce9bc5eede",
+            "inARun": "e230f9eb3ed3aa9c1be19f867df881fe5c2d186fe3d0df3552e25fce9bc5eede",
+            "inARunAgain": "e230f9eb3ed3aa9c1be19f867df881fe5c2d186fe3d0df3552e25fce9bc5eede",
+            "outOfOrder": "e230f9eb3ed3aa9c1be19f867df881fe5c2d186fe3d0df3552e25fce9bc5eede",
+            "twiceInARow": "e230f9eb3ed3aa9c1be19f867df881fe5c2d186fe3d0df3552e25fce9bc5eede",
+            "measured": true,
+            "samePixelsEveryWay": true,
+            "sameFileBothRuns": true
+          },
+          {
+            "frame": 139,
+            "tick": 278,
+            "pixelsSha256": "826695dc0ea45fd199ededb0047e31f79e47c3bb0c8e0066559af97e3f906154",
+            "file": "out/work/determinism/run/heavy-test.walk.preview.640x360.frame00139.png",
+            "fileSha256": "c3582bffebaf8fc18921dc757b54cb72c97e7cf2c581088429d5e5d5851928c3",
+            "alone": "826695dc0ea45fd199ededb0047e31f79e47c3bb0c8e0066559af97e3f906154",
+            "inARun": "826695dc0ea45fd199ededb0047e31f79e47c3bb0c8e0066559af97e3f906154",
+            "inARunAgain": "826695dc0ea45fd199ededb0047e31f79e47c3bb0c8e0066559af97e3f906154",
+            "outOfOrder": "826695dc0ea45fd199ededb0047e31f79e47c3bb0c8e0066559af97e3f906154",
+            "twiceInARow": "826695dc0ea45fd199ededb0047e31f79e47c3bb0c8e0066559af97e3f906154",
+            "measured": true,
+            "samePixelsEveryWay": true,
+            "sameFileBothRuns": true
+          },
+          {
+            "frame": 209,
+            "tick": 418,
+            "pixelsSha256": "049e5c24333e50a88c4f00b32bdb4d1709ec8d0d112c4fec91c395f70114f40d",
+            "file": "out/work/determinism/run/heavy-test.walk.preview.640x360.frame00209.png",
+            "fileSha256": "b95ee86185be2b6319a71ab15c6ae785f21f1888cf1406d34fafa0f5911b5eec",
+            "alone": "049e5c24333e50a88c4f00b32bdb4d1709ec8d0d112c4fec91c395f70114f40d",
+            "inARun": "049e5c24333e50a88c4f00b32bdb4d1709ec8d0d112c4fec91c395f70114f40d",
+            "inARunAgain": "049e5c24333e50a88c4f00b32bdb4d1709ec8d0d112c4fec91c395f70114f40d",
+            "outOfOrder": "049e5c24333e50a88c4f00b32bdb4d1709ec8d0d112c4fec91c395f70114f40d",
+            "twiceInARow": "049e5c24333e50a88c4f00b32bdb4d1709ec8d0d112c4fec91c395f70114f40d",
+            "measured": true,
+            "samePixelsEveryWay": true,
+            "sameFileBothRuns": true
+          },
+          {
+            "frame": 277,
+            "tick": 554,
+            "pixelsSha256": "0a6aeb3c435bf825b06ea501f4ba1f4188885e81d1c019c86620663d3e043783",
+            "file": "out/work/determinism/run/heavy-test.walk.preview.640x360.frame00277.png",
+            "fileSha256": "384fffcb65183725208bb3fe2a1d33f2519234b867bbdd33a06e8b22725bc454",
+            "alone": "0a6aeb3c435bf825b06ea501f4ba1f4188885e81d1c019c86620663d3e043783",
+            "inARun": "0a6aeb3c435bf825b06ea501f4ba1f4188885e81d1c019c86620663d3e043783",
+            "inARunAgain": "0a6aeb3c435bf825b06ea501f4ba1f4188885e81d1c019c86620663d3e043783",
+            "outOfOrder": "0a6aeb3c435bf825b06ea501f4ba1f4188885e81d1c019c86620663d3e043783",
+            "twiceInARow": "0a6aeb3c435bf825b06ea501f4ba1f4188885e81d1c019c86620663d3e043783",
+            "measured": true,
+            "samePixelsEveryWay": true,
+            "sameFileBothRuns": true
+          }
+        ]
+      },
+      "film": {
+        "samples": 16,
+        "outOfOrderOrder": [
+          277,
+          209,
+          83,
+          139,
+          28
+        ],
+        "frames": [
+          {
+            "frame": 28,
+            "tick": 56,
+            "pixelsSha256": "a92c4e65eda3299391c1cddcec6777588adcf76350b91b82df6e3e93503092d2",
+            "file": "out/work/determinism/run/heavy-test.walk.film.640x360.frame00028.png",
+            "fileSha256": "ef1db3935c0ea9de9dd66b3bd424cfb58ee7f424cc649663773d7ce84f10c880",
+            "alone": "a92c4e65eda3299391c1cddcec6777588adcf76350b91b82df6e3e93503092d2",
+            "inARun": "a92c4e65eda3299391c1cddcec6777588adcf76350b91b82df6e3e93503092d2",
+            "inARunAgain": "a92c4e65eda3299391c1cddcec6777588adcf76350b91b82df6e3e93503092d2",
+            "outOfOrder": "a92c4e65eda3299391c1cddcec6777588adcf76350b91b82df6e3e93503092d2",
+            "twiceInARow": "a92c4e65eda3299391c1cddcec6777588adcf76350b91b82df6e3e93503092d2",
+            "measured": true,
+            "samePixelsEveryWay": true,
+            "sameFileBothRuns": true
+          },
+          {
+            "frame": 83,
+            "tick": 166,
+            "pixelsSha256": "8e295996d8ef62d865b0638b4f76ed3599fc62d736ae6c9c0ccfa9c88706c049",
+            "file": "out/work/determinism/run/heavy-test.walk.film.640x360.frame00083.png",
+            "fileSha256": "dc6b59ea657a71d78b8158d4cfdd853e7702fed28e075819df0b5a8eeb074223",
+            "alone": "8e295996d8ef62d865b0638b4f76ed3599fc62d736ae6c9c0ccfa9c88706c049",
+            "inARun": "8e295996d8ef62d865b0638b4f76ed3599fc62d736ae6c9c0ccfa9c88706c049",
+            "inARunAgain": "8e295996d8ef62d865b0638b4f76ed3599fc62d736ae6c9c0ccfa9c88706c049",
+            "outOfOrder": "8e295996d8ef62d865b0638b4f76ed3599fc62d736ae6c9c0ccfa9c88706c049",
+            "twiceInARow": "8e295996d8ef62d865b0638b4f76ed3599fc62d736ae6c9c0ccfa9c88706c049",
+            "measured": true,
+            "samePixelsEveryWay": true,
+            "sameFileBothRuns": true
+          },
+          {
+            "frame": 139,
+            "tick": 278,
+            "pixelsSha256": "437e6c534ce44a0b306643259354fe2ef50491ad96782d975d4959b1b025c5b0",
+            "file": "out/work/determinism/run/heavy-test.walk.film.640x360.frame00139.png",
+            "fileSha256": "9cf3d0a71ca8c2ac256bf7cd7191e92fc935aadfe54c50b71d305003c4c8f279",
+            "alone": "437e6c534ce44a0b306643259354fe2ef50491ad96782d975d4959b1b025c5b0",
+            "inARun": "437e6c534ce44a0b306643259354fe2ef50491ad96782d975d4959b1b025c5b0",
+            "inARunAgain": "437e6c534ce44a0b306643259354fe2ef50491ad96782d975d4959b1b025c5b0",
+            "outOfOrder": "437e6c534ce44a0b306643259354fe2ef50491ad96782d975d4959b1b025c5b0",
+            "twiceInARow": "437e6c534ce44a0b306643259354fe2ef50491ad96782d975d4959b1b025c5b0",
+            "measured": true,
+            "samePixelsEveryWay": true,
+            "sameFileBothRuns": true
+          },
+          {
+            "frame": 209,
+            "tick": 418,
+            "pixelsSha256": "28daea5c7e0db7e4587ead0cd86e6f0cbc9be06d397eee53253f38738a3f57d4",
+            "file": "out/work/determinism/run/heavy-test.walk.film.640x360.frame00209.png",
+            "fileSha256": "3680ce221a8d2022636ba11bdfb5fb1284f12013fd8ce282ab8cfbf53eae4b26",
+            "alone": "28daea5c7e0db7e4587ead0cd86e6f0cbc9be06d397eee53253f38738a3f57d4",
+            "inARun": "28daea5c7e0db7e4587ead0cd86e6f0cbc9be06d397eee53253f38738a3f57d4",
+            "inARunAgain": "28daea5c7e0db7e4587ead0cd86e6f0cbc9be06d397eee53253f38738a3f57d4",
+            "outOfOrder": "28daea5c7e0db7e4587ead0cd86e6f0cbc9be06d397eee53253f38738a3f57d4",
+            "twiceInARow": "28daea5c7e0db7e4587ead0cd86e6f0cbc9be06d397eee53253f38738a3f57d4",
+            "measured": true,
+            "samePixelsEveryWay": true,
+            "sameFileBothRuns": true
+          },
+          {
+            "frame": 277,
+            "tick": 554,
+            "pixelsSha256": "635ffd1b35fa6158e1ff015af2c6d471a4bb652a35b23721ee23573e3b4e6e05",
+            "file": "out/work/determinism/run/heavy-test.walk.film.640x360.frame00277.png",
+            "fileSha256": "26012d2963dd79145f5e87699d21347bc701fc3ce55d3f6948a32975de3da378",
+            "alone": "635ffd1b35fa6158e1ff015af2c6d471a4bb652a35b23721ee23573e3b4e6e05",
+            "inARun": "635ffd1b35fa6158e1ff015af2c6d471a4bb652a35b23721ee23573e3b4e6e05",
+            "inARunAgain": "635ffd1b35fa6158e1ff015af2c6d471a4bb652a35b23721ee23573e3b4e6e05",
+            "outOfOrder": "635ffd1b35fa6158e1ff015af2c6d471a4bb652a35b23721ee23573e3b4e6e05",
+            "twiceInARow": "635ffd1b35fa6158e1ff015af2c6d471a4bb652a35b23721ee23573e3b4e6e05",
+            "measured": true,
+            "samePixelsEveryWay": true,
+            "sameFileBothRuns": true
+          }
+        ]
+      }
+    },
+    "verdict": "SAME: the take made twice is one file, and every frame is byte-identical alone, in a run, in a run again and out of order"
+  },
+  "budget": {
+    "project": "Desert Tomb Expedition",
+    "madeAtMountainTime": "Dec 2, 2026, 7:22:21 PM MST",
+    "commit": "d5af8377241de193aaa5f0879c3b19b36c89c0a8",
+    "branch": "agent/scaffold",
+    "workingTreeClean": true,
+    "codeHash": "cfab2b7f9620cce22109ac47915549495c548c42f6409f59713d69db2a7bca2d",
+    "machine": {
+      "hostname": "space-sandbox",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "6.1.155",
+      "cpus": 4,
+      "cpuModel": "Intel(R) Xeon(R) Processor @ 2.90GHz",
+      "memGb": 7.8,
+      "node": "v20.20.2"
+    },
+    "what": "npm run budget",
+    "commandLine": "npm run budget",
+    "view": "heavy-test.fixed",
+    "seed": 1922,
+    "preset": "heavy-test",
+    "finished": true,
+    "drawing": {
+      "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "browser": "Google Chrome for Testing 159.0.8154.6",
+      "extensionsUsed": [
+        "EXT_color_buffer_float"
+      ],
+      "offOriginRequests": []
+    },
+    "disk": {
+      "freeGb": 15.6,
+      "wantGb": 10,
+      "short": false,
+      "line": "free disk: 15.6 GB; work.freeDiskGb asks 10 GB -- ok"
+    },
+    "secondsPerFrame": {
+      "rough": {
+        "formats.preview": {
+          "tier": "rough",
+          "size": "1280x720",
+          "pixels": 921600,
+          "measured": true,
+          "how": "MEASURED",
+          "secondsPerFrame": 0.94,
+          "firstFrameSeconds": 3.04,
+          "loadSeconds": 1.29,
+          "samples": 1,
+          "drawCallsWholeFrame": 512,
+          "drawCallsASample": 183,
+          "trianglesASample": 37820,
+          "samePixelsBothDraws": true,
+          "pixelsSha256": "808f249109eed05f5e27ada08111610d78b1f8ea21a78d7975a721b5567edbf0",
+          "what": "the second of two draws of the view on one load (the first also compiles shaders); it includes reading the pixels back and hashing them in the page"
+        },
+        "formats.sceneStill": {
+          "tier": "rough",
+          "size": "2720x1530",
+          "pixels": 4161600,
+          "measured": true,
+          "how": "MEASURED",
+          "secondsPerFrame": 3.15,
+          "firstFrameSeconds": 5.5,
+          "loadSeconds": 1.38,
+          "samples": 1,
+          "drawCallsWholeFrame": 512,
+          "drawCallsASample": 183,
+          "trianglesASample": 37820,
+          "samePixelsBothDraws": true,
+          "pixelsSha256": "91885a097bd6fdd3c11868ff5eef6b01f7d499d1e41dc0bd2be1935298f9d78d",
+          "what": "the second of two draws of the view on one load (the first also compiles shaders); it includes reading the pixels back and hashing them in the page"
+        },
+        "final 3840x2160": {
+          "tier": "rough",
+          "size": "3840x2160",
+          "pixels": 8294400,
+          "measured": true,
+          "how": "MEASURED",
+          "secondsPerFrame": 5.74,
+          "firstFrameSeconds": 8.26,
+          "loadSeconds": 1.41,
+          "samples": 1,
+          "drawCallsWholeFrame": 512,
+          "drawCallsASample": 183,
+          "trianglesASample": 37820,
+          "samePixelsBothDraws": true,
+          "pixelsSha256": "fd588b8813de39cd274bd790eb991639bb4ab1aeab04d53974a5dee916ba4d99",
+          "what": "the second of two draws of the view on one load (the first also compiles shaders); it includes reading the pixels back and hashing them in the page"
+        }
+      },
+      "preview": {
+        "formats.preview": {
+          "tier": "preview",
+          "size": "1280x720",
+          "pixels": 921600,
+          "measured": true,
+          "how": "MEASURED",
+          "secondsPerFrame": 5.82,
+          "firstFrameSeconds": 10.23,
+          "loadSeconds": 2.7,
+          "samples": 4,
+          "drawCallsWholeFrame": 1774,
+          "drawCallsASample": 183,
+          "trianglesASample": 470060,
+          "samePixelsBothDraws": true,
+          "pixelsSha256": "443f940a75a155418ab4572c20970b2d59db7e7336c595837a4df127ae72d188",
+          "what": "the second of two draws of the view on one load (the first also compiles shaders); it includes reading the pixels back and hashing them in the page"
+        },
+        "formats.sceneStill": {
+          "tier": "preview",
+          "size": "2720x1530",
+          "pixels": 4161600,
+          "measured": true,
+          "how": "MEASURED",
+          "secondsPerFrame": 15.97,
+          "firstFrameSeconds": 20.35,
+          "loadSeconds": 2.88,
+          "samples": 4,
+          "drawCallsWholeFrame": 1774,
+          "drawCallsASample": 183,
+          "trianglesASample": 470060,
+          "samePixelsBothDraws": true,
+          "pixelsSha256": "8c0a507ea4d843dd8f5a812c279342518cc7b64fb15494cb6182f234b2197476",
+          "what": "the second of two draws of the view on one load (the first also compiles shaders); it includes reading the pixels back and hashing them in the page"
+        },
+        "final 3840x2160": {
+          "tier": "preview",
+          "size": "3840x2160",
+          "pixels": 8294400,
+          "measured": true,
+          "how": "MEASURED",
+          "secondsPerFrame": 27.93,
+          "firstFrameSeconds": 32.09,
+          "loadSeconds": 2.69,
+          "samples": 4,
+          "drawCallsWholeFrame": 1774,
+          "drawCallsASample": 183,
+          "trianglesASample": 470060,
+          "samePixelsBothDraws": true,
+          "pixelsSha256": "e20816882f19ae8cefa3ffab7799cf0b00c2906948ab632f0e432d2f918025b8",
+          "what": "the second of two draws of the view on one load (the first also compiles shaders); it includes reading the pixels back and hashing them in the page"
+        }
+      },
+      "film": {
+        "formats.preview": {
+          "tier": "film",
+          "size": "1280x720",
+          "pixels": 921600,
+          "measured": true,
+          "how": "MEASURED",
+          "secondsPerFrame": 30.77,
+          "firstFrameSeconds": 35.42,
+          "loadSeconds": 2.52,
+          "samples": 16,
+          "drawCallsWholeFrame": 5324,
+          "drawCallsASample": 183,
+          "trianglesASample": 470060,
+          "samePixelsBothDraws": true,
+          "pixelsSha256": "5b23ec398b7fdec8a8b698a62486d6c91e7e7527fe1554e1684033bcb5912e07",
+          "what": "the second of two draws of the view on one load (the first also compiles shaders); it includes reading the pixels back and hashing them in the page"
+        },
+        "formats.sceneStill": {
+          "tier": "film",
+          "size": "2720x1530",
+          "pixels": 4161600,
+          "measured": true,
+          "how": "MEASURED",
+          "secondsPerFrame": 77.83,
+          "firstFrameSeconds": 77.83,
+          "loadSeconds": 2.79,
+          "samples": 16,
+          "drawCallsWholeFrame": 5324,
+          "drawCallsASample": 183,
+          "trianglesASample": 470060,
+          "samePixelsBothDraws": null,
+          "pixelsSha256": "16e7f7fa109263ea9dfe73849b6b09aa59b62b833f9cbbcf42523e483a134ca6",
+          "what": "one draw of the view on a fresh load (a long frame is drawn once; it includes compiling shaders, reading the pixels back and hashing them in the page)"
+        },
+        "final 3840x2160": {
+          "tier": "film",
+          "size": "3840x2160",
+          "pixels": 8294400,
+          "measured": true,
+          "how": "MEASURED",
+          "secondsPerFrame": 129.38,
+          "firstFrameSeconds": 129.38,
+          "loadSeconds": 2.55,
+          "samples": 16,
+          "drawCallsWholeFrame": 5324,
+          "drawCallsASample": 183,
+          "trianglesASample": 470060,
+          "samePixelsBothDraws": null,
+          "pixelsSha256": "a85639541c4959cd4f2b5aa97de80097a97b737511331c09d2d46fdb7cba1d29",
+          "what": "one draw of the view on a fresh load (a long frame is drawn once; it includes compiling shaders, reading the pixels back and hashing them in the page)"
+        }
+      }
+    },
+    "loadSeconds": {
+      "how": "MEASURED",
+      "what": "from asking for the page (capture mode, built site, local server) to __DTE__.ready, by tier and size; it includes painting the test textures by code",
+      "byUnit": [
+        {
+          "unit": "rough.1280x720",
+          "loadSeconds": 1.29
+        },
+        {
+          "unit": "rough.2720x1530",
+          "loadSeconds": 1.38
+        },
+        {
+          "unit": "rough.3840x2160",
+          "loadSeconds": 1.41
+        },
+        {
+          "unit": "preview.1280x720",
+          "loadSeconds": 2.7
+        },
+        {
+          "unit": "preview.2720x1530",
+          "loadSeconds": 2.88
+        },
+        {
+          "unit": "preview.3840x2160",
+          "loadSeconds": 2.69
+        },
+        {
+          "unit": "film.1280x720",
+          "loadSeconds": 2.52
+        },
+        {
+          "unit": "film.2720x1530",
+          "loadSeconds": 2.79
+        },
+        {
+          "unit": "film.3840x2160",
+          "loadSeconds": 2.55
+        }
+      ]
+    },
+    "estimates": {
+      "wholeFilmPreview": {
+        "how": "WORKED OUT from a MEASURED frame time",
+        "what": "the whole film at the preview tier at formats.preview",
+        "frames": 5400,
+        "framesFrom": "film.maxSeconds (180) x film.fps (30)",
+        "secondsPerFrame": 5.82,
+        "hoursOneProcess": 8.73,
+        "hoursIfProcessesScaled": 4.37,
+        "processesNote": "work.renderProcessesPerMachine is 2. Whether 2 processes on this machine halve the time is UNKNOWN: software drawing already uses the processors, and it was not measured here.",
+        "caution": "The frame time is the heavy test scene from its one fixed view with all sixteen fires lit. The real film is other scenes; this is a planning number, not a promise."
+      },
+      "finalRender": {
+        "how": "WORKED OUT from a MEASURED frame time",
+        "what": "the final render at the film tier at 3840x2160",
+        "frames": 5400,
+        "framesFrom": "film.maxSeconds (180) x film.fps (30)",
+        "secondsPerFrame": 129.38,
+        "hoursOneProcess": 194.07,
+        "hoursIfProcessesScaled": 97.04,
+        "processesNote": "work.renderProcessesPerMachine is 2. Whether 2 processes on this machine halve the time is UNKNOWN: software drawing already uses the processors, and it was not measured here.",
+        "caution": "The frame time is the heavy test scene from its one fixed view with all sixteen fires lit. The real film is other scenes; this is a planning number, not a promise."
+      }
+    },
+    "sceneStats": {
+      "triangles": 40380,
+      "meshes": 133,
+      "textureMb": 73.3,
+      "lights": 16,
+      "specks": 3000,
+      "sparks": 192
+    },
+    "roughBudgets": {
+      "from": "budgets.rough",
+      "limits": {
+        "triangles": 200000,
+        "drawCalls": 100,
+        "textureMb": 256,
+        "note": "STATED starting numbers for a Quest 3 browser, not measured; the Quest stage owns the real ones"
+      },
+      "measuredAtRough": {
+        "drawCallsASample": 183,
+        "drawCallsWholeFrame": 512,
+        "trianglesASample": 37820,
+        "textureMb": 73.3
+      },
+      "note": "The heavy test scene is not the world and nothing in it ships; these say how it sits against the live limits of the rough tier."
+    }
+  },
+  "caps": {
+    "project": "Desert Tomb Expedition",
+    "madeAtMountainTime": "Dec 2, 2026, 7:01:24 PM MST",
+    "commit": "a9aea0220d54b431b5cbeefcd939ad5c5d853f57",
+    "branch": "agent/scaffold",
+    "workingTreeClean": true,
+    "codeHash": "cfab2b7f9620cce22109ac47915549495c548c42f6409f59713d69db2a7bca2d",
+    "machine": {
+      "hostname": "space-sandbox",
+      "platform": "linux",
+      "arch": "x64",
+      "release": "6.1.155",
+      "cpus": 4,
+      "cpuModel": "Intel(R) Xeon(R) Processor @ 2.90GHz",
+      "memGb": 7.8,
+      "node": "v20.20.2"
+    },
+    "what": "npm run caps",
+    "format": "none",
+    "tier": "none",
+    "browser": {
+      "executablePath": "/home/user/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell",
+      "revision": "1255",
+      "kind": "chromium headless shell",
+      "version": "Google Chrome for Testing 159.0.8154.6",
+      "browserVersion": "159.0.8154.6",
+      "flags": [
+        "--use-angle=swiftshader",
+        "--use-gl=angle",
+        "--enable-unsafe-swiftshader",
+        "--ignore-gpu-blocklist",
+        "--force-color-profile=srgb",
+        "--force-device-scale-factor=1",
+        "--disable-gpu-vsync",
+        "--disable-background-timer-throttling",
+        "--disable-renderer-backgrounding",
+        "--disable-backgrounding-occluded-windows",
+        "--hide-scrollbars",
+        "--mute-audio"
+      ]
+    },
+    "software": true,
+    "caps": {
+      "webgl2": true,
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "shadingLanguageVersion": "WebGL GLSL ES 3.00 (OpenGL ES GLSL ES 3.0 Chromium)",
+      "vendor": "WebKit",
+      "renderer": "WebKit WebGL",
+      "unmaskedVendor": "Google Inc. (Google)",
+      "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "contextAttributes": {
+        "alpha": false,
+        "antialias": false,
+        "depth": true,
+        "desynchronized": false,
+        "failIfMajorPerformanceCaveat": false,
+        "powerPreference": "default",
+        "premultipliedAlpha": true,
+        "preserveDrawingBuffer": false,
+        "stencil": false,
+        "xrCompatible": false
+      },
+      "limits": {
+        "MAX_TEXTURE_SIZE": 8192,
+        "MAX_CUBE_MAP_TEXTURE_SIZE": 16384,
+        "MAX_3D_TEXTURE_SIZE": 2048,
+        "MAX_ARRAY_TEXTURE_LAYERS": 2048,
+        "MAX_RENDERBUFFER_SIZE": 8192,
+        "MAX_VIEWPORT_DIMS": [
+          8192,
+          8192
+        ],
+        "MAX_TEXTURE_IMAGE_UNITS": 32,
+        "MAX_COMBINED_TEXTURE_IMAGE_UNITS": 64,
+        "MAX_VERTEX_TEXTURE_IMAGE_UNITS": 32,
+        "MAX_VERTEX_ATTRIBS": 16,
+        "MAX_VERTEX_UNIFORM_VECTORS": 4096,
+        "MAX_FRAGMENT_UNIFORM_VECTORS": 4096,
+        "MAX_VARYING_VECTORS": 31,
+        "MAX_DRAW_BUFFERS": 6,
+        "MAX_COLOR_ATTACHMENTS": 6,
+        "MAX_SAMPLES": 4,
+        "MAX_UNIFORM_BUFFER_BINDINGS": 72,
+        "MAX_ELEMENTS_VERTICES": 2147483647,
+        "MAX_ELEMENTS_INDICES": 2147483647,
+        "ALIASED_LINE_WIDTH_RANGE": [
+          1,
+          1
+        ],
+        "ALIASED_POINT_SIZE_RANGE": [
+          1,
+          1023
+        ]
+      },
+      "precision": {
+        "fragmentHighFloat": [
+          127,
+          127,
+          23
+        ],
+        "fragmentMediumFloat": [
+          15,
+          15,
+          10
+        ],
+        "vertexHighFloat": [
+          127,
+          127,
+          23
+        ],
+        "fragmentHighInt": [
+          31,
+          30,
+          0
+        ]
+      },
+      "extensions": [
+        "EXT_clip_control",
+        "EXT_color_buffer_float",
+        "EXT_color_buffer_half_float",
+        "EXT_conservative_depth",
+        "EXT_depth_clamp",
+        "EXT_disjoint_timer_query_webgl2",
+        "EXT_float_blend",
+        "EXT_polygon_offset_clamp",
+        "EXT_texture_compression_bptc",
+        "EXT_texture_compression_rgtc",
+        "EXT_texture_filter_anisotropic",
+        "EXT_texture_mirror_clamp_to_edge",
+        "NV_shader_noperspective_interpolation",
+        "OES_draw_buffers_indexed",
+        "OES_sample_variables",
+        "OES_shader_multisample_interpolation",
+        "OES_texture_float_linear",
+        "OVR_multiview2",
+        "WEBGL_clip_cull_distance",
+        "WEBGL_compressed_texture_astc",
+        "WEBGL_compressed_texture_etc",
+        "WEBGL_compressed_texture_etc1",
+        "WEBGL_compressed_texture_s3tc",
+        "WEBGL_compressed_texture_s3tc_srgb",
+        "WEBGL_debug_renderer_info",
+        "WEBGL_debug_shaders",
+        "WEBGL_lose_context",
+        "WEBGL_multi_draw",
+        "WEBGL_polygon_mode",
+        "WEBGL_shader_pixel_local_storage",
+        "WEBGL_stencil_texturing"
+      ],
+      "proofs": {
+        "EXT_color_buffer_float": {
+          "present": true,
+          "RGBA16F": {
+            "complete": true,
+            "readBack": [
+              0.25,
+              1.5,
+              3,
+              1
+            ],
+            "error": 0
+          },
+          "RGBA32F": {
+            "complete": true,
+            "readBack": [
+              0.25,
+              1.5,
+              3,
+              1
+            ],
+            "error": 0
+          }
+        }
+      },
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+      "hardwareConcurrency": 4,
+      "xr": false
+    }
+  }
+}

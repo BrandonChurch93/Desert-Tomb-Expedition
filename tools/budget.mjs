@@ -39,11 +39,11 @@ for (const tier of tiers) {
       try {
         const t0 = nowS(); const first = await s.call('still', view); const t1 = nowS(); const second = once ? first : await s.call('still', view); const t2 = nowS();
         const info = await s.call('info');
-        return { loadSeconds: r2(s.loadSeconds), drawnOnce: once, firstFrameSeconds: r2(t1 - t0), secondFrameSeconds: once ? null : r2(t2 - t1), samples: first.samples, samePixelsBothDraws: first.sha256 === second.sha256, pixelsSha256: first.sha256, offOriginRequests: s.offOriginRequests, glRenderer: info.gl.renderer, extensionsUsed: info.extensionsUsed, sceneStats: info.scene.stats, browser: s.chromium.version };
+        return { loadSeconds: r2(s.loadSeconds), drawnOnce: once, firstFrameSeconds: r2(t1 - t0), secondFrameSeconds: once ? null : r2(t2 - t1), samples: first.samples, drawCalls: first.drawCalls, drawCallsASample: first.drawCallsASample, trianglesASample: first.trianglesASample, samePixelsBothDraws: first.sha256 === second.sha256, pixelsSha256: first.sha256, offOriginRequests: s.offOriginRequests, glRenderer: info.gl.renderer, extensionsUsed: info.extensionsUsed, sceneStats: info.scene.stats, browser: s.chromium.version };
       } finally { await s.close(); }
     });
     if (!u) continue;
-    measures[tier][size.name] = { tier, size: `${size.width}x${size.height}`, pixels: px(size), measured: true, how: 'MEASURED', secondsPerFrame: u.drawnOnce ? u.firstFrameSeconds : u.secondFrameSeconds, firstFrameSeconds: u.firstFrameSeconds, loadSeconds: u.loadSeconds, samples: u.samples, samePixelsBothDraws: u.drawnOnce ? null : u.samePixelsBothDraws, pixelsSha256: u.pixelsSha256, what: u.drawnOnce ? 'one draw of the view on a fresh load (a long frame is drawn once; it includes compiling shaders, reading the pixels back and hashing them in the page)' : 'the second of two draws of the view on one load (the first also compiles shaders); it includes reading the pixels back and hashing them in the page' };
+    measures[tier][size.name] = { tier, size: `${size.width}x${size.height}`, pixels: px(size), measured: true, how: 'MEASURED', secondsPerFrame: u.drawnOnce ? u.firstFrameSeconds : u.secondFrameSeconds, firstFrameSeconds: u.firstFrameSeconds, loadSeconds: u.loadSeconds, samples: u.samples, drawCallsWholeFrame: u.drawCalls, drawCallsASample: u.drawCallsASample, trianglesASample: u.trianglesASample, samePixelsBothDraws: u.drawnOnce ? null : u.samePixelsBothDraws, pixelsSha256: u.pixelsSha256, what: u.drawnOnce ? 'one draw of the view on a fresh load (a long frame is drawn once; it includes compiling shaders, reading the pixels back and hashing them in the page)' : 'the second of two draws of the view on one load (the first also compiles shaders); it includes reading the pixels back and hashing them in the page' };
   }
 }
 
@@ -72,6 +72,7 @@ const report = baseRecord({
     finalRender: est(measures.film?.['final 3840x2160'], 'the final render at the film tier at 3840x2160'),
   },
   sceneStats: any ? any.sceneStats : null,
+  roughBudgets: { from: 'budgets.rough', limits: config.budgets.rough, measuredAtRough: u[`rough.${config.formats.preview.width}x${config.formats.preview.height}`] ? { drawCallsASample: u[`rough.${config.formats.preview.width}x${config.formats.preview.height}`].drawCallsASample, drawCallsWholeFrame: u[`rough.${config.formats.preview.width}x${config.formats.preview.height}`].drawCalls, trianglesASample: u[`rough.${config.formats.preview.width}x${config.formats.preview.height}`].trianglesASample, textureMb: u[`rough.${config.formats.preview.width}x${config.formats.preview.height}`].sceneStats.textureMb } : null, note: 'The heavy test scene is not the world and nothing in it ships; these say how it sits against the live limits of the rough tier.' },
 });
 writeJson(join(dir, 'budget.json'), report);
 for (const t of tiers) for (const s of sizes) { const m = measures[t][s.name]; if (m) console.log(`${t.padEnd(8)} ${m.size.padEnd(10)} ${String(m.secondsPerFrame).padStart(8)} s a frame  ${m.how}`); }
