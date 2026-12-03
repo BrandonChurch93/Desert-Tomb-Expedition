@@ -1125,6 +1125,7 @@ none
   - 7:00 AM MT: decided by the lead: once a status's tick is made, a report that arrives waits for the next turn, where it is kept and answered; the status goes out first.
   - 7:00 AM MT: open step (22): `npm run still` draws from `dist/`, which a new model alone does not rebuild (MEASURED by King 6's builder): mended on `main` or told to every builder; Kings 7, 1, 3 told.
   - 7:00 AM MT: the thirty-third status made again with the newest stills (the bay's of 6:43, the hall's of 6:45 AM MT) and the clock ticked again; the tick of 6:40 AM MT stands without a status; late.
+  - 7:05 AM MT: compaction, the forty-seventh; the picture check passed.
 
 ## From planning (Dec 1, 2026)
 
