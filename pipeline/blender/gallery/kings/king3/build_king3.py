@@ -99,7 +99,13 @@ NOSE_FLARE = _envf("KING3_NOSE_FLARE", 0.5)
 EYE_SCALE = _envf("KING3_EYE_SCALE", 0.9)                 # was a decrease of 0.2: the sheet's eyes are large under heavy lids
 BROW_FROWN = _envf("KING3_BROW_FROWN", 0.65)              # was 0.55
 BROW_DOWN = _envf("KING3_BROW_DOWN", 0.5)                 # was 0.7: the brow pressed the eyes to slits
-EYE_OPEN = _envf("KING3_EYE_OPEN", 0.6)
+EYE_OPEN = _envf("KING3_EYE_OPEN", 0.15)
+EYEFOLD_DOWN = _envf("KING3_EYEFOLD_DOWN", 0.9)             # the fold of the upper lid hangs lower over the eye (the sheet's heavy lids)
+EYEFOLD_CONVEX = _envf("KING3_EYEFOLD_CONVEX", 0.7)         # ... and is fuller
+FACE_GAP_LOW = 0.0085                                      # the gap kept between the face's side and the cheek piece, at the jowls and below (in H)
+FACE_GAP_EYES = _envf("KING3_FACE_GAP_EYES", 0.0035)       # ... from the mouth up to the brow
+FACE_KNEE_EYES = _envf("KING3_FACE_KNEE_EYES", 0.92)        # the share of the limit from which the face's side is pressed in, from the mouth up
+FACE_WIDEN_EYES = _envf("KING3_FACE_WIDEN_EYES", 0.0045)      # the face's sides stand this far farther out (in H), from the mouth up, before that limit
 NOSE_BASE_UP = _envf("KING3_NOSE_BASE_UP", 0.5)
 HEAD_SQUARE = _envf("KING3_HEAD_SQUARE", 0.60)            # was 0.80: the sheet's face is round
 CHIN_WIDE = _envf("KING3_CHIN_WIDE", 0.35)                # was 0.95: the sheet's face narrows to a round chin
@@ -107,7 +113,7 @@ CHIN_WIDE = _envf("KING3_CHIN_WIDE", 0.35)                # was 0.95: the sheet'
 # 0.0126 at 0.80 R, 0.0111 at 0.90 R, 0.0094 at 0.95 R, 0.0061 at 0.98 R (R = the tips' radius, 0.1528 H).
 RAY_ROOT_SHARE = 0.94                  # the root's share of the pitch on the plate's rim: the sheet's rays meet at 0.50-0.55 R
 RAY_MID_F, RAY_MID_HW = 0.58, 0.0067   # the station at 0.80 R: place along the free length, half width in H
-RAY_FAR_F, RAY_FAR_HW = 0.916, 0.0060  # the station at 0.96 R
+RAY_FAR_F, RAY_FAR_HW = 0.95, 0.0050   # the station at 0.976 R (round 12: was 0.916, 0.0047; the sheet's rays hold their breadth nearly to the tip)
 PLATE_RING2 = 0.90
 # the hands (the lead's mail of Dec 3, 2026, 10:18 MST): the sheet's fingers are thick and lie one on the other (the creases
 # between them stand 0.018 H apart, fingers_check.json); MPFB's are slender. Each finger bone is scaled across its length.
@@ -152,6 +158,8 @@ def make_human():
         ("eyes/l-eye-scale-incr.target.gz", EYE_SCALE), ("eyes/r-eye-scale-incr.target.gz", EYE_SCALE),
         ("mouth/mouth-trans-down.target.gz", MOUTH_TRANS_DOWN), ("nose/nose-trans-up.target.gz", NOSE_TRANS_UP), ("nose/nose-flaring-incr.target.gz", NOSE_FLARE), ("nose/nose-base-up.target.gz", NOSE_BASE_UP),
         ("eyes/l-eye-height2-incr.target.gz", EYE_OPEN), ("eyes/r-eye-height2-incr.target.gz", EYE_OPEN),
+        ("eyes/l-eye-eyefold-down.target.gz", EYEFOLD_DOWN), ("eyes/r-eye-eyefold-down.target.gz", EYEFOLD_DOWN),
+        ("eyes/l-eye-eyefold-convex.target.gz", EYEFOLD_CONVEX), ("eyes/r-eye-eyefold-convex.target.gz", EYEFOLD_CONVEX),
         ("torso/torso-scale-horiz-incr.target.gz", 0.3), ("torso/measure-shoulder-dist-incr.target.gz", 0.5),
         ("arms/l-upperarm-muscle-incr.target.gz", 1.0), ("arms/r-upperarm-muscle-incr.target.gz", 1.0),
         ("arms/l-upperarm-fat-incr.target.gz", 1.0), ("arms/r-upperarm-fat-incr.target.gz", 1.0),
@@ -920,10 +928,19 @@ def build():
         if v[lay_bid] != 1 or v.co.z < z_flap or v.co.z > z_brow or v.co.y > head_c.y:
             continue
         s_ = 1.0 if v.co.z >= z_eq else 1.0 + FLAP_FLARE * ((z_eq - v.co.z) / (z_eq - z_flap)) ** 1.5
-        lim = a * s_ - 0.0085 * H
+        # from the mouth up the face fills the window nearly to the cheek pieces (sheet: 0.0947 H under the eyes, 0.1047 H at the
+        # mouth); at the jowls and below the old, wider gap holds, so the jowls keep their measured width
+        tz = min(1.0, max(0.0, (v.co.z / H - 0.742) / 0.008))
+        tz = tz * tz * (3.0 - 2.0 * tz)
+        gap = FACE_GAP_LOW + (FACE_GAP_EYES - FACE_GAP_LOW) * tz
+        knee = 0.8 + (FACE_KNEE_EYES - 0.8) * tz
+        lim = a * s_ - gap * H
         ax = abs(v.co.x)
-        if ax > 0.8 * lim:
-            v.co.x = math.copysign(0.8 * lim + 0.2 * lim * (1.0 - math.exp(-(ax - 0.8 * lim) / (0.2 * lim))), v.co.x)
+        tw = min(1.0, max(0.0, (ax / H - 0.034) / 0.010))      # only outside the eyes' outer corners: the eyes stay where their balls are
+        ax += FACE_WIDEN_EYES * H * tz * tw * tw * (3.0 - 2.0 * tw)
+        if ax > knee * lim:
+            ax = knee * lim + (1.0 - knee) * lim * (1.0 - math.exp(-(ax - knee * lim) / ((1.0 - knee) * lim)))
+        v.co.x = math.copysign(ax, v.co.x)
     # the skull and the ears stay inside the helmet's wall
     for v in bm.verts:
         if v[lay_bid] != 1 or v.co.z < z_flap:
@@ -1308,6 +1325,9 @@ def write_table(B):
 if __name__ == "__main__":
     ob, info = build()
     B = measure(ob, info)
-    write_table(B)
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(WORK, "king3_form.blend"))
-    print("[king3] saved", os.path.join(WORK, "king3_form.blend"))
+    trial = os.environ.get("KING3_TRIAL")       # a trial build: its own .blend in the work folder, and no table is written
+    if not trial:
+        write_table(B)
+    form = os.path.join(WORK, "king3_trial.blend" if trial else "king3_form.blend")
+    bpy.ops.wm.save_as_mainfile(filepath=form)
+    print("[king3] saved", form)
