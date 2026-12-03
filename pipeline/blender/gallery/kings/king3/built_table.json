@@ -115,24 +115,24 @@
  },
  "_eyes_brought_forward": [
   {
-   "ball_front_behind_lids_before_H": 0.0056,
-   "brought_forward_H": 0.0022,
+   "ball_front_behind_lids_before_H": 0.006,
+   "brought_forward_H": 0.0026,
    "after_H": 0.0034,
    "centre_model(x his left, y up, z front)_m": [
     0.0795,
     2.7993,
-    0.2975
+    0.2988
    ],
    "radius_m": 0.0378
   },
   {
-   "ball_front_behind_lids_before_H": 0.0056,
-   "brought_forward_H": 0.0022,
+   "ball_front_behind_lids_before_H": 0.006,
+   "brought_forward_H": 0.0026,
    "after_H": 0.0034,
    "centre_model(x his left, y up, z front)_m": [
     -0.0795,
     2.7993,
-    0.2975
+    0.2988
    ],
    "radius_m": 0.0378
   }

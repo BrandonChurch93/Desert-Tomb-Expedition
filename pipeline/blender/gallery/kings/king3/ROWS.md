@@ -14,19 +14,32 @@ These rows are ready to be taken into `ASSETS.md` and `CREDITS.md`; this branch 
 Nothing out of Blender Studio's Human Base Meshes bundle is in the figure. No asset pack. No picture-to-model service. No paid call.
 The face is set by numbers to the sheet's king and is the likeness of no real person.
 
-## Generated pictures
+## Generated pictures (rows for `ASSETS.md`; round 14, the lead's mail of Dec 3, 2026, 11:39 MST, point 5)
 
-None. Every surface of King 3 (gold, the diamond lattice of gold lines, turquoise stone and red studs, the mark on the cheek, the dust)
-is computed by `finish_king3.py` from the figure's own mesh (position, normal, part and occlusion baked on that mesh). No picture is generated
-and no outside texture is used.
+Two surface sheets were generated with the workspace's own picture generator (`generate_image`, model `nano_banana_pro`, named), with `T-D` and
+`LOOK` from `references/approved/` passed as references. Each is kept untouched; its recipe (model, prompt, inputs, takes) is
+`pipeline/blender/gallery/kings/king3/generated/RECIPE.md`. Both were generated and are not made by hand.
+
+| file | what | size | bytes | sha256 |
+|---|---|---|---|---|
+| `pipeline/blender/gallery/kings/king3/generated/king3_lattice_robe_gen.png` | generated picture: the lattice robe, its fields and bars; take 2 of 4 kept (take 1 returned no picture); part `gallery.gold-kings-eight-designs`, King 3 | 2048x2048 | 7727491 | `c2c742fa320e5eb26013a8dc5e212251ef5e32590f3e6ccba5d14ee126471328` |
+| `pipeline/blender/gallery/kings/king3/generated/king3_gold_wear_gen.png` | generated picture: the gold's wear; take 1 of 4 kept; part `gallery.gold-kings-eight-designs`, King 3 | 2048x2048 | 7536433 | `4512e7cfe134c6ce41599e307028ba236ff4333636bb9423ee882ddb55529288` |
+| `pipeline/blender/gallery/kings/king3/generated/king3_lattice_robe_field_512.png` | map made from the robe picture by `make_gen_maps.py`: the stone of the fields, sRGB | 512x512 | 516085 | `e8e598b1fb9573b95c615cc1df28f63e43dd681a29cdab46fab205b2534abbf3` |
+| `pipeline/blender/gallery/kings/king3/generated/king3_lattice_robe_relief_512.png` | map made from the robe picture by `make_gen_maps.py`: the relief of the fields, grey | 512x512 | 178937 | `3ebd558b0420a6954d922551a094b0b9bb116284fabd03a22ae3301fd756485d` |
+| `pipeline/blender/gallery/kings/king3/generated/king3_gold_wear_relief_512.png` | map made from the gold picture by `make_gen_maps.py`: facets (R) and scratches (G) | 512x512 | 359008 | `f06739ea639eb32be3e900942769f01bc36c147e177b732c6efd00bdc670820c` |
+
+The three final maps (`maps/king3_albedo.png`, `king3_normal.png`, `king3_orm.png`) are made by `finish_king3.py` from the mesh and from
+the three maps above; their rows below hold their bytes and sha256 as `manifest.json` gives them. What of the surface is still by script
+alone: the cords and studs of the lattice (their places and widths are measured on `T-D`; the generated cords are narrower), the gold's
+albedo, the mark on the cheek, the face's furrows, the eyes' rims and iris line, the dust in the roughness.
 
 ## Built assets (rows for `ASSETS.md`, "Built assets")
 
 | File | What it is | Script or recipe |
 | --- | --- | --- |
-| `public/assets/gallery/kings/king3/king3.glb` | King 3 (left 3), in work: one mesh, 42,614 triangles, `UVMap` and `UVLightmap`, origin at the soles, 3.5 m to the crown's top, faces +Z (`gallery.gold-kings-eight-designs`) | `pipeline/blender/gallery/kings/king3/build_king3.py`, then `finish_king3.py` |
+| `public/assets/gallery/kings/king3/king3.glb` | King 3 (left 3), in work: one mesh, 43,554 triangles, `UVMap` and `UVLightmap`, origin at the soles, 3.5 m to the crown's top, faces +Z (`gallery.gold-kings-eight-designs`) | `pipeline/blender/gallery/kings/king3/build_king3.py`, then `finish_king3.py` |
 | `public/assets/gallery/kings/king3/maps/king3_albedo.png`, `king3_normal.png`, `king3_orm.png` | King 3's maps at 2048, computed on the figure's own mesh (albedo sRGB; normal and occlusion-roughness-metal linear) | `pipeline/blender/gallery/kings/king3/finish_king3.py` |
-| `public/assets/gallery/kings/king3/fires_left_3.png`, `fires_left_4.png`, `fires_right_3.png`, `fires_right_4.png`, each with its `.json` | The fire light of King 3's place on his second UV set, one layer a torch, 1024, RGBM with the multiplier to the power 4 (`ramp.wall-torches-in-holders`, light group `fires`); first bake, with the layout's solids as plain blockers | `pipeline/blender/gallery/kings/king3/bake_king3_light.py` |
+| `public/assets/gallery/kings/king3/fires_left_3.png`, `fires_left_4.png`, `fires_right_3.png`, `fires_right_4.png`, each with its `.json` | The fire light of King 3's place on his second UV set, one layer a torch, 1024, RGBM with the multiplier to the power 4 (`ramp.wall-torches-in-holders`, light group `fires`); bake with the hall's flame emitter (500 W, clamp 6.0), with the layout's solids as plain blockers | `pipeline/blender/gallery/kings/king3/bake_king3_light.py` |
 | `public/assets/gallery/kings/king3/manifest.json` | Bytes and sha256 of every file above | written by `finish_king3.py` and `bake_king3_light.py` |
 
 ## What came from the first bay (copied, not edited there)
@@ -36,6 +49,8 @@ and no outside texture is used.
 | `bake_king3_light.py`: `write_rgbm_pow4_png()`, the Cycles settings of the light bake, the fire as a point light (colour 1.0, 0.50, 0.15; 260 W; soft size 0.11; 0.08 m above the flame point) | `pipeline/blender/look/bake_bay1_lightmap.py` |
 | `src/world/gallery/kings/king3.ts`: the decode of a fire layer on `TEXCOORD_1` into the irradiance and into the indirect specular term, with the bay's factors (`+ vec3(0.055, 0.030, 0.010)`; `radiance += lm * 0.62 + vec3(0.085, 0.048, 0.016)`); the texture settings; the material's settings | `src/world/gallery/bay1/rgbm.ts`, `src/world/gallery/bay1/loader.ts` |
 | `src/world/gallery/kings/king3.ts`: the way the staging figure is hidden (fragments discarded inside a box, nothing deleted) | `src/world/gallery/bay1/hideStaging.ts` |
+| `bake_king3_light.py`, round 14: the hall's flame emitter (lamp colour 1.0, 0.60, 0.27; 500 W shared over four spheres up the flame; three glow lights; the reach window of 10 m; clamp indirect 6.0), copied | `pipeline/blender/gallery/architecture/bake_lightmaps.py` on `origin/agent/gallery-architecture` at `613cd4d` |
+| `measure_plinth_gaps.py`: the column of stone faces under a point and the rule for "inside", copied | `pipeline/blender/gallery/architecture/measure_king3_contact.py` on `origin/agent/gallery-architecture` at `613cd4d` |
 | imported, unchanged: `smart_uv_unwrap`, `export_glb`, `load_gallery_layout` | `pipeline/blender/gallery/common.py` |
 | imported, unchanged: `evaluateFlameState` (the flicker of a fire) | `src/world/gallery/bay1/flame.ts` |
 
@@ -72,9 +87,33 @@ and no outside texture is used.
 - The ray tips: a station more near the tip (`RAY_NIB_*`), so each blade ends as a lancet as the sheet's do. `measure_rays_clay.py` walked round arcs until round 13 while `measure_rays.py` walks the sheet's narrowed arcs; it is mended, and clay numbers of earlier rounds at 0.95 R and beyond were read short by that.
 - The fingers' closing: `FINGER_CURL` (degrees at the three joints), and the build prints each fingertip's distance from the shaft's line (`_fingers_closing` in `built_table.json`). A search that closed each finger by its own share knotted the ring and little fingers and is off (`KING3_FINGER_CLOSE`).
 
+## Round 14 (the lead's mail of Dec 3, 2026, 11:39 MST), in work
+
+- Merged: `origin/main` at `76b7899` (the third landing) as `d76d751`; King 3's asset conflicts kept as this branch's.
+- The fire layers (point 3): baked again with the hall's emitter, copied from `pipeline/blender/gallery/architecture/bake_lightmaps.py`
+  at `613cd4d`: `emitter: "flame"`, 500 W over four spheres, colour 1.0 / 0.60 / 0.27, the three glow lights, indirect clamp 6.0
+  (before: one point light of 260 W, colour 1.0 / 0.50 / 0.15, clamp 1.0; `KING3_EMITTER=point` bakes the old way). MEASURED on the
+  layers: `left_3` peak 11.17 -> 37.97, mean 0.308 -> 0.948; `left_4` 3.12 -> 6.59, 0.132 -> 0.275; `right_3` 1.40 -> 11.99,
+  0.031 -> 0.052; `right_4` 1.45 -> 11.56, 0.029 -> 0.047. Each layer's `.json` now names `emitter`, `lightWatts`, `lightColor`, `indirectClamp`.
+- The eyes (point 4): the lids' openings are found by rays on the mesh (1.7 r broad, 0.875 r high); an upper roll of 0.12 r and a lower
+  one of 0.08 r are raised along them (`build_king3.py`, `eye_lids.json`); `finish_king3.py` draws a narrow dark rim under the upper lid,
+  a faint one over the lower and a thin ring for the iris in the albedo and the relief. Set by hand, not measured from the sheet: the
+  rolls' heights, the lines' widths and strengths, and the floor of 0.80 under the occlusion on the balls' open front.
+- The dark speck by the mouth (point 4): its face, 22637 of the skin, lies in the sheet in a small island of 26 faces (a strip 6 texels
+  broad, 213 texels squared for 19 square cm of skin); its occlusion stood at 0.0 and its fire layers at 0.22 to 0.59 against 2.25
+  beside it. The first mend (722 lone faces) missed it; the second goes by the island: 7,738 faces of 1,297 islands smaller than 400
+  texels squared take the occlusion and the fire light of the largest face beside them across the seam (`tiny_islands.json`).
+- The generated sheets (point 5): see "Generated pictures" above. In use: the robe's field colour and relief, the gold's facets and
+  scratches (relief and roughness only; depth 0.0012, after 0.0040 read as crumpled foil in the maps still).
+- The footing on the hall's shaped plinth: `plinth_gaps.json` (`measure_plinth_gaps.py`).
+- `finish_king3.py` needs 3.8 GB and is run alone.
+
 ## Credits (row for `CREDITS.md`)
 
-No new credit. King 3 stands on the MPFB row that `CREDITS.md` already has (MPFB v2.0.18, bundled base mesh, targets and rigs, CC0 1.0 Universal).
+King 3 stands on the MPFB row that `CREDITS.md` already has (MPFB v2.0.18, bundled base mesh, targets and rigs, CC0 1.0 Universal).
+
+New, round 14: "King 3's robe fields and the hammer marks of his gold are made from two pictures generated with the workspace's picture
+generator (model `nano_banana_pro`), with the kit's pictures `T-D` and `LOOK` as references; they are generated, not made by hand."
 
 ## The commands that make the figure again, from a clean clone
 
@@ -84,7 +123,8 @@ bash pipeline/install_mpfb.sh                      # MPFB v2.0.18, pinned by sha
 BL=.tools/blender-4.5.17-linux-x64/blender         # Blender 4.5.17 LTS, with MPFB enabled as the install script leaves it
 python3 pipeline/blender/gallery/kings/king3/measure_sheet.py          # the sheet's numbers -> sheet_table.json, SHEET_TABLE.md
 $BL -b --python pipeline/blender/gallery/kings/king3/build_king3.py    # the form -> out/work/king3/king3_form.blend, built_table.json, BUILT_TABLE.md
-$BL -b out/work/king3/king3_form.blend --python pipeline/blender/gallery/kings/king3/finish_king3.py   # UV sets, maps, king3.glb, manifest.json
+python3 pipeline/blender/gallery/kings/king3/make_gen_maps.py          # the three maps made from the two generated sheets (generated/RECIPE.md); numpy, scipy, Pillow
+$BL -b out/work/king3/king3_form.blend --python pipeline/blender/gallery/kings/king3/finish_king3.py   # run alone (it holds 3.8 GB; beside a render it was killed for memory on 8 GB): UV sets, maps, king3.glb, manifest.json
 $BL -b out/work/king3/king3_maps.blend --python pipeline/blender/gallery/kings/king3/solve_lean.py           # the lean as contact -> lean_contact.json; copy its numbers into KING3_LEAN_CONTACT (the test compares)
 python3 pipeline/blender/gallery/kings/king3/measure_teal.py           # the stone's albedo against the sheet's teal -> teal_check.json
 $BL -b out/work/king3/king3_maps.blend --python pipeline/blender/gallery/kings/king3/measure_contact.py      # soles and spear's butt against the plinth's top and the floor -> contact_check.json
@@ -105,6 +145,7 @@ python3 pipeline/blender/gallery/kings/king3/measure_fingers.py out/work/king3/k
 python3 pipeline/blender/gallery/kings/king3/measure_eyes_seen.py after=out/work/stills/king3_world_close.png   # after the world close still: the eye balls' and their rims' luminance against the face's gold -> eyes_seen.json
 python3 pipeline/blender/gallery/kings/king3/measure_robe_colours.py                                      # the robe's field, red and lines: median sRGB on the sheet and in the albedo (robe_albedo.json, written by finish_king3.py) -> robe_colours.json
 $BL -b out/work/king3/king3_maps.blend --python pipeline/blender/gallery/kings/king3/measure_footing.py   # after the bake: the plane of both soles and the spear's butt, model and world -> footing.json and "footing" in manifest.json
+python3 pipeline/blender/gallery/kings/king3/measure_plinth_gaps.py    # the gap under each sole and under the butt on the hall's shaped plinth -> plinth_gaps.json
 npx vitest run src/world/gallery/kings/king3.test.ts
 ```
 

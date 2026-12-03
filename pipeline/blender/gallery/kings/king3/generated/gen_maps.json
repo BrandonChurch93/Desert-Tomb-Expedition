@@ -1,0 +1,59 @@
+{
+ "king3_lattice_robe_gen.png": {
+  "bytes": 7727491,
+  "sha256": "c2c742fa320e5eb26013a8dc5e212251ef5e32590f3e6ccba5d14ee126471328",
+  "size": [
+   2048,
+   2048
+  ]
+ },
+ "king3_lattice_robe_field_512.png": {
+  "bytes": 516085,
+  "sha256": "e8e598b1fb9573b95c615cc1df28f63e43dd681a29cdab46fab205b2534abbf3",
+  "size": [
+   512,
+   512
+  ]
+ },
+ "robe_relief_range": [
+  -0.3264,
+  0.007,
+  0.3623
+ ],
+ "king3_lattice_robe_relief_512.png": {
+  "bytes": 178937,
+  "sha256": "3ebd558b0420a6954d922551a094b0b9bb116284fabd03a22ae3301fd756485d",
+  "size": [
+   512,
+   512
+  ]
+ },
+ "king3_gold_wear_gen.png": {
+  "bytes": 7536433,
+  "sha256": "4512e7cfe134c6ce41599e307028ba236ff4333636bb9423ee882ddb55529288",
+  "size": [
+   2048,
+   2048
+  ]
+ },
+ "gold_relief_range": {
+  "broad": [
+   -0.1385,
+   -0.0036,
+   0.1579
+  ],
+  "fine": [
+   -0.0482,
+   -0.0,
+   0.0471
+  ]
+ },
+ "king3_gold_wear_relief_512.png": {
+  "bytes": 359008,
+  "sha256": "f06739ea639eb32be3e900942769f01bc36c147e177b732c6efd00bdc670820c",
+  "size": [
+   512,
+   512
+  ]
+ }
+}
