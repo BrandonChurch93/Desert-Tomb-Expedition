@@ -1482,6 +1482,14 @@ export class Engine {
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }
+      if (view === 'gallery.crack.close') {
+        // the architecture's view of the split in the gilding of the pillar at left 2: from the aisle, 1.8 m off, the fire at its side
+        this.blockout?.galleryUnit?.setTier(this.tier);
+        this.setPhase3View('gallery.look');
+        this.setCamera([-2.10, -1.35, -76.20], [-3.72, -1.38, -76.96], 40.0);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
       if (view === 'gallery.king3.close') {
         this.blockout?.galleryUnit?.setTier(this.tier);
         this.setPhase3View('gallery.look');

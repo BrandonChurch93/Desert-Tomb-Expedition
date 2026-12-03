@@ -289,16 +289,51 @@ def paint_pillar():
     for i in range(26):
         x += rng.normal(0, 16) * SS / 2 + (6 if i < 13 else -5); y += rng.uniform(10, 34) * SS / 2; pts.append((x, y))
     for i in range(len(pts) - 1):
-        dr.line([pts[i], pts[i + 1]], fill=255, width=int(max(2, (7 - abs(i - 9) * 0.45)) * SS))
+        dr.line([pts[i], pts[i + 1]], fill=255, width=int(round(max(1.0, (2.6 - abs(i - 9) * 0.12)) * SS)))      # follow-up 12: a hairline (to 7 mm), as LOOK's; it was a stroke 19 mm wide
     for j in (6, 11, 15):
         bx, by = pts[j]
         for i in range(7):
             nx, ny = bx + rng.uniform(8, 26) * SS * (1 if j % 2 else -1), by + rng.uniform(-6, 16) * SS
-            dr.line([(bx, by), (nx, ny)], fill=255, width=int(max(1, 3 - i * 0.4) * SS)); bx, by = nx, ny
+            dr.line([(bx, by), (nx, ny)], fill=255, width=int(round(max(0.5, 1.6 - i * 0.2) * SS))); bx, by = nx, ny
     cm = cv2.GaussianBlur(np.asarray(crack).astype(np.float32) / 255, (0, 0), 1.2)
-    alb = mix(alb, np.array([0.03, 0.025, 0.02], np.float32)[None, None, :], cm)
-    rough = mix(rough, 0.9, cm); metal = metal * (1 - cm); height = height - cm * 2.5
-    ao = 1 - 0.5 * cm
+    # follow-up 12: the cracks and holes read as flat black marks, "like ink". LOOK's splits are hairlines that run out of a
+    # ragged break a hand across: a recess with a soft dark smudge round it, its upper part in the lip's shadow, its lower edge
+    # and a lifted flake lit pale by the fires above. The baked light knows no normal, so the lit edge and the lip's shadow
+    # are painted (the fires stand above most of the split: light from above), and the height map carries the recess for
+    # the carried torch.
+    bi = Image.new('L', (w, h), 0); bd = ImageDraw.Draw(bi)
+    for j_b, (rxm, rym) in ((9, (0.085, 0.040)), (15, (0.045, 0.026))):
+        bx, by = pts[j_b]; rx, ry = rxm * ppm_w, rym * ppm_w
+        nv = 13; rad = rng.uniform(0.35, 1.25, nv); ang0 = rng.uniform(0, 6.28)      # an angular chip: sharp corners, no oval
+        bd.polygon([(bx + rx * rad[q] * math.cos(ang0 + 6.2832 * (q + rng.uniform(-0.3, 0.3)) / nv), by + ry * rad[q] * math.sin(ang0 + 6.2832 * (q + rng.uniform(-0.3, 0.3)) / nv)) for q in range(nv)], fill=255)
+    bm = np.asarray(bi).astype(np.float32) / 255
+    brk = np.clip(cv2.GaussianBlur(bm, (0, 0), 0.9) * 1.25 - 0.20 * fbm(h, w, 3.0, 92), 0, 1)
+    smudge = np.clip(cv2.GaussianBlur(bm, (0, 0), 0.035 * ppm_w) * 1.6, 0, 1) * (0.45 + 0.55 * fbm(h, w, 1.5, 93)) * (1 - brk)
+    alb = alb * (1 - 0.42 * smudge[..., None]); rough = mix(rough, 0.60, smudge * 0.6)
+    # the hairlines: deep brown, not black, with a thin rubbed-bright edge of leaf under them
+    alb = mix(alb, np.array([0.12, 0.08, 0.045], np.float32)[None, None, :], cm * 0.85)
+    r_h = int(round(0.0028 * ppm_w))
+    edge_h = np.clip(np.roll(cm, r_h, axis=0) - cm, 0, 1)
+    alb = mix(alb, np.array([1.0, 0.86, 0.56], np.float32)[None, None, :], edge_h * 0.55); rough = mix(rough, 0.18, edge_h * 0.5)
+    # the breaks: the ground under the leaf, facetted; the lip's shadow above, the lit edge below
+    gnd = np.array([0.30, 0.21, 0.125], np.float32)[None, None, :] * (0.62 + 0.76 * fbm(h, w, 1.1, 94))[..., None]
+    alb = mix(alb, gnd, brk * 0.95)
+    def lip_and_edge(a, m, r, k_sh, k_lit, lit_col):
+        sh = m * (1 - np.roll(m, r, axis=0))        # under the upper lip
+        sh = np.maximum(sh, m * (1 - np.roll(m, 2 * r, axis=0)) * 0.6)
+        lit = m * (1 - np.roll(m, -r, axis=0))      # the lower edge, turned up to the fires
+        a = a * (1 - k_sh * sh[..., None])
+        return mix(a, np.asarray(lit_col, np.float32)[None, None, :], lit * k_lit), sh, lit
+    r_b = int(round(0.008 * ppm_w))
+    alb, sh_b, lit_b = lip_and_edge(alb, brk, r_b, 0.80, 0.85, (0.74, 0.60, 0.40))
+    out_b = (1 - brk) * np.roll(brk, r_b // 2, axis=0)      # the leaf's edge just under the break, rubbed bright
+    alb = mix(alb, np.array([1.0, 0.86, 0.56], np.float32)[None, None, :], out_b * 0.6); rough = mix(rough, 0.16, out_b * 0.6)
+    rough = mix(rough, 0.88, np.maximum(cm, brk)); metal = metal * (1 - np.maximum(cm, brk)); height = height - cm * 2.0 - brk * 3.2 + lit_b * 1.2
+    # the dings and the worn places take the same lip and edge, smaller
+    holes = np.clip(np.maximum(np.clip(ding * 2.4 - 0.75, 0, 1) * bare, worn_gold) * (1 - brk), 0, 1)
+    alb, sh_h, lit_h = lip_and_edge(alb, holes, int(round(0.0035 * ppm_w)), 0.45, 0.60, (0.95, 0.76, 0.46))
+    height = height + lit_h * 0.6
+    ao = 1 - 0.5 * cm - 0.35 * brk * (1 - lit_b)
     nrm = normal_from_height(cv2.GaussianBlur(height, (0, 0), 1.0 * SS), 3.4)
     save('pillar', down(alb, SS), down(nrm, SS), down(ao, SS), down(rough, SS), down(metal, SS))
 
@@ -385,8 +420,23 @@ def paint_plinth():
     fa *= (1 + 0.07 * fine[..., None]) * (1 - 0.30 * speck[..., None])       # follow-up 9: fresh breaks grey, with the grain of the pixel
     facet = fbm(Wp, Wp, 1.0, 36)
     fa *= (0.88 + 0.22 * facet[..., None])
-    alb = np.where(fr[..., None], fa, alb)
-    hgt = np.where(fr, fh * 1.2 + facet * 3.2, hgt)      # follow-up 11: the break's own relief milder (2.0 and 6.0 stood 19 degrees, median, off the face); ao = np.where(fr, 0.75 + 0.25 * facet, ao); rough = np.where(fr, 0.92, rough)
+    # follow-up 12: the break faces read flat, as if cut. The baked light knows no normal, so the break's facets are painted:
+    # cells 5 to 10 cm across, each one its own plane (lighter or deeper by its turn to the fires), a dark seam where two
+    # planes meet in a hollow and a pale arris where they meet in a ridge; the height map tilts each cell for the carried torch.
+    from scipy.spatial import cKDTree
+    rngf = np.random.default_rng(SEED + 12)
+    seeds = rngf.uniform((1.60, -0.04), (2.92, 1.28), (120, 2)).astype(np.float32)
+    jit = 0.07 * (fbm(Wp, Wp, 1.4, 38) - 0.5); jit2 = 0.07 * (fbm(Wp, Wp, 1.4, 39) - 0.5)      # ragged seams
+    d2, idx = cKDTree(seeds).query(np.stack([(U + jit).ravel(), (V + jit2).ravel()], 1), k=2)
+    d2 = d2.reshape(Wp, Wp, 2).astype(np.float32); i0 = idx[:, 0].reshape(Wp, Wp); i1 = idx[:, 1].reshape(Wp, Wp)
+    cb = rngf.uniform(0.80, 1.14, len(seeds)).astype(np.float32); tx = rngf.normal(0, 1, len(seeds)).astype(np.float32); ty = rngf.normal(0, 1, len(seeds)).astype(np.float32)
+    seam = np.exp(-((d2[..., 1] - d2[..., 0]) / 0.007) ** 2) * (0.35 + 0.65 * fbm(Wp, Wp, 1.6, 40))
+    ridge = (cb[i0] + cb[i1] > 1.9).astype(np.float32)           # two light planes meet in a ridge, others in a hollow
+    plane = (U - seeds[i0, 0]) * tx[i0] + (V - seeds[i0, 1]) * ty[i0]
+    fa = fa * cb[i0][..., None] * (1 + 3.0 * plane[..., None]).clip(0.70, 1.30)
+    fa = fa * (1 - 0.38 * seam * (1 - ridge))[..., None] + (0.10 * seam * ridge)[..., None]
+    alb = np.where(fr[..., None], np.clip(fa, 0, 0.92), alb)
+    hgt = np.where(fr, fh * 1.2 + facet * 3.2 + plane * 60.0 - seam * (1 - ridge) * 2.5 + seam * ridge * 1.5, hgt)      # follow-up 11: the break's own relief milder (2.0 and 6.0 stood 19 degrees, median, off the face); ao = np.where(fr, 0.75 + 0.25 * facet, ao); rough = np.where(fr, 0.92, rough)
     # follow-up 11, by measure_break.py: with the pixel's grain at 0.22 and a strength of 6 the normal map stood 50 degrees (median) off the
     # face everywhere, each pixel its own way: the stone read as fur. Grain 0.03, pits of the speck 0.15, strength 3.
     save('plinth', alb, normal_from_height(cv2.GaussianBlur(hgt, (0, 0), 1.2) + fine * float(os.environ.get('ARCH_PLINTH_FINE', 0.03)) - speck * 0.15, float(os.environ.get('ARCH_PLINTH_NSTR', 3.0))), ao, rough, np.zeros((Wp, Wp), np.float32))
@@ -434,7 +484,7 @@ def paint_floor():
     # drifted sand: deep along both walls, thin drifts reaching into the aisle, dust in the joints
     sd = src('coast_sand_01', 'diff'); sh = src('coast_sand_01', 'disp')
     sand = tile(sd, Hh, W, sd.shape[0] / (1.5 * ppm_u)); sandh = tile(sh, Hh, W, sd.shape[0] / (1.5 * ppm_u))
-    sand = sand / sand.mean((0, 1), keepdims=True) * np.array([0.70, 0.615, 0.53], np.float32)[None, None, :]      # pale sand: the tint a channel, not the source's yellow
+    sand = sand / sand.mean((0, 1), keepdims=True) * np.array([0.76, 0.685, 0.60], np.float32)[None, None, :]      # follow-up 12: paler and less brown ([0.70, 0.615, 0.53] before); pale sand: the tint a channel, not the source's yellow
     X = (np.arange(W)[None, :] / W - 0.5) * D.HALL_W                 # metres from the centre line
     n = fbm(Hh, W, 2.2, 42); n2 = fbm(Hh, W, 1.4, 43)
     # follow-up 5: the sand's edge is feathered. It thins out over 0.9 m, broken by a fine noise so that it ends in
@@ -495,7 +545,8 @@ def paint_ceiling():
     # follow-up 5: LOOK's ceiling reads [40, 34, 40] and the still's [43, 26, 18]: the field was near black and the
     # gold of the stars and the pale flakes carried the patch's colour. The field takes more blue, stars and flakes
     # less of the light, so that the patch's brightness stays.
-    cblue = np.array([16, 24, 53], np.float32) / 255      # second pass: with the fill the patch stood at 1.74 times LOOK's share
+    cblue = np.array([16, 32, 56], np.float32) / 255      # follow-up 12: LOOK L* 9.96, saturation 0.16, [30, 26, 31]; ours 7.55, 0.37, [30, 19, 29]: greyer and lighter
+    _cblue_11 = np.array([16, 24, 53], np.float32) / 255      # second pass: with the fill the patch stood at 1.74 times LOOK's share
     #cblue = np.array([22, 42, 118], np.float32) / 255      # deeper: beside LOOK the first (30, 50, 150) read bright and violet
     base = cblue[None, None, :] * (0.60 + 0.55 * lum[..., None]) * (0.85 + 0.3 * fbm(w, w, 2.2, 51)[..., None])
     im = Image.new('L', (w, w), 0); dr = ImageDraw.Draw(im)
@@ -532,12 +583,13 @@ def wall_bands(h, w, ppm_v, wall_h, U_m, Y_m, seed, tile_l):
     dado, bt, fz = D.WALL_DADO, D.WALL_BAND_TOP, D.WALL_FRIEZE
     # follow-up 6, by measure_regions.py: the lower band stood at 4.2 times LOOK's median on the left and at 9 to 13 times its p95
     # (the two gold bands were mirrors beside the fires). The dado is deeper; the bands are worn ochre paint, no metal.
-    band(0, dado, RED * 0.40)
+    band(0, dado, np.array([84, 32, 26], np.float32) / 255)      # follow-up 12: LOOK's lower walls read L* 4.01, [24, 10, 8], saturation 0.67; ours 1.76, [16, 3, 1], 0.94 (RED * 0.40 = [63, 14, 11] before)
     band(dado, dado + 0.035, GOLD * 0.38); band(dado + 0.035, dado + 0.15, GREEN * 0.6); band(dado + 0.15, bt - 0.02, GOLD * 0.38); band(bt - 0.02, bt, RED * 0.6)
-    band(bt, fz, BLUE * 0.92)
+    band(bt, fz, np.array([30, 46, 82], np.float32) / 255)      # follow-up 12: behind the first kings the field read [16, 9, 20] (C* 6.2) where LOOK reads [20, 12, 10] (C* 3.2): a dark slate, muted (BLUE * 0.92 = [24, 37, 121] before)
     # frieze: gold line, a row of coloured blocks, gold line, red and green bands, gold top
     FG = GOLD * 0.62      # follow-up 9: half was too deep (0.46 of LOOK's at the right wall's point; the frieze 0.80 of its median, 0.60 of its p95, measure_regions.py)
-    FR = (RED * 0.50 + GOLD * 0.30) * 0.90      # follow-up 11: the frieze at the near left read [79, 26, 7] where LOOK reads [65, 45, 17]: the red toward ochre and a tenth deeper (0.72 red, 0.10 gold before)
+    FR = np.array([128, 84, 46], np.float32) / 255      # follow-up 12: LOOK [65, 45, 17], the take before [77, 29, 8]: half the way to ochre again
+    _FR_11 = (RED * 0.50 + GOLD * 0.30) * 0.90      # follow-up 11: the frieze at the near left read [79, 26, 7] where LOOK reads [65, 45, 17]: the red toward ochre and a tenth deeper (0.72 red, 0.10 gold before)
     _FR_OLD = RED * 0.72 + GOLD * 0.10    # the frieze's red and green duller: LOOK's frieze reads [73, 47, 17], the take before [82, 27, 5]
     FGR = GREEN * 0.72 + GOLD * 0.14
     _FG_OLD = GOLD * 0.50      # follow-up 8: the frieze's gold stood at 2.17 times LOOK's at the right wall beside torch 2 (measure_patches.py): worn, half as light
@@ -630,7 +682,7 @@ def paint_wall():
     # follow-up 9: the upper field's bright places stood at 5.27 times LOOK's p95 (measure_regions.py, upper walls): its gold leaf
     # mirrored the fires. In the blue field the leaf is worn thin (a third of the metal, deeper), and the field darkens upward.
     fld = (Y_m >= D.WALL_BAND_TOP) & (Y_m < D.WALL_FRIEZE)
-    alb = np.where(fld[..., None], alb * (1 - 0.40 * np.clip(metal, 0, 1)[..., None]) * (0.78 * (1 - 0.30 * np.clip((Y_m - 2.4) / 2.0, 0, 1)))[..., None], alb)
+    alb = np.where(fld[..., None], alb * (1 - 0.40 * np.clip(metal, 0, 1)[..., None]) * (0.94 * (1 - 0.30 * np.clip((Y_m - 2.4) / 2.0, 0, 1)))[..., None], alb)
     metal = np.where(fld, metal * 0.35, metal)
     rough = mix(np.clip(0.66 + 0.25 * rg, 0, 1), 0.30, metal)
     hgt = hm * 1.4 - craze * 2.0 - fl * 1.6
