@@ -36,6 +36,7 @@ SHEET = json.load(open(os.path.join(HERE, "sheet_measure.json")))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 import sheet_tile  # noqa: E402  (round 11: the robe's tile from the generated sheet)
+import sheets_r12  # noqa: E402  (round 12: the gold, dust, collar, ring and dagger sheets)
 RES = int(os.environ.get("K7_RES", "2048"))
 AO_SAMPLES = int(os.environ.get("K7_AO_SAMPLES", "16"))
 H = 3.5
@@ -58,8 +59,18 @@ GASH = {"len": 0.2461, "breadth": 0.0042 * 3.5}  # metres; main() reads the buil
 # Second take of round 11 (measure_gash_render.py on the first take's front still): of a groove 0.0042 H from rim to rim only its
 # depth reads dark, 0.0026 H broad by the sheet's own measure (the dark run), 0.62 of the groove. The sheet's 0.0042 H is that
 # dark run. So the groove is carved 1.6 times as broad from rim to rim, and its depth stays half the sheet's breadth (STATED).
-GASH_RIM_SHARE = 1.6     # rim to rim = this times the sheet's dark breadth
+GASH_RIM_SHARE = float(os.environ.get("K7_GASH_RIM_SHARE", "2.1"))  # round 12: 2.1 (1.6 gave a dark run of 0.0032 H against the sheet's 0.0042)
+# round 11: 1.6.     # rim to rim = this times the sheet's dark breadth
 GASH_DEPTH_SHARE = 0.5 / GASH_RIM_SHARE   # depth = this share of the rim-to-rim breadth = half the sheet's dark breadth
+# round 12: the sheet's cut is ragged and has a bright rim (measure_gash_render.py: its middle wanders 4.2 px about its line)
+GASH_WANDER, GASH_WANDER_FREQ = float(os.environ.get("K7_GASH_WANDER", "0.030")), 14.0   # metres the line may stray (noise, zero at both ends); undulations per metre
+GASH_RAG, GASH_RAG_FREQ = float(os.environ.get("K7_GASH_RAG", "0.005")), 90.0            # the fine raggedness of the edges
+GASH_LIP_AT, GASH_LIP_W, GASH_LIP_H = 1.18, 0.22, 0.0012   # the raised rim: where (in half breadths), how broad, how high (metres)
+GASH_LIP_LIN = (1.0, 0.80, 0.42)                           # bare rubbed metal on the rim
+HAMMER_DEPTH, HAMMER_ROUGH = 0.0008, 0.12   # the gold sheet's marks: their depth (metres, full swing) and the roughness's swing
+BLADE_DEPTH, BLADE_RV = 0.0010, 0.16        # the dagger sheet's
+COLLAR_DEPTH, RING_DEPTH = 0.0016, 0.0016   # the band profiles' full swing, metres
+PARTS = {"blade": [0.5, 0.05], "collar": [0.1, 0.3]}  # main() reads the blade's length and half breadth and the band's radii off the mesh
 GASH_DARK = 0.90         # how much of GASH_LIN the deepest line takes
 GASH_AO = 0.75           # how much occlusion the deepest line takes
 HEM_BAND = 0.012         # a plain gold edge above the hem (round 8: 0.035 before; the sheet's scales end at about 0.105 H, right over the seam)
@@ -207,6 +218,44 @@ class Mat:
         gold_col = mixc(math_("MULTIPLY", noi.outputs["Fac"], 0.22), rgb(GOLD_LIN), rgb((0.88, 0.52, 0.14)))
         gold_rough = math_("ADD", 0.29, math_("MULTIPLY", noi.outputs["Fac"], 0.10))  # about 0.34, as King 1's gold
         hammer_h = math_("MULTIPLY", vor.outputs["Distance"], 0.0)  # no dimples: calm, burnished
+        sheets = len(tiles) > 2
+
+        def box_tex(img, size):
+            """A sheet laid from three sides (box projection), `size` metres to one repeat."""
+            n = N.new("ShaderNodeTexImage")
+            n.image = img
+            n.projection = "BOX"
+            n.projection_blend = 0.3
+            n.extension = "REPEAT"
+            mp_ = N.new("ShaderNodeMapping")
+            mp_.inputs["Scale"].default_value = (1.0 / size, 1.0 / size, 1.0 / size)
+            L.new(tc.outputs["Object"], mp_.inputs["Vector"])
+            L.new(mp_.outputs["Vector"], n.inputs["Vector"])
+            sp_ = N.new("ShaderNodeSeparateColor")
+            L.new(n.outputs["Color"], sp_.inputs[0])
+            return sp_.outputs
+
+        def uv_tex(img, u, v):
+            n = N.new("ShaderNodeTexImage")
+            n.image = img
+            n.extension = "EXTEND"
+            cb = N.new("ShaderNodeCombineXYZ")
+            for s_, key in ((u, 0), (v, 1)):
+                if isinstance(s_, (int, float)):
+                    cb.inputs[key].default_value = s_
+                else:
+                    L.new(s_, cb.inputs[key])
+            L.new(cb.outputs[0], n.inputs["Vector"])
+            sp_ = N.new("ShaderNodeSeparateColor")
+            L.new(n.outputs["Color"], sp_.inputs[0])
+            return sp_.outputs
+
+        if sheets:
+            # round 12: the gold's hammer marks and brushing from the generated gold sheet (sheets_r12.py): relief and the
+            # roughness's small swing only; the colour and the metalness stay the hall's one gold
+            ham = box_tex(tiles[2], 2.0 * sheets_r12.HAMMER_SIZE)
+            hammer_h = math_("MULTIPLY", math_("SUBTRACT", ham[0], 0.5), HAMMER_DEPTH)
+            gold_rough = math_("ADD", gold_rough, math_("MULTIPLY", math_("SUBTRACT", ham[1], 0.5), HAMMER_ROUGH))
 
         # round 10: the build numbers some faces (k7_part: 1 a dagger's blade, 2 the neck band, 3 the gash in the foot block)
         part = N.new("ShaderNodeAttribute")
@@ -214,7 +263,8 @@ class Mat:
         pf = part.outputs["Fac"]
         is_blade = math_("MULTIPLY", math_("GREATER_THAN", pf, 0.5), math_("LESS_THAN", pf, 1.5))
         is_band = math_("MULTIPLY", math_("GREATER_THAN", pf, 1.5), math_("LESS_THAN", pf, 2.5))
-        is_gash = math_("GREATER_THAN", pf, 2.5)
+        is_gash = math_("MULTIPLY", math_("GREATER_THAN", pf, 2.5), math_("LESS_THAN", pf, 3.5))
+        is_ring = math_("GREATER_THAN", pf, 3.5)  # round 12: the cap's ring band
         if kind == "gold":
             # the daggers: the body's own gold (same colour, same metalness); satin, not a mirror (BLADE_ROUGH), as the sheet's read.
             # the gash: a dark cut, no polish in it.
@@ -222,26 +272,57 @@ class Mat:
             ga_n.attribute_name = "k7_ga"
             gp_n = N.new("ShaderNodeAttribute")
             gp_n.attribute_name = "k7_gp"
-            g_s = math_("MINIMUM", math_("MAXIMUM", ga_n.outputs["Fac"], 0.0), GASH["len"])
-            g_e = math_("SUBTRACT", ga_n.outputs["Fac"], g_s)
-            g_d = math_("SQRT", math_("ADD", math_("MULTIPLY", gp_n.outputs["Fac"], gp_n.outputs["Fac"]), math_("MULTIPLY", g_e, g_e)))
+            ga_o, gp_o = ga_n.outputs["Fac"], gp_n.outputs["Fac"]
+
+            def noise1(scale, off):
+                n = N.new("ShaderNodeTexNoise")
+                n.noise_dimensions = "1D"
+                n.inputs["Scale"].default_value = 1.0
+                n.inputs["Detail"].default_value = 2.0
+                L.new(math_("ADD", math_("MULTIPLY", ga_o, scale), off), n.inputs["W"])
+                return n.outputs["Fac"]
+
+            g_s = math_("MINIMUM", math_("MAXIMUM", ga_o, 0.0), GASH["len"])
+            g_e = math_("SUBTRACT", ga_o, g_s)
             g_sin = math_("SINE", math_("MULTIPLY", g_s, math.pi / GASH["len"]), clamp=True)
-            g_hw = math_("MULTIPLY", math_("ADD", 0.35, math_("MULTIPLY", math_("POWER", g_sin, 0.6), 0.65)), 0.5 * GASH["breadth"])
-            g_t = math_("DIVIDE", g_d, g_hw, clamp=True)
+            # round 12: the line strays from its straight course and its edges are ragged (two noises along it; none at the ends)
+            wander = math_("ADD", math_("MULTIPLY", math_("SUBTRACT", noise1(GASH_WANDER_FREQ, 3.1), 0.5), 2.0 * GASH_WANDER),
+                           math_("MULTIPLY", math_("SUBTRACT", noise1(GASH_RAG_FREQ, 11.7), 0.5), 2.0 * GASH_RAG))
+            gp_w = math_("SUBTRACT", gp_o, math_("MULTIPLY", wander, g_sin))
+            g_d = math_("SQRT", math_("ADD", math_("MULTIPLY", gp_w, gp_w), math_("MULTIPLY", g_e, g_e)))
+            w_fac = math_("ADD", 0.55, math_("MULTIPLY", noise1(0.6 * GASH_RAG_FREQ, 23.0), 0.9))  # the cut's breadth wavers about 1
+            g_hw = math_("MULTIPLY", math_("MULTIPLY", math_("ADD", 0.35, math_("MULTIPLY", math_("POWER", g_sin, 0.6), 0.65)), 0.5 * GASH["breadth"]), w_fac)
+            g_tr = math_("DIVIDE", g_d, g_hw)
+            g_t = math_("MINIMUM", g_tr, 1.0)
             g_p = math_("ADD", 0.5, math_("MULTIPLY", math_("COSINE", math_("MULTIPLY", g_t, math.pi)), 0.5))
-            gash = math_("MULTIPLY", math_("MULTIPLY", g_p, math_("POWER", g_sin, 0.5)), is_gash, clamp=True)  # 0 at the rims, 1 at the deepest line
+            g_env = math_("MULTIPLY", math_("POWER", g_sin, 0.5), is_gash)
+            gash = math_("MULTIPLY", g_p, g_env, clamp=True)  # 0 at the rims, 1 at the deepest line
+            lip_x = math_("DIVIDE", math_("SUBTRACT", math_("MINIMUM", g_tr, 4.0), GASH_LIP_AT), GASH_LIP_W)
+            lip = math_("MULTIPLY", math_("EXPONENT", math_("MULTIPLY", math_("MULTIPLY", lip_x, lip_x), -1.0)), g_env, clamp=True)  # the raised bright rim beside the cut
             deep = math_("MULTIPLY", gash, gash)
             self.gash = gash
-            col = mixc(math_("MULTIPLY", deep, GASH_DARK), gold_col, rgb(GASH_LIN))
+            col = mixc(math_("MULTIPLY", lip, 0.85), mixc(math_("MULTIPLY", deep, GASH_DARK), gold_col, rgb(GASH_LIN)), rgb(GASH_LIP_LIN))
             metal = mixf(deep, GOLD_METAL, 0.35)
-            rough = mixf(gash, mixf(is_blade, gold_rough, BLADE_ROUGH), 0.80)
+            blade_rough = BLADE_ROUGH
+            if sheets:
+                # round 12: the dagger sheet on each blade, laid along it (the build's metres along and across the blade)
+                bl = uv_tex(tiles[4], math_("ADD", math_("DIVIDE", gp_o, 2.0 * PARTS["blade"][1]), 0.5), math_("DIVIDE", ga_o, PARTS["blade"][0]))
+                blade_rough = math_("ADD", BLADE_ROUGH, math_("MULTIPLY", math_("SUBTRACT", bl[1], 0.5), BLADE_RV))
+                hammer_h = mixf(is_blade, hammer_h, math_("MULTIPLY", math_("SUBTRACT", bl[0], 0.5), BLADE_DEPTH))
+            rough = mixf(lip, mixf(gash, mixf(is_blade, gold_rough, blade_rough), 0.80), 0.20)
             # the neck band's fine round brushing: shallow rings about the neck's axis, BRUSH_PITCH apart (the build gives each of
             # its vertices its distance from that axis); colour, metalness and roughness stay the gold's
             radn = N.new("ShaderNodeAttribute")
             radn.attribute_name = "k7_rad"
             rings_ = math_("SINE", math_("MULTIPLY", radn.outputs["Fac"], 2.0 * math.pi / BRUSH_PITCH))
             height = math_("ADD", hammer_h, math_("MULTIPLY", math_("MULTIPLY", rings_, is_band), BRUSH_DEPTH))
+            if sheets:
+                # round 12: the neck band's and the ring's relief across their breadth, from the generated strips
+                c_t = math_("DIVIDE", math_("SUBTRACT", radn.outputs["Fac"], PARTS["collar"][0]), PARTS["collar"][1] - PARTS["collar"][0], clamp=True)
+                height = math_("ADD", height, math_("MULTIPLY", math_("MULTIPLY", math_("SUBTRACT", uv_tex(tiles[5], c_t, 0.5)[0], 0.5), is_band), COLLAR_DEPTH))
+                height = math_("ADD", height, math_("MULTIPLY", math_("MULTIPLY", math_("SUBTRACT", uv_tex(tiles[6], gp_o, 0.5)[0], 0.5), is_ring), RING_DEPTH))
             height = math_("SUBTRACT", height, math_("MULTIPLY", gash, GASH_DEPTH_SHARE * GASH["breadth"]))
+            height = math_("ADD", height, math_("MULTIPLY", lip, GASH_LIP_H))
             self.goldmask = val(1.0)
         elif kind in ("red", "black"):
             col = rgb(RED_LIN if kind == "red" else BLACK_LIN)
@@ -294,7 +375,10 @@ class Mat:
         dn.inputs["Scale"].default_value = 16.0
         dn.inputs["Detail"].default_value = 5.0
         L.new(tc.outputs["Object"], dn.inputs["Vector"])
-        dust = math_("MULTIPLY", up.outputs["Result"], math_("ADD", 0.30, math_("MULTIPLY", dn.outputs["Fac"], 0.55)), clamp=True)
+        if sheets:  # round 12: where the dust lies comes from the generated dust sheet (its drifts and wiped streaks)
+            dust = math_("MULTIPLY", up.outputs["Result"], math_("ADD", 0.10, math_("MULTIPLY", box_tex(tiles[3], 2.0 * sheets_r12.DUST_SIZE)[0], 0.95)), clamp=True)
+        else:
+            dust = math_("MULTIPLY", up.outputs["Result"], math_("ADD", 0.30, math_("MULTIPLY", dn.outputs["Fac"], 0.55)), clamp=True)
         # round 10: the neck band looks up, so the dust took its metal (measure_parts_maps.py: 58 % of its faces under 0.5) and it
         # could mirror nothing; the sheet's band is clean gold. It keeps a trace of dust only.
         dust = math_("MULTIPLY", dust, math_("SUBTRACT", 1.0, math_("MULTIPLY", is_band, 1.0 - BAND_DUST)))
@@ -422,6 +506,7 @@ def unshare_uv(obj, me, rounds=6):
 
 
 def main():
+    global RED_LIN, BLACK_LIN
     os.makedirs(ASSET, exist_ok=True)
     obj = bpy.data.objects["king7"]
     me = obj.data
@@ -468,7 +553,40 @@ def main():
         print("SHEET_TILE from generated/king7_scale_inlay_gen.png", json.dumps(tinfo))
     else:
         print("SHEET_TILE off: the pattern drawn by code")
-    tiles = (image_from_array("k7_tile_colour", tile_col, True), image_from_array("k7_tile_data", tile_dat, False))
+    tiles = [image_from_array("k7_tile_colour", tile_col, True), image_from_array("k7_tile_data", tile_dat, False)]
+    if os.environ.get("K7_SHEETS_R12", "1") != "0" and all(os.path.exists(p_) for p_ in sheets_r12.GEN.values()):
+        # round 12: five more generated sheets (generated/RECIPE.md, 2 to 6), read only
+        def gen_arr(key):
+            g_ = bpy.data.images.load(sheets_r12.GEN[key])
+            w_, h_ = g_.size
+            b_ = np.empty(w_ * h_ * 4, dtype=np.float32)
+            g_.pixels.foreach_get(b_)
+            bpy.data.images.remove(g_)
+            return b_.reshape(h_, w_, 4)[..., :3].astype(np.float64)
+        ring_arr = gen_arr("ring")
+        dust_t, dust_info = sheets_r12.dust_tile(gen_arr("dust"))
+        col_p, col_info = sheets_r12.band_profile(gen_arr("collar"), True)
+        ring_p, ring_info = sheets_r12.band_profile(ring_arr, False)
+        stones = sheets_r12.stone_colours(ring_arr)
+        tiles += [image_from_array("k7_hammer", sheets_r12.hammer_tile(gen_arr("gold_hammer")), False), image_from_array("k7_dust", dust_t, False),
+                  image_from_array("k7_blade", sheets_r12.blade_tile(gen_arr("dagger")), False), image_from_array("k7_collar", col_p, False),
+                  image_from_array("k7_ring", ring_p, False)]
+        if stones["red_srgb"] and stones["black_srgb"]:
+            RED_LIN = tuple(float(x) for x in srgb_to_lin(stones["red_srgb"]))
+            BLACK_LIN = tuple(float(x) for x in srgb_to_lin(stones["black_srgb"]))
+        if obj.get("king7_blade"):
+            PARTS["blade"] = [float(obj["king7_blade"][0]), float(obj["king7_blade"][1])]
+        part_a = np.empty(len(me.polygons), dtype=np.float32)
+        me.attributes["k7_part"].data.foreach_get("value", part_a)
+        rad_a = np.empty(len(me.vertices), dtype=np.float32)
+        me.attributes["k7_rad"].data.foreach_get("value", rad_a)
+        band_v = sorted({v_ for p_ in me.polygons if abs(part_a[p_.index] - 2.0) < 0.5 for v_ in p_.vertices})
+        PARTS["collar"] = [float(rad_a[band_v].min()), float(rad_a[band_v].max())]
+        print("SHEETS_R12", json.dumps({"dust": dust_info, "collar": col_info, "ring": ring_info, "stones": stones, "parts": PARTS,
+                                        "ring_faces": int((np.abs(part_a - 4.0) < 0.5).sum()), "blade_faces": int((np.abs(part_a - 1.0) < 0.5).sum())}))
+        json.dump({"dust": dust_info, "collar": col_info, "ring": ring_info, "stones": stones, "parts": PARTS}, open(os.path.join(OUT, "sheets_r12.json"), "w"), indent=1)
+    else:
+        print("SHEETS_R12 off")
     kinds = {"king7_gold": "gold", "king7_robe": "robe", "king7_red": "red", "king7_black": "black"}
     mats = [Mat(slot.material, kinds[slot.material.name], tiles) for slot in obj.material_slots]
 

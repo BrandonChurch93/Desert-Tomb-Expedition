@@ -7,6 +7,18 @@ The bay's way (the lead's decision, Dec 3, 2026). Taken from the first bay's
     (4 diffuse, 0 glossy), denoised; the DIFFUSE pass, direct and indirect, without colour;
   - the packing: 8-bit RGBA PNG, RGBM power 4, unassociated alpha, top row first, with a JSON beside it.
 
+Round 12 (the lead, Dec 3, 2026; the audit's task 15, item 3): the sheets above were baked with a 260 W point light, the
+hall's with its flame emitter. Now this bake takes the hall's emitter, read from
+`pipeline/blender/gallery/architecture/bake_lightmaps.py` at 41f56e5 of agent/gallery-architecture and copied here:
+  - colour (1.0, 0.60, 0.27), 500 W shared over four spheres up the flame (heights -0.03, 0.14, 0.31, 0.47 m over the fire
+    point; radii 0.13, 0.15, 0.13, 0.09 m; shares 0.22, 0.30, 0.28, 0.20), each with the reach window
+    (1 - (d / 10 m)^4)^2;
+  - the glow up the shaft: three small lights (0.68, 1.00, 1.40 m up; radius 0.12 m; 260, 150, 60 W), 0.40 m toward the
+    aisle, reach 1.5 m;
+  - indirect clamp 6.0, 4 bounces; the blockers bounce 1.6 times their colour, never over 0.93 (the hall's BOUNCE_GAIN);
+  - not denoised; one pass of the hall's 3x3 mean over the texels that hold light (its `soften`).
+K7_LIGHT_EMITTER=point gives the first bay's light again (260 W, clamp 1.0, denoised), for the table of before and after.
+
 What is this king's own:
   - one layer a fire, for the two torches nearest to his plinth among the six the look view lights
     (pillars 2 to 4 on both sides): right 2 and left 2. Their flame points are read from world/layout.json.
@@ -39,6 +51,55 @@ PUB = os.path.join(REPO_ROOT, "public", "assets", "gallery", "kings", "king7")
 RES = 1024
 RGBM_POWER = 4
 SAMPLES = int(os.environ.get("K7_LIGHT_SAMPLES", "64"))
+EMITTER = os.environ.get("K7_LIGHT_EMITTER", "flame")  # round 12: the hall's emitter; "point": the first bay's
+LIGHT_COLOUR = (1.0, 0.60, 0.27) if EMITTER == "flame" else (1.0, 0.50, 0.15)
+LIGHT_W = 500.0 if EMITTER == "flame" else 260.0
+LIGHT_REACH = 10.0
+INDIRECT_CLAMP = 6.0 if EMITTER == "flame" else 1.0
+BOUNCE_GAIN = 1.6 if EMITTER == "flame" else 1.0
+FLAME = [(-0.03, 0.13, 0.22), (0.14, 0.15, 0.30), (0.31, 0.13, 0.28), (0.47, 0.09, 0.20)]  # (m over the fire point, radius, share of the watts)
+GLOW = [(0.68, 0.12, 260.0), (1.00, 0.12, 150.0), (1.40, 0.12, 60.0)]  # (m over the fire point, radius, watts)
+GLOW_REACH, GLOW_OUT = 1.5, 0.40
+
+
+def soften(rgb, cover):
+    """The hall's: one pass of a 3x3 mean over the texels that hold light, never across an empty texel."""
+    acc = np.zeros_like(rgb)
+    wsum = np.zeros(cover.shape, np.float32)
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            wgt = 2.0 if (dx == 0 and dy == 0) else 1.0
+            acc += np.roll(np.roll(rgb * cover[..., None], dy, 0), dx, 1) * wgt
+            wsum += np.roll(np.roll(cover, dy, 0), dx, 1) * wgt
+    out = acc / np.maximum(wsum, 1e-6)[..., None]
+    return np.where(cover[..., None] > 0, out, rgb)
+
+
+def windowed_light(name, colour, watts, radius, reach):
+    """A point light whose strength ends at `reach`: (1 - (d / reach)^4)^2, as the hall's bake and the world's torches have it."""
+    ld = bpy.data.lights.new(name, "POINT")
+    ld.color = colour
+    ld.energy = watts
+    ld.shadow_soft_size = radius
+    ld.use_nodes = True
+    nt = ld.node_tree
+    em = next(n for n in nt.nodes if n.type == "EMISSION")
+    lp = nt.nodes.new("ShaderNodeLightPath")
+
+    def m(op, a, b=None):
+        n = nt.nodes.new("ShaderNodeMath")
+        n.operation = op
+        for k, v in enumerate((a, b)):
+            if v is None:
+                continue
+            if isinstance(v, (int, float)):
+                n.inputs[k].default_value = v
+            else:
+                nt.links.new(v, n.inputs[k])
+        return n.outputs[0]
+    q = m("POWER", m("DIVIDE", lp.outputs["Ray Length"], reach), 4.0)
+    nt.links.new(m("POWER", m("MAXIMUM", m("SUBTRACT", 1.0, q), 0.0), 2.0), em.inputs["Strength"])
+    return ld
 # (layer id, the fire's name in world/layout.json, its index in the area's fires = the torch's index in the world)
 LAYERS = (("right2", "Wall torch on pillar, right 2"), ("left2", "Wall torch on pillar, left 2"))
 BLOCKER_KINDS = ("floor", "wall", "pillar", "ceiling", "plinth")
@@ -111,7 +172,7 @@ def main():
     nt.nodes.clear()
     bo = nt.nodes.new("ShaderNodeOutputMaterial")
     bd = nt.nodes.new("ShaderNodeBsdfDiffuse")
-    bd.inputs["Color"].default_value = (*BLOCKER_COLOUR, 1.0)
+    bd.inputs["Color"].default_value = (*[min(0.93, c_ * BOUNCE_GAIN) for c_ in BLOCKER_COLOUR], 1.0)
     nt.links.new(bd.outputs["BSDF"], bo.inputs["Surface"])
     n_block = 0
     for s in area["solids"]:
@@ -171,13 +232,13 @@ def main():
     scene.cycles.device = "CPU"
     scene.cycles.samples = SAMPLES
     scene.cycles.use_adaptive_sampling = False
-    scene.cycles.sample_clamp_indirect = 1.0
+    scene.cycles.sample_clamp_indirect = INDIRECT_CLAMP
     scene.cycles.max_bounces = 4
     scene.cycles.diffuse_bounces = 4
     scene.cycles.glossy_bounces = 0
     scene.cycles.transmission_bounces = 0
     scene.cycles.volume_bounces = 0
-    scene.cycles.use_denoising = True
+    scene.cycles.use_denoising = EMITTER != "flame"
     scene.cycles.denoiser = "OPENIMAGEDENOISE"
     scene.cycles.denoising_input_passes = "RGB"
     scene.render.bake.use_selected_to_active = False
@@ -194,13 +255,26 @@ def main():
         idx = next(i for i, f in enumerate(fires) if f["name"] == fname)
         p3 = fires[idx]["p"]
         pb = three_to_blender(*p3)
-        ld = bpy.data.lights.new(name=f"fire_{lid}", type="POINT")
-        ld.color = (1.0, 0.50, 0.15)
-        ld.energy = 260.0
-        ld.shadow_soft_size = 0.11
-        lo = bpy.data.objects.new(f"fire_{lid}", ld)
-        lo.location = (pb.x, pb.y, pb.z + 0.08)
-        scene.collection.objects.link(lo)
+        lamps = []
+        if EMITTER == "flame":
+            for dy, rad, share in FLAME:
+                lo = bpy.data.objects.new(f"fire_{lid}", windowed_light(f"fire_{lid}", LIGHT_COLOUR, LIGHT_W * share, rad, LIGHT_REACH))
+                lo.location = (pb.x, pb.y, pb.z + dy)
+                lamps.append(lo)
+            for dy, rad, watts in GLOW:
+                lo = bpy.data.objects.new(f"fire_glow_{lid}", windowed_light(f"fire_glow_{lid}", LIGHT_COLOUR, watts, rad, GLOW_REACH))
+                lo.location = (pb.x - GLOW_OUT * (1.0 if p3[0] > 0 else -1.0), pb.y, pb.z + dy)  # toward the aisle
+                lamps.append(lo)
+        else:
+            ld = bpy.data.lights.new(name=f"fire_{lid}", type="POINT")
+            ld.color = LIGHT_COLOUR
+            ld.energy = LIGHT_W
+            ld.shadow_soft_size = 0.11
+            lo = bpy.data.objects.new(f"fire_{lid}", ld)
+            lo.location = (pb.x, pb.y, pb.z + 0.08)
+            lamps.append(lo)
+        for lo in lamps:
+            scene.collection.objects.link(lo)
 
         img.pixels.foreach_set(np.zeros(RES * RES * 4, dtype=np.float32))
         bpy.ops.object.select_all(action="DESELECT")
@@ -211,14 +285,17 @@ def main():
         raw = np.empty(RES * RES * 4, dtype=np.float32)
         img.pixels.foreach_get(raw)
         rgb_top_first = np.flipud(raw.reshape((RES, RES, 4))[..., :3])
+        if EMITTER == "flame":
+            rgb_top_first = soften(rgb_top_first, (rgb_top_first.max(axis=2) > 0).astype(np.float32))
         png = os.path.join(PUB, f"king7_fires_{lid}.png")
         stats = write_rgbm_pow4_png(rgb_top_first, png)
         meta = {
             "group": "fires", "fireId": lid.replace("right", "right_").replace("left", "left_"), "fireIndex": idx,
             "fireName": fname, "firePosition": list(p3), "encoding": "rgbm_pow4", "power": RGBM_POWER, "range": stats["peak"],
             "premultiplyAlpha": False, "width": RES, "height": RES, "uvSet": "UVLightmap (TEXCOORD_1)",
-            "cyclesSamples": SAMPLES, "diffuseBounces": 4, "lightWatts": 260.0, "lightColour": [1.0, 0.50, 0.15],
-            "blockers": n_block, "bakeSeconds": round(time.perf_counter() - t1, 2), "state": "in work: a first bake, plain blockers", "stats": stats,
+            "cyclesSamples": SAMPLES, "diffuseBounces": 4, "emitter": EMITTER, "indirectClamp": INDIRECT_CLAMP, "lightWatts": LIGHT_W, "lightColour": list(LIGHT_COLOUR),
+            "lightReachM": LIGHT_REACH if EMITTER == "flame" else None, "bounceGain": BOUNCE_GAIN,
+            "blockers": n_block, "bakeSeconds": round(time.perf_counter() - t1, 2), "state": "in work: plain blockers; the hall's emitter (round 12)" if EMITTER == "flame" else "in work: a first bake, plain blockers", "stats": stats,
         }
         jpath = os.path.join(PUB, f"king7_fires_{lid}.json")
         with open(jpath, "w", encoding="utf-8") as f:
@@ -227,7 +304,8 @@ def main():
         made.append((lid, png, jpath, idx))
         print(f"[king7 light] {lid}: fire {idx} at {p3}, peak {stats['peak']:.3f}, lit texels mean {[round(x, 4) for x in stats['lit_texels_mean_rgb']]}, "
               f"median {[round(x, 4) for x in stats['lit_texels_median_rgb']]}, cover {stats['nonzero_fraction']:.3f}, exact {stats['bytes_exact']}")
-        bpy.data.objects.remove(lo, do_unlink=True)
+        for lo in lamps:
+            bpy.data.objects.remove(lo, do_unlink=True)
 
     # the manifest: the light's files beside the model and its maps
     mpath = os.path.join(PUB, "manifest.json")

@@ -62,7 +62,7 @@ CREASE = float(os.environ.get("K7_CREASE", "0.0022"))  # round 11: the crease ov
 BROW_EDGE = float(os.environ.get("K7_BROW_EDGE", "0.0010"))  # round 11: the brow's edge over the crease, forward (fraction of H)
 LID_SX, LID_SZ = float(os.environ.get("K7_LID_SX", "1.07")), float(os.environ.get("K7_LID_SZ", "1.16"))  # round 11: the lid fills its socket
 LID_PROUD = float(os.environ.get("K7_LID_PROUD", "0.0015"))  # round 11: the lid's dome stands this far before the socket's skin (fraction of H)
-LID_LINE = float(os.environ.get("K7_LID_LINE", "0.0016"))  # round 11: the lid line's depth (fraction of H)
+LID_LINE = float(os.environ.get("K7_LID_LINE", "0.0027"))  # round 12: 0.0016 read weaker than the sheet's line (0.90 against 0.82 of the lid's light)
 LID_OFF = float(os.environ.get("K7_LID_OFF", "0.12"))  # and how far above the lid's lower edge its middle lies (in the lid's half heights)
 JAW_DROP = float(os.environ.get("K7_JDROP", "0.0045"))  # round 10: the jaw's lower edge beside the chin comes down by this (fraction of H)
 JAW_IN = -0.19        # the jaw's width against the base's (below zero widens): the sheet's jaw is strong, 0.082 H just above the chin; the base's was 0.065 H
@@ -979,6 +979,16 @@ def build():
         return base[-1][1], base[-1][2]
 
     fs_foot = sorted(set([b_[0] for b_ in base if abs(b_[0] - F_RIDGE) > 0.0035] + [F_RIDGE - 0.006, F_RIDGE - 0.002, F_RIDGE, F_RIDGE + 0.003, F_RIDGE + 0.008]))
+    # Round 12: the level bands across the instep under the hem (measure_instep_bands.py). There the plan turns from the block's
+    # rectangle into the hem's own plan over 0.022 H, on three rings only: each column slid sideways from ring to ring, so every
+    # quad was twisted and its two triangles stood up to 7.6 degrees apart (12.1 against 4.5), row after row. Now that zone has a
+    # ring every 0.0025 H, and each column runs from the flat face to the hem on one smooth curve (below, after the rings).
+    F_SMOOTH = os.environ.get("K7_FOOT_SMOOTH", "1") == "1"
+    F_ZONE = top_f - 0.026
+    if F_SMOOTH:
+        fs_foot = [f_ for f_ in fs_foot if f_ <= F_ZONE or f_ >= top_f - 1e-9]
+        n_z = int(round((top_f - F_ZONE) / 0.0025))
+        fs_foot = sorted(set(fs_foot + [F_ZONE + (top_f - F_ZONE) * j_ / n_z for j_ in range(n_z)]))
     lower_edge = [(a_, h_) for a_, h_ in FEET["lower_edge"] if h_ is not None and h_ < 0.02]
     for li, f in enumerate(fs_foot):
         al, ar = half_at(f)
@@ -1038,6 +1048,18 @@ def build():
                         z = H * (lower_edge[0][1] if xf < lower_edge[0][0] else lower_edge[-1][1]) * min(1.0, -st * 3.0)
             ring.append(Vector((x, CY + y, z)))
         fr.append(ring)
+    if F_SMOOTH:
+        ia_ = max(i_ for i_, f_ in enumerate(fs_foot) if f_ <= F_ZONE + 1e-9)
+        it_ = len(fs_foot) - 1
+        fa_, fb_, ft_ = fs_foot[ia_], fs_foot[ia_ - 1], fs_foot[it_]
+        for k in range(NS):
+            for c_ in (0, 1):
+                pa_, pb_, pt_ = fr[ia_][k][c_], fr[ia_ - 1][k][c_], fr[it_][k][c_]
+                sl_ = (pa_ - pb_) / (fa_ - fb_) * (ft_ - fa_)  # the flat face's own slope, kept at both ends
+                for i_ in range(ia_ + 1, it_):
+                    t_ = (fs_foot[i_] - fa_) / (ft_ - fa_)
+                    fr[i_][k][c_] = ((2 * t_ ** 3 - 3 * t_ ** 2 + 1) * pa_ + (t_ ** 3 - 2 * t_ ** 2 + t_) * sl_
+                                     + (-2 * t_ ** 3 + 3 * t_ ** 2) * pt_ + (t_ ** 3 - t_ ** 2) * sl_)
     n_before_foot = len(bm.faces)
     loft(bm, fr, mat=MAT_GOLD, cap_bottom=True, cap_top=True)
 
@@ -1211,7 +1233,14 @@ def build():
                 r = base_r[i] + add
             ring.append(Vector((hc.x + r * math.cos(ang), hc.y + r * math.sin(ang), z)))
         cap_rings.append(ring)
-    crv, _ = loft(bm, cap_rings, mat=MAT_GOLD)
+    crv, cap_faces = loft(bm, cap_rings, mat=MAT_GOLD)
+    # round 12: the ring's band is numbered (k7_part 4) and its vertices carry their height across the band (k7_gp: 0 at its
+    # lower edge, 1 at its upper), so the bake can lay the band's relief from the generated sheet
+    for f_ in cap_faces:
+        if all(ring_b - 0.0045 <= v_.co.z <= ring_t + 0.0005 for v_ in f_.verts):
+            f_[L_PART] = 4.0
+            for v_ in f_.verts:
+                v_[L_GP] = (v_.co.z - ring_b) / (ring_t - ring_b)
     apex = bm.verts.new(Vector((hc.x, hc.y, dome_top)))
     for i in range(NCAP):
         bm.faces.new((crv[-1][i], crv[-1][(i + 1) % NCAP], apex)).material_index = MAT_GOLD
@@ -1341,6 +1370,9 @@ def build():
                 fb_ = bm.faces.new([bm.verts.new(x) for x in q])
                 fb_.material_index = MAT_GOLD
                 fb_[L_PART] = 1.0
+                for v_ in fb_.verts:  # round 12: metres along the blade from its foot and across it from its mid line, for the bake
+                    v_[L_GA], v_[L_GP] = (v_.co - b0).dot(d), (v_.co - b0).dot(side_v)
+        blade_dims = [float(L), float(bw)]
         blades[side] = {"tip": tip, "fist": g, "handle_bottom": bot_fist, "b0": b0}
 
     # --- finish: normals, turn to the aisle, move to the plinth ---
@@ -1403,6 +1435,7 @@ def build():
         m.use_nodes = True
         obj.data.materials.append(m)
     obj["king7_base_blender"] = list(base_bl)
+    obj["king7_blade"] = blade_dims  # round 12: a blade's length and half breadth, metres
     if F_GASH:
         obj["king7_gash"] = [float(gl), float(F_GASH_BREADTH * H)]  # the gash's length and breadth, metres, for the bake
     for o in (basemesh, rig):
