@@ -656,26 +656,28 @@ def build():
     # against 0.0942, 0.0926, 0.0911), and at the ears' height 0.0015 to 0.0032 H broader (0.1167, 0.1152, 0.1129,
     # 0.1091 at 0.800 to 0.785 H against 0.1152, 0.1128, 0.1097, 0.1066). The jaw's sides are moved out by 0.0046 H
     # each (the ears stay), and the ears are drawn in toward the head by up to 16 % of their reach.
-    ear_bm = set(vmap[i] for i in keep if i in vmap and in_group(verts[i], "ears") and vmap[i].is_valid)
     JAW_OUT = 0.0046 * H
+    ear_moved = 0
     EAR_IN = ((0.770, 0.0), (0.776, 0.30), (0.780, 0.55), (0.784, 1.0), (0.792, 1.0), (0.800, 0.45), (0.806, 0.20), (0.812, 0.0))
     for v in bm.verts:
         if v[play] != hid:
             continue
         zh, xa = v.co.z / H, abs(v.co.x) / H
         sg = 1.0 if v.co.x > 0 else -1.0
-        if v in ear_bm:
+        if xa > 0.047 and 0.770 <= zh <= 0.812:        # the ears: what stands farther out than the cheeks at their height
             k_ = 0.0
             for (z0_, k0_), (z1_, k1_) in zip(EAR_IN[:-1], EAR_IN[1:]):
                 if z0_ <= zh <= z1_:
                     k_ = k0_ + (k1_ - k0_) * (zh - z0_) / (z1_ - z0_)
                     break
-            if xa > 0.047:
-                v.co.x = sg * (0.047 + (xa - 0.047) * (1.0 - 0.16 * k_)) * H
+            v.co.x = sg * (0.047 + (xa - 0.047) * (1.0 - 0.16 * k_)) * H
+            ear_moved += 1 if k_ > 0.0 else 0
         elif 0.742 < zh < 0.7815:
             wz_ = smooth(min(1.0, (0.7815 - zh) / 0.0050)) * smooth(min(1.0, (zh - 0.742) / 0.018))
             wx_ = smooth(max(0.0, min(1.0, (xa - 0.020) / 0.016)))
             v.co.x += sg * JAW_OUT * wz_ * wx_
+
+    print(f"[king6] ears: {ear_moved} points drawn in toward the head")
 
     L = {  # the head's landmarks in the king's frame
         "chin": to_local(Vector((0, y_chin, z_chin))),
@@ -960,11 +962,16 @@ def build():
         if v[play] != hid:
             continue
         xa = abs(v.co.x) / H
-        dz_ = (v.co.z - L["mouth"].z) / (0.0014 * H)
-        if xa < 0.019 and abs(dz_) < 2.2 and v.co.y < L["mouth"].y + 0.035:
-            w_ = math.exp(-dz_ * dz_) * (1.0 - smooth(max(0.0, min(1.0, (xa - 0.013) / 0.006))))
-            v.co.y += 0.0032 * H * w_
+        dz_ = (v.co.z - L["mouth"].z) / (0.0010 * H)
+        if xa < 0.021 and abs(dz_) < 2.2 and v.co.y < L["mouth"].y + 0.035:
+            w_ = math.exp(-dz_ * dz_) * (1.0 - smooth(max(0.0, min(1.0, (xa - 0.015) / 0.006))))
+            v.co.y += 0.0030 * H * w_
             lip_cut += 1 if w_ > 0.3 else 0
+        # ... and the hollow under the lower lip (dark on the sheet's middle line from 0.766 to 0.762 H, none on the built
+        # face: measure_face.py), so that the lower lip stands as a lip 0.005 H high over it. Depth CHOSEN.
+        dz_ = (v.co.z - (SHEET["mouth"] - 0.0075) * H) / (0.0017 * H)
+        if xa < 0.017 and abs(dz_) < 2.2 and v.co.y < L["mouth"].y + 0.035:
+            v.co.y += 0.0030 * H * math.exp(-dz_ * dz_) * (1.0 - smooth(max(0.0, min(1.0, (xa - 0.009) / 0.008))))
     print(f"[king6] the lips' seam cut in: {lip_cut} points set back by more than a third of 0.0032 H")
     hv, hp, hix = [], [], {}
     for f in bm.faces:
@@ -1087,7 +1094,7 @@ def build():
     # and single curls were left out beside standing ones, so steep little walls faced up and away from the light.
     # Now no curl is left out, the curls' height grows from a third at the edge to the full height 0.006 H under
     # it, and the rim lies 0.8 mm under the skin.
-    CW_B, ROWH_B, CURL_D, GROOVE_D = 0.0032 * H, 0.0035 * H, 0.0024, 0.0005
+    CW_B, ROWH_B, CURL_D, GROOVE_D = 0.0032 * H, 0.0035 * H, 0.0032, 0.0005
     WAVE_L = 0.020 * H
 
     def wave_z(s_, z_):
@@ -1192,6 +1199,11 @@ def build():
                 bm.faces.new((q4[i0], q4[(i0 + 1) % 4], q4[(i0 + 2) % 4]))
                 bm.faces.new((q4[i0], q4[(i0 + 2) % 4], q4[(i0 + 3) % 4]))
                 shell_quads += 1
+    # With one raised node to a curl and smooth shading every node's normal looks straight out and the curls show in
+    # the outline only (seen in the first clay of this round). Each curl is shaded as its own round knob: the edges
+    # that touch a raised node stay smooth, the low edges between two curls are kept sharp (set where the mesh's
+    # edges are marked, below).
+    curl_low = set(v for k_, v in sv.items() if k_ not in peaks)
     for v in list(sv.values()):
         if not v.link_faces:
             bm.verts.remove(v)
@@ -1230,11 +1242,17 @@ def build():
             oz0, oz1 = min(q[1] for q in inside), max(q[1] for q in inside)
         else:
             ox0, ox1, oz0, oz1 = ec.x - 1.2 * e_r, ec.x + 1.2 * e_r, ec.z - 0.42 * e_r, ec.z + 0.42 * e_r
+        EYE_UP, EYE_HH, BROW_HOLLOW = 0.0045 * H, 0.0080 * H, 0.0      # the taller opening takes the hollow's place
         rr_rim = 0.0010 * H      # follow-up 13: a finer rim (0.0013 H before), the eye reads open
         ocx, ocz = 0.5 * (ox0 + ox1), 0.5 * (oz0 + oz1)
+        ocz_base = ocz
+        # Dec 3, 1:56 PM MT (follow-up 13, item 3), MEASURED on the sheet at the eyes' middle columns: the opening is
+        # dark from 0.826 to 0.810 H (its middle at 0.818, 0.016 H tall); the base's opening stands at 0.8118 H and is
+        # 0.0090 H tall. The opening is drawn to the sheet's: its middle 0.0045 H higher, 0.0160 H tall with its rim.
+        ocz = ocz + EYE_UP
         # the sheet's eyes are wider than the base's (about 0.023 H across, STATED by eye): the rim is drawn to that
-        ohw, ohh = max(0.5 * (ox1 - ox0) + 0.8 * rr_rim, 0.0112 * H), max(0.5 * (oz1 - oz0) + 0.8 * rr_rim, 0.0046 * H)
-        face_rows[gname] = (len(inside), (ox1 - ox0) / H, (oz1 - oz0) / H, ocx / H, ocz / H)
+        ohw, ohh = max(0.5 * (ox1 - ox0) + 0.8 * rr_rim, 0.0112 * H), max(0.5 * (oz1 - oz0) + 0.8 * rr_rim, EYE_HH)
+        face_rows[gname] = (len(inside), (ox1 - ox0) / H, (oz1 - oz0) / H, ocx / H, ocz_base / H)
 
         def on_face(px, pz, lift):
             hit, nrm = head_bvh.ray_cast(Vector((px, ec.y - 1.0, pz)), Vector((0, 1, 0)), 2.0)[:2]
@@ -1262,7 +1280,7 @@ def build():
         # highlight filled the opening. Now the ball is a nearly flat plate set back between the lids (its edge
         # 0.0028 H behind the face, its middle 0.0016 H behind), and the base's own ball and lid edges within the
         # opening are set behind it: the lids' edges throw their shadow on it. Depths CHOSEN.
-        BALL_BACK, BALL_FRONT = 0.0028 * H, -0.0016 * H
+        BALL_BACK, BALL_FRONT = 0.0028 * H, -0.0016 * H      # (0.0020 and 0.0012 H in the round's second build: no row of the eye read dark in the front still)
         lw, lh = ohw - 0.1 * rr_rim, ohh - 0.1 * rr_rim
         edge = []
         for i in range(NR):
@@ -1300,6 +1318,15 @@ def build():
                         v.co.y = y_mean + BALL_BACK + 0.0008 * H
                         eye_back += 1
             print(f"[king6] eye {gname}: {eye_back} points of the base set behind the eye's plate")
+        # The hollow between the brow and the upper lid (measure_face.py: on the sheet the rows from 0.826 to 0.820 H
+        # over the eye are dark, on the built face two rows only). The skin there is set back by up to 0.0030 H (CHOSEN),
+        # and the brow stands 0.0029 H higher (the build's own table: brow 0.8300 on the sheet, 0.8271 built).
+        for v in bm.verts:
+            if v[play] == hid and v.co.y < ec.y + 0.5 * e_r:
+                dz_ = (v.co.z - (ocz_base + 0.0100 * H)) / (0.0026 * H)
+                dx_ = abs(v.co.x - ocx) / H
+                if abs(dz_) < 2.2 and dx_ < 0.017:
+                    v.co.y += BROW_HOLLOW * math.exp(-dz_ * dz_) * (1.0 - smooth(max(0.0, min(1.0, (dx_ - 0.010) / 0.007))))
         sgn = 1.0 if ocx > 0 else -1.0
         brow = []
         NBW = 18
@@ -1307,7 +1334,7 @@ def build():
             u = i / (NBW - 1)                              # 0 at the nose, 1 at the temple: one long arch
             bx = sgn * (0.0065 + 0.0345 * u) * H
             # read on an unmarked crop of the sheet (STATED): 0.011 H over the eye's middle at the nose, 0.014 at its highest, 0.004 at the temple
-            bz = ocz + (0.0109 + 0.0192 * u - 0.0261 * u * u) * H
+            bz = ocz_base + (0.0138 + 0.0192 * u - 0.0261 * u * u) * H
             q = on_face(bx, bz, 0.0009 * H)
             if q is not None:
                 brow.append(q)
@@ -1569,13 +1596,18 @@ def build():
     hard = {PARTS.index("tower"), PARTS.index("staff")}
     for f in bm.faces:
         f.smooth = not all(v[play] in hard for v in f.verts)
+    n_low = 0
     for e in bm.edges:
         if len(e.link_faces) == 2 and e.calc_face_angle(0.0) > math.radians(55.0):
             e.smooth = False
+        elif e.verts[0] in curl_low and e.verts[1] in curl_low:
+            e.smooth = False                 # the low edge between two curls of the beard
+            n_low += 1
         # the foot block's edge between its sloping top and its upright toe face
         elif (len(e.link_faces) == 2 and all(v[play] == PARTS.index("robe") and v.co.z < 0.050 * H for v in e.verts)
               and abs(e.verts[0].co.z - e.verts[1].co.z) < 0.002 and e.calc_face_angle(0.0) > math.radians(26.0)):
             e.smooth = False
+    print(f"[king6] beard: {n_low} low edges between curls kept sharp")
     # the parts, kept on the mesh for the bake (as a float attribute per vertex)
     pf = bm.verts.layers.float.new("partf")
     for v in bm.verts:

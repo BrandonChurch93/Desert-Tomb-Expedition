@@ -91,7 +91,7 @@ LAPIS = LAPIS_SHEET
 TURQ = TURQ_SHEET
 GOLD_TILE = 0.55        # metres of the figure to the generated gold sheet's width (a hammer facet about 5 cm), CHOSEN
 TOWER_TILE = 0.40       # metres of the tower to the generated tower sheet's width, CHOSEN
-TOWER_TILT = 0.07       # the tower's walls are calm on the sheet: half the robe's slope, CHOSEN
+TOWER_TILT = 0.09       # the tower's walls are calm on the sheet: half the robe's slope, CHOSEN
 BEARD_TILT = 1.10       # the slope of the beard sheet's relief at its 99th percentile in the picture, CHOSEN: at 0.24 the
                         # map's own tilt on the beard read 0.111 at its 99th percentile and at 0.55 0.153 (mean 0.045): the
                         # curls hardly read in the front still (the domes before: 0.269, mean 0.103)
@@ -424,7 +424,10 @@ def main():
     # generated/RECIPE.md), laid on from three sides as the robe's gold, in the place of the robe's sheet at 0.4 of its
     # depth. The slow tone is taken out over a twentieth of the picture's width, so that the picture's broad lighter
     # and darker leaves of gold do not stand on the tower as blocks.
-    t_relief, t_specks, t_hollows, t_depth = gold_picture("king6_tower_gen.png", TOWER_TILE, TOWER_TILT, slow=20.0)
+    # Dec 3, 1:56 PM MT (the lead, follow-up 13, items 5 and 6: the crown's gold reads smooth and polished where the
+    # sheet's is beaten and worn). Take 2 of the tower's sheet (generated/king6_tower_gen_take2.png): small hammer
+    # facets edge to edge in the place of take 1's calm leaves; its slow tone is taken out over an eighth of its width.
+    t_relief, t_specks, t_hollows, t_depth = gold_picture("king6_tower_gen_take2.png", TOWER_TILE, TOWER_TILT, slow=8.0)
     t_w = t_relief.shape[1]
 
     def t_ix(t_):
@@ -454,7 +457,11 @@ def main():
     rough = np.where(worn, np.maximum(rough + 0.03, 0.40), rough).astype(np.float32)
     skin = (part == PID["head"]) | (part == PID["fist"])
     height[part == PID["fist"]] *= 0.35                                # the fists are polished smoother
-    height[part == PID["head"]] *= 0.85
+    height[part == PID["head"]] *= 1.0
+    # measure_hall_hammer.py, front still of the maps beside the sheet: the grain on the crown's front stood at 0.023
+    # against the sheet's 0.129 and on the forehead at 0.097 against 0.121: the cap takes the sheet's hammer relief
+    # twice as deep (CHOSEN), the face at its full depth (0.85 in the round's first bake, 0.35 before).
+    height[part == PID["cap"]] *= 2.0
 
     # the zigzag: two bands on the robe's front, mirrored, by distance from the sheet's middle line
     robe = (part == PID["robe"]) & (n_fr > 0.15) & (zf > 0.090) & (zf < 0.712)
@@ -703,8 +710,17 @@ def main():
     # the eyeballs (follow-up 10, item 2): a polished ball deep between its lids mirrored the dark hall and its
     # occlusion (0.3 there) dimmed even that. A ball of plain gold, less polished than the face (roughness 0.52) and
     # counted as open to the hall (occlusion 0.85 at least), CHOSEN. The place is the build's (the openings' middles).
-    eye = (part == PID["head"]) & (n_fr > 0.3) & ((((np.abs(xf) - 0.0214) / 0.0105) ** 2 + ((zf - 0.8118) / 0.0046) ** 2) < 1.0)
-    rough = np.where(eye, 0.52, rough)
+    eye = (part == PID["head"]) & (n_fr > 0.3) & ((((np.abs(xf) - 0.0214) / 0.0105) ** 2 + ((zf - 0.8163) / 0.0080) ** 2) < 1.0)
+    rough = np.where(eye, 0.60, rough)
+    # Dec 3, 1:56 PM MT (follow-up 13, item 3: the eyes read nearly shut). MEASURED on the sheet: the eyeballs' median
+    # sRGB is [135, 87, 47], the forehead's [208, 166, 114]: in linear light the eyeball stands at 0.38, 0.25, 0.17 of
+    # the forehead. The eyeball's albedo is the gold's times the square root of that (0.62, 0.50, 0.41), CHOSEN: half
+    # of the sheet's difference is taken as the ball's own colour, half as its shade between the lids. No dust, no
+    # dirt: one even colour on the ball's plate (the inner ellipse, 0.0098 by 0.0038 H).
+    eye_in = (part == PID["head"]) & (n_fr > 0.3) & ((((np.abs(xf) - 0.0214) / 0.0098) ** 2 + ((zf - 0.8163) / 0.0072) ** 2) < 1.0)
+    # (the round's third bake: with the square root, 0.62, 0.50, 0.41, no row of the eye read dark in the front still;
+    # the sheet's own ratio is laid on whole, and the opening stands where the build now draws it, 0.8163 H, 0.016 H tall)
+    alb = np.where(eye_in[..., None], alb * np.array([0.38, 0.25, 0.17], dtype=np.float32), alb).astype(np.float32)
     ao = np.where(eye, np.maximum(ao, 0.85), ao)
     print(f"[king6] eyeballs: texels {int(eye.sum())}")
 

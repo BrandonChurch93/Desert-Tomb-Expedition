@@ -40,7 +40,10 @@ def measure(path=SHEET, TOP=TOP, SOLE=SOLE, CX=CX):
         p = prof(xf)
         i0 = int(np.argmax(p[:12]))                  # the bright forehead under the cap's band
         fore = p[i0]
-        i1 = next(i for i in range(i0, len(p)) if p[i] < 0.6 * fore)
+        i1 = next((i for i in range(i0, len(p)) if p[i] < 0.6 * fore), None)
+        if i1 is None:                               # no row under the forehead is dark: said, not hidden
+            out["eye_" + name] = {"forehead_brightest_z": zs[i0], "dark_from_z": None, "dark_to_z": None, "darkest_z": None}
+            continue
         j = i1
         while j < len(p) and p[j] < 0.6 * fore:
             j += 1

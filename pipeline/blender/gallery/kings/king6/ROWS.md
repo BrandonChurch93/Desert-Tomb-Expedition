@@ -379,3 +379,101 @@ python3 pipeline/blender/gallery/kings/king6/measure_hall_colours.py out/work/st
   the cap's 0.1971 (0.2057), the chest's 0.0539 (0.0704): the new light, no map of these parts was darkened.
 - Fire sheets after the round: left 2 peak 11.194, mean 0.2081; left 3 peak 6.165, mean 0.1613.
 - The second state and a lighter copy for the levels of detail: not begun, as ruled.
+
+## Follow-up 13 (Dec 3, 2026, 1:56 PM MT): the jaw and ears, the eyes and lips, the beard's curls, the gold's wear
+
+Labels as in the reports: MEASURED, STATED, UNKNOWN, CHOSEN. The figure is in work.
+
+- Merges of `origin/main`: `d8def62` (`f5a3c94`), `75db655` (`8062092`), `75414a1`, the seventh landing (`ec69df8`),
+  and `a9f5c5d` (`d9ae89e`) before the world stills. The stills of this round stand on `d9ae89e` (main `a9f5c5d`).
+- Run again on the state of `7135de8` before any change (item 1, MEASURED): widths sheet | built: shoulder 0.705 H
+  0.2381 | 0.2380; shoulder low 0.2591 | 0.2586; upper arm 0.2833 | 0.2829; elbow 0.2996 | 0.2986; hip 0.2304 | 0.2312;
+  knee 0.1953 | 0.1946; hem 0.1665 | 0.1672. Shoulder: neck base 0.7329 | 0.733, corner 0.7024 | 0.7042. Foot rows
+  0.030 to 0.100 H within 0.005 H (0.045: -0.0050; 0.040: +0.0048); the sheet's rows under 0.025 H are its plinth.
+  Tower steps: sheet 0.904, 0.902; built 0.960, 0.936, 0.904, 0.902. Surface: tilt p99 0.2044 (King 1 STATED 0.1969).
+  The look still was taken on `f5a3c94` (`king6_look_44`) and again after the round (`king6_look_47`).
+  After the round: the widths, the shoulder, the foot rows and the tower's steps read as before
+  (the same numbers to the last place; the tower's lowest step 0.1022 for 0.1007); surface: tilt mean 0.0314, p99 0.1775,
+  roughness mean 0.398 (0.0324, 0.2051, 0.367 before; King 1 STATED 0.0402, 0.1969, 0.433). Look view, hall sRGB
+  medians, before (`king6_look_44`) | after (`king6_look_47`): King 6's lapis [127, 72, 37] | [127, 72, 38], turquoise
+  [124, 83, 44] | [125, 82, 44], gold [186, 98, 26] | [187, 99, 26]; King 1's blue stripes [4, 3, 27] | [4, 3, 27].
+- Item 2, `measure_face_forms.py`, breadth from outline to outline, the sheet | before | after (MEASURED on front
+  stills with the maps): 0.800 H 0.1152 | 0.1167 | 0.1152; 0.795 0.1128 | 0.1152 | 0.1129; 0.790 0.1097 | 0.1129 |
+  0.1098; 0.785 0.1066 | 0.1091 | 0.1060; 0.780 0.1035 | 0.1045 | 0.1030; 0.775 0.0942 | 0.0862 | 0.0923; 0.770 0.0926
+  | 0.0831 | 0.0923; 0.765 0.0911 | 0.0816 | 0.0908. How: the jaw's sides under the ears stand 0.0046 H farther out
+  (0.742 to 0.7815 H; CHOSEN from the table), and what stands farther out than 0.047 H between 0.770 and 0.812 H (the
+  ears; 592 points) is drawn in by up to 16 % of its reach. The base's own group for the ears held no point on the
+  built mesh (0 found): the first try moved nothing and the selection is now by place.
+- Item 3, the eyes. MEASURED on the sheet at the eyes' middle columns: the opening is dark from 0.826 to 0.810 H, its
+  middle at 0.818, 0.016 H tall; the base's opening stood at 0.8118 H, 0.0090 H tall. Now the rim is drawn 0.0045 H
+  higher and 0.0160 H tall (0.0224 H wide), finer (0.0010 H), round a flat plate set back 0.0028 H at its edge
+  (CHOSEN), and the base's ball and lids inside it (304 points an eye) are set behind the plate; the brow stands
+  0.0029 H higher. The plate's albedo is the gold's times the sheet's own ratio of eyeball to forehead in linear light
+  (0.38, 0.25, 0.17; the sheet's medians [135, 87, 47] and [208, 166, 114]; an even colour, no dust), its roughness
+  0.60: CHOSEN, and for the lead's ruling, since follow-up 10 named the ball plain gold. The lid's dark rows (rows
+  under 0.6 of the forehead's brightest), the sheet | before | after: viewer's left 0.828 | 0.831 to 0.817 | 0.821 to
+  0.818; viewer's right 0.826 to 0.820 | 0.826 to 0.824 | none under the threshold. Tried in the round and dropped: a
+  shallower plate with a hollow between brow and lid gave no dark row on the right and 0.827 alone on the left.
+- Item 3, the lips: `mouth-lowerlip-volume-decr` 0.45, `mouth-upperlip-volume-decr` 0.60 (CHOSEN beside the sheet,
+  unmarked; no measure of fullness stands yet: UNKNOWN by measure); the seam between the lips is cut in as form
+  (0.0030 H deep, full to 0.015 H from the middle, out at 0.021 H; 609 points) with a hollow under the lower lip.
+  The line between the lips at 0.772 | 0.773 | 0.7725 H; dark to the sides 0.0210 and 0.0132 | 0.000 and 0.0031 |
+  0.0130 and 0.0122 H. The sheet's dark runs on the middle line are three (under the nose 0.789 to 0.782, the lips'
+  line, under the lower lip 0.766 to 0.762); the built face holds the lips' line only (the script prints it under
+  the name of the nose's underside, because nothing under the built nose is dark).
+- Item 4, the beard. The form carries each curl's place and size and the rows' waves: 724 curls, 0.0032 H across by
+  0.0035 H down (0.0050 by 0.0056 before; CHOSEN nearer the sheet's), each row half a curl aside of the one above,
+  waves 0.020 H long, 0.0008 H high on the cheeks growing to 0.0022 H in the lower rows, a knob 3.2 mm high, each
+  cell cut through its raised node, the low edges between the curls sharp, no curl left out, the height growing from
+  0.35 at the upper edge to full 0.006 H under it, the rim 0.8 mm under the skin (2.5 before). 3,317 nodes (445 on
+  the skin and the moustache); beard 7,042 triangles (6,536 before), the figure 47,460 (46,954; the test allows
+  48,811). The normal map carries each curl's turns, from `generated/king6_beard_gen.png` (take 1) on the same
+  lattice (`beard_axis.json`). Grain over brightness, the sheet | before | after: under the mouth 0.2807 | 0.1573 |
+  0.2198; cheeks 0.1243 and 0.1379 | 0.1345 and 0.1569 | 0.1588 and 0.1438; bare cheek 0.0583 | 0.0713 | 0.0462.
+  Curl to curl under the mouth (autocorrelation's peak): the sheet none (0.069) | before 0.0038 H across (0.50),
+  0.0053 down (0.585) | after none across (-0.020), 0.0038 down (0.105): the level grid no longer stands by measure.
+- Item 4, the dark specks at the upper edge (`measure_beard_edge.py`, `beard_edge_table.json`): a band 0.004 H over
+  and under the beard's upper edge; a speck is a connected patch under half the band's median. Front stills: the
+  sheet 0, before 0, after 0. In the hall's face still: before 12 specks (0.0055 of the band under half
+  its median), after 4 (0.0027); the sheet 0. STATED: they were
+  the steep faces at the shell's rim, 2.5 mm under the skin, and curls left out in the first row; the rim now lies
+  0.8 mm under the skin and no curl is left out.
+- Item 5, the gold (`measure_hall_hammer.py`, `hammer_table.json`): grain is the fine brightness's spread over the
+  median in a patch, mirror the 99.5th hundredth over the median. Front stills, the sheet | before | after: cheeks
+  grain 0.0445 | 0.0682 | 0.0493, mirror 1.241 | 1.291 | 1.241; forehead grain 0.1213 | 0.0826 | 0.1001, mirror 1.543 |
+  2.867 | 2.864; crown grain 0.1287 | 0.0245 | 0.0296, mirror 2.082 | 1.826 | 1.631. In the hall's face still, before
+  | after: cheeks grain 0.1616 | 0.1693, mirror 3.162 | 2.798; forehead grain 0.1030 | 0.1072, mirror 4.452 |
+  5.204; crown grain 0.0513 | 0.0424, mirror 2.041 | 1.742. By these the gold does not yet read hammered in the hall
+  as on the sheet: the forehead's grain is near the sheet's (0.107 against 0.121), the crown's a third of it, and the
+  forehead mirrors more than the sheet's (5.2 against 1.5).
+  What was changed: the head's share of the gold sheet's relief 0.35 to 1.0, the cap's to 2.0 (CHOSEN); roughness
+  plus 0.09 in the gold sheet's hollows (dull in the hollows); head, cap and tower no smoother than 0.40. Tilt of the
+  normal map, before | after: head mean 0.0138 | 0.0325, p99 0.0814 | 0.1350; cap mean 0.0740, p99 0.3077 after;
+  robe 0.0419 | 0.0406; beard 0.0980 | 0.0601; the whole's p99 0.2044 | 0.1774 (King 1's 0.1969 STATED). Roughness
+  means: head 0.393 | 0.470; cap 0.379 | 0.450; robe 0.352 | 0.369; beard 0.412 | 0.432; tower 0.446 after.
+- Item 6, takes: gold 2 of 4 (take 1 kept), stones 2 of 4 (take 1 kept), beard 2 of 4 (take 1 kept), tower 2 of 4
+  (take 2 used: its step p99 0.113 against take 1's 0.036; `TOWER_TILT` 0.09, slow tone taken out over an eighth).
+  Rows for `ASSETS.md`, generated pictures (model `nano_banana_pro`, references `T-E` and `LOOK`, recipe
+  `generated/RECIPE.md` sections 6 to 8):
+  - `pipeline/blender/gallery/kings/king6/generated/king6_beard_gen_take2.png`, sha256
+    `51d5d788214f8da9a7b310abe5ac0d7dcb93560238b910898278c37d2c984fa8`, not used.
+  - `pipeline/blender/gallery/kings/king6/generated/king6_tower_gen_take2.png`, sha256
+    `79c9bf14b4b15c25e9f1f29b778c2aad806fdc36a64bdf0cf51ecd05d1346caf`, used.
+  - `pipeline/blender/gallery/kings/king6/generated/king6_stones_gen_take2.png`, sha256
+    `86f855e0d3638eda332f516acc7f197abdb6eb0289a21486b581d52982ef4b08`, not used.
+  Maps made from one: `public/assets/gallery/kings/king6/king6_normal.png` and `king6_orm.png` (by `bake_king6.py`):
+  the tower's relief, roughness and hollows from `king6_tower_gen_take2.png`; the gold's from `king6_gold_gen.png`,
+  the beard's from `king6_beard_gen.png`; `king6_albedo.png`: the stones' variation from `king6_stones_gen.png`.
+- In the hall after the round (MEASURED, no colour changed for the hall): close view, sRGB medians, before | after:
+  lapis [39, 20, 28] | [38, 20, 28]; turquoise [68, 79, 52] | [67, 79, 51]; gold [192, 93, 16] | [192, 92, 15],
+  luminance 0.2032 | 0.1988; face view gold luminance 0.1422 | 0.1316; the eyes' plates [83, 15, 2] beside the cheeks'
+  [99, 30, 4] in the face view. The tower's front 0.0513 | 0.0517, the cap's 0.1971 | 0.2023, the chest's 0.0539 |
+  0.0487. STATED from the world still, unmarked: the eyes now read open, and as dark hollows from afar.
+- Still missing, by these measures: the right eye holds no row under the threshold and the left's rows stand 0.005 H
+  lower than the sheet's; a fold of the base's lid still crosses the lower part of each opening (STATED from the
+  clay). Nothing is dark under the nose (the sheet 0.789 to 0.782) nor under the lower lip (0.766 to 0.762). The
+  jaw at 0.775 H is 0.0019 H narrower than the sheet's. The crown's grain 0.0296 against 0.1287 and the forehead's
+  mirror 2.864 against 1.543: the generated gold sheet's relief is broad dents, the sheet's wear is fine. The grain
+  under the mouth 0.220 against 0.281. A bare strip of jaw stands between ear and beard (the beard's field ends at
+  0.050 H): not mended.
+- The second state and a lighter copy for the levels of detail: not begun, as ruled.

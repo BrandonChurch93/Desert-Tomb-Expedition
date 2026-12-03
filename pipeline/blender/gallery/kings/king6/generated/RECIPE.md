@@ -72,8 +72,11 @@
   median [141, 95, 42].
 - Used by: `bake_king6.py` (`gold_picture("king6_beard_gen.png", ...)`): the picture's brightness gives the curls'
   relief (into the normal map), its specks and hollows the roughness, its hollows a little of the occlusion, on the
-  beard's texels and on the cheeks' texels just over the beard's edge, where single curls stand out of the cheek.
-  One curl is 0.0050 H across and 0.0056 H down (the sheet's, `curls_table.json`). Nothing of it goes into the albedo.
+  beard's texels. From follow-up 13 one curl is 0.0032 H across and 0.0035 H down (CHOSEN nearer the sheet's; 0.0050
+  and 0.0056 H to follow-up 12), each row stands half a curl aside of the one above and the rows run in waves, on the
+  same lattice as the built knobs (`beard_axis.json`); no curl is drawn on the cheeks' skin over the beard's edge any
+  more (from follow-up 12). The form carries each curl's place, size and the rows' waves; this picture carries each
+  curl's turns. Nothing of it goes into the albedo.
 
 ## 4. `king6_tower_gen.png`
 
@@ -114,15 +117,79 @@
   (take 1 0.105); share of dark texels 0.040 (take 1 0.015).
 - Untouched as generated. No map is made from it.
 
+## 6. `king6_beard_gen_take2.png` (not used)
+
+- Path: `pipeline/blender/gallery/kings/king6/generated/king6_beard_gen_take2.png`
+- Size: `2048x2048`, RGB PNG
+- SHA-256: `51d5d788214f8da9a7b310abe5ac0d7dcb93560238b910898278c37d2c984fa8`
+- Target part: `gallery.gold-kings-eight-designs` (King 6, the curls of the beard)
+- Model and tool: `nano_banana_pro`, `generate_image`
+- Inputs passed as references:
+  - Image 1 (`T-E`): `references/approved/Desert Tomb Expedition - SR1 Anchor Kings 5 to 8 - 2720x1530.png`
+  - Image 2 (`LOOK`): `references/approved/Desert Tomb Expedition - R2 1B - 2720x1530.png`
+- Aspect ratio asked: `1:1`
+- Takes made: take `2` of `4` of this sheet (Dec 3, 2026, follow-up 13, item 6).
+- Prompt: `Flat orthographic PBR material sheet, square, of one continuous surface of a carved gold beard: very many tiny tight round snail-shell curls packed close together, every curl a little raised dome with a spiral groove, in aged hand-hammered worn gold, exactly like the curled beard of the second golden king statue from the left in image 1 (the king with the tall tower crown who holds a measuring rod and a coiled rope). The curls stand in horizontal rows and each row is set half a curl sideways against the row above it, like fish scales or brickwork, exactly twelve curls across and exactly twelve rows down, all curls of one size. Match the aged tomb gold finish and colour of image 2. The curls fill the whole square from edge to edge, seamless and tileable, seen straight on, lit by soft even light from the upper left so that the relief of the curls reads clearly, zero perspective, no hot specular glare, no reflections of a room. No face, no mouth, no figure, no stones, no frame, no border, no grid, no drawn lines, no text, no symbols, no watermark.`
+- Not used; take 1 is kept. Seen by its maker beside take 1, `T-E` and `LOOK`, unmarked (STATED): twelve curls
+  across, the rows set half a curl against each other as asked, but each curl stands in a deep dark ground, where the
+  sheet's curls lie close in bright gold (the lead, Dec 3, 9:12 AM MT: no dark gaps). MEASURED: sRGB median
+  [89, 55, 23] (take 1 [141, 95, 43]); share of dark texels 0.203 (take 1 0.156). No map is made from it.
+- Untouched as generated.
+
+## 7. `king6_tower_gen_take2.png` (used from follow-up 13)
+
+- Path: `pipeline/blender/gallery/kings/king6/generated/king6_tower_gen_take2.png`
+- Size: `2048x2048`, RGB PNG
+- SHA-256: `79c9bf14b4b15c25e9f1f29b778c2aad806fdc36a64bdf0cf51ecd05d1346caf`
+- Target part: `gallery.gold-kings-eight-designs` (King 6, the gold walls of the tower on the crown)
+- Model and tool: `nano_banana_pro`, `generate_image`
+- Inputs passed as references:
+  - Image 1 (`T-E`): `references/approved/Desert Tomb Expedition - SR1 Anchor Kings 5 to 8 - 2720x1530.png`
+  - Image 2 (`LOOK`): `references/approved/Desert Tomb Expedition - R2 1B - 2720x1530.png`
+- Aspect ratio asked: `1:1`
+- Takes made: take `2` of `4` of this sheet (Dec 3, 2026, follow-up 13, item 6).
+- Prompt: `Flat orthographic PBR material sheet, square, of one continuous surface of ancient beaten gold plate that is worn with age, exactly like the gold walls of the small tower with battlements and the gold of the crown under it on the second golden king statue from the left in image 1 (the king who holds a measuring rod and a coiled rope): gold sheet beaten by hand over a wall, covered edge to edge with small soft hammer facets of uneven size, each one slightly dished, the high places rubbed and a little brighter, the hollows dull and matte, a few shallow dents, fine short scratches. Nothing polished, nothing mirror smooth, one even tone of gold all over without lighter or darker patches. Match the aged tomb gold finish and colour of image 2. The surface fills the whole square from edge to edge, seamless and tileable, seen straight on, lit by soft even light from the upper left so that the low relief reads, zero perspective, no hot specular glare, no reflections of a room. No bricks, no joints, no windows, no doors, no battlements, no figure, no pattern, no ornament, no stones, no frame, no border, no grid, no lines, no text, no symbols, no watermark.`
+- Kept as the best take of the tower's sheet (CHOSEN by the lead's word in follow-up 13 that the crown's gold reads
+  smooth and polished where the sheet's is beaten and worn). Seen by its maker beside take 1, `T-E` and `LOOK`,
+  unmarked (STATED): small dished hammer facets edge to edge, a few scratches; no text, no frame, no drawn line; take
+  1 is calm with broad leaves. MEASURED: sRGB median [164, 128, 71] (take 1 [171, 129, 68]); the brightness's step
+  at its 99th percentile 0.113 (take 1 0.036; the robe's gold sheet 0.105); slow tone's spread over the median 0.156
+  (take 1 0.212).
+- Used by: `bake_king6.py` (`gold_picture("king6_tower_gen_take2.png", TOWER_TILE, TOWER_TILT, slow=8.0)`): relief into
+  the normal map on the tower's texels, specks and hollows into the roughness, hollows into the occlusion. Nothing of
+  it goes into the albedo. `TOWER_TILT` 0.09 (0.07 with take 1), CHOSEN. Take 1 (`king6_tower_gen.png`) stays in this
+  folder, untouched, and is used by nothing now.
+- Untouched as generated.
+
+## 8. `king6_stones_gen_take2.png` (not used)
+
+- Path: `pipeline/blender/gallery/kings/king6/generated/king6_stones_gen_take2.png`
+- Size: `2048x2048`, RGB PNG
+- SHA-256: `86f855e0d3638eda332f516acc7f197abdb6eb0289a21486b581d52982ef4b08`
+- Target part: `gallery.gold-kings-eight-designs` (King 6, the stones of the two zigzag bands and of the chevrons)
+- Model and tool: `nano_banana_pro`, `generate_image`
+- Inputs passed as references:
+  - Image 1 (`T-E`): `references/approved/Desert Tomb Expedition - SR1 Anchor Kings 5 to 8 - 2720x1530.png`
+  - Image 2 (`LOOK`): `references/approved/Desert Tomb Expedition - R2 1B - 2720x1530.png`
+- Aspect ratio asked: `1:1`
+- Takes made: take `2` of `4` of this sheet (Dec 3, 2026, follow-up 13, item 6).
+- Prompt: `Flat orthographic PBR albedo material sheet, square, split into two equal horizontal halves with a clean straight boundary and no border. The TOP HALF is polished deep blue lapis lazuli stone, a slightly greyed dark royal blue, exactly the colour of the dark blue inlay stones in the zigzag bands on the robe of the second golden king statue from the left in image 1 (the king with the tall tower crown who holds a measuring rod and a coiled rope), with tiny sparse gold pyrite flecks and faint paler blue clouding. The BOTTOM HALF is polished turquoise stone, exactly the colour of the blue-green inlay stones of the same zigzag bands, with fine irregular darker matrix veins and gentle mottling. Match the aged tomb material finish and colour of image 2. Continuous natural stone surface filling each half from edge to edge, seamless and tileable within each half, even shadowless diffuse light, zero perspective, zero specular glare. No gold frame, no pattern of tiles, no joints, no grid, no lines, no text, no symbols, no watermark.`
+- Not used; take 1 is kept. MEASURED: sRGB medians of the halves [26, 36, 111] and [71, 166, 176] (take 1
+  [20, 31, 111] and [82, 160, 168]; the sheet's stones [36, 44, 101] and [85, 152, 157]): the lapis stands nearer the
+  sheet's, the turquoise farther. The bake takes only the variation within each half and sets the medians to the
+  sheet's own, so the takes differ in the clouding alone; seen by its maker beside take 1, unmarked (STATED): the same
+  kind of clouding, fewer pyrite flecks. No map is made from it.
+- Untouched as generated.
+
 ## Maps made from the pictures
 
 - `public/assets/gallery/kings/king6/king6_albedo.png` (2048x2048): written by `bake_king6.py`; the stones' texels
   (about 31,000) take their variation from `king6_stones_gen.png`; everything else in the map is composed by code.
 - `public/assets/gallery/kings/king6/king6_normal.png` (2048x2048): written by `bake_king6.py`; the gold's hammer
-  marks come from `king6_gold_gen.png`, the tower's from `king6_tower_gen.png`, the beard's curls and the single curls
-  on the cheeks over the beard's edge from `king6_beard_gen.png`; the dents, scratches, zigzag, rope, the tower's door
+  marks come from `king6_gold_gen.png`, the tower's from `king6_tower_gen_take2.png` (take 1 to follow-up 12), the beard's curls from
+  `king6_beard_gen.png`; the dents, scratches, zigzag, rope, the tower's door
   and slits are composed by code.
 - `public/assets/gallery/kings/king6/king6_orm.png` (2048x2048): written by `bake_king6.py`; the gold's roughness
-  takes the specks and hollows of `king6_gold_gen.png`, the tower's those of `king6_tower_gen.png`, the beard's those
+  takes the specks and hollows of `king6_gold_gen.png`, the tower's those of `king6_tower_gen_take2.png`, the beard's those
   of `king6_beard_gen.png`, the occlusion their hollows; all else composed by code.
 - Blender's PNG writing keeps no metadata of the sources; the untouched originals stay in this folder.

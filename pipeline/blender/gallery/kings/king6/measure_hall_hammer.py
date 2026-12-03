@@ -21,7 +21,7 @@ Per window, on the sRGB brightness:
 """
 import json, os, sys
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 from measure_beard import SHEET, TOP, SOLE, CX
 import measure_hall_colours as mh
 
@@ -95,7 +95,7 @@ def hall(still, view):
         x_0, x_1, y_0, y_1 = ix[sel].min(), ix[sel].max() + 1, iy[sel].min(), iy[sel].max() + 1
         size = (max(4, int(round((x_1 - x_0) * k))), max(4, int(round((y_1 - y_0) * k))))
         lum = np.asarray(img.crop((x_0, y_0, x_1, y_1)).resize(size, Image.BOX)).astype(np.float64) @ LW
-        mk = np.asarray(Image.fromarray(mask[y_0:y_1, x_0:x_1]).resize(size, Image.BOX)) > 128
+        mk = np.asarray(Image.fromarray(mask[y_0:y_1, x_0:x_1]).filter(ImageFilter.MaxFilter(5)).resize(size, Image.BOX)) > 128
         out[name] = dict(stats(lum, mk), still_pixels_to_one_H=round(px_h, 1))
     return out
 
