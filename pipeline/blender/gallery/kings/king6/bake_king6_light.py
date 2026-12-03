@@ -35,7 +35,16 @@ RES = 1024
 RGBM_POWER = 4
 FIRES = (("left_2", "Wall torch on pillar, left 2", 0), ("left_3", "Wall torch on pillar, left 3", 1))
 BLOCKER_KINDS = ("floor", "wall", "ceiling", "pillar", "plinth")
-BLOCKER_COLOUR = (0.42, 0.36, 0.28, 1.0)   # CHOSEN: plain warm stone, until the hall's architecture stands
+# Plain colours of the blockers (linear): the mean of the bay's own albedo maps, MEASURED by code on
+# public/assets/gallery/bay1/maps/{wall_left_bay1,floor_bay1,pillar_left2,plinth_left1}_albedo.png.
+# The ceiling has no map yet: the floor's value, CHOSEN.
+BLOCKER_COLOUR = {
+    "wall": (0.155, 0.117, 0.511, 1.0),
+    "floor": (0.119, 0.092, 0.058, 1.0),
+    "pillar": (0.517, 0.400, 0.137, 1.0),
+    "plinth": (0.492, 0.487, 0.467, 1.0),
+    "ceiling": (0.119, 0.092, 0.058, 1.0),
+}
 
 
 def write_rgbm_pow4_png(rgb_top_first, filepath):
@@ -86,13 +95,16 @@ def main():
     area = load_gallery_layout()
 
     # plain blockers out of the layout
-    bmat = bpy.data.materials.new("king6_blocker")
-    bmat.use_nodes = True
-    bmat.node_tree.nodes.clear()
-    o_ = bmat.node_tree.nodes.new("ShaderNodeOutputMaterial")
-    d_ = bmat.node_tree.nodes.new("ShaderNodeBsdfDiffuse")
-    d_.inputs["Color"].default_value = BLOCKER_COLOUR
-    bmat.node_tree.links.new(d_.outputs["BSDF"], o_.inputs["Surface"])
+    bmats = {}
+    for kind, colour in BLOCKER_COLOUR.items():
+        bmat = bpy.data.materials.new("king6_blocker_" + kind)
+        bmat.use_nodes = True
+        bmat.node_tree.nodes.clear()
+        o_ = bmat.node_tree.nodes.new("ShaderNodeOutputMaterial")
+        d_ = bmat.node_tree.nodes.new("ShaderNodeBsdfDiffuse")
+        d_.inputs["Color"].default_value = colour
+        bmat.node_tree.links.new(d_.outputs["BSDF"], o_.inputs["Surface"])
+        bmats[kind] = bmat
     count = 0
     for s in area["solids"]:
         if s.get("kind") not in BLOCKER_KINDS:
@@ -105,7 +117,7 @@ def main():
             bpy.ops.mesh.primitive_cube_add(size=1.0, location=c)
             bpy.context.object.scale = (sx, sz, sy)
             bpy.context.object.rotation_euler = (0.0, 0.0, math.radians(s.get("turn_y_deg") or 0.0))
-        bpy.context.object.data.materials.append(bmat)
+        bpy.context.object.data.materials.append(bmats[s["kind"]])
         count += 1
     print(f"[king6] light: {count} plain blockers out of world/layout.json")
 

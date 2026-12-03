@@ -1,0 +1,88 @@
+# King 6: rows for the lead to take
+
+King 6 of the gallery of kings (plinth "left 2", Area 7), on the MPFB route. In work. Branch `agent/king6-mpfb`.
+Nothing here is in `ASSETS.md` or `CREDITS.md` yet: the rows below are ready to be taken as they stand.
+
+## Outside files (for `ASSETS.md`, "Outside files")
+
+No new outside file. The figure uses one outside thing, which already has its row:
+
+| File | Address | Licence | Credit | Date |
+| --- | --- | --- | --- | --- |
+| `.tools/mpfb/mpfb2-v2.0.18.tar.gz` (installed by `pipeline/install_mpfb.sh`, never committed; add-on version `v2.0.18`; sha256 `2909fdf3de140d7ba13b024f3316e8c9862b312d80b39469dfeaba25af30d1c8`; MakeHuman asset packs used: none, only what the add-on bundles) | https://github.com/makehumancommunity/mpfb2/archive/refs/tags/v2.0.18.tar.gz | Bundled assets CC0 1.0 Universal, source GPLv3 and used at build time only (STATED by the row already in `ASSETS.md`, "MPFB"; not read again by this agent) | None required; credited to the MakeHuman Team | Dec 3, 2026 |
+
+What King 6 takes out of it: the base mesh (head, neck, hands), the bundled macro and face targets, and the default rig
+for the pose. Nothing out of Blender Studio's Human Base Meshes bundle is in the figure. No picture-to-model service,
+no paid call.
+
+## Generated pictures (for `ASSETS.md`, "Working and generated pictures")
+
+None. No picture was generated for King 6. Every map is made by script on the figure's own mesh
+(`bake_king6.py`): the gold, the zigzag inlay, the beard's curls, the rope's twist, the tower's courses and the dust
+are computed from the mesh's own positions and part ids. The zigzag's middle line is measured on the sheet `T-E` by
+`measure_zigzag.py`; its two colours are the sheet's medians (lapis sRGB 32, 40, 100; turquoise 85, 152, 157), darkened
+for the map.
+
+## Built assets (for `ASSETS.md`, "Built assets")
+
+| File | What it is | Script or recipe |
+| --- | --- | --- |
+| `public/assets/gallery/kings/king6/king6.glb` | King 6 (left 2): one mesh in world coordinates, soles at y = -2.80, 3.5 m high, facing +X, with `UVMap` and `UVLightmap` (`gallery.gold-kings-eight-designs`) | `pipeline/blender/gallery/kings/king6/build_king6.py` |
+| `public/assets/gallery/kings/king6/king6_{albedo,normal,orm}.png` | Three maps at 2048 baked on the figure's own mesh (albedo sRGB; normal and ORM linear; ORM = occlusion, roughness, metal) | `pipeline/blender/gallery/kings/king6/bake_king6.py` |
+| `public/assets/gallery/kings/king6/king6_fires_left2.png` + `.json`, `king6_fires_left3.png` + `.json` | The fire light of his place on `UVLightmap`, one layer a fire (torches "left 2" and "left 3"), Cycles, 1024, RGBM with the multiplier to the power 4, range in the json; group `fires` | `pipeline/blender/gallery/kings/king6/bake_king6_light.py` |
+| `public/assets/gallery/kings/king6/manifest.json` | Each file of King 6 with its part id, bytes and sha256 | `pipeline/blender/gallery/kings/king6/write_manifest.py` |
+
+## For `CREDITS.md`
+
+No new line. King 6 rests on the line that stands: "MPFB (MakeHuman Plugin For Blender) v2.0.18 by the MakeHuman Team
+... bundled human base mesh, targets, and rigs released under CC0 1.0 Universal".
+
+## What came from the bay (agent/blender-gallery-bay1), copied into King 6's own files
+
+| From | Into | What |
+| --- | --- | --- |
+| `pipeline/blender/look/bake_bay1_lightmap.py` | `bake_king6_light.py` | Cycles settings (64 samples, 4 diffuse bounces, no glossy bounce, indirect clamp 1.0, denoise), the light (colour 1.0, 0.50, 0.15; 260 W; size 0.11; 0.08 m over the flame point), DIFFUSE pass without colour, the RGBM power 4 packing and its json |
+| `src/world/gallery/bay1/rgbm.ts` | `src/world/gallery/kings/king6.ts` | The shader patch: the layer sampled on `TEXCOORD_1`, decoded, added into the irradiance and into the indirect specular term with the bay's factors (0.62; 0.055, 0.030, 0.010; 0.085, 0.048, 0.016); widened to two layers |
+| `src/world/gallery/bay1/loader.ts` | `src/world/gallery/kings/king6.ts` | The material (maps, `aoMapIntensity` 0.7) and the way a layer's texture is set (linear, alpha not premultiplied, no mipmaps) |
+| `public/assets/gallery/bay1/maps/*_albedo.png` | `bake_king6_light.py` | The blockers' plain colours: the mean of the bay's wall, floor, pillar and plinth albedo maps, measured by code |
+| `public/assets/gallery/bay1/maps/king_left1_{albedo,orm}.png` | `bake_king6.py` | The gold's values: sRGB about 220, 199, 133, metalness 0.88, roughness 0.34 |
+
+## The commands that make the figure again, from a clean clone
+
+```
+bash pipeline/blender/test/fetch_blender.sh        # Blender 4.5.17 LTS into .tools/
+bash pipeline/install_mpfb.sh                      # MPFB v2.0.18 into .tools/mpfb/, sha256 checked
+npm ci
+
+B=.tools/blender-4.5.17-linux-x64/blender
+# 1. measure the sheet (plain Python with Pillow and numpy; writes sheet_table.json)
+python3 pipeline/blender/gallery/kings/king6/measure_sheet.py
+python3 pipeline/blender/gallery/kings/king6/measure_sheet_2.py
+python3 pipeline/blender/gallery/kings/king6/measure_zigzag.py
+# 2. shape, pose, dress, export (writes king6.glb, built_table.json, out/work/king6/king6.blend, a clay still)
+$B --background --python pipeline/blender/gallery/kings/king6/build_king6.py -- --clay out/work/king6/clay.png
+# 3. the maps, on the figure's own mesh (writes the three maps and a still with maps, framed as on the sheet)
+$B --background --python pipeline/blender/gallery/kings/king6/bake_king6.py -- --still out/work/king6/maps.png
+# 4. the fire light of his place, on the second UV set (writes the two fire layers and their json)
+$B --background --python pipeline/blender/gallery/kings/king6/bake_king6_light.py
+# 5. the manifest
+python3 pipeline/blender/gallery/kings/king6/write_manifest.py
+# 6. test, and the world still
+npx vitest run src/world/gallery/kings/king6.test.ts
+npm run still -- --view gallery.king6.close --tier film --size 2720x1530 --name king6_world
+python3 pipeline/blender/gallery/kings/king6/measure_world_still.py out/work/stills/king6_world.png
+```
+
+## In the world (on this branch only)
+
+- `src/world/gallery/kings/king6.ts`: the loader, the fire layers' binding, and the hiding of the staging figure at
+  the plinth "left 2" (it is not deleted: its fragments inside a box round the place are discarded).
+- `src/world/gallery/index.ts` and `src/core/engine.ts`: lines marked `// King 6` (the loader's wiring, the lit
+  flags passed on to the fire layers, the view `gallery.king6.close`).
+
+## Known, in one place
+
+- The zigzag's order of colours along the band and its two turns under the crossed arms are CHOSEN: the sheet hides
+  them or does not fix them.
+- The ceiling blocker's colour in the light bake is CHOSEN (the bay has no ceiling map yet).
+- The fire layers are a first bake against plain blockers; the last bake follows when the hall's architecture stands.
