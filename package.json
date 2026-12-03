@@ -30,7 +30,8 @@
     "emulator-walk": "node tools/emulator-walk.mjs",
     "emulator-hands": "node tools/emulator-hands.mjs",
     "emulator-messages": "node tools/emulator-messages.mjs",
-    "emulator-draw": "node tools/emulator-draw.mjs"
+    "emulator-draw": "node tools/emulator-draw.mjs",
+    "emulator-rooms": "node tools/emulator-rooms.mjs"
   },
   "dependencies": {
     "@fontsource/gelasio": "5.3.0",

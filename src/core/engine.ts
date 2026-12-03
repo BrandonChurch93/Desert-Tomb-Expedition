@@ -598,6 +598,26 @@ export class Engine {
     return new Promise((done) => { this.sessionWaits.push(() => done(this.walkSim ? this.walkSim.state.tick : 0)); });
   }
 
+  /**
+   * A test alone, once it holds the clock: puts the walker at a place of the layout, on its floor. The rooms past
+   * the door seal have no live use by a hand yet, so no stick can walk there; a run that must stand there says so.
+   */
+  placeWalkerInSession(x: number, z: number, yaw?: number): boolean {
+    if (!this.walkSim || !this.sessionState || !this.clock.stepped) return false;
+    const w = this.walkSim.state.walker;
+    w.x = x;
+    w.z = z;
+    w.y = floorHeightAt(x, z);
+    w.eyeY = w.y + this.config.walk.eyeHeightM;
+    this.walkSim.state.areaId = areaIdAtPosition(x, z);
+    if (yaw !== undefined) { this.sessionState.rigYaw += yaw - w.yaw; w.yaw = yaw; }
+    this.sessionPrev = null;
+    this.sessionCur = null;
+    this.sessionTrace.push(JSON.stringify({ place: [x, z, yaw ?? null] }));
+    this.syncBlockoutVisuals();
+    return true;
+  }
+
   /** What a test reads of a session: its counts, the walker, the hands' things, the actions and two hashes. */
   sessionReport(): any {
     const s = this.walkSim ? this.walkSim.state : null;
@@ -642,6 +662,53 @@ export class Engine {
           return [v.x, v.y, v.z];
         }),
       })) : [],
+      // The words as they are drawn: each sprite of the scene with its size, and where its four edges fall in each
+      // eye view drawn last (a sprite is turned to each eye). The things the same way, by the corners of their boxes.
+      words: this.blockout ? this.blockout.messagesGroup.children.map((o) => {
+        const sp = o as THREE.Sprite;
+        const centre = sp.getWorldPosition(new THREE.Vector3());
+        const cx = sp.center ? sp.center.x : 0.5;
+        const cy = sp.center ? sp.center.y : 0.5;
+        return {
+          position: [centre.x, centre.y, centre.z], size: [sp.scale.x, sp.scale.y], visible: sp.visible,
+          opacity: (sp.material as THREE.SpriteMaterial).opacity,
+          inEyes: (xr.isPresenting ? (xr.getCamera().cameras as any[]) : []).map((c) => {
+            const m = c.matrixWorld.elements;
+            const right = new THREE.Vector3(m[0], m[1], m[2]).normalize();
+            const up = new THREE.Vector3(m[4], m[5], m[6]).normalize();
+            const eyeAt = new THREE.Vector3(m[12], m[13], m[14]);
+            const corner = (u: number, v: number) => centre.clone().addScaledVector(right, (u - cx) * sp.scale.x).addScaledVector(up, (v - cy) * sp.scale.y).project(c);
+            const a = corner(0, 0);
+            const b = corner(1, 1);
+            const far = eyeAt.distanceTo(centre);
+            return {
+              rect: [Math.min(a.x, b.x), Math.min(a.y, b.y), Math.max(a.x, b.x), Math.max(a.y, b.y)], depth: (a.z + b.z) / 2, far,
+              heightDeg: (2 * Math.atan(sp.scale.y / 2 / (far || 1)) * 180) / Math.PI,
+              heightPx: c.viewport ? (Math.abs(b.y - a.y) / 2) * c.viewport.w : 0,
+            };
+          }),
+        };
+      }) : [],
+      things: this.blockout ? Object.fromEntries(ALL_TOOL_IDS.map((id) => {
+        const obj = this.blockout!.toolMeshes.get(id);
+        if (!obj) return [id, null];
+        const box = new THREE.Box3().setFromObject(obj);
+        return [id, {
+          visible: obj.visible, box: [box.min.x, box.min.y, box.min.z, box.max.x, box.max.y, box.max.z],
+          inEyes: (xr.isPresenting ? (xr.getCamera().cameras as any[]) : []).map((c) => {
+            const m = c.matrixWorld.elements;
+            const eyeAt = new THREE.Vector3(m[12], m[13], m[14]);
+            let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, depth = Infinity, far = Infinity;
+            for (let i = 0; i < 8; i++) {
+              const p = new THREE.Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z);
+              far = Math.min(far, eyeAt.distanceTo(p));
+              p.project(c);
+              x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); depth = Math.min(depth, p.z);
+            }
+            return { rect: [x0, y0, x1, y1], depth, far };
+          }),
+        }];
+      })) : {},
       mechanisms: s ? { doorSealBrushed: s.mechanisms.doorSealBrushed, doorSunDiscFitted: s.mechanisms.doorSunDiscFitted, doorSunDiscTurned: s.mechanisms.doorSunDiscTurned } : {},
       actions: this.sessionActions,
       drawn: this.sessionDrawTrace,

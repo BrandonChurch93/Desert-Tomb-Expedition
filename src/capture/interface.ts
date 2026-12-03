@@ -59,6 +59,7 @@ export function frameInterface(engine: Engine) {
     sessionTestStart: () => { engine.clock.takeOver(); engine.reset(); return engine.sessionReport(); },
     sessionStep: (ticks: number, perFrame?: number) => engine.queueSessionTicks(ticks, perFrame),
     sessionPace: (frames: number, hz: number, blend?: boolean) => engine.queueSessionFrames(frames, hz, blend),
+    sessionPlace: (x: number, z: number, yaw?: number) => engine.placeWalkerInSession(x, z, yaw),
     sessionReport: () => engine.sessionReport(),
     drop: () => engine.dropHeldBlockout(),
     events: () => ({ built: false, events: [], note: 'no sound events yet: Phase 0 has no sound and a take holds none' }),

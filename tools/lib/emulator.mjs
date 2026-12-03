@@ -83,6 +83,8 @@ export async function openEmulator({ tier = 'rough', width = RUN_SIZE.width, hei
     async pace(frames, hz, blend = true) {
       return page.evaluate(([n, h, b]) => window.__DTE__.sessionPace(n, h, b), [frames, hz, blend]);
     },
+    /** The test puts the walker at a place of the layout (no stick walks past the door seal in the live code yet). */
+    async place(x, z, yaw) { return page.evaluate(([px, pz, py]) => window.__DTE__.sessionPlace(px, pz, py === null ? undefined : py), [x, z, yaw === undefined ? null : yaw]); },
     async report() { return page.evaluate(() => window.__DTE__.sessionReport()); },
     async close() { await b.browser.close(); await server.close(); },
   };
