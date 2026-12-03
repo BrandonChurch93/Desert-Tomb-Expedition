@@ -37,7 +37,7 @@
   "above_layout_plinth_top_m": -0.001,
   "above_floor_m": 0.699,
   "over_layout_plinth(in x and z)": true,
-  "highest_point_of_this_part_above_layout_plinth_top_m": 0.0658,
+  "highest_point_of_this_part_above_layout_plinth_top_m": 0.0751,
   "above_drawn_lower_half_top_m": 0.335,
   "above_drawn_tilted_slab_m": 0.0976,
   "points_within_0.005_m_of_layout_plinth_top": 3
@@ -45,16 +45,16 @@
  "sole_away_from_the_pillar(-z in the world)": {
   "what": "sole away from the pillar",
   "lowest_point_three": [
-   -3.599,
-   -2.743,
-   -82.59
+   -3.603,
+   -2.695,
+   -82.711
   ],
-  "above_layout_plinth_top_m": 0.0575,
-  "above_floor_m": 0.7575,
+  "above_layout_plinth_top_m": 0.1051,
+  "above_floor_m": 0.8051,
   "over_layout_plinth(in x and z)": true,
-  "highest_point_of_this_part_above_layout_plinth_top_m": 0.18,
-  "above_drawn_lower_half_top_m": 0.3935,
-  "above_drawn_tilted_slab_m": 0.1219,
+  "highest_point_of_this_part_above_layout_plinth_top_m": 0.1843,
+  "above_drawn_lower_half_top_m": 0.4411,
+  "above_drawn_tilted_slab_m": 0.1573,
   "points_within_0.005_m_of_layout_plinth_top": 0
  },
  "spear_butt": {

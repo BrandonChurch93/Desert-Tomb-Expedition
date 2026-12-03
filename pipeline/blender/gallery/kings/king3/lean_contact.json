@@ -16,7 +16,7 @@
  "before": {
   "pillar_deepest_m": 0.1995,
   "plinth_deepest_m": 0.0831,
-  "pillar_vertices_inside": 162,
+  "pillar_vertices_inside": 228,
   "plinth_vertices_inside": 729
  },
  "contact": {

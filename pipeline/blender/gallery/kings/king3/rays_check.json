@@ -1,0 +1,160 @@
+{
+ "sheet": {
+  "file": "Desert Tomb Expedition - DS K1 - 2720x1530.png",
+  "tip_radius_R": 0.1528,
+  "arcs": {
+   "0.50 R": {
+    "runs": 4,
+    "median_w": 0.0478,
+    "gold_share_of_arc": 0.987,
+    "w_by_share": 0.0148
+   },
+   "0.55 R": {
+    "runs": 11,
+    "median_w": 0.0141,
+    "gold_share_of_arc": 0.944,
+    "w_by_share": 0.0156
+   },
+   "0.60 R": {
+    "runs": 17,
+    "median_w": 0.0139,
+    "gold_share_of_arc": 0.825,
+    "w_by_share": 0.0148
+   },
+   "0.65 R": {
+    "runs": 17,
+    "median_w": 0.0134,
+    "gold_share_of_arc": 0.732,
+    "w_by_share": 0.0143
+   },
+   "0.70 R": {
+    "runs": 17,
+    "median_w": 0.0132,
+    "gold_share_of_arc": 0.669,
+    "w_by_share": 0.014
+   },
+   "0.75 R": {
+    "runs": 17,
+    "median_w": 0.0128,
+    "gold_share_of_arc": 0.604,
+    "w_by_share": 0.0136
+   },
+   "0.80 R": {
+    "runs": 17,
+    "median_w": 0.0126,
+    "gold_share_of_arc": 0.562,
+    "w_by_share": 0.0135
+   },
+   "0.85 R": {
+    "runs": 17,
+    "median_w": 0.0118,
+    "gold_share_of_arc": 0.502,
+    "w_by_share": 0.0128
+   },
+   "0.90 R": {
+    "runs": 17,
+    "median_w": 0.0111,
+    "gold_share_of_arc": 0.43,
+    "w_by_share": 0.0116
+   },
+   "0.95 R": {
+    "runs": 17,
+    "median_w": 0.0094,
+    "gold_share_of_arc": 0.338,
+    "w_by_share": 0.0096
+   },
+   "0.98 R": {
+    "runs": 17,
+    "median_w": 0.0061,
+    "gold_share_of_arc": 0.23,
+    "w_by_share": 0.0068
+   }
+  },
+  "rays_free_from": 0.0917,
+  "plate_solid_to": 0.084,
+  "free_length": 0.0611,
+  "widest": {
+   "w": 0.0139,
+   "at": "0.60 R"
+  }
+ },
+ "still": {
+  "file": "maps_r11.png",
+  "tip_radius_R": 0.1528,
+  "arcs": {
+   "0.50 R": {
+    "runs": 12,
+    "median_w": 0.0067,
+    "gold_share_of_arc": 0.845,
+    "w_by_share": 0.0127
+   },
+   "0.55 R": {
+    "runs": 23,
+    "median_w": 0.006,
+    "gold_share_of_arc": 0.676,
+    "w_by_share": 0.0112
+   },
+   "0.60 R": {
+    "runs": 25,
+    "median_w": 0.0059,
+    "gold_share_of_arc": 0.614,
+    "w_by_share": 0.011
+   },
+   "0.65 R": {
+    "runs": 25,
+    "median_w": 0.0055,
+    "gold_share_of_arc": 0.533,
+    "w_by_share": 0.0104
+   },
+   "0.70 R": {
+    "runs": 24,
+    "median_w": 0.0057,
+    "gold_share_of_arc": 0.496,
+    "w_by_share": 0.0104
+   },
+   "0.75 R": {
+    "runs": 25,
+    "median_w": 0.0057,
+    "gold_share_of_arc": 0.458,
+    "w_by_share": 0.0103
+   },
+   "0.80 R": {
+    "runs": 20,
+    "median_w": 0.0085,
+    "gold_share_of_arc": 0.411,
+    "w_by_share": 0.0099
+   },
+   "0.85 R": {
+    "runs": 25,
+    "median_w": 0.0045,
+    "gold_share_of_arc": 0.322,
+    "w_by_share": 0.0082
+   },
+   "0.90 R": {
+    "runs": 18,
+    "median_w": 0.0042,
+    "gold_share_of_arc": 0.255,
+    "w_by_share": 0.0069
+   },
+   "0.95 R": {
+    "runs": 17,
+    "median_w": 0.0053,
+    "gold_share_of_arc": 0.212,
+    "w_by_share": 0.006
+   },
+   "0.98 R": {
+    "runs": 13,
+    "median_w": 0.0053,
+    "gold_share_of_arc": 0.147,
+    "w_by_share": 0.0043
+   }
+  },
+  "rays_free_from": 0.084,
+  "plate_solid_to": 0.0764,
+  "free_length": 0.0688,
+  "widest": {
+   "w": 0.0085,
+   "at": "0.80 R"
+  }
+ }
+}

@@ -66,7 +66,7 @@ and no outside texture is used.
 - Closed-off texels of the light sheet, mended by script (in the recipe, `bake_king3_light.py`, on the raw layers after the four bakes): texels whose four layers together hold less than 0.03, grown by 2 texels, take the mean of their open neighbours, 6 texels deep, so that linear filtering and the denoiser carry no dark over a rim. Each layer's json names the count (`closedOffTexelsFilled`). The raw layers are working files (`out/work/king3/fire_raw_<id>.npy`); `KING3_LIGHT_FROM_RAW=1` runs the mend again without a new bake.
 - Faces made after a delete are named by themselves (`faces_now()`, `new_faces_since()` in `build_king3.py`), not by their place in bmesh's list: by place, one eye's ball was marked skin and 162 other faces were marked eye.
 - The face against the sheet: `measure_face.py` reads the sheet's rows (and a clay still's, which is weak: grey on grey) -> `face_check.json`; `measure_face_mesh.py` reads the same rows on the mesh by rays from the front -> `face_mesh.json`. The MPFB targets' weights and the jaw line's lift are named constants in `build_king3.py`.
-- The crown's rays against the sheet: `measure_rays.py` walks arcs round the fan's centre on the sheet and on a maps still -> `rays_check.json` (count, the radius from which the rays stand free, widths along the radius).
+- The crown's rays against the sheet: `measure_rays.py` walks arcs round the fan's centre on the sheet and on a maps still -> `rays_check.json` (count, the radius from which the rays stand free, widths along the radius). On the maps still a ray's ridge splits it into a lit and a dark run, so the widths of the built rays are read on the clay still's outline (`measure_rays_clay.py` -> `rays_clay_check.json`). The plate's radius (`disc_R`, 0.080 H) and the rays' stations (`RAY_ROOT_SHARE`, `RAY_MID_*`, `RAY_FAR_*`) are named in `build_king3.py`.
 
 ## Credits (row for `CREDITS.md`)
 
@@ -95,6 +95,7 @@ $BL -b out/work/king3/king3_maps.blend --python pipeline/blender/gallery/kings/k
 python3 pipeline/blender/gallery/kings/king3/measure_face.py out/work/king3/king3_clay_front.png          # the face's rows on the sheet -> face_check.json
 $BL -b out/work/king3/king3_form.blend --python pipeline/blender/gallery/kings/king3/measure_face_mesh.py  # the face's rows on the mesh -> face_mesh.json
 python3 pipeline/blender/gallery/kings/king3/measure_rays.py out/work/king3/king3_maps_front.png          # the rays' count, free length and taper -> rays_check.json
+python3 pipeline/blender/gallery/kings/king3/measure_rays_clay.py out/work/king3/king3_clay_front.png     # the rays' outline on the clay still (a ray's width from the clay's share of each arc) -> rays_clay_check.json
 python3 pipeline/blender/gallery/kings/king3/measure_still_arm.py out/work/king3/king3_maps_front.png   # the upper arm's gold run on a maps still, taken as on the sheet
 npx vitest run src/world/gallery/kings/king3.test.ts
 ```

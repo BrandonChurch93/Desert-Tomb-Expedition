@@ -56,18 +56,18 @@
  },
  "maps_still": {
   "patch_px": [
-   1262,
-   1339,
+   1263,
+   1340,
    874,
    1139
   ],
-  "H_px": 1323.0,
+  "H_px": 1324.0,
   "share": {
-   "turquoise": 0.475,
+   "turquoise": 0.477,
    "red": 0.072,
-   "gold_and_dark": 0.453
+   "gold_and_dark": 0.45
   },
-  "cord_w_all(gold and red), share_of_pitch": 0.311,
+  "cord_w_all(gold and red), share_of_pitch": 0.309,
   "cord_w_all_H": 0.0076,
   "red_as_cord_w_H(if the red ran along the cords)": 0.0009,
   "level_run_median_H": {
@@ -78,25 +78,25 @@
   "median_srgb": {
    "turquoise": [
     82,
-    129,
+    130,
     127
    ],
    "red": [
     166,
-    51,
-    45
+    50,
+    44
    ],
    "gold_and_dark": [
     105,
     90,
-    56
+    55
    ]
   },
   "gold_split": {
-   "bright(max > 0.62)": 0.081,
-   "mid": 0.182,
-   "dark(max <= 0.38)": 0.191
+   "bright(max > 0.62)": 0.078,
+   "mid": 0.185,
+   "dark(max <= 0.38)": 0.188
   },
-  "file": "king3_maps_front_r9.png"
+  "file": "maps_r11.png"
  }
 }

@@ -6,469 +6,268 @@
     1331,
     457
    ],
-   "face": 10692,
+   "face": 21996,
    "part": "BODY",
    "at_H": [
     -0.0316,
-    -0.0643,
-    0.6908
+    -0.0634,
+    0.691
    ],
    "normal": [
-    0.502,
-    0.494,
+    0.506,
+    0.498,
     1.0
    ],
-   "facing_camera": -0.978,
+   "facing_camera": 0.869,
    "uv1": [
-    0.5199,
-    0.0043
+    0.6633,
+    0.3882
    ],
    "uv2": [
-    0.5199,
-    0.0043
+    0.6633,
+    0.3882
    ],
    "next_behind": {
-    "face": 21896,
+    "face": 566,
     "part": "BODY",
-    "mm": 3.21
+    "mm": 309.78
    },
    "albedo": [
-    0.945,
-    0.776,
-    0.455
+    0.992,
+    0.835,
+    0.498
    ],
    "orm": [
-    0.376,
-    0.329,
+    0.784,
+    0.22,
     0.878
    ],
    "layer": {
-    "left_3": 1.67,
-    "left_4": 0.025,
-    "right_3": 0.046,
-    "right_4": 0.027
+    "left_3": 4.0,
+    "left_4": 0.087,
+    "right_3": 0.197,
+    "right_4": 0.122
    },
    "fire": {
     "left_3": {
-     "cos": -0.439,
-     "blocked_by": "BODY at 0.005 m"
+     "cos": 0.706,
+     "blocked_by": null
     },
     "left_4": {
-     "cos": 0.066,
-     "blocked_by": "BODY at 0.003 m"
+     "cos": -0.35,
+     "blocked_by": "BODY at 0.006 m"
     },
     "right_3": {
-     "cos": -0.992,
-     "blocked_by": "BODY at 0.002 m"
+     "cos": 0.912,
+     "blocked_by": null
     },
     "right_4": {
-     "cos": -0.855,
-     "blocked_by": "BODY at 0.002 m"
+     "cos": 0.641,
+     "blocked_by": null
     }
    },
-   "layers_sum": 1.768
+   "layers_sum": 4.406
   },
   {
    "pixel": [
     1332,
     452
    ],
-   "face": 10692,
+   "face": 21996,
    "part": "BODY",
    "at_H": [
-    -0.0296,
-    -0.0652,
-    0.6944
+    -0.0295,
+    -0.0651,
+    0.6945
    ],
    "normal": [
-    0.49,
-    0.498,
+    0.502,
+    0.51,
     1.0
    ],
-   "facing_camera": -0.978,
+   "facing_camera": 0.869,
    "uv1": [
-    0.5213,
-    0.0023
+    0.6656,
+    0.3868
    ],
    "uv2": [
-    0.5213,
-    0.0023
+    0.6656,
+    0.3868
    ],
    "next_behind": {
-    "face": 21896,
+    "face": 22039,
     "part": "BODY",
-    "mm": 0.49
+    "mm": 314.45
    },
    "albedo": [
-    0.945,
-    0.776,
-    0.455
+    0.992,
+    0.831,
+    0.498
    ],
    "orm": [
-    0.349,
-    0.329,
+    0.784,
+    0.224,
     0.878
    ],
    "layer": {
-    "left_3": 1.92,
-    "left_4": 0.019,
-    "right_3": 0.047,
-    "right_4": 0.026
+    "left_3": 4.015,
+    "left_4": 0.097,
+    "right_3": 0.191,
+    "right_4": 0.125
    },
    "fire": {
     "left_3": {
-     "cos": -0.436,
-     "blocked_by": "BODY at 0.002 m"
+     "cos": 0.701,
+     "blocked_by": null
     },
     "left_4": {
-     "cos": 0.066,
-     "blocked_by": "BODY at 0.028 m"
+     "cos": -0.35,
+     "blocked_by": "BODY at 0.005 m"
     },
     "right_3": {
-     "cos": -0.992,
-     "blocked_by": "BODY at 0.002 m"
+     "cos": 0.912,
+     "blocked_by": null
     },
     "right_4": {
-     "cos": -0.855,
-     "blocked_by": "BODY at 0.002 m"
+     "cos": 0.642,
+     "blocked_by": null
     }
    },
-   "layers_sum": 2.012
+   "layers_sum": 4.428
   },
   {
    "pixel": [
     1402,
     432
    ],
-   "face": 25390,
+   "face": 28588,
    "part": "BODY",
    "at_H": [
-    0.0324,
-    -0.0644,
-    0.6927
-   ],
-   "normal": [
-    0.506,
-    0.498,
-    1.0
-   ],
-   "facing_camera": -0.937,
-   "uv1": [
-    0.3768,
-    0.3702
-   ],
-   "uv2": [
-    0.3768,
-    0.3702
-   ],
-   "next_behind": {
-    "face": 28518,
-    "part": "BODY",
-    "mm": 4.79
-   },
-   "albedo": [
-    0.945,
-    0.776,
-    0.455
-   ],
-   "orm": [
-    0.376,
-    0.337,
-    0.878
-   ],
-   "layer": {
-    "left_3": 0.055,
-    "left_4": 0.285,
-    "right_3": 0.042,
-    "right_4": 0.047
-   },
-   "fire": {
-    "left_3": {
-     "cos": 0.049,
-     "blocked_by": "BODY at 0.005 m"
-    },
-    "left_4": {
-     "cos": -0.348,
-     "blocked_by": "BODY at 0.006 m"
-    },
-    "right_3": {
-     "cos": -0.91,
-     "blocked_by": "BODY at 0.002 m"
-    },
-    "right_4": {
-     "cos": -0.998,
-     "blocked_by": "BODY at 0.002 m"
-    }
-   },
-   "layers_sum": 0.429
-  },
-  {
-   "pixel": [
-    1400,
-    428
-   ],
-   "face": 25390,
-   "part": "BODY",
-   "at_H": [
-    0.0318,
-    -0.0649,
-    0.6964
-   ],
-   "normal": [
-    0.494,
-    0.494,
-    1.0
-   ],
-   "facing_camera": -0.937,
-   "uv1": [
-    0.3762,
-    0.3681
-   ],
-   "uv2": [
-    0.3762,
-    0.3681
-   ],
-   "next_behind": {
-    "face": 28518,
-    "part": "BODY",
-    "mm": 3.99
-   },
-   "albedo": [
-    0.945,
-    0.776,
-    0.455
-   ],
-   "orm": [
-    0.361,
-    0.329,
-    0.878
-   ],
-   "layer": {
-    "left_3": 0.048,
-    "left_4": 0.317,
-    "right_3": 0.046,
-    "right_4": 0.05
-   },
-   "fire": {
-    "left_3": {
-     "cos": 0.049,
-     "blocked_by": "BODY at 0.003 m"
-    },
-    "left_4": {
-     "cos": -0.347,
-     "blocked_by": null
-    },
-    "right_3": {
-     "cos": -0.911,
-     "blocked_by": "BODY at 0.002 m"
-    },
-    "right_4": {
-     "cos": -0.997,
-     "blocked_by": "BODY at 0.002 m"
-    }
-   },
-   "layers_sum": 0.461
-  },
-  {
-   "pixel": [
-    1366,
-    445
-   ],
-   "face": 21994,
-   "part": "BODY",
-   "at_H": [
-    -0.0011,
-    -0.0755,
-    0.6888
+    0.0325,
+    -0.063,
+    0.6931
    ],
    "normal": [
     0.498,
     0.502,
     1.0
    ],
-   "facing_camera": 0.94,
+   "facing_camera": 0.779,
    "uv1": [
-    0.311,
-    0.8355
+    0.6641,
+    0.3456
    ],
    "uv2": [
-    0.311,
-    0.8355
+    0.6641,
+    0.3456
    ],
    "next_behind": {
-    "face": 32119,
+    "face": 28622,
     "part": "BODY",
-    "mm": 8.31
+    "mm": 293.03
    },
    "albedo": [
-    1.0,
-    0.839,
-    0.502
+    0.992,
+    0.831,
+    0.498
    ],
    "orm": [
-    0.839,
+    0.918,
     0.227,
     0.878
    ],
    "layer": {
-    "left_3": 0.834,
-    "left_4": 0.205,
-    "right_3": 0.205,
-    "right_4": 0.195
+    "left_3": 0.098,
+    "left_4": 0.731,
+    "right_3": 0.152,
+    "right_4": 0.161
    },
    "fire": {
     "left_3": {
-     "cos": 0.231,
-     "blocked_by": null
+     "cos": -0.366,
+     "blocked_by": "BODY at 0.005 m"
     },
     "left_4": {
-     "cos": -0.057,
-     "blocked_by": "COLLAR at 0.090 m"
+     "cos": 0.585,
+     "blocked_by": null
     },
     "right_3": {
-     "cos": 0.989,
+     "cos": 0.731,
      "blocked_by": null
     },
     "right_4": {
-     "cos": 0.889,
+     "cos": 0.958,
      "blocked_by": null
     }
    },
-   "layers_sum": 1.439
+   "layers_sum": 1.142
   },
   {
    "pixel": [
-    1345,
-    430
+    1400,
+    428
    ],
-   "face": 765,
+   "face": 28588,
    "part": "BODY",
    "at_H": [
-    -0.0139,
-    -0.0744,
-    0.7068
+    0.0319,
+    -0.0638,
+    0.6967
    ],
    "normal": [
     0.506,
-    0.506,
+    0.502,
     1.0
    ],
-   "facing_camera": 0.971,
+   "facing_camera": 0.779,
    "uv1": [
-    0.3221,
-    0.8421
+    0.6665,
+    0.346
    ],
    "uv2": [
-    0.3221,
-    0.8421
+    0.6665,
+    0.346
    ],
    "next_behind": {
-    "face": 22102,
+    "face": 28622,
     "part": "BODY",
-    "mm": 340.29
+    "mm": 293.42
    },
    "albedo": [
-    1.0,
-    0.839,
-    0.502
+    0.988,
+    0.827,
+    0.494
    ],
    "orm": [
-    0.812,
-    0.227,
+    0.757,
+    0.231,
     0.878
    ],
    "layer": {
-    "left_3": 2.665,
-    "left_4": 0.152,
-    "right_3": 0.244,
-    "right_4": 0.204
+    "left_3": 0.051,
+    "left_4": 0.723,
+    "right_3": 0.153,
+    "right_4": 0.167
    },
    "fire": {
     "left_3": {
-     "cos": 0.488,
-     "blocked_by": null
+     "cos": -0.366,
+     "blocked_by": "BODY at 0.005 m"
     },
     "left_4": {
-     "cos": -0.09,
-     "blocked_by": "COLLAR at 0.192 m"
+     "cos": 0.583,
+     "blocked_by": null
     },
     "right_3": {
-     "cos": 0.97,
+     "cos": 0.731,
      "blocked_by": null
     },
     "right_4": {
-     "cos": 0.817,
+     "cos": 0.958,
      "blocked_by": null
     }
    },
-   "layers_sum": 3.265
-  },
-  {
-   "pixel": [
-    1390,
-    440
-   ],
-   "face": 28626,
-   "part": "BODY",
-   "at_H": [
-    0.0199,
-    -0.0713,
-    0.6876
-   ],
-   "normal": [
-    0.506,
-    0.498,
-    1.0
-   ],
-   "facing_camera": 0.9,
-   "uv1": [
-    0.3095,
-    0.8231
-   ],
-   "uv2": [
-    0.3095,
-    0.8231
-   ],
-   "next_behind": {
-    "face": 25388,
-    "part": "BODY",
-    "mm": 14.45
-   },
-   "albedo": [
-    1.0,
-    0.839,
-    0.502
-   ],
-   "orm": [
-    0.863,
-    0.212,
-    0.878
-   ],
-   "layer": {
-    "left_3": 0.149,
-    "left_4": 0.213,
-    "right_3": 0.178,
-    "right_4": 0.184
-   },
-   "fire": {
-    "left_3": {
-     "cos": -0.119,
-     "blocked_by": "BODY at 0.011 m"
-    },
-    "left_4": {
-     "cos": 0.306,
-     "blocked_by": "COLLAR at 0.061 m"
-    },
-    "right_3": {
-     "cos": 0.898,
-     "blocked_by": null
-    },
-    "right_4": {
-     "cos": 0.983,
-     "blocked_by": null
-    }
-   },
-   "layers_sum": 0.724
+   "layers_sum": 1.094
   }
  ]
 }

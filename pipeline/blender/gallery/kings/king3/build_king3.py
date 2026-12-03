@@ -59,7 +59,7 @@ T = {
     "helmet_w": S["head_w(helmet_with_flaps)"], "helmet_top": 0.886, "flap_bottom": 0.733, "face_w": S["face_w(between_flaps)"],
     "brow_plate_top": S["helmet_brow_plate_top_y"],
     "crown_cz": 1.0 - S["ray_tip_radius(from_fan_centre)"], "crown_R": S["ray_tip_radius(from_fan_centre)"],
-    "disc_R": 0.070, "ray_n": S["ray_count"], "ray_w": 0.0146,
+    "disc_R": 0.080, "ray_n": S["ray_count"], "ray_w": 0.0146,
     "collar_top": S["collar_top_y(centre)"], "collar_bot": S["collar_bottom_y(centre, first teal)"],
     "strap_top": S["robe_neckline_top_y(straps)"], "neck_loop_rx": 0.075,
     "hem": S["hem_bottom_y"], "teal_bot": S["teal_bottom_y"],
@@ -106,8 +106,8 @@ CHIN_WIDE = _envf("KING3_CHIN_WIDE", 0.35)                # was 0.95: the sheet'
 # The rays' taper, from the sheet (measure_rays.py, rays_check.json): width 0.0139 H at 0.60 R, 0.0132 at 0.70 R,
 # 0.0126 at 0.80 R, 0.0111 at 0.90 R, 0.0094 at 0.95 R, 0.0061 at 0.98 R (R = the tips' radius, 0.1528 H).
 RAY_ROOT_SHARE = 0.94                  # the root's share of the pitch on the plate's rim: the sheet's rays meet at 0.50-0.55 R
-RAY_MID_F, RAY_MID_HW = 0.63, 0.0064   # the station at 0.80 R: place along the free length, half width in H
-RAY_FAR_F, RAY_FAR_HW = 0.925, 0.0045  # the station at 0.96 R
+RAY_MID_F, RAY_MID_HW = 0.58, 0.0067   # the station at 0.80 R: place along the free length, half width in H
+RAY_FAR_F, RAY_FAR_HW = 0.916, 0.0047  # the station at 0.96 R
 PLATE_RING2 = 0.90
 PLATE_FLAT_TO = 0.975                  # the plate behind the head is flat to this share of its radius (was 0.93: it read fluted)
 DOME_POWER = 2.5       # the cap's outline: 2 is an ellipse, more is fuller at the temples

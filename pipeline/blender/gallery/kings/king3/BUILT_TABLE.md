@@ -63,4 +63,4 @@ Fractions of H (soles to the crown's top; built H = 3.5 m).
 | spear_lower_end_y(by eye) | 0.0267 | 0.0262 | -0.0005 |
 | spear_shaft_w(perpendicular) | 0.0183 | 0.0183 | +0.0000 |
 
-Other built numbers: {"_spear_lean_depth_deg(top toward the front)": 2.33, "_triangles": 42486}
+Other built numbers: {"_spear_lean_depth_deg(top toward the front)": 2.33, "_triangles": 42818}
