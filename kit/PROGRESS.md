@@ -14,17 +14,18 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Quality check: not reached
 - Wake-up: set. One repeating wake-up into this chat every 15 minutes (:10, :25, :40, :55), named "Desert Tomb Expedition - build wake-up", id `5dbbe003-4439-49f4-8420-344b8c6a1a21`. One that falls into a running turn starts nothing (addendum 006, rule 3).
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (12) The new king's first close still (a Blender render of 2:38 AM MT, kept unopened under `out/work/bay1/received/`): opened after the reading for a picture, beside `T-D`, and sent in the twenty-third status.
+  - (1) First in the next turn: one Session log line with the minute the twenty-third status went out; it closes the manager's hour of 4:30 AM MT, and that Open items line is rewritten.
+  - (12) King 1's close still from the world at the film tier (2:56 AM MT, `c847515`, kept unopened under `out/work/bay1/received/`): opened after the reading for a picture, beside `T-D`, and sent in the twenty-fourth status.
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (3) The audit's helper, without a task since 1:55 AM MT: its next task or its end.
-  - (4) Reports read against their commits: the bay's (`92e56f4`, `bea1c3b`, `eccb737`), the audit's (`e1eb124`), the walk helper's (`bef5f74`, `bbfeb1b`).
+  - (4) Reports read against their commits: the bay's (`92e56f4`, `bea1c3b`, `eccb737`, `c847515`), the audit's (`e1eb124`, with its table of the 101 rows read against the kit row by row), the walk helper's (`bef5f74`, `bbfeb1b`).
   - (5) The walk helper's ten open points: ruled on by the lead, or mailed to the manager where a rule of addendum 006 is the manager's to read; then its branch taken onto `main`, or its end.
-  - (6) The audit's branch: its six commits read (`7f3a704`, `b94f271`, `0f9d19c`, `399e052`, `02f8572`, `e1eb124`), merged with `--no-commit`, typecheck, tests, walk, build, dist-check, committed; then `### Parts` with the counts, and the count by state mailed to the manager.
   - (7) The bay's branch: its code that does not import `bpy`, its manifest, its rows in `ASSETS.md` and `CREDITS.md` read (rule 13 of addendum 004); then outputs and those files onto `main`, in a lead commit naming branch and commit.
   - (8) Addendum 007, when it is on `origin/main`: merged, read whole, logged.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Whether the steps before the cards of 12:48, 1:00, 1:17 and 1:29 AM MT ran before their cuts or after: looked up in the chat's own record.
-  - (11) The twenty-third status: the last message of its turn, with the clock's tick, by 3:11 AM MT (30 minutes after the twenty-second went out) and no sooner than 2:51 AM MT.
+  - (11) The twenty-fourth status: the last message of its turn, with the clock's tick, by 3:28 AM MT (30 minutes after the tick for the twenty-third) and no sooner than 10 minutes after the twenty-third went out.
+  - (13) The bay's builder is told what the Phase 3 gate now on `main` asks of a row that reads `built`, and that `main` holds the audit's work; with the three rules, after the helper reading.
 - Extensions: 0
 - Shared rules: `kit/shared/` copied from `studio-workflow` at commit: `f3d58b2`, by the planner. The Builder's own copy in Phase 0: done Dec 2, 2026, 5:41 PM MT, at commit `7921650`: five files unchanged, `PERPLEXITY-FACTS.md` not copied (addendum 001, Part E).
 - Review page: the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ (not published; made new at every phase gate; last put up Dec 2, 2026, 9:25 PM MT from commit `d025291`). The public review page on Vercel: none yet.
@@ -92,6 +93,12 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 
 ## Latest pictures
 
+- Dec 3, 2026, 2:58 AM MT (the clock's tick), the twenty-third status. Five files, each a copy made new under `out/work/attach/status23/` from the file in its place:
+  - `Desert Tomb Expedition - Work in Progress 05 - Gallery First Bay in the World - 2720x1530.png`: the world's own still at `gallery.look`, film tier, 16 samples, drawn by the bay's builder on its branch at `bea1c3b`, the newest at that view and from before the new king; from `out/work/bay1/received/r0209_gallery.look.film.2720x1530.png` (sha256 `da498d6912bcfa1a7e657fd9a8f0e48dfe68f8e2a6e522611b69671dbcf0f6cf`). Work in progress, not judged.
+  - `Desert Tomb Expedition - Look Pick - 2720x1530.png`: a copy of `LOOK`, as a file of its own.
+  - `Desert Tomb Expedition - Work in Progress 07 - King Close Blender Render - 2720x1530.png`: the first king on the outside-base route (STATED by its builder: MPFB v2.0.18, no asset pack), close, a Blender render (Cycles, 64 samples), not the world's film tier, on its branch at `eccb737`; from `out/work/bay1/received/r0238_bay1_king_left1_close_mpfb_v1.png` (sha256 `e6f9cab646c0053a6e226f4d2a1c3c9d0d456a642a73b42d9857e4a8ae31df34`). Work in progress, not judged.
+  - `Desert Tomb Expedition - King Sheet DS K1 - 2720x1530.png`: a copy of `T-D`, as a file of its own; the king is the first from the left.
+  - `Desert Tomb Expedition - Preview 02 - Blockout Walk - 1280x720.mp4`: the newest finished preview video, of Phase 2, from `out/work/phase2/Preview 02 - Blockout Walk - 1280x720.mp4`.
 - Dec 3, 2026, 2:12 AM MT (the clock's tick), the twenty-second status. Five files, each a copy made new under `out/work/attach/status22/` from the file in its place:
   - `Desert Tomb Expedition - Work in Progress 05 - Gallery First Bay in the World - 2720x1530.png`: the world's own still at `gallery.look`, film tier, 16 samples, drawn by the bay's builder on its branch at `bea1c3b`; from `out/work/bay1/received/r0209_gallery.look.film.2720x1530.png` (sha256 `da498d6912bcfa1a7e657fd9a8f0e48dfe68f8e2a6e522611b69671dbcf0f6cf`). Work in progress, not judged.
   - `Desert Tomb Expedition - Look Pick - 2720x1530.png`: a copy of `LOOK`, as a file of its own.
@@ -164,14 +171,14 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 Last tick of `npm run clock`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 3, 2026, 2:12 AM MT
+Quality clock of Desert Tomb Expedition, Dec 3, 2026, 2:58 AM MT
 - Quality hours: 0.00 used of 36, 36.00 left. The clock is not started: it starts when the first unit has no stand-in left in it.
 - Half is held back for the finished film: until the build team has finished, 18.00 hours may be used, and 18.00 of those are left.
 - Project's score: none yet. No unit has been judged. The aim is 9, the minimum 7.
 - Lowest unit: none yet.
-- Build time, measured only, with no cap: Phase 0: 3.47 h, Phase 2: 1.07 h, Phase 3: 3.70 h.
+- Build time, measured only, with no cap: Phase 0: 3.47 h, Phase 2: 1.07 h, Phase 3: 4.45 h.
 - Last status: 0 minutes ago. The next is due within 30 minutes, and not sooner than 10.
-- This tick added 0.0 minutes to the quality clock and 21.9 minutes to the build time.
+- This tick added 0.0 minutes to the quality clock and 45.3 minutes to the build time.
 ```
 
 ## Phases
@@ -214,7 +221,7 @@ Score reads a number and its word, for example `6, clear` (`kit/07-QUALITY-BAR.m
 
 Parts not built yet, with state and why. The full register is `parts/PARTS.json`.
 
-By the manager's ruling of Dec 2, 2026, 11:56 PM MT ("Calls by the manager") the 101 rows are gone through again, each by the planned method of its section in `kit/03-METHOD.md`. On `main` every row still reads `built` from the merge `06829de`; that word is not relied on. What stands is staging made in code, and it is the look of no part. The rows are set on the branch `agent/ruling-parts-gate`, with a table of all 101 that the lead reads against the kit before the branch is taken; the counts by unit and by state are logged here when it lands. STATED by the audit's helper on Dec 3, 2026, 12:16 AM MT, on its branch at `7f3a704`: 2 `built` (`escape.sand-streams`, `hands.pickup-messages`), 99 `stand-in`, 0 `fallback`. The lead has not read its table against the kit yet. Parts D and B of the same branch are pushed as well (`b94f271`, the Phase 3 gate; `0f9d19c`, the capture tool), not read by the lead yet. Dec 3, 2026, 1:51 AM MT: MEASURED by the lead from `parts/PARTS.json` on the fetched branch at `02f8572` (tasks 1 and 1.5 of the lead's messages of 1:34 and 1:35 AM MT): 0 `built`, 101 `stand-in`, 0 `fallback`; by unit `camp` 14, `front` 7, `ramp` 13, `pillars` 7, `treasury` 11, `bridge` 8, `keyroom` 5, `gallery` 7, `burial` 10, `escape` 6, `scorpion` 2, `hands` 11, each all `stand-in`. Not on `main` yet: the branch's diffs are unread.
+By the manager's ruling of Dec 2, 2026, 11:56 PM MT ("Calls by the manager") the 101 rows were gone through again on the branch `agent/ruling-parts-gate`, each by the planned method of its section in `kit/03-METHOD.md`. That branch (`e1eb124`) is on `main` since the merge `152475e` of Dec 3, 2026, 2:58 AM MT. MEASURED by the lead from `parts/PARTS.json` on the merged tree: 0 `built`, 101 `stand-in`, 0 `fallback`; by unit `camp` 14, `front` 7, `ramp` 13, `pillars` 7, `treasury` 11, `bridge` 8, `keyroom` 5, `gallery` 7, `burial` 10, `escape` 6, `scorpion` 2, `hands` 11, each all `stand-in`. What stands is staging made in code, and it is the look of no part. The branch's diff was read as one against `main`, and its checks ran on the merged tree; its table of the 101 rows is not read against the kit row by row yet (Status, open step (4)).
 
 ## Sound
 
@@ -615,10 +622,9 @@ none
 - The lead's disk: 20 GB, 5,573 MB free at 2:31 AM MT, Dec 3; `work.freeDiskGb` is 10: heavy work goes to helpers' machines; under about 2 GB the manager is mailed; planning's folders are never removed for room.
 - The picture generator's row of `ASSETS.md` holds UNKNOWN ("Tool record"). If it still does when a review stop is first delivered, the block of that stop names it in one line, with no question.
 - When the first packed model is loaded on `main`, the loaders are given the decoders that ship in the site (the headset SDK's loader names `unpkg.com`), and the check for outside calls is run again.
-- The corrected parts list (0 `built`, 101 `stand-in`) stands on `agent/ruling-parts-gate`, not on `main`: until it is taken, `main`'s 101 rows read `built`, and that word is not relied on.
 - Addendum 006, rule 14: the walk table's rows of its rules 11 and 12, and the check of cues never bought, stand on `agent/walk-cues-006` (`bbfeb1b`), not on `main`; open until that branch is read and taken.
 - Addendum 006, rule 16: each status until the bay is whole shows the bay's newest still at the look view with `LOOK` as a file of its own, named work in progress, and says in one line what is missing.
-- The manager's ruling of 2:08 AM MT: the first king on the new route, head and hands close beside `T-D`, in a delivered status by 4:30 AM MT, whatever it shows; its first still came at 2:38 AM MT, unopened.
+- The manager's ruling of 2:08 AM MT (king close beside `T-D`, delivered by 4:30 AM MT): the first still, a Blender render, goes with the twenty-third status; the world's close still of 2:56 AM MT with the twenty-fourth.
 - The manager's mail of 12:30 AM MT: the first bay's still at `gallery.look` beside `LOOK` again in the first status after 6:30 AM MT, its paths to the manager.
 
 ## Review items not done
@@ -645,9 +651,9 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder` (own machine, limit 4:10 AM MT): at work on King 1 from MPFB v2.0.18, no asset pack used (STATED); first close still, a Blender render, reported 2:38 AM MT; next three mends, then the world's close still.
-- Branch `agent/blender-gallery-bay1` (`eccb737`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
-- `/root/ruling_audit_and_gate_builder` (own machine; branch `agent/ruling-parts-gate` at `e1eb124`, waiting to be merged): the parts' rows (MEASURED at `02f8572`: 0 `built`, 101 `stand-in`), the Phase 3 gate, the capture tool, the floating words; no task since 1:55 AM MT.
+- `/root/gallery_bay1_blender_builder` (own machine, limit 4:10 AM MT): King 1 from MPFB v2.0.18, no asset pack (STATED); world close still at `c847515` reported 2:56 AM MT; next the torch flame and the floor seam, then fresh stills at `gallery.look` and `gallery.test`.
+- Branch `agent/blender-gallery-bay1` (`c847515`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
+- `/root/ruling_audit_and_gate_builder` (own machine; branch `agent/ruling-parts-gate` at `e1eb124`, on `main` since the merge `152475e`): the parts' rows (0 `built`, 101 `stand-in`), the Phase 3 gate, the capture tool, the floating words; no task since 1:55 AM MT.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 
 ## Rounds
@@ -835,6 +841,16 @@ none
   - 2:40 AM MT: the bay's builder reported at 2:38 AM MT: King 1 from MPFB v2.0.18, no asset pack used (STATED), branch at `eccb737` (MEASURED); its close still, a Blender render, is kept unopened; open step (12).
   - 2:44 AM MT: the twenty-second status was delivered as its turn's last message at about 2:41 AM MT (the clock read 2:40:38 AM MT in the step before it), 20 minutes past its hour of 2:21 AM MT.
   - 2:44 AM MT: this turn was started by the wake-up's run of 2:40 AM MT; no cut since the card of 2:28 AM MT; the start check with the picture check ran again: 14 PASS, 0 FAIL.
+  - 2:54 AM MT: compaction, the thirty-sixth; the picture check passed.
+  - 3:01 AM MT: `git fetch origin` after the line above: `origin/main` is the lead's `597bf93`, nothing newer, no addendum 007; branches: bay `c847515`, audit `e1eb124`, walk `bbfeb1b`.
+  - 3:01 AM MT: readings after the card, 2:54 AM MT: commit, status and addendum 006, each whole; for an attached file and a picture the prints of 2:45 AM MT stand whole in the chat.
+  - 3:01 AM MT: four steps of 2:44 and 2:45 AM MT stand between the summary and the card, made before the cut (their commit names 2:22 AM): `597bf93` pushed, the audit's merge begun, the king's still opened.
+  - 3:01 AM MT: the king's first close still on the new route was opened beside `T-D` after the picture reading of 2:45 AM MT: a human face; fingers not closed on the sceptres; collar sunk into the chest.
+  - 3:01 AM MT: the audit's branch `agent/ruling-parts-gate` (`e1eb124`) is on `main` at `152475e`: 59 files, none under `references/`, `kit/` or `planning/`, no `bpy` import; typecheck, tests, walk, build and dist-check passed on the merged tree.
+  - 3:01 AM MT: MEASURED on the merged tree, `parts/PARTS.json`: 0 `built`, 101 `stand-in`, 0 `fallback` (`### Parts` holds the counts by unit); the branch's diff was read as one, its table not row by row.
+  - 3:01 AM MT: the bay's builder reported at 2:56 AM MT: King 1's close still from the world at the film tier and its Cycles match, branch at `c847515` (MEASURED); both kept unopened; open step (12).
+  - 3:01 AM MT: a slip of the lead's script right after the clock's tick emptied `kit/PROGRESS.md` in the working tree, uncommitted; restored from `152475e`, the cut's line put back as stamped at 2:54 AM MT, the tick kept.
+  - 3:01 AM MT: the twenty-third status, the clock ticked for it: after this commit follow the one mail to the manager, five fresh copies from `out/work/attach/status23/` attached, and the status as the turn's last message.
 
 ## From planning (Dec 1, 2026)
 
