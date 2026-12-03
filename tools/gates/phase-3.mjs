@@ -2,7 +2,7 @@
 // Run by tools/gate.mjs, after the start check and the picture check.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { basename, join } from 'node:path';
+import { join } from 'node:path';
 import {
   exists,
   pictureCheck,
@@ -186,101 +186,410 @@ export function validateLookConfig(look, showcase) {
 
 export const BUILT_VISUAL_METHODS = ['mesh', 'mesh-with-fire', 'rigged-mesh'];
 
+/**
+ * The five code-planned categories from addendum 005, rule 55:
+ * the carried light, a creature's gait, the fall of a broken piece, the performer, the words in the world.
+ */
+export const RULE_55_CODE_KINDS = [
+  'carried-light',
+  'creature-gait',
+  'broken-piece-fall',
+  'performer',
+  'words-in-the-world',
+];
+
 const MODEL_EXT = /\.glb$/i;
 const SURFACE_MAP_EXT = /\.(png|jpg|jpeg|webp|ktx2|exr|hdr|basis|tga)$/i;
+const CODE_EXT = /\.(ts|tsx|js|mjs|cjs|mts|cts|json)$/i;
+const UNIT_SOURCE_EXT = /\.(ts|tsx|js|mjs)$/i;
 const GIT_SHA = /^[0-9a-f]{7,40}$/i;
-const GALLERY_CODE_EXT = /\.(ts|tsx|js|mjs|json)$/i;
 
-function readGallerySourceCorpus(root) {
-  const galleryDir = join(root, 'src/world/gallery');
-  const files = collectFilesRecursive(galleryDir, 4).filter(
-    (f) => GALLERY_CODE_EXT.test(f) && !/\.test\.[^.]+$/i.test(f),
-  );
-  return files
-    .map((f) => {
-      try {
-        return readFileSync(f, 'utf8');
-      } catch {
-        return '';
-      }
-    })
-    .join('\n');
+function normalizeRelPath(relPath) {
+  return String(relPath).replace(/\\/g, '/').replace(/^\.\//, '');
 }
 
-function isAssetReferencedInCode(corpus, relPath) {
-  if (!corpus) return false;
-  const normalized = String(relPath).replace(/\\/g, '/').replace(/^\.\//, '');
-  const withoutPublic = normalized.replace(/^public\//, '');
-  const fileName = basename(normalized);
-  return (
-    corpus.includes(normalized) ||
-    corpus.includes(withoutPublic) ||
-    (fileName.length > 0 && corpus.includes(fileName))
-  );
+function unitSourceDir(unit) {
+  if (unit === 'scorpion') return 'src/creatures';
+  if (unit === 'hands') return 'src/hands';
+  return `src/world/${unit}`;
 }
 
 /**
- * Verifies every built visual part (mesh, mesh-with-fire, rigged-mesh) in unit `gallery`:
- * 1. Exported model file(s) (.glb) and baked/surface map file(s) exist on disk,
- * 2. Row names `sourceBranch` and `sourceCommit` (7-40 hex git SHA),
- * 3. `src/world/gallery/` code loads/references those model and map files.
+ * Extracts quoted string literals from JS/TS source code while skipping `//` and `/* *\/` comments.
+ * Ensures asset filenames mentioned only in comments never pass the scene-loader check.
  */
-export function validateGalleryBuiltVisualParts(root, galleryParts) {
-  const errors = [];
-  const parts = Array.isArray(galleryParts) ? galleryParts : [];
-  const builtVisualParts = parts.filter(
-    (p) => p && p.state === 'built' && BUILT_VISUAL_METHODS.includes(p.method),
-  );
+export function extractCodeStringLiterals(source) {
+  const literals = [];
+  const n = source.length;
+  let i = 0;
+  while (i < n) {
+    const ch = source[i];
+    const next = i + 1 < n ? source[i + 1] : '';
+    // Line comment
+    if (ch === '/' && next === '/') {
+      i += 2;
+      while (i < n && source[i] !== '\n') i += 1;
+      continue;
+    }
+    // Block comment
+    if (ch === '/' && next === '*') {
+      i += 2;
+      while (i < n && !(source[i] === '*' && source[i + 1] === '/')) i += 1;
+      i += 2;
+      continue;
+    }
+    // String or template literal
+    if (ch === '\'' || ch === '"' || ch === '`') {
+      const quote = ch;
+      i += 1;
+      let buf = '';
+      while (i < n && source[i] !== quote) {
+        if (source[i] === '\\' && i + 1 < n) {
+          buf += source[i + 1];
+          i += 2;
+          continue;
+        }
+        buf += source[i];
+        i += 1;
+      }
+      i += 1; // closing quote
+      if (buf.length > 0) literals.push(buf);
+      continue;
+    }
+    i += 1;
+  }
+  return literals;
+}
 
-  if (builtVisualParts.length === 0) {
-    return { ok: true, checked: 0, errors };
+function collectJsonStrings(value, out) {
+  if (typeof value === 'string') {
+    out.push(value);
+  } else if (Array.isArray(value)) {
+    for (const item of value) collectJsonStrings(item, out);
+  } else if (value && typeof value === 'object') {
+    for (const v of Object.values(value)) collectJsonStrings(v, out);
+  }
+}
+
+/**
+ * Collects active string literals from non-test JS/TS files and JSON manifests in the unit's own folder.
+ */
+function readUnitLoaderLiterals(root, unit) {
+  const relDir = unitSourceDir(unit);
+  const absDir = join(root, relDir);
+  const files = collectFilesRecursive(absDir, 4).filter((f) => !/\.test\.[^.]+$/i.test(f));
+  const literals = [];
+  for (const f of files) {
+    if (/\.json$/i.test(f)) {
+      try {
+        const parsed = JSON.parse(readFileSync(f, 'utf8'));
+        collectJsonStrings(parsed, literals);
+      } catch {
+        // ignore unparseable json
+      }
+    } else if (UNIT_SOURCE_EXT.test(f)) {
+      try {
+        const src = readFileSync(f, 'utf8');
+        literals.push(...extractCodeStringLiterals(src));
+      } catch {
+        // ignore unreadable file
+      }
+    }
+  }
+  return literals;
+}
+
+function isAssetInUnitLoaderLiterals(literals, relPath) {
+  const normalized = normalizeRelPath(relPath);
+  const withoutPublic = normalized.replace(/^public\//, '');
+  const candidates = new Set([
+    normalized,
+    `/${normalized}`,
+    `./${normalized}`,
+    withoutPublic,
+    `/${withoutPublic}`,
+    `./${withoutPublic}`,
+  ]);
+  for (const lit of literals) {
+    const cleanLit = lit.trim().replace(/\\/g, '/');
+    if (candidates.has(cleanLit)) return true;
+    // Allow template literal prefix like `${base}assets/gallery/king_01.glb`
+    if (cleanLit.endsWith(withoutPublic) || cleanLit.endsWith(normalized)) {
+      const idx = cleanLit.endsWith(normalized)
+        ? cleanLit.length - normalized.length
+        : cleanLit.length - withoutPublic.length;
+      if (idx === 0 || cleanLit[idx - 1] === '/' || cleanLit[idx - 1] === '}') {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+function checkTrackedFile(root, relPath, maxFileMb) {
+  const normalized = normalizeRelPath(relPath);
+  const absPath = join(root, normalized);
+  if (!existsSync(absPath)) {
+    return { ok: false, reason: `file missing on disk (${normalized})` };
+  }
+  let stat;
+  try {
+    stat = statSync(absPath);
+  } catch {
+    return { ok: false, reason: `file unreadable on disk (${normalized})` };
+  }
+  if (!stat.isFile() || stat.size === 0) {
+    return { ok: false, reason: `file empty or not a regular file (${normalized})` };
+  }
+  const maxBytes = maxFileMb * 1024 * 1024;
+  if (stat.size > maxBytes) {
+    const mb = (stat.size / (1024 * 1024)).toFixed(2);
+    return { ok: false, reason: `file exceeds repo.maxFileMb (${mb} MB > ${maxFileMb} MB: ${normalized})` };
+  }
+  // Must be tracked by git and not git-ignored
+  const ignored = run(root, 'git', ['check-ignore', '-q', '--', normalized], 10000);
+  if (ignored.code === 0) {
+    return { ok: false, reason: `file is git-ignored (${normalized})` };
+  }
+  const tracked = run(root, 'git', ['ls-files', '--error-unmatch', '--', normalized], 10000);
+  if (tracked.code !== 0) {
+    return { ok: false, reason: `file is not tracked by git (${normalized})` };
+  }
+  return { ok: true };
+}
+
+function checkSourceBranchAndCommit(root, id, branch, commit) {
+  const errors = [];
+  const warnings = [];
+
+  const cleanBranch = typeof branch === 'string' ? branch.trim() : '';
+  const cleanCommit = typeof commit === 'string' ? commit.trim() : '';
+
+  if (!cleanBranch) {
+    errors.push(`${id}: built part is missing sourceBranch`);
+  }
+  if (!cleanCommit || !GIT_SHA.test(cleanCommit)) {
+    errors.push(`${id}: built part is missing valid sourceCommit SHA`);
+  }
+  if (errors.length > 0) return { errors, warnings };
+
+  // Check if the branch exists locally or as origin/<branch>
+  let branchRef = null;
+  for (const candidate of [`refs/heads/${cleanBranch}`, `refs/remotes/origin/${cleanBranch}`]) {
+    const refCheck = run(root, 'git', ['rev-parse', '--verify', '--quiet', candidate], 10000);
+    if (refCheck.code === 0) {
+      branchRef = candidate;
+      break;
+    }
   }
 
-  const corpus = readGallerySourceCorpus(root);
+  const commitType = run(root, 'git', ['cat-file', '-t', cleanCommit], 10000);
+  const commitExists = commitType.code === 0 && commitType.out.trim() === 'commit';
 
-  for (const part of builtVisualParts) {
+  if (branchRef) {
+    if (!commitExists) {
+      errors.push(`${id}: sourceCommit ${cleanCommit} is not a commit in this clone for branch "${cleanBranch}"`);
+    } else {
+      const anc = run(root, 'git', ['merge-base', '--is-ancestor', cleanCommit, branchRef], 10000);
+      if (anc.code !== 0) {
+        errors.push(`${id}: sourceCommit ${cleanCommit} does not lie on branch "${cleanBranch}"`);
+      }
+    }
+  } else {
+    warnings.push(
+      `${id}: sourceBranch "${cleanBranch}" is not fetched in this clone; cannot verify that sourceCommit ${cleanCommit} lies on it`,
+    );
+  }
+
+  return { errors, warnings };
+}
+
+function readAssetsMdContent(root) {
+  const assetsPath = join(root, 'ASSETS.md');
+  if (!existsSync(assetsPath)) return null;
+  try {
+    return readFileSync(assetsPath, 'utf8');
+  } catch {
+    return null;
+  }
+}
+
+function isFileNamedInAssetsMd(assetsMd, relPath) {
+  if (!assetsMd) return false;
+  const normalized = normalizeRelPath(relPath);
+  const withoutPublic = normalized.replace(/^public\//, '');
+  // Inspect markdown table rows and bullet lines outside "## Terms of the tools"
+  const lines = assetsMd.split(/\r?\n/);
+  let inTermsSection = false;
+  for (const line of lines) {
+    if (/^##\s+/.test(line)) {
+      inTermsSection = /^##\s+Terms of the tools/i.test(line);
+      continue;
+    }
+    if (inTermsSection) continue;
+    const trimmed = line.trim();
+    if (!trimmed.startsWith('|') && !trimmed.startsWith('-')) continue;
+    if (trimmed.includes(normalized) || trimmed.includes(withoutPublic)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function flattenPartsRows(partsDocOrRows) {
+  if (Array.isArray(partsDocOrRows)) return partsDocOrRows;
+  const rows = [];
+  if (partsDocOrRows && typeof partsDocOrRows === 'object' && partsDocOrRows.units) {
+    for (const [unitName, unitObj] of Object.entries(partsDocOrRows.units)) {
+      const list = Array.isArray(unitObj?.parts) ? unitObj.parts : [];
+      for (const row of list) {
+        rows.push({ unit: row.unit ?? unitName, ...row });
+      }
+    }
+  }
+  return rows;
+}
+
+/**
+ * Validates EVERY `state: "built"` row across `parts/PARTS.json` against addendum 005, rule 56:
+ * 1. Runs over all units (not only `gallery`).
+ * 2. Reads every `built` row regardless of `method`; only rule-55 code-planned rows declaring
+ *    `codeMethodKind` (one of RULE_55_CODE_KINDS) and `methodSection` may pass without model/map/light sheet,
+ *    and are returned in `codeBuiltRows` so the gate prints each by id.
+ * 3. Every file is tracked by git, not git-ignored, non-empty, and within `config.repo.maxFileMb`.
+ * 4. Every non-code asset file is referenced as an active string literal in its own unit's loader/manifest
+ *    (comments are stripped and ignored).
+ * 5. `sourceBranch` and `sourceCommit` are checked against git (ancestor check when branch is fetched,
+ *    explicit warning when branch is not fetched).
+ * 6. Every non-code file of a `built` row is named in a row of `ASSETS.md`.
+ */
+export function validateBuiltParts(root, partsDocOrRows, options = {}) {
+  const errors = [];
+  const warnings = [];
+  const codeBuiltRows = [];
+  const maxFileMb = Number(options?.config?.repo?.maxFileMb ?? 25);
+
+  const allRows = flattenPartsRows(partsDocOrRows);
+  const builtRows = allRows.filter((p) => p && p.state === 'built');
+
+  if (builtRows.length === 0) {
+    return { ok: true, checked: 0, codeBuiltRows, warnings, errors };
+  }
+
+  const unitLiteralsCache = new Map();
+  const getUnitLiterals = (unit) => {
+    if (!unitLiteralsCache.has(unit)) {
+      unitLiteralsCache.set(unit, readUnitLoaderLiterals(root, unit));
+    }
+    return unitLiteralsCache.get(unit);
+  };
+
+  const assetsMd = readAssetsMdContent(root);
+
+  for (const part of builtRows) {
     const id = part.id ?? '(unknown)';
+    const unit = part.unit ?? String(id).split('.')[0] ?? 'unknown';
     const rawFiles = Array.isArray(part.files) ? part.files : [];
     const filePaths = rawFiles
       .map((entry) => (typeof entry === 'string' ? entry : entry?.path))
-      .filter((p) => typeof p === 'string' && p.trim().length > 0);
+      .filter((p) => typeof p === 'string' && p.trim().length > 0)
+      .map(normalizeRelPath);
 
+    const hasRule55Kind =
+      typeof part.codeMethodKind === 'string' && RULE_55_CODE_KINDS.includes(part.codeMethodKind);
+    const hasMethodSection =
+      typeof part.methodSection === 'string' && part.methodSection.trim().length > 0;
+
+    if (filePaths.length === 0) {
+      errors.push(`${id}: built part lists no files in files[]`);
+      continue;
+    }
+
+    // Check every listed file is tracked by git, not ignored, non-empty, and within repo.maxFileMb
+    for (const fp of filePaths) {
+      const fCheck = checkTrackedFile(root, fp, maxFileMb);
+      if (!fCheck.ok) {
+        errors.push(`${id}: ${fCheck.reason}`);
+      }
+    }
+
+    // Check every non-code file is listed in ASSETS.md
+    const nonCodePaths = filePaths.filter((p) => !CODE_EXT.test(p));
+    for (const ncp of nonCodePaths) {
+      if (!assetsMd) {
+        errors.push(`${id}: ASSETS.md is missing; cannot verify listing for non-code file (${ncp})`);
+      } else if (!isFileNamedInAssetsMd(assetsMd, ncp)) {
+        errors.push(`${id}: non-code file is not named in a row of ASSETS.md (${ncp})`);
+      }
+    }
+
+    // Rule 55 planned-code path
+    if (hasRule55Kind) {
+      if (!hasMethodSection) {
+        errors.push(`${id}: rule-55 code-built part (${part.codeMethodKind}) must name its kit/03-METHOD.md section in methodSection`);
+      } else {
+        codeBuiltRows.push({
+          id,
+          unit,
+          codeMethodKind: part.codeMethodKind,
+          methodSection: part.methodSection.trim(),
+        });
+      }
+      // If a rule-55 code part also lists non-code assets (e.g. a bundled font), verify loader reference
+      const literals = getUnitLiterals(unit);
+      for (const ncp of nonCodePaths) {
+        if (!isAssetInUnitLoaderLiterals(literals, ncp)) {
+          errors.push(`${id}: non-code asset is not in ${unitSourceDir(unit)}/ loader/manifest (${ncp})`);
+        }
+      }
+      continue;
+    }
+
+    // Non-rule-55 built part: must have exported model/map/light-sheet files
     const modelPaths = filePaths.filter((p) => MODEL_EXT.test(p));
     const mapPaths = filePaths.filter((p) => SURFACE_MAP_EXT.test(p));
+    const isLightOrSkyOnly =
+      /light|bake|sky/i.test(String(part.method ?? '')) || /lightmap|baked-light|sky/i.test(id);
 
-    if (modelPaths.length === 0) {
-      errors.push(`${id}: built ${part.method} part lists no exported .glb model file in files[]`);
+    if (isLightOrSkyOnly) {
+      if (mapPaths.length === 0) {
+        errors.push(`${id}: built ${part.method ?? 'asset'} part lists no map or light sheet file in files[]`);
+      }
     } else {
-      for (const mp of modelPaths) {
-        if (!isNonEmptyFile(root, mp)) {
-          errors.push(`${id}: exported model file missing or empty on disk (${mp})`);
-        } else if (!isAssetReferencedInCode(corpus, mp)) {
-          errors.push(`${id}: exported model file is not loaded/referenced under src/world/gallery/ (${mp})`);
-        }
+      if (modelPaths.length === 0) {
+        errors.push(`${id}: built ${part.method ?? 'asset'} part lists no exported .glb model file in files[]`);
+      }
+      if (mapPaths.length === 0) {
+        errors.push(`${id}: built ${part.method ?? 'asset'} part lists no baked/surface map or light sheet file in files[]`);
       }
     }
 
-    if (mapPaths.length === 0) {
-      errors.push(`${id}: built ${part.method} part lists no baked/surface map file in files[]`);
-    } else {
-      for (const sp of mapPaths) {
-        if (!isNonEmptyFile(root, sp)) {
-          errors.push(`${id}: baked/surface map file missing or empty on disk (${sp})`);
-        } else if (!isAssetReferencedInCode(corpus, sp)) {
-          errors.push(`${id}: baked/surface map file is not loaded/referenced under src/world/gallery/ (${sp})`);
-        }
+    // Every model/map/light-sheet file must appear in the unit's own loader/manifest (never comments)
+    const literals = getUnitLiterals(unit);
+    for (const assetPath of [...modelPaths, ...mapPaths]) {
+      if (!isAssetInUnitLoaderLiterals(literals, assetPath)) {
+        errors.push(`${id}: asset is not in ${unitSourceDir(unit)}/ loader/manifest (${assetPath})`);
       }
     }
 
-    if (typeof part.sourceBranch !== 'string' || part.sourceBranch.trim() === '') {
-      errors.push(`${id}: built ${part.method} part is missing sourceBranch`);
-    }
-    if (typeof part.sourceCommit !== 'string' || !GIT_SHA.test(part.sourceCommit.trim())) {
-      errors.push(`${id}: built ${part.method} part is missing valid sourceCommit SHA`);
-    }
+    // Verify sourceBranch and sourceCommit against git
+    const gitCheck = checkSourceBranchAndCommit(root, id, part.sourceBranch, part.sourceCommit);
+    errors.push(...gitCheck.errors);
+    warnings.push(...gitCheck.warnings);
   }
 
-  return { ok: errors.length === 0, checked: builtVisualParts.length, errors };
+  return {
+    ok: errors.length === 0,
+    checked: builtRows.length,
+    codeBuiltRows,
+    warnings,
+    errors,
+  };
+}
+
+/** Backwards-compatible alias for validateBuiltParts on an array of parts. */
+export function validateGalleryBuiltVisualParts(root, galleryParts, options = {}) {
+  return validateBuiltParts(root, galleryParts, options);
 }
 
 function galleryFaultsEntryPresent(faultsText) {
@@ -423,7 +732,7 @@ export default async function phase3({
     L.fail('kit/FAULTS.md is missing');
   }
 
-  // 6. Gallery stand-in & built visual asset check in parts/PARTS.json
+  // 6. Gallery stand-in check and rule-56 check across EVERY `built` row in parts/PARTS.json
   if (exists(root, 'parts/PARTS.json')) {
     try {
       const partsDoc = JSON.parse(readText(root, 'parts/PARTS.json'));
@@ -437,15 +746,25 @@ export default async function phase3({
         );
       }
 
-      const builtVisualCheck = validateGalleryBuiltVisualParts(root, galleryParts);
-      if (!builtVisualCheck.ok) {
-        for (const err of builtVisualCheck.errors) {
-          L.fail(`gallery built visual part check failed: ${err}`);
-        }
-      } else if (builtVisualCheck.checked > 0) {
-        L.pass(
-          `parts/PARTS.json gallery built visual parts verified (${builtVisualCheck.checked} part(s): .glb + baked/surface maps on disk, sourceBranch/sourceCommit present, referenced by src/world/gallery/)`,
+      const builtCheck = validateBuiltParts(root, partsDoc, { config });
+      for (const row of builtCheck.codeBuiltRows) {
+        L.look(
+          `parts/PARTS.json rule-55 code-built part: ${row.id} (${row.codeMethodKind}; ${row.methodSection})`,
         );
+      }
+      for (const warn of builtCheck.warnings) {
+        L.look(`built part git check warning: ${warn}`);
+      }
+      if (!builtCheck.ok) {
+        for (const err of builtCheck.errors) {
+          L.fail(`built part check (rule 56) failed: ${err}`);
+        }
+      } else if (builtCheck.checked > 0) {
+        L.pass(
+          `parts/PARTS.json built parts verified across all units (${builtCheck.checked} built row(s); ${builtCheck.codeBuiltRows.length} rule-55 code-built)`,
+        );
+      } else {
+        L.pass('parts/PARTS.json built parts check (rule 56): 0 built rows across all units');
       }
     } catch (e) {
       L.fail(`parts/PARTS.json could not be parsed: ${e?.message ?? e}`);
