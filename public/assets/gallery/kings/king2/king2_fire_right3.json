@@ -1,0 +1,26 @@
+{
+  "group": "fires",
+  "fireId": "Wall torch on pillar, right 3",
+  "fireIndex": 1,
+  "firePosition": [
+    3.4,
+    -1.0,
+    -80.85
+  ],
+  "encoding": "rgbm_pow4",
+  "power": 4,
+  "range": 2.950561046600342,
+  "premultiplyAlpha": false,
+  "width": 2048,
+  "height": 2048,
+  "uvSet": "UVLightmap",
+  "distanceM": 2.002,
+  "cyclesSamples": 128,
+  "diffuseBounces": 4,
+  "bakeSeconds": 139.46,
+  "stats": {
+    "peak": 2.950561046600342,
+    "mean": 0.01929650455713272,
+    "nonzero_fraction": 0.18873000144958496
+  }
+}

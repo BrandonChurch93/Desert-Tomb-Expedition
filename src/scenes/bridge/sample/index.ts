@@ -259,7 +259,7 @@ function countGeometryTriangles(geom: THREE.BufferGeometry): number {
 
 /**
  * Builds the deterministic Phase 3 Review stop 1 sightline geometry for Area 5 (bridge).
- * Every mesh has `userData.standin = false` and is positioned strictly from `world/layout.json`.
+ * Every mesh is staging in code, a stand-in (`userData.standin = true`), positioned strictly from `world/layout.json`.
  */
 export function buildBridgeSample(seed = 1): BridgeSampleResult {
   const group = new THREE.Group();
@@ -288,7 +288,8 @@ export function buildBridgeSample(seed = 1): BridgeSampleResult {
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     mesh.userData = {
-      standin: false,
+      isStandIn: true,
+    standin: true,
       areaId: '5',
       unit: 'bridge',
       sample: true,
@@ -523,7 +524,8 @@ export function buildBridgeSample(seed = 1): BridgeSampleResult {
   const drawCalls = meshes.length;
 
   group.userData = {
-    standin: false,
+    isStandIn: true,
+    standin: true,
     areaId: '5',
     unit: 'bridge',
     sample: true,

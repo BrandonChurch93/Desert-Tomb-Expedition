@@ -1,5 +1,5 @@
 // Procedural Three.js geometry builders for Area 4 (The hall of pillars).
-// Pure Three.js, deterministic from seed, zero bpy, zero stand-ins, disposes intermediate buffers cleanly.
+// Pure Three.js, deterministic from seed, staging in code (stand-in), zero bpy, disposes intermediate buffers cleanly.
 
 import * as THREE from 'three';
 import { SeededRandom } from '../../core/random';
@@ -152,8 +152,8 @@ export function countGeometryTriangles(geometry: THREE.BufferGeometry): number {
 function tagMesh(mesh: THREE.Mesh, name: string, kind: string, moves = false): THREE.Mesh {
   mesh.name = name;
   mesh.userData = {
-    isStandIn: false,
-    standin: false,
+    isStandIn: true,
+    standin: true,
     unit: PILLARS_UNIT,
     areaId: PILLARS_AREA_ID,
     kind,
@@ -566,7 +566,7 @@ export function buildPillarsGeometry(
     PILLARS_FAR_DOOR.leafLeftCentre[1],
     PILLARS_FAR_DOOR.leafLeftCentre[2],
   );
-  farDoorLeftPivot.userData = { isStandIn: false, standin: false, unit: PILLARS_UNIT, areaId: PILLARS_AREA_ID };
+  farDoorLeftPivot.userData = { isStandIn: true, standin: true, unit: PILLARS_UNIT, areaId: PILLARS_AREA_ID };
 
   const farDoorRightPivot = new THREE.Group();
   farDoorRightPivot.name = 'pillars_far_door_right_pivot';
@@ -575,7 +575,7 @@ export function buildPillarsGeometry(
     PILLARS_FAR_DOOR.leafRightCentre[1],
     PILLARS_FAR_DOOR.leafRightCentre[2],
   );
-  farDoorRightPivot.userData = { isStandIn: false, standin: false, unit: PILLARS_UNIT, areaId: PILLARS_AREA_ID };
+  farDoorRightPivot.userData = { isStandIn: true, standin: true, unit: PILLARS_UNIT, areaId: PILLARS_AREA_ID };
 
   const leafGeomL = mergeGeometryParts([
     {
@@ -666,7 +666,7 @@ export function buildPillarsGeometry(
     headPivot.name = `pillars_${m.id}_pivot`;
     headPivot.position.set(mx, pivotY, mz);
     headPivot.rotation.y = m.initialYawDeg * DEG2RAD;
-    headPivot.userData = { isStandIn: false, standin: false, unit: PILLARS_UNIT, areaId: PILLARS_AREA_ID };
+    headPivot.userData = { isStandIn: true, standin: true, unit: PILLARS_UNIT, areaId: PILLARS_AREA_ID };
 
     const bezelParts: GeometryPart[] = [];
     // Forked yoke arms

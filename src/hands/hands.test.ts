@@ -64,13 +64,15 @@ function hashLibraryTextures(lib: HandsMaterialLibrary): number {
   return h >>> 0;
 }
 
-function assertNoStandinMeshes(root: THREE.Object3D): void {
+function assertStandInMeshes(root: THREE.Object3D): void {
   let meshCount = 0;
   root.traverse((obj) => {
-    expect(obj.userData.standin).toBe(false);
+    expect(obj.userData.isStandIn).toBe(true);
+    expect(obj.userData.standin).toBe(true);
     if (obj instanceof THREE.Mesh) {
       meshCount++;
-      expect(obj.userData.standin).toBe(false);
+      expect(obj.userData.isStandIn).toBe(true);
+      expect(obj.userData.standin).toBe(true);
       expect(obj.userData.unit).toBe('hands');
     }
   });
@@ -78,7 +80,7 @@ function assertNoStandinMeshes(root: THREE.Object3D): void {
 }
 
 describe('src/hands/ procedural PBR models', () => {
-  it('builds all 5 hero tools, brush, explorer hands, and iron torch holders with zero stand-ins and finite bounding boxes', () => {
+  it('builds all 5 hero tools, brush, explorer hands, and iron torch holders as code-staged stand-ins with finite bounding boxes', () => {
     const rig = buildHandsRig({ seed: DEFAULT_HANDS_SEED });
     try {
       const assets: { name: string; obj: THREE.Object3D; minExtent: number; maxExtent: number }[] = [
@@ -93,9 +95,9 @@ describe('src/hands/ procedural PBR models', () => {
       ];
 
       for (const entry of assets) {
-        assertNoStandinMeshes(entry.obj);
+        assertStandInMeshes(entry.obj);
         const m = measureAssetMetrics(entry.obj);
-        expect(m.standinCount).toBe(0);
+        expect(m.standinCount).toBeGreaterThanOrEqual(m.meshCount);
         expect(m.meshCount).toBeGreaterThan(0);
         expect(m.triangles).toBeGreaterThan(20);
         expect(m.bbox.isFinite).toBe(true);
@@ -107,7 +109,7 @@ describe('src/hands/ procedural PBR models', () => {
       // Verify buildToolMesh handles every ToolId in ALL_TOOL_IDS
       for (const id of ALL_TOOL_IDS) {
         const meshGroup = buildToolMesh(id, { seed: DEFAULT_HANDS_SEED, materials: rig.materials });
-        assertNoStandinMeshes(meshGroup);
+        assertStandInMeshes(meshGroup);
         const metrics = measureAssetMetrics(meshGroup);
         expect(metrics.bbox.isFinite).toBe(true);
         expect(metrics.triangles).toBeGreaterThan(20);
@@ -116,7 +118,7 @@ describe('src/hands/ procedural PBR models', () => {
       // Verify all three iron torch holder variants (wall, stake, standing)
       for (const variant of ['wall', 'stake', 'standing'] as TorchHolderVariant[]) {
         const holder = buildTorchHolderMesh({ seed: DEFAULT_HANDS_SEED, materials: rig.materials, variant });
-        assertNoStandinMeshes(holder.root);
+        assertStandInMeshes(holder.root);
         const m = measureAssetMetrics(holder.root);
         expect(m.bbox.isFinite).toBe(true);
         expect(holder.variant).toBe(variant);
@@ -165,8 +167,8 @@ describe('src/hands/ procedural PBR models', () => {
       const m = measureAssetMetrics(rig.root);
       const textureMb = rig.materials.estimateTextureMemoryBytes() / (1024 * 1024);
 
-      // Entire combined hands unit (both hands + all 6 tools + holder) stays well inside rough budgets
-      expect(m.standinCount).toBe(0);
+      // Entire combined hands unit (code staging flagged as stand-ins) stays well inside rough budgets
+      expect(m.standinCount).toBeGreaterThan(0);
       expect(m.triangles).toBeGreaterThan(2000);
       expect(m.triangles).toBeLessThan(Math.min(50000, showcaseConfig.budgets.rough.triangles));
       expect(m.drawCalls).toBeLessThan(showcaseConfig.budgets.rough.drawCalls);
@@ -214,7 +216,7 @@ describe('src/hands/ procedural PBR models', () => {
     ];
     for (const b of builders) {
       expect(b.ownsMaterials).toBe(true);
-      assertNoStandinMeshes(b.root);
+      assertStandInMeshes(b.root);
       b.dispose();
     }
   });

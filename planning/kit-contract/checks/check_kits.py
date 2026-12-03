@@ -70,10 +70,10 @@ GONE = {'swamp': ["129.9", "202.5", "267", "362", "6:02", "36.3", "125 s", "2.2 
                    "is seen in neither", "still in its end bay and not seen", "the scorpion is not shown", "does not show the scorpion",
                    "The scorpion is not in this stop", "Does the gallery of kings look like"]}
 EXPECT_SHA = {'swamp': {'world/layout.json': 'c5b363922946313996c93cf0f810f841446f8588b9a05dddcf044e4d6f683486',
-                        'sound/cues.json': '7a3e19ae08544a6dc17cc156f2a60c5f7067eebe506367cd3a254615a41d8146',
+                        'sound/cues.json': 'f20bf94a3b143d261846087aeb3d958ae74ddce8b553318b7180eb1ed76e7c90',  # as addendum 006 wrote it, 1:39 AM MT, Dec 3, 2026
                         'world/inventory.json': '03a2ea5bc6fa2c2f2db6b4d9678fa3ca787db45f5d0ca63bdcb7be19bfeb0e80'},
               'desert': {'world/layout.json': 'b13ea3b00896bcd1a3a73e1f69b82854ac4328857955852946070d9155c170a8',
-                         'sound/cues.json': 'af92d66d0f1f87a800b4dcf117caabd714b9bea4629ed1b2a612b3b261f753eb',
+                         'sound/cues.json': 'c8bfe85f58fae6c57867413b131477d9ba987f45bf4a78b36c771d55477bf5ac',  # as addendum 006 wrote it, 1:39 AM MT, Dec 3, 2026
                          'world/inventory.json': '53bbcc174196d2c7ab114cdcab0e50098744aca8314b6b51e99f62b05f21d5b2'}}
 problems = 0
 def P(*a):

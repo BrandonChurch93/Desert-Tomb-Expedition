@@ -1,6 +1,6 @@
 // Unit tests for src/world/pillars (Phase 4 · Area 4 Hall of Pillars):
 // Verifies deterministic seeded builds, rough/preview/film budgets, layout bounds matching
-// world/layout.json Area 4, zero stand-ins, flickering trough fires via update(t), and interactive states.
+// world/layout.json Area 4, stand-in flags, flickering trough fires via update(t), and interactive states.
 
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
@@ -132,10 +132,10 @@ describe('src/world/pillars (Phase 4 · Area 4 Hall of Pillars)', () => {
     unit.dispose();
   });
 
-  it('has zero stand-ins on group and every mesh (userData.isStandIn = false, unit = pillars, areaId = 4)', () => {
+  it('tags group and every code-staged mesh as stand-ins (userData.isStandIn = true, unit = pillars, areaId = 4)', () => {
     const unit = buildPillarsUnit({ seed: 1, tier: 'rough' });
-    expect(unit.group.userData.isStandIn).toBe(false);
-    expect(unit.group.userData.standin).toBe(false);
+    expect(unit.group.userData.isStandIn).toBe(true);
+    expect(unit.group.userData.standin).toBe(true);
     expect(unit.group.userData.unit).toBe(PILLARS_UNIT);
     expect(unit.group.userData.areaId).toBe(PILLARS_AREA_ID);
 
@@ -143,8 +143,8 @@ describe('src/world/pillars (Phase 4 · Area 4 Hall of Pillars)', () => {
     unit.group.traverse((obj) => {
       if (obj instanceof THREE.Mesh) {
         meshCount += 1;
-        expect(obj.userData.isStandIn).toBe(false);
-        expect(obj.userData.standin).toBe(false);
+        expect(obj.userData.isStandIn).toBe(true);
+        expect(obj.userData.standin).toBe(true);
         expect(obj.userData.unit).toBe(PILLARS_UNIT);
         expect(obj.userData.areaId).toBe(PILLARS_AREA_ID);
       }
