@@ -4,15 +4,18 @@
 import * as THREE from 'three';
 import { GALLERY_TORCHES } from '../spec';
 import { TORCH_CATCH_TICKS, type TorchFireState } from './flicker';
+import { createGalleryLitAir, type GalleryLitAirRig } from './litAir';
 import { createGalleryTorchFires, type GalleryTorchFiresRig } from './torchFire';
 
 export { evaluateGalleryTorchFire, hash01, TORCH_CATCH_TICKS, type TorchFireState } from './flicker';
+export { createGalleryLitAir, type GalleryLitAirRig } from './litAir';
 export { createGalleryTorchFires, type GalleryTorchFiresRig } from './torchFire';
 
 export interface GalleryFireAndAirRig {
   readonly group: THREE.Group;
   readonly fires: GalleryTorchFiresRig;
-  /** Updates all flames, sparks, smoke, heat haze, soot, and synced torch lights for (litFlags, timeS). */
+  readonly air: GalleryLitAirRig;
+  /** Updates all flames, sparks, smoke, heat haze, soot, lit-air fans, dust motes, rolling dust, and synced torch lights. */
   readonly update: (litFlags: readonly boolean[], timeS: number) => readonly TorchFireState[];
   readonly dispose: () => void;
 }
@@ -30,21 +33,20 @@ export function createGalleryFireAndAir(
   group.name = 'gallery_fire_and_air';
 
   const fires = createGalleryTorchFires(seed, torchLights);
+  const air = createGalleryLitAir(seed);
   group.add(fires.group);
+  group.add(air.group);
 
-  // Per-torch ignition tracking: torches initially lit at tick 0 start steady-lit (-TORCH_CATCH_TICKS).
-  // Any torch transitioning false -> true at tick T records litSinceTicks[i] = T and catches over 0.70 s.
+  // Per-torch ignition tracking: torches initially lit at tick <= 0 start steady-lit (-TORCH_CATCH_TICKS).
+  // Any torch transitioning false -> true at tick > 0 records litSinceTicks[i] = tick and catches over 0.70 s.
   const prevLit: boolean[] = GALLERY_TORCHES.map((_, i) => Boolean(initialLitFlags?.[i]));
   const litSinceTicks: number[] = GALLERY_TORCHES.map((_, i) =>
     initialLitFlags?.[i] ? -TORCH_CATCH_TICKS : 0,
   );
-  let lastTick = -1;
 
   const update = (litFlags: readonly boolean[], timeS: number): readonly TorchFireState[] => {
     const tick = Math.round(timeS * 60);
 
-    // At tick === 0 (static stills or clip start), any lit torch starts steady-state lit;
-    // ignition catch-up triggers when a torch transitions unlit -> lit at tick > 0.
     if (tick <= 0) {
       for (let i = 0; i < GALLERY_TORCHES.length; i++) {
         const lit = Boolean(litFlags[i]);
@@ -55,7 +57,6 @@ export function createGalleryFireAndAir(
       for (let i = 0; i < GALLERY_TORCHES.length; i++) {
         const lit = Boolean(litFlags[i]);
         if (lit && !prevLit[i]) {
-          // Torch just caught fire!
           litSinceTicks[i] = tick;
         } else if (!lit && prevLit[i]) {
           litSinceTicks[i] = tick;
@@ -63,17 +64,20 @@ export function createGalleryFireAndAir(
         prevLit[i] = lit;
       }
     }
-    lastTick = tick;
 
-    return fires.update(litFlags, tick, litSinceTicks);
+    const states = fires.update(litFlags, tick, litSinceTicks);
+    air.update(states, tick);
+    return states;
   };
 
   return {
     group,
     fires,
+    air,
     update,
     dispose: () => {
       fires.dispose();
+      air.dispose();
     },
   };
 }
