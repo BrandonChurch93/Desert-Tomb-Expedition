@@ -8,6 +8,7 @@ Standard library only. Labels: MEASURED (by code, here), STATED (read from a fil
 and CALCULATED (worked out from MEASURED and STATED numbers under named assumptions).
 """
 import argparse
+import re
 import glob
 import json
 import math
@@ -18,7 +19,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import common as C  # noqa: E402
+import common as C
+from notes import CHOICE, DECISIONS, UNFINISHED  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--fires-size", type=int, default=2048)
@@ -63,6 +65,8 @@ rep["hall"] = hall
 # ---- step 3: the table ---------------------------------------------------------------
 rows = []
 for path in sorted(glob.glob(os.path.join(C.RUNS, "t*_s*.json"))):
+    if not re.match(r"^t\d+_s\d+\.json$", os.path.basename(path)):
+        continue
     r = load(path)
     surf = hall["lightmap"]["sizes"][str(r["size"])]["points_on_surfaces"]
     row = {"tag": r["tag"], "size": r["size"], "samples": r["samples"], "threads": r["threads"],
@@ -263,6 +267,90 @@ for size in (1024, 2048, 4096):
 world["choices"] = choices
 rep["world_estimate_step5"] = world
 
+
+# ---- how close the cheap bakes are to the dear one ------------------------------------------------
+rep["quality"] = {"label": "MEASURED", "by_size": {str(n): load(os.path.join(C.OUT, "quality_%d.json" % n)) for n in (1024, 2048, 4096)
+                                                    if load(os.path.join(C.OUT, "quality_%d.json" % n))}}
+# ---- what cuts the bytes, measured on the sixteen sheets -----------------------------------------
+cuts = load(os.path.join(C.OUT, "cut_options_%d_s%d.json" % (a.fires_size, a.fires_samples)))
+rep["cut_options"] = dict(label="MEASURED", **cuts) if cuts else {"label": "UNKNOWN", "note": "not run"}
+
+# ---- mixed choices: fire light and the other groups stored differently ---------------------------
+def sheet_bytes(size, fmt):
+    cand = [r for r in rows if r["size"] == size and r.get("denoised")]
+    if not cand:
+        return None
+    r = by.get((size, a.estimate_samples)) or max(cand, key=lambda r: r["samples"])
+    return r["denoised"]["bytes"][fmt]
+
+
+def sheet_seconds(size):
+    cand = [r for r in rows if r["size"] == size]
+    if not cand:
+        return None
+    r = by.get((size, a.estimate_samples))
+    if r:
+        return r["seconds_with_denoiser"]
+    r = max(cand, key=lambda r: r["samples"])
+    return r["bake_seconds"] * a.estimate_samples / r["samples"] + (r["denoise_seconds"] or 0)
+
+
+W_fires_inside = sum(x["fires"] * x["surface_relative_to_gallery"] for x in areas if x["unit"] in INSIDE)
+W_other = W - W_fires
+W_other_inside = W_inside - W_fires_inside
+camp = [x for x in areas if x["unit"] == "camp"][0]
+camp_fire_eq = camp["fires"] * camp["surface_relative_to_gallery"]
+camp_other_eq = camp["gallery_sheet_equivalents"] - camp_fire_eq
+mixed = []
+crop = {f: (cuts["share_of_as_is"]["cropped_white_div_1000"][f] if cuts else None) for f in ("exr_half_zip", "png_rgbm8")}
+halfd = {f: (cuts["share_of_as_is"]["half_density"][f] if cuts else None) for f in ("exr_half_zip", "png_rgbm8")}
+halfcrop = {f: (cuts["share_of_as_is"]["half_density_and_cropped_white_div_100"][f] if cuts else None) for f in ("exr_half_zip", "png_rgbm8")}
+PLANS = [
+    ("P1", "every group at 16 points/m, whole sheets", 1024, None, 1024),
+    ("P2", "every group at 32 points/m, whole sheets", 2048, None, 2048),
+    ("P3", "fires at 16 points/m, sun, sky, openings and night at 32 points/m, whole sheets", 1024, None, 2048),
+    ("P4", "fires at 16 points/m cut to where each fire reaches (white/1000), the other groups at 32 points/m", 1024, crop, 2048),
+    ("P5", "fires at 16 points/m cut to where each fire reaches (white/1000), the other groups at 16 points/m", 1024, crop, 1024),
+    ("P6", "fires at 8 points/m cut to where each fire reaches (white/100), the other groups at 16 points/m", 1024, halfcrop, 1024),
+]
+for code, what, fsize, ffactor, osize in PLANS:
+    row = {"plan": code, "what": what, "formats": {}}
+    sf, so = sheet_seconds(fsize), sheet_seconds(osize)
+    if sf and so:
+        scale = 0.25 if ffactor is halfcrop else 1.0     # a quarter of the points to bake
+        row["bake_hours_world"] = (W_fires * sf * scale + W_other * so) / 3600.0
+        row["bake_hours_inside_the_tomb"] = (W_fires_inside * sf * scale + W_other_inside * so) / 3600.0
+    for fmt in ("exr_half_zip", "png_rgbm8"):
+        bf, bo = sheet_bytes(fsize, fmt), sheet_bytes(osize, fmt)
+        if bf is None or bo is None or (ffactor is not None and ffactor[fmt] is None):
+            continue
+        k = ffactor[fmt] if ffactor else 1.0
+        tot = (W_fires * bf * k + W_other * bo) / MB
+        ins = (W_fires_inside * bf * k + W_other_inside * bo) / MB
+        first = (camp_fire_eq * bf * k + camp_other_eq * bo) / MB
+        gal_fire = bf * k / MB / (1.0)            # one fire's sheet of the gallery, mean
+        row["formats"][fmt] = {"world_mb": tot, "inside_the_tomb_mb": ins, "share_of_totalMb": tot / budgets["totalMb"],
+                               "fits_totalMb": tot <= budgets["totalMb"], "camp_first_load_mb": first,
+                               "camp_first_load_fits_firstLoadMb": first <= budgets["firstLoadMb"],
+                               "gallery_one_fire_file_mb_mean": gal_fire, "gallery_16_fires_mb": 16 * gal_fire,
+                               "largest_whole_sheet_of_the_gallery_mb": max(bf * k, 0) / MB,
+                               "fire_bytes_factor_from_cut_options": k}
+    mixed.append(row)
+world["mixed_plans"] = {"label": "CALCULATED", "note": "A9. The share of a fire's sheet that survives the cut is taken from the sixteen fires of the gallery (a hall 34 m long) and used for every area. In a small room a fire reaches all of it and the cut saves less; the gallery holds half the stored fires.",
+                        "plans": mixed}
+
+rep["decisions_the_kit_left_open"] = DECISIONS
+rep["unfinished"] = UNFINISHED
+rep["choice"] = CHOICE
+# sha256 and length of each picture that travels as an attachment, taken from the file in its place
+import hashlib  # noqa: E402
+att = {}
+for path in sorted(glob.glob(os.path.join(C.OUT, "Desert Tomb Expedition - *.png"))):
+    with open(path, "rb") as fh:
+        data = fh.read()
+    att[os.path.basename(path)] = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+rep["pictures_sent_as_attachments"] = {"note": "length and sha256 of the file where it lies in out/work/bake/, before any attaching; the attached copy gains content credentials and differs", "files": att}
+
 os.makedirs(C.OUT, exist_ok=True)
 with open(os.path.join(C.OUT, "report.json"), "w") as f:
     json.dump(rep, f, indent=1)
@@ -319,6 +407,56 @@ for ch in choices:
         L.append("| %.0f points/m (%d sheet) | %.2f / %.2f | %s | %.2f | %.0f | %.0f | %.0f%% | %d | %.1f |" % (ch["points_per_metre"], ch["gallery_sheet_size"],
                  ch["bake_hours_world"], ch["bake_hours_inside_the_tomb"], f["what"], f["gallery_sheet_mb"], f["world_mb"], f["inside_the_tomb_mb"], 100 * f["share_of_budgets.site.totalMb"],
                  f["pieces_a_gallery_sheet_must_be_cut_into"], f["first_load_camp_mb"]))
+
+if rep["quality"]["by_size"]:
+    L.append("\n## How close a cheap bake is to a dear one (MEASURED)\n")
+    L.append("Error = |sheet - reference| / reference over points inside islands that the reference lights above white/1000. The reference is the sheet of the same size with the most samples, denoised.\n")
+    L.append("| Sheet | Samples | Form | Seconds | Mean error | Median | 95th percentile | Light on surfaces over raw | Reference |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+    for n, q in rep["quality"]["by_size"].items():
+        for r in q["rows"]:
+            L.append("| %s | %d | %s | %.1f | %.1f%% | %.1f%% | %.1f%% | %.3f | %s |" % (n, r["samples"], r["form"], r["seconds"], 100 * r["mean_error"],
+                     100 * r["median_error"], 100 * r["p95_error"], r.get("light_over_raw_on_surface", float("nan")), q["reference"]))
+d4 = rep["determinism_4a"]
+L.append("\n## 4a: the same bake twice (%s)\n" % d4["label"])
+if d4["label"] == "MEASURED":
+    L.append("- %s." % d4["bake"])
+    L.append("- Baked points identical: %s. Denoised points identical: %s." % (d4["pixels_identical"], d4["denoised_pixels_identical"]))
+    L.append("- Stored files byte-identical: " + ", ".join("%s %s" % (k, v) for k, v in d4["files_byte_identical"].items()))
+    if "with_2_threads_pixels_identical_to_4_threads" in d4:
+        L.append("- With 2 threads instead of 4, baked points identical: %s." % d4["with_2_threads_pixels_identical_to_4_threads"])
+s16 = rep["sixteen_fires_4b"]
+L.append("\n## 4b: all the fires of the hall, each stored on its own (%s)\n" % s16["label"])
+if s16["label"] == "MEASURED":
+    L.append("- %d fires, sheet %d, %d samples, %s: bake %.0f s, denoiser %.0f s, wall clock with Blender starting, encoding and checking each time %.0f s."
+             % (s16["count"], s16["size"], s16["samples"], s16["form"], s16["total_bake_seconds"], s16["total_denoise_seconds"], s16["wall_seconds_all_processes"] or 0))
+    L.append("- Total bytes, MB: " + ", ".join("%s %.1f" % (k[:-6], v / MB) for k, v in s16["total_bytes"].items()))
+    L.append("\n| Above | Share of surface points, mean / most | Length of hall lit m, mean / most (of %.1f) | Share of 64-point squares touched | Share of the fire's light kept |\n| --- | --- | --- | --- | --- |" % hall["hall_size_m"]["length"])
+    for k, v in s16["reach_summary_over_fires"].items():
+        L.append("| %s | %.1f%% / %.1f%% | %.1f / %.1f | %.1f%% | %.2f%% |" % (k, 100 * v["fraction_of_surface_points_mean"], 100 * v["fraction_of_surface_points_max"],
+                 v["length_of_hall_lit_m_mean"], v["length_of_hall_lit_m_max"], 100 * v["fraction_of_surface_tiles_mean"], 100 * v["share_of_all_light_kept_mean"]))
+if cuts:
+    L.append("\n## What cuts the bytes (MEASURED on the %d sheets, %d, %d samples)\n" % (cuts["fires"], cuts["size"], cuts["samples"]))
+    L.append("| Option | half EXR ZIP MB | Share | PNG 8-bit MB | Share |\n| --- | --- | --- | --- | --- |")
+    for k, v in cuts["total_bytes"].items():
+        sh = cuts["share_of_as_is"][k]
+        L.append("| %s | %.2f | %.0f%% | %.2f | %.0f%% |" % (k, v["exr_half_zip"] / MB, 100 * sh["exr_half_zip"], v["png_rgbm8"] / MB, 100 * sh["png_rgbm8"]))
+    e = [r["one_number_error_mean"] for r in cuts["per_fire"]]
+    L.append("\none_number: mean error against the three-colour sheet %.1f%% (mean over fires), worst 99th percentile %.1f%%." % (100 * sum(e) / len(e), 100 * max(r["one_number_error_p99"] for r in cuts["per_fire"])))
+L.append("\n## Step 5: plans that store fire light and the other groups differently (CALCULATED)\n")
+L.append("| Plan | What | Bake hours world / inside | Format | World MB | Share of totalMb | Inside the tomb MB | Camp first load MB | Gallery, one fire MB |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+for r in mixed:
+    for fmt, f in r["formats"].items():
+        L.append("| %s | %s | %.2f / %.2f | %s | %.0f | %.0f%% | %.0f | %.1f | %.2f |" % (r["plan"], r["what"], r.get("bake_hours_world", float("nan")), r.get("bake_hours_inside_the_tomb", float("nan")),
+                 fmt, f["world_mb"], 100 * f["share_of_totalMb"], f["inside_the_tomb_mb"], f["camp_first_load_mb"], f["gallery_one_fire_file_mb_mean"]))
+L.append("\n## The choice\n")
+for line in CHOICE:
+    L.append("- " + line)
+L.append("\n## Decisions the kit left open\n")
+for line in DECISIONS:
+    L.append("- " + line)
+L.append("\n## Unfinished\n")
+for line in UNFINISHED:
+    L.append("- " + line)
 md = "\n".join(L) + "\n"
 with open(os.path.join(C.OUT, "report.md"), "w") as f:
     f.write(md)

@@ -151,6 +151,14 @@ def denoise_sheet(src_path, dst_path):
     bpy.ops.render.render(write_still=True, scene=sc.name)
 
 
+# The bake's own numbers go to disk before the denoiser starts: the denoiser needs far more
+# memory than the bake, and a process the machine kills leaves nothing behind otherwise.
+with open(os.path.join(C.RUNS, tag + ".partial.json"), "w") as f:
+    json.dump({"tag": tag, "fire": a.fire, "size": n, "samples": a.samples, "threads": a.threads,
+               "bake_seconds": bake_seconds, "peak_rss_mb_after_bake": peak_rss_kb / 1024.0,
+               "pixel_sha256_float32": pix_hash, "stats": stats, "reach": reach, "raw": enc,
+               "note": "written before the denoiser step; if no <tag>.json follows, the process died in or after the denoiser"}, f, indent=1)
+
 den = None
 denoise_seconds = None
 peak_rss_after_denoise = None

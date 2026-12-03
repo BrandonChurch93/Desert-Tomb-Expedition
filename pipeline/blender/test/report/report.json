@@ -7,7 +7,7 @@
   "processors": 4,
   "cpu_model": "Intel(R) Xeon(R) Processor @ 2.90GHz",
   "memory_total_kb": "8148272",
-  "disk_free": "16G",
+  "disk_free": "15G",
   "blender": "4.5.17 LTS",
   "blender_python": "3.11.15",
   "blender_sha256_of_tarball": "b7d09d1aa7c346fed1e56390e815dbf1589d47324734fbad9e2007fe75ca0b8d (matched)",
@@ -588,6 +588,114 @@
      "dwaa45_mean_error_of_value_down_to_peak_div_65025": 0.013465045572865555,
      "sheet_mean_over_raw_mean": 1.0162602663040161
     }
+   },
+   {
+    "tag": "t2048_s64",
+    "size": 2048,
+    "samples": 64,
+    "threads": 4,
+    "bake_seconds": 120.1484797940002,
+    "denoise_seconds": 2.6754440139993676,
+    "seconds_with_denoiser": 122.82392380799956,
+    "peak_memory_mb_bake": 1146.546875,
+    "peak_memory_mb_with_denoiser": 2983.18359375,
+    "microseconds_per_surface_point_sample": 0.9585391416492912,
+    "pixel_sha256": "4b009e36494083da75680e6f68758466440f352fdd676954e0291d97b20ce58f",
+    "sheet_peak": 340.9447326660156,
+    "sheet_median_lit": 0.0033339387737214565,
+    "raw": {
+     "bytes": {
+      "exr_float32_zip": 29434747,
+      "exr_half_zip": 11593475,
+      "exr_half_piz": 12346113,
+      "exr_half_dwaa45": 4329998,
+      "png_rgbm8": 6668646,
+      "png_sqrt16": 7312284
+     },
+     "png_rgbm8_worst_error_of_value_down_to_peak_div_1e7": 0.004052004469038802,
+     "png_rgbm8_worst_abs_error_over_peak": 0.001630396627830842,
+     "png_rgbm8_read_back_equal": true,
+     "png_sqrt16_worst_error_of_value_down_to_peak_div_65025": 0.003884450246664504,
+     "png_sqrt16_worst_error_of_value_down_to_peak_div_1e7": 0.04696670428930674,
+     "half_float_worst_error_of_value": 0.0008706699177636778,
+     "dwaa45_worst_error_of_value_down_to_peak_div_1000": 0.047275760039027934,
+     "dwaa45_worst_error_of_value_down_to_peak_div_65025": 0.43281596127095906,
+     "dwaa45_mean_error_of_value_down_to_peak_div_65025": 0.03218713667746734
+    },
+    "denoised": {
+     "bytes": {
+      "exr_float32_zip": 37524765,
+      "exr_half_zip": 10754005,
+      "exr_half_piz": 11127592,
+      "exr_half_dwaa45": 1986854,
+      "png_rgbm8": 6961252,
+      "png_sqrt16": 5207380
+     },
+     "png_rgbm8_worst_error_of_value_down_to_peak_div_1e7": 0.004051296892843343,
+     "png_rgbm8_worst_abs_error_over_peak": 0.0016270995924517616,
+     "png_rgbm8_read_back_equal": true,
+     "png_sqrt16_worst_error_of_value_down_to_peak_div_65025": 0.0038848579186312976,
+     "png_sqrt16_worst_error_of_value_down_to_peak_div_1e7": 0.04701928028168498,
+     "half_float_worst_error_of_value": 0.0009635660679340106,
+     "dwaa45_worst_error_of_value_down_to_peak_div_1000": 0.044004103856646486,
+     "dwaa45_worst_error_of_value_down_to_peak_div_65025": 0.42360166955154144,
+     "dwaa45_mean_error_of_value_down_to_peak_div_65025": 0.013180830273083104,
+     "sheet_mean_over_raw_mean": 1.0402284860610962
+    }
+   },
+   {
+    "tag": "t4096_s16",
+    "size": 4096,
+    "samples": 16,
+    "threads": 4,
+    "bake_seconds": 128.7475584370004,
+    "denoise_seconds": 10.432723592999537,
+    "seconds_with_denoiser": 139.18028202999994,
+    "peak_memory_mb_bake": 3747.87890625,
+    "peak_memory_mb_with_denoiser": 4378.140625,
+    "microseconds_per_surface_point_sample": 1.0271420713132728,
+    "pixel_sha256": "023422da305d34181ea0c8b9051bb4f07030f07396d68ed914eb4cca675a9daf",
+    "sheet_peak": 399.0920715332031,
+    "sheet_median_lit": 0.003382530529052019,
+    "raw": {
+     "bytes": {
+      "exr_float32_zip": 113052558,
+      "exr_half_zip": 43646702,
+      "exr_half_piz": 45532922,
+      "exr_half_dwaa45": 15426427,
+      "png_rgbm8": 25948895,
+      "png_sqrt16": 28901253
+     },
+     "png_rgbm8_worst_error_of_value_down_to_peak_div_1e7": 0.004053618138924249,
+     "png_rgbm8_worst_abs_error_over_peak": 0.0016845486583557288,
+     "png_rgbm8_read_back_equal": true,
+     "png_sqrt16_worst_error_of_value_down_to_peak_div_65025": 0.003885985282912771,
+     "png_sqrt16_worst_error_of_value_down_to_peak_div_1e7": 0.04702374397425698,
+     "half_float_worst_error_of_value": 0.0007453444617209272,
+     "dwaa45_worst_error_of_value_down_to_peak_div_1000": 0.05943484145070837,
+     "dwaa45_worst_error_of_value_down_to_peak_div_65025": 0.43261087154708344,
+     "dwaa45_mean_error_of_value_down_to_peak_div_65025": 0.02966073043005909
+    },
+    "denoised": {
+     "bytes": {
+      "exr_float32_zip": 135020236,
+      "exr_half_zip": 36149288,
+      "exr_half_piz": 36112270,
+      "exr_half_dwaa45": 5518515,
+      "png_rgbm8": 21722066,
+      "png_sqrt16": 15748941
+     },
+     "png_rgbm8_worst_error_of_value_down_to_peak_div_1e7": 0.004062177731199612,
+     "png_rgbm8_worst_abs_error_over_peak": 0.0016541263447152326,
+     "png_rgbm8_read_back_equal": true,
+     "png_sqrt16_worst_error_of_value_down_to_peak_div_65025": 0.0038868432297893903,
+     "png_sqrt16_worst_error_of_value_down_to_peak_div_1e7": 0.047051706224035594,
+     "half_float_worst_error_of_value": 0.0007647544677429339,
+     "dwaa45_worst_error_of_value_down_to_peak_div_1000": 0.04521905431041545,
+     "dwaa45_worst_error_of_value_down_to_peak_div_65025": 0.38568277472220286,
+     "dwaa45_mean_error_of_value_down_to_peak_div_65025": 0.010012068094310588,
+     "sheet_mean_over_raw_mean": 0.9883707165718079
+    }
    }
   ]
  },
@@ -1002,75 +1110,437 @@
     "gallery_sheet_size": 2048,
     "points_per_metre": 32.38291283107314,
     "millimetres_per_point": 30.88048333442217,
-    "seconds_per_gallery_sheet": 124.06585615299991,
-    "seconds_how": "CALCULATED from 16 samples, in proportion to samples",
-    "bake_hours_world": 2.0619333476682495,
-    "bake_hours_fires_only": 1.0601511102643963,
-    "bake_hours_inside_the_tomb": 0.9002117168957477,
-    "bake_hours_outside": 1.1617216307725016,
+    "seconds_per_gallery_sheet": 122.82392380799956,
+    "seconds_how": "MEASURED at 64 samples",
+    "bake_hours_world": 2.041292844333101,
+    "bake_hours_fires_only": 1.0495387145960693,
+    "bake_hours_inside_the_tomb": 0.891200357257989,
+    "bake_hours_outside": 1.150092487075112,
     "formats": {
      "exr_half_zip": {
       "what": "half-float EXR, ZIP (lossless)",
-      "bytes_per_gallery_sheet": 10846140,
-      "world_mb": 648.9332877760977,
-      "inside_the_tomb_mb": 283.3153408185303,
-      "outside_mb": 365.6179469575673,
-      "share_of_budgets.site.totalMb": 1.6223332194402442,
+      "bytes_per_gallery_sheet": 10754005,
+      "world_mb": 643.420776553741,
+      "inside_the_tomb_mb": 280.90865429905745,
+      "outside_mb": 362.51212225468356,
+      "share_of_budgets.site.totalMb": 1.6085519413843525,
       "fits_totalMb": false,
-      "gallery_sheet_mb": 10.84614,
+      "gallery_sheet_mb": 10.754005,
       "gallery_sheet_fits_largestFileMb": false,
       "pieces_a_gallery_sheet_must_be_cut_into": 2,
-      "gallery_alone_mb_16_fires": 173.53824,
-      "first_load_camp_mb": 322.8964996693882,
-      "first_load_share_of_firstLoadMb": 12.915859986775528
+      "gallery_alone_mb_16_fires": 172.06408,
+      "first_load_camp_mb": 320.1535820049436,
+      "first_load_share_of_firstLoadMb": 12.806143280197743
      },
      "exr_half_dwaa45": {
       "what": "half-float EXR, DWAA 45",
-      "bytes_per_gallery_sheet": 2004022,
-      "world_mb": 119.90224957778811,
-      "inside_the_tomb_mb": 52.347671700515825,
-      "outside_mb": 67.55457787727228,
-      "share_of_budgets.site.totalMb": 0.2997556239444703,
+      "bytes_per_gallery_sheet": 1986854,
+      "world_mb": 118.8750743168621,
+      "inside_the_tomb_mb": 51.8992211207545,
+      "outside_mb": 66.9758531961076,
+      "share_of_budgets.site.totalMb": 0.29718768579215527,
       "fits_totalMb": true,
-      "gallery_sheet_mb": 2.004022,
+      "gallery_sheet_mb": 1.986854,
       "gallery_sheet_fits_largestFileMb": true,
       "pieces_a_gallery_sheet_must_be_cut_into": 1,
-      "gallery_alone_mb_16_fires": 32.064352,
-      "first_load_camp_mb": 59.66101203381541,
-      "first_load_share_of_firstLoadMb": 2.3864404813526163
+      "gallery_alone_mb_16_fires": 31.789664,
+      "first_load_camp_mb": 59.14990973324359,
+      "first_load_share_of_firstLoadMb": 2.3659963893297435
      },
      "png_rgbm8": {
       "what": "8-bit RGBA PNG, RGBM power 4",
-      "bytes_per_gallery_sheet": 7150284,
-      "world_mb": 427.807247984336,
-      "inside_the_tomb_mb": 186.77475566508306,
-      "outside_mb": 241.03249231925298,
-      "share_of_budgets.site.totalMb": 1.0695181199608401,
+      "bytes_per_gallery_sheet": 6961252,
+      "world_mb": 416.4973112460226,
+      "inside_the_tomb_mb": 181.8369929674221,
+      "outside_mb": 234.66031827860044,
+      "share_of_budgets.site.totalMb": 1.0412432781150565,
       "fits_totalMb": false,
-      "gallery_sheet_mb": 7.150284,
+      "gallery_sheet_mb": 6.961252,
       "gallery_sheet_fits_largestFileMb": true,
       "pieces_a_gallery_sheet_must_be_cut_into": 1,
-      "gallery_alone_mb_16_fires": 114.404544,
-      "first_load_camp_mb": 212.8685113083578,
-      "first_load_share_of_firstLoadMb": 8.514740452334312
+      "gallery_alone_mb_16_fires": 111.380032,
+      "first_load_camp_mb": 207.24090820481092,
+      "first_load_share_of_firstLoadMb": 8.289636328192437
      },
      "png_sqrt16": {
       "what": "16-bit RGB PNG, square root",
-      "bytes_per_gallery_sheet": 5325482,
-      "world_mb": 318.62787528580935,
-      "inside_the_tomb_mb": 139.1085444086973,
-      "outside_mb": 179.519330877112,
-      "share_of_budgets.site.totalMb": 0.7965696882145233,
+      "bytes_per_gallery_sheet": 5207380,
+      "world_mb": 311.5617375489801,
+      "inside_the_tomb_mb": 136.02356593881308,
+      "outside_mb": 175.53817161016704,
+      "share_of_budgets.site.totalMb": 0.7789043438724502,
       "fits_totalMb": true,
-      "gallery_sheet_mb": 5.325482,
+      "gallery_sheet_mb": 5.20738,
       "gallery_sheet_fits_largestFileMb": true,
       "pieces_a_gallery_sheet_must_be_cut_into": 1,
-      "gallery_alone_mb_16_fires": 85.207712,
-      "first_load_camp_mb": 158.5429928852415,
-      "first_load_share_of_firstLoadMb": 6.34171971540966
+      "gallery_alone_mb_16_fires": 83.31808,
+      "first_load_camp_mb": 155.02702108292706,
+      "first_load_share_of_firstLoadMb": 6.201080843317083
+     }
+    }
+   },
+   {
+    "gallery_sheet_size": 4096,
+    "points_per_metre": 64.76582566214628,
+    "millimetres_per_point": 15.440241667211085,
+    "seconds_per_gallery_sheet": 525.4229573410012,
+    "seconds_how": "CALCULATED from 16 samples, in proportion to samples",
+    "bake_hours_world": 8.732355145607771,
+    "bake_hours_fires_only": 4.489774615318253,
+    "bake_hours_inside_the_tomb": 3.8124260549258855,
+    "bake_hours_outside": 4.919929090681886,
+    "formats": {
+     "exr_half_zip": {
+      "what": "half-float EXR, ZIP (lossless)",
+      "bytes_per_gallery_sheet": 36149288,
+      "world_mb": 2162.8410026613183,
+      "inside_the_tomb_mb": 944.2666100628617,
+      "outside_mb": 1218.5743925984566,
+      "share_of_budgets.site.totalMb": 5.407102506653295,
+      "fits_totalMb": false,
+      "gallery_sheet_mb": 36.149288,
+      "gallery_sheet_fits_largestFileMb": false,
+      "pieces_a_gallery_sheet_must_be_cut_into": 4,
+      "gallery_alone_mb_16_fires": 578.388608,
+      "first_load_camp_mb": 1076.187340449286,
+      "first_load_share_of_firstLoadMb": 43.04749361797144
+     },
+     "exr_half_dwaa45": {
+      "what": "half-float EXR, DWAA 45",
+      "bytes_per_gallery_sheet": 5518515,
+      "world_mb": 330.17719507508764,
+      "inside_the_tomb_mb": 144.15081845128051,
+      "outside_mb": 186.02637662380712,
+      "share_of_budgets.site.totalMb": 0.8254429876877191,
+      "fits_totalMb": true,
+      "gallery_sheet_mb": 5.518515,
+      "gallery_sheet_fits_largestFileMb": true,
+      "pieces_a_gallery_sheet_must_be_cut_into": 1,
+      "gallery_alone_mb_16_fires": 88.29624,
+      "first_load_camp_mb": 164.28970830848706,
+      "first_load_share_of_firstLoadMb": 6.571588332339482
+     },
+     "png_rgbm8": {
+      "what": "8-bit RGBA PNG, RGBM power 4",
+      "bytes_per_gallery_sheet": 21722066,
+      "world_mb": 1299.6486959111155,
+      "inside_the_tomb_mb": 567.4087308547197,
+      "outside_mb": 732.2399650563958,
+      "share_of_budgets.site.totalMb": 3.249121739777789,
+      "fits_totalMb": false,
+      "gallery_sheet_mb": 21.722066,
+      "gallery_sheet_fits_largestFileMb": false,
+      "pieces_a_gallery_sheet_must_be_cut_into": 3,
+      "gallery_alone_mb_16_fires": 347.553056,
+      "first_load_camp_mb": 646.6797475403625,
+      "first_load_share_of_firstLoadMb": 25.867189901614502
+     },
+     "png_sqrt16": {
+      "what": "16-bit RGB PNG, square root",
+      "bytes_per_gallery_sheet": 15748941,
+      "world_mb": 942.2718185568121,
+      "inside_the_tomb_mb": 411.3829055263831,
+      "outside_mb": 530.888913030429,
+      "share_of_budgets.site.totalMb": 2.3556795463920306,
+      "fits_totalMb": false,
+      "gallery_sheet_mb": 15.748941,
+      "gallery_sheet_fits_largestFileMb": false,
+      "pieces_a_gallery_sheet_must_be_cut_into": 2,
+      "gallery_alone_mb_16_fires": 251.983056,
+      "first_load_camp_mb": 468.85600982466707,
+      "first_load_share_of_firstLoadMb": 18.754240392986684
      }
     }
    }
-  ]
+  ],
+  "mixed_plans": {
+   "label": "CALCULATED",
+   "note": "A9. The share of a fire's sheet that survives the cut is taken from the sixteen fires of the gallery (a hall 34 m long) and used for every area. In a small room a fire reaches all of it and the cut saves less; the gallery holds half the stored fires.",
+   "plans": [
+    {
+     "plan": "P1",
+     "what": "every group at 16 points/m, whole sheets",
+     "formats": {
+      "exr_half_zip": {
+       "world_mb": 195.5833118273226,
+       "inside_the_tomb_mb": 85.38898172209895,
+       "share_of_totalMb": 0.4889582795683065,
+       "fits_totalMb": true,
+       "camp_first_load_mb": 97.31842698224898,
+       "camp_first_load_fits_firstLoadMb": false,
+       "gallery_one_fire_file_mb_mean": 3.26894,
+       "gallery_16_fires_mb": 52.30304,
+       "largest_whole_sheet_of_the_gallery_mb": 3.26894,
+       "fire_bytes_factor_from_cut_options": 1.0
+      },
+      "png_rgbm8": {
+       "world_mb": 135.32441737730298,
+       "inside_the_tomb_mb": 59.08077787427043,
+       "share_of_totalMb": 0.33831104344325746,
+       "fits_totalMb": true,
+       "camp_first_load_mb": 67.33478080724822,
+       "camp_first_load_fits_firstLoadMb": false,
+       "gallery_one_fire_file_mb_mean": 2.261785,
+       "gallery_16_fires_mb": 36.18856,
+       "largest_whole_sheet_of_the_gallery_mb": 2.261785,
+       "fire_bytes_factor_from_cut_options": 1.0
+      }
+     },
+     "bake_hours_world": 0.5037295224953695,
+     "bake_hours_inside_the_tomb": 0.2199213756397284
+    },
+    {
+     "plan": "P2",
+     "what": "every group at 32 points/m, whole sheets",
+     "formats": {
+      "exr_half_zip": {
+       "world_mb": 643.420776553741,
+       "inside_the_tomb_mb": 280.90865429905745,
+       "share_of_totalMb": 1.6085519413843525,
+       "fits_totalMb": false,
+       "camp_first_load_mb": 320.1535820049436,
+       "camp_first_load_fits_firstLoadMb": false,
+       "gallery_one_fire_file_mb_mean": 10.754005,
+       "gallery_16_fires_mb": 172.06408,
+       "largest_whole_sheet_of_the_gallery_mb": 10.754005,
+       "fire_bytes_factor_from_cut_options": 1.0
+      },
+      "png_rgbm8": {
+       "world_mb": 416.4973112460226,
+       "inside_the_tomb_mb": 181.8369929674221,
+       "share_of_totalMb": 1.0412432781150565,
+       "fits_totalMb": false,
+       "camp_first_load_mb": 207.24090820481092,
+       "camp_first_load_fits_firstLoadMb": false,
+       "gallery_one_fire_file_mb_mean": 6.961252,
+       "gallery_16_fires_mb": 111.380032,
+       "largest_whole_sheet_of_the_gallery_mb": 6.961252,
+       "fire_bytes_factor_from_cut_options": 1.0
+      }
+     },
+     "bake_hours_world": 2.041292844333101,
+     "bake_hours_inside_the_tomb": 0.891200357257989
+    },
+    {
+     "plan": "P3",
+     "what": "fires at 16 points/m, sun, sky, openings and night at 32 points/m, whole sheets",
+     "formats": {
+      "exr_half_zip": {
+       "world_mb": 413.163389240709,
+       "inside_the_tomb_mb": 106.36005574169901,
+       "share_of_totalMb": 1.0329084731017726,
+       "fits_totalMb": false,
+       "camp_first_load_mb": 264.44479324926994,
+       "camp_first_load_fits_firstLoadMb": false,
+       "gallery_one_fire_file_mb_mean": 3.26894,
+       "gallery_16_fires_mb": 52.30304,
+       "largest_whole_sheet_of_the_gallery_mb": 3.26894,
+       "fire_bytes_factor_from_cut_options": 1.0
+      },
+      "png_rgbm8": {
+       "world_mb": 271.931166104489,
+       "inside_the_tomb_mb": 72.24737967527923,
+       "share_of_totalMb": 0.6798279152612225,
+       "fits_totalMb": true,
+       "camp_first_load_mb": 172.26437635542027,
+       "camp_first_load_fits_firstLoadMb": false,
+       "gallery_one_fire_file_mb_mean": 2.261785,
+       "gallery_16_fires_mb": 36.18856,
+       "largest_whole_sheet_of_the_gallery_mb": 2.261785,
+       "fire_bytes_factor_from_cut_options": 1.0
+      }
+     },
+     "bake_hours_world": 1.2507486375616084,
+     "bake_hours_inside_the_tomb": 0.29192150240844156
+    },
+    {
+     "plan": "P4",
+     "what": "fires at 16 points/m cut to where each fire reaches (white/1000), the other groups at 32 points/m",
+     "formats": {},
+     "bake_hours_world": 1.2507486375616084,
+     "bake_hours_inside_the_tomb": 0.29192150240844156
+    },
+    {
+     "plan": "P5",
+     "what": "fires at 16 points/m cut to where each fire reaches (white/1000), the other groups at 16 points/m",
+     "formats": {},
+     "bake_hours_world": 0.5037295224953695,
+     "bake_hours_inside_the_tomb": 0.2199213756397284
+    },
+    {
+     "plan": "P6",
+     "what": "fires at 8 points/m cut to where each fire reaches (white/100), the other groups at 16 points/m",
+     "formats": {},
+     "bake_hours_world": 0.309483641626937,
+     "bake_hours_inside_the_tomb": 0.07267161016301601
+    }
+   ]
+  }
+ },
+ "quality": {
+  "label": "MEASURED",
+  "by_size": {
+   "1024": {
+    "size": 1024,
+    "reference": "256 samples, denoised",
+    "white_p99_9": 0.3303378906250174,
+    "note": "error = |sheet - reference| / reference, brightest channel, over points inside islands that the reference lights above white/1000. The reference is itself denoised, so 'raw' rows show the grain a raw bake keeps.",
+    "rows": [
+     {
+      "samples": 16,
+      "form": "raw",
+      "seconds": 7.860823865999919,
+      "mean_error": 0.6073334691545338,
+      "median_error": 0.27898657351724376,
+      "p95_error": 0.939511139528695,
+      "p99_error": 2.929491010382375,
+      "points_compared": 332670,
+      "light_over_raw_on_surface": 1.0,
+      "light_over_raw_on_island_edges": 1.0,
+      "light_over_raw_inside_islands": 1.0
+     },
+     {
+      "samples": 16,
+      "form": "denoised",
+      "seconds": 8.594520898000155,
+      "mean_error": 0.10749360501442948,
+      "median_error": 0.08884073672806067,
+      "p95_error": 0.2624691083003856,
+      "p99_error": 0.46353399738073736,
+      "points_compared": 332670,
+      "light_over_raw_on_surface": 1.0101124966514843,
+      "light_over_raw_on_island_edges": 1.4035193787497813,
+      "light_over_raw_inside_islands": 0.895268675643796
+     },
+     {
+      "samples": 64,
+      "form": "raw",
+      "seconds": 29.596029877000092,
+      "mean_error": 0.44580478103237053,
+      "median_error": 0.20766097533757394,
+      "p95_error": 0.6442529691027732,
+      "p99_error": 2.9133670246367633,
+      "points_compared": 332670,
+      "light_over_raw_on_surface": 1.0,
+      "light_over_raw_on_island_edges": 1.0,
+      "light_over_raw_inside_islands": 1.0
+     },
+     {
+      "samples": 64,
+      "form": "denoised",
+      "seconds": 30.30924086300047,
+      "mean_error": 0.07750718258894071,
+      "median_error": 0.05848107272043826,
+      "p95_error": 0.20689655172413793,
+      "p99_error": 0.37686599530175424,
+      "points_compared": 332670,
+      "light_over_raw_on_surface": 1.055200606588619,
+      "light_over_raw_on_island_edges": 1.424129208494911,
+      "light_over_raw_inside_islands": 0.9461135910305803
+     },
+     {
+      "samples": 256,
+      "form": "raw",
+      "seconds": 117.13783397500038,
+      "mean_error": 0.3133939826314195,
+      "median_error": 0.1486857169369593,
+      "p95_error": 0.5015662943176299,
+      "p99_error": 3.027972497964911,
+      "points_compared": 332670,
+      "light_over_raw_on_surface": 1.0,
+      "light_over_raw_on_island_edges": 1.0,
+      "light_over_raw_inside_islands": 1.0
+     }
+    ],
+    "points_on_surface": 490937,
+    "points_on_island_edges": 78326,
+    "note_edges": "light_over_raw: all light of the sheet on those points, over the same sum in the raw bake of the same run. The raw bake has grain but no bias, so a ratio away from 1 is light the denoiser moved: it runs over the whole sheet and mixes the dark gaps between islands into the island edges."
+   },
+   "2048": {
+    "size": 2048,
+    "reference": "64 samples, denoised",
+    "white_p99_9": 0.3270554199219191,
+    "note": "error = |sheet - reference| / reference, brightest channel, over points inside islands that the reference lights above white/1000. The reference is itself denoised, so 'raw' rows show the grain a raw bake keeps.",
+    "rows": [
+     {
+      "samples": 16,
+      "form": "raw",
+      "seconds": 30.28691801900004,
+      "mean_error": 0.563715018353472,
+      "median_error": 0.27412082957619477,
+      "p95_error": 0.9581541036369491,
+      "p99_error": 3.0419591978269676,
+      "points_compared": 1428200,
+      "light_over_raw_on_surface": 1.0,
+      "light_over_raw_on_island_edges": 1.0,
+      "light_over_raw_inside_islands": 1.0
+     },
+     {
+      "samples": 16,
+      "form": "denoised",
+      "seconds": 33.20510209599979,
+      "mean_error": 0.07727306762660888,
+      "median_error": 0.058004640371229696,
+      "p95_error": 0.2059202482557746,
+      "p99_error": 0.37657579268820945,
+      "points_compared": 1428200,
+      "light_over_raw_on_surface": 0.9473577471486151,
+      "light_over_raw_on_island_edges": 1.061947313127761,
+      "light_over_raw_inside_islands": 0.9318614288243513
+     },
+     {
+      "samples": 64,
+      "form": "raw",
+      "seconds": 120.1484797940002,
+      "mean_error": 0.399809445431433,
+      "median_error": 0.19343592781600638,
+      "p95_error": 0.614493903575864,
+      "p99_error": 2.7300950208762957,
+      "points_compared": 1428200,
+      "light_over_raw_on_surface": 1.0,
+      "light_over_raw_on_island_edges": 1.0,
+      "light_over_raw_inside_islands": 1.0
+     }
+    ],
+    "points_on_surface": 1961382,
+    "points_on_island_edges": 175347,
+    "note_edges": "light_over_raw: all light of the sheet on those points, over the same sum in the raw bake of the same run. The raw bake has grain but no bias, so a ratio away from 1 is light the denoiser moved: it runs over the whole sheet and mixes the dark gaps between islands into the island edges."
+   }
+  }
+ },
+ "cut_options": {
+  "label": "UNKNOWN",
+  "note": "not run"
+ },
+ "decisions_the_kit_left_open": [
+  "Where the work lies: the brief says pipeline/blender/test/; kit/05-ARCHITECTURE.md puts light bakes in pipeline/blender/look/. This is a timing test that ships nothing, so it stays in test/.",
+  "A fire is a Blender point light: radius 0.04 m, 60 W, colour (1.0, 0.45, 0.14). All three are named placeholders in common.py; the kit gives no numbers.",
+  "The bake is Cycles DIFFUSE with direct and indirect light and no colour, 4 diffuse bounces, no clamping, no adaptive sampling, a black world, a margin of size/512 points, on the processor.",
+  "Every material of the bake is plain diffuse with a placeholder colour by kind (gold figures as a diffuse colour): no gloss, no caustics.",
+  "The sixteen king figures ARE in the lightmap although the layout marks them 'moves': they stand still while the walker comes in. Area and bytes are also given without them. The scorpion is left out.",
+  "The gallery area lists no wall at the key-room end, so the test adds one around that door.",
+  "Faces outside the area's bounds, or on a bounds plane and facing out, are dropped. Faces hidden where two solids touch are left in and take sheet room.",
+  "One lightmap sheet for the whole hall, Blender's smart UV project (45 degrees, island margin 0.003), one joined mesh with two UV sets. It fills 46.7% of the sheet.",
+  "A sheet is stored top row first.",
+  "The denoiser is OpenImageDenoise run on the baked sheet as a separate step (HDR, no guide passes), because Cycles' bake ignores the denoise switch in 4.5.17.",
+  "The browser-readable form is an 8-bit RGBA PNG, 'RGBM power 4': linear = rgb/255 x (alpha/255)^4 x range, range = the sheet's peak, kept in the JSON beside it, alpha not premultiplied.",
+  "'A small fraction of the peak' for reach: the true peak sits on a few points at the torch head, about 85,000 times the median lit point, so reach is given both against the peak and against 'white' = the 99.9th percentile of the fire's lit points.",
+  "The beauty render lights the first six fires on the performer's planned path, seen from the key-room door at the walker's eye height, vertical field of view 70 degrees (formats.captureFovDegrees), AgX view, each surface showing (sum of stored sheets) x (its plain colour); a small flame shape stands at each lit fire.",
+  "The world estimate's assumptions A1 to A9 are in report.json under world_estimate_step5."
+ ],
+ "unfinished": [
+  "not written yet"
+ ],
+ "choice": [
+  "not written yet"
+ ],
+ "pictures_sent_as_attachments": {
+  "note": "length and sha256 of the file where it lies in out/work/bake/, before any attaching; the attached copy gains content credentials and differs",
+  "files": {
+   "Desert Tomb Expedition - Bake Test One Fire Lightmap - 1024.png": {
+    "bytes": 743449,
+    "sha256": "4cd6304e5c77e94393ec8f6a2aecf0bef2681afe6779675b79477476c303044f"
+   }
+  }
  }
 }
