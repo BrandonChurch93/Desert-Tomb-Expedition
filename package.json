@@ -33,6 +33,7 @@
     "emulator-draw": "node tools/emulator-draw.mjs",
     "emulator-rooms": "node tools/emulator-rooms.mjs",
     "emulator-sand": "node tools/emulator-sand.mjs",
+    "emulator-seal": "node tools/emulator-seal.mjs",
     "network-hosts": "node tools/network-hosts.mjs",
     "emulator-join": "node tools/emulator-join.mjs"
   },
