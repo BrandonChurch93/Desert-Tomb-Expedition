@@ -8,3 +8,4 @@ time_mt,cue_id,file_num,model,seconds,loop,planned_credits,charged_credits,runni
 "12/02/2026, 21:40:02",A07,1,eleven_v4,,false,27,0,288,FAILED HTTP 400 (bracket_test)
 "12/02/2026, 21:40:07",A04,1,eleven_text_to_sound_v3,14,true,154,154,442,sound_test_list
 "12/02/2026, 21:40:17",A08,1,eleven_text_to_sound_v3,9,true,99,99,541,sound_test_list
+"12/02/2026, 21:40:28",A19,1,eleven_text_to_sound_v3,10,true,110,110,651,sound_test_list
