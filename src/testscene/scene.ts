@@ -19,7 +19,7 @@ const TIER_DRAW: Record<TierName, { assets: 'small' | 'full'; shadowFires: numbe
 };
 const MAX_SPECKS = 24000;
 const SPARKS_PER_FIRE = 12;
-const FIRE_CANDELA = 46;
+const FIRE_CANDELA = 7;
 const FIRE_REACH_M = 13;
 const CATCH_SECONDS = 0.6;
 
@@ -103,7 +103,7 @@ export class HeavyTestScene {
     const hall = this.hall, plan = this.plan, seed = this.seed;
     const div = assets === 'small' ? 2 : 1;
     const midY = (hall.min[1] + hall.max[1]) / 2;
-    const relief = this.own(reliefNormalTile(seed, 1024 / div, 28));
+    const relief = this.own(reliefNormalTile(seed, 1024 / div, 7));
     const reliefFor = (rx: number, ry: number) => { const t = relief.clone(); t.repeat.set(rx, ry); t.needsUpdate = true; return t; };
     let textureBytes = (1024 / div) ** 2 * 4;
 

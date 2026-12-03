@@ -1,0 +1,39 @@
+// The frame interface (kit/05-ARCHITECTURE.md, The frame interface): how tools drive the page.
+// window.__DTE__ . Everything here answers honestly: what is not built says so and returns empty data.
+import type { Engine } from '../core/engine';
+import type { Input } from '../walk/state';
+
+function base64(bytes: Uint8Array, from: number, to: number): string {
+  let s = '';
+  const step = 0x8000;
+  for (let i = from; i < to; i += step) s += String.fromCharCode.apply(null, bytes.subarray(i, Math.min(to, i + step)) as unknown as number[]);
+  return btoa(s);
+}
+
+export function frameInterface(engine: Engine) {
+  return {
+    info: () => engine.info(),
+    setFormat: (width: number, height: number, fps?: number) => engine.setFormat(width, height, fps),
+    setTier: (name: string) => engine.setTier(name),
+    setDiagnostic: (name: string | null) => engine.place.setDiagnostic(name),
+    /** Loads a take: its text, its object, or the name of a take the build can make itself (heavy-test.walk). */
+    loadTake: (take: any) => engine.loadTake(take),
+    /** The loaded take as its file's text (one fixed text for one take). */
+    takeText: () => engine.takeText(),
+    frame: (index: number) => engine.frame(index),
+    still: (view: string) => engine.still(view),
+    step: (ticks: number) => engine.step(ticks),
+    state: () => engine.sim.snapshot(),
+    inputs: (list: Input[]) => { engine.sim.addInputs(list); return engine.sim.state.tick; },
+    /** Draws the stepped state as it stands (the rough picture of a test). */
+    draw: () => engine.drawLive(true),
+    events: () => ({ built: false, events: [], note: 'no sound events yet: Phase 0 has no sound and a take holds none' }),
+    film: () => ({ built: false, frames: 0, fps: engine.config.film.fps, shots: [], note: 'the film runner is not built yet (Phase 6); there are no shots' }),
+    filmState: (frame: number) => ({ built: false, frame, state: null, note: 'the film runner is not built yet (Phase 6); no state for any frame of the film' }),
+    /** The last drawn frame: raw RGBA, 8 bits, row by row from the top, as base64 in pieces of `chunk` bytes. */
+    pixels: (from = 0, chunk = 0) => {
+      const p = engine.lastPixels; const to = chunk > 0 ? Math.min(p.length, from + chunk) : p.length;
+      return { width: engine.format.width, height: engine.format.height, length: p.length, from, to, base64: base64(p, from, to) };
+    },
+  };
+}
