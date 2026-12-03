@@ -17,8 +17,20 @@ goes to `.tools/` (git-ignored). No picture, no .blend file and no Blender is co
 | `run_table.sh` | Step 3: sizes x sample counts x denoiser, one bake at a time |
 | `run_sixteen.sh` | Step 4b: all sixteen fires, each stored on its own |
 | `position_bake.py` | Bakes where each lightmap point is in the world, to measure a fire's reach in metres |
+| `analyse_fires.py` | Step 4b: how far each fire's stored light reaches, by points, by metres of hall and by squares of the sheet |
+| `compare_quality.py` | How close a cheap bake is to a dear one, by number |
+| `cut_options.py` | What cuts the bytes of a fire's sheet: cut to its reach, capped, one number a point, half the density |
+| `look_png.py` | One baked sheet as an ordinary PNG for a look (no marks on it) |
+| `area_surface.py` | Surface of each area's fixed solids from `world/layout.json`, whole and cut to the area's bounds (no Blender needed) |
+| `notes.py` | The words of the report that no code can work out: the choice, the decisions the kit left open, what is unfinished |
 | `beauty.py` | Step 4c: one unmarked render made by adding stored sheets together with the surface colours |
 | `report.py` | Collects every measurement into `out/work/bake/report.json` and prints the tables and the world estimate |
 | `run_all.sh` | Everything, from a clean clone |
 
+| `report/` | The last report, as JSON and as tables (small text; the baked sheets and renders are not committed) |
+
 Run from the repo root: `pipeline/blender/test/run_all.sh`
+
+A baked sheet is linear light, colour of the surface left out, top row first. Labels in the
+report: MEASURED (by this code on this machine), STATED (read from the kit or config),
+CALCULATED (arithmetic on the two, every assumption named), UNKNOWN.

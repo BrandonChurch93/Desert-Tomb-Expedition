@@ -789,7 +789,10 @@
     ],
     "raw_surface_fixed_solids_m2": 22581.660799999998,
     "raw_surface_moving_solids_m2": 0,
-    "surface_relative_to_gallery": 7.442659316341763,
+    "surface_inside_bounds_m2": 396.50879999999995,
+    "raw_surface_by_faces_m2": 22581.66079999999,
+    "surface_relative_to_gallery": 0.2535053515746491,
+    "raw_surface_relative_to_gallery": 7.442659316341763,
     "stored_sheets_by_group": {
      "sun": 1,
      "sky": 1,
@@ -797,7 +800,8 @@
      "fires": 1
     },
     "stored_sheets": 4,
-    "gallery_sheet_equivalents": 29.770637265367053
+    "gallery_sheet_equivalents": 1.0140214062985964,
+    "gallery_sheet_equivalents_by_raw_surface": 29.770637265367053
    },
    {
     "id": "2",
@@ -811,7 +815,10 @@
     "fire_names": [],
     "raw_surface_fixed_solids_m2": 3970.8256,
     "raw_surface_moving_solids_m2": 10.32,
-    "surface_relative_to_gallery": 1.308739087313205,
+    "surface_inside_bounds_m2": 867.0538497240175,
+    "raw_surface_by_faces_m2": 3970.825600000001,
+    "surface_relative_to_gallery": 0.5543453033285517,
+    "raw_surface_relative_to_gallery": 1.308739087313205,
     "stored_sheets_by_group": {
      "sun": 1,
      "sky": 1,
@@ -819,7 +826,8 @@
      "fires": 0
     },
     "stored_sheets": 3,
-    "gallery_sheet_equivalents": 3.926217261939615
+    "gallery_sheet_equivalents": 1.663035909985655,
+    "gallery_sheet_equivalents_by_raw_surface": 3.926217261939615
    },
    {
     "id": "3",
@@ -838,14 +846,18 @@
     ],
     "raw_surface_fixed_solids_m2": 1335.8786352248333,
     "raw_surface_moving_solids_m2": 3.072,
-    "surface_relative_to_gallery": 0.44029044887424873,
+    "surface_inside_bounds_m2": 780.0554243937763,
+    "raw_surface_by_faces_m2": 1335.8763374332577,
+    "surface_relative_to_gallery": 0.49872341952727506,
+    "raw_surface_relative_to_gallery": 0.44029044887424873,
     "stored_sheets_by_group": {
      "openings": 1,
      "night": 1,
      "fires": 4
     },
     "stored_sheets": 6,
-    "gallery_sheet_equivalents": 2.6417426932454924
+    "gallery_sheet_equivalents": 2.99234051716365,
+    "gallery_sheet_equivalents_by_raw_surface": 2.6417426932454924
    },
    {
     "id": "4",
@@ -862,14 +874,18 @@
     ],
     "raw_surface_fixed_solids_m2": 2914.453230715003,
     "raw_surface_moving_solids_m2": 46.7,
-    "surface_relative_to_gallery": 0.9605707340012551,
+    "surface_inside_bounds_m2": 1597.5360250303975,
+    "raw_surface_by_faces_m2": 2913.869303420922,
+    "surface_relative_to_gallery": 1.0213743848270163,
+    "raw_surface_relative_to_gallery": 0.9605707340012551,
     "stored_sheets_by_group": {
      "openings": 1,
      "night": 1,
      "fires": 2
     },
     "stored_sheets": 4,
-    "gallery_sheet_equivalents": 3.8422829360050206
+    "gallery_sheet_equivalents": 4.085497539308065,
+    "gallery_sheet_equivalents_by_raw_surface": 3.8422829360050206
    },
    {
     "id": "4a",
@@ -883,12 +899,16 @@
     "fire_names": [],
     "raw_surface_fixed_solids_m2": 261.63076275714724,
     "raw_surface_moving_solids_m2": 2.35,
-    "surface_relative_to_gallery": 0.08623053242727319,
+    "surface_inside_bounds_m2": 124.61420347602677,
+    "raw_surface_by_faces_m2": 261.6233652848024,
+    "surface_relative_to_gallery": 0.07967128967474374,
+    "raw_surface_relative_to_gallery": 0.08623053242727319,
     "stored_sheets_by_group": {
      "fires": 0
     },
     "stored_sheets": 0,
-    "gallery_sheet_equivalents": 0.0
+    "gallery_sheet_equivalents": 0.0,
+    "gallery_sheet_equivalents_by_raw_surface": 0.0
    },
    {
     "id": "5",
@@ -907,12 +927,16 @@
     ],
     "raw_surface_fixed_solids_m2": 2154.1109822313542,
     "raw_surface_moving_solids_m2": 42.308,
-    "surface_relative_to_gallery": 0.7099705514280994,
+    "surface_inside_bounds_m2": 972.9691223221901,
+    "raw_surface_by_faces_m2": 2154.0607844087585,
+    "surface_relative_to_gallery": 0.6220615517879164,
+    "raw_surface_relative_to_gallery": 0.7099705514280994,
     "stored_sheets_by_group": {
      "fires": 4
     },
     "stored_sheets": 4,
-    "gallery_sheet_equivalents": 2.8398822057123976
+    "gallery_sheet_equivalents": 2.488246207151666,
+    "gallery_sheet_equivalents_by_raw_surface": 2.8398822057123976
    },
    {
     "id": "6",
@@ -929,12 +953,16 @@
     ],
     "raw_surface_fixed_solids_m2": 309.311,
     "raw_surface_moving_solids_m2": 54.3504,
-    "surface_relative_to_gallery": 0.10194539791320341,
+    "surface_inside_bounds_m2": 62.610000000000056,
+    "raw_surface_by_faces_m2": 309.31099999999935,
+    "surface_relative_to_gallery": 0.04002930089341976,
+    "raw_surface_relative_to_gallery": 0.10194539791320341,
     "stored_sheets_by_group": {
      "fires": 2
     },
     "stored_sheets": 2,
-    "gallery_sheet_equivalents": 0.20389079582640682
+    "gallery_sheet_equivalents": 0.08005860178683952,
+    "gallery_sheet_equivalents_by_raw_surface": 0.20389079582640682
    },
    {
     "id": "7",
@@ -965,12 +993,16 @@
     ],
     "raw_surface_fixed_solids_m2": 3034.0849742265777,
     "raw_surface_moving_solids_m2": 247.84000000000003,
+    "surface_inside_bounds_m2": 1564.1042586954657,
+    "raw_surface_by_faces_m2": 3033.818479279422,
     "surface_relative_to_gallery": 1.0,
+    "raw_surface_relative_to_gallery": 1.0,
     "stored_sheets_by_group": {
      "fires": 16
     },
     "stored_sheets": 16,
-    "gallery_sheet_equivalents": 16.0
+    "gallery_sheet_equivalents": 16.0,
+    "gallery_sheet_equivalents_by_raw_surface": 16.0
    },
    {
     "id": "8",
@@ -988,12 +1020,16 @@
     ],
     "raw_surface_fixed_solids_m2": 600.2505,
     "raw_surface_moving_solids_m2": 10.895,
-    "surface_relative_to_gallery": 0.1978357577651597,
+    "surface_inside_bounds_m2": 196.91425000000004,
+    "raw_surface_by_faces_m2": 600.2504999999996,
+    "surface_relative_to_gallery": 0.1258958595025088,
+    "raw_surface_relative_to_gallery": 0.1978357577651597,
     "stored_sheets_by_group": {
      "fires": 3
     },
     "stored_sheets": 3,
-    "gallery_sheet_equivalents": 0.593507273295479
+    "gallery_sheet_equivalents": 0.37768757850752643,
+    "gallery_sheet_equivalents_by_raw_surface": 0.593507273295479
    },
    {
     "id": "9",
@@ -1007,23 +1043,30 @@
     "fire_names": [],
     "raw_surface_fixed_solids_m2": 38.36481685880785,
     "raw_surface_moving_solids_m2": 103.4,
-    "surface_relative_to_gallery": 0.012644608567229555,
+    "surface_inside_bounds_m2": 35.45614032088672,
+    "raw_surface_by_faces_m2": 38.34599035750783,
+    "surface_relative_to_gallery": 0.022668655317426702,
+    "raw_surface_relative_to_gallery": 0.012644608567229555,
     "stored_sheets_by_group": {
      "night": 1,
      "fires": 0
     },
     "stored_sheets": 1,
-    "gallery_sheet_equivalents": 0.012644608567229555
+    "gallery_sheet_equivalents": 0.022668655317426702,
+    "gallery_sheet_equivalents_by_raw_surface": 0.012644608567229555
    }
   ],
   "stored_sheets_total": 43,
-  "gallery_sheet_equivalents_total": 59.8308050399587,
-  "gallery_sheet_equivalents_fires_only": 30.762242854675552,
-  "gallery_sheet_equivalents_inside_the_tomb": 26.121305904084796,
-  "gallery_sheet_equivalents_outside": 33.7094991358739,
+  "gallery_sheet_equivalents_total": 28.723556415519425,
+  "gallery_sheet_equivalents_fires_only": 23.237140186783815,
+  "gallery_sheet_equivalents_total_by_raw_surface_upper_bound": 59.8308050399587,
+  "surface_inside_bounds_of_gallery_m2": 1564.1042586954657,
+  "test_hall_built_surface_without_kings_m2": 1663.1043663956225,
+  "gallery_sheet_equivalents_inside_the_tomb": 26.023830443917745,
+  "gallery_sheet_equivalents_outside": 2.69972597160168,
   "seen_over_raw_in_the_test_hall": 0.5481403390224977,
   "assumptions": [
-   "A1. The surface an area needs stored light for is in the same proportion to the raw surface of its fixed layout solids as in the test hall. Raw surface = every face of every box and cylinder of the area whose 'moves' is false, by formula. In the test hall the seen surface is about half the raw surface. The camp's solids are a 64 x 55 m sand block and six cliff blocks 30 m high, of which a walker sees one or two faces each: for the outside this assumption likely overstates the surface by up to two times, and the far sand and cliffs would be stored coarser than a hall. The outside is the least certain part of this estimate, so the totals are also given for inside the tomb alone.",
+   "A1. The surface an area needs stored light for = the faces of its fixed layout solids ('moves' false) cut to the area's bounds box, dropping a face that lies on a bounds plane and faces out (area_surface.py; the rule the test hall was built by). For the gallery this gives 1564 m2 against 1663 m2 in the built test hall without the kings. It does not remove faces hidden where solids touch. For the two outside areas it is a LOWER figure: the camp's bounds are a 17.9 x 19 m patch of sand, and the cliffs and far sand a walker sees from it lie outside every bounds box but the escape's. The UPPER figure is the raw surface of every fixed solid, whole (camp: a 64 x 55 m sand block and six cliff blocks 30 m high, all six faces each). Totals are given both ways; the truth for the outside lies between, and far cliffs would be stored coarser than a hall.",
    "A2. A sheet of stored light for an area costs seconds and bytes in proportion to that surface, at the same lightmap density as the test hall's sheet. One 'gallery sheet equivalent' = one stored group over a surface as large as the test hall's (1867.7 m2).",
    "A3. Each fire is stored on its own (kit/03-METHOD.md) and lights only its own area's sheet. Light that spills into the next area is not counted. The treasury has no fire in the layout, so it gets no sheet here: which fires spill into it is UNKNOWN.",
    "A4. sun and sky are stored for the two outside areas (camp, front); openings for the ramp (the doorway) and the hall of pillars (the roof hole); night for the two outside areas, the ramp, the hall of pillars and the escape's own solids. This reading of kit/03-METHOD.md is mine.",
@@ -1039,70 +1082,75 @@
     "millimetres_per_point": 61.76096666884434,
     "seconds_per_gallery_sheet": 30.30924086300047,
     "seconds_how": "MEASURED at 64 samples",
-    "bake_hours_world": 0.5037295224953696,
-    "bake_hours_fires_only": 0.2589945078245768,
-    "bake_hours_inside_the_tomb": 0.2199213756397284,
-    "bake_hours_outside": 0.28380814685564115,
+    "bake_hours_world": 0.2418303305111002,
+    "bake_hours_world_by_raw_surface_upper_bound": 0.5037295224953696,
+    "bake_hours_fires_only": 0.19563891080237175,
+    "bake_hours_inside_the_tomb": 0.21910070697294093,
+    "bake_hours_outside": 0.022729623538159247,
     "formats": {
      "exr_half_zip": {
       "what": "half-float EXR, ZIP (lossless)",
       "bytes_per_gallery_sheet": 3268940,
-      "world_mb": 195.58331182732258,
-      "inside_the_tomb_mb": 85.38898172209895,
-      "outside_mb": 110.19433010522363,
-      "share_of_budgets.site.totalMb": 0.48895827956830645,
+      "world_mb": 93.89558250894807,
+      "inside_the_tomb_mb": 85.07034029134047,
+      "outside_mb": 8.825242217607595,
+      "world_mb_by_raw_surface_upper_bound": 195.58331182732258,
+      "share_of_budgets.site.totalMb": 0.23473895627237018,
       "fits_totalMb": true,
       "gallery_sheet_mb": 3.26894,
       "gallery_sheet_fits_largestFileMb": true,
       "pieces_a_gallery_sheet_must_be_cut_into": 1,
       "gallery_alone_mb_16_fires": 52.30304,
-      "first_load_camp_mb": 97.31842698224898,
-      "first_load_share_of_firstLoadMb": 3.8927370792899594
+      "first_load_camp_mb": 3.314775135905734,
+      "first_load_share_of_firstLoadMb": 0.13259100543622934
      },
      "exr_half_dwaa45": {
       "what": "half-float EXR, DWAA 45",
       "bytes_per_gallery_sheet": 737980,
-      "world_mb": 44.15393750338872,
-      "inside_the_tomb_mb": 19.277001331096496,
-      "outside_mb": 24.87693617229222,
-      "share_of_budgets.site.totalMb": 0.1103848437584718,
+      "world_mb": 21.197410163525028,
+      "inside_the_tomb_mb": 19.205066391002415,
+      "outside_mb": 1.9923437725226079,
+      "world_mb_by_raw_surface_upper_bound": 44.15393750338872,
+      "share_of_budgets.site.totalMb": 0.05299352540881257,
       "fits_totalMb": true,
       "gallery_sheet_mb": 0.73798,
       "gallery_sheet_fits_largestFileMb": true,
       "pieces_a_gallery_sheet_must_be_cut_into": 1,
       "gallery_alone_mb_16_fires": 11.80768,
-      "first_load_camp_mb": 21.97013488909558,
-      "first_load_share_of_firstLoadMb": 0.8788053955638232
+      "first_load_camp_mb": 0.7483275174202381,
+      "first_load_share_of_firstLoadMb": 0.029933100696809524
      },
      "png_rgbm8": {
       "what": "8-bit RGBA PNG, RGBM power 4",
       "bytes_per_gallery_sheet": 2261785,
-      "world_mb": 135.32441737730298,
-      "inside_the_tomb_mb": 59.08077787427043,
-      "outside_mb": 76.24363950303255,
-      "share_of_budgets.site.totalMb": 0.33831104344325746,
+      "world_mb": 64.96650904727561,
+      "inside_the_tomb_mb": 58.860309340596494,
+      "outside_mb": 6.106199706679106,
+      "world_mb_by_raw_surface_upper_bound": 135.32441737730298,
+      "share_of_budgets.site.totalMb": 0.16241627261818903,
       "fits_totalMb": true,
       "gallery_sheet_mb": 2.261785,
       "gallery_sheet_fits_largestFileMb": true,
       "pieces_a_gallery_sheet_must_be_cut_into": 1,
       "gallery_alone_mb_16_fires": 36.18856,
-      "first_load_camp_mb": 67.33478080724822,
-      "first_load_share_of_firstLoadMb": 2.6933912322899287
+      "first_load_camp_mb": 2.2934984064450705,
+      "first_load_share_of_firstLoadMb": 0.09173993625780281
      },
      "png_sqrt16": {
       "what": "16-bit RGB PNG, square root",
       "bytes_per_gallery_sheet": 1620399,
-      "world_mb": 96.94977665594404,
-      "inside_the_tomb_mb": 42.326937965673096,
-      "outside_mb": 54.62283869027093,
-      "share_of_budgets.site.totalMb": 0.24237444163986008,
+      "world_mb": 46.54362209215126,
+      "inside_the_tomb_mb": 42.16898882749387,
+      "outside_mb": 4.37463326465739,
+      "world_mb_by_raw_surface_upper_bound": 96.94977665594404,
+      "share_of_budgets.site.totalMb": 0.11635905523037815,
       "fits_totalMb": true,
       "gallery_sheet_mb": 1.620399,
       "gallery_sheet_fits_largestFileMb": true,
       "pieces_a_gallery_sheet_must_be_cut_into": 1,
       "gallery_alone_mb_16_fires": 25.926384,
-      "first_load_camp_mb": 48.2403108541635,
-      "first_load_share_of_firstLoadMb": 1.9296124341665402
+      "first_load_camp_mb": 1.6431192727448394,
+      "first_load_share_of_firstLoadMb": 0.06572477090979358
      }
     }
    },
@@ -1112,70 +1160,75 @@
     "millimetres_per_point": 30.88048333442217,
     "seconds_per_gallery_sheet": 122.82392380799956,
     "seconds_how": "MEASURED at 64 samples",
-    "bake_hours_world": 2.041292844333101,
-    "bake_hours_fires_only": 1.0495387145960693,
-    "bake_hours_inside_the_tomb": 0.891200357257989,
-    "bake_hours_outside": 1.150092487075112,
+    "bake_hours_world": 0.9799833068540375,
+    "bake_hours_world_by_raw_surface_upper_bound": 2.041292844333101,
+    "bake_hours_fires_only": 0.7927990932825946,
+    "bake_hours_inside_the_tomb": 0.8878747132322369,
+    "bake_hours_outside": 0.09210859362180064,
     "formats": {
      "exr_half_zip": {
       "what": "half-float EXR, ZIP (lossless)",
       "bytes_per_gallery_sheet": 10754005,
-      "world_mb": 643.420776553741,
-      "inside_the_tomb_mb": 280.90865429905745,
-      "outside_mb": 362.51212225468356,
-      "share_of_budgets.site.totalMb": 1.6085519413843525,
-      "fits_totalMb": false,
+      "world_mb": 308.893269310278,
+      "inside_the_tomb_mb": 279.86040271304364,
+      "outside_mb": 29.032866597234325,
+      "world_mb_by_raw_surface_upper_bound": 643.420776553741,
+      "share_of_budgets.site.totalMb": 0.7722331732756951,
+      "fits_totalMb": true,
       "gallery_sheet_mb": 10.754005,
       "gallery_sheet_fits_largestFileMb": false,
       "pieces_a_gallery_sheet_must_be_cut_into": 2,
       "gallery_alone_mb_16_fires": 172.06408,
-      "first_load_camp_mb": 320.1535820049436,
-      "first_load_share_of_firstLoadMb": 12.806143280197743
+      "first_load_camp_mb": 10.904791273442136,
+      "first_load_share_of_firstLoadMb": 0.4361916509376854
      },
      "exr_half_dwaa45": {
       "what": "half-float EXR, DWAA 45",
       "bytes_per_gallery_sheet": 1986854,
-      "world_mb": 118.8750743168621,
-      "inside_the_tomb_mb": 51.8992211207545,
-      "outside_mb": 66.9758531961076,
-      "share_of_budgets.site.totalMb": 0.29718768579215527,
+      "world_mb": 57.06951295840044,
+      "inside_the_tomb_mb": 51.70555161281975,
+      "outside_mb": 5.363961345580684,
+      "world_mb_by_raw_surface_upper_bound": 118.8750743168621,
+      "share_of_budgets.site.totalMb": 0.1426737823960011,
       "fits_totalMb": true,
       "gallery_sheet_mb": 1.986854,
       "gallery_sheet_fits_largestFileMb": true,
       "pieces_a_gallery_sheet_must_be_cut_into": 1,
       "gallery_alone_mb_16_fires": 31.789664,
-      "first_load_camp_mb": 59.14990973324359,
-      "first_load_share_of_firstLoadMb": 2.3659963893297435
+      "first_load_camp_mb": 2.0147124871899913,
+      "first_load_share_of_firstLoadMb": 0.08058849948759965
      },
      "png_rgbm8": {
       "what": "8-bit RGBA PNG, RGBM power 4",
       "bytes_per_gallery_sheet": 6961252,
-      "world_mb": 416.4973112460226,
-      "inside_the_tomb_mb": 181.8369929674221,
-      "outside_mb": 234.66031827860044,
-      "share_of_budgets.site.totalMb": 1.0412432781150565,
-      "fits_totalMb": false,
+      "world_mb": 199.95191454464742,
+      "inside_the_tomb_mb": 181.15844172538328,
+      "outside_mb": 18.793472819264135,
+      "world_mb_by_raw_surface_upper_bound": 416.4973112460226,
+      "share_of_budgets.site.totalMb": 0.49987978636161856,
+      "fits_totalMb": true,
       "gallery_sheet_mb": 6.961252,
       "gallery_sheet_fits_largestFileMb": true,
       "pieces_a_gallery_sheet_must_be_cut_into": 1,
       "gallery_alone_mb_16_fires": 111.380032,
-      "first_load_camp_mb": 207.24090820481092,
-      "first_load_share_of_firstLoadMb": 8.289636328192437
+      "first_load_camp_mb": 7.058858542638917,
+      "first_load_share_of_firstLoadMb": 0.2823543417055567
      },
      "png_sqrt16": {
       "what": "16-bit RGB PNG, square root",
       "bytes_per_gallery_sheet": 5207380,
-      "world_mb": 311.5617375489801,
-      "inside_the_tomb_mb": 136.02356593881308,
-      "outside_mb": 175.53817161016704,
-      "share_of_budgets.site.totalMb": 0.7789043438724502,
+      "world_mb": 149.57447320704756,
+      "inside_the_tomb_mb": 135.51597417704838,
+      "outside_mb": 14.058499029999156,
+      "world_mb_by_raw_surface_upper_bound": 311.5617375489801,
+      "share_of_budgets.site.totalMb": 0.3739361830176189,
       "fits_totalMb": true,
       "gallery_sheet_mb": 5.20738,
       "gallery_sheet_fits_largestFileMb": true,
       "pieces_a_gallery_sheet_must_be_cut_into": 1,
       "gallery_alone_mb_16_fires": 83.31808,
-      "first_load_camp_mb": 155.02702108292706,
-      "first_load_share_of_firstLoadMb": 6.201080843317083
+      "first_load_camp_mb": 5.280394790731185,
+      "first_load_share_of_firstLoadMb": 0.2112157916292474
      }
     }
    },
@@ -1185,70 +1238,75 @@
     "millimetres_per_point": 15.440241667211085,
     "seconds_per_gallery_sheet": 525.4229573410012,
     "seconds_how": "CALCULATED from 16 samples, in proportion to samples",
-    "bake_hours_world": 8.732355145607771,
-    "bake_hours_fires_only": 4.489774615318253,
-    "bake_hours_inside_the_tomb": 3.8124260549258855,
-    "bake_hours_outside": 4.919929090681886,
+    "bake_hours_world": 4.192226654775918,
+    "bake_hours_world_by_raw_surface_upper_bound": 8.732355145607771,
+    "bake_hours_fires_only": 3.391479699190938,
+    "bake_hours_inside_the_tomb": 3.798199431440011,
+    "bake_hours_outside": 0.39402722333590623,
     "formats": {
      "exr_half_zip": {
       "what": "half-float EXR, ZIP (lossless)",
       "bytes_per_gallery_sheet": 36149288,
-      "world_mb": 2162.8410026613183,
-      "inside_the_tomb_mb": 944.2666100628617,
-      "outside_mb": 1218.5743925984566,
-      "share_of_budgets.site.totalMb": 5.407102506653295,
+      "world_mb": 1038.3361132488594,
+      "inside_the_tomb_mb": 940.7429415803504,
+      "outside_mb": 97.59317166850894,
+      "world_mb_by_raw_surface_upper_bound": 2162.8410026613183,
+      "share_of_budgets.site.totalMb": 2.5958402831221488,
       "fits_totalMb": false,
       "gallery_sheet_mb": 36.149288,
       "gallery_sheet_fits_largestFileMb": false,
       "pieces_a_gallery_sheet_must_be_cut_into": 4,
       "gallery_alone_mb_16_fires": 578.388608,
-      "first_load_camp_mb": 1076.187340449286,
-      "first_load_share_of_firstLoadMb": 43.04749361797144
+      "first_load_camp_mb": 36.65615185445297,
+      "first_load_share_of_firstLoadMb": 1.466246074178119
      },
      "exr_half_dwaa45": {
       "what": "half-float EXR, DWAA 45",
       "bytes_per_gallery_sheet": 5518515,
-      "world_mb": 330.17719507508764,
-      "inside_the_tomb_mb": 144.15081845128051,
-      "outside_mb": 186.02637662380712,
-      "share_of_budgets.site.totalMb": 0.8254429876877191,
+      "world_mb": 158.5113769323902,
+      "inside_the_tomb_mb": 143.61289866221674,
+      "outside_mb": 14.898478270173445,
+      "world_mb_by_raw_surface_upper_bound": 330.17719507508764,
+      "share_of_budgets.site.totalMb": 0.3962784423309755,
       "fits_totalMb": true,
       "gallery_sheet_mb": 5.518515,
       "gallery_sheet_fits_largestFileMb": true,
       "pieces_a_gallery_sheet_must_be_cut_into": 1,
       "gallery_alone_mb_16_fires": 88.29624,
-      "first_load_camp_mb": 164.28970830848706,
-      "first_load_share_of_firstLoadMb": 6.571588332339482
+      "first_load_camp_mb": 5.595892340979899,
+      "first_load_share_of_firstLoadMb": 0.22383569363919595
      },
      "png_rgbm8": {
       "what": "8-bit RGBA PNG, RGBM power 4",
       "bytes_per_gallery_sheet": 21722066,
-      "world_mb": 1299.6486959111155,
-      "inside_the_tomb_mb": 567.4087308547197,
-      "outside_mb": 732.2399650563958,
-      "share_of_budgets.site.totalMb": 3.249121739777789,
+      "world_mb": 623.9349882126363,
+      "inside_the_tomb_mb": 565.2913624755906,
+      "outside_mb": 58.64362573704582,
+      "world_mb_by_raw_surface_upper_bound": 1299.6486959111155,
+      "share_of_budgets.site.totalMb": 1.5598374705315907,
       "fits_totalMb": false,
       "gallery_sheet_mb": 21.722066,
       "gallery_sheet_fits_largestFileMb": false,
       "pieces_a_gallery_sheet_must_be_cut_into": 3,
       "gallery_alone_mb_16_fires": 347.553056,
-      "first_load_camp_mb": 646.6797475403625,
-      "first_load_share_of_firstLoadMb": 25.867189901614502
+      "first_load_camp_mb": 22.026639913030927,
+      "first_load_share_of_firstLoadMb": 0.8810655965212371
      },
      "png_sqrt16": {
       "what": "16-bit RGB PNG, square root",
       "bytes_per_gallery_sheet": 15748941,
-      "world_mb": 942.2718185568121,
-      "inside_the_tomb_mb": 411.3829055263831,
-      "outside_mb": 530.888913030429,
-      "share_of_budgets.site.totalMb": 2.3556795463920306,
+      "world_mb": 452.3655952981869,
+      "inside_the_tomb_mb": 409.8477702552644,
+      "outside_mb": 42.51782504292253,
+      "world_mb_by_raw_surface_upper_bound": 942.2718185568121,
+      "share_of_budgets.site.totalMb": 1.1309139882454673,
       "fits_totalMb": false,
       "gallery_sheet_mb": 15.748941,
       "gallery_sheet_fits_largestFileMb": false,
       "pieces_a_gallery_sheet_must_be_cut_into": 2,
       "gallery_alone_mb_16_fires": 251.983056,
-      "first_load_camp_mb": 468.85600982466707,
-      "first_load_share_of_firstLoadMb": 18.754240392986684
+      "first_load_camp_mb": 15.969763300533623,
+      "first_load_share_of_firstLoadMb": 0.638790532021345
      }
     }
    }
@@ -1262,117 +1320,117 @@
      "what": "every group at 16 points/m, whole sheets",
      "formats": {
       "exr_half_zip": {
-       "world_mb": 195.5833118273226,
-       "inside_the_tomb_mb": 85.38898172209895,
-       "share_of_totalMb": 0.4889582795683065,
+       "world_mb": 93.89558250894807,
+       "inside_the_tomb_mb": 85.07034029134047,
+       "share_of_totalMb": 0.23473895627237018,
        "fits_totalMb": true,
-       "camp_first_load_mb": 97.31842698224898,
-       "camp_first_load_fits_firstLoadMb": false,
+       "camp_first_load_mb": 3.314775135905734,
+       "camp_first_load_fits_firstLoadMb": true,
        "gallery_one_fire_file_mb_mean": 3.26894,
        "gallery_16_fires_mb": 52.30304,
        "largest_whole_sheet_of_the_gallery_mb": 3.26894,
        "fire_bytes_factor_from_cut_options": 1.0
       },
       "png_rgbm8": {
-       "world_mb": 135.32441737730298,
-       "inside_the_tomb_mb": 59.08077787427043,
-       "share_of_totalMb": 0.33831104344325746,
+       "world_mb": 64.96650904727561,
+       "inside_the_tomb_mb": 58.8603093405965,
+       "share_of_totalMb": 0.16241627261818903,
        "fits_totalMb": true,
-       "camp_first_load_mb": 67.33478080724822,
-       "camp_first_load_fits_firstLoadMb": false,
+       "camp_first_load_mb": 2.293498406445071,
+       "camp_first_load_fits_firstLoadMb": true,
        "gallery_one_fire_file_mb_mean": 2.261785,
        "gallery_16_fires_mb": 36.18856,
        "largest_whole_sheet_of_the_gallery_mb": 2.261785,
        "fire_bytes_factor_from_cut_options": 1.0
       }
      },
-     "bake_hours_world": 0.5037295224953695,
-     "bake_hours_inside_the_tomb": 0.2199213756397284
+     "bake_hours_world": 0.2418303305111002,
+     "bake_hours_inside_the_tomb": 0.21910070697294096
     },
     {
      "plan": "P2",
      "what": "every group at 32 points/m, whole sheets",
      "formats": {
       "exr_half_zip": {
-       "world_mb": 643.420776553741,
-       "inside_the_tomb_mb": 280.90865429905745,
-       "share_of_totalMb": 1.6085519413843525,
-       "fits_totalMb": false,
-       "camp_first_load_mb": 320.1535820049436,
-       "camp_first_load_fits_firstLoadMb": false,
+       "world_mb": 308.893269310278,
+       "inside_the_tomb_mb": 279.86040271304364,
+       "share_of_totalMb": 0.7722331732756951,
+       "fits_totalMb": true,
+       "camp_first_load_mb": 10.904791273442138,
+       "camp_first_load_fits_firstLoadMb": true,
        "gallery_one_fire_file_mb_mean": 10.754005,
        "gallery_16_fires_mb": 172.06408,
        "largest_whole_sheet_of_the_gallery_mb": 10.754005,
        "fire_bytes_factor_from_cut_options": 1.0
       },
       "png_rgbm8": {
-       "world_mb": 416.4973112460226,
-       "inside_the_tomb_mb": 181.8369929674221,
-       "share_of_totalMb": 1.0412432781150565,
-       "fits_totalMb": false,
-       "camp_first_load_mb": 207.24090820481092,
-       "camp_first_load_fits_firstLoadMb": false,
+       "world_mb": 199.95191454464742,
+       "inside_the_tomb_mb": 181.15844172538328,
+       "share_of_totalMb": 0.49987978636161856,
+       "fits_totalMb": true,
+       "camp_first_load_mb": 7.058858542638918,
+       "camp_first_load_fits_firstLoadMb": true,
        "gallery_one_fire_file_mb_mean": 6.961252,
        "gallery_16_fires_mb": 111.380032,
        "largest_whole_sheet_of_the_gallery_mb": 6.961252,
        "fire_bytes_factor_from_cut_options": 1.0
       }
      },
-     "bake_hours_world": 2.041292844333101,
-     "bake_hours_inside_the_tomb": 0.891200357257989
+     "bake_hours_world": 0.9799833068540376,
+     "bake_hours_inside_the_tomb": 0.8878747132322368
     },
     {
      "plan": "P3",
      "what": "fires at 16 points/m, sun, sky, openings and night at 32 points/m, whole sheets",
      "formats": {
       "exr_half_zip": {
-       "world_mb": 413.163389240709,
-       "inside_the_tomb_mb": 106.36005574169901,
-       "share_of_totalMb": 1.0329084731017726,
-       "fits_totalMb": false,
-       "camp_first_load_mb": 264.44479324926994,
-       "camp_first_load_fits_firstLoadMb": false,
+       "world_mb": 134.961764598089,
+       "inside_the_tomb_mb": 107.82640203523876,
+       "share_of_totalMb": 0.3374044114952225,
+       "fits_totalMb": true,
+       "camp_first_load_mb": 9.007287239058037,
+       "camp_first_load_fits_firstLoadMb": true,
        "gallery_one_fire_file_mb_mean": 3.26894,
        "gallery_16_fires_mb": 52.30304,
        "largest_whole_sheet_of_the_gallery_mb": 3.26894,
        "fire_bytes_factor_from_cut_options": 1.0
       },
       "png_rgbm8": {
-       "world_mb": 271.931166104489,
-       "inside_the_tomb_mb": 72.24737967527923,
-       "share_of_totalMb": 0.6798279152612225,
+       "world_mb": 90.74974106248305,
+       "inside_the_tomb_mb": 73.14760827726738,
+       "share_of_totalMb": 0.22687435265620765,
        "fits_totalMb": true,
-       "camp_first_load_mb": 172.26437635542027,
-       "camp_first_load_fits_firstLoadMb": false,
+       "camp_first_load_mb": 5.867518508590456,
+       "camp_first_load_fits_firstLoadMb": true,
        "gallery_one_fire_file_mb_mean": 2.261785,
        "gallery_16_fires_mb": 36.18856,
        "largest_whole_sheet_of_the_gallery_mb": 2.261785,
        "fire_bytes_factor_from_cut_options": 1.0
       }
      },
-     "bake_hours_world": 1.2507486375616084,
-     "bake_hours_inside_the_tomb": 0.29192150240844156
+     "bake_hours_world": 0.3828231243738148,
+     "bake_hours_inside_the_tomb": 0.29722924387028893
     },
     {
      "plan": "P4",
      "what": "fires at 16 points/m cut to where each fire reaches (white/1000), the other groups at 32 points/m",
      "formats": {},
-     "bake_hours_world": 1.2507486375616084,
-     "bake_hours_inside_the_tomb": 0.29192150240844156
+     "bake_hours_world": 0.3828231243738148,
+     "bake_hours_inside_the_tomb": 0.29722924387028893
     },
     {
      "plan": "P5",
      "what": "fires at 16 points/m cut to where each fire reaches (white/1000), the other groups at 16 points/m",
      "formats": {},
-     "bake_hours_world": 0.5037295224953695,
-     "bake_hours_inside_the_tomb": 0.2199213756397284
+     "bake_hours_world": 0.2418303305111002,
+     "bake_hours_inside_the_tomb": 0.21910070697294096
     },
     {
      "plan": "P6",
      "what": "fires at 8 points/m cut to where each fire reaches (white/100), the other groups at 16 points/m",
      "formats": {},
-     "bake_hours_world": 0.309483641626937,
-     "bake_hours_inside_the_tomb": 0.07267161016301601
+     "bake_hours_world": 0.09510114740932135,
+     "bake_hours_inside_the_tomb": 0.07397226444635704
     }
    ]
   }

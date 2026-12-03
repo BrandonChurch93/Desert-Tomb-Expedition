@@ -20,6 +20,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import common as C
+from area_surface import area_surface  # noqa: E402
 from notes import CHOICE, DECISIONS, UNFINISHED  # noqa: E402
 
 ap = argparse.ArgumentParser()
@@ -167,14 +168,17 @@ for ar in layout["areas"]:
     fixed = sum(solid_area(s) for s in ar["solids"] if not s.get("moves"))
     moving = sum(solid_area(s) for s in ar["solids"] if s.get("moves"))
     carried = [f["name"] for f in ar.get("fires", []) if f["name"] == "The walker's torch"]
+    cut = area_surface(ar)
     areas.append({"id": ar["id"], "unit": ar.get("unit"), "name": ar["name"], "solids": len(ar["solids"]),
                   "fires_listed": len(ar.get("fires", [])), "fires_carried_not_stored": carried,
                   "fires": len(ar.get("fires", [])) - len(carried), "openings": len(ar.get("openings", [])),
                   "fire_names": [f["name"] for f in ar.get("fires", [])],
-                  "raw_surface_fixed_solids_m2": fixed, "raw_surface_moving_solids_m2": moving})
+                  "raw_surface_fixed_solids_m2": fixed, "raw_surface_moving_solids_m2": moving,
+                  "surface_inside_bounds_m2": cut["inside_bounds_m2"], "raw_surface_by_faces_m2": cut["raw_m2"]})
 gal = [x for x in areas if x["unit"] == "gallery"][0]
 for x in areas:
-    x["surface_relative_to_gallery"] = x["raw_surface_fixed_solids_m2"] / gal["raw_surface_fixed_solids_m2"]
+    x["surface_relative_to_gallery"] = x["surface_inside_bounds_m2"] / gal["surface_inside_bounds_m2"]
+    x["raw_surface_relative_to_gallery"] = x["raw_surface_fixed_solids_m2"] / gal["raw_surface_fixed_solids_m2"]
 total_fires = sum(x["fires"] for x in areas)
 total_listed = sum(x["fires_listed"] for x in areas)
 # which stored groups each area carries: ASSUMPTIONS of this estimate, from kit/03-METHOD.md, Light and the carried light
@@ -192,7 +196,9 @@ for x in areas:
     x["stored_sheets_by_group"] = g
     x["stored_sheets"] = sum(g.values())
     x["gallery_sheet_equivalents"] = x["stored_sheets"] * x["surface_relative_to_gallery"]
+    x["gallery_sheet_equivalents_by_raw_surface"] = x["stored_sheets"] * x["raw_surface_relative_to_gallery"]
 W = sum(x["gallery_sheet_equivalents"] for x in areas)
+W_raw = sum(x["gallery_sheet_equivalents_by_raw_surface"] for x in areas)
 W_fires = sum(x["fires"] * x["surface_relative_to_gallery"] for x in areas)
 INSIDE = ("ramp", "pillars", "treasury", "bridge", "keyroom", "gallery", "burial")
 W_inside = sum(x["gallery_sheet_equivalents"] for x in areas if x["unit"] in INSIDE)
@@ -211,10 +217,13 @@ world = {
     "areas": areas,
     "stored_sheets_total": sum(x["stored_sheets"] for x in areas),
     "gallery_sheet_equivalents_total": W, "gallery_sheet_equivalents_fires_only": W_fires,
+    "gallery_sheet_equivalents_total_by_raw_surface_upper_bound": W_raw,
+    "surface_inside_bounds_of_gallery_m2": gal["surface_inside_bounds_m2"],
+    "test_hall_built_surface_without_kings_m2": hall["surface_m2_without_kings"],
     "gallery_sheet_equivalents_inside_the_tomb": W_inside, "gallery_sheet_equivalents_outside": W_outside,
     "seen_over_raw_in_the_test_hall": hall["surface_m2_without_kings"] / gal["raw_surface_fixed_solids_m2"],
     "assumptions": [
-        "A1. The surface an area needs stored light for is in the same proportion to the raw surface of its fixed layout solids as in the test hall. Raw surface = every face of every box and cylinder of the area whose 'moves' is false, by formula. In the test hall the seen surface is about half the raw surface. The camp's solids are a 64 x 55 m sand block and six cliff blocks 30 m high, of which a walker sees one or two faces each: for the outside this assumption likely overstates the surface by up to two times, and the far sand and cliffs would be stored coarser than a hall. The outside is the least certain part of this estimate, so the totals are also given for inside the tomb alone.",
+        "A1. The surface an area needs stored light for = the faces of its fixed layout solids ('moves' false) cut to the area's bounds box, dropping a face that lies on a bounds plane and faces out (area_surface.py; the rule the test hall was built by). For the gallery this gives %.0f m2 against %.0f m2 in the built test hall without the kings. It does not remove faces hidden where solids touch. For the two outside areas it is a LOWER figure: the camp's bounds are a 17.9 x 19 m patch of sand, and the cliffs and far sand a walker sees from it lie outside every bounds box but the escape's. The UPPER figure is the raw surface of every fixed solid, whole (camp: a 64 x 55 m sand block and six cliff blocks 30 m high, all six faces each). Totals are given both ways; the truth for the outside lies between, and far cliffs would be stored coarser than a hall." % (gal["surface_inside_bounds_m2"], hall["surface_m2_without_kings"]),
         "A2. A sheet of stored light for an area costs seconds and bytes in proportion to that surface, at the same lightmap density as the test hall's sheet. One 'gallery sheet equivalent' = one stored group over a surface as large as the test hall's (%.1f m2)." % hall["surface_m2"],
         "A3. Each fire is stored on its own (kit/03-METHOD.md) and lights only its own area's sheet. Light that spills into the next area is not counted. The treasury has no fire in the layout, so it gets no sheet here: which fires spill into it is UNKNOWN.",
         "A4. sun and sky are stored for the two outside areas (camp, front); openings for the ramp (the doorway) and the hall of pillars (the roof hole); night for the two outside areas, the ramp, the hall of pillars and the escape's own solids. This reading of kit/03-METHOD.md is mine.",
@@ -243,7 +252,7 @@ for size in (1024, 2048, 4096):
     ch = {"gallery_sheet_size": size, "points_per_metre": dens["points_per_metre_mean"],
           "millimetres_per_point": dens["millimetres_per_point_mean"],
           "seconds_per_gallery_sheet": secs, "seconds_how": how,
-          "bake_hours_world": W * secs / 3600.0, "bake_hours_fires_only": W_fires * secs / 3600.0,
+          "bake_hours_world": W * secs / 3600.0, "bake_hours_world_by_raw_surface_upper_bound": W_raw * secs / 3600.0, "bake_hours_fires_only": W_fires * secs / 3600.0,
           "bake_hours_inside_the_tomb": W_inside * secs / 3600.0, "bake_hours_outside": W_outside * secs / 3600.0, "formats": {}}
     for fmt, label in (("exr_half_zip", "half-float EXR, ZIP (lossless)"), ("exr_half_dwaa45", "half-float EXR, DWAA 45"),
                        ("png_rgbm8", "8-bit RGBA PNG, RGBM power 4"), ("png_sqrt16", "16-bit RGB PNG, square root")):
@@ -252,6 +261,7 @@ for size in (1024, 2048, 4096):
         ch["formats"][fmt] = {
             "what": label, "bytes_per_gallery_sheet": b, "world_mb": total_mb,
             "inside_the_tomb_mb": W_inside * b / MB, "outside_mb": W_outside * b / MB,
+            "world_mb_by_raw_surface_upper_bound": W_raw * b / MB,
             "share_of_budgets.site.totalMb": total_mb / budgets["totalMb"],
             "fits_totalMb": total_mb <= budgets["totalMb"],
             "gallery_sheet_mb": b / MB, "gallery_sheet_fits_largestFileMb": b / MB <= budgets["largestFileMb"],
@@ -394,18 +404,19 @@ for r in rows:
              100 * (d["dwaa45_worst_error_of_value_down_to_peak_div_1000"] or 0),
              100 * (d["dwaa45_worst_error_of_value_down_to_peak_div_65025"] or 0)))
 L.append("\n## Step 5: the world (CALCULATED)\n")
-L.append("| Area | Fires | Raw surface of fixed solids m2 | Relative to gallery | Stored sheets | Gallery-sheet equivalents |\n| --- | --- | --- | --- | --- | --- |")
+L.append("| Area | Stored fires | Surface inside bounds m2 | Relative to gallery | Raw surface m2 | Raw relative to gallery | Stored sheets | Gallery-sheet equivalents (inside bounds / raw) |\n| --- | --- | --- | --- | --- | --- | --- | --- |")
 for x in areas:
-    L.append("| %s (%s) | %d | %.0f | %.3f | %d | %.2f |" % (x["unit"], x["id"], x["fires"], x["raw_surface_fixed_solids_m2"],
-             x["surface_relative_to_gallery"], x["stored_sheets"], x["gallery_sheet_equivalents"]))
-L.append("| total | %d | | | %d | %.2f |" % (total_fires, world["stored_sheets_total"], W))
+    L.append("| %s (%s) | %d | %.0f | %.3f | %.0f | %.3f | %d | %.2f / %.2f |" % (x["unit"], x["id"], x["fires"], x["surface_inside_bounds_m2"],
+             x["surface_relative_to_gallery"], x["raw_surface_fixed_solids_m2"], x["raw_surface_relative_to_gallery"], x["stored_sheets"],
+             x["gallery_sheet_equivalents"], x["gallery_sheet_equivalents_by_raw_surface"]))
+L.append("| total | %d | | | | | %d | %.2f / %.2f |" % (total_fires, world["stored_sheets_total"], W, W_raw))
 L.append("\nbudgets.site (STATED): totalMb %s, largestFileMb %s, firstLoadMb %s\n" % (budgets["totalMb"], budgets["largestFileMb"], budgets["firstLoadMb"]))
 L.append("Gallery-sheet equivalents: inside the tomb %.2f, outside %.2f, world %.2f. Fires listed %d, stored %d (one listed is the walker's own torch).\n" % (W_inside, W_outside, W, total_listed, total_fires))
-L.append("| Density | Bake hours, world / inside only (%d samples) | Format | MB a gallery sheet | World MB | Inside the tomb MB | Share of totalMb, world | Pieces to stay under largestFileMb | Camp first load MB |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |" % a.estimate_samples)
+L.append("| Density | Bake hours, world / inside only (%d samples) | Format | MB a gallery sheet | World MB | World MB, raw-surface upper figure | Inside the tomb MB | Share of totalMb, world | Pieces to stay under largestFileMb | Camp first load MB |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |" % a.estimate_samples)
 for ch in choices:
     for fmt, f in ch["formats"].items():
-        L.append("| %.0f points/m (%d sheet) | %.2f / %.2f | %s | %.2f | %.0f | %.0f | %.0f%% | %d | %.1f |" % (ch["points_per_metre"], ch["gallery_sheet_size"],
-                 ch["bake_hours_world"], ch["bake_hours_inside_the_tomb"], f["what"], f["gallery_sheet_mb"], f["world_mb"], f["inside_the_tomb_mb"], 100 * f["share_of_budgets.site.totalMb"],
+        L.append("| %.0f points/m (%d sheet) | %.2f / %.2f | %s | %.2f | %.0f | %.0f | %.0f | %.0f%% | %d | %.1f |" % (ch["points_per_metre"], ch["gallery_sheet_size"],
+                 ch["bake_hours_world"], ch["bake_hours_inside_the_tomb"], f["what"], f["gallery_sheet_mb"], f["world_mb"], f["world_mb_by_raw_surface_upper_bound"], f["inside_the_tomb_mb"], 100 * f["share_of_budgets.site.totalMb"],
                  f["pieces_a_gallery_sheet_must_be_cut_into"], f["first_load_camp_mb"]))
 
 if rep["quality"]["by_size"]:

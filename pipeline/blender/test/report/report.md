@@ -49,38 +49,38 @@ Worst error against the float sheet, as a share of the value (denoised sheet):
 
 ## Step 5: the world (CALCULATED)
 
-| Area | Fires | Raw surface of fixed solids m2 | Relative to gallery | Stored sheets | Gallery-sheet equivalents |
-| --- | --- | --- | --- | --- | --- |
-| camp (1) | 1 | 22582 | 7.443 | 4 | 29.77 |
-| front (2) | 0 | 3971 | 1.309 | 3 | 3.93 |
-| ramp (3) | 4 | 1336 | 0.440 | 6 | 2.64 |
-| pillars (4) | 2 | 2914 | 0.961 | 4 | 3.84 |
-| treasury (4a) | 0 | 262 | 0.086 | 0 | 0.00 |
-| bridge (5) | 4 | 2154 | 0.710 | 4 | 2.84 |
-| keyroom (6) | 2 | 309 | 0.102 | 2 | 0.20 |
-| gallery (7) | 16 | 3034 | 1.000 | 16 | 16.00 |
-| burial (8) | 3 | 600 | 0.198 | 3 | 0.59 |
-| escape (9) | 0 | 38 | 0.013 | 1 | 0.01 |
-| total | 32 | | | 43 | 59.83 |
+| Area | Stored fires | Surface inside bounds m2 | Relative to gallery | Raw surface m2 | Raw relative to gallery | Stored sheets | Gallery-sheet equivalents (inside bounds / raw) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| camp (1) | 1 | 397 | 0.254 | 22582 | 7.443 | 4 | 1.01 / 29.77 |
+| front (2) | 0 | 867 | 0.554 | 3971 | 1.309 | 3 | 1.66 / 3.93 |
+| ramp (3) | 4 | 780 | 0.499 | 1336 | 0.440 | 6 | 2.99 / 2.64 |
+| pillars (4) | 2 | 1598 | 1.021 | 2914 | 0.961 | 4 | 4.09 / 3.84 |
+| treasury (4a) | 0 | 125 | 0.080 | 262 | 0.086 | 0 | 0.00 / 0.00 |
+| bridge (5) | 4 | 973 | 0.622 | 2154 | 0.710 | 4 | 2.49 / 2.84 |
+| keyroom (6) | 2 | 63 | 0.040 | 309 | 0.102 | 2 | 0.08 / 0.20 |
+| gallery (7) | 16 | 1564 | 1.000 | 3034 | 1.000 | 16 | 16.00 / 16.00 |
+| burial (8) | 3 | 197 | 0.126 | 600 | 0.198 | 3 | 0.38 / 0.59 |
+| escape (9) | 0 | 35 | 0.023 | 38 | 0.013 | 1 | 0.02 / 0.01 |
+| total | 32 | | | | | 43 | 28.72 / 59.83 |
 
 budgets.site (STATED): totalMb 400, largestFileMb 10, firstLoadMb 25
 
-Gallery-sheet equivalents: inside the tomb 26.12, outside 33.71, world 59.83. Fires listed 33, stored 32 (one listed is the walker's own torch).
+Gallery-sheet equivalents: inside the tomb 26.02, outside 2.70, world 28.72. Fires listed 33, stored 32 (one listed is the walker's own torch).
 
-| Density | Bake hours, world / inside only (64 samples) | Format | MB a gallery sheet | World MB | Inside the tomb MB | Share of totalMb, world | Pieces to stay under largestFileMb | Camp first load MB |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 16 points/m (1024 sheet) | 0.50 / 0.22 | half-float EXR, ZIP (lossless) | 3.27 | 196 | 85 | 49% | 1 | 97.3 |
-| 16 points/m (1024 sheet) | 0.50 / 0.22 | half-float EXR, DWAA 45 | 0.74 | 44 | 19 | 11% | 1 | 22.0 |
-| 16 points/m (1024 sheet) | 0.50 / 0.22 | 8-bit RGBA PNG, RGBM power 4 | 2.26 | 135 | 59 | 34% | 1 | 67.3 |
-| 16 points/m (1024 sheet) | 0.50 / 0.22 | 16-bit RGB PNG, square root | 1.62 | 97 | 42 | 24% | 1 | 48.2 |
-| 32 points/m (2048 sheet) | 2.04 / 0.89 | half-float EXR, ZIP (lossless) | 10.75 | 643 | 281 | 161% | 2 | 320.2 |
-| 32 points/m (2048 sheet) | 2.04 / 0.89 | half-float EXR, DWAA 45 | 1.99 | 119 | 52 | 30% | 1 | 59.1 |
-| 32 points/m (2048 sheet) | 2.04 / 0.89 | 8-bit RGBA PNG, RGBM power 4 | 6.96 | 416 | 182 | 104% | 1 | 207.2 |
-| 32 points/m (2048 sheet) | 2.04 / 0.89 | 16-bit RGB PNG, square root | 5.21 | 312 | 136 | 78% | 1 | 155.0 |
-| 65 points/m (4096 sheet) | 8.73 / 3.81 | half-float EXR, ZIP (lossless) | 36.15 | 2163 | 944 | 541% | 4 | 1076.2 |
-| 65 points/m (4096 sheet) | 8.73 / 3.81 | half-float EXR, DWAA 45 | 5.52 | 330 | 144 | 83% | 1 | 164.3 |
-| 65 points/m (4096 sheet) | 8.73 / 3.81 | 8-bit RGBA PNG, RGBM power 4 | 21.72 | 1300 | 567 | 325% | 3 | 646.7 |
-| 65 points/m (4096 sheet) | 8.73 / 3.81 | 16-bit RGB PNG, square root | 15.75 | 942 | 411 | 236% | 2 | 468.9 |
+| Density | Bake hours, world / inside only (64 samples) | Format | MB a gallery sheet | World MB | World MB, raw-surface upper figure | Inside the tomb MB | Share of totalMb, world | Pieces to stay under largestFileMb | Camp first load MB |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 16 points/m (1024 sheet) | 0.24 / 0.22 | half-float EXR, ZIP (lossless) | 3.27 | 94 | 196 | 85 | 23% | 1 | 3.3 |
+| 16 points/m (1024 sheet) | 0.24 / 0.22 | half-float EXR, DWAA 45 | 0.74 | 21 | 44 | 19 | 5% | 1 | 0.7 |
+| 16 points/m (1024 sheet) | 0.24 / 0.22 | 8-bit RGBA PNG, RGBM power 4 | 2.26 | 65 | 135 | 59 | 16% | 1 | 2.3 |
+| 16 points/m (1024 sheet) | 0.24 / 0.22 | 16-bit RGB PNG, square root | 1.62 | 47 | 97 | 42 | 12% | 1 | 1.6 |
+| 32 points/m (2048 sheet) | 0.98 / 0.89 | half-float EXR, ZIP (lossless) | 10.75 | 309 | 643 | 280 | 77% | 2 | 10.9 |
+| 32 points/m (2048 sheet) | 0.98 / 0.89 | half-float EXR, DWAA 45 | 1.99 | 57 | 119 | 52 | 14% | 1 | 2.0 |
+| 32 points/m (2048 sheet) | 0.98 / 0.89 | 8-bit RGBA PNG, RGBM power 4 | 6.96 | 200 | 416 | 181 | 50% | 1 | 7.1 |
+| 32 points/m (2048 sheet) | 0.98 / 0.89 | 16-bit RGB PNG, square root | 5.21 | 150 | 312 | 136 | 37% | 1 | 5.3 |
+| 65 points/m (4096 sheet) | 4.19 / 3.80 | half-float EXR, ZIP (lossless) | 36.15 | 1038 | 2163 | 941 | 260% | 4 | 36.7 |
+| 65 points/m (4096 sheet) | 4.19 / 3.80 | half-float EXR, DWAA 45 | 5.52 | 159 | 330 | 144 | 40% | 1 | 5.6 |
+| 65 points/m (4096 sheet) | 4.19 / 3.80 | 8-bit RGBA PNG, RGBM power 4 | 21.72 | 624 | 1300 | 565 | 156% | 3 | 22.0 |
+| 65 points/m (4096 sheet) | 4.19 / 3.80 | 16-bit RGB PNG, square root | 15.75 | 452 | 942 | 410 | 113% | 2 | 16.0 |
 
 ## How close a cheap bake is to a dear one (MEASURED)
 
@@ -107,12 +107,12 @@ Error = |sheet - reference| / reference over points inside islands that the refe
 
 | Plan | What | Bake hours world / inside | Format | World MB | Share of totalMb | Inside the tomb MB | Camp first load MB | Gallery, one fire MB |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| P1 | every group at 16 points/m, whole sheets | 0.50 / 0.22 | exr_half_zip | 196 | 49% | 85 | 97.3 | 3.27 |
-| P1 | every group at 16 points/m, whole sheets | 0.50 / 0.22 | png_rgbm8 | 135 | 34% | 59 | 67.3 | 2.26 |
-| P2 | every group at 32 points/m, whole sheets | 2.04 / 0.89 | exr_half_zip | 643 | 161% | 281 | 320.2 | 10.75 |
-| P2 | every group at 32 points/m, whole sheets | 2.04 / 0.89 | png_rgbm8 | 416 | 104% | 182 | 207.2 | 6.96 |
-| P3 | fires at 16 points/m, sun, sky, openings and night at 32 points/m, whole sheets | 1.25 / 0.29 | exr_half_zip | 413 | 103% | 106 | 264.4 | 3.27 |
-| P3 | fires at 16 points/m, sun, sky, openings and night at 32 points/m, whole sheets | 1.25 / 0.29 | png_rgbm8 | 272 | 68% | 72 | 172.3 | 2.26 |
+| P1 | every group at 16 points/m, whole sheets | 0.24 / 0.22 | exr_half_zip | 94 | 23% | 85 | 3.3 | 3.27 |
+| P1 | every group at 16 points/m, whole sheets | 0.24 / 0.22 | png_rgbm8 | 65 | 16% | 59 | 2.3 | 2.26 |
+| P2 | every group at 32 points/m, whole sheets | 0.98 / 0.89 | exr_half_zip | 309 | 77% | 280 | 10.9 | 10.75 |
+| P2 | every group at 32 points/m, whole sheets | 0.98 / 0.89 | png_rgbm8 | 200 | 50% | 181 | 7.1 | 6.96 |
+| P3 | fires at 16 points/m, sun, sky, openings and night at 32 points/m, whole sheets | 0.38 / 0.30 | exr_half_zip | 135 | 34% | 108 | 9.0 | 3.27 |
+| P3 | fires at 16 points/m, sun, sky, openings and night at 32 points/m, whole sheets | 0.38 / 0.30 | png_rgbm8 | 91 | 23% | 73 | 5.9 | 2.26 |
 
 ## The choice
 
