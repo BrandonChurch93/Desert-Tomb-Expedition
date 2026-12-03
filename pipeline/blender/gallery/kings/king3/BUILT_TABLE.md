@@ -17,8 +17,8 @@ Fractions of H (soles to the crown's top; built H = 3.5 m).
 | eyes_y | 0.7998 | 0.7998 | +0.0000 |
 | chin_y | 0.7265 | 0.7237 | -0.0028 |
 | collar_top_y(centre) | 0.6883 | 0.6766 | -0.0117 |
-| collar_bottom_y(centre, first teal) | 0.6707 | 0.6701 | -0.0006 |
-| robe_neckline_top_y(straps) | 0.6975 | 0.6892 | -0.0083 |
+| collar_bottom_y(centre, first teal) | 0.6707 | 0.67 | -0.0007 |
+| robe_neckline_top_y(straps) | 0.6975 | 0.689 | -0.0085 |
 | hem_bottom_y | 0.0764 | 0.0764 | +0.0000 |
 | teal_bottom_y | 0.0863 | 0.0868 | +0.0005 |
 | robe_w_at_0.10H | 0.1459 | 0.1463 | +0.0004 |
@@ -28,24 +28,24 @@ Fractions of H (soles to the crown's top; built H = 3.5 m).
 | robe_w_at_0.60H(chest) | 0.1833 | 0.188 | +0.0047 |
 | robe_w_at_hem | 0.1383 | 0.1463 | +0.0080 |
 | feet_w(both) | 0.1841 | 0.182 | -0.0021 |
-| elbow_span_w(widest) | 0.3736 | 0.3727 | -0.0009 |
-| elbow_y(widest_row, viewer_left/right) | [0.5248, 0.5241] | [0.537, 0.5293] | |
+| elbow_span_w(widest) | 0.3736 | 0.373 | -0.0006 |
+| elbow_y(widest_row, viewer_left/right) | [0.5248, 0.5241] | [0.5368, 0.529] | |
 | shoulder_top_y(viewer_left/right) | [0.6684, 0.6677] | [0.656, 0.656] | |
-| shoulder_w(at 0.02H below shoulder top) | 0.3193 | 0.3298 | +0.0105 |
-| upper_arm_w(viewer_right, mid) | 0.0947 | 0.0791 | -0.0156 |
-| upper_arm_w_own(viewer_right, mid) | - | 0.1227 | |
-| upper_arm_w(viewer_left, mid) | 0.0817 | 0.0791 | -0.0026 |
-| upper_arm_w_own(viewer_left, mid) | - | 0.1227 | |
-| fist_h(viewer_right) | 0.0867 | 0.0852 | -0.0015 |
-| fist_top_y(viewer_right) | 0.5768 | 0.5758 | -0.0010 |
-| fist_bottom_y(viewer_right) | 0.4885 | 0.4906 | +0.0021 |
-| fist_w(viewer_right) | - | 0.0719 | |
-| fist_centre_x_off(viewer_right) | - | 0.0877 | |
-| fist_h(viewer_left) | 0.089 | 0.0888 | -0.0002 |
-| fist_top_y(viewer_left) | 0.568 | 0.5671 | -0.0009 |
-| fist_bottom_y(viewer_left) | 0.4771 | 0.4782 | +0.0011 |
-| fist_w(viewer_left) | - | 0.0883 | |
-| fist_centre_x_off(viewer_left) | - | -0.0484 | |
+| shoulder_w(at 0.02H below shoulder top) | 0.3193 | 0.3324 | +0.0131 |
+| upper_arm_w(viewer_right, mid) | 0.0947 | 0.0812 | -0.0135 |
+| upper_arm_w_own(viewer_right, mid) | - | 0.1247 | |
+| upper_arm_w(viewer_left, mid) | 0.0817 | 0.0812 | -0.0005 |
+| upper_arm_w_own(viewer_left, mid) | - | 0.1247 | |
+| fist_h(viewer_right) | 0.0867 | 0.0854 | -0.0013 |
+| fist_top_y(viewer_right) | 0.5768 | 0.5757 | -0.0011 |
+| fist_bottom_y(viewer_right) | 0.4885 | 0.4903 | +0.0018 |
+| fist_w(viewer_right) | - | 0.0735 | |
+| fist_centre_x_off(viewer_right) | - | 0.0884 | |
+| fist_h(viewer_left) | 0.089 | 0.0886 | -0.0004 |
+| fist_top_y(viewer_left) | 0.568 | 0.5667 | -0.0013 |
+| fist_bottom_y(viewer_left) | 0.4771 | 0.4781 | +0.0010 |
+| fist_w(viewer_left) | - | 0.09 | |
+| fist_centre_x_off(viewer_left) | - | -0.0493 | |
 | mace_head_w | 0.0657 | 0.0657 | +0.0000 |
 | mace_head_top_y(with_knob) | 0.7639 | 0.7624 | -0.0015 |
 | mace_head_centre_x_off | -0.0944 | -0.0944 | +0.0000 |
@@ -59,4 +59,4 @@ Fractions of H (soles to the crown's top; built H = 3.5 m).
 | spear_lower_end_y(by eye) | 0.0267 | 0.0262 | -0.0005 |
 | spear_shaft_w(perpendicular) | 0.0183 | 0.0183 | +0.0000 |
 
-Other built numbers: {"_spear_lean_depth_deg(top toward the front)": 1.33, "_triangles": 42614}
+Other built numbers: {"_spear_lean_depth_deg(top toward the front)": 1.59, "_triangles": 42614}

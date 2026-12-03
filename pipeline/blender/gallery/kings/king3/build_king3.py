@@ -98,22 +98,26 @@ def make_human():
     td = LocationService.get_mpfb_data("targets")
     targets = [
         ("head/head-square.target.gz", 0.55), ("head/head-fat-incr.target.gz", 0.55), ("head/head-scale-horiz-incr.target.gz", 0.35),
-        ("cheek/l-cheek-volume-incr.target.gz", 0.55), ("cheek/r-cheek-volume-incr.target.gz", 0.55),
+        ("cheek/l-cheek-volume-incr.target.gz", 0.95), ("cheek/r-cheek-volume-incr.target.gz", 0.95),
+        ("cheek/l-cheek-inner-incr.target.gz", 0.5), ("cheek/r-cheek-inner-incr.target.gz", 0.5),
         ("cheek/l-cheek-bones-incr.target.gz", 0.35), ("cheek/r-cheek-bones-incr.target.gz", 0.35),
         ("chin/chin-width-incr.target.gz", 0.6), ("chin/chin-bones-incr.target.gz", 0.5), ("chin/chin-prominent-incr.target.gz", 0.25),
         ("neck/neck-double-incr.target.gz", 0.35), ("neck/neck-scale-horiz-incr.target.gz", 0.6), ("neck/neck-scale-depth-incr.target.gz", 0.5),
-        ("eyebrows/eyebrows-trans-down.target.gz", 0.55), ("eyebrows/eyebrows-angle-down.target.gz", 0.45), ("eyebrows/eyebrows-trans-forward.target.gz", 0.5),
+        ("eyebrows/eyebrows-trans-down.target.gz", 0.7), ("eyebrows/eyebrows-angle-down.target.gz", 0.55), ("eyebrows/eyebrows-trans-forward.target.gz", 0.6),
+        ("eyes/l-eye-bag-incr.target.gz", 0.4), ("eyes/r-eye-bag-incr.target.gz", 0.4),
         ("nose/nose-scale-horiz-incr.target.gz", 0.45), ("nose/nose-volume-incr.target.gz", 0.4), ("nose/nose-width2-incr.target.gz", 0.3),
         ("mouth/mouth-angles-down.target.gz", 0.8), ("mouth/mouth-scale-horiz-incr.target.gz", 0.3), ("mouth/mouth-lowerlip-volume-incr.target.gz", 0.3),
         ("mouth/mouth-laugh-lines-out.target.gz", 0.5),
         ("eyes/l-eye-scale-decr.target.gz", 0.2), ("eyes/r-eye-scale-decr.target.gz", 0.2),
         ("torso/torso-scale-horiz-incr.target.gz", 0.3), ("torso/measure-shoulder-dist-incr.target.gz", 0.5),
-        ("arms/l-upperarm-muscle-incr.target.gz", 0.8), ("arms/r-upperarm-muscle-incr.target.gz", 0.8),
-        ("arms/l-upperarm-fat-incr.target.gz", 0.6), ("arms/r-upperarm-fat-incr.target.gz", 0.6),
+        ("arms/l-upperarm-muscle-incr.target.gz", 1.0), ("arms/r-upperarm-muscle-incr.target.gz", 1.0),
+        ("arms/l-upperarm-fat-incr.target.gz", 1.0), ("arms/r-upperarm-fat-incr.target.gz", 1.0),
         ("arms/l-lowerarm-muscle-incr.target.gz", 0.8), ("arms/r-lowerarm-muscle-incr.target.gz", 0.8),
         ("arms/l-lowerarm-fat-incr.target.gz", 0.5), ("arms/r-lowerarm-fat-incr.target.gz", 0.5),
         ("arms/l-upperarm-shoulder-muscle-incr.target.gz", 0.7), ("arms/r-upperarm-shoulder-muscle-incr.target.gz", 0.7),
-        ("hands/l-hand-fingers-diameter-incr.target.gz", 0.7), ("hands/r-hand-fingers-diameter-incr.target.gz", 0.7),
+        ("hands/l-hand-fingers-diameter-incr.target.gz", 1.0), ("hands/r-hand-fingers-diameter-incr.target.gz", 1.0),
+        ("hands/l-hand-fingers-distance-decr.target.gz", 0.6), ("hands/r-hand-fingers-distance-decr.target.gz", 0.6),
+        ("hands/l-hand-fingers-length-decr.target.gz", 0.35), ("hands/r-hand-fingers-length-decr.target.gz", 0.35),
     ]
     n = 0
     for rel, w in targets:

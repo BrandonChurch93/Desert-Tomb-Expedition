@@ -1,0 +1,161 @@
+{
+ "id": "king3",
+ "label": "Gold king, left 3: King 3 (T-D, third figure from the left)",
+ "status": "in work",
+ "heightM": 3.5,
+ "origin": "soles",
+ "faces": "+Z in the glTF file (-Y in Blender)",
+ "uvSets": [
+  "UVMap",
+  "UVLightmap"
+ ],
+ "files": [
+  {
+   "path": "public/assets/gallery/kings/king3/king3.glb",
+   "partId": "gallery.gold-kings-eight-designs",
+   "kind": "model",
+   "bytes": 2030624,
+   "sha256": "866b802987270f55f86c029fc6fb24a9e304d42ef40919c6f2d918288312ef77",
+   "triangles": 42614
+  },
+  {
+   "path": "public/assets/gallery/kings/king3/maps/king3_albedo.png",
+   "partId": "gallery.gold-kings-eight-designs",
+   "kind": "albedo",
+   "bytes": 3651041,
+   "sha256": "37899a7e38b77fc5b664e8c1f78b6eadf6aac0fd0e198af7efa1240ef7b658b4",
+   "size": 2048
+  },
+  {
+   "path": "public/assets/gallery/kings/king3/maps/king3_normal.png",
+   "partId": "gallery.gold-kings-eight-designs",
+   "kind": "normal",
+   "bytes": 2805622,
+   "sha256": "131be68903d13b30a88287df904188b27e34fc9a0ba87c7739706f7b6d124f26",
+   "size": 2048
+  },
+  {
+   "path": "public/assets/gallery/kings/king3/maps/king3_orm.png",
+   "partId": "gallery.gold-kings-eight-designs",
+   "kind": "orm",
+   "bytes": 3840888,
+   "sha256": "b02c816a9245baa0618d4227148e8a1b094027f97dbe2bb1bbaaf65908fcaebf",
+   "size": 2048,
+   "channels": "R occlusion, G roughness, B metal"
+  },
+  {
+   "path": "public/assets/gallery/kings/king3/fires_left_3.png",
+   "partId": "ramp.wall-torches-in-holders",
+   "kind": "lightmap",
+   "group": "fires",
+   "fireId": "left_3",
+   "bytes": 1547080,
+   "sha256": "167509f8f5d56b915f4b7d0581a1a209885aef31e405cf464b5bc69fa80116bc",
+   "encoding": "rgbm_pow4",
+   "colorSpace": "linear",
+   "width": 1024,
+   "height": 1024
+  },
+  {
+   "path": "public/assets/gallery/kings/king3/fires_left_3.json",
+   "partId": "ramp.wall-torches-in-holders",
+   "kind": "lightmap_meta",
+   "group": "fires",
+   "fireId": "left_3",
+   "bytes": 715,
+   "sha256": "35d624872c5b0d9a77a694172eacebe562962770634f9f86da293d54a1876b30"
+  },
+  {
+   "path": "public/assets/gallery/kings/king3/fires_left_4.png",
+   "partId": "ramp.wall-torches-in-holders",
+   "kind": "lightmap",
+   "group": "fires",
+   "fireId": "left_4",
+   "bytes": 1389513,
+   "sha256": "caa307ecca89901eb0053dcdf42feee604f9726883458856b4a67983b8891a04",
+   "encoding": "rgbm_pow4",
+   "colorSpace": "linear",
+   "width": 1024,
+   "height": 1024
+  },
+  {
+   "path": "public/assets/gallery/kings/king3/fires_left_4.json",
+   "partId": "ramp.wall-torches-in-holders",
+   "kind": "lightmap_meta",
+   "group": "fires",
+   "fireId": "left_4",
+   "bytes": 712,
+   "sha256": "c0eaedf398b40532dcc3328d80b5c0bdc7a19319d2d0eec85d75c44d01b07971"
+  },
+  {
+   "path": "public/assets/gallery/kings/king3/fires_right_3.png",
+   "partId": "ramp.wall-torches-in-holders",
+   "kind": "lightmap",
+   "group": "fires",
+   "fireId": "right_3",
+   "bytes": 1473461,
+   "sha256": "28bc0a06952fc7d9d51be50ab0b143a345c58f1a5cb527ba95bc3c4b7e3ef59c",
+   "encoding": "rgbm_pow4",
+   "colorSpace": "linear",
+   "width": 1024,
+   "height": 1024
+  },
+  {
+   "path": "public/assets/gallery/kings/king3/fires_right_3.json",
+   "partId": "ramp.wall-torches-in-holders",
+   "kind": "lightmap_meta",
+   "group": "fires",
+   "fireId": "right_3",
+   "bytes": 715,
+   "sha256": "77f390a8e26c8b131126c7f9902024f3d5011b6ed5e100ac7c1a811f523937a2"
+  },
+  {
+   "path": "public/assets/gallery/kings/king3/fires_right_4.png",
+   "partId": "ramp.wall-torches-in-holders",
+   "kind": "lightmap",
+   "group": "fires",
+   "fireId": "right_4",
+   "bytes": 1482573,
+   "sha256": "6493bc13fa3ae551d60eb079fed3b65cf42afdbab87237b2af91a6ca08dc8cec",
+   "encoding": "rgbm_pow4",
+   "colorSpace": "linear",
+   "width": 1024,
+   "height": 1024
+  },
+  {
+   "path": "public/assets/gallery/kings/king3/fires_right_4.json",
+   "partId": "ramp.wall-torches-in-holders",
+   "kind": "lightmap_meta",
+   "group": "fires",
+   "fireId": "right_4",
+   "bytes": 714,
+   "sha256": "d6ebb62b36f73ff1400100f82e1fa6bd3ee24bd3f89ea4bd7161bb65b44390f3"
+  }
+ ],
+ "checks": {
+  "gold_texels(covered, metal > 0.8)": {
+   "share": 0.338,
+   "albedo_srgb_luminance": 0.781,
+   "albedo_srgb_mean": [
+    0.926,
+    0.771,
+    0.459
+   ],
+   "metal": 0.87,
+   "roughness": 0.398
+  },
+  "metal_mean_on_gold_parts(no dust)": 0.879,
+  "metal_mean_on_lattice_lines(no dust)": 0.882,
+  "metal_mean_on_teal_stone": 0.0,
+  "robe_texels_share_gold_lines": 0.276,
+  "robe_texels_share_red_studs": 0.053,
+  "dust_mean": 0.087,
+  "texel_mm_median": 3.04,
+  "lattice": {
+   "diamonds_round_the_robe": 16,
+   "row_pitch_H": 0.039,
+   "rows_neckline_to_hem": 15.0
+  }
+ },
+ "lightGroup": "fires"
+}

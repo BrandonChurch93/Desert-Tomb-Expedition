@@ -164,6 +164,19 @@ if pillar is not None:
             touch = tenth / 10.0
             break
     lean["first_touch_of_pillar_left_3_at_tilt_deg"] = touch
+# the face's front (skin and eyes between chin and brow), as world points: measure_world_face.py finds the face in the world still by them
+info = json.loads(ob["king3_info"])
+Hm = 3.5
+part = np.zeros(len(me.polygons), dtype=np.int32)
+me.attributes["part"].data.foreach_get("value", part)
+fv = set()
+for p_ in me.polygons:
+    if part[p_.index] in (0, 8):
+        fv.update(p_.vertices)
+fv = np.array(sorted(fv))
+cf = co[fv]
+sel = (np.abs(cf[:, 0]) < 0.034 * Hm) & (cf[:, 2] > 0.737 * Hm) & (cf[:, 2] < 0.812 * Hm) & (cf[:, 1] < info["head_c_y"] - 0.03 * Hm)
+lean["face_points_three"] = [[round(float(v), 4) for v in q] for q in w3[fv[sel]][:: max(1, int(sel.sum() // 400))]]
 json.dump(lean, open(os.path.join(HERE, "lean_check.json"), "w"), indent=1)
 print("[king3] lean", json.dumps(lean["against"]))
 

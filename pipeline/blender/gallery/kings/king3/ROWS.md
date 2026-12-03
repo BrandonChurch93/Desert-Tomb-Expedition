@@ -1,0 +1,66 @@
+# King 3: rows for the lead (in work)
+
+King 3 of the gallery of kings: rayed crown, mace and spear, teal diamond robe. The third figure from the left on the sheet `T-D`
+(`references/approved/Desert Tomb Expedition - DS K1 - 2720x1530.png`). His place: "left 3" in `world/layout.json`, Area 7.
+These rows are ready to be taken into `ASSETS.md` and `CREDITS.md`; this branch does not edit those files.
+
+## Outside files (third-party)
+
+| File | Source, version | Terms | Used for |
+| --- | --- | --- | --- |
+| `.tools/mpfb/mpfb2-v2.0.18.tar.gz` (installed by `pipeline/install_mpfb.sh`, never committed, never shipped; sha256 `2909fdf3de140d7ba13b024f3316e8c9862b312d80b39469dfeaba25af30d1c8`; asset packs used: none, only what the add-on bundles) | https://github.com/makehumancommunity/mpfb2/archive/refs/tags/v2.0.18.tar.gz | Bundled base mesh, targets and rigs: CC0 1.0 Universal. Code: build time only, never shipped. Already a row of `ASSETS.md` ("MPFB") and of `CREDITS.md`; nothing new is added by King 3. | King 3's head, hands, arms, neck, shoulders and feet: MPFB's base mesh set by 49 of its targets, posed on its `game_engine` rig, all by `build_king3.py` |
+| Blender 4.5.17 LTS (`.tools/blender-4.5.17-linux-x64/`, never committed) | https://download.blender.org/release/Blender4.5/ | Build time only, never shipped. Already in `ASSETS.md`. | Runs every script below |
+
+Nothing out of Blender Studio's Human Base Meshes bundle is in the figure. No asset pack. No picture-to-model service. No paid call.
+The face is set by numbers to the sheet's king and is the likeness of no real person.
+
+## Generated pictures
+
+None. Every surface of King 3 (gold, the diamond lattice of gold lines, turquoise stone and red studs, the mark on the cheek, the dust)
+is computed by `finish_king3.py` from the figure's own mesh (position, normal, part and occlusion baked on that mesh). No picture is generated
+and no outside texture is used.
+
+## Built assets (rows for `ASSETS.md`, "Built assets")
+
+| File | What it is | Script or recipe |
+| --- | --- | --- |
+| `public/assets/gallery/kings/king3/king3.glb` | King 3 (left 3), in work: one mesh, 42,614 triangles, `UVMap` and `UVLightmap`, origin at the soles, 3.5 m to the crown's top, faces +Z (`gallery.gold-kings-eight-designs`) | `pipeline/blender/gallery/kings/king3/build_king3.py`, then `finish_king3.py` |
+| `public/assets/gallery/kings/king3/maps/king3_albedo.png`, `king3_normal.png`, `king3_orm.png` | King 3's maps at 2048, computed on the figure's own mesh (albedo sRGB; normal and occlusion-roughness-metal linear) | `pipeline/blender/gallery/kings/king3/finish_king3.py` |
+| `public/assets/gallery/kings/king3/fires_left_3.png`, `fires_left_4.png`, `fires_right_3.png`, `fires_right_4.png`, each with its `.json` | The fire light of King 3's place on his second UV set, one layer a torch, 1024, RGBM with the multiplier to the power 4 (`ramp.wall-torches-in-holders`, light group `fires`); first bake, with the layout's solids as plain blockers | `pipeline/blender/gallery/kings/king3/bake_king3_light.py` |
+| `public/assets/gallery/kings/king3/manifest.json` | Bytes and sha256 of every file above | written by `finish_king3.py` and `bake_king3_light.py` |
+
+## What came from the first bay (copied, not edited there)
+
+| In King 3's files | Taken from |
+| --- | --- |
+| `bake_king3_light.py`: `write_rgbm_pow4_png()`, the Cycles settings of the light bake, the fire as a point light (colour 1.0, 0.50, 0.15; 260 W; soft size 0.11; 0.08 m above the flame point) | `pipeline/blender/look/bake_bay1_lightmap.py` |
+| `src/world/gallery/kings/king3.ts`: the decode of a fire layer on `TEXCOORD_1` into the irradiance and into the indirect specular term, with the bay's factors (`+ vec3(0.055, 0.030, 0.010)`; `radiance += lm * 0.62 + vec3(0.085, 0.048, 0.016)`); the texture settings; the material's settings | `src/world/gallery/bay1/rgbm.ts`, `src/world/gallery/bay1/loader.ts` |
+| `src/world/gallery/kings/king3.ts`: the way the staging figure is hidden (fragments discarded inside a box, nothing deleted) | `src/world/gallery/bay1/hideStaging.ts` |
+| imported, unchanged: `smart_uv_unwrap`, `export_glb`, `load_gallery_layout` | `pipeline/blender/gallery/common.py` |
+| imported, unchanged: `evaluateFlameState` (the flicker of a fire) | `src/world/gallery/bay1/flame.ts` |
+
+## Credits (row for `CREDITS.md`)
+
+No new credit. King 3 stands on the MPFB row that `CREDITS.md` already has (MPFB v2.0.18, bundled base mesh, targets and rigs, CC0 1.0 Universal).
+
+## The commands that make the figure again, from a clean clone
+
+```
+npm ci
+bash pipeline/install_mpfb.sh                      # MPFB v2.0.18, pinned by sha256
+BL=.tools/blender-4.5.17-linux-x64/blender         # Blender 4.5.17 LTS, with MPFB enabled as the install script leaves it
+python3 pipeline/blender/gallery/kings/king3/measure_sheet.py          # the sheet's numbers -> sheet_table.json, SHEET_TABLE.md
+$BL -b --python pipeline/blender/gallery/kings/king3/build_king3.py    # the form -> out/work/king3/king3_form.blend, built_table.json, BUILT_TABLE.md
+$BL -b out/work/king3/king3_form.blend --python pipeline/blender/gallery/kings/king3/finish_king3.py   # UV sets, maps, king3.glb, manifest.json
+$BL -b out/work/king3/king3_maps.blend --python pipeline/blender/gallery/kings/king3/bake_king3_light.py   # lean_check.json, the four fire layers
+$BL -b out/work/king3/king3_form.blend --python pipeline/blender/gallery/kings/king3/render_king3.py -- clay out/work/king3/king3_clay_front.png 32
+$BL -b out/work/king3/king3_maps.blend --python pipeline/blender/gallery/kings/king3/render_king3.py -- maps out/work/king3/king3_maps_front.png 48
+npm run still -- --view gallery.king3.close --tier film --size 2720x1530 --name king3_world_close
+python3 pipeline/blender/gallery/kings/king3/measure_world_face.py out/work/stills/king3_world_close.png   # mean luminance of the face's gold pixels
+npx vitest run src/world/gallery/kings/king3.test.ts
+```
+
+## Lines outside King 3's folders (each marked with a comment that names King 3)
+
+- `src/world/gallery/index.ts`: the import, the load after the first bay, the hiding of the staging king at left 3, the lit flags passed on, the dispose.
+- `src/core/engine.ts`: the view `gallery.king3.close`.

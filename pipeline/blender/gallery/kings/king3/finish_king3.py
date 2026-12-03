@@ -279,6 +279,14 @@ rough = rough * (1 - scar) + 0.7 * scar
 alb = alb * (1 - dust[..., None]) + DUST[None, None, :] * dust[..., None]
 metal = metal * (1 - dust)
 rough = rough * (1 - dust) + 0.92 * dust
+# last, on the maps as they will stand in the files: the gold texels (covered, metal > 0.8, as King 1's were measured)
+# are brought to King 1's means: sRGB luminance 0.80, metal 0.88, roughness 0.34
+for _ in range(4):
+    gm_ = covered & (metal > 0.8)
+    isg = metal > 0.5
+    alb = np.where(isg[..., None], np.clip(alb * (0.80 / float((lin_to_srgb(alb[gm_]) @ LUM).mean())) ** 2.2, 0.0, 1.0), alb)
+    rough = np.where(isg, rough + (0.34 - float(rough[gm_].mean())), rough)
+    metal = np.where(isg, np.clip(metal * (0.88 / float(metal[gm_].mean())), 0.0, 1.0), metal)
 ao_out = np.clip(0.35 + 0.65 * AO, 0.0, 1.0)
 
 # ----------------------------------------------------------------------------- tangent-space normal from the heights
