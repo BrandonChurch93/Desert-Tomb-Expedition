@@ -323,7 +323,9 @@ def paint_ceiling():
     Wc = 1024; SS = 2; w = Wc * SS; ppm = w / D.CEIL_TILE
     lum, hm, rg = plaster(w, w, ppm, 2)
     lum = lum / lum.mean()
-    base = DEEP[None, None, :] * (0.55 + 0.55 * lum[..., None]) * (0.85 + 0.3 * fbm(w, w, 2.2, 51)[..., None])
+    # a blue that stays blue under the torches' warm light (LOOK): lighter and cooler than the walls' deep field
+    cblue = np.array([30, 50, 150], np.float32) / 255
+    base = cblue[None, None, :] * (0.60 + 0.55 * lum[..., None]) * (0.85 + 0.3 * fbm(w, w, 2.2, 51)[..., None])
     im = Image.new('L', (w, w), 0); dr = ImageDraw.Draw(im)
     rng = np.random.default_rng(SEED + 11)
     cols, rows = 12, 14
@@ -525,23 +527,23 @@ def paint_cobweb():
                     y = 4 * depth * t * (1 - t) * (0.6 + 0.4 * t) + 0.02 * h
                     pts.append((x, y))
                 ropes.append(pts)
-                dr.line(pts, fill=int(rng.uniform(150, 255)), width=int(rng.uniform(1.5, 4.0) * SS))
+                dr.line(pts, fill=int(rng.uniform(190, 255)), width=int(rng.uniform(2.5, 6.0) * SS))
         # threads that fall straight from the ropes, with ragged ends
         for pts in ropes:
             for k in range(0, len(pts), 3):
                 x, y = pts[k]; ln = rng.uniform(0.04, 0.30) * h
                 if rng.uniform() < 0.75:
-                    dr.line([(x, y), (x + rng.normal(0, 5) * SS, min(h * 0.97, y + ln))], fill=int(rng.uniform(70, 170)), width=max(1, int(rng.uniform(0.8, 1.8) * SS)))
+                    dr.line([(x, y), (x + rng.normal(0, 5) * SS, min(h * 0.97, y + ln))], fill=int(rng.uniform(110, 220)), width=max(1, int(rng.uniform(1.0, 2.6) * SS)))
         # the dusty film between neighbouring ropes
         for i in range(len(ropes) - 1):
             if rng.uniform() < 0.8:
                 a, b = ropes[i], ropes[i + 1]
-                df.polygon(a + b[::-1], fill=int(rng.uniform(60, 130)))
+                df.polygon(a + b[::-1], fill=int(rng.uniform(120, 220)))
     t = np.asarray(thr).astype(np.float32) / 255; f = np.asarray(film).astype(np.float32) / 255
     t = np.maximum(t, cv2.GaussianBlur(t, (0, 0), 2.0 * SS) * 0.9)
     holes = fbm(h, w, 1.5, 78); fine = fbm(h, w, 0.9, 79)
     f = cv2.GaussianBlur(f, (0, 0), 3.0 * SS) * np.clip((holes - 0.42) * 5, 0, 1) * (0.55 + 0.45 * fine)
-    alpha = np.clip(np.maximum(t * (0.65 + 0.35 * fine), f * 0.75), 0, 1)
+    alpha = np.clip(np.maximum(t * (0.8 + 0.3 * fine), f * 1.1), 0, 1)
     V = (np.arange(h) / h)[:, None]; Ux = ((np.arange(w) % (w // 2)) / (w // 2))[None, :]
     alpha *= np.clip((1 - V) / 0.10, 0, 1) * np.clip(Ux / 0.03, 0, 1) * np.clip((1 - Ux) / 0.03, 0, 1)     # nothing at the borders
     col = np.array([0.80, 0.76, 0.68], np.float32)[None, None, :] * (0.8 + 0.3 * fine[..., None])

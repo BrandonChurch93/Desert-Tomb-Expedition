@@ -67,6 +67,9 @@ export interface ArchLightFile {
   readonly layers: readonly ArchLightLayer[];
 }
 
+/** Where the picture that the gold mirrors is taken: the aisle, at a walker's eye, among the six torches LOOK has lit. */
+export const ARCH_MIRROR_AT: readonly [number, number, number] = [0, -1.85, -80.85];
+
 /** Which of the kit's parts each mesh serves (parts/PARTS.json ids, as the first bay names them). */
 export const ARCH_PART_IDS: Record<string, string> = {
   pillar: 'pillars.painted-gilded-columns-and-pillars',
@@ -110,6 +113,11 @@ export interface ArchLightUniforms {
   uArchGlow: { value: number };
   /** x, y: distances that mark the fixed torches' live lights; z: glint scale of the second kind. */
   uArchFixed: { value: THREE.Vector3 };
+  /**
+   * How much baked light a spot needs before it mirrors the hall in full: the picture of the hall that the gold
+   * reflects is taken once, among the lit torches, and a spot in the dark must not shine with it.
+   */
+  uArchEnv: { value: number };
 }
 
 /**
@@ -120,12 +128,13 @@ export interface ArchLightUniforms {
  *   its shadows. Any other live light (the carried torch) lights the hall in full.
  */
 export function applyArchLight(material: THREE.MeshStandardMaterial, uniforms: ArchLightUniforms): void {
-  material.customProgramCacheKey = () => 'gallery_architecture_v1';
+  material.customProgramCacheKey = () => 'gallery_architecture_v2';
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uArchLight = uniforms.uArchLight;
     shader.uniforms.uArchGain = uniforms.uArchGain;
     shader.uniforms.uArchGlow = uniforms.uArchGlow;
     shader.uniforms.uArchFixed = uniforms.uArchFixed;
+    shader.uniforms.uArchEnv = uniforms.uArchEnv;
 
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -185,6 +194,7 @@ export function applyArchLight(material: THREE.MeshStandardMaterial, uniforms: A
         uniform float uArchGain;
         uniform float uArchGlow;
         uniform vec3 uArchFixed;
+        uniform float uArchEnv;
         varying vec2 vArchLmUv;`,
       )
       .replace('#include <lights_fragment_begin>', begin)
@@ -192,8 +202,11 @@ export function applyArchLight(material: THREE.MeshStandardMaterial, uniforms: A
         '#include <lights_fragment_maps>',
         `#include <lights_fragment_maps>
         vec3 archLight = texture2D( uArchLight, vArchLmUv ).rgb;
+        // the hall's own picture (envMap) is mirrored only: its spread light is in the baked sheets already
+        iblIrradiance = vec3( 0.0 );
         irradiance += archLight * uArchGain;
-        radiance += archLight * uArchGlow;`,
+        float archLum = dot( archLight, vec3( 0.3, 0.5, 0.2 ) );
+        radiance = radiance * ( archLum / ( archLum + uArchEnv ) ) + archLight * uArchGlow;`,
       );
   };
   material.needsUpdate = true;
@@ -260,7 +273,7 @@ async function fetchJson<T>(url: string): Promise<T | null> {
 
 /** Loads the hall from the site's own public/ folder. */
 export async function loadGalleryArchitecture(
-  options: { baseUrl?: string; gain?: number; glow?: number } = {},
+  options: { baseUrl?: string; gain?: number; glow?: number; mirror?: number; mirrorAt?: readonly [number, number, number] } = {},
 ): Promise<LoadedGalleryArchitecture> {
   const baseUrl = options.baseUrl ?? ARCH_BASE_URL;
   const gltfLoader = new GLTFLoader();
@@ -323,8 +336,9 @@ export async function loadGalleryArchitecture(
 
   const uniforms: ArchLightUniforms = {
     uArchLight: { value: sumTarget.texture },
-    uArchGain: { value: options.gain ?? 3.0 },
-    uArchGlow: { value: options.glow ?? 1.2 },
+    uArchGain: { value: options.gain ?? 1.8 },
+    uArchGlow: { value: options.glow ?? 0.3 },
+    uArchEnv: { value: 0.2 },
     uArchFixed: {
       value: new THREE.Vector3(ARCH_FIXED_LIGHT_DISTANCES[0], ARCH_FIXED_LIGHT_DISTANCES[1], ARCH_BAY1_GLINT_SCALE),
     },
@@ -439,13 +453,69 @@ export async function loadGalleryArchitecture(
     }),
   );
 
-  // The first mesh that is drawn sums the sheets before the hall reads them.
+  // What the gold reflects: the hall itself. The scene sets no environment, so one picture of the hall is taken
+  // all round from the aisle among the lit torches (a cube), blurred by roughness (PMREM) and given to the hall's
+  // materials as their mirror picture. It is taken again when the set of burning torches changes.
+  const mirrorAt = options.mirrorAt ?? ARCH_MIRROR_AT;
+  const mirror = options.mirror ?? 1.6;
+  const cubeTarget = new THREE.WebGLCubeRenderTarget(128, { type: THREE.HalfFloatType });
+  cubeTarget.texture.colorSpace = THREE.LinearSRGBColorSpace;
+  const cubeCamera = new THREE.CubeCamera(0.1, 60, cubeTarget);
+  cubeCamera.position.set(mirrorAt[0], mirrorAt[1], mirrorAt[2]);
+  disposables.push(cubeTarget);
+  let pmrem: THREE.PMREMGenerator | null = null;
+  let envTarget: THREE.WebGLRenderTarget | null = null;
+  let envDirty = mirror > 0;
+  let capturing = false;
+  const takeMirrorPicture = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera): void => {
+    if (!envDirty || capturing) return;
+    envDirty = false;
+    capturing = true;
+    const prevTarget = renderer.getRenderTarget();
+    const prevXr = renderer.xr.enabled;
+    const prevShadow = renderer.shadowMap.autoUpdate;
+    renderer.xr.enabled = false;
+    renderer.shadowMap.autoUpdate = false;
+    try {
+      cubeCamera.update(renderer, scene);
+      pmrem = pmrem ?? new THREE.PMREMGenerator(renderer);
+      const next = pmrem.fromCubemap(cubeTarget.texture);
+      for (const mesh of meshes) {
+        const m = mesh.material as THREE.MeshStandardMaterial;
+        m.envMap = next.texture;
+        m.envMapIntensity = mirror;
+        m.needsUpdate = true;
+      }
+      envTarget?.dispose();
+      envTarget = next;
+    } catch (err) {
+      console.warn('[gallery.architecture] mirror picture failed:', err);
+    }
+    renderer.xr.enabled = prevXr;
+    renderer.shadowMap.autoUpdate = prevShadow;
+    renderer.setRenderTarget(prevTarget);
+    const viewport = (camera as THREE.PerspectiveCamera & { viewport?: THREE.Vector4 }).viewport;
+    if (viewport !== undefined) renderer.state.viewport(viewport);
+    capturing = false;
+  };
+
+  // The first mesh that is drawn sums the sheets before the hall reads them, and takes the mirror picture.
   for (const mesh of meshes) {
-    mesh.onBeforeRender = (renderer) => sumLayers(renderer as THREE.WebGLRenderer);
+    mesh.onBeforeRender = (renderer, scene, camera) => {
+      if (capturing) return;
+      sumLayers(renderer as THREE.WebGLRenderer);
+      takeMirrorPicture(renderer as THREE.WebGLRenderer, scene as THREE.Scene, camera);
+    };
   }
 
   const scales = layers.map(() => -1);
+  let litKey = '';
   const setLitTorches = (litFlags: readonly boolean[], timeS = 0): void => {
+    const key = layers.map((layer) => (litFlags[layer.torchIndex] ? '1' : '0')).join('');
+    if (key !== litKey) {
+      litKey = key;
+      envDirty = mirror > 0;
+    }
     layers.forEach((layer, i) => {
       const lit = litFlags[layer.torchIndex] ?? false;
       const scale = lit ? layer.range * torchFlicker(layer.torchIndex, timeS) : 0;
@@ -468,6 +538,8 @@ export async function loadGalleryArchitecture(
     triangles,
     setLitTorches,
     dispose: () => {
+      envTarget?.dispose();
+      pmrem?.dispose();
       for (const d of disposables) d.dispose();
     },
   };
