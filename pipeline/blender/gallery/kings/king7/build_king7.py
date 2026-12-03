@@ -186,7 +186,7 @@ def pose(rig, P):
         fa_h, fa_t = bone_pts(rig, f"lowerarm_{side}")
         fa = (fa_t - fa_h).normalized()
         h_t = (fa - d * fa.dot(d))
-        h_t.y *= 0.35  # the fist turns flat to the chest
+        h_t.y = -0.12 * h_t.length  # the fist lies flat to the chest, its back to the aisle
         h_t = (h_t - d * h_t.dot(d)).normalized()
         wr, _ = bone_pts(rig, f"hand_{side}")
         kn, _ = bone_pts(rig, f"middle_01_{side}")
@@ -225,15 +225,30 @@ def pose(rig, P):
             pb.rotation_quaternion = best[1]
             bpy.context.view_layer.update()
 
+        # the palm faces the chest (+Y): every joint of a finger turns the same way about the knuckle line, toward the palm,
+        # so the fingers close round the grip into a fist (a sign found joint by joint left them half open)
+        n_palm = Vector((0.0, 1.0, 0.0))
+        n_palm = (n_palm - across * n_palm.dot(across)).normalized()
         for finger in ("index", "middle", "ring", "pinky"):
-            for seg, deg in ((1, 72.0), (2, 92.0), (3, 62.0)):
-                curl(f"{finger}_0{seg}_{side}", deg, across)
+            fh, ft = bone_pts(rig, f"{finger}_01_{side}")
+            sg = 1.0 if across.cross((ft - fh).normalized()).dot(n_palm) > 0 else -1.0
+            for seg, deg in ((1, 78.0), (2, 96.0), (3, 58.0)):
+                rot_bone_world(rig, f"{finger}_0{seg}_{side}", Quaternion(across, math.radians(sg * deg)))
         for seg, deg in ((1, 38.0), (2, 46.0), (3, 40.0)):
             bname = f"thumb_0{seg}_{side}"
             th, tt = bone_pts(rig, bname)
             ax = (tt - th).normalized().cross((palm - th).normalized())
             curl(bname, deg, ax.normalized() if ax.length > 1e-4 else across)
     bpy.context.view_layer.update()
+    for side in ("r", "l"):  # what the hands do, printed
+        wr, _ = bone_pts(rig, f"hand_{side}")
+        kn, _ = bone_pts(rig, f"middle_01_{side}")
+        i0, _ = bone_pts(rig, f"index_01_{side}")
+        p0, _ = bone_pts(rig, f"pinky_01_{side}")
+        _, tip = bone_pts(rig, f"middle_03_{side}")
+        _, tht = bone_pts(rig, f"thumb_03_{side}")
+        f = lambda v: tuple(round(x, 3) for x in v)
+        print(f"[king7] hand {side}: axis {f((kn - wr).normalized())} knuckle line {f((i0 - p0).normalized())} middle tip from knuckle {f(tip - kn)} thumb tip from knuckle {f(tht - kn)} hand length {(kn - wr).length:.3f}")
     return info
 
 
@@ -690,18 +705,18 @@ def build():
         tip_x, tip_f = SHEET["blade_tips_frac_H"]["sheet_right" if fx > 0 else "sheet_left"][:2]
         tip = Vector((tip_x * H, g.y, tip_f * H))  # the sheet's own tip
         d = (tip - g).normalized()
-        top_fist = g + d * (hi + 0.012)
-        bot_fist = g + d * (lo - 0.010)
+        top_fist = g + d * (hi + 0.004)
+        bot_fist = g + d * (lo - 0.003)
         hr = 0.024
         tube(bm, [bot_fist, top_fist], [hr, hr], segs=10, mat=MAT_GOLD)  # a plain grip, hidden in the fist
         side_v = Vector((d.z, 0.0, -d.x))  # across the blade, in the front plane
         nrm = Vector((0.0, -1.0, 0.0))
         # leaf blade with a mid ridge: sections are flat diamonds
-        b0 = top_fist - d * 0.010
+        b0 = top_fist - d * 0.022  # the blade's foot covers the grip's end
         L = (tip - b0).length
         bw = 0.5 * BLADE_W * H
         secs = []
-        for s, wf in ((0.0, 0.62), (0.08, 0.86), (0.20, 0.98), (0.32, 1.0), (0.50, 0.88), (0.68, 0.66), (0.84, 0.38), (0.95, 0.14)):
+        for s, wf in ((0.0, 0.74), (0.08, 0.90), (0.20, 0.98), (0.32, 1.0), (0.50, 0.88), (0.68, 0.66), (0.84, 0.38), (0.95, 0.14)):
             c = b0 + d * (L * s)
             hw = bw * wf
             tk = 0.011 * (0.5 + 0.5 * wf)
