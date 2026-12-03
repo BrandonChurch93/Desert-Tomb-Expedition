@@ -13,6 +13,7 @@
  "added_fields": {
   "tilt_x_deg": "turn about the x axis after turn_y_deg (three.js rotation order YXZ); used for the ramp, the drift and leaning pieces",
   "tilt_z_deg": "turn about the z axis, same order",
+  "lean_offset_m": "world-space [dx, dy, dz] offset in metres applied to a leaning statue so it contacts its pillar and plinth without interpenetration",
   "shown": "the state the accepted picture shows, where it differs from the rest position; used only for the camera-match renders",
   "overhead": "true for pieces that hang over the walker; hidden in the plan sheet",
   "changes": "area 9 only: what changes in each reused area during the collapse",
@@ -4591,8 +4592,13 @@
      "turn_y_deg": 0,
      "moves": true,
      "basis": "STATED",
-     "note": "3.5 high (STATED in the Look Round 2 and Design Studies briefs), 1.0 wide. Rest: standing. In the escape some topple across the aisle (a quarter turn about the front edge of the base). Order past the fourth on each side is not determined.",
-     "tilt_z_deg": 18.0
+     "note": "3.5 high (STATED in the Look Round 2 and Design Studies briefs), 1.0 wide. Rest: standing. In the escape some topple across the aisle (a quarter turn about the front edge of the base). Order past the fourth on each side is not determined. Lead ruling (KING3_LEAN_CONTACT, agent/king3-mpfb @ e4b95aa, lean_contact.json): tilt_z_deg 18.0, lean_offset_m [0, +0.0821, -0.2678] m so no vertex is deeper than 0.005 m inside pillar left 3 or plinth left 3.",
+     "tilt_z_deg": 18.0,
+     "lean_offset_m": [
+      0.0,
+      0.0821,
+      -0.2678
+     ]
     },
     {
      "name": "Plinth, left 4",

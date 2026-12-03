@@ -19,10 +19,16 @@ describe('Phase 2 step 8 — parts/PARTS.json and parts/judged-views.json', () =
     }
   });
 
-  it('marks every part as built with required schema fields, file hashes, and unique ids', () => {
+  it('audits all 101 parts as stand-in with valid states, stand-in hashes, notes, and unique ids', () => {
     const seenIds = new Set<string>();
     const validStates = new Set(partsDoc.states);
     expect(validStates.has('built')).toBe(true);
+    expect(validStates.has('stand-in')).toBe(true);
+    expect(validStates.has('fallback')).toBe(true);
+
+    let builtCount = 0;
+    let standInCount = 0;
+    let fallbackCount = 0;
 
     for (const unit of unitKeys) {
       for (const p of partsDoc.units[unit].parts) {
@@ -34,14 +40,32 @@ describe('Phase 2 step 8 — parts/PARTS.json and parts/judged-views.json', () =
 
         expect(typeof p.name).toBe('string');
         expect(p.name.length).toBeGreaterThan(0);
-        expect(p.state).toBe('built');
+        expect(validStates.has(p.state)).toBe(true);
         expect(typeof p.method).toBe('string');
         expect(p.method.length).toBeGreaterThan(0);
         expect(typeof p.notes).toBe('string');
         expect(p.notes.length).toBeGreaterThan(0);
+        expect(typeof p.note).toBe('string');
+        expect(p.note.length).toBeGreaterThan(0);
         expect(Array.isArray(p.files)).toBe(true);
         expect(p.files.length).toBeGreaterThan(0);
         expect(typeof p.standInSha256).toBe('object');
+
+        expect(p.state).toBe('stand-in');
+        expect(p.sourceBranch).toBeUndefined();
+        expect(p.sourceCommit).toBeUndefined();
+        // Every stand-in row keeps its files and records their sha256 in standInSha256
+        for (const f of p.files) {
+          expect(typeof f.path).toBe('string');
+          expect(typeof f.sha256).toBe('string');
+          expect(f.sha256).toMatch(/^[0-9a-f]{64}$/);
+          expect(p.standInSha256[f.path]).toBe(f.sha256);
+        }
+        standInCount += 1;
+
+        if (p.state === 'built') builtCount += 1;
+        if (p.state === 'fallback') fallbackCount += 1;
+
         if (p.usedBy !== undefined) {
           expect(Array.isArray(p.usedBy)).toBe(true);
           for (const other of p.usedBy) {
@@ -51,6 +75,11 @@ describe('Phase 2 step 8 — parts/PARTS.json and parts/judged-views.json', () =
         }
       }
     }
+
+    expect(seenIds.size).toBe(101);
+    expect(builtCount).toBe(0);
+    expect(standInCount).toBe(101);
+    expect(fallbackCount).toBe(0);
   });
 
   it('lists every judged view from config/showcase.json in parts/judged-views.json', () => {

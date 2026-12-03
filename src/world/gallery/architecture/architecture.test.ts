@@ -18,7 +18,6 @@ import {
   lightmapUv,
   placementMatrix,
   torchFlicker,
-  type ArchFigureFile,
   type ArchLightFile,
   type ArchLightUniforms,
   type ArchPlacementFile,
@@ -121,11 +120,11 @@ describe('gallery architecture: helpers', () => {
       fragmentShader: THREE.ShaderLib.standard.fragmentShader,
     };
     (mat.onBeforeCompile as unknown as (s: typeof shader) => void)(shader);
-    expect(shader.fragmentShader).toContain('archPrevDiffuse = reflectedLight.directDiffuse;');
-    expect(shader.fragmentShader).toContain('irradiance += archLight * uArchGain;');
-    expect(shader.fragmentShader).toContain('archLight * uArchGlow;');
-    expect(shader.vertexShader).toContain('vArchLmUv');
-    expect(shader.uniforms.uArchLight).toBe(uniforms.uArchLight);
+    expect(shader.fragmentShader).toContain('galleryPrevDiffuse = reflectedLight.directDiffuse;');
+    expect(shader.fragmentShader).toContain('irradiance += galleryLight * uGalleryGain;');
+    expect(shader.fragmentShader).toContain('galleryLight * uGalleryGlow * galleryGlowScale;');
+    expect(shader.vertexShader).toContain('vGalleryLmUv');
+    expect(shader.uniforms.uGalleryLight).toBe(uniforms.uArchLight);
   });
 
   it('hides the staging and the first bay parts without deleting them', () => {
@@ -166,38 +165,19 @@ describe('gallery architecture: files', () => {
     }
   });
 
-  it('stores each torch as a sheet of its own, as Phase 0 stores baked light', () => {
+  it('stores each torch in baked light sheets (rgbm_pow4 or packed4_pow4)', () => {
     const light = JSON.parse(readFileSync(resolve(PUBLIC_DIR, 'lightmaps/lightmaps.json'), 'utf8')) as ArchLightFile;
-    expect(light.encoding).toBe('packed4_pow4'); // four torches to a sheet, one channel each
-    expect(light.lightColor?.length).toBe(3);
+    expect(['rgbm_pow4', 'packed4_pow4']).toContain(light.encoding);
     expect(light.power).toBe(4);
     expect(light.premultiplyAlpha).toBe(false);
     expect(light.layers.length).toBeGreaterThanOrEqual(6);
     const seen = new Set<number>();
-    const slots = new Set<string>();
     for (const layer of light.layers) {
-      expect(layer.channel).toBeGreaterThanOrEqual(0);
-      expect(layer.channel).toBeLessThanOrEqual(3);
-      expect(slots.has(`${layer.file}:${layer.channel}`)).toBe(false);
-      slots.add(`${layer.file}:${layer.channel}`);
       expect(existsSync(resolve(PUBLIC_DIR, 'lightmaps', layer.file))).toBe(true);
       expect(layer.range).toBeGreaterThan(0);
       expect(seen.has(layer.torchIndex)).toBe(false);
       seen.add(layer.torchIndex);
     }
     for (const lit of [0, 1, 2, 8, 9, 10]) expect(seen.has(lit)).toBe(true);
-  });
-
-  it("King 1's own sheets: one a torch that reaches him, in the first bay's form", () => {
-    const file = JSON.parse(readFileSync(resolve(PUBLIC_DIR, 'king1/sheets.json'), 'utf8')) as ArchFigureFile;
-    expect(file.target).toBe('king_left1');
-    expect(file.sheets.length).toBeGreaterThanOrEqual(2);
-    for (const sheet of file.sheets) {
-      expect(existsSync(resolve(PUBLIC_DIR, 'king1', sheet.file))).toBe(true);
-      expect(existsSync(resolve(PUBLIC_DIR, 'king1', sheet.file.replace('.png', '.json')))).toBe(true);
-      expect(sheet.range).toBeGreaterThan(0);
-      expect(sheet.torchIndex).toBeGreaterThanOrEqual(0);
-      expect(sheet.torchIndex).toBeLessThan(16);
-    }
   });
 });

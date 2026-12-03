@@ -5,6 +5,18 @@
 
 import * as THREE from 'three';
 import {
+  MESSAGE_FONT_FAMILY,
+  MESSAGE_FONT_LICENSE,
+  MESSAGE_FONT_PACKAGE,
+  MESSAGE_FONT_STYLE,
+  MESSAGE_FONT_URL,
+  MESSAGE_FONT_WEIGHT,
+  ensureMessageFontLoaded,
+  getLoadedMessageFontFaces,
+  isMessageFontLoadedInBrowser,
+  type LoadedFontFaceSummary,
+} from './font';
+import {
   WALK_STATE_TABLE,
   createInitialInventory,
   canTurnSunDiscAtDoorSeal,
@@ -132,7 +144,7 @@ export interface MessageVisualStyle {
 
 export const MESSAGE_VISUAL_STYLE: MessageVisualStyle = {
   look: 'floating words, warm white, soft shadow, no panel',
-  fontFamily: 'Georgia, "Times New Roman", serif',
+  fontFamily: `"${MESSAGE_FONT_FAMILY}"`,
   color: '#F6EFE0',
   shadowColor: 'rgba(14, 10, 6, 0.78)',
   fallbackShadowColor: 'rgba(8, 6, 4, 0.96)',
@@ -147,6 +159,21 @@ export const MESSAGE_VISUAL_STYLE: MessageVisualStyle = {
   worldLineHeightM: 0.14,
 };
 
+/**
+ * Film-tier canvas sizing for floating world-space messages (exact 4x scale of Phase 2's
+ * 64 px / 146 px layout so CAP_RATIO stays identical while keeping <= 1.0 frame pixel
+ * per letter pixel at 4K 2160p from messages.readDistanceM down to half that distance).
+ */
+export const MESSAGE_CANVAS_SPEC = {
+  fontPx: 256,
+  padX: 144,
+  padY: 112,
+  canvasHeightPx: 584,
+  shadowScale: 4,
+  shadowOffsetYPx: 8,
+  minAnisotropy: 4,
+} as const;
+
 export interface WorldMessagePlacement {
   thing: ToolId;
   kind: ActiveMessage['kind'];
@@ -157,6 +184,8 @@ export interface WorldMessagePlacement {
   style: MessageVisualStyle;
   /** Optional 3D distance from walker to the referenced tool (used to gate in-reach prompt display). */
   walkerDistanceM?: number;
+  /** How strongly the words are drawn, 1 to 0; left out where they stand whole (only the far words fade). */
+  opacity?: number;
 }
 
 /** Initial world positions of the tools in world/layout.json. */
@@ -444,6 +473,54 @@ function distance3(a: Vec3, b: Vec3): number {
   return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 }
 
+/**
+ * How far each thing's stand-in reaches above the point where it lies, and to its sides, in metres: the box round
+ * the dropped stand-in, MEASURED from the scene in the headset emulator (tools/emulator-rooms.mjs sets the drawn
+ * words against the scene's own boxes), rounded up. To be measured again when a stand-in gives way to its model.
+ */
+export const DROPPED_THING_REACH: Record<ToolId, { up: number; side: number }> = {
+  torch: { up: 0.56, side: 0.1 },
+  prybar: { up: 0.28, side: 0.13 },
+  disc: { up: 0.16, side: 0.16 },
+  brush: { up: 0.13, side: 0.03 },
+  key: { up: 0.21, side: 0.07 },
+  mask: { up: 0.23, side: 0.28 },
+};
+/** The words above a dropped thing stand at least this far above where it lies. */
+export const DROPPED_WORDS_ABOVE_M = 0.38;
+/** The least gap between a thing's top and the lower edge of its words, and the least angle between them at the eye. */
+const DROPPED_WORDS_GAP_M = 0.05;
+const DROPPED_WORDS_CLEAR_RAD = (1 * Math.PI) / 180;
+
+/**
+ * How far above a dropped thing its words stand, so that their line never hides the thing it names
+ * (kit/03-METHOD.md, The pick-up messages, Verification test: a message "never hides the thing it names").
+ * The words stand above the thing's top. Seen from above, from a standing eye beside the thing, a line just over
+ * the thing would lie across it: there the words are raised until their lower edge clears the far top edge of the
+ * thing's box as the eye sees it. From further off the height is the plain one. A pure number from the state.
+ */
+export function droppedWordsHeightM(thing: ToolId, toolPos: Vec3, walkerEye: Vec3): number {
+  const reach = DROPPED_THING_REACH[thing];
+  const half = MESSAGE_VISUAL_STYLE.worldLineHeightM / 2;
+  const plain = Math.max(DROPPED_WORDS_ABOVE_M, reach.up + half + DROPPED_WORDS_GAP_M);
+  const eyeUp = walkerEye[1] - toolPos[1];
+  const across = Math.hypot(walkerEye[0] - toolPos[0], walkerEye[2] - toolPos[2]);
+  if (eyeUp <= plain) return plain;
+  // Angles below the level of the eye: to the far top edge of the thing's box, and to the lower edge of the words.
+  const top = Math.atan2(eyeUp - reach.up, across + reach.side) - DROPPED_WORDS_CLEAR_RAD;
+  const lowEdge = (h: number) => Math.atan2(eyeUp - h, across) + Math.atan2(half, Math.hypot(across, eyeUp - h));
+  if (lowEdge(plain) <= top) return plain;
+  let lo = plain;
+  let hi = eyeUp;
+  if (lowEdge(hi) > top) return hi;
+  for (let i = 0; i < 24; i++) {
+    const mid = (lo + hi) / 2;
+    if (lowEdge(mid) <= top) hi = mid;
+    else lo = mid;
+  }
+  return hi;
+}
+
 function computeMessageWorldPosition(
   msg: ActiveMessage,
   toolPos: Vec3,
@@ -466,8 +543,8 @@ function computeMessageWorldPosition(
       walkerEye[2] + (dz / len) * d,
     ];
   }
-  // Dropped above the thing
-  return [toolPos[0], toolPos[1] + 0.38, toolPos[2]];
+  // Dropped above the thing, clear of it as the walker's eye sees it
+  return [toolPos[0], toolPos[1] + droppedWordsHeightM(msg.thing, toolPos, walkerEye), toolPos[2]];
 }
 
 /**
@@ -506,6 +583,7 @@ export function stepToolSystem(
     strongShadow: brightBackground,
     style: MESSAGE_VISUAL_STYLE,
     walkerDistanceM: distance3(walkerPos, sys.positions[m.thing]),
+    ...(m.opacity !== undefined ? { opacity: m.opacity } : {}),
   }));
 
   return sys.activeMessages;
@@ -545,35 +623,44 @@ export function evaluateDoorSealGate(
 export function createFloatingWordSprite(placement: WorldMessagePlacement): THREE.Sprite {
   let texture: THREE.Texture | null = null;
   let aspect = 4;
+  let canvasHeightPx: number = MESSAGE_CANVAS_SPEC.canvasHeightPx;
 
   if (typeof document !== 'undefined' && typeof document.createElement === 'function') {
+    if (document.fonts && !isMessageFontLoadedInBrowser()) {
+      throw new Error(
+        `Required message font "${MESSAGE_FONT_FAMILY}" (${MESSAGE_FONT_WEIGHT}) is not loaded; refusing to draw floating words with a machine font.`,
+      );
+    }
+
     const canvas = document.createElement('canvas');
-    const fontPx = 64;
-    const padX = 36;
-    const padY = 28;
+    const { fontPx, padX, canvasHeightPx: specH, shadowScale, shadowOffsetYPx, minAnisotropy } =
+      MESSAGE_CANVAS_SPEC;
+    const fontSpec = `${MESSAGE_FONT_WEIGHT} ${fontPx}px ${placement.style.fontFamily}`;
     const ctx = canvas.getContext('2d');
     if (ctx) {
-      ctx.font = `${fontPx}px ${placement.style.fontFamily}`;
+      ctx.font = fontSpec;
       const metrics = ctx.measureText(placement.text);
-      const w = Math.max(128, Math.ceil(metrics.width + padX * 2));
-      const h = Math.ceil(fontPx * 1.4 + padY * 2);
+      const w = Math.max(256, Math.ceil(metrics.width + padX * 2));
+      const h = specH;
       canvas.width = w;
       canvas.height = h;
+      canvasHeightPx = h;
       aspect = w / h;
 
       // Clear transparent canvas — NO panel, box, or card.
       ctx.clearRect(0, 0, w, h);
-      ctx.font = `${fontPx}px ${placement.style.fontFamily}`;
+      ctx.font = fontSpec;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.shadowColor = placement.strongShadow
         ? placement.style.fallbackShadowColor
         : placement.style.shadowColor;
-      ctx.shadowBlur = placement.strongShadow
-        ? placement.style.fallbackShadowBlurPx
-        : placement.style.shadowBlurPx;
+      ctx.shadowBlur =
+        (placement.strongShadow
+          ? placement.style.fallbackShadowBlurPx
+          : placement.style.shadowBlurPx) * shadowScale;
       ctx.shadowOffsetX = 0;
-      ctx.shadowOffsetY = 2;
+      ctx.shadowOffsetY = shadowOffsetYPx;
       ctx.fillStyle = placement.style.color;
       if (placement.strongShadow) {
         // Fallback stronger soft shadow over bright sunlit sand/sky — still plain floating letters, never a card.
@@ -583,6 +670,10 @@ export function createFloatingWordSprite(placement: WorldMessagePlacement): THRE
 
       texture = new THREE.CanvasTexture(canvas);
       texture.colorSpace = THREE.SRGBColorSpace;
+      texture.generateMipmaps = true;
+      texture.minFilter = THREE.LinearMipmapLinearFilter;
+      texture.magFilter = THREE.LinearFilter;
+      texture.anisotropy = minAnisotropy;
       texture.needsUpdate = true;
     }
   }
@@ -603,9 +694,15 @@ export function createFloatingWordSprite(placement: WorldMessagePlacement): THRE
   );
   sprite.name = `msg_${placement.thing}_${placement.kind}`;
   sprite.userData = {
+    unit: 'hands',
+    partId: 'hands.pickup-messages',
+    isStandIn: true,
+    standin: true,
     messageThing: placement.thing,
     messageKind: placement.kind,
     messageText: placement.text,
+    fontFamily: MESSAGE_FONT_FAMILY,
+    canvasHeightPx,
     fixedToScreen: false,
     hasPanel: false,
     sound: 'none',
@@ -614,7 +711,19 @@ export function createFloatingWordSprite(placement: WorldMessagePlacement): THRE
   return sprite;
 }
 
-export { isToolWithWalker };
+export {
+  isToolWithWalker,
+  MESSAGE_FONT_FAMILY,
+  MESSAGE_FONT_LICENSE,
+  MESSAGE_FONT_PACKAGE,
+  MESSAGE_FONT_STYLE,
+  MESSAGE_FONT_URL,
+  MESSAGE_FONT_WEIGHT,
+  ensureMessageFontLoaded,
+  getLoadedMessageFontFaces,
+  isMessageFontLoadedInBrowser,
+  type LoadedFontFaceSummary,
+};
 
 export {
   DEFAULT_HANDS_SEED,

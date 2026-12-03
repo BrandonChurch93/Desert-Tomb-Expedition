@@ -1,23 +1,35 @@
 // Loader for the hall of the Gallery of Kings (Area 7): pillars, plinths, walls, ceiling, beams, floor,
-// wall torches and the walker's torch holder. The meshes, maps and sheets of baked light are made by
-// pipeline/blender/gallery/architecture/ and lie under public/assets/gallery/architecture/.
-// Nothing is fetched from another host.
+// wall torches and the walker's torch holder. The meshes, maps and sheets of baked light lie under
+// public/assets/gallery/architecture/. Nothing is fetched from another host.
 //
-// A part that repeats is one mesh and one set of maps, drawn as one instanced mesh; placement.json
-// gives each placing its place, its turn and its rectangle in the sheets of baked light.
-// Each torch's light is a sheet of its own (lightmaps/torch_<side>_<n>.png, Phase 0's RGBM power 4).
-// The sheets of the torches that burn are added into one half-float sheet, which every material reads.
+// Uses the unified Gallery lighting law (src/world/gallery/lighting.ts):
+// - Each torch's light is a sheet of its own (lightmaps/torch_<side>_<n>.png, Phase 0 RGBM power 4).
+// - The sheets of lit torches are summed into one half-float sheet, tinted by look.file / lightmaps.json.
+// - Gold and glazed stone mirror the shared room capture (GalleryEnvCapture), re-made when fires change.
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import {
+  applyGalleryFireLight,
+  computeBakeTint,
+  createGalleryEnvCapture,
+  createGalleryLightUniforms,
+  GALLERY_LIGHTING_CONFIG,
+  GALLERY_NO_LIGHT_CAP,
+  type GalleryEnvCapture,
+  type GalleryLightUniforms,
+} from '../lighting';
 
 export const ARCH_BASE_URL = '/assets/gallery/architecture';
 export const ARCH_RGBM_POWER = 4;
 
-/** Distances of the fixed torches' live lights in the scene (staging torches 14.5, first bay's flame 16.0). */
-export const ARCH_FIXED_LIGHT_DISTANCES: readonly [number, number] = [14.5, 16.0];
-/** The first bay's flame light is about ten times the staging torches': its glint on this hall is scaled to theirs. */
-export const ARCH_BAY1_GLINT_SCALE = 3.2 / 34.0;
+/** Distances of the fixed torches' live lights in the scene (all torches share look.file distance 14.5 m). */
+export const ARCH_FIXED_LIGHT_DISTANCES: readonly [number, number] = [
+  GALLERY_LIGHTING_CONFIG.torchLiveDistanceM,
+  GALLERY_LIGHTING_CONFIG.torchLiveDistanceM,
+];
+/** All fixed torches share the common live specular scale from config/look.json. */
+export const ARCH_BAY1_GLINT_SCALE = GALLERY_LIGHTING_CONFIG.torchLiveSpecularScale;
 
 export interface ArchPartDef {
   readonly glb: string;
@@ -56,41 +68,26 @@ export interface ArchLightLayer {
   readonly firePosition: readonly [number, number, number];
   readonly file: string;
   readonly range: number;
-  /** packed4_pow4: the channel of the sheet (0..3 = r, g, b, a) that holds this torch. */
+  /** packed4_pow4: channel index (0..3 = r, g, b, a) holding this torch. */
   readonly channel?: number;
 }
 
-/** One sheet of a figure's own baked light (King 1), in the first bay's form: RGBM pow 4, on the figure's second UV set. */
-export interface ArchFigureSheet {
-  readonly file: string;
-  readonly torchIndex: number;
-  readonly range: number;
-}
-
-export interface ArchFigureFile {
-  readonly target: string;
-  readonly width: number;
-  readonly height: number;
-  readonly sheets: readonly ArchFigureSheet[];
-}
-
 export interface ArchLightFile {
-  /** rgbm_pow4: one RGBA sheet a torch. packed4_pow4: four torches to a sheet, one channel each, light = lightColor * range * channel^4. */
   readonly encoding: 'rgbm_pow4' | 'packed4_pow4';
-  readonly lightColor?: readonly [number, number, number];
   readonly power: number;
   readonly premultiplyAlpha: boolean;
   readonly width: number;
   readonly height: number;
+  readonly lightColor?: readonly [number, number, number];
   readonly layers: readonly ArchLightLayer[];
 }
 
 /** No cap on the baked light of a part, and the cap on the torch's own body (linear, after the tint). */
-export const ARCH_NO_LIGHT_CAP = 1e6;
-export const ARCH_TORCH_LIGHT_CAP = 1.5;
+export const ARCH_NO_LIGHT_CAP = GALLERY_NO_LIGHT_CAP;
+export const ARCH_TORCH_LIGHT_CAP = GALLERY_LIGHTING_CONFIG.torchLightCap;
 
-/** Where the picture that the gold mirrors is taken: the aisle, at a walker's eye, among the six torches LOOK has lit. */
-export const ARCH_MIRROR_AT: readonly [number, number, number] = [0, -1.85, -80.85];
+/** Where the zone picture that the gold mirrors is taken: the aisle, among the six torches LOOK has lit. */
+export const ARCH_MIRROR_AT: readonly [number, number, number] = GALLERY_LIGHTING_CONFIG.zoneMirrorAt;
 
 /** Which of the kit's parts each mesh serves (parts/PARTS.json ids, as the first bay names them). */
 export const ARCH_PART_IDS: Record<string, string> = {
@@ -129,120 +126,40 @@ export function torchFlicker(torchIndex: number, timeS: number): number {
 
 export interface ArchLightUniforms {
   uArchLight: { value: THREE.Texture | null };
-  /** Scale of the summed baked light where it lights a surface's colour. */
   uArchGain: { value: number };
-  /** Share of the baked light that a metal gives back as its glow (gold has no colour of its own to light). */
   uArchGlow: { value: number };
-  /** x, y: distances that mark the fixed torches' live lights; z: glint scale of the second kind. */
   uArchFixed: { value: THREE.Vector3 };
-  /**
-   * How much baked light a spot needs before it mirrors the hall in full: the picture of the hall that the gold
-   * reflects is taken once, among the lit torches, and a spot in the dark must not shine with it.
-   */
   uArchEnv: { value: number };
-  /** Per-channel weight on the baked sheets: the flame's colour, paler than the bake's (1.0, 0.60, 0.27). */
   uArchTint: { value: THREE.Vector3 };
 }
 
 /**
- * Patches a MeshStandardMaterial of this hall:
- * - reads the summed sheet of baked torch light through the placing's rectangle (second UV set);
- * - slides the first UV set by the placing's own offset;
- * - takes from the fixed torches' live lights their glint only: their spread light is in the baked sheets, with
- *   its shadows. Any other live light (the carried torch) lights the hall in full.
+ * Compatibility wrapper around the unified `applyGalleryFireLight` for architecture instanced meshes
+ * and unit tests that construct `ArchLightUniforms`.
  */
-export function applyArchLight(material: THREE.MeshStandardMaterial, uniforms: ArchLightUniforms, maxLight = ARCH_NO_LIGHT_CAP): void {
-  material.customProgramCacheKey = () => 'gallery_architecture_v3';
-  // A cap on the baked light of this material alone: the torch's own bowl sits a hand from its flame, where the sheet
-  // holds the bake's clamp and every colour burns out to white. The hue is kept, only the level is held.
-  const cap = { value: maxLight };
-  material.onBeforeCompile = (shader) => {
-    shader.uniforms.uArchMax = cap;
-    shader.uniforms.uArchLight = uniforms.uArchLight;
-    shader.uniforms.uArchGain = uniforms.uArchGain;
-    shader.uniforms.uArchGlow = uniforms.uArchGlow;
-    shader.uniforms.uArchFixed = uniforms.uArchFixed;
-    shader.uniforms.uArchEnv = uniforms.uArchEnv;
-    shader.uniforms.uArchTint = uniforms.uArchTint;
-
-    shader.vertexShader = shader.vertexShader
-      .replace(
-        '#include <common>',
-        `#include <common>
-        attribute vec2 uv1;
-        attribute vec4 aLmRect;
-        attribute vec2 aUvOff;
-        varying vec2 vArchLmUv;`,
-      )
-      .replace(
-        '#include <uv_vertex>',
-        `#include <uv_vertex>
-        #ifdef USE_MAP
-          vMapUv += aUvOff;
-        #endif
-        #ifdef USE_NORMALMAP
-          vNormalMapUv += aUvOff;
-        #endif
-        #ifdef USE_AOMAP
-          vAoMapUv += aUvOff;
-        #endif
-        #ifdef USE_ROUGHNESSMAP
-          vRoughnessMapUv += aUvOff;
-        #endif
-        #ifdef USE_METALNESSMAP
-          vMetalnessMapUv += aUvOff;
-        #endif
-        vArchLmUv = vec2(aLmRect.x + uv1.x * aLmRect.z, 1.0 - (aLmRect.y + (1.0 - uv1.y) * aLmRect.w));`,
-      );
-
-    const begin = THREE.ShaderChunk.lights_fragment_begin
-      .replace(
-        'PointLight pointLight;',
-        `PointLight pointLight;
-        vec3 archPrevDiffuse;
-        vec3 archPrevSpecular;`,
-      )
-      .replace(
-        /(getPointLightInfo\( pointLight, geometryPosition, directLight \);[\s\S]*?)(RE_Direct\( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight \);)/,
-        `$1archPrevDiffuse = reflectedLight.directDiffuse;
-        archPrevSpecular = reflectedLight.directSpecular;
-        $2
-        if ( abs( pointLight.distance - uArchFixed.x ) < 0.001 ) {
-          reflectedLight.directDiffuse = archPrevDiffuse;
-        } else if ( abs( pointLight.distance - uArchFixed.y ) < 0.001 ) {
-          reflectedLight.directDiffuse = archPrevDiffuse;
-          reflectedLight.directSpecular = archPrevSpecular + ( reflectedLight.directSpecular - archPrevSpecular ) * uArchFixed.z;
-        }`,
-      );
-
-    shader.fragmentShader = shader.fragmentShader
-      .replace(
-        '#include <common>',
-        `#include <common>
-        uniform sampler2D uArchLight;
-        uniform float uArchGain;
-        uniform float uArchGlow;
-        uniform vec3 uArchFixed;
-        uniform float uArchEnv;
-        uniform vec3 uArchTint;
-        uniform float uArchMax;
-        varying vec2 vArchLmUv;`,
-      )
-      .replace('#include <lights_fragment_begin>', begin)
-      .replace(
-        '#include <lights_fragment_maps>',
-        `#include <lights_fragment_maps>
-        // the sheets are baked with one flame colour; the bake is linear in it, so a tint here is the same as a bake with a paler flame
-        vec3 archLight = texture2D( uArchLight, vArchLmUv ).rgb * uArchTint;
-        archLight *= min( 1.0, uArchMax / max( max( archLight.r, max( archLight.g, archLight.b ) ), 1e-4 ) );
-        // the hall's own picture (envMap) is mirrored only: its spread light is in the baked sheets already
-        iblIrradiance = vec3( 0.0 );
-        irradiance += archLight * uArchGain;
-        float archLum = dot( archLight, vec3( 0.3, 0.5, 0.2 ) );
-        radiance = radiance * ( archLum / ( archLum + uArchEnv ) ) + archLight * uArchGlow;`,
-      );
+export function applyArchLight(
+  material: THREE.MeshStandardMaterial,
+  uniforms: ArchLightUniforms,
+  maxLight = ARCH_NO_LIGHT_CAP,
+): void {
+  const unified: GalleryLightUniforms = {
+    uGalleryLight: uniforms.uArchLight,
+    uGalleryRange: { value: 1.0 },
+    uGalleryIntensity: { value: 1.0 },
+    uGalleryGain: uniforms.uArchGain,
+    uGalleryGlow: uniforms.uArchGlow,
+    uGalleryGoldGlowScale: { value: GALLERY_LIGHTING_CONFIG.goldGlowScale },
+    uGalleryEnv: uniforms.uArchEnv,
+    uGalleryLocalCapture: { value: 0.0 },
+    uGalleryTint: uniforms.uArchTint,
+    uGalleryFixed: uniforms.uArchFixed,
   };
-  material.needsUpdate = true;
+  applyGalleryFireLight(material, {
+    uniforms: unified,
+    maxLight,
+    instanced: true,
+    decodeRgbmPow4: false,
+  });
 }
 
 const SUM_VERTEX = `
@@ -261,7 +178,6 @@ varying vec2 vUv;
 void main() {
   vec4 t = texture2D( tLayer, vUv );
   if ( dot( uChan, uChan ) > 0.5 ) {
-    // four torches to a sheet: this torch's channel, pow 4, times the flame's colour of the bake
     float c = dot( t, uChan );
     float c2 = c * c;
     gl_FragColor = vec4( uColor * ( c2 * c2 * uScale ), 1.0 );
@@ -271,38 +187,12 @@ void main() {
   }
 }`;
 
-const CHANNELS: readonly [number, number, number, number][] = [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]];
-
-function sumMaterial(name: string, channel: number | undefined, color: readonly [number, number, number]): THREE.ShaderMaterial {
-  const chan = channel === undefined ? [0, 0, 0, 0] : CHANNELS[channel] ?? [0, 0, 0, 0];
-  const mat = new THREE.ShaderMaterial({
-    uniforms: {
-      tLayer: { value: null },
-      uScale: { value: 0 },
-      uChan: { value: new THREE.Vector4(chan[0], chan[1], chan[2], chan[3]) },
-      uColor: { value: new THREE.Vector3(color[0], color[1], color[2]) },
-    },
-    vertexShader: SUM_VERTEX,
-    fragmentShader: SUM_FRAGMENT,
-    blending: THREE.AdditiveBlending,
-    depthTest: false,
-    depthWrite: false,
-    toneMapped: false,
-  });
-  mat.name = name;
-  mat.visible = false;
-  return mat;
-}
-
-function sheetTexture(tex: THREE.Texture): THREE.Texture {
-  tex.premultiplyAlpha = false;
-  tex.generateMipmaps = false;
-  tex.minFilter = THREE.LinearFilter;
-  tex.magFilter = THREE.LinearFilter;
-  tex.anisotropy = 1;
-  tex.needsUpdate = true;
-  return tex;
-}
+const PACKED_CHANNELS: readonly [number, number, number, number][] = [
+  [1, 0, 0, 0],
+  [0, 1, 0, 0],
+  [0, 0, 1, 0],
+  [0, 0, 0, 1],
+];
 
 export interface LoadedGalleryArchitecture {
   readonly group: THREE.Group;
@@ -313,11 +203,6 @@ export interface LoadedGalleryArchitecture {
   readonly triangles: number;
   /** Which torches burn (the gallery's sixteen flags); their baked sheets are summed on the next draw. */
   readonly setLitTorches: (litFlags: readonly boolean[], timeS?: number) => void;
-  /**
-   * Lights a figure that stands in the hall (King 1) the hall's way: its own sheets, one a torch, summed for the
-   * torches that burn and bound into its material like the hall's; it mirrors the hall's own picture.
-   */
-  readonly adoptFigure: (root: THREE.Object3D, folder?: string) => Promise<number>;
   readonly dispose: () => void;
 }
 
@@ -353,7 +238,15 @@ async function fetchJson<T>(url: string): Promise<T | null> {
 
 /** Loads the hall from the site's own public/ folder. */
 export async function loadGalleryArchitecture(
-  options: { baseUrl?: string; gain?: number; glow?: number; mirror?: number; mirrorAt?: readonly [number, number, number]; lit?: readonly boolean[] } = {},
+  options: {
+    baseUrl?: string;
+    gain?: number;
+    glow?: number;
+    mirror?: number;
+    mirrorAt?: readonly [number, number, number];
+    lit?: readonly boolean[];
+    envCapture?: GalleryEnvCapture;
+  } = {},
 ): Promise<LoadedGalleryArchitecture> {
   const baseUrl = options.baseUrl ?? ARCH_BASE_URL;
   const gltfLoader = new GLTFLoader();
@@ -386,13 +279,12 @@ export async function loadGalleryArchitecture(
   const sumGeometry = new THREE.PlaneGeometry(2, 2);
   disposables.push(sumGeometry);
   const layerMaterials: THREE.ShaderMaterial[] = [];
-  // A torch's sheet is fetched when the torch is first lit (4 MiB of memory a sheet): the ones that burn at the
-  // start are fetched before the hall is handed over, so that a still never waits on one.
   const layerWanted: (Promise<void> | null)[] = layers.map(() => null);
-  const sheetWanted = new Map<string, Promise<THREE.Texture>>();          // four torches may share a sheet
-  const bakeColor: readonly [number, number, number] = lightFile?.lightColor ?? [1, 1, 1];
   const layerHere: boolean[] = layers.map(() => false);
+  const sheetWanted = new Map<string, Promise<THREE.Texture>>();
+  const bakeLampColor = lightFile?.lightColor ?? [1.0, 0.6, 0.27];
   let onLayerHere: () => void = () => undefined;
+
   const fetchLayer = (i: number): Promise<void> => {
     const known = layerWanted[i];
     if (known) return known;
@@ -400,7 +292,13 @@ export async function loadGalleryArchitecture(
     let sheet = sheetWanted.get(file);
     if (!sheet) {
       sheet = loadTexture(texLoader, `${baseUrl}/lightmaps/${file}`, THREE.NoColorSpace, false).then((tex) => {
-        disposables.push(sheetTexture(tex));
+        tex.premultiplyAlpha = false;
+        tex.generateMipmaps = false;
+        tex.minFilter = THREE.LinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        tex.anisotropy = 1;
+        tex.needsUpdate = true;
+        disposables.push(tex);
         return tex;
       });
       sheetWanted.set(file, sheet);
@@ -415,38 +313,57 @@ export async function loadGalleryArchitecture(
     layerWanted[i] = p;
     return p;
   };
+
   layers.forEach((layer) => {
-    const mat = sumMaterial(`arch_light_${layer.id}`, lightFile?.encoding === 'packed4_pow4' ? layer.channel ?? 0 : undefined, bakeColor);
+    const chan =
+      layer.channel === undefined ? [0, 0, 0, 0] : (PACKED_CHANNELS[layer.channel] ?? [0, 0, 0, 0]);
+    const mat = new THREE.ShaderMaterial({
+      uniforms: {
+        tLayer: { value: null },
+        uScale: { value: 0 },
+        uChan: { value: new THREE.Vector4(chan[0], chan[1], chan[2], chan[3]) },
+        uColor: { value: new THREE.Vector3(bakeLampColor[0], bakeLampColor[1], bakeLampColor[2]) },
+      },
+      vertexShader: SUM_VERTEX,
+      fragmentShader: SUM_FRAGMENT,
+      blending: THREE.AdditiveBlending,
+      depthTest: false,
+      depthWrite: false,
+      toneMapped: false,
+    });
+    mat.name = `arch_light_${layer.id}`;
     const quad = new THREE.Mesh(sumGeometry, mat);
     quad.frustumCulled = false;
+    mat.visible = false;
     sumScene.add(quad);
     layerMaterials.push(mat);
     disposables.push(mat);
   });
+
   const startLit = options.lit ?? [];
   await Promise.all(layers.map((layer, i) => (startLit[layer.torchIndex] ? fetchLayer(i) : Promise.resolve())));
 
-  const uniforms: ArchLightUniforms = {
-    uArchLight: { value: sumTarget.texture },
-    uArchGain: { value: options.gain ?? 1.25 },
-    uArchGlow: { value: options.glow ?? 0.3 },
-    uArchEnv: { value: 0.2 },
-    uArchTint: { value: new THREE.Vector3(1.0, 1.15, 1.45) },
-    uArchFixed: {
-      value: new THREE.Vector3(ARCH_FIXED_LIGHT_DISTANCES[0], ARCH_FIXED_LIGHT_DISTANCES[1], ARCH_BAY1_GLINT_SCALE),
-    },
-  };
+  // Divide out lightmaps.json's bake lamp colour and apply config/look.json's flame colour
+  const unifiedUniforms = createGalleryLightUniforms({
+    lightTex: sumTarget.texture,
+    bakeLampColor,
+    fixedLightDistances: ARCH_FIXED_LIGHT_DISTANCES,
+    secondFixedGlintScale: ARCH_BAY1_GLINT_SCALE,
+  });
+  if (options.gain !== undefined) unifiedUniforms.uGalleryGain.value = options.gain;
+  if (options.glow !== undefined) unifiedUniforms.uGalleryGlow.value = options.glow;
+  unifiedUniforms.uGalleryTint.value.copy(
+    computeBakeTint(GALLERY_LIGHTING_CONFIG.flameColorLinear, bakeLampColor),
+  );
 
-  // Figures that take the hall's light on sheets of their own (King 1).
-  interface FigureSum {
-    readonly target: THREE.WebGLRenderTarget;
-    readonly scene: THREE.Scene;
-    readonly sheets: readonly ArchFigureSheet[];
-    readonly mats: THREE.ShaderMaterial[];
-    readonly scales: number[];
-    readonly meshes: THREE.Mesh[];
-  }
-  const figures: FigureSum[] = [];
+  const uniforms: ArchLightUniforms = {
+    uArchLight: unifiedUniforms.uGalleryLight,
+    uArchGain: unifiedUniforms.uGalleryGain,
+    uArchGlow: unifiedUniforms.uGalleryGlow,
+    uArchEnv: unifiedUniforms.uGalleryEnv,
+    uArchTint: unifiedUniforms.uGalleryTint,
+    uArchFixed: unifiedUniforms.uGalleryFixed,
+  };
 
   let sumDirty = true;
   const sumLayers = (renderer: THREE.WebGLRenderer): void => {
@@ -466,17 +383,21 @@ export async function loadGalleryArchitecture(
     renderer.setClearColor(0x000000, 1);
     renderer.clear();
     renderer.render(sumScene, sumCamera);
-    for (const f of figures) {
-      renderer.setRenderTarget(f.target);
-      renderer.clear();
-      renderer.render(f.scene, sumCamera);
-    }
     renderer.setRenderTarget(prevTarget);
     renderer.setClearColor(prevClear, prevAlpha);
     renderer.autoClear = prevAutoClear;
     renderer.shadowMap.autoUpdate = prevShadow;
     renderer.xr.enabled = prevXr;
   };
+
+  const ownsEnvCapture = !options.envCapture;
+  const envCapture =
+    options.envCapture ??
+    createGalleryEnvCapture({
+      ...GALLERY_LIGHTING_CONFIG,
+      mirror: options.mirror ?? GALLERY_LIGHTING_CONFIG.mirror,
+      zoneMirrorAt: options.mirrorAt ?? GALLERY_LIGHTING_CONFIG.zoneMirrorAt,
+    });
 
   const group = new THREE.Group();
   group.name = 'gallery_architecture';
@@ -522,13 +443,33 @@ export async function loadGalleryArchitecture(
         metalnessMap: orm,
         metalness: 1.0,
       });
+      if (partName === 'pillar') {
+        material.normalScale.set(
+          GALLERY_LIGHTING_CONFIG.pillarNormalScale,
+          GALLERY_LIGHTING_CONFIG.pillarNormalScale,
+        );
+      }
       if (def.alpha) {
         material.transparent = true;
+        material.opacity = GALLERY_LIGHTING_CONFIG.cobwebOpacity;
+        material.color.setScalar(GALLERY_LIGHTING_CONFIG.cobwebLift);
         material.depthWrite = false;
         material.side = THREE.DoubleSide;
-        material.alphaTest = 0.02;
+        material.alphaTest = 0.05;
+        material.envMapIntensity = 0.0;
       }
-      applyArchLight(material, uniforms, partName === 'torch' ? ARCH_TORCH_LIGHT_CAP : ARCH_NO_LIGHT_CAP);
+      applyGalleryFireLight(material, {
+        uniforms: unifiedUniforms,
+        maxLight: partName === 'torch' ? ARCH_TORCH_LIGHT_CAP : ARCH_NO_LIGHT_CAP,
+        instanced: true,
+        decodeRgbmPow4: false,
+        // Remove the 0.00 upright-layout-solid shadow rectangle baked onto plinth_broken's top face
+        // (pack_0..3, kingsInBake) by bilinearly interpolating plinth_broken's own surrounding baked firelight.
+        inpaintUv1Rect: partName === 'plinth_broken' ? [0.035, 0.65, 0.255, 0.91] : undefined,
+      });
+      if (!def.alpha) {
+        envCapture.registerMaterial(material);
+      }
       disposables.push(material);
 
       const mesh = new THREE.InstancedMesh(geom, material, placings.length);
@@ -562,58 +503,12 @@ export async function loadGalleryArchitecture(
     }),
   );
 
-  // What the gold reflects: the hall itself. The scene sets no environment, so one picture of the hall is taken
-  // all round from the aisle among the lit torches (a cube), blurred by roughness (PMREM) and given to the hall's
-  // materials as their mirror picture. It is taken again when the set of burning torches changes.
-  const mirrorAt = options.mirrorAt ?? ARCH_MIRROR_AT;
-  const mirror = options.mirror ?? 1.6;
-  const cubeTarget = new THREE.WebGLCubeRenderTarget(128, { type: THREE.HalfFloatType });
-  cubeTarget.texture.colorSpace = THREE.LinearSRGBColorSpace;
-  const cubeCamera = new THREE.CubeCamera(0.1, 60, cubeTarget);
-  cubeCamera.position.set(mirrorAt[0], mirrorAt[1], mirrorAt[2]);
-  disposables.push(cubeTarget);
-  let pmrem: THREE.PMREMGenerator | null = null;
-  let envTarget: THREE.WebGLRenderTarget | null = null;
-  let envDirty = mirror > 0;
-  let capturing = false;
-  const takeMirrorPicture = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera): void => {
-    if (!envDirty || capturing) return;
-    envDirty = false;
-    capturing = true;
-    const prevTarget = renderer.getRenderTarget();
-    const prevXr = renderer.xr.enabled;
-    const prevShadow = renderer.shadowMap.autoUpdate;
-    renderer.xr.enabled = false;
-    renderer.shadowMap.autoUpdate = false;
-    try {
-      cubeCamera.update(renderer, scene);
-      pmrem = pmrem ?? new THREE.PMREMGenerator(renderer);
-      const next = pmrem.fromCubemap(cubeTarget.texture);
-      for (const mesh of [...meshes, ...figures.flatMap((f) => f.meshes)]) {
-        const m = mesh.material as THREE.MeshStandardMaterial;
-        m.envMap = next.texture;
-        m.envMapIntensity = mirror;
-        m.needsUpdate = true;
-      }
-      envTarget?.dispose();
-      envTarget = next;
-    } catch (err) {
-      console.warn('[gallery.architecture] mirror picture failed:', err);
-    }
-    renderer.xr.enabled = prevXr;
-    renderer.shadowMap.autoUpdate = prevShadow;
-    renderer.setRenderTarget(prevTarget);
-    const viewport = (camera as THREE.PerspectiveCamera & { viewport?: THREE.Vector4 }).viewport;
-    if (viewport !== undefined) renderer.state.viewport(viewport);
-    capturing = false;
-  };
-
-  // The first mesh that is drawn sums the sheets before the hall reads them, and takes the mirror picture.
+  // The first mesh that is drawn sums the sheets before the hall reads them, and updates the room capture.
   for (const mesh of meshes) {
     mesh.onBeforeRender = (renderer, scene, camera) => {
-      if (capturing) return;
+      if (envCapture.isCapturing()) return;
       sumLayers(renderer as THREE.WebGLRenderer);
-      takeMirrorPicture(renderer as THREE.WebGLRenderer, scene as THREE.Scene, camera);
+      envCapture.update(renderer as THREE.WebGLRenderer, scene as THREE.Scene, camera);
     };
   }
 
@@ -623,7 +518,7 @@ export async function loadGalleryArchitecture(
     const key = layers.map((layer) => (litFlags[layer.torchIndex] ? '1' : '0')).join('');
     if (key !== litKey) {
       litKey = key;
-      envDirty = mirror > 0;
+      envCapture.markDirty();
     }
     layers.forEach((layer, i) => {
       const lit = litFlags[layer.torchIndex] ?? false;
@@ -637,82 +532,6 @@ export async function loadGalleryArchitecture(
         sumDirty = true;
       }
     });
-    for (const f of figures) {
-      f.sheets.forEach((sheet, i) => {
-        const scale = litFlags[sheet.torchIndex] ? sheet.range * torchFlicker(sheet.torchIndex, timeS) : 0;
-        if (scale !== f.scales[i]) {
-          f.scales[i] = scale;
-          f.mats[i]!.uniforms.uScale!.value = scale;
-          f.mats[i]!.visible = scale > 0;
-          sumDirty = true;
-        }
-      });
-    }
-  };
-
-  const adoptFigure = async (root: THREE.Object3D, folder = 'king1'): Promise<number> => {
-    const file = await fetchJson<ArchFigureFile>(`${baseUrl}/${folder}/sheets.json`);
-    if (!file || file.sheets.length === 0) return 0;
-    const target = new THREE.WebGLRenderTarget(file.width, file.height, {
-      type: THREE.HalfFloatType,
-      format: THREE.RGBAFormat,
-      minFilter: THREE.LinearFilter,
-      magFilter: THREE.LinearFilter,
-      depthBuffer: false,
-      stencilBuffer: false,
-      generateMipmaps: false,
-    });
-    target.texture.colorSpace = THREE.NoColorSpace;
-    disposables.push(target);
-    const scene = new THREE.Scene();
-    const mats: THREE.ShaderMaterial[] = [];
-    await Promise.all(
-      file.sheets.map(async (sheet, i) => {
-        const tex = sheetTexture(await loadTexture(texLoader, `${baseUrl}/${folder}/${sheet.file}`, THREE.NoColorSpace, false));
-        const mat = sumMaterial(`arch_figure_light_${folder}_${i}`, undefined, [1, 1, 1]);
-        mat.uniforms.tLayer!.value = tex;
-        mats[i] = mat;
-        disposables.push(tex, mat);
-      }),
-    );
-    for (const mat of mats) {
-      const quad = new THREE.Mesh(sumGeometry, mat);
-      quad.frustumCulled = false;
-      scene.add(quad);
-    }
-    const figureUniforms: ArchLightUniforms = { ...uniforms, uArchLight: { value: target.texture } };
-    const lit: THREE.Mesh[] = [];
-    root.traverse((child) => {
-      if (!(child instanceof THREE.Mesh)) return;
-      const old = child.material as THREE.MeshStandardMaterial;
-      const material = new THREE.MeshStandardMaterial({
-        name: `arch_figure_${folder}_mat`,
-        map: old.map,
-        normalMap: old.normalMap,
-        aoMap: old.aoMap,
-        aoMapIntensity: old.aoMapIntensity,
-        roughnessMap: old.roughnessMap,
-        roughness: old.roughness,
-        metalnessMap: old.metalnessMap,
-        metalness: old.metalness,
-      });
-      applyArchLight(material, figureUniforms);
-      disposables.push(material);
-      const geom = child.geometry as THREE.BufferGeometry;
-      const n = geom.getAttribute('position').count;
-      const rects = new Float32Array(n * 4);
-      for (let v = 0; v < n; v += 1) { rects[v * 4 + 2] = 1; rects[v * 4 + 3] = 1; }
-      geom.setAttribute('aLmRect', new THREE.BufferAttribute(rects, 4));          // the whole sheet is this figure's
-      geom.setAttribute('aUvOff', new THREE.BufferAttribute(new Float32Array(n * 2), 2));
-      child.material = material;
-      child.userData.litBy = 'gallery.architecture';
-      lit.push(child);
-    });
-    figures.push({ target, scene, sheets: file.sheets, mats, scales: file.sheets.map(() => -1), meshes: lit });
-    sumDirty = true;
-    envDirty = mirror > 0;
-    setLitTorches(lastFlags, lastTime);
-    return lit.length;
   };
   let lastFlags: readonly boolean[] = startLit;
   let lastTime = 0;
@@ -722,7 +541,7 @@ export async function loadGalleryArchitecture(
     setLitTorches(litFlags, timeS);
   };
   onLayerHere = () => {
-    envDirty = mirror > 0;
+    envCapture.markDirty();
     setLitTorches(lastFlags, lastTime);
   };
 
@@ -734,10 +553,8 @@ export async function loadGalleryArchitecture(
     uniforms,
     triangles,
     setLitTorches: setLit,
-    adoptFigure,
     dispose: () => {
-      envTarget?.dispose();
-      pmrem?.dispose();
+      if (ownsEnvCapture) envCapture.dispose();
       for (const d of disposables) d.dispose();
     },
   };

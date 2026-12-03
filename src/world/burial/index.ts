@@ -1,5 +1,5 @@
 // Phase 4 builder for Area 8 (The burial chamber & sarcophagus).
-// Deterministic seeded PRNG, procedural Three.js geometry + PBR textures, zero external URLs, zero bpy, zero stand-ins.
+// Deterministic seeded PRNG, staging-in-code Three.js geometry + PBR textures (stand-in), zero external URLs, zero bpy.
 
 import * as THREE from 'three';
 import { hashString, SeededRandom, smoothNoise } from '../../core/random';
@@ -55,7 +55,7 @@ export interface BurialUnitResult {
 
 /**
  * Builds the complete Phase 4 Burial Chamber & Sarcophagus unit (Area 8).
- * 100% deterministic from `seed` and `tier`; zero stand-ins; well within unit and rough-tier budgets.
+ * 100% deterministic from `seed` and `tier`; staging in code (stand-in); well within unit and rough-tier budgets.
  */
 export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitResult {
   const seed = options.seed ?? BURIAL_DEFAULT_SEED;
@@ -69,8 +69,8 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
   const group = new THREE.Group();
   group.name = `area_${BURIAL_AREA_ID}_${BURIAL_UNIT}`;
   group.userData = {
-    isStandIn: false,
-    standin: false,
+    isStandIn: true,
+    standin: true,
     unit: BURIAL_UNIT,
     areaId: BURIAL_AREA_ID,
   };
@@ -89,8 +89,8 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     light.name = spec.id;
     light.position.set(spec.pos[0], spec.pos[1], spec.pos[2]);
     light.userData = {
-      isStandIn: false,
-      standin: false,
+      isStandIn: true,
+      standin: true,
       unit: BURIAL_UNIT,
       areaId: BURIAL_AREA_ID,
       lightGroup: 'fires',

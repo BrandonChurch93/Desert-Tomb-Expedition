@@ -14,6 +14,9 @@ import {
   createInitialInventory,
   canTurnSunDiscAtDoorSeal,
   stepToolsAndMessages,
+  FAR_WORDS_HOLD_SECONDS,
+  FAR_WORDS_FADE_SECONDS,
+  farWordsOpacity,
   proveOutlineActs,
   proveNoDeadEnds,
   proveSetBacksBeforeObstacles,
@@ -660,6 +663,51 @@ describe('proof 5: dropped tool messages and unreachable tool auto-return', () =
     expect(proof.errors.some((e) => e.includes('unreachablePlaces'))).toBe(true);
   });
 
+  // kit/02-SUBJECT.md, The pick-up messages (config messages.note): "if the walker goes more than dropFarM away,
+  // the same words show once at reading distance, in the direction of the thing, then fade".
+  it('lets the far words stand, then fade evenly tick by tick, then go, once for each time the thing is let go', () => {
+    const inv = createInitialInventory();
+    inv.prybar.everPickedUp = true;
+    inv.prybar.location = 'ground';
+    inv.prybar.distanceM = 2.0;
+    const tick = 1 / 60;
+    for (let i = 0; i < 200; i++) stepToolsAndMessages(inv, tick);
+    inv.prybar.distanceM = 4.5;
+    const seen: number[] = [];
+    for (let i = 0; i < 400; i++) {
+      const far = stepToolsAndMessages(inv, tick).filter((m) => m.kind === 'dropped_far_once');
+      if (far.length) {
+        expect(far[0].atReadingDistance).toBe(true);
+        expect(i).toBe(seen.length); // no gap: they stand from the first tick far until they are gone
+        seen.push(far[0].opacity as number);
+      }
+    }
+    const holdTicks = FAR_WORDS_HOLD_SECONDS * 60;
+    const allTicks = (FAR_WORDS_HOLD_SECONDS + FAR_WORDS_FADE_SECONDS) * 60;
+    expect(Math.abs(seen.length - allTicks)).toBeLessThanOrEqual(1);
+    for (let i = 0; i < holdTicks; i++) expect(seen[i]).toBe(1);
+    for (let i = holdTicks + 2; i < seen.length; i++) {
+      expect(seen[i]).toBeLessThan(seen[i - 1]);
+      expect(seen[i - 1] - seen[i]).toBeCloseTo(1 / (FAR_WORDS_FADE_SECONDS * 60), 9); // even steps
+    }
+    expect(seen[seen.length - 1]).toBeGreaterThan(0);
+    expect(seen[seen.length - 1]).toBeLessThan(0.05);
+    expect(farWordsOpacity(0)).toBe(1);
+    expect(farWordsOpacity(FAR_WORDS_HOLD_SECONDS + FAR_WORDS_FADE_SECONDS)).toBe(0);
+    // Back near the thing its words stand above it; far again, the far words do not come a second time.
+    inv.prybar.distanceM = 2.0;
+    const ofBar = () => stepToolsAndMessages(inv, tick).filter((m) => m.thing === 'prybar').map((m) => m.kind);
+    expect(ofBar()).toEqual(['dropped_above']);
+    inv.prybar.distanceM = 4.5;
+    for (let i = 0; i < 60; i++) expect(ofBar()).toEqual([]);
+    // Picked up and let go again: they come once more.
+    inv.prybar.location = 'main_hand';
+    stepToolsAndMessages(inv, tick);
+    inv.prybar.location = 'ground';
+    for (let i = 0; i < 200; i++) stepToolsAndMessages(inv, tick);
+    expect(ofBar()).toEqual(['dropped_far_once']);
+  });
+
   it('shows dropped words after dropSeconds, shows once at reading distance past dropFarM, and clears on pickup', () => {
     const inv = createInitialInventory();
     inv.torch.everPickedUp = true;
@@ -690,9 +738,12 @@ describe('proof 5: dropped tool messages and unreachable tool auto-return', () =
         kind: 'dropped_far_once',
         text: 'Pick up your pry bar.',
         atReadingDistance: true,
+        opacity: 1,
       },
     ]);
-    expect(stepToolsAndMessages(inv, 1.0)).toEqual([]);
+    // The far words stand, then fade, then are gone (kit/02-SUBJECT.md, The pick-up messages).
+    expect(stepToolsAndMessages(inv, 1.0)).toHaveLength(1);
+    expect(stepToolsAndMessages(inv, 5.0)).toEqual([]);
 
     inv.prybar.location = 'main_hand';
     expect(stepToolsAndMessages(inv, 1.0)).toEqual([]);

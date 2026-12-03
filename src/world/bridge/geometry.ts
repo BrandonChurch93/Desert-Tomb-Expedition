@@ -153,8 +153,8 @@ function tagMesh<T extends THREE.Mesh>(
 ): T {
   mesh.name = name;
   mesh.userData = {
-    isStandIn: false,
-    standin: false,
+    isStandIn: true,
+    standin: true,
     unit: BRIDGE_UNIT,
     areaId: BRIDGE_AREA_ID,
     ...extra,
@@ -674,8 +674,8 @@ export function buildBridgeGeometry(
     BRIDGE_SOLIDS.pullChain.centre[2],
   );
   pullChainGroup.userData = {
-    isStandIn: false,
-    standin: false,
+    isStandIn: true,
+    standin: true,
     unit: BRIDGE_UNIT,
     areaId: BRIDGE_AREA_ID,
     moves: true,
@@ -777,8 +777,8 @@ export function buildBridgeGeometry(
   );
   deckGroup.rotation.order = 'YXZ';
   deckGroup.userData = {
-    isStandIn: false,
-    standin: false,
+    isStandIn: true,
+    standin: true,
     unit: BRIDGE_UNIT,
     areaId: BRIDGE_AREA_ID,
     moves: true,
@@ -824,8 +824,8 @@ export function buildBridgeGeometry(
     pivotGroup.position.set(0, spec.pivotY, spec.z);
     pivotGroup.rotation.order = 'YXZ';
     pivotGroup.userData = {
-      isStandIn: false,
-      standin: false,
+      isStandIn: true,
+      standin: true,
       unit: BRIDGE_UNIT,
       areaId: BRIDGE_AREA_ID,
       moves: true,

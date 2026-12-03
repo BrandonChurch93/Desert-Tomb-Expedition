@@ -16,6 +16,8 @@ KIT_TOP = ['AGENTS.md', 'kit', 'config', 'world', 'sound']
 WATCHED = KIT_TOP + ['references', 'planning', 'README.md']
 MINE = ('Addendum ', 'Manager notes')            # how the manager's commits begin
 def mine_path(p):
+    if p == 'sound/cues.json' or (p.startswith('planning/') and p.endswith(' - Sound Cues.json')): return True   # the manager's edit by addendum 006 (kit/12-SOUND.md, section 3)
+    if p.startswith('planning/') and p.endswith(' - Sound Test List Prompts Reading.md'): return True   # the manager's paper, pushed as Manager notes (Swamp d9b3dac)
     return p.startswith('kit/addenda/') or p.startswith('planning/kit-contract/') or p == 'config/showcase.json' or p == 'planning/Desert and Swamp - Manager Notes.md'
 args = sys.argv[1:]; ref = 'origin/main'
 if '--ref' in args: ref = args[args.index('--ref') + 1]

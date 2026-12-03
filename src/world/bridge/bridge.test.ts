@@ -1,7 +1,7 @@
 // Unit tests for src/world/bridge (Phase 4 · Area 5 Chasm & Pendulum Bridge):
 // Verifies deterministic build & update(t), budgets across rough/preview/film tiers,
 // world/layout.json Area 5 bounds, pendulum swing + breakable deck controls,
-// zero stand-in placeholders, and clean dispose().
+// staging-in-code stand-in flags, and clean dispose().
 
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
@@ -185,10 +185,10 @@ describe('src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge)', () => {
     bridge.dispose();
   });
 
-  it('has zero stand-ins, tags every mesh with unit = bridge & areaId = 5, and disposes cleanly', () => {
+  it('tags every code-staged mesh as a stand-in with unit = bridge & areaId = 5, and disposes cleanly', () => {
     const bridge = buildBridgeUnit({ seed: 1, tier: 'rough' });
-    expect(bridge.group.userData.isStandIn).toBe(false);
-    expect(bridge.group.userData.standin).toBe(false);
+    expect(bridge.group.userData.isStandIn).toBe(true);
+    expect(bridge.group.userData.standin).toBe(true);
     expect(bridge.group.userData.unit).toBe(BRIDGE_UNIT);
     expect(bridge.group.userData.areaId).toBe(BRIDGE_AREA_ID);
 
@@ -196,8 +196,8 @@ describe('src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge)', () => {
     bridge.group.traverse((obj) => {
       if (obj instanceof THREE.Mesh) {
         meshCount += 1;
-        expect(obj.userData.isStandIn).toBe(false);
-        expect(obj.userData.standin).toBe(false);
+        expect(obj.userData.isStandIn).toBe(true);
+        expect(obj.userData.standin).toBe(true);
         expect(obj.userData.unit).toBe(BRIDGE_UNIT);
         expect(obj.userData.areaId).toBe(BRIDGE_AREA_ID);
       }
