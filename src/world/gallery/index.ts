@@ -18,6 +18,11 @@ import {
 } from './spec';
 import { createGalleryTextureAtlas } from './textures';
 import { buildGalleryTorches } from './torches';
+import { createGalleryEnvCapture, type GalleryEnvCaptureStats } from './lighting';
+import { hideBay1CodeStaging } from './bay1/hideStaging';
+import { loadGalleryBay1, type LoadedGalleryBay1 } from './bay1/loader';
+import { hideArchitectureStaging, hideBay1Architecture } from './architecture/hideStaging';
+import { loadGalleryArchitecture, type LoadedGalleryArchitecture } from './architecture/loader';
 
 const DEG2RAD = Math.PI / 180;
 
@@ -43,6 +48,9 @@ export interface GalleryBuildResult {
   readonly stats: GalleryStats;
   readonly setLitTorches: (litFlags: readonly boolean[], timeS?: number) => void;
   readonly setLookSampleLighting: () => void;
+  readonly setTier: (tier: string) => void;
+  readonly getEnvCaptureStats: () => GalleryEnvCaptureStats | null;
+  readonly bay1Ready: Promise<LoadedGalleryBay1 | null>;
   readonly dispose: () => void;
 }
 
@@ -176,21 +184,101 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     scorpion.geometry,
   ];
 
+  const envCapture = typeof window !== 'undefined' ? createGalleryEnvCapture() : null;
+  let builtBay1: LoadedGalleryBay1 | null = null;
+  let builtArch: LoadedGalleryArchitecture | null = null;
+  let disposed = false;
+  let lastLit: readonly boolean[] = options.initialTorchesLit ?? LOOK_SAMPLE_TORCHES_LIT;
+  let lastTimeS = 0;
+  let lastBay1Lit = lastLit[0] ?? true;
+
+  const archReady: Promise<LoadedGalleryArchitecture | null> =
+    typeof window !== 'undefined'
+      ? loadGalleryArchitecture({ lit: lastLit, envCapture: envCapture ?? undefined })
+          .then((loaded) => {
+            if (disposed) {
+              loaded.dispose();
+              return null;
+            }
+            builtArch = loaded;
+            hideArchitectureStaging(meshes);
+            loaded.setLitTorches(lastLit, lastTimeS);
+            group.add(loaded.group);
+            return loaded;
+          })
+          .catch((err) => {
+            console.warn('[gallery.architecture] load failed:', err);
+            return null;
+          })
+      : Promise.resolve(null);
+
+  const bay1Loaded: Promise<LoadedGalleryBay1 | null> =
+    typeof window !== 'undefined'
+      ? loadGalleryBay1({ seed, envCapture: envCapture ?? undefined })
+          .then((loaded) => {
+            if (disposed) {
+              loaded.dispose();
+              return null;
+            }
+            builtBay1 = loaded;
+            hideBay1CodeStaging(meshes, torches.lights);
+            loaded.setTorchLit(lastBay1Lit, 0);
+            group.add(loaded.group);
+            return loaded;
+          })
+          .catch((err) => {
+            console.warn('[gallery.bay1] load failed:', err);
+            return null;
+          })
+      : Promise.resolve(null);
+
+  // Stills wait on bay1Ready (src/main.ts), so architecture and bay1 join here;
+  // once both load, bay1's five architecture parts are hidden and King 1 stays.
+  const bay1Ready: Promise<LoadedGalleryBay1 | null> = Promise.all([bay1Loaded, archReady]).then(
+    ([b, a]) => {
+      if (a && b) {
+        hideBay1Architecture(b.group);
+        envCapture?.markDirty();
+      }
+      return b;
+    },
+  );
+
+  const setLitTorches = (litFlags: readonly boolean[], timeS = 0): void => {
+    lastLit = litFlags;
+    lastTimeS = timeS;
+    builtArch?.setLitTorches(litFlags, timeS);
+    torches.setLitTorches(litFlags, timeS);
+    lastBay1Lit = litFlags[0] ?? false;
+    if (builtBay1) {
+      builtBay1.setTorchLit(lastBay1Lit, Math.round(timeS * 60));
+    }
+  };
+
   return {
     group,
     meshes,
     lights: torches.lights,
     scorpionMesh: scorpion.mesh,
     stats,
-    setLitTorches: torches.setLitTorches,
-    setLookSampleLighting: () => torches.setLitTorches(LOOK_SAMPLE_TORCHES_LIT, 0),
+    setLitTorches,
+    setLookSampleLighting: () => setLitTorches(LOOK_SAMPLE_TORCHES_LIT, 0),
+    setTier: (tier: string) => envCapture?.setTier(tier),
+    getEnvCaptureStats: () => envCapture?.getStats() ?? null,
+    bay1Ready,
     dispose: () => {
+      disposed = true;
+      builtBay1?.dispose();
+      builtArch?.dispose();
+      envCapture?.dispose();
       for (const d of disposables) d.dispose();
       materials.dispose();
       atlas.dispose();
     },
   };
 }
+
+export { loadGalleryBay1 };
 
 export {
   GALLERY_AREA_ID,

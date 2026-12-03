@@ -291,6 +291,22 @@
     "farEndBlack": true,
     "scorpionState": "at-rest-in-end-bay"
   },
+  "galleryLighting": {
+    "flameColorLinear": [1.0, 0.69, 0.39],
+    "gain": 1.25,
+    "glow": 0.3,
+    "envKnee": 0.2,
+    "mirror": 1.6,
+    "torchLightCap": 1.5,
+    "torchLiveStrength": 3.2,
+    "torchLiveDistanceM": 14.5,
+    "torchLiveDecay": 1.65,
+    "zoneMirrorAt": [0.0, -1.85, -80.85],
+    "filmPerGoldCapture": true,
+    "filmPerGoldCaptureNearM": 14.0,
+    "filmPerGoldCaptureSize": 128,
+    "filmPerGoldCaptureMaxFrameMs": 120
+  },
   "changelog": [
     {
       "date": "2026-12-03",
