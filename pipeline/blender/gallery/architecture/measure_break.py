@@ -102,7 +102,7 @@ def main():
         fr = [t for t in tri if (uv[t, 0] > 1.64 / 2.9).all() and (uv[t, 1] < 1.24 / 2.9).all()] if r['part'] == 'plinth_broken' else []
         out[name] = dict(n=n, multi=multi, other=other, most=most, tris=len(tri), area=area, vals=vals, fresh=len(fr),
                          fresh_area=sum(np.linalg.norm(np.cross(pos[t[1]] - pos[t[0]], pos[t[2]] - pos[t[0]])) / 2 for t in fr),
-                         texel=1.0 / (r['lightmapRect'][2] * W) * 2.9)
+                         texel=1.0 / (pl['lightmapScaleUnitsPerM'] * W))
     b, w = out['Plinth, left 3'], out['Plinth, left 2']
     L.append(f"| triangles; area of stone, m2 | {b['tris']}; {b['area']:.2f} | {w['tris']}; {w['area']:.2f} |")
     L.append(f"| triangles of the break; their area, m2; the square they share in the chart, m2 | {b['fresh']}; {b['fresh_area']:.2f}; 1.44 | none |")
@@ -135,6 +135,24 @@ def main():
         n /= l; ax = np.zeros(3); k = int(np.argmax(np.abs(n))); ax[k] = np.sign(n[k])
         ang.append(np.degrees(np.arccos(np.clip(n @ ax, -1, 1))))
     L.append(''); L.append("The break's own triangles against the nearest axis: median %.1f, p95 %.1f degrees (%d triangles)." % (np.percentile(ang, 50), np.percentile(ang, 95), len(ang)))
+    # 5. the tops' stripes (follow-up 11, item 3): the share of the normal map's energy (its x and y, the mean taken off) on the
+    #    top's cut that lies within 4 cycles a metre of the strokes' own wave (pitch 39 mm, slant 28.5 degrees: 25.4 cycles a metre)
+    def stripe_share(path):
+        n = np.asarray(Image.open(path).convert('RGB'), np.float64) / 255 * 2 - 1
+        c = n[reg['top']]; hh, ww = c.shape[:2]; ppm = n.shape[0] / 2.9
+        E = sum(np.abs(np.fft.fft2(c[..., k] - c[..., k].mean())) ** 2 for k in (0, 1))
+        fy = np.fft.fftfreq(hh)[:, None] * ppm; fx = np.fft.fftfreq(ww)[None, :] * ppm
+        f0 = np.array([0.55, 1.0]) / 0.045                       # cycles a metre along u and along v (v runs up, rows run down)
+        near = (np.hypot(fx - f0[0], fy + f0[1]) < 4) | (np.hypot(fx + f0[0], fy - f0[1]) < 4)
+        return float(E[near].sum() / E.sum())
+    L.append(''); L.append("| the top's cut of `plinth_normal.png` | before (`dcc68fe`) | now |"); L.append('|---|---|---|')
+    bn = a[a.index('--before-normal') + 1] if '--before-normal' in a else os.path.join(REPO, 'out', 'work', 'arch', 'r12', 'before_maps', 'plinth_normal.png')
+    nowp = os.path.join(P, 'maps', 'plinth_normal.png')
+    def med_tilt(path):
+        n = np.asarray(Image.open(path).convert('RGB'), np.float64) / 255 * 2 - 1
+        return '%.1f / %.1f' % tuple(np.percentile(tilt(n[reg['top']]), [50, 95]))
+    L.append("| share of the energy at the strokes' wave (pitch 39 mm, slant 28.5 degrees) | %s | %.4f |" % (('%.4f' % stripe_share(bn)) if os.path.exists(bn) else 'not at hand', stripe_share(nowp)))
+    L.append("| tilt from the face, degrees: median / p95 | %s | %s |" % (med_tilt(bn) if os.path.exists(bn) else 'not at hand', med_tilt(nowp)))
     txt = '\n'.join(L) + '\n'
     print(txt)
     if '--out' in a:

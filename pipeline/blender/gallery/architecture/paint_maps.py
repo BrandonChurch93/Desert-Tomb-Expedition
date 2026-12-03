@@ -531,8 +531,9 @@ def wall_bands(h, w, ppm_v, wall_h, U_m, Y_m, seed, tile_l):
     band(bt, fz, BLUE * 0.92)
     # frieze: gold line, a row of coloured blocks, gold line, red and green bands, gold top
     FG = GOLD * 0.62      # follow-up 9: half was too deep (0.46 of LOOK's at the right wall's point; the frieze 0.80 of its median, 0.60 of its p95, measure_regions.py)
-    FR = RED * 0.72 + GOLD * 0.10    # the frieze's red and green duller: LOOK's frieze reads [73, 47, 17], the take before [82, 27, 5]
-    FGR = GREEN * 0.80 + GOLD * 0.06
+    FR = (RED * 0.50 + GOLD * 0.30) * 0.90      # follow-up 11: the frieze at the near left read [79, 26, 7] where LOOK reads [65, 45, 17]: the red toward ochre and a tenth deeper (0.72 red, 0.10 gold before)
+    _FR_OLD = RED * 0.72 + GOLD * 0.10    # the frieze's red and green duller: LOOK's frieze reads [73, 47, 17], the take before [82, 27, 5]
+    FGR = GREEN * 0.72 + GOLD * 0.14
     _FG_OLD = GOLD * 0.50      # follow-up 8: the frieze's gold stood at 2.17 times LOOK's at the right wall beside torch 2 (measure_patches.py): worn, half as light
     band(fz, fz + 0.05, FG, 1)
     b0, b1 = fz + 0.05, fz + 0.40

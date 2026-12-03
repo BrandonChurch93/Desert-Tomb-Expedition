@@ -7,7 +7,7 @@ branch are baked with exactly this emitter.
 ## Its kind
 
 Cycles, CPU. The world is black (background strength 0). One torch is baked at a time: one sheet (or channel) a torch.
-A flame is eight point lights (seven until follow-up 10), all of colour `(1.0, 0.60, 0.27)` (linear), none of them a mesh:
+A flame is nine point lights (seven until follow-up 10, eight in it), all of colour `(1.0, 0.60, 0.27)` (linear), none of them a mesh:
 
 | part | height over the fire point's y, m | radius (`shadow_soft_size`), m | watts (Blender `energy`) | moved toward the aisle, m | reach, m |
 |---|---|---|---|---|---|
@@ -18,18 +18,35 @@ A flame is eight point lights (seven until follow-up 10), all of colour `(1.0, 0
 | glow 1 | 0.68 | 0.12 | 260 | 0.40 | 1.5 |
 | glow 2 | 1.00 | 0.12 | 150 | 0.40 | 1.5 |
 | glow 3 | 1.40 | 0.12 | 60 | 0.40 | 1.5 |
-| glow 4 (follow-up 10) | 2.00 | 0.20 | 240 | 0.90 | 2.6 |
+| glow 4 (follow-up 10; 240 W and a reach of 2.6 m until follow-up 11) | 2.00 | 0.20 | 110 | 0.90 | 2.2 |
+| glow 5 (follow-up 11) | 2.60 | 0.12 | 70 | 0.95 | 1.1 |
 
 The flame's four lights hold 500 W together (`ARCH_LIGHT_W`). The three glow lights are the picture's glare up the
 pillar's shaft, put into the sheet; with a reach of 1.5 m they light the shaft and the bell over it and little else. A king
 who stands further than 1.5 m from every glow light takes nothing from them and may leave them out.
-Glow 4 (follow-up 10) stands 1.0 m under the beam's underside (y +1.0), 0.9 m out from the flame toward the aisle, with a
-reach of 2.6 m: it puts `LOOK`'s warm pool on the beam's underside over each flame and leaves the stretch between two
-flames darker. It is the picture's glare put into the sheet, not a flame's physics. MEASURED in a trial (six lit torches,
-512 px, 16 samples, sheet values at points, with glow 4 at 180 W against without): the underside over torch left 3 2.09
-times, between torches 2 and 3 1.19 times; the frieze 1.06, the upper wall 0.89 and the column's side away from the flame
-0.82 (noise of 16 samples in the last two: UNKNOWN which part is the light's). A king's head that stands within 2.6 m of
-it takes light from it: a king's builder who bakes with this emitter adds it.
+### What each glow light stands for in `LOOK`
+
+None of the five is a flame's physics: each puts into the sheet a brightness that `LOOK`, a painted picture, shows near a
+flame and that the flame's own four lights, with stone that bounces, do not give.
+
+| light | what it stands for in `LOOK` | by which measure |
+|---|---|---|
+| glow 1 (0.68 m over the fire point) | the shaft at its brightest just over the flame's tip: the picture's glare on the gold | `LOOK` reads the shaft 2.5 times its value beside the flame at -0.45 m, 1.9 times at -0.05 m (`measure_shafts.py`, `shaft_table.md`) |
+| glow 2 (1.00 m) | the shaft still bright halfway to the capital | about 1 times the value beside the flame at +0.5 m |
+| glow 3 (1.40 m) | the top band under the bell, still lit | 0.3 times at +1.25 m; 60 W since follow-up 8 (the top band stood at 0.40 of `LOOK`'s) |
+| glow 4 (2.00 m, 0.9 m toward the aisle) | the broad warmth of the beam's underside around a capital | `measure_regions.py`, soffits within 0.6 m of a fire along the hall: `LOOK`'s median 0.0339; without it the take stood at 0.36 of that, with it at 240 W at 1.47 |
+| glow 5 (2.60 m, 0.95 m toward the aisle) | the warm pool on the beam's underside close over each flame, which falls dark between two flames | the same region's 95th percentile: `LOOK` 0.173 over the flames against 0.112 between them; the take with glow 4 alone stood at 0.47 of `LOOK`'s over the flames, evenly lit |
+
+Glow 4 stands 1.0 m under the beam's underside (y +1.0), 0.9 m out from the flame toward the aisle. Follow-up 11: 110 W
+with a reach of 2.2 m (240 W and 2.6 m lit the underside evenly along its length, 1.47 times `LOOK`'s median over the flames,
+and lifted the frieze from 0.56 to 0.75 of `LOOK`'s: the frieze stands 1.9 m from it, where the window of 2.2 m leaves 0.20
+of the light against 0.51 before). Glow 5 stands 0.4 m under the underside (y +1.6), 0.95 m out, with a reach of 1.1 m:
+the frieze (1.95 m away) and the wall take nothing from it; the bell's lip stands 0.67 m from it and takes some.
+MEASURED in a trial in follow-up 10 (six lit torches, 512 px, 16 samples, sheet values at points, with glow 4 at 180 W and
+2.6 m against without): the underside over torch left 3 2.09 times, between torches 2 and 3 1.19 times; the frieze 1.06.
+Glow 5 has had no trial of its own: its numbers are STATED from the distances, the take's stills are its measure.
+A king's head that stands within 2.2 m of glow 4 or 1.1 m of glow 5 takes light from it: a king's builder who bakes
+with this emitter adds both.
 "Toward the aisle": x moves by 0.40 m toward x = 0 (a left torch at x -3.4 has its glow lights at x -3.0).
 
 Each light's strength is cut by a window on the ray's length d, as a node tree on the light
@@ -97,7 +114,7 @@ second UV layer, at the place his own file gives him; sheets go to `ARCH_KING_OU
 `fires_<side><n>_king1.png` and `.json`, one a torch within 10 m of him. It does not yet take another king's
 model or name: that is missing. Until it does, a king's builder has two ways:
 
-1. Build the same seven lights in his own bake script from the table above (the lines of `bake_lightmaps.py` from
+1. Build the same nine lights in his own bake script from the table above (the lines of `bake_lightmaps.py` from
    `ld = bpy.data.lights.new('fire', 'POINT')` to the glow lights' loop are the whole of it), with the hall's GLBs
    under `public/assets/gallery/architecture/` loaded as the stone that shadows and bounces.
 2. Ask the hall's builder to bake his sheets: the model's path and the commit are all that is needed.
