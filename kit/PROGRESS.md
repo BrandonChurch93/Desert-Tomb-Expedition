@@ -4,16 +4,16 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
-- Build: not started. The kit is final (Dec 2, 2026): Brandon lifted his hold on the final plan that day (`hold.liftedWords`).
-- Phase: none
+- Build: in progress. Started Dec 2, 2026, 5:30 PM MT, in the chat titled "Desert Tomb Expedition (Planning)", on Brandon's opener and his words "Start it here" ("Notes from Brandon"). The kit is final (Dec 2, 2026): Brandon lifted his hold on the final plan that day (`hold.liftedWords`).
+- Phase: 0 (Ground truth), in progress
 - Review stop 1 (Phase 3, holds recording the full film): not reached
 - Review stop 2 (the sound test, from Phase 2; holds every further paid ElevenLabs call, except the remakes his notes on the test ask for): not reached
 - Review stop 3 (Phase 6, holds the final render and `BUILD COMPLETE`): not reached
-- Opener hold: not checked
+- Opener hold: none
 - Quality check: not reached
-- Wake-up: not set
+- Wake-up: set. Dec 2, 2026, 5:40 PM MT: one repeating wake-up into this chat every `work.statusMaxGapMinutes` minutes, named "Desert Tomb Expedition - build wake-up", id `5dbbe003-4439-49f4-8420-344b8c6a1a21`, first run 6:10 PM MT. What it does when it fires in the middle of a turn is UNKNOWN (`kit/shared/PERPLEXITY-FACTS.md`); what is seen is logged under "Workspace record"
 - Extensions: 0
-- Shared rules: `kit/shared/` copied from `studio-workflow` at commit: `f3d58b2`, by the planner on Dec 1, 2026. The Builder's own copy in Phase 0: not copied
+- Shared rules: `kit/shared/` copied from `studio-workflow` at commit: `f3d58b2`, by the planner on Dec 1, 2026. The Builder's own copy in Phase 0: done Dec 2, 2026, 5:41 PM MT, from a fresh clone of `studio-workflow` at commit `7921650` (its newest, of Dec 2, 2026, 1:03 PM MT). Five files copied: `HOUSE-RULES.md`, `quality-bar.md`, `status.md`, `openers.md`, `closing-blocks.md`. MEASURED: each is byte for byte the copy that was here, so the copy changed nothing. The sixth, `PERPLEXITY-FACTS.md`, was not copied and stands as the planner left it (addendum 001, Part E): the newer file holds a section with details of an account of Brandon's, and this repo is public. The lead read the newer file where it lies, in the private repo at that commit, and follows it. MEASURED: against the copy here it differs in the line with its date and in that one section and in nothing else, so there is nothing new in it for the tasks
 - Review page: none
 - Live address: none
 - Repo: public. MEASURED by the planner, Dec 2, 2026, 5:32 AM MT. It stays public while the build runs (`repo.publicNote`).
@@ -22,7 +22,60 @@ The "Build:" line takes one of three values: `not started`, `in progress`, `comp
 
 ## Opener
 
-none. Phase 0 records here, word for word, the opener that started the build, and checks that it carries every field of the one in `kit/10-KICKOFF.md`, Start the build. Phase 0 then runs the opener check: it compares the opener with the config, line by line, and logs under "Notes from Brandon" both readings of every line that differs from the config, and of each of the three sentences that is missing from its Notes (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground truth). Where its ElevenLabs line names a smaller number than `elevenlabs.cap`, or no number, or its Notes leave out the sentence on the private sound repo, no paid call is made until the manager's addendum, and the "Opener hold" line under Status says so (the same place).
+Recorded word for word, as Brandon pasted it in this chat on Dec 2, 2026, 5:28 PM MT:
+
+```
+BUILD MODE
+Project: Desert Tomb Expedition
+Mode: Multi-agent
+Repo: https://github.com/BrandonChurch93/Desert-Tomb-Expedition (branch main)
+Kit path: AGENTS.md and kit/
+Final resolution: 4K only
+Render host: Asked before the final render, with the measured numbers. Cloud until then
+Music file: None yet. Brandon hand-picks royalty-free music. The cut is made on a marked grid until his file arrives, and the final render waits for it
+ElevenLabs budget: 3,000 credits. This is the first cap, for the sound test. The full 15,000 comes only after Brandon has heard the sound test and approved it
+Quality clock: 36 hours
+Review stops: Three. 1: the first finished area, with the human-motion clip. 2: the sound test. 3: the whole piece
+Notes: This chat builds the showcase version only: the world at full quality and the film made from it. The repo is the plan. Read AGENTS.md, then kit/00-README.md, then the kit in its order, and work from start to finish. The hold on the final plan is lifted. The final picture set of this project is approved, and its pictures are the targets. Generated sound files are kept in a private repo that the lead of this chat creates, Desert-Tomb-Expedition-Sound; none is committed to the public repo as a file of its own or published at an address by itself. The prompt text for the With Prompt cut is asked at the rough cut. A message that starts with MANAGER: is from the manager, the Desert/Swamp VR manager, https://www.perplexity.ai/computer/tasks/e3024a60-59ab-4d07-9194-addf68eb2230 (AGENTS.md, The manager).
+```
+
+How the build was started. The chat he pasted it into is the one the pictures and the world data were made in, titled "Desert Tomb Expedition (Planning)", not a chat titled "Desert Tomb Expedition (Building)" (`kit/10-KICKOFF.md`, Start the build). The lead asked him whether he wanted the build started in this chat all the same. Brandon, Dec 2, 2026, 5:30 PM MT: "Start it here". The manager's mail of 5:34 PM MT says the same: this chat is the build chat, and it is not renamed ("Calls by the manager").
+
+The first-minute check (`kit/shared/openers.md`). MEASURED: the block carries every field of the `BUILD MODE` opener (Project, Mode, Repo, Kit path, Final resolution, Render host, Music file, ElevenLabs budget, Quality clock, Review stops, Notes), no placeholder is left in it, and it lists no attachment. Mode: Multi-agent; this chat can make helper agents.
+
+The opener check (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground truth, step 1; addendum 001, Part C). Run by code on Dec 2, 2026, 5:33 PM MT on the planning-era clone and again at 5:44 PM MT on the fresh clone the build works in.
+
+- The whole block against `kit/10-KICKOFF.md`, lines 23 to 34. MEASURED: 12 lines pasted, 12 lines in the kit, each the same byte for byte, at commit `5c21609` and at the commit the build started from, `73433df`. No difference, so nothing is read two ways.
+- Final resolution: the opener says "4K only"; `film.finalResolution` is "4K only". The same.
+- ElevenLabs budget: the opener says 3,000 credits, the first cap; `elevenlabs.cap` is 3000. The same number, not a smaller one.
+- Quality clock: the opener says 36 hours; `quality.hours` is 36. The same.
+- Review stops: the opener says three: 1, the first finished area, with the human-motion clip; 2, the sound test; 3, the whole piece. `review.stops` holds 3: id 1 in Phase 3, id 2 in Phase 2, id 3 in Phase 6. The same.
+- The sentence of the Notes on the hold: there ("The hold on the final plan is lifted."). `hold.liftedWords` holds his words.
+- The sentence on the pictures: there ("The final picture set of this project is approved, and its pictures are the targets."). `keysPendingWords` holds his words, and `keysPending` is empty.
+- The sentence on the private sound repo: there, and it names `Desert-Tomb-Expedition-Sound`, the name in `elevenlabs.sourceRepo`.
+- Result: nothing differs and nothing is missing. No line went to the manager for a difference. "Opener hold" under Status reads `none`.
+
+### The start check
+
+`kit/08-BUILD-ORDER.md`, Before Phase 0, in every task. Run by code on Dec 2, 2026, 5:33 PM MT and again at 5:44 PM MT on the fresh clone. Result: passed.
+
+- The kit does not say draft: the "Build:" line of this file read "not started. The kit is final (Dec 2, 2026) ..." before the build wrote on it, and the first lines of `kit/10-KICKOFF.md` say that the hold was lifted on Dec 2, 2026. MEASURED.
+- The kit does not sit under `planning/kit-draft/`: that folder is not in the repo, and the kit is at the root. MEASURED.
+- `elevenlabs.cap` reads 3000 and `elevenlabs.heldForNotes` reads 600: each is a number.
+
+The seven keys as they read in `config/showcase.json` at commit `73433df`:
+
+- `hold.liftedWords`: "Brandon, Dec 2, 2026, 10:50 AM MT: \"Awesome, yeah everything you just said sounds great to me. Let's get the models to work on this as soon as you're done with the plan.\" It answers the manager's reply of about 10:47 AM MT to his message of 10:42 AM MT, which reads, whole, in its three paragraphs: \"For the sound on 11 labs, don't forget on model v4 were able to put brackets and explain the sounds like [this]\" \"I think I'm OK with a 15,000 budget each. But I think we need to have a sound test upfront probably wants the first like a couple thousand tokens are spent. They can put together videos of the sound effects and I can listen to them before proving more budget spend so I think we need like a beginning cap of like two or 3000 and then once that sounds good and as approved then they get access to the full 15,000 to finish the project.\" \"I noticed that the chats aren't actually working? Is that because you're still riding the plan?\" The manager's reply began, in the manager's own words: \"Yes, that is the reason. The two project chats finished their part last night (pictures and maps) and have nothing to build from until the plan is final. The plans are written as drafts here and were checked through the night. They stay drafts under your hold from yesterday, and each build starts on your word.\" His answer names the plan and asks for the builds to begin once it is done: that is his word lifting the hold. The manager's read-back to him, 10:50 to 10:53 AM MT, the manager's own words: \"Your hold on the final plans is lifted.\" He has not answered the read-back, and silence is not his yes. So the opener he pastes says it too (kit/10-KICKOFF.md, Start the build: The hold on the final plan is lifted.), and his paste is his word for it."
+- `quality.hours`: 36
+- `quality.pickedOn`: "Brandon, Dec 2, 2026, 10:50 AM MT: \"Awesome, yeah everything you just said sounds great to me. Let's get the models to work on this as soon as you're done with the plan.\" It answers the manager's reply of about 10:47 AM MT to his message of 10:42 AM MT, which reads, whole, in its three paragraphs: \"For the sound on 11 labs, don't forget on model v4 were able to put brackets and explain the sounds like [this]\" \"I think I'm OK with a 15,000 budget each. But I think we need to have a sound test upfront probably wants the first like a couple thousand tokens are spent. They can put together videos of the sound effects and I can listen to them before proving more budget spend so I think we need like a beginning cap of like two or 3000 and then once that sounds good and as approved then they get access to the full 15,000 to finish the project.\" \"I noticed that the chats aren't actually working? Is that because you're still riding the plan?\" By the manager's own account of that reply, which is not kept word for word past its opening, it listed three numbers as still his: 36 hours of quality time each, one 4K film each, and three review stops each. He named no number of hours himself: 36 is the manager's recommendation of Dec 1, 2026, and his answer is his yes to it. The manager's read-back to him, 10:50 to 10:53 AM MT, the manager's own words: \"36 hours of quality time each, one 4K film each, three review stops each.\" He has not answered the read-back, and silence is not his yes. So the opener he pastes names the number (kit/10-KICKOFF.md, Start the build: Quality clock: 36 hours), and his paste is his word for it."
+- `film.finalResolution`: "4K only"
+- `film.finalResolutionWords`: "Brandon, Dec 2, 2026, 10:50 AM MT: \"Awesome, yeah everything you just said sounds great to me. Let's get the models to work on this as soon as you're done with the plan.\" It answers the manager's reply of about 10:47 AM MT to his message of 10:42 AM MT, which reads, whole, in its three paragraphs: \"For the sound on 11 labs, don't forget on model v4 were able to put brackets and explain the sounds like [this]\" \"I think I'm OK with a 15,000 budget each. But I think we need to have a sound test upfront probably wants the first like a couple thousand tokens are spent. They can put together videos of the sound effects and I can listen to them before proving more budget spend so I think we need like a beginning cap of like two or 3000 and then once that sounds good and as approved then they get access to the full 15,000 to finish the project.\" \"I noticed that the chats aren't actually working? Is that because you're still riding the plan?\" By the manager's own account of that reply, which is not kept word for word past its opening, it listed three numbers as still his: 36 hours of quality time each, one 4K film each, and three review stops each. He did not name the resolution himself: one 4K film is the manager's recommendation of Dec 1, 2026, and his answer is his yes to it. Of the opener's four answers it is 4K only. The manager's read-back to him, 10:50 to 10:53 AM MT, the manager's own words: \"36 hours of quality time each, one 4K film each, three review stops each.\" He has not answered the read-back, and silence is not his yes. So the opener he pastes says it (kit/10-KICKOFF.md, Start the build: Final resolution: 4K only), and his paste is his word for it."
+- `review.words`: "Brandon, Dec 2, 2026, 10:50 AM MT: \"Awesome, yeah everything you just said sounds great to me. Let's get the models to work on this as soon as you're done with the plan.\" It answers the manager's reply of about 10:47 AM MT to his message of 10:42 AM MT, which reads, whole, in its three paragraphs: \"For the sound on 11 labs, don't forget on model v4 were able to put brackets and explain the sounds like [this]\" \"I think I'm OK with a 15,000 budget each. But I think we need to have a sound test upfront probably wants the first like a couple thousand tokens are spent. They can put together videos of the sound effects and I can listen to them before proving more budget spend so I think we need like a beginning cap of like two or 3000 and then once that sounds good and as approved then they get access to the full 15,000 to finish the project.\" \"I noticed that the chats aren't actually working? Is that because you're still riding the plan?\" By the manager's own account of that reply, which is not kept word for word past its opening, it listed three review stops each as still his and named them: the first finished area, his sound test, the whole piece. The second is his own idea: the second paragraph of his 10:42 AM MT message, above, asks for a sound test he can listen to before more is spent. He did not name the number of stops himself: three is the manager's proposal of Dec 1, 2026, and his answer is his yes to it. The manager's read-back to him, 10:50 to 10:53 AM MT, the manager's own words: \"36 hours of quality time each, one 4K film each, three review stops each.\" He has not answered the read-back, and silence is not his yes. So the opener he pastes names the three (kit/10-KICKOFF.md, Start the build: Review stops), and his paste is his word for them."
+- `keysPendingWords`: "Brandon, Dec 2, 2026, 10:50 AM MT: \"Awesome, yeah everything you just said sounds great to me. Let's get the models to work on this as soon as you're done with the plan.\" It answers the manager's reply of about 10:47 AM MT to his message of 10:42 AM MT, which reads, whole, in its three paragraphs: \"For the sound on 11 labs, don't forget on model v4 were able to put brackets and explain the sounds like [this]\" \"I think I'm OK with a 15,000 budget each. But I think we need to have a sound test upfront probably wants the first like a couple thousand tokens are spent. They can put together videos of the sound effects and I can listen to them before proving more budget spend so I think we need like a beginning cap of like two or 3000 and then once that sounds good and as approved then they get access to the full 15,000 to finish the project.\" \"I noticed that the chats aren't actually working? Is that because you're still riding the plan?\" The manager's reply listed what was left before the builds could start, in the manager's own words: \"What is left before the builds can start, all yours:\" The first line under that began, in the manager's own words: \"The two final picture sets from last night.\" Past its opening that reply is not kept word for word. By the manager's own account it offered him the words Pictures yes for the two sets and noted his words of Dec 1, 2026, 11:51 PM MT on the pictures he had just been sent. He did not use the offered words: his answer is a yes to the whole reply. The manager's read-back to him, 10:50 to 10:53 AM MT, the manager's own words: \"Pictures: both final sets are approved and become the targets.\" He has not answered the read-back, and silence is not his yes. So the opener he pastes says it (kit/10-KICKOFF.md, Start the build: The final picture set of this project is approved, and its pictures are the targets.), and his paste is his word for it. The manager moved every picture that stood in keysPending to keys on Dec 2, 2026, before a build had started, and each unit's pictures from its pending list to its keys list (units), so that the kit he starts is the kit his paste speaks of; keysPending is empty and so is every pending list. A picture the manager adds later comes by addendum, and stands in keysPending until Brandon's own words on it are in the config."
+
+### The pictures at the start
+
+`AGENTS.md`, Stop conditions, the first. MEASURED Dec 2, 2026, 5:37 PM MT on the fresh clone: every picture of `keys` (23 entries) is there and its sha256 equals the one in the config; `keysPending` is empty. The check is run again at the start of every task.
 
 ## Latest pictures
 
@@ -40,7 +93,7 @@ From Phase 2 on, two teams work at the same time and the lead builds nothing (`k
 
 | Phase | Plain summary (one line) | Brandon receives | Status |
 | --- | --- | --- | --- |
-| 0 | Ground truth: measure the workspace, pin every version, set up the repo's tools, create the private sound repo | The first status with his look pick and a still of the heavy test scene | pending |
+| 0 | Ground truth: measure the workspace, pin every version, set up the repo's tools, create the private sound repo | The first status with his look pick and a still of the heavy test scene | in progress |
 | 1 | The adventure on paper and the rough cut: the whole route written out step by step, and the film cut from the pictures | The rough cut made from the pictures on the cut list, and the question for the prompt text | pending |
 | 2 | Engine and blockout: the whole walk from start to end on grey stand-ins. The sound test (row 1 of `elevenlabs.order`) is started at the start of the phase and does not wait for the other steps | The whole walk on grey stand-ins at the live address, a preview of the blockout walk, the first motion test clip. Review stop 2, the sound test, in the first status after row 1 of `elevenlabs.order` ends, in Phase 2 or in whatever phase the build then is. It holds further paid ElevenLabs calls and never the gate of the phase; while rows 2 to 5 wait for his approval, the final render and `BUILD COMPLETE` wait for them | pending |
 | 3 | The look sample: the gallery of kings (`gallery`) finished, with the method tests; the parts of `burial`, `keyroom`, `bridge` and `pillars` that the frames of Review stop 1 have in sight; the scorpion, made for the creature motion test and in sight where it rests; the hands and the tools the human-motion clip shows | Review stop 1: the look-sample unit as two stills (one beside his look pick, one beside its scene picture), a clip of it, the human-motion test clip | pending |
@@ -115,7 +168,19 @@ none
 
 ## Decisions made by the Builder
 
-none
+- Dec 2, 2026, 5:36 PM MT. Where the build works: a fresh clone of `repo.branch`, in a new folder of the lead's workspace. Nothing from the folders this workspace kept from planning goes into the repo; they are left where they are, none is deleted, and no picture file of theirs is opened. A picture is opened only from this clone, as the file the config names, unmarked. Why: the manager's mail of 5:34 PM MT ("Calls by the manager").
+- Dec 2, 2026, 5:36 PM MT. Helpers: new ones are made for the build. The thirteen helpers of the picture rounds that this chat still lists are left idle and are not reused. Why: the same mail.
+- Dec 2, 2026, 5:36 PM MT. The chat keeps its title, "Desert Tomb Expedition (Planning)". Every name of the build is `name` in the config, the project's name without the stage tag, as the house rules have it. Why: the same mail.
+- Dec 2, 2026, 5:40 PM MT. The wake-up: one repeating automation into this chat, every `work.statusMaxGapMinutes` minutes, with a fixed short text: read `kit/PROGRESS.md`, carry on, deliver the status that is due. It is paused only at the three waits `AGENTS.md`, Waits, names, and removed when `BUILD COMPLETE` is delivered.
+- Dec 2, 2026, 5:41 PM MT. `vercel.json`, its two locks and the mark (addendum 001, Part A, rules 23 and 24). The file is in the first commit the build pushes.
+  - Lock 1, which branches deploy: `git.deploymentEnabled` is `false`, so a push to any branch starts no deployment (STATED on Vercel's page, https://vercel.com/docs/project-configuration/git-configuration; not tried here).
+  - Lock 2, the skip step: `ignoreCommand`. It ends with 1, which lets a build go on, in one case only: the branch Vercel hands it (`VERCEL_GIT_COMMIT_REF`) is `repo.branch`, and the commit message Vercel hands it (`VERCEL_GIT_COMMIT_MESSAGE`) holds the mark as a whole line of its own. In every other case it ends with 0, which skips the build: no mark, the mark inside a longer line, another branch, nothing handed over, or the search tool missing. The command is 183 characters; Vercel's schema allows 256 (MEASURED from https://openapi.vercel.sh/vercel.json).
+  - The mark is this line, taken only whole, with nothing before or after it on its line: `Vercel-Deploy: desert-tomb-expedition marked-by-lead`. No other commit message of this build holds that line. A commit message that speaks of the mark calls it "the mark" and does not write it out.
+  - A marked commit, of which there is none before Brandon's go (rules 25 and 30): the last commit of its push on `repo.branch`. Its message carries the mark as its first line, so that the mark is there even if Vercel hands over only the start of a long message (how much it hands over is UNKNOWN). Its `vercel.json` opens lock 1 for `repo.branch` alone by setting `git.deploymentEnabled` to an object in which the patterns `**` and `*` are `false` and `repo.branch` is `true`: a branch the object does not name would deploy, and a branch that matches several entries deploys if one of them is `true` (both STATED on the same page; not tried). The commit after it sets `git.deploymentEnabled` back to `false`. Neither commit changes a file of the world.
+  - The hand run before the first push, with the values Vercel would hand over, the command taken from the file and run with `bash` and with `sh` on the lead's machine. MEASURED, Dec 2, 2026, 5:41 PM MT: branch `main` and the mark as a whole line of the message: ended with 1 (build). Branch `main` and an ordinary message with no mark: ended with 0 (skip). Also ended with 0, each tried: the mark inside a longer line; the mark with a space after it; the mark with a carriage return after it; the mark in other letter case; an agent's branch with the mark; a branch named `main-2` with the mark; no branch and no message handed over; an empty message; a machine with no `grep` on its path. `node tools/vercel-locks.mjs` runs all of it again from the file and the config and fails if a lock is not as expected; it is run before any commit that touches `vercel.json`.
+  - What Vercel itself does with the file is UNKNOWN until a project is connected (rule 24).
+- Dec 2, 2026, 5:45 PM MT. Where the start check is logged: this file has no section for it, so it is kept under "Opener", as "The start check", with the pictures' check of the first stop condition beside it.
+- Dec 2, 2026, 5:45 PM MT. Reading after a compaction. `AGENTS.md`, Memory, is followed for this file, the addenda and the shared rules: they are read again from disk, whole. The "Read first" files of Phase 0 are the whole kit, about 730 KB. The lead reads each of them whole once, keeps its own notes on each outside the repo, and after a compaction reads those notes again together with the parts of the kit that the step in hand names; a kit file is read again from disk whenever a step rests on it. The kit files stay the plan: the notes add nothing and are never quoted as the kit. Why: reading the whole kit again after every compaction would by itself fill the lead's working memory and bring on the next compaction. The manager is told in one line.
 
 ## Calls by the manager
 
@@ -156,11 +221,25 @@ From planning. The Builder logs later calls under these.
 - Dec 2, 2026, 1:59 PM MT (the manager's call): the opener check. The opener is Brandon's to paste, and he may change a line before he pastes. Compare the opener with the config, line by line: the final resolution (`film.finalResolution`), the ElevenLabs budget (`elevenlabs.cap`), the quality clock (`quality.hours`), the review stops (`review.stops`), and the three sentences of its Notes on the hold, the pictures and the private sound repo (`hold.liftedWords`, `keysPendingWords`, `elevenlabs.sourceRepo`). A field of the opener that is missing is the first-minute check of `kit/shared/openers.md`: stop and ask for it. Where a line differs from the config, or one of the three sentences is missing from its Notes, log both as they read under "Notes from Brandon" in `kit/PROGRESS.md`, write one `FOR THE MANAGER:` line, change no config, and keep building from the config. Two things follow at once, because they only ever lower a spend: where the opener's ElevenLabs line names a smaller number than `elevenlabs.cap`, or no number, no paid call is made until the manager's addendum, which, where the line names a number, sets the cap to it and with it the credits kept for his notes and the test list; and where the sentence on the private sound repo is missing, the repo is not created and no paid call is made until the manager's addendum. Either is a hold of the opener check. Write the result of the check on the "Opener hold" line under Status in `kit/PROGRESS.md`: `none`, or what is held back. `npm run sound` makes no paid call unless that line reads `none`, and a hold written there is changed to `none` only on the manager's addendum. Where the sentence on the pictures is missing, the pictures of `keys` stay the targets by the manager's call, and no message to him says that Brandon approved the set until the manager's addendum brings his words on it: where a message would say "its approved picture", it says "its picture" (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground truth).
 - Dec 2, 2026, 1:59 PM MT (the manager's call): how a stop is shown. At a review stop no picture or video sent is taller than about 1.5 times its width. The `REVIEW` block, with its one question, is the first message of the stop; where one message cannot carry every file, the rest follow at once in the next (`kit/08-BUILD-ORDER.md`, The three review stops; `AGENTS.md`, Showing the work).
 
-Later calls: none
+Later calls:
+
+- Dec 2, 2026, 3:54 PM MT: addendum 001 (`kit/addenda/001-hosting-pushes-opener.md`), in force since before the build started. How each part is applied:
+  - Part A, where things are hosted. Done before the first push: `vercel.json` with both locks shut is in the first commit the build pushes, the skip step was run by hand both ways, and the mark is written under "Decisions made by the Builder". Kept from here on: the working address and the working review page are published the plain way and never opened up; after every publish one look without an account, which must be refused, with its still or text kept; every gate that names the live address is met at the working address signed in, or, if no browser of the build can open it, on the same built files served in the workspace with the record of the publish; nothing of this build goes up on Vercel before Brandon's go, and no commit is marked before it; `README.md` names no Perplexity address; the "Live address" and "Review page" lines under Status keep the working address, marked as private. Phase 0 still measures and logs: whether a browser of the build can open the private working address, the headset permission there, and what GitHub shows of a Vercel project.
+  - Part B, a failed push. No paid call is made while the newest push to the private sound repo has not gone through, and `npm run sound` checks it before each paid call. Two failed pushes in a row to one repo: one line to the manager at once, and the paid calls rest. No paid call has been made.
+  - Part C, an edited opener. The whole pasted block was compared with lines 23 to 34 of `kit/10-KICKOFF.md`. MEASURED: no difference ("Opener"). "Opener hold" reads `none`.
+  - Part D, the first cap and clock times. 3,000 stands as he pasted it. A time of day without a zone is read as Mountain Time.
+  - Part E, the copy of the shared rules. Five files copied; `kit/shared/PERPLEXITY-FACTS.md` left as it stood; the newer file read where it lies; the commit, and why the one file was not copied, are on the "Shared rules" line under Status. Nothing of the newer section is written in this repo.
+- Dec 2, 2026, 5:34 PM MT: the manager's mail to this chat, in five parts. Its calls on how the build is done count as addenda from that moment.
+  - Parts 1 and 3 are named here by their headings only, as the mail asks: "1. Brandon's words in my chat since your start" and "3. The rest of the hosting note (addendum 001, Part E, rule 3)". Both were read and are followed. Nothing of either is written into this repo.
+  - Part 2. This chat is the build chat, and it is not renamed. The build works in a fresh clone of `main`, in a new folder. Nothing from the disk of the planning time goes into the repo; those files are left where they are or moved aside, and none is deleted; if one of them seems needed, it is named to the manager in one line first. No picture file of that disk is opened. New helpers are made for the build; the helpers of the picture rounds are not reused and are left idle; if new helpers cannot be made, the manager is told in one line.
+  - Part 4. Every `FOR THE MANAGER:` line is sent to the manager's chat as mail as well as written in the status. One line by mail when a phase ends and when a review stop is shown, with the commit. No answer is waited for.
+  - Part 5. A new cap, his approval of the sound test, or a model he names reaches the build only by the manager's addendum.
 
 ## Notes from Brandon
 
-none
+- Dec 2, 2026, 5:11 PM MT, in this chat: "Start listen to manager". Read as: the wait this chat was in is over, and what the manager sends is followed. The manager was told by mail.
+- Dec 2, 2026, 5:28 PM MT, in this chat: he pasted the `BUILD MODE` opener. It is recorded word for word under "Opener". He wrote no words outside the block.
+- Dec 2, 2026, 5:30 PM MT, in this chat. The lead had asked whether he wanted the build started in this chat all the same, because its title says "(Planning)" and the kit names a chat titled "Desert Tomb Expedition (Building)". His answer: "Start it here".
 
 ## Blocked turns
 
@@ -176,7 +255,7 @@ none
 
 ## Open items
 
-none
+- The lead's disk. MEASURED Dec 2, 2026, 5:35 PM MT: the lead's machine has a 20 GB disk with 7.7 GB free, 2 processors and 7 GB of memory. `work.freeDiskGb` is 10. What a helper's machine has is measured in step 7 of Phase 0, and where the renders run is decided from it and logged. The folders this workspace kept from planning are not deleted to make room (the manager's mail of 5:34 PM MT).
 
 ## Review items not done
 
@@ -216,11 +295,14 @@ none
 
 ## Push log
 
-none
+- Dec 2, 2026: the first push of the build carries `vercel.json` with both locks shut, `tools/vercel-locks.mjs` and the start records in this file. Its commit and result are in the next entry, written after it went through.
 
 ## Session log
 
-none
+- Task 1, Dec 2, 2026, from 5:30 PM MT (the first task of the build; it follows the planning work in the same chat).
+  - 5:30 to 5:37 PM MT: `main` fetched; the pictures of `keys` checked against the config (the first stop condition): all match; the start check and the opener check run by code: both passed ("Opener"). The manager's mail of 5:34 PM MT read. A fresh clone made, and the checks run again there.
+  - 5:37 to 5:41 PM MT: `studio-workflow` cloned fresh and its six shared files compared with `kit/shared/`; five copied (no change resulted), one left (addendum 001, Part E). Vercel's pages on its two settings read. The wake-up set.
+  - 5:41 to 5:55 PM MT: `vercel.json` written and its skip step run by hand; `AGENTS.md`, the addenda and the shared rules read again from disk after a compaction; the start records written; the "Build:" line set to `in progress`.
 
 ## From planning (Dec 1, 2026)
 
