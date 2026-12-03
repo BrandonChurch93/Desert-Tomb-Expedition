@@ -941,8 +941,8 @@ def build_king_left1_mpfb(area, col_low, col_high):
                     phase = (t - 0.26 * u_chev) * 8.5
                     frac = phase - math.floor(phase)
                     d_edge = min(frac, abs(frac - 0.5), 1.0 - frac)
-                    if d_edge < 0.105:
-                        groove = 0.0078 * ((1.0 - d_edge / 0.105) ** 1.25)
+                    if d_edge < 0.115:
+                        groove = 0.0095 * ((1.0 - d_edge / 0.115) ** 1.20)
                 ring.append(Vector((scx + (srx - groove) * math.cos(a), scy + (sry - groove) * math.sin(a), z_cur)))
             sheath_rings.append(ring)
             sheath_mats.append(0 if not in_chevron else 1)

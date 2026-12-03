@@ -53,9 +53,9 @@
 - Prompt: `Seamless tileable flat orthographic PBR albedo texture sheet of hammered antique burnished royal gold matching the leftmost golden king statue in image 1 and the aged tomb gold in image 2. Even fine hand-hammered dimples, delicate micro-scratches, subtle warm antique gold patina evenly distributed across the entire sheet with NO dark blotches, NO clumped dirt specks, NO border, NO text, NO watermark. Completely flat orthographic overhead lighting, zero perspective, zero specular glare.`
 - Why kept: Checked unmarked beside `T-D` and `LOOK`; seamless, even hand-hammered burnished antique gold (median sRGB `201, 136, 43`) with zero blotches or clumped dirt specks.
 - Derived baked maps (new files baked by `pipeline/blender/look/bake_bay1_materials.py`, Cycles 4096x4096 PNG; Blender PNG baking drops source metadata blocks while this original stays untouched in the repo):
-  - `public/assets/gallery/bay1/maps/king_left1_albedo.png` (`abc02af060b905f4e1762f44dc08071d63dece5f25fdc88789f55cd58f25abb9`)
-  - `public/assets/gallery/bay1/maps/king_left1_normal.png` (`bda038837740a6204908de1ef500876f6183faff80598f4cea93441a2a6fa163`)
-  - `public/assets/gallery/bay1/maps/king_left1_orm.png` (`c887a795850dc155ff8eccb02eb8e40b3d8f740bfebca2d5b9db33252b5167d9`)
+  - `public/assets/gallery/bay1/maps/king_left1_albedo.png` (`ff81b491311ed937f5d9edd249666ca9f1e973912096cdcd787f152c99d075fd`)
+  - `public/assets/gallery/bay1/maps/king_left1_normal.png` (`d1f856e4019e74c4b171bdc9f9cffcb3d23064a065714f4f3157568d431d0702`)
+  - `public/assets/gallery/bay1/maps/king_left1_orm.png` (`375991520436cffdd80407b4f21f99f1e0b87ca3f2bf5f4bf5aceddcf7256eea`)
 
 ## 5. `king1_inlay_surface_t1.png`
 - Path: `pipeline/blender/look/generated/king1_inlay_surface_t1.png`

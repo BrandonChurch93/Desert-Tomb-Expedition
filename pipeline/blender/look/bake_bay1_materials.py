@@ -300,19 +300,36 @@ def build_all_materials(cc0):
     links.new(mr_up.outputs["Result"], add_r3.inputs[1])
     links.new(add_r3.outputs["Value"], bsdf.inputs["Roughness"])
 
-    # Normal map: EVEN hand-hammered dimples & fine micro-scratches from king1_gold_surface_t1.png over face, chest, arms, hands, crown!
+    # Normal map: EVEN hand-hammered dimples & fine micro-scratches from king1_gold_surface_t1.png over face, chest, arms, hands, crown
+    # Follow-Up 25: lift crown & overall hammer-mark relief so crown local mottle rises from 7.94% toward T-D's 15.12%
+    sep_gen_c = nodes.new("ShaderNodeSeparateXYZ")
+    links.new(tc.outputs["Generated"], sep_gen_c.inputs["Vector"])
+    mr_crown_b = nodes.new("ShaderNodeMapRange")
+    mr_crown_b.clamp = True
+    mr_crown_b.inputs["From Min"].default_value = 0.80
+    mr_crown_b.inputs["From Max"].default_value = 0.88
+    mr_crown_b.inputs["To Min"].default_value = 0.34
+    mr_crown_b.inputs["To Max"].default_value = 0.62
+    links.new(sep_gen_c.outputs["Z"], mr_crown_b.inputs["Value"])
     bump_gen = nodes.new("ShaderNodeBump")
-    bump_gen.inputs["Strength"].default_value = 0.24
-    bump_gen.inputs["Distance"].default_value = 0.0022
+    bump_gen.inputs["Distance"].default_value = 0.0028
+    links.new(mr_crown_b.outputs["Result"], bump_gen.inputs["Strength"])
     links.new(rgb_bw.outputs["Val"], bump_gen.inputs["Height"])
     vor_ham = nodes.new("ShaderNodeTexVoronoi")
     vor_ham.feature = "SMOOTH_F1"
     vor_ham.inputs["Scale"].default_value = 56.0
-    vor_ham.inputs["Smoothness"].default_value = 0.45
+    vor_ham.inputs["Smoothness"].default_value = 0.42
     links.new(tc.outputs["Object"], vor_ham.inputs["Vector"])
+    mr_crown_h = nodes.new("ShaderNodeMapRange")
+    mr_crown_h.clamp = True
+    mr_crown_h.inputs["From Min"].default_value = 0.80
+    mr_crown_h.inputs["From Max"].default_value = 0.88
+    mr_crown_h.inputs["To Min"].default_value = 0.22
+    mr_crown_h.inputs["To Max"].default_value = 0.44
+    links.new(sep_gen_c.outputs["Z"], mr_crown_h.inputs["Value"])
     bump_ham = nodes.new("ShaderNodeBump")
-    bump_ham.inputs["Strength"].default_value = 0.14
-    bump_ham.inputs["Distance"].default_value = 0.0018
+    bump_ham.inputs["Distance"].default_value = 0.0024
+    links.new(mr_crown_h.outputs["Result"], bump_ham.inputs["Strength"])
     links.new(vor_ham.outputs["Distance"], bump_ham.inputs["Height"])
     links.new(bump_gen.outputs["Normal"], bump_ham.inputs["Normal"])
     links.new(bump_ham.outputs["Normal"], bsdf.inputs["Normal"])
@@ -403,28 +420,28 @@ def build_all_materials(cc0):
     ramp_st.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
     links.new(abs_st2.outputs["Value"], ramp_st.inputs["Fac"])
 
-    # Follow-Up 24: drive robe gold & lapis directly from the untouched generated sheets
-    # king1_gold_surface_t1.png and king1_inlay_surface_t1.png, with lapis calibrated to T-D's exact measured
-    # median RGB (34, 28, 64) -> linear (0.0160, 0.0116, 0.0513)!
+    # Follow-Up 25: drive robe gold & lapis directly from the untouched generated sheets
+    # king1_gold_surface_t1.png and king1_inlay_surface_t1.png, calibrating 50/50 blend with linear (0.032, 0.017, 0.048)
+    # so baked lapis median lands directly on T-D's exact measured sRGB (34, 28, 64)!
     tex_gl = _add_box_tex(nodes, links, gen_king_lapis, tc.outputs["Object"], (3.4, 3.4, 3.4))
     tex_gg_r = _add_box_tex(nodes, links, gen_king_gold, tc.outputs["Object"], (3.8, 3.8, 3.8))
     gold_albedo = _mix_rgb(nodes, links, 0.25, tex_gg_r.outputs["Color"], (0.94, 0.72, 0.24, 1.0))
-    lapis_base = _mix_rgb(nodes, links, 0.45, tex_gl.outputs["Color"], (0.0160, 0.0116, 0.0513, 1.0))
+    lapis_base = _mix_rgb(nodes, links, 0.50, tex_gl.outputs["Color"], (0.032, 0.017, 0.048, 1.0))
     # Subtle dark lapis stone-joint seam (no gold pinstripe!)
-    lapis_albedo = _mix_rgb(nodes, links, ramp_st.outputs["Color"], lapis_base, (0.008, 0.006, 0.024, 1.0))
-    # Deep dark-bronze recessed cloisonne groove along both edges of each lapis/gold chevron transition (targeting T-D's 21.7%)
+    lapis_albedo = _mix_rgb(nodes, links, ramp_st.outputs["Color"], lapis_base, (0.012, 0.008, 0.024, 1.0))
+    # Deep dark-bronze recessed cloisonne groove along both edges of each lapis/gold chevron transition (targeting T-D's 20.9%)
     ramp_groove = nodes.new("ShaderNodeValToRGB")
     ramp_groove.color_ramp.elements[0].position = 0.00
     ramp_groove.color_ramp.elements[0].color = (1.0, 1.0, 1.0, 1.0)
-    ramp_groove.color_ramp.elements[1].position = 0.068
+    ramp_groove.color_ramp.elements[1].position = 0.088
     ramp_groove.color_ramp.elements[1].color = (0.0, 0.0, 0.0, 1.0)
-    e_g2 = ramp_groove.color_ramp.elements.new(0.432)
+    e_g2 = ramp_groove.color_ramp.elements.new(0.412)
     e_g2.color = (0.0, 0.0, 0.0, 1.0)
     e_g3 = ramp_groove.color_ramp.elements.new(0.495)
     e_g3.color = (1.0, 1.0, 1.0, 1.0)
-    e_g4 = ramp_groove.color_ramp.elements.new(0.568)
+    e_g4 = ramp_groove.color_ramp.elements.new(0.588)
     e_g4.color = (0.0, 0.0, 0.0, 1.0)
-    e_g5 = ramp_groove.color_ramp.elements.new(0.932)
+    e_g5 = ramp_groove.color_ramp.elements.new(0.912)
     e_g5.color = (0.0, 0.0, 0.0, 1.0)
     e_g6 = ramp_groove.color_ramp.elements.new(1.00)
     e_g6.color = (1.0, 1.0, 1.0, 1.0)
@@ -481,17 +498,17 @@ def build_all_materials(cc0):
     links.new(bump_st.outputs["Normal"], bump_k.inputs["Normal"])
     links.new(bump_k.outputs["Normal"], bsdf.inputs["Normal"])
 
-    # 2b. King 1 collar/circlet inlays & eye bronze (Follow-Up 24: collar lapis calibrated to T-D median (34, 28, 64))
+    # 2b. King 1 collar/circlet inlays & eye bronze (Follow-Up 25: collar lapis calibrated to T-D median (34, 28, 64))
     for mname, tint, r_lo, r_hi, met in [
         ("king_turquoise", (0.04, 0.34, 0.42, 1.0), 0.16, 0.28, 0.05),
         ("king_terracotta", (0.24, 0.045, 0.035, 1.0), 0.28, 0.44, 0.02),
-        ("king_obsidian", (0.0160, 0.0116, 0.0513, 1.0), 0.18, 0.32, 0.05),
+        ("king_obsidian", (0.032, 0.017, 0.048, 1.0), 0.18, 0.32, 0.05),
         ("king_eye_bronze", (0.24, 0.13, 0.035, 1.0), 0.30, 0.42, 0.80),
     ]:
         _, nodes, links, bsdf, _, tc = _make_base_shader(mname)
         if mname == "king_obsidian":
             tex_p = _add_box_tex(nodes, links, gen_king_lapis, tc.outputs["Object"], (4.0, 4.0, 4.0))
-            col = _mix_rgb(nodes, links, 0.45, tex_p.outputs["Color"], tint)
+            col = _mix_rgb(nodes, links, 0.50, tex_p.outputs["Color"], tint)
         else:
             tex_p = _add_box_tex(nodes, links, plaster["diff"], tc.outputs["Object"], (2.5, 2.5, 2.5))
             mix_amt = 0.04 if mname == "king_turquoise" else 0.10

@@ -2,7 +2,7 @@
   "what": "King 1's own baked light, one sheet per torch within 10 m, baked on his current mesh with the hall's 500 W flame emitter.",
   "target": "king_left1",
   "model": "public/assets/gallery/bay1/king_left1.glb",
-  "modelSha256": "89f109156b8467489c9e1098b6ff6a038c44b8da66f510286fe438835023cc24",
+  "modelSha256": "46b695d886dac222ece52429b3fd90c7e7d56b7ecadff9a3a916ee58417ba6a8",
   "emitter": "flame",
   "watts": 500.0,
   "lightColor": [
@@ -21,35 +21,35 @@
       "file": "fires_left2_king1.png",
       "fireId": "left_2",
       "torchIndex": 0,
-      "range": 9.44609260559082,
+      "range": 12.728471755981445,
       "distanceToKingM": 1.98
     },
     {
       "file": "fires_left3_king1.png",
       "fireId": "left_3",
       "torchIndex": 1,
-      "range": 0.4450489580631256,
+      "range": 0.451062947511673,
       "distanceToKingM": 5.46
     },
     {
       "file": "fires_left4_king1.png",
       "fireId": "left_4",
       "torchIndex": 2,
-      "range": 0.03187916427850723,
+      "range": 0.03258125111460686,
       "distanceToKingM": 8.96
     },
     {
       "file": "fires_right2_king1.png",
       "fireId": "right_2",
       "torchIndex": 8,
-      "range": 0.3419056236743927,
+      "range": 0.26782792806625366,
       "distanceToKingM": 7.4
     },
     {
       "file": "fires_right3_king1.png",
       "fireId": "right_3",
       "torchIndex": 9,
-      "range": 0.08132418990135193,
+      "range": 0.05980691313743591,
       "distanceToKingM": 8.98
     }
   ]
