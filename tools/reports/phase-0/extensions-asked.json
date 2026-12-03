@@ -1,0 +1,63 @@
+{
+  "project": "Desert Tomb Expedition",
+  "what": "Which WebGL extensions the page asks the browser for while it loads and draws one still of heavy-test.fixed (320x180), found by wrapping getExtension before the page starts. MEASURED.",
+  "measuredAtCommit": "a9aea0220d54b431b5cbeefcd939ad5c5d853f57",
+  "madeAtMountainTime": "12/2/2026, 7:16:24 PM",
+  "reading": {
+    "dependedOn": [
+      "EXT_color_buffer_float"
+    ],
+    "why": "The frame is summed in 32-bit float targets and each sample is drawn into a 16-bit float target; drawing into either needs EXT_color_buffer_float in WebGL 2 (proved by drawing in npm run caps). The sum targets are read with nearest filtering, so OES_texture_float_linear is not depended on.",
+    "askedByThreeAtStartUp": "three.js asks for the other names when its renderer starts, whether or not anything is drawn with them. Not drawn with: anisotropy stays at 1 (EXT_texture_filter_anisotropic given, unused); no compressed textures; no clip planes; no multiview; WEBGL_debug_renderer_info is read for the report only."
+  },
+  "byTier": {
+    "rough": {
+      "asked": {
+        "EXT_color_buffer_float": "given",
+        "WEBGL_clip_cull_distance": "given",
+        "OES_texture_float_linear": "given",
+        "EXT_color_buffer_half_float": "given",
+        "WEBGL_multisampled_render_to_texture": "not there",
+        "WEBGL_render_shared_exponent": "not there",
+        "OCULUS_multiview": "not there",
+        "WEBGL_compressed_texture_astc": "given",
+        "WEBGL_compressed_texture_etc1": "given",
+        "WEBGL_compressed_texture_etc": "given",
+        "WEBGL_compressed_texture_s3tc": "given",
+        "EXT_texture_compression_bptc": "given",
+        "WEBGL_compressed_texture_pvrtc": "not there",
+        "WEBKIT_WEBGL_compressed_texture_pvrtc": "not there",
+        "WEBGL_debug_renderer_info": "given",
+        "KHR_parallel_shader_compile": "not there",
+        "EXT_texture_filter_anisotropic": "given"
+      },
+      "drawCalls": 512,
+      "drawCallsASample": 183,
+      "trianglesASample": 37820
+    },
+    "film": {
+      "asked": {
+        "EXT_color_buffer_float": "given",
+        "WEBGL_clip_cull_distance": "given",
+        "OES_texture_float_linear": "given",
+        "EXT_color_buffer_half_float": "given",
+        "WEBGL_multisampled_render_to_texture": "not there",
+        "WEBGL_render_shared_exponent": "not there",
+        "OCULUS_multiview": "not there",
+        "WEBGL_compressed_texture_astc": "given",
+        "WEBGL_compressed_texture_etc1": "given",
+        "WEBGL_compressed_texture_etc": "given",
+        "WEBGL_compressed_texture_s3tc": "given",
+        "EXT_texture_compression_bptc": "given",
+        "WEBGL_compressed_texture_pvrtc": "not there",
+        "WEBKIT_WEBGL_compressed_texture_pvrtc": "not there",
+        "WEBGL_debug_renderer_info": "given",
+        "KHR_parallel_shader_compile": "not there",
+        "EXT_texture_filter_anisotropic": "given"
+      },
+      "drawCalls": 5324,
+      "drawCallsASample": 183,
+      "trianglesASample": 470060
+    }
+  }
+}
