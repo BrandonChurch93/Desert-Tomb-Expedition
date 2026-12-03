@@ -104,17 +104,32 @@ DETAIL_HAND, DETAIL = 0.26, 0.8   # follow-up 12: 0.26 (0.22 read as smooth roll
 # Follow-up 10: a full band over the whole upper lip, from the face's middle line (it started 0.008 H beside it), its
 # radius half the height of the sheet's band (0.0104 H high at the lip, read on the sheet's rows), flat on the face (MOUSTACHE_DEEP of
 # its height), its ends flat on the beard.
-MOUSTACHE_PATH = [(0.0015, 0.8495, 0.0050), (0.010, 0.8490, 0.0056), (0.020, 0.8470, 0.0058), (0.029, 0.8435, 0.0054),
-                  (0.0345, 0.8380, 0.0046), (0.0340, 0.8300, 0.0038), (0.0315, 0.8210, 0.0032), (0.0300, 0.8120, 0.0024),
+# follow-up 14: thinner, as the sheet's (measure_sheet_14.py: 25 blue pixels on its row at 0.850 H, the mesh's had 72)
+MOUSTACHE_PATH = [(0.0015, 0.8495, 0.0034), (0.010, 0.8490, 0.0038), (0.020, 0.8470, 0.0040), (0.029, 0.8435, 0.0038),
+                  (0.0345, 0.8380, 0.0034), (0.0340, 0.8300, 0.0030), (0.0315, 0.8210, 0.0026), (0.0300, 0.8120, 0.0020),
                   (0.0295, 0.8050, 0.0010)]
 MOUSTACHE_DEEP = 0.55
 MOUSTACHE_NOSE_BASE = 0.852
 FINGER_SHEET = 0.0146                   # the fingers' pitch down the fist on the rod, part of H (measure_sheet_7.py)
 ANKLE_SMOOTH = 6                        # passes that even the ankle, where the calf's and the foot's scales meet (follow-up 9)
+FINGER_PITCH = 0.018   # follow-up 14: the fingers' pitch down the fist, part of H (the sheet's, measure_sheet_13.py)
 KNUCKLE = 0.0045   # follow-up 12 (0.003 read as smooth rolls); follow-up 11: 0.003 (0.002 read as soft tubes) #                        # 0.004 until follow-up 10 (hard knuckles)
 SKULL_BACK = 0.55                       # the back half of the skull, drawn in under the cap (follow-up 7)
 NOSE_LONG, BROW_OUT, EYE_IN, FOLD_IN = 0.0, 0.18, 0.045, 0.07   # follow-up 13: BROW_OUT 0.15 to 0.18 (the heavy brow; 0.22 read as a block), EYE_IN 0.035 to 0.045 (the eyes set deeper) #  # follow-up 12: BROW_OUT 0.10 to 0.15 (a heavier ridge), EYE_IN 0.06 to 0.035 (the eyes less deep in their hollows) #  # the nose is not made longer: on the sheet it ends 0.035 H under the eyes, on the mesh 0.041 H   # the face's large form, parts of the eyes' distance (follow-up 7)
 LID_OUT, LID_CREASE = 0.095, 0.075   # LID_OUT 0.065 until follow-up 11 (the lids as form)
+# Follow-up 14 (ruled: the sheet is the target from its own view): the eye's opening as the front, level view has it,
+# the sheet's 0.094 d (measure_sheet_13.py); LID_LOW_SHARE of the closing is the lower lid's, the rest the upper's.
+# LID_HOOD: the brow's skin hangs over the upper lid's plate (hooded), part of the eyes' distance.
+LID_OPEN, LID_LOW_SHARE, LID_HOOD = 0.094, 0.25, 0.05
+LID_OPEN_TRIM = -0.005   # by measure_eyes_14.py on the mesh after the lids' shaping and evening: with +0.012 the front view read 0.113 / 0.110 d
+# Follow-up 14: the jaw. The sheet's face narrows under the ears (its outline 0.1117 H at 0.855 H, 0.1005 to 0.1057 H
+# at 0.860 to 0.865 H; the mesh's cheeks 0.1176 H at 0.870 H): JAW_IN is the part the head's width loses there.
+# The beard rises to the ears: on the sheet its upper edge runs from the moustache's corner (0.035 H out, 0.840 H)
+# up to 0.855 H at 0.0468 H out and on to the face's outline at about 0.857 H (measure_sheet_14.py).
+JAW_IN = 0.09   # 0.07 gave 0.1106 H at 0.855 H; 0.09 gives 0.1091 H
+BEARD_LINE = ((0.0350, 0.8400), (0.0468, 0.8550))   # the upper edge's slant, (half width, height) in H
+BEARD_LINE_TOP = 0.8575                             # and its level end toward the ear
+BEARD_ON_JAW = 0.006                                # m the jaw's beard stands out of the gold
 LID_PLATE = 0.094   # follow-up 13: the upper lid's plate from its edge to the crease (measure_sheet_13.py: the sheet's opening 0.094 d, its plate 0.094 d), part of the eyes' distance
 CHEEK_WIDE, CHEEK_FULL = 0.03, 0.05   # follow-up 13: the cheeks broader and fuller, parts of the eyes' distance (the gold face at 0.870 H: sheet 0.1177 H, mesh before 0.1152 H; 0.13 gave 0.1258 H)
 NAILS = []
@@ -476,6 +491,39 @@ def make_body(H):
             v.co = q + (v.co - q) * (1.0 + (k_f - 1.0) * w_all)
         moved = {}
     print("K2 fingers: sheet %.4f H, mesh before %.4f H (%s), drawn in by %.3f" % (FINGER_SHEET, t_mean / H, ", ".join("%s_%s %.4f" % (k[0], k[1], t / H) for k, t in sorted(thick.items())), k_f))
+    # Follow-up 14: the fingers' pitch. On the sheet the four fingers lie 0.018 H apart down the fist (the dark gaps
+    # between them, measure_sheet_13.py); on the mesh their middle joints stood 0.026 H apart (0.0309, 0.0250,
+    # 0.0222), the fingers thinner than their spacing. Each finger is drawn along the row of its middle joints to
+    # an even pitch of FINGER_PITCH, round the row's middle; its root at the hand's knuckle stays. MPFB's own
+    # fingers are moved, nothing is made new.
+    for side in ("l", "r"):
+        f4 = ("index", "middle", "ring", "pinky")
+        if not all(f"kn2_{f}_{side}" in lmk and (f, side) in fing for f in f4):
+            continue
+        ks = [lmk[f"kn2_{f}_{side}"].copy() for f in f4]
+        axis = (ks[3] - ks[0]).normalized()
+        sp = [(k - ks[0]).dot(axis) for k in ks]
+        mean, pitch0 = sum(sp) / 4.0, (sp[3] - sp[0]) / 3.0
+        plane0 = sum(math.hypot(ks[i + 1].x - ks[i].x, ks[i + 1].z - ks[i].z) for i in range(3)) / 3.0
+        tgt = FINGER_PITCH * H
+        if pitch0 > tgt:
+            for i, f in enumerate(f4):
+                sh = mean + (i - 1.5) * tgt - sp[i]
+                k1, k2 = lmk[f"kn1_{f}_{side}"], lmk[f"kn2_{f}_{side}"]
+                ab = k2 - k1
+                wsum = {}
+                for v, bone, wgt in fing[(f, side)]:
+                    wsum[v] = wsum.get(v, 0.0) + wgt
+                for v, wv in wsum.items():
+                    t = max(0.0, min(1.0, (v.co - k1).dot(ab) / max(1e-9, ab.dot(ab))))
+                    v.co += axis * (sh * min(1.0, wv) * t * t * (3 - 2 * t))
+                for key in (f"kn2_{f}_{side}", f"kn3_{f}_{side}", f"kt_{f}_{side}"):
+                    if key in lmk:
+                        lmk[key] = lmk[key] + axis * sh
+        ks = [lmk[f"kn2_{f}_{side}"] for f in f4]
+        plane1 = sum(math.hypot(ks[i + 1].x - ks[i].x, ks[i + 1].z - ks[i].z) for i in range(3)) / 3.0
+        print("K2 fingers' pitch %s, drawn together: along the row before %.4f H, now %.4f H; in the front view's plane before %.4f H, now %.4f H (the sheet's 0.0180 H)"
+              % (side, pitch0 / H, sum((ks[i + 1] - ks[i]).length for i in range(3)) / 3.0 / H, plane0 / H, plane1 / H))
     # Follow-up 7: knuckles. Each finger swells at its joints (most at the row of knuckles on the hand's back), so a
     # closed fist reads as fingers with joints and not as rolls. MPFB's own hand is moved along its own normals.
     bm.normal_update()
@@ -696,6 +744,35 @@ def sculpt_face(bm, lmk, H):
             i = min(run[-1], max(run[0], int(round((x - e.x) / step))))
             return cols[i]
         sm = lambda t: t * t * (3 - 2 * t)
+        # Follow-up 14: the opening to the sheet's, as the front, level view has it (these rays are that view). Both
+        # edges are drawn together in height, the upper lid most; only the lids' outer skin is then laid before the
+        # eyeball, the inner rims stay behind it (in follow-up 13 they were pushed out too and crumpled).
+        tgt = (LID_OPEN + LID_OPEN_TRIM) * d      # trimmed by what measure_eyes_14.py reads on the mesh after the lids' shaping
+        if LID_OPEN > 0.0 and h_open > tgt:
+            newc = {}
+            for i in run:                 # the opening keeps its width: only where it is higher than the sheet's it is drawn together
+                zl, zu = cols[i]
+                cut = max(0.0, (zu - zl) - tgt)
+                newc[i] = (zl + LID_LOW_SHARE * cut, zu - (1 - LID_LOW_SHARE) * cut)
+            for v in front:
+                p = v.co
+                if abs(p.x - xc) > hw or abs(p.z - e.z) > 0.5 * d:
+                    continue
+                i = min(run[-1], max(run[0], int(round((p.x - e.x) / step))))
+                (zl, zu), (nl, nu) = cols[i], newc[i]
+                if p.z >= 0.5 * (zl + zu):
+                    dzv = -(zu - nu) * (1.0 if p.z <= zu else g((p.z - zu) / (0.16 * d)))
+                else:
+                    dzv = (nl - zl) * (1.0 if p.z >= zl else g((zl - p.z) / (0.10 * d)))
+                q0 = r_eye * r_eye - (p.x - e.x) ** 2 - (p.z - e.z) ** 2
+                outer_skin = v.normal.y < -0.15 and (q0 <= 0.0 or p.y <= cy_ball - math.sqrt(q0) + 0.003)   # not the rim, not the socket behind the ball
+                p.z += dzv
+                if outer_skin and abs(dzv) > 1e-5:
+                    q = (r_eye + 0.003) ** 2 - (p.x - e.x) ** 2 - (p.z - e.z) ** 2
+                    if q > 0.0:
+                        p.y = min(p.y, cy_ball - math.sqrt(q))
+            cols.update(newc)
+            print("K2 eye %s: opening drawn from %.3f d to %.3f d high in the front view" % (nm, h_open / d, tgt / d))
         for v in front:
             p = v.co
             if abs(p.x - xc) > 2.2 * hw or abs(p.z - e.z) > 0.5 * d:
@@ -714,9 +791,29 @@ def sculpt_face(bm, lmk, H):
             wl = wx * g((p.z - (z_up + 0.030 * d)) / (0.075 * d))
             dz -= LID_DROP * d * wl; dy -= 0.35 * LID_DROP * d * wl                          # its edge a little down over the ball
             dy += LID_CREASE * d * wide * g((p.z - (z_up + (LID_PLATE + 0.03) * d)) / (0.045 * d))   # the crease over it, under the brow
+            # follow-up 14: hooded: the brow's skin hangs as a fold over the lid's plate, heaviest at the outer half
+            outer = min(1.0, max(0.0, 0.5 + 0.5 * (p.x - xc) / hw * (1.0 if e.x > 0 else -1.0)))
+            wh = wide * (0.55 + 0.45 * outer) * g((p.z - (z_up + (LID_PLATE + 0.085) * d)) / (0.050 * d))
+            dy -= LID_HOOD * d * wh
             dy -= LID_LOW * LID_OUT * d * wx * g((p.z - (z_lo - 0.035 * d)) / (0.040 * d))   # the lower lid's rim
             dy += 0.7 * LID_CREASE * d * wide * g((p.z - (z_lo - 0.120 * d)) / (0.045 * d))  # the crease under it
             p.y += dy; p.z += dz
+        # Follow-up 14: the lids' outer skin is evened in depth only (each vertex toward the mean of its neighbours,
+        # three times), so the drawn lids keep their outline in the front view and lose their small crumples.
+        zone = [v for v in front if abs(v.co.x - xc) < 0.92 * hw and abs(v.co.z - e.z) < 0.34 * d and v.normal.y < -0.15]   # not the corners: they stay MPFB's
+        zset = set(zone)
+        for _ in range(3):
+            ny = {}
+            for v in zone:
+                nb = [e2.other_vert(v) for e2 in v.link_edges]
+                nb = [q for q in nb if q in zset]
+                if len(nb) >= 3:
+                    ny[v] = 0.5 * v.co.y + 0.5 * sum(q.co.y for q in nb) / len(nb)
+            for v, y in ny.items():
+                q = (r_eye + 0.003) ** 2 - (v.co.x - e.x) ** 2 - (v.co.z - e.z) ** 2
+                z_lo, z_up = edges(v.co.x)
+                inside = z_lo + 0.01 * d < v.co.z < z_up - 0.01 * d
+                v.co.y = y if (q <= 0.0 or inside) else min(y, cy_ball - math.sqrt(q))
         print("K2 eye %s: opening %.3f of the eyes' distance wide, %.3f high (before the lids' shaping)" % (nm, (x1 - x0) / d, h_open / d))
     # Follow-up 12: the nose's base to the sheet's (NOSE_BASE_SHEET of H; on the mesh it lay 0.012 H lower). The face
     # between the eyes' line and the chin is moved in height only: the lower lids and the chin stay, the nose's base
@@ -734,6 +831,25 @@ def sculpt_face(bm, lmk, H):
         wy = min(1.0, max(0.0, (y_ear - p.y) / (0.45 * (y_ear - y_f))))
         p.z += lift * t * wy * wy * (3 - 2 * wy)
     print("K2 nose: base on the mesh %.4f H, the sheet's %.4f H, moved by %.4f H" % (z_b0 / H, NOSE_BASE_SHEET, lift / H))
+    # Follow-up 14: the jaw narrows under the ears, as the sheet's (the head's width between the neck and the ears'
+    # lower end, most at 0.845 H).
+    def jaw_w(zf):
+        xs = [abs(v.co.x) for v in bm.verts if abs(v.co.z - zf * H) < 0.004 * H and v.co.y < y_ear0 - 0.3 * d]
+        return 2.0 * max(xs) / H if xs else 0.0
+    jw0 = (jaw_w(0.855), jaw_w(0.862))
+    for v in bm.verts:
+        p = v.co
+        if not (0.790 * H < p.z < 0.876 * H) or abs(p.x) > 1.1 * d:
+            continue
+        if p.z > 0.845 * H:
+            t = (0.876 * H - p.z) / (0.031 * H)
+        else:
+            t = (p.z - 0.790 * H) / (0.055 * H)
+        t = max(0.0, min(1.0, t)); t = t * t * (3 - 2 * t)
+        side = min(1.0, abs(p.x) / (0.45 * d)); side = side * side * (3 - 2 * side)   # the face's middle stays
+        p.x *= 1.0 - JAW_IN * t * side
+    print("K2 jaw: the head's width before the ears at 0.855 / 0.862 H: before %.4f / %.4f H, now %.4f / %.4f H (the sheet's outline 0.1117 / 0.1005 to 0.1057 H)"
+          % (jw0[0], jw0[1], jaw_w(0.855), jaw_w(0.862)))
     for k in ("eye_l", "eye_r"):
         # the eyeball goes back with its socket, a little less than the lids, so it stands full between them
         lmk[k] = lmk[k] + Vector((0.0, EYE_IN * d * 0.93 - EYE_FULL * d, 0.0))
@@ -838,10 +954,45 @@ def make_headdress(bm, H, body_bvh, lmk):
 # ----------------------------------------------------------------------------------------------
 # Step C. The beard and moustache: a long squared beard with a cleft foot, outside the face.
 # ----------------------------------------------------------------------------------------------
+def beard_on_jaw(bm, H, lmk, part_layer, body_id):
+    """Follow-up 14: the beard rises to the ears. The head's own skin on the jaw and the lower cheeks, under the
+    sheet's line and before the ears, is cut along that line and becomes beard: the beard's stone, standing a little
+    out of the gold. (Until then the beard was a block before the chin, and the gold jaw showed beside and behind it.)"""
+    (x0, z0), (x1, z1) = BEARD_LINE
+    y_ear = lmk["head"].y
+    zmin, ztop = 0.790 * H, BEARD_LINE_TOP * H
+    def head_geom():
+        return [f for f in bm.faces if f[part_layer] == body_id and f.material_index == M_GOLD
+                and zmin - 0.02 * H < f.calc_center_median().z < 0.90 * H and f.calc_center_median().y < y_ear + 0.02]
+    for sg in (1.0, -1.0):
+        n = Vector((sg * (z1 - z0), 0.0, -(x1 - x0))).normalized()
+        fs = [f for f in head_geom() if sg * f.calc_center_median().x > 0.0]
+        geom = fs + list({e for f in fs for e in f.edges}) + list({v for f in fs for v in f.verts})
+        bmesh.ops.bisect_plane(bm, geom=geom, dist=1e-5, plane_co=Vector((sg * x0 * H, 0.0, z0 * H)), plane_no=n)
+    fs = head_geom()
+    geom = fs + list({e for f in fs for e in f.edges}) + list({v for f in fs for v in f.verts})
+    bmesh.ops.bisect_plane(bm, geom=geom, dist=1e-5, plane_co=Vector((0.0, 0.0, ztop)), plane_no=Vector((0, 0, 1)))
+    slope = (z1 - z0) / (x1 - x0)
+    n_f = 0
+    for f in head_geom():
+        c = f.calc_center_median(); xa = abs(c.x) / H
+        if xa < x0 - 0.004 or c.z < zmin or c.z > ztop or c.y > y_ear - 0.012:
+            continue
+        if c.z / H > z0 + (xa - x0) * slope:
+            continue
+        f.material_index = M_BEARD; n_f += 1
+    bm.normal_update()
+    for v in bm.verts:
+        fl = v.link_faces
+        if fl and all(f.material_index == M_BEARD and f[part_layer] == body_id for f in fl):
+            v.co += v.normal * BEARD_ON_JAW
+    print("K2 beard on the jaw: %d faces of the head's own skin are beard now" % n_f)
+
+
 def make_beard(bm, H, body_bvh, lmk):
     zt_side, zt_mid = F_BEARD_TOP * H, (F_CHIN + 0.020) * H
     zb = F_BEARD_BOT * H
-    hw_top, hw_bot = 0.5 * SW["beard"] * H * 1.22, 0.5 * SW["beard"] * H * 0.95
+    hw_top, hw_bot = 0.5 * 0.104 * H, 0.5 * SW["beard"] * H * 0.95   # the jaw's own beard (beard_on_jaw) makes the outline beside it   # follow-up 14: the sheet's blue is 0.110 to 0.1134 H wide at 0.830 to 0.855 H
     eye_y = lmk["eye_l"].y
     chin_hit = body_bvh.ray_cast(Vector((0, -3, F_CHIN * H + 0.03)), Vector((0, 1, 0)))
     y_chin = chin_hit[0].y if chin_hit[0] is not None else eye_y - 0.1
@@ -874,8 +1025,8 @@ def make_beard(bm, H, body_bvh, lmk):
             elif xa <= xc1:
                 k = (xa - xc0) / (xc1 - xc0)
                 zt = zt_mid + (z_corner - zt_mid) * k * k * (3 - 2 * k)
-            else:
-                zt = z_corner + (zt_side - z_corner) * ((xa - xc1) / max(1e-6, hw_top / H - xc1)) ** 1.2
+            else:   # follow-up 14: by the sheet's line, up to the ears' height
+                zt = min(BEARD_LINE_TOP * H, z_corner + (xa - xc1) * H * (BEARD_LINE[1][1] - BEARD_LINE[0][1]) / (BEARD_LINE[1][0] - BEARD_LINE[0][0]))
             cleft = 0.003 * H * math.exp(-(u / 0.10) ** 2) - 0.003 * H * (1 - abs(u))
             z = zt + (zb + cleft - zt) * v
             hw = hw_top + (hw_bot - hw_top) * v ** 0.7
@@ -1261,6 +1412,7 @@ def build():
     arm_pts = [v.co.copy() for v in bm.verts if abs(v.co.x) > 0.3 and v.co.z > 0.5 * H]
     make_eyes(bm, lmk, info); mark("eyes")
     parts.update(make_headdress(bm, H, body_bvh, lmk)); mark("headdress")
+    beard_on_jaw(bm, H, lmk, part_layer, names.index("body") + 1)
     parts.update(make_beard(bm, H, body_bvh, lmk)); mark("beard")
     parts.update(make_robe(bm, H)); mark("robe")
     parts.update(make_cape(bm, H, body_bvh, arm_pts)); mark("cape")

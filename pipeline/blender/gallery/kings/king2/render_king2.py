@@ -36,6 +36,8 @@ view_w = W * m_per_px
 cz = base.z + (1365 - 765) * m_per_px
 if close:
     view_w *= 0.42; cz = base.z + 0.80 * H
+if len(argv) > 3 and argv[3] == "front":   # follow-up 14: the head from the sheet's own view, front and level with the eyes (a working look)
+    view_w *= 0.16; cz = base.z + 0.8995 * H
 cam_d.lens = 36.0 * dist / view_w
 cam.location = base + fwd * dist; cam.location.z = cz
 look = Vector((base.x, base.y, cz)) - cam.location

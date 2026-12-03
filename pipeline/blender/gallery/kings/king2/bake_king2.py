@@ -254,8 +254,9 @@ def build_material(mat):
     # follow-up 13: the sheet's gold is worn and satin with dark hollows (the arm's lightness on the sheet: p05 over
     # p50 0.241; the maps still of follow-up 12: 0.727, a mirror). The wear sheet's dark patches are now a patina in
     # the albedo too (as the folds' patina: albedo and roughness, the gold under it stays metal) and the gold is rougher.
-    hollow = g.ramp(wear, wm + 0.5 * ws, wm - 1.5 * ws)      # the sheet's darker half only: 1 in its sooty patches
-    gold_col = g.mix(g.math("MULTIPLY", hollow, 0.60), gold_col, GRIME)   # a first try (0.34 by wear_dark) read as bright as before
+    # follow-up 14: darker and wider (the arm's p05 over p50 on the maps still was 0.738 with 0.60 over wm+0.5ws to wm-1.5ws; the sheet's 0.241)
+    hollow = g.ramp(wear, wm + 0.6 * ws, wm - 1.0 * ws)      # the sheet's darker half only: 1 in its sooty patches
+    gold_col = g.mix(g.math("MULTIPLY", hollow, 0.80), gold_col, GRIME)   # a first try (0.34 by wear_dark) read as bright as before
     gold_rough = g.math("ADD", gold_rough, g.math("ADD", g.math("MULTIPLY", wear_dark, 0.16), g.math("MULTIPLY", hollow, 0.16)))   # (wear_dark - 0.5) * 0.14 until then
     gold_rough = g.math("ADD", gold_rough, g.math("ADD", g.math("MULTIPLY", scr, 0.12), g.math("ADD", g.math("MULTIPLY", dent, 0.06), g.math("MULTIPLY", ham, 0.03))))
     if not isinstance(face, float):
@@ -400,7 +401,19 @@ def build_material(mat):
     ao = g.node("ShaderNodeAmbientOcclusion", samples=6, only_local=True)
     ao.inputs["Distance"].default_value = 0.10
     crease = g.ramp(g.math("SUBTRACT", 1.0, ao.outputs["AO"]), 0.32, 0.90)   # follow-up 13: the hollows darker and wider (0.45 to 0.92 at 0.40 until then)
-    col = g.mix(g.math("MULTIPLY", crease, 0.62), col, GRIME)
+    # Follow-up 14, item 4: on the beard the creases' grime is nearly taken out. The beard is all grooves: grime at
+    # 0.62 between its strands (raised from 0.40 in follow-up 13) laid a dark brown into every groove of the blue.
+    is_beard = name in ("k2_beard_blue", "k2_moustache")
+    col = g.mix(g.math("MULTIPLY", crease, 0.10 if is_beard else (0.72 if name == "k2_gold" else 0.62)), col, GRIME)
+    if name == "k2_gold":
+        # Follow-up 14, item 3: the gold's large hollows (under the crossed forearms, between arm and chest, under
+        # the jaw, in the horns' coil): a wide dark patina by the mesh's own occlusion over 0.30 m, in albedo and
+        # roughness; the gold under it stays metal.
+        ao3 = g.node("ShaderNodeAmbientOcclusion", samples=8, only_local=True)
+        ao3.inputs["Distance"].default_value = 0.30
+        deep = g.ramp(g.math("SUBTRACT", 1.0, ao3.outputs["AO"]), 0.30, 0.80)
+        col = g.mix(g.math("MULTIPLY", deep, 0.60), col, GRIME)
+        rough = g.lerp(g.math("MULTIPLY", deep, 0.4), rough, 0.72)
     rough = g.lerp(g.math("MULTIPLY", crease, 0.3), rough, 0.70)
     # The small folds (round the eyes, under the brow, beside the nose, between the fingers): a dark patina that is
     # no mirror, so the face keeps its drawing where the gold shines.

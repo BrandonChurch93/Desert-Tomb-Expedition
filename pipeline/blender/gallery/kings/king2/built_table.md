@@ -7,13 +7,13 @@
 | forearm_bottom | 0.536 | 0.542 | +0.006 |
 | elbows | 0.597 | 0.610 | +0.013 |
 | wrists_forearm_band_top | 0.619 | hidden |  |
-| fists_top | 0.699 | 0.694 | -0.005 |
+| fists_top | 0.699 | 0.687 | -0.013 |
 | cape_bottom_at_sides | 0.614 | 0.612 | -0.003 |
 | shoulders | 0.768 | 0.773 | +0.005 |
 | cape_top_at_neck | 0.787 | 0.786 | -0.001 |
 | beard_bottom | 0.735 | 0.733 | -0.002 |
 | chin_under_lip_ESTIMATED | 0.827 | hidden |  |
-| beard_top | 0.851 | 0.854 | +0.004 |
+| beard_top | 0.851 | 0.858 | +0.007 |
 | eyes | 0.899 | 0.893 | -0.007 |
 | brow_crown_base | 0.909 | 0.927 | +0.018 |
 | horn_curl_bottom | 0.911 | 0.911 | +0.001 |
@@ -27,7 +27,7 @@
 | shoulders_cape | 0.339 | 0.353 | +0.014 |
 | elbows | 0.357 | 0.346 | -0.011 |
 | head_with_ears | 0.138 | 0.134 | -0.004 |
-| beard | 0.089 | 0.097 | +0.008 |
+| beard | 0.089 | 0.095 | +0.005 |
 | crown_base | 0.126 | 0.125 | -0.001 |
 | crown_top | 0.145 | 0.150 | +0.005 |
 | horn_span | 0.337 | 0.342 | +0.005 |
@@ -49,4 +49,4 @@
 | rod top | 0.719 | 0.719 |
 | rod bottom | 0.541 | 0.541 |
 
-Triangles: 40170. Whole width 1.29 m, depth 1.06 m.
+Triangles: 40962. Whole width 1.29 m, depth 1.06 m.
