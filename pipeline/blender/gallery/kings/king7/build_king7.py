@@ -42,7 +42,7 @@ FIST_TURN = float(os.environ.get("K7_FIST_TURN", "0.25"))      # how far the han
 FINGER_PINCH = float(os.environ.get("K7_FINGER_PINCH", "0.30"))  # each finger drawn in to its own bones along the knuckle line by this share: the gaps between the fingers
 KNUCKLE = float(os.environ.get("K7_KNUCKLE", "0.0022"))        # each knuckle raised by this (fraction of H)
 NOSE_K, NOSE_A0, NOSE_A1 = float(os.environ.get("K7_NOSE_K", 0.64)), 0.015, 0.032  # the nose's strip: its width's share kept, its half width and where the easing ends (fractions of H)
-THUMB_OFF = float(os.environ.get("K7_THUMB_OFF", 0.004))  # how far behind the fingers' second joints (toward the chest) the thumb's tip lies, before the hand's scale
+THUMB_OFF = float(os.environ.get("K7_THUMB_OFF", 0.0005))  # how far behind the fingers' second joints (toward the chest) the thumb's tip lies, before the hand's scale
 FINGER_PLANE = os.environ.get("K7_FINGER_PLANE", "1") == "1"  # round 9: fingers curl square to the knuckle line
 THUMB_DROP = float(os.environ.get("K7_THUMB_DROP", 0.035))  # round 9: the thumb's place moved toward the little finger along the knuckle line (rig units)
 THUMB_BOW, THUMB_BOW_DOWN = float(os.environ.get("K7_THUMB_BOW", 0.035)), float(os.environ.get("K7_THUMB_BOWD", 0.010))  # round 9: the bow toward the chest, and down (it was 0.05 and 0.012 up)
@@ -68,8 +68,10 @@ BROW_EDGE = float(os.environ.get("K7_BROW_EDGE", "0.0010"))  # round 11: the bro
 LID_SX, LID_SZ = float(os.environ.get("K7_LID_SX", "1.07")), float(os.environ.get("K7_LID_SZ", "1.16"))  # round 11: the lid fills its socket
 LID_PROUD = float(os.environ.get("K7_LID_PROUD", "0.0015"))  # round 11: the lid's dome stands this far before the socket's skin (fraction of H)
 LID_LINE = float(os.environ.get("K7_LID_LINE", "0.0027"))  # round 12: 0.0016 read weaker than the sheet's line (0.90 against 0.82 of the lid's light)
-LID_ARC = float(os.environ.get("K7_LID_ARC", "0.78"))  # round 14: the lid line is an arc from corner to corner that hangs this far under the lid's middle (in its half heights): the sheet's line is the lid's lower edge, not a slit across its middle
-LID_UNDER = float(os.environ.get("K7_LID_UNDER", "0.0030"))  # and what lies under the line steps back by this (fraction of H), so the lid stands over the lower lid as a fold
+LID_DZ = float(os.environ.get("K7_LID_DZ", "-0.0025"))  # round 14: the lid's middle against the socket's (fraction of H): in the front still the lid stood 0.003 to 0.004 H over the sheet's
+LID_ARC = float(os.environ.get("K7_LID_ARC", "0.52"))  # round 14: the lid line is an arc from corner to corner that hangs this far under the lid's middle (in its half heights): the sheet's line is the lid's lower edge, not a slit across its middle
+LID_UNDER = float(os.environ.get("K7_LID_UNDER", "0.0012"))  # and what lies under the line steps back by this (fraction of H), so the lid stands over the lower lid as a fold
+LID_HOOD = float(os.environ.get("K7_LID_HOOD", "0.0"))  # round 14, tried: the lid leans back from its line up to the crease by this (fraction of H), so no part of it faces the aisle squarely (a gold dome mirrors the dark before it as a level band across its middle)
 LID_OFF = float(os.environ.get("K7_LID_OFF", "0.12"))  # and how far above the lid's lower edge its middle lies (in the lid's half heights)
 JAW_DROP = float(os.environ.get("K7_JDROP", "0.0045"))  # round 10: the jaw's lower edge beside the chin comes down by this (fraction of H)
 JAW_IN = -0.19        # the jaw's width against the base's (below zero widens): the sheet's jaw is strong, 0.082 H just above the chin; the base's was 0.065 H
@@ -80,6 +82,7 @@ SKULL_IN = 0.26        # the skull above the brows drawn in, so the ring is the 
 BLADE_RIDGE = float(os.environ.get("K7_BLADE_RIDGE", "0.032"))  # the mid ridge's height over the blade's plane, metres
 BLADE_W = float(os.environ.get("K7_BLADE_W", "0.031"))  # round 14: the sheet's blades are 0.030 to 0.031 H broad (measure_blades.py; 0.035 before) # a blade\'s greatest width, fraction of H (about a forearm\'s)
 GRIP_SLANT = math.radians(30.0)  # how far the fist's grip line stands from the blade's line
+BLADE_GUARD = float(os.environ.get("K7_BLADE_GUARD", "1.02"))  # round 14: the guard's half breadth over the blade's greatest half breadth (0: none)
 BLADE_TILT = math.radians(19.0)  # each blade leans outward across its shoulder (fist near the mid chest to the sheet's tip)
 SHOULDER_TOP_OVER_JOINT = 0.058
 CAP_FULL = 0.85        # the share of the upper arm's added weight kept at the shoulder joint (a square, full cap)
@@ -725,7 +728,7 @@ def build():
     # socket (width and height from sheet_face.json and the sheet's rows: lid line 0.871 H, brow's shadow 0.890 H).
     LID_RX, LID_RZ, LID_RY = LID_SX * 0.0145 * H, LID_SZ * 0.0082 * H, 0.0075 * H
     lids = []
-    LID_X, LID_Z = 0.5 * 0.0511 * H, (0.8706 * H + 0.0062 * H)  # the sheet's eye spacing and lid line (sheet_face.json)
+    LID_X, LID_Z = 0.5 * 0.0511 * H, (0.8706 * H + 0.0062 * H + LID_DZ * H)  # the sheet's eye spacing and lid line (sheet_face.json)
     y_fr = []
     for sx in (-1.0, 1.0):
         for dx in (-0.6, -0.3, 0.0, 0.3, 0.6):
@@ -752,6 +755,8 @@ def build():
                     zl = -LID_ARC * max(0.0, 1.0 - xr * xr)
                 if v_.co.y < y_c:
                     v_.co.y += LID_LINE * H * math.exp(-((zr - zl) / 0.17) ** 2) * max(0.0, 1.0 - xr * xr) ** 0.5
+                    if LID_HOOD > 0.0 and zr > zl:
+                        v_.co.y += LID_HOOD * H * (zr - zl) / (1.0 - zl)
                     if LID_ARC > 0.0 and zr < zl:
                         v_.co.y += LID_UNDER * H * min(1.0, (zl - zr) / 0.17) * max(0.0, 1.0 - xr * xr) ** 0.5
                     # round 13: the bake carves and darkens the line from these two (the mesh's groove alone gave 0.91 of the
@@ -1436,6 +1441,18 @@ def build():
             tk = BLADE_RIDGE * (0.5 + 0.5 * wf)  # round 10: 0.020 (0.011 before), so each facet turns 18 degrees from the front and the ridge reads
             secs.append([c + side_v * hw, c + nrm * tk, c - side_v * hw, c - nrm * tk])
         secs.append([tip, tip, tip, tip])
+        if BLADE_GUARD > 0.0:
+            # round 14: the sheet's daggers have a short guard between the fist and the blade (a bar a little broader than the
+            # blade's foot); it also gives the blade's foot its thickness
+            gc_ = top_fist + d * 0.017  # just over the fist (the grip ends 0.006 m inside it)
+            gx_, gy_, gz_ = side_v * (BLADE_GUARD * bw), nrm * (BLADE_RIDGE * 0.95), d * 0.009
+            gv_ = [gc_ + gx_ * sx_ + gy_ * sy_ + gz_ * sz_ for sz_ in (-1, 1) for sy_ in (-1, 1) for sx_ in (-1, 1)]
+            for q_ in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)):
+                fg_ = bm.faces.new([bm.verts.new(gv_[i_]) for i_ in q_])
+                fg_.material_index = MAT_GOLD
+                fg_[L_PART] = 1.0
+                for v_ in fg_.verts:
+                    v_[L_GA], v_[L_GP] = (v_.co - b0).dot(d), (v_.co - b0).dot(side_v)
         for sa_, sb_ in zip(secs, secs[1:]):  # each facet has its own corners, so the ridge and the edges stay crisp
             for k in range(4):
                 q = [sa_[k], sa_[(k + 1) % 4], sb_[(k + 1) % 4], sb_[k]]
