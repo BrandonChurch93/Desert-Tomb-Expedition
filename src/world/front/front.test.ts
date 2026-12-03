@@ -1,6 +1,6 @@
 // Unit tests for src/world/front (Phase 4 · Area 2: The canyon and the tomb front).
 // Verifies deterministic build, triangle/draw-call/texture budgets, bounding boxes matching
-// world/layout.json Area 2, entrySlab + sealSocket vertical sync, update(t), and zero stand-ins.
+// world/layout.json Area 2, entrySlab + sealSocket vertical sync, update(t), and stand-in flags.
 
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
@@ -168,14 +168,14 @@ describe('src/world/front (Phase 4 · Area 2 Tomb Entrance / Front)', () => {
     unit.dispose();
   });
 
-  it('leaves zero stand-in placeholders and tags every mesh with unit="front" and areaId="2"', () => {
+  it('tags every code-staged mesh as a stand-in with unit="front" and areaId="2"', () => {
     const unit = buildFrontUnit({ seed: 7, tier: 'rough' });
     const meshes = collectMeshes(unit.group);
     expect(meshes.length).toBeGreaterThan(8);
 
     for (const mesh of meshes) {
-      expect(mesh.userData.isStandIn).toBe(false);
-      expect(mesh.userData.standin).toBe(false);
+      expect(mesh.userData.isStandIn).toBe(true);
+      expect(mesh.userData.standin).toBe(true);
       expect(mesh.userData.unit).toBe(FRONT_UNIT);
       expect(mesh.userData.areaId).toBe(FRONT_AREA_ID);
     }

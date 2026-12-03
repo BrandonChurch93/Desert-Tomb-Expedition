@@ -50,7 +50,7 @@ describe('Gallery Bay Left 1 — procedural flame', () => {
 });
 
 describe('Gallery Bay Left 1 — shipping manifest and assets on disk', () => {
-  it('manifest.json lists all 6 models, 18 PBR maps, and fires_left2 lightmap with valid sha256 and <= 10 MB', () => {
+  it('manifest.json lists only King 1 model, 3 PBR maps, and fires_left2_king1 lightmap with valid sha256 and <= 10 MB', () => {
     const manifestPath = resolve(BAY1_PUBLIC_DIR, 'manifest.json');
     expect(existsSync(manifestPath)).toBe(true);
     const rawText = readFileSync(manifestPath, 'utf8');
@@ -73,7 +73,14 @@ describe('Gallery Bay Left 1 — shipping manifest and assets on disk', () => {
     expect(manifest.unit).toBe('gallery');
     expect(manifest.bay).toBe('bay_left_1');
     expect(manifest.lightGroup).toBe('fires');
+    expect(BAY1_PARTS.length).toBe(1);
+    expect(BAY1_PARTS[0]?.id).toBe('king_left1');
     expect(manifest.files.length).toBe(BAY1_PARTS.length * 4 + 2);
+
+    // Unused bay1 architecture files must stay pruned
+    for (const pruned of ['plinth_left1.glb', 'pillar_left2.glb', 'torch_left2.glb', 'wall_left_bay1.glb', 'floor_bay1.glb', 'fires_left2.png']) {
+      expect(existsSync(resolve(BAY1_PUBLIC_DIR, pruned))).toBe(false);
+    }
 
     for (const entry of manifest.files) {
       const fullPath = resolve(REPO_ROOT, entry.path);
@@ -86,7 +93,7 @@ describe('Gallery Bay Left 1 — shipping manifest and assets on disk', () => {
     }
 
     const lmMeta = JSON.parse(
-      readFileSync(resolve(BAY1_PUBLIC_DIR, 'fires_left2.json'), 'utf8'),
+      readFileSync(resolve(BAY1_PUBLIC_DIR, 'fires_left2_king1.json'), 'utf8'),
     ) as { group: string; encoding: string; power: number; range: number; premultiplyAlpha: boolean };
     expect(lmMeta.group).toBe('fires');
     expect(lmMeta.encoding).toBe('rgbm_pow4');

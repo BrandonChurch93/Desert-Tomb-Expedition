@@ -1,6 +1,6 @@
 // Unit tests for src/world/camp (Phase 4 · Area 1: The dig camp).
 // Verifies determinism, rough/preview/film budgets, world/layout.json Area 1 bounds and props,
-// canyon gap clearance, zero stand-ins, deterministic update(t) animation, and clean disposal.
+// canyon gap clearance, stand-in flags, deterministic update(t) animation, and clean disposal.
 
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
@@ -159,14 +159,14 @@ describe('src/world/camp (Phase 4 · Area 1 Expedition Camp)', () => {
     camp.dispose();
   });
 
-  it('has zero stand-in placeholders and tags every mesh with unit = camp', () => {
+  it('tags every code-staged mesh as a stand-in with unit = camp', () => {
     const camp = buildCampUnit({ seed: CAMP_DEFAULT_SEED, tier: 'rough' });
     const meshes = collectMeshes(camp.group);
     expect(meshes.length).toBeGreaterThanOrEqual(20);
 
     for (const mesh of meshes) {
-      expect(mesh.userData.isStandIn).toBe(false);
-      expect(mesh.userData.standin).toBe(false);
+      expect(mesh.userData.isStandIn).toBe(true);
+      expect(mesh.userData.standin).toBe(true);
       expect(mesh.userData.unit).toBe(CAMP_UNIT);
       expect(mesh.userData.areaId).toBe(CAMP_AREA_ID);
       expect(typeof mesh.userData.partId).toBe('string');

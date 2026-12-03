@@ -89,6 +89,15 @@ export const GALLERY_KING_X = 3.85;
 export const GALLERY_KING_Y = -1.05;
 export const GALLERY_KING_SIZE = [0.8, 3.5, 1.0] as const;
 
+/**
+ * Lead's contact ruling for King 3 (left 3) leaning against pillar left 3 without interpenetration
+ * (`agent/king3-mpfb` @ `e4b95aa`, `lean_contact.json`, mirrored in `world/layout.json`).
+ */
+export const KING3_LEAN_CONTACT = {
+  tiltZDeg: 18.0,
+  offsetM: [0.0, 0.0821, -0.2678] as readonly [number, number, number],
+} as const;
+
 /** Sand cone under ceiling crack from world/layout.json. */
 export const GALLERY_SAND_CONE = {
   centre: [0, -3.4, -85.0] as const,

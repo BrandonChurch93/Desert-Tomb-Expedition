@@ -3,6 +3,7 @@
 // (kit/03-METHOD.md, Fire gold and dust).
 
 import * as THREE from 'three';
+import { GALLERY_LIGHTING_CONFIG } from '../lighting';
 
 export interface ProceduralFlameState {
   readonly flicker: number;
@@ -229,8 +230,14 @@ export function createBay1TorchFlame(
     meshes.push(mesh);
   }
 
-  // Local point light provides dynamic warm specular glint on hammered gold alongside the baked lightmap
-  const light = new THREE.PointLight(0xff9a44, 34.0, 16.0, 1.6);
+  // Local point light matches the gallery torches' common strength/distance/decay from config/look.json
+  const torchStrength = GALLERY_LIGHTING_CONFIG.torchLiveStrength;
+  const light = new THREE.PointLight(
+    0xff8c34,
+    torchStrength,
+    GALLERY_LIGHTING_CONFIG.torchLiveDistanceM,
+    GALLERY_LIGHTING_CONFIG.torchLiveDecay,
+  );
   light.name = 'bay1_torch_left2_spec_light';
   light.position.set(firePosition[0], firePosition[1] + 0.1, firePosition[2]);
 
@@ -251,7 +258,7 @@ export function createBay1TorchFlame(
     meshes[1].position.set(0.008 + st.swayX * 0.7, 0.01, -0.006 + st.swayZ * 0.7);
     meshes[2].scale.set(0.95, st.stretchY * 0.90, 0.95);
     meshes[2].position.set(-0.005 + st.swayX * 0.45, 0.015, 0.005 + st.swayZ * 0.45);
-    light.intensity = 34.0 * st.flicker;
+    light.intensity = torchStrength * st.flicker;
     return st.flicker;
   };
 

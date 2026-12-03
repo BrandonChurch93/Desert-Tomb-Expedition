@@ -302,7 +302,8 @@ export function buildGalleryKings(materials: GalleryMaterials): GalleryKingsResu
     const mesh = new THREE.Mesh(geom, mat);
     mesh.name = name;
     mesh.userData = {
-      standin: false,
+      isStandIn: true,
+    standin: true,
       areaId: GALLERY_AREA_ID,
       unit: GALLERY_UNIT,
       solidName: name,

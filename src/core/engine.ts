@@ -16,6 +16,11 @@ import { SCORPION_FIGHT_POS, SCORPION_REST_POS } from '../scenes/mechanisms';
 import { LOOK_SAMPLE_TORCHES_LIT } from '../world/gallery/spec';
 import { WalkSimulation, buildFullRouteScript, type WalkScriptCommand } from '../walk/simulation';
 import {
+  buildCampMotionClip,
+  buildHumanMotionClip,
+  type CampMotionClipBundle,
+} from '../perform/performer';
+import {
   ALL_TOOL_IDS,
   INITIAL_TOOL_POSITIONS,
   MESSAGE_VISUAL_STYLE,
@@ -136,6 +141,8 @@ export class Engine {
   private handsMotionPhaseS = 0;
   private autopilotQueue: WalkScriptCommand[] = [];
   private autopilotWaitTicks = 0;
+  private performerClip: CampMotionClipBundle | null = null;
+  private performerTick = 0;
   private jitters: SampleJitter[] = [];
 
   constructor(config: any, opts: { seed: number; preset: string; mode: string; tier: TierName; scene?: SceneKind }) {
@@ -687,6 +694,175 @@ export class Engine {
     return { phaseS: this.handsMotionPhaseS, mounted: this.mountedToolsInHands };
   }
 
+  /**
+   * Start a performer-driven clip (`human-motion` or `camp-motion`) backed by the performer's
+   * input list (`src/perform/performer.ts`) and stepped through the real walking, grabbing, and
+   * tool simulation (`src/walk/simulation.ts` + `src/hands/tools.ts`).
+   */
+  startPerformerClip(
+    clipName: 'human-motion' | 'camp-motion' = 'human-motion',
+    seed?: number | null,
+    clipSeconds?: number | null,
+  ): {
+    clipName: 'human-motion' | 'camp-motion';
+    seed: number;
+    tickHz: number;
+    durationSeconds: number;
+    totalTicks: number;
+    walkCommandsCount: number;
+  } {
+    if (!this.blockout) {
+      throw new Error(`startPerformerClip("${clipName}") requires scene=blockout`);
+    }
+    const useSeed = typeof seed === 'number' && Number.isFinite(seed) ? seed : this.seed;
+    const useSeconds =
+      typeof clipSeconds === 'number' && Number.isFinite(clipSeconds) && clipSeconds > 0
+        ? clipSeconds
+        : Number(this.config?.quality?.clipSeconds ?? 8);
+    const bundle =
+      clipName === 'camp-motion'
+        ? buildCampMotionClip(useSeed)
+        : buildHumanMotionClip(useSeed, useSeconds);
+
+    this.activePhase3View = null;
+    this.readingTestView = null;
+    this.readingTestCamera = null;
+    this.customCamera = null;
+    this.carriedTorchActive = false;
+    this.unmountToolsFromHands();
+
+    // Reset real WalkSimulation and load the performer's walk/grab/tool command list
+    this.walkSim = new WalkSimulation(useSeed);
+    this.walkSim.state.walker.x = bundle.startPos[0];
+    this.walkSim.state.walker.y = bundle.startPos[1];
+    this.walkSim.state.walker.z = bundle.startPos[2];
+    this.walkSim.state.walker.eyeY = bundle.startPos[1] + this.config.walk.eyeHeightM;
+    this.walkSim.state.areaId = areaIdAtPosition(bundle.startPos[0], bundle.startPos[2]);
+    this.autopilotQueue = bundle.walkCommands.map((c) => ({ ...c }));
+    this.autopilotWaitTicks = 0;
+    this.performerClip = bundle;
+    this.performerTick = 0;
+    this.scene.fog = null;
+    this.sampler.exposure = 1.0;
+
+    this.applyPerformerFrame(0);
+    this.syncBlockoutVisuals();
+
+    return {
+      clipName,
+      seed: useSeed,
+      tickHz: bundle.tickHz,
+      durationSeconds: bundle.durationSeconds,
+      totalTicks: bundle.totalTicks,
+      walkCommandsCount: bundle.walkCommands.length,
+    };
+  }
+
+  /** Advance the active performer clip and real WalkSimulation by `ticks` fixed-clock ticks. */
+  stepPerformerClip(ticks = 1): {
+    tick: number;
+    elapsedSeconds: number;
+    activeCue: string;
+    walker: [number, number, number];
+    heldTools: ToolId[];
+  } {
+    if (!this.performerClip || !this.walkSim || !this.blockout) {
+      throw new Error('stepPerformerClip() requires startPerformerClip() to be called first');
+    }
+    const steps = Math.max(0, Math.floor(ticks));
+    if (steps > 0) {
+      this.stepBlockoutAutopilot(steps);
+      this.performerTick = Math.min(this.performerClip.frames.length - 1, this.performerTick + steps);
+    }
+    this.applyPerformerFrame(this.performerTick);
+    this.syncBlockoutVisuals();
+
+    const f = this.performerClip.frames[this.performerTick];
+    const inv = this.walkSim.state.tools.inventory;
+    const heldTools = ALL_TOOL_IDS.filter(
+      (id) => inv[id].location === 'main_hand' || inv[id].location === 'other_hand',
+    );
+    return {
+      tick: this.performerTick,
+      elapsedSeconds: f.elapsedSeconds,
+      activeCue: f.activeCue,
+      walker: [this.walkSim.state.walker.x, this.walkSim.state.walker.y, this.walkSim.state.walker.z],
+      heldTools,
+    };
+  }
+
+  private applyPerformerFrame(frameIdx: number): void {
+    if (!this.performerClip || !this.walkSim || !this.blockout) return;
+    const idx = Math.max(0, Math.min(this.performerClip.frames.length - 1, frameIdx));
+    const f = this.performerClip.frames[idx];
+
+    // Update real walker gaze from performer head yaw/pitch
+    const w = this.walkSim.state.walker;
+    w.yaw = f.headYawRad;
+    w.pitch = f.headPitchRad;
+
+    // Compute camera look-at vector from performer eye position + head yaw/pitch
+    const cp = Math.cos(f.headPitchRad);
+    const fwdX = -Math.sin(f.headYawRad) * cp;
+    const fwdY = Math.sin(f.headPitchRad);
+    const fwdZ = -Math.cos(f.headYawRad) * cp;
+    const eyePos: [number, number, number] = [
+      w.x + (f.eyePosition[0] - f.position[0]),
+      w.y + (f.eyePosition[1] - f.position[1]),
+      w.z + (f.eyePosition[2] - f.position[2]),
+    ];
+    const lookAt: [number, number, number] = [
+      eyePos[0] + fwdX * 6,
+      eyePos[1] + fwdY * 6,
+      eyePos[2] + fwdZ * 6,
+    ];
+    this.customCamera = { pos: eyePos, lookAt, vfovDeg: 58 };
+    this.camera.fov = 58;
+    this.camera.updateProjectionMatrix();
+    this.placeBlockoutCamera();
+
+    // Show explorer hands at performer's real world hand positions and mount grabbed tools from WalkSimulation inventory
+    const { handsPair, torchAsset, toolMeshes, toolsGroup } = this.blockout;
+    const inv = this.walkSim.state.tools.inventory;
+    const torchHeld = inv.torch.location === 'main_hand' || inv.torch.location === 'other_hand';
+    const prybarHeld = inv.prybar.location === 'main_hand' || inv.prybar.location === 'other_hand';
+
+    if (torchHeld && torchAsset.root.parent !== handsPair.left.toolMount) {
+      handsPair.left.setGrip('torch');
+      handsPair.left.toolMount.add(torchAsset.root);
+      torchAsset.root.position.set(0, -0.02, 0);
+      torchAsset.root.rotation.set(-0.2, 0.0, 0.08);
+    } else if (!torchHeld && torchAsset.root.parent === handsPair.left.toolMount) {
+      handsPair.left.setGrip('relaxed');
+      toolsGroup.add(torchAsset.root);
+      torchAsset.root.rotation.set(0, 0, 0);
+    }
+    const prybarRoot = toolMeshes.get('prybar');
+    if (prybarRoot) {
+      if (prybarHeld && prybarRoot.parent !== handsPair.right.toolMount) {
+        handsPair.right.setGrip('prybar');
+        handsPair.right.toolMount.add(prybarRoot);
+        prybarRoot.position.set(0, 0, 0);
+        prybarRoot.rotation.set(-0.24, -0.35, -0.1);
+      } else if (!prybarHeld && prybarRoot.parent === handsPair.right.toolMount) {
+        handsPair.right.setGrip('relaxed');
+        toolsGroup.add(prybarRoot);
+        prybarRoot.rotation.set(0, 0, 0);
+      }
+    }
+
+    // Position hands directly in world space from the performer's evaluated hand trajectories
+    handsPair.root.visible = true;
+    handsPair.root.position.set(0, 0, 0);
+    handsPair.root.quaternion.identity();
+    handsPair.left.root.position.set(f.leftHandWorld[0], f.leftHandWorld[1], f.leftHandWorld[2]);
+    handsPair.left.root.rotation.set(0.14, f.bodyYawRad + 0.24, -0.12);
+    handsPair.right.root.position.set(f.rightHandWorld[0], f.rightHandWorld[1], f.rightHandWorld[2]);
+    handsPair.right.root.rotation.set(0.14, f.bodyYawRad - 0.24, 0.12);
+    handsPair.root.updateMatrixWorld(true);
+    torchAsset.update(f.elapsedSeconds, inv.torch.lit);
+  }
+
   /** Configure one of the Phase 3 Review Stop 1 views (`gallery.look`, `gallery.test`, `hands.test`, `scorpion.test`). */
   setPhase3View(view: Phase3ViewName): {
     view: Phase3ViewName;
@@ -937,18 +1113,21 @@ export class Engine {
         return { ...r, view };
       }
       if (view === 'gallery.king1.close') {
+        this.blockout?.galleryUnit?.setTier(this.tier);
         this.setPhase3View('gallery.look');
         this.setCamera([-1.90, -0.05, -74.30], [-4.15, -0.08, -75.60], 48.0);
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }
       if (view === 'gallery.king6.close') { // King 6: a close view as a walker in the aisle sees him
+        this.blockout?.galleryUnit?.setTier(this.tier); // King 6
         this.setPhase3View('gallery.look'); // King 6
         this.setCamera([1.00, -1.85, -78.10], [-3.85, -1.00, -78.90], 50.0); // King 6: the eye at floor (-3.50) + walk.eyeHeightM (1.65)
         const r = this.drawBlockoutFrame(true); // King 6
         return { ...r, view }; // King 6
       } // King 6
       if (isPhase3View(view)) {
+        this.blockout?.galleryUnit?.setTier(this.tier);
         this.setPhase3View(view);
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
@@ -1015,10 +1194,17 @@ export class Engine {
       return { built: true, message: `Phase 3 view "${name}" active` };
     }
     if (name === 'colliders') {
+      this.blockout?.setStandInsDiagnostic(false);
       this.blockout?.setShowColliders(true);
       return { built: true, message: 'blockout collider wireframes shown' };
     }
+    if (name === 'standins') {
+      this.blockout?.setShowColliders(false);
+      this.blockout?.setStandInsDiagnostic(true);
+      return { built: true, message: 'blockout stand-ins highlighted (code staging vs built parts)' };
+    }
     this.blockout?.setShowColliders(false);
+    this.blockout?.setStandInsDiagnostic(false);
     return { built: name === null, message: name ? `diagnostic "${name}" is not built for blockout` : 'diagnostics cleared' };
   }
 
