@@ -300,9 +300,10 @@ const SPARK_VERT = /* glsl */ `
     );
 
     vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
+    float camDist = max(-mvPos.z, 0.001);
     gl_Position = projectionMatrix * mvPos;
-    float sizePx = aParams.w * (1.0 - 0.58 * life) * lit * (360.0 / max(-mvPos.z, 0.35));
-    gl_PointSize = clamp(sizePx, 0.0, 15.0);
+    float sizePx = aParams.w * (1.0 - 0.55 * life) * lit * (260.0 / max(camDist, 2.0));
+    gl_PointSize = clamp(sizePx, 1.5, 6.0);
   }
 `;
 
@@ -313,8 +314,10 @@ const SPARK_FRAG = /* glsl */ `
   void main() {
     vec2 d = gl_PointCoord * 2.0 - 1.0;
     float r2 = dot(d, d);
-    if (r2 > 1.0) discard;
-    float core = exp(-r2 * 4.2);
+    if (r2 >= 1.0) discard;
+    // Exact zero-at-boundary falloff so torch sparks stay soft luminous points even at close cameras
+    float edge = pow(max(0.0, 1.0 - r2), 2.4);
+    float core = exp(-r2 * 5.2) * edge;
     float fade = smoothstep(0.0, 0.07, vLife) * (1.0 - smoothstep(0.45, 1.0, vLife));
     // Hot yellow-gold ember -> vivid orange -> deep crimson fade
     vec3 col = mix(vec3(2.4, 1.75, 0.75), vec3(1.75, 0.48, 0.05), smoothstep(0.05, 0.52, vLife));
@@ -595,7 +598,7 @@ export function createGalleryTorchFires(
       spParams[ptr * 4 + 0] = hash01(seed, t.index * 97 + k, 11);
       spParams[ptr * 4 + 1] = hash01(seed, t.index * 97 + k, 23);
       spParams[ptr * 4 + 2] = 0.45 + 0.75 * hash01(seed, t.index * 97 + k, 37);
-      spParams[ptr * 4 + 3] = 0.050 + 0.060 * hash01(seed, t.index * 97 + k, 53);
+      spParams[ptr * 4 + 3] = 0.028 + 0.028 * hash01(seed, t.index * 97 + k, 53);
       spTorchIdx[ptr] = t.index;
       ptr++;
     }
