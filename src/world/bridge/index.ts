@@ -1,0 +1,398 @@
+// Phase 4 unit builder for Area 5 (The blade bridge / Chasm & Pendulum Bridge).
+// Deterministic seeded PRNG, procedural Three.js geometry + PBR textures, zero external URLs, zero bpy.
+// Zero stand-ins (userData.isStandIn = false, userData.standin = false, userData.unit = 'bridge', areaId = '5').
+
+import * as THREE from 'three';
+import { hashString, SeededRandom, smoothNoise } from '../../core/random';
+import {
+  buildBridgeGeometry,
+  countGeometryTriangles,
+  type BreakablePlankRig,
+} from './geometry';
+import { createBridgeMaterials } from './materials';
+import {
+  BRIDGE_AREA_ID,
+  BRIDGE_BLADES,
+  BRIDGE_BOUNDS,
+  BRIDGE_BUDGET,
+  BRIDGE_DECK_SPEC,
+  BRIDGE_DEFAULT_SEED,
+  BRIDGE_FIRES,
+  BRIDGE_LIGHTING,
+  BRIDGE_PLANKS,
+  BRIDGE_S06_FIRES_LIT,
+  BRIDGE_SOLIDS,
+  BRIDGE_UNIT,
+  type BridgeBudgetStats,
+  type BridgeTier,
+} from './spec';
+import { createBridgeTextureAtlas } from './textures';
+
+export interface BridgeBuildOptions {
+  readonly seed?: number;
+  readonly tier?: BridgeTier;
+  /** Initial lit state for bridge fires (defaults to S06 lit state). */
+  readonly initialFiresLit?: readonly boolean[];
+  /** Initial bridge deployment in [0, 1] (1 = level across chasm as in S06, 0 = hanging in shaft). */
+  readonly initialDeployed?: number;
+}
+
+export interface PendulumBladeHandle {
+  readonly id: string;
+  readonly index: number;
+  readonly z: number;
+  readonly pivotGroup: THREE.Group;
+  readonly bladeMesh: THREE.Mesh;
+  readonly chainsMesh: THREE.Mesh;
+  readonly getAngleRad: () => number;
+  readonly getWorldBladeCentre: (out?: THREE.Vector3) => THREE.Vector3;
+  readonly setDropped: (dropped01: number) => void;
+}
+
+export interface BreakableDeckController {
+  readonly group: THREE.Group;
+  readonly planks: readonly THREE.Mesh[];
+  readonly setDeployed: (deployed01: number) => void;
+  readonly getDeployed: () => number;
+  readonly setCollapseProgress: (progress01: number) => void;
+  readonly breakPlank: (index: number, dropProgress01: number) => void;
+  readonly getPlankDrop: (index: number) => number;
+  readonly reset: () => void;
+}
+
+export interface BridgeUnitResult {
+  readonly group: THREE.Group;
+  readonly blades: readonly PendulumBladeHandle[];
+  readonly breakableDeck: BreakableDeckController;
+  readonly meshes: THREE.Mesh[];
+  readonly lights: THREE.PointLight[];
+  readonly update: (t: number) => void;
+  readonly dispose: () => void;
+  readonly getBudgetStats: () => BridgeBudgetStats;
+  readonly setFiresLit: (litFlags: readonly boolean[], timeS?: number) => void;
+}
+
+const FLICKER_STREAM_PRIMARY = hashString('bridge.fires.flicker.primary');
+const FLICKER_STREAM_SECONDARY = hashString('bridge.fires.flicker.secondary');
+
+function clamp01(v: number): number {
+  return v <= 0 ? 0 : v >= 1 ? 1 : v;
+}
+
+/**
+ * Builds the complete Phase 4 Chasm & Pendulum Bridge (Area 5) unit.
+ * 100% deterministic from `seed` and `tier`; stays well within unit & project budgets.
+ */
+export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitResult {
+  const seed = options.seed ?? BRIDGE_DEFAULT_SEED;
+  const tier: BridgeTier = options.tier ?? 'rough';
+  const rng = new SeededRandom(seed);
+
+  const atlas = createBridgeTextureAtlas(seed, tier);
+  const materials = createBridgeMaterials(atlas);
+  const geom = buildBridgeGeometry(materials, rng, tier);
+
+  const group = new THREE.Group();
+  group.name = `area_${BRIDGE_AREA_ID}_${BRIDGE_UNIT}`;
+  group.userData = {
+    isStandIn: false,
+    standin: false,
+    areaId: BRIDGE_AREA_ID,
+    unit: BRIDGE_UNIT,
+    tier,
+    seed,
+  };
+
+  for (const m of geom.staticMeshes) {
+    group.add(m);
+  }
+  group.add(geom.pullChainGroup);
+  group.add(geom.deckGroup);
+  for (const rig of geom.bladeRigs) {
+    group.add(rig.pivotGroup);
+  }
+  group.add(geom.flameCores, geom.flameOuters, geom.dustMotes);
+
+  // Point lights for fixed fires (group `fires` only — no daylight opening, no fill group)
+  const fireLightMap: Array<THREE.PointLight | null> = BRIDGE_FIRES.map((spec) => {
+    if (!spec.createsPointLight) return null;
+    const light = new THREE.PointLight(spec.color, 0, spec.distance, spec.decay);
+    light.name = `bridge_light_${spec.id}`;
+    light.position.set(spec.firePoint[0], spec.firePoint[1], spec.firePoint[2]);
+    light.visible = false;
+    light.userData = {
+      isStandIn: false,
+      standin: false,
+      areaId: BRIDGE_AREA_ID,
+      unit: BRIDGE_UNIT,
+      lightGroup: 'fires',
+    };
+    group.add(light);
+    return light;
+  });
+
+  const lights: THREE.PointLight[] = fireLightMap.filter(
+    (l): l is THREE.PointLight => l !== null,
+  );
+
+  // Mutable state controlled purely by explicit inputs + update(t)
+  let firesLit: boolean[] = BRIDGE_FIRES.map((_, i) =>
+    Boolean((options.initialFiresLit ?? BRIDGE_S06_FIRES_LIT)[i]),
+  );
+  let deployed01 = clamp01(options.initialDeployed ?? 1);
+  const plankDrops: number[] = geom.deckPlanks.map(() => 0);
+  const bladeDrops: number[] = geom.bladeRigs.map(() => 0);
+  const bladeAngles: number[] = geom.bladeRigs.map(() => 0);
+
+  const applyPlankTransform = (rig: BreakablePlankRig, drop01: number): void => {
+    const d = clamp01(drop01);
+    const [bx, by, bz] = rig.baseLocalPos;
+    if (d <= 0) {
+      rig.mesh.position.set(bx, by, bz);
+      rig.mesh.rotation.set(0, 0, 0);
+      return;
+    }
+    // Gravity drop into the 12 m chasm with deterministic tumble
+    const fallY = -11.2 * d * d;
+    rig.mesh.position.set(bx + rig.lateralDrift * d, by + fallY, bz);
+    rig.mesh.rotation.set(
+      rig.fallPitchSpeed * d * 1.4,
+      rig.fallYawSpeed * d * 1.2,
+      rig.fallRollSpeed * d * 1.3,
+    );
+  };
+
+  const applyDeckDeployment = (): void => {
+    // Deployed = 1 -> level (rotation.x = 0); Deployed = 0 -> hanging straight down in shaft (+PI/2)
+    geom.deckGroup.rotation.x = (1 - deployed01) * (Math.PI * 0.5);
+    // Pull chain translates 0.5 m down when pulled (deployed01 = 1)
+    geom.pullChainGroup.position.y = BRIDGE_SOLIDS.pullChain.centre[1] - 0.5 * deployed01;
+  };
+
+  const breakableDeck: BreakableDeckController = {
+    group: geom.deckGroup,
+    planks: geom.deckPlanks.map((p) => p.mesh),
+    setDeployed: (value: number) => {
+      deployed01 = clamp01(value);
+      applyDeckDeployment();
+    },
+    getDeployed: () => deployed01,
+    setCollapseProgress: (progress01: number) => {
+      const p = clamp01(progress01);
+      const count = geom.deckPlanks.length;
+      for (let i = 0; i < count; i++) {
+        // Stagger collapse sequentially from plank 0 (near) to plank 4 (far)
+        const start = (i / count) * 0.6;
+        const localDrop = clamp01((p - start) / 0.4);
+        plankDrops[i] = localDrop;
+        applyPlankTransform(geom.deckPlanks[i], localDrop);
+      }
+    },
+    breakPlank: (index: number, dropProgress01: number) => {
+      if (index < 0 || index >= geom.deckPlanks.length) return;
+      const d = clamp01(dropProgress01);
+      plankDrops[index] = d;
+      applyPlankTransform(geom.deckPlanks[index], d);
+    },
+    getPlankDrop: (index: number) => {
+      if (index < 0 || index >= plankDrops.length) return 0;
+      return plankDrops[index];
+    },
+    reset: () => {
+      deployed01 = 1;
+      applyDeckDeployment();
+      for (let i = 0; i < geom.deckPlanks.length; i++) {
+        plankDrops[i] = 0;
+        applyPlankTransform(geom.deckPlanks[i], 0);
+      }
+    },
+  };
+
+  const applyBladeTransform = (index: number, t: number): void => {
+    const rig = geom.bladeRigs[index];
+    const spec = rig.spec;
+    const drop = bladeDrops[index];
+    const angle =
+      spec.maxAngleRad * Math.sin(t * spec.angularFreqRadPerSec + spec.phaseOffsetRad);
+    bladeAngles[index] = angle;
+
+    rig.pivotGroup.rotation.z = angle * (1 - drop * 0.85);
+    rig.pivotGroup.position.y = spec.pivotY - 12.2 * drop * drop;
+  };
+
+  const blades: PendulumBladeHandle[] = geom.bladeRigs.map((rig) => ({
+    id: rig.spec.id,
+    index: rig.spec.index,
+    z: rig.spec.z,
+    pivotGroup: rig.pivotGroup,
+    bladeMesh: rig.bladeMesh,
+    chainsMesh: rig.chainsMesh,
+    getAngleRad: () => bladeAngles[rig.spec.index],
+    getWorldBladeCentre: (out = new THREE.Vector3()) => {
+      const a = bladeAngles[rig.spec.index];
+      const drop = bladeDrops[rig.spec.index];
+      const L = rig.spec.chainLength;
+      const effAngle = a * (1 - drop * 0.85);
+      const pivotY = rig.spec.pivotY - 12.2 * drop * drop;
+      out.set(Math.sin(effAngle) * L, pivotY - Math.cos(effAngle) * L, rig.spec.z);
+      return out;
+    },
+    setDropped: (dropped01: number) => {
+      bladeDrops[rig.spec.index] = clamp01(dropped01);
+      applyBladeTransform(rig.spec.index, lastTimeS);
+    },
+  }));
+
+  const dummyMat = new THREE.Matrix4();
+  const zeroMat = new THREE.Matrix4().makeScale(0, 0, 0);
+  const tmpPos = new THREE.Vector3();
+  const tmpQuat = new THREE.Quaternion();
+  const tmpScale = new THREE.Vector3();
+  const tmpEuler = new THREE.Euler();
+
+  const applyFires = (t: number): void => {
+    const { amplitude, primaryHz, secondaryHz } = BRIDGE_LIGHTING.flicker;
+    let anyLit = false;
+
+    for (let i = 0; i < BRIDGE_FIRES.length; i++) {
+      const spec = BRIDGE_FIRES[i];
+      const light = fireLightMap[i];
+      const lit = firesLit[i];
+
+      if (!lit) {
+        geom.flameCores.setMatrixAt(i, zeroMat);
+        geom.flameOuters.setMatrixAt(i, zeroMat);
+        if (light) {
+          light.visible = false;
+          light.intensity = 0;
+        }
+        continue;
+      }
+
+      anyLit = true;
+      const n1 = smoothNoise(seed, FLICKER_STREAM_PRIMARY, i, t * primaryHz);
+      const n2 = smoothNoise(seed, FLICKER_STREAM_SECONDARY, i, t * secondaryHz);
+      const flicker = 1.0 + n1 * amplitude + n2 * (amplitude * 0.5);
+
+      if (light) {
+        light.visible = true;
+        light.intensity = spec.intensity * flicker;
+      }
+
+      tmpEuler.set(n2 * 0.08, 0, n1 * 0.1);
+      tmpQuat.setFromEuler(tmpEuler);
+
+      const s = spec.flameScale;
+      tmpPos.set(spec.firePoint[0], spec.firePoint[1] + 0.05 * s, spec.firePoint[2]);
+      tmpScale.set((1.0 + n2 * 0.08) * s, flicker * s, (1.0 - n2 * 0.06) * s);
+      dummyMat.compose(tmpPos, tmpQuat, tmpScale);
+      geom.flameCores.setMatrixAt(i, dummyMat);
+
+      tmpPos.set(spec.firePoint[0], spec.firePoint[1] + 0.12 * s, spec.firePoint[2]);
+      tmpScale.set((1.0 + n1 * 0.12) * s, (1.0 + n1 * 0.2) * s, (1.0 + n2 * 0.1) * s);
+      dummyMat.compose(tmpPos, tmpQuat, tmpScale);
+      geom.flameOuters.setMatrixAt(i, dummyMat);
+    }
+
+    geom.flameCores.instanceMatrix.needsUpdate = true;
+    geom.flameOuters.instanceMatrix.needsUpdate = true;
+
+    if (anyLit) {
+      const pulse = 1.25 + 0.25 * smoothNoise(seed, FLICKER_STREAM_PRIMARY, 77, t * 3.1);
+      materials.emberBed.emissiveIntensity = pulse;
+    } else {
+      materials.emberBed.emissiveIntensity = 0;
+    }
+  };
+
+  const applyDustMotes = (t: number): void => {
+    const seeds = geom.dustMoteSeeds;
+    for (let i = 0; i < seeds.length; i++) {
+      const m = seeds[i];
+      const angle = m.phase + t * m.speed;
+      const dx = Math.sin(angle) * 0.14;
+      const dy = Math.cos(angle * 0.71) * 0.11;
+      const dz = Math.sin(angle * 0.53 + 0.9) * 0.12;
+      tmpPos.set(m.baseX + dx, m.baseY + dy, m.baseZ + dz);
+      tmpEuler.set(0, angle * 0.35, 0);
+      tmpQuat.setFromEuler(tmpEuler);
+      tmpScale.set(m.scale, m.scale, m.scale);
+      dummyMat.compose(tmpPos, tmpQuat, tmpScale);
+      geom.dustMotes.setMatrixAt(i, dummyMat);
+    }
+    geom.dustMotes.instanceMatrix.needsUpdate = true;
+  };
+
+  let lastTimeS = 0;
+
+  const update = (t: number): void => {
+    lastTimeS = t;
+    for (let i = 0; i < geom.bladeRigs.length; i++) {
+      applyBladeTransform(i, t);
+    }
+    applyFires(t);
+    applyDustMotes(t);
+  };
+
+  const setFiresLit = (litFlags: readonly boolean[], timeS = lastTimeS): void => {
+    firesLit = BRIDGE_FIRES.map((_, i) => Boolean(litFlags[i]));
+    applyFires(timeS);
+  };
+
+  // Initialize deterministic state at t = 0
+  applyDeckDeployment();
+  update(0);
+
+  // Compute exact budget stats
+  let triangles = 0;
+  for (const m of geom.allMeshes) {
+    const baseTris = countGeometryTriangles(m.geometry);
+    if (m instanceof THREE.InstancedMesh) {
+      triangles += baseTris * m.count;
+    } else {
+      triangles += baseTris;
+    }
+  }
+
+  const budgetStats: BridgeBudgetStats = {
+    triangles,
+    drawCalls: geom.allMeshes.length,
+    textureBytes: atlas.totalBytes,
+    textureMb: Number((atlas.totalBytes / (1024 * 1024)).toFixed(3)),
+    lights: lights.length,
+    meshes: geom.allMeshes.length,
+  };
+
+  const dispose = (): void => {
+    for (const d of geom.disposables) d.dispose();
+    materials.dispose();
+    atlas.dispose();
+  };
+
+  return {
+    group,
+    blades,
+    breakableDeck,
+    meshes: geom.allMeshes,
+    lights,
+    update,
+    dispose,
+    getBudgetStats: () => budgetStats,
+    setFiresLit,
+  };
+}
+
+export {
+  BRIDGE_AREA_ID,
+  BRIDGE_BLADES,
+  BRIDGE_BOUNDS,
+  BRIDGE_BUDGET,
+  BRIDGE_DECK_SPEC,
+  BRIDGE_DEFAULT_SEED,
+  BRIDGE_FIRES,
+  BRIDGE_PLANKS,
+  BRIDGE_S06_FIRES_LIT,
+  BRIDGE_UNIT,
+  type BridgeBudgetStats,
+  type BridgeTier,
+};
