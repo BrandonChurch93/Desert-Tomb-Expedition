@@ -6,6 +6,31 @@
   "type": "module",
   "scripts": {
     "clock": "node tools/clock.mjs",
-    "vercel-locks": "node tools/vercel-locks.mjs"
+    "vercel-locks": "node tools/vercel-locks.mjs",
+    "gate": "node tools/gate.mjs",
+    "status": "node tools/status.mjs",
+    "world": "node tools/world.mjs",
+    "dev": "vite",
+    "build": "node tools/build.mjs",
+    "caps": "node tools/caps.mjs",
+    "still": "node tools/still.mjs",
+    "budget": "node tools/budget.mjs",
+    "determinism": "node tools/determinism.mjs",
+    "look": "node tools/look.mjs",
+    "phase0-report": "node tools/phase0-report.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@iwsdk/core": "1.1.0",
+    "three": "npm:super-three@0.185.0"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.43",
+    "playwright-core": "1.65.0",
+    "pngjs": "7.0.0",
+    "typescript": "5.9.3",
+    "vite": "7.3.1",
+    "vitest": "3.2.4"
   }
 }
