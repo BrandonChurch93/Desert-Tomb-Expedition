@@ -1474,6 +1474,13 @@ export class Engine {
         const r = this.drawBlockoutFrame(true); // King 3
         return { ...r, view }; // King 3
       } // King 3
+      if (view === 'gallery.king3.face') { // King 3: his face close, from a place with no cobweb between (find_face_view.py, face_view.json)
+        this.blockout?.galleryUnit?.setTier(this.tier); // King 3
+        this.setPhase3View('gallery.look'); // King 3
+        this.setCamera([-2.774, -0.27, -83.447], [-3.531, -0.114, -81.822], 18.0); // King 3
+        const r = this.drawBlockoutFrame(true); // King 3
+        return { ...r, view }; // King 3
+      } // King 3
       if (view === 'gallery.king3.feet') {
         this.blockout?.galleryUnit?.setTier(this.tier);
         this.setPhase3View('gallery.look');

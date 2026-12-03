@@ -475,6 +475,20 @@ if USE_GEN:
         GEN_GOLD2_TILE_M = 0.60
         _tile1, _tile_m1 = _tile, GEN_GOLD_TILE_M
         _tile = _load_png("king3_gold_wear2_512.png")[:, :, :2].astype(np.float32)
+        # Round 17 (the lead's mail of 13:56 MST, point 5; measure_gold_relief.py): the planes read 1.05 of the sheet's at the
+        # planes' scale and 1.25 of it at the fine scale, by their sharp creases. The planes' relief is softened (a box of
+        # 2 * GEN_GOLD2_SOFT + 1 texels of the tile, three times, mirrored at the rim) and stands less deep.
+        GEN_GOLD2_SOFT = int(os.environ.get("KING3_GEN_GOLD2_SOFT", "4"))
+        if GEN_GOLD2_SOFT > 0:
+            _r = _tile[:, :, 0].copy()
+            for _ in range(3):
+                for _ax in (0, 1):
+                    _pd = np.pad(_r, [(GEN_GOLD2_SOFT, GEN_GOLD2_SOFT) if _i == _ax else (0, 0) for _i in (0, 1)], mode="symmetric")
+                    _c = np.cumsum(np.concatenate([np.zeros_like(np.take(_pd, [0], axis=_ax)), _pd], axis=_ax), axis=_ax, dtype=np.float64)
+                    _n = 2 * GEN_GOLD2_SOFT + 1
+                    _r = ((np.take(_c, np.arange(_n, _n + 512), axis=_ax) - np.take(_c, np.arange(0, 512), axis=_ax)) / _n).astype(np.float32)
+            _tile[:, :, 0] = _r
+            del _r, _pd, _c
         GEN_GOLD_TILE_M = GEN_GOLD2_TILE_M
         gen_gold2 = _w[..., 0:1] * _samp(Y, Z)
         gen_gold2 += _w[..., 1:2] * _samp(X, Z)
@@ -498,7 +512,7 @@ if USE_GEN:
     # facets, 9 cm apart, breaks the round arms and shoulders into beaten planes. The face and the crown stay as they were.
     BODY_HAMMER = float(os.environ.get("KING3_BODY_HAMMER", "1.8"))
     BODY_FACET = float(os.environ.get("KING3_BODY_FACET", "0.0020"))
-    GEN_GOLD2_DEPTH = float(os.environ.get("KING3_GEN_GOLD2_DEPTH", "0.012"))      # metres to 1.0 of the planes' relief (its range is about -0.08 to 0.08)
+    GEN_GOLD2_DEPTH = float(os.environ.get("KING3_GEN_GOLD2_DEPTH", "0.0095"))      # metres to 1.0 of the planes' relief (its range is about -0.08 to 0.08)
     if BODY_HAMMER != 1.0 or BODY_FACET > 0.0:
         body_m = 1.0 - sstep(0.725 * H, 0.745 * H, Z)
         bf_d, bf_v = worley(P, 0.09, seed=33)

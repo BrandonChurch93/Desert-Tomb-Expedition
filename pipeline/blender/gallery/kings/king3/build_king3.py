@@ -103,7 +103,8 @@ EYE_OPEN = _envf("KING3_EYE_OPEN", 0.15)
 EYE_BEHIND_LIDS = _envf("KING3_EYE_BEHIND_LIDS", 0.0034)    # in H: how far the ball's front lies behind the lids' foremost edge
 EYE_STATS = {}
 LID_UP = _envf("KING3_LID_UP", 0.12)                         # in ball radii: the upper lid's roll, brought forward over the opening's edge
-LID_CLOSE = _envf("KING3_LID_CLOSE", 0.62)                   # in ball radii: the opening's height at its middle once the upper lid is drawn down (round 15: the sheet's half-closed lids; it stood at 0.875). 0 = off
+LID_CLOSE = _envf("KING3_LID_CLOSE", 0.43)   # round 17: 0.62 gave 0.55 r over 1.7 r (0.32); the sheet's 0.224 (sheet_lids.json) is 0.38 r 
+#                   # in ball radii: the opening's height at its middle once the upper lid is drawn down (round 15: the sheet's half-closed lids; it stood at 0.875). 0 = off
 LID_LO = _envf("KING3_LID_LO", 0.08)                         # the lower lid's roll
 EYEFOLD_DOWN = _envf("KING3_EYEFOLD_DOWN", 0.9)             # the fold of the upper lid hangs lower over the eye (the sheet's heavy lids)
 EYEFOLD_CONVEX = _envf("KING3_EYEFOLD_CONVEX", 0.7)         # ... and is fuller
@@ -127,6 +128,9 @@ PLATE_RING2 = 0.90
 # the hands (the lead's mail of Dec 3, 2026, 10:18 MST): the sheet's fingers are thick and lie one on the other (the creases
 # between them stand 0.018 H apart, fingers_check.json); MPFB's are slender. Each finger bone is scaled across its length.
 FINGER_THICK = _envf("KING3_FINGER_THICK", 1.45)
+# round 17: the creases between the spear hand's fingers stood 0.0189 H apart against the sheet's 0.0169 (fingers_check.json)
+FINGER_THICK_SIDE = {"l": _envf("KING3_FINGER_THICK_SPEAR", 1.30), "r": FINGER_THICK}
+GRIP_PINKY_FIST = os.environ.get("KING3_GRIP_PINKY_FIST", "1") != "0"   # round 17: a little finger that cannot reach the shaft closes as the ring finger does
 THUMB_THICK = _envf("KING3_THUMB_THICK", 1.30)
 FINGER_BONES = lambda s: [f"{f}_0{i}_{s}" for f in ("index", "middle", "ring", "pinky", "thumb") for i in (1, 2, 3)]
 MACE_RIBS = 8                          # the sheet's mace head: a ball with ribs from pole to pole, a collar under it
@@ -142,6 +146,8 @@ ARM_FORM = os.environ.get("KING3_ARM_FORM", "1") != "0"
 ARM_T = (1.0, 0.45, 0.8, 0.15, 0.7) if ARM_FORM else (1.0, 1.0, 0.8, 0.5, 0.7)
 ARM_TAPER = float(os.environ.get("KING3_ARM_TAPER", "0.16"))       # the forearm's cross-section drawn in toward the wrist, at most this share
 ARM_SMOOTH_IT = int(os.environ.get("KING3_ARM_SMOOTH", "30"))      # Taubin steps on the shoulders' and the arms' skin (the hands not)
+ARMHOLE_L, ARMHOLE_R = _envf("KING3_ARMHOLE_L", 0.0967), _envf("KING3_ARMHOLE_R", 0.1047)   # H from the centre line: the robe's edge at the armhole, the viewer's left and right
+ARM_DEPTH = _envf("KING3_ARM_DEPTH", 0.72)                         # round 17: the upper arm's and the shoulder's depth (front to back) about the arm's bone, as a share of what it was
 ARM_EDGE_X0 = 0.105                                              # H from the centre line: inside of it the edge's fit moves nothing
 HERE_K3 = os.path.dirname(os.path.abspath(__file__))
 ARM_STATS = {}
@@ -299,7 +305,7 @@ def pose_and_fit(body, adj, par=None, iters=7):
             rig.pose.bones[f"lowerarm_{s}"].scale = (par["s_f"], 1.0, par["s_f"])
             rig.pose.bones[f"hand_{s}"].scale = (par["s_h"],) * 3
             for nm in FINGER_BONES(s):         # the hand's size, and thicker across the finger (y runs along the bone)
-                ft = THUMB_THICK if nm.startswith("thumb") else FINGER_THICK
+                ft = THUMB_THICK if nm.startswith("thumb") else FINGER_THICK_SIDE[s]
                 rig.pose.bones[nm].scale = (par["s_h"] * ft, par["s_h"], par["s_h"] * ft)
         rig.pose.bones["neck_01"].scale = (par["s_neck"], par["neck_len"], par["s_neck"])
         rig.pose.bones["head"].scale = (par["s_head"], par["s_head"] * HEAD_TALL, par["s_head"] * 0.84)
@@ -559,6 +565,13 @@ def grip(body, side, shaft_dir, shaft_r=0.015):
                 else:
                     for i in (1, 2, 3):
                         set_curl(f"{f}_0{i}_{side}", angles[f][i - 1], sgn)
+                if f == "pinky" and GRIP_PINKY_FIST and abs(seg_off(b3, a0, 0.98) - R) > 0.5 * R:
+                    # the shaft runs along this finger, so that its joints do not bring it round: it closes as the ring finger
+                    # does, into the fist (round 17)
+                    angles[f] = [max(angles["ring"][i - 1], angles["middle"][i - 1]) for i in (1, 2, 3)]
+                    for i in (1, 2, 3):
+                        set_curl(f"{f}_0{i}_{side}", angles[f][i - 1], sgn)
+                    offs[f] = [round(seg_off(f"{f}_0{i}_{side}", a0, 0.45 if i == 1 else 0.6), 4) for i in (1, 2, 3)]
         wrap = {"half_finger_m": round(hf, 4), "shaft_radius_m": round(shaft_r, 4), "R_m": round(R, 4), "joint_angles_deg": angles,
                 "segments_from_shaft_line_m": offs, "segments_from_shaft_line_before_m": before, "segment_lengths_m": seg_len, "axis": a0}
     for i, deg in enumerate((38.0, 30.0, 48.0), start=1):
@@ -827,25 +840,55 @@ def build():
         sh_ = json.load(open(os.path.join(HERE_K3, "arm_outline.json")))["sheet"]["outer_edge_from_centre_H(viewer_left, viewer_right)"]
         rows_ = sorted(float(k_) for k_ in sh_)
         tgt_ = np.array([0.5 * (sh_["%.2f" % r_][0] + sh_["%.2f" % r_][1]) for r_ in rows_])
+        tgt_side = {-1.0: np.array([sh_["%.2f" % r_][0] for r_ in rows_]), 1.0: np.array([sh_["%.2f" % r_][1] for r_ in rows_])}   # round 17: each side to its own edge
         soft = {f"{b_}_{s_}" for b_ in ("clavicle", "upperarm", "lowerarm") for s_ in ("l", "r")}
         sel = [v for v in bm.verts if dom[v.index] in soft]
         ARM_STATS["outer_edge_H"] = {"rows": rows_, "sheet": tgt_.round(4).tolist()}
+        def _depth():
+            out_ = {}
+            for sg_, nm_ in ((-1.0, "viewer_left"), (1.0, "viewer_right")):
+                out_[nm_] = []
+                for r_ in (0.64, 0.62, 0.60, 0.58, 0.56):
+                    m_ = [v.co.y for v in sel if abs(v.co.z / H - r_) < 0.008 and sg_ * v.co.x / H > 0.11]
+                    out_[nm_].append(round((max(m_) - min(m_)) / H, 4) if m_ else None)
+            return out_
+        ARM_STATS["depth_H(rows 0.64 to 0.56, outside 0.11 H)"] = {"before": _depth()}
+        if ARM_DEPTH != 1.0:
+            for sd_, sg_ in (("l", 1.0), ("r", -1.0)):
+                a_, b_ = to_final(body.bone_pt(f"upperarm_{sd_}")), to_final(body.bone_pt(f"upperarm_{sd_}", "tail"))
+                for v in sel:
+                    if v.co.x * a_.x <= 0.0:
+                        continue
+                    zf = v.co.z / H
+                    wz = min(1.0, max(0.0, (zf - 0.515) / 0.05)) * min(1.0, max(0.0, (0.70 - zf) / 0.03))
+                    wx = min(1.0, max(0.0, (abs(v.co.x) / H - 0.095) / 0.035))
+                    w_ = wz * wz * (3.0 - 2.0 * wz) * wx * wx * (3.0 - 2.0 * wx)
+                    if w_ <= 0.0:
+                        continue
+                    u_ = min(1.0, max(0.0, (a_.z - v.co.z) / max(1e-6, a_.z - b_.z)))
+                    yc = a_.y + (b_.y - a_.y) * u_
+                    v.co.y = yc + (v.co.y - yc) * (1.0 - (1.0 - ARM_DEPTH) * w_)
+            ARM_STATS["depth_H(rows 0.64 to 0.56, outside 0.11 H)"]["after"] = _depth(); ARM_STATS["depth_share"] = ARM_DEPTH
         for it_ in range(2):
-            xs_ = np.array([abs(v.co.x) for v in sel]) / H; zs_ = np.array([v.co.z for v in sel]) / H
+          for sg_ in (-1.0, 1.0):
+            tgt_ = tgt_side[sg_]
+            on_ = [v for v in sel if sg_ * v.co.x > 0.0]
+            xs_ = np.array([abs(v.co.x) for v in on_]) / H; zs_ = np.array([v.co.z for v in on_]) / H
             cur_ = np.array([xs_[np.abs(zs_ - r_) < 0.008].max() if (np.abs(zs_ - r_) < 0.008).any() else t_ for r_, t_ in zip(rows_, tgt_)])
             if it_ == 0:
-                ARM_STATS["outer_edge_H"]["before"] = cur_.round(4).tolist()
+                ARM_STATS["outer_edge_H"]["before_" + ("viewer_right" if sg_ > 0 else "viewer_left")] = cur_.round(4).tolist()
             dz_ = np.concatenate([[rows_[0] - 0.03], rows_, [rows_[-1] + 0.025]]); dd_ = np.concatenate([[0.0], tgt_ - cur_, [0.0]]); cc_ = np.concatenate([[cur_[0]], cur_, [cur_[-1]]])
-            for v in sel:
+            for v in on_:
                 zf = v.co.z / H
                 if zf <= dz_[0] or zf >= dz_[-1]:
                     continue
                 d_ = float(np.interp(zf, dz_, dd_)); c_ = float(np.interp(zf, dz_, cc_))
                 w_ = (abs(v.co.x) / H - ARM_EDGE_X0) / max(1e-6, c_ - ARM_EDGE_X0)
                 w_ = 0.0 if w_ <= 0.0 else (1.0 if w_ >= 1.0 else w_ * w_ * (3.0 - 2.0 * w_))
-                v.co.x += (1.0 if v.co.x >= 0.0 else -1.0) * w_ * d_ * H
+                v.co.x += sg_ * w_ * d_ * H
         xs_ = np.array([abs(v.co.x) for v in sel]) / H; zs_ = np.array([v.co.z for v in sel]) / H
         ARM_STATS["outer_edge_H"]["after"] = [round(float(xs_[np.abs(zs_ - r_) < 0.008].max()), 4) if (np.abs(zs_ - r_) < 0.008).any() else None for r_ in rows_]
+        ARM_STATS["outer_edge_H"]["sheet_viewer_left_right"] = [tgt_side[-1.0].round(4).tolist(), tgt_side[1.0].round(4).tolist()]
     ARM_STATS["radius_H_along_bone_fifths"] = _arm_profile()
     ARM_STATS["targets"] = list(ARM_T); ARM_STATS["taper"] = ARM_TAPER if ARM_FORM else 0.0
     print("[king3] arms' form:", ARM_STATS)
@@ -1122,12 +1165,18 @@ def build():
         return p
 
     x_arm = 0.0917 * H           # the armhole's edge: the robe's straps end here (sheet: 0.5 * robe_w_at_0.60H)
+    # round 17 (measure_arm_inner.py, arm_inner.json): the sheet's robe shows farther out than ours on both sides, most on
+    # the viewer's right (+x): 0.087 to 0.091 H against 0.081 on the viewer's left, 0.089 to 0.098 against 0.081 on the right
+    x_arm_side = {-1: ARMHOLE_L * H, 1: ARMHOLE_R * H}
+    def xarm(x):
+        return x_arm_side[1 if x >= 0.0 else -1]
+
 
     def off_at(off, x, z):
         """The offset from the skin; at the armhole's edge the robe dives under the skin along a clean line."""
         if z < 0.565 * H:
             return off
-        t = (abs(x) - (x_arm - 0.014 * H)) / (0.014 * H)
+        t = (abs(x) - (xarm(x) - 0.014 * H)) / (0.014 * H)
         return off if t <= 0 else off - min(1.6, t) * (off + 0.010 * H)
 
     for ri in range(len(rings)):
@@ -1154,8 +1203,8 @@ def build():
                     hit = tree.ray_cast(o + dn * 1.5, -dn, 1.5)
                     if hit[0] is not None:
                         q = hit[0] + dn * off_at(off, hit[0].x, p.z)
-                        if abs(q.x) > x_arm:
-                            q = o + dn * (x_arm / abs(dn.x))
+                        if abs(q.x) > xarm(q.x):
+                            q = o + dn * (xarm(q.x) / abs(dn.x))
                         p = q
             else:                   # at the shoulders and the neck: the robe lies on the skin, out and up from the neck's axis
                 dv = Vector((p.x, p.y - neck_c.y, 0.0))
@@ -1179,7 +1228,7 @@ def build():
             for j in range(NT):
                 # keep the higher and the farther of the two (never back under the skin), except at the armhole
                 q = new[j]
-                if abs(rings[ri][j].x) < x_arm - 0.016 * H:
+                if abs(rings[ri][j].x) < xarm(rings[ri][j].x) - 0.016 * H:
                     rings[ri][j].z = max(rings[ri][j].z, q.z) if kinds[ri] == ROBE else q.z
     if os.environ.get("KING3_DEBUG"):
         for ri in range(len(rings) - 8, len(rings)):
@@ -1208,7 +1257,7 @@ def build():
     bm.verts.ensure_lookup_table()
     n_tucked = 0
     for v in skin_vs:
-        if v.co.z < 0.52 * H or abs(v.co.x) > x_arm - 0.012 * H:
+        if v.co.z < 0.52 * H or abs(v.co.x) > xarm(v.co.x) - 0.012 * H:
             continue
         loc, nrm, _, dist = robe_tree.find_nearest(v.co, 0.02 * H)
         if loc is None:

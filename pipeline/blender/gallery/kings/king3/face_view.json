@@ -1,0 +1,76 @@
+{
+ "what": "a camera place before King 3's face with no cobweb between; world axes of three.js, metres",
+ "face_middle": [
+  -3.531,
+  -0.114,
+  -81.822
+ ],
+ "face_points": 416,
+ "places_clear": 78,
+ "camera": [
+  -2.774,
+  -0.27,
+  -83.447
+ ],
+ "aim": [
+  -3.531,
+  -0.114,
+  -81.822
+ ],
+ "distance_m": 1.8,
+ "turn_from_straight_before_him_deg(+ toward +z)": -65,
+ "from_above_deg": -5,
+ "face_points_behind_a_cobweb": 0,
+ "next_places": [
+  {
+   "camera": [
+    -2.9,
+    -0.244,
+    -83.176
+   ],
+   "distance_m": 1.5,
+   "turn_deg": -65,
+   "from_above_deg": -5
+  },
+  {
+   "camera": [
+    -2.647,
+    -0.297,
+    -83.718
+   ],
+   "distance_m": 2.1,
+   "turn_deg": -65,
+   "from_above_deg": -5
+  },
+  {
+   "camera": [
+    -2.521,
+    -0.323,
+    -83.989
+   ],
+   "distance_m": 2.4,
+   "turn_deg": -65,
+   "from_above_deg": -5
+  },
+  {
+   "camera": [
+    -2.816,
+    -0.297,
+    -83.788
+   ],
+   "distance_m": 2.1,
+   "turn_deg": -70,
+   "from_above_deg": -5
+  },
+  {
+   "camera": [
+    -2.714,
+    -0.323,
+    -84.069
+   ],
+   "distance_m": 2.4,
+   "turn_deg": -70,
+   "from_above_deg": -5
+  }
+ ]
+}
