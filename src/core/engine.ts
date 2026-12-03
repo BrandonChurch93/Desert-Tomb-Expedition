@@ -92,15 +92,15 @@ export class Engine {
     const focalPx = (h / 2) / Math.tan((cam.fov * Math.PI) / 360);
     // once a frame: the state at the shutter's opening, the shadows and the gold's reflections
     const open = at(time);
-    place.applyTime(time, open.fires);
     cam.clearViewOffset(); place.placeCamera(cam, open);
+    place.applyTime(time, open.fires);
     place.prepareFrame(this.renderer, this.scene, cam.position.clone());
     const right = new THREE.Vector3(), up = new THREE.Vector3();
     const pixels = this.sampler.draw(this.jitters, (j, target) => {
       const t = time + j.shutter * shutterTicks;
       const m = j.shutter === 0 ? open : at(t);
-      place.applyTime(t, m.fires);
       place.placeCamera(cam, m);
+      place.applyTime(t, m.fires);
       const lx = j.lens[0] * place.lens.apertureRadiusM, ly = j.lens[1] * place.lens.apertureRadiusM;
       if (lx !== 0 || ly !== 0) {
         right.setFromMatrixColumn(cam.matrixWorld, 0); up.setFromMatrixColumn(cam.matrixWorld, 1);

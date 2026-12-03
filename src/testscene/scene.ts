@@ -50,6 +50,7 @@ export class HeavyTestScene {
   private speckBase!: Float32Array;
   private sparks!: THREE.Points;
   private levels = new Float32Array(16);
+  private eye = new THREE.Vector3(0, 0, 1e6);
   private figures: { group: THREE.Group; material: THREE.MeshStandardMaterial; centre: THREE.Vector3; index: number }[] = [];
   private hallCapture: { cam: THREE.CubeCamera; rt: THREE.WebGLCubeRenderTarget; pm: THREE.WebGLRenderTarget | null } | null = null;
   private ownCaptures: { cam: THREE.CubeCamera; rt: THREE.WebGLCubeRenderTarget; pm: THREE.WebGLRenderTarget | null }[] = [];
@@ -250,7 +251,7 @@ export class HeavyTestScene {
     return caught * flick;
   }
 
-  /** Sets everything that moves for a time, in ticks (a fraction of a tick falls inside the open shutter). */
+  /** Sets everything that moves for a time, in ticks (a fraction of a tick falls inside the open shutter). Call placeCamera first: the dust is weighed from the eye. */
   applyTime(time: number, fires: readonly number[]): void {
     const hz = this.config.clock.tickHz; const sec = time / hz;
     const sFlame = hashString('testscene.flame');
@@ -308,6 +309,9 @@ export class HeavyTestScene {
         const q = this.hall.fires[f].p; const dx = x - q[0], dy = y - q[1], dz = z - q[2]; const d2 = dx * dx + dy * dy + dz * dz;
         if (d2 < reach2) { const a = 1 - d2 / reach2; lit += lv * a * a; }
       }
+      // a speck far off covers less than a pixel: its light falls with the square of its distance from the eye
+      const ex = x - this.eye.x, ey = y - this.eye.y, ez = z - this.eye.z; const far2 = ex * ex + ey * ey + ez * ez;
+      lit *= far2 > 9 ? 9 / far2 : 1;
       pa[i * 3] = x; pa[i * 3 + 1] = y; pa[i * 3 + 2] = z;
       ca[i * 3] = lit * 0.9; ca[i * 3 + 1] = lit * 0.6; ca[i * 3 + 2] = lit * 0.32;
     }
@@ -348,7 +352,6 @@ export class HeavyTestScene {
     });
     near.forEach(({ f }, k) => { f.material.envMap = this.ownCaptures[k].pm!.texture; });
     this.specks.visible = savedFx;
-    renderer.shadowMap.needsUpdate = d.shadowFires > 0;
   }
 
   /** The eye of a moment of a take: the walker's eyes. */
@@ -356,6 +359,7 @@ export class HeavyTestScene {
     camera.position.set(m.x, m.floorY + this.config.walk.eyeHeightM, m.z);
     camera.rotation.set(m.pitch, m.yaw, 0, 'YXZ');
     camera.updateMatrixWorld(true);
+    this.eye.copy(camera.position);
   }
 
   // ---- diagnostic views: drawn by code from the scene, never across a picture ---------------------------------
