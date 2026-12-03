@@ -368,10 +368,10 @@ export function createGalleryTorchFires(
 
   // Shared geometries across all 16 torches — tall slender tongues matching LOOK's H/W (~2.6-3.1) and bright core
   const outerGeo = createSculptedFlameGeometry(0.132, 1.18, 22, 22);
-  const midGeo = createSculptedFlameGeometry(0.102, 1.04, 20, 20);
+  const midGeo = createSculptedFlameGeometry(0.110, 1.06, 20, 20);
   const lickGeo = createSculptedFlameGeometry(0.068, 1.16, 18, 18);
   const lick2Geo = createSculptedFlameGeometry(0.060, 0.98, 18, 16);
-  const coreGeo = createSculptedFlameGeometry(0.092, 0.90, 18, 16);
+  const coreGeo = createSculptedFlameGeometry(0.114, 1.02, 18, 16);
   const smokeGeo = createPlumeColumnGeometry(0.042, 0.175, 1.35, 14, 18);
   const hazeGeo = createPlumeColumnGeometry(0.105, 0.215, 0.85, 14, 14);
   const sootGeo = createPillarSootArcGeometry(0.456, 1.38, 1.02);
@@ -394,15 +394,15 @@ export function createGalleryTorchFires(
     },
     {
       geo: midGeo,
-      height: 1.04,
+      height: 1.06,
       wobble: 0.110,
-      base: 0xfffce0,
-      mid: 0xffdc70,
-      tip: 0xe8500a,
-      opacity: 0.94,
+      base: 0xffffff,
+      mid: 0xfff5c0,
+      tip: 0xff7014,
+      opacity: 0.96,
       offset: [0.012, 0.018, -0.010] as const,
       blending: THREE.NormalBlending,
-      intensityScale: 2.75,
+      intensityScale: 4.20,
     },
     {
       geo: lickGeo,
@@ -430,15 +430,15 @@ export function createGalleryTorchFires(
     },
     {
       geo: coreGeo,
-      height: 0.90,
+      height: 1.02,
       wobble: 0.055,
       base: 0xffffff,
-      mid: 0xfffce0,
-      tip: 0xffd868,
-      opacity: 0.98,
+      mid: 0xfffdf0,
+      tip: 0xffe8a0,
+      opacity: 0.99,
       offset: [0.002, 0.018, 0.003] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 4.20,
+      intensityScale: 7.50,
     },
   ];
 

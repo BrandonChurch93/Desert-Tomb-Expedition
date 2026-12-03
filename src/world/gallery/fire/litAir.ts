@@ -46,11 +46,11 @@ const FAN_FRAG = /* glsl */ `
     float ndv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
     float viewFade = mix(0.28, 1.0, pow(clamp(ndv, 0.0, 1.0), 0.72));
 
-    // Torch apex sits at top-center (u = 0.5, v = 1.0); fan spreads wide downward & inward toward mid-hall floor (v = 0.0)
+    // Torch apex sits at top-center (u = 0.5, v = 1.0); fan spreads downward & inward toward mid-hall floor (v = 0.0)
     float down = clamp(1.0 - vUv.y, 0.0, 1.0);
-    float halfSpread = mix(0.18, 0.50, pow(down, 0.62));
+    float halfSpread = mix(0.14, 0.42, pow(down, 0.68));
     float dx = abs(vUv.x - 0.5) / max(halfSpread, 0.08);
-    float beamShape = exp(-dx * dx * 1.15) * smoothstep(1.25, 0.12, dx);
+    float beamShape = exp(-dx * dx * 1.32) * smoothstep(1.22, 0.12, dx);
 
     // Strong start near the flame halo, carrying bright diagonal streaks all the way to the floor haze
     float apexFade = smoothstep(0.0, 0.10, down);
@@ -71,8 +71,8 @@ const FAN_FRAG = /* glsl */ `
       + 0.24 * sin(w.x * 1.8 + w.y * 1.4 - t * 1.4142 + uSeed)
       + 0.14 * cos(w.z * 2.0 - w.y * 1.3 + t * 1.7321 + uSeed * 2.1);
 
-    // Warm golden-amber volumetric god-rays in linear space (renders as LOOK's golden firelit streaks in sRGB)
-    vec3 col = mix(vec3(0.96, 0.44, 0.08), vec3(1.0, 0.68, 0.20), exp(-down * 1.9));
+    // Warm amber volumetric god-rays in linear space (matches LOOK's amber warmth)
+    vec3 col = mix(vec3(0.95, 0.34, 0.05), vec3(1.0, 0.56, 0.14), exp(-down * 1.9));
     float alpha = beamShape * apexFade * tailFade * border * viewFade * rays * dust * uFlicker * uOpacity;
     if (alpha < 0.002) discard;
 
@@ -188,9 +188,9 @@ const ROLLING_DUST_FRAG = /* glsl */ `
     float w3 = sin((q.x + q.y * 0.85) * 4.1 - t * 0.31 + wp.y * 2.4);
     float w4 = cos((q.x * 1.3 - q.y) * 6.2 + t * 0.27);
     float raw = 0.48 + 0.26 * w1 + 0.17 * w2 + 0.06 * w3 + 0.03 * w4;
-    // Stronger rolling plumes near pillars tapering into looser tendrils across the center aisle
-    float pillarRoll = 0.72 + 0.42 * smoothstep(0.5, 3.3, abs(wp.x));
-    return pow(smoothstep(0.30, 0.86, raw), 1.35) * pillarRoll;
+    // Thickest low at the columns' feet (|x| ~ 2.2..3.6 m), with warm amber rolling haze holding mid-hall median
+    float pillarRoll = 0.58 + 1.35 * pow(smoothstep(0.65, 3.35, abs(wp.x)), 1.20);
+    return pow(smoothstep(0.28, 0.86, raw), 1.30) * pillarRoll;
   }
 
   void main() {
@@ -220,9 +220,9 @@ const ROLLING_DUST_FRAG = /* glsl */ `
       float edgeZ = smoothstep(0.0, 0.16, vUv.y) * smoothstep(1.0, 0.84, vUv.y);
       shapeMask = edgeX * edgeZ * smoothstep(0.01, 0.10, ndv);
     } else if (uMode < 1.5) {
-      // Vertical floor-hugging billowing bank: taller loose curling wisps rising from pillar bases with dark gaps between
-      float wispReach = 0.32 + billows * 0.68;
-      float topFade = 1.0 - smoothstep(0.14, max(0.36, wispReach), vUv.y);
+      // Vertical floor-hugging billowing bank: thickest low at column feet with soft tendrils above
+      float wispReach = 0.26 + billows * 0.52;
+      float topFade = 1.0 - smoothstep(0.10, max(0.30, wispReach), vUv.y);
       float botFade = smoothstep(0.0, 0.06, vUv.y);
       shapeMask = edgeX * topFade * botFade * pow(clamp(ndv, 0.0, 1.0), 0.78);
     } else {
@@ -231,11 +231,11 @@ const ROLLING_DUST_FRAG = /* glsl */ `
       shapeMask = edgeX * edgeY * pow(clamp(ndv, 0.0, 1.0), 1.15);
     }
 
-    float alpha = billows * shapeMask * clamp(lightSum * 2.15, 0.0, 1.65) * uOpacity;
+    float alpha = billows * shapeMask * clamp(lightSum * 2.05, 0.0, 1.55) * uOpacity;
     if (alpha < 0.002) discard;
 
-    // Warm golden-amber desert dust in linear space (renders as LOOK's warm firelit floor haze in sRGB)
-    vec3 col = mix(vec3(0.76, 0.36, 0.09), vec3(0.96, 0.54, 0.16), clamp(lightSum * 1.05, 0.0, 1.0));
+    // Rich firelit amber desert dust in linear space (low green ratio -> warm amber, zero greenish cast)
+    vec3 col = mix(vec3(0.82, 0.27, 0.045), vec3(1.00, 0.38, 0.075), clamp(lightSum * 1.05, 0.0, 1.0));
     gl_FragColor = vec4(col * alpha, alpha);
   }
 `;
@@ -328,8 +328,8 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   const fanMats: THREE.ShaderMaterial[] = [];
   const fanGroups: THREE.Group[] = [];
 
-  // Fan geometry: wide bright volumetric god-ray shaft extending downward & inward from each lit torch to the floor haze
-  const fanGeo = new THREE.PlaneGeometry(6.4, 5.8, 1, 1);
+  // Fan geometry: focused volumetric god-ray shaft extending downward & inward from each lit torch to the floor haze
+  const fanGeo = new THREE.PlaneGeometry(5.6, 5.8, 1, 1);
   fanGeo.translate(0, -2.90, 0);
   disposables.push(fanGeo);
 
@@ -360,10 +360,10 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     disposables.push(mat);
     fanMats.push(mat);
 
-    // 4 crossed planes around the tilted beam axis — symmetric left/right brightness & width, zero view-sliding
+    // 4 crossed planes around the tilted beam axis — mirrored left/right symmetry, zero view-sliding
     for (let k = 0; k < 4; k++) {
       const sheet = new THREE.Mesh(fanGeo, mat);
-      sheet.rotation.y = (k * Math.PI) / 4 + 0.12;
+      sheet.rotation.y = (k * Math.PI) / 4 + inwardSign * 0.12;
       sheet.renderOrder = 6;
       sheet.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT };
       fanGroup.add(sheet);
@@ -444,7 +444,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   disposables.push(floorLayerGeo);
 
   const floorHeights = [0.06, 0.24, 0.46];
-  const floorOpacities = [0.22, 0.17, 0.13];
+  const floorOpacities = [0.19, 0.14, 0.10];
 
   for (let li = 0; li < floorHeights.length; li++) {
     const mat = new THREE.ShaderMaterial({
@@ -486,7 +486,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       uniforms: {
         uTimeS: { value: 0 },
         uSeed: { value: (seed % 1000) * 0.7319 + 14.9 },
-        uOpacity: { value: 0.21 },
+        uOpacity: { value: 0.19 },
         uLayerPhase: { value: bi * 1.93 + 0.8 },
         uMode: { value: 1.0 },
         uTorchPos: { value: torchPositions },
@@ -518,7 +518,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       uniforms: {
         uTimeS: { value: 0 },
         uSeed: { value: (seed % 1000) * 0.7319 + 19.7 },
-        uOpacity: { value: 0.055 },
+        uOpacity: { value: 0.052 },
         uLayerPhase: { value: vi * 3.11 + 1.4 },
         uMode: { value: 2.0 },
         uTorchPos: { value: torchPositions },
