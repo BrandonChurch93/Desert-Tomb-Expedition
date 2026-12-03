@@ -131,13 +131,13 @@ def part_funcs(Part, inset, plinth_uv):
             return 0.6
         nu, nv = 6, 4
         for half, sgn in ((0, 1.0), (1, -1.0)):
-            top_h = D.H_TOPB - 0.05; far_h = top_h - (0.62 if half == 0 else 0.48); span = 1.22 if half == 0 else 1.12
-            drop = 1.05 if half == 0 else 0.85
+            top_h = D.H_TOPB + 0.20; far_h = top_h - (0.95 if half == 0 else 0.78); span = 1.25 if half == 0 else 1.15
+            drop = 1.55 if half == 0 else 1.25
             def pt(a, b):
                 z = sgn * (0.22 + a * (span - 0.22))
                 sag = 0.20 * math.sin(math.pi * a)                       # the top line hangs like a rope
                 y = top_h + (far_h - top_h) * a - sag - b * drop * (0.55 + 0.45 * math.sin(math.pi * (0.15 + 0.7 * a)))
-                x = 0.40 + 0.10 * a + 0.16 * math.sin(math.pi * a) * (0.3 + b) + 0.05 * b
+                x = 0.50 + 0.06 * a + 0.18 * math.sin(math.pi * a) * (0.3 + b) + 0.05 * b
                 return (x, y, z)
             for i in range(nu):
                 for j in range(nv):

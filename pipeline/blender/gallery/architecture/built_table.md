@@ -19,7 +19,7 @@ Every row is in work; none is called more than that.
 | torch | 16 / 16 | body [0.15, 0.9, 0.15] at [-+3.4, -1.5, z], flame point y -1.0 | first: [-3.570, -1.950, -77.518]..[-3.234, -1.050, -77.182] (bowl rim top y -1.05, bowl 0.33 across, cone 0.9 long, arm into the pillar) | bowl wider than the layout's 0.15 box (from LOOK) |
 | torch_holder | none pictured / 1 | at least one in every inside room | [-4.400, -2.310, -72.046]..[-4.214, -1.990, -71.954] at [-4.4, -2.15, -72.0] | placed by the builder; logged in ROWS.md |
 | ceiling_crack | 1 / 1 | path from S08 and LOOK (not in the layout) | [-0.950, 2.996, -89.800]..[1.550, 2.996, -78.600] | path set by eye from the two pictures; over the sand cone at z -85 |
-| cobweb | - / 10 | S08 / LOOK | first: [-3.550, -0.755, -78.470]..[-3.242, 0.850, -76.130] |  |
+| cobweb | - / 10 | S08 / LOOK | first: [-3.450, -1.210, -78.500]..[-3.136, 1.100, -76.100] |  |
 | sand | - / 1 | S08 / LOOK | first: [-4.400, -3.504, -104.500]..[4.400, -3.116, -70.200] |  |
 
 ## Triangles

@@ -273,7 +273,7 @@ async function fetchJson<T>(url: string): Promise<T | null> {
 
 /** Loads the hall from the site's own public/ folder. */
 export async function loadGalleryArchitecture(
-  options: { baseUrl?: string; gain?: number; glow?: number; mirror?: number; mirrorAt?: readonly [number, number, number] } = {},
+  options: { baseUrl?: string; gain?: number; glow?: number; mirror?: number; mirrorAt?: readonly [number, number, number]; lit?: readonly boolean[] } = {},
 ): Promise<LoadedGalleryArchitecture> {
   const baseUrl = options.baseUrl ?? ARCH_BASE_URL;
   const gltfLoader = new GLTFLoader();
@@ -306,19 +306,34 @@ export async function loadGalleryArchitecture(
   const sumGeometry = new THREE.PlaneGeometry(2, 2);
   disposables.push(sumGeometry);
   const layerMaterials: THREE.ShaderMaterial[] = [];
-  const layerTextures = await Promise.all(
-    layers.map((l) => loadTexture(texLoader, `${baseUrl}/lightmaps/${l.file}`, THREE.NoColorSpace, false)),
-  );
-  layers.forEach((layer, i) => {
-    const tex = layerTextures[i]!;
-    tex.premultiplyAlpha = false;
-    tex.generateMipmaps = false;
-    tex.minFilter = THREE.LinearFilter;
-    tex.magFilter = THREE.LinearFilter;
-    tex.anisotropy = 1;
-    tex.needsUpdate = true;
+  // A torch's sheet is fetched when the torch is first lit (4 MiB of memory a sheet): the ones that burn at the
+  // start are fetched before the hall is handed over, so that a still never waits on one.
+  const layerWanted: (Promise<void> | null)[] = layers.map(() => null);
+  const layerHere: boolean[] = layers.map(() => false);
+  let onLayerHere: () => void = () => undefined;
+  const fetchLayer = (i: number): Promise<void> => {
+    const known = layerWanted[i];
+    if (known) return known;
+    const p = loadTexture(texLoader, `${baseUrl}/lightmaps/${layers[i]!.file}`, THREE.NoColorSpace, false)
+      .then((tex) => {
+        tex.premultiplyAlpha = false;
+        tex.generateMipmaps = false;
+        tex.minFilter = THREE.LinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        tex.anisotropy = 1;
+        tex.needsUpdate = true;
+        disposables.push(tex);
+        layerMaterials[i]!.uniforms.tLayer!.value = tex;
+        layerHere[i] = true;
+        onLayerHere();
+      })
+      .catch((err) => console.warn(`[gallery.architecture] no sheet of light for ${layers[i]!.id}:`, err));
+    layerWanted[i] = p;
+    return p;
+  };
+  layers.forEach((layer) => {
     const mat = new THREE.ShaderMaterial({
-      uniforms: { tLayer: { value: tex }, uScale: { value: 0 } },
+      uniforms: { tLayer: { value: null }, uScale: { value: 0 } },
       vertexShader: SUM_VERTEX,
       fragmentShader: SUM_FRAGMENT,
       blending: THREE.AdditiveBlending,
@@ -329,14 +344,17 @@ export async function loadGalleryArchitecture(
     mat.name = `arch_light_${layer.id}`;
     const quad = new THREE.Mesh(sumGeometry, mat);
     quad.frustumCulled = false;
+    mat.visible = false;
     sumScene.add(quad);
     layerMaterials.push(mat);
-    disposables.push(tex, mat);
+    disposables.push(mat);
   });
+  const startLit = options.lit ?? [];
+  await Promise.all(layers.map((layer, i) => (startLit[layer.torchIndex] ? fetchLayer(i) : Promise.resolve())));
 
   const uniforms: ArchLightUniforms = {
     uArchLight: { value: sumTarget.texture },
-    uArchGain: { value: options.gain ?? 1.8 },
+    uArchGain: { value: options.gain ?? 2.2 },
     uArchGlow: { value: options.glow ?? 0.3 },
     uArchEnv: { value: 0.2 },
     uArchFixed: {
@@ -518,7 +536,8 @@ export async function loadGalleryArchitecture(
     }
     layers.forEach((layer, i) => {
       const lit = litFlags[layer.torchIndex] ?? false;
-      const scale = lit ? layer.range * torchFlicker(layer.torchIndex, timeS) : 0;
+      if (lit && !layerHere[i]) void fetchLayer(i);
+      const scale = lit && layerHere[i] ? layer.range * torchFlicker(layer.torchIndex, timeS) : 0;
       if (scale !== scales[i]) {
         scales[i] = scale;
         const mat = layerMaterials[i]!;
@@ -528,6 +547,17 @@ export async function loadGalleryArchitecture(
       }
     });
   };
+  let lastFlags: readonly boolean[] = startLit;
+  let lastTime = 0;
+  const setLit = (litFlags: readonly boolean[], timeS = 0): void => {
+    lastFlags = litFlags;
+    lastTime = timeS;
+    setLitTorches(litFlags, timeS);
+  };
+  onLayerHere = () => {
+    envDirty = mirror > 0;
+    setLitTorches(lastFlags, lastTime);
+  };
 
   return {
     group,
@@ -536,7 +566,7 @@ export async function loadGalleryArchitecture(
     layers,
     uniforms,
     triangles,
-    setLitTorches,
+    setLitTorches: setLit,
     dispose: () => {
       envTarget?.dispose();
       pmrem?.dispose();

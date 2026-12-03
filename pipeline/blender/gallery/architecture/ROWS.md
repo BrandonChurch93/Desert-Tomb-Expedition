@@ -37,7 +37,7 @@ by `paint_maps.py` from numbers, with the fixed seed 1922. No words that can be 
 
 | Path | What | Made by |
 |---|---|---|
-| `public/assets/gallery/architecture/*.glb` | twelve part meshes, each with `UVMap` and `LightmapUV` | `build_hall.py --export` |
+| `public/assets/gallery/architecture/*.glb` | thirteen part meshes, each with `UVMap` and `LightmapUV` | `build_hall.py --export` |
 | `public/assets/gallery/architecture/placement.json` | every placing with its rectangle in the sheet of baked light | `build_hall.py --export` |
 | `public/assets/gallery/architecture/maps/<part>_{albedo,normal,orm}.png` | maps in the parts' own UVs (orm: R occlusion, G roughness, B metal) | `paint_maps.py` |
 | `public/assets/gallery/architecture/lightmaps/torch_<side>_<n>.png`, `lightmaps.json` | one sheet of baked light a torch, RGBM pow4 as the first bay's `rgbm.ts` | `bake_lightmaps.py` |
@@ -78,3 +78,24 @@ After `build_hall.py --export` the rectangles of baked light may move: bake ever
   hall's staging in code and the first bay's five parts of architecture without deleting them. The wiring in
   `src/world/gallery/index.ts` stands in lines marked `// architecture`.
 - No king is in the bake of the light: no king casts a baked shadow on the hall, and none bounces light.
+- The cobwebs (part `cobweb`, ten pillars): a sheet with alpha, drawn see-through from both sides. It has no rectangle
+  of its own in the baked light and takes no part in the bake: each reads its pillar's rectangle (`lightFrom`).
+- The light in the world: one sheet a torch (RGBM pow4, 1024 x 1024, Cycles, 96 samples, 4 diffuse bounces; light
+  (1, 0.60, 0.27), 260 W, cut at 14.5 m with the window of the world's own torch lights). The world sums the sheets of
+  the torches that burn into one half-float sheet, read on the second UV set into the irradiance and, as a small share,
+  into the indirect specular term. A torch's sheet is fetched when the torch is first lit.
+- What the gold reflects: the scene sets no environment, so the loader takes one picture of the hall all round (a
+  cube, 128 px a face) from the aisle at `[0, -1.85, -80.85]`, blurs it by roughness (PMREM) and gives it to the hall's
+  materials as their mirror picture, weighted at each spot by the baked light there (a pillar in the dark does not
+  shine with it). It is taken again when the set of burning torches changes. Its spread light is not used.
+- The live lights of the fixed torches (PointLight distance 14.5 in the staging, 16.0 at the first bay's flame) give
+  the hall's parts their glint only; their spread light is in the sheets. The first bay's flame of 34.0 is scaled to
+  3.2 for that glint. Any other live light (the carried torch, distance 11.5) lights the hall in full.
+- Hidden with the staging, and not mine: the surround of the door from the key room (two jambs, a lintel and a strip
+  of trim at z -70.32) is merged into the staging meshes `gallery_carved_beams_and_doorways` and `gallery_gilded_trim`,
+  which carry the staging's beams and pillar trim and are hidden whole. The wall at z -70.2 itself is not touched.
+- Differs from the brief or the layout: the wall's face is made 5.5 m high (the rest lies behind the beam); the pillar's
+  foot disc is 1.32 m and its bell rim 1.68 m across (the layout has a 0.9 m cylinder), and the bell enters the wall by
+  0.39 m; the torch's bowl is 0.33 m across (layout box 0.15); the beams have their underside and inner face only; the
+  maps are painted in the parts' own UVs by `paint_maps.py` and not baked by Cycles from materials; the pillar's base
+  band is painted to 1.60 m (the pictured pillars are taller than the layout's 5.5 m, and the plinth hides 0.70 m).

@@ -65,13 +65,20 @@ def normal_from_height(hm, strength_px, wrap=(True, True)):
     return n * 0.5 + 0.5
 
 
+def flat_small(a):
+    """A map of one value everywhere is kept as 4 x 4: it costs the world no memory worth naming."""
+    if int(a.max(axis=(0, 1)).astype(np.int32).max() - 0) >= 0 and np.all(a.reshape(-1, a.shape[2]).max(0) - a.reshape(-1, a.shape[2]).min(0) <= 1):
+        return np.ascontiguousarray(a[:4, :4])
+    return a
+
+
 def save(name, albedo, normal, ao, rough, metal):
     os.makedirs(OUT, exist_ok=True)
     def u8(a):
         return (np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8)
     Image.fromarray(u8(albedo)).save(os.path.join(OUT, f'{name}_albedo.png'), optimize=True)
-    Image.fromarray(u8(normal)).save(os.path.join(OUT, f'{name}_normal.png'), optimize=True)
-    Image.fromarray(u8(np.dstack([ao, rough, metal]))).save(os.path.join(OUT, f'{name}_orm.png'), optimize=True)
+    Image.fromarray(flat_small(u8(normal))).save(os.path.join(OUT, f'{name}_normal.png'), optimize=True)
+    Image.fromarray(flat_small(u8(np.dstack([ao, rough, metal])))).save(os.path.join(OUT, f'{name}_orm.png'), optimize=True)
     print('painted', name, albedo.shape[1], 'x', albedo.shape[0], 'metal share', round(float((metal > 0.5).mean()), 3))
 
 
@@ -143,21 +150,22 @@ def paint_pillar():
         col[m] = c; paint[m] = 1
     r0 = D.H_TOPB - 0.245
     band(r0 + 0.004, r0 + 0.075, GREEN); band(r0 + 0.075 + line, r0 + 0.155, RED); band(r0 + 0.155 + line, D.H_TOPB - 0.004, GREEN)
-    # ---- bell: pointed leaves, points up, nested ----
+    # ---- bell: nested zigzags over the whole painted height, points down, as LOOK and S08 show it;
+    #      a row of leaf tips closes it under the gold lip ----
     c0, c1 = D.H_TOPB + 0.01, D.H_BELLP
-    tri2 = np.abs(2 * ((Um * D.PETALS_ROUND + 0.5) % 1.0) - 1)      # 0 on a leaf's axis
     lh = c1 - c0
-    wv2 = (Hm - c0) + tri2 * lh * 0.92                              # grows upward and outward from the axis
-    inb = (Hm >= c0) & (wv2 < lh)
-    k2 = np.floor(wv2 / (lh / 5.0)).astype(np.int32); f2 = wv2 / (lh / 5.0) - k2
-    for i, c in enumerate((GREEN, RED, BLUE, RED, BLUE)):
-        m = inb & (k2 == i) & (f2 > 0.10) & (f2 < 0.90)
+    tri2 = np.abs(2 * ((Um * D.PETALS_ROUND + 0.5) % 1.0) - 1)      # 0 at a point, 1 between points
+    amp2 = lh * 0.55; pitch2 = lh / 4.2; gap2 = 0.030
+    wv2 = (Hm - c0) - tri2 * amp2 + amp2
+    k2 = np.floor(wv2 / pitch2).astype(np.int32); f2 = wv2 / pitch2 - k2
+    inb = (Hm >= c0) & (Hm < c1)
+    for i, c in enumerate((BLUE, RED, GREEN, BLUE, RED, GREEN, BLUE, RED, GREEN, BLUE)):
+        m = inb & (k2 == i) & (f2 > gap2 / pitch2 / 2) & (f2 < 1 - gap2 / pitch2 / 2)
         col[m] = c; paint[m] = 1
-    # small second row of leaf tips between the large leaves, near the rim
-    tri3 = np.abs(2 * ((Um * D.PETALS_ROUND) % 1.0) - 1)
-    wv3 = (Hm - (c0 + lh * 0.55)) + tri3 * lh * 0.80
-    m = (Hm >= c0 + lh * 0.55) & (wv3 < lh * 0.40) & (wv3 > lh * 0.06) & (paint < 0.5) & (Hm < c1)
-    col[m] = GREEN; paint[m] = 1
+    tri3 = np.abs(2 * ((Um * D.PETALS_ROUND * 2) % 1.0) - 1)
+    top_edge = c1 - 0.10 * (1 - tri3)                               # the painted field ends in small points under the lip
+    m = inb & (Hm > top_edge)
+    paint[m] = 0
     # ---- wear: pigment thinned and flaked in places, never the gold ----
     wear = fbm(h, w, 1.5, 21); flakes = (fbm(h, w, 1.1, 22) > 0.80) & (wear > 0.55)
     paint_eff = paint * (1 - 0.95 * flakes)
@@ -531,9 +539,27 @@ def paint_cobweb():
         # threads that fall straight from the ropes, with ragged ends
         for pts in ropes:
             for k in range(0, len(pts), 3):
-                x, y = pts[k]; ln = rng.uniform(0.04, 0.30) * h
-                if rng.uniform() < 0.75:
+                x, y = pts[k]; ln = rng.uniform(0.03, 0.16) * h
+                if rng.uniform() < 0.30:
                     dr.line([(x, y), (x + rng.normal(0, 5) * SS, min(h * 0.97, y + ln))], fill=int(rng.uniform(110, 220)), width=max(1, int(rng.uniform(1.0, 2.6) * SS)))
+        # two wheels of web between the ropes: spokes from a hub and sagging rings round it
+        for _ in range(2):
+            hx, hy = x0 + rng.uniform(0.25, 0.75) * hw, rng.uniform(0.18, 0.5) * h
+            ns = int(rng.integers(9, 13)); rad = rng.uniform(0.22, 0.34) * hw
+            angs = np.sort(rng.uniform(0, 2 * np.pi, ns)); lens = rad * rng.uniform(0.6, 1.25, ns)
+            tips = [(hx + np.cos(a) * l, hy + np.sin(a) * l * 0.8) for a, l in zip(angs, lens)]
+            for tpt in tips:
+                dr.line([(hx, hy), tpt], fill=int(rng.uniform(130, 220)), width=max(1, int(rng.uniform(1.0, 2.0) * SS)))
+            for ring in np.linspace(0.18, 0.95, 8):
+                if rng.uniform() < 0.2:
+                    continue
+                for q in range(ns):
+                    if rng.uniform() < 0.18:
+                        continue                                    # torn
+                    (ax, ay), (bx, by) = tips[q], tips[(q + 1) % ns]
+                    a = (hx + (ax - hx) * ring, hy + (ay - hy) * ring); b = (hx + (bx - hx) * ring, hy + (by - hy) * ring)
+                    mid = ((a[0] + b[0]) / 2 + (hx - (a[0] + b[0]) / 2) * 0.12, (a[1] + b[1]) / 2 + (hy - (a[1] + b[1]) / 2) * 0.12)
+                    dr.line([a, mid, b], fill=int(rng.uniform(90, 170)), width=max(1, int(1.0 * SS)))
         # the dusty film between neighbouring ropes
         for i in range(len(ropes) - 1):
             if rng.uniform() < 0.8:
@@ -543,19 +569,19 @@ def paint_cobweb():
     t = np.maximum(t, cv2.GaussianBlur(t, (0, 0), 2.0 * SS) * 0.9)
     holes = fbm(h, w, 1.5, 78); fine = fbm(h, w, 0.9, 79)
     f = cv2.GaussianBlur(f, (0, 0), 3.0 * SS) * np.clip((holes - 0.42) * 5, 0, 1) * (0.55 + 0.45 * fine)
-    alpha = np.clip(np.maximum(t * (0.8 + 0.3 * fine), f * 1.1), 0, 1)
+    alpha = np.clip(np.maximum(t * (0.7 + 0.3 * fine), f * 0.8), 0, 1)
     V = (np.arange(h) / h)[:, None]; Ux = ((np.arange(w) % (w // 2)) / (w // 2))[None, :]
     alpha *= np.clip((1 - V) / 0.10, 0, 1) * np.clip(Ux / 0.03, 0, 1) * np.clip((1 - Ux) / 0.03, 0, 1)     # nothing at the borders
-    col = np.array([0.80, 0.76, 0.68], np.float32)[None, None, :] * (0.8 + 0.3 * fine[..., None])
+    col = np.array([0.56, 0.53, 0.47], np.float32)[None, None, :] * (0.8 + 0.3 * fine[..., None])
     rgba = np.dstack([col, alpha])
     os.makedirs(OUT, exist_ok=True)
     def u8(a):
         return (np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8)
     Image.fromarray(u8(down(rgba, SS)), 'RGBA').save(os.path.join(OUT, 'cobweb_albedo.png'), optimize=True)
     flat = np.zeros((Hh, W, 3), np.float32); flat[..., 0] = 0.5; flat[..., 1] = 0.5; flat[..., 2] = 1.0
-    Image.fromarray(u8(flat)).save(os.path.join(OUT, 'cobweb_normal.png'), optimize=True)
+    Image.fromarray(flat_small(u8(flat))).save(os.path.join(OUT, 'cobweb_normal.png'), optimize=True)
     orm = np.zeros((Hh, W, 3), np.float32); orm[..., 0] = 1.0; orm[..., 1] = 1.0
-    Image.fromarray(u8(orm)).save(os.path.join(OUT, 'cobweb_orm.png'), optimize=True)
+    Image.fromarray(flat_small(u8(orm))).save(os.path.join(OUT, 'cobweb_orm.png'), optimize=True)
     print('painted cobweb', W, 'x', Hh, 'cover', round(float((alpha > 0.1).mean()), 3))
 
 

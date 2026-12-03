@@ -189,7 +189,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   let lastTimeS = 0; // architecture
   const archReady: Promise<LoadedGalleryArchitecture | null> = // architecture
     typeof window !== 'undefined' // architecture
-      ? loadGalleryArchitecture() // architecture
+      ? loadGalleryArchitecture({ lit: lastLit }) // architecture
           .then((loaded) => { // architecture
             if (disposed) { loaded.dispose(); return null; } // architecture
             builtArch = loaded; // architecture
