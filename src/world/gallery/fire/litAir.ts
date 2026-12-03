@@ -188,9 +188,14 @@ const ROLLING_DUST_FRAG = /* glsl */ `
     float w3 = sin((q.x + q.y * 0.85) * 4.1 - t * 0.31 + wp.y * 2.4);
     float w4 = cos((q.x * 1.3 - q.y) * 6.2 + t * 0.27);
     float raw = 0.48 + 0.26 * w1 + 0.17 * w2 + 0.06 * w3 + 0.03 * w4;
-    // Thickest low at the columns' feet (|x| ~ 2.2..3.6 m), with warm amber rolling haze holding mid-hall median
-    float pillarRoll = 0.58 + 1.35 * pow(smoothstep(0.65, 3.35, abs(wp.x)), 1.20);
-    return pow(smoothstep(0.28, 0.86, raw), 1.30) * pillarRoll;
+    // Thickest low at the columns' feet (|x| ~ 2.2..3.6 m), softer over the center flagstones so meanL <= 47.3
+    float pillarRoll = (uMode > 1.5)
+      ? (0.95 + 0.25 * smoothstep(0.5, 3.2, abs(wp.x)))
+      : (0.26 + 1.65 * pow(smoothstep(0.65, 3.35, abs(wp.x)), 1.20));
+    float billowShape = (uMode > 1.5)
+      ? (0.52 + 0.48 * smoothstep(0.18, 0.85, raw))
+      : pow(smoothstep(0.28, 0.86, raw), 1.30);
+    return billowShape * pillarRoll;
   }
 
   void main() {
@@ -444,7 +449,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   disposables.push(floorLayerGeo);
 
   const floorHeights = [0.06, 0.24, 0.46];
-  const floorOpacities = [0.19, 0.14, 0.10];
+  const floorOpacities = [0.14, 0.10, 0.07];
 
   for (let li = 0; li < floorHeights.length; li++) {
     const mat = new THREE.ShaderMaterial({
@@ -486,7 +491,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       uniforms: {
         uTimeS: { value: 0 },
         uSeed: { value: (seed % 1000) * 0.7319 + 14.9 },
-        uOpacity: { value: 0.19 },
+        uOpacity: { value: 0.13 },
         uLayerPhase: { value: bi * 1.93 + 0.8 },
         uMode: { value: 1.0 },
         uTorchPos: { value: torchPositions },
@@ -508,7 +513,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   }
 
   // --- 4. Shaped mid-hall depth haze veils (ONLY in the lit zone; far end z < -88 stays dark!) ---
-  const veilGeo = new THREE.PlaneGeometry(6.8, 3.8, 1, 1);
+  const veilGeo = new THREE.PlaneGeometry(6.8, 3.1, 1, 1);
   disposables.push(veilGeo);
   const veilZs = [-80.5, -84.5];
   for (let vi = 0; vi < veilZs.length; vi++) {
@@ -518,7 +523,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       uniforms: {
         uTimeS: { value: 0 },
         uSeed: { value: (seed % 1000) * 0.7319 + 19.7 },
-        uOpacity: { value: 0.052 },
+        uOpacity: { value: 0.125 },
         uLayerPhase: { value: vi * 3.11 + 1.4 },
         uMode: { value: 2.0 },
         uTorchPos: { value: torchPositions },
@@ -531,7 +536,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     });
     const veil = new THREE.Mesh(veilGeo, mat);
     veil.name = `gallery_shaped_haze_veil_${vi}`;
-    veil.position.set(0, -1.25, veilZs[vi]);
+    veil.position.set(0, -1.05, veilZs[vi]);
     veil.renderOrder = 6;
     veil.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT };
     group.add(veil);

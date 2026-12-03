@@ -367,11 +367,11 @@ export function createGalleryTorchFires(
   );
 
   // Shared geometries across all 16 torches — tall slender tongues matching LOOK's H/W (~2.6-3.1) and bright core
-  const outerGeo = createSculptedFlameGeometry(0.132, 1.18, 22, 22);
-  const midGeo = createSculptedFlameGeometry(0.110, 1.06, 20, 20);
-  const lickGeo = createSculptedFlameGeometry(0.068, 1.16, 18, 18);
-  const lick2Geo = createSculptedFlameGeometry(0.060, 0.98, 18, 16);
-  const coreGeo = createSculptedFlameGeometry(0.114, 1.02, 18, 16);
+  const outerGeo = createSculptedFlameGeometry(0.132, 1.24, 22, 22);
+  const midGeo = createSculptedFlameGeometry(0.116, 1.04, 20, 20);
+  const lickGeo = createSculptedFlameGeometry(0.068, 1.22, 18, 18);
+  const lick2Geo = createSculptedFlameGeometry(0.060, 1.02, 18, 16);
+  const coreGeo = createSculptedFlameGeometry(0.124, 1.06, 18, 16);
   const smokeGeo = createPlumeColumnGeometry(0.042, 0.175, 1.35, 14, 18);
   const hazeGeo = createPlumeColumnGeometry(0.105, 0.215, 0.85, 14, 14);
   const sootGeo = createPillarSootArcGeometry(0.456, 1.38, 1.02);
@@ -382,63 +382,63 @@ export function createGalleryTorchFires(
   const layerSpecs = [
     {
       geo: outerGeo,
-      height: 1.18,
+      height: 1.24,
       wobble: 0.135,
-      base: 0xffb830,
-      mid: 0xff6a0c,
-      tip: 0xc02400,
-      opacity: 0.90,
+      base: 0xff9a18,
+      mid: 0xe84204,
+      tip: 0xa81200,
+      opacity: 0.92,
       offset: [0, 0, 0] as const,
       blending: THREE.NormalBlending,
       intensityScale: 1.85,
     },
     {
       geo: midGeo,
-      height: 1.06,
+      height: 1.04,
       wobble: 0.110,
       base: 0xffffff,
-      mid: 0xfff5c0,
-      tip: 0xff7014,
+      mid: 0xfffce8,
+      tip: 0xff5a08,
       opacity: 0.96,
       offset: [0.012, 0.018, -0.010] as const,
       blending: THREE.NormalBlending,
-      intensityScale: 4.20,
+      intensityScale: 8.20,
     },
     {
       geo: lickGeo,
-      height: 1.16,
+      height: 1.22,
       wobble: 0.165,
       base: 0xffe268,
-      mid: 0xff8012,
-      tip: 0xc42802,
-      opacity: 0.78,
+      mid: 0xff700c,
+      tip: 0xb81800,
+      opacity: 0.80,
       offset: [-0.036, 0.035, 0.022] as const,
       blending: THREE.AdditiveBlending,
       intensityScale: 1.65,
     },
     {
       geo: lick2Geo,
-      height: 0.98,
+      height: 1.02,
       wobble: 0.155,
       base: 0xffd858,
-      mid: 0xff700e,
-      tip: 0xb82202,
-      opacity: 0.72,
+      mid: 0xff640a,
+      tip: 0xb01600,
+      opacity: 0.74,
       offset: [0.038, 0.028, -0.024] as const,
       blending: THREE.AdditiveBlending,
       intensityScale: 1.55,
     },
     {
       geo: coreGeo,
-      height: 1.02,
+      height: 1.06,
       wobble: 0.055,
       base: 0xffffff,
-      mid: 0xfffdf0,
-      tip: 0xffe8a0,
+      mid: 0xffffff,
+      tip: 0xfff6d8,
       opacity: 0.99,
       offset: [0.002, 0.018, 0.003] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 7.50,
+      intensityScale: 16.0,
     },
   ];
 
