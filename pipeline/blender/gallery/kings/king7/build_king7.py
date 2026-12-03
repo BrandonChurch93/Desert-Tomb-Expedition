@@ -75,13 +75,25 @@ LID_UNDER = float(os.environ.get("K7_LID_UNDER", "0.0012"))  # and what lies und
 LID_HOOD = float(os.environ.get("K7_LID_HOOD", "0.0"))  # round 14, tried: the lid leans back from its line up to the crease by this (fraction of H), so no part of it faces the aisle squarely (a gold dome mirrors the dark before it as a level band across its middle); round 15, second take: 0.0045 hid the lid behind the socket (dark slots), 0.0012 with the lid taller and prouder shows it from 0.862 to 0.880 H (measure_eye_mesh.py); both tries stood as dark hollows in the world's close view (ROUND15.md, 2), so the round's take keeps round 14's value
 EYE_DZ = float(os.environ.get("K7_EYE_DZ", "0.0"))  # round 15: the socket and the lid together, down (fraction of H). measure_eye_profile.py: the sheet's eye is one dark band from 0.870 to 0.890 H with no lit ball in it; the still's ran from 0.878 to 0.894 with a lit ball (LID_HOOD 0 -> 0.0045 takes the ball's light away: the round 14 try, read then by a measure that picked the wrong rows); tried at -0.0035 in round 15 (ROUND15.md, 2); the take keeps 0
 LID_OFF = float(os.environ.get("K7_LID_OFF", "0.12"))  # and how far above the lid's lower edge its middle lies (in the lid's half heights)
+# Round 16: the sheet's eyes are narrow and open under heavy lids: an almond opening 0.022 H broad and 0.008 H tall with a raised
+# rim round it (the upper lid's edge an arch, the lower lid's nearly level), and in it the ball of the eye as a smooth gold dome
+# that takes the light (looked at beside T-E, unmarked). So the almond set in the socket is shaped as a ball between two lids:
+# no groove, no recess, and the bake darkens nothing on it (k7_lw stays 0). In the lid's half breadths and half heights:
+EYE_OPEN = float(os.environ.get("K7_EYE_OPEN", "1"))  # 0: round 14's shut lid with its line
+EYE_OW = float(os.environ.get("K7_EYE_OW", "0.74"))  # the opening's half breadth
+EYE_OC = float(os.environ.get("K7_EYE_OC", "-0.10"))  # the height of its corners over the almond's middle
+EYE_OUP, EYE_ODN = float(os.environ.get("K7_EYE_OUP", "0.56")), float(os.environ.get("K7_EYE_ODN", "0.24"))  # the upper and lower edge at the middle
+EYE_BALL = float(os.environ.get("K7_EYE_BALL", "0.0016"))  # the ball's crest stands this far before the almond's own surface (fraction of H)
+EYE_LID_T = float(os.environ.get("K7_EYE_LID_T", "0.0010"))  # the lids' thickness at the opening's edge (fraction of H)
+EYE_RIM = float(os.environ.get("K7_EYE_RIM", "0.0007"))  # and the raised rim along the edge, over the lid (fraction of H)
 JAW_DROP = float(os.environ.get("K7_JDROP", "0.0045"))  # round 10: the jaw's lower edge beside the chin comes down by this (fraction of H)
 JAW_IN = -0.19        # the jaw's width against the base's (below zero widens): the sheet's jaw is strong, 0.082 H just above the chin; the base's was 0.065 H
 DOME_TOP = 0.955     # the cap\'s dome top, fraction of H
 ARM_DIAM = (0.067, 0.052)  # upper arm and forearm, thickness as fractions of H (the sheet's heavy arms)
 SHRUG = 12.0            # degrees: the collar bones raised, so the shoulders stand square
 SKULL_IN = 0.26        # the skull above the brows drawn in, so the ring is the sheet's width
-BLADE_RIDGE = float(os.environ.get("K7_BLADE_RIDGE", "0.032"))  # the mid ridge's height over the blade's plane, metres
+BLADE_LEAF = float(os.environ.get("K7_BLADE_LEAF", "0.80"))  # round 16: the leaf's fullness (the power of the curve from the greatest breadth to the point; 0: round 14's eight sections)
+BLADE_RIDGE = float(os.environ.get("K7_BLADE_RIDGE", "0.042"))  # the mid ridge's height over the blade's plane, metres; round 16: 0.042 (0.032 before), so the ridge reads in the close view
 BLADE_W = float(os.environ.get("K7_BLADE_W", "0.031"))  # round 14: the sheet's blades are 0.030 to 0.031 H broad (measure_blades.py; 0.035 before) # a blade\'s greatest width, fraction of H (about a forearm\'s)
 GRIP_SLANT = math.radians(30.0)  # how far the fist's grip line stands from the blade's line
 BLADE_GUARD = float(os.environ.get("K7_BLADE_GUARD", "1.02"))  # round 14: the guard's half breadth over the blade's greatest half breadth (0: none)
@@ -724,6 +736,7 @@ def build():
     L_GP = bm.verts.layers.float.new("k7_gp")  # and metres across it (both are level in the front view, so they hold between vertices)
     L_LD = bm.verts.layers.float.new("k7_ld")  # round 13, on the lids: how far above the lid line the vertex lies (in the lid's half heights)
     L_LW = bm.verts.layers.float.new("k7_lw")  # and the line's weight there (1 at the lid's middle, 0 at its corners and off the lids)
+    L_EYE = bm.verts.layers.float.new("k7_eye")  # round 16: 1 the ball of an eye, 2 its upper lid, 3 its lower lid (for the measures; the bake does not read it)
     bvh_body = BVHTree.FromBMesh(bm_h)
 
     # --- eyes: lidded balls set in the openings (gold, carved, no pupil: the sheet's eyes are nearly shut) ---
@@ -746,8 +759,29 @@ def build():
         y_c = c.y
         lids.append(c)
         n_v0 = len(bm.verts)
-        ellipsoid(bm, (c.x, y_c, c.z), (LID_RX, LID_RY, LID_RZ), u=28 if LID_LINE > 0.0 else 20, v=26 if LID_LINE > 0.0 else 12, mat=MAT_GOLD)
-        if LID_LINE > 0.0:
+        ellipsoid(bm, (c.x, y_c, c.z), (LID_RX, LID_RY, LID_RZ), u=44 if EYE_OPEN > 0.0 else 28 if LID_LINE > 0.0 else 20, v=52 if EYE_OPEN > 0.0 else 26 if LID_LINE > 0.0 else 12, mat=MAT_GOLD)
+        if EYE_OPEN > 0.0:
+            bm.verts.ensure_lookup_table()
+            for v_ in bm.verts[n_v0:]:
+                if v_.co.y >= y_c:
+                    continue
+                xr, zr = (v_.co.x - c.x) / LID_RX, (v_.co.z - c.z) / LID_RZ
+                xo = xr / EYE_OW
+                arch = max(0.0, 1.0 - xo * xo)
+                z_up, z_dn = EYE_OC + EYE_OUP * arch, EYE_OC - EYE_ODN * arch
+                edge_ = max(0.0, 1.0 - (xr * xr + zr * zr)) ** 0.5  # 0 at the almond's border, where it meets the socket's skin
+                if abs(xo) < 1.0 and z_dn < zr < z_up:
+                    u_ = (zr - EYE_OC) / (z_up - EYE_OC) if zr >= EYE_OC else (EYE_OC - zr) / (EYE_OC - z_dn)
+                    v_.co.y -= EYE_BALL * H * (1.0 - u_ * u_) * arch ** 0.5
+                    v_[L_EYE] = 1.0  # the ball
+                else:
+                    if abs(xo) < 1.0:
+                        d_ = (zr - z_up) if zr >= z_up else (z_dn - zr)
+                    else:
+                        d_ = math.hypot((abs(xo) - 1.0) * EYE_OW, zr - EYE_OC)
+                    v_.co.y -= min(1.0, edge_ / 0.45) * (EYE_LID_T * H * min(1.0, d_ / 0.07) + EYE_RIM * H * math.exp(-((d_ - 0.07) / 0.08) ** 2))
+                    v_[L_EYE] = 2.0 if zr >= EYE_OC else 3.0  # the upper lid, the lower lid
+        elif LID_LINE > 0.0:
             # round 11: the lid line, a soft groove across the lid's lower part (the sheet's dark line at 0.8706 H; it rises a
             # little toward both corners), so the shut eye reads as an upper lid over a lower one
             bm.verts.ensure_lookup_table()
@@ -1449,7 +1483,17 @@ def build():
         L = (tip - b0).length
         bw = 0.5 * BLADE_W * H
         secs = []
-        for s, wf in ((0.0, 0.74), (0.08, 0.90), (0.20, 0.98), (0.32, 1.0), (0.50, 0.88), (0.68, 0.66), (0.84, 0.38), (0.95, 0.14)):
+        # round 16: a leaf with curved edges (the lead, beside the sheet: ours read as wedges with straight edges). The foot is
+        # narrower (0.60 of the greatest breadth, 0.74 before), the blade swells to its greatest breadth at 0.34 of its length
+        # and runs to the point in one convex curve; 22 sections where there were 8, so the edge is a curve in the close view.
+        def leaf_(s_):
+            if BLADE_LEAF <= 0.0:
+                return None
+            if s_ <= 0.34:
+                return 0.60 + 0.40 * math.sin(0.5 * math.pi * s_ / 0.34)
+            return max(0.0, math.cos(0.5 * math.pi * (s_ - 0.34) / 0.66)) ** BLADE_LEAF
+        old_ = ((0.0, 0.74), (0.08, 0.90), (0.20, 0.98), (0.32, 1.0), (0.50, 0.88), (0.68, 0.66), (0.84, 0.38), (0.95, 0.14))
+        for s, wf in (old_ if BLADE_LEAF <= 0.0 else tuple((i_ / 23.0, leaf_(i_ / 23.0)) for i_ in range(23))):
             c = b0 + d * (L * s)
             hw = bw * wf
             tk = BLADE_RIDGE * (0.5 + 0.5 * wf)  # round 10: 0.020 (0.011 before), so each facet turns 18 degrees from the front and the ridge reads
