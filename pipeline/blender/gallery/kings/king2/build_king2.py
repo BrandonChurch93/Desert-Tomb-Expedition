@@ -569,8 +569,10 @@ def sculpt_face(bm, lmk, H):
                 dy += 0.035 * d * g((r - 0.50 * d) / (0.08 * d))
             # Follow-up 8: lid rims. On the sheet the eyes are narrow between heavy lids: the upper lid a full roll
             # under a deep crease, the lower lid a rim over a second crease. MPFB's own lids are moved.
-            lx = g((p.x - e.x) / (0.42 * d))
-            arch = -0.10 * d * ((p.x - e.x) / (0.30 * d)) ** 2      # the lids' arc: lower toward both corners
+            # follow-up 10: the arc no longer falls on past the corners, and the rolls end nearer to them: beyond the
+            # outer corner the upper lid's roll ran on down as a sliver before the eyeball (0.42, and no bound, until then)
+            lx = g((p.x - e.x) / (0.34 * d))
+            arch = -0.10 * d * min(0.8, ((p.x - e.x) / (0.30 * d)) ** 2)      # the lids' arc: lower toward both corners
             zz = p.z - e.z - arch
             dy -= LID_OUT * d * lx * g((zz - 0.085 * d) / (0.050 * d))          # the upper lid's roll
             # follow-up 10: the upper lid's edge drawn down over the eyeball, and forward by what the ball stands out there
