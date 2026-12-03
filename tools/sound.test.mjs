@@ -355,4 +355,12 @@ describe('sound.mjs CLI helpers', () => {
     expect(rm.calls.length).toBe(13);
     expect(rm.totalPlanned).toBeLessThanOrEqual(417);
   });
+
+  it('tracks cost source (header/account/plan) and enforces maxTurnUpDb (manager Parts A3 & B3d)', async () => {
+    const { resolveChargedCredits } = await import('./lib/sound-ops.mjs');
+    expect(resolveChargedCredits('17', 20, 22)).toEqual({ charged: 17, source: 'header' });
+    expect(resolveChargedCredits(undefined, 19, 22)).toEqual({ charged: 19, source: 'account' });
+    expect(resolveChargedCredits(undefined, null, 22)).toEqual({ charged: 22, source: 'plan' });
+    expect(realConfig.elevenlabs.checks.maxTurnUpDb).toBe(20);
+  });
 });

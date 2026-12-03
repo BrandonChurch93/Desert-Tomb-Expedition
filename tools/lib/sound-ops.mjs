@@ -17,10 +17,21 @@ export function validateOutboundText(text) {
   return trimmed;
 }
 
+export function resolveChargedCredits(headerCost, accountDelta, plannedCredits) {
+  if (headerCost !== undefined && headerCost !== null && headerCost !== '' && Number.isFinite(Number(headerCost))) {
+    return { charged: Number(headerCost), source: 'header' };
+  }
+  if (accountDelta !== undefined && accountDelta !== null && Number.isFinite(Number(accountDelta)) && Number(accountDelta) >= 0) {
+    return { charged: Number(accountDelta), source: 'account' };
+  }
+  return { charged: Number(plannedCredits), source: 'plan' };
+}
+
 export function applyFreeFixToWav(srcWav, dstWav, spec, checksConfig, truePeakMaxDb = -1.0) {
   const thresholds = { ...checksConfig, truePeakMaxDb };
   const turnDownTarget = checksConfig.targetPeakTurnDownDb ?? -1.5;
   const turnUpTarget = checksConfig.targetPeakTurnUpDb ?? -6.0;
+  const maxTurnUpDb = checksConfig.maxTurnUpDb ?? 20.0;
 
   let working = srcWav;
   let res = checkAudioFile(working, spec, thresholds);
@@ -36,6 +47,18 @@ export function applyFreeFixToWav(srcWav, dstWav, spec, checksConfig, truePeakMa
 
   if (targetDb !== null && Number.isFinite(res.peakDb) && res.peakDb > -110) {
     const gainDb = Number((targetDb - res.peakDb).toFixed(2));
+    if (gainDb > maxTurnUpDb) {
+      // Manager Part B3d: a turn-up mends a quiet take, not an empty one; > maxTurnUpDb fails without the tool.
+      if (resolve(srcWav) !== resolve(dstWav)) {
+        copyFileSync(srcWav, dstWav);
+      }
+      const failMsg = `needs +${gainDb} dB turn-up, exceeding maxTurnUpDb (${maxTurnUpDb} dB)`;
+      return {
+        ok: false,
+        actions: [`rejected turn-up (${failMsg})`],
+        check: { ...res, ok: false, failures: [...(res.failures || []), failMsg] },
+      };
+    }
     execFileSync(
       'ffmpeg',
       ['-y', '-v', 'error', '-i', working, '-af', `volume=${gainDb}dB`, '-c:a', 'pcm_s16le', '-ar', '48000', dstWav],

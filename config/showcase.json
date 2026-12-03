@@ -1524,7 +1524,8 @@
       "clipRunSamples": 3,
       "note": "The planner's starting numbers (Dec 1, 2026), the same as the VR Poker kit's, for the machine checks of kit/12-SOUND.md, 6. Checks that need no ears. There are two kinds of row, loop and shot. Nobody in the build can hear. The builder may tune them, each change logged with the reason. targetPeakTurnDownDb (-1.5 dBFS) and targetPeakTurnUpDb (-6.0 dBFS) are the build's starting numbers for free gain fixes (added Dec 2, 2026 per manager's call).",
       "targetPeakTurnDownDb": -1.5,
-      "targetPeakTurnUpDb": -6.0
+      "targetPeakTurnUpDb": -6.0,
+      "maxTurnUpDb": 20.0
     },
     "musicGenerated": false,
     "voice": "none"

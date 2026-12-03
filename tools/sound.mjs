@@ -720,10 +720,14 @@ export async function executeRemakes({ root = ROOT, cueIds = null, credHandle = 
       if (httpRes.status !== 400 && httpRes.status !== 403) break;
     }
 
+    const { resolveChargedCredits } = await import('./lib/sound-ops.mjs');
     const headerCost = httpRes.headers['character-cost'];
-    const charged = headerCost !== undefined && Number.isFinite(Number(headerCost)) ? Number(headerCost) : call.plannedCredits;
+    const { charged, source: costSource } = resolveChargedCredits(headerCost, null, call.plannedCredits);
     const newTotal = ledgerBefore.spent + charged;
     const okHttp = httpRes.status >= 200 && httpRes.status < 300;
+    const noteText = okHttp
+      ? `${call.step} [cost:${costSource}]`
+      : `FAILED HTTP ${httpRes.status} (${call.step}) [cost:${costSource}]`;
     updateLastLedgerRow(ledgerPath, {
       time_mt: timeMt,
       cue_id: call.cueId,
@@ -734,8 +738,11 @@ export async function executeRemakes({ root = ROOT, cueIds = null, credHandle = 
       planned_credits: call.plannedCredits,
       charged_credits: charged,
       running_total: newTotal,
-      note: okHttp ? call.step : `FAILED HTTP ${httpRes.status} (${call.step})`,
+      note: noteText,
     });
+    if (costSource === 'plan') {
+      console.warn(`WARNING (manager Part A3): ${call.cueId} charged figure came from plan (header and account delta unavailable); report to manager in one line.`);
+    }
     if (!okHttp) throw new Error(`ElevenLabs remake failed for ${call.cueId}: HTTP ${httpRes.status}`);
 
     const rawBytes = readFileSync(rawOut);

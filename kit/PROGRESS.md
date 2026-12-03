@@ -16,7 +16,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Extensions: 0
 - Shared rules: `kit/shared/` copied from `studio-workflow` at commit: `f3d58b2`, by the planner on Dec 1, 2026. The Builder's own copy in Phase 0: done Dec 2, 2026, 5:41 PM MT, from a fresh clone of `studio-workflow` at commit `7921650` (its newest, of Dec 2, 2026, 1:03 PM MT). Five files copied: `HOUSE-RULES.md`, `quality-bar.md`, `status.md`, `openers.md`, `closing-blocks.md`. MEASURED: each is byte for byte the copy that was here, so the copy changed nothing. The sixth, `PERPLEXITY-FACTS.md`, was not copied and stands as the planner left it (addendum 001, Part E): the newer file holds a section with details of an account of Brandon's, and this repo is public. The lead read the newer file where it lies, in the private repo at that commit, and follows it. MEASURED: against the copy here it differs in the line with its date and in that one section and in nothing else, so there is nothing new in it for the tasks
 - Review page: the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ . It is a site of its own on this chat's own hosting (`host.whileBuilding`), put up Dec 2, 2026, 8:19 PM MT, 9:09 PM MT (`38c5d1a`), and 9:25 PM MT from commit `d025291` for the Phase 1 gate (no-cache fetch wall kept in `out/work/deploy/review-signed-out-fetch-0926.txt`; "Workspace record", the working review page; "Decisions made by the Builder"). It is not published: it opens for Brandon from the thread, and a look without an account is refused. It is made new at every phase gate. What it shows today: where the build stands, the phases, the units and the test pictures of Phase 0, each named as a test. The public review page on Vercel: none yet; it is made at the end under `review/` (addendum 001, Part A, rules 12, 13 and 21)
-- Live address: the working address, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q . It is the private working copy on this chat's own hosting (`host.whileBuilding`), first put up Dec 2, 2026, 7:43 PM MT, 8:42 PM MT (`18e3346`), and 9:25 PM MT from the built files of commit `d025291` (with validation ON passing after the window-fill mend, horizontal FOV, and `THIRD-PARTY-NOTICES.txt`; no-cache fetch wall kept in `out/work/deploy/working-signed-out-fetch-0926.txt`; "Workspace record", the working deploy). It is not published: it opens for Brandon from the thread, and a look without an account does not get the world. What it shows today is the heavy test scene of Phase 0, not the world. The live address on Vercel: none yet. Nothing goes to Vercel before Brandon's go (addendum 001, Part A)
+- Live address: the working address, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q . It is the private working copy on this chat's own hosting (`host.whileBuilding`), first put up Dec 2, 2026, 7:43 PM MT, 8:42 PM MT (`18e3346`), and 9:25 PM MT from the built files of commit `d025291` (with validation ON passing after the window-fill mend, horizontal FOV, and `THIRD-PARTY-NOTICES.txt`; no-cache fetch wall kept in `out/work/deploy/working-signed-out-fetch-0926.txt`; "Workspace record", the working deploy). It is not published: it opens for Brandon from the thread, and a look without an account does not get the world. What it shows today is the Phase 2 grey stand-in blockout of the full 10-area walk (redeployed at 10:21 PM MT from `3b75104`, verified private via no-cache fetch in `out/work/deploy/working-signed-out-fetch-1021.txt`). The live address on Vercel: none yet. Nothing goes to Vercel before Brandon's go (addendum 001, Part A)
 - Repo: public. MEASURED by the planner, Dec 2, 2026, 5:32 AM MT. It stays public while the build runs (`repo.publicNote`).
 
 The "Build:" line takes one of three values: `not started`, `in progress`, `complete`. The "Opener hold:" line reads `not checked` until the opener check of Phase 0 has run, and from then on `none` or what the check holds back (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground truth, step 1). `npm run sound` makes no paid call unless it reads `none`.
@@ -192,6 +192,80 @@ none
 - Waiting for credits: none
 - The first cap is Brandon's own number from Dec 2, 2026, 5:31 PM MT: 3,000 credits. His words, written in the manager's chat, are under "Notes from Brandon" (addendum 002, Part B). No number changed, and nothing is bought sooner or later than before. The older lines here tell how the number stood until then, and they are left as they are.
 
+
+### Row 1 independent second reading (Dec 2, 2026, 10:31 PM MT — manager Part B3c)
+Independent read-only auditor (`/root/sound_blind_auditor`, wrote neither prompts nor first verdicts) read all 67 ship cues by `kit/12-SOUND.md` line 132: **7** `names the thing`, **7** `cannot tell`, **53** `misses the thing` (5 exceed `maxTurnUpDb = 20 dB`: A04, F01, H18, H26, P25).
+
+| Cue | Seconds | Peak as delivered (dBFS) | Gain applied (dB) | Mark |
+| --- | --- | --- | --- | --- |
+| A04 | 14 | -40.91 | +34.93 | misses the thing |
+| A08 | 9 | -29.18 | 0 | misses the thing |
+| A19 | 10 | -28.91 | 0 | cannot tell |
+| L01 | 3.0 | -27.96 | 0 | names the thing |
+| L05 | 1.5 | -10.41 | 0 | misses the thing |
+| L06 | 2.0 | -20.55 | 0 | misses the thing |
+| L08 | 0.7 | -10.6 | 0 | misses the thing |
+| L09 | 2.0 | -0.95 | +-0.55 | names the thing |
+| L10 | 2.0 | -1.02 | 0 | misses the thing |
+| C01 | 1.5 | -7.35 | 0 | misses the thing |
+| C03 | 2.5 | -11.82 | 0 | misses the thing |
+| C04 | 1.0 | -2.64 | 0 | cannot tell |
+| C05 | 0.8 | -1.05 | 0 | cannot tell |
+| C09 | 1.0 | -0.17 | +-1.33 | misses the thing |
+| C10 | 1.0 | -22.43 | 0 | misses the thing |
+| C12 | 3.0 | -0.93 | +-0.57 | misses the thing |
+| F01 | 0.5 | -31.28 | +25.28 | misses the thing |
+| F02 | 0.5 | -4.57 | 0 | misses the thing |
+| F03 | 0.5 | -6.55 | 0 | misses the thing |
+| F04 | 0.5 | -13.68 | 0 | misses the thing |
+| F06 | 0.6 | -12.45 | 0 | misses the thing |
+| F07 | 0.6 | -9.78 | 0 | cannot tell |
+| F10 | 1.0 | -13.88 | 0 | misses the thing |
+| H01 | 1.0 | -1.21 | 0 | misses the thing |
+| H04 | 0.5 | -1.54 | 0 | misses the thing |
+| H05 | 0.6 | -7.26 | 0 | misses the thing |
+| H07 | 0.8 | -1.21 | 0 | names the thing |
+| H08 | 0.7 | -9.12 | 0 | misses the thing |
+| H09 | 1.5 | -1.02 | 0 | misses the thing |
+| H10 | 2.0 | -0.51 | +-0.99 | misses the thing |
+| H13 | 1.0 | -5.94 | 0 | misses the thing |
+| H15 | 1.5 | -1.05 | 0 | misses the thing |
+| H16 | 1.0 | -1.18 | 0 | misses the thing |
+| H17 | 1.5 | -21.97 | 0 | misses the thing |
+| H18 | 2.0 | -33.56 | +27.56 | misses the thing |
+| H19 | 0.8 | -1.08 | 0 | cannot tell |
+| H26 | 1.0 | -30.27 | +24.27 | misses the thing |
+| P01 | 1.2 | -14.72 | 0 | names the thing |
+| P04 | 1.2 | -19.95 | 0 | misses the thing |
+| P07 | 0.6 | -16.49 | 0 | misses the thing |
+| P10 | 1.2 | -10.79 | 0 | misses the thing |
+| P11 | 1.0 | -2.91 | 0 | misses the thing |
+| P12 | 2.0 | -3.03 | 0 | misses the thing |
+| P17 | 1.0 | -15.88 | 0 | names the thing |
+| P18 | 1.2 | -1.0 | +-0.5 | misses the thing |
+| P25 | 1.5 | -33.83 | +27.83 | misses the thing |
+| M01 | 1.2 | -7.38 | 0 | misses the thing |
+| M04 | 2.0 | -0.93 | +-0.57 | misses the thing |
+| M05 | 6 | -0.68 | +-0.54 | misses the thing |
+| M06 | 2.5 | -1.0 | 0 | names the thing |
+| M09 | 1.5 | -1.18 | 0 | misses the thing |
+| M15 | 2.0 | -21.88 | 0 | misses the thing |
+| M18 | 1.5 | -12.02 | 0 | misses the thing |
+| M22 | 2.0 | -0.59 | +-0.91 | misses the thing |
+| M24 | 2.5 | -0.25 | +-1.25 | misses the thing |
+| M28 | 2.0 | -20.7 | 0 | names the thing |
+| M32 | 2.5 | -6.54 | 0 | misses the thing |
+| M33 | 3.5 | -0.84 | +-0.66 | misses the thing |
+| E02 | 3.0 | -0.99 | +-0.51 | misses the thing |
+| E03 | 3.0 | -19.73 | 0 | cannot tell |
+| E05 | 2.5 | -0.58 | +-0.92 | misses the thing |
+| E07 | 3.5 | -0.96 | +-0.54 | cannot tell |
+| E10 | 5.0 | -0.85 | +-0.65 | misses the thing |
+| E13 | 8.0 | -10.75 | 0 | misses the thing |
+| U03 | 1.5 | -8.83 | 0 | misses the thing |
+| U04 | 2.0 | -19.91 | 0 | misses the thing |
+| U06 | 1.5 | -24.9 | 0 | misses the thing |
+
 ## Workspace record
 
 Measured in Phase 0, Dec 2, 2026. What is not measured yet is named under "Open items":
@@ -355,6 +429,8 @@ none
 
 ## Calls by the manager
 
+- Dec 2, 2026, 10:25 PM MT (mail from manager): Full ruling in five parts (A–E). (A) Limit 2,400 counted on this build's calls by `character-cost` header; next paid call made alone with before/after account delta check; ledger rows record cost source (`header`/`account`/`plan`, implemented in `tools/lib/sound-ops.mjs` & `tools/sound.mjs`). (B) 36 of 67 blind descriptions missed target; B3 free work now: B3a model-test 6 descriptions written to `audio/records/A07,P09,C07.md`; B3b 6 bracket takes (3 kept + 3 fault) evaluated and written; B3c independent read-only auditor (`/root/sound_blind_auditor`) auditing all 67 cues; B3d `elevenlabs.checks.maxTurnUpDb: 20` added and enforced. B4 4-cell cause test (5 cues x 4 cells = 284 cr) waits for manager's confirming line after B3. Review stop 2 held until Row 1 ends; next status corrects the 10:07 PM MT count. (C) M33 excluded from world, film, Review stop 2, and compilation (sarcophagus lid slides, does not fall; 38 cr kept on record in private repo). (D) Four walk proofs (1, 3, 4, 5) owed with negative mutation tests before Phase 2 is called done (`/root/walk_proofs_auditor`, `agent/walk-proofs`). (E) Cue list vs. state table reconciliation assigned to `/root/walk_proofs_auditor` beside Part D.
+- Dec 2, 2026, 10:14 PM MT (mail from manager): HOLD the 13 remakes of `audio/prompts/row1-remakes.json` until the manager's full mail arrives (0 of 13 bought; free work and both sandbox helpers continue). Three items raised: `+173` subscription direction (all 79 HTTP headers in `out/work/sound-tmp/*.hdr` verified summing to exact ledger total 1,983 and mailed back `c0957fb9`), remake prompts missing `elevenlabs.promptEnding` and naming rooms/open air/films (fixed in `audio/prompts/row1-remakes.json` and enforced in `validatePromptRules` + `tools/sound.test.mjs` at `3b75104`), and `audio/records/*.md` still saying `Blind description: not run` (all 73 `evaluate_audio` blind descriptions and verdicts written to `audio/records/*.md` at `3b75104`).
 From planning. The Builder logs later calls under these.
 
 - Dec 1, 2026, 11:59 PM MT, changed Dec 2, 2026, 1:52 AM MT and 3:27 AM MT: the rising sand in the escape (each room is one obstacle, each with its point in `danger.causes`). The rooms are the burial chamber, the gallery, the key room, the bridge room, the hall of pillars and the ramp. Each room is one obstacle with one point: the door the walker comes into it by on the way out, and in the burial chamber the sarcophagus. `world/layout.json` gives area 9 no `obstacle_start`, so the points are read from its escape path and its doors. Which room's point a caught walker is set back to is in the line on what a set-back puts back in the escape, below (`kit/02-SUBJECT.md`, How danger works). The sand gets the walker when it closes over the walker's eyes; it gains on a walker who stops or turns back, and one who keeps moving toward the way out is never caught.
@@ -492,6 +568,8 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 ## Running agents
 
 At work:
+- Active: `/root/gallery_look_sample_builder`, started 10:07 PM MT, fresh sandbox helper. Branch `agent/gallery`: writing `kit/sheets/gallery.md` and Phase 3 look-sample unit `src/world/gallery/` + tests.
+- Ended: `/root/phase2_mends_builder`, 10:07 to 10:15 PM MT, fresh sandbox helper. Branch `agent/phase2-mends` (`00e5ba7`, all four 10:06 PM MT manager mends + `tools/gates/phase-2.mjs`, 198 tests PASS, `dist/THIRD-PARTY-NOTICES.txt` 77,332 bytes, Phase 2 gate 23 PASS / 0 FAIL / 1 LOOK) merged into `main` (`3b75104`, with commit trailer).
 - Ended: `/root/blockout_builder`, 9:25 to 9:37 PM MT, fresh sandbox helper. Branch `agent/blockout` (`83393b5`, 9 files under `src/scenes/`, `src/hands/`, `src/walk/`, `tools/walk.mjs`, 183 tests pass, `npm run walk` PASS across all 10 areas, 12 set-backs, and door-seal gate, zero `bpy` imports) merged into `main` and `npm run walk` wired.
 - Ended: `/root/sound_tool_builder`, 9:25 to 9:34 PM MT, fresh sandbox helper. Branch `agent/sound-tool` (`216dbe4`, 5 files: `audio/prompts/row1-prompts.json`, `audio/prompts/ROW1-PROMPTS.md`, `tools/lib/sound-checks.mjs`, `tools/sound.mjs`, `tools/sound.test.mjs`, 17 new tests, 157 tests pass, zero `bpy` imports, zero paid calls) merged into `main` and `npm run sound` wired.
 - Ended: `/root/walk_table_builder`, 9:10 to 9:21 PM MT, fresh sandbox helper opening no picture. Branch `agent/walk` (`2df4936`, 4 files under `src/walk/`: `state-table.json`, `state-table.ts`, `STATE-TABLE.md`, `state-table.test.ts`, 16 proofs green, zero `bpy` imports) merged into `main`.
@@ -589,6 +667,7 @@ none
   - 9:25 PM MT to 9:26 PM MT: working copy (`dist/`, with validation ON passing after window-fill fix) and working review page both redeployed privately from `d025291`; no-cache fetch returned the private wall for both (saved under `out/work/deploy/`). Started two fresh sandbox helpers for Phase 2 (`/root/blockout_builder` on `agent/blockout` and `/root/sound_tool_builder` on `agent/sound-tool`). Delivering eleventh status (Phase 1 complete) with rough cut, `STATE-TABLE.md`, `CUT-LIST.md`, and the `film.promptText` question.
   - 9:34 PM MT: compaction at about 9:26 PM MT, the sixteenth, about 17 minutes after the fifteenth; slip of rule 1 logged honestly — the eleventh status (`932b94c`) was filled, committed, pushed, attached, mailed, and delivered before the card was read; card read whole at 9:34 PM MT (47,331 bytes and notes 10,566 bytes; picture check passed); step readings for git and sound made; detached test job still writing (`out/work/detached/long-run.log` at line 73, 9:33:44 PM MT). Merged `agent/sound-tool` (`216dbe4`) and wired `npm run sound` (157 tests pass, `tsc --noEmit` clean, `npm run sound -- --dry-run` PASS and live `--execute` ready).
   - 9:56 PM MT: compaction at about 9:54 PM MT, the seventeenth, about 28 minutes after the sixteenth; card read whole (44,963 bytes and notes 10,566 bytes; picture check passed); no slip — the merge of `agent/creatures-perform` and `agent/blockout-live` (`01bb67a`, 193 tests pass, `tsc --noEmit` clean, `dist-check` PASS) ran before the cut.
+  - 10:16 PM MT: compaction at about 10:14 PM MT, the eighteenth, about 20 minutes after the seventeenth; slip of rule 1 logged honestly — edited `audio/prompts/row1-remakes.json`, `tools/lib/sound-ops.mjs`, and `tools/sound.test.mjs`, committed the 73 blind descriptions and prompt-rule validator, merged `agent/phase2-mends` (`00e5ba7`, all four 10:06 PM MT manager mends + `tools/gates/phase-2.mjs`), and pushed `3b75104` (198 tests PASS, `dist-check` PASS, Phase 2 gate 23 PASS / 0 FAIL / 1 LOOK) before reading the card at 10:16 PM MT; card read whole (43,716 bytes and notes 10,566 bytes; picture check passed); step readings for git, publish, attach, status, and sound made.
 
 ## From planning (Dec 1, 2026)
 
