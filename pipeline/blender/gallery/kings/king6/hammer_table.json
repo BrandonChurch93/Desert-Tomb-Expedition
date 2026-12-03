@@ -26,31 +26,31 @@
    "share_at_250_or_more": 0.0
   }
  },
- "king6_face_49.png (hall, face)": {
+ "king6_face_50.png (hall, face)": {
   "cheeks": {
    "pixels": 527,
-   "brightness_median": 49.9,
-   "grain": 0.1286,
-   "spread": 1.007,
-   "mirror_p995_over_median": 2.427,
+   "brightness_median": 48.2,
+   "grain": 0.1213,
+   "spread": 0.952,
+   "mirror_p995_over_median": 2.396,
    "share_at_250_or_more": 0.0,
    "still_pixels_to_one_H": 5595.2
   },
   "forehead": {
    "pixels": 714,
-   "brightness_median": 36.9,
-   "grain": 0.1214,
-   "spread": 1.814,
-   "mirror_p995_over_median": 4.467,
+   "brightness_median": 34.5,
+   "grain": 0.1271,
+   "spread": 1.855,
+   "mirror_p995_over_median": 4.623,
    "share_at_250_or_more": 0.0,
    "still_pixels_to_one_H": 5552.8
   },
   "crown": {
    "pixels": 3081,
-   "brightness_median": 121.1,
-   "grain": 0.0442,
-   "spread": 0.721,
-   "mirror_p995_over_median": 1.607,
+   "brightness_median": 117.2,
+   "grain": 0.0451,
+   "spread": 0.733,
+   "mirror_p995_over_median": 1.633,
    "share_at_250_or_more": 0.0,
    "still_pixels_to_one_H": 5547.2
   }

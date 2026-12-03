@@ -36,14 +36,14 @@
   "darkest_hundredth_over_median": 0.584,
   "share_under_a_quarter_of_the_median": 0.0
  },
- "king6_face_49.png (hall, face)": {
+ "king6_face_50.png (hall, face)": {
   "pixels_to_one_H": 5581.5,
   "band_pixels": 3107,
-  "band_median": 113.1,
-  "share_under_half_the_median": 0.0042,
-  "specks": 11,
-  "specks_to_0.01_H_of_edge": 2.29,
-  "darkest_hundredth_over_median": 0.543,
+  "band_median": 107.5,
+  "share_under_half_the_median": 0.0048,
+  "specks": 12,
+  "specks_to_0.01_H_of_edge": 2.5,
+  "darkest_hundredth_over_median": 0.531,
   "share_under_a_quarter_of_the_median": 0.0
  }
 }

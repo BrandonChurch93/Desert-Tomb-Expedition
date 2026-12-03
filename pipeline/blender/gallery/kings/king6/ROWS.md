@@ -538,3 +538,9 @@ In work. Labels: MEASURED, STATED, UNKNOWN, CHOSEN. Build 61, bake 47, stills `_
   with straight edges round each eye, with facets in the hollow under the brow and slivers beside the nose; the
   fourth pass has fewer facets than the third, the panel's edges stand in both. Not reached.
 
+- After the merge of `origin/main` `57c9359` (merge commit `70ed5bb`; the hall's lightmaps and `config/look.json`
+  came with it), stills `_50` stand on it (MEASURED, no colour changed for the hall): close view lapis [36,19,27],
+  turquoise [66,78,51], gold [185,86,14] luminance 0.1791 (0.1993 on `a9f5c5d`: the hall's change, not the king's);
+  eyeballs [158,58,6] 0.1010 beside the cheeks under the eyes [125,40,4] 0.0687. Face view: gold 0.1238, eyeballs
+  [160,60,7], cheeks [115,36,4]; cheeks grain 0.1213, mirror 2.396; forehead 0.1271, 4.623; crown 0.0451, 1.633;
+  specks 12 (share 0.0048).
