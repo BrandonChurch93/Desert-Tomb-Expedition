@@ -1,83 +1,83 @@
 {
-  "note": "One-time Row 1 remakes for the 13 cues that failed blind audio evaluation (evaluate_audio) on Dec 2, 2026 (manager item 5). Total planned: 393 credits (bringing Row 1 total to 2,376 <= 2,400 limit; 600 credits remain held for Brandon's notes).",
+  "note": "One-time Row 1 remakes for the 13 cues that failed blind audio evaluation (evaluate_audio) on Dec 2, 2026 (manager item 5). Every prompt ends with elevenlabs.promptEnding and names no room, open air, or film (kit/12-SOUND.md line 70). HELD pending manager's full mail.",
   "remakes": [
     {
       "id": "F04",
       "seconds": 0.5,
       "loop": false,
-      "prompt": "Single dry leather boot footstep on dusty limestone floor inside a quiet stone chamber, soft gritty stone crunch, realistic film foley, no voice, no music"
+      "prompt": "Single leather boot sole stepping onto dry dusty limestone slab with brief gritty crunch, close and dry, recorded in a quiet room, real materials, no music, no melody, no voice"
     },
     {
       "id": "F01",
       "seconds": 0.5,
       "loop": false,
-      "prompt": "Single heavy boot footstep sinking into deep dry desert sand, soft muffled sand crunch, realistic outdoor film foley, no voice, no music"
+      "prompt": "Single heavy leather boot sinking into soft loose dry sand with muted granular crunch, close and dry, recorded in a quiet room, real materials, no music, no melody, no voice"
     },
     {
       "id": "H05",
       "seconds": 0.6,
       "loop": false,
-      "prompt": "Heavy iron crowbar striking solid rough sandstone rock, dull gritty iron-on-stone thud and dry scrape, realistic film foley, no bell, no chime, no music"
+      "prompt": "Heavy iron pry bar striking rough sandstone block with dull gritty metal-on-stone thud and dry scrape, no bell, no chime, close and dry, recorded in a quiet room, real materials, no music, no melody, no voice"
     },
     {
       "id": "L08",
       "seconds": 0.7,
       "loop": false,
-      "prompt": "Real wood torch flame popping and spitting a tiny burning ember, dry organic campfire crackle, realistic film foley, no synth, no beep, no music"
+      "prompt": "Burning pine resin torch flame popping and spitting a single hot wood ember with dry organic crackle, close and dry, recorded in a quiet room, real materials, no music, no melody, no voice"
     },
     {
       "id": "H16",
       "seconds": 1.0,
       "loop": false,
-      "prompt": "Burning wooden torch swung fast through dark air, low rushing fire whoosh and roaring flame flutter, realistic film foley, no chime, no bell, no music"
+      "prompt": "Burning wooden pitch torch swung swiftly, low rushing flame whoosh and warm fire flutter, close and dry, recorded in a quiet room, real materials, no music, no melody, no voice"
     },
     {
       "id": "H26",
       "seconds": 1.0,
       "loop": false,
-      "prompt": "Soft dry horsehair archaeologist brush sweeping fine dry desert sand off carved sandstone stone, gentle gritty brushing hiss, realistic film foley, no zipper, no metal, no music"
+      "prompt": "Soft dry horsehair bristle brush sweeping fine loose sand grains off rough carved sandstone with gentle gritty whisper, close and dry, recorded in a quiet room, real materials, no music, no melody, no voice"
     },
     {
       "id": "M01",
       "seconds": 1.2,
       "loop": false,
-      "prompt": "Heavy solid bronze medallion pressed firmly into a carved dry sandstone recess, solid heavy bronze-on-stone clunk and dry lock click, realistic film foley, no water, no splash, no music"
+      "prompt": "Heavy solid cast bronze disc pressed firmly into a dry carved sandstone socket with solid metal-on-stone clunk and dry stone click, close and dry, recorded in a quiet room, real materials, no music, no melody, no voice"
     },
     {
       "id": "M18",
       "seconds": 1.5,
       "loop": false,
-      "prompt": "Massive heavy bronze pendulum axe blade slicing through dark cavern air on iron chains, deep low metallic air whoosh and heavy chain rattle, realistic Indiana Jones film foley, no synth, no sci-fi, no music"
+      "prompt": "Massive heavy bronze half-moon pendulum blade slicing swiftly on iron chains, deep low metallic air whoosh and heavy chain clink, close and dry, recorded in a quiet room, real materials, no music, no melody, no voice"
     },
     {
       "id": "P25",
       "seconds": 1.5,
       "loop": false,
-      "prompt": "Heavy ancient solid gold burial mask slowly lifted off dry linen wrappings and dusty stone, subtle dry cloth rustle, faint sifting dust, soft muted gold weight, realistic film foley, no sneeze, no voice, no music"
+      "prompt": "Heavy solid gold funerary mask lifted slowly off dry linen cloth and dusty stone, subtle dry cloth rustle and faint sifting grit, close and dry, recorded in a quiet room, real materials, no music, no melody, no voice"
     },
     {
       "id": "H18",
       "seconds": 2.0,
       "loop": false,
-      "prompt": "Wide ancient iron fire brazier igniting with a deep low roaring flame whoomp and steady crackling fire, realistic Indiana Jones film foley, no motor, no gears, no music"
+      "prompt": "Wide shallow iron bowl of lamp oil igniting with a deep low flame whoomp and steady warm wood-fire crackle, close and dry, recorded in a quiet room, real materials, no music, no melody, no voice"
     },
     {
       "id": "U04",
       "seconds": 2.0,
       "loop": false,
-      "prompt": "Heavy ancient stone slabs grinding together and slamming shut with a deep muffled sub-bass rock impact and falling dust, realistic film foley, no breathing, no snoring, no voice, no music"
+      "prompt": "Massive rough limestone slabs grinding together and slamming shut with deep muted rock impact and falling dry dust, close and dry, recorded in a quiet room, real materials, no music, no melody, no voice"
     },
     {
       "id": "A08",
       "seconds": 9.0,
       "loop": true,
-      "prompt": "Steady burning pitch wall torch flame in a quiet stone tomb corridor, warm dry fire crackle and soft low flame flutter, seamless continuous fire ambience, realistic film foley, no water, no boiling, no voice, no music"
+      "prompt": "Steady burning resin-soaked pitch torch flame, continuous warm dry wood crackle and soft low fire flutter, seamless loop, close and dry, recorded in a quiet room, real materials, no music, no melody, no voice"
     },
     {
       "id": "A04",
       "seconds": 14.0,
       "loop": true,
-      "prompt": "Fine dry desert sand blowing and hissing softly across rough sandstone rock in steady low desert wind, continuous smooth natural outdoor ambience, realistic film foley, no clicks, no typing, no voice, no music"
+      "prompt": "Fine dry sand grains blowing and hissing steadily across rough sandstone rock in soft continuous air movement, seamless loop, close and dry, recorded in a quiet room, real materials, no music, no melody, no voice"
     }
   ]
 }

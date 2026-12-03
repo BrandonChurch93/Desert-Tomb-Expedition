@@ -90,6 +90,20 @@ export function applyFreeFixToWav(srcWav, dstWav, spec, checksConfig, truePeakMa
   return { ok: res.ok, actions, check: res };
 }
 
+export function validatePromptRules(prompt, promptEnding) {
+  const clean = validateOutboundText(prompt);
+  if (promptEnding && !clean.endsWith(promptEnding)) {
+    throw new Error(`Prompt must end with elevenlabs.promptEnding ("${promptEnding}")`);
+  }
+  const body = promptEnding ? clean.slice(0, clean.length - promptEnding.length) : clean;
+  const forbiddenSpaceOrFilm = /\b(chamber|corridor|cavern|tomb|outdoor|outdoors|open air|canyon|indiana jones|movie|film foley)\b/i;
+  const hit = body.match(forbiddenSpaceOrFilm);
+  if (hit) {
+    throw new Error(`Prompt body names a forbidden space/film word ("${hit[0]}"): "${body.slice(0, 80)}"`);
+  }
+  return clean;
+}
+
 export function buildRemakePlan(root, cueIds = null) {
   const config = JSON.parse(readFileSync(join(root, 'config/showcase.json'), 'utf8'));
   const remakesFile = join(root, 'audio/prompts/row1-remakes.json');
@@ -97,6 +111,7 @@ export function buildRemakePlan(root, cueIds = null) {
   const rate = config.elevenlabs.statedPrices.soundCreditsPerSecond;
   const model = config.elevenlabs.soundModel;
   const limit = config.elevenlabs.cap - config.elevenlabs.heldForNotes;
+  const promptEnding = config.elevenlabs.promptEnding;
 
   let items = raw.remakes || [];
   if (Array.isArray(cueIds) && cueIds.length > 0) {
@@ -105,7 +120,7 @@ export function buildRemakePlan(root, cueIds = null) {
   }
 
   const calls = items.map((r) => {
-    const text = validateOutboundText(r.prompt);
+    const text = validatePromptRules(r.prompt, promptEnding);
     const plannedCredits = Math.ceil(r.seconds * rate);
     return {
       cueId: r.id,

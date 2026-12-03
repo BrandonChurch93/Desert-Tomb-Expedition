@@ -334,13 +334,18 @@ describe('sound.mjs CLI helpers', () => {
     expect(plan.totalPlannedCredits).toBe(1979);
   });
 
-  it('validates outbound text and refuses empty, undefined, or null strings (manager item 3)', async () => {
-    const { validateOutboundText, buildRemakePlan, buildBracketTestPlan } = await import('./lib/sound-ops.mjs');
+  it('validates outbound text and prompt rules (kit/12-SOUND.md line 70 & manager item 3)', async () => {
+    const { validateOutboundText, validatePromptRules, buildRemakePlan, buildBracketTestPlan } = await import('./lib/sound-ops.mjs');
+    const ending = realConfig.elevenlabs.promptEnding;
     expect(validateOutboundText('dry desert sand blowing')).toBe('dry desert sand blowing');
     expect(() => validateOutboundText('')).toThrow();
     expect(() => validateOutboundText('   ')).toThrow();
     expect(() => validateOutboundText('undefined ...')).toThrow();
     expect(() => validateOutboundText('null sound')).toThrow();
+    expect(() => validatePromptRules('footstep without ending', ending)).toThrow();
+    expect(() => validatePromptRules(`footstep in a stone chamber, ${ending}`, ending)).toThrow();
+    expect(() => validatePromptRules(`Indiana Jones whip crack, ${ending}`, ending)).toThrow();
+    expect(validatePromptRules(`dry boot sole on dusty limestone, ${ending}`, ending)).toContain(ending);
 
     const bt = buildBracketTestPlan(ROOT);
     expect(bt).toHaveLength(3);
