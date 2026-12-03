@@ -142,6 +142,8 @@ ARM_FORM = os.environ.get("KING3_ARM_FORM", "1") != "0"
 ARM_T = (1.0, 0.45, 0.8, 0.15, 0.7) if ARM_FORM else (1.0, 1.0, 0.8, 0.5, 0.7)
 ARM_TAPER = float(os.environ.get("KING3_ARM_TAPER", "0.16"))       # the forearm's cross-section drawn in toward the wrist, at most this share
 ARM_SMOOTH_IT = int(os.environ.get("KING3_ARM_SMOOTH", "30"))      # Taubin steps on the shoulders' and the arms' skin (the hands not)
+ARM_EDGE_X0 = 0.105                                              # H from the centre line: inside of it the edge's fit moves nothing
+HERE_K3 = os.path.dirname(os.path.abspath(__file__))
 ARM_STATS = {}
 ARM_BONES = lambda s: [f"upperarm_{s}", f"lowerarm_{s}", f"hand_{s}"] + [f"{f}_0{i}_{s}" for f in ("index", "middle", "ring", "pinky", "thumb") for i in (1, 2, 3)]
 HAND_BONES = lambda s: [f"hand_{s}"] + [f"{f}_0{i}_{s}" for f in ("index", "middle", "ring", "pinky", "thumb") for i in (1, 2, 3)]
@@ -817,6 +819,33 @@ def build():
         for v, p_ in zip(sel, P_):
             v.co = Vector(p_)
         ARM_STATS["smoothed_vertices"] = int(free.sum()); ARM_STATS["smoothing_moved_m_median_max"] = [round(float(np.median(np.linalg.norm(P_ - P0_, axis=1))), 4), round(float(np.linalg.norm(P_ - P0_, axis=1).max()), 4)]
+    if ARM_FORM and os.path.exists(os.path.join(HERE_K3, "arm_outline.json")):
+        # The arm's outer edge, row by row, brought to the sheet's (measure_arm_outline.py: the sheet's edge runs straight
+        # from 0.155 H at the shoulder to 0.187 H at the elbow; ours stood out 0.011 H at the middle of the upper arm
+        # and read swollen). Each vertex of the shoulders' and the arms' skin is moved sideways by the row's difference,
+        # in full at the edge and by nothing at ARM_EDGE_X0 from the centre line.
+        sh_ = json.load(open(os.path.join(HERE_K3, "arm_outline.json")))["sheet"]["outer_edge_from_centre_H(viewer_left, viewer_right)"]
+        rows_ = sorted(float(k_) for k_ in sh_)
+        tgt_ = np.array([0.5 * (sh_["%.2f" % r_][0] + sh_["%.2f" % r_][1]) for r_ in rows_])
+        soft = {f"{b_}_{s_}" for b_ in ("clavicle", "upperarm", "lowerarm") for s_ in ("l", "r")}
+        sel = [v for v in bm.verts if dom[v.index] in soft]
+        ARM_STATS["outer_edge_H"] = {"rows": rows_, "sheet": tgt_.round(4).tolist()}
+        for it_ in range(2):
+            xs_ = np.array([abs(v.co.x) for v in sel]) / H; zs_ = np.array([v.co.z for v in sel]) / H
+            cur_ = np.array([xs_[np.abs(zs_ - r_) < 0.008].max() if (np.abs(zs_ - r_) < 0.008).any() else t_ for r_, t_ in zip(rows_, tgt_)])
+            if it_ == 0:
+                ARM_STATS["outer_edge_H"]["before"] = cur_.round(4).tolist()
+            dz_ = np.concatenate([[rows_[0] - 0.03], rows_, [rows_[-1] + 0.025]]); dd_ = np.concatenate([[0.0], tgt_ - cur_, [0.0]]); cc_ = np.concatenate([[cur_[0]], cur_, [cur_[-1]]])
+            for v in sel:
+                zf = v.co.z / H
+                if zf <= dz_[0] or zf >= dz_[-1]:
+                    continue
+                d_ = float(np.interp(zf, dz_, dd_)); c_ = float(np.interp(zf, dz_, cc_))
+                w_ = (abs(v.co.x) / H - ARM_EDGE_X0) / max(1e-6, c_ - ARM_EDGE_X0)
+                w_ = 0.0 if w_ <= 0.0 else (1.0 if w_ >= 1.0 else w_ * w_ * (3.0 - 2.0 * w_))
+                v.co.x += (1.0 if v.co.x >= 0.0 else -1.0) * w_ * d_ * H
+        xs_ = np.array([abs(v.co.x) for v in sel]) / H; zs_ = np.array([v.co.z for v in sel]) / H
+        ARM_STATS["outer_edge_H"]["after"] = [round(float(xs_[np.abs(zs_ - r_) < 0.008].max()), 4) if (np.abs(zs_ - r_) < 0.008).any() else None for r_ in rows_]
     ARM_STATS["radius_H_along_bone_fifths"] = _arm_profile()
     ARM_STATS["targets"] = list(ARM_T); ARM_STATS["taper"] = ARM_TAPER if ARM_FORM else 0.0
     print("[king3] arms' form:", ARM_STATS)
