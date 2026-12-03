@@ -36,9 +36,11 @@ PID = {n: i for i, n in enumerate(PARTS)}
 
 # The zigzag's middle line on the sheet, (height, distance from the centre line), fractions of H: measure_zigzag.py.
 # Between 0.66 and 0.50 the arms hide it on the sheet: the two turns there are CHOSEN to carry the same step on.
-ZIG = [(0.700, 0.072), (0.6615, 0.029), (0.612, 0.070), (0.563, 0.029), (0.512, 0.066), (0.4646, 0.028), (0.4195, 0.071),
-       (0.3759, 0.028), (0.3377, 0.068), (0.3012, 0.027), (0.2615, 0.068), (0.2202, 0.030), (0.1821, 0.068), (0.1401, 0.028),
+ZIG = [(0.700, 0.072), (0.6615, 0.029), (0.612, 0.070), (0.563, 0.029), (0.4946, 0.061), (0.4654, 0.028), (0.4195, 0.071),
+       (0.3759, 0.028), (0.3377, 0.068), (0.3012, 0.027), (0.2615, 0.068), (0.2210, 0.030), (0.1829, 0.068), (0.1401, 0.028),
        (0.098, 0.066)]
+# Dec 3, 11:07 AM MT: the period read 0.003 H long (0.0822 against 0.0794) by one turn: the first one under the arms
+# stood at 0.512 H here and stands at 0.4973 on the sheet (a front still shows a turn 0.0027 H over its height here).
 # Dec 3, 10:32 AM MT, measure_zigzag_2.py (zigzag_table.json), the sheet's band on the viewer's right, where no glare
 # lies on it: the stone is 0.0080 H broad square to the band (0.0106 here before), its middle line turns at 0.0682
 # and 0.0285 H from the middle line (0.0654 and 0.0299 here, read the same way). The turns go out 0.002 and in 0.001.

@@ -81,7 +81,10 @@ SHEET = {
     "foot_block_w": 0.1681,
     "foot_block_bottom_w": 0.1751,  # the sheet's row at 0.030 H (measure_foot.py); the rows below read the floor
     "staff_w": 0.0100,
-    "fist_w": 0.0600,             # read again on a crop at the build's own scale: the fists stand 0.058 to 0.062 high
+    # Dec 3, 11:07 AM MT, measure_fingers.py (creases between the fingers): one finger 0.0117 H at the rod and 0.0123 at
+    # the rope on the sheet, 0.0103 and 0.0120 on the mesh's front still at 0.0600 here. 0.0630 keeps the fist within
+    # 0.003 H of the height read before (0.058 to 0.062) and thickens the fingers by a twentieth.
+    "fist_w": 0.0630,             # 0.0600 before; read again on a crop at the build's own scale: the fists stand 0.058 to 0.062 high
     "forearm_w": 0.0520,          # read again at the same scale: 0.047 at the cuff, 0.058 toward the elbow
     "rope_w": 0.0100,             # STATED by eye on an unmarked crop (0.0085 read as too thin beside the sheet, the lead, Dec 3)
     "eye_open_w": 0.0230,         # STATED by eye on an unmarked crop: the eye's opening from corner to corner
@@ -1049,12 +1052,14 @@ def build():
             if q is not None:
                 rim.append(q)
         if len(rim) >= 12:
-            tube(bm, rim + [rim[0]], rr_rim, segs=5, cap=False)
-        # Dec 3, 10:32 AM MT (the lead: the eyes read as dark holes; the sheet's are lidded gold eyes). The opening is
-        # closed by a lid: one low gold dome inside the rim, its edge on the face under the rim, its middle 0.0022 H
-        # in front of the lids' foremost edge, and the lid's own edge as a fine roll across its lower part. CHOSEN.
-        LID_BULGE = 0.0022 * H
-        lw, lh = ohw - 0.2 * rr_rim, ohh - 0.2 * rr_rim
+            # the upper lid is the heavier one on the sheet, the lower a fine edge (STATED from an unmarked crop)
+            tube(bm, rim + [rim[0]], lambda t: rr_rim * (1.0 + (0.40 if math.sin(2 * math.pi * t) > 0 else 0.25) * math.sin(2 * math.pi * t)), segs=5, cap=False)
+        # Dec 3, 11:07 AM MT (the lead: closed lids read asleep; the sheet's eyes are open, an upper and a lower lid round
+        # a plain gold eyeball). The opening holds a plain gold ball: a low dome whose edge lies 0.0010 H behind the face
+        # under the lids' rim and whose middle stands 0.0006 H in front of the face there, behind the rim's front. No
+        # lid line crosses it. It is closed at the back. Depths CHOSEN (one view).
+        BALL_BACK, BALL_FRONT = 0.0010 * H, 0.0006 * H
+        lw, lh = ohw - 0.1 * rr_rim, ohh - 0.1 * rr_rim
         edge = []
         for i in range(NR):
             th = 2 * math.pi * i / NR
@@ -1064,12 +1069,13 @@ def build():
             edge.append((ex_, q[1] if q is not None else None, ez_))
         ys_ = [q[1] for q in edge if q[1] is not None]
         if len(ys_) >= 12:
-            y_mean, y_front = sum(ys_) / len(ys_), min(ys_) - LID_BULGE
+            y_mean = sum(ys_) / len(ys_)
+            y_front = y_mean - BALL_FRONT
             lid_rings = []
             for s_ in (1.0, 0.72, 0.44, 0.18):
                 ring_ = []
                 for ex_, ey_, ez_ in edge:
-                    ey_ = y_mean if ey_ is None else ey_
+                    ey_ = (y_mean if ey_ is None else ey_) + BALL_BACK
                     ring_.append(bm.verts.new((ocx + (ex_ - ocx) * s_, s_ * s_ * ey_ + (1.0 - s_ * s_) * y_front, ocz + (ez_ - ocz) * s_)))
                 lid_rings.append(ring_)
             mid_ = bm.verts.new((ocx, y_front, ocz))
@@ -1080,16 +1086,9 @@ def build():
             for i in range(NR):
                 bm.faces.new((lid_rings[-1][i], lid_rings[-1][(i + 1) % NR], mid_))
             # closed at the back, inside the head, so that the normals' outside is not in doubt
-            back_ = bm.verts.new((ocx, y_mean + 0.0030 * H, ocz))
+            back_ = bm.verts.new((ocx, y_mean + 0.0040 * H, ocz))
             for i in range(NR):
                 bm.faces.new((lid_rings[0][(i + 1) % NR], lid_rings[0][i], back_))
-            lid_line = []
-            for i in range(13):
-                u = -0.86 + 1.72 * i / 12
-                vz = -0.42 * (1.0 - u * u)
-                s2 = min(1.0, u * u + vz * vz)
-                lid_line.append((ocx + lw * u, s2 * y_mean + (1.0 - s2) * y_front - 0.0003 * H, ocz + lh * vz))
-            tube(bm, lid_line, lambda t: 0.00055 * H * (1.0 - 0.6 * abs(2 * t - 1) ** 3), segs=4)
         sgn = 1.0 if ocx > 0 else -1.0
         brow = []
         NBW = 18
@@ -1098,11 +1097,12 @@ def build():
             bx = sgn * (0.0065 + 0.0345 * u) * H
             # read on an unmarked crop of the sheet (STATED): 0.011 H over the eye's middle at the nose, 0.014 at its highest, 0.004 at the temple
             bz = ocz + (0.0109 + 0.0192 * u - 0.0261 * u * u) * H
-            q = on_face(bx, bz, 0.0005 * H)
+            q = on_face(bx, bz, 0.0009 * H)
             if q is not None:
                 brow.append(q)
         if len(brow) >= 6:
-            tube(bm, brow, lambda t: (0.0019 - 0.0008 * t) * H, segs=5)
+            # Dec 3, 11:07 AM MT: the sheet's brow is heavy; the roll is 0.0030 H at the nose (0.0019 before), CHOSEN
+            tube(bm, brow, lambda t: (0.0030 - 0.0014 * t) * H, segs=6)
     print("[king6] eyes' openings found on the mesh (rays on the ball, width, height, middle x, middle z in H): "
           + "; ".join(f"{k}: {v[0]} {v[1]:.4f} {v[2]:.4f} {v[3]:.4f} {v[4]:.4f}" for k, v in face_rows.items()))
     bm.verts.ensure_lookup_table()
