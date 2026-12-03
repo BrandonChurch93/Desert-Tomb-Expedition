@@ -1,0 +1,109 @@
+{
+ "scorpion_rows": [
+  {
+   "height": 0.96,
+   "sheet_span": 0.0384,
+   "sheet_filled": 0.0384,
+   "mesh_span": 0.0114,
+   "mesh_filled": 0.0114
+  },
+  {
+   "height": 0.964,
+   "sheet_span": 0.0131,
+   "sheet_filled": 0.0131,
+   "mesh_span": 0.0098,
+   "mesh_filled": 0.0098
+  },
+  {
+   "height": 0.968,
+   "sheet_span": 0.0352,
+   "sheet_filled": 0.018,
+   "mesh_span": 0.0392,
+   "mesh_filled": 0.0392
+  },
+  {
+   "height": 0.972,
+   "sheet_span": 0.0433,
+   "sheet_filled": 0.0164,
+   "mesh_span": 0.0409,
+   "mesh_filled": 0.0082
+  },
+  {
+   "height": 0.976,
+   "sheet_span": 0.0417,
+   "sheet_filled": 0.0025,
+   "mesh_span": 0.0425,
+   "mesh_filled": 0.0082
+  },
+  {
+   "height": 0.98,
+   "sheet_span": 0.0474,
+   "sheet_filled": 0.0155,
+   "mesh_span": 0.0458,
+   "mesh_filled": 0.0147
+  },
+  {
+   "height": 0.984,
+   "sheet_span": 0.0482,
+   "sheet_filled": 0.0204,
+   "mesh_span": 0.0474,
+   "mesh_filled": 0.018
+  },
+  {
+   "height": 0.988,
+   "sheet_span": 0.0458,
+   "sheet_filled": 0.0196,
+   "mesh_span": 0.0474,
+   "mesh_filled": 0.0196
+  },
+  {
+   "height": 0.992,
+   "sheet_span": 0.0417,
+   "sheet_filled": 0.0213,
+   "mesh_span": 0.0425,
+   "mesh_filled": 0.0196
+  },
+  {
+   "height": 0.996,
+   "sheet_span": 0.0343,
+   "sheet_filled": 0.0147,
+   "mesh_span": 0.036,
+   "mesh_filled": 0.0164
+  }
+ ],
+ "cap_breadth_at_ring": {
+  "sheet": 0.1202,
+  "mesh": 0.1243
+ },
+ "cap_height_ring_to_dome_top_mesh": 0.043,
+ "pincer_tips": {
+  "sheet": 0.9992,
+  "mesh": 1.0
+ },
+ "filled_sum_above_dome": {
+  "sheet": 0.1799,
+  "mesh": 0.1651
+ },
+ "daggers_sheet": {
+  "blade_r": [
+   240,
+   206,
+   152
+  ],
+  "over_the_fist_r": [
+   229,
+   193,
+   136
+  ],
+  "blade_l": [
+   124,
+   85,
+   41
+  ],
+  "over_the_fist_l": [
+   127,
+   88,
+   46
+  ]
+ }
+}

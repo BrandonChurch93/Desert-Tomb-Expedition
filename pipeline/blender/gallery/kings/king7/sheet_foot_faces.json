@@ -1,0 +1,64 @@
+{
+ "edges": [
+  {
+   "height": 0.045,
+   "face_light": 144.6,
+   "left_strip": 0.0114,
+   "left_edge_light": 63.9,
+   "right_strip": 0.0,
+   "right_edge_light": 127.8
+  },
+  {
+   "height": 0.06,
+   "face_light": 148.1,
+   "left_strip": 0.0327,
+   "left_edge_light": 74.0,
+   "right_strip": 0.0278,
+   "right_edge_light": 30.7
+  },
+  {
+   "height": 0.075,
+   "face_light": 166.4,
+   "left_strip": 0.0425,
+   "left_edge_light": 58.7,
+   "right_strip": 0.0376,
+   "right_edge_light": 26.8
+  },
+  {
+   "height": 0.09,
+   "face_light": 208.7,
+   "left_strip": 0.0409,
+   "left_edge_light": 76.3,
+   "right_strip": 0.0343,
+   "right_edge_light": 31.6
+  }
+ ],
+ "lower_corners": {
+  "left": {
+   "across": 0.01,
+   "height": 0.01,
+   "lift_at_corner": 0.0114
+  },
+  "right": {
+   "across": 0.048,
+   "height": 0.01,
+   "lift_at_corner": 0.0057
+  }
+ },
+ "gash": {
+  "pixels": 261,
+  "lower_end": [
+   0.0357,
+   0.0132
+  ],
+  "upper_end": [
+   0.087,
+   0.0613
+  ],
+  "length": 0.0704,
+  "angle_deg_from_level": 43.2,
+  "breadth": 0.0042,
+  "breadth_widest": 0.0176,
+  "light_over_face": 0.618
+ }
+}

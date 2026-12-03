@@ -42,6 +42,11 @@ CELL_W = 0.0265 * H      # one scale's width
 ROW_P = 0.0237 * H       # one row's pitch
 BAND_HALF = 0.5 * 0.037 * H   # the plain gold band down the front
 HEM_Z = SHEET["heights_frac_H"]["hem"] * H
+BLADE_ROUGH = 0.46       # the daggers' roughness (round 10; the body's gold is about 0.34)
+BRUSH_PITCH = 0.009      # the neck band's brushing: one ring every 9 mm (finer falls under the map's texels)
+BRUSH_DEPTH = 0.00025    # and this deep, metres
+BAND_DUST = 0.12         # how much of the dust the neck band keeps (round 10)
+GASH_LIN = (0.020, 0.013, 0.008)  # the gash in the foot block: near black, warm
 HEM_BAND = 0.012         # a plain gold edge above the hem (round 8: 0.035 before; the sheet's scales end at about 0.105 H, right over the seam)
 VEST_Z = 0.585 * H       # above the arms the pattern lies on the chest only
 VEST_HALF = 0.30         # and ends this far from the front mid line
@@ -187,8 +192,25 @@ class Mat:
         gold_rough = math_("ADD", 0.29, math_("MULTIPLY", noi.outputs["Fac"], 0.10))  # about 0.34, as King 1's gold
         hammer_h = math_("MULTIPLY", vor.outputs["Distance"], 0.0)  # no dimples: calm, burnished
 
+        # round 10: the build numbers some faces (k7_part: 1 a dagger's blade, 2 the neck band, 3 the gash in the foot block)
+        part = N.new("ShaderNodeAttribute")
+        part.attribute_name = "k7_part"
+        pf = part.outputs["Fac"]
+        is_blade = math_("MULTIPLY", math_("GREATER_THAN", pf, 0.5), math_("LESS_THAN", pf, 1.5))
+        is_band = math_("MULTIPLY", math_("GREATER_THAN", pf, 1.5), math_("LESS_THAN", pf, 2.5))
+        is_gash = math_("GREATER_THAN", pf, 2.5)
         if kind == "gold":
-            col, metal, rough, height = gold_col, val(GOLD_METAL), gold_rough, hammer_h
+            # the daggers: the body's own gold (same colour, same metalness); satin, not a mirror (BLADE_ROUGH), as the sheet's read.
+            # the gash: a dark cut, no polish in it.
+            col = mixc(is_gash, gold_col, rgb(GASH_LIN))
+            metal = mixf(is_gash, GOLD_METAL, 0.25)
+            rough = mixf(is_gash, mixf(is_blade, gold_rough, BLADE_ROUGH), 0.85)
+            # the neck band's fine round brushing: shallow rings about the neck's axis, BRUSH_PITCH apart (the build gives each of
+            # its vertices its distance from that axis); colour, metalness and roughness stay the gold's
+            radn = N.new("ShaderNodeAttribute")
+            radn.attribute_name = "k7_rad"
+            rings_ = math_("SINE", math_("MULTIPLY", radn.outputs["Fac"], 2.0 * math.pi / BRUSH_PITCH))
+            height = math_("ADD", hammer_h, math_("MULTIPLY", math_("MULTIPLY", rings_, is_band), BRUSH_DEPTH))
             self.goldmask = val(1.0)
         elif kind in ("red", "black"):
             col = rgb(RED_LIN if kind == "red" else BLACK_LIN)
@@ -242,6 +264,9 @@ class Mat:
         dn.inputs["Detail"].default_value = 5.0
         L.new(tc.outputs["Object"], dn.inputs["Vector"])
         dust = math_("MULTIPLY", up.outputs["Result"], math_("ADD", 0.30, math_("MULTIPLY", dn.outputs["Fac"], 0.55)), clamp=True)
+        # round 10: the neck band looks up, so the dust took its metal (measure_parts_maps.py: 58 % of its faces under 0.5) and it
+        # could mirror nothing; the sheet's band is clean gold. It keeps a trace of dust only.
+        dust = math_("MULTIPLY", dust, math_("SUBTRACT", 1.0, math_("MULTIPLY", is_band, 1.0 - BAND_DUST)))
         self.col = mixc(dust, col, rgb(DUST_LIN))
         self.metal = mixf(dust, metal, 0.0)
         self.rough = mixf(dust, rough, 0.92)
