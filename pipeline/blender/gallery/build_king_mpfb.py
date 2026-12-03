@@ -574,8 +574,8 @@ def build_king_left1_mpfb(area, col_low, col_high):
             n_lid = 22 if high_detail else 16
             n_rows = 6 if high_detail else 5
             al_w = 0.0255 * hs   # calm almond half-width
-            al_hu = 0.0066 * hs  # calm upper lid opening (hooded over upper 45% of ball)
-            al_hl = 0.0044 * hs  # calm lower lid opening (cradling lower 35% of ball)
+            al_hu = 0.0054 * hs  # calm upper lid opening (hooded over upper 55% of ball, zero bulging glare!)
+            al_hl = 0.0038 * hs  # calm lower lid opening (cradling lower 40% of ball)
             for is_upper in (True, False):
                 lid_grid = []
                 for ir in range(n_rows + 1):
@@ -600,8 +600,9 @@ def build_king_left1_mpfb(area, col_low, col_high):
                         # Conform smoothly over the eyeball surface + gentle lid thickness that tapers into the socket at f_r=1
                         u_e = min(0.96, ((py - ey_c) / (eb_ry * 1.08)) ** 2 + ((pz - eye_z) / (eb_rz * 1.12)) ** 2)
                         x_ball = eb_x + eb_rx * math.sqrt(max(0.04, 1.0 - u_e))
-                        # Soft lid lip thickness at margin (0.0020*hs), gently full across hood (f_r~0.35), blending back into socket at f_r=1
-                        lid_thick = (0.0020 * (1.0 - 0.85 * f_r) + 0.0014 * math.sin(math.pi * f_r)) * hs * (0.25 + 0.75 * arch)
+                        # Soft lid lip thickness at margin (upper overhangs slightly more), blending smoothly into socket at f_r=1
+                        lip_m = 0.0024 if is_upper else 0.0016
+                        lid_thick = (lip_m * (1.0 - 0.85 * f_r) + 0.0016 * math.sin(math.pi * f_r)) * hs * (0.25 + 0.75 * arch)
                         x_recess = -0.0035 * hs * (f_r ** 1.6)
                         px = x_ball + lid_thick + x_recess
                         row.append(Vector((px, py, pz)))
