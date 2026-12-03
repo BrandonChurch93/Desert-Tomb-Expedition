@@ -7,8 +7,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 - After a compaction, before any other step: read Part A of addendum 004 (`kit/addenda/004-the-card-second-version.md`) from disk. It names the order, what is read then, and the ten kinds of step that are each read up in their own file before they are done. The check of the approved pictures: `node tools/gate.mjs --start` (the start check with the picture check; the picture check alone is `pictureCheck()` in `tools/lib/checks.mjs`). The lead keeps one file of notes outside the repo, `buildnotes/lead.notes.md` in this chat's workspace; two small scripts beside it print the card's reading and the reading for each kind of step ("Decisions made by the Builder")
 - Build: in progress. Started Dec 2, 2026, 5:30 PM MT, in the chat titled "Desert Tomb Expedition (Planning)", on Brandon's opener and his words "Start it here" ("Notes from Brandon"). The kit is final (Dec 2, 2026): Brandon lifted his hold on the final plan that day (`hold.liftedWords`).
 - Phase: 3 (The look sample), in progress (Phase 2 complete at 10:50 PM MT)
-- Review stop 1 (Phase 3, holds recording the full film): not reached
-- Review stop 2 (the sound test, from Phase 2; holds every further paid ElevenLabs call, except the remakes his notes on the test ask for): not reached
+- Review stop 1 (Phase 3, holds recording the full film): not reached (held by manager's 11:42 PM MT call pending ruling by 12:30 AM MT)
+- Review stop 2 (the sound test, from Phase 2; holds every further paid ElevenLabs call, except the remakes his notes on the test ask for): shown (Dec 2, 2026, 11:53 PM MT, Package 02 from private sound repo `c756c1c`, waiting for Brandon's answer)
 - Review stop 3 (Phase 6, holds the final render and `BUILD COMPLETE`): not reached
 - Opener hold: none
 - Quality check: not reached
@@ -125,14 +125,14 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 Last tick of `npm run clock`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 2, 2026, 11:39 PM MT
+Quality clock of Desert Tomb Expedition, Dec 2, 2026, 11:52 PM MT
 - Quality hours: 0.00 used of 36, 36.00 left. The clock is not started: it starts when the first unit has no stand-in left in it.
 - Half is held back for the finished film: until the build team has finished, 18.00 hours may be used, and 18.00 of those are left.
 - Project's score: none yet. No unit has been judged. The aim is 9, the minimum 7.
 - Lowest unit: none yet.
-- Build time, measured only, with no cap: Phase 0: 3.47 h, Phase 2: 1.07 h, Phase 3: 1.14 h.
+- Build time, measured only, with no cap: Phase 0: 3.47 h, Phase 2: 1.07 h, Phase 3: 1.36 h.
 - Last status: 0 minutes ago. The next is due within 30 minutes, and not sooner than 10.
-- This tick added 0.0 minutes to the quality clock and 22.9 minutes to the build time.
+- This tick added 0.0 minutes to the quality clock and 12.7 minutes to the build time.
 ```
 
 ## Phases
@@ -523,6 +523,7 @@ Later calls:
 - Dec 2, 2026, 11:04 PM MT (7-part sound-test ruling, zero paid calls): (1) Fix `runCauseTest` stereo writer (`-ac 2`), add length-tolerance test, re-wrap the 6 Stage 1 WAVs from raw PCM bytes to 2ch 48 kHz + free fixes and re-check (no history rewrite); (2) Withdraw all machine audio-description verdicts (`evaluate_audio` / CLAP unreliable on short clips), add withdrawal lines to `audio/records/*.md`, void `audio/prompts/row1-remakes.json`; (3) Package Review Stop 2 in 4 parts (Model Test A/B, Bracket Test omitted since 3 takes were 'undefined', 5-cue Prompt Test F04/H05/M01/P10/M32 A/B, and group samplers including mended H18 and excluding A04/F01/H26/P25/M33) + compilation MP3 + Time List; (4) Zero paid calls until manager line; (5) Push videos + compilation + Time List to private sound repo and mail Part C line (wait for manager measurement check or 30 min before delivering Review Stop 2 in chat); (6) Close remaining 3 walk-proof breaks (`sb_escape_ramp`, `sb_escape_pillars`, `globalMessages.unreachablePlaces`); (7) Mail free ElevenLabs account remaining-credits delta before/after Stage 1 (chat/mail only, never in repo).
 - Dec 2, 2026, 11:21 PM MT (Package 01 measurement check + 6 free mends for Package 02): Package 01 at `3bfc974` passed all timing, waveform, silence, and video measurements; Review Stop 2 held for Package 02 with six free mends: (1) include Bracket Test from the three real 9:52 PM MT calls (`A07`, `C07`, `P09` `eleven_v4` vs `soundModel`) labeled plainly with no model versions; (2) peak-normalize each take in review files only to `-3 dBFS` via new config key and print gain in dB in Time List; (3) draw heading lines as separate texts (no missing-glyph box) and visually inspect 1 frame of every video; (4) name sampler groups by `section_name` from `sound/cues.json`, show cue `description` on line 2 wrapped at one size, mark `H18` as `[remade]`; (5) clean one-line Time List with Prompt Test subtitle once under heading; (6) write `audio/records/model-test.md` and `audio/records/prompt-test.md` (keeping Package 01 A/B order, no shuffle) and commit the Package 02 manifest. Also answer in next status (2 sentences): what the performer's fallback pass (662.7 s) is and why the first pass ran 489.1 s. New take records say `Blind description: not run`.
 - Dec 2, 2026, 11:42 PM MT (hold on Review Stop 1 and quality clock, ruling by 12:30 AM MT; Package 02 check by 12:09 AM MT): (1) Review Stop 1 is not delivered until the manager's ruling arrives, and no still or clip of a unit goes to Brandon as a built or finished area — manager measured 74 walk stills at `06829de` and read `f68fba4`, finding procedural code geometry/patterns with no Blender-modeled assets, tracked textures/models, or baked lightmaps (`kit/03-METHOD.md`, The places); (2) quality clock is not started on these units (remains `0.00` used of `36`) until ruling, which will also settle `built` marks in `parts/PARTS.json`; (3) camera tools (`agent/phase3-views`), camp visual mend (`agent/camp-visual-fix`), walk proofs, sound package, and 30-minute statuses continue (stills may be shown strictly as staging made in code, not as the look).
+- Dec 2, 2026, 11:48 PM MT (Package 02 passed + Review Stop 2 cleared + performer fallback accepted): Manager measured Package 02 at `c756c1c` and passed all 84 takes, `-3 dBFS` review peak normalization, silence gaps, all 12 videos/cards, Time List, and untouched Package 01; cleared Review Stop 2 to go out in this chat with the 12 Package 02 videos and `REVIEW` block (one-sentence review-level note, no model versions or blind key; compilation MP3 + Time List delivered by manager in manager's chat after 7 AM MT; zero paid calls until Brandon's answer and manager's line). Accepted performer fallback pass explanation (`662.7 s`, `parts/PARTS.json` `fallback`, open item). Confirmed 11:42 PM MT hold on Review Stop 1 and quality clock stands pending ruling by 12:30 AM MT.
 
 ## Notes from Brandon
 
@@ -697,6 +698,7 @@ none
   - 11:39 PM MT: working-copy deploy visual check caught 5 camp-view rendering defects (starry sky overlap, dark camp silhouettes, floating translucent planes, overlapping prompts, outdated Phase 2 HUD label); spawned `/root/camp_visual_fixer` (`agent/camp-visual-fix`) in parallel with `/root/phase3_views_builder` (`agent/phase3-views`); prepared Sixteenth Status.
   - 11:43 PM MT: merged `agent/phase3-views` (`2286f49` -> `2f7ec02`, judged camera tools + capture script) and logged Manager's 11:42 PM MT hold on Review Stop 1 and quality clock (awaiting manager ruling by 12:30 AM MT on code-built staging vs `kit/03-METHOD.md` Blender/baked-light method, and Package 02 check by 12:09 AM MT).
   - 11:45 PM MT: compaction at about 11:44 PM MT, the twenty-third, about 20 minutes after the twenty-second; card read whole (45,933 bytes and notes 10,566 bytes; picture check passed); no slip.
+  - 11:52 PM MT: merged `agent/camp-visual-fix` (`f4141928` -> `337174b`, 36 test files / 312 tests PASS, `walk`, `build`, `dist-check` PASS), redeployed private working copy (`deploy_website` validation ON, verified private via no-cache fetch in `out/work/deploy/working-signed-out-fetch-1151.txt`); `phase3-capture.mjs` finished internal camera-tool verification (`out/work/phase3/`, 8 files, not delivered under 11:42 PM MT hold); logged Manager's 11:48 PM MT pass on Package 02 and delivering Review Stop 2 (12 Package 02 video copies from `out/work/attach/sound-test-02/`) + Seventeenth Status.
 
 ## From planning (Dec 1, 2026)
 
