@@ -39,6 +39,13 @@ and no outside texture is used.
 | imported, unchanged: `smart_uv_unwrap`, `export_glb`, `load_gallery_layout` | `pipeline/blender/gallery/common.py` |
 | imported, unchanged: `evaluateFlameState` (the flicker of a fire) | `src/world/gallery/bay1/flame.ts` |
 
+## The factors at which the fire layers are bound (`src/world/gallery/kings/king3.ts`)
+
+- A layer's light: its decoded value (RGB x alpha^4 x the layer's `range` from its `.json`) x the fire's flicker (`evaluateFlameState(...).flicker`, about 1; 0 when the torch is not lit). No other gain.
+- Into the irradiance: the sum of the four layers x 1.0, plus `vec3(0.055, 0.030, 0.010)` while any of the four burns.
+- Into the indirect specular term: the sum x 0.62, plus `vec3(0.085, 0.048, 0.016)` while any of the four burns.
+- These are the first bay's own numbers (`src/world/gallery/bay1/rgbm.ts`). The bake's fire is the bay's too (a point light of 260 W).
+
 ## Credits (row for `CREDITS.md`)
 
 No new credit. King 3 stands on the MPFB row that `CREDITS.md` already has (MPFB v2.0.18, bundled base mesh, targets and rigs, CC0 1.0 Universal).
@@ -55,6 +62,7 @@ $BL -b out/work/king3/king3_form.blend --python pipeline/blender/gallery/kings/k
 $BL -b out/work/king3/king3_maps.blend --python pipeline/blender/gallery/kings/king3/bake_king3_light.py   # lean_check.json, the four fire layers
 $BL -b out/work/king3/king3_form.blend --python pipeline/blender/gallery/kings/king3/render_king3.py -- clay out/work/king3/king3_clay_front.png 32
 $BL -b out/work/king3/king3_maps.blend --python pipeline/blender/gallery/kings/king3/render_king3.py -- maps out/work/king3/king3_maps_front.png 48
+node tools/build.mjs                               # the still tool rebuilds dist/ only when code changed: after new models or maps, build first
 npm run still -- --view gallery.king3.close --tier film --size 2720x1530 --name king3_world_close
 python3 pipeline/blender/gallery/kings/king3/measure_world_face.py out/work/stills/king3_world_close.png   # mean luminance of the face's gold pixels
 npx vitest run src/world/gallery/kings/king3.test.ts

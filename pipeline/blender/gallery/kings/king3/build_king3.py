@@ -46,10 +46,10 @@ PART_NAMES = ["body", "robe", "collar", "hem", "helmet", "crown", "mace", "spear
 
 # ----------------------------------------------------------------------------- targets from the sheet (fractions of H)
 T = {
-    "shoulder_top": 0.668,
-    "shoulder_joint_x": 0.106,
-    "elbow_x": 0.150, "elbow_z": 0.512, "elbow_outer": 0.5 * S["elbow_span_w(widest)"],
-    "upper_arm_w": 0.095,
+    "shoulder_top": 0.678,          # the fit reads the arm's top; the table's row measure then comes to the sheet's 0.668
+    "shoulder_joint_x": 0.099,
+    "elbow_x": 0.150, "elbow_z": 0.499, "elbow_outer": 0.5 * S["elbow_span_w(widest)"],
+    "upper_arm_w": 0.106,
     "fist_h": 0.087,
     "fist_r": (-0.038, 0.5225),   # king's right hand (viewer's left): x, z of the fist's centre
     "fist_l": (0.0767, 0.533),   # king's left hand (viewer's right)
