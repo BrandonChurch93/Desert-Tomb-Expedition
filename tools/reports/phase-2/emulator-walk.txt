@@ -24,10 +24,10 @@ emulator | check | pass | the head turned 0.5 rad turns the walker 0.5 rad | wal
 emulator | the head stepped 0.3 m to its right and 0.2 m ahead in the room: walker x 24.473 y -1.200 z 54.734 yaw 152.938 deg, tick 242
 emulator | check | pass | the head's own step across the floor moves the walker as far | walker moved 0.361 m; the head moved 0.361 m
 emulator | check | pass | the eye is drawn over the walker | eye of the session's camera at x 24.473 y 0.400 z 54.734; the walker's floor is at y -1.200 and the head is 1.6 m up in the room
-emulator | check | pass | frames asked for no tick step none | 5 session frames drawn, tick stayed 242
+emulator | check | pass | frames asked for no tick step none | 4 session frames drawn, tick stayed 242
 emulator | end of the run: walker x 24.473 y -1.200 z 54.734 yaw 152.938 deg, tick 242; 212 stepped frames, 242 ticks, area 1
 emulator | check | pass | the session ends and the page is the desktop's again | presenting false
-emulator | run 1: 212 session inputs, sha256 49bd0f7de58163b078076b3c70fd48eec642fbb0ff088bdf5e23aa51321cda2e; end state sha256 3925888d5f72c38e0f6682f290e6ee08057017ade9e0512a52da897337f69a3b
-emulator | run 2: 212 session inputs, sha256 49bd0f7de58163b078076b3c70fd48eec642fbb0ff088bdf5e23aa51321cda2e; end state sha256 3925888d5f72c38e0f6682f290e6ee08057017ade9e0512a52da897337f69a3b
+emulator | run 1: 212 session inputs, sha256 49bd0f7de58163b078076b3c70fd48eec642fbb0ff088bdf5e23aa51321cda2e; end state sha256 9968de0f7dec3a4829f3b76c945faf99f9d80b29df6d83197e04de714d302552
+emulator | run 2: 212 session inputs, sha256 49bd0f7de58163b078076b3c70fd48eec642fbb0ff088bdf5e23aa51321cda2e; end state sha256 9968de0f7dec3a4829f3b76c945faf99f9d80b29df6d83197e04de714d302552
 emulator | check | pass | the same list of session inputs ends in the same state, run twice from the start | inputs equal, states equal
 emulator | result: every check passed

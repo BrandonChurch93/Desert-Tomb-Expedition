@@ -97,7 +97,7 @@ try {
     check(((blent.max - blent.min) * 180) / Math.PI < EVEN_DEG && Math.abs((blent.max * 180) / Math.PI - TURN / hz) < EVEN_DEG, `${hz} Hz emulator, with the blend the smooth turn is drawn by even steps frame to frame`, `largest less smallest ${dg(blent.max - blent.min)} deg (the check allows ${EVEN_DEG} deg); the step ${dg(blent.max)} deg against ${(TURN / hz).toFixed(6)} deg`);
     check(blent.state === plain.state && blent.inputs === plain.inputs && blent.ticks === plain.ticks, `${hz} Hz emulator, the blend does not touch the state of the smooth turn`, `${blent.ticks} ticks both; inputs sha256 ${blent.inputs}; end state sha256 ${blent.state}`);
   }
-  // A moving thing: the tomb door's slab, rising as the state's tombDoorOpenProgress grows.
+  // A moving thing: the tomb door's slab, travelling down as the state's tombDoorOpenProgress grows.
   lines.push(`a moving thing, in the headset emulator: the tomb door's slab. The test sets the state's doorSunDiscTurned (no hand turned the disc in this run: the seal's fit and turn by a hand are not this branch's); from then the tick opens the door, 1/${8 * HZ} of its way a tick (the slab travels 3.2 m down into the floor in 8 s), and the slab's drawn height is read each frame`);
   for (const hz of [72, 90]) {
     const plain = await secondOf('door', hz, false);

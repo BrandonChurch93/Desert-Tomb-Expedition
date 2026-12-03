@@ -188,6 +188,7 @@ try {
     check('drop far', above === 0, 'no words stand above the thing while the walker is far', `${above} such messages in the 24 ticks read`);
     check('drop far', stood >= 1, 'the far words show once', `they stand in the state for ${stood} tick${stood === 1 ? '' : 's'} of the 24 read, each tick read`);
     if (stood <= 2) say('drop far', `MISSING: "then fade" (config messages.note). In the live code the far words stand for ${stood} tick, ${f3(stood / HZ)} s: too short to read. No fade is measured here`);
+    else say('drop far', `the far words still stand at the last of the 24 ticks read here; how long they stand and how they fade is measured tick by tick in the rooms' run (tools/reports/phase-2/emulator-rooms.txt, the lines "far words")`);
   } else check('drop far', false, 'the far words come dropSeconds after the thing is let go', 'no far words in the 24 ticks read');
   // Back to the thing: within dropFarM its words stand above it again, until it is picked up.
   await w.setHead([0, 1.6, 0]);
