@@ -134,7 +134,7 @@ export class Engine {
       this.sampler.exposure = this.place.exposure;
     } else {
       this.scene.background = new THREE.Color(0xd6a674);
-      this.blockout = new BlockoutScene();
+      this.blockout = new BlockoutScene(this.seed);
       this.scene.add(this.blockout.root);
       this.camera.near = 0.05; this.camera.far = 220;
       this.sampler.exposure = 1.0;
