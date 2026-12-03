@@ -1,10 +1,10 @@
 {
  "king6": {
-  "gold_texels": 4153935,
-  "tilt_mean": 0.0268,
+  "gold_texels": 4163515,
+  "tilt_mean": 0.0273,
   "tilt_p90": 0.0578,
-  "tilt_p99": 0.1916,
-  "rough_mean": 0.344,
+  "tilt_p99": 0.1919,
+  "rough_mean": 0.343,
   "rough_p10": 0.306,
   "rough_p90": 0.384
  },

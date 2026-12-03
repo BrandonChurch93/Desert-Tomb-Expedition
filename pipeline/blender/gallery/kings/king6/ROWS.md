@@ -207,8 +207,8 @@ python3 pipeline/blender/gallery/kings/king6/measure_world_still.py out/work/sti
   with its rings at the sheet's rows the largest difference is 0.0050 H (the heap's row).
 - The zigzag (`measure_zigzag_2.py`, `zigzag_table.json`; the sheet's band on the viewer's right, the left one lies
   under a glare and the staff). Sheet / before / after: breadth square to the band 0.0080 / 0.0106 / 0.0078; outer
-  turns 0.0682 / 0.0654 / 0.0673; inner turns 0.0285 / 0.0299 / 0.0290; amplitude 0.0397 / 0.0355 / 0.0383; period
-  0.0794 (left band 0.084) / 0.082 / 0.0822; begins 0.7035 / 0.7058 / 0.7043; ends 0.0981 / 0.0991 / 0.0998; centre
+  turns 0.0682 / 0.0654 / 0.0675; inner turns 0.0285 / 0.0299 / 0.0290; amplitude 0.0397 / 0.0355 / 0.0385; period
+  0.0794 (left band 0.084) / 0.082 / 0.0822; begins 0.7035 / 0.7058 / 0.7043; ends 0.0981 / 0.0991 / 0.1006; centre
   band 0.0346 / 0.037 / 0.0343, its two lines raised rolls now (cuts before). The sheet's band is thinner than the
   mesh's was, not broader; its stones lie in two rows across it (one row before) and a second fine gold line runs
   outside its border (STATED from an unmarked crop). Chevron at the shoulder, height and distance from the middle
@@ -227,5 +227,5 @@ python3 pipeline/blender/gallery/kings/king6/measure_world_still.py out/work/sti
   `build_king6.py`) and its curls are 1.5 mm domes (1.3 before; at 1.7 the tilt p99 passed King 1's).
 - The hands: the base's finger diameter target is 1.0 (0.60 before); the fists stay solved to the sheet's height
   (0.060 H). The sheet's finger thickness itself is not measured by code: UNKNOWN.
-- Tilt p99 0.1916 -> 0.1925 (King 1: 0.1969). Triangles 40,650 -> 41,310 (King 1: 40,676).
+- Tilt p99 0.1916 -> 0.1931 (King 1: 0.1969). Triangles 40,650 -> 41,310 (King 1: 40,676).
 - The view `gallery.king6.face` in `src/core/engine.ts` (lines marked `// King 6`): the face from the aisle.
