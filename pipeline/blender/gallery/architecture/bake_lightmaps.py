@@ -36,6 +36,19 @@ LIGHT_W = float(os.environ.get('ARCH_LIGHT_W', 500.0))
 # undersides at 1.17, the walls between 0.52 and 1.18 (patch_table.md).
 LIGHT_REACH = float(os.environ.get('ARCH_LIGHT_REACH', 10.0))
 KING_BOX = 0.7                        # the layout's king solids, 0.8 x 3.5 x 1.0 m, taken at this share of width and depth
+PACK_ENCODING = 'packed4_pow4'
+PACK_RANGE = 12.0                     # a texel brighter than this burns out to white in the world anyway
+INDIRECT_CLAMP = 2.5
+KING_RES = 1024
+KING_OUT = os.environ.get('ARCH_KING_OUT') or os.path.join(BH.OUT_ASSETS, 'king1')
+RAW = os.path.join(D.REPO, 'out', 'work', 'arch', 'bake_raw')
+KING1_GLB = os.path.join(D.REPO, 'public', 'assets', 'gallery', 'bay1', 'king_left1.glb')
+# four torches to a sheet; the six that LOOK has lit lie on the first two
+PACK_OF = {}
+for _s, _grp in enumerate((('left_2', 'left_3', 'left_4', 'right_2'), ('right_3', 'right_4', 'left_5', 'right_5'),
+                           ('left_6', 'left_7', 'right_6', 'right_7'), ('left_8', 'left_9', 'right_8', 'right_9'))):
+    for _c, _k in enumerate(_grp):
+        PACK_OF[_k] = (_s, _c)
 CLAMP = 40.0                          # the inside of a bowl sits in its own flame: clamp so the range serves the hall
 
 
@@ -121,10 +134,43 @@ def main():
     lay = _json.load(open(os.path.join(D.REPO, 'world', 'layout.json')))
     kmat = bpy.data.materials.new('king_stand_in'); kmat.use_nodes = True
     kb = kmat.node_tree.nodes['Principled BSDF']; kb.inputs['Base Color'].default_value = (0.20, 0.14, 0.05, 1); kb.inputs['Roughness'].default_value = 1.0
+    # King 1 as the first bay's builder made him (world coordinates in the file): a shadow caster in every sheet,
+    # and baked himself, on his second UV set, for each torch whose reach covers him
+    king = None; ktarget = None; kmin = kmax = None; king_here = os.path.exists(KING1_GLB)
+    if king_here:
+        before = set(bpy.data.objects)
+        bpy.ops.import_scene.gltf(filepath=KING1_GLB)
+        got = [o for o in bpy.data.objects if o not in before and o.type == 'MESH']
+        bpy.ops.object.select_all(action='DESELECT')
+        for o in got:
+            o.select_set(True)
+        bpy.context.view_layer.objects.active = got[0]
+        if len(got) > 1:
+            bpy.ops.object.join()
+        king = bpy.context.view_layer.objects.active
+        bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+        ktarget = bpy.data.images.new('king_light', KING_RES, KING_RES, alpha=False, float_buffer=True)
+        km = bpy.data.materials.new('bake_king1'); km.use_nodes = True
+        kbs = km.node_tree.nodes['Principled BSDF']; kbs.inputs['Base Color'].default_value = (0.70, 0.50, 0.22, 1)
+        kbs.inputs['Roughness'].default_value = 0.8; kbs.inputs['Metallic'].default_value = 0.0
+        ktn = km.node_tree.nodes.new('ShaderNodeTexImage'); ktn.image = ktarget; ktn.name = 'target'; km.node_tree.nodes.active = ktn
+        king.data.materials.clear(); king.data.materials.append(km)
+        for poly in king.data.polygons:
+            poly.material_index = 0
+        print('king 1 uv layers:', [u.name for u in king.data.uv_layers])
+        king.data.uv_layers.active = king.data.uv_layers[1]
+        vs = np.array([v.co[:] for v in king.data.vertices])
+        # blender (x, y, z) is world (x, z, -y)
+        kmin = [float(vs[:, 0].min()), float(vs[:, 2].min()), float(-vs[:, 1].max())]
+        kmax = [float(vs[:, 0].max()), float(vs[:, 2].max()), float(-vs[:, 1].min())]
+        print('king 1 bounds in the world:', [round(v, 2) for v in kmin], [round(v, 2) for v in kmax], 'triangles', len(king.data.polygons))
+        king.select_set(False)
     nk = 0
     for s_ in lay['areas'][7]['solids']:
         if s_.get('kind') == 'statue' and str(s_.get('name', '')).startswith('Gold king'):
             cx, cy, cz = s_['centre']; sx, sy, sz = s_['size']
+            if king_here and abs(cx - (-3.45)) < 0.6 and abs(cz - (-75.4)) < 0.6:
+                continue                                    # left 1: King 1 stands there as his own model
             bpy.ops.mesh.primitive_cube_add(size=1.0, location=(cx, -cz, cy))
             kob = bpy.context.view_layer.objects.active; kob.scale = (sx * KING_BOX, sz * KING_BOX, sy)
             kob.data.materials.append(kmat); kob.select_set(False); nk += 1
@@ -150,36 +196,87 @@ def main():
     nt.links.new(wdw, em.inputs['Strength'])
     lo = bpy.data.objects.new('fire', ld); sc.collection.objects.link(lo)
     sc.render.engine = 'CYCLES'; c = sc.cycles
-    c.device = 'CPU'; c.samples = samples; c.use_adaptive_sampling = False; c.sample_clamp_indirect = 1.0
+    c.device = 'CPU'; c.samples = samples; c.use_adaptive_sampling = False; c.sample_clamp_indirect = INDIRECT_CLAMP
     c.max_bounces = 4; c.diffuse_bounces = 4; c.glossy_bounces = 0; c.transmission_bounces = 0; c.volume_bounces = 0
     sc.render.threads_mode = 'FIXED'; sc.render.threads = int(BH.arg('--threads', 4))
     b = sc.render.bake
     b.use_selected_to_active = False; b.use_pass_direct = True; b.use_pass_indirect = True; b.use_pass_color = False
     b.margin = 2; b.margin_type = 'EXTEND'; b.use_clear = True; b.target = 'IMAGE_TEXTURES'
-    os.makedirs(OUT, exist_ok=True)
+    os.makedirs(OUT, exist_ok=True); os.makedirs(RAW, exist_ok=True); os.makedirs(KING_OUT, exist_ok=True)
     idx_path = os.path.join(OUT, 'lightmaps.json')
     index = json.load(open(idx_path)) if os.path.exists(idx_path) else {}
-    layers = {l['id']: l for l in index.get('layers', [])} if index.get('width') == res else {}
+    layers = {l['id']: l for l in index.get('layers', [])} if index.get('width') == res and index.get('encoding') == PACK_ENCODING else {}
     want = [(i, n, p) for i, (n, p) in enumerate(D.FIRES) if which == 'all' or (which == 'look' and n in D.LOOK_LIT) or n.split(', ')[-1] in which.split(',')]
+    col = np.array(LIGHT_COLOR, np.float32)
+    kings_sheets = []
     for i, name, p in want:
         t0 = time.time()
         side, num = name.split(', ')[-1].split(' ')
         lid = f'torch_{side}_{num}'
         lo.location = (p[0], -p[2], p[1] + 0.08)
+        bpy.ops.object.select_all(action='DESELECT'); hall.select_set(True); bpy.context.view_layer.objects.active = hall
         bpy.ops.object.bake(type='DIFFUSE')
         raw = np.empty(res * res * 4, np.float32); target.pixels.foreach_get(raw)
         rgb = np.flipud(raw.reshape(res, res, 4)[..., :3])
         cover = (rgb.max(axis=2) > 0).astype(np.float32)
         rgb = soften(rgb, cover)
-        st = write_rgbm(rgb, os.path.join(OUT, lid + '.png'))
-        layers[lid] = {'id': lid, 'name': name, 'torchIndex': i, 'firePosition': p, 'file': lid + '.png', 'range': st['range'],
-                       'mean': round(st['mean'], 6), 'litShare': round(st['litShare'], 4), 'worstErrOverRange': st['worstErrOverRange'],
-                       'bytes': st['bytes'], 'bakeSeconds': round(time.time() - t0, 1)}
+        # one number a texel: the sheet as a multiple of the flame's colour (least squares); the colour that bounced
+        # light took from a wall is given up for a quarter of the memory
+        sc_ = np.clip((rgb * col[None, None, :]).sum(-1) / float((col * col).sum()), 0.0, PACK_RANGE).astype(np.float32)
+        np.save(os.path.join(RAW, lid + '.npy'), sc_)
+        sheet, chan = PACK_OF[f'{side}_{num}']
+        layers[lid] = {'id': lid, 'name': name, 'torchIndex': i, 'firePosition': p, 'file': f'pack_{sheet}.png', 'channel': chan, 'range': PACK_RANGE,
+                       'mean': round(float(sc_.mean()), 6), 'litShare': round(float((sc_ > 0).mean()), 4), 'peakBeforeClip': round(float(rgb.max()), 3),
+                       'bakeSeconds': round(time.time() - t0, 1)}
         print('baked', lid, layers[lid], flush=True)
-        json.dump({'what': 'Baked light of the wall torches of Area 7, one sheet a torch; the world adds the sheets of the torches that burn.',
-                   'encoding': 'rgbm_pow4', 'power': RGBM_POWER, 'premultiplyAlpha': False, 'width': res, 'height': res,
-                   'cyclesSamples': samples, 'diffuseBounces': 4, 'lightWatts': LIGHT_W, 'lightColor': LIGHT_COLOR,
-                   'lightReachM': LIGHT_REACH, 'kingsInBake': 'the layout solids, at %.1f of width and depth' % KING_BOX, 'layers': sorted(layers.values(), key=lambda l: l['torchIndex'])}, open(idx_path, 'w'), indent=1)
+        # King 1's own light from this torch, where the torch's reach covers him: in the first bay's form
+        if king is not None:
+            near = [min(max(p[k], kmin[k]), kmax[k]) for k in range(3)]
+            dist = sum((p[k] - near[k]) ** 2 for k in range(3)) ** 0.5
+            if dist < LIGHT_REACH:
+                t1 = time.time()
+                bpy.ops.object.select_all(action='DESELECT'); king.select_set(True); bpy.context.view_layer.objects.active = king
+                bpy.ops.object.bake(type='DIFFUSE')
+                rk = np.empty(KING_RES * KING_RES * 4, np.float32); ktarget.pixels.foreach_get(rk)
+                krgb = np.flipud(rk.reshape(KING_RES, KING_RES, 4)[..., :3])
+                kcov = (krgb.max(axis=2) > 0).astype(np.float32)
+                krgb = soften(krgb, kcov)
+                stem = f'fires_{side}{num}_king1'
+                st = write_rgbm(krgb, os.path.join(KING_OUT, stem + '.png'))
+                json.dump({'group': 'fires', 'fireId': f'{side}_{num}', 'fireIndex': i, 'target': 'king_left1', 'firePosition': p,
+                           'encoding': 'rgbm_pow4', 'power': RGBM_POWER, 'range': st['range'], 'premultiplyAlpha': False,
+                           'width': KING_RES, 'height': KING_RES, 'cyclesSamples': samples, 'diffuseBounces': 4,
+                           'lightWatts': LIGHT_W, 'lightColor': LIGHT_COLOR, 'lightReachM': LIGHT_REACH, 'distanceToKingM': round(dist, 2),
+                           'model': 'public/assets/gallery/bay1/king_left1.glb at c677056',
+                           'bakeSeconds': round(time.time() - t1, 1),
+                           'stats': {'peak': st['range'], 'mean': st['mean'], 'nonzero_fraction': st['litShare'], 'max_abs_err_over_peak': st['worstErrOverRange']}},
+                          open(os.path.join(KING_OUT, stem + '.json'), 'w'), indent=2)
+                kings_sheets.append(stem)
+                print('baked king 1 from', lid, 'dist', round(dist, 2), 'range', st['range'], 'mean', st['mean'], flush=True)
+        # write the packed sheet this torch lies on, from the raw sheets that are there
+        members = [k for k, v in PACK_OF.items() if v[0] == sheet]
+        px = np.zeros((res, res, 4), np.float32)
+        for k in members:
+            f = os.path.join(RAW, f'torch_{k}.npy')
+            if os.path.exists(f):
+                px[..., PACK_OF[k][1]] = np.load(f)
+        rng = np.random.default_rng(1922 + sheet)
+        enc = (px / PACK_RANGE) ** (1.0 / RGBM_POWER) * 255.0 + rng.uniform(-0.5, 0.5, px.shape)      # dithered: no bands in the dark
+        c8 = np.clip(np.rint(enc), 0, 255); c8[..., 3] = np.maximum(c8[..., 3], 1)                    # alpha never 0: a decoder may drop colour there
+        spec = oiio.ImageSpec(res, res, 4, 'uint8')
+        spec.attribute('oiio:UnassociatedAlpha', 1); spec.attribute('png:compressionLevel', 9); spec.attribute('oiio:ColorSpace', 'linear')
+        pth = os.path.join(OUT, f'pack_{sheet}.png'); out = oiio.ImageOutput.create(pth)
+        if out is None or not out.open(pth, spec):
+            raise RuntimeError(oiio.geterror())
+        out.write_image(c8.astype(np.uint8)); out.close()
+        json.dump({'what': 'Baked light of the wall torches of Area 7. Four torches to a sheet, one channel a torch: light = flame colour x range x (channel / 255)^4. The world adds the channels of the torches that burn.',
+                   'encoding': PACK_ENCODING, 'power': RGBM_POWER, 'premultiplyAlpha': False, 'width': res, 'height': res,
+                   'sheets': sorted({l['file'] for l in layers.values()}),
+                   'cyclesSamples': samples, 'diffuseBounces': 4, 'indirectClamp': INDIRECT_CLAMP, 'lightWatts': LIGHT_W, 'lightColor': LIGHT_COLOR,
+                   'lightReachM': LIGHT_REACH,
+                   'kingsInBake': 'King 1 as his model (bay1/king_left1.glb at c677056); the other fifteen as the layout solids at %.1f of width and depth' % KING_BOX,
+                   'layers': sorted(layers.values(), key=lambda l: l['torchIndex'])}, open(idx_path, 'w'), indent=1)
+    print('king 1 sheets:', kings_sheets)
 
 
 if __name__ == '__main__':
