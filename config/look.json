@@ -429,8 +429,8 @@
     "torchLightCap": 4.5,
     "torchLiveStrength": 3.2,
     "torchLiveSpecularScale": 0.08,
-    "stoneLiveSpecularScale": 1.8,
-    "stoneEnvScale": 3.0,
+    "stoneLiveSpecularScale": 2.5,
+    "stoneEnvScale": 6.0,
     "torchLiveDistanceM": 14.5,
     "torchLiveDecay": 1.65,
     "zoneMirrorAt": [
