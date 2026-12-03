@@ -5,15 +5,15 @@ Gap: straight down from each vertex to the stone, in metres; a negative gap is a
 
 | part | vertices | with stone under them | smallest gap | median gap | largest gap | lowest point (x, y, z) |
 |---|---|---|---|---|---|---|
-| sole on the pillar's side (+z) | 133 | 133 | 0.0008 | 0.0030 | 0.0030 | (-3.660, -2.801, -82.390) |
-| sole away from the pillar (-z) | 104 | 104 | 0.0008 | 0.0030 | 0.0030 | (-3.603, -2.695, -82.711) |
-| underside of the sole on the pillar's side (+z) | 99 | 99 | 0.0008 | 0.0030 | 0.0030 | (-3.660, -2.801, -82.390) |
-| underside of the sole away from the pillar (-z) | 89 | 89 | 0.0008 | 0.0030 | 0.0030 | (-3.603, -2.695, -82.711) |
+| sole on the pillar's side (+z) | 159 | 159 | 0.0008 | 0.0030 | 0.0030 | (-3.660, -2.801, -82.390) |
+| sole away from the pillar (-z) | 116 | 116 | 0.0008 | 0.0030 | 0.0030 | (-3.603, -2.695, -82.711) |
+| underside of the sole on the pillar's side (+z) | 129 | 129 | 0.0008 | 0.0030 | 0.0030 | (-3.660, -2.801, -82.390) |
+| underside of the sole away from the pillar (-z) | 108 | 108 | 0.0008 | 0.0030 | 0.0030 | (-3.603, -2.695, -82.711) |
 | spear's butt, its lowest 12 mm | 32 | 32 | 0.0030 | 0.0030 | 0.0030 | (-3.386, -2.748, -82.556) |
 
-Vertices of the king lower than the stone's highest point plus 0.05 m: 3558. Inside the stone: 0 deeper than 0.5 mm, 0 deeper than 5 mm; deepest 0.0000 m.
+Vertices of the king lower than the stone's highest point plus 0.05 m: 3472. Inside the stone: 0 deeper than 0.5 mm, 0 deeper than 5 mm; deepest 0.0000 m.
 The stone: bounds x -4.277..-1.879, y -3.500..-2.607, z -83.081..-81.721; 2920 triangles.
-The king: 32860 vertices in the file; placing tilt 18.0 degrees, offset [0.0, 0.0821, -0.2678] m.
+The king: 32889 vertices in the file; placing tilt 18.0 degrees, offset [0.0, 0.0821, -0.2678] m.
 
 ## His manifest's points (`footing`, `agent/king3-mpfb` at `125aa08`) against the stone
 

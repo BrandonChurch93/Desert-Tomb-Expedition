@@ -426,3 +426,68 @@ between the marks the gold keeps a roughness near 0.2 and metal 1.
   `measure_bands.py` finds 7 and 18 band rows in the new still against `LOOK`'s 33 and 133, so its numbers do not stand;
   the frieze and the blue field at the near bays still stand out; the broken plinth's break faces read warm and mottled
   under the fire, with dark speckle on one block's edge; no full bake with a king other than King 1.
+
+## Follow-up 10: under the fifth landing's light; the soffits' glow, grey-brown plinths, the floor, the cobwebs, the bands' measure
+
+In work. Merged `origin/main` at `4beafc2` (the fifth landing `2f4855e`: the audit's task 17, the flame's colour) before
+the stills; the take's stills stand on it. The before still is `d00abea`'s assets drawn again under that light.
+
+- The beams' undersides: a fourth glow light a flame (240 W, 1.0 m under the beam's underside, 0.9 m out from the flame
+  toward the aisle, reach 2.6 m; `EMITTER.md`), and the soffits' albedo at 0.80 of the beam's map (0.62 before). It is the
+  picture's glare put into the sheet, not a flame's physics. Two new regions in `measure_regions.py`: the soffits within
+  0.6 m of a flame along the hall, and those further than 1.15 m from each.
+- `sample_clamp_indirect` 12 (6 before): by a trial the plinths' faces to the aisle were cut by the clamp (1.38 times without).
+- The plinths: grey-brown stone (base 0.62, 0.585, 0.54; faces no longer lifted 1.15 times), worn arrises (0.66, 0.62,
+  0.57), chips (0.58, 0.545, 0.50); the break faces' fresh stone (0.50, 0.475, 0.45), cooler and no lighter than the
+  faces. The tops 0.60 of the stone's tone (0.40 before: under the new light they stood at 0.56 of `LOOK`'s).
+  A first take with the base at (0.56, 0.515, 0.465) put the faces at 0.27 of `LOOK`'s median and was dropped. `LOOK`'s
+  median over the faces holds the sand that lies against them there: the measure and the eye part here, STATED.
+- The floor: the 7 percent step at 1.4 m dropped; the slabs fall by 0.20 from 2.0 m to 2.7 m out, the sand half as
+  much; the slabs less red (0.94, 1.06, 1.18 a channel); more thin drifts and streaks across the paving; sand in the
+  map 0.8 to 1.2 m out from each plinth's aisle face. With the paler sides the worn walk down the middle stands at
+  0.87 to 1.115 of the slab's tone (0.87 to 1.10 before): a take with 0.87 to 0.99 gave 0.86 in the still, the middle
+  under the sides. The walk's strength is set from the map (linear median, middle over sides, 1.24) and the still's
+  0.864 of the map's ratio in that take.
+- The sand: banked 0.12 m higher within 0.45 m of each column's drum; at each plinth the bank stands about 0.23 m up
+  the aisle face (0.10 m before), its plan unchanged (toe about 0.55 m into the aisle), and the floor's map is sand
+  0.8 to 1.2 m out from the face. Two takes with a wider bank (toe 0.83 and 1.2 m into the aisle) read with a dark
+  rim at the toe: the bank's light sheet is laid out by the distance from the wall, and the wider bank read texels
+  that no bake had written. Dropped; a wider bank needs its own bake.
+- Changed after this round's bake had begun, said plainly: the plinths' base tone and tops, the slabs' tint, the sand's tone at the sides,
+  the bank's height at the plinths. The sheets hold the bounces of the maps as they stood at 13:23 and the light of
+  the lower bank at the same place in plan. The next bake takes them in.
+- The cobwebs: every sheet hangs high between the pillar's crown and the wall or the beam (its lowest point y +0.636;
+  the kings' faces end at y +0.15, King 3's at +0.164). `check_cobwebs.py` (`cobweb_table.md`): eyes in the aisle at
+  x -1.5, 0 and +1.5, y -1.85, every 0.5 m along the hall within 9 m of the king; sight lines to nine points of each
+  king's face; a line that meets a web triangle before the face counts. A face is a rectangle toward the aisle at the
+  layout box's aisle side, y -0.55 to +0.15, 0.2 m to each side; for King 3 the point his builder measured. The web's
+  cards count whole. No king's mesh is read. Before: 1,149 of 14,985 lines crossed, 482 of 999 at King 3 by the web
+  at pillar left 3. Now: 0 of 14,985.
+- The bands' measure (`measure_bands.py`) mended: a band is the run of rows from the 5th to the 95th percentile of the
+  rows that hold paint, every pixel read; the rows the layout gives stand beside. Then the mend: the base chevrons'
+  gap 0.095 (0.082), the bell's zigzags fewer and wider (pitch a 3.6th of the bell's length, 5.2th before; the gold
+  between them 0.47 of the pitch), all pigment 13 percent toward its own grey (8 before), the bell's 18 percent more.
+- The take: `dcc68fe` (assets, once), merged with `origin/main` `d8def62` (the sixth landing) as `903d774`; the stills
+  stand on `d8def62`. The before still (`d00abea`'s assets) was drawn on `4beafc2`: between the two, by diff, `main`
+  changed no light and no world code, only this hall's assets at `d00abea`, King 3's files and his close view.
+  76,404 triangles; 37,780,620 bytes (`manifest.json`).
+- MEASURED at `gallery.look`, my regions (`measure_regions.py`, `regions_table.md`), median of the still over `LOOK`'s,
+  before then now: soffits among the fires 0.33, 0.76 (p95 0.15, 0.49); within 0.6 m of a flame along the hall 0.36,
+  1.47; further than 1.15 m from each 0.45, 0.74 (`LOOK` itself: over 0.0339, between 0.0330 by median; 0.173, 0.112
+  by p95); soffits past the fires 1.12, 1.37; frieze 0.56, 0.75; upper walls 0.33, 0.37 (p95 1.57, 1.72); columns'
+  sides away from the flame 0.32, 0.33; to the aisle 1.42, 1.46; floor at the fires 0.90, 1.05, between 0.71, 0.87,
+  past 0.57, 0.65; aisle sides 0.83, 1.08; middle 0.81, 0.95; the middle over the sides (`measure_warmth.py`) `LOOK`
+  1.08, before 1.16, now 1.07; plinths' faces 0.75, 0.38 (sRGB `LOOK` [104, 65, 36], before [96, 54, 30], now
+  [72, 36, 17]; saturation 0.65, 0.69, 0.76); plinths' tops 0.56, 1.14.
+- The bands (`bands_table.md`), `LOOK` / before / now: base band L 23.0 / 20.5 / 21.0, S 0.78 / 0.85 / 0.85, gold
+  0.26 / 0.21 / 0.21; top band and bell L 26.7 / 14.7 / 16.4, S 0.68 / 0.78 / 0.81, gold 0.54 / 0.21 / 0.22,
+  coloured share 0.88 / 0.45 / 0.54. The mend moved them little: not reached.
+- King 3 at `main` `d8def62` (his `king3.glb`, sha256 `7afd63eb...`): soles 0.0008 to 0.0030 m over the stone, none
+  inside (`king3_contact.md`); the stone is unchanged.
+- Not reached, the large things first: the overshoot over the flames (1.47 of `LOOK`'s median) with glow 4, which also
+  lights the bells and the frieze near each flame (the frieze rose 0.56 to 0.75; the near-left frieze was not
+  touched and still stands out); the plinths' faces by my measure stand far under `LOOK`'s and warmer (0.38; saturation
+  0.76 against 0.65), while `LOOK`'s median there holds banked sand: which holds, the eye says; the bands' top and
+  bell; the columns' sides away from the flame (0.33) and the far floor (0.65); a wider bank of sand needs a bake of
+  its own; several maps and the bank's height were changed after the bake had begun; item 7 (every king's sheets,
+  a full bake) was not begun.

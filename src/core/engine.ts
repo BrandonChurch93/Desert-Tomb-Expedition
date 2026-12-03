@@ -1467,13 +1467,6 @@ export class Engine {
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }
-      if (view === 'gallery.king3.close') { // architecture: King 3's head and the cobweb at pillar left 3, from the aisle
-        this.blockout?.galleryUnit?.setTier(this.tier); // architecture
-        this.setPhase3View('gallery.look'); // architecture
-        this.setCamera([-1.20, -0.75, -80.55], [-3.45, -0.35, -82.05], 44.0); // architecture
-        const r = this.drawBlockoutFrame(true); // architecture
-        return { ...r, view }; // architecture
-      } // architecture
       if (view === 'gallery.king3.feet') {
         this.blockout?.galleryUnit?.setTier(this.tier);
         this.setPhase3View('gallery.look');
