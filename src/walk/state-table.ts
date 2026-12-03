@@ -625,10 +625,24 @@ export interface ProofResult {
   errors: string[];
 }
 
+export interface WorldLayoutDoorLike {
+  name: string;
+  centre: number[];
+  leads_to: string;
+}
+
+export interface WorldLayoutPathPointLike {
+  p: number[];
+  note?: string;
+}
+
 export interface WorldLayoutAreaLike {
   id: string;
   bounds: { min: number[]; max: number[] };
+  floor_level?: number;
   obstacle_start?: { p: number[] };
+  doors?: WorldLayoutDoorLike[];
+  path?: WorldLayoutPathPointLike[];
 }
 
 export interface WorldLayoutLike {
@@ -642,6 +656,7 @@ export interface ShowcaseConfigItemLike {
 
 export interface ShowcaseConfigLike {
   messages: {
+    unreachable: string;
     items: ShowcaseConfigItemLike[];
     neededLater: ShowcaseConfigItemLike[];
   };
@@ -783,10 +798,55 @@ function reachableOnForwardGraph(
 }
 
 /**
+ * Derives the exact expected set-back coordinate for a set-back from `world/layout.json`.
+ * - First-pass obstacles (`unit !== 'escape'`): `layoutArea.obstacle_start.p`.
+ * - Escape obstacles (`unit === 'escape'`):
+ *   - Area 8 (burial chamber): the start of Area 9's escape path (`area9.path[0].p`, matching
+ *     the sarcophagus mask-lift point at the end of Area 8's path).
+ *   - Areas 3..7 (ramp, pillars, bridge, keyroom, gallery): the doorway from the deeper room
+ *     (`leads_to === String(Number(roomAreaId) + 1)`) at the deeper room's `floor_level`.
+ */
+export function expectedSetBackPositionFromLayout(
+  sb: WalkSetBack,
+  returnNode: WalkStateNode,
+  worldLayout: WorldLayoutLike,
+): Vec3 | null {
+  const layoutByAreaId = new Map<string, WorldLayoutAreaLike>(
+    worldLayout.areas.map((a) => [a.id, a]),
+  );
+  const roomAreaId = physicalRoomAreaIdForState(returnNode);
+  const layoutArea = layoutByAreaId.get(roomAreaId);
+  if (!layoutArea) return null;
+
+  if (sb.unit !== 'escape') {
+    const p = layoutArea.obstacle_start?.p;
+    return p && p.length === 3 ? [p[0], p[1], p[2]] : null;
+  }
+
+  if (roomAreaId === '8') {
+    const escapeArea = layoutByAreaId.get('9');
+    const p = escapeArea?.path?.[0]?.p;
+    return p && p.length === 3 ? [p[0], p[1], p[2]] : null;
+  }
+
+  const roomNum = Number(roomAreaId);
+  if (!Number.isInteger(roomNum)) return null;
+  const deeperAreaId = String(roomNum + 1);
+  const deeperArea = layoutByAreaId.get(deeperAreaId);
+  const entryDoor = layoutArea.doors?.find((d) => d.leads_to === deeperAreaId);
+  if (!entryDoor || entryDoor.centre.length !== 3 || deeperArea?.floor_level === undefined) {
+    return null;
+  }
+  return [entryDoor.centre[0], deeperArea.floor_level, entryDoor.centre[2]];
+}
+
+/**
  * Proof 3: Every set-back returns to a state strictly BEFORE its obstacle on the actual
  * directed forward path from startStateId to the obstacle (strict dominator check, NOT array order),
- * AND its `setBackPosition` lies inside the return state's physical room bounding box
- * from `world/layout.json` (or matches that room's `obstacle_start.p` doorway point).
+ * its `setBackPosition` lies inside the return state's physical room bounding box from
+ * `world/layout.json`, matches the exact named layout coordinate for that obstacle (both
+ * first-pass `obstacle_start.p` and every `sb_escape_*` doorway/start point), and lies strictly
+ * before the obstacle state's position along the direction of travel (`-z` inward, `+z` escape).
  */
 export function proveSetBacksBeforeObstacles(
   table: WalkStateTable,
@@ -853,6 +913,32 @@ export function proveSetBacksBeforeObstacles(
     if (!inBounds && !atObstacleStart) {
       errors.push(
         `Set-back "${sb.id}" setBackPosition [${sb.setBackPosition.join(', ')}] lies outside area "${roomAreaId}" bounds (min [${layoutArea.bounds.min.join(', ')}], max [${layoutArea.bounds.max.join(', ')}])`,
+      );
+    }
+
+    // Exact named layout point check for BOTH first-pass and escape set-backs
+    const expectedPos = expectedSetBackPositionFromLayout(sb, returnNode, worldLayout);
+    if (!expectedPos) {
+      errors.push(
+        `Set-back "${sb.id}" could not derive an expected coordinate from world/layout.json for area "${roomAreaId}"`,
+      );
+    } else if (!pointEquals(sb.setBackPosition, expectedPos)) {
+      errors.push(
+        `Set-back "${sb.id}" setBackPosition [${sb.setBackPosition.join(', ')}] does not match world/layout.json point [${expectedPos.join(', ')}] for area "${roomAreaId}"`,
+      );
+    }
+
+    // Spatial direction-of-travel check: setBackPosition must lie strictly before the obstacle
+    // position along the travel axis (-z inward, +z during the escape).
+    if (sb.unit === 'escape') {
+      if (sb.setBackPosition[2] >= fromNode.position[2]) {
+        errors.push(
+          `Set-back "${sb.id}" setBackPosition z=${sb.setBackPosition[2]} is not strictly before obstacle "${sb.fromStateId}" (z=${fromNode.position[2]}) along the escape (+z) direction`,
+        );
+      }
+    } else if (sb.setBackPosition[2] <= fromNode.position[2]) {
+      errors.push(
+        `Set-back "${sb.id}" setBackPosition z=${sb.setBackPosition[2]} is not strictly before obstacle "${sb.fromStateId}" (z=${fromNode.position[2]}) along the inward (-z) direction`,
       );
     }
   }
@@ -1009,6 +1095,13 @@ export function proveUnreachableToolReturns(
   showcaseConfig: ShowcaseConfigLike,
 ): ProofResult {
   const errors: string[] = [];
+
+  if (table.globalMessages.unreachablePlaces !== showcaseConfig.messages.unreachable) {
+    errors.push(
+      `table.globalMessages.unreachablePlaces is "${String(table.globalMessages.unreachablePlaces)}", expected "${showcaseConfig.messages.unreachable}" from config/showcase.json`,
+    );
+  }
+
   const configItems: ShowcaseConfigItemLike[] = [
     ...showcaseConfig.messages.items,
     ...showcaseConfig.messages.neededLater,

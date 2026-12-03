@@ -17,6 +17,7 @@ import {
   proveOutlineActs,
   proveNoDeadEnds,
   proveSetBacksBeforeObstacles,
+  expectedSetBackPositionFromLayout,
   proveDoorSealGate,
   proveUnreachableToolReturns,
   type ToolId,
@@ -155,6 +156,9 @@ describe('walk state table structure and source alignment', () => {
       showcaseConfig.messages.neededLater.map((i: { thing: string }) => i.thing),
     );
     expect(WALK_STATE_TABLE.globalMessages.noMessage).toEqual(showcaseConfig.messages.noMessage);
+    expect(WALK_STATE_TABLE.globalMessages.unreachablePlaces).toBe(
+      showcaseConfig.messages.unreachable,
+    );
 
     const creatureNames = new Set(allCreatureBeats().map((c) => c.name));
     expect(creatureNames.has(showcaseConfig.creatures.scorpion.name)).toBe(true);
@@ -165,6 +169,7 @@ describe('walk state table structure and source alignment', () => {
 
   it('covers every cause in config/showcase.json danger.causes with matching cues and layout positions', () => {
     const setBacks = allSetBacks();
+    const nodes = stateNodeMap();
     expect(setBacks.length).toBe(showcaseConfig.danger.causes.length);
 
     for (const cause of showcaseConfig.danger.causes) {
@@ -172,8 +177,14 @@ describe('walk state table structure and source alignment', () => {
       expect(match, `missing set-back for danger cause: ${cause.what}`).toBeDefined();
       expect(match!.unit).toBe(cause.unit);
       expect(match!.cue).toBe(cause.cue);
+      expect(match!.setBackTo).toBe(cause.setBackTo);
       expect(match!.returnCue).toBe(showcaseConfig.danger.returnCue);
       expect(match!.flashSeconds).toBe(showcaseConfig.danger.flashSeconds);
+
+      const returnNode = nodes.get(match!.returnStateId)!;
+      const expectedFromLayout = expectedSetBackPositionFromLayout(match!, returnNode, worldLayout);
+      expect(expectedFromLayout, `no layout point for ${match!.id}`).not.toBeNull();
+      expect(match!.setBackPosition).toEqual(expectedFromLayout);
 
       if (cause.from === 'world/layout.json') {
         const layoutArea = worldLayout.areas.find(
@@ -182,6 +193,11 @@ describe('walk state table structure and source alignment', () => {
         );
         expect(layoutArea?.obstacle_start?.p).toBeDefined();
         expect(match!.setBackPosition).toEqual(layoutArea.obstacle_start.p);
+      } else if (cause.unit === 'escape') {
+        const coordMatch = /^\[([^\]]+)\]/.exec(cause.setBackTo);
+        expect(coordMatch, `escape cause missing leading [x,y,z]: ${cause.setBackTo}`).not.toBeNull();
+        const configCoords = coordMatch![1].split(',').map((n) => Number(n.trim()));
+        expect(match!.setBackPosition).toEqual(configCoords);
       }
     }
   });
@@ -356,6 +372,66 @@ describe('proof 3: every set-back returns to a state before its obstacle', () =>
     const proof = proveSetBacksBeforeObstacles(mutated, worldLayout);
     expect(proof.ok).toBe(false);
     expect(proof.errors.some((e) => e.includes('sb_escape_ramp') && e.includes('outside'))).toBe(true);
+  });
+
+  it('FAILS if sb_escape_ramp.setBackPosition is moved from [0, -3.5, -28] to [0, 0, 0] (top of the ramp, past the sand)', () => {
+    const mutated = cloneTable();
+    const area9 = mutated.areas.find((a) => a.areaId === '9')!;
+    const sb = area9.setBacks.find((s) => s.id === 'sb_escape_ramp')!;
+    sb.setBackPosition = [0, 0, 0];
+
+    const proof = proveSetBacksBeforeObstacles(mutated, worldLayout);
+    expect(proof.ok).toBe(false);
+    expect(
+      proof.errors.some(
+        (e) => e.includes('sb_escape_ramp') && e.includes('does not match world/layout.json'),
+      ),
+    ).toBe(true);
+    expect(
+      proof.errors.some(
+        (e) => e.includes('sb_escape_ramp') && e.includes('not strictly before obstacle'),
+      ),
+    ).toBe(true);
+  });
+
+  it('FAILS if sb_escape_pillars.setBackPosition is moved from [0, -3.5, -53] to [0, -3.5, -28] (ramp-side door of the hall)', () => {
+    const mutated = cloneTable();
+    const area9 = mutated.areas.find((a) => a.areaId === '9')!;
+    const sb = area9.setBacks.find((s) => s.id === 'sb_escape_pillars')!;
+    sb.setBackPosition = [0, -3.5, -28];
+
+    const proof = proveSetBacksBeforeObstacles(mutated, worldLayout);
+    expect(proof.ok).toBe(false);
+    expect(
+      proof.errors.some(
+        (e) => e.includes('sb_escape_pillars') && e.includes('does not match world/layout.json'),
+      ),
+    ).toBe(true);
+    expect(
+      proof.errors.some(
+        (e) => e.includes('sb_escape_pillars') && e.includes('not strictly before obstacle'),
+      ),
+    ).toBe(true);
+  });
+
+  it('FAILS if any sb_escape_* setBackPosition is moved off its world/layout.json coordinate', () => {
+    const escapeSetBacks = allSetBacks().filter((sb) => sb.id.startsWith('sb_escape_'));
+    expect(escapeSetBacks.length).toBe(7);
+
+    for (const target of escapeSetBacks) {
+      const mutated = cloneTable();
+      const area9 = mutated.areas.find((a) => a.areaId === '9')!;
+      const sb = area9.setBacks.find((s) => s.id === target.id)!;
+      sb.setBackPosition = [sb.setBackPosition[0], sb.setBackPosition[1], sb.setBackPosition[2] + 1];
+
+      const proof = proveSetBacksBeforeObstacles(mutated, worldLayout);
+      expect(proof.ok, `expected mutation of ${target.id} to fail`).toBe(false);
+      expect(
+        proof.errors.some(
+          (e) => e.includes(target.id) && e.includes('does not match world/layout.json'),
+        ),
+      ).toBe(true);
+    }
   });
 });
 
@@ -569,6 +645,19 @@ describe('proof 5: dropped tool messages and unreachable tool auto-return', () =
     const proof = proveUnreachableToolReturns(mutated, showcaseConfig);
     expect(proof.ok).toBe(false);
     expect(proof.errors.some((e) => e.includes('disc'))).toBe(true);
+  });
+
+  it('FAILS if ", under the sand of the escape" is removed from globalMessages.unreachablePlaces', () => {
+    const mutated = cloneTable();
+    expect(mutated.globalMessages.unreachablePlaces).toContain(', under the sand of the escape');
+    mutated.globalMessages.unreachablePlaces = mutated.globalMessages.unreachablePlaces.replace(
+      ', under the sand of the escape',
+      '',
+    );
+
+    const proof = proveUnreachableToolReturns(mutated, showcaseConfig);
+    expect(proof.ok).toBe(false);
+    expect(proof.errors.some((e) => e.includes('unreachablePlaces'))).toBe(true);
   });
 
   it('shows dropped words after dropSeconds, shows once at reading distance past dropFarM, and clears on pickup', () => {
