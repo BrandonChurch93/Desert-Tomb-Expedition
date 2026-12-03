@@ -4,14 +4,15 @@ import { resolve } from 'node:path';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import {
-  applyKing7WarmIndirect,
+  applyKing7Lightmaps,
   hideKing7CodeStaging,
   inKing7StagingBox,
   KING7_BASE_URL,
   KING7_FILES,
   KING7_PLACE,
+  KING7_LIGHT_KEY,
+  KING7_LIGHT_LAYERS,
   KING7_STAGING_BOX,
-  KING7_WARM_INDIRECT,
 } from './king7';
 
 const REPO_ROOT = resolve(__dirname, '../../../..');
@@ -40,9 +41,9 @@ describe('King 7 (gallery, right 1), in work: files', () => {
   const manifest = JSON.parse(readFileSync(resolve(DIR, 'manifest.json'), 'utf8'));
   const files: ManifestFile[] = manifest.files;
 
-  it('names the model and its three maps, each with its bytes and sha256 as they lie on disk', () => {
+  it('names the model, its three maps and its two light layers, each with its bytes and sha256 as they lie on disk', () => {
     const kinds = files.map((x) => x.kind).sort();
-    expect(kinds).toEqual(['map.albedo', 'map.normal', 'map.orm', 'model']);
+    expect(kinds).toEqual(['lightmap', 'lightmap', 'lightmap_meta', 'lightmap_meta', 'map.albedo', 'map.normal', 'map.orm', 'model']);
     for (const file of files) {
       const p = resolve(REPO_ROOT, file.path);
       expect(existsSync(p)).toBe(true);
@@ -205,20 +206,50 @@ describe('King 7 (gallery, right 1), in work: the staging figure is hidden, not 
   });
 });
 
-describe('King 7, in work: what the gold has to mirror', () => {
-  it('takes the first bay\'s constant warm term, as it stands in bay1/rgbm.ts', () => {
+describe('King 7, in work: the baked fire light', () => {
+  const manifest = JSON.parse(readFileSync(resolve(DIR, 'manifest.json'), 'utf8')) as { files: ManifestFile[] };
+
+  it('binds the light as the first bay does (rgbm.ts), into irradiance and indirect specular', () => {
     const rgbm = readFileSync(resolve(REPO_ROOT, 'src/world/gallery/bay1/rgbm.ts'), 'utf8');
     expect(rgbm).toContain('radiance += lmLinear * 0.62 + vec3(0.085, 0.048, 0.016)');
-    expect([...KING7_WARM_INDIRECT.floor]).toEqual([0.085, 0.048, 0.016]);
+    expect(rgbm).toContain('irradiance += lmLinear + vec3(0.055, 0.030, 0.010)');
+    const mat = new THREE.MeshStandardMaterial();
+    applyKing7Lightmaps(mat, {
+      uKing7LmA: { value: null },
+      uKing7LmB: { value: null },
+      uKing7Range: { value: new THREE.Vector2(1, 1) },
+      uKing7Lit: { value: new THREE.Vector2(1, 1) },
+    });
+    expect(mat.customProgramCacheKey()).toBe(KING7_LIGHT_KEY);
+    const shader = {
+      uniforms: {},
+      vertexShader: '#include <common>\n#include <uv_vertex>',
+      fragmentShader: '#include <common>\n#include <lights_fragment_maps>',
+    } as unknown as THREE.WebGLProgramParametersWithUniforms;
+    mat.onBeforeCompile(shader, undefined as unknown as THREE.WebGLRenderer);
+    expect(shader.fragmentShader).toContain('radiance += k7Linear * 0.62 + vec3(0.085, 0.048, 0.016)');
+    expect(shader.fragmentShader).toContain('irradiance += k7Linear + vec3(0.055, 0.030, 0.010)');
+    expect(shader.vertexShader).toContain('vKing7LmUv = uv1');
+    expect(mat.envMap).toBeNull();
   });
 
-  it('adds mirrored and diffuse warm light to the king\'s own material', () => {
-    const mat = new THREE.MeshStandardMaterial();
-    applyKing7WarmIndirect(mat);
-    expect(mat.customProgramCacheKey()).toBe(KING7_WARM_INDIRECT.key);
-    const shader = { fragmentShader: '#include <lights_fragment_maps>' } as unknown as THREE.WebGLProgramParametersWithUniforms;
-    mat.onBeforeCompile(shader, undefined as unknown as THREE.WebGLRenderer);
-    expect(shader.fragmentShader).toContain('radiance += vec3(0.0850, 0.0480, 0.0160)');
-    expect(shader.fragmentShader).toContain('irradiance +=');
+  it('has one layer a fire, for the two nearest lit torches, as the layout places them', () => {
+    const layout = JSON.parse(readFileSync(resolve(REPO_ROOT, 'world/layout.json'), 'utf8'));
+    const areas = (Array.isArray(layout) ? layout : layout.areas) as any[];
+    const area = areas.find((a) => Array.isArray(a.fires) && a.fires.length === 16);
+    expect(KING7_LIGHT_LAYERS.map((l) => l.torchIndex)).toEqual([8, 0]);
+    for (const layer of KING7_LIGHT_LAYERS) {
+      const meta = JSON.parse(readFileSync(resolve(DIR, layer.meta), 'utf8'));
+      expect(meta.encoding).toBe('rgbm_pow4');
+      expect(meta.fireIndex).toBe(layer.torchIndex);
+      expect(meta.firePosition).toEqual(area.fires[layer.torchIndex].p);
+      expect(meta.range).toBeGreaterThan(0);
+      expect(meta.stats.bytes_exact).toBe(true);
+      const entry = manifest.files.find((f) => f.path.endsWith(layer.png));
+      expect(entry).toBeDefined();
+      const buf = readFileSync(resolve(DIR, layer.png));
+      expect(entry!.bytes).toBe(buf.length);
+      expect(entry!.sha256).toBe(createHash('sha256').update(buf).digest('hex'));
+    }
   });
 });

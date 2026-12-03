@@ -30,6 +30,7 @@ None. Every surface of King 7 (the scale pattern, the hammer marks, the stone in
 | `public/assets/gallery/kings/king7/king7_albedo.png` | Colour, sRGB, 2048 x 2048 | `bake_king7.py` (Cycles, emission bake on the figure's own mesh) |
 | `public/assets/gallery/kings/king7/king7_normal.png` | Normal, tangent space (+Y), linear, 2048 x 2048 | `bake_king7.py` |
 | `public/assets/gallery/kings/king7/king7_orm.png` | R occlusion, G roughness, B metal, linear, 2048 x 2048 | `bake_king7.py` |
+| `public/assets/gallery/kings/king7/king7_fires_right2.png`, `king7_fires_left2.png`, and a `.json` beside each | The fire light of his place, one layer a fire (torch right 2, torch left 2), RGBM power 4, linear, 1024 x 1024, on `UVLightmap` | `bake_king7_light.py` (Cycles, DIFFUSE pass; the bay's light, settings and packing) |
 | `public/assets/gallery/kings/king7/manifest.json` | Bytes and sha256 of the four files above, triangle count, the place | `bake_king7.py` |
 
 ## Row for CREDITS.md
@@ -53,11 +54,13 @@ $B -b --python $K/build_king7.py                    # step 2: the large form -> 
 python3 $K/measure_scales.py                        # the sheet's scales (width, row pitch) -> sheet_scales.json, SCALES.md
 python3 $K/measure_built.py                         # the table, sheet against built -> BUILT_TABLE.md
 $B -b out/work/king7/king7.blend --python $K/bake_king7.py   # steps 3 and 4: pattern, surfaces, maps, king7.glb, manifest.json
+$B -b out/work/king7/king7_baked.blend --python $K/bake_king7_light.py   # the fire light of his place: two layers on UVLightmap, added to manifest.json
 
 # stills (unmarked, 2720 x 1530)
 $B -b out/work/king7/king7.blend --python $K/render_king7.py -- clay out/work/king7/king7_clay_front.png 100 32 centre
 $B -b out/work/king7/king7_baked.blend --python $K/render_king7.py -- maps out/work/king7/king7_maps_front.png 100 48 sheet
 npm ci && npm run still -- --view gallery.king7.close --tier film --size 2720x1530
+python3 $K/measure_world_face.py out/work/stills/gallery.king7.close.film.2720x1530.png   # mean luminance of the face's gold pixels, by code
 
 # the test
 npx vitest run src/world/gallery/kings/king7.test.ts
@@ -71,6 +74,7 @@ npx vitest run src/world/gallery/kings/king7.test.ts
 
 ## What is not there
 
-- No baked light for this king: `UVLightmap` is in the model, but no lightmap is baked for bay right 1. In the world the king is lit by the hall's own lights, and by a term in its own loader that stands in for baked light (`KING7_WARM_INDIRECT` in `king7.ts`).
-- Why that term is there (found by code, Dec 3, 2026): the first bay's king takes its baked light map into the mirrored light of its material (`src/world/gallery/bay1/rgbm.ts`: `radiance += light map * 0.62 + [0.085, 0.048, 0.016]`); the hall sets no environment map; King 7 had neither, so its metal (metal 0.97, roughness 0.29 in the maps) mirrored nothing and showed only the point lights' small highlights. The term takes the first bay's constant floor and adds a warm band, brightest level with the torches and toward the aisle. It is a stand-in: when this bay's light is baked, the loader should take the light map as the first bay does, and the term goes.
+- The baked fire light is a first bake: two layers (`king7_fires_right2.png`, `king7_fires_left2.png`, RGBM power 4, 1024, on `UVLightmap`), the layout's floor, walls, pillars, beams, ceiling and plinths as plain blockers of one sandstone colour, no other king, no torch holder. The last bake follows when the hall's architecture stands. The layers do not flicker with the flames; each is on or off with its torch.
+- Taken from the first bay and copied into this king's own files (the bay's files are not edited): the light and the Cycles settings of `pipeline/blender/look/bake_bay1_lightmap.py` and its RGBM packing (in `bake_king7_light.py`); the binding of `src/world/gallery/bay1/rgbm.ts` and `loader.ts`, into the irradiance and into the indirect specular term with the bay's two constants (in `king7.ts`, `applyKing7Lightmaps`). No environment map.
+- The gold of the maps is set to King 1's measured values (the lead's numbers: luminance about 0.80, metal about 0.88, roughness about 0.34). MEASURED on this king's maps, gold pixels: luminance 0.797, metal 0.894, roughness 0.351. No hammer marks.
 - No KTX2 maps: PNG, as in the first bay.

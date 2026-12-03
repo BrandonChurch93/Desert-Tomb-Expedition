@@ -47,8 +47,9 @@ VEST_Z = 0.585 * H       # above the arms the pattern lies on the chest only
 VEST_HALF = 0.30         # and ends this far from the front mid line
 TOP_Z = 0.752 * H        # under the collar: plain gold
 # colours named from the sheet (sampled there by code, sRGB 0..255): gold, dark red stone, black glass
-GOLD_LIN = (1.0, 0.64, 0.19)      # polished gold: a metal's own colour, rich yellow (kit/04-LOOK)
+GOLD_LIN = (0.93, 0.595, 0.177)      # polished gold: a metal's own colour, rich yellow (kit/04-LOOK)
 RED_SRGB = (166, 40, 26)
+GOLD_METAL = 0.92  # the hall's one gold: King 1's maps measure metal about 0.88, roughness about 0.34, luminance about 0.80
 BLACK_SRGB = (24, 17, 14)
 DUST_LIN = (0.56, 0.48, 0.37)
 
@@ -96,7 +97,7 @@ def scale_tile(px_per_m=4000.0):
     col[drop] = RED_LIN
     col[gold] = GOLD_LIN
     metal = gold.astype(np.float64)
-    rough = np.where(gold, 0.27, np.where(drop, 0.22, 0.16))
+    rough = np.where(gold, 0.34, np.where(drop, 0.22, 0.16))
     height = np.where(gold, 1.0, 0.0) + np.where(drop, 0.75 * np.sqrt(np.clip(1 - (d_drop / 0.0125) ** 2, 0, 1)), 0.0)
     data = np.stack([metal, rough, np.clip(height, 0, 1)], axis=-1)
     return col, data
@@ -182,12 +183,12 @@ class Mat:
         noi.inputs["Scale"].default_value = 7.0
         noi.inputs["Detail"].default_value = 4.0
         L.new(tc.outputs["Object"], noi.inputs["Vector"])
-        gold_col = mixc(math_("MULTIPLY", noi.outputs["Fac"], 0.22), rgb(GOLD_LIN), rgb((0.92, 0.52, 0.13)))
-        gold_rough = math_("ADD", 0.15, math_("MULTIPLY", noi.outputs["Fac"], 0.12))
-        hammer_h = math_("MULTIPLY", vor.outputs["Distance"], 0.00022)
+        gold_col = mixc(math_("MULTIPLY", noi.outputs["Fac"], 0.22), rgb(GOLD_LIN), rgb((0.88, 0.52, 0.14)))
+        gold_rough = math_("ADD", 0.29, math_("MULTIPLY", noi.outputs["Fac"], 0.10))  # about 0.34, as King 1's gold
+        hammer_h = math_("MULTIPLY", vor.outputs["Distance"], 0.0)  # no dimples: calm, burnished
 
         if kind == "gold":
-            col, metal, rough, height = gold_col, val(1.0), gold_rough, hammer_h
+            col, metal, rough, height = gold_col, val(GOLD_METAL), gold_rough, hammer_h
             self.goldmask = val(1.0)
         elif kind in ("red", "black"):
             col = rgb(RED_LIN if kind == "red" else BLACK_LIN)
@@ -222,7 +223,7 @@ class Mat:
             # a raised edge line beside the band
             edge = math_("MULTIPLY", math_("GREATER_THAN", au, BAND_HALF - 0.012), band)
             col = mixc(g, tcol.outputs["Color"], gold_col)
-            metal = mixf(g, sd.outputs[0], 1.0)
+            metal = mixf(g, math_("MULTIPLY", sd.outputs[0], GOLD_METAL), GOLD_METAL)
             rough = mixf(g, sd.outputs[1], gold_rough)
             pat_h = math_("MULTIPLY", sd.outputs[2], 0.0035)
             height = math_("ADD", mixf(g, pat_h, math_("ADD", hammer_h, 0.0035)), math_("MULTIPLY", edge, 0.002))

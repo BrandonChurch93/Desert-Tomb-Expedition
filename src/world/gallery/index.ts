@@ -207,6 +207,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   // King 7 (right 1), in work: the Blender figure is loaded after the first bay (so its staging hider chains on the
   // bay's), added to the group, and the code staging figure at that plinth is hidden without being deleted.
   let king7: LoadedKing7 | null = null; // King 7
+  let lastKing7Lit: readonly boolean[] = options.initialTorchesLit ?? LOOK_SAMPLE_TORCHES_LIT; // King 7
   const king7Ready: Promise<LoadedKing7 | null> = // King 7
     typeof window !== 'undefined' // King 7
       ? bay1Ready // King 7
@@ -217,6 +218,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
               return null; // King 7
             } // King 7
             king7 = loaded; // King 7
+            loaded.setTorchesLit(lastKing7Lit); // King 7
             hideKing7CodeStaging(meshes); // King 7
             group.add(loaded.group); // King 7
             return loaded; // King 7
@@ -229,6 +231,8 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
 
   const setLitTorches = (litFlags: readonly boolean[], timeS = 0): void => {
     torches.setLitTorches(litFlags, timeS);
+    lastKing7Lit = litFlags; // King 7
+    if (king7) king7.setTorchesLit(litFlags); // King 7: each light layer follows its torch
     lastBay1Lit = litFlags[0] ?? false;
     if (builtBay1) {
       builtBay1.setTorchLit(lastBay1Lit, Math.round(timeS * 60));

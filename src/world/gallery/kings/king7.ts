@@ -41,6 +41,9 @@ export const KING7_STAGING_BOX = {
 export interface LoadedKing7 {
   readonly group: THREE.Group;
   readonly meshes: THREE.Mesh[];
+  readonly lightUniforms: King7LightUniforms;
+  /** Each light layer follows its own torch (the gallery's 16 lit flags: left 2..9, then right 2..9). */
+  readonly setTorchesLit: (litFlags: readonly boolean[]) => void;
   readonly dispose: () => void;
 }
 
@@ -64,38 +67,75 @@ function loadTexture(loader: THREE.TextureLoader, url: string, colorSpace: THREE
 }
 
 /**
- * King 7: what the gold has to mirror.
+ * King 7: the fire light of his place, baked in Blender onto his second UV set (TEXCOORD_1), one layer a fire.
  *
- * The first bay's king takes its baked light map into both the diffuse and the mirrored light of its
- * material (src/world/gallery/bay1/rgbm.ts: radiance += light map * 0.62 + [0.085, 0.048, 0.016]).
- * No light is baked for this bay yet and the hall sets no environment map, so a metal here had nothing
- * to mirror and showed only the small highlights of the point lights: dark bronze. Until this bay's
- * light is baked, this term stands in for it: the first bay's constant warm floor, plus a warm band
- * that is brightest level with the torches and toward the aisle (-X), darker toward the roof and floor.
+ * Bound the first bay's way. Taken from `src/world/gallery/bay1/rgbm.ts` (applyRgbmPow4Lightmap) and
+ * `src/world/gallery/bay1/loader.ts`, copied here since those files are not to be edited: RGBM power 4,
+ * decoded as `rgb * a^4 * range`; into the irradiance with the bay's floor [0.055, 0.030, 0.010], and into
+ * the indirect specular term as `light * 0.62 + [0.085, 0.048, 0.016]`, so the metal has light to mirror.
+ * This king's own: two layers (the torches nearest to his plinth among the look view's six), each scaled by
+ * whether its torch is lit. No environment map: the hall's shared light comes with the hall.
  */
-export const KING7_WARM_INDIRECT = {
-  key: 'king7_warm_indirect_v1',
-  floor: [0.085, 0.048, 0.016] as const, // the first bay's constant term, as it stands in rgbm.ts
-  band: [0.27, 0.15, 0.052] as const, // the warm band's peak (linear)
-  diffuse: [0.055, 0.03, 0.01] as const, // the first bay's constant diffuse term
-};
+export const KING7_LIGHT_LAYERS = [
+  { id: 'right2', png: 'king7_fires_right2.png', meta: 'king7_fires_right2.json', torchIndex: 8 },
+  { id: 'left2', png: 'king7_fires_left2.png', meta: 'king7_fires_left2.json', torchIndex: 0 },
+] as const;
 
-export function applyKing7WarmIndirect(material: THREE.MeshStandardMaterial): void {
-  const w = KING7_WARM_INDIRECT;
-  const v3 = (c: readonly number[]) => `vec3(${c.map((x) => x.toFixed(4)).join(', ')})`;
-  material.customProgramCacheKey = () => w.key;
+export const KING7_LIGHT_KEY = 'king7_rgbm_pow4_two_fires_v1';
+
+export interface King7LightUniforms {
+  uKing7LmA: { value: THREE.Texture | null };
+  uKing7LmB: { value: THREE.Texture | null };
+  uKing7Range: { value: THREE.Vector2 };
+  uKing7Lit: { value: THREE.Vector2 };
+}
+
+export function applyKing7Lightmaps(material: THREE.MeshStandardMaterial, uniforms: King7LightUniforms): void {
+  material.customProgramCacheKey = () => KING7_LIGHT_KEY;
   material.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace(
-      '#include <lights_fragment_maps>',
-      `#include <lights_fragment_maps>
-      {
-        vec3 k7R = inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix);
-        float k7Level = 1.0 - 0.8 * abs(k7R.y);
-        float k7Aisle = 0.3 + 0.7 * smoothstep(-0.3, 0.9, -k7R.x);
-        irradiance += ${v3(w.diffuse)};
-        radiance += ${v3(w.floor)} + ${v3(w.band)} * k7Level * k7Aisle;
-      }`,
-    );
+    shader.uniforms.uKing7LmA = uniforms.uKing7LmA;
+    shader.uniforms.uKing7LmB = uniforms.uKing7LmB;
+    shader.uniforms.uKing7Range = uniforms.uKing7Range;
+    shader.uniforms.uKing7Lit = uniforms.uKing7Lit;
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        attribute vec2 uv1;
+        varying vec2 vKing7LmUv;`,
+      )
+      .replace(
+        '#include <uv_vertex>',
+        `#include <uv_vertex>
+        vKing7LmUv = uv1;`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        uniform sampler2D uKing7LmA;
+        uniform sampler2D uKing7LmB;
+        uniform vec2 uKing7Range;
+        uniform vec2 uKing7Lit;
+        varying vec2 vKing7LmUv;`,
+      )
+      .replace(
+        '#include <lights_fragment_maps>',
+        `#include <lights_fragment_maps>
+        {
+          float k7Lit = max(uKing7Lit.x, uKing7Lit.y);
+          if (k7Lit > 0.0001) {
+            vec4 k7A = texture2D(uKing7LmA, vKing7LmUv);
+            vec4 k7B = texture2D(uKing7LmB, vKing7LmUv);
+            float k7A2 = k7A.a * k7A.a;
+            float k7B2 = k7B.a * k7B.a;
+            vec3 k7Linear = k7A.rgb * (k7A2 * k7A2 * uKing7Range.x * uKing7Lit.x)
+              + k7B.rgb * (k7B2 * k7B2 * uKing7Range.y * uKing7Lit.y);
+            irradiance += k7Linear + vec3(0.055, 0.030, 0.010) * k7Lit;
+            radiance += k7Linear * 0.62 + vec3(0.085, 0.048, 0.016) * k7Lit;
+          }
+        }`,
+      );
   };
 }
 
@@ -124,7 +164,29 @@ export async function loadKing7(options: { baseUrl?: string } = {}): Promise<Loa
     metalness: 1.0,
   });
 
-  applyKing7WarmIndirect(mat); // King 7: what the gold has to mirror until this bay's light is baked
+  // the baked fire light: linear, unassociated alpha, top row first, no mipmaps (as the first bay binds it)
+  const lightLayers = await Promise.all(
+    KING7_LIGHT_LAYERS.map(async (layer) => {
+      const res = await fetch(`${baseUrl}/${layer.meta}`);
+      if (!res.ok) throw new Error(`King 7: light layer ${layer.id} has no metadata (${res.status})`);
+      const meta = (await res.json()) as { range: number };
+      const tex = await loadTexture(texLoader, `${baseUrl}/${layer.png}`, THREE.NoColorSpace);
+      tex.premultiplyAlpha = false;
+      tex.generateMipmaps = false;
+      tex.minFilter = THREE.LinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.anisotropy = 1;
+      tex.needsUpdate = true;
+      return { tex, range: meta.range };
+    }),
+  );
+  const lightUniforms: King7LightUniforms = {
+    uKing7LmA: { value: lightLayers[0].tex },
+    uKing7LmB: { value: lightLayers[1].tex },
+    uKing7Range: { value: new THREE.Vector2(lightLayers[0].range, lightLayers[1].range) },
+    uKing7Lit: { value: new THREE.Vector2(1.0, 1.0) },
+  };
+  applyKing7Lightmaps(mat, lightUniforms);
 
   const group = new THREE.Group();
   group.name = 'gallery_king7_blender';
@@ -141,7 +203,7 @@ export async function loadKing7(options: { baseUrl?: string } = {}): Promise<Loa
   group.userData = { ...flags };
 
   const meshes: THREE.Mesh[] = [];
-  const disposables: Array<{ dispose(): void }> = [albedoTex, normalTex, ormTex, mat];
+  const disposables: Array<{ dispose(): void }> = [albedoTex, normalTex, ormTex, mat, lightLayers[0].tex, lightLayers[1].tex];
   gltf.scene.traverse((child) => {
     if (child instanceof THREE.Mesh) {
       child.material = mat;
@@ -158,6 +220,13 @@ export async function loadKing7(options: { baseUrl?: string } = {}): Promise<Loa
   return {
     group,
     meshes,
+    lightUniforms,
+    setTorchesLit: (litFlags: readonly boolean[]) => {
+      lightUniforms.uKing7Lit.value.set(
+        litFlags[KING7_LIGHT_LAYERS[0].torchIndex] ? 1.0 : 0.0,
+        litFlags[KING7_LIGHT_LAYERS[1].torchIndex] ? 1.0 : 0.0,
+      );
+    },
     dispose: () => {
       for (const d of disposables) d.dispose();
     },
