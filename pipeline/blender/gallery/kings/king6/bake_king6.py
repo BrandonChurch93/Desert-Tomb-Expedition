@@ -45,7 +45,7 @@ TESSERA = 0.0075        # one piece of stone along the band
 # Colours named from the sheet (linear): lapis blue and turquoise; gold; pale dust.
 LAPIS = (0.010, 0.026, 0.200)
 TURQ = (0.040, 0.300, 0.330)
-GOLD = (0.960, 0.730, 0.270)
+GOLD = (0.716, 0.571, 0.235)   # linear; sRGB about (220, 199, 133): King 1's gold as measured in its albedo map (median 218, 199, 135)
 DUST = (0.560, 0.470, 0.340)
 
 
@@ -221,16 +221,38 @@ def main():
             acc += np.cos((x * d[0] + fr * d[1] + z * d[2]) * k + r.uniform(0, 2 * math.pi))
         return acc / math.sqrt(n)
 
-    hammer = waves(22, 0.110, 1)                         # broad, shallow marks
+    def worley(cell, seed):
+        """Distance to the nearest of the points scattered one to a cell (0 at a point, about 1 between points)."""
+        px, py, pz = x / cell, fr / cell, z / cell
+        ix, iy, iz = np.floor(px).astype(np.int64), np.floor(py).astype(np.int64), np.floor(pz).astype(np.int64)
+        best = np.full(x.shape, 9.0, dtype=np.float32)
+        for ox in (-1, 0, 1):
+            for oy in (-1, 0, 1):
+                for oz in (-1, 0, 1):
+                    cx, cy, cz = ix + ox, iy + oy, iz + oz
+                    n = (cx * 73856093) ^ (cy * 19349663) ^ (cz * 83492791) ^ (seed * 2654435761)
+                    n = (n ^ (n >> 13)) * 1274126177
+                    h1 = ((n & 0xFFFF) / 65535.0)
+                    h2 = (((n >> 16) & 0xFFFF) / 65535.0)
+                    h3 = (((n >> 32) & 0xFFFF) / 65535.0)
+                    d = np.sqrt((cx + h1 - px) ** 2 + (cy + h2 - py) ** 2 + (cz + h3 - pz) ** 2).astype(np.float32)
+                    best = np.minimum(best, d)
+        return best
+
+    # the hammer's marks: shallow dishes of uneven size, one beside the other, with low ridges between
+    dish = np.clip(worley(0.075, 11) / 0.62, 0.0, 1.0) ** 2
+    dish2 = np.clip(worley(0.120, 12) / 0.62, 0.0, 1.0) ** 2
+    hammer_h = 0.65 * dish + 0.35 * dish2                 # 0 in a dish, 1 on a ridge
+    hammer = ((hammer_h - 0.45) / 0.25).astype(np.float32)
     broad = waves(10, 0.45, 2)                           # slow change of tone
     fine = waves(12, 0.018, 3)
 
     alb = np.empty(x.shape + (3,), dtype=np.float32)
     alb[...] = GOLD
-    alb *= (1.0 + 0.045 * broad + 0.02 * hammer)[..., None]
-    rough = (0.225 + 0.045 * broad + 0.030 * hammer + 0.012 * fine).astype(np.float32)
-    metal = np.ones_like(x)
-    height = (0.0007 * hammer + 0.00008 * fine).astype(np.float32)     # metres
+    alb *= (1.0 + 0.030 * broad)[..., None]
+    rough = (0.340 + 0.030 * broad + 0.008 * fine).astype(np.float32)     # King 1's measured roughness, 0.343
+    metal = np.full_like(x, 0.88)                                      # King 1's measured metalness, 0.880
+    height = np.zeros_like(x)                                          # calm, burnished: no dimples (the lead, Dec 3)
     skin = (part == PID["head"]) | (part == PID["fist"])
     height[skin] *= 0.35                                               # the face and the fists are polished smoother
 
@@ -266,7 +288,7 @@ def main():
     metal = np.where(inlay, 0.0, metal)
     height = np.where(inlay, -0.0020 - np.where(joint, 0.0012, 0.0) + 0.0006 * hsh, height)
     height = np.where(border, height + 0.0016, height)
-    rough = np.where(border, 0.20, rough)
+    rough = np.where(border, 0.28, rough)
     # the middle strip's two fine lines and the hem's line
     lines = (part == PID["robe"]) & (n_fr > 0.15) & (zf > 0.096) & (zf < 0.700) & (np.abs(ax - 0.0185) < 0.0011)
     hem = (part == PID["robe"]) & (np.abs(zf - 0.094) < 0.0012)
@@ -298,10 +320,9 @@ def main():
     # the beard and the moustache: rows of curls
     hair = (part == PID["beard"]) | ((part == PID["uraeus"]) & (zf < 0.80))
     # wavy strands that hang down, crossed by the rows of the curls
-    strand = np.sin(2 * math.pi * (x / (0.0050 * H) + 0.55 * np.sin(2 * math.pi * zf / 0.0170) + fr * 9.0))
-    rows_c = np.sin(2 * math.pi * zf / 0.0085)
-    curl = np.clip(0.5 + 0.38 * strand + 0.16 * rows_c, 0.0, 1.0)
-    height = np.where(hair, 0.0030 * curl - 0.0012, height)
+    # small tight curls side by side, each a low dome
+    curl = np.clip(1.0 - worley(0.0080 * H, 21) / 0.70, 0.0, 1.0) ** 0.7
+    height = np.where(hair, 0.0036 * curl - 0.0014, height)
     rough = np.where(hair, rough + 0.06 * (1.0 - curl), rough)
     # the cobra: ribs across its hood
     cobra = (part == PID["uraeus"]) & (zf > 0.84)

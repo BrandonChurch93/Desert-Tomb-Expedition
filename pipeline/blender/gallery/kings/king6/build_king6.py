@@ -583,9 +583,9 @@ def build():
     print(f"[king6] base faces kept: {human_faces}")
     # one level of smoothing subdivision on the face only, so it holds a close view
     hid = PARTS.index("head")
-    z_lo_face = (SHEET["mouth"] - 0.022) * H
+    z_lo_face = (SHEET["mouth"] - 0.010) * H
     z_hi_face = (SHEET["cap_front_edge"] + 0.006) * H
-    face_edges = [e for e in bm.edges if all(v[play] == hid and v.co.y < head_split_y - 0.03 and z_lo_face < v.co.z < z_hi_face for v in e.verts)]
+    face_edges = [e for e in bm.edges if all(v[play] == hid and v.co.y < head_split_y - 0.06 and z_lo_face < v.co.z < z_hi_face for v in e.verts)]
     bmesh.ops.subdivide_edges(bm, edges=face_edges, cuts=1, use_grid_fill=True, smooth=1.0)
     for v in bm.verts:
         if v[play] == 0:
@@ -620,7 +620,7 @@ def build():
           f"brow {L['brow'].z / H:.3f} skull top {L['top'].z / H:.3f} half width with ears {hx / H:.4f} face {face_half / H:.4f}")
 
     # ---- the robe: one closed shell from the neck to the hem, then the foot block ------------------------------
-    NSEG = 64
+    NSEG = 56
     zs = [0.736, 0.730, 0.722, 0.7136, 0.705, 0.697, 0.6887, 0.676, 0.6638, 0.645, 0.6265, 0.600, 0.5767, 0.558,
           0.5393, 0.527, 0.515, 0.502, 0.4895, 0.477, 0.4521, 0.425, 0.400, 0.365, 0.3276, 0.290, 0.2654, 0.228,
           0.2031, 0.1658, 0.1284, 0.108, 0.094]
@@ -772,7 +772,7 @@ def build():
     NB = 40
     y_back_top = ear_front_y + 0.02
     brings = []
-    for t in (0.0, 0.10, 0.22, 0.36, 0.5, 0.64, 0.78, 0.88, 0.95, 1.0):
+    for t in (0.0, 0.10, 0.22, 0.36, 0.5, 0.64, 0.78, 0.88, 0.95, 0.985, 1.0):
         zf = z_ft + (z_bb - z_ft) * t
         zc_frac = (L["chin"].z - z_ft) / (z_bb - z_ft)   # where the chin's height falls on the way down
         a = lerp_table(BEARD_HALF, zf / H) * H
@@ -782,15 +782,17 @@ def build():
         back_y = y_back_top + (front_y + 0.13 - y_back_top) * smooth(t * 1.5)
         cy = 0.5 * (front_y + back_y)
         d = 0.5 * (back_y - front_y)
-        exp = 2.2 + 1.6 * t
+        exp = 2.2 + 0.5 * t
         if t >= 1.0:
-            a, d = a * 0.70, d * 0.70
+            a, d = a * 0.55, d * 0.55
+        elif t >= 0.985:
+            a, d = a * 0.88, d * 0.88
 
         def zfn(th, t=t, zf=zf):
             c = math.cos(th)
             side = smooth(min(1.0, (1 - c) / 0.55))      # 0 at the front, 1 from the cheeks to the back
             ztop_here = z_ft + (z_st - z_ft) * side
-            zb = z_bb - (0.004 if t >= 1.0 else 0.0)
+            zb = z_bb + (0.004 if t < 0.99 else 0.0)
             return ztop_here + (zb - ztop_here) * min(t / 0.95, 1.0) if t < 1.0 else zb
 
         brings.append(superellipse_ring(0, cy, 0, a, d, d, NB, exp=exp, zfn=zfn))
@@ -819,7 +821,7 @@ def build():
     coil_w = SHEET["coil_w"] * H
     z_coil_bot = SHEET["rope_bottom"] * H
     n0 = len(bm.verts)
-    NLOOP = 5
+    NLOOP = 4
     sa, sb = lm["lowerarm_l"]                                     # the arm that lies under the coil
 
     def robe_front_y(x, z):
@@ -841,21 +843,21 @@ def build():
 
     ccx = SHEET["coil_x"] * H
     ccz = z_coil_bot + 0.5 * coil_h
-    offs = ((0.0, 0.0, 1.0), (-0.004, 0.0, 0.925), (0.003, 0.0, 0.85), (-0.002, 0.0, 0.775), (0.002, 0.0, 0.70))
+    offs = ((0.0, 0.0, 1.0), (-0.004, 0.0, 0.85), (0.003, 0.0, 0.70), (-0.002, 0.0, 0.55))   # each loop shows a little over half its rope
     for k in range(NLOOP):
         dx, dz, s_k = offs[k]
         ra, rb = 0.5 * coil_w * s_k - rr, 0.5 * coil_h * s_k - rr
-        dz = (0.5 * coil_h - rr) - rb - 0.002 * k                 # the loops hang from one place: their tops lie together
+        dz = 0.6 * ((0.5 * coil_h - rr) - rb)                 # the loops hang from one place: their tops lie together
         tilt = math.radians(-16.0 + 3.0 * k)
         pts = []
         NP = 32
         for i in range(NP):
-            th = 2 * math.pi * i / NP
+            th = 0.5 * math.pi + 2 * math.pi * i / NP                 # each loop closes at its top, under the fist
             ex, ez = ra * math.cos(th), rb * math.sin(th)
             x = ccx + dx + ex * math.cos(tilt) - ez * math.sin(tilt)
             z = ccz + dz + ex * math.sin(tilt) + ez * math.cos(tilt)
-            pts.append((x, front_y(x, z) - rr * (1.0 + 0.7 * (k % 2)), z))
-        tube(bm, pts + [pts[0]], rr, segs=6, cap=False)
+            pts.append((x, front_y(x, z) - rr * (1.0 + 0.85 * (NLOOP - 1 - k)), z))   # the outer loop lies in front
+        tube(bm, pts + [pts[0]], rr, segs=8, cap=False)
     # the free end, hanging from under the fist
     tail = [(gx - 0.01, gy - 0.006, gz - 0.02), (gx - 0.018, gy - 0.012, gz - 0.12), (gx - 0.03, gy + 0.004, gz - 0.24),
             (gx - 0.035, gy + 0.03, SHEET["rope_tail"] * H + 0.06), (gx - 0.03, gy + 0.05, SHEET["rope_tail"] * H)]

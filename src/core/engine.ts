@@ -944,7 +944,7 @@ export class Engine {
       }
       if (view === 'gallery.king6.close') { // King 6: a close view as a walker in the aisle sees him
         this.setPhase3View('gallery.look'); // King 6
-        this.setCamera([-1.00, -1.85, -77.70], [-3.85, -0.55, -78.90], 52.0); // King 6: the eye at floor (-3.50) + walk.eyeHeightM (1.65)
+        this.setCamera([1.00, -1.85, -78.10], [-3.85, -1.00, -78.90], 50.0); // King 6: the eye at floor (-3.50) + walk.eyeHeightM (1.65)
         const r = this.drawBlockoutFrame(true); // King 6
         return { ...r, view }; // King 6
       } // King 6

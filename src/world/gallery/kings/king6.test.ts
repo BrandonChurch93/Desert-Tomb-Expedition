@@ -2,7 +2,15 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { inKing6StagingBox, KING6_BASE_URL, KING6_PART, KING6_PLACE, KING6_STAGING_BOX } from './king6';
+import {
+  decodeKing6Rgbm,
+  inKing6StagingBox,
+  KING6_BASE_URL,
+  KING6_FIRE_LAYERS,
+  KING6_PART,
+  KING6_PLACE,
+  KING6_STAGING_BOX,
+} from './king6';
 
 const REPO_ROOT = resolve(__dirname, '../../../..');
 const KING6_PUBLIC_DIR = resolve(REPO_ROOT, 'public/assets/gallery/kings/king6');
@@ -82,8 +90,8 @@ describe('King 6 — model, maps and manifest on disk', () => {
     };
     expect(manifest.unit).toBe('gallery');
     expect(manifest.king).toBe('King 6');
-    expect(manifest.files.length).toBe(4);
-    expect(manifest.files.map((f) => f.kind).sort()).toEqual(['albedo', 'model', 'normal', 'orm']);
+    expect(manifest.files.length).toBe(8);
+    expect(manifest.files.map((f) => f.kind).sort()).toEqual(['albedo', 'lightmap', 'lightmap', 'lightmap_meta', 'lightmap_meta', 'model', 'normal', 'orm']);
     for (const entry of manifest.files) {
       const fullPath = resolve(REPO_ROOT, entry.path);
       expect(existsSync(fullPath)).toBe(true);
@@ -128,6 +136,41 @@ describe('King 6 — model, maps and manifest on disk', () => {
     expect((minX + maxX) / 2).toBeLessThan(KING6_PLACE.x + 0.3);
     expect((minZ + maxZ) / 2).toBeGreaterThan(KING6_PLACE.z - 0.15);
     expect((minZ + maxZ) / 2).toBeLessThan(KING6_PLACE.z + 0.15);
+  });
+
+  it('the fire light of his place lies on the second UV set: two layers, one a fire, packed as the bay packs it', () => {
+    const layout = JSON.parse(readFileSync(resolve(REPO_ROOT, 'world/layout.json'), 'utf8')) as {
+      areas: Array<{ id: string; fires: Array<{ name: string; p: [number, number, number] }> }>;
+    };
+    const fires = layout.areas.find((a) => a.id === '7')!.fires;
+    expect(KING6_FIRE_LAYERS.map((l) => l.fireId)).toEqual(['left_2', 'left_3']);
+    for (const layer of KING6_FIRE_LAYERS) {
+      const png = readFileSync(resolve(REPO_ROOT, 'public' + layer.png));
+      expect(png.subarray(1, 4).toString('latin1')).toBe('PNG');
+      expect(png.readUInt32BE(16)).toBe(1024);
+      expect(png.readUInt32BE(20)).toBe(1024);
+      expect(png[25]).toBe(6); // RGBA: the multiplier lies in the alpha
+      const meta = JSON.parse(readFileSync(resolve(REPO_ROOT, 'public' + layer.meta), 'utf8')) as {
+        group: string; fireId: string; fireIndex: number; firePosition: [number, number, number];
+        encoding: string; power: number; range: number; premultiplyAlpha: boolean; width: number; height: number;
+      };
+      expect(meta.group).toBe('fires');
+      expect(meta.fireId).toBe(layer.fireId);
+      expect(meta.fireIndex).toBe(layer.torchIndex);
+      expect(meta.encoding).toBe('rgbm_pow4');
+      expect(meta.power).toBe(4);
+      expect(meta.premultiplyAlpha).toBe(false);
+      expect(meta.range).toBeGreaterThan(0);
+      // the flame point is the layout's, and it is one of the two nearest to the plinth
+      const fire = fires.find((f) => f.name === `Wall torch on pillar, ${layer.fireId.replace('_', ' ')}`)!;
+      expect(meta.firePosition).toEqual(fire.p);
+      expect(Math.abs(fire.p[2] - KING6_PLACE.z)).toBeLessThan(2.0);
+    }
+    const [r, g, b] = decodeKing6Rgbm(255, 128, 0, 255, 10);
+    expect(r).toBeCloseTo(10, 6);
+    expect(g).toBeCloseTo(10 * (128 / 255), 6);
+    expect(b).toBe(0);
+    expect(decodeKing6Rgbm(255, 255, 255, 128, 16)[0]).toBeCloseTo(16 * Math.pow(128 / 255, 4), 6);
   });
 
   it('each map is a 2048 x 2048 PNG', () => {

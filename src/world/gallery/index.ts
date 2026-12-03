@@ -206,6 +206,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   // King 6 (branch agent/king6-mpfb, in work): the model of King 6 loads after the first bay; the staging figure at its
   // plinth is hidden, not deleted. The promise below stands in for bay1Ready so that stills wait for King 6 too.
   let loadedKing6: LoadedGalleryKing6 | null = null; // King 6
+  let lastKing6Lit: readonly boolean[] = options.initialTorchesLit ?? LOOK_SAMPLE_TORCHES_LIT; // King 6: the lit flags as last set, for the fire layers baked on his second UV set
   const king6Ready: Promise<LoadedGalleryBay1 | null> = bay1Ready.then(async (bay) => { // King 6
     if (typeof window === 'undefined' || disposed) return bay; // King 6
     try { // King 6
@@ -213,6 +214,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
       if (disposed) { loaded.dispose(); return bay; } // King 6
       loadedKing6 = loaded; // King 6
       hideKing6CodeStaging(meshes); // King 6
+      loaded.setLitTorches(lastKing6Lit); // King 6
       group.add(loaded.group); // King 6
     } catch (err) { // King 6
       console.warn('[gallery.king6] load failed:', err); // King 6
@@ -223,6 +225,8 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   const setLitTorches = (litFlags: readonly boolean[], timeS = 0): void => {
     torches.setLitTorches(litFlags, timeS);
     lastBay1Lit = litFlags[0] ?? false;
+    lastKing6Lit = litFlags; // King 6
+    loadedKing6?.setLitTorches(litFlags); // King 6
     if (builtBay1) {
       builtBay1.setTorchLit(lastBay1Lit, Math.round(timeS * 60));
     }
