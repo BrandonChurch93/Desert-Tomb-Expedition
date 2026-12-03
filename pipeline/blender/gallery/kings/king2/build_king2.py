@@ -84,6 +84,9 @@ HORN_FWD = [0.0, 0.0, 0.0, 0.002, 0.006, 0.012, 0.018, 0.028, 0.040, 0.050, 0.05
 # the front half, the two at the sides edge-on. (22 round, 11 on the front half, until follow-up 5.)
 ROBE_SCALES_ROUND = 18
 LEGS_IN, ANKLE_THICK = 5.0, 2.25
+SKULL_BACK = 0.55                       # the back half of the skull, drawn in under the cap (follow-up 7)
+NOSE_LONG, BROW_OUT, EYE_IN, FOLD_IN = 0.0, 0.10, 0.06, 0.07   # the nose is not made longer: on the sheet it ends 0.035 H under the eyes, on the mesh 0.041 H   # the face's large form, parts of the eyes' distance (follow-up 7)
+HORN_DEEP, HORN_BACK, HORN_FWD_K = 1.45, 0.040, 1.6    # the horn's section front to back, its start behind the cap's middle, its way forward (follow-up 7)
 F_CAP_EDGE, CAP_ARCH = 0.927, 0.009     # the cap's lower edge at its sides, and its rise in the middle (measure_sheet_2.py: 0.929 to 0.932, 0.937)
 
 
@@ -134,8 +137,8 @@ def loft(bm, rings, mat=M_GOLD, cap0=False, cap1=False, closed=True):
     return out
 
 
-def tube(bm, pts, radii, segs=10, mat=M_GOLD, cap=True, up=Vector((0, 1, 0))):
-    """A round tube along a path, with parallel-transported rings."""
+def tube(bm, pts, radii, segs=10, mat=M_GOLD, cap=True, up=Vector((0, 1, 0)), deep=1.0):
+    """A tube along a path, with parallel-transported rings; `deep` widens the section along `up` (1.0: round)."""
     rings = []
     n = len(pts)
     ref = None
@@ -149,7 +152,13 @@ def tube(bm, pts, radii, segs=10, mat=M_GOLD, cap=True, up=Vector((0, 1, 0))):
         else:
             ref = (ref - d * ref.dot(d)).normalized()
         side = d.cross(ref).normalized()
-        rings.append([pts[i] + (ref * math.cos(2 * math.pi * k / segs) + side * math.sin(2 * math.pi * k / segs)) * radii[i] for k in range(segs)])
+        if deep != 1.0:
+            # the section's long axis is `up` itself (its part across the path), not a transported frame: seen along
+            # `up` the tube is exactly as wide as its radii say, however deep it is
+            q = up - d * up.dot(d)
+            if q.length > 0.25:
+                ref = q.normalized(); side = d.cross(ref).normalized()
+        rings.append([pts[i] + (ref * (deep * math.cos(2 * math.pi * k / segs)) + side * math.sin(2 * math.pi * k / segs)) * radii[i] for k in range(segs)])
     return loft(bm, rings, mat=mat, cap0=cap, cap1=cap)
 
 
@@ -178,12 +187,16 @@ def make_body(H):
         ("eyes/l-eye-push1-in.target.gz", 0.6), ("eyes/r-eye-push1-in.target.gz", 0.6),      # deep-set under the brow
         ("eyes/l-eye-push2-in.target.gz", 0.6), ("eyes/r-eye-push2-in.target.gz", 0.6),
         ("eyes/l-eye-height2-incr.target.gz", 0.6), ("eyes/r-eye-height2-incr.target.gz", 0.6),   # open
+        ("eyes/l-eye-scale-incr.target.gz", 0.8), ("eyes/r-eye-scale-incr.target.gz", 0.8),       # large, as the sheet's (follow-up 7)
+        # the sheet's eyes stand 0.055 H apart (measured in its face, eye to eye), the mesh's stood 0.047 H apart
+        ("eyes/l-eye-trans-out.target.gz", 1.0), ("eyes/r-eye-trans-out.target.gz", 1.0),
         ("forehead/forehead-bulge-incr.target.gz", 0.5),
         ("eyes/l-eye-bag-incr.target.gz", 0.7), ("eyes/r-eye-bag-incr.target.gz", 0.7),
         ("eyes/l-eye-eyefold-down.target.gz", 0.5), ("eyes/r-eye-eyefold-down.target.gz", 0.5),
         ("cheek/l-cheek-bones-incr.target.gz", 0.7), ("cheek/r-cheek-bones-incr.target.gz", 0.7),
         ("cheek/l-cheek-inner-incr.target.gz", 0.4), ("cheek/r-cheek-inner-incr.target.gz", 0.4),
-        ("nose/nose-scale-horiz-incr.target.gz", 0.5), ("nose/nose-scale-vert-incr.target.gz", 0.3),
+        ("nose/nose-scale-horiz-incr.target.gz", 0.9), ("nose/nose-scale-vert-incr.target.gz", 0.3),
+        ("nose/nose-volume-incr.target.gz", 0.8), ("nose/nose-scale-depth-incr.target.gz", 0.8),   # a broad, strong nose (follow-up 7)
         ("nose/nose-hump-incr.target.gz", 0.4), ("nose/nose-width3-incr.target.gz", 0.4),
         ("mouth/mouth-scale-horiz-incr.target.gz", 0.2), ("mouth/mouth-angles-down.target.gz", 0.6),
         ("ears/l-ear-scale-incr.target.gz", 0.5), ("ears/r-ear-scale-incr.target.gz", 0.5),
@@ -365,6 +378,16 @@ def make_body(H):
         if v.co.z > zb0:
             t = min(1.0, (v.co.z - zb0) / (zb1 - zb0))
             v.co.x *= 1.0 + (k_in - 1.0) * t * t * (3 - 2 * t)
+    # Follow-up 7: the skull's back is drawn in as well, so the cap round it is about as deep as it is wide (it was
+    # 0.72 m deep at its top against 0.525 m across and read as a tall bucket from the aisle).
+    hv = [v for v in bm.verts if v.co.z > F_CHIN * H]
+    y_f, y_b = min(v.co.y for v in hv), max(v.co.y for v in hv)
+    y_mid = 0.5 * (y_f + y_b)
+    for v in hv:
+        if v.co.y > y_mid:
+            t = min(1.0, (v.co.z - F_CHIN * H) / (0.03 * H))
+            v.co.y = y_mid + (v.co.y - y_mid) * (1.0 + (SKULL_BACK - 1.0) * t * t * (3 - 2 * t))
+    sculpt_face(bm, lmk, H)
     # Soles exactly on z = 0 after the feet were enlarged.
     zmin = min(v.co.z for v in bm.verts)
     for v in bm.verts:
@@ -382,6 +405,51 @@ def make_body(H):
     info = {"s_b": s_b, "s_h": s_h, "s_hx": s_hx, "eye_rad": eye_rad * s_hx, "z_chin_built": F_CHIN * H - zmin}
     print("K2 body scales", info)
     return bm, lmk, info
+
+
+def sculpt_face(bm, lmk, H):
+    """Follow-up 7: the face's large form, by the sheet: a heavy brow over deep-set eyes, a long nose, lines beside
+    the mouth, bags under the eyes. MPFB's own face is moved, nothing is made new; lengths are parts of the eyes'
+    distance d. The figure faces -Y."""
+    el, er = lmk["eye_l"], lmk["eye_r"]
+    d = abs(el.x - er.x)
+    ze = 0.5 * (el.z + er.z)
+    front = [v for v in bm.verts if v.co.z > F_CHIN * H and v.co.y < lmk["head"].y]
+    tip = min((v for v in front if abs(v.co.x) < 0.1 * d and ze - 1.3 * d < v.co.z < ze - 0.2 * d), key=lambda v: v.co.y).co.copy()
+    z_base = tip.z - 0.14 * d
+    g = lambda q: math.exp(-q * q)
+    for v in front:
+        p = v.co
+        ax = abs(p.x)
+        dy = dz = 0.0
+        # the nose: longer, its tip lower and further forward
+        wn = g(ax / (0.30 * d)) * g((p.z - tip.z) / (0.34 * d)) * g((p.y - tip.y) / (0.45 * d))
+        dz -= NOSE_LONG * d * wn; dy -= 0.10 * d * wn
+        # the brow: a heavy ridge that overhangs the eyes, knitted over the nose
+        wx = 1.0 if ax < 1.0 * d else max(0.0, 1.0 - (ax - 1.0 * d) / (0.45 * d))
+        wb = g((p.z - (ze + 0.36 * d)) / (0.20 * d)) * wx
+        dy -= BROW_OUT * d * wb * (1.0 + 0.35 * g(ax / (0.22 * d))); dz -= 0.06 * d * wb
+        # the sockets: lids and eyes set back under the ridge
+        for e in (el, er):
+            ws = g(math.hypot((p.x - e.x) / (0.44 * d), (p.z - e.z) / (0.27 * d)))
+            dy += EYE_IN * d * ws
+            # the bag under the eye: a groove along its lower rim
+            if p.z < e.z - 0.10 * d:
+                r = math.hypot(p.x - e.x, (p.z - e.z) * 1.25)
+                dy += 0.035 * d * g((r - 0.50 * d) / (0.08 * d))
+        # the lines beside the mouth: from the nose's wing down and outward
+        ax0, az0, ax1, az1 = 0.33 * d, z_base + 0.06 * d, 0.66 * d, z_base - 0.80 * d
+        ux, uz = ax1 - ax0, az1 - az0
+        t = max(0.0, min(1.0, ((ax - ax0) * ux + (p.z - az0) * uz) / (ux * ux + uz * uz)))
+        dist = math.hypot(ax - (ax0 + ux * t), p.z - (az0 + uz * t))
+        wf = g(dist / (0.085 * d))
+        dy += FOLD_IN * d * wf
+        # the cheek beside the line stands out a little, so the line reads as a fold
+        dy -= 0.030 * d * g((dist - 0.20 * d) / (0.10 * d)) * (1.0 if ax > ax0 + ux * t else 0.0) * g((p.z - (az0 - 0.2 * d)) / (0.5 * d))
+        p.y += dy; p.z += dz
+    for k in ("eye_l", "eye_r"):
+        lmk[k] = lmk[k] + Vector((0.0, EYE_IN * d * 0.93, 0.0))
+    print("K2 face: eyes' distance %.3f m, nose tip z %.3f H" % (d, tip.z / H))
 
 
 # ----------------------------------------------------------------------------------------------
@@ -410,13 +478,16 @@ def make_headdress(bm, H, body_bvh, lmk):
     # (height above the lower edge / cap height, half-width as a part of the top's): a low drum that flares a little,
     # its upper edge rounded, closed by a low dome; no rim, no visor. The lower edge arches over the brow as on the
     # sheet (measure_sheet_2.py: 0.937 in the middle, 0.929 to 0.932 at the sides; the brow line is F_BROW).
-    prof = [(-0.05, None), (0.0, None), (0.30, None), (0.58, None), (0.74, 1.0), (0.82, 0.985), (0.88, 0.94),
-            (0.925, 0.84), (0.96, 0.66), (0.985, 0.40), (1.0, 0.14)]
+    # Follow-up 7: the drum ends in a crisp edge at 0.982 H (measure_sheet_2.py: the width is full up to there), and
+    # the dome over it is low: 0.994 to 0.997 at 0.034 H from the middle, 0.989 to 0.991 at 0.052 H (the sheet's
+    # outline of the top). Until then the full width ran up to 0.988 and the top read as a tall, rounded block.
+    prof = [(-0.05, None), (0.0, None), (0.30, None), (0.58, None), (0.715, 1.0), (0.745, 0.985), (0.80, 0.90),
+            (0.86, 0.72), (0.935, 0.47), (0.98, 0.26), (1.0, 0.10)]
     arch = CAP_ARCH * H
     rings = []
     for hgt, fx in prof:
         if fx is None:
-            rx = rx_s + (rx_t - rx_s) * max(0.0, hgt) / 0.74 - (0.02 if hgt < 0 else 0.0)
+            rx = rx_s + (rx_t - rx_s) * max(0.0, hgt) / 0.715 - (0.02 if hgt < 0 else 0.0)
         else:
             rx = rx_t * fx
         rx = max(rx, 0.03)
@@ -427,7 +498,7 @@ def make_headdress(bm, H, body_bvh, lmk):
             c, s = math.cos(a), math.sin(a)
             z_low = z0 + arch * max(0.0, c) ** 2            # the front of the lower edge stands a little higher
             z = z_low + hgt * (z1 - z_low) if hgt >= 0 else z_low + hgt * (z1 - z0)
-            e = 2.6  # a soft square in plan, so the drum keeps its full width seen from the front
+            e = 2.25  # a soft square in plan, rounder than before (2.6), so its corners do not swell the cap seen from the aisle
             ring.append(Vector((head_c.x + rx * math.copysign(abs(s) ** (2 / e), s), head_c.y - ry * math.copysign(abs(c) ** (2 / e), c), z)))
         rings.append(ring)
     loft(bm, rings, cap0=True, cap1=True)
@@ -453,11 +524,11 @@ def make_headdress(bm, H, body_bvh, lmk):
         n = len(line) - 1
         for i, q in enumerate(line):
             t = i / n
-            y = head_c.y + 0.012 * H - line_f[i] * H     # the sweep passes before the first turn's outer leg, as on the sheet
+            y = head_c.y + HORN_BACK * H - HORN_FWD_K * line_f[i] * H     # the sweep passes before the first turn's outer leg, as on the sheet
             pts.append(Vector((sg * q.x * H, y, q.z * H)))
             rr = line_r[i] * H     # half the sheet's thickness at this point of the horn
             rad.append(rr * (1.06 if i % 2 == 0 else 0.94))   # the horn's ribs
-        tube(bm, pts, rad, segs=8, cap=True)
+        tube(bm, pts, rad, segs=10, cap=True, deep=HORN_DEEP)   # a ram's horn is deeper than it is thick seen from the front
     return {"cap_centre": head_c, "cap_rx_base": rx_s, "cap_rx_top": rx_t, "cap_depth": depth}
 
 
@@ -471,7 +542,7 @@ def make_beard(bm, H, body_bvh, lmk):
     eye_y = lmk["eye_l"].y
     chin_hit = body_bvh.ray_cast(Vector((0, -3, F_CHIN * H + 0.03)), Vector((0, 1, 0)))
     y_chin = chin_hit[0].y if chin_hit[0] is not None else eye_y - 0.1
-    NU, NV = 25, 10
+    NU, NV = 37, 14     # 18 strands across, each a ridge between two grooves (follow-up 7: 12 straight ones read as a board)
     grid = []
     for iv in range(NV + 1):
         v = iv / NV
@@ -482,7 +553,8 @@ def make_beard(bm, H, body_bvh, lmk):
             cleft = 0.003 * H * math.exp(-(u / 0.10) ** 2) - 0.003 * H * (1 - abs(u))
             z = zt + (zb + cleft - zt) * v
             hw = hw_top + (hw_bot - hw_top) * v ** 0.7
-            x = u * hw
+            # the strands wave from side to side as they fall, row after row, as on the sheet
+            x = u * hw + 0.0028 * H * math.sin(2 * math.pi * 2.7 * v + 1.1 * math.pi * u) * min(1.0, v * 3.0) * (1 - abs(u) ** 6)
             # the upper rows lie on the face; lower rows hang as a block before the chest
             y_free = y_chin - 0.035 - 0.05 * (1 - abs(u) ** 2.2) + 0.10 * abs(u) ** 3 - 0.01 * math.sin(v * math.pi)
             hit = body_bvh.ray_cast(Vector((x, -3.0, z)), Vector((0, 1, 0)))
@@ -495,7 +567,8 @@ def make_beard(bm, H, body_bvh, lmk):
                 y = y_tuck * (1 - k) + y_free * k
             else:
                 y = y_free
-            y += (0.007 if iu % 2 else -0.007) * min(1.0, v * 4)      # the beard's strands, cut as grooves
+            y += (0.010 if iu % 2 else -0.010) * min(1.0, v * 4)      # the beard's strands, cut as grooves
+            y -= 0.012 * (1.0 - abs(math.sin(math.pi * 3.0 * v))) * min(1.0, v * 4)   # three rows of locks, each standing out at its end
             row.append(Vector((x, y, z)))
         grid.append(row)
     vs = [[bm.verts.new(p) for p in row] for row in grid]
@@ -792,6 +865,12 @@ def make_held(bm, H, lmk):
     for s0, s1 in strips:
         for i in range(n):
             f = bm.faces.new((s0[i], s0[i + 1], s1[i + 1], s1[i])); f.material_index = M_STEEL; f.smooth = True; SHELL.append(f)
+    ed = bm.loops.layers.float.get("k2_edge") or bm.loops.layers.float.new("k2_edge")
+    edge_v = set(vi_f) | set(vi_b)
+    for f in bm.faces:
+        if f.material_index == M_STEEL:
+            for l in f.loops:
+                l[ed] = 1.0 if l.vert in edge_v else 0.0   # the blade's cutting edge (inner), for the maps: brighter
     for i in (0, n):
         ring = [vo_f[i], vm_f[i], vi_f[i], vi_b[i], vm_b[i], vo_b[i]]
         f = bm.faces.new(ring if i == n else ring[::-1]); f.material_index = M_STEEL; SHELL.append(f)

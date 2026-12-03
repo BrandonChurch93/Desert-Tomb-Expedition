@@ -51,4 +51,19 @@ def stations(mask, cx, hpx, y_sole):
     out["tip_lowest"] = round((y_sole - tip_rows.max()) / hpx, 4)
     sweep = mask[:, int(round(cx + 0.150 * hpx))]
     out["sweep_top_at_x_0.150"] = round((y_sole - np.where(sweep)[0].min()) / hpx, 4) if sweep.any() else None
+    # Follow-up 7: the large form. The horn's area seen from the front (parts of H squared: its mass), and row by row
+    # the runs of the mask outward from the cap's side (start and end, as distances from the centre line).
+    out["area_front_H2"] = round(float(mask.sum()) / (hpx * hpx), 5)
+    rows = {}
+    for h in (0.925, 0.935, 0.945, 0.955, 0.965, 0.975, 0.985):
+        line = mask[int(round(y_sole - h * hpx)), :]
+        idx = np.where(line)[0]
+        runs, start = [], None
+        for i in range(len(line)):
+            if line[i] and start is None:
+                start = i
+            if start is not None and (i == len(line) - 1 or not line[i + 1]):
+                runs.append([round((start - cx) / hpx, 4), round((i + 1 - cx) / hpx, 4)]); start = None
+        rows[str(h)] = [r for r in runs if r[1] - r[0] > 0.003]
+    out["rows_runs_from_centre"] = rows
     return out

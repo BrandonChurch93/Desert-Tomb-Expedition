@@ -1,6 +1,6 @@
 """Stills of King 2 from the sheet's own angle (front, level), framed as the figure stands on its sheet.
 
-  blender --background --python pipeline/blender/gallery/kings/king2/render_king2.py -- clay|maps [out.png] [samples] [close]
+  blender --background --python pipeline/blender/gallery/kings/king2/render_king2.py -- clay|maps [out.png] [samples] [close|walk [zoom]]
 Reads out/work/k2/king2_build.blend (build_king2.py); in the mode "maps", out/work/k2/king2_baked.blend (bake_king2.py).
 The clay still keeps one fixed camera (the figure in the middle of the frame); the still with maps stands the figure
 at the sheet's own column. Draws nothing on the picture.
@@ -41,6 +41,15 @@ cam.location = base + fwd * dist; cam.location.z = cz
 look = Vector((base.x, base.y, cz)) - cam.location
 cam.rotation_euler = look.to_track_quat("-Z", "Y").to_euler()
 sc.camera = cam
+if len(argv) > 3 and argv[3] == "walk":
+    # the walker's view of the world's close still (engine.ts, gallery.king2.close): from the aisle, low, a little to
+    # the side: camera [0.0, -1.90, -76.6], target [3.85, -1.12, -78.90], 52 degrees upright, in three.js's space
+    cam.location = base + Vector((-3.85, -2.30, 0.90))
+    cam.rotation_euler = ((base + Vector((0.0, 0.0, 1.68))) - cam.location).to_track_quat("-Z", "Y").to_euler()
+    cam_d.sensor_fit = "VERTICAL"; cam_d.sensor_height = 24.0; cam_d.lens = 12.0 / math.tan(math.radians(26.0))
+    if len(argv) > 4:   # the head alone, from the same place
+        cam.rotation_euler = ((base + Vector((0.0, 0.0, 0.90 * H))) - cam.location).to_track_quat("-Z", "Y").to_euler()
+        cam_d.lens *= float(argv[4])
 if mode == "maps" and not close:
     # framed as the figure stands on its sheet: its middle at column 1065 of 2720 (measure_sheet.py)
     cam_d.shift_x = (1360.0 - 1065.0) / 2720.0

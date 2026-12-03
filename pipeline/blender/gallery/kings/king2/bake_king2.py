@@ -38,8 +38,9 @@ GOLD_A, GOLD_B = srgb(255, 222, 140), srgb(246, 208, 122)   # baked with grime: 
 GOLD_METAL = 0.91
 # The sheet's scales as lit there, medians by code: red (99, 39, 33), green (48, 72, 54), blue (43, 41, 71): deep and matt.
 STONE = {"k2_inlay_red": srgb(122, 44, 38), "k2_inlay_green": srgb(54, 90, 66), "k2_inlay_blue": srgb(50, 48, 98)}
-BEARD, MOUSTACHE, STEEL = srgb(82, 84, 138), srgb(100, 104, 150), srgb(140, 144, 152)   # the moustache is the beard's blue stone, a tone lighter, as on the sheet
+BEARD, MOUSTACHE, STEEL = srgb(82, 84, 138), srgb(100, 104, 150), srgb(158, 163, 172)   # the moustache is the beard's blue stone, a tone lighter, as on the sheet
 DUST, GRIME = srgb(178, 160, 132), srgb(46, 32, 20)
+STEEL_EDGE = srgb(222, 225, 230)
 
 
 class G:
@@ -177,9 +178,13 @@ def build_material(mat):
         rough, metal, gold_mask = 0.62, 0.0, 0.0
         nrm = g.bump(wave.outputs["Fac"], 0.8, 0.008)
     else:  # steel of the sickle
+        # Follow-up 7: pale worn steel with a brighter edge: a metal with steel's colour and roughness.
         scr = g.noise(P, 60.0, 2.0)
-        col = g.mix(scr, tuple(c * 0.7 for c in STEEL[:3]) + (1.0,), STEEL)
-        rough, metal, gold_mask = g.lerp(scr, 0.38, 0.56), 1.0, 0.0   # a darker, worn steel, no mirror
+        att = g.node("ShaderNodeAttribute", attribute_name="k2_edge")
+        edge = g.ramp(att.outputs["Fac"], 0.45, 0.95)     # the cutting edge, marked on the mesh by build_king2.py
+        col = g.mix(scr, tuple(c * 0.82 for c in STEEL[:3]) + (1.0,), STEEL)
+        col = g.mix(edge, col, STEEL_EDGE)
+        rough, metal, gold_mask = g.lerp(edge, g.lerp(scr, 0.36, 0.50), 0.24), 1.0, 0.0   # worn, no mirror; the edge is honed
         nrm = g.bump(scr, 0.35, 0.002)
 
     # Grime in the creases, then pale dust settled on faces that look up.
@@ -202,7 +207,7 @@ def build_material(mat):
     nt.links.new(geo.outputs["Normal"], sep.inputs[0])
     up = g.ramp(sep.outputs["Z"], 0.45, 0.95)
     dust = g.math("MULTIPLY", up, g.lerp(g.noise(P, 7.0), 0.20, 0.75), clamp=True)
-    col = g.mix(dust, col, DUST)
+    # Follow-up 7: nothing of dust in the albedo; the dust on faces that look up is in the roughness only.
     rough = g.lerp(dust, rough, 0.92)
     metal = g.lerp(dust, metal, 0.0) if name not in ("k2_gold", "k2_eye") and name not in STONE else metal   # dust lies on the gold in albedo and roughness; the gold under it stays metal
 

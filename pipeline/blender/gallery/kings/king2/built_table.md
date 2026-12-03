@@ -11,14 +11,14 @@
 | cape_bottom_at_sides | 0.614 | 0.614 | -0.000 |
 | shoulders | 0.768 | 0.773 | +0.005 |
 | cape_top_at_neck | 0.787 | 0.786 | -0.001 |
-| beard_bottom | 0.735 | 0.734 | -0.002 |
+| beard_bottom | 0.735 | 0.733 | -0.002 |
 | chin_under_lip_ESTIMATED | 0.827 | hidden |  |
 | beard_top | 0.851 | 0.851 | +0.001 |
 | eyes | 0.899 | 0.891 | -0.009 |
 | brow_crown_base | 0.909 | 0.927 | +0.018 |
-| horn_curl_bottom | 0.911 | 0.912 | +0.001 |
+| horn_curl_bottom | 0.911 | 0.908 | -0.002 |
 | crown_top | 1.000 | 1.000 | +0.000 |
-| horn_top | 1.008 | 1.008 | +0.000 |
+| horn_top | 1.008 | 1.007 | -0.001 |
 | sickle_tip_top | 0.869 | 0.866 | -0.002 |
 | sickle_blade_bottom | 0.695 | hidden |  |
 
@@ -27,7 +27,7 @@
 | shoulders_cape | 0.339 | 0.353 | +0.014 |
 | elbows | 0.357 | 0.346 | -0.011 |
 | head_with_ears | 0.138 | 0.133 | -0.005 |
-| beard | 0.089 | 0.096 | +0.007 |
+| beard | 0.089 | 0.097 | +0.008 |
 | crown_base | 0.126 | 0.125 | -0.001 |
 | crown_top | 0.145 | 0.150 | +0.005 |
 | horn_span | 0.337 | 0.342 | +0.005 |
@@ -49,4 +49,4 @@
 | rod top | 0.719 | 0.719 |
 | rod bottom | 0.541 | 0.541 |
 
-Triangles: 38458. Whole width 1.28 m, depth 1.06 m.
+Triangles: 40594. Whole width 1.28 m, depth 1.06 m.
