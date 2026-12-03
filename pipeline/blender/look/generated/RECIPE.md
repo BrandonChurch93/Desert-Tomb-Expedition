@@ -39,3 +39,34 @@
 - Takes made: `1` of `4` (`work.takesPerAsset`)
 - Prompt: `Flat front-on orthographic PBR albedo texture of a single ancient painted tomb wall bay panel matching the side walls behind the golden kings in image 1 and image 2. Top edge has a narrow horizontal ornamental frieze border of alternating turquoise, crimson, lapis, and gold geometric blocks. Main upper 72 percent is a deep weathered royal indigo-lapis blue plaster field painted with an original ancient desert-kingdom ceremonial standing figure in flat side profile wearing a white linen kilt and gold-and-turquoise collar (original fictional design, no real-world monument copy, no hieroglyphs or readable text), weathered with fine plaster cracks, subtle mineral staining, and two small chipped-plaster patches exposing rough warm tan sandstone underneath. Lower 22 percent is separated by a crisp horizontal antique-gold and turquoise border stripe above a deep weathered terracotta-crimson plaster dado band with fine desert sand dust along the bottom edge. Completely flat orthographic wall elevation, even shadowless diffuse lighting, zero perspective, no cast shadows, no text, no watermark.`
 - Why kept: Checked by eye beside `LOOK` and `S08`; matches the deep royal lapis plaster field, upper geometric block frieze, original ceremonial profile figure (no hieroglyphs/text), exposed sandstone flake patches, gold/turquoise dado trim, and dusty terracotta lower dado.
+
+## 4. `king1_gold_surface_t1.png`
+- Path: `pipeline/blender/look/generated/king1_gold_surface_t1.png`
+- Size: `1254x1254`, RGB PNG
+- SHA-256: `930f09693caefb144efbfbd3bcafd6254eb79f4379d0ec121b5976e549d18373`
+- Target part: `gallery.gold-kings-eight-designs` (King 1, `king_left1` gold surface across face, chest, arms, hands, crown, and robe gold chevrons)
+- Tool & model: `generate_image` (workspace picture generator), model `gpt_image_2_6_sunburst` (OpenAI, named explicitly per `ASSETS.md`, Terms of the tools)
+- Inputs passed as references:
+  - Image 1 (`T-D`): `references/approved/Desert Tomb Expedition - DS K1 - 2720x1530.png`
+  - Image 2 (`LOOK`): `references/approved/Desert Tomb Expedition - R2 1B - 2720x1530.png`
+- Takes made: `1` of `4` (`work.takesPerAsset`)
+- Prompt: `Seamless tileable flat orthographic PBR albedo texture sheet of hammered antique burnished royal gold matching the leftmost golden king statue in image 1 and the aged tomb gold in image 2. Even fine hand-hammered dimples, delicate micro-scratches, subtle warm antique gold patina evenly distributed across the entire sheet with NO dark blotches, NO clumped dirt specks, NO border, NO text, NO watermark. Completely flat orthographic overhead lighting, zero perspective, zero specular glare.`
+- Why kept: Checked unmarked beside `T-D` and `LOOK`; seamless, even hand-hammered burnished antique gold (median sRGB `201, 136, 43`) with zero blotches or clumped dirt specks.
+- Derived baked maps (new files baked by `pipeline/blender/look/bake_bay1_materials.py`, Cycles 4096x4096 PNG; Blender PNG baking drops source metadata blocks while this original stays untouched in the repo):
+  - `public/assets/gallery/bay1/maps/king_left1_albedo.png` (`abc02af060b905f4e1762f44dc08071d63dece5f25fdc88789f55cd58f25abb9`)
+  - `public/assets/gallery/bay1/maps/king_left1_normal.png` (`bda038837740a6204908de1ef500876f6183faff80598f4cea93441a2a6fa163`)
+  - `public/assets/gallery/bay1/maps/king_left1_orm.png` (`c887a795850dc155ff8eccb02eb8e40b3d8f740bfebca2d5b9db33252b5167d9`)
+
+## 5. `king1_inlay_surface_t1.png`
+- Path: `pipeline/blender/look/generated/king1_inlay_surface_t1.png`
+- Size: `1254x1254`, RGB PNG
+- SHA-256: `caaee35683707032937c77261fb991b600300ba092ba6d17726d6f991969af31`
+- Target part: `gallery.gold-kings-eight-designs` (King 1, `king_left1` collar and robe lapis-lazuli stone inlay)
+- Tool & model: `generate_image` (workspace picture generator), model `gpt_image_2_6_sunburst` (OpenAI, named explicitly per `ASSETS.md`, Terms of the tools)
+- Inputs passed as references:
+  - Image 1 (`T-D`): `references/approved/Desert Tomb Expedition - DS K1 - 2720x1530.png`
+  - Image 2 (`LOOK`): `references/approved/Desert Tomb Expedition - R2 1B - 2720x1530.png`
+- Takes made: `1` of `4` (`work.takesPerAsset`)
+- Prompt: `Seamless tileable flat orthographic PBR albedo texture sheet of ancient dark royal lapis-lazuli inlaid stone matching the dark indigo-blue chevron stripes and broad collar stone bands on the leftmost golden king statue in image 1 and the tomb inlays in image 2. Deep dark matte-polished royal indigo-navy lapis stone (muted dark blue, NOT bright neon blue) with subtle natural mineral grain and tiny sparse gold pyrite flecks, even across the entire sheet with NO border, NO text, NO watermark. Completely flat orthographic overhead lighting, zero perspective, zero specular glare.`
+- Why kept: Checked unmarked beside `T-D` and `LOOK`; seamless dark royal indigo-lapis stone (median sRGB `12, 19, 67`) with fine natural mineral grain and sparse gold pyrite flecks, calibrated in `bake_bay1_materials.py` to `T-D`'s measured lapis median (`34, 28, 64`).
+- Derived baked maps: baked jointly into `public/assets/gallery/bay1/maps/king_left1_{albedo,normal,orm}.png` via `pipeline/blender/look/bake_bay1_materials.py` (sha256s above).

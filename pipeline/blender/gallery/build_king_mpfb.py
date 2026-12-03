@@ -250,16 +250,16 @@ def _pose_king_crossed_arms(rig):
                 bpy.context.view_layer.update()
                 _rotate_pose_bone_world(rig, bname, Quaternion(axis_hint, math.radians(deg)))
 
-        # 4. Curl all 4 fingers cleanly INWARD into a tight closed statue fist around the sceptre stem
+        # 4. Curl all 4 fingers cleanly INWARD into a tight closed statue fist around the sceptre stem (Follow-Up 24)
         for finger in ("index", "middle", "ring", "pinky"):
-            for idx_seg, deg in enumerate((78.0, 90.0, 70.0), start=1):
+            for idx_seg, deg in enumerate((82.0, 94.0, 62.0), start=1):
                 bname = f"{finger}_0{idx_seg}_{side}"
                 if bname not in rig.pose.bones:
                     continue
                 _curl_toward_palm(bname, deg, across)
 
-        # 5. Curl thumb snugly across the front of the curled index/middle fingers
-        for idx_seg, deg in enumerate((46.0, 54.0, 40.0), start=1):
+        # 5. Curl thumb snugly across the front of the curled index/middle knuckles
+        for idx_seg, deg in enumerate((48.0, 56.0, 38.0), start=1):
             bname = f"thumb_0{idx_seg}_{side}"
             if bname not in rig.pose.bones:
                 continue
@@ -941,8 +941,8 @@ def build_king_left1_mpfb(area, col_low, col_high):
                     phase = (t - 0.26 * u_chev) * 8.5
                     frac = phase - math.floor(phase)
                     d_edge = min(frac, abs(frac - 0.5), 1.0 - frac)
-                    if d_edge < 0.095:
-                        groove = 0.0056 * ((1.0 - d_edge / 0.095) ** 1.35)
+                    if d_edge < 0.105:
+                        groove = 0.0078 * ((1.0 - d_edge / 0.105) ** 1.25)
                 ring.append(Vector((scx + (srx - groove) * math.cos(a), scy + (sry - groove) * math.sin(a), z_cur)))
             sheath_rings.append(ring)
             sheath_mats.append(0 if not in_chevron else 1)
@@ -962,7 +962,7 @@ def build_king_left1_mpfb(area, col_low, col_high):
         #    BOTH shafts sit inside the curled palm/fingers, end strictly inside the fist, and meet the
         #    BOTTOM RIM of each flat-to-gently-domed medallion disc cleanly (matching T-D — no shaft poking into disc face!).
         disc_rad = 0.074
-        for fist_pt, y_sign, x_off in ((fist_l, -1.0, -0.004), (fist_r, +1.0, +0.006)):
+        for fist_pt, y_sign, x_off in ((fist_l, -1.0, +0.006), (fist_r, +1.0, +0.012)):
             disc_center = Vector((head_cx + 0.140 + x_off, y_sign * (sh_half_y * 1.12), neck_z + 0.048))
             grip_pt = Vector((fist_pt.x + x_off, fist_pt.y, fist_pt.z))
             shaft_dir = (grip_pt - disc_center).normalized()
