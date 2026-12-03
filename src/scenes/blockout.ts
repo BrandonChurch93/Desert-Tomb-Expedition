@@ -25,6 +25,10 @@ import {
   type ToolSystemState,
   type WorldMessagePlacement,
 } from '../hands/tools';
+import {
+  buildGalleryLookSample,
+  type GalleryBuildResult,
+} from '../world/gallery';
 
 const DEG2RAD = Math.PI / 180;
 
@@ -95,6 +99,7 @@ export class BlockoutScene {
   private messageSprites = new Map<string, THREE.Sprite>();
   private hemiLight: THREE.HemisphereLight | null = null;
   private sunLight: THREE.DirectionalLight | null = null;
+  private galleryLookSample: GalleryBuildResult | null = null;
 
   constructor() {
     this.root.name = 'desert-tomb-blockout';
@@ -239,6 +244,23 @@ export class BlockoutScene {
 
   private buildAllAreas(): void {
     for (const area of LAYOUT_AREAS) {
+      if (area.id === '7') {
+        const gallery = buildGalleryLookSample({ seed: 1 });
+        this.galleryLookSample = gallery;
+        this.disposables.push(gallery);
+        this.refs.scorpionMesh = gallery.scorpionMesh;
+        this.root.add(gallery.group);
+        this.areas.set(area.id, {
+          areaId: area.id,
+          unit: area.unit,
+          name: area.name,
+          group: gallery.group,
+          meshes: gallery.meshes,
+          lights: [...gallery.lights],
+          bounds: area.bounds,
+        });
+        continue;
+      }
       const group = new THREE.Group();
       group.name = `area_${area.id}_${area.unit}`;
       const meshes: THREE.Mesh[] = [];
@@ -304,14 +326,17 @@ export class BlockoutScene {
       if (obj instanceof THREE.Mesh) {
         meshes += 1;
         const g = obj.geometry;
-        if (g.index) triangles += Math.floor(g.index.count / 3);
-        else if (g.attributes.position) triangles += Math.floor(g.attributes.position.count / 3);
+        let baseTris = 0;
+        if (g.index) baseTris = Math.floor(g.index.count / 3);
+        else if (g.attributes.position) baseTris = Math.floor(g.attributes.position.count / 3);
+        triangles += obj instanceof THREE.InstancedMesh ? baseTris * obj.count : baseTris;
       } else if (obj instanceof THREE.Light) {
         lights += 1;
       }
     });
     this.stats.meshes = meshes;
     this.stats.triangles = triangles;
+    this.stats.textureMb = this.galleryLookSample ? this.galleryLookSample.stats.textureMb : 0;
     this.stats.lights = lights;
   }
 
@@ -381,7 +406,7 @@ export class BlockoutScene {
     for (const area of LAYOUT_AREAS) {
       const ab = this.areas.get(area.id);
       if (!ab) continue;
-      if (area.id === '9') continue;
+      if (area.id === '9' || area.id === '7') continue;
       const cx = (area.bounds.min[0] + area.bounds.max[0]) / 2;
       const cy = Math.min(area.bounds.max[1] - 0.6, area.floor_level + 2.8);
       const cz = (area.bounds.min[2] + area.bounds.max[2]) / 2;
@@ -410,18 +435,21 @@ export class BlockoutScene {
       if (this.hemiLight) this.hemiLight.intensity = 1.05;
       if (this.sunLight) this.sunLight.intensity = 1.65;
       for (const ab of this.areas.values()) {
+        if (ab.areaId === '7') continue;
         for (const l of ab.lights) l.intensity = ab.areaId === '1' ? 1.5 : 1.0;
       }
     } else if (mode === 'dark') {
       if (this.hemiLight) this.hemiLight.intensity = 0.06;
       if (this.sunLight) this.sunLight.intensity = 0.04;
       for (const ab of this.areas.values()) {
+        if (ab.areaId === '7') continue;
         for (const l of ab.lights) l.intensity = ab.areaId === '2' || ab.areaId === '3' ? 0.0 : 0.2;
       }
     } else {
       if (this.hemiLight) this.hemiLight.intensity = 0.65;
       if (this.sunLight) this.sunLight.intensity = 1.15;
       for (const ab of this.areas.values()) {
+        if (ab.areaId === '7') continue;
         for (const l of ab.lights) l.intensity = 1.2;
       }
     }
@@ -508,7 +536,10 @@ export class BlockoutScene {
       this.refs.keyRoomKey.visible = !m.keyTaken;
     }
 
-    // Area 7: scorpion position & defeated tilt
+    // Area 7: gallery wall torches + scorpion position & defeated tilt
+    if (this.galleryLookSample) {
+      this.galleryLookSample.setLitTorches(m.galleryTorchesLit);
+    }
     if (this.refs.scorpionMesh) {
       this.refs.scorpionMesh.position.set(
         m.scorpionPosition[0],
