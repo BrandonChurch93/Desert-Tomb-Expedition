@@ -15,8 +15,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Wake-up: set. Dec 2, 2026, 5:40 PM MT: one repeating wake-up into this chat every `work.statusMaxGapMinutes` minutes, named "Desert Tomb Expedition - build wake-up", id `5dbbe003-4439-49f4-8420-344b8c6a1a21`, first run 6:10 PM MT. What it does when it fires in the middle of a turn: MEASURED once, Dec 2, 2026, at its first run: it is handed to the running turn as a message at that turn's next step, and it starts no second turn ("Workspace record")
 - Extensions: 0
 - Shared rules: `kit/shared/` copied from `studio-workflow` at commit: `f3d58b2`, by the planner on Dec 1, 2026. The Builder's own copy in Phase 0: done Dec 2, 2026, 5:41 PM MT, from a fresh clone of `studio-workflow` at commit `7921650` (its newest, of Dec 2, 2026, 1:03 PM MT). Five files copied: `HOUSE-RULES.md`, `quality-bar.md`, `status.md`, `openers.md`, `closing-blocks.md`. MEASURED: each is byte for byte the copy that was here, so the copy changed nothing. The sixth, `PERPLEXITY-FACTS.md`, was not copied and stands as the planner left it (addendum 001, Part E): the newer file holds a section with details of an account of Brandon's, and this repo is public. The lead read the newer file where it lies, in the private repo at that commit, and follows it. MEASURED: against the copy here it differs in the line with its date and in that one section and in nothing else, so there is nothing new in it for the tasks
-- Review page: the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ . It is a site of its own on this chat's own hosting (`host.whileBuilding`), put up Dec 2, 2026, 8:19 PM MT and put up again at 9:09 PM MT from commit `38c5d1a` for the Phase 0 gate (no-cache fetch wall kept in `out/work/deploy/review-signed-out-fetch-0909.txt`; "Workspace record", the working review page; "Decisions made by the Builder"). It is not published: it opens for Brandon from the thread, and a look without an account is refused. It is made new at every phase gate. What it shows today: where the build stands, the phases, the units and the test pictures of Phase 0, each named as a test. The public review page on Vercel: none yet; it is made at the end under `review/` (addendum 001, Part A, rules 12, 13 and 21)
-- Live address: the working address, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q . It is the private working copy on this chat's own hosting (`host.whileBuilding`), first put up Dec 2, 2026, 7:43 PM MT and put up again at 8:42 PM MT from the built files of commit `18e3346` ("Workspace record", the working deploy). It is not published: it opens for Brandon from the thread, and a look without an account does not get the world. What it shows today is the heavy test scene of Phase 0, not the world. The live address on Vercel: none yet. Nothing goes to Vercel before Brandon's go (addendum 001, Part A)
+- Review page: the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ . It is a site of its own on this chat's own hosting (`host.whileBuilding`), put up Dec 2, 2026, 8:19 PM MT, 9:09 PM MT (`38c5d1a`), and 9:25 PM MT from commit `d025291` for the Phase 1 gate (no-cache fetch wall kept in `out/work/deploy/review-signed-out-fetch-0926.txt`; "Workspace record", the working review page; "Decisions made by the Builder"). It is not published: it opens for Brandon from the thread, and a look without an account is refused. It is made new at every phase gate. What it shows today: where the build stands, the phases, the units and the test pictures of Phase 0, each named as a test. The public review page on Vercel: none yet; it is made at the end under `review/` (addendum 001, Part A, rules 12, 13 and 21)
+- Live address: the working address, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q . It is the private working copy on this chat's own hosting (`host.whileBuilding`), first put up Dec 2, 2026, 7:43 PM MT, 8:42 PM MT (`18e3346`), and 9:25 PM MT from the built files of commit `d025291` (with validation ON passing after the window-fill mend, horizontal FOV, and `THIRD-PARTY-NOTICES.txt`; no-cache fetch wall kept in `out/work/deploy/working-signed-out-fetch-0926.txt`; "Workspace record", the working deploy). It is not published: it opens for Brandon from the thread, and a look without an account does not get the world. What it shows today is the heavy test scene of Phase 0, not the world. The live address on Vercel: none yet. Nothing goes to Vercel before Brandon's go (addendum 001, Part A)
 - Repo: public. MEASURED by the planner, Dec 2, 2026, 5:32 AM MT. It stays public while the build runs (`repo.publicNote`).
 
 The "Build:" line takes one of three values: `not started`, `in progress`, `complete`. The "Opener hold:" line reads `not checked` until the opener check of Phase 0 has run, and from then on `none` or what the check holds back (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground truth, step 1). `npm run sound` makes no paid call unless it reads `none`.
@@ -80,6 +80,10 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 
 ## Latest pictures
 
+- Dec 2, 2026, 9:26 PM MT (the clock's tick; it went out a few minutes later), the eleventh status (Phase 1 complete). Five files attached as fresh copies from `out/work/attach/` (addendum 002, Part D): the silent Phase 1 rough cut video, the readable walk state table, the readable cut list, and two unchanged Phase 0 test stills.
+  - `Desert Tomb Expedition - Preview 01 - Rough Cut - 1280x720.mp4`: silent rough cut of 32 shots / 82 whole bars (164.000 s, 4,920 frames, 1280x720, 30 fps) with floating warm-white serif `"Take the torch."` in moment 1; 9,373,087 bytes; sha256 of the file in its place (`out/work/animatic/`) `b4693c2a94799381102c618ab06d2ac21cf6bddeee99e3d4afb65941c18948b5`.
+  - `Desert Tomb Expedition - Phase 1 Walk State Table.md` (copy of `src/walk/STATE-TABLE.md`): 32,859 bytes; sha256 `9d77f2712adcccf978c7b21fc1bb9f7efcdbb7403d040945d272af4716dc8c35`.
+  - `Desert Tomb Expedition - Phase 1 Cut List.md` (copy of `cut/CUT-LIST.md`): 12,832 bytes; sha256 `3a59811332e91bc2e2312f1a3fcdff2f80ad8778b7e5a23fc771211720eb7a8c`.
 - Dec 2, 2026, 9:11 PM MT (the clock's tick; it went out a few minutes later), the tenth status (Phase 0 complete). Four test pictures, each a fresh copy made under `out/work/attach/` (addendum 002, Part D). None is a picture of the world and none shows anything new.
   - `Desert Tomb Expedition - Status Still 01 heavy-test.fixed.rough - 1280x720.png`: the rough tier, unchanged; 1,231,319 bytes; sha256 of the file in its place (`out/status/`) `a9b776032d455edfc09657f0ddefd4a21e985d396eb3543739150144dd3eeccb`.
   - `Desert Tomb Expedition - Heavy Test Scene - 1280x720.png`: the 2720x1530 film-tier test still scaled down to 1280x720, unchanged; 1,098,113 bytes; sha256 of the file in its place (`out/status/`) `48c8ee9ebbe79edc80375f18b95c1f1d250c3e06724700434dec138a560d917d`.
@@ -121,14 +125,14 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 Last tick of `npm run clock`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 2, 2026, 9:11 PM MT
+Quality clock of Desert Tomb Expedition, Dec 2, 2026, 9:26 PM MT
 - Quality hours: 0.00 used of 36, 36.00 left. The clock is not started: it starts when the first unit has no stand-in left in it.
 - Half is held back for the finished film: until the build team has finished, 18.00 hours may be used, and 18.00 of those are left.
 - Project's score: none yet. No unit has been judged. The aim is 9, the minimum 7.
 - Lowest unit: none yet.
-- Build time, measured only, with no cap: Phase 0: 3.20 h.
+- Build time, measured only, with no cap: Phase 0: 3.47 h.
 - Last status: 0 minutes ago. The next is due within 30 minutes, and not sooner than 10.
-- This tick added 0.0 minutes to the quality clock and 26.1 minutes to the build time.
+- This tick added 0.0 minutes to the quality clock and 15.8 minutes to the build time.
 ```
 
 ## Phases
@@ -479,7 +483,9 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 ## Running agents
 
-At work: none.
+At work:
+- `/root/blockout_builder` (started Dec 2, 2026, 9:25 PM MT; limit 11:25 PM MT; isolation `sandbox`, branch `agent/blockout` from `d025291`): Phase 2 steps 1 to 4 — grey stand-in blockout (`src/scenes/`), tools and floating messages (`src/hands/`), headless full-route simulation and set-backs (`src/walk/`, `tools/walk.mjs`).
+- `/root/sound_tool_builder` (started Dec 2, 2026, 9:25 PM MT; limit 11:25 PM MT; isolation `sandbox`, branch `agent/sound-tool` from `d025291`): Phase 2 step 9 (FREE preparation only, zero paid calls) — `tools/sound.mjs`, machine checks (`tools/lib/sound-checks.mjs`), guards, and row 1 prompts (`audio/prompts/`).
 - Ended: `/root/walk_table_builder`, 9:10 to 9:21 PM MT, fresh sandbox helper opening no picture. Branch `agent/walk` (`2df4936`, 4 files under `src/walk/`: `state-table.json`, `state-table.ts`, `STATE-TABLE.md`, `state-table.test.ts`, 16 proofs green, zero `bpy` imports) merged into `main`.
 - Ended: `/root/cut_list_builder`, 9:10 to 9:18 PM MT, fresh sandbox helper. Branch `agent/cut` (`6c324a0`, 4 files: `cut/cut-list.json`, `cut/CUT-LIST.md`, `tools/animatic.mjs`, `tools/animatic.test.mjs`, 32 shots / 82 whole bars = 164.0 s <= 165 s, rough cut 9,373,087 bytes, zero `bpy` imports) merged into `main` and `npm run animatic` wired.
 
@@ -541,6 +547,7 @@ none
 - Dec 2, 2026, 9:11 PM MT: commit `a3956ba` (Phase 0 complete: tenth status, working review page redeployed, Phase 1 helpers started), to `main`. It went through at the first try (`38c5d1a..a3956ba`).
 - Dec 2, 2026, 9:12 PM MT: commit `01f5e5b` (fifteenth compaction log), to `main`. First try (`a3956ba..01f5e5b`).
 - Dec 2, 2026, 9:19 PM MT: commit `eaa0643` (merge `agent/cut` `6c324a0` and wire `npm run animatic`), to `main`. First try (`01f5e5b..eaa0643`).
+- Dec 2, 2026, 9:25 PM MT: commit `d025291` (Phase 1 complete: walk table, rough cut, shipped notices, horizontal FOV, window fill, Phase 1 gate), to `main`. First try (`eaa0643..d025291`).
 
 ## Session log
 
@@ -571,6 +578,7 @@ none
   - 9:09 PM MT to 9:11 PM MT: working review page rebuilt and redeployed privately from `38c5d1a` (9:09 PM MT; no-cache fetch returned the wall "This artifact is private", text kept in `out/work/deploy/review-signed-out-fetch-0909.txt`). Started two fresh sandbox helpers for Phase 1 (`/root/walk_table_builder` on `agent/walk` and `/root/cut_list_builder` on `agent/cut`). Manager's mail of 9:10 PM MT logged and matched. Delivering the tenth status (Phase 0 complete).
   - 9:12 PM MT: compaction at about 9:09 PM MT, the fifteenth, about 24 minutes after the fourteenth; card read (46,773 bytes and notes 9,698 bytes; picture check passed); step readings for attach, status and git made; four fresh copies attached from `out/work/attach/`; manager mailed; delivering tenth status (Phase 0 complete).
   - 9:18 PM MT to 9:25 PM MT: merged `agent/cut` (`6c324a0`, rough cut built locally: 9,373,087 bytes, 164.000 s, 82 whole bars, 1280x720, 30 fps, silent, sha256 `b4693c2a94799381102c618ab06d2ac21cf6bddeee99e3d4afb65941c18948b5`) and `agent/walk` (`2df4936`, 16 walk state table proofs green). Closed addendum 004 rule 17 (`dist/THIRD-PARTY-NOTICES.txt`, 54,531 bytes, 22 shipped packages, verified by `npm run dist-check`) and both 9:00 PM MT queued mends (horizontal FOV and live/autopilot window fill). Built `tools/gates/phase-1.mjs`: `node tools/gate.mjs --phase 1` returned 21 PASS, 0 FAIL, 1 LOOK (deliver rough cut + `STATE-TABLE.md` + `CUT-LIST.md` + `film.promptText` question). Phase 1 marked done; Phase 2 in progress.
+  - 9:25 PM MT to 9:26 PM MT: working copy (`dist/`, with validation ON passing after window-fill fix) and working review page both redeployed privately from `d025291`; no-cache fetch returned the private wall for both (saved under `out/work/deploy/`). Started two fresh sandbox helpers for Phase 2 (`/root/blockout_builder` on `agent/blockout` and `/root/sound_tool_builder` on `agent/sound-tool`). Delivering eleventh status (Phase 1 complete) with rough cut, `STATE-TABLE.md`, `CUT-LIST.md`, and the `film.promptText` question.
 
 ## From planning (Dec 1, 2026)
 
