@@ -23,8 +23,6 @@ import {
   checkPrivateSoundRepo,
 } from './lib/sound-checks.mjs';
 
-const DEFAULT_CRED_HANDLE = 'custom-cred:08b44ea8-85c9-4afc-a770-5985ca606785@api.elevenlabs.io';
-
 export function parseArgs(argv) {
   const args = {
     mode: null,
@@ -35,7 +33,7 @@ export function parseArgs(argv) {
     sampleRate: null,
     row: 1,
     maxCalls: Infinity,
-    credHandle: process.env.ELEVENLABS_CRED_HANDLE || DEFAULT_CRED_HANDLE,
+    credHandle: process.env.ELEVENLABS_CRED_HANDLE || '',
     noPush: false,
     json: false,
     help: false,
@@ -86,10 +84,19 @@ function loadProjectSoundInputs(root = ROOT) {
 export function runDryRun({ root = ROOT, row = 1 } = {}) {
   const { config, cuesData, promptsDoc } = loadProjectSoundInputs(root);
   const plan = buildRow1CallPlan(promptsDoc, config.elevenlabs);
+  const ledgerNow = readLedger(join(root, 'audio/LEDGER.csv'));
+  const bracketFailed = ledgerNow.rows.some((r) => r.note && r.note.includes('bracket_test') && r.note.startsWith('FAILED'));
+  const remainingCredits = plan.calls.reduce((sum, call) => {
+    if (call.kind === 'tts_bracket' && bracketFailed) return sum;
+    const done = ledgerNow.rows.some(
+      (r) => r.cue_id === call.cueId && String(r.file_num) === String(call.file) && r.model === call.model && r.note === call.step
+    );
+    return done ? sum : sum + call.plannedCredits;
+  }, 0);
   const guards = runAllGuards({
     root,
     row,
-    nextCallCredits: row === 1 ? plan.totalPlannedCredits : 0,
+    nextCallCredits: row === 1 ? remainingCredits : 0,
     requirePrivateRepo: false,
     config,
     cuesData,
@@ -322,7 +329,10 @@ function commitAndPushCue(root, privateRepoDir, call, savedFile, ledgerPath, rec
   }
 }
 
-async function executeRow1({ root = ROOT, maxCalls = Infinity, credHandle = DEFAULT_CRED_HANDLE, noPush = false } = {}) {
+async function executeRow1({ root = ROOT, maxCalls = Infinity, credHandle = '', noPush = false } = {}) {
+  if (!credHandle) {
+    throw new Error('Missing credential handle: pass --cred-handle <handle> or set ELEVENLABS_CRED_HANDLE.');
+  }
   const { config, cuesData, promptsDoc } = loadProjectSoundInputs(root);
   const elevenlabs = config.elevenlabs;
   const ledgerPath = join(root, 'audio/LEDGER.csv');
@@ -347,6 +357,7 @@ async function executeRow1({ root = ROOT, maxCalls = Infinity, credHandle = DEFA
   }
 
   const plan = buildRow1CallPlan(promptsDoc, elevenlabs);
+  const startRemaining = fetchSubscriptionRemaining(credHandle);
   let voiceId = null;
   let executed = 0;
   let skipped = 0;
@@ -393,7 +404,7 @@ async function executeRow1({ root = ROOT, maxCalls = Infinity, credHandle = DEFA
       throw new Error(`Stopping before ${call.cueId}: ${budgetCheck.error}`);
     }
 
-    const beforeRemaining = fetchSubscriptionRemaining(credHandle);
+    const beforeRemaining = null; // read once at task start/end (kit/12-SOUND.md L115); header character-cost is primary
     const timeMt = nowMountainTime();
 
     // Write unclosed row BEFORE paid call (kit/12-SOUND.md section 5)
@@ -443,12 +454,15 @@ async function executeRow1({ root = ROOT, maxCalls = Infinity, credHandle = DEFA
       if (httpRes.status !== 400 && httpRes.status !== 403) break;
     }
 
-    const afterRemaining = fetchSubscriptionRemaining(credHandle);
     const headerCost = httpRes.headers['character-cost'];
-    const charged =
-      headerCost !== undefined && Number.isFinite(Number(headerCost))
-        ? Number(headerCost)
-        : Math.max(0, beforeRemaining - afterRemaining);
+    let afterRemaining = null;
+    let charged;
+    if (headerCost !== undefined && Number.isFinite(Number(headerCost))) {
+      charged = Number(headerCost);
+    } else {
+      afterRemaining = fetchSubscriptionRemaining(credHandle);
+      charged = Math.max(0, (startRemaining ?? afterRemaining) - afterRemaining);
+    }
     const newTotal = ledgerBefore.spent + charged;
 
     const okHttp = httpRes.status >= 200 && httpRes.status < 300;
@@ -554,7 +568,8 @@ async function executeRow1({ root = ROOT, maxCalls = Infinity, credHandle = DEFA
     }
   }
 
-  return { ok: true, executed, skipped, bracketSkipped, summary };
+  const endRemaining = fetchSubscriptionRemaining(credHandle);
+  return { ok: true, executed, skipped, bracketSkipped, startRemaining, endRemaining, summary };
 }
 
 function formatDryRun(report) {
