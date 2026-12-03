@@ -350,7 +350,7 @@ async function executeRow1({ root = ROOT, maxCalls = Infinity, credHandle = DEFA
   let voiceId = null;
   let executed = 0;
   let skipped = 0;
-  let bracketSkipped = false;
+  let bracketSkipped = readLedger(ledgerPath).rows.some((r) => r.note && r.note.includes('bracket_test') && r.note.startsWith('FAILED'));
   const summary = [];
 
   for (const call of plan.calls) {
