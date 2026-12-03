@@ -56,7 +56,7 @@ NECK_THIN = 0.24     # the neck drawn thin between shoulders and jaw
 TEMPLE_OUT = 0.07     # the temples widened, so the head fills the band
 BROW_FWD, BROW_UP = float(os.environ.get("K7_BROW_FWD", 0.30)), float(os.environ.get("K7_BROW_UP", 0.55))  # round 9: the brow was a shelf (0.80, 0.70)
 CHEEK_HOLLOW = float(os.environ.get("K7_HOLLOW", 0.0065))  # round 9: how far the cheek under the cheekbone is drawn back (fraction of H), at the sheet's hollow (0.840 H, 0.036 H off the mid line)
-JAW_FIT = ((-0.006, 1.0), (0.000, 1.08), (0.006, float(os.environ.get("K7_J1", 1.14))), (0.012, float(os.environ.get("K7_J2", 1.072))), (0.020, float(os.environ.get("K7_J3", 0.945))), (0.028, float(os.environ.get("K7_J4", 0.915))), (0.040, 0.97), (0.054, 1.0))  # round 9: sheet over mesh, outline width by row above the chin
+JAW_FIT = ((-0.006, 1.0), (0.000, 1.04), (0.006, float(os.environ.get("K7_J1", 1.08))), (0.012, float(os.environ.get("K7_J2", 1.072))), (0.020, float(os.environ.get("K7_J3", 0.945))), (0.028, float(os.environ.get("K7_J4", 0.915))), (0.040, 0.97), (0.054, 1.0))  # round 9: sheet over mesh, outline width by row above the chin
 JAW_IN = -0.19        # the jaw's width against the base's (below zero widens): the sheet's jaw is strong, 0.082 H just above the chin; the base's was 0.065 H
 DOME_TOP = 0.955     # the cap\'s dome top, fraction of H
 ARM_DIAM = (0.067, 0.052)  # upper arm and forearm, thickness as fractions of H (the sheet's heavy arms)
@@ -896,8 +896,8 @@ def build():
     # ridge the band is darker, over it the slope is lit). So the instep now comes down to the ridge at an angle, the band under it
     # stands upright, and the ridge lies lower toward the sides. Wear: the ridge wavers a little and the lower edge follows the
     # sheet's own lower edge column by column (sheet_feet.json: it lifts off the floor toward both front corners).
-    F_RIDGE = 0.029  # the ridge at the middle (fraction of H)
-    F_RIDGE_SIDE = 0.024  # and toward the sides
+    F_RIDGE = 0.032  # the ridge at the middle (fraction of H)
+    F_RIDGE_SIDE = 0.027  # and toward the sides
     base = [(0.0, -f_rows[0][1] - 0.003, f_rows[0][2] - 0.003)] + [(r[0], -r[1], r[2]) for r in f_rows] + [(top_f, a_hem / H, a_hem / H)]
     base = [base[0], base[1]] + [(base[i][0], (base[i - 1][1] + 2 * base[i][1] + base[i + 1][1]) / 4, (base[i - 1][2] + 2 * base[i][2] + base[i + 1][2]) / 4)
                                  if base[i][0] > 0.012 else base[i] for i in range(2, len(base) - 1)] + [base[-1]]
