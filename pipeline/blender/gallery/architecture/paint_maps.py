@@ -1,0 +1,472 @@
+"""Paints the maps of the hall's parts (albedo, normal, orm) straight into each part's own UV layout.
+
+  python3 pipeline/blender/gallery/architecture/paint_maps.py        (system python3: numpy, Pillow, opencv)
+
+The UV layouts are the ones build_hall.py writes (both read dims.py), so a map is made on the
+part's own mesh without a ray-cast bake. Stone, plaster, sand and iron start from the CC0 sets
+under pipeline/blender/look/sources/. Gold, the pillar's bands and chevrons, the star ceiling, the
+wall's bands and frieze are drawn by this script to the measures in dims.py. The wall's painted
+figure is cut from the sheet generated for the first bay
+(pipeline/blender/look/generated/wall_left_bay1_painting_gen.png, recipe in that folder's RECIPE.md),
+with its sand-coloured flake patches painted back to the blue ground.
+ORM: R ambient occlusion, G roughness, B metal. Normal: OpenGL, green up in the picture.
+Everything drawn from a fixed seed (config/showcase.json, seed 1922).
+"""
+import os, sys, math, json
+sys.dont_write_bytecode = True
+import numpy as np
+import cv2
+from PIL import Image, ImageDraw
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+import dims as D
+
+SRC = os.path.join(D.REPO, 'pipeline', 'blender', 'look', 'sources')
+OUT = os.path.join(D.REPO, 'public', 'assets', 'gallery', 'architecture', 'maps')
+SEED = 1922
+GOLD = np.array([255, 208, 118], np.float32) / 255
+RED = np.array([158, 36, 28], np.float32) / 255
+BLUE = np.array([26, 40, 132], np.float32) / 255
+GREEN = np.array([24, 112, 84], np.float32) / 255
+DEEP = np.array([18, 26, 86], np.float32) / 255
+CREAM = np.array([222, 200, 150], np.float32) / 255
+
+
+def src(name, kind, size=None):
+    im = Image.open(os.path.join(SRC, name, f'{name}_{kind}_1k.png')).convert('RGB' if kind in ('diff', 'nor_gl') else 'L')
+    a = np.asarray(im).astype(np.float32) / 255
+    return a
+
+
+def tile(a, h, w, scale=1.0, off=(0, 0)):
+    """Tile a seamless source over h x w pixels, scale = source pixels per output pixel."""
+    ys = ((np.arange(h) * scale + off[0]) % a.shape[0]).astype(np.int32)
+    xs = ((np.arange(w) * scale + off[1]) % a.shape[1]).astype(np.int32)
+    return a[ys][:, xs]
+
+
+def fbm(h, w, beta=1.8, seed=0):
+    """Periodic noise in 0..1 with a 1/f^beta spectrum."""
+    rng = np.random.default_rng(SEED + seed)
+    f = np.fft.rfft2(rng.standard_normal((h, w)))
+    fy = np.fft.fftfreq(h)[:, None]; fx = np.fft.rfftfreq(w)[None, :]
+    k = np.sqrt(fy * fy + fx * fx); k[0, 0] = 1
+    a = np.fft.irfft2(f / k ** beta, s=(h, w))
+    a = (a - a.min()) / (a.max() - a.min())
+    return a.astype(np.float32)
+
+
+def normal_from_height(hm, strength_px, wrap=(True, True)):
+    """hm in arbitrary units; strength_px scales the slope. Rows run top to bottom, green points up."""
+    p = np.pad(hm, 1, mode='wrap') if all(wrap) else np.pad(hm, 1, mode='edge')
+    dx = (p[1:-1, 2:] - p[1:-1, :-2]) * 0.5 * strength_px
+    dy = (p[:-2, 1:-1] - p[2:, 1:-1]) * 0.5 * strength_px      # toward the top of the picture
+    n = np.dstack([-dx, -dy, np.ones_like(hm)])
+    n /= np.linalg.norm(n, axis=2, keepdims=True)
+    return n * 0.5 + 0.5
+
+
+def save(name, albedo, normal, ao, rough, metal):
+    os.makedirs(OUT, exist_ok=True)
+    def u8(a):
+        return (np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8)
+    Image.fromarray(u8(albedo)).save(os.path.join(OUT, f'{name}_albedo.png'), optimize=True)
+    Image.fromarray(u8(normal)).save(os.path.join(OUT, f'{name}_normal.png'), optimize=True)
+    Image.fromarray(u8(np.dstack([ao, rough, metal]))).save(os.path.join(OUT, f'{name}_orm.png'), optimize=True)
+    print('painted', name, albedo.shape[1], 'x', albedo.shape[0], 'metal share', round(float((metal > 0.5).mean()), 3))
+
+
+def down(a, f):
+    h, w = a.shape[:2]
+    return cv2.resize(a, (w // f, h // f), interpolation=cv2.INTER_AREA)
+
+
+def mix(a, b, m):
+    m = m[..., None] if a.ndim == 3 and m.ndim == 2 else m
+    return a * (1 - m) + b * m
+
+
+def gold_layer(h, w, seed):
+    """Mirror gold: a clean deep colour, low roughness, only large soft dents (no grain)."""
+    n1 = fbm(h, w, 2.6, seed); n2 = fbm(h, w, 1.6, seed + 1)
+    alb = GOLD[None, None, :] * (0.94 + 0.10 * n1[..., None])
+    rough = 0.16 + 0.10 * n1 + 0.05 * (n2 > 0.72)
+    height = n1 * 1.0
+    return alb, rough, height
+
+
+# ----------------------------------------------------------------------------------- pillar
+def paint_pillar():
+    W, Hh, SS = 1024, 2048, 2
+    w, h = W * SS, Hh * SS
+    prof = D.pillar_profile()[1:]; s = D.profile_lengths(prof); tot = s[-1]
+    def v_of(hm):                      # arclength fraction of a height on the outside of the drum
+        for i in range(len(prof) - 1):
+            (r0, h0, _), (r1, h1, _) = prof[i], prof[i + 1]
+            if h1 > h0 and h0 - 1e-9 <= hm <= h1 + 1e-9 and i >= 3:
+                return (s[i] + (s[i + 1] - s[i]) * (hm - h0) / (h1 - h0)) / tot
+        return 1.0
+    V = (np.arange(h)[::-1] + 0.5) / h            # row 0 is the top of the map
+    U = (np.arange(w) + 0.5) / w
+    # height in metres along the drum for each row (piecewise from the profile)
+    hs = np.array([p[1] for p in prof]); ss = np.array(s) / tot
+    Hrow = np.interp(V, ss, hs)                    # exact where the profile climbs
+    Hm = np.repeat(Hrow[:, None], w, 1); Um = np.repeat(U[None, :], h, 0)
+    galb, grough, gheight = gold_layer(h, w, 10)
+    alb = galb.copy(); rough = grough.copy(); metal = np.ones((h, w), np.float32); height = gheight * 0.6
+    paint = np.zeros((h, w), np.float32)           # 1 where pigment lies over the gold
+    col = np.zeros((h, w, 3), np.float32)
+    def band(y0, y1, c):
+        m = (Hm >= y0) & (Hm < y1); col[m] = c; paint[m] = 1
+    line = 0.018
+    # ---- base band: a few large nested chevrons, points down ----
+    y0, y1 = D.H_FOOT + 0.03, D.H_BASE - 0.11
+    amp = 0.36; pitch = 0.132; gap = 0.030
+    tri = np.abs(2 * ((Um * D.CHEVRONS_ROUND) % 1.0) - 1)         # 0 at the point, 1 between points
+    wv = (Hm - y0) - tri * amp + amp
+    k = np.floor(wv / pitch).astype(np.int32); fr = wv / pitch - k
+    seq = [RED, GREEN, BLUE, RED, BLUE, GREEN, RED, BLUE, RED, GREEN, BLUE, RED]
+    inb = (Hm >= y0) & (Hm < y1)
+    for i, c in enumerate(seq):
+        m = inb & (k == i) & (fr > gap / pitch / 2) & (fr < 1 - gap / pitch / 2)
+        col[m] = c; paint[m] = 1
+    band(y1 + line, D.H_BASE - line, RED)                           # the red ring over the chevrons
+    # ---- top band: ring, upright bars, three rings ----
+    t0 = D.H_SHAFT
+    band(t0 + 0.005, t0 + 0.09, BLUE)
+    b0, b1 = t0 + 0.09 + line * 1.5, D.H_TOPB - 0.25 - line
+    nb = 30; fb = (Um * nb) % 1.0; kb = np.floor(Um * nb).astype(np.int32) % 3
+    for i, c in enumerate((BLUE, GREEN, RED)):
+        m = (Hm >= b0 + 0.02) & (Hm < b1 - 0.02) & (kb == i) & (fb > 0.14) & (fb < 0.86)
+        col[m] = c; paint[m] = 1
+    r0 = D.H_TOPB - 0.245
+    band(r0 + 0.004, r0 + 0.075, GREEN); band(r0 + 0.075 + line, r0 + 0.155, RED); band(r0 + 0.155 + line, D.H_TOPB - 0.004, GREEN)
+    # ---- bell: pointed leaves, points up, nested ----
+    c0, c1 = D.H_TOPB + 0.01, D.H_BELLP
+    tri2 = np.abs(2 * ((Um * D.PETALS_ROUND + 0.5) % 1.0) - 1)      # 0 on a leaf's axis
+    lh = c1 - c0
+    wv2 = (Hm - c0) + tri2 * lh * 0.92                              # grows upward and outward from the axis
+    inb = (Hm >= c0) & (wv2 < lh)
+    k2 = np.floor(wv2 / (lh / 5.0)).astype(np.int32); f2 = wv2 / (lh / 5.0) - k2
+    for i, c in enumerate((GREEN, RED, BLUE, RED, BLUE)):
+        m = inb & (k2 == i) & (f2 > 0.10) & (f2 < 0.90)
+        col[m] = c; paint[m] = 1
+    # small second row of leaf tips between the large leaves, near the rim
+    tri3 = np.abs(2 * ((Um * D.PETALS_ROUND) % 1.0) - 1)
+    wv3 = (Hm - (c0 + lh * 0.55)) + tri3 * lh * 0.80
+    m = (Hm >= c0 + lh * 0.55) & (wv3 < lh * 0.40) & (wv3 > lh * 0.06) & (paint < 0.5) & (Hm < c1)
+    col[m] = GREEN; paint[m] = 1
+    # ---- wear: pigment thinned and flaked in places, never the gold ----
+    wear = fbm(h, w, 1.5, 21); flakes = (fbm(h, w, 1.1, 22) > 0.80) & (wear > 0.55)
+    paint_eff = paint * (1 - 0.95 * flakes)
+    shade = 0.80 + 0.30 * fbm(h, w, 2.0, 23)
+    pc = col * shade[..., None]
+    alb = mix(alb, pc, paint_eff)
+    rough = mix(rough, 0.52 + 0.2 * wear, paint_eff)
+    metal = 1 - paint_eff
+    height = height + paint_eff * 0.35
+    # the long black split in the gilding that LOOK shows on the near pillars (one, turned differently on each pillar)
+    rng = np.random.default_rng(SEED + 5)
+    crack = Image.new('L', (w, h), 0); dr = ImageDraw.Draw(crack)
+    x = 0.31 * w; y = h * (1 - v_of(2.55))
+    pts = [(x, y)]
+    for i in range(26):
+        x += rng.normal(0, 16) * SS / 2 + (6 if i < 13 else -5); y += rng.uniform(10, 34) * SS / 2; pts.append((x, y))
+    for i in range(len(pts) - 1):
+        dr.line([pts[i], pts[i + 1]], fill=255, width=int(max(2, (7 - abs(i - 9) * 0.45)) * SS))
+    for j in (6, 11, 15):
+        bx, by = pts[j]
+        for i in range(7):
+            nx, ny = bx + rng.uniform(8, 26) * SS * (1 if j % 2 else -1), by + rng.uniform(-6, 16) * SS
+            dr.line([(bx, by), (nx, ny)], fill=255, width=int(max(1, 3 - i * 0.4) * SS)); bx, by = nx, ny
+    cm = cv2.GaussianBlur(np.asarray(crack).astype(np.float32) / 255, (0, 0), 1.2)
+    alb = mix(alb, np.array([0.03, 0.025, 0.02], np.float32)[None, None, :], cm)
+    rough = mix(rough, 0.9, cm); metal = metal * (1 - cm); height = height - cm * 2.5
+    ao = 1 - 0.5 * cm
+    nrm = normal_from_height(cv2.GaussianBlur(height, (0, 0), 1.5 * SS), 2.2)
+    save('pillar', down(alb, SS), down(nrm, SS), down(ao, SS), down(rough, SS), down(metal, SS))
+
+
+# ------------------------------------------------------------------------------- stone parts
+def stone(h, w, px_per_m, tint, seed, src_name='old_sandstone_02', src_m=2.0):
+    d = src(src_name, 'diff'); r = src(src_name, 'rough'); hm = src(src_name, 'disp')
+    sc = d.shape[0] / (src_m * px_per_m)
+    alb = tile(d, h, w, sc, (seed * 37, seed * 91)); rg = tile(r, h, w, sc, (seed * 37, seed * 91)); hh = tile(hm, h, w, sc, (seed * 37, seed * 91))
+    lum = alb.mean(2, keepdims=True)
+    alb = (lum * 0.55 + alb * 0.45) * (np.array(tint, np.float32) / max(1e-3, float(lum.mean())))
+    return np.clip(alb, 0, 1), rg, hh
+
+
+def paint_plinth():
+    Wp = 1024; S = 2.9; ppm = Wp / S
+    alb, rg, hh = stone(Wp, Wp, ppm, (0.50, 0.47, 0.42), 3)       # grey-buff plinth stone
+    n = fbm(Wp, Wp, 1.7, 31)
+    alb *= (0.82 + 0.36 * n[..., None])
+    # pale dust on the top (the chart at the bottom-left, v up): rows counted from the bottom
+    V = (Wp - 1 - np.arange(Wp))[:, None] / Wp * S; U = np.arange(Wp)[None, :] / Wp * S
+    top = (U > 0.02) & (U < 1.62) & (V > 0.02) & (V < 1.22)
+    dust = top * (0.45 + 0.4 * fbm(Wp, Wp, 2.0, 32))
+    alb = mix(alb, np.array([0.80, 0.70, 0.52], np.float32)[None, None, :] * (0.9 + 0.2 * n[..., None]), np.clip(dust, 0, 1))
+    # the sides darken toward the floor and are chipped along the arrises
+    for oy in (1.26, 2.0):
+        side = (V > oy) & (V < oy + 0.7)
+        g = np.clip((V - oy) / 0.7, 0, 1)
+        alb = np.where(side[..., None], alb * (0.62 + 0.38 * g[..., None]), alb)
+        sand = side & (g < 0.10 + 0.08 * n)
+        alb = mix(alb, np.array([0.74, 0.60, 0.40], np.float32)[None, None, :], sand * 0.7)
+    chips = (fbm(Wp, Wp, 1.2, 33) > 0.83).astype(np.float32)
+    hgt = hh * 1.0 - chips * 0.8 + n * 0.5
+    alb = alb * (1 - 0.25 * chips[..., None])
+    save('plinth', alb, normal_from_height(cv2.GaussianBlur(hgt, (0, 0), 0.8), 6.0), 1 - 0.3 * chips, np.clip(0.75 + 0.2 * rg, 0, 1), np.zeros((Wp, Wp), np.float32))
+
+
+def paint_floor():
+    W, Hh = 2048, 1024                       # 8.8 m across (u), 3.5 m along (v), tiles along the hall
+    ppm_u, ppm_v = W / D.HALL_W, Hh / D.FLOOR_TILE_L
+    alb, rg, hh = stone(Hh, W, ppm_u, (0.62, 0.52, 0.38), 5)        # buff floor slabs
+    rng = np.random.default_rng(SEED + 7)
+    rows = int(round(D.FLOOR_TILE_L / D.SLAB_ALONG)); rh = Hh / rows
+    joint = np.zeros((Hh, W), np.float32); slab_id = np.zeros((Hh, W), np.float32)
+    jm = Image.new('L', (W, Hh), 0); dr = ImageDraw.Draw(jm)
+    for r in range(rows):
+        y = int(r * rh)
+        dr.line([(0, y), (W, y)], fill=255, width=3)
+        x = rng.uniform(0.2, 1.2) * ppm_u
+        while x < W:
+            dr.line([(x, y), (x + rng.normal(0, 2), y + rh)], fill=255, width=3)
+            x0 = x; x += rng.uniform(1.15, 2.0) * ppm_u
+            slab_id[y:int(y + rh) + 1, int(x0):int(x)] = rng.uniform(0, 1)
+    joint = cv2.GaussianBlur(np.asarray(jm).astype(np.float32) / 255, (0, 0), 1.0)
+    tone = 0.84 + 0.30 * slab_id + 0.10 * fbm(Hh, W, 2.0, 41)
+    alb = alb * tone[..., None]
+    alb = mix(alb, np.array([0.10, 0.08, 0.06], np.float32)[None, None, :], np.clip(joint * 1.3, 0, 1) * 0.85)
+    # cracks across a few slabs
+    cr = Image.new('L', (W, Hh), 0); dr = ImageDraw.Draw(cr)
+    for i in range(7):
+        x, y = rng.uniform(0.2, 0.8) * W, rng.uniform(0, Hh)
+        for j in range(18):
+            nx, ny = x + rng.normal(0, 14), y + rng.uniform(4, 16)
+            dr.line([(x, y % Hh), (nx, ny % Hh)], fill=200, width=1); x, y = nx, ny
+    crk = cv2.GaussianBlur(np.asarray(cr).astype(np.float32) / 255, (0, 0), 0.7)
+    alb = alb * (1 - 0.6 * crk[..., None])
+    # drifted sand: deep along both walls, thin drifts reaching into the aisle, dust in the joints
+    sd = src('coast_sand_01', 'diff'); sh = src('coast_sand_01', 'disp')
+    sand = tile(sd, Hh, W, sd.shape[0] / (1.5 * ppm_u)); sandh = tile(sh, Hh, W, sd.shape[0] / (1.5 * ppm_u))
+    sand = sand / sand.mean() * np.array([0.72, 0.56, 0.34], np.float32)[None, None, :]
+    X = (np.arange(W)[None, :] / W - 0.5) * D.HALL_W                 # metres from the centre line
+    n = fbm(Hh, W, 2.2, 42); n2 = fbm(Hh, W, 1.4, 43)
+    edge = np.clip((np.abs(X) - (2.35 + 1.1 * (n - 0.5) * 2)) / 0.55, 0, 1)        # sand from about 2.4 m out to the walls
+    thin = np.clip((n2 - 0.60) * 4, 0, 1) * 0.55 + joint * 0.35
+    sm = np.clip(edge + thin * (0.35 + 0.65 * np.clip(np.abs(X) / 4.4, 0, 1)), 0, 1)
+    alb = mix(alb, sand, sm)
+    hgt = hh * 0.6 - joint * 3.0 - crk * 1.5
+    hgt = hgt * (1 - sm) + (sandh * 0.8 + 1.5 + n * 3.0) * sm
+    rough = np.clip(0.72 + 0.2 * rg, 0, 1) * (1 - sm) + 0.95 * sm
+    ao = 1 - 0.55 * np.clip(joint * 1.2, 0, 1) * (1 - sm)
+    save('floor', alb, normal_from_height(cv2.GaussianBlur(hgt, (0, 0), 0.9), 3.0), ao, rough, np.zeros((Hh, W), np.float32))
+
+
+def star_mask(h, w, cx, cy, r, rot=0.0):
+    pts = []
+    for i in range(10):
+        a = rot + math.pi * i / 5 - math.pi / 2; rr = r if i % 2 == 0 else r * 0.42
+        pts.append((cx + rr * math.cos(a), cy + rr * math.sin(a)))
+    return pts
+
+
+def plaster(h, w, ppm, seed):
+    d = src('blue_plaster_weathered', 'diff'); hm = src('blue_plaster_weathered', 'disp'); r = src('blue_plaster_weathered', 'rough')
+    sc = d.shape[0] / (2.0 * ppm)
+    return tile(d, h, w, sc, (seed * 53, seed * 17)).mean(2), tile(hm, h, w, sc, (seed * 53, seed * 17)), tile(r, h, w, sc, (seed * 53, seed * 17))
+
+
+def paint_ceiling():
+    Wc = 1024; SS = 2; w = Wc * SS; ppm = w / D.CEIL_TILE
+    lum, hm, rg = plaster(w, w, ppm, 2)
+    lum = lum / lum.mean()
+    base = DEEP[None, None, :] * (0.55 + 0.55 * lum[..., None]) * (0.85 + 0.3 * fbm(w, w, 2.2, 51)[..., None])
+    im = Image.new('L', (w, w), 0); dr = ImageDraw.Draw(im)
+    rng = np.random.default_rng(SEED + 11)
+    cols, rows = 12, 14
+    for r in range(rows):
+        for c in range(cols):
+            cx = (c + 0.5 + (0.5 if r % 2 else 0)) * w / cols; cy = (r + 0.5) * w / rows
+            for ox in (-w, 0, w):
+                dr.polygon(star_mask(w, w, cx + ox, cy, 0.052 * ppm, rng.normal(0, 0.05)), fill=255)
+    stars = cv2.GaussianBlur(np.asarray(im).astype(np.float32) / 255, (0, 0), 0.8)
+    worn = np.clip(1.15 - 0.9 * (fbm(w, w, 1.3, 52) > 0.78), 0, 1)
+    sm = stars * worn
+    alb = mix(base, GOLD[None, None, :] * 0.97, sm)
+    # cracked paint: fine dark craze and a few flakes down to pale plaster
+    craze = np.clip((np.abs(fbm(w, w, 1.0, 53) - 0.5) < 0.012).astype(np.float32), 0, 1)
+    craze = cv2.GaussianBlur(craze, (0, 0), 0.8) * (fbm(w, w, 2.0, 54) > 0.45)
+    alb = alb * (1 - 0.65 * craze[..., None])
+    fl = ((fbm(w, w, 1.2, 55) > 0.86) & (fbm(w, w, 2.0, 56) > 0.5)).astype(np.float32)
+    fl = cv2.GaussianBlur(fl, (0, 0), 1.0)
+    alb = mix(alb, np.array([0.34, 0.30, 0.24], np.float32)[None, None, :], fl * 0.8)
+    metal = sm * (1 - fl); rough = mix(0.70 + 0.2 * rg, 0.22, metal)
+    hgt = hm * 1.2 - craze * 2 - fl * 1.5 + sm * 0.3
+    save('ceiling', down(alb, SS), down(normal_from_height(cv2.GaussianBlur(hgt, (0, 0), 1.2), 2.5), SS), down(1 - 0.4 * craze, SS), down(rough, SS), down(metal, SS))
+
+
+def wall_bands(h, w, ppm_v, wall_h, U_m, Y_m, seed, tile_l):
+    """The side wall's ground: dado, bands, blue field with stars, frieze. Returns layers."""
+    lum, hm, rg = plaster(h, w, ppm_v, seed)
+    lum = lum / lum.mean()
+    alb = np.zeros((h, w, 3), np.float32); metal = np.zeros((h, w), np.float32)
+    def band(y0, y1, c, m=0.0):
+        k = (Y_m >= y0) & (Y_m < y1); alb[k] = c; metal[k] = m
+    dado, bt, fz = D.WALL_DADO, D.WALL_BAND_TOP, D.WALL_FRIEZE
+    band(0, dado, RED * 0.72)
+    band(dado, dado + 0.035, GOLD, 1); band(dado + 0.035, dado + 0.15, GREEN); band(dado + 0.15, bt - 0.02, GOLD, 1); band(bt - 0.02, bt, RED)
+    band(bt, fz, BLUE * 0.92)
+    # frieze: gold line, a row of coloured blocks, gold line, red and green bands, gold top
+    band(fz, fz + 0.05, GOLD, 1)
+    b0, b1 = fz + 0.05, fz + 0.40
+    nb = int(round(tile_l / 0.175)); kb = np.floor(U_m / tile_l * nb).astype(np.int32); fb = (U_m / tile_l * nb) % 1.0
+    for i, c in enumerate((RED, GOLD, GREEN, GOLD, BLUE, GOLD)):
+        k = (Y_m >= b0) & (Y_m < b1) & (kb % 6 == i)
+        alb[k] = c; metal[k] = 1.0 if i % 2 else 0.0
+    band(b1, b1 + 0.05, GOLD, 1); band(b1 + 0.05, b1 + 0.25, RED); band(b1 + 0.25, b1 + 0.29, GOLD, 1)
+    band(b1 + 0.29, b1 + 0.47, GREEN); band(b1 + 0.47, wall_h + 1, GOLD, 1)
+    return alb, metal, lum, hm, rg
+
+
+def paint_wall():
+    W, Hh = 1024, 2048; SS = 1
+    ppm_u, ppm_v = W / D.WALL_TILE_L, Hh / D.WALL_H
+    U_m = np.repeat((np.arange(W)[None, :] + 0.5) / ppm_u, Hh, 0); Y_m = np.repeat(((Hh - 1 - np.arange(Hh))[:, None] + 0.5) / ppm_v, W, 1)
+    alb, metal, lum, hm, rg = wall_bands(Hh, W, ppm_v, D.WALL_H, U_m, Y_m, 4, D.WALL_TILE_L)
+    # gold stars scattered on the blue field
+    im = Image.new('L', (W, Hh), 0); dr = ImageDraw.Draw(im); rng = np.random.default_rng(SEED + 13)
+    for i in range(9):
+        um = rng.uniform(0.2, 3.3); ym = rng.uniform(D.WALL_BAND_TOP + 0.3, D.WALL_FRIEZE - 0.25)
+        dr.polygon(star_mask(Hh, W, um * ppm_u, Hh - ym * ppm_v, rng.uniform(0.07, 0.11) * ppm_v, rng.normal(0, 0.2)), fill=255)
+    stars = np.asarray(im).astype(np.float32) / 255
+    # the painted figure, from the first bay's generated sheet: its blue field only
+    g = Image.open(os.path.join(D.REPO, 'pipeline', 'blender', 'look', 'generated', 'wall_left_bay1_painting_gen.png')).convert('RGB')
+    gw, gh = g.size
+    fy0, fy1 = int(gh * 0.085), int(gh * 0.685)
+    field_h = D.WALL_FRIEZE - D.WALL_BAND_TOP
+    need_w = int((fy1 - fy0) * (D.WALL_TILE_L * 0.62) / field_h)             # the figure's panel: 62% of the bay
+    cx = int(gw * 0.50)
+    crop = g.crop((cx - need_w // 2, fy0, cx + need_w // 2, fy1))
+    pw = int(D.WALL_TILE_L * 0.62 * ppm_u); ph = int(field_h * ppm_v)
+    fig = np.asarray(crop.resize((pw, ph), Image.LANCZOS)).astype(np.float32) / 255
+    hsv = cv2.cvtColor((fig * 255).astype(np.uint8), cv2.COLOR_RGB2HSV).astype(np.float32)
+    hue, sat, val = hsv[..., 0] * 2, hsv[..., 1] / 255, hsv[..., 2] / 255
+    blue_ground = (hue > 200) & (hue < 270) & (sat > 0.35)
+    sandy = (hue > 22) & (hue < 50) & (val > 0.62) & (sat > 0.22) & (sat < 0.75)        # the flake patches
+    sandy = cv2.dilate(sandy.astype(np.uint8), np.ones((9, 9), np.uint8)) > 0
+    keep = ~(blue_ground | sandy)
+    keep = cv2.morphologyEx(keep.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)).astype(np.float32)
+    keep = cv2.GaussianBlur(keep, (0, 0), 0.8)
+    # fade the panel's edges so that only the figure is laid on the wall's own blue
+    ex = np.clip(np.minimum(np.arange(pw), pw - 1 - np.arange(pw)) / (0.10 * pw), 0, 1)[None, :]
+    keep = keep * ex
+    x0 = int(1.02 * ppm_u); y0 = Hh - int(D.WALL_FRIEZE * ppm_v)           # the figure stands between a pillar and a king
+    sub = alb[y0:y0 + ph, x0:x0 + pw]
+    alb[y0:y0 + ph, x0:x0 + pw] = mix(sub, fig, keep)
+    stars[y0:y0 + ph, x0:x0 + pw] *= (1 - np.clip(cv2.GaussianBlur(keep, (0, 0), 6) * 3, 0, 1))
+    alb = mix(alb, GOLD[None, None, :], stars); metal = np.maximum(metal, stars)
+    # age: plaster tone, cracks, flaking to pale plaster, soot rising over the torch's place (the pillar axis at u 0.15 m)
+    alb = alb * (0.62 + 0.42 * lum[..., None]) * (0.86 + 0.28 * fbm(Hh, W, 2.2, 61)[..., None])
+    craze = (np.abs(fbm(Hh, W, 1.0, 62) - 0.5) < 0.010).astype(np.float32) * (fbm(Hh, W, 2.0, 63) > 0.42)
+    craze = cv2.GaussianBlur(craze, (0, 0), 0.8)
+    alb = alb * (1 - 0.7 * craze[..., None])
+    fl = ((fbm(Hh, W, 1.15, 64) > 0.84) & (fbm(Hh, W, 2.0, 65) > 0.48)).astype(np.float32); fl = cv2.GaussianBlur(fl, (0, 0), 1.0)
+    alb = mix(alb, np.array([0.30, 0.27, 0.22], np.float32)[None, None, :] * (0.8 + 0.4 * lum[..., None]), fl * 0.75)
+    metal = metal * (1 - fl) * (1 - craze)
+    du = np.minimum(np.abs(U_m - 0.15), np.abs(U_m - 0.15 - D.WALL_TILE_L))
+    soot = np.exp(-(du / 0.55) ** 2) * np.clip((Y_m - 2.3) / 1.2, 0, 1) * (0.55 + 0.45 * fbm(Hh, W, 2.0, 66))
+    alb = alb * (1 - 0.82 * np.clip(soot, 0, 1)[..., None])
+    # dust and sand lifted onto the foot of the wall
+    foot = np.clip(1 - Y_m / (0.22 + 0.25 * fbm(Hh, W, 2.2, 67)), 0, 1)
+    alb = mix(alb, np.array([0.66, 0.52, 0.33], np.float32)[None, None, :], foot * 0.8)
+    rough = mix(np.clip(0.66 + 0.25 * rg, 0, 1), 0.30, metal)
+    hgt = hm * 1.4 - craze * 2.0 - fl * 1.6
+    save('wall_side', alb, normal_from_height(cv2.GaussianBlur(hgt, (0, 0), 1.0), 3.0), 1 - 0.35 * craze, rough, metal)
+
+
+def paint_end_wall():
+    W, Hh = 1024, 768
+    ppm_u, ppm_v = W / D.HALL_W, Hh / D.HALL_H
+    U_m = np.repeat((np.arange(W)[None, :] + 0.5) / ppm_u, Hh, 0); Y_m = np.repeat(((Hh - 1 - np.arange(Hh))[:, None] + 0.5) / ppm_v, W, 1)
+    alb, metal, lum, hm, rg = wall_bands(Hh, W, ppm_v, D.HALL_H, U_m, Y_m, 6, 3.5)
+    # a gold frame round the doorway
+    X = U_m - D.HALL_W / 2; dw, dh = D.DOOR_END['width'] / 2, D.DOOR_END['height']
+    fr = (np.abs(X) < dw + 0.22) & (Y_m < dh + 0.22) & ~((np.abs(X) < dw) & (Y_m < dh))
+    alb[fr] = GOLD; metal[fr] = 1
+    alb = alb * (0.60 + 0.42 * lum[..., None]) * (0.85 + 0.3 * fbm(Hh, W, 2.2, 71)[..., None])
+    rough = mix(np.clip(0.66 + 0.25 * rg, 0, 1), 0.30, metal)
+    save('end_wall', alb, normal_from_height(cv2.GaussianBlur(hm, (0, 0), 1.0), 3.0), np.ones((Hh, W), np.float32), rough, metal)
+
+
+def paint_beam():
+    Wb = 1024; ppm_u = Wb / D.BEAM_TILE_L
+    alb, rg, hh = stone(Wb, Wb, ppm_u, (0.66, 0.57, 0.44), 8)       # the pale underside
+    V = ((Wb - 1 - np.arange(Wb))[:, None] + 0.5) / Wb * np.ones((1, Wb)); U_m = (np.arange(Wb)[None, :] + 0.5) / ppm_u * np.ones((Wb, 1))
+    metal = np.zeros((Wb, Wb), np.float32); rough = np.clip(0.78 + 0.18 * rg, 0, 1)
+    face = V > 0.61
+    y = np.clip((V - 0.62) / 0.38, 0, 1) * (D.CEIL_Y - D.BEAM_UNDER_Y)   # metres up the inner face
+    lum, hm, rg2 = plaster(Wb, Wb, ppm_u, 9); lum = lum / lum.mean()
+    f = np.zeros((Wb, Wb, 3), np.float32); fm = np.zeros((Wb, Wb), np.float32)
+    f[:] = DEEP * 0.9
+    k = (y < 0.07); f[k] = GOLD; fm[k] = 1
+    k = (y >= 0.07) & (y < 0.12); f[k] = RED
+    k = (y >= 0.86) & (y < 0.90); f[k] = RED
+    k = (y >= 0.90); f[k] = GOLD; fm[k] = 1
+    # the uprights: gold-edged dark blue bars, one on each raised upright (pitch and width from dims)
+    n = int(D.HALL_L / D.UPRIGHT_PITCH)
+    off = (D.HALL_L - n * D.UPRIGHT_PITCH) / 2
+    ph = ((U_m - off) / D.UPRIGHT_PITCH) % 1.0
+    # 3.5 m is not a whole number of pitches: the paint is one flat blue-gold stripe set under the raised uprights
+    bar = (y >= D.UPRIGHT_Y0) & (y < D.UPRIGHT_Y1)
+    f[bar] = BLUE * 0.8
+    k = bar & ((y < D.UPRIGHT_Y0 + 0.03) | (y > D.UPRIGHT_Y1 - 0.03)); f[k] = GOLD; fm[k] = 1
+    f = f * (0.62 + 0.42 * lum[..., None])
+    alb = np.where(face[..., None], f, alb); metal = np.where(face, fm, metal)
+    rough = np.where(face, mix(np.clip(0.66 + 0.25 * rg2, 0, 1), 0.3, fm), rough)
+    hgt = np.where(face, hm * 1.2, hh * 1.5)
+    save('beam', alb, normal_from_height(cv2.GaussianBlur(hgt, (0, 0), 1.0), 3.0), np.ones((Wb, Wb), np.float32), rough, metal)
+
+
+def paint_metal(name, size, bronze_u_max):
+    """Torch: bronze cone and bowl (u < bronze_u_max), iron arm. Holder: iron throughout (bronze_u_max 0)."""
+    d = src('metal_plate_02', 'diff'); r = src('metal_plate_02', 'rough'); hm = src('metal_plate_02', 'disp')
+    g = src('green_metal_rust', 'diff')
+    a = tile(d, size, size, 2.0).mean(2); rr = tile(r, size, size, 2.0); hh = tile(hm, size, size, 2.0); rust = tile(g, size, size, 2.0).mean(2)
+    U = (np.arange(size)[None, :] + 0.5) / size * np.ones((size, 1)); V = ((size - 1 - np.arange(size))[:, None] + 0.5) / size * np.ones((1, size))
+    n = fbm(size, size, 1.8, 81)
+    bronze = np.array([0.62, 0.40, 0.17], np.float32)[None, None, :] * (0.55 + 0.6 * (a / a.mean())[..., None]) * (0.8 + 0.4 * n[..., None])
+    iron = np.array([0.20, 0.185, 0.17], np.float32)[None, None, :] * (0.6 + 0.6 * (a / a.mean())[..., None])
+    iron = mix(iron, np.array([0.28, 0.14, 0.07], np.float32)[None, None, :], np.clip((rust / rust.mean() - 0.9) * 1.5, 0, 1) * 0.6)
+    isb = U < bronze_u_max
+    alb = np.where(isb[..., None], bronze, iron)
+    # soot round the bowl's rim and inside it (the top of the cone's chart)
+    soot = np.clip((V - 0.80) / 0.12, 0, 1) * isb
+    alb = alb * (1 - 0.85 * soot[..., None])
+    rough = np.where(isb, 0.38 + 0.25 * n, 0.62 + 0.3 * rr); rough = mix(rough, 0.95, soot)
+    metal = np.where(isb, 1.0, 0.9) * (1 - 0.8 * soot)
+    save(name, alb, normal_from_height(cv2.GaussianBlur(hh, (0, 0), 0.8), 4.0), np.ones((size, size), np.float32), rough, metal.astype(np.float32))
+
+
+def paint_crack():
+    s = 64
+    alb = np.full((s, s, 3), 0.012, np.float32)
+    nrm = np.zeros((s, s, 3), np.float32); nrm[...] = (0.5, 0.5, 1.0)
+    save('ceiling_crack', alb, nrm, np.full((s, s), 0.3, np.float32), np.ones((s, s), np.float32), np.zeros((s, s), np.float32))
+
+
+PAINTERS = {'pillar': paint_pillar, 'plinth': paint_plinth, 'floor': paint_floor, 'ceiling': paint_ceiling, 'wall_side': paint_wall,
+            'end_wall': paint_end_wall, 'beam': paint_beam, 'torch': lambda: paint_metal('torch', 512, 0.60),
+            'torch_holder': lambda: paint_metal('torch_holder', 256, 0.0), 'ceiling_crack': paint_crack}
+try:
+    import extras_paint as XP
+    PAINTERS.update(XP.painters(sys.modules[__name__]))
+except ImportError:
+    pass
+
+if __name__ == '__main__':
+    want = sys.argv[1:] or list(PAINTERS)
+    for k in want:
+        PAINTERS[k]()

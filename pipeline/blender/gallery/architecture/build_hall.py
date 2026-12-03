@@ -10,6 +10,7 @@ repeats is one mesh, placed by world/layout.json (placement.json lists every pla
 Nothing here is the figures', the scorpion's, the flames' or the dust's.
 """
 import bpy, bmesh, sys, os, json, math, hashlib
+sys.dont_write_bytecode = True
 from mathutils import Vector, Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -491,7 +492,7 @@ def clay(path, view='LOOK', samples=24):
                 ob.data.materials.append(mat)
     # neutral light: a row of soft white lamps down the aisle, none where a torch is
     for i, z in enumerate((-70.6, -76.0, -82.0, -88.0, -94.0, -100.0)):
-        ld = bpy.data.lights.new(f'clay_{i}', 'POINT'); ld.energy = 900 if i else 700; ld.shadow_soft_size = 0.6
+        ld = bpy.data.lights.new(f'clay_{i}', 'POINT'); ld.energy = 170 if i else 110; ld.shadow_soft_size = 0.6
         lo = bpy.data.objects.new(f'clay_{i}', ld); lo.location = (0.0, -z, 0.6 if i else -1.2); sc.collection.objects.link(lo)
     sc.world = bpy.data.worlds.new('w'); sc.world.use_nodes = True
     sc.world.node_tree.nodes['Background'].inputs['Color'].default_value = (0.02, 0.02, 0.02, 1)
