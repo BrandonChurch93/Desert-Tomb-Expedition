@@ -662,8 +662,8 @@ export function buildCratesAndCansGeometry(
       });
     }
 
-    // Resting Tool A: Unlit 1930s expedition torch (0.6 m long)
-    const torchBase = toWorld(makeTransform(-0.16, 0.11, 0.05, 0.06, 0.25, Math.PI / 2 - 0.08));
+    // Resting Tool A: Unlit 1930s expedition torch (0.6 m long), front-left slot clear of pry bar & sun disc
+    const torchBase = toWorld(makeTransform(-0.1, 0.11, 0.16, 0.0, 0.0, Math.PI / 2));
     woodParts.push({
       geometry: new THREE.CylinderGeometry(0.02, 0.024, 0.44, segs),
       matrix: torchBase,
@@ -677,8 +677,8 @@ export function buildCratesAndCansGeometry(
       matrix: new THREE.Matrix4().multiplyMatrices(torchBase, makeTransform(0, 0.31, 0)),
     });
 
-    // Resting Tool B: Gooseneck hex pry bar (0.6 m long)
-    const pryBase = toWorld(makeTransform(-0.22, 0.1, -0.14, 0.04, -0.18, Math.PI / 2));
+    // Resting Tool B: Gooseneck hex pry bar (0.6 m long), back-left slot parallel to torch with >= 18 cm clearance
+    const pryBase = toWorld(makeTransform(-0.16, 0.1, -0.16, 0.0, 0.0, Math.PI / 2));
     ironParts.push({
       geometry: new THREE.CylinderGeometry(0.014, 0.014, 0.54, 6),
       matrix: pryBase,
@@ -689,8 +689,8 @@ export function buildCratesAndCansGeometry(
       matrix: new THREE.Matrix4().multiplyMatrices(pryBase, makeTransform(0.035, 0.27, 0, 0, 0, Math.PI / 2)),
     });
 
-    // Resting Tool C: Bronze sun disc (camp.the-rayed-sun-shape-on-smaller-things, 0.36 m across)
-    const discBase = toWorld(makeTransform(0.24, 0.125, 0.0, 0.18, 0.2, -0.12));
+    // Resting Tool C: Bronze sun disc (camp.the-rayed-sun-shape-on-smaller-things, 0.36 m across), right slot
+    const discBase = toWorld(makeTransform(0.32, 0.125, 0.0, 0.06, 0.0, -0.05));
     bronzeParts.push({
       geometry: new THREE.CylinderGeometry(0.18, 0.185, 0.032, Math.max(16, segs)),
       matrix: discBase,

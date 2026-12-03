@@ -191,10 +191,10 @@ export interface WorldMessagePlacement {
 /** Initial world positions of the tools in world/layout.json. */
 export const INITIAL_TOOL_POSITIONS: Record<ToolId, Vec3> = {
   // Open crate centre is [22.225, -1.05, 54.381], size [1.1, 0.3, 0.6], rotY 62.2 deg.
-  // Spread slightly across the crate so each start message floats on its own free side.
-  torch: [22.05, -0.88, 54.15],
-  prybar: [22.225, -0.88, 54.381],
-  disc: [22.40, -0.88, 54.61],
+  // Placed cleanly around the open crate so zero interactive or static tools intersect.
+  torch: [22.8, -0.95, 53.95],
+  prybar: [21.68, -0.92, 54.58],
+  disc: [22.74, -1.02, 54.72],
   brush: [25.556, -0.35, 55.011],
   key: [-0.6, -2.46, -68.0],
   mask: [0, -2.475, -111.188],
