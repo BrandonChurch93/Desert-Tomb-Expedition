@@ -133,6 +133,10 @@ Dec 2, 2026 (both projects; added in the ninth round, at 12:19 PM MT, before any
 
 His words of Dec 1, 11:51 PM, above, stay as they are read there. What changed on Dec 2 is in the config: `hold.liftedWords`, `hold.exchange`, `keysPendingWords`.
 
+Dec 3, 2026 (both projects; added at 1:19 PM MT, Dec 3, after both builds had started, for the manager's mail that lifts the hold on the Swamp's test list, before any public file used them). Of his messages of Dec 3 only what a public file needs stands here:
+
+- 1:17 PM, written in the manager's chat, quoted whole or not at all: "I'm gonna have to review this audio here shortly. I'm having to step away for a little while. In fact, I'll probably review the Desert tomb and the swamp Temple audio together so once both of those are done, let me know until then that shouldn't block us from continually building out the world" (Voice-typed. Read as, by the manager: he will listen to the Desert's sound test soon, and most likely to the Swamp's in the same sitting; the manager tells him once both sound tests are ready for him; until he has answered, nothing in the building of the two worlds waits for the sound review. It approves neither sound test and raises no cap.)
+
 ## 4b. The manager's own words to Brandon, Dec 2, 2026 (never his; printed only word for word, and only straight after the words `the manager's own words: `)
 
 The opening of the manager's reply of about 10:47 AM MT, kept word for word (read back from the chat's own history on Dec 2, 2026, 12:07 PM MT). Past its opening the reply is not kept word for word: a kit file gives the rest only as the manager's own account, and says that it is an account.
