@@ -84,6 +84,13 @@ After `build_hall.py --export` the rectangles of baked light may move: bake ever
   (1, 0.60, 0.27), 260 W, cut at 14.5 m with the window of the world's own torch lights). The world sums the sheets of
   the torches that burn into one half-float sheet, read on the second UV set into the irradiance and, as a small share,
   into the indirect specular term. A torch's sheet is fetched when the torch is first lit.
+  The sheets hold the bake's flame colour; the loader weighs their channels by (1.0, 1.15, 1.45), which is the same
+  as a bake with a paler flame of (1.0, 0.69, 0.39), since the bake is linear in the light's colour. Gain on the
+  sheets 1.25. Both were set beside `LOOK`: with the bake's own colour and a gain of 2.2 the floor read orange and the
+  hall flat and bright.
+- Set beside `LOOK` in the world, in the maps: the bell is painted along its surface up to the gold lip; the gold is
+  deeper and less even; the side walls' paint is duskier (less pure, the gold leaf kept); the beams' underside is dark
+  stone; the sand drifts are deeper at the walls (0.26 to 0.53 m) and reach to 2.0 m from them.
 - What the gold reflects: the scene sets no environment, so the loader takes one picture of the hall all round (a
   cube, 128 px a face) from the aisle at `[0, -1.85, -80.85]`, blurs it by roughness (PMREM) and gives it to the hall's
   materials as their mirror picture, weighted at each spot by the baked light there (a pillar in the dark does not
