@@ -63,13 +63,13 @@ GASH_RIM_SHARE = float(os.environ.get("K7_GASH_RIM_SHARE", "2.1"))  # round 12: 
 # round 11: 1.6.     # rim to rim = this times the sheet's dark breadth
 GASH_DEPTH_SHARE = 0.5 / GASH_RIM_SHARE   # depth = this share of the rim-to-rim breadth = half the sheet's dark breadth
 # round 12: the sheet's cut is ragged and has a bright rim (measure_gash_render.py: its middle wanders 4.2 px about its line)
-GASH_WANDER, GASH_WANDER_FREQ = float(os.environ.get("K7_GASH_WANDER", "0.030")), 14.0   # metres the line may stray (noise, zero at both ends); undulations per metre
+GASH_WANDER, GASH_WANDER_FREQ = float(os.environ.get("K7_GASH_WANDER", "0.075")), 14.0   # metres the line may stray (noise, zero at both ends); undulations per metre
 GASH_RAG, GASH_RAG_FREQ = float(os.environ.get("K7_GASH_RAG", "0.005")), 90.0            # the fine raggedness of the edges
-GASH_LIP_AT, GASH_LIP_W, GASH_LIP_H = 1.18, 0.22, 0.0012   # the raised rim: where (in half breadths), how broad, how high (metres)
+GASH_LIP_AT, GASH_LIP_W, GASH_LIP_H = 1.12, 0.15, 0.0005   # the raised rim: where (in half breadths), how broad, how high (metres)
 GASH_LIP_LIN = (1.0, 0.80, 0.42)                           # bare rubbed metal on the rim
-HAMMER_DEPTH, HAMMER_ROUGH = 0.0008, 0.12   # the gold sheet's marks: their depth (metres, full swing) and the roughness's swing
-BLADE_DEPTH, BLADE_RV = 0.0010, 0.16        # the dagger sheet's
-COLLAR_DEPTH, RING_DEPTH = 0.0016, 0.0016   # the band profiles' full swing, metres
+HAMMER_DEPTH, HAMMER_ROUGH = 0.0004, 0.10   # the gold sheet's marks: their depth (metres, full swing) and the roughness's swing
+BLADE_DEPTH, BLADE_RV = 0.0012, 0.12        # the dagger sheet's
+COLLAR_DEPTH, RING_DEPTH = 0.0020, 0.0016   # the band profiles' full swing, metres
 PARTS = {"blade": [0.5, 0.05], "collar": [0.1, 0.3]}  # main() reads the blade's length and half breadth and the band's radii off the mesh
 GASH_DARK = 0.90         # how much of GASH_LIN the deepest line takes
 GASH_AO = 0.75           # how much occlusion the deepest line takes
@@ -290,7 +290,7 @@ class Mat:
                            math_("MULTIPLY", math_("SUBTRACT", noise1(GASH_RAG_FREQ, 11.7), 0.5), 2.0 * GASH_RAG))
             gp_w = math_("SUBTRACT", gp_o, math_("MULTIPLY", wander, g_sin))
             g_d = math_("SQRT", math_("ADD", math_("MULTIPLY", gp_w, gp_w), math_("MULTIPLY", g_e, g_e)))
-            w_fac = math_("ADD", 0.55, math_("MULTIPLY", noise1(0.6 * GASH_RAG_FREQ, 23.0), 0.9))  # the cut's breadth wavers about 1
+            w_fac = math_("ADD", 0.75, math_("MULTIPLY", noise1(0.6 * GASH_RAG_FREQ, 23.0), 0.6))  # the cut's breadth wavers about 1
             g_hw = math_("MULTIPLY", math_("MULTIPLY", math_("ADD", 0.35, math_("MULTIPLY", math_("POWER", g_sin, 0.6), 0.65)), 0.5 * GASH["breadth"]), w_fac)
             g_tr = math_("DIVIDE", g_d, g_hw)
             g_t = math_("MINIMUM", g_tr, 1.0)
@@ -299,9 +299,9 @@ class Mat:
             gash = math_("MULTIPLY", g_p, g_env, clamp=True)  # 0 at the rims, 1 at the deepest line
             lip_x = math_("DIVIDE", math_("SUBTRACT", math_("MINIMUM", g_tr, 4.0), GASH_LIP_AT), GASH_LIP_W)
             lip = math_("MULTIPLY", math_("EXPONENT", math_("MULTIPLY", math_("MULTIPLY", lip_x, lip_x), -1.0)), g_env, clamp=True)  # the raised bright rim beside the cut
-            deep = math_("MULTIPLY", gash, gash)
+            deep = math_("POWER", gash, 1.6)  # round 11: squared
             self.gash = gash
-            col = mixc(math_("MULTIPLY", lip, 0.85), mixc(math_("MULTIPLY", deep, GASH_DARK), gold_col, rgb(GASH_LIN)), rgb(GASH_LIP_LIN))
+            col = mixc(math_("MULTIPLY", lip, 0.50), mixc(math_("MULTIPLY", deep, GASH_DARK), gold_col, rgb(GASH_LIN)), rgb(GASH_LIP_LIN))
             metal = mixf(deep, GOLD_METAL, 0.35)
             blade_rough = BLADE_ROUGH
             if sheets:
@@ -581,7 +581,10 @@ def main():
         rad_a = np.empty(len(me.vertices), dtype=np.float32)
         me.attributes["k7_rad"].data.foreach_get("value", rad_a)
         band_v = sorted({v_ for p_ in me.polygons if abs(part_a[p_.index] - 2.0) < 0.5 for v_ in p_.vertices})
-        PARTS["collar"] = [float(rad_a[band_v].min()), float(rad_a[band_v].max())]
+        rad_b = rad_a[band_v]
+        rad_b = rad_b[rad_b > 0.25 * rad_b.max()]  # the band's own ring (a few vertices carry no radius)
+        PARTS["collar"] = [float(rad_b.min()), float(rad_b.max())]
+        print("COLLAR_RAD", json.dumps({"n": int(len(band_v)), "kept": int(len(rad_b)), "pct": [float(x) for x in np.percentile(rad_a[band_v], [0, 1, 5, 25, 50, 75, 95, 100])]}))
         print("SHEETS_R12", json.dumps({"dust": dust_info, "collar": col_info, "ring": ring_info, "stones": stones, "parts": PARTS,
                                         "ring_faces": int((np.abs(part_a - 4.0) < 0.5).sum()), "blade_faces": int((np.abs(part_a - 1.0) < 0.5).sum())}))
         json.dump({"dust": dust_info, "collar": col_info, "ring": ring_info, "stones": stones, "parts": PARTS}, open(os.path.join(OUT, "sheets_r12.json"), "w"), indent=1)

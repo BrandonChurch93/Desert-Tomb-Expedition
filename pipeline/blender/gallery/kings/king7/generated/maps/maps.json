@@ -1,0 +1,61 @@
+{
+ "king7_gold_hammer_relief.png": {
+  "from": "king7_gold_hammer_gen.png",
+  "size": [
+   2048,
+   2048
+  ],
+  "bytes": 2189801,
+  "sha256": "f71098c790aacfe31440aa399f94a5393dffe4770d8c36c991d992381f2eb5e9"
+ },
+ "king7_dust_cover.png": {
+  "from": "king7_dust_gen.png",
+  "size": [
+   1024,
+   1024
+  ],
+  "bytes": 545656,
+  "sha256": "a24ff5181b5980f39fc31e7f1b0c08a2ffb216529c8c22a0b6fe0a05763f5157"
+ },
+ "king7_dagger_relief.png": {
+  "from": "king7_dagger_gen.png",
+  "size": [
+   1536,
+   2752
+  ],
+  "bytes": 478071,
+  "sha256": "d03836862cc080d25d9fcfa8e97ce7c4331fca968f96753597804cd9a71c632e"
+ },
+ "king7_collar_profile.png": {
+  "from": "king7_collar_gen.png",
+  "size": [
+   512,
+   16
+  ],
+  "bytes": 337,
+  "sha256": "ddbe427bbafd72a5c66c5f88a274c3dce73990d0c73e5378cd123bf9b2423c07"
+ },
+ "king7_ring_profile.png": {
+  "from": "king7_ring_gen.png",
+  "size": [
+   512,
+   16
+  ],
+  "bytes": 356,
+  "sha256": "38ca8ad562eca670da3f45cb5f4ae103dff10fc3ad20921ad6656a03f65f71ab"
+ },
+ "stones": {
+  "red_share": 0.013807429823764535,
+  "black_share": 0.01061420292817345,
+  "red_srgb": [
+   110,
+   23,
+   13
+  ],
+  "black_srgb": [
+   13,
+   10,
+   7
+  ]
+ }
+}

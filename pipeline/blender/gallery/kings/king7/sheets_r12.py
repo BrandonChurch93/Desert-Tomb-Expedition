@@ -57,11 +57,11 @@ def data(h):
 
 
 def hammer_tile(arr):
-    return data(mirror2(relief(arr, 40.0)))
+    return data(mirror2(relief(arr, 40.0, 2.0)))  # softened by 2 px (1.5 mm): a map texel is 2.4 mm, finer marks would only flicker
 
 
 def blade_tile(arr):
-    return data(relief(arr, 30.0))
+    return data(relief(arr, 120.0, 9.0))  # softened by 9 px: the blade is 0.40 m long, a map texel is 17 px of this picture
 
 
 def dust_tile(arr):
@@ -79,7 +79,7 @@ def band_profile(arr, top_first, n=512, sigma_share=0.06):
     row = np.median(lum(arr), axis=1)          # bottom-up
     if top_first:
         row = row[::-1]
-    row = blur(np.pad(row, 64, mode="edge"), 1.5, axes=(0,))
+    row = blur(np.pad(row, 64, mode="edge"), 8.0, axes=(0,))  # the rims, not the brushing
     hp = (row - blur(row, sigma_share * len(row), axes=(0,)))[64:-64]
     p = np.interp(np.linspace(0, len(hp) - 1, n), np.arange(len(hp)), hp)
     p = np.clip(0.5 + 0.5 * p / max(1e-6, np.abs(p).max()), 0.0, 1.0)
@@ -111,7 +111,27 @@ if __name__ == "__main__":
     h = hammer_tile(load("gold_hammer"))
     b = blade_tile(load("dagger"))
     print("hammer tile", h.shape, float(h[..., 0].std()), "blade tile", b.shape, float(b[..., 0].std()))
-    if len(sys.argv) > 1:
+    if len(sys.argv) > 2 and sys.argv[1] == "--maps":
+        # each map made from a generated picture, as a new file (grey, 8 bit) beside its recipe: generated/maps/MAPS.md
+        import hashlib
+        import json
+        folder = sys.argv[2]
+        os.makedirs(folder, exist_ok=True)
+        half = h.shape[0] // 2
+        cp, rp = band_profile(load("collar"), True)[0], band_profile(ring, False)[0]
+        made = {"king7_gold_hammer_relief.png": ("gold_hammer", h[:half, :half, 0]), "king7_dust_cover.png": ("dust", d[:d.shape[0] // 2, :d.shape[1] // 2, 0]),
+                "king7_dagger_relief.png": ("dagger", b[..., 0]), "king7_collar_profile.png": ("collar", np.repeat(cp[:1, :, 0], 16, axis=0)),
+                "king7_ring_profile.png": ("ring", np.repeat(rp[:1, :, 0], 16, axis=0))}
+        rows = {}
+        for name, (src, a_) in made.items():
+            path = os.path.join(folder, name)
+            Image.fromarray(np.round(a_[::-1] * 255).astype(np.uint8)).save(path, optimize=True)
+            rows[name] = {"from": os.path.basename(GEN[src]), "size": [int(a_.shape[1]), int(a_.shape[0])], "bytes": os.path.getsize(path),
+                          "sha256": hashlib.sha256(open(path, "rb").read()).hexdigest()}
+        rows["stones"] = stone_colours(ring)
+        json.dump(rows, open(os.path.join(folder, "maps.json"), "w"), indent=1)
+        print(json.dumps(rows, indent=1))
+    elif len(sys.argv) > 1:
         tiles = [h[:1024, :1024, 0], d[:1024, :1024, 0], b[::2, ::2, 0][:1024, :768]]
         w = sum(t.shape[1] for t in tiles)
         out = np.zeros((1024, w))
