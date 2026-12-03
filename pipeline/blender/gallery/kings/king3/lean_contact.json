@@ -14,9 +14,9 @@
   "tilt_z_deg": 18.0
  },
  "before": {
-  "pillar_deepest_m": 0.1995,
+  "pillar_deepest_m": 0.2024,
   "plinth_deepest_m": 0.0831,
-  "pillar_vertices_inside": 228,
+  "pillar_vertices_inside": 227,
   "plinth_vertices_inside": 729
  },
  "contact": {

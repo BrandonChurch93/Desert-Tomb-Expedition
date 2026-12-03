@@ -53,5 +53,18 @@ if ap.exists():
     out["albedo_median_srgb"] = A
     out["difference_srgb(albedo - sheet, all three patches)"] = {k: [a - s for a, s in zip(A[k], sheet["all_three"][k])] for k in ("field", "red") if A.get(k)}
     out["difference_srgb(albedo - sheet, all three patches)"]["line(albedo) - line_face(sheet)"] = [a - s for a, s in zip(A["line"], sheet["all_three"]["line_face(brighter half)"])]
+# the world: stills of the view gallery.king3.close (2720x1530), each named on the command line as name=path. The robe's part
+# of the frame (rows 560 to 1100, columns 1380 to 1600) is sorted by hue: field = yellow-green to blue (60 to 220 deg), the rest = lines.
+import sys
+for arg in sys.argv[1:]:
+    name, path = arg.split("=", 1)
+    w = np.asarray(Image.open(path).convert("RGB")).astype(np.float64)[560:1100, 1380:1600] / 255.0
+    mx, mn = w.max(axis=-1), w.min(axis=-1)
+    d = np.maximum(mx - mn, 1e-6)
+    hue = np.where(mx == w[..., 0], ((w[..., 1] - w[..., 2]) / d) % 6, np.where(mx == w[..., 1], (w[..., 2] - w[..., 0]) / d + 2, (w[..., 0] - w[..., 1]) / d + 4)) * 60.0
+    f = (hue > 60) & (hue < 220) & ((mx - mn) / np.maximum(mx, 1e-6) > 0.12)
+    out.setdefault("world_close_still", {})[name] = {"field": med(w[f]), "field_hue_deg": round(float(np.median(hue[f])), 1), "field_share": round(float(f.mean()), 3), "not_field": med(w[~f])}
+hue_of = lambda c: round(float((np.arctan2(np.sqrt(3) * (c[1] - c[2]), 2 * c[0] - c[1] - c[2]) * 180 / np.pi) % 360), 1)
+out["hue_deg"] = {"sheet_field": hue_of(sheet["all_three"]["field"])}
 (HERE / "robe_colours.json").write_text(json.dumps(out, indent=1) + "\n")
 print(json.dumps(out)[:1600])

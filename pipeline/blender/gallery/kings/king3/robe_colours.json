@@ -1,0 +1,245 @@
+{
+ "patches_H(y0, y1, x0, x1)": {
+  "chest": [
+   0.585,
+   0.655,
+   -0.015,
+   0.045
+  ],
+  "low_left": [
+   0.22,
+   0.42,
+   -0.07,
+   -0.012
+  ],
+  "low_right": [
+   0.3,
+   0.44,
+   0.02,
+   0.07
+  ]
+ },
+ "sheet_median_srgb": {
+  "chest": {
+   "field": [
+    136,
+    190,
+    183
+   ],
+   "red": [
+    189,
+    100,
+    88
+   ],
+   "line": [
+    166,
+    141,
+    109
+   ],
+   "line_face(brighter half)": [
+    216,
+    172,
+    132
+   ]
+  },
+  "low_left": {
+   "field": [
+    54,
+    109,
+    110
+   ],
+   "red": [
+    122,
+    38,
+    36
+   ],
+   "line": [
+    97,
+    71,
+    44
+   ],
+   "line_face(brighter half)": [
+    115,
+    84,
+    54
+   ]
+  },
+  "low_right": {
+   "field": [
+    40,
+    86,
+    86
+   ],
+   "red": [
+    98,
+    29,
+    29
+   ],
+   "line": [
+    88,
+    62,
+    39
+   ],
+   "line_face(brighter half)": [
+    115,
+    83,
+    52
+   ]
+  },
+  "all_three": {
+   "field": [
+    55,
+    110,
+    110
+   ],
+   "red": [
+    122,
+    39,
+    37
+   ],
+   "line": [
+    102,
+    74,
+    47
+   ],
+   "line_face(brighter half)": [
+    121,
+    89,
+    58
+   ]
+  }
+ },
+ "sheet_table_colours": {
+  "teal_inlay": [
+   81,
+   140,
+   138
+  ],
+  "teal_inlay_dark": [
+   43,
+   86,
+   87
+  ],
+  "red_stud": [
+   105,
+   31,
+   30
+  ],
+  "gold_mid": [
+   144,
+   105,
+   65
+  ],
+  "gold_light": [
+   243,
+   196,
+   123
+  ],
+  "gold_shadow": [
+   82,
+   55,
+   32
+  ]
+ },
+ "albedo_median_srgb": {
+  "before": {
+   "field": [
+    81,
+    140,
+    138
+   ],
+   "red": [
+    186,
+    45,
+    40
+   ],
+   "line": [
+    160,
+    131,
+    74
+   ]
+  },
+  "sheet": {
+   "field": [
+    55,
+    110,
+    110
+   ],
+   "red": [
+    122,
+    39,
+    37
+   ],
+   "line": [
+    216,
+    172,
+    132
+   ]
+  },
+  "field": [
+   55,
+   110,
+   110
+  ],
+  "red": [
+   122,
+   39,
+   37
+  ],
+  "line": [
+   216,
+   172,
+   132
+  ]
+ },
+ "difference_srgb(albedo - sheet, all three patches)": {
+  "field": [
+   0,
+   0,
+   0
+  ],
+  "red": [
+   0,
+   0,
+   0
+  ],
+  "line(albedo) - line_face(sheet)": [
+   95,
+   83,
+   74
+  ]
+ },
+ "world_close_still": {
+  "before": {
+   "field": [
+    73,
+    94,
+    51
+   ],
+   "field_hue_deg": 90.0,
+   "field_share": 0.303,
+   "not_field": [
+    124,
+    55,
+    8
+   ]
+  },
+  "after": {
+   "field": [
+    49,
+    67,
+    35
+   ],
+   "field_hue_deg": 97.8,
+   "field_share": 0.279,
+   "not_field": [
+    138,
+    67,
+    17
+   ]
+  }
+ },
+ "hue_deg": {
+  "sheet_field": 180.0
+ }
+}

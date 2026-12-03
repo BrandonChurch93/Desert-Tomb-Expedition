@@ -79,81 +79,81 @@
   }
  },
  "still": {
-  "file": "maps_r11.png",
+  "file": "maps_r12.png",
   "tip_radius_R": 0.1528,
   "arcs": {
    "0.50 R": {
-    "runs": 12,
-    "median_w": 0.0067,
-    "gold_share_of_arc": 0.845,
-    "w_by_share": 0.0127
+    "runs": 11,
+    "median_w": 0.0068,
+    "gold_share_of_arc": 0.825,
+    "w_by_share": 0.0124
    },
    "0.55 R": {
     "runs": 23,
     "median_w": 0.006,
-    "gold_share_of_arc": 0.676,
-    "w_by_share": 0.0112
+    "gold_share_of_arc": 0.7,
+    "w_by_share": 0.0115
    },
    "0.60 R": {
     "runs": 25,
-    "median_w": 0.0059,
-    "gold_share_of_arc": 0.614,
-    "w_by_share": 0.011
+    "median_w": 0.0053,
+    "gold_share_of_arc": 0.616,
+    "w_by_share": 0.0111
    },
    "0.65 R": {
     "runs": 25,
-    "median_w": 0.0055,
-    "gold_share_of_arc": 0.533,
-    "w_by_share": 0.0104
+    "median_w": 0.0053,
+    "gold_share_of_arc": 0.528,
+    "w_by_share": 0.0103
    },
    "0.70 R": {
     "runs": 24,
-    "median_w": 0.0057,
-    "gold_share_of_arc": 0.496,
-    "w_by_share": 0.0104
-   },
-   "0.75 R": {
-    "runs": 25,
-    "median_w": 0.0057,
-    "gold_share_of_arc": 0.458,
+    "median_w": 0.0063,
+    "gold_share_of_arc": 0.491,
     "w_by_share": 0.0103
    },
+   "0.75 R": {
+    "runs": 23,
+    "median_w": 0.0057,
+    "gold_share_of_arc": 0.454,
+    "w_by_share": 0.0102
+   },
    "0.80 R": {
-    "runs": 20,
-    "median_w": 0.0085,
+    "runs": 22,
+    "median_w": 0.0074,
     "gold_share_of_arc": 0.411,
     "w_by_share": 0.0099
    },
    "0.85 R": {
     "runs": 25,
-    "median_w": 0.0045,
-    "gold_share_of_arc": 0.322,
-    "w_by_share": 0.0082
+    "median_w": 0.0047,
+    "gold_share_of_arc": 0.34,
+    "w_by_share": 0.0087
    },
    "0.90 R": {
     "runs": 18,
-    "median_w": 0.0042,
-    "gold_share_of_arc": 0.255,
-    "w_by_share": 0.0069
+    "median_w": 0.0046,
+    "gold_share_of_arc": 0.269,
+    "w_by_share": 0.0073
    },
    "0.95 R": {
-    "runs": 17,
-    "median_w": 0.0053,
-    "gold_share_of_arc": 0.212,
-    "w_by_share": 0.006
+    "runs": 18,
+    "median_w": 0.0051,
+    "gold_share_of_arc": 0.235,
+    "w_by_share": 0.0067
    },
    "0.98 R": {
-    "runs": 13,
-    "median_w": 0.0053,
-    "gold_share_of_arc": 0.147,
-    "w_by_share": 0.0043
+    "runs": 14,
+    "median_w": 0.0066,
+    "gold_share_of_arc": 0.187,
+    "w_by_share": 0.0055
    }
   },
   "rays_free_from": 0.084,
   "plate_solid_to": 0.0764,
   "free_length": 0.0688,
   "widest": {
-   "w": 0.0085,
+   "w": 0.0074,
    "at": "0.80 R"
   }
  }

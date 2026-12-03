@@ -33,27 +33,29 @@ Fractions of H (soles to the crown's top; built H = 3.5 m).
 | robe_w_at_hem | 0.1383 | 0.1586 | +0.0203 |
 | feet_w(both) | 0.1841 | 0.182 | -0.0021 |
 | elbow_span_w(widest) | 0.3736 | 0.3728 | -0.0008 |
-| elbow_y(widest_row, viewer_left/right) | [0.5248, 0.5241] | [0.5284, 0.5267] | |
+| elbow_y(widest_row, viewer_left/right) | [0.5248, 0.5241] | [0.5975, 0.5266] | |
 | shoulder_top_y(viewer_left/right) | [0.6684, 0.6677] | [0.668, 0.668] | |
 | shoulder_w(at 0.02H below shoulder top) | 0.3193 | 0.3179 | -0.0014 |
 | upper_arm_w(viewer_right, mid) | 0.0947 | 0.0943 | -0.0004 |
 | upper_arm_w_own(viewer_right, mid) | - | 0.1348 | |
 | upper_arm_w(viewer_left, mid) | 0.0817 | 0.0943 | +0.0126 |
 | upper_arm_w_own(viewer_left, mid) | - | 0.1348 | |
-| fist_h(viewer_right) | 0.0867 | 0.0861 | -0.0006 |
-| fist_top_y(viewer_right) | 0.5768 | 0.5762 | -0.0006 |
-| fist_bottom_y(viewer_right) | 0.4885 | 0.4901 | +0.0016 |
-| fist_w(viewer_right) | - | 0.0706 | |
-| fist_centre_x_off(viewer_right) | - | 0.0876 | |
-| fist_h(viewer_left) | 0.089 | 0.0878 | -0.0012 |
-| fist_top_y(viewer_left) | 0.568 | 0.5667 | -0.0013 |
+| fist_h(viewer_right) | 0.0867 | 0.0863 | -0.0004 |
+| fist_top_y(viewer_right) | 0.5768 | 0.5764 | -0.0004 |
+| fist_bottom_y(viewer_right) | 0.4885 | 0.49 | +0.0015 |
+| fist_w(viewer_right) | - | 0.0687 | |
+| fist_centre_x_off(viewer_right) | - | 0.0866 | |
+| finger_thick(viewer_right, middle finger's second segment) | - | 0.0303 | |
+| fist_h(viewer_left) | 0.089 | 0.0876 | -0.0014 |
+| fist_top_y(viewer_left) | 0.568 | 0.5665 | -0.0015 |
 | fist_bottom_y(viewer_left) | 0.4771 | 0.4789 | +0.0018 |
-| fist_w(viewer_left) | - | 0.0883 | |
-| fist_centre_x_off(viewer_left) | - | -0.0485 | |
-| mace_head_w | 0.0657 | 0.0657 | +0.0000 |
+| fist_w(viewer_left) | - | 0.0857 | |
+| fist_centre_x_off(viewer_left) | - | -0.0474 | |
+| finger_thick(viewer_left, middle finger's second segment) | - | 0.0303 | |
+| mace_head_w | 0.0657 | 0.0656 | -0.0001 |
 | mace_head_top_y(with_knob) | 0.7639 | 0.7624 | -0.0015 |
 | mace_head_centre_x_off | -0.0944 | -0.0944 | +0.0000 |
-| mace_lower_end_y(by eye) | 0.466 | 0.4594 | -0.0066 |
+| mace_lower_end_y(by eye) | 0.466 | 0.4636 | -0.0024 |
 | mace_lower_end_x_off(by eye) | -0.0157 | -0.0157 | +0.0000 |
 | mace_shaft_lean_deg(by eye ends; top toward viewer left) | 17.0 | 17.1 | +0.1000 |
 | spear_tip_y | 0.8167 | 0.8167 | +0.0000 |
@@ -63,4 +65,4 @@ Fractions of H (soles to the crown's top; built H = 3.5 m).
 | spear_lower_end_y(by eye) | 0.0267 | 0.0262 | -0.0005 |
 | spear_shaft_w(perpendicular) | 0.0183 | 0.0183 | +0.0000 |
 
-Other built numbers: {"_spear_lean_depth_deg(top toward the front)": 2.33, "_triangles": 42818}
+Other built numbers: {"_spear_lean_depth_deg(top toward the front)": 1.75, "_triangles": 43418}
