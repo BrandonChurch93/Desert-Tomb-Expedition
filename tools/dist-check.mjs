@@ -89,6 +89,7 @@ export function checkDist(dist, { forbidden = FORBIDDEN, allowed = ALLOWED_HOSTS
     if (buf.includes(0)) result.binaryFiles++; else result.textFiles++;
     const r = checkText(buf.toString('latin1'), forbidden);
     for (const x of r.forbidden) result.forbidden.push({ file: rel, ...x });
+    if (rel === 'THIRD-PARTY-NOTICES.txt') continue; // plain text licence notices, never executed or fetched
     for (const a of r.addresses) {
       if (Object.prototype.hasOwnProperty.call(allowed, a.host)) {
         const e = (result.allowed[a.host] ??= { count: 0, files: new Set() });
@@ -131,7 +132,10 @@ function main() {
   for (const h of Object.keys(ALLOWED_HOSTS)) if (!r.allowed[h]) console.log(`  note: ${h} is on the allow-list and is not in dist/ any more; it can come off the list`);
   const names = machineNamedIn(dist);
   console.log(`the build record that ships (build-record.json) names the machine that built it: ${names ? 'YES, FAIL' : 'no'}`);
-  const ok = r.ok && !names;
+  const noticesPath = join(dist, 'THIRD-PARTY-NOTICES.txt');
+  const hasNotices = existsSync(noticesPath) && statSync(noticesPath).size > 200;
+  console.log(`shipped third-party notices (THIRD-PARTY-NOTICES.txt): ${hasNotices ? 'present (' + statSync(noticesPath).size + ' bytes)' : 'MISSING, FAIL'}`);
+  const ok = r.ok && !names && hasNotices;
   console.log(ok ? 'dist-check: PASS' : 'dist-check: FAIL');
   process.exit(ok ? 0 : 1);
 }

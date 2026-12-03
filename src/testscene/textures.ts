@@ -24,12 +24,12 @@ export function texturePlan(config: any, hall: Hall, maxTextureSize: number): Te
   const fov = config.formats.captureFovDegrees;
   const tpp = config.quality.measures.texelsPerPixelMin;
   const eye = config.walk.eyeHeightM;
-  const tanV = Math.tan((fov * Math.PI) / 360);
-  const tanH = tanV * (W / H);
-  const focalPx = H / 2 / tanV;
+  const tanH = Math.tan((fov * Math.PI) / 360);
+  const tanV = tanH / (W / H);
+  const focalPx = W / 2 / tanH;
   const a: string[] = [];
-  a.push(`Judged still: ${W}x${H} (formats.sceneStill), field of view ${fov} degrees (formats.captureFovDegrees, read as the vertical angle), texelsPerPixelMin ${tpp}.`);
-  a.push(`A surface that faces the view at depth d metres covers focal/d pixels a metre, focal = (${H}/2)/tan(${fov}/2) = ${r1(focalPx)} px.`);
+  a.push(`Judged still: ${W}x${H} (formats.sceneStill), field of view ${fov} degrees (formats.captureFovDegrees, horizontal width), texelsPerPixelMin ${tpp}.`);
+  a.push(`A surface that faces the view at depth d metres covers focal/d pixels a metre, focal = (${W}/2)/tan(${fov}/2) = ${r1(focalPx)} px.`);
   // Side walls, seen by a walker on the aisle's centre line.
   const half = hall.width / 2;
   const dWall = half / tanH;

@@ -36,6 +36,17 @@ async function start() {
     return api;
   }
 
+  // live and autopilot: view fills the window and resizes with it; fixed 16:9 is for capture/probe alone.
+  const stage = document.getElementById('stage') as HTMLElement;
+  const syncWindowSize = () => {
+    if (engine.clock.stepped) return;
+    if (stage.clientWidth >= 16 && stage.clientHeight >= 16 &&
+        (stage.clientWidth !== engine.format.width || stage.clientHeight !== engine.format.height)) {
+      engine.setFormat(stage.clientWidth, stage.clientHeight);
+    }
+  };
+  addEventListener('resize', syncWindowSize);
+
   // live and autopilot: ticks follow real time in whole ticks, at most clock.maxCatchUpTicks for a drawn frame.
   const held = new Set<string>();
   let pending: Input | null = null;

@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { codeHash, sha256 } from './tools/lib/record.mjs';
 import { validateConfig, failureMessage } from './src/core/config-rules.mjs';
 import { pickConfig } from './src/core/config-pick.mjs';
+// @ts-ignore plain node module
+import { packageRootFromId, collectShippedNotices, formatShippedNotices } from './tools/lib/notices.mjs';
 
 const lock = JSON.parse(readFileSync(new URL('./package-lock.json', import.meta.url), 'utf8'));
 const v = (name: string) => lock.packages?.[`node_modules/${name}`]?.version ?? 'UNKNOWN';
@@ -53,10 +55,33 @@ function pageConfig() {
   };
 }
 
+function shippedNotices() {
+  return {
+    name: 'dte-shipped-notices',
+    generateBundle(this: any, _options: any, bundle: Record<string, any>) {
+      const dirs = new Set<string>();
+      for (const item of Object.values(bundle)) {
+        if (item.type === 'chunk' && item.modules) {
+          for (const id of Object.keys(item.modules)) {
+            const root = packageRootFromId(id);
+            if (root) dirs.add(root);
+          }
+        }
+      }
+      const records = collectShippedNotices([...dirs]);
+      this.emitFile({
+        type: 'asset',
+        fileName: 'THIRD-PARTY-NOTICES.txt',
+        source: formatShippedNotices(records),
+      });
+    },
+  };
+}
+
 // Static site, relative paths, no page framework (kit/05-ARCHITECTURE.md, Hosting and the live address).
 export default defineConfig({
   base: './',
-  plugins: [pageConfig()],
+  plugins: [pageConfig(), shippedNotices()],
   define: { __DTE_BUILD__: JSON.stringify(build), __DTE_VERSIONS__: JSON.stringify(versions) },
   build: {
     outDir: 'dist',

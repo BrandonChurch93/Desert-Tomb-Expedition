@@ -15,6 +15,14 @@ declare const __DTE_BUILD__: Record<string, string>;
 declare const __DTE_VERSIONS__: Record<string, string>;
 export interface FrameResult { width: number; height: number; tier: string; diagnostic: string | null; time: number; samples: number; sha256: string; drawCalls: number; drawCallsASample: number; trianglesASample: number }
 
+/** Convert horizontal field of view (formats.captureFovDegrees) to Three.js vertical FOV for a given aspect ratio. */
+export function verticalFovFromHorizontal(horizontalFovDeg: number, aspect: number): number {
+  const safeAspect = aspect > 0 ? aspect : 16 / 9;
+  const hRad = (horizontalFovDeg * Math.PI) / 180;
+  const vRad = 2 * Math.atan(Math.tan(hRad / 2) / safeAspect);
+  return (vRad * 180) / Math.PI;
+}
+
 export class Engine {
   config: any; seed: number; preset: string; mode: string;
   tier: TierName = 'rough';
@@ -53,10 +61,13 @@ export class Engine {
     this.scene.background = new THREE.Color(0, 0, 0);
     this.place = new HeavyTestScene(this.config, this.seed, this.gl.maxTextureSize);
     this.scene.add(this.place.root);
-    this.camera.near = 0.05; this.camera.far = 120; this.camera.fov = this.config.formats.captureFovDegrees;
+    this.camera.near = 0.05; this.camera.far = 120;
     this.sampler.exposure = this.place.exposure;
     this.setTier(this.tier);
-    this.setFormat(this.format.width, this.format.height, this.format.fps);
+    const fillWindow = this.mode === 'live' || this.mode === 'autopilot';
+    const initW = fillWindow && container.clientWidth >= 16 ? container.clientWidth : this.format.width;
+    const initH = fillWindow && container.clientHeight >= 16 ? container.clientHeight : this.format.height;
+    this.setFormat(initW, initH, this.format.fps);
     this.reset();
     r.compile(this.scene, this.camera);
   }
@@ -72,9 +83,14 @@ export class Engine {
     const w = Math.max(16, Math.min(8192, Math.round(width))), h = Math.max(16, Math.min(8192, Math.round(height)));
     this.format = { width: w, height: h, fps: fps && fps > 0 ? fps : this.format.fps };
     this.renderer.setSize(w, h, false);
-    const c = this.renderer.domElement; c.style.width = '100%'; c.style.height = '100%'; c.style.objectFit = 'contain';
+    const c = this.renderer.domElement;
+    c.style.width = '100%';
+    c.style.height = '100%';
+    c.style.objectFit = this.mode === 'live' || this.mode === 'autopilot' ? 'fill' : 'contain';
     this.sampler.setSize(w, h);
-    this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
+    this.camera.aspect = w / h;
+    this.camera.fov = verticalFovFromHorizontal(this.config.formats.captureFovDegrees, this.camera.aspect);
+    this.camera.updateProjectionMatrix();
     return this.format;
   }
 
