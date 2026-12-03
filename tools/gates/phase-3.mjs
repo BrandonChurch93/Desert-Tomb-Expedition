@@ -2,7 +2,7 @@
 // Run by tools/gate.mjs, after the start check and the picture check.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import {
   exists,
   pictureCheck,
@@ -184,6 +184,105 @@ export function validateLookConfig(look, showcase) {
   return { ok: errors.length === 0, errors };
 }
 
+export const BUILT_VISUAL_METHODS = ['mesh', 'mesh-with-fire', 'rigged-mesh'];
+
+const MODEL_EXT = /\.glb$/i;
+const SURFACE_MAP_EXT = /\.(png|jpg|jpeg|webp|ktx2|exr|hdr|basis|tga)$/i;
+const GIT_SHA = /^[0-9a-f]{7,40}$/i;
+const GALLERY_CODE_EXT = /\.(ts|tsx|js|mjs|json)$/i;
+
+function readGallerySourceCorpus(root) {
+  const galleryDir = join(root, 'src/world/gallery');
+  const files = collectFilesRecursive(galleryDir, 4).filter(
+    (f) => GALLERY_CODE_EXT.test(f) && !/\.test\.[^.]+$/i.test(f),
+  );
+  return files
+    .map((f) => {
+      try {
+        return readFileSync(f, 'utf8');
+      } catch {
+        return '';
+      }
+    })
+    .join('\n');
+}
+
+function isAssetReferencedInCode(corpus, relPath) {
+  if (!corpus) return false;
+  const normalized = String(relPath).replace(/\\/g, '/').replace(/^\.\//, '');
+  const withoutPublic = normalized.replace(/^public\//, '');
+  const fileName = basename(normalized);
+  return (
+    corpus.includes(normalized) ||
+    corpus.includes(withoutPublic) ||
+    (fileName.length > 0 && corpus.includes(fileName))
+  );
+}
+
+/**
+ * Verifies every built visual part (mesh, mesh-with-fire, rigged-mesh) in unit `gallery`:
+ * 1. Exported model file(s) (.glb) and baked/surface map file(s) exist on disk,
+ * 2. Row names `sourceBranch` and `sourceCommit` (7-40 hex git SHA),
+ * 3. `src/world/gallery/` code loads/references those model and map files.
+ */
+export function validateGalleryBuiltVisualParts(root, galleryParts) {
+  const errors = [];
+  const parts = Array.isArray(galleryParts) ? galleryParts : [];
+  const builtVisualParts = parts.filter(
+    (p) => p && p.state === 'built' && BUILT_VISUAL_METHODS.includes(p.method),
+  );
+
+  if (builtVisualParts.length === 0) {
+    return { ok: true, checked: 0, errors };
+  }
+
+  const corpus = readGallerySourceCorpus(root);
+
+  for (const part of builtVisualParts) {
+    const id = part.id ?? '(unknown)';
+    const rawFiles = Array.isArray(part.files) ? part.files : [];
+    const filePaths = rawFiles
+      .map((entry) => (typeof entry === 'string' ? entry : entry?.path))
+      .filter((p) => typeof p === 'string' && p.trim().length > 0);
+
+    const modelPaths = filePaths.filter((p) => MODEL_EXT.test(p));
+    const mapPaths = filePaths.filter((p) => SURFACE_MAP_EXT.test(p));
+
+    if (modelPaths.length === 0) {
+      errors.push(`${id}: built ${part.method} part lists no exported .glb model file in files[]`);
+    } else {
+      for (const mp of modelPaths) {
+        if (!isNonEmptyFile(root, mp)) {
+          errors.push(`${id}: exported model file missing or empty on disk (${mp})`);
+        } else if (!isAssetReferencedInCode(corpus, mp)) {
+          errors.push(`${id}: exported model file is not loaded/referenced under src/world/gallery/ (${mp})`);
+        }
+      }
+    }
+
+    if (mapPaths.length === 0) {
+      errors.push(`${id}: built ${part.method} part lists no baked/surface map file in files[]`);
+    } else {
+      for (const sp of mapPaths) {
+        if (!isNonEmptyFile(root, sp)) {
+          errors.push(`${id}: baked/surface map file missing or empty on disk (${sp})`);
+        } else if (!isAssetReferencedInCode(corpus, sp)) {
+          errors.push(`${id}: baked/surface map file is not loaded/referenced under src/world/gallery/ (${sp})`);
+        }
+      }
+    }
+
+    if (typeof part.sourceBranch !== 'string' || part.sourceBranch.trim() === '') {
+      errors.push(`${id}: built ${part.method} part is missing sourceBranch`);
+    }
+    if (typeof part.sourceCommit !== 'string' || !GIT_SHA.test(part.sourceCommit.trim())) {
+      errors.push(`${id}: built ${part.method} part is missing valid sourceCommit SHA`);
+    }
+  }
+
+  return { ok: errors.length === 0, checked: builtVisualParts.length, errors };
+}
+
 function galleryFaultsEntryPresent(faultsText) {
   const m = faultsText.match(/^###\s+The gallery of kings\s*\(`gallery`\)\s*$([\s\S]*?)(?=^###\s+|\Z)/m);
   if (!m) return false;
@@ -324,7 +423,7 @@ export default async function phase3({
     L.fail('kit/FAULTS.md is missing');
   }
 
-  // 6. Gallery stand-in check in parts/PARTS.json
+  // 6. Gallery stand-in & built visual asset check in parts/PARTS.json
   if (exists(root, 'parts/PARTS.json')) {
     try {
       const partsDoc = JSON.parse(readText(root, 'parts/PARTS.json'));
@@ -335,6 +434,17 @@ export default async function phase3({
       } else {
         L.look(
           `parts/PARTS.json gallery unit still has ${standIns.length}/${galleryParts.length} stand-in part(s) (must be 0 before Review stop 1)`,
+        );
+      }
+
+      const builtVisualCheck = validateGalleryBuiltVisualParts(root, galleryParts);
+      if (!builtVisualCheck.ok) {
+        for (const err of builtVisualCheck.errors) {
+          L.fail(`gallery built visual part check failed: ${err}`);
+        }
+      } else if (builtVisualCheck.checked > 0) {
+        L.pass(
+          `parts/PARTS.json gallery built visual parts verified (${builtVisualCheck.checked} part(s): .glb + baked/surface maps on disk, sourceBranch/sourceCommit present, referenced by src/world/gallery/)`,
         );
       }
     } catch (e) {
