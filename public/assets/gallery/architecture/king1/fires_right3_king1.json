@@ -10,7 +10,7 @@
   ],
   "encoding": "rgbm_pow4",
   "power": 4,
-  "range": 1.155274748802185,
+  "range": 1.4848957061767578,
   "premultiplyAlpha": false,
   "width": 1024,
   "height": 1024,
@@ -23,13 +23,16 @@
     0.27
   ],
   "lightReachM": 10.0,
-  "distanceToKingM": 8.39,
-  "model": "public/assets/gallery/bay1/king_left1.glb at c677056",
-  "bakeSeconds": 12.0,
+  "distanceToKingM": 8.37,
+  "model": "public/assets/gallery/bay1/king_left1.glb at 9dd1e3a",
+  "modelVertices": 34566,
+  "modelSha256": "875b58af6cdf586d7878dca840305de0590d00c6988233d63a22e910054ec28e",
+  "uv2Sha256": "7d8299fd1d67b67ccaa2e4fe44b6e95fbf08f467c0eff1b8f622c33a24bd68ef",
+  "bakeSeconds": 17.3,
   "stats": {
-    "peak": 1.155274748802185,
-    "mean": 0.001208905829116702,
-    "nonzero_fraction": 0.07223987579345703,
-    "max_abs_err_over_peak": 0.0016703004764018863
+    "peak": 1.4848957061767578,
+    "mean": 0.0011120656272396445,
+    "nonzero_fraction": 0.07345962524414062,
+    "max_abs_err_over_peak": 0.001279574732503488
   }
 }

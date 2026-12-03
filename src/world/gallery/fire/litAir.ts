@@ -46,33 +46,33 @@ const FAN_FRAG = /* glsl */ `
     float ndv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
     float viewFade = mix(0.28, 1.0, pow(clamp(ndv, 0.0, 1.0), 0.72));
 
-    // Torch apex sits at top-center (u = 0.5, v = 1.0); fan spreads wide downward & inward toward mid-hall floor (v = 0.0)
+    // Torch apex sits at top-center (u = 0.5, v = 1.0); fan spreads downward & inward toward mid-hall floor (v = 0.0)
     float down = clamp(1.0 - vUv.y, 0.0, 1.0);
-    float halfSpread = mix(0.18, 0.50, pow(down, 0.62));
-    float dx = abs(vUv.x - 0.5) / max(halfSpread, 0.08);
-    float beamShape = exp(-dx * dx * 1.15) * smoothstep(1.25, 0.12, dx);
+    float halfSpread = mix(0.14, 0.48, pow(down, 0.68));
+    float dx = abs(vUv.x - 0.5) / max(halfSpread, 0.07);
+    float beamShape = exp(-dx * dx * 1.45) * smoothstep(1.22, 0.10, dx);
 
-    // Strong start near the flame halo, carrying bright diagonal streaks all the way to the floor haze
-    float apexFade = smoothstep(0.0, 0.10, down);
-    float tailFade = pow(1.0 - smoothstep(0.18, 1.0, down), 0.85);
-    float border = smoothstep(0.0, 0.10, vUv.x) * smoothstep(1.0, 0.90, vUv.x);
+    // Bright near the flame halo, tapering smoothly toward the floor (matches LOOK's 20->80% axis falloff)
+    float apexFade = smoothstep(0.0, 0.05, down);
+    float tailFade = pow(1.0 - smoothstep(0.06, 1.0, down), 1.35);
+    float border = smoothstep(0.0, 0.08, vUv.x) * smoothstep(1.0, 0.92, vUv.x);
 
-    // Distinct bright diagonal god-rays separated by deep dark gaps (matches LOOK's streak-vs-gap contrast!)
-    float rayAngle = (vUv.x - 0.5) / max(0.16 + down * 0.82, 0.16);
+    // Distinct bright diagonal shafts separated by deep dark gaps (high peak/gap contrast like LOOK)
+    float rayAngle = (vUv.x - 0.5) / max(0.14 + down * 0.80, 0.14);
     float t = uTimeS * 0.18;
-    float r1 = 0.5 + 0.5 * sin(rayAngle * 17.5 + uSeed * 2.3 + t * 0.512);
-    float r2 = 0.5 + 0.5 * cos(rayAngle * 29.0 - uSeed * 1.7 - t * 0.818);
-    float r3 = 0.5 + 0.5 * sin(rayAngle * 9.5 + uSeed * 4.1 + t * 0.371);
-    float streakCore = pow(clamp(r1 * 0.58 + r2 * 0.27 + r3 * 0.15, 0.0, 1.0), 2.35);
-    float rays = 0.09 + 1.55 * streakCore;
+    float r1 = 0.5 + 0.5 * sin(rayAngle * 22.0 + uSeed * 2.3 + t * 0.512);
+    float r2 = 0.5 + 0.5 * cos(rayAngle * 35.0 - uSeed * 1.7 - t * 0.818);
+    float r3 = 0.5 + 0.5 * sin(rayAngle * 11.5 + uSeed * 4.1 + t * 0.371);
+    float streakCore = pow(clamp(r1 * 0.60 + r2 * 0.28 + r3 * 0.12, 0.0, 1.0), 4.2);
+    float rays = 0.012 + 2.65 * streakCore;
 
     vec3 w = vWorldPos * 1.05;
-    float dust = 0.62
-      + 0.24 * sin(w.x * 1.8 + w.y * 1.4 - t * 1.4142 + uSeed)
-      + 0.14 * cos(w.z * 2.0 - w.y * 1.3 + t * 1.7321 + uSeed * 2.1);
+    float dust = 0.65
+      + 0.22 * sin(w.x * 1.8 + w.y * 1.4 - t * 1.4142 + uSeed)
+      + 0.13 * cos(w.z * 2.0 - w.y * 1.3 + t * 1.7321 + uSeed * 2.1);
 
-    // Warm golden-amber volumetric god-rays in linear space (renders as LOOK's golden firelit streaks in sRGB)
-    vec3 col = mix(vec3(0.96, 0.44, 0.08), vec3(1.0, 0.68, 0.20), exp(-down * 1.9));
+    // Warm golden-amber volumetric god-ray shafts in linear space
+    vec3 col = mix(vec3(0.95, 0.42, 0.07), vec3(1.0, 0.72, 0.24), exp(-down * 1.6));
     float alpha = beamShape * apexFade * tailFade * border * viewFade * rays * dust * uFlicker * uOpacity;
     if (alpha < 0.002) discard;
 
@@ -125,9 +125,12 @@ const MOTE_VERT = /* glsl */ `
     vBright = flk * falloff * twinkle;
 
     vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
+    float camDist = max(-mvPos.z, 0.001);
+    // Gentle near-camera fade so motes never blow up right in front of a close camera lens
+    vBright *= smoothstep(0.75, 2.1, camDist);
     gl_Position = projectionMatrix * mvPos;
-    float sz = (0.026 + 0.032 * fract(aParams.w * 7.13)) * (360.0 / max(-mvPos.z, 0.4));
-    gl_PointSize = clamp(sz, 0.0, 8.0);
+    float sz = (0.018 + 0.022 * fract(aParams.w * 7.13)) * (280.0 / max(camDist, 2.0));
+    gl_PointSize = clamp(sz, 1.0, 4.5);
   }
 `;
 
@@ -138,10 +141,12 @@ const MOTE_FRAG = /* glsl */ `
     if (vBright <= 0.004) discard;
     vec2 d = gl_PointCoord * 2.0 - 1.0;
     float r2 = dot(d, d);
-    if (r2 > 1.0) discard;
-    float soft = exp(-r2 * 3.6);
-    vec3 col = vec3(0.98, 0.84, 0.56) * vBright * 1.55;
-    gl_FragColor = vec4(col, soft * clamp(vBright * 0.95, 0.0, 0.95));
+    if (r2 >= 1.0) discard;
+    // Exact zero-at-boundary soft radial point (no hard square or disc rim at any distance)
+    float edge = pow(max(0.0, 1.0 - r2), 2.2);
+    float soft = exp(-r2 * 4.5) * edge;
+    vec3 col = vec3(0.98, 0.84, 0.56) * vBright * 1.45;
+    gl_FragColor = vec4(col, soft * clamp(vBright * 0.90, 0.0, 0.90));
   }
 `;
 
@@ -242,7 +247,7 @@ const ROLLING_DUST_FRAG = /* glsl */ `
 
 // --- 4. Deterministic low near-field drifting embers (LOOK foreground sparks near plinths & flagstones) ---
 
-const NEAR_EMBER_COUNT = 140;
+const NEAR_EMBER_COUNT = 340;
 
 const EMBER_VERT = /* glsl */ `
   attribute vec3 aBasePos;
@@ -273,14 +278,18 @@ const EMBER_VERT = /* glsl */ `
 
     vec3 pos = aBasePos + vec3(swayX, rise, swayZ);
     float lifeFade = smoothstep(0.0, 0.14, cycle) * (1.0 - smoothstep(0.68, 1.0, cycle));
-    float pulse = 0.68 + 0.32 * sin(uTimeS * 5.3 + p * 4.1);
-    vGlow = uFireGain * lifeFade * pulse;
-    vTilt = sin(p * 3.7) * 0.45;
-
+    float pulse = 0.72 + 0.28 * sin(uTimeS * 5.3 + p * 4.1);
     vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
+    float camDist = max(-mvPos.z, 0.001);
+    // Smooth near-camera fade so embers remain delicate sparks even in close-up king shots
+    float nearFade = smoothstep(0.65, 1.85, camDist);
+    vGlow = uFireGain * lifeFade * pulse * nearFade;
+    vTilt = sin(p * 3.7) * 0.40;
+
     gl_Position = projectionMatrix * mvPos;
-    float sz = aSeedParams.z * (440.0 / max(-mvPos.z, 0.5));
-    gl_PointSize = clamp(sz, 2.5, 15.0);
+    // Distance-safe sizing: small crisp points at every distance (matches LOOK's ~3 px median span, never 15-20 px squares)
+    float sz = aSeedParams.z * (360.0 / max(camDist, 2.2));
+    gl_PointSize = clamp(sz, 2.0, 6.5);
   }
 `;
 
@@ -291,18 +300,20 @@ const EMBER_FRAG = /* glsl */ `
   void main() {
     if (vGlow <= 0.01) discard;
     vec2 d = gl_PointCoord * 2.0 - 1.0;
-    // Slight vertical elongation like LOOK's rising near-field embers (4x10 px streaks)
+    // Subtle organic elongation strictly inside the inscribed unit circle (both scales > 1.0 -> zero square clipping)
     float ca = cos(vTilt);
     float sa = sin(vTilt);
     vec2 rot = vec2(d.x * ca - d.y * sa, d.x * sa + d.y * ca);
-    vec2 stretched = vec2(rot.x * 1.85, rot.y * 0.92);
+    vec2 stretched = vec2(rot.x * 1.35, rot.y * 1.05);
     float r2 = dot(stretched, stretched);
-    if (r2 > 1.0) discard;
+    if (r2 >= 1.0) discard;
 
-    float core = exp(-r2 * 6.5);
-    float halo = exp(-r2 * 2.4);
-    vec3 col = mix(vec3(1.0, 0.22, 0.02), vec3(1.0, 0.72, 0.20), core) * (1.75 + 1.55 * core) * vGlow;
-    float alpha = clamp((halo * 0.88 + core * 0.45) * vGlow, 0.0, 1.0);
+    // Exact zero-at-boundary falloff so every ember is a soft luminous point with zero hard rim
+    float edge = pow(max(0.0, 1.0 - r2), 2.2);
+    float core = exp(-r2 * 8.0) * edge;
+    float halo = exp(-r2 * 3.5) * edge;
+    vec3 col = mix(vec3(1.0, 0.30, 0.03), vec3(1.0, 0.82, 0.34), core) * (1.85 + 2.15 * core) * vGlow;
+    float alpha = clamp((halo * 0.72 + core * 0.55) * vGlow, 0.0, 1.0);
     gl_FragColor = vec4(col, alpha);
   }
 `;
@@ -350,7 +361,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
         uTimeS: { value: 0 },
         uSeed: { value: tSeed },
         uFlicker: { value: 0 },
-        uOpacity: { value: 0.34 },
+        uOpacity: { value: 0.42 },
       },
       transparent: true,
       depthWrite: false,
@@ -360,10 +371,11 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     disposables.push(mat);
     fanMats.push(mat);
 
-    // 4 crossed planes around the tilted beam axis — symmetric left/right brightness & width, zero view-sliding
-    for (let k = 0; k < 4; k++) {
+    // 2 crossed planes around the tilted beam axis — preserves sharp dark gaps between distinct shafts!
+    const sheetAngles = [0.22, -0.58];
+    for (let k = 0; k < sheetAngles.length; k++) {
       const sheet = new THREE.Mesh(fanGeo, mat);
-      sheet.rotation.y = (k * Math.PI) / 4 + 0.12;
+      sheet.rotation.y = sheetAngles[k];
       sheet.renderOrder = 6;
       sheet.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT };
       fanGroup.add(sheet);
@@ -444,7 +456,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   disposables.push(floorLayerGeo);
 
   const floorHeights = [0.06, 0.24, 0.46];
-  const floorOpacities = [0.24, 0.18, 0.12];
+  const floorOpacities = [0.18, 0.13, 0.08];
 
   for (let li = 0; li < floorHeights.length; li++) {
     const mat = new THREE.ShaderMaterial({
@@ -486,7 +498,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       uniforms: {
         uTimeS: { value: 0 },
         uSeed: { value: (seed % 1000) * 0.7319 + 14.9 },
-        uOpacity: { value: 0.22 },
+        uOpacity: { value: 0.15 },
         uLayerPhase: { value: bi * 1.93 + 0.8 },
         uMode: { value: 1.0 },
         uTorchPos: { value: torchPositions },
@@ -518,7 +530,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       uniforms: {
         uTimeS: { value: 0 },
         uSeed: { value: (seed % 1000) * 0.7319 + 19.7 },
-        uOpacity: { value: 0.055 },
+        uOpacity: { value: 0.032 },
         uLayerPhase: { value: vi * 3.11 + 1.4 },
         uMode: { value: 2.0 },
         uTorchPos: { value: torchPositions },
@@ -549,10 +561,10 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     const h2 = hash01(seed, ei * 97 + 43, 107);
     const h3 = hash01(seed, ei * 97 + 61, 109);
     const h4 = hash01(seed, ei * 97 + 79, 113);
-    // Distribute across near foreground (near left/right plinths and center flagstones: z in -71.2..-84.0)
-    const bx = (h0 * 2.0 - 1.0) * 3.75;
-    const by = floorY + 0.08 + h1 * 1.20;
-    const bz = -71.2 - Math.pow(h2, 1.10) * 12.8;
+    // Distribute across near foreground (near left/right plinths and center flagstones: z in -70.8..-83.8)
+    const bx = (h0 * 2.0 - 1.0) * 3.85;
+    const by = floorY + 0.06 + h1 * 1.25;
+    const bz = -70.8 - Math.pow(h2, 1.20) * 13.0;
     ePos[ei * 3 + 0] = bx;
     ePos[ei * 3 + 1] = by;
     ePos[ei * 3 + 2] = bz;
@@ -561,7 +573,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     eBase[ei * 3 + 2] = bz;
     eParams[ei * 4 + 0] = h3; // speed
     eParams[ei * 4 + 1] = h4; // phase
-    eParams[ei * 4 + 2] = 0.042 + 0.068 * hash01(seed, ei * 53 + 7, 127); // size (matches LOOK 3..14 px embers)
+    eParams[ei * 4 + 2] = 0.024 + 0.034 * hash01(seed, ei * 53 + 7, 127); // size (small soft 2..6.5 px points at all distances)
     eParams[ei * 4 + 3] = 0.14 + 0.24 * hash01(seed, ei * 71 + 11, 131); // lateral drift amp
   }
   const emberGeo = new THREE.BufferGeometry();
