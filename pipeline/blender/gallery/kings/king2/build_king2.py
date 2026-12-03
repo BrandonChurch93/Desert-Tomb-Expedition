@@ -1015,7 +1015,7 @@ def beard_on_jaw(bm, H, lmk, part_layer, body_id):
     # Follow-up 15: the jaw's beard in strands, no smooth panel: its faces are cut finer (two cuts an edge) and
     # raised in upright ridges, JAW_STRAND_PITCH from ridge to ridge round the jaw, as the beard's own strands.
     panel = [f for f in bm.faces if f.material_index == M_BEARD and f[part_layer] == body_id]
-    bmesh.ops.subdivide_edges(bm, edges=list({e for f in panel for e in f.edges}), cuts=2, use_grid_fill=True)
+    bmesh.ops.subdivide_edges(bm, edges=list({e for f in panel for e in f.edges}), cuts=1, use_grid_fill=True)
     bm.normal_update()
     for v in bm.verts:
         fl = v.link_faces
