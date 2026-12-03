@@ -62,6 +62,9 @@ for i, f in enumerate(area["fires"]):
             along = pos[..., 1][m]          # Blender y = distance into the hall (layout -z)
             entry["reach_along_hall_m"] = [float(-along.max()), float(-along.min())]  # layout z, far to near
             entry["length_of_hall_lit_m"] = float(along.max() - along.min())
+            # a few far points that the denoiser left bright stretch that figure; this is the run holding 98% of the points
+            entry["length_of_hall_holding_98pct_m"] = float(np.percentile(along, 99) - np.percentile(along, 1))
+            entry["distance_from_fire_98pct_m"] = float(np.percentile(dist[m], 98))
             entry["farthest_point_m"] = float(dist[m].max())
             tl = m.reshape(n // T, T, n // T, T).any(axis=(1, 3))
             entry["tiles_touched"] = int(tl.sum())

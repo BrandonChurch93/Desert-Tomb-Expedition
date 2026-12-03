@@ -9,13 +9,14 @@ CH="${CHROME:-$(ls -d "$HOME"/.cache/ms-playwright/chromium_headless_shell-*/chr
 [ -x "$CH" ] || { echo "no Chromium found on this machine; set CHROME"; exit 2; }
 PYTHONDONTWRITEBYTECODE=1 "$BL" -b --factory-startup --python "$HERE/browser_prep.py" -- "$1" 2>&1 | grep -E 'PREP|Error|Traceback'
 cp "$HERE/browser_check.html" "$OUT/browser/index.html"
-PORT=8765
-( cd "$OUT/browser" && exec python3 -m http.server "$PORT" --bind 127.0.0.1 >/dev/null 2>&1 ) &
+PORT=8765; RES="$OUT/browser_check.json"; rm -f "$RES"
+python3 "$HERE/browser_server.py" "$OUT/browser" "$PORT" "$RES" &
 SRV=$!
 sleep 1
 "$CH" --headless --no-sandbox --disable-gpu --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist \
-   --virtual-time-budget=60000 --dump-dom "http://127.0.0.1:$PORT/index.html" 2>/dev/null \
-   | grep -o 'BROWSER_RESULT .*' | sed 's/<\/pre>.*//; s/^BROWSER_RESULT //; s/&amp;/\&/g; s/&lt;/</g; s/&gt;/>/g' > "$OUT/browser_check.json"
-kill $SRV 2>/dev/null
+   --remote-debugging-port=0 "http://127.0.0.1:$PORT/index.html" >/dev/null 2>&1 &
+BR=$!
+for i in $(seq 1 90); do [ -s "$RES" ] && break; sleep 1; done
+kill $BR $SRV 2>/dev/null; wait $BR $SRV 2>/dev/null
 "$CH" --version 2>/dev/null | head -1
 cat "$OUT/browser_check.json"

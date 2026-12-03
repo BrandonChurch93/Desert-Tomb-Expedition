@@ -24,8 +24,8 @@ from area_surface import area_surface  # noqa: E402
 from notes import CHOICE, DECISIONS, UNFINISHED  # noqa: E402
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--fires-size", type=int, default=2048)
-ap.add_argument("--fires-samples", type=int, default=16)
+ap.add_argument("--fires-size", type=int, default=1024)
+ap.add_argument("--fires-samples", type=int, default=64)
 ap.add_argument("--estimate-samples", type=int, default=64)
 a = ap.parse_args()
 
@@ -139,6 +139,8 @@ if fires:
             "fraction_of_surface_points_max": max(v["fraction_of_surface_points"] for v in vals),
             "length_of_hall_lit_m_mean": sum(v.get("length_of_hall_lit_m", 0) for v in vals) / len(vals),
             "length_of_hall_lit_m_max": max(v.get("length_of_hall_lit_m", 0) for v in vals),
+            "length_of_hall_holding_98pct_m_mean": sum(v.get("length_of_hall_holding_98pct_m", 0) for v in vals) / len(vals),
+            "distance_from_fire_98pct_m_mean": sum(v.get("distance_from_fire_98pct_m", 0) for v in vals) / len(vals),
             "fraction_of_surface_tiles_mean": sum(v.get("fraction_of_surface_tiles", 0) for v in vals) / len(vals),
             "share_of_all_light_kept_mean": sum(v.get("share_of_all_light_kept", 0) for v in vals) / len(vals),
         }
@@ -311,30 +313,35 @@ def sheet_seconds(size):
 
 
 W_fires_inside = sum(x["fires"] * x["surface_relative_to_gallery"] for x in areas if x["unit"] in INSIDE)
+W_fires_raw = sum(x["fires"] * x["raw_surface_relative_to_gallery"] for x in areas)
+W_other_raw = W_raw - W_fires_raw
 W_other = W - W_fires
 W_other_inside = W_inside - W_fires_inside
 camp = [x for x in areas if x["unit"] == "camp"][0]
 camp_fire_eq = camp["fires"] * camp["surface_relative_to_gallery"]
 camp_other_eq = camp["gallery_sheet_equivalents"] - camp_fire_eq
 mixed = []
-crop = {f: (cuts["share_of_as_is"]["cropped_white_div_1000"][f] if cuts else None) for f in ("exr_half_zip", "png_rgbm8")}
-halfd = {f: (cuts["share_of_as_is"]["half_density"][f] if cuts else None) for f in ("exr_half_zip", "png_rgbm8")}
-halfcrop = {f: (cuts["share_of_as_is"]["half_density_and_cropped_white_div_100"][f] if cuts else None) for f in ("exr_half_zip", "png_rgbm8")}
+def share(option):
+    return {f: (cuts["share_of_as_is"][option][f] if cuts else None) for f in ("exr_half_zip", "png_rgbm8")}
+
+
+onenum, halfd = share("one_number_grey_alpha_png8"), share("half_density")
 PLANS = [
-    ("P1", "every group at 16 points/m, whole sheets", 1024, None, 1024),
-    ("P2", "every group at 32 points/m, whole sheets", 2048, None, 2048),
-    ("P3", "fires at 16 points/m, sun, sky, openings and night at 32 points/m, whole sheets", 1024, None, 2048),
-    ("P4", "fires at 16 points/m cut to where each fire reaches (white/1000), the other groups at 32 points/m", 1024, crop, 2048),
-    ("P5", "fires at 16 points/m cut to where each fire reaches (white/1000), the other groups at 16 points/m", 1024, crop, 1024),
-    ("P6", "fires at 8 points/m cut to where each fire reaches (white/100), the other groups at 16 points/m", 1024, halfcrop, 1024),
+    ("P1", "every group at 16 points/m", 1024, None, 1024),
+    ("P2", "every group at 32 points/m", 2048, None, 2048),
+    ("P3", "fires at 16 points/m; sun, sky, openings and night at 32 points/m", 1024, None, 2048),
+    ("P4", "fires at 16 points/m as one number a point with one colour a sheet; the other groups at 32 points/m", 1024, onenum, 2048),
+    ("P5", "fires at 8 points/m; the other groups at 32 points/m", 1024, halfd, 2048),
+    ("P6", "fires at 8 points/m; the other groups at 16 points/m", 1024, halfd, 1024),
 ]
 for code, what, fsize, ffactor, osize in PLANS:
     row = {"plan": code, "what": what, "formats": {}}
     sf, so = sheet_seconds(fsize), sheet_seconds(osize)
     if sf and so:
-        scale = 0.25 if ffactor is halfcrop else 1.0     # a quarter of the points to bake
+        scale = 0.25 if ffactor is halfd else 1.0     # a quarter of the points to bake
         row["bake_hours_world"] = (W_fires * sf * scale + W_other * so) / 3600.0
         row["bake_hours_inside_the_tomb"] = (W_fires_inside * sf * scale + W_other_inside * so) / 3600.0
+        row["bake_hours_world_by_raw_surface_upper_bound"] = (W_fires_raw * sf * scale + W_other_raw * so) / 3600.0
     for fmt in ("exr_half_zip", "png_rgbm8"):
         bf, bo = sheet_bytes(fsize, fmt), sheet_bytes(osize, fmt)
         if bf is None or bo is None or (ffactor is not None and ffactor[fmt] is None):
@@ -344,15 +351,40 @@ for code, what, fsize, ffactor, osize in PLANS:
         ins = (W_fires_inside * bf * k + W_other_inside * bo) / MB
         first = (camp_fire_eq * bf * k + camp_other_eq * bo) / MB
         gal_fire = bf * k / MB / (1.0)            # one fire's sheet of the gallery, mean
-        row["formats"][fmt] = {"world_mb": tot, "inside_the_tomb_mb": ins, "share_of_totalMb": tot / budgets["totalMb"],
+        row["formats"][fmt] = {"world_mb": tot, "world_mb_by_raw_surface_upper_bound": (W_fires_raw * bf * k + W_other_raw * bo) / MB,
+                               "largest_file_mb": max(bf * k * max(x["surface_relative_to_gallery"] for x in areas if x["fires"]),
+                                                      bo * max(x["surface_relative_to_gallery"] for x in areas if x["stored_sheets"] > x["fires"])) / MB, "inside_the_tomb_mb": ins, "share_of_totalMb": tot / budgets["totalMb"],
                                "fits_totalMb": tot <= budgets["totalMb"], "camp_first_load_mb": first,
                                "camp_first_load_fits_firstLoadMb": first <= budgets["firstLoadMb"],
                                "gallery_one_fire_file_mb_mean": gal_fire, "gallery_16_fires_mb": 16 * gal_fire,
                                "largest_whole_sheet_of_the_gallery_mb": max(bf * k, 0) / MB,
                                "fire_bytes_factor_from_cut_options": k}
     mixed.append(row)
-world["mixed_plans"] = {"label": "CALCULATED", "note": "A9. The share of a fire's sheet that survives the cut is taken from the sixteen fires of the gallery (a hall 34 m long) and used for every area. In a small room a fire reaches all of it and the cut saves less; the gallery holds half the stored fires.",
+world["mixed_plans"] = {"label": "CALCULATED", "note": "A9. What 'one number a point' and 'half the density' save is taken from the sixteen fires of the gallery (cut_options) and used for every area's fires. Cutting a fire's sheet down to where it reaches is left out of the plans: MEASURED, it saves nothing in this hall (see cut_options).",
                         "plans": mixed}
+
+bc = load(os.path.join(C.OUT, "browser_check.json"))
+rep["browser_check"] = dict(label="MEASURED", how="headless Chromium already on the machine, software WebGL2, a local web server, no decoder of ours (browser_check.sh)", **bc) if bc else {"label": "UNKNOWN", "note": "not run"}
+caps = []
+for tag in ("t1024_s64", "clamp10_t1024_s64", "clamp1_t1024_s64", "clamp0.25_t1024_s64", "t1024_s256"):
+    r = load(os.path.join(C.RUNS, tag + ".json"))
+    if r:
+        caps.append({"tag": tag, "samples": r["samples"], "cap_on_bounce_samples": r.get("clamp_indirect", 0.0), "bake_seconds": r["bake_seconds"],
+                     "light_on_sheet_mean_raw": r["stats"]["mean"], "p99_9_of_lit_points": r["stats"]["p99.9_of_nonzero"]})
+if caps:
+    base = caps[0]["light_on_sheet_mean_raw"]
+    for c in caps:
+        c["light_against_no_cap_64_samples"] = c["light_on_sheet_mean_raw"] / base
+rep["cap_on_bounce_samples"] = {"label": "MEASURED", "what": "fire 0, 1024; Cycles' sample_clamp_indirect. Looked at side by side in unmarked renders of the hall lit by that one sheet.",
+                                "seen": "Without a cap the denoised sheet has bright blotches on pillars and plinths at 64 samples and still at 256. With a cap of 1 nearly all are gone at 64 samples, and 11% of the light on the sheet goes with them. A cap of 10 changes nothing.",
+                                "runs": caps}
+gm = {}
+for size in (512, 1024, 2048):
+    px = size * size
+    gm[str(size)] = {"one_sheet_mb": {"RGBA 8-bit": px * 4 / MB, "RGBA half float": px * 8 / MB, "R11G11B10 float": px * 4 / MB, "one number, half float": px * 2 / MB},
+                     "gallery_16_fires_mb": {"RGBA 8-bit": 16 * px * 4 / MB, "RGBA half float": 16 * px * 8 / MB, "R11G11B10 float": 16 * px * 4 / MB, "one number, half float": 16 * px * 2 / MB}}
+rep["memory_on_the_graphics_card"] = {"label": "CALCULATED", "note": "Not asked for, but it bounds the choice harder than the download does. Bytes a sheet takes once it is a texture, without smaller copies (add a third with them), against budgets.rough.textureMb = %s (STATED, a starting number for a Quest 3 browser). All sixteen sheets of the gallery held at once." % cfg["budgets"]["rough"]["textureMb"],
+                                      "by_sheet_size": gm}
 
 rep["decisions_the_kit_left_open"] = DECISIONS
 rep["unfinished"] = UNFINISHED
@@ -449,10 +481,11 @@ if s16["label"] == "MEASURED":
     L.append("- %d fires, sheet %d, %d samples, %s: bake %.0f s, denoiser %.0f s, wall clock with Blender starting, encoding and checking each time %.0f s."
              % (s16["count"], s16["size"], s16["samples"], s16["form"], s16["total_bake_seconds"], s16["total_denoise_seconds"], s16["wall_seconds_all_processes"] or 0))
     L.append("- Total bytes, MB: " + ", ".join("%s %.1f" % (k[:-6], v / MB) for k, v in s16["total_bytes"].items()))
-    L.append("\n| Above | Share of surface points, mean / most | Length of hall lit m, mean / most (of %.1f) | Share of 64-point squares touched | Share of the fire's light kept |\n| --- | --- | --- | --- | --- |" % hall["hall_size_m"]["length"])
+    L.append("\n| Above | Share of surface points, mean / most | Length of hall lit m, mean / most (of %.1f) | Length holding 98%% of those points m | 98%% of them lie within m of the fire | Share of 64-point squares touched | Share of the fire's light kept |\n| --- | --- | --- | --- | --- | --- | --- |" % hall["hall_size_m"]["length"])
     for k, v in s16["reach_summary_over_fires"].items():
-        L.append("| %s | %.1f%% / %.1f%% | %.1f / %.1f | %.1f%% | %.2f%% |" % (k, 100 * v["fraction_of_surface_points_mean"], 100 * v["fraction_of_surface_points_max"],
-                 v["length_of_hall_lit_m_mean"], v["length_of_hall_lit_m_max"], 100 * v["fraction_of_surface_tiles_mean"], 100 * v["share_of_all_light_kept_mean"]))
+        L.append("| %s | %.1f%% / %.1f%% | %.1f / %.1f | %.1f | %.1f | %.1f%% | %.2f%% |" % (k, 100 * v["fraction_of_surface_points_mean"], 100 * v["fraction_of_surface_points_max"],
+                 v["length_of_hall_lit_m_mean"], v["length_of_hall_lit_m_max"], v["length_of_hall_holding_98pct_m_mean"], v["distance_from_fire_98pct_m_mean"],
+                 100 * v["fraction_of_surface_tiles_mean"], 100 * v["share_of_all_light_kept_mean"]))
 if cuts:
     L.append("\n## What cuts the bytes (MEASURED on the %d sheets, %d, %d samples)\n" % (cuts["fires"], cuts["size"], cuts["samples"]))
     L.append("| Option | half EXR ZIP MB | Share | PNG 8-bit MB | Share |\n| --- | --- | --- | --- | --- |")
@@ -462,11 +495,29 @@ if cuts:
     e = [r["one_number_error_mean"] for r in cuts["per_fire"]]
     L.append("\none_number: mean error against the three-colour sheet %.1f%% (mean over fires), worst 99th percentile %.1f%%." % (100 * sum(e) / len(e), 100 * max(r["one_number_error_p99"] for r in cuts["per_fire"])))
 L.append("\n## Step 5: plans that store fire light and the other groups differently (CALCULATED)\n")
-L.append("| Plan | What | Bake hours world / inside | Format | World MB | Share of totalMb | Inside the tomb MB | Camp first load MB | Gallery, one fire MB |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+L.append("| Plan | What | Bake hours world (upper figure) | Format | World MB (upper figure) | Share of totalMb | Inside the tomb MB | Largest file MB | Camp first load MB | Gallery, one fire MB |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
 for r in mixed:
     for fmt, f in r["formats"].items():
-        L.append("| %s | %s | %.2f / %.2f | %s | %.0f | %.0f%% | %.0f | %.1f | %.2f |" % (r["plan"], r["what"], r.get("bake_hours_world", float("nan")), r.get("bake_hours_inside_the_tomb", float("nan")),
-                 fmt, f["world_mb"], 100 * f["share_of_totalMb"], f["inside_the_tomb_mb"], f["camp_first_load_mb"], f["gallery_one_fire_file_mb_mean"]))
+        L.append("| %s | %s | %.2f (%.2f) | %s | %.0f (%.0f) | %.0f%% | %.0f | %.2f | %.1f | %.2f |" % (r["plan"], r["what"], r.get("bake_hours_world", float("nan")), r.get("bake_hours_world_by_raw_surface_upper_bound", float("nan")),
+                 fmt, f["world_mb"], f["world_mb_by_raw_surface_upper_bound"], 100 * f["share_of_totalMb"], f["inside_the_tomb_mb"], f["largest_file_mb"], f["camp_first_load_mb"], f["gallery_one_fire_file_mb_mean"]))
+L.append("\nUpper figure: by the raw surface of every fixed solid (assumption A1). Largest file: one sheet of the largest area that stores that group, by the surface inside bounds.")
+if bc:
+    L.append("\n## Does a browser hand back the PNG's own bytes (MEASURED, %s)\n" % bc.get("browser", "")[-60:])
+    for k, v in bc.items():
+        if isinstance(v, dict):
+            L.append("- %s: %s" % (k, ", ".join("%s %s" % (a_, b_) for a_, b_ in v.items())))
+if caps:
+    L.append("\n## A cap on bounce samples (MEASURED)\n")
+    L.append(rep["cap_on_bounce_samples"]["seen"] + "\n")
+    L.append("| Run | Samples | Cap | Bake s | Light on the sheet against no cap |\n| --- | --- | --- | --- | --- |")
+    for c in caps:
+        L.append("| %s | %d | %s | %.1f | %.1f%% |" % (c["tag"], c["samples"], c["cap_on_bounce_samples"] or "none", c["bake_seconds"], 100 * c["light_against_no_cap_64_samples"]))
+L.append("\n## Memory on the graphics card for the gallery's sixteen sheets (CALCULATED)\n")
+L.append(rep["memory_on_the_graphics_card"]["note"] + "\n")
+L.append("| Sheet | RGBA 8-bit MB | RGBA half float MB | R11G11B10 float MB | One number, half float MB |\n| --- | --- | --- | --- | --- |")
+for size, g in gm.items():
+    v = g["gallery_16_fires_mb"]
+    L.append("| %s | %.0f | %.0f | %.0f | %.0f |" % (size, v["RGBA 8-bit"], v["RGBA half float"], v["R11G11B10 float"], v["one number, half float"]))
 L.append("\n## The choice\n")
 for line in CHOICE:
     L.append("- " + line)

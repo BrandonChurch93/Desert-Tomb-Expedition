@@ -99,6 +99,7 @@ try {
       share_of_values_exact: exact / (w * h * 3), cut_to_8_bits: seen.size <= 256 };
   } else out.sqrt16_image_to_float_webgl_texture = 'no float framebuffer';
 } catch (e) { out.error = String(e); }
-document.getElementById('out').textContent = 'BROWSER_RESULT ' + JSON.stringify(out);
+document.getElementById('out').textContent = JSON.stringify(out);
+await fetch('/result', { method: 'POST', body: JSON.stringify(out, null, 1) });
 document.title = 'done';
 </script>

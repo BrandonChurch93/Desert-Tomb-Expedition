@@ -99,6 +99,9 @@ Error = |sheet - reference| / reference over points inside islands that the refe
 | 2048 | 16 | raw | 30.3 | 56.4% | 27.4% | 95.8% | 1.000 | 64 samples, denoised |
 | 2048 | 16 | denoised | 33.2 | 7.7% | 5.8% | 20.6% | 0.947 | 64 samples, denoised |
 | 2048 | 64 | raw | 120.1 | 40.0% | 19.3% | 61.4% | 1.000 | 64 samples, denoised |
+| 4096 | 16 | raw | 128.7 | 57.0% | 28.4% | 92.8% | 1.000 | 64 samples, denoised |
+| 4096 | 16 | denoised | 139.2 | 6.9% | 5.2% | 18.0% | 0.954 | 64 samples, denoised |
+| 4096 | 64 | raw | 478.6 | 41.3% | 20.6% | 60.3% | 1.000 | 64 samples, denoised |
 
 ## 4a: the same bake twice (MEASURED)
 
@@ -106,24 +109,95 @@ Error = |sheet - reference| / reference over points inside islands that the refe
 - Baked points identical: True. Denoised points identical: True.
 - Stored files byte-identical: raw.half_zip False, raw.png_rgbm8 True, denoised.half_zip False, denoised.png_rgbm8 True
 - Why the EXR files differ: OpenImageIO stamps the hour of writing into the EXR header (capDate): 4 bytes differ. Written again with a fixed date the files are byte-identical (exr_date_check.py); encode.py now always writes the fixed date. Identical with a fixed date: raw True, denoised True.
+- With 2 threads instead of 4, baked points identical: True.
 
-## 4b: all the fires of the hall, each stored on its own (UNKNOWN)
+## 4b: all the fires of the hall, each stored on its own (MEASURED)
 
+- 16 fires, sheet 1024, 64 samples, denoised: bake 471 s, denoiser 11 s, wall clock with Blender starting, encoding and checking each time 649 s.
+- Total bytes, MB: exr_float32_zip 169.1, exr_half_zip 52.9, exr_half_piz 56.6, exr_half_dwaa45 12.1, png_rgbm8 36.6, png_sqrt16 27.7
+
+| Above | Share of surface points, mean / most | Length of hall lit m, mean / most (of 34.3) | Length holding 98% of those points m | 98% of them lie within m of the fire | Share of 64-point squares touched | Share of the fire's light kept |
+| --- | --- | --- | --- | --- | --- | --- |
+| peak/100 | 0.0% / 0.0% | 0.4 / 0.4 | 0.4 | 0.3 | 1.2% | 30.70% |
+| peak/1000 | 0.2% / 0.4% | 18.1 / 25.8 | 4.5 | 4.7 | 21.7% | 34.47% |
+| peak/10000 | 12.6% / 19.0% | 31.4 / 34.3 | 11.0 | 9.1 | 72.7% | 73.08% |
+| peak/100000 | 51.0% / 70.9% | 34.1 / 34.3 | 31.7 | 22.1 | 95.1% | 97.42% |
+| white/10 | 11.1% / 14.0% | 30.7 / 34.3 | 10.0 | 8.9 | 71.8% | 71.60% |
+| white/100 | 49.9% / 60.4% | 34.3 / 34.3 | 30.3 | 20.1 | 95.0% | 97.43% |
+| white/1000 | 80.9% / 83.3% | 34.3 / 34.3 | 34.3 | 24.8 | 100.0% | 99.95% |
+
+## What cuts the bytes (MEASURED on the 16 sheets, 1024, 64 samples)
+
+| Option | half EXR ZIP MB | Share | PNG 8-bit MB | Share |
+| --- | --- | --- | --- | --- |
+| as_is | 52.91 | 100% | 31.72 | 100% |
+| cropped_white_div_1000 | 52.91 | 100% | 31.72 | 100% |
+| cropped_white_div_100 | 50.60 | 96% | 30.56 | 96% |
+| capped_4x_white | 52.91 | 100% | 31.93 | 101% |
+| one_number_grey_alpha_png8 | 18.56 | 35% | 16.11 | 51% |
+| half_density | 15.23 | 29% | 9.41 | 30% |
+| half_density_and_cropped_white_div_100 | 14.60 | 28% | 9.06 | 29% |
+
+one_number: mean error against the three-colour sheet 3.1% (mean over fires), worst 99th percentile 10.7%.
 
 ## Step 5: plans that store fire light and the other groups differently (CALCULATED)
 
-| Plan | What | Bake hours world / inside | Format | World MB | Share of totalMb | Inside the tomb MB | Camp first load MB | Gallery, one fire MB |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| P1 | every group at 16 points/m, whole sheets | 0.24 / 0.22 | exr_half_zip | 94 | 23% | 85 | 3.3 | 3.27 |
-| P1 | every group at 16 points/m, whole sheets | 0.24 / 0.22 | png_rgbm8 | 65 | 16% | 59 | 2.3 | 2.26 |
-| P2 | every group at 32 points/m, whole sheets | 0.98 / 0.89 | exr_half_zip | 309 | 77% | 280 | 10.9 | 10.75 |
-| P2 | every group at 32 points/m, whole sheets | 0.98 / 0.89 | png_rgbm8 | 200 | 50% | 181 | 7.1 | 6.96 |
-| P3 | fires at 16 points/m, sun, sky, openings and night at 32 points/m, whole sheets | 0.38 / 0.30 | exr_half_zip | 135 | 34% | 108 | 9.0 | 3.27 |
-| P3 | fires at 16 points/m, sun, sky, openings and night at 32 points/m, whole sheets | 0.38 / 0.30 | png_rgbm8 | 91 | 23% | 73 | 5.9 | 2.26 |
+| Plan | What | Bake hours world (upper figure) | Format | World MB (upper figure) | Share of totalMb | Inside the tomb MB | Largest file MB | Camp first load MB | Gallery, one fire MB |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| P1 | every group at 16 points/m | 0.24 (0.50) | exr_half_zip | 94 (196) | 23% | 85 | 3.34 | 3.3 | 3.27 |
+| P1 | every group at 16 points/m | 0.24 (0.50) | png_rgbm8 | 65 (135) | 16% | 59 | 2.31 | 2.3 | 2.26 |
+| P2 | every group at 32 points/m | 0.98 (2.04) | exr_half_zip | 309 (643) | 77% | 280 | 10.98 | 10.9 | 10.75 |
+| P2 | every group at 32 points/m | 0.98 (2.04) | png_rgbm8 | 200 (416) | 50% | 181 | 7.11 | 7.1 | 6.96 |
+| P3 | fires at 16 points/m; sun, sky, openings and night at 32 points/m | 0.38 (1.25) | exr_half_zip | 135 (413) | 34% | 108 | 10.98 | 9.0 | 3.27 |
+| P3 | fires at 16 points/m; sun, sky, openings and night at 32 points/m | 0.38 (1.25) | png_rgbm8 | 91 (272) | 23% | 73 | 7.11 | 5.9 | 2.26 |
+| P4 | fires at 16 points/m as one number a point with one colour a sheet; the other groups at 32 points/m | 0.38 (1.25) | exr_half_zip | 86 (348) | 21% | 59 | 10.98 | 8.5 | 1.15 |
+| P4 | fires at 16 points/m as one number a point with one colour a sheet; the other groups at 32 points/m | 0.38 (1.25) | png_rgbm8 | 65 (238) | 16% | 48 | 7.11 | 5.6 | 1.15 |
+| P5 | fires at 8 points/m; the other groups at 32 points/m | 0.24 (1.06) | exr_half_zip | 81 (342) | 20% | 54 | 10.98 | 8.4 | 0.94 |
+| P5 | fires at 8 points/m; the other groups at 32 points/m | 0.24 (1.06) | png_rgbm8 | 54 (223) | 13% | 37 | 7.11 | 5.5 | 0.67 |
+| P6 | fires at 8 points/m; the other groups at 16 points/m | 0.10 (0.31) | exr_half_zip | 40 (124) | 10% | 32 | 3.34 | 2.7 | 0.94 |
+| P6 | fires at 8 points/m; the other groups at 16 points/m | 0.10 (0.31) | png_rgbm8 | 28 (86) | 7% | 22 | 2.31 | 1.9 | 0.67 |
+
+Upper figure: by the raw surface of every fixed solid (assumption A1). Largest file: one sheet of the largest area that stores that group, by the surface inside bounds.
+
+## Does a browser hand back the PNG's own bytes (MEASURED, 6 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36)
+
+- rgbm8_image_to_webgl_texture: values_that_differ 0, points_that_differ 0, worst_difference 0, values 4194304, worst_error_of_light 0
+- rgbm8_image_to_webgl_texture_premultiplied: values_that_differ 2263740, points_that_differ 790383, worst_difference 252, values 4194304
+- rgbm8_imagebitmap_to_webgl_texture: values_that_differ 0, points_that_differ 0, worst_difference 0, values 4194304, worst_error_of_light 0
+- rgbm8_canvas_2d_getImageData: values_that_differ 2258822, points_that_differ 790384, worst_difference 114, values 4194304, worst_error_of_light 12
+- sqrt16_image_to_float_webgl_texture: different_values_seen_in_red 2570, worst_difference_in_16_bit_steps 15.76513671875, share_of_values_exact 0.9997450510660807, cut_to_8_bits False
+
+## A cap on bounce samples (MEASURED)
+
+Without a cap the denoised sheet has bright blotches on pillars and plinths at 64 samples and still at 256. With a cap of 1 nearly all are gone at 64 samples, and 11% of the light on the sheet goes with them. A cap of 10 changes nothing.
+
+| Run | Samples | Cap | Bake s | Light on the sheet against no cap |
+| --- | --- | --- | --- | --- |
+| t1024_s64 | 64 | none | 29.6 | 100.0% |
+| clamp10_t1024_s64 | 64 | 10.0 | 29.4 | 98.8% |
+| clamp1_t1024_s64 | 64 | 1.0 | 29.6 | 89.0% |
+| clamp0.25_t1024_s64 | 64 | 0.25 | 32.2 | 86.3% |
+| t1024_s256 | 256 | none | 117.1 | 99.9% |
+
+## Memory on the graphics card for the gallery's sixteen sheets (CALCULATED)
+
+Not asked for, but it bounds the choice harder than the download does. Bytes a sheet takes once it is a texture, without smaller copies (add a third with them), against budgets.rough.textureMb = 256 (STATED, a starting number for a Quest 3 browser). All sixteen sheets of the gallery held at once.
+
+| Sheet | RGBA 8-bit MB | RGBA half float MB | R11G11B10 float MB | One number, half float MB |
+| --- | --- | --- | --- | --- |
+| 512 | 17 | 34 | 17 | 8 |
+| 1024 | 67 | 134 | 67 | 34 |
+| 2048 | 268 | 537 | 268 | 134 |
 
 ## The choice
 
-- not written yet
+- My choice is plan P3 stored as PNG: every fire at 16 lightmap points a metre (a hall the size of the gallery = one 1024 sheet a fire), 64 samples with a cap of 1 on bounce samples, the denoiser as its own step; sun, sky, openings and night at 32 points a metre. World: 91 MB by the surface inside bounds, 272 MB by the raw-surface upper figure, against totalMb 400 (which every other part of the site shares; the share for stored light is not stated). Largest file 7.1 MB against 10. Camp first load 5.9 MB against 25. Bake: 0.4 to 1.3 hours for the whole world on this 4-thread machine.
+- Why 16 points a metre for fires: bake time is not what binds (the gallery's sixteen fires took 8 minutes of baking, 11 with everything), bytes and texture memory are. The gallery's sixteen sheets are 16 of the world's 28.7 gallery-sheet equivalents. At 32 points a metre they alone are 111 MB to fetch as 8-bit PNG and 268 MB as RGBA 8-bit textures, more than budgets.rough.textureMb 256 on their own; at 16 they are 36 MB and 67 MB.
+- Why 32 for the daylight groups: they are 11 of the 43 sheets and small rooms, a sun shaft has a hard edge that 62 mm points would blur, and they cost 55 MB of the 91. NOT measured here: no sun, sky or opening was baked.
+- Why PNG and which: lossless half-float EXR needs a decoder in the page and a 2048 sheet of the hall is 10.75 MB, over largestFileMb. DWAA is a quarter of the bytes but 30 to 44% wrong in the dim half of the sheet. The 8-bit RGBA 'RGBM power 4' PNG is 0.41% off at worst and Chromium hands a WebGL texture its exact bytes (MEASURED, with premultiply off; with premultiply on, or through a 2D canvas, it is wrecked). The 16-bit square-root PNG is 28% smaller and Chromium 159 keeps more than 8 bits of it in a float texture (MEASURED, to half-float precision), but it is 4.7% off below peak/65025 unless the range is cut to a few times white first. Either must be turned into a float texture once at load: the graphics card cannot blend between RGBM points correctly (STATED from how the encoding works; not measured).
+- What cuts the bytes most at the least loss, MEASURED on the sixteen sheets: (1) half the density for fire light: 30% of the bytes; loss not judged, shadows of pillars and figures go soft. (2) one number a point and one colour a sheet: 35% as half EXR, 51% as PNG; 3.1% mean error, 10.7% at the 99th percentile, with these plain surfaces. (3) dropping what the denoiser leaves below a millionth of the range: 13% off the PNG, no loss. (4) a cut-out sheet per fire: NOTHING. Every fire lights 81% of the hall's points above a thousandth of white and touches every 64-point square of the sheet; at a tenth of white it lights 11% of the points but they lie in 72% of the squares, because the layout does not keep neighbours together. It could pay only with a layout packed in order along the hall and a hard cut near a hundredth of white. (5) capping the few points at the torch head: nothing.
+- Not bytes, but it would cut them: the sixteen king figures are 11% of the surface, sit in thousands of small islands, and look blocky at 16 points a metre (smooth at 65). They are marked 'moves' in the layout. Light them another way and take them off the sheet. And the layout fills 46.7% of the sheet: a tighter packer is worth a try.
+- One sheet per room rather than per world is already assumed in the estimate, and is right: a fire's sheet then covers only its own room.
 
 ## Decisions the kit left open
 
@@ -144,4 +218,16 @@ Error = |sheet - reference| / reference over points inside islands that the refe
 
 ## Unfinished
 
-- not written yet
+- Only fire light was baked. Sun, sky, openings and night are costed as if they were fires (assumption A5): UNKNOWN.
+- Only the gallery was built. Every other area is arithmetic on world/layout.json. The outside is known only between two figures (inside bounds, raw).
+- Plain placeholder surfaces. With real colours and a fire of real strength and size the noise, the reach and the one-colour error will change.
+- The chosen setting (64 samples, cap of 1, denoised) was baked for one fire only; the sixteen fires and the six-fire render were made with no cap, so the render shows the blotches.
+- The cap loses 11% of the light on the sheet. Whether to make it up in the look file or to bake dearer is not decided.
+- 2048 and 4096 at 256 samples were not baked. No sheet was baked at 512; half density was made by averaging the 1024 sheet.
+- The denoiser was run without guide passes and over the whole sheet: it moves 5 to 10% of the light about and mixes across island edges. Seams between islands were not examined.
+- Browser check: one headless Chromium with software WebGL. Quest browser, Safari and Firefox: UNKNOWN. Filtering of the stored form on a real graphics card: not tested.
+- Texture compression for the graphics card (KTX2 and the like) was not measured.
+- How many sheets an oil trough's 'run of stored lights' needs: UNKNOWN (counted as one).
+- Stored bounce light for moving things (probes): not sized.
+- No graphics-card bake: this machine has none. All seconds are for 4 processor threads; 2 threads take twice as long (MEASURED).
+- The lead asked for the first-load figure: only the camp's own sheets are counted; what else must load first is not known to this test.
