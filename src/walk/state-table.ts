@@ -362,11 +362,73 @@ function messageMetaFor(thing: ToolId, table: WalkStateTable): GlobalMessageItem
   return found;
 }
 
+function isRidesAtText(returnsToLower: string): boolean {
+  return (
+    (returnsToLower.includes('belt') ||
+      returnsToLower.includes('satchel') ||
+      returnsToLower.includes('hip') ||
+      returnsToLower.includes('where it rides')) &&
+    !returnsToLower.includes('ground')
+  );
+}
+
+/**
+ * Resolves and validates a tool's return destination from BOTH `returnKind` and `returnsTo`.
+ * Rejects missing fields, `'ground'`, or mismatched `returnsTo` text (e.g. `"the ground"`).
+ */
+export function resolveReturnDestination(meta: GlobalMessageItem): 'hand' | 'rides_at' {
+  const returnsTo = typeof meta.returnsTo === 'string' ? meta.returnsTo.trim().toLowerCase() : '';
+  if (!returnsTo) {
+    throw new Error(`Tool "${meta.thing}" is missing returnsTo`);
+  }
+  if (meta.returnKind === 'hand' && returnsTo.includes('hand') && !returnsTo.includes('ground')) {
+    return 'hand';
+  }
+  if (meta.returnKind === 'rides_at' && isRidesAtText(returnsTo)) {
+    return 'rides_at';
+  }
+  throw new Error(
+    `Invalid return rule for tool "${meta.thing}": returnKind="${String(meta.returnKind)}", returnsTo="${String(meta.returnsTo)}"`,
+  );
+}
+
+/** Finds a transition by state ID and act name in the state table. */
+export function findTransition(
+  fromStateId: string,
+  act: string,
+  table: WalkStateTable = WALK_STATE_TABLE,
+): WalkTransition | undefined {
+  const node = stateNodeMap(table).get(fromStateId);
+  return node?.transitions.find((t) => t.act === act);
+}
+
+/**
+ * Checks whether the walker currently holds all tools listed in `edge.requiresTools`
+ * (and, if `edge.doorSealGate` is true, filters by `mustCarry` from `table.globalMessages`).
+ */
+export function checkTransitionTools(
+  fromStateId: string,
+  act: string,
+  inv: ToolInventory,
+  atDoorSeal: boolean,
+  table: WalkStateTable = WALK_STATE_TABLE,
+): { allowed: boolean; missingTools: ToolId[] } {
+  const edge = findTransition(fromStateId, act, table);
+  if (!edge) return { allowed: true, missingTools: [] };
+  const required = edge.requiresTools ?? [];
+  const enforced = edge.doorSealGate
+    ? required.filter((t) => messageMetaFor(t, table).mustCarry)
+    : required;
+  const missingTools = enforced.filter((t) => !isToolWithWalker(inv[t], atDoorSeal));
+  return { allowed: missingTools.length === 0, missingTools };
+}
+
 /**
  * Evaluates the way-forward gate at the tomb front door seal (messages.wayForward).
- * The sun disc will not turn until every tool in messages.items (torch, prybar, disc)
- * is with the walker (in a hand, where it rides, or the torch in the iron holder at the door seal),
- * and the door seal has been brushed clear (requiring the brush).
+ * Reads `doorSealGate`, `requiresTools`, and `mustCarry` directly from the state table:
+ * the sun disc will not turn until every gated must-carry tool is with the walker
+ * (in a hand, where it rides, or the torch in the iron holder at the door seal),
+ * and the door seal has been brushed clear (using `brush_door_seal.requiresTools`).
  */
 export function canTurnSunDiscAtDoorSeal(
   inv: ToolInventory,
@@ -376,37 +438,50 @@ export function canTurnSunDiscAtDoorSeal(
   const missingTools: ToolId[] = [];
   const messages: ActiveMessage[] = [];
 
-  for (const item of table.globalMessages.items) {
-    const state = inv[item.thing];
-    if (!isToolWithWalker(state, true)) {
-      missingTools.push(item.thing);
-      if (!state.everPickedUp && item.leftBehind) {
-        messages.push({
-          thing: item.thing,
-          kind: 'leftBehind',
-          text: item.leftBehind,
-          atReadingDistance: true,
-        });
-      } else {
-        messages.push({
-          thing: item.thing,
-          kind: 'dropped_far_once',
-          text: item.dropped,
-          atReadingDistance: true,
-        });
+  const gateEdge = findTransition('front_seal_cleared', 'fit_and_turn_sun_disc', table);
+  const brushEdge = findTransition('front_door_seal', 'brush_door_seal', table);
+
+  if (gateEdge?.doorSealGate) {
+    const requiredByEdge = gateEdge.requiresTools ?? [];
+    for (const toolId of requiredByEdge) {
+      const item = messageMetaFor(toolId, table);
+      if (!item.mustCarry) continue;
+      const state = inv[item.thing];
+      if (!isToolWithWalker(state, true)) {
+        missingTools.push(item.thing);
+        if (!state.everPickedUp && item.leftBehind) {
+          messages.push({
+            thing: item.thing,
+            kind: 'leftBehind',
+            text: item.leftBehind,
+            atReadingDistance: true,
+          });
+        } else {
+          messages.push({
+            thing: item.thing,
+            kind: 'dropped_far_once',
+            text: item.dropped,
+            atReadingDistance: true,
+          });
+        }
       }
     }
   }
 
-  if (!sealBrushed && !isToolWithWalker(inv.brush, true)) {
-    const brushMeta = messageMetaFor('brush', table);
-    missingTools.push('brush');
-    messages.push({
-      thing: 'brush',
-      kind: 'dropped_far_once',
-      text: brushMeta.dropped,
-      atReadingDistance: true,
-    });
+  if (!sealBrushed) {
+    const brushReqs = brushEdge?.requiresTools ?? [];
+    for (const toolId of brushReqs) {
+      if (!isToolWithWalker(inv[toolId], true)) {
+        const meta = messageMetaFor(toolId, table);
+        if (!missingTools.includes(toolId)) missingTools.push(toolId);
+        messages.push({
+          thing: toolId,
+          kind: 'dropped_far_once',
+          text: meta.dropped,
+          atReadingDistance: true,
+        });
+      }
+    }
   }
 
   return {
@@ -450,7 +525,7 @@ function returnToHand(tool: ToolState, inv: ToolInventory, table: WalkStateTable
   }
 
   const yieldMeta = messageMetaFor(yieldItem.id, table);
-  if (yieldMeta.returnKind === 'rides_at') {
+  if (resolveReturnDestination(yieldMeta) === 'rides_at') {
     yieldItem.location = 'rides_at';
   } else {
     yieldItem.location = 'ground';
@@ -496,7 +571,7 @@ export function stepToolsAndMessages(
       tool.unreachableElapsedS += dtSeconds;
       if (tool.unreachableElapsedS >= returnSeconds) {
         tool.unreachableElapsedS = 0;
-        if (meta.returnKind === 'hand') {
+        if (resolveReturnDestination(meta) === 'hand') {
           returnToHand(tool, inv, table);
         } else {
           tool.location = 'rides_at';
@@ -539,4 +614,476 @@ export function stepToolsAndMessages(
   }
 
   return active;
+}
+
+// ---------------------------------------------------------------------------
+// Walk Proofs (Phase 1, kit/08-BUILD-ORDER.md line 75)
+// ---------------------------------------------------------------------------
+
+export interface ProofResult {
+  ok: boolean;
+  errors: string[];
+}
+
+export interface WorldLayoutAreaLike {
+  id: string;
+  bounds: { min: number[]; max: number[] };
+  obstacle_start?: { p: number[] };
+}
+
+export interface WorldLayoutLike {
+  areas: WorldLayoutAreaLike[];
+}
+
+export interface ShowcaseConfigItemLike {
+  thing: string;
+  returnsTo: string;
+}
+
+export interface ShowcaseConfigLike {
+  messages: {
+    items: ShowcaseConfigItemLike[];
+    neededLater: ShowcaseConfigItemLike[];
+  };
+}
+
+/**
+ * Proof 1: The outline's acts (from kit/02-SUBJECT.md, passed in externally rather than
+ * read from the table) match the table's outline sequence, execute cleanly from start to end,
+ * and visit every required area 1..9.
+ */
+export function proveOutlineActs(
+  table: WalkStateTable,
+  requiredOutlineActs: readonly string[],
+): ProofResult {
+  const errors: string[] = [];
+
+  if (table.outlineActSequence.length !== requiredOutlineActs.length) {
+    errors.push(
+      `table.outlineActSequence length (${table.outlineActSequence.length}) does not match required outline acts (${requiredOutlineActs.length})`,
+    );
+  } else {
+    for (let i = 0; i < requiredOutlineActs.length; i++) {
+      if (table.outlineActSequence[i] !== requiredOutlineActs[i]) {
+        errors.push(
+          `table.outlineActSequence[${i}] is "${table.outlineActSequence[i]}", expected "${requiredOutlineActs[i]}"`,
+        );
+      }
+    }
+  }
+
+  const nodes = stateNodeMap(table);
+  try {
+    const run = runActSequence(requiredOutlineActs, table);
+    if (run.startStateId !== table.startStateId) {
+      errors.push(`Outline run started at "${run.startStateId}", expected "${table.startStateId}"`);
+    }
+    if (run.endStateId !== table.endStateId) {
+      errors.push(`Outline run ended at "${run.endStateId}", expected "${table.endStateId}"`);
+    }
+    const visitedAreas = Array.from(new Set(run.visitedStateIds.map((id) => nodes.get(id)!.areaId)));
+    const expectedAreas = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
+    for (const areaId of expectedAreas) {
+      if (!visitedAreas.includes(areaId)) {
+        errors.push(`Outline run did not visit required area "${areaId}"`);
+      }
+    }
+  } catch (err) {
+    errors.push(`Executing required outline acts failed: ${(err as Error).message}`);
+  }
+
+  return { ok: errors.length === 0, errors };
+}
+
+/**
+ * Proof 2: No dead end — every state is reachable from startStateId and has a path to endStateId.
+ */
+export function proveNoDeadEnds(table: WalkStateTable): ProofResult {
+  const errors: string[] = [];
+  const states = allStates(table);
+  const nodes = stateNodeMap(table);
+
+  const reachable = new Set<string>([table.startStateId]);
+  const queue: string[] = [table.startStateId];
+  while (queue.length > 0) {
+    const cur = nodes.get(queue.shift()!);
+    if (!cur) continue;
+    for (const edge of cur.transitions) {
+      if (!reachable.has(edge.to)) {
+        reachable.add(edge.to);
+        queue.push(edge.to);
+      }
+    }
+  }
+
+  for (const state of states) {
+    if (!reachable.has(state.id)) {
+      errors.push(`State "${state.id}" is unreachable from "${table.startStateId}"`);
+    }
+    if (!findPathToEnd(state.id, table)) {
+      errors.push(`State "${state.id}" is a dead end (no path to "${table.endStateId}")`);
+    }
+  }
+
+  return { ok: errors.length === 0, errors };
+}
+
+function physicalRoomAreaIdForState(node: WalkStateNode): string {
+  if (node.areaId !== '9') return node.areaId;
+  if (node.id.startsWith('escape_burial_')) return '8';
+  if (node.id.startsWith('escape_gallery_')) return '7';
+  if (node.id.startsWith('escape_keyroom_')) return '6';
+  if (node.id.startsWith('escape_bridge_')) return '5';
+  if (node.id.startsWith('escape_pillars_')) return '4';
+  if (node.id.startsWith('escape_ramp_')) return '3';
+  if (node.id === 'escape_tomb_front' || node.id === 'escape_canyon_mouth') return '2';
+  return node.areaId;
+}
+
+function pointInBounds(p: readonly number[], bounds: { min: number[]; max: number[] }, eps = 1e-4): boolean {
+  return (
+    p[0] >= bounds.min[0] - eps &&
+    p[0] <= bounds.max[0] + eps &&
+    p[1] >= bounds.min[1] - eps &&
+    p[1] <= bounds.max[1] + eps &&
+    p[2] >= bounds.min[2] - eps &&
+    p[2] <= bounds.max[2] + eps
+  );
+}
+
+function pointEquals(a: readonly number[], b: readonly number[], eps = 1e-4): boolean {
+  return (
+    Math.abs(a[0] - b[0]) <= eps &&
+    Math.abs(a[1] - b[1]) <= eps &&
+    Math.abs(a[2] - b[2]) <= eps
+  );
+}
+
+function reachableOnForwardGraph(
+  table: WalkStateTable,
+  fromId: string,
+  blockedId?: string,
+): Set<string> {
+  const nodes = stateNodeMap(table);
+  const visited = new Set<string>();
+  if (fromId === blockedId || !nodes.has(fromId)) return visited;
+  visited.add(fromId);
+  const queue: string[] = [fromId];
+  while (queue.length > 0) {
+    const cur = nodes.get(queue.shift()!);
+    if (!cur) continue;
+    for (const edge of cur.transitions) {
+      if (edge.setBackId) continue; // exclude set-back edges to compute forward progress
+      if (edge.to === blockedId || visited.has(edge.to)) continue;
+      visited.add(edge.to);
+      queue.push(edge.to);
+    }
+  }
+  return visited;
+}
+
+/**
+ * Proof 3: Every set-back returns to a state strictly BEFORE its obstacle on the actual
+ * directed forward path from startStateId to the obstacle (strict dominator check, NOT array order),
+ * AND its `setBackPosition` lies inside the return state's physical room bounding box
+ * from `world/layout.json` (or matches that room's `obstacle_start.p` doorway point).
+ */
+export function proveSetBacksBeforeObstacles(
+  table: WalkStateTable,
+  worldLayout: WorldLayoutLike,
+): ProofResult {
+  const errors: string[] = [];
+  const nodes = stateNodeMap(table);
+  const layoutByAreaId = new Map<string, WorldLayoutAreaLike>(
+    worldLayout.areas.map((a) => [a.id, a]),
+  );
+  const forwardReachableFromStart = reachableOnForwardGraph(table, table.startStateId);
+
+  for (const sb of allSetBacks(table)) {
+    const fromNode = nodes.get(sb.fromStateId);
+    const returnNode = nodes.get(sb.returnStateId);
+    if (!fromNode) {
+      errors.push(`Set-back "${sb.id}" has unknown fromStateId "${sb.fromStateId}"`);
+      continue;
+    }
+    if (!returnNode) {
+      errors.push(`Set-back "${sb.id}" has unknown returnStateId "${sb.returnStateId}"`);
+      continue;
+    }
+    if (sb.returnStateId === sb.fromStateId) {
+      errors.push(`Set-back "${sb.id}" returns to the obstacle state itself ("${sb.fromStateId}")`);
+      continue;
+    }
+
+    // Directed-path check: obstacle must be forward-reachable from start,
+    // returnStateId must strictly dominate fromStateId (removing returnStateId disconnects
+    // fromStateId from start), and fromStateId must be forward-reachable from returnStateId.
+    if (!forwardReachableFromStart.has(sb.fromStateId)) {
+      errors.push(`Set-back "${sb.id}" obstacle "${sb.fromStateId}" is not forward-reachable from start`);
+    } else {
+      const withoutReturn = reachableOnForwardGraph(table, table.startStateId, sb.returnStateId);
+      if (withoutReturn.has(sb.fromStateId)) {
+        errors.push(
+          `Set-back "${sb.id}" returnStateId "${sb.returnStateId}" is NOT strictly before "${sb.fromStateId}" on every forward path from "${table.startStateId}"`,
+        );
+      }
+      const fromReturn = reachableOnForwardGraph(table, sb.returnStateId);
+      if (!fromReturn.has(sb.fromStateId)) {
+        errors.push(
+          `Set-back "${sb.id}" obstacle "${sb.fromStateId}" is not forward-reachable from returnStateId "${sb.returnStateId}"`,
+        );
+      }
+    }
+
+    // Bounding-box check against world/layout.json for the return state's physical room
+    const roomAreaId = physicalRoomAreaIdForState(returnNode);
+    const layoutArea = layoutByAreaId.get(roomAreaId);
+    if (!layoutArea) {
+      errors.push(
+        `Set-back "${sb.id}" return state "${sb.returnStateId}" maps to unknown world/layout.json area "${roomAreaId}"`,
+      );
+      continue;
+    }
+
+    const inBounds = pointInBounds(sb.setBackPosition, layoutArea.bounds);
+    const atObstacleStart =
+      layoutArea.obstacle_start?.p !== undefined &&
+      pointEquals(sb.setBackPosition, layoutArea.obstacle_start.p);
+
+    if (!inBounds && !atObstacleStart) {
+      errors.push(
+        `Set-back "${sb.id}" setBackPosition [${sb.setBackPosition.join(', ')}] lies outside area "${roomAreaId}" bounds (min [${layoutArea.bounds.min.join(', ')}], max [${layoutArea.bounds.max.join(', ')}])`,
+      );
+    }
+  }
+
+  return { ok: errors.length === 0, errors };
+}
+
+const TRACKED_OUTSIDE_TOOLS: readonly ToolId[] = ['torch', 'prybar', 'disc', 'brush'];
+
+function toolBit(tool: ToolId): number {
+  const idx = TRACKED_OUTSIDE_TOOLS.indexOf(tool);
+  return idx >= 0 ? 1 << idx : 0;
+}
+
+/**
+ * Proof 4: Exhaustive BFS over every path in the state graph from `table.startStateId`,
+ * tracking held tools (with arbitrary drops allowed at any outside state) and whether
+ * the door seal was actually brushed with the brush. Fails if ANY path reaches
+ * `front_door_open` or any state beyond the door (`ramp_*`, etc.) with a required tool missing.
+ */
+export function proveDoorSealGate(
+  table: WalkStateTable,
+  showcaseConfig: ShowcaseConfigLike,
+): ProofResult {
+  const errors: string[] = [];
+  const nodes = stateNodeMap(table);
+  const requiredCampTools = showcaseConfig.messages.items.map((i) => i.thing as ToolId);
+
+  const isBeyondDoor = (node: WalkStateNode): boolean =>
+    node.id === 'front_door_open' || (node.areaId !== '1' && node.areaId !== '2');
+
+  const metaByTool = new Map<ToolId, GlobalMessageItem>();
+  for (const item of [...table.globalMessages.items, ...table.globalMessages.neededLater]) {
+    metaByTool.set(item.thing, item);
+  }
+
+  interface BfsState {
+    stateId: string;
+    heldMask: number;
+    brushedWithBrush: boolean;
+    path: string[];
+  }
+
+  // Walker starts at dig camp with only the brush on their hip; torch, prybar, disc are at camp crate.
+  const startState: BfsState = {
+    stateId: table.startStateId,
+    heldMask: toolBit('brush'),
+    brushedWithBrush: false,
+    path: [table.startStateId],
+  };
+
+  const stateKey = (s: BfsState): string => `${s.stateId}|${s.heldMask}|${s.brushedWithBrush ? 1 : 0}`;
+  const visited = new Set<string>([stateKey(startState)]);
+  const queue: BfsState[] = [startState];
+
+  while (queue.length > 0) {
+    const cur = queue.shift()!;
+    const node = nodes.get(cur.stateId);
+    if (!node) continue;
+
+    // Outside the door, the walker may drop any currently held tool at any state
+    for (const tool of TRACKED_OUTSIDE_TOOLS) {
+      const bit = toolBit(tool);
+      if ((cur.heldMask & bit) !== 0) {
+        const dropped: BfsState = {
+          stateId: cur.stateId,
+          heldMask: cur.heldMask & ~bit,
+          brushedWithBrush: cur.brushedWithBrush,
+          path: [...cur.path, `drop(${tool})`],
+        };
+        const key = stateKey(dropped);
+        if (!visited.has(key)) {
+          visited.add(key);
+          queue.push(dropped);
+        }
+      }
+    }
+
+    for (const edge of node.transitions) {
+      const nextNode = nodes.get(edge.to);
+      if (!nextNode) continue;
+
+      // Determine tools enforced by the table on this edge
+      const rawRequired = edge.requiresTools ?? [];
+      const enforcedTools = edge.doorSealGate
+        ? rawRequired.filter((t) => metaByTool.get(t)?.mustCarry === true)
+        : rawRequired;
+
+      const canTake = enforcedTools.every((t) => (cur.heldMask & toolBit(t)) !== 0);
+      if (!canTake) continue;
+
+      let nextMask = cur.heldMask;
+      if (edge.act === 'take_camp_tools') {
+        for (const t of requiredCampTools) {
+          nextMask |= toolBit(t);
+        }
+      }
+
+      const nextBrushed =
+        edge.act === 'brush_door_seal'
+          ? cur.brushedWithBrush || (cur.heldMask & toolBit('brush')) !== 0
+          : cur.brushedWithBrush;
+
+      const nextPath = [...cur.path, `${edge.act}->${edge.to}`];
+
+      if (isBeyondDoor(nextNode)) {
+        const missingCamp = requiredCampTools.filter((t) => (nextMask & toolBit(t)) === 0);
+        if (missingCamp.length > 0) {
+          errors.push(
+            `Path [${nextPath.join(' => ')}] reaches "${edge.to}" beyond the door missing required tool(s): [${missingCamp.join(', ')}]`,
+          );
+          return { ok: false, errors };
+        }
+        if (!nextBrushed) {
+          errors.push(
+            `Path [${nextPath.join(' => ')}] reaches "${edge.to}" beyond the door without brushing the door seal with the brush`,
+          );
+          return { ok: false, errors };
+        }
+        if (!edge.doorSealGate) {
+          errors.push(
+            `Path [${nextPath.join(' => ')}] crosses into "${edge.to}" via edge "${edge.act}" with doorSealGate != true`,
+          );
+          return { ok: false, errors };
+        }
+        // Do not need to expand states already beyond the door
+        continue;
+      }
+
+      const nextState: BfsState = {
+        stateId: edge.to,
+        heldMask: nextMask,
+        brushedWithBrush: nextBrushed,
+        path: nextPath,
+      };
+      const key = stateKey(nextState);
+      if (!visited.has(key)) {
+        visited.add(key);
+        queue.push(nextState);
+      }
+    }
+  }
+
+  return { ok: errors.length === 0, errors };
+}
+
+/**
+ * Proof 5: Every tool that cannot be reached comes back according to `config/showcase.json`
+ * (`messages.items` and `messages.neededLater`), NOT the table's own copy, and live
+ * `stepToolsAndMessages` actually returns each tool with no message.
+ */
+export function proveUnreachableToolReturns(
+  table: WalkStateTable,
+  showcaseConfig: ShowcaseConfigLike,
+): ProofResult {
+  const errors: string[] = [];
+  const configItems: ShowcaseConfigItemLike[] = [
+    ...showcaseConfig.messages.items,
+    ...showcaseConfig.messages.neededLater,
+  ];
+  const tableItems = new Map<string, GlobalMessageItem>();
+  for (const item of [...table.globalMessages.items, ...table.globalMessages.neededLater]) {
+    tableItems.set(item.thing, item);
+  }
+
+  for (const cfgItem of configItems) {
+    const thing = cfgItem.thing as ToolId;
+    const cfgReturnsTo = cfgItem.returnsTo;
+    const cfgLower = cfgReturnsTo.toLowerCase();
+    const expectedKind: 'hand' | 'rides_at' | null = cfgLower.includes('hand')
+      ? 'hand'
+      : isRidesAtText(cfgLower)
+        ? 'rides_at'
+        : null;
+
+    if (!expectedKind) {
+      errors.push(`config/showcase.json has unrecognized returnsTo "${cfgReturnsTo}" for "${thing}"`);
+      continue;
+    }
+
+    const tableMeta = tableItems.get(thing);
+    if (!tableMeta) {
+      errors.push(`Tool "${thing}" from config/showcase.json is missing from table.globalMessages`);
+      continue;
+    }
+
+    if (tableMeta.returnsTo !== cfgReturnsTo) {
+      errors.push(
+        `Tool "${thing}" returnsTo is "${String(tableMeta.returnsTo)}", expected "${cfgReturnsTo}" from config/showcase.json`,
+      );
+    }
+
+    if (tableMeta.returnKind !== expectedKind) {
+      errors.push(
+        `Tool "${thing}" returnKind is "${String(tableMeta.returnKind)}", expected "${expectedKind}" from config/showcase.json`,
+      );
+    }
+
+    try {
+      const resolved = resolveReturnDestination(tableMeta);
+      if (resolved !== expectedKind) {
+        errors.push(
+          `Tool "${thing}" resolved destination "${resolved}" does not match expected "${expectedKind}"`,
+        );
+      }
+    } catch (err) {
+      errors.push((err as Error).message);
+      continue;
+    }
+
+    // Verify live stepToolsAndMessages returns the tool from 'unreachable' with no message
+    const inv = createInitialInventory();
+    inv[thing].everPickedUp = true;
+    inv[thing].location = 'unreachable';
+    const beforeReturn = stepToolsAndMessages(inv, table.timing.returnSeconds - 0.1, table);
+    if (beforeReturn.some((m) => m.thing === thing)) {
+      errors.push(`Tool "${thing}" showed a message while unreachable`);
+    }
+    const atReturn = stepToolsAndMessages(inv, 0.2, table);
+    if (atReturn.some((m) => m.thing === thing)) {
+      errors.push(`Tool "${thing}" showed a message upon auto-returning from unreachable`);
+    }
+    const afterLoc = inv[thing].location as ToolLocation;
+    if (expectedKind === 'hand') {
+      if (afterLoc !== 'main_hand' && afterLoc !== 'other_hand') {
+        errors.push(`Tool "${thing}" returned to "${afterLoc}", expected a hand`);
+      }
+    } else if (afterLoc !== 'rides_at') {
+      errors.push(`Tool "${thing}" returned to "${afterLoc}", expected "rides_at"`);
+    }
+  }
+
+  return { ok: errors.length === 0, errors };
 }

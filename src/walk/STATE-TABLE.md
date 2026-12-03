@@ -165,6 +165,7 @@ Pictures: `S05`. Floor level: `-3.5 m`. Optional: yes (leaves and returns to Hal
 | --- | --- | --- | --- |
 | Treasury chest lid | Pry bar levers shut chest lid. | Lid tips back, revealing gold scorpion jewel. | SP8. |
 | Hidden carved wall drawing | Brush clears dust off carved wall. | Carved and painted relief of what waits ahead is revealed. | SP8. |
+| Loose treasury jars, coins, and heaped treasure (optional) | Hand reaches into heaped gold vessels/bangles/beads (cue `P22`) or picks up/throws loose clay jars and coins. | Heaped treasure shifts (cue `P22`); thrown jars break; no pick-up messages. | — |
 
 ### Set-backs and creatures
 
@@ -225,7 +226,7 @@ Pictures: `S07`. Floor level: `-3.5 m`. Optional: no.
 
 | Mechanism | Trigger | What it changes | Settled / Open points |
 | --- | --- | --- | --- |
-| Spiked ceiling and drop doors | Key lifted from pedestal; then pry bar jammed into left-wall gears. | Lifting key drops both slabs and starts ceiling descending; jamming gears stops ceiling, lifts and locks both slabs open, and frees pry bar. | SP16. `[OPEN POINT]` Point 14 (descent and door lift speeds). |
+| Spiked ceiling and drop doors | Key lifted from pedestal; then pry bar jammed into left-wall gears. | Lifting key drops both slabs and starts ceiling descending; jamming gears stops ceiling, lifts and locks both slabs open (far door and entry slab at z -65.85: cues `M26`, `M06`), and frees pry bar from the bronze gears for walker to take back (cues `H07`, `H14`). | SP16. `[OPEN POINT]` Point 14 (descent and door lift speeds). |
 
 ### Set-backs
 
@@ -267,7 +268,7 @@ Pictures: `LOOK`, `S08`, `S09`, `T-D`, `T-E`, `T-G`, `T-H`. Floor level: `-3.5 m
 
 ### Creatures
 
-- Giant scorpion (`scorpion`): waits in dark end bay; emerges when right pillar 7 torch is lit or walker passes z = -94.85; walks on 8 legs throwing up dust; spreads claws; lifts tail before each strike; strikes with tail; backs away from fire; falls after 3 or 4 pry bar hits (seeded). Never shows health bar/number, never ends experience, never glows, never returns in escape, never roars/screams.
+- Giant scorpion (`scorpion`): waits in dark end bay (cue `C06`: low clicks, plates shifting); emerges when right pillar 7 torch is lit or walker passes z = -94.85; walks on 8 legs throwing up dust; spreads claws; lifts tail before each strike; strikes with tail; backs away from fire; falls after 3 or 4 pry bar hits (seeded). Never shows health bar/number, never ends experience, never glows, never returns in escape, never roars/screams.
 - Small scorpions (`gallery`): scatter away from walker's light.
 
 ---
@@ -292,6 +293,7 @@ Pictures: `S10`, `S11`, `T-F`. Floor level: `-3.5 m` (raised sarcophagus floor `
 | Burial chamber oil channel and fire troughs | Lit torch touched to short fire trough / oil channel. | Fire races around chamber and blazes. | SP5. `[OPEN POINT]` Point 14 (fire speed). |
 | Sarcophagus lock and lid | Key turned in lock; then both hands push lid. | Lock opens; granite lid slides aside about half its width. | SP4. `[OPEN POINT]` Point 16 (standing iron holder). |
 | The collapse | Lifting the gold burial mask off the body. | Floor shudders, sand pours through seams, cracks run up walls; starts escape sequence through areas 8, 7, 6, 5, 4, 3, 2 (SP12). | SP12. `[OPEN POINT]` Point 14 (collapse and sand rise speeds). |
+| Burial chamber heaped treasure and gold vessels (optional) | Hand reaches into heaped treasure along both side walls (cue `P22`) or picks up/drops loose gold cups, bowls, or ornaments (cues `P20`, `P21`). | Heaped treasure shifts (cue `P22`); loose gold vessels and ornaments can be picked up/dropped (cues `P20`, `P21`); no pick-up messages. | `[OPEN POINT]` Point 11 (dark heaps beside platform: coins or rubble). |
 
 ### Pick-up messages and creatures
 

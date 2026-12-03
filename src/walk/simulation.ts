@@ -7,6 +7,7 @@
 import {
   WALK_STATE_TABLE,
   allSetBacks,
+  checkTransitionTools,
   stateNodeMap,
   type ToolId,
   type Vec3,
@@ -481,16 +482,17 @@ export class WalkSimulation {
         lightWalkerTorch(s.tools);
         break;
       case 'brush_door_seal': {
-        if (
-          s.tools.inventory.brush.location === 'main_hand' ||
-          s.tools.inventory.brush.location === 'other_hand' ||
-          s.tools.inventory.brush.location === 'rides_at'
-        ) {
+        const req = checkTransitionTools('front_door_seal', 'brush_door_seal', s.tools.inventory, true);
+        if (req.allowed) {
           m.doorSealBrushed = true;
         } else {
           // Brush missing -> evaluate gate so dropped brush message is produced
           s.lastDoorSealCheck = evaluateDoorSealGate(s.tools, false, pos, this.eyeHeightM, true);
-          s.events.push({ tick: s.tick, type: 'gate_blocked', detail: 'brush missing at door seal' });
+          s.events.push({
+            tick: s.tick,
+            type: 'gate_blocked',
+            detail: `brush_door_seal blocked: missing [${req.missingTools.join(', ')}]`,
+          });
           return false;
         }
         break;
@@ -534,14 +536,39 @@ export class WalkSimulation {
         m.mirrorsAligned = [true, true, true, true];
         m.sunBeamHitsSeal = true;
         break;
-      case 'pry_treasury_chest':
+      case 'pry_treasury_chest': {
+        const req = checkTransitionTools('treasury_entry', 'pry_treasury_chest', s.tools.inventory, false);
+        if (!req.allowed) {
+          s.events.push({
+            tick: s.tick,
+            type: 'gate_blocked',
+            detail: `pry_treasury_chest blocked: missing [${req.missingTools.join(', ')}]`,
+          });
+          return false;
+        }
         m.treasuryChestOpened = true;
         m.treasuryJewelTaken = true;
         m.treasurySmallCreaturesScattered = true;
         break;
-      case 'brush_treasury_wall':
+      }
+      case 'brush_treasury_wall': {
+        const req = checkTransitionTools(
+          'treasury_chest_opened',
+          'brush_treasury_wall',
+          s.tools.inventory,
+          false,
+        );
+        if (!req.allowed) {
+          s.events.push({
+            tick: s.tick,
+            type: 'gate_blocked',
+            detail: `brush_treasury_wall blocked: missing [${req.missingTools.join(', ')}]`,
+          });
+          return false;
+        }
         m.treasuryWallBrushed = true;
         break;
+      }
       case 'light_bridge_oil':
         m.bridgeOilBasinLit = true;
         m.bridgeFarBowlsLit = true;
@@ -565,13 +592,28 @@ export class WalkSimulation {
         pickUpTool(s.tools, 'key', 'main');
         holsterTool(s.tools, 'key'); // Rides in canvas satchel on left hip
         break;
-      case 'jam_gears':
+      case 'jam_gears': {
+        const req = checkTransitionTools(
+          'keyroom_trap_active',
+          'jam_gears_with_prybar',
+          s.tools.inventory,
+          false,
+        );
+        if (!req.allowed) {
+          s.events.push({
+            tick: s.tick,
+            type: 'gate_blocked',
+            detail: `jam_gears blocked: missing [${req.missingTools.join(', ')}]`,
+          });
+          return false;
+        }
         m.keyRoomGearsJammed = true;
         m.keyRoomTrapActive = false;
         m.keyRoomDoorsLockedOpen = true;
         // SP16: pry bar comes free once far door locks open
         pickUpTool(s.tools, 'prybar', 'main');
         break;
+      }
       case 'light_gallery_torches': {
         const indices = cmd.torchIndices ?? [0, 9, 2, 11, 4, 13];
         for (const idx of indices) {
@@ -581,7 +623,21 @@ export class WalkSimulation {
         }
         break;
       }
-      case 'strike_scorpion':
+      case 'strike_scorpion': {
+        const req = checkTransitionTools(
+          'gallery_scorpion_fight',
+          'defeat_scorpion',
+          s.tools.inventory,
+          false,
+        );
+        if (!req.allowed) {
+          s.events.push({
+            tick: s.tick,
+            type: 'gate_blocked',
+            detail: `strike_scorpion blocked: missing [${req.missingTools.join(', ')}]`,
+          });
+          return false;
+        }
         if (m.scorpionEmerged && !m.scorpionDefeated) {
           m.scorpionHitsTaken += 1;
           if (m.scorpionHitsTaken >= m.scorpionHitsRequired) {
@@ -589,15 +645,26 @@ export class WalkSimulation {
           }
         }
         break;
+      }
       case 'take_scorpion_hit':
         this.triggerSetBack('sb_gallery_scorpion');
         return true;
       case 'light_burial_oil':
         m.burialOilLit = true;
         break;
-      case 'unlock_sarcophagus':
+      case 'unlock_sarcophagus': {
+        const req = checkTransitionTools('burial_lit', 'unlock_sarcophagus', s.tools.inventory, false);
+        if (!req.allowed) {
+          s.events.push({
+            tick: s.tick,
+            type: 'gate_blocked',
+            detail: `unlock_sarcophagus blocked: missing [${req.missingTools.join(', ')}]`,
+          });
+          return false;
+        }
         m.sarcophagusUnlocked = true;
         break;
+      }
       case 'push_sarcophagus_lid':
         m.sarcophagusLidOpenProgress = 0.01;
         break;
