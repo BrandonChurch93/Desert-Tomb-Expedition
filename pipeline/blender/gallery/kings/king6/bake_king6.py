@@ -95,6 +95,8 @@ TOWER_TILT = 0.09       # the tower's walls are calm on the sheet: half the robe
 BEARD_TILT = 1.10       # the slope of the beard sheet's relief at its 99th percentile in the picture, CHOSEN: at 0.24 the
                         # map's own tilt on the beard read 0.111 at its 99th percentile and at 0.55 0.153 (mean 0.045): the
                         # curls hardly read in the front still (the domes before: 0.269, mean 0.103)
+GOLD3_TILE = 0.36       # metres of the head and the cap to take 3's width: a dent about 10 mm across, CHOSEN
+GOLD3_TILT = 0.30       # the slope of take 3's dents at their 99th percentile, CHOSEN (take 1's facets: 0.21)
 GOLD_TILT = 0.21        # (0.14 to Dec 3, 1:10 PM MT; the lead, follow-up 12: the gold reads smooth and polished where the
                         # sheet's is hammered and worn; half as steep again, CHOSEN)
                         # the slope of the sheet's relief at its 99th percentile, so that the map's tilt stays near King 1's
@@ -442,6 +444,30 @@ def main():
 
     tower_px = part == PID["tower"]
     depth_px = np.where(tower_px, t_depth, g_depth).astype(np.float32)
+    # Dec 3, 2:43 PM MT (the lead, follow-up 14, item 5: the gold reads smooth and mirrors on the forehead; the sheet's
+    # is hammered, with dents and a satin sheen; one more take, the third of 4). Take 3 of the gold's sheet
+    # (generated/king6_gold_gen_take3.png, recipe generated/RECIPE.md): small round dents edge to edge, about a 37th of
+    # the picture's width each. It is laid on the head and the cap, GOLD3_TILE metres to its width (a dent about
+    # 10 mm, 0.0028 H, across: CHOSEN, the smallest the map's texel of 1.7 mm on the cap still draws round), in the
+    # place of take 1's broad facets there. The robe, the fists and the arms keep take 1.
+    g3_relief, g3_specks, g3_hollows, g3_depth = gold_picture("king6_gold_gen_take3.png", GOLD3_TILE, GOLD3_TILT, slow=8.0)
+    g3_w = g3_relief.shape[1]
+
+    def g3_ix(t_):
+        t_ = np.mod(t_ / GOLD3_TILE, 2.0)
+        t_ = np.where(t_ > 1.0, 2.0 - t_, t_)
+        return np.minimum(g3_w - 1, (t_ * g3_w).astype(np.int32))
+
+    kx_x, kx_z, kx_f = g3_ix(x), g3_ix(z), g3_ix(fr + 0.37)
+
+    def tri_3(field):
+        return ((w_f * field[kx_z, kx_x] + w_s * field[kx_z, kx_f] + w_u * field[kx_f, kx_x]) / w_t).astype(np.float32)
+
+    dent_px = (part == PID["head"]) | (part == PID["cap"]) | ((part == PID["uraeus"]) & (zf > 0.80) & (zf < 0.84))
+    depth_px = np.where(dent_px, g3_depth, depth_px).astype(np.float32)
+    marks = np.where(dent_px, tri_3(g3_relief), marks)
+    gold_specks = np.where(dent_px, tri_3(g3_specks), gold_specks)
+    gold_hollows = np.where(dent_px, tri_3(g3_hollows), gold_hollows)
     marks = np.where(tower_px, tri_t(t_relief), marks)
     gold_specks = np.where(tower_px, tri_t(t_specks), gold_specks)
     gold_hollows = np.where(tower_px, tri_t(t_hollows), gold_hollows)
@@ -455,13 +481,24 @@ def main():
     rough = (rough + 0.09 * gold_hollows).astype(np.float32)
     worn = (part == PID["head"]) | (part == PID["cap"]) | (part == PID["tower"])
     rough = np.where(worn, np.maximum(rough + 0.03, 0.40), rough).astype(np.float32)
+    # follow-up 14, item 5 (the forehead mirrors: 2.864 against the sheet's 1.543; a satin sheen): on the head and the
+    # cap no texel is smoother than 0.50 (0.40 before), CHOSEN
+    satin = (part == PID["head"]) | (part == PID["cap"]) | ((part == PID["uraeus"]) & (zf > 0.80) & (zf < 0.84))
+    rough = np.where(satin, np.maximum(rough, 0.50), rough).astype(np.float32)
+    # the crown's grain (measure_hall_hammer.py, front still: 0.0416 with take 3's dents alone against the sheet's
+    # 0.1287): the sheet's crown is finely pitted. Take 3's fine specks go on the cap as pits 0.4 mm deep (normal map)
+    # and as 0.20 more roughness in each (CHOSEN); no colour.
+    cap_px = part == PID["cap"]
+    height = np.where(cap_px, height - 0.0004 * gold_specks / 1.5, height).astype(np.float32)
+    rough = np.where(cap_px, rough + 0.20 * gold_specks, rough).astype(np.float32)
     skin = (part == PID["head"]) | (part == PID["fist"])
     height[part == PID["fist"]] *= 0.35                                # the fists are polished smoother
-    height[part == PID["head"]] *= 1.0
+    height[part == PID["head"]] *= 0.9      # (1.0 to follow-up 14: take 3's dents at 0.30 stood on the cheeks as lumps beside the sheet's)
     # measure_hall_hammer.py, front still of the maps beside the sheet: the grain on the crown's front stood at 0.023
     # against the sheet's 0.129 and on the forehead at 0.097 against 0.121: the cap takes the sheet's hammer relief
     # twice as deep (CHOSEN), the face at its full depth (0.85 in the round's first bake, 0.35 before).
-    height[part == PID["cap"]] *= 2.0
+    # follow-up 14: with take 3's dents (GOLD3_TILT at the sheet's 99th percentile) the cap takes them 1.5 times as deep
+    height[part == PID["cap"]] *= 1.5
 
     # the zigzag: two bands on the robe's front, mirrored, by distance from the sheet's middle line
     robe = (part == PID["robe"]) & (n_fr > 0.15) & (zf > 0.090) & (zf < 0.712)
@@ -710,19 +747,19 @@ def main():
     # the eyeballs (follow-up 10, item 2): a polished ball deep between its lids mirrored the dark hall and its
     # occlusion (0.3 there) dimmed even that. A ball of plain gold, less polished than the face (roughness 0.52) and
     # counted as open to the hall (occlusion 0.85 at least), CHOSEN. The place is the build's (the openings' middles).
-    eye = (part == PID["head"]) & (n_fr > 0.3) & ((((np.abs(xf) - 0.0214) / 0.0105) ** 2 + ((zf - 0.8163) / 0.0080) ** 2) < 1.0)
-    rough = np.where(eye, 0.60, rough)
-    # Dec 3, 1:56 PM MT (follow-up 13, item 3: the eyes read nearly shut). MEASURED on the sheet: the eyeballs' median
-    # sRGB is [135, 87, 47], the forehead's [208, 166, 114]: in linear light the eyeball stands at 0.38, 0.25, 0.17 of
-    # the forehead. The eyeball's albedo is the gold's times the square root of that (0.62, 0.50, 0.41), CHOSEN: half
-    # of the sheet's difference is taken as the ball's own colour, half as its shade between the lids. No dust, no
-    # dirt: one even colour on the ball's plate (the inner ellipse, 0.0098 by 0.0038 H).
-    eye_in = (part == PID["head"]) & (n_fr > 0.3) & ((((np.abs(xf) - 0.0214) / 0.0098) ** 2 + ((zf - 0.8163) / 0.0072) ** 2) < 1.0)
-    # (the round's third bake: with the square root, 0.62, 0.50, 0.41, no row of the eye read dark in the front still;
-    # the sheet's own ratio is laid on whole, and the opening stands where the build now draws it, 0.8163 H, 0.016 H tall)
-    alb = np.where(eye_in[..., None], alb * np.array([0.38, 0.25, 0.17], dtype=np.float32), alb).astype(np.float32)
-    ao = np.where(eye, np.maximum(ao, 0.85), ao)
-    print(f"[king6] eyeballs: texels {int(eye.sum())}")
+    # Dec 3, 2:43 PM MT (the lead's ruling, follow-up 14: the eye is of the face's gold, not darker by colour; its dark
+    # comes from the form and from the occlusion map, no more than the sheet's own dark rows give). The eye's albedo
+    # and roughness are the face's (the factor 0.38, 0.25, 0.17 and the roughness 0.60 are gone). The occlusion is the
+    # bake's own: within the almond opening (the build's numbers) it is held between 0.40 and 0.55, on the lids round
+    # it at 0.40 at least. CHOSEN from the sheet (measure_mouth.py): the ball stands at 0.39 to 0.47 of the forehead.
+    eye_u = (np.abs(xf) - 0.0214) / 0.0116
+    eye_e = np.maximum(0.12, 1.0 - eye_u ** 2)
+    eye_part = ((part == PID["head"]) | (part == PID["uraeus"])) & (n_fr > 0.2)
+    eye = eye_part & (np.abs(eye_u) < 1.40) & (zf > 0.8040) & (zf < 0.8285)
+    eye_in = eye & (np.abs(eye_u) < 1.02) & (zf < 0.8115 + 0.0060 * eye_e) & (zf > 0.8115 - 0.0030 * eye_e)
+    ao = np.where(eye, np.maximum(ao, 0.40), ao)
+    ao = np.where(eye_in, np.minimum(ao, 0.55), ao)
+    print(f"[king6] eyes: texels of the opening {int(eye_in.sum())}, occlusion there mean {float(ao[eye_in].mean()) if eye_in.any() else 0.0:.3f}; lids {int(eye.sum() - eye_in.sum())}")
 
     for nm_ in ("cap", "tower", "robe", "head", "beard"):
         sel_ = cover & (part == PID[nm_]) & ~inlay

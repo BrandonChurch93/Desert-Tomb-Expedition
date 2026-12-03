@@ -676,6 +676,8 @@ def build():
             wz_ = smooth(min(1.0, (0.7815 - zh) / 0.0050)) * smooth(min(1.0, (zh - 0.742) / 0.018))
             wx_ = smooth(max(0.0, min(1.0, (xa - 0.020) / 0.016)))
             v.co.x += sg * JAW_OUT * wz_ * wx_
+            # follow-up 14, item 6: at 0.775 H the outline stood 0.0019 H narrow (0.0923 against 0.0942): 0.0011 H more each side there
+            v.co.x += sg * 0.0011 * H * math.exp(-((zh - 0.7755) / 0.0022) ** 2) * wx_
 
     print(f"[king6] ears: {ear_moved} points drawn in toward the head")
 
@@ -762,13 +764,13 @@ def build():
         el2 = Vector((sgn * (lerp_table(ROBE_HALF, el.z / H) * H - r1), -0.165, el.z))
         axis = (el2 - sh).normalized()
         apts, arads = [], []
-        for k in range(5):                      # the shoulder's round cap: a half ball in five rings
-            ang = 0.5 * math.pi * k / 4
+        for k in range(9):                      # the shoulder's round cap: a half ball in nine rings (five to follow-up 14, item 4)
+            ang = 0.5 * math.pi * k / 8
             apts.append(sh - axis * (r0 * math.cos(ang)))
             arads.append(max(0.010, r0 * math.sin(ang)))
-        for i in range(1, 9):
-            apts.append(sh + (el2 - sh) * (i / 8))
-            arads.append(r0 + (r1 - r0) * (i / 8))
+        for i in range(1, 6):                   # the straight part needs no more than five steps
+            apts.append(sh + (el2 - sh) * (i / 5))
+            arads.append(r0 + (r1 - r0) * (i / 5))
         for k in range(1, 5):                   # the elbow's end, round as well
             ang = 0.5 * math.pi * k / 4
             apts.append(el2 + axis * (r1 * math.sin(ang)))
@@ -779,7 +781,8 @@ def build():
             return arads[max(0, min(NPT - 1, int(round(t * (NPT - 1)))))]
 
         n0 = len(bm.verts)
-        tube(bm, apts, rad, segs=10)
+        # Dec 3, 2:43 PM MT (follow-up 14, item 4: flat facets with hard edges on the upper arms): 20 sides (10 before)
+        tube(bm, apts, rad, segs=20)
         bm.verts.ensure_lookup_table()
         for v in bm.verts[n0:]:
             part_of[v] = "upperarm"
@@ -973,6 +976,36 @@ def build():
         if xa < 0.017 and abs(dz_) < 2.2 and v.co.y < L["mouth"].y + 0.035:
             v.co.y += 0.0030 * H * math.exp(-dz_ * dz_) * (1.0 - smooth(max(0.0, min(1.0, (xa - 0.009) / 0.008))))
     print(f"[king6] the lips' seam cut in: {lip_cut} points set back by more than a third of 0.0032 H")
+    # Dec 3, 2:43 PM MT (the lead, follow-up 14, item 3: the lips read full and pushed forward; the sheet's mouth is
+    # small, closed and calm; the lower lip no further forward than the upper, the lead's choice). MEASURED on the
+    # sheet's middle line (measure_mouth.py): dark under the nose from 0.789 to 0.782 H, the lips' line 0.773 to 0.771,
+    # the lower lip bright 0.770 to 0.767 (0.004 H high), dark under it 0.766 to 0.762. Built before: no dark row under
+    # the nose, the lower lip bright from 0.771 down with no dark row under it.
+    up_y = [v.co.y for v in bm.verts if v[play] == hid and 0.7725 * H < v.co.z < 0.7765 * H and abs(v.co.x) < 0.008 * H and v.co.y < L["mouth"].y + 0.02]
+    y_up = min(up_y) if up_y else L["mouth"].y
+    lip_back, lip_most = 0, 0.0
+    for v in bm.verts:
+        if v[play] != hid or v.co.y > L["mouth"].y + 0.035:
+            continue
+        xa, zh = abs(v.co.x) / H, v.co.z / H
+        # the lower lip: no point of it stands in front of the upper lip's front (it ends 0.0018 H behind it)
+        if 0.7600 < zh < 0.7722 and xa < 0.020:
+            w_ = smooth(min(1.0, (0.7722 - zh) / 0.0015)) * smooth(min(1.0, (zh - 0.7600) / 0.0030)) * (1.0 - smooth(max(0.0, min(1.0, (xa - 0.012) / 0.008))))
+            y_t = y_up + 0.0018 * H
+            if v.co.y < y_t:
+                lip_most = max(lip_most, (y_t - v.co.y) / H)
+                v.co.y += (y_t - v.co.y) * w_
+                lip_back += 1
+        # the hollow under the lower lip, deeper and nearer the lip: the lip ends at 0.767 H (0.0035 H more, CHOSEN)
+        dz_ = (zh - 0.7632) / 0.0018
+        if xa < 0.017 and abs(dz_) < 2.2:
+            v.co.y += 0.0035 * H * math.exp(-dz_ * dz_) * (1.0 - smooth(max(0.0, min(1.0, (xa - 0.009) / 0.008))))
+        # the hollow under the nose: it deepens from 0.790 H down to 0.7825 H and ends on the moustache's upper edge
+        # at 0.780 H (0.0055 H deep, CHOSEN); the nose's own tip and underside stay
+        if xa < 0.012 and 0.7795 < zh < 0.7900 and v.co.y > y_up - 0.0060 * H:
+            pz_ = (0.7900 - zh) / 0.0075 if zh > 0.7825 else (zh - 0.7795) / 0.0030
+            v.co.y += 0.0055 * H * smooth(max(0.0, min(1.0, pz_))) * (1.0 - smooth(max(0.0, min(1.0, (xa - 0.007) / 0.005))))
+    print(f"[king6] the mouth: the upper lip's front at y {y_up:.4f}; {lip_back} points of the lower lip stood in front of it (by up to {lip_most:.4f} H) and are set back")
     hv, hp, hix = [], [], {}
     for f in bm.faces:
         if all(v[play] == hid for v in f.verts):
@@ -1242,16 +1275,8 @@ def build():
             oz0, oz1 = min(q[1] for q in inside), max(q[1] for q in inside)
         else:
             ox0, ox1, oz0, oz1 = ec.x - 1.2 * e_r, ec.x + 1.2 * e_r, ec.z - 0.42 * e_r, ec.z + 0.42 * e_r
-        EYE_UP, EYE_HH, BROW_HOLLOW = 0.0045 * H, 0.0080 * H, 0.0      # the taller opening takes the hollow's place
-        rr_rim = 0.0010 * H      # follow-up 13: a finer rim (0.0013 H before), the eye reads open
         ocx, ocz = 0.5 * (ox0 + ox1), 0.5 * (oz0 + oz1)
         ocz_base = ocz
-        # Dec 3, 1:56 PM MT (follow-up 13, item 3), MEASURED on the sheet at the eyes' middle columns: the opening is
-        # dark from 0.826 to 0.810 H (its middle at 0.818, 0.016 H tall); the base's opening stands at 0.8118 H and is
-        # 0.0090 H tall. The opening is drawn to the sheet's: its middle 0.0045 H higher, 0.0160 H tall with its rim.
-        ocz = ocz + EYE_UP
-        # the sheet's eyes are wider than the base's (about 0.023 H across, STATED by eye): the rim is drawn to that
-        ohw, ohh = max(0.5 * (ox1 - ox0) + 0.8 * rr_rim, 0.0112 * H), max(0.5 * (oz1 - oz0) + 0.8 * rr_rim, EYE_HH)
         face_rows[gname] = (len(inside), (ox1 - ox0) / H, (oz1 - oz0) / H, ocx / H, ocz_base / H)
 
         def on_face(px, pz, lift):
@@ -1260,73 +1285,94 @@ def build():
                 return None
             return (hit.x, hit.y - lift, hit.z)
 
-        rim = []
-        NR = 28
-        for i in range(NR):
-            th = 2 * math.pi * i / NR
-            c, sn = math.cos(th), math.sin(th)
-            q = on_face(ocx + ohw * c, ocz + ohh * (1.0 if sn >= 0 else -1.0) * abs(sn) ** 1.25, 0.35 * rr_rim)
-            if q is not None:
-                rim.append(q)
-        if len(rim) >= 12:
-            # the upper lid is the heavier one on the sheet, the lower a fine edge (STATED from an unmarked crop)
-            tube(bm, rim + [rim[0]], lambda t: rr_rim * (1.0 + (0.40 if math.sin(2 * math.pi * t) > 0 else 0.25) * math.sin(2 * math.pi * t)), segs=5, cap=False)
-        # Dec 3, 11:07 AM MT (the lead: closed lids read asleep; the sheet's eyes are open, an upper and a lower lid round
-        # a plain gold eyeball). The opening holds a plain gold ball: a low dome whose edge lies 0.0010 H behind the face
-        # under the lids' rim and whose middle stands 0.0006 H in front of the face there, behind the rim's front. No
-        # lid line crosses it. It is closed at the back. Depths CHOSEN (one view).
-        # Dec 3, 1:56 PM MT (the lead, follow-up 13, item 3: the eyes read nearly shut). The opening on the mesh is as
-        # tall as the sheet's (0.0090 H, MEASURED by this script), but the ball stood in front of the lids and its
-        # highlight filled the opening. Now the ball is a nearly flat plate set back between the lids (its edge
-        # 0.0028 H behind the face, its middle 0.0016 H behind), and the base's own ball and lid edges within the
-        # opening are set behind it: the lids' edges throw their shadow on it. Depths CHOSEN.
-        BALL_BACK, BALL_FRONT = 0.0028 * H, -0.0016 * H      # (0.0020 and 0.0012 H in the round's second build: no row of the eye read dark in the front still)
-        lw, lh = ohw - 0.1 * rr_rim, ohh - 0.1 * rr_rim
-        edge = []
-        for i in range(NR):
-            th = 2 * math.pi * i / NR
-            c, sn = math.cos(th), math.sin(th)
-            ex_, ez_ = ocx + lw * c, ocz + lh * (1.0 if sn >= 0 else -1.0) * abs(sn) ** 1.25
-            q = on_face(ex_, ez_, 0.0)
-            edge.append((ex_, q[1] if q is not None else None, ez_))
-        ys_ = [q[1] for q in edge if q[1] is not None]
-        if len(ys_) >= 12:
-            y_mean = sum(ys_) / len(ys_)
-            y_front = y_mean - BALL_FRONT
-            lid_rings = []
-            for s_ in (1.0, 0.72, 0.44, 0.18):
-                ring_ = []
-                for ex_, ey_, ez_ in edge:
-                    ey_ = (y_mean if ey_ is None else ey_) + BALL_BACK
-                    ring_.append(bm.verts.new((ocx + (ex_ - ocx) * s_, s_ * s_ * ey_ + (1.0 - s_ * s_) * y_front, ocz + (ez_ - ocz) * s_)))
-                lid_rings.append(ring_)
-            mid_ = bm.verts.new((ocx, y_front, ocz))
-            for ra, rb in zip(lid_rings[:-1], lid_rings[1:]):
-                for i in range(NR):
-                    j = (i + 1) % NR
-                    bm.faces.new((ra[i], ra[j], rb[j], rb[i]))
-            for i in range(NR):
-                bm.faces.new((lid_rings[-1][i], lid_rings[-1][(i + 1) % NR], mid_))
-            # closed at the back, inside the head, so that the normals' outside is not in doubt
-            back_ = bm.verts.new((ocx, y_mean + 0.0040 * H, ocz))
-            for i in range(NR):
-                bm.faces.new((lid_rings[0][(i + 1) % NR], lid_rings[0][i], back_))
+        # Dec 3, 2:43 PM MT (the lead, follow-up 14, item 2 and its ruling: the eyes read as two dark round hollows
+        # inside a raised round rim, like goggles; the sheet's are almond, of the face's gold, with a thin dark lid
+        # line; the rim goes; the dark comes from the form and the occlusion map only; both eyes level).
+        # MEASURED on the sheet at the eyes' middle columns (measure_mouth.py, rows 0.001 H apart): the forehead is
+        # bright to 0.830 H; a dark band under the brow from 0.826 to 0.820; the upper lid's bright edge at 0.819 to
+        # 0.818; a thin dark line at 0.817; the ball from 0.817 to 0.809 (0.39 to 0.47 of the forehead); the lower
+        # lid's bright edge at 0.808. The opening is 0.009 H tall, its middle at 0.813 H. (Follow-up 13's "0.016 H tall"
+        # took the dark band under the brow and the opening as one: wrong, and the round rim followed from it.)
+        # The rim and the plate are gone. Each eye is one small sheet of gold laid over the face: an almond opening
+        # 0.0232 H wide (the base's own width), 0.009 H tall at its middle and closing to both corners, an upper lid
+        # with a hollow over it and a fine edge that stands over the ball, the ball 0.0011 to 0.0022 H behind that
+        # edge, a lower lid as a fine ridge. Both eyes are built from the same numbers at the same height (the mesh
+        # is one half mirrored: MEASURED, printed below). Depths CHOSEN (the sheet is one view).
+        EYE_Z, EYE_HU, EYE_HL, EYE_HW = 0.8115 * H, 0.0060 * H, 0.0030 * H, 0.0116 * H
+        Z_T, Z_B = 0.8285 * H, 0.8040 * H
+        # the sheet ends 0.0063 H from the middle line at the nose's side (the nose's bridge stays the base's) and
+        # 0.0162 H beyond the outer corner
+        US = (-1.30, -1.14, -1.0, -0.8, -0.55, -0.28, 0.0, 0.28, 0.55, 0.8, 1.0, 1.14, 1.27, 1.40)
+        if ocx < 0:
+            US = tuple(-u for u in reversed(US))
+
+        def col_rows(u):
+            e = max(0.12, 1.0 - u * u)
+            q_ = 0.35 + 0.65 * e
+            zu, zl = EYE_Z + EYE_HU * e, EYE_Z - EYE_HL * e
+            zbt, zbb = zu - 0.0009 * H * e, zl + 0.0006 * H * e
+            qu = 0.75 + 0.25 * e          # the hollow under the brow stays level toward the corners
+            # from the brow down: the crease under the brow, the hollow (deepest 0.0030 H over the lid's edge, as the
+            # sheet's dark band ends at 0.820 H), the upper lid's edge standing over the ball, the ball (0.0032 H
+            # behind the face's skin under the lid, 0.0042 H at the lower lid: it leans back under the upper lid),
+            # the lower lid as a fine ridge with a groove under it
+            return [(zu + 0.0095 * H * qu, -0.0005), (zu + 0.0060 * H * qu, 0.0018), (zu + 0.0030 * H * qu, 0.0036),
+                    (zu + 0.0014 * H * q_, 0.0006), (zu + 0.0004 * H * q_, -0.0008), (zu - 0.0003 * H * e, 0.0028),
+                    (zbt, 0.0032), (zbt + 0.30 * (zbb - zbt), 0.0036), (zbt + 0.62 * (zbb - zbt), 0.0040), (zbb, 0.0042),
+                    (zl, 0.0001), (zl - 0.0008 * H * q_, -0.0008), (zl - 0.0024 * H * q_, 0.0009), (zl - 0.0045 * H * q_, 0.0002)]
+
+        def w_col(u):
+            ua = abs(u)
+            # the relief dies away toward the corners and beyond them, so that no edge of the sheet stands on the face
+            return 1.0 if ua <= 0.56 else (0.85 if ua <= 0.8 else (0.50 if ua <= 1.0 else (0.22 if ua <= 1.14 else (0.06 if ua <= 1.28 else 0.0))))
+
+        NRW = len(col_rows(0.0)) + 2
+        xs_ = [ocx + u * EYE_HW for u in US]
+        top_y = [on_face(x_, Z_T, 0.0) for x_ in xs_]
+        bot_y = [on_face(x_, Z_B, 0.0) for x_ in xs_]
+        zl_ = [Z_T + (Z_B - Z_T) * k / 24.0 for k in range(25)]
+        lef_y = [on_face(xs_[0], z_, 0.0) for z_ in zl_]
+        rig_y = [on_face(xs_[-1], z_, 0.0) for z_ in zl_]
+        if all(q is not None for q in top_y + bot_y + lef_y + rig_y):
+            def side(arr, z_):
+                t_ = max(0.0, min(24.0, (Z_T - z_) / (Z_T - Z_B) * 24.0))
+                i_ = min(23, int(t_))
+                return arr[i_][1] + (arr[i_ + 1][1] - arr[i_][1]) * (t_ - i_)
+
+            def y_ref(ci, z_):
+                su = (xs_[ci] - xs_[0]) / (xs_[-1] - xs_[0])
+                sv = (Z_T - z_) / (Z_T - Z_B)
+                yt, yb = top_y[ci][1], bot_y[ci][1]
+                return ((1 - sv) * yt + sv * yb + (1 - su) * side(lef_y, z_) + su * side(rig_y, z_)
+                        - ((1 - su) * (1 - sv) * top_y[0][1] + su * (1 - sv) * top_y[-1][1] + (1 - su) * sv * bot_y[0][1] + su * sv * bot_y[-1][1]))
+
+            grid = []
+            for ci, u in enumerate(US):
+                rows_ = [(Z_T, 0.0)] + col_rows(u) + [(Z_B, 0.0)]
+                wc0 = w_col(u)
+                colv = []
+                for ri, (z_, d_) in enumerate(rows_):
+                    sv = (Z_T - z_) / (Z_T - Z_B)
+                    edge_ = ri in (0, NRW - 1) or ci in (0, len(US) - 1)
+                    wc = wc0 * wc0 if ri in (1, 2, 3) else wc0      # the hollow under the brow ends sooner toward the corners: no pit under the brow's ends
+                    # the sheet lies 0.0001 H in front of the skin at its border; the socket under the brow is
+                    # 0.0012 H deep at the opening's height (CHOSEN)
+                    dep = -0.0001 * H if edge_ else (d_ * H * wc - (0.0003 + 0.0003 * wc) * H + 0.0012 * H * wc * math.sin(math.pi * sv))
+                    colv.append(bm.verts.new((xs_[ci], y_ref(ci, z_) + dep, z_)))
+                grid.append(colv)
+            for ci in range(len(US) - 1):
+                for ri in range(NRW - 1):
+                    bm.faces.new((grid[ci][ri], grid[ci][ri + 1], grid[ci + 1][ri + 1], grid[ci + 1][ri]))
             eye_back = 0
             for v in bm.verts:
-                if v[play] == hid and v.index >= 0 and v.co.y < ec.y + 0.5 * e_r:
-                    if ((v.co.x - ocx) / (0.96 * lw)) ** 2 + ((v.co.z - ocz) / (0.96 * lh)) ** 2 < 1.0 and v.co.y < y_mean + BALL_BACK + 0.0008 * H:
-                        v.co.y = y_mean + BALL_BACK + 0.0008 * H
+                if v[play] == hid and v.co.y < ec.y + 0.5 * e_r:
+                    if min(xs_) + 0.0008 * H < v.co.x < max(xs_) - 0.0008 * H and Z_B + 0.0008 * H < v.co.z < Z_T - 0.0008 * H:
+                        v.co.y += 0.0100 * H
                         eye_back += 1
-            print(f"[king6] eye {gname}: {eye_back} points of the base set behind the eye's plate")
-        # The hollow between the brow and the upper lid (measure_face.py: on the sheet the rows from 0.826 to 0.820 H
-        # over the eye are dark, on the built face two rows only). The skin there is set back by up to 0.0030 H (CHOSEN),
-        # and the brow stands 0.0029 H higher (the build's own table: brow 0.8300 on the sheet, 0.8271 built).
-        for v in bm.verts:
-            if v[play] == hid and v.co.y < ec.y + 0.5 * e_r:
-                dz_ = (v.co.z - (ocz_base + 0.0100 * H)) / (0.0026 * H)
-                dx_ = abs(v.co.x - ocx) / H
-                if abs(dz_) < 2.2 and dx_ < 0.017:
-                    v.co.y += BROW_HOLLOW * math.exp(-dz_ * dz_) * (1.0 - smooth(max(0.0, min(1.0, (dx_ - 0.010) / 0.007))))
+            print(f"[king6] eye {gname}: a sheet of {len(US)} by {NRW} points, its opening's middle at x {ocx / H:.4f} z {EYE_Z / H:.4f} H, "
+                  f"{2 * EYE_HW / H:.4f} H wide, {(EYE_HU + EYE_HL) / H:.4f} H tall; {eye_back} points of the base set behind it")
+        else:
+            print(f"[king6] eye {gname}: a ray of the sheet's border found no skin; the eye is the base's own")
         sgn = 1.0 if ocx > 0 else -1.0
         brow = []
         NBW = 18
