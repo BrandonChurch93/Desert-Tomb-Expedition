@@ -26,7 +26,7 @@
   "distanceM": 2.002,
   "cyclesSamples": 128,
   "diffuseBounces": 4,
-  "bakeSeconds": 141.05,
+  "bakeSeconds": 132.12,
   "stats": {
     "peak": 11.145126342773438,
     "mean": 0.041496869176626205,

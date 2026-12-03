@@ -1300,6 +1300,12 @@ def build():
         ax = (a.normalized() + b.normalized()).normalized()
         folds += [*lmk[k], *ax, (0.040 if "thumb" in k else 0.034)]
     ob["k2_folds"] = [float(q) for q in folds]
+    # follow-up 13: the fingers' pitch at their middle joints (sheet: 0.018 H between the fingers' dark gaps on the fist round the roll)
+    for sd in ("l", "r"):
+        ks = [f"kn2_{f}_{sd}" for f in ("index", "middle", "ring", "pinky")]
+        if all(k in lmk for k in ks):
+            gaps = [(lmk[ks[i + 1]] - lmk[ks[i]]).length / H for i in range(3)]
+            print("K2 fingers' pitch %s: %.4f H (%s); the sheet's 0.0180 H" % (sd, sum(gaps) / 3, ", ".join("%.4f" % q for q in gaps)))
     ob["k2_nails"] = [float(q) for q in NAILS]   # follow-up 13: each nail's middle, its three axes, half length, half width
     ob["k2_eye_rad"] = float(info["eye_rad"])   # for the bake's iris line (follow-up 11)
     ob["k2_base_three"] = [cx, y_sole, cz]

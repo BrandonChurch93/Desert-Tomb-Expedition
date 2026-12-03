@@ -36,7 +36,7 @@ def srgb(r, g, b):
 # Follow-up 10: the blade shall read grey beside the gold in the hall. As a full metal (metalness 1.00, albedo
 # (158, 163, 172), roughness 0.36 to 0.50) it had no colour of its own to show: it mirrored the warm hall and read
 # bronze. Now a cool grey, a third metal, a little rougher: the lit grey shows beside the mirrored gold.
-FACE_LINE_DARK = 0.70
+FACE_LINE_DARK = 0.25   # follow-up 13: 0.70 cut the face by sharp dark creases (the lead: "reads as a mask"); the lines are now faint and soft, the forms are in the mesh
 # Tried in the hall on the landed build (face view, the blade's box): metalness 1.00 median sRGB (60, 29, 14),
 # saturation 0.79; (150, 162, 182) at 0.55: (73, 43, 29), 0.59; (128, 152, 198) at 0.30: (59, 42, 34), 0.41; the gold
 # of the cap beside it 0.92. The albedo is bluer than the sheet's blade (166, 150, 144): the hall's fire takes the blue.
@@ -57,8 +57,8 @@ BEARD_RIDGE, BEARD_GROOVE, BEARD_ROUGH = srgb(99, 100, 139), srgb(56, 56, 91), 0
 # Follow-up 11: surface sheets made with the workspace's picture generator, the sheet T-D and LOOK passed as
 # references (generated/RECIPE.md). They stay untouched; this script reads them and bakes what it makes of them.
 GEN = os.path.join(HERE, "generated")
-GEN_STONES, GEN_GOLD = "king2_scale_stones_gen_take1.png", "king2_gold_wear_gen_take1.png"
-GEN_BEARD, GEN_STEEL = "king2_beard_lapis_gen_take1.png", "king2_blade_steel_gen_take1.png"   # follow-up 12
+GEN_STONES, GEN_GOLD = "king2_scale_stones_gen_take1.png", "king2_gold_wear_gen_take3.png"   # follow-up 13: take 3 of 4 (generated/RECIPE.md); take 1 until then
+GEN_BEARD, GEN_STEEL = "king2_beard_lapis_gen_take2.png", "king2_blade_steel_gen_take1.png"   # follow-up 12; follow-up 13: the beard's take 2 of 4 (wavy strands, as the sheet's)
 FOLD_W = 0.0032   # the joint folds' half width, metres (a texel of the 2048 maps is about 2 mm on the hands)
 STONE_BAND = {"k2_inlay_red": 0, "k2_inlay_green": 1, "k2_inlay_blue": 2}   # the sheet's three bands, from the top
 IRIS_R, IRIS_DOWN = 0.50, 0.22   # the iris line's radius and how far its middle lies under the eye's, parts of the eyeball's radius
@@ -240,20 +240,26 @@ def build_material(mat):
         band = lambda x, lo, hi, soft: M("MULTIPLY", g.ramp(x, lo - soft, lo + soft), below(x, hi - soft, hi + soft))
         front = below(sp.outputs["Y"], ey + 0.35 * d, ey + 0.75 * d)
         sfh = M("SUBTRACT", w, M("MULTIPLY", gauss(M("SUBTRACT", au, 0.55), 0.35), 0.10))
-        forehead = M("MULTIPLY", g.ramp(M("SINE", M("MULTIPLY", sfh, 2 * math.pi / 0.115)), 0.5, 0.95),
+        forehead = M("MULTIPLY", g.ramp(M("SINE", M("MULTIPLY", sfh, 2 * math.pi / 0.115)), 0.0, 0.95),
                      M("MULTIPLY", band(w, 0.54, w_cap - 0.03, 0.04), below(au, 1.0, 1.3)))
         frown = M("MULTIPLY", gauss(M("SUBTRACT", au, 0.085), 0.03), band(w, 0.22, 0.62, 0.06))
         rr = M("SQRT", M("ADD", M("POWER", M("SUBTRACT", au, 0.5), 2.0), M("POWER", M("MULTIPLY", w, 1.25), 2.0)))
-        under = M("MULTIPLY", g.ramp(M("COSINE", M("MULTIPLY", M("SUBTRACT", rr, 0.40), 2 * math.pi / 0.13)), 0.5, 0.95),
-                  M("MULTIPLY", band(rr, 0.34, 0.72, 0.03), below(w, -0.16, -0.08)))
+        under = M("MULTIPLY", g.ramp(M("COSINE", M("MULTIPLY", M("SUBTRACT", rr, 0.40), 2 * math.pi / 0.13)), 0.0, 0.95),
+                  M("MULTIPLY", band(rr, 0.34, 0.60, 0.05), below(w, -0.16, -0.08)))
+        under = M("MULTIPLY", under, 0.45)   # follow-up 13: the arcs under the eyes read as hard rings; fainter, fewer, soft
         th = M("ARCTAN2", w, M("SUBTRACT", au, 0.78))
-        crow = M("MULTIPLY", g.ramp(M("COSINE", M("MULTIPLY", th, 8.0)), 0.55, 0.95),
+        crow = M("MULTIPLY", g.ramp(M("COSINE", M("MULTIPLY", th, 8.0)), 0.15, 0.95),
                  M("MULTIPLY", band(au, 0.98, 1.24, 0.04), band(w, -0.28, 0.25, 0.05)))
         face = M("MULTIPLY", M("MAXIMUM", M("MAXIMUM", forehead, frown), M("MAXIMUM", under, crow)), front)
-    gold_rough = g.math("ADD", gold_rough, g.math("MULTIPLY", g.math("SUBTRACT", wear_dark, 0.5), 0.14))
+    # follow-up 13: the sheet's gold is worn and satin with dark hollows (the arm's lightness on the sheet: p05 over
+    # p50 0.241; the maps still of follow-up 12: 0.727, a mirror). The wear sheet's dark patches are now a patina in
+    # the albedo too (as the folds' patina: albedo and roughness, the gold under it stays metal) and the gold is rougher.
+    hollow = g.ramp(wear, wm + 0.5 * ws, wm - 1.5 * ws)      # the sheet's darker half only: 1 in its sooty patches
+    gold_col = g.mix(g.math("MULTIPLY", hollow, 0.60), gold_col, GRIME)   # a first try (0.34 by wear_dark) read as bright as before
+    gold_rough = g.math("ADD", gold_rough, g.math("ADD", g.math("MULTIPLY", wear_dark, 0.16), g.math("MULTIPLY", hollow, 0.16)))   # (wear_dark - 0.5) * 0.14 until then
     gold_rough = g.math("ADD", gold_rough, g.math("ADD", g.math("MULTIPLY", scr, 0.12), g.math("ADD", g.math("MULTIPLY", dent, 0.06), g.math("MULTIPLY", ham, 0.03))))
     if not isinstance(face, float):
-        gold_rough = g.math("ADD", gold_rough, g.math("MULTIPLY", face, 0.40))   # 0.30 until follow-up 10
+        gold_rough = g.math("ADD", gold_rough, g.math("MULTIPLY", face, 0.20))   # 0.30, then 0.40 until follow-up 13
         # follow-up 10: so that the lines read in the hall they carry the folds' dark patina in the albedo too (the
         # gold in them stays metal); in the normal map they are cut three times as deep (the landed loader takes the normal map at 0.35)
         gold_col = g.mix(g.math("MULTIPLY", face, FACE_LINE_DARK), gold_col, GRIME)   # 0.16 in the first take: too faint in the mirror gold
@@ -274,17 +280,41 @@ def build_material(mat):
             fold = f if isinstance(fold, float) else M("MAXIMUM", fold, f)
     if not isinstance(fold, float):
         gold_rough = g.math("ADD", gold_rough, g.math("MULTIPLY", fold, 0.30))
+    # Follow-up 13: the nails. The plate itself is form in the mesh (build_king2.py); here the groove round it (its
+    # root and its two sides, a rounded outline in the nail's own plane) in the normal and roughness maps, and the
+    # plate a little smoother than the skin.
+    nail = plate = 0.0
+    if kob is not None and "k2_nails" in kob.keys():
+        nl = list(kob["k2_nails"])
+        M = g.math
+        for j in range(0, len(nl), 14):
+            C, au_, as_, ad_, hl, hw = tuple(nl[j:j + 3]), tuple(nl[j + 3:j + 6]), tuple(nl[j + 6:j + 9]), tuple(nl[j + 9:j + 12]), nl[j + 12], nl[j + 13]
+            sub = g.node("ShaderNodeVectorMath", operation="SUBTRACT"); nt.links.new(P, sub.inputs[0]); sub.inputs[1].default_value = C
+            def along(ax):
+                dn = g.node("ShaderNodeVectorMath", operation="DOT_PRODUCT"); nt.links.new(sub.outputs[0], dn.inputs[0]); dn.inputs[1].default_value = ax
+                return dn.outputs["Value"]
+            qa = M("DIVIDE", along(au_), hl); qb = M("DIVIDE", along(as_), hw)
+            r4 = M("POWER", M("ADD", M("POWER", M("ABSOLUTE", qa), 4.0), M("POWER", M("ABSOLUTE", qb), 4.0)), 0.25)
+            near = M("MULTIPLY", M("GREATER_THAN", along(ad_), -0.6 * hw), M("LESS_THAN", qa, 0.75))   # the back's side only; the tip stays open
+            ring = M("MULTIPLY", M("EXPONENT", M("MULTIPLY", M("POWER", M("DIVIDE", M("SUBTRACT", r4, 1.0), 0.16), 2.0), -1.0)), near)
+            inner = M("MULTIPLY", M("SUBTRACT", 1.0, g.ramp(r4, 0.75, 0.95)), M("GREATER_THAN", along(ad_), -0.6 * hw))
+            nail = ring if isinstance(nail, float) else M("MAXIMUM", nail, ring)
+            plate = inner if isinstance(plate, float) else M("MAXIMUM", plate, inner)
+    if not isinstance(nail, float):
+        gold_rough = g.math("ADD", gold_rough, g.math("SUBTRACT", g.math("MULTIPLY", nail, 0.30), g.math("MULTIPLY", plate, 0.10)))
     def gold_normal():
         n1 = g.bump(g.noise(P, 90.0, 2.0), 0.05, 0.0006)
         n2 = g.bump(ham, 0.30, 0.0008, normal=n1)
         n3 = g.bump(g.math("MULTIPLY", dent, -1.0), 0.40, 0.0018, normal=n2)
         n4 = g.bump(g.math("MULTIPLY", scr, -1.0), 0.50, 0.0012, normal=n3)   # 0.35, 0.0006 until follow-up 9
-        n4 = g.bump(wear, 0.45, 0.0020, normal=n4)                            # follow-up 11: the generated sheet's wear
+        n4 = g.bump(wear, 0.30, 0.0015, normal=n4)   # 0.45, 0.0020 until follow-up 13; 0.60, 0.0030 with take 3 crinkled the gold like foil                            # follow-up 11: the generated sheet's wear
         if not isinstance(fold, float):
             n4 = g.bump(g.math("MULTIPLY", fold, -1.0), 1.0, 0.012, normal=n4)   # the landed loader takes the normal map at 0.35
+        if not isinstance(nail, float):
+            n4 = g.bump(g.math("MULTIPLY", nail, -1.0), 1.0, 0.012, normal=n4)
         if isinstance(face, float):
             return n4
-        return g.bump(g.math("MULTIPLY", face, -1.0), 1.0, 0.030, normal=n4)   # 0.70, 0.004 in the first take; the landed loader takes the normal map at 0.35
+        return g.bump(g.math("MULTIPLY", face, -1.0), 1.0, 0.010, normal=n4)   # follow-up 13: 0.030 until then, sharp creases;   # 0.70, 0.004 in the first take; the landed loader takes the normal map at 0.35
     gold_h = g.math("ADD", g.math("MULTIPLY", dimple, 0.75), g.math("MULTIPLY", g.noise(P, 9.0), 0.25))
 
     gold_mask = 1.0
@@ -346,8 +376,8 @@ def build_material(mat):
         lift = 1.0 if name == "k2_beard_blue" else 1.12      # the moustache a tone lighter
         col = g.mix(wave.outputs["Fac"], tuple(c * lift for c in BEARD_GROOVE[:3]) + (1.0,), tuple(c * lift for c in BEARD_RIDGE[:3]) + (1.0,))
         # follow-up 12: the strands' fine ridges, the stone's veins and flecks from the generated sheet
-        # (generated/king2_beard_lapis_gen_take1.png): its tone over its mean, strands upright, one tile to 0.5 m
-        btone = gen_tone(g, nt, P, "beard", 2.0)
+        # (generated/king2_beard_lapis_gen_take1.png, since follow-up 13 take 2): its tone over its mean, strands upright
+        btone = gen_tone(g, nt, P, "beard", 1.25)   # follow-up 13: one tile to 0.8 m, a strand of take 2 about 15 mm (2.0 until then)
         col = scale_col(g, nt, col, g.lerp(0.75, 1.0, btone))
         rough, metal, gold_mask = BEARD_ROUGH, 0.0, 0.0
         nrm = g.bump(btone, 0.5, 0.003, normal=g.bump(wave.outputs["Fac"], 0.8, 0.008))
@@ -369,8 +399,8 @@ def build_material(mat):
     # Grime in the creases, then pale dust settled on faces that look up.
     ao = g.node("ShaderNodeAmbientOcclusion", samples=6, only_local=True)
     ao.inputs["Distance"].default_value = 0.10
-    crease = g.ramp(g.math("SUBTRACT", 1.0, ao.outputs["AO"]), 0.45, 0.92)
-    col = g.mix(g.math("MULTIPLY", crease, 0.40), col, GRIME)
+    crease = g.ramp(g.math("SUBTRACT", 1.0, ao.outputs["AO"]), 0.32, 0.90)   # follow-up 13: the hollows darker and wider (0.45 to 0.92 at 0.40 until then)
+    col = g.mix(g.math("MULTIPLY", crease, 0.62), col, GRIME)
     rough = g.lerp(g.math("MULTIPLY", crease, 0.3), rough, 0.70)
     # The small folds (round the eyes, under the brow, beside the nose, between the fingers): a dark patina that is
     # no mirror, so the face keeps its drawing where the gold shines.
