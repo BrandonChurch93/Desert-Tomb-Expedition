@@ -409,8 +409,12 @@ State: in work.
 
 State: in work.
 
-- `origin/main` stood at `a9f5c5d` at the round's start and before the hall stills (fetched both times); it is in
-  this branch since `cfbf1ec`. Every hall still of this round stands on `a9f5c5d`. No colour is set for the hall.
+- `origin/main` stood at `a9f5c5d` at the round's start (in this branch since `cfbf1ec`) and at `57c9359` before
+  the hall stills: merged as `6826ff2`, keeping King 2's own newer files. Every hall still sent this round stands
+  on `57c9359`. No colour is set for the hall.
+- Two takes this round: `b5fb906` had 43,598 triangles, 17.4 % over King 1's, and the test of the files failed
+  there (it allows 15 %); `35ea035` is the take again with the jaw's beard cut once, not twice: 41,970 triangles,
+  7 tests pass. The numbers below are the second take's.
 - A correction of my own number. The sheet's eye opening that I gave as 0.094 d was the upper lid's plate (crease
   to edge), not the opening. Measured again by code (`measure_sheet_15.py`, `sheet_table_15.json`; d is the eyes'
   distance, 64 px on the sheet): the opening, upper lid's edge to lower rim, is 0.172 d (the left eye on the sheet)
@@ -424,7 +428,7 @@ State: in work.
   The eyeball was not moved (`EYE_FULL` 0.065) and the lid's edge was not thinned.
 - The head's form (`measure_sheet_14.py` on the maps still, `sheet_table_14.json`): the bare face's length over its
   greatest width 0.80 to 0.77 (the sheet 0.77; the length 0.107 H on both); the head with the ears 0.134 to
-  0.1383 H (0.1383); the blue's width at 0.850 H 0.129 to 0.1117 H (0.1117), at 0.855 H 0.131 to 0.110 (0.1117).
+  0.139 H (0.1383); the blue's width at 0.850 H 0.129 to 0.1117 H (0.1117), at 0.855 H 0.131 to 0.110 (0.1117).
   The ears (`EAR_END` 0.866 H, `EAR_WIDE` 0.16): the lobes end at 0.866 H (0.847 before; the sheet 0.865 to
   0.870) and the ears stand wider; under them the head is drawn in to the jaw. The jaw's loop reaches further
   (1.25 d). Still apart: the gold's width at 0.865 H 0.120 H (the sheet 0.106).
@@ -436,23 +440,24 @@ State: in work.
   The cause: the grooves' depth (10 mm each way at 20 mm from ridge to ridge). The mend: the grooves 2 mm each way
   (`BEARD_GROOVE_DEEP`), the locks' steps 6 mm (`BEARD_LOCK_DEEP`); the strands are carried by the maps. After:
   0.206 of the rays arrive, 0.178 stopped by the beard. The fire sheets' light, mean of linear RGB: the beard's
-  middle 0.102 to 0.320; its sides 0.809 to 1.480; the scales under it 0.238 to 0.207. The middle now takes 1.5
+  middle 0.102 to 0.310; its sides 0.809 to 1.484; the scales under it 0.238 to 0.208. The middle now takes 1.5
   times the light of the scales under it (0.43 before).
 - The jaw's beard (`BEARD_ON_JAW` 0.003 m, `BEARD_JAW_OUT` 0.055 H, `JAW_STRAND` 0.0015 m at a pitch of 0.020 m):
-  the panel ends before the ear lobes, is cut finer (1,362 faces) and raised in upright ridges at the beard's own
+  the panel ends before the ear lobes, is cut finer (612 faces) and raised in upright ridges at the beard's own
   pitch. The ridges are shallow: in the clay the jaw's beard and the beard's front still read nearly smooth.
 - The gold's dark (`bake_king2.py`): the wear sheet's dark patches darken the albedo only where the mesh's own
   cavity is (occlusion within 0.15 m, ramp 0.12 to 0.50); a tenth of them is left on the rounds. The creases'
   patina on gold 0.72 to 0.88; the wide occlusion (0.30 m) ramp 0.22 to 0.62, its mix 0.60 to 0.88. Albedo and
-  roughness only: metalness mean 0.905 (0.905), roughness mean 0.520 (0.515). The arm on the maps still: p05
-  0.293, p50 0.471, p95 0.864, p05 over p50 0.622 (before 0.219, 0.316, 0.796, 0.692; the sheet 0.066, 0.273,
+  roughness only: metalness mean 0.906 (0.905), roughness mean 0.520 (0.515). The arm on the maps still: p05
+  0.293, p50 0.468, p95 0.871, p05 over p50 0.626 (before 0.219, 0.316, 0.796, 0.692; the sheet 0.066, 0.273,
   0.406, 0.241). Not reached: with the patches off the rounds the arm's median rose; the arm is a round with few
   cavities of its own. The fourth take of the gold's wear was not made: a wear sheet does not move the cavities.
-- The fire sheets, baked again on the new mesh: right 2 peak 10.51, mean 0.0451 (13.76, 0.0440); right 3 peak
-  11.24, mean 0.0376 (14.10, 0.0373). Triangles 43,598 (40,962).
-- In the hall of `a9f5c5d` (`measure_hall_11.py`), the face view (the walker's place): the beard's box (25, 9, 10)
-  to (59, 33, 43), its upper quarter (83, 49, 59) to (124, 82, 102); the blade (60, 41, 41) to (61, 42, 42); the
-  cap's gold (144, 65, 12) to (176, 91, 20). The beard's middle is no longer black; under the warm light its hue
+- The fire sheets, baked again on the new mesh: right 2 peak 19.99, mean 0.0460 (13.76, 0.0440); right 3 peak
+  13.48, mean 0.0381 (14.10, 0.0373). Triangles 41,970 (40,962).
+- In the hall of `57c9359` (`measure_hall_11.py`), the face view (the walker's place): the beard's box (25, 9, 10)
+  to (59, 33, 43), its upper quarter (83, 49, 59) to (123, 82, 103); the blade (60, 41, 41) to (60, 41, 40); the
+  cap's gold (144, 65, 12) to (169, 86, 18). The values before stood on `a9f5c5d`; `57c9359` changes 4 lines of
+  `config/look.json`, which is not King 2's (on `a9f5c5d` the first take gave the same beard box, (59, 33, 43)). The beard's middle is no longer black; under the warm light its hue
   is 337 degrees (violet), and no pixel of it has a blue hue (200 to 260 degrees). No colour was changed.
 - Generator: no new take this round. The gold's wear 3 of 4 (take 3 in use), the beard 2 of 4 (take 2), steel 1,
   stones 1.
