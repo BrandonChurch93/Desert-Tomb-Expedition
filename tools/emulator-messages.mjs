@@ -105,7 +105,14 @@ async function stepTo(tick, every, read) {
   }
 }
 
+// MESSAGES_PART=1, 2 or 3 runs one part alone into a record of its own (emulator-messages-part-N.txt), so that each ends
+// inside 15 minutes on a slow machine: alone, on software drawing, the whole run was cut by a 14 minute stop in its fourth
+// section. Each part starts at the start and picks up the torch and the sun disc, as the whole run does. Part 1: drop near
+// and drop far. Part 2: drop out of reach. Part 3: arrive without a tool. Without MESSAGES_PART: all, in one session.
+const PART = process.env.MESSAGES_PART || '';
+if (!['', '1', '2', '3'].includes(PART)) throw new Error(`MESSAGES_PART is 1, 2 or 3, not ${PART}`);
 try {
+  if (PART) lines.push(`this record is part ${PART} of 3 of the messages run (MESSAGES_PART=${PART}), run alone, in the headset emulator: the pick up, then ${PART === '1' ? 'drop near and drop far' : PART === '2' ? 'drop out of reach' : 'arrive without a tool'}. The three parts together are the whole run`);
   lines.push(`the messages' early test in the headset emulator: kit/03-METHOD.md, The pick-up messages, Verification test (Phase 2, on the blockout). The emulator is iwer ${emulatorVersion()}, profile metaQuest3, emulated controllers, in a headless Chromium on software drawing, the page ${RUN_SIZE.width}x${RUN_SIZE.height}.`);
   lines.push('the emulator is not a headset: no line of this record is a number from a headset. Every thing is a stand-in.');
   lines.push(`config messages: dropSeconds ${M.dropSeconds} (${M.dropSeconds * HZ} ticks), dropFarM ${M.dropFarM}, returnSeconds ${M.returnSeconds} (${M.returnSeconds * HZ} ticks), readDistanceM ${M.readDistanceM}; tickHz ${HZ}`);
@@ -133,6 +140,9 @@ try {
   check('pick up', of(r, 'disc').length === 0 && of(r, 'prybar', 'take').length === 1, 'the sun disc\'s words go at the tick it is picked up; the pry bar\'s stay', `tick ${r.tick}: ${r.messages.map((m) => `"${m.text}"`).join(', ')}`);
   say('pick up', 'the pry bar is left in the open crate and never picked up in this run: the last part needs it left behind');
 
+  const p1 = pathOf(1);
+  let walked = 0;
+  if (PART === '' || PART === '1') {
   // ---- 2. drop near ------------------------------------------------------------------------------------------
   r = await letGo('drop near', 'disc', 'right', await floorBeside('right'), 'drop', 'ground');
   const dropTick = r.tick;
@@ -157,9 +167,8 @@ try {
   const lies = thingAt(r, 'disc');
   await w.setHead([0, 1.6, 0]);
   // Away round the camp's solids to the open sand, at a run: more than dropFarM off before dropSeconds are over.
-  const p1 = pathOf(1);
   const away = [20.0, 49.0];
-  let walked = 0;
+  walked = 0;
   for (const p of [CAMP_WAY_OUT[1], CAMP_WAY_OUT[2], away]) walked += (await w.walkTo(p, { stop: 0.1, run: true })).ticks;
   r = await e.report();
   const farAway = Math.hypot(lies[0] - r.walker.x, lies[1] - r.walker.y, lies[2] - r.walker.z);
@@ -203,6 +212,8 @@ try {
   r = await grab('drop far', 'disc', 'right', await placeOf('disc'));
   check('drop far', of(r, 'disc').length === 0, 'the words go at the tick the thing is picked up', `tick ${r.tick}: ${of(r, 'disc').length} messages for the sun disc`);
 
+  }
+  if (PART === '' || PART === '2') {
   // ---- 4. drop out of reach ----------------------------------------------------------------------------------
   // The shut crate at the right edge of the camp (src/world/camp/spec.ts, closed_crate_edge_right): a solid.
   const crate = [24.804, -0.975, 52.38];
@@ -236,6 +247,8 @@ try {
   check('drop out of reach', wordsSeen === 0, 'a thing out of reach gets no words, and none when it comes back', `${wordsSeen} messages for the sun disc in ${reads} readings: every 20 ticks, then every tick from 6 ticks before returnSeconds to 6 ticks after the return`);
   say('drop out of reach', 'MISSING: the places the kit names (the shaft under the blade bridge, a shut door, a dropped slab, the sand of the escape) are not reached in this run; a shut crate stands in for them. That a hand letting go inside a solid puts the thing out of reach is this branch\'s own rule');
 
+  }
+  if (PART === '' || PART === '3') {
   // ---- 5. arrive without a tool ------------------------------------------------------------------------------
   r = await e.report();
   say('arrive without a tool', `before the walk: the torch is ${r.tools.torch.location}, the sun disc ${r.tools.disc.location}, the brush ${r.tools.brush.location}, the pry bar ${r.tools.prybar.location} (never picked up); the pry bar's take words still stand at the crate: ${of(r, 'prybar', 'take').length === 1}`);
@@ -264,6 +277,7 @@ try {
     check('arrive without a tool', others.length === 0, 'no words for a thing the walker has with him', `${others.length} other messages${others.length ? ': ' + others.map((x) => `"${x.text}" (${x.kind})`).join(', ') : ''}`);
     say('arrive without a tool', 'the walker faces the door when he tries it, and the camp lies behind him: the words stand in the direction of the thing, so he must turn to read them. Measured above after the head turned to them');
   } else check('arrive without a tool', false, 'its leftBehind words stand at reading distance, in the direction of the thing', `no such message; ${r.messages.length} messages: ${r.messages.map((m) => `"${m.text}" (${m.kind})`).join(', ')}`);
+  }
 
   lines.push('all | faces the walker | STATED, not measured: the words are drawn as a sprite of the renderer, which is turned to each eye\'s view by the renderer itself (src/hands/tools.ts)');
   lines.push('all | never hides the thing it names | MISSING: not measured in this run');
@@ -281,7 +295,7 @@ try {
 }
 const ok = checks.every(Boolean);
 lines.push(`result: ${ok ? 'every check passed' : 'A CHECK FAILED'}; ${checks.filter(Boolean).length} of ${checks.length} checks passed; the lines marked MISSING are not passed`);
-const rec = writeRecord('emulator-messages.txt', lines);
+const rec = writeRecord(PART ? `emulator-messages-part-${PART}.txt` : 'emulator-messages.txt', lines);
 console.log(readFileSync(rec.path, 'utf8'));
 console.log(`record: ${rec.path} (${rec.lines} lines, sha256 ${rec.sha256})`);
 process.exit(ok ? 0 : 1);

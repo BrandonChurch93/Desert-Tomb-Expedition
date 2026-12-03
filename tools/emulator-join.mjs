@@ -1,6 +1,7 @@
-// Joins the part records (three of the rooms run, four of the draw run) of a headset emulator run into its whole record:
+// Joins the part records (three of the rooms run, four of the draw run, three of the messages run) of a headset emulator run into its whole record:
 //   node tools/emulator-join.mjs rooms   -> tools/reports/phase-2/emulator-rooms.txt
 //   node tools/emulator-join.mjs draw    -> tools/reports/phase-2/emulator-draw.txt
+//   node tools/emulator-join.mjs messages -> tools/reports/phase-2/emulator-messages.txt
 // Each part was run alone (ROOMS_PART = 1, 2, 3; DRAW_PART = 1, 2, 3, 4). The whole record names each part's sha256 and its count
 // of checks, then holds the parts' lines as they stand. It runs nothing itself and passes only if every part passed.
 import { createHash } from 'node:crypto';
@@ -16,7 +17,7 @@ export function resultOf(text) {
 }
 
 /** How many parts each run is cut into. */
-export const PARTS = { rooms: 3, draw: 4 };
+export const PARTS = { rooms: 3, draw: 4, messages: 3 };
 
 /** The whole record's lines from the parts' texts (each line without its "emulator | " prefix). */
 export function joined(run, parts) {
@@ -37,7 +38,7 @@ export function joined(run, parts) {
 
 if (process.argv[1] && process.argv[1].endsWith('emulator-join.mjs')) {
   const run = process.argv[2];
-  if (run !== 'rooms' && run !== 'draw') { console.error('usage: node tools/emulator-join.mjs rooms|draw'); process.exit(2); }
+  if (!(run in PARTS)) { console.error('usage: node tools/emulator-join.mjs rooms|draw|messages'); process.exit(2); }
   const dir = join(process.cwd(), 'tools', 'reports', 'phase-2');
   const parts = Array.from({ length: PARTS[run] }, (_, i) => i + 1).map((n) => {
     const name = `emulator-${run}-part-${n}.txt`;
