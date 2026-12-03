@@ -7,7 +7,7 @@
 | forearm_bottom | 0.536 | 0.542 | +0.006 |
 | elbows | 0.597 | 0.610 | +0.013 |
 | wrists_forearm_band_top | 0.619 | hidden |  |
-| fists_top | 0.699 | 0.696 | -0.003 |
+| fists_top | 0.699 | 0.696 | -0.004 |
 | cape_bottom_at_sides | 0.614 | 0.612 | -0.003 |
 | shoulders | 0.768 | 0.773 | +0.005 |
 | cape_top_at_neck | 0.787 | 0.786 | -0.001 |

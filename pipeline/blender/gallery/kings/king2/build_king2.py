@@ -89,8 +89,10 @@ HORN_FWD = [0.0, 0.0, 0.0, 0.002, 0.006, 0.012, 0.018, 0.028, 0.040, 0.050, 0.05
 ROBE_SCALES_ROUND = 18
 LEGS_IN, ANKLE_THICK = 5.0, 2.25
 EYE_FULL = 0.04                         # the eyeball before its socket's push, part of the eyes' distance (follow-up 7)
-DETAIL = 0.8                            # how much more the hands' and feet's own small forms stand out (follow-up 8)
-KNUCKLE = 0.008                         # the swelling at a knuckle, metres (follow-up 7; 0.016 read as knobs, follow-up 8)
+# how much more the hands' and the feet's own small forms stand out (follow-up 8); the hands less than the feet: at
+# 0.8 the finger joints read as knobs again
+DETAIL_HAND, DETAIL = 0.45, 0.8
+KNUCKLE = 0.006                         # the swelling at a knuckle, metres (follow-up 7; 0.016 read as knobs, follow-up 8)
 SKULL_BACK = 0.55                       # the back half of the skull, drawn in under the cap (follow-up 7)
 NOSE_LONG, BROW_OUT, EYE_IN, FOLD_IN = 0.0, 0.10, 0.06, 0.07   # the nose is not made longer: on the sheet it ends 0.035 H under the eyes, on the mesh 0.041 H   # the face's large form, parts of the eyes' distance (follow-up 7)
 LID_OUT, LID_CREASE = 0.065, 0.075       # lid rims and their creases, parts of the eyes' distance (follow-up 8)
@@ -438,7 +440,7 @@ def make_body(H):
         dlt = p0[i] - cur[i]
         if dlt.length > 0.012:
             dlt *= 0.012 / dlt.length
-        v.co = p0[i] + dlt * DETAIL
+        v.co = p0[i] + dlt * (DETAIL_HAND if p0[i].z > 0.3 * H else DETAIL)
     # Soles exactly on z = 0 after the feet were enlarged.
     zmin = min(v.co.z for v in bm.verts)
     for v in bm.verts:

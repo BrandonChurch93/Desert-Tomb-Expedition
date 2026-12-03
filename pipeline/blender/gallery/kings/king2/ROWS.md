@@ -108,3 +108,18 @@ Set to King 1's values as the lead's audit measured them (sRGB luminance 0.80, m
 - Knuckles: the fingers swell at their joints along the mesh's own normals; nails are MPFB's own and were not worked.
 - The walker's view in Blender, unmarked, for the large form: `render_king2.py -- clay <out.png> 16 walk [zoom]`.
 - The head-dress's depth: `blender --background --python pipeline/blender/gallery/kings/king2/measure_depth_glb.py -- public/assets/gallery/kings/king2/king2.glb`.
+
+## Follow-up 8 (Dec 3, 2026): what was measured and changed
+
+- Horn's root: `measure_sheet_5.py` reads the sheet's right horn with a mask of all that is not the backdrop (the
+  figure's own mask leaves out the horn's pale highlight); `horn_root.py` reads the sheet's and the mesh's masks the
+  same way; `measure_horn_mesh.py` writes the mesh's values to `mesh_horn.json`, the sheet's are in `sheet_table_5.json`.
+- Ridges: `measure_sheet_5.py` counts 11 to 12 across the first turn's 0.080 H on the sheet (pitch 0.0067 H);
+  `HORN_RIDGE` in `build_king2.py` sets the mesh's pitch, three rings a ridge.
+- Beard's blue: `bake_king2.py` names the blue stones in the third channel of its own check pass, measures the
+  albedo's median by part and scales the beard's and the moustache's texels so the beard's median is the sheet's
+  (76, 77, 115); `albedo_blue.json` holds before and after.
+- Eyes: the sheet's eye boxes are gold (shares 0.95 and 0.99), with no blue, pale or dark inlay
+  (`sheet_table_5.json`); the eyeballs stay gold. Lid rims and creases: `LID_OUT`, `LID_CREASE`.
+- Hands and feet: `KNUCKLE` 0.008 m; `DETAIL` makes the small forms MPFB's own hands and feet carry (nails, joints'
+  creases, the toes' partings) stand out more. Nothing is added from outside.
