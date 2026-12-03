@@ -78,65 +78,65 @@
   },
   "albedo_before": {
     "beard": {
-      "texels_blue_hue": 12539,
+      "texels_blue_hue": 127219,
       "median_srgb": [
-        77,
-        77,
-        112
+        78,
+        78,
+        111
       ],
-      "median_saturation": 0.311
+      "median_saturation": 0.309
     },
     "beard_ridges": [
-      91,
-      92,
-      129
+      95,
+      96,
+      134
     ],
     "blue_scales": {
-      "texels_blue_hue": 13532,
+      "texels_blue_hue": 179216,
       "median_srgb": [
-        45,
-        44,
-        92
+        42,
+        42,
+        93
       ],
-      "median_saturation": 0.521
+      "median_saturation": 0.547
     },
     "moustache": {
-      "texels_blue_hue": 1787,
+      "texels_blue_hue": 20274,
       "median_srgb": [
-        77,
-        76,
-        109
+        75,
+        75,
+        108
       ],
       "median_saturation": 0.303
     }
   },
   "albedo_now": {
     "beard": {
-      "texels_blue_hue": 12539,
+      "texels_blue_hue": 127219,
       "median_srgb": [
-        84,
-        84,
-        121
+        81,
+        81,
+        115
       ],
-      "median_saturation": 0.304
+      "median_saturation": 0.305
     },
     "blue_scales": {
-      "texels_blue_hue": 12140,
+      "texels_blue_hue": 156749,
       "median_srgb": [
-        42,
+        43,
         42,
         76
       ],
-      "median_saturation": 0.452
+      "median_saturation": 0.45
     },
     "moustache": {
-      "texels_blue_hue": 1784,
+      "texels_blue_hue": 20273,
       "median_srgb": [
-        84,
-        83,
-        118
+        78,
+        78,
+        112
       ],
-      "median_saturation": 0.296
+      "median_saturation": 0.3
     },
     "beard_quarters": {
       "ridges_upper_quarter": [
@@ -146,64 +146,64 @@
       ],
       "ridges_saturation": 0.287,
       "grooves_lower_quarter": [
-        69,
-        68,
-        103
+        62,
+        61,
+        96
       ],
-      "grooves_saturation": 0.339
+      "grooves_saturation": 0.36
     },
     "moustache_quarters": {
       "ridges_upper_quarter": [
+        99,
         100,
-        101,
-        140
+        139
       ],
-      "ridges_saturation": 0.283,
+      "ridges_saturation": 0.286,
       "grooves_lower_quarter": [
-        69,
-        68,
-        99
+        60,
+        58,
+        84
       ],
-      "grooves_saturation": 0.325
+      "grooves_saturation": 0.33
     }
   },
   "float_image": false,
   "albedo_now_all_texels": {
     "beard": [
-      84,
-      84,
-      121
+      81,
+      81,
+      115
     ],
     "moustache": [
-      90,
-      89,
-      120
+      79,
+      78,
+      112
     ],
     "blue_scales": [
-      47,
-      45,
-      76
+      44,
+      43,
+      75
     ]
   },
   "texels": {
-    "beard": 12539,
-    "moustache": 2453,
-    "blue_scales": 17217
+    "beard": 127219,
+    "moustache": 20488,
+    "blue_scales": 190587
   },
   "orm_median": {
     "beard": [
-      0.728,
+      0.719,
       0.8,
       0.0
     ],
     "moustache": [
-      0.485,
-      0.776,
+      0.411,
+      0.784,
       0.0
     ],
     "blue_scales": [
-      0.854,
-      0.698,
+      0.89,
+      0.702,
       0.0
     ]
   }

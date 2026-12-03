@@ -16,7 +16,16 @@ Suggested line for `CREDITS.md`, under "Build-time human base mesh":
 
 ## Generated pictures
 
-None. No picture was generated for King 2. Every surface is a procedural shader written in `bake_king2.py` and baked on the figure's own mesh. The only picture read is the approved sheet `T-D` (`references/approved/Desert Tomb Expedition - DS K1 - 2720x1530.png`), read by code for measures (`measure_sheet.py`, `measure_sheet_2.py`) and for the colour of each front scale (`build_king2.py`, `inlay_colour`); it is not changed and no part of it is copied into a map.
+Two, made on Dec 3, 2026 under the lead's ruling of follow-up 11 with the workspace's own picture generator (`generate_image`, model `nano_banana_pro`), one take each of the 4 that `work.takesPerAsset` allows. Both lie untouched in `pipeline/blender/gallery/kings/king2/generated/`, with model, prompt and inputs in `generated/RECIPE.md`. The references passed to both were the sheet `T-D` and `LOOK`, both from `references/approved/`. The generator's own notes say each generation uses the credits of the chat it runs in (STATED). No other picture was generated; nothing of the sheet is copied into a map.
+
+Rows for `ASSETS.md` ("Generated and working pictures"):
+
+| File | SHA-256 | Tool, model | Inputs | Takes | Recipe | Maps made from it |
+|---|---|---|---|---|---|---|
+| `pipeline/blender/gallery/kings/king2/generated/king2_scale_stones_gen_take1.png` (2048x2048) | `e570baa87d6ee7d301d39f069c3292909d77a41fb1e7e985acf89351b40a50cb` | `generate_image`, `nano_banana_pro` | `T-D`, `LOOK` | 1 of 4, take 1 kept | `generated/RECIPE.md`, 1 | `king2_albedo.png` (the three stones' cloud, veins and flecks, over the colour named from `T-D`), by `bake_king2.py` |
+| `pipeline/blender/gallery/kings/king2/generated/king2_gold_wear_gen_take1.png` (2048x2048) | `d8b820fb29d986ed362145f40529852175509708afc85e9fdc49a0db160aef7c` | `generate_image`, `nano_banana_pro` | `T-D`, `LOOK` | 1 of 4, take 1 kept | `generated/RECIPE.md`, 2 | `king2_normal.png` and `king2_orm.png` (roughness) only, nothing in the albedo, by `bake_king2.py` |
+
+The approved sheet `T-D` (`references/approved/Desert Tomb Expedition - DS K1 - 2720x1530.png`) is also read by code for measures (`measure_sheet.py` to `measure_sheet_8.py`) and for the colour of each front scale (`build_king2.py`, `inlay_colour`); it is not changed.
 
 ## Files made (for ASSETS.md)
 
@@ -72,7 +81,7 @@ npx vitest run src/world/gallery/kings/king2.test.ts
 
 | Taken | From | Where it is now |
 |---|---|---|
-| the way of baking fire light: Cycles, black world, one torch a layer as a point light (colour 1.0, 0.50, 0.15; 260 W), diffuse pass without colour | `pipeline/blender/look/bake_bay1_lightmap.py` | `bake_king2_light.py` |
+| the way of baking fire light: Cycles, black world, one torch a layer, diffuse pass without colour. Until follow-up 11 as a point light (colour 1.0, 0.50, 0.15; 260 W); since follow-up 11 with the hall's flame emitter (four spheres, colour 1.0, 0.60, 0.27; 500 W; indirect clamp 6.0; `agent/gallery-architecture` at `41f56e5`), without its glow lights | `pipeline/blender/look/bake_bay1_lightmap.py` | `bake_king2_light.py` |
 | the packing: 8-bit RGBA, RGBM power 4, unassociated alpha, the fields of the layer's JSON | the same script, `public/assets/gallery/bay1/fires_left2.json` | `bake_king2_light.py` |
 | the binding: decode on the second UV set, added to the irradiance and, times 0.62 plus a warm floor, to the indirect specular term | `src/world/gallery/bay1/rgbm.ts` (`applyRgbmPow4Lightmap`) | `src/world/gallery/kings/king2.ts` (`applyKing2FireLayers`) |
 | the type of the layer's data | `src/world/gallery/bay1/rgbm.ts` (`LightmapMeta`) | imported as a type in `king2.ts` |
@@ -186,3 +195,31 @@ Set to King 1's values as the lead's audit measured them (sRGB luminance 0.80, m
   blue scales (49, 47, 95), 0.51 / (43, 42, 75), 0.446; moustache (82, 84, 121), 0.328 / (88, 90, 118), 0.263.
 - Two `npm run still` started at the same moment each build `dist/` and collide: start the second after the first
   has begun to draw.
+
+## Follow-up 11 (Dec 3, 2026, read 11:39 AM MT)
+
+State: in work.
+
+- Merged `origin/main` twice, keeping King 2's own newer files: `6a4042b` (as `b70be81`) and `76b7899`, the third landing
+  (as `a6e35af`). Every hall still of this round is made on `76b7899`'s hall and light.
+- The beard's blue by the lit ridges (`measure_sheet_8.py`, `sheet_table_8.json`, MEASURED on `T-D`): the upper
+  quarter by lightness of the beard's blue-hued pixels has the median sRGB (99, 100, 139), saturation 0.284, hue
+  238.6 degrees; the lower quarter (56, 56, 91); all (76, 77, 116). `bake_king2.py` now sets the ridge and the groove
+  colour apart (`BEARD_RIDGE`, `BEARD_GROOVE`) and scales the beard's texels so that the upper quarter's median is
+  the sheet's. Albedo after the bake (`albedo_blue.json`): beard ridges (99, 100, 139), grooves (62, 61, 96);
+  moustache ridges (99, 100, 139). The beard's roughness went from 0.62 to 0.80 (`BEARD_ROUGH`), metalness 0, so the
+  stone gives less of the warm mirror.
+- Fire sheets (`bake_king2_light.py`): baked again with the hall's emitter as measured by the audit
+  (`agent/gallery-architecture` at `41f56e5`): four flame spheres over the fire point, 500 W together, colour
+  (1.0, 0.60, 0.27), indirect clamp 6.0. Before: one point light, 260 W, colour (1.0, 0.50, 0.15), clamp 1.0. The
+  JSON beside each sheet now names `emitter`, `lightWatts`, `lightColor`, `lightReachM`, `indirectClamp`; the lead's
+  loader reads `lightColor`. The hall's small glow lights (reach 1.5 m) are left out.
+- Eyes: the iris ring and the pupil are cut into the eyeball's maps (`IRIS_R`, `IRIS_DOWN`), dark, looking down to the
+  aisle; the lids' rolls are stronger (`LID_OUT` 0.065 to 0.095, `LID_LOW` 0.6 to 0.9). They are MPFB's own lids,
+  moved; no lid is made new. Seen in the clay face look: at each eye's outer corner a small tongue of skin still
+  stands before the eyeball; two tries to mend it by script (evening the corner; moving only the skin that faces
+  the aisle) did not help or tore the upper lid, and were taken out again.
+- Fingers: MPFB's own joints and nails made to stand out more (`DETAIL_HAND` 0.12 to 0.22, `KNUCKLE` 0.002 to 0.003).
+- Maps from the sheet: two generated surface sheets, one take each of 4 (see "Generated pictures" above and
+  `generated/RECIPE.md`). Scales: the stone's cloud and veins from the generated sheet over the colour named from
+  `T-D`, a lighter heart inside the gold rim (`HEART`). Gold: the wear sheet in roughness and normal only.
