@@ -14,6 +14,11 @@ const words = (thing) => [...M.items, ...(M.neededLater || [])].find((i) => i.th
 const LOCATION = { left: 'other_hand', right: 'main_hand' };
 const READ_SLACK_M = 0.1; // as in the messages' run: how far from readDistanceM reading-distance words may stand and pass
 const MUST_TAKE = ['torch', 'prybar', 'disc'];
+// The far words' two numbers, as src/walk/state-table.ts has them (FAR_WORDS_HOLD_SECONDS, FAR_WORDS_FADE_SECONDS):
+// chosen there, the kit gives no number for either.
+const FAR_HOLD_S = 2;
+const FAR_FADE_S = 1;
+const FAR_TICKS = (FAR_HOLD_S + FAR_FADE_S) * HZ;
 
 const lines = [];
 const keep = lines.push.bind(lines);
@@ -187,20 +192,38 @@ try {
   await e.set({ left: { stick: [0, 1] } });
   const seen = [];
   let crossed = null;
+  let lastRead = null;
   let aboveAfter = 0;
-  for (let i = 0; i < 90; i++) {
+  for (let i = 0; i < 120 + FAR_TICKS + 40; i++) {
     await e.step(1);
     const x = await e.report();
     if (crossed === null && dist(x) > M.dropFarM) crossed = x.tick;
+    // A few ticks past dropFarM the walker stands still, so that he stays far while the words stand and fade.
+    if (crossed !== null && x.tick === crossed + 6) await e.set({ left: { stick: [0, 0] } });
     const far = of(x, 'brush', 'dropped_far_once')[0];
     if (crossed !== null) aboveAfter += of(x, 'brush', 'dropped_above').length;
-    if (far) seen.push({ tick: x.tick, m: far, sprite: drawnFor(x, far), r: x, d: dist(x) });
-    if (crossed !== null && x.tick > crossed + 40) break;
+    if (far) {
+      const sprite = drawnFor(x, far);
+      seen.push({ tick: x.tick, m: far, sprite, r: seen.length ? null : x, d: dist(x), opacity: far.opacity, drawn: sprite ? sprite.opacity : null });
+    }
+    if (crossed !== null && x.tick > crossed + FAR_TICKS + 30) { lastRead = x.tick; break; }
   }
   await e.set({ left: { stick: [0, 0] } });
   if (seen.length) {
     const f = seen[0];
-    say('far words', `the walker is more than dropFarM (${M.dropFarM} m) from the brush from tick ${crossed}; the far words "${f.m.text}" stand in the state at tick${seen.length === 1 ? '' : 's'} ${seen.map((x) => x.tick).join(', ')}: ${seen.length} tick${seen.length === 1 ? '' : 's'}, ${f3(seen.length / HZ)} s; drawn as a line of the scene in ${seen.filter((x) => x.sprite).length} of them, opacity ${seen.filter((x) => x.sprite).map((x) => f3(x.sprite.opacity)).join(', ') || 'none drawn'}`);
+    const last = seen[seen.length - 1];
+    const whole = seen.filter((x) => x.opacity === 1).length;
+    const fading = seen.filter((x) => x.opacity < 1).map((x) => x.opacity);
+    const falls = fading.slice(1).map((v, i) => fading[i] - v);
+    const unbroken = seen.every((x, i) => i === 0 || x.tick === seen[i - 1].tick + 1);
+    const drawnOn = seen.filter((x) => x.drawn !== null);
+    const drawnOff = Math.max(0, ...drawnOn.map((x) => Math.abs(x.drawn - x.opacity)));
+    say('far words', `the walker is more than dropFarM (${M.dropFarM} m) from the brush from tick ${crossed} and stands still from tick ${crossed + 6}; the far words "${f.m.text}" stand in the state from tick ${f.tick} to tick ${last.tick}, ${unbroken ? 'every tick between' : 'NOT every tick between'}: ${seen.length} ticks, ${f3(seen.length / HZ)} s; read to tick ${lastRead}, none after tick ${last.tick}; the words above the thing in the state while the walker is far: ${aboveAfter}`);
+    say('far words', `how strongly they are drawn, in the state: 1.000 for ${whole} ticks (${f3(whole / HZ)} s), then falling for ${fading.length} ticks (${f3(fading.length / HZ)} s) from ${fading.length ? fading[0].toFixed(6) : '-'} to ${fading.length ? fading[fading.length - 1].toFixed(6) : '-'}, by steps of ${falls.length ? Math.max(...falls).toFixed(6) : '-'} at the largest and ${falls.length ? Math.min(...falls).toFixed(6) : '-'} at the smallest; then gone`);
+    check('far words', unbroken && Math.abs(seen.length - FAR_TICKS) <= 1 && Math.abs(whole - (FAR_HOLD_S * HZ + 1)) <= 1 && falls.length > 0 && Math.max(...falls) - Math.min(...falls) < 1e-9 && Math.abs(falls[0] - 1 / (FAR_FADE_S * HZ)) < 1e-9 && last.opacity > 0 && last.opacity < 0.05,
+      'the far words stand, then fade evenly, then are gone (kit/02-SUBJECT.md, The pick-up messages: "the same words show once at reading distance, in the direction of the thing, then fade")',
+      `${seen.length} ticks in all against ${FAR_TICKS} (${FAR_HOLD_S} s whole and ${FAR_FADE_S} s of fading: both numbers are CHOSEN in src/walk/state-table.ts, the kit gives none; for the lead to rule); the last tick's strength ${last.opacity.toFixed(6)}`);
+    check('far words', drawnOn.length === seen.length && drawnOff < 1e-6, 'the drawn line of the far words is as strong as the state has it, on every tick they stand', `a drawn line on ${drawnOn.length} of ${seen.length} ticks; the largest difference between the drawn line's opacity and the state's ${drawnOff.toFixed(9)}`);
     if (f.sprite) {
       reading('far words', f.r, f.sprite, `"${f.m.text}" at tick ${f.tick}`);
       const eyesFar = f.sprite.inEyes.map((v) => v.far);
@@ -209,7 +232,6 @@ try {
       say('far words', `the far words stand in the direction of the thing, as the kit has it, so their line lies ${hidesFar ? 'over' : 'clear of'} the far thing's box in the eye views: measured, no check`);
     }
     check('far words', seen.length >= 1 && crossed !== null && seen[0].tick - crossed <= 1, 'the far words show once, when the walker is more than dropFarM away', `first at tick ${seen[0].tick}, ${seen[0].tick - crossed} tick after the walker was more than dropFarM away`);
-    say('far words', `NOT AS THE KIT HAS IT (kit/02-SUBJECT.md, The pick-up messages: "the same words show once at reading distance, in the direction of the thing, then fade"): the words stand ${seen.length} tick${seen.length === 1 ? '' : 's'} (${f3(seen.length / HZ)} s) and are gone the next; the state's message has no measure of fading and the drawn line's opacity is ${seen.filter((x) => x.sprite).map((x) => f3(x.sprite.opacity)).join(', ') || 'not drawn'} while it stands: no fade. ${aboveAfter} words stood above the thing in the ticks read after the walker was far. The words' code is src/hands/tools.ts and src/walk/state-table.ts, not this branch's`);
   } else {
     check('far words', false, 'the far words show once, when the walker is more than dropFarM away', `none in the ticks read; the walker was far from tick ${crossed}`);
   }
@@ -254,7 +276,6 @@ try {
   r = await stepTo(shaftTick + M.dropSeconds * HZ + 2, 30);
   const shaftWords = of(r, 'disc');
   say('out of reach', `${r.tools.disc.location === 'unreachable' ? 'the thing is out of reach' : `NOT AS THE KIT HAS IT: the thing is ${r.tools.disc.location} at y ${f3(fell[1])}, level with the ledge's floor (y ${f3(r.walker.y)}): the live floor (src/scenes/colliders.ts, floorHeightAt) gives the ledge's height there and no shaft, so a thing does not fall down it; ${shaftWords.length ? `its dropped words "${shaftWords[0].text}" come after dropSeconds` : 'no words came'}. The floor is the world's, not this branch's`}`);
-  say('out of reach', 'MISSING: behind a dropped slab and under the sand of the escape: the slabs of the key room do not drop and the escape does not run in the live code, so no hand can let a thing go there');
   // The disc is taken up again so that nothing lies about for the rooms below.
   await w.setHead([0, 1.6, 0]);
   await w.walkTo([fell[0], fell[2]], { stop: 0.45, perFrame: 2 });
@@ -305,8 +326,80 @@ try {
     say(thing, `after it: walker ${at([r.walker.x, r.walker.y, r.walker.z])}, tick ${r.tick}`);
   }
   await thingInRoom('key', 'left', [-0.6, -67.2, 0], true);
+
+  // ---- 4b. behind a dropped slab: the key room's entry slab, dropped ------------------------------------------------
+  // No hand brings the slabs down in the live code yet (the key's taking by a hand does not spring the trap), so the
+  // test sets the state's number: keyRoomDoorDropProgress 1, both slabs down and solid.
+  await w.setHead([0, 1.6, 0]);
+  await e.place(0.2, -66.45, Math.PI);
+  await e.step(1);
+  const slabSet = await e.mech({ keyRoomDoorDropProgress: 1 });
+  await e.step(2);
+  r = await e.report();
+  say('dropped slab', `the walker is put in the key room at ${at([r.walker.x, r.walker.y, r.walker.z])}, by the way in; the test sets the state's keyRoomDoorDropProgress to 1 (${slabSet ? 'set' : 'NOT SET'}; in the state now ${r.mechanisms.keyRoomDoorDropProgress}): no hand brings the slabs down in the live code yet. The layout's "Entry door slab (way in)" is 1.2 by 2.2 by 0.3 m, at z -65.85 when down`);
+  r = await hand('dropped slab', 'disc', 'right', rideOf(r), 'the satchel, where it rides', 1, 'pickup', 'main_hand');
+  await w.setHead([0, 1.6, 0]);
+  r = await e.report();
+  const inDropped = [0.2, r.walker.y + 1.1, -65.85];
+  const farIn = await reach('right', inDropped);
+  actions = await w.grip('right', 0);
+  r = await e.report();
+  const slabTick = r.tick;
+  check('dropped slab', farIn <= ARM_M && actions.length === 1 && actions[0].action === 'drop_unreachable' && r.tools.disc.location === 'unreachable', 'a thing let go in the dropped slab is out of reach', `the right hand at ${at(inDropped)}, in the slab's solid, ${f3(farIn)} m from the head; ${one(actions)}; the sun disc is now ${r.tools.disc.location}`);
+  await w.setHead([0, 1.6, 0]);
+  wordsSeen = 0; reads = 0; backAt = null;
+  await stepTo(slabTick + M.returnSeconds * HZ + 12, 15, (x) => { reads += 1; wordsSeen += of(x, 'disc').length; if (backAt === null && x.tools.disc.location !== 'unreachable') backAt = x.tick; });
+  r = await e.report();
+  check('dropped slab', wordsSeen === 0 && r.tools.disc.location === 'rides_at' && backAt !== null && Math.abs(backAt - slabTick - M.returnSeconds * HZ) <= 15, 'it gets no words and is back where it rides after returnSeconds', `${wordsSeen} messages for the sun disc in ${reads} readings, every 15 ticks; let go at tick ${slabTick}, first read back at tick ${backAt}, ${backAt - slabTick} ticks after (returnSeconds is ${M.returnSeconds * HZ} ticks); it is now ${r.tools.disc.location}`);
+  // Past the slab: the hand goes through the slab's solid (hands stopped by solids are not this branch's) and lets go behind it.
+  r = await hand('dropped slab', 'disc', 'right', rideOf(r), 'the satchel, where it rides', 1, 'pickup', 'main_hand');
+  await w.setHead([0, 1.6, 0]);
+  r = await e.report();
+  const behind = [0.2, r.walker.y + 1.1, -65.5];
+  const farBehind = await reach('right', behind);
+  actions = await w.grip('right', 0);
+  r = await e.report();
+  const behindTick = r.tick;
+  const layBehind = r.tools.disc.position;
+  r = await stepTo(behindTick + M.dropSeconds * HZ + 2, 30);
+  const behindWords = of(r, 'disc');
+  say('dropped slab', `behind the dropped slab: the right hand is put through the slab to ${at(behind)}, ${f3(farBehind)} m from the head, 0.2 m past the slab's far face, and lets the sun disc go; ${one(actions)}; ${M.dropSeconds * HZ + 2} ticks later the sun disc is ${r.tools.disc.location} at ${at(layBehind)}, with ${behindWords.length ? `the words "${behindWords[0].text}" (${behindWords[0].kind})` : 'no words'}`);
+  say('dropped slab', r.tools.disc.location === 'unreachable' ? 'the thing behind the dropped slab is out of reach' : `NOT AS THE KIT HAS IT (config messages.unreachable: "behind a dropped slab"): the thing lies behind the dropped slab, where the walker cannot go, and is ${r.tools.disc.location}, not out of reach: the live rule (src/walk/live-step.ts) asks only whether the hand's own point is inside a solid. Left: a hand stopped by solids is not this branch's (the hands and the tools), and with it no hand comes behind a slab; a rule for a thing that lies where no way leads is not written`);
+  // The slabs up again (the test's own setting), and the disc taken up through the open way in.
+  await e.mech({ keyRoomDoorDropProgress: 0 });
+  await e.step(2);
+  await w.setHead([0, 1.6, 0]);
+  await w.walkTo([layBehind[0], layBehind[2]], { stop: 0.45, perFrame: 2 });
+  r = await hand('dropped slab', 'disc', 'right', [layBehind[0], layBehind[1] + 0.03, layBehind[2]], 'where it lies, the slabs set up again by the test', 1, 'pickup', 'main_hand');
+  r = await hand('dropped slab', 'disc', 'right', rideOf(r), 'the satchel, where it rides', 0, 'holster', 'rides_at');
   // ---- 5. the mask, in the burial chamber --------------------------------------------------------------------------
   await thingInRoom('mask', 'right', [0.96, -111.188, Math.PI / 2], false);
+
+  // ---- 6. under the sand of the escape -----------------------------------------------------------------------------
+  // The escape does not start by a hand in the live code yet, so the test sets the state: the escape runs, the walker
+  // in the burial chamber, the sand 0.5 m deep there. From then the tick's own rule lets the sand rise.
+  await w.setHead([0, 1.6, 0]);
+  await e.place(0.96, -109.6, 0);
+  await e.step(1);
+  r = await hand('sand', 'disc', 'right', rideOf(await e.report()), 'the satchel, where it rides', 1, 'pickup', 'main_hand');
+  await w.setHead([0, 1.6, 0]);
+  const sandSet = await e.mech({ escapeActive: true, escapeFurthestRoom: 'burial', escapeSandLevelM: { burial: 0.5 } });
+  await e.step(1);
+  r = await e.report();
+  say('sand', `the walker is put in the burial chamber at ${at([r.walker.x, r.walker.y, r.walker.z])}; the test sets the state: escapeActive, escapeFurthestRoom burial, the sand 0.5 m deep there (${sandSet ? 'set' : 'NOT SET'}; in the state now ${f3(r.mechanisms.escapeSandLevelM.burial)} m): the escape does not start by a hand in the live code yet`);
+  const floorY = r.walker.y;
+  const sandPoint = await floorBeside('right');
+  const farSand = await reach('right', sandPoint);
+  actions = await w.grip('right', 0);
+  r = await e.report();
+  const sandTick = r.tick;
+  const inSand = r.tools.disc.position;
+  const depthAtLetGo = r.mechanisms.escapeSandLevelM.burial;
+  r = await stepTo(sandTick + M.dropSeconds * HZ + 2, 30);
+  const sandWords = of(r, 'disc');
+  const depthNow = r.mechanisms.escapeSandLevelM.burial;
+  say('sand', `the right hand lets the sun disc go at ${at(sandPoint)}, ${f3(farSand)} m from the head; ${one(actions)}; it lies at ${at(inSand)}, ${f3(inSand[1] - floorY)} m above the floor (y ${f3(floorY)}), the sand ${f3(depthAtLetGo)} m deep at the let-go and ${f3(depthNow)} m deep ${r.tick - sandTick} ticks later: the thing is ${f3(depthNow - (inSand[1] - floorY))} m under the sand; walker now ${at([r.walker.x, r.walker.y, r.walker.z])}`);
+  say('sand', r.tools.disc.location === 'unreachable' && sandWords.length === 0 ? 'the thing under the sand is out of reach, with no words' : `NOT AS THE KIT HAS IT (config messages.unreachable: "In the escape a thing that has gone under the rising sand counts as out of reach whatever the depth"): the thing under the sand is ${r.tools.disc.location}, with ${sandWords.length ? `the words "${sandWords[0].text}" (${sandWords[0].kind})` : 'no words'}: the live tick has no rule for the sand. Left, not mended in this hour: a mend needs the sand's depth of the thing's room in the tools' step (src/walk/state-table.ts, stepToolsAndMessages; src/hands/tools.ts, stepToolSystem), which the performer's list shares`);
   say('all', 'MISSING: the way to the key room and the burial chamber is not walked: past the door seal the rooms\' mechanisms have no live use by a hand (not this branch\'s), so the test puts the walker there. The spiked ceiling, the gears and the sarcophagus\'s lid and lock are not tried');
   say('all', 'MISSING: nothing here is a picture read: the words and the things are measured from the scene by code, in the eye views the session drew last');
 } catch (err) {

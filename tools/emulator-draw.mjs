@@ -45,6 +45,32 @@ async function second(hz, blend) {
   } finally { await e.close(); }
 }
 
+/** One second of frames at `hz`: the right stick held to the side with the turn set smooth, or the tomb door opening. */
+async function secondOf(what, hz, blend) {
+  const e = await openEmulator({ tier: 'rough' });
+  try {
+    await e.enter();
+    const turning = what === 'turn';
+    await e.set({ head: { p: [0, 1.6, 0], q: [0, 0, 0, 1] }, left: { p: [-0.2, 1.2, -0.3], stick: [0, 0] }, right: { p: [0.2, 1.2, -0.3], stick: [turning ? 1 : 0, 0] } });
+    const set = turning ? await e.turn('smooth') : await e.mech({ doorSunDiscTurned: true });
+    if (!set) throw new Error(`the test could not set the ${what}`);
+    await e.step(6);
+    const before = await e.report();
+    await e.pace(hz, hz, blend);
+    const r = await e.report();
+    const d = r.drawn;
+    const wrap = (a) => Math.abs(Math.atan2(Math.sin(a), Math.cos(a)));
+    const steps = d.slice(2).map((f, i) => (turning ? wrap(f.yaw - d[i + 1].yaw) : Math.abs(f.doorY - d[i + 1].doorY)));
+    const all = turning ? wrap(d[d.length - 1].yaw - d[0].yaw) : Math.abs(d[d.length - 1].doorY - d[0].doorY);
+    if (turning) await e.turn('snap');
+    return {
+      frames: d.length, ticks: r.tick - before.tick, max: Math.max(...steps), min: Math.min(...steps), all,
+      progress: [before.mechanisms.tombDoorOpenProgress, r.mechanisms.tombDoorOpenProgress],
+      inputs: r.inputsSha256, state: r.stateSha256,
+    };
+  } finally { await e.close(); }
+}
+
 let failed = null;
 try {
   for (const hz of [72, 90]) {
@@ -57,8 +83,33 @@ try {
     check(blent.eyeMax - blent.eyeMin < EVEN_M && Math.abs(blent.eyeMax - want) < EVEN_M, `${hz} Hz with the blend the drawn place moves by even steps frame to frame`, `largest less smallest ${mm(blent.eyeMax - blent.eyeMin)} mm (the check allows ${mm(EVEN_M)} mm); each step ${mm(blent.eyeMax)} mm against ${mm(want)} mm`);
     check(blent.state === plain.state && blent.inputs === plain.inputs && blent.ticks === plain.ticks, `${hz} Hz the blend does not touch the state: the same frames with and without it end in the same state`, `${blent.ticks} ticks both; inputs sha256 ${blent.inputs.slice(0, 16)} both; end state sha256 ${blent.state.slice(0, 16)} both`);
   }
-  lines.push('MISSING: a smooth turn drawn between ticks is in the code and not measured here: walk.turn.headset is snap, and a snap is drawn whole in its frame, no part of it shown');
-  lines.push('MISSING: the moving things: each progress the state keeps (a door, a slab, the sand) is blended in the draw by the same part of a tick; no run here measures one. Things in a hand follow the hand; a thing let go lies where the tick put it');
+  // A smooth turn (walk.turn: snap is the headset's default, smooth an option the walker can switch on).
+  const TURN = config.walk.turn.smoothDegreesPerSecond;
+  const EVEN_DEG = 1e-6;
+  const dg = (rad) => ((rad * 180) / Math.PI).toFixed(6);
+  lines.push(`the smooth turn, in the headset emulator: the test sets the session's turn to smooth (walk.turn: an option the walker can switch on; the headset's default stays snap) and holds the right stick to the side; ${TURN} degrees a second (walk.turn.smoothDegreesPerSecond), the walker standing`);
+  for (const hz of [72, 90]) {
+    const plain = await secondOf('turn', hz, false);
+    const blent = await secondOf('turn', hz, true);
+    lines.push(`${hz} Hz smooth turn, emulator | no blend | ${plain.frames} frames, ${plain.ticks} ticks | the drawn turn's step frame to frame: largest ${dg(plain.max)} deg, smallest ${dg(plain.min)} deg | ${dg(plain.all)} deg from the first frame to the last`);
+    lines.push(`${hz} Hz smooth turn, emulator | blended between the last two ticks | ${blent.frames} frames, ${blent.ticks} ticks | the drawn turn's step frame to frame: largest ${dg(blent.max)} deg, smallest ${dg(blent.min)} deg | ${dg(blent.all)} deg from the first frame to the last | an even turn is ${(TURN / hz).toFixed(6)} deg a frame`);
+    check(plain.min < 1e-9 && Math.abs((plain.max * 180) / Math.PI - TURN / HZ) < EVEN_DEG, `${hz} Hz emulator, without the blend the smooth turn judders: a frame of no tick stands still, the others turn a whole tick's part`, `smallest ${dg(plain.min)} deg, largest ${dg(plain.max)} deg (a tick turns ${(TURN / HZ).toFixed(6)} deg)`);
+    check(((blent.max - blent.min) * 180) / Math.PI < EVEN_DEG && Math.abs((blent.max * 180) / Math.PI - TURN / hz) < EVEN_DEG, `${hz} Hz emulator, with the blend the smooth turn is drawn by even steps frame to frame`, `largest less smallest ${dg(blent.max - blent.min)} deg (the check allows ${EVEN_DEG} deg); the step ${dg(blent.max)} deg against ${(TURN / hz).toFixed(6)} deg`);
+    check(blent.state === plain.state && blent.inputs === plain.inputs && blent.ticks === plain.ticks, `${hz} Hz emulator, the blend does not touch the state of the smooth turn`, `${blent.ticks} ticks both; inputs sha256 ${blent.inputs}; end state sha256 ${blent.state}`);
+  }
+  // A moving thing: the tomb door's slab, rising as the state's tombDoorOpenProgress grows.
+  lines.push(`a moving thing, in the headset emulator: the tomb door's slab. The test sets the state's doorSunDiscTurned (no hand turned the disc in this run: the seal's fit and turn by a hand are not this branch's); from then the tick opens the door, 1/${8 * HZ} of its way a tick (the slab travels 3.2 m down into the floor in 8 s), and the slab's drawn height is read each frame`);
+  for (const hz of [72, 90]) {
+    const plain = await secondOf('door', hz, false);
+    const blent = await secondOf('door', hz, true);
+    const tickMm = plain.max * 1000;
+    lines.push(`${hz} Hz the door's slab, emulator | no blend | ${plain.frames} frames, ${plain.ticks} ticks, the door's progress ${plain.progress[0].toFixed(6)} to ${plain.progress[1].toFixed(6)} | the slab's drawn step frame to frame: largest ${mm(plain.max)} mm, smallest ${mm(plain.min)} mm`);
+    lines.push(`${hz} Hz the door's slab, emulator | blended between the last two ticks | ${blent.frames} frames, ${blent.ticks} ticks, the door's progress ${blent.progress[0].toFixed(6)} to ${blent.progress[1].toFixed(6)} | the slab's drawn step frame to frame: largest ${mm(blent.max)} mm, smallest ${mm(blent.min)} mm | an even step is ${mm((plain.max * HZ) / hz)} mm a frame (a tick's way ${tickMm.toFixed(4)} mm, as measured without the blend)`);
+    check(plain.min < 1e-9 && plain.max > 1e-4, `${hz} Hz emulator, without the blend the slab judders: a frame of no tick stands still, the others move a whole tick's way`, `smallest ${mm(plain.min)} mm, largest ${mm(plain.max)} mm`);
+    check(blent.max - blent.min < EVEN_M && Math.abs(blent.max - (plain.max * HZ) / hz) < EVEN_M, `${hz} Hz emulator, with the blend the slab is drawn moving by even steps frame to frame`, `largest less smallest ${mm(blent.max - blent.min)} mm (the check allows ${mm(EVEN_M)} mm); the step ${mm(blent.max)} mm against ${mm((plain.max * HZ) / hz)} mm`);
+    check(blent.state === plain.state && blent.inputs === plain.inputs && blent.ticks === plain.ticks, `${hz} Hz emulator, the blend does not touch the state of the opening door`, `${blent.ticks} ticks both; inputs sha256 ${blent.inputs}; end state sha256 ${blent.state}`);
+  }
+  lines.push('MISSING, emulator: of the moving things one is measured, the tomb door\'s slab. The key room\'s slabs, the sand, the blade bridge and the others are blended by the same part of a tick and not measured here. Things in a hand follow the hand; a thing let go lies where the tick put it');
   lines.push('MISSING: the walk drawn by the blend stands one tick (1/60 s) behind the state; the head and the hands are not held back. What a wearer feels of it is not known from an emulator');
 } catch (err) {
   failed = err;

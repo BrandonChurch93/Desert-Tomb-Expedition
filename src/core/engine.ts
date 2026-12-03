@@ -155,6 +155,8 @@ export class Engine {
   private sessionAlpha = 1;
   // A test's paced frames: the frame times of a display of `hz`, made by the test, never read from a clock.
   private sessionBlendDrawn = false;
+  /** The walker's option of a smooth turn (walk.turn), when a test has switched it; null: as the config has it. */
+  private sessionTurnMode: 'snap' | 'smooth' | null = null;
   private sessionPace: { clock: FixedClock; hz: number; frame: number; left: number; blend: boolean } | null = null;
   private sessionDrawTrace: Array<{ ticks: number; alpha: number; x: number; y: number; z: number; yaw: number; eyeX: number; eyeZ: number; doorY: number | null }> = [];
   private handsMotionPhaseS = 0;
@@ -464,14 +466,14 @@ export class Engine {
     const before = this.sessionCur;
     let mid: SessionDrawn | null = null;
     const r = stepSessionFrame(
-      this.walkSim, this.blockout.colliders, liveNumbers(this.config), sessionNumbers(this.config),
+      this.walkSim, this.blockout.colliders, liveNumbers(this.config), this.sessionTurnNumbers(),
       this.sessionState, sample, ticks,
       () => { mid = this.sessionDrawnNow(sample); },
     );
     const cur = this.sessionDrawnNow(sample);
     let prev: SessionDrawn = mid ?? before ?? cur;
     // A snap turn is drawn whole in the frame it happens: no part of a snap is ever shown.
-    if (sessionNumbers(this.config).turn === 'snap' && prev.yaw !== cur.yaw) prev = cur;
+    if (this.sessionTurnNumbers().turn === 'snap' && prev.yaw !== cur.yaw) prev = cur;
     this.sessionPrev = prev;
     this.sessionCur = cur;
     this.clock.advance(r.ticks);
@@ -642,10 +644,16 @@ export class Engine {
     return true;
   }
 
+  /** The session's numbers, with the turn as the walker's option has it. */
+  private sessionTurnNumbers() {
+    const n = sessionNumbers(this.config);
+    return this.sessionTurnMode ? { ...n, turn: this.sessionTurnMode } : n;
+  }
+
   /** A test alone, once it holds the clock: the session's turn, 'snap' or 'smooth' (the walker's option, walk.turn). */
   setSessionTurn(mode: 'snap' | 'smooth'): boolean {
     if (!this.sessionState || !this.clock.stepped) return false;
-    this.config.walk.turn.headset = mode;
+    this.sessionTurnMode = mode;
     this.sessionTrace.push(JSON.stringify({ turn: mode }));
     return true;
   }
