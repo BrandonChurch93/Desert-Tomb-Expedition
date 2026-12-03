@@ -256,7 +256,17 @@ between the marks the gold keeps a roughness near 0.2 and metal 1.
   them). The banks read the floor's map at their own place; the map's sand thins out over 0.9 m, broken by a fine
   noise, lies in the joints into the aisle and is sand for sure from 2.75 m out, so the toe ends on no line. Grain:
   a fine tooth in the normal map where sand lies.
-- Ceiling (`paint_ceiling`): the field takes more blue ([20, 30, 66] from [8, 13, 34]); the stars' leaf (0.42 from
-  0.62) and the pale flakes carry less.
+- Ceiling (`paint_ceiling`): the field takes more blue ([16, 24, 53] from [8, 13, 34]); the stars' leaf (0.28 from
+  0.62) and the pale flakes (0.32 from 0.5 of the cover) carry less. A first pass at [20, 30, 66] with leaf 0.42 stood
+  at 1.74 times `LOOK`'s share under the new fill; this one stands at 1.35, [57, 41, 40] against [40, 34, 40].
+- Sand's colour (`paint_floor`): the tint lowered to [0.66, 0.61, 0.52] (was [0.78, 0.725, 0.62]): beside plinth
+  left 1 the sand stood at 1.96 times `LOOK`'s value, now 1.37. Soot on the bell 0.18 (was 0.38).
+- Two full bakes this round: the first with the first pass of the paint (look still sha256 f9f7346f...), the second
+  after the second pass. The second is the take. `sheet_table.md`: the sheets' own values, before the world's light.
+- Open, MEASURED on the take: the top band and bell stand at 0.42 and 0.08 of the flame's height in the still
+  (`LOOK` 0.97 and 0.27) though the sheets hold 1.03 and 0.50 there: the bands' paint is dark, and the still clips
+  the shaft above the flame. Pillar left 2 near its top band holds a hot patch of the glow (sheet 11.9; 3.0 times
+  `LOOK`'s share). The beam's underside past the lit stands at 6.5 times `LOOK` (0.0096 against 0.0013). The first
+  plinths' faces to the camera stand at 0.22 to 0.26 of `LOOK`: no torch reaches them directly.
 - Shafts (`paint_pillar`): clouds of dark patina and 26 small dark dings on the bare gold.
 
