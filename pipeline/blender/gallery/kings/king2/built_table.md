@@ -7,7 +7,7 @@
 | forearm_bottom | 0.536 | 0.540 | +0.004 |
 | elbows | 0.597 | 0.618 | +0.021 |
 | wrists_forearm_band_top | 0.619 | hidden |  |
-| fists_top | 0.699 | 0.698 | -0.002 |
+| fists_top | 0.699 | 0.692 | -0.007 |
 | cape_bottom_at_sides | 0.614 | 0.614 | -0.000 |
 | shoulders | 0.768 | 0.773 | +0.005 |
 | cape_top_at_neck | 0.787 | 0.786 | -0.001 |
@@ -35,18 +35,18 @@
 | robe_mid | 0.201 | 0.207 | +0.006 |
 | robe_hem | 0.194 | 0.183 | -0.011 |
 | feet | 0.201 | 0.207 | +0.006 |
-| sickle_outer_edge_from_centre | 0.181 | 0.190 | +0.009 |
+| sickle_outer_edge_from_centre | 0.181 | 0.183 | +0.002 |
 
 | Other | sheet | built |
 |---|---|---|
-| fist with the rod, x | 0.053 | 0.057 |
-| fist with the rod, height | 0.633 | 0.634 |
-| fist with the sickle, x | -0.063 | -0.066 |
-| fist with the sickle, height | 0.647 | 0.644 |
+| fist with the rod, x | 0.053 | 0.051 |
+| fist with the rod, height | 0.633 | 0.635 |
+| fist with the sickle, x | -0.063 | -0.060 |
+| fist with the sickle, height | 0.647 | 0.646 |
 | cap lower edge, middle (second pass) | 0.937 | 0.936 |
 | cap lower edge, sides (second pass) | 0.930 | 0.927 |
 | horn tip height (second pass) | 0.942 | 0.936 |
 | rod top | 0.719 | 0.719 |
 | rod bottom | 0.541 | 0.541 |
 
-Triangles: 36682. Whole width 1.30 m, depth 1.06 m.
+Triangles: 36682. Whole width 1.27 m, depth 1.06 m.

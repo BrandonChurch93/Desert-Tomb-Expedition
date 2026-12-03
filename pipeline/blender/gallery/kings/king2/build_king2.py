@@ -34,8 +34,8 @@ SH = SHEET["heights_fraction_of_H"]
 SW = SHEET["widths_fraction_of_H"]
 
 # Material slots (one mesh, the bake reads the slot of each face).
-M_GOLD, M_RED, M_GREEN, M_BLUE, M_BEARD, M_STEEL, M_MOUSTACHE = range(7)
-MAT_NAMES = ["k2_gold", "k2_inlay_red", "k2_inlay_green", "k2_inlay_blue", "k2_beard_blue", "k2_steel", "k2_moustache"]
+M_GOLD, M_RED, M_GREEN, M_BLUE, M_BEARD, M_STEEL, M_MOUSTACHE, M_EYE = range(8)
+MAT_NAMES = ["k2_gold", "k2_inlay_red", "k2_inlay_green", "k2_inlay_blue", "k2_beard_blue", "k2_steel", "k2_moustache", "k2_eye"]
 
 # ----------------------------------------------------------------------------------------------
 # Numbers from the sheet (fractions of H). Those the table does not hold are read from the same
@@ -262,9 +262,9 @@ def make_body(H):
             bpy.context.view_layer.update()
 
         for finger in ("index", "middle", "ring", "pinky"):
-            for i, deg in enumerate((62.0, 82.0, 58.0), start=1):
+            for i, deg in enumerate((74.0, 94.0, 66.0), start=1):   # closed round the grip
                 curl(f"{finger}_0{i}_{side}", deg, across)
-        for i, deg in enumerate((30.0, 38.0, 42.0), start=1):
+        for i, deg in enumerate((36.0, 46.0, 50.0), start=1):
             pb = rig.pose.bones[f"thumb_0{i}_{side}"]
             td = (_w(rig, pb.name, True) - _w(rig, pb.name)).normalized()
             ax = td.cross((palm_c - _w(rig, pb.name)).normalized())
@@ -790,7 +790,7 @@ def make_eyes(bm, lmk, info):
         for iv in range(1, 10):
             ph = math.pi * iv / 10 - math.pi / 2
             rings.append([c + Vector((r * math.cos(ph) * math.cos(2 * math.pi * k / 16), r * math.cos(ph) * math.sin(2 * math.pi * k / 16), r * math.sin(ph))) for k in range(16)])
-        loft(bm, rings, cap0=True, cap1=True)
+        loft(bm, rings, mat=M_EYE, cap0=True, cap1=True)
 
 
 # ----------------------------------------------------------------------------------------------

@@ -33,9 +33,12 @@ def srgb(r, g, b):
 
 # Colours named from the sheet T-D (display values sampled by measure_sheet.py in the lit middle of each surface),
 # set a little lighter than the sampled pixel because the sheet's pixel is the surface under its light.
-GOLD_A, GOLD_B = srgb(255, 205, 110), srgb(232, 170, 84)
-STONE = {"k2_inlay_red": srgb(150, 46, 42), "k2_inlay_green": srgb(40, 118, 86), "k2_inlay_blue": srgb(56, 64, 146)}
-BEARD, MOUSTACHE, STEEL = srgb(70, 78, 142), srgb(150, 150, 158), srgb(112, 114, 120)
+# King 1's gold, measured in its maps by the lead's audit: sRGB luminance 0.80, metalness 0.88, roughness 0.34.
+GOLD_A, GOLD_B = srgb(244, 208, 128), srgb(230, 194, 112)
+GOLD_METAL = 0.88
+# The sheet's scales as lit there, medians by code: red (99, 39, 33), green (48, 72, 54), blue (43, 41, 71): deep and matt.
+STONE = {"k2_inlay_red": srgb(122, 44, 38), "k2_inlay_green": srgb(54, 90, 66), "k2_inlay_blue": srgb(50, 48, 98)}
+BEARD, MOUSTACHE, STEEL = srgb(82, 84, 138), srgb(184, 182, 180), srgb(140, 144, 152)
 DUST, GRIME = srgb(178, 160, 132), srgb(46, 32, 20)
 
 
@@ -113,24 +116,29 @@ def build_material(mat):
     vor = g.node("ShaderNodeTexVoronoi", feature="F1")
     nt.links.new(P, vor.inputs["Vector"]); vor.inputs["Scale"].default_value = 64.0
     dimple = g.ramp(vor.outputs["Distance"], 0.0, 0.55)
-    gold_rough = g.lerp(g.noise(P, 21.0), 0.20, 0.30)       # burnished, with fine wear only
+    gold_rough = g.lerp(g.noise(P, 21.0), 0.28, 0.40)       # burnished, with fine wear only
     gold_h = g.math("ADD", g.math("MULTIPLY", dimple, 0.75), g.math("MULTIPLY", g.noise(P, 9.0), 0.25))
 
     gold_mask = 1.0
     if name == "k2_gold":
-        col, rough, metal = gold_col, gold_rough, 1.0
+        col, rough, metal = gold_col, gold_rough, GOLD_METAL
         nrm = g.bump(g.noise(P, 90.0, 2.0), 0.05, 0.0006)   # no lumps: the sheet's gold is smooth
+    elif name == "k2_eye":
+        # the eyeballs: gold of a deeper tone and less polish, so the eyes read as open between the lids
+        col = g.mix(0.55, gold_col, GRIME)
+        rough, metal = 0.50, GOLD_METAL
+        nrm = g.bump(g.noise(P, 90.0, 2.0), 0.05, 0.0006)
     elif name in STONE:
         att = g.node("ShaderNodeAttribute", attribute_name="k2_edge")
-        rim = g.ramp(att.outputs["Fac"], 0.70, 0.78)
+        rim = g.ramp(att.outputs["Fac"], 0.79, 0.86)
         vein = g.noise(P, 34.0, 4.0, 0.7)
         base = STONE[name]
-        dark = tuple(c * 0.55 for c in base[:3]) + (1.0,)
-        lite = tuple(min(1.0, c * 1.35) for c in base[:3]) + (1.0,)
+        dark = tuple(c * 0.72 for c in base[:3]) + (1.0,)
+        lite = tuple(min(1.0, c * 1.22) for c in base[:3]) + (1.0,)
         stone = g.mix(vein, dark, lite)
         col = g.mix(rim, stone, gold_col)
-        rough = g.lerp(rim, g.lerp(vein, 0.34, 0.52), gold_rough)
-        metal = rim
+        rough = g.lerp(rim, g.lerp(vein, 0.62, 0.78), gold_rough)   # matt like stone
+        metal = g.math("MULTIPLY", rim, GOLD_METAL)
         gold_mask = rim
         h = g.math("ADD", g.math("MULTIPLY", rim, 1.0), g.math("MULTIPLY", vein, 0.08))
         nrm = g.bump(h, 0.9, 0.006)
@@ -146,7 +154,7 @@ def build_material(mat):
     else:  # steel of the sickle
         scr = g.noise(P, 60.0, 2.0)
         col = g.mix(scr, tuple(c * 0.7 for c in STEEL[:3]) + (1.0,), STEEL)
-        rough, metal, gold_mask = g.lerp(scr, 0.42, 0.62), 1.0, 0.0   # a darker, worn steel, no mirror
+        rough, metal, gold_mask = g.lerp(scr, 0.38, 0.56), 1.0, 0.0   # a darker, worn steel, no mirror
         nrm = g.bump(scr, 0.35, 0.002)
 
     # Grime in the creases, then pale dust settled on faces that look up.
@@ -158,7 +166,7 @@ def build_material(mat):
     sep = g.node("ShaderNodeSeparateXYZ")
     nt.links.new(geo.outputs["Normal"], sep.inputs[0])
     up = g.ramp(sep.outputs["Z"], 0.45, 0.95)
-    dust = g.math("MULTIPLY", up, g.lerp(g.noise(P, 7.0), 0.10, 0.60), clamp=True)
+    dust = g.math("MULTIPLY", up, g.lerp(g.noise(P, 7.0), 0.20, 0.75), clamp=True)
     col = g.mix(dust, col, DUST)
     rough = g.lerp(dust, rough, 0.92)
     metal = g.lerp(dust, metal, 0.0)
@@ -280,7 +288,9 @@ def main():
 
     rm, ao, ident = pixels(img_rm), pixels(img_ao), pixels(img_id)
     orm = np.ones((SIZE, SIZE, 4), dtype=np.float32)
-    orm[..., 0] = np.clip(ao[..., 0], 0, 1)
+    # Among the overlapping scales the raw pass is very dark (mean 0.45 on the gold, King 1's 0.94): lifted, so the
+    # baked and bounced light it scales is not halved all over.
+    orm[..., 0] = np.clip(ao[..., 0], 0, 1) ** 0.5
     orm[..., 1] = np.clip(rm[..., 1], 0, 1)
     orm[..., 2] = np.clip(rm[..., 2], 0, 1)
     img_orm = new_image("king2_orm", "Non-Color")

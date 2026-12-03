@@ -62,7 +62,7 @@ describe('King 2 (gallery, right 2): the files', () => {
   it('has every file of the manifest, with its bytes and sha256, under the size limit', () => {
     const config = JSON.parse(readFileSync(resolve(REPO_ROOT, 'config/showcase.json'), 'utf8'));
     const kinds = manifest.files.map((f) => f.kind).sort();
-    expect(kinds).toEqual(['map_albedo', 'map_normal', 'map_orm', 'model']);
+    expect(kinds).toEqual(['lightmap', 'lightmap', 'lightmap_meta', 'lightmap_meta', 'map_albedo', 'map_normal', 'map_orm', 'model']);
     for (const f of manifest.files) {
       const p = resolve(REPO_ROOT, f.path);
       expect(existsSync(p), f.path).toBe(true);
@@ -73,7 +73,7 @@ describe('King 2 (gallery, right 2): the files', () => {
   });
 
   it('loads what the loader names', () => {
-    for (const url of [KING2_PART.glb, KING2_PART.albedo, KING2_PART.normal, KING2_PART.orm]) {
+    for (const url of [KING2_PART.glb, KING2_PART.albedo, KING2_PART.normal, KING2_PART.orm, ...KING2_PART.fires.flatMap((f) => [f.png, f.meta])]) {
       expect(existsSync(resolve(PUBLIC_DIR, url.replace(/^\//, ''))), url).toBe(true);
     }
   });
@@ -119,7 +119,8 @@ describe('King 2 (gallery, right 2): the files', () => {
 
   it('keeps the gold metal in the baked maps', () => {
     expect(manifest.goldIsMetalCheck.gold_texels).toBeGreaterThan(100000);
-    expect(manifest.goldIsMetalCheck.gold_metal_mean).toBeGreaterThan(0.9);
+    expect(manifest.goldIsMetalCheck.gold_metal_mean).toBeGreaterThan(0.8); // King 1's gold: 0.88
+    expect(manifest.goldIsMetalCheck.gold_metal_mean).toBeLessThan(0.95);
     expect(manifest.goldIsMetalCheck.not_gold_metal_mean).toBeLessThan(0.2);
   });
 });

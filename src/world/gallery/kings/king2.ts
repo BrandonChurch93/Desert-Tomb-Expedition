@@ -4,8 +4,13 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import type { LightmapMeta } from '../bay1/rgbm'; // King 2: the fields of the first bay's lightmap data
 
 export const KING2_BASE_URL = '/assets/gallery/kings/king2';
+
+/** King 2: share of the baked torch light the material takes. The nearest torch is 1.6 m away, so the bake's middle value (0.41)
+ *  is about ten times the first bay's (0.044); at 1.0 the gold blew out to flat yellow in the film-tier still. */
+export const KING2_LIGHT_INTENSITY = 0.3;
 
 export const KING2_PART = {
   id: 'king_right2',
@@ -16,6 +21,10 @@ export const KING2_PART = {
   albedo: `${KING2_BASE_URL}/king2_albedo.png`,
   normal: `${KING2_BASE_URL}/king2_normal.png`,
   orm: `${KING2_BASE_URL}/king2_orm.png`,
+  fires: [
+    { id: 'right2', png: `${KING2_BASE_URL}/king2_fire_right2.png`, meta: `${KING2_BASE_URL}/king2_fire_right2.json` },
+    { id: 'right3', png: `${KING2_BASE_URL}/king2_fire_right3.png`, meta: `${KING2_BASE_URL}/king2_fire_right3.json` },
+  ],
 } as const;
 
 /** The king's place, as world/layout.json (Area 7) gives it; king2.test.ts reads the file and compares. */
@@ -58,11 +67,76 @@ function loadTexture(loader: THREE.TextureLoader, url: string, colorSpace: THREE
   });
 }
 
+/**
+ * Binds the two baked fire layers the first bay's way. The decode and the two sums are copied from
+ * `src/world/gallery/bay1/rgbm.ts` (branch agent/blender-gallery-bay1, `applyRgbmPow4Lightmap`): RGBM power 4 from the
+ * second UV set, added to the irradiance and, times 0.62 plus a warm floor, to the indirect specular term. What is
+ * King 2's own: two layers in place of one, and `KING2_LIGHT_INTENSITY`.
+ */
+function applyKing2FireLayers(
+  material: THREE.MeshStandardMaterial,
+  layers: ReadonlyArray<{ tex: THREE.Texture; range: number }>,
+): void {
+  if (layers.length !== 2) throw new Error('King 2: two fire layers are expected');
+  material.customProgramCacheKey = () => 'king2_fire_layers_v1';
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uK2Fire0 = { value: layers[0].tex };
+    shader.uniforms.uK2Fire1 = { value: layers[1].tex };
+    shader.uniforms.uK2Range = { value: new THREE.Vector2(layers[0].range, layers[1].range) };
+    shader.uniforms.uK2Intensity = { value: KING2_LIGHT_INTENSITY };
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute vec2 uv1;\nvarying vec2 vK2LmUv;')
+      .replace('#include <uv_vertex>', '#include <uv_vertex>\nvK2LmUv = uv1;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        uniform sampler2D uK2Fire0;
+        uniform sampler2D uK2Fire1;
+        uniform vec2 uK2Range;
+        uniform float uK2Intensity;
+        varying vec2 vK2LmUv;
+        vec3 k2DecodeRgbmPow4(vec4 t, float range) {
+          float a2 = t.a * t.a;
+          return t.rgb * (a2 * a2 * range);
+        }`,
+      )
+      .replace(
+        '#include <lights_fragment_maps>',
+        `#include <lights_fragment_maps>
+        if (uK2Intensity > 0.0001) {
+          vec3 lmLinear = (k2DecodeRgbmPow4(texture2D(uK2Fire0, vK2LmUv), uK2Range.x)
+            + k2DecodeRgbmPow4(texture2D(uK2Fire1, vK2LmUv), uK2Range.y)) * uK2Intensity;
+          irradiance += lmLinear + vec3(0.055, 0.030, 0.010) * uK2Intensity;
+          radiance += lmLinear * 0.62 + vec3(0.085, 0.048, 0.016) * uK2Intensity;
+        }`,
+      );
+  };
+  material.needsUpdate = true;
+}
+
 /** Loads the figure. Its vertices are in the world's own coordinates: the group stays at the origin. */
 export async function loadKing2(options: { baseUrl?: string } = {}): Promise<LoadedKing2> {
   const baseUrl = options.baseUrl ?? KING2_BASE_URL;
   const at = (url: string): string => url.replace(KING2_BASE_URL, baseUrl);
   const texLoader = new THREE.TextureLoader();
+  // The baked fire light (bake_king2_light.py): one layer a torch, on the model's second UV set. Without it the gold,
+  // which is metal and has almost no diffuse share, mirrors the dark of a scene that has no environment light.
+  const fireLayers = await Promise.all(
+    KING2_PART.fires.map(async (f) => {
+      const res = await fetch(at(f.meta));
+      if (!res.ok) throw new Error(`King 2: the baked light's data did not load: ${f.id}: ${res.status}`);
+      const meta = (await res.json()) as LightmapMeta;
+      const tex = await loadTexture(texLoader, at(f.png), THREE.NoColorSpace);
+      tex.premultiplyAlpha = false;
+      tex.generateMipmaps = false;
+      tex.minFilter = THREE.LinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.anisotropy = 1;
+      tex.needsUpdate = true;
+      return { tex, range: meta.range };
+    }),
+  );
   const [gltf, albedo, normal, orm] = await Promise.all([
     new GLTFLoader().loadAsync(at(KING2_PART.glb)),
     loadTexture(texLoader, at(KING2_PART.albedo), THREE.SRGBColorSpace),
@@ -81,6 +155,7 @@ export async function loadKing2(options: { baseUrl?: string } = {}): Promise<Loa
     metalnessMap: orm,
     metalness: 1.0,
   });
+  applyKing2FireLayers(material, fireLayers);
   const userData = {
     standin: false,
     builtBy: 'blender',
@@ -116,6 +191,7 @@ export async function loadKing2(options: { baseUrl?: string } = {}): Promise<Loa
       albedo.dispose();
       normal.dispose();
       orm.dispose();
+      for (const l of fireLayers) l.tex.dispose();
     },
   };
 }

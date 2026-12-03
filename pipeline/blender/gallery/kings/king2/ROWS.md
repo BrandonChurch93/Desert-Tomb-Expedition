@@ -16,7 +16,7 @@ Suggested line for `CREDITS.md`, under "Build-time human base mesh":
 
 ## Generated pictures
 
-None. No picture was generated for King 2. Every surface is a procedural shader written in `bake_king2.py` and baked on the figure's own mesh. The only picture read is the approved sheet `T-D` (`references/approved/Desert Tomb Expedition - DS K1 - 2720x1530.png`), read by code for measures (`measure_sheet.py`) and for the colour of each front scale (`build_king2.py`, `inlay_colour`); it is not changed and no part of it is copied into a map.
+None. No picture was generated for King 2. Every surface is a procedural shader written in `bake_king2.py` and baked on the figure's own mesh. The only picture read is the approved sheet `T-D` (`references/approved/Desert Tomb Expedition - DS K1 - 2720x1530.png`), read by code for measures (`measure_sheet.py`, `measure_sheet_2.py`) and for the colour of each front scale (`build_king2.py`, `inlay_colour`); it is not changed and no part of it is copied into a map.
 
 ## Files made (for ASSETS.md)
 
@@ -39,6 +39,7 @@ bash pipeline/install_mpfb.sh                      # MPFB v2.0.18 into .tools/mp
 B=.tools/blender-4.5.17-linux-x64/blender
 
 python3 pipeline/blender/gallery/kings/king2/measure_sheet.py            # sheet_table.json, sheet_table.md
+python3 pipeline/blender/gallery/kings/king2/measure_sheet_2.py          # sheet_table_2.json (cap edge, horns, feet, rows of scales)
 $B --background --python pipeline/blender/gallery/kings/king2/build_king2.py   # out/work/k2/king2_build.blend, built_table.md
 $B --background --python pipeline/blender/gallery/kings/king2/bake_king2.py    # the .glb, the three maps, manifest.json
 
@@ -53,3 +54,7 @@ npx vitest run src/world/gallery/kings/king2.test.ts
 ## The steps of the script, kept apart for the later cut at the waist
 
 `build_king2.py` makes the figure in separate steps, each marked on its faces in the layer `k2_part` of `king2_build.blend` (1 body, 2 eyes, 3 head-dress, 4 beard, 5 robe, 6 cape, 7 what the hands hold): `make_body`, `make_eyes`, `make_headdress`, `make_beard`, `make_robe`, `make_cape`, `make_held`. The robe is one closed tube from the hem to under the cape; the cape is its own closed mantle. No work was done on the broken state.
+
+## What is not there
+
+No light is baked for King 2: the model carries the second UV set `UVLightmap`, and no lightmap is made for it yet. In the world it is lit by the hall's own lights only.
