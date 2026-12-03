@@ -36,9 +36,13 @@ PID = {n: i for i, n in enumerate(PARTS)}
 
 # The zigzag's middle line on the sheet, (height, distance from the centre line), fractions of H: measure_zigzag.py.
 # Between 0.66 and 0.50 the arms hide it on the sheet: the two turns there are CHOSEN to carry the same step on.
-ZIG = [(0.700, 0.072), (0.6615, 0.029), (0.612, 0.070), (0.563, 0.029), (0.4946, 0.061), (0.4654, 0.028), (0.4195, 0.071),
-       (0.3759, 0.028), (0.3377, 0.068), (0.3012, 0.027), (0.2615, 0.068), (0.2210, 0.030), (0.1829, 0.068), (0.1401, 0.028),
+ZIG = [(0.700, 0.072), (0.6615, 0.029), (0.612, 0.070), (0.563, 0.029), (0.4934, 0.061), (0.4636, 0.028), (0.4167, 0.071),
+       (0.3730, 0.028), (0.3347, 0.068), (0.2983, 0.027), (0.2578, 0.068), (0.2172, 0.030), (0.1783, 0.068), (0.1354, 0.028),
        (0.098, 0.066)]
+# Dec 3, 11:35 AM MT: with the sheet's own heights here, the front still read every turn below the arms higher than
+# the sheet has it, by 0.0012 H at the first turn and 0.0047 H at the last (zigzag_table.json), so that the period read
+# 0.0778 against the sheet's 0.0794. The heights above are the sheet's less that difference, turn by turn: the table
+# compares the sheet with the still, picture with picture.
 # Dec 3, 11:07 AM MT: the period read 0.003 H long (0.0822 against 0.0794) by one turn: the first one under the arms
 # stood at 0.512 H here and stands at 0.4973 on the sheet (a front still shows a turn 0.0027 H over its height here).
 # Dec 3, 10:32 AM MT, measure_zigzag_2.py (zigzag_table.json), the sheet's band on the viewer's right, where no glare
@@ -65,6 +69,21 @@ TURQ_RANGES = [(0.0, 0.155), (0.185, 0.270), (0.355, 0.420), (0.60, 1.0)]
 # before: (0.0144, 0.0212, 0.127) and (0.091, 0.314, 0.337), medians [32, 40, 99] and [84, 151, 155]
 LAPIS = (0.0176, 0.0252, 0.1302)
 TURQ = (0.093, 0.3186, 0.342)
+
+
+def stones_picture():
+    """The generated stone sheet as linear RGB, rows from the top (lapis above, turquoise below)."""
+    import os
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "generated", "king6_stones_gen.png")
+    img = bpy.data.images.load(path)
+    img.colorspace_settings.name = "Non-Color"      # the stored values as they are; made linear below
+    w_, h_ = img.size
+    px = np.empty(w_ * h_ * 4, dtype=np.float32)
+    img.pixels.foreach_get(px)
+    px = px.reshape(h_, w_, 4)[::-1, :, :3]         # Blender's rows run from the bottom
+    bpy.data.images.remove(img)
+    return np.where(px <= 0.04045, px / 12.92, ((px + 0.055) / 1.055) ** 2.4).astype(np.float32)
+
 # Gold, brought to the sheet beside Kings 5 and 7 (the lead, Dec 3, 9:12 AM MT). measure_sheet_4.py, the mid tones of
 # each figure's gold on the sheet, linear, as a ratio to red: King 5 [1, 0.300, 0.065], King 6 [1, 0.381, 0.086],
 # King 7 [1, 0.440, 0.110]. The sheet is lit warm, so its ratio is not an albedo. King 7's albedo, MEASURED by the
@@ -347,7 +366,22 @@ def main():
         by_height |= (zf >= za_) & (zf < zb_)
     is_turq = by_height ^ (hsh > 0.955)
     stone = np.where(is_turq[..., None], np.array(TURQ, dtype=np.float32), np.array(LAPIS, dtype=np.float32))
-    stone = stone * (0.82 + 0.36 * hsh)[..., None]
+    # Dec 3, 11:19 AM MT (the lead: begin the maps made from the sheet). The stones' own surface comes from a generated
+    # picture, generated/king6_stones_gen.png (recipe: generated/RECIPE.md; references T-E and LOOK): lapis with pyrite
+    # flecks in its upper half, turquoise with matrix veins in its lower half. Each piece of stone shows its own patch
+    # of that half (0.09 H of the figure to the picture's width, shifted piece by piece). The picture gives the stone's
+    # variation only: each channel is divided by its half's median, so the albedo's medians stay the sheet's (LAPIS and
+    # TURQ above, matched by measure_zigzag_2.py).
+    gen = stones_picture()
+    gh, gw = gen.shape[0] // 2, gen.shape[1]
+    gu = np.mod(xf / 0.09 + hsh * 7.31, 1.0)
+    gv = 0.06 + 0.88 * np.mod(zf / 0.09 + hsh * 3.17, 1.0)
+    gx = np.minimum(gw - 1, (gu * gw).astype(np.int32))
+    gy = np.minimum(gh - 1, (gv * gh).astype(np.int32)) + np.where(is_turq, gh, 0)
+    med_l = np.median(gen[int(0.06 * gh):int(0.94 * gh)].reshape(-1, 3), axis=0)
+    med_t = np.median(gen[gh + int(0.06 * gh):gh + int(0.94 * gh)].reshape(-1, 3), axis=0)
+    detail = gen[gy, gx] / np.where(is_turq[..., None], med_t, med_l)
+    stone = stone * np.clip(detail, 0.45, 2.6).astype(np.float32) * (0.92 + 0.16 * hsh)[..., None]
     joint = (cu < 0.11) | (cu > 0.89) | (dmin > BAND_HALF - 0.0006) | (dmin < 0.00035)
     alb = np.where(inlay[..., None], stone, alb)       # the joints between the pieces are in height and roughness only
     rough = np.where(inlay, np.where(joint, 0.62, 0.30 + 0.10 * hsh), rough)

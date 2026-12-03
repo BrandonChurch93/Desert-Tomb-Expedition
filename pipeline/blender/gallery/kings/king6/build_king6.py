@@ -1102,7 +1102,8 @@ def build():
                 brow.append(q)
         if len(brow) >= 6:
             # Dec 3, 11:07 AM MT: the sheet's brow is heavy; the roll is 0.0030 H at the nose (0.0019 before), CHOSEN
-            tube(bm, brow, lambda t: (0.0030 - 0.0014 * t) * H, segs=6)
+            # (its end at the nose thins to a half, so that it does not stand there as a block)
+            tube(bm, brow, lambda t: (0.0030 - 0.0014 * t) * min(1.0, 0.5 + 5.0 * t) * H, segs=6)
     print("[king6] eyes' openings found on the mesh (rays on the ball, width, height, middle x, middle z in H): "
           + "; ".join(f"{k}: {v[0]} {v[1]:.4f} {v[2]:.4f} {v[3]:.4f} {v[4]:.4f}" for k, v in face_rows.items()))
     bm.verts.ensure_lookup_table()

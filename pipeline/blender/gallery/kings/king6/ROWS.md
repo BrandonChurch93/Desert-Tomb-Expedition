@@ -17,11 +17,22 @@ no paid call.
 
 ## Generated pictures (for `ASSETS.md`, "Working and generated pictures")
 
-None. No picture was generated for King 6. Every map is made by script on the figure's own mesh
-(`bake_king6.py`): the gold, the zigzag inlay, the beard's curls, the rope's twist, the tower's courses and the dust
-are computed from the mesh's own positions and part ids. The zigzag's middle line is measured on the sheet `T-E` by
-`measure_zigzag.py`; its two colours are the sheet's medians (lapis sRGB 32, 40, 100; turquoise 85, 152, 157), darkened
-for the map.
+One, since Dec 3, 2026, 11:22 AM MT (the lead's word of 11:19 AM MT on step 5 of follow-up 9). Its recipe (model,
+prompt, inputs, takes) is `pipeline/blender/gallery/kings/king6/generated/RECIPE.md`.
+
+| File | What it is | Tool and model | Inputs | Takes | Recipe |
+| --- | --- | --- | --- | --- | --- |
+| `pipeline/blender/gallery/kings/king6/generated/king6_stones_gen.png` (2048x2048, sha256 `6ffa703d2917a18cd4e8d08e76897798e909b62331ba59edbe0b5237136b6bbf`, untouched as generated) | Surface sheet of King 6's inlay stones: lapis in the upper half, turquoise in the lower (`gallery.gold-kings-eight-designs`) | `generate_image`, `nano_banana_pro` | `T-E` and `LOOK`, both from `references/approved/` | 1 of 4, take 1 kept | `pipeline/blender/gallery/kings/king6/generated/RECIPE.md` |
+
+The map made from it:
+
+| File | What it is | Script or recipe |
+| --- | --- | --- |
+| `public/assets/gallery/kings/king6/king6_albedo.png` (2048x2048) | King 6's albedo; its stone texels take their variation from `king6_stones_gen.png`, each half divided by its own median so that the medians stay the sheet's; all else composed by code | `pipeline/blender/gallery/kings/king6/bake_king6.py` (`stones_picture`), `generated/RECIPE.md` |
+
+Everything else is still made by script on the figure's own mesh (`bake_king6.py`): the gold, the zigzag's course,
+the beard's curls, the rope's twist, the tower's courses and the dust. No gold surface sheet is generated yet: the
+lead's word is that gold and lights stay alone until they are judged on the landing.
 
 ## Built assets (for `ASSETS.md`, "Built assets")
 
@@ -69,6 +80,8 @@ python3 pipeline/blender/gallery/kings/king6/measure_foot.py        # the foot b
 $B --background --python pipeline/blender/gallery/kings/king6/bake_king6.py -- --still out/work/king6/maps.png
 # 3b. the zigzag and the stones' colours on the sheet, on that still and in the albedo (writes zigzag_table.json)
 python3 pipeline/blender/gallery/kings/king6/measure_zigzag_2.py out/work/king6/maps.png public/assets/gallery/kings/king6/king6_albedo.png
+# 3c. one finger's height on the sheet and on that still, at the rod and at the rope (writes fingers_table.json)
+python3 pipeline/blender/gallery/kings/king6/measure_fingers.py out/work/king6/maps.png
 # 4. the fire light of his place, on the second UV set (writes the two fire layers and their json)
 $B --background --python pipeline/blender/gallery/kings/king6/bake_king6_light.py
 # 5. the manifest
@@ -229,3 +242,11 @@ python3 pipeline/blender/gallery/kings/king6/measure_world_still.py out/work/sti
   (0.060 H). The sheet's finger thickness itself is not measured by code: UNKNOWN.
 - Tilt p99 0.1916 -> 0.1931 (King 1: 0.1969). Triangles 40,650 -> 41,310 (King 1: 40,676).
 - The view `gallery.king6.face` in `src/core/engine.ts` (lines marked `// King 6`): the face from the aisle.
+- Follow-up 9 (the lead, Dec 3, 11:07 AM MT). The eyes are open: an upper and a lower lid (raised rolls, the upper
+  1.4 and the lower 0.75 of 0.0013 H) round a plain gold ball without iris or pupil; the ball's depths are CHOSEN.
+  The brow roll is 0.0030 H thick at the nose (0.0019 before), thinning to the temple and at its end by the nose.
+  The fists are solved to 0.0630 H high (0.0600 before) after `measure_fingers.py`, which finds the creases between
+  the fingers on the sheet and on the front still; its strips spread by about 0.003 H. The zigzag's first turn under
+  the arms stands at the sheet's height (0.4946 H in code; 0.512 before), which was the cause of the long period.
+- Since the merge of the gallery's second landing (`origin/main` `f4335ff`), the view `gallery.king6.close` is main's;
+  this branch keeps `gallery.king6.face` in `src/core/engine.ts` (lines marked `// King 6`).
