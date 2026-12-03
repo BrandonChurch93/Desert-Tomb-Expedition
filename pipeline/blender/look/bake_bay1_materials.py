@@ -257,47 +257,84 @@ def build_all_materials(cc0):
     gen_pillar_bands = load_generated_sheet("pillar_left2_painted_bands_gen.png")
     gen_wall_mural = load_generated_sheet("wall_left_bay1_painting_gen.png")
 
-    # 2a. King 1 chevron/inlay robe driven by untouched generated surface sheet (T-D + LOOK reference)
-    #     Boost lapis blue vs antique gold bands cleanly so both read vivid lapis blue & gold under warm amber torchlight!
+    # 2a. King 1 single-V centred chevron robe (Follow-Up 10 Point 4):
+    #     ONE single downward-pointing V per band spanning the robe's whole width (point down on front midline u=0),
+    #     10 blue bands alternating with TRUE metallic gold bands matching king_gold's exact metal surface,
+    #     preserving fine surface grain from the generated sheet gen_king_sheath + CC0 metal_plate_02!
     _, nodes, links, bsdf, _, tc = _make_base_shader("king_lapis")
-    tex_ks = _add_uvsource_tex(nodes, links, gen_king_sheath, extension="REPEAT")
-    sep_ks = nodes.new("ShaderNodeSeparateColor")
-    links.new(tex_ks.outputs["Color"], sep_ks.inputs["Color"])
-    sub_rg = nodes.new("ShaderNodeMath")
-    sub_rg.operation = "SUBTRACT"
-    links.new(sep_ks.outputs["Red"], sub_rg.inputs[0])
-    links.new(sep_ks.outputs["Blue"], sub_rg.inputs[1])
-    ramp_g = nodes.new("ShaderNodeValToRGB")
-    ramp_g.color_ramp.elements[0].position = 0.04
-    ramp_g.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
-    ramp_g.color_ramp.elements[1].position = 0.22
-    ramp_g.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
-    links.new(sub_rg.outputs["Value"], ramp_g.inputs["Fac"])
-    # Vivid royal lapis blue on dark chevron bands, bright hammered gold on warm chevron bands
-    col_chev = _mix_rgb(nodes, links, ramp_g.outputs["Color"], (0.05, 0.30, 0.98, 1.0), (0.95, 0.76, 0.28, 1.0))
-    # Preserve fine texture detail from the generated sheet via soft multiply modulation
-    col_chev = _mix_rgb(nodes, links, 0.18, col_chev, tex_ks.outputs["Color"], blend="OVERLAY")
-    col = _add_ao_dirt(nodes, links, col_chev, dirt_col=(0.02, 0.06, 0.20, 1.0), strength=0.22, dist=0.14)
-    links.new(col, bsdf.inputs["Base Color"])
-    _wire_gen_gold_mask_pbr(
-        nodes, links, tex_ks.outputs["Color"], bsdf,
-        met_hi=0.82, met_lo=0.05, r_gold=0.30, r_pigment=0.40, bump_str=0.52, bump_dist=0.007,
-    )
+    uv_src = nodes.new("ShaderNodeUVMap")
+    uv_src.uv_map = "UVSource"
+    sep_uv = nodes.new("ShaderNodeSeparateXYZ")
+    links.new(uv_src.outputs["UV"], sep_uv.inputs["Vector"])
+    # Single downward-pointing V: phase = (v - 0.22 * u) * 10.0  -> at midline u=0 the band dips DOWN, 10 full bands!
+    mul_u = nodes.new("ShaderNodeMath")
+    mul_u.operation = "MULTIPLY"
+    mul_u.inputs[1].default_value = 0.22
+    links.new(sep_uv.outputs["X"], mul_u.inputs[0])
+    sub_v = nodes.new("ShaderNodeMath")
+    sub_v.operation = "SUBTRACT"
+    links.new(sep_uv.outputs["Y"], sub_v.inputs[0])
+    links.new(mul_u.outputs["Value"], sub_v.inputs[1])
+    mul_10 = nodes.new("ShaderNodeMath")
+    mul_10.operation = "MULTIPLY"
+    mul_10.inputs[1].default_value = 10.0
+    links.new(sub_v.outputs["Value"], mul_10.inputs[0])
+    # Wrap to [0, 1) via FRACT -> 0.0..0.52 = lapis blue band, 0.52..1.0 = metallic gold band
+    fract_v = nodes.new("ShaderNodeMath")
+    fract_v.operation = "FRACT"
+    links.new(mul_10.outputs["Value"], fract_v.inputs[0])
+    ramp_band = nodes.new("ShaderNodeValToRGB")
+    ramp_band.color_ramp.elements[0].position = 0.50
+    ramp_band.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
+    ramp_band.color_ramp.elements[1].position = 0.54
+    ramp_band.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
+    links.new(fract_v.outputs["Value"], ramp_band.inputs["Fac"])
 
-    # 2b. King 1 collar/circlet inlays (bright sky-turquoise beads, terracotta red lines, bright royal lapis blue collar bands)
+    # Fine surface grain from untouched generated sheet + CC0 metal_plate_02
+    tex_ks = _add_uvsource_tex(nodes, links, gen_king_sheath, extension="REPEAT")
+    tex_km = _add_box_tex(nodes, links, metal["diff"], tc.outputs["Object"], (2.6, 2.6, 2.6))
+    gold_albedo = _mix_rgb(nodes, links, 0.18, (0.90, 0.72, 0.26, 1.0), tex_km.outputs["Color"], blend="MULTIPLY")
+    lapis_albedo = _mix_rgb(nodes, links, 0.14, (0.03, 0.24, 0.96, 1.0), tex_ks.outputs["Color"], blend="OVERLAY")
+    col_chev = _mix_rgb(nodes, links, ramp_band.outputs["Color"], lapis_albedo, gold_albedo)
+    col = _add_ao_dirt(nodes, links, col_chev, dirt_col=(0.02, 0.05, 0.16, 1.0), strength=0.20, dist=0.14)
+    links.new(col, bsdf.inputs["Base Color"])
+
+    # Drive Metallic (0.05 on lapis, 0.90 on gold -> exact same metal as skin!) and Roughness (0.40 lapis, 0.28 gold)
+    mr_met = nodes.new("ShaderNodeMapRange")
+    mr_met.inputs["To Min"].default_value = 0.05
+    mr_met.inputs["To Max"].default_value = 0.90
+    links.new(ramp_band.outputs["Color"], mr_met.inputs["Value"])
+    links.new(mr_met.outputs["Result"], bsdf.inputs["Metallic"])
+
+    mr_r = nodes.new("ShaderNodeMapRange")
+    mr_r.inputs["To Min"].default_value = 0.40
+    mr_r.inputs["To Max"].default_value = 0.28
+    links.new(ramp_band.outputs["Color"], mr_r.inputs["Value"])
+    links.new(mr_r.outputs["Result"], bsdf.inputs["Roughness"])
+
+    # Crisp inlaid bevel bump at band boundaries + metal micro-normal
+    bump_k = nodes.new("ShaderNodeBump")
+    bump_k.inputs["Strength"].default_value = 0.45
+    bump_k.inputs["Distance"].default_value = 0.005
+    links.new(ramp_band.outputs["Color"], bump_k.inputs["Height"])
+    links.new(bump_k.outputs["Normal"], bsdf.inputs["Normal"])
+
+    # 2b. King 1 collar/circlet inlays (pure cyan-turquoise beads that stay turquoise under amber torch, terracotta red lines, vivid lapis blue collar bands)
     for mname, tint, r_lo, r_hi, met in [
-        ("king_turquoise", (0.04, 0.78, 1.00, 1.0), 0.16, 0.32, 0.04),
-        ("king_terracotta", (0.72, 0.14, 0.06, 1.0), 0.32, 0.52, 0.02),
-        ("king_obsidian", (0.06, 0.32, 0.98, 1.0), 0.20, 0.38, 0.05),
+        ("king_turquoise", (0.00, 0.86, 1.00, 1.0), 0.14, 0.26, 0.05),
+        ("king_terracotta", (0.76, 0.13, 0.05, 1.0), 0.30, 0.48, 0.02),
+        ("king_obsidian", (0.04, 0.28, 0.98, 1.0), 0.18, 0.34, 0.05),
     ]:
         _, nodes, links, bsdf, _, tc = _make_base_shader(mname)
         tex_p = _add_box_tex(nodes, links, plaster["diff"], tc.outputs["Object"], (2.5, 2.5, 2.5))
-        col = _mix_rgb(nodes, links, 0.12, tint, tex_p.outputs["Color"], blend="MULTIPLY")
-        col = _add_ao_dirt(nodes, links, col, dirt_col=(0.02, 0.05, 0.14, 1.0), strength=0.24, dist=0.12)
+        # Keep turquoise pure cyan-turquoise (no warm plaster multiply that shifts it green under amber torchlight!)
+        mix_amt = 0.02 if mname == "king_turquoise" else 0.10
+        col = _mix_rgb(nodes, links, mix_amt, tint, tex_p.outputs["Color"], blend="MULTIPLY")
+        col = _add_ao_dirt(nodes, links, col, dirt_col=(0.01, 0.06, 0.16, 1.0), strength=0.18, dist=0.10)
         links.new(col, bsdf.inputs["Base Color"])
         bsdf.inputs["Metallic"].default_value = met
         _remap_roughness(nodes, links, plaster["rough"], tc.outputs["Object"], (2.5, 2.5, 2.5), r_lo, r_hi, bsdf)
-        _wire_normal(nodes, links, plaster["nor_gl"], tc.outputs["Object"], (2.5, 2.5, 2.5), 0.22, bsdf)
+        _wire_normal(nodes, links, plaster["nor_gl"], tc.outputs["Object"], (2.5, 2.5, 2.5), 0.20, bsdf)
 
     # 3. Plinth weathered grey-buff sandstone + drifted sand collar at floor
     _, nodes, links, bsdf, _, tc = _make_base_shader("plinth_stone")
@@ -367,21 +404,58 @@ def build_all_materials(cc0):
     bsdf.inputs["Roughness"].default_value = 0.90
 
     # 7. Painted side wall panel driven by generated wall mural wall_left_bay1_painting_gen.png (LOOK + S08 reference)
-    #    Shift the dark brownish upper wall plaster toward deep royal tomb blue (matching LOOK) while preserving the painted figure & dado bands
+    #    Follow-Up 10 Point 9: Deep, saturated ultramarine blue upper field (low green so amber torchlight keeps it rich blue,
+    #    not grey-green!) plus crisp horizontal colour bands (gold, turquoise, terracotta, gold) above the red dado matching LOOK.
     for mname in ("wall_blue_plaster", "wall_dado_red", "wall_trim_gold", "wall_exposed_stone"):
         _, nodes, links, bsdf, _, tc = _make_base_shader(mname)
         tex_wm = _add_uvsource_tex(nodes, links, gen_wall_mural, extension="EXTEND")
-        # Identify dark low-red upper plaster background (R < 0.22) vs vivid painted red figure / gold / white kilt
         sep_w = nodes.new("ShaderNodeSeparateColor")
         links.new(tex_wm.outputs["Color"], sep_w.inputs["Color"])
+        # Shift dark/mid background plaster (R < 0.28) strongly to deep saturated ultramarine blue (0.01, 0.06, 0.78)
         ramp_bg = nodes.new("ShaderNodeValToRGB")
-        ramp_bg.color_ramp.elements[0].position = 0.06
-        ramp_bg.color_ramp.elements[0].color = (0.85, 0.85, 0.85, 1.0)
-        ramp_bg.color_ramp.elements[1].position = 0.24
+        ramp_bg.color_ramp.elements[0].position = 0.08
+        ramp_bg.color_ramp.elements[0].color = (0.96, 0.96, 0.96, 1.0)
+        ramp_bg.color_ramp.elements[1].position = 0.28
         ramp_bg.color_ramp.elements[1].color = (0.0, 0.0, 0.0, 1.0)
         links.new(sep_w.outputs["Red"], ramp_bg.inputs["Fac"])
-        col_w = _mix_rgb(nodes, links, ramp_bg.outputs["Color"], tex_wm.outputs["Color"], (0.03, 0.16, 0.52, 1.0))
-        col = _add_ao_dirt(nodes, links, col_w, dirt_col=(0.015, 0.03, 0.10, 1.0), strength=0.30, dist=0.30)
+        col_w = _mix_rgb(nodes, links, ramp_bg.outputs["Color"], tex_wm.outputs["Color"], (0.012, 0.065, 0.78, 1.0))
+
+        # Add crisp horizontal decorative colour bands above the red dado (UVSource.y in 0.29..0.38) matching LOOK
+        uv_w = nodes.new("ShaderNodeUVMap")
+        uv_w.uv_map = "UVSource"
+        sep_wuv = nodes.new("ShaderNodeSeparateXYZ")
+        links.new(uv_w.outputs["UV"], sep_wuv.inputs["Vector"])
+        # Band mask in v=[0.29..0.375]
+        band_ramp = nodes.new("ShaderNodeValToRGB")
+        band_ramp.color_ramp.interpolation = "CONSTANT"
+        el0 = band_ramp.color_ramp.elements[0]
+        el0.position = 0.0
+        el0.color = (0.0, 0.0, 0.0, 1.0)
+        el1 = band_ramp.color_ramp.elements[1]
+        el1.position = 0.295
+        el1.color = (0.85, 0.64, 0.16, 1.0)  # gold band
+        for pos, col_b in [
+            (0.312, (0.02, 0.45, 0.68, 1.0)),  # turquoise-blue band
+            (0.332, (0.68, 0.16, 0.06, 1.0)),  # terracotta red band
+            (0.352, (0.85, 0.64, 0.16, 1.0)),  # upper gold band
+            (0.370, (0.0, 0.0, 0.0, 1.0)),
+        ]:
+            e = band_ramp.color_ramp.elements.new(pos)
+            e.color = col_b
+        links.new(sep_wuv.outputs["Y"], band_ramp.inputs["Fac"])
+        # Mask = 1 inside [0.295, 0.370]
+        mask_ramp = nodes.new("ShaderNodeValToRGB")
+        mask_ramp.color_ramp.interpolation = "CONSTANT"
+        mask_ramp.color_ramp.elements[0].position = 0.0
+        mask_ramp.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
+        mask_ramp.color_ramp.elements[1].position = 0.295
+        mask_ramp.color_ramp.elements[1].color = (0.88, 0.88, 0.88, 1.0)
+        e_end = mask_ramp.color_ramp.elements.new(0.370)
+        e_end.color = (0.0, 0.0, 0.0, 1.0)
+        links.new(sep_wuv.outputs["Y"], mask_ramp.inputs["Fac"])
+        col_w = _mix_rgb(nodes, links, mask_ramp.outputs["Color"], col_w, band_ramp.outputs["Color"])
+
+        col = _add_ao_dirt(nodes, links, col_w, dirt_col=(0.01, 0.02, 0.12, 1.0), strength=0.28, dist=0.30)
         links.new(col, bsdf.inputs["Base Color"])
         _wire_gen_gold_mask_pbr(
             nodes, links, tex_wm.outputs["Color"], bsdf,
@@ -428,8 +502,12 @@ def _rewire_for_emit_channel(mat, channel):
         else:
             emit.inputs["Color"].default_value = inp.default_value
     elif channel == "METALLIC":
-        m_val = float(bsdf.inputs["Metallic"].default_value)
-        emit.inputs["Color"].default_value = (m_val, m_val, m_val, 1.0)
+        inp = bsdf.inputs["Metallic"]
+        if inp.is_linked:
+            nt.links.new(inp.links[0].from_socket, emit.inputs["Color"])
+        else:
+            m_val = float(inp.default_value)
+            emit.inputs["Color"].default_value = (m_val, m_val, m_val, 1.0)
     nt.links.new(emit.outputs["Emission"], out.inputs["Surface"])
 
 
@@ -510,9 +588,9 @@ def bake_part(low_name, res):
     scene = bpy.context.scene
     scene.render.bake.use_selected_to_active = True
     if low_name == "king_left1":
-        # Ultra-tight cage matching 1:1 un-subsurfed high/low human surface eliminates black specks on face & jagged fragments on fists
-        scene.render.bake.cage_extrusion = 0.0015
-        scene.render.bake.max_ray_distance = 0.005
+        # Identically triangulated human surface + tight cage eliminates missed-ray dark specks on lids, nostril & fists!
+        scene.render.bake.cage_extrusion = 0.0008
+        scene.render.bake.max_ray_distance = 0.008
         scene.render.bake.margin = 10
     else:
         scene.render.bake.cage_extrusion = 0.045
