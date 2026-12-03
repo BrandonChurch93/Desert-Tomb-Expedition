@@ -55,7 +55,11 @@ GASH_LIN = (0.020, 0.013, 0.008)  # the gash in the foot block: near black, warm
 # nothing at both ends; colour, metalness, roughness and occlusion change only toward its depth. The sheet gives no depth
 # (a flat picture): half its breadth, STATED.
 GASH = {"len": 0.2461, "breadth": 0.0042 * 3.5}  # metres; main() reads the build's own numbers off the object
-GASH_DEPTH_SHARE = 0.5   # depth = this share of the breadth
+# Second take of round 11 (measure_gash_render.py on the first take's front still): of a groove 0.0042 H from rim to rim only its
+# depth reads dark, 0.0026 H broad by the sheet's own measure (the dark run), 0.62 of the groove. The sheet's 0.0042 H is that
+# dark run. So the groove is carved 1.6 times as broad from rim to rim, and its depth stays half the sheet's breadth (STATED).
+GASH_RIM_SHARE = 1.6     # rim to rim = this times the sheet's dark breadth
+GASH_DEPTH_SHARE = 0.5 / GASH_RIM_SHARE   # depth = this share of the rim-to-rim breadth = half the sheet's dark breadth
 GASH_DARK = 0.90         # how much of GASH_LIN the deepest line takes
 GASH_AO = 0.75           # how much occlusion the deepest line takes
 HEM_BAND = 0.012         # a plain gold edge above the hem (round 8: 0.035 before; the sheet's scales end at about 0.105 H, right over the seam)
@@ -449,7 +453,7 @@ def main():
         return
 
     if obj.get("king7_gash"):
-        GASH["len"], GASH["breadth"] = float(obj["king7_gash"][0]), float(obj["king7_gash"][1])
+        GASH["len"], GASH["breadth"] = float(obj["king7_gash"][0]), float(obj["king7_gash"][1]) * GASH_RIM_SHARE
     tile_col, tile_dat = scale_tile()
     if os.environ.get("K7_SHEET_TILE", "1") != "0" and os.path.exists(sheet_tile.GENERATED):
         # round 11: the pattern's drawing comes from the generated sheet (generated/RECIPE.md); the gold stays the hall's one gold
