@@ -24,7 +24,14 @@ const check = (part, ok, what, text) => { checks.push(ok); lines.push(`${part} |
 const at = (p) => `x ${f3(p[0])} y ${f3(p[1])} z ${f3(p[2])}`;
 const one = (actions) => (actions.length ? actions.map((a) => `${a.hand} hand ${a.kind} at tick ${a.tick}: ${a.action} (${a.detail})`).join('; ') : 'no action');
 const rect = (q) => `x ${f3(q[0])} to ${f3(q[2])}, y ${f3(q[1])} to ${f3(q[3])}`;
-const over = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+/** The part of box b's edges in an eye view that the edges a lie over, from 0 to 1. */
+const covered = (a, b) => {
+  const ox = Math.min(a[2], b[2]) - Math.max(a[0], b[0]);
+  const oy = Math.min(a[3], b[3]) - Math.max(a[1], b[1]);
+  const area = (b[2] - b[0]) * (b[3] - b[1]);
+  return ox > 0 && oy > 0 && area > 0 ? (ox * oy) / area : 0;
+};
+const OVER_PART = 0.001; // a line counts as lying over a box when it lies over more than this part of it
 
 const e = await openEmulator({ tier: 'rough' });
 const w = wearer(e, config);
@@ -50,10 +57,11 @@ function against(part, r, sprite, thing, label) {
   const t = r.things[thing];
   const eyes = sprite.inEyes.map((v, i) => {
     const tv = t.inEyes[i];
-    return { lies: over(v.rect, tv.rect), nearer: v.far < tv.far, words: v, thing: tv };
+    const part = covered(v.rect, tv.rect);
+    return { part, lies: part > OVER_PART, nearer: v.far < tv.far, words: v, thing: tv };
   });
   const hides = eyes.some((x) => x.lies && x.nearer);
-  say(part, `${label} | ${['left', 'right'].map((n, i) => `${n} eye: words ${rect(eyes[i].words.rect)}, ${f3(eyes[i].words.far)} m off; the ${thing}'s box ${rect(eyes[i].thing.rect)}, ${f3(eyes[i].thing.far)} m off; words over the box: ${eyes[i].lies}`).join(' | ')}`);
+  say(part, `${label} | ${['left', 'right'].map((n, i) => `${n} eye: words ${rect(eyes[i].words.rect)}, ${f3(eyes[i].words.far)} m off; the ${thing}'s box ${rect(eyes[i].thing.rect)}, ${f3(eyes[i].thing.far)} m off; the words lie over ${(eyes[i].part * 100).toFixed(1)} % of the box`).join(' | ')}`);
   return hides;
 }
 function reading(part, r, sprite, label) {
@@ -138,16 +146,32 @@ try {
     sp = drawnFor(r, up);
     if (sp) {
       reading('dropped words', r, sp, `"${up.text}", ${r.tick - letGoTick} ticks after the brush was let go`);
-      check('dropped words', !against('dropped words', r, sp, 'brush', `"${up.text}" against the brush`), 'the words above a dropped thing do not hide it, in either eye view, seen from a standing head', `the walker stands ${f3(Math.hypot(lies[0] - r.walker.x, lies[2] - r.walker.z))} m from the brush`);
+      const b = r.things.brush.box;
+      say('dropped words', `the brush's box in the world is ${f3(b[3] - b[0])} m by ${f3(b[4] - b[1])} m (up) by ${f3(b[5] - b[2])} m; its words stand ${f3(up.worldPosition[1] - lies[1])} m above where it lies`);
+      check('dropped words', !against('dropped words', r, sp, 'brush', `"${up.text}" against the brush, the head looking down at the words`), 'the words above a dropped thing lie over its box in neither eye view, from a standing head beside it', `the walker stands ${f3(Math.hypot(lies[0] - r.walker.x, lies[2] - r.walker.z))} m across the floor from the brush, where he let it go; a line counts as over a box when it lies over more than ${OVER_PART * 100} % of it. The box is larger than the thing: whether the thing itself is hidden where this fails is UNKNOWN`);
     } else check('dropped words', false, 'the dropped words are drawn', 'no drawn line stands where the state has the message');
   } else check('dropped words', false, 'the dropped words come', `no dropped words ${r.tick - letGoTick} ticks after the let-go`);
 
   // Away from the brush round the camp's solids until just short of dropFarM, then backward, facing it, tick by tick.
   await w.setHead([0, 1.6, 0]);
   const dist = (x) => Math.hypot(lies[0] - x.walker.x, lies[1] - x.walker.y, lies[2] - x.walker.z);
+  const stops = [1.0, 2.0, 3.0];
   for (const p of [CAMP_WAY_OUT[1], CAMP_WAY_OUT[2], [20.0, 49.0]]) {
     for (let i = 0; i < 80; i++) {
       r = await e.report();
+      if (stops.length && dist(r) > stops[0]) {
+        const want = stops.shift();
+        await e.set({ left: { stick: [0, 0] } });
+        const now = of(r, 'brush', 'dropped_above')[0];
+        if (now) {
+          const x = await lookAndRead(now.worldPosition);
+          const s2 = drawnFor(x, now);
+          if (s2) {
+            reading('dropped words', x, s2, `"${now.text}" from ${f3(dist(x))} m`);
+            check('dropped words', !against('dropped words', x, s2, 'brush', `"${now.text}" against the brush from ${f3(dist(x))} m`), `the words above a dropped thing lie over its box in neither eye view, from a standing head more than ${want} m off`, `the walker is ${f3(dist(x))} m from the brush at tick ${x.tick}`);
+          } else check('dropped words', false, `the dropped words are drawn from more than ${want} m off`, 'no drawn line stands where the state has the message');
+        } else check('dropped words', false, `the dropped words stand from more than ${want} m off`, 'no such message in the state');
+      }
       if (dist(r) > M.dropFarM - 0.35 || Math.hypot(p[0] - r.walker.x, p[1] - r.walker.z) < 0.15) break;
       await w.look(Math.atan2(-(p[0] - r.walker.x), -(p[1] - r.walker.z)));
       await e.set({ left: { stick: [0, -1] } });
@@ -214,24 +238,28 @@ try {
   check('out of reach', wordsSeen === 0, 'a thing out of reach gets no words, and none when it comes back', `${wordsSeen} messages for the sun disc in ${reads} readings, every 15 ticks`);
   check('out of reach', r.tools.disc.location === 'rides_at' && backAt !== null && backAt - goneTick >= M.returnSeconds * HZ - 15 && backAt - goneTick <= M.returnSeconds * HZ + 15, 'it is back where it rides after returnSeconds', `let go at tick ${goneTick}; first read back at tick ${backAt}, ${backAt - goneTick} ticks after (returnSeconds is ${M.returnSeconds * HZ} ticks; read every 15); the sun disc is ${r.tools.disc.location}`);
 
-  // Down the shaft under the blade bridge: the walker is put on the bridge and lets the thing go beside it.
-  await e.place(0.5, -58, 0);
+  // Down the shaft under the blade bridge: the walker is put on the near ledge and lets the thing go past its edge.
+  await e.place(0.5, -55.7, 0);
   await e.step(1);
   r = await hand('out of reach', 'disc', 'right', rideOf(await e.report()), 'the satchel, where it rides', 1, 'pickup', 'main_hand');
   await w.setHead([0, 1.6, 0]);
   r = await e.report();
-  const overShaft = [1.75, r.walker.y + 1.0, -58];
+  const overShaft = [0.5, r.walker.y + 1.2, -56.5];
   const farShaft = await reach('right', overShaft);
   actions = await w.grip('right', 0);
   r = await e.report();
   const shaftTick = r.tick;
   const fell = r.tools.disc.position;
-  say('out of reach', `the shaft under the blade bridge: the walker is put on the bridge at ${at([r.walker.x, r.walker.y, r.walker.z])}; the right hand lets the sun disc go at ${at(overShaft)}, ${f3(farShaft)} m from the head, 0.95 m past the bridge's edge (the layout's "Stone bridge, no rails" is 1.6 m wide), over the layout's "Shaft void"; ${one(actions)}; the sun disc is now ${r.tools.disc.location} at ${at(fell)}`);
+  say('out of reach', `the shaft under the blade bridge: the walker is put on the layout's "Near ledge" (z -56 to -54) at ${at([r.walker.x, r.walker.y, r.walker.z])}; the right hand lets the sun disc go at ${at(overShaft)}, ${f3(farShaft)} m from the head, 0.5 m past the ledge's edge, over the shaft (in the layout the shaft lies from z -56 to -63.5 and goes down to y -15.5; the layout's bridge hangs down in it until its chain is pulled); ${one(actions)}; the sun disc is now ${r.tools.disc.location} at ${at(fell)}`);
   r = await stepTo(shaftTick + M.dropSeconds * HZ + 2, 30);
   const shaftWords = of(r, 'disc');
-  say('out of reach', `${r.tools.disc.location === 'unreachable' ? 'the thing is out of reach' : `NOT AS THE KIT HAS IT: the thing is ${r.tools.disc.location} at y ${f3(fell[1])}, level with the bridge's floor (y ${f3(r.walker.y)}): the live floor (src/scenes/colliders.ts, floorHeightAt) is flat across the whole bridge chamber and has no shaft, so a thing cannot fall down it and the walker himself can step off the bridge; ${shaftWords.length ? `its dropped words "${shaftWords[0].text}" come after dropSeconds` : 'no words came'}. The floor is the world's, not this branch's`}`);
+  say('out of reach', `${r.tools.disc.location === 'unreachable' ? 'the thing is out of reach' : `NOT AS THE KIT HAS IT: the thing is ${r.tools.disc.location} at y ${f3(fell[1])}, level with the ledge's floor (y ${f3(r.walker.y)}): the live floor (src/scenes/colliders.ts, floorHeightAt) gives the ledge's height there and no shaft, so a thing does not fall down it; ${shaftWords.length ? `its dropped words "${shaftWords[0].text}" come after dropSeconds` : 'no words came'}. The floor is the world's, not this branch's`}`);
   say('out of reach', 'MISSING: behind a dropped slab and under the sand of the escape: the slabs of the key room do not drop and the escape does not run in the live code, so no hand can let a thing go there');
   // The disc is taken up again so that nothing lies about for the rooms below.
+  await w.setHead([0, 1.6, 0]);
+  await w.walkTo([fell[0], fell[2]], { stop: 0.45, perFrame: 2 });
+  r = await e.report();
+  say('out of reach', `the walker walks by the left stick toward the thing and stands at ${at([r.walker.x, r.walker.y, r.walker.z])}: ${r.walker.z < -56 ? `${f3(-56 - r.walker.z)} m past the ledge's edge, at the ledge's own height, where the layout has the shaft: the live floor lets the walker stand over the shaft with the bridge not raised` : 'still on the ledge'}`);
   r = await hand('out of reach', 'disc', 'right', [fell[0], fell[1] + 0.03, fell[2]], 'where it lies', 1, 'pickup', 'main_hand');
   r = await hand('out of reach', 'disc', 'right', rideOf(r), 'the satchel, where it rides', 0, 'holster', 'rides_at');
   await w.setHead([0, 1.6, 0]);
