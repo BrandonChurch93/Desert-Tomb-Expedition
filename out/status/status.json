@@ -64,7 +64,7 @@
         "file": "out/work/stills/heavy-test.fixed.rough.1280x720.png",
         "width": 1280,
         "height": 720,
-        "written": "Dec 2, 2026, 7:42 PM MT",
+        "written": "Dec 2, 2026, 8:44 PM MT",
         "sha256": "a9b776032d455edfc09657f0ddefd4a21e985d396eb3543739150144dd3eeccb",
         "bytes": 1231319
       }
@@ -137,7 +137,7 @@
       "of": "out/status/Desert Tomb Expedition - Status Still 04 heavy-test.fixed.preview - 1280x720.png"
     }
   ],
-  "liveAddress": "the working address, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q . It is the private working copy on this chat's own hosting (`host.whileBuilding`), put up Dec 2, 2026, 7:43 PM MT from the built files of commit `01fbd04` (\"Workspace record\", the working deploy). It is not published: it opens for Brandon from the thread, and a look without an account does not get the world. What it shows today is the heavy test scene of Phase 0, not the world. The live address on Vercel: none yet. Nothing goes to Vercel before Brandon's go (addendum 001, Part A)",
+  "liveAddress": "the working address, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q . It is the private working copy on this chat's own hosting (`host.whileBuilding`), first put up Dec 2, 2026, 7:43 PM MT and put up again at 8:42 PM MT from the built files of commit `18e3346` (\"Workspace record\", the working deploy). It is not published: it opens for Brandon from the thread, and a look without an account does not get the world. What it shows today is the heavy test scene of Phase 0, not the world. The live address on Vercel: none yet. Nothing goes to Vercel before Brandon's go (addendum 001, Part A)",
   "score": {
     "project": null,
     "lowestUnit": null,
@@ -152,7 +152,7 @@
     "running": false,
     "halfHours": 18,
     "leftBeforeBuildDoneHours": 18,
-    "lastTick": "Dec 2, 2026, 8:23 PM MT"
+    "lastTick": "Dec 2, 2026, 8:44 PM MT"
   },
   "credits": {
     "spent": 0,
@@ -172,8 +172,8 @@
   ],
   "record": {
     "project": "Desert Tomb Expedition",
-    "when": "Dec 2, 2026, 8:23 PM MT",
-    "commit": "ba9d993",
+    "when": "Dec 2, 2026, 8:44 PM MT",
+    "commit": "18e3346",
     "branch": "main",
     "workingTreeClean": false,
     "machine": {
