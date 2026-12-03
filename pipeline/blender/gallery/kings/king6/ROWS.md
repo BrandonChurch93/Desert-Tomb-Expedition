@@ -260,3 +260,24 @@ python3 pipeline/blender/gallery/kings/king6/measure_hall_colours.py out/work/st
   before, 0.0792 after; every turn within 0.0008 H; `zigzag_table.json`).
 - Since the merge of the gallery's second landing (`origin/main` `f4335ff`), the view `gallery.king6.close` is main's;
   this branch keeps `gallery.king6.face` in `src/core/engine.ts` (lines marked `// King 6`).
+- Follow-up 10 (the lead, Dec 3, 11:44 AM MT). The branch holds `main`'s third landing (`76b7899`).
+  The stones in the hall (`measure_hall_colours.py`, the close view, sRGB medians of the still's pixels under the
+  stones): with the albedo at the sheet's medians the lapis showed [30, 14, 14] and the turquoise [50, 61, 28]. Their
+  metal is 0.000 and their roughness 0.46: they mirror nothing. The hall's fire light holds little blue, and a stone
+  shows its albedo times that light. The albedo is now set for that light (CHOSEN, `LAPIS` and `TURQ` in
+  `bake_king6.py`): lapis [27, 79, 248], turquoise [77, 168, 255]; in the hall they show [33, 44, 103] and
+  [60, 100, 102] (the sheet: [36, 44, 101] and [85, 152, 157]). This departs from "the albedo keeps the sheet's
+  colours" for the stones alone; under white light (the front still with maps) they are brighter than the sheet's.
+  King 1's blue stripes (albedo [38, 61, 255], metal 0.05, roughness 0.34) show [3, 2, 13] at the look view.
+- The eyeballs: occlusion 0.25 -> 0.85, roughness 0.345 -> 0.52, metal as the gold's. In the face view they showed
+  [173, 68, 5] before and [176, 68, 5] after (linear luminance 0.131, 0.130; the cheeks under them 0.057, 0.062): by
+  this measure the balls were not darker than the face on the third landing, before or after.
+- The fire sheets are baked with the hall's emitter (`hall_emitter` in `bake_king6_light.py`, from
+  `pipeline/blender/gallery/architecture/bake_lightmaps.py` at `41f56e5`): left 2 peak 5.847 -> 11.707, mean 0.0976 ->
+  0.2258; left 3 peak 3.248 -> 6.168, mean 0.0812 -> 0.1736. In the hall (`measure_world_parts.py`, linear luminance):
+  tower front 0.0600 -> 0.0646, cap front 0.1744 -> 0.2053, chest front 0.0571 -> 0.0727.
+- The fingers (`measure_fingers.py`): the fists are solved to 0.0645 H (0.0630 before; 0.0660 read 0.0126 at both).
+  Sheet 0.0117 at the rod and 0.0123 at the rope; the front still 0.0122 and 0.0122 (0.0112 and 0.0111 before).
+- The gold's hammer marks come from the generated sheet `generated/king6_gold_gen.png` (take 1 of 4): relief into the
+  normal map, specks and hollows into the roughness, hollows into the occlusion. Tilt p99 0.1931 -> 0.1932 (King 1:
+  0.1969); the robe's mean tilt 0.0306. Triangles 41,182 (King 1: 40,676).

@@ -149,73 +149,103 @@
     {
      "x": -0.0846,
      "creases_at": [
-      0.6372,
+      0.6364,
       0.6235,
       0.612
      ],
-     "finger": 0.0126,
-     "depth": 0.164
+     "finger": 0.0122,
+     "depth": 0.155
     },
     {
      "x": -0.077,
      "creases_at": [
       0.6212,
-      0.609,
-      0.596
+      0.6082,
+      0.5953
      ],
-     "finger": 0.0126,
-     "depth": 0.138
+     "finger": 0.013,
+     "depth": 0.134
     },
     {
      "x": -0.0732,
      "creases_at": [
-      0.638,
       0.6288,
-      0.6204
+      0.6204,
+      0.609
      ],
-     "finger": 0.0088,
-     "depth": 0.1
+     "finger": 0.0099,
+     "depth": 0.115
     },
     {
      "x": -0.0694,
      "creases_at": [
-      0.6288,
       0.6197,
-      0.609
+      0.6082,
+      0.5953
      ],
-     "finger": 0.0099,
-     "depth": 0.084
+     "finger": 0.0122,
+     "depth": 0.112
+    },
+    {
+     "x": -0.0655,
+     "creases_at": [
+      0.6189,
+      0.6082,
+      0.5953
+     ],
+     "finger": 0.0118,
+     "depth": 0.093
     }
    ],
-   "finger_median": 0.0112,
-   "four_fingers": 0.045
+   "finger_median": 0.0122,
+   "four_fingers": 0.0488
   },
   "rope": {
    "strips": [
     {
+     "x": 0.0488,
+     "creases_at": [
+      0.6014,
+      0.5915,
+      0.577
+     ],
+     "finger": 0.0122,
+     "depth": 0.18
+    },
+    {
+     "x": 0.0526,
+     "creases_at": [
+      0.6021,
+      0.5915,
+      0.5755
+     ],
+     "finger": 0.0133,
+     "depth": 0.178
+    },
+    {
      "x": 0.0602,
      "creases_at": [
-      0.6265,
-      0.6143,
+      0.6273,
+      0.6151,
       0.6029
      ],
-     "finger": 0.0118,
-     "depth": 0.172
+     "finger": 0.0122,
+     "depth": 0.184
     },
     {
      "x": 0.064,
      "creases_at": [
       0.622,
       0.6136,
-      0.6014
+      0.6021
      ],
-     "finger": 0.0103,
-     "depth": 0.099
+     "finger": 0.0099,
+     "depth": 0.088
     }
    ],
-   "finger_median": 0.0111,
-   "four_fingers": 0.0442
+   "finger_median": 0.0122,
+   "four_fingers": 0.0488
   },
-  "file": "out/work/king6/maps_34.png"
+  "file": "out/work/king6/maps_36.png"
  }
 }

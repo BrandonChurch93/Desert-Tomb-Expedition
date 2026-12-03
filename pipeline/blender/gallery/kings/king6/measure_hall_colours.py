@@ -55,10 +55,14 @@ def surface(glb, count=3_000_000):
     n = struct.unpack_from("<I", data, 12)[0]
     doc = json.loads(data[20:20 + n].decode("utf8"))
     bin0 = 20 + n + 8
-    prim = doc["meshes"][0]["primitives"][0]
-    pos = accessor(data, doc, bin0, prim["attributes"]["POSITION"]).astype(np.float64)
-    uv = accessor(data, doc, bin0, prim["attributes"]["TEXCOORD_0"]).astype(np.float64)
-    tri = accessor(data, doc, bin0, prim["indices"]).reshape(-1, 3).astype(np.int64)
+    pos, uv, tri, base = [], [], [], 0
+    for mesh in doc["meshes"]:                       # King 1's file holds six primitives, King 6's one
+        for prim in mesh["primitives"]:
+            pos.append(accessor(data, doc, bin0, prim["attributes"]["POSITION"]).astype(np.float64))
+            uv.append(accessor(data, doc, bin0, prim["attributes"]["TEXCOORD_0"]).astype(np.float64))
+            tri.append(accessor(data, doc, bin0, prim["indices"]).reshape(-1, 3).astype(np.int64) + base)
+            base += len(pos[-1])
+    pos, uv, tri = np.concatenate(pos), np.concatenate(uv), np.concatenate(tri)
     a, b, c = pos[tri[:, 0]], pos[tri[:, 1]], pos[tri[:, 2]]
     nrm = np.cross(b - a, c - a)
     area = np.linalg.norm(nrm, axis=1)

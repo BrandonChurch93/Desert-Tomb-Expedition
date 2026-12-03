@@ -210,8 +210,8 @@
   },
   {
    "what": "fist_w",
-   "sheet": 0.063,
-   "built": 0.063,
+   "sheet": 0.0645,
+   "built": 0.0645,
    "diff": 0.0
   },
   {
@@ -241,14 +241,14 @@
   {
    "what": "fist_staff_x",
    "sheet": -0.059,
-   "built": -0.0577,
-   "diff": 0.0013
+   "built": -0.0576,
+   "diff": 0.0014
   },
   {
    "what": "fist_rope_x",
    "sheet": 0.039,
-   "built": 0.0374,
-   "diff": -0.0016
+   "built": 0.0373,
+   "diff": -0.0017
   },
   {
    "what": "staff_x",
