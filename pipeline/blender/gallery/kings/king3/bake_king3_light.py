@@ -96,7 +96,10 @@ def king_matrix_three(solid, side="left"):
 
 area = load_gallery_layout()
 king_solid = next(s for s in area["solids"] if s["name"].startswith(KING_SOLID))
-M3 = king_matrix_three(king_solid)
+# The lean as contact (the lead's ruling of Dec 3, 07:19 MST): the tilt and the offset that solve_lean.py found,
+# the same numbers as KING3_LEAN_CONTACT in the loader. world/layout.json itself is not changed.
+CONTACT = json.load(open(os.path.join(HERE, "lean_contact.json")))["contact"]
+M3 = Matrix.Translation(CONTACT["offset_m"]) @ king_matrix_three(dict(king_solid, tilt_z_deg=CONTACT["tilt_z_deg"]))
 ob = next(o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith("king3"))
 me = ob.data
 ob.matrix_world = C @ M3 @ CI

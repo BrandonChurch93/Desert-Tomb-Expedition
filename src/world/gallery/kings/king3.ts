@@ -59,21 +59,37 @@ export function king3Spec(): GalleryKingSpec {
 }
 
 /**
+ * The lean as contact (the lead's ruling of Dec 3, 2026, 07:19 MST): contact, never a body inside another.
+ * No vertex lies deeper than 0.005 m inside pillar left 3 or the plinth's top. These are the tilt and the
+ * offset (metres, world axes) from the placing in world/layout.json that bring the deepest point to the
+ * pillar's surface and set the soles' edge on the plinth's top, found by
+ * pipeline/blender/gallery/kings/king3/solve_lean.py and written to lean_contact.json beside it.
+ * world/layout.json is not changed: the lead enters these numbers.
+ */
+export const KING3_LEAN_CONTACT = {
+  tiltZDeg: 18.0,
+  offset: [0.0, 0.0821, -0.2657] as const,
+} as const;
+
+/**
  * The world matrix of the figure. Its own space: origin at the soles, +y up, +z the way it faces.
  * Same pivot, order and sign as the staging king (src/world/gallery/kings.ts): soles on the plinth's
- * top (y = spec.y - 1.75 = -2.80), turned to face the aisle, then tilted about its own forward axis
- * by the layout's tilt_z_deg (18 degrees). `upright` leaves the tilt out.
+ * top (y = spec.y - 1.75 = -2.80), turned to face the aisle, then tilted about its own forward axis.
+ * The tilt and the offset are KING3_LEAN_CONTACT's. `upright` leaves both out. `layout` gives the
+ * layout's own placing (tilt_z_deg 18, no offset), where the staging king lies.
  */
-export function king3WorldMatrix(options: { upright?: boolean } = {}): THREE.Matrix4 {
+export function king3WorldMatrix(options: { upright?: boolean; layout?: boolean } = {}): THREE.Matrix4 {
   const spec = king3Spec();
   const facingY = spec.side === 'left' ? Math.PI / 2 : -Math.PI / 2;
-  const tiltRad = options.upright ? 0 : spec.tiltZDeg * DEG2RAD;
-  return makeTransform(spec.x, spec.y - 1.75, spec.z, 0, facingY, tiltRad);
+  if (options.upright) return makeTransform(spec.x, spec.y - 1.75, spec.z, 0, facingY, 0);
+  if (options.layout) return makeTransform(spec.x, spec.y - 1.75, spec.z, 0, facingY, spec.tiltZDeg * DEG2RAD);
+  const [ox, oy, oz] = KING3_LEAN_CONTACT.offset;
+  return makeTransform(spec.x + ox, spec.y - 1.75 + oy, spec.z + oz, 0, facingY, KING3_LEAN_CONTACT.tiltZDeg * DEG2RAD);
 }
 
 /**
  * The staging king's own space box that is hidden once King 3 has loaded (metres, in the space of
- * king3WorldMatrix()). It starts just above the plinth's top so that the plinth stays.
+ * king3WorldMatrix({ layout: true }), where the staging king lies). It starts just above the plinth's top so that the plinth stays.
  */
 export const KING3_STAGING_BOX = {
   min: [-0.95, 0.005, -0.75] as const,
@@ -117,13 +133,12 @@ function loadTexture(loader: THREE.TextureLoader, url: string, colorSpace: THREE
 export const KING3_LIGHT_INTENSITY = 0.3;
 
 /**
- * King 3's own: so that the robe's turquoise still reads as teal in torchlight (the lead's word of Dec 3, 2026),
- * the colour of the light that falls on him (the fire layers and the hall's lamps alike) is drawn toward grey of
- * the same luminance on the texels that are not metal, in the diffuse terms only. 0 leaves the amber as it is,
- * 1 makes it grey. The gold is not touched: the share falls with the texel's metalness, and every specular term
- * keeps the light's own colour.
+ * Ruled to 0 by the lead (Dec 3, 2026, 07:19 MST): "a fill with no thing behind it". It drew the colour of the
+ * light on the texels that are not metal toward grey. At 0 its block is not written into the shader at all.
+ * The light is the hall's matter (src/world/gallery/lighting.ts, to come); the stone's albedo is checked
+ * against the sheet's teal by pipeline/blender/gallery/kings/king3/measure_teal.py.
  */
-export const KING3_STONE_LIGHT_NEUTRAL = 0.8;
+export const KING3_STONE_LIGHT_NEUTRAL = 0;
 
 interface King3LightUniforms {
   uKing3Lm0: { value: THREE.Texture | null };
@@ -180,7 +195,8 @@ function applyKing3FireLayers(material: THREE.MeshStandardMaterial, uniforms: Ki
       )
       .replace(
         '#include <lights_fragment_end>',
-        `#include <lights_fragment_end>
+        KING3_STONE_LIGHT_NEUTRAL > 0
+          ? `#include <lights_fragment_end>
         {
           // King 3: the teal stays teal. The light that falls on the stone (the fire layers and the hall's lamps alike)
           // is drawn toward grey of the same luminance, in the diffuse terms only and by the texel's share that is not metal.
@@ -190,7 +206,8 @@ function applyKing3FireLayers(material: THREE.MeshStandardMaterial, uniforms: Ki
           vec3 king3Indirect = reflectedLight.indirectDiffuse / king3Albedo;
           reflectedLight.directDiffuse = mix(king3Direct, vec3(dot(king3Direct, vec3(0.2126, 0.7152, 0.0722))), king3Neutral) * king3Albedo;
           reflectedLight.indirectDiffuse = mix(king3Indirect, vec3(dot(king3Indirect, vec3(0.2126, 0.7152, 0.0722))), king3Neutral) * king3Albedo;
-        }`,
+        }`
+          : '#include <lights_fragment_end>',
       );
   };
   material.needsUpdate = true;
@@ -290,7 +307,7 @@ export async function loadKing3(options: { baseUrl?: string; upright?: boolean; 
  * Works beside the first bay's hider (it chains whatever onBeforeCompile is already set).
  */
 export function hideKing3CodeStaging(stagingMeshes: readonly THREE.Mesh[]): void {
-  const inv = new THREE.Matrix4().copy(king3WorldMatrix()).invert();
+  const inv = new THREE.Matrix4().copy(king3WorldMatrix({ layout: true })).invert();
   const uniforms = {
     uKing3Inv: { value: inv },
     uKing3Min: { value: new THREE.Vector3(...KING3_STAGING_BOX.min) },

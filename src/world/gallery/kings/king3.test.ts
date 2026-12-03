@@ -9,6 +9,7 @@ import {
   KING3_LIGHT_INTENSITY,
   KING3_STONE_LIGHT_NEUTRAL,
   KING3_HEIGHT_M,
+  KING3_LEAN_CONTACT,
   KING3_PART_ID,
   KING3_STAGING_BOX,
   king3FireTorchIndices,
@@ -144,13 +145,38 @@ describe('King 3 (gallery, left 3) — place', () => {
     expect(forward.x).toBeCloseTo(1, 6); // the left side's kings face +x, into the aisle
   });
 
-  it('leans as the staging king leans: 18 degrees about his own forward axis, soles unmoved', () => {
-    const m = king3WorldMatrix();
+  it('keeps the layout\'s own placing for the staging king: 18 degrees about his own forward axis, soles unmoved', () => {
+    const m = king3WorldMatrix({ layout: true });
     const soles = new THREE.Vector3(0, 0, 0).applyMatrix4(m);
     expect(soles.toArray()).toEqual(new THREE.Vector3(0, 0, 0).applyMatrix4(king3WorldMatrix({ upright: true })).toArray());
     const up = new THREE.Vector3(0, 1, 0).transformDirection(m);
     expect(Math.acos(up.y) * (180 / Math.PI)).toBeCloseTo(18, 5);
-    expect(Math.abs(up.x)).toBeLessThan(1e-6); // the lean runs along the hall, toward a pillar, not into the aisle
+  });
+
+  it('leans as contact: the tilt and the offset that solve_lean.py found, behind one constant', () => {
+    const solved = JSON.parse(readFileSync(resolve(REPO_ROOT, 'pipeline/blender/gallery/kings/king3/lean_contact.json'), 'utf8')) as {
+      contact: { tilt_z_deg: number; offset_m: number[] };
+      pillar_deepest_m: number;
+      plinth_deepest_m: number;
+      after: Array<{ solid: string; 'vertices_deeper_than_0.005': number; deepest_m: number }>;
+    };
+    expect(KING3_LEAN_CONTACT.tiltZDeg).toBe(solved.contact.tilt_z_deg);
+    expect([...KING3_LEAN_CONTACT.offset]).toEqual(solved.contact.offset_m);
+    // contact, never a body inside another: nothing deeper than 0.005 m, and the pillar and the plinth are touched
+    for (const row of solved.after) expect(row['vertices_deeper_than_0.005']).toBe(0);
+    expect(solved.pillar_deepest_m).toBeGreaterThanOrEqual(0);
+    expect(solved.pillar_deepest_m).toBeLessThanOrEqual(0.005);
+    expect(solved.plinth_deepest_m).toBeGreaterThanOrEqual(0);
+    expect(solved.plinth_deepest_m).toBeLessThanOrEqual(0.005);
+    const m = king3WorldMatrix();
+    const soles = new THREE.Vector3(0, 0, 0).applyMatrix4(m);
+    const [ox, oy, oz] = KING3_LEAN_CONTACT.offset;
+    expect(soles.x).toBeCloseTo(-3.85 + ox, 6);
+    expect(soles.y).toBeCloseTo(-2.8 + oy, 6);
+    expect(soles.z).toBeCloseTo(-82.4 + oz, 6);
+    const up = new THREE.Vector3(0, 1, 0).transformDirection(m);
+    expect(Math.acos(up.y) * (180 / Math.PI)).toBeCloseTo(KING3_LEAN_CONTACT.tiltZDeg, 5);
+    expect(Math.abs(up.x)).toBeLessThan(1e-6); // the lean runs along the hall, toward the pillar, not into the aisle
     const forward = new THREE.Vector3(0, 0, 1).transformDirection(m);
     expect(forward.x).toBeCloseTo(1, 6);
   });
@@ -178,11 +204,10 @@ describe('King 3 (gallery, left 3) — place', () => {
     expect(rad).toBeGreaterThan(irr);
   });
 
-  it('draws the light toward grey on the stone only, in the diffuse terms, and never in a specular term', () => {
-    expect(KING3_STONE_LIGHT_NEUTRAL).toBeGreaterThanOrEqual(0);
-    expect(KING3_STONE_LIGHT_NEUTRAL).toBeLessThanOrEqual(1);
+  it('adds no fill of its own: the stone\'s light is not drawn toward grey (ruled to 0 by the lead, Dec 3, 2026)', () => {
+    expect(KING3_STONE_LIGHT_NEUTRAL).toBe(0);
     const src = readFileSync(resolve(__dirname, 'king3.ts'), 'utf8');
-    expect(src).toContain('float king3Neutral = ${KING3_STONE_LIGHT_NEUTRAL.toFixed(3)} * (1.0 - metalnessFactor);');
+    expect(src).toContain('KING3_STONE_LIGHT_NEUTRAL > 0');
     expect(src).not.toMatch(/reflectedLight\.(directSpecular|indirectSpecular)\s*=/);
     expect(src).toContain('radiance += king3Lm * 0.62 + vec3(0.085, 0.048, 0.016) * king3Any;');
   });

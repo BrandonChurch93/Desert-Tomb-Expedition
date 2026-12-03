@@ -1,0 +1,204 @@
+{
+ "ruling": "contact, never a body inside another: no vertex deeper than 0.005 m inside pillar left 3 or the plinth's top",
+ "layout_placing": {
+  "centre": [
+   -3.85,
+   -1.05,
+   -82.4
+  ],
+  "size": [
+   0.8,
+   3.5,
+   1.0
+  ],
+  "tilt_z_deg": 18.0
+ },
+ "before": {
+  "pillar_deepest_m": 0.1961,
+  "plinth_deepest_m": 0.0831,
+  "pillar_vertices_inside": 165,
+  "plinth_vertices_inside": 729
+ },
+ "contact": {
+  "tilt_z_deg": 18.0,
+  "offset_m": [
+   0.0,
+   0.0821,
+   -0.2657
+  ],
+  "change_from_layout": {
+   "tilt_deg": 0.0,
+   "offset_m": [
+    0.0,
+    0.0821,
+    -0.2657
+   ]
+  },
+  "largest_move_of_any_vertex_m": 0.2781
+ },
+ "measure_of_smallest": "the largest distance any vertex moves from the layout's placing",
+ "touch_point_on_pillar_three": [
+  -3.729,
+  0.152,
+  -81.241
+ ],
+ "touch_height_on_figure_m": 3.17,
+ "pillar_deepest_m": 0.001,
+ "plinth_deepest_m": 0.001,
+ "soles_on_plinth_top": {
+  "vertices_within_0.004_m": 5,
+  "x_range": [
+   -3.662,
+   -3.633
+  ],
+  "z_range": [
+   -82.412,
+   -82.364
+  ],
+  "plinth_x_range": [
+   -4.25,
+   -2.6500000000000004
+  ],
+  "plinth_z_range": [
+   -83.0,
+   -81.80000000000001
+  ]
+ },
+ "feet_z_range_three": [
+  -82.958,
+  -82.348
+ ],
+ "other_ways_with_x_kept": [
+  {
+   "tilt_deg": 10.0,
+   "dx": 0.0,
+   "dy": 0.0431,
+   "dz": 0.1258,
+   "largest_move_m": 0.3849
+  },
+  {
+   "tilt_deg": 11.0,
+   "dx": 0.0,
+   "dy": 0.0477,
+   "dz": 0.0856,
+   "largest_move_m": 0.364
+  },
+  {
+   "tilt_deg": 12.0,
+   "dx": 0.0,
+   "dy": 0.0526,
+   "dz": 0.0348,
+   "largest_move_m": 0.3523
+  },
+  {
+   "tilt_deg": 13.0,
+   "dx": 0.0,
+   "dy": 0.0576,
+   "dz": -0.0156,
+   "largest_move_m": 0.3402
+  },
+  {
+   "tilt_deg": 14.0,
+   "dx": 0.0,
+   "dy": 0.0626,
+   "dz": -0.0657,
+   "largest_move_m": 0.3276
+  },
+  {
+   "tilt_deg": 15.0,
+   "dx": 0.0,
+   "dy": 0.0675,
+   "dz": -0.1154,
+   "largest_move_m": 0.3147
+  },
+  {
+   "tilt_deg": 16.0,
+   "dx": 0.0,
+   "dy": 0.0724,
+   "dz": -0.1647,
+   "largest_move_m": 0.3016
+  },
+  {
+   "tilt_deg": 17.0,
+   "dx": 0.0,
+   "dy": 0.0773,
+   "dz": -0.2153,
+   "largest_move_m": 0.2898
+  },
+  {
+   "tilt_deg": 18.0,
+   "dx": 0.0,
+   "dy": 0.0821,
+   "dz": -0.2657,
+   "largest_move_m": 0.2781
+  },
+  {
+   "tilt_deg": 19.0,
+   "dx": 0.0,
+   "dy": 0.087,
+   "dz": -0.3155,
+   "largest_move_m": 0.3275
+  },
+  {
+   "tilt_deg": 20.0,
+   "dx": 0.0,
+   "dy": 0.0918,
+   "dz": -0.3649,
+   "largest_move_m": 0.3771
+  }
+ ],
+ "offset_only_at_layout_tilt": {
+  "dy": 0.0821,
+  "dz": -0.2657,
+  "largest_move_m": 0.2781
+ },
+ "angle_only_x_and_z_kept": {
+  "tilt_deg": 12.69,
+  "dy": 0.0561,
+  "dz": 0.0,
+  "largest_move_m": 0.344
+ },
+ "not_taken_x_free": {
+  "tilt_deg": 18.0,
+  "dx": 0.15,
+  "dy": 0.0821,
+  "dz": -0.1279,
+  "largest_move_m": 0.2136,
+  "dx_searched": [
+   -0.3,
+   0.3
+  ]
+ },
+ "after": [
+  {
+   "solid": "Gallery floor",
+   "vertices_deeper_than_0.005": 0,
+   "deepest_m": -0.699
+  },
+  {
+   "solid": "Gallery left wall",
+   "vertices_deeper_than_0.005": 0,
+   "deepest_m": -0.2302
+  },
+  {
+   "solid": "Plinth, left 3",
+   "vertices_deeper_than_0.005": 0,
+   "deepest_m": 0.001
+  },
+  {
+   "solid": "Painted gilded pillar, left 3",
+   "vertices_deeper_than_0.005": 0,
+   "deepest_m": 0.001
+  },
+  {
+   "solid": "Wall torch on pillar, left 3",
+   "vertices_deeper_than_0.005": 0,
+   "deepest_m": -0.489
+  },
+  {
+   "solid": "Painted gilded pillar, left 4",
+   "vertices_deeper_than_0.005": 0,
+   "deepest_m": -0.971
+  }
+ ]
+}

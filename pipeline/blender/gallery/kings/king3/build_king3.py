@@ -46,17 +46,17 @@ PART_NAMES = ["body", "robe", "collar", "hem", "helmet", "crown", "mace", "spear
 
 # ----------------------------------------------------------------------------- targets from the sheet (fractions of H)
 T = {
-    "shoulder_top": 0.678,          # the fit reads the arm's top; the table's row measure then comes to the sheet's 0.668
+    "shoulder_top": 0.682,          # the fit reads the arm's top; the table's row measure then comes to the sheet's 0.668
     "shoulder_joint_x": 0.099,
     "elbow_x": 0.150, "elbow_z": 0.499, "elbow_outer": 0.5 * S["elbow_span_w(widest)"],
-    "upper_arm_w": 0.106,
+    "upper_arm_w": 0.118,
     "fist_h": 0.087,
     "fist_r": (-0.038, 0.5225),   # king's right hand (viewer's left): x, z of the fist's centre
     "fist_l": (0.0767, 0.533),   # king's left hand (viewer's right)
     "head_w": 0.132,             # skull with ears (the helmet with flaps is 0.113 wide on the sheet)
     "neck_w": 0.096,
     "chin": S["chin_y"], "eyes": S["eyes_y"], "brow_edge": S["crown_base_y(helmet_brow_edge)"],
-    "helmet_w": S["head_w(helmet_with_flaps)"], "helmet_top": 0.874, "flap_bottom": 0.733, "face_w": S["face_w(between_flaps)"],
+    "helmet_w": S["head_w(helmet_with_flaps)"], "helmet_top": 0.886, "flap_bottom": 0.733, "face_w": S["face_w(between_flaps)"],
     "brow_plate_top": S["helmet_brow_plate_top_y"],
     "crown_cz": 1.0 - S["ray_tip_radius(from_fan_centre)"], "crown_R": S["ray_tip_radius(from_fan_centre)"],
     "disc_R": 0.070, "ray_n": S["ray_count"], "ray_w": 0.0146,
@@ -67,7 +67,7 @@ T = {
     "robe_prof": [(S["hem_bottom_y"], 0.5 * (S["robe_w_at_hem"] + S["robe_outline_w_at_0.10H"] - S["robe_w_at_0.10H"])),
                   (0.10, 0.5 * S["robe_outline_w_at_0.10H"]), (0.15, 0.5 * S["robe_outline_w_at_0.15H"]), (0.20, 0.5 * S["robe_outline_w_at_0.20H"]),
                   (0.30, 0.5 * S["robe_outline_w_at_0.30H"]), (0.35, 0.5 * S["robe_outline_w_at_0.35H"]), (0.40, 0.5 * S["robe_outline_w_at_0.40H"]),
-                  (0.47, 0.110), (0.54, 0.104), (0.60, 0.5 * S["robe_w_at_0.60H(chest)"] + 0.004)],
+                  (0.47, 0.108), (0.54, 0.098), (0.60, 0.5 * S["robe_w_at_0.60H(chest)"])],
     "feet_cx": 0.050, "foot_w": 0.082,
     "mace_ball_d": S["mace_head_w"], "mace_ball_x": S["mace_head_centre_x_off"], "mace_ball_top": S["mace_ball_top_y"],
     "mace_knob_top": S["mace_head_top_y(with_knob)"], "mace_end_z": S["mace_lower_end_y(by eye)"], "mace_shaft_d": 0.0145,
@@ -77,6 +77,10 @@ T = {
 }
 
 HEAD_TALL = 0.865      # the sheet's face is long: chin to eyes 0.0735 H against a head 0.100 H wide
+SHOULDER_SCULPT = {"x0": 0.105, "x1": 0.170, "out": 0.008, "out_z": 0.585, "out_s": 0.035, "in": 0.015, "in_z": 0.640, "in_s": 0.020, "in_x0": 0.120, "in_x1": 0.160}
+FLAP_FLARE = 0.07      # the cheek pieces' lower ends stand this share farther out than the helmet's band
+BROW_ARCH = 0.009      # the brow edge's drop from the middle to the temples (H)
+JAW_WIDEN = 0.10       # the lower face's widening
 CLAV_DROP_DEG = 6.0
 NECK_LEN_MAX = 2.3
 ARM_BONES = lambda s: [f"upperarm_{s}", f"lowerarm_{s}", f"hand_{s}"] + [f"{f}_0{i}_{s}" for f in ("index", "middle", "ring", "pinky", "thumb") for i in (1, 2, 3)]
@@ -98,16 +102,16 @@ def make_human():
     TargetService.reapply_macro_details(bm)
     td = LocationService.get_mpfb_data("targets")
     targets = [
-        ("head/head-square.target.gz", 0.55), ("head/head-fat-incr.target.gz", 0.55), ("head/head-scale-horiz-incr.target.gz", 0.35),
+        ("head/head-square.target.gz", 0.80), ("head/head-fat-incr.target.gz", 0.55), ("head/head-scale-horiz-incr.target.gz", 0.35),
         ("cheek/l-cheek-volume-incr.target.gz", 0.95), ("cheek/r-cheek-volume-incr.target.gz", 0.95),
         ("cheek/l-cheek-inner-incr.target.gz", 0.5), ("cheek/r-cheek-inner-incr.target.gz", 0.5),
         ("cheek/l-cheek-bones-incr.target.gz", 0.35), ("cheek/r-cheek-bones-incr.target.gz", 0.35),
-        ("chin/chin-width-incr.target.gz", 0.6), ("chin/chin-bones-incr.target.gz", 0.5), ("chin/chin-prominent-incr.target.gz", 0.25),
+        ("chin/chin-width-incr.target.gz", 0.95), ("chin/chin-bones-incr.target.gz", 0.5), ("chin/chin-prominent-incr.target.gz", 0.25),
         ("neck/neck-double-incr.target.gz", 0.35), ("neck/neck-scale-horiz-incr.target.gz", 0.6), ("neck/neck-scale-depth-incr.target.gz", 0.5),
         ("eyebrows/eyebrows-trans-down.target.gz", 0.7), ("eyebrows/eyebrows-angle-down.target.gz", 0.55), ("eyebrows/eyebrows-trans-forward.target.gz", 0.6),
         ("eyes/l-eye-bag-incr.target.gz", 0.4), ("eyes/r-eye-bag-incr.target.gz", 0.4),
-        ("nose/nose-scale-horiz-incr.target.gz", 0.45), ("nose/nose-volume-incr.target.gz", 0.4), ("nose/nose-width2-incr.target.gz", 0.3),
-        ("mouth/mouth-angles-down.target.gz", 0.8), ("mouth/mouth-scale-horiz-incr.target.gz", 0.3), ("mouth/mouth-lowerlip-volume-incr.target.gz", 0.3),
+        ("nose/nose-scale-horiz-incr.target.gz", 0.70), ("nose/nose-volume-incr.target.gz", 0.4), ("nose/nose-width2-incr.target.gz", 0.3),
+        ("mouth/mouth-angles-down.target.gz", 0.8), ("mouth/mouth-scale-horiz-incr.target.gz", 0.55), ("mouth/mouth-lowerlip-volume-incr.target.gz", 0.3),
         ("mouth/mouth-laugh-lines-out.target.gz", 0.5),
         ("eyes/l-eye-scale-decr.target.gz", 0.2), ("eyes/r-eye-scale-decr.target.gz", 0.2),
         ("torso/torso-scale-horiz-incr.target.gz", 0.3), ("torso/measure-shoulder-dist-incr.target.gz", 0.5),
@@ -439,6 +443,27 @@ def build():
         BID[nm] = 8
     for v in bm.verts:
         v[bid] = BID.get(dom[v.index], 0)
+    # The sheet's shoulder (measured by code: outer edge 0.1595 H from the centre line 0.02 H below the shoulder's top,
+    # 0.186 H at the middle of the upper arm, 0.187 H at the elbow): a sloping shoulder over an upper arm that is
+    # widest at its middle. MPFB's arm, scaled as one, is as wide at the deltoid as at the middle; so the deltoid's
+    # outer bulge is drawn in and the middle of the upper arm is drawn out, by smooth falloffs, sideways only.
+    lower = set(ARM_BONES("l")[1:] + ARM_BONES("r")[1:])
+    for v in bm.verts:
+        if dom[v.index] in lower:
+            continue
+        xa, zf = abs(v.co.x) / H, v.co.z / H
+        if xa < SHOULDER_SCULPT["x0"] or zf < 0.46 or zf > 0.76:
+            continue
+        w = (xa - SHOULDER_SCULPT["x0"]) / (SHOULDER_SCULPT["x1"] - SHOULDER_SCULPT["x0"])
+        w = 1.0 if w >= 1.0 else w * w * (3.0 - 2.0 * w)
+        # the middle of the upper arm, outward
+        d = SHOULDER_SCULPT["out"] * math.exp(-((zf - SHOULDER_SCULPT["out_z"]) / SHOULDER_SCULPT["out_s"]) ** 2)
+        v.co.x += math.copysign(w * d * H, v.co.x)
+        # the deltoid's outer bulge below the shoulder's top, inward: the sheet's outline runs straight from the top to the middle
+        w2 = (xa - SHOULDER_SCULPT["in_x0"]) / (SHOULDER_SCULPT["in_x1"] - SHOULDER_SCULPT["in_x0"])
+        w2 = 0.0 if w2 <= 0.0 else (1.0 if w2 >= 1.0 else w2 * w2 * (3.0 - 2.0 * w2))
+        d2 = SHOULDER_SCULPT["in"] * math.exp(-((zf - SHOULDER_SCULPT["in_z"]) / SHOULDER_SCULPT["in_s"]) ** 2)
+        v.co.x -= math.copysign(w2 * d2 * H, v.co.x)
     lm = {}
     for b in ("head", "neck_01", "upperarm_l", "upperarm_r", "lowerarm_l", "lowerarm_r", "hand_l", "hand_r", "clavicle_l", "spine_03", "pelvis"):
         lm[b] = to_final(body.bone_pt(b))
@@ -682,6 +707,7 @@ def build():
             print("[dbg ring]", ri, kinds[ri], [tuple(round(c / H, 4) for c in rings[ri][j]) for j in (NT - 3, NT - 2, NT - 1, 0, 1, 2, 3, 6)])
     bm_t.free()
     n0 = len(bm.faces)
+    nv_skin = len(bm.verts)
     vr = [[bm.verts.new(p) for p in ring] for ring in rings]
     lay = bm.faces.layers.int.get("part")
     for i in range(len(vr) - 1):
@@ -691,6 +717,34 @@ def build():
             f[lay] = kinds[i + 1] if kinds[i + 1] != ROBE or kinds[i] == ROBE else kinds[i]
     f = bm.faces.new(list(reversed(vr[0])))
     f[lay] = HEM
+
+    # No skin shows through the robe or the collar (the specks at the armhole and the neckline): the rings follow the
+    # skin at NT points a ring, and between them a bulge of the skin stood out. Each skin vertex under the robe that
+    # lies nearer than 0.0035 H below it, or outside it, is set 0.0035 H below the robe's own surface.
+    rv = [v for ring in vr for v in ring]
+    ridx = {v: i for i, v in enumerate(rv)}
+    rpolys = [[ridx[vr[i][j]], ridx[vr[i][(j + 1) % NT]], ridx[vr[i + 1][(j + 1) % NT]], ridx[vr[i + 1][j]]] for i in range(len(vr) - 1) for j in range(NT)]
+    robe_tree = BVHTree.FromPolygons([v.co.copy() for v in rv], rpolys)
+    bm.verts.ensure_lookup_table()
+    n_tucked = 0
+    for vi in range(nv_skin):
+        v = bm.verts[vi]
+        if v.co.z < 0.52 * H or abs(v.co.x) > x_arm - 0.012 * H:
+            continue
+        loc, nrm, _, dist = robe_tree.find_nearest(v.co, 0.02 * H)
+        if loc is None:
+            continue
+        ref = Vector((v.co.x, v.co.y - cy, 0.0))
+        ref = (ref.normalized() if ref.length > 1e-6 else Vector((0.0, -1.0, 0.0))) + Vector((0.0, 0.0, 0.7))
+        if nrm.dot(ref) < 0.0:
+            nrm = -nrm
+        sd = (v.co - loc).dot(nrm)
+        if dist * dist - sd * sd > (0.004 * H) ** 2:        # the nearest point lies on the robe's border: the skin there is bare
+            continue
+        if sd > -0.0035 * H:
+            v.co = v.co - nrm * (sd + 0.0035 * H)
+            n_tucked += 1
+    print(f"[king3] skin vertices set below the robe: {n_tucked}")
 
     # ------------------------------------------------------------------ helmet (one shell with a rim), crown (one closed shape)
     a = 0.5 * T["helmet_w"] * H
@@ -707,7 +761,7 @@ def build():
         if z >= z_eq:
             s = math.sqrt(max(0.0, 1.0 - ((z - z_eq) / c) ** 2))
         else:
-            s = 1.0 - 0.03 * ((z_eq - z) / (z_eq - z_flap)) ** 2
+            s = 1.0 + FLAP_FLARE * ((z_eq - z) / (z_eq - z_flap)) ** 1.5   # the cheek pieces stand out to the jaw's sides (sheet)
         s += bump / a
         return Vector((a * s * math.sin(th), head_c.y - b * s * math.cos(th), z))
 
@@ -716,14 +770,40 @@ def build():
         # the window's upper corners are round and the cheek pieces narrow downward to the jaw (a quarter of an ellipse), not a square window
         t = min(1.0, max(0.0, (d - th_f + math.radians(20.0)) / math.radians(22.0)))
         t = 1.0 - math.sqrt(max(0.0, 1.0 - t * t))
-        return z_brow + (z_flap - z_brow) * t
+        zb = brow_z(d)
+        return zb + (z_flap - zb) * t
+
+    def brow_z(d):
+        """The brow edge is a low arch on the sheet: highest over the nose, lower toward the temples."""
+        return z_brow - BROW_ARCH * H * min(1.0, d / th_f) ** 2
 
     def plate_top(th):
         d = abs((th + math.pi) % (2 * math.pi) - math.pi)
         return T["brow_plate_top"] * H - (T["brow_plate_top"] - T["brow_edge"] - 0.022) * H * min(1.0, d / th_f)
 
-    # the skull and the ears stay inside the helmet's wall
+    # the sheet's face is broad and heavy in the jaw: wider at the mouth's height than at the eyes (measured on the sheet's
+    # head: about 0.092 H between the cheek pieces at the eyes, about 0.106 H across the jaw). The lower face is widened,
+    # with falloffs to the eyes above, to the neck below and to the back of the head.
     lay_bid = bm.verts.layers.int.get("bid")
+    zj0, zj1, zj2, zj3 = (T["chin"] - 0.022) * H, (T["chin"] + 0.006) * H, S["mouth_y"] * H, (S["nose_bottom_y"] + 0.014) * H
+    for v in bm.verts:
+        if v[lay_bid] not in (1, 2) or v.co.z < zj0 or v.co.z > zj3:
+            continue
+        up = min(1.0, max(0.0, (v.co.z - zj0) / (zj1 - zj0)))
+        dn = min(1.0, max(0.0, (zj3 - v.co.z) / (zj3 - zj2)))
+        fr = min(1.0, max(0.0, (head_c.y + 0.012 * H - v.co.y) / (0.03 * H)))
+        wj = (up * up * (3 - 2 * up)) * (dn * dn * (3 - 2 * dn)) * (fr * fr * (3 - 2 * fr))
+        v.co.x *= 1.0 + JAW_WIDEN * wj
+    # the face stays between the cheek pieces, which stand clear at its sides from the brow to the jaw (a soft limit sideways)
+    for v in bm.verts:
+        if v[lay_bid] != 1 or v.co.z < z_flap or v.co.z > z_brow or v.co.y > head_c.y:
+            continue
+        s_ = 1.0 if v.co.z >= z_eq else 1.0 + FLAP_FLARE * ((z_eq - v.co.z) / (z_eq - z_flap)) ** 1.5
+        lim = a * s_ - 0.0085 * H
+        ax = abs(v.co.x)
+        if ax > 0.8 * lim:
+            v.co.x = math.copysign(0.8 * lim + 0.2 * lim * (1.0 - math.exp(-(ax - 0.8 * lim) / (0.2 * lim))), v.co.x)
+    # the skull and the ears stay inside the helmet's wall
     for v in bm.verts:
         if v[lay_bid] != 1 or v.co.z < z_flap:
             continue
@@ -731,8 +811,8 @@ def build():
         dth = abs(math.atan2(v.co.x, -(v.co.y - head_c.y)))
         if not (zz > z_brow + 0.003 * H or dth > th_f + math.radians(3.0)):
             continue
-        s_ = math.sqrt(max(0.0, 1.0 - ((zz - z_eq) / c) ** 2)) if zz >= z_eq else 1.0
-        ai, bi = max(1e-3, a * s_ - 0.009 * H), max(1e-3, b * s_ - 0.009 * H)
+        s_ = math.sqrt(max(0.0, 1.0 - ((zz - z_eq) / c) ** 2)) if zz >= z_eq else 1.0 + FLAP_FLARE * ((z_eq - zz) / (z_eq - z_flap)) ** 1.5
+        ai, bi = max(1e-3, a * s_ - 0.0075 * H), max(1e-3, b * s_ - 0.0075 * H)
         rel = (v.co.x / ai) ** 2 + ((v.co.y - head_c.y) / bi) ** 2
         if rel > 1.0:
             q = 1.0 / math.sqrt(rel)
@@ -750,8 +830,8 @@ def build():
             d = abs((th + math.pi) % (2 * math.pi) - math.pi)
             bump = 0.0
             if d < th_f + math.radians(4):
-                if z < z_brow + 0.016 * H:
-                    bump = 0.0045 * H          # the brow band
+                if z < brow_z(d) + 0.016 * H:
+                    bump = 0.0028 * H          # the brow band
                 elif z < plate_top(th):
                     bump = 0.0022 * H          # the peaked brow plate
             elif z < z_flap + 0.012 * H:
@@ -1031,7 +1111,9 @@ def measure(ob, info):
     zs = min(B["shoulder_top_y(viewer_left/right)"]) - 0.02
     m = body & (np.abs(Z - zs) < 0.006)
     B["shoulder_w(at 0.02H below shoulder top)"] = r4(np.ptp(X[m]))
-    zmid = 0.5 * (B["shoulder_top_y(viewer_left/right)"][1] + B["elbow_y(widest_row, viewer_left/right)"][1])
+    # the same row as on the sheet (the middle between the sheet's shoulder top and the sheet's elbow row), so that both
+    # numbers are taken at one height
+    zmid = 0.5 * (S["shoulder_top_y(viewer_left/right)"][1] + S["elbow_y(widest_row, viewer_left/right)"][1])
     for nm, sign in (("upper_arm_w(viewer_right, mid)", 1), ("upper_arm_w(viewer_left, mid)", -1)):
         robe_edge = (sign * X[robe & (np.abs(Z - zmid) < 0.01)]).max()
         m = body & (np.abs(Z - zmid) < 0.008) & (sign * X > 0.05)

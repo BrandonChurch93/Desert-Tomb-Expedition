@@ -41,9 +41,12 @@ BODY, ROBE, COLLAR, HEM, HELMET, CROWN, MACE, SPEAR, EYES = range(9)
 GOLD = np.array([0.871, 0.586, 0.187])       # linear; sRGB (0.94, 0.79, 0.47), luminance 0.80: warm, no green
 GOLD_METAL = 0.885
 GOLD_DEEP = np.array([0.62, 0.36, 0.10])     # gold in the creases
-TEAL = np.array([0.045, 0.350, 0.345])       # turquoise stone (sheet, lit: sRGB 81,140,138)
+HAMMER_DEPTH = 0.00045   # metres: fine hammer marks
+DENT_DEPTH = 0.0011      # metres: small dents
+SCRATCH_DEPTH = 0.00025  # metres: scratches
+TEAL = np.array([0.081, 0.257, 0.249])       # turquoise stone: the sheet's teal itself, sRGB 81,140,138 (measure_teal.py checks the baked map)
 TEAL_DARK = np.array([0.022, 0.110, 0.115])  # its dark veins (sheet: sRGB 43,86,87)
-TEAL_LIGHT = np.array([0.188, 0.578, 0.515])
+TEAL_LIGHT = np.array([0.200, 0.430, 0.400])
 RED = np.array([0.402, 0.021, 0.017])        # red stone studs (sheet, lit: sRGB 105,31,30)
 DUST = np.array([0.55, 0.47, 0.36])          # pale dust
 SCAR = np.array([0.17, 0.012, 0.02])         # the mark on the cheek (sheet: dark red)
@@ -220,8 +223,16 @@ gold_on_robe = np.clip(np.maximum(line * (1.0 - 0.0 * groove), bezel), 0, 1) * (
 stone = (1.0 - gold_on_robe) * (1.0 - stud)
 
 # ----------------------------------------------------------------------------- heights (metres) for the normal map
-ham_d, ham_v = worley(P, 0.034, seed=5)                 # hammer marks: shallow facets
-hammer = (sstep(0.0, 0.75, ham_d) - 0.5) * 0.0 * (0.5 + ham_v)   # no dimples: calm, burnished gold (follow-up 2)
+# The last pass, in the normal and roughness maps only (kit/04-LOOK.md, 2, line 1; the lead's ruling of Dec 3, 07:19 MST:
+# the kit holds over the mail of 06:08): fine hammer marks, small dents, scratches. The albedo is not touched by them.
+ham_d, ham_v = worley(P, 0.026, seed=5)                 # fine hammer marks: shallow facets, 2.6 cm apart on a 3.5 m figure
+hammer = (sstep(0.0, 0.80, ham_d) - 0.5) * HAMMER_DEPTH * (0.45 + 0.55 * ham_v)
+dent_d, dent_v = worley(P, 0.16, seed=71)               # small dents: few, a centimetre or two across
+dent = (1.0 - sstep(0.05, 0.16, dent_d)) * sstep(0.55, 0.80, dent_v)
+sc_n = vnoise(P * np.array([1.0, 1.0, 0.045])[None, None, :], 300.0, seed=73)   # scratches: fine, long, running mostly up and down
+sc_m = sstep(0.55, 0.75, fbm(P, 7.0, 3, seed=75))                              # in patches, not everywhere
+scratch = sstep(0.80, 0.90, sc_n) * sc_m
+hammer = hammer - dent * DENT_DEPTH - scratch * SCRATCH_DEPTH
 fine = (fbm(P, 220.0, 2, seed=9) - 0.5) * 0.00004
 h = np.zeros((RES, RES))
 gold_w = np.where(is_robe, gold_on_robe, 1.0)
@@ -261,7 +272,7 @@ red_col = RED[None, None, :] * (0.75 + 0.6 * dome[..., None])
 robe_col = teal_col * stone[..., None] + gold_col * gold_on_robe[..., None] * (1.0 - 0.72 * (groove * line)[..., None]) + red_col * stud[..., None]
 alb = np.where(is_robe[..., None], robe_col, gold_col)
 metal = np.where(is_robe, gold_on_robe, 1.0) * GOLD_METAL
-rough_gold = 0.305 + 0.06 * mott + 0.12 * crease
+rough_gold = 0.305 + 0.06 * mott + 0.12 * crease + 0.05 * (ham_v - 0.5) + 0.10 * dent + 0.16 * scratch   # the marks roughen the gold a little
 rough = np.where(is_robe, gold_on_robe * rough_gold + stone * (0.34 + 0.25 * vein) + stud * 0.22, rough_gold)
 # gold set to King 1's measured values (the lead, Dec 3): the mean over the gold's clean texels is brought to
 # sRGB luminance 0.80 and roughness 0.34 (metal is GOLD_METAL by construction)
