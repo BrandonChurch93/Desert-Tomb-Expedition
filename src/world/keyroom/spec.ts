@@ -1,0 +1,180 @@
+// Deterministic layout constants and mechanism specs for Area 6 (The key room / Spiked Ceiling).
+// Every dimension and coordinate matches world/layout.json (Area 6) and kit/sheets/keyroom.md.
+
+export type KeyroomTier = 'rough' | 'preview' | 'film';
+
+export interface KeyroomTierConfig {
+  readonly textureSize: number;
+  readonly spikeRadialSegments: number;
+  readonly gearTeethLarge: number;
+  readonly gearTeethSmall: number;
+  readonly chainLinkSegments: number;
+  readonly dustMoteCount: number;
+}
+
+export interface TorchSpec {
+  readonly id: string;
+  readonly bracketPos: readonly [number, number, number];
+  readonly flamePos: readonly [number, number, number];
+  /** Wall normal pointing into the room (+z for far wall, -x for right wall). */
+  readonly wallNormal: readonly [number, number, number];
+  readonly label: string;
+}
+
+export const KEYROOM_AREA_ID = '6';
+export const KEYROOM_UNIT = 'keyroom';
+export const KEYROOM_DEFAULT_SEED = 1;
+
+/** Exact Area 6 room bounds from world/layout.json. */
+export const KEYROOM_BOUNDS = {
+  min: [-2.6, -3.5, -70.0] as const,
+  max: [1.4, -0.5, -66.0] as const,
+  floorLevel: -3.5,
+  restCeilingLevel: -0.5,
+  fixedCeilingUnderside: -0.05,
+  width: 4.0, // x-span: [-2.6, 1.4]
+  length: 4.0, // z-span: [-70.0, -66.0]
+  height: 3.0, // y-span: [-3.5, -0.5] to spiked slab underside at rest
+  centerX: -0.6,
+  centerY: -2.0,
+  centerZ: -68.0,
+} as const;
+
+/** Render budgets from config/showcase.json (budgets.rough) plus unit-level targets. */
+export const KEYROOM_BUDGET = {
+  maxTriangles: 200_000,
+  unitMaxTriangles: 35_000,
+  maxDrawCalls: 100,
+  unitMaxDrawCalls: 35,
+  maxTextureMb: 256,
+  unitMaxTextureMb: 32,
+} as const;
+
+/** Tier LOD and texture resolution settings (never alters layout or object positions). */
+export const KEYROOM_TIER_CONFIG: Record<KeyroomTier, KeyroomTierConfig> = {
+  rough: {
+    textureSize: 256,
+    spikeRadialSegments: 10,
+    gearTeethLarge: 28,
+    gearTeethSmall: 18,
+    chainLinkSegments: 6,
+    dustMoteCount: 64,
+  },
+  preview: {
+    textureSize: 256,
+    spikeRadialSegments: 12,
+    gearTeethLarge: 32,
+    gearTeethSmall: 20,
+    chainLinkSegments: 8,
+    dustMoteCount: 96,
+  },
+  film: {
+    textureSize: 512,
+    spikeRadialSegments: 16,
+    gearTeethLarge: 36,
+    gearTeethSmall: 24,
+    chainLinkSegments: 10,
+    dustMoteCount: 128,
+  },
+};
+
+/** Spiked ceiling slab & bronze spikes (world/layout.json Area 6). */
+export const KEYROOM_SPIKED_CEILING = {
+  centerX: -0.6,
+  centerZ: -68.0,
+  slabSize: [3.0, 0.45, 2.5] as const,
+  /** Slab underside Y at rest (3.0 m above floor -3.5; slab centre at -0.275). */
+  restUndersideY: -0.5,
+  /** S07/P07 shown state: 0.7 m down from rest (slab centre -0.975, spike tips -1.8). */
+  s07UndersideY: -1.2,
+  /** Lowest underside Y where spike tips touch floor (-3.5 + 0.6 = -2.9). */
+  spikeFloorContactY: -2.9,
+  /** Absolute lowest underside Y (slab hits floor). */
+  minUndersideY: -3.5,
+  /** Maximum travel distance from rest to floor (3.0 m). */
+  maxTravelM: 3.0,
+  spikeGridCols: 9,
+  spikeGridRows: 5, // 9 * 5 = 45 bronze spikes
+  spikeFieldSize: [2.72, 2.22] as const,
+  spikeBaseRadius: 0.042,
+  spikeCollarRadius: 0.062,
+  spikeCollarHeight: 0.032,
+  spikeMinLength: 0.54,
+  spikeMaxLength: 0.64,
+} as const;
+
+/** Central sandstone pedestal & bronze key mechanism (world/layout.json Area 6). */
+export const KEYROOM_PEDESTAL = {
+  center: [-0.6, -3.0, -68.0] as const,
+  size: [0.8, 1.0, 0.8] as const,
+  topY: -2.5,
+  keyCenter: [-0.6, -2.46, -68.0] as const,
+  keyLength: 0.36,
+} as const;
+
+/** Left-wall gear recess, interlocking bronze gears, and iron chain (world/layout.json Area 6). */
+export const KEYROOM_GEAR_RECESS = {
+  openingZMin: -69.5,
+  openingZMax: -68.5,
+  sillY: -2.7, // 0.8 m above floor -3.5
+  topY: -1.3, // 1.4 m high
+  innerWallX: -2.6,
+  backWallX: -3.1,
+  largeGearCenter: [-2.9, -2.02, -69.18] as const,
+  largeGearDiameter: 0.8,
+  smallGearCenter: [-2.82, -2.14, -68.74] as const,
+  smallGearDiameter: 0.5,
+  chainX: -2.86,
+  chainZ: -69.0,
+} as const;
+
+/** Entry and exit drop-door slabs (world/layout.json Area 6). */
+export const KEYROOM_DOORS = {
+  entry: {
+    x: 0.0,
+    z: -65.85,
+    width: 1.2,
+    height: 2.2,
+    depth: 0.3,
+    openCenterY: -0.2,
+    shutCenterY: -2.4,
+  },
+  exit: {
+    x: 0.0,
+    z: -70.15,
+    width: 1.0,
+    height: 2.0,
+    depth: 0.3,
+    openCenterY: -0.5,
+    shutCenterY: -2.5,
+  },
+} as const;
+
+/** Two wall torches matching world/layout.json Area 6 fires and config/look.json fires.kinds.wallTorch. */
+export const KEYROOM_TORCHES: readonly TorchSpec[] = [
+  {
+    id: 'torch_far_wall',
+    bracketPos: [-1.49, -1.6, -69.9],
+    flamePos: [-1.49, -1.3, -69.9],
+    wallNormal: [0, 0, 1],
+    label: 'Wall torch, far wall',
+  },
+  {
+    id: 'torch_right_wall',
+    bracketPos: [1.3, -1.6, -67.4],
+    flamePos: [1.3, -1.3, -67.4],
+    wallNormal: [-1, 0, 0],
+    label: 'Wall torch, right wall',
+  },
+] as const;
+
+/** Wall torch firelight parameters from config/look.json (fires.kinds.wallTorch + fires.flicker). */
+export const KEYROOM_TORCH_LIGHT = {
+  color: 0xff8c2e,
+  baseIntensity: 3.6,
+  distance: 11.5,
+  decay: 2.0,
+  flickerAmplitude: 0.14,
+  primaryFlickerHz: 6.2,
+  secondaryFlickerHz: 11.7,
+} as const;

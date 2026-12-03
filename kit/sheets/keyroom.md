@@ -1,0 +1,93 @@
+# Unit Sheet · `keyroom` (The key room / spiked ceiling)
+
+> Phase 4 interior unit (Area `6`). Every dimension, part, material, light source, budget, and view below is compiled from the kit (`kit/04-LOOK.md`), `world/layout.json`, `world/inventory.json`, `config/look.json`, and `config/showcase.json`. Where this sheet and a kit file differ, the kit file is the plan (`kit/08-BUILD-ORDER.md`).
+
+## 1. Identity, keys, and settled points
+
+- **Unit id:** `keyroom` — The key room (Spiked Ceiling), Area `6`, `lookSample: false` (`config/showcase.json`, `units.keyroom`).
+- **Role:** Small, tight, carved-sandstone trap chamber between the Blade Bridge (`bridge`, Area `5`) and the Gallery of Kings (`gallery`, Area `7`). Holds a central rough-hewn sandstone pedestal bearing an ornate green-patinated bronze rayed key on a pressure-plate mechanism, a heavy rough-hewn sandstone ceiling slab studded with ~45 long verdigris bronze spikes suspended by iron chains and counterweights, a recessed left-wall gear alcove with interlocking toothed bronze gears, hanging iron chain, and black grease on the sill, two sliding sandstone drop-door slabs (entry from Area `5`, carved exit doorway to Area `7`), two wall torches in forged iron brackets, falling sheets of dust/sand, cobwebs, and floor rubble (`world/inventory.json`, Area `6`; `world/layout.json`, Area `6`).
+- **Approved keys:** `S07` / `P07` (`Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png`); `pending`: none (`config/showcase.json`, `units.keyroom`).
+- **Settled points:**
+  - `SP4`: Dimensions come from `world/layout.json` (`4.0 m × 4.0 m × 3.0 m` clear to the spiked slab at rest, room centre `[-0.6, -2.0, -68.0]`, offset `0.6 m` left of the `x = 0` route axis so both doorways sit on `x = 0`).
+  - `SP5` / `SP14` / `SP17`: Every interior room starts dark in gameplay until lit by the walker's torch; no fill light group exists. Only the two wall torches (`fires`) illuminate the room once lit, while the gear recess interior and the space above the spiked slab stay dark (`kit/04-LOOK.md`, 3. The light; `world/inventory.json`, Area `6`).
+  - **S07 test-view state:** The judged view `keyroom.test` is taken with the spiked ceiling slab `0.7 m` down from rest (`slab underside y = -1.2 m`, `slab centre y = -0.975 m`, spike tips `y = -1.8 m`) and the far exit door shut (`centre y = -2.5 m`), capturing the moment before the walker jams the gears (`config/showcase.json`, `views["keyroom.test"]`).
+
+## 2. Dimensions and coordinates (`world/layout.json`, Area `6`)
+
+- **Coordinate system:** Units metres, `+y` up, `-z` forward into the tomb, `+x` walker's right facing in (`world/layout.json`, top level).
+- **Area bounds:** `min: [-2.6, -3.5, -70.0]`, `max: [1.4, -0.5, -66.0]` (`world/layout.json`, Area `6` `bounds`).
+- **Overall room size:** Width `4.0 m` (`x ∈ [-2.6, 1.4]`), length `4.0 m` (`z ∈ [-70.0, -66.0]`), clear height `3.0 m` (`y ∈ [-3.5, -0.5]` to spiked slab underside at rest; fixed ceiling underside at `y = -0.05 m`), floor level `y = -3.5 m` (`world/layout.json`, Area `6` `floor_level`, `solids[0..1]`).
+- **Openings / doors:**
+  - Entry doorway (from Area `5` `bridge`): centre `[0.0, -2.4, -66.0]`, width `1.2 m` (`x ∈ [-0.6, 0.6]`), height `2.2 m` (`y ∈ [-3.5, -1.3]`).
+  - Carved exit doorway (to Area `7` `gallery`): centre `[0.0, -2.5, -70.0]`, width `1.0 m` (`x ∈ [-0.5, 0.5]`), height `2.0 m` (`y ∈ [-3.5, -1.5]`), wall thickness `0.2 m` (`z ∈ [-70.2, -70.0]`).
+- **Walker path points (`world/layout.json`, Area `6` `path`):**
+  - Entry threshold: `[0.0, -3.5, -66.0]`.
+  - Pedestal / take key: `[-0.5, -3.5, -67.2]` (lifting key triggers both drop doors and spiked ceiling descent).
+  - Gear recess / jam pry bar: `[-1.9, -3.5, -68.8]` (stops ceiling descent and lifts far exit door).
+  - Far door exit to Area `7`: `[0.0, -3.5, -69.5]` → `[0.0, -3.5, -71.0]`.
+
+## 3. Parts in `keyroom` (`world/layout.json`, Area `6`; `world/inventory.json`, Area `6`)
+
+All layout solids in Area `6` plus inventory mechanisms, lighting, and atmospheric effects:
+
+- **Key room floor (`Key room floor`, 1):** centre `[-0.6, -3.65, -68.0]`, size `[4.0, 0.3, 4.0]`, top at `y = -3.5 m`. Worn buff sandstone flagstones with drifted dust, fine grit in the joints, and scattered stone chips/rubble along wall edges.
+- **Fixed ceiling (`Key room fixed ceiling`, 1):** centre `[-0.6, 0.1, -68.0]`, size `[4.0, 0.3, 4.0]`, underside at `y = -0.05 m` above the spiked slab cavity, fitted with forged-iron pulley mounts and guide channels.
+- **Carved sandstone chamber walls (4 walls):**
+  - **Right wall:** centre `[1.65, -1.625, -68.0]`, size `[0.5, 3.75, 4.0]`, inner face at `x = 1.4 m`.
+  - **Left wall with gear recess:** inner face at `x = -2.6 m`, framing the `1.0 m` wide (`z ∈ [-69.5, -68.5]`), `1.4 m` high (`y ∈ [-2.7, -1.3]`) gear recess (`sill 0.8 m` above floor) with projecting dressed sandstone jambs, lintel, and grease-stained sill, plus recess back wall at `[-3.3, -2.0, -69.0]` (`size [0.4, 1.4, 1.0]`).
+  - **Near wall (entry side):** at `z = -65.995`, framing the `1.2 × 2.2 m` entry doorway (`x ∈ [-0.6, 0.6]`, `y ∈ [-3.5, -1.3]`).
+  - **Far wall & carved exit doorway to Area `7` (`gallery`):** at `z = -70.1` (`thickness 0.2 m`, drawn wide and tall as in `world/layout.json` to close the near end of Area `7`), framing the `1.0 × 2.0 m` carved exit doorway (`x ∈ [-0.5, 0.5]`, `y ∈ [-3.5, -1.5]`) with recessed stone jambs and lintel.
+- **Heavy spiked ceiling slab (`spikedCeiling`, movable via `setCeilingHeight(y)`):**
+  - **Stone slab:** size `[3.0, 0.45, 2.5]`, centred at `x = -0.6, z = -68.0`. Rest underside `y = -0.5 m` (centre `y = -0.275 m`); S07 shown state `0.7 m` down (`underside y = -1.2 m`, centre `y = -0.975 m`); full descent travel `3.0 m` toward floor (`y = -3.5 m`, spike tips reach floor at `underside y = -2.9 m`).
+  - **Bronze spikes (~45):** `9 × 5 = 45` tapered conical verdigris-patinated bronze spikes (`0.55–0.65 m` long, average `0.60 m`) with flanged upper collars anchored into the slab underside across `2.8 × 2.3 m`.
+- **Iron counterweights, chains, and gear recess mechanism:**
+  - **Interlocking bronze gears (2):** mounted inside the left-wall gear recess around `[-2.85, -2.05, -69.0]`, diameters `0.8 m` (rear/upper gear) and `0.5 m` (front/lower gear), with cast teeth, spoked webs, and dark iron hubs. Both counter-rotate deterministically as the ceiling height changes.
+  - **Iron chains & counterweights:** dark forged iron chain hanging into the gear recess (`~0.7 m` visible), plus four heavy suspension chains and vertical iron counterweight blocks on the ceiling flanks that rise inversely as the spiked slab descends.
+  - **Black grease:** dark glossy oil/grease pooling across the sandstone sill of the gear recess (`y = -2.7 m`).
+- **Central pedestal & bronze key mechanism (`keyPedestal`):**
+  - **Pedestal block:** centre `[-0.6, -3.0, -68.0]`, size `[0.8, 1.0, 0.8]`, top at `y = -2.5 m`. Rough-hewn weathered sandstone monolith with chamfered top edges and subtle base plinth.
+  - **Key mechanism & bronze key:** recessed stone/bronze pressure-plate seat on the top face (`y = -2.5 m`) holding the ornate verdigris-bronze key (`centre [-0.6, -2.46, -68.0]`, `0.35 m` long, rayed sun-ring bow, cylindrical shaft, and stepped square bit).
+- **Movable drop door slabs (2):**
+  - **Entry door slab:** size `[1.2, 2.2, 0.3]`, rest overhead `[0.0, -0.2, -65.85]`, drops `2.2 m` to shut (`y = -2.4 m`).
+  - **Far exit door slab:** size `[1.0, 2.0, 0.3]`, rest overhead `[0.0, -0.5, -70.15]`, drops `2.0 m` to shut (`y = -2.5 m`, as in `S07`), lifts back up when gears are jammed.
+- **Wall torches (2):**
+  - **Far wall torch:** bracket at `[-1.49, -1.6, -69.9]`, flame at `[-1.49, -1.3, -69.9]`.
+  - **Right wall torch:** bracket at `[1.3, -1.6, -67.4]`, flame at `[1.3, -1.3, -67.4]`.
+  - Construction: square forged-iron wall bracket, tapered wooden shaft with oil-soaked wrapped head, animated dual-layer flame (`flameCore` + `flameOuter`), wall soot smudge, and warm flickering `PointLight`.
+- **Dust, rubble, and cobwebs:**
+  - Translucent falling dust/sand sheets pouring from the left and right edges of the spiked slab, plus a low dust haze in front of the far exit doorway.
+  - Instanced falling sand grains & drifting air motes animated deterministically in `update(t)`.
+  - Scattered sandstone rubble chunks and pale sand drifts along wall bases and pedestal foot.
+  - Gossamer cobwebs in the upper-right corner, gear recess top/bottom, and lower-right wall.
+
+## 4. Visible neighbors
+
+- **`bridge` (Area `5`, directly south through the entry doorway at `[0.0, -2.4, -66.0]`, `1.2 × 2.2 m`):** far ledge of the Blade Bridge (`z > -66.0`).
+- **`gallery` (Area `7`, directly north through the carved exit doorway at `[0.0, -2.5, -70.0]`, `1.0 × 2.0 m`):** near end of the Gallery of Kings (`z < -70.0`, floor `-3.5 m`). The far wall of Area `6` (`z = -70.1`, thickness `0.2 m`) closes the near end of Area `7`.
+
+## 5. Materials and palette (`config/look.json`, `kit/04-LOOK.md`)
+
+- **Carved pale sandstone & flagstones (`carvedStone`):** Warm buff/ochre ashlar sandstone (`#9e8462`–`#b59974`), matte rough (`roughness 0.84–0.92`, `metalness 0.02`), chiseled ashlar mortar courses, hairline cracks, and pale sand (`#c9a675`) in floor joints.
+- **Verdigris-patinated cast bronze (spikes, gears, sun-ray key, pedestal plate):** Aged green-patinated bronze (`#3e6351` verdigris over `#735c3a` cast bronze highlights), `metalness 0.78`, `roughness 0.36–0.48`, catching warm orange firelight glints on spike shafts, gear teeth, and the rayed key.
+- **Forged dark iron (chains, counterweights, torch brackets, ceiling pulleys):** Matte-satin blackened iron (`#252321`), `metalness 0.84`, `roughness 0.56`.
+- **Black grease (gear recess sill):** Viscous dark tar/oil (`#100f0e`), `metalness 0.08`, `roughness 0.16`, catching dim specular highlights.
+- **Aged torch wood & wrapped cloth:** Charred dark-brown wood (`#4d3724`, `roughness 0.88`) and oil-darkened linen wrap (`#3a2f26`, `roughness 0.92`).
+- **Dust curtains, haze, and cobwebs:** Translucent warm buff dust (`#d4b483`, `opacity 0.18–0.24`, `depthWrite: false`) and pale dusty silk cobwebs (`#cdc4b4`, `opacity 0.26`, double-sided, `depthWrite: false`).
+
+## 6. Lighting and fire sources (`config/look.json`, `kit/04-LOOK.md`)
+
+- **Exposure:** `1.10` (`config/look.json`, `exposure.byArea.keyroom`).
+- **Light groups:** No `sun`, `sky`, `openings`, or fill light group. Only `fires` (the two wall torches) plus the walker's carried `torch`.
+- **Wall torches (`fires.kinds.wallTorch`):**
+  - Far wall torch flame at `[-1.49, -1.3, -69.9]`.
+  - Right wall torch flame at `[1.3, -1.3, -67.4]`.
+  - Warm orange `#ff8c2e` (`2250 K`), range `11.5 m`, decay `2.0`, base intensity `3.6`, deterministic `smoothNoise` flicker (`6.2 Hz` primary + `11.7 Hz` secondary, `amplitude 0.14`). Can be toggled via `setTorchesLit(lit)` to support both SP5 dark-start gameplay and lit `S07` inspection.
+
+## 7. Judged views & budgets (`config/showcase.json`, `world/layout.json`)
+
+| View id | Camera position | Look at | Vertical FOV | Beside target | State |
+| --- | --- | --- | --- | --- | --- |
+| `keyroom.test` | `[-0.081, -1.973, -65.749]` | `[-2.651, -2.565, -75.395]` | `48.59°` | `S07` | Spiked ceiling slab `0.7 m` down (`underside y = -1.2 m`), far exit door shut (`y = -2.5 m`), both wall torches lit, falling dust sheets |
+
+- **Project rough budgets (`config/showcase.json`, `budgets.rough`):** `<= 200,000` triangles, `<= 100` draw calls, `<= 256 MB` textures.
+- **Unit `keyroom` targets:** `<= 35,000` triangles, `<= 35` draw calls, `<= 32 MB` textures (deterministic across `rough`, `preview`, and `film` tiers).
