@@ -44,6 +44,21 @@ def mirror2(x):
     return np.concatenate([top, top[::-1]], axis=0)
 
 
+def wrap2(x, border=0.12):
+    """Round 13: a tile twice as broad and high that repeats with no mirror picture in it. The picture beside its mirror pictures
+    drew a shape of two like halves at each mirror line (seen on the foot's front in the hall). Here the picture is laid over a
+    copy of itself shifted by half its breadth and height; near its own edges (border, a share of its breadth) the copy shows,
+    whose own seam lies in the picture's middle and stays hidden. So it runs on over all four edges."""
+    n0, n1 = x.shape[:2]
+    def ramp(n):
+        t = np.minimum(np.arange(n), np.arange(n)[::-1]) / max(1.0, border * n)
+        t = np.clip(t, 0.0, 1.0)
+        return t * t * (3.0 - 2.0 * t)
+    w = np.minimum.outer(ramp(n0), ramp(n1))
+    s = w * x + (1.0 - w) * np.roll(np.roll(x, n0 // 2, axis=0), n1 // 2, axis=1)
+    return np.tile(s, (2, 2))
+
+
 def relief(arr, sigma, soft=1.0):
     """Light as height: the picture's light less its own blur (broad stains and the lamp's patches fall out), over three
     standard deviations, to 0..1 about 0.5."""
@@ -63,7 +78,8 @@ def hammer_tile(arr):
     # round 13, take 2: softened by 5 px (1 mm; a map texel is 12 px), less its own blur over 110 px (a facet is 160 px): the facets' own
     # pillows and the grooves between them stay; the hairline scratches (1 to 2 px, 0.2 to 0.4 mm) fall below the map's texel.
     # (round 12, take 1: 40 px and 2 px)
-    return data(mirror2(relief(arr, 110.0, 5.0)))
+    # second look of round 13: laid with wrap2, not beside its mirror pictures (mirror2), which drew a two-sided shape at each mirror line
+    return data(wrap2(relief(arr, 110.0, 5.0)))
 
 
 def blade_tile(arr):

@@ -68,6 +68,10 @@ GASH_RAG, GASH_RAG_FREQ = float(os.environ.get("K7_GASH_RAG", "0.005")), 90.0   
 GASH_LIP_AT, GASH_LIP_W, GASH_LIP_H = 1.12, 0.15, 0.0005   # the raised rim: where (in half breadths), how broad, how high (metres)
 GASH_LIP_LIN = (1.0, 0.80, 0.42)                           # bare rubbed metal on the rim
 HAMMER_DEPTH, HAMMER_ROUGH = float(os.environ.get("K7_HAMMER_DEPTH", "0.0010")), float(os.environ.get("K7_HAMMER_ROUGH", "0.14"))  # the gold sheet's marks: their depth (metres, full swing) and the roughness's swing (round 12, take 1: 0.0004 and 0.10, which read smooth in the hall)
+# round 13: the lid line (the sheet's is 0.82 of the lid's light, the mesh's groove gave 0.91): the build gives each lid vertex
+# its height over the line (k7_ld, in the lid's half heights) and the line's weight (k7_lw); the line is carved into the normal
+# map and darkened here. LID_W: its half breadth (half heights); LID_DEPTH: metres; LID_DARK: the share of GASH_LIN at its middle.
+LID_W, LID_DEPTH, LID_DARK, LID_AO = 0.20, float(os.environ.get("K7_LID_DEPTH", "0.0012")), float(os.environ.get("K7_LID_DARK", "0.24")), 0.55
 DUST_SMOOTH = os.environ.get("K7_DUST_SMOOTH", "1") == "1"  # round 13: the dust reads the smooth normal, not each triangle's own
 DUST_FROM = float(os.environ.get("K7_DUST_FROM", "0.60"))   # round 13: how far a face must look up before dust lies on it (it was 0.45; the instep's flat face looks up 0.527)
 BLADE_DEPTH, BLADE_RV = 0.0012, 0.12        # the dagger sheet's
@@ -325,6 +329,16 @@ class Mat:
                 height = math_("ADD", height, math_("MULTIPLY", math_("MULTIPLY", math_("SUBTRACT", uv_tex(tiles[6], gp_o, 0.5)[0], 0.5), is_ring), RING_DEPTH))
             height = math_("SUBTRACT", height, math_("MULTIPLY", gash, GASH_DEPTH_SHARE * GASH["breadth"]))
             height = math_("ADD", height, math_("MULTIPLY", lip, GASH_LIP_H))
+            # round 13: the lid line
+            ld_n = N.new("ShaderNodeAttribute")
+            ld_n.attribute_name = "k7_ld"
+            lw_n = N.new("ShaderNodeAttribute")
+            lw_n.attribute_name = "k7_lw"
+            ld_r = math_("DIVIDE", ld_n.outputs["Fac"], LID_W)
+            lidline = math_("MULTIPLY", math_("EXPONENT", math_("MULTIPLY", math_("MULTIPLY", ld_r, ld_r), -1.0)), lw_n.outputs["Fac"], clamp=True)
+            col = mixc(math_("MULTIPLY", lidline, LID_DARK), col, rgb(GASH_LIN))
+            height = math_("SUBTRACT", height, math_("MULTIPLY", lidline, LID_DEPTH))
+            self.gash = math_("MAXIMUM", gash, math_("MULTIPLY", lidline, LID_AO))
             self.goldmask = val(1.0)
         elif kind in ("red", "black"):
             col = rgb(RED_LIN if kind == "red" else BLACK_LIN)

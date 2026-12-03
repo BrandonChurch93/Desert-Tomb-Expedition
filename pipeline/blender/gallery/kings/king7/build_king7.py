@@ -714,6 +714,8 @@ def build():
     L_RAD = bm.verts.layers.float.new("k7_rad")  # on the neck band: metres from the neck's axis, for its fine round brushing
     L_GA = bm.verts.layers.float.new("k7_ga")  # round 11, on the foot block: metres along the gash's line from its lower end
     L_GP = bm.verts.layers.float.new("k7_gp")  # and metres across it (both are level in the front view, so they hold between vertices)
+    L_LD = bm.verts.layers.float.new("k7_ld")  # round 13, on the lids: how far above the lid line the vertex lies (in the lid's half heights)
+    L_LW = bm.verts.layers.float.new("k7_lw")  # and the line's weight there (1 at the lid's middle, 0 at its corners and off the lids)
     bvh_body = BVHTree.FromBMesh(bm_h)
 
     # --- eyes: lidded balls set in the openings (gold, carved, no pupil: the sheet's eyes are nearly shut) ---
@@ -746,6 +748,9 @@ def build():
                 zl = (0.8706 * H - c.z) / LID_RZ + LID_OFF + 0.22 * xr * xr
                 if v_.co.y < y_c:
                     v_.co.y += LID_LINE * H * math.exp(-((zr - zl) / 0.17) ** 2) * max(0.0, 1.0 - xr * xr) ** 0.5
+                    # round 13: the bake carves and darkens the line from these two (the mesh's groove alone gave 0.91 of the
+                    # lid's light against the sheet's 0.82)
+                    v_[L_LD], v_[L_LW] = zr - zl, max(0.0, 1.0 - xr * xr) ** 0.5
 
     # --- the face, measured from the mesh by code (fractions of H; the sheet's column is measure_face.py's) ---
     def skin_y(x, z):

@@ -1,12 +1,12 @@
 {
- "king7_gold_hammer_relief.png": {
-  "from": "king7_gold_hammer_gen.png",
+ "king7_gold_hammer_relief_take2.png": {
+  "from": "king7_gold_hammer_gen_take2.png",
   "size": [
    2048,
    2048
   ],
-  "bytes": 2189801,
-  "sha256": "f71098c790aacfe31440aa399f94a5393dffe4770d8c36c991d992381f2eb5e9"
+  "bytes": 790303,
+  "sha256": "c09e02ae6d92235f3a186860c4fad23aac86684f5e0ea3406db8bb396152f85f"
  },
  "king7_dust_cover.png": {
   "from": "king7_dust_gen.png",
