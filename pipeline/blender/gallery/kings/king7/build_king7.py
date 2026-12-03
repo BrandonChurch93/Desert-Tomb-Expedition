@@ -37,7 +37,10 @@ OUTLINE = SHEET["outline_frac_H"]
 
 HAND_SCALE = 1.28
 NOSE_K, NOSE_A0, NOSE_A1 = float(os.environ.get("K7_NOSE_K", 0.64)), 0.015, 0.032  # the nose's strip: its width's share kept, its half width and where the easing ends (fractions of H)
-THUMB_OFF = 0.020  # how far behind the fingers' second joints (toward the chest) the thumb's tip lies, before the hand's scale
+THUMB_OFF = float(os.environ.get("K7_THUMB_OFF", 0.004))  # how far behind the fingers' second joints (toward the chest) the thumb's tip lies, before the hand's scale
+FINGER_PLANE = os.environ.get("K7_FINGER_PLANE", "1") == "1"  # round 9: fingers curl square to the knuckle line
+THUMB_DROP = float(os.environ.get("K7_THUMB_DROP", 0.035))  # round 9: the thumb's place moved toward the little finger along the knuckle line (rig units)
+THUMB_BOW, THUMB_BOW_DOWN = float(os.environ.get("K7_THUMB_BOW", 0.035)), float(os.environ.get("K7_THUMB_BOWD", 0.010))  # round 9: the bow toward the chest, and down (it was 0.05 and 0.012 up)
 THUMB_DOWN = os.environ.get("K7_THUMB", "1") == "1"  # the thumb laid over the fingers (0: round 7's thumb)
 AGE = float(os.environ.get("K7_AGE", 0.50))      # MPFB's head-age target: an old, gaunt face (0.25 read as young)
 LAUGH = float(os.environ.get("K7_LAUGH", 1.0))   # MPFB's laugh-lines target: the lines that run from the nose's wings down beside the mouth
@@ -51,6 +54,9 @@ HEAD_X = 1.285       # extra width of the head (temples)
 SHOULDER_IN = 0.07   # shoulders drawn in, as a share of their width
 NECK_THIN = 0.24     # the neck drawn thin between shoulders and jaw
 TEMPLE_OUT = 0.07     # the temples widened, so the head fills the band
+BROW_FWD, BROW_UP = float(os.environ.get("K7_BROW_FWD", 0.30)), float(os.environ.get("K7_BROW_UP", 0.55))  # round 9: the brow was a shelf (0.80, 0.70)
+CHEEK_HOLLOW = float(os.environ.get("K7_HOLLOW", 0.0065))  # round 9: how far the cheek under the cheekbone is drawn back (fraction of H), at the sheet's hollow (0.840 H, 0.036 H off the mid line)
+JAW_FIT = ((-0.006, 1.0), (0.000, 1.08), (0.006, float(os.environ.get("K7_J1", 1.14))), (0.012, float(os.environ.get("K7_J2", 1.072))), (0.020, float(os.environ.get("K7_J3", 0.945))), (0.028, float(os.environ.get("K7_J4", 0.915))), (0.040, 0.97), (0.054, 1.0))  # round 9: sheet over mesh, outline width by row above the chin
 JAW_IN = -0.19        # the jaw's width against the base's (below zero widens): the sheet's jaw is strong, 0.082 H just above the chin; the base's was 0.065 H
 DOME_TOP = 0.955     # the cap\'s dome top, fraction of H
 ARM_DIAM = (0.067, 0.052)  # upper arm and forearm, thickness as fractions of H (the sheet's heavy arms)
@@ -162,7 +168,7 @@ def shape_human(basemesh):
     ]
     one = [
         ("head/head-oval", 0.60), ("head/head-age-incr", AGE), ("head/head-fat-decr", 0.85), ("head/head-scale-vert-incr", 0.25),
-        ("forehead/forehead-temple-decr", 0.30), ("eyebrows/eyebrows-trans-forward", 0.80), ("eyebrows/eyebrows-trans-up", 0.70),
+        ("forehead/forehead-temple-decr", 0.30), ("eyebrows/eyebrows-trans-forward", BROW_FWD), ("eyebrows/eyebrows-trans-up", BROW_UP),
         ("nose/nose-scale-horiz-decr", 0.50), ("nose/nose-width2-decr", 0.60), ("nose/nose-width3-decr", 0.60), ("nose/nose-point-down", 0.30),
         ("nose/nose-trans-up", 1.00), ("nose/nose-greek-incr", 0.40),
         ("mouth/mouth-scale-horiz-decr", 0.25), ("mouth/mouth-trans-down", 0.80), ("mouth/mouth-angles-down", 0.15),
@@ -249,6 +255,18 @@ def pose(rig, P):
         n_palm = (n_palm - across * n_palm.dot(across)).normalized()
         for finger in ("index", "middle", "ring", "pinky"):
             fh, ft = bone_pts(rig, f"{finger}_01_{side}")
+            if FINGER_PLANE:
+                # round 9: each finger is first laid square to the knuckle line (no splay), so that it curls in its own plane. The
+                # forefinger's end joint had come up over the fist's top as a stub (MEASURED: the skin over the fist was index_03).
+                for seg in (1, 2, 3):
+                    sh_, st_ = bone_pts(rig, f"{finger}_0{seg}_{side}")
+                    dd_ = (st_ - sh_).normalized()
+                    dp_ = dd_ - across * dd_.dot(across)
+                    if dp_.length > 1e-6:
+                        q_ = dd_.rotation_difference(dp_.normalized())
+                        if q_.angle > 1e-4:
+                            rot_bone_world(rig, f"{finger}_0{seg}_{side}", q_)
+                fh, ft = bone_pts(rig, f"{finger}_01_{side}")
             sg = 1.0 if across.cross((ft - fh).normalized()).dot(n_palm) > 0 else -1.0
             for seg, deg in ((1, 78.0), (2, 96.0), (3, 58.0)):
                 rot_bone_world(rig, f"{finger}_0{seg}_{side}", Quaternion(across, math.radians(sg * deg)))
@@ -260,9 +278,9 @@ def pose(rig, P):
             back = Vector((0.0, 1.0, 0.0))
             i2h, i2t = bone_pts(rig, f"index_02_{side}")
             m2h, m2t = bone_pts(rig, f"middle_02_{side}")
-            tgt = (i2h + i2t + m2h + m2t) / 4.0 + back * (THUMB_OFF * HAND_SCALE)
+            tgt = (i2h + i2t + m2h + m2t) / 4.0 + back * (THUMB_OFF * HAND_SCALE) + across * THUMB_DROP  # round 9: lower along the knuckle line, so no joint of the thumb stands over the fist
             tb = bone_pts(rig, f"thumb_01_{side}")[0]
-            bow = (tb + tgt) / 2.0 + back * 0.05 - across * 0.012
+            bow = (tb + tgt) / 2.0 + back * THUMB_BOW + across * THUMB_BOW_DOWN
             for seg in (1, 2, 3):
                 th, tt = bone_pts(rig, f"thumb_0{seg}_{side}")
                 q = (tt - th).normalized().rotation_difference((bow - tb).normalized())
@@ -294,6 +312,7 @@ def pose(rig, P):
         _, tip = bone_pts(rig, f"middle_03_{side}")
         _, tht = bone_pts(rig, f"thumb_03_{side}")
         f = lambda v: tuple(round(x, 3) for x in v)
+        print(f"[king7] forefinger {side}: its tip over its knuckle along the knuckle line {(bone_pts(rig, f'index_03_{side}')[1] - i0).dot((i0 - p0).normalized()):+.4f} (rig units; above zero stands over the fist)")
         print(f"[king7] hand {side}: axis {f((kn - wr).normalized())} knuckle line {f((i0 - p0).normalized())} middle tip from knuckle {f(tip - kn)} thumb tip from knuckle {f(tht - kn)} thumb tip above the index knuckle along the knuckle line {(tht - i0).dot((i0 - p0).normalized()):+.3f} hand length {(kn - wr).length:.3f}")
     return info
 
@@ -393,7 +412,23 @@ def build():
             a_ = abs(xl)
             g_ = a_ * NOSE_K if a_ <= NOSE_A0 * H else NOSE_K * NOSE_A0 * H + (a_ - NOSE_A0 * H) * (NOSE_A1 - NOSE_K * NOSE_A0) / (NOSE_A1 - NOSE_A0)
             xl = math.copysign(a_ + (g_ - a_) * wn, xl)
-        return Vector((xl, head_piv.y * SB + (p.y - head_piv.y) * SH, zl))
+        yl = head_piv.y * SB + (p.y - head_piv.y) * SH
+        # round 9: the lower face to the sheet's outline, row by row (the sheet's face is gaunt: narrower at the mouth's and the
+        # cheeks' rows, squarer just above the chin). JAW_FIT is the width's factor at heights above the chin (fractions of H),
+        # eased in from the mid line outward (nose and mouth keep their place) and from the head's pivot plane forward.
+        fr = min(1.0, max(0.0, (head_piv.y * SB + 0.015 * H - yl) / (0.030 * H)))
+        fr = fr * fr * (3 - 2 * fr)
+        dz_ = (zl - Z_CHIN) / H
+        if fr > 0.0 and JAW_FIT[0][0] < dz_ < JAW_FIT[-1][0]:
+            k_ = next(i for i in range(1, len(JAW_FIT)) if JAW_FIT[i][0] >= dz_)
+            (d0, c0), (d1, c1) = JAW_FIT[k_ - 1], JAW_FIT[k_]
+            c_ = c0 + (c1 - c0) * (dz_ - d0) / (d1 - d0)
+            xl *= 1.0 + (c_ - 1.0) * fr * min(1.0, abs(xl) / (0.025 * H))
+        if (p.y - head_piv.y) < 0.0:
+            # round 9: the cheek's hollow under the cheekbone, at the sheet's row; the skin is drawn back, most at its middle
+            hx, hz = (abs(xl) - 0.041 * H) / (0.010 * H), (zl - 0.838 * H) / (0.012 * H)
+            yl += CHEEK_HOLLOW * H * math.exp(-(hx * hx + hz * hz))
+        return Vector((xl, yl, zl))
 
     def to_native(x_m, y_m, z_m):  # below the neck only
         zn = z_shn + (z_m - Z_SH) / SB
@@ -720,9 +755,76 @@ def build():
                 x_end = i * mm
             sides.append(x_end)
         out["mouth width"] = sum(sides) / H
+        # round 9: the jaw's taper (outline width at rows above the chin), the brow's ridge and the cheek's hollow
+        for dz in (0.006, 0.012, 0.020, 0.028):
+            ws_ = []
+            for sg in (-1.0, 1.0):
+                x = 0.08 * H
+                while x > 0.0 and skin_y(sg * x, Z_CHIN + dz * H) is None:
+                    x -= mm
+                ws_.append(x)
+            out[f"outline width at chin + {dz:.3f}"] = sum(ws_) / H
+        rg, hl, hr_ = [], [], []
+        for c in lids:
+            colb = [(z, skin_y(c.x, z)) for z in [c.z + i * mm for i in range(int((ring_b - c.z) / mm))]]
+            colb = [(z, y) for z, y in colb if y is not None]
+            ir_ = min(range(len(colb)), key=lambda i: colb[i][1])  # the ridge: the foremost point over the eye
+            below = colb[:ir_]
+            if below:
+                ih = max(range(len(below)), key=lambda i: below[i][1])  # the deepest point between the lid and the ridge
+                rg.append((colb[ir_][0] / H, (colb[ir_][0] - below[ih][0]) / H, (below[ih][1] - colb[ir_][1]) / H))
+            sg = 1.0 if c.x > 0 else -1.0
+            colc = [(z, skin_y(sg * 0.036 * H, z)) for z in [0.812 * H + i * mm for i in range(int(0.050 * H / mm))]]
+            colc = [(z, y) for z, y in colc if y is not None]
+            (z0, y0), (z1, y1) = colc[0], colc[-1]
+            dev = [(y - (y0 + (y1 - y0) * (z - z0) / (z1 - z0)), z) for z, y in colc]  # behind the chord from the jaw to the cheekbone
+            hl.append(max(dev)[0] / H)
+            hr_.append(max(dev)[1] / H)
+        out["brow ridge row"] = sum(r[0] for r in rg) / max(1, len(rg))
+        out["brow ridge to the hollow under it (height)"] = sum(r[1] for r in rg) / max(1, len(rg))
+        out["brow ridge before the hollow under it (depth)"] = sum(r[2] for r in rg) / max(1, len(rg))
+        out["cheek hollow depth (behind the chord 0.812 to 0.862 H, 0.036 H off the mid line)"] = sum(hl) / 2
+        out["cheek hollow row"] = sum(hr_) / 2
         return {k: round(float(v), 4) for k, v in out.items()}
 
+    def thumb_measure():
+        # round 9: the thumbs against the fingers, from the skin itself: for every vertex of the thumb's two end joints, the
+        # nearest point of the four fingers' skin and on which side of it the vertex lies (below zero: inside a finger)
+        bm_h.verts.index_update()
+        co = [v.co.copy() for v in bm_h.verts]
+        res = {}
+        for side in ("r", "l"):
+            fg = [f"{fn}_0{k}_{side}" for fn in ("index", "middle", "ring", "pinky") for k in (1, 2, 3)]
+            tg = [f"thumb_0{k}_{side}" for k in (2, 3)]
+            polys = [[v.index for v in f.verts] for f in bm_h.faces if all(w(v, fg) > 0.5 for v in f.verts)]
+            tv = [v for v in bm_h.verts if w(v, tg) > 0.5]
+            if not polys or not tv:
+                continue
+            bv = BVHTree.FromPolygons(co, polys)
+            sd = []
+            for v in tv:
+                loc, nor, _, dist = bv.find_nearest(v.co)
+                sd.append(dist if (v.co - loc).dot(nor) >= 0.0 else -dist)
+            sd.sort()
+            res[side] = {"thumb vertices": len(sd), "inside a finger": sum(1 for d_ in sd if d_ < 0.0), "deepest inside (m)": round(-min(0.0, sd[0]), 4),
+                         "nearest outside (m)": round(min((d_ for d_ in sd if d_ >= 0.0), default=0.0), 4),
+                         "within 5 mm of a finger": sum(1 for d_ in sd if abs(d_) < 0.005), "median distance (m)": round(sd[len(sd) // 2], 4),
+                         "thumb's top over the forefinger's top (m)": round(max(v.co.z for v in bm_h.verts if w(v, [f"thumb_0{k}_{side}" for k in (1, 2, 3)]) > 0.5)
+                                                                             - max(v.co.z for v in bm_h.verts if w(v, [f"index_0{k}_{side}" for k in (1, 2, 3)]) > 0.5), 4)}
+        if os.environ.get("K7_DEBUG_STUB"):
+            import collections
+            tal = collections.Counter()
+            names = {i_: n_ for n_, i_ in vg.items()}
+            for v in bm_h.verts:
+                if 0.16 < abs(v.co.x) < 0.25 and 2.44 < v.co.z < 2.50:
+                    ws_ = sorted(((v[dl][k_], names.get(k_, "?")) for k_ in v[dl].keys()), reverse=True)
+                    tal[ws_[0][1] if ws_ else "none"] += 1
+            print("[king7] DEBUG stub box", dict(tal))
+        return res
+
     face_m = face_measure()
+    thumb_m = thumb_measure()
+    print("[king7] THUMBS against the fingers", json.dumps(thumb_m))
     print("[king7] FACE measured", json.dumps(face_m))
 
     # --- robe: one closed column from the hem to under the collar, with the pattern's own UV (arc, height) ---
@@ -789,22 +891,47 @@ def build():
     # Round 8: a rounded foot form, not a tub. Its top is the hem's own section (the same plan, no rim and no ledge); from there the
     # front comes forward as the instep does, a little convex, to the toes near the floor, and the lower edge is rounded under.
     # The sides are the sheet's rows (narrow at the ankles, widest at 0.015 to 0.025 H).
-    levels = [(0.0, -f_rows[0][1] - 0.003, f_rows[0][2] - 0.003)] + [(r[0], -r[1], r[2]) for r in f_rows] + [(top_f, a_hem / H, a_hem / H)]
-    for _ in range(2):  # the sheet's rows waver by a pixel or two; the form's sides are smooth
-        levels = [levels[0], levels[1]] + [(levels[i][0], (levels[i - 1][1] + 2 * levels[i][1] + levels[i + 1][1]) / 4, (levels[i - 1][2] + 2 * levels[i][2] + levels[i + 1][2]) / 4)
-                                           if levels[i][0] > 0.012 else levels[i] for i in range(2, len(levels) - 1)] + [levels[-1]]
-    for li, (f, al, ar) in enumerate(levels):
+    # Round 9: the sheet's form has a ridge across its front where the sloped instep meets an upright band at the floor
+    # (measure_foot_top.py: the light rises sharply at 0.029 to 0.032 H near the middle and at 0.024 H toward the sides; under the
+    # ridge the band is darker, over it the slope is lit). So the instep now comes down to the ridge at an angle, the band under it
+    # stands upright, and the ridge lies lower toward the sides. Wear: the ridge wavers a little and the lower edge follows the
+    # sheet's own lower edge column by column (sheet_feet.json: it lifts off the floor toward both front corners).
+    F_RIDGE = 0.029  # the ridge at the middle (fraction of H)
+    F_RIDGE_SIDE = 0.024  # and toward the sides
+    base = [(0.0, -f_rows[0][1] - 0.003, f_rows[0][2] - 0.003)] + [(r[0], -r[1], r[2]) for r in f_rows] + [(top_f, a_hem / H, a_hem / H)]
+    base = [base[0], base[1]] + [(base[i][0], (base[i - 1][1] + 2 * base[i][1] + base[i + 1][1]) / 4, (base[i - 1][2] + 2 * base[i][2] + base[i + 1][2]) / 4)
+                                 if base[i][0] > 0.012 else base[i] for i in range(2, len(base) - 1)] + [base[-1]]
+
+    # at 0.006 H one pixel of the sheet's height changes the width by 0.008 H (the lower edge turns under there); the mesh read
+    # 0.006 H narrow in that row with its ring half way to the next row's, so (round 9) the ring there takes the next row's widths
+    base = [(f_, base[i + 1][1], base[i + 1][2]) if abs(f_ - 0.006) < 1e-6 else (f_, l_, r_) for i, (f_, l_, r_) in enumerate(base)]
+
+    def half_at(f):
+        for (f0, l0, r0), (f1, l1, r1) in zip(base, base[1:]):
+            if f0 <= f <= f1:
+                t = (f - f0) / max(1e-9, f1 - f0)
+                return l0 + (l1 - l0) * t, r0 + (r1 - r0) * t
+        return base[-1][1], base[-1][2]
+
+    fs_foot = sorted(set([b_[0] for b_ in base if abs(b_[0] - F_RIDGE) > 0.0035] + [F_RIDGE - 0.006, F_RIDGE - 0.002, F_RIDGE, F_RIDGE + 0.003, F_RIDGE + 0.008]))
+    lower_edge = [(a_, h_) for a_, h_ in FEET["lower_edge"] if h_ is not None and h_ < 0.02]
+    for li, f in enumerate(fs_foot):
+        al, ar = half_at(f)
         al, ar = al * H, ar * H
         q = min(1.0, f / top_f)
-        if f >= F_BAND:
-            u_ = (f - F_BAND) / (top_f - F_BAND)
-            fwd = 1.0 - u_ ** 1.35  # the instep: a little convex
+        if f >= F_RIDGE:
+            u_ = (f - F_RIDGE) / (top_f - F_RIDGE)
+            fwd = 0.97 * (1.0 - (0.62 * u_ + 0.38 * u_ * u_))  # the instep: a little convex, and it meets the ridge at an angle
+        elif f >= F_RIDGE - 0.002:
+            fwd = 1.0  # the ridge's own rounded edge
+        elif f >= 0.006:
+            fwd = 0.992  # the upright band
         else:
-            u_ = 1.0 - f / F_BAND
-            fwd = math.sqrt(max(0.0, 1.0 - 0.42 * u_ * u_))  # the toes' lower edge turns under
+            fwd = 0.992 * math.sqrt(max(0.0, 1.0 - 0.30 * (1.0 - f / 0.006) ** 2))  # the lower edge turns under a little
         bf = b_hem + F_TOE * fwd
-        bb = b_hem + 0.003 * H * (1.0 - q) * (1.0 if f >= F_BAND else math.sqrt(max(0.0, 1.0 - 0.42 * (1.0 - f / F_BAND) ** 2)))
+        bb = b_hem + 0.003 * H * (1.0 - q)
         n_exp = 2.6 + 0.9 * (1.0 - q)  # the hem's plan at the top, a little squarer at the toes
+        wz = math.exp(-((f - F_RIDGE) / 0.007) ** 2)  # how much of the ridge's own curve and waver this ring takes
         ring = []
         for k in range(NS):
             th = 2 * math.pi * k / NS + math.pi / 2
@@ -813,7 +940,19 @@ def build():
             ax_ = ar if ct > 0 else al
             x = ax_ * math.copysign(abs(ct) ** (2 / n_exp), ct)
             y = bx * math.copysign(abs(st) ** (2 / n_exp), st)
-            ring.append(Vector((x, CY + y, f * H)))
+            z = f * H
+            if st < 0:
+                xa = min(1.0, abs(x) / max(1e-6, ax_))
+                z += wz * H * ((F_RIDGE_SIDE - F_RIDGE) * xa * xa + 0.0011 * math.sin(41.0 * x + 1.3) + 0.0007 * math.sin(97.0 * x + 0.4))
+                if f == 0.0:  # the worn lower edge: the sheet's own, column by column
+                    xf = x / H
+                    for (a0, h0), (a1, h1) in zip(lower_edge, lower_edge[1:]):
+                        if a0 <= xf <= a1:
+                            z = H * (h0 + (h1 - h0) * (xf - a0) / (a1 - a0)) * min(1.0, -st * 3.0)
+                            break
+                    else:
+                        z = H * (lower_edge[0][1] if xf < lower_edge[0][0] else lower_edge[-1][1]) * min(1.0, -st * 3.0)
+            ring.append(Vector((x, CY + y, z)))
         fr.append(ring)
     loft(bm, fr, mat=MAT_GOLD, cap_bottom=True, cap_top=True)
 
@@ -842,8 +981,8 @@ def build():
     # A narrow gold rim that lies ON the shoulders and the chest (it was a plate held level and lifted clear, so it stood off the
     # chest). For each direction round the neck the surface is read from above, from the neck's rim outward, and the band is laid
     # along that surface by its own length: to the sheet's reach at the sides, shorter at the front, where the chest falls away.
-    T_ROWS = (0.0, 0.05, 0.11, 0.16, 0.21, 0.27, 0.40, 0.55, 0.70, 0.82, 0.89, 0.95, 1.0)  # across the band: rim, two fine lines, field, rim
-    T_LIFT = (0.0, 0.0070, 0.0090, 0.0045, 0.0045, 0.0045, 0.0045, 0.0045, 0.0045, 0.0045, 0.0090, 0.0070, 0.0)  # a plain field between two low rims, in metres
+    T_ROWS = (0.0, 0.04, 0.09, 0.13, 0.17, 0.25, 0.28, 0.31, 0.34, 0.60, 0.86, 0.90, 0.96, 1.0)  # across the band: rim, two fine lines, field, rim
+    T_LIFT = (0.0, 0.0085, 0.0100, 0.0070, 0.0040, 0.0040, 0.0016, 0.0016, 0.0044, 0.0046, 0.0048, 0.0085, 0.0085, 0.0)  # a plain field between two low rims, in metres
     side_w = max(0.02 * H, reach - n_rx)
     grid = [[None] * NC for _ in T_ROWS]
     for i in range(NC):
@@ -1059,7 +1198,7 @@ def build():
     bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
     local_pts = {
         "skull_top": skull_top, "dome_top": dome_top, "ring_b": ring_b, "ring_t": ring_t, "Z_CHIN": Z_CHIN,
-        "face": face_m, "eyes_z": [c.z for c in eyes], "collar_min_offset_m": collar_min_off,
+        "face": face_m, "thumbs": thumb_m, "eyes_z": [c.z for c in eyes], "collar_min_offset_m": collar_min_off,
         "collar_top_z": max(p.z for p in collar_pts), "collar_bot_z": min(p.z for p in collar_pts),
         "collar_w": max(p.x for p in collar_pts) - min(p.x for p in collar_pts),
         "blade_tips": {k: list(v["tip"]) for k, v in blades.items()}, "fists": {k: list(v["fist"]) for k, v in blades.items()},
