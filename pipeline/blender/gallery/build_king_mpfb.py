@@ -188,13 +188,13 @@ def _pose_king_crossed_arms(rig):
         if f"foot_{side}" in rig.pose.bones:
             _rotate_pose_bone_world(rig, f"foot_{side}", Quaternion((0.0, 0.0, 1.0), math.radians(sgn * 6.0)))
 
-    # 1. Bring both upper arms down cleanly along the ribcage (plain firm arms, elbows at ~0.52*H)
-    _aim_pose_bone_to_point(rig, "upperarm_l", (+0.205, -0.055, +0.355))
-    _aim_pose_bone_to_point(rig, "upperarm_r", (-0.205, -0.055, +0.355))
+    # 1. Bring both upper arms down cleanly along the ribcage (plain firm arms, elbows at ~0.51*H)
+    _aim_pose_bone_to_point(rig, "upperarm_l", (+0.205, -0.055, +0.315))
+    _aim_pose_bone_to_point(rig, "upperarm_r", (-0.205, -0.055, +0.315))
 
-    # 2. Cross forearms high at mid-chest (~0.59*H, directly over the collar's lower edge; matches T-D!)
-    _aim_pose_bone_to_point(rig, "lowerarm_l", (-0.115, -0.175, +0.525))
-    _aim_pose_bone_to_point(rig, "lowerarm_r", (+0.115, -0.215, +0.535))
+    # 2. Cross forearms at mid-chest (~0.59*H, directly over the collar's lower edge; matches T-D!)
+    _aim_pose_bone_to_point(rig, "lowerarm_l", (-0.115, -0.180, +0.448))
+    _aim_pose_bone_to_point(rig, "lowerarm_r", (+0.115, -0.220, +0.458))
 
     # 3. Pose hands & curl fingers cleanly into the palm around the sceptre stems
     for side in ("l", "r"):
@@ -309,23 +309,50 @@ def build_king_left1_mpfb(area, col_low, col_high):
 
     bm_human, lm = _extract_posed_human_bmesh(basemesh, rig)
 
-    # Measure MPFB body vertical bounds in native coordinates (facing -Y, +Z up)
+    # Measure MPFB native landmark heights so we hit T-D's exact statue ratios (Follow-Up 09):
+    #   feet=0.000, shoulders~0.654, collar_top=0.700, chin=0.735, eyes~0.802, crown_brow~0.846, crown_top=1.000
     z_min = min(v.co.z for v in bm_human.verts)
     z_max = max(v.co.z for v in bm_human.verts)
-    body_h_native = z_max - z_min  # ~1.70 m
+    z_neck_raw = lm["neck_01_head"].z
+    # Place the head-scaling pivot cleanly BELOW the entire chin/jawline (in the neck!) so chin, lips, jaw & face scale 100% uniformly with ZERO crease!
+    z_head_joint_raw = lm["head_head"].z
+    z_chin_raw = z_neck_raw + 0.45 * (z_head_joint_raw - z_neck_raw)
+    head_piv_xy = Vector((lm["head_head"].x, lm["head_head"].y))
 
-    # Scale human so feet rest at z = 0.0 and top of skull sits at 0.855 * H (leaving 0.855..1.000 * H for lotus crown)
-    target_body_h = 0.855 * H
-    scale_f = target_body_h / body_h_native
+    # Target heights in meters (total figure height H on the plinth stays unchanged)
+    z_neck_tgt = 0.700 * H
+    z_chin_tgt = 0.722 * H  # top of short neck, just below the jawline/chin (~0.735 H)
+    # Body horizontal scale keeps shoulders right at ~0.278 * H (matching T-D!)
+    body_z_scale = z_neck_tgt / max(1e-5, z_neck_raw - z_min)
+    body_xy_scale = body_z_scale * 1.15
+    # Head uniform scale (~1.62x relative to body) anchored cleanly below the chin -> brow lands right at 0.846 H!
+    head_native_h = max(1e-5, z_max - z_chin_raw)
+    head_scale = ((0.846 - 0.722) / 0.72) * H / head_native_h
 
-    # Transform matrix: shift feet to z=0, stocky statue proportions (broader shoulders/torso & larger head matching T-D),
-    # rotate +90 deg around Z so king faces +X into aisle
+    # Rotate +90 deg around Z so king faces +X into aisle
     rot_z90 = Matrix.Rotation(math.radians(90.0), 4, "Z")
 
     def to_king_local(pt):
-        # Natural unswollen proportions (no artificial width/depth ballooning)
-        p = Vector((pt.x * 1.02, pt.y * 1.00, pt.z - z_min)) * scale_f
-        return rot_z90 @ p
+        if pt.z <= z_neck_raw:
+            # Body below neck base: shortened vertically to 0.700 H, broad squared shoulders (~0.278 H)
+            px = pt.x * body_xy_scale
+            py = pt.y * (body_xy_scale * 0.96)
+            pz = (pt.z - z_min) * body_z_scale
+        elif pt.z <= z_chin_raw:
+            # Smooth C1 transition through the short strong neck (0.700 -> 0.722 H) with zero crease on jaw/chin
+            t = (pt.z - z_neck_raw) / max(1e-5, z_chin_raw - z_neck_raw)
+            ts = t * t * (3.0 - 2.0 * t)
+            s_x = body_xy_scale * (1.0 - ts) + (head_scale * 0.94) * ts
+            s_y = (body_xy_scale * 0.96) * (1.0 - ts) + (head_scale * 0.94) * ts
+            px = head_piv_xy.x * body_xy_scale + (pt.x - head_piv_xy.x) * s_x
+            py = head_piv_xy.y * (body_xy_scale * 0.96) + (pt.y - head_piv_xy.y) * s_y
+            pz = z_neck_tgt + t * (z_chin_tgt - z_neck_tgt)
+        else:
+            # Entire jaw, chin, mouth, cheeks, nose, eyes, skull scaled uniformly (~1.62x vs body) -> zero distortion!
+            px = head_piv_xy.x * body_xy_scale + (pt.x - head_piv_xy.x) * (head_scale * 0.94)
+            py = head_piv_xy.y * (body_xy_scale * 0.96) + (pt.y - head_piv_xy.y) * (head_scale * 0.94)
+            pz = z_chin_tgt + (pt.z - z_chin_raw) * head_scale
+        return rot_z90 @ Vector((px, py, pz))
 
     for v in bm_human.verts:
         v.co = to_king_local(v.co)
@@ -340,7 +367,7 @@ def build_king_left1_mpfb(area, col_low, col_high):
 
     # Measure exact head center & brow height strictly from transformed MPFB head vertices
     head_base = lm_k["head_head"]
-    head_verts = [v.co for v in bm_human.verts if v.co.z >= head_base.z + 0.03 and abs(v.co.y) < 0.28]
+    head_verts = [v.co for v in bm_human.verts if v.co.z >= head_base.z + 0.03 and abs(v.co.y) < 0.45]
     hx_min = min(p.x for p in head_verts)
     hx_max = max(p.x for p in head_verts)
     hy_min = min(p.y for p in head_verts)
@@ -350,12 +377,12 @@ def build_king_left1_mpfb(area, col_low, col_high):
     head_cy = 0.5 * (hy_min + hy_max)
     head_rx = 0.5 * (hx_max - hx_min)
     head_ry = 0.5 * (hy_max - hy_min)
-    # Brow circlet sits directly on the forehead ABOVE the eyebrows so eyes, brows, nose & lips stay 100% open
+    # Brow circlet sits directly on the forehead ABOVE the eyebrows (~0.846 H) so eyes, brows, nose & lips stay 100% open
     z_brow = head_base.z + 0.67 * (hz_max - head_base.z)
 
-    # Measure eye socket centers for solid golden eyeballs (seated directly behind sculpted MPFB eyelids)
-    eye_z = head_base.z + 0.44 * (hz_max - head_base.z)
-    eye_x = hx_max - 0.072
+    # Measure eye socket centers proportionally to the scaled statue head (cleanly seated inside MPFB's sculpted eyelids)
+    eye_z = head_base.z + 0.42 * (hz_max - head_base.z)
+    eye_x = hx_max - 0.31 * head_rx
     eye_y_off = 0.30 * head_ry
 
     # Measure neck/chest/shoulder/waist bounds for collar & chevron sheath
@@ -370,125 +397,127 @@ def build_king_left1_mpfb(area, col_low, col_high):
     fist_r = 0.5 * (lm_k["hand_r_tail"] + lm_k["middle_01_r_head"]) + Vector((0.022, 0.0, -0.012))
 
     def build_regalia_into(bm, high_detail=False):
-        # A. Solid golden eyeballs with carved iris ring + sculpted Egyptian almond eye outlines & arched brow ridges (matches T-D)
+        # A. Solid golden eyeballs with subtle incised iris seated smoothly inside MPFB's own sculpted eyelids (zero bumpy cylinder artifacts!)
+        hs = head_ry / 0.145  # proportional scale factor relative to previous head size
         for s in (-1, 1):
             ey_c = head_cy + s * eye_y_off
             _append_ellipsoid(
                 bm,
                 (eye_x, ey_c, eye_z),
-                (0.024, 0.024, 0.024),
-                u_segs=14 if high_detail else 10,
-                v_segs=10 if high_detail else 8,
+                (0.025 * hs, 0.025 * hs, 0.025 * hs),
+                u_segs=16 if high_detail else 12,
+                v_segs=12 if high_detail else 8,
                 mat_idx=0,
             )
             # Subtle incised iris ring on front of eyeball
             _append_ellipsoid(
                 bm,
-                (eye_x + 0.022, ey_c, eye_z),
-                (0.004, 0.009, 0.009),
-                u_segs=10,
+                (eye_x + 0.023 * hs, ey_c, eye_z),
+                (0.003 * hs, 0.009 * hs, 0.009 * hs),
+                u_segs=12,
                 v_segs=6,
                 mat_idx=0,
             )
-            # Sculpted carved almond eyelid rim (upper & lower cut outline extending slightly toward temple)
-            for lid_sign in (-1.0, 1.0):
-                pts = []
-                n_lid = 9
-                for il in range(n_lid):
-                    t = il / (n_lid - 1)  # 0 = inner corner, 1 = outer extended kohl corner
-                    yl = ey_c + s * (-0.024 + t * 0.056)
-                    zl = eye_z + lid_sign * 0.0115 * math.sin(math.pi * min(1.0, t * 1.08)) + 0.002 * t
-                    xl = eye_x + 0.019 - 0.012 * ((t - 0.42) ** 2)
-                    pts.append(Vector((xl, yl, zl)))
-                for il in range(n_lid - 1):
-                    _append_cylinder(bm, pts[il], pts[il + 1], 0.0032, 0.0028, segs=6, mat_idx=0)
-            # Sculpted arched pharaonic brow ridge above each eye
-            b_pts = []
-            for ib in range(7):
-                t = ib / 6.0
-                yb = ey_c + s * (-0.032 + t * 0.072)
-                zb = eye_z + 0.030 + 0.009 * math.sin(math.pi * t)
-                xb = eye_x + 0.022 - 0.016 * ((t - 0.35) ** 2)
-                b_pts.append(Vector((xb, yb, zb)))
-            for ib in range(6):
-                _append_cylinder(bm, b_pts[ib], b_pts[ib + 1], 0.0048, 0.0042, segs=6, mat_idx=0)
 
-        # B. Gold brow circlet with 20 turquoise cabochons seated snugly on the MPFB forehead (matches T-D)
+        # B. Gold brow circlet with 28 closely-packed bright turquoise beads seated snugly on the brow (matches T-D)
         rx_c = head_rx * 0.95
         ry_c = head_ry * 0.97
         hb_rings = []
-        n_hb = 48 if high_detail else 32
-        for dz, s_r in [(-0.024, 0.97), (0.0, 1.03), (0.024, 0.99)]:
+        n_hb = 56 if high_detail else 36
+        for dz, s_r in [(-0.024 * hs, 0.97), (0.0, 1.03), (0.024 * hs, 0.99)]:
             r = []
             for i in range(n_hb):
                 a = 2.0 * math.pi * i / n_hb
-                r.append(Vector((head_cx - 0.008 + rx_c * s_r * math.cos(a), head_cy + ry_c * s_r * math.sin(a), z_brow + dz)))
+                r.append(Vector((head_cx - 0.008 * hs + rx_c * s_r * math.cos(a), head_cy + ry_c * s_r * math.sin(a), z_brow + dz)))
             hb_rings.append(r)
         _append_loft(bm, hb_rings, mat_idx=0, cap_bottom=True, cap_top=True)
 
-        for i in range(20):
-            a = 2.0 * math.pi * i / 20.0
-            bx = head_cx - 0.008 + rx_c * 1.045 * math.cos(a)
+        n_beads = 28
+        for i in range(n_beads):
+            a = 2.0 * math.pi * i / n_beads
+            bx = head_cx - 0.008 * hs + rx_c * 1.045 * math.cos(a)
             by = head_cy + ry_c * 1.045 * math.sin(a)
-            _append_ellipsoid(bm, (bx, by, z_brow), (0.013, 0.015, 0.015), u_segs=10, v_segs=8, mat_idx=2)
+            _append_ellipsoid(bm, (bx, by, z_brow), (0.016 * hs, 0.018 * hs, 0.018 * hs), u_segs=10, v_segs=8, mat_idx=2)
 
-        # C. Closed flared lotus crown (~1 head tall) with 8 equal pointed petals, tips flared slightly outward, zero gaps (matches T-D)
-        head_h = hz_max - head_base.z
-        crown_base_z = z_brow + 0.022
-        crown_h = 0.96 * head_h  # about as tall as the head
-        n_petals = 8
-        n_ang = n_petals * (12 if high_detail else 8)
-        n_steps = 16 if high_detail else 10
-        crown_cx = head_cx - 0.010
+        # C. Ring of 10 separate overlapping lotus petals (exact 0.154 H height -> crown_top = 1.000 H, matches T-D!),
+        #    each a curved leaf with a raised centre midrib and outward-flaring tip, overlapping at the base
+        crown_base_z = z_brow + 0.018 * hs
+        crown_h = max(0.35, H - crown_base_z)  # rises from ~0.846 H to exactly 1.000 H (~0.154 H!)
+        crown_cx = head_cx - 0.010 * hs
 
-        outer_rings = []
-        inner_rings = []
-        for st in range(n_steps + 1):
-            u = st / n_steps
-            flare = 1.0 + 0.22 * (u ** 1.15) + 0.10 * (u ** 3.0)
-            r_out_ring = []
-            r_in_ring = []
-            for i in range(n_ang):
-                a = 2.0 * math.pi * i / n_ang
-                p_phase = abs(((i % (n_ang // n_petals)) / (n_ang // n_petals)) * 2.0 - 1.0)
-                tip_shape = (1.0 - p_phase) ** 1.35
-                z_top_at_a = crown_base_z + crown_h * (0.74 + 0.26 * tip_shape)
-                pz = crown_base_z + u * (z_top_at_a - crown_base_z)
-                rib = 0.012 * (math.sin(math.pi * (1.0 - p_phase)) ** 1.4) * (0.35 + 0.65 * u)
-                tip_flare = 0.020 * tip_shape * (u ** 2.2)
-                ca, sa = math.cos(a), math.sin(a)
-                rx_u = rx_c * flare + rib + tip_flare
-                ry_u = ry_c * flare + rib + tip_flare
-                wall_t = 0.022 * (1.0 - 0.45 * u)
-                r_out_ring.append(Vector((crown_cx + rx_u * ca, head_cy + ry_u * sa, pz)))
-                r_in_ring.append(Vector((crown_cx + max(0.04, rx_u - wall_t) * ca, head_cy + max(0.04, ry_u - wall_t) * sa, pz)))
-            outer_rings.append(r_out_ring)
-            inner_rings.append(r_in_ring)
+        # Inner dark-gold core cap recessed inside the petals so no sky shows through between petal tips
+        _append_cylinder(
+            bm,
+            (crown_cx, head_cy, crown_base_z),
+            (crown_cx, head_cy, crown_base_z + crown_h * 0.52),
+            rx_c * 0.90,
+            rx_c * 0.96,
+            segs=24,
+            mat_idx=0,
+        )
 
-        v_out = [[bm.verts.new(p) for p in r] for r in outer_rings]
-        v_in = [[bm.verts.new(p) for p in r] for r in inner_rings]
-        for st in range(n_steps):
-            ro0, ro1 = v_out[st], v_out[st + 1]
-            ri0, ri1 = v_in[st], v_in[st + 1]
-            for i in range(n_ang):
-                j = (i + 1) % n_ang
-                bm.faces.new((ro0[i], ro0[j], ro1[j], ro1[i])).material_index = 0
-                bm.faces.new((ri0[j], ri0[i], ri1[i], ri1[j])).material_index = 0
-        ro_t, ri_t = v_out[-1], v_in[-1]
-        for i in range(n_ang):
-            j = (i + 1) % n_ang
-            bm.faces.new((ro_t[i], ro_t[j], ri_t[j], ri_t[i])).material_index = 0
-        bm.faces.new(list(reversed(v_in[n_steps // 2]))).material_index = 0
+        n_petals = 10
+        n_u = 10 if high_detail else 7  # vertical subdivisions along each leaf
+        n_w = 7 if high_detail else 5   # cross-leaf subdivisions (odd so center index is the midrib ridge!)
+        petal_half_ang = (math.pi / n_petals) * 1.38  # overlaps adjacent petals cleanly at the base
+
+        for ip in range(n_petals):
+            a_center = 2.0 * math.pi * ip / n_petals
+            # Alternate slight radial layering so overlapping bases never coplanar-fight
+            layer_r = 0.007 if (ip % 2 == 0) else 0.0
+            out_grid = []
+            in_grid = []
+            for iu in range(n_u + 1):
+                u = iu / n_u  # 0 at brow band -> 1 at pointed tip
+                # Leaf width profile: broad overlapping base, slight swell at u=0.35, crisp pointed lotus tip at u=1
+                w_prof = math.sin(math.pi * (0.12 + 0.88 * u)) ** 0.72
+                if iu == n_u:
+                    w_prof = 0.03
+                # Outward curve & tip flare
+                flare = 1.01 + 0.18 * (u ** 1.2) + 0.22 * (u ** 2.8)
+                pz = crown_base_z + u * crown_h
+                wall_t = 0.015 * (1.0 - 0.55 * u)
+                row_out = []
+                row_in = []
+                for iw in range(n_w):
+                    # s in [-1, +1] across leaf width; s=0 is the raised centre midrib line
+                    s = (iw / (n_w - 1)) * 2.0 - 1.0
+                    a = a_center + s * petal_half_ang * w_prof
+                    ca, sa = math.cos(a), math.sin(a)
+                    # Convex leaf curve + crisp raised central midrib ridge at s=0
+                    leaf_belly = 0.014 * (1.0 - s * s) * (0.4 + 0.6 * math.sin(math.pi * u))
+                    midrib = 0.011 * ((1.0 - abs(s)) ** 2.4) * (1.0 - 0.35 * u)
+                    rx_u = rx_c * flare + layer_r + leaf_belly + midrib
+                    ry_u = ry_c * flare + layer_r + leaf_belly + midrib
+                    p_out = Vector((crown_cx + rx_u * ca, head_cy + ry_u * sa, pz))
+                    p_in = Vector((crown_cx + max(0.04, rx_u - wall_t) * ca, head_cy + max(0.04, ry_u - wall_t) * sa, pz))
+                    row_out.append(bm.verts.new(p_out))
+                    row_in.append(bm.verts.new(p_in))
+                out_grid.append(row_out)
+                in_grid.append(row_in)
+
+            # Front & back leaf faces
+            for iu in range(n_u):
+                for iw in range(n_w - 1):
+                    bm.faces.new((out_grid[iu][iw], out_grid[iu][iw + 1], out_grid[iu + 1][iw + 1], out_grid[iu + 1][iw])).material_index = 0
+                    bm.faces.new((in_grid[iu][iw + 1], in_grid[iu][iw], in_grid[iu + 1][iw], in_grid[iu + 1][iw + 1])).material_index = 0
+            # Left & right leaf edges
+            for iu in range(n_u):
+                bm.faces.new((in_grid[iu][0], out_grid[iu][0], out_grid[iu + 1][0], in_grid[iu + 1][0])).material_index = 0
+                bm.faces.new((out_grid[iu][-1], in_grid[iu][-1], in_grid[iu + 1][-1], out_grid[iu + 1][-1])).material_index = 0
+            # Tip cap
+            for iw in range(n_w - 1):
+                bm.faces.new((out_grid[-1][iw], out_grid[-1][iw + 1], in_grid[-1][iw + 1], in_grid[-1][iw])).material_index = 0
 
         # D. Flat body-hugging Egyptian usekh collar conforming tightly to chest & both shoulder tops via BVH (ZERO dome!)
-        # Build BVH strictly on the torso, neck, and shoulder tops (excluding only forearms/hands in front of chest)
+        # Build BVH strictly on the torso and shoulder tops (excluding throat/chin above neck base and forearms in front)
         bm_torso = bm_human.copy()
         for f in list(bm_torso.faces):
             fc = f.calc_center_median()
-            # Drop lower body, head above neck, outer arms below deltoid top, and forearms protruding in front of chest
+            # Drop lower body, neck/throat/chin above collar_z1, outer arms below deltoid top, and forearms in front of chest
             if (
                 fc.z < sh_z - 0.28
-                or fc.z > neck_z + 0.12
+                or fc.z > neck_z - 0.012
                 or (abs(fc.y) > sh_half_y * 1.15 and fc.z < sh_z - 0.03)
                 or (fc.x > head_cx + 0.135 and fc.z < sh_z - 0.01)
             ):
@@ -496,12 +525,12 @@ def build_king_left1_mpfb(area, col_low, col_high):
         bm_torso.normal_update()
         bvh_torso = BVHTree.FromBMesh(bm_torso)
 
-        chest_verts = [v.co for v in bm_torso.verts if sh_z - 0.08 <= v.co.z <= neck_z + 0.02 and abs(v.co.y) < sh_half_y * 1.25]
+        chest_verts = [v.co for v in bm_torso.verts if sh_z - 0.08 <= v.co.z <= neck_z - 0.01 and abs(v.co.y) < sh_half_y * 1.25]
         chest_cx = 0.5 * (min(p.x for p in chest_verts) + max(p.x for p in chest_verts))
         chest_rx = 0.5 * (max(p.x for p in chest_verts) - min(p.x for p in chest_verts))
 
         collar_z0 = sh_z - 0.095  # mid-chest, right where the crossed wrists meet the lower edge
-        collar_z1 = neck_z + 0.005  # base of neck, leaving clear neck visible above
+        collar_z1 = neck_z - 0.015  # cleanly at base of neck, leaving full neck clearly visible above
         # 9 thin alternating rows matching T-D: lapis blue (4), gold (0), thin terracotta-red lines (3)
         c_prof = [
             (0.00, 1.02, 1.32, 0.055, 0),  # outer gold rim over shoulder tops
@@ -561,13 +590,14 @@ def build_king_left1_mpfb(area, col_low, col_high):
         sheath_segs = 48 if high_detail else 32
         sheath_rings = []
         sheath_mats = []
-        # Measure torso/hip/leg widths cleanly (excluding arms above waist!) so robe clings smoothly with zero hip poke-through
+        # Measure torso/hip/leg widths cleanly (excluding arms & forearms protruding in front!) so robe clings with zero shelf
         for iz in range(sheath_steps + 1):
             t = iz / sheath_steps
             z_cur = sheath_z0 + t * (sheath_z1 - sheath_z0)
-            # Exclude upper arms/elbows when measuring torso width above hip level
+            # Exclude upper arms/elbows and crossed forearms in front of the chest
             y_lim = sh_half_y * 0.84 if z_cur > 0.45 * H else 1.5
-            band_v = [v.co for v in bm_human.verts if abs(v.co.z - z_cur) < 0.11 and abs(v.co.y) < y_lim]
+            x_lim = head_cx + 0.135 if z_cur > 0.50 * H else 2.0
+            band_v = [v.co for v in bm_human.verts if abs(v.co.z - z_cur) < 0.11 and abs(v.co.y) < y_lim and v.co.x < x_lim]
             if band_v:
                 bx0, bx1 = min(p.x for p in band_v), max(p.x for p in band_v)
                 by0, by1 = min(p.y for p in band_v), max(p.y for p in band_v)
@@ -631,7 +661,8 @@ def build_king_left1_mpfb(area, col_low, col_high):
                     a = math.atan2(co.y, co.x)
                     us.append((a / (2.0 * math.pi) + 0.5) * 2.0)
                     hn_v = co.z / H
-                    vs.append(1.0 - ((hn_v - 0.095) / (0.540 - 0.095)) * 2.15)
+                    # 3.60 vertical repeat -> ~10 narrower chevron bands down to the ankles (matching T-D count)
+                    vs.append(1.0 - ((hn_v - 0.075) / (0.620 - 0.075)) * 3.60)
                 u0 = us[0]
                 for loop, u, v in zip(f.loops, us, vs):
                     if u - u0 > 1.0:
@@ -650,14 +681,7 @@ def build_king_left1_mpfb(area, col_low, col_high):
         for mname in ("king_gold", "king_lapis", "king_turquoise", "king_terracotta", "king_obsidian"):
             _add_mat_slot(obj, mname)
 
-        if high_detail:
-            # Subtle Catmull-Clark subdiv on high-poly for silky baked normal map
-            sub = obj.modifiers.new("SubsurfHigh", "SUBSURF")
-            sub.levels = 1
-            sub.render_levels = 1
-            bpy.context.view_layer.objects.active = obj
-            bpy.ops.object.modifier_apply(modifier=sub.name)
-
+        # Keep high-poly and low-poly human surfaces aligned 1:1 (no Subsurf shrinkage on face/fingers -> zero black bake specks!)
         return obj
 
     low = make_final_obj("king_left1", col_low, high_detail=False)
@@ -685,11 +709,12 @@ def build_king_left1_mpfb(area, col_low, col_high):
         f"[king1_ratios] H_tot={H_tot:.3f}m "
         f"crown_top={(z_hi - z_lo)/H_tot:.3f} "
         f"crown_brow={(z_brow - z_lo)/H_tot:.3f} "
+        f"crown_h={(z_hi - z_brow)/H_tot:.3f} "
         f"eyes={(eye_z - z_lo)/H_tot:.3f} "
         f"chin={(head_base.z - z_lo)/H_tot:.3f} "
         f"neck_mid={(neck_z - z_lo)/H_tot:.3f} "
-        f"collar_top={(neck_z + 0.008 - z_lo)/H_tot:.3f} "
-        f"collar_bot={(sh_z - 0.125 - z_lo)/H_tot:.3f} "
+        f"collar_top={(neck_z - 0.015 - z_lo)/H_tot:.3f} "
+        f"collar_bot={(sh_z - 0.095 - z_lo)/H_tot:.3f} "
         f"shoulders_z={(sh_z - z_lo)/H_tot:.3f} shoulders_w={_slice_w((sh_z - z_lo)/H_tot):.3f} "
         f"wrist_cross_z={(wrist_mid_z - z_lo)/H_tot:.3f} "
         f"waist_w={_slice_w(0.401):.3f} knees_w={_slice_w(0.230):.3f} "
