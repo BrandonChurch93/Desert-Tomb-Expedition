@@ -734,6 +734,15 @@
           "parts": ["carved and painted wall", "dust", "brush"],
           "settledRefs": ["SP8"],
           "openPoints": []
+        },
+        {
+          "id": "treasury_loose_treasure",
+          "name": "Loose treasury jars, coins, and heaped treasure (optional)",
+          "trigger": "Walker reaches into the heap of gold vessels, bangles, and beads (cue P22) or picks up/throws loose clay jars and coins.",
+          "changes": "Hand disturbs heaped treasure (cue P22); loose jars can be picked up, set down, or thrown to break; no pick-up messages.",
+          "parts": ["3 large clay jars", "heap of gold vessels, bangles and beads", "coins"],
+          "settledRefs": [],
+          "openPoints": []
         }
       ],
       "setBacks": [],
@@ -1060,7 +1069,7 @@
           "id": "keyroom_spiked_ceiling",
           "name": "Spiked ceiling and drop doors",
           "trigger": "Lifting the key from the pedestal; then jamming the pry bar into the left-wall gears.",
-          "changes": "Lifting key drops both door slabs and starts gears and spiked ceiling descending (0.75 m travel to catch at 1.65 m eye height). Jamming pry bar stops ceiling where it is, lifts and locks both door slabs open, and frees the pry bar for the walker to take back (SP16; manager ruling Dec 2, 2026).",
+          "changes": "Lifting key drops both door slabs and starts gears and spiked ceiling descending (0.75 m travel to catch at 1.65 m eye height). Jamming pry bar stops ceiling where it is, lifts and locks both door slabs open (far door and entry slab at z -65.85: cues M26, M06), and frees the pry bar from the bronze gears for the walker to take back (cues H07, H14; SP16; manager ruling Dec 2, 2026).",
           "parts": ["pedestal", "green bronze key", "spiked ceiling slab (~45 spikes)", "2 bronze gears and chain in wall recess", "entry and far drop door slabs", "pry bar"],
           "settledRefs": ["SP16"],
           "openPoints": [
@@ -1141,7 +1150,7 @@
           "areaId": "7",
           "unit": "gallery",
           "name": "Advancing down the gallery",
-          "description": "Walker lights wall torches down the aisle toward pillar 7 (z -94.85). Giant scorpion waits silently in the dark end bay.",
+          "description": "Walker lights wall torches down the aisle toward pillar 7 (z -94.85). Giant scorpion waits in the dark end bay (cue C06: low clicks, plates shifting).",
           "position": [-2.6, -3.5, -91.35],
           "terminal": false,
           "optional": false,
@@ -1384,6 +1393,17 @@
           "settledRefs": ["SP12"],
           "openPoints": [
             "Point 14 (speeds): rising sand rate (~20 s standing planning number per room) and collapse timings are builder's starting values, logged."
+          ]
+        },
+        {
+          "id": "burial_heaped_treasure",
+          "name": "Burial chamber heaped treasure and gold vessels (optional)",
+          "trigger": "Walker reaches into the heaped treasure along both side walls (cue P22) or picks up/drops loose gold cups, bowls, or ornaments (cues P20, P21).",
+          "changes": "Hand disturbs heaped treasure (cue P22); loose gold vessels and ornaments can be picked up and set down or dropped (cues P20, P21); no pick-up messages.",
+          "parts": ["heaped chests, jars and gold bowls along both side walls", "polished gold vessels and ornaments"],
+          "settledRefs": [],
+          "openPoints": [
+            "Point 11 (dark heaps beside platform): whether coins or rubble has no ruling."
           ]
         }
       ],

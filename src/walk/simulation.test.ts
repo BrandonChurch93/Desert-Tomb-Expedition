@@ -164,4 +164,16 @@ describe('door-seal way-forward gate in WalkSimulation', () => {
     expect(sim.state.mechanisms.tombDoorOpenProgress).toBe(1);
     expect(sim.state.tools.inventory.disc.location).toBe('door_slab_embedded');
   });
+
+  it('enforces state-table requiresTools during live WalkSimulation actions', () => {
+    const sim = new WalkSimulation(showcaseConfig.seed);
+    // Without prybar, jamming key room gears or prying treasury chest is blocked
+    expect(sim.performAction({ kind: 'action', action: 'jam_gears' })).toBe(false);
+    expect(sim.state.mechanisms.keyRoomGearsJammed).toBe(false);
+    expect(sim.performAction({ kind: 'action', action: 'pry_treasury_chest' })).toBe(false);
+    expect(sim.state.mechanisms.treasuryChestOpened).toBe(false);
+    // Without key, unlocking sarcophagus is blocked
+    expect(sim.performAction({ kind: 'action', action: 'unlock_sarcophagus' })).toBe(false);
+    expect(sim.state.mechanisms.sarcophagusUnlocked).toBe(false);
+  });
 });
