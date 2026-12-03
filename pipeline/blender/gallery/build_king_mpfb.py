@@ -419,6 +419,42 @@ def build_king_left1_mpfb(area, col_low, col_high):
             s_leg = t_leg * t_leg * (3.0 - 2.0 * t_leg)
             shift_y = min(0.056 * s_leg, max(0.0, abs(v.co.y) - 0.002))
             v.co.y -= math.copysign(shift_y, v.co.y)
+
+        # Follow-Up 19 #3: Squarer shoulders & clean vertical neck (T-D: neck_w=0.0844 H, flat square shoulder shelf ~0.696 -> 0.688 H)
+        ay = abs(v.co.y)
+        # 1) Slim the neck & drop sloping upper trapezius onto a crisp horizontal shoulder shelf (0.696 H)
+        if 0.692 * H <= v.co.z <= 0.734 * H:
+            if v.co.z <= 0.716 * H:
+                tz = (v.co.z - 0.692 * H) / (0.024 * H)
+            else:
+                tz = (0.734 * H - v.co.z) / (0.018 * H)
+            sz = tz * tz * (3.0 - 2.0 * tz)
+            neck_half_tgt = 0.0435 * H  # target neck_w ~ 0.087 H (T-D: 0.0844 H)
+            if ay > neck_half_tgt:
+                # Pull neck cylinder width inward cleanly at neck_mid (0.716 H)
+                if ay < 0.085 * H and v.co.z > 0.702 * H:
+                    excess_y = ay - neck_half_tgt
+                    v.co.y -= math.copysign(excess_y * 0.80 * sz, v.co.y)
+                # Drop sloping trapezius ridge cleanly down onto flat 0.696 H shoulder shelf (well below neck_mid=0.716 H!)
+                if v.co.z > 0.696 * H and ay > 0.045 * H:
+                    t_tr = min(1.0, (ay - 0.045 * H) / (0.020 * H))
+                    s_tr = t_tr * t_tr * (3.0 - 2.0 * t_tr)
+                    t_top = max(0.0, min(1.0, (0.732 * H - v.co.z) / (0.012 * H)))
+                    v.co.z = v.co.z - (v.co.z - 0.696 * H) * (0.94 * s_tr * t_top)
+
+        # 2) Square & lift the outer shoulder caps (|y| in 0.058..0.140 H) cleanly up to ~0.690 H (never above 0.696 H!)
+        if 0.650 * H <= v.co.z <= 0.696 * H and 0.055 * H <= ay <= 0.145 * H:
+            if ay < 0.095 * H:
+                ty = (ay - 0.055 * H) / (0.040 * H)
+            elif ay <= 0.128 * H:
+                ty = 1.0
+            else:
+                ty = max(0.0, (0.145 * H - ay) / (0.017 * H))
+            wy = ty * ty * (3.0 - 2.0 * ty)
+            tz_lo = max(0.0, min(1.0, (v.co.z - 0.652 * H) / (0.022 * H)))
+            tz_hi = max(0.0, min(1.0, (0.696 * H - v.co.z) / (0.014 * H)))
+            wz = (tz_lo * tz_lo * (3.0 - 2.0 * tz_lo)) * (tz_hi * tz_hi * (3.0 - 2.0 * tz_hi))
+            v.co.z += 0.0135 * H * wy * wz
     bm_human.normal_update()
 
     # Transform landmarks into king-local space (+X forward, +Y left, +Z up)
@@ -570,40 +606,39 @@ def build_king_left1_mpfb(area, col_low, col_high):
                     kn = (k + 1) % n_ir
                     bm.faces.new((r0[k], r0[kn], r1[kn], r1[k])).material_index = 0
 
-            # 3. Sculpted upper & lower cast-gold eyelid hoods closing smoothly OVER the eyeball (matches T-D calm hooded gaze!)
+            # 3. Thin, clean cast-gold eyelid rims closing smoothly OVER the eyeball (Follow-Up 19 #3: matches T-D thin rims, zero double rings!)
             n_lid = 22 if high_detail else 16
             n_rows = 6 if high_detail else 5
-            al_w = 0.0255 * hs   # calm almond half-width
-            al_hu = 0.0054 * hs  # calm upper lid opening (hooded over upper 55% of ball, zero bulging glare!)
-            al_hl = 0.0038 * hs  # calm lower lid opening (cradling lower 40% of ball)
+            al_w = 0.0250 * hs   # calm almond half-width
+            al_hu = 0.0058 * hs  # calm open upper lid aperture
+            al_hl = 0.0040 * hs  # calm open lower lid aperture
             for is_upper in (True, False):
                 lid_grid = []
                 for ir in range(n_rows + 1):
-                    # f_r = 0 at lid margin (meeting eyeball), 1 at outer orbital fold blending into brow/cheek
+                    # f_r = 0 at lid margin (meeting eyeball), 1 at outer lid edge blending flush into socket
                     f_r = ir / n_rows
                     row = []
                     for k in range(n_lid + 1):
                         t = k / n_lid  # 0 = inner canthus, 1 = outer canthus
                         loc_y = (-1.0 + 2.0 * t) * al_w * s
                         arch = math.sin(math.pi * t) ** 0.85
-                        # Inner/outer corners taper smoothly together
+                        # Narrow thin rim band matching T-D measured ~0.0031 H upper / ~0.0043 H lower
                         if is_upper:
-                            z_margin = al_hu * arch + 0.0008 * hs * (t - 0.5)
-                            z_fold = (0.0155 * arch + 0.0032 * (1.0 - arch)) * hs + 0.0012 * hs * (t - 0.5)
+                            z_margin = al_hu * arch + 0.0007 * hs * (t - 0.5)
+                            z_fold = (0.0096 * arch + 0.0018 * (1.0 - arch)) * hs + 0.0008 * hs * (t - 0.5)
                             loc_z = z_margin + (z_fold - z_margin) * (f_r ** 0.85)
                         else:
-                            z_margin = -al_hl * arch + 0.0008 * hs * (t - 0.5)
-                            z_fold = -(0.0115 * arch + 0.0024 * (1.0 - arch)) * hs + 0.0006 * hs * (t - 0.5)
+                            z_margin = -al_hl * arch + 0.0007 * hs * (t - 0.5)
+                            z_fold = -(0.0072 * arch + 0.0014 * (1.0 - arch)) * hs + 0.0004 * hs * (t - 0.5)
                             loc_z = z_margin + (z_fold - z_margin) * (f_r ** 0.88)
                         py = ey_c + loc_y
                         pz = eye_z + loc_z
-                        # Conform smoothly over the eyeball surface + gentle lid thickness that tapers into the socket at f_r=1
-                        u_e = min(0.96, ((py - ey_c) / (eb_ry * 1.08)) ** 2 + ((pz - eye_z) / (eb_rz * 1.12)) ** 2)
+                        # Conform closely over the eyeball surface with thin clean rim blending flush at f_r=1 (zero second ring!)
+                        u_e = min(0.96, ((py - ey_c) / (eb_ry * 1.06)) ** 2 + ((pz - eye_z) / (eb_rz * 1.10)) ** 2)
                         x_ball = eb_x + eb_rx * math.sqrt(max(0.04, 1.0 - u_e))
-                        # Soft lid lip thickness at margin (upper overhangs slightly more), blending smoothly into socket at f_r=1
-                        lip_m = 0.0024 if is_upper else 0.0016
-                        lid_thick = (lip_m * (1.0 - 0.85 * f_r) + 0.0016 * math.sin(math.pi * f_r)) * hs * (0.25 + 0.75 * arch)
-                        x_recess = -0.0035 * hs * (f_r ** 1.6)
+                        lip_m = 0.00105 if is_upper else 0.00070
+                        lid_thick = (lip_m * (1.0 - 0.92 * f_r) + 0.00042 * math.sin(math.pi * f_r)) * hs * (0.25 + 0.75 * arch)
+                        x_recess = -0.0013 * hs * (f_r ** 1.25)
                         px = x_ball + lid_thick + x_recess
                         row.append(Vector((px, py, pz)))
                     lid_grid.append(row)
@@ -616,12 +651,12 @@ def build_king_left1_mpfb(area, col_low, col_high):
                         else:
                             bm.faces.new((r0[k + 1], r0[k], r1[k], r1[k + 1])).material_index = 0
 
-            # Subtle tapered Egyptian cosmetic outer tail extending 8 mm past outer corner
+            # Subtle tapered cosmetic outer tail extending 5 mm past outer corner
             outer_y = ey_c + al_w * s
-            outer_z = eye_z + 0.0004 * hs
-            outer_x = eb_x + eb_rx * 0.28 + 0.0008 * hs
+            outer_z = eye_z + 0.0003 * hs
+            outer_x = eb_x + eb_rx * 0.25 + 0.0004 * hs
             outer_p = Vector((outer_x, outer_y, outer_z))
-            tail_end = outer_p + Vector((-0.0045 * hs, s * 0.008 * hs, 0.0012 * hs))
+            tail_end = outer_p + Vector((-0.0032 * hs, s * 0.005 * hs, 0.0008 * hs))
             _append_cylinder(bm, outer_p, tail_end, 0.0011 * hs, 0.0004 * hs, segs=8, mat_idx=0, cap=True)
 
         # B. Narrow turquoise bead band between TWO thin raised gold rims (~0.015 H total = ~10% of crown_h, matches T-D!)
@@ -769,7 +804,7 @@ def build_king_left1_mpfb(area, col_low, col_high):
         n_c = 72 if high_detail else 56
         z_neck_rim = 0.700 * H            # exact T-D collar_top = 0.700 H (below chin, zero throat tab!)
         z_chest_front = 0.634 * H         # exact T-D collar_bot = 0.634 H across chest, passing cleanly under crossed wrists
-        z_shoulder_rim = sh_z + 0.022     # drapes smoothly down over the rounded outer edge of BOTH shoulder caps
+        z_shoulder_rim = 0.686 * H        # lies flat & square across the squared outer shoulder caps (Follow-Up 19 #3)
         z_back_rim = sh_z - 0.045
 
         c_grid = []
@@ -777,8 +812,8 @@ def build_king_left1_mpfb(area, col_low, col_high):
         for ir in range(n_rad + 1):
             frac = ir / n_rad  # 0 = smooth round outer edge, 1 = smooth circular neck rim
             s_out = 1.0 - frac
-            # Smooth continuous convex arch hugging both shoulder caps (90% of full outer deltoid cap width, zero shelf!)
-            dome = math.sin(math.pi * frac) * 0.044
+            # Flat square drape over squared shoulders (zero steep ski-slope dome!)
+            dome = math.sin(math.pi * frac) * 0.015
             cx_r = chest_cx * s_out + neck_cx * frac
             rx_front = (chest_rx + 0.025) * s_out + (neck_rx + 0.018) * frac
             rx_back = (chest_rx + 0.021) * s_out + (neck_rx + 0.018) * frac
