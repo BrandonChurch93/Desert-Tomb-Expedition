@@ -1,0 +1,2057 @@
+{
+  "project": "Desert Tomb Expedition",
+  "phase": "Phase 1, steps 1 and 2",
+  "sources": [
+    "kit/02-SUBJECT.md",
+    "config/showcase.json",
+    "world/layout.json",
+    "world/inventory.json"
+  ],
+  "startStateId": "camp_arrival",
+  "endStateId": "escape_canyon_mouth",
+  "timing": {
+    "dropSeconds": 3,
+    "dropFarM": 4,
+    "returnSeconds": 8,
+    "readDistanceM": 1.5,
+    "flashSeconds": 0.5,
+    "eyeHeightM": 1.65,
+    "walkSpeedMps": 1.3,
+    "runSpeedMps": 2.6,
+    "returnCue": "U06"
+  },
+  "areas": [
+    {
+      "areaId": "1",
+      "unit": "camp",
+      "name": "The dig camp",
+      "optional": false,
+      "pictures": ["S01", "S13b"],
+      "floorLevelM": -1.2,
+      "states": [
+        {
+          "id": "camp_arrival",
+          "areaId": "1",
+          "unit": "camp",
+          "name": "Arrival at the dig camp",
+          "description": "Walker starts at the outer edge of the dig camp on open sand. Tent, open straw-lined crate with torch, pry bar and sun disc, five closed crates, folding map table with map and lit oil lamp. Brush is on the walker's belt.",
+          "position": [25.556, -1.2, 55.011],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP1", "SP4"],
+          "openPoints": [
+            "Closed crates can be levered open (outline), but their contents are not settled.",
+            "What the map drawing shows is not settled."
+          ],
+          "transitions": [
+            {
+              "act": "read_map",
+              "description": "Walk to the folding map table and read (or pick up) the map.",
+              "to": "camp_map_read",
+              "optional": true
+            },
+            {
+              "act": "take_camp_tools",
+              "description": "Take the torch (other hand), pry bar (main hand / belt loop), and bronze sun disc (left-hip canvas satchel) from the open crate.",
+              "to": "camp_tools_taken",
+              "optional": false
+            },
+            {
+              "act": "leave_camp_early",
+              "description": "Walk across open sand to the canyon mouth without taking all tools (way out of camp is not shut; the door seal in area 2 stays shut).",
+              "to": "front_canyon_entry",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "id": "camp_map_read",
+          "areaId": "1",
+          "unit": "camp",
+          "name": "Map read at table",
+          "description": "Walker has examined the map on the folding table beside the burning oil lamp.",
+          "position": [24.303, -1.2, 53.293],
+          "terminal": false,
+          "optional": true,
+          "settledRefs": ["SP4"],
+          "openPoints": [
+            "What the map drawing shows is not settled."
+          ],
+          "transitions": [
+            {
+              "act": "take_camp_tools",
+              "description": "Walk to the open crate and take the torch, pry bar, and bronze sun disc. Each pick-up message clears when its tool is taken.",
+              "to": "camp_tools_taken",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "id": "camp_tools_taken",
+          "areaId": "1",
+          "unit": "camp",
+          "name": "Camp tools taken",
+          "description": "Walker has taken the torch (unlit), pry bar, and bronze sun disc (in left-hip canvas satchel). All three start pick-up messages are cleared.",
+          "position": [22.987, -1.2, 54.946],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP3", "SP15"],
+          "openPoints": [],
+          "transitions": [
+            {
+              "act": "light_torch_at_lamp",
+              "description": "Return to the map table and light the torch at the burning oil lamp (SP14).",
+              "to": "camp_torch_lit",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "id": "camp_torch_lit",
+          "areaId": "1",
+          "unit": "camp",
+          "name": "Torch lit at camp oil lamp",
+          "description": "Walker's torch is lit from the camp oil lamp (SP14) and carries all three camp tools plus the brush on the belt.",
+          "position": [24.795, -1.2, 52.949],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP14"],
+          "openPoints": [],
+          "transitions": [
+            {
+              "act": "walk_to_canyon_mouth",
+              "description": "Cross about 30 m of open sand from the camp to the canyon mouth.",
+              "to": "front_canyon_entry",
+              "optional": false
+            }
+          ]
+        }
+      ],
+      "mechanisms": [
+        {
+          "id": "camp_torch_lighting",
+          "name": "Lighting the torch at the camp oil lamp",
+          "trigger": "Walker touches the unlit torch to the burning oil lamp on the map table.",
+          "changes": "Walker's torch catches fire and stays lit as it travels into the tomb.",
+          "parts": ["walker's torch", "oil lamp on map table"],
+          "settledRefs": ["SP14"],
+          "openPoints": []
+        },
+        {
+          "id": "camp_closed_crates",
+          "name": "Closed camp crates (optional)",
+          "trigger": "Walker levers a closed crate lid with the pry bar.",
+          "changes": "Crate lid opens.",
+          "parts": ["5 closed crates", "pry bar"],
+          "settledRefs": [],
+          "openPoints": [
+            "Closed crates can be levered open per outline; contents are not settled."
+          ]
+        }
+      ],
+      "setBacks": [],
+      "messages": [
+        {
+          "id": "msg_take_torch",
+          "thing": "torch",
+          "kind": "take",
+          "text": "Take the torch.",
+          "shownWhen": "At start, floating beside the torch in the open crate at the dig camp.",
+          "clearedWhen": "The torch is picked up."
+        },
+        {
+          "id": "msg_take_prybar",
+          "thing": "prybar",
+          "kind": "take",
+          "text": "Take the pry bar.",
+          "shownWhen": "At start, floating beside the pry bar in the open crate at the dig camp.",
+          "clearedWhen": "The pry bar is picked up."
+        },
+        {
+          "id": "msg_take_disc",
+          "thing": "disc",
+          "kind": "take",
+          "text": "Take the sun disc.",
+          "shownWhen": "At start, floating beside the sun disc in the open crate at the dig camp.",
+          "clearedWhen": "The sun disc is picked up."
+        }
+      ],
+      "creatures": []
+    },
+    {
+      "areaId": "2",
+      "unit": "front",
+      "name": "The canyon and the tomb front",
+      "optional": false,
+      "pictures": ["S02", "S13"],
+      "floorLevelM": -1.2,
+      "states": [
+        {
+          "id": "front_canyon_entry",
+          "areaId": "2",
+          "unit": "front",
+          "name": "Slot canyon mouth",
+          "description": "Walker enters the narrow 2.5 m wide slot canyon (20 m long: 8 m to a 35-degree bend, then 12 m straight onto the court). Tomb front is hidden until past the bend.",
+          "position": [4.589, -1.2, 28.553],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP4", "layout"],
+          "openPoints": [],
+          "transitions": [
+            {
+              "act": "walk_canyon_to_door",
+              "description": "Walk through the slot canyon past the bend onto the sand-filled court and up the sand drift to the tomb door seal.",
+              "to": "front_door_seal",
+              "optional": false
+            },
+            {
+              "act": "return_to_camp_for_tools",
+              "description": "Walk back out of the canyon across the open sand to the dig camp to collect any left-behind tools.",
+              "to": "camp_arrival",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "id": "front_door_seal",
+          "areaId": "2",
+          "unit": "front",
+          "name": "Tomb door seal (covered in sand)",
+          "description": "Walker stands on the sand drift at the carved tomb front. The round socket ring on the door slab starts under sand (SP10). An iron stake with a ring stands in the drift beside the door to hold the lit torch.",
+          "position": [0, -0.1, 1.1],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP1", "SP10"],
+          "openPoints": [
+            "Point 16 (torch holder): exact position of the iron stake with a ring driven into the sand drift beside [0, -0.1, 1.1] is the builder's to place and log."
+          ],
+          "transitions": [
+            {
+              "act": "brush_door_seal",
+              "description": "Use the brush from the belt to clear sand off the door seal socket (SP10).",
+              "to": "front_seal_cleared",
+              "requiresTools": ["brush"],
+              "optional": false
+            },
+            {
+              "act": "return_to_camp_from_door",
+              "description": "Walk back down the canyon to the camp if a required tool was left behind.",
+              "to": "camp_arrival",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "id": "front_seal_cleared",
+          "areaId": "2",
+          "unit": "front",
+          "name": "Door seal brushed clear",
+          "description": "Sand is brushed clear of the socket ring. The way forward remains shut until all three camp tools (torch, pry bar, sun disc) are with the walker (in a hand or where they ride; the torch standing in the iron stake holder at the door seal counts as with the walker).",
+          "position": [0, -0.1, 1.1],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP3", "SP10", "SP15"],
+          "openPoints": [
+            "Point 14 (speeds): door slab grinding speed is not settled by pictures (layout estimates 8 s for 3.2 m travel; builder sets and logs)."
+          ],
+          "transitions": [
+            {
+              "act": "fit_and_turn_sun_disc",
+              "description": "Set torch in the iron stake holder, hang pry bar on belt loop, take sun disc from left-hip satchel with both hands, fit into socket and turn. Slab grinds 3.2 m down into the floor; sun disc stays in the slab (SP15). Take torch back from holder.",
+              "to": "front_door_open",
+              "requiresTools": ["torch", "prybar", "disc"],
+              "doorSealGate": true,
+              "optional": false
+            },
+            {
+              "act": "return_to_camp_for_missing_tool",
+              "description": "If missing a tool from messages.items, return to the camp to retrieve it.",
+              "to": "camp_arrival",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "id": "front_door_open",
+          "areaId": "2",
+          "unit": "front",
+          "name": "Tomb doorway open",
+          "description": "Door slab has ground 3.2 m down into the floor, carrying the sun disc with it (SP15). The dark entry ramp opens ahead.",
+          "position": [0, -0.1, 1.1],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP15"],
+          "openPoints": [],
+          "transitions": [
+            {
+              "act": "enter_tomb_threshold",
+              "description": "Step across the tomb doorway threshold [0, 0, 0] into the entry ramp.",
+              "to": "ramp_top",
+              "optional": false
+            }
+          ]
+        }
+      ],
+      "mechanisms": [
+        {
+          "id": "tomb_door_sun_disc",
+          "name": "Tomb door and sun disc",
+          "trigger": "Walker's brush clears sand off the seal, then walker fits and turns the bronze sun disc with both hands (only turns when torch, pry bar, and sun disc are all with the walker).",
+          "changes": "Sand clears from socket; disc locks into socket and stays in the slab (SP15); door slab grinds 3.2 m straight down into the floor, opening the tomb doorway.",
+          "parts": ["door slab", "round socket ring", "bronze sun disc", "sand over seal", "iron stake torch holder"],
+          "settledRefs": ["SP3", "SP10", "SP15"],
+          "openPoints": [
+            "Point 14 (speeds): exact slab grind speed is builder's starting value (layout estimate 8 s).",
+            "Point 16 (torch holders): iron stake with ring beside door seal placed and logged by builder."
+          ]
+        }
+      ],
+      "setBacks": [],
+      "messages": [
+        {
+          "id": "msg_left_behind_torch",
+          "thing": "torch",
+          "kind": "leftBehind",
+          "text": "Your torch is still at the camp.",
+          "shownWhen": "Walker reaches the shut door seal without having ever picked up the torch.",
+          "clearedWhen": "Walker leaves the door seal or picks up the torch."
+        },
+        {
+          "id": "msg_left_behind_prybar",
+          "thing": "prybar",
+          "kind": "leftBehind",
+          "text": "Your pry bar is still at the camp.",
+          "shownWhen": "Walker reaches the shut door seal without having ever picked up the pry bar.",
+          "clearedWhen": "Walker leaves the door seal or picks up the pry bar."
+        },
+        {
+          "id": "msg_left_behind_disc",
+          "thing": "disc",
+          "kind": "leftBehind",
+          "text": "Your sun disc is still at the camp.",
+          "shownWhen": "Walker reaches the shut door seal without having ever picked up the sun disc.",
+          "clearedWhen": "Walker leaves the door seal or picks up the sun disc."
+        },
+        {
+          "id": "msg_door_dropped_tool",
+          "thing": "torch|prybar|disc|brush",
+          "kind": "wayForwardDropped",
+          "text": "Pick up your torch. / Pick up your pry bar. / Pick up your sun disc. / Pick up your brush.",
+          "shownWhen": "Walker reaches the door seal after having picked up and dropped a required tool (or dropped the brush) on the way; shown at reading distance (1.5 m) in the direction of the tool.",
+          "clearedWhen": "The tool is picked up or auto-returns if unreachable."
+        }
+      ],
+      "creatures": []
+    },
+    {
+      "areaId": "3",
+      "unit": "ramp",
+      "name": "The entry ramp",
+      "optional": false,
+      "pictures": ["S03"],
+      "floorLevelM": 0,
+      "states": [
+        {
+          "id": "ramp_top",
+          "areaId": "3",
+          "unit": "ramp",
+          "name": "Top of the entry ramp (threshold)",
+          "description": "Origin [0, 0, 0] at the threshold. The 28 m corridor slopes 3.5 m down (SP4) and starts dark with brazier and three wall torches unlit (SP5, SP14, SP17). Set-back point for the dart trap (SP11).",
+          "position": [0, 0, 0],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP4", "SP5", "SP11", "SP14", "SP17"],
+          "openPoints": [
+            "Point 16 (torch holders): at least one iron wall holder placed and logged by builder in area 3."
+          ],
+          "transitions": [
+            {
+              "act": "light_ramp_brazier",
+              "description": "Walk down to [1, -0.62, -4.961] and light the unlit tripod brazier with the torch (SP14).",
+              "to": "ramp_brazier_lit",
+              "optional": false
+            },
+            {
+              "act": "approach_dart_trap_unlit",
+              "description": "Proceed directly to the raised floor stone without lighting the brazier.",
+              "to": "ramp_dart_trap",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "id": "ramp_brazier_lit",
+          "areaId": "3",
+          "unit": "ramp",
+          "name": "Ramp brazier lit",
+          "description": "Tripod brazier is burning. Walker holds torch low to spot the raised floor stone ahead.",
+          "position": [1, -0.62, -4.961],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP5", "SP14"],
+          "openPoints": [],
+          "transitions": [
+            {
+              "act": "approach_dart_trap",
+              "description": "Hold torch low to spot the raised floor stone at [0.45, -0.819, -6.549].",
+              "to": "ramp_dart_trap",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "id": "ramp_dart_trap",
+          "areaId": "3",
+          "unit": "ramp",
+          "name": "At the raised floor stone (dart trap)",
+          "description": "Raised floor stone sits 0.12 m proud between two wall rows of 6-7 dart holes. Stepping on it fires wall-to-wall darts; walker can step past on the left or press it safely with the pry bar.",
+          "position": [0.45, -0.819, -6.549],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP11"],
+          "openPoints": [
+            "Point 14 (speeds): dart speed is not settled by pictures; builder sets and logs."
+          ],
+          "transitions": [
+            {
+              "act": "clear_dart_trap",
+              "description": "Step past the raised floor stone on its left [-0.9, -0.974, -7.789], or press it with the pry bar and let darts cross before stepping past.",
+              "to": "ramp_past_trap",
+              "optional": false
+            },
+            {
+              "act": "hit_by_dart",
+              "description": "Step on the raised floor stone and get struck by a dart (set-back to top of ramp).",
+              "to": "ramp_top",
+              "setBackId": "sb_ramp_dart",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "id": "ramp_past_trap",
+          "areaId": "3",
+          "unit": "ramp",
+          "name": "Past the dart trap",
+          "description": "Walker is safely past the raised floor stone and descends the ramp, lighting the three wall torches (left 1, right, left 2) along the way.",
+          "position": [-0.9, -0.974, -7.789],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP5"],
+          "openPoints": [],
+          "transitions": [
+            {
+              "act": "light_ramp_torches_and_descend",
+              "description": "Light the three wall torches (left 1 at z -15.22, right at z -20.18, left 2 at z -25.14) and reach the foot of the ramp [0, -3.5, -28].",
+              "to": "pillars_entry",
+              "optional": false
+            }
+          ]
+        }
+      ],
+      "mechanisms": [
+        {
+          "id": "ramp_dart_trap_mech",
+          "name": "Dart trap",
+          "trigger": "A foot or the pry bar pressing down on the raised floor stone.",
+          "changes": "Stone presses down ~0.05 m; darts fire wall to wall across the 4.5 m corridor from 6-7 holes per wall. A dart hit triggers a set-back to the top of the ramp (SP11).",
+          "parts": ["raised floor stone", "left and right wall dart hole rows", "darts"],
+          "settledRefs": ["SP11"],
+          "openPoints": [
+            "Point 14 (speeds): dart flight speed is builder's starting value, logged."
+          ]
+        },
+        {
+          "id": "ramp_lighting_fires",
+          "name": "Lighting ramp brazier and wall torches",
+          "trigger": "Walker touches lit torch to the unlit brazier or any of the three wall torches.",
+          "changes": "Brazier and wall torches catch fire and stay lit (SP5, SP14).",
+          "parts": ["walker's torch", "tripod brazier", "3 wall torches", "iron wall holder"],
+          "settledRefs": ["SP5", "SP14"],
+          "openPoints": [
+            "Point 16 (torch holders): iron wall holder placement in area 3 is builder's to log."
+          ]
+        }
+      ],
+      "setBacks": [
+        {
+          "id": "sb_ramp_dart",
+          "obstacle": "The dart trap (area 3)",
+          "cause": "a dart",
+          "unit": "ramp",
+          "fromStateId": "ramp_dart_trap",
+          "returnStateId": "ramp_top",
+          "setBackTo": "the top of the ramp, on the threshold",
+          "setBackPosition": [0, 0, 0],
+          "cue": "U03",
+          "returnCue": "U06",
+          "flashSeconds": 0.5,
+          "resets": "Trap resets ready to trigger again.",
+          "persists": "Lit brazier and wall torches stay lit; tools remain in hand or where they ride.",
+          "settledRefs": ["SP2", "SP11"]
+        }
+      ],
+      "messages": [],
+      "creatures": [
+        {
+          "name": "small scorpions",
+          "unit": "ramp",
+          "trigger": "Walker's torchlight and steps.",
+          "behavior": "Sit still until light reaches them, then scatter away from the walker's light (small reactions in every area inside)."
+        }
+      ]
+    },
+    {
+      "areaId": "4",
+      "unit": "pillars",
+      "name": "The hall of pillars",
+      "optional": false,
+      "pictures": ["S04"],
+      "floorLevelM": -3.5,
+      "states": [
+        {
+          "id": "pillars_entry",
+          "areaId": "4",
+          "unit": "pillars",
+          "name": "Hall of pillars entry",
+          "description": "Walker enters the 25 m x 10 m x 9 m hall at [0, -3.5, -28]. Starts dark except for the sun shaft from the roof hole (SP5, SP17). Oil troughs run in front of the columns (SP7) with a 1.4 m gap on the right for the treasury door.",
+          "position": [0, -3.5, -28],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP4", "SP5", "SP7", "SP17"],
+          "openPoints": [
+            "Point 16 (torch holders): at least one iron wall holder placed and logged by builder in area 4."
+          ],
+          "transitions": [
+            {
+              "act": "light_pillars_oil_troughs",
+              "description": "Touch torch to the oil trough [-1.9, -3.5, -29.6]; fire races around the hall.",
+              "to": "pillars_lit",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "id": "pillars_lit",
+          "areaId": "4",
+          "unit": "pillars",
+          "name": "Hall of pillars lit",
+          "description": "Fire burns along both oil troughs in front of the columns. Four bronze mirrors on stands sit in the hall (SP7). Optional treasury doorway lies through the gap in the right trough at z -39.75.",
+          "position": [-1.9, -3.5, -29.6],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP7"],
+          "openPoints": [
+            "Point 14 (speeds): speed of fire racing along oil troughs is builder's starting value (layout estimates 6 s)."
+          ],
+          "transitions": [
+            {
+              "act": "align_four_mirrors",
+              "description": "Turn the four bronze mirrors on their stands so the sun beam bounces mirror to mirror onto the gold sun seal on the far door.",
+              "to": "pillars_mirrors_aligned",
+              "optional": false
+            },
+            {
+              "act": "enter_treasury_before_mirrors",
+              "description": "Take the optional side trip through the right oil trough gap into the treasury (area 4a).",
+              "to": "treasury_entry",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "id": "pillars_mirrors_aligned",
+          "areaId": "4",
+          "unit": "pillars",
+          "name": "Mirrors aligned, far door opening",
+          "description": "Sunlight beam hits the gold sun seal; the seal glows and the far door's two stone leaves slide apart 1.4 m each into the wall (SP4). Walker may also visit the optional treasury (area 4a) before leaving.",
+          "position": [0, -3.5, -51.5],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP4", "SP7"],
+          "openPoints": [
+            "Point 14 (speeds): mirror turn speed and door leaf slide speed are builder's starting values (layout estimates 6 s for seal glow and door open)."
+          ],
+          "transitions": [
+            {
+              "act": "enter_treasury_after_mirrors",
+              "description": "Take the optional side trip into the treasury (area 4a) at z -39.75.",
+              "to": "treasury_entry",
+              "optional": true
+            },
+            {
+              "act": "cross_pillars_far_door",
+              "description": "Walk through the open far door [0, -3.5, -53] onto the near ledge of the blade bridge.",
+              "to": "bridge_near_ledge",
+              "optional": false
+            }
+          ]
+        }
+      ],
+      "mechanisms": [
+        {
+          "id": "pillars_oil_troughs",
+          "name": "Hall of pillars oil troughs",
+          "trigger": "Walker touches lit torch to the oil trough.",
+          "changes": "Fire races around the hall along the oil troughs in front of the columns (SP7).",
+          "parts": ["left and right stone oil troughs", "walker's torch"],
+          "settledRefs": ["SP7"],
+          "openPoints": [
+            "Point 14 (speeds): fire race speed is builder's starting value, logged."
+          ]
+        },
+        {
+          "id": "pillars_mirrors_and_door",
+          "name": "Mirrors, sunlight and the sealed door",
+          "trigger": "Walker turns the four bronze mirrors on their stands (SP7).",
+          "changes": "Sun beam from roof hole jumps mirror to mirror onto the gold sun seal; seal glows; far door's two stone leaves slide apart 1.4 m each into the wall (SP4).",
+          "parts": ["roof hole sun shaft", "4 bronze mirrors on stands", "gold sun seal", "2 sliding stone door leaves"],
+          "settledRefs": ["SP4", "SP7"],
+          "openPoints": [
+            "Point 14 (speeds): mirror turn and door slide speeds are builder's starting values, logged."
+          ]
+        }
+      ],
+      "setBacks": [],
+      "messages": [],
+      "creatures": [
+        {
+          "name": "small scorpions",
+          "unit": "pillars",
+          "trigger": "Walker's light and steps.",
+          "behavior": "Sit still until light comes, then scatter away from the walker's light."
+        }
+      ]
+    },
+    {
+      "areaId": "4a",
+      "unit": "treasury",
+      "name": "The side room (treasury)",
+      "optional": true,
+      "pictures": ["S05"],
+      "floorLevelM": -3.5,
+      "states": [
+        {
+          "id": "treasury_entry",
+          "areaId": "4a",
+          "unit": "treasury",
+          "name": "Treasury entry (optional side room)",
+          "description": "Low 6 m x 5 m x 2.6 m room off the right wall of the hall of pillars (SP4). Starts dark (SP5); chest starts shut (SP8); carved and painted wall is dust-covered (SP8). Three small scorpions and real-size scarabs scatter from the torchlight. Loose jars and coins can be picked up (thrown jars break).",
+          "position": [5.3, -3.5, -39.75],
+          "terminal": false,
+          "optional": true,
+          "settledRefs": ["SP1", "SP4", "SP5", "SP8"],
+          "openPoints": [
+            "Point 16 (torch holders): at least one iron wall holder placed and logged by builder in area 4a.",
+            "Point 17 (scarabs): how many, exact placement, and when they scatter in area 4a are builder's to log."
+          ],
+          "transitions": [
+            {
+              "act": "pry_treasury_chest",
+              "description": "Pry open the shut chest with the pry bar and take the gold scorpion jewel (SP8).",
+              "to": "treasury_chest_opened",
+              "requiresTools": ["prybar"],
+              "optional": true
+            },
+            {
+              "act": "brush_treasury_wall_first",
+              "description": "Brush dust off the carved and painted wall with the brush to reveal the hidden drawing of what waits ahead (SP8).",
+              "to": "treasury_wall_cleared",
+              "requiresTools": ["brush"],
+              "optional": true
+            },
+            {
+              "act": "exit_treasury_to_hall",
+              "description": "Leave the optional treasury and return to the hall of pillars aisle.",
+              "to": "pillars_lit",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "id": "treasury_chest_opened",
+          "areaId": "4a",
+          "unit": "treasury",
+          "name": "Treasury chest pried open",
+          "description": "Chest lid tipped back; gold scorpion jewel taken (SP8). Loose jars and coins remain interactive with no pick-up messages.",
+          "position": [10, -3.5, -40.162],
+          "terminal": false,
+          "optional": true,
+          "settledRefs": ["SP8"],
+          "openPoints": [],
+          "transitions": [
+            {
+              "act": "brush_treasury_wall",
+              "description": "Brush dust off the carved and painted wall [7.6, -3.5, -41.45] to reveal the hidden drawing (SP8).",
+              "to": "treasury_wall_cleared",
+              "requiresTools": ["brush"],
+              "optional": true
+            },
+            {
+              "act": "exit_treasury_after_chest",
+              "description": "Return to the hall of pillars aisle.",
+              "to": "pillars_lit",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "id": "treasury_wall_cleared",
+          "areaId": "4a",
+          "unit": "treasury",
+          "name": "Treasury wall brushed clear",
+          "description": "Carved and painted relief showing what waits ahead is brushed clear of dust (SP8).",
+          "position": [7.6, -3.5, -41.45],
+          "terminal": false,
+          "optional": true,
+          "settledRefs": ["SP8"],
+          "openPoints": [],
+          "transitions": [
+            {
+              "act": "exit_treasury_complete",
+              "description": "Walk back out through the treasury door [5.3, -3.5, -39.75] to the hall of pillars aisle.",
+              "to": "pillars_lit",
+              "optional": false
+            }
+          ]
+        }
+      ],
+      "mechanisms": [
+        {
+          "id": "treasury_chest_lid",
+          "name": "Treasury chest lid",
+          "trigger": "Walker levers the shut chest lid with the pry bar (SP8).",
+          "changes": "Chest lid tips back, revealing the gold scorpion jewel (SP8).",
+          "parts": ["chest", "lid", "lock plate", "gold scorpion jewel", "pry bar"],
+          "settledRefs": ["SP8"],
+          "openPoints": []
+        },
+        {
+          "id": "treasury_hidden_drawing",
+          "name": "Hidden carved wall drawing",
+          "trigger": "Walker brushes dust off the wall with the brush (SP8).",
+          "changes": "Dust clears to show carved and painted relief depicting what waits ahead.",
+          "parts": ["carved and painted wall", "dust", "brush"],
+          "settledRefs": ["SP8"],
+          "openPoints": []
+        }
+      ],
+      "setBacks": [],
+      "messages": [],
+      "creatures": [
+        {
+          "name": "small scorpions",
+          "unit": "treasury",
+          "trigger": "Walker's torchlight entering the treasury.",
+          "behavior": "Three small scorpions (two on floor, one on chest in S05) sit still until light reaches them, then scatter away from the light."
+        },
+        {
+          "name": "scarabs",
+          "unit": "treasury",
+          "trigger": "Walker's torchlight reaching them (cue C02).",
+          "behavior": "Real-size, dark and shining, a few at a time; sit still until light reaches them, then run for cracks and under things, never going onto the walker.",
+          "openPoints": [
+            "Point 17 (scarabs): exact count, placement, and timing are builder's to place and log."
+          ]
+        }
+      ]
+    },
+    {
+      "areaId": "5",
+      "unit": "bridge",
+      "name": "The blade bridge",
+      "optional": false,
+      "pictures": ["S06"],
+      "floorLevelM": -3.5,
+      "states": [
+        {
+          "id": "bridge_near_ledge",
+          "areaId": "5",
+          "unit": "bridge",
+          "name": "Blade bridge near ledge",
+          "description": "Near ledge of the 11 m x 5.5 m shaft chamber [0, -3.5, -55.0]. Starts dark with bridge swung away (SP1, SP5, SP14). Four half-moon blades on chain pairs swing out of step across the shaft (SP9). Set-back point for blade hit or fall from bridge (SP11).",
+          "position": [0, -3.5, -55.0],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP1", "SP4", "SP5", "SP9", "SP11", "SP14"],
+          "openPoints": [
+            "Point 16 (torch holders): at least one iron wall holder on each ledge placed and logged by builder."
+          ],
+          "transitions": [
+            {
+              "act": "light_bridge_oil_basin",
+              "description": "Touch torch to the oil basin on the near ledge [-1.75, -3.5, -55.2]; fire runs along the left wall oil gutter and floor channel to light both fire bowls on the far ledge (SP14).",
+              "to": "bridge_lit",
+              "optional": false
+            },
+            {
+              "act": "pull_bridge_chain_dark",
+              "description": "Pull the chain before lighting the oil basin.",
+              "to": "bridge_extended",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "id": "bridge_lit",
+          "areaId": "5",
+          "unit": "bridge",
+          "name": "Bridge oil gutter and far fire bowls lit",
+          "description": "Oil basin, left wall gutter, and both far-ledge fire bowls are burning (SP14).",
+          "position": [-1.75, -3.5, -55.2],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP14"],
+          "openPoints": [
+            "Point 14 (speeds): oil gutter fire speed is builder's starting value (layout estimate 4 s)."
+          ],
+          "transitions": [
+            {
+              "act": "pull_bridge_chain",
+              "description": "Pull the chain [1.8, -3.5, -55.4] to swing the narrow stone bridge into place across the shaft (SP1).",
+              "to": "bridge_extended",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "id": "bridge_extended",
+          "areaId": "5",
+          "unit": "bridge",
+          "name": "Stone bridge swung into place",
+          "description": "Narrow rail-less stone bridge spans the shaft beneath four swinging half-moon blades (SP9).",
+          "position": [0, -3.5, -56.0],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP1", "SP9"],
+          "openPoints": [
+            "Point 14 (speeds): bridge swing speed and blade pendulum periods/phases are builder's starting values, logged."
+          ],
+          "transitions": [
+            {
+              "act": "step_onto_bridge",
+              "description": "Step onto the bridge span to time each step between the four swinging blades.",
+              "to": "bridge_crossing",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "id": "bridge_crossing",
+          "areaId": "5",
+          "unit": "bridge",
+          "name": "Crossing the blade bridge",
+          "description": "Walker is on the narrow rail-less span timing steps past blades 1 to 4 (z -57 to -61.5).",
+          "position": [0, -3.5, -59.0],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP9", "SP11"],
+          "openPoints": [
+            "Point 14 (speeds): blade swing speeds are builder's starting values, logged."
+          ],
+          "transitions": [
+            {
+              "act": "reach_far_ledge",
+              "description": "Clear all four blades and step onto the far ledge [0, -3.5, -63.5].",
+              "to": "bridge_far_ledge",
+              "optional": false
+            },
+            {
+              "act": "hit_by_blade",
+              "description": "Struck by one of the four swinging half-moon blades (set-back to near ledge).",
+              "to": "bridge_near_ledge",
+              "setBackId": "sb_bridge_blade",
+              "optional": true
+            },
+            {
+              "act": "fall_from_bridge",
+              "description": "Step off the rail-less bridge into the shaft (set-back to near ledge, SP11).",
+              "to": "bridge_near_ledge",
+              "setBackId": "sb_bridge_fall",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "id": "bridge_far_ledge",
+          "areaId": "5",
+          "unit": "bridge",
+          "name": "Blade bridge far ledge",
+          "description": "Far ledge with two fire bowls, gilded surround, sun disc, two pillars, and an open doorway leading straight into the key room (SP19; shut gilded leaves are not built).",
+          "position": [0, -3.5, -63.5],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP19"],
+          "openPoints": [
+            "Point 16 (torch holders): iron wall holder on far ledge placed and logged by builder."
+          ],
+          "transitions": [
+            {
+              "act": "enter_keyroom_doorway",
+              "description": "Walk through the open far-ledge doorway [0, -3.5, -65.0] into the key room.",
+              "to": "keyroom_entry",
+              "optional": false
+            }
+          ]
+        }
+      ],
+      "mechanisms": [
+        {
+          "id": "bridge_oil_gutter",
+          "name": "Bridge oil basin, gutter and fire bowls",
+          "trigger": "Walker touches lit torch to the oil basin on the near ledge.",
+          "changes": "Fire runs along the left-wall oil gutter and covered far-ledge floor channel to light both far-ledge fire bowls (SP14).",
+          "parts": ["near-ledge oil basin", "left-wall stone oil gutter", "far-ledge floor channel", "2 fire bowls"],
+          "settledRefs": ["SP14"],
+          "openPoints": [
+            "Point 14 (speeds): oil gutter flame speed is builder's starting value, logged."
+          ]
+        },
+        {
+          "id": "bridge_pull_chain",
+          "name": "Bridge and pull chain",
+          "trigger": "Walker pulls the chain on the near ledge.",
+          "changes": "Stone bridge swings into place across the shaft (SP1).",
+          "parts": ["stone bridge", "pull chain"],
+          "settledRefs": ["SP1"],
+          "openPoints": [
+            "Point 14 (speeds): bridge swing speed is builder's starting value (layout estimate 6 s)."
+          ]
+        },
+        {
+          "id": "bridge_swinging_blades",
+          "name": "Swinging half-moon blades",
+          "trigger": "Always swinging out of step on the way in.",
+          "changes": "Four half-moon bronze blades on chain pairs swing across the span (SP9); contact triggers set-back to near ledge.",
+          "parts": ["4 half-moon bronze blades", "8 chains in 4 pairs", "ceiling fixings"],
+          "settledRefs": ["SP9"],
+          "openPoints": [
+            "Point 14 (speeds): blade swing speeds and phases are builder's starting values, logged."
+          ]
+        }
+      ],
+      "setBacks": [
+        {
+          "id": "sb_bridge_blade",
+          "obstacle": "The blade bridge (area 5)",
+          "cause": "a blade on the bridge",
+          "unit": "bridge",
+          "fromStateId": "bridge_crossing",
+          "returnStateId": "bridge_near_ledge",
+          "setBackTo": "the near ledge of the bridge",
+          "setBackPosition": [0, -3.5, -55.0],
+          "cue": "U03",
+          "returnCue": "U06",
+          "flashSeconds": 0.5,
+          "resets": "Walker returned to near ledge; blades keep swinging.",
+          "persists": "Bridge stays extended; lit oil basin, gutter, and fire bowls stay lit; tools stay with walker.",
+          "settledRefs": ["SP2", "SP11"]
+        },
+        {
+          "id": "sb_bridge_fall",
+          "obstacle": "The blade bridge (area 5)",
+          "cause": "a fall from the bridge",
+          "unit": "bridge",
+          "fromStateId": "bridge_crossing",
+          "returnStateId": "bridge_near_ledge",
+          "setBackTo": "the near ledge of the bridge",
+          "setBackPosition": [0, -3.5, -55.0],
+          "cue": "U05",
+          "returnCue": "U06",
+          "flashSeconds": 0.5,
+          "resets": "Walker returned to near ledge.",
+          "persists": "Bridge stays extended; lit fires stay lit; tools stay with walker (any tool dropped into shaft is unreachable and returns after 8 s).",
+          "settledRefs": ["SP2", "SP11"]
+        }
+      ],
+      "messages": [],
+      "creatures": [
+        {
+          "name": "small scorpions",
+          "unit": "bridge",
+          "trigger": "Walker's light and steps.",
+          "behavior": "Sit still until light comes, then scatter away from the walker's light."
+        }
+      ]
+    },
+    {
+      "areaId": "6",
+      "unit": "keyroom",
+      "name": "The key room",
+      "optional": false,
+      "pictures": ["S07"],
+      "floorLevelM": -3.5,
+      "states": [
+        {
+          "id": "keyroom_entry",
+          "areaId": "6",
+          "unit": "keyroom",
+          "name": "Key room entry (both slabs up, ceiling at rest)",
+          "description": "Small 4 m x 4 m x 3 m room entered straight from far ledge [0, -3.5, -65.0] (SP4, SP19). Starts dark with two unlit wall torches (SP5). Spiked ceiling at rest (underside 3.0 m, spike tips 2.4 m above floor); green bronze key rests on pedestal [-0.6, -3.0, -68.0]; two green bronze gears sit in left wall recess [-2.875, -2.1, -69.0]. Set-back point for spiked ceiling.",
+          "position": [0, -3.5, -65.0],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP4", "SP5", "SP19"],
+          "openPoints": [
+            "Point 16 (torch holders): at least one iron wall holder placed and logged by builder in area 6."
+          ],
+          "transitions": [
+            {
+              "act": "take_key_from_pedestal",
+              "description": "Optionally light the two wall torches, then lift the green bronze key from the pedestal (rides in left-hip canvas satchel). Both door slabs drop shut and the spiked ceiling begins descending.",
+              "to": "keyroom_trap_active",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "id": "keyroom_trap_active",
+          "areaId": "6",
+          "unit": "keyroom",
+          "name": "Spiked ceiling descending",
+          "description": "Key lifted; entry slab (z -65.85, 2.2 m travel) and far slab (z -70.15, 2.0 m travel) have dropped shut; gears turn and spiked ceiling descends. Ceiling catches a standing walker at eye height (1.65 m, 0.75 m of travel; ~20 s planning time).",
+          "position": [-0.5, -3.5, -67.2],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP16"],
+          "openPoints": [
+            "Point 14 (speeds): ceiling descent speed is builder's starting value, logged (planning number: ~20 s from key lifted to catch for a standing walker at 1.65 m)."
+          ],
+          "transitions": [
+            {
+              "act": "jam_gears_with_prybar",
+              "description": "Jam the pry bar into the bronze gears [-1.9, -3.5, -68.8]. Ceiling stops where it is, both slabs lift and lock open, and the pry bar comes free for the walker to take back (SP16, manager ruling Dec 2, 2026).",
+              "to": "keyroom_unlocked",
+              "requiresTools": ["prybar"],
+              "optional": false
+            },
+            {
+              "act": "caught_by_spiked_ceiling",
+              "description": "Spike tips reach walker's eyes (set-back to key room door; room resets with key back on pedestal).",
+              "to": "keyroom_entry",
+              "setBackId": "sb_keyroom_ceiling",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "id": "keyroom_unlocked",
+          "areaId": "6",
+          "unit": "keyroom",
+          "name": "Key room gears jammed and both doors locked open",
+          "description": "Ceiling slab stopped permanently where jammed; both entry and far door slabs are lifted and locked open (staying open in the escape too); walker has taken the pry bar back (SP16) and carries the key in the left-hip satchel.",
+          "position": [0, -3.5, -69.5],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP16"],
+          "openPoints": [],
+          "transitions": [
+            {
+              "act": "enter_gallery",
+              "description": "Walk through the open far door [0, -3.5, -70.0] into the gallery of kings [0, -3.5, -70.2].",
+              "to": "gallery_entry",
+              "optional": false
+            }
+          ]
+        }
+      ],
+      "mechanisms": [
+        {
+          "id": "keyroom_spiked_ceiling",
+          "name": "Spiked ceiling and drop doors",
+          "trigger": "Lifting the key from the pedestal; then jamming the pry bar into the left-wall gears.",
+          "changes": "Lifting key drops both door slabs and starts gears and spiked ceiling descending (0.75 m travel to catch at 1.65 m eye height). Jamming pry bar stops ceiling where it is, lifts and locks both door slabs open, and frees the pry bar for the walker to take back (SP16; manager ruling Dec 2, 2026).",
+          "parts": ["pedestal", "green bronze key", "spiked ceiling slab (~45 spikes)", "2 bronze gears and chain in wall recess", "entry and far drop door slabs", "pry bar"],
+          "settledRefs": ["SP16"],
+          "openPoints": [
+            "Point 14 (speeds): ceiling descent rate and door lift speed are builder's starting values, logged (planning number ~20 s to catch)."
+          ]
+        }
+      ],
+      "setBacks": [
+        {
+          "id": "sb_keyroom_ceiling",
+          "obstacle": "The key room (area 6)",
+          "cause": "the spiked ceiling",
+          "unit": "keyroom",
+          "fromStateId": "keyroom_trap_active",
+          "returnStateId": "keyroom_entry",
+          "setBackTo": "the key room door, on the far ledge side",
+          "setBackPosition": [0, -3.5, -65.0],
+          "cue": "U04",
+          "returnCue": "U06",
+          "flashSeconds": 0.5,
+          "resets": "Unique exception: room resets as first found — both slabs up, ceiling at rest, key back on pedestal, gears free, pry bar back on belt loop. Trap restarts when key is taken again.",
+          "persists": "Wall torches already lit stay lit; other tools remain in hand or where they ride.",
+          "settledRefs": ["SP2"]
+        }
+      ],
+      "messages": [
+        {
+          "id": "msg_dropped_key",
+          "thing": "key",
+          "kind": "dropped",
+          "text": "Pick up the key.",
+          "shownWhen": "Once taken, if dropped on reachable ground for 3 s (dropSeconds); past 4 m (dropFarM) shows once at reading distance (1.5 m) then fades. No start message.",
+          "clearedWhen": "Key is picked up, or becomes unreachable (returns to left-hip satchel after 8 s with no message)."
+        }
+      ],
+      "creatures": [
+        {
+          "name": "small scorpions",
+          "unit": "keyroom",
+          "trigger": "Walker's light and steps.",
+          "behavior": "Sit still until light comes, then scatter away from the walker's light."
+        }
+      ]
+    },
+    {
+      "areaId": "7",
+      "unit": "gallery",
+      "name": "The gallery of kings",
+      "optional": false,
+      "pictures": ["LOOK", "S08", "S09", "T-D", "T-E", "T-G", "T-H"],
+      "floorLevelM": -3.5,
+      "states": [
+        {
+          "id": "gallery_entry",
+          "areaId": "7",
+          "unit": "gallery",
+          "name": "Gallery of kings entry",
+          "description": "Door from the key room [0, -3.5, -70.2]. Long 34.3 m x 8.8 m x 6.5 m hall with eight standing gold kings on plinths per side (SP4, SP6; King 3 at left 3 leans 18 deg on broken plinth). Starts dark (SP5); sixteen wall torches (pillars 2-9 each side) must each be lit by touch (SP18). Giant scorpion waits in the dark end bay behind the last king (SP13). Set-back point for the scorpion.",
+          "position": [0, -3.5, -70.2],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP4", "SP5", "SP6", "SP13", "SP18"],
+          "openPoints": [
+            "Point 5 (far eight kings): builder chooses arrangement of the 8 designs for left 5-8 and right 5-8 with no adjacent or face-to-face duplicates, and logs it.",
+            "Point 16 (torch holders): at least one iron wall holder placed and logged by builder in area 7."
+          ],
+          "transitions": [
+            {
+              "act": "walk_gallery_lighting_torches",
+              "description": "Walk down the gallery aisle lighting wall torches by touch (SP18) as sand trickles from the ceiling crack.",
+              "to": "gallery_approaching",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "id": "gallery_approaching",
+          "areaId": "7",
+          "unit": "gallery",
+          "name": "Advancing down the gallery",
+          "description": "Walker lights wall torches down the aisle toward pillar 7 (z -94.85). Giant scorpion waits silently in the dark end bay.",
+          "position": [-2.6, -3.5, -91.35],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP13", "SP18"],
+          "openPoints": [],
+          "transitions": [
+            {
+              "act": "trigger_scorpion_emergence",
+              "description": "Light the torch on right pillar 7 OR pass z = -94.85, whichever comes first. Giant scorpion emerges from the dark end bay to within striking reach of [0, -3.5, -96.0].",
+              "to": "gallery_scorpion_fight",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "id": "gallery_scorpion_fight",
+          "areaId": "7",
+          "unit": "scorpion",
+          "name": "Giant scorpion fight",
+          "description": "Walker faces the giant scorpion from [0, -3.5, -96.0]. Scorpion walks on 8 legs, spreads claws, lifts tail before each strike, strikes with tail, and backs away from fire. No health bar, no glow, no roar/scream. Takes 3 or 4 good pry bar hits (seeded) to fall.",
+          "position": [0, -3.5, -96.0],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP2", "SP13"],
+          "openPoints": [
+            "Point 14 (speeds): scorpion walk speed, tail-lift telegraph duration, and strike speed are builder's starting values, logged."
+          ],
+          "transitions": [
+            {
+              "act": "defeat_scorpion",
+              "description": "Hold fire to drive it back, step aside when its tail lifts, and land 3 or 4 good hits with the pry bar (seeded) until it falls.",
+              "to": "gallery_scorpion_defeated",
+              "requiresTools": ["prybar"],
+              "optional": false
+            },
+            {
+              "act": "struck_by_scorpion",
+              "description": "Struck by the giant scorpion's tail (set-back to gallery door from key room; scorpion resets whole in dark end bay).",
+              "to": "gallery_entry",
+              "setBackId": "sb_gallery_scorpion",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "id": "gallery_scorpion_defeated",
+          "areaId": "7",
+          "unit": "gallery",
+          "name": "Giant scorpion fallen",
+          "description": "Giant scorpion has fallen. Walker may light the remaining torches (pillars 8 and 9) and continue to the burial chamber doorway.",
+          "position": [0, -3.5, -103.5],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP18"],
+          "openPoints": [],
+          "transitions": [
+            {
+              "act": "enter_burial_chamber",
+              "description": "Pass through the doorway [0, -3.5, -104.5] into the burial chamber.",
+              "to": "burial_entry",
+              "optional": false
+            }
+          ]
+        }
+      ],
+      "mechanisms": [
+        {
+          "id": "gallery_wall_torches",
+          "name": "Sixteen gallery wall torches",
+          "trigger": "Walker touches lit torch to any of the 16 wall torches (pillars 2-9 left and right).",
+          "changes": "Each touched torch catches and stays lit; none catches by itself (SP18). Lighting right pillar 7 also triggers scorpion emergence.",
+          "parts": ["16 wall torches", "walker's torch", "iron wall holder"],
+          "settledRefs": ["SP5", "SP18"],
+          "openPoints": [
+            "Point 16 (torch holders): iron wall holder placement in area 7 is builder's to log."
+          ]
+        }
+      ],
+      "setBacks": [
+        {
+          "id": "sb_gallery_scorpion",
+          "obstacle": "The scorpion (area 7)",
+          "cause": "the scorpion's strike",
+          "unit": "scorpion",
+          "fromStateId": "gallery_scorpion_fight",
+          "returnStateId": "gallery_entry",
+          "setBackTo": "the gallery door from the key room",
+          "setBackPosition": [0, -3.5, -70.2],
+          "cue": "U03",
+          "returnCue": "U06",
+          "flashSeconds": 0.5,
+          "resets": "Scorpion resets whole in the dark end bay; hits landed before do not count; emerges again when walker next passes z -94.85.",
+          "persists": "Torches already lit stay lit; tools remain in hand or where they ride.",
+          "settledRefs": ["SP2"]
+        }
+      ],
+      "messages": [],
+      "creatures": [
+        {
+          "name": "the giant scorpion",
+          "unit": "scorpion",
+          "trigger": "Lighting the torch on right pillar 7 OR walker passing pillar 7 (z = -94.85), whichever comes first.",
+          "behavior": "Emerges from dark end bay to within striking reach of [0, -3.5, -96.0]; walks on 8 legs throwing up dust; spreads both claws; lifts tail before each strike; strikes with tail; backs away from fire; falls after 3 or 4 pry bar hits (seeded). Never shows health bar/number, never ends experience, never glows, never returns in escape, never roars or screams."
+        },
+        {
+          "name": "small scorpions",
+          "unit": "gallery",
+          "trigger": "Walker's light and steps.",
+          "behavior": "Sit still until light comes, then scatter away from the walker's light."
+        }
+      ]
+    },
+    {
+      "areaId": "8",
+      "unit": "burial",
+      "name": "The burial chamber",
+      "optional": false,
+      "pictures": ["S10", "S11", "T-F"],
+      "floorLevelM": -3.5,
+      "states": [
+        {
+          "id": "burial_entry",
+          "areaId": "8",
+          "unit": "burial",
+          "name": "Burial chamber entry",
+          "description": "Square 6.25 m x 7.5 m x 4.2 m chamber on one floor level (SP4) with gold walls, star ceiling, raised stepped floor under the 1.5 m x 2.75 m x 1.0 m black speckled granite sarcophagus, heaped treasure, two short fire troughs, and back-wall oil channel. Starts dark (SP5). Small scorpions and real-size scarabs scatter from light.",
+          "position": [0, -3.5, -104.5],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP4", "SP5"],
+          "openPoints": [
+            "Point 11 (dark heaps beside sarcophagus platform): coins or rubble has no ruling; builder takes a reading and logs it.",
+            "Point 16 (torch holders): standing iron holder on the platform beside the sarcophagus [-1.312, -3.0, -110.25] placed and logged by builder.",
+            "Point 17 (scarabs): exact count, placement, and timing in area 8 are builder's to log."
+          ],
+          "transitions": [
+            {
+              "act": "light_burial_oil_channel",
+              "description": "Touch torch to the short fire trough [-0.25, -3.5, -105.375]; fire races round the chamber and it blazes.",
+              "to": "burial_lit",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "id": "burial_lit",
+          "areaId": "8",
+          "unit": "burial",
+          "name": "Burial chamber ablaze",
+          "description": "Both short fire troughs and the back-wall oil channel are burning; hammered gold walls and star ceiling blaze.",
+          "position": [-0.25, -3.5, -105.375],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP5"],
+          "openPoints": [
+            "Point 14 (speeds): oil fire race speed is builder's starting value (layout estimate 5 s)."
+          ],
+          "transitions": [
+            {
+              "act": "unlock_sarcophagus",
+              "description": "Step up onto the raised floor to the foot of the sarcophagus [0, -3.0, -108.438], take the key from the left-hip satchel, and turn it in the lock.",
+              "to": "burial_unlocked",
+              "requiresTools": ["key"],
+              "optional": false
+            }
+          ]
+        },
+        {
+          "id": "burial_unlocked",
+          "areaId": "8",
+          "unit": "burial",
+          "name": "Sarcophagus unlocked",
+          "description": "Key has turned in the lock at the foot of the sarcophagus. Walker moves beside the box [-1.312, -3.0, -110.25], sets torch in the standing iron holder, and hangs pry bar on belt loop to free both hands.",
+          "position": [0, -3.0, -108.438],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": [],
+          "openPoints": [
+            "Point 16 (torch holders): standing iron holder position on platform beside box is builder's to log."
+          ],
+          "transitions": [
+            {
+              "act": "push_sarcophagus_lid",
+              "description": "Push the granite lid aside about half its width with both hands.",
+              "to": "burial_lid_open",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "id": "burial_lid_open",
+          "areaId": "8",
+          "unit": "burial",
+          "name": "Sarcophagus lid pushed aside",
+          "description": "Granite lid is pushed aside about half its width, revealing the wrapped body wearing the life-size gold burial mask.",
+          "position": [-1.312, -3.0, -110.25],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP4"],
+          "openPoints": [],
+          "transitions": [
+            {
+              "act": "lift_burial_mask",
+              "description": "Lift the gold burial mask off the body [-1.312, -3.0, -111.125] into the main hand (carried in main hand to the end). The collapse begins immediately.",
+              "to": "escape_burial_start",
+              "optional": false
+            }
+          ]
+        }
+      ],
+      "mechanisms": [
+        {
+          "id": "burial_oil_channel",
+          "name": "Burial chamber oil channel and fire troughs",
+          "trigger": "Walker touches lit torch to the short fire trough / oil channel.",
+          "changes": "Fire races around the chamber and both short troughs and back-wall oil channel blaze.",
+          "parts": ["left and right short fire troughs", "back-wall oil channel", "walker's torch"],
+          "settledRefs": ["SP5"],
+          "openPoints": [
+            "Point 14 (speeds): oil fire race speed is builder's starting value, logged."
+          ]
+        },
+        {
+          "id": "sarcophagus_lock_and_lid",
+          "name": "Sarcophagus lock and lid",
+          "trigger": "Key turned in lock at the foot; then both hands pushing the lid.",
+          "changes": "Lock opens; granite lid slides aside about half its width.",
+          "parts": ["lock at foot of sarcophagus", "green bronze key", "granite lid", "standing iron torch holder"],
+          "settledRefs": ["SP4"],
+          "openPoints": [
+            "Point 16 (torch holders): standing iron holder on platform beside sarcophagus is builder's to place and log."
+          ]
+        },
+        {
+          "id": "collapse_trigger",
+          "name": "The collapse",
+          "trigger": "Lifting the gold burial mask off the body.",
+          "changes": "Floor shudders, sand pours through every seam, cracks run up gold walls; initiates the escape sequence through areas 8, 7, 6, 5, 4, 3, and 2 (SP12).",
+          "parts": ["gold burial mask", "floor", "ceiling pieces", "sand seams", "kings", "bridge and blades", "columns", "tomb front"],
+          "settledRefs": ["SP12"],
+          "openPoints": [
+            "Point 14 (speeds): rising sand rate (~20 s standing planning number per room) and collapse timings are builder's starting values, logged."
+          ]
+        }
+      ],
+      "setBacks": [],
+      "messages": [
+        {
+          "id": "msg_dropped_mask",
+          "thing": "mask",
+          "kind": "dropped",
+          "text": "Pick up the mask.",
+          "shownWhen": "Once lifted, if dropped on reachable ground for 3 s (dropSeconds); past 4 m (dropFarM) shows once at reading distance (1.5 m) then fades. No start message.",
+          "clearedWhen": "Mask is picked up, or becomes unreachable (e.g. under rising sand in escape; returns to walker's hand after 8 s with no message)."
+        }
+      ],
+      "creatures": [
+        {
+          "name": "small scorpions",
+          "unit": "burial",
+          "trigger": "Walker's light and steps.",
+          "behavior": "Sit still until light comes, then scatter away from the walker's light."
+        },
+        {
+          "name": "scarabs",
+          "unit": "burial",
+          "trigger": "Walker's torchlight reaching them (cue C02).",
+          "behavior": "Real-size, dark and shining, a few at a time; sit still until light reaches them, then run for cracks and under things, never going onto the walker.",
+          "openPoints": [
+            "Point 17 (scarabs): exact count, placement, and timing in area 8 are builder's to place and log."
+          ]
+        }
+      ]
+    },
+    {
+      "areaId": "9",
+      "unit": "escape",
+      "name": "The escape",
+      "optional": false,
+      "pictures": ["S12", "S13", "S13b"],
+      "floorLevelM": -3.5,
+      "states": [
+        {
+          "id": "escape_burial_start",
+          "areaId": "9",
+          "unit": "escape",
+          "name": "Escape start: beside sarcophagus",
+          "description": "Mask in main hand (pry bar on belt loop; torch may be carried). Floor shudders, sand pours through every seam, cracks run up walls. Active set-back point: [-1.312, -3.0, -111.125].",
+          "position": [-1.312, -3.0, -111.125],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP2", "SP12"],
+          "openPoints": [
+            "Point 14 (speeds): sand rise rate in each escape room is builder's starting value, logged (planning number ~20 s standing; never catches a walker who keeps moving toward the exit)."
+          ],
+          "transitions": [
+            {
+              "act": "run_out_of_burial",
+              "description": "Start running down the steps toward the burial chamber doorway.",
+              "to": "escape_burial_run",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "id": "escape_burial_run",
+          "areaId": "9",
+          "unit": "escape",
+          "name": "Escaping the burial chamber",
+          "description": "Running from the sarcophagus down the steps toward the gallery doorway as sand rises. Keeping moving is never caught; stopping or turning back lets sand close over eyes.",
+          "position": [0, -3.5, -107.375],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP2", "SP12"],
+          "openPoints": [],
+          "transitions": [
+            {
+              "act": "exit_burial_to_gallery",
+              "description": "Pass the burial chamber doorway [0, -3.5, -104.5] into the gallery (advances active set-back point).",
+              "to": "escape_gallery_start",
+              "optional": false
+            },
+            {
+              "act": "caught_by_sand_burial",
+              "description": "Stop or turn back until rising sand closes over eyes (set-back to beside sarcophagus, collapse restarts from first shudder).",
+              "to": "escape_burial_start",
+              "setBackId": "sb_escape_burial",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "id": "escape_gallery_start",
+          "areaId": "9",
+          "unit": "escape",
+          "name": "Escape: gallery doorway from burial chamber",
+          "description": "Entered the gallery going out [0, -3.5, -104.5]. Active set-back point advances here and never moves back. Giant scorpion does not return.",
+          "position": [0, -3.5, -104.5],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP2", "SP12"],
+          "openPoints": [],
+          "transitions": [
+            {
+              "act": "run_gallery_escape",
+              "description": "Run down the collapsing gallery aisle past toppling kings and falling ceiling chunks.",
+              "to": "escape_gallery_run",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "id": "escape_gallery_run",
+          "areaId": "9",
+          "unit": "escape",
+          "name": "Escaping the gallery of kings",
+          "description": "Kings topple across the aisle with the way round kept open (S12), 5+ sand streams fall, ~5 ceiling chunks fall, pillars crack. Nothing falling lands on the walker.",
+          "position": [-1.2, -3.5, -96.0],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP2", "SP12"],
+          "openPoints": [],
+          "transitions": [
+            {
+              "act": "reach_escape_keyroom",
+              "description": "Pass the key room far door [0, -3.5, -70.0] (advances active set-back point).",
+              "to": "escape_keyroom_start",
+              "optional": false
+            },
+            {
+              "act": "caught_by_sand_gallery",
+              "description": "Stop or turn back until rising sand closes over eyes (set-back to gallery doorway from burial chamber).",
+              "to": "escape_gallery_start",
+              "setBackId": "sb_escape_gallery",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "id": "escape_keyroom_start",
+          "areaId": "9",
+          "unit": "escape",
+          "name": "Escape: key room far door",
+          "description": "Entered the key room going out [0, -3.5, -70.0]. Both doors stand locked open and ceiling slab stays jammed where it stopped. Active set-back point advances here.",
+          "position": [0, -3.5, -70.0],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP2", "SP12", "SP16"],
+          "openPoints": [],
+          "transitions": [
+            {
+              "act": "run_keyroom_escape",
+              "description": "Run through the open key room toward the bridge far ledge.",
+              "to": "escape_keyroom_run",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "id": "escape_keyroom_run",
+          "areaId": "9",
+          "unit": "escape",
+          "name": "Escaping the key room",
+          "description": "Running through the key room as sand rises.",
+          "position": [0, -3.5, -68.0],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP2", "SP12"],
+          "openPoints": [],
+          "transitions": [
+            {
+              "act": "reach_escape_bridge",
+              "description": "Pass the doorway onto the bridge far ledge [0, -3.5, -65.0] (advances active set-back point).",
+              "to": "escape_bridge_start",
+              "optional": false
+            },
+            {
+              "act": "caught_by_sand_keyroom",
+              "description": "Stop or turn back until rising sand closes over eyes (set-back to key room far door).",
+              "to": "escape_keyroom_start",
+              "setBackId": "sb_escape_keyroom",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "id": "escape_bridge_start",
+          "areaId": "9",
+          "unit": "escape",
+          "name": "Escape: bridge far-ledge doorway",
+          "description": "Entered the bridge room going out [0, -3.5, -65.0]. Active set-back point advances here. Bridge is whole; the four blades hang ready to fall into the shaft before the walker reaches each (no blade strikes in the escape).",
+          "position": [0, -3.5, -65.0],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP2", "SP12"],
+          "openPoints": [
+            "Point 14 (speeds): exact timing when each of the 4 blades drops into the shaft before the walker reaches it is builder's to set and log."
+          ],
+          "transitions": [
+            {
+              "act": "run_bridge_ledge",
+              "description": "Run across the far ledge toward the bridge span.",
+              "to": "escape_bridge_ledge_run",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "id": "escape_bridge_ledge_run",
+          "areaId": "9",
+          "unit": "escape",
+          "name": "Escaping on the bridge ledges",
+          "description": "On either ledge of the bridge room, rising sand can catch a walker who stops or turns back.",
+          "position": [0, -3.5, -64.0],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP2", "SP12"],
+          "openPoints": [],
+          "transitions": [
+            {
+              "act": "run_onto_breaking_bridge",
+              "description": "Step onto the bridge span as blades drop into the shaft ahead.",
+              "to": "escape_bridge_span_run",
+              "optional": false
+            },
+            {
+              "act": "caught_by_sand_bridge_ledge",
+              "description": "Stop or turn back on a bridge ledge until rising sand closes over eyes (set-back to far-ledge doorway, bridge whole again).",
+              "to": "escape_bridge_start",
+              "setBackId": "sb_escape_bridge_sand",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "id": "escape_bridge_span_run",
+          "areaId": "9",
+          "unit": "escape",
+          "name": "Escaping across the breaking bridge span",
+          "description": "Sand cannot rise under the span; the span breaks away piece by piece from the far-ledge end behind the walker as he crosses, and the four blades fall into the shaft before he reaches each. Stopping or turning back causes a fall into the shaft.",
+          "position": [0, -3.5, -59.5],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP2", "SP12"],
+          "openPoints": [
+            "Point 14 (speeds): span break-away timing behind walker is builder's to set and log."
+          ],
+          "transitions": [
+            {
+              "act": "reach_escape_pillars",
+              "description": "Cross onto the near ledge [0, -3.5, -56.0] and pass the hall of pillars far door [0, -3.5, -53.0] (advances active set-back point).",
+              "to": "escape_pillars_start",
+              "optional": false
+            },
+            {
+              "act": "fall_from_breaking_bridge",
+              "description": "Stop or turn back on the span so the stone breaks away under the walker, causing a fall (set-back to far-ledge doorway with bridge whole again).",
+              "to": "escape_bridge_start",
+              "setBackId": "sb_escape_bridge_fall",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "id": "escape_pillars_start",
+          "areaId": "9",
+          "unit": "escape",
+          "name": "Escape: hall of pillars far door",
+          "description": "Entered the hall of pillars going out [0, -3.5, -53.0]. Active set-back point advances here.",
+          "position": [0, -3.5, -53.0],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP2", "SP12"],
+          "openPoints": [
+            "Which columns come down in the hall of pillars and where they land (keeping aisle passable) is builder's to choose and log."
+          ],
+          "transitions": [
+            {
+              "act": "run_pillars_escape",
+              "description": "Run up the aisle of the hall of pillars as columns come down beside the passable aisle.",
+              "to": "escape_pillars_run",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "id": "escape_pillars_run",
+          "areaId": "9",
+          "unit": "escape",
+          "name": "Escaping the hall of pillars",
+          "description": "Columns come down without landing on the walker and keeping the aisle passable; sand rises behind.",
+          "position": [0, -3.5, -40.0],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP2", "SP12"],
+          "openPoints": [],
+          "transitions": [
+            {
+              "act": "reach_escape_ramp",
+              "description": "Pass the foot of the ramp [0, -3.5, -28.0] (advances active set-back point).",
+              "to": "escape_ramp_start",
+              "optional": false
+            },
+            {
+              "act": "caught_by_sand_pillars",
+              "description": "Stop or turn back until rising sand closes over eyes (set-back to hall of pillars far door).",
+              "to": "escape_pillars_start",
+              "setBackId": "sb_escape_pillars",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "id": "escape_ramp_start",
+          "areaId": "9",
+          "unit": "escape",
+          "name": "Escape: foot of the entry ramp",
+          "description": "Entered the entry ramp going out [0, -3.5, -28.0]. Active set-back point advances here. Sand pours down the 28 m ramp as the walker climbs 3.5 m.",
+          "position": [0, -3.5, -28.0],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP2", "SP12"],
+          "openPoints": [],
+          "transitions": [
+            {
+              "act": "run_up_ramp_escape",
+              "description": "Climb the ramp against pouring sand toward the tomb doorway [0, 0, 0].",
+              "to": "escape_ramp_run",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "id": "escape_ramp_run",
+          "areaId": "9",
+          "unit": "escape",
+          "name": "Escaping up the entry ramp",
+          "description": "Climbing 3.5 m over 28 m as sand pours down the ramp.",
+          "position": [0, -1.75, -14.0],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP2", "SP12"],
+          "openPoints": [],
+          "transitions": [
+            {
+              "act": "exit_tomb_doorway",
+              "description": "Clear the threshold [0, 0, 0] onto the sand drift [0, -0.1, 1.1] as the tomb front follows the walker and falls in behind.",
+              "to": "escape_tomb_front",
+              "optional": false
+            },
+            {
+              "act": "caught_by_sand_ramp",
+              "description": "Stop or turn back until rising sand closes over eyes (set-back to foot of the ramp).",
+              "to": "escape_ramp_start",
+              "setBackId": "sb_escape_ramp",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "id": "escape_tomb_front",
+          "areaId": "9",
+          "unit": "escape",
+          "name": "Outside the falling tomb front at night",
+          "description": "Walker clears the doorway onto the drift [0, -0.1, 1.1]. Outside the doorway nothing catches the walker. The tomb front follows the walker (not a clock), collapses, and chokes the doorway with a heap of boulders (S13) without ever shutting him in. Walker moves down the drift to [0.043, -1.2, 16.882] and looks back at the sealed front.",
+          "position": [0.043, -1.2, 16.882],
+          "terminal": false,
+          "optional": false,
+          "settledRefs": ["SP12"],
+          "openPoints": [],
+          "transitions": [
+            {
+              "act": "walk_to_canyon_mouth_end",
+              "description": "Walk through the night slot canyon round the bend [0, -1.2, 22] to the canyon mouth [4.589, -1.2, 28.553].",
+              "to": "escape_canyon_mouth",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "id": "escape_canyon_mouth",
+          "areaId": "9",
+          "unit": "escape",
+          "name": "Canyon mouth under the stars (end)",
+          "description": "Walker stands at the canyon mouth [4.589, -1.2, 28.553], gold burial mask in main hand, looking out over open rippled sand to the burning camp oil lamp under the night stars (S13b). The walk ends here and does not go on to the camp (SP12).",
+          "position": [4.589, -1.2, 28.553],
+          "terminal": true,
+          "optional": false,
+          "settledRefs": ["SP4", "SP12"],
+          "openPoints": [],
+          "transitions": []
+        }
+      ],
+      "mechanisms": [
+        {
+          "id": "escape_rising_sand",
+          "name": "Rising sand and falling tomb debris",
+          "trigger": "Collapse started by lifting the mask; sand gains on a walker who stops or turns back in any interior room.",
+          "changes": "Sand rises toward eye height (~20 s standing planning time); kings topple (gallery), columns fall (pillars), sand pours down ramp; nothing falling lands on walker; keeping moving toward exit is never caught.",
+          "parts": ["rising sand surfaces", "falling kings", "ceiling chunks", "falling columns", "pouring ramp sand"],
+          "settledRefs": ["SP2", "SP12"],
+          "openPoints": [
+            "Point 14 (speeds): per-room sand rise rates and debris fall timings are builder's starting values, logged.",
+            "Which columns come down in the hall of pillars and where they land are builder's to choose and log."
+          ]
+        },
+        {
+          "id": "escape_breaking_bridge",
+          "name": "Breaking bridge and falling blades",
+          "trigger": "Walker crossing the bridge during the escape.",
+          "changes": "Four blades fall into the shaft before the walker reaches each (no blade strikes); stone bridge span breaks away piece by piece from the far-ledge end behind the walker. Stopping or turning back on the span causes a fall.",
+          "parts": ["breaking bridge span pieces", "4 falling half-moon blades"],
+          "settledRefs": ["SP2", "SP12"],
+          "openPoints": [
+            "Point 14 (speeds): exact blade-drop and span-break timings are builder's starting values, logged."
+          ]
+        },
+        {
+          "id": "escape_tomb_front_collapse",
+          "name": "Tomb front collapse",
+          "trigger": "Walker's position clearing the doorway (follows the walker, never a clock).",
+          "changes": "Tomb front collapses and chokes the doorway with ~20 boulders (6 m wide, 2.5 m high) as walker exits into the court (S13), never shutting him in.",
+          "parts": ["tomb front face", "lintel", "right seated figure", "boulder heap"],
+          "settledRefs": ["SP12"],
+          "openPoints": []
+        }
+      ],
+      "setBacks": [
+        {
+          "id": "sb_escape_burial",
+          "obstacle": "The escape, in the burial chamber (area 9)",
+          "cause": "the rising sand in the escape: the burial chamber",
+          "unit": "escape",
+          "fromStateId": "escape_burial_run",
+          "returnStateId": "escape_burial_start",
+          "setBackTo": "[-1.312, -3.0, -111.125], beside the sarcophagus where the mask was lifted, mask in hand; the collapse starts again from the first shudder",
+          "setBackPosition": [-1.312, -3.0, -111.125],
+          "cue": "U04",
+          "returnCue": "U06",
+          "flashSeconds": 0.5,
+          "resets": "Burial chamber sand and collapse restart from the first shudder.",
+          "persists": "Mask in hand; pry bar on belt loop; way-in actions stay done.",
+          "settledRefs": ["SP2", "SP12"]
+        },
+        {
+          "id": "sb_escape_gallery",
+          "obstacle": "The escape, in the gallery (area 9)",
+          "cause": "the rising sand in the escape: the gallery",
+          "unit": "escape",
+          "fromStateId": "escape_gallery_run",
+          "returnStateId": "escape_gallery_start",
+          "setBackTo": "[0, -3.5, -104.5], the doorway from the burial chamber",
+          "setBackPosition": [0, -3.5, -104.5],
+          "cue": "U04",
+          "returnCue": "U06",
+          "flashSeconds": 0.5,
+          "resets": "Gallery sand resets to entry level; toppling kings and ceiling chunks stand again to fall as walker goes.",
+          "persists": "Mask in hand; burial chamber behind stays as is; way-in actions stay done.",
+          "settledRefs": ["SP2", "SP12"]
+        },
+        {
+          "id": "sb_escape_keyroom",
+          "obstacle": "The escape, in the key room (area 9)",
+          "cause": "the rising sand in the escape: the key room",
+          "unit": "escape",
+          "fromStateId": "escape_keyroom_run",
+          "returnStateId": "escape_keyroom_start",
+          "setBackTo": "[0, -3.5, -70.0], its far door, the door to the gallery, on the door's own line",
+          "setBackPosition": [0, -3.5, -70.0],
+          "cue": "U04",
+          "returnCue": "U06",
+          "flashSeconds": 0.5,
+          "resets": "Key room sand resets to entry level.",
+          "persists": "Mask in hand; both key room doors remain locked open and ceiling stays jammed; rooms behind stay as are.",
+          "settledRefs": ["SP2", "SP12", "SP16"]
+        },
+        {
+          "id": "sb_escape_bridge_sand",
+          "obstacle": "The escape, in the bridge room, on either ledge (area 9)",
+          "cause": "the rising sand in the escape: the bridge room",
+          "unit": "escape",
+          "fromStateId": "escape_bridge_ledge_run",
+          "returnStateId": "escape_bridge_start",
+          "setBackTo": "[0, -3.5, -65.0], the doorway on the far ledge, with the bridge whole again",
+          "setBackPosition": [0, -3.5, -65.0],
+          "cue": "U04",
+          "returnCue": "U06",
+          "flashSeconds": 0.5,
+          "resets": "Bridge room sand resets to entry level; bridge is whole again and all four blades hang again to fall before walker reaches each.",
+          "persists": "Mask in hand; rooms behind stay as are; way-in actions stay done.",
+          "settledRefs": ["SP2", "SP12"]
+        },
+        {
+          "id": "sb_escape_bridge_fall",
+          "obstacle": "The escape, in the bridge room, on the span (area 9)",
+          "cause": "the bridge breaking away under a walker who stops or turns back on it in the escape",
+          "unit": "escape",
+          "fromStateId": "escape_bridge_span_run",
+          "returnStateId": "escape_bridge_start",
+          "setBackTo": "[0, -3.5, -65.0], the doorway on the far ledge, with the bridge whole again",
+          "setBackPosition": [0, -3.5, -65.0],
+          "cue": "U05",
+          "returnCue": "U06",
+          "flashSeconds": 0.5,
+          "resets": "Bridge is whole again and all four blades hang again to fall before walker reaches each.",
+          "persists": "Mask in hand; rooms behind stay as are; way-in actions stay done.",
+          "settledRefs": ["SP2", "SP12"]
+        },
+        {
+          "id": "sb_escape_pillars",
+          "obstacle": "The escape, in the hall of pillars (area 9)",
+          "cause": "the rising sand in the escape: the hall of pillars",
+          "unit": "escape",
+          "fromStateId": "escape_pillars_run",
+          "returnStateId": "escape_pillars_start",
+          "setBackTo": "[0, -3.5, -53.0], its far door",
+          "setBackPosition": [0, -3.5, -53.0],
+          "cue": "U04",
+          "returnCue": "U06",
+          "flashSeconds": 0.5,
+          "resets": "Hall of pillars sand resets to entry level; falling columns stand again to fall as walker goes.",
+          "persists": "Mask in hand; rooms behind stay as are; way-in actions stay done.",
+          "settledRefs": ["SP2", "SP12"]
+        },
+        {
+          "id": "sb_escape_ramp",
+          "obstacle": "The escape, on the ramp (area 9)",
+          "cause": "the rising sand in the escape: the ramp",
+          "unit": "escape",
+          "fromStateId": "escape_ramp_run",
+          "returnStateId": "escape_ramp_start",
+          "setBackTo": "[0, -3.5, -28.0], its foot",
+          "setBackPosition": [0, -3.5, -28.0],
+          "cue": "U04",
+          "returnCue": "U06",
+          "flashSeconds": 0.5,
+          "resets": "Ramp sand resets to entry level.",
+          "persists": "Mask in hand; rooms behind stay as are; way-in actions stay done.",
+          "settledRefs": ["SP2", "SP12"]
+        }
+      ],
+      "messages": [],
+      "creatures": []
+    }
+  ],
+  "globalMessages": {
+    "look": "floating words, warm white, soft shadow, no panel",
+    "lookFallback": "the same letters with a stronger shadow, never a card",
+    "fixedToScreen": false,
+    "sound": "none",
+    "language": "English",
+    "wayForward": "The sun disc will not turn in the door seal until the walker has the torch, the pry bar and the sun disc, each in a hand or in the place where it rides (hands.items, ridesAt). The torch standing in the iron holder at the door seal is with him.",
+    "unreachablePlaces": "down the shaft under the blade bridge, behind a shut door or a dropped slab, under the sand of the escape",
+    "items": [
+      {
+        "thing": "torch",
+        "mustCarry": true,
+        "take": "Take the torch.",
+        "where": "beside the torch in the open crate, at the dig camp",
+        "dropped": "Pick up your torch.",
+        "leftBehind": "Your torch is still at the camp.",
+        "returnsTo": "the walker's hand: the hand that held it, or the other if that one is full; lit if it was lit",
+        "returnKind": "hand",
+        "defaultHand": "other"
+      },
+      {
+        "thing": "prybar",
+        "mustCarry": true,
+        "take": "Take the pry bar.",
+        "where": "beside the pry bar in the open crate, at the dig camp",
+        "dropped": "Pick up your pry bar.",
+        "leftBehind": "Your pry bar is still at the camp.",
+        "returnsTo": "the loop on the belt",
+        "returnKind": "rides_at",
+        "defaultHand": "main"
+      },
+      {
+        "thing": "disc",
+        "mustCarry": true,
+        "take": "Take the sun disc.",
+        "where": "beside the sun disc in the open crate, at the dig camp",
+        "dropped": "Pick up your sun disc.",
+        "leftBehind": "Your sun disc is still at the camp.",
+        "returnsTo": "the satchel on the left hip",
+        "returnKind": "rides_at",
+        "defaultHand": "both"
+      }
+    ],
+    "neededLater": [
+      {
+        "thing": "key",
+        "mustCarry": false,
+        "dropped": "Pick up the key.",
+        "returnsTo": "the satchel on the left hip",
+        "returnKind": "rides_at",
+        "defaultHand": "either"
+      },
+      {
+        "thing": "mask",
+        "mustCarry": false,
+        "dropped": "Pick up the mask.",
+        "returnsTo": "the walker's hand: the hand that held it, or the other if that one is full",
+        "returnKind": "hand",
+        "defaultHand": "main"
+      },
+      {
+        "thing": "brush",
+        "mustCarry": false,
+        "dropped": "Pick up your brush.",
+        "returnsTo": "the belt",
+        "returnKind": "rides_at",
+        "defaultHand": "either"
+      }
+    ],
+    "noMessage": [
+      "the map",
+      "jars",
+      "coins",
+      "the gold scorpion jewel"
+    ]
+  },
+  "outlineActSequence": [
+    "read_map",
+    "take_camp_tools",
+    "light_torch_at_lamp",
+    "walk_to_canyon_mouth",
+    "walk_canyon_to_door",
+    "brush_door_seal",
+    "fit_and_turn_sun_disc",
+    "enter_tomb_threshold",
+    "light_ramp_brazier",
+    "approach_dart_trap",
+    "clear_dart_trap",
+    "light_ramp_torches_and_descend",
+    "light_pillars_oil_troughs",
+    "enter_treasury_before_mirrors",
+    "pry_treasury_chest",
+    "brush_treasury_wall",
+    "exit_treasury_complete",
+    "align_four_mirrors",
+    "cross_pillars_far_door",
+    "light_bridge_oil_basin",
+    "pull_bridge_chain",
+    "step_onto_bridge",
+    "reach_far_ledge",
+    "enter_keyroom_doorway",
+    "take_key_from_pedestal",
+    "jam_gears_with_prybar",
+    "enter_gallery",
+    "walk_gallery_lighting_torches",
+    "trigger_scorpion_emergence",
+    "defeat_scorpion",
+    "enter_burial_chamber",
+    "light_burial_oil_channel",
+    "unlock_sarcophagus",
+    "push_sarcophagus_lid",
+    "lift_burial_mask",
+    "run_out_of_burial",
+    "exit_burial_to_gallery",
+    "run_gallery_escape",
+    "reach_escape_keyroom",
+    "run_keyroom_escape",
+    "reach_escape_bridge",
+    "run_bridge_ledge",
+    "run_onto_breaking_bridge",
+    "reach_escape_pillars",
+    "run_pillars_escape",
+    "reach_escape_ramp",
+    "run_up_ramp_escape",
+    "exit_tomb_doorway",
+    "walk_to_canyon_mouth_end"
+  ]
+}
