@@ -10,9 +10,9 @@
       "path": "public/assets/gallery/bay1/king_left1.glb",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "model",
-      "triangles": 37152,
-      "bytes": 2036840,
-      "sha256": "c9577a5ac00f0e15931b5db40cef512f3fd546337fb12869f5472823a06063af"
+      "triangles": 40676,
+      "bytes": 2115440,
+      "sha256": "49dfc2dcd4fcae4120b7762323a1c78633f545e613ef39fad2c2e1c7d7e5c59f"
     },
     {
       "path": "public/assets/gallery/bay1/plinth_left1.glb",
@@ -20,7 +20,7 @@
       "kind": "model",
       "triangles": 780,
       "bytes": 47988,
-      "sha256": "84538103c46eb1f7441abfe65bdf0dc75e57dc96c59cde491e094e46e029ae3e"
+      "sha256": "96a2b90d10fb775bb9aa0b6da626c83d94819f3c647ba6a4798ead54eef94444"
     },
     {
       "path": "public/assets/gallery/bay1/pillar_left2.glb",
@@ -28,7 +28,7 @@
       "kind": "model",
       "triangles": 2096,
       "bytes": 107380,
-      "sha256": "8b2acd55e81f24e63412dac255b79740b754080d55625c332a264f45c67ee7bd"
+      "sha256": "477eae57dec4b5117057c76c82dcc951602a72616ad986c4c04b3b9727ec45af"
     },
     {
       "path": "public/assets/gallery/bay1/torch_left2.glb",
@@ -36,7 +36,7 @@
       "kind": "model",
       "triangles": 728,
       "bytes": 49908,
-      "sha256": "a3145e2c158afb388d044e4e9f83411b191c9c159ad1b9fa1edb0bd5d76c74ff"
+      "sha256": "a5b596148dde4def705fc5f8c2a8e814fb7b883613ca54b07e0904b68a1255b1"
     },
     {
       "path": "public/assets/gallery/bay1/wall_left_bay1.glb",
@@ -52,7 +52,7 @@
       "kind": "model",
       "triangles": 10892,
       "bytes": 728772,
-      "sha256": "7ef52d12f5e6985784a5374144e6d7d5401167da7d85366136f912411b3eb878"
+      "sha256": "4a68e0a8de0b59e14c04d61acf7d8e4de9ea52948df06be481609652c2d05f2e"
     },
     {
       "path": "public/assets/gallery/bay1/maps/king_left1_albedo.png",
@@ -61,8 +61,8 @@
       "colorSpace": "sRGB",
       "width": 2048,
       "height": 2048,
-      "bytes": 1216649,
-      "sha256": "a758eefb9670c88a7df1b948a5bd4c42e14a0b655503df6ffc58148109e6587c"
+      "bytes": 1062919,
+      "sha256": "8c54e83cf90243a8fd618be8fda3417807298188a81349faec83542410126de1"
     },
     {
       "path": "public/assets/gallery/bay1/maps/king_left1_normal.png",
@@ -71,8 +71,8 @@
       "colorSpace": "linear",
       "width": 2048,
       "height": 2048,
-      "bytes": 1082147,
-      "sha256": "c9e6ef3eb429828dd346a6d51aeeaf766896dfdb9233e6cfb50072b066b6033f"
+      "bytes": 799589,
+      "sha256": "6f4b23c6129588eb71e4f5a09f96fe1a83d588534757b55b86a300d09c17c023"
     },
     {
       "path": "public/assets/gallery/bay1/maps/king_left1_orm.png",
@@ -81,8 +81,8 @@
       "colorSpace": "linear",
       "width": 2048,
       "height": 2048,
-      "bytes": 1348809,
-      "sha256": "24f5fa9c33d195dc7dad63e722409403dbd28ea2b630dab0b79a7bcc81f0f0d7"
+      "bytes": 1258195,
+      "sha256": "821e018d08839bb7996a49ef7170d8d6738d6557745fb5e79db5a939d001787a"
     },
     {
       "path": "public/assets/gallery/bay1/maps/plinth_left1_albedo.png",
@@ -91,8 +91,8 @@
       "colorSpace": "sRGB",
       "width": 512,
       "height": 512,
-      "bytes": 337689,
-      "sha256": "294f1cef32aef098704db256df419362d504524db25b8aa38eb92906bc60d266"
+      "bytes": 270102,
+      "sha256": "8fdfb1c54d7c02953c6b75c66fa93d4a8e38fde8c37bc861e492b57d0b97a6d1"
     },
     {
       "path": "public/assets/gallery/bay1/maps/plinth_left1_normal.png",
@@ -101,8 +101,8 @@
       "colorSpace": "linear",
       "width": 512,
       "height": 512,
-      "bytes": 486311,
-      "sha256": "11bb1b7676fda2208559418a89efb029a2addf09f2082154f9b68314ae627d34"
+      "bytes": 287757,
+      "sha256": "156785106997bac57d4d0cca9587a4b804a2408dbbe71480b4f0941f237dc6b9"
     },
     {
       "path": "public/assets/gallery/bay1/maps/plinth_left1_orm.png",
@@ -111,8 +111,8 @@
       "colorSpace": "linear",
       "width": 512,
       "height": 512,
-      "bytes": 232842,
-      "sha256": "c14d32aee0fb59adfba4e01fc7242530f88ab86539e08e376327ea667f114f39"
+      "bytes": 183297,
+      "sha256": "a7147f901f05c9289447d48e32d0f506a4b799e432a84b01a86fe68492788a39"
     },
     {
       "path": "public/assets/gallery/bay1/maps/pillar_left2_albedo.png",
@@ -121,8 +121,8 @@
       "colorSpace": "sRGB",
       "width": 1024,
       "height": 1024,
-      "bytes": 857084,
-      "sha256": "a7124e7e20c149dbc9ded73f51214a32c0720c6750cff760b215f48e85dd755a"
+      "bytes": 799356,
+      "sha256": "072a84d0009222abf5e5ebe0342721235e8a909a715d06236224b998959ca6d4"
     },
     {
       "path": "public/assets/gallery/bay1/maps/pillar_left2_normal.png",
@@ -131,8 +131,8 @@
       "colorSpace": "linear",
       "width": 1024,
       "height": 1024,
-      "bytes": 678046,
-      "sha256": "7f349a26c9e3fd97b1d4013f4fea4e7c63cb5c361ec62be29eb35010e0f71ea1"
+      "bytes": 630474,
+      "sha256": "63b34076c923b230fb64d105a4d1e5a7ffa63023242d8e60989690fef3a52dca"
     },
     {
       "path": "public/assets/gallery/bay1/maps/pillar_left2_orm.png",
@@ -141,8 +141,8 @@
       "colorSpace": "linear",
       "width": 1024,
       "height": 1024,
-      "bytes": 856273,
-      "sha256": "59ba6e65e4c575bbef224e9238d07aa5847867eaeb8624242db8628b7b513347"
+      "bytes": 571512,
+      "sha256": "b79face2d5a0705353c8d7497a2e463fd7a193b5c94a96a8e1baf0c8ca165a7e"
     },
     {
       "path": "public/assets/gallery/bay1/maps/torch_left2_albedo.png",
@@ -243,16 +243,16 @@
       "colorSpace": "linear",
       "width": 1024,
       "height": 1024,
-      "bytes": 1325767,
-      "sha256": "cb80179fc9bbcd6c33946355d1178c7a8fc455d7c36aeadb59ced86133ad0c1f"
+      "bytes": 1329669,
+      "sha256": "04b4bad1ceee29efc7f4c64f4470759e5628d0c4789e4f9c33cd98fdc26fcc83"
     },
     {
       "path": "public/assets/gallery/bay1/fires_left2.json",
       "partId": "ramp.wall-torches-in-holders",
       "kind": "lightmap_meta",
       "group": "fires",
-      "bytes": 523,
-      "sha256": "0a3cd34e45435acd1d83683262f34ba05f48ce5e3b60824ba7e47010d77dd141"
+      "bytes": 526,
+      "sha256": "e215ec36133a87e943ac534ae2c5c41544356352f2c4422b897d901e4888fed0"
     }
   ]
 }

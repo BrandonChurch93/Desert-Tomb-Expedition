@@ -1053,6 +1053,10 @@ def main():
     # Export all 6 game-ready .glb files to public/assets/gallery/bay1/
     os.makedirs(PUBLIC_BAY1_DIR, exist_ok=True)
     for obj in low_objs:
+        # Keep UVSource in bay1_scene.blend for baking, but export clean UVMap + UVLightmap only in the .glb
+        uv_src = obj.data.uv_layers.get("UVSource")
+        if uv_src is not None:
+            obj.data.uv_layers.remove(uv_src)
         glb_path = os.path.join(PUBLIC_BAY1_DIR, f"{obj.name}.glb")
         tris = export_glb(obj, glb_path)
         sz_kb = os.path.getsize(glb_path) / 1024.0

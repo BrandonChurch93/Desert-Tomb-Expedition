@@ -146,19 +146,19 @@ def _apply_mpfb_targets(basemesh):
         ("torso/torso-scale-horiz-incr.target.gz", 0.32),
         ("neck/neck-scale-vert-incr.target.gz", 0.18),
         ("forehead/forehead-scale-vert-decr.target.gz", 0.22),
-        ("eyebrows/eyebrows-trans-forward.target.gz", 0.50),
+        ("eyebrows/eyebrows-trans-forward.target.gz", 0.55),
         ("eyes/l-eye-scale-incr.target.gz", 0.48),
         ("eyes/r-eye-scale-incr.target.gz", 0.48),
-        ("eyes/l-eye-height1-incr.target.gz", 0.55),
-        ("eyes/r-eye-height1-incr.target.gz", 0.55),
-        ("eyes/l-eye-height2-incr.target.gz", 0.65),
-        ("eyes/r-eye-height2-incr.target.gz", 0.65),
-        ("eyes/l-eye-height3-incr.target.gz", 0.50),
-        ("eyes/r-eye-height3-incr.target.gz", 0.50),
-        ("eyes/l-eye-eyefold-up.target.gz", 0.55),
-        ("eyes/r-eye-eyefold-up.target.gz", 0.55),
-        ("eyes/l-eye-bag-decr.target.gz", 0.55),
-        ("eyes/r-eye-bag-decr.target.gz", 0.55),
+        ("eyes/l-eye-height1-incr.target.gz", 0.38),
+        ("eyes/r-eye-height1-incr.target.gz", 0.38),
+        ("eyes/l-eye-height2-incr.target.gz", 0.48),
+        ("eyes/r-eye-height2-incr.target.gz", 0.48),
+        ("eyes/l-eye-height3-incr.target.gz", 0.38),
+        ("eyes/r-eye-height3-incr.target.gz", 0.38),
+        ("eyes/l-eye-eyefold-up.target.gz", 0.32),
+        ("eyes/r-eye-eyefold-up.target.gz", 0.32),
+        ("eyes/l-eye-bag-decr.target.gz", 0.50),
+        ("eyes/r-eye-bag-decr.target.gz", 0.50),
         ("eyes/l-eye-corner2-up.target.gz", 0.30),
         ("eyes/r-eye-corner2-up.target.gz", 0.30),
         ("cheek/l-cheek-bones-incr.target.gz", 0.38),
@@ -514,81 +514,71 @@ def build_king_left1_mpfb(area, col_low, col_high):
         crown_h = max(0.35, H - crown_base_z)
         crown_cx = head_cx - 0.010 * hs
 
-        # Closed continuous inner cup wall rising to 74% of crown height so zero gaps show below the shallow notches
-        n_cup = 56 if high_detail else 36
-        cup_rings = []
-        for iu in range(8):
-            u = (iu / 7.0) * 0.74
-            fl = 1.00 + 0.44 * (u ** 1.15)
-            pz = crown_base_z + u * crown_h
-            r = []
-            for i in range(n_cup):
-                a = 2.0 * math.pi * i / n_cup
-                r.append(Vector((crown_cx + rx_c * fl * 0.97 * math.cos(a), head_cy + ry_c * fl * 0.97 * math.sin(a), pz)))
-            cup_rings.append(r)
-        _append_loft(bm, cup_rings, mat_idx=0, cap_bottom=True, cap_top=True)
-
-        # 10 broad overlapping sculpted lotus petals forming the outer flared cup + shallow pointed rim notches
+        # Closed continuous flared lotus-cup crown built as ONE SINGLE revolved surface (Follow-Up 11 Point 1):
+        # Smooth polished flared cup with zero gaps and zero dark seams between petals;
+        # top rim smoothly cut into 10 pointed leaf tips, leaves sculpted as shallow relief on the single cup surface!
         n_petals = 10
-        n_u = 12 if high_detail else 8
-        n_w = 7 if high_detail else 5
-        petal_half_ang = (math.pi / n_petals) * 1.24  # generous overlap side-by-side across entire lower 72%
+        n_c = 120 if high_detail else 80  # 12 segments per petal -> crisp smooth pointed tips & shallow ribs
+        n_u = 18 if high_detail else 12
+        out_rings = []
+        in_rings = []
+        for iu in range(n_u + 1):
+            u = iu / n_u  # 0 at brow -> 1 at rim
+            # Flared cup profile: ~1.44x wider at top tips than at brow (matches T-D 0.170 H / 0.116 H)
+            flare = 1.00 + 0.44 * (u ** 1.15) + 0.04 * (u ** 3.0)
+            wall_t = 0.014 * (1.0 - 0.55 * u)
+            row_out = []
+            row_in = []
+            for ic in range(n_c):
+                a = 2.0 * math.pi * ic / n_c
+                ca, sa = math.cos(a), math.sin(a)
+                # Phase within each leaf [0..1], 0.5 at pointed tip, 0 and 1 at shallow notch
+                p_ang = ((a * n_petals) / (2.0 * math.pi)) % 1.0
+                # Smooth pointed leaf arch: 1.0 at tip (0.5), 0.0 at notch (0 or 1), smooth shallow V-notch
+                leaf_h = 1.0 - (abs(2.0 * p_ang - 1.0) ** 1.35)
+                # Closed up to 78% of crown_h; top 22% forms smooth pointed leaf tips
+                z_rim = crown_base_z + crown_h * (0.78 + 0.22 * leaf_h)
+                pz = crown_base_z + u * (z_rim - crown_base_z)
+                # Shallow smooth relief per leaf (+4 mm belly, +2 mm center vein) — NO seams, NO dark creases!
+                belly = 0.0042 * math.sin(math.pi * p_ang) * (0.35 + 0.65 * math.sin(math.pi * u))
+                midrib = 0.0022 * ((1.0 - abs(2.0 * p_ang - 1.0)) ** 2.5) * (0.3 + 0.7 * u)
+                rx_u = rx_c * flare + belly + midrib
+                ry_u = ry_c * flare + belly + midrib
+                p_out = Vector((crown_cx + rx_u * ca, head_cy + ry_u * sa, pz))
+                p_in = Vector((crown_cx + max(0.04, rx_u - wall_t) * ca, head_cy + max(0.04, ry_u - wall_t) * sa, pz))
+                row_out.append(bm.verts.new(p_out))
+                row_in.append(bm.verts.new(p_in))
+            out_rings.append(row_out)
+            in_rings.append(row_in)
 
-        for ip in range(n_petals):
-            a_center = 2.0 * math.pi * ip / n_petals
-            layer_r = 0.005 if (ip % 2 == 0) else 0.0
-            out_grid = []
-            in_grid = []
-            for iu in range(n_u + 1):
-                u = iu / n_u  # 0 at brow -> 1 at pointed tip
-                # Stay full overlapping width for u <= 0.68, then taper cleanly into a crisp pointed tip (shallow notches!)
-                if u <= 0.68:
-                    w_prof = 1.00
-                else:
-                    tu = (u - 0.68) / 0.32
-                    w_prof = max(0.03, (1.0 - tu * tu) ** 0.78)
-                # Flared cup profile: ~1.46x wider at top tips than at brow (matching T-D 0.170 H / 0.116 H!)
-                flare = 1.01 + 0.45 * (u ** 1.18) + 0.06 * (u ** 3.0)
-                pz = crown_base_z + u * crown_h
-                wall_t = 0.015 * (1.0 - 0.50 * u)
-                row_out = []
-                row_in = []
-                for iw in range(n_w):
-                    s = (iw / (n_w - 1)) * 2.0 - 1.0
-                    a = a_center + s * petal_half_ang * w_prof
-                    ca, sa = math.cos(a), math.sin(a)
-                    leaf_belly = 0.012 * (1.0 - s * s) * (0.55 + 0.45 * math.sin(math.pi * u))
-                    midrib = 0.009 * ((1.0 - abs(s)) ** 2.2) * (1.0 - 0.30 * u)
-                    rx_u = rx_c * flare + layer_r + leaf_belly + midrib
-                    ry_u = ry_c * flare + layer_r + leaf_belly + midrib
-                    p_out = Vector((crown_cx + rx_u * ca, head_cy + ry_u * sa, pz))
-                    p_in = Vector((crown_cx + max(0.04, rx_u - wall_t) * ca, head_cy + max(0.04, ry_u - wall_t) * sa, pz))
-                    row_out.append(bm.verts.new(p_out))
-                    row_in.append(bm.verts.new(p_in))
-                out_grid.append(row_out)
-                in_grid.append(row_in)
-
-            for iu in range(n_u):
-                for iw in range(n_w - 1):
-                    bm.faces.new((out_grid[iu][iw], out_grid[iu][iw + 1], out_grid[iu + 1][iw + 1], out_grid[iu + 1][iw])).material_index = 0
-                    bm.faces.new((in_grid[iu][iw + 1], in_grid[iu][iw], in_grid[iu + 1][iw], in_grid[iu + 1][iw + 1])).material_index = 0
-            for iu in range(n_u):
-                bm.faces.new((in_grid[iu][0], out_grid[iu][0], out_grid[iu + 1][0], in_grid[iu + 1][0])).material_index = 0
-                bm.faces.new((out_grid[iu][-1], in_grid[iu][-1], in_grid[iu + 1][-1], out_grid[iu + 1][-1])).material_index = 0
-            for iw in range(n_w - 1):
-                bm.faces.new((out_grid[-1][iw], out_grid[-1][iw + 1], in_grid[-1][iw + 1], in_grid[-1][iw])).material_index = 0
+        # Outer wall, inner wall, and smooth closed rim + recessed interior cap
+        for iu in range(n_u):
+            for ic in range(n_c):
+                jc = (ic + 1) % n_c
+                bm.faces.new((out_rings[iu][ic], out_rings[iu][jc], out_rings[iu + 1][jc], out_rings[iu + 1][ic])).material_index = 0
+                bm.faces.new((in_rings[iu][jc], in_rings[iu][ic], in_rings[iu + 1][ic], in_rings[iu + 1][jc])).material_index = 0
+        for ic in range(n_c):
+            jc = (ic + 1) % n_c
+            bm.faces.new((out_rings[-1][ic], out_rings[-1][jc], in_rings[-1][jc], in_rings[-1][ic])).material_index = 0
+        cap_z = crown_base_z + crown_h * 0.62
+        cap_v = bm.verts.new(Vector((crown_cx, head_cy, cap_z)))
+        mid_iu = int(n_u * 0.62)
+        for ic in range(n_c):
+            jc = (ic + 1) % n_c
+            bm.faces.new((in_rings[mid_iu][ic], in_rings[mid_iu][jc], cap_v)).material_index = 0
 
         # D. Smooth, flat body-hugging Egyptian usekh collar (Follow-Up 10 Point 3):
-        #    9 thin concentric rings by radial distance from the neck (alternating lapis blue, gold, thin red lines),
-        #    Laplacian-smoothed over the chest & shoulder tops -> ZERO throat ruff, ZERO shoulder crease!
+        #    10 thin concentric rings by radial distance from the neck (alternating lapis blue, gold, thin red lines),
+        #    Laplacian-smoothed and offset strictly OUTWARD (+15 mm) along guaranteed outward torso normal ->
+        #    sits 100% cleanly OUTSIDE chest & shoulders with ZERO throat ruff, ZERO shoulder crease, ZERO chest poke-through!
         bm_torso = bm_human.copy()
         for f in list(bm_torso.faces):
             fc = f.calc_center_median()
             if (
-                fc.z < sh_z - 0.30
-                or fc.z > neck_z - 0.018
-                or (abs(fc.y) > sh_half_y * 1.12 and fc.z < sh_z - 0.04)
-                or (fc.x > head_cx + 0.135 and fc.z < sh_z - 0.02)
+                fc.z < sh_z - 0.24
+                or fc.z > neck_z - 0.015
+                or (abs(fc.y) > sh_half_y * 1.15 and fc.z < sh_z - 0.04)
+                or (fc.x > head_cx + 0.235 and fc.z < sh_z - 0.06)
             ):
                 bm_torso.faces.remove(f)
         bm_torso.normal_update()
@@ -597,37 +587,50 @@ def build_king_left1_mpfb(area, col_low, col_high):
         chest_verts = [v.co for v in bm_torso.verts if sh_z - 0.08 <= v.co.z <= neck_z - 0.02 and abs(v.co.y) < sh_half_y * 1.20]
         chest_cx = 0.5 * (min(p.x for p in chest_verts) + max(p.x for p in chest_verts))
         chest_rx = 0.5 * (max(p.x for p in chest_verts) - min(p.x for p in chest_verts))
+        spine_ref = Vector((chest_cx, 0.0, sh_z - 0.16))
 
-        collar_z0 = sh_z - 0.095  # outer edge at mid-chest
-        collar_z1 = neck_z - 0.022  # clean seat at base of neck (below throat -> zero ruff!)
-        # 10 crisp concentric rings from outer rim (idx 0) to inner neck rim (idx 19), 2 sub-steps per ring for smooth drape:
-        # 0=gold, 4=lapis blue, 3=thin terracotta-red line
+        def _snap_outward_n(pt_raw, offset=0.020):
+            loc, nor, _, _ = bvh_torso.find_nearest(pt_raw)
+            if loc is not None and nor is not None and nor.length > 1e-4:
+                out_n = nor.normalized()
+                # Guarantee outward direction away from torso core (never inward into chest!)
+                rad_v = loc - Vector((spine_ref.x, 0.0, min(loc.z - 0.04, spine_ref.z)))
+                if rad_v.length > 1e-4 and out_n.dot(rad_v) < 0.0:
+                    out_n = -out_n
+                return loc + out_n * offset, out_n
+            return pt_raw, Vector((1.0, 0.0, 0.0))
+
+        def _snap_outward(pt_raw, offset=0.020):
+            return _snap_outward_n(pt_raw, offset=offset)[0]
+
+        collar_z0 = sh_z - 0.098  # outer edge at mid-chest
+        collar_z1 = neck_z - 0.024  # clean seat at base of neck (below throat -> zero ruff!)
+        # 10 crisp concentric rings from outer rim to inner neck rim (0=gold, 4=lapis blue, 3=thin terracotta-red line)
         ring_mats = [
-            0,  # outer gold border
-            4, 4,  # lapis blue ring 1
-            0,  # thin gold divider
-            3,  # thin red line 1
-            0,  # thin gold divider
-            4, 4,  # lapis blue ring 2
-            0,  # thin gold divider
-            4, 4,  # lapis blue ring 3
-            0,  # thin gold divider
-            3,  # thin red line 2
-            0,  # thin gold divider
-            4, 4,  # lapis blue ring 4
-            0,  # inner gold border
-            4,  # inner lapis ring 5
-            0,  # inner gold neck rim
+            0,      # 1. outer gold border
+            4, 4,   # 2. lapis blue ring
+            0,      # 3. thin gold divider
+            3,      # 4. thin red line
+            0,      # 5. thin gold divider
+            4, 4,   # 6. lapis blue ring
+            0,      # 7. thin gold divider
+            4, 4,   # 8. lapis blue ring
+            0,      # 9. thin gold divider
+            3,      # 10. thin red line
+            0,      # 11. thin gold divider
+            4, 4,   # 12. inner lapis blue ring
+            0,      # 13. inner gold neck rim
         ]
         n_rad = len(ring_mats)
-        n_c = 64 if high_detail else 44
+        n_c = 64 if high_detail else 48
         c_grid = []
         for ir in range(n_rad + 1):
             frac = ir / n_rad  # 0 = outer shoulder/chest rim, 1 = inner neck rim
             z_b = collar_z0 + frac * (collar_z1 - collar_z0)
-            rx_b = chest_rx * (1.02 - 0.44 * frac)
-            ry_b = sh_half_y * (1.22 - 0.80 * frac)
-            dip_f = 0.052 * (1.0 - frac)
+            rx_b = chest_rx * (1.06 - 0.44 * frac)
+            ry_b = sh_half_y * (1.26 - 0.82 * frac)  # drapes smoothly over chest & shoulder tops inside bm_torso
+            dip_f = 0.055 * (1.0 - frac)
+            off_r = 0.017 + 0.004 * frac  # clean clearance over chest & base of neck -> zero poke-through
             ring = []
             for i in range(n_c):
                 a = 2.0 * math.pi * i / n_c
@@ -635,48 +638,55 @@ def build_king_left1_mpfb(area, col_low, col_high):
                 dip = -dip_f * (max(0.0, ca) ** 1.15)
                 sh_drape = -0.012 * (1.0 - frac) * (sa * sa)
                 raw_p = Vector((chest_cx + rx_b * ca, ry_b * sa, z_b + dip + sh_drape))
-                loc, nor, _, _ = bvh_torso.find_nearest(raw_p)
-                if loc is not None and nor is not None and nor.length > 1e-4:
-                    pt = loc + nor.normalized() * 0.008
-                else:
-                    pt = raw_p
-                ring.append(pt)
+                ring.append(_snap_outward(raw_p, offset=off_r))
             c_grid.append(ring)
 
-        # 3 passes of surface-conforming Laplacian smoothing eliminates ANY throat ruff or shoulder fold/crease!
+        # 3 passes of Laplacian smoothing, re-projecting strictly OUTWARD after each pass ->
+        # completely smooth concentric rings lying flat on chest & shoulders with ZERO ruff and ZERO chest poke-through!
         for _ in range(3):
             new_grid = [[p.copy() for p in row] for row in c_grid]
             for ir in range(n_rad + 1):
+                frac = ir / n_rad
+                off_r = 0.017 + 0.004 * frac
                 for i in range(n_c):
                     prev_i = (i - 1) % n_c
                     next_i = (i + 1) % n_c
                     avg = (c_grid[ir][prev_i] + c_grid[ir][next_i]) * 0.5
                     if 0 < ir < n_rad:
                         avg = avg * 0.5 + (c_grid[ir - 1][i] + c_grid[ir + 1][i]) * 0.25
-                    blended = c_grid[ir][i].lerp(avg, 0.55)
-                    # Re-project gently onto bvh_torso so it stays flush on chest & shoulders
-                    loc, nor, _, _ = bvh_torso.find_nearest(blended)
-                    if loc is not None and nor is not None and nor.length > 1e-4:
-                        new_grid[ir][i] = loc + nor.normalized() * 0.008
-                    else:
-                        new_grid[ir][i] = blended
+                    blended = c_grid[ir][i].lerp(avg, 0.50)
+                    new_grid[ir][i] = _snap_outward(blended, offset=off_r)
             c_grid = new_grid
+
+        # Build collar as a CLOSED manifold shell (outer surface + inner surface offset -8mm along same outward normal)
+        # so recalc_face_normals ALWAYS orients every outer ring face strictly OUTWARD (zero backface culling!)
+        c_grid_in = []
+        for ir in range(n_rad + 1):
+            frac = ir / n_rad
+            off_r = 0.020 + 0.004 * frac
+            row_in = []
+            for i in range(n_c):
+                p_out, out_n = _snap_outward_n(c_grid[ir][i], offset=off_r)
+                c_grid[ir][i] = p_out
+                row_in.append(p_out - out_n * 0.008)
+            c_grid_in.append(row_in)
         bm_torso.free()
 
         v_c = [[bm.verts.new(p) for p in r] for r in c_grid]
+        v_ci = [[bm.verts.new(p) for p in r] for r in c_grid_in]
         for ir in range(n_rad):
             r0, r1 = v_c[ir], v_c[ir + 1]
+            ri0, ri1 = v_ci[ir], v_ci[ir + 1]
             midx = ring_mats[ir]
             for i in range(n_c):
                 j = (i + 1) % n_c
-                f = bm.faces.new((r0[i], r0[j], r1[j], r1[i]))
-                f.material_index = midx
-        # Tiny flush bottom bevel tucked cleanly into chest
-        r_bot_in = [bm.verts.new(p - Vector((0.005, 0.0, 0.002))) for p in c_grid[0]]
+                bm.faces.new((r0[i], r0[j], r1[j], r1[i])).material_index = midx
+                bm.faces.new((ri0[j], ri0[i], ri1[i], ri1[j])).material_index = midx
+        # Close outer-bottom rim & inner-neck rim cleanly
         for i in range(n_c):
             j = (i + 1) % n_c
-            f = bm.faces.new((r_bot_in[i], r_bot_in[j], v_c[0][j], v_c[0][i]))
-            f.material_index = 0
+            bm.faces.new((v_ci[0][i], v_ci[0][j], v_c[0][j], v_c[0][i])).material_index = 0
+            bm.faces.new((v_c[-1][i], v_c[-1][j], v_ci[-1][j], v_ci[-1][i])).material_index = 0
 
         # E. Clinging columnar chevron-inlaid royal robe starting under the arms down to the ankles (matches T-D!)
         sheath_z0 = 0.075 * H
@@ -718,14 +728,14 @@ def build_king_left1_mpfb(area, col_low, col_high):
         bm.faces.new(list(reversed(v_rings[0]))).material_index = 0
         bm.faces.new(v_rings[-1]).material_index = 0
 
-        # F. Two short golden sun-disc sceptres gripped at mid-chest (Follow-Up 10 Point 6):
-        #    Each shaft runs from its disc down into the fist and ends right there with a tiny 3 cm stub (zero belly extension!).
-        cross_x = max(fist_l.x, fist_r.x) + 0.014
+        # F. Two short golden sun-disc sceptres gripped at mid-chest (Follow-Up 11 Point 2):
+        #    BOTH shafts end cleanly INSIDE the fists — ZERO shaft protruding below either fist!
+        cross_x = max(fist_l.x, fist_r.x) + 0.012
         for fist_pt, y_sign, x_off in ((fist_l, -1.0, 0.0), (fist_r, +1.0, 0.014)):
             s_top = Vector((head_cx + 0.145 + x_off, y_sign * (sh_half_y * 1.15), neck_z + 0.055))
             grip_pt = Vector((cross_x + x_off, fist_pt.y, fist_pt.z))
             shaft_dir = (grip_pt - s_top).normalized()
-            s_bot = grip_pt + shaft_dir * 0.032  # ends cleanly at the bottom of the fist (3.2 cm stub max!)
+            s_bot = grip_pt - shaft_dir * 0.022  # ends strictly INSIDE the fist (zero overhang below fist!)
             _append_cylinder(bm, s_bot, s_top, 0.0105, 0.0092, segs=12, mat_idx=0)
             disc_rings = []
             n_d = 32 if high_detail else 22
@@ -741,22 +751,18 @@ def build_king_left1_mpfb(area, col_low, col_high):
         bm = bm_human.copy()
         build_regalia_into(bm, high_detail=high_detail)
 
-        # Write clean symmetric UVSource on high-poly mesh so robe draws ONE single centred V per band (10 blue bands!)
-        if high_detail:
-            uv_layer = bm.loops.layers.uv.new("UVSource")
-            for f in bm.faces:
-                us, vs = [], []
-                for loop in f.loops:
-                    co = loop.vert.co
-                    # Angle from +X front midline: 0 at front center, +-pi at back
-                    a = math.atan2(co.y, co.x)
-                    # Symmetric u in [0, 1] from front midline (0) to back midline (1) -> ONE single centred V!
-                    us.append(abs(a) / math.pi)
-                    hn_v = co.z / H
-                    # v runs cleanly 0.0 (ankles 0.075 H) -> 1.0 (under arms 0.595 H)
-                    vs.append((hn_v - 0.075) / max(1e-5, (sh_z - 0.125) / H - 0.075))
-                for loop, u, v in zip(f.loops, us, vs):
-                    loop[uv_layer].uv = (u, v)
+        # Write clean symmetric UVSource on BOTH low and high meshes so king_left1 can self-bake directly with ZERO missed cage rays!
+        uv_layer = bm.loops.layers.uv.new("UVSource")
+        for f in bm.faces:
+            us, vs = [], []
+            for loop in f.loops:
+                co = loop.vert.co
+                a = math.atan2(co.y, co.x)
+                us.append(abs(a) / math.pi)
+                hn_v = co.z / H
+                vs.append((hn_v - 0.075) / max(1e-5, (sh_z - 0.125) / H - 0.075))
+            for loop, u, v in zip(f.loops, us, vs):
+                loop[uv_layer].uv = (u, v)
 
         for v in bm.verts:
             v.co += base_bl

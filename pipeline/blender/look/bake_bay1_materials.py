@@ -224,33 +224,48 @@ def build_all_materials(cc0):
     metal = cc0["metal_plate_02"]
     patina = cc0["green_metal_rust"]
 
-    # 1. Hammered aged antique gold (King 1 & Pillar shaft) — darker creases, fine scratches, worn edges (T-D + LOOK)
-    for mname, gold_tint, r_lo, r_hi, add_soot, met_val, norm_str, ao_str in [
-        ("king_gold", (0.94, 0.76, 0.30, 1.0), 0.26, 0.54, False, 0.80, 0.62, 0.68),
-        ("pillar_gold", (0.88, 0.58, 0.14, 1.0), 0.18, 0.34, True, 0.90, 0.36, 0.42),
-    ]:
-        _, nodes, links, bsdf, _, tc = _make_base_shader(mname)
-        tex_m = _add_box_tex(nodes, links, metal["diff"], tc.outputs["Object"], (2.6, 2.6, 2.6))
-        col = _mix_rgb(nodes, links, 0.28, gold_tint, tex_m.outputs["Color"], blend="MULTIPLY")
-        if mname == "king_gold":
-            # Subtle worn brighter gold edges via Geometry -> Pointiness
-            geom_w = nodes.new("ShaderNodeNewGeometry")
-            ramp_w = nodes.new("ShaderNodeValToRGB")
-            ramp_w.color_ramp.elements[0].position = 0.48
-            ramp_w.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
-            ramp_w.color_ramp.elements[1].position = 0.58
-            ramp_w.color_ramp.elements[1].color = (0.35, 0.35, 0.35, 1.0)
-            links.new(geom_w.outputs["Pointiness"], ramp_w.inputs["Fac"])
-            col = _mix_rgb(nodes, links, ramp_w.outputs["Color"], col, (1.0, 0.88, 0.48, 1.0))
-        col = _add_ao_dirt(nodes, links, col, dirt_col=(0.08, 0.05, 0.012, 1.0), strength=ao_str, dist=0.20)
-        if add_soot:
-            tex_s = _add_box_tex(nodes, links, sand["diff"], tc.outputs["Object"], (1.2, 1.2, 1.2))
-            col = _add_floor_dust(nodes, links, col, tex_s.outputs["Color"], -3.52, -3.18, 0.45)
-        links.new(col, bsdf.inputs["Base Color"])
-        bsdf.inputs["Metallic"].default_value = met_val
-        # Fine brushed scratches + metal_plate_02 roughness variation
-        _remap_roughness(nodes, links, metal["rough"], tc.outputs["Object"], (2.6, 2.6, 2.6), r_lo, r_hi, bsdf)
-        _wire_normal(nodes, links, metal["nor_gl"], tc.outputs["Object"], (2.6, 2.6, 2.6), norm_str, bsdf)
+    # 1a. Hammered aged antique gold for King 1 — clean aged royal gold, low AO blotchiness on fists/forearms (T-D)
+    _, nodes, links, bsdf, _, tc = _make_base_shader("king_gold")
+    tex_m = _add_box_tex(nodes, links, metal["diff"], tc.outputs["Object"], (2.6, 2.6, 2.6))
+    col = _mix_rgb(nodes, links, 0.18, (0.96, 0.78, 0.30, 1.0), tex_m.outputs["Color"], blend="MULTIPLY")
+    geom_w = nodes.new("ShaderNodeNewGeometry")
+    ramp_w = nodes.new("ShaderNodeValToRGB")
+    ramp_w.color_ramp.elements[0].position = 0.48
+    ramp_w.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
+    ramp_w.color_ramp.elements[1].position = 0.58
+    ramp_w.color_ramp.elements[1].color = (0.32, 0.32, 0.32, 1.0)
+    links.new(geom_w.outputs["Pointiness"], ramp_w.inputs["Fac"])
+    col = _mix_rgb(nodes, links, ramp_w.outputs["Color"], col, (1.0, 0.90, 0.50, 1.0))
+    col = _add_ao_dirt(nodes, links, col, dirt_col=(0.14, 0.09, 0.025, 1.0), strength=0.26, dist=0.14)
+    links.new(col, bsdf.inputs["Base Color"])
+    bsdf.inputs["Metallic"].default_value = 0.88
+    _remap_roughness(nodes, links, metal["rough"], tc.outputs["Object"], (2.6, 2.6, 2.6), 0.22, 0.42, bsdf)
+    _wire_normal(nodes, links, metal["nor_gl"], tc.outputs["Object"], (2.6, 2.6, 2.6), 0.34, bsdf)
+
+    # 1b. Smooth polished dented gold for Pillar shaft (Follow-Up 11 Point 5):
+    #     ZERO block/tile pattern! Smooth polished reflective gold with subtle organic hammer dents & wear matching LOOK!
+    _, nodes, links, bsdf, _, tc = _make_base_shader("pillar_gold")
+    dent_n = nodes.new("ShaderNodeTexNoise")
+    dent_n.inputs["Scale"].default_value = 4.5
+    dent_n.inputs["Detail"].default_value = 6.0
+    dent_n.inputs["Roughness"].default_value = 0.55
+    links.new(tc.outputs["Object"], dent_n.inputs["Vector"])
+    col_p = _mix_rgb(nodes, links, dent_n.outputs["Fac"], (0.86, 0.62, 0.14, 1.0), (1.00, 0.82, 0.28, 1.0))
+    col_p = _add_ao_dirt(nodes, links, col_p, dirt_col=(0.10, 0.06, 0.015, 1.0), strength=0.32, dist=0.20)
+    tex_sp = _add_box_tex(nodes, links, sand["diff"], tc.outputs["Object"], (1.2, 1.2, 1.2))
+    col_p = _add_floor_dust(nodes, links, col_p, tex_sp.outputs["Color"], -3.52, -3.22, 0.35)
+    links.new(col_p, bsdf.inputs["Base Color"])
+    bsdf.inputs["Metallic"].default_value = 0.94
+    mr_pr = nodes.new("ShaderNodeMapRange")
+    mr_pr.inputs["To Min"].default_value = 0.14
+    mr_pr.inputs["To Max"].default_value = 0.28
+    links.new(dent_n.outputs["Fac"], mr_pr.inputs["Value"])
+    links.new(mr_pr.outputs["Result"], bsdf.inputs["Roughness"])
+    bump_p = nodes.new("ShaderNodeBump")
+    bump_p.inputs["Strength"].default_value = 0.22
+    bump_p.inputs["Distance"].default_value = 0.008
+    links.new(dent_n.outputs["Fac"], bump_p.inputs["Height"])
+    links.new(bump_p.outputs["Normal"], bsdf.inputs["Normal"])
 
     # Load the 3 untouched generated surface sheets (logged in ASSETS.md, CREDITS.md & RECIPE.md)
     gen_king_sheath = load_generated_sheet("king_left1_chevron_inlay_gen.png")
@@ -290,25 +305,26 @@ def build_all_materials(cc0):
     ramp_band.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
     links.new(fract_v.outputs["Value"], ramp_band.inputs["Fac"])
 
-    # Fine surface grain from untouched generated sheet + CC0 metal_plate_02
+    # Fine surface grain from untouched generated sheet + CC0 metal_plate_02 (Follow-Up 11 Point 3):
+    # Pure royal lapis blue (low green so amber torchlight NEVER shifts it teal!) + polished metallic gold bands!
     tex_ks = _add_uvsource_tex(nodes, links, gen_king_sheath, extension="REPEAT")
     tex_km = _add_box_tex(nodes, links, metal["diff"], tc.outputs["Object"], (2.6, 2.6, 2.6))
-    gold_albedo = _mix_rgb(nodes, links, 0.18, (0.90, 0.72, 0.26, 1.0), tex_km.outputs["Color"], blend="MULTIPLY")
-    lapis_albedo = _mix_rgb(nodes, links, 0.14, (0.03, 0.24, 0.96, 1.0), tex_ks.outputs["Color"], blend="OVERLAY")
+    gold_albedo = _mix_rgb(nodes, links, 0.14, (0.98, 0.78, 0.28, 1.0), tex_km.outputs["Color"], blend="MULTIPLY")
+    lapis_albedo = _mix_rgb(nodes, links, 0.08, (0.02, 0.05, 1.00, 1.0), tex_ks.outputs["Color"], blend="OVERLAY")
     col_chev = _mix_rgb(nodes, links, ramp_band.outputs["Color"], lapis_albedo, gold_albedo)
-    col = _add_ao_dirt(nodes, links, col_chev, dirt_col=(0.02, 0.05, 0.16, 1.0), strength=0.20, dist=0.14)
+    col = _add_ao_dirt(nodes, links, col_chev, dirt_col=(0.01, 0.02, 0.16, 1.0), strength=0.10, dist=0.12)
     links.new(col, bsdf.inputs["Base Color"])
 
-    # Drive Metallic (0.05 on lapis, 0.90 on gold -> exact same metal as skin!) and Roughness (0.40 lapis, 0.28 gold)
+    # Drive Metallic (0.05 on lapis, 0.92 on gold -> exact same polished metal as skin!) and Roughness (0.36 lapis, 0.20 gold)
     mr_met = nodes.new("ShaderNodeMapRange")
     mr_met.inputs["To Min"].default_value = 0.05
-    mr_met.inputs["To Max"].default_value = 0.90
+    mr_met.inputs["To Max"].default_value = 0.92
     links.new(ramp_band.outputs["Color"], mr_met.inputs["Value"])
     links.new(mr_met.outputs["Result"], bsdf.inputs["Metallic"])
 
     mr_r = nodes.new("ShaderNodeMapRange")
-    mr_r.inputs["To Min"].default_value = 0.40
-    mr_r.inputs["To Max"].default_value = 0.28
+    mr_r.inputs["To Min"].default_value = 0.36
+    mr_r.inputs["To Max"].default_value = 0.20
     links.new(ramp_band.outputs["Color"], mr_r.inputs["Value"])
     links.new(mr_r.outputs["Result"], bsdf.inputs["Roughness"])
 
@@ -319,51 +335,115 @@ def build_all_materials(cc0):
     links.new(ramp_band.outputs["Color"], bump_k.inputs["Height"])
     links.new(bump_k.outputs["Normal"], bsdf.inputs["Normal"])
 
-    # 2b. King 1 collar/circlet inlays (pure cyan-turquoise beads that stay turquoise under amber torch, terracotta red lines, vivid lapis blue collar bands)
+    # 2b. King 1 collar/circlet inlays (pure cyan-turquoise beads under amber torch, terracotta red lines, royal lapis blue collar bands)
     for mname, tint, r_lo, r_hi, met in [
-        ("king_turquoise", (0.00, 0.86, 1.00, 1.0), 0.14, 0.26, 0.05),
+        ("king_turquoise", (0.00, 0.34, 1.00, 1.0), 0.14, 0.26, 0.05),
         ("king_terracotta", (0.76, 0.13, 0.05, 1.0), 0.30, 0.48, 0.02),
-        ("king_obsidian", (0.04, 0.28, 0.98, 1.0), 0.18, 0.34, 0.05),
+        ("king_obsidian", (0.02, 0.06, 1.00, 1.0), 0.18, 0.34, 0.05),
     ]:
         _, nodes, links, bsdf, _, tc = _make_base_shader(mname)
         tex_p = _add_box_tex(nodes, links, plaster["diff"], tc.outputs["Object"], (2.5, 2.5, 2.5))
-        # Keep turquoise pure cyan-turquoise (no warm plaster multiply that shifts it green under amber torchlight!)
-        mix_amt = 0.02 if mname == "king_turquoise" else 0.10
+        mix_amt = 0.02 if mname in ("king_turquoise", "king_obsidian") else 0.10
         col = _mix_rgb(nodes, links, mix_amt, tint, tex_p.outputs["Color"], blend="MULTIPLY")
-        col = _add_ao_dirt(nodes, links, col, dirt_col=(0.01, 0.06, 0.16, 1.0), strength=0.18, dist=0.10)
+        col = _add_ao_dirt(nodes, links, col, dirt_col=(0.01, 0.03, 0.14, 1.0), strength=0.14, dist=0.10)
         links.new(col, bsdf.inputs["Base Color"])
         bsdf.inputs["Metallic"].default_value = met
         _remap_roughness(nodes, links, plaster["rough"], tc.outputs["Object"], (2.5, 2.5, 2.5), r_lo, r_hi, bsdf)
         _wire_normal(nodes, links, plaster["nor_gl"], tc.outputs["Object"], (2.5, 2.5, 2.5), 0.20, bsdf)
 
-    # 3. Plinth weathered grey-buff sandstone + drifted sand collar at floor
+    # 3. Plinth pale weathered grey stone block with worn edges (Follow-Up 11 Point 4 — ZERO dark wood stripes!)
     _, nodes, links, bsdf, _, tc = _make_base_shader("plinth_stone")
-    tex_st = _add_box_tex(nodes, links, old_stone["diff"], tc.outputs["Object"], (0.9, 0.9, 0.9))
+    tex_st = _add_box_tex(nodes, links, plaster["diff"], tc.outputs["Object"], (1.1, 1.1, 1.1))
     hsv = nodes.new("ShaderNodeHueSaturation")
-    hsv.inputs["Saturation"].default_value = 0.48  # weathered dusty grey-buff as in LOOK & T-D
-    hsv.inputs["Value"].default_value = 0.85
+    hsv.inputs["Saturation"].default_value = 0.06  # clean pale grey limestone/sandstone as in LOOK
+    hsv.inputs["Value"].default_value = 1.38
     links.new(tex_st.outputs["Color"], hsv.inputs["Color"])
+    col_pl = _mix_rgb(nodes, links, 0.45, hsv.outputs["Color"], (0.58, 0.57, 0.54, 1.0))
+    # Subtle worn lighter edges via Pointiness
+    geom_pl = nodes.new("ShaderNodeNewGeometry")
+    ramp_pl = nodes.new("ShaderNodeValToRGB")
+    ramp_pl.color_ramp.elements[0].position = 0.49
+    ramp_pl.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
+    ramp_pl.color_ramp.elements[1].position = 0.57
+    ramp_pl.color_ramp.elements[1].color = (0.40, 0.40, 0.40, 1.0)
+    links.new(geom_pl.outputs["Pointiness"], ramp_pl.inputs["Fac"])
+    col_pl = _mix_rgb(nodes, links, ramp_pl.outputs["Color"], col_pl, (0.76, 0.75, 0.72, 1.0))
     tex_sd = _add_box_tex(nodes, links, sand["diff"], tc.outputs["Object"], (1.2, 1.2, 1.2))
-    col = _add_floor_dust(nodes, links, hsv.outputs["Color"], tex_sd.outputs["Color"], -3.52, -3.10, 0.52)
-    col = _add_ao_dirt(nodes, links, col, dirt_col=(0.05, 0.04, 0.03, 1.0), strength=0.45, dist=0.35)
+    col = _add_floor_dust(nodes, links, col_pl, tex_sd.outputs["Color"], -3.52, -3.18, 0.35)
+    col = _add_ao_dirt(nodes, links, col, dirt_col=(0.14, 0.13, 0.12, 1.0), strength=0.25, dist=0.25)
     links.new(col, bsdf.inputs["Base Color"])
     bsdf.inputs["Metallic"].default_value = 0.0
-    _remap_roughness(nodes, links, old_stone["rough"], tc.outputs["Object"], (0.9, 0.9, 0.9), 0.72, 0.95, bsdf)
-    _wire_normal(nodes, links, old_stone["nor_gl"], tc.outputs["Object"], (0.9, 0.9, 0.9), 0.85, bsdf)
+    _remap_roughness(nodes, links, plaster["rough"], tc.outputs["Object"], (1.1, 1.1, 1.1), 0.74, 0.94, bsdf)
+    _wire_normal(nodes, links, plaster["nor_gl"], tc.outputs["Object"], (1.1, 1.1, 1.1), 0.48, bsdf)
 
-    # 4. Pillar painted architectural bands (lower chevron drum, upper vertical stripes, flared capital)
-    # Driven by generated painted-column atlas pillar_left2_painted_bands_gen.png (LOOK + S08 reference)
-    for mname, add_dust in [
-        ("pillar_lower_chevron", True),
-        ("pillar_upper_stripes", False),
-        ("pillar_capital", False),
-    ]:
+    # 4a. Pillar base drum: large bold painted chevrons in red, royal blue, gold, and green matching LOOK (Follow-Up 11 Point 5)
+    _, nodes, links, bsdf, _, tc = _make_base_shader("pillar_lower_chevron")
+    tex_pb_base = _add_uvsource_tex(nodes, links, gen_pillar_bands, extension="REPEAT")
+    uv_pb = nodes.new("ShaderNodeUVMap")
+    uv_pb.uv_map = "UVSource"
+    sep_pb = nodes.new("ShaderNodeSeparateXYZ")
+    links.new(uv_pb.outputs["UV"], sep_pb.inputs["Vector"])
+    # 10 large zigzag chevrons around the base drum: sawtooth_u = abs(fract(u * 10) * 2 - 1)
+    mul_u10 = nodes.new("ShaderNodeMath")
+    mul_u10.operation = "MULTIPLY"
+    mul_u10.inputs[1].default_value = 10.0
+    links.new(sep_pb.outputs["X"], mul_u10.inputs[0])
+    fr_u10 = nodes.new("ShaderNodeMath")
+    fr_u10.operation = "FRACT"
+    links.new(mul_u10.outputs["Value"], fr_u10.inputs[0])
+    m2_u = nodes.new("ShaderNodeMath")
+    m2_u.operation = "MULTIPLY"
+    m2_u.inputs[1].default_value = 2.0
+    links.new(fr_u10.outputs["Value"], m2_u.inputs[0])
+    s1_u = nodes.new("ShaderNodeMath")
+    s1_u.operation = "SUBTRACT"
+    s1_u.inputs[1].default_value = 1.0
+    links.new(m2_u.outputs["Value"], s1_u.inputs[0])
+    abs_u = nodes.new("ShaderNodeMath")
+    abs_u.operation = "ABSOLUTE"
+    links.new(s1_u.outputs["Value"], abs_u.inputs[0])
+    # Combine with v to make stacked large chevrons in red, royal blue, gold, and green
+    mul_v8 = nodes.new("ShaderNodeMath")
+    mul_v8.operation = "MULTIPLY"
+    mul_v8.inputs[1].default_value = 10.0
+    links.new(sep_pb.outputs["Y"], mul_v8.inputs[0])
+    mul_zig = nodes.new("ShaderNodeMath")
+    mul_zig.operation = "MULTIPLY"
+    mul_zig.inputs[1].default_value = 0.65
+    links.new(abs_u.outputs["Value"], mul_zig.inputs[0])
+    add_ch = nodes.new("ShaderNodeMath")
+    add_ch.operation = "ADD"
+    links.new(mul_v8.outputs["Value"], add_ch.inputs[0])
+    links.new(mul_zig.outputs["Value"], add_ch.inputs[1])
+    fr_ch = nodes.new("ShaderNodeMath")
+    fr_ch.operation = "FRACT"
+    links.new(add_ch.outputs["Value"], fr_ch.inputs[0])
+    ramp_ch = nodes.new("ShaderNodeValToRGB")
+    ramp_ch.color_ramp.interpolation = "CONSTANT"
+    ramp_ch.color_ramp.elements[0].position = 0.0
+    ramp_ch.color_ramp.elements[0].color = (0.72, 0.12, 0.05, 1.0)  # deep terracotta red
+    ramp_ch.color_ramp.elements[1].position = 0.25
+    ramp_ch.color_ramp.elements[1].color = (0.03, 0.10, 0.85, 1.0)  # royal lapis blue
+    e_g = ramp_ch.color_ramp.elements.new(0.50)
+    e_g.color = (0.94, 0.72, 0.20, 1.0)  # polished gold
+    e_gr = ramp_ch.color_ramp.elements.new(0.75)
+    e_gr.color = (0.04, 0.44, 0.22, 1.0)  # emerald malachite green
+    links.new(fr_ch.outputs["Value"], ramp_ch.inputs["Fac"])
+    col_ch = _mix_rgb(nodes, links, 0.14, ramp_ch.outputs["Color"], tex_pb_base.outputs["Color"], blend="OVERLAY")
+    col_ch = _add_ao_dirt(nodes, links, col_ch, dirt_col=(0.06, 0.04, 0.025, 1.0), strength=0.30, dist=0.22)
+    tex_sd_p = _add_box_tex(nodes, links, sand["diff"], tc.outputs["Object"], (1.2, 1.2, 1.2))
+    col_ch = _add_floor_dust(nodes, links, col_ch, tex_sd_p.outputs["Color"], -3.52, -3.20, 0.36)
+    links.new(col_ch, bsdf.inputs["Base Color"])
+    _wire_gen_gold_mask_pbr(
+        nodes, links, ramp_ch.outputs["Color"], bsdf,
+        met_hi=0.86, met_lo=0.04, r_gold=0.24, r_pigment=0.72, bump_str=0.42, bump_dist=0.008,
+    )
+
+    # 4b. Pillar upper stripes & flared capital driven by generated painted-column atlas
+    for mname in ("pillar_upper_stripes", "pillar_capital"):
         _, nodes, links, bsdf, _, tc = _make_base_shader(mname)
         tex_pb = _add_uvsource_tex(nodes, links, gen_pillar_bands, extension="REPEAT")
         col = _add_ao_dirt(nodes, links, tex_pb.outputs["Color"], dirt_col=(0.06, 0.04, 0.025, 1.0), strength=0.38, dist=0.22)
-        if add_dust:
-            tex_sd_p = _add_box_tex(nodes, links, sand["diff"], tc.outputs["Object"], (1.2, 1.2, 1.2))
-            col = _add_floor_dust(nodes, links, col, tex_sd_p.outputs["Color"], -3.52, -3.12, 0.48)
         links.new(col, bsdf.inputs["Base Color"])
         _wire_gen_gold_mask_pbr(
             nodes, links, tex_pb.outputs["Color"], bsdf,
@@ -567,47 +647,58 @@ def bake_part(low_name, res):
 
     # Ensure primary UVMap is active on low
     low.data.uv_layers.active = low.data.uv_layers["UVMap"]
+    low.data.uv_layers["UVMap"].active_render = True
 
-    # Give low its own lightweight placeholder bake-target material so we never disturb high's shaders
-    bake_mat = bpy.data.materials.new(name=f"__bake_mat_{low_name}__")
-    bake_mat.use_nodes = True
-    low.data.materials.clear()
-    low.data.materials.append(bake_mat)
-
-    # Make only low and high visible for clean selected-to-active raycasts
-    for o in bpy.data.objects:
-        vis = o in (low, high)
-        o.hide_viewport = not vis
-        o.hide_render = not vis
-
-    bpy.ops.object.select_all(action="DESELECT")
-    high.select_set(True)
-    low.select_set(True)
-    bpy.context.view_layer.objects.active = low
-
+    direct_self_bake = (low_name == "king_left1")
     scene = bpy.context.scene
-    scene.render.bake.use_selected_to_active = True
-    if low_name == "king_left1":
-        # Identically triangulated human surface + tight cage eliminates missed-ray dark specks on lids, nostril & fists!
-        scene.render.bake.cage_extrusion = 0.0008
-        scene.render.bake.max_ray_distance = 0.008
+
+    if direct_self_bake:
+        # Direct self-bake on king_left1 eliminates 100% of selected-to-active cage ray misses ->
+        # ZERO dark specks on eyelids, nostril, fists, forearms, or crown petal seams!
+        for o in bpy.data.objects:
+            vis = (o == low)
+            o.hide_viewport = not vis
+            o.hide_render = not vis
+        bpy.ops.object.select_all(action="DESELECT")
+        low.select_set(True)
+        bpy.context.view_layer.objects.active = low
+        scene.render.bake.use_selected_to_active = False
         scene.render.bake.margin = 10
+        scene.render.bake.margin_type = "EXTEND"
+        bake_mats = [s.material for s in low.material_slots if s.material]
     else:
+        # Give low its own lightweight placeholder bake-target material so we never disturb high's shaders
+        bake_mat = bpy.data.materials.new(name=f"__bake_mat_{low_name}__")
+        bake_mat.use_nodes = True
+        low.data.materials.clear()
+        low.data.materials.append(bake_mat)
+
+        # Make only low and high visible for clean selected-to-active raycasts
+        for o in bpy.data.objects:
+            vis = o in (low, high)
+            o.hide_viewport = not vis
+            o.hide_render = not vis
+
+        bpy.ops.object.select_all(action="DESELECT")
+        high.select_set(True)
+        low.select_set(True)
+        bpy.context.view_layer.objects.active = low
+
+        scene.render.bake.use_selected_to_active = True
         scene.render.bake.cage_extrusion = 0.045
         scene.render.bake.max_ray_distance = 0.12
         scene.render.bake.margin = 10
-    scene.render.bake.margin_type = "EXTEND"
-
-    high_mats = [s.material for s in high.material_slots if s.material]
+        scene.render.bake.margin_type = "EXTEND"
+        bake_mats = [s.material for s in high.material_slots if s.material]
 
     # 1. Albedo (sRGB) via Base Color -> Emission bake (metallic-safe!)
     img_albedo = bpy.data.images.new(f"{low_name}_albedo", res, res, alpha=False, float_buffer=True)
     _prepare_bake_target_node(low, img_albedo)
-    for m in high_mats:
+    for m in bake_mats:
         _rewire_for_emit_channel(m, "BASE_COLOR")
     scene.cycles.samples = 8
     bpy.ops.object.bake(type="EMIT")
-    for m in high_mats:
+    for m in bake_mats:
         _restore_bsdf(m)
     albedo_path = os.path.join(PUBLIC_MAPS_DIR, f"{low_name}_albedo.png")
     img_albedo.filepath_raw = albedo_path
@@ -646,11 +737,11 @@ def bake_part(low_name, res):
 
     img_met = bpy.data.images.new(f"{low_name}_met", res, res, alpha=False, float_buffer=True)
     _prepare_bake_target_node(low, img_met)
-    for m in high_mats:
+    for m in bake_mats:
         _rewire_for_emit_channel(m, "METALLIC")
     scene.cycles.samples = 4
     bpy.ops.object.bake(type="EMIT")
-    for m in high_mats:
+    for m in bake_mats:
         _restore_bsdf(m)
     met_arr = _img_to_numpy(img_met)[..., 0]
 
