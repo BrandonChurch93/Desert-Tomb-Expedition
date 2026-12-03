@@ -319,3 +319,15 @@ python3 pipeline/blender/gallery/kings/king6/measure_hall_colours.py out/work/st
   albedo sRGB median [250, 192, 105] / [220, 191, 110] / [222, 198, 123] (King 6, King 1 at `ae2f89d`, King 1 on
   main). So the fire sheets carry the difference (6.6 x main's King 1, 2.5 x `ae2f89d`'s), by his place between two
   fires; the maps differ in roughness and in the albedo's red.
+- After, by measure (stills `king6_world_40`, `king6_face_40`, `king6_look_40`; front still with maps `maps_38`):
+  bands' period 0.0794 on both sides of the front still (the sheet 0.0794 at the viewer's right; before 0.0794 and
+  0.0808); fingers 0.0114 at the rod and 0.0118 at the rope (the sheet 0.0117 and 0.0123; before 0.0122 and 0.0122);
+  the fists' height 0.0617 H by the build's pose pass. In the hall, close view, sRGB medians: lapis [37, 19, 22],
+  turquoise [65, 83, 41] (the sheet's stones [36, 44, 101] and [85, 152, 157]; with the hall values of follow-up 10
+  [33, 44, 103] and [60, 100, 102]); gold [200, 100, 11], linear luminance 0.226. Tower front 0.0691 (0.0646 before),
+  cap front 0.2057, chest front 0.0704. Look view: King 6's gold 0.2587, King 1's 0.0719. Fire sheets: left 2 peak
+  11.401, mean 0.2237; left 3 peak 6.178, mean 0.1690. Tilt: beard mean 0.0864, p99 0.2859; robe mean 0.0305; the
+  whole's p99 0.1880. Triangles 41,246.
+- Seen in the face still (STATED, by eye, unmarked): the jagged line across the cheeks is gone; the beard now begins
+  at one even edge. The curls read in the beard's lower half; at the cheeks they do not read in the hall's light, and
+  the edge is a line, not curls growing out of the cheek as on the sheet. That is still missing.

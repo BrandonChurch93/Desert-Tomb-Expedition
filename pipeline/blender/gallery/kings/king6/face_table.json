@@ -88,8 +88,8 @@
   "eye_left": {
    "forehead_brightest_z": 0.834,
    "dark_from_z": 0.831,
-   "dark_to_z": 0.817,
-   "darkest_z": 0.82
+   "dark_to_z": 0.829,
+   "darkest_z": 0.831
   },
   "eye_right": {
    "forehead_brightest_z": 0.832,
@@ -107,34 +107,34 @@
    "z": 0.773,
    "dark_half_width_left_right": [
     0.0,
-    0.0031
+    0.0023
    ]
   },
   "beard_upper_edge": [
    {
     "x": 0.018,
-    "beard_begins_z_left": 0.788,
-    "beard_begins_z_right": 0.775
+    "beard_begins_z_left": 0.801,
+    "beard_begins_z_right": 0.806
    },
    {
     "x": 0.022,
     "beard_begins_z_left": 0.806,
-    "beard_begins_z_right": 0.78
+    "beard_begins_z_right": 0.799
    },
    {
     "x": 0.026,
     "beard_begins_z_left": 0.806,
-    "beard_begins_z_right": 0.801
+    "beard_begins_z_right": 0.802
    },
    {
     "x": 0.03,
     "beard_begins_z_left": 0.806,
-    "beard_begins_z_right": 0.802
+    "beard_begins_z_right": 0.805
    },
    {
     "x": 0.034,
-    "beard_begins_z_left": 0.8,
-    "beard_begins_z_right": 0.783
+    "beard_begins_z_left": 0.806,
+    "beard_begins_z_right": 0.806
    },
    {
     "x": 0.038,
@@ -144,9 +144,9 @@
    {
     "x": 0.042,
     "beard_begins_z_left": null,
-    "beard_begins_z_right": 0.782
+    "beard_begins_z_right": 0.781
    }
   ],
-  "file": "maps_36.png"
+  "file": "maps_38.png"
  }
 }
