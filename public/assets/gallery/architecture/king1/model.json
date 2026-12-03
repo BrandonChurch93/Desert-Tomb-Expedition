@@ -17,14 +17,14 @@
  "uvCheck": {
   "sheetPx": 1024,
   "trianglesTexels": 89233,
-  "bakedTexels": 79848,
+  "bakedTexels": 77968,
   "shareOfBakedTexelsWithin2pxOfTriangles": 1.0,
-  "shareOfBakedTexelsOnTriangles": 0.7049,
-  "shareOfTrianglesTexelsLit": 0.6308,
+  "shareOfBakedTexelsOnTriangles": 0.7039,
+  "shareOfTrianglesTexelsLit": 0.615,
   "control": {
    "mesh": "c677056",
    "vertices": 35547,
-   "shareOfBakedTexelsWithin2pxOfTriangles": 0.5784
+   "shareOfBakedTexelsWithin2pxOfTriangles": 0.579
   }
  }
 }
