@@ -1,19 +1,17 @@
 // Tests for src/scenes/blockout.ts, colliders.ts, and mechanisms.ts:
-// Verifies every area (1..9 including 4a) is built from world/layout.json at exact coordinates,
-// Phase 3 core units (gallery, scorpion, hands) have ZERO stand-ins,
-// Phase 3 sightline samples (burial, keyroom, bridge, pillars) replace their layout solids without overlap,
-// and colliders, lighting, seed determinism, and mechanism visuals stay synchronized.
+// Verifies every area (1..9 including 4a) and all 12 units (10 world units + scorpion + hands)
+// are wired with ZERO stand-ins, deterministic across seeds, synchronized with mechanisms and time stepping,
+// and preserve exact floor heights and horizontal collision geometry.
 
 import { describe, it, expect } from 'vitest';
-import * as THREE from 'three';
-import { BlockoutScene } from './blockout';
+import { ALL_UNIT_IDS, BlockoutScene } from './blockout';
 import { LAYOUT_AREAS, floorHeightAt, resolveHorizontalCollision } from './colliders';
 import { createInitialMechanismState, stepMechanisms } from './mechanisms';
-
-const SIGHTLINE_AREA_IDS = new Set(['4', '5', '6', '8']);
+import { KEYROOM_SPIKED_CEILING } from '../world/keyroom';
+import { BURIAL_SARCOPHAGUS } from '../world/burial';
 
 describe('src/scenes/blockout.ts', () => {
-  it('builds every area (1 through 9, including 4a treasury) with Phase 3 gallery, scorpion, hands, and sightline samples cleanly wired', () => {
+  it('wires all 10 Phase 4 world units plus scorpion and hands with ZERO stand-ins', () => {
     const blockout = new BlockoutScene(1);
     expect([...blockout.areas.keys()]).toEqual(['1', '2', '3', '4', '4a', '5', '6', '7', '8', '9']);
 
@@ -22,76 +20,45 @@ describe('src/scenes/blockout.ts', () => {
       const built = blockout.areas.get(area.id)!;
       expect(built).toBeDefined();
       expect(built.unit).toBe(area.unit);
+      expect(built.meshes.length).toBeGreaterThan(0);
       totalLayoutSolids += area.solids.length;
 
-      if (area.id === '7') {
-        // Area 7 (gallery + upgraded scorpion hero rig): ZERO stand-ins
-        expect(built.meshes.length).toBeGreaterThan(0);
-        for (const mesh of built.meshes) {
-          expect(mesh.userData.standin).toBe(false);
-          expect(mesh.userData.isStandIn).toBe(false);
-        }
-        expect(built.lights.length).toBe(16);
-      } else if (SIGHTLINE_AREA_IDS.has(area.id)) {
-        // Areas 4, 5, 6, 8: sightline sample meshes + non-replaced fallback stand-ins only
-        expect(built.sampleGroup).toBeDefined();
-        expect(built.replacedSolidNames!.length).toBeGreaterThan(0);
-        const replaced = new Set(built.replacedSolidNames);
-
-        const sampleMeshes = built.meshes.filter((m) => m.userData.sample === true);
-        const fallbackMeshes = built.meshes.filter((m) => m.userData.sample !== true);
-        expect(sampleMeshes.length).toBeGreaterThan(0);
-        for (const m of sampleMeshes) {
-          expect(m.userData.standin).toBe(false);
-          expect(m.userData.isStandIn).toBe(false);
-        }
-
-        const expectedFallbackCount = area.solids.filter((s) => !replaced.has(s.name)).length;
-        expect(fallbackMeshes.length).toBe(expectedFallbackCount);
-        for (const m of fallbackMeshes) {
-          expect(m.userData.standin).toBe(true);
-          expect(m.userData.isStandIn).toBe(true);
-          expect(replaced.has(String(m.userData.solidName))).toBe(false);
-        }
-        expect(built.lights.length).toBeGreaterThan(0);
-      } else {
-        expect(built.meshes.length).toBe(area.solids.length);
-        for (const mesh of built.meshes) {
-          expect(mesh.userData.standin).toBe(true);
-          expect(mesh.userData.isStandIn).toBe(true);
-        }
-        if (area.id !== '9') {
-          expect(built.lights.length).toBeGreaterThan(0);
-        }
+      for (const mesh of built.meshes) {
+        expect(mesh.userData.standin).toBe(false);
+        expect(mesh.userData.isStandIn).toBe(false);
       }
     }
 
-    // Area 4 'Hall floor' fallback stand-in must be trimmed so it does not overlap pillars_sample_far_floor_strip (z in [-53, -45])
-    const pillarsArea = blockout.areas.get('4')!;
-    const hallFloorFallback = pillarsArea.meshes.find((m) => m.userData.solidName === 'Hall floor');
-    expect(hallFloorFallback).toBeDefined();
-    pillarsArea.group.updateMatrixWorld(true);
-    const floorBox = new THREE.Box3().setFromObject(hallFloorFallback!);
-    expect(floorBox.min.z).toBeCloseTo(-45.0, 3);
-    expect(floorBox.max.z).toBeCloseTo(-28.0, 3);
-
-    // Core Phase 3 units (gallery, scorpion, hands) must have ZERO stand-ins
-    const summary = blockout.getPhase3Summary();
+    // All 12 units (10 world units + scorpion + hands) must have built meshes and ZERO stand-ins
+    const summary = blockout.getPhase4Summary();
     expect(summary.seed).toBe(1);
-    expect(summary.allCoreUnitsZeroStandIns).toBe(true);
-    expect(summary.gallery.builtMeshes).toBeGreaterThan(0);
-    expect(summary.gallery.standInMeshes).toBe(0);
-    expect(summary.scorpion.builtMeshes).toBeGreaterThan(0);
-    expect(summary.scorpion.standInMeshes).toBe(0);
-    expect(summary.hands.builtMeshes).toBeGreaterThan(0);
-    expect(summary.hands.standInMeshes).toBe(0);
-
-    for (const unit of ['burial', 'keyroom', 'bridge', 'pillars'] as const) {
-      expect(summary.sightlineSamples[unit].sampleMeshes).toBeGreaterThan(0);
-      expect(summary.sightlineSamples[unit].replacedSolids).toBeGreaterThan(0);
+    expect(summary.allUnitsZeroStandIns).toBe(true);
+    expect(summary.totalStandInMeshes).toBe(0);
+    for (const unit of ALL_UNIT_IDS) {
+      expect(summary.units[unit].builtMeshes).toBeGreaterThan(0);
+      expect(summary.units[unit].standInMeshes).toBe(0);
     }
 
+    // Public API compatibility checks
+    expect(blockout.campUnit).toBeDefined();
+    expect(blockout.frontUnit).toBeDefined();
+    expect(blockout.rampUnit).toBeDefined();
+    expect(blockout.pillarsUnit).toBeDefined();
+    expect(blockout.treasuryUnit).toBeDefined();
+    expect(blockout.bridgeUnit).toBeDefined();
+    expect(blockout.keyroomUnit).toBeDefined();
+    expect(blockout.galleryUnit).toBeDefined();
+    expect(blockout.burialUnit).toBeDefined();
+    expect(blockout.escapeUnit).toBeDefined();
+    expect(blockout.scorpionRig).toBeDefined();
+    expect(blockout.handsRig).toBe(blockout.handsPair);
+    expect(blockout.carriedLight).toBe(blockout.torchAsset.light);
+
+    expect(blockout.stats.triangles).toBeGreaterThan(0);
+    expect(blockout.stats.meshes).toBeGreaterThan(0);
+    expect(blockout.stats.textureMb).toBeGreaterThan(0);
     expect(blockout.colliders.length).toBe(totalLayoutSolids);
+
     blockout.dispose();
   });
 
@@ -99,7 +66,7 @@ describe('src/scenes/blockout.ts', () => {
     const a = new BlockoutScene(42);
     const b = new BlockoutScene(42);
     expect(a.stats).toEqual(b.stats);
-    expect(a.getPhase3Summary()).toEqual(b.getPhase3Summary());
+    expect(a.getPhase4Summary()).toEqual(b.getPhase4Summary());
     a.dispose();
     b.dispose();
   });
@@ -113,7 +80,7 @@ describe('src/scenes/blockout.ts', () => {
     expect(floorHeightAt(0, -110)).toBeCloseTo(-3.0, 4);
   });
 
-  it('resolves horizontal collisions against solid walls and syncs all mechanism meshes cleanly', () => {
+  it('resolves horizontal collisions, steps all units, and syncs all dynamic mechanisms cleanly', () => {
     const blockout = new BlockoutScene(1);
     const res = resolveHorizontalCollision(-2.2, -1.75, -14, 0.2, 1.65, blockout.colliders);
     expect(res.collidedWith.length).toBeGreaterThan(0);
@@ -126,32 +93,47 @@ describe('src/scenes/blockout.ts', () => {
     mech.bridgeChainPulled = true;
     mech.bridgeSwingProgress = 1;
     mech.keyRoomCeilingDropM = 0.5;
+    mech.keyTaken = true;
     mech.sarcophagusLidOpenProgress = 1;
+    mech.maskLifted = true;
+    mech.escapeActive = true;
+    mech.escapeBridgeSegmentsBroken = 2;
+    mech.escapeSandLevelM.burial = 0.825;
     stepMechanisms(mech, 1 / 60, 1.0, [0, -3.5, -59], false, false);
+
+    blockout.step(60, 1 / 60);
     blockout.syncFromMechanisms(mech);
 
-    expect(blockout.refs.tombDoorSlab!.position.y).toBeCloseTo(blockout.refs.tombDoorBaseY - 3.2, 4);
-    expect(blockout.refs.pillarsFarDoorLeft!.position.x).toBeCloseTo(
-      blockout.refs.pillarsFarDoorBaseX[0] - 1.4,
+    // Front entry slab lowered by 3.2 m (parented sealSocket moves with it)
+    expect(blockout.frontUnit.entrySlab.position.y).toBeCloseTo(
+      blockout.refs.tombDoorBaseY - 3.2,
       4,
     );
-    expect(blockout.refs.pillarsFarDoorRight!.position.x).toBeCloseTo(
-      blockout.refs.pillarsFarDoorBaseX[1] + 1.4,
+    expect(blockout.frontUnit.sealSocket.parent).toBe(blockout.frontUnit.entrySlab);
+
+    // Bridge breakable deck deployed and first 2 planks broken during escape
+    expect(blockout.bridgeUnit.breakableDeck.getDeployed()).toBeCloseTo(1, 4);
+    expect(blockout.bridgeUnit.breakableDeck.getPlankDrop(0)).toBeCloseTo(1, 4);
+    expect(blockout.bridgeUnit.breakableDeck.getPlankDrop(1)).toBeCloseTo(1, 4);
+    expect(blockout.bridgeUnit.breakableDeck.getPlankDrop(2)).toBeCloseTo(0, 4);
+
+    // Keyroom spiked ceiling lowered by 0.5 m
+    expect(blockout.keyroomUnit.spikedCeiling.position.y).toBeCloseTo(
+      KEYROOM_SPIKED_CEILING.restUndersideY - 0.5,
       4,
     );
-    expect(blockout.refs.bridgePlatform!.position.y).toBeCloseTo(-3.7, 4);
-    expect(blockout.refs.keyRoomCeilingSlab!.position.y).toBeCloseTo(
-      blockout.refs.keyRoomBaseY.ceiling - 0.5,
+
+    // Burial sarcophagus lid slid open & gold mask hidden
+    expect(blockout.burialUnit.sarcophagusLid.position.x).toBeCloseTo(
+      BURIAL_SARCOPHAGUS.lidRestCentre[0] + BURIAL_SARCOPHAGUS.lidMaxSlideX,
       4,
     );
-    expect(blockout.refs.keyRoomSpikes!.position.y).toBeCloseTo(
-      blockout.refs.keyRoomBaseY.spikes - 0.5,
-      4,
-    );
-    expect(blockout.refs.sarcophagusLid!.position.x).toBeCloseTo(
-      blockout.refs.sarcophagusLidBaseX + 0.75,
-      4,
-    );
+    expect(blockout.burialUnit.maskGroup.visible).toBe(false);
+
+    // Escape overlay active and progressed
+    expect(blockout.escapeUnit.isActive()).toBe(true);
+    expect(blockout.escapeUnit.getEscapeProgress()).toBeGreaterThan(0.4);
+
     blockout.dispose();
   });
 });

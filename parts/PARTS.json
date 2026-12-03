@@ -26,80 +26,248 @@
           "unit": "camp",
           "id": "camp.canvas-ridge-tent",
           "name": "Canvas ridge tent",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 1; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/camp/geometry.ts",
+              "sha256": "6b55de5c770266d0ff79361c89b216d26acc3fddb0c96fb79b5e509876c95fa3"
+            },
+            {
+              "path": "src/world/camp/index.ts",
+              "sha256": "bb06d0d9cf63443891ff0a99ea53e63f4e1898eb5e38d68d44de3bc0d2ebf211"
+            },
+            {
+              "path": "src/world/camp/materials.ts",
+              "sha256": "ca693bdd2c835a35280dcdeaab2d9b8c0dca3e7070cf1890304be51dcb579035"
+            },
+            {
+              "path": "src/world/camp/spec.ts",
+              "sha256": "18a5f3f63702249455d747043a47720f47a30184869244290935de960fb60988"
+            },
+            {
+              "path": "src/world/camp/textures.ts",
+              "sha256": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "camp",
           "id": "camp.open-crate-lined-with-straw",
           "name": "Open crate lined with straw (holds the three tools)",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 1; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/camp/geometry.ts",
+              "sha256": "6b55de5c770266d0ff79361c89b216d26acc3fddb0c96fb79b5e509876c95fa3"
+            },
+            {
+              "path": "src/world/camp/index.ts",
+              "sha256": "bb06d0d9cf63443891ff0a99ea53e63f4e1898eb5e38d68d44de3bc0d2ebf211"
+            },
+            {
+              "path": "src/world/camp/materials.ts",
+              "sha256": "ca693bdd2c835a35280dcdeaab2d9b8c0dca3e7070cf1890304be51dcb579035"
+            },
+            {
+              "path": "src/world/camp/spec.ts",
+              "sha256": "18a5f3f63702249455d747043a47720f47a30184869244290935de960fb60988"
+            },
+            {
+              "path": "src/world/camp/textures.ts",
+              "sha256": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "camp",
           "id": "camp.folding-trestle-map-table",
           "name": "Folding trestle map table",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 1; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/camp/geometry.ts",
+              "sha256": "6b55de5c770266d0ff79361c89b216d26acc3fddb0c96fb79b5e509876c95fa3"
+            },
+            {
+              "path": "src/world/camp/index.ts",
+              "sha256": "bb06d0d9cf63443891ff0a99ea53e63f4e1898eb5e38d68d44de3bc0d2ebf211"
+            },
+            {
+              "path": "src/world/camp/materials.ts",
+              "sha256": "ca693bdd2c835a35280dcdeaab2d9b8c0dca3e7070cf1890304be51dcb579035"
+            },
+            {
+              "path": "src/world/camp/spec.ts",
+              "sha256": "18a5f3f63702249455d747043a47720f47a30184869244290935de960fb60988"
+            },
+            {
+              "path": "src/world/camp/textures.ts",
+              "sha256": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "camp",
           "id": "camp.map-laid-flat-on-the-table",
           "name": "Map laid flat on the table",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 1; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/camp/geometry.ts",
+              "sha256": "6b55de5c770266d0ff79361c89b216d26acc3fddb0c96fb79b5e509876c95fa3"
+            },
+            {
+              "path": "src/world/camp/index.ts",
+              "sha256": "bb06d0d9cf63443891ff0a99ea53e63f4e1898eb5e38d68d44de3bc0d2ebf211"
+            },
+            {
+              "path": "src/world/camp/materials.ts",
+              "sha256": "ca693bdd2c835a35280dcdeaab2d9b8c0dca3e7070cf1890304be51dcb579035"
+            },
+            {
+              "path": "src/world/camp/spec.ts",
+              "sha256": "18a5f3f63702249455d747043a47720f47a30184869244290935de960fb60988"
+            },
+            {
+              "path": "src/world/camp/textures.ts",
+              "sha256": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "camp",
           "id": "camp.oil-lamp-on-the-table",
           "name": "Oil lamp on the table (seen again, lit, from the canyon mouth in area 9)",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 1; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/camp/geometry.ts",
+              "sha256": "6b55de5c770266d0ff79361c89b216d26acc3fddb0c96fb79b5e509876c95fa3"
+            },
+            {
+              "path": "src/world/camp/index.ts",
+              "sha256": "bb06d0d9cf63443891ff0a99ea53e63f4e1898eb5e38d68d44de3bc0d2ebf211"
+            },
+            {
+              "path": "src/world/camp/materials.ts",
+              "sha256": "ca693bdd2c835a35280dcdeaab2d9b8c0dca3e7070cf1890304be51dcb579035"
+            },
+            {
+              "path": "src/world/camp/spec.ts",
+              "sha256": "18a5f3f63702249455d747043a47720f47a30184869244290935de960fb60988"
+            },
+            {
+              "path": "src/world/camp/textures.ts",
+              "sha256": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "camp",
           "id": "camp.shovel",
           "name": "Shovel",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 1; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/camp/geometry.ts",
+              "sha256": "6b55de5c770266d0ff79361c89b216d26acc3fddb0c96fb79b5e509876c95fa3"
+            },
+            {
+              "path": "src/world/camp/index.ts",
+              "sha256": "bb06d0d9cf63443891ff0a99ea53e63f4e1898eb5e38d68d44de3bc0d2ebf211"
+            },
+            {
+              "path": "src/world/camp/materials.ts",
+              "sha256": "ca693bdd2c835a35280dcdeaab2d9b8c0dca3e7070cf1890304be51dcb579035"
+            },
+            {
+              "path": "src/world/camp/spec.ts",
+              "sha256": "18a5f3f63702249455d747043a47720f47a30184869244290935de960fb60988"
+            },
+            {
+              "path": "src/world/camp/textures.ts",
+              "sha256": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "camp",
           "id": "camp.small-barrel-or-box-in-the-tent-mouth",
           "name": "Small barrel or box in the tent mouth (unclear)",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 1; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/camp/geometry.ts",
+              "sha256": "6b55de5c770266d0ff79361c89b216d26acc3fddb0c96fb79b5e509876c95fa3"
+            },
+            {
+              "path": "src/world/camp/index.ts",
+              "sha256": "bb06d0d9cf63443891ff0a99ea53e63f4e1898eb5e38d68d44de3bc0d2ebf211"
+            },
+            {
+              "path": "src/world/camp/materials.ts",
+              "sha256": "ca693bdd2c835a35280dcdeaab2d9b8c0dca3e7070cf1890304be51dcb579035"
+            },
+            {
+              "path": "src/world/camp/spec.ts",
+              "sha256": "18a5f3f63702249455d747043a47720f47a30184869244290935de960fb60988"
+            },
+            {
+              "path": "src/world/camp/textures.ts",
+              "sha256": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "camp",
           "id": "camp.closed-camp-crates",
           "name": "Closed camp crates",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 5 in P01; P13b shows 3 of them from the canyon mouth (2 stacked by the tent, 1 by the table); areas: 1, 9; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/camp/geometry.ts",
+              "sha256": "6b55de5c770266d0ff79361c89b216d26acc3fddb0c96fb79b5e509876c95fa3"
+            },
+            {
+              "path": "src/world/camp/index.ts",
+              "sha256": "bb06d0d9cf63443891ff0a99ea53e63f4e1898eb5e38d68d44de3bc0d2ebf211"
+            },
+            {
+              "path": "src/world/camp/materials.ts",
+              "sha256": "ca693bdd2c835a35280dcdeaab2d9b8c0dca3e7070cf1890304be51dcb579035"
+            },
+            {
+              "path": "src/world/camp/spec.ts",
+              "sha256": "18a5f3f63702249455d747043a47720f47a30184869244290935de960fb60988"
+            },
+            {
+              "path": "src/world/camp/textures.ts",
+              "sha256": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
+            }
+          ],
           "standInSha256": {},
           "usedBy": [
             "escape"
@@ -109,40 +277,124 @@
           "unit": "camp",
           "id": "camp.rolled-maps",
           "name": "Rolled maps",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 2; areas: 1; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/camp/geometry.ts",
+              "sha256": "6b55de5c770266d0ff79361c89b216d26acc3fddb0c96fb79b5e509876c95fa3"
+            },
+            {
+              "path": "src/world/camp/index.ts",
+              "sha256": "bb06d0d9cf63443891ff0a99ea53e63f4e1898eb5e38d68d44de3bc0d2ebf211"
+            },
+            {
+              "path": "src/world/camp/materials.ts",
+              "sha256": "ca693bdd2c835a35280dcdeaab2d9b8c0dca3e7070cf1890304be51dcb579035"
+            },
+            {
+              "path": "src/world/camp/spec.ts",
+              "sha256": "18a5f3f63702249455d747043a47720f47a30184869244290935de960fb60988"
+            },
+            {
+              "path": "src/world/camp/textures.ts",
+              "sha256": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "camp",
           "id": "camp.stones-holding-the-map-down",
           "name": "Stones holding the map down",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 2; areas: 1; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/camp/geometry.ts",
+              "sha256": "6b55de5c770266d0ff79361c89b216d26acc3fddb0c96fb79b5e509876c95fa3"
+            },
+            {
+              "path": "src/world/camp/index.ts",
+              "sha256": "bb06d0d9cf63443891ff0a99ea53e63f4e1898eb5e38d68d44de3bc0d2ebf211"
+            },
+            {
+              "path": "src/world/camp/materials.ts",
+              "sha256": "ca693bdd2c835a35280dcdeaab2d9b8c0dca3e7070cf1890304be51dcb579035"
+            },
+            {
+              "path": "src/world/camp/spec.ts",
+              "sha256": "18a5f3f63702249455d747043a47720f47a30184869244290935de960fb60988"
+            },
+            {
+              "path": "src/world/camp/textures.ts",
+              "sha256": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "camp",
           "id": "camp.metal-cans",
           "name": "Metal cans",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 2; areas: 1; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/camp/geometry.ts",
+              "sha256": "6b55de5c770266d0ff79361c89b216d26acc3fddb0c96fb79b5e509876c95fa3"
+            },
+            {
+              "path": "src/world/camp/index.ts",
+              "sha256": "bb06d0d9cf63443891ff0a99ea53e63f4e1898eb5e38d68d44de3bc0d2ebf211"
+            },
+            {
+              "path": "src/world/camp/materials.ts",
+              "sha256": "ca693bdd2c835a35280dcdeaab2d9b8c0dca3e7070cf1890304be51dcb579035"
+            },
+            {
+              "path": "src/world/camp/spec.ts",
+              "sha256": "18a5f3f63702249455d747043a47720f47a30184869244290935de960fb60988"
+            },
+            {
+              "path": "src/world/camp/textures.ts",
+              "sha256": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "camp",
           "id": "camp.red-rock-cliffs",
           "name": "Red rock cliffs",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 2 masses behind the camp; the canyon walls (by day in P02, at night in P13 and P13b); the cliff with the fallen front at night; areas: 1, 2, 9; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/camp/geometry.ts",
+              "sha256": "6b55de5c770266d0ff79361c89b216d26acc3fddb0c96fb79b5e509876c95fa3"
+            },
+            {
+              "path": "src/world/camp/index.ts",
+              "sha256": "bb06d0d9cf63443891ff0a99ea53e63f4e1898eb5e38d68d44de3bc0d2ebf211"
+            },
+            {
+              "path": "src/world/camp/materials.ts",
+              "sha256": "ca693bdd2c835a35280dcdeaab2d9b8c0dca3e7070cf1890304be51dcb579035"
+            },
+            {
+              "path": "src/world/camp/spec.ts",
+              "sha256": "18a5f3f63702249455d747043a47720f47a30184869244290935de960fb60988"
+            },
+            {
+              "path": "src/world/camp/textures.ts",
+              "sha256": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
+            }
+          ],
           "standInSha256": {},
           "usedBy": [
             "front",
@@ -153,10 +405,31 @@
           "unit": "camp",
           "id": "camp.dunes-and-sand-ground",
           "name": "Dunes and sand ground",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: all the ground outside; areas: 1, 2, 9; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/camp/geometry.ts",
+              "sha256": "6b55de5c770266d0ff79361c89b216d26acc3fddb0c96fb79b5e509876c95fa3"
+            },
+            {
+              "path": "src/world/camp/index.ts",
+              "sha256": "bb06d0d9cf63443891ff0a99ea53e63f4e1898eb5e38d68d44de3bc0d2ebf211"
+            },
+            {
+              "path": "src/world/camp/materials.ts",
+              "sha256": "ca693bdd2c835a35280dcdeaab2d9b8c0dca3e7070cf1890304be51dcb579035"
+            },
+            {
+              "path": "src/world/camp/spec.ts",
+              "sha256": "18a5f3f63702249455d747043a47720f47a30184869244290935de960fb60988"
+            },
+            {
+              "path": "src/world/camp/textures.ts",
+              "sha256": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
+            }
+          ],
           "standInSha256": {},
           "usedBy": [
             "front",
@@ -167,10 +440,31 @@
           "unit": "camp",
           "id": "camp.the-rayed-sun-shape-on-smaller-things",
           "name": "The rayed sun shape on smaller things",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: the held disc; the door socket and 2 figure headdresses in area 2; the carved sun and the statue's crown in area 4a; 4 blade inlays in area 5; the key head in area 6; King 3's crown in area 7; areas: 1, 2, 4a, 5, 6, 7; ref: Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/camp/geometry.ts",
+              "sha256": "6b55de5c770266d0ff79361c89b216d26acc3fddb0c96fb79b5e509876c95fa3"
+            },
+            {
+              "path": "src/world/camp/index.ts",
+              "sha256": "bb06d0d9cf63443891ff0a99ea53e63f4e1898eb5e38d68d44de3bc0d2ebf211"
+            },
+            {
+              "path": "src/world/camp/materials.ts",
+              "sha256": "ca693bdd2c835a35280dcdeaab2d9b8c0dca3e7070cf1890304be51dcb579035"
+            },
+            {
+              "path": "src/world/camp/spec.ts",
+              "sha256": "18a5f3f63702249455d747043a47720f47a30184869244290935de960fb60988"
+            },
+            {
+              "path": "src/world/camp/textures.ts",
+              "sha256": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
+            }
+          ],
           "standInSha256": {},
           "usedBy": [
             "front",
@@ -188,40 +482,124 @@
           "unit": "front",
           "id": "front.slot-canyon",
           "name": "Slot canyon (two facing walls)",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 2; ref: Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/front/geometry.ts",
+              "sha256": "9cbd6ac44ec03c7b37c4f876148fd5f6e07c23ecef4331508efe2f1d0eeb9704"
+            },
+            {
+              "path": "src/world/front/index.ts",
+              "sha256": "b86c3afb2eb8c27395a886ec4c1c7996ab1fb2c3130a5db1bb59cc2e01c495ab"
+            },
+            {
+              "path": "src/world/front/materials.ts",
+              "sha256": "afa4d299b7c2901698cef30b43030387e2e68a44cb8d794b2034497993c3ac49"
+            },
+            {
+              "path": "src/world/front/spec.ts",
+              "sha256": "fa43f0d92629d475bdf227babb5d6d06d7c8682901480bccde01c1b201aa4f73"
+            },
+            {
+              "path": "src/world/front/textures.ts",
+              "sha256": "ed06a5d6f87d57223340c2a8238f8234f31ae10d439c0c1dc1ad49de35fc1a04"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "front",
           "id": "front.tomb-front-carved-face-in-the-cliff-with-a-star-",
           "name": "Tomb front: carved face in the cliff with a star frieze (seen again fallen in area 9)",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 2; ref: Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/front/geometry.ts",
+              "sha256": "9cbd6ac44ec03c7b37c4f876148fd5f6e07c23ecef4331508efe2f1d0eeb9704"
+            },
+            {
+              "path": "src/world/front/index.ts",
+              "sha256": "b86c3afb2eb8c27395a886ec4c1c7996ab1fb2c3130a5db1bb59cc2e01c495ab"
+            },
+            {
+              "path": "src/world/front/materials.ts",
+              "sha256": "afa4d299b7c2901698cef30b43030387e2e68a44cb8d794b2034497993c3ac49"
+            },
+            {
+              "path": "src/world/front/spec.ts",
+              "sha256": "fa43f0d92629d475bdf227babb5d6d06d7c8682901480bccde01c1b201aa4f73"
+            },
+            {
+              "path": "src/world/front/textures.ts",
+              "sha256": "ed06a5d6f87d57223340c2a8238f8234f31ae10d439c0c1dc1ad49de35fc1a04"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "front",
           "id": "front.tomb-door-slab-with-its-round-socket-ring",
           "name": "Tomb door slab with its round socket ring",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 2; ref: Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/front/geometry.ts",
+              "sha256": "9cbd6ac44ec03c7b37c4f876148fd5f6e07c23ecef4331508efe2f1d0eeb9704"
+            },
+            {
+              "path": "src/world/front/index.ts",
+              "sha256": "b86c3afb2eb8c27395a886ec4c1c7996ab1fb2c3130a5db1bb59cc2e01c495ab"
+            },
+            {
+              "path": "src/world/front/materials.ts",
+              "sha256": "afa4d299b7c2901698cef30b43030387e2e68a44cb8d794b2034497993c3ac49"
+            },
+            {
+              "path": "src/world/front/spec.ts",
+              "sha256": "fa43f0d92629d475bdf227babb5d6d06d7c8682901480bccde01c1b201aa4f73"
+            },
+            {
+              "path": "src/world/front/textures.ts",
+              "sha256": "ed06a5d6f87d57223340c2a8238f8234f31ae10d439c0c1dc1ad49de35fc1a04"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "front",
           "id": "front.seated-stone-figures-at-the-tomb-front",
           "name": "Seated stone figures at the tomb front",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 2; areas: 2, 9; ref: Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/front/geometry.ts",
+              "sha256": "9cbd6ac44ec03c7b37c4f876148fd5f6e07c23ecef4331508efe2f1d0eeb9704"
+            },
+            {
+              "path": "src/world/front/index.ts",
+              "sha256": "b86c3afb2eb8c27395a886ec4c1c7996ab1fb2c3130a5db1bb59cc2e01c495ab"
+            },
+            {
+              "path": "src/world/front/materials.ts",
+              "sha256": "afa4d299b7c2901698cef30b43030387e2e68a44cb8d794b2034497993c3ac49"
+            },
+            {
+              "path": "src/world/front/spec.ts",
+              "sha256": "fa43f0d92629d475bdf227babb5d6d06d7c8682901480bccde01c1b201aa4f73"
+            },
+            {
+              "path": "src/world/front/textures.ts",
+              "sha256": "ed06a5d6f87d57223340c2a8238f8234f31ae10d439c0c1dc1ad49de35fc1a04"
+            }
+          ],
           "standInSha256": {},
           "usedBy": [
             "escape"
@@ -231,10 +609,31 @@
           "unit": "front",
           "id": "front.sand-drifts-heaps-and-cones",
           "name": "Sand drifts, heaps and cones",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1 large drift in area 2; drifts along the walls in areas 3 and 7; a heap under the vessels in area 4a; 1 cone in area 7; 3 cones in area 9; areas: 2, 3, 4a, 7, 9; ref: Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/front/geometry.ts",
+              "sha256": "9cbd6ac44ec03c7b37c4f876148fd5f6e07c23ecef4331508efe2f1d0eeb9704"
+            },
+            {
+              "path": "src/world/front/index.ts",
+              "sha256": "b86c3afb2eb8c27395a886ec4c1c7996ab1fb2c3130a5db1bb59cc2e01c495ab"
+            },
+            {
+              "path": "src/world/front/materials.ts",
+              "sha256": "afa4d299b7c2901698cef30b43030387e2e68a44cb8d794b2034497993c3ac49"
+            },
+            {
+              "path": "src/world/front/spec.ts",
+              "sha256": "fa43f0d92629d475bdf227babb5d6d06d7c8682901480bccde01c1b201aa4f73"
+            },
+            {
+              "path": "src/world/front/textures.ts",
+              "sha256": "ed06a5d6f87d57223340c2a8238f8234f31ae10d439c0c1dc1ad49de35fc1a04"
+            }
+          ],
           "standInSha256": {},
           "usedBy": [
             "ramp",
@@ -247,10 +646,31 @@
           "unit": "front",
           "id": "front.loose-rocks-and-boulders",
           "name": "Loose rocks and boulders",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: about 32: about 8 in area 2; in area 9 a heap of about 15 broken blocks in the doorway and about 9 loose on the canyon floor; areas: 2, 9; ref: Desert Tomb Expedition - SR4 13a Front Falls Take 2 - 2752x1536.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/front/geometry.ts",
+              "sha256": "9cbd6ac44ec03c7b37c4f876148fd5f6e07c23ecef4331508efe2f1d0eeb9704"
+            },
+            {
+              "path": "src/world/front/index.ts",
+              "sha256": "b86c3afb2eb8c27395a886ec4c1c7996ab1fb2c3130a5db1bb59cc2e01c495ab"
+            },
+            {
+              "path": "src/world/front/materials.ts",
+              "sha256": "afa4d299b7c2901698cef30b43030387e2e68a44cb8d794b2034497993c3ac49"
+            },
+            {
+              "path": "src/world/front/spec.ts",
+              "sha256": "fa43f0d92629d475bdf227babb5d6d06d7c8682901480bccde01c1b201aa4f73"
+            },
+            {
+              "path": "src/world/front/textures.ts",
+              "sha256": "ed06a5d6f87d57223340c2a8238f8234f31ae10d439c0c1dc1ad49de35fc1a04"
+            }
+          ],
           "standInSha256": {},
           "usedBy": [
             "escape"
@@ -260,10 +680,31 @@
           "unit": "front",
           "id": "front.bands-and-fields-of-gold-stars-on-blue",
           "name": "Bands and fields of gold stars on blue",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: the ramp wall top and wall base; column bands in the hall; the gallery walls; the chamber wall top; the mask. Carved without paint on the tomb front and the treasury wall; areas: 2, 3, 4, 4a, 7, 8; ref: Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/front/geometry.ts",
+              "sha256": "9cbd6ac44ec03c7b37c4f876148fd5f6e07c23ecef4331508efe2f1d0eeb9704"
+            },
+            {
+              "path": "src/world/front/index.ts",
+              "sha256": "b86c3afb2eb8c27395a886ec4c1c7996ab1fb2c3130a5db1bb59cc2e01c495ab"
+            },
+            {
+              "path": "src/world/front/materials.ts",
+              "sha256": "afa4d299b7c2901698cef30b43030387e2e68a44cb8d794b2034497993c3ac49"
+            },
+            {
+              "path": "src/world/front/spec.ts",
+              "sha256": "fa43f0d92629d475bdf227babb5d6d06d7c8682901480bccde01c1b201aa4f73"
+            },
+            {
+              "path": "src/world/front/textures.ts",
+              "sha256": "ed06a5d6f87d57223340c2a8238f8234f31ae10d439c0c1dc1ad49de35fc1a04"
+            }
+          ],
           "standInSha256": {},
           "usedBy": [
             "ramp",
@@ -281,50 +722,155 @@
           "unit": "ramp",
           "id": "ramp.raised-trap-stone",
           "name": "Raised trap stone",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 3; ref: Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/ramp/geometry.ts",
+              "sha256": "e56dc44373435928a17fb71e0555f63f41bc8a2a17138e8d2e429c4c4f07d71b"
+            },
+            {
+              "path": "src/world/ramp/index.ts",
+              "sha256": "4645138d7e92e67254b39014d6d2f2571490f2042c796c1aaaa5140a13ae5db4"
+            },
+            {
+              "path": "src/world/ramp/materials.ts",
+              "sha256": "00cf431a911923791aa2f9e1007d3360d6bf3481ae06acbe3f0b93fa5d309064"
+            },
+            {
+              "path": "src/world/ramp/spec.ts",
+              "sha256": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196"
+            },
+            {
+              "path": "src/world/ramp/textures.ts",
+              "sha256": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "ramp",
           "id": "ramp.flat-stone-ceiling-of-the-ramp",
           "name": "Flat stone ceiling of the ramp",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 3; ref: Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/ramp/geometry.ts",
+              "sha256": "e56dc44373435928a17fb71e0555f63f41bc8a2a17138e8d2e429c4c4f07d71b"
+            },
+            {
+              "path": "src/world/ramp/index.ts",
+              "sha256": "4645138d7e92e67254b39014d6d2f2571490f2042c796c1aaaa5140a13ae5db4"
+            },
+            {
+              "path": "src/world/ramp/materials.ts",
+              "sha256": "00cf431a911923791aa2f9e1007d3360d6bf3481ae06acbe3f0b93fa5d309064"
+            },
+            {
+              "path": "src/world/ramp/spec.ts",
+              "sha256": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196"
+            },
+            {
+              "path": "src/world/ramp/textures.ts",
+              "sha256": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "ramp",
           "id": "ramp.painted-side-walls-of-the-ramp",
           "name": "Painted side walls of the ramp",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 2; areas: 3; ref: Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/ramp/geometry.ts",
+              "sha256": "e56dc44373435928a17fb71e0555f63f41bc8a2a17138e8d2e429c4c4f07d71b"
+            },
+            {
+              "path": "src/world/ramp/index.ts",
+              "sha256": "4645138d7e92e67254b39014d6d2f2571490f2042c796c1aaaa5140a13ae5db4"
+            },
+            {
+              "path": "src/world/ramp/materials.ts",
+              "sha256": "00cf431a911923791aa2f9e1007d3360d6bf3481ae06acbe3f0b93fa5d309064"
+            },
+            {
+              "path": "src/world/ramp/spec.ts",
+              "sha256": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196"
+            },
+            {
+              "path": "src/world/ramp/textures.ts",
+              "sha256": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "ramp",
           "id": "ramp.painted-standing-figures-on-the-ramp-walls",
           "name": "Painted standing figures on the ramp walls",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: about 18 visible (about 9 on each wall); areas: 3; ref: Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/ramp/geometry.ts",
+              "sha256": "e56dc44373435928a17fb71e0555f63f41bc8a2a17138e8d2e429c4c4f07d71b"
+            },
+            {
+              "path": "src/world/ramp/index.ts",
+              "sha256": "4645138d7e92e67254b39014d6d2f2571490f2042c796c1aaaa5140a13ae5db4"
+            },
+            {
+              "path": "src/world/ramp/materials.ts",
+              "sha256": "00cf431a911923791aa2f9e1007d3360d6bf3481ae06acbe3f0b93fa5d309064"
+            },
+            {
+              "path": "src/world/ramp/spec.ts",
+              "sha256": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196"
+            },
+            {
+              "path": "src/world/ramp/textures.ts",
+              "sha256": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "ramp",
           "id": "ramp.rayed-sun-discs-at-wall-or-door-size",
           "name": "Rayed sun discs at wall or door size",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 9 visible: 4 in area 3, 1 door seal in area 4, 1 over the door in area 5, 3 in area 8; areas: 3, 4, 5, 8; ref: Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/ramp/geometry.ts",
+              "sha256": "e56dc44373435928a17fb71e0555f63f41bc8a2a17138e8d2e429c4c4f07d71b"
+            },
+            {
+              "path": "src/world/ramp/index.ts",
+              "sha256": "4645138d7e92e67254b39014d6d2f2571490f2042c796c1aaaa5140a13ae5db4"
+            },
+            {
+              "path": "src/world/ramp/materials.ts",
+              "sha256": "00cf431a911923791aa2f9e1007d3360d6bf3481ae06acbe3f0b93fa5d309064"
+            },
+            {
+              "path": "src/world/ramp/spec.ts",
+              "sha256": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196"
+            },
+            {
+              "path": "src/world/ramp/textures.ts",
+              "sha256": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+            }
+          ],
           "standInSha256": {},
           "usedBy": [
             "pillars",
@@ -336,10 +882,31 @@
           "unit": "ramp",
           "id": "ramp.scorpion-shapes-that-are-not-alive",
           "name": "Scorpion shapes that are not alive",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 4 to 6 painted in area 3; 3 or more carved in area 4a, one of them painted; 1 gold jewel in area 4a; areas: 3, 4a; ref: Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/ramp/geometry.ts",
+              "sha256": "e56dc44373435928a17fb71e0555f63f41bc8a2a17138e8d2e429c4c4f07d71b"
+            },
+            {
+              "path": "src/world/ramp/index.ts",
+              "sha256": "4645138d7e92e67254b39014d6d2f2571490f2042c796c1aaaa5140a13ae5db4"
+            },
+            {
+              "path": "src/world/ramp/materials.ts",
+              "sha256": "00cf431a911923791aa2f9e1007d3360d6bf3481ae06acbe3f0b93fa5d309064"
+            },
+            {
+              "path": "src/world/ramp/spec.ts",
+              "sha256": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196"
+            },
+            {
+              "path": "src/world/ramp/textures.ts",
+              "sha256": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+            }
+          ],
           "standInSha256": {},
           "usedBy": [
             "treasury"
@@ -349,30 +916,93 @@
           "unit": "ramp",
           "id": "ramp.dart-holes",
           "name": "Dart holes",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: about 13 visible (6 or 7 on each wall); areas: 3; ref: Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/ramp/geometry.ts",
+              "sha256": "e56dc44373435928a17fb71e0555f63f41bc8a2a17138e8d2e429c4c4f07d71b"
+            },
+            {
+              "path": "src/world/ramp/index.ts",
+              "sha256": "4645138d7e92e67254b39014d6d2f2571490f2042c796c1aaaa5140a13ae5db4"
+            },
+            {
+              "path": "src/world/ramp/materials.ts",
+              "sha256": "00cf431a911923791aa2f9e1007d3360d6bf3481ae06acbe3f0b93fa5d309064"
+            },
+            {
+              "path": "src/world/ramp/spec.ts",
+              "sha256": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196"
+            },
+            {
+              "path": "src/world/ramp/textures.ts",
+              "sha256": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "ramp",
           "id": "ramp.darts",
           "name": "Darts (outline only, none pictured)",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: UNKNOWN; areas: 3; outline only",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/ramp/geometry.ts",
+              "sha256": "e56dc44373435928a17fb71e0555f63f41bc8a2a17138e8d2e429c4c4f07d71b"
+            },
+            {
+              "path": "src/world/ramp/index.ts",
+              "sha256": "4645138d7e92e67254b39014d6d2f2571490f2042c796c1aaaa5140a13ae5db4"
+            },
+            {
+              "path": "src/world/ramp/materials.ts",
+              "sha256": "00cf431a911923791aa2f9e1007d3360d6bf3481ae06acbe3f0b93fa5d309064"
+            },
+            {
+              "path": "src/world/ramp/spec.ts",
+              "sha256": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196"
+            },
+            {
+              "path": "src/world/ramp/textures.ts",
+              "sha256": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "ramp",
           "id": "ramp.braziers-and-fire-bowls",
           "name": "Braziers and fire bowls",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh-with-fire",
           "notes": "count: 3: 1 on a tall tripod in area 3, 2 on low feet in area 5; areas: 3, 5; ref: Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/ramp/geometry.ts",
+              "sha256": "e56dc44373435928a17fb71e0555f63f41bc8a2a17138e8d2e429c4c4f07d71b"
+            },
+            {
+              "path": "src/world/ramp/index.ts",
+              "sha256": "4645138d7e92e67254b39014d6d2f2571490f2042c796c1aaaa5140a13ae5db4"
+            },
+            {
+              "path": "src/world/ramp/materials.ts",
+              "sha256": "00cf431a911923791aa2f9e1007d3360d6bf3481ae06acbe3f0b93fa5d309064"
+            },
+            {
+              "path": "src/world/ramp/spec.ts",
+              "sha256": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196"
+            },
+            {
+              "path": "src/world/ramp/textures.ts",
+              "sha256": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+            }
+          ],
           "standInSha256": {},
           "usedBy": [
             "bridge"
@@ -382,10 +1012,31 @@
           "unit": "ramp",
           "id": "ramp.wall-torches-in-holders",
           "name": "Wall torches in holders (three holder designs: P03, P07, P08)",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh-with-fire",
           "notes": "count: 13 visible: 3 in area 3, 2 in area 6, 6 in area 7, 2 small ones at the gallery doorway in P12; more down the gallery; areas: 3, 6, 7, 9; ref: Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/ramp/geometry.ts",
+              "sha256": "e56dc44373435928a17fb71e0555f63f41bc8a2a17138e8d2e429c4c4f07d71b"
+            },
+            {
+              "path": "src/world/ramp/index.ts",
+              "sha256": "4645138d7e92e67254b39014d6d2f2571490f2042c796c1aaaa5140a13ae5db4"
+            },
+            {
+              "path": "src/world/ramp/materials.ts",
+              "sha256": "00cf431a911923791aa2f9e1007d3360d6bf3481ae06acbe3f0b93fa5d309064"
+            },
+            {
+              "path": "src/world/ramp/spec.ts",
+              "sha256": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196"
+            },
+            {
+              "path": "src/world/ramp/textures.ts",
+              "sha256": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+            }
+          ],
           "standInSha256": {},
           "usedBy": [
             "keyroom",
@@ -397,10 +1048,31 @@
           "unit": "ramp",
           "id": "ramp.iron-wall-holders-for-the-walker-s-own-torch",
           "name": "Iron wall holders for the walker's own torch (outline only, none pictured)",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: one or more in every room (outline); areas: 3, 4, 4a, 5, 6, 7, 8; outline only",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/ramp/geometry.ts",
+              "sha256": "e56dc44373435928a17fb71e0555f63f41bc8a2a17138e8d2e429c4c4f07d71b"
+            },
+            {
+              "path": "src/world/ramp/index.ts",
+              "sha256": "4645138d7e92e67254b39014d6d2f2571490f2042c796c1aaaa5140a13ae5db4"
+            },
+            {
+              "path": "src/world/ramp/materials.ts",
+              "sha256": "00cf431a911923791aa2f9e1007d3360d6bf3481ae06acbe3f0b93fa5d309064"
+            },
+            {
+              "path": "src/world/ramp/spec.ts",
+              "sha256": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196"
+            },
+            {
+              "path": "src/world/ramp/textures.ts",
+              "sha256": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+            }
+          ],
           "standInSha256": {},
           "usedBy": [
             "pillars",
@@ -415,10 +1087,31 @@
           "unit": "ramp",
           "id": "ramp.stone-floor-slabs",
           "name": "Stone floor slabs",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: every floor inside; areas: 3, 4, 4a, 5, 6, 7, 8; ref: Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/ramp/geometry.ts",
+              "sha256": "e56dc44373435928a17fb71e0555f63f41bc8a2a17138e8d2e429c4c4f07d71b"
+            },
+            {
+              "path": "src/world/ramp/index.ts",
+              "sha256": "4645138d7e92e67254b39014d6d2f2571490f2042c796c1aaaa5140a13ae5db4"
+            },
+            {
+              "path": "src/world/ramp/materials.ts",
+              "sha256": "00cf431a911923791aa2f9e1007d3360d6bf3481ae06acbe3f0b93fa5d309064"
+            },
+            {
+              "path": "src/world/ramp/spec.ts",
+              "sha256": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196"
+            },
+            {
+              "path": "src/world/ramp/textures.ts",
+              "sha256": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+            }
+          ],
           "standInSha256": {},
           "usedBy": [
             "pillars",
@@ -433,10 +1126,31 @@
           "unit": "ramp",
           "id": "ramp.cobwebs",
           "name": "Cobwebs",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: every room inside; areas: 3, 4, 4a, 5, 6, 7, 8; ref: Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/ramp/geometry.ts",
+              "sha256": "e56dc44373435928a17fb71e0555f63f41bc8a2a17138e8d2e429c4c4f07d71b"
+            },
+            {
+              "path": "src/world/ramp/index.ts",
+              "sha256": "4645138d7e92e67254b39014d6d2f2571490f2042c796c1aaaa5140a13ae5db4"
+            },
+            {
+              "path": "src/world/ramp/materials.ts",
+              "sha256": "00cf431a911923791aa2f9e1007d3360d6bf3481ae06acbe3f0b93fa5d309064"
+            },
+            {
+              "path": "src/world/ramp/spec.ts",
+              "sha256": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196"
+            },
+            {
+              "path": "src/world/ramp/textures.ts",
+              "sha256": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+            }
+          ],
           "standInSha256": {},
           "usedBy": [
             "pillars",
@@ -455,30 +1169,93 @@
           "unit": "pillars",
           "id": "pillars.hole-in-the-roof-with-its-sun-shaft",
           "name": "Hole in the roof, with its sun shaft",
-          "state": "stand-in",
+          "state": "built",
           "method": "particle-fx",
           "notes": "count: 1; area: 4; ref: Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/pillars/geometry.ts",
+              "sha256": "81cc99f836c2afc262aa4630a27edbc2a3ffd88226353ae6fdad21956e0bf561"
+            },
+            {
+              "path": "src/world/pillars/index.ts",
+              "sha256": "56279f74d2049463765519f6915645bf5da0ce162b592c3f4716575dac51a5ed"
+            },
+            {
+              "path": "src/world/pillars/materials.ts",
+              "sha256": "df0d99faf854fe2de839f96d6a20b9f2cb3889ae83bba7b794bb4bf0d8355d4a"
+            },
+            {
+              "path": "src/world/pillars/spec.ts",
+              "sha256": "2a978f9d5e6917709add54741cc754852eb5bddabd5cc7d825506d7554b1c2e8"
+            },
+            {
+              "path": "src/world/pillars/textures.ts",
+              "sha256": "d735d005230079cb9d1bd9d1fd1ae332780de14947b9d8d8d47b27de20e4620e"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "pillars",
           "id": "pillars.far-door-of-the-hall-two-stone-leaves-in-a-frame",
           "name": "Far door of the hall: two stone leaves in a frame, with the gold sun seal",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 4; ref: Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/pillars/geometry.ts",
+              "sha256": "81cc99f836c2afc262aa4630a27edbc2a3ffd88226353ae6fdad21956e0bf561"
+            },
+            {
+              "path": "src/world/pillars/index.ts",
+              "sha256": "56279f74d2049463765519f6915645bf5da0ce162b592c3f4716575dac51a5ed"
+            },
+            {
+              "path": "src/world/pillars/materials.ts",
+              "sha256": "df0d99faf854fe2de839f96d6a20b9f2cb3889ae83bba7b794bb4bf0d8355d4a"
+            },
+            {
+              "path": "src/world/pillars/spec.ts",
+              "sha256": "2a978f9d5e6917709add54741cc754852eb5bddabd5cc7d825506d7554b1c2e8"
+            },
+            {
+              "path": "src/world/pillars/textures.ts",
+              "sha256": "d735d005230079cb9d1bd9d1fd1ae332780de14947b9d8d8d47b27de20e4620e"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "pillars",
           "id": "pillars.sandstone-block-walls",
           "name": "Sandstone block walls",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 2 in area 4, 3 visible in area 5, 4 in area 6; areas: 4, 5, 6; ref: Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/pillars/geometry.ts",
+              "sha256": "81cc99f836c2afc262aa4630a27edbc2a3ffd88226353ae6fdad21956e0bf561"
+            },
+            {
+              "path": "src/world/pillars/index.ts",
+              "sha256": "56279f74d2049463765519f6915645bf5da0ce162b592c3f4716575dac51a5ed"
+            },
+            {
+              "path": "src/world/pillars/materials.ts",
+              "sha256": "df0d99faf854fe2de839f96d6a20b9f2cb3889ae83bba7b794bb4bf0d8355d4a"
+            },
+            {
+              "path": "src/world/pillars/spec.ts",
+              "sha256": "2a978f9d5e6917709add54741cc754852eb5bddabd5cc7d825506d7554b1c2e8"
+            },
+            {
+              "path": "src/world/pillars/textures.ts",
+              "sha256": "d735d005230079cb9d1bd9d1fd1ae332780de14947b9d8d8d47b27de20e4620e"
+            }
+          ],
           "standInSha256": {},
           "usedBy": [
             "bridge",
@@ -489,10 +1266,31 @@
           "unit": "pillars",
           "id": "pillars.painted-gilded-columns-and-pillars",
           "name": "Painted gilded columns and pillars (three sizes)",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: about 22 visible: 8 in area 4, 2 in area 5, about 12 in area 7; areas: 4, 5, 7, 9; ref: Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/pillars/geometry.ts",
+              "sha256": "81cc99f836c2afc262aa4630a27edbc2a3ffd88226353ae6fdad21956e0bf561"
+            },
+            {
+              "path": "src/world/pillars/index.ts",
+              "sha256": "56279f74d2049463765519f6915645bf5da0ce162b592c3f4716575dac51a5ed"
+            },
+            {
+              "path": "src/world/pillars/materials.ts",
+              "sha256": "df0d99faf854fe2de839f96d6a20b9f2cb3889ae83bba7b794bb4bf0d8355d4a"
+            },
+            {
+              "path": "src/world/pillars/spec.ts",
+              "sha256": "2a978f9d5e6917709add54741cc754852eb5bddabd5cc7d825506d7554b1c2e8"
+            },
+            {
+              "path": "src/world/pillars/textures.ts",
+              "sha256": "d735d005230079cb9d1bd9d1fd1ae332780de14947b9d8d8d47b27de20e4620e"
+            }
+          ],
           "standInSha256": {},
           "usedBy": [
             "bridge",
@@ -504,20 +1302,62 @@
           "unit": "pillars",
           "id": "pillars.round-stone-blocks-under-the-hall-columns",
           "name": "Round stone blocks under the hall columns",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 8 visible; areas: 4; ref: Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/pillars/geometry.ts",
+              "sha256": "81cc99f836c2afc262aa4630a27edbc2a3ffd88226353ae6fdad21956e0bf561"
+            },
+            {
+              "path": "src/world/pillars/index.ts",
+              "sha256": "56279f74d2049463765519f6915645bf5da0ce162b592c3f4716575dac51a5ed"
+            },
+            {
+              "path": "src/world/pillars/materials.ts",
+              "sha256": "df0d99faf854fe2de839f96d6a20b9f2cb3889ae83bba7b794bb4bf0d8355d4a"
+            },
+            {
+              "path": "src/world/pillars/spec.ts",
+              "sha256": "2a978f9d5e6917709add54741cc754852eb5bddabd5cc7d825506d7554b1c2e8"
+            },
+            {
+              "path": "src/world/pillars/textures.ts",
+              "sha256": "d735d005230079cb9d1bd9d1fd1ae332780de14947b9d8d8d47b27de20e4620e"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "pillars",
           "id": "pillars.oil-troughs",
           "name": "Oil troughs",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh-with-fire",
           "notes": "count: 2 long runs in area 4; 1 run along the back wall and 2 short troughs in area 8; areas: 4, 8; ref: Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/pillars/geometry.ts",
+              "sha256": "81cc99f836c2afc262aa4630a27edbc2a3ffd88226353ae6fdad21956e0bf561"
+            },
+            {
+              "path": "src/world/pillars/index.ts",
+              "sha256": "56279f74d2049463765519f6915645bf5da0ce162b592c3f4716575dac51a5ed"
+            },
+            {
+              "path": "src/world/pillars/materials.ts",
+              "sha256": "df0d99faf854fe2de839f96d6a20b9f2cb3889ae83bba7b794bb4bf0d8355d4a"
+            },
+            {
+              "path": "src/world/pillars/spec.ts",
+              "sha256": "2a978f9d5e6917709add54741cc754852eb5bddabd5cc7d825506d7554b1c2e8"
+            },
+            {
+              "path": "src/world/pillars/textures.ts",
+              "sha256": "d735d005230079cb9d1bd9d1fd1ae332780de14947b9d8d8d47b27de20e4620e"
+            }
+          ],
           "standInSha256": {},
           "usedBy": [
             "burial"
@@ -527,10 +1367,31 @@
           "unit": "pillars",
           "id": "pillars.bronze-mirrors-on-stands",
           "name": "Bronze mirrors on stands",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 4 in P04; the outline says 3; areas: 4; ref: Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/pillars/geometry.ts",
+              "sha256": "81cc99f836c2afc262aa4630a27edbc2a3ffd88226353ae6fdad21956e0bf561"
+            },
+            {
+              "path": "src/world/pillars/index.ts",
+              "sha256": "56279f74d2049463765519f6915645bf5da0ce162b592c3f4716575dac51a5ed"
+            },
+            {
+              "path": "src/world/pillars/materials.ts",
+              "sha256": "df0d99faf854fe2de839f96d6a20b9f2cb3889ae83bba7b794bb4bf0d8355d4a"
+            },
+            {
+              "path": "src/world/pillars/spec.ts",
+              "sha256": "2a978f9d5e6917709add54741cc754852eb5bddabd5cc7d825506d7554b1c2e8"
+            },
+            {
+              "path": "src/world/pillars/textures.ts",
+              "sha256": "d735d005230079cb9d1bd9d1fd1ae332780de14947b9d8d8d47b27de20e4620e"
+            }
+          ],
           "standInSha256": {}
         }
       ]
@@ -541,50 +1402,155 @@
           "unit": "treasury",
           "id": "treasury.carved-wall-of-about-6-panels-stars-a-sun-disc-s",
           "name": "Carved wall of about 6 panels: stars, a sun disc, scorpions, one scorpion painted blue and gold",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 4a; ref: Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/treasury/geometry.ts",
+              "sha256": "eeb3f777f567cf8b3829e1cb7c566311abd4103119a54c8319c6bbb99b51d430"
+            },
+            {
+              "path": "src/world/treasury/index.ts",
+              "sha256": "6a6af9f746e6b85fdec8a4a420f2b18414782ddc9423f710829ef90a8e9f7fa8"
+            },
+            {
+              "path": "src/world/treasury/materials.ts",
+              "sha256": "e82f62428982269c65f893a73e79a1e42eaeb14f0a9288c5e8f1e67efc378538"
+            },
+            {
+              "path": "src/world/treasury/spec.ts",
+              "sha256": "098a9d1382b0236cd949a0a36e9a7f8667c0d84ec8091d7b5a2bcdc66d857911"
+            },
+            {
+              "path": "src/world/treasury/textures.ts",
+              "sha256": "5536383a7754171731b8c6f4096e1aa80fbc9303bd3b1287067e52515a5e09de"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "treasury",
           "id": "treasury.small-gold-statue-with-a-rayed-crown-toppled-aga",
           "name": "Small gold statue with a rayed crown, toppled against the wall",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 4a; ref: Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/treasury/geometry.ts",
+              "sha256": "eeb3f777f567cf8b3829e1cb7c566311abd4103119a54c8319c6bbb99b51d430"
+            },
+            {
+              "path": "src/world/treasury/index.ts",
+              "sha256": "6a6af9f746e6b85fdec8a4a420f2b18414782ddc9423f710829ef90a8e9f7fa8"
+            },
+            {
+              "path": "src/world/treasury/materials.ts",
+              "sha256": "e82f62428982269c65f893a73e79a1e42eaeb14f0a9288c5e8f1e67efc378538"
+            },
+            {
+              "path": "src/world/treasury/spec.ts",
+              "sha256": "098a9d1382b0236cd949a0a36e9a7f8667c0d84ec8091d7b5a2bcdc66d857911"
+            },
+            {
+              "path": "src/world/treasury/textures.ts",
+              "sha256": "5536383a7754171731b8c6f4096e1aa80fbc9303bd3b1287067e52515a5e09de"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "treasury",
           "id": "treasury.spoked-wheel",
           "name": "Spoked wheel",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 4a; ref: Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/treasury/geometry.ts",
+              "sha256": "eeb3f777f567cf8b3829e1cb7c566311abd4103119a54c8319c6bbb99b51d430"
+            },
+            {
+              "path": "src/world/treasury/index.ts",
+              "sha256": "6a6af9f746e6b85fdec8a4a420f2b18414782ddc9423f710829ef90a8e9f7fa8"
+            },
+            {
+              "path": "src/world/treasury/materials.ts",
+              "sha256": "e82f62428982269c65f893a73e79a1e42eaeb14f0a9288c5e8f1e67efc378538"
+            },
+            {
+              "path": "src/world/treasury/spec.ts",
+              "sha256": "098a9d1382b0236cd949a0a36e9a7f8667c0d84ec8091d7b5a2bcdc66d857911"
+            },
+            {
+              "path": "src/world/treasury/textures.ts",
+              "sha256": "5536383a7754171731b8c6f4096e1aa80fbc9303bd3b1287067e52515a5e09de"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "treasury",
           "id": "treasury.rough-rock-ceiling-of-the-treasury",
           "name": "Rough rock ceiling of the treasury",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 4a; ref: Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/treasury/geometry.ts",
+              "sha256": "eeb3f777f567cf8b3829e1cb7c566311abd4103119a54c8319c6bbb99b51d430"
+            },
+            {
+              "path": "src/world/treasury/index.ts",
+              "sha256": "6a6af9f746e6b85fdec8a4a420f2b18414782ddc9423f710829ef90a8e9f7fa8"
+            },
+            {
+              "path": "src/world/treasury/materials.ts",
+              "sha256": "e82f62428982269c65f893a73e79a1e42eaeb14f0a9288c5e8f1e67efc378538"
+            },
+            {
+              "path": "src/world/treasury/spec.ts",
+              "sha256": "098a9d1382b0236cd949a0a36e9a7f8667c0d84ec8091d7b5a2bcdc66d857911"
+            },
+            {
+              "path": "src/world/treasury/textures.ts",
+              "sha256": "5536383a7754171731b8c6f4096e1aa80fbc9303bd3b1287067e52515a5e09de"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "treasury",
           "id": "treasury.chests",
           "name": "Chests",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: about 14: 7 in area 4a (one of them open), about 7 in area 8; areas: 4a, 8; ref: Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/treasury/geometry.ts",
+              "sha256": "eeb3f777f567cf8b3829e1cb7c566311abd4103119a54c8319c6bbb99b51d430"
+            },
+            {
+              "path": "src/world/treasury/index.ts",
+              "sha256": "6a6af9f746e6b85fdec8a4a420f2b18414782ddc9423f710829ef90a8e9f7fa8"
+            },
+            {
+              "path": "src/world/treasury/materials.ts",
+              "sha256": "e82f62428982269c65f893a73e79a1e42eaeb14f0a9288c5e8f1e67efc378538"
+            },
+            {
+              "path": "src/world/treasury/spec.ts",
+              "sha256": "098a9d1382b0236cd949a0a36e9a7f8667c0d84ec8091d7b5a2bcdc66d857911"
+            },
+            {
+              "path": "src/world/treasury/textures.ts",
+              "sha256": "5536383a7754171731b8c6f4096e1aa80fbc9303bd3b1287067e52515a5e09de"
+            }
+          ],
           "standInSha256": {},
           "usedBy": [
             "burial"
@@ -594,10 +1560,31 @@
           "unit": "treasury",
           "id": "treasury.clay-jars-and-vases",
           "name": "Clay jars and vases",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: about 15: 3 large in area 4a, about 12 in area 8; areas: 4a, 8; ref: Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/treasury/geometry.ts",
+              "sha256": "eeb3f777f567cf8b3829e1cb7c566311abd4103119a54c8319c6bbb99b51d430"
+            },
+            {
+              "path": "src/world/treasury/index.ts",
+              "sha256": "6a6af9f746e6b85fdec8a4a420f2b18414782ddc9423f710829ef90a8e9f7fa8"
+            },
+            {
+              "path": "src/world/treasury/materials.ts",
+              "sha256": "e82f62428982269c65f893a73e79a1e42eaeb14f0a9288c5e8f1e67efc378538"
+            },
+            {
+              "path": "src/world/treasury/spec.ts",
+              "sha256": "098a9d1382b0236cd949a0a36e9a7f8667c0d84ec8091d7b5a2bcdc66d857911"
+            },
+            {
+              "path": "src/world/treasury/textures.ts",
+              "sha256": "5536383a7754171731b8c6f4096e1aa80fbc9303bd3b1287067e52515a5e09de"
+            }
+          ],
           "standInSha256": {},
           "usedBy": [
             "burial"
@@ -607,10 +1594,31 @@
           "unit": "treasury",
           "id": "treasury.gold-bowls-and-vessels",
           "name": "Gold bowls and vessels",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: about 18: about 12 in area 4a, about 6 in area 8; areas: 4a, 8; ref: Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/treasury/geometry.ts",
+              "sha256": "eeb3f777f567cf8b3829e1cb7c566311abd4103119a54c8319c6bbb99b51d430"
+            },
+            {
+              "path": "src/world/treasury/index.ts",
+              "sha256": "6a6af9f746e6b85fdec8a4a420f2b18414782ddc9423f710829ef90a8e9f7fa8"
+            },
+            {
+              "path": "src/world/treasury/materials.ts",
+              "sha256": "e82f62428982269c65f893a73e79a1e42eaeb14f0a9288c5e8f1e67efc378538"
+            },
+            {
+              "path": "src/world/treasury/spec.ts",
+              "sha256": "098a9d1382b0236cd949a0a36e9a7f8667c0d84ec8091d7b5a2bcdc66d857911"
+            },
+            {
+              "path": "src/world/treasury/textures.ts",
+              "sha256": "5536383a7754171731b8c6f4096e1aa80fbc9303bd3b1287067e52515a5e09de"
+            }
+          ],
           "standInSha256": {},
           "usedBy": [
             "burial"
@@ -620,10 +1628,31 @@
           "unit": "treasury",
           "id": "treasury.bangles-and-strings-of-beads",
           "name": "Bangles and strings of beads",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: about 12: about 6 bangles and 3 strings in area 4a, 3 strings on the body in area 8; areas: 4a, 8; ref: Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/treasury/geometry.ts",
+              "sha256": "eeb3f777f567cf8b3829e1cb7c566311abd4103119a54c8319c6bbb99b51d430"
+            },
+            {
+              "path": "src/world/treasury/index.ts",
+              "sha256": "6a6af9f746e6b85fdec8a4a420f2b18414782ddc9423f710829ef90a8e9f7fa8"
+            },
+            {
+              "path": "src/world/treasury/materials.ts",
+              "sha256": "e82f62428982269c65f893a73e79a1e42eaeb14f0a9288c5e8f1e67efc378538"
+            },
+            {
+              "path": "src/world/treasury/spec.ts",
+              "sha256": "098a9d1382b0236cd949a0a36e9a7f8667c0d84ec8091d7b5a2bcdc66d857911"
+            },
+            {
+              "path": "src/world/treasury/textures.ts",
+              "sha256": "5536383a7754171731b8c6f4096e1aa80fbc9303bd3b1287067e52515a5e09de"
+            }
+          ],
           "standInSha256": {},
           "usedBy": [
             "burial"
@@ -633,30 +1662,93 @@
           "unit": "treasury",
           "id": "treasury.coins",
           "name": "Coins (outline only, none clear in any picture)",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: UNKNOWN; areas: 4a; outline only",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/treasury/geometry.ts",
+              "sha256": "eeb3f777f567cf8b3829e1cb7c566311abd4103119a54c8319c6bbb99b51d430"
+            },
+            {
+              "path": "src/world/treasury/index.ts",
+              "sha256": "6a6af9f746e6b85fdec8a4a420f2b18414782ddc9423f710829ef90a8e9f7fa8"
+            },
+            {
+              "path": "src/world/treasury/materials.ts",
+              "sha256": "e82f62428982269c65f893a73e79a1e42eaeb14f0a9288c5e8f1e67efc378538"
+            },
+            {
+              "path": "src/world/treasury/spec.ts",
+              "sha256": "098a9d1382b0236cd949a0a36e9a7f8667c0d84ec8091d7b5a2bcdc66d857911"
+            },
+            {
+              "path": "src/world/treasury/textures.ts",
+              "sha256": "5536383a7754171731b8c6f4096e1aa80fbc9303bd3b1287067e52515a5e09de"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "treasury",
           "id": "treasury.small-scorpions",
           "name": "Small scorpions",
-          "state": "stand-in",
+          "state": "built",
           "method": "rigged-mesh",
           "notes": "count: 3 in P05; the outline has them scatter wherever the light falls; areas: 4a; ref: Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/treasury/geometry.ts",
+              "sha256": "eeb3f777f567cf8b3829e1cb7c566311abd4103119a54c8319c6bbb99b51d430"
+            },
+            {
+              "path": "src/world/treasury/index.ts",
+              "sha256": "6a6af9f746e6b85fdec8a4a420f2b18414782ddc9423f710829ef90a8e9f7fa8"
+            },
+            {
+              "path": "src/world/treasury/materials.ts",
+              "sha256": "e82f62428982269c65f893a73e79a1e42eaeb14f0a9288c5e8f1e67efc378538"
+            },
+            {
+              "path": "src/world/treasury/spec.ts",
+              "sha256": "098a9d1382b0236cd949a0a36e9a7f8667c0d84ec8091d7b5a2bcdc66d857911"
+            },
+            {
+              "path": "src/world/treasury/textures.ts",
+              "sha256": "5536383a7754171731b8c6f4096e1aa80fbc9303bd3b1287067e52515a5e09de"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "treasury",
           "id": "treasury.scarabs",
           "name": "Scarabs (outline only, none pictured)",
-          "state": "stand-in",
+          "state": "built",
           "method": "rigged-mesh",
           "notes": "count: UNKNOWN; areas: 4a; outline only",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/treasury/geometry.ts",
+              "sha256": "eeb3f777f567cf8b3829e1cb7c566311abd4103119a54c8319c6bbb99b51d430"
+            },
+            {
+              "path": "src/world/treasury/index.ts",
+              "sha256": "6a6af9f746e6b85fdec8a4a420f2b18414782ddc9423f710829ef90a8e9f7fa8"
+            },
+            {
+              "path": "src/world/treasury/materials.ts",
+              "sha256": "e82f62428982269c65f893a73e79a1e42eaeb14f0a9288c5e8f1e67efc378538"
+            },
+            {
+              "path": "src/world/treasury/spec.ts",
+              "sha256": "098a9d1382b0236cd949a0a36e9a7f8667c0d84ec8091d7b5a2bcdc66d857911"
+            },
+            {
+              "path": "src/world/treasury/textures.ts",
+              "sha256": "5536383a7754171731b8c6f4096e1aa80fbc9303bd3b1287067e52515a5e09de"
+            }
+          ],
           "standInSha256": {}
         }
       ]
@@ -667,70 +1759,217 @@
           "unit": "bridge",
           "id": "bridge.stone-bridge-of-about-5-slabs",
           "name": "Stone bridge of about 5 slabs",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 5; ref: Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/bridge/geometry.ts",
+              "sha256": "f8663ef039095bf4fd5bbe04d8effb5d77b6a052a6aa9415e1dd13af533ea5e8"
+            },
+            {
+              "path": "src/world/bridge/index.ts",
+              "sha256": "3b23289b8c25b58cf3d7bc58fafc4c040bf67fc45e834bc8c53cae94a3f6858f"
+            },
+            {
+              "path": "src/world/bridge/materials.ts",
+              "sha256": "b50d8dff6c9f40008f33a6b694f9bf53a349d18b6f2616eb5773b8e88217a7e2"
+            },
+            {
+              "path": "src/world/bridge/spec.ts",
+              "sha256": "2db8f868d33593080c953993db6f3f875aceb8a3d6c02439bd3984342da442d5"
+            },
+            {
+              "path": "src/world/bridge/textures.ts",
+              "sha256": "313f5ddc2596be64f505488ba11c5d51bc69ebaa5891072a84a165e19163e2c3"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "bridge",
           "id": "bridge.shaft",
           "name": "Shaft",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 5; ref: Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/bridge/geometry.ts",
+              "sha256": "f8663ef039095bf4fd5bbe04d8effb5d77b6a052a6aa9415e1dd13af533ea5e8"
+            },
+            {
+              "path": "src/world/bridge/index.ts",
+              "sha256": "3b23289b8c25b58cf3d7bc58fafc4c040bf67fc45e834bc8c53cae94a3f6858f"
+            },
+            {
+              "path": "src/world/bridge/materials.ts",
+              "sha256": "b50d8dff6c9f40008f33a6b694f9bf53a349d18b6f2616eb5773b8e88217a7e2"
+            },
+            {
+              "path": "src/world/bridge/spec.ts",
+              "sha256": "2db8f868d33593080c953993db6f3f875aceb8a3d6c02439bd3984342da442d5"
+            },
+            {
+              "path": "src/world/bridge/textures.ts",
+              "sha256": "313f5ddc2596be64f505488ba11c5d51bc69ebaa5891072a84a165e19163e2c3"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "bridge",
           "id": "bridge.far-door-of-the-bridge-room-gilded-frame-and-two",
           "name": "Far door of the bridge room: gilded frame and two gilded leaves",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 5; ref: Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/bridge/geometry.ts",
+              "sha256": "f8663ef039095bf4fd5bbe04d8effb5d77b6a052a6aa9415e1dd13af533ea5e8"
+            },
+            {
+              "path": "src/world/bridge/index.ts",
+              "sha256": "3b23289b8c25b58cf3d7bc58fafc4c040bf67fc45e834bc8c53cae94a3f6858f"
+            },
+            {
+              "path": "src/world/bridge/materials.ts",
+              "sha256": "b50d8dff6c9f40008f33a6b694f9bf53a349d18b6f2616eb5773b8e88217a7e2"
+            },
+            {
+              "path": "src/world/bridge/spec.ts",
+              "sha256": "2db8f868d33593080c953993db6f3f875aceb8a3d6c02439bd3984342da442d5"
+            },
+            {
+              "path": "src/world/bridge/textures.ts",
+              "sha256": "313f5ddc2596be64f505488ba11c5d51bc69ebaa5891072a84a165e19163e2c3"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "bridge",
           "id": "bridge.bridge-pull-chain",
           "name": "Bridge pull chain (outline only, not pictured)",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 5; outline only",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/bridge/geometry.ts",
+              "sha256": "f8663ef039095bf4fd5bbe04d8effb5d77b6a052a6aa9415e1dd13af533ea5e8"
+            },
+            {
+              "path": "src/world/bridge/index.ts",
+              "sha256": "3b23289b8c25b58cf3d7bc58fafc4c040bf67fc45e834bc8c53cae94a3f6858f"
+            },
+            {
+              "path": "src/world/bridge/materials.ts",
+              "sha256": "b50d8dff6c9f40008f33a6b694f9bf53a349d18b6f2616eb5773b8e88217a7e2"
+            },
+            {
+              "path": "src/world/bridge/spec.ts",
+              "sha256": "2db8f868d33593080c953993db6f3f875aceb8a3d6c02439bd3984342da442d5"
+            },
+            {
+              "path": "src/world/bridge/textures.ts",
+              "sha256": "313f5ddc2596be64f505488ba11c5d51bc69ebaa5891072a84a165e19163e2c3"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "bridge",
           "id": "bridge.ledges-at-the-two-ends-of-the-bridge",
           "name": "Ledges at the two ends of the bridge",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 2; areas: 5; ref: Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/bridge/geometry.ts",
+              "sha256": "f8663ef039095bf4fd5bbe04d8effb5d77b6a052a6aa9415e1dd13af533ea5e8"
+            },
+            {
+              "path": "src/world/bridge/index.ts",
+              "sha256": "3b23289b8c25b58cf3d7bc58fafc4c040bf67fc45e834bc8c53cae94a3f6858f"
+            },
+            {
+              "path": "src/world/bridge/materials.ts",
+              "sha256": "b50d8dff6c9f40008f33a6b694f9bf53a349d18b6f2616eb5773b8e88217a7e2"
+            },
+            {
+              "path": "src/world/bridge/spec.ts",
+              "sha256": "2db8f868d33593080c953993db6f3f875aceb8a3d6c02439bd3984342da442d5"
+            },
+            {
+              "path": "src/world/bridge/textures.ts",
+              "sha256": "313f5ddc2596be64f505488ba11c5d51bc69ebaa5891072a84a165e19163e2c3"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "bridge",
           "id": "bridge.half-moon-bronze-blades",
           "name": "Half-moon bronze blades",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 4; areas: 5; ref: Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/bridge/geometry.ts",
+              "sha256": "f8663ef039095bf4fd5bbe04d8effb5d77b6a052a6aa9415e1dd13af533ea5e8"
+            },
+            {
+              "path": "src/world/bridge/index.ts",
+              "sha256": "3b23289b8c25b58cf3d7bc58fafc4c040bf67fc45e834bc8c53cae94a3f6858f"
+            },
+            {
+              "path": "src/world/bridge/materials.ts",
+              "sha256": "b50d8dff6c9f40008f33a6b694f9bf53a349d18b6f2616eb5773b8e88217a7e2"
+            },
+            {
+              "path": "src/world/bridge/spec.ts",
+              "sha256": "2db8f868d33593080c953993db6f3f875aceb8a3d6c02439bd3984342da442d5"
+            },
+            {
+              "path": "src/world/bridge/textures.ts",
+              "sha256": "313f5ddc2596be64f505488ba11c5d51bc69ebaa5891072a84a165e19163e2c3"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "bridge",
           "id": "bridge.iron-chains",
           "name": "Iron chains",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 9 pictured: 8 holding the blades in area 5, 1 in the gear recess in area 6; areas: 5, 6; ref: Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/bridge/geometry.ts",
+              "sha256": "f8663ef039095bf4fd5bbe04d8effb5d77b6a052a6aa9415e1dd13af533ea5e8"
+            },
+            {
+              "path": "src/world/bridge/index.ts",
+              "sha256": "3b23289b8c25b58cf3d7bc58fafc4c040bf67fc45e834bc8c53cae94a3f6858f"
+            },
+            {
+              "path": "src/world/bridge/materials.ts",
+              "sha256": "b50d8dff6c9f40008f33a6b694f9bf53a349d18b6f2616eb5773b8e88217a7e2"
+            },
+            {
+              "path": "src/world/bridge/spec.ts",
+              "sha256": "2db8f868d33593080c953993db6f3f875aceb8a3d6c02439bd3984342da442d5"
+            },
+            {
+              "path": "src/world/bridge/textures.ts",
+              "sha256": "313f5ddc2596be64f505488ba11c5d51bc69ebaa5891072a84a165e19163e2c3"
+            }
+          ],
           "standInSha256": {},
           "usedBy": [
             "keyroom"
@@ -740,10 +1979,31 @@
           "unit": "bridge",
           "id": "bridge.oil-basin-and-gutter",
           "name": "Stone oil basin and wall oil gutter feeding the far fire bowls",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh-with-fire",
           "notes": "config/showcase.json units.bridge & world/layout.json: manager call, feeds the two fire bowls on the far ledge",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/bridge/geometry.ts",
+              "sha256": "f8663ef039095bf4fd5bbe04d8effb5d77b6a052a6aa9415e1dd13af533ea5e8"
+            },
+            {
+              "path": "src/world/bridge/index.ts",
+              "sha256": "3b23289b8c25b58cf3d7bc58fafc4c040bf67fc45e834bc8c53cae94a3f6858f"
+            },
+            {
+              "path": "src/world/bridge/materials.ts",
+              "sha256": "b50d8dff6c9f40008f33a6b694f9bf53a349d18b6f2616eb5773b8e88217a7e2"
+            },
+            {
+              "path": "src/world/bridge/spec.ts",
+              "sha256": "2db8f868d33593080c953993db6f3f875aceb8a3d6c02439bd3984342da442d5"
+            },
+            {
+              "path": "src/world/bridge/textures.ts",
+              "sha256": "313f5ddc2596be64f505488ba11c5d51bc69ebaa5891072a84a165e19163e2c3"
+            }
+          ],
           "standInSha256": {}
         }
       ]
@@ -754,50 +2014,155 @@
           "unit": "keyroom",
           "id": "keyroom.pedestal",
           "name": "Pedestal",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 6; ref: Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/keyroom/geometry.ts",
+              "sha256": "395bfbb6f3153eb2e59ed5f0253f0ac9f2bde6f7a7f34c733805d9646302496e"
+            },
+            {
+              "path": "src/world/keyroom/index.ts",
+              "sha256": "a735e5c5b253a29da76fb2ad6f1f482826cf110daeeef3d6754696b9ee220ab2"
+            },
+            {
+              "path": "src/world/keyroom/materials.ts",
+              "sha256": "1c263ca551aea1a3f9d4315a6d57464e54e9df74e845354f66f5346a1e3163a7"
+            },
+            {
+              "path": "src/world/keyroom/spec.ts",
+              "sha256": "9bf60ab59b327bfaffa85a3338d95388209cff1251c2f05246c3975e4f7836bb"
+            },
+            {
+              "path": "src/world/keyroom/textures.ts",
+              "sha256": "c2a3f14b415437d082df892ca7c5837b47efa13f2725a3ede199598c6d24859d"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "keyroom",
           "id": "keyroom.spiked-ceiling-slab",
           "name": "Spiked ceiling slab",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 6; ref: Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/keyroom/geometry.ts",
+              "sha256": "395bfbb6f3153eb2e59ed5f0253f0ac9f2bde6f7a7f34c733805d9646302496e"
+            },
+            {
+              "path": "src/world/keyroom/index.ts",
+              "sha256": "a735e5c5b253a29da76fb2ad6f1f482826cf110daeeef3d6754696b9ee220ab2"
+            },
+            {
+              "path": "src/world/keyroom/materials.ts",
+              "sha256": "1c263ca551aea1a3f9d4315a6d57464e54e9df74e845354f66f5346a1e3163a7"
+            },
+            {
+              "path": "src/world/keyroom/spec.ts",
+              "sha256": "9bf60ab59b327bfaffa85a3338d95388209cff1251c2f05246c3975e4f7836bb"
+            },
+            {
+              "path": "src/world/keyroom/textures.ts",
+              "sha256": "c2a3f14b415437d082df892ca7c5837b47efa13f2725a3ede199598c6d24859d"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "keyroom",
           "id": "keyroom.gear-pair-one-large-and-one-small-in-a-wall-rece",
           "name": "Gear pair, one large and one small, in a wall recess",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 6; ref: Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/keyroom/geometry.ts",
+              "sha256": "395bfbb6f3153eb2e59ed5f0253f0ac9f2bde6f7a7f34c733805d9646302496e"
+            },
+            {
+              "path": "src/world/keyroom/index.ts",
+              "sha256": "a735e5c5b253a29da76fb2ad6f1f482826cf110daeeef3d6754696b9ee220ab2"
+            },
+            {
+              "path": "src/world/keyroom/materials.ts",
+              "sha256": "1c263ca551aea1a3f9d4315a6d57464e54e9df74e845354f66f5346a1e3163a7"
+            },
+            {
+              "path": "src/world/keyroom/spec.ts",
+              "sha256": "9bf60ab59b327bfaffa85a3338d95388209cff1251c2f05246c3975e4f7836bb"
+            },
+            {
+              "path": "src/world/keyroom/textures.ts",
+              "sha256": "c2a3f14b415437d082df892ca7c5837b47efa13f2725a3ede199598c6d24859d"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "keyroom",
           "id": "keyroom.ceiling-spikes",
           "name": "Ceiling spikes",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: about 45; areas: 6; ref: Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/keyroom/geometry.ts",
+              "sha256": "395bfbb6f3153eb2e59ed5f0253f0ac9f2bde6f7a7f34c733805d9646302496e"
+            },
+            {
+              "path": "src/world/keyroom/index.ts",
+              "sha256": "a735e5c5b253a29da76fb2ad6f1f482826cf110daeeef3d6754696b9ee220ab2"
+            },
+            {
+              "path": "src/world/keyroom/materials.ts",
+              "sha256": "1c263ca551aea1a3f9d4315a6d57464e54e9df74e845354f66f5346a1e3163a7"
+            },
+            {
+              "path": "src/world/keyroom/spec.ts",
+              "sha256": "9bf60ab59b327bfaffa85a3338d95388209cff1251c2f05246c3975e4f7836bb"
+            },
+            {
+              "path": "src/world/keyroom/textures.ts",
+              "sha256": "c2a3f14b415437d082df892ca7c5837b47efa13f2725a3ede199598c6d24859d"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "keyroom",
           "id": "keyroom.plain-stone-slab-doors-of-the-key-room",
           "name": "Plain stone slab doors of the key room",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 2 (outline: 'the doors drop'); 1 pictured; areas: 6; ref: Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/keyroom/geometry.ts",
+              "sha256": "395bfbb6f3153eb2e59ed5f0253f0ac9f2bde6f7a7f34c733805d9646302496e"
+            },
+            {
+              "path": "src/world/keyroom/index.ts",
+              "sha256": "a735e5c5b253a29da76fb2ad6f1f482826cf110daeeef3d6754696b9ee220ab2"
+            },
+            {
+              "path": "src/world/keyroom/materials.ts",
+              "sha256": "1c263ca551aea1a3f9d4315a6d57464e54e9df74e845354f66f5346a1e3163a7"
+            },
+            {
+              "path": "src/world/keyroom/spec.ts",
+              "sha256": "9bf60ab59b327bfaffa85a3338d95388209cff1251c2f05246c3975e4f7836bb"
+            },
+            {
+              "path": "src/world/keyroom/textures.ts",
+              "sha256": "c2a3f14b415437d082df892ca7c5837b47efa13f2725a3ede199598c6d24859d"
+            }
+          ],
           "standInSha256": {}
         }
       ]
@@ -808,30 +2173,129 @@
           "unit": "gallery",
           "id": "gallery.broken-plinth-and-rubble-under-the-toppled-king",
           "name": "Broken plinth and rubble under the toppled king",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 7; ref: Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/gallery/architecture.ts",
+              "sha256": "2ad320b313796dd93a5eb81444eb707a7fc8961f7a12abd913a114e194d31bbb"
+            },
+            {
+              "path": "src/world/gallery/geometry.ts",
+              "sha256": "d0923ea3b8691444f40729de4f13ec2f01ad14bff4d44a51961678841f4e5529"
+            },
+            {
+              "path": "src/world/gallery/index.ts",
+              "sha256": "6043a62c42c55fcf7f2afce436a334b2dbd48aa652d5c534f1949aca8a26b74e"
+            },
+            {
+              "path": "src/world/gallery/kings.ts",
+              "sha256": "486a4d72b2bd14c772c9f31053df99891bf9e3d14b20889a3c0bb2b1289d0e4c"
+            },
+            {
+              "path": "src/world/gallery/materials.ts",
+              "sha256": "7fff1eff12cf473f3ca6ef9166239a443cb0704cd1563e77dbaeb9cac380851b"
+            },
+            {
+              "path": "src/world/gallery/spec.ts",
+              "sha256": "a7de92cc9e86b49a37ae8a70226b0f7f076eb81cf69f783eab4ec5c59bb68ed1"
+            },
+            {
+              "path": "src/world/gallery/textures.ts",
+              "sha256": "adb12c6f0561339cfbd3e963d0fc4a17bf179dca16b0c0c27ce10e4487fdbee3"
+            },
+            {
+              "path": "src/world/gallery/torches.ts",
+              "sha256": "b4d08f89762264884d363a347bb684580522546d71a011c0cac0667e71c1d6bc"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "gallery",
           "id": "gallery.the-long-crack-in-the-gallery-ceiling-with-its-s",
           "name": "The long crack in the gallery ceiling, with its sand stream and sand cone",
-          "state": "stand-in",
+          "state": "built",
           "method": "particle-fx",
           "notes": "count: 1; area: 7; ref: Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/gallery/architecture.ts",
+              "sha256": "2ad320b313796dd93a5eb81444eb707a7fc8961f7a12abd913a114e194d31bbb"
+            },
+            {
+              "path": "src/world/gallery/geometry.ts",
+              "sha256": "d0923ea3b8691444f40729de4f13ec2f01ad14bff4d44a51961678841f4e5529"
+            },
+            {
+              "path": "src/world/gallery/index.ts",
+              "sha256": "6043a62c42c55fcf7f2afce436a334b2dbd48aa652d5c534f1949aca8a26b74e"
+            },
+            {
+              "path": "src/world/gallery/kings.ts",
+              "sha256": "486a4d72b2bd14c772c9f31053df99891bf9e3d14b20889a3c0bb2b1289d0e4c"
+            },
+            {
+              "path": "src/world/gallery/materials.ts",
+              "sha256": "7fff1eff12cf473f3ca6ef9166239a443cb0704cd1563e77dbaeb9cac380851b"
+            },
+            {
+              "path": "src/world/gallery/spec.ts",
+              "sha256": "a7de92cc9e86b49a37ae8a70226b0f7f076eb81cf69f783eab4ec5c59bb68ed1"
+            },
+            {
+              "path": "src/world/gallery/textures.ts",
+              "sha256": "adb12c6f0561339cfbd3e963d0fc4a17bf179dca16b0c0c27ce10e4487fdbee3"
+            },
+            {
+              "path": "src/world/gallery/torches.ts",
+              "sha256": "b4d08f89762264884d363a347bb684580522546d71a011c0cac0667e71c1d6bc"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "gallery",
           "id": "gallery.star-painted-ceilings",
           "name": "Star-painted ceilings",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 2: the gallery (cracked) and the burial chamber; areas: 7, 8; ref: Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/gallery/architecture.ts",
+              "sha256": "2ad320b313796dd93a5eb81444eb707a7fc8961f7a12abd913a114e194d31bbb"
+            },
+            {
+              "path": "src/world/gallery/geometry.ts",
+              "sha256": "d0923ea3b8691444f40729de4f13ec2f01ad14bff4d44a51961678841f4e5529"
+            },
+            {
+              "path": "src/world/gallery/index.ts",
+              "sha256": "6043a62c42c55fcf7f2afce436a334b2dbd48aa652d5c534f1949aca8a26b74e"
+            },
+            {
+              "path": "src/world/gallery/kings.ts",
+              "sha256": "486a4d72b2bd14c772c9f31053df99891bf9e3d14b20889a3c0bb2b1289d0e4c"
+            },
+            {
+              "path": "src/world/gallery/materials.ts",
+              "sha256": "7fff1eff12cf473f3ca6ef9166239a443cb0704cd1563e77dbaeb9cac380851b"
+            },
+            {
+              "path": "src/world/gallery/spec.ts",
+              "sha256": "a7de92cc9e86b49a37ae8a70226b0f7f076eb81cf69f783eab4ec5c59bb68ed1"
+            },
+            {
+              "path": "src/world/gallery/textures.ts",
+              "sha256": "adb12c6f0561339cfbd3e963d0fc4a17bf179dca16b0c0c27ce10e4487fdbee3"
+            },
+            {
+              "path": "src/world/gallery/torches.ts",
+              "sha256": "b4d08f89762264884d363a347bb684580522546d71a011c0cac0667e71c1d6bc"
+            }
+          ],
           "standInSha256": {},
           "usedBy": [
             "burial"
@@ -841,10 +2305,43 @@
           "unit": "gallery",
           "id": "gallery.gold-kings-eight-designs",
           "name": "Gold kings, eight designs",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 8 visible in P08 (4 on each side); STATED at least 16 (8 on each side); areas: 7, 9; ref: Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/gallery/architecture.ts",
+              "sha256": "2ad320b313796dd93a5eb81444eb707a7fc8961f7a12abd913a114e194d31bbb"
+            },
+            {
+              "path": "src/world/gallery/geometry.ts",
+              "sha256": "d0923ea3b8691444f40729de4f13ec2f01ad14bff4d44a51961678841f4e5529"
+            },
+            {
+              "path": "src/world/gallery/index.ts",
+              "sha256": "6043a62c42c55fcf7f2afce436a334b2dbd48aa652d5c534f1949aca8a26b74e"
+            },
+            {
+              "path": "src/world/gallery/kings.ts",
+              "sha256": "486a4d72b2bd14c772c9f31053df99891bf9e3d14b20889a3c0bb2b1289d0e4c"
+            },
+            {
+              "path": "src/world/gallery/materials.ts",
+              "sha256": "7fff1eff12cf473f3ca6ef9166239a443cb0704cd1563e77dbaeb9cac380851b"
+            },
+            {
+              "path": "src/world/gallery/spec.ts",
+              "sha256": "a7de92cc9e86b49a37ae8a70226b0f7f076eb81cf69f783eab4ec5c59bb68ed1"
+            },
+            {
+              "path": "src/world/gallery/textures.ts",
+              "sha256": "adb12c6f0561339cfbd3e963d0fc4a17bf179dca16b0c0c27ce10e4487fdbee3"
+            },
+            {
+              "path": "src/world/gallery/torches.ts",
+              "sha256": "b4d08f89762264884d363a347bb684580522546d71a011c0cac0667e71c1d6bc"
+            }
+          ],
           "standInSha256": {},
           "usedBy": [
             "escape"
@@ -854,10 +2351,43 @@
           "unit": "gallery",
           "id": "gallery.plinths-under-the-kings",
           "name": "Plinths under the kings",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 8 visible; one under each king; areas: 7, 9; ref: Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/gallery/architecture.ts",
+              "sha256": "2ad320b313796dd93a5eb81444eb707a7fc8961f7a12abd913a114e194d31bbb"
+            },
+            {
+              "path": "src/world/gallery/geometry.ts",
+              "sha256": "d0923ea3b8691444f40729de4f13ec2f01ad14bff4d44a51961678841f4e5529"
+            },
+            {
+              "path": "src/world/gallery/index.ts",
+              "sha256": "6043a62c42c55fcf7f2afce436a334b2dbd48aa652d5c534f1949aca8a26b74e"
+            },
+            {
+              "path": "src/world/gallery/kings.ts",
+              "sha256": "486a4d72b2bd14c772c9f31053df99891bf9e3d14b20889a3c0bb2b1289d0e4c"
+            },
+            {
+              "path": "src/world/gallery/materials.ts",
+              "sha256": "7fff1eff12cf473f3ca6ef9166239a443cb0704cd1563e77dbaeb9cac380851b"
+            },
+            {
+              "path": "src/world/gallery/spec.ts",
+              "sha256": "a7de92cc9e86b49a37ae8a70226b0f7f076eb81cf69f783eab4ec5c59bb68ed1"
+            },
+            {
+              "path": "src/world/gallery/textures.ts",
+              "sha256": "adb12c6f0561339cfbd3e963d0fc4a17bf179dca16b0c0c27ce10e4487fdbee3"
+            },
+            {
+              "path": "src/world/gallery/torches.ts",
+              "sha256": "b4d08f89762264884d363a347bb684580522546d71a011c0cac0667e71c1d6bc"
+            }
+          ],
           "standInSha256": {},
           "usedBy": [
             "escape"
@@ -867,20 +2397,86 @@
           "unit": "gallery",
           "id": "gallery.painted-side-walls-of-the-gallery",
           "name": "Painted side walls of the gallery",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 2; areas: 7; ref: Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/gallery/architecture.ts",
+              "sha256": "2ad320b313796dd93a5eb81444eb707a7fc8961f7a12abd913a114e194d31bbb"
+            },
+            {
+              "path": "src/world/gallery/geometry.ts",
+              "sha256": "d0923ea3b8691444f40729de4f13ec2f01ad14bff4d44a51961678841f4e5529"
+            },
+            {
+              "path": "src/world/gallery/index.ts",
+              "sha256": "6043a62c42c55fcf7f2afce436a334b2dbd48aa652d5c534f1949aca8a26b74e"
+            },
+            {
+              "path": "src/world/gallery/kings.ts",
+              "sha256": "486a4d72b2bd14c772c9f31053df99891bf9e3d14b20889a3c0bb2b1289d0e4c"
+            },
+            {
+              "path": "src/world/gallery/materials.ts",
+              "sha256": "7fff1eff12cf473f3ca6ef9166239a443cb0704cd1563e77dbaeb9cac380851b"
+            },
+            {
+              "path": "src/world/gallery/spec.ts",
+              "sha256": "a7de92cc9e86b49a37ae8a70226b0f7f076eb81cf69f783eab4ec5c59bb68ed1"
+            },
+            {
+              "path": "src/world/gallery/textures.ts",
+              "sha256": "adb12c6f0561339cfbd3e963d0fc4a17bf179dca16b0c0c27ce10e4487fdbee3"
+            },
+            {
+              "path": "src/world/gallery/torches.ts",
+              "sha256": "b4d08f89762264884d363a347bb684580522546d71a011c0cac0667e71c1d6bc"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "gallery",
           "id": "gallery.beams-along-the-gallery-with-a-row-of-small-upri",
           "name": "Beams along the gallery with a row of small uprights",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 2; areas: 7; ref: Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/gallery/architecture.ts",
+              "sha256": "2ad320b313796dd93a5eb81444eb707a7fc8961f7a12abd913a114e194d31bbb"
+            },
+            {
+              "path": "src/world/gallery/geometry.ts",
+              "sha256": "d0923ea3b8691444f40729de4f13ec2f01ad14bff4d44a51961678841f4e5529"
+            },
+            {
+              "path": "src/world/gallery/index.ts",
+              "sha256": "6043a62c42c55fcf7f2afce436a334b2dbd48aa652d5c534f1949aca8a26b74e"
+            },
+            {
+              "path": "src/world/gallery/kings.ts",
+              "sha256": "486a4d72b2bd14c772c9f31053df99891bf9e3d14b20889a3c0bb2b1289d0e4c"
+            },
+            {
+              "path": "src/world/gallery/materials.ts",
+              "sha256": "7fff1eff12cf473f3ca6ef9166239a443cb0704cd1563e77dbaeb9cac380851b"
+            },
+            {
+              "path": "src/world/gallery/spec.ts",
+              "sha256": "a7de92cc9e86b49a37ae8a70226b0f7f076eb81cf69f783eab4ec5c59bb68ed1"
+            },
+            {
+              "path": "src/world/gallery/textures.ts",
+              "sha256": "adb12c6f0561339cfbd3e963d0fc4a17bf179dca16b0c0c27ce10e4487fdbee3"
+            },
+            {
+              "path": "src/world/gallery/torches.ts",
+              "sha256": "b4d08f89762264884d363a347bb684580522546d71a011c0cac0667e71c1d6bc"
+            }
+          ],
           "standInSha256": {}
         }
       ]
@@ -891,100 +2487,310 @@
           "unit": "burial",
           "id": "burial.sarcophagus-box",
           "name": "Sarcophagus box",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 8; ref: Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/burial/geometry.ts",
+              "sha256": "77424b220018a82a3f257b68571ebf427171df9a027543d5d73b422cfcef3fd5"
+            },
+            {
+              "path": "src/world/burial/index.ts",
+              "sha256": "9676ef887207b7f6d16405b3b86510675bd3120213b353083dc7f1080d4bf546"
+            },
+            {
+              "path": "src/world/burial/materials.ts",
+              "sha256": "8e4cdb509e2876f422d4e76bc36610c88ffd66d734589e26d4206980d79543c6"
+            },
+            {
+              "path": "src/world/burial/spec.ts",
+              "sha256": "4c3ea776713f0cce98e8da24af2fb5781df51a08fefe298906add660699d5b41"
+            },
+            {
+              "path": "src/world/burial/textures.ts",
+              "sha256": "efa7003dafbce7552e6babadf5864c45cb17652bc231c2f87dd0c76b92fe2451"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "burial",
           "id": "burial.sarcophagus-lid",
           "name": "Sarcophagus lid",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 8; ref: Desert Tomb Expedition - SR1 11 Mask - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/burial/geometry.ts",
+              "sha256": "77424b220018a82a3f257b68571ebf427171df9a027543d5d73b422cfcef3fd5"
+            },
+            {
+              "path": "src/world/burial/index.ts",
+              "sha256": "9676ef887207b7f6d16405b3b86510675bd3120213b353083dc7f1080d4bf546"
+            },
+            {
+              "path": "src/world/burial/materials.ts",
+              "sha256": "8e4cdb509e2876f422d4e76bc36610c88ffd66d734589e26d4206980d79543c6"
+            },
+            {
+              "path": "src/world/burial/spec.ts",
+              "sha256": "4c3ea776713f0cce98e8da24af2fb5781df51a08fefe298906add660699d5b41"
+            },
+            {
+              "path": "src/world/burial/textures.ts",
+              "sha256": "efa7003dafbce7552e6babadf5864c45cb17652bc231c2f87dd0c76b92fe2451"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "burial",
           "id": "burial.platform-with-two-steps",
           "name": "Platform with two steps",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 8; ref: Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/burial/geometry.ts",
+              "sha256": "77424b220018a82a3f257b68571ebf427171df9a027543d5d73b422cfcef3fd5"
+            },
+            {
+              "path": "src/world/burial/index.ts",
+              "sha256": "9676ef887207b7f6d16405b3b86510675bd3120213b353083dc7f1080d4bf546"
+            },
+            {
+              "path": "src/world/burial/materials.ts",
+              "sha256": "8e4cdb509e2876f422d4e76bc36610c88ffd66d734589e26d4206980d79543c6"
+            },
+            {
+              "path": "src/world/burial/spec.ts",
+              "sha256": "4c3ea776713f0cce98e8da24af2fb5781df51a08fefe298906add660699d5b41"
+            },
+            {
+              "path": "src/world/burial/textures.ts",
+              "sha256": "efa7003dafbce7552e6babadf5864c45cb17652bc231c2f87dd0c76b92fe2451"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "burial",
           "id": "burial.wrapped-body",
           "name": "Wrapped body",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 8; ref: Desert Tomb Expedition - SR1 11 Mask - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/burial/geometry.ts",
+              "sha256": "77424b220018a82a3f257b68571ebf427171df9a027543d5d73b422cfcef3fd5"
+            },
+            {
+              "path": "src/world/burial/index.ts",
+              "sha256": "9676ef887207b7f6d16405b3b86510675bd3120213b353083dc7f1080d4bf546"
+            },
+            {
+              "path": "src/world/burial/materials.ts",
+              "sha256": "8e4cdb509e2876f422d4e76bc36610c88ffd66d734589e26d4206980d79543c6"
+            },
+            {
+              "path": "src/world/burial/spec.ts",
+              "sha256": "4c3ea776713f0cce98e8da24af2fb5781df51a08fefe298906add660699d5b41"
+            },
+            {
+              "path": "src/world/burial/textures.ts",
+              "sha256": "efa7003dafbce7552e6babadf5864c45cb17652bc231c2f87dd0c76b92fe2451"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "burial",
           "id": "burial.doorway-of-the-burial-chamber",
           "name": "Doorway of the burial chamber (two jambs)",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 8; ref: Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/burial/geometry.ts",
+              "sha256": "77424b220018a82a3f257b68571ebf427171df9a027543d5d73b422cfcef3fd5"
+            },
+            {
+              "path": "src/world/burial/index.ts",
+              "sha256": "9676ef887207b7f6d16405b3b86510675bd3120213b353083dc7f1080d4bf546"
+            },
+            {
+              "path": "src/world/burial/materials.ts",
+              "sha256": "8e4cdb509e2876f422d4e76bc36610c88ffd66d734589e26d4206980d79543c6"
+            },
+            {
+              "path": "src/world/burial/spec.ts",
+              "sha256": "4c3ea776713f0cce98e8da24af2fb5781df51a08fefe298906add660699d5b41"
+            },
+            {
+              "path": "src/world/burial/textures.ts",
+              "sha256": "efa7003dafbce7552e6babadf5864c45cb17652bc231c2f87dd0c76b92fe2451"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "burial",
           "id": "burial.lock-at-the-foot-of-the-sarcophagus",
           "name": "Lock at the foot of the sarcophagus (outline only, not pictured)",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 8; outline only",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/burial/geometry.ts",
+              "sha256": "77424b220018a82a3f257b68571ebf427171df9a027543d5d73b422cfcef3fd5"
+            },
+            {
+              "path": "src/world/burial/index.ts",
+              "sha256": "9676ef887207b7f6d16405b3b86510675bd3120213b353083dc7f1080d4bf546"
+            },
+            {
+              "path": "src/world/burial/materials.ts",
+              "sha256": "8e4cdb509e2876f422d4e76bc36610c88ffd66d734589e26d4206980d79543c6"
+            },
+            {
+              "path": "src/world/burial/spec.ts",
+              "sha256": "4c3ea776713f0cce98e8da24af2fb5781df51a08fefe298906add660699d5b41"
+            },
+            {
+              "path": "src/world/burial/textures.ts",
+              "sha256": "efa7003dafbce7552e6babadf5864c45cb17652bc231c2f87dd0c76b92fe2451"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "burial",
           "id": "burial.gold-sheet-walls-of-the-burial-chamber",
           "name": "Gold sheet walls of the burial chamber",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 3 visible; areas: 8; ref: Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/burial/geometry.ts",
+              "sha256": "77424b220018a82a3f257b68571ebf427171df9a027543d5d73b422cfcef3fd5"
+            },
+            {
+              "path": "src/world/burial/index.ts",
+              "sha256": "9676ef887207b7f6d16405b3b86510675bd3120213b353083dc7f1080d4bf546"
+            },
+            {
+              "path": "src/world/burial/materials.ts",
+              "sha256": "8e4cdb509e2876f422d4e76bc36610c88ffd66d734589e26d4206980d79543c6"
+            },
+            {
+              "path": "src/world/burial/spec.ts",
+              "sha256": "4c3ea776713f0cce98e8da24af2fb5781df51a08fefe298906add660699d5b41"
+            },
+            {
+              "path": "src/world/burial/textures.ts",
+              "sha256": "efa7003dafbce7552e6babadf5864c45cb17652bc231c2f87dd0c76b92fe2451"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "burial",
           "id": "burial.tall-stands",
           "name": "Tall stands",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 4; areas: 8; ref: Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/burial/geometry.ts",
+              "sha256": "77424b220018a82a3f257b68571ebf427171df9a027543d5d73b422cfcef3fd5"
+            },
+            {
+              "path": "src/world/burial/index.ts",
+              "sha256": "9676ef887207b7f6d16405b3b86510675bd3120213b353083dc7f1080d4bf546"
+            },
+            {
+              "path": "src/world/burial/materials.ts",
+              "sha256": "8e4cdb509e2876f422d4e76bc36610c88ffd66d734589e26d4206980d79543c6"
+            },
+            {
+              "path": "src/world/burial/spec.ts",
+              "sha256": "4c3ea776713f0cce98e8da24af2fb5781df51a08fefe298906add660699d5b41"
+            },
+            {
+              "path": "src/world/burial/textures.ts",
+              "sha256": "efa7003dafbce7552e6babadf5864c45cb17652bc231c2f87dd0c76b92fe2451"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "burial",
           "id": "burial.dark-heaps-of-small-pieces-beside-the-platform",
           "name": "Dark heaps of small pieces beside the platform (coins or rubble, not readable)",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 2; areas: 8; ref: Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/burial/geometry.ts",
+              "sha256": "77424b220018a82a3f257b68571ebf427171df9a027543d5d73b422cfcef3fd5"
+            },
+            {
+              "path": "src/world/burial/index.ts",
+              "sha256": "9676ef887207b7f6d16405b3b86510675bd3120213b353083dc7f1080d4bf546"
+            },
+            {
+              "path": "src/world/burial/materials.ts",
+              "sha256": "8e4cdb509e2876f422d4e76bc36610c88ffd66d734589e26d4206980d79543c6"
+            },
+            {
+              "path": "src/world/burial/spec.ts",
+              "sha256": "4c3ea776713f0cce98e8da24af2fb5781df51a08fefe298906add660699d5b41"
+            },
+            {
+              "path": "src/world/burial/textures.ts",
+              "sha256": "efa7003dafbce7552e6babadf5864c45cb17652bc231c2f87dd0c76b92fe2451"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "burial",
           "id": "burial.dried-flower-garlands",
           "name": "Dried flower garlands",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 2; areas: 8; ref: Desert Tomb Expedition - SR1 11 Mask - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/burial/geometry.ts",
+              "sha256": "77424b220018a82a3f257b68571ebf427171df9a027543d5d73b422cfcef3fd5"
+            },
+            {
+              "path": "src/world/burial/index.ts",
+              "sha256": "9676ef887207b7f6d16405b3b86510675bd3120213b353083dc7f1080d4bf546"
+            },
+            {
+              "path": "src/world/burial/materials.ts",
+              "sha256": "8e4cdb509e2876f422d4e76bc36610c88ffd66d734589e26d4206980d79543c6"
+            },
+            {
+              "path": "src/world/burial/spec.ts",
+              "sha256": "4c3ea776713f0cce98e8da24af2fb5781df51a08fefe298906add660699d5b41"
+            },
+            {
+              "path": "src/world/burial/textures.ts",
+              "sha256": "efa7003dafbce7552e6babadf5864c45cb17652bc231c2f87dd0c76b92fe2451"
+            }
+          ],
           "standInSha256": {}
         }
       ]
@@ -995,40 +2801,124 @@
           "unit": "escape",
           "id": "escape.king-lying-broken-across-the-aisle",
           "name": "King lying broken across the aisle (a second state of King 2)",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 9; ref: Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/escape/geometry.ts",
+              "sha256": "f9c2d0c486b7489d0ee45f0da41a9580d1fcb6d0019f9cc2a29bb6e16a98f603"
+            },
+            {
+              "path": "src/world/escape/index.ts",
+              "sha256": "3f870eaabbd954f5dbd0c11a530ef10218702507abe2978f8960b308c997b83a"
+            },
+            {
+              "path": "src/world/escape/materials.ts",
+              "sha256": "738673fe6b65a4a8f6815180f8a9d6bc3a44fcfc87f7a8ce5bce802851508986"
+            },
+            {
+              "path": "src/world/escape/spec.ts",
+              "sha256": "82b049fe6be7ca1190f6c6a1bf595d8cac2deff40c03d343d97056e4db1b9a01"
+            },
+            {
+              "path": "src/world/escape/textures.ts",
+              "sha256": "a93aff5a58a163babcc99a8112071101d4bc4aa28d28b775633f04b716514fa5"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "escape",
           "id": "escape.doorway-at-the-end-of-the-gallery",
           "name": "Doorway at the end of the gallery",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 9; ref: Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/escape/geometry.ts",
+              "sha256": "f9c2d0c486b7489d0ee45f0da41a9580d1fcb6d0019f9cc2a29bb6e16a98f603"
+            },
+            {
+              "path": "src/world/escape/index.ts",
+              "sha256": "3f870eaabbd954f5dbd0c11a530ef10218702507abe2978f8960b308c997b83a"
+            },
+            {
+              "path": "src/world/escape/materials.ts",
+              "sha256": "738673fe6b65a4a8f6815180f8a9d6bc3a44fcfc87f7a8ce5bce802851508986"
+            },
+            {
+              "path": "src/world/escape/spec.ts",
+              "sha256": "82b049fe6be7ca1190f6c6a1bf595d8cac2deff40c03d343d97056e4db1b9a01"
+            },
+            {
+              "path": "src/world/escape/textures.ts",
+              "sha256": "a93aff5a58a163babcc99a8112071101d4bc4aa28d28b775633f04b716514fa5"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "escape",
           "id": "escape.night-sky-with-the-band-of-the-galaxy",
           "name": "Night sky with the band of the galaxy",
-          "state": "stand-in",
+          "state": "built",
           "method": "sky-dome",
           "notes": "count: 1; area: 9; ref: Desert Tomb Expedition - SR4 13b Last View Take 3 - 2752x1536.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/escape/geometry.ts",
+              "sha256": "f9c2d0c486b7489d0ee45f0da41a9580d1fcb6d0019f9cc2a29bb6e16a98f603"
+            },
+            {
+              "path": "src/world/escape/index.ts",
+              "sha256": "3f870eaabbd954f5dbd0c11a530ef10218702507abe2978f8960b308c997b83a"
+            },
+            {
+              "path": "src/world/escape/materials.ts",
+              "sha256": "738673fe6b65a4a8f6815180f8a9d6bc3a44fcfc87f7a8ce5bce802851508986"
+            },
+            {
+              "path": "src/world/escape/spec.ts",
+              "sha256": "82b049fe6be7ca1190f6c6a1bf595d8cac2deff40c03d343d97056e4db1b9a01"
+            },
+            {
+              "path": "src/world/escape/textures.ts",
+              "sha256": "a93aff5a58a163babcc99a8112071101d4bc4aa28d28b775633f04b716514fa5"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "escape",
           "id": "escape.sand-streams",
           "name": "Sand streams",
-          "state": "stand-in",
+          "state": "built",
           "method": "particle-fx",
           "notes": "count: 2 wisps off the cliff in area 2; 1 from the ceiling crack in area 7; 5 or more in the gallery and thin falls over the blocks in the doorway of the fallen front in area 9; areas: 2, 7, 9; ref: Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/escape/geometry.ts",
+              "sha256": "f9c2d0c486b7489d0ee45f0da41a9580d1fcb6d0019f9cc2a29bb6e16a98f603"
+            },
+            {
+              "path": "src/world/escape/index.ts",
+              "sha256": "3f870eaabbd954f5dbd0c11a530ef10218702507abe2978f8960b308c997b83a"
+            },
+            {
+              "path": "src/world/escape/materials.ts",
+              "sha256": "738673fe6b65a4a8f6815180f8a9d6bc3a44fcfc87f7a8ce5bce802851508986"
+            },
+            {
+              "path": "src/world/escape/spec.ts",
+              "sha256": "82b049fe6be7ca1190f6c6a1bf595d8cac2deff40c03d343d97056e4db1b9a01"
+            },
+            {
+              "path": "src/world/escape/textures.ts",
+              "sha256": "a93aff5a58a163babcc99a8112071101d4bc4aa28d28b775633f04b716514fa5"
+            }
+          ],
           "standInSha256": {},
           "usedBy": [
             "front",
@@ -1039,20 +2929,62 @@
           "unit": "escape",
           "id": "escape.falling-ceiling-pieces",
           "name": "Falling ceiling pieces",
-          "state": "stand-in",
+          "state": "built",
           "method": "particle-fx",
           "notes": "count: 5; areas: 9; ref: Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/escape/geometry.ts",
+              "sha256": "f9c2d0c486b7489d0ee45f0da41a9580d1fcb6d0019f9cc2a29bb6e16a98f603"
+            },
+            {
+              "path": "src/world/escape/index.ts",
+              "sha256": "3f870eaabbd954f5dbd0c11a530ef10218702507abe2978f8960b308c997b83a"
+            },
+            {
+              "path": "src/world/escape/materials.ts",
+              "sha256": "738673fe6b65a4a8f6815180f8a9d6bc3a44fcfc87f7a8ce5bce802851508986"
+            },
+            {
+              "path": "src/world/escape/spec.ts",
+              "sha256": "82b049fe6be7ca1190f6c6a1bf595d8cac2deff40c03d343d97056e4db1b9a01"
+            },
+            {
+              "path": "src/world/escape/textures.ts",
+              "sha256": "a93aff5a58a163babcc99a8112071101d4bc4aa28d28b775633f04b716514fa5"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "escape",
           "id": "escape.broken-lintel-pieces-over-the-blocked-doorway",
           "name": "Broken lintel pieces over the blocked doorway",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 2; areas: 9; ref: Desert Tomb Expedition - SR4 13a Front Falls Take 2 - 2752x1536.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/world/escape/geometry.ts",
+              "sha256": "f9c2d0c486b7489d0ee45f0da41a9580d1fcb6d0019f9cc2a29bb6e16a98f603"
+            },
+            {
+              "path": "src/world/escape/index.ts",
+              "sha256": "3f870eaabbd954f5dbd0c11a530ef10218702507abe2978f8960b308c997b83a"
+            },
+            {
+              "path": "src/world/escape/materials.ts",
+              "sha256": "738673fe6b65a4a8f6815180f8a9d6bc3a44fcfc87f7a8ce5bce802851508986"
+            },
+            {
+              "path": "src/world/escape/spec.ts",
+              "sha256": "82b049fe6be7ca1190f6c6a1bf595d8cac2deff40c03d343d97056e4db1b9a01"
+            },
+            {
+              "path": "src/world/escape/textures.ts",
+              "sha256": "a93aff5a58a163babcc99a8112071101d4bc4aa28d28b775633f04b716514fa5"
+            }
+          ],
           "standInSha256": {}
         }
       ]
@@ -1063,10 +2995,15 @@
           "unit": "scorpion",
           "id": "scorpion.giant-scorpion",
           "name": "Giant scorpion",
-          "state": "stand-in",
+          "state": "built",
           "method": "rigged-mesh",
           "notes": "count: 1; area: 7; ref: Desert Tomb Expedition - SR3 09 Scorpion A - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/creatures/scorpion.ts",
+              "sha256": "105932698cca6790b4b512472616b76bd8ef4e27d1afa02624f6b9e5017e2236"
+            }
+          ],
           "standInSha256": {},
           "usedBy": [
             "gallery"
@@ -1076,10 +3013,15 @@
           "unit": "scorpion",
           "id": "scorpion.giant-scorpion-dust-fx",
           "name": "Giant scorpion footfall dust puffs",
-          "state": "stand-in",
+          "state": "built",
           "method": "particle-fx",
           "notes": "world/inventory.json creatures: throws up dust at each foot during walk and strike",
-          "files": [],
+          "files": [
+            {
+              "path": "src/creatures/scorpion.ts",
+              "sha256": "105932698cca6790b4b512472616b76bd8ef4e27d1afa02624f6b9e5017e2236"
+            }
+          ],
           "standInSha256": {},
           "usedBy": [
             "gallery"
@@ -1093,10 +3035,31 @@
           "unit": "hands",
           "id": "hands.in-the-hand-torch",
           "name": "In the hand: torch",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 1 onward; ref: Desert Tomb Expedition - DS T1 - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/hands/geometry.ts",
+              "sha256": "6c15f06d000c1beb0a1824e91c3fb5564216fbd455fe974e41888bc681ec944a"
+            },
+            {
+              "path": "src/hands/index.ts",
+              "sha256": "3ee6244a950868af96095a0e6af247ba4209ff6675c9da2875eef07a0020726a"
+            },
+            {
+              "path": "src/hands/models.ts",
+              "sha256": "6d41a8450f51a8be336295041a371e9b05fe64900930f90c78d2c75bb93484b6"
+            },
+            {
+              "path": "src/hands/textures.ts",
+              "sha256": "4f00caf5500631b993c38db83c43a120068d3aa87a2a05045771a1e03103c088"
+            },
+            {
+              "path": "src/hands/tools.ts",
+              "sha256": "35eddbf0495207549f500d3366ec8f70764c18d7c87fdb78fc63361a98cd9e31"
+            }
+          ],
           "standInSha256": {},
           "usedBy": [
             "camp"
@@ -1106,10 +3069,31 @@
           "unit": "hands",
           "id": "hands.in-the-hand-pry-bar",
           "name": "In the hand: pry bar",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 1 onward; ref: Desert Tomb Expedition - DS P1 - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/hands/geometry.ts",
+              "sha256": "6c15f06d000c1beb0a1824e91c3fb5564216fbd455fe974e41888bc681ec944a"
+            },
+            {
+              "path": "src/hands/index.ts",
+              "sha256": "3ee6244a950868af96095a0e6af247ba4209ff6675c9da2875eef07a0020726a"
+            },
+            {
+              "path": "src/hands/models.ts",
+              "sha256": "6d41a8450f51a8be336295041a371e9b05fe64900930f90c78d2c75bb93484b6"
+            },
+            {
+              "path": "src/hands/textures.ts",
+              "sha256": "4f00caf5500631b993c38db83c43a120068d3aa87a2a05045771a1e03103c088"
+            },
+            {
+              "path": "src/hands/tools.ts",
+              "sha256": "35eddbf0495207549f500d3366ec8f70764c18d7c87fdb78fc63361a98cd9e31"
+            }
+          ],
           "standInSha256": {},
           "usedBy": [
             "camp"
@@ -1119,10 +3103,31 @@
           "unit": "hands",
           "id": "hands.in-the-hand-bronze-sun-disc",
           "name": "In the hand: bronze sun disc",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 1 and 2; ref: Desert Tomb Expedition - DS D1 - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/hands/geometry.ts",
+              "sha256": "6c15f06d000c1beb0a1824e91c3fb5564216fbd455fe974e41888bc681ec944a"
+            },
+            {
+              "path": "src/hands/index.ts",
+              "sha256": "3ee6244a950868af96095a0e6af247ba4209ff6675c9da2875eef07a0020726a"
+            },
+            {
+              "path": "src/hands/models.ts",
+              "sha256": "6d41a8450f51a8be336295041a371e9b05fe64900930f90c78d2c75bb93484b6"
+            },
+            {
+              "path": "src/hands/textures.ts",
+              "sha256": "4f00caf5500631b993c38db83c43a120068d3aa87a2a05045771a1e03103c088"
+            },
+            {
+              "path": "src/hands/tools.ts",
+              "sha256": "35eddbf0495207549f500d3366ec8f70764c18d7c87fdb78fc63361a98cd9e31"
+            }
+          ],
           "standInSha256": {},
           "usedBy": [
             "camp",
@@ -1133,10 +3138,31 @@
           "unit": "hands",
           "id": "hands.in-the-hand-brush",
           "name": "In the hand: brush (outline only, not pictured)",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 2 and 4a; outline only",
-          "files": [],
+          "files": [
+            {
+              "path": "src/hands/geometry.ts",
+              "sha256": "6c15f06d000c1beb0a1824e91c3fb5564216fbd455fe974e41888bc681ec944a"
+            },
+            {
+              "path": "src/hands/index.ts",
+              "sha256": "3ee6244a950868af96095a0e6af247ba4209ff6675c9da2875eef07a0020726a"
+            },
+            {
+              "path": "src/hands/models.ts",
+              "sha256": "6d41a8450f51a8be336295041a371e9b05fe64900930f90c78d2c75bb93484b6"
+            },
+            {
+              "path": "src/hands/textures.ts",
+              "sha256": "4f00caf5500631b993c38db83c43a120068d3aa87a2a05045771a1e03103c088"
+            },
+            {
+              "path": "src/hands/tools.ts",
+              "sha256": "35eddbf0495207549f500d3366ec8f70764c18d7c87fdb78fc63361a98cd9e31"
+            }
+          ],
           "standInSha256": {},
           "usedBy": [
             "front",
@@ -1148,10 +3174,31 @@
           "unit": "hands",
           "id": "hands.belt-with-a-loop-for-the-pry-bar",
           "name": "Belt with a loop for the pry bar (outline only, not pictured)",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 1 onward; outline only",
-          "files": [],
+          "files": [
+            {
+              "path": "src/hands/geometry.ts",
+              "sha256": "6c15f06d000c1beb0a1824e91c3fb5564216fbd455fe974e41888bc681ec944a"
+            },
+            {
+              "path": "src/hands/index.ts",
+              "sha256": "3ee6244a950868af96095a0e6af247ba4209ff6675c9da2875eef07a0020726a"
+            },
+            {
+              "path": "src/hands/models.ts",
+              "sha256": "6d41a8450f51a8be336295041a371e9b05fe64900930f90c78d2c75bb93484b6"
+            },
+            {
+              "path": "src/hands/textures.ts",
+              "sha256": "4f00caf5500631b993c38db83c43a120068d3aa87a2a05045771a1e03103c088"
+            },
+            {
+              "path": "src/hands/tools.ts",
+              "sha256": "35eddbf0495207549f500d3366ec8f70764c18d7c87fdb78fc63361a98cd9e31"
+            }
+          ],
           "standInSha256": {},
           "usedBy": [
             "camp"
@@ -1161,10 +3208,31 @@
           "unit": "hands",
           "id": "hands.in-the-hand-gold-scorpion-jewel",
           "name": "In the hand: gold scorpion jewel (outline: gold scarab)",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 4a; ref: Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/hands/geometry.ts",
+              "sha256": "6c15f06d000c1beb0a1824e91c3fb5564216fbd455fe974e41888bc681ec944a"
+            },
+            {
+              "path": "src/hands/index.ts",
+              "sha256": "3ee6244a950868af96095a0e6af247ba4209ff6675c9da2875eef07a0020726a"
+            },
+            {
+              "path": "src/hands/models.ts",
+              "sha256": "6d41a8450f51a8be336295041a371e9b05fe64900930f90c78d2c75bb93484b6"
+            },
+            {
+              "path": "src/hands/textures.ts",
+              "sha256": "4f00caf5500631b993c38db83c43a120068d3aa87a2a05045771a1e03103c088"
+            },
+            {
+              "path": "src/hands/tools.ts",
+              "sha256": "35eddbf0495207549f500d3366ec8f70764c18d7c87fdb78fc63361a98cd9e31"
+            }
+          ],
           "standInSha256": {},
           "usedBy": [
             "pillars",
@@ -1175,10 +3243,31 @@
           "unit": "hands",
           "id": "hands.in-the-hand-key",
           "name": "In the hand: key",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 6 and 8; ref: Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/hands/geometry.ts",
+              "sha256": "6c15f06d000c1beb0a1824e91c3fb5564216fbd455fe974e41888bc681ec944a"
+            },
+            {
+              "path": "src/hands/index.ts",
+              "sha256": "3ee6244a950868af96095a0e6af247ba4209ff6675c9da2875eef07a0020726a"
+            },
+            {
+              "path": "src/hands/models.ts",
+              "sha256": "6d41a8450f51a8be336295041a371e9b05fe64900930f90c78d2c75bb93484b6"
+            },
+            {
+              "path": "src/hands/textures.ts",
+              "sha256": "4f00caf5500631b993c38db83c43a120068d3aa87a2a05045771a1e03103c088"
+            },
+            {
+              "path": "src/hands/tools.ts",
+              "sha256": "35eddbf0495207549f500d3366ec8f70764c18d7c87fdb78fc63361a98cd9e31"
+            }
+          ],
           "standInSha256": {},
           "usedBy": [
             "keyroom",
@@ -1189,10 +3278,31 @@
           "unit": "hands",
           "id": "hands.in-the-hand-gold-burial-mask",
           "name": "In the hand: gold burial mask",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 8 and 9; ref: Desert Tomb Expedition - SR1 Anchor Mask - 2720x1530.png",
-          "files": [],
+          "files": [
+            {
+              "path": "src/hands/geometry.ts",
+              "sha256": "6c15f06d000c1beb0a1824e91c3fb5564216fbd455fe974e41888bc681ec944a"
+            },
+            {
+              "path": "src/hands/index.ts",
+              "sha256": "3ee6244a950868af96095a0e6af247ba4209ff6675c9da2875eef07a0020726a"
+            },
+            {
+              "path": "src/hands/models.ts",
+              "sha256": "6d41a8450f51a8be336295041a371e9b05fe64900930f90c78d2c75bb93484b6"
+            },
+            {
+              "path": "src/hands/textures.ts",
+              "sha256": "4f00caf5500631b993c38db83c43a120068d3aa87a2a05045771a1e03103c088"
+            },
+            {
+              "path": "src/hands/tools.ts",
+              "sha256": "35eddbf0495207549f500d3366ec8f70764c18d7c87fdb78fc63361a98cd9e31"
+            }
+          ],
           "standInSha256": {},
           "usedBy": [
             "burial",
@@ -1203,30 +3313,93 @@
           "unit": "hands",
           "id": "hands.walker-hands",
           "name": "Walker bare hands and forearms (left and right)",
-          "state": "stand-in",
+          "state": "built",
           "method": "rigged-mesh",
           "notes": "config/showcase.json units.hands & hands.items: bare hands with torch, pry bar, sun disc, key, mask grips",
-          "files": [],
+          "files": [
+            {
+              "path": "src/hands/geometry.ts",
+              "sha256": "6c15f06d000c1beb0a1824e91c3fb5564216fbd455fe974e41888bc681ec944a"
+            },
+            {
+              "path": "src/hands/index.ts",
+              "sha256": "3ee6244a950868af96095a0e6af247ba4209ff6675c9da2875eef07a0020726a"
+            },
+            {
+              "path": "src/hands/models.ts",
+              "sha256": "6d41a8450f51a8be336295041a371e9b05fe64900930f90c78d2c75bb93484b6"
+            },
+            {
+              "path": "src/hands/textures.ts",
+              "sha256": "4f00caf5500631b993c38db83c43a120068d3aa87a2a05045771a1e03103c088"
+            },
+            {
+              "path": "src/hands/tools.ts",
+              "sha256": "35eddbf0495207549f500d3366ec8f70764c18d7c87fdb78fc63361a98cd9e31"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "hands",
           "id": "hands.canvas-satchel",
           "name": "Canvas satchel for the bronze sun disc",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "config/showcase.json units.hands & hands.items: carried until the sun disc is set in the tomb door seal",
-          "files": [],
+          "files": [
+            {
+              "path": "src/hands/geometry.ts",
+              "sha256": "6c15f06d000c1beb0a1824e91c3fb5564216fbd455fe974e41888bc681ec944a"
+            },
+            {
+              "path": "src/hands/index.ts",
+              "sha256": "3ee6244a950868af96095a0e6af247ba4209ff6675c9da2875eef07a0020726a"
+            },
+            {
+              "path": "src/hands/models.ts",
+              "sha256": "6d41a8450f51a8be336295041a371e9b05fe64900930f90c78d2c75bb93484b6"
+            },
+            {
+              "path": "src/hands/textures.ts",
+              "sha256": "4f00caf5500631b993c38db83c43a120068d3aa87a2a05045771a1e03103c088"
+            },
+            {
+              "path": "src/hands/tools.ts",
+              "sha256": "35eddbf0495207549f500d3366ec8f70764c18d7c87fdb78fc63361a98cd9e31"
+            }
+          ],
           "standInSha256": {}
         },
         {
           "unit": "hands",
           "id": "hands.pickup-messages",
           "name": "Floating world-space pick-up, drop, and door-seal messages",
-          "state": "stand-in",
+          "state": "built",
           "method": "world-text",
           "notes": "config/showcase.json messages: warm white #F6EFE0 serif letters with soft shadow, no panel, readDistanceM 1.5",
-          "files": [],
+          "files": [
+            {
+              "path": "src/hands/geometry.ts",
+              "sha256": "6c15f06d000c1beb0a1824e91c3fb5564216fbd455fe974e41888bc681ec944a"
+            },
+            {
+              "path": "src/hands/index.ts",
+              "sha256": "3ee6244a950868af96095a0e6af247ba4209ff6675c9da2875eef07a0020726a"
+            },
+            {
+              "path": "src/hands/models.ts",
+              "sha256": "6d41a8450f51a8be336295041a371e9b05fe64900930f90c78d2c75bb93484b6"
+            },
+            {
+              "path": "src/hands/textures.ts",
+              "sha256": "4f00caf5500631b993c38db83c43a120068d3aa87a2a05045771a1e03103c088"
+            },
+            {
+              "path": "src/hands/tools.ts",
+              "sha256": "35eddbf0495207549f500d3366ec8f70764c18d7c87fdb78fc63361a98cd9e31"
+            }
+          ],
           "standInSha256": {}
         }
       ]
