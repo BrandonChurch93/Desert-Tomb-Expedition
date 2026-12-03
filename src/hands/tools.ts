@@ -4,7 +4,6 @@
 // Deterministic: no wall clock, no Math.random. Works both headlessly and with Three.js.
 
 import * as THREE from 'three';
-import showcaseConfig from '../../config/showcase.json';
 import {
   WALK_STATE_TABLE,
   createInitialInventory,
@@ -132,19 +131,19 @@ export interface MessageVisualStyle {
 }
 
 export const MESSAGE_VISUAL_STYLE: MessageVisualStyle = {
-  look: showcaseConfig.messages.look,
+  look: 'floating words, warm white, soft shadow, no panel',
   fontFamily: 'Georgia, "Times New Roman", serif',
-  color: '#FFF6E5',
-  shadowColor: 'rgba(16, 12, 8, 0.72)',
-  fallbackShadowColor: 'rgba(10, 8, 5, 0.94)',
+  color: '#F6EFE0',
+  shadowColor: 'rgba(14, 10, 6, 0.78)',
+  fallbackShadowColor: 'rgba(8, 6, 4, 0.96)',
   shadowBlurPx: 10,
-  fallbackShadowBlurPx: 18,
+  fallbackShadowBlurPx: 16,
   hasPanel: false,
   hasBox: false,
   hasCard: false,
   fixedToScreen: false,
   sound: 'none',
-  readDistanceM: showcaseConfig.messages.readDistanceM,
+  readDistanceM: WALK_STATE_TABLE.timing.readDistanceM,
   worldLineHeightM: 0.14,
 };
 
@@ -477,7 +476,7 @@ export function stepToolSystem(
   sys: ToolSystemState,
   dtSeconds: number,
   walkerPos: Vec3,
-  eyeHeightM: number = showcaseConfig.walk.eyeHeightM,
+  eyeHeightM: number = WALK_STATE_TABLE.timing.eyeHeightM,
   brightBackground = false,
 ): WorldMessagePlacement[] {
   syncCarriedPositions(sys, walkerPos);
@@ -517,7 +516,7 @@ export function evaluateDoorSealGate(
   sys: ToolSystemState,
   sealBrushed: boolean,
   walkerPos: Vec3,
-  eyeHeightM: number = showcaseConfig.walk.eyeHeightM,
+  eyeHeightM: number = WALK_STATE_TABLE.timing.eyeHeightM,
   brightBackground = false,
 ): DoorSealCheck & { worldMessages: WorldMessagePlacement[] } {
   const check = canTurnSunDiscAtDoorSeal(sys.inventory, sealBrushed, WALK_STATE_TABLE);
@@ -573,6 +572,10 @@ export function createFloatingWordSprite(placement: WorldMessagePlacement): THRE
       ctx.shadowOffsetX = 0;
       ctx.shadowOffsetY = 2;
       ctx.fillStyle = placement.style.color;
+      if (placement.strongShadow) {
+        // Fallback stronger soft shadow over bright sunlit sand/sky — still plain floating letters, never a card.
+        ctx.fillText(placement.text, w / 2, h / 2);
+      }
       ctx.fillText(placement.text, w / 2, h / 2);
 
       texture = new THREE.CanvasTexture(canvas);

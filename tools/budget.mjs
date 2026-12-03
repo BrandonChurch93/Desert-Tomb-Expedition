@@ -12,6 +12,7 @@ import { openJob } from './lib/chunks.mjs';
 const a = args();
 const config = loadConfig({ quiet: true });
 const view = a.view || 'heavy-test.fixed';
+const scene = a.scene || (/^heavy-test\./.test(view) ? 'heavy-test' : 'blockout');
 const dir = join(OUT, 'budget'); mkdirSync(dir, { recursive: true });
 const FINAL = { width: 3840, height: 2160 }; // film.finalResolution reads "4K only": 3840x2160 (formats.note)
 const sizes = [{ name: 'formats.preview', ...config.formats.preview }, { name: 'formats.sceneStill', ...config.formats.sceneStill }, { name: 'final 3840x2160', ...FINAL }];
@@ -35,7 +36,7 @@ for (const tier of tiers) {
     if (guess > LIMIT_S) { measures[tier][size.name] = { tier, size: `${size.width}x${size.height}`, pixels: px(size), measured: false, how: 'WORKED OUT', secondsPerFrame: r2(guess), from: `a straight line through the two measured sizes of the ${tier} tier below it; not drawn, because it is worked out to take longer than ${LIMIT_S} s` }; continue; }
     const once = guess > 60; // a long frame is drawn once; a short one twice, and the second draw is the measure
     const u = await job.unit(name, guess * (once ? 1.1 : 2.2) + 8, async () => {
-      const s = await openSession({ tier, width: size.width, height: size.height, quiet: true });
+      const s = await openSession({ tier, scene, width: size.width, height: size.height, quiet: true });
       try {
         const t0 = nowS(); const first = await s.call('still', view); const t1 = nowS(); const second = once ? first : await s.call('still', view); const t2 = nowS();
         const info = await s.call('info');

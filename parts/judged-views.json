@@ -1,0 +1,306 @@
+{
+  "version": 1,
+  "about": "Judged views generated from config/showcase.json views and cross-checked with world/layout.json cameras (Phase 2, step 8).",
+  "eyeHeightM": 1.65,
+  "lowViewThresholdBelowEyeM": 1,
+  "lowViewCount": 0,
+  "views": [
+    {
+      "id": "camp.test",
+      "unit": "camp",
+      "beside": "S01",
+      "camera": "world/layout.json, the camera of S01",
+      "layoutCamera": {
+        "picture": "P01",
+        "position": [
+          24.5,
+          0.15,
+          56.118
+        ],
+        "lookAt": [
+          18.864,
+          -1.329,
+          47.99
+        ],
+        "vfovDeg": 50
+      },
+      "tier": "film",
+      "format": "picture-size",
+      "lowView": false
+    },
+    {
+      "id": "front.test",
+      "unit": "front",
+      "beside": "S02",
+      "camera": "world/layout.json, the camera of S02",
+      "layoutCamera": {
+        "picture": "P02",
+        "position": [
+          0.043,
+          0.45,
+          16.882
+        ],
+        "lookAt": [
+          -0.136,
+          0.585,
+          6.885
+        ],
+        "vfovDeg": 32.71
+      },
+      "tier": "film",
+      "format": "picture-size",
+      "lowView": false
+    },
+    {
+      "id": "ramp.test",
+      "unit": "ramp",
+      "beside": "S03",
+      "camera": "world/layout.json, the camera of S03",
+      "layoutCamera": {
+        "picture": "P03",
+        "position": [
+          -0.095,
+          1.691,
+          -1.645
+        ],
+        "lookAt": [
+          0.681,
+          -0.39,
+          -11.395
+        ],
+        "vfovDeg": 45.83
+      },
+      "tier": "film",
+      "format": "picture-size",
+      "lowView": false
+    },
+    {
+      "id": "pillars.test",
+      "unit": "pillars",
+      "beside": "S04",
+      "camera": "world/layout.json, the camera of S04",
+      "layoutCamera": {
+        "picture": "P04",
+        "position": [
+          -0.003,
+          -2.114,
+          -27.067
+        ],
+        "lookAt": [
+          0.016,
+          -1.109,
+          -37.017
+        ],
+        "vfovDeg": 53.27
+      },
+      "tier": "film",
+      "format": "picture-size",
+      "lowView": false
+    },
+    {
+      "id": "treasury.test",
+      "unit": "treasury",
+      "beside": "S05",
+      "camera": "world/layout.json, the camera of S05",
+      "layoutCamera": {
+        "picture": "P05",
+        "position": [
+          6,
+          -2.124,
+          -38.004
+        ],
+        "lookAt": [
+          13.868,
+          -2.733,
+          -44.146
+        ],
+        "vfovDeg": 50
+      },
+      "tier": "film",
+      "format": "picture-size",
+      "lowView": false
+    },
+    {
+      "id": "bridge.test",
+      "unit": "bridge",
+      "beside": "S06",
+      "camera": "world/layout.json, the camera of S06",
+      "layoutCamera": {
+        "picture": "P06",
+        "position": [
+          0.023,
+          -1.817,
+          -50.4
+        ],
+        "lookAt": [
+          0.006,
+          -2.762,
+          -60.355
+        ],
+        "vfovDeg": 29.42
+      },
+      "tier": "film",
+      "format": "picture-size",
+      "lowView": false
+    },
+    {
+      "id": "keyroom.test",
+      "unit": "keyroom",
+      "beside": "S07",
+      "camera": "world/layout.json, the camera of S07",
+      "layoutCamera": {
+        "picture": "P07",
+        "position": [
+          -0.081,
+          -1.973,
+          -65.749
+        ],
+        "lookAt": [
+          -2.651,
+          -2.565,
+          -75.395
+        ],
+        "vfovDeg": 48.59
+      },
+      "tier": "film",
+      "format": "picture-size",
+      "lowView": false,
+      "note": "Taken in the state S07 shows: the spiked ceiling slab 0.7 m down and the far door shut, the last moment before the catch (the manager's call (Dec 2, 2026))."
+    },
+    {
+      "id": "gallery.test",
+      "unit": "gallery",
+      "beside": "S08",
+      "camera": "world/layout.json, the camera of S08",
+      "layoutCamera": {
+        "picture": "P08",
+        "position": [
+          -0.023,
+          -1.479,
+          -70.308
+        ],
+        "lookAt": [
+          0.052,
+          -1.542,
+          -80.307
+        ],
+        "vfovDeg": 57.59
+      },
+      "tier": "film",
+      "format": "picture-size",
+      "lowView": false
+    },
+    {
+      "id": "gallery.look",
+      "unit": "gallery",
+      "beside": "LOOK",
+      "camera": "world/layout.json, the camera of LOOK",
+      "layoutCamera": {
+        "picture": "LOOK",
+        "position": [
+          0.047,
+          -1.911,
+          -70.048
+        ],
+        "lookAt": [
+          -0.011,
+          -1.001,
+          -80.006
+        ],
+        "vfovDeg": 56.35
+      },
+      "tier": "film",
+      "format": "picture-size",
+      "lowView": false,
+      "note": "The look-sample view: the look-sample unit seen from the camera of the key LOOK, judged beside LOOK. It is taken at the same tick as gallery.test: one tick fixes the state of the world for both stills. The walker's hands and tools are not drawn in them. The carried light is placed for each still at that still's own camera: at the flame of the torch as a walker standing at the camera's place in plan holds it, in the hand hands.items gives for the torch, lifted to light the way. The builder records the tick and the place of the light in kit/PROGRESS.md. A still's take need not be the film's take. The state of the world at that tick, as S08 and LOOK show it: the six torches on pillars 2, 3 and 4 of both sides are lit, the other ten are dark, and the far end is black. The scorpion is not where LOOK has it: it is still at rest in its end bay, in the dark, where both stills have it in a straight line of sight. Full text: kit/07-QUALITY-BAR.md, Judged views. The manager's call (Dec 2, 2026)."
+    },
+    {
+      "id": "burial.test",
+      "unit": "burial",
+      "beside": "S10",
+      "camera": "world/layout.json, the camera of S10",
+      "layoutCamera": {
+        "picture": "P10",
+        "position": [
+          -0.01,
+          -0.416,
+          -102.839
+        ],
+        "lookAt": [
+          0.035,
+          -2.619,
+          -112.593
+        ],
+        "vfovDeg": 43.94
+      },
+      "tier": "film",
+      "format": "picture-size",
+      "lowView": false,
+      "raisedView": true,
+      "raisedHeightOverFloorM": 3.1
+    },
+    {
+      "id": "escape.test",
+      "unit": "escape",
+      "beside": "S12",
+      "camera": "world/layout.json, the camera of S12",
+      "layoutCamera": {
+        "picture": "P12",
+        "position": [
+          0.023,
+          -1.479,
+          -105.392
+        ],
+        "lookAt": [
+          -0.052,
+          -1.542,
+          -95.393
+        ],
+        "vfovDeg": 57.59
+      },
+      "tier": "film",
+      "format": "picture-size",
+      "lowView": false
+    },
+    {
+      "id": "scorpion.test",
+      "unit": "scorpion",
+      "beside": "none",
+      "lookTargets": [
+        "S09",
+        "T-G",
+        "T-H"
+      ],
+      "camera": "at walk.eyeHeightM, on the centre line of the gallery aisle, looking toward the burial end, 7.5 m from the scorpion (the distance S09 shows it at), at the tick it has come out of the dark end bay and stands whole in the torchlight",
+      "fovDegrees": "formats.captureFovDegrees",
+      "tier": "film",
+      "format": "formats.sceneStill",
+      "lowView": false,
+      "note": "Not the camera of S09, and not from the set-back point, which stays the gallery door from the key room. No picture is taken at this camera, so its still has no picture at its camera (beside is \"none\"); at a review stop it is shown beside its look targets. S09, T-G and T-H are the look targets for the animal (form, plates, gold, scale against a king's plinth), not for where it stands. The builder places the view and records the place and the tick in kit/PROGRESS.md under Decisions made by the Builder. The manager's call (Dec 2, 2026)."
+    },
+    {
+      "id": "hands.test",
+      "unit": "hands",
+      "beside": "none",
+      "lookTargets": [
+        "T-A",
+        "T-B"
+      ],
+      "camera": "the walker's own view, at walk.eyeHeightM, of both hands with the torch and the pry bar held up, taken in the look-sample unit (gallery) on the performer's path, in that unit's light: in the gallery with the torch lit",
+      "fovDegrees": "formats.captureFovDegrees",
+      "tier": "film",
+      "format": "formats.sceneStill",
+      "lowView": false,
+      "note": "No scene picture shows the walker's hands, so its still has no picture at its camera (beside is \"none\"); at a review stop it is shown beside its look targets; lookTargets names the sheets the critics read for the look of the two things held up. It is taken in the look-sample unit because that unit is built first and the hands are among the things Brandon checks at Review stop 1, with no question of their own. The sun disc is set in the door seal long before the gallery (settled, SP15), so it is not in this still. T-C is judged by its still on plain grey and in the unit's clip, whose sun-disc part is taken at the tomb front: the disc taken from its satchel and set in the door seal. The builder records where each part of the hands clip is taken. The builder places the view and records the place and the tick in kit/PROGRESS.md under Decisions made by the Builder. The manager's call (Dec 2, 2026)."
+    },
+    {
+      "id": "whole.film",
+      "unit": "the whole film",
+      "beside": "none",
+      "camera": "the performer's take, cut as the film is cut",
+      "tier": "preview",
+      "format": "formats.preview",
+      "lowView": false
+    }
+  ]
+}
