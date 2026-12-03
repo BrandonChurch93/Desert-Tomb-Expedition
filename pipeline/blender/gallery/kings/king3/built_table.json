@@ -23,23 +23,23 @@
  "robe_outline_w_at_0.35H": 0.2167,
  "robe_outline_w_at_0.40H": 0.2191,
  "robe_outline_w_at_0.44H": 0.2177,
- "robe_w_at_0.60H(chest)": 0.188,
+ "robe_w_at_0.60H(chest)": 0.1834,
  "robe_w_at_hem": 0.1586,
  "feet_w(both)": 0.182,
- "elbow_span_w(widest)": 0.3772,
+ "elbow_span_w(widest)": 0.3728,
  "elbow_y(widest_row, viewer_left/right)": [
-  0.5975,
-  0.5975
+  0.5284,
+  0.5267
  ],
  "shoulder_top_y(viewer_left/right)": [
   0.668,
   0.668
  ],
- "shoulder_w(at 0.02H below shoulder top)": 0.3178,
- "upper_arm_w(viewer_right, mid)": 0.0946,
- "upper_arm_w_own(viewer_right, mid)": 0.1374,
- "upper_arm_w(viewer_left, mid)": 0.0946,
- "upper_arm_w_own(viewer_left, mid)": 0.1374,
+ "shoulder_w(at 0.02H below shoulder top)": 0.3179,
+ "upper_arm_w(viewer_right, mid)": 0.0943,
+ "upper_arm_w_own(viewer_right, mid)": 0.1348,
+ "upper_arm_w(viewer_left, mid)": 0.0943,
+ "upper_arm_w_own(viewer_left, mid)": 0.1348,
  "fist_h(viewer_right)": 0.0861,
  "fist_top_y(viewer_right)": 0.5762,
  "fist_bottom_y(viewer_right)": 0.4901,

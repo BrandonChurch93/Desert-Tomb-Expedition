@@ -29,17 +29,17 @@ Fractions of H (soles to the crown's top; built H = 3.5 m).
 | robe_outline_w_at_0.35H | 0.2162 | 0.2167 | +0.0005 |
 | robe_outline_w_at_0.40H | 0.2193 | 0.2191 | -0.0002 |
 | robe_outline_w_at_0.44H | 0.2086 | 0.2177 | +0.0091 |
-| robe_w_at_0.60H(chest) | 0.1833 | 0.188 | +0.0047 |
+| robe_w_at_0.60H(chest) | 0.1833 | 0.1834 | +0.0001 |
 | robe_w_at_hem | 0.1383 | 0.1586 | +0.0203 |
 | feet_w(both) | 0.1841 | 0.182 | -0.0021 |
-| elbow_span_w(widest) | 0.3736 | 0.3772 | +0.0036 |
-| elbow_y(widest_row, viewer_left/right) | [0.5248, 0.5241] | [0.5975, 0.5975] | |
+| elbow_span_w(widest) | 0.3736 | 0.3728 | -0.0008 |
+| elbow_y(widest_row, viewer_left/right) | [0.5248, 0.5241] | [0.5284, 0.5267] | |
 | shoulder_top_y(viewer_left/right) | [0.6684, 0.6677] | [0.668, 0.668] | |
-| shoulder_w(at 0.02H below shoulder top) | 0.3193 | 0.3178 | -0.0015 |
-| upper_arm_w(viewer_right, mid) | 0.0947 | 0.0946 | -0.0001 |
-| upper_arm_w_own(viewer_right, mid) | - | 0.1374 | |
-| upper_arm_w(viewer_left, mid) | 0.0817 | 0.0946 | +0.0129 |
-| upper_arm_w_own(viewer_left, mid) | - | 0.1374 | |
+| shoulder_w(at 0.02H below shoulder top) | 0.3193 | 0.3179 | -0.0014 |
+| upper_arm_w(viewer_right, mid) | 0.0947 | 0.0943 | -0.0004 |
+| upper_arm_w_own(viewer_right, mid) | - | 0.1348 | |
+| upper_arm_w(viewer_left, mid) | 0.0817 | 0.0943 | +0.0126 |
+| upper_arm_w_own(viewer_left, mid) | - | 0.1348 | |
 | fist_h(viewer_right) | 0.0867 | 0.0861 | -0.0006 |
 | fist_top_y(viewer_right) | 0.5768 | 0.5762 | -0.0006 |
 | fist_bottom_y(viewer_right) | 0.4885 | 0.4901 | +0.0016 |

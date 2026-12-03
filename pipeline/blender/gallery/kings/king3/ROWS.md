@@ -57,7 +57,7 @@ and no outside texture is used.
 
 ## The surface pass (`finish_king3.py`; `kit/04-LOOK.md`, 2, line 1)
 
-- In the normal and roughness maps only: fine hammer marks, small dents, scratches. Dust in creases and on upward faces only. The albedo and the metal of the gold carry none of the three.
+- In the normal and roughness maps only: fine hammer marks, small dents, scratches. Dust, in creases and on open upward faces only, is in the roughness map only (the lead's ruling of Dec 3, 2026, 08:24 MST: nothing of dust in the albedo). The albedo and the metal carry none of the four.
 
 ## Credits (row for `CREDITS.md`)
 
@@ -74,6 +74,7 @@ $BL -b --python pipeline/blender/gallery/kings/king3/build_king3.py    # the for
 $BL -b out/work/king3/king3_form.blend --python pipeline/blender/gallery/kings/king3/finish_king3.py   # UV sets, maps, king3.glb, manifest.json
 $BL -b out/work/king3/king3_maps.blend --python pipeline/blender/gallery/kings/king3/solve_lean.py           # the lean as contact -> lean_contact.json; copy its numbers into KING3_LEAN_CONTACT (the test compares)
 python3 pipeline/blender/gallery/kings/king3/measure_teal.py           # the stone's albedo against the sheet's teal -> teal_check.json
+$BL -b out/work/king3/king3_maps.blend --python pipeline/blender/gallery/kings/king3/measure_contact.py      # soles and spear's butt against the plinth's top and the floor -> contact_check.json
 $BL -b out/work/king3/king3_maps.blend --python pipeline/blender/gallery/kings/king3/bake_king3_light.py   # the four fire layers, the king placed by lean_contact.json
 $BL -b out/work/king3/king3_form.blend --python pipeline/blender/gallery/kings/king3/render_king3.py -- clay out/work/king3/king3_clay_front.png 32
 $BL -b out/work/king3/king3_maps.blend --python pipeline/blender/gallery/kings/king3/render_king3.py -- maps out/work/king3/king3_maps_front.png 48
@@ -87,4 +88,4 @@ npx vitest run src/world/gallery/kings/king3.test.ts
 ## Lines outside King 3's folders (each marked with a comment that names King 3)
 
 - `src/world/gallery/index.ts`: the import, the load after the first bay, the hiding of the staging king at left 3, the lit flags passed on, the dispose.
-- `src/core/engine.ts`: the view `gallery.king3.close`.
+- `src/core/engine.ts`: the views `gallery.king3.close` and `gallery.king3.feet` (from the aisle at foot height: `npm run still -- --view gallery.king3.feet --tier film --size 2720x1530 --name king3_world_feet`).

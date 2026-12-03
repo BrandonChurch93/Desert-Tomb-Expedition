@@ -948,6 +948,12 @@ export class Engine {
         const r = this.drawBlockoutFrame(true); // King 3
         return { ...r, view }; // King 3
       } // King 3
+      if (view === 'gallery.king3.feet') { // King 3: from the aisle at foot height, the soles and the spear's butt over the plinth
+        this.setPhase3View('gallery.look'); // King 3
+        this.setCamera([-0.7, -2.72, -82.5], [-3.6, -2.72, -82.5], 30.0); // King 3: eye at the plinth top's height
+        const r = this.drawBlockoutFrame(true); // King 3
+        return { ...r, view }; // King 3
+      } // King 3
       if (isPhase3View(view)) {
         this.setPhase3View(view);
         const r = this.drawBlockoutFrame(true);

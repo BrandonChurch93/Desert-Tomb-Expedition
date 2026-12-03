@@ -77,7 +77,7 @@ T = {
 }
 
 HEAD_TALL = 0.865      # the sheet's face is long: chin to eyes 0.0735 H against a head 0.100 H wide
-SHOULDER_SCULPT = {"x0": 0.105, "x1": 0.170, "out": 0.008, "out_z": 0.585, "out_s": 0.035, "in": 0.015, "in_z": 0.640, "in_s": 0.020, "in_x0": 0.120, "in_x1": 0.160}
+SHOULDER_SCULPT = {"x0": 0.105, "x1": 0.170, "out": 0.0045, "out_z": 0.600, "out_s": 0.030, "in": 0.015, "in_z": 0.640, "in_s": 0.020, "in_x0": 0.120, "in_x1": 0.160}
 FLAP_FLARE = 0.07      # the cheek pieces' lower ends stand this share farther out than the helmet's band
 BROW_ARCH = 0.009      # the brow edge's drop from the middle to the temples (H)
 JAW_WIDEN = 0.10       # the lower face's widening
@@ -643,7 +643,7 @@ def build():
             return loc + nrm * off
         return p
 
-    x_arm = 0.094 * H            # the armhole's edge: the robe's straps end here (sheet: 0.5 * robe_w_at_0.60H)
+    x_arm = 0.0917 * H           # the armhole's edge: the robe's straps end here (sheet: 0.5 * robe_w_at_0.60H)
 
     def off_at(off, x, z):
         """The offset from the skin; at the armhole's edge the robe dives under the skin along a clean line."""

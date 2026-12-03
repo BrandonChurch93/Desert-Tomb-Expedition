@@ -1,0 +1,75 @@
+{
+ "placing": {
+  "tilt_z_deg": 18.0,
+  "offset_m": [
+   0.0,
+   0.0821,
+   -0.2678
+  ]
+ },
+ "layout_plinth_top_y": -2.8,
+ "floor_y": -3.5,
+ "drawn_broken_plinth(architecture.ts)": {
+  "lower_half_top_y": -3.136,
+  "tilted_slab_centre": [
+   -3.57,
+   -3.038,
+   -82.32
+  ],
+  "tilted_slab_size": [
+   1.04,
+   0.294,
+   0.864
+  ],
+  "euler_YXZ_rad": [
+   0.08,
+   0.12,
+   0.22
+  ]
+ },
+ "sole_toward_the_pillar(+z in the world)": {
+  "what": "sole on the pillar's side",
+  "lowest_point_three": [
+   -3.66,
+   -2.801,
+   -82.39
+  ],
+  "above_layout_plinth_top_m": -0.001,
+  "above_floor_m": 0.699,
+  "over_layout_plinth(in x and z)": true,
+  "highest_point_of_this_part_above_layout_plinth_top_m": 0.0658,
+  "above_drawn_lower_half_top_m": 0.335,
+  "above_drawn_tilted_slab_m": 0.0976,
+  "points_within_0.005_m_of_layout_plinth_top": 3
+ },
+ "sole_away_from_the_pillar(-z in the world)": {
+  "what": "sole away from the pillar",
+  "lowest_point_three": [
+   -3.599,
+   -2.743,
+   -82.59
+  ],
+  "above_layout_plinth_top_m": 0.0575,
+  "above_floor_m": 0.7575,
+  "over_layout_plinth(in x and z)": true,
+  "highest_point_of_this_part_above_layout_plinth_top_m": 0.18,
+  "above_drawn_lower_half_top_m": 0.3935,
+  "above_drawn_tilted_slab_m": 0.1219,
+  "points_within_0.005_m_of_layout_plinth_top": 0
+ },
+ "spear_butt": {
+  "what": "spear, lowest point",
+  "lowest_point_three": [
+   -3.383,
+   -2.658,
+   -82.546
+  ],
+  "above_layout_plinth_top_m": 0.1423,
+  "above_floor_m": 0.8423,
+  "over_layout_plinth(in x and z)": true,
+  "highest_point_of_this_part_above_layout_plinth_top_m": 2.9457,
+  "above_drawn_lower_half_top_m": 0.4783,
+  "above_drawn_tilted_slab_m": 0.1654,
+  "points_within_0.005_m_of_layout_plinth_top": 0
+ }
+}

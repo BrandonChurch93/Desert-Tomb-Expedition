@@ -6,15 +6,15 @@
  ],
  "sheet_teal_hue_deg": 178.0,
  "sheet_teal_saturation": 0.421,
- "albedo_stone_texels": 322182,
+ "albedo_stone_texels": 327064,
  "albedo_teal_srgb_median": [
-  83,
-  141,
+  81,
+  140,
   138
  ],
  "albedo_all_stone_srgb_median": [
-  83,
-  141,
+  81,
+  140,
   138
  ],
  "sheet_teal_dark_srgb": [
@@ -24,11 +24,11 @@
  ],
  "albedo_teal_dark_srgb_median": null,
  "share_of_stone_texels_dark": 0.0,
- "albedo_teal_hue_deg": 176.9,
- "albedo_teal_saturation": 0.411,
+ "albedo_teal_hue_deg": 178.0,
+ "albedo_teal_saturation": 0.421,
  "difference_srgb(albedo - sheet)": [
-  2,
-  1,
+  0,
+  0,
   0
  ]
 }

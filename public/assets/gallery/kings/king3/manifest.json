@@ -14,32 +14,32 @@
    "path": "public/assets/gallery/kings/king3/king3.glb",
    "partId": "gallery.gold-kings-eight-designs",
    "kind": "model",
-   "bytes": 2022504,
-   "sha256": "17e39a49015d84a5aabde18104ac7b4360d4040febbabae3a5b7a3dac494ba6a",
+   "bytes": 2023456,
+   "sha256": "b8c34f83795e690f30a518babc70dc723ad703bbbd26f8e70a74658ccf3a2c69",
    "triangles": 42614
   },
   {
    "path": "public/assets/gallery/kings/king3/maps/king3_albedo.png",
    "partId": "gallery.gold-kings-eight-designs",
    "kind": "albedo",
-   "bytes": 3644647,
-   "sha256": "0a11ad0ad4fe0d8eedbefbe48422c4462fc359ed82c9611938392e45abf58b7d",
+   "bytes": 2620776,
+   "sha256": "2ebf9b3b3d783aa57d36fd8762183357629358a06a0daf4128425a3199088098",
    "size": 2048
   },
   {
    "path": "public/assets/gallery/kings/king3/maps/king3_normal.png",
    "partId": "gallery.gold-kings-eight-designs",
    "kind": "normal",
-   "bytes": 3317264,
-   "sha256": "4d621b45e97b5a18dbe887bb010a6a02ecd99d3d9566054d5387b03f8e7e6506",
+   "bytes": 3328108,
+   "sha256": "70ff1efccf20197e214e68d3e5315f64abdc4a48ae6278529dcf6a42ff0475f5",
    "size": 2048
   },
   {
    "path": "public/assets/gallery/kings/king3/maps/king3_orm.png",
    "partId": "gallery.gold-kings-eight-designs",
    "kind": "orm",
-   "bytes": 4224164,
-   "sha256": "a1f7f9599ad65645289b70bcafa548a73cea8ab573fc0a10821e5bd104d97932",
+   "bytes": 3451189,
+   "sha256": "1aca28dc84ea5754d11f7f05be861699ea6a9317929eed35544f1b50db620ed1",
    "size": 2048,
    "channels": "R occlusion, G roughness, B metal"
   },
@@ -49,8 +49,8 @@
    "kind": "lightmap",
    "group": "fires",
    "fireId": "left_3",
-   "bytes": 1537938,
-   "sha256": "ccd628b8aea0b2413c77ff6d16fe1196846e2d0baa2f24090d33e6edcecc78c6",
+   "bytes": 1534751,
+   "sha256": "48bb15eccdd7792092e601a87fb243ef720dadfaa7b904aa731c2e965536bdcf",
    "encoding": "rgbm_pow4",
    "colorSpace": "linear",
    "width": 1024,
@@ -63,7 +63,7 @@
    "group": "fires",
    "fireId": "left_3",
    "bytes": 715,
-   "sha256": "76223d99d3d5f63d6fdb8d23a09bd8ecd88d7a3b50a3ed37daa563bf586e33ea"
+   "sha256": "032f10831fa81997c5f0c6f2164d3f88c2ef402947630505cf8651986def0c59"
   },
   {
    "path": "public/assets/gallery/kings/king3/fires_left_4.png",
@@ -71,8 +71,8 @@
    "kind": "lightmap",
    "group": "fires",
    "fireId": "left_4",
-   "bytes": 1453765,
-   "sha256": "12c3bedb849478c8b3be01bc9bebb999392a526e6c105b844b673ec470b48b04",
+   "bytes": 1452746,
+   "sha256": "d98e98a2f08dc9e6143b8b68a93a5cee9942f91c381b6ec63bd040d6e94de047",
    "encoding": "rgbm_pow4",
    "colorSpace": "linear",
    "width": 1024,
@@ -85,7 +85,7 @@
    "group": "fires",
    "fireId": "left_4",
    "bytes": 714,
-   "sha256": "8cfd83f0c85a98f2f7506650cf1d551871fdaeea1ffad3847e93c7d11546362c"
+   "sha256": "890d52a11f417521f1006cc2005086ce1e8b8af972301406afb040a041a1353e"
   },
   {
    "path": "public/assets/gallery/kings/king3/fires_right_3.png",
@@ -93,8 +93,8 @@
    "kind": "lightmap",
    "group": "fires",
    "fireId": "right_3",
-   "bytes": 1508614,
-   "sha256": "4d88e27786a4f64c8007da8560f8480bd4f1c24f1307e0ed68d4a1dd2b16e225",
+   "bytes": 1500934,
+   "sha256": "c2217f4e4221be3ee237c07c7d5c2f05d15cdad57f69a0867f20f6a5093539c6",
    "encoding": "rgbm_pow4",
    "colorSpace": "linear",
    "width": 1024,
@@ -106,8 +106,8 @@
    "kind": "lightmap_meta",
    "group": "fires",
    "fireId": "right_3",
-   "bytes": 716,
-   "sha256": "b7155bfead0fd530033f1250503aa5893750cdbf114bba9915697fc774396c9f"
+   "bytes": 717,
+   "sha256": "74b155a69a4463788e7357e77ce61a673303e21a82d9e2a42ba87e7776a604f3"
   },
   {
    "path": "public/assets/gallery/kings/king3/fires_right_4.png",
@@ -115,8 +115,8 @@
    "kind": "lightmap",
    "group": "fires",
    "fireId": "right_4",
-   "bytes": 1515633,
-   "sha256": "b0a45f6795ed1748073b67a9dcf8ca67eb3b166c0bb16455997edfcc3f26619f",
+   "bytes": 1512102,
+   "sha256": "a57265fa11bb834d214afd8f0cdacd3d7bdcb41b1e9c29fb847d9eed2dff4183",
    "encoding": "rgbm_pow4",
    "colorSpace": "linear",
    "width": 1024,
@@ -129,28 +129,28 @@
    "group": "fires",
    "fireId": "right_4",
    "bytes": 718,
-   "sha256": "b2e5ab6dd415cb0716d2f0a4bfe7e994fca93174c16978dc6d7d58e47138c330"
+   "sha256": "35002ddb54e5c09321b60fbece11c2572c549b8ac86ca7a3ab899bd5593c7e28"
   }
  ],
  "checks": {
   "gold_texels(covered, metal > 0.8)": {
-   "share": 0.39,
+   "share": 0.556,
    "albedo_srgb_luminance": 0.8,
    "albedo_srgb_mean": [
-    0.948,
+    0.951,
     0.789,
-    0.471
+    0.465
    ],
    "metal": 0.88,
    "roughness": 0.34
   },
-  "metal_mean_on_gold_parts(no dust)": 0.892,
-  "metal_mean_on_lattice_lines(no dust)": 0.897,
+  "metal_mean_on_gold_parts(no dust)": 0.88,
+  "metal_mean_on_lattice_lines(no dust)": 0.879,
   "metal_mean_on_teal_stone": 0.0,
   "robe_texels_share_gold_lines": 0.369,
   "robe_texels_share_red_studs": 0.052,
   "dust_mean": 0.071,
-  "texel_mm_median": 3.12,
+  "texel_mm_median": 3.1,
   "lattice": {
    "diamonds_round_the_robe": 16,
    "row_pitch_H": 0.039,

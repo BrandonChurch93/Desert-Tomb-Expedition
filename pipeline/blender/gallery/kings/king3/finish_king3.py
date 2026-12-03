@@ -138,6 +138,59 @@ N = N / np.maximum(nl, 1e-6)
 covered = (nl[:, :, 0] > 0.5)
 print("[king3] bake passes done; covered texels %.1f %%" % (100.0 * covered.mean()))
 
+# ----------------------------------------------------------------------------- stray texels, mended
+# Found Dec 3, 2026 (the pale speck in the fold of the right elbow): a sliver of a face, thinner than a texel and an island
+# of its own in the sheet, holds no texel's middle. The bake leaves its texels to the margin, and the margin filled them
+# from the island beside it, the robe's: turquoise stone on the arm. Mended here: every face whose own part differs from
+# the part map at the face's middle writes its own part, position and normal into the texels it touches.
+def _dist_to_poly(px_, py_, poly):
+    inside = True
+    sign = 0.0
+    dmin = 1e9
+    m = len(poly)
+    for i_ in range(m):
+        ax, ay = poly[i_]
+        bx, by = poly[(i_ + 1) % m]
+        ex, ey = bx - ax, by - ay
+        cr = ex * (py_ - ay) - ey * (px_ - ax)
+        if cr != 0.0:
+            if sign == 0.0:
+                sign = math.copysign(1.0, cr)
+            elif math.copysign(1.0, cr) != sign:
+                inside = False
+        l2 = ex * ex + ey * ey
+        t_ = 0.0 if l2 == 0.0 else min(1.0, max(0.0, ((px_ - ax) * ex + (py_ - ay) * ey) / l2))
+        dmin = min(dmin, math.hypot(px_ - (ax + t_ * ex), py_ - (ay + t_ * ey)))
+    return 0.0 if inside else dmin
+
+
+_uv = np.empty(len(me.loops) * 2, dtype=np.float32)
+me.uv_layers["UVMap"].data.foreach_get("uv", _uv)
+_uv = _uv.reshape(-1, 2).astype(np.float64) * RES
+_part_attr = me.attributes["part"].data
+_mw = ob.matrix_world
+_mw3 = _mw.to_3x3()
+stray_faces = stray_texels = 0
+for p in me.polygons:
+    us = _uv[p.loop_start:p.loop_start + p.loop_total]
+    cu = us.mean(axis=0)
+    ix, iy = int(min(RES - 1, max(0, cu[0]))), int(min(RES - 1, max(0, cu[1])))
+    part = _part_attr[p.index].value
+    if PART[iy, ix] == part:
+        continue
+    stray_faces += 1
+    wc, wn = _mw @ p.center, (_mw3 @ p.normal).normalized()
+    poly = [(float(a), float(b)) for a, b in us]
+    for yy in range(max(0, int(us[:, 1].min()) - 1), min(RES - 1, int(us[:, 1].max()) + 1) + 1):
+        for xx in range(max(0, int(us[:, 0].min()) - 1), min(RES - 1, int(us[:, 0].max()) + 1) + 1):
+            if PART[yy, xx] != part and _dist_to_poly(xx + 0.5, yy + 0.5, poly) <= 0.71:
+                PART[yy, xx] = part
+                P[yy, xx] = (wc.x, wc.y, wc.z)
+                N[yy, xx] = (wn.x, wn.y, wn.z)
+                covered[yy, xx] = True
+                stray_texels += 1
+print("[king3] stray texels mended: %d texels of %d faces" % (stray_texels, stray_faces))
+
 # ----------------------------------------------------------------------------- noise in the figure's own space
 def hash3(ix, iy, iz, seed=0):
     h = (ix.astype(np.int64) * 73856093) ^ (iy.astype(np.int64) * 19349663) ^ (iz.astype(np.int64) * 83492791) ^ (seed * 2654435761)
@@ -213,11 +266,13 @@ v = (Z - S["teal_bottom_y"] * H) / pitch_z
 a_, b_ = u + v, u - v
 da, db = np.abs(a_ - np.rint(a_)), np.abs(b_ - np.rint(b_))
 d_line = np.minimum(da, db)
-LINE_HALF, GROOVE_HALF = 0.118, 0.030
+# Measured on the sheet (measure_lattice.py, lattice_check.json): cord and stud together cover 0.309 of the pitch between
+# parallel cords (0.0075 H), about half of the cord dark, red at the crossings only, as squares of about 0.0065 H.
+LINE_HALF, GROOVE_HALF = 0.148, 0.055
 line = (1.0 - sstep(LINE_HALF - 0.015, LINE_HALF + 0.015, d_line))            # the gold band of a double line
 groove = (1.0 - sstep(GROOVE_HALF - 0.008, GROOVE_HALF + 0.012, d_line))      # the dark channel between its two lines
-r_stud = np.sqrt(da ** 2 + db ** 2)
-stud = 1.0 - sstep(0.120, 0.140, r_stud)                                    # red stone at each crossing
+r_stud = np.maximum(da, db)                                                 # a square stone set along the cords (sheet)
+stud = 1.0 - sstep(0.122, 0.142, r_stud)                                    # red stone at each crossing
 bezel = (1.0 - sstep(0.165, 0.185, r_stud)) * (1.0 - stud)                  # its gold setting
 gold_on_robe = np.clip(np.maximum(line * (1.0 - 0.0 * groove), bezel), 0, 1) * (1.0 - stud)
 stone = (1.0 - gold_on_robe) * (1.0 - stud)
@@ -244,14 +299,36 @@ h += np.where(is_robe, robe_h, 0.0)
 
 # the mark on the cheek (king's right cheek, the viewer's left): a short slanting cut
 eye_z = info["eye_z"] * H
-sc_a = np.array([-0.036 * H, eye_z - 0.012 * H])       # upper end (x, z)
-sc_b = np.array([-0.026 * H, eye_z - 0.040 * H])       # lower end
+sc_a = np.array([-0.0245 * H, eye_z - 0.0125 * H])      # upper end (x, z): beside the nose's wing (sheet)
+sc_b = np.array([-0.0420 * H, eye_z - 0.0405 * H])      # lower end: out on the cheek, toward the jaw
 ab = sc_b - sc_a
 tt = np.clip(((X - sc_a[0]) * ab[0] + (Z - sc_a[1]) * ab[1]) / (ab @ ab), 0.0, 1.0)
 d_sc = np.sqrt((X - (sc_a[0] + tt * ab[0])) ** 2 + (Z - (sc_a[1] + tt * ab[1])) ** 2)
 face_front = (PART == BODY) & (Y < info["head_c_y"] - 0.02 * H) & (Z > eye_z - 0.07 * H) & (Z < eye_z + 0.01 * H)
 scar = np.where(face_front, 1.0 - sstep(0.0016 * H * 0.5, 0.0016 * H * 1.6, d_sc), 0.0) * (0.55 + 0.45 * np.sin(tt * math.pi))
 h -= scar * 0.0016
+
+# the face's furrows, as the sheet has them, in the normal map: the folds from the nose's wings down past the mouth's corners
+# (they set off the heavy cheeks), the two creases between the brows, and the brows' ridges with their fine grooves
+def _seg_dist(ax, az, bx, bz, xs, zs):
+    ex, ez = bx - ax, bz - az
+    t_ = np.clip(((xs - ax) * ex + (zs - az) * ez) / (ex * ex + ez * ez), 0.0, 1.0)
+    return np.sqrt((xs - (ax + t_ * ex)) ** 2 + (zs - (az + t_ * ez)) ** 2), t_
+
+
+face_all = (PART == BODY) & (Y < info["head_c_y"] - 0.02 * H) & (Z > eye_z - 0.075 * H) & (Z < eye_z + 0.03 * H)
+aX = np.abs(X)
+z_nose, z_mouth = S["nose_bottom_y"] * H, S["mouth_y"] * H
+d_nl, t_nl = _seg_dist(0.0145 * H, z_nose + 0.008 * H, 0.0250 * H, z_mouth - 0.002 * H, aX, Z)
+fold = (1.0 - sstep(0.0, 0.0030 * H, d_nl)) * (0.45 + 0.55 * np.sin(np.clip(t_nl, 0.0, 1.0) * math.pi))
+d_fr, t_fr = _seg_dist(0.0036 * H, eye_z + 0.008 * H, 0.0030 * H, eye_z + 0.019 * H, aX, Z)
+frown = (1.0 - sstep(0.0, 0.0014 * H, d_fr)) * np.sin(np.clip(t_fr, 0.0, 1.0) * math.pi)
+z_brow_line = eye_z + 0.0085 * H + 0.16 * (aX - 0.006 * H)         # the brows slant down to the nose's root (sheet)
+tb = (Z - z_brow_line) / (0.0085 * H)                              # 0 at the brow's lower edge, 1 at its upper edge
+brow_m = sstep(0.006 * H, 0.010 * H, aX) * (1.0 - sstep(0.036 * H, 0.042 * H, aX)) * sstep(0.0, 0.15, tb) * (1.0 - sstep(0.85, 1.0, tb))
+brow_ridge = brow_m * (0.5 + 0.5 * np.cos(2 * math.pi * tb * 4.0))
+face_h = -fold * 0.0042 - frown * 0.0030 + brow_m * 0.0012 - brow_ridge * 0.0016
+h += np.where(face_all, face_h, 0.0)
 
 # ----------------------------------------------------------------------------- dust: on upward faces and in creases only
 crease = 1.0 - sstep(0.30, 0.70, AO)
@@ -274,7 +351,7 @@ robe_col = teal_col * stone[..., None] + gold_col * gold_on_robe[..., None] * (1
 alb = np.where(is_robe[..., None], robe_col, gold_col)
 metal = np.where(is_robe, gold_on_robe, 1.0) * GOLD_METAL
 rough_gold = 0.305 + 0.06 * mott + 0.12 * crease + 0.05 * (ham_v - 0.5) + 0.10 * dent + 0.16 * scratch   # the marks roughen the gold a little
-rough = np.where(is_robe, gold_on_robe * rough_gold + stone * (0.34 + 0.25 * vein) + stud * 0.22, rough_gold)
+rough = np.where(is_robe, gold_on_robe * (rough_gold + 0.20) + stone * (0.34 + 0.25 * vein) + stud * 0.22, rough_gold)   # the sheet's cords are dull beside the polished gold
 # gold set to King 1's measured values (the lead, Dec 3): the mean over the gold's clean texels is brought to
 # sRGB luminance 0.80 and roughness 0.34 (metal is GOLD_METAL by construction)
 LUM = np.array([0.2126, 0.7152, 0.0722])
@@ -287,9 +364,8 @@ rough = np.where(metal > 0.5, rough + (0.34 - float(rough[gold_clean].mean())), 
 alb = alb * (1 - scar[..., None]) + SCAR[None, None, :] * scar[..., None]
 metal = metal * (1 - 0.85 * scar)
 rough = rough * (1 - scar) + 0.7 * scar
-# dust lies over everything
-alb = alb * (1 - dust[..., None]) + DUST[None, None, :] * dust[..., None]
-metal = metal * (1 - dust)
+# dust: in the roughness only (the lead's ruling of Dec 3, 2026, 08:24 MST: marks stay in normal and roughness, nothing of
+# dust in the albedo). The albedo and the metal keep the gold and the stone as they are below the dust.
 rough = rough * (1 - dust) + 0.92 * dust
 # last, on the maps as they will stand in the files: the gold texels (covered, metal > 0.8, as King 1's were measured)
 # are brought to King 1's means: sRGB luminance 0.80, metal 0.88, roughness 0.34

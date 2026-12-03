@@ -73,22 +73,22 @@
    "tilt_deg": 10.0,
    "dx": 0.0,
    "dy": 0.0431,
-   "dz": 0.0886,
-   "largest_move_m": 0.4185
+   "dz": 0.0975,
+   "largest_move_m": 0.4104
   },
   {
    "tilt_deg": 11.0,
    "dx": 0.0,
    "dy": 0.0477,
-   "dz": 0.0548,
-   "largest_move_m": 0.3916
+   "dz": 0.0637,
+   "largest_move_m": 0.3836
   },
   {
    "tilt_deg": 12.0,
    "dx": 0.0,
    "dy": 0.0526,
-   "dz": 0.0214,
-   "largest_move_m": 0.3644
+   "dz": 0.0302,
+   "largest_move_m": 0.3565
   },
   {
    "tilt_deg": 13.0,
@@ -153,17 +153,17 @@
   "largest_move_m": 0.2801
  },
  "angle_only_x_and_z_kept": {
-  "tilt_deg": 12.64,
-  "dy": 0.0558,
+  "tilt_deg": 12.65,
+  "dy": 0.0559,
   "dz": 0.0,
-  "largest_move_m": 0.3467
+  "largest_move_m": 0.3465
  },
  "not_taken_x_free": {
   "tilt_deg": 18.0,
-  "dx": 0.13,
+  "dx": 0.14,
   "dy": 0.0821,
-  "dz": -0.1608,
-  "largest_move_m": 0.2225,
+  "dz": -0.1497,
+  "largest_move_m": 0.2208,
   "dx_searched": [
    -0.3,
    0.3
@@ -193,7 +193,7 @@
   {
    "solid": "Wall torch on pillar, left 3",
    "vertices_deeper_than_0.005": 0,
-   "deepest_m": -0.4781
+   "deepest_m": -0.4802
   },
   {
    "solid": "Painted gilded pillar, left 4",

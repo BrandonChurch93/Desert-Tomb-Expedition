@@ -1,0 +1,102 @@
+{
+ "pitch_between_parallel_cords_H": 0.0245,
+ "patch_H": {
+  "y": [
+   0.22,
+   0.42
+  ],
+  "x_from_middle": [
+   -0.07,
+   -0.012
+  ]
+ },
+ "sheet": {
+  "patch_px": [
+   1610,
+   1686,
+   815,
+   1077
+  ],
+  "H_px": 1309.0,
+  "share": {
+   "turquoise": 0.478,
+   "red": 0.07,
+   "gold_and_dark": 0.452
+  },
+  "cord_w_all(gold and red), share_of_pitch": 0.309,
+  "cord_w_all_H": 0.0075,
+  "red_as_cord_w_H(if the red ran along the cords)": 0.0009,
+  "level_run_median_H": {
+   "turquoise": 0.0099,
+   "red": 0.0061,
+   "gold_and_dark": 0.0076
+  },
+  "median_srgb": {
+   "turquoise": [
+    54,
+    109,
+    110
+   ],
+   "red": [
+    122,
+    38,
+    36
+   ],
+   "gold_and_dark": [
+    97,
+    71,
+    44
+   ]
+  },
+  "gold_split": {
+   "bright(max > 0.62)": 0.006,
+   "mid": 0.225,
+   "dark(max <= 0.38)": 0.221
+  }
+ },
+ "maps_still": {
+  "patch_px": [
+   1264,
+   1341,
+   874,
+   1139
+  ],
+  "H_px": 1323.0,
+  "share": {
+   "turquoise": 0.552,
+   "red": 0.051,
+   "gold_and_dark": 0.397
+  },
+  "cord_w_all(gold and red), share_of_pitch": 0.257,
+  "cord_w_all_H": 0.0063,
+  "red_as_cord_w_H(if the red ran along the cords)": 0.0006,
+  "level_run_median_H": {
+   "turquoise": 0.0106,
+   "red": 0.0045,
+   "gold_and_dark": 0.0083
+  },
+  "median_srgb": {
+   "turquoise": [
+    83,
+    130,
+    127
+   ],
+   "red": [
+    167,
+    54,
+    46
+   ],
+   "gold_and_dark": [
+    138,
+    118,
+    78
+   ]
+  },
+  "gold_split": {
+   "bright(max > 0.62)": 0.167,
+   "mid": 0.171,
+   "dark(max <= 0.38)": 0.06
+  },
+  "file": "king3_maps_front_r6c.png"
+ }
+}
