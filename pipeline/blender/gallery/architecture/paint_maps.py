@@ -373,7 +373,7 @@ def paint_ceiling():
     lum, hm, rg = plaster(w, w, ppm, 2)
     lum = lum / lum.mean()
     # a blue that stays blue under the torches' warm light (LOOK): lighter and cooler than the walls' deep field
-    cblue = np.array([7, 14, 42], np.float32) / 255      # follow-up 3: the ceiling stood at 2.21 times LOOK's share
+    cblue = np.array([8, 13, 34], np.float32) / 255      # follow-up 3: the ceiling stood at 2.21 times LOOK's share
     #cblue = np.array([22, 42, 118], np.float32) / 255      # deeper: beside LOOK the first (30, 50, 150) read bright and violet
     base = cblue[None, None, :] * (0.60 + 0.55 * lum[..., None]) * (0.85 + 0.3 * fbm(w, w, 2.2, 51)[..., None])
     im = Image.new('L', (w, w), 0); dr = ImageDraw.Draw(im)
@@ -386,7 +386,7 @@ def paint_ceiling():
                 dr.polygon(star_mask(w, w, cx + ox, cy, 0.052 * ppm, rng.normal(0, 0.05)), fill=255)
     stars = cv2.GaussianBlur(np.asarray(im).astype(np.float32) / 255, (0, 0), 0.8)
     worn = np.clip(1.15 - 0.9 * (fbm(w, w, 1.3, 52) > 0.78), 0, 1)
-    sm = stars * worn
+    sm = stars * worn * 0.62                 # worn leaf: the stars carried most of the ceiling's light (measured)
     alb = mix(base, GOLD[None, None, :] * 0.97, sm)
     # cracked paint: fine dark craze and a few flakes down to pale plaster
     craze = np.clip((np.abs(fbm(w, w, 1.0, 53) - 0.5) < 0.012).astype(np.float32), 0, 1)
@@ -430,7 +430,7 @@ def paint_wall():
     alb, metal, lum, hm, rg = wall_bands(Hh, W, ppm_v, D.WALL_H, U_m, Y_m, 4, D.WALL_TILE_L)
     # gold stars scattered on the blue field
     im = Image.new('L', (W, Hh), 0); dr = ImageDraw.Draw(im); rng = np.random.default_rng(SEED + 13)
-    for i in range(9):
+    for i in range(0):        # the lead, Dec 3 08:24: LOOK's walls carry no stars; they were the brief's words, of no picture
         um = rng.uniform(0.2, 3.3); ym = rng.uniform(D.WALL_BAND_TOP + 0.3, D.WALL_FRIEZE - 0.25)
         dr.polygon(star_mask(Hh, W, um * ppm_u, Hh - ym * ppm_v, rng.uniform(0.07, 0.11) * ppm_v, rng.normal(0, 0.2)), fill=255)
     stars = np.asarray(im).astype(np.float32) / 255
@@ -465,10 +465,11 @@ def paint_wall():
         f2 = fig[:, ::-1] if flip else fig; k2 = keep[:, ::-1] if flip else keep
         x0 = int(centre_m * ppm_u) - pw // 2
         sub = alb[y0:y0 + ph, x0:x0 + pw]
-        fh = cv2.cvtColor(np.clip(f2, 0, 1).astype(np.float32), cv2.COLOR_RGB2HSV); fh[..., 1] = np.clip(fh[..., 1] * 1.25, 0, 1); fh[..., 2] = np.clip(fh[..., 2] * 1.7, 0, 1)
+        fh = cv2.cvtColor(np.clip(f2, 0, 1).astype(np.float32), cv2.COLOR_RGB2HSV); fh[..., 1] = np.clip(fh[..., 1] * 1.10, 0, 1); fh[..., 2] = np.clip(fh[..., 2] * 1.40, 0, 1)
         alb[y0:y0 + ph, x0:x0 + pw] = mix(sub, cv2.cvtColor(fh, cv2.COLOR_HSV2RGB), k2)
         # a line of gold leaf round each figure (kit/04-LOOK.md, 2, line 5): it glints where the torch reaches it
-        hard = (k2 > 0.5).astype(np.uint8); rim = cv2.dilate(hard, np.ones((7, 7), np.uint8)) - hard
+        hard = cv2.morphologyEx((k2 > 0.5).astype(np.uint8), cv2.MORPH_OPEN, np.ones((21, 21), np.uint8))      # the figure, not its crumbs
+        rim = cv2.dilate(hard, np.ones((5, 5), np.uint8)) - hard
         rim = cv2.GaussianBlur(rim.astype(np.float32), (0, 0), 0.8)
         leaf[y0:y0 + ph, x0:x0 + pw] = np.maximum(leaf[y0:y0 + ph, x0:x0 + pw], rim)
         figm[y0:y0 + ph, x0:x0 + pw] = np.maximum(figm[y0:y0 + ph, x0:x0 + pw], k2)
@@ -476,11 +477,16 @@ def paint_wall():
     stars = np.maximum(stars, np.clip(leaf, 0, 1))
     alb = mix(alb, GOLD[None, None, :], stars); metal = np.maximum(metal, stars)
     # age: plaster tone, cracks, flaking to pale plaster, soot rising over the torch's place (the pillar axis at u 0.15 m)
-    alb = alb * (0.62 + 0.42 * lum[..., None]) * (0.86 + 0.28 * fbm(Hh, W, 2.2, 61)[..., None])
-    craze = (np.abs(fbm(Hh, W, 1.0, 62) - 0.5) < 0.010).astype(np.float32) * (fbm(Hh, W, 2.0, 63) > 0.42)
+    alb = alb * (0.62 + 0.42 * lum[..., None]) * (0.82 + 0.60 * fbm(Hh, W, 2.2, 61)[..., None])      # the field is blotched, not flat
+    craze = (np.abs(fbm(Hh, W, 1.0, 62) - 0.5) < 0.014).astype(np.float32) * (fbm(Hh, W, 2.0, 63) > 0.42)
     craze = cv2.GaussianBlur(craze, (0, 0), 0.8)
     alb = alb * (1 - 0.7 * craze[..., None])
-    fl = ((fbm(Hh, W, 1.15, 64) > 0.84) & (fbm(Hh, W, 2.0, 65) > 0.48)).astype(np.float32); fl = cv2.GaussianBlur(fl, (0, 0), 1.0)
+    fl = ((fbm(Hh, W, 1.15, 64) > 0.80) & (fbm(Hh, W, 2.0, 65) > 0.48)).astype(np.float32)
+    # the figures wear as the wall does, and more: their paint lies thicker and flakes in scales, their leaf is rubbed
+    fl = np.maximum(fl, ((fbm(Hh, W, 0.9, 68) > 0.66) & (figm > 0.3)).astype(np.float32))
+    fl = cv2.GaussianBlur(fl, (0, 0), 1.0)
+    rub = np.clip((fbm(Hh, W, 1.6, 69) - 0.35) * 2.2, 0, 1)
+    alb = np.where((figm > 0.05)[..., None], alb * (0.74 + 0.26 * rub[..., None]), alb)
     alb = mix(alb, np.array([0.30, 0.27, 0.22], np.float32)[None, None, :] * (0.8 + 0.4 * lum[..., None]), fl * 0.75)
     metal = metal * (1 - fl) * (1 - craze)
     du = np.minimum(np.abs(U_m - 0.15), np.abs(U_m - 0.15 - D.WALL_TILE_L))
@@ -488,7 +494,7 @@ def paint_wall():
     alb = alb * (1 - 0.82 * np.clip(soot, 0, 1)[..., None])
     # beside LOOK the field read too bright and too pure: an old, dusky paint (not metal: the gold leaf keeps its colour)
     grey = alb.mean(-1, keepdims=True); aged = (alb * 0.78 + grey * 0.22) * 0.96
-    alb = mix(aged, alb, np.maximum(metal, figm))             # the figures read at gallery.look: they are not dusked
+    alb = mix(aged, alb, np.maximum(metal, figm * 0.5))       # the figures are dusked by half: old paint, not new
     # dust and sand lifted onto the foot of the wall
     foot = np.clip(1 - Y_m / (0.22 + 0.25 * fbm(Hh, W, 2.2, 67)), 0, 1)
     alb = mix(alb, np.array([0.66, 0.52, 0.33], np.float32)[None, None, :], foot * 0.8)
@@ -589,13 +595,13 @@ def paint_cobweb():
                     y = 4 * depth * t * (1 - t) * (0.6 + 0.4 * t) + 0.02 * h
                     pts.append((x, y))
                 ropes.append(pts)
-                dr.line(pts, fill=int(rng.uniform(200, 255)), width=max(2, int(rng.uniform(2.0, 4.4) * SS)))   # follow-up 3: thin threads, not ropes
+                dr.line(pts, fill=int(rng.uniform(200, 255)), width=max(1, int(round(rng.uniform(0.8, 1.7) * SS))))   # follow-up 3: fine strands, not ropes
         # threads that fall straight from the ropes, with ragged ends
         for pts in ropes:
             for k in range(0, len(pts), 3):
                 x, y = pts[k]; ln = rng.uniform(0.03, 0.16) * h
                 if rng.uniform() < 0.50:
-                    dr.line([(x, y), (x + rng.normal(0, 5) * SS, min(h * 0.97, y + ln))], fill=int(rng.uniform(110, 220)), width=max(1, int(rng.uniform(1.0, 2.6) * SS)))
+                    dr.line([(x, y), (x + rng.normal(0, 5) * SS, min(h * 0.97, y + ln))], fill=int(rng.uniform(90, 190)), width=max(1, int(round(rng.uniform(0.5, 1.2) * SS))))
         # two wheels of web between the ropes: spokes from a hub and sagging rings round it
         for _ in range(2):
             hx, hy = x0 + rng.uniform(0.25, 0.75) * hw, rng.uniform(0.18, 0.5) * h
@@ -603,7 +609,7 @@ def paint_cobweb():
             angs = np.sort(rng.uniform(0, 2 * np.pi, ns)); lens = rad * rng.uniform(0.6, 1.25, ns)
             tips = [(hx + np.cos(a) * l, hy + np.sin(a) * l * 0.8) for a, l in zip(angs, lens)]
             for tpt in tips:
-                dr.line([(hx, hy), tpt], fill=int(rng.uniform(130, 220)), width=max(1, int(rng.uniform(1.0, 2.0) * SS)))
+                dr.line([(hx, hy), tpt], fill=int(rng.uniform(100, 190)), width=max(1, int(round(rng.uniform(0.5, 1.0) * SS))))
             for ring in np.linspace(0.18, 0.95, 8):
                 if rng.uniform() < 0.2:
                     continue
@@ -613,20 +619,20 @@ def paint_cobweb():
                     (ax, ay), (bx, by) = tips[q], tips[(q + 1) % ns]
                     a = (hx + (ax - hx) * ring, hy + (ay - hy) * ring); b = (hx + (bx - hx) * ring, hy + (by - hy) * ring)
                     mid = ((a[0] + b[0]) / 2 + (hx - (a[0] + b[0]) / 2) * 0.12, (a[1] + b[1]) / 2 + (hy - (a[1] + b[1]) / 2) * 0.12)
-                    dr.line([a, mid, b], fill=int(rng.uniform(90, 170)), width=max(1, int(1.0 * SS)))
+                    dr.line([a, mid, b], fill=int(rng.uniform(70, 150)), width=1)
         # the dusty film between neighbouring ropes
         for i in range(len(ropes) - 1):
             if rng.uniform() < 0.8:
                 a, b = ropes[i], ropes[i + 1]
                 df.polygon(a + b[::-1], fill=int(rng.uniform(120, 220)))
     t = np.asarray(thr).astype(np.float32) / 255; f = np.asarray(film).astype(np.float32) / 255
-    t = np.maximum(t, cv2.GaussianBlur(t, (0, 0), 1.5 * SS) * 0.35)
+    t = np.maximum(t, cv2.GaussianBlur(t, (0, 0), 1.0 * SS) * 0.20)
     holes = fbm(h, w, 1.5, 78); fine = fbm(h, w, 0.9, 79)
     f = cv2.GaussianBlur(f, (0, 0), 3.0 * SS) * np.clip((holes - 0.42) * 5, 0, 1) * (0.55 + 0.45 * fine)
-    alpha = np.clip(np.maximum(t * (0.86 + 0.14 * fine), f * 0.40), 0, 1)      # veils one sees through
+    alpha = np.clip(np.maximum(t * (0.50 + 0.25 * fine), f * 0.20), 0, 1)      # veils one sees through
     V = (np.arange(h) / h)[:, None]; Ux = ((np.arange(w) % (w // 2)) / (w // 2))[None, :]
     alpha *= np.clip((1 - V) / 0.10, 0, 1) * np.clip(Ux / 0.03, 0, 1) * np.clip((1 - Ux) / 0.03, 0, 1)     # nothing at the borders
-    col = np.array([0.72, 0.70, 0.66], np.float32)[None, None, :] * (0.8 + 0.3 * fine[..., None])
+    col = np.array([0.40, 0.355, 0.30], np.float32)[None, None, :] * (0.8 + 0.3 * fine[..., None])   # grey-brown: it takes the torches' light as stone does
     rgba = np.dstack([col, alpha])
     os.makedirs(OUT, exist_ok=True)
     def u8(a):

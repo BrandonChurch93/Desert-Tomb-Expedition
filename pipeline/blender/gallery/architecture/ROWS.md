@@ -40,7 +40,8 @@ by `paint_maps.py` from numbers, with the fixed seed 1922. No words that can be 
 | `public/assets/gallery/architecture/*.glb` | thirteen part meshes, each with `UVMap` and `LightmapUV` | `build_hall.py --export` |
 | `public/assets/gallery/architecture/placement.json` | every placing with its rectangle in the sheet of baked light | `build_hall.py --export` |
 | `public/assets/gallery/architecture/maps/<part>_{albedo,normal,orm}.png` | maps in the parts' own UVs (orm: R occlusion, G roughness, B metal) | `paint_maps.py` |
-| `public/assets/gallery/architecture/lightmaps/torch_<side>_<n>.png`, `lightmaps.json` | one sheet of baked light a torch, RGBM pow4 as the first bay's `rgbm.ts` | `bake_lightmaps.py` |
+| `public/assets/gallery/architecture/lightmaps/pack_<0..3>.png`, `lightmaps.json` | baked light, four torches to a sheet, one channel a torch (`packed4_pow4`) | `bake_lightmaps.py` |
+| `public/assets/gallery/architecture/king1/fires_<side><n>_king1.{png,json}`, `sheets.json` | King 1's own baked light, one sheet a torch that reaches him, RGBM pow4 as the first bay's | `bake_lightmaps.py`, `make_manifest.py` |
 | `public/assets/gallery/architecture/manifest.json` | bytes and sha256 of every file above | `make_manifest.py` |
 
 ## Rows for `CREDITS.md`
@@ -77,11 +78,24 @@ After `build_hall.py --export` the rectangles of baked light may move: bake ever
 - The world side: `src/world/gallery/architecture/loader.ts` draws one instanced mesh a part; `hideStaging.ts` hides the
   hall's staging in code and the first bay's five parts of architecture without deleting them. The wiring in
   `src/world/gallery/index.ts` stands in lines marked `// architecture`.
-- The kings in the bake of the light: each stands in as the layout's own solid (0.8 x 3.5 x 1.0 m, taken at 0.7 of
-  its width and depth, upright, dark and matt) and casts his shadow into the sheets. No king's own mesh is in the bake;
-  King 3 leans in the world and stands upright in the bake.
+- The kings in the bake of the light (follow-up 3): King 1 stands in it as his own model, the first bay's
+  `public/assets/gallery/bay1/king_left1.glb` at `c677056` (merged whole and unedited into this branch, commit
+  `cbb1436`; 45,684 triangles, in world coordinates), and casts his shadow into every sheet. At the other fifteen
+  places the layout's own solid stands (0.8 x 3.5 x 1.0 m, taken at 0.7 of its width and depth, upright, dark and
+  matt): no other king's model is on this branch. King 3 leans in the world and stands upright in the bake.
+- King 1's own light: for each torch whose reach (10 m) covers him, one sheet on his second UV set, in the first bay's
+  form (`fires_<side><n>_king1.{png,json}`, RGBM pow 4, 1024 x 1024, top row first), under
+  `public/assets/gallery/architecture/king1/`, with `sheets.json` as their list. Five torches reach him: left 2
+  (1.44 m, range 5.72), left 3 (4.94 m, 0.54), left 4 (8.44 m, 0.18), right 2 (6.94 m, 0.40), right 3 (8.39 m, 0.32).
+  The hall stands round him in that bake, so the pillars shadow him. In this branch's stills `loader.ts`
+  (`adoptFigure`) sums those sheets for the torches that burn and binds them into his material like the hall's.
 - The cobwebs (part `cobweb`, ten pillars): a sheet with alpha, drawn see-through from both sides. It has no rectangle
   of its own in the baked light and takes no part in the bake: each reads its pillar's rectangle (`lightFrom`).
+- The sheets since follow-up 3: four torches to a sheet, one channel a torch (`lightmaps/pack_<0..3>.png`,
+  `encoding: packed4_pow4`): light = flame colour of the bake x range (12) x (channel / 255)^4, dithered by half a
+  step so that the dark holds no bands. The number kept is the sheet as a multiple of the flame's colour (least
+  squares): the colour that bounced light took from a wall is given up. The six torches `LOOK` has lit lie on
+  `pack_0` and `pack_1`. What follows describes the rest, which is unchanged.
 - The light in the world: one sheet a torch (RGBM pow4, 1024 x 1024, Cycles, 96 samples, 4 diffuse bounces; light
   (1, 0.60, 0.27), 500 W, cut at 10 m by the window (1 - (d / 10)^4)^2; every number is in the table below). The world sums the sheets of
   the torches that burn into one half-float sheet, read on the second UV set into the irradiance and, as a small share,
@@ -121,8 +135,9 @@ After `build_hall.py --export` the rectangles of baked light may move: bake ever
 | flame weight at run time | (1.0, 1.15, 1.45) on the sheets, so the flame reads as (1.0, 0.69, 0.39) | `loader.ts` `uArchTint` |
 | torch strength in the bake | point light 500 W, radius 0.11 m, 0.08 m over the flame point | `LIGHT_W` |
 | reach and falloff in the bake | inverse square times (1 - (d / 10 m)^4)^2 | `LIGHT_REACH` |
-| bake | Cycles, 96 samples, 4 diffuse bounces, indirect clamp 1.0, value clamp 40, RGBM pow 4, 1024 x 1024 | `bake_lightmaps.py` |
-| shadow casters in the bake | the hall's own parts; the 16 king solids of the layout at 0.7 width and depth | `KING_BOX` |
+| bake | Cycles, 96 samples, 4 diffuse bounces, indirect clamp 2.5 (was 1.0: more of the floor's bounce reaches the plinth faces), 1024 x 1024 | `bake_lightmaps.py` |
+| sheets | four torches to a sheet, one channel each, range 12, pow 4, dithered; King 1's own sheets RGBM pow 4, value clamp 40 | `PACK_OF`, `PACK_RANGE` |
+| shadow casters in the bake | the hall's own parts; King 1's model; the other 15 king solids of the layout at 0.7 width and depth | `KING1_GLB`, `KING_BOX` |
 | gain on the summed sheets into the irradiance | 1.25 | `uArchGain` |
 | share of the sheets into the indirect specular | 0.3 | `uArchGlow` |
 | mirror picture | cube, 128 px a face, half float, from [0, -1.85, -80.85], PMREM; `envMapIntensity` 1.6 | `ARCH_MIRROR_AT`, `mirror` |
@@ -137,18 +152,24 @@ After `build_hall.py --export` the rectangles of baked light may move: bake ever
 | what | size and format | bytes |
 |---|---|---|
 | 33 maps (albedo, normal, orm of 11 map sets) | RGBA8 with mips | 165,347,988 (157.7 MiB) |
-| one light sheet | 1024 x 1024 RGBA8 (RGBM), no mips | 4,194,304 |
-| all sixteen sheets, when every torch is lit | 16 of the above | 67,108,864 (64.0 MiB) |
+| before follow-up 3: all sixteen sheets, one a torch | 16 of 1024 x 1024 RGBA8 (RGBM), no mips | 67,108,864 (64.0 MiB) |
+| now: all sixteen torches, four to a sheet | 4 of 1024 x 1024 RGBA8, no mips | 16,777,216 (16.0 MiB) |
+| now: the six torches of `LOOK` | 2 of those sheets | 8,388,608 (8.0 MiB) |
+| King 1's own light | 5 sheets of 1024 x 1024 RGBA8 (20,971,520) and his summed sheet, RGBA16F (8,388,608) | 29,360,128 (28.0 MiB) |
 | the summed sheet | 1024 x 1024 RGBA16F, no mips | 8,388,608 |
 | mirror picture | cube 128 px RGBA16F (786,432) and its PMREM sheet, 384 x 512 RGBA16F (1,572,864) | 2,359,296 |
 | meshes | 13 parts, 73,006 triangles placed, 475,216 bytes of glb | about 500,000 |
-| all, six torches lit (LOOK) | | about 201,800,000 (192 MiB) |
-| all, sixteen torches lit | | about 243,700,000 (232 MiB) |
+| before: the hall, sixteen torches lit | | about 243,700,000 (232.4 MiB) |
+| now: the hall, sixteen torches lit | | about 193,400,000 (184.4 MiB) |
+| now: the hall and King 1's light, sixteen lit | | about 222,700,000 (212.4 MiB) |
+| now: the hall and King 1's light, six lit (`LOOK`) | | about 214,300,000 (204.4 MiB) |
 
 Against the kit: `kit/03-METHOD.md`, What has to be true of any technique, asks that no shipped file is over
 `repo.hostedFileMaxMb` (10 MB): the largest file here is `maps/floor_albedo.png`, 4,982,832 bytes. `budgets.rough`
-(the Quest's, for the world) has `textureMb` 256: this hall alone, with sixteen torches lit, takes 232 MiB of it. That
-is too much for the headset tier and is said, not solved: the maps of the flat parts (walls, floor, ceiling, beams) at
+(the Quest's, for the world) has `textureMb` 256: this hall alone took 232 MiB of it and takes 184 MiB now, 212 MiB
+with King 1's light (his own three maps are the bay's and not counted). That is still too much for the headset tier.
+A king's light in this form costs 28 MiB: sixteen kings so would not fit, and want the hall's packing and 512 px.
+Said, not solved: the maps of the flat parts (walls, floor, ceiling, beams) at
 half size would take about 60 MiB off. `budgets.site.firstLoadMb` is 25: the hall's maps are 25.4 MB on disk.
 
 ## The even light, measured (follow-up 2)
@@ -166,3 +187,22 @@ was touched.
 `paint_maps.py`, `gold_layer`: hammer marks (round dimples 1.3 to 2.6 cm across), 16 dents, 46 hairline cracks, in
 the normal map and the roughness; pale dust in those creases and on the upward faces of bell, rings and foot only;
 between the marks the gold keeps a roughness near 0.2 and metal 1.
+
+## Follow-up 3: surfaces
+
+- Gold (`gold_layer`): hammer marks 1.0 to 2.2 cm across and a third as deep as before, 9 dents of 7 to 17 cm, a
+  third as deep, normal strength 3.4 (was 4.2).
+- Cobwebs (the lead, 08:24: finer strands, a finer alpha, a grey-brown albedo; not raised on this branch's light):
+  strands of 0.8 to 1.7 px on the map (about 1 to 4 mm), the fall threads and wheels 0.5 to 1.2 px, alpha 0.50 to
+  0.75 on a strand and 0.20 at most on the veil, grey-brown (0.40, 0.355, 0.30). They take their pillar's baked light
+  and no other. How they read under the hall's one light is judged on the landing, not here.
+- Wall figures: saturation x 1.10 and value x 1.40 before the ageing; a line of gold leaf (metal) round each whole
+  figure; then worn as the wall is and more: rubbed down to 0.74 in blotches, flaked in scales to the plaster inside
+  the figures, crazed, dusked by half, sooty above each torch.
+- The side walls' gold stars are taken out (the lead, 08:24). They came from the brief's words (part 4: "Painted
+  side wall: blue with stars and figures over red, green and gold bands") and from no `keys` picture: `LOOK` shows
+  none on the walls. The blue field is blotched (0.82 to 1.42) where it was near flat.
+- Ceiling: the stars' leaf worn to 0.62 of its cover (the stars, 3.6 % of the field, carried about half of the
+  ceiling's light in the still). Ceiling blue (8, 13, 34), less blue, beam underside (0.245, 0.21, 0.168), plinth stone's mean (0.74, 0.715, 0.655), its
+  sides darkened toward the floor by 0.10 (was 0.20). A first try at the plinth changed the tint handed to `stone`,
+  which the painter overrides: it had no effect, and was found by measuring the map's mean.

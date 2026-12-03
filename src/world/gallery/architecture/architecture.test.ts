@@ -18,6 +18,7 @@ import {
   lightmapUv,
   placementMatrix,
   torchFlicker,
+  type ArchFigureFile,
   type ArchLightFile,
   type ArchLightUniforms,
   type ArchPlacementFile,
@@ -167,17 +168,36 @@ describe('gallery architecture: files', () => {
 
   it('stores each torch as a sheet of its own, as Phase 0 stores baked light', () => {
     const light = JSON.parse(readFileSync(resolve(PUBLIC_DIR, 'lightmaps/lightmaps.json'), 'utf8')) as ArchLightFile;
-    expect(light.encoding).toBe('rgbm_pow4');
+    expect(light.encoding).toBe('packed4_pow4'); // four torches to a sheet, one channel each
+    expect(light.lightColor?.length).toBe(3);
     expect(light.power).toBe(4);
     expect(light.premultiplyAlpha).toBe(false);
     expect(light.layers.length).toBeGreaterThanOrEqual(6);
     const seen = new Set<number>();
+    const slots = new Set<string>();
     for (const layer of light.layers) {
+      expect(layer.channel).toBeGreaterThanOrEqual(0);
+      expect(layer.channel).toBeLessThanOrEqual(3);
+      expect(slots.has(`${layer.file}:${layer.channel}`)).toBe(false);
+      slots.add(`${layer.file}:${layer.channel}`);
       expect(existsSync(resolve(PUBLIC_DIR, 'lightmaps', layer.file))).toBe(true);
       expect(layer.range).toBeGreaterThan(0);
       expect(seen.has(layer.torchIndex)).toBe(false);
       seen.add(layer.torchIndex);
     }
     for (const lit of [0, 1, 2, 8, 9, 10]) expect(seen.has(lit)).toBe(true);
+  });
+
+  it("King 1's own sheets: one a torch that reaches him, in the first bay's form", () => {
+    const file = JSON.parse(readFileSync(resolve(PUBLIC_DIR, 'king1/sheets.json'), 'utf8')) as ArchFigureFile;
+    expect(file.target).toBe('king_left1');
+    expect(file.sheets.length).toBeGreaterThanOrEqual(2);
+    for (const sheet of file.sheets) {
+      expect(existsSync(resolve(PUBLIC_DIR, 'king1', sheet.file))).toBe(true);
+      expect(existsSync(resolve(PUBLIC_DIR, 'king1', sheet.file.replace('.png', '.json')))).toBe(true);
+      expect(sheet.range).toBeGreaterThan(0);
+      expect(sheet.torchIndex).toBeGreaterThanOrEqual(0);
+      expect(sheet.torchIndex).toBeLessThan(16);
+    }
   });
 });

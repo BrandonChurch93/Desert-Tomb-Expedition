@@ -225,6 +225,8 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   // architecture: and the first bay's five parts are hidden once both have loaded (King 1 stays)
   const bay1Ready: Promise<LoadedGalleryBay1 | null> = Promise.all([bay1Loaded, archReady]).then(([b, a]) => { // architecture
     if (a && b) hideBay1Architecture(b.group); // architecture
+    const king1 = a && b ? b.group.getObjectByName('bay1_king_left1') : undefined; // architecture
+    if (a && king1) return a.adoptFigure(king1, 'king1').then(() => b).catch((err) => { console.warn('[gallery.architecture] King 1 keeps the bay\'s light:', err); return b; }); // architecture: King 1 takes the light of every torch that reaches him
     return b; // architecture
   }); // architecture
 
