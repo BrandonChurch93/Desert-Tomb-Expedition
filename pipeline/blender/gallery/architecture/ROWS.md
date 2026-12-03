@@ -555,3 +555,15 @@ In work; nothing here is called built. Take baked from 14:57 (bake13: sixteen to
   pale arrises on ridges) and tilted in the height map; the break's roughness of form 0.022 to 0.032 m; the five
   smallest lumps are out, the others lifted onto the sand; the sand's banks 1.2 times as high.
 - Not begun: a full bake with other kings' sheets (`ARCH_KINGS`); KTX2 and levels of detail (the lead's ruling).
+- MEASURED at `gallery.look` (`lstar_table.md`, median L*; `LOOK`, take `6d23832`, this take under the `look.json` of
+  that take (main `7c371d4`), this take under the landed `look.json` (main `57c9359`: glow 0.16 to 0.05, mirror 1.15 to
+  1.25, the live torches' specular scale 0.22 to 0.08)): plinth fronts 31.79, 28.51, 35.02, 35.20; soffits among the
+  fires 21.80, 15.82, 18.28, 13.86; over the flames 21.56, 26.28, 22.96, 17.59; between them 21.19, 15.90, 21.36, 16.00;
+  ceiling 9.96, 7.55, 10.16, 7.80; upper walls 6.09, 3.08, 4.67, 4.55; lower walls 4.01, 1.76, 3.60, 3.93; far floor
+  41.35, 31.23, 32.41, 32.18; the shafts' sides to the camera 60.59, 37.34, 62.43, 46.87, to the aisle 58.86, 68.59,
+  77.06, 59.35; the wall behind King 1 left 3.91, 3.56, 5.45, 5.52 (saturation 0.50, 0.55, 0.27, 0.30), right 8.06,
+  1.87, 3.32, 2.97. The plinths' faces were made 1.2 times as light in the map's own (sRGB) numbers, which is 1.57 times
+  in luminance: over `LOOK`'s by this measure now.
+- Seen in `gallery.plinth3.aisle`: the break reads facetted; three lumps beside it still show dark under-edges (lifted
+  onto the sand they are open sheets from below). Not mended this round.
+- King 3's soles: 0.0008 to 0.0030 m over the stone, none inside (`king3_contact.md`).
