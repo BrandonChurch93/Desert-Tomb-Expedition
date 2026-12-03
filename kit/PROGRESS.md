@@ -14,16 +14,18 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Quality check: not reached
 - Wake-up: set. Every 15 minutes (:10, :25, :40, :55), "Desert Tomb Expedition - build wake-up", id `5dbbe003-4439-49f4-8420-344b8c6a1a21`, active; each accepted run stands `in_progress` and runs of the next 60 to 75 minutes fail (`overlapping_run`); helpers' reports start the turns.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) First in the next turn: one Session log line with the minute the thirtieth status went out.
+  - (1) First in the next turn: one Session log line with the minute the thirty-first status went out.
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
-  - (3) The audit's helper: task 5 done (`figures-facts.md`, kept and read); kept for task 6, the reading of the bay's branch at its full report (steps (4) and (7)), sent in the next turn.
-  - (4) Reports read against their commits: the bay's (ten, from `92e56f4` to `13515b7`), the audit's (`e1eb124`, with its table of the 101 rows read against the kit row by row), the walk helper's (`bef5f74`, `bbfeb1b`), the kings' (`85eb195`, `48b15fc`).
+  - (3) The audit's helper: tasks 7 and 6 done (5:29 and 5:33 AM MT), both files kept under `out/work/audit/received/`, neither yet read whole; kept for the reading of the kings' branches for `main`.
+  - (4) Reports read against their commits: the bay's (eleven, from `92e56f4` to `a27faeb`), the audit's (`e1eb124`, its table of the 101 rows against the kit), the walk helper's (`bef5f74`, `bbfeb1b`), the kings' (`85eb195`, `48b15fc`, `e697220`, `1522a96`).
   - (5) The walk helper's ten open points: ruled on by the lead, or mailed to the manager where a rule of addendum 006 is the manager's to read; then its branch taken onto `main`, or its end.
-  - (7) The bay's branch: its code without `bpy`, manifest, rows in `ASSETS.md` and `CREDITS.md` read (004 rule 13; 007 rule 11: the row names the route); outputs and those files onto `main` in a lead commit naming branch and commit.
+  - (7) The bay's branch at `a27faeb` onto `main`: task 6's list read whole (66 files STATED, no `bpy` script, `kit/sheets/gallery.md` left out, `ASSETS.md` rows mended to name branch, commit and route), then the lead commit and the four checks.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Whether the steps before the cards of 12:48, 1:00, 1:17 and 1:29 AM MT ran before their cuts or after: looked up in the chat's own record.
-  - (11) The thirty-first status: the last message of its turn, with the clock's tick, by 5:48 AM MT (30 minutes after the tick for the thirtieth) and no sooner than 10 minutes after the thirtieth went out.
-  - (14) Figures on the MPFB route: King 7 and King 2 in clay, follow-up 1 sent to each; next kings 6, 3, 4, 5, 8, then the mask `T-F`, as builders come free; stills opened beside `T-E` and `T-D`.
+  - (11) The thirty-second status: the last message of its turn, with the clock's tick, by 6:10 AM MT (30 minutes after the tick for the thirty-first) and no sooner than 10 minutes after the thirty-first went out.
+  - (14) Figures on the MPFB route: Kings 7 and 2 in second clay, follow-up 2 sent; Kings 6 and 3 started 5:28 AM MT; next kings 4, 5, 8, then the mask `T-F`; stills opened beside `T-E` and `T-D`.
+  - (16) The gallery's architecture: task 7's facts read whole, a brief written from them (pillars, plinths, walls, ceiling, floor, torches), then one builder started from `a27faeb`, in folders of its own.
+  - (17) Pictures kept and not yet shown to Brandon go with the next status unless newer ones replace them: the second clays of Kings 7 and 2, King 2's first colour pass, the bay's still at `gallery.test`.
 - Extensions: 0
 - Shared rules: `kit/shared/` copied from `studio-workflow` at commit: `f3d58b2`, by the planner. The Builder's own copy in Phase 0: done Dec 2, 2026, 5:41 PM MT, at commit `7921650`: five files unchanged, `PERPLEXITY-FACTS.md` not copied (addendum 001, Part E).
 - Review page: the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ (not published; made new at every phase gate; last put up Dec 2, 2026, 9:25 PM MT from commit `d025291`). The public review page on Vercel: none yet.
@@ -91,6 +93,13 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 
 ## Latest pictures
 
+- Dec 3, 2026, 5:40 AM MT (the clock's tick), the thirty-first status. Five files, each a copy made new under `out/work/attach/status31/` from the file in its place:
+  - `Desert Tomb Expedition - Work in Progress 21 - Gallery First Bay in the World - 2720x1530.png`: the world's own still at `gallery.look`, film tier, drawn by the bay's builder on its branch at `a27faeb`, the newest at that view; from `out/work/bay1/received/r0523_world_gallery_look_film_full_a27faeb.png` (sha256 `b4aa3f8980b9ead2bf88653868945493d2d0c3dae3153a8df9f84b40322b1062`). Work in progress, not judged.
+  - `Desert Tomb Expedition - Look Pick - 2720x1530.png`: a copy of `LOOK`, as a file of its own.
+  - `Desert Tomb Expedition - Work in Progress 22 - King Close in the World - 2720x1530.png`: King 1 at the builder's full report on follow-ups 10 and 11, the world's own still at `gallery.king1.close`, film tier, on its branch at `a27faeb`; from `out/work/bay1/received/r0523_world_king1_close_film_full_a27faeb.png` (sha256 `f7efe030333e45db08f047eb5082bbfd31c612aab440163cebd5a62b44b75d95`); beside `T-D` he is the first from the left. Work in progress, not judged.
+  - `Desert Tomb Expedition - Work in Progress 23 - King 2 in the World - 2720x1530.png`: King 2's first still in the world, at `gallery.king2.close`, from its builder's commit `f92611b` (STATED), an earlier colour pass it is making again: the cap covers the eyes and blocks of the staging figure show through; from `out/work/kings/received/r0532_king2_world_close_r2.png` (sha256 `33ec212308043feb1fb7e1a8cb644f0c5a488923e2ba7ae029c3771242f5eb3c`). Work in progress, not judged.
+  - `Desert Tomb Expedition - Preview 02 - Blockout Walk - 1280x720.mp4`: the newest finished preview video, of Phase 2, from `out/work/phase2/Preview 02 - Blockout Walk - 1280x720.mp4`.
+  - Kept and not attached (five files at most), for the next status unless newer ones replace them: King 7's second clay `out/work/kings/received/r0529_king7_clay_front_r2.png` (sha256 `3e00adc57a3beab1fbc0b12cbd00280a5ed2d9842d3cdb3cfa6f4fa06c8757c4`), King 2's second clay `out/work/kings/received/r0532_king2_clay_front_r2.png` (sha256 `b216f3c3ab625a73cda867c784c1a32f16677a2d5bc63317655ec6936b0e1bf0`), King 2's first colour pass `out/work/kings/received/r0532_king2_maps_front_r2.png` (sha256 `002b1dcc6e51240d9f80f14ab8d510e0d08e58d40a8a94295e4d480f46ce42fe`), the bay's still at `gallery.test` `out/work/bay1/received/r0523_world_gallery_test_film_full_a27faeb.png` (sha256 `2d7b13e6dcb90fd6449669ab9472ba0b180ff2b37fe79e77ee250a9414e7c559`).
 - Dec 3, 2026, 5:18 AM MT (the clock's tick), the thirtieth status. Five files, each a copy made new under `out/work/attach/status30/` from the file in its place:
   - `Desert Tomb Expedition - Work in Progress 17 - Gallery First Bay in the World - 2720x1530.png`: the world's own still at `gallery.look`, film tier, drawn by the bay's builder on its branch at `13515b7`, still the newest at that view; from `out/work/bay1/received/r0447_world_gallery_look_film_fu10p1_13515b7.png` (sha256 `5afe7a4ef58595a0d5242c0a5c95e81e67053e6a6e0de5df5b9632f2641e900a`). Work in progress, not judged.
   - `Desert Tomb Expedition - Look Pick - 2720x1530.png`: a copy of `LOOK`, as a file of its own.
@@ -211,14 +220,14 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 Last tick of `npm run clock`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 3, 2026, 5:18 AM MT
+Quality clock of Desert Tomb Expedition, Dec 3, 2026, 5:40 AM MT
 - Quality hours: 0.00 used of 36, 36.00 left. The clock is not started: it starts when the first unit has no stand-in left in it.
 - Half is held back for the finished film: until the build team has finished, 18.00 hours may be used, and 18.00 of those are left.
 - Project's score: none yet. No unit has been judged. The aim is 9, the minimum 7.
 - Lowest unit: none yet.
-- Build time, measured only, with no cap: Phase 0: 3.47 h, Phase 2: 1.07 h, Phase 3: 6.79 h.
+- Build time, measured only, with no cap: Phase 0: 3.47 h, Phase 2: 1.07 h, Phase 3: 7.16 h.
 - Last status: 0 minutes ago. The next is due within 30 minutes, and not sooner than 10.
-- This tick added 0.0 minutes to the quality clock and 23.8 minutes to the build time.
+- This tick added 0.0 minutes to the quality clock and 22.2 minutes to the build time.
 ```
 
 ## Phases
@@ -695,12 +704,14 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder` (own machine, limit 5:30 AM MT): branch at `13515b7` (first report on follow-up 10, 4:47 AM MT); follow-up 11 sent: crown as one surface, shafts, robe colours, plinth, pillar, after its own three faults.
-- Branch `agent/blender-gallery-bay1` (`13515b7`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
-- `/root/ruling_audit_and_gate_builder` (own machine; branch `agent/ruling-parts-gate` at `e1eb124`, on `main` since the merge `152475e`): task 5 done at 4:42 AM MT; kept for task 6, the reading of the bay's branch at its full report.
+- `/root/gallery_bay1_blender_builder` (own machine): branch at `a27faeb` (full report 5:23 AM MT); follow-up 12 sent: King 1 alone (eyes, collar, crown, sceptre discs, measures, gold); first report by about 5:52 AM MT, limit about 6:27 AM MT.
+- Branch `agent/blender-gallery-bay1` (`a27faeb`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
+- `/root/ruling_audit_and_gate_builder` (own machine; branch `agent/ruling-parts-gate` at `e1eb124`, on `main` since the merge `152475e`): tasks 7 and 6 done, 5:29 and 5:33 AM MT; kept for the reading of the kings' branches for `main`.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
-- `/root/king7_mpfb_figure_builder` (own machine; started 4:51 AM MT, limit 6:51 AM MT): King 7 of `T-E` at right 1, MPFB route; branch `agent/king7-mpfb` at `48b15fc`, never merged into `main`; report 1 at 5:12 AM MT, in clay; follow-up 1 sent.
-- `/root/king2_mpfb_figure_builder` (own machine; started 4:51 AM MT, limit 6:51 AM MT): King 2 of `T-D` at right 2, MPFB route; branch `agent/king2-mpfb` at `85eb195`, never merged into `main`; report 1 at 5:10 AM MT, in clay; follow-up 1 sent.
+- `/root/king7_mpfb_figure_builder` (own machine; started 4:51 AM MT, limit 6:51 AM MT): King 7 of `T-E` at right 1, MPFB route; branch `agent/king7-mpfb` at `1522a96`, never merged into `main`; report 2 at 5:29 AM MT, second clay; follow-up 2 sent.
+- `/root/king2_mpfb_figure_builder` (own machine; started 4:51 AM MT, limit 6:51 AM MT): King 2 of `T-D` at right 2, MPFB route; branch `agent/king2-mpfb` at `e697220`, never merged into `main`; report 2 at 5:32 AM MT, in colour; follow-up 2 sent.
+- `/root/king6_mpfb_figure_builder` (own machine; started 5:28 AM MT, limit 7:28 AM MT): King 6 of `T-E` at left 2, MPFB route; branch `agent/king6-mpfb` from `a27faeb`, not yet pushed, never merged into `main`; first report within 25 minutes.
+- `/root/king3_mpfb_figure_builder` (own machine; started 5:28 AM MT, limit 7:28 AM MT): King 3 of `T-D` at left 3, MPFB route; branch `agent/king3-mpfb` from `a27faeb`, not yet pushed, never merged into `main`; first report within 25 minutes.
 
 ## Rounds
 
@@ -991,6 +1002,26 @@ none
   - 5:18 AM MT: follow-up 1 went to each of the two after the clock read 5:13:59 AM MT, with the three sentences and the bundle rule: what the lead sees, heaviest first; large form until the outline holds.
   - 5:18 AM MT: the thirtieth status, the clock ticked for it: after this commit follow the one mail to the manager, five fresh copies from `out/work/attach/status30/` attached, and the status as the turn's last message.
   - 5:19 AM MT: open step (1): the twenty-ninth status went out after the cut of about 4:56 AM MT and before the card's reading of 5:12 AM MT; its minute: UNKNOWN, before 5:10 AM MT.
+  - 5:32 AM MT: compaction, the forty-second; the picture check passed.
+  - 5:40 AM MT: open step (1): the thirtieth status went out after the mail of 5:20 AM MT and before the bay builder's report, stamped 5:23 AM MT; its minute was not read from a clock.
+  - 5:40 AM MT: the bay builder's full report came at 5:23 AM MT: branch at `a27faeb` (MEASURED by fetch); three film-tier stills kept as `r0523_*` under `out/work/bay1/received/`, sha256 of each as given (MEASURED); four checks pass (STATED).
+  - 5:40 AM MT: opened unmarked (addendum 007, rule 5, lines 1 to 4): the close still beside `T-D`, the look still beside `LOOK`, the two keys opened with them.
+  - 5:40 AM MT: seen beside `T-D`: eyes read closed; collar ragged with a square tab at the throat; crown one surface but faceted like folded metal and too wide; sceptre heads balls, not discs; gold even and new.
+  - 5:40 AM MT: seen beside `LOOK`: the pillar's shaft pale and grainy, not mirror gold; its base chevrons small and dense where `LOOK` has few large ones; the plinth a wide pale box; the wall's orange patch garish.
+  - 5:40 AM MT: the builder's own table at `a27faeb` (STATED): forearm 0.0674 H against the sheet's 0.0455 H, chin 0.029 H off, feet 11.6 cm apart.
+  - 5:40 AM MT: follow-up 12 went to the bay builder after the clock read 5:24:31 AM MT, with the three sentences: King 1 alone from now on; eyes, collar, crown, sceptre discs, measures, gold; limit 60 minutes.
+  - 5:40 AM MT: decided by the lead: the bay's pillar, plinth, wall and torch stay as at `a27faeb` and go to a builder of the gallery's architecture, in folders of its own, once its facts are read.
+  - 5:40 AM MT: tasks 7 and 6 went to the audit's helper before the clock read 5:27:25 AM MT, with the three sentences: the architecture's facts for a brief; the bay's branch read for `main`.
+  - 5:40 AM MT: two figure builders started (clock read 5:28:27 AM MT) after the forty-second cut and before the card's reading of 5:31 AM MT (rule 1; not taken back): King 6 (left 2), King 3 (left 3).
+  - 5:40 AM MT: their branches `agent/king6-mpfb` and `agent/king3-mpfb` start at `a27faeb`; the message carries `figure-brief-01.md` as an attached copy, the three sentences, the limit of 120 minutes and what the first two clays taught.
+  - 5:40 AM MT: King 7's builder reported again at 5:29 AM MT and King 2's at 5:32 AM MT: branches at `1522a96` and `e697220` (MEASURED by fetch); second clay stills; King 2 with a first colour pass.
+  - 5:40 AM MT: their five files kept under `out/work/kings/received/` as `r0529_king7_*` and `r0532_king2_*`, four pictures 2720x1530 and a table, sha256 of each as given (MEASURED); opened unmarked, the clays beside `T-E` and `T-D`.
+  - 5:40 AM MT: seen, King 7: cap, eyes and arms better; shoulders fall like a bottle's; collar a thick roll; blades upright at the outer chest, not leaning from fists at mid-chest; forearms low; rings on the robe.
+  - 5:40 AM MT: seen, King 2: the outline holds; cap a tall bucket; horns closed rolls at the cap's sides; shin shows above the feet; the colour pass hammered and dark, scales long drops, staging blocks showing through.
+  - 5:40 AM MT: follow-up 2 went to each of the two while the clock read 5:37:15 AM MT, with the three sentences: one round on these points, then on without waiting; limits unchanged.
+  - 5:40 AM MT: the audit's helper sent task 7's facts at 5:29 AM MT and task 6's at 5:33 AM MT (STATED); kept as `r0529_gallery-architecture-facts.md` and `r0533_bay1-landing-facts.md` under `out/work/audit/received/`; neither yet read whole.
+  - 5:40 AM MT: task 6 (STATED): 66 files for the lead commit, the 7 `bpy` scripts and `kit/sheets/gallery.md` left out; `ASSETS.md` rows name neither branch, commit nor the MPFB route and conflict with `main`.
+  - 5:40 AM MT: the thirty-first status, the clock ticked for it: after this commit follow the one mail to the manager, five fresh copies from `out/work/attach/status31/` attached, and the status as the turn's last message.
 
 ## From planning (Dec 1, 2026)
 
