@@ -147,6 +147,7 @@ export function applyArchLight(
     uGalleryGain: uniforms.uArchGain,
     uGalleryGlow: uniforms.uArchGlow,
     uGalleryEnv: uniforms.uArchEnv,
+    uGalleryLocalCapture: { value: 0.0 },
     uGalleryTint: uniforms.uArchTint,
     uGalleryFixed: uniforms.uArchFixed,
   };

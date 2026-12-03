@@ -19,6 +19,8 @@ export interface GalleryLightingConfig {
   readonly glow: number;
   readonly envKnee: number;
   readonly mirror: number;
+  readonly goldMirror: number;
+  readonly goldFirePointHdr: number;
   readonly torchLightCap: number;
   readonly torchLiveStrength: number;
   readonly torchLiveDistanceM: number;
@@ -40,6 +42,8 @@ export const GALLERY_LIGHTING_CONFIG: GalleryLightingConfig = {
   glow: rawGalleryLighting.glow ?? 0.3,
   envKnee: rawGalleryLighting.envKnee ?? 0.2,
   mirror: rawGalleryLighting.mirror ?? 1.6,
+  goldMirror: rawGalleryLighting.goldMirror ?? 2.4,
+  goldFirePointHdr: rawGalleryLighting.goldFirePointHdr ?? 22.0,
   torchLightCap: rawGalleryLighting.torchLightCap ?? 1.5,
   torchLiveStrength: rawGalleryLighting.torchLiveStrength ?? 3.2,
   torchLiveDistanceM: rawGalleryLighting.torchLiveDistanceM ?? 14.5,
@@ -79,8 +83,10 @@ export interface GalleryLightUniforms {
   uGalleryGain: { value: number };
   /** Indirect specular glow share of baked firelight from look.file. */
   uGalleryGlow: { value: number };
-  /** Luminance knee for envMap mirroring (keeps unlit dark surfaces dark). */
+  /** Luminance knee for envMap mirroring (keeps unlit dark surfaces dark under zone capture). */
   uGalleryEnv: { value: number };
+  /** 1.0 when material uses its own per-gold local CubeCamera capture (no diffuse-crushing knee), 0.0 for zone capture. */
+  uGalleryLocalCapture: { value: number };
   /** Per-channel tint = look.file flameColorLinear / bakeLampColor. */
   uGalleryTint: { value: THREE.Vector3 };
   /** Fixed torch live-light distances (x, y) whose diffuse is stripped, plus optional glint scale (z). */
@@ -95,6 +101,7 @@ export interface CreateGalleryLightUniformsOptions {
   readonly lighting?: GalleryLightingConfig;
   readonly fixedLightDistances?: readonly [number, number];
   readonly secondFixedGlintScale?: number;
+  readonly localCapture?: boolean;
 }
 
 /** Creates a standard GalleryLightUniforms bundle initialized from config/look.json. */
@@ -110,6 +117,7 @@ export function createGalleryLightUniforms(
     uGalleryGain: { value: cfg.gain },
     uGalleryGlow: { value: cfg.glow },
     uGalleryEnv: { value: cfg.envKnee },
+    uGalleryLocalCapture: { value: options.localCapture ? 1.0 : 0.0 },
     uGalleryTint: { value: computeBakeTint(cfg.flameColorLinear, options.bakeLampColor) },
     uGalleryFixed: {
       value: new THREE.Vector3(fixedDist[0], fixedDist[1], options.secondFixedGlintScale ?? 1.0),
@@ -156,6 +164,7 @@ export function applyGalleryFireLight(
     shader.uniforms.uGalleryGain = uniforms.uGalleryGain;
     shader.uniforms.uGalleryGlow = uniforms.uGalleryGlow;
     shader.uniforms.uGalleryEnv = uniforms.uGalleryEnv;
+    shader.uniforms.uGalleryLocalCapture = uniforms.uGalleryLocalCapture;
     shader.uniforms.uGalleryTint = uniforms.uGalleryTint;
     shader.uniforms.uGalleryFixed = uniforms.uGalleryFixed;
 
@@ -240,6 +249,7 @@ export function applyGalleryFireLight(
         uniform float uGalleryGain;
         uniform float uGalleryGlow;
         uniform float uGalleryEnv;
+        uniform float uGalleryLocalCapture;
         uniform vec3 uGalleryTint;
         uniform vec3 uGalleryFixed;
         uniform float uGalleryMax;
@@ -255,7 +265,8 @@ export function applyGalleryFireLight(
         iblIrradiance = vec3( 0.0 );
         irradiance += galleryLight * uGalleryGain;
         float galleryLum = dot( galleryLight, vec3( 0.3, 0.5, 0.2 ) );
-        radiance = radiance * ( galleryLum / ( galleryLum + uGalleryEnv ) ) + galleryLight * uGalleryGlow;`,
+        float galleryEnvWeight = mix( galleryLum / ( galleryLum + uGalleryEnv ), 1.0, uGalleryLocalCapture );
+        radiance = radiance * galleryEnvWeight + galleryLight * uGalleryGlow;`,
       );
   };
   material.needsUpdate = true;
@@ -266,16 +277,28 @@ export interface GoldCaptureTarget {
   readonly object: THREE.Object3D;
   readonly position: readonly [number, number, number];
   readonly materials: readonly THREE.MeshStandardMaterial[];
+  readonly uniforms?: GalleryLightUniforms;
 }
 
 export interface GalleryEnvCaptureStats {
+  readonly tier: string;
   readonly mode: 'per-gold' | 'zone';
   readonly perGoldTargetsCaptured: number;
+  readonly zoneCaptureCount: number;
+  readonly perGoldCaptureCount: number;
+  readonly gpuBytes: number;
 }
 
 export interface GalleryEnvCapture {
+  readonly firePointsGroup: THREE.Group;
   readonly registerMaterial: (material: THREE.MeshStandardMaterial) => void;
   readonly registerGoldTarget: (target: GoldCaptureTarget) => void;
+  readonly setLitFires: (
+    positions: readonly (readonly [number, number, number])[],
+    litFlags: readonly boolean[],
+    tick: number,
+    seed: number,
+  ) => void;
   readonly markDirty: () => void;
   readonly setTier: (tier: string) => void;
   readonly setPerGoldAllowed: (allowed: boolean) => void;
@@ -283,6 +306,31 @@ export interface GalleryEnvCapture {
   readonly update: (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) => void;
   readonly getStats: () => GalleryEnvCaptureStats;
   readonly dispose: () => void;
+}
+
+/** Deterministic fire-point motion and intensity as a pure function of (tick, seed, index). */
+export function evaluateFirePointMotion(
+  tick: number,
+  seed: number,
+  index: number,
+): { readonly dx: number; readonly dy: number; readonly dz: number; readonly intensity: number } {
+  const phase = (seed * 1.6180339 + index * 2.3999632) % 62.831853;
+  const t = tick / 60;
+  const dx = Math.sin(t * 7.3 + phase) * 0.018 + Math.sin(t * 13.7 + phase * 1.9) * 0.008;
+  const dy = Math.sin(t * 9.1 + phase * 1.3) * 0.024 + Math.cos(t * 17.3 + phase * 0.7) * 0.01;
+  const dz = Math.cos(t * 6.7 + phase * 1.7) * 0.018 + Math.sin(t * 11.9 + phase * 2.1) * 0.008;
+  const flicker =
+    1.0 +
+    0.16 * Math.sin(t * 6.2 + phase) +
+    0.09 * Math.sin(t * 11.7 + phase * 2.3) +
+    0.05 * Math.cos(t * 19.3 + phase * 0.5);
+  return { dx, dy, dz, intensity: Math.max(0.65, flicker) };
+}
+
+function estimatePmremBytes(target: THREE.WebGLRenderTarget | null): number {
+  if (!target) return 0;
+  // HalfFloat RGBA = 8 bytes/pixel (4 channels x 2 bytes)
+  return target.width * target.height * 8;
 }
 
 function detectInitialTier(): string {
@@ -296,15 +344,19 @@ function detectInitialTier(): string {
 
 /**
  * Shared room reflection capture (CubeCamera -> PMREM) for every loader in the Gallery of Kings.
- * Re-captures whenever a fire is lit or a new torch sheet arrives. At the film tier, captures a
- * dedicated probe at each nearby gold hero's position when per-gold capture is enabled; otherwise
- * falls back to the zone capture. (Deterministic: reads no wall clock inside src/.)
+ * - Fallback (rough / headset): one zone capture re-made when the set of lit fires changes.
+ * - Planned (film tier): each gold thing near the view reflects a capture taken where it stands,
+ *   with the lit fires in it as bright moving HDR points (pure function of tick and seed;
+ *   never visible in the main render).
  */
 export function createGalleryEnvCapture(
   look: GalleryLightingConfig = GALLERY_LIGHTING_CONFIG,
 ): GalleryEnvCapture {
   const mirror = look.mirror;
+  const goldMirror = look.goldMirror;
   const size = look.filmPerGoldCaptureSize;
+  const cubeBytesEach = size * size * 6 * 8; // RGBA16F x 6 faces
+
   const zoneCubeTarget = new THREE.WebGLCubeRenderTarget(size, { type: THREE.HalfFloatType });
   zoneCubeTarget.texture.colorSpace = THREE.LinearSRGBColorSpace;
   const zoneCubeCamera = new THREE.CubeCamera(0.1, 60, zoneCubeTarget);
@@ -314,32 +366,111 @@ export function createGalleryEnvCapture(
   goldCubeTarget.texture.colorSpace = THREE.LinearSRGBColorSpace;
   const goldCubeCamera = new THREE.CubeCamera(0.1, 60, goldCubeTarget);
 
+  // Capture-only HDR fire points: hidden during main render, shown only inside CubeCamera.update()
+  // so gold reflects lit fires as bright moving points without altering visible flame meshes.
+  const firePointsGroup = new THREE.Group();
+  firePointsGroup.name = 'gallery_env_capture_fire_points';
+  firePointsGroup.visible = false;
+  const firePointGeom = new THREE.SphereGeometry(0.11, 10, 8);
+  const firePointMeshes: THREE.Mesh[] = [];
+  const firePointMats: THREE.MeshBasicMaterial[] = [];
+
   const materials = new Set<THREE.MeshStandardMaterial>();
   const goldTargets = new Map<string, GoldCaptureTarget>();
   const perGoldEnvTargets = new Map<string, THREE.WebGLRenderTarget>();
 
   let pmrem: THREE.PMREMGenerator | null = null;
   let zoneEnvTarget: THREE.WebGLRenderTarget | null = null;
-  let dirty = mirror > 0;
+  let zoneDirty = mirror > 0;
+  let perGoldDirty = mirror > 0;
   let capturing = false;
   let tier = detectInitialTier();
   let perGoldAllowed = look.filmPerGoldCapture;
+  let lastLitKey = '';
+  let lastTick = -1;
+  let zoneCaptureCount = 0;
+  let perGoldCaptureCount = 0;
+
   let lastStats: GalleryEnvCaptureStats = {
+    tier,
     mode: 'zone',
     perGoldTargetsCaptured: 0,
+    zoneCaptureCount: 0,
+    perGoldCaptureCount: 0,
+    gpuBytes: cubeBytesEach * 2,
   };
 
-  const applyEnv = (mat: THREE.MeshStandardMaterial, tex: THREE.Texture): void => {
-    if (mat.envMap !== tex || mat.envMapIntensity !== mirror) {
+  const applyEnv = (mat: THREE.MeshStandardMaterial, tex: THREE.Texture, intensity: number): void => {
+    if (mat.envMap !== tex || mat.envMapIntensity !== intensity) {
       mat.envMap = tex;
-      mat.envMapIntensity = mirror;
+      mat.envMapIntensity = intensity;
       mat.needsUpdate = true;
     }
   };
 
+  const setLitFires = (
+    positions: readonly (readonly [number, number, number])[],
+    litFlags: readonly boolean[],
+    tick: number,
+    seed: number,
+  ): void => {
+    while (firePointMeshes.length < positions.length) {
+      const mat = new THREE.MeshBasicMaterial({
+        color: new THREE.Color(1, 1, 1),
+        toneMapped: false,
+      });
+      const mesh = new THREE.Mesh(firePointGeom, mat);
+      mesh.frustumCulled = false;
+      firePointsGroup.add(mesh);
+      firePointMeshes.push(mesh);
+      firePointMats.push(mat);
+    }
+
+    let litKey = '';
+    for (let i = 0; i < positions.length; i++) {
+      const isLit = Boolean(litFlags[i]);
+      litKey += isLit ? '1' : '0';
+      const mesh = firePointMeshes[i]!;
+      const mat = firePointMats[i]!;
+      mesh.visible = isLit;
+      if (isLit) {
+        const pos = positions[i]!;
+        const motion = evaluateFirePointMotion(tick, seed, i);
+        mesh.position.set(pos[0] + motion.dx, pos[1] + 0.14 + motion.dy, pos[2] + motion.dz);
+        const hdr = look.goldFirePointHdr * motion.intensity;
+        mat.color.setRGB(
+          look.flameColorLinear[0] * hdr,
+          look.flameColorLinear[1] * hdr,
+          look.flameColorLinear[2] * hdr,
+          THREE.LinearSRGBColorSpace,
+        );
+      }
+    }
+
+    if (litKey !== lastLitKey) {
+      lastLitKey = litKey;
+      zoneDirty = mirror > 0;
+      perGoldDirty = mirror > 0;
+    } else if (tier === 'film' && perGoldAllowed && tick !== lastTick && litKey.includes('1')) {
+      perGoldDirty = mirror > 0;
+    }
+    lastTick = tick;
+  };
+
+  const computeGpuBytes = (): number => {
+    let total = cubeBytesEach * 2 + estimatePmremBytes(zoneEnvTarget);
+    for (const t of perGoldEnvTargets.values()) total += estimatePmremBytes(t);
+    return total;
+  };
+
   const update = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera): void => {
-    if (!dirty || capturing || mirror <= 0) return;
-    dirty = false;
+    const needZone = zoneDirty;
+    const wantPerGold = tier === 'film' && perGoldAllowed && goldTargets.size > 0;
+    const needPerGold = wantPerGold && (perGoldDirty || needZone);
+    if ((!needZone && !needPerGold) || capturing || mirror <= 0) return;
+
+    zoneDirty = false;
+    perGoldDirty = false;
     capturing = true;
 
     const prevTarget = renderer.getRenderTarget();
@@ -347,22 +478,25 @@ export function createGalleryEnvCapture(
     const prevShadow = renderer.shadowMap.autoUpdate;
     renderer.xr.enabled = false;
     renderer.shadowMap.autoUpdate = false;
+    firePointsGroup.visible = true;
 
     let capturedGold = 0;
 
     try {
-      zoneCubeCamera.update(renderer, scene);
       pmrem = pmrem ?? new THREE.PMREMGenerator(renderer);
-      const nextZone = pmrem.fromCubemap(zoneCubeTarget.texture);
 
-      for (const mat of materials) {
-        applyEnv(mat, nextZone.texture);
+      if (needZone || !zoneEnvTarget) {
+        zoneCubeCamera.update(renderer, scene);
+        const nextZone = pmrem.fromCubemap(zoneCubeTarget.texture);
+        for (const mat of materials) {
+          applyEnv(mat, nextZone.texture, mirror);
+        }
+        zoneEnvTarget?.dispose();
+        zoneEnvTarget = nextZone;
+        zoneCaptureCount += 1;
       }
-      zoneEnvTarget?.dispose();
-      zoneEnvTarget = nextZone;
 
-      // Film-tier per-gold-hero capture when within near distance
-      if (tier === 'film' && perGoldAllowed && goldTargets.size > 0) {
+      if (wantPerGold && zoneEnvTarget) {
         const camPos = new THREE.Vector3();
         camera.getWorldPosition(camPos);
         const nearSq = look.filmPerGoldCaptureNearM * look.filmPerGoldCaptureNearM;
@@ -372,7 +506,8 @@ export function createGalleryEnvCapture(
           const dy = target.position[1] - camPos.y;
           const dz = target.position[2] - camPos.z;
           if (dx * dx + dy * dy + dz * dz > nearSq) {
-            for (const mat of target.materials) applyEnv(mat, nextZone.texture);
+            if (target.uniforms) target.uniforms.uGalleryLocalCapture.value = 0.0;
+            for (const mat of target.materials) applyEnv(mat, zoneEnvTarget.texture, mirror);
             continue;
           }
 
@@ -382,24 +517,36 @@ export function createGalleryEnvCapture(
             goldCubeCamera.position.set(target.position[0], target.position[1], target.position[2]);
             goldCubeCamera.update(renderer, scene);
             const nextGold = pmrem.fromCubemap(goldCubeTarget.texture);
-            for (const mat of target.materials) applyEnv(mat, nextGold.texture);
+            if (target.uniforms) target.uniforms.uGalleryLocalCapture.value = 1.0;
+            for (const mat of target.materials) applyEnv(mat, nextGold.texture, goldMirror);
             perGoldEnvTargets.get(target.id)?.dispose();
             perGoldEnvTargets.set(target.id, nextGold);
             capturedGold += 1;
+            perGoldCaptureCount += 1;
           } finally {
             target.object.visible = wasVisible;
           }
         }
+      } else if (zoneEnvTarget) {
+        for (const target of goldTargets.values()) {
+          if (target.uniforms) target.uniforms.uGalleryLocalCapture.value = 0.0;
+          for (const mat of target.materials) applyEnv(mat, zoneEnvTarget.texture, mirror);
+        }
       }
 
       lastStats = {
+        tier,
         mode: capturedGold > 0 ? 'per-gold' : 'zone',
         perGoldTargetsCaptured: capturedGold,
+        zoneCaptureCount,
+        perGoldCaptureCount,
+        gpuBytes: computeGpuBytes(),
       };
     } catch (err) {
       console.warn('[gallery.lighting] room mirror capture failed:', err);
     }
 
+    firePointsGroup.visible = false;
     renderer.xr.enabled = prevXr;
     renderer.shadowMap.autoUpdate = prevShadow;
     renderer.setRenderTarget(prevTarget);
@@ -409,32 +556,37 @@ export function createGalleryEnvCapture(
   };
 
   return {
+    firePointsGroup,
     registerMaterial: (mat) => {
       materials.add(mat);
-      if (zoneEnvTarget) applyEnv(mat, zoneEnvTarget.texture);
-      else dirty = mirror > 0;
+      if (zoneEnvTarget) applyEnv(mat, zoneEnvTarget.texture, mirror);
+      else zoneDirty = mirror > 0;
     },
     registerGoldTarget: (target) => {
       goldTargets.set(target.id, target);
       for (const mat of target.materials) {
         materials.add(mat);
-        if (zoneEnvTarget) applyEnv(mat, zoneEnvTarget.texture);
+        if (zoneEnvTarget) applyEnv(mat, zoneEnvTarget.texture, mirror);
       }
-      dirty = mirror > 0;
+      perGoldDirty = mirror > 0;
+      zoneDirty = mirror > 0;
     },
+    setLitFires,
     markDirty: () => {
-      dirty = mirror > 0;
+      zoneDirty = mirror > 0;
+      perGoldDirty = mirror > 0;
     },
     setTier: (nextTier) => {
       if (nextTier !== tier) {
         tier = nextTier;
-        dirty = mirror > 0;
+        zoneDirty = mirror > 0;
+        perGoldDirty = mirror > 0;
       }
     },
     setPerGoldAllowed: (allowed) => {
       if (allowed !== perGoldAllowed) {
         perGoldAllowed = allowed;
-        dirty = mirror > 0;
+        perGoldDirty = mirror > 0;
       }
     },
     isCapturing: () => capturing,
@@ -447,6 +599,8 @@ export function createGalleryEnvCapture(
       pmrem?.dispose();
       zoneCubeTarget.dispose();
       goldCubeTarget.dispose();
+      firePointGeom.dispose();
+      for (const m of firePointMats) m.dispose();
     },
   };
 }

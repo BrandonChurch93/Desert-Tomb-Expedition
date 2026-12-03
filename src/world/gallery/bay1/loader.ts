@@ -40,46 +40,6 @@ export const BAY1_PARTS: readonly Bay1PartDef[] = [
     normal: `${BAY1_BASE_URL}/maps/king_left1_normal.png`,
     orm: `${BAY1_BASE_URL}/maps/king_left1_orm.png`,
   },
-  {
-    id: 'plinth_left1',
-    partId: 'gallery.plinths-under-the-kings',
-    glb: `${BAY1_BASE_URL}/plinth_left1.glb`,
-    albedo: `${BAY1_BASE_URL}/maps/plinth_left1_albedo.png`,
-    normal: `${BAY1_BASE_URL}/maps/plinth_left1_normal.png`,
-    orm: `${BAY1_BASE_URL}/maps/plinth_left1_orm.png`,
-  },
-  {
-    id: 'pillar_left2',
-    partId: 'pillars.painted-gilded-columns-and-pillars',
-    glb: `${BAY1_BASE_URL}/pillar_left2.glb`,
-    albedo: `${BAY1_BASE_URL}/maps/pillar_left2_albedo.png`,
-    normal: `${BAY1_BASE_URL}/maps/pillar_left2_normal.png`,
-    orm: `${BAY1_BASE_URL}/maps/pillar_left2_orm.png`,
-  },
-  {
-    id: 'torch_left2',
-    partId: 'ramp.wall-torches-in-holders',
-    glb: `${BAY1_BASE_URL}/torch_left2.glb`,
-    albedo: `${BAY1_BASE_URL}/maps/torch_left2_albedo.png`,
-    normal: `${BAY1_BASE_URL}/maps/torch_left2_normal.png`,
-    orm: `${BAY1_BASE_URL}/maps/torch_left2_orm.png`,
-  },
-  {
-    id: 'wall_left_bay1',
-    partId: 'gallery.painted-side-walls-of-the-gallery',
-    glb: `${BAY1_BASE_URL}/wall_left_bay1.glb`,
-    albedo: `${BAY1_BASE_URL}/maps/wall_left_bay1_albedo.png`,
-    normal: `${BAY1_BASE_URL}/maps/wall_left_bay1_normal.png`,
-    orm: `${BAY1_BASE_URL}/maps/wall_left_bay1_orm.png`,
-  },
-  {
-    id: 'floor_bay1',
-    partId: 'ramp.stone-floor-slabs',
-    glb: `${BAY1_BASE_URL}/floor_bay1.glb`,
-    albedo: `${BAY1_BASE_URL}/maps/floor_bay1_albedo.png`,
-    normal: `${BAY1_BASE_URL}/maps/floor_bay1_normal.png`,
-    orm: `${BAY1_BASE_URL}/maps/floor_bay1_orm.png`,
-  },
 ] as const;
 
 export const BAY1_FIRE_POSITION: readonly [number, number, number] = [-3.4, -1.0, -77.35];
@@ -128,38 +88,20 @@ export async function loadGalleryBay1(
   const gltfLoader = new GLTFLoader();
   const texLoader = new THREE.TextureLoader();
 
-  const [metaRes, king1MetaRes] = await Promise.all([
-    fetch(`${baseUrl}/fires_left2.json`),
-    fetch(`${baseUrl}/fires_left2_king1.json`),
-  ]);
-  if (!metaRes.ok) {
-    throw new Error(`Failed to load Bay Left 1 lightmap metadata: ${metaRes.status}`);
-  }
+  const king1MetaRes = await fetch(`${baseUrl}/fires_left2_king1.json`);
   if (!king1MetaRes.ok) {
     throw new Error(`Failed to load King 1 lightmap metadata: ${king1MetaRes.status}`);
   }
-  const lightmapMeta = (await metaRes.json()) as LightmapMeta;
   const king1LightmapMeta = (await king1MetaRes.json()) as LightmapMeta;
 
-  // Load Phase 0 RGBM power 4 lightmaps: linear color space, unassociated alpha, top row first (flipY = false for glTF UV1)
-  const [lmTex, king1LmTex] = await Promise.all([
-    loadTexture(texLoader, `${baseUrl}/fires_left2.png`, THREE.NoColorSpace, false),
-    loadTexture(texLoader, `${baseUrl}/fires_left2_king1.png`, THREE.NoColorSpace, false),
-  ]);
-  for (const t of [lmTex, king1LmTex]) {
-    t.premultiplyAlpha = false;
-    t.generateMipmaps = false;
-    t.minFilter = THREE.LinearFilter;
-    t.magFilter = THREE.LinearFilter;
-    t.needsUpdate = true;
-  }
+  // Load Phase 0 RGBM power 4 lightmap: linear color space, unassociated alpha, top row first (flipY = false for glTF UV1)
+  const king1LmTex = await loadTexture(texLoader, `${baseUrl}/fires_left2_king1.png`, THREE.NoColorSpace, false);
+  king1LmTex.premultiplyAlpha = false;
+  king1LmTex.generateMipmaps = false;
+  king1LmTex.minFilter = THREE.LinearFilter;
+  king1LmTex.magFilter = THREE.LinearFilter;
+  king1LmTex.needsUpdate = true;
 
-  const lmUniforms = createGalleryLightUniforms({
-    lightTex: lmTex,
-    range: lightmapMeta.range,
-    intensity: 1.0,
-    bakeLampColor: lightmapMeta.lightColor ?? BAY1_BAKE_LAMP_COLOR,
-  });
   const king1LmUniforms = createGalleryLightUniforms({
     lightTex: king1LmTex,
     range: king1LightmapMeta.range,
@@ -178,7 +120,7 @@ export async function loadGalleryBay1(
   };
 
   const meshes: THREE.Mesh[] = [];
-  const disposables: Array<{ dispose(): void }> = [lmTex, king1LmTex];
+  const disposables: Array<{ dispose(): void }> = [king1LmTex];
 
   for (const part of BAY1_PARTS) {
     const glbUrl = part.glb.replace(BAY1_BASE_URL, baseUrl);
@@ -207,7 +149,7 @@ export async function loadGalleryBay1(
       metalness: 1.0,
     });
     applyGalleryFireLight(mat, {
-      uniforms: part.id === 'king_left1' ? king1LmUniforms : lmUniforms,
+      uniforms: king1LmUniforms,
       instanced: false,
       decodeRgbmPow4: true,
     });
@@ -236,26 +178,22 @@ export async function loadGalleryBay1(
     group.add(gltf.scene);
 
     if (options.envCapture) {
-      if (part.id === 'king_left1') {
-        options.envCapture.registerGoldTarget({
-          id: 'king_left1',
-          object: gltf.scene,
-          position: KING1_CAPTURE_POSITION,
-          materials: [mat],
-        });
-      } else {
-        options.envCapture.registerMaterial(mat);
-      }
+      options.envCapture.registerGoldTarget({
+        id: 'king_left1',
+        object: gltf.scene,
+        position: KING1_CAPTURE_POSITION,
+        materials: [mat],
+        uniforms: king1LmUniforms,
+      });
     }
   }
 
-  const flame = createBay1TorchFlame(lightmapMeta.firePosition ?? BAY1_FIRE_POSITION, seed);
+  const flame = createBay1TorchFlame(king1LightmapMeta.firePosition ?? BAY1_FIRE_POSITION, seed);
   group.add(flame.group, flame.light);
 
   const setTorchLit = (lit: boolean, tick = 0): void => {
     const flicker = flame.update(lit, tick);
     const intensity = lit ? flicker : 0.0;
-    lmUniforms.uGalleryIntensity.value = intensity;
     king1LmUniforms.uGalleryIntensity.value = intensity;
   };
 
@@ -263,7 +201,7 @@ export async function loadGalleryBay1(
     group,
     meshes,
     flame,
-    lightmapMeta,
+    lightmapMeta: king1LightmapMeta,
     setTorchLit,
     dispose: () => {
       flame.dispose();
