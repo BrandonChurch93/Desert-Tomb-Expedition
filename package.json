@@ -19,7 +19,8 @@
     "look": "node tools/look.mjs",
     "phase0-report": "node tools/phase0-report.mjs",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "review-page": "node tools/review-page.mjs"
   },
   "dependencies": {
     "@iwsdk/core": "1.1.0",
