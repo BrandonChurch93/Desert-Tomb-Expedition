@@ -1,0 +1,332 @@
+{
+  "project": "Desert Tomb Expedition",
+  "version": 1,
+  "timingSource": "grid",
+  "grid": {
+    "bpm": 120,
+    "beatsPerBar": 4,
+    "secondsPerBar": 2,
+    "fps": 30,
+    "framesPerBar": 60
+  },
+  "limits": {
+    "bodySeconds": 165,
+    "maxSeconds": 180,
+    "maxPromptOpeningSeconds": 15,
+    "minShotSeconds": 2
+  },
+  "totals": {
+    "shots": 32,
+    "bars": 82,
+    "seconds": 164,
+    "frames": 4920,
+    "maxWithPromptSeconds": 179
+  },
+  "timingNote": "config/showcase.json film.timing sums to 165 s (82.5 bars on the 120 BPM 4/4 grid at 2.0 s/bar) because m9 is 19 s (9.5 bars). To keep every shot in whole bars and the body at or under film.bodySeconds (165 s), m9 is set to 9 whole bars (18.0 s), giving 82 whole bars = 164.0 s (4,920 frames at 30 fps) and at most 179.0 s with a 15 s prompt opening (<= 180 s film.maxSeconds).",
+  "shots": [
+    {
+      "id": "m1-s1",
+      "moment": 1,
+      "timingId": "m1",
+      "unit": "camp",
+      "picture": "S01",
+      "bars": 2,
+      "action": "Frame 0 opens on the dig camp at sunset with no fade-in or title card. Inside the 3 s hook window, wind moves the tent canvas, sand drifts low across the dunes, and the performer turns toward the open straw-lined crate."
+    },
+    {
+      "id": "m1-s2",
+      "moment": 1,
+      "timingId": "m1",
+      "unit": "hands",
+      "picture": "T-A",
+      "bars": 2,
+      "action": "Performer steps to the open crate, sees the first pick-up message floating beside the unlit torch, and lifts the torch into the left hand; the words clear as it is taken.",
+      "pickupMessage": {
+        "thing": "torch",
+        "text": "Take the torch.",
+        "startOffsetSeconds": 0.4,
+        "endOffsetSeconds": 2.8
+      }
+    },
+    {
+      "id": "m1-s3",
+      "moment": 1,
+      "timingId": "m1",
+      "unit": "hands",
+      "picture": "T-B",
+      "bars": 1,
+      "action": "Performer lifts the iron pry bar from the open crate with the right hand and slips it into the belt loop."
+    },
+    {
+      "id": "m1-s4",
+      "moment": 1,
+      "timingId": "m1",
+      "unit": "hands",
+      "picture": "T-C",
+      "bars": 1,
+      "action": "Performer lifts the bronze sun disc from the crate in two hands and stows it in the canvas satchel on the left hip (SP15)."
+    },
+    {
+      "id": "m1-s5",
+      "moment": 1,
+      "timingId": "m1",
+      "unit": "camp",
+      "picture": "S01",
+      "bars": 2,
+      "hit": "the torch catches at the camp's oil lamp",
+      "action": "Performer turns to the folding map table, touches the torch head to the lit oil lamp flame so the torch catches fire (SP14), and turns toward the slot canyon."
+    },
+    {
+      "id": "m2-s1",
+      "moment": 2,
+      "timingId": "m2",
+      "unit": "front",
+      "picture": "S02",
+      "bars": 3,
+      "action": "Performer walks around the bend of the narrow slot canyon with the lit torch held forward, revealing the sand-filled court and carved sandstone tomb front."
+    },
+    {
+      "id": "m2-s2",
+      "moment": 2,
+      "timingId": "m2",
+      "unit": "front",
+      "picture": "S02",
+      "bars": 3,
+      "action": "Performer sets the torch in the iron holder, brushes sand clear of the door seal (SP10), lifts the bronze sun disc from the satchel, seats it into the socket (SP3, SP15), and turns it."
+    },
+    {
+      "id": "m2-s3",
+      "moment": 2,
+      "timingId": "m2",
+      "unit": "front",
+      "picture": "S02",
+      "bars": 3,
+      "hit": "the slab starts down",
+      "action": "Performer steps back as the stone door slab grinds straight down into the floor carrying the sun disc with it (SP15), takes the torch back from the holder, and faces the dark doorway."
+    },
+    {
+      "id": "m3-s1",
+      "moment": 3,
+      "timingId": "m3",
+      "unit": "ramp",
+      "picture": "S03",
+      "bars": 3,
+      "action": "Performer descends the dark painted entry ramp, lights the unlit brazier and wall torches (SP5, SP14), and lowers the torch to spot the raised floor stone."
+    },
+    {
+      "id": "m3-s2",
+      "moment": 3,
+      "timingId": "m3",
+      "unit": "ramp",
+      "picture": "S03",
+      "bars": 3,
+      "hit": "the darts cross the corridor",
+      "action": "Performer presses the raised floor stone with the pry bar from a step back; darts cross the corridor through the torchlight and dust, and the performer steps cleanly past."
+    },
+    {
+      "id": "m4-s1",
+      "moment": 4,
+      "timingId": "m4",
+      "unit": "pillars",
+      "picture": "S04",
+      "bars": 3,
+      "action": "Performer enters the dark hall of pillars lit only by the roof sun shaft (SP17), approaches the stone oil trough in front of the columns (SP7), and lowers the lit torch to the oil."
+    },
+    {
+      "id": "m4-s2",
+      "moment": 4,
+      "timingId": "m4",
+      "unit": "pillars",
+      "picture": "S04",
+      "bars": 5,
+      "hit": "the oil catches and the fire starts to run",
+      "action": "Performer pulls the torch back and pans steadily along the hall as fire races down the oil troughs, lighting the painted gilded columns, hanging dust, and four bronze mirrors."
+    },
+    {
+      "id": "m5-s1",
+      "moment": 5,
+      "timingId": "m5",
+      "unit": "pillars",
+      "picture": "S04",
+      "bars": 4,
+      "action": "Performer turns the bronze mirrors on their stands (SP7) and follows with the head as the shaft of sunlight jumps mirror to mirror across the fire-lit hall."
+    },
+    {
+      "id": "m5-s2",
+      "moment": 5,
+      "timingId": "m5",
+      "unit": "pillars",
+      "picture": "S04",
+      "bars": 3,
+      "hit": "the beam reaches the door seal",
+      "action": "Performer aligns the fourth mirror onto the gold sun seal of the far door; the seal glows bright and the two tall stone leaves slide apart into the wall (SP4)."
+    },
+    {
+      "id": "m6-s1",
+      "moment": 6,
+      "timingId": "m6",
+      "unit": "bridge",
+      "picture": "S06",
+      "bars": 3,
+      "action": "Performer lights the near-ledge oil basin so fire runs along the wall gutter to light the two far fire bowls (SP14), pulls the chain to swing the stone bridge into place (SP1), and glances once down into the shaft."
+    },
+    {
+      "id": "m6-s2",
+      "moment": 6,
+      "timingId": "m6",
+      "unit": "bridge",
+      "picture": "S06",
+      "bars": 3,
+      "action": "Performer steps out onto the narrow rail-less stone bridge, timing each stride between the four swinging half-moon blades on pairs of chains (SP9)."
+    },
+    {
+      "id": "m6-s3",
+      "moment": 6,
+      "timingId": "m6",
+      "unit": "bridge",
+      "picture": "S06",
+      "bars": 3,
+      "hit": "a blade passes just behind the walker",
+      "action": "Performer clears the final swinging blade as it sweeps close behind, steps onto the far ledge between the burning fire bowls, and heads through the open gilded doorway (SP19)."
+    },
+    {
+      "id": "m7-s1",
+      "moment": 7,
+      "timingId": "m7",
+      "unit": "gallery",
+      "picture": "S08",
+      "bars": 2,
+      "action": "Performer enters the dark gallery of kings and lights the first wall torches by touch (SP5, SP18), bringing the empty aisle, gilded pillars, and star ceiling out of black."
+    },
+    {
+      "id": "m7-s2",
+      "moment": 7,
+      "timingId": "m7",
+      "unit": "gallery",
+      "picture": "T-D",
+      "bars": 2,
+      "action": "Performer walks down the aisle lighting near pillar torches as standing gold king statues on plinths (SP6) catch the firelight and emerge face by face from the dark."
+    },
+    {
+      "id": "m7-s3",
+      "moment": 7,
+      "timingId": "m7",
+      "unit": "gallery",
+      "picture": "T-E",
+      "bars": 1,
+      "action": "Performer advances past the mid-hall pillars, glancing across the further row of gold kings gleaming in hanging dust and flame."
+    },
+    {
+      "id": "m7-s4",
+      "moment": 7,
+      "timingId": "m7",
+      "unit": "gallery",
+      "picture": "LOOK",
+      "bars": 2,
+      "action": "Performer pauses mid-aisle looking down the lit gallery of kings under the star ceiling while dust drifts in the light shafts and the dark end bay waits ahead (SP13)."
+    },
+    {
+      "id": "m7-s5",
+      "moment": 7,
+      "timingId": "m7",
+      "unit": "scorpion",
+      "picture": "S09",
+      "bars": 2,
+      "hit": "the scorpion comes out",
+      "action": "Performer lights the torch on right pillar 7 and stops as the giant black armoured scorpion strides out of the dark end bay into the torchlight, spreading its claws and raising its sting."
+    },
+    {
+      "id": "m7-s6",
+      "moment": 7,
+      "timingId": "m7",
+      "unit": "scorpion",
+      "picture": "T-H",
+      "bars": 2,
+      "action": "Performer faces the scorpion head-on, thrusts the lit torch forward to drive it back from fire, and sidesteps a tail strike."
+    },
+    {
+      "id": "m7-s7",
+      "moment": 7,
+      "timingId": "m7",
+      "unit": "scorpion",
+      "picture": "T-G",
+      "bars": 2,
+      "action": "Performer lands the final pry-bar strikes against the scorpion's shell until it collapses to the stone floor, clearing the way to the burial chamber."
+    },
+    {
+      "id": "m8-s1",
+      "moment": 8,
+      "timingId": "m8",
+      "unit": "burial",
+      "picture": "S10",
+      "bars": 2,
+      "action": "Performer steps through the doorway into the dark burial chamber and touches the lit torch to the oil channel along the floor."
+    },
+    {
+      "id": "m8-s2",
+      "moment": 8,
+      "timingId": "m8",
+      "unit": "burial",
+      "picture": "S10",
+      "bars": 3,
+      "hit": "the oil catches and the chamber blazes",
+      "action": "Performer lifts the head as fire races round the chamber, lighting the hammered gold walls, rayed sun discs, star ceiling, heaped treasure, and granite sarcophagus."
+    },
+    {
+      "id": "m8-s3",
+      "moment": 8,
+      "timingId": "m8",
+      "unit": "burial",
+      "picture": "S11",
+      "bars": 3,
+      "action": "Performer places the torch in the wall holder, turns the key in the lock at the foot of the sarcophagus, pushes the stone lid half aside with both hands, and looks down at the gold burial mask."
+    },
+    {
+      "id": "m8-s4",
+      "moment": 8,
+      "timingId": "m8",
+      "unit": "burial",
+      "picture": "T-F",
+      "bars": 2,
+      "action": "Performer lifts the life-size gold burial mask clear of the sarcophagus as the floor shudders and sand begins to pour from the seams."
+    },
+    {
+      "id": "m9-s1",
+      "moment": 9,
+      "timingId": "m9",
+      "unit": "escape",
+      "picture": "S12",
+      "bars": 3,
+      "action": "Performer sprints back through the collapsing gallery of kings with the mask in hand, weaving round a toppled gold king broken across the aisle as pillars crack and sand streams down."
+    },
+    {
+      "id": "m9-s2",
+      "moment": 9,
+      "timingId": "m9",
+      "unit": "escape",
+      "picture": "S12",
+      "bars": 3,
+      "action": "Performer runs across the breaking blade bridge and through the falling hall of pillars and sand-choked entry ramp toward the night doorway."
+    },
+    {
+      "id": "m9-s3",
+      "moment": 9,
+      "timingId": "m9",
+      "unit": "escape",
+      "picture": "S13",
+      "bars": 3,
+      "hit": "the tomb front falls and seals",
+      "action": "Performer bursts out into the moonlit canyon court and turns back in the slot canyon as the carved tomb front collapses in a heap of blocks and dust, sealing the doorway."
+    },
+    {
+      "id": "ending-s1",
+      "moment": 9,
+      "timingId": "ending",
+      "unit": "escape",
+      "picture": "S13b",
+      "bars": 3,
+      "hit": "none; the picture holds",
+      "action": "Performer reaches the canyon mouth and stops (SP12), holding the gold burial mask and looking out over open moonlit sand to the warm camp oil lamp under a sky full of stars."
+    }
+  ]
+}
