@@ -2,3 +2,4 @@ time_mt,cue_id,file_num,model,seconds,loop,planned_credits,charged_credits,runni
 "12/02/2026, 21:38:54",P09,1,eleven_text_to_sound_v3,1.5,false,17,17,17,price_test+model_test
 "12/02/2026, 21:39:14",A07,1,eleven_text_to_sound_v3,10,true,110,110,127,model_test
 "12/02/2026, 21:39:24",C07,1,eleven_text_to_sound_v3,1.5,false,17,17,144,model_test
+"12/02/2026, 21:39:32",P09,1,eleven_text_to_sound_v2,1.5,false,17,17,161,model_test_price_check
