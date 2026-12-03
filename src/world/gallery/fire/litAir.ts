@@ -46,33 +46,32 @@ const FAN_FRAG = /* glsl */ `
     float ndv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
     float viewFade = mix(0.28, 1.0, pow(clamp(ndv, 0.0, 1.0), 0.72));
 
-    // Torch apex sits at top-center (u = 0.5, v = 1.0); fan spreads downward & inward toward mid-hall floor (v = 0.0)
+    // Torch apex sits at top-center (u = 0.5, v = 1.0); broad soft wedges fan downward & inward from flame toward floor
     float down = clamp(1.0 - vUv.y, 0.0, 1.0);
-    float halfSpread = mix(0.14, 0.48, pow(down, 0.68));
+    float halfSpread = mix(0.11, 0.48, pow(down, 0.78));
     float dx = abs(vUv.x - 0.5) / max(halfSpread, 0.07);
-    float beamShape = exp(-dx * dx * 1.45) * smoothstep(1.22, 0.10, dx);
+    float beamShape = exp(-dx * dx * 1.15) * smoothstep(1.25, 0.08, dx);
 
-    // Bright near the flame halo, tapering smoothly toward the floor (matches LOOK's 20->80% axis falloff)
-    float apexFade = smoothstep(0.0, 0.05, down);
-    float tailFade = pow(1.0 - smoothstep(0.06, 1.0, down), 1.35);
+    // Brightest right at the flame, fading smoothly along its length toward the floor (matches LOOK's wedges)
+    float apexFade = smoothstep(0.0, 0.045, down);
+    float tailFade = pow(1.0 - smoothstep(0.03, 1.0, down), 1.55);
     float border = smoothstep(0.0, 0.08, vUv.x) * smoothstep(1.0, 0.92, vUv.x);
 
-    // Distinct bright diagonal shafts separated by deep dark gaps (high peak/gap contrast like LOOK)
+    // Broad soft angular wedges separated by clean dark gaps (zero constant gap floor -> high peak/gap like LOOK)
     float rayAngle = (vUv.x - 0.5) / max(0.14 + down * 0.80, 0.14);
-    float t = uTimeS * 0.18;
-    float r1 = 0.5 + 0.5 * sin(rayAngle * 22.0 + uSeed * 2.3 + t * 0.512);
-    float r2 = 0.5 + 0.5 * cos(rayAngle * 35.0 - uSeed * 1.7 - t * 0.818);
-    float r3 = 0.5 + 0.5 * sin(rayAngle * 11.5 + uSeed * 4.1 + t * 0.371);
-    float streakCore = pow(clamp(r1 * 0.60 + r2 * 0.28 + r3 * 0.12, 0.0, 1.0), 4.2);
-    float rays = 0.012 + 2.65 * streakCore;
+    float t = uTimeS * 0.16;
+    float r1 = 0.5 + 0.5 * sin(rayAngle * 8.2 + uSeed * 2.3 + t * 0.412);
+    float r2 = 0.5 + 0.5 * cos(rayAngle * 14.5 - uSeed * 1.7 - t * 0.671);
+    float wedge = pow(clamp(r1 * 0.68 + r2 * 0.32, 0.0, 1.0), 1.85);
+    float rays = 1.95 * wedge;
 
     vec3 w = vWorldPos * 1.05;
-    float dust = 0.65
-      + 0.22 * sin(w.x * 1.8 + w.y * 1.4 - t * 1.4142 + uSeed)
-      + 0.13 * cos(w.z * 2.0 - w.y * 1.3 + t * 1.7321 + uSeed * 2.1);
+    float dust = 0.68
+      + 0.20 * sin(w.x * 1.8 + w.y * 1.4 - t * 1.4142 + uSeed)
+      + 0.12 * cos(w.z * 2.0 - w.y * 1.3 + t * 1.7321 + uSeed * 2.1);
 
-    // Warm golden-amber volumetric god-ray shafts in linear space
-    vec3 col = mix(vec3(0.95, 0.42, 0.07), vec3(1.0, 0.72, 0.24), exp(-down * 1.6));
+    // Warm golden-amber volumetric wedges in linear space — brightest near flame, deep amber toward floor
+    vec3 col = mix(vec3(0.92, 0.40, 0.06), vec3(1.0, 0.76, 0.28), exp(-down * 1.85));
     float alpha = beamShape * apexFade * tailFade * border * viewFade * rays * dust * uFlicker * uOpacity;
     if (alpha < 0.002) discard;
 
@@ -455,8 +454,8 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   floorLayerGeo.rotateX(-Math.PI * 0.5);
   disposables.push(floorLayerGeo);
 
-  const floorHeights = [0.06, 0.24, 0.46];
-  const floorOpacities = [0.18, 0.13, 0.08];
+  const floorHeights = [0.06, 0.22, 0.40];
+  const floorOpacities = [0.15, 0.10, 0.06];
 
   for (let li = 0; li < floorHeights.length; li++) {
     const mat = new THREE.ShaderMaterial({
@@ -486,9 +485,9 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     disposables.push(mat);
   }
 
-  // 10 staggered floor-hugging billowing dust banks reaching closer to the viewer (z=-73..-89.5) with taller curling wisps
-  const bankGeo = new THREE.PlaneGeometry(7.6, 3.15, 1, 1);
-  bankGeo.translate(0, 1.575, 0);
+  // 10 staggered floor-hugging billowing dust banks kept low to the flagstones so ray gaps stay dark (Follow-Up 22)
+  const bankGeo = new THREE.PlaneGeometry(7.6, 1.85, 1, 1);
+  bankGeo.translate(0, 0.925, 0);
   disposables.push(bankGeo);
   const bankZs = [-73.2, -75.0, -76.8, -78.6, -80.4, -82.2, -84.0, -85.8, -87.6, -89.2];
   for (let bi = 0; bi < bankZs.length; bi++) {
@@ -498,7 +497,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       uniforms: {
         uTimeS: { value: 0 },
         uSeed: { value: (seed % 1000) * 0.7319 + 14.9 },
-        uOpacity: { value: 0.15 },
+        uOpacity: { value: 0.11 },
         uLayerPhase: { value: bi * 1.93 + 0.8 },
         uMode: { value: 1.0 },
         uTorchPos: { value: torchPositions },
@@ -519,37 +518,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     disposables.push(mat);
   }
 
-  // --- 4. Shaped mid-hall depth haze veils (ONLY in the lit zone; far end z < -88 stays dark!) ---
-  const veilGeo = new THREE.PlaneGeometry(6.8, 3.8, 1, 1);
-  disposables.push(veilGeo);
-  const veilZs = [-80.5, -84.5];
-  for (let vi = 0; vi < veilZs.length; vi++) {
-    const mat = new THREE.ShaderMaterial({
-      vertexShader: ROLLING_DUST_VERT,
-      fragmentShader: ROLLING_DUST_FRAG,
-      uniforms: {
-        uTimeS: { value: 0 },
-        uSeed: { value: (seed % 1000) * 0.7319 + 19.7 },
-        uOpacity: { value: 0.032 },
-        uLayerPhase: { value: vi * 3.11 + 1.4 },
-        uMode: { value: 2.0 },
-        uTorchPos: { value: torchPositions },
-        uTorchInt: { value: torchIntensities },
-      },
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide,
-    });
-    const veil = new THREE.Mesh(veilGeo, mat);
-    veil.name = `gallery_shaped_haze_veil_${vi}`;
-    veil.position.set(0, -1.25, veilZs[vi]);
-    veil.renderOrder = 6;
-    veil.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT };
-    group.add(veil);
-    dustMats.push(mat);
-    disposables.push(mat);
-  }
+  // Note (Follow-Up 22): broad mid-hall halo veil planes omitted so gaps between torch wedges remain deep dark like LOOK.
 
   // --- 5. Deterministic low near-field drifting embers (single draw call, gated by active lit torches) ---
   const ePos = new Float32Array(NEAR_EMBER_COUNT * 3);
