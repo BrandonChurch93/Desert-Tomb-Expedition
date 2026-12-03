@@ -1,18 +1,12 @@
 {
   "status": "out/status/status.txt",
   "slotsLeft": 3,
-  "phase": "0 (Ground truth), in progress",
+  "phase": "1 (The adventure on paper and the rough cut), in progress (Phase 0 complete at 9:08 PM MT)",
   "phasesRemaining": [
-    {
-      "phase": 0,
-      "name": "Ground truth",
-      "status": "in progress",
-      "receives": "The first status with his look pick and a still of the heavy test scene"
-    },
     {
       "phase": 1,
       "name": "The adventure on paper and the rough cut",
-      "status": "pending",
+      "status": "in progress",
       "receives": "The rough cut made from the pictures on the cut list, and the question for the prompt text"
     },
     {
@@ -152,7 +146,7 @@
     "running": false,
     "halfHours": 18,
     "leftBeforeBuildDoneHours": 18,
-    "lastTick": "Dec 2, 2026, 8:44 PM MT"
+    "lastTick": "Dec 2, 2026, 9:11 PM MT"
   },
   "credits": {
     "spent": 0,
@@ -172,8 +166,8 @@
   ],
   "record": {
     "project": "Desert Tomb Expedition",
-    "when": "Dec 2, 2026, 8:44 PM MT",
-    "commit": "18e3346",
+    "when": "Dec 2, 2026, 9:11 PM MT",
+    "commit": "38c5d1a",
     "branch": "main",
     "workingTreeClean": false,
     "machine": {
