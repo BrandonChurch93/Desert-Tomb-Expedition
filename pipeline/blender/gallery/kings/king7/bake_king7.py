@@ -301,6 +301,70 @@ def sha(path):
     return hashlib.sha256(open(path, "rb").read()).hexdigest()
 
 
+def shared_texels(me, res=RES):
+    """Per texel of UVMap, which triangle covers its centre first; returns (texels under two or more triangles, the faces that came second).
+    MEASURED in 4e046ad: smart_project laid the crossed forearms and hands over each other (gold on gold, 34,284 texels), and the AO
+    bake wrote one face's occlusion onto the other's surface. The colour bakes take no ray from another surface; the AO bake does."""
+    me.calc_loop_triangles()
+    uvd = me.uv_layers["UVMap"].data
+    n = len(me.loop_triangles)
+    loops = np.empty(n * 3, dtype=np.int32)
+    me.loop_triangles.foreach_get("loops", loops)
+    poly = np.empty(n, dtype=np.int32)
+    me.loop_triangles.foreach_get("polygon_index", poly)
+    uvs = np.empty(len(uvd) * 2, dtype=np.float64)
+    uvd.foreach_get("uv", uvs)
+    tri = uvs.reshape(-1, 2)[loops].reshape(n, 3, 2) * res
+    own = np.zeros((res, res), dtype=bool)
+    shared = np.zeros((res, res), dtype=bool)
+    second = set()
+    for ti in range(n):
+        a, b, c = tri[ti]
+        x0, x1 = max(0, int(math.floor(min(a[0], b[0], c[0])))), min(res, int(math.ceil(max(a[0], b[0], c[0]))))
+        y0, y1 = max(0, int(math.floor(min(a[1], b[1], c[1])))), min(res, int(math.ceil(max(a[1], b[1], c[1]))))
+        d = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])
+        if x1 <= x0 or y1 <= y0 or abs(d) < 1e-12:
+            continue
+        xs, ys = np.meshgrid(np.arange(x0, x1) + 0.5, np.arange(y0, y1) + 0.5)
+        w1 = ((xs - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (ys - a[1])) / d
+        w2 = ((b[0] - a[0]) * (ys - a[1]) - (xs - a[0]) * (b[1] - a[1])) / d
+        inside = (w1 > 1e-4) & (w2 > 1e-4) & (w1 + w2 < 1 - 1e-4)
+        hit = inside & own[y0:y1, x0:x1]
+        if hit.any():
+            second.add(int(poly[ti]))
+            shared[y0:y1, x0:x1] |= hit
+        else:
+            own[y0:y1, x0:x1] |= inside
+    return int(shared.sum()), second
+
+
+def unshare_uv(obj, me, rounds=6):
+    """No texel of UVMap under two faces: the faces that lie over others are projected again as islands of their own, then all is packed."""
+    bpy.context.scene.tool_settings.use_uv_select_sync = True
+    log = []
+    for r in range(rounds):
+        count, second = shared_texels(me)
+        log.append(count)
+        print(f"[king7] UVMap: texels under two or more faces: {count} ({len(second)} faces to project again)", flush=True)
+        if count <= 16:  # a handful of texels at island borders move with each packing
+            break
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_mode(type="FACE")
+        bpy.ops.mesh.select_all(action="DESELECT")
+        bpy.ops.object.mode_set(mode="OBJECT")
+        for i in second:
+            me.polygons[i].select = True
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.uv.smart_project(angle_limit=math.radians(66.0), island_margin=0.004, area_weight=0.0, correct_aspect=True, scale_to_bounds=False)
+        bpy.ops.mesh.select_all(action="SELECT")
+        bpy.ops.uv.average_islands_scale()
+        bpy.ops.uv.pack_islands(rotate=True, margin_method="FRACTION", margin=0.004, shape_method="CONCAVE")
+        bpy.ops.object.mode_set(mode="OBJECT")
+    else:
+        log.append(shared_texels(me)[0])
+    return log
+
+
 def main():
     os.makedirs(ASSET, exist_ok=True)
     obj = bpy.data.objects["king7"]
@@ -326,6 +390,11 @@ def main():
     bpy.ops.uv.smart_project(angle_limit=math.radians(66.0), island_margin=0.004, area_weight=0.0, correct_aspect=True, scale_to_bounds=False)
     bpy.ops.object.mode_set(mode="OBJECT")
     me.uv_layers.active = me.uv_layers["UVMap"]
+    uv_shared_log = unshare_uv(obj, me)
+    me.uv_layers.active = me.uv_layers["UVMap"]
+    if os.environ.get("K7_UV_ONLY"):
+        print("[king7] UV only:", uv_shared_log)
+        return
 
     tile_col, tile_dat = scale_tile()
     tiles = (image_from_array("k7_tile_colour", tile_col, True), image_from_array("k7_tile_data", tile_dat, False))
@@ -362,6 +431,7 @@ def main():
         "stone_texels": int(s.sum()), "stone_metal_mean": float(met[..., 0][s].mean()) if s.any() else None,
         "gold_rough_mean": float(rgh[..., 0][g].mean()), "ao_mean": float(ao[..., 0][on].mean()),
         "texels_on_the_figure_share": float(on.mean()),
+        "uv_texels_under_two_faces_by_round": uv_shared_log,
     }
     print("[king7] metal check", json.dumps(check))
     json.dump(check, open(os.path.join(OUT, "bake_check.json"), "w"), indent=1)

@@ -52,14 +52,15 @@ K=pipeline/blender/gallery/kings/king7
 python3 $K/measure_sheet.py                         # step 1: the sheet's numbers -> sheet_measure.json, SHEET_TABLE.md (python3 with numpy, scipy, Pillow)
 $B -b --python $K/build_king7.py                    # step 2: the large form -> out/work/king7/king7.blend, geom.npz, built_landmarks.json
 python3 $K/measure_scales.py                        # the sheet's scales (width, row pitch) -> sheet_scales.json, SCALES.md
-python3 $K/measure_built.py                         # the table, sheet against built -> BUILT_TABLE.md
+python3 $K/measure_feet.py                          # the sheet's foot block, row by row -> sheet_feet.json, FEET.md
+python3 $K/measure_built.py                         # the table, sheet against built -> BUILT_TABLE.md (with the foot block's rows)
 $B -b out/work/king7/king7.blend --python $K/bake_king7.py   # steps 3 and 4: pattern, surfaces, maps, king7.glb, manifest.json
 $B -b out/work/king7/king7_baked.blend --python $K/bake_king7_light.py   # the fire light of his place: two layers on UVLightmap, added to manifest.json
 
 # stills (unmarked, 2720 x 1530)
 $B -b out/work/king7/king7.blend --python $K/render_king7.py -- clay out/work/king7/king7_clay_front.png 100 32 centre
 $B -b out/work/king7/king7_baked.blend --python $K/render_king7.py -- maps out/work/king7/king7_maps_front.png 100 48 sheet
-npm ci && npm run still -- --view gallery.king7.close --tier film --size 2720x1530
+npm ci && npm run build && npm run still -- --view gallery.king7.close --tier film --size 2720x1530   # always build fresh first
 python3 $K/measure_world_face.py out/work/stills/gallery.king7.close.film.2720x1530.png   # mean luminance of the face's gold pixels, by code
 
 # the test
@@ -78,6 +79,9 @@ npx vitest run src/world/gallery/kings/king7.test.ts
 - Taken from the first bay and copied into this king's own files (the bay's files are not edited): the light and the Cycles settings of `pipeline/blender/look/bake_bay1_lightmap.py` and its RGBM packing (in `bake_king7_light.py`); the binding of `src/world/gallery/bay1/rgbm.ts` and `loader.ts`, into the irradiance and into the indirect specular term with the bay's two constants (in `king7.ts`, `applyKing7Lightmaps`). No environment map.
 - The gold of the maps is set to King 1's measured values (the lead's numbers: luminance about 0.80, metal about 0.88, roughness about 0.34). MEASURED on this king's maps, gold pixels: luminance 0.797, metal 0.894, roughness 0.351. No hammer marks.
 - The fire layers are bound at 0.3 of the bay's strength (`KING7_LIGHT_INTENSITY` in `king7.ts`; the lead's rule of Dec 3 for every king until the hall's light is decided), light and warm floors alike.
-- Hands: the fingers are bent toward the palm joint by joint and do not close fully round the grips. A try at 6:26 AM MT on Dec 3 (commit `4e046ad`: one curl direction per finger, the fist flat to the chest) closed them further, but its bake put dark patches of the robe's pattern on both forearms (seen in the neutral still; cause not found), so it was taken back in `f91bcef`. The foot form is still one flaring block (not two feet under one skin, no worn lower edge) and the collar is still a flat band (not a narrow rim with the scales right under it).
-- A note on world stills: `tools/still.mjs` builds `dist/` again only when the code changes, not when files under `public/` change. After a bake, run `node tools/build.mjs` before `npm run still`.
+- Hands, in work: closed fists round the grips, scaled 1.28 (set by eye, not measured), one curl direction per finger, the thumb folded joint by joint onto the index finger, the grips ending inside the fists. The thumb's fold is a little crumpled, and the knuckle rows lie slanted where the sheet's stand upright.
+- The dark patches on the forearms in commit `4e046ad` (MEASURED by `diag_forearm.py` and `diag_forearm_maps.py`): not the robe's pattern. No texel of `UVMap` lay under both a robe face and a gold face. `smart_project` laid the crossed forearms and hands over each other, gold on gold (34,284 texels under two or more faces, against 15,453 on hidden faces before). The colour, metal and roughness bakes are EMIT bakes that take each texel from its own face; only the occlusion bake takes rays from other surfaces, so one face's occlusion (0.39 against 0.76) was written onto the other. `bake_king7.py` now projects the faces that lie over others again as islands of their own and packs all, and writes the count by round into `out/work/king7/bake_check.json`.
+- Foot block, in work: measured on the sheet by `measure_feet.py` (`sheet_feet.json`, `FEET.md`) and lofted to its rows: sides nearly straight under the hem, swelling at 0.01 to 0.02 H on the sheet's right, lower edge rounded and worn, a chip at the sheet-left front corner, the toes' end rounded and 0.047 H forward. The sheet is a front view and gives no depth; it shows no groove between two feet that could be measured, so one rounded mass is built.
+- Collar, in work: a narrow gold band laid along the surface of the shoulders and the chest from the neck's rim outward, with raised rim lines. Its rims meet the surface; its field stands a few millimetres over it. No pattern in the maps yet, and its reach is 0.143 H against the sheet's 0.153 H.
+- A rule for world stills: `tools/still.mjs` builds `dist/` again only when the code changes, not when files under `public/` change. Run `npm run build` before every `npm run still`.
 - No KTX2 maps: PNG, as in the first bay.

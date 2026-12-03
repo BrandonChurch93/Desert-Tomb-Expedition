@@ -596,18 +596,19 @@ def build():
     # chest). For each direction round the neck the surface is read from above, from the neck's rim outward, and the band is laid
     # along that surface by its own length: to the sheet's reach at the sides, shorter at the front, where the chest falls away.
     T_ROWS = (0.0, 0.05, 0.11, 0.16, 0.21, 0.27, 0.40, 0.55, 0.70, 0.82, 0.89, 0.95, 1.0)  # across the band: rim, two fine lines, field, rim
-    T_LIFT = (0.0, 0.0050, 0.0062, 0.0030, 0.0062, 0.0036, 0.0036, 0.0036, 0.0036, 0.0036, 0.0064, 0.0050, 0.0)  # raised lines, in metres
+    T_LIFT = (0.0, 0.0080, 0.0110, 0.0030, 0.0110, 0.0040, 0.0040, 0.0040, 0.0040, 0.0040, 0.0115, 0.0080, 0.0)  # raised lines, in metres
     side_w = max(0.02 * H, reach - n_rx)
     grid = [[None] * NC for _ in T_ROWS]
     for i in range(NC):
         a = 2 * math.pi * i / NC
         ca, sa = math.cos(a), math.sin(a)  # sa = -1 at the front
         front = max(0.0, -sa)
-        width = side_w * (1.0 - 0.30 * front ** 2 - 0.12 * max(0.0, sa))
+        width = side_w * (1.0 + 0.35 * front ** 2 - 0.12 * max(0.0, sa))
+        z_lim = (cb_f - 0.03 * (1.0 - front ** 2)) * H  # at the front the rim ends at the sheet's collar bottom
         prof = []  # the surface along this direction: (length along it, point, normal)
         arc, prev = 0.0, None
-        for k in range(0, 90):
-            u = k * 0.004
+        for k in range(0, 180):
+            u = k * 0.002
             rx, ry = n_rx + u, n_ry + u
             hit, nor, _, _ = bvh_all.ray_cast(Vector((rx * ca, n_cy + ry * sa, z_cast)), Vector((0, 0, -1)))
             if hit is None or (prev is not None and prev.z - hit.z > 0.05):  # past the shoulder, or a fall onto the arms below
@@ -616,10 +617,10 @@ def build():
                 arc += (hit - prev).length
             prof.append((arc, hit.copy(), nor.copy()))
             prev = hit
-            if arc > width:
+            if arc > width or (front > 0.2 and hit.z < z_lim):
                 break
         for ir, t in enumerate(T_ROWS):
-            want = min(t * width, prof[-1][0])
+            want = t * min(width, prof[-1][0])
             k = next((k for k in range(1, len(prof)) if prof[k][0] >= want), len(prof) - 1) if len(prof) > 1 else 0
             if k == 0:
                 pt, nr_ = prof[0][1], prof[0][2]

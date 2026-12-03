@@ -11,8 +11,8 @@ Made by `measure_built.py` from the build's triangles (35778). Fractions of H = 
 | chin | 0.806 | 0.806 | -0.000 |
 | blade tip, sheet right | 0.801 | 0.801 | -0.000 |
 | blade tip, sheet left | 0.786 | 0.786 | -0.000 |
-| collar top | 0.770 | 0.770 | -0.000 |
-| collar bottom (front) | 0.722 | 0.743 | +0.021 |
+| collar top | 0.770 | 0.770 | +0.000 |
+| collar bottom (front) | 0.722 | 0.725 | +0.003 |
 | shoulders (top of the arm) | 0.730 | 0.746 | +0.016 |
 | wrists (crossing, mid) | 0.646 | 0.644 | -0.002 |
 | elbows (joint) | 0.581 | 0.550 | -0.031 |
