@@ -101,8 +101,11 @@ async function secondOf(what, hz, blend) {
   } finally { await e.close(); }
 }
 
+// DRAW_THINGS_ONLY=1 runs the other moving things alone and writes them to a record of their own.
+const ONLY_THINGS = process.env.DRAW_THINGS_ONLY === '1';
 let failed = null;
 try {
+  if (!ONLY_THINGS) {
   for (const hz of [72, 90]) {
     const want = SPEED / hz;
     const plain = await second(hz, false);
@@ -139,6 +142,7 @@ try {
     check(blent.max - blent.min < EVEN_M && Math.abs(blent.max - (plain.max * HZ) / hz) < EVEN_M, `${hz} Hz emulator, with the blend the slab is drawn moving by even steps frame to frame`, `largest less smallest ${mm(blent.max - blent.min)} mm (the check allows ${mm(EVEN_M)} mm); the step ${mm(blent.max)} mm against ${mm((plain.max * HZ) / hz)} mm`);
     check(blent.state === plain.state && blent.inputs === plain.inputs && blent.ticks === plain.ticks, `${hz} Hz emulator, the blend does not touch the state of the opening door`, `${blent.ticks} ticks both; inputs sha256 ${blent.inputs}; end state sha256 ${blent.state}`);
   }
+  }
   // The other moving things (follow-up 7, item 4): each set moving by the test's own setting of the state, then one
   // second of frames at 72 and at 90 Hz, without the blend and with it.
   lines.push('the other moving things, in the headset emulator. No hand sets them moving in the live code yet (the rooms\' mechanisms by a hand are not this branch\'s), so the test sets the state\'s own switch for each and the tick moves it. "drawn part" is the part\'s own place read from the scene; "drawn from" is the number the picture of that frame was made from, where the staging has no one part to read');
@@ -167,7 +171,7 @@ try {
 }
 const ok = !failed && checks.every(Boolean);
 lines.push(`result: ${ok ? 'every check passed' : 'A CHECK FAILED'}; ${checks.filter(Boolean).length} of ${checks.length} checks passed; the lines marked MISSING are not passed`);
-const rec = writeRecord('emulator-draw.txt', lines);
+const rec = writeRecord(ONLY_THINGS ? 'emulator-draw-things.txt' : 'emulator-draw.txt', lines);
 console.log(readFileSync(rec.path, 'utf8'));
 console.log(`record: ${rec.path} (${rec.lines} lines, sha256 ${rec.sha256})`);
 process.exit(ok ? 0 : 1);
