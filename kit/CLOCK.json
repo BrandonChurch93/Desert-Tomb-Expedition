@@ -10,8 +10,8 @@
     "buildTeamDone": false,
     "check": "not reached"
   },
-  "lastTickAt": "2026-12-03T04:26:52.024Z",
-  "lastStatusAt": "2026-12-03T04:26:52.024Z",
+  "lastTickAt": "2026-12-03T05:07:11.953Z",
+  "lastStatusAt": "2026-12-03T05:07:11.953Z",
   "log": [
     {
       "at": "2026-12-03T00:50:04.081Z",
@@ -23,11 +23,12 @@
     }
   ],
   "bootId": "3a74d9fe-5943-4c60-a171-5efef8f3a496",
-  "phase": 0,
+  "phase": 2,
   "waitingForBrandon": false,
   "build": {
     "hoursByPhase": {
-      "0": 3.4658802777777775
+      "0": 3.4658802777777775,
+      "2": 0.6722025
     }
   }
 }

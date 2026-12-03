@@ -667,7 +667,7 @@ export async function executeRemakes({ root = ROOT, cueIds = null, credHandle = 
   const config = JSON.parse(readFileSync(join(root, 'config/showcase.json'), 'utf8'));
   const elevenlabs = config.elevenlabs;
   const plan = buildRemakePlan(root, cueIds);
-  const ledgerPath = join(root, elevenlabs.ledger);
+  const ledgerPath = join(root, 'audio/LEDGER.csv');
   const privateRepoDir = join(root, 'audio/private');
   const sourceDir = join(privateRepoDir, 'sfx/source');
   const shipDir = join(privateRepoDir, 'sfx/ship');

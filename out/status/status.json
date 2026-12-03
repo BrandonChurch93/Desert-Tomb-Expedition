@@ -152,16 +152,18 @@
     "running": false,
     "halfHours": 18,
     "leftBeforeBuildDoneHours": 18,
-    "lastTick": "Dec 2, 2026, 9:26 PM MT"
+    "lastTick": "Dec 2, 2026, 10:07 PM MT"
   },
   "credits": {
-    "spent": 0,
-    "calls": 0,
+    "spent": 1983,
+    "calls": 80,
     "cap": 3000,
-    "ledger": null
+    "ledger": "audio/LEDGER.csv"
   },
   "managerLines": [],
-  "notes": [],
+  "notes": [
+    "the \"Clock\" block of kit/PROGRESS.md is of Dec 2, 2026, 9:26 PM MT, and kit/CLOCK.json was last ticked Dec 2, 2026, 10:07 PM MT: the status gives the hours of kit/CLOCK.json"
+  ],
   "wrote": [
     "out/status/status.txt",
     "out/status/status.json",
@@ -172,8 +174,8 @@
   ],
   "record": {
     "project": "Desert Tomb Expedition",
-    "when": "Dec 2, 2026, 9:26 PM MT",
-    "commit": "d025291",
+    "when": "Dec 2, 2026, 10:07 PM MT",
+    "commit": "c386eec",
     "branch": "main",
     "workingTreeClean": false,
     "machine": {
