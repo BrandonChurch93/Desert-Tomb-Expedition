@@ -1119,6 +1119,13 @@ export class Engine {
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }
+      if (view === 'gallery.king3.feet') {
+        this.blockout?.galleryUnit?.setTier(this.tier);
+        this.setPhase3View('gallery.look');
+        this.setCamera([-1.55, -2.58, -81.70], [-3.58, -2.72, -82.58], 38.0);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
       if (isPhase3View(view)) {
         this.blockout?.galleryUnit?.setTier(this.tier);
         this.setPhase3View(view);

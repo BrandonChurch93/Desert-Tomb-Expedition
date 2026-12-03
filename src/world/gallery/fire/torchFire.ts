@@ -241,6 +241,7 @@ const SOOT_VERT = /* glsl */ `
 
 const SOOT_FRAG = /* glsl */ `
   uniform float uSeed;
+  uniform float uSootOpacity;
   varying vec2 vUv;
 
   void main() {
@@ -253,7 +254,7 @@ const SOOT_FRAG = /* glsl */ `
     float n = 0.09 * sin(vUv.y * 16.0 + uSeed * 3.1) + 0.07 * cos(vUv.x * 21.0 - uSeed * 1.7);
     float dist = sqrt(dx * dx + dy * dy * 0.85) + n;
     float mask = (1.0 - smoothstep(0.20, 0.98, dist)) * smoothstep(0.0, 0.14, yNorm);
-    float alpha = mask * 0.78;
+    float alpha = mask * uSootOpacity;
     if (alpha < 0.01) discard;
     gl_FragColor = vec4(0.012, 0.010, 0.008, alpha);
   }
@@ -524,6 +525,7 @@ export function createGalleryTorchFires(
       fragmentShader: SOOT_FRAG,
       uniforms: {
         uSeed: { value: tSeed },
+        uSootOpacity: { value: GALLERY_LIGHTING_CONFIG.pillarSootOpacity },
       },
       transparent: true,
       depthWrite: false,
