@@ -300,6 +300,18 @@ What the kit seems not to know:
 - The sentence on training. What the public site holds (the world's files, the pictures in it, the film) may be used by Vercel to train models, and shared with others for that, on a Hobby plan or a trial of Pro, unless the setting is turned off in the team's settings. This also bears on the ElevenLabs row: no sound stands alone at a public address in any case, by the kit's rule.
 - The 100 MB limit on a Hobby upload by the command line bears on how the film reaches Vercel, which `kit/addenda/001-hosting-pushes-opener.md` (rules 18 and 19) leaves open.
 
+### MPFB (MakeHuman Plugin For Blender)
+
+- Used for: build-time parametric CC0 human base mesh, facial morph targets, and articulated poseable rig for hero figures (starting with King 1 in Bay Left 1), invoked by Blender scripts under `pipeline/blender/`. Installed into `.tools/mpfb/` by `pipeline/install_mpfb.sh` (pinned to `v2.0.18`, sha256 `2909fdf3de140d7ba13b024f3316e8c9862b312d80b39469dfeaba25af30d1c8`); never committed to the repo and never shipped in the built site.
+- Terms read (MEASURED, Dec 3, 2026, 2:10–2:11 AM MT):
+  - `https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.md` (raw fetched `https://raw.githubusercontent.com/makehumancommunity/mpfb2/master/LICENSE.md`)
+  - `https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.ASSETS.md` (raw fetched `https://raw.githubusercontent.com/makehumancommunity/mpfb2/master/LICENSE.ASSETS.md`)
+- What the terms say, in their own words (MEASURED):
+  - Source code (Section B): "The MPFB source (as defined per the above) is released under GPLv3." ("Copyright (C) 2001-2021 MakeHuman Team (www.makehumancommunity.org)").
+  - Bundled assets (Section C): "The assets are defined as any data contributing to the output from MPFB. This includes: The base mesh and proxies; Targets and modifiers; Textures; Clothes (any MHCLO-based asset); Rigs, poses and expressions; JSON data with mesh information. These assets have been released under CC0 1.0 Universal."
+  - Output (Section D): "It is the opinion of the MakeHuman team that no output from MPFB contains any trace of program logic. That is, regardless of whether you use the UI as such or if you call functions of MPFB via a script (such as an addon that extends MPFB), what you get is a combination of assets and your own creative input. As the assets have been released under CC0, there is no limitation on what you can do with this combined output."
+- Outcome for (a) a public world on the web and (b) a published film: allowed for both; MPFB code stays at build time under `.tools/mpfb/` (never shipped, never committed), and exported hero meshes/renders carry no limitation under CC0 1.0 Universal. The base is a generic figure set by numbers to the sheet's king and is the likeness of no real person.
+
 ### A paid picture-to-model service
 
 None is named and none is in use: `method.heroMeshes` is "script" (`kit/03-METHOD.md`, Hero things). There are no terms to read. If one is ever switched on, the manager's addendum names it and quotes the licence of what it makes, and its row is written here before its first file is kept (`kit/06-ASSETS.md`, Terms of the tools).
@@ -359,6 +371,7 @@ One row for each file that comes from outside and was not made by the build (a p
 | `pipeline/blender/look/sources/coast_sand_01/` (1K Diffuse, nor_gl, Rough, disp) | https://polyhaven.com/a/coast_sand_01 | CC0 (MEASURED on set page and https://polyhaven.com/license) | None required; credited to Rob Tuytel / Poly Haven | Dec 3, 2026 |
 | `pipeline/blender/look/sources/metal_plate_02/` (1K Diffuse, nor_gl, Rough, disp) | https://polyhaven.com/a/metal_plate_02 | CC0 (MEASURED on set page and https://polyhaven.com/license) | None required; credited to Rob Tuytel / Poly Haven | Dec 3, 2026 |
 | `pipeline/blender/look/sources/green_metal_rust/` (1K Diffuse, nor_gl, Rough, disp) | https://polyhaven.com/a/green_metal_rust | CC0 (MEASURED on set page and https://polyhaven.com/license) | None required; credited to Rob Tuytel / Poly Haven | Dec 3, 2026 |
+| `.tools/mpfb/mpfb2-v2.0.18.tar.gz` (installed by `pipeline/install_mpfb.sh`, never committed; add-on version `v2.0.18`; sha256 `2909fdf3de140d7ba13b024f3316e8c9862b312d80b39469dfeaba25af30d1c8`; external MakeHuman asset packs used: none — bundled MPFB v2.0.18 assets only) | https://github.com/makehumancommunity/mpfb2/archive/refs/tags/v2.0.18.tar.gz (terms: https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.md and LICENSE.ASSETS.md) | Code GPLv3 (build-time only, never shipped); bundled human base mesh, targets, and rigs CC0 1.0 Universal; output: "there is no limitation on what you can do with this combined output" (MEASURED Dec 3, 2026, 2:10–2:11 AM MT) | None required under CC0 1.0 Universal; credited to MakeHuman Team (MPFB v2.0.18) | Dec 3, 2026 |
 
 ## Built assets
 

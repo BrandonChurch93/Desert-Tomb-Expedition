@@ -1016,6 +1016,9 @@ def build_floor_bay1(col_low, col_high):
     return make_floor("floor_bay1", col_low, False), make_floor("floor_bay1_high", col_high, True)
 
 
+from build_king_mpfb import build_king_left1_mpfb
+
+
 def main():
     clear_scene()
     area = load_gallery_layout()
@@ -1024,7 +1027,7 @@ def main():
 
     low_objs = []
     for builder in (
-        lambda: build_king_left1(area, col_low, col_high),
+        lambda: build_king_left1_mpfb(area, col_low, col_high),
         lambda: build_plinth_left1(area, col_low, col_high),
         lambda: build_pillar_left2(area, col_low, col_high),
         lambda: build_torch_left2(area, col_low, col_high),
