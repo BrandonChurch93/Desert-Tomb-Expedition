@@ -122,12 +122,13 @@ def _apply_mpfb_targets(basemesh):
     from bl_ext.user_default.mpfb.services.targetservice import TargetService
 
     # Regal athletic young-prime male with Nile-valley / Mediterranean proportions
+    # Keep height=0.50 so MPFB's game_engine rig aligns 1:1 with the mesh; uniform scale to H=3.50m is applied after posing.
     HumanObjectProperties.set_value("gender", 1.0, entity_reference=basemesh)
     HumanObjectProperties.set_value("age", 0.44, entity_reference=basemesh)
     HumanObjectProperties.set_value("muscle", 0.78, entity_reference=basemesh)
     HumanObjectProperties.set_value("weight", 0.50, entity_reference=basemesh)
-    HumanObjectProperties.set_value("proportions", 0.62, entity_reference=basemesh)
-    HumanObjectProperties.set_value("height", 0.65, entity_reference=basemesh)
+    HumanObjectProperties.set_value("proportions", 0.58, entity_reference=basemesh)
+    HumanObjectProperties.set_value("height", 0.50, entity_reference=basemesh)
     HumanObjectProperties.set_value("african", 0.52, entity_reference=basemesh)
     HumanObjectProperties.set_value("caucasian", 0.43, entity_reference=basemesh)
     HumanObjectProperties.set_value("asian", 0.05, entity_reference=basemesh)
@@ -168,37 +169,39 @@ def _apply_mpfb_targets(basemesh):
 def _pose_king_crossed_arms(rig):
     """Pose MPFB game_engine rig into T-D King 1's regal crossed-arms sceptre grip."""
     # Note: MPFB human stands facing -Y, +Z up, +X is character's left (_l), -X is character's right (_r).
-    # 1. Bring both upper arms cleanly down along the sides of the ribcage
-    _aim_pose_bone_to_point(rig, "upperarm_l", (+0.235, -0.025, +0.285))
-    _aim_pose_bone_to_point(rig, "upperarm_r", (-0.235, -0.025, +0.285))
+    # 1. Bring both upper arms snugly down along the sides of the ribcage (matching T-D silhouette)
+    _aim_pose_bone_to_point(rig, "upperarm_l", (+0.205, -0.040, +0.265))
+    _aim_pose_bone_to_point(rig, "upperarm_r", (-0.205, -0.040, +0.265))
 
     # 2. Cross forearms across the chest: right forearm (R) crosses cleanly IN FRONT of left forearm (L) (matches T-D!)
-    # Left forearm crosses from left elbow (+0.235) to right pectoral (-0.075, -0.178, +0.365)
-    _aim_pose_bone_to_point(rig, "lowerarm_l", (-0.075, -0.178, +0.365))
-    # Right forearm crosses from right elbow (-0.235) to left pectoral (+0.075, -0.228, +0.375)
-    _aim_pose_bone_to_point(rig, "lowerarm_r", (+0.075, -0.228, +0.375))
+    _aim_pose_bone_to_point(rig, "lowerarm_l", (-0.080, -0.175, +0.355))
+    _aim_pose_bone_to_point(rig, "lowerarm_r", (+0.080, -0.225, +0.365))
 
-    # 3. Rotate wrists so palms face slightly inward/backward toward chest (knuckles facing forward -Y)
+    # 3. Pose hands & curl fingers cleanly into the palm around the sceptre stems
     for side in ("l", "r"):
         sign = 1.0 if side == "l" else -1.0
-        # Twist forearm slightly so back of hand faces forward (-Y)
+        bpy.context.view_layer.update()
         pb_lo = rig.pose.bones[f"lowerarm_{side}"]
         lo_axis = ((rig.matrix_world @ pb_lo.tail) - (rig.matrix_world @ pb_lo.head)).normalized()
-        _rotate_pose_bone_world(rig, f"lowerarm_{side}", Quaternion(lo_axis, sign * math.radians(28.0)))
-
-        # Straighten hand slightly along forearm line
         pb_h = rig.pose.bones[f"hand_{side}"]
         h_head = rig.matrix_world @ pb_h.head
-        want_hand_tip = h_head + lo_axis * 0.08 + Vector((0.0, 0.015, 0.015))
-        _aim_pose_bone_to_point(rig, f"hand_{side}", want_hand_tip)
+        _aim_pose_bone_to_point(rig, f"hand_{side}", h_head + lo_axis * 0.08)
 
-        # 4. Curl all 4 fingers cleanly into a closed fist gripping the sceptre shaft!
-        # Compute palm-inward direction (+Y = toward chest) and curl axis perpendicular to finger & palm-inward
+        # Compute exact palm-inward normal from index_01 -> pinky_01 crossed with hand axis
         bpy.context.view_layer.update()
-        palm_in = Vector((0.0, 0.92, -0.35)).normalized()
+        p_idx = rig.matrix_world @ rig.pose.bones[f"index_01_{side}"].head
+        p_pnk = rig.matrix_world @ rig.pose.bones[f"pinky_01_{side}"].head
+        across = (p_pnk - p_idx).normalized()
+        h_dir = ((rig.matrix_world @ pb_h.tail) - (rig.matrix_world @ pb_h.head)).normalized()
+        # For left hand, (h_dir x across) points into palm; flip for right hand
+        palm_in = (h_dir.cross(across) * sign).normalized()
+        # Ensure palm_in points generally toward the chest (+Y)
+        if palm_in.y < 0.0:
+            palm_in = -palm_in
+
+        # 4. Curl all 4 fingers cleanly into a tight closed fist
         for finger in ("index", "middle", "ring", "pinky"):
-            angles = (72.0, 88.0, 68.0)
-            for idx_seg, deg in enumerate(angles, start=1):
+            for idx_seg, deg in enumerate((76.0, 92.0, 72.0), start=1):
                 bname = f"{finger}_0{idx_seg}_{side}"
                 if bname not in rig.pose.bones:
                     continue
@@ -206,22 +209,22 @@ def _pose_king_crossed_arms(rig):
                 f_dir = ((rig.matrix_world @ pb_f.tail) - (rig.matrix_world @ pb_f.head)).normalized()
                 curl_axis = f_dir.cross(palm_in)
                 if curl_axis.length < 1e-4:
-                    curl_axis = Vector((0.0, 0.0, 1.0))
+                    curl_axis = across
                 else:
                     curl_axis.normalize()
                 _rotate_pose_bone_world(rig, bname, Quaternion(curl_axis, math.radians(deg)))
 
-        # 5. Curl thumb over the front of the curled fingers
-        for idx_seg, deg in enumerate((42.0, 48.0, 38.0), start=1):
+        # 5. Curl thumb across the front of the curled index/middle fingers
+        for idx_seg, deg in enumerate((48.0, 56.0, 42.0), start=1):
             bname = f"thumb_0{idx_seg}_{side}"
             if bname not in rig.pose.bones:
                 continue
             pb_t = rig.pose.bones[bname]
             t_dir = ((rig.matrix_world @ pb_t.tail) - (rig.matrix_world @ pb_t.head)).normalized()
-            thumb_target = Vector((-sign * 0.5, 0.65, -0.55)).normalized()
+            thumb_target = (across * 0.75 + palm_in * 0.65).normalized()
             curl_axis = t_dir.cross(thumb_target)
             if curl_axis.length < 1e-4:
-                curl_axis = Vector((1.0, 0.0, 0.0))
+                curl_axis = h_dir
             else:
                 curl_axis.normalize()
             _rotate_pose_bone_world(rig, bname, Quaternion(curl_axis, math.radians(deg)))
@@ -266,6 +269,8 @@ def build_king_left1_mpfb(area, col_low, col_high):
     base_bl = three_to_blender(cx, cy - H * 0.5, cz)  # (-3.45, 75.40, -2.80)
 
     # 1. Create MPFB human with feet_on_ground=False so basemesh and Human.rig share exact coordinates
+    from bl_ext.user_default.mpfb.services.rigservice import RigService
+
     basemesh = HumanService.create_human(
         mask_helpers=True,
         detailed_helpers=False,
@@ -275,7 +280,7 @@ def build_king_left1_mpfb(area, col_low, col_high):
     )
     _apply_mpfb_targets(basemesh)
     rig = HumanService.add_builtin_rig(basemesh, "game_engine", import_weights=True)
-    HumanService.refit(rig)
+    RigService.refit_existing_armature(rig, basemesh)
     _pose_king_crossed_arms(rig)
 
     bm_human, lm = _extract_posed_human_bmesh(basemesh, rig)
@@ -283,10 +288,10 @@ def build_king_left1_mpfb(area, col_low, col_high):
     # Measure MPFB body vertical bounds in native coordinates (facing -Y, +Z up)
     z_min = min(v.co.z for v in bm_human.verts)
     z_max = max(v.co.z for v in bm_human.verts)
-    body_h_native = z_max - z_min  # ~1.67 m
+    body_h_native = z_max - z_min  # ~1.70 m
 
-    # Scale human so feet rest at z = 0.0 and top of skull sits at 0.848 * H (leaving 0.848..1.000 * H for lotus crown)
-    target_body_h = 0.848 * H
+    # Scale human so feet rest at z = 0.0 and top of skull sits at 0.855 * H (leaving 0.855..1.000 * H for lotus crown)
+    target_body_h = 0.855 * H
     scale_f = target_body_h / body_h_native
 
     # Transform matrix: shift feet to z=0, uniform scale, rotate +90 deg around Z so king faces +X into aisle
@@ -307,10 +312,9 @@ def build_king_left1_mpfb(area, col_low, col_high):
     bpy.data.objects.remove(basemesh, do_unlink=True)
     bpy.data.objects.remove(rig, do_unlink=True)
 
-    # Measure exact head center & brow height from transformed MPFB head vertices
+    # Measure exact head center & brow height strictly from transformed MPFB head vertices
     head_base = lm_k["head_head"]
-    head_top = lm_k["head_tail"]
-    head_verts = [v.co for v in bm_human.verts if v.co.z >= head_base.z - 0.02]
+    head_verts = [v.co for v in bm_human.verts if v.co.z >= head_base.z + 0.03 and abs(v.co.y) < 0.28]
     hx_min = min(p.x for p in head_verts)
     hx_max = max(p.x for p in head_verts)
     hy_min = min(p.y for p in head_verts)
@@ -320,65 +324,65 @@ def build_king_left1_mpfb(area, col_low, col_high):
     head_cy = 0.5 * (hy_min + hy_max)
     head_rx = 0.5 * (hx_max - hx_min)
     head_ry = 0.5 * (hy_max - hy_min)
-    # Brow circlet sits directly on the forehead just above the eyebrows (~88% up from neck to skull top)
-    z_brow = head_base.z + 0.68 * (hz_max - head_base.z)
+    # Brow circlet sits directly on the forehead ABOVE the eyebrows so eyes, brows, nose & lips stay 100% open
+    z_brow = head_base.z + 0.67 * (hz_max - head_base.z)
 
-    # Measure eye socket centers for solid golden eyeballs (behind the sculpted MPFB eyelids)
+    # Measure eye socket centers for solid golden eyeballs (seated directly behind sculpted MPFB eyelids)
     eye_z = head_base.z + 0.44 * (hz_max - head_base.z)
-    eye_x = hx_max - 0.056
-    eye_y_off = 0.29 * head_ry
+    eye_x = hx_max - 0.072
+    eye_y_off = 0.30 * head_ry
 
-    # Measure chest/shoulder/waist bounds for collar & chevron sheath
+    # Measure neck/chest/shoulder/waist bounds for collar & chevron sheath
+    neck_z = lm_k["neck_01_head"].z
     sh_l = lm_k["upperarm_l_head"]
     sh_r = lm_k["upperarm_r_head"]
     sh_z = 0.5 * (sh_l.z + sh_r.z)
     sh_half_y = 0.5 * abs(sh_l.y - sh_r.y)
-    pelvis_z = lm_k["pelvis_head"].z
 
     # Measure exact fist palm centers for the two sceptre shafts
-    fist_l = 0.5 * (lm_k["hand_l_tail"] + lm_k["middle_01_l_head"]) + Vector((0.025, 0.0, -0.015))
-    fist_r = 0.5 * (lm_k["hand_r_tail"] + lm_k["middle_01_r_head"]) + Vector((0.025, 0.0, -0.015))
+    fist_l = 0.5 * (lm_k["hand_l_tail"] + lm_k["middle_01_l_head"]) + Vector((0.022, 0.0, -0.012))
+    fist_r = 0.5 * (lm_k["hand_r_tail"] + lm_k["middle_01_r_head"]) + Vector((0.022, 0.0, -0.012))
 
     def build_regalia_into(bm, high_detail=False):
-        # A. Solid golden eyeballs seated cleanly inside the MPFB eye sockets
+        # A. Solid golden eyeballs seated cleanly inside the MPFB eye sockets (behind eyelids)
         for s in (-1, 1):
             _append_ellipsoid(
                 bm,
                 (eye_x, head_cy + s * eye_y_off, eye_z),
-                (0.024, 0.024, 0.024),
+                (0.023, 0.023, 0.023),
                 u_segs=14 if high_detail else 10,
                 v_segs=10 if high_detail else 8,
                 mat_idx=0,
             )
 
-        # B. Gold brow circlet with 18 turquoise cabochons seated snugly on the MPFB forehead/brow
-        rx_c = head_rx * 1.03
-        ry_c = head_ry * 1.04
+        # B. Gold brow circlet with 18 turquoise cabochons seated snugly on the MPFB forehead
+        rx_c = head_rx * 0.94
+        ry_c = head_ry * 0.96
         hb_rings = []
         n_hb = 44 if high_detail else 28
-        for dz, s_r in [(-0.032, 0.96), (0.0, 1.04), (0.032, 0.99)]:
+        for dz, s_r in [(-0.026, 0.97), (0.0, 1.03), (0.026, 0.99)]:
             r = []
             for i in range(n_hb):
                 a = 2.0 * math.pi * i / n_hb
-                r.append(Vector((head_cx + rx_c * s_r * math.cos(a), head_cy + ry_c * s_r * math.sin(a), z_brow + dz)))
+                r.append(Vector((head_cx - 0.008 + rx_c * s_r * math.cos(a), head_cy + ry_c * s_r * math.sin(a), z_brow + dz)))
             hb_rings.append(r)
         _append_loft(bm, hb_rings, mat_idx=0, cap_bottom=True, cap_top=True)
 
         for i in range(18):
             a = 2.0 * math.pi * i / 18.0
-            bx = head_cx + rx_c * 1.05 * math.cos(a)
+            bx = head_cx - 0.008 + rx_c * 1.05 * math.cos(a)
             by = head_cy + ry_c * 1.05 * math.sin(a)
-            _append_ellipsoid(bm, (bx, by, z_brow), (0.019, 0.021, 0.021), u_segs=10, v_segs=8, mat_idx=2)
+            _append_ellipsoid(bm, (bx, by, z_brow), (0.015, 0.017, 0.017), u_segs=10, v_segs=8, mat_idx=2)
 
-        # C. Tall 7-petal flared gold lotus crown seated directly on the brow circlet (z_brow + 0.025 .. H)
-        crown_base_z = z_brow + 0.024
-        crown_h = max(0.38, H - crown_base_z)
+        # C. Tall 7-petal flared gold lotus crown seated directly on the brow circlet (z_brow + 0.020 .. H)
+        crown_base_z = z_brow + 0.020
+        crown_h = max(0.36, H - crown_base_z)
         _append_cylinder(
             bm,
-            (head_cx - 0.008, head_cy, crown_base_z),
-            (head_cx - 0.008, head_cy, crown_base_z + crown_h * 0.80),
-            rx_c * 0.94,
-            rx_c * 1.18,
+            (head_cx - 0.012, head_cy, crown_base_z),
+            (head_cx - 0.012, head_cy, crown_base_z + crown_h * 0.78),
+            rx_c * 0.95,
+            rx_c * 1.15,
             segs=28,
             mat_idx=0,
         )
@@ -392,35 +396,38 @@ def build_king_left1_mpfb(area, col_low, col_high):
             p_steps = 14 if high_detail else 9
             for st in range(p_steps + 1):
                 u = st / p_steps
-                half_w = 0.118 * math.sin(math.pi * (0.18 + 0.80 * u)) * (1.0 - 0.10 * u)
-                half_w = max(0.007, half_w)
-                flare_r = rx_c * 0.96 + 0.095 * (u ** 1.25)
+                # Broad, graceful lotus petal profile matching T-D
+                half_w = 0.082 * math.sin(math.pi * (0.20 + 0.76 * u)) * (1.0 - 0.08 * u)
+                half_w = max(0.009, half_w)
+                flare_r = rx_c * 0.97 + 0.072 * (u ** 1.25)
                 pz = crown_base_z + u * crown_h
-                thick = 0.024 * (1.0 - 0.50 * u)
-                center = Vector((head_cx - 0.008, head_cy, pz)) + rad_dir * flare_r
+                thick = 0.020 * (1.0 - 0.45 * u)
+                center = Vector((head_cx - 0.012, head_cy, pz)) + rad_dir * flare_r
                 ring = [
                     center - tang * half_w,
-                    center - tang * (half_w * 0.45) + rad_dir * (thick * 0.78),
-                    center + rad_dir * (thick * 1.25),
-                    center + tang * (half_w * 0.45) + rad_dir * (thick * 0.78),
+                    center - tang * (half_w * 0.48) + rad_dir * (thick * 0.78),
+                    center + rad_dir * (thick * 1.22),
+                    center + tang * (half_w * 0.48) + rad_dir * (thick * 0.78),
                     center + tang * half_w,
-                    center - rad_dir * (thick * 0.45),
+                    center - rad_dir * (thick * 0.42),
                 ]
                 p_rings.append(ring)
             _append_loft(bm, p_rings, mat_idx=0, cap_bottom=True, cap_top=True)
 
-        # D. Broad 5-row inlaid usekh collar draped smoothly across the MPFB chest/collarbones
-        # Measure chest front X right below clavicles
-        chest_verts = [v.co for v in bm_human.verts if abs(v.co.z - (sh_z - 0.05)) < 0.08 and abs(v.co.y) < sh_half_y * 0.9]
+        # D. Broad 5-row inlaid usekh collar draped cleanly across the MPFB collarbones & upper chest
+        # Measure chest envelope right at the collarbone / upper pectoral zone
+        chest_verts = [v.co for v in bm_human.verts if abs(v.co.z - (sh_z + 0.02)) < 0.09 and abs(v.co.y) < sh_half_y * 0.85]
         chest_cx = 0.5 * (min(p.x for p in chest_verts) + max(p.x for p in chest_verts))
         chest_rx = 0.5 * (max(p.x for p in chest_verts) - min(p.x for p in chest_verts))
+        collar_z0 = sh_z - 0.02
+        collar_z1 = neck_z - 0.01
         collar_bands = [
-            (sh_z - 0.042, sh_half_y * 0.96, chest_rx * 1.06, 0.018, 0),  # outer gold rim
-            (sh_z - 0.018, sh_half_y * 0.90, chest_rx * 1.02, 0.018, 2),  # turquoise band
-            (sh_z + 0.006, sh_half_y * 0.83, chest_rx * 0.97, 0.018, 3),  # terracotta red band
-            (sh_z + 0.030, sh_half_y * 0.75, chest_rx * 0.91, 0.017, 2),  # turquoise band
-            (sh_z + 0.052, sh_half_y * 0.66, chest_rx * 0.84, 0.016, 4),  # deep lapis inner band
-            (sh_z + 0.072, sh_half_y * 0.56, chest_rx * 0.76, 0.015, 0),  # gold neck rim
+            (collar_z0 + 0.00 * (collar_z1 - collar_z0), sh_half_y * 0.86, chest_rx * 1.05, 0.018, 0),  # outer gold rim
+            (collar_z0 + 0.20 * (collar_z1 - collar_z0), sh_half_y * 0.80, chest_rx * 1.01, 0.018, 2),  # turquoise band
+            (collar_z0 + 0.40 * (collar_z1 - collar_z0), sh_half_y * 0.74, chest_rx * 0.96, 0.018, 3),  # terracotta red band
+            (collar_z0 + 0.60 * (collar_z1 - collar_z0), sh_half_y * 0.67, chest_rx * 0.90, 0.017, 2),  # turquoise band
+            (collar_z0 + 0.80 * (collar_z1 - collar_z0), sh_half_y * 0.59, chest_rx * 0.82, 0.016, 4),  # deep lapis inner band
+            (collar_z0 + 1.00 * (collar_z1 - collar_z0), sh_half_y * 0.50, chest_rx * 0.72, 0.015, 0),  # gold neck rim
         ]
         for z_b, ry_b, rx_b, thick, midx in collar_bands:
             r_in, r_out = [], []
@@ -428,19 +435,19 @@ def build_king_left1_mpfb(area, col_low, col_high):
             for i in range(n_c):
                 a = 2.0 * math.pi * i / n_c
                 ca, sa = math.cos(a), math.sin(a)
-                dip = -0.078 * max(0.0, ca)
+                dip = -0.095 * max(0.0, ca)
                 r_in.append(Vector((chest_cx + (rx_b - 0.006) * ca, (ry_b - 0.006) * sa, z_b + dip + thick * 0.52)))
-                r_out.append(Vector((chest_cx + (rx_b + 0.018) * ca, (ry_b + 0.018) * sa, z_b + dip - thick * 0.52)))
+                r_out.append(Vector((chest_cx + (rx_b + 0.016) * ca, (ry_b + 0.016) * sa, z_b + dip - thick * 0.52)))
             _append_loft(bm, [r_in, r_out], mat_idx=midx, cap_bottom=False, cap_top=False)
 
         # Pendant beads along outer front arc of collar
         for ib in range(-9, 10):
             a = ib * 0.135
             ca, sa = math.cos(a), math.sin(a)
-            bx = chest_cx + (chest_rx * 1.09) * ca
-            by = (sh_half_y * 0.98) * sa
-            bz = (sh_z - 0.055) - 0.082 * max(0.0, ca)
-            _append_ellipsoid(bm, (bx, by, bz), (0.012, 0.012, 0.022), u_segs=8, v_segs=6, mat_idx=2 if ib % 2 == 0 else 0)
+            bx = chest_cx + (chest_rx * 1.08) * ca
+            by = (sh_half_y * 0.88) * sa
+            bz = (collar_z0 - 0.012) - 0.098 * max(0.0, ca)
+            _append_ellipsoid(bm, (bx, by, bz), (0.011, 0.011, 0.020), u_segs=8, v_segs=6, mat_idx=2 if ib % 2 == 0 else 0)
 
         # E. Tapered chevron-inlaid ceremonial sheath/kilt from below forearms down to ankles (exposing bare MPFB feet!)
         sheath_z0 = 0.095 * H
