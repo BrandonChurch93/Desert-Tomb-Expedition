@@ -1,0 +1,951 @@
+// Procedural Three.js geometry builders for Area 9 (The escape):
+// - Rising sculpted desert-sand flood planes (Areas 8..4 interior + Area 3 sloped ramp)
+// - Growing gallery floor sand cones & 11 pouring sand curtains from ceiling vents
+// - Toppled & falling gilded gallery kings (S12)
+// - Instanced falling painted ceiling chunks & cracked sandstone rubble / lintel blocks
+// - Doorway-sealing boulder heap, broken tilted lintels & court boulders (S13)
+// - Billowing dust/haze sheets & airborne stone chips / ember sparks
+// - Blinding warm canyon-mouth & exit-threshold daylight rescue shafts (Area 2/1 exit)
+// Zero Math.random, zero external URLs, zero stand-in placeholders.
+
+import * as THREE from 'three';
+import type { SeededRandom } from '../../core/random';
+import type { EscapeMaterials } from './materials';
+import {
+  ESCAPE_AREA_ID,
+  ESCAPE_COURT_BOULDERS,
+  ESCAPE_DOORWAY_HEAP,
+  ESCAPE_DUST_SHEETS,
+  ESCAPE_FALLEN_KING,
+  ESCAPE_FALLING_KING,
+  ESCAPE_INTERIOR_SAND_ZONES,
+  ESCAPE_LIGHTING,
+  ESCAPE_RAMP_SAND_ZONE,
+  ESCAPE_SAND_CONES,
+  ESCAPE_SAND_CURTAINS,
+  ESCAPE_UNIT,
+  getEscapeTierConfig,
+  type EscapeTier,
+} from './spec';
+
+const DEG2RAD = Math.PI / 180;
+
+export interface GeometryPart {
+  readonly geometry: THREE.BufferGeometry;
+  readonly matrix: THREE.Matrix4;
+}
+
+export interface FallingPieceSeed {
+  readonly x: number;
+  readonly startY: number;
+  readonly endY: number;
+  readonly z: number;
+  readonly scaleX: number;
+  readonly scaleY: number;
+  readonly scaleZ: number;
+  readonly rotX: number;
+  readonly rotY: number;
+  readonly rotZ: number;
+  readonly spinX: number;
+  readonly spinY: number;
+  readonly spinZ: number;
+  readonly speed: number;
+  readonly phase: number;
+}
+
+export interface DebrisSparkSeed {
+  readonly baseX: number;
+  readonly baseY: number;
+  readonly baseZ: number;
+  readonly radius: number;
+  readonly speed: number;
+  readonly phase: number;
+  readonly scale: number;
+}
+
+export interface EscapeGeometryResult {
+  readonly meshes: THREE.Mesh[];
+  readonly disposables: Array<{ dispose(): void }>;
+  readonly sandFloodInteriorMesh: THREE.Mesh;
+  readonly sandFloodRampMesh: THREE.Mesh;
+  readonly sandConesMesh: THREE.Mesh;
+  readonly sandCurtainsMesh: THREE.Mesh;
+  readonly fallenKingMesh: THREE.Mesh;
+  readonly fallingKingMesh: THREE.Mesh;
+  readonly ceilingChunksMesh: THREE.InstancedMesh;
+  readonly ceilingChunkSeeds: readonly FallingPieceSeed[];
+  readonly rubbleBlocksMesh: THREE.InstancedMesh;
+  readonly rubbleBlockSeeds: readonly FallingPieceSeed[];
+  readonly doorwayHeapMesh: THREE.Mesh;
+  readonly brokenLintelsMesh: THREE.Mesh;
+  readonly dustSheetsMesh: THREE.Mesh;
+  readonly debrisSparksMesh: THREE.InstancedMesh;
+  readonly debrisSparkSeeds: readonly DebrisSparkSeed[];
+  readonly daylightShaftOuterMesh: THREE.Mesh;
+  readonly daylightShaftCoreMesh: THREE.Mesh;
+}
+
+export function makeTransform(
+  x: number,
+  y: number,
+  z: number,
+  rx = 0,
+  ry = 0,
+  rz = 0,
+  sx = 1,
+  sy = 1,
+  sz = 1,
+): THREE.Matrix4 {
+  const mat = new THREE.Matrix4();
+  const quat = new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ'));
+  mat.compose(new THREE.Vector3(x, y, z), quat, new THREE.Vector3(sx, sy, sz));
+  return mat;
+}
+
+export function countGeometryTriangles(geometry: THREE.BufferGeometry): number {
+  if (geometry.index) {
+    return geometry.index.count / 3;
+  }
+  const pos = geometry.attributes.position;
+  return pos ? pos.count / 3 : 0;
+}
+
+/** Merges multiple transformed BufferGeometries into a single non-indexed BufferGeometry and disposes sources. */
+export function mergeGeometryParts(parts: readonly GeometryPart[]): THREE.BufferGeometry {
+  const normalized: THREE.BufferGeometry[] = [];
+  let totalVerts = 0;
+
+  for (const part of parts) {
+    const g = part.geometry.index ? part.geometry.toNonIndexed() : part.geometry.clone();
+    g.applyMatrix4(part.matrix);
+    if (!g.attributes.normal) {
+      g.computeVertexNormals();
+    }
+    const pos = g.attributes.position;
+    totalVerts += pos.count;
+    normalized.push(g);
+    part.geometry.dispose();
+  }
+
+  const positions = new Float32Array(totalVerts * 3);
+  const normals = new Float32Array(totalVerts * 3);
+  const uvs = new Float32Array(totalVerts * 2);
+
+  let offset = 0;
+  for (const g of normalized) {
+    const pos = g.attributes.position;
+    const norm = g.attributes.normal;
+    const uv = g.attributes.uv;
+    for (let i = 0; i < pos.count; i++) {
+      const p3 = (offset + i) * 3;
+      positions[p3] = pos.getX(i);
+      positions[p3 + 1] = pos.getY(i);
+      positions[p3 + 2] = pos.getZ(i);
+
+      normals[p3] = norm ? norm.getX(i) : 0;
+      normals[p3 + 1] = norm ? norm.getY(i) : 1;
+      normals[p3 + 2] = norm ? norm.getZ(i) : 0;
+
+      const p2 = (offset + i) * 2;
+      uvs[p2] = uv ? uv.getX(i) : 0;
+      uvs[p2 + 1] = uv ? uv.getY(i) : 0;
+    }
+    offset += pos.count;
+    g.dispose();
+  }
+
+  const merged = new THREE.BufferGeometry();
+  merged.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  merged.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+  merged.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  merged.computeBoundingBox();
+  merged.computeBoundingSphere();
+  return merged;
+}
+
+function tagMesh(mesh: THREE.Mesh, role: string, extra: Record<string, unknown> = {}): THREE.Mesh {
+  mesh.userData = {
+    isStandIn: false,
+    standin: false,
+    unit: ESCAPE_UNIT,
+    areaId: ESCAPE_AREA_ID,
+    role,
+    ...extra,
+  };
+  return mesh;
+}
+
+/** Deterministic sculpted rock/boulder BufferGeometry displaced radially from a subdivided icosahedron. */
+function createSculptedRockGeometry(
+  radius: number,
+  detail: number,
+  rng: SeededRandom,
+  streamName: string,
+  salt: number,
+  flattenY = 0.72,
+): THREE.BufferGeometry {
+  const geo = new THREE.IcosahedronGeometry(radius, detail);
+  const pos = geo.attributes.position as THREE.BufferAttribute;
+  const s = rng.fresh(`${streamName}.${salt}`);
+  const p1 = s.range(0, Math.PI * 2);
+  const p2 = s.range(0, Math.PI * 2);
+  const p3 = s.range(0, Math.PI * 2);
+
+  for (let i = 0; i < pos.count; i++) {
+    const vx = pos.getX(i);
+    const vy = pos.getY(i);
+    const vz = pos.getZ(i);
+    const d =
+      1.0 +
+      0.16 * Math.sin(vx * 3.1 + p1) * Math.cos(vz * 2.7 + p2) +
+      0.11 * Math.sin(vy * 4.3 + p3);
+    const ny = vy * flattenY * d;
+    pos.setXYZ(i, vx * d, ny, vz * d);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/** Builds a sculpted wind-rippled sand surface grid with raised wall-edge drifts. */
+function createSculptedSandPlane(
+  width: number,
+  length: number,
+  segX: number,
+  segZ: number,
+  seedOffset: number,
+): THREE.BufferGeometry {
+  const geo = new THREE.PlaneGeometry(width, length, segX, segZ);
+  geo.rotateX(-Math.PI / 2);
+  const pos = geo.attributes.position as THREE.BufferAttribute;
+  const uv = geo.attributes.uv as THREE.BufferAttribute;
+
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const z = pos.getZ(i);
+    const nx = width > 0 ? x / (width * 0.5) : 0; // [-1, 1]
+    // Sand banks slightly higher along side walls and rolls in dunes along Z
+    const edgeBank = Math.pow(Math.abs(nx), 2.2) * 0.18;
+    const dune =
+      0.07 * Math.sin(z * 0.55 + seedOffset) +
+      0.045 * Math.cos(x * 1.15 - z * 0.35 + seedOffset * 1.7) +
+      0.025 * Math.sin(z * 1.85 + x * 0.7);
+    pos.setY(i, edgeBank + dune);
+    uv.setXY(i, x * 0.35, z * 0.35);
+  }
+
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/** Builds the merged rising sand flood surface covering Areas 8, 7, 6, 5, and 4. */
+function buildInteriorSandFlood(
+  material: THREE.MeshStandardMaterial,
+  tier: EscapeTier,
+): { mesh: THREE.Mesh; geometry: THREE.BufferGeometry } {
+  const { floodSegmentScale } = getEscapeTierConfig(tier);
+  const parts: GeometryPart[] = [];
+
+  for (let idx = 0; idx < ESCAPE_INTERIOR_SAND_ZONES.length; idx++) {
+    const zSpec = ESCAPE_INTERIOR_SAND_ZONES[idx];
+    const width = zSpec.maxX - zSpec.minX;
+    const length = zSpec.maxZ - zSpec.minZ;
+    const cx = (zSpec.minX + zSpec.maxX) * 0.5;
+    const cz = (zSpec.minZ + zSpec.maxZ) * 0.5;
+    const segX = Math.max(4, Math.round(zSpec.segmentsX * floodSegmentScale));
+    const segZ = Math.max(4, Math.round(zSpec.segmentsZ * floodSegmentScale));
+
+    const plane = createSculptedSandPlane(width, length, segX, segZ, idx * 1.37);
+    // Built in local Y = 0 space; mesh.position.y drives the rising flood height above baseY (-3.5)
+    parts.push({
+      geometry: plane,
+      matrix: makeTransform(cx, 0, cz),
+    });
+  }
+
+  const geometry = mergeGeometryParts(parts);
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.name = 'escape_sand_flood_interior';
+  mesh.position.set(0, -3.5, 0);
+  tagMesh(mesh, 'sand_flood', { spansAreas: ['8', '7', '6', '5', '4'] });
+  return { mesh, geometry };
+}
+
+/** Builds the sloped cascading sand flood surface covering Area 3 (The entry ramp). */
+function buildRampSandFlood(
+  material: THREE.MeshStandardMaterial,
+  tier: EscapeTier,
+): { mesh: THREE.Mesh; geometry: THREE.BufferGeometry } {
+  const { floodSegmentScale } = getEscapeTierConfig(tier);
+  const segX = Math.max(4, Math.round(ESCAPE_RAMP_SAND_ZONE.segmentsX * floodSegmentScale));
+  const segZ = Math.max(8, Math.round(ESCAPE_RAMP_SAND_ZONE.segmentsZ * floodSegmentScale));
+  const geometry = createSculptedSandPlane(
+    ESCAPE_RAMP_SAND_ZONE.width,
+    ESCAPE_RAMP_SAND_ZONE.slopedLength,
+    segX,
+    segZ,
+    7.42,
+  );
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.name = 'escape_sand_flood_ramp';
+  mesh.position.set(
+    ESCAPE_RAMP_SAND_ZONE.centre[0],
+    ESCAPE_RAMP_SAND_ZONE.centre[1],
+    ESCAPE_RAMP_SAND_ZONE.centre[2],
+  );
+  mesh.rotation.order = 'YXZ';
+  mesh.rotation.x = ESCAPE_RAMP_SAND_ZONE.tiltXDeg * DEG2RAD;
+  tagMesh(mesh, 'sand_flood_ramp', { spansAreas: ['3'] });
+  return { mesh, geometry };
+}
+
+/** Builds the 3 sculpted gallery floor sand cones from world/layout.json Area 9 solids[2..4]. */
+function buildSandCones(
+  material: THREE.MeshStandardMaterial,
+  tier: EscapeTier,
+): { mesh: THREE.Mesh; geometry: THREE.BufferGeometry } {
+  const { radialSegments } = getEscapeTierConfig(tier);
+  const parts: GeometryPart[] = [];
+
+  for (const cone of ESCAPE_SAND_CONES) {
+    const radius = cone.size[0] * 0.5;
+    const height = cone.size[1];
+    const geo = new THREE.ConeGeometry(radius, height, radialSegments, 2);
+    // Shift cone so its base sits at local y = 0 (mesh sits at y = -3.5)
+    geo.translate(0, height * 0.5, 0);
+    parts.push({
+      geometry: geo,
+      matrix: makeTransform(cone.centre[0], 0, cone.centre[2]),
+    });
+  }
+
+  const geometry = mergeGeometryParts(parts);
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.name = 'escape_sand_cones';
+  mesh.position.set(0, -3.5, 0);
+  tagMesh(mesh, 'sand_cones');
+  return { mesh, geometry };
+}
+
+/** Builds 11 pouring sand curtains from ceiling vents (crossed tapered ribbons per vent). */
+function buildSandCurtains(
+  material: THREE.MeshStandardMaterial,
+): { mesh: THREE.Mesh; geometry: THREE.BufferGeometry } {
+  const parts: GeometryPart[] = [];
+
+  for (const c of ESCAPE_SAND_CURTAINS) {
+    for (const crossAngle of [0, Math.PI * 0.5]) {
+      const geo = new THREE.PlaneGeometry(1, c.height, 1, 4);
+      const pos = geo.attributes.position as THREE.BufferAttribute;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i); // -0.5..0.5
+        const y = pos.getY(i); // -height/2..+height/2
+        const tFromTop = 0.5 - y / c.height; // 0 at top, 1 at bottom
+        const w = c.topWidth + (c.bottomWidth - c.topWidth) * tFromTop;
+        const flare = Math.sin(tFromTop * Math.PI) * 0.04;
+        pos.setX(i, x * w);
+        pos.setZ(i, flare);
+      }
+      geo.computeVertexNormals();
+      const midY = c.topPosition[1] - c.height * 0.5;
+      parts.push({
+        geometry: geo,
+        matrix: makeTransform(
+          c.topPosition[0],
+          midY,
+          c.topPosition[2],
+          0,
+          c.turnYDeg * DEG2RAD + crossAngle,
+          0,
+        ),
+      });
+    }
+  }
+
+  const geometry = mergeGeometryParts(parts);
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.name = 'escape_sand_curtains';
+  tagMesh(mesh, 'sand_curtains');
+  return { mesh, geometry };
+}
+
+/** Builds a sculpted gilded royal statue geometry (standing along +Y from 0..3.5 m, or fractured at waist). */
+function buildKingStatueParts(brokenAtWaist: boolean): GeometryPart[] {
+  const parts: GeometryPart[] = [];
+  // Plinth / feet base (y = 0..0.38)
+  parts.push({
+    geometry: new THREE.BoxGeometry(0.76, 0.34, 0.86),
+    matrix: makeTransform(0, 0.17, 0),
+  });
+  // Lower robe / legs (y = 0.34..1.52)
+  parts.push({
+    geometry: new THREE.CylinderGeometry(0.32, 0.36, 1.18, 10),
+    matrix: makeTransform(0, 0.93, 0, 0, 0, 0, 1.0, 1.0, 0.88),
+  });
+
+  if (brokenAtWaist) {
+    // Upper torso shifted slightly off-axis across the waist break
+    parts.push({
+      geometry: new THREE.CylinderGeometry(0.38, 0.33, 0.88, 10),
+      matrix: makeTransform(0.05, 2.18, 0.03, 0.06, 0.1, -0.08, 1.05, 1.0, 0.82),
+    });
+  } else {
+    // Intact waist + broad royal torso (y = 1.52..2.58)
+    parts.push({
+      geometry: new THREE.CylinderGeometry(0.4, 0.32, 1.08, 10),
+      matrix: makeTransform(0, 2.04, 0, 0, 0, 0, 1.06, 1.0, 0.82),
+    });
+  }
+
+  // Folded arms across chest
+  parts.push({
+    geometry: new THREE.BoxGeometry(0.74, 0.24, 0.42),
+    matrix: makeTransform(0, 2.22, 0.18),
+  });
+  // Head & royal beard
+  parts.push({
+    geometry: new THREE.SphereGeometry(0.24, 10, 8),
+    matrix: makeTransform(0, 2.82, 0.02, 0, 0, 0, 0.95, 1.12, 0.98),
+  });
+  // Stepped royal crown / headdress (reaches y = 3.48)
+  parts.push({
+    geometry: new THREE.CylinderGeometry(0.29, 0.23, 0.48, 8),
+    matrix: makeTransform(0, 3.22, 0),
+  });
+  return parts;
+}
+
+/** Builds the fallen broken king across the gallery aisle + its dark hollow waist cavity (S12). */
+function buildFallenKing(
+  goldMat: THREE.MeshStandardMaterial,
+  hollowMat: THREE.MeshStandardMaterial,
+): {
+  kingMesh: THREE.Mesh;
+  hollowMesh: THREE.Mesh;
+  geometries: THREE.BufferGeometry[];
+} {
+  const standingParts = buildKingStatueParts(true);
+  // Lay the 3.5 m figure flat along local +X so it matches world/layout.json size [3.5, 0.7, 1.0]
+  const layMatrix = makeTransform(-1.75, 0, 0, 0, 0, -Math.PI * 0.5);
+  const laidParts: GeometryPart[] = standingParts.map((p) => ({
+    geometry: p.geometry,
+    matrix: new THREE.Matrix4().multiplyMatrices(layMatrix, p.matrix),
+  }));
+
+  const kingGeo = mergeGeometryParts(laidParts);
+  const kingMesh = new THREE.Mesh(kingGeo, goldMat);
+  kingMesh.name = ESCAPE_FALLEN_KING.id;
+  kingMesh.position.set(
+    ESCAPE_FALLEN_KING.centre[0],
+    ESCAPE_FALLEN_KING.centre[1],
+    ESCAPE_FALLEN_KING.centre[2],
+  );
+  kingMesh.rotation.order = 'YXZ';
+  kingMesh.rotation.y = ESCAPE_FALLEN_KING.turnYDeg * DEG2RAD;
+  tagMesh(kingMesh, 'fallen_king', { solidName: ESCAPE_FALLEN_KING.name });
+
+  // Dark hollow interior cavity at the waist break + scattered chips
+  const hollowParts: GeometryPart[] = [
+    {
+      geometry: new THREE.CylinderGeometry(0.28, 0.3, 0.38, 8),
+      matrix: makeTransform(0.0, 0.02, 0.0, 0, 0, -Math.PI * 0.5),
+    },
+    {
+      geometry: new THREE.BoxGeometry(0.22, 0.05, 0.16),
+      matrix: makeTransform(-0.12, -0.3, 0.46, 0, 0.4, 0),
+    },
+    {
+      geometry: new THREE.BoxGeometry(0.18, 0.05, 0.14),
+      matrix: makeTransform(0.25, -0.3, -0.44, 0, -0.6, 0),
+    },
+  ];
+  const hollowGeo = mergeGeometryParts(hollowParts);
+  const hollowMesh = new THREE.Mesh(hollowGeo, hollowMat);
+  hollowMesh.name = 'escape_fallen_king_hollow';
+  hollowMesh.position.copy(kingMesh.position);
+  hollowMesh.rotation.copy(kingMesh.rotation);
+  tagMesh(hollowMesh, 'fallen_king_hollow');
+
+  return { kingMesh, hollowMesh, geometries: [kingGeo, hollowGeo] };
+}
+
+/** Builds the toppling king pivoted at its plinth base so rotation.z sweeps across the aisle (S12). */
+function buildFallingKing(
+  goldMat: THREE.MeshStandardMaterial,
+): { mesh: THREE.Mesh; geometry: THREE.BufferGeometry } {
+  const geo = mergeGeometryParts(buildKingStatueParts(false));
+  const mesh = new THREE.Mesh(geo, goldMat);
+  mesh.name = ESCAPE_FALLING_KING.id;
+  mesh.position.set(
+    ESCAPE_FALLING_KING.pivotBase[0],
+    ESCAPE_FALLING_KING.pivotBase[1],
+    ESCAPE_FALLING_KING.pivotBase[2],
+  );
+  mesh.rotation.order = 'YXZ';
+  mesh.rotation.z = -ESCAPE_FALLING_KING.midTiltZDeg * DEG2RAD;
+  tagMesh(mesh, 'falling_king', { solidName: ESCAPE_FALLING_KING.name });
+  return { mesh, geometry: geo };
+}
+
+/** Builds instanced falling painted ceiling chunks (deep blue + gold stars on one face, pale plaster on reverse). */
+function buildFallingCeilingChunks(
+  material: THREE.MeshStandardMaterial,
+  rng: SeededRandom,
+  tier: EscapeTier,
+): {
+  mesh: THREE.InstancedMesh;
+  geometry: THREE.BufferGeometry;
+  seeds: FallingPieceSeed[];
+} {
+  const { ceilingChunkCount } = getEscapeTierConfig(tier);
+  const s = rng.stream('escape.ceilingChunks');
+
+  // Thick fractured slab (~0.8 x 0.32 x 0.75 m)
+  const geo = new THREE.BoxGeometry(0.82, 0.34, 0.76, 2, 1, 2);
+  const pos = geo.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < pos.count; i++) {
+    const vx = pos.getX(i);
+    const vy = pos.getY(i);
+    const vz = pos.getZ(i);
+    const jitter = 1.0 + 0.14 * Math.sin(vx * 7.1 + vz * 5.3 + vy * 3.7);
+    pos.setXYZ(i, vx * jitter, vy, vz * jitter);
+  }
+  geo.computeVertexNormals();
+
+  const mesh = new THREE.InstancedMesh(geo, material, ceilingChunkCount);
+  mesh.name = 'escape_falling_ceiling_chunks';
+  tagMesh(mesh, 'falling_ceiling_chunks');
+
+  // Distribute chunks across Areas 8, 7 (5+ per S12), 5, 4, and 3 within Area 9 bounds
+  const zones: Array<{ minX: number; maxX: number; minZ: number; maxZ: number; ceilY: number; floorY: number }> = [
+    { minX: -2.4, maxX: 2.4, minZ: -111.0, maxZ: -106.0, ceilY: 0.4, floorY: -3.3 }, // Area 8
+    { minX: -3.2, maxX: 3.2, minZ: -102.0, maxZ: -74.0, ceilY: 2.8, floorY: -3.3 }, // Area 7
+    { minX: -3.0, maxX: 3.0, minZ: -100.0, maxZ: -84.0, ceilY: 2.8, floorY: -3.3 }, // Area 7 (S12 focus)
+    { minX: -2.0, maxX: 2.0, minZ: -63.0, maxZ: -55.0, ceilY: 4.1, floorY: -3.3 }, // Area 5
+    { minX: -3.5, maxX: 3.5, minZ: -51.0, maxZ: -30.0, ceilY: 5.2, floorY: -3.3 }, // Area 4
+    { minX: -1.6, maxX: 1.6, minZ: -24.0, maxZ: -4.0, ceilY: 2.0, floorY: -1.8 }, // Area 3
+  ];
+
+  const seeds: FallingPieceSeed[] = [];
+  for (let i = 0; i < ceilingChunkCount; i++) {
+    const z = zones[i % zones.length];
+    const scale = s.range(0.75, 1.2);
+    seeds.push({
+      x: s.range(z.minX, z.maxX),
+      startY: z.ceilY,
+      endY: z.floorY,
+      z: s.range(z.minZ, z.maxZ),
+      scaleX: scale * s.range(0.85, 1.15),
+      scaleY: scale * s.range(0.75, 1.1),
+      scaleZ: scale * s.range(0.85, 1.15),
+      rotX: s.range(0, Math.PI * 2),
+      rotY: s.range(0, Math.PI * 2),
+      rotZ: s.range(0, Math.PI * 2),
+      spinX: s.range(-1.8, 1.8),
+      spinY: s.range(-1.4, 1.4),
+      spinZ: s.range(-1.8, 1.8),
+      speed: s.range(0.28, 0.55),
+      phase: s.next(),
+    });
+  }
+
+  return { mesh, geometry: geo, seeds };
+}
+
+/** Builds instanced cracked/falling sandstone rubble & lintel blocks across Areas 8..2. */
+function buildFallingRubbleBlocks(
+  material: THREE.MeshStandardMaterial,
+  rng: SeededRandom,
+  tier: EscapeTier,
+): {
+  mesh: THREE.InstancedMesh;
+  geometry: THREE.BufferGeometry;
+  seeds: FallingPieceSeed[];
+} {
+  const { rubbleBlockCount } = getEscapeTierConfig(tier);
+  const s = rng.stream('escape.rubbleBlocks');
+
+  const geo = createSculptedRockGeometry(0.45, 1, rng, 'escape.rubbleBase', 1, 0.65);
+  const mesh = new THREE.InstancedMesh(geo, material, rubbleBlockCount);
+  mesh.name = 'escape_falling_rubble_blocks';
+  tagMesh(mesh, 'falling_rubble_blocks');
+
+  // Keep central sprint aisle (|x| < 1.0) mostly clear for resting pieces while rubble falls along flanks
+  const seeds: FallingPieceSeed[] = [];
+  for (let i = 0; i < rubbleBlockCount; i++) {
+    const side = i % 2 === 0 ? -1 : 1;
+    const z = s.range(-108.0, 4.0);
+    // Respect corridor widths per Z band
+    let maxAbsX = 3.6;
+    let ceilY = 2.8;
+    let floorY = -3.35;
+    if (z > -28.0 && z <= 0.0) {
+      maxAbsX = 1.95;
+      const frac = (z + 28.0) / 28.0;
+      floorY = -3.5 + frac * 3.5 + 0.15;
+      ceilY = floorY + 3.8;
+    } else if (z > 0.0) {
+      maxAbsX = 3.0;
+      floorY = -0.35;
+      ceilY = 3.4;
+    } else if (z > -53.0) {
+      maxAbsX = 3.8;
+      ceilY = 5.1;
+    } else if (z > -70.0) {
+      maxAbsX = 1.3;
+      ceilY = 2.6;
+    }
+
+    const minAbsX = Math.min(maxAbsX * 0.45, 1.05);
+    const x = side * s.range(minAbsX, maxAbsX);
+    const sx = s.range(0.55, 1.55);
+    const sy = s.range(0.45, 1.15);
+    const sz = s.range(0.55, 1.45);
+
+    seeds.push({
+      x,
+      startY: ceilY,
+      endY: floorY,
+      z,
+      scaleX: sx,
+      scaleY: sy,
+      scaleZ: sz,
+      rotX: s.range(0, Math.PI * 2),
+      rotY: s.range(0, Math.PI * 2),
+      rotZ: s.range(0, Math.PI * 2),
+      spinX: s.range(-2.2, 2.2),
+      spinY: s.range(-1.6, 1.6),
+      spinZ: s.range(-2.2, 2.2),
+      speed: s.range(0.24, 0.62),
+      phase: s.next(),
+    });
+  }
+
+  return { mesh, geometry: geo, seeds };
+}
+
+/** Builds the Area 2 doorway-sealing boulder heap (~20 blocks) + 2 large court boulders (S13). */
+function buildDoorwayBoulderHeap(
+  material: THREE.MeshStandardMaterial,
+  rng: SeededRandom,
+  tier: EscapeTier,
+): { mesh: THREE.Mesh; geometry: THREE.BufferGeometry } {
+  const s = rng.stream('escape.doorwayHeap');
+  const detail = tier === 'film' ? 2 : 1;
+  const parts: GeometryPart[] = [];
+
+  const [hcX, hcY, hcZ] = ESCAPE_DOORWAY_HEAP.centre;
+  const [hsX, hsY, hsZ] = ESCAPE_DOORWAY_HEAP.size;
+
+  // ~20 angular stacked sandstone boulders filling the 6.0 x 2.5 x 2.7 m doorway collapse heap
+  const blockCount = 20;
+  for (let i = 0; i < blockCount; i++) {
+    const tierFrac = i / blockCount; // lower blocks wider, upper blocks piled at doorway centre
+    const spreadX = (1.0 - tierFrac * 0.62) * (hsX * 0.42);
+    const x = hcX + s.range(-spreadX, spreadX);
+    const y = hcY - hsY * 0.42 + tierFrac * hsY * 0.84 + s.range(-0.12, 0.12);
+    const z = hcZ + s.range(-hsZ * 0.36, hsZ * 0.38) * (1.0 - tierFrac * 0.3);
+    const rad = s.range(0.38, 0.78);
+    const rock = createSculptedRockGeometry(rad, detail, rng, 'escape.heapBlock', i, s.range(0.62, 0.9));
+    parts.push({
+      geometry: rock,
+      matrix: makeTransform(
+        x,
+        y,
+        z,
+        s.range(-0.4, 0.4),
+        s.range(0, Math.PI * 2),
+        s.range(-0.4, 0.4),
+        s.range(0.85, 1.25),
+        s.range(0.75, 1.15),
+        s.range(0.85, 1.2),
+      ),
+    });
+  }
+
+  // Two large court boulders from world/layout.json Area 9 solids[6..7]
+  for (let i = 0; i < ESCAPE_COURT_BOULDERS.length; i++) {
+    const b = ESCAPE_COURT_BOULDERS[i];
+    const rock = createSculptedRockGeometry(0.5, detail, rng, 'escape.courtBoulder', i, 0.85);
+    parts.push({
+      geometry: rock,
+      matrix: makeTransform(
+        b.centre[0],
+        b.centre[1],
+        b.centre[2],
+        0.08 * (i === 0 ? 1 : -1),
+        b.turnYDeg * DEG2RAD,
+        0.05,
+        b.size[0],
+        b.size[1],
+        b.size[2],
+      ),
+    });
+  }
+
+  const geometry = mergeGeometryParts(parts);
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.name = ESCAPE_DOORWAY_HEAP.id;
+  tagMesh(mesh, 'doorway_boulder_heap', { solidName: ESCAPE_DOORWAY_HEAP.name });
+  return { mesh, geometry };
+}
+
+/** Builds cracked/broken tilted sandstone lintel beams overhanging the blocked doorway (S13). */
+function buildBrokenLintels(
+  material: THREE.MeshStandardMaterial,
+): { mesh: THREE.Mesh; geometry: THREE.BufferGeometry } {
+  const parts: GeometryPart[] = [
+    // Left dropped & tilted lintel piece over doorway
+    {
+      geometry: new THREE.BoxGeometry(1.3, 0.44, 0.52),
+      matrix: makeTransform(-0.62, 3.22, 0.38, 0.12, 0.08, -0.34),
+    },
+    // Right tilted lintel piece
+    {
+      geometry: new THREE.BoxGeometry(1.18, 0.42, 0.5),
+      matrix: makeTransform(0.58, 3.34, 0.42, -0.09, -0.14, 0.28),
+    },
+    // Cracked frieze crown fragment shifted forward
+    {
+      geometry: new THREE.BoxGeometry(1.45, 0.36, 0.42),
+      matrix: makeTransform(-0.18, 3.74, 0.32, 0.08, 0.05, -0.14),
+    },
+    // Fallen Area 4 pillar-hall lintel resting off-centre (keeps aisle passable)
+    {
+      geometry: new THREE.BoxGeometry(2.1, 0.52, 0.62),
+      matrix: makeTransform(-2.65, -3.18, -39.5, 0.06, 0.42, 0.14),
+    },
+    // Second fallen Area 4 column drum fragment on right flank
+    {
+      geometry: new THREE.CylinderGeometry(0.68, 0.72, 1.35, 10),
+      matrix: makeTransform(2.85, -2.85, -45.2, 0.12, -0.5, Math.PI * 0.46),
+    },
+  ];
+
+  const geometry = mergeGeometryParts(parts);
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.name = 'escape_broken_lintels';
+  tagMesh(mesh, 'broken_lintels');
+  return { mesh, geometry };
+}
+
+/** Builds layered billowing dust/haze sheets across Areas 7, 4, 3, and 2. */
+function buildDustSheets(
+  material: THREE.MeshBasicMaterial,
+): { mesh: THREE.Mesh; geometry: THREE.BufferGeometry } {
+  const parts: GeometryPart[] = [];
+
+  for (const d of ESCAPE_DUST_SHEETS) {
+    // Primary transverse billowing sheet
+    parts.push({
+      geometry: new THREE.PlaneGeometry(d.width, d.height, 2, 2),
+      matrix: makeTransform(
+        d.centre[0],
+        d.centre[1],
+        d.centre[2],
+        d.tiltXDeg * DEG2RAD,
+        d.turnYDeg * DEG2RAD,
+        0,
+      ),
+    });
+    // Angled secondary layer for depth parallax
+    parts.push({
+      geometry: new THREE.PlaneGeometry(d.width * 0.85, d.height * 0.88, 2, 2),
+      matrix: makeTransform(
+        d.centre[0] + 0.18,
+        d.centre[1] - 0.08,
+        d.centre[2] + 0.75,
+        d.tiltXDeg * DEG2RAD,
+        (d.turnYDeg + 16) * DEG2RAD,
+        0,
+      ),
+    });
+  }
+
+  const geometry = mergeGeometryParts(parts);
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.name = 'escape_dust_sheets';
+  tagMesh(mesh, 'dust_sheets');
+  return { mesh, geometry };
+}
+
+/** Builds instanced airborne debris chips and warm firelight sparks across the escape route. */
+function buildDebrisSparks(
+  material: THREE.MeshBasicMaterial,
+  rng: SeededRandom,
+  tier: EscapeTier,
+): {
+  mesh: THREE.InstancedMesh;
+  geometry: THREE.BufferGeometry;
+  seeds: DebrisSparkSeed[];
+} {
+  const { debrisSparkCount } = getEscapeTierConfig(tier);
+  const s = rng.stream('escape.debrisSparks');
+
+  const geo = new THREE.OctahedronGeometry(0.032, 0);
+  const mesh = new THREE.InstancedMesh(geo, material, debrisSparkCount);
+  mesh.name = 'escape_debris_sparks';
+  tagMesh(mesh, 'debris_sparks');
+
+  const seeds: DebrisSparkSeed[] = [];
+  for (let i = 0; i < debrisSparkCount; i++) {
+    const z = s.range(-108.0, 22.0);
+    let baseY = s.range(-3.2, 2.2);
+    let maxX = 3.2;
+    if (z > -28.0 && z <= 0.0) {
+      const rampY = (z / 28.0) * 3.5;
+      baseY = rampY + s.range(0.2, 3.2);
+      maxX = 1.9;
+    } else if (z > 0.0) {
+      baseY = s.range(-0.9, 3.8);
+      maxX = 2.8;
+    }
+    seeds.push({
+      baseX: s.range(-maxX, maxX),
+      baseY,
+      baseZ: z,
+      radius: s.range(0.18, 0.55),
+      speed: s.range(0.7, 2.2),
+      phase: s.range(0, Math.PI * 2),
+      scale: s.range(0.6, 1.8),
+    });
+  }
+
+  return { mesh, geometry: geo, seeds };
+}
+
+/** Builds a volumetric open-ended cone/frustum oriented from `source` to `target`. */
+function createShaftConePart(
+  source: readonly [number, number, number],
+  target: readonly [number, number, number],
+  topRadius: number,
+  bottomRadius: number,
+  radialSegments: number,
+): GeometryPart {
+  const src = new THREE.Vector3(source[0], source[1], source[2]);
+  const dst = new THREE.Vector3(target[0], target[1], target[2]);
+  const dir = new THREE.Vector3().subVectors(dst, src);
+  const length = dir.length();
+  const mid = new THREE.Vector3().addVectors(src, dst).multiplyScalar(0.5);
+
+  const geo = new THREE.CylinderGeometry(topRadius, bottomRadius, length, radialSegments, 1, true);
+  // Orient cylinder local -Y axis along dir (so topRadius is at src and bottomRadius is at dst)
+  const quat = new THREE.Quaternion().setFromUnitVectors(
+    new THREE.Vector3(0, -1, 0),
+    dir.clone().normalize(),
+  );
+  const matrix = new THREE.Matrix4().compose(mid, quat, new THREE.Vector3(1, 1, 1));
+  return { geometry: geo, matrix };
+}
+
+/** Builds the blinding warm canyon-mouth daylight rescue shaft (outer halo + brilliant inner core) at Area 2/1 exit. */
+function buildDaylightRescueShafts(
+  outerMat: THREE.MeshBasicMaterial,
+  coreMat: THREE.MeshBasicMaterial,
+  tier: EscapeTier,
+): {
+  outerMesh: THREE.Mesh;
+  coreMesh: THREE.Mesh;
+  geometries: THREE.BufferGeometry[];
+} {
+  const { radialSegments } = getEscapeTierConfig(tier);
+  const { canyonMouthSource, canyonMouthTarget, exitThresholdSource, exitThresholdTarget } =
+    ESCAPE_LIGHTING.rescueDaylight;
+
+  const outerGeo = mergeGeometryParts([
+    createShaftConePart(canyonMouthSource, canyonMouthTarget, 0.95, 2.65, radialSegments),
+    createShaftConePart(exitThresholdSource, exitThresholdTarget, 0.65, 1.85, radialSegments),
+  ]);
+  const outerMesh = new THREE.Mesh(outerGeo, outerMat);
+  outerMesh.name = 'escape_daylight_shaft_outer';
+  tagMesh(outerMesh, 'daylight_rescue_shaft', { layer: 'outer' });
+
+  const coreGeo = mergeGeometryParts([
+    createShaftConePart(canyonMouthSource, canyonMouthTarget, 0.42, 1.25, radialSegments),
+    createShaftConePart(exitThresholdSource, exitThresholdTarget, 0.28, 0.88, radialSegments),
+  ]);
+  const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+  coreMesh.name = 'escape_daylight_shaft_core';
+  tagMesh(coreMesh, 'daylight_rescue_shaft', { layer: 'core' });
+
+  return { outerMesh, coreMesh, geometries: [outerGeo, coreGeo] };
+}
+
+export function buildEscapeGeometry(
+  materials: EscapeMaterials,
+  rng: SeededRandom,
+  tier: EscapeTier,
+): EscapeGeometryResult {
+  const interiorFlood = buildInteriorSandFlood(materials.desertSandFlood, tier);
+  const rampFlood = buildRampSandFlood(materials.desertSandFlood, tier);
+  const sandCones = buildSandCones(materials.desertSandCone, tier);
+  const sandCurtains = buildSandCurtains(materials.sandCurtain);
+  const fallenKing = buildFallenKing(materials.gildedKing, materials.kingHollowInterior);
+  const fallingKing = buildFallingKing(materials.gildedKing);
+  const ceilingChunks = buildFallingCeilingChunks(materials.starCeilingChunk, rng, tier);
+  const rubbleBlocks = buildFallingRubbleBlocks(materials.crackedSandstone, rng, tier);
+  const doorwayHeap = buildDoorwayBoulderHeap(materials.crackedSandstone, rng, tier);
+  const brokenLintels = buildBrokenLintels(materials.brokenLintel);
+  const dustSheets = buildDustSheets(materials.dustHazeSheet);
+  const debrisSparks = buildDebrisSparks(materials.debrisSpark, rng, tier);
+  const daylightShafts = buildDaylightRescueShafts(
+    materials.daylightShaftOuter,
+    materials.daylightShaftCore,
+    tier,
+  );
+
+  const meshes: THREE.Mesh[] = [
+    interiorFlood.mesh,
+    rampFlood.mesh,
+    sandCones.mesh,
+    sandCurtains.mesh,
+    fallenKing.kingMesh,
+    fallenKing.hollowMesh,
+    fallingKing.mesh,
+    ceilingChunks.mesh,
+    rubbleBlocks.mesh,
+    doorwayHeap.mesh,
+    brokenLintels.mesh,
+    dustSheets.mesh,
+    debrisSparks.mesh,
+    daylightShafts.outerMesh,
+    daylightShafts.coreMesh,
+  ];
+
+  const disposables: Array<{ dispose(): void }> = [
+    interiorFlood.geometry,
+    rampFlood.geometry,
+    sandCones.geometry,
+    sandCurtains.geometry,
+    ...fallenKing.geometries,
+    fallingKing.geometry,
+    ceilingChunks.geometry,
+    rubbleBlocks.geometry,
+    doorwayHeap.geometry,
+    brokenLintels.geometry,
+    dustSheets.geometry,
+    debrisSparks.geometry,
+    ...daylightShafts.geometries,
+  ];
+
+  return {
+    meshes,
+    disposables,
+    sandFloodInteriorMesh: interiorFlood.mesh,
+    sandFloodRampMesh: rampFlood.mesh,
+    sandConesMesh: sandCones.mesh,
+    sandCurtainsMesh: sandCurtains.mesh,
+    fallenKingMesh: fallenKing.kingMesh,
+    fallingKingMesh: fallingKing.mesh,
+    ceilingChunksMesh: ceilingChunks.mesh,
+    ceilingChunkSeeds: ceilingChunks.seeds,
+    rubbleBlocksMesh: rubbleBlocks.mesh,
+    rubbleBlockSeeds: rubbleBlocks.seeds,
+    doorwayHeapMesh: doorwayHeap.mesh,
+    brokenLintelsMesh: brokenLintels.mesh,
+    dustSheetsMesh: dustSheets.mesh,
+    debrisSparksMesh: debrisSparks.mesh,
+    debrisSparkSeeds: debrisSparks.seeds,
+    daylightShaftOuterMesh: daylightShafts.outerMesh,
+    daylightShaftCoreMesh: daylightShafts.coreMesh,
+  };
+}
