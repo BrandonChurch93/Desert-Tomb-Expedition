@@ -481,11 +481,12 @@ def build_all_materials(cc0):
     links.new(bump_st.outputs["Normal"], bump_k.inputs["Normal"])
     links.new(bump_k.outputs["Normal"], bsdf.inputs["Normal"])
 
-    # 2b. King 1 collar/circlet inlays (pure cyan-turquoise beads under amber torch, terracotta red & lapis collar cloisonné stones)
+    # 2b. King 1 collar/circlet inlays & eye bronze (king_gold surface is untouched!)
     for mname, tint, r_lo, r_hi, met in [
-        ("king_turquoise", (0.00, 0.34, 1.00, 1.0), 0.14, 0.26, 0.05),
-        ("king_terracotta", (0.76, 0.13, 0.05, 1.0), 0.26, 0.42, 0.02),
+        ("king_turquoise", (0.04, 0.38, 0.72, 1.0), 0.14, 0.26, 0.05),
+        ("king_terracotta", (0.26, 0.045, 0.035, 1.0), 0.28, 0.44, 0.02),
         ("king_obsidian", (0.02, 0.06, 1.00, 1.0), 0.16, 0.32, 0.05),
+        ("king_eye_bronze", (0.24, 0.13, 0.035, 1.0), 0.30, 0.42, 0.80),
     ]:
         _, nodes, links, bsdf, _, tc = _make_base_shader(mname)
         tex_p = _add_box_tex(nodes, links, plaster["diff"], tc.outputs["Object"], (2.5, 2.5, 2.5))

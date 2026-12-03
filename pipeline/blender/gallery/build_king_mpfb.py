@@ -377,9 +377,9 @@ def build_king_left1_mpfb(area, col_low, col_high):
     # Body below shoulders maps z_min -> 0, z_sh_raw -> 0.654 H (keeps shoulders_z=0.654 H & wrist_cross_z~0.588 H!)
     body_z_scale = z_sh_tgt / max(1e-5, z_sh_raw - z_min)
     body_xy_scale = body_z_scale * 1.14
-    # Natural head scale from chin tip (0.735 H) to eyes (0.802 H), head width calibrated to T-D 0.117 H!
+    # Natural head scale from chin tip (0.735 H) to eyes (0.802 H); head_scale_xy compensates for tucked ears so head_w & crown_w_brow hold at T-D 0.117 H!
     head_scale = (z_eye_tgt - z_chin_tgt) / max(1e-5, z_eye_raw - z_chin_raw)
-    head_scale_xy = (0.117 * H) / raw_head_w
+    head_scale_xy = (0.126 * H) / raw_head_w
 
     # Rotate +90 deg around Z so king faces +X into aisle
     rot_z90 = Matrix.Rotation(math.radians(90.0), 4, "Z")
@@ -420,27 +420,34 @@ def build_king_left1_mpfb(area, col_low, col_high):
             shift_y = min(0.056 * s_leg, max(0.0, abs(v.co.y) - 0.002))
             v.co.y -= math.copysign(shift_y, v.co.y)
 
-        # Follow-Up 19 #3: Squarer shoulders & clean vertical neck (T-D: neck_w=0.0844 H, flat square shoulder shelf ~0.696 -> 0.688 H)
+        # Follow-Up 19/20: Squarer shoulders, exact vertical neck (T-D: neck_w=0.0844 H), and tucked statue ears (T-D: 1.05x temple)
         ay = abs(v.co.y)
-        # 1) Slim the neck & drop sloping upper trapezius onto a crisp horizontal shoulder shelf (0.696 H)
-        if 0.692 * H <= v.co.z <= 0.734 * H:
+        # 1) Slim the neck to T-D's 0.0844 H & drop sloping upper trapezius onto a crisp horizontal shoulder shelf (0.696 H)
+        if 0.692 * H <= v.co.z <= 0.738 * H:
             if v.co.z <= 0.716 * H:
                 tz = (v.co.z - 0.692 * H) / (0.024 * H)
             else:
-                tz = (0.734 * H - v.co.z) / (0.018 * H)
+                tz = (0.738 * H - v.co.z) / (0.022 * H)
             sz = tz * tz * (3.0 - 2.0 * tz)
-            neck_half_tgt = 0.0435 * H  # target neck_w ~ 0.087 H (T-D: 0.0844 H)
+            neck_half_tgt = 0.0410 * H  # target neck_w = 0.0844 H (T-D exact)
             if ay > neck_half_tgt:
                 # Pull neck cylinder width inward cleanly at neck_mid (0.716 H)
-                if ay < 0.085 * H and v.co.z > 0.702 * H:
+                if ay < 0.085 * H and v.co.z > 0.698 * H:
                     excess_y = ay - neck_half_tgt
-                    v.co.y -= math.copysign(excess_y * 0.80 * sz, v.co.y)
+                    v.co.y -= math.copysign(excess_y * 0.94 * sz, v.co.y)
                 # Drop sloping trapezius ridge cleanly down onto flat 0.696 H shoulder shelf (well below neck_mid=0.716 H!)
-                if v.co.z > 0.696 * H and ay > 0.045 * H:
-                    t_tr = min(1.0, (ay - 0.045 * H) / (0.020 * H))
+                if v.co.z > 0.696 * H and ay > 0.044 * H:
+                    t_tr = min(1.0, (ay - 0.044 * H) / (0.020 * H))
                     s_tr = t_tr * t_tr * (3.0 - 2.0 * t_tr)
                     t_top = max(0.0, min(1.0, (0.732 * H - v.co.z) / (0.012 * H)))
                     v.co.z = v.co.z - (v.co.z - 0.696 * H) * (0.94 * s_tr * t_top)
+
+        # 1b) Tuck flaring ears inward against sides of head (Follow-Up 20: T-D ear protrusion is 1.05x temple vs MPFB 1.16x)
+        if 0.772 * H <= v.co.z <= 0.822 * H and ay > 0.0535 * H:
+            tz_e = 1.0 - min(1.0, abs(v.co.z - 0.797 * H) / (0.025 * H))
+            sz_e = tz_e * tz_e * (3.0 - 2.0 * tz_e)
+            excess_ear = ay - 0.0535 * H
+            v.co.y -= math.copysign(excess_ear * 0.62 * sz_e, v.co.y)
 
         # 2) Square & lift the outer shoulder caps (|y| in 0.058..0.140 H) cleanly up to ~0.690 H (never above 0.696 H!)
         if 0.650 * H <= v.co.z <= 0.696 * H and 0.055 * H <= ay <= 0.145 * H:
@@ -584,27 +591,58 @@ def build_king_left1_mpfb(area, col_low, col_high):
                 v_segs=14 if high_detail else 10,
                 mat_idx=0,
             )
-            # 2. Delicate engraved iris ring on the shallow eyeball (facing straight ahead +X)
+            # 2. Recessed dark-bronze iris disc, pupil & upper lash-crease line (Follow-Up 20: matches T-D's calm focused bronze-gold eye)
             n_ir = 24 if high_detail else 16
-            ir_r = 0.0060 * hs
-            ir_t = 0.00055 * hs
+            ir_r = 0.0064 * hs
+            pup_r = 0.0028 * hs
+            # Subtle recessed dark-bronze iris disc sitting flush on the eyeball front (material_index = 5: king_eye_bronze)
+            c_center_x = eb_x + eb_rx + 0.00018 * hs
+            v_ctr = bm.verts.new(Vector((c_center_x - 0.00022 * hs, ey_c, eye_z + 0.0004 * hs)))
             ir_rings = []
-            for p_rad, p_dx in ((ir_r - ir_t, 0.0), (ir_r, 0.00035 * hs), (ir_r + ir_t, 0.0), (ir_r, -0.00025 * hs)):
+            for p_rad, p_dx in (
+                (pup_r, -0.00018 * hs),
+                (ir_r * 0.86, 0.00014 * hs),
+                (ir_r, 0.00028 * hs),
+            ):
                 ring = []
                 for k in range(n_ir):
                     a = 2.0 * math.pi * k / n_ir
                     py = ey_c + p_rad * math.cos(a)
-                    pz = eye_z + p_rad * math.sin(a)
+                    pz = eye_z + 0.0004 * hs + p_rad * math.sin(a)
                     u_e = min(0.95, ((py - ey_c) / eb_ry) ** 2 + ((pz - eye_z) / eb_rz) ** 2)
                     px = eb_x + eb_rx * math.sqrt(max(0.05, 1.0 - u_e)) + p_dx
                     ring.append(Vector((px, py, pz)))
-                ir_rings.append(ring)
-            v_ir = [[bm.verts.new(p) for p in r] for r in ir_rings]
-            for j_p in range(len(v_ir)):
-                r0, r1 = v_ir[j_p], v_ir[(j_p + 1) % len(v_ir)]
+                ir_rings.append([bm.verts.new(p) for p in ring])
+            # Pupil fan
+            for k in range(n_ir):
+                kn = (k + 1) % n_ir
+                bm.faces.new((v_ctr, ir_rings[0][k], ir_rings[0][kn])).material_index = 5
+            # Iris body & rim
+            for j_p in range(len(ir_rings) - 1):
+                r0, r1 = ir_rings[j_p], ir_rings[j_p + 1]
                 for k in range(n_ir):
                     kn = (k + 1) % n_ir
-                    bm.faces.new((r0[k], r0[kn], r1[kn], r1[k])).material_index = 0
+                    bm.faces.new((r0[k], r0[kn], r1[kn], r1[k])).material_index = 5
+
+            # Thin recessed dark-bronze upper lash shadow line tucked just under the upper lid margin (matches T-D dark crease!)
+            n_lash = 18 if high_detail else 12
+            lash_top, lash_bot = [], []
+            for k in range(n_lash + 1):
+                t = k / n_lash
+                loc_y = (-1.0 + 2.0 * t) * (0.0235 * hs) * s
+                arch = math.sin(math.pi * t) ** 0.85
+                z_u = (0.0058 * hs) * arch + 0.0007 * hs * (t - 0.5)
+                z_l = z_u - (0.0014 * hs) * (0.35 + 0.65 * arch)
+                py = ey_c + loc_y
+                for pz, dst in ((eye_z + z_u, lash_top), (eye_z + z_l, lash_bot)):
+                    u_e = min(0.96, ((py - ey_c) / eb_ry) ** 2 + ((pz - eye_z) / eb_rz) ** 2)
+                    px = eb_x + eb_rx * math.sqrt(max(0.04, 1.0 - u_e)) + 0.00022 * hs
+                    dst.append(bm.verts.new(Vector((px, py, pz))))
+            for k in range(n_lash):
+                if s == 1:
+                    bm.faces.new((lash_bot[k], lash_bot[k + 1], lash_top[k + 1], lash_top[k])).material_index = 5
+                else:
+                    bm.faces.new((lash_bot[k + 1], lash_bot[k], lash_top[k], lash_top[k + 1])).material_index = 5
 
             # 3. Thin, clean cast-gold eyelid rims closing smoothly OVER the eyeball (Follow-Up 19 #3: matches T-D thin rims, zero double rings!)
             n_lid = 22 if high_detail else 16
@@ -779,20 +817,17 @@ def build_king_left1_mpfb(area, col_low, col_high):
         sh_top_z = max(p.z for p in sh_cap_v) if sh_cap_v else sh_z + 0.06
 
         # Smooth concentric rings from outer rim (frac=0) to inner neck rim (frac=1)
+        # Follow-Up 20: exact T-D measured collar band sequence (Gold -> Lapis -> Gold -> Turquoise -> Gold -> 1 thin muted carnelian -> Gold -> Lapis -> Gold)
         ring_mats = [
             0,      # 1. outer gold border
-            4, 4,   # 2. lapis blue band
+            4, 4,   # 2. outer lapis blue band
             0,      # 3. gold divider
-            3,      # 4. thin red line
+            2, 2,   # 4. turquoise band (T-D measured h=0.655..0.662 H)
             0,      # 5. gold divider
-            4, 4,   # 6. lapis blue band
+            3,      # 6. single thin muted dark carnelian band (T-D measured h=0.668..0.674 H)
             0,      # 7. gold divider
-            4, 4,   # 8. lapis blue band
-            0,      # 9. gold divider
-            3,      # 10. thin red line
-            0,      # 11. gold divider
-            4, 4,   # 12. inner lapis blue band
-            0,      # 13. inner gold neck rim
+            4, 4,   # 8. inner lapis blue band (T-D measured h=0.680..0.683 H)
+            0, 0,   # 9. inner gold neck rim (T-D measured h=0.686..0.700 H)
         ]
         # Measure outer deltoid/shoulder-cap half-width directly from bm_human so the collar drapes smoothly over BOTH shoulder caps!
         sh_cap_half_y = max(
@@ -804,7 +839,7 @@ def build_king_left1_mpfb(area, col_low, col_high):
         n_c = 72 if high_detail else 56
         z_neck_rim = 0.700 * H            # exact T-D collar_top = 0.700 H (below chin, zero throat tab!)
         z_chest_front = 0.634 * H         # exact T-D collar_bot = 0.634 H across chest, passing cleanly under crossed wrists
-        z_shoulder_rim = 0.686 * H        # lies flat & square across the squared outer shoulder caps (Follow-Up 19 #3)
+        z_shoulder_rim = 0.676 * H        # drapes flush onto both shoulder caps with zero overhanging step (Follow-Up 20)
         z_back_rim = sh_z - 0.045
 
         c_grid = []
@@ -812,14 +847,15 @@ def build_king_left1_mpfb(area, col_low, col_high):
         for ir in range(n_rad + 1):
             frac = ir / n_rad  # 0 = smooth round outer edge, 1 = smooth circular neck rim
             s_out = 1.0 - frac
-            # Flat square drape over squared shoulders (zero steep ski-slope dome!)
-            dome = math.sin(math.pi * frac) * 0.015
+            # Flush drape over squared shoulder caps (zero overhanging step at outer shoulder rim!)
+            dome = math.sin(math.pi * frac) * 0.009
             cx_r = chest_cx * s_out + neck_cx * frac
-            rx_front = (chest_rx + 0.025) * s_out + (neck_rx + 0.018) * frac
-            rx_back = (chest_rx + 0.021) * s_out + (neck_rx + 0.018) * frac
-            ry_r = (sh_cap_half_y * 0.90) * s_out + (neck_ry + 0.020) * frac
+            rx_front = (chest_rx + 0.022) * s_out + (neck_rx + 0.015) * frac
+            rx_back = (chest_rx + 0.018) * s_out + (neck_rx + 0.015) * frac
+            ry_r = (sh_cap_half_y * 0.855) * s_out + (neck_ry + 0.016) * frac
             row_out = []
             row_in = []
+            rim_thick = 0.0045 + 0.0035 * frac
             for i in range(n_c):
                 a = 2.0 * math.pi * i / n_c
                 ca, sa = math.cos(a), math.sin(a)
@@ -829,13 +865,13 @@ def build_king_left1_mpfb(area, col_low, col_high):
                 w_back = (ca * ca) if ca < 0.0 else 0.0
                 w_side = sa * sa
                 z_outer = z_shoulder_rim * w_side + z_chest_front * w_front + z_back_rim * w_back
-                z_p = z_outer + (z_neck_rim - z_outer) * (frac ** 0.74) + dome * (0.28 + 0.72 * w_side)
+                z_p = z_outer + (z_neck_rim - z_outer) * (frac ** 0.78) + dome * (0.28 + 0.72 * w_side)
                 x_p = cx_r + rx_a * ca
                 y_p = ry_r * sa
                 p_out = Vector((x_p, y_p, z_p))
                 n_out = Vector((ca * 0.65, sa * 0.62, 0.58 + 0.25 * frac)).normalized()
                 row_out.append(p_out)
-                row_in.append(p_out - n_out * 0.008)
+                row_in.append(p_out - n_out * rim_thick)
             c_grid.append(row_out)
             c_grid_in.append(row_in)
 
@@ -968,7 +1004,7 @@ def build_king_left1_mpfb(area, col_low, col_high):
                 bmesh.ops.triangulate(bm, faces=non_tris)
 
         obj = make_object_from_bmesh(name, bm, col, smooth=True)
-        for mname in ("king_gold", "king_lapis", "king_turquoise", "king_terracotta", "king_obsidian"):
+        for mname in ("king_gold", "king_lapis", "king_turquoise", "king_terracotta", "king_obsidian", "king_eye_bronze"):
             _add_mat_slot(obj, mname)
 
         return obj

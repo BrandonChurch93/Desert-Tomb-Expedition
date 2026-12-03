@@ -10,9 +10,9 @@
       "path": "public/assets/gallery/bay1/king_left1.glb",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "model",
-      "triangles": 45684,
-      "bytes": 2266280,
-      "sha256": "e15d83ea3219deddb941290c927971313174ddb9472ff9cc1c43e38de8f67113"
+      "triangles": 44740,
+      "bytes": 2210628,
+      "sha256": "875b58af6cdf586d7878dca840305de0590d00c6988233d63a22e910054ec28e"
     },
     {
       "path": "public/assets/gallery/bay1/plinth_left1.glb",
@@ -61,8 +61,8 @@
       "colorSpace": "sRGB",
       "width": 4096,
       "height": 4096,
-      "bytes": 3182465,
-      "sha256": "ea00a790d57ec1f1580bf5824c3dd797584b417388b40022c73dbf350d50320d"
+      "bytes": 3110851,
+      "sha256": "cffa5a4d37423b39853212c748c25f00a3d2f787265a9045c0ac8ecb13ab26ac"
     },
     {
       "path": "public/assets/gallery/bay1/maps/king_left1_normal.png",
@@ -71,8 +71,8 @@
       "colorSpace": "linear",
       "width": 4096,
       "height": 4096,
-      "bytes": 4317803,
-      "sha256": "3ef7777c5d5141e411f67766dbe914019d8bdc31f96f938492cfd7925a49e95e"
+      "bytes": 4251046,
+      "sha256": "b653187e2e75f69b4e72642e7e7cb8c600cb4af8d94c0d604d57a9982f4b17d3"
     },
     {
       "path": "public/assets/gallery/bay1/maps/king_left1_orm.png",
@@ -81,8 +81,8 @@
       "colorSpace": "linear",
       "width": 4096,
       "height": 4096,
-      "bytes": 4245783,
-      "sha256": "515e37ee7263052f7b17216128c4e82af60006b92a212f517ebb6302b573e6ec"
+      "bytes": 4191796,
+      "sha256": "c65bc28e27417ceed469e08677abfbd60117deb855888e252df2eb0270ac2f07"
     },
     {
       "path": "public/assets/gallery/bay1/maps/plinth_left1_albedo.png",
@@ -263,16 +263,16 @@
       "colorSpace": "linear",
       "width": 1024,
       "height": 1024,
-      "bytes": 875490,
-      "sha256": "6726e3f58924c58c3b19bcb0face7c9579653be745f875b492b3fa273b4f5ee9"
+      "bytes": 853419,
+      "sha256": "5b056b01f5ab046d59d3063bbc8b4c4186b81b89afbfdc66fe0c37080024a604"
     },
     {
       "path": "public/assets/gallery/bay1/fires_left2_king1.json",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "lightmap_meta",
       "group": "fires",
-      "bytes": 554,
-      "sha256": "7c657d2d67c0bdf927a84fdb34e20137152aed2788ee21b13d6c3ae735816893"
+      "bytes": 552,
+      "sha256": "fb6e5f1e8b44bda8a814c1e1e163fc6709378de90affc38fb9ad319bb810bda6"
     }
   ]
 }
