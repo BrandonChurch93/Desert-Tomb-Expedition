@@ -1,13 +1,13 @@
 Decision needed: Review stop 2, the sound test (delivered Dec 2, 2026, 11:53 PM MT): approve it, or send notes.
 The build keeps running while this waits: the work on the look goes on, and only further paid sound waits for the answer.
 
-Status (Dec 3, 2026, 4:14 AM MT): Phase 3 (The look sample), in progress
+Status (Dec 3, 2026, 4:38 AM MT): Phase 3 (The look sample), in progress
 What landed:
-- The builder's first steps of its new task are in (STATED): the collar lies on the shoulders, the arms cross higher, the swelling is gone.
-- Seen by the lead beside the sheet: that holds; but the collar rises like a tent up the throat, a rim juts under the wrists.
-- Also seen: the head is far too small and the neck long, so he reads slender, not stocky; crown, face and robe colours are unchanged.
-- MEASURED by the builder, sheet against model: the face is 11 percent of his height on the sheet, 6 here; the crown 15 and 10.
-Attached: Desert Tomb Expedition - Work in Progress 13 - Gallery First Bay in the World - 2720x1530.png (the world's own picture from the look pick's camera, newest: work in progress, not judged); Desert Tomb Expedition - Look Pick - 2720x1530.png (your look pick, to set beside it); Desert Tomb Expedition - Work in Progress 14 - King Close in the World - 2720x1530.png (the king close, the world's own picture at film quality, newest: work in progress, not judged); Desert Tomb Expedition - King Sheet DS K1 - 2720x1530.png (your approved sheet of the kings, to set beside it: this king is the first from the left); Desert Tomb Expedition - Preview 02 - Blockout Walk - 1280x720.mp4 (the newest finished preview video, of Phase 2, unchanged)
+- The builder's full report is in (STATED): head enlarged, crown rebuilt, robe recoloured, face and fists cleaned, the bay's pillar gilded, its wall painted blue.
+- Seen by the lead beside the sheet: the head is large on a short neck now, the robe reads blue, the pillar pale gold.
+- Also seen: the crown is separate tall blades, not the sheet's cup; the collar is in broad blocks; the eyes look closed; arms thin.
+- MEASURED by the builder, sheet against model, in percent of his height: crown 15.4 and 14.9, shoulder width 27.8 and 28.2, wrists 58.8 and 60.2.
+Attached: Desert Tomb Expedition - Work in Progress 15 - Gallery First Bay in the World - 2720x1530.png (the world's own picture from the look pick's camera, newest: work in progress, not judged); Desert Tomb Expedition - Look Pick - 2720x1530.png (your look pick, to set beside it); Desert Tomb Expedition - Work in Progress 16 - King Close in the World - 2720x1530.png (the king close, the world's own picture at film quality, newest: work in progress, not judged); Desert Tomb Expedition - King Sheet DS K1 - 2720x1530.png (your approved sheet of the kings, to set beside it: this king is the first from the left); Desert Tomb Expedition - Preview 02 - Blockout Walk - 1280x720.mp4 (the newest finished preview video, of Phase 2, unchanged)
 
 Phases remaining:
 - Phase 3 (The look sample), in progress: the gallery of kings finished, with scorpion and hands | You receive: Review stop 1: two stills, a clip, the human-motion clip
@@ -17,11 +17,11 @@ Phases remaining:
 - Phase 7 (Quality finish and delivery): the last judged round, the final render, the review page | You receive: the two final cuts, the review page, the live address
 
 Open items:
-- Still missing in the first bay: a larger head on a short neck, petal crown, blue and gold robe, statue face, clean fists, aged gold.
-- Also missing there: a gilded pillar shaft and a deep blue painted wall, as in the look pick. The builder has all this.
-- Its full report is due by 4:45 AM MT. Everything else in the hall is still staging made in code, the look of no part.
-- Review stop 1 is not reached, and the quality clock is not started: both wait until the gallery has no stand-in left.
+- Still missing in the first bay: the crown as a flared cup, a narrow turquoise band, the collar's thin rows, the robe's single chevrons.
+- Also missing there: heavier arms, sceptres ending at the fists, open carved eyes, clean lids and fists, a deeper blue wall. The builder has this.
+- Its next report is due by 5:00 AM MT. Next for the lead: briefs for the other kings on the same route, to new builders.
+- Everything else in the hall is staging in code, the look of no part. Review stop 1 and the quality clock wait for the gallery.
 Score: none yet. No unit has been judged, so there is no lowest unit. The aim is 9, the minimum 7.
-Quality hours: 0.00 used of 36, 36.00 left. The clock is not started: it starts when the first unit has no stand-in left in it. Half is held back for the finished film: until the build team has finished, 18.00 hours may be used, and 18.00 of those are left. (last tick Dec 3, 2026, 4:06 AM MT)
-ElevenLabs credits: 2,072 spent of the first cap of 3,000; 600 of the cap are kept for your notes. MEASURED from the ledger at 4:14 AM MT: no paid call since Dec 2, 2026, 10:47 PM MT.
-Links: https://github.com/BrandonChurch93/Desert-Tomb-Expedition, branch main, commit c88aa78; the working copy, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q ; the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ
+Quality hours: 0.00 used of 36, 36.00 left. The clock is not started: it starts when the first unit has no stand-in left in it. Half is held back for the finished film: until the build team has finished, 18.00 hours may be used, and 18.00 of those are left. (last tick Dec 3, 2026, 4:35 AM MT)
+ElevenLabs credits: 2,072 spent of the first cap of 3,000; 600 of the cap are kept for your notes. MEASURED from the ledger at 4:38 AM MT: no paid call since Dec 2, 2026, 10:47 PM MT.
+Links: https://github.com/BrandonChurch93/Desert-Tomb-Expedition, branch main, commit 17a8491; the working copy, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q ; the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ
