@@ -1,0 +1,40 @@
+{
+  "view": "gallery.king3.close",
+  "sheet_field_srgb": [
+    55.0,
+    110.0,
+    110.0
+  ],
+  "albedo_field_srgb_median": [
+    55.0,
+    110.0,
+    110.0
+  ],
+  "field_vertices": 2188,
+  "stills": {
+    "out/work/stills/king3_world_close_r15b.png": {
+      "points": 777,
+      "median_srgb": [
+        79.0,
+        90.0,
+        38.0
+      ],
+      "hue_deg": 72.2,
+      "saturation": 0.581,
+      "blue_over_green": 0.419
+    },
+    "out/work/stills/king3_world_close_r16.png": {
+      "points": 777,
+      "median_srgb": [
+        82.0,
+        94.0,
+        58.0
+      ],
+      "hue_deg": 80.7,
+      "saturation": 0.381,
+      "blue_over_green": 0.619
+    }
+  },
+  "sheet_field_hue_deg": 180.0,
+  "sheet_field_blue_over_green": 1.0
+}

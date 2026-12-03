@@ -30,16 +30,16 @@
  "sole_toward_the_pillar(+z in the world)": {
   "what": "sole on the pillar's side",
   "lowest_point_three": [
-   -3.66,
-   -2.801,
-   -82.39
+   -3.633,
+   -2.799,
+   -82.4
   ],
-  "above_layout_plinth_top_m": -0.001,
-  "above_floor_m": 0.699,
+  "above_layout_plinth_top_m": 0.0007,
+  "above_floor_m": 0.7007,
   "over_layout_plinth(in x and z)": true,
   "highest_point_of_this_part_above_layout_plinth_top_m": 0.0751,
-  "above_drawn_lower_half_top_m": 0.335,
-  "above_drawn_tilted_slab_m": 0.0976,
+  "above_drawn_lower_half_top_m": 0.3367,
+  "above_drawn_tilted_slab_m": 0.0924,
   "points_within_0.005_m_of_layout_plinth_top": 3
  },
  "sole_away_from_the_pillar(-z in the world)": {

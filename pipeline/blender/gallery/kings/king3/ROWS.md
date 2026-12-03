@@ -29,6 +29,8 @@ Two surface sheets were generated with the workspace's own picture generator (`g
 | `pipeline/blender/gallery/kings/king3/generated/king3_gold_wear_relief_512.png` | map made from the gold picture by `make_gen_maps.py`: facets (R) and scratches (G) | 512x512 | 359008 | `f06739ea639eb32be3e900942769f01bc36c147e177b732c6efd00bdc670820c` |
 | `pipeline/blender/gallery/kings/king3/generated/king3_lattice_robe_gen_t3.png` | generated picture (round 15): the lattice robe's bands of three twisted cords; take 3 of 4 of the robe's sheet, used for the cords beside take 2 for the fields; part `gallery.gold-kings-eight-designs`, King 3 | 2048x2048 | 8597446 | `c7fa3e9215dd76e775c131bd4e4a908ef83ef37ca0807dfe7d8a29fc924a1bd7` |
 | `pipeline/blender/gallery/kings/king3/generated/king3_lattice_robe_bands_1024.png` | map made from the picture of take 3 by `make_gen_maps.py`: the cords' shade (R) and relief (G) | 1024x1024 | 1674197 | `fa33681e335bc94d5ac4ba1879d1477660cf08f61735cf666e55e75fa8651899` |
+| `pipeline/blender/gallery/kings/king3/generated/king3_gold_wear_gen_t2.png` | generated picture (round 16): the gold's broad beaten planes and rubbed patches; take 2 of 4 of the gold's sheet, used beside take 1; part `gallery.gold-kings-eight-designs`, King 3 | 2048x2048 | 8558228 | `1b3524272e1779daa719b4a1fb0b79d83dfd3f0e8e722617153bf51fdb688721` |
+| `pipeline/blender/gallery/kings/king3/generated/king3_gold_wear2_512.png` | map made from the picture of the gold's take 2 by `make_gen_maps.py`: the planes' relief (R) and the rubbed patches (G) | 512x512 | 118605 | `e69878a5abba0d0ddd188ff59ffbb30958e62db1b9d1ff76773957a4b556c6d0` |
 
 The three final maps (`maps/king3_albedo.png`, `king3_normal.png`, `king3_orm.png`) are made by `finish_king3.py` from the mesh and from
 the three maps above; their rows below hold their bytes and sha256 as `manifest.json` gives them. What of the surface is still by script
@@ -141,6 +143,39 @@ albedo, the mark on the cheek, the face's furrows, the eyes' rims and iris line,
 - Still open by measure: the ring and little fingers' tips lie 0.043 to 0.064 model m from the shafts' lines (R 0.030 to 0.034),
   so they do not lie on the shafts yet; the sheet's lid opening is not measured by code.
 - The footing (points 1 and 6): `footing.json` (the soles' plane and the butt's point, model and world), `plinth_gaps.json`.
+
+## Round 16 (the lead's mail of Dec 3, 2026, 13:13 MST), in work
+
+- Merged: `origin/main` at `2f4855e` (the fifth landing: the flame's blue 0.24 to 0.42 in `config/look.json`) as `fb113a4`, and
+  once more before the world stills (`origin/main` at `b3e0326`, the sixth landing with the newer broken plinth, as `554d7ef`; the world stills stand on it); King 3's asset conflicts kept as this branch's.
+- The arms and shoulders in the mesh (point 2), `build_king3.py`, `ARM_FORM` (`KING3_ARM_FORM=0` gives round 15's): MPFB's own
+  targets (upper arm muscle 1.0 and fat 1.0 -> 0.45, forearm muscle 0.8 and fat 0.5 -> 0.15, deltoid 0.7); the forearm tapered
+  about its bone toward the wrist (`ARM_TAPER` 0.16); the skin of collar bone, upper arm and forearm smoothed without shrinking
+  (30 steps, 1044 vertices, moved 0.0058 m at the median, 0.025 m at most); the arm's outer edge brought row by row (0.48 to
+  0.66 H) to the sheet's, read from `arm_outline.json` (`measure_arm_outline.py`, the sheet's outline against the clay still's).
+  MEASURED, outer edge from the centre line in H at rows 0.62 / 0.60 / 0.58: sheet 0.1650 / 0.1684 / 0.1750, before 0.1758 /
+  0.1822 / 0.1810, after 0.1622 / 0.1659 / 0.1724 (clay still); mean |difference| over ten rows 0.0056 -> 0.0037 H. Forearm's
+  radius along its bone in fifths: 0.0477 / 0.0478 / 0.0396 / 0.0299 / 0.0248 -> 0.0492 / 0.0457 / 0.0363 / 0.0269 / 0.0214 H.
+  Still open: the upper arm from its outer edge to the robe on the viewer's right is 0.0784 against the sheet's 0.0947 (the
+  robe's armhole edge stands farther out than the sheet's there).
+- The fingers (point 3), `grip()`, `GRIP_OWN` (`KING3_GRIP_OWN=0` gives round 15's): index, ring and little finger are each
+  closed by their own joints, within 32 degrees of the middle finger's, and keep that only where the tip comes nearer to R.
+  MEASURED, tips from the shafts' lines, model m (index, middle, ring, little): spear hand (R 0.034) 0.0245 / 0.0393 / 0.0443 /
+  0.0434 -> 0.0399 / 0.0390 / 0.0384 / 0.0420; mace hand (R 0.030) 0.0108 / 0.0345 / 0.0529 / 0.0636 -> 0.0359 / 0.0343 /
+  0.0341 / 0.0633. The mace hand's little finger is not mended: the shaft runs along that finger, so its joints cannot bring it
+  round; the hand would have to turn about the forearm.
+- The lids (point 4): `measure_sheet_lids.py` -> `sheet_lids.json`. MEASURED on `T-D`: the opening's height over breadth 0.197
+  (his right) and 0.251 (his left), mean 0.224, good to about 0.05 (the eye is 33 to 40 px broad). The mesh's is 0.32 (0.51
+  before round 15); not changed this round.
+- The right sole's edge (point 5): the one vertex of the foot's outer edge is raised 0.003 m (`SOLE_EDGE_LIFT`). MEASURED (`measure_plinth_gaps.py`, m, min / median / max): on the fourth landing's plinth the right sole 0.0007 / 0.0094 / 0.0153 (before -0.0010 / 0.0097 / 0.0153), none inside; on the plinth of `b3e0326` the right sole 0.0008 / 0.0030 / 0.0068, the left 0.0008 / 0.0030 / 0.0030, the butt 0.0030, none inside (`plinth_gaps.json`).
+- The gold's wear (point 6): see "Generated pictures" and `generated/RECIPE.md`, 4. Take 2's broad planes replace the script's
+  coarse cells from the neck down (0.012 m to 1.0, 0.60 m a tile) and its rubbed patches raise the roughness by 0.22
+  (`finish_king3.py`, `KING3_GEN_GOLD2=0` gives round 15's); height, normal and roughness only. Takes: robe 3 of 4, gold 2 of 4.
+- The gold's albedo is by script, as the lead's mails of 07:19 and 08:24 rule. The kit's own line on gold is `kit/04-LOOK.md`,
+  line 29 ("Gold that pops. Hammered and polished ... with dust in the creases and on the upward faces only."); it names no map
+  and does not speak of the albedo, so round 15's "the kit holds over the mail" said more than the kit does.
+- The robe in the hall (point 1): `measure_world_robe.py` -> `world_robe.json`. MEASURED in the close still, median sRGB of the robe's field: (79, 90, 38), hue 72 degrees, blue over green 0.42 under the old light (`91e2206`); (82, 94, 58), hue 81 degrees, blue over green 0.62 on `b3e0326`; the sheet's and the albedo's (55, 110, 110), hue 180 degrees. No colour is changed for the hall.
+- Not begun, as ruled (point 7): the second state, a lighter copy for the levels of detail.
 
 ## Credits (row for `CREDITS.md`)
 
