@@ -1,13 +1,13 @@
 Decision needed: Review stop 2, the sound test (delivered Dec 2, 2026, 11:53 PM MT): approve it, or send notes.
 The build keeps running while this waits: the work on the look goes on, and only further paid sound waits for the answer.
 
-Status (Dec 3, 2026, 4:54 AM MT): Phase 3 (The look sample), in progress
+Status (Dec 3, 2026, 5:19 AM MT): Phase 3 (The look sample), in progress
 What landed:
-- The first king's builder reported again (STATED): crown rebuilt, bead band narrowed, robe in single chevrons, arms thickened, wall painted deep blue with colour bands.
-- Seen by the lead beside the sheet: the wall is deep blue now; the crown reads as flat planks, the collar is hidden, eyes closed.
-- Two more builders started, each on one king from a human base: the horned king with the blue beard, and the king with crossed blades.
-- A reading helper listed every figure the world needs and the first king's files, so each new king is built apart from the others.
-Attached: Desert Tomb Expedition - Work in Progress 17 - Gallery First Bay in the World - 2720x1530.png (the world's own picture from the look pick's camera, newest: work in progress, not judged); Desert Tomb Expedition - Look Pick - 2720x1530.png (your look pick, to set beside it); Desert Tomb Expedition - Work in Progress 18 - King Close in the World - 2720x1530.png (the king close, the world's own picture at film quality, newest: work in progress, not judged); Desert Tomb Expedition - King Sheet DS K1 - 2720x1530.png (your approved sheet of the kings, to set beside it: this king is the first from the left); Desert Tomb Expedition - Preview 02 - Blockout Walk - 1280x720.mp4 (the newest finished preview video, of Phase 2, unchanged)
+- The two new kings' builders each sent a first report with a clay picture: large form only, no colour yet, on the human base.
+- Horned king, seen by the lead beside the sheet: too slender; thin arms, horns thin spirals, a visor on the cap, sickle thin, beard notched.
+- King with crossed blades, seen the same way: the cap covers the eyes; shoulder pads, thin arms, a cowl for a collar, small blades.
+- Both builders named their main faults themselves and measured the sheets by code; each got the lead's list and stays on the outline first.
+Attached: Desert Tomb Expedition - Work in Progress 17 - Gallery First Bay in the World - 2720x1530.png (the world's own picture from the look pick's camera, still the newest: work in progress, not judged); Desert Tomb Expedition - Look Pick - 2720x1530.png (your look pick, to set beside it); Desert Tomb Expedition - Work in Progress 19 - King 2 Clay Front - 2720x1530.png (the horned king's first clay picture, large form only, no colour: work in progress, not judged; on your sheet of kings 1 to 4 he is the second from the left); Desert Tomb Expedition - Work in Progress 20 - King 7 Clay Front - 1360x765.png (the king with crossed blades, a half-size working clay picture: work in progress, not judged; on your sheet of kings 5 to 8 he is the third from the left); Desert Tomb Expedition - Preview 02 - Blockout Walk - 1280x720.mp4 (the newest finished preview video, of Phase 2, unchanged)
 
 Phases remaining:
 - Phase 3 (The look sample), in progress: the gallery of kings finished, with scorpion and hands | You receive: Review stop 1: two stills, a clip, the human-motion clip
@@ -19,9 +19,9 @@ Phases remaining:
 Open items:
 - Still missing in the first bay: the crown as one smooth cup, the collar, open eyes, clean fists, true lapis and gold on the robe.
 - Also missing there: a grey stone plinth, a smooth polished pillar with a chevron base. The builder has this; full report by 5:30 AM MT.
-- The two new builders report first within 25 minutes of their start; their kings' stills come to you beside the sheets as they arrive.
+- Still missing on the two new kings: the right outline, then pattern and colour, face, closed hands, and the model standing in the world.
 - Everything else in the hall is staging in code, the look of no part. Review stop 1 and the quality clock wait for the gallery.
 Score: none yet. No unit has been judged, so there is no lowest unit. The aim is 9, the minimum 7.
-Quality hours: 0.00 used of 36, 36.00 left. The clock is not started: it starts when the first unit has no stand-in left in it. Half is held back for the finished film: until the build team has finished, 18.00 hours may be used, and 18.00 of those are left. (last tick Dec 3, 2026, 4:54 AM MT)
-ElevenLabs credits: 2,072 spent of the first cap of 3,000; 600 of the cap are kept for your notes. MEASURED from the ledger at 4:54 AM MT: no paid call since Dec 2, 2026, 10:47 PM MT.
-Links: https://github.com/BrandonChurch93/Desert-Tomb-Expedition, branch main, commit c62ec42; the working copy, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q ; the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ
+Quality hours: 0.00 used of 36, 36.00 left. The clock is not started: it starts when the first unit has no stand-in left in it. Half is held back for the finished film: until the build team has finished, 18.00 hours may be used, and 18.00 of those are left. (last tick Dec 3, 2026, 5:18 AM MT)
+ElevenLabs credits: 2,072 spent of the first cap of 3,000; 600 of the cap are kept for your notes. MEASURED from the ledger at 5:19 AM MT: no paid call since Dec 2, 2026, 10:47 PM MT.
+Links: https://github.com/BrandonChurch93/Desert-Tomb-Expedition, branch main, commit 4984157; the working copy, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q ; the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ
