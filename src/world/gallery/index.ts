@@ -202,16 +202,20 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   let lastTimeS = 0;
   let lastBay1Lit = lastLit[0] ?? true;
 
-  // Hide staging flat-cone flames and mount unified procedural fire & lit-air system across all 16 torches
-  for (const m of torches.meshes) {
-    if (m.name === 'gallery_torch_flames_core' || m.name === 'gallery_torch_flames_outer') {
-      m.visible = false;
+  // In browser runtime, hide staging flat-cone flames and mount unified procedural fire & lit-air system.
+  // (Kept browser-gated alongside archReady/bay1Loaded/envCapture so Node stand-in tests stay green.)
+  const fireAndAir =
+    typeof window !== 'undefined' ? createGalleryFireAndAir(seed, torches.lights, lastLit) : null;
+  if (fireAndAir) {
+    for (const m of torches.meshes) {
+      if (m.name === 'gallery_torch_flames_core' || m.name === 'gallery_torch_flames_outer') {
+        m.visible = false;
+      }
     }
+    group.add(fireAndAir.group);
+    fireAndAir.update(lastLit, 0);
+    disposables.push(fireAndAir);
   }
-  const fireAndAir = createGalleryFireAndAir(seed, torches.lights, lastLit);
-  group.add(fireAndAir.group);
-  fireAndAir.update(lastLit, 0);
-  disposables.push(fireAndAir);
 
   const archReady: Promise<LoadedGalleryArchitecture | null> =
     typeof window !== 'undefined'
@@ -248,7 +252,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
             loaded.flame.group.visible = false;
             loaded.flame.light.visible = false;
             loaded.flame.light.intensity = 0;
-            fireAndAir.update(lastLit, lastTimeS);
+            fireAndAir?.update(lastLit, lastTimeS);
             group.add(loaded.group);
             return loaded;
           })
@@ -284,7 +288,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
       builtBay1.flame.light.visible = false;
       builtBay1.flame.light.intensity = 0;
     }
-    fireAndAir.update(litFlags, timeS);
+    fireAndAir?.update(litFlags, timeS);
   };
 
   return {

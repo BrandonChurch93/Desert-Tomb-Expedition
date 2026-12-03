@@ -253,9 +253,9 @@ const SOOT_FRAG = /* glsl */ `
     float n = 0.09 * sin(vUv.y * 16.0 + uSeed * 3.1) + 0.07 * cos(vUv.x * 21.0 - uSeed * 1.7);
     float dist = sqrt(dx * dx + dy * dy * 0.85) + n;
     float mask = (1.0 - smoothstep(0.20, 0.98, dist)) * smoothstep(0.0, 0.14, yNorm);
-    float alpha = mask * 0.62;
+    float alpha = mask * 0.78;
     if (alpha < 0.01) discard;
-    gl_FragColor = vec4(0.015, 0.012, 0.010, alpha);
+    gl_FragColor = vec4(0.012, 0.010, 0.008, alpha);
   }
 `;
 
@@ -362,65 +362,65 @@ export function createGalleryTorchFires(
   );
 
   // Shared geometries across all 16 torches
-  const outerGeo = createSculptedFlameGeometry(0.095, 0.44, 22, 20);
-  const midGeo = createSculptedFlameGeometry(0.068, 0.33, 20, 18);
-  const lickGeo = createSculptedFlameGeometry(0.048, 0.36, 18, 16);
-  const coreGeo = createSculptedFlameGeometry(0.032, 0.16, 16, 14);
-  const smokeGeo = createPlumeColumnGeometry(0.030, 0.135, 1.10, 14, 18);
-  const hazeGeo = createPlumeColumnGeometry(0.075, 0.155, 0.64, 14, 14);
-  const sootGeo = createPillarSootArcGeometry(0.456, 1.12, 0.86);
+  const outerGeo = createSculptedFlameGeometry(0.105, 0.56, 22, 20);
+  const midGeo = createSculptedFlameGeometry(0.076, 0.44, 20, 18);
+  const lickGeo = createSculptedFlameGeometry(0.058, 0.50, 18, 16);
+  const coreGeo = createSculptedFlameGeometry(0.040, 0.24, 16, 14);
+  const smokeGeo = createPlumeColumnGeometry(0.032, 0.145, 1.18, 14, 18);
+  const hazeGeo = createPlumeColumnGeometry(0.080, 0.165, 0.70, 14, 14);
+  const sootGeo = createPillarSootArcGeometry(0.456, 1.20, 0.96);
   disposables.push(outerGeo, midGeo, lickGeo, coreGeo, smokeGeo, hazeGeo, sootGeo);
 
-  // Controlled multi-layer blending: NormalBlending outer/mid preserve rich orange-crimson tongues;
-  // subtle additive lick + core give genuine incandescent fire depth without blowing out to white.
+  // Vivid cinematic golden-amber fire matching LOOK: bright incandescent core, dancing golden-orange
+  // tongues, warm crimson-amber tips — never flat white card, never dark red silhouette.
   const layerSpecs = [
     {
       geo: outerGeo,
-      height: 0.44,
-      wobble: 0.056,
-      base: 0xff5208,
-      mid: 0xcc2200,
-      tip: 0x4a0600,
+      height: 0.56,
+      wobble: 0.074,
+      base: 0xffa018,
+      mid: 0xff5a06,
+      tip: 0xb82000,
       opacity: 0.88,
       offset: [0, 0, 0] as const,
       blending: THREE.NormalBlending,
-      intensityScale: 1.15,
+      intensityScale: 1.55,
     },
     {
       geo: midGeo,
-      height: 0.33,
-      wobble: 0.040,
-      base: 0xffa81c,
-      mid: 0xf04804,
-      tip: 0x8a1000,
-      opacity: 0.85,
-      offset: [0.006, 0.010, -0.005] as const,
+      height: 0.44,
+      wobble: 0.052,
+      base: 0xffe268,
+      mid: 0xff8c12,
+      tip: 0xd93604,
+      opacity: 0.88,
+      offset: [0.007, 0.012, -0.006] as const,
       blending: THREE.NormalBlending,
-      intensityScale: 1.25,
+      intensityScale: 1.75,
     },
     {
       geo: lickGeo,
-      height: 0.36,
-      wobble: 0.062,
-      base: 0xff8c12,
-      mid: 0xd42c02,
-      tip: 0x5c0800,
-      opacity: 0.46,
-      offset: [-0.008, 0.016, 0.007] as const,
+      height: 0.50,
+      wobble: 0.082,
+      base: 0xffcf42,
+      mid: 0xff6e0a,
+      tip: 0xb82402,
+      opacity: 0.58,
+      offset: [-0.012, 0.020, 0.009] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 0.85,
+      intensityScale: 1.25,
     },
     {
       geo: coreGeo,
-      height: 0.16,
-      wobble: 0.015,
-      base: 0xfff5cc,
-      mid: 0xffb838,
-      tip: 0xd94a08,
-      opacity: 0.72,
-      offset: [0.001, 0.012, 0.002] as const,
+      height: 0.24,
+      wobble: 0.018,
+      base: 0xfffce8,
+      mid: 0xffe070,
+      tip: 0xff921c,
+      opacity: 0.82,
+      offset: [0.001, 0.014, 0.002] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 1.15,
+      intensityScale: 1.55,
     },
   ];
 
