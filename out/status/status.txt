@@ -1,13 +1,13 @@
 Decision needed: Review stop 2, the sound test (delivered Dec 2, 2026, 11:53 PM MT): approve it, or send notes.
 The build keeps running while this waits: the work on the look goes on, and only further paid sound waits for the answer.
 
-Status (Dec 3, 2026, 3:25 AM MT): Phase 3 (The look sample), in progress
+Status (Dec 3, 2026, 3:44 AM MT): Phase 3 (The look sample), in progress
 What landed:
-- The first king's forearms now cross over the chest and his sceptres are short (STATED by its builder); the new close picture is attached.
-- Seen by the lead beside the sheet: forearms cross, but lower than there; discs beside the jaw, as there; dark specks on arms and fists.
-- Also seen: the collar a striped plate in black, green and red, not blue and gold; crown, lean build, living face, mirror gold unchanged.
-- The manager ruled at 3:14 AM MT: every king and the burial mask are made this way, from a free human base, large form first.
-Attached: Desert Tomb Expedition - Work in Progress 08 - Gallery First Bay in the World - 2720x1530.png (the world's own picture from the look pick's camera, still the newest from there, taken before the arms were crossed: work in progress, not judged); Desert Tomb Expedition - Look Pick - 2720x1530.png (your look pick, to set beside it); Desert Tomb Expedition - Work in Progress 10 - King Close in the World - 2720x1530.png (the king close with the forearms crossed, the world's own picture at film quality, newest: work in progress, not judged); Desert Tomb Expedition - King Sheet DS K1 - 2720x1530.png (your approved sheet of the kings, to set beside it: this king is the first from the left); Desert Tomb Expedition - Preview 02 - Blockout Walk - 1280x720.mp4 (the newest finished preview video, of Phase 2, unchanged)
+- The builder finished its steps on the first king ahead of its limit: pose, build, dress, face, surfaces and light (STATED); new pictures are attached.
+- Seen by the lead beside the sheet: the collar bulges like a striped dome; forearms cross too low beneath it; shoulders and upper arms swollen.
+- Also seen: the crown a smooth tube with a zigzag rim, not petals; the face rounder, with dark specks; the robe black and tan.
+- Seen beside the look pick: the king is lit now, feet apart; the bay's pillar cream, not gilded; its wall brown, not deep blue.
+Attached: Desert Tomb Expedition - Work in Progress 11 - Gallery First Bay in the World - 2720x1530.png (the world's own picture from the look pick's camera, newest: work in progress, not judged); Desert Tomb Expedition - Look Pick - 2720x1530.png (your look pick, to set beside it); Desert Tomb Expedition - Work in Progress 12 - King Close in the World - 2720x1530.png (the king close, the world's own picture at film quality, newest: work in progress, not judged); Desert Tomb Expedition - King Sheet DS K1 - 2720x1530.png (your approved sheet of the kings, to set beside it: this king is the first from the left); Desert Tomb Expedition - Preview 02 - Blockout Walk - 1280x720.mp4 (the newest finished preview video, of Phase 2, unchanged)
 
 Phases remaining:
 - Phase 3 (The look sample), in progress: the gallery of kings finished, with scorpion and hands | You receive: Review stop 1: two stills, a clip, the human-motion clip
@@ -17,11 +17,11 @@ Phases remaining:
 - Phase 7 (Quality finish and delivery): the last judged round, the final render, the review page | You receive: the two final cuts, the review page, the live address
 
 Open items:
-- Still missing in the first bay: stocky build, statue face, clinging robe, low closed crown, blue and gold collar, aged gold, a lit king.
-- The builder has since saved steps on build, dress and face (MEASURED in the repo); pictures not in yet; full report due 4:10 AM MT.
-- Everything else in the hall is still staging made in code: the other kings, far columns and flames are the look of no part.
+- Still missing in the first bay: flat collar, higher crossed arms, firm stocky build, petal crown, blue and gold robe, statue face, aged gold.
+- Also missing there: a gilded pillar shaft and a deep blue painted wall, as in the look pick. The builder has all this.
+- Its next pictures are due by 4:10 AM MT. Everything else in the hall is still staging made in code, the look of no part.
 - Review stop 1 is not reached, and the quality clock is not started: both wait until the gallery has no stand-in left.
 Score: none yet. No unit has been judged, so there is no lowest unit. The aim is 9, the minimum 7.
-Quality hours: 0.00 used of 36, 36.00 left. The clock is not started: it starts when the first unit has no stand-in left in it. Half is held back for the finished film: until the build team has finished, 18.00 hours may be used, and 18.00 of those are left. (last tick Dec 3, 2026, 3:19 AM MT)
-ElevenLabs credits: 2,072 spent of the first cap of 3,000; 600 of the cap are kept for your notes. MEASURED from the ledger at 3:25 AM MT: no paid call since Dec 2, 2026, 10:47 PM MT.
-Links: https://github.com/BrandonChurch93/Desert-Tomb-Expedition, branch main, commit a5d68cd; the working copy, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q ; the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ
+Quality hours: 0.00 used of 36, 36.00 left. The clock is not started: it starts when the first unit has no stand-in left in it. Half is held back for the finished film: until the build team has finished, 18.00 hours may be used, and 18.00 of those are left. (last tick Dec 3, 2026, 3:44 AM MT)
+ElevenLabs credits: 2,072 spent of the first cap of 3,000; 600 of the cap are kept for your notes. MEASURED from the ledger at 3:44 AM MT: no paid call since Dec 2, 2026, 10:47 PM MT.
+Links: https://github.com/BrandonChurch93/Desert-Tomb-Expedition, branch main, commit 26ee004; the working copy, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q ; the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ
