@@ -30,12 +30,12 @@
     "sumBelow": 0.03,
     "grownTexels": 2,
     "reachTexels": 6,
-    "texels": 270881
+    "texels": 270450
   },
   "stats": {
     "peak": 11.559789657592773,
-    "mean": 0.04714616760611534,
-    "nonzero_fraction": 0.8097934722900391,
+    "mean": 0.04733945056796074,
+    "nonzero_fraction": 0.8106908798217773,
     "bytes_exact": true,
     "max_abs_err_over_peak": 0.001458074793128451
   }

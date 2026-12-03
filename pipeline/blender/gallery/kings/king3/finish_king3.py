@@ -284,14 +284,28 @@ for i in sorted(_src):
                          "at_H": [round(float(c) / H, 4) for c in (_mw @ p.center)]})
 print("[king3] small islands: %d islands, %d faces, %d of them with a source; face 22637 among them: %s" % (
     len({_root[i] for i in range(_nf) if _small[i]}), sum(_small), len(_src), 22637 in _src))
+# Third pass: mending every face of every small island (7,738 faces) laid flat patches on the forearm in the world close still, where
+# the small islands hold good light of their own. So only the faces whose own occlusion came out dark (below TINY_DARK) are mended:
+# that is the speck's mark (0.0).
+TINY_DARK = float(os.environ.get("KING3_TINY_DARK", "0.15"))
+_all_small = len(tiny_islands)
+for t_ in tiny_islands:
+    x0, y0, x1, y1 = [int(math.floor(v * RES)) for v in t_["bbox_uv"]]
+    t_["occlusion_before"] = round(float(AO[max(0, y0):y1 + 1, max(0, x0):x1 + 1].mean()), 3)
+    t_["occlusion_source"] = round(float(AO[min(RES - 1, int(t_["from_uv"][1] * RES)), min(RES - 1, int(t_["from_uv"][0] * RES))]), 3)
+# (an absolute mark alone, below TINY_DARK, missed the speck's face: its texels hold 0.35.) Dark is: below TINY_DARK, or below
+# TINY_REL of the occlusion of the face it would take from.
+TINY_REL = float(os.environ.get("KING3_TINY_REL", "0.6"))
+print("[king3] face 22637:", [(t_["occlusion_before"], t_["occlusion_source"]) for t_ in tiny_islands if t_["face"] == 22637])
+tiny_islands = [t_ for t_ in tiny_islands if t_["occlusion_before"] < TINY_DARK or t_["occlusion_before"] < TINY_REL * t_["occlusion_source"]]
+print("[king3] faces of small islands: %d, of them dark and mended: %d; face 22637 among them: %s" % (_all_small, len(tiny_islands), any(t_["face"] == 22637 for t_ in tiny_islands)))
 for t_ in tiny_islands:
     x0, y0, x1, y1 = [int(math.floor(v * RES)) for v in t_["bbox_uv"]]
     sx, sy = min(RES - 1, int(t_["from_uv"][0] * RES)), min(RES - 1, int(t_["from_uv"][1] * RES))
-    t_["occlusion_before"] = round(float(AO[max(0, y0):y1 + 1, max(0, x0):x1 + 1].mean()), 3)
     t_["occlusion_after"] = round(float(AO[sy, sx]), 3)
     AO[max(0, y0 - 2):y1 + 3, max(0, x0 - 2):x1 + 3] = AO[sy, sx]
 with open(os.path.join(HERE, "tiny_islands.json"), "w", encoding="utf-8") as fh:
-    json.dump({"what": "faces of small islands of the sheet (finish_king3.py); uv with v upward, 0 to 1", "island_area_below_texels2": TINY_AREA, "islands": tiny_islands}, fh, indent=1)
+    json.dump({"what": "faces of small islands of the sheet (finish_king3.py); uv with v upward, 0 to 1", "island_area_below_texels2": TINY_AREA, "islands": tiny_islands}, fh, separators=(",", ":"))
 print("[king3] faces of small islands, mended: %d" % len(tiny_islands), [(t_["face"], t_["at_H"], t_["occlusion_before"], t_["occlusion_after"]) for t_ in tiny_islands[:8]])
 
 # ----------------------------------------------------------------------------- noise in the figure's own space

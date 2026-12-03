@@ -36,7 +36,7 @@
  "after": {
   "still": "out/work/stills/king3_world_close_r14.png",
   "balls_set_back_m": 0.0,
-  "face_gold_median": 0.6521,
+  "face_gold_median": 0.6499,
   "eyes": [
    {
     "centre_px": [
@@ -45,9 +45,9 @@
     ],
     "radius_px": 12.81,
     "ball_pixels": 330,
-    "ball_median": 0.5295,
+    "ball_median": 0.5347,
     "ball_p10": 0.4053,
-    "rim_median": 0.5586,
+    "rim_median": 0.5608,
     "rim_p10": 0.4464
    },
    {
@@ -57,14 +57,14 @@
     ],
     "radius_px": 12.82,
     "ball_pixels": 326,
-    "ball_median": 0.7085,
-    "ball_p10": 0.5775,
-    "rim_median": 0.7459,
+    "ball_median": 0.7096,
+    "ball_p10": 0.5811,
+    "rim_median": 0.7498,
     "rim_p10": 0.6717
    }
   ],
-  "ball_median_over_face_median": 0.949,
-  "rim_p10_over_face_median": 0.857,
-  "ball_p10_over_face_median": 0.754
+  "ball_median_over_face_median": 0.957,
+  "rim_p10_over_face_median": 0.86,
+  "ball_p10_over_face_median": 0.759
  }
 }

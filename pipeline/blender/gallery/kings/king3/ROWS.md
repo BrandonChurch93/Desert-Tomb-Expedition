@@ -99,10 +99,13 @@ albedo, the mark on the cheek, the face's furrows, the eyes' rims and iris line,
   one of 0.08 r are raised along them (`build_king3.py`, `eye_lids.json`); `finish_king3.py` draws a narrow dark rim under the upper lid,
   a faint one over the lower and a thin ring for the iris in the albedo and the relief. Set by hand, not measured from the sheet: the
   rolls' heights, the lines' widths and strengths, and the floor of 0.80 under the occlusion on the balls' open front.
-- The dark speck by the mouth (point 4): its face, 22637 of the skin, lies in the sheet in a small island of 26 faces (a strip 6 texels
-  broad, 213 texels squared for 19 square cm of skin); its occlusion stood at 0.0 and its fire layers at 0.22 to 0.59 against 2.25
-  beside it. The first mend (722 lone faces) missed it; the second goes by the island: 7,738 faces of 1,297 islands smaller than 400
-  texels squared take the occlusion and the fire light of the largest face beside them across the seam (`tiny_islands.json`).
+- The dark speck by the mouth (point 4). MEASURED on the take of round 13: its face, 22637 of the skin, lay in the sheet far from the
+  face's island (uv 0.957, 0.986 against 0.497, 0.727 beside it); its occlusion stood at 0.0 and its fire layers at 0.22 to 0.59
+  against 2.25 beside it. On this round's mesh (unwrapped anew after the lids) that face lies in a strip of 26 faces, 6 texels broad,
+  and holds occlusion 0.75 against 0.92 beside it. The mend, three passes: lone faces only (722) missed the strip; every face of
+  every island smaller than 400 texels squared (7,738 faces of 1,297 islands) laid flat patches on the forearm in the world close
+  still; kept: of those faces only the dark ones (occlusion below 0.15, or below 0.6 of the face they would take from; 4,728 faces)
+  take the occlusion and the fire light of the largest face beside them across the seam (`tiny_islands.json`).
 - The generated sheets (point 5): see "Generated pictures" above. In use: the robe's field colour and relief, the gold's facets and
   scratches (relief and roughness only; depth 0.0012, after 0.0040 read as crumpled foil in the maps still).
 - The footing on the hall's shaped plinth: `plinth_gaps.json` (`measure_plinth_gaps.py`).
