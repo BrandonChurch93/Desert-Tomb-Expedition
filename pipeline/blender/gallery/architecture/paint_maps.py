@@ -185,7 +185,7 @@ def paint_pillar():
     b0, b1 = t0 + 0.09 + line * 1.5, D.H_TOPB - 0.25 - line
     nb = 30; fb = (Um * nb) % 1.0; kb = np.floor(Um * nb).astype(np.int32) % 3
     for i, c in enumerate((BLUE, GREEN, RED)):
-        m = (Hm >= b0 + 0.02) & (Hm < b1 - 0.02) & (kb == i) & (fb > 0.25) & (fb < 0.75)
+        m = (Hm >= b0 + 0.02) & (Hm < b1 - 0.02) & (kb == i) & (fb > 0.29) & (fb < 0.71)      # follow-up 11: more gold between the bars (0.25 to 0.75)
         col[m] = c; paint[m] = 1
     r0 = D.H_TOPB - 0.245
     band(r0 + 0.004, r0 + 0.075, GREEN); band(r0 + 0.075 + line, r0 + 0.155, RED); band(r0 + 0.155 + line, D.H_TOPB - 0.004, GREEN)
@@ -198,7 +198,7 @@ def paint_pillar():
     tri2 = np.abs(2 * ((Um * D.PETALS_ROUND + 0.5) % 1.0) - 1)      # 0 at a point, 1 between points
     # follow-up 10, by the mended measure_bands.py (top band and bell, LOOK / the take before): L 26.7 / 13.2, S 0.68 / 0.85,
     # gold among the colours 0.54 / 0.24. Fewer, larger zigzags with as much gold between them as paint, the pigment duller.
-    amp2 = ls * 0.42; pitch2 = ls / 3.6; gap2 = pitch2 * 0.47
+    amp2 = ls * 0.42; pitch2 = ls / 3.6; gap2 = pitch2 * 0.54      # follow-up 11: 0.54 (0.47): gold among the colours stood at 0.22, LOOK 0.54
     wv2 = Sm - tri2 * amp2 + amp2
     k2 = np.floor(wv2 / pitch2).astype(np.int32); f2 = wv2 / pitch2 - k2
     inb = (Sm >= 0) & (Sm < ls)
@@ -220,6 +220,11 @@ def paint_pillar():
     # follow-up 6: the bell stood at 0.08 of the flame's height in the still where LOOK reads 0.27, though its sheet holds 0.50:
     # the bell's pigment was too deep. It is paler, chalky old paint there now (1.55 times, capped).
     pc = np.where(inb[..., None], np.clip((pc * 0.82 + pc.mean(-1, keepdims=True) * 0.18) * 1.0, 0, 0.86), pc)      # follow-up 9: the bell's pigment deep again (2.1 times made it bright and flat); its light comes from the gold between the colours         # follow-up 7: 0.10 against 0.27 still: 2.1 times
+    # follow-up 11, by measure_bands.py: over the top band and bell 0.54 of the pixels read as colour (saturation over 0.25, lightness
+    # over 8) where LOOK has 0.88, and L stood at 16.4 against 26.7: the pigment there was too deep to show its colour by
+    # torchlight. From the shaft's top upward it is 1.5 times as light, and less of its colour is taken out.
+    topz = (Hm >= D.H_SHAFT)[..., None]
+    pc = np.where(topz, np.clip(pc * 1.5 + (pc - pc.mean(-1, keepdims=True)) * 0.25, 0, 0.90), pc)
     alb = mix(alb, pc, paint_eff)
     rough = mix(rough, 0.52 + 0.2 * wear, paint_eff)
     metal = (1 - paint_eff) * (1 - 0.6 * gold_layer.crease)
@@ -310,7 +315,8 @@ def paint_plinth():
     Wp = 1024; S = 2.9; ppm = Wp / S
     alb, rg, hh = stone(Wp, Wp, ppm, (0.86, 0.83, 0.76), 3)      # grey-buff plinth stone
     # a dressed block, not gravel: the grain is kept faint and the tone grey
-    g0 = alb.mean(2, keepdims=True); m0 = np.array([0.62, 0.585, 0.54], np.float32)[None, None, :]      # follow-up 10: grey-brown blocks (0.705, 0.70, 0.685 read as light sandy stone)
+    g0 = alb.mean(2, keepdims=True); m0 = np.array([0.66, 0.635, 0.60], np.float32)[None, None, :]      # follow-up 11: a shade paler and less red (0.62, 0.585, 0.54): the faces' upper 0.30 m, where LOOK shows stone, stood at 0.36 of LOOK's and redder (sat 0.78 against 0.68)
+    m0_old_note = None      # follow-up 10: grey-brown blocks (0.705, 0.70, 0.685 read as light sandy stone)
     #      # follow-up 9: grey cut stone (it read yellow)
     alb = m0 + (g0 - g0.mean()) * 0.55 + (alb - g0) * 0.25
     n = fbm(Wp, Wp, 1.7, 31); n2 = fbm(Wp, Wp, 1.2, 34)
@@ -328,7 +334,9 @@ def paint_plinth():
     # tool marks of the hewing: short slanting strokes, only in the height and a little in the tone
     strokes = np.sin((U * 0.55 + V) * 2 * np.pi / 0.045 + 6.0 * n2) * 0.5 + 0.5
     strokes = cv2.GaussianBlur((strokes * (n > 0.35)).astype(np.float32), (0, 0), 0.8)
-    alb *= (0.95 + 0.08 * strokes[..., None])
+    # follow-up 11: the strokes are out of the tone and of the height: they stood as fine slanted stripes on the tops
+    # (pitch 39 mm, slant 28.5 degrees by King 7's builder's measure). The stone's grain is the source's own and the pixel's.
+    strokes = strokes * 0.0
     # follow-up 9: sharp at close range: a grain of the map's own pixel (2.8 mm), unblurred, in tone and (below) in height
     fine = np.random.default_rng(SEED + 91).normal(0, 1, (Wp, Wp)).astype(np.float32)
     speck = (np.random.default_rng(SEED + 92).uniform(0, 1, (Wp, Wp)) > 0.985).astype(np.float32)
@@ -347,6 +355,11 @@ def paint_plinth():
         alb = np.where(side[..., None], alb * (0.90 + 0.10 * g[..., None]), alb)
         sand = cv2.GaussianBlur((side & (g < 0.05 + 0.12 * n)).astype(np.float32), (0, 0), 2.0)
         alb = mix(alb, np.array([0.72, 0.65, 0.52], np.float32)[None, None, :], sand * 0.6)
+    # follow-up 11: the faces along the hall (the charts 1.6 m wide) stood at 0.35 of LOOK's in their upper 0.30 m, the faces to the
+    # aisle at 0.73: the faces along the hall are painted 1.12 times paler
+    for oy in (1.26, 2.0):
+        zf = (U > 0.02) & (U < 1.62) & (V > oy) & (V < oy + 0.7)
+        alb = np.where(zf[..., None], np.clip(alb * 1.12, 0, 0.92), alb)
     # worn arrises: the edge is rounded off (height falls), pale where the stone is rubbed, with larger chips knocked out
     wear_w = 0.010 + 0.034 * n2                                   # metres, uneven along the edge
     worn = np.clip(1 - edge / wear_w, 0, 1) * inside
@@ -362,13 +375,15 @@ def paint_plinth():
     # the free square: fresh broken stone, paler and sharper
     fr = (U > 1.64) & (U < 2.88) & (V > 0.0) & (V < 1.24)
     fa, frg, fh = stone(Wp, Wp, ppm * 0.6, (0.69, 0.655, 0.58), 7)
-    fg = fa.mean(2, keepdims=True); fa = np.array([0.50, 0.475, 0.45], np.float32)[None, None, :] + (fg - fg.mean()) * 0.5 + (fa - fg) * 0.1      # follow-up 10: the break no paler and no warmer than the hewn faces
+    fg = fa.mean(2, keepdims=True); fa = np.array([0.55, 0.53, 0.505], np.float32)[None, None, :] + (fg - fg.mean()) * 0.35 + (fa - fg) * 0.1      # follow-up 10: the break no paler and no warmer than the hewn faces
     fa *= (1 + 0.07 * fine[..., None]) * (1 - 0.30 * speck[..., None])       # follow-up 9: fresh breaks grey, with the grain of the pixel
     facet = fbm(Wp, Wp, 1.0, 36)
     fa *= (0.88 + 0.22 * facet[..., None])
     alb = np.where(fr[..., None], fa, alb)
-    hgt = np.where(fr, fh * 2.0 + facet * 6.0, hgt); ao = np.where(fr, 0.75 + 0.25 * facet, ao); rough = np.where(fr, 0.92, rough)
-    save('plinth', alb, normal_from_height(cv2.GaussianBlur(hgt, (0, 0), 0.8) + fine * 0.22 - speck * 0.8, 6.0), ao, rough, np.zeros((Wp, Wp), np.float32))
+    hgt = np.where(fr, fh * 1.2 + facet * 3.2, hgt)      # follow-up 11: the break's own relief milder (2.0 and 6.0 stood 19 degrees, median, off the face); ao = np.where(fr, 0.75 + 0.25 * facet, ao); rough = np.where(fr, 0.92, rough)
+    # follow-up 11, by measure_break.py: with the pixel's grain at 0.22 and a strength of 6 the normal map stood 50 degrees (median) off the
+    # face everywhere, each pixel its own way: the stone read as fur. Grain 0.03, pits of the speck 0.15, strength 3.
+    save('plinth', alb, normal_from_height(cv2.GaussianBlur(hgt, (0, 0), 1.2) + fine * float(os.environ.get('ARCH_PLINTH_FINE', 0.03)) - speck * 0.15, float(os.environ.get('ARCH_PLINTH_NSTR', 3.0))), ao, rough, np.zeros((Wp, Wp), np.float32))
 
 
 def paint_floor():
@@ -422,9 +437,9 @@ def paint_floor():
     # what the floor under it shows.
     hf = fbm(Hh, W, 0.9, 44)
     ax = np.abs(X)
-    edge = np.clip((ax - (1.75 + 0.9 * (n - 0.5))) / 0.9, 0, 1)
+    edge = np.clip((ax - (1.62 + 0.9 * (n - 0.5))) / 0.9, 0, 1)      # follow-up 11: 0.13 m further into the aisle (1.75), under the wider bank's apron
     edge = np.clip(edge * edge * (3 - 2 * edge) * 1.5 - 0.55 * hf * (1 - edge), 0, 1)
-    edge = np.maximum(edge, np.clip((ax - 2.45) / 0.30, 0, 1))
+    edge = np.maximum(edge, np.clip((ax - 2.30) / 0.35, 0, 1))      # follow-up 11: sand for sure from 2.65 m (was 2.75)
     # follow-up 10: thin drifts across the paving: more of them, and streaks drawn out across the hall
     n3 = cv2.resize(fbm(Hh // 4, W // 16, 1.5, 46), (W, Hh), interpolation=cv2.INTER_CUBIC)
     thin = np.clip((n2 - 0.55) * 4, 0, 1) * 0.55 * (0.50 + 0.50 * np.clip(ax / 4.4, 0, 1)) + np.clip((n3 - 0.60) * 3.5, 0, 1) * 0.45 * (0.35 + 0.65 * hf)

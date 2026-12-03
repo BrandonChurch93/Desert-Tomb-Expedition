@@ -30,6 +30,10 @@ def regions(m):
             ('floor, aisle, before the fires (z > -74)', floor & (np.abs(x) < 2.0) & (z >= -74.0)),
             ("plinths' faces to the aisle and along the hall, among the fires", plinth & (np.abs(N[..., 1]) < 0.5) & among),
             ("plinths' tops, among the fires", plinth & (N[..., 1] > 0.5) & among),
+            # follow-up 11: where LOOK's plinths show stone and not the sand banked against them: the upper 0.30 m of the faces
+            ("plinths' faces, the upper 0.30 m (y over -3.10), among the fires", plinth & (np.abs(N[..., 1]) < 0.5) & (y > -3.10) & among),
+            ("plinths' faces to the aisle, the upper 0.30 m, among the fires", plinth & (np.abs(N[..., 0]) > 0.6) & (y > -3.10) & among),
+            ("plinths' faces along the hall (to the camera), the upper 0.30 m, among the fires", plinth & (N[..., 2] > 0.6) & (y > -3.10) & among),
             ('soffits among the fires', part('beam') & (np.abs(y - 2.0) < 0.03) & (N[..., 1] < -0.5) & among)], \
            (floor & among & (np.abs(x) < 0.7), floor & among & (np.abs(x) > 1.4) & (np.abs(x) < 2.4))
 

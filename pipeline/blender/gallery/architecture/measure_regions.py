@@ -60,6 +60,9 @@ def regions(m):
          ("right wall's lower band, among the fires", wall & (x > 0) & (z > -86.1)),
          # follow-up 9: the regions the lead names
          ('frieze, both walls, among the fires (y +0.95..+2.0)', part('wall_side') & (y > 0.95) & (y < 2.0) & among),
+         # follow-up 11: the frieze at the near left, by itself
+         ('frieze, left wall, near (z over -77.35)', part('wall_side') & (y > 0.95) & (y < 2.0) & (x < 0) & (z > -77.35)),
+         ('frieze, left wall, among the fires past it (z -77.35..-86)', part('wall_side') & (y > 0.95) & (y < 2.0) & (x < 0) & (z <= -77.35) & (z > -86.1)),
          ('upper walls (blue field, y -0.5..+0.95), among the fires', part('wall_side') & (y > -0.5) & (y <= 0.95) & among),
          ("columns' sides to the camera, away from the flame (shaft, y -2..0), pillars 2 to 4", part('pillar') & (N[..., 2] > 0.6) & (y > -2.0) & (y < 0.0) & (z < -76.0) & (z > -86.1)),
          ("columns' sides to the aisle (shaft, y -2..0), pillars 2 to 4", part('pillar') & (np.abs(N[..., 0]) > 0.6) & (y > -2.0) & (y < 0.0) & (z < -76.0) & (z > -86.1)),

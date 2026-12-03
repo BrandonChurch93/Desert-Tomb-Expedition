@@ -1474,6 +1474,14 @@ export class Engine {
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }
+      if (view === 'gallery.plinth3.aisle') {
+        // the architecture's view of the broken plinth at left 3: from the aisle, low, its sides in the frame
+        this.blockout?.galleryUnit?.setTier(this.tier);
+        this.setPhase3View('gallery.look');
+        this.setCamera([-0.60, -3.10, -81.30], [-3.20, -3.20, -82.45], 42.0);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
       if (view === 'gallery.king3.close') {
         this.blockout?.galleryUnit?.setTier(this.tier);
         this.setPhase3View('gallery.look');

@@ -61,7 +61,7 @@ BOUNCE_GAIN = float(os.environ.get('ARCH_BOUNCE_GAIN', 3.0))
 # 0.66 m by 0.33 m. The emitter: spheres up that height, (height over the fire point's y, radius, share of the watts),
 # and a lobe upward from the tip (watts as a point light's, cone in degrees).
 FLAME = json.loads(os.environ['ARCH_FLAME']) if os.environ.get('ARCH_FLAME') else [(-0.03, 0.13, 0.22), (0.14, 0.15, 0.30), (0.31, 0.13, 0.28), (0.47, 0.09, 0.20)]
-GLOW = json.loads(os.environ['ARCH_GLOW']) if os.environ.get('ARCH_GLOW') else [(0.68, 0.12, 260.0), (1.00, 0.12, 150.0), (1.40, 0.12, 60.0), (2.00, 0.20, 240.0, 2.6, 0.90)]      # (height over the fire point's y, radius, watts); the top one: 95 W, then 24 W (follow-up 7), now 60 W (follow-up 8: the patch that asked for less lay, in LOOK, on the wall behind the pillar; by the shaft's own heights the top band stood at 0.40 of LOOK's)
+GLOW = json.loads(os.environ['ARCH_GLOW']) if os.environ.get('ARCH_GLOW') else [(0.68, 0.12, 260.0), (1.00, 0.12, 150.0), (1.40, 0.12, 60.0), (2.00, 0.20, 110.0, 2.2, 0.90), (2.60, 0.12, 70.0, 1.1, 0.95)]      # (height over the fire point's y, radius, watts); the top one: 95 W, then 24 W (follow-up 7), now 60 W (follow-up 8: the patch that asked for less lay, in LOOK, on the wall behind the pillar; by the shaft's own heights the top band stood at 0.40 of LOOK's)
 GLOW_REACH = float(os.environ.get('ARCH_GLOW_REACH', 1.5)); GLOW_OUT = float(os.environ.get('ARCH_GLOW_OUT', 0.40))
 PROBE_OUT = os.path.join(D.REPO, 'out', 'work', 'arch', 'probe_uv.json')
 # follow-up 6: King 1's sheets are baked on his mesh at 9dd1e3a of agent/blender-gallery-bay1 (the audit's helper found
