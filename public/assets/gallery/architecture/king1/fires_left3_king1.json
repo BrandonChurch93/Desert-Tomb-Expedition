@@ -10,7 +10,7 @@
   ],
   "encoding": "rgbm_pow4",
   "power": 4,
-  "range": 0.535261332988739,
+  "range": 0.4882754385471344,
   "premultiplyAlpha": false,
   "width": 1024,
   "height": 1024,
@@ -25,11 +25,11 @@
   "lightReachM": 10.0,
   "distanceToKingM": 4.94,
   "model": "public/assets/gallery/bay1/king_left1.glb at c677056",
-  "bakeSeconds": 12.3,
+  "bakeSeconds": 11.0,
   "stats": {
-    "peak": 0.535261332988739,
-    "mean": 0.0012030111392959952,
-    "nonzero_fraction": 0.06999874114990234,
-    "max_abs_err_over_peak": 0.001956617737535699
+    "peak": 0.4882754385471344,
+    "mean": 0.0006994852446950972,
+    "nonzero_fraction": 0.06963634490966797,
+    "max_abs_err_over_peak": 0.0017256328046231864
   }
 }
