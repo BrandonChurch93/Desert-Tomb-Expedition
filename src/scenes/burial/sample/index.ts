@@ -374,7 +374,8 @@ export function buildBurialSample(seed = 1): BurialSampleResult {
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     mesh.userData = {
-      standin: false,
+      isStandIn: true,
+    standin: true,
       areaId: '8',
       unit: 'burial',
       sample: true,
@@ -761,7 +762,8 @@ export function buildBurialSample(seed = 1): BurialSampleResult {
   const drawCalls = meshes.length;
 
   group.userData = {
-    standin: false,
+    isStandIn: true,
+    standin: true,
     areaId: '8',
     unit: 'burial',
     sample: true,

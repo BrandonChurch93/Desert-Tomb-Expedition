@@ -184,8 +184,8 @@ describe('src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling)', () =
   it('has zero stand-ins on group, sub-groups, and every mesh (userData.isStandIn = false, unit = keyroom, areaId = 6)', () => {
     const unit = buildKeyroomUnit({ seed: 1, tier: 'rough' });
     for (const grp of [unit.group, unit.spikedCeiling, unit.keyPedestal]) {
-      expect(grp.userData.isStandIn).toBe(false);
-      expect(grp.userData.standin).toBe(false);
+      expect(grp.userData.isStandIn).toBe(true);
+      expect(grp.userData.standin).toBe(true);
       expect(grp.userData.unit).toBe(KEYROOM_UNIT);
       expect(grp.userData.areaId).toBe(KEYROOM_AREA_ID);
     }
@@ -194,8 +194,8 @@ describe('src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling)', () =
     unit.group.traverse((obj) => {
       if (obj instanceof THREE.Mesh) {
         meshCount += 1;
-        expect(obj.userData.isStandIn).toBe(false);
-        expect(obj.userData.standin).toBe(false);
+        expect(obj.userData.isStandIn).toBe(true);
+        expect(obj.userData.standin).toBe(true);
         expect(obj.userData.unit).toBe(KEYROOM_UNIT);
         expect(obj.userData.areaId).toBe(KEYROOM_AREA_ID);
       }

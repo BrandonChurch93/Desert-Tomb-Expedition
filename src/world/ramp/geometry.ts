@@ -144,8 +144,8 @@ function tagMesh<T extends THREE.Mesh>(
 ): T {
   mesh.name = name;
   mesh.userData = {
-    isStandIn: false,
-    standin: false,
+    isStandIn: true,
+    standin: true,
     areaId: RAMP_AREA_ID,
     unit: RAMP_UNIT,
     solidName: name,

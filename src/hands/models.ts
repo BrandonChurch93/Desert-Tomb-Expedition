@@ -152,7 +152,8 @@ function markBuilt(root: THREE.Object3D, partId: string, extra?: Record<string, 
   root.traverse((obj) => {
     obj.userData = {
       ...obj.userData,
-      standin: false,
+      isStandIn: true,
+      standin: true,
       unit: 'hands',
       partId,
       ...extra,
@@ -1378,7 +1379,7 @@ export function measureAssetMetrics(root: THREE.Object3D): AssetMetrics {
   };
 
   root.traverse((obj) => {
-    if (obj.userData?.standin === true) {
+    if (obj.userData?.isStandIn === true || obj.userData?.standin === true) {
       standinCount++;
     }
     if (obj instanceof THREE.Mesh) {

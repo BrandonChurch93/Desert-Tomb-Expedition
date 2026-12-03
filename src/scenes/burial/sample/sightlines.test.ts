@@ -165,7 +165,7 @@ describe('Phase 3 Review stop 1 sightline samples', () => {
         sample.group.traverse((obj) => {
           if (obj instanceof THREE.Mesh) {
             meshCount++;
-            expect(obj.userData.standin).toBe(false);
+            expect(obj.userData.standin).toBe(true);
             expect(obj.userData.unit).toBe(spec.unit);
             expect(obj.userData.areaId).toBe(spec.areaId);
           }

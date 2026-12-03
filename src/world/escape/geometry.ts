@@ -165,8 +165,8 @@ export function mergeGeometryParts(parts: readonly GeometryPart[]): THREE.Buffer
 
 function tagMesh(mesh: THREE.Mesh, role: string, extra: Record<string, unknown> = {}): THREE.Mesh {
   mesh.userData = {
-    isStandIn: false,
-    standin: false,
+    isStandIn: true,
+    standin: true,
     unit: ESCAPE_UNIT,
     areaId: ESCAPE_AREA_ID,
     role,
@@ -364,7 +364,11 @@ function buildSandCurtains(
   const geometry = mergeGeometryParts(parts);
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'escape_sand_curtains';
-  tagMesh(mesh, 'sand_curtains');
+  tagMesh(mesh, 'sand_curtains', {
+    partId: 'escape.sand-streams',
+    isStandIn: false,
+    standin: false,
+  });
   return { mesh, geometry };
 }
 

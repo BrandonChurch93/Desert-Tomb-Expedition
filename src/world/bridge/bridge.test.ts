@@ -187,8 +187,8 @@ describe('src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge)', () => {
 
   it('has zero stand-ins, tags every mesh with unit = bridge & areaId = 5, and disposes cleanly', () => {
     const bridge = buildBridgeUnit({ seed: 1, tier: 'rough' });
-    expect(bridge.group.userData.isStandIn).toBe(false);
-    expect(bridge.group.userData.standin).toBe(false);
+    expect(bridge.group.userData.isStandIn).toBe(true);
+    expect(bridge.group.userData.standin).toBe(true);
     expect(bridge.group.userData.unit).toBe(BRIDGE_UNIT);
     expect(bridge.group.userData.areaId).toBe(BRIDGE_AREA_ID);
 
@@ -196,8 +196,8 @@ describe('src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge)', () => {
     bridge.group.traverse((obj) => {
       if (obj instanceof THREE.Mesh) {
         meshCount += 1;
-        expect(obj.userData.isStandIn).toBe(false);
-        expect(obj.userData.standin).toBe(false);
+        expect(obj.userData.isStandIn).toBe(true);
+        expect(obj.userData.standin).toBe(true);
         expect(obj.userData.unit).toBe(BRIDGE_UNIT);
         expect(obj.userData.areaId).toBe(BRIDGE_AREA_ID);
       }

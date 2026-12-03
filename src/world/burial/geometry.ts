@@ -143,8 +143,8 @@ function tagMesh<T extends THREE.Mesh>(
 ): T {
   mesh.name = name;
   mesh.userData = {
-    isStandIn: false,
-    standin: false,
+    isStandIn: true,
+    standin: true,
     unit: BURIAL_UNIT,
     areaId: BURIAL_AREA_ID,
     ...extra,
@@ -162,8 +162,8 @@ function buildHeroMaskGroup(
   group.name = 'burial_hero_gold_mask';
   group.position.set(BURIAL_MASK.centre[0], BURIAL_MASK.centre[1], BURIAL_MASK.centre[2]);
   group.userData = {
-    isStandIn: false,
-    standin: false,
+    isStandIn: true,
+    standin: true,
     unit: BURIAL_UNIT,
     areaId: BURIAL_AREA_ID,
     kind: 'hero_prop',
@@ -795,8 +795,8 @@ export function buildBurialGeometry(
     BURIAL_SARCOPHAGUS.lidRestCentre[2],
   );
   sarcophagusLid.userData = {
-    isStandIn: false,
-    standin: false,
+    isStandIn: true,
+    standin: true,
     unit: BURIAL_UNIT,
     areaId: BURIAL_AREA_ID,
     kind: 'sarcophagus_lid',

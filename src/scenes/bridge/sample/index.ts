@@ -288,7 +288,8 @@ export function buildBridgeSample(seed = 1): BridgeSampleResult {
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     mesh.userData = {
-      standin: false,
+      isStandIn: true,
+    standin: true,
       areaId: '5',
       unit: 'bridge',
       sample: true,
@@ -523,7 +524,8 @@ export function buildBridgeSample(seed = 1): BridgeSampleResult {
   const drawCalls = meshes.length;
 
   group.userData = {
-    standin: false,
+    isStandIn: true,
+    standin: true,
     areaId: '5',
     unit: 'bridge',
     sample: true,

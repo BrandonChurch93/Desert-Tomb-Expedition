@@ -58,8 +58,8 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
   const group = new THREE.Group();
   group.name = `area_${FRONT_AREA_ID}_${FRONT_UNIT}`;
   group.userData = {
-    isStandIn: false,
-    standin: false,
+    isStandIn: true,
+    standin: true,
     unit: FRONT_UNIT,
     areaId: FRONT_AREA_ID,
     seed,

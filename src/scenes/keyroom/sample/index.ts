@@ -309,7 +309,8 @@ export function buildKeyroomSample(seed = 1): KeyroomSampleResult {
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     mesh.userData = {
-      standin: false,
+      isStandIn: true,
+    standin: true,
       areaId: '6',
       unit: 'keyroom',
       sample: true,
@@ -554,7 +555,8 @@ export function buildKeyroomSample(seed = 1): KeyroomSampleResult {
   const drawCalls = meshes.length;
 
   group.userData = {
-    standin: false,
+    isStandIn: true,
+    standin: true,
     areaId: '6',
     unit: 'keyroom',
     sample: true,

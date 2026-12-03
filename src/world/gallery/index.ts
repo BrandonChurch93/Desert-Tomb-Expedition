@@ -105,7 +105,8 @@ function buildScorpionMesh(material: THREE.MeshStandardMaterial): {
   mesh.rotation.order = 'YXZ';
   mesh.rotation.y = GALLERY_SCORPION_REST.turnYDeg * DEG2RAD;
   mesh.userData = {
-    standin: false,
+    isStandIn: true,
+    standin: true,
     areaId: GALLERY_AREA_ID,
     unit: GALLERY_UNIT,
     solidName: 'Giant scorpion at rest in the dark end bay',

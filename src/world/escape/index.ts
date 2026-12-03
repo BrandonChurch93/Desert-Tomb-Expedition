@@ -80,8 +80,8 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
   const group = new THREE.Group();
   group.name = `area_${ESCAPE_AREA_ID}_${ESCAPE_UNIT}`;
   group.userData = {
-    isStandIn: false,
-    standin: false,
+    isStandIn: true,
+    standin: true,
     unit: ESCAPE_UNIT,
     areaId: ESCAPE_AREA_ID,
     tier,
@@ -113,8 +113,8 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     ESCAPE_LIGHTING.rescueDaylight.canyonMouthTarget[2],
   );
   rescueSpotLight.userData = {
-    isStandIn: false,
-    standin: false,
+    isStandIn: true,
+    standin: true,
     unit: ESCAPE_UNIT,
     areaId: ESCAPE_AREA_ID,
     lightGroup: 'openings',
@@ -138,8 +138,8 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     ESCAPE_LIGHTING.nightMoon.target[2],
   );
   moonLight.userData = {
-    isStandIn: false,
-    standin: false,
+    isStandIn: true,
+    standin: true,
     unit: ESCAPE_UNIT,
     areaId: ESCAPE_AREA_ID,
     lightGroup: 'night',

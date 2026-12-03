@@ -1003,10 +1003,17 @@ export class Engine {
       return { built: true, message: `Phase 3 view "${name}" active` };
     }
     if (name === 'colliders') {
+      this.blockout?.setStandInsDiagnostic(false);
       this.blockout?.setShowColliders(true);
       return { built: true, message: 'blockout collider wireframes shown' };
     }
+    if (name === 'standins') {
+      this.blockout?.setShowColliders(false);
+      this.blockout?.setStandInsDiagnostic(true);
+      return { built: true, message: 'blockout stand-ins highlighted (code staging vs built parts)' };
+    }
     this.blockout?.setShowColliders(false);
+    this.blockout?.setStandInsDiagnostic(false);
     return { built: name === null, message: name ? `diagnostic "${name}" is not built for blockout` : 'diagnostics cleared' };
   }
 

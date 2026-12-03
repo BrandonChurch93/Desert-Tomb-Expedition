@@ -63,8 +63,8 @@ function tagCampMesh(
   mesh.castShadow = castShadow;
   mesh.receiveShadow = receiveShadow;
   mesh.userData = {
-    isStandIn: false,
-    standin: false,
+    isStandIn: true,
+    standin: true,
     unit: CAMP_UNIT,
     areaId: CAMP_AREA_ID,
     partId,
@@ -95,8 +95,8 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   const group = new THREE.Group();
   group.name = `area_${CAMP_AREA_ID}_${CAMP_UNIT}`;
   group.userData = {
-    isStandIn: false,
-    standin: false,
+    isStandIn: true,
+    standin: true,
     unit: CAMP_UNIT,
     areaId: CAMP_AREA_ID,
     seed,

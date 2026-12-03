@@ -165,8 +165,8 @@ describe('src/world/camp (Phase 4 · Area 1 Expedition Camp)', () => {
     expect(meshes.length).toBeGreaterThanOrEqual(20);
 
     for (const mesh of meshes) {
-      expect(mesh.userData.isStandIn).toBe(false);
-      expect(mesh.userData.standin).toBe(false);
+      expect(mesh.userData.isStandIn).toBe(true);
+      expect(mesh.userData.standin).toBe(true);
       expect(mesh.userData.unit).toBe(CAMP_UNIT);
       expect(mesh.userData.areaId).toBe(CAMP_AREA_ID);
       expect(typeof mesh.userData.partId).toBe('string');

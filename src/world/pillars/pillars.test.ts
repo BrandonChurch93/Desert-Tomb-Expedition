@@ -134,8 +134,8 @@ describe('src/world/pillars (Phase 4 · Area 4 Hall of Pillars)', () => {
 
   it('has zero stand-ins on group and every mesh (userData.isStandIn = false, unit = pillars, areaId = 4)', () => {
     const unit = buildPillarsUnit({ seed: 1, tier: 'rough' });
-    expect(unit.group.userData.isStandIn).toBe(false);
-    expect(unit.group.userData.standin).toBe(false);
+    expect(unit.group.userData.isStandIn).toBe(true);
+    expect(unit.group.userData.standin).toBe(true);
     expect(unit.group.userData.unit).toBe(PILLARS_UNIT);
     expect(unit.group.userData.areaId).toBe(PILLARS_AREA_ID);
 
@@ -143,8 +143,8 @@ describe('src/world/pillars (Phase 4 · Area 4 Hall of Pillars)', () => {
     unit.group.traverse((obj) => {
       if (obj instanceof THREE.Mesh) {
         meshCount += 1;
-        expect(obj.userData.isStandIn).toBe(false);
-        expect(obj.userData.standin).toBe(false);
+        expect(obj.userData.isStandIn).toBe(true);
+        expect(obj.userData.standin).toBe(true);
         expect(obj.userData.unit).toBe(PILLARS_UNIT);
         expect(obj.userData.areaId).toBe(PILLARS_AREA_ID);
       }

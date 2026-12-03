@@ -70,8 +70,8 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
   const group = new THREE.Group();
   group.name = `area_${PILLARS_AREA_ID}_${PILLARS_UNIT}`;
   group.userData = {
-    isStandIn: false,
-    standin: false,
+    isStandIn: true,
+    standin: true,
     unit: PILLARS_UNIT,
     areaId: PILLARS_AREA_ID,
   };
@@ -104,8 +104,8 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     PILLARS_LIGHTING.roofShaft.origin[2],
   );
   roofLight.userData = {
-    isStandIn: false,
-    standin: false,
+    isStandIn: true,
+    standin: true,
     unit: PILLARS_UNIT,
     areaId: PILLARS_AREA_ID,
     lightGroup: 'openings',
@@ -124,8 +124,8 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     light.name = spec.id;
     light.position.set(spec.pos[0], spec.pos[1], spec.pos[2]);
     light.userData = {
-      isStandIn: false,
-      standin: false,
+      isStandIn: true,
+      standin: true,
       unit: PILLARS_UNIT,
       areaId: PILLARS_AREA_ID,
       lightGroup: 'fires',

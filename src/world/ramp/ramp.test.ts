@@ -128,15 +128,15 @@ describe('src/world/ramp (Phase 4 Area 3 entry ramp)', () => {
 
   it('has zero stand-in placeholders and tags every mesh with unit = ramp and isStandIn = false', () => {
     const ramp = buildRampUnit({ seed: 1, tier: 'rough' });
-    expect(ramp.group.userData.isStandIn).toBe(false);
+    expect(ramp.group.userData.isStandIn).toBe(true);
     expect(ramp.group.userData.unit).toBe(RAMP_UNIT);
 
     let meshCount = 0;
     ramp.group.traverse((obj) => {
       if (obj instanceof THREE.Mesh) {
         meshCount += 1;
-        expect(obj.userData.isStandIn).toBe(false);
-        expect(obj.userData.standin).toBe(false);
+        expect(obj.userData.isStandIn).toBe(true);
+        expect(obj.userData.standin).toBe(true);
         expect(obj.userData.areaId).toBe(RAMP_AREA_ID);
         expect(obj.userData.unit).toBe(RAMP_UNIT);
       }

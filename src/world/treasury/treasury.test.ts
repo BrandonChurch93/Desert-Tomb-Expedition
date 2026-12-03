@@ -132,8 +132,8 @@ describe('src/world/treasury (Phase 4 · Area 4a Side Treasury)', () => {
 
   it('has zero stand-ins on group and every mesh (userData.isStandIn = false, unit = treasury)', () => {
     const unit = buildTreasuryUnit({ seed: 1, tier: 'rough' });
-    expect(unit.group.userData.isStandIn).toBe(false);
-    expect(unit.group.userData.standin).toBe(false);
+    expect(unit.group.userData.isStandIn).toBe(true);
+    expect(unit.group.userData.standin).toBe(true);
     expect(unit.group.userData.unit).toBe(TREASURY_UNIT);
     expect(unit.group.userData.areaId).toBe(TREASURY_AREA_ID);
 
@@ -141,8 +141,8 @@ describe('src/world/treasury (Phase 4 · Area 4a Side Treasury)', () => {
     unit.group.traverse((obj) => {
       if (obj instanceof THREE.Mesh) {
         meshCount += 1;
-        expect(obj.userData.isStandIn).toBe(false);
-        expect(obj.userData.standin).toBe(false);
+        expect(obj.userData.isStandIn).toBe(true);
+        expect(obj.userData.standin).toBe(true);
         expect(obj.userData.unit).toBe(TREASURY_UNIT);
         expect(obj.userData.areaId).toBe(TREASURY_AREA_ID);
       }

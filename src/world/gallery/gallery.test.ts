@@ -123,7 +123,7 @@ describe('src/world/gallery (Phase 3 look sample)', () => {
     gallery.group.traverse((obj) => {
       if (obj instanceof THREE.Mesh) {
         meshCount += 1;
-        expect(obj.userData.standin).toBe(false);
+        expect(obj.userData.standin).toBe(true);
         expect(obj.userData.areaId).toBe('7');
         expect(obj.userData.unit).toBe('gallery');
       }
@@ -137,7 +137,7 @@ describe('src/world/gallery (Phase 3 look sample)', () => {
     expect(builtGallery.meshes.length).toBeGreaterThan(0);
     builtGallery.group.traverse((obj) => {
       if (obj instanceof THREE.Mesh) {
-        expect(obj.userData.standin).toBe(false);
+        expect(obj.userData.standin).toBe(true);
       }
     });
 

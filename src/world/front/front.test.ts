@@ -174,8 +174,8 @@ describe('src/world/front (Phase 4 · Area 2 Tomb Entrance / Front)', () => {
     expect(meshes.length).toBeGreaterThan(8);
 
     for (const mesh of meshes) {
-      expect(mesh.userData.isStandIn).toBe(false);
-      expect(mesh.userData.standin).toBe(false);
+      expect(mesh.userData.isStandIn).toBe(true);
+      expect(mesh.userData.standin).toBe(true);
       expect(mesh.userData.unit).toBe(FRONT_UNIT);
       expect(mesh.userData.areaId).toBe(FRONT_AREA_ID);
     }

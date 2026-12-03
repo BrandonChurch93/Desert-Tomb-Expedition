@@ -65,8 +65,8 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
   const group = new THREE.Group();
   group.name = `area_${TREASURY_AREA_ID}_${TREASURY_UNIT}`;
   group.userData = {
-    isStandIn: false,
-    standin: false,
+    isStandIn: true,
+    standin: true,
     areaId: TREASURY_AREA_ID,
     unit: TREASURY_UNIT,
   };
@@ -92,8 +92,8 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     TREASURY_SCONCE.flamePos[2],
   );
   sconceLight.userData = {
-    isStandIn: false,
-    standin: false,
+    isStandIn: true,
+    standin: true,
     areaId: TREASURY_AREA_ID,
     unit: TREASURY_UNIT,
   };

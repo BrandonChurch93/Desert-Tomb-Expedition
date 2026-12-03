@@ -193,8 +193,8 @@ describe('src/world/burial (Phase 4 · Area 8 Burial Chamber & Sarcophagus)', ()
 
   it('has zero stand-ins on group, sub-groups, and every mesh', () => {
     const unit = buildBurialUnit({ seed: 1, tier: 'rough' });
-    expect(unit.group.userData.isStandIn).toBe(false);
-    expect(unit.group.userData.standin).toBe(false);
+    expect(unit.group.userData.isStandIn).toBe(true);
+    expect(unit.group.userData.standin).toBe(true);
     expect(unit.group.userData.unit).toBe(BURIAL_UNIT);
     expect(unit.group.userData.areaId).toBe(BURIAL_AREA_ID);
 
@@ -202,8 +202,8 @@ describe('src/world/burial (Phase 4 · Area 8 Burial Chamber & Sarcophagus)', ()
     unit.group.traverse((obj) => {
       if (obj instanceof THREE.Mesh) {
         meshCount += 1;
-        expect(obj.userData.isStandIn).toBe(false);
-        expect(obj.userData.standin).toBe(false);
+        expect(obj.userData.isStandIn).toBe(true);
+        expect(obj.userData.standin).toBe(true);
         expect(obj.userData.unit).toBe(BURIAL_UNIT);
         expect(obj.userData.areaId).toBe(BURIAL_AREA_ID);
       }

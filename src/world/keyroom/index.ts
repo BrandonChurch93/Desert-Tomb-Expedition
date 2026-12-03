@@ -72,8 +72,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   const group = new THREE.Group();
   group.name = `area_${KEYROOM_AREA_ID}_${KEYROOM_UNIT}`;
   group.userData = {
-    isStandIn: false,
-    standin: false,
+    isStandIn: true,
+    standin: true,
     areaId: KEYROOM_AREA_ID,
     unit: KEYROOM_UNIT,
   };
@@ -99,8 +99,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     light.name = `${spec.id}_light`;
     light.position.set(spec.flamePos[0], spec.flamePos[1], spec.flamePos[2]);
     light.userData = {
-      isStandIn: false,
-      standin: false,
+      isStandIn: true,
+      standin: true,
       areaId: KEYROOM_AREA_ID,
       unit: KEYROOM_UNIT,
     };

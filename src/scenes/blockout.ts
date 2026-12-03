@@ -145,7 +145,26 @@ export interface MechanismVisualRefs {
   risingSandPlanes: Map<Exclude<EscapeRoomId, 'outside'>, THREE.Mesh>;
 }
 
-/** Stamps both `standin = false` and `isStandIn = false` on an object tree without erasing existing metadata. */
+/** Pure-code planned parts currently implemented and `state: "built"` (`isStandIn = false`). */
+export const PURE_CODE_BUILT_PART_IDS: ReadonlySet<string> = new Set([
+  'hands.pickup-messages',
+  'escape.sand-streams',
+]);
+
+function isBuiltAssetOrPureCodePart(userData: Record<string, unknown> | undefined): boolean {
+  if (!userData) return false;
+  if (userData.blenderAsset === true) return true;
+  if (typeof userData.partId === 'string' && PURE_CODE_BUILT_PART_IDS.has(userData.partId)) {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Stamps `standin` and `isStandIn` on an object tree without erasing existing metadata.
+ * Code-built visual staging meshes/groups are marked `true`, except meshes belonging to
+ * the 3 pure-code planned parts or loaded Blender assets (`blenderAsset: true`).
+ */
 function markBuiltTree(
   root: THREE.Object3D,
   extraUserData: Record<string, unknown> = {},
@@ -155,9 +174,10 @@ function markBuiltTree(
     const merged: Record<string, unknown> = {
       ...extraUserData,
       ...obj.userData,
-      standin: false,
-      isStandIn: false,
     };
+    const isBuilt = isBuiltAssetOrPureCodePart(merged);
+    merged.standin = !isBuilt;
+    merged.isStandIn = !isBuilt;
     obj.userData = merged;
     if (obj instanceof THREE.Mesh) {
       meshes.push(obj);
@@ -274,6 +294,12 @@ export class BlockoutScene {
     this.toolsGroup.name = 'hands-tools';
     this.handsGroup.name = 'explorer-hands';
     this.messagesGroup.name = 'world-messages';
+    this.messagesGroup.userData = {
+      unit: 'hands',
+      partId: 'hands.pickup-messages',
+      isStandIn: false,
+      standin: false,
+    };
 
     this.root.add(this.holdersGroup);
     this.root.add(this.toolsGroup);
@@ -474,7 +500,8 @@ export class BlockoutScene {
       gallery.group.remove(gallery.scorpionMesh);
       const galleryOnlyMeshes = gallery.meshes.filter((m) => m !== gallery.scorpionMesh);
       for (const m of galleryOnlyMeshes) {
-        m.userData = { ...m.userData, standin: false, isStandIn: false };
+        const isBuilt = isBuiltAssetOrPureCodePart(m.userData);
+        m.userData = { ...m.userData, standin: !isBuilt, isStandIn: !isBuilt };
       }
 
       const scorpionMeshes = markBuiltTree(this.scorpionRig.root, { areaId: area.id });
@@ -740,8 +767,50 @@ export class BlockoutScene {
     };
   }
 
+  private standInsDiagnosticActive = false;
+  private savedMaterials = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
+  private standInDiagMat: THREE.MeshBasicMaterial | null = null;
+  private builtDiagMat: THREE.MeshBasicMaterial | null = null;
+
   setShowColliders(visible: boolean): void {
     this.colliderHelpersGroup.visible = visible;
+  }
+
+  /**
+   * Toggles the `standins` diagnostic view: highlights every code-built staging mesh
+   * (`userData.isStandIn === true`) in flat magenta and renders built pure-code parts
+   * and loaded Blender assets in dark charcoal.
+   */
+  setStandInsDiagnostic(enabled: boolean): void {
+    if (enabled === this.standInsDiagnosticActive) return;
+    this.standInsDiagnosticActive = enabled;
+    if (enabled) {
+      if (!this.standInDiagMat) {
+        this.standInDiagMat = new THREE.MeshBasicMaterial({ color: 0xff008c });
+        this.disposables.push(this.standInDiagMat);
+      }
+      if (!this.builtDiagMat) {
+        this.builtDiagMat = new THREE.MeshBasicMaterial({ color: 0x0d0d0d });
+        this.disposables.push(this.builtDiagMat);
+      }
+      this.savedMaterials.clear();
+      this.root.traverse((obj) => {
+        if (obj === this.colliderHelpersGroup || obj.userData?.colliderHelper === true) return;
+        if (!(obj instanceof THREE.Mesh)) return;
+        this.savedMaterials.set(obj, obj.material);
+        const isStandIn = obj.userData?.isStandIn === true || obj.userData?.standin === true;
+        obj.material = isStandIn ? this.standInDiagMat! : this.builtDiagMat!;
+      });
+    } else {
+      for (const [mesh, mat] of this.savedMaterials.entries()) {
+        mesh.material = mat;
+      }
+      this.savedMaterials.clear();
+    }
+  }
+
+  isStandInsDiagnosticActive(): boolean {
+    return this.standInsDiagnosticActive;
   }
 
   /** Switch lighting for the message reading test (bright sunlit camp vs dark unlit tomb entry). */
@@ -954,6 +1023,12 @@ export class BlockoutScene {
       let sprite = this.messageSprites.get(key);
       if (!sprite) {
         sprite = createFloatingWordSprite(msg);
+        sprite.userData = {
+          unit: 'hands',
+          partId: 'hands.pickup-messages',
+          isStandIn: false,
+          standin: false,
+        };
         this.messageSprites.set(key, sprite);
         this.messagesGroup.add(sprite);
       } else {

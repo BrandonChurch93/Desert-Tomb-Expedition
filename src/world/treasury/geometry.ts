@@ -142,8 +142,8 @@ export function countGeometryTriangles(g: THREE.BufferGeometry): number {
 function tagMesh<T extends THREE.Mesh>(mesh: T, name: string, kind: string): T {
   mesh.name = name;
   mesh.userData = {
-    isStandIn: false,
-    standin: false,
+    isStandIn: true,
+    standin: true,
     areaId: TREASURY_AREA_ID,
     unit: TREASURY_UNIT,
     solidName: name,
@@ -503,8 +503,8 @@ export function buildTreasuryGeometry(
   const heroChestLidPivot = new THREE.Group();
   heroChestLidPivot.name = 'treasury_hero_chest_lid_pivot';
   heroChestLidPivot.userData = {
-    isStandIn: false,
-    standin: false,
+    isStandIn: true,
+    standin: true,
     areaId: TREASURY_AREA_ID,
     unit: TREASURY_UNIT,
     kind: 'mechanism',

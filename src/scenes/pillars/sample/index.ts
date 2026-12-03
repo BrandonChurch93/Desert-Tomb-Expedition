@@ -308,7 +308,8 @@ export function buildPillarsSample(seed = 1): PillarsSampleResult {
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     mesh.userData = {
-      standin: false,
+      isStandIn: true,
+    standin: true,
       areaId: '4',
       unit: 'pillars',
       sample: true,
@@ -491,7 +492,8 @@ export function buildPillarsSample(seed = 1): PillarsSampleResult {
   const drawCalls = meshes.length;
 
   group.userData = {
-    standin: false,
+    isStandIn: true,
+    standin: true,
     areaId: '4',
     unit: 'pillars',
     sample: true,

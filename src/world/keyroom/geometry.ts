@@ -140,8 +140,8 @@ export function countGeometryTriangles(g: THREE.BufferGeometry): number {
 
 function tagObject(obj: THREE.Object3D, extra: Record<string, unknown> = {}): void {
   obj.userData = {
-    isStandIn: false,
-    standin: false,
+    isStandIn: true,
+    standin: true,
     unit: KEYROOM_UNIT,
     areaId: KEYROOM_AREA_ID,
     ...extra,

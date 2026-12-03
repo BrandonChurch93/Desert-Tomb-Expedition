@@ -32,7 +32,8 @@ export interface GalleryArchitectureResult {
 function tagMesh(mesh: THREE.Mesh, name: string, kind: string): THREE.Mesh {
   mesh.name = name;
   mesh.userData = {
-    standin: false,
+    isStandIn: true,
+    standin: true,
     areaId: GALLERY_AREA_ID,
     unit: GALLERY_UNIT,
     solidName: name,

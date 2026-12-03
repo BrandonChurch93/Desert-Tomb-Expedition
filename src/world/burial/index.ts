@@ -69,8 +69,8 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
   const group = new THREE.Group();
   group.name = `area_${BURIAL_AREA_ID}_${BURIAL_UNIT}`;
   group.userData = {
-    isStandIn: false,
-    standin: false,
+    isStandIn: true,
+    standin: true,
     unit: BURIAL_UNIT,
     areaId: BURIAL_AREA_ID,
   };
@@ -89,8 +89,8 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     light.name = spec.id;
     light.position.set(spec.pos[0], spec.pos[1], spec.pos[2]);
     light.userData = {
-      isStandIn: false,
-      standin: false,
+      isStandIn: true,
+      standin: true,
       unit: BURIAL_UNIT,
       areaId: BURIAL_AREA_ID,
       lightGroup: 'fires',

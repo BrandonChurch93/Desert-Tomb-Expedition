@@ -237,9 +237,10 @@ function wrapAngle(rad: number): number {
 
 function markHeroPart(obj: THREE.Object3D, partName: string): void {
   obj.name = partName;
-  obj.userData.isStandIn = false;
-  obj.userData.standin = false;
+  obj.userData.isStandIn = true;
+  obj.userData.standin = true;
   obj.userData.unit = 'scorpion';
+  obj.userData.partId = 'scorpion.giant-scorpion';
   obj.userData.creature = 'scorpion';
 }
 
