@@ -256,7 +256,8 @@ h -= scar * 0.0016
 # ----------------------------------------------------------------------------- dust: on upward faces and in creases only
 crease = 1.0 - sstep(0.30, 0.70, AO)
 dn = fbm(P, 9.0, 4, seed=31)
-dust_up = sstep(0.45, 0.95, N[:, :, 2]) * sstep(0.30, 0.62, dn + 0.25 * N[:, :, 2])
+# falling dust settles on upward faces that lie open; a face shut under another part (the forearm's top in the elbow's fold) gets none
+dust_up = sstep(0.45, 0.95, N[:, :, 2]) * sstep(0.30, 0.62, dn + 0.25 * N[:, :, 2]) * sstep(0.35, 0.65, AO)
 dust = np.clip(0.55 * dust_up + 0.22 * crease * sstep(0.35, 0.7, fbm(P, 25.0, 3, seed=33)), 0.0, 0.60)
 
 # ----------------------------------------------------------------------------- albedo, roughness, metal
