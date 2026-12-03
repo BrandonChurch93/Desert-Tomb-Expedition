@@ -59,7 +59,7 @@ async function tryThrough(part, when, wantHeld) {
   const went = await w.walkTo([0, -1.0], { stop: 0.05 });
   const r = await e.report();
   const held = r.walker.z > 0 && r.areaId === '2';
-  check(part, held === wantHeld, wantHeld ? `${when}: the slab's solid stops the walker` : `${when}: the walker walks through the doorway`, `left stick pushed toward x 0.000 z -1.000 for ${went.ticks} ticks from ${here(before)} at tick ${before.tick}; the walker is at ${here(r)}, area ${r.areaId}, ${f3(went.left)} m short of that place, at tick ${r.tick}; the state's slab is ${f3(r.mechanisms.tombDoorOpenProgress)} of its way down`);
+  check(part, held === wantHeld, wantHeld ? `${when}: the walker is held at the door (by the slab's solid or the ring's on its face)` : `${when}: the walker walks through the doorway`, `left stick pushed toward x 0.000 z -1.000 for ${went.ticks} ticks from ${here(before)} at tick ${before.tick}; the walker is at ${here(r)}, area ${r.areaId}, ${f3(went.left)} m short of that place, at tick ${r.tick}; the state's slab is ${f3(r.mechanisms.tombDoorOpenProgress)} of its way down`);
   return r;
 }
 
@@ -136,10 +136,10 @@ try {
   const more = await w.walkTo([in3[0], in3[2]], { stop: 0.3 });
   r = await e.report();
   check('through the doorway', r.areaId === '3' && r.walker.z < -4 && Math.hypot(r.walker.x - in3[0], r.walker.z - in3[2]) < 0.35, 'the walker walks on down the entry ramp to the layout\'s next path point', `${more.ticks} ticks by the left stick to ${here(r)} (the layout's point: ${at(in3)}), area ${r.areaId}, tick ${r.tick}; the slab ${f3(r.mechanisms.tombDoorOpenProgress)} of its way down`);
-  check('through the doorway', r.tools.brush.location === 'rides_at' && r.tools.prybar.location === 'rides_at' && r.tools.torch.location === 'other_hand' && r.tools.torch.lit === true, 'the tools are still with the walker behind the door, the torch lit in the left hand', `${carried(r)}; torch lit ${r.tools.torch.lit}; ${r.messages.length} messages`);
+  check('through the doorway', r.areaId === '3' && r.walker.z < 0 && r.tools.brush.location === 'rides_at' && r.tools.prybar.location === 'rides_at' && r.tools.torch.location === 'other_hand' && r.tools.torch.lit === true, 'the walker is behind the door (area 3) and the tools are still with him, the torch lit in the left hand', `walker at ${here(r)}, area ${r.areaId}; ${carried(r)}; torch lit ${r.tools.torch.lit}; ${r.messages.length} messages`);
   say('through the doorway', `the sun disc is ${r.tools.disc.location} after the seal is used`);
 
-  lines.push(`all | the slab's solid and its picture | STATED from the code, not measured in this run: the solid goes when the state's slab is ${SOLID_GOES_AT} of its way down (src/scenes/blockout.ts), where the drawn slab stands ${f3(SOLID_GOES_AT * 3.2)} m down of 3.200 m; the solid is switched where the scene is brought to the state, once a session frame, so with more than one tick to a frame it can go some ticks after the state's ${SOLID_GOES_AT}`);
+  lines.push(`all | the slab's solid and its picture | STATED from the code, not measured in this run: the solid goes when the state's slab is ${SOLID_GOES_AT} of its way down (src/scenes/blockout.ts), where the drawn slab stands ${f3(SOLID_GOES_AT * 3.2)} m down of 3.200 m; the solid of the socket ring on the slab's face goes with it; the solids are switched where the scene is brought to the state, once a session frame, so with more than one tick to a frame it can go some ticks after the state's ${SOLID_GOES_AT}`);
   lines.push('all | the way out through the seal in the escape | MISSING: not walked in this run');
   lines.push('all | tracked hands | MISSING: this run is by controllers; a tracked hand has no stick');
   const end = await e.report();
