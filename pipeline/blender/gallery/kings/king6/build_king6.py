@@ -83,7 +83,8 @@ SHEET = {
     "staff_w": 0.0100,
     "fist_w": 0.0600,             # read again on a crop at the build's own scale: the fists stand 0.058 to 0.062 high
     "forearm_w": 0.0520,          # read again at the same scale: 0.047 at the cuff, 0.058 toward the elbow
-    "rope_w": 0.0085,             # STATED by eye on an unmarked crop: three ropes side by side span about 30 px (0.0115 before)
+    "rope_w": 0.0100,             # STATED by eye on an unmarked crop (0.0085 read as too thin beside the sheet, the lead, Dec 3)
+    "eye_open_w": 0.0230,         # STATED by eye on an unmarked crop: the eye's opening from corner to corner
     "coil_w": 0.0860,             # read
     "coil_h": 0.1170,             # read
     # offsets from the centre line (viewer's right is +)
@@ -106,7 +107,7 @@ ROBE_HALF = [
 BEARD_HALF = [(0.790, 0.050), (0.770, 0.049), (0.755, 0.048), (0.740, 0.0455), (0.730, 0.037), (0.720, 0.032), (0.712, 0.028), (0.706, 0.024)]
 # Depths are not on the sheet (one view). CHOSEN: (height, front, back) in fractions of H from the body's axis.
 ROBE_DEPTH = [
-    (0.736, 0.040, 0.045), (0.713, 0.058, 0.060), (0.690, 0.066, 0.064), (0.650, 0.077, 0.064), (0.600, 0.084, 0.063),
+    (0.736, 0.047, 0.050), (0.713, 0.068, 0.064), (0.690, 0.075, 0.066), (0.650, 0.077, 0.064), (0.600, 0.084, 0.063),
     (0.540, 0.082, 0.062), (0.480, 0.072, 0.062), (0.400, 0.068, 0.062), (0.290, 0.062, 0.056), (0.200, 0.060, 0.054),
     (0.094, 0.058, 0.050),
 ]
@@ -125,7 +126,7 @@ def robe_exp(z):
         return t * t * (3.0 - 2.0 * t)
     CHEST = 3.6
     if z >= 0.690:
-        return 2.0 + (CHEST - 2.0) * sm((0.722 - z) / (0.722 - 0.690))
+        return 2.6 + (CHEST - 2.6) * sm((0.730 - z) / (0.730 - 0.700))
     if z >= 0.555:
         return CHEST
     # Below the arms the sheet's robe has a flat front between two clear corners, not a round column: squarer there too.
@@ -307,8 +308,9 @@ def pose(rig, to_raw, adj, thick, hand_scale):
         "r": to_raw(Vector((SHEET["fist_rope_x"] * H, -0.430, SHEET["fist_rope"] * H)) + adj["r"]),
     }
     elbows = {
-        "l": to_raw(Vector((+0.116 * H, -0.20, (SHEET["elbows"] + 0.012) * H))),
-        "r": to_raw(Vector((-0.116 * H, -0.22, (SHEET["elbows"] + 0.004) * H))),
+        # the elbows lie inside the block: the forearms rise out of the chest's front, they do not stand on its corners
+        "l": to_raw(Vector((+0.104 * H, -0.150, (SHEET["elbows"] + 0.012) * H))),
+        "r": to_raw(Vector((-0.104 * H, -0.170, (SHEET["elbows"] + 0.004) * H))),
     }
     for side in ("l", "r"):
         aim_bone(rig, f"upperarm_{side}", elbows[side])
@@ -653,7 +655,7 @@ def build():
           f"brow {L['brow'].z / H:.3f} skull top {L['top'].z / H:.3f} half width with ears {hx / H:.4f} face {face_half / H:.4f}")
 
     # ---- the robe: one closed shell from the neck to the hem, then the foot block ------------------------------
-    NSEG = 48
+    NSEG = 44
     zs = [0.736, 0.730, 0.722, 0.7136, 0.705, 0.697, 0.6887, 0.676, 0.6638, 0.645, 0.6265, 0.600, 0.5767, 0.558,
           0.5393, 0.527, 0.515, 0.502, 0.4895, 0.477, 0.4521, 0.425, 0.400, 0.365, 0.3276, 0.290, 0.2654, 0.228,
           0.2031, 0.1658, 0.1284, 0.108, 0.094]
@@ -670,12 +672,16 @@ def build():
     # the hem's step, then the foot block (one shrouded block, wider and deeper to the front at the sole)
     fa0 = 0.5 * SHEET["foot_block_w"] * H
     fa1 = 0.5 * SHEET["foot_block_bottom_w"] * H
-    rings.append(superellipse_ring(0.0, body_cy, 0.084 * H, hem_a + 0.004, hem_f + 0.012, hem_b, NSEG, exp=3.0))
-    rings.append(superellipse_ring(0.0, body_cy, 0.070 * H, fa0, hem_f + 0.050, hem_b + 0.003, NSEG, exp=2.7))
-    rings.append(superellipse_ring(0.0, body_cy, 0.050 * H, fa0 + 0.006, hem_f + 0.105, hem_b + 0.005, NSEG, exp=2.5))
-    rings.append(superellipse_ring(0.0, body_cy, 0.028 * H, fa1 - 0.002, hem_f + 0.150, hem_b + 0.008, NSEG, exp=2.6))
-    rings.append(superellipse_ring(0.0, body_cy, 0.010 * H, fa1, hem_f + 0.165, hem_b + 0.008, NSEG, exp=2.7))
-    rings.append(superellipse_ring(0.0, body_cy, 0.0, fa1 - 0.016, hem_f + 0.150, hem_b - 0.006, NSEG, exp=2.7))
+    # The sheet's foot block is a wedge: a flat sole, a top that slopes straight down to the front from the hem, an
+    # upright toe face, square in plan, wider than deep. Width at the hem and at the sole and the height are the
+    # sheet's (measure_sheet.py); the reach to the front and the toe face's height are CHOSEN (one view).
+    FOOT_REACH, TOE_H = 0.196, 0.024 * H
+    for zf_, wq, ex in ((0.090, 0.0, 3.4), (0.080, 0.08, 3.8), (0.062, 0.37, 4.2), (0.044, 0.68, 4.4), (0.030, 0.93, 4.5)):
+        aq = (hem_a + 0.003) if zf_ > 0.085 else fa0 + (fa1 - fa0) * wq
+        rings.append(superellipse_ring(0.0, body_cy, zf_ * H, aq, hem_f + 0.012 + (FOOT_REACH - 0.018) * wq, hem_b + 0.006 * wq, NSEG, exp=ex))
+    rings.append(superellipse_ring(0.0, body_cy, TOE_H - 0.008, fa1, hem_f + FOOT_REACH, hem_b + 0.008, NSEG, exp=4.5))
+    rings.append(superellipse_ring(0.0, body_cy, 0.010, fa1, hem_f + FOOT_REACH, hem_b + 0.008, NSEG, exp=4.5))
+    rings.append(superellipse_ring(0.0, body_cy, 0.0, fa1 - 0.010, hem_f + FOOT_REACH - 0.010, hem_b - 0.002, NSEG, exp=4.5))
     rings = list(reversed(rings))  # bottom to top
     robe_v = loft(bm, rings, cap_bottom=True, cap_top=True)
     for ring in robe_v:
@@ -686,7 +692,7 @@ def build():
         el = lm[f"lowerarm_{side}"][0]
         r0, r1 = 0.039 * H, 0.031 * H
         sh = Vector((sgn * (lerp_table(ROBE_HALF, 0.676) * H - r0), -0.135, 0.676 * H))
-        el2 = Vector((sgn * min(abs(el.x), lerp_table(ROBE_HALF, el.z / H) * H - r1), el.y + 0.01, el.z))
+        el2 = Vector((sgn * (lerp_table(ROBE_HALF, el.z / H) * H - r1), -0.150, el.z))
         axis = (el2 - sh).normalized()
         apts, arads = [], []
         for k in range(5):                      # the shoulder's round cap: a half ball in five rings
@@ -706,7 +712,7 @@ def build():
             return arads[max(0, min(NPT - 1, int(round(t * (NPT - 1)))))]
 
         n0 = len(bm.verts)
-        tube(bm, apts, rad, segs=14)
+        tube(bm, apts, rad, segs=10)
         bm.verts.ensure_lookup_table()
         for v in bm.verts[n0:]:
             part_of[v] = "upperarm"
@@ -723,7 +729,7 @@ def build():
     head_ry = 0.5 * (hy1 - hy0)
     cap_d0 = head_ry + 0.014
     cap_d1 = cap_d0 * (cap_a1 / cap_a0) * 0.96
-    NC = 56
+    NC = 48
 
     def edge_z(th):
         c = math.cos(th)
@@ -824,7 +830,7 @@ def build():
     a_top = face_half + 0.004
     a_chin = 0.5 * SHEET["beard_w_at_chin"] * H
     a_bot = 0.5 * SHEET["beard_bottom_w"] * H
-    NB = 40
+    NB = 32
     y_back_top = ear_front_y + 0.02
     brings = []
     # The beard grows out of the face: its upper rings are laid on the head's own surface (rays toward the head's
@@ -832,6 +838,31 @@ def build():
     bm.verts.ensure_lookup_table()
     bm.faces.ensure_lookup_table()
     bm.verts.index_update()
+    # The eyes to the sheet's opening: the base's eye at the add-on's full weight opens 0.0165 H (MEASURED on the mesh);
+    # the sheet's is wider. The face round each eye is scaled in the front plane about the eye's middle, full within
+    # the eye and fading out before the nose's middle line, the brow and the cheek; the back of the head stays.
+    EYE_S = max(1.0, SHEET["eye_open_w"] / 0.0165)
+    eye_mid = []
+    for gname, ids in eye_ids.items():
+        ep_ = [to_local(rest[i]) for i in ids]
+        if ep_:
+            c_ = sum(ep_, Vector()) / len(ep_)
+            eye_mid.append((c_, sum((q - c_).length for q in ep_) / len(ep_)))
+    if EYE_S > 1.0:
+        for v in bm.verts:
+            if v[play] != hid:
+                continue
+            dxs, dzs = 0.0, 0.0
+            for c_, er_ in eye_mid:
+                ddx, ddz = v.co.x - c_.x, v.co.z - c_.z
+                r_ = math.hypot(ddx, ddz)
+                R0, R1 = max(0.0100 * H, 1.15 * er_), 0.0270 * H
+                w_ = 1.0 - smooth(max(0.0, min(1.0, (r_ - R0) / (R1 - R0))))
+                wy_ = 1.0 - smooth(max(0.0, min(1.0, (v.co.y - (c_.y + 0.5 * er_)) / 0.06)))
+                dxs += (EYE_S - 1.0) * w_ * wy_ * ddx
+                dzs += 0.6 * (EYE_S - 1.0) * w_ * wy_ * ddz      # less in height: the sheet's eye is a long almond
+            v.co.x += dxs
+            v.co.z += dzs
     hv, hp, hix = [], [], {}
     for f in bm.faces:
         if all(v[play] == hid for v in f.verts):
@@ -917,11 +948,13 @@ def build():
         e_r = sum((q - ec).length for q in ep) / len(ep)
         inside = []
         ST = e_r / 14.0
-        for ix in range(-24, 25):
-            for iz in range(-16, 17):
+        for ix in range(-36, 37):
+            for iz in range(-22, 23):
                 o = Vector((ec.x + ix * ST, ec.y - 1.0, ec.z + iz * ST))
                 hit = head_bvh.ray_cast(o, Vector((0, 1, 0)), 2.0)[0]
-                if hit is not None and (hit - ec).length <= e_r * 1.035 and hit.y < ec.y:
+                # the ball was scaled with the face: the hit is taken back to the ball's own size
+                hq = None if hit is None else Vector((ec.x + (hit.x - ec.x) / EYE_S, hit.y, ec.z + (hit.z - ec.z) / (1.0 + 0.6 * (EYE_S - 1.0))))
+                if hit is not None and (hq - ec).length <= e_r * 1.035 and hit.y < ec.y:
                     inside.append((o.x, o.z))
         if len(inside) >= 12:
             ox0, ox1 = min(q[0] for q in inside), max(q[0] for q in inside)
@@ -949,7 +982,7 @@ def build():
             if q is not None:
                 rim.append(q)
         if len(rim) >= 12:
-            tube(bm, rim + [rim[0]], rr_rim, segs=6, cap=False)
+            tube(bm, rim + [rim[0]], rr_rim, segs=5, cap=False)
         sgn = 1.0 if ocx > 0 else -1.0
         brow = []
         NBW = 18
@@ -962,7 +995,7 @@ def build():
             if q is not None:
                 brow.append(q)
         if len(brow) >= 6:
-            tube(bm, brow, lambda t: (0.0019 - 0.0008 * t) * H, segs=6)
+            tube(bm, brow, lambda t: (0.0019 - 0.0008 * t) * H, segs=5)
     print("[king6] eyes' openings found on the mesh (rays on the ball, width, height, middle x, middle z in H): "
           + "; ".join(f"{k}: {v[0]} {v[1]:.4f} {v[2]:.4f} {v[3]:.4f} {v[4]:.4f}" for k, v in face_rows.items()))
     bm.verts.ensure_lookup_table()
@@ -1036,12 +1069,12 @@ def build():
             x = cxk + ex * ct - ez * st
             z = czk + ex * st + ez * ct
             pts.append((x, front_y(x, z) - rr * (1.0 + 1.1 * (NLOOP - 1 - k)), z))   # the outer loop lies in front
-        tube(bm, pts + [pts[0]], rr, segs=6, cap=False)
+        tube(bm, pts + [pts[0]], rr, segs=5, cap=False)
     # the free end, hanging from under the fist
     tx = p0x                                                      # it leaves the fist where the loops meet
     tail = [(tx - 0.01, gy - 0.006, gz - 0.02), (tx - 0.018, gy - 0.012, gz - 0.12), (tx - 0.03, gy + 0.004, gz - 0.24),
             (tx - 0.035, gy + 0.03, SHEET["rope_tail"] * H + 0.06), (tx - 0.03, gy + 0.05, SHEET["rope_tail"] * H)]
-    tube(bm, tail, rr, segs=6)
+    tube(bm, tail, rr, segs=5)
     bm.verts.ensure_lookup_table()
     for v in bm.verts[n0:]:
         part_of[v] = "rope"
@@ -1171,6 +1204,11 @@ def build():
             print(f"  {k:22s} sheet {SHEET[k]:7.4f}  built {built[k]:7.4f}  diff {built[k] - SHEET[k]:+.4f}")
 
     # ---- finish: one mesh, placed at the plinth, facing the aisle (+X) -------------------------------------------
+    # the skull's top stands inside the closed cap and is never seen: its faces are left out (triangles near King 1's)
+    z_hid = z_cap_front + 0.008 * H
+    hidden = [f for f in bm.faces if all(v[play] == hid and v.co.z > z_hid for v in f.verts)]
+    print(f"[king6] head faces inside the cap left out: {len(hidden)}")
+    bmesh.ops.delete(bm, geom=hidden, context="FACES")
     bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     hard = {PARTS.index("tower"), PARTS.index("staff")}
@@ -1189,6 +1227,11 @@ def build():
     me = bpy.data.meshes.new("king6")
     bm.to_mesh(me)
     tris = len(bm.faces)
+    per_part = {}
+    for f in bm.faces:
+        nm_ = PARTS[f.verts[0][play]]
+        per_part[nm_] = per_part.get(nm_, 0) + 1
+    print("[king6] triangles by part:", per_part)
     bm.free()
     obj = bpy.data.objects.new("king6", me)
     bpy.context.scene.collection.objects.link(obj)

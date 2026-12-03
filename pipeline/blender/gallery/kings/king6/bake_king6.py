@@ -10,7 +10,7 @@ What it does
      (emission), its part and the way its face looks (emission), ambient occlusion.
   2. Composes albedo, roughness, metal and a height field in numpy from those: gold everywhere (metal 1.0), the zigzag
      inlay of lapis and turquoise on the robe's front at the sheet's measured turns (measure_zigzag.py), the door and
-     windows of the tower, tick marks on the staff, pale dust on faces that look up and on the foot block.
+     windows of the tower, tick marks on the staff, dust on faces that look up and in the folds, in the roughness map only.
   3. Bakes the tangent normal map with Cycles from that height field (Bump) on the same mesh.
   4. Writes king6_albedo.png, king6_normal.png, king6_orm.png (R occlusion, G roughness, B metal) and, on --still,
      renders the king with its maps, front, in neutral light, framed as the figure stands on its sheet.
@@ -42,6 +42,11 @@ ZIG = [(0.700, 0.072), (0.6615, 0.029), (0.612, 0.070), (0.563, 0.029), (0.512, 
 BAND_HALF = 0.0055      # the blue band's half thickness, across the band
 BORDER = 0.0018         # the gold line on each side of it
 TESSERA = 0.0075        # one piece of stone along the band
+MARK_H = 0.00062        # the fine hammer marks' depth in metres: set so that the normal map's tilt stands near King 1's
+# Which stone lies at which height on the sheet (measure_sheet_3.py, both bands alike): turquoise below 0.155, lapis to
+# 0.195, turquoise to 0.275, lapis to 0.355, turquoise to 0.435, lapis above. Above 0.47 the arms hide the bands: lapis
+# to 0.52, turquoise to 0.60, lapis to 0.675 are CHOSEN to carry the same step on; the V on the chest is turquoise.
+TURQ_RANGES = [(0.0, 0.155), (0.195, 0.275), (0.355, 0.435), (0.52, 0.60), (0.675, 1.0)]
 # Colours named from the sheet (linear): lapis blue and turquoise; gold; pale dust.
 # measure_lapis.py: the sheet's lapis median sRGB (32, 40, 100), its turquoise (85, 152, 157); the maps are set to them.
 LAPIS = (0.0144, 0.0212, 0.127)
@@ -251,7 +256,8 @@ def main():
     alb = np.empty(x.shape + (3,), dtype=np.float32)
     alb[...] = GOLD
     alb *= (1.0 + 0.030 * broad)[..., None]
-    rough = (0.340 + 0.030 * broad + 0.008 * fine).astype(np.float32)     # King 1's measured roughness, 0.343
+    # King 1's roughness at c677056 as the lead gave it (Dec 3, 8:03 AM MT): mean 0.433, p10 0.392, p90 0.471
+    rough = (0.428 + 0.030 * broad + 0.008 * fine).astype(np.float32)
     metal = np.full_like(x, 0.88)                                      # King 1's measured metalness, 0.880
     # Fine hammer marks, small dents and scratches, in the normal and roughness maps only (the lead, Dec 3; the kit's
     # 04-LOOK, 2, line 1): the albedo and the metal stay calm.
@@ -279,7 +285,7 @@ def main():
         on = hash01(li * 1.37 + seg * 9.73 + fam * 3.1) > 0.86
         scr = np.maximum(scr, np.where(on & (np.abs(pp - li) * sp < 0.0007), 1.0, 0.0))
     scr = scr.astype(np.float32)
-    height = (0.00045 * marks - 0.0016 * dents - 0.00028 * scr).astype(np.float32)
+    height = (MARK_H * marks - 0.0016 * dents - 0.00028 * scr).astype(np.float32)
     rough = (rough - 0.030 * marks + 0.050 * dents + 0.060 * scr).astype(np.float32)
     skin = (part == PID["head"]) | (part == PID["fist"])
     height[skin] *= 0.35                                               # the face and the fists are polished smoother
@@ -307,11 +313,14 @@ def main():
     hsh = np.sin((cell * 12.9898 + seg_i * 78.233 + side * 37.719) * 43758.5453)
     hsh = hsh - np.floor(hsh)
     # the sheet's bands change from lapis to turquoise turn by turn, with single pieces of the other stone among them
-    is_turq = ((seg_i % 2) == 0) ^ (hsh > 0.82)
+    by_height = np.zeros(x.shape, dtype=bool)
+    for za_, zb_ in TURQ_RANGES:
+        by_height |= (zf >= za_) & (zf < zb_)
+    is_turq = by_height ^ (hsh > 0.93)
     stone = np.where(is_turq[..., None], np.array(TURQ, dtype=np.float32), np.array(LAPIS, dtype=np.float32))
     stone = stone * (0.82 + 0.36 * hsh)[..., None]
     joint = (cu < 0.11) | (cu > 0.89) | (dmin > BAND_HALF - 0.0009)
-    alb = np.where(inlay[..., None], stone * np.where(joint, 0.55, 1.0)[..., None], alb)
+    alb = np.where(inlay[..., None], stone, alb)       # the joints between the pieces are in height and roughness only
     rough = np.where(inlay, np.where(joint, 0.62, 0.30 + 0.10 * hsh), rough)
     metal = np.where(inlay, 0.0, metal)
     height = np.where(inlay, -0.0020 - np.where(joint, 0.0012, 0.0) + 0.0006 * hsh, height)
@@ -322,14 +331,12 @@ def main():
     hem = (part == PID["robe"]) & (np.abs(zf - 0.094) < 0.0012)
     cut = lines | hem
     height = np.where(cut, height - 0.0022, height)
-    alb = np.where(cut[..., None], alb * 0.62, alb)
     rough = np.where(cut, 0.46, rough)
 
     # the tower: courses of masonry, a door in the lowest tier, windows above (dark, not metal)
     tower = part == PID["tower"]
     course = tower & (np.abs((zf / 0.0078) - np.rint(zf / 0.0078)) < 0.07)
     height = np.where(course, height - 0.0009, height)
-    alb = np.where(course[..., None], alb * 0.88, alb)
     tfront = tower & (n_fr > 0.6)
     door = tfront & (np.abs(xf) < 0.0085) & (zf > 0.899) & (zf < 0.9190)
     wins = tfront & (((np.abs(ax - 0.021) < 0.0028) & (zf > 0.9400) & (zf < 0.9490)) | ((np.abs(xf) < 0.0028) & (zf > 0.9650) & (zf < 0.9750)))
@@ -365,8 +372,14 @@ def main():
         d2 = ((uu - 0.5) / 0.5) ** 2 + ((vv - 0.5) / 0.5) ** 2
         dome = np.clip(1.0 - d2, 0.0, 1.0) ** 0.6
         ringc = dome - 0.55 * np.clip(1.0 - d2 / 0.16, 0.0, 1.0)
-        height = np.where(beard, 0.0034 * ringc - 0.0013, height)
-        rough = np.where(beard, 0.34 + 0.07 * (1.0 - dome), rough)
+        # under the chin the sheet's beard hangs in wavy strands; on the cheeks it is curls
+        SW = 0.0042 * H
+        su = (s_arc + 0.0016 * H * np.sin(2.0 * math.pi * z / (0.017 * H))) / SW
+        strand = np.abs(np.sin(math.pi * su)) ** 0.7
+        hang = np.clip((0.750 - zf) / 0.012, 0.0, 1.0)             # 0 on the cheeks, 1 from 0.738 H down
+        relief = (1.0 - hang) * ringc + hang * strand
+        height = np.where(beard, 0.0034 * relief - 0.0013, height)
+        rough = np.where(beard, 0.43 + 0.06 * (1.0 - (1.0 - hang) * dome - hang * strand), rough)
     # the cobra: ribs across its hood
     cobra = (part == PID["uraeus"]) & (zf > 0.84)
     height = np.where(cobra, 0.0016 * np.abs(np.sin(math.pi * zf / 0.0042)), height)
@@ -374,7 +387,6 @@ def main():
     rope = part == PID["rope"]
     tw = np.sin(2 * math.pi * (x * 0.62 + z * 0.78 + fr * 0.4) / 0.036)
     height = np.where(rope, 0.0030 * tw, height)
-    alb = np.where(rope[..., None], alb * (0.90 + 0.10 * tw)[..., None], alb)
     rough = np.where(rope, 0.30 - 0.05 * tw, rough)
     # the staff: a rule with its marks, each fifth one longer
     staff = (part == PID["staff"]) & (n_fr > 0.6)
@@ -385,20 +397,18 @@ def main():
     longm = (kk % 5) == 0
     tick = staff & near & ((sx > -0.004) | longm)
     height = np.where(tick, height - 0.0012, height)
-    alb = np.where(tick[..., None], alb * 0.72, alb)
     rough = np.where(tick, 0.5, rough)
     # the cuff: three ribs
     cuff = part == PID["cuff"]
     rough = np.where(cuff, rough - 0.03, rough)
 
-    # pale dust: on faces that look up, in the folds, and over the foot block
+    # dust: on faces that look up and in the folds, in the roughness map only. The albedo keeps the sheet's colours and
+    # holds no dust and no dirt, and the metal stays as it is (the lead's rule of Dec 3, 8:02 AM MT, for every king).
     dust = 0.85 * smoothstep(0.45, 0.92, n_up)
     dust = np.maximum(dust, 0.30 * smoothstep(0.70, 0.30, AO))
     # dust in the creases and on the upward faces only (the kit's 04-LOOK, 2, line 1): no blanket over the foot block
     dust = np.clip(dust * (0.85 + 0.25 * fine), 0.0, 0.92).astype(np.float32)
-    alb = alb * (1.0 - dust[..., None]) + np.array(DUST, dtype=np.float32) * dust[..., None]
-    rough = rough * (1.0 - dust) + 0.88 * dust
-    metal = metal * (1.0 - dust)
+    rough = rough + 0.22 * dust
 
     alb = np.clip(alb, 0.0, 1.0)
     rough = np.clip(rough, 0.08, 1.0)

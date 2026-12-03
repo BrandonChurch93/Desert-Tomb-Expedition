@@ -107,7 +107,8 @@ python3 pipeline/blender/gallery/kings/king6/measure_world_still.py out/work/sti
   found on the mesh by code (0.0165 H wide); the rim's width (0.0216 H) and the brow's height and reach are STATED by
   eye from an unmarked crop of the sheet, not measured by code.
 - Fine hammer marks, small dents and scratches are in the normal and roughness maps only; the albedo and the metal
-  of the gold stay calm. Dust lies on upward faces and in creases only.
+  of the gold stay calm. Dust lies on upward faces and in creases only, and in the roughness map only: the albedo
+  holds no dust and no dirt (the lead's rule of Dec 3, 8:02 AM MT).
 - Lapis and turquoise are set to the sheet's median colours: `python3 pipeline/blender/gallery/kings/king6/measure_lapis.py`
   writes `lapis_table.json` (sheet beside albedo map).
 - The face (follow-up 4): the band's lower edge stands at the sheet's 0.841 H less 0.0015 in front and comes down to 0.830 H at the sides (sheet 0.826), so that a strip of forehead
