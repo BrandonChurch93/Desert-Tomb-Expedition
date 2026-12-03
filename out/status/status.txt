@@ -1,12 +1,13 @@
 Decision needed: Review stop 2, the sound test (delivered Dec 2, 2026, 11:53 PM MT): approve it, or send notes.
 The build keeps running while this waits: the work on the look goes on, and only further paid sound waits for the answer.
 
-Status (Dec 3, 2026, 2:39 AM MT): Phase 3 (The look sample), in progress
+Status (Dec 3, 2026, 3:01 AM MT): Phase 3 (The look sample), in progress
 What landed:
-- The manager has ruled: a king's head, hands and body start from a free human base model, shaped by script. No paid service, no spend.
-- The script-made king is shown close from inside the world at film quality, beside its sheet. Its face still does not hold.
-- In the first bay the ceiling is closed, the sceptres are smaller and the collar has its rows. Work in progress, not judged.
-Attached: Desert Tomb Expedition - Work in Progress 05 - Gallery First Bay in the World - 2720x1530.png (the world's own picture from the look pick's camera, newest: work in progress, not judged); Desert Tomb Expedition - Look Pick - 2720x1530.png (your look pick, to set beside it); Desert Tomb Expedition - Work in Progress 06 - King Close in the World - 2720x1530.png (the script-made king close, the world's own picture at film quality, newest: work in progress, not judged); Desert Tomb Expedition - King Sheet DS K1 - 2720x1530.png (your approved sheet of the kings, to set beside it: this king is the first from the left); Desert Tomb Expedition - Preview 02 - Blockout Walk - 1280x720.mp4 (the newest finished preview video, of Phase 2, unchanged)
+- The first king on the new route arrived: head, hands and body from a free human base model, shaped by script (STATED by its builder).
+- It is shown close beside its sheet in a Blender render, not yet from inside the world. Work in progress, not judged.
+- Seen by the lead in that still: a human face now; the fingers do not close on the sceptres; the collar sinks into the chest.
+- The parts list in the repo is corrected (MEASURED): all 101 parts read as stand-ins, none as built. The checks passed on it.
+Attached: Desert Tomb Expedition - Work in Progress 05 - Gallery First Bay in the World - 2720x1530.png (the world's own picture from the look pick's camera, the newest at that view, from before the new king: work in progress, not judged); Desert Tomb Expedition - Look Pick - 2720x1530.png (your look pick, to set beside it); Desert Tomb Expedition - Work in Progress 07 - King Close Blender Render - 2720x1530.png (the new king close, a Blender render, not the world's own picture, newest: work in progress, not judged); Desert Tomb Expedition - King Sheet DS K1 - 2720x1530.png (your approved sheet of the kings, to set beside it: this king is the first from the left); Desert Tomb Expedition - Preview 02 - Blockout Walk - 1280x720.mp4 (the newest finished preview video, of Phase 2, unchanged)
 
 Phases remaining:
 - Phase 3 (The look sample), in progress: the gallery of kings finished, with scorpion and hands | You receive: Review stop 1: two stills, a clip, the human-motion clip
@@ -16,11 +17,11 @@ Phases remaining:
 - Phase 7 (Quality finish and delivery): the last judged round, the final render, the review page | You receive: the two final cuts, the review page, the live address
 
 Open items:
-- Still missing in the first bay: a king's face and hands that hold beside the sheet, even collar rows, round shoulders, a clean torch flame.
-- The first king on the new route, head and hands close beside its sheet, is due in a status by 4:30 AM MT.
-- The corrected parts list is not merged yet: the repo still calls all 101 parts built. That word is wrong and not relied on.
+- Still missing in the first bay: the new king in the world, fingers closed on the sceptres, a collar that sits right, a clean flame.
+- The bay picture attached is from before the new king: it still shows the earlier script-made figure.
+- A newer close still, from inside the world at film quality, came at 2:56 AM MT (fingers and collar mended, STATED); it is shown next.
 - Review stop 1 is not reached, and the quality clock is not started: both wait until the gallery has no stand-in left.
 Score: none yet. No unit has been judged, so there is no lowest unit. The aim is 9, the minimum 7.
-Quality hours: 0.00 used of 36, 36.00 left. The clock is not started: it starts when the first unit has no stand-in left in it. Half is held back for the finished film: until the build team has finished, 18.00 hours may be used, and 18.00 of those are left. (last tick Dec 3, 2026, 2:12 AM MT)
-ElevenLabs credits: 2,072 spent of the first cap of 3,000; 600 of the cap are kept for your notes. MEASURED from the ledger at 2:39 AM MT: no paid call since Dec 2, 2026, 10:47 PM MT.
-Links: https://github.com/BrandonChurch93/Desert-Tomb-Expedition, branch main, commit dce8575; the working copy, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q ; the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ
+Quality hours: 0.00 used of 36, 36.00 left. The clock is not started: it starts when the first unit has no stand-in left in it. Half is held back for the finished film: until the build team has finished, 18.00 hours may be used, and 18.00 of those are left. (last tick Dec 3, 2026, 2:58 AM MT)
+ElevenLabs credits: 2,072 spent of the first cap of 3,000; 600 of the cap are kept for your notes. MEASURED from the ledger at 3:01 AM MT: no paid call since Dec 2, 2026, 10:47 PM MT.
+Links: https://github.com/BrandonChurch93/Desert-Tomb-Expedition, branch main, commit d752e04; the working copy, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q ; the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ
