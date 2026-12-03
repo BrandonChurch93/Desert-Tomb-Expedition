@@ -1,7 +1,7 @@
 Decision needed: None
 The build keeps running. Your stop on sound buying of Dec 3, 2026, 2:46 PM MT is in force here (STATED by the manager): no call to the sound service of any kind is made, and nothing of the sound test counts as approved.
 
-Status (Dec 3, 2026, 3:08 PM MT): Phase 3 (The look sample), in progress
+Status (Dec 3, 2026, 3:13 PM MT): Phase 3 (The look sample), in progress
 What landed:
 - The first king's black stripes are explained by measure: his colour map, not the light; set by his sheet, they still read too dark.
 - The newest join, attached: grey-brown plinths, sand at their feet, calmer column gold, no cobweb across faces; it goes into the repo next.
@@ -17,11 +17,11 @@ Phases remaining:
 - Phase 7 (Quality finish and delivery): the last judged round, the final render, the review page | You receive: the two final cuts, the review page, the live address
 
 Open items:
-- The sound test (Review stop 2): nothing counts as approved (STATED by the manager); the prompts as sent are gathered next for you.
+- The sound test (Review stop 2): nothing counts as approved; its prompts as sent went to you from the manager (both STATED by the manager).
 - Next into the repo: the newest join, and with it the private working copy anew; later the first king's surfaces and the low haze.
 - Still apart from your look pick: flat flames, hard light shafts, kings' stones too dark, gold unworn, faces unfinished; three kings not begun.
 - The scorpion, the hands and every other place are staging in code, the look of no part. Review stop 1 and the quality clock wait.
 Score: none yet. No unit has been judged, so there is no lowest unit. The aim is 9, the minimum 7.
-Quality hours: 0.00 used of 36, 36.00 left. The clock is not started: it starts when the first unit has no stand-in left in it. Half is held back for the finished film: until the build team has finished, 18.00 hours may be used, and 18.00 of those are left. (last tick Dec 3, 2026, 3:05 PM MT)
-ElevenLabs credits: 2,072 spent of the first cap of 3,000; 600 of the cap are kept for your notes. MEASURED from the ledger at 3:08 PM MT: no paid call since Dec 2, 2026, 10:47 PM MT. No call is open, and none is made until your stop is lifted.
-Links: https://github.com/BrandonChurch93/Desert-Tomb-Expedition, branch main, commit 576cd5a; the working copy, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q ; the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ
+Quality hours: 0.00 used of 36, 36.00 left. The clock is not started: it starts when the first unit has no stand-in left in it. Half is held back for the finished film: until the build team has finished, 18.00 hours may be used, and 18.00 of those are left. (last tick Dec 3, 2026, 3:13 PM MT)
+ElevenLabs credits: 2,072 spent of the first cap of 3,000; 600 of the cap are kept for your notes. MEASURED from the ledger at 3:13 PM MT: no paid call since Dec 2, 2026, 10:47 PM MT. No call is open, and none is made until your stop is lifted.
+Links: https://github.com/BrandonChurch93/Desert-Tomb-Expedition, branch main, commit 0204d83; the working copy, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q ; the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ
