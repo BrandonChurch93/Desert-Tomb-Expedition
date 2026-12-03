@@ -10,6 +10,9 @@
 //                                           the repo's own history that holds it as on record, and the whole
 //                                           check runs again (kit/addenda/002, Part D, rule 5)
 //   node tools/gate.mjs --phase 0           the checks of Phase 0, one for each thing its "Done when" names
+//   node tools/gate.mjs --phase 1           the checks of Phase 1 (adventure on paper and rough cut)
+//   node tools/gate.mjs --phase 2           the checks of Phase 2 (engine and blockout)
+//   node tools/gate.mjs --phase 3           the checks of Phase 3 (the look sample and Review stop 1)
 //
 // The lines:  PASS  met, decided by this machine       FAIL  not met
 //             LOOK  no machine can decide: what the lead must confirm, and where. Listed; it does not fail the gate

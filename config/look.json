@@ -1,0 +1,301 @@
+{
+  "version": "1.0",
+  "target": "LOOK",
+  "unit": "gallery",
+  "source": "config/showcase.json",
+  "patchesPerView": 15,
+  "lightGroups": {
+    "sun": {
+      "strength": 4.2,
+      "color": "#ff9b42",
+      "linearRgb": [1.0, 0.328, 0.054],
+      "temperatureK": 3100,
+      "elevationDeg": 11.5,
+      "azimuthDeg": 248.0,
+      "areas": ["camp", "front"],
+      "shadowBias": -0.0004,
+      "note": "Direct low sunset sun outside (areas 1 and 2); raking across dunes and carved sandstone with long hard shadows. Zero inside and zero in escape."
+    },
+    "sky": {
+      "strength": 0.18,
+      "color": "#2a3f66",
+      "linearRgb": [0.023, 0.050, 0.133],
+      "temperatureK": 7200,
+      "areas": ["camp", "front"],
+      "note": "Open sky soft light outside; kept very low so canyon walls and near sand remain nearly black."
+    },
+    "openings": {
+      "strength": 2.8,
+      "color": "#ffe8c8",
+      "linearRgb": [1.0, 0.807, 0.578],
+      "temperatureK": 4600,
+      "areas": ["ramp", "pillars"],
+      "roofShaftStrength": 3.4,
+      "rampDoorwayStrength": 1.4,
+      "activeOnWayInOnly": true,
+      "note": "Daylight through layout openings (hall of pillars roof hole and top-of-ramp doorway) on the way in only; replaced by night group in escape."
+    },
+    "fires": {
+      "strength": 3.6,
+      "color": "#ff8c2e",
+      "linearRgb": [1.0, 0.262, 0.027],
+      "temperatureK": 2250,
+      "decay": 2.0,
+      "startsUnlitExcept": ["camp-map-table-oil-lamp"],
+      "flicker": {
+        "seedStream": "fires-flicker",
+        "amplitude": 0.14,
+        "primaryHz": 6.2,
+        "secondaryHz": 11.7
+      },
+      "kinds": {
+        "campLamp": { "strength": 0.85, "rangeM": 4.2, "color": "#ff9f45", "burnsOnArrival": true },
+        "wallTorch": { "strength": 3.6, "rangeM": 11.5, "color": "#ff8c2e", "burnsOnArrival": false },
+        "brazier": { "strength": 4.4, "rangeM": 13.0, "color": "#ff8324", "burnsOnArrival": false },
+        "fireBowl": { "strength": 4.0, "rangeM": 12.5, "color": "#ff8628", "burnsOnArrival": false },
+        "oilTrough": { "strength": 5.2, "rangeM": 16.0, "color": "#ff9130", "burnsOnArrival": false },
+        "oilChannel": { "strength": 5.8, "rangeM": 18.0, "color": "#ff9635", "burnsOnArrival": false }
+      },
+      "note": "Fixed world fires, each baked and controlled individually so rooms light one fire at a time. Only the camp oil lamp burns on arrival."
+    },
+    "torch": {
+      "strength": 2.4,
+      "color": "#ff9838",
+      "linearRgb": [1.0, 0.314, 0.040],
+      "temperatureK": 2400,
+      "rangeM": 6.5,
+      "decay": 2.0,
+      "flicker": {
+        "seedStream": "torch-flicker",
+        "amplitude": 0.12,
+        "primaryHz": 7.4,
+        "secondaryHz": 13.1
+      },
+      "note": "Walker's carried light, lit at the camp oil lamp; lights within a few steps and never illuminates an entire room."
+    },
+    "night": {
+      "strength": 0.85,
+      "color": "#b8cceb",
+      "linearRgb": [0.479, 0.604, 0.823],
+      "temperatureK": 6800,
+      "outside": {
+        "moonStrength": 0.85,
+        "moonColor": "#b8cceb",
+        "moonElevationDeg": 72.0,
+        "starsStrength": 0.08,
+        "starsColor": "#182848"
+      },
+      "insideOpenings": {
+        "pillarsRoofHoleStrength": 0.42,
+        "rampDoorwayThresholdStrength": 0.25,
+        "color": "#9eb8de"
+      },
+      "areas": ["escape"],
+      "note": "Escape night light: high overhead moon (out of frame in S13 and S13b) plus stars outside; pale cool moonlight through roof hole and ramp doorway inside."
+    }
+  },
+  "exposure": {
+    "default": 1.05,
+    "easingSeconds": 1.2,
+    "min": 0.75,
+    "max": 1.35,
+    "byArea": {
+      "camp": 0.95,
+      "front": 0.92,
+      "ramp": 1.08,
+      "pillars": 1.02,
+      "treasury": 1.06,
+      "bridge": 1.08,
+      "keyroom": 1.1,
+      "gallery": 1.12,
+      "burial": 1.0,
+      "escape": 1.08
+    }
+  },
+  "toneCurve": {
+    "model": "aces-filmic-narkowicz",
+    "workingColorSpace": "linear-srgb",
+    "outputTransfer": "srgb",
+    "coefficients": {
+      "a": 2.51,
+      "b": 0.03,
+      "c": 2.43,
+      "d": 0.59,
+      "e": 0.14
+    },
+    "blackFloor": 0.004,
+    "whiteClipSources": [
+      "flame-core",
+      "sparks",
+      "sun",
+      "sun-shaft-mirror-seal",
+      "gold-bronze-hard-highlight"
+    ]
+  },
+  "grade": {
+    "lockedOn": "gallery",
+    "singleGradeAcrossProject": true,
+    "contrast": 1.14,
+    "saturation": 1.08,
+    "lift": [-0.008, -0.004, 0.014],
+    "gamma": [1.01, 0.99, 0.97],
+    "gain": [1.06, 1.01, 0.93],
+    "bloom": {
+      "onlyBrightSources": true,
+      "threshold": 1.65,
+      "strength": 0.28,
+      "radius": 0.35
+    },
+    "grain": {
+      "strength": 0.018,
+      "sizePx": 1.25,
+      "appliedAfterToneCurve": true,
+      "ditherBits": 8
+    },
+    "dof": {
+      "headsetEnabled": false,
+      "captureEnabled": true,
+      "apertureFStop": 5.6,
+      "maxBlurPx": 2.5
+    }
+  },
+  "fog": {
+    "type": "exponential-height",
+    "color": "#07090f",
+    "density": 0.016,
+    "heightFalloff": 0.42,
+    "startDistanceM": 6.0,
+    "farEndBlackDistanceM": 26.0,
+    "byArea": {
+      "camp": { "color": "#261a14", "density": 0.004, "startDistanceM": 18.0 },
+      "front": { "color": "#211612", "density": 0.005, "startDistanceM": 14.0 },
+      "pillars": { "color": "#0c0e14", "density": 0.014, "startDistanceM": 8.0 },
+      "gallery": { "color": "#07090f", "density": 0.016, "startDistanceM": 6.0 },
+      "burial": { "color": "#140d09", "density": 0.012, "startDistanceM": 7.0 },
+      "escape": { "color": "#090d16", "density": 0.018, "startDistanceM": 5.0 }
+    }
+  },
+  "dust": {
+    "groundRoll": {
+      "heightM": 0.55,
+      "density": 0.34,
+      "albedo": "#d4b483",
+      "firelightScatter": 0.85,
+      "driftSpeedMps": 0.18
+    },
+    "airMotes": {
+      "densityPerM3": 14,
+      "sizeMmRange": [0.8, 2.6],
+      "albedo": "#f2d6a2",
+      "driftSpeedMps": 0.06
+    },
+    "shaftHaze": {
+      "anisotropyG": 0.68,
+      "density": 0.22,
+      "fireHaloDensity": 0.28
+    },
+    "sandDrifts": {
+      "albedo": "#c9a675",
+      "roughness": 0.88,
+      "rippleScaleM": 0.14
+    }
+  },
+  "recipes": {
+    "gold": {
+      "baseColor": "#f2c14e",
+      "metalness": 0.97,
+      "roughness": 0.22,
+      "roughnessRange": [0.14, 0.34],
+      "clearcoat": 0.15,
+      "envReflectIntensity": 1.45,
+      "microScratchScaleM": 0.015,
+      "creviceDustRoughness": 0.82,
+      "upwardDustFactor": 0.35,
+      "inlayColors": {
+        "lapisBlue": "#1a3b7a",
+        "carnelianRed": "#8f241c",
+        "turquoise": "#2d8a84",
+        "obsidianBlack": "#0d0f14"
+      },
+      "note": "Hammered and polished rich yellow gold with hard bright flame reflections, fine scratches, upward-face and crease dust, and stone/glass inlays."
+    },
+    "paintedStone": {
+      "wallBaseColor": "#2e241b",
+      "roughness": 0.78,
+      "metalness": 0.0,
+      "flakingMaskStrength": 0.32,
+      "sootAboveTorchStrength": 0.68,
+      "crackScaleM": 0.08,
+      "pigments": {
+        "deepBlue": "#13294b",
+        "ochreRed": "#7d241b",
+        "malachiteGreen": "#1e4d3b",
+        "goldLeaf": "#e8b848",
+        "starCeilingBlue": "#0d1b36"
+      },
+      "note": "Deep-colour painted walls, banded pillars, and deep blue star ceiling with cracked flaking pigment and torch soot."
+    },
+    "carvedStone": {
+      "baseColor": "#7a6852",
+      "roughness": 0.84,
+      "metalness": 0.0,
+      "upwardDustFactor": 0.42,
+      "gritRoughness": 0.92,
+      "jointDarkening": 0.45,
+      "note": "Buff flagstones, plinths, and carved limestone masonry with grit, hairline cracks, and dust on upward faces."
+    },
+    "fireAndTorchLight": {
+      "coreColor": "#fff4d6",
+      "midColor": "#ff9b2e",
+      "tipColor": "#d93b12",
+      "smokeThreadOpacity": 0.22,
+      "heatHazeDistortion": 0.014,
+      "sootRadiusM": 0.65,
+      "flickerSeedStream": "fire-flicker",
+      "carriedTorchOffsetM": [0.32, -0.18, -0.52],
+      "note": "Fire as light first: animated licking flame volume, subtle smoke thread and heat haze, dynamic flickering specular on gold."
+    },
+    "hangingDust": {
+      "floorBandHeightM": 0.55,
+      "shaftOpacity": 0.24,
+      "moteCountPerPool": 48,
+      "scatterTint": "#f5cf8c",
+      "noEvenHaze": true,
+      "note": "Low rolling floor dust lit from the side plus motes hanging in firelight pools; never a uniform screen haze."
+    },
+    "creatureShell": {
+      "baseColor": "#0e0c0b",
+      "specularTint": "#ff9438",
+      "metalness": 0.18,
+      "roughness": 0.19,
+      "clearcoat": 0.85,
+      "clearcoatRoughness": 0.12,
+      "goldTrimColor": "#d9a73e",
+      "fineHairDensity": 0.65,
+      "emissiveIntensity": 0.0,
+      "neverGlows": true,
+      "note": "Glossy black chitinous armour reflecting flames as orange streaks, fine leg hairs, zero self-illumination."
+    }
+  },
+  "galleryLookState": {
+    "litTorches": [
+      "pillar-2-L",
+      "pillar-2-R",
+      "pillar-3-L",
+      "pillar-3-R",
+      "pillar-4-L",
+      "pillar-4-R"
+    ],
+    "litTorchZ": [-77.35, -80.85, -84.35],
+    "darkTorchesCount": 10,
+    "farEndBlack": true,
+    "scorpionState": "at-rest-in-end-bay"
+  },
+  "changelog": [
+    {
+      "date": "2026-12-03",
+      "phase": 3,
+      "summary": "Initial Phase 3 look-lock configuration created for Gallery of Kings with all six fixed light groups (no fill group), per-area exposure, Narkowicz filmic tone curve, single project grade, height fog, dust, and indoor material/effect recipes."
+    }
+  ]
+}
