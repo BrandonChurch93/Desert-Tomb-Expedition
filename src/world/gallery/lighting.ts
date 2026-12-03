@@ -44,11 +44,11 @@ const rawGalleryLighting =
 
 /** Gallery lighting parameters loaded from config/look.json (look.file). */
 export const GALLERY_LIGHTING_CONFIG: GalleryLightingConfig = {
-  flameColorLinear: rawGalleryLighting.flameColorLinear ?? [1.0, 0.6, 0.3],
-  gain: rawGalleryLighting.gain ?? 1.3,
-  glow: rawGalleryLighting.glow ?? 0.38,
+  flameColorLinear: rawGalleryLighting.flameColorLinear ?? [1.0, 0.56, 0.24],
+  gain: rawGalleryLighting.gain ?? 1.22,
+  glow: rawGalleryLighting.glow ?? 0.16,
   goldGlowScale: rawGalleryLighting.goldGlowScale ?? 0.0,
-  envKnee: rawGalleryLighting.envKnee ?? 0.45,
+  envKnee: rawGalleryLighting.envKnee ?? 0.95,
   mirror: rawGalleryLighting.mirror ?? 1.15,
   goldMirror: rawGalleryLighting.goldMirror ?? 1.45,
   goldFirePointHdr: rawGalleryLighting.goldFirePointHdr ?? 7.5,
@@ -59,7 +59,7 @@ export const GALLERY_LIGHTING_CONFIG: GalleryLightingConfig = {
   pillarSootOpacity: rawGalleryLighting.pillarSootOpacity ?? 0.08,
   torchLightCap: rawGalleryLighting.torchLightCap ?? 4.5,
   torchLiveStrength: rawGalleryLighting.torchLiveStrength ?? 3.2,
-  torchLiveSpecularScale: rawGalleryLighting.torchLiveSpecularScale ?? 0.3,
+  torchLiveSpecularScale: rawGalleryLighting.torchLiveSpecularScale ?? 0.22,
   torchLiveDistanceM: rawGalleryLighting.torchLiveDistanceM ?? 14.5,
   torchLiveDecay: rawGalleryLighting.torchLiveDecay ?? 1.65,
   zoneMirrorAt: rawGalleryLighting.zoneMirrorAt ?? [0.0, -1.85, -80.85],
