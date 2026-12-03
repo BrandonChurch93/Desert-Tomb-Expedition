@@ -102,6 +102,7 @@ BROW_DOWN = _envf("KING3_BROW_DOWN", 0.5)                 # was 0.7: the brow pr
 EYE_OPEN = _envf("KING3_EYE_OPEN", 0.15)
 EYEFOLD_DOWN = _envf("KING3_EYEFOLD_DOWN", 0.9)             # the fold of the upper lid hangs lower over the eye (the sheet's heavy lids)
 EYEFOLD_CONVEX = _envf("KING3_EYEFOLD_CONVEX", 0.7)         # ... and is fuller
+SPEAR_BUTT_CLEAR = 0.0016                                  # metres: the butt's end above the plane of the soles
 FACE_GAP_LOW = 0.0085                                      # the gap kept between the face's side and the cheek piece, at the jowls and below (in H)
 FACE_GAP_EYES = _envf("KING3_FACE_GAP_EYES", 0.0035)       # ... from the mouth up to the brow
 FACE_KNEE_EYES = _envf("KING3_FACE_KNEE_EYES", 0.92)        # the share of the limit from which the face's side is pressed in, from the mouth up
@@ -1145,6 +1146,24 @@ def build():
     # the line runs butt -> grip; the tip lies on it at the sheet's height
     tip.y = butt.y + (gl.y - butt.y) * (tip.z - butt.z) / (gl.z - butt.z)
     d = (tip - butt).normalized()
+    # the butt stands on the ground beside his feet (the lead's ruling of Dec 3, 2026, 11:03 MST): the shaft is made longer,
+    # down its own line, until its end meets the plane of both soles; the line through the grip and the tip is not changed.
+    butt_sheet = butt.copy()
+    lay_part_ = bm.faces.layers.int.get("part")
+    zs_min = {}
+    for f_ in bm.faces:
+        if f_[lay_part_] == BODY:
+            for v_ in f_.verts:
+                if v_.co.z < 0.03 * H:
+                    sd = v_.co.x > 0
+                    zs_min[sd] = min(zs_min.get(sd, 1e9), v_.co.z)
+    sole_pts = np.array([list(v_.co) for f_ in bm.faces if f_[lay_part_] == BODY for v_ in f_.verts
+                         if v_.co.z < 0.03 * H and v_.co.z <= zs_min[v_.co.x > 0] + 0.006])
+    A_ = np.c_[np.ones(len(sole_pts)), sole_pts[:, 0], sole_pts[:, 1]]
+    pl_ = np.linalg.lstsq(A_, sole_pts[:, 2], rcond=None)[0]          # z = pl_[0] + pl_[1] x + pl_[2] y: the plane of both soles
+    for _ in range(4):
+        gap_ = butt.z - (pl_[0] + pl_[1] * butt.x + pl_[2] * butt.y) - SPEAR_BUTT_CLEAR
+        butt = butt - d * (gap_ / d.z)
     rs = 0.5 * T["spear_shaft_d"] * H
     z_sock = T["spear_socket_z"] * H
     sock = butt + d * ((z_sock - butt.z) / d.z)
@@ -1176,7 +1195,8 @@ def build():
     sp_faces = new_faces_since(bm, n0)
     set_part(bm, sp_faces, SPEAR)
     bmesh.ops.recalc_face_normals(bm, faces=list(sp_faces))
-    spear_info = {"tip": tip.copy(), "butt": butt.copy(), "dir": d.copy(), "sock": sock.copy()}
+    spear_info = {"tip": tip.copy(), "butt": butt.copy(), "dir": d.copy(), "sock": sock.copy(), "butt_sheet": butt_sheet.copy(),
+                  "shaft_longer_m": [(butt_sheet - butt).length, 0.0, 0.0]}
 
     # ------------------------------------------------------------------ object
     col = bpy.data.collections.new("king3")
@@ -1297,7 +1317,8 @@ def measure(ob, info):
     B["spear_blade_w(max)"] = r4(np.ptp(X[sp & (Z > T["spear_socket_z"] + 0.02)]))
     ds = np.array(info["spear"]["dir"])
     B["spear_lean_deg(from vertical, top toward viewer right)"] = round(float(np.degrees(np.arctan2(ds[0], ds[2]))), 2)
-    B["spear_lower_end_y(by eye)"] = r4(Z[sp].min())
+    B["spear_lower_end_y(by eye)"] = r4(Z[sp].min())      # the sheet's number is the butt as drawn, before the toes; built, it stands on the soles' plane (ruled)
+    B["_spear_shaft_made_longer_m"] = round(float(info["spear"]["shaft_longer_m"][0]), 4)
     B["spear_shaft_w(perpendicular)"] = r4(T["spear_shaft_d"])
     B["_spear_lean_depth_deg(top toward the front)"] = round(float(np.degrees(np.arctan2(-ds[1], ds[2]))), 2)
     B["_triangles"] = int(sum(len(p.vertices) - 2 for p in me.polygons))

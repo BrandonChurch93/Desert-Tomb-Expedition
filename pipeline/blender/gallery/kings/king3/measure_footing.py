@@ -102,9 +102,15 @@ out = {
                    "world": {"point": r4(bw), "above_layout_plinth_top_m": round(float(bw[1] - plinth_top), 4)}},
     "layout_plinth_top_y": plinth_top,
 }
-json.dump(out, open(os.path.join(HERE, "footing.json"), "w"), indent=1)
-mpath = os.path.join(OUT, "manifest.json")
-man = json.load(open(mpath))
-man["footing"] = out
-json.dump(man, open(mpath, "w"), indent=1)
+# the butt against the plane of both soles (the lead's ruling of 11:03 MST: within 0.003 m), the same in both frames
+out["spear_butt"]["off_the_plane_of_both_soles_m(+ toward his head)"] = round(float((c - bc) @ nrm), 4)
+out["spear_butt"]["lowest_vertex_off_the_plane_m"] = round(float(((c - loc[sp]) @ nrm).min()), 4)
+if os.environ.get("KING3_FOOTING_DRY"):          # a dry run (a trial build) writes only into the work folder, which git ignores
+    json.dump(out, open(os.path.join(os.path.dirname(bpy.data.filepath), "footing_trial.json"), "w"), indent=1)
+else:
+    json.dump(out, open(os.path.join(HERE, "footing.json"), "w"), indent=1)
+    mpath = os.path.join(OUT, "manifest.json")
+    man = json.load(open(mpath))
+    man["footing"] = out
+    json.dump(man, open(mpath, "w"), indent=1)
 print("[king3] footing", json.dumps({"plane_model": out["plane_of_both_soles"]["model"], "plane_world": out["plane_of_both_soles"]["world"], "butt": out["spear_butt"]}))
