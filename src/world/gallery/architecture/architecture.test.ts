@@ -122,7 +122,7 @@ describe('gallery architecture: helpers', () => {
     (mat.onBeforeCompile as unknown as (s: typeof shader) => void)(shader);
     expect(shader.fragmentShader).toContain('galleryPrevDiffuse = reflectedLight.directDiffuse;');
     expect(shader.fragmentShader).toContain('irradiance += galleryLight * uGalleryGain;');
-    expect(shader.fragmentShader).toContain('galleryLight * uGalleryGlow;');
+    expect(shader.fragmentShader).toContain('galleryLight * uGalleryGlow * galleryGlowScale;');
     expect(shader.vertexShader).toContain('vGalleryLmUv');
     expect(shader.uniforms.uGalleryLight).toBe(uniforms.uArchLight);
   });

@@ -1,7 +1,7 @@
 // Loader for the four in-work gold king statues in Area 7 (The gallery of kings):
 // - King 7 (right 1, origin/agent/king7-mpfb @ e7d9861, stand-in)
 // - King 6 (left 2, origin/agent/king6-mpfb @ f972966, stand-in)
-// - King 2 (right 2, origin/agent/king2-mpfb @ c3156a2, stand-in)
+// - King 2 (right 2, origin/agent/king2-mpfb @ 4b60b73, stand-in)
 // - King 3 (left 3, origin/agent/king3-mpfb @ ed15765, stand-in; leaning by KING3_LEAN_CONTACT)
 //
 // Uses the unified Gallery lighting law (src/world/gallery/lighting.ts):
@@ -98,7 +98,7 @@ export const IN_WORK_KINGS: readonly InWorkKingSpec[] = [
     slot: 'right_2',
     label: 'Gold king, right 2: King 2 (stand-in)',
     sourceBranch: 'origin/agent/king2-mpfb',
-    sourceCommit: 'c3156a2',
+    sourceCommit: '4b60b73',
     glb: 'king2/king2.glb',
     albedo: 'king2/king2_albedo.png',
     normal: 'king2/king2_normal.png',
