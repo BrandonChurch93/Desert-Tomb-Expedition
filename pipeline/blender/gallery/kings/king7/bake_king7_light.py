@@ -16,7 +16,8 @@ hall's with its flame emitter. Now this bake takes the hall's emitter, read from
   - the glow up the shaft: three small lights (0.68, 1.00, 1.40 m up; radius 0.12 m; 260, 150, 60 W), 0.40 m toward the
     aisle, reach 1.5 m;
   - indirect clamp 6.0, 4 bounces; the blockers bounce 1.6 times their colour, never over 0.93 (the hall's BOUNCE_GAIN);
-  - not denoised; one pass of the hall's 3x3 mean over the texels that hold light (its `soften`).
+  - denoised, as King 7's sheets were (K7_LIGHT_RAW=1: not denoised, one pass of the hall's 3x3 mean over the texels that
+    hold light, its `soften`; on this figure's small charts that left triangle patches on the foot's front face).
 K7_LIGHT_EMITTER=point gives the first bay's light again (260 W, clamp 1.0, denoised), for the table of before and after.
 
 What is this king's own:
@@ -51,6 +52,7 @@ PUB = os.path.join(REPO_ROOT, "public", "assets", "gallery", "kings", "king7")
 RES = 1024
 RGBM_POWER = 4
 SAMPLES = int(os.environ.get("K7_LIGHT_SAMPLES", "64"))
+RAW = EMITTER_RAW = os.environ.get("K7_LIGHT_RAW", "0") == "1"  # round 12: 1 = as the hall bakes its walls: not denoised, softened 3 x 3 (left triangle patches on King 7's small charts); 0 = denoised, as King 7's sheets were
 EMITTER = os.environ.get("K7_LIGHT_EMITTER", "flame")  # round 12: the hall's emitter; "point": the first bay's
 LIGHT_COLOUR = (1.0, 0.60, 0.27) if EMITTER == "flame" else (1.0, 0.50, 0.15)
 LIGHT_W = 500.0 if EMITTER == "flame" else 260.0
@@ -238,7 +240,7 @@ def main():
     scene.cycles.glossy_bounces = 0
     scene.cycles.transmission_bounces = 0
     scene.cycles.volume_bounces = 0
-    scene.cycles.use_denoising = EMITTER != "flame"
+    scene.cycles.use_denoising = not RAW
     scene.cycles.denoiser = "OPENIMAGEDENOISE"
     scene.cycles.denoising_input_passes = "RGB"
     scene.render.bake.use_selected_to_active = False
@@ -285,7 +287,7 @@ def main():
         raw = np.empty(RES * RES * 4, dtype=np.float32)
         img.pixels.foreach_get(raw)
         rgb_top_first = np.flipud(raw.reshape((RES, RES, 4))[..., :3])
-        if EMITTER == "flame":
+        if EMITTER == "flame" and RAW:
             rgb_top_first = soften(rgb_top_first, (rgb_top_first.max(axis=2) > 0).astype(np.float32))
         png = os.path.join(PUB, f"king7_fires_{lid}.png")
         stats = write_rgbm_pow4_png(rgb_top_first, png)
@@ -293,7 +295,7 @@ def main():
             "group": "fires", "fireId": lid.replace("right", "right_").replace("left", "left_"), "fireIndex": idx,
             "fireName": fname, "firePosition": list(p3), "encoding": "rgbm_pow4", "power": RGBM_POWER, "range": stats["peak"],
             "premultiplyAlpha": False, "width": RES, "height": RES, "uvSet": "UVLightmap (TEXCOORD_1)",
-            "cyclesSamples": SAMPLES, "diffuseBounces": 4, "emitter": EMITTER, "indirectClamp": INDIRECT_CLAMP, "lightWatts": LIGHT_W, "lightColour": list(LIGHT_COLOUR),
+            "cyclesSamples": SAMPLES, "diffuseBounces": 4, "emitter": EMITTER, "denoised": not RAW, "indirectClamp": INDIRECT_CLAMP, "lightWatts": LIGHT_W, "lightColour": list(LIGHT_COLOUR),
             "lightReachM": LIGHT_REACH if EMITTER == "flame" else None, "bounceGain": BOUNCE_GAIN,
             "blockers": n_block, "bakeSeconds": round(time.perf_counter() - t1, 2), "state": "in work: plain blockers; the hall's emitter (round 12)" if EMITTER == "flame" else "in work: a first bake, plain blockers", "stats": stats,
         }
