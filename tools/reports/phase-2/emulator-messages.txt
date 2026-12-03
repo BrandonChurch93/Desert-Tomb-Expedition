@@ -18,8 +18,8 @@ emulator | pick up | the pry bar is left in the open crate and never picked up i
 emulator | drop near | check pass | the right hand lets the disc go from within an arm (1 m) | hand at x 22.349 y -0.700 z 53.942, 0.541 m from the head; main hand release at tick 244: drop (Dropped disc); the disc is now ground at x 22.399 y -1.120 z 53.947
 emulator | drop near | check pass | no words for the sun disc before dropSeconds are over | read every 30 ticks from tick 244 to tick 418: 0 messages for it
 emulator | drop near | check pass | the dropped words come dropSeconds after the thing is let go | let go at tick 244, first there at tick 425: 181 ticks, 3.017 s; read at every tick from tick 418
-emulator | drop near | message "Pick up your sun disc." | kind dropped_above | thing disc | tick 425 | at x 22.399 y -0.740 z 53.947 | 1.211 m from the eye | 0.000 deg off the view's axis | in the eye views (-1 to 1 across each): left eye x 0.029 y 0.000, right eye x -0.029 y 0.000 | inside both eye views: true
-emulator | drop near | check pass | the words are the thing's dropped words and stand above the thing, inside both eye views | "Pick up your sun disc."; 0.380 m straight above the sun disc at x 22.399 y -1.120 z 53.947; the walker is 0.408 m from it across the floor
+emulator | drop near | message "Pick up your sun disc." | kind dropped_above | thing disc | tick 425 | at x 22.399 y -0.335 z 53.947 | 0.841 m from the eye | 0.000 deg off the view's axis | in the eye views (-1 to 1 across each): left eye x 0.042 y 0.000, right eye x -0.042 y 0.000 | inside both eye views: true
+emulator | drop near | check pass | the words are the thing's dropped words and stand above the thing, inside both eye views | "Pick up your sun disc."; 0.785 m straight above the sun disc at x 22.399 y -1.120 z 53.947; the walker is 0.408 m from it across the floor
 emulator | drop near | check pass | the right hand picks up the disc from within an arm (1 m) | hand 0.802 m from the head; main hand grab at tick 428: pickup (Picked up disc); the disc is now main_hand
 emulator | drop near | check pass | the words go at the tick the thing is picked up | tick 428: 0 messages for the sun disc
 emulator | drop far | check pass | the right hand lets the disc go from within an arm (1 m) | hand at x 23.003 y -0.700 z 53.881, 0.541 m from the head; main hand release at tick 431: drop (Dropped disc); the disc is now ground at x 23.052 y -1.120 z 53.887
@@ -28,9 +28,9 @@ emulator | drop far | message "Pick up your sun disc." | kind dropped_far_once |
 emulator | drop far | check pass | the far words come dropSeconds after the thing is let go | let go at tick 431, there at tick 612: 181 ticks
 emulator | drop far | check pass | the same words, at reading distance, in the direction of the thing, inside both eye views | "Pick up your sun disc."; 1.464 m from the eye, 1.446 m across the floor (readDistanceM 1.5; the check allows 0.1 m, because the code brings the words up toward eye height, which shortens the way to them); heading to the words -148.077 deg, to the thing -148.077 deg
 emulator | drop far | check pass | no words stand above the thing while the walker is far | 0 such messages in the 24 ticks read
-emulator | drop far | check pass | the far words show once | they stand in the state for 1 tick of the 24 read, each tick read
-emulator | drop far | MISSING: "then fade" (config messages.note). In the live code the far words stand for 1 tick, 0.017 s: too short to read. No fade is measured here
-emulator | drop far | message "Pick up your sun disc." | kind dropped_above | thing disc | tick 755 | at x 23.052 y -0.740 z 53.887 | 1.280 m from the eye | 0.000 deg off the view's axis | in the eye views (-1 to 1 across each): left eye x 0.028 y 0.000, right eye x -0.028 y 0.000 | inside both eye views: true
+emulator | drop far | check pass | the far words show once | they stand in the state for 18 ticks of the 24 read, each tick read
+emulator | drop far | the far words still stand at the last of the 24 ticks read here; how long they stand and how they fade is measured tick by tick in the rooms' run (tools/reports/phase-2/emulator-rooms.txt, the lines "far words")
+emulator | drop far | message "Pick up your sun disc." | kind dropped_above | thing disc | tick 755 | at x 23.052 y -0.466 z 53.887 | 1.044 m from the eye | 6.863 deg off the view's axis | in the eye views (-1 to 1 across each): left eye x 0.034 y 0.120, right eye x -0.034 y 0.120 | inside both eye views: true
 emulator | drop far | check pass | back within dropFarM the dropped words stand above the thing | the walker is 0.583 m from it
 emulator | drop far | check pass | the right hand picks up the disc from within an arm (1 m) | hand 0.903 m from the head; main hand grab at tick 758: pickup (Picked up disc); the disc is now main_hand
 emulator | drop far | check pass | the words go at the tick the thing is picked up | tick 758: 0 messages for the sun disc
@@ -54,5 +54,5 @@ emulator | all | the reading test and the letter size in the emulator's views | 
 emulator | all | the drawing of the words | MISSING: the run measures the state's messages and where each falls in the eye views by the eyes' own matrices; no picture of the words was read
 emulator | all | key, mask, brush | MISSING: their dropped words are not tried in this run; the torch's and the pry bar's dropped words neither
 emulator | end of the run: tick 3031, 941 stepped session frames, never more than 4 ticks to a frame
-emulator | 941 session inputs, sha256 63ecbc290c97f7b65faea9ab01371e41f836b3fc8c88afcc7a81a6a0b6eba5b0; end state sha256 8c0396d70271a17bdab9676598a1f83e7025c71926b694b9daf8342d1833e1d2
+emulator | 941 session inputs, sha256 63ecbc290c97f7b65faea9ab01371e41f836b3fc8c88afcc7a81a6a0b6eba5b0; end state sha256 b163f75a9ad50506afaceb8d5c3acb4dc933ad205ddc029ae4b4bcee8d1d7ea6
 emulator | result: every check passed; 33 of 33 checks passed; the lines marked MISSING are not passed
