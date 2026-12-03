@@ -128,7 +128,9 @@ def robe_exp(z):
         return 2.0 + (CHEST - 2.0) * sm((0.722 - z) / (0.722 - 0.690))
     if z >= 0.555:
         return CHEST
-    return 2.35 + (CHEST - 2.35) * sm((z - 0.490) / (0.555 - 0.490))
+    # Below the arms the sheet's robe has a flat front between two clear corners, not a round column: squarer there too.
+    LOWER = 3.2
+    return LOWER + (CHEST - LOWER) * sm((z - 0.490) / (0.555 - 0.490))
 
 
 def lerp_table(tab, z, col=1):
@@ -251,9 +253,12 @@ def apply_targets(basemesh):
     targets = [
         ("head/head-rectangular", 0.30), ("head/head-oval", 0.20), ("head/head-scale-horiz-incr", 0.30),
         ("forehead/forehead-scale-vert-decr", 0.15),
-        ("eyebrows/eyebrows-trans-forward", 0.75), ("eyebrows/eyebrows-trans-down", 0.20),
-        ("eyes/l-eye-scale-incr", 0.85), ("eyes/r-eye-scale-incr", 0.85),
-        ("eyes/l-eye-height2-incr", 0.55), ("eyes/r-eye-height2-incr", 0.55),
+        # the sheet's face is calm and open: large almond eyes under a smooth brow, not a heavy ridge
+        ("eyebrows/eyebrows-trans-forward", 0.40), ("eyebrows/eyebrows-trans-down", 0.0),
+        ("eyes/l-eye-scale-incr", 1.0), ("eyes/r-eye-scale-incr", 1.0),
+        ("eyes/l-eye-height2-incr", 0.80), ("eyes/r-eye-height2-incr", 0.80),
+        ("eyes/l-eye-height1-incr", 0.40), ("eyes/r-eye-height1-incr", 0.40),
+        ("eyes/l-eye-height3-incr", 0.40), ("eyes/r-eye-height3-incr", 0.40),
         ("eyes/l-eye-eyefold-up", 0.30), ("eyes/r-eye-eyefold-up", 0.30),
         ("eyes/l-eye-bag-decr", 0.50), ("eyes/r-eye-bag-decr", 0.50),
         ("cheek/l-cheek-bones-incr", 0.35), ("cheek/r-cheek-bones-incr", 0.35),
@@ -665,8 +670,8 @@ def build():
     # the hem's step, then the foot block (one shrouded block, wider and deeper to the front at the sole)
     fa0 = 0.5 * SHEET["foot_block_w"] * H
     fa1 = 0.5 * SHEET["foot_block_bottom_w"] * H
-    rings.append(superellipse_ring(0.0, body_cy, 0.084 * H, hem_a + 0.004, hem_f + 0.012, hem_b, NSEG, exp=2.4))
-    rings.append(superellipse_ring(0.0, body_cy, 0.070 * H, fa0, hem_f + 0.050, hem_b + 0.003, NSEG, exp=2.4))
+    rings.append(superellipse_ring(0.0, body_cy, 0.084 * H, hem_a + 0.004, hem_f + 0.012, hem_b, NSEG, exp=3.0))
+    rings.append(superellipse_ring(0.0, body_cy, 0.070 * H, fa0, hem_f + 0.050, hem_b + 0.003, NSEG, exp=2.7))
     rings.append(superellipse_ring(0.0, body_cy, 0.050 * H, fa0 + 0.006, hem_f + 0.105, hem_b + 0.005, NSEG, exp=2.5))
     rings.append(superellipse_ring(0.0, body_cy, 0.028 * H, fa1 - 0.002, hem_f + 0.150, hem_b + 0.008, NSEG, exp=2.6))
     rings.append(superellipse_ring(0.0, body_cy, 0.010 * H, fa1, hem_f + 0.165, hem_b + 0.008, NSEG, exp=2.7))
@@ -679,7 +684,7 @@ def build():
 
     for side, sgn in (("l", 1.0), ("r", -1.0)):
         el = lm[f"lowerarm_{side}"][0]
-        r0, r1 = 0.039 * H, 0.034 * H
+        r0, r1 = 0.039 * H, 0.031 * H
         sh = Vector((sgn * (lerp_table(ROBE_HALF, 0.676) * H - r0), -0.135, 0.676 * H))
         el2 = Vector((sgn * min(abs(el.x), lerp_table(ROBE_HALF, el.z / H) * H - r1), el.y + 0.01, el.z))
         axis = (el2 - sh).normalized()
@@ -707,7 +712,8 @@ def build():
             part_of[v] = "upperarm"
 
     # ---- the crown: a flared cap as one closed shape, its lower edge by the brow; the tower on its flat top -----
-    z_cap_front = L["brow"].z + 0.0065 * H   # the band's lower edge, level, just over the brow; its top is the sheet's 0.841
+    # the band's lower edge, level, at the sheet's height: the sheet shows a strip of forehead between band and brows
+    z_cap_front = max(L["brow"].z + 0.0065 * H, (SHEET["cap_front_edge"] - 0.0015) * H)
     z_cap_side = z_cap_front - 0.003 * H
     z_cap_back = z_cap_side - 0.012 * H
     z_cap_top = SHEET["tower_base"] * H
@@ -875,7 +881,7 @@ def build():
 
         def zfn(th, t=t, z_off=z_off):
             c = math.cos(th)
-            side = smooth(min(1.0, (1 - c) / 0.55))      # 0 at the front, 1 from the cheeks to the back
+            side = smooth(min(1.0, (1 - c) / 0.30))      # 0 at the front, 1 from the cheeks to the back: the bare place is the mouth only
             ztop_here = z_ft + (z_st - z_ft) * side
             zb = z_bb + z_off
             return ztop_here + (zb - ztop_here) * min(t / 0.90, 1.0)
@@ -949,7 +955,8 @@ def build():
         for i in range(NBW):
             u = i / (NBW - 1)                              # 0 at the nose, 1 at the temple: one long arch
             bx = sgn * (0.0065 + 0.0345 * u) * H
-            bz = ocz + (0.0055 + 0.0238 * u - 0.0283 * u * u) * H   # low at the nose, highest over the eye, down to the temple
+            # read on an unmarked crop of the sheet (STATED): 0.011 H over the eye's middle at the nose, 0.014 at its highest, 0.004 at the temple
+            bz = ocz + (0.0109 + 0.0192 * u - 0.0261 * u * u) * H
             q = on_face(bx, bz, 0.0005 * H)
             if q is not None:
                 brow.append(q)

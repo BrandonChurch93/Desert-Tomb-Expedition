@@ -104,9 +104,15 @@ python3 pipeline/blender/gallery/kings/king6/measure_world_still.py out/work/sti
   and 0.69 H (`robe_exp` in `build_king6.py`), and the upper arms lie in it as low relief. The outline's widths are
   unchanged (`widths_built.json`).
 - The eye rims and the brows are raised tubes laid on the face by rays from the front. The base's eye opening is
-  found on the mesh by code (0.0157 H wide); the rim's width (0.0216 H) and the brow's height and reach are STATED by
+  found on the mesh by code (0.0165 H wide); the rim's width (0.0216 H) and the brow's height and reach are STATED by
   eye from an unmarked crop of the sheet, not measured by code.
 - Fine hammer marks, small dents and scratches are in the normal and roughness maps only; the albedo and the metal
   of the gold stay calm. Dust lies on upward faces and in creases only.
 - Lapis and turquoise are set to the sheet's median colours: `python3 pipeline/blender/gallery/kings/king6/measure_lapis.py`
   writes `lapis_table.json` (sheet beside albedo map).
+- The face (follow-up 4): the band's lower edge stands at the sheet's 0.841 H less 0.0015, so that a strip of forehead
+  shows between band and brows; the eyes' targets are at the add-on's full weight and the brow ridge is halved; the
+  brows' arch (0.011 H over the eye's middle at the nose, 0.014 at its highest, 0.004 at the temple) and the sheet's
+  eye of about 0.023 H are STATED by eye on an unmarked crop, not measured by code; the beard's bare place is the
+  mouth only.
+- Below the arms the robe's section is squarer (exponent 3.2): a flat front between two corners, as the sheet's.
