@@ -26,10 +26,10 @@ function createSculptedFlameGeometry(
     const z = pos.getZ(i);
     const hNorm = Math.max(0, Math.min(1, (y + height * 0.5) / height));
     const ang = Math.atan2(z, x);
-    // Slender tapered torch flame profile: crisp bowl base inside cup, tall slender taper into dancing tongues
-    const profile = Math.pow(Math.sin(Math.pow(hNorm, 0.56) * Math.PI), 0.92) * (1.0 - 0.44 * hNorm);
-    // Deep asymmetric 3-lobe flutes so tall licking tongues separate cleanly even at close cameras
-    const lobe = 1.0 + 0.28 * Math.cos(ang * 3.0 + hNorm * 3.4) * Math.sin(hNorm * Math.PI);
+    // Swelled bowl base inside the cup (h ~ 0.14), tapering cleanly to dancing licking tips
+    const profile = Math.pow(Math.sin(Math.pow(hNorm, 0.62) * Math.PI), 0.85) * (1.0 - 0.36 * hNorm);
+    // Asymmetric 3-lobe cross-section so tongues read in 3D from every viewing angle
+    const lobe = 1.0 + 0.18 * Math.cos(ang * 3.0 + hNorm * 2.6) * Math.sin(hNorm * Math.PI);
     const r = maxRadius * profile * lobe;
     pos.setXYZ(i, r * Math.cos(ang), hNorm * height, r * Math.sin(ang));
   }
@@ -128,10 +128,10 @@ const FLAME_FRAG = /* glsl */ `
     col = mix(col, uColorTip, smoothstep(0.40, 0.88, vH));
     col *= (0.86 + 0.28 * uHeat) * (0.76 + 0.48 * wisp) * uIntensityScale;
 
-    // Carved flame-tongue tips so individual tall licking flames separate cleanly at close cameras
-    float tipCut = vH + (wisp - 0.5) * 0.52;
-    float baseFade = smoothstep(0.0, 0.09, vH);
-    float tipFade = 1.0 - smoothstep(0.42, 0.94, tipCut);
+    // Carved flame-tongue tips so individual licking flames separate cleanly at the top
+    float tipCut = vH + (wisp - 0.5) * 0.42;
+    float baseFade = smoothstep(0.0, 0.10, vH);
+    float tipFade = 1.0 - smoothstep(0.50, 0.96, tipCut);
     float alpha = edgeSoft * baseFade * tipFade * uOpacity;
     if (alpha < 0.015) discard;
 
@@ -299,10 +299,9 @@ const SPARK_VERT = /* glsl */ `
     );
 
     vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
-    float camDist = max(-mvPos.z, 0.001);
     gl_Position = projectionMatrix * mvPos;
-    float sizePx = aParams.w * (1.0 - 0.55 * life) * lit * (260.0 / max(camDist, 2.0));
-    gl_PointSize = clamp(sizePx, 1.5, 6.0);
+    float sizePx = aParams.w * (1.0 - 0.58 * life) * lit * (360.0 / max(-mvPos.z, 0.35));
+    gl_PointSize = clamp(sizePx, 0.0, 15.0);
   }
 `;
 
@@ -313,10 +312,8 @@ const SPARK_FRAG = /* glsl */ `
   void main() {
     vec2 d = gl_PointCoord * 2.0 - 1.0;
     float r2 = dot(d, d);
-    if (r2 >= 1.0) discard;
-    // Exact zero-at-boundary falloff so torch sparks stay soft luminous points even at close cameras
-    float edge = pow(max(0.0, 1.0 - r2), 2.4);
-    float core = exp(-r2 * 5.2) * edge;
+    if (r2 > 1.0) discard;
+    float core = exp(-r2 * 4.2);
     float fade = smoothstep(0.0, 0.07, vLife) * (1.0 - smoothstep(0.45, 1.0, vLife));
     // Hot yellow-gold ember -> vivid orange -> deep crimson fade
     vec3 col = mix(vec3(2.4, 1.75, 0.75), vec3(1.75, 0.48, 0.05), smoothstep(0.05, 0.52, vLife));
@@ -365,79 +362,66 @@ export function createGalleryTorchFires(
     evaluateGalleryTorchFire(0, seed, t.index, false),
   );
 
-  // Shared geometries across all 16 torches — tall slender licking tongues matching LOOK (H/W ~ 2.0 even at close cameras)
-  const outerGeo = createSculptedFlameGeometry(0.118, 1.08, 22, 20);
-  const midGeo = createSculptedFlameGeometry(0.086, 0.94, 20, 18);
-  const lickGeo = createSculptedFlameGeometry(0.068, 1.04, 18, 16);
-  const lick2Geo = createSculptedFlameGeometry(0.056, 0.84, 16, 14);
-  const coreGeo = createSculptedFlameGeometry(0.044, 0.56, 16, 14);
-  const smokeGeo = createPlumeColumnGeometry(0.036, 0.155, 1.35, 14, 18);
-  const hazeGeo = createPlumeColumnGeometry(0.072, 0.145, 0.92, 14, 14);
+  // Shared geometries across all 16 torches — scaled to match LOOK's bold, tall golden flames
+  const outerGeo = createSculptedFlameGeometry(0.165, 0.92, 22, 20);
+  const midGeo = createSculptedFlameGeometry(0.125, 0.76, 20, 18);
+  const lickGeo = createSculptedFlameGeometry(0.095, 0.86, 18, 16);
+  const coreGeo = createSculptedFlameGeometry(0.072, 0.50, 16, 14);
+  const smokeGeo = createPlumeColumnGeometry(0.042, 0.175, 1.35, 14, 18);
+  const hazeGeo = createPlumeColumnGeometry(0.105, 0.215, 0.85, 14, 14);
   const sootGeo = createPillarSootArcGeometry(0.456, 1.38, 1.02);
-  disposables.push(outerGeo, midGeo, lickGeo, lick2Geo, coreGeo, smokeGeo, hazeGeo, sootGeo);
+  disposables.push(outerGeo, midGeo, lickGeo, coreGeo, smokeGeo, hazeGeo, sootGeo);
 
-  // Vivid cinematic golden-amber fire matching LOOK: tall slender licking tongues, warm golden-ivory heart
-  // (never a round blob with a fat white core at close range).
+  // Vivid cinematic golden-amber fire matching LOOK: bright incandescent core, dancing golden-orange
+  // tongues, warm crimson-amber tips — never flat white card, never dark red silhouette.
   const layerSpecs = [
     {
       geo: outerGeo,
-      height: 1.08,
-      wobble: 0.125,
-      base: 0xff9818,
-      mid: 0xff5a06,
-      tip: 0xb21c00,
+      height: 0.92,
+      wobble: 0.115,
+      base: 0xffa820,
+      mid: 0xff6208,
+      tip: 0xb82000,
       opacity: 0.90,
       offset: [0, 0, 0] as const,
       blending: THREE.NormalBlending,
-      intensityScale: 1.65,
+      intensityScale: 1.75,
     },
     {
       geo: midGeo,
-      height: 0.94,
-      wobble: 0.095,
-      base: 0xffe268,
-      mid: 0xff8c14,
-      tip: 0xd43404,
+      height: 0.76,
+      wobble: 0.085,
+      base: 0xffe878,
+      mid: 0xff9416,
+      tip: 0xd93804,
       opacity: 0.90,
-      offset: [0.012, 0.022, -0.010] as const,
+      offset: [0.010, 0.018, -0.008] as const,
       blending: THREE.NormalBlending,
-      intensityScale: 1.80,
+      intensityScale: 1.95,
     },
     {
       geo: lickGeo,
-      height: 1.04,
-      wobble: 0.145,
-      base: 0xffcc42,
-      mid: 0xff6e0a,
-      tip: 0xb02002,
-      opacity: 0.68,
-      offset: [-0.024, 0.036, 0.016] as const,
+      height: 0.86,
+      wobble: 0.125,
+      base: 0xffd64e,
+      mid: 0xff740c,
+      tip: 0xb82402,
+      opacity: 0.62,
+      offset: [-0.016, 0.028, 0.012] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 1.38,
-    },
-    {
-      geo: lick2Geo,
-      height: 0.84,
-      wobble: 0.135,
-      base: 0xffbe30,
-      mid: 0xff6208,
-      tip: 0xa81c00,
-      opacity: 0.64,
-      offset: [0.026, 0.048, -0.018] as const,
-      blending: THREE.AdditiveBlending,
-      intensityScale: 1.30,
+      intensityScale: 1.45,
     },
     {
       geo: coreGeo,
-      height: 0.56,
-      wobble: 0.038,
-      base: 0xfff4bc,
-      mid: 0xffcc48,
-      tip: 0xff7e14,
-      opacity: 0.72,
-      offset: [0.002, 0.016, 0.003] as const,
+      height: 0.50,
+      wobble: 0.032,
+      base: 0xfffef0,
+      mid: 0xffe880,
+      tip: 0xffa024,
+      opacity: 0.88,
+      offset: [0.002, 0.018, 0.003] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 1.32,
+      intensityScale: 1.85,
     },
   ];
 
@@ -597,7 +581,7 @@ export function createGalleryTorchFires(
       spParams[ptr * 4 + 0] = hash01(seed, t.index * 97 + k, 11);
       spParams[ptr * 4 + 1] = hash01(seed, t.index * 97 + k, 23);
       spParams[ptr * 4 + 2] = 0.45 + 0.75 * hash01(seed, t.index * 97 + k, 37);
-      spParams[ptr * 4 + 3] = 0.028 + 0.028 * hash01(seed, t.index * 97 + k, 53);
+      spParams[ptr * 4 + 3] = 0.050 + 0.060 * hash01(seed, t.index * 97 + k, 53);
       spTorchIdx[ptr] = t.index;
       ptr++;
     }
