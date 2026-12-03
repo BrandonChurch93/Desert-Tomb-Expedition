@@ -28,13 +28,14 @@ if GALLERY_DIR not in sys.path:
     sys.path.insert(0, GALLERY_DIR)
 from common import REPO_ROOT, clear_scene, ensure_collection, find_solid, load_gallery_layout, make_object_from_bmesh, three_to_blender  # noqa: E402
 
-OUT = os.path.join(REPO_ROOT, "out", "work", "king7")
+OUT = os.environ.get("K7_OUT") or os.path.join(REPO_ROOT, "out", "work", "king7")
 os.makedirs(OUT, exist_ok=True)
 SHEET = json.load(open(os.path.join(HERE, "sheet_measure.json")))
 TH = SHEET["heights_frac_H"]
 TW = SHEET["widths_frac_H"]
 OUTLINE = SHEET["outline_frac_H"]
 
+HAND_SCALE = 1.28
 MAT_GOLD, MAT_ROBE, MAT_RED, MAT_BLACK = 0, 1, 2, 3
 MAT_NAMES = ("king7_gold", "king7_robe", "king7_red", "king7_black")
 
@@ -186,7 +187,7 @@ def pose(rig, P):
         fa_h, fa_t = bone_pts(rig, f"lowerarm_{side}")
         fa = (fa_t - fa_h).normalized()
         h_t = (fa - d * fa.dot(d))
-        h_t.y *= 0.35  # the fist turns flat to the chest
+        h_t.y = -0.12 * h_t.length  # the fist lies flat to the chest, its back to the aisle
         h_t = (h_t - d * h_t.dot(d)).normalized()
         wr, _ = bone_pts(rig, f"hand_{side}")
         kn, _ = bone_pts(rig, f"middle_01_{side}")
@@ -203,6 +204,9 @@ def pose(rig, P):
             dd = (d - ax * d.dot(ax)).normalized()
             ang = math.atan2(ac.cross(dd).dot(ax), ac.dot(dd))
             rot_bone_world(rig, f"hand_{side}", Quaternion(ax, ang))
+        # the sheet's fists are broad and blocky, taller than the forearm is thick (by eye; no measure): the hand and its fingers are made larger
+        rig.pose.bones[f"hand_{side}"].scale = (HAND_SCALE, HAND_SCALE, HAND_SCALE)
+        bpy.context.view_layer.update()
         # close the fingers round the handle: turn each joint about the knuckle line, toward the palm
         i0, _ = bone_pts(rig, f"index_01_{side}")
         p0, _ = bone_pts(rig, f"pinky_01_{side}")
@@ -225,15 +229,33 @@ def pose(rig, P):
             pb.rotation_quaternion = best[1]
             bpy.context.view_layer.update()
 
+        # the palm faces the chest (+Y): every joint of a finger turns the same way about the knuckle line, toward the palm,
+        # so the fingers close round the grip into a fist (a sign found joint by joint left them half open)
+        n_palm = Vector((0.0, 1.0, 0.0))
+        n_palm = (n_palm - across * n_palm.dot(across)).normalized()
         for finger in ("index", "middle", "ring", "pinky"):
-            for seg, deg in ((1, 72.0), (2, 92.0), (3, 62.0)):
-                curl(f"{finger}_0{seg}_{side}", deg, across)
-        for seg, deg in ((1, 38.0), (2, 46.0), (3, 40.0)):
+            fh, ft = bone_pts(rig, f"{finger}_01_{side}")
+            sg = 1.0 if across.cross((ft - fh).normalized()).dot(n_palm) > 0 else -1.0
+            for seg, deg in ((1, 78.0), (2, 96.0), (3, 58.0)):
+                rot_bone_world(rig, f"{finger}_0{seg}_{side}", Quaternion(across, math.radians(sg * deg)))
+        # the thumb wraps round the grip toward the index finger's tip (it stood up beside the blade's foot before)
+        tgt = bone_pts(rig, f"index_03_{side}")[1]
+        for seg, lim in ((1, 60.0), (2, 75.0), (3, 75.0)):
             bname = f"thumb_0{seg}_{side}"
             th, tt = bone_pts(rig, bname)
-            ax = (tt - th).normalized().cross((palm - th).normalized())
-            curl(bname, deg, ax.normalized() if ax.length > 1e-4 else across)
+            q = (tt - th).normalized().rotation_difference((tgt - th).normalized())
+            if q.angle > 1e-4:
+                rot_bone_world(rig, bname, Quaternion(q.axis, min(q.angle, math.radians(lim))))
     bpy.context.view_layer.update()
+    for side in ("r", "l"):  # what the hands do, printed
+        wr, _ = bone_pts(rig, f"hand_{side}")
+        kn, _ = bone_pts(rig, f"middle_01_{side}")
+        i0, _ = bone_pts(rig, f"index_01_{side}")
+        p0, _ = bone_pts(rig, f"pinky_01_{side}")
+        _, tip = bone_pts(rig, f"middle_03_{side}")
+        _, tht = bone_pts(rig, f"thumb_03_{side}")
+        f = lambda v: tuple(round(x, 3) for x in v)
+        print(f"[king7] hand {side}: axis {f((kn - wr).normalized())} knuckle line {f((i0 - p0).normalized())} middle tip from knuckle {f(tip - kn)} thumb tip from knuckle {f(tht - kn)} thumb tip above the index knuckle along the knuckle line {(tht - i0).dot((i0 - p0).normalized()):+.3f} hand length {(kn - wr).length:.3f}")
     return info
 
 
@@ -511,22 +533,40 @@ def build():
     a_blk = 0.5 * TW["feet block"] * H
     a_hem, b_hem = robe_ab(hem_f)
     a_hem, b_hem = ab[0]
-    NF = 16
-    for i in range(NF + 1):  # the gold form is as wide as the hem where it leaves it, and swells forward and down: one rounded mass
-        f = (hem_f + 0.006) * i / NF  # its top lies a little inside the hem, so there is no step and no groove
-        t = 1 - i / NF  # 1 at the soles, 0 at the hem
-        swell = t ** 1.35
-        foot = (0.90, 0.955, 0.985, 0.997)[i] if i < 4 else 1.0  # a round edge at the soles
-        a = (a_hem + 0.003 + (a_blk + 0.004 - a_hem) * swell) * foot
-        bf = (b_hem + 0.003 + 0.150 * swell) * foot  # deeper than the hem, most at the toes
-        bb = (b_hem + 0.003 + 0.020 * swell) * foot
-        n_exp = 2.6 + 0.6 * t
+    # the foot block to the sheet's own rows (sheet_feet.json, measured by measure_feet.py): the sides stand nearly straight under
+    # the hem, the sheet's right side swells a little near the base, the lower edge is rounded and worn. The wrapped feet come
+    # forward from the hem as one rounded mass (the sheet's block is brightest at its middle, falling to both sides: no groove).
+    FEET = json.load(open(os.path.join(HERE, "sheet_feet.json")))
+    f_rows = [r for r in FEET["rows"] if r[0] < hem_f - 0.004]
+    full_l = max(-r[1] for r in f_rows)
+    full_r = max(r[2] for r in f_rows)
+    top_f = hem_f + 0.006  # its top lies a little inside the hem, so there is no step and no groove
+    F_TOE = 0.047 * H  # how far the toes stand before the hem's front
+    levels = [(0.0, -f_rows[0][1] - 0.012, f_rows[0][2] - 0.012)] + [(r[0], -r[1], r[2]) for r in f_rows] + [(top_f, a_hem / H + 0.001, a_hem / H + 0.001)]
+    for li, (f, al, ar) in enumerate(levels):
+        al, ar = al * H, ar * H
+        if 0 < li < len(levels) - 1 and f > 0.012:  # the sheet's rows waver by a pixel or two; the form is smooth
+            al = (levels[li - 1][1] + 2 * levels[li][1] + levels[li + 1][1]) * H / 4
+            ar = (levels[li - 1][2] + 2 * levels[li][2] + levels[li + 1][2]) * H / 4
+        q = min(1.0, f / top_f)
+        round_k = min(1.0, 0.5 * (al / (full_l * H) + ar / (full_r * H))) if f < 0.012 else 1.0  # the rounded lower edge, as the rows have it
+        bf = (b_hem + 0.003 + F_TOE * max(0.0, 1.0 - q ** 1.6) ** 0.75) * (0.86 + 0.14 * round_k if f < 0.012 else 1.0)
+        bb = (b_hem + 0.003 + 0.004 * H * (1.0 - q)) * (0.90 + 0.10 * round_k if f < 0.012 else 1.0)
+        n_exp = 2.6 + 0.5 * (1.0 - q)
         ring = []
         for k in range(NS):
             th = 2 * math.pi * k / NS + math.pi / 2
             ct, st = math.cos(th), math.sin(th)
             bx = bf if st < 0 else bb
-            ring.append(Vector((a * math.copysign(abs(ct) ** (2 / n_exp), ct), CY + bx * math.copysign(abs(st) ** (2 / n_exp), st), f * H)))
+            ax_ = ar if ct > 0 else al
+            x = ax_ * math.copysign(abs(ct) ** (2 / n_exp), ct)
+            y = bx * math.copysign(abs(st) ** (2 / n_exp), st)
+            if f < 0.021 and st < 0:  # worn: the lower front edge is uneven, and chipped at the sheet's left corner
+                wear = 0.006 * (1.0 - f / 0.021) * (0.5 + 0.5 * math.sin(7.0 * th + 1.3) * math.sin(3.0 * th))
+                chip = 0.030 * (1.0 - f / 0.021) * math.exp(-((th - math.radians(232.0)) / math.radians(9.0)) ** 2)
+                k_in = 1.0 - (wear + chip) / max(1e-6, math.hypot(x, y))
+                x, y = x * k_in, y * k_in
+            ring.append(Vector((x, CY + y, f * H)))
         fr.append(ring)
     loft(bm, fr, mat=MAT_GOLD, cap_bottom=True, cap_top=True)
 
@@ -552,34 +592,54 @@ def build():
         hit, nor, _, _ = bvh_all.ray_cast(Vector((p.x, p.y, z_cast)), Vector((0, 0, -1)))
         return max(0.0, hit.z + COLLAR_OFF - p.z) if hit is not None else 0.0
 
-    grid = []
-    for ir in range(NR + 1):
-        t = ir / NR
-        ring = []
-        for i in range(NC):
-            a = 2 * math.pi * i / NC
-            ca, sa = math.cos(a), math.sin(a)  # sa = -1 at the front
-            front = max(0.0, -sa)
-            rx = n_rx + (reach - n_rx) * t
-            ry = n_ry + ((reach * (0.80 if sa < 0 else 0.66)) - n_ry) * t
-            # a flat round band: its outer rim lies a little lower than its neck rim, lowest at the front
-            z = ct_f * H - (0.004 + t * (ct_f - cb_f) * H * (0.45 + 0.55 * front ** 2))
-            ring.append(Vector((rx * ca, n_cy + ry * sa, z)))
-        lifts = [lift_of(p) for p in ring]
-        lifts = [max(lifts[(i + k) % NC] for k in range(-3, 4)) for i in range(NC)]
-        lifts = [sum(lifts[(i + k) % NC] for k in range(-3, 4)) / 7 for i in range(NC)]  # a smooth rim, not a wavy one
-        grid.append([Vector((p.x, p.y, p.z + l)) for p, l in zip(ring, lifts)])
-    # thickness: an upper sheet 0.016 above, closed at both rims
-    top, bot = [], []
-    for ir, ring in enumerate(grid):
-        tr = []
-        for i, p in enumerate(ring):
-            a = 2 * math.pi * i / NC
-            up = Vector((0.45 * math.cos(a), 0.45 * math.sin(a), 1.0)).normalized()
-            tr.append(p + up * 0.006)  # a thin flat band: next to no thickness from the front
-        top.append(tr)
-        bot.append(ring)
-    loft(bm, [bot[0]] + top + [bot[-1]], mat=MAT_GOLD)
+    # A narrow gold rim that lies ON the shoulders and the chest (it was a plate held level and lifted clear, so it stood off the
+    # chest). For each direction round the neck the surface is read from above, from the neck's rim outward, and the band is laid
+    # along that surface by its own length: to the sheet's reach at the sides, shorter at the front, where the chest falls away.
+    T_ROWS = (0.0, 0.05, 0.11, 0.16, 0.21, 0.27, 0.40, 0.55, 0.70, 0.82, 0.89, 0.95, 1.0)  # across the band: rim, two fine lines, field, rim
+    T_LIFT = (0.0, 0.0050, 0.0062, 0.0030, 0.0062, 0.0036, 0.0036, 0.0036, 0.0036, 0.0036, 0.0064, 0.0050, 0.0)  # raised lines, in metres
+    side_w = max(0.02 * H, reach - n_rx)
+    grid = [[None] * NC for _ in T_ROWS]
+    for i in range(NC):
+        a = 2 * math.pi * i / NC
+        ca, sa = math.cos(a), math.sin(a)  # sa = -1 at the front
+        front = max(0.0, -sa)
+        width = side_w * (1.0 - 0.30 * front ** 2 - 0.12 * max(0.0, sa))
+        prof = []  # the surface along this direction: (length along it, point, normal)
+        arc, prev = 0.0, None
+        for k in range(0, 90):
+            u = k * 0.004
+            rx, ry = n_rx + u, n_ry + u
+            hit, nor, _, _ = bvh_all.ray_cast(Vector((rx * ca, n_cy + ry * sa, z_cast)), Vector((0, 0, -1)))
+            if hit is None or (prev is not None and prev.z - hit.z > 0.05):  # past the shoulder, or a fall onto the arms below
+                break
+            if prev is not None:
+                arc += (hit - prev).length
+            prof.append((arc, hit.copy(), nor.copy()))
+            prev = hit
+            if arc > width:
+                break
+        for ir, t in enumerate(T_ROWS):
+            want = min(t * width, prof[-1][0])
+            k = next((k for k in range(1, len(prof)) if prof[k][0] >= want), len(prof) - 1) if len(prof) > 1 else 0
+            if k == 0:
+                pt, nr_ = prof[0][1], prof[0][2]
+            else:
+                (a0, p0, n0), (a1, p1, n1) = prof[k - 1], prof[k]
+                q = 0.0 if a1 - a0 < 1e-9 else (want - a0) / (a1 - a0)
+                pt, nr_ = p0.lerp(p1, q), n0.lerp(n1, q).normalized()
+            if nr_.z < 0.15:
+                nr_ = Vector((nr_.x, nr_.y, 0.15)).normalized()
+            grid[ir][i] = (pt, nr_)
+    # one smooth rim, not a wavy one: each row is eased along the band
+    rows_p = []
+    for ir, row in enumerate(grid):
+        ps = [sum((row[(i + k) % NC][0] for k in (-2, -1, 0, 1, 2)), Vector()) / 5 for i in range(NC)]
+        ns = [sum((row[(i + k) % NC][1] for k in (-2, -1, 0, 1, 2)), Vector()).normalized() for i in range(NC)]
+        rows_p.append([p + n * (0.0015 + T_LIFT[ir]) for p, n in zip(ps, ns)])
+    top = rows_p
+    grid = [[p for p in r] for r in rows_p]
+    under = [[p - Vector((0, 0, 0.004)) for p in rows_p[0]], [p - Vector((0, 0, 0.004)) for p in rows_p[-1]]]
+    loft(bm, [under[0]] + top + [under[1]], mat=MAT_GOLD)
     collar_pts = [p for r in top for p in r]
     collar_min_off = min(bvh_all.find_nearest(p)[3] for r in grid for p in r)
     bm_tmp.free()
@@ -690,18 +750,18 @@ def build():
         tip_x, tip_f = SHEET["blade_tips_frac_H"]["sheet_right" if fx > 0 else "sheet_left"][:2]
         tip = Vector((tip_x * H, g.y, tip_f * H))  # the sheet's own tip
         d = (tip - g).normalized()
-        top_fist = g + d * (hi + 0.012)
-        bot_fist = g + d * (lo - 0.010)
+        top_fist = g + d * (hi - 0.006)  # the grip ends inside the fist
+        bot_fist = g + d * (lo + 0.006)
         hr = 0.024
         tube(bm, [bot_fist, top_fist], [hr, hr], segs=10, mat=MAT_GOLD)  # a plain grip, hidden in the fist
         side_v = Vector((d.z, 0.0, -d.x))  # across the blade, in the front plane
         nrm = Vector((0.0, -1.0, 0.0))
         # leaf blade with a mid ridge: sections are flat diamonds
-        b0 = top_fist - d * 0.010
+        b0 = top_fist - d * 0.020  # the blade rises out of the fist
         L = (tip - b0).length
         bw = 0.5 * BLADE_W * H
         secs = []
-        for s, wf in ((0.0, 0.62), (0.08, 0.86), (0.20, 0.98), (0.32, 1.0), (0.50, 0.88), (0.68, 0.66), (0.84, 0.38), (0.95, 0.14)):
+        for s, wf in ((0.0, 0.74), (0.08, 0.90), (0.20, 0.98), (0.32, 1.0), (0.50, 0.88), (0.68, 0.66), (0.84, 0.38), (0.95, 0.14)):
             c = b0 + d * (L * s)
             hw = bw * wf
             tk = 0.011 * (0.5 + 0.5 * wf)
@@ -727,7 +787,7 @@ def build():
         "shoulder_joint_z": lm["upperarm_l_head"].z, "elbow_z": [lm["lowerarm_l_head"].z, lm["lowerarm_r_head"].z],
         "shoulder_top_z": max(v.co.z for v in bm_h.verts if sum(v[dl].get(vg[n], 0.0) for n in ("upperarm_l", "upperarm_r") if n in vg) > 0.5),
         "wrist_z": [lm["hand_l_head"].z, lm["hand_r_head"].z], "wrist_x": [lm["hand_l_head"].x, lm["hand_r_head"].x],
-        "H": H, "hem_z": hem_f * H, "robe_top_z": robe_top_f * H, "SB": SB, "SH": SH,
+        "H": H, "hem_z": hem_f * H, "robe_front_y_hem": CY - b_hem, "robe_top_z": robe_top_f * H, "SB": SB, "SH": SH,
         "pose": info, "temple_half": temple,
     }
     # geometry for the measuring script (king-local metres, before the turn)

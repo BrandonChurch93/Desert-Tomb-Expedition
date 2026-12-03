@@ -101,6 +101,17 @@ def main():
         out.append(f"| {n} | {s:.3f} | {b:.3f} | {b - s:+.3f} |")
     out += ["", f"Outline, both edges every 0.005 H ({len(d)} readings): mean gap {d.mean():.4f} H, 90 % under {np.percentile(d, 90):.4f} H, "
             f"largest {d.max():.4f} H (" + "; ".join(f"{w:.3f} H at {f:.3f} H, sheet {s}" for w, f, s in worst) + ").", ""]
+    # the foot block, row by row: the sheet's edges (sheet_feet.json) against the mesh's
+    feet = json.load(open(os.path.join(HERE, "sheet_feet.json")))
+    out += ["| Foot block, height | sheet left | built left | sheet right | built right | sheet width | built width |", "|---|---|---|---|---|---|---|"]
+    gaps = []
+    for f, a, b, wd in feet["rows"]:
+        ba, bb = row(f)
+        gaps += [abs(ba - a), abs(bb - b)]
+        out.append(f"| {f:.3f} | {a:+.4f} | {ba:+.4f} | {b:+.4f} | {bb:+.4f} | {wd:.4f} | {bb - ba:.4f} |")
+    yv = V[:, 1][V[:, 2] < 0.10 * H]
+    out += ["", f"Foot block edges, {len(gaps)} readings: mean gap {np.mean(gaps):.4f} H, largest {np.max(gaps):.4f} H. "
+            f"The mesh's block stands {(lm.get('robe_front_y_hem', 0.0) - float(yv.min())) / H:.3f} H before the hem's front (the sheet is a front view and gives no depth).", ""]
     open(os.path.join(HERE, "BUILT_TABLE.md"), "w").write("\n".join(out))
     print("\n".join(out))
     # where the outline is off, in bands of 0.05 H
