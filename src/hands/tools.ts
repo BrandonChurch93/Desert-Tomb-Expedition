@@ -612,3 +612,38 @@ export function createFloatingWordSprite(placement: WorldMessagePlacement): THRE
 }
 
 export { isToolWithWalker };
+
+export {
+  DEFAULT_HANDS_SEED,
+  buildBronzeKey,
+  buildExplorerBrush,
+  buildExplorerHand,
+  buildExplorerHandsPair,
+  buildGoldMask,
+  buildHandsRig,
+  buildPitchTorch,
+  buildPryBar,
+  buildSunDisc,
+  buildToolMesh,
+  buildTorchHolderMesh,
+  measureAssetMetrics,
+  type AssetMetrics,
+  type BrushAsset,
+  type ExplorerHandAsset,
+  type ExplorerHandOptions,
+  type ExplorerHandsPair,
+  type GoldMaskAsset,
+  type HandGripPose,
+  type HandSide,
+  type HandsBuildOptions,
+  type HandsRigAsset,
+  type KeyAsset,
+  type PryBarAsset,
+  type SunDiscAsset,
+  type TorchAsset,
+  type TorchHolderAsset,
+  type TorchHolderOptions,
+  type TorchHolderVariant,
+} from './models';
+export { HandsMaterialLibrary } from './textures';
+

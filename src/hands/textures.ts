@@ -1,0 +1,809 @@
+// Deterministic seeded procedural PBR DataTexture generators and material library for src/hands/.
+// Zero Math.random, zero wall clock, zero external URLs, zero DOM dependencies.
+
+import * as THREE from 'three';
+import { hashInts, hashString, mix32 } from '../core/random';
+
+export interface PbrTextureSet {
+  map: THREE.DataTexture;
+  normalMap?: THREE.DataTexture;
+  roughnessMap?: THREE.DataTexture;
+  metalnessMap?: THREE.DataTexture;
+}
+
+function clampByte(v: number): number {
+  return v < 0 ? 0 : v > 255 ? 255 : Math.round(v);
+}
+
+function coarseGrid(seed: number, salt: number, cells: number): Uint8Array {
+  const g = new Uint8Array((cells + 1) * (cells + 1));
+  for (let i = 0; i < g.length; i++) {
+    g[i] = mix32(seed ^ Math.imul(i + 1, 0x9e3779b1) ^ salt) & 255;
+  }
+  for (let y = 0; y <= cells; y++) g[y * (cells + 1) + cells] = g[y * (cells + 1)];
+  for (let x = 0; x <= cells; x++) g[cells * (cells + 1) + x] = g[x];
+  return g;
+}
+
+function sampleGrid(grid: Uint8Array, cells: number, u: number, v: number): number {
+  const fx = ((u % 1) + 1) % 1 * cells;
+  const fy = ((v % 1) + 1) % 1 * cells;
+  const ix = Math.floor(fx);
+  const iy = Math.floor(fy);
+  const tx = fx - ix;
+  const ty = fy - iy;
+  const sx = tx * tx * (3 - 2 * tx);
+  const sy = ty * ty * (3 - 2 * ty);
+  const r0 = iy * (cells + 1);
+  const r1 = (iy + 1) * (cells + 1);
+  const top = grid[r0 + ix] + (grid[r0 + ix + 1] - grid[r0 + ix]) * sx;
+  const bot = grid[r1 + ix] + (grid[r1 + ix + 1] - grid[r1 + ix]) * sx;
+  return (top + (bot - top) * sy) / 255;
+}
+
+function pixelHash(x: number, y: number, salt: number): number {
+  let n = Math.imul(x, 374761393) + Math.imul(y, 668265263) + salt;
+  n = Math.imul(n ^ (n >>> 13), 1274126177);
+  n ^= n >>> 16;
+  return (n & 255) / 255;
+}
+
+function makeDataTexture(
+  data: Uint8Array,
+  w: number,
+  h: number,
+  srgb: boolean,
+  repeat = true,
+): THREE.DataTexture {
+  const tex = new THREE.DataTexture(data, w, h, THREE.RGBAFormat, THREE.UnsignedByteType);
+  tex.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+  tex.generateMipmaps = true;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.wrapS = tex.wrapT = repeat ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function heightToNormalMap(height: Float32Array, size: number, strength: number): THREE.DataTexture {
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    const yu = ((y + size - 1) % size) * size;
+    const yd = ((y + 1) % size) * size;
+    for (let x = 0; x < size; x++) {
+      const dx = (height[y * size + ((x + 1) % size)] - height[y * size + ((x + size - 1) % size)]) * strength;
+      const dy = (height[yd + x] - height[yu + x]) * strength;
+      const inv = 1 / Math.sqrt(dx * dx + dy * dy + 1);
+      const o = (y * size + x) * 4;
+      data[o] = clampByte((-dx * inv * 0.5 + 0.5) * 255);
+      data[o + 1] = clampByte((-dy * inv * 0.5 + 0.5) * 255);
+      data[o + 2] = clampByte((inv * 0.5 + 0.5) * 255);
+      data[o + 3] = 255;
+    }
+  }
+  return makeDataTexture(data, size, size, false, true);
+}
+
+/** Carved dark charred wood handle (T-A torch shaft & brush handle). */
+export function createCharredWoodTextures(seed: number, size = 128): PbrTextureSet {
+  const salt = hashInts(seed, hashString('hands.wood'));
+  const gA = coarseGrid(seed, salt, 8);
+  const gB = coarseGrid(seed, salt ^ 0x51a7, 32);
+  const albedo = new Uint8Array(size * size * 4);
+  const rough = new Uint8Array(size * size * 4);
+  const height = new Float32Array(size * size);
+
+  for (let y = 0; y < size; y++) {
+    const v = y / size;
+    for (let x = 0; x < size; x++) {
+      const u = x / size;
+      const warp = sampleGrid(gA, 8, u, v) * 0.14;
+      const grain = Math.sin((u * 18 + warp * 12) * Math.PI * 2) * 0.5 + 0.5;
+      const fine = sampleGrid(gB, 32, u * 2, v * 0.5);
+      const grit = pixelHash(x, y, salt);
+      // Darker charring near the top of the handle (v -> 1)
+      const charFactor = 0.52 + 0.48 * (1 - Math.pow(v, 1.8) * 0.65);
+      const h = grain * 0.55 + fine * 0.35 + grit * 0.1;
+      height[y * size + x] = h;
+
+      const tone = (0.48 + 0.52 * h) * charFactor;
+      const o = (y * size + x) * 4;
+      albedo[o] = clampByte(78 * tone);
+      albedo[o + 1] = clampByte(56 * tone);
+      albedo[o + 2] = clampByte(39 * tone);
+      albedo[o + 3] = 255;
+
+      const rVal = clampByte((0.72 + (1 - h) * 0.24) * 255);
+      rough[o] = rVal;
+      rough[o + 1] = rVal;
+      rough[o + 2] = rVal;
+      rough[o + 3] = 255;
+    }
+  }
+  return {
+    map: makeDataTexture(albedo, size, size, true, true),
+    normalMap: heightToNormalMap(height, size, 3.2),
+    roughnessMap: makeDataTexture(rough, size, size, false, true),
+  };
+}
+
+/** Oil-soaked coarse woven linen/burlap head (T-A torch). */
+export function createOilLinenTextures(seed: number, size = 128): PbrTextureSet {
+  const salt = hashInts(seed, hashString('hands.linen'));
+  const gSoot = coarseGrid(seed, salt, 12);
+  const albedo = new Uint8Array(size * size * 4);
+  const rough = new Uint8Array(size * size * 4);
+  const height = new Float32Array(size * size);
+
+  for (let y = 0; y < size; y++) {
+    const v = y / size;
+    for (let x = 0; x < size; x++) {
+      const u = x / size;
+      const wx = Math.sin(u * 32 * Math.PI * 2) * 0.5 + 0.5;
+      const wy = Math.sin(v * 32 * Math.PI * 2) * 0.5 + 0.5;
+      const weave = ((x >> 2) + (y >> 2)) & 1 ? wx * 0.7 + wy * 0.3 : wy * 0.7 + wx * 0.3;
+      const soot = sampleGrid(gSoot, 12, u, v);
+      const oilStain = Math.pow(v, 1.3) * 0.55 + soot * 0.35;
+      const h = weave * 0.75 + pixelHash(x, y, salt) * 0.25;
+      height[y * size + x] = h;
+
+      const k = (0.35 + 0.65 * (1 - oilStain * 0.7)) * (0.75 + 0.25 * h);
+      const o = (y * size + x) * 4;
+      albedo[o] = clampByte(138 * k);
+      albedo[o + 1] = clampByte(112 * k);
+      albedo[o + 2] = clampByte(78 * k);
+      albedo[o + 3] = 255;
+
+      const rVal = clampByte((0.68 + (1 - oilStain) * 0.25) * 255);
+      rough[o] = rVal;
+      rough[o + 1] = rVal;
+      rough[o + 2] = rVal;
+      rough[o + 3] = 255;
+    }
+  }
+  return {
+    map: makeDataTexture(albedo, size, size, true, true),
+    normalMap: heightToNormalMap(height, size, 4.5),
+    roughnessMap: makeDataTexture(rough, size, size, false, true),
+  };
+}
+
+/** Stitched weathered leather grip wrap (T-A torch grip, wrist cuffs, belt loop). */
+export function createLeatherTextures(seed: number, size = 128, darkCord = false): PbrTextureSet {
+  const salt = hashInts(seed, hashString(darkCord ? 'hands.cord' : 'hands.leather'));
+  const gWear = coarseGrid(seed, salt, 12);
+  const gPebble = coarseGrid(seed, salt ^ 0x9931, 32);
+  const albedo = new Uint8Array(size * size * 4);
+  const rough = new Uint8Array(size * size * 4);
+  const height = new Float32Array(size * size);
+
+  for (let y = 0; y < size; y++) {
+    const v = y / size;
+    for (let x = 0; x < size; x++) {
+      const u = x / size;
+      const wear = sampleGrid(gWear, 12, u, v);
+      const pebble = sampleGrid(gPebble, 32, u, v);
+      let h = pebble * 0.65 + wear * 0.25 + pixelHash(x, y, salt) * 0.1;
+      if (darkCord) {
+        const rib = Math.sin((v * 24 + u * 2) * Math.PI * 2) * 0.5 + 0.5;
+        h = rib * 0.8 + pebble * 0.2;
+      }
+      height[y * size + x] = h;
+
+      const o = (y * size + x) * 4;
+      if (darkCord) {
+        const k = 0.45 + 0.55 * h;
+        albedo[o] = clampByte(56 * k);
+        albedo[o + 1] = clampByte(44 * k);
+        albedo[o + 2] = clampByte(34 * k);
+      } else {
+        const k = 0.62 + 0.38 * wear + (h - 0.5) * 0.18;
+        albedo[o] = clampByte(116 * k);
+        albedo[o + 1] = clampByte(66 * k);
+        albedo[o + 2] = clampByte(38 * k);
+      }
+      albedo[o + 3] = 255;
+
+      const rVal = clampByte((darkCord ? 0.82 - h * 0.15 : 0.58 + (1 - wear) * 0.26) * 255);
+      rough[o] = rVal;
+      rough[o + 1] = rVal;
+      rough[o + 2] = rVal;
+      rough[o + 3] = 255;
+    }
+  }
+  return {
+    map: makeDataTexture(albedo, size, size, true, true),
+    normalMap: heightToNormalMap(height, size, darkCord ? 5.0 : 2.8),
+    roughnessMap: makeDataTexture(rough, size, size, false, true),
+  };
+}
+
+/** Forged blackened hammered iron with worn metallic edge scrape highlights (T-B pry bar, torch cage, iron holder). */
+export function createForgedIronTextures(seed: number, size = 128, edgeWear = 0.28): PbrTextureSet {
+  const salt = hashInts(seed, hashString('hands.iron'));
+  const gHammer = coarseGrid(seed, salt, 16);
+  const gScale = coarseGrid(seed, salt ^ 0x4b1d, 32);
+  const albedo = new Uint8Array(size * size * 4);
+  const rough = new Uint8Array(size * size * 4);
+  const metal = new Uint8Array(size * size * 4);
+  const height = new Float32Array(size * size);
+
+  for (let y = 0; y < size; y++) {
+    const v = y / size;
+    for (let x = 0; x < size; x++) {
+      const u = x / size;
+      const hammer = sampleGrid(gHammer, 16, u, v);
+      const scale = sampleGrid(gScale, 32, u, v);
+      const grit = pixelHash(x, y, salt);
+      const h = hammer * 0.6 + scale * 0.3 + grit * 0.1;
+      height[y * size + x] = h;
+
+      // Subtle rust/oxide + bright steel scrapes on high ridges
+      const scrape = h > 1 - edgeWear ? (h - (1 - edgeWear)) / Math.max(edgeWear, 0.01) : 0;
+      const rust = scale < 0.28 ? (0.28 - scale) * 1.4 : 0;
+      const o = (y * size + x) * 4;
+      albedo[o] = clampByte(44 + scrape * 135 + rust * 42);
+      albedo[o + 1] = clampByte(42 + scrape * 132 + rust * 20);
+      albedo[o + 2] = clampByte(44 + scrape * 134 + rust * 8);
+      albedo[o + 3] = 255;
+
+      const rVal = clampByte((0.64 - scrape * 0.38 + rust * 0.22) * 255);
+      rough[o] = rVal;
+      rough[o + 1] = rVal;
+      rough[o + 2] = rVal;
+      rough[o + 3] = 255;
+
+      const mVal = clampByte((0.78 + scrape * 0.2 - rust * 0.35) * 255);
+      metal[o] = mVal;
+      metal[o + 1] = mVal;
+      metal[o + 2] = mVal;
+      metal[o + 3] = 255;
+    }
+  }
+  return {
+    map: makeDataTexture(albedo, size, size, true, true),
+    normalMap: heightToNormalMap(height, size, 3.6),
+    roughnessMap: makeDataTexture(rough, size, size, false, true),
+    metalnessMap: makeDataTexture(metal, size, size, false, true),
+  };
+}
+
+/** Cast verdigris-and-burnished bronze (T-C sun disc, ancient bronze key). */
+export function createVerdigrisBronzeTextures(seed: number, size = 128, patinaStrength = 0.55): PbrTextureSet {
+  const salt = hashInts(seed, hashString('hands.bronze'));
+  const gPatina = coarseGrid(seed, salt, 14);
+  const gPit = coarseGrid(seed, salt ^ 0x771a, 32);
+  const albedo = new Uint8Array(size * size * 4);
+  const rough = new Uint8Array(size * size * 4);
+  const metal = new Uint8Array(size * size * 4);
+  const height = new Float32Array(size * size);
+
+  for (let y = 0; y < size; y++) {
+    const v = y / size;
+    for (let x = 0; x < size; x++) {
+      const u = x / size;
+      const p = sampleGrid(gPatina, 14, u, v);
+      const pit = sampleGrid(gPit, 32, u, v);
+      const grit = pixelHash(x, y, salt);
+      const h = pit * 0.55 + p * 0.35 + grit * 0.1;
+      height[y * size + x] = h;
+
+      // Patina settles in lower areas; raised areas stay warm burnished bronze
+      const verdigris = Math.max(0, Math.min(1, (1 - p) * patinaStrength * 1.45));
+      const o = (y * size + x) * 4;
+      const brR = 148 * (0.75 + 0.25 * h);
+      const brG = 112 * (0.75 + 0.25 * h);
+      const brB = 58 * (0.75 + 0.25 * h);
+      const vdR = 66;
+      const vdG = 128;
+      const vdB = 104;
+
+      albedo[o] = clampByte(brR * (1 - verdigris) + vdR * verdigris);
+      albedo[o + 1] = clampByte(brG * (1 - verdigris) + vdG * verdigris);
+      albedo[o + 2] = clampByte(brB * (1 - verdigris) + vdB * verdigris);
+      albedo[o + 3] = 255;
+
+      const rVal = clampByte((0.36 + verdigris * 0.48) * 255);
+      rough[o] = rVal;
+      rough[o + 1] = rVal;
+      rough[o + 2] = rVal;
+      rough[o + 3] = 255;
+
+      const mVal = clampByte((0.88 - verdigris * 0.65) * 255);
+      metal[o] = mVal;
+      metal[o + 1] = mVal;
+      metal[o + 2] = mVal;
+      metal[o + 3] = 255;
+    }
+  }
+  return {
+    map: makeDataTexture(albedo, size, size, true, true),
+    normalMap: heightToNormalMap(height, size, 3.0),
+    roughnessMap: makeDataTexture(rough, size, size, false, true),
+    metalnessMap: makeDataTexture(metal, size, size, false, true),
+  };
+}
+
+/** Rich hammered royal yellow gold with fine scratches and warm highlights (T-F burial mask). */
+export function createHammeredGoldTextures(seed: number, size = 128): PbrTextureSet {
+  const salt = hashInts(seed, hashString('hands.gold'));
+  const gHammer = coarseGrid(seed, salt, 16);
+  const gMicro = coarseGrid(seed, salt ^ 0x33c1, 48);
+  const albedo = new Uint8Array(size * size * 4);
+  const rough = new Uint8Array(size * size * 4);
+  const height = new Float32Array(size * size);
+
+  for (let y = 0; y < size; y++) {
+    const v = y / size;
+    for (let x = 0; x < size; x++) {
+      const u = x / size;
+      const hammer = sampleGrid(gHammer, 16, u, v);
+      const micro = sampleGrid(gMicro, 48, u, v);
+      const scratch = Math.abs(Math.sin((u * 14 + v * 9 + hammer * 0.4) * Math.PI * 2)) < 0.035 ? 0.18 : 0;
+      const h = hammer * 0.55 + micro * 0.35 - scratch + pixelHash(x, y, salt) * 0.08;
+      height[y * size + x] = h;
+
+      // Rich yellow gold (kit/04-LOOK.md: never brown, never dull)
+      const k = 0.88 + 0.12 * hammer - scratch * 0.25;
+      const o = (y * size + x) * 4;
+      albedo[o] = clampByte(242 * k);
+      albedo[o + 1] = clampByte(196 * k);
+      albedo[o + 2] = clampByte(72 * k);
+      albedo[o + 3] = 255;
+
+      const rVal = clampByte((0.18 + (1 - hammer) * 0.14 + scratch * 0.35) * 255);
+      rough[o] = rVal;
+      rough[o + 1] = rVal;
+      rough[o + 2] = rVal;
+      rough[o + 3] = 255;
+    }
+  }
+  return {
+    map: makeDataTexture(albedo, size, size, true, true),
+    normalMap: heightToNormalMap(height, size, 1.8),
+    roughnessMap: makeDataTexture(rough, size, size, false, true),
+  };
+}
+
+/** Lapis lazuli & gold star-grid headdress texture (T-F gold mask). */
+export function createMaskHeaddressTextures(seed: number, size = 128): PbrTextureSet {
+  const salt = hashInts(seed, hashString('hands.mask.headdress'));
+  const albedo = new Uint8Array(size * size * 4);
+  const rough = new Uint8Array(size * size * 4);
+  const metal = new Uint8Array(size * size * 4);
+  const height = new Float32Array(size * size);
+
+  const cellsX = 12;
+  const cellsY = 10;
+
+  for (let y = 0; y < size; y++) {
+    const v = y / size;
+    const cy = Math.floor(v * cellsY);
+    const fy = v * cellsY - cy;
+    for (let x = 0; x < size; x++) {
+      const u = x / size;
+      const cx = Math.floor(u * cellsX);
+      const fx = u * cellsX - cx;
+
+      const isRib = fx < 0.12 || fx > 0.88 || fy < 0.12 || fy > 0.88;
+      const cellHash = hashInts(salt, cx, cy) & 255;
+      const missingTile = cellHash < 28; // weathered dark recesses like T-F
+
+      const dx = fx - 0.5;
+      const dy = fy - 0.5;
+      const r = Math.hypot(dx, dy);
+      const ang = Math.atan2(dy, dx);
+      const starRadius = 0.14 + 0.08 * Math.cos(ang * 5);
+      const isStar = !isRib && !missingTile && r < starRadius;
+
+      const grit = pixelHash(x, y, salt);
+      const o = (y * size + x) * 4;
+
+      if (isRib || isStar) {
+        height[y * size + x] = isRib ? 0.92 : 0.78;
+        albedo[o] = clampByte(234 * (0.9 + 0.1 * grit));
+        albedo[o + 1] = clampByte(186 * (0.9 + 0.1 * grit));
+        albedo[o + 2] = clampByte(66 * (0.9 + 0.1 * grit));
+        rough[o] = rough[o + 1] = rough[o + 2] = clampByte(0.24 * 255);
+        metal[o] = metal[o + 1] = metal[o + 2] = clampByte(0.92 * 255);
+      } else if (missingTile) {
+        height[y * size + x] = 0.12;
+        albedo[o] = clampByte(26 + grit * 14);
+        albedo[o + 1] = clampByte(24 + grit * 12);
+        albedo[o + 2] = clampByte(28 + grit * 14);
+        rough[o] = rough[o + 1] = rough[o + 2] = clampByte(0.85 * 255);
+        metal[o] = metal[o + 1] = metal[o + 2] = clampByte(0.1 * 255);
+      } else {
+        height[y * size + x] = 0.5;
+        const vein = 0.82 + 0.18 * grit;
+        albedo[o] = clampByte(34 * vein);
+        albedo[o + 1] = clampByte(58 * vein);
+        albedo[o + 2] = clampByte(138 * vein);
+        rough[o] = rough[o + 1] = rough[o + 2] = clampByte(0.32 * 255);
+        metal[o] = metal[o + 1] = metal[o + 2] = clampByte(0.12 * 255);
+      }
+      albedo[o + 3] = 255;
+      rough[o + 3] = 255;
+      metal[o + 3] = 255;
+    }
+  }
+  return {
+    map: makeDataTexture(albedo, size, size, true, true),
+    normalMap: heightToNormalMap(height, size, 4.2),
+    roughnessMap: makeDataTexture(rough, size, size, false, true),
+    metalnessMap: makeDataTexture(metal, size, size, false, true),
+  };
+}
+
+/** Sun-weathered explorer skin with fine crease & desert dust variation. */
+export function createExplorerSkinTextures(seed: number, size = 128): PbrTextureSet {
+  const salt = hashInts(seed, hashString('hands.skin'));
+  const gTone = coarseGrid(seed, salt, 10);
+  const gPore = coarseGrid(seed, salt ^ 0x229b, 32);
+  const albedo = new Uint8Array(size * size * 4);
+  const rough = new Uint8Array(size * size * 4);
+  const height = new Float32Array(size * size);
+
+  for (let y = 0; y < size; y++) {
+    const v = y / size;
+    for (let x = 0; x < size; x++) {
+      const u = x / size;
+      const tone = sampleGrid(gTone, 10, u, v);
+      const pore = sampleGrid(gPore, 32, u, v);
+      const grit = pixelHash(x, y, salt);
+      const h = pore * 0.6 + tone * 0.25 + grit * 0.15;
+      height[y * size + x] = h;
+
+      // Sun-tanned explorer skin with subtle desert dust in creases
+      const dust = pore < 0.25 ? (0.25 - pore) * 0.9 : 0;
+      const k = 0.86 + 0.14 * tone;
+      const o = (y * size + x) * 4;
+      albedo[o] = clampByte(188 * k * (1 - dust) + 172 * dust);
+      albedo[o + 1] = clampByte(138 * k * (1 - dust) + 148 * dust);
+      albedo[o + 2] = clampByte(104 * k * (1 - dust) + 112 * dust);
+      albedo[o + 3] = 255;
+
+      const rVal = clampByte((0.58 + (1 - pore) * 0.18 + dust * 0.2) * 255);
+      rough[o] = rVal;
+      rough[o + 1] = rVal;
+      rough[o + 2] = rVal;
+      rough[o + 3] = 255;
+    }
+  }
+  return {
+    map: makeDataTexture(albedo, size, size, true, true),
+    normalMap: heightToNormalMap(height, size, 1.4),
+    roughnessMap: makeDataTexture(rough, size, size, false, true),
+  };
+}
+
+/** Weathered khaki/sand canvas cuff wrap for explorer forearms. */
+export function createCanvasCuffTextures(seed: number, size = 128): PbrTextureSet {
+  const salt = hashInts(seed, hashString('hands.cuff'));
+  const gDust = coarseGrid(seed, salt, 10);
+  const albedo = new Uint8Array(size * size * 4);
+  const rough = new Uint8Array(size * size * 4);
+  const height = new Float32Array(size * size);
+
+  for (let y = 0; y < size; y++) {
+    const v = y / size;
+    for (let x = 0; x < size; x++) {
+      const u = x / size;
+      const weave = (Math.sin(u * 36 * Math.PI * 2) * 0.5 + 0.5) * 0.5 +
+        (Math.sin(v * 36 * Math.PI * 2) * 0.5 + 0.5) * 0.5;
+      const dust = sampleGrid(gDust, 10, u, v);
+      const h = weave * 0.7 + dust * 0.2 + pixelHash(x, y, salt) * 0.1;
+      height[y * size + x] = h;
+
+      const k = 0.74 + 0.26 * dust;
+      const o = (y * size + x) * 4;
+      albedo[o] = clampByte(168 * k);
+      albedo[o + 1] = clampByte(146 * k);
+      albedo[o + 2] = clampByte(110 * k);
+      albedo[o + 3] = 255;
+
+      const rVal = clampByte((0.84 + (1 - weave) * 0.12) * 255);
+      rough[o] = rVal;
+      rough[o + 1] = rVal;
+      rough[o + 2] = rVal;
+      rough[o + 3] = 255;
+    }
+  }
+  return {
+    map: makeDataTexture(albedo, size, size, true, true),
+    normalMap: heightToNormalMap(height, size, 2.5),
+    roughnessMap: makeDataTexture(rough, size, size, false, true),
+  };
+}
+
+/** Deterministic teardrop flame alpha/color texture (for torch flame layers). */
+export function createFlameTexture(size = 64): THREE.DataTexture {
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    // v = 0 at bottom (base), v = 1 at top (tip)
+    const v = 1 - (y + 0.5) / size;
+    for (let x = 0; x < size; x++) {
+      const u = ((x + 0.5) / size) * 2 - 1;
+      const width = Math.max(0.05, Math.sin(Math.pow(v, 0.65) * Math.PI) * (1 - v * 0.45));
+      const d = Math.hypot(u / width, (v - 0.35) / 0.65);
+      const a = Math.max(0, 1 - d);
+      const smooth = a * a * (3 - 2 * a);
+      const core = Math.max(0, 1 - d * 1.65);
+      const o = (y * size + x) * 4;
+      data[o] = clampByte(255 * Math.min(1, smooth * 1.25));
+      data[o + 1] = clampByte(255 * Math.min(1, smooth * 0.55 + core * 0.65));
+      data[o + 2] = clampByte(255 * Math.min(1, core * 0.72));
+      data[o + 3] = clampByte(255 * smooth);
+    }
+  }
+  return makeDataTexture(data, size, size, true, false);
+}
+
+/** Shared seeded PBR material library for the entire hands unit (minimizes texture memory & draw state). */
+export class HandsMaterialLibrary {
+  readonly seed: number;
+  readonly textures: THREE.DataTexture[] = [];
+  readonly materials: THREE.Material[] = [];
+
+  readonly charredWood: THREE.MeshStandardMaterial;
+  readonly oilLinen: THREE.MeshStandardMaterial;
+  readonly leather: THREE.MeshStandardMaterial;
+  readonly darkCord: THREE.MeshStandardMaterial;
+  readonly forgedIron: THREE.MeshStandardMaterial;
+  readonly wornSteel: THREE.MeshStandardMaterial;
+  readonly agedBrass: THREE.MeshStandardMaterial;
+  readonly verdigrisBronze: THREE.MeshStandardMaterial;
+  readonly burnishedBronze: THREE.MeshStandardMaterial;
+  readonly hammeredGold: THREE.MeshStandardMaterial;
+  readonly maskHeaddress: THREE.MeshStandardMaterial;
+  readonly lapisInlay: THREE.MeshStandardMaterial;
+  readonly turquoiseInlay: THREE.MeshStandardMaterial;
+  readonly carnelianInlay: THREE.MeshStandardMaterial;
+  readonly obsidianGlass: THREE.MeshStandardMaterial;
+  readonly ivorySclera: THREE.MeshStandardMaterial;
+  readonly explorerSkin: THREE.MeshStandardMaterial;
+  readonly canvasCuff: THREE.MeshStandardMaterial;
+  readonly emberGlow: THREE.MeshStandardMaterial;
+  readonly flameOuter: THREE.MeshBasicMaterial;
+  readonly flameCore: THREE.MeshBasicMaterial;
+  readonly brushBristle: THREE.MeshStandardMaterial;
+
+  constructor(seed: number, textureSize = 128) {
+    this.seed = seed >>> 0;
+
+    const regSet = (s: PbrTextureSet) => {
+      this.textures.push(s.map);
+      if (s.normalMap) this.textures.push(s.normalMap);
+      if (s.roughnessMap) this.textures.push(s.roughnessMap);
+      if (s.metalnessMap) this.textures.push(s.metalnessMap);
+      return s;
+    };
+    const regMat = <T extends THREE.Material>(m: T): T => {
+      this.materials.push(m);
+      return m;
+    };
+
+    const wood = regSet(createCharredWoodTextures(this.seed, textureSize));
+    const linen = regSet(createOilLinenTextures(this.seed, textureSize));
+    const leather = regSet(createLeatherTextures(this.seed, textureSize, false));
+    const cord = regSet(createLeatherTextures(this.seed, textureSize, true));
+    const iron = regSet(createForgedIronTextures(this.seed, textureSize, 0.25));
+    const bronze = regSet(createVerdigrisBronzeTextures(this.seed, textureSize, 0.62));
+    const gold = regSet(createHammeredGoldTextures(this.seed, textureSize));
+    const headdress = regSet(createMaskHeaddressTextures(this.seed, textureSize));
+    const skin = regSet(createExplorerSkinTextures(this.seed, textureSize));
+    const cuff = regSet(createCanvasCuffTextures(this.seed, textureSize));
+    const flameTex = createFlameTexture(64);
+    this.textures.push(flameTex);
+
+    this.charredWood = regMat(new THREE.MeshStandardMaterial({
+      name: 'hands_charred_wood',
+      map: wood.map,
+      normalMap: wood.normalMap,
+      roughnessMap: wood.roughnessMap,
+      roughness: 0.9,
+      metalness: 0.04,
+    }));
+
+    this.oilLinen = regMat(new THREE.MeshStandardMaterial({
+      name: 'hands_oil_linen',
+      map: linen.map,
+      normalMap: linen.normalMap,
+      roughnessMap: linen.roughnessMap,
+      roughness: 0.92,
+      metalness: 0.02,
+    }));
+
+    this.leather = regMat(new THREE.MeshStandardMaterial({
+      name: 'hands_leather',
+      map: leather.map,
+      normalMap: leather.normalMap,
+      roughnessMap: leather.roughnessMap,
+      roughness: 0.78,
+      metalness: 0.04,
+    }));
+
+    this.darkCord = regMat(new THREE.MeshStandardMaterial({
+      name: 'hands_dark_cord',
+      map: cord.map,
+      normalMap: cord.normalMap,
+      roughnessMap: cord.roughnessMap,
+      roughness: 0.88,
+      metalness: 0.02,
+    }));
+
+    this.forgedIron = regMat(new THREE.MeshStandardMaterial({
+      name: 'hands_forged_iron',
+      map: iron.map,
+      normalMap: iron.normalMap,
+      roughnessMap: iron.roughnessMap,
+      metalnessMap: iron.metalnessMap,
+      roughness: 0.68,
+      metalness: 0.86,
+    }));
+
+    this.wornSteel = regMat(new THREE.MeshStandardMaterial({
+      name: 'hands_worn_steel',
+      color: new THREE.Color('#c8ccd0'),
+      normalMap: iron.normalMap,
+      roughness: 0.28,
+      metalness: 0.95,
+    }));
+
+    this.agedBrass = regMat(new THREE.MeshStandardMaterial({
+      name: 'hands_aged_brass',
+      color: new THREE.Color('#b69148'),
+      normalMap: gold.normalMap,
+      roughnessMap: gold.roughnessMap,
+      roughness: 0.42,
+      metalness: 0.88,
+    }));
+
+    this.verdigrisBronze = regMat(new THREE.MeshStandardMaterial({
+      name: 'hands_verdigris_bronze',
+      map: bronze.map,
+      normalMap: bronze.normalMap,
+      roughnessMap: bronze.roughnessMap,
+      metalnessMap: bronze.metalnessMap,
+      roughness: 0.72,
+      metalness: 0.76,
+    }));
+
+    this.burnishedBronze = regMat(new THREE.MeshStandardMaterial({
+      name: 'hands_burnished_bronze',
+      color: new THREE.Color('#d2a24c'),
+      normalMap: gold.normalMap,
+      roughnessMap: gold.roughnessMap,
+      roughness: 0.28,
+      metalness: 0.92,
+    }));
+
+    this.hammeredGold = regMat(new THREE.MeshStandardMaterial({
+      name: 'hands_hammered_gold',
+      map: gold.map,
+      normalMap: gold.normalMap,
+      roughnessMap: gold.roughnessMap,
+      roughness: 0.22,
+      metalness: 0.96,
+    }));
+
+    this.maskHeaddress = regMat(new THREE.MeshStandardMaterial({
+      name: 'hands_mask_headdress',
+      map: headdress.map,
+      normalMap: headdress.normalMap,
+      roughnessMap: headdress.roughnessMap,
+      metalnessMap: headdress.metalnessMap,
+      roughness: 0.45,
+      metalness: 0.75,
+    }));
+
+    this.lapisInlay = regMat(new THREE.MeshStandardMaterial({
+      name: 'hands_lapis_inlay',
+      color: new THREE.Color('#1f3b8c'),
+      roughness: 0.28,
+      metalness: 0.1,
+    }));
+
+    this.turquoiseInlay = regMat(new THREE.MeshStandardMaterial({
+      name: 'hands_turquoise_inlay',
+      color: new THREE.Color('#2fa39a'),
+      roughness: 0.3,
+      metalness: 0.08,
+    }));
+
+    this.carnelianInlay = regMat(new THREE.MeshStandardMaterial({
+      name: 'hands_carnelian_inlay',
+      color: new THREE.Color('#a62d22'),
+      roughness: 0.26,
+      metalness: 0.08,
+    }));
+
+    this.obsidianGlass = regMat(new THREE.MeshStandardMaterial({
+      name: 'hands_obsidian_glass',
+      color: new THREE.Color('#101116'),
+      roughness: 0.12,
+      metalness: 0.15,
+    }));
+
+    this.ivorySclera = regMat(new THREE.MeshStandardMaterial({
+      name: 'hands_ivory_sclera',
+      color: new THREE.Color('#e8e0cf'),
+      roughness: 0.25,
+      metalness: 0.02,
+    }));
+
+    this.explorerSkin = regMat(new THREE.MeshStandardMaterial({
+      name: 'hands_explorer_skin',
+      map: skin.map,
+      normalMap: skin.normalMap,
+      roughnessMap: skin.roughnessMap,
+      roughness: 0.68,
+      metalness: 0.02,
+    }));
+
+    this.canvasCuff = regMat(new THREE.MeshStandardMaterial({
+      name: 'hands_canvas_cuff',
+      map: cuff.map,
+      normalMap: cuff.normalMap,
+      roughnessMap: cuff.roughnessMap,
+      roughness: 0.9,
+      metalness: 0.02,
+    }));
+
+    this.emberGlow = regMat(new THREE.MeshStandardMaterial({
+      name: 'hands_ember_glow',
+      color: new THREE.Color('#2a1208'),
+      emissive: new THREE.Color('#ff5210'),
+      emissiveIntensity: 2.2,
+      roughness: 0.85,
+      metalness: 0.05,
+    }));
+
+    this.flameOuter = regMat(new THREE.MeshBasicMaterial({
+      name: 'hands_flame_outer',
+      map: flameTex,
+      color: new THREE.Color('#ff8c24'),
+      transparent: true,
+      opacity: 0.92,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    }));
+
+    this.flameCore = regMat(new THREE.MeshBasicMaterial({
+      name: 'hands_flame_core',
+      map: flameTex,
+      color: new THREE.Color('#fff2b8'),
+      transparent: true,
+      opacity: 0.96,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    }));
+
+    this.brushBristle = regMat(new THREE.MeshStandardMaterial({
+      name: 'hands_brush_bristle',
+      color: new THREE.Color('#b89b6e'),
+      roughness: 0.94,
+      metalness: 0.02,
+    }));
+  }
+
+  /** Estimates RGBA8 + mip chain GPU memory in bytes for all textures in this library. */
+  estimateTextureMemoryBytes(): number {
+    let bytes = 0;
+    for (const tex of this.textures) {
+      const img = tex.image as { width?: number; height?: number } | undefined;
+      const w = img?.width ?? 0;
+      const h = img?.height ?? 0;
+      // RGBA8 with mipmap chain (~4/3 multiplier)
+      bytes += Math.ceil((w * h * 4 * 4) / 3);
+    }
+    return bytes;
+  }
+
+  dispose(): void {
+    for (const t of this.textures) t.dispose();
+    for (const m of this.materials) m.dispose();
+  }
+}
