@@ -238,19 +238,46 @@ export function validateCutList(cutList, config, { root = ROOT, checkDisk = true
   };
 }
 
+export function getLabelBandHeight(height) {
+  return Math.max(32, Math.round((height * 0.055) / 2) * 2);
+}
+
+export function formatShotLabel(shot) {
+  const barRange =
+    shot.startBar === shot.endBar ? `bar ${shot.startBar}` : `bars ${shot.startBar}-${shot.endBar}`;
+  const secs = Number(shot.durationSeconds).toFixed(1);
+  return `${shot.id} - M${shot.moment} - ${shot.unit} - ${shot.picture} - ${barRange} (${secs}s)`;
+}
+
+export function buildShotLabelFilter({ shot, fontPath, pictureHeight, bandHeight }) {
+  const fontSize = Math.max(14, Math.round(bandHeight * 0.45));
+  const escapedText = escapeDrawtextValue(formatShotLabel(shot));
+  const escapedFont = escapeDrawtextValue(fontPath);
+  // Placed strictly inside the dark band below the picture (y >= pictureHeight), never across the picture.
+  return (
+    `drawtext=fontfile='${escapedFont}':text='${escapedText}'` +
+    `:fontsize=${fontSize}:fontcolor=0xD9D0BE` +
+    `:box=0:borderw=0` +
+    `:x=(w-text_w)/2:y=${pictureHeight}+round((${bandHeight}-text_h)/2)`
+  );
+}
+
 export function buildFilterComplex(timeline, { width, height, fps, fontPath }) {
   const chains = [];
   const concatInputs = [];
+  const bandHeight = getLabelBandHeight(height);
+  const pictureHeight = height - bandHeight;
 
   for (let i = 0; i < timeline.length; i += 1) {
     const shot = timeline[i];
     const filters = [
-      `scale=${width}:${height}:force_original_aspect_ratio=decrease`,
-      `pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2:black`,
+      `scale=${width}:${pictureHeight}:force_original_aspect_ratio=decrease`,
+      `pad=${width}:${height}:(ow-iw)/2:(${pictureHeight}-ih)/2:0x0C0906`,
       'setsar=1',
       `loop=loop=${shot.frames - 1}:size=1:start=0`,
       `setpts=N/(${fps}*TB)`,
       `fps=${fps}`,
+      buildShotLabelFilter({ shot, fontPath, pictureHeight, bandHeight }),
     ];
     if (shot.pickupMessage) {
       const startSeconds = shot.pickupMessage.startOffsetSeconds ?? 0;
@@ -261,7 +288,7 @@ export function buildFilterComplex(timeline, { width, height, fps, fontPath }) {
           fontPath,
           startSeconds,
           endSeconds,
-          height,
+          height: pictureHeight,
         }),
       );
     }

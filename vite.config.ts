@@ -60,7 +60,9 @@ function shippedNotices() {
     name: 'dte-shipped-notices',
     generateBundle(this: any, _options: any, bundle: Record<string, any>) {
       const dirs = new Set<string>();
+      const assetNames: string[] = [];
       for (const item of Object.values(bundle)) {
+        if (item.fileName) assetNames.push(item.fileName);
         if (item.type === 'chunk' && item.modules) {
           for (const id of Object.keys(item.modules)) {
             const root = packageRootFromId(id);
@@ -68,7 +70,7 @@ function shippedNotices() {
           }
         }
       }
-      const records = collectShippedNotices([...dirs]);
+      const records = collectShippedNotices([...dirs], { assetNames });
       this.emitFile({
         type: 'asset',
         fileName: 'THIRD-PARTY-NOTICES.txt',

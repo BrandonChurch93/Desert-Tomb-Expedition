@@ -8,6 +8,7 @@
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
 import { join, relative, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { validateNoticesFile } from './lib/notices.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -133,8 +134,18 @@ function main() {
   const names = machineNamedIn(dist);
   console.log(`the build record that ships (build-record.json) names the machine that built it: ${names ? 'YES, FAIL' : 'no'}`);
   const noticesPath = join(dist, 'THIRD-PARTY-NOTICES.txt');
-  const hasNotices = existsSync(noticesPath) && statSync(noticesPath).size > 200;
-  console.log(`shipped third-party notices (THIRD-PARTY-NOTICES.txt): ${hasNotices ? 'present (' + statSync(noticesPath).size + ' bytes)' : 'MISSING, FAIL'}`);
+  const distRelFiles = walk(dist).map((f) => relative(dist, f).split('\\').join('/'));
+  const noticesValidation = existsSync(noticesPath)
+    ? validateNoticesFile(readFileSync(noticesPath, 'utf8'), distRelFiles)
+    : { ok: false, errors: ['THIRD-PARTY-NOTICES.txt is missing.'] };
+  const hasNotices = noticesValidation.ok;
+  console.log(
+    `shipped third-party notices (THIRD-PARTY-NOTICES.txt): ${
+      hasNotices
+        ? 'present and valid (' + statSync(noticesPath).size + ' bytes)'
+        : 'FAIL (' + noticesValidation.errors.join('; ') + ')'
+    }`,
+  );
   const ok = r.ok && !names && hasNotices;
   console.log(ok ? 'dist-check: PASS' : 'dist-check: FAIL');
   process.exit(ok ? 0 : 1);

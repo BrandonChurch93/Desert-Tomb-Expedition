@@ -6,6 +6,9 @@ import {
   buildDrawtextFilter,
   buildFilterComplex,
   buildRoughCutFilename,
+  buildShotLabelFilter,
+  formatShotLabel,
+  getLabelBandHeight,
   resolveSerifFont,
   validateCutList,
 } from './animatic.mjs';
@@ -148,17 +151,46 @@ describe('cut/cut-list.json and tools/animatic.mjs', () => {
     expect(drawtext).toContain("enable='between(t,0.400,2.800)'");
   });
 
-  it('builds a filter graph with exactly one drawtext overlay across all shots', () => {
+  it('renders a small shot label strictly in the dark band under each picture, never across it', () => {
     const result = validateCutList(realCutList, config, { root: ROOT, checkDisk: true });
     const fontPath = resolveSerifFont();
+    const height = config.formats.preview.height;
+    const bandHeight = getLabelBandHeight(height);
+    const pictureHeight = height - bandHeight;
+    expect(bandHeight).toBeGreaterThanOrEqual(32);
+    expect(pictureHeight).toBeLessThan(height);
+
+    const shot = result.timeline[0];
+    const labelText = formatShotLabel(shot);
+    expect(labelText).toContain(shot.id);
+    expect(labelText).toContain(`M${shot.moment}`);
+    expect(labelText).toContain(shot.picture);
+
+    const labelFilter = buildShotLabelFilter({ shot, fontPath, pictureHeight, bandHeight });
+    expect(labelFilter).toContain(`y=${pictureHeight}+round((${bandHeight}-text_h)/2)`);
+    expect(labelFilter).toContain('box=0');
+    expect(labelFilter).toContain('borderw=0');
+  });
+
+  it('builds a filter graph with one under-frame shot label per shot and one pick-up message overlay', () => {
+    const result = validateCutList(realCutList, config, { root: ROOT, checkDisk: true });
+    const fontPath = resolveSerifFont();
+    const width = config.formats.preview.width;
+    const height = config.formats.preview.height;
+    const bandHeight = getLabelBandHeight(height);
+    const pictureHeight = height - bandHeight;
     const graph = buildFilterComplex(result.timeline, {
-      width: config.formats.preview.width,
-      height: config.formats.preview.height,
+      width,
+      height,
       fps: config.film.fps,
       fontPath,
     });
     const drawtextMatches = graph.match(/drawtext=/g) ?? [];
-    expect(drawtextMatches).toHaveLength(1);
+    expect(drawtextMatches).toHaveLength(result.timeline.length + 1);
+    const pickupMatches = graph.match(/Take the torch\./g) ?? [];
+    expect(pickupMatches).toHaveLength(1);
+    expect(graph).toContain(`scale=${width}:${pictureHeight}:force_original_aspect_ratio=decrease`);
+    expect(graph).toContain(`pad=${width}:${height}:(ow-iw)/2:(${pictureHeight}-ih)/2:0x0C0906`);
     expect(graph).toContain(`concat=n=${result.timeline.length}:v=1:a=0[vout]`);
   });
 });
