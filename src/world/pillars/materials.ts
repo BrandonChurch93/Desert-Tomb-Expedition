@@ -1,0 +1,235 @@
+// Shared PBR material palette for Area 4 (The hall of pillars).
+// Matches config/look.json recipes and kit/04-LOOK.md; all textures from createPillarsTextureAtlas.
+
+import * as THREE from 'three';
+import type { PillarsTextureAtlas } from './textures';
+
+export interface PillarsMaterials {
+  readonly sandstoneFloor: THREE.MeshStandardMaterial;
+  readonly sandstoneWallRelief: THREE.MeshStandardMaterial;
+  readonly carvedSandstone: THREE.MeshStandardMaterial;
+  readonly ceilingStone: THREE.MeshStandardMaterial;
+  readonly gildedColumn: THREE.MeshStandardMaterial;
+  readonly sunSealGold: THREE.MeshStandardMaterial;
+  readonly patinatedBronze: THREE.MeshStandardMaterial;
+  readonly polishedMirrorBronze: THREE.MeshStandardMaterial;
+  readonly forgedIron: THREE.MeshStandardMaterial;
+  readonly darkOilBed: THREE.MeshStandardMaterial;
+  readonly sandDrift: THREE.MeshStandardMaterial;
+  readonly cobweb: THREE.MeshStandardMaterial;
+  readonly flameCore: THREE.MeshBasicMaterial;
+  readonly flameOuter: THREE.MeshBasicMaterial;
+  readonly sunShaft: THREE.MeshBasicMaterial;
+  readonly mirrorBeam: THREE.MeshBasicMaterial;
+  readonly dustMote: THREE.MeshBasicMaterial;
+  readonly dispose: () => void;
+}
+
+export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMaterials {
+  const sandstoneFloor = new THREE.MeshStandardMaterial({
+    name: 'pillars_sandstone_floor',
+    map: atlas.sandstoneFloor.map,
+    roughnessMap: atlas.sandstoneFloor.roughnessMap,
+    bumpMap: atlas.sandstoneFloor.bumpMap,
+    bumpScale: 0.045,
+    roughness: 0.88,
+    metalness: 0.03,
+  });
+
+  const sandstoneWallRelief = new THREE.MeshStandardMaterial({
+    name: 'pillars_sandstone_wall_relief',
+    map: atlas.sandstoneWallRelief.map,
+    roughnessMap: atlas.sandstoneWallRelief.roughnessMap,
+    bumpMap: atlas.sandstoneWallRelief.bumpMap,
+    bumpScale: 0.06,
+    roughness: 0.9,
+    metalness: 0.02,
+  });
+
+  const carvedSandstone = new THREE.MeshStandardMaterial({
+    name: 'pillars_carved_sandstone',
+    map: atlas.sandstoneFloor.map,
+    roughnessMap: atlas.sandstoneFloor.roughnessMap,
+    bumpMap: atlas.sandstoneFloor.bumpMap,
+    bumpScale: 0.04,
+    color: 0xa69072,
+    roughness: 0.88,
+    metalness: 0.03,
+  });
+
+  const ceilingStone = new THREE.MeshStandardMaterial({
+    name: 'pillars_ceiling_stone',
+    map: atlas.ceilingStone.map,
+    roughnessMap: atlas.ceilingStone.roughnessMap,
+    bumpMap: atlas.ceilingStone.bumpMap,
+    bumpScale: 0.055,
+    roughness: 0.92,
+    metalness: 0.02,
+  });
+
+  const gildedColumn = new THREE.MeshStandardMaterial({
+    name: 'pillars_gilded_column',
+    map: atlas.gildedColumn.map,
+    roughnessMap: atlas.gildedColumn.roughnessMap,
+    bumpMap: atlas.gildedColumn.bumpMap,
+    bumpScale: 0.05,
+    roughness: 0.42,
+    metalness: 0.72,
+  });
+
+  // Sun seal gold: rich hammered gold with beam-driven emissive modulation (starts 0 in dark state)
+  const sunSealGold = new THREE.MeshStandardMaterial({
+    name: 'pillars_sun_seal_gold',
+    map: atlas.hammeredGold.map,
+    roughnessMap: atlas.hammeredGold.roughnessMap,
+    bumpMap: atlas.hammeredGold.bumpMap,
+    bumpScale: 0.03,
+    color: 0xf4c450,
+    roughness: 0.2,
+    metalness: 0.95,
+    emissive: new THREE.Color(0xffbe42),
+    emissiveIntensity: 0.0,
+  });
+
+  const patinatedBronze = new THREE.MeshStandardMaterial({
+    name: 'pillars_patinated_bronze',
+    map: atlas.patinatedBronze.map,
+    roughnessMap: atlas.patinatedBronze.roughnessMap,
+    bumpMap: atlas.patinatedBronze.bumpMap,
+    bumpScale: 0.028,
+    roughness: 0.42,
+    metalness: 0.74,
+  });
+
+  const polishedMirrorBronze = new THREE.MeshStandardMaterial({
+    name: 'pillars_polished_mirror_bronze',
+    map: atlas.hammeredGold.map,
+    roughnessMap: atlas.hammeredGold.roughnessMap,
+    color: 0xebd197,
+    roughness: 0.14,
+    metalness: 0.94,
+  });
+
+  const forgedIron = new THREE.MeshStandardMaterial({
+    name: 'pillars_forged_iron',
+    color: 0x262422,
+    roughness: 0.56,
+    metalness: 0.84,
+  });
+
+  const darkOilBed = new THREE.MeshStandardMaterial({
+    name: 'pillars_dark_oil_bed',
+    color: 0x16110c,
+    roughness: 0.18,
+    metalness: 0.12,
+  });
+
+  const sandDrift = new THREE.MeshStandardMaterial({
+    name: 'pillars_sand_drift',
+    color: 0xc9a675,
+    roughness: 0.94,
+    metalness: 0.0,
+  });
+
+  const cobweb = new THREE.MeshStandardMaterial({
+    name: 'pillars_cobweb',
+    color: 0xcdc4b4,
+    roughness: 0.95,
+    metalness: 0.0,
+    transparent: true,
+    opacity: 0.24,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+
+  const flameCore = new THREE.MeshBasicMaterial({
+    name: 'pillars_flame_core',
+    color: 0xfff4d6,
+    transparent: true,
+    opacity: 0.94,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+
+  const flameOuter = new THREE.MeshBasicMaterial({
+    name: 'pillars_flame_outer',
+    color: 0xff8c2e,
+    transparent: true,
+    opacity: 0.62,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+  });
+
+  const sunShaft = new THREE.MeshBasicMaterial({
+    name: 'pillars_sun_shaft',
+    color: 0xffe8c8,
+    transparent: true,
+    opacity: 0.14,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+  });
+
+  const mirrorBeam = new THREE.MeshBasicMaterial({
+    name: 'pillars_mirror_beam',
+    color: 0xf8df9c,
+    transparent: true,
+    opacity: 0.24,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+  });
+
+  const dustMote = new THREE.MeshBasicMaterial({
+    name: 'pillars_dust_mote',
+    color: 0xf5d69e,
+    transparent: true,
+    opacity: 0.56,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+
+  const all: THREE.Material[] = [
+    sandstoneFloor,
+    sandstoneWallRelief,
+    carvedSandstone,
+    ceilingStone,
+    gildedColumn,
+    sunSealGold,
+    patinatedBronze,
+    polishedMirrorBronze,
+    forgedIron,
+    darkOilBed,
+    sandDrift,
+    cobweb,
+    flameCore,
+    flameOuter,
+    sunShaft,
+    mirrorBeam,
+    dustMote,
+  ];
+
+  return {
+    sandstoneFloor,
+    sandstoneWallRelief,
+    carvedSandstone,
+    ceilingStone,
+    gildedColumn,
+    sunSealGold,
+    patinatedBronze,
+    polishedMirrorBronze,
+    forgedIron,
+    darkOilBed,
+    sandDrift,
+    cobweb,
+    flameCore,
+    flameOuter,
+    sunShaft,
+    mirrorBeam,
+    dustMote,
+    dispose: () => {
+      for (const m of all) m.dispose();
+    },
+  };
+}
