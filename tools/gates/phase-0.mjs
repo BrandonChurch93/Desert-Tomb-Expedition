@@ -290,31 +290,38 @@ export default async function phase0({ root, config, L, pictures }) {
   {
     let pkg = null;
     try { pkg = JSON.parse(readText(root, 'package.json')); } catch { /* said in 7 */ }
-    const testFiles = existsSync(join(root, 'tests')) ? readdirSync(join(root, 'tests'), { recursive: true }).map(String).filter((f) => /\.test\.(mjs|js|ts)$/.test(f)) : [];
-    const configTests = testFiles.filter((f) => /config/i.test(f));
+    // Test files, wherever the scaffold keeps them (src/, tools/, tests/), tracked or not yet committed.
+    const testFiles = (git(root, ['ls-files', '-co', '--exclude-standard', '--', 'src', 'tools', 'tests']) ?? '').split('\n').filter((f) => /\.test\.(mjs|js|ts)$/.test(f));
+    const configTests = testFiles.filter((f) => /config/i.test(f.split('/').pop()));
     if (!pkg?.scripts?.test) L.fail('tests: package.json has no "test" script yet, so `npm test` cannot run and nothing is shown green');
     else if (!existsSync(join(root, 'node_modules'))) L.fail('tests: node_modules/ is not there, so `npm test` cannot run: run `npm ci` at the root of the repo first');
     else {
-      const t = run(root, 'npm', ['test', '--silent'], 600000);
+      const t = run(root, 'npm', ['test'], 600000);
       const out = join(root, 'out', 'work', 'gates');
       mkdirSync(out, { recursive: true });
       writeFileSync(join(out, 'phase-0-npm-test.txt'), t.out);
       const tail = clip(t.out.replace(/\u001b\[[0-9;]*m/g, '').trim().split('\n').filter((l) => /Tests?\s|Test Files/.test(l)).join(' | '), 160);
-      if (t.code === 0) L.pass(`tests: \`npm test\` ended with code 0 (${tail || 'its output: out/work/gates/phase-0-npm-test.txt'}); ${testFiles.length} test file(s) under tests/`);
+      const plain = t.out.replace(/\u001b\[[0-9;]*m/g, '');
+      if (t.code === 0) L.pass(`tests: \`npm test\` ended with code 0 (${tail || 'its output: out/work/gates/phase-0-npm-test.txt'}); ${testFiles.length} test file(s) under src/, tools/ and tests/`);
       else L.fail(`tests: \`npm test\` ${t.code === null ? 'did not end in 10 minutes' : `ended with code ${t.code}`} (${tail || 'no summary'}); its output: out/work/gates/phase-0-npm-test.txt`);
-      if (!configTests.length) L.fail('config validation: no test file under tests/ has "config" in its name, so the config validation and its failure tests are not shown to have run');
-      else if (t.code === 0) L.pass(`config validation: its tests ran in that run and are green (${configTests.map((f) => `tests/${f}`).join(', ')})`);
-      else L.fail(`config validation: its tests (${configTests.map((f) => `tests/${f}`).join(', ')}) are not shown green: \`npm test\` did not end with code 0`);
+      const ran = configTests.filter((f) => plain.includes(f));
+      if (!configTests.length) L.fail('config validation: no test file under src/, tools/ or tests/ has "config" in its name, so the config validation and its failure tests are not shown to have run');
+      else if (t.code !== 0) L.fail(`config validation: its tests (${configTests.join(', ')}) are not shown green: \`npm test\` did not end with code 0`);
+      else if (ran.length) L.pass(`config validation: its tests ran in that run and are green (${ran.join(', ')})`);
+      else L.look(`config validation: \`npm test\` is green, and its output does not name ${configTests.join(', ')}. Confirm in out/work/gates/phase-0-npm-test.txt that the config validation and its failure tests ran`);
     }
     const lib = join(root, 'tools', 'lib', 'config.mjs');
     if (!existsSync(lib)) L.fail('config validation: tools/lib/config.mjs is not there, so the config cannot be validated by its own code');
     else {
       try {
         const mod = await import(pathToFileURL(lib).href);
-        const report = typeof mod.checkConfig === 'function' ? mod.checkConfig(JSON.parse(readFileSync(join(root, 'config', 'showcase.json'), 'utf8'))) : null;
-        if (report === null || typeof report.ok !== 'boolean') L.look('config validation: tools/lib/config.mjs is there and gives no `checkConfig(config)` with an `ok` this gate can read. Confirm that `npm test` holds the validation of config/showcase.json and its failure tests');
+        // The scaffold's shape: checkConfig({ root }) gives { config, report }, report.ok and report.errors.
+        const got = typeof mod.checkConfig === 'function' ? mod.checkConfig({ root }) : null;
+        const report = got && typeof got === 'object' ? (got.report ?? got) : null;
+        const errors = report && Array.isArray(report.errors) ? report.errors.map((e) => (typeof e === 'string' ? e : e.message ?? JSON.stringify(e))) : [];
+        if (report === null || typeof report.ok !== 'boolean') L.look('config validation: tools/lib/config.mjs is there and gives no `checkConfig({ root })` with a report whose `ok` this gate can read. Confirm that `npm test` holds the validation of config/showcase.json and its failure tests');
         else if (report.ok) L.pass('config validation: `checkConfig` of tools/lib/config.mjs passes config/showcase.json');
-        else L.fail(`config validation: \`checkConfig\` of tools/lib/config.mjs does not pass config/showcase.json${Array.isArray(report.errors) && report.errors.length ? `: ${clip(report.errors.join('; '), 200)}` : ''}`);
+        else L.fail(`config validation: \`checkConfig\` of tools/lib/config.mjs does not pass config/showcase.json${errors.length ? `: ${clip(errors.join('; '), 200)}` : ''}`);
       } catch (e) { L.fail(`config validation: tools/lib/config.mjs could not be run: ${clip(e.message, 120)}`); }
     }
   }
