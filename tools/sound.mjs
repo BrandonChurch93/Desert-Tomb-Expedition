@@ -883,9 +883,9 @@ export async function executeCauseTest({ root = ROOT, credHandle = '', noPush = 
 
     if (chosenFormat.startsWith('pcm_')) {
       const rate = Number(chosenFormat.split('_')[1]) || 48000;
-      execFileSync('ffmpeg', ['-y', '-f', 's16le', '-ar', String(rate), '-ac', '1', '-i', rawOut, outPath], { stdio: 'pipe' });
+      execFileSync('ffmpeg', ['-y', '-f', 's16le', '-ar', String(rate), '-ac', '2', '-i', rawOut, outPath], { stdio: 'pipe' });
     } else {
-      execFileSync('ffmpeg', ['-y', '-i', rawOut, '-ar', '48000', '-ac', '1', outPath], { stdio: 'pipe' });
+      execFileSync('ffmpeg', ['-y', '-i', rawOut, '-ar', '48000', '-ac', '2', outPath], { stdio: 'pipe' });
     }
 
     let checkRes = checkAudioFile(outPath, {

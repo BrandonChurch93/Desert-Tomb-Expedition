@@ -1,5 +1,5 @@
 {
-  "note": "One-time Row 1 remakes for the 13 cues that failed blind audio evaluation (evaluate_audio) on Dec 2, 2026 (manager item 5). Every prompt ends with elevenlabs.promptEnding and names no room, open air, or film (kit/12-SOUND.md line 70). HELD pending manager's full mail.",
+  "note": "VOID by the manager, Dec 2, 2026, 11:04 PM MT (Part 2): these 13 remakes were planned from automated audio descriptions that proved unreliable on short recordings. Not bought.",
   "remakes": [
     {
       "id": "F04",
@@ -27,13 +27,13 @@
     },
     {
       "id": "H16",
-      "seconds": 1.0,
+      "seconds": 1,
       "loop": false,
       "prompt": "Burning wooden pitch torch swung swiftly, low rushing flame whoosh and warm fire flutter, close and dry, recorded in a quiet room, real materials, no music, no melody, no voice"
     },
     {
       "id": "H26",
-      "seconds": 1.0,
+      "seconds": 1,
       "loop": false,
       "prompt": "Soft dry horsehair bristle brush sweeping fine loose sand grains off rough carved sandstone with gentle gritty whisper, close and dry, recorded in a quiet room, real materials, no music, no melody, no voice"
     },
@@ -57,27 +57,28 @@
     },
     {
       "id": "H18",
-      "seconds": 2.0,
+      "seconds": 2,
       "loop": false,
       "prompt": "Wide shallow iron bowl of lamp oil igniting with a deep low flame whoomp and steady warm wood-fire crackle, close and dry, recorded in a quiet room, real materials, no music, no melody, no voice"
     },
     {
       "id": "U04",
-      "seconds": 2.0,
+      "seconds": 2,
       "loop": false,
       "prompt": "Massive rough limestone slabs grinding together and slamming shut with deep muted rock impact and falling dry dust, close and dry, recorded in a quiet room, real materials, no music, no melody, no voice"
     },
     {
       "id": "A08",
-      "seconds": 9.0,
+      "seconds": 9,
       "loop": true,
       "prompt": "Steady burning resin-soaked pitch torch flame, continuous warm dry wood crackle and soft low fire flutter, seamless loop, close and dry, recorded in a quiet room, real materials, no music, no melody, no voice"
     },
     {
       "id": "A04",
-      "seconds": 14.0,
+      "seconds": 14,
       "loop": true,
       "prompt": "Fine dry sand grains blowing and hissing steadily across rough sandstone rock in soft continuous air movement, seamless loop, close and dry, recorded in a quiet room, real materials, no music, no melody, no voice"
     }
-  ]
+  ],
+  "void": true
 }

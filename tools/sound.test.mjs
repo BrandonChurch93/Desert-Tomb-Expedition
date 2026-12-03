@@ -370,4 +370,24 @@ describe('sound.mjs CLI helpers', () => {
     expect(b4.calls.every((c) => c.promptInfluence === 0.7)).toBe(true);
     expect(b4.calls.every((c) => c.cell === 'cause-test stage 1: v3, short prompt, influence 0.7')).toBe(true);
   });
+
+  it('fails checkAudioFile when a written WAV length differs from asked length beyond lengthToleranceFraction (half-speed header bug)', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'sound-len-test-'));
+    try {
+      const askedSeconds = 1.0;
+      const halfSpeedPath = join(dir, 'half-speed.wav');
+      // 2.0s audio for a 1.0s asked cue exceeds lengthToleranceFraction (0.10)
+      writeFileSync(halfSpeedPath, encodeWav16Buffer([makeSine(2.0, 440, 0.4)], 48000));
+      const res = checkAudioFile(halfSpeedPath, {
+        type: 'shot',
+        seconds: askedSeconds,
+        checksConfig: realConfig.elevenlabs.checks,
+        truePeakMaxDb: realConfig.mix.truePeakMaxDb,
+      });
+      expect(res.ok).toBe(false);
+      expect(res.failures.some((r) => r.toLowerCase().includes('length') || r.toLowerCase().includes('duration'))).toBe(true);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });
