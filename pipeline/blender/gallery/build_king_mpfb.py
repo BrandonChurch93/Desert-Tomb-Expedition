@@ -250,16 +250,16 @@ def _pose_king_crossed_arms(rig):
                 bpy.context.view_layer.update()
                 _rotate_pose_bone_world(rig, bname, Quaternion(axis_hint, math.radians(deg)))
 
-        # 4. Curl all 4 fingers cleanly INWARD into a tight closed fist around the sceptre stem
+        # 4. Curl all 4 fingers cleanly INWARD into a tight closed statue fist around the sceptre stem
         for finger in ("index", "middle", "ring", "pinky"):
-            for idx_seg, deg in enumerate((74.0, 88.0, 68.0), start=1):
+            for idx_seg, deg in enumerate((78.0, 90.0, 70.0), start=1):
                 bname = f"{finger}_0{idx_seg}_{side}"
                 if bname not in rig.pose.bones:
                     continue
                 _curl_toward_palm(bname, deg, across)
 
         # 5. Curl thumb snugly across the front of the curled index/middle fingers
-        for idx_seg, deg in enumerate((44.0, 52.0, 38.0), start=1):
+        for idx_seg, deg in enumerate((46.0, 54.0, 40.0), start=1):
             bname = f"thumb_0{idx_seg}_{side}"
             if bname not in rig.pose.bones:
                 continue
@@ -413,12 +413,15 @@ def build_king_left1_mpfb(area, col_low, col_high):
 
     for v in bm_human.verts:
         v.co = to_king_local(v.co)
-        # Smoothly bring lower legs & feet together so inner edges touch (T-D feet_gap ~ 0.000 H)
-        if v.co.z < 0.30 * H and abs(v.co.y) > 0.005:
+        # Smoothly bring lower legs & feet together with a clean ~1.2 cm toe separation (T-D feet_gap ~ 0.005..0.011 H)
+        if v.co.z < 0.30 * H and abs(v.co.y) > 0.007:
             t_leg = max(0.0, min(1.0, (0.30 * H - v.co.z) / (0.22 * H)))
             s_leg = t_leg * t_leg * (3.0 - 2.0 * t_leg)
-            shift_y = min(0.056 * s_leg, max(0.0, abs(v.co.y) - 0.002))
+            shift_y = min(0.052 * s_leg, max(0.0, abs(v.co.y) - 0.007))
             v.co.y -= math.copysign(shift_y, v.co.y)
+        # Keep soles sitting cleanly flat on the plinth top (z = 0.0)
+        if v.co.z < 0.003:
+            v.co.z = 0.0
 
         # Follow-Up 19/20: Squarer shoulders, exact vertical neck (T-D: neck_w=0.0844 H), and tucked statue ears (T-D: 1.05x temple)
         ay = abs(v.co.y)
@@ -944,36 +947,36 @@ def build_king_left1_mpfb(area, col_low, col_high):
         bm.faces.new(list(reversed(v_rings[0]))).material_index = 0
         bm.faces.new(v_rings[-1]).material_index = 0
 
-        # F. Two short golden sun-disc sceptres gripped at mid-chest (Follow-Up 12 Point 4):
-        #    BOTH shafts end cleanly INSIDE the fists — ZERO shaft protruding below either fist!
-        #    Heads are crisp FLAT circular discs with a raised outer rim (matches T-D, not plump balls).
-        cross_x = max(fist_l.x, fist_r.x) + 0.012
-        for fist_pt, y_sign, x_off in ((fist_l, -1.0, 0.0), (fist_r, +1.0, 0.014)):
-            s_top = Vector((head_cx + 0.145 + x_off, y_sign * (sh_half_y * 1.15), neck_z + 0.055))
-            grip_pt = Vector((cross_x + x_off, fist_pt.y, fist_pt.z))
-            shaft_dir = (grip_pt - s_top).normalized()
-            s_bot = grip_pt - shaft_dir * 0.022  # ends strictly INSIDE the fist (zero overhang below fist!)
-            _append_cylinder(bm, s_bot, s_top, 0.0105, 0.0092, segs=12, mat_idx=0)
-            # Flat circular disc with crisp raised outer rim on both front and back faces
+        # F. Two short golden sun-disc sceptres gripped INSIDE the closed fists (Follow-Up 21):
+        #    BOTH shafts sit inside the curled palm/fingers, end strictly inside the fist, and meet the
+        #    BOTTOM RIM of each flat-to-gently-domed medallion disc cleanly (matching T-D — no shaft poking into disc face!).
+        disc_rad = 0.074
+        for fist_pt, y_sign, x_off in ((fist_l, -1.0, -0.004), (fist_r, +1.0, +0.006)):
+            disc_center = Vector((head_cx + 0.140 + x_off, y_sign * (sh_half_y * 1.12), neck_z + 0.048))
+            grip_pt = Vector((fist_pt.x + x_off, fist_pt.y, fist_pt.z))
+            shaft_dir = (grip_pt - disc_center).normalized()
+            # Shaft terminates cleanly at the bottom edge of the disc (not piercing the front center!)
+            s_top = disc_center + shaft_dir * (disc_rad * 0.90)
+            s_bot = grip_pt + shaft_dir * 0.016  # ends strictly INSIDE the closed fist
+            _append_cylinder(bm, s_bot, s_top, 0.0098, 0.0086, segs=12, mat_idx=0)
+            # Smooth flat-to-gently-domed circular gold disc with a subtle thin outer bead rim (matches T-D)
             n_d = 36 if high_detail else 28
             disc_prof = [
-                (-0.0028, 0.004),   # back flat center
-                (-0.0028, 0.070),   # back flat inner edge
-                (-0.0062, 0.074),   # back raised rim inner lip
-                (-0.0062, 0.085),   # back raised rim outer lip
-                (-0.0045, 0.088),   # outer bevel back
-                (+0.0045, 0.088),   # outer bevel front
-                (+0.0062, 0.085),   # front raised rim outer lip
-                (+0.0062, 0.074),   # front raised rim inner lip
-                (+0.0028, 0.070),   # front flat inner edge
-                (+0.0028, 0.004),   # front flat center
+                (-0.0052, 0.004),           # back gentle center
+                (-0.0046, disc_rad * 0.86), # back flat inner edge
+                (-0.0058, disc_rad * 0.93), # back subtle bead rim
+                (-0.0044, disc_rad),        # outer bevel back
+                (+0.0044, disc_rad),        # outer bevel front
+                (+0.0058, disc_rad * 0.93), # front subtle bead rim
+                (+0.0046, disc_rad * 0.86), # front flat inner edge
+                (+0.0056, 0.004),           # front gentle convex center (no dark concave bowl!)
             ]
             disc_rings = []
             for dx, rad in disc_prof:
                 d_r = []
                 for i in range(n_d):
                     a = 2.0 * math.pi * i / n_d
-                    d_r.append(s_top + Vector((dx, rad * math.cos(a), rad * math.sin(a))))
+                    d_r.append(disc_center + Vector((dx, rad * math.cos(a), rad * math.sin(a))))
                 disc_rings.append(d_r)
             _append_loft(bm, disc_rings, mat_idx=0, cap_bottom=True, cap_top=True)
 
