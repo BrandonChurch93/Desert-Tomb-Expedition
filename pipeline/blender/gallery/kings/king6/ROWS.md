@@ -98,3 +98,5 @@ python3 pipeline/blender/gallery/kings/king6/measure_world_still.py out/work/sti
   under the jaw so that the beard is the outline's narrowest row there, as on the sheet.
 - The outline's widths at shoulder, elbow, hip, knee and hem: `widths_table.json` (sheet) beside `widths_built.json`
   (mesh).
+- The tower's battlements: merlons on every tier, the gaps open notches. The top tier's three a side are the sheet's runs (MEASURED); four a side on the two lower tiers and their height of 0.010 H are CHOSEN, not counted on the sheet.
+- The world still is drawn from `dist/`: run `npm run build` after a new model or new maps, or the still shows the old ones (MEASURED: three stills came out byte for byte the same until the build was run).

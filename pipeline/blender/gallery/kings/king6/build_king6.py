@@ -738,9 +738,25 @@ def build():
     def sq(hw, z):
         return [(-hw, head_cy - hw, z), (hw, head_cy - hw, z), (hw, head_cy + hw, z), (-hw, head_cy + hw, z)]
 
-    tv = loft(bm, [sq(0.5 * 0.0926 * H, zt0 - 0.01), sq(0.5 * 0.0895 * H, zt1), sq(0.5 * 0.0833 * H, zt1), sq(0.5 * 0.0810 * H, zt2),
-                   sq(0.5 * 0.0786 * H, zt2), sq(t3, zt3)], cap_bottom=True, cap_top=True)
+    # Battlements on every tier, as the sheet has them: each upper tier's wall starts a little inside its width, and
+    # merlons stand at the lower tier's own edge in front of it, so the gaps between them are open notches. The tiers' widths and
+    # heights stay the sheet's. CHOSEN: four merlons a side on the two lower tiers and their height (0.010 H); the
+    # top tier's three a side are the sheet's runs.
+    mh = 0.010 * H
+    hw1, hw2a, hw2b, hw3a = 0.5 * 0.0895 * H, 0.5 * 0.0833 * H, 0.5 * 0.0810 * H, 0.5 * 0.0786 * H
+    hw2b += 0.001 * H   # keeps the middle tier's measured width at the sheet's
+    core1, core2 = hw2a - 0.002 * H, hw3a - 0.003 * H   # the upper tier's wall starts here, behind the merlons, open above
+    tv = loft(bm, [sq(0.5 * 0.0926 * H, zt0 - 0.01), sq(hw1, zt1 - mh), sq(core1, zt1 - mh),
+                   sq(hw2b, zt2 - mh), sq(core2, zt2 - mh), sq(t3, zt3)], cap_bottom=True, cap_top=True)
     n0 = len(bm.verts)
+    for hw_t, z_t, mw_t in ((hw1, zt1, 0.0150 * H), (hw2b, zt2, 0.0135 * H)):
+        NM = 4
+        cs_t = [-hw_t + 0.5 * mw_t + i * (2 * hw_t - mw_t) / (NM - 1) for i in range(NM)]
+        for ix, mx in enumerate(cs_t):
+            for iy, my_ in enumerate(cs_t):
+                if 0 < ix < NM - 1 and 0 < iy < NM - 1:
+                    continue
+                box(bm, (mx - 0.5 * mw_t, head_cy + my_ - 0.5 * mw_t, z_t - mh - 0.003), (mx + 0.5 * mw_t, head_cy + my_ + 0.5 * mw_t, z_t))
     mw = 0.0165 * H  # three merlons a side by the sheet's runs: 0.0165 wide, gaps 0.0105
     cs = [-t3 + 0.5 * mw, 0.0, t3 - 0.5 * mw]
     for ix, mx in enumerate(cs):
@@ -774,8 +790,8 @@ def build():
     mpts = []
     for i in range(13):
         u = -1.0 + 2.0 * i / 12
-        mpts.append((u * 0.024 * H, my - 0.011 + 0.050 * u * u, mz + 0.0060 * H - 0.0085 * H * abs(u) ** 1.6))
-    tube(bm, mpts, lambda t: (0.0031 - 0.0012 * abs(2 * t - 1) ** 2) * H, segs=8)
+        mpts.append((u * 0.024 * H, my - 0.011 + 0.050 * u * u, mz + 0.0060 * H - 0.0065 * H * abs(u) ** 1.6))
+    tube(bm, mpts, lambda t: (0.0026 - 0.0010 * abs(2 * t - 1) ** 2) * H, segs=8)
     bm.verts.ensure_lookup_table()
     for v in bm.verts[n0:]:
         part_of[v] = "uraeus"
