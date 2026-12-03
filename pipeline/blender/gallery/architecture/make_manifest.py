@@ -36,7 +36,7 @@ def king_sheets():
         rows.sort(key=lambda r: r['torchIndex'])
         j0 = json.load(open(os.path.join(kd, rows[0]['file'][:-4] + '.json')))
         json.dump({'what': "King 1's own baked light, one sheet a torch whose reach covers him, in the first bay's form (rgbm_pow4, his second UV set).",
-                   'target': 'king_left1', 'model': j0.get('model'), 'encoding': 'rgbm_pow4', 'power': 4, 'width': j0['width'], 'height': j0['height'],
+                   'target': 'king_left1', 'model': j0.get('model'), 'modelVertices': j0.get('modelVertices'), 'modelSha256': j0.get('modelSha256'), 'uv2Sha256': j0.get('uv2Sha256'), 'encoding': 'rgbm_pow4', 'power': 4, 'width': j0['width'], 'height': j0['height'],
                    'sheets': rows}, open(os.path.join(kd, 'sheets.json'), 'w'), indent=1)
         print('king 1 sheets:', [r['fireId'] for r in rows])
 

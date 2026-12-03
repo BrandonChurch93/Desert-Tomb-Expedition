@@ -60,7 +60,17 @@ FLAME = json.loads(os.environ['ARCH_FLAME']) if os.environ.get('ARCH_FLAME') els
 GLOW = json.loads(os.environ['ARCH_GLOW']) if os.environ.get('ARCH_GLOW') else [(0.68, 0.12, 260.0), (1.00, 0.12, 150.0), (1.40, 0.12, 95.0)]      # (height over the fire point's y, radius, watts)
 GLOW_REACH = float(os.environ.get('ARCH_GLOW_REACH', 1.5)); GLOW_OUT = float(os.environ.get('ARCH_GLOW_OUT', 0.40))
 PROBE_OUT = os.path.join(D.REPO, 'out', 'work', 'arch', 'probe_uv.json')
-KING1_GLB = os.path.join(D.REPO, 'public', 'assets', 'gallery', 'bay1', 'king_left1.glb')
+# follow-up 6: King 1's sheets are baked on his mesh at 9dd1e3a of agent/blender-gallery-bay1 (the audit's helper found
+# the sheets of 2bdba4c baked on the older mesh of c677056, whose light UV differs). The first bay's folder is not this
+# builder's to change, so the model is taken out of git into a folder that git ignores:
+#   mkdir -p out/work/arch/k1 && git show 9dd1e3a:public/assets/gallery/bay1/king_left1.glb > out/work/arch/k1/king_left1_9dd1e3a.glb
+KING1_AT = os.environ.get('ARCH_KING_AT', '9dd1e3a')
+KING1_GLB = os.environ.get('ARCH_KING_GLB') or os.path.join(D.REPO, 'out', 'work', 'arch', 'k1', 'king_left1_%s.glb' % KING1_AT)
+if not os.path.exists(KING1_GLB):
+    raise SystemExit('King 1 at %s is missing: %s (see the comment over KING1_GLB)' % (KING1_AT, KING1_GLB))
+
+
+from king_uv import king_model_facts      # noqa: E402  (numpy only)
 # four torches to a sheet; the six that LOOK has lit lie on the first two
 PACK_OF = {}
 for _s, _grp in enumerate((('left_2', 'left_3', 'left_4', 'right_2'), ('right_3', 'right_4', 'left_5', 'right_5'),
@@ -100,6 +110,32 @@ def soften(rgb, cover):
             wsum += np.roll(np.roll(cover, dy, 0), dx, 1) * wgt
     out = acc / np.maximum(wsum, 1e-6)[..., None]
     return np.where(cover[..., None] > 0, out, rgb)
+
+
+def region_map(hall, step=4, width=2720, height=1530):
+    """What the camera of gallery.look sees at every `step`-th pixel: the hall's surface there (world point, normal,
+    part), by a ray from the layout's camera to the hall's mesh. No picture is touched. measure_regions.py reads it."""
+    import mathutils
+    CAM_P = np.array([0.047, -1.911, -70.048]); CAM_AT = np.array([-0.011, -1.001, -80.006]); VFOV = 56.35
+    f = CAM_AT - CAM_P; f = f / np.linalg.norm(f)
+    r = np.cross(f, np.array([0.0, 1.0, 0.0])); r /= np.linalg.norm(r); u = np.cross(r, f)
+    t = math.tan(math.radians(VFOV) / 2); asp = width / height
+    bl = lambda v: mathutils.Vector((float(v[0]), float(-v[2]), float(v[1])))
+    inv = hall.matrix_world.inverted(); m3 = inv.to_3x3(); o = inv @ bl(CAM_P)
+    names = [m.name for m in hall.data.materials]; polys = hall.data.polygons
+    xs = np.arange(step // 2, width, step); ys = np.arange(step // 2, height, step)
+    P = np.full((len(ys), len(xs), 3), np.nan, np.float32); N = np.zeros((len(ys), len(xs), 3), np.float32); M = np.full((len(ys), len(xs)), -1, np.int16)
+    mw = hall.matrix_world; mw3 = mw.to_3x3()
+    for j, py in enumerate(ys):
+        for i, px in enumerate(xs):
+            d = f + (2 * (px + 0.5) / width - 1) * t * asp * r + (1 - 2 * (py + 0.5) / height) * t * u
+            hit, loc, nor, fi = hall.ray_cast(o, (m3 @ bl(d)).normalized())
+            if hit:
+                w = mw @ loc; n = mw3 @ nor
+                P[j, i] = (w.x, w.z, -w.y); N[j, i] = (n.x, n.z, -n.y); M[j, i] = polys[fi].material_index
+    out = os.path.join(D.REPO, 'out', 'work', 'arch', 'region_map.npz')
+    np.savez_compressed(out, P=P, N=N, M=M, xs=xs, ys=ys, names=np.array(names), cam=CAM_P, width=width, height=height)
+    print('region map:', P.shape, 'hit share', round(float((M >= 0).mean()), 4), names, '->', out, flush=True)
 
 
 def probe(hall):
@@ -198,6 +234,8 @@ def main():
         m.node_tree.nodes.active = m.node_tree.nodes['target']
     if os.environ.get('ARCH_PROBE') == '1':
         bpy.context.view_layer.update(); probe(hall)
+    if os.environ.get('ARCH_REGIONS') == '1':            # follow-up 6: what each pixel of gallery.look shows, for measure_regions.py; no bake
+        bpy.context.view_layer.update(); region_map(hall); return
     # the kings are other builders': here each stands in as the layout's own solid, so that he casts his shadow into
     # the sheets (wall behind him, floor and plinth beside him). He is not baked and not exported.
     import json as _json
@@ -301,7 +339,9 @@ def main():
     layers = {l['id']: l for l in index.get('layers', [])} if index.get('width') == res and index.get('encoding') == PACK_ENCODING else {}
     want = [(i, n, p) for i, (n, p) in enumerate(D.FIRES) if which == 'all' or (which == 'look' and n in D.LOOK_LIT) or n.split(', ')[-1] in which.split(',')]
     col = np.array(LIGHT_COLOR, np.float32)
-    kings_sheets = []
+    kings_sheets = []; king_cover = None
+    KING_FACTS = king_model_facts(KING1_GLB, KING1_AT)[0] if os.path.exists(KING1_GLB) else {}
+    print('king 1 model:', json.dumps(KING_FACTS), flush=True)
     for i, name, p in want:
         t0 = time.time()
         side, num = name.split(', ')[-1].split(' ')
@@ -336,6 +376,7 @@ def main():
                 rk = np.empty(KING_RES * KING_RES * 4, np.float32); ktarget.pixels.foreach_get(rk)
                 krgb = np.flipud(rk.reshape(KING_RES, KING_RES, 4)[..., :3])
                 kcov = (krgb.max(axis=2) > 0).astype(np.float32)
+                king_cover = kcov if king_cover is None else np.maximum(king_cover, kcov)       # before the softening: what the bake itself wrote
                 krgb = soften(krgb, kcov)
                 stem = f'fires_{side}{num}_king1'
                 st = write_rgbm(krgb, os.path.join(KING_OUT, stem + '.png'))
@@ -343,7 +384,7 @@ def main():
                            'encoding': 'rgbm_pow4', 'power': RGBM_POWER, 'range': st['range'], 'premultiplyAlpha': False,
                            'width': KING_RES, 'height': KING_RES, 'cyclesSamples': samples, 'diffuseBounces': BOUNCES,
                            'lightWatts': LIGHT_W, 'lightColor': LIGHT_COLOR, 'lightReachM': LIGHT_REACH, 'distanceToKingM': round(dist, 2),
-                           'model': 'public/assets/gallery/bay1/king_left1.glb at c677056',
+                           'model': 'public/assets/gallery/bay1/king_left1.glb at %s' % KING1_AT, 'modelVertices': KING_FACTS['vertices'], 'modelSha256': KING_FACTS['sha256'], 'uv2Sha256': KING_FACTS['uv2Sha256'],
                            'bakeSeconds': round(time.time() - t1, 1),
                            'stats': {'peak': st['range'], 'mean': st['mean'], 'nonzero_fraction': st['litShare'], 'max_abs_err_over_peak': st['worstErrOverRange']}},
                           open(os.path.join(KING_OUT, stem + '.json'), 'w'), indent=2)
@@ -370,9 +411,11 @@ def main():
                    'sheets': sorted({l['file'] for l in layers.values()}),
                    'cyclesSamples': samples, 'diffuseBounces': BOUNCES, 'emitter': EMITTER, 'indirectClamp': INDIRECT_CLAMP, 'lightWatts': LIGHT_W, 'lightColor': LIGHT_COLOR,
                    'lightReachM': LIGHT_REACH,
-                   'kingsInBake': 'King 1 as his model (bay1/king_left1.glb at c677056); the other fifteen as the layout solids at %.1f of width and depth' % KING_BOX,
+                   'kingsInBake': ('King 1 as his model (bay1/king_left1.glb at %s); ' % KING1_AT) + 'the other fifteen as the layout solids at %.1f of width and depth' % KING_BOX,
                    'layers': sorted(layers.values(), key=lambda l: l['torchIndex'])}, open(idx_path, 'w'), indent=1)
     print('king 1 sheets:', kings_sheets)
+    if king_cover is not None:
+        np.save(os.path.join(RAW, 'king1_cover.npy'), king_cover)      # king_uv.py checks it against the file's second UV set
 
 
 if __name__ == '__main__':

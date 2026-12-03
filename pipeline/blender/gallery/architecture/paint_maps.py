@@ -333,7 +333,8 @@ def paint_plinth():
 def paint_floor():
     W, Hh = 2048, 1024                       # 8.8 m across (u), 3.5 m along (v), tiles along the hall
     ppm_u, ppm_v = W / D.HALL_W, Hh / D.FLOOR_TILE_L
-    alb, rg, hh = stone(Hh, W, ppm_u, (0.60, 0.59, 0.58), 5)        # pale buff slabs (follow-up 4: the floor read orange)
+    # follow-up 6, by measure_regions.py: the aisle stood at 1.62 (before the fires), 1.28 (at them) and 1.17 (between) times LOOK's median
+    alb, rg, hh = stone(Hh, W, ppm_u, (0.47, 0.46, 0.45), 5)        # buff slabs (follow-up 4: the floor read orange)
     rng = np.random.default_rng(SEED + 7)
     rows = int(round(D.FLOOR_TILE_L / D.SLAB_ALONG)); rh = Hh / rows
     joint = np.zeros((Hh, W), np.float32); slab_id = np.zeros((Hh, W), np.float32)
@@ -446,8 +447,10 @@ def wall_bands(h, w, ppm_v, wall_h, U_m, Y_m, seed, tile_l):
     def band(y0, y1, c, m=0.0):
         k = (Y_m >= y0) & (Y_m < y1); alb[k] = c; metal[k] = m
     dado, bt, fz = D.WALL_DADO, D.WALL_BAND_TOP, D.WALL_FRIEZE
-    band(0, dado, RED * 0.72)
-    band(dado, dado + 0.035, GOLD, 1); band(dado + 0.035, dado + 0.15, GREEN); band(dado + 0.15, bt - 0.02, GOLD, 1); band(bt - 0.02, bt, RED)
+    # follow-up 6, by measure_regions.py: the lower band stood at 4.2 times LOOK's median on the left and at 9 to 13 times its p95
+    # (the two gold bands were mirrors beside the fires). The dado is deeper; the bands are worn ochre paint, no metal.
+    band(0, dado, RED * 0.40)
+    band(dado, dado + 0.035, GOLD * 0.38); band(dado + 0.035, dado + 0.15, GREEN * 0.6); band(dado + 0.15, bt - 0.02, GOLD * 0.38); band(bt - 0.02, bt, RED * 0.6)
     band(bt, fz, BLUE * 0.92)
     # frieze: gold line, a row of coloured blocks, gold line, red and green bands, gold top
     band(fz, fz + 0.05, GOLD, 1)
@@ -557,18 +560,22 @@ def paint_end_wall():
 
 def paint_beam():
     Wb = 1024; ppm_u = Wb / D.BEAM_TILE_L
-    alb, rg, hh = stone(Wb, Wb, ppm_u, (0.245, 0.21, 0.168), 8)       # the underside: dark stone in LOOK, not pale
+    # follow-up 6, by measure_regions.py: the soffits among the fires stood at 1.99 times LOOK's median (0.0688 against 0.0346)
+    alb, rg, hh = stone(Wb, Wb, ppm_u, (0.125, 0.107, 0.086), 8)       # the underside: dark stone in LOOK, not pale
     V = ((Wb - 1 - np.arange(Wb))[:, None] + 0.5) / Wb * np.ones((1, Wb)); U_m = (np.arange(Wb)[None, :] + 0.5) / ppm_u * np.ones((Wb, 1))
     metal = np.zeros((Wb, Wb), np.float32); rough = np.clip(0.78 + 0.18 * rg, 0, 1)
     face = V > 0.61
     y = np.clip((V - 0.62) / 0.38, 0, 1) * (D.CEIL_Y - D.BEAM_UNDER_Y)   # metres up the inner face
     lum, hm, rg2 = plaster(Wb, Wb, ppm_u, 9); lum = lum / lum.mean()
     f = np.zeros((Wb, Wb, 3), np.float32); fm = np.zeros((Wb, Wb), np.float32)
-    f[:] = DEEP * 0.9
-    k = (y < 0.07); f[k] = GOLD; fm[k] = 1
+    # follow-up 6: the inner faces' p95 stood at 5 times LOOK's among the fires and 35 times past them: the gold lines
+    # were mirrors of the lit hall. They are worn ochre paint now, no metal; the field a little deeper.
+    OCHRE = GOLD * 0.38
+    f[:] = DEEP * 0.72
+    k = (y < 0.07); f[k] = OCHRE; fm[k] = 0
     k = (y >= 0.07) & (y < 0.12); f[k] = RED
     k = (y >= 0.86) & (y < 0.90); f[k] = RED
-    k = (y >= 0.90); f[k] = GOLD; fm[k] = 1
+    k = (y >= 0.90); f[k] = OCHRE; fm[k] = 0
     # the uprights: gold-edged dark blue bars, one on each raised upright (pitch and width from dims)
     n = int(D.HALL_L / D.UPRIGHT_PITCH)
     off = (D.HALL_L - n * D.UPRIGHT_PITCH) / 2
@@ -576,7 +583,7 @@ def paint_beam():
     # 3.5 m is not a whole number of pitches: the paint is one flat blue-gold stripe set under the raised uprights
     bar = (y >= D.UPRIGHT_Y0) & (y < D.UPRIGHT_Y1)
     f[bar] = BLUE * 0.8
-    k = bar & ((y < D.UPRIGHT_Y0 + 0.03) | (y > D.UPRIGHT_Y1 - 0.03)); f[k] = GOLD; fm[k] = 1
+    k = bar & ((y < D.UPRIGHT_Y0 + 0.03) | (y > D.UPRIGHT_Y1 - 0.03)); f[k] = OCHRE; fm[k] = 0
     f = f * (0.62 + 0.42 * lum[..., None])
     alb = np.where(face[..., None], f, alb); metal = np.where(face, fm, metal)
     rough = np.where(face, mix(np.clip(0.66 + 0.25 * rg2, 0, 1), 0.3, fm), rough)

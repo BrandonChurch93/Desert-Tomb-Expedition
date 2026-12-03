@@ -14,9 +14,29 @@ import math, random
 from mathutils import Vector
 
 SEED = 1922
-BREAK_TOP = [(0.60, 0.30), (0.34, 0.12), (0.06, 0.32), (-0.24, 0.10), (-0.60, 0.24)]     # (z, x) of the break line on the top
-BREAK_MID = [(0.60, 0.52), (0.33, 0.40), (0.05, 0.58), (-0.26, 0.36), (-0.60, 0.50)]     # half way down
-BREAK_FOOT = [(0.60, 0.74), (0.30, 0.62), (0.02, 0.80), (-0.28, 0.58), (-0.60, 0.70)]    # on the floor
+# Follow-up 6: King 3 bears on this plinth (kit/sheets/gallery.md: he leans "against its pillar on a broken plinth, as
+# S08 shows it"). His builder places him by the layout's lean of 18 degrees about his forward axis plus an offset of
+# (0, 0.0821, -0.2678) m (agent/king3-mpfb, lean_contact.json), so his soles lie in the plane
+#   y = -2.7179 - tan(18 deg) * (z + 82.6678)      (world; in the plinth's own space y = 0.34509 - 0.32492 z)
+# and the spear's butt ends at (-3.383, -2.658, -82.546), 0.10 m over that plane (MEASURED from his king3.glb at
+# 44977ba by measure_king3_contact.py). The top therefore breaks across at z = ZH: on the pillar's side it stays the
+# layout's flat top; from there to the far end the top slab has tipped up with the soles' plane, 2 mm under it; and a
+# broken block lies on that slab under the spear's butt. The king is not moved.
+SLAB_SLOPE = math.tan(math.radians(18.0))
+SLAB_A = 0.34509 - 0.0021                     # 2 mm under the soles' plane, measured square to it
+ZH = (SLAB_A - 0.35) / SLAB_SLOPE             # where the tipped slab leaves the flat top (z = -0.0215)
+BUTT = (0.067, 0.492, -0.146)                 # the spear's butt, lowest point, in the plinth's own space
+BLOCK = (0.035, 0.175, -0.235, -0.065)        # the block under it: x0, x1, z0, z1 of its top
+
+
+def top_y(z, y1=0.35):
+    """Height of the plinth's top at z (its own space): flat on the pillar's side, the tipped slab past ZH."""
+    return max(y1, SLAB_A - SLAB_SLOPE * z)
+
+
+BREAK_TOP = [(0.60, 0.30), (0.34, 0.12), (0.06, 0.32), (ZH, 0.27), (-0.24, 0.20), (-0.60, 0.24)]     # (z, x) of the break line on the top
+BREAK_MID = [(0.60, 0.52), (0.33, 0.40), (0.05, 0.58), (-0.03, 0.50), (-0.26, 0.40), (-0.60, 0.50)]     # half way down
+BREAK_FOOT = [(0.60, 0.74), (0.30, 0.62), (0.02, 0.80), (-0.05, 0.74), (-0.28, 0.60), (-0.60, 0.70)]    # on the floor
 FRESH = (1.66, 0.02, 1.2, 1.2)      # the free square of the plinth's chart: broken stone (x, y, w, h in metres)
 
 
@@ -36,17 +56,19 @@ def part_funcs(Part, inset, plinth_uv):
             p.face(pts, [a for a, b in pairs], [b for a, b in pairs], want=n)
         # the top that is left, in strips from the wall side to the break line
         for (za, xa), (zb, xb) in zip(BREAK_TOP[:-1], BREAK_TOP[1:]):
-            q([(x0, y1, za), (xa, y1, za), (xb, y1, zb), (x0, y1, zb)], (0, 1, 0))
+            q([(x0, top_y(za), za), (xa, top_y(za), za), (xb, top_y(zb), zb), (x0, top_y(zb), zb)], (0, 1, 0))
         q([(x0, y0, -0.6), (x0, y1, -0.6), (x0, y1, 0.6), (x0, y0, 0.6)], (-1, 0, 0))                    # the wall side
+        q([(x0, y1, ZH), (x0, y1, -0.6), (x0, top_y(-0.6), -0.6)], (-1, 0, 0))                           # and the tipped slab's edge over it
         for sgn, (zt, xt), (zm, xm), (zf, xf) in ((1, BREAK_TOP[0], BREAK_MID[0], BREAK_FOOT[0]), (-1, BREAK_TOP[-1], BREAK_MID[-1], BREAK_FOOT[-1])):
             z = 0.6 * sgn                                                                                    # the two ends
-            q([(x0, y0, z), (x0, y1, z), (xt, y1, z), (xm, 0.0, z)], (0, 0, sgn))
+            q([(x0, y0, z), (x0, top_y(z), z), (xt, top_y(z), z), (xm, 0.0, z)], (0, 0, sgn))
             q([(x0, y0, z), (xm, 0.0, z), (xf, y0, z)], (0, 0, sgn))
         # the break: two bands of rough faces from the top's line down to the floor
         n = len(BREAK_TOP)
-        for (ra, ya, rb, yb, b0, b1) in ((BREAK_TOP, y1, BREAK_MID, 0.0, 1.0, 0.75), (BREAK_MID, 0.0, BREAK_FOOT, y0, 0.75, 0.5)):
+        for (ra, ya, rb, yb, b0, b1) in ((BREAK_TOP, None, BREAK_MID, 0.0, 1.0, 0.75), (BREAK_MID, 0.0, BREAK_FOOT, y0, 0.75, 0.5)):
             for i in range(n - 1):
-                pts = [(ra[i][1], ya, ra[i][0]), (ra[i + 1][1], ya, ra[i + 1][0]), (rb[i + 1][1], yb, rb[i + 1][0]), (rb[i][1], yb, rb[i][0])]
+                ha = (lambda z: top_y(z)) if ya is None else (lambda z: ya)
+                pts = [(ra[i][1], ha(ra[i][0]), ra[i][0]), (ra[i + 1][1], ha(ra[i + 1][0]), ra[i + 1][0]), (rb[i + 1][1], yb, rb[i + 1][0]), (rb[i][1], yb, rb[i][0])]
                 a0, a1 = i / (n - 1), (i + 1) / (n - 1)
                 uvs = [fresh_uv(a0, b0), fresh_uv(a1, b0), fresh_uv(a1, b1), fresh_uv(a0, b1)]
                 p.face([pts[0], pts[1], pts[2]], [uvs[0], uvs[1], uvs[2]], want=(1, 0.5, 0))
@@ -71,6 +93,23 @@ def part_funcs(Part, inset, plinth_uv):
                 a0, b0 = gx / 8 + 0.01, gy / 8 + 0.01; d = 1 / 8 - 0.02
                 uvs = [fresh_uv(a0, b0 * 0.5), fresh_uv(a0 + d, b0 * 0.5), fresh_uv(a0 + d, (b0 + d) * 0.5), fresh_uv(a0, (b0 + d) * 0.5)]
                 p.face([c[k] for k in keys], uvs, want=want)
+        # the block under the spear's butt: a piece of the broken top, lying on the tipped slab; its top is parallel
+        # to the slab and ends 2 mm under the butt's lowest point
+        bx0, bx1, bz0, bz1 = BLOCK
+        hb = BUTT[1] - 0.002 - top_y(BUTT[2])
+        def bc(i, j, k):
+            x = (bx0, bx1)[i]; z = (bz0, bz1)[k]
+            if not j:                                                       # the foot spreads a little, unevenly
+                x += (-0.012, 0.020)[i] * (1.0 if k else 0.6); z += (-0.018, 0.014)[k] * (1.0 if i else 0.5)
+            return (x, top_y(z) + (hb if j else -0.004), z)
+        c = {(i, j, k): bc(i, j, k) for i in (0, 1) for j in (0, 1) for k in (0, 1)}
+        for keys, want in [([(0, 1, 0), (1, 1, 0), (1, 1, 1), (0, 1, 1)], (0, 1, 0)),
+                           ([(1, 0, 0), (1, 1, 0), (1, 1, 1), (1, 0, 1)], (1, 0, 0)), ([(0, 0, 0), (0, 1, 0), (0, 1, 1), (0, 0, 1)], (-1, 0, 0)),
+                           ([(0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1)], (0, 0, 1)), ([(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0)], (0, 0, -1))]:
+            gx, gy = cell % 8, cell // 8; cell += 1
+            a0, b0 = gx / 8 + 0.01, gy / 8 + 0.01; d = 1 / 8 - 0.02
+            uvs = [fresh_uv(a0, b0 * 0.5), fresh_uv(a0 + d, b0 * 0.5), fresh_uv(a0 + d, (b0 + d) * 0.5), fresh_uv(a0, (b0 + d) * 0.5)]
+            p.face([c[k] for k in keys], uvs, want=want)
         return p
 
     def part_sand():
