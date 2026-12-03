@@ -26,7 +26,7 @@
 |---|---|---|---|
 | shoulders_cape | 0.339 | 0.353 | +0.014 |
 | elbows | 0.357 | 0.346 | -0.011 |
-| head_with_ears | 0.138 | 0.134 | -0.004 |
+| head_with_ears | 0.138 | 0.138 | -0.000 |
 | beard | 0.089 | 0.095 | +0.005 |
 | crown_base | 0.126 | 0.125 | -0.001 |
 | crown_top | 0.145 | 0.150 | +0.005 |
@@ -49,4 +49,4 @@
 | rod top | 0.719 | 0.719 |
 | rod bottom | 0.541 | 0.541 |
 
-Triangles: 40962. Whole width 1.29 m, depth 1.06 m.
+Triangles: 43598. Whole width 1.29 m, depth 1.06 m.

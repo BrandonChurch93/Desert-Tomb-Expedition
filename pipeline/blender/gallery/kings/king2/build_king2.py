@@ -120,8 +120,10 @@ LID_OUT, LID_CREASE = 0.095, 0.075   # LID_OUT 0.065 until follow-up 11 (the lid
 # Follow-up 14 (ruled: the sheet is the target from its own view): the eye's opening as the front, level view has it,
 # the sheet's 0.094 d (measure_sheet_13.py); LID_LOW_SHARE of the closing is the lower lid's, the rest the upper's.
 # LID_HOOD: the brow's skin hangs over the upper lid's plate (hooded), part of the eyes' distance.
-LID_OPEN, LID_LOW_SHARE, LID_HOOD = 0.094, 0.25, 0.05
-LID_OPEN_TRIM = -0.005   # by measure_eyes_14.py on the mesh after the lids' shaping and evening: with +0.012 the front view read 0.113 / 0.110 d
+# Follow-up 15: the sheet's opening measured again (measure_sheet_15.py): 0.164 d (0.172 and 0.156), not 0.094 d.
+# The 0.094 d of follow-up 13 was the upper lid's plate (its crease to its edge), taken for the opening by mistake.
+LID_OPEN, LID_LOW_SHARE, LID_HOOD = 0.164, 0.25, 0.05
+LID_OPEN_TRIM = 0.010   # follow-up 15: with 0.0 the front view read 0.154 d (until follow-up 15: -0.005)  #   # by measure_eyes_14.py on the mesh after the lids' shaping and evening: with +0.012 the front view read 0.113 / 0.110 d
 # Follow-up 14: the jaw. The sheet's face narrows under the ears (its outline 0.1117 H at 0.855 H, 0.1005 to 0.1057 H
 # at 0.860 to 0.865 H; the mesh's cheeks 0.1176 H at 0.870 H): JAW_IN is the part the head's width loses there.
 # The beard rises to the ears: on the sheet its upper edge runs from the moustache's corner (0.035 H out, 0.840 H)
@@ -129,7 +131,15 @@ LID_OPEN_TRIM = -0.005   # by measure_eyes_14.py on the mesh after the lids' sha
 JAW_IN = 0.09   # 0.07 gave 0.1106 H at 0.855 H; 0.09 gives 0.1091 H
 BEARD_LINE = ((0.0350, 0.8400), (0.0468, 0.8550))   # the upper edge's slant, (half width, height) in H
 BEARD_LINE_TOP = 0.8575                             # and its level end toward the ear
-BEARD_ON_JAW = 0.006                                # m the jaw's beard stands out of the gold
+BEARD_ON_JAW = 0.003   # follow-up 15: 6 mm to 3 mm (the blue's width at 0.850 H to the sheet's 0.112 H)
+BEARD_JAW_OUT = 0.055   # follow-up 15: the jaw's beard ends this far out (H): until then it ran on over the ears' lobes (0.128 to 0.133 H wide)
+BEARD_GROOVE_DEEP = 0.0020   # follow-up 15: m, each way: the strands' grooves (0.010 until then: 20 mm deep at 20 mm from ridge to ridge;
+#   measure_beard_15.py: of the rays from the beard's middle to the two flames 0.028 arrived, 0.425 were stopped by the next strand within 8.5 mm)
+BEARD_LOCK_DEEP = 0.006      # the three rows of locks (0.012 until then)
+JAW_STRAND, JAW_STRAND_PITCH = 0.0015, 0.020   # follow-up 15: the jaw's beard in strands: m each way, m from ridge to ridge (the beard's own)
+EAR_END, EAR_WIDE = 0.866, 0.16   # follow-up 15: the ears' lower end (H; the sheet's outline 0.865 to 0.870 H; the mesh's lobes hung to 0.845 H) and
+#   how much wider the ears stand (the head with its ears 0.134 H; the sheet 0.138 H)
+#                               # m the jaw's beard stands out of the gold
 LID_PLATE = 0.094   # follow-up 13: the upper lid's plate from its edge to the crease (measure_sheet_13.py: the sheet's opening 0.094 d, its plate 0.094 d), part of the eyes' distance
 CHEEK_WIDE, CHEEK_FULL = 0.03, 0.05   # follow-up 13: the cheeks broader and fuller, parts of the eyes' distance (the gold face at 0.870 H: sheet 0.1177 H, mesh before 0.1152 H; 0.13 gave 0.1258 H)
 NAILS = []
@@ -839,7 +849,7 @@ def sculpt_face(bm, lmk, H):
     jw0 = (jaw_w(0.855), jaw_w(0.862))
     for v in bm.verts:
         p = v.co
-        if not (0.790 * H < p.z < 0.876 * H) or abs(p.x) > 1.1 * d:
+        if not (0.790 * H < p.z < 0.876 * H) or abs(p.x) > 1.25 * d:   # follow-up 15: 1.1 d to 1.25 d: the skin before the ears' roots too (it stood 0.120 H wide at 0.850 H)
             continue
         if p.z > 0.845 * H:
             t = (0.876 * H - p.z) / (0.031 * H)
@@ -850,6 +860,27 @@ def sculpt_face(bm, lmk, H):
         p.x *= 1.0 - JAW_IN * t * side
     print("K2 jaw: the head's width before the ears at 0.855 / 0.862 H: before %.4f / %.4f H, now %.4f / %.4f H (the sheet's outline 0.1117 / 0.1005 to 0.1057 H)"
           % (jw0[0], jw0[1], jaw_w(0.855), jaw_w(0.862)))
+    # Follow-up 15: the ears. Their lobes hung to 0.845 H (the sheet's ears end at 0.865 to 0.870 H, and the beard's
+    # outline lies under them); the lower part of each ear is drawn up to EAR_END, and the ears stand EAR_WIDE wider.
+    x_in, z_top = 0.0550 * H, 0.885 * H
+    lo0 = min((v.co.z for v in bm.verts if abs(v.co.x) > x_in + 0.004 * H and 0.80 * H < v.co.z < z_top and v.co.y > y_ear0 - 0.5 * d), default=z_top)
+    k_ear = min(1.0, (z_top - EAR_END * H) / max(1e-6, z_top - lo0))
+    n_ear = 0
+    for v in bm.verts:
+        p = v.co
+        if abs(p.x) <= x_in or not (0.80 * H < p.z < 0.93 * H) or p.y < y_ear0 - 0.5 * d:
+            continue
+        wgt = min(1.0, (abs(p.x) - x_in) / (0.004 * H)); wgt = wgt * wgt * (3 - 2 * wgt)
+        if p.z < z_top:
+            p.z += wgt * ((z_top - (z_top - p.z) * k_ear) - p.z)
+        if p.z < 0.866 * H:      # what still lies under the ears' end beside the jaw is drawn in to the jaw's width
+            kx = min(1.0, (0.866 * H - p.z) / (0.008 * H))
+            p.x = math.copysign(x_in + (abs(p.x) - x_in) * (1.0 - 0.85 * kx), p.x)
+        else:
+            p.x += math.copysign((abs(p.x) - x_in) * EAR_WIDE, p.x)
+        n_ear += 1
+    print("K2 ears: lower end from %.4f H to %.4f H (%d vertices); the head with its ears now %.4f H"
+          % (lo0 / H, EAR_END, n_ear, 2.0 * max(abs(v.co.x) for v in bm.verts if 0.85 * H < v.co.z < 0.93 * H and v.co.y > y_ear0 - 0.5 * d) / H))
     for k in ("eye_l", "eye_r"):
         # the eyeball goes back with its socket, a little less than the lids, so it stands full between them
         lmk[k] = lmk[k] + Vector((0.0, EYE_IN * d * 0.93 - EYE_FULL * d, 0.0))
@@ -976,16 +1007,22 @@ def beard_on_jaw(bm, H, lmk, part_layer, body_id):
     n_f = 0
     for f in head_geom():
         c = f.calc_center_median(); xa = abs(c.x) / H
-        if xa < x0 - 0.004 or c.z < zmin or c.z > ztop or c.y > y_ear - 0.012:
+        if xa < x0 - 0.004 or c.z < zmin or c.z > ztop or c.y > y_ear - 0.012 or xa > BEARD_JAW_OUT:
             continue
         if c.z / H > z0 + (xa - x0) * slope:
             continue
         f.material_index = M_BEARD; n_f += 1
+    # Follow-up 15: the jaw's beard in strands, no smooth panel: its faces are cut finer (two cuts an edge) and
+    # raised in upright ridges, JAW_STRAND_PITCH from ridge to ridge round the jaw, as the beard's own strands.
+    panel = [f for f in bm.faces if f.material_index == M_BEARD and f[part_layer] == body_id]
+    bmesh.ops.subdivide_edges(bm, edges=list({e for f in panel for e in f.edges}), cuts=2, use_grid_fill=True)
     bm.normal_update()
     for v in bm.verts:
         fl = v.link_faces
         if fl and all(f.material_index == M_BEARD and f[part_layer] == body_id for f in fl):
-            v.co += v.normal * BEARD_ON_JAW
+            arc = math.atan2(v.co.x, -(v.co.y - y_ear)) * 0.19      # the way round the jaw, m (the jaw's radius about 0.19 m)
+            v.co += v.normal * (BEARD_ON_JAW + JAW_STRAND * math.sin(2 * math.pi * arc / JAW_STRAND_PITCH))
+    n_f = sum(1 for f in bm.faces if f.material_index == M_BEARD and f[part_layer] == body_id)
     print("K2 beard on the jaw: %d faces of the head's own skin are beard now" % n_f)
 
 
@@ -1044,8 +1081,8 @@ def make_beard(bm, H, body_bvh, lmk):
                 y = y_tuck * (1 - k) + y_free * k
             else:
                 y = y_free
-            y += (0.010 if iu % 2 else -0.010) * min(1.0, v * 4)      # the beard's strands, cut as grooves
-            y -= 0.012 * (1.0 - abs(math.sin(math.pi * 3.0 * v))) * min(1.0, v * 4)   # three rows of locks, each standing out at its end
+            y += (BEARD_GROOVE_DEEP if iu % 2 else -BEARD_GROOVE_DEEP) * min(1.0, v * 4)      # the beard's strands, cut as grooves
+            y -= BEARD_LOCK_DEEP * (1.0 - abs(math.sin(math.pi * 3.0 * v))) * min(1.0, v * 4)   # three rows of locks, each standing out at its end
             row.append(Vector((x, y, z)))
         grid.append(row)
     vs = [[bm.verts.new(p) for p in row] for row in grid]

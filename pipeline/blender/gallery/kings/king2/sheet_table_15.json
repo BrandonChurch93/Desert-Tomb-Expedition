@@ -1,0 +1,28 @@
+{
+ "left on the sheet": {
+  "column_x": 1033,
+  "roll_peak_row": 320,
+  "upper_edge_row": 322,
+  "lower_rim_row": 333,
+  "opening_px": 11,
+  "opening_d": 0.172,
+  "opening_H": 0.0095,
+  "lid_plate_px": 5,
+  "lid_plate_d": 0.078,
+  "width_px": 16,
+  "width_d": 0.25
+ },
+ "right on the sheet": {
+  "column_x": 1097,
+  "roll_peak_row": 320,
+  "upper_edge_row": 323,
+  "lower_rim_row": 333,
+  "opening_px": 10,
+  "opening_d": 0.156,
+  "opening_H": 0.0086,
+  "lid_plate_px": 6,
+  "lid_plate_d": 0.094,
+  "width_px": 24,
+  "width_d": 0.375
+ }
+}
