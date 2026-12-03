@@ -404,7 +404,7 @@ export function createGalleryTorchFires(
       opacity: 0.76,
       offset: [0.010, 0.016, -0.008] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 1.85,
+      intensityScale: 2.25,
     },
     {
       geo: lickGeo,
@@ -440,7 +440,7 @@ export function createGalleryTorchFires(
       opacity: 0.88,
       offset: [0.002, 0.020, 0.002] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 2.85,
+      intensityScale: 3.65,
     },
   ];
 

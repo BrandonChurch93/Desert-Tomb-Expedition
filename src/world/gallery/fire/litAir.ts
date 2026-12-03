@@ -241,8 +241,8 @@ const ROLLING_DUST_FRAG = /* glsl */ `
     float alpha = billows * shapeMask * clamp(lightSum * 1.55, 0.0, 0.96) * uOpacity;
     if (alpha < 0.002) discard;
 
-    // Warm golden-tan firelit desert dust in linear space (matches LOOK's G/R ~ 0.64, never heavy orange fog)
-    vec3 col = mix(vec3(0.84, 0.56, 0.20), vec3(1.00, 0.72, 0.28), clamp(lightSum * 1.05, 0.0, 1.0));
+    // Warm golden-amber firelit desert dust in linear space (sRGB G/R ~ 0.64, B/R ~ 0.34 matching LOOK)
+    vec3 col = mix(vec3(0.84, 0.32, 0.08), vec3(1.00, 0.42, 0.11), clamp(lightSum * 1.05, 0.0, 1.0));
     gl_FragColor = vec4(col * alpha, alpha);
   }
 `;
@@ -451,7 +451,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   disposables.push(floorLayerGeo);
 
   const floorHeights = [0.06, 0.24, 0.46];
-  const floorOpacities = [0.38, 0.30, 0.22];
+  const floorOpacities = [0.28, 0.22, 0.16];
 
   for (let li = 0; li < floorHeights.length; li++) {
     const mat = new THREE.ShaderMaterial({
@@ -493,7 +493,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       uniforms: {
         uTimeS: { value: 0 },
         uSeed: { value: (seed % 1000) * 0.7319 + 14.9 },
-        uOpacity: { value: 0.30 },
+        uOpacity: { value: 0.22 },
         uLayerPhase: { value: bi * 1.93 + 0.8 },
         uMode: { value: 1.0 },
         uTorchPos: { value: torchPositions },
@@ -525,7 +525,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       uniforms: {
         uTimeS: { value: 0 },
         uSeed: { value: (seed % 1000) * 0.7319 + 19.7 },
-        uOpacity: { value: 0.36 },
+        uOpacity: { value: 0.24 },
         uLayerPhase: { value: vi * 3.11 + 1.4 },
         uMode: { value: 2.0 },
         uTorchPos: { value: torchPositions },
