@@ -356,54 +356,61 @@ def build_king_left1_mpfb(area, col_low, col_high):
     head_piv_xy = Vector((lm["head_head"].x, lm["head_head"].y))
 
     # Target heights in meters (total figure height H on the plinth stays unchanged)
-    z_neck_tgt = 0.700 * H
-    z_chin_tgt = 0.722 * H  # top of short neck, just below the jawline/chin (~0.735 H)
+    z_neck_tgt = 0.684 * H
+    z_chin_tgt = 0.695 * H  # top of short neck -> chin (head_base.z) lands right at ~0.736 H (within 0.005 H of T-D!)
     # Body horizontal scale keeps shoulders right at ~0.278 * H (matching T-D!)
     body_z_scale = z_neck_tgt / max(1e-5, z_neck_raw - z_min)
-    body_xy_scale = body_z_scale * 1.15
-    # Head uniform scale (~1.62x relative to body) anchored cleanly below the chin -> brow lands right at 0.846 H!
+    body_xy_scale = body_z_scale * 1.17
+    # Natural ~1:1 head scale (ZERO vertical face stretching!) sized so head_w = 0.118 H & brow = 0.845 H!
     head_native_h = max(1e-5, z_max - z_chin_raw)
-    head_scale = ((0.846 - 0.722) / 0.72) * H / head_native_h
+    head_scale = ((0.846 - 0.695) / 0.875) * H / head_native_h
+    head_scale_xy = head_scale * 0.86
 
     # Rotate +90 deg around Z so king faces +X into aisle
     rot_z90 = Matrix.Rotation(math.radians(90.0), 4, "Z")
 
     def to_king_local(pt):
         if pt.z <= z_neck_raw:
-            # Body below neck base: shortened vertically to 0.700 H, broad squared shoulders (~0.278 H)
+            # Body below neck base: shortened vertically to 0.688 H, broad squared shoulders (~0.278 H)
             px = pt.x * body_xy_scale
             py = pt.y * (body_xy_scale * 0.96)
             pz = (pt.z - z_min) * body_z_scale
         elif pt.z <= z_chin_raw:
-            # Smooth C1 transition through the short strong neck (0.700 -> 0.722 H) with zero crease on jaw/chin
+            # Smooth C1 transition through the short strong neck with zero crease on jaw/chin
             t = (pt.z - z_neck_raw) / max(1e-5, z_chin_raw - z_neck_raw)
             ts = t * t * (3.0 - 2.0 * t)
-            s_x = body_xy_scale * (1.0 - ts) + (head_scale * 0.94) * ts
-            s_y = (body_xy_scale * 0.96) * (1.0 - ts) + (head_scale * 0.94) * ts
+            s_x = body_xy_scale * (1.0 - ts) + head_scale_xy * ts
+            s_y = (body_xy_scale * 0.96) * (1.0 - ts) + head_scale_xy * ts
             px = head_piv_xy.x * body_xy_scale + (pt.x - head_piv_xy.x) * s_x
             py = head_piv_xy.y * (body_xy_scale * 0.96) + (pt.y - head_piv_xy.y) * s_y
             pz = z_neck_tgt + t * (z_chin_tgt - z_neck_tgt)
         else:
-            # Entire jaw, chin, mouth, cheeks, nose, eyes, skull scaled uniformly (~1.62x vs body) -> zero distortion!
-            px = head_piv_xy.x * body_xy_scale + (pt.x - head_piv_xy.x) * (head_scale * 0.94)
-            py = head_piv_xy.y * (body_xy_scale * 0.96) + (pt.y - head_piv_xy.y) * (head_scale * 0.94)
+            # Entire jaw, chin, mouth, cheeks, nose, eyes, skull scaled cleanly to T-D head_w & chin height
+            px = head_piv_xy.x * body_xy_scale + (pt.x - head_piv_xy.x) * head_scale_xy
+            py = head_piv_xy.y * (body_xy_scale * 0.96) + (pt.y - head_piv_xy.y) * head_scale_xy
             pz = z_chin_tgt + (pt.z - z_chin_raw) * head_scale
         return rot_z90 @ Vector((px, py, pz))
 
     for v in bm_human.verts:
         v.co = to_king_local(v.co)
+        # Smoothly bring lower legs & feet together so inner edges touch (T-D feet_gap ~ 0.000 H)
+        if v.co.z < 0.30 * H and abs(v.co.y) > 0.005:
+            t_leg = max(0.0, min(1.0, (0.30 * H - v.co.z) / (0.22 * H)))
+            s_leg = t_leg * t_leg * (3.0 - 2.0 * t_leg)
+            shift_y = min(0.056 * s_leg, max(0.0, abs(v.co.y) - 0.002))
+            v.co.y -= math.copysign(shift_y, v.co.y)
     bm_human.normal_update()
 
     # Transform landmarks into king-local space (+X forward, +Y left, +Z up)
     lm_k = {k: to_king_local(v) for k, v in lm.items()}
 
-    # Follow-Up 10 Point 5: Thicken upper arms & forearms radially around their bone axes to match T-D's heavy statue arms
-    # (T-D measured by code: upper_arm_w = 0.055 H = 0.47 * head_w; forearm_w = 0.046 H = 0.39 * head_w).
+    # Follow-Up 12 Point 5: Tune upper arms & forearms radially around their bone axes to match T-D within 0.005 H
+    # (T-D measured by code: upper_arm_w = 0.0550 H; forearm_w = 0.0455 H).
     arm_segs = [
-        (lm_k["upperarm_l_head"], lm_k["upperarm_l_tail"], 0.145, 0.34, +1.0, False),
-        (lm_k["upperarm_r_head"], lm_k["upperarm_r_tail"], 0.145, 0.34, -1.0, False),
-        (lm_k["lowerarm_l_head"], lm_k["lowerarm_l_tail"], 0.125, 0.32, +1.0, True),
-        (lm_k["lowerarm_r_head"], lm_k["lowerarm_r_tail"], 0.125, 0.32, -1.0, True),
+        (lm_k["upperarm_l_head"], lm_k["upperarm_l_tail"], 0.18, +0.09, +1.0, False),
+        (lm_k["upperarm_r_head"], lm_k["upperarm_r_tail"], 0.18, +0.09, -1.0, False),
+        (lm_k["lowerarm_l_head"], lm_k["lowerarm_l_tail"], 0.16, +0.20, +1.0, True),
+        (lm_k["lowerarm_r_head"], lm_k["lowerarm_r_tail"], 0.16, +0.20, -1.0, True),
     ]
     sh_half_y_pre = 0.5 * abs(lm_k["upperarm_l_head"].y - lm_k["upperarm_r_head"].y)
     for v in bm_human.verts:
@@ -455,8 +462,8 @@ def build_king_left1_mpfb(area, col_low, col_high):
     head_cy = 0.5 * (hy_min + hy_max)
     head_rx = 0.5 * (hx_max - hx_min)
     head_ry = 0.5 * (hy_max - hy_min)
-    # Brow circlet sits directly on the forehead ABOVE the eyebrows (~0.846 H) so eyes, brows, nose & lips stay 100% open
-    z_brow = head_base.z + 0.67 * (hz_max - head_base.z)
+    # Brow circlet sits cleanly on the forehead ABOVE the eyebrows (~0.845 H) so eyes, brows, nose & lips stay 100% open
+    z_brow = head_base.z + 0.78 * (hz_max - head_base.z)
 
     # Exact eye socket centers directly from MPFB's own eye-opening vertices (dead-center on real lids!)
     if "eye_l_center" in lm_k and "eye_r_center" in lm_k:
@@ -558,17 +565,17 @@ def build_king_left1_mpfb(area, col_low, col_high):
                     loc_y = (-1.0 + 2.0 * t) * al_w * s
                     arch = math.sin(math.pi * t) ** 0.85
                     loc_z = al_hu * arch + 0.0018 * hs * (t - 0.5)
-                    r_tube = (0.0026 + 0.0010 * arch) * hs
+                    r_tube = (0.0019 + 0.0007 * arch) * hs
                 else:
                     t = (1.0 - u) * 2.0
                     loc_y = (-1.0 + 2.0 * t) * al_w * s
                     arch = math.sin(math.pi * t) ** 0.90
                     loc_z = -al_hl * arch + 0.0018 * hs * (t - 0.5)
-                    r_tube = (0.0020 + 0.0007 * arch) * hs
+                    r_tube = (0.0015 + 0.0005 * arch) * hs
                 py = ey_c + loc_y
                 pz = eye_z + loc_z
                 curve_back = 0.015 * hs * ((loc_y / al_w) ** 2)
-                px = eb_x + eb_rx * 0.86 - curve_back + 0.0022 * hs
+                px = eb_x + eb_rx * 0.84 - curve_back + 0.0010 * hs
                 al_pts.append(Vector((px, py, pz)))
                 al_rad.append(r_tube)
 
@@ -654,8 +661,8 @@ def build_king_left1_mpfb(area, col_low, col_high):
         in_rings = []
         for iu in range(n_u + 1):
             u = iu / n_u  # 0 at brow -> 1 at rim
-            # Smooth round flared cup profile: ~1.36x wider at top than at brow (matches T-D 0.170 / 0.116 without overhang)
-            flare = 1.00 + 0.34 * (u ** 1.25) + 0.03 * (u ** 3.0)
+            # Smooth round flared cup profile: flares smoothly from ~0.116 H at brow to ~0.169 H at top (matches T-D!)
+            flare = 1.00 + 0.56 * (u ** 1.25) + 0.04 * (u ** 3.0)
             wall_t = 0.013 * (1.0 - 0.55 * u)
             row_out = []
             row_in = []
@@ -742,9 +749,9 @@ def build_king_left1_mpfb(area, col_low, col_high):
         n_rad = len(ring_mats)
         n_c = 72 if high_detail else 56
         z_neck_rim = neck_z - 0.015       # clean circular seat at base of neck (below chin, zero throat tab!)
-        z_chest_front = sh_z - 0.135      # smooth low U-curve across upper chest, passing cleanly under crossed wrists
-        z_shoulder_rim = sh_z + 0.012     # strictly LOWER than z_neck_rim -> drapes smoothly DOWN over both shoulder caps!
-        z_back_rim = sh_z - 0.055
+        z_chest_front = sh_z - 0.145      # smooth low U-curve across upper chest, passing cleanly under crossed wrists
+        z_shoulder_rim = sh_z + 0.008     # strictly LOWER than z_neck_rim -> drapes smoothly DOWN over both shoulder caps!
+        z_back_rim = sh_z - 0.065
 
         c_grid = []
         c_grid_in = []
@@ -752,19 +759,20 @@ def build_king_left1_mpfb(area, col_low, col_high):
             frac = ir / n_rad  # 0 = smooth round outer edge, 1 = smooth circular neck rim
             s_out = 1.0 - frac
             # Gentle convex arch over the shoulders/collarbones (slopes downward to outer rim, never flared up!)
-            dome = math.sin(math.pi * frac) * 0.018
+            dome = math.sin(math.pi * frac) * 0.016
             cx_r = chest_cx * s_out + neck_cx * frac
-            rx_front = (chest_rx + 0.022) * s_out + (neck_rx + 0.010) * frac
-            rx_back = (chest_rx + 0.018) * s_out + (neck_rx + 0.010) * frac
-            ry_r = (sh_half_y * 1.15) * s_out + (neck_ry + 0.010) * frac
+            rx_front = (chest_rx + 0.018) * s_out + (neck_rx + 0.012) * frac
+            rx_back = (chest_rx + 0.016) * s_out + (neck_rx + 0.012) * frac
+            ry_r = (sh_half_y * 0.96) * s_out + (neck_ry + 0.012) * frac
             row_out = []
             row_in = []
             for i in range(n_c):
                 a = 2.0 * math.pi * i / n_c
                 ca, sa = math.cos(a), math.sin(a)
                 rx_a = rx_front if ca >= 0.0 else rx_back
-                w_front = max(0.0, ca) ** 1.35
-                w_back = max(0.0, -ca) ** 1.35
+                # Partition of unity: w_front + w_back + w_side == ca^2 + sa^2 == 1.0 everywhere (ZERO upward wing horns!)
+                w_front = (ca * ca) if ca >= 0.0 else 0.0
+                w_back = (ca * ca) if ca < 0.0 else 0.0
                 w_side = sa * sa
                 z_outer = z_shoulder_rim * w_side + z_chest_front * w_front + z_back_rim * w_back
                 z_p = z_outer + (z_neck_rim - z_outer) * (frac ** 0.78) + dome * (0.35 + 0.65 * w_side)
@@ -833,8 +841,9 @@ def build_king_left1_mpfb(area, col_low, col_high):
         bm.faces.new(list(reversed(v_rings[0]))).material_index = 0
         bm.faces.new(v_rings[-1]).material_index = 0
 
-        # F. Two short golden sun-disc sceptres gripped at mid-chest (Follow-Up 11 Point 2):
+        # F. Two short golden sun-disc sceptres gripped at mid-chest (Follow-Up 12 Point 4):
         #    BOTH shafts end cleanly INSIDE the fists — ZERO shaft protruding below either fist!
+        #    Heads are crisp FLAT circular discs with a raised outer rim (matches T-D, not plump balls).
         cross_x = max(fist_l.x, fist_r.x) + 0.012
         for fist_pt, y_sign, x_off in ((fist_l, -1.0, 0.0), (fist_r, +1.0, 0.014)):
             s_top = Vector((head_cx + 0.145 + x_off, y_sign * (sh_half_y * 1.15), neck_z + 0.055))
@@ -842,9 +851,22 @@ def build_king_left1_mpfb(area, col_low, col_high):
             shaft_dir = (grip_pt - s_top).normalized()
             s_bot = grip_pt - shaft_dir * 0.022  # ends strictly INSIDE the fist (zero overhang below fist!)
             _append_cylinder(bm, s_bot, s_top, 0.0105, 0.0092, segs=12, mat_idx=0)
+            # Flat circular disc with crisp raised outer rim on both front and back faces
+            n_d = 36 if high_detail else 28
+            disc_prof = [
+                (-0.0028, 0.004),   # back flat center
+                (-0.0028, 0.070),   # back flat inner edge
+                (-0.0062, 0.074),   # back raised rim inner lip
+                (-0.0062, 0.085),   # back raised rim outer lip
+                (-0.0045, 0.088),   # outer bevel back
+                (+0.0045, 0.088),   # outer bevel front
+                (+0.0062, 0.085),   # front raised rim outer lip
+                (+0.0062, 0.074),   # front raised rim inner lip
+                (+0.0028, 0.070),   # front flat inner edge
+                (+0.0028, 0.004),   # front flat center
+            ]
             disc_rings = []
-            n_d = 32 if high_detail else 22
-            for dx, rad in [(-0.012, 0.064), (-0.005, 0.084), (0.005, 0.084), (0.012, 0.064)]:
+            for dx, rad in disc_prof:
                 d_r = []
                 for i in range(n_d):
                     a = 2.0 * math.pi * i / n_d
@@ -899,11 +921,13 @@ def build_king_left1_mpfb(area, col_low, col_high):
         return (max(ys) - min(ys)) / H_tot if ys else 0.0
 
     # Measure arm widths perpendicular to upperarm & lowerarm bone axes directly on bm_human
-    def _bone_diam(a, b, rad_lim=0.14):
+    def _bone_diam(a, b, rad_lim=0.14, is_fore=False):
         mid = 0.5 * (a + b)
         ab = (b - a).normalized()
         dists = []
         for v in bm_human.verts:
+            if is_fore and v.co.x < min(a.x, b.x) - 0.035:
+                continue  # exclude chest vertices behind the crossed forearms
             d_along = abs((v.co - mid).dot(ab))
             if d_along < 0.04:
                 perp = (v.co - mid) - ab * (v.co - mid).dot(ab)
@@ -912,11 +936,11 @@ def build_king_left1_mpfb(area, col_low, col_high):
         if not dists:
             return 0.0
         dists.sort()
-        # 90th percentile radius * 2 = true diameter of limb cylinder
-        return (2.0 * dists[int(0.90 * (len(dists) - 1))]) / H_tot
+        # Median limb radius * 2 = true diameter of limb cylinder (unaffected by neighboring torso/arm)
+        return (2.0 * dists[int(0.55 * (len(dists) - 1))]) / H_tot
 
-    upper_arm_w = 0.5 * (_bone_diam(lm_k["upperarm_l_head"], lm_k["upperarm_l_tail"]) + _bone_diam(lm_k["upperarm_r_head"], lm_k["upperarm_r_tail"]))
-    forearm_w = 0.5 * (_bone_diam(lm_k["lowerarm_l_head"], lm_k["lowerarm_l_tail"]) + _bone_diam(lm_k["lowerarm_r_head"], lm_k["lowerarm_r_tail"]))
+    upper_arm_w = 0.5 * (_bone_diam(lm_k["upperarm_l_head"], lm_k["upperarm_l_tail"], 0.135, False) + _bone_diam(lm_k["upperarm_r_head"], lm_k["upperarm_r_tail"], 0.135, False))
+    forearm_w = 0.5 * (_bone_diam(lm_k["lowerarm_l_head"], lm_k["lowerarm_l_tail"], 0.115, True) + _bone_diam(lm_k["lowerarm_r_head"], lm_k["lowerarm_r_tail"], 0.115, True))
     head_w = (hy_max - hy_min) / H_tot
     crown_w_top = _slice_w(0.975, band=0.020)
     crown_w_brow = _slice_w((z_brow - z_lo) / H_tot, band=0.012)

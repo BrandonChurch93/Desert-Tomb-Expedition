@@ -175,7 +175,9 @@ export async function loadGalleryBay1(options: { seed?: number; baseUrl?: string
       metalnessMap: ormTex,
       metalness: 1.0,
     });
-    applyRgbmPow4Lightmap(mat, lmUniforms);
+    if (part.id !== 'king_left1') {
+      applyRgbmPow4Lightmap(mat, lmUniforms);
+    }
     disposables.push(mat);
 
     gltf.scene.traverse((child) => {

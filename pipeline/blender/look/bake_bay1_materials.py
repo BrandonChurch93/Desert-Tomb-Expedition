@@ -29,7 +29,7 @@ from common import OUT_WORK_DIR, PUBLIC_MAPS_DIR, SOURCES_DIR
 GENERATED_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "generated"))
 
 PARTS = [
-    ("king_left1", 2048),
+    ("king_left1", 4096),
     ("plinth_left1", 512),
     ("pillar_left2", 1024),
     ("torch_left2", 512),
@@ -224,23 +224,80 @@ def build_all_materials(cc0):
     metal = cc0["metal_plate_02"]
     patina = cc0["green_metal_rust"]
 
-    # 1a. Hammered aged antique gold for King 1 — clean aged royal gold, low AO blotchiness on fists/forearms (T-D)
+    # 1a. Burnished, worn antique royal gold for King 1 (Follow-Up 12 Point 6 & Follow-Up 13 #4):
+    #     Calm burnished aged gold (ZERO per-vertex Pointiness blotches!), darker oxidized bronze-gold in creases,
+    #     fine micro-scratches, and varied burnished gloss (roughness 0.18 on polished highlights -> 0.50 in worn crevices).
     _, nodes, links, bsdf, _, tc = _make_base_shader("king_gold")
-    tex_m = _add_box_tex(nodes, links, metal["diff"], tc.outputs["Object"], (2.6, 2.6, 2.6))
-    col = _mix_rgb(nodes, links, 0.18, (0.96, 0.78, 0.30, 1.0), tex_m.outputs["Color"], blend="MULTIPLY")
-    geom_w = nodes.new("ShaderNodeNewGeometry")
-    ramp_w = nodes.new("ShaderNodeValToRGB")
-    ramp_w.color_ramp.elements[0].position = 0.48
-    ramp_w.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
-    ramp_w.color_ramp.elements[1].position = 0.58
-    ramp_w.color_ramp.elements[1].color = (0.32, 0.32, 0.32, 1.0)
-    links.new(geom_w.outputs["Pointiness"], ramp_w.inputs["Fac"])
-    col = _mix_rgb(nodes, links, ramp_w.outputs["Color"], col, (1.0, 0.90, 0.50, 1.0))
-    col = _add_ao_dirt(nodes, links, col, dirt_col=(0.14, 0.09, 0.025, 1.0), strength=0.26, dist=0.14)
-    links.new(col, bsdf.inputs["Base Color"])
-    bsdf.inputs["Metallic"].default_value = 0.88
-    _remap_roughness(nodes, links, metal["rough"], tc.outputs["Object"], (2.6, 2.6, 2.6), 0.22, 0.42, bsdf)
-    _wire_normal(nodes, links, metal["nor_gl"], tc.outputs["Object"], (2.6, 2.6, 2.6), 0.34, bsdf)
+    tex_m = _add_box_tex(nodes, links, metal["diff"], tc.outputs["Object"], (3.4, 3.4, 3.4))
+    # Subtle multi-scale burnished patina variation
+    n_wear = nodes.new("ShaderNodeTexNoise")
+    n_wear.inputs["Scale"].default_value = 9.0
+    n_wear.inputs["Detail"].default_value = 8.0
+    n_wear.inputs["Roughness"].default_value = 0.60
+    links.new(tc.outputs["Object"], n_wear.inputs["Vector"])
+    # Fine brushed/scratched directional micro-wear
+    map_sc = nodes.new("ShaderNodeMapping")
+    map_sc.inputs["Scale"].default_value = (28.0, 28.0, 7.0)
+    links.new(tc.outputs["Object"], map_sc.inputs["Vector"])
+    n_sc = nodes.new("ShaderNodeTexNoise")
+    n_sc.inputs["Scale"].default_value = 3.2
+    n_sc.inputs["Detail"].default_value = 10.0
+    n_sc.inputs["Roughness"].default_value = 0.68
+    links.new(map_sc.outputs["Vector"], n_sc.inputs["Vector"])
+
+    # Warm burnished gold tone with subtle aged wear modulation
+    col_g = _mix_rgb(nodes, links, n_wear.outputs["Fac"], (0.86, 0.65, 0.21, 1.0), (0.98, 0.79, 0.30, 1.0))
+    col_g = _mix_rgb(nodes, links, 0.20, col_g, tex_m.outputs["Color"], blend="MULTIPLY")
+    # Smooth, calm crease darkening via AO (darker warm bronze in recesses, zero hard blotches)
+    ao_g = nodes.new("ShaderNodeAmbientOcclusion")
+    ao_g.samples = 16
+    ao_g.inputs["Distance"].default_value = 0.16
+    ramp_ao = nodes.new("ShaderNodeValToRGB")
+    ramp_ao.color_ramp.elements[0].position = 0.22
+    ramp_ao.color_ramp.elements[0].color = (0.50, 0.50, 0.50, 1.0)
+    ramp_ao.color_ramp.elements[1].position = 0.88
+    ramp_ao.color_ramp.elements[1].color = (0.0, 0.0, 0.0, 1.0)
+    links.new(ao_g.outputs["AO"], ramp_ao.inputs["Fac"])
+    col_g = _mix_rgb(nodes, links, ramp_ao.outputs["Color"], col_g, (0.20, 0.12, 0.025, 1.0))
+    links.new(col_g, bsdf.inputs["Base Color"])
+    bsdf.inputs["Metallic"].default_value = 0.90
+
+    # Changing burnished gloss: polished highlights (~0.18-0.25), fine scratch variation, rougher matte recesses (~0.46-0.54)
+    tex_mr = _add_box_tex(nodes, links, metal["rough"], tc.outputs["Object"], (3.4, 3.4, 3.4))
+    mr_base = nodes.new("ShaderNodeMapRange")
+    mr_base.inputs["To Min"].default_value = 0.18
+    mr_base.inputs["To Max"].default_value = 0.40
+    links.new(tex_mr.outputs["Color"], mr_base.inputs["Value"])
+    mr_sc = nodes.new("ShaderNodeMapRange")
+    mr_sc.inputs["To Min"].default_value = -0.04
+    mr_sc.inputs["To Max"].default_value = 0.08
+    links.new(n_sc.outputs["Fac"], mr_sc.inputs["Value"])
+    add_r1 = nodes.new("ShaderNodeMath")
+    add_r1.operation = "ADD"
+    links.new(mr_base.outputs["Result"], add_r1.inputs[0])
+    links.new(mr_sc.outputs["Result"], add_r1.inputs[1])
+    mul_ao_r = nodes.new("ShaderNodeMath")
+    mul_ao_r.operation = "MULTIPLY"
+    mul_ao_r.inputs[1].default_value = 0.28
+    links.new(ramp_ao.outputs["Color"], mul_ao_r.inputs[0])
+    add_r2 = nodes.new("ShaderNodeMath")
+    add_r2.operation = "ADD"
+    add_r2.use_clamp = True
+    links.new(add_r1.outputs["Value"], add_r2.inputs[0])
+    links.new(mul_ao_r.outputs["Value"], add_r2.inputs[1])
+    links.new(add_r2.outputs["Value"], bsdf.inputs["Roughness"])
+
+    # Combine CC0 metal_plate_02 normal + fine micro-scratch bump
+    tex_mn = _add_box_tex(nodes, links, metal["nor_gl"], tc.outputs["Object"], (3.4, 3.4, 3.4))
+    nmap_m = nodes.new("ShaderNodeNormalMap")
+    nmap_m.inputs["Strength"].default_value = 0.36
+    links.new(tex_mn.outputs["Color"], nmap_m.inputs["Color"])
+    bump_sc = nodes.new("ShaderNodeBump")
+    bump_sc.inputs["Strength"].default_value = 0.16
+    bump_sc.inputs["Distance"].default_value = 0.0025
+    links.new(n_sc.outputs["Fac"], bump_sc.inputs["Height"])
+    links.new(nmap_m.outputs["Normal"], bump_sc.inputs["Normal"])
+    links.new(bump_sc.outputs["Normal"], bsdf.inputs["Normal"])
 
     # 1b. Smooth polished dented gold for Pillar shaft (Follow-Up 11 Point 5):
     #     ZERO block/tile pattern! Smooth polished reflective gold with subtle organic hammer dents & wear matching LOOK!

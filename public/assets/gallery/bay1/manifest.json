@@ -10,9 +10,9 @@
       "path": "public/assets/gallery/bay1/king_left1.glb",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "model",
-      "triangles": 40676,
-      "bytes": 2115440,
-      "sha256": "49dfc2dcd4fcae4120b7762323a1c78633f545e613ef39fad2c2e1c7d7e5c59f"
+      "triangles": 45812,
+      "bytes": 2477904,
+      "sha256": "791a472ff909bb0c0e3444f3bb4ca074169e49615f18c5d3601aad6c55710300"
     },
     {
       "path": "public/assets/gallery/bay1/plinth_left1.glb",
@@ -61,8 +61,12 @@
       "colorSpace": "sRGB",
       "width": 2048,
       "height": 2048,
-      "bytes": 1062919,
-      "sha256": "8c54e83cf90243a8fd618be8fda3417807298188a81349faec83542410126de1"
+      "bytes": 2900724,
+      "sha256": "27f6ae8e92cccc246e4a490989cd06a6f98837a47225016fd83a2c3a83fe4225",
+      "pixels": [
+        4096,
+        4096
+      ]
     },
     {
       "path": "public/assets/gallery/bay1/maps/king_left1_normal.png",
@@ -71,8 +75,12 @@
       "colorSpace": "linear",
       "width": 2048,
       "height": 2048,
-      "bytes": 799589,
-      "sha256": "6f4b23c6129588eb71e4f5a09f96fe1a83d588534757b55b86a300d09c17c023"
+      "bytes": 3238048,
+      "sha256": "deb25c86023a8dfe3f070ddd2666c3f188ac406b1b6e7fc331c25ab600ed89de",
+      "pixels": [
+        4096,
+        4096
+      ]
     },
     {
       "path": "public/assets/gallery/bay1/maps/king_left1_orm.png",
@@ -81,8 +89,12 @@
       "colorSpace": "linear",
       "width": 2048,
       "height": 2048,
-      "bytes": 1258195,
-      "sha256": "821e018d08839bb7996a49ef7170d8d6738d6557745fb5e79db5a939d001787a"
+      "bytes": 4020435,
+      "sha256": "c0dfc3f8fa6a3fc3e5054d035fca3f3413e591d499b3fb7bafac9908c2ae83ae",
+      "pixels": [
+        4096,
+        4096
+      ]
     },
     {
       "path": "public/assets/gallery/bay1/maps/plinth_left1_albedo.png",
