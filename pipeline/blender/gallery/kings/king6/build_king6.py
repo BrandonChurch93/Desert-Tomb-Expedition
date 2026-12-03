@@ -104,7 +104,7 @@ ROBE_HALF = [
     (0.094, 0.0825),
 ]
 # The beard's half width by height (second measuring pass: 0.77, 0.74, 0.73, 0.72, 0.71 on the sheet's right side).
-BEARD_HALF = [(0.790, 0.050), (0.770, 0.049), (0.755, 0.048), (0.740, 0.0455), (0.730, 0.037), (0.720, 0.032), (0.712, 0.028), (0.706, 0.024)]
+BEARD_HALF = [(0.790, 0.050), (0.770, 0.049), (0.755, 0.050), (0.740, 0.0495), (0.730, 0.040), (0.720, 0.032), (0.712, 0.028), (0.706, 0.024)]
 # Depths are not on the sheet (one view). CHOSEN: (height, front, back) in fractions of H from the body's axis.
 ROBE_DEPTH = [
     (0.736, 0.047, 0.050), (0.713, 0.068, 0.064), (0.690, 0.075, 0.066), (0.650, 0.077, 0.064), (0.600, 0.084, 0.063),
@@ -612,7 +612,9 @@ def build():
     hid = PARTS.index("head")
     z_lo_face = (SHEET["mouth"] - 0.010) * H
     z_hi_face = (SHEET["cap_front_edge"] + 0.006) * H
-    face_edges = [e for e in bm.edges if all(v[play] == hid and v.co.y < head_split_y - 0.06 and z_lo_face < v.co.z < z_hi_face for v in e.verts)]
+    # ... and only as far out as the eyes' outer corners and the nose's wings reach (triangles near King 1's)
+    x_face = 0.041 * H
+    face_edges = [e for e in bm.edges if all(v[play] == hid and v.co.y < head_split_y - 0.06 and z_lo_face < v.co.z < z_hi_face and abs(v.co.x) < x_face for v in e.verts)]
     bmesh.ops.subdivide_edges(bm, edges=face_edges, cuts=1, use_grid_fill=True, smooth=1.0)
     for v in bm.verts:
         if v[play] == 0:
@@ -676,6 +678,8 @@ def build():
     # upright toe face, square in plan, wider than deep. Width at the hem and at the sole and the height are the
     # sheet's (measure_sheet.py); the reach to the front and the toe face's height are CHOSEN (one view).
     FOOT_REACH, TOE_H = 0.196, 0.024 * H
+    foot_depth = hem_f + FOOT_REACH + hem_b + 0.008      # front to back at the sole, metres
+    print(f"[king6] foot block: width at the sole {2 * fa1 / H:.4f} H, front to back at the sole {foot_depth / H:.4f} H, toe face {TOE_H / H:.4f} H high")
     for zf_, wq, ex in ((0.090, 0.0, 3.4), (0.080, 0.08, 3.8), (0.062, 0.37, 4.2), (0.044, 0.68, 4.4), (0.030, 0.93, 4.5)):
         aq = (hem_a + 0.003) if zf_ > 0.085 else fa0 + (fa1 - fa0) * wq
         rings.append(superellipse_ring(0.0, body_cy, zf_ * H, aq, hem_f + 0.012 + (FOOT_REACH - 0.018) * wq, hem_b + 0.006 * wq, NSEG, exp=ex))
@@ -1184,7 +1188,9 @@ def build():
         "knees_w": width_at(0.220, band=0.008),
         "hem_w": width_at(0.096, band=0.003),
         "foot_block_w": width_at(0.060, band=0.012),
-        "foot_block_bottom_w": width_at(0.012, band=0.004),
+        "foot_block_bottom_w": slice_w(0.012, ("robe",)),      # across the sole's upright edge, by the edges that cross that height
+        "foot_block_depth": foot_depth / H,
+        "foot_block_toe_h": TOE_H / H,
         "staff_w": (staff_x[1] - staff_x[0]) / H,
         "fist_w": tight["fist_h"],
         "forearm_w": tight["forearm_w"],

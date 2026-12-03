@@ -86,13 +86,14 @@ python3 pipeline/blender/gallery/kings/king6/measure_world_still.py out/work/sti
 
 ## Known, in one place
 
-- The zigzag's order of colours along the band and its two turns under the crossed arms are CHOSEN: the sheet hides
-  them or does not fix them.
+- The zigzag's two turns under the crossed arms are CHOSEN: the sheet hides them. The stones follow the sheet by
+  height (`measure_sheet_3.py`): turquoise below 0.155 H, lapis to 0.195, turquoise to 0.275, lapis to 0.355,
+  turquoise to 0.435, lapis above; above 0.47 H, where the arms hide the bands, the same step is carried on (CHOSEN).
 - The ceiling blocker's colour in the light bake is CHOSEN (the bay has no ceiling map yet).
 - The fire layers are a first bake against plain blockers; the last bake follows when the hall's architecture stands.
 - The fire layers are bound at 0.3 of the bay's strength (`KING6_LIGHT_INTENSITY` in `king6.ts`): the lead's rule of
   Dec 3 for every king, until the hall's light is decided.
-- The rope's thickness (0.0085 of H) is STATED by eye on an unmarked crop of the sheet, not measured by code.
+- The rope's thickness (0.010 of H) is STATED by eye on an unmarked crop of the sheet, not measured by code.
 - Depths (front to back) are CHOSEN: the sheet is one view.
 - The beard's upper rings are laid on the base's face by rays toward the head's axis; the base's neck is drawn in
   under the jaw so that the beard is the outline's narrowest row there, as on the sheet.
@@ -121,3 +122,21 @@ python3 pipeline/blender/gallery/kings/king6/measure_world_still.py out/work/sti
   crossed forearms lie half sunk in the chest as one block and not as rods in front of it. The outline is unchanged.
 - The beard's curls: rows 0.0047 H high, curls 0.0045 H wide, in the normal and roughness maps (STATED by eye beside
   the sheet, not counted).
+- Follow-up 5 (the lead, Dec 3, 8:03 AM MT). The shoulder line: `measure_shoulder.py` reads the neck's base and the
+  shoulder corner from the two outline tables and writes `shoulder_table.json` (the corner's drop under the neck's
+  base, sheet beside mesh). The elbows are drawn in to 0.104 H from the middle and the chest's section is squarer up
+  to 0.73 H, so the arms lie inside the block.
+- The foot block is a wedge: flat sole, a top that slopes straight to the front from the hem, an upright toe face,
+  square in plan. Width at the hem and at the sole and the height are the sheet's; the reach to the front (0.196 m)
+  and the toe face's height (0.024 H) are CHOSEN: the sheet is a front view and gives no depth.
+- The eyes are widened on the mesh to the sheet's opening (0.023 H, STATED by the lead), by scaling the base's eye
+  region in the front plane about each eye's middle; the build prints the opening it finds by rays.
+- The zigzag band between its two gold edges, across the band: `measure_sheet_3.py` on the sheet and on the front
+  still with maps (`sheet_table_3.json`, `built_table_3.json`).
+- The gold's surface is measured on the baked maps by `measure_surface.py` (`surface_table.json`): the normal map's
+  tilt and the roughness over the texels whose metal is above 0.8. The same code on King 1's maps at `c677056` gives
+  other numbers than its builder's (roughness mean 0.344 against 0.433): the two masks or channels differ, UNKNOWN which.
+- The albedo holds no dark lines either: the cut lines, the tower's courses, the staff's ticks, the rope's twist and
+  the joints between the stones are in the height and roughness only.
+- Triangles: the face's one level of subdivision reaches only as far out as the eyes' outer corners (0.041 H), and
+  the skull's faces inside the closed cap are left out.

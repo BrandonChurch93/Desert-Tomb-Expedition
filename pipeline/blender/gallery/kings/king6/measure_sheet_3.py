@@ -52,16 +52,23 @@ def measure(path):
     out = {}
     # ---- the zigzag --------------------------------------------------------------------------------------------
     blue = (b > r + 25) & (b > 80) & (g > r - 10)
+    stone = b > r - 5                      # every pixel that is not gold: blue stone, dark stone and the joints
     lapis = blue & (g < 0.55 * b)
     turq = blue & (g > 0.8 * b)
     bands = {}
     for name, (xa, xb) in {"left": (cx - 0.105 * H, cx - 0.015 * H), "right": (cx + 0.015 * H, cx + 0.105 * H)}.items():
         xa, xb = int(xa), int(xb)
-        rows = []
+        rows, ext = [], []
         for y in range(row(0.47), row(0.10)):
             xs = np.nonzero(blue[y, xa:xb])[0]
             if len(xs) >= 4:
                 run = int(blue[y, xa + xs.min():xa + xs.max() + 1].sum())
+                a_, b_ = xs.min() + xa, xs.max() + xa          # from the blue run outward while the pixels are not gold
+                while a_ > xa and stone[y, a_ - 1]:
+                    a_ -= 1
+                while b_ < xb and stone[y, b_ + 1]:
+                    b_ += 1
+                ext.append((b_ - a_ + 1) / H)
                 rows.append(((sole - y) / H, (xs.mean() + xa - cx) / H, run / H,
                              int(lapis[y, xa:xb].sum()), int(turq[y, xa:xb].sum())))
         z = np.array([q[0] for q in rows]); xm = np.array([q[1] for q in rows]); run = np.array([q[2] for q in rows])
@@ -70,12 +77,15 @@ def measure(path):
         mid = np.abs(slope) > 0.6                        # rows inside a run, away from the turns
         cosv = 1.0 / np.sqrt(1.0 + slope ** 2)
         across = run[mid] * cosv[mid]
+        between = np.array(ext)[mid] * cosv[mid]         # the band between its two gold edges, across the band
         stones = []
         for z0 in np.arange(0.46, 0.10, -0.01):
             sel = [q for q in rows if z0 - 0.01 < q[0] <= z0]
             la, tu = sum(q[3] for q in sel), sum(q[4] for q in sel)
             stones.append((round(float(z0), 2), "lapis" if la > 1.3 * tu else ("turquoise" if tu > 1.3 * la else "both")))
-        bands[name] = {"rows": len(rows), "band_width_across_median": round(float(np.median(across)), 4),
+        bands[name] = {"rows": len(rows), "band_between_gold_edges_across_median": round(float(np.median(between)), 4),
+                       "band_between_gold_edges_across_p25_p75": [round(float(np.percentile(between, 25)), 4), round(float(np.percentile(between, 75)), 4)],
+                       "band_width_across_median": round(float(np.median(across)), 4),
                        "band_width_across_p25_p75": [round(float(np.percentile(across, 25)), 4), round(float(np.percentile(across, 75)), 4)],
                        "stone_by_height": stones}
     out["zigzag"] = bands

@@ -42,7 +42,7 @@ ZIG = [(0.700, 0.072), (0.6615, 0.029), (0.612, 0.070), (0.563, 0.029), (0.512, 
 BAND_HALF = 0.0055      # the blue band's half thickness, across the band
 BORDER = 0.0018         # the gold line on each side of it
 TESSERA = 0.0075        # one piece of stone along the band
-MARK_H = 0.00062        # the fine hammer marks' depth in metres: set so that the normal map's tilt stands near King 1's
+MARK_H = 0.00130        # the fine hammer marks' depth in metres: set so that the normal map's tilt stands near King 1's
 # Which stone lies at which height on the sheet (measure_sheet_3.py, both bands alike): turquoise below 0.155, lapis to
 # 0.195, turquoise to 0.275, lapis to 0.355, turquoise to 0.435, lapis above. Above 0.47 the arms hide the bands: lapis
 # to 0.52, turquoise to 0.60, lapis to 0.675 are CHOSEN to carry the same step on; the V on the chest is turquoise.
@@ -257,7 +257,7 @@ def main():
     alb[...] = GOLD
     alb *= (1.0 + 0.030 * broad)[..., None]
     # King 1's roughness at c677056 as the lead gave it (Dec 3, 8:03 AM MT): mean 0.433, p10 0.392, p90 0.471
-    rough = (0.428 + 0.030 * broad + 0.008 * fine).astype(np.float32)
+    rough = (0.421 + 0.030 * broad + 0.008 * fine).astype(np.float32)
     metal = np.full_like(x, 0.88)                                      # King 1's measured metalness, 0.880
     # Fine hammer marks, small dents and scratches, in the normal and roughness maps only (the lead, Dec 3; the kit's
     # 04-LOOK, 2, line 1): the albedo and the metal stay calm.
@@ -310,13 +310,16 @@ def main():
     cell = np.floor(seg_u / TESSERA).astype(np.int32)
     cu = seg_u / TESSERA - cell
     side = (xf > 0).astype(np.int32)
-    hsh = np.sin((cell * 12.9898 + seg_i * 78.233 + side * 37.719) * 43758.5453)
-    hsh = hsh - np.floor(hsh)
+    # one number per piece of stone, 0 to 1, evenly spread and alike for no two neighbours (a whole-number hash: the
+    # sine hash before it ran in slow waves along the band and turned whole stretches to the other stone)
+    n_ = cell.astype(np.int64) * 374761393 + seg_i.astype(np.int64) * 668265263 + side.astype(np.int64) * 982451653
+    n_ = ((n_ ^ (n_ >> 13)) * 1274126177) & 0xFFFFFFFF
+    hsh = (((n_ ^ (n_ >> 16)) & 0xFFFFFF) / float(1 << 24)).astype(np.float32)
     # the sheet's bands change from lapis to turquoise turn by turn, with single pieces of the other stone among them
     by_height = np.zeros(x.shape, dtype=bool)
     for za_, zb_ in TURQ_RANGES:
         by_height |= (zf >= za_) & (zf < zb_)
-    is_turq = by_height ^ (hsh > 0.93)
+    is_turq = by_height ^ (hsh > 0.955)
     stone = np.where(is_turq[..., None], np.array(TURQ, dtype=np.float32), np.array(LAPIS, dtype=np.float32))
     stone = stone * (0.82 + 0.36 * hsh)[..., None]
     joint = (cu < 0.11) | (cu > 0.89) | (dmin > BAND_HALF - 0.0009)
@@ -408,7 +411,7 @@ def main():
     dust = np.maximum(dust, 0.30 * smoothstep(0.70, 0.30, AO))
     # dust in the creases and on the upward faces only (the kit's 04-LOOK, 2, line 1): no blanket over the foot block
     dust = np.clip(dust * (0.85 + 0.25 * fine), 0.0, 0.92).astype(np.float32)
-    rough = rough + 0.22 * dust
+    rough = rough + 0.12 * dust
 
     alb = np.clip(alb, 0.0, 1.0)
     rough = np.clip(rough, 0.08, 1.0)
