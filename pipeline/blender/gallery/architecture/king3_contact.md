@@ -5,15 +5,15 @@ Gap: straight down from each vertex to the stone, in metres; a negative gap is a
 
 | part | vertices | with stone under them | smallest gap | median gap | largest gap | lowest point (x, y, z) |
 |---|---|---|---|---|---|---|
-| sole on the pillar's side (+z) | 103 | 102 | -0.0010 | 0.0112 | 0.0153 | (-3.660, -2.801, -82.390) |
+| sole on the pillar's side (+z) | 133 | 132 | -0.0010 | 0.0088 | 0.0153 | (-3.660, -2.801, -82.390) |
 | sole away from the pillar (-z) | 104 | 104 | 0.0013 | 0.0112 | 0.0160 | (-3.603, -2.695, -82.711) |
-| spear's butt, its lowest 12 mm | 32 | 32 | 0.0984 | 0.1001 | 0.1018 | (-3.383, -2.658, -82.546) |
+| spear's butt, its lowest 12 mm | 32 | 32 | 0.0051 | 0.0068 | 0.0085 | (-3.386, -2.748, -82.556) |
 
-Vertices of the king lower than the stone's highest point plus 0.05 m: 3274. Inside the stone: 1 deeper than 0.5 mm, 0 deeper than 5 mm; deepest 0.0010 m.
+Vertices of the king lower than the stone's highest point plus 0.05 m: 3558. Inside the stone: 1 deeper than 0.5 mm, 0 deeper than 5 mm; deepest 0.0010 m.
 The stone: bounds x -4.267..-1.908, y -3.500..-2.608, z -83.073..-81.699; 962 triangles.
-The king: 32104 vertices in the file; placing tilt 18.0 degrees, offset [0.0, 0.0821, -0.2678] m.
+The king: 32860 vertices in the file; placing tilt 18.0 degrees, offset [0.0, 0.0821, -0.2678] m.
 
-## His manifest's points (`footing`, `agent/king3-mpfb` at `05472ba`) against the stone
+## His manifest's points (`footing`, `agent/king3-mpfb` at `125aa08`) against the stone
 
 | his point | world (x, y, z) | stone straight under it, y | gap, m |
 |---|---|---|---|
@@ -27,9 +27,9 @@ The king: 32104 vertices in the file; placing tilt 18.0 degrees, offset [0.0, 0.
 | sole_right highest_point | (-3.4966, -2.7343, -82.6004) | -2.7414 | 0.0071 |
 | sole_right toe | (-3.4578, -2.7356, -82.5987) | -2.7420 | 0.0064 |
 | sole_right heel | (-3.9688, -2.7539, -82.5381) | -2.7604 | 0.0065 |
-| spear's butt, his point | (-3.3878, -2.7465, -82.5654) | -2.7530 | 0.0065 |
+| spear's butt, his point | (-3.3877, -2.7464, -82.5660) | -2.7528 | 0.0064 |
 
-His plane of both soles: point [-3.6337, -2.7143, -82.6666], normal [-0.0024, -0.9511, -0.309], tilt 18.0 degrees. His butt stands 0.0535 m over the layout's top (the audit's 0.059 m differs).
+His plane of both soles: point [-3.6337, -2.7143, -82.6666], normal [-0.0024, -0.9511, -0.309], tilt 18.0 degrees. His butt stands 0.0536 m over the layout's top (the audit's 0.059 m differs).
 
 ## The walker's path (`world/layout.json`, Area 7) and the chunks
 

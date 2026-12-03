@@ -10,6 +10,10 @@ round it (a blur of 60 px of the logarithm, which follows the light's fall along
                    shaft's unlit side
   dark patches   = of those, the connected spots that are compact: over 120 px, no more than 2.5 times as long one way
                    as the other, filling over 0.35 of their box. Their share of the cut, and their number.
+  worn places    = follow-up 8: of the dark patches, those with a hard edge. A place where the leaf is gone ends at a
+                   broken edge; the mirror's picture of the dark hall fades over many pixels. Hard: the median luminance
+                   (blur 1 px) of the 3 px ring outside the spot is over 1.8 times that of the 3 px ring inside it.
+                   Dark reflections are no longer counted here; the two older columns stay for the comparison.
 """
 import os, sys
 import numpy as np, cv2
@@ -33,12 +37,18 @@ def share(a):
     L = np.log(a + 0.004); d = cv2.GaussianBlur(L, (0, 0), 3.0) - cv2.GaussianBlur(L, (0, 0), 60.0)
     dark = (d < np.log(0.35)).astype(np.uint8)
     n, lab, st, _ = cv2.connectedComponentsWithStats(dark, connectivity=8)
-    area = 0; count = 0
+    area = 0; count = 0; harea = 0; hcount = 0
+    fine = cv2.GaussianBlur(a, (0, 0), 1.0); k3 = np.ones((3, 3), np.uint8)
     for i in range(1, n):
         x, y, w, h, ar = st[i]
         if ar > 120 and max(w, h) <= 2.5 * min(w, h) and ar > 0.35 * w * h:
             area += ar; count += 1
-    return float(dark.mean()), area / dark.size, count
+            m = (lab == i).astype(np.uint8)
+            outer = (cv2.dilate(m, k3, iterations=4) - cv2.dilate(m, k3, iterations=1)).astype(bool)
+            inner = (m - cv2.erode(m, k3, iterations=3)).astype(bool)
+            if inner.any() and outer.any() and np.median(fine[outer]) > 1.8 * np.median(fine[inner]):
+                harea += ar; hcount += 1
+    return float(dark.mean()), area / dark.size, count, harea / dark.size, hcount
 
 
 def main():
@@ -49,15 +59,15 @@ def main():
     cuts = [(nm, cut(p)) for nm, p in cols]
     md = ['# The gold\'s wear on the first shafts, share of dark patches: ' + ' / '.join(nm for nm, _ in cols), '',
           'Made by `measure_wear.py`; see its head. ' + '; '.join(f'{nm}: `{os.path.relpath(p, M.REPO)}`' for nm, p in cols) + '.', '',
-          '| shaft | ' + ' | '.join(f'dark, all, {nm}' for nm, _ in cols) + ' | ' + ' | '.join(f'dark patches, share, {nm}' for nm, _ in cols) + ' | ' + ' | '.join(f'dark patches, number, {nm}' for nm, _ in cols) + ' |',
-          '|' + '---|' * (1 + 3 * len(cols))]
+          '| shaft | ' + ' | '.join(f'dark, all, {nm}' for nm, _ in cols) + ' | ' + ' | '.join(f'dark patches, share, {nm}' for nm, _ in cols) + ' | ' + ' | '.join(f'dark patches, number, {nm}' for nm, _ in cols) + ' | ' + ' | '.join(f'worn places, share, {nm}' for nm, _ in cols) + ' | ' + ' | '.join(f'worn places, number, {nm}' for nm, _ in cols) + ' |',
+          '|' + '---|' * (1 + 5 * len(cols))]
     tot = []
     for name, _, _ in D.PILLARS:
         r = [share(c[name]) for _, c in cuts]; tot.append(r)
-        md.append(f'| {name} | ' + ' | '.join(f'{x[0]:.3f}' for x in r) + ' | ' + ' | '.join(f'{x[1]:.3f}' for x in r) + ' | ' + ' | '.join(f'{x[2]}' for x in r) + ' |')
+        md.append(f'| {name} | ' + ' | '.join(f'{x[0]:.3f}' for x in r) + ' | ' + ' | '.join(f'{x[1]:.3f}' for x in r) + ' | ' + ' | '.join(f'{x[2]}' for x in r) + ' | ' + ' | '.join(f'{x[3]:.4f}' for x in r) + ' | ' + ' | '.join(f'{x[4]}' for x in r) + ' |')
     t = np.mean(np.array(tot), axis=0)
-    md.append('| mean of the four | ' + ' | '.join(f'{x[0]:.3f}' for x in t) + ' | ' + ' | '.join(f'{x[1]:.3f}' for x in t) + ' | ' + ' | '.join(f'{x[2]:.1f}' for x in t) + ' |')
-    md += ['', 'LOOK is a painted picture: its dark patches hold reflections of the dark hall beside wear.']
+    md.append('| mean of the four | ' + ' | '.join(f'{x[0]:.3f}' for x in t) + ' | ' + ' | '.join(f'{x[1]:.3f}' for x in t) + ' | ' + ' | '.join(f'{x[2]:.1f}' for x in t) + ' | ' + ' | '.join(f'{x[3]:.4f}' for x in t) + ' | ' + ' | '.join(f'{x[4]:.1f}' for x in t) + ' |')
+    md += ['', 'LOOK is a painted picture: its dark patches hold reflections of the dark hall beside wear; the worn places are the dark patches with a hard edge (see the head).']
     print('\n'.join(md))
     if out:
         open(out, 'w').write('\n'.join(md) + '\n')

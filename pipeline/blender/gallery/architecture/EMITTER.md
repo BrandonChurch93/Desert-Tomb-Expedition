@@ -1,0 +1,100 @@
+# The hall's emitter: what a king's builder needs to bake his fire sheets with it
+
+In work. Every number here is read from `bake_lightmaps.py` (this folder) and `world/layout.json` as they stand on
+`agent/gallery-architecture`; where this file and the script differ, the script holds. The hall's sheets of this
+branch are baked with exactly this emitter.
+
+## Its kind
+
+Cycles, CPU. The world is black (background strength 0). One torch is baked at a time: one sheet (or channel) a torch.
+A flame is seven point lights, all of colour `(1.0, 0.60, 0.27)` (linear), none of them a mesh:
+
+| part | height over the fire point's y, m | radius (`shadow_soft_size`), m | watts (Blender `energy`) | moved toward the aisle, m | reach, m |
+|---|---|---|---|---|---|
+| flame 1 | -0.03 | 0.13 | 110 (0.22 of 500) | 0 | 10.0 |
+| flame 2 | 0.14 | 0.15 | 150 (0.30 of 500) | 0 | 10.0 |
+| flame 3 | 0.31 | 0.13 | 140 (0.28 of 500) | 0 | 10.0 |
+| flame 4 | 0.47 | 0.09 | 100 (0.20 of 500) | 0 | 10.0 |
+| glow 1 | 0.68 | 0.12 | 260 | 0.40 | 1.5 |
+| glow 2 | 1.00 | 0.12 | 150 | 0.40 | 1.5 |
+| glow 3 | 1.40 | 0.12 | 60 | 0.40 | 1.5 |
+
+The flame's four lights hold 500 W together (`ARCH_LIGHT_W`). The three glow lights are the picture's glare up the
+pillar's shaft, put into the sheet; with a reach of 1.5 m they light the shaft and the bell over it and little else. A king
+who stands further than 1.5 m from every glow light takes nothing from them and may leave them out.
+"Toward the aisle": x moves by 0.40 m toward x = 0 (a left torch at x -3.4 has its glow lights at x -3.0).
+
+Each light's strength is cut by a window on the ray's length d, as a node tree on the light
+(Light Path, Ray Length -> the Emission's Strength):
+
+    strength = max(1 - (d / reach)^4, 0)^2
+
+so that beyond its reach a light gives nothing. Blender's own inverse square law holds inside the window.
+
+## Clamp, bounces, samples
+
+| setting | value |
+|---|---|
+| samples | 96, adaptive sampling off |
+| `sample_clamp_indirect` | 6.0 (`ARCH_CLAMP`) |
+| `max_bounces`, `diffuse_bounces` | 4 (`ARCH_BOUNCES`) |
+| glossy, transmission, volume bounces | 0 |
+| bake | `bpy.ops.object.bake(type='DIFFUSE')`, direct and indirect, colour off: light without the surface's own colour |
+| margin | 2 px, `EXTEND` |
+| what bounces | every hall surface with 1.6 times its painted albedo map, never over 0.93 (`ARCH_BOUNCE_GAIN`) |
+| a king as a bouncer in the hall's bake | King 1: base colour (0.70, 0.50, 0.22), roughness 0.8, no metal; the other fifteen: the layout's solids at 0.7 of width and depth |
+| stored | the hall: one number a texel, the sheet as a multiple of the flame's colour (least squares), cut at 12, four torches to a PNG (`packed4_pow4`: value = (c / 255) * (a / 255)^4 * 12). King 1: RGB, cut at 40, `rgbm_pow4` with the sheet's own peak as range, alpha not premultiplied, row 0 at the top |
+
+The loader divides the bake's lamp colour out and puts the flame colour of `config/look.json` in its place
+(`src/world/gallery/lighting.ts`): a king's sheet's JSON names `lightColor` `[1.0, 0.6, 0.27]` (the kings' loader reads it); `lightWatts` 500 and `lightReachM` 10 stand beside it for the record.
+
+## Where each flame stands
+
+`world/layout.json`, `areas[7].fires[i].p`, world metres (x, y, z); y is up, the hall runs toward -z. In Blender
+(z up) a world point (x, y, z) is `(x, -z, y)`. The lowest flame light stands at y - 0.03, that is at -1.03.
+
+| torch | x | y | z |
+|---|---|---|---|
+| left 2 | -3.4 | -1.0 | -77.35 |
+| left 3 | -3.4 | -1.0 | -80.85 |
+| left 4 | -3.4 | -1.0 | -84.35 |
+| left 5 | -3.4 | -1.0 | -87.85 |
+| left 6 | -3.4 | -1.0 | -91.35 |
+| left 7 | -3.4 | -1.0 | -94.85 |
+| left 8 | -3.4 | -1.0 | -98.35 |
+| left 9 | -3.4 | -1.0 | -101.85 |
+| right 2 | 3.4 | -1.0 | -77.35 |
+| right 3 | 3.4 | -1.0 | -80.85 |
+| right 4 | 3.4 | -1.0 | -84.35 |
+| right 5 | 3.4 | -1.0 | -87.85 |
+| right 6 | 3.4 | -1.0 | -91.35 |
+| right 7 | 3.4 | -1.0 | -94.85 |
+| right 8 | 3.4 | -1.0 | -98.35 |
+| right 9 | 3.4 | -1.0 | -101.85 |
+
+The six that `LOOK` has lit: left 2, left 3, left 4, right 2, right 3, right 4.
+
+## The script's call
+
+    B=.tools/blender-4.5.17-linux-x64/blender
+    PYTHONDONTWRITEBYTECODE=1 $B -b --python pipeline/blender/gallery/architecture/bake_lightmaps.py -- --torches all
+    PYTHONDONTWRITEBYTECODE=1 $B -b --python pipeline/blender/gallery/architecture/bake_lightmaps.py -- --torches left_3,left_4
+
+Options: `--res 1024`, `--samples 96`, `--threads 4`. About 17 minutes for sixteen torches and King 1 on four cores.
+It needs the hall as built (`build_hall.py -- --table --export` first) and the painted maps (`paint_maps.py`).
+
+As it stands the script bakes one king of its own beside the hall: King 1, from a model file named by
+`ARCH_KING_GLB` (default `out/work/arch/k1/king_left1_9dd1e3a.glb`, taken out of git), with his light UV as the
+second UV layer, at the place his own file gives him; sheets go to `ARCH_KING_OUT` as
+`fires_<side><n>_king1.png` and `.json`, one a torch within 10 m of him. It does not yet take another king's
+model or name: that is missing. Until it does, a king's builder has two ways:
+
+1. Build the same seven lights in his own bake script from the table above (the lines of `bake_lightmaps.py` from
+   `ld = bpy.data.lights.new('fire', 'POINT')` to the glow lights' loop are the whole of it), with the hall's GLBs
+   under `public/assets/gallery/architecture/` loaded as the stone that shadows and bounces.
+2. Ask the hall's builder to bake his sheets: the model's path and the commit are all that is needed.
+
+Environment, all optional: `ARCH_LIGHT_W` (500), `ARCH_LIGHT_REACH` (10.0), `ARCH_CLAMP` (6.0), `ARCH_BOUNCES` (4),
+`ARCH_BOUNCE_GAIN` (1.6), `ARCH_FLAME` and `ARCH_GLOW` (JSON lists as in the table), `ARCH_GLOW_REACH` (1.5),
+`ARCH_GLOW_OUT` (0.40), `ARCH_EMITTER` (`flame`; `point` is one light at y + 0.08), `ARCH_KING_SHEETS` (`0`: hall only),
+`ARCH_LIGHT_OUT`, `ARCH_KING_OUT`, `ARCH_RAW` (where sheets go).

@@ -1,7 +1,7 @@
 {
- "from": "public/assets/gallery/kings/king3/manifest.json, `footing`, agent/king3-mpfb at 05472ba",
- "commit": "05472ba",
- "model_sha256": "747b5b2bd8a97a46735c6b3a758c6f4952994ff3ba46ecef28303caf31234b9e",
+ "from": "public/assets/gallery/kings/king3/manifest.json, `footing`, agent/king3-mpfb at 125aa08",
+ "commit": "125aa08",
+ "model_sha256": "d86eaaf943447145902048711bb403e4958f23b6fdb70014187246b22eb4c5cf",
  "placing": {
   "layout_box_centre": [
    -3.85,
@@ -37,9 +37,9 @@
  },
  "largest_distance_from_plane_m": 0.0037,
  "spear_butt_world": [
-  -3.3878,
-  -2.7465,
-  -82.5654
+  -3.3877,
+  -2.7464,
+  -82.566
  ],
  "soles_world": {
   "sole_left(his own left, +x)": {

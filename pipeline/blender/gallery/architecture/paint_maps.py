@@ -230,27 +230,31 @@ def paint_pillar():
         x, y = rngd.uniform(0, w), rngd.uniform(0.12 * h, 0.80 * h); r = rngd.uniform(5, 13) * SS; e = rngd.uniform(0.7, 1.5)
         dr.ellipse([x - r * e, y - r / e, x + r * e, y + r / e], fill=int(rngd.uniform(150, 255)))
     ding = cv2.GaussianBlur(np.asarray(dg).astype(np.float32) / 255, (0, 0), 2.2 * SS)
-    patm = np.clip(pat * 0.75 + ding * 0.9, 0, 1) * bare
+    patm = np.clip(pat * 0.75 + ding * 0.45, 0, 1) * bare      # follow-up 8: the dings read as black dots; half as dark
     alb = mix(alb, np.array([0.17, 0.115, 0.06], np.float32)[None, None, :], patm * 0.8)
     rough = mix(rough, 0.62, patm * 0.8); metal = metal * (1 - 0.55 * patm)
     height = height - (ding * 0.96 + pat * 0.15) * bare          # follow-up 6: by the same ratio (1.6 -> 0.96, 0.25 -> 0.15)
     # follow-up 7: the gold is worn. LOOK's shafts carry a few large dark patches, a hand to two hands across, ragged, where the
     # leaf is gone to the dark ground under it (measure_wear.py). Three on the drum (five stood at 3.5 compact dark patches to a shaft's face where LOOK has 1.2); each pillar is turned otherwise.
+    # follow-up 8: the three patches read as black blots, 3.0 to a shaft's face where LOOK has 1.2. Now three chipped places round the
+    # whole drum (about one to a face), each one compact form a hand across, down to a dark brown ground (not black), and
+    # the leaf beside it rubbed bright and smooth, so that the gold beside the chip glows as in LOOK.
     rngw = np.random.default_rng(SEED + 77); ppm_w = w / (math.pi * 0.9)
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     wm = np.zeros((h, w), np.float32)
-    for _ in range(3):
-        cx = rngw.uniform(0, w); cy = h * (1 - v_of(rngw.uniform(1.05, 3.9))); rx = rngw.uniform(0.08, 0.17) * ppm_w; ry = rngw.uniform(0.10, 0.22) * ppm_w
-        for _l in range(3):                                   # three lobes to a patch: no ovals
-            ox, oy = rngw.normal(0, 0.55) * rx, rngw.normal(0, 0.55) * ry; k = rngw.uniform(0.55, 1.0)
+    for i_w in range(3):
+        cx = (rngw.uniform(0, 1) + i_w) * w / 3.0; cy = h * (1 - v_of(rngw.uniform(1.2, 3.7))); rx = rngw.uniform(0.045, 0.065) * ppm_w; ry = rngw.uniform(0.05, 0.085) * ppm_w
+        for _l in range(3):                                   # three lobes close together: one ragged form, no oval
+            ox, oy = rngw.normal(0, 0.22) * rx, rngw.normal(0, 0.22) * ry; k = rngw.uniform(0.7, 1.0)
             dx = ((xx - cx - ox + w / 2) % w) - w / 2
             wm = np.maximum(wm, np.clip(1.25 - np.sqrt((dx / (rx * k)) ** 2 + ((yy - cy - oy) / (ry * k)) ** 2), 0, 1))
-    # ragged: the edge is where a rough noise cuts the patch's soft form; round it a halo of dull brown patina
-    worn_gold = np.clip((wm - 0.06 - 0.80 * fbm(h, w, 1.25, 78)) * 9.0, 0, 1) * bare
-    halo = np.clip(wm * 1.3 - 0.15, 0, 1) * (0.35 + 0.65 * fbm(h, w, 1.6, 79)) * bare
-    alb = mix(alb, np.array([0.17, 0.115, 0.06], np.float32)[None, None, :], halo * 0.55)
-    rough = mix(rough, 0.55, halo * 0.5); metal = metal * (1 - 0.4 * halo)
-    alb = mix(alb, np.array([0.050, 0.036, 0.024], np.float32)[None, None, :], worn_gold * 0.94)
+    worn_gold = np.clip((wm - 0.05 - 0.45 * fbm(h, w, 1.25, 78) - 0.55 * fbm(h, w, 5.0, 81)) * 6.0, 0, 1) * bare      # ragged at two scales
+    wide = cv2.GaussianBlur(wm, (0, 0), 0.05 * ppm_w)
+    halo = np.clip(wide * 2.2, 0, 1) * (0.55 + 0.45 * fbm(h, w, 1.6, 79)) * bare * (1 - worn_gold)
+    alb = mix(alb, np.array([1.0, 0.83, 0.50], np.float32)[None, None, :], halo * 0.55)
+    rough = mix(rough, 0.16, halo * 0.6)
+    ground = np.array([0.27, 0.18, 0.105], np.float32)[None, None, :] * (0.75 + 0.5 * fbm(h, w, 2.0, 80))[..., None]
+    alb = mix(alb, ground, worn_gold * 0.88)
     rough = mix(rough, 0.86, worn_gold); metal = metal * (1 - worn_gold); height = height - worn_gold * 1.2
     # dust on upward faces only (the top of the foot disc, the ledges of the rings, the lip): where the profile's
     # outward normal points up
@@ -325,7 +329,7 @@ def paint_plinth():
     alb = mix(alb, np.array([0.78, 0.735, 0.63], np.float32)[None, None, :] * (0.9 + 0.2 * n[..., None]), np.clip(dust, 0, 1))
     # follow-up 7, by measure_warmth.py: the tops stood at 4.96 times LOOK's median, the faces at 0.44. The top's stone and its dust
     # are deeper (the dust stays the paler of the two, as the kit has it); the faces a shade paler and redder.
-    alb = np.where(top[..., None], alb * np.array([0.60, 0.55, 0.52], np.float32)[None, None, :], alb * np.array([1.10, 1.02, 0.98], np.float32)[None, None, :])
+    alb = np.where(top[..., None], alb * np.array([0.40, 0.365, 0.345], np.float32)[None, None, :], np.clip(alb * np.array([1.20, 1.10, 1.04], np.float32)[None, None, :], 0, 0.92))      # follow-up 8: tops deeper again (1.79 times LOOK's), faces to the cap
     # the sides darken a little toward the floor, with sand lying against the foot
     for oy in (1.26, 2.0):
         side = (V > oy) & (V < oy + 0.7)
@@ -485,14 +489,15 @@ def wall_bands(h, w, ppm_v, wall_h, U_m, Y_m, seed, tile_l):
     band(dado, dado + 0.035, GOLD * 0.38); band(dado + 0.035, dado + 0.15, GREEN * 0.6); band(dado + 0.15, bt - 0.02, GOLD * 0.38); band(bt - 0.02, bt, RED * 0.6)
     band(bt, fz, BLUE * 0.92)
     # frieze: gold line, a row of coloured blocks, gold line, red and green bands, gold top
-    band(fz, fz + 0.05, GOLD, 1)
+    FG = GOLD * 0.50      # follow-up 8: the frieze's gold stood at 2.17 times LOOK's at the right wall beside torch 2 (measure_patches.py): worn, half as light
+    band(fz, fz + 0.05, FG, 1)
     b0, b1 = fz + 0.05, fz + 0.40
     nb = int(round(tile_l / 0.175)); kb = np.floor(U_m / tile_l * nb).astype(np.int32); fb = (U_m / tile_l * nb) % 1.0
-    for i, c in enumerate((RED, GOLD, GREEN, GOLD, BLUE, GOLD)):
+    for i, c in enumerate((RED, FG, GREEN, FG, BLUE, FG)):
         k = (Y_m >= b0) & (Y_m < b1) & (kb % 6 == i)
         alb[k] = c; metal[k] = 1.0 if i % 2 else 0.0
-    band(b1, b1 + 0.05, GOLD, 1); band(b1 + 0.05, b1 + 0.25, RED); band(b1 + 0.25, b1 + 0.29, GOLD, 1)
-    band(b1 + 0.29, b1 + 0.47, GREEN); band(b1 + 0.47, wall_h + 1, GOLD, 1)
+    band(b1, b1 + 0.05, FG, 1); band(b1 + 0.05, b1 + 0.25, RED); band(b1 + 0.25, b1 + 0.29, FG, 1)
+    band(b1 + 0.29, b1 + 0.47, GREEN); band(b1 + 0.47, wall_h + 1, FG, 1)
     return alb, metal, lum, hm, rg
 
 
