@@ -33,6 +33,9 @@ OUT = os.path.join(REPO_ROOT, "out", "work", "king7")
 ASSET_REL = "public/assets/gallery/kings/king7"
 ASSET = os.path.join(REPO_ROOT, ASSET_REL)
 SHEET = json.load(open(os.path.join(HERE, "sheet_measure.json")))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import sheet_tile  # noqa: E402  (round 11: the robe's tile from the generated sheet)
 RES = int(os.environ.get("K7_RES", "2048"))
 AO_SAMPLES = int(os.environ.get("K7_AO_SAMPLES", "16"))
 H = 3.5
@@ -47,6 +50,14 @@ BRUSH_PITCH = 0.009      # the neck band's brushing: one ring every 9 mm (finer 
 BRUSH_DEPTH = 0.00025    # and this deep, metres
 BAND_DUST = 0.12         # how much of the dust the neck band keeps (round 10)
 GASH_LIN = (0.020, 0.013, 0.008)  # the gash in the foot block: near black, warm
+# Round 11: the gash is a groove carved into the normal map from its own line (the build gives each vertex of the foot block its
+# metres along the line and across it, k7_ga and k7_gp). Its section is a raised cosine, so both rims are soft; it runs out to
+# nothing at both ends; colour, metalness, roughness and occlusion change only toward its depth. The sheet gives no depth
+# (a flat picture): half its breadth, STATED.
+GASH = {"len": 0.2461, "breadth": 0.0042 * 3.5}  # metres; main() reads the build's own numbers off the object
+GASH_DEPTH_SHARE = 0.5   # depth = this share of the breadth
+GASH_DARK = 0.90         # how much of GASH_LIN the deepest line takes
+GASH_AO = 0.75           # how much occlusion the deepest line takes
 HEM_BAND = 0.012         # a plain gold edge above the hem (round 8: 0.035 before; the sheet's scales end at about 0.105 H, right over the seam)
 VEST_Z = 0.585 * H       # above the arms the pattern lies on the chest only
 VEST_HALF = 0.30         # and ends this far from the front mid line
@@ -175,6 +186,7 @@ class Mat:
             return n.outputs[2]
 
         self.one = val(1.0)
+        self.gash = val(0.0)
         tc = N.new("ShaderNodeTexCoord")
         geo = N.new("ShaderNodeNewGeometry")
 
@@ -202,15 +214,30 @@ class Mat:
         if kind == "gold":
             # the daggers: the body's own gold (same colour, same metalness); satin, not a mirror (BLADE_ROUGH), as the sheet's read.
             # the gash: a dark cut, no polish in it.
-            col = mixc(is_gash, gold_col, rgb(GASH_LIN))
-            metal = mixf(is_gash, GOLD_METAL, 0.25)
-            rough = mixf(is_gash, mixf(is_blade, gold_rough, BLADE_ROUGH), 0.85)
+            ga_n = N.new("ShaderNodeAttribute")
+            ga_n.attribute_name = "k7_ga"
+            gp_n = N.new("ShaderNodeAttribute")
+            gp_n.attribute_name = "k7_gp"
+            g_s = math_("MINIMUM", math_("MAXIMUM", ga_n.outputs["Fac"], 0.0), GASH["len"])
+            g_e = math_("SUBTRACT", ga_n.outputs["Fac"], g_s)
+            g_d = math_("SQRT", math_("ADD", math_("MULTIPLY", gp_n.outputs["Fac"], gp_n.outputs["Fac"]), math_("MULTIPLY", g_e, g_e)))
+            g_sin = math_("SINE", math_("MULTIPLY", g_s, math.pi / GASH["len"]), clamp=True)
+            g_hw = math_("MULTIPLY", math_("ADD", 0.35, math_("MULTIPLY", math_("POWER", g_sin, 0.6), 0.65)), 0.5 * GASH["breadth"])
+            g_t = math_("DIVIDE", g_d, g_hw, clamp=True)
+            g_p = math_("ADD", 0.5, math_("MULTIPLY", math_("COSINE", math_("MULTIPLY", g_t, math.pi)), 0.5))
+            gash = math_("MULTIPLY", math_("MULTIPLY", g_p, math_("POWER", g_sin, 0.5)), is_gash, clamp=True)  # 0 at the rims, 1 at the deepest line
+            deep = math_("MULTIPLY", gash, gash)
+            self.gash = gash
+            col = mixc(math_("MULTIPLY", deep, GASH_DARK), gold_col, rgb(GASH_LIN))
+            metal = mixf(deep, GOLD_METAL, 0.35)
+            rough = mixf(gash, mixf(is_blade, gold_rough, BLADE_ROUGH), 0.80)
             # the neck band's fine round brushing: shallow rings about the neck's axis, BRUSH_PITCH apart (the build gives each of
             # its vertices its distance from that axis); colour, metalness and roughness stay the gold's
             radn = N.new("ShaderNodeAttribute")
             radn.attribute_name = "k7_rad"
             rings_ = math_("SINE", math_("MULTIPLY", radn.outputs["Fac"], 2.0 * math.pi / BRUSH_PITCH))
             height = math_("ADD", hammer_h, math_("MULTIPLY", math_("MULTIPLY", rings_, is_band), BRUSH_DEPTH))
+            height = math_("SUBTRACT", height, math_("MULTIPLY", gash, GASH_DEPTH_SHARE * GASH["breadth"]))
             self.goldmask = val(1.0)
         elif kind in ("red", "black"):
             col = rgb(RED_LIN if kind == "red" else BLACK_LIN)
@@ -421,7 +448,22 @@ def main():
         print("[king7] UV only:", uv_shared_log)
         return
 
+    if obj.get("king7_gash"):
+        GASH["len"], GASH["breadth"] = float(obj["king7_gash"][0]), float(obj["king7_gash"][1])
     tile_col, tile_dat = scale_tile()
+    if os.environ.get("K7_SHEET_TILE", "1") != "0" and os.path.exists(sheet_tile.GENERATED):
+        # round 11: the pattern's drawing comes from the generated sheet (generated/RECIPE.md); the gold stays the hall's one gold
+        gen = bpy.data.images.load(sheet_tile.GENERATED)
+        gw, gh = gen.size
+        buf = np.empty(gw * gh * 4, dtype=np.float32)
+        gen.pixels.foreach_get(buf)
+        arr = buf.reshape(gh, gw, 4)[..., :3].astype(np.float64)   # bottom-up, sRGB values as stored
+        bpy.data.images.remove(gen)                                 # read only: never saved, never packed
+        th, tw = tile_col.shape[:2]
+        tile_col, tile_dat, tinfo = sheet_tile.tile_maps(arr, tw, th, GOLD_LIN, RED_LIN, BLACK_LIN)
+        print("SHEET_TILE from generated/king7_scale_inlay_gen.png", json.dumps(tinfo))
+    else:
+        print("SHEET_TILE off: the pattern drawn by code")
     tiles = (image_from_array("k7_tile_colour", tile_col, True), image_from_array("k7_tile_data", tile_dat, False))
     kinds = {"king7_gold": "gold", "king7_robe": "robe", "king7_red": "red", "king7_black": "black"}
     mats = [Mat(slot.material, kinds[slot.material.name], tiles) for slot in obj.material_slots]
@@ -431,13 +473,14 @@ def main():
     _, rgh = bake(obj, mats, "k7_rough", "EMIT", False, "rough", samples=6)
     _, gmask = bake(obj, mats, "k7_goldmask", "EMIT", False, "goldmask", samples=1)
     _, cover = bake(obj, mats, "k7_cover", "EMIT", False, "one", samples=1)
+    _, gsh = bake(obj, mats, "k7_gash", "EMIT", False, "gash", samples=6)
     nor_img, _ = bake(obj, mats, "king7_normal", "NORMAL", False, None, samples=6)
     _, ao = bake(obj, mats, "k7_ao", "AO", False, None, samples=AO_SAMPLES)
     for m in mats:
         m.show(None)
 
     orm = np.ones((RES, RES, 4), dtype=np.float32)
-    orm[..., 0], orm[..., 1], orm[..., 2] = ao[..., 0], rgh[..., 0], met[..., 0]
+    orm[..., 0], orm[..., 1], orm[..., 2] = ao[..., 0] * (1.0 - GASH_AO * np.clip(gsh[..., 0], 0.0, 1.0) ** 2), rgh[..., 0], met[..., 0]
     orm_img = bpy.data.images.new("king7_orm", RES, RES, alpha=False)
     orm_img.colorspace_settings.name = "Non-Color"
     orm_img.pixels.foreach_set(orm.ravel())

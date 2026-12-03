@@ -57,6 +57,13 @@ TEMPLE_OUT = 0.07     # the temples widened, so the head fills the band
 BROW_FWD, BROW_UP = float(os.environ.get("K7_BROW_FWD", 0.30)), float(os.environ.get("K7_BROW_UP", 0.55))  # round 9: the brow was a shelf (0.80, 0.70)
 CHEEK_HOLLOW = float(os.environ.get("K7_HOLLOW", 0.0065))  # round 9: how far the cheek under the cheekbone is drawn back (fraction of H), at the sheet's hollow (0.840 H, 0.036 H off the mid line)
 JAW_FIT = ((-0.006, 1.0), (0.000, 1.04), (0.006, float(os.environ.get("K7_J1", 1.08))), (0.012, float(os.environ.get("K7_J2", 1.005))), (0.020, float(os.environ.get("K7_J3", 0.945))), (0.028, float(os.environ.get("K7_J4", 0.915))), (0.040, 0.97), (0.054, 1.0))  # round 9: sheet over mesh, outline width by row above the chin
+SOCKET = float(os.environ.get("K7_SOCKET", "0.0040"))  # round 11: how far the skin round each eye is drawn back (fraction of H)
+CREASE = float(os.environ.get("K7_CREASE", "0.0022"))  # round 11: the crease over the lid (fraction of H)
+BROW_EDGE = float(os.environ.get("K7_BROW_EDGE", "0.0010"))  # round 11: the brow's edge over the crease, forward (fraction of H)
+LID_SX, LID_SZ = float(os.environ.get("K7_LID_SX", "1.07")), float(os.environ.get("K7_LID_SZ", "1.16"))  # round 11: the lid fills its socket
+LID_PROUD = float(os.environ.get("K7_LID_PROUD", "0.0015"))  # round 11: the lid's dome stands this far before the socket's skin (fraction of H)
+LID_LINE = float(os.environ.get("K7_LID_LINE", "0.0016"))  # round 11: the lid line's depth (fraction of H)
+LID_OFF = float(os.environ.get("K7_LID_OFF", "0.12"))  # and how far above the lid's lower edge its middle lies (in the lid's half heights)
 JAW_DROP = float(os.environ.get("K7_JDROP", "0.0045"))  # round 10: the jaw's lower edge beside the chin comes down by this (fraction of H)
 JAW_IN = -0.19        # the jaw's width against the base's (below zero widens): the sheet's jaw is strong, 0.082 H just above the chin; the base's was 0.065 H
 DOME_TOP = 0.955     # the cap\'s dome top, fraction of H
@@ -612,17 +619,44 @@ def build():
         print("[king7] FACE midline z,y:", [(round(v.co.z / H, 4), round(v.co.y / H, 4)) for v in mid])
         print("[king7] FACE eyes", [(round(c.x / H, 4), round(c.y / H, 4), round(c.z / H, 4)) for c in eyes], [r for c, r in eye_n], "SH", SH, "Z_CHIN", Z_CHIN / H)
 
+    # Round 11: the eyes hardly read from the aisle. On the sheet each shut eye lies in a hollow under the brow: a dark arched
+    # crease over the lid and a dark lid line under it (measure_eyes.py). So the skin round each eye is drawn back into a socket
+    # (SOCKET deep at the eye's middle, nothing at the brow's crest and at the nose's ridge), and the lid sits in it.
+    if SOCKET > 0.0:
+        ex_, ez_ = 0.5 * 0.0511 * H, 0.8706 * H + 0.0062 * H
+        srx, srz_up, srz_dn = 1.55 * 0.0145 * H, 1.55 * 0.0082 * H, 1.9 * 0.0082 * H
+        y_front = min(v.co.y for v in bm_h.verts if abs(v.co.z - ez_) < 0.02 * H and abs(v.co.x) < 0.06 * H)
+        n_s = 0
+        for v in bm_h.verts:
+            if v.co.y > y_front + 0.035 * H or abs(v.co.z - ez_) > 2.2 * srz_dn:
+                continue
+            for sx in (-1.0, 1.0):
+                dx_, dz_ = (v.co.x - sx * ex_) / srx, (v.co.z - ez_) / (srz_up if v.co.z > ez_ else srz_dn)
+                q_ = dx_ * dx_ + dz_ * dz_
+                if q_ < 1.0:
+                    v.co.y += SOCKET * H * (1.0 - q_) ** 2
+                    n_s += 1
+                # the crease round the lid: deep over it (the dark arch under the brow), light under it (the lid line's own fold);
+                # and the brow's edge just over the crease comes forward a little, so the arch has a lit edge above its dark
+                r_ = math.hypot((v.co.x - sx * ex_) / (LID_SX * 0.0145 * H), (v.co.z - ez_) / (LID_SZ * 0.0082 * H))
+                up_ = v.co.z > ez_
+                v.co.y += (CREASE if up_ else 0.45 * CREASE) * H * math.exp(-((r_ - 1.10) / 0.16) ** 2)
+                if up_:
+                    v.co.y -= BROW_EDGE * H * math.exp(-((r_ - 1.55) / 0.22) ** 2) * max(0.0, 1.0 - ((v.co.x - sx * ex_) / (2.0 * 0.0145 * H)) ** 2)
+        print("EYE_SOCKET vertices drawn back %d, %.4f H at the middle" % (n_s, SOCKET))
     bm = bm_h.copy()
     # Round 10: a number on each face that the bake reads (an attribute of the mesh, not exported): 1 a dagger's blade, 2 the neck
     # band, 3 the gash in the foot block. The gold's own values stay as they are everywhere else.
     L_PART = bm.faces.layers.float.new("k7_part")
     L_RAD = bm.verts.layers.float.new("k7_rad")  # on the neck band: metres from the neck's axis, for its fine round brushing
+    L_GA = bm.verts.layers.float.new("k7_ga")  # round 11, on the foot block: metres along the gash's line from its lower end
+    L_GP = bm.verts.layers.float.new("k7_gp")  # and metres across it (both are level in the front view, so they hold between vertices)
     bvh_body = BVHTree.FromBMesh(bm_h)
 
     # --- eyes: lidded balls set in the openings (gold, carved, no pupil: the sheet's eyes are nearly shut) ---
     # The sheet's eyes are shut: a large heavy lid over each, its lower edge the lid line. Each is one carved almond set into the
     # socket (width and height from sheet_face.json and the sheet's rows: lid line 0.871 H, brow's shadow 0.890 H).
-    LID_RX, LID_RZ, LID_RY = 0.0145 * H, 0.0082 * H, 0.0075 * H
+    LID_RX, LID_RZ, LID_RY = LID_SX * 0.0145 * H, LID_SZ * 0.0082 * H, 0.0075 * H
     lids = []
     LID_X, LID_Z = 0.5 * 0.0511 * H, (0.8706 * H + 0.0062 * H)  # the sheet's eye spacing and lid line (sheet_face.json)
     y_fr = []
@@ -633,12 +667,22 @@ def build():
                 if h_ is not None:
                     y_fr.append(h_.y)
     y_fr.sort()
-    y_apex = y_fr[len(y_fr) // 4] - 0.0002 * H  # the lid's crest stands just before the socket's skin, behind the brow
+    y_apex = y_fr[len(y_fr) // 4] - (0.0002 + LID_PROUD) * H  # the lid's crest stands before the socket's skin, behind the brow
     for sx in (-1.0, 1.0):
         c = Vector((sx * LID_X, y_apex + LID_RY, LID_Z))
         y_c = c.y
         lids.append(c)
-        ellipsoid(bm, (c.x, y_c, c.z), (LID_RX, LID_RY, LID_RZ), u=20, v=12, mat=MAT_GOLD)
+        n_v0 = len(bm.verts)
+        ellipsoid(bm, (c.x, y_c, c.z), (LID_RX, LID_RY, LID_RZ), u=28 if LID_LINE > 0.0 else 20, v=26 if LID_LINE > 0.0 else 12, mat=MAT_GOLD)
+        if LID_LINE > 0.0:
+            # round 11: the lid line, a soft groove across the lid's lower part (the sheet's dark line at 0.8706 H; it rises a
+            # little toward both corners), so the shut eye reads as an upper lid over a lower one
+            bm.verts.ensure_lookup_table()
+            for v_ in bm.verts[n_v0:]:
+                xr, zr = (v_.co.x - c.x) / LID_RX, (v_.co.z - c.z) / LID_RZ
+                zl = (0.8706 * H - c.z) / LID_RZ + LID_OFF + 0.22 * xr * xr
+                if v_.co.y < y_c:
+                    v_.co.y += LID_LINE * H * math.exp(-((zr - zl) / 0.17) ** 2) * max(0.0, 1.0 - xr * xr) ** 0.5
 
     # --- the face, measured from the mesh by code (fractions of H; the sheet's column is measure_face.py's) ---
     def skin_y(x, z):
@@ -915,6 +959,8 @@ def build():
     F_GASH = ((0.0357, 0.0132), (0.0870, 0.0613)) if os.environ.get("K7_FOOT_GASH", "1") == "1" else None  # its two ends (across, up; fractions of H)
     F_GASH_BREADTH = 0.0042
     F_GASH_DEPTH = 0.0042
+    F_PLANE = os.environ.get("K7_FOOT_PLANE", "1") == "1"  # round 11: the front face a plane
+    F_GASH_MESH = os.environ.get("K7_GASH_MESH", "0") == "1"  # round 11: the groove is carved in the normal map (bake_king7.py), not cut into the mesh
     F_RIDGE = 0.032  # the ridge at the middle (fraction of H)
     F_RIDGE_SIDE = 0.027  # and toward the sides
     base = [(0.0, -f_rows[0][1] - 0.003, f_rows[0][2] - 0.003)] + [(r[0], -r[1], r[2]) for r in f_rows] + [(top_f, a_hem / H, a_hem / H)]
@@ -974,7 +1020,14 @@ def build():
             z = f * H
             if st < 0:
                 xa = min(1.0, abs(x) / max(1e-6, ax_))
-                z += wz * H * ((F_RIDGE_SIDE - F_RIDGE) * xa * xa + 0.0011 * math.sin(41.0 * x + 1.3) + 0.0007 * math.sin(97.0 * x + 0.4))
+                if F_PLANE:
+                    # round 11: the front face is a plane (measure_foot_plane.py: under 1 mm). The ridge's waver is gone, and the ridge
+                    # falls toward the sides only on the rounded upright edges, beyond the flat span.
+                    rr_ = min(F_CORNER * H, 0.8 * min(ax_, bf))
+                    xc = min(1.0, max(0.0, (abs(x) - (ax_ - rr_)) / max(1e-6, rr_)))
+                    z += wz * H * (F_RIDGE_SIDE - F_RIDGE) * xc * xc
+                else:
+                    z += wz * H * ((F_RIDGE_SIDE - F_RIDGE) * xa * xa + 0.0011 * math.sin(41.0 * x + 1.3) + 0.0007 * math.sin(97.0 * x + 0.4))
                 if f == 0.0:  # the worn lower edge: the sheet's own, column by column
                     xf = x / H
                     for (a0, h0), (a1, h1) in zip(lower_edge, lower_edge[1:]):
@@ -1003,11 +1056,22 @@ def build():
             return s_ / gl, (p_ - gd * s_).length
 
         near = [f_ for f_ in bm.faces[n_before_foot:] if len(f_.verts) == 4 and f_.calc_center_median().y < CY - 0.02 * H
-                and min(gash_at(v_.co)[1] for v_ in f_.verts) < 0.011 * H]
-        eds = list({e_ for f_ in near for e_ in f_.edges})
-        bmesh.ops.subdivide_edges(bm, edges=eds, cuts=4, use_grid_fill=True)
+                and min(gash_at(v_.co)[1] for v_ in f_.verts) < (0.011 if F_GASH_MESH else 0.024) * H]
         n_cut, deep = 0, 0.0
+        gn = Vector((-gd.y, gd.x))
         for v_ in bm.verts:
+            p_ = Vector((v_.co.x, v_.co.z)) - ga
+            v_[L_GA], v_[L_GP] = p_.dot(gd), p_.dot(gn)
+        if not F_GASH_MESH:
+            # round 11: a cut made by moving the vertices of a square net stood in stair-steps along a slanted line. The mesh stays
+            # a plane here; the faces round the gash are numbered, and the bake carves the groove into the normal map from the
+            # gash's own line (soft edges, dark only in its depth).
+            for f_ in near:
+                f_[L_PART] = 3.0
+        else:
+            eds = list({e_ for f_ in near for e_ in f_.edges})
+            bmesh.ops.subdivide_edges(bm, edges=eds, cuts=4, use_grid_fill=True)
+        for v_ in (bm.verts if F_GASH_MESH else []):
             if v_.co.y > CY - 0.02 * H or v_.co.z > 0.075 * H or v_.co.x < 0.0:
                 continue
             s_, d_ = gash_at(v_.co)
@@ -1018,7 +1082,7 @@ def build():
                 n_cut += 1
                 deep = max(deep, dz)
                 v_.tag = True
-        for f_ in bm.faces:
+        for f_ in (bm.faces if F_GASH_MESH else []):
             if sum(1 for v_ in f_.verts if v_.tag) >= 2 and f_.calc_center_median().z < 0.075 * H:
                 f_[L_PART] = 3.0
         for v_ in bm.verts:
@@ -1339,6 +1403,8 @@ def build():
         m.use_nodes = True
         obj.data.materials.append(m)
     obj["king7_base_blender"] = list(base_bl)
+    if F_GASH:
+        obj["king7_gash"] = [float(gl), float(F_GASH_BREADTH * H)]  # the gash's length and breadth, metres, for the bake
     for o in (basemesh, rig):
         bpy.data.objects.remove(o, do_unlink=True)
     for o in list(bpy.data.objects):
