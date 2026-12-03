@@ -188,13 +188,13 @@ const ROLLING_DUST_FRAG = /* glsl */ `
     float w3 = sin((q.x + q.y * 0.85) * 4.1 - t * 0.31 + wp.y * 2.4);
     float w4 = cos((q.x * 1.3 - q.y) * 6.2 + t * 0.27);
     float raw = 0.48 + 0.26 * w1 + 0.17 * w2 + 0.06 * w3 + 0.03 * w4;
-    // Thickest low at the columns' feet (|x| ~ 2.2..3.6 m), softer over the center flagstones so meanL <= 47.3
+    // Thickest low at the columns' feet (|x| ~ 2.2..3.6 m), lifted base across mid-hall so p50 -> 46.3 with meanL <= 47.3
     float pillarRoll = (uMode > 1.5)
-      ? (0.95 + 0.25 * smoothstep(0.5, 3.2, abs(wp.x)))
-      : (0.26 + 1.65 * pow(smoothstep(0.65, 3.35, abs(wp.x)), 1.20));
+      ? (1.00 + 0.22 * smoothstep(0.5, 3.2, abs(wp.x)))
+      : (0.38 + 1.45 * pow(smoothstep(0.65, 3.35, abs(wp.x)), 1.20));
     float billowShape = (uMode > 1.5)
-      ? (0.52 + 0.48 * smoothstep(0.18, 0.85, raw))
-      : pow(smoothstep(0.28, 0.86, raw), 1.30);
+      ? (0.62 + 0.38 * smoothstep(0.18, 0.85, raw))
+      : pow(smoothstep(0.24, 0.86, raw), 1.20);
     return billowShape * pillarRoll;
   }
 
@@ -236,7 +236,7 @@ const ROLLING_DUST_FRAG = /* glsl */ `
       shapeMask = edgeX * edgeY * pow(clamp(ndv, 0.0, 1.0), 1.15);
     }
 
-    float alpha = billows * shapeMask * clamp(lightSum * 2.05, 0.0, 1.55) * uOpacity;
+    float alpha = billows * shapeMask * clamp(lightSum * 1.45, 0.0, 0.92) * uOpacity;
     if (alpha < 0.002) discard;
 
     // Rich firelit amber desert dust in linear space (low green ratio -> warm amber, zero greenish cast)
@@ -355,7 +355,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
         uTimeS: { value: 0 },
         uSeed: { value: tSeed },
         uFlicker: { value: 0 },
-        uOpacity: { value: 0.36 },
+        uOpacity: { value: 0.31 },
       },
       transparent: true,
       depthWrite: false,
@@ -523,7 +523,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       uniforms: {
         uTimeS: { value: 0 },
         uSeed: { value: (seed % 1000) * 0.7319 + 19.7 },
-        uOpacity: { value: 0.125 },
+        uOpacity: { value: 0.145 },
         uLayerPhase: { value: vi * 3.11 + 1.4 },
         uMode: { value: 2.0 },
         uTorchPos: { value: torchPositions },
