@@ -36,12 +36,15 @@ RES = 2048
 BODY, ROBE, COLLAR, HEM, HELMET, CROWN, MACE, SPEAR, EYES = range(9)
 
 # Colours named from the sheet (measure_sheet.py reads them lit; these are the surfaces' own colours).
-GOLD = np.array([1.00, 0.74, 0.30])          # polished yellow gold (base colour of a metal, linear)
-GOLD_DEEP = np.array([0.80, 0.50, 0.17])     # gold in the creases
-TEAL = np.array([0.070, 0.300, 0.290])       # turquoise stone (sheet, lit: sRGB 81,140,138)
+# Gold to King 1's measured values (the lead, Dec 3): albedo sRGB luminance about 0.80, metal about 0.88, roughness about 0.34.
+# King 1's gold texels (metal > 0.8), MEASURED by code: sRGB mean (0.870, 0.795, 0.532), luminance 0.792, metal 0.880, roughness 0.344.
+GOLD = np.array([0.871, 0.586, 0.187])       # linear; sRGB (0.94, 0.79, 0.47), luminance 0.80: warm, no green
+GOLD_METAL = 0.885
+GOLD_DEEP = np.array([0.62, 0.36, 0.10])     # gold in the creases
+TEAL = np.array([0.045, 0.350, 0.345])       # turquoise stone (sheet, lit: sRGB 81,140,138)
 TEAL_DARK = np.array([0.022, 0.110, 0.115])  # its dark veins (sheet: sRGB 43,86,87)
-TEAL_LIGHT = np.array([0.150, 0.420, 0.390])
-RED = np.array([0.300, 0.018, 0.016])        # red stone studs (sheet, lit: sRGB 105,31,30)
+TEAL_LIGHT = np.array([0.188, 0.578, 0.515])
+RED = np.array([0.402, 0.021, 0.017])        # red stone studs (sheet, lit: sRGB 105,31,30)
 DUST = np.array([0.55, 0.47, 0.36])          # pale dust
 SCAR = np.array([0.17, 0.012, 0.02])         # the mark on the cheek (sheet: dark red)
 
@@ -51,6 +54,13 @@ sc = bpy.context.scene
 bpy.context.view_layer.objects.active = ob
 ob.select_set(True)
 me = ob.data
+import bmesh  # noqa: E402
+_bm = bmesh.new()
+_bm.from_mesh(me)
+bmesh.ops.triangulate(_bm, faces=_bm.faces[:])     # triangles only, so that the exporter can write tangents
+_bm.to_mesh(me)
+_bm.free()
+me.update()
 
 # ----------------------------------------------------------------------------- UV sets
 smart_uv_unwrap(ob, uv_name="UVMap", angle_limit=66.0, island_margin=0.0025)
@@ -104,6 +114,9 @@ def bake(name, kind, link_from=None, samples=1, res=RES):
     if link_from is not None:
         nt.links.new(link_from, emi.inputs[0])
     sc.cycles.samples = samples
+    bpy.ops.object.select_all(action="DESELECT")
+    bpy.context.view_layer.objects.active = ob
+    ob.select_set(True)
     bpy.ops.object.bake(type=kind)
     a = np.empty(res * res * 4, dtype=np.float32)
     img.pixels.foreach_get(a)
@@ -173,6 +186,11 @@ def worley(Pm, cell, seed=0):
     return best, val
 
 
+def lin_to_srgb(x):
+    x = np.clip(x, 0.0, 1.0)
+    return np.where(x <= 0.0031308, 12.92 * x, 1.055 * np.power(x, 1 / 2.4) - 0.055)
+
+
 def sstep(a, b, x):
     t = np.clip((x - a) / (b - a), 0.0, 1.0)
     return t * t * (3 - 2 * t)
@@ -185,30 +203,30 @@ is_gold_part = ~is_robe
 # ----------------------------------------------------------------------------- the robe's diamond lattice, at the sheet's scale and count
 # Sheet: diamonds 0.0314 H wide and 0.039 H tall, about 6.7 across the hips, about 15 rows from the neckline to the hem.
 pitch_z = S["diamond_h(upright diagonal)"] * H
-N_AROUND = 20                      # diamonds round the robe: its girth at the hips / 0.0314 H
+N_AROUND = 16                      # diamonds round the robe: its girth at the hips / 0.0314 H
 th = np.arctan2(X, -(Y - info["robe_cy"]))
 u = th / (2 * math.pi) * N_AROUND
 v = (Z - S["teal_bottom_y"] * H) / pitch_z
 a_, b_ = u + v, u - v
 da, db = np.abs(a_ - np.rint(a_)), np.abs(b_ - np.rint(b_))
 d_line = np.minimum(da, db)
-LINE_HALF, GROOVE_HALF = 0.105, 0.022
+LINE_HALF, GROOVE_HALF = 0.088, 0.026
 line = (1.0 - sstep(LINE_HALF - 0.015, LINE_HALF + 0.015, d_line))            # the gold band of a double line
 groove = (1.0 - sstep(GROOVE_HALF - 0.008, GROOVE_HALF + 0.012, d_line))      # the dark channel between its two lines
 r_stud = np.sqrt(da ** 2 + db ** 2)
-stud = 1.0 - sstep(0.125, 0.150, r_stud)                                    # red stone at each crossing
-bezel = (1.0 - sstep(0.185, 0.205, r_stud)) * (1.0 - stud)                  # its gold setting
+stud = 1.0 - sstep(0.120, 0.140, r_stud)                                    # red stone at each crossing
+bezel = (1.0 - sstep(0.165, 0.185, r_stud)) * (1.0 - stud)                  # its gold setting
 gold_on_robe = np.clip(np.maximum(line * (1.0 - 0.0 * groove), bezel), 0, 1) * (1.0 - stud)
 stone = (1.0 - gold_on_robe) * (1.0 - stud)
 
 # ----------------------------------------------------------------------------- heights (metres) for the normal map
 ham_d, ham_v = worley(P, 0.034, seed=5)                 # hammer marks: shallow facets
-hammer = (sstep(0.0, 0.75, ham_d) - 0.5) * 0.0010 * (0.5 + ham_v)
-fine = (fbm(P, 220.0, 2, seed=9) - 0.5) * 0.00012
+hammer = (sstep(0.0, 0.75, ham_d) - 0.5) * 0.0 * (0.5 + ham_v)   # no dimples: calm, burnished gold (follow-up 2)
+fine = (fbm(P, 220.0, 2, seed=9) - 0.5) * 0.00004
 h = np.zeros((RES, RES))
 gold_w = np.where(is_robe, gold_on_robe, 1.0)
 h += gold_w * (hammer + fine)
-dome = np.sqrt(np.clip(1.0 - (r_stud / 0.150) ** 2, 0.0, 1.0))
+dome = np.sqrt(np.clip(1.0 - (r_stud / 0.140) ** 2, 0.0, 1.0))
 robe_h = line * 0.0022 - groove * line * 0.0016 + bezel * 0.0026 + stud * (0.0018 + 0.0030 * dome)
 robe_h += stone * (fbm(P, 60.0, 3, seed=21) - 0.5) * 0.0005
 h += np.where(is_robe, robe_h, 0.0)
@@ -225,26 +243,34 @@ scar = np.where(face_front, 1.0 - sstep(0.0016 * H * 0.5, 0.0016 * H * 1.6, d_sc
 h -= scar * 0.0016
 
 # ----------------------------------------------------------------------------- dust: on upward faces and in creases only
-crease = 1.0 - sstep(0.45, 0.85, AO)
+crease = 1.0 - sstep(0.30, 0.70, AO)
 dn = fbm(P, 9.0, 4, seed=31)
 dust_up = sstep(0.45, 0.95, N[:, :, 2]) * sstep(0.30, 0.62, dn + 0.25 * N[:, :, 2])
-dust = np.clip(0.80 * dust_up + 0.50 * crease * sstep(0.35, 0.7, fbm(P, 25.0, 3, seed=33)), 0.0, 0.85)
+dust = np.clip(0.55 * dust_up + 0.22 * crease * sstep(0.35, 0.7, fbm(P, 25.0, 3, seed=33)), 0.0, 0.60)
 
 # ----------------------------------------------------------------------------- albedo, roughness, metal
 mott = fbm(P, 14.0, 4, seed=41)
-gold_col = GOLD[None, None, :] * (0.90 + 0.14 * mott[..., None])
-gold_col = gold_col * (1.0 - 0.55 * crease[..., None]) + GOLD_DEEP[None, None, :] * (0.55 * crease[..., None])
-vein = sstep(0.52, 0.60, fbm(P, 38.0, 4, seed=51)) * 0.75
+gold_col = GOLD[None, None, :] * (0.96 + 0.06 * mott[..., None])
+gold_col = gold_col * (1.0 - 0.40 * crease[..., None]) + GOLD_DEEP[None, None, :] * (0.40 * crease[..., None])
+vein = sstep(0.54, 0.64, fbm(P, 85.0, 4, seed=51)) * 0.40
 speck = sstep(0.62, 0.78, vnoise(P, 520.0, seed=53))
 teal_col = TEAL[None, None, :] * (0.80 + 0.45 * fbm(P, 22.0, 3, seed=55)[..., None])
 teal_col = teal_col + (TEAL_LIGHT - TEAL)[None, None, :] * (0.45 * speck[..., None])
 teal_col = teal_col * (1 - vein[..., None]) + TEAL_DARK[None, None, :] * vein[..., None]
 red_col = RED[None, None, :] * (0.75 + 0.6 * dome[..., None])
-robe_col = teal_col * stone[..., None] + gold_col * gold_on_robe[..., None] * (1.0 - 0.35 * (groove * line)[..., None]) + red_col * stud[..., None]
+robe_col = teal_col * stone[..., None] + gold_col * gold_on_robe[..., None] * (1.0 - 0.72 * (groove * line)[..., None]) + red_col * stud[..., None]
 alb = np.where(is_robe[..., None], robe_col, gold_col)
-metal = np.where(is_robe, gold_on_robe, 1.0)
-rough_gold = 0.24 + 0.16 * mott + 0.25 * crease
+metal = np.where(is_robe, gold_on_robe, 1.0) * GOLD_METAL
+rough_gold = 0.305 + 0.06 * mott + 0.12 * crease
 rough = np.where(is_robe, gold_on_robe * rough_gold + stone * (0.34 + 0.25 * vein) + stud * 0.22, rough_gold)
+# gold set to King 1's measured values (the lead, Dec 3): the mean over the gold's clean texels is brought to
+# sRGB luminance 0.80 and roughness 0.34 (metal is GOLD_METAL by construction)
+LUM = np.array([0.2126, 0.7152, 0.0722])
+gold_clean = covered & (metal > 0.8) & (crease < 0.5)
+for _ in range(4):
+    k_l = 0.80 / float((lin_to_srgb(alb[gold_clean]) @ LUM).mean())
+    alb = np.where((metal > 0.5)[..., None], np.clip(alb * k_l ** 2.2, 0.0, 1.0), alb)
+rough = np.where(metal > 0.5, rough + (0.34 - float(rough[gold_clean].mean())), rough)
 # the mark
 alb = alb * (1 - scar[..., None]) + SCAR[None, None, :] * scar[..., None]
 metal = metal * (1 - 0.85 * scar)
@@ -277,18 +303,12 @@ nrm /= np.linalg.norm(nrm, axis=2, keepdims=True)
 print("[king3] texel size (median): %.2f mm" % (med * 1000.0))
 
 
-def lin_to_srgb(x):
-    x = np.clip(x, 0.0, 1.0)
-    return np.where(x <= 0.0031308, 12.92 * x, 1.055 * np.power(x, 1 / 2.4) - 0.055)
-
-
 def save_png(name, rgb, srgb):
     """rgb: values as they are to stand in the file (0..1), rows bottom-up as Blender keeps them."""
     img = bpy.data.images.new(name, RES, RES, alpha=False)
     img.colorspace_settings.name = "sRGB" if srgb else "Non-Color"
     px = np.ones((RES, RES, 4), dtype=np.float32)
-    # Blender converts a byte image's buffer to the file's values through the image's colour space:
-    # give linear values for an sRGB image, the plain values for a Non-Color one.
+    # A byte image's buffer is written to the file as it stands: give sRGB values for an sRGB image.
     px[:, :, :3] = rgb
     img.pixels.foreach_set(px.ravel())
     path = os.path.join(MAPS, name + ".png")
@@ -298,7 +318,7 @@ def save_png(name, rgb, srgb):
     return img, path
 
 
-alb_img, alb_path = save_png("king3_albedo", np.clip(alb, 0, 1), True)
+alb_img, alb_path = save_png("king3_albedo", lin_to_srgb(alb), True)   # the file holds sRGB values (MEASURED: a byte image's buffer goes to the file as it is)
 nrm_img, nrm_path = save_png("king3_normal", nrm * 0.5 + 0.5, False)
 orm_img, orm_path = save_png("king3_orm", np.stack([ao_out, np.clip(rough, 0.04, 1.0), np.clip(metal, 0, 1)], axis=2), False)
 
@@ -306,7 +326,12 @@ orm_img, orm_path = save_png("king3_orm", np.stack([ao_out, np.clip(rough, 0.04,
 g = covered & is_gold_part & (dust < 0.05) & (scar < 0.05)
 lr = covered & is_robe & (gold_on_robe > 0.95) & (dust < 0.05)
 st = covered & is_robe & (stone > 0.95) & (dust < 0.05)
+gm = covered & (np.clip(metal, 0, 1) > 0.8)
 checks = {
+    "gold_texels(covered, metal > 0.8)": {"share": round(float(gm.mean()), 3),
+                                          "albedo_srgb_luminance": round(float((lin_to_srgb(alb[gm]) @ LUM).mean()), 3),
+                                          "albedo_srgb_mean": [round(float(v), 3) for v in lin_to_srgb(alb[gm]).mean(0)],
+                                          "metal": round(float(metal[gm].mean()), 3), "roughness": round(float(rough[gm].mean()), 3)},
     "metal_mean_on_gold_parts(no dust)": round(float(metal[g].mean()), 3),
     "metal_mean_on_lattice_lines(no dust)": round(float(metal[lr].mean()), 3) if lr.any() else None,
     "metal_mean_on_teal_stone": round(float(metal[st].mean()), 3) if st.any() else None,

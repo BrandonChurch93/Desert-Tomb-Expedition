@@ -1,0 +1,311 @@
+"""King 3: the fire light of his place, baked onto his second UV set (UVLightmap), the bay's way.
+
+The lead's word of Dec 3 (follow-up 2): one layer a fire, the torches nearest to his plinth among the six
+that the look view lights (pillars 2 to 4 on both sides), their flame points from world/layout.json, the
+layout's pillars, walls, floor, beams and plinths as plain blockers, the king as he stands there (leaning
+as the layout has him). Each layer is packed as the bay packs fires_left2.png: 8-bit RGBA PNG, RGBM with
+the multiplier to the power 4, unassociated alpha, top row first, its range in a JSON beside it.
+
+Taken from the bay (pipeline/blender/look/bake_bay1_lightmap.py on origin/agent/blender-gallery-bay1),
+copied here and not imported, since that file may not be edited: write_rgbm_pow4_png(), the Cycles settings
+(CPU, 64 samples, no adaptive sampling, clamp indirect 1.0, 4 bounces, 4 diffuse, 0 glossy, OIDN, DIFFUSE
+pass direct + indirect without colour, margin 12 EXTEND) and the fire as a point light (colour 1.0, 0.50,
+0.15; 260 W; soft size 0.11; 0.08 m above the flame point).
+
+Also checks the lean by code: the figure's vertices, placed as the layout gives them, against the layout's
+solids. Writes lean_check.json beside this file.
+
+Run after finish_king3.py:
+  .tools/blender-4.5.17-linux-x64/blender -b out/work/king3/king3_maps.blend \
+      --python pipeline/blender/gallery/kings/king3/bake_king3_light.py
+"""
+import hashlib
+import json
+import math
+import os
+import sys
+import time
+
+import bpy
+import numpy as np
+import OpenImageIO as oiio
+from mathutils import Matrix
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, "..", "..", "..", "..", ".."))
+sys.path.insert(0, os.path.abspath(os.path.join(HERE, "..", "..")))
+from common import load_gallery_layout  # noqa: E402
+
+OUT = os.path.join(REPO, "public", "assets", "gallery", "kings", "king3")
+LIGHTMAP_RES = 1024
+RGBM_POWER = 4
+FIRES = [("left_3", "Wall torch on pillar, left 3"), ("left_4", "Wall torch on pillar, left 4"),
+         ("right_3", "Wall torch on pillar, right 3"), ("right_4", "Wall torch on pillar, right 4")]
+KING_SOLID = "Gold king, left 3"
+BLOCKER_KINDS = ("floor", "wall", "pillar", "plinth", "ceiling")
+BLOCKER_ALBEDO = (0.40, 0.34, 0.27)      # plain warm stone; the last bake takes the hall's own surfaces
+
+# three.js world (x, y up, z) -> Blender world (x, -z, y)
+C = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
+CI = C.inverted()
+
+
+def write_rgbm_pow4_png(rgb_top_first, filepath):
+    """Encode float32 (H, W, 3) top-row-first irradiance as Phase 0 RGBM power 4 8-bit RGBA PNG (the bay's packer)."""
+    rgb = np.maximum(np.ascontiguousarray(rgb_top_first, dtype=np.float32), 0.0)
+    peak = float(rgb.max())
+    if peak <= 0.0:
+        raise RuntimeError("Baked lightmap is completely black (peak == 0)")
+    m = np.clip(rgb.max(axis=2).astype(np.float64) / peak, 0.0, 1.0)
+    a8 = np.clip(np.ceil(m ** (1.0 / RGBM_POWER) * 255.0 - 1e-9), 1, 255)
+    scale = (a8 / 255.0) ** RGBM_POWER * peak
+    c8 = np.clip(np.rint(rgb / scale[..., None] * 255.0), 0, 255)
+    rgba = np.concatenate([c8, a8[..., None]], axis=2).astype(np.uint8)
+    h, w, c = rgba.shape
+    spec = oiio.ImageSpec(w, h, c, "uint8")
+    spec.attribute("oiio:UnassociatedAlpha", 1)
+    spec.attribute("png:compressionLevel", 9)
+    spec.attribute("oiio:ColorSpace", "linear")
+    out = oiio.ImageOutput.create(filepath)
+    if out is None or not out.open(filepath, spec):
+        raise RuntimeError(oiio.geterror())
+    ok = out.write_image(rgba)
+    out.close()
+    if not ok:
+        raise RuntimeError(f"Failed to write {filepath}")
+    cfg = oiio.ImageSpec()
+    cfg.attribute("oiio:UnassociatedAlpha", 1)
+    inp = oiio.ImageInput.open(filepath, cfg)
+    back8 = np.asarray(inp.read_image(0, 0, 0, 4, "uint8")).reshape(h, w, 4)
+    inp.close()
+    dec = back8[..., :3].astype(np.float64) / 255.0 * ((back8[..., 3:4].astype(np.float64) / 255.0) ** RGBM_POWER) * peak
+    return {"peak": peak, "mean": float(rgb.mean()), "nonzero_fraction": float((rgb.max(axis=2) > 1e-6).mean()),
+            "bytes_exact": bool(np.array_equal(back8, rgba)),
+            "max_abs_err_over_peak": float(np.abs(dec - rgb.astype(np.float64)).max() / peak)}
+
+
+def king_matrix_three(solid, side="left"):
+    """As src/world/gallery/kings.ts places the staging king: soles on the plinth's top, turned to the aisle,
+    then tilted about his own forward axis (Euler order YXZ: R = Ry * Rz)."""
+    cx, cy, cz = solid["centre"]
+    height = solid["size"][1]
+    facing = math.pi / 2 if side == "left" else -math.pi / 2
+    tilt = math.radians(solid.get("tilt_z_deg", 0.0))
+    return Matrix.Translation((cx, cy - height / 2, cz)) @ Matrix.Rotation(facing, 4, "Y") @ Matrix.Rotation(tilt, 4, "Z")
+
+
+area = load_gallery_layout()
+king_solid = next(s for s in area["solids"] if s["name"].startswith(KING_SOLID))
+M3 = king_matrix_three(king_solid)
+ob = next(o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith("king3"))
+me = ob.data
+ob.matrix_world = C @ M3 @ CI
+bpy.context.view_layer.update()
+
+# ----------------------------------------------------------------------------- the lean, checked by code
+n = len(me.vertices)
+co = np.empty(n * 3, dtype=np.float64)
+me.vertices.foreach_get("co", co)
+co = co.reshape(n, 3)
+mw = np.array(ob.matrix_world)
+wb = co @ mw[:3, :3].T + mw[:3, 3]
+w3 = np.stack([wb[:, 0], wb[:, 2], -wb[:, 1]], axis=1)          # back to three.js world
+
+
+def inside_depth(solid, pts):
+    """Depth (metres, > 0 inside) of each point in a layout solid (box or upright cylinder), turn_y ignored when 0."""
+    c = np.array(solid["centre"], dtype=float)
+    s = np.array(solid["size"], dtype=float)
+    d = pts - c
+    if solid.get("shape") == "cylinder":
+        r = s[0] / 2
+        radial = r - np.hypot(d[:, 0], d[:, 2])
+        axial = s[1] / 2 - np.abs(d[:, 1])
+        return np.minimum(radial, axial)
+    return np.min(s / 2 - np.abs(d), axis=1)
+
+
+lean = {"layout": {"name": king_solid["name"], "centre": king_solid["centre"], "size": king_solid["size"],
+                   "tilt_z_deg": king_solid.get("tilt_z_deg", 0.0), "turn_y_deg": king_solid.get("turn_y_deg", 0)},
+        "placed": "soles' origin at (x, y - size_y / 2, z), turned +90 deg about y to face the aisle, tilted about his own forward axis "
+                  "(the world's x) as the staging king is (src/world/gallery/kings.ts)",
+        "figure_bounds_three": {"min": [round(float(v), 3) for v in w3.min(0)], "max": [round(float(v), 3) for v in w3.max(0)]},
+        "crown_top_three": [round(float(v), 3) for v in w3[int(np.argmax(w3[:, 1]))]],
+        "against": []}
+for s in area["solids"]:
+    if s is king_solid or s.get("shape") not in ("box", "cylinder"):
+        continue
+    if s.get("kind") not in BLOCKER_KINDS + ("statue", "prop"):
+        continue
+    c = s["centre"]
+    if abs(c[2] - king_solid["centre"][2]) > 6.0 and s.get("kind") in ("statue", "prop", "pillar", "plinth"):
+        continue
+    dep = inside_depth(s, w3)
+    cnt = int((dep > 0).sum())
+    row = {"solid": s["name"], "kind": s.get("kind"), "vertices_inside": cnt,
+           "deepest_m": round(float(dep.max()), 3) if cnt else 0.0,
+           "clear_by_m": round(float(-dep.max()), 3) if not cnt else 0.0}
+    if cnt:
+        inside = w3[dep > 0]
+        row["inside_bounds_three"] = {"min": [round(float(v), 3) for v in inside.min(0)], "max": [round(float(v), 3) for v in inside.max(0)]}
+        row["height_on_figure_m"] = [round(float(co[dep > 0][:, 2].min()), 3), round(float(co[dep > 0][:, 2].max()), 3)]
+    if cnt or -dep.max() < 1.0:
+        lean["against"].append(row)
+# the tilt at which he would only touch the pillar he leans toward (nothing is changed by this: it is a number for the lead)
+pillar = next((s for s in area["solids"] if s["name"] == "Painted gilded pillar, left 3"), None)
+if pillar is not None:
+    touch = None
+    for tenth in range(0, 181):
+        sol = dict(king_solid, tilt_z_deg=tenth / 10.0)
+        m = np.array(C @ king_matrix_three(sol) @ CI)
+        p_b = co @ m[:3, :3].T + m[:3, 3]
+        p3 = np.stack([p_b[:, 0], p_b[:, 2], -p_b[:, 1]], axis=1)
+        if inside_depth(pillar, p3).max() > 0:
+            touch = tenth / 10.0
+            break
+    lean["first_touch_of_pillar_left_3_at_tilt_deg"] = touch
+json.dump(lean, open(os.path.join(HERE, "lean_check.json"), "w"), indent=1)
+print("[king3] lean", json.dumps(lean["against"]))
+
+if "--lean-only" in sys.argv:
+    sys.exit(0)
+
+# ----------------------------------------------------------------------------- blockers from the layout
+t0 = time.perf_counter()
+sc = bpy.context.scene
+bmat = bpy.data.materials.new("king3_lm_blocker")
+bmat.use_nodes = True
+bmat.node_tree.nodes.clear()
+o_ = bmat.node_tree.nodes.new("ShaderNodeOutputMaterial")
+d_ = bmat.node_tree.nodes.new("ShaderNodeBsdfDiffuse")
+d_.inputs["Color"].default_value = (*BLOCKER_ALBEDO, 1.0)
+bmat.node_tree.links.new(d_.outputs[0], o_.inputs[0])
+blockers = []
+for s in area["solids"]:
+    if s.get("kind") not in BLOCKER_KINDS or s.get("shape") not in ("box", "cylinder") or s.get("moves"):
+        continue
+    cx, cy, cz = s["centre"]
+    sx, sy, sz = s["size"]
+    if s["shape"] == "cylinder":
+        bpy.ops.mesh.primitive_cylinder_add(vertices=32, radius=sx / 2, depth=sy, location=(cx, -cz, cy))
+    else:
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(cx, -cz, cy))
+        bpy.context.object.scale = (sx, sz, sy)
+    b = bpy.context.object
+    b.rotation_euler[2] = math.radians(s.get("turn_y_deg", 0))
+    b.name = "blk_" + s["name"][:40]
+    b.data.materials.append(bmat)
+    blockers.append(b)
+print("[king3] blockers", len(blockers))
+
+# hide whatever else the scene holds (camera, lights, ground of the stills)
+for o in bpy.data.objects:
+    if o is not ob and o not in blockers:
+        o.hide_render = True
+        o.hide_viewport = True
+
+# ----------------------------------------------------------------------------- the king's bounce material and the bake target
+img = bpy.data.images.new("king3_fire_bake", LIGHTMAP_RES, LIGHTMAP_RES, alpha=False, float_buffer=True)
+img.colorspace_settings.name = "Linear Rec.709"
+me.uv_layers.active = me.uv_layers["UVLightmap"]
+mat = bpy.data.materials.new("king3_lm_bounce")
+mat.use_nodes = True
+nt = mat.node_tree
+nt.nodes.clear()
+out = nt.nodes.new("ShaderNodeOutputMaterial")
+bsdf = nt.nodes.new("ShaderNodeBsdfDiffuse")
+nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+uvn = nt.nodes.new("ShaderNodeUVMap")
+uvn.uv_map = "UVMap"
+ta = nt.nodes.new("ShaderNodeTexImage")
+ta.image = bpy.data.images.load(os.path.join(OUT, "maps", "king3_albedo.png"), check_existing=True)
+ta.image.colorspace_settings.name = "sRGB"
+nt.links.new(uvn.outputs["UV"], ta.inputs["Vector"])
+nt.links.new(ta.outputs["Color"], bsdf.inputs["Color"])
+target = nt.nodes.new("ShaderNodeTexImage")
+target.image = img
+for nd in nt.nodes:
+    nd.select = False
+target.select = True
+nt.nodes.active = target
+me.materials.clear()
+me.materials.append(mat)
+
+world = bpy.data.worlds.new("King3BlackWorld")
+world.use_nodes = True
+bg = world.node_tree.nodes.get("Background")
+bg.inputs["Color"].default_value = (0, 0, 0, 1)
+bg.inputs["Strength"].default_value = 0.0
+sc.world = world
+
+sc.render.engine = "CYCLES"
+sc.cycles.device = "CPU"
+sc.cycles.samples = 64
+sc.cycles.use_adaptive_sampling = False
+sc.cycles.sample_clamp_indirect = 1.0
+sc.cycles.max_bounces = 4
+sc.cycles.diffuse_bounces = 4
+sc.cycles.glossy_bounces = 0
+sc.cycles.transmission_bounces = 0
+sc.cycles.volume_bounces = 0
+sc.cycles.use_denoising = True
+sc.cycles.denoiser = "OPENIMAGEDENOISE"
+sc.cycles.denoising_input_passes = "RGB"
+sc.render.bake.use_selected_to_active = False
+sc.render.bake.use_pass_direct = True
+sc.render.bake.use_pass_indirect = True
+sc.render.bake.use_pass_color = False
+sc.render.bake.margin = 12
+sc.render.bake.margin_type = "EXTEND"
+sc.render.bake.use_clear = True
+
+ldata = bpy.data.lights.new(name="King3Fire", type="POINT")
+ldata.color = (1.0, 0.50, 0.15)
+ldata.energy = 260.0
+ldata.shadow_soft_size = 0.11
+lobj = bpy.data.objects.new(name="King3Fire", object_data=ldata)
+sc.collection.objects.link(lobj)
+
+entries = []
+layers = []
+for fire_id, fire_name in FIRES:
+    f = next(x for x in area["fires"] if x["name"] == fire_name)
+    px, py, pz = f["p"]
+    lobj.location = (px, -pz, py + 0.08)
+    bpy.context.view_layer.update()
+    bpy.ops.object.select_all(action="DESELECT")
+    ob.select_set(True)
+    bpy.context.view_layer.objects.active = ob
+    t1 = time.perf_counter()
+    bpy.ops.object.bake(type="DIFFUSE")
+    raw = np.empty(LIGHTMAP_RES * LIGHTMAP_RES * 4, dtype=np.float32)
+    img.pixels.foreach_get(raw)
+    rgb = np.flipud(raw.reshape((LIGHTMAP_RES, LIGHTMAP_RES, 4))[..., :3])
+    png = os.path.join(OUT, f"fires_{fire_id}.png")
+    stats = write_rgbm_pow4_png(rgb, png)
+    meta = {"group": "fires", "fireId": fire_id, "fireIndex": [x["name"] for x in area["fires"]].index(fire_name),
+            "firePosition": list(f["p"]), "encoding": "rgbm_pow4", "power": RGBM_POWER, "range": stats["peak"],
+            "premultiplyAlpha": False, "width": LIGHTMAP_RES, "height": LIGHTMAP_RES, "cyclesSamples": 64,
+            "diffuseBounces": 4, "bakeSeconds": round(time.perf_counter() - t1, 2),
+            "blockers": "world/layout.json Area 7: floor, walls, pillars, plinths, ceiling and beams as plain diffuse boxes and cylinders",
+            "kingPlaced": "as the layout has him: tilt_z_deg %.1f" % king_solid.get("tilt_z_deg", 0.0), "stats": stats}
+    jpath = os.path.join(OUT, f"fires_{fire_id}.json")
+    with open(jpath, "w", encoding="utf-8") as fh:
+        json.dump(meta, fh, indent=2)
+        fh.write("\n")
+    layers.append(meta)
+    print("[king3] baked", fire_id, "peak %.3f mean %.4f in %.1f s" % (stats["peak"], stats["mean"], time.perf_counter() - t1))
+    for path, kind in ((png, "lightmap"), (jpath, "lightmap_meta")):
+        b = open(path, "rb").read()
+        e = {"path": os.path.relpath(path, REPO).replace(os.sep, "/"), "partId": "ramp.wall-torches-in-holders", "kind": kind,
+             "group": "fires", "fireId": fire_id, "bytes": len(b), "sha256": hashlib.sha256(b).hexdigest()}
+        if kind == "lightmap":
+            e.update({"encoding": "rgbm_pow4", "colorSpace": "linear", "width": LIGHTMAP_RES, "height": LIGHTMAP_RES})
+        entries.append(e)
+
+mpath = os.path.join(OUT, "manifest.json")
+man = json.load(open(mpath))
+man["files"] = [e for e in man["files"] if not e["kind"].startswith("lightmap")] + entries
+man["lightGroup"] = "fires"
+json.dump(man, open(mpath, "w"), indent=1)
+print("[king3] light layers done in %.1f s" % (time.perf_counter() - t0))

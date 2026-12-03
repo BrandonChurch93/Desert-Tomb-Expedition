@@ -942,6 +942,12 @@ export class Engine {
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }
+      if (view === 'gallery.king3.close') { // King 3: close view, a walker in the aisle before the third plinth on the left
+        this.setPhase3View('gallery.look'); // King 3
+        this.setCamera([1.9, -1.85, -81.9], [-3.85, -1.35, -81.9], 44.0); // King 3: eye 1.65 m above the floor
+        const r = this.drawBlockoutFrame(true); // King 3
+        return { ...r, view }; // King 3
+      } // King 3
       if (isPhase3View(view)) {
         this.setPhase3View(view);
         const r = this.drawBlockoutFrame(true);

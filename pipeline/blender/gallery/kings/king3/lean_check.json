@@ -1,0 +1,105 @@
+{
+ "layout": {
+  "name": "Gold king, left 3: King 3 (toppled against a pillar, broken plinth)",
+  "centre": [
+   -3.85,
+   -1.05,
+   -82.4
+  ],
+  "size": [
+   0.8,
+   3.5,
+   1.0
+  ],
+  "tilt_z_deg": 18.0,
+  "turn_y_deg": 0
+ },
+ "placed": "soles' origin at (x, y - size_y / 2, z), turned +90 deg about y to face the aisle, tilted about his own forward axis (the world's x) as the staging king is (src/world/gallery/kings.ts)",
+ "figure_bounds_three": {
+  "min": [
+   -4.155,
+   -2.883,
+   -82.692
+  ],
+  "max": [
+   -3.232,
+   0.55,
+   -80.975
+  ]
+ },
+ "crown_top_three": [
+  -3.723,
+  0.55,
+  -81.515
+ ],
+ "against": [
+  {
+   "solid": "Gallery floor",
+   "kind": "floor",
+   "vertices_inside": 0,
+   "deepest_m": 0.0,
+   "clear_by_m": 0.617
+  },
+  {
+   "solid": "Gallery left wall",
+   "kind": "wall",
+   "vertices_inside": 0,
+   "deepest_m": 0.0,
+   "clear_by_m": 0.245
+  },
+  {
+   "solid": "Plinth, left 3",
+   "kind": "plinth",
+   "vertices_inside": 729,
+   "deepest_m": 0.083,
+   "clear_by_m": 0.0,
+   "inside_bounds_three": {
+    "min": [
+     -4.035,
+     -2.883,
+     -82.351
+    ],
+    "max": [
+     -3.427,
+     -2.8,
+     -82.083
+    ]
+   },
+   "height_on_figure_m": [
+    0.0,
+    0.086
+   ]
+  },
+  {
+   "solid": "Painted gilded pillar, left 3",
+   "kind": "pillar",
+   "vertices_inside": 172,
+   "deepest_m": 0.191,
+   "clear_by_m": 0.0,
+   "inside_bounds_three": {
+    "min": [
+     -4.066,
+     -1.3,
+     -81.293
+    ],
+    "max": [
+     -3.707,
+     0.488,
+     -80.975
+    ]
+   },
+   "height_on_figure_m": [
+    1.773,
+    3.49
+   ]
+  },
+  {
+   "solid": "Wall torch on pillar, left 3",
+   "kind": "prop",
+   "vertices_inside": 0,
+   "deepest_m": 0.0,
+   "clear_by_m": 0.296
+  }
+ ],
+ "first_touch_of_pillar_left_3_at_tilt_deg": 12.8
+}

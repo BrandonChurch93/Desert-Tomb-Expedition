@@ -20,6 +20,7 @@ import { createGalleryTextureAtlas } from './textures';
 import { buildGalleryTorches } from './torches';
 import { hideBay1CodeStaging } from './bay1/hideStaging';
 import { loadGalleryBay1, type LoadedGalleryBay1 } from './bay1/loader';
+import { hideKing3CodeStaging, loadKing3, type LoadedKing3 } from './kings/king3'; // King 3
 
 const DEG2RAD = Math.PI / 180;
 
@@ -179,6 +180,9 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   ];
 
   let builtBay1: LoadedGalleryBay1 | null = null;
+  let builtKing3: LoadedKing3 | null = null; // King 3
+  let lastLitFlags: readonly boolean[] = options.initialTorchesLit ?? LOOK_SAMPLE_TORCHES_LIT; // King 3
+  let lastTick = 0; // King 3
   let disposed = false;
   let lastBay1Lit = (options.initialTorchesLit ?? LOOK_SAMPLE_TORCHES_LIT)[0] ?? true;
 
@@ -200,11 +204,24 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
             console.warn('[gallery.bay1] load failed:', err);
             return null;
           })
+          .then((bay1) => // King 3: loads after the first bay, so that capture waits for both on bay1Ready
+            loadKing3({ seed }) // King 3
+              .then((king3) => { // King 3
+                if (disposed) { king3.dispose(); return bay1; } // King 3
+                builtKing3 = king3; // King 3
+                hideKing3CodeStaging(kings.meshes); // King 3: the staging king at left 3 stays in the scene, hidden
+                king3.setLitTorches(lastLitFlags, lastTick); // King 3
+                group.add(king3.group); // King 3
+                return bay1; // King 3
+              }) // King 3
+              .catch((err) => { console.warn('[gallery.king3] load failed:', err); return bay1; })) // King 3
       : Promise.resolve(null);
 
   const setLitTorches = (litFlags: readonly boolean[], timeS = 0): void => {
     torches.setLitTorches(litFlags, timeS);
     lastBay1Lit = litFlags[0] ?? false;
+    lastLitFlags = litFlags; lastTick = Math.round(timeS * 60); // King 3
+    if (builtKing3) (builtKing3 as LoadedKing3).setLitTorches(litFlags, lastTick); // King 3
     if (builtBay1) {
       builtBay1.setTorchLit(lastBay1Lit, Math.round(timeS * 60));
     }
@@ -222,6 +239,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     dispose: () => {
       disposed = true;
       builtBay1?.dispose();
+      (builtKing3 as LoadedKing3 | null)?.dispose(); // King 3
       for (const d of disposables) d.dispose();
       materials.dispose();
       atlas.dispose();
