@@ -36,6 +36,8 @@ export const KING6_FIRE_LAYERS = [
   { fireId: 'left_3', torchIndex: 1, png: `${KING6_BASE_URL}/king6_fires_left3.png`, meta: `${KING6_BASE_URL}/king6_fires_left3.json` },
 ] as const;
 
+/** The fire layers are bound at 0.3 of the bay's strength (the lead's rule of Dec 3 for every king, until the hall's light is decided). */
+export const KING6_LIGHT_INTENSITY = 0.3;
 export const KING6_RGBM_POWER = 4;
 
 /** Decodes one texel of a fire layer as the shader does: linear = (rgb / 255) * (a / 255)^4 * range. */
@@ -92,9 +94,9 @@ function applyKing6FireLight(material: THREE.MeshStandardMaterial, uniforms: Kin
       .replace(
         '#include <lights_fragment_maps>',
         `#include <lights_fragment_maps>
-        float king6Any = max(uKing6Lit.x, uKing6Lit.y);
+        float king6Any = max(uKing6Lit.x, uKing6Lit.y) * ${KING6_LIGHT_INTENSITY.toFixed(3)};
         if (king6Any > 0.0001) {
-          vec3 king6Lm = king6Fire(uKing6Lm0, uKing6Range.x) * uKing6Lit.x + king6Fire(uKing6Lm1, uKing6Range.y) * uKing6Lit.y;
+          vec3 king6Lm = (king6Fire(uKing6Lm0, uKing6Range.x) * uKing6Lit.x + king6Fire(uKing6Lm1, uKing6Range.y) * uKing6Lit.y) * ${KING6_LIGHT_INTENSITY.toFixed(3)};
           irradiance += king6Lm + vec3(0.055, 0.030, 0.010) * king6Any;
           radiance += king6Lm * 0.62 + vec3(0.085, 0.048, 0.016) * king6Any;
         }`,

@@ -7,6 +7,7 @@ import {
   inKing6StagingBox,
   KING6_BASE_URL,
   KING6_FIRE_LAYERS,
+  KING6_LIGHT_INTENSITY,
   KING6_PART,
   KING6_PLACE,
   KING6_STAGING_BOX,
@@ -180,5 +181,9 @@ describe('King 6 — model, maps and manifest on disk', () => {
       expect(buf.readUInt32BE(16)).toBe(2048);
       expect(buf.readUInt32BE(20)).toBe(2048);
     }
+  });
+
+  it('binds the fire layers at 0.3 of the bay\'s strength', () => {
+    expect(KING6_LIGHT_INTENSITY).toBe(0.3);
   });
 });

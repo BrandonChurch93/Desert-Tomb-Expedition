@@ -22,6 +22,7 @@ import sys
 import bmesh
 import bpy
 from mathutils import Matrix, Quaternion, Vector
+from mathutils.bvhtree import BVHTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GALLERY = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -82,7 +83,7 @@ SHEET = {
     "staff_w": 0.0100,
     "fist_w": 0.0600,             # read again on a crop at the build's own scale: the fists stand 0.058 to 0.062 high
     "forearm_w": 0.0520,          # read again at the same scale: 0.047 at the cuff, 0.058 toward the elbow
-    "rope_w": 0.0115,             # read again: the twisted rope with its strands, about a fifth of the fist
+    "rope_w": 0.0085,             # STATED by eye on an unmarked crop: three ropes side by side span about 30 px (0.0115 before)
     "coil_w": 0.0860,             # read
     "coil_h": 0.1170,             # read
     # offsets from the centre line (viewer's right is +)
@@ -760,8 +761,8 @@ def build():
     mpts = []
     for i in range(13):
         u = -1.0 + 2.0 * i / 12
-        mpts.append((u * 0.024 * H, my - 0.016 + 0.050 * u * u, mz + 0.0065 * H - 0.0085 * H * abs(u) ** 1.6))
-    tube(bm, mpts, lambda t: (0.0042 - 0.0022 * abs(2 * t - 1) ** 2) * H, segs=8)
+        mpts.append((u * 0.024 * H, my - 0.011 + 0.050 * u * u, mz + 0.0060 * H - 0.0085 * H * abs(u) ** 1.6))
+    tube(bm, mpts, lambda t: (0.0031 - 0.0012 * abs(2 * t - 1) ** 2) * H, segs=8)
     bm.verts.ensure_lookup_table()
     for v in bm.verts[n0:]:
         part_of[v] = "uraeus"
@@ -769,7 +770,7 @@ def build():
     # ---- the beard: one closed wedge from under the lower lip and along the jaw down to its squared end ----------
     z_bb = SHEET["beard_bottom"] * H
     z_ft = L["mouth"].z - 0.011 * H          # under the lower lip
-    z_st = L["mouth"].z + 0.016 * H            # the beard's edge on the cheeks, toward the ears' lobes
+    z_st = L["mouth"].z + 0.024 * H            # the beard's edge on the cheeks, toward the ears
     y_face = L["mouth"].y
     a_top = face_half + 0.004
     a_chin = 0.5 * SHEET["beard_w_at_chin"] * H
@@ -777,31 +778,78 @@ def build():
     NB = 40
     y_back_top = ear_front_y + 0.02
     brings = []
-    for t in (0.0, 0.10, 0.22, 0.36, 0.5, 0.64, 0.78, 0.88, 0.95, 0.985, 1.0):
+    # The beard grows out of the face: its upper rings are laid on the head's own surface (rays toward the head's
+    # axis), the first just under the skin, the next ones standing out of it by a growing offset.
+    bm.verts.ensure_lookup_table()
+    bm.faces.ensure_lookup_table()
+    bm.verts.index_update()
+    hv, hp, hix = [], [], {}
+    for f in bm.faces:
+        if all(v[play] == hid for v in f.verts):
+            poly = []
+            for v in f.verts:
+                if v.index not in hix:
+                    hix[v.index] = len(hv)
+                    hv.append(v.co.copy())
+                poly.append(hix[v.index])
+            hp.append(poly)
+    head_bvh = BVHTree.FromPolygons(hv, hp)
+    WRAP = {0.0: (-0.005, 1.0), 0.06: (0.003, 1.0), 0.14: (0.009, 0.65), 0.24: (0.012, 0.3)}   # (offset from the skin, weight)
+    wrap_hits = 0
+
+    def wrap_ring(ring, t):
+        nonlocal wrap_hits
+        off, wgt = WRAP[t]
+        out = []
+        for q in ring:
+            pt = Vector(q)
+            axis = Vector((0.0, head_cy, pt.z))
+            dv = axis - pt
+            ln = dv.length
+            dn = dv / ln
+            hit = head_bvh.ray_cast(pt - dn * 0.5, dn, 0.5 + ln)[0]
+            wy = 1.0 - smooth(max(0.0, min(1.0, (pt.y - (ear_front_y - 0.035)) / 0.035)))   # the front of the ears only
+            if hit is not None and wy > 0.0 and (t < 0.1 or (hit - axis).length > 0.7 * ln):
+                wrap_hits += 1
+                pt = pt.lerp(hit - dn * off, wgt * wy)
+            out.append((pt.x, pt.y, pt.z))
+        return out
+
+    END = {0.90: (0.018, 1.00), 0.95: (0.009, 0.95), 0.98: (0.003, 0.84), 1.0: (0.0, 0.60)}   # the rounded end: (height over the bottom, scale)
+    for t in (0.0, 0.06, 0.14, 0.24, 0.36, 0.5, 0.64, 0.78, 0.90, 0.95, 0.98, 1.0):
         zf = z_ft + (z_bb - z_ft) * t
-        zc_frac = (L["chin"].z - z_ft) / (z_bb - z_ft)   # where the chin's height falls on the way down
         a = lerp_table(BEARD_HALF, zf / H) * H
         if zf > L["chin"].z:
             a = max(a, face_half + 0.001 + 0.010 * smooth(t * 4.0))
-        front_y = y_face - 0.006 - 0.040 * smooth(t * 3.0) + 0.030 * t        # the beard's face, a little proud of the chin, slants back
+        puff = smooth(min(1.0, t / 0.22))          # the beard grows out of the cheeks: its upper edge lies in the face
+        a *= 0.90 + 0.10 * puff
+        front_y = y_face - 0.001 - 0.005 * puff - 0.040 * smooth(t * 3.0) + 0.030 * t   # a little proud of the chin, slants back
         back_y = y_back_top + (front_y + 0.13 - y_back_top) * smooth(t * 1.5)
         cy = 0.5 * (front_y + back_y)
         d = 0.5 * (back_y - front_y)
-        exp = 2.2 + 0.5 * t
-        if t >= 1.0:
-            a, d = a * 0.55, d * 0.55
-        elif t >= 0.985:
-            a, d = a * 0.88, d * 0.88
+        exp = 2.0 + 0.3 * t
+        z_off, sc_end = END.get(t, (0.018, 1.0))
+        a, d = a * sc_end, d * sc_end
 
-        def zfn(th, t=t, zf=zf):
+        def zfn(th, t=t, z_off=z_off):
             c = math.cos(th)
             side = smooth(min(1.0, (1 - c) / 0.55))      # 0 at the front, 1 from the cheeks to the back
             ztop_here = z_ft + (z_st - z_ft) * side
-            zb = z_bb + (0.004 if t < 0.99 else 0.0)
-            return ztop_here + (zb - ztop_here) * min(t / 0.95, 1.0) if t < 1.0 else zb
+            zb = z_bb + z_off
+            return ztop_here + (zb - ztop_here) * min(t / 0.90, 1.0)
 
-        brings.append(superellipse_ring(0, cy, 0, a, d, d, NB, exp=exp, zfn=zfn))
+        ring = superellipse_ring(0, cy, 0, a, d, d, NB, exp=exp, zfn=zfn)
+        brings.append(wrap_ring(ring, t) if t in WRAP else ring)
+    print(f"[king6] beard: {wrap_hits} ring points laid on the face")
     bv = loft(bm, brings, cap_bottom=True, cap_top=True)
+    for _ in range(3):                      # the step between the rings on the face and the free rings is smoothed out
+        moved = {}
+        for j in range(1, len(bv) - 3):
+            for i in range(NB):
+                avg = (bv[j][(i - 1) % NB].co + bv[j][(i + 1) % NB].co + bv[j - 1][i].co + bv[j + 1][i].co) / 4.0
+                moved[(j, i)] = bv[j][i].co.lerp(avg, 0.5)
+        for (j, i), co in moved.items():
+            bv[j][i].co = co
     for ring in bv:
         for v in ring:
             part_of[v] = "beard"
@@ -826,7 +874,7 @@ def build():
     coil_w = SHEET["coil_w"] * H
     z_coil_bot = SHEET["rope_bottom"] * H
     n0 = len(bm.verts)
-    NLOOP = 4
+    NLOOP = 3
     sa, sb = lm["lowerarm_l"]                                     # the arm that lies under the coil
 
     def robe_front_y(x, z):
@@ -848,20 +896,28 @@ def build():
 
     ccx = SHEET["coil_x"] * H
     ccz = z_coil_bot + 0.5 * coil_h
-    offs = ((0.0, 0.0, 1.0), (-0.006, 0.0, 0.88), (0.005, 0.0, 0.76), (-0.003, 0.0, 0.64))   # each loop shows about half its rope
+    # Three loops of one bundle: they lie together where the fist holds them (the ring's upper left) and spread
+    # toward the bottom and the far side, the ring's middle open, as on the sheet.
+    th0 = math.radians(152.0)
+    ra0, rb0 = 0.5 * coil_w - rr, 0.5 * coil_h - rr
+    p0x, p0z = ccx + ra0 * math.cos(th0), ccz + rb0 * math.sin(th0)
+    print(f"[king6] coil: the loops meet at x {p0x / H:.4f} z {p0z / H:.4f}; the fist's grip x {gx / H:.4f} z {gz / H:.4f}")
     for k in range(NLOOP):
-        dx, dz, s_k = offs[k]
-        ra, rb = 0.5 * coil_w * s_k - rr, 0.5 * coil_h * s_k - rr
-        dz = 0.6 * ((0.5 * coil_h - rr) - rb)                 # the loops hang from one place: their tops lie together
-        tilt = math.radians((-16.0, -9.0, -20.0, -12.0)[k])
+        s_k = (1.0, 0.87, 0.75)[k]
+        ra, rb = ra0 * s_k, rb0 * s_k
+        tilt = math.radians((0.0, 7.0, -6.0)[k])
+        ct, st = math.cos(tilt), math.sin(tilt)
+        e0x, e0z = ra * math.cos(th0), rb * math.sin(th0)
+        cxk = p0x - (e0x * ct - e0z * st)
+        czk = p0z - (e0x * st + e0z * ct)
         pts = []
         NP = 32
         for i in range(NP):
-            th = 0.5 * math.pi + 2 * math.pi * i / NP                 # each loop closes at its top, under the fist
+            th = th0 + 2 * math.pi * i / NP                           # each loop closes where the fist holds it
             ex, ez = ra * math.cos(th), rb * math.sin(th)
-            x = ccx + dx + ex * math.cos(tilt) - ez * math.sin(tilt)
-            z = ccz + dz + ex * math.sin(tilt) + ez * math.cos(tilt)
-            pts.append((x, front_y(x, z) - rr * (1.0 + 0.85 * (NLOOP - 1 - k)), z))   # the outer loop lies in front
+            x = cxk + ex * ct - ez * st
+            z = czk + ex * st + ez * ct
+            pts.append((x, front_y(x, z) - rr * (1.0 + 1.1 * (NLOOP - 1 - k)), z))   # the outer loop lies in front
         tube(bm, pts + [pts[0]], rr, segs=8, cap=False)
     # the free end, hanging from under the fist
     tail = [(gx - 0.01, gy - 0.006, gz - 0.02), (gx - 0.018, gy - 0.012, gz - 0.12), (gx - 0.03, gy + 0.004, gz - 0.24),
