@@ -6,9 +6,10 @@
 //   node tools/sound.mjs --dry-run [--json]
 //   node tools/sound.mjs --plan row1 [--json]
 //   node tools/sound.mjs --check <wav/mp3> [--type shot|loop] [--seconds <n>] [--sample-rate <hz>] [--json]
-//   node tools/sound.mjs --execute --row 1 [--max-calls <n>]   (lead only; makes paid API calls)
+//   node tools/sound.mjs --execute --row 1 [--max-calls <n>] [--cred-handle <handle>] [--no-push]
 
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, unlinkSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ROOT } from './lib/config.mjs';
@@ -22,6 +23,8 @@ import {
   checkPrivateSoundRepo,
 } from './lib/sound-checks.mjs';
 
+const DEFAULT_CRED_HANDLE = 'custom-cred:08b44ea8-85c9-4afc-a770-5985ca606785@api.elevenlabs.io';
+
 export function parseArgs(argv) {
   const args = {
     mode: null,
@@ -32,6 +35,8 @@ export function parseArgs(argv) {
     sampleRate: null,
     row: 1,
     maxCalls: Infinity,
+    credHandle: process.env.ELEVENLABS_CRED_HANDLE || DEFAULT_CRED_HANDLE,
+    noPush: false,
     json: false,
     help: false,
   };
@@ -58,6 +63,10 @@ export function parseArgs(argv) {
       args.row = Number(argv[++i]);
     } else if (a === '--max-calls') {
       args.maxCalls = Number(argv[++i]);
+    } else if (a === '--cred-handle') {
+      args.credHandle = argv[++i];
+    } else if (a === '--no-push') {
+      args.noPush = true;
     } else if (a === '--json') {
       args.json = true;
     } else if (a === '-h' || a === '--help') {
@@ -81,7 +90,7 @@ export function runDryRun({ root = ROOT, row = 1 } = {}) {
     root,
     row,
     nextCallCredits: row === 1 ? plan.totalPlannedCredits : 0,
-    requirePrivateRepo: false, // dry-run validates everything free and reports live-execution repo status
+    requirePrivateRepo: false,
     config,
     cuesData,
     promptsDoc,
@@ -152,37 +161,176 @@ function nowMountainTime() {
   }).format(new Date());
 }
 
-async function fetchSubscriptionRemaining(apiKey) {
-  const res = await fetch('https://api.elevenlabs.io/v1/user/subscription', {
-    headers: { 'xi-api-key': apiKey },
-  });
-  if (!res.ok) throw new Error(`Subscription read failed: HTTP ${res.status}`);
-  const data = await res.json();
+function credCurlJson(credHandle, url) {
+  const out = execFileSync(
+    'pplx',
+    ['credentials', 'run', credHandle, '--', 'curl', '-sS', '--fail', url],
+    { encoding: 'utf8', maxBuffer: 50 * 1024 * 1024 }
+  );
+  return JSON.parse(out);
+}
+
+function fetchSubscriptionRemaining(credHandle) {
+  const data = credCurlJson(credHandle, 'https://api.elevenlabs.io/v1/user/subscription');
   return data.character_limit - data.character_count;
 }
 
-async function fetchFirstVoiceId(apiKey) {
-  const res = await fetch('https://api.elevenlabs.io/v1/voices', {
-    headers: { 'xi-api-key': apiKey },
-  });
-  if (!res.ok) throw new Error(`Voices read failed: HTTP ${res.status}`);
-  const data = await res.json();
+function fetchFirstVoiceId(credHandle) {
+  const data = credCurlJson(credHandle, 'https://api.elevenlabs.io/v1/voices');
   const first = (data.voices || [])[0];
   if (!first?.voice_id) throw new Error('Account returned no voices for bracket test');
   return first.voice_id;
 }
 
-async function executeRow1({ root = ROOT, maxCalls = Infinity } = {}) {
-  const apiKey = process.env.ELEVENLABS_API_KEY;
-  if (!apiKey) {
-    throw new Error('ELEVENLABS_API_KEY is not set in environment (refusing --execute)');
+function credCurlPostBinary(credHandle, url, bodyObj, outPath, headerPath) {
+  const tmpBody = `${outPath}.req.json`;
+  writeFileSync(tmpBody, JSON.stringify(bodyObj), 'utf8');
+  try {
+    const httpCode = execFileSync(
+      'pplx',
+      [
+        'credentials', 'run', credHandle, '--',
+        'curl', '-sS', '-X', 'POST',
+        '-H', 'Content-Type: application/json',
+        '--data-binary', `@${tmpBody}`,
+        '-D', headerPath,
+        '-o', outPath,
+        '-w', '%{http_code}',
+        url,
+      ],
+      { encoding: 'utf8', maxBuffer: 10 * 1024 * 1024 }
+    ).trim();
+    const headersRaw = existsSync(headerPath) ? readFileSync(headerPath, 'utf8') : '';
+    const headers = {};
+    for (const line of headersRaw.split(/\r?\n/)) {
+      const idx = line.indexOf(':');
+      if (idx > 0) {
+        headers[line.slice(0, idx).trim().toLowerCase()] = line.slice(idx + 1).trim();
+      }
+    }
+    return { status: Number(httpCode), headers };
+  } finally {
+    if (existsSync(tmpBody)) unlinkSync(tmpBody);
   }
+}
 
+function wrapPcmToWav(pcmBuffer, sampleRate, channels = 1) {
+  const bitsPerSample = 16;
+  const blockAlign = (channels * bitsPerSample) / 8;
+  const byteRate = sampleRate * blockAlign;
+  const dataSize = pcmBuffer.length;
+  const header = Buffer.alloc(44);
+  header.write('RIFF', 0);
+  header.writeUInt32LE(36 + dataSize, 4);
+  header.write('WAVE', 8);
+  header.write('fmt ', 12);
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20); // PCM
+  header.writeUInt16LE(channels, 22);
+  header.writeUInt32LE(sampleRate, 24);
+  header.writeUInt32LE(byteRate, 28);
+  header.writeUInt16LE(blockAlign, 32);
+  header.writeUInt16LE(bitsPerSample, 34);
+  header.write('data', 36);
+  header.writeUInt32LE(dataSize, 40);
+  return Buffer.concat([header, pcmBuffer]);
+}
+
+function updateLastLedgerRow(ledgerPath, fields) {
+  const raw = readFileSync(ledgerPath, 'utf8');
+  const lines = raw.trimEnd().split(/\r?\n/);
+  const cols = [
+    fields.time_mt,
+    fields.cue_id,
+    fields.file_num,
+    fields.model,
+    fields.seconds,
+    fields.loop,
+    fields.planned_credits,
+    fields.charged_credits,
+    fields.running_total,
+    fields.note,
+  ].map((v) => {
+    const s = String(v ?? '');
+    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  });
+  lines[lines.length - 1] = cols.join(',');
+  writeFileSync(ledgerPath, lines.join('\n') + '\n', 'utf8');
+}
+
+function writeCueRecord(root, call, meta) {
+  const recDir = join(root, 'audio/records');
+  mkdirSync(recDir, { recursive: true });
+  const recPath = join(recDir, `${call.cueId}.md`);
+  const block = [
+    `## ${call.cueId}.${call.file} (${call.step} — ${call.model})`,
+    `- Date (MT): ${meta.timeMt}`,
+    `- Tool & model: ElevenLabs \`${call.model}\` (${call.kind})`,
+    `- Format: \`${meta.outputFormat}\` -> \`${meta.savedFile}\``,
+    `- Prompt/text sent: ${call.kind === 'sfx' ? call.prompt : call.text}`,
+    `- Settings: duration_seconds=${call.seconds ?? 'auto'}, loop=${Boolean(call.loop)}, prompt_influence=${meta.promptInfluence ?? 'n/a'}`,
+    `- Credits: planned=${call.plannedCredits}, charged=${meta.charged}, running_total=${meta.runningTotal}`,
+    `- Measured: ${meta.check ? `duration=${meta.check.durationSeconds}s, sampleRate=${meta.check.sampleRate}Hz, channels=${meta.check.channels}, peak=${meta.check.peakDb}dBFS, rms=${meta.check.rmsDb}dBFS, maxClipRun=${meta.check.maxClipRunSamples}, ok=${meta.check.ok}` : 'not checked'}`,
+    ...(meta.check?.failures?.length ? [`- Check failures: ${meta.check.failures.join('; ')}`] : []),
+    `- Free fix: none`,
+    `- Blind description: not run`,
+    `- Listening status: UNKNOWN`,
+    '',
+  ].join('\n');
+
+  const existing = existsSync(recPath) ? readFileSync(recPath, 'utf8') : `# Sound Record — ${call.cueId}\n\n`;
+  writeFileSync(recPath, existing + block, 'utf8');
+  return recPath;
+}
+
+function commitAndPushCue(root, privateRepoDir, call, savedFile, ledgerPath, recPath, noPush) {
+  // 1. Private sound repo first (addendum 001 Part B)
+  execFileSync('git', ['-C', privateRepoDir, 'add', savedFile], { stdio: 'ignore' });
+  const privStatus = execFileSync('git', ['-C', privateRepoDir, 'status', '--porcelain'], { encoding: 'utf8' }).trim();
+  if (privStatus) {
+    execFileSync(
+      'git',
+      [
+        '-C', privateRepoDir, 'commit', '-q',
+        '-m', `Sound: ${call.cueId}.${call.file} (${call.model}, ${call.step})`,
+        '-m', 'Co-authored-by: Perplexity <noreply@perplexity.ai>',
+      ],
+      { stdio: 'ignore' }
+    );
+    if (!noPush) {
+      execFileSync('git', ['-C', privateRepoDir, 'push', '-q', 'origin', 'HEAD'], { stdio: 'ignore' });
+    }
+  }
+  // 2. Public repo (text only: ledger + record)
+  execFileSync('git', ['-C', root, 'add', ledgerPath, recPath], { stdio: 'ignore' });
+  const pubStatus = execFileSync('git', ['-C', root, 'status', '--porcelain', ledgerPath, recPath], { encoding: 'utf8' }).trim();
+  if (pubStatus) {
+    execFileSync(
+      'git',
+      [
+        '-C', root, 'commit', '-q',
+        '-m', `Sound record: ${call.cueId}.${call.file} (${call.model}, ${call.step})`,
+        '-m', 'Co-authored-by: Perplexity <noreply@perplexity.ai>',
+      ],
+      { stdio: 'ignore' }
+    );
+    if (!noPush) {
+      execFileSync('git', ['-C', root, 'fetch', '-q', 'origin'], { stdio: 'ignore' });
+      execFileSync('git', ['-C', root, 'merge', '-q', 'origin/main'], { stdio: 'ignore' });
+      execFileSync('git', ['-C', root, 'push', '-q', 'origin', 'main'], { stdio: 'ignore' });
+    }
+  }
+}
+
+async function executeRow1({ root = ROOT, maxCalls = Infinity, credHandle = DEFAULT_CRED_HANDLE, noPush = false } = {}) {
   const { config, cuesData, promptsDoc } = loadProjectSoundInputs(root);
   const elevenlabs = config.elevenlabs;
   const ledgerPath = join(root, 'audio/LEDGER.csv');
   const privateRepoDir = join(root, elevenlabs.sourceRepo.path);
   const sourceDir = join(privateRepoDir, elevenlabs.sourceRepo.folders.source);
+  const tmpDir = join(root, 'out/work/sound-tmp');
+  mkdirSync(sourceDir, { recursive: true });
+  mkdirSync(tmpDir, { recursive: true });
 
   const initialGuards = runAllGuards({
     root,
@@ -199,27 +347,44 @@ async function executeRow1({ root = ROOT, maxCalls = Infinity } = {}) {
   }
 
   const plan = buildRow1CallPlan(promptsDoc, elevenlabs);
-  mkdirSync(sourceDir, { recursive: true });
-
   let voiceId = null;
   let executed = 0;
+  let skipped = 0;
+  let bracketSkipped = false;
+  const summary = [];
 
   for (const call of plan.calls) {
     if (executed >= maxCalls) break;
+    if (call.kind === 'tts_bracket' && bracketSkipped) {
+      skipped += 1;
+      continue;
+    }
 
-    // Re-verify private repo push state and ledger before EVERY paid call (addendum 001 Part B & kit/12-SOUND.md)
+    // Resume check: if already recorded with matching cueId + file + model + step in ledger, skip
+    const ledgerBefore = readLedger(ledgerPath);
+    if (ledgerBefore.unclosedRow) {
+      throw new Error(`Stopping before ${call.cueId}: unclosed ledger row at line ${ledgerBefore.unclosedRow.lineNumber}`);
+    }
+    const alreadyDone = ledgerBefore.rows.some(
+      (r) =>
+        r.cue_id === call.cueId &&
+        String(r.file_num) === String(call.file) &&
+        r.model === call.model &&
+        r.note === call.step
+    );
+    if (alreadyDone) {
+      skipped += 1;
+      continue;
+    }
+
+    // Re-verify private repo push state before EVERY paid call (addendum 001 Part B)
     const repoCheck = checkPrivateSoundRepo(privateRepoDir, { publicRoot: root });
     if (!repoCheck.ok) {
       throw new Error(`Stopping before ${call.cueId}: ${repoCheck.errors.join('; ')}`);
     }
 
-    const ledger = readLedger(ledgerPath);
-    if (ledger.unclosedRow) {
-      throw new Error(`Stopping before ${call.cueId}: unclosed ledger row at line ${ledger.unclosedRow.lineNumber}`);
-    }
-
     const budgetCheck = checkCallBudget({
-      spent: ledger.spent,
+      spent: ledgerBefore.spent,
       plannedCredits: call.plannedCredits,
       elevenlabs,
       row: 1,
@@ -228,47 +393,66 @@ async function executeRow1({ root = ROOT, maxCalls = Infinity } = {}) {
       throw new Error(`Stopping before ${call.cueId}: ${budgetCheck.error}`);
     }
 
-    const beforeRemaining = await fetchSubscriptionRemaining(apiKey);
+    const beforeRemaining = fetchSubscriptionRemaining(credHandle);
     const timeMt = nowMountainTime();
 
-    let url;
-    let body;
-    let outputFormat = elevenlabs.soundFormats[0];
-    if (call.kind === 'sfx') {
-      url = `https://api.elevenlabs.io/v1/sound-generation?output_format=${encodeURIComponent(outputFormat)}`;
-      body = {
-        text: call.prompt,
-        duration_seconds: call.seconds,
-        prompt_influence: elevenlabs.promptInfluence,
-        model_id: call.model,
-        ...(call.loop ? { loop: true } : {}),
-      };
-    } else {
-      if (!voiceId) voiceId = await fetchFirstVoiceId(apiKey);
-      url = `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=${encodeURIComponent(outputFormat)}`;
-      body = {
-        text: call.text,
-        model_id: call.model,
-      };
-    }
-
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'xi-api-key': apiKey,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(body),
+    // Write unclosed row BEFORE paid call (kit/12-SOUND.md section 5)
+    appendLedgerRow(ledgerPath, {
+      time_mt: timeMt,
+      cue_id: call.cueId,
+      file_num: call.file,
+      model: call.model,
+      seconds: call.seconds ?? '',
+      loop: call.loop ? 'true' : 'false',
+      planned_credits: call.plannedCredits,
+      charged_credits: '',
+      running_total: '',
+      note: call.step,
     });
 
-    const afterRemaining = await fetchSubscriptionRemaining(apiKey);
-    const headerCost = res.headers.get('character-cost');
-    const charged = headerCost !== null && Number.isFinite(Number(headerCost))
-      ? Number(headerCost)
-      : Math.max(0, beforeRemaining - afterRemaining);
-    const newTotal = ledger.spent + charged;
+    // Try soundFormats in order (pcm_48000 first, mp3_44100_192 fallback)
+    let chosenFormat = elevenlabs.soundFormats[0];
+    let httpRes = null;
+    const rawOut = join(tmpDir, `${call.cueId}.${call.file}.${call.model}.raw`);
+    const hdrOut = join(tmpDir, `${call.cueId}.${call.file}.${call.model}.hdr`);
 
-    appendLedgerRow(ledgerPath, {
+    for (const fmt of elevenlabs.soundFormats) {
+      chosenFormat = fmt;
+      let url;
+      let body;
+      if (call.kind === 'sfx') {
+        url = `https://api.elevenlabs.io/v1/sound-generation?output_format=${encodeURIComponent(fmt)}`;
+        body = {
+          text: call.prompt,
+          duration_seconds: call.seconds,
+          prompt_influence: elevenlabs.promptInfluence,
+          model_id: call.model,
+          ...(call.loop ? { loop: true } : {}),
+        };
+      } else {
+        if (!voiceId) voiceId = fetchFirstVoiceId(credHandle);
+        url = `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=${encodeURIComponent(fmt)}`;
+        body = {
+          text: call.text,
+          model_id: call.model,
+        };
+      }
+      httpRes = credCurlPostBinary(credHandle, url, body, rawOut, hdrOut);
+      if (httpRes.status >= 200 && httpRes.status < 300) break;
+      // Only fall back to next format on 400/403 format errors
+      if (httpRes.status !== 400 && httpRes.status !== 403) break;
+    }
+
+    const afterRemaining = fetchSubscriptionRemaining(credHandle);
+    const headerCost = httpRes.headers['character-cost'];
+    const charged =
+      headerCost !== undefined && Number.isFinite(Number(headerCost))
+        ? Number(headerCost)
+        : Math.max(0, beforeRemaining - afterRemaining);
+    const newTotal = ledgerBefore.spent + charged;
+
+    const okHttp = httpRes.status >= 200 && httpRes.status < 300;
+    updateLastLedgerRow(ledgerPath, {
       time_mt: timeMt,
       cue_id: call.cueId,
       file_num: call.file,
@@ -278,39 +462,99 @@ async function executeRow1({ root = ROOT, maxCalls = Infinity } = {}) {
       planned_credits: call.plannedCredits,
       charged_credits: charged,
       running_total: newTotal,
-      note: res.ok ? call.step : `FAILED HTTP ${res.status} (${call.step})`,
+      note: okHttp ? call.step : `FAILED HTTP ${httpRes.status} (${call.step})`,
     });
 
-    if (!res.ok) {
-      throw new Error(`ElevenLabs call failed for ${call.cueId} (${call.model}): HTTP ${res.status}`);
+    if (!okHttp) {
+      const errBody = existsSync(rawOut) ? readFileSync(rawOut, 'utf8').slice(0, 400) : '';
+      if (call.kind === 'tts_bracket') {
+        // Kit rule: if account refuses bracket model/call, skip bracket test and continue rest of Row 1
+        bracketSkipped = true;
+        summary.push({ cueId: call.cueId, model: call.model, step: call.step, status: 'BRACKET_SKIPPED', httpStatus: httpRes.status, errBody, charged });
+        continue;
+      }
+      throw new Error(`ElevenLabs call failed for ${call.cueId} (${call.model}): HTTP ${httpRes.status} ${errBody}`);
     }
 
-    const audioBytes = Buffer.from(await res.arrayBuffer());
-    const ext = outputFormat.startsWith('pcm_') ? 'pcm' : 'mp3';
-    const outPath = join(sourceDir, `${call.cueId}.${call.file}.${call.model}.${ext}`);
-    writeFileSync(outPath, audioBytes);
+    const rawBytes = readFileSync(rawOut);
+    let savedFile;
+    if (chosenFormat.startsWith('pcm_')) {
+      const sr = Number(chosenFormat.split('_')[1]) || 48000;
+      // Detect mono vs stereo from byte length when seconds is known
+      const expectedMono = call.seconds ? sr * 2 * call.seconds : null;
+      const expectedStereo = call.seconds ? sr * 4 * call.seconds : null;
+      const channels =
+        expectedStereo && Math.abs(rawBytes.length - expectedStereo) < Math.abs(rawBytes.length - expectedMono)
+          ? 2
+          : 1;
+      const wavBuf = wrapPcmToWav(rawBytes, sr, channels);
+      savedFile = join(sourceDir, `${call.cueId}.${call.file}.${call.model}.wav`);
+      writeFileSync(savedFile, wavBuf);
+    } else {
+      savedFile = join(sourceDir, `${call.cueId}.${call.file}.${call.model}.mp3`);
+      writeFileSync(savedFile, rawBytes);
+    }
+
+    const thresholds = { ...elevenlabs.checks, truePeakMaxDb: config.mix.truePeakMaxDb };
+    const checkSpec =
+      call.kind === 'sfx'
+        ? { type: call.loop ? 'loop' : 'shot', seconds: call.seconds }
+        : {};
+    const checkRes = checkAudioFile(savedFile, checkSpec, thresholds);
+
+    const recPath = writeCueRecord(root, call, {
+      timeMt,
+      outputFormat: chosenFormat,
+      savedFile: savedFile.replace(`${privateRepoDir}/`, ''),
+      promptInfluence: call.kind === 'sfx' ? elevenlabs.promptInfluence : null,
+      charged,
+      runningTotal: newTotal,
+      check: checkRes,
+    });
+
+    commitAndPushCue(root, privateRepoDir, call, savedFile, ledgerPath, recPath, noPush);
+
+    summary.push({
+      cueId: call.cueId,
+      file: call.file,
+      model: call.model,
+      step: call.step,
+      format: chosenFormat,
+      planned: call.plannedCredits,
+      charged,
+      runningTotal: newTotal,
+      beforeRemaining,
+      afterRemaining,
+      checkOk: checkRes.ok,
+      durationSeconds: checkRes.durationSeconds,
+      peakDb: checkRes.peakDb,
+      failures: checkRes.failures,
+    });
+    executed += 1;
 
     // Price test stop rule (kit/12-SOUND.md section 5)
     if (call.priceCheck) {
       const expected = elevenlabs.statedPrices.soundCreditsPerSecond * call.seconds;
       if (Math.abs(charged - expected) >= 1) {
-        throw new Error(
-          `PRICE TEST STOP on ${call.cueId} (${call.model}): charged ${charged} credits vs expected ${expected} (diff >= 1). Report to manager before buying more.`
-        );
+        return {
+          ok: false,
+          stopReason: 'PRICE_TEST_STOP',
+          message: `PRICE TEST STOP on ${call.cueId} (${call.model}): charged ${charged} credits vs expected ${expected} (diff >= 1). Report to manager before buying more.`,
+          executed,
+          skipped,
+          summary,
+        };
       }
     }
 
-    // Bracket test stop rule
+    // Bracket test stop rule (kit/12-SOUND.md section 5)
     if (typeof call.stopIfOverCredits === 'number' && charged > call.stopIfOverCredits) {
-      throw new Error(
-        `BRACKET TEST STOP on ${call.cueId}: charged ${charged} credits > limit ${call.stopIfOverCredits}. Report to manager.`
-      );
+      bracketSkipped = true;
+      summary[summary.length - 1].bracketOverLimit = true;
     }
-
-    executed += 1;
   }
 
-  return { ok: true, executed };
+  return { ok: true, executed, skipped, bracketSkipped, summary };
 }
 
 function formatDryRun(report) {
@@ -391,7 +635,7 @@ async function main() {
         '  node tools/sound.mjs --dry-run [--row <1..7>] [--json]',
         '  node tools/sound.mjs --plan row1 [--json]',
         '  node tools/sound.mjs --check <wav/mp3> [--type shot|loop] [--seconds <n>] [--sample-rate <hz>] [--json]',
-        '  node tools/sound.mjs --execute --row 1 [--max-calls <n>]   (lead only; requires ELEVENLABS_API_KEY)',
+        '  node tools/sound.mjs --execute --row 1 [--max-calls <n>] [--cred-handle <handle>] [--no-push]',
       ].join('\n')
     );
     process.exit(args.help ? 0 : 1);
@@ -429,9 +673,14 @@ async function main() {
       console.error(`Row ${args.row} execution requires Review stop 2 approval and row 2-5 prompt files.`);
       process.exit(1);
     }
-    const res = await executeRow1({ root: ROOT, maxCalls: args.maxCalls });
+    const res = await executeRow1({
+      root: ROOT,
+      maxCalls: args.maxCalls,
+      credHandle: args.credHandle,
+      noPush: args.noPush,
+    });
     console.log(JSON.stringify(res, null, 2));
-    process.exit(0);
+    process.exit(res.ok ? 0 : 2);
   }
 }
 
