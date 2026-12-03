@@ -68,5 +68,17 @@ if os.path.exists(src):
     rs2 = lambda a: np.asarray(Image.fromarray(a.astype(np.float32), "F").resize((1024, 1024), Image.LANCZOS), np.float64)
     save(np.stack([np.clip(0.5 * rs2(lum) / med, 0.0, 1.0), 0.5 + rs2(rel), np.full((1024, 1024), 0.5)], axis=2), "king3_lattice_robe_bands_1024.png", "RGB")
     out["bands_relief_range"] = [round(float(np.percentile(rel[band], q)), 4) for q in (1, 50, 99)]
+# round 16: the gold's sheet of take 2 (broad beaten planes, rubbed dull patches): the planes' relief and the wear
+src = os.path.join(G, "king3_gold_wear_gen_t2.png")
+if os.path.exists(src):
+    im = Image.open(src).convert("RGB")
+    out["king3_gold_wear_gen_t2.png"] = {"bytes": os.path.getsize(src), "sha256": sha(src), "size": list(im.size)}
+    lum = (np.asarray(im, np.float64) / 255.0) @ LUM
+    planes = gaussian_filter(lum, 10.0, mode="wrap") - gaussian_filter(lum, 110.0, mode="wrap")
+    low = gaussian_filter(lum, 28.0, mode="wrap")
+    dull = np.clip((float(np.median(low)) - low) * 2.5, 0.0, 1.0)          # the rubbed patches: duller than the sheet's middle
+    out["gold2_planes_range"] = [round(float(np.percentile(planes, q)), 4) for q in (1, 50, 99)]
+    out["gold2_dull_share_over_0.1"] = round(float((dull > 0.1).mean()), 4)
+    save(np.stack([0.5 + rs(planes), rs(dull), np.full((512, 512), 0.5)], axis=2), "king3_gold_wear2_512.png", "RGB")
 json.dump(out, open(os.path.join(G, "gen_maps.json"), "w"), indent=1)
 print(json.dumps(out, indent=1))

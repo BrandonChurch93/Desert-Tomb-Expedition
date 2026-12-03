@@ -107,6 +107,7 @@ LID_CLOSE = _envf("KING3_LID_CLOSE", 0.62)                   # in ball radii: th
 LID_LO = _envf("KING3_LID_LO", 0.08)                         # the lower lid's roll
 EYEFOLD_DOWN = _envf("KING3_EYEFOLD_DOWN", 0.9)             # the fold of the upper lid hangs lower over the eye (the sheet's heavy lids)
 EYEFOLD_CONVEX = _envf("KING3_EYEFOLD_CONVEX", 0.7)         # ... and is fuller
+SOLE_EDGE_AT, SOLE_EDGE_LIFT = (-0.29, -0.1897), 0.003          # metres, Blender's frame: where the right foot's edge is lifted, and by how much
 SPEAR_BUTT_CLEAR = 0.0016                                  # metres: the butt's end above the plane of the soles
 FACE_GAP_LOW = 0.0085                                      # the gap kept between the face's side and the cheek piece, at the jowls and below (in H)
 FACE_GAP_EYES = _envf("KING3_FACE_GAP_EYES", 0.0035)       # ... from the mouth up to the brow
@@ -133,6 +134,15 @@ PLATE_FLAT_TO = 0.975                  # the plate behind the head is flat to th
 DOME_POWER = 2.5       # the cap's outline: 2 is an ellipse, more is fuller at the temples
 CLAV_DROP_DEG = 6.0
 NECK_LEN_MAX = 2.3
+# Round 16 (the lead's mail of 13:13 MST, point 2): the arms' and the shoulders' form in the mesh. Seen in the clay beside
+# the sheet: the sheet's shoulder is a round dome into a firm upper arm, and its forearm tapers to the wrist; ours was a
+# padded mass (MPFB's fat targets at 1.0 and 0.5) with a notch under the shoulder's cap and a sack under the elbow.
+# KING3_ARM_FORM=0 gives the arms of round 15. ARM_T: upper arm muscle, upper arm fat, forearm muscle, forearm fat, deltoid.
+ARM_FORM = os.environ.get("KING3_ARM_FORM", "1") != "0"
+ARM_T = (1.0, 0.45, 0.8, 0.15, 0.7) if ARM_FORM else (1.0, 1.0, 0.8, 0.5, 0.7)
+ARM_TAPER = float(os.environ.get("KING3_ARM_TAPER", "0.16"))       # the forearm's cross-section drawn in toward the wrist, at most this share
+ARM_SMOOTH_IT = int(os.environ.get("KING3_ARM_SMOOTH", "30"))      # Taubin steps on the shoulders' and the arms' skin (the hands not)
+ARM_STATS = {}
 ARM_BONES = lambda s: [f"upperarm_{s}", f"lowerarm_{s}", f"hand_{s}"] + [f"{f}_0{i}_{s}" for f in ("index", "middle", "ring", "pinky", "thumb") for i in (1, 2, 3)]
 HAND_BONES = lambda s: [f"hand_{s}"] + [f"{f}_0{i}_{s}" for f in ("index", "middle", "ring", "pinky", "thumb") for i in (1, 2, 3)]
 
@@ -169,11 +179,11 @@ def make_human():
         ("eyes/l-eye-eyefold-down.target.gz", EYEFOLD_DOWN), ("eyes/r-eye-eyefold-down.target.gz", EYEFOLD_DOWN),
         ("eyes/l-eye-eyefold-convex.target.gz", EYEFOLD_CONVEX), ("eyes/r-eye-eyefold-convex.target.gz", EYEFOLD_CONVEX),
         ("torso/torso-scale-horiz-incr.target.gz", 0.3), ("torso/measure-shoulder-dist-incr.target.gz", 0.5),
-        ("arms/l-upperarm-muscle-incr.target.gz", 1.0), ("arms/r-upperarm-muscle-incr.target.gz", 1.0),
-        ("arms/l-upperarm-fat-incr.target.gz", 1.0), ("arms/r-upperarm-fat-incr.target.gz", 1.0),
-        ("arms/l-lowerarm-muscle-incr.target.gz", 0.8), ("arms/r-lowerarm-muscle-incr.target.gz", 0.8),
-        ("arms/l-lowerarm-fat-incr.target.gz", 0.5), ("arms/r-lowerarm-fat-incr.target.gz", 0.5),
-        ("arms/l-upperarm-shoulder-muscle-incr.target.gz", 0.7), ("arms/r-upperarm-shoulder-muscle-incr.target.gz", 0.7),
+        ("arms/l-upperarm-muscle-incr.target.gz", ARM_T[0]), ("arms/r-upperarm-muscle-incr.target.gz", ARM_T[0]),
+        ("arms/l-upperarm-fat-incr.target.gz", ARM_T[1]), ("arms/r-upperarm-fat-incr.target.gz", ARM_T[1]),
+        ("arms/l-lowerarm-muscle-incr.target.gz", ARM_T[2]), ("arms/r-lowerarm-muscle-incr.target.gz", ARM_T[2]),
+        ("arms/l-lowerarm-fat-incr.target.gz", ARM_T[3]), ("arms/r-lowerarm-fat-incr.target.gz", ARM_T[3]),
+        ("arms/l-upperarm-shoulder-muscle-incr.target.gz", ARM_T[4]), ("arms/r-upperarm-shoulder-muscle-incr.target.gz", ARM_T[4]),
         ("hands/l-hand-fingers-diameter-incr.target.gz", 1.0), ("hands/r-hand-fingers-diameter-incr.target.gz", 1.0),
         ("hands/l-hand-fingers-distance-decr.target.gz", 0.6), ("hands/r-hand-fingers-distance-decr.target.gz", 0.6),
         ("hands/l-hand-fingers-length-decr.target.gz", 0.35), ("hands/r-hand-fingers-length-decr.target.gz", 0.35),
@@ -380,6 +390,8 @@ GRIP_WRAP = os.environ.get("KING3_GRIP_WRAP", "1") == "1"
 GRIP_T1 = _envf("KING3_GRIP_T1", 65.0)
 GRIP_FOOT = _envf("KING3_GRIP_FOOT", 0.6)
 GRIP_PRESS = _envf("KING3_GRIP_PRESS", 0.5)
+GRIP_SPREAD = _envf("KING3_GRIP_SPREAD", 32.0)                  # degrees a finger's joint may differ from the middle finger's
+GRIP_OWN = os.environ.get("KING3_GRIP_OWN", "1") != "0"         # round 16: index, ring and little finger each closed by its own joints
 GRIP_MAX = tuple(float(v) for v in os.environ.get("KING3_GRIP_MAX", "100,112,88").split(","))   # degrees, the most each joint closes
 
 
@@ -494,9 +506,20 @@ def grip(body, side, shaft_dir, shaft_r=0.015):
             for i in (1, 2, 3):
                 bn = f"{f}_0{i}_{side}"
                 lo_t = 0.45 if i == 1 else 0.6           # the first segment's root lies in the palm; the next ones start at the shaft already
-                if f != "middle":
+                if f != "middle" and not GRIP_OWN:
                     set_curl(bn, angles["middle"][i - 1], sgn)
                     angles[f].append(angles["middle"][i - 1])
+                    offs[f].append(round(seg_off(bn, a0, lo_t), 4))
+                    continue
+                if f != "middle":
+                    # round 16: the shaft runs oblique to the row of knuckles, so the other three fingers are closed each by
+                    # its own joints: within GRIP_SPREAD of the middle finger's, to the angle at which the segment lies nearest to R from the shaft's line
+                    m_ = angles["middle"][i - 1]
+                    scan = [(float(d_), seg_off(bn, a0, lo_t)) for d_ in np.arange(max(0.0, m_ - GRIP_SPREAD), min(GRIP_MAX[i - 1], m_ + GRIP_SPREAD) + 0.1, 2.0) if (set_curl(bn, float(d_), sgn) or True)]
+                    # inside R counts three times (a finger in the shaft is worse than one off it); a little for leaving the middle's angle
+                    got = min(scan, key=lambda q: (q[1] - R if q[1] >= R else 3.0 * (R - q[1])) + 0.00004 * abs(q[0] - m_))[0]
+                    set_curl(bn, got, sgn)
+                    angles[f].append(round(got, 1))
                     offs[f].append(round(seg_off(bn, a0, lo_t), 4))
                     continue
                 got, prev = None, 0.0
@@ -521,6 +544,19 @@ def grip(body, side, shaft_dir, shaft_r=0.015):
                 set_curl(bn, got, sgn)
                 angles[f].append(round(got, 1))
                 offs[f].append(round(seg_off(bn, a0, lo_t), 4))
+            if f != "middle" and GRIP_OWN:
+                # kept only where it brings the fingertip nearer to R from the shaft's line than the middle finger's angles do
+                b3 = f"{f}_03_{side}"
+                d_own = abs(seg_off(b3, a0, 0.98) - R)
+                for i in (1, 2, 3):
+                    set_curl(f"{f}_0{i}_{side}", angles["middle"][i - 1], sgn)
+                d_mid = abs(seg_off(b3, a0, 0.98) - R)
+                if d_mid <= d_own:
+                    angles[f] = list(angles["middle"])
+                    offs[f] = [round(seg_off(f"{f}_0{i}_{side}", a0, 0.45 if i == 1 else 0.6), 4) for i in (1, 2, 3)]
+                else:
+                    for i in (1, 2, 3):
+                        set_curl(f"{f}_0{i}_{side}", angles[f][i - 1], sgn)
         wrap = {"half_finger_m": round(hf, 4), "shaft_radius_m": round(shaft_r, 4), "R_m": round(R, 4), "joint_angles_deg": angles,
                 "segments_from_shaft_line_m": offs, "segments_from_shaft_line_before_m": before, "segment_lengths_m": seg_len, "axis": a0}
     for i, deg in enumerate((38.0, 30.0, 48.0), start=1):
@@ -733,6 +769,57 @@ def build():
         w2 = 0.0 if w2 <= 0.0 else (1.0 if w2 >= 1.0 else w2 * w2 * (3.0 - 2.0 * w2))
         d2 = SHOULDER_SCULPT["in"] * math.exp(-((zf - SHOULDER_SCULPT["in_z"]) / SHOULDER_SCULPT["in_s"]) ** 2)
         v.co.x -= math.copysign(w2 * d2 * H, v.co.x)
+    def _arm_profile():
+        out = {}
+        for sd_ in ("l", "r"):
+            for bn in (f"upperarm_{sd_}", f"lowerarm_{sd_}"):
+                a_, b_ = np.array(to_final(body.bone_pt(bn))), np.array(to_final(body.bone_pt(bn, "tail")))
+                ax_ = (b_ - a_) / np.linalg.norm(b_ - a_)
+                P_ = np.array([v.co[:] for v in bm.verts if dom[v.index] == bn])
+                t_ = (P_ - a_) @ ax_ / np.linalg.norm(b_ - a_)
+                r_ = np.linalg.norm((P_ - a_) - ((P_ - a_) @ ax_)[:, None] * ax_[None, :], axis=1)
+                out[bn] = [round(float(np.median(r_[(t_ >= lo_) & (t_ < lo_ + 0.2)])) / H, 4) if ((t_ >= lo_) & (t_ < lo_ + 0.2)).any() else None for lo_ in (0.0, 0.2, 0.4, 0.6, 0.8)]
+        return out
+    ARM_STATS["radius_H_along_bone_fifths_before_form"] = _arm_profile()
+    if ARM_FORM:
+        # the forearm drawn in toward the wrist, about its bone: nothing at the elbow, the most at 0.8 of its length, and
+        # back to two thirds of it at the wrist, where the fist begins
+        for sd_ in ("l", "r"):
+            bn = f"lowerarm_{sd_}"
+            a_, b_ = to_final(body.bone_pt(bn)), to_final(body.bone_pt(bn, "tail"))
+            L_ = (b_ - a_).length
+            ax_ = (b_ - a_) / L_
+            for v in bm.verts:
+                if dom[v.index] != bn:
+                    continue
+                t_ = (v.co - a_).dot(ax_) / L_
+                if t_ <= 0.15:
+                    continue
+                u_ = min(1.0, (t_ - 0.15) / 0.65)
+                f_ = ARM_TAPER * u_ * u_ * (3.0 - 2.0 * u_) * (1.0 - 0.35 * max(0.0, min(1.0, (t_ - 0.8) / 0.2)))
+                foot_ = a_ + ax_ * (v.co - a_).dot(ax_)
+                v.co = foot_ + (v.co - foot_) * (1.0 - f_)
+        # Taubin's smoothing (no shrinking) of the shoulders' and the arms' skin: the notch under the shoulder's cap and
+        # the fold's lumps at the elbow go; the rim to the chest, the neck and the hands stays where it is
+        soft = {f"{b_}_{s_}" for b_ in ("clavicle", "upperarm", "lowerarm") for s_ in ("l", "r")}
+        sel = [v for v in bm.verts if dom[v.index] in soft]
+        idx = {v.index: i for i, v in enumerate(sel)}
+        free = np.array([all(e.other_vert(v).index in idx for e in v.link_edges) for v in sel])
+        nb = [[idx[e.other_vert(v).index] for e in v.link_edges if e.other_vert(v).index in idx] for v in sel]
+        P_ = np.array([v.co[:] for v in sel], np.float64)
+        rows = np.concatenate([np.full(len(n_), i) for i, n_ in enumerate(nb)]); cols = np.concatenate([np.array(n_, np.int64) for n_ in nb])
+        deg_ = np.maximum(1, np.bincount(rows, minlength=len(sel)))[:, None]
+        P0_ = P_.copy()
+        for _ in range(ARM_SMOOTH_IT):
+            for lam in (0.5, -0.53):
+                avg = np.zeros_like(P_); np.add.at(avg, rows, P_[cols]); avg /= deg_
+                P_ = np.where(free[:, None], P_ + lam * (avg - P_), P_)
+        for v, p_ in zip(sel, P_):
+            v.co = Vector(p_)
+        ARM_STATS["smoothed_vertices"] = int(free.sum()); ARM_STATS["smoothing_moved_m_median_max"] = [round(float(np.median(np.linalg.norm(P_ - P0_, axis=1))), 4), round(float(np.linalg.norm(P_ - P0_, axis=1).max()), 4)]
+    ARM_STATS["radius_H_along_bone_fifths"] = _arm_profile()
+    ARM_STATS["targets"] = list(ARM_T); ARM_STATS["taper"] = ARM_TAPER if ARM_FORM else 0.0
+    print("[king3] arms' form:", ARM_STATS)
     lm = {}
     for b in ("head", "neck_01", "upperarm_l", "upperarm_r", "lowerarm_l", "lowerarm_r", "hand_l", "hand_r", "clavicle_l", "spine_03", "pelvis"):
         lm[b] = to_final(body.bone_pt(b))
@@ -1471,6 +1558,13 @@ def build():
     spear_info = {"tip": tip.copy(), "butt": butt.copy(), "dir": d.copy(), "sock": sock.copy(), "butt_sheet": butt_sheet.copy(),
                   "shaft_longer_m": [(butt_sheet - butt).length, 0.0, 0.0]}
 
+    # Round 16 (the lead's mail of 13:13 MST, point 5): one vertex of the right foot's outer edge (0.0068 m over the soles'
+    # plane) lay 0.0010 m inside the broken plinth's stone. The edge there is lifted by SOLE_EDGE_LIFT, falling off over 0.03 m.
+    for v in bm.verts:
+        if v.co.z < 0.02:
+            d_ = math.hypot(v.co.x - SOLE_EDGE_AT[0], v.co.y - SOLE_EDGE_AT[1])
+            if d_ < 0.03 and v.co.z > 0.003:
+                v.co.z += SOLE_EDGE_LIFT * (1.0 - (d_ / 0.03) ** 2)
     # ------------------------------------------------------------------ object
     col = bpy.data.collections.new("king3")
     bpy.context.scene.collection.children.link(col)
@@ -1592,6 +1686,7 @@ def measure(ob, info):
     B["spear_lean_deg(from vertical, top toward viewer right)"] = round(float(np.degrees(np.arctan2(ds[0], ds[2]))), 2)
     B["spear_lower_end_y(by eye)"] = r4(Z[sp].min())      # the sheet's number is the butt as drawn, before the toes; built, it stands on the soles' plane (ruled)
     B["_fingers_closing(native m, before the hand's scale)"] = GRIP_STATS
+    B["_arms_form"] = ARM_STATS
     B["_eyes_brought_forward"] = EYE_STATS.get("eyes")
     B["_spear_shaft_made_longer_m"] = round(float(info["spear"]["shaft_longer_m"][0]), 4)
     B["spear_shaft_w(perpendicular)"] = r4(T["spear_shaft_d"])

@@ -426,6 +426,7 @@ def _load_png(name):
 
 
 USE_GEN_CORDS = False
+USE_GEN_GOLD2 = False
 if USE_GEN:
     _ia, _ib = np.floor(a_), np.floor(b_)
     _ga = _ia + 0.5 + np.clip((a_ - _ia - 0.5) * GEN_FIELD_SCALE, -0.40, 0.40)
@@ -467,6 +468,21 @@ if USE_GEN:
     gen_gold = _w[..., 0:1] * _samp(Y, Z)                 # [..., 0] facets, [..., 1] scratches (twice)
     gen_gold += _w[..., 1:2] * _samp(X, Z)
     gen_gold += _w[..., 2:3] * _samp(X, Y)
+    # Round 16 (the lead's mail of 13:13 MST, point 6): the gold's sheet of take 2, broad beaten planes and rubbed dull
+    # patches, one tile to GEN_GOLD2_TILE_M metres, laid three ways as take 1 is. R: the planes' relief; G: the wear.
+    USE_GEN_GOLD2 = os.environ.get("KING3_GEN_GOLD2", "1") != "0" and os.path.exists(os.path.join(GEN_DIR, "king3_gold_wear2_512.png"))
+    if USE_GEN_GOLD2:
+        GEN_GOLD2_TILE_M = 0.60
+        _tile1, _tile_m1 = _tile, GEN_GOLD_TILE_M
+        _tile = _load_png("king3_gold_wear2_512.png")[:, :, :2].astype(np.float32)
+        GEN_GOLD_TILE_M = GEN_GOLD2_TILE_M
+        gen_gold2 = _w[..., 0:1] * _samp(Y, Z)
+        gen_gold2 += _w[..., 1:2] * _samp(X, Z)
+        gen_gold2 += _w[..., 2:3] * _samp(X, Y)
+        gen_gold2[..., 0] -= 0.5
+        GEN_GOLD_TILE_M = _tile_m1
+        del _tile1
+        print("[king3] generated gold wear of take 2 in use: planes sd %.4f, dull mean %.3f" % (float(gen_gold2[..., 0].std()), float(gen_gold2[..., 1].mean())))
     del _w, _tile
     print("[king3] generated maps in use: field, stone relief, gold relief")
 
@@ -482,10 +498,14 @@ if USE_GEN:
     # facets, 9 cm apart, breaks the round arms and shoulders into beaten planes. The face and the crown stay as they were.
     BODY_HAMMER = float(os.environ.get("KING3_BODY_HAMMER", "1.8"))
     BODY_FACET = float(os.environ.get("KING3_BODY_FACET", "0.0020"))
+    GEN_GOLD2_DEPTH = float(os.environ.get("KING3_GEN_GOLD2_DEPTH", "0.012"))      # metres to 1.0 of the planes' relief (its range is about -0.08 to 0.08)
     if BODY_HAMMER != 1.0 or BODY_FACET > 0.0:
         body_m = 1.0 - sstep(0.725 * H, 0.745 * H, Z)
         bf_d, bf_v = worley(P, 0.09, seed=33)
-        hammer = hammer * (1.0 + (BODY_HAMMER - 1.0) * body_m) + body_m * (sstep(0.0, 0.80, bf_d) - 0.5) * BODY_FACET * (0.45 + 0.55 * bf_v)
+        if USE_GEN_GOLD2:       # round 16: the broad planes come from the generated sheet of take 2, not from the script's cells
+            hammer = hammer * (1.0 + (BODY_HAMMER - 1.0) * body_m) + body_m * gen_gold2[..., 0] * GEN_GOLD2_DEPTH
+        else:
+            hammer = hammer * (1.0 + (BODY_HAMMER - 1.0) * body_m) + body_m * (sstep(0.0, 0.80, bf_d) - 0.5) * BODY_FACET * (0.45 + 0.55 * bf_v)
         print("[king3] body hammer: x%.2f, coarse facets %.4f m, share of texels %.3f" % (BODY_HAMMER, BODY_FACET, float(body_m.mean())))
         del bf_d, bf_v, body_m
 dent_d, dent_v = worley(P, 0.16, seed=71)               # small dents: few, a centimetre or two across
@@ -595,6 +615,8 @@ robe_col = teal_col * stone[..., None] + gold_col * gold_on_robe[..., None] * ((
 alb = np.where(is_robe[..., None], robe_col, gold_col)
 metal = np.where(is_robe, gold_on_robe, 1.0) * GOLD_METAL
 _gen_r = (-0.25 * gen_gold[..., 0] - 0.30 * gen_gold[..., 1]) if USE_GEN else 0.05 * (ham_v - 0.5)      # duller facets and scratches roughen
+if USE_GEN_GOLD2:
+    _gen_r = _gen_r + float(os.environ.get("KING3_GEN_GOLD2_ROUGH", "0.22")) * gen_gold2[..., 1]      # take 2's rubbed patches are duller
 rough_gold = 0.305 + 0.06 * mott + 0.12 * crease + _gen_r + 0.10 * dent + 0.16 * scratch   # the marks roughen the gold a little
 rough = np.where(is_robe, gold_on_robe * (rough_gold + 0.20) + stone * (0.34 + 0.25 * vein) + stud * 0.22, rough_gold)   # the sheet's cords are dull beside the polished gold
 # gold set to King 1's measured values (the lead, Dec 3): the mean over the gold's clean texels is brought to

@@ -78,5 +78,27 @@
   -0.1122,
   0.0981,
   0.4894
- ]
+ ],
+ "king3_gold_wear_gen_t2.png": {
+  "bytes": 8558228,
+  "sha256": "1b3524272e1779daa719b4a1fb0b79d83dfd3f0e8e722617153bf51fdb688721",
+  "size": [
+   2048,
+   2048
+  ]
+ },
+ "gold2_planes_range": [
+  -0.1173,
+  -0.007,
+  0.1417
+ ],
+ "gold2_dull_share_over_0.1": 0.289,
+ "king3_gold_wear2_512.png": {
+  "bytes": 118605,
+  "sha256": "e69878a5abba0d0ddd188ff59ffbb30958e62db1b9d1ff76773957a4b556c6d0",
+  "size": [
+   512,
+   512
+  ]
+ }
 }

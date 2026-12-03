@@ -1,0 +1,30 @@
+{
+  "sheet": "references/approved/Desert Tomb Expedition - DS K1 - 2720x1530.png",
+  "method": "On the sheet `T-D` each eye is a dull ball between two bright lids: the upper lid's lit roll above it, the lower lid's lit rim below it. Per pixel column of an eye the luminance is read down the column; the upper edge of the opening is where it falls from the upper lid's crest half way to the darkest row between the crests, the lower edge where it rises half way to the lower rim's crest. The opening's height is the median of those heights over the middle third of the eye; its breadth is the run of columns, through the eye's middle, in which both crests stand at least CONTRAST over the dark between them and the opening is at least CORNER of its middle's height. The eye is about 28 px broad on the sheet, so one pixel is 0.04 of the ratio: the number is good to about +-0.05. ",
+  "eyes": {
+    "his right (the picture's left)": {
+      "middle_px": [
+        1682.3,
+        325.5
+      ],
+      "breadth_px": 39.83,
+      "height_px": 7.83,
+      "breadth_H": 0.0304,
+      "height_H": 0.006,
+      "height_over_breadth": 0.197
+    },
+    "his left (the picture's right)": {
+      "middle_px": [
+        1743.5,
+        325.0
+      ],
+      "breadth_px": 33.17,
+      "height_px": 8.33,
+      "breadth_H": 0.0253,
+      "height_H": 0.0064,
+      "height_over_breadth": 0.251
+    }
+  },
+  "height_over_breadth_mean": 0.224,
+  "good_to": 0.05
+}
