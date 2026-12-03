@@ -187,47 +187,52 @@ def _pose_king_crossed_arms(rig):
         h_head = rig.matrix_world @ pb_h.head
         _aim_pose_bone_to_point(rig, f"hand_{side}", h_head + lo_axis * 0.08)
 
-        # Compute exact palm-inward normal from index_01 -> pinky_01 crossed with hand axis
+        # Compute exact palm-inward target point on the chest (+Y) side of the hand
         bpy.context.view_layer.update()
         p_idx = rig.matrix_world @ rig.pose.bones[f"index_01_{side}"].head
         p_pnk = rig.matrix_world @ rig.pose.bones[f"pinky_01_{side}"].head
         across = (p_pnk - p_idx).normalized()
         h_dir = ((rig.matrix_world @ pb_h.tail) - (rig.matrix_world @ pb_h.head)).normalized()
-        # For left hand, (h_dir x across) points into palm; flip for right hand
-        palm_in = (h_dir.cross(across) * sign).normalized()
-        # Ensure palm_in points generally toward the chest (+Y)
-        if palm_in.y < 0.0:
-            palm_in = -palm_in
+        palm_center = (rig.matrix_world @ pb_h.head) + h_dir * 0.032 + Vector((0.0, 0.068, -0.018))
 
-        # 4. Curl all 4 fingers cleanly into a tight closed fist
+        def _curl_toward_palm(bname, deg, axis_hint):
+            pb_f = rig.pose.bones[bname]
+            pb_f.rotation_mode = "QUATERNION"
+            q_orig = pb_f.rotation_quaternion.copy()
+            # Test +deg
+            _rotate_pose_bone_world(rig, bname, Quaternion(axis_hint, math.radians(deg)))
+            d_plus = ((rig.matrix_world @ pb_f.tail) - palm_center).length
+            # Restore & test -deg
+            pb_f.rotation_quaternion = q_orig.copy()
+            bpy.context.view_layer.update()
+            _rotate_pose_bone_world(rig, bname, Quaternion(axis_hint, math.radians(-deg)))
+            d_minus = ((rig.matrix_world @ pb_f.tail) - palm_center).length
+            if d_plus < d_minus:
+                pb_f.rotation_quaternion = q_orig.copy()
+                bpy.context.view_layer.update()
+                _rotate_pose_bone_world(rig, bname, Quaternion(axis_hint, math.radians(deg)))
+
+        # 4. Curl all 4 fingers cleanly INWARD into a tight closed fist around the sceptre stem
         for finger in ("index", "middle", "ring", "pinky"):
-            for idx_seg, deg in enumerate((76.0, 92.0, 72.0), start=1):
+            for idx_seg, deg in enumerate((74.0, 88.0, 68.0), start=1):
                 bname = f"{finger}_0{idx_seg}_{side}"
                 if bname not in rig.pose.bones:
                     continue
-                pb_f = rig.pose.bones[bname]
-                f_dir = ((rig.matrix_world @ pb_f.tail) - (rig.matrix_world @ pb_f.head)).normalized()
-                curl_axis = f_dir.cross(palm_in)
-                if curl_axis.length < 1e-4:
-                    curl_axis = across
-                else:
-                    curl_axis.normalize()
-                _rotate_pose_bone_world(rig, bname, Quaternion(curl_axis, math.radians(deg)))
+                _curl_toward_palm(bname, deg, across)
 
-        # 5. Curl thumb across the front of the curled index/middle fingers
-        for idx_seg, deg in enumerate((48.0, 56.0, 42.0), start=1):
+        # 5. Curl thumb snugly across the front of the curled index/middle fingers
+        for idx_seg, deg in enumerate((44.0, 52.0, 38.0), start=1):
             bname = f"thumb_0{idx_seg}_{side}"
             if bname not in rig.pose.bones:
                 continue
             pb_t = rig.pose.bones[bname]
             t_dir = ((rig.matrix_world @ pb_t.tail) - (rig.matrix_world @ pb_t.head)).normalized()
-            thumb_target = (across * 0.75 + palm_in * 0.65).normalized()
-            curl_axis = t_dir.cross(thumb_target)
-            if curl_axis.length < 1e-4:
-                curl_axis = h_dir
+            t_axis = t_dir.cross((palm_center - (rig.matrix_world @ pb_t.head)).normalized())
+            if t_axis.length < 1e-4:
+                t_axis = h_dir
             else:
-                curl_axis.normalize()
-            _rotate_pose_bone_world(rig, bname, Quaternion(curl_axis, math.radians(deg)))
+                t_axis.normalize()
+            _curl_toward_palm(bname, deg, t_axis)
 
     bpy.context.view_layer.update()
 
@@ -374,15 +379,15 @@ def build_king_left1_mpfb(area, col_low, col_high):
             by = head_cy + ry_c * 1.05 * math.sin(a)
             _append_ellipsoid(bm, (bx, by, z_brow), (0.015, 0.017, 0.017), u_segs=10, v_segs=8, mat_idx=2)
 
-        # C. Tall 7-petal flared gold lotus crown seated directly on the brow circlet (z_brow + 0.020 .. H)
+        # C. Tall 7-petal flared gold lotus crown seated directly on the brow circlet (softer rounded T-D silhouette)
         crown_base_z = z_brow + 0.020
-        crown_h = max(0.36, H - crown_base_z)
+        crown_h = max(0.36, 0.88 * (H - crown_base_z))
         _append_cylinder(
             bm,
             (head_cx - 0.012, head_cy, crown_base_z),
-            (head_cx - 0.012, head_cy, crown_base_z + crown_h * 0.78),
-            rx_c * 0.95,
-            rx_c * 1.15,
+            (head_cx - 0.012, head_cy, crown_base_z + crown_h * 0.82),
+            rx_c * 0.96,
+            rx_c * 1.18,
             segs=28,
             mat_idx=0,
         )
@@ -396,62 +401,84 @@ def build_king_left1_mpfb(area, col_low, col_high):
             p_steps = 14 if high_detail else 9
             for st in range(p_steps + 1):
                 u = st / p_steps
-                # Broad, graceful lotus petal profile matching T-D
-                half_w = 0.082 * math.sin(math.pi * (0.20 + 0.76 * u)) * (1.0 - 0.08 * u)
-                half_w = max(0.009, half_w)
-                flare_r = rx_c * 0.97 + 0.072 * (u ** 1.25)
+                # Broad, softly rounded lotus petal profile matching T-D
+                half_w = 0.096 * math.sin(math.pi * (0.24 + 0.72 * u)) * (1.0 - 0.05 * u)
+                half_w = max(0.018, half_w)
+                flare_r = rx_c * 0.98 + 0.082 * (u ** 1.18)
                 pz = crown_base_z + u * crown_h
-                thick = 0.020 * (1.0 - 0.45 * u)
+                thick = 0.022 * (1.0 - 0.35 * u)
                 center = Vector((head_cx - 0.012, head_cy, pz)) + rad_dir * flare_r
                 ring = [
                     center - tang * half_w,
-                    center - tang * (half_w * 0.48) + rad_dir * (thick * 0.78),
-                    center + rad_dir * (thick * 1.22),
-                    center + tang * (half_w * 0.48) + rad_dir * (thick * 0.78),
+                    center - tang * (half_w * 0.50) + rad_dir * (thick * 0.80),
+                    center + rad_dir * (thick * 1.18),
+                    center + tang * (half_w * 0.50) + rad_dir * (thick * 0.80),
                     center + tang * half_w,
                     center - rad_dir * (thick * 0.42),
                 ]
                 p_rings.append(ring)
             _append_loft(bm, p_rings, mat_idx=0, cap_bottom=True, cap_top=True)
 
-        # D. Broad 5-row inlaid usekh collar draped cleanly across the MPFB collarbones & upper chest
-        # Measure chest envelope right at the collarbone / upper pectoral zone
-        chest_verts = [v.co for v in bm_human.verts if abs(v.co.z - (sh_z + 0.02)) < 0.09 and abs(v.co.y) < sh_half_y * 0.85]
+        # D. Continuous, smooth 5-row inlaid usekh collar seated cleanly on collarbones & upper chest (matches T-D)
+        chest_verts = [v.co for v in bm_human.verts if sh_z - 0.06 <= v.co.z <= neck_z + 0.04 and abs(v.co.y) < sh_half_y * 0.78]
         chest_cx = 0.5 * (min(p.x for p in chest_verts) + max(p.x for p in chest_verts))
         chest_rx = 0.5 * (max(p.x for p in chest_verts) - min(p.x for p in chest_verts))
-        collar_z0 = sh_z - 0.02
-        collar_z1 = neck_z - 0.01
-        collar_bands = [
-            (collar_z0 + 0.00 * (collar_z1 - collar_z0), sh_half_y * 0.86, chest_rx * 1.05, 0.018, 0),  # outer gold rim
-            (collar_z0 + 0.20 * (collar_z1 - collar_z0), sh_half_y * 0.80, chest_rx * 1.01, 0.018, 2),  # turquoise band
-            (collar_z0 + 0.40 * (collar_z1 - collar_z0), sh_half_y * 0.74, chest_rx * 0.96, 0.018, 3),  # terracotta red band
-            (collar_z0 + 0.60 * (collar_z1 - collar_z0), sh_half_y * 0.67, chest_rx * 0.90, 0.017, 2),  # turquoise band
-            (collar_z0 + 0.80 * (collar_z1 - collar_z0), sh_half_y * 0.59, chest_rx * 0.82, 0.016, 4),  # deep lapis inner band
-            (collar_z0 + 1.00 * (collar_z1 - collar_z0), sh_half_y * 0.50, chest_rx * 0.72, 0.015, 0),  # gold neck rim
+
+        # Build ONE continuous multi-band loft (no gaps, no waviness) from outer gold rim up to neck gold rim
+        collar_z0 = sh_z + 0.012
+        collar_z1 = neck_z + 0.018
+        # (frac, rx_scale, ry_scale, dip_front, band_mat_idx)
+        c_prof = [
+            (0.00, 1.18, 0.80, 0.115, 0),  # outer gold rim
+            (0.14, 1.15, 0.76, 0.104, 2),  # turquoise band
+            (0.32, 1.10, 0.71, 0.090, 3),  # terracotta red band
+            (0.50, 1.04, 0.65, 0.074, 2),  # turquoise band
+            (0.68, 0.96, 0.58, 0.056, 4),  # deep lapis inner band
+            (0.84, 0.86, 0.50, 0.038, 0),  # gold neck rim
+            (1.00, 0.72, 0.42, 0.022, 0),  # inner collar seat
         ]
-        for z_b, ry_b, rx_b, thick, midx in collar_bands:
-            r_in, r_out = [], []
-            n_c = 44 if high_detail else 28
+        n_c = 48 if high_detail else 32
+        c_rings = []
+        for frac, rxs, rys, dip_f, _ in c_prof:
+            z_b = collar_z0 + frac * (collar_z1 - collar_z0)
+            rx_b = chest_rx * rxs
+            ry_b = sh_half_y * rys
+            ring = []
             for i in range(n_c):
                 a = 2.0 * math.pi * i / n_c
                 ca, sa = math.cos(a), math.sin(a)
-                dip = -0.095 * max(0.0, ca)
-                r_in.append(Vector((chest_cx + (rx_b - 0.006) * ca, (ry_b - 0.006) * sa, z_b + dip + thick * 0.52)))
-                r_out.append(Vector((chest_cx + (rx_b + 0.016) * ca, (ry_b + 0.016) * sa, z_b + dip - thick * 0.52)))
-            _append_loft(bm, [r_in, r_out], mat_idx=midx, cap_bottom=False, cap_top=False)
+                dip = -dip_f * (max(0.0, ca) ** 1.25)
+                ring.append(Vector((chest_cx + rx_b * ca, ry_b * sa, z_b + dip)))
+            c_rings.append(ring)
 
-        # Pendant beads along outer front arc of collar
-        for ib in range(-9, 10):
-            a = ib * 0.135
+        # Loft outer surface + underside bevel so collar has solid sculptural thickness
+        v_c = [[bm.verts.new(p) for p in r] for r in c_rings]
+        for ir in range(len(v_c) - 1):
+            r0, r1 = v_c[ir], v_c[ir + 1]
+            midx = c_prof[ir][4]
+            for i in range(n_c):
+                j = (i + 1) % n_c
+                f = bm.faces.new((r0[i], r0[j], r1[j], r1[i]))
+                f.material_index = midx
+        # Tuck bottom edge inward toward chest so there is no thin floating lip
+        r_bot_in = [bm.verts.new(Vector((chest_cx + (p.x - chest_cx) * 0.88, p.y * 0.88, p.z - 0.010))) for p in c_rings[0]]
+        for i in range(n_c):
+            j = (i + 1) % n_c
+            f = bm.faces.new((r_bot_in[i], r_bot_in[j], v_c[0][j], v_c[0][i]))
+            f.material_index = 0
+
+        # Small gold & turquoise drop beads hugging the outer front rim of the collar
+        for ib in range(-8, 9):
+            a = ib * 0.145
             ca, sa = math.cos(a), math.sin(a)
-            bx = chest_cx + (chest_rx * 1.08) * ca
-            by = (sh_half_y * 0.88) * sa
-            bz = (collar_z0 - 0.012) - 0.098 * max(0.0, ca)
-            _append_ellipsoid(bm, (bx, by, bz), (0.011, 0.011, 0.020), u_segs=8, v_segs=6, mat_idx=2 if ib % 2 == 0 else 0)
+            bx = chest_cx + (chest_rx * 1.19) * ca
+            by = (sh_half_y * 0.81) * sa
+            bz = (collar_z0 - 0.012) - 0.118 * (max(0.0, ca) ** 1.25)
+            _append_ellipsoid(bm, (bx, by, bz), (0.009, 0.009, 0.016), u_segs=8, v_segs=6, mat_idx=2 if ib % 2 == 0 else 0)
 
         # E. Tapered chevron-inlaid ceremonial sheath/kilt from below forearms down to ankles (exposing bare MPFB feet!)
         sheath_z0 = 0.095 * H
-        sheath_z1 = 0.540 * H
+        sheath_z1 = 0.505 * H
         sheath_steps = 40 if high_detail else 22
         sheath_segs = 44 if high_detail else 28
         sheath_rings = []
