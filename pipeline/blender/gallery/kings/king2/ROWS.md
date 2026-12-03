@@ -223,3 +223,19 @@ State: in work.
 - Maps from the sheet: two generated surface sheets, one take each of 4 (see "Generated pictures" above and
   `generated/RECIPE.md`). Scales: the stone's cloud and veins from the generated sheet over the colour named from
   `T-D`, a lighter heart inside the gold rim (`HEART`). Gold: the wear sheet in roughness and normal only.
+- In the hall of `76b7899` (MEASURED by `measure_hall_11.py` on unmarked stills, `hall_table_11.json`; the stills
+  themselves stay under `out/work/`): face view, beard box: median sRGB (30, 13, 9), its upper quarter by lightness
+  (95, 62, 54), no pixel of blue hue (200 to 260 degrees). The albedo's ridges have blue over red 1.40; in the hall
+  0.57: the hall's warm light takes it down to 0.41 of the albedo's. The fire's colour is (1.0, 0.60, 0.27): an
+  albedo needs blue over red above 3.7 to keep a blue hue under it alone; the sheet's ridges have 1.40. King 1 at the
+  look view: the blue-hued pixels inside his projected box have the median (5, 3, 26) against his albedo's blue
+  (39, 63, 237), blue over red 5.2 against 6.1; the box also holds the painted wall behind him, which is not
+  separated (UNKNOWN which pixels are his stripes).
+- Fire sheets, before and after (MEASURED from the bake): right 2: peak 4.69 to 10.64, mean 0.0230 to 0.0492;
+  right 3: peak 2.91 to 8.69, mean 0.0195 to 0.0410. On him in the hall, face view, cap gold: (167, 85, 12) on the
+  hall of `fa1d941` before, (184, 103, 17) on the hall of `76b7899` now; the hall changed between the two as well.
+  Blade, face view: (58, 41, 33) before, (64, 45, 36) now.
+- Gold check after the bake (`manifest.json`): metalness mean 0.906, roughness mean 0.356. Triangles 40,170.
+- Commands for the stills: as in "Commands" above; the look view for King 1's stripes:
+  `npm run still -- --view gallery.look --tier film --size 2720x1530 --name king2_look_w`, then
+  `python3 pipeline/blender/gallery/kings/king2/measure_hall_11.py <face still> <world still> <look still>`.
