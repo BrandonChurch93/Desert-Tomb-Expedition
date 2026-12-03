@@ -129,6 +129,95 @@ export function floorHeightAt(x: number, z: number): number {
   return -3.5;
 }
 
+function layoutSolid(areaId: string, name: RegExp): { centre: number[]; size: number[] } {
+  const area = LAYOUT_AREAS.find((a) => a.id === areaId);
+  const solid = area?.solids.find((s) => name.test(s.name));
+  if (!solid) throw new Error(`world/layout.json: area ${areaId} has no solid named ${name}`);
+  return solid;
+}
+
+/**
+ * The shaft under the blade bridge, as world/layout.json gives it (area 5, "Shaft", a void box from wall to wall
+ * between the near and the far ledge) and the stone bridge's width ("Stone bridge, no rails").
+ * kit/02-SUBJECT.md, The pick-up messages: `messages.unreachable` names "down the shaft under the blade bridge".
+ */
+export const BRIDGE_SHAFT = (() => {
+  const shaft = layoutSolid('5', /^Shaft$/);
+  const bridge = layoutSolid('5', /^Stone bridge/);
+  return {
+    minX: shaft.centre[0] - shaft.size[0] / 2,
+    maxX: shaft.centre[0] + shaft.size[0] / 2,
+    minZ: shaft.centre[2] - shaft.size[2] / 2,
+    maxZ: shaft.centre[2] + shaft.size[2] / 2,
+    /** The shaft's floor (the layout's depth of 12 m is CHOSEN there). */
+    floorY: shaft.centre[1] - shaft.size[1] / 2,
+    /** Half the bridge's width: the deck a walker or a thing can rest on once it is level. */
+    deckHalfWidthM: bridge.size[0] / 2,
+    /** The span breaks away in this many pieces in the escape (src/scenes/mechanisms.ts, escapeBridgeSegmentsBroken). */
+    deckSegments: 5,
+  } as const;
+})();
+
+/** True where (x, z) lies over the shaft's opening, the level bridge or not. */
+export function overBridgeShaft(x: number, z: number): boolean {
+  return x > BRIDGE_SHAFT.minX && x < BRIDGE_SHAFT.maxX && z > BRIDGE_SHAFT.minZ && z < BRIDGE_SHAFT.maxZ;
+}
+
+/**
+ * True where (x, z) has the bridge's deck under it: the bridge swung level (bridgeSwingProgress 1), within its width,
+ * and in the escape not on a piece that has broken away (they go from the far-ledge end, the low z end).
+ */
+export function onBridgeDeck(x: number, z: number, swingProgress: number, segmentsBroken = 0): boolean {
+  if (!overBridgeShaft(x, z)) return false;
+  if (swingProgress < 1) return false;
+  if (Math.abs(x) > BRIDGE_SHAFT.deckHalfWidthM) return false;
+  const pieceM = (BRIDGE_SHAFT.maxZ - BRIDGE_SHAFT.minZ) / BRIDGE_SHAFT.deckSegments;
+  return z >= BRIDGE_SHAFT.minZ + Math.max(0, segmentsBroken) * pieceM;
+}
+
+/** True where a walker or a thing let go has nothing under it but the shaft. */
+export function fallsIntoBridgeShaft(x: number, z: number, swingProgress: number, segmentsBroken = 0): boolean {
+  return overBridgeShaft(x, z) && !onBridgeDeck(x, z, swingProgress, segmentsBroken);
+}
+
+/**
+ * The key room's two door slabs (world/layout.json, area 6; kit/02-SUBJECT.md line 79: "The entry slab hangs at
+ * z -65.85 and travels 2.2 m down. The far door slab hangs at z -70.15 and travels 2.0 m.").
+ */
+export const KEY_ROOM_SLABS = [
+  { name: /^Entry door slab/i, travelM: 2.2 },
+  { name: /^Far door slab/i, travelM: 2.0 },
+].map((s) => {
+  const solid = layoutSolid('6', s.name);
+  return { name: s.name, travelM: s.travelM, restCentreY: solid.centre[1], heightM: solid.size[1], z: solid.centre[2], halfThickM: solid.size[2] / 2 };
+});
+
+/** A key room slab's solid goes down with the slab: its centre's height at a drop progress of 0 (up) to 1 (shut). */
+export function keyRoomSlabCentreY(slab: { restCentreY: number; travelM: number }, dropProgress: number): number {
+  return slab.restCentreY - slab.travelM * Math.max(0, Math.min(1, dropProgress));
+}
+
+/**
+ * True when a dropped slab's underside is lower than the walker's eyes over the doorway's floor: the doorway under
+ * it stops the walker (the same band as resolveHorizontalCollision), so what lies beyond it is behind a dropped slab.
+ */
+export function keyRoomSlabStopsWalker(slab: { restCentreY: number; travelM: number; heightM: number; z: number }, dropProgress: number, eyeHeightM: number): boolean {
+  const underside = keyRoomSlabCentreY(slab, dropProgress) - slab.heightM / 2;
+  return underside <= floorHeightAt(0, slab.z) + eyeHeightM;
+}
+
+/**
+ * Which side of the key room's slabs a place is on: 0 the bridge side, 1 the key room, 2 the gallery side;
+ * -1 inside a slab's own thickness.
+ */
+export function keyRoomSide(z: number): number {
+  const [entry, far] = KEY_ROOM_SLABS;
+  if (Math.abs(z - entry.z) <= entry.halfThickM || Math.abs(z - far.z) <= far.halfThickM) return -1;
+  if (z > entry.z) return 0;
+  if (z > far.z) return 1;
+  return 2;
+}
+
 /** Determine which area (1..8, 4a) contains world point (x, z) on the way in. */
 export function areaIdAtPosition(x: number, z: number): string {
   if (z > 28.553) return '1';

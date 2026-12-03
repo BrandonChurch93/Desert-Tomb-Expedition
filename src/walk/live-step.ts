@@ -1,7 +1,7 @@
 // The live tick of the walk (kit/05-ARCHITECTURE.md, The state): one code path for the desktop's keys and mouse
 // and for what a headset session tracks. The engine calls these; a node test can call them with no page.
 // No wall clock and no chance: the state changes from the inputs alone.
-import { areaIdAtPosition, floorHeightAt, resolveHorizontalCollision, type BoxCollider } from '../scenes/colliders';
+import { areaIdAtPosition, BRIDGE_SHAFT, fallsIntoBridgeShaft, floorHeightAt, resolveHorizontalCollision, type BoxCollider } from '../scenes/colliders';
 import {
   ALL_TOOL_IDS,
   IRON_TORCH_HOLDERS,
@@ -72,6 +72,15 @@ const RIDE_HEIGHT_M = 0.9;
 function moveTo(sim: WalkSimulation, colliders: readonly BoxCollider[], n: LiveNumbers, x: number, z: number): void {
   const w = sim.state.walker;
   const res = resolveHorizontalCollision(x, w.y, z, n.bodyWidthM * 0.5, n.eyeHeightM, colliders);
+  // The shaft under the blade bridge (world/layout.json, area 5, "Shaft"): a walker who steps off a ledge's edge or
+  // off the bridge's side has fallen, and is set back to the start of the bridge (kit/02-SUBJECT.md line 292:
+  // "A blade, or a fall from the bridge | The near ledge, at the start of the bridge: [0, -3.5, -55.0]").
+  const m = sim.state.mechanisms;
+  if (fallsIntoBridgeShaft(res.x, res.z, m.bridgeSwingProgress, m.escapeActive ? m.escapeBridgeSegmentsBroken : 0)) {
+    sim.triggerSetBack(m.escapeActive ? 'sb_escape_bridge_fall' : 'sb_bridge_fall');
+    sim.state.areaId = areaIdAtPosition(w.x, w.z);
+    return;
+  }
   w.x = res.x;
   w.z = res.z;
   w.y = floorHeightAt(res.x, res.z);
@@ -212,11 +221,19 @@ export function dropHeldLive(
   if (!held) return { action: 'none', detail: 'No tool held' };
 
   let result = { action: 'drop', detail: `Dropped ${held}` };
+  const mech = s.mechanisms;
+  const overShaft = (x: number, z: number): boolean =>
+    fallsIntoBridgeShaft(x, z, mech.bridgeSwingProgress, mech.escapeActive ? mech.escapeBridgeSegmentsBroken : 0);
   if (!by) {
     const dropX = s.walker.x - Math.sin(s.walker.yaw) * 0.75;
     const dropZ = s.walker.z - Math.cos(s.walker.yaw) * 0.75;
-    const dropY = floorHeightAt(dropX, dropZ) + 0.08;
-    dropTool(s.tools, held, [dropX, dropY, dropZ]);
+    if (overShaft(dropX, dropZ)) {
+      markToolUnreachable(s.tools, held, [dropX, BRIDGE_SHAFT.floorY + 0.08, dropZ]);
+      result = { action: 'drop_unreachable', detail: `Dropped ${held} out of reach (down the shaft under the blade bridge)` };
+    } else {
+      const dropY = floorHeightAt(dropX, dropZ) + 0.08;
+      dropTool(s.tools, held, [dropX, dropY, dropZ]);
+    }
   } else {
     const at = by.at;
     const holder = held === 'torch'
@@ -233,6 +250,10 @@ export function dropHeldLive(
       result = { action: 'place_in_holder', detail: `Set torch in ${holder.id}` };
     } else if (atRide && holsterTool(s.tools, held)) {
       result = { action: 'holster', detail: `${held} rides on the walker` };
+    } else if (overShaft(at[0], at[2])) {
+      // kit/02-SUBJECT.md line 344, `messages.unreachable`: "down the shaft under the blade bridge".
+      markToolUnreachable(s.tools, held, [at[0], BRIDGE_SHAFT.floorY + 0.08, at[2]]);
+      result = { action: 'drop_unreachable', detail: `Dropped ${held} out of reach (down the shaft under the blade bridge)` };
     } else if (pushed > bodyRadius) {
       markToolUnreachable(s.tools, held, [at[0], at[1], at[2]]);
       result = { action: 'drop_unreachable', detail: `Dropped ${held} out of reach (inside ${stand.collidedWith.join(', ') || 'a solid'})` };

@@ -21,6 +21,8 @@ import {
   buildLayoutColliders,
   type BoxCollider,
   type LayoutArea,
+  KEY_ROOM_SLABS,
+  keyRoomSlabCentreY,
 } from './colliders';
 import type { EscapeRoomId, MechanismState } from './mechanisms';
 import type { FullWalkState } from '../walk/simulation';
@@ -998,7 +1000,11 @@ export class BlockoutScene {
         c.areaId === '6' &&
         (/^Entry door slab/i.test(c.name) || /^Far door slab/i.test(c.name))
       ) {
-        c.active = m.keyRoomDoorDropProgress > 0.35;
+        // The solid goes down with the slab (kit/02-SUBJECT.md line 79; `messages.unreachable`: "behind a shut door or a
+        // dropped slab"): at rest it hangs over the doorway, clear of the walker's head, and shut it fills the doorway.
+        const slab = KEY_ROOM_SLABS.find((k) => k.name.test(c.name));
+        if (slab) c.centre[1] = keyRoomSlabCentreY(slab, m.keyRoomDoorDropProgress);
+        c.active = true;
       }
     }
 
