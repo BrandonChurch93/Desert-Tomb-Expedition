@@ -918,9 +918,37 @@ export class BlockoutScene {
       }
     }
 
-    // Sync floating world-space messages (cache sprites by key so live mode does not re-upload textures every frame)
+    // Sync floating world-space messages (cache sprites by key so live mode does not re-upload textures every frame).
+    // Show at most ONE prompt at a time: for 'take' prompts with a known walker distance, gate to within 2.5 m reach
+    // and pick only the single nearest item so prompts never overlap or render in mismatched sizes.
+    const TAKE_PROMPT_REACH_M = 2.5;
+    let visibleMessages: WorldMessagePlacement[] = [];
+    if (messages.length > 0) {
+      const nonTake = messages.filter((msg) => msg.kind !== 'take');
+      if (nonTake.length > 0) {
+        visibleMessages = [nonTake[0]];
+      } else {
+        let bestTake: WorldMessagePlacement | null = null;
+        let bestDist = Infinity;
+        for (const msg of messages) {
+          if (msg.walkerDistanceM === undefined) {
+            // Reading-test view (explicit single message with no walkerDistanceM gate)
+            bestTake = msg;
+            break;
+          }
+          if (msg.walkerDistanceM <= TAKE_PROMPT_REACH_M && msg.walkerDistanceM < bestDist) {
+            bestDist = msg.walkerDistanceM;
+            bestTake = msg;
+          }
+        }
+        if (bestTake) {
+          visibleMessages = [bestTake];
+        }
+      }
+    }
+
     const wantedKeys = new Set<string>();
-    for (const msg of messages) {
+    for (const msg of visibleMessages) {
       const key = `${msg.thing}|${msg.kind}|${msg.text}|${msg.strongShadow ? 1 : 0}`;
       wantedKeys.add(key);
       let sprite = this.messageSprites.get(key);

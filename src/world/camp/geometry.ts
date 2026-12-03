@@ -423,11 +423,12 @@ export function buildExpeditionTentGeometry(
     matrix: toWorld(makeTransform(0, 0, halfD + 0.04, 0, -0.14, 0)),
   });
 
-  // Shadowed tent interior backdrop & groundsheet
-  const innerBack = new THREE.BoxGeometry(w * 0.88, h * 0.65, d * 0.85);
+  // Shadowed tent interior backdrop & groundsheet (kept strictly inside lower walls so it never pokes through roof)
+  const innerH = wallH * 0.92;
+  const innerBack = new THREE.BoxGeometry(w * 0.84, innerH, d * 0.84);
   interiorParts.push({
     geometry: innerBack,
-    matrix: toWorld(makeTransform(0, -halfH + h * 0.34, -0.15)),
+    matrix: toWorld(makeTransform(0, -halfH + innerH * 0.5, -0.15)),
   });
 
   // Wooden ridge pole, front/rear upright poles, and 4 corner eave poles
@@ -981,24 +982,24 @@ export function buildDesertHazeGeometry(
   const cfg = CAMP_TIER_CONFIG[tier];
   const stream = rng.stream('camp-haze');
 
-  // Curved low translucent sand-drift ribbons skimming over the camp & dune approach
+  // Soft low translucent sand-drift wisps kept out in the distant canyon approach (never intersecting camp tent/crates)
   const ribbonParts: GeometryPart[] = [];
   for (let i = 0; i < cfg.hazeRibbonCount; i++) {
-    const len = stream.range(5.5, 11.5);
-    const height = stream.range(0.6, 1.35);
+    const len = stream.range(4.0, 7.5);
+    const height = stream.range(0.45, 0.85);
     const ribbon = new THREE.PlaneGeometry(len, height, 8, 2);
     const rp = ribbon.attributes.position as THREE.BufferAttribute;
-    const curve = stream.range(0.3, 0.9);
+    const curve = stream.range(0.25, 0.65);
     for (let v = 0; v < rp.count; v++) {
       const x = rp.getX(v);
       rp.setZ(v, Math.sin((x / len) * Math.PI * 2) * curve);
     }
     ribbon.computeVertexNormals();
 
-    const rx = stream.range(10.0, 27.0);
-    const ry = CAMP_BOUNDS.floorLevel + height * 0.55 + stream.range(0.05, 0.45);
-    const rz = stream.range(36.0, 56.0);
-    const yaw = stream.range(-0.4, 0.6);
+    const rx = stream.range(2.0, 14.0);
+    const ry = CAMP_BOUNDS.floorLevel + height * 0.55 + stream.range(0.05, 0.35);
+    const rz = stream.range(27.0, 35.0);
+    const yaw = stream.range(-0.35, 0.45);
 
     ribbonParts.push({
       geometry: ribbon,
@@ -1006,13 +1007,13 @@ export function buildDesertHazeGeometry(
     });
   }
 
-  // Suspended sunlit dust motes hanging in the warm raking sunset light
+  // Subtle suspended sunlit dust motes hanging in the warm desert light
   const moteParts: GeometryPart[] = [];
   for (let i = 0; i < cfg.dustMoteCount; i++) {
     const mx = stream.range(13.5, 29.5);
-    const my = CAMP_BOUNDS.floorLevel + stream.range(0.2, 2.8);
+    const my = CAMP_BOUNDS.floorLevel + stream.range(0.2, 2.4);
     const mz = stream.range(42.0, 58.5);
-    const r = stream.range(0.012, 0.028);
+    const r = stream.range(0.006, 0.013);
     moteParts.push({
       geometry: new THREE.OctahedronGeometry(r, 0),
       matrix: makeTransform(mx, my, mz),

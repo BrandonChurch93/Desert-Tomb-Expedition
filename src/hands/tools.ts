@@ -155,6 +155,8 @@ export interface WorldMessagePlacement {
   atReadingDistance: boolean;
   strongShadow: boolean;
   style: MessageVisualStyle;
+  /** Optional 3D distance from walker to the referenced tool (used to gate in-reach prompt display). */
+  walkerDistanceM?: number;
 }
 
 /** Initial world positions of the tools in world/layout.json. */
@@ -169,11 +171,11 @@ export const INITIAL_TOOL_POSITIONS: Record<ToolId, Vec3> = {
   mask: [0, -2.475, -111.188],
 };
 
-/** Non-overlapping local offsets for start messages at the open crate (never lies across another tool). */
+/** Non-overlapping local offsets for start messages at the open crate (elevated cleanly above geometry). */
 const CRATE_MESSAGE_OFFSETS: Record<'torch' | 'prybar' | 'disc', Vec3> = {
-  torch: [-0.42, 0.32, -0.25],
-  prybar: [0.0, 0.56, 0.0],
-  disc: [0.42, 0.32, 0.25],
+  torch: [-0.32, 0.72, -0.2],
+  prybar: [0.0, 0.72, 0.0],
+  disc: [0.32, 0.72, 0.2],
 };
 
 export interface ToolSystemState {
@@ -503,6 +505,7 @@ export function stepToolSystem(
     atReadingDistance: m.atReadingDistance,
     strongShadow: brightBackground,
     style: MESSAGE_VISUAL_STYLE,
+    walkerDistanceM: distance3(walkerPos, sys.positions[m.thing]),
   }));
 
   return sys.activeMessages;

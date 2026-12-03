@@ -160,37 +160,37 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
 
   const metalCan = new THREE.MeshStandardMaterial({
     name: 'camp_metal_can',
-    color: 0x7e8286,
-    roughness: 0.48,
-    metalness: 0.72,
+    color: 0x9aa0a6,
+    roughness: 0.45,
+    metalness: 0.32,
   });
 
   const ironTool = new THREE.MeshStandardMaterial({
     name: 'camp_iron_tool',
-    color: 0x353330,
-    roughness: 0.56,
-    metalness: 0.82,
+    color: 0x5c5854,
+    roughness: 0.48,
+    metalness: 0.35,
   });
 
   const brassLamp = new THREE.MeshStandardMaterial({
     name: 'camp_brass_lamp',
-    color: 0xc99a44,
-    roughness: 0.3,
-    metalness: 0.88,
+    color: 0xd9ac56,
+    roughness: 0.32,
+    metalness: 0.42,
   });
 
   const bronzeDisc = new THREE.MeshStandardMaterial({
     name: 'camp_bronze_disc',
-    color: 0x4e6c58,
-    roughness: 0.42,
-    metalness: 0.68,
+    color: 0x62826c,
+    roughness: 0.4,
+    metalness: 0.38,
   });
 
   const goldBoss = new THREE.MeshStandardMaterial({
     name: 'camp_gold_boss',
-    color: 0xf2c14e,
-    roughness: 0.24,
-    metalness: 0.94,
+    color: 0xf5c85a,
+    roughness: 0.28,
+    metalness: 0.48,
   });
 
   const lampGlass = new THREE.MeshStandardMaterial({
@@ -215,11 +215,31 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     opacity: 0.86,
   });
 
+  // Soft radial feathered alpha texture so distant haze wisps never show hard rectangular edges
+  const hazeSize = 32;
+  const hazeRgba = new Uint8Array(hazeSize * hazeSize * 4);
+  for (let y = 0; y < hazeSize; y++) {
+    const ny = (y / (hazeSize - 1)) * 2 - 1;
+    for (let x = 0; x < hazeSize; x++) {
+      const nx = (x / (hazeSize - 1)) * 2 - 1;
+      const r2 = nx * nx + ny * ny;
+      const falloff = r2 >= 1 ? 0 : Math.pow(1 - r2, 2.2);
+      const idx = (y * hazeSize + x) * 4;
+      hazeRgba[idx] = 242;
+      hazeRgba[idx + 1] = 214;
+      hazeRgba[idx + 2] = 162;
+      hazeRgba[idx + 3] = Math.round(falloff * 255);
+    }
+  }
+  const hazeTex = new THREE.DataTexture(hazeRgba, hazeSize, hazeSize, THREE.RGBAFormat);
+  hazeTex.colorSpace = THREE.SRGBColorSpace;
+  hazeTex.needsUpdate = true;
+
   const desertHaze = new THREE.MeshBasicMaterial({
     name: 'camp_desert_haze',
-    color: 0xf2d6a2,
+    map: hazeTex,
     transparent: true,
-    opacity: 0.16,
+    opacity: 0.08,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
@@ -228,7 +248,7 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     name: 'camp_dust_motes',
     color: 0xf6dca8,
     transparent: true,
-    opacity: 0.48,
+    opacity: 0.2,
     depthWrite: false,
   });
 
@@ -285,6 +305,7 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     desertHaze,
     dustMotes,
     dispose: () => {
+      hazeTex.dispose();
       for (const m of all) m.dispose();
     },
   };

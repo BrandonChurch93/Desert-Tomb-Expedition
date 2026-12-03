@@ -252,19 +252,19 @@ export const CAMP_PATH_POINTS: readonly (readonly [number, number, number])[] = 
   [4.589, -1.2, 28.553],
 ];
 
-/** Area 1 lighting & atmosphere targets from config/look.json. */
+/** Area 1 lighting & atmosphere targets for sunlit desert camp & canyon cliffs. */
 export const CAMP_LIGHT_SPEC = {
   sun: {
-    color: 0xff9b42,
-    strength: 4.2,
-    elevationDeg: 11.5,
-    azimuthDeg: 248.0,
+    color: 0xffd299,
+    strength: 2.6,
+    elevationDeg: 34.0,
+    azimuthDeg: 68.0,
     shadowBias: -0.0004,
   },
   sky: {
-    color: 0x2a3f66,
-    groundColor: 0x3a2416,
-    strength: 0.18,
+    color: 0xffe4be,
+    groundColor: 0x9e6e42,
+    strength: 1.05,
   },
   campLamp: {
     color: 0xff9f45,

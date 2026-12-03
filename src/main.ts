@@ -163,7 +163,7 @@ async function start() {
     return api;
   }
 
-  // Phase 2 grey stand-in blockout: live WASD + pointer-lock mouse look + E/click pick-up + Q drop + WebXR entry
+  // Full 10-area expedition world: live WASD + pointer-lock mouse look + E/click pick-up + Q drop + WebXR entry
   const held = new Set<string>();
   let yawDelta = 0;
   let pitchDelta = 0;
@@ -173,7 +173,7 @@ async function start() {
     void attachWebXRButton(engine);
     let noteUp = !stats;
     if (noteUp) {
-      say('Desert Tomb Expedition (Phase 2 grey stand-in blockout).\nWASD / Arrows walk, Shift runs, click canvas for mouse look.\nE or click picks up / uses, Q drops held tool.');
+      say('Desert Tomb Expedition · WASD / Arrows to walk · Mouse drag to look\nShift runs · E or click picks up / uses · Q drops held tool');
     }
     const canvas = engine.renderer.domElement;
     canvas.addEventListener('click', () => {
