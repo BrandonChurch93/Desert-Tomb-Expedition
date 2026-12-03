@@ -10,9 +10,9 @@
       "path": "public/assets/gallery/bay1/king_left1.glb",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "model",
-      "triangles": 36490,
-      "bytes": 1861484,
-      "sha256": "5ec3f70c368058a57cdfa2318943152e963a39b19ff1257b138219a183205406"
+      "triangles": 36882,
+      "bytes": 1892744,
+      "sha256": "5b01f1a198d0be249e30e605507cb396be669c65e56c3d63e2c5eb5edba1c1e4"
     },
     {
       "path": "public/assets/gallery/bay1/plinth_left1.glb",
@@ -52,7 +52,7 @@
       "kind": "model",
       "triangles": 10892,
       "bytes": 728772,
-      "sha256": "44d451caf2e2ea706248f89550c53e35a16f721ee28294d504e2d9a3a2f99fcf"
+      "sha256": "fd95c4c546c906df1fff7ff825d98465d7b0642cde2dd5379b2bdb3f129a6321"
     },
     {
       "path": "public/assets/gallery/bay1/maps/king_left1_albedo.png",
@@ -61,8 +61,8 @@
       "colorSpace": "sRGB",
       "width": 2048,
       "height": 2048,
-      "bytes": 1348900,
-      "sha256": "33daa2f5a58078c2d528806806d0376ac461eddc77244569c401ece2384f4386"
+      "bytes": 1141695,
+      "sha256": "38a4d1a1d62e6483953024648969ef654344b6edfd6a46714740a2fcd0bf7522"
     },
     {
       "path": "public/assets/gallery/bay1/maps/king_left1_normal.png",
@@ -71,8 +71,8 @@
       "colorSpace": "linear",
       "width": 2048,
       "height": 2048,
-      "bytes": 1551437,
-      "sha256": "68f790e7b992ab0d382c055a5f3940943430d24f8dd52895ffa5b83157ff4a52"
+      "bytes": 1417360,
+      "sha256": "a182d2af2bc0b040aac62373ce83cc6d179509555755d1f03550a05a3b685b33"
     },
     {
       "path": "public/assets/gallery/bay1/maps/king_left1_orm.png",
@@ -81,8 +81,8 @@
       "colorSpace": "linear",
       "width": 2048,
       "height": 2048,
-      "bytes": 1425385,
-      "sha256": "be452e3d55799d3e72410cee12a3e6304b151bd0cbd4fc9e73d0101231ef427d"
+      "bytes": 1292850,
+      "sha256": "b7bf9e7ef73434329a5b6ee5791d7581743ec33cbf2719f60bf7787484d23888"
     },
     {
       "path": "public/assets/gallery/bay1/maps/plinth_left1_albedo.png",
@@ -243,16 +243,16 @@
       "colorSpace": "linear",
       "width": 1024,
       "height": 1024,
-      "bytes": 1322707,
-      "sha256": "71e754fe6af6f13771eee8a41e2c739de013eaa264ae3d24fb74b8aeff5a7cc8"
+      "bytes": 1310026,
+      "sha256": "5ced400ed9bae63fd895feea93e3dabc80458a7b381c17dfb2a3dbd275493a07"
     },
     {
       "path": "public/assets/gallery/bay1/fires_left2.json",
       "partId": "ramp.wall-torches-in-holders",
       "kind": "lightmap_meta",
       "group": "fires",
-      "bytes": 525,
-      "sha256": "4920494244b6897b24a538190f34a230423e713913bb70f5315fd438b2c362c1"
+      "bytes": 524,
+      "sha256": "63eb83f9d38fb016839ccda0cad9da56c32c17c00eccfe75c628a9f0a036024f"
     }
   ]
 }

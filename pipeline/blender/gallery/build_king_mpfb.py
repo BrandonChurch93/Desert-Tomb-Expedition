@@ -17,6 +17,7 @@ import sys
 import bmesh
 import bpy
 from mathutils import Matrix, Quaternion, Vector
+from mathutils.bvhtree import BVHTree
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 if SCRIPT_DIR not in sys.path:
@@ -121,57 +122,50 @@ def _apply_mpfb_targets(basemesh):
     from bl_ext.user_default.mpfb.services.locationservice import LocationService
     from bl_ext.user_default.mpfb.services.targetservice import TargetService
 
-    # Stocky, broad-shouldered royal statue build (matching T-D code-measured proportions)
+    # Firm, stocky royal statue build: broad squared shoulders, clear neck, plain upper arms, large head (zero swelling!)
     # Keep height=0.50 so MPFB's game_engine rig aligns 1:1 with the mesh; scaling to H is applied after posing.
     HumanObjectProperties.set_value("gender", 1.0, entity_reference=basemesh)
-    HumanObjectProperties.set_value("age", 0.44, entity_reference=basemesh)
-    HumanObjectProperties.set_value("muscle", 0.85, entity_reference=basemesh)
-    HumanObjectProperties.set_value("weight", 0.64, entity_reference=basemesh)
-    HumanObjectProperties.set_value("proportions", 0.28, entity_reference=basemesh)
+    HumanObjectProperties.set_value("age", 0.42, entity_reference=basemesh)
+    HumanObjectProperties.set_value("muscle", 0.48, entity_reference=basemesh)
+    HumanObjectProperties.set_value("weight", 0.40, entity_reference=basemesh)
+    HumanObjectProperties.set_value("proportions", 0.48, entity_reference=basemesh)
     HumanObjectProperties.set_value("height", 0.50, entity_reference=basemesh)
     HumanObjectProperties.set_value("african", 0.52, entity_reference=basemesh)
     HumanObjectProperties.set_value("caucasian", 0.43, entity_reference=basemesh)
     HumanObjectProperties.set_value("asian", 0.05, entity_reference=basemesh)
     TargetService.reapply_macro_details(basemesh)
 
-    # Sculpted regal statue proportions by numbers (full cheeks, long almond eyes, firm lip edge, broad jaw)
+    # Sculpted regal statue proportions by numbers (large head, visible neck, squared shoulders, calm statue face)
     targets_dir = LocationService.get_mpfb_data("targets")
     face_targets = [
-        ("head/head-oval.target.gz", 0.30),
-        ("head/head-rectangular.target.gz", 0.30),
-        ("head/head-fat-incr.target.gz", 0.38),
-        ("head/head-scale-horiz-incr.target.gz", 0.45),
-        ("head/head-scale-vert-incr.target.gz", 0.40),
-        ("head/head-scale-depth-incr.target.gz", 0.40),
-        ("torso/torso-scale-horiz-incr.target.gz", 0.45),
-        ("torso/torso-scale-depth-incr.target.gz", 0.35),
-        ("forehead/forehead-scale-vert-decr.target.gz", 0.25),
-        ("eyebrows/eyebrows-trans-forward.target.gz", 0.48),
-        ("eyes/l-eye-scale-incr.target.gz", 0.32),
-        ("eyes/r-eye-scale-incr.target.gz", 0.32),
-        ("eyes/l-eye-corner2-up.target.gz", 0.22),
-        ("eyes/r-eye-corner2-up.target.gz", 0.22),
-        ("cheek/l-cheek-bones-incr.target.gz", 0.45),
-        ("cheek/r-cheek-bones-incr.target.gz", 0.45),
-        ("cheek/l-cheek-volume-incr.target.gz", 0.42),
-        ("cheek/r-cheek-volume-incr.target.gz", 0.42),
-        ("nose/nose-bridge-height-incr.target.gz", 0.30),
-        ("nose/nose-width2-incr.target.gz", 0.22),
-        ("nose/nose-flaring-incr.target.gz", 0.18),
-        ("mouth/mouth-scale-vert-incr.target.gz", 0.36),
-        ("mouth/mouth-scale-horiz-incr.target.gz", 0.22),
-        ("mouth/mouth-cupidsbow-incr.target.gz", 0.48),
-        ("mouth/mouth-lowerlip-height-incr.target.gz", 0.32),
-        ("mouth/mouth-upperlip-height-incr.target.gz", 0.28),
-        ("mouth/mouth-lowerlip-ext-incr.target.gz", 0.38),
-        ("mouth/mouth-upperlip-ext-incr.target.gz", 0.38),
+        ("head/head-oval.target.gz", 0.28),
+        ("head/head-rectangular.target.gz", 0.25),
+        ("head/head-scale-horiz-incr.target.gz", 0.34),
+        ("head/head-scale-vert-incr.target.gz", 0.32),
+        ("head/head-scale-depth-incr.target.gz", 0.30),
+        ("torso/torso-scale-horiz-incr.target.gz", 0.32),
+        ("neck/neck-scale-vert-incr.target.gz", 0.18),
+        ("forehead/forehead-scale-vert-decr.target.gz", 0.22),
+        ("eyebrows/eyebrows-trans-forward.target.gz", 0.45),
+        ("eyes/l-eye-scale-incr.target.gz", 0.34),
+        ("eyes/r-eye-scale-incr.target.gz", 0.34),
+        ("eyes/l-eye-corner2-up.target.gz", 0.24),
+        ("eyes/r-eye-corner2-up.target.gz", 0.24),
+        ("cheek/l-cheek-bones-incr.target.gz", 0.38),
+        ("cheek/r-cheek-bones-incr.target.gz", 0.38),
+        ("cheek/l-cheek-volume-incr.target.gz", 0.22),
+        ("cheek/r-cheek-volume-incr.target.gz", 0.22),
+        ("nose/nose-bridge-height-incr.target.gz", 0.34),
+        ("nose/nose-width2-incr.target.gz", 0.16),
+        ("mouth/mouth-scale-vert-incr.target.gz", 0.32),
+        ("mouth/mouth-scale-horiz-incr.target.gz", 0.20),
+        ("mouth/mouth-cupidsbow-incr.target.gz", 0.44),
+        ("mouth/mouth-lowerlip-height-incr.target.gz", 0.28),
+        ("mouth/mouth-upperlip-height-incr.target.gz", 0.26),
+        ("mouth/mouth-lowerlip-ext-incr.target.gz", 0.36),
+        ("mouth/mouth-upperlip-ext-incr.target.gz", 0.36),
         ("chin/chin-prominent-incr.target.gz", 0.28),
-        ("chin/chin-width-incr.target.gz", 0.26),
-        ("neck/measure-neck-circ-incr.target.gz", 0.38),
-        ("arms/l-upperarm-muscle-incr.target.gz", 0.35),
-        ("arms/r-upperarm-muscle-incr.target.gz", 0.35),
-        ("arms/l-lowerarm-muscle-incr.target.gz", 0.25),
-        ("arms/r-lowerarm-muscle-incr.target.gz", 0.25),
+        ("chin/chin-width-incr.target.gz", 0.24),
     ]
     loaded = 0
     for rel_path, weight in face_targets:
@@ -185,21 +179,22 @@ def _apply_mpfb_targets(basemesh):
 def _pose_king_crossed_arms(rig):
     """Pose MPFB game_engine rig into T-D King 1's regal crossed-arms sceptre grip."""
     # Note: MPFB human stands facing -Y, +Z up, +X is character's left (_l), -X is character's right (_r).
-    # 0. Bring legs & feet cleanly TOGETHER, parallel and side-by-side (matches T-D statue stance)
+    # 0. Bring legs & feet cleanly SIDE BY SIDE AND TOUCHING (matches T-D statue stance)
+    # Note: legs point -Z; positive Y-rotation swings -Z toward -X (inward for left leg sgn=+1), negative Y-rotation swings -Z toward +X (inward for right leg sgn=-1)
     for side, sgn in (("l", 1.0), ("r", -1.0)):
         if f"thigh_{side}" in rig.pose.bones and f"calf_{side}" in rig.pose.bones:
-            _rotate_pose_bone_world(rig, f"thigh_{side}", Quaternion((0.0, 1.0, 0.0), math.radians(-sgn * 5.0)))
-            _rotate_pose_bone_world(rig, f"calf_{side}", Quaternion((0.0, 1.0, 0.0), math.radians(sgn * 4.5)))
+            _rotate_pose_bone_world(rig, f"thigh_{side}", Quaternion((0.0, 1.0, 0.0), math.radians(sgn * 18.2)))
+            _rotate_pose_bone_world(rig, f"calf_{side}", Quaternion((0.0, 1.0, 0.0), math.radians(-sgn * 16.5)))
         if f"foot_{side}" in rig.pose.bones:
-            _rotate_pose_bone_world(rig, f"foot_{side}", Quaternion((0.0, 0.0, 1.0), math.radians(-sgn * 5.0)))
+            _rotate_pose_bone_world(rig, f"foot_{side}", Quaternion((0.0, 0.0, 1.0), math.radians(sgn * 6.0)))
 
-    # 1. Bring both upper arms down along the ribcage with elbows slightly forward & high so forearms cross over the chest
-    _aim_pose_bone_to_point(rig, "upperarm_l", (+0.185, -0.075, +0.305))
-    _aim_pose_bone_to_point(rig, "upperarm_r", (-0.185, -0.075, +0.305))
+    # 1. Bring both upper arms down cleanly along the ribcage (plain firm arms, elbows at ~0.52*H)
+    _aim_pose_bone_to_point(rig, "upperarm_l", (+0.205, -0.055, +0.355))
+    _aim_pose_bone_to_point(rig, "upperarm_r", (-0.205, -0.055, +0.355))
 
-    # 2. Cross forearms high over the upper chest: right forearm (R) crosses cleanly IN FRONT of left forearm (L) (matches T-D!)
-    _aim_pose_bone_to_point(rig, "lowerarm_l", (-0.175, -0.165, +0.465))
-    _aim_pose_bone_to_point(rig, "lowerarm_r", (+0.175, -0.220, +0.475))
+    # 2. Cross forearms high at mid-chest (~0.59*H, directly over the collar's lower edge; matches T-D!)
+    _aim_pose_bone_to_point(rig, "lowerarm_l", (-0.115, -0.175, +0.525))
+    _aim_pose_bone_to_point(rig, "lowerarm_r", (+0.115, -0.215, +0.535))
 
     # 3. Pose hands & curl fingers cleanly into the palm around the sceptre stems
     for side in ("l", "r"):
@@ -328,8 +323,8 @@ def build_king_left1_mpfb(area, col_low, col_high):
     rot_z90 = Matrix.Rotation(math.radians(90.0), 4, "Z")
 
     def to_king_local(pt):
-        # Stocky statue horizontal fullness (1.12x width, 1.08x depth) matching T-D code-measured silhouette
-        p = Vector((pt.x * 1.12, pt.y * 1.08, pt.z - z_min)) * scale_f
+        # Natural unswollen proportions (no artificial width/depth ballooning)
+        p = Vector((pt.x * 1.02, pt.y * 1.00, pt.z - z_min)) * scale_f
         return rot_z90 @ p
 
     for v in bm_human.verts:
@@ -485,25 +480,43 @@ def build_king_left1_mpfb(area, col_low, col_high):
             bm.faces.new((ro_t[i], ro_t[j], ri_t[j], ri_t[i])).material_index = 0
         bm.faces.new(list(reversed(v_in[n_steps // 2]))).material_index = 0
 
-        # D. Broad shoulder-spanning Egyptian usekh collar in alternating lapis blue & gold bands (matches T-D!)
-        chest_verts = [v.co for v in bm_human.verts if sh_z - 0.08 <= v.co.z <= neck_z + 0.04 and abs(v.co.y) < sh_half_y * 0.92]
+        # D. Flat body-hugging Egyptian usekh collar conforming tightly to chest & both shoulder tops via BVH (ZERO dome!)
+        # Build BVH strictly on the torso, neck, and shoulder tops (excluding only forearms/hands in front of chest)
+        bm_torso = bm_human.copy()
+        for f in list(bm_torso.faces):
+            fc = f.calc_center_median()
+            # Drop lower body, head above neck, outer arms below deltoid top, and forearms protruding in front of chest
+            if (
+                fc.z < sh_z - 0.28
+                or fc.z > neck_z + 0.12
+                or (abs(fc.y) > sh_half_y * 1.15 and fc.z < sh_z - 0.03)
+                or (fc.x > head_cx + 0.135 and fc.z < sh_z - 0.01)
+            ):
+                bm_torso.faces.remove(f)
+        bm_torso.normal_update()
+        bvh_torso = BVHTree.FromBMesh(bm_torso)
+
+        chest_verts = [v.co for v in bm_torso.verts if sh_z - 0.08 <= v.co.z <= neck_z + 0.02 and abs(v.co.y) < sh_half_y * 1.25]
         chest_cx = 0.5 * (min(p.x for p in chest_verts) + max(p.x for p in chest_verts))
         chest_rx = 0.5 * (max(p.x for p in chest_verts) - min(p.x for p in chest_verts))
 
-        collar_z0 = sh_z + 0.010
-        collar_z1 = neck_z + 0.024
-        # Broad bands spanning both shoulders/clavicles and upper chest BEHIND the crossed forearms in lapis blue (4) and gold (0)
+        collar_z0 = sh_z - 0.095  # mid-chest, right where the crossed wrists meet the lower edge
+        collar_z1 = neck_z + 0.005  # base of neck, leaving clear neck visible above
+        # 9 thin alternating rows matching T-D: lapis blue (4), gold (0), thin terracotta-red lines (3)
         c_prof = [
-            (0.00, 0.90, 1.08, 0.085, 0),  # outer gold rim
-            (0.16, 0.89, 1.03, 0.075, 4),  # wide lapis blue band
-            (0.36, 0.87, 0.96, 0.062, 0),  # gold band
-            (0.52, 0.84, 0.87, 0.050, 4),  # lapis blue band
-            (0.70, 0.80, 0.76, 0.036, 0),  # gold band
-            (0.84, 0.76, 0.64, 0.024, 4),  # inner lapis blue band
-            (0.94, 0.71, 0.52, 0.015, 0),  # gold neck rim
-            (1.00, 0.64, 0.42, 0.010, 0),  # inner collar seat
+            (0.00, 1.02, 1.32, 0.055, 0),  # outer gold rim over shoulder tops
+            (0.10, 1.01, 1.26, 0.050, 4),  # lapis blue row
+            (0.24, 0.99, 1.19, 0.044, 0),  # thin gold divider
+            (0.32, 0.96, 1.12, 0.038, 3),  # thin terracotta-red line
+            (0.42, 0.93, 1.04, 0.032, 0),  # thin gold divider
+            (0.50, 0.89, 0.95, 0.026, 4),  # lapis blue row
+            (0.66, 0.84, 0.84, 0.020, 0),  # thin gold divider
+            (0.75, 0.78, 0.73, 0.014, 3),  # thin terracotta-red line
+            (0.86, 0.71, 0.61, 0.008, 4),  # inner lapis blue row
+            (0.95, 0.63, 0.49, 0.004, 0),  # inner gold neck rim
+            (1.00, 0.56, 0.40, 0.002, 0),  # neck seat
         ]
-        n_c = 56 if high_detail else 36
+        n_c = 64 if high_detail else 40
         c_rings = []
         for frac, rxs, rys, dip_f, _ in c_prof:
             z_b = collar_z0 + frac * (collar_z1 - collar_z0)
@@ -514,10 +527,17 @@ def build_king_left1_mpfb(area, col_low, col_high):
                 a = 2.0 * math.pi * i / n_c
                 ca, sa = math.cos(a), math.sin(a)
                 dip = -dip_f * (max(0.0, ca) ** 1.15)
-                # Gentle shoulder drape downward at the sides so collar sits over both clavicles/deltoid tops
-                sh_drape = -0.028 * (1.0 - frac) * (sa * sa)
-                ring.append(Vector((chest_cx + rx_b * ca, ry_b * sa, z_b + dip + sh_drape)))
+                sh_drape = -0.015 * (1.0 - frac) * (sa * sa)
+                raw_p = Vector((chest_cx + rx_b * ca, ry_b * sa, z_b + dip + sh_drape))
+                loc, nor, _, _ = bvh_torso.find_nearest(raw_p)
+                if loc is not None and nor is not None and nor.length > 1e-4:
+                    # Lie flat on the body surface at a tiny +6 mm offset (follows chest & shoulder contour)
+                    pt_on_body = loc + nor.normalized() * 0.006
+                else:
+                    pt_on_body = raw_p
+                ring.append(pt_on_body)
             c_rings.append(ring)
+        bm_torso.free()
 
         v_c = [[bm.verts.new(p) for p in r] for r in c_rings]
         for ir in range(len(v_c) - 1):
@@ -527,7 +547,8 @@ def build_king_left1_mpfb(area, col_low, col_high):
                 j = (i + 1) % n_c
                 f = bm.faces.new((r0[i], r0[j], r1[j], r1[i]))
                 f.material_index = midx
-        r_bot_in = [bm.verts.new(Vector((chest_cx + (p.x - chest_cx) * 0.86, p.y * 0.86, p.z - 0.012))) for p in c_rings[0]]
+        # Tiny flush bottom bevel tucked straight into the chest surface (no protruding lip)
+        r_bot_in = [bm.verts.new(p - Vector((0.005, 0.0, 0.003))) for p in c_rings[0]]
         for i in range(n_c):
             j = (i + 1) % n_c
             f = bm.faces.new((r_bot_in[i], r_bot_in[j], v_c[0][j], v_c[0][i]))
@@ -575,17 +596,17 @@ def build_king_left1_mpfb(area, col_low, col_high):
         bm.faces.new(list(reversed(v_rings[0]))).material_index = 0
         bm.faces.new(v_rings[-1]).material_index = 0
 
-        # F. Two short golden sun-disc sceptres gripped at chest height, shafts crossing over the chest,
-        #    with the two discs standing just above the shoulders beside the neck (matches T-D!).
-        # Note: after rotating +90 deg around Z, character's left (+X MPFB) is +Y king-local and right (-X MPFB) is -Y.
+        # F. Two short golden sun-disc sceptres gripped at mid-chest, shafts visibly CROSSING each other in an X
+        #    in front of the crossed wrists, with the two discs standing just above the shoulders beside the jaw (matches T-D!).
         # fist_l has crossed to the right chest (y < 0); fist_r has crossed to the left chest (y > 0).
-        for fist_pt, y_sign in ((fist_l, -1.0), (fist_r, +1.0)):
-            # Disc just above shoulder, beside the neck (chin/neck height, not up at ear height)
-            s_top = Vector((head_cx + 0.145, y_sign * (sh_half_y * 1.12), neck_z + 0.055))
-            s_dir = (s_top - fist_pt).normalized()
-            # Short lower butt extending down-inward across the chest so the two shafts cross each other
-            s_bot = fist_pt - s_dir * 0.19
-            _append_cylinder(bm, s_bot, s_top, 0.011, 0.0095, segs=12, mat_idx=0)
+        cross_x = max(fist_l.x, fist_r.x) + 0.018
+        for fist_pt, y_sign, x_off in ((fist_l, -1.0, 0.0), (fist_r, +1.0, 0.016)):
+            s_top = Vector((head_cx + 0.145 + x_off, y_sign * (sh_half_y * 1.15), neck_z + 0.055))
+            # Pass cleanly through the front of the gripped fist and extend across y=0 in front of the wrists so shafts cross in an X
+            grip_pt = Vector((cross_x + x_off, fist_pt.y, fist_pt.z))
+            s_bot = Vector((cross_x + 0.012 + x_off, -y_sign * 0.14, fist_pt.z - 0.19))
+            _append_cylinder(bm, s_bot, grip_pt, 0.0105, 0.0100, segs=12, mat_idx=0)
+            _append_cylinder(bm, grip_pt, s_top, 0.0100, 0.0090, segs=12, mat_idx=0)
             disc_rings = []
             n_d = 32 if high_detail else 22
             for dx, rad in [(-0.012, 0.064), (-0.005, 0.084), (0.005, 0.084), (0.012, 0.064)]:
@@ -641,5 +662,39 @@ def build_king_left1_mpfb(area, col_low, col_high):
 
     low = make_final_obj("king_left1", col_low, high_detail=False)
     high = make_final_obj("king_left1_high", col_high, high_detail=True)
+
+    # Measure built King 1 model landmarks by code as ratios of total height H_total
+    all_pts = [v.co - base_bl for v in low.data.vertices]
+    z_lo = min(p.z for p in all_pts)
+    z_hi = max(p.z for p in all_pts)
+    H_tot = max(1e-6, z_hi - z_lo)
+
+    def _slice_w(z_frac, band=0.025):
+        zc = z_lo + z_frac * H_tot
+        ys = [p.y for p in all_pts if abs(p.z - zc) <= band * H_tot]
+        return (max(ys) - min(ys)) / H_tot if ys else 0.0
+
+    # Measure feet inner gap (between left foot y>0 and right foot y<0 below 0.06*H)
+    foot_l_ys = [p.y for p in all_pts if p.z < z_lo + 0.06 * H_tot and p.y > 0.002]
+    foot_r_ys = [p.y for p in all_pts if p.z < z_lo + 0.06 * H_tot and p.y < -0.002]
+    feet_gap = (min(foot_l_ys) - max(foot_r_ys)) if (foot_l_ys and foot_r_ys) else 0.0
+    feet_w = (max(foot_l_ys) - min(foot_r_ys)) if (foot_l_ys and foot_r_ys) else 0.0
+
+    wrist_mid_z = 0.5 * (fist_l.z + fist_r.z)
+    print(
+        f"[king1_ratios] H_tot={H_tot:.3f}m "
+        f"crown_top={(z_hi - z_lo)/H_tot:.3f} "
+        f"crown_brow={(z_brow - z_lo)/H_tot:.3f} "
+        f"eyes={(eye_z - z_lo)/H_tot:.3f} "
+        f"chin={(head_base.z - z_lo)/H_tot:.3f} "
+        f"neck_mid={(neck_z - z_lo)/H_tot:.3f} "
+        f"collar_top={(neck_z + 0.008 - z_lo)/H_tot:.3f} "
+        f"collar_bot={(sh_z - 0.125 - z_lo)/H_tot:.3f} "
+        f"shoulders_z={(sh_z - z_lo)/H_tot:.3f} shoulders_w={_slice_w((sh_z - z_lo)/H_tot):.3f} "
+        f"wrist_cross_z={(wrist_mid_z - z_lo)/H_tot:.3f} "
+        f"waist_w={_slice_w(0.401):.3f} knees_w={_slice_w(0.230):.3f} "
+        f"feet_w={feet_w/H_tot:.3f} feet_gap={feet_gap/H_tot:.4f} ({feet_gap*100:.1f}cm)"
+    )
+
     bm_human.free()
     return low, high
