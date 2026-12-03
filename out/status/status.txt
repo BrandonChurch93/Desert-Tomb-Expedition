@@ -1,7 +1,7 @@
 Decision needed: Review stop 2, the sound test (delivered Dec 2, 2026, 11:53 PM MT; STATED by the manager: since Dec 3, 2026, 11:48 AM MT you also have it from the manager as a video that explains each sound by number): approve it, or send notes.
 The build keeps running while this waits: the work on the look goes on, and only further paid sound waits for the answer.
 
-Status (Dec 3, 2026, 12:36 PM MT): Phase 3 (The look sample), in progress
+Status (Dec 3, 2026, 12:37 PM MT): Phase 3 (The look sample), in progress
 What landed:
 - The joined hall, not yet in the repo, is darker where your look pick is dark: beams, upper walls, plinth tops; not judged.
 - In the fire builder's copy the low golden dust is back and each torch throws a soft fan of light; it joins the hall next.
@@ -23,5 +23,5 @@ Open items:
 - The scorpion, the hands and every other place are staging in code, the look of no part. Review stop 1 and the quality clock wait.
 Score: none yet. No unit has been judged, so there is no lowest unit. The aim is 9, the minimum 7.
 Quality hours: 0.00 used of 36, 36.00 left. The clock is not started: it starts when the first unit has no stand-in left in it. Half is held back for the finished film: until the build team has finished, 18.00 hours may be used, and 18.00 of those are left. (last tick Dec 3, 2026, 12:36 PM MT)
-ElevenLabs credits: 2,072 spent of the first cap of 3,000; 600 of the cap are kept for your notes. MEASURED from the ledger at 12:36 PM MT: no paid call since Dec 2, 2026, 10:47 PM MT.
-Links: https://github.com/BrandonChurch93/Desert-Tomb-Expedition, branch main, commit c39921e; the working copy, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q ; the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ
+ElevenLabs credits: 2,072 spent of the first cap of 3,000; 600 of the cap are kept for your notes. MEASURED from the ledger at 12:37 PM MT: no paid call since Dec 2, 2026, 10:47 PM MT.
+Links: https://github.com/BrandonChurch93/Desert-Tomb-Expedition, branch main, commit 6089d4a; the working copy, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q ; the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ
