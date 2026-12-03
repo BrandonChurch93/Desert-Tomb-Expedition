@@ -123,3 +123,33 @@ Set to King 1's values as the lead's audit measured them (sRGB luminance 0.80, m
   (`sheet_table_5.json`); the eyeballs stay gold. Lid rims and creases: `LID_OUT`, `LID_CREASE`.
 - Hands and feet: `KNUCKLE` 0.008 m; `DETAIL` makes the small forms MPFB's own hands and feet carry (nails, joints'
   creases, the toes' partings) stand out more. Nothing is added from outside.
+
+## Follow-up 9 (Dec 3, 2026): what was measured and changed
+
+- The landed hall: `origin/main` (`fa1d941`) is merged; King 2's own newer files are kept. The hall loads King 2
+  through `src/world/gallery/kings/loader.ts` (the lead's), not through `king2.ts`; the two close views
+  (`gallery.king2.close`, `gallery.king2.face`) stay in `src/core/engine.ts`, lines marked `// King 2`.
+- What that loader gives the beard's stone, read from its code and from this king's maps: one standard material
+  for the whole figure, metalness and roughness taken from `king2_orm.png` at factor 1.0 (the beard's texels:
+  metalness 0.00, roughness 0.63, AO 0.83, written to `albedo_blue.json` by `bake_king2.py`), the normal map at
+  0.35, the light sheets `king2_fire_right2` (torch 8) and `king2_fire_right3` (torch 9) summed and tinted to the
+  flame's colour, linear (1.0, 0.69, 0.39), and the hall's own capture for the mirror. The beard's albedo, the
+  sheet's (76, 77, 115), times that flame colour is sRGB (76, 64, 73): no blue is left in it.
+- Ankles: `measure_ankle.py` cuts the exported model every 1 cm from over the toes to 3 cm under the hem and reads
+  the outline's steps; `mesh_ankle.json` holds before and after. `ANKLE_SMOOTH` evens the band where the calf's
+  and the foot's scales meet; the feet's `DETAIL` now fades out above the toes.
+- Fingers: `KNUCKLE` 0.006 to 0.004 m, the other joints' swelling 0.6 to 0.25 of it, `DETAIL_HAND` 0.45 to 0.30.
+- The face's fine lines and the scratches are in the normal and roughness maps only (`bake_king2.py`): wavy lines
+  on the forehead, two upright lines between the brows, arcs under each eye, short lines from the eyes' outer
+  corners, placed from the eyes (`k2_eye_l`, `k2_eye_r`, `k2_cap_edge_z`, written on the object by
+  `build_king2.py`); a third direction of scratches, all three deeper.
+- The lead's look (10:18 AM MT) reordered the round: moustache, blade, fingers, ankles, lines, scratches.
+- Moustache: `measure_sheet_6.py` writes the face's rows between nose and beard to `sheet_table_6.json` (runs of
+  pale stone, and the rows' colours every 6 px). The stone is flecked with gold and the runs are noisy, so the path
+  was read by hand from the rows' colours and is STATED, not MEASURED: start under the nose's wings at 0.008 H from
+  the middle line, height 0.850; corner beside the mouth at 0.034, 0.840; the hanging end's tip at 0.029, 0.805;
+  the nose's base 0.852. `MOUSTACHE_PATH` in `build_king2.py` holds it; the heights are moved by what the mesh's
+  nose ends lower than the sheet's. The roll is sunk into the lip (it stood 1.2 cm proud of the face).
+- Blade: `measure_sheet_6.py` reads the sheet's blade (far from the backdrop's colour, weak in colour): median
+  sRGB (166, 150, 144), saturation 0.12. Built: albedo median (152, 157, 165), metalness 1.00, roughness 0.43
+  (the honed edge 0.24). A picture gives no metalness or roughness. The steel is left as it is.

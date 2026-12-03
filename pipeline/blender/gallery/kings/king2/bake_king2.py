@@ -171,7 +171,7 @@ def build_material(mat):
         face = M("MULTIPLY", M("MAXIMUM", M("MAXIMUM", forehead, frown), M("MAXIMUM", under, crow)), front)
     gold_rough = g.math("ADD", gold_rough, g.math("ADD", g.math("MULTIPLY", scr, 0.12), g.math("ADD", g.math("MULTIPLY", dent, 0.06), g.math("MULTIPLY", ham, 0.03))))
     if not isinstance(face, float):
-        gold_rough = g.math("ADD", gold_rough, g.math("MULTIPLY", face, 0.16))
+        gold_rough = g.math("ADD", gold_rough, g.math("MULTIPLY", face, 0.30))   # 0.16 in the first take: too faint in the mirror gold
     def gold_normal():
         n1 = g.bump(g.noise(P, 90.0, 2.0), 0.05, 0.0006)
         n2 = g.bump(ham, 0.30, 0.0008, normal=n1)
@@ -179,7 +179,7 @@ def build_material(mat):
         n4 = g.bump(g.math("MULTIPLY", scr, -1.0), 0.50, 0.0012, normal=n3)   # 0.35, 0.0006 until follow-up 9
         if isinstance(face, float):
             return n4
-        return g.bump(g.math("MULTIPLY", face, -1.0), 0.70, 0.004, normal=n4)
+        return g.bump(g.math("MULTIPLY", face, -1.0), 1.0, 0.010, normal=n4)   # 0.70, 0.004 in the first take; the landed loader takes the normal map at 0.35
     gold_h = g.math("ADD", g.math("MULTIPLY", dimple, 0.75), g.math("MULTIPLY", g.noise(P, 9.0), 0.25))
 
     gold_mask = 1.0

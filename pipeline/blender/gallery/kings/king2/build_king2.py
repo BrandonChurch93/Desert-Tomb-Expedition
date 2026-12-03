@@ -92,6 +92,11 @@ EYE_FULL = 0.04                         # the eyeball before its socket's push, 
 # how much more the hands' and the feet's own small forms stand out (follow-up 8); the hands less than the feet: at
 # 0.8 the finger joints read as knobs again
 DETAIL_HAND, DETAIL = 0.30, 0.8         # the hands: 0.45 until follow-up 9 (fingers thick at the joints)
+# The moustache by the sheet (follow-up 9): (x from the face's middle line, height, radius), parts of H, from the start
+# under the nose's wings over the corner beside the mouth to the hanging end's tip; and the sheet's nose base.
+MOUSTACHE_PATH = [(0.008, 0.850, 0.0046), (0.018, 0.848, 0.0052), (0.028, 0.845, 0.0048), (0.034, 0.840, 0.0042),
+                  (0.033, 0.833, 0.0036), (0.030, 0.824, 0.0032), (0.029, 0.814, 0.0026), (0.029, 0.805, 0.0012)]
+MOUSTACHE_NOSE_BASE = 0.852
 ANKLE_SMOOTH = 6                        # passes that even the ankle, where the calf's and the foot's scales meet (follow-up 9)
 KNUCKLE = 0.004                         # the swelling at a knuckle, metres (follow-up 7; 0.016 read as knobs, follow-up 8)
 SKULL_BACK = 0.55                       # the back half of the skull, drawn in under the cap (follow-up 7)
@@ -686,18 +691,36 @@ def make_beard(bm, H, body_bvh, lmk):
     for iu in range(NU - 1):
         f = bm.faces.new((vs[NV][iu], back[NV][iu], back[NV][iu + 1], vs[NV][iu + 1])); f.material_index = M_BEARD; SHELL.append(f)
         f = bm.faces.new((vs[0][iu], vs[0][iu + 1], back[0][iu + 1], back[0][iu])); f.material_index = M_BEARD; SHELL.append(f)
-    # Moustache: two drooping tapered rolls from under the nose past the corners of the mouth.
-    z_m = (F_CHIN + 0.047) * H
+    # Moustache (follow-up 9, by the sheet: measure_sheet_6.py and its rows). It starts under the nose's wings, sweeps
+    # out and a little down over the upper lip to a corner beside the mouth, and from there its end hangs straight
+    # down over the beard. (Until follow-up 9 it ran in one slant from the nose's tip to the jaw and stood 1.2 cm
+    # proud of the face: from below it read as two bars beside the nose.) The sheet's heights are moved by what the
+    # mesh's nose ends lower than the sheet's.
+    prof = []
+    for i in range(60):
+        z = (0.870 - 0.001 * i) * H
+        hit = body_bvh.ray_cast(Vector((0.0, -3.0, z)), Vector((0, 1, 0)))
+        if hit[0] is not None:
+            prof.append((hit[0].y, z))
+    i_tip = min(range(len(prof)), key=lambda i: prof[i][0])
+    # the nose's base: 0.14 of the eyes' distance under its tip, as sculpt_face takes it
+    f_sub = (prof[i_tip][1] - 0.14 * abs(lmk["eye_l"].x - lmk["eye_r"].x)) / H
+    dz = max(-0.015, min(0.004, f_sub - MOUSTACHE_NOSE_BASE))
+    front = [v.co for row in vs for v in row]
     for sg in (1.0, -1.0):
+        key = [(x, f + dz, r) for x, f, r in MOUSTACHE_PATH]
         pts, rad = [], []
-        for i in range(9):
-            t = i / 8
-            x = sg * (0.005 * H + 0.034 * H * t ** 0.8)
-            z = z_m - 0.050 * H * t ** 1.7
+        for i in range(len(key) * 2 - 1):                     # each span halved, so the roll bends evenly
+            a, b2 = key[i // 2], key[min(len(key) - 1, (i + 1) // 2)]
+            x, z, r = sg * 0.5 * (a[0] + b2[0]) * H, 0.5 * (a[1] + b2[1]) * H, 0.5 * (a[2] + b2[2]) * H
             hit = body_bvh.ray_cast(Vector((x, -3.0, z)), Vector((0, 1, 0)))
-            y = (hit[0].y if hit[0] is not None else y_chin) - 0.012
-            pts.append(Vector((x, y, z))); rad.append(0.0060 * H * (1 - 0.6 * t) + 0.002)   # thicker (follow-up 7: the moustache lies over the beard)
+            y = (hit[0].y if hit[0] is not None else y_chin) - 0.35 * r      # sunk into the lip, not standing off it
+            near = [p.y for p in front if abs(p.x - x) < 0.03 and abs(p.z - z) < 0.03]
+            if near:
+                y = min(y, min(near) - 0.5 * r)                              # the hanging end lies over the beard
+            pts.append(Vector((x, y, z))); rad.append(r)
         tube(bm, pts, rad, segs=8, mat=M_MOUSTACHE)
+    print("K2 moustache: nose's base on the mesh %.4f H, moved by %.4f H" % (f_sub, dz))
     return {"y_chin": y_chin}
 
 
