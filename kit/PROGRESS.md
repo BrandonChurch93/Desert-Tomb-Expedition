@@ -4,7 +4,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
-- After a compaction, before any other step: read Part A of addendum 004 (`kit/addenda/004-the-card-second-version.md`) from disk. It names the order, what is read then, and the ten kinds of step that are each read up in their own file before they are done. The check of the approved pictures: `node tools/gate.mjs --start` (the start check with the picture check; the picture check alone is `pictureCheck()` in `tools/lib/checks.mjs`). The lead keeps one file of notes outside the repo, `buildnotes/lead.notes.md` in this chat's workspace; two small scripts beside it print the card's reading and the reading for each kind of step ("Decisions made by the Builder") Read with the manager's call of Dec 3, 2026, 2:19 AM MT (Calls by the manager), which stands over rule 2 until addendum 007: no README; a compaction's line is time, word, number, picture check; a step before the reading is logged only if paid, published, a picture opened or taken back.
+- After a compaction, before any other step, read Part A of kit/addenda/007-the-card-third-version-figures-cue-row.md from disk. The check of the approved pictures: `node tools/gate.mjs --start` (the start check with the picture check; it begins no new task; the picture check alone is `pictureCheck()` in `tools/lib/checks.mjs`, which the lead's card tool runs). The lead's notes: `buildnotes/lead.notes.md` in this chat's workspace, outside the repo; beside them `card.py` prints the reading of rule 2 with the count of rule 3, and `step.py` the whole readings of rule 6.
 - Build: in progress. Started Dec 2, 2026, 5:30 PM MT, in the chat titled "Desert Tomb Expedition (Planning)", on Brandon's opener and his words "Start it here". The kit is final (`hold.liftedWords`).
 - Phase: 3 (The look sample), in progress (Phase 2 complete at 10:50 PM MT)
 - Review stop 1 (Phase 3, holds recording the full film): not reached (held under manager's 11:56 PM MT ruling until built by planned Blender/data-backed method and side-by-side stills approved by manager)
@@ -14,16 +14,15 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Quality check: not reached
 - Wake-up: set. One repeating wake-up into this chat every 15 minutes (:10, :25, :40, :55), named "Desert Tomb Expedition - build wake-up", id `5dbbe003-4439-49f4-8420-344b8c6a1a21`. One that falls into a running turn starts nothing (addendum 006, rule 3).
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) First in the next turn: one Session log line with the minute the twenty-sixth status went out.
+  - (1) First in the next turn: one Session log line with the minute the twenty-seventh status went out.
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (3) The audit's helper, without a task since 1:55 AM MT: its next task or its end.
-  - (4) Reports read against their commits: the bay's (`92e56f4`, `bea1c3b`, `eccb737`, `c847515`, `dc253fb`, `2516e39`, `0d05b45`), the audit's (`e1eb124`, with its table of the 101 rows read against the kit row by row), the walk helper's (`bef5f74`, `bbfeb1b`).
+  - (4) Reports read against their commits: the bay's (eight, from `92e56f4` to `734677e`), the audit's (`e1eb124`, with its table of the 101 rows read against the kit row by row), the walk helper's (`bef5f74`, `bbfeb1b`).
   - (5) The walk helper's ten open points: ruled on by the lead, or mailed to the manager where a rule of addendum 006 is the manager's to read; then its branch taken onto `main`, or its end.
-  - (7) The bay's branch: its code that does not import `bpy`, its manifest, its rows in `ASSETS.md` and `CREDITS.md` read (rule 13 of addendum 004); then outputs and those files onto `main`, in a lead commit naming branch and commit.
-  - (8) Addendum 007, when it is on `origin/main`: merged, read whole, logged.
+  - (7) The bay's branch: its code without `bpy`, manifest, rows in `ASSETS.md` and `CREDITS.md` read (004 rule 13; 007 rule 11: the row names the route); outputs and those files onto `main` in a lead commit naming branch and commit.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Whether the steps before the cards of 12:48, 1:00, 1:17 and 1:29 AM MT ran before their cuts or after: looked up in the chat's own record.
-  - (11) The twenty-seventh status: the last message of its turn, with the clock's tick, by 4:14 AM MT (30 minutes after the tick for the twenty-sixth) and no sooner than 10 minutes after the twenty-sixth went out.
+  - (11) The twenty-eighth status: the last message of its turn, with the clock's tick, by 4:36 AM MT (30 minutes after the tick for the twenty-seventh) and no sooner than 10 minutes after the twenty-seventh went out.
   - (14) The other figures on the MPFB route (kings 2 to 4 of `T-D`, the kings of `T-E`, the mask `T-F`): briefs from the kit's Hero things and King 1's lessons, once his large form holds; new helpers (`work.agentsAtOnce`: 10).
 - Extensions: 0
 - Shared rules: `kit/shared/` copied from `studio-workflow` at commit: `f3d58b2`, by the planner. The Builder's own copy in Phase 0: done Dec 2, 2026, 5:41 PM MT, at commit `7921650`: five files unchanged, `PERPLEXITY-FACTS.md` not copied (addendum 001, Part E).
@@ -92,6 +91,12 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 
 ## Latest pictures
 
+- Dec 3, 2026, 4:06 AM MT (the clock's tick), the twenty-seventh status. Five files, each a copy made new under `out/work/attach/status27/` from the file in its place:
+  - `Desert Tomb Expedition - Work in Progress 13 - Gallery First Bay in the World - 2720x1530.png`: the world's own still at `gallery.look`, film tier, drawn by the bay's builder on its branch at `734677e`, the newest at that view; from `out/work/bay1/received/r0403_world_gallery_look_film_fu08_s123_734677e.png` (sha256 `68a9c63b0c138bdd50998a8c2b7ccf4cc7d817e481c214fb453bfb2ad1528efe`). Work in progress, not judged.
+  - `Desert Tomb Expedition - Look Pick - 2720x1530.png`: a copy of `LOOK`, as a file of its own.
+  - `Desert Tomb Expedition - Work in Progress 14 - King Close in the World - 2720x1530.png`: the king close after steps 1 to 3 of follow-up 08, the world's own still at `gallery.king1.close`, film tier, on its branch at `734677e`; from `out/work/bay1/received/r0403_world_king1_close_film_fu08_s123_734677e.png` (sha256 `aa7721ceef69f64d39e0046ade10a86b0633343e77ca3ecba00de15833e9e8a6`). Work in progress, not judged.
+  - `Desert Tomb Expedition - King Sheet DS K1 - 2720x1530.png`: a copy of `T-D`, as a file of its own; the king is the first from the left.
+  - `Desert Tomb Expedition - Preview 02 - Blockout Walk - 1280x720.mp4`: the newest finished preview video, of Phase 2, from `out/work/phase2/Preview 02 - Blockout Walk - 1280x720.mp4`.
 - Dec 3, 2026, 3:44 AM MT (the clock's tick), the twenty-sixth status. Five files, each a copy made new under `out/work/attach/status26/` from the file in its place:
   - `Desert Tomb Expedition - Work in Progress 11 - Gallery First Bay in the World - 2720x1530.png`: the world's own still at `gallery.look`, film tier, 16 samples, drawn by the bay's builder on its branch at `0d05b45`, the newest at that view; from `out/work/bay1/received/r0339_world_gallery_look_film_final_0d05b45.png` (sha256 `114713960cef5e2549f15801118f3d079d05b2512b3df987928ef5ad13b60e18`). Work in progress, not judged.
   - `Desert Tomb Expedition - Look Pick - 2720x1530.png`: a copy of `LOOK`, as a file of its own.
@@ -188,14 +193,14 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 Last tick of `npm run clock`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 3, 2026, 3:44 AM MT
+Quality clock of Desert Tomb Expedition, Dec 3, 2026, 4:06 AM MT
 - Quality hours: 0.00 used of 36, 36.00 left. The clock is not started: it starts when the first unit has no stand-in left in it.
 - Half is held back for the finished film: until the build team has finished, 18.00 hours may be used, and 18.00 of those are left.
 - Project's score: none yet. No unit has been judged. The aim is 9, the minimum 7.
 - Lowest unit: none yet.
-- Build time, measured only, with no cap: Phase 0: 3.47 h, Phase 2: 1.07 h, Phase 3: 5.22 h.
+- Build time, measured only, with no cap: Phase 0: 3.47 h, Phase 2: 1.07 h, Phase 3: 5.58 h.
 - Last status: 0 minutes ago. The next is due within 30 minutes, and not sooner than 10.
-- This tick added 0.0 minutes to the quality clock and 24.7 minutes to the build time.
+- This tick added 0.0 minutes to the quality clock and 21.9 minutes to the build time.
 ```
 
 ## Phases
@@ -613,6 +618,8 @@ Later calls:
 - Dec 3, 2026, 2:19 AM MT, by mail, a call on the card, the same for both builds: it holds from then, stands over rule 2 of the card where the two differ, and is to be written into addendum 007. `kit/addenda/README.md` is no longer read after a compaction, only when an addendum arrives. Status, Open items and Running agents say what stands now and nothing of how it came about: one line for each thing, 40 words at most; each line of Status keeps its label and the words the gates look for; each open step of the lead's is one line; Open items holds only what is open; Running agents holds only helpers at work, those whose work waits to be merged, and one line for each branch that is never merged and still read; the kit's own paragraph under Status and a standing line that bars something stay; what is done, closed or ended leaves the section in the same edit and does not go into the lead's notes. The three sections are brought to that form once, at the latest after the next compaction, with one Session log line that names the commit before the trim and the lead's own checks of the file after it. A new Session log line is 40 words at most; a compaction's line is its time, the word compaction, its number and the result of the picture check. A step made before the reading is still a fault: logged, in one line, only if it was a paid call, a publish, an opened picture or had to be taken back, and mailed only if it needs the manager's ruling. The first line under Status is free of the 40 words and carries the call's sentence. No answer is owed.
 - Dec 3, 2026, 2:21 AM MT, by mail, one point more on the ruling of 2:08 AM MT: not every MakeHuman asset pack is CC0 (the page "Asset Packs" of MakeHuman Community marks some as CC0 and some as CC-BY); a king is made only from what the add-on brings with it and from packs which that page marks as CC0; no CC-BY pack is downloaded or used; the row in `ASSETS.md` names each pack used, the version of the add-on and the licence. No answer is owed.
 - Dec 3, 2026, 3:14 AM MT, by mail, the second ruling on the kings (addendum 007 is to write the route into the kit and comes to `main` without a mail; no answer is owed and no status waits for it). MEASURED by the manager: the status headed 3:01 AM MT is delivered with the first king on the new route close beside `T-D`, and the hour of 4:30 AM MT is met; it rendered the builder's king at `c847515` on its own machine, with its maps and in clay: a human face and body stand, and both fists are closed; a helper of the manager's ran the same add-on, version 2.0.18, headless and with no pack, and its rig crossed the arms on the chest and closed the fingers round a rod. The ruling: (1) this route is the route for every figure with a face or hands at the Desert: the kings of `T-D` and `T-E`, and the mask `T-F`; the walker's hands stay the build team's call; (2) the Blender Studio bundle stays the second choice, for meshes only and never for a face (its realistic body and heads are described in the file as a model from scan data, whose scan is UNKNOWN; a text block in it carries a CC-BY licence; it has no rig for the fingers); (3) no question on a paid service goes to Brandon as things stand. Its points on the king at `c847515` beside the first king of `T-D`, for the builder to measure on the sheet by code, as Hero things has it: the arms, the crown and the collar, as in the lead's follow-up 06; the sceptres (on the sheet short and crossed, each disc out beside the jaw, just above a shoulder); the robe (on the sheet from under the arms, clinging to the body down to the ankles; here from the waist, the chest bare, flared like a bell, two leaf-shaped patches below the hips); the build (on the sheet stocky, a large head, broad shoulders, feet together); the face (on the sheet a statue's face: full cheeks, long eyes with a cut outline, a firm edge to the lips); smaller, dark specks on both fists. "The large form comes first: pose, build and dress, before fingers and surfaces." What worked in its helper's test is given as one way and not as an order. The rows for the add-on in `ASSETS.md` and `CREDITS.md` on the builder's branch are read by the manager and in order. Applied: follow-up 07 to the bay's builder by 3:16 AM MT, with the manager's words and its order.
+- Dec 3, 2026, 4:04 AM MT, addendum 007 (`kit/addenda/007-the-card-third-version-figures-cue-row.md`, the manager's commit `50a7411`). Part A: the card's third version, read after a compaction in the place of Part A of addendum 004 (rule 2: what is read; rule 3: the caps; rule 5: the lines that stand in for the readings of the everyday steps; rule 6: five whole readings; rule 8: its sentence). Part B: the head, the hands and the body of every figure with a face or hands start from a human base under CC0, MPFB first, and are shaped by script; the large form first. Part C: the manager changed the words of cue U04; no remake is asked, and the build changes nothing for it.
+  Applied: taken by fast-forward and read whole at 4:08 AM MT; by 4:13 AM MT the first line under Status and the head of the lead's notes carry its sentence, the notes are under 2,000 bytes, and the lead's card tool prints rule 2's reading with rule 3's count.
 
 ## Notes from Brandon
 
@@ -642,7 +649,7 @@ none
 - When the first packed model is loaded on `main`, the loaders are given the decoders that ship in the site (the headset SDK's loader names `unpkg.com`), and the check for outside calls is run again.
 - Addendum 006, rule 14: the walk table's rows of its rules 11 and 12, and the check of cues never bought, stand on `agent/walk-cues-006` (`bbfeb1b`), not on `main`; open until that branch is read and taken.
 - Addendum 006, rule 16: each status until the bay is whole shows the bay's newest still at the look view with `LOOK` as a file of its own, named work in progress, and says in one line what is missing.
-- The manager's ruling of 3:14 AM MT (Calls by the manager): every figure with a face or hands is made on the MPFB route; Blender Studio bundle second, meshes only, never a face; large form first; addendum 007 to come.
+- Addendum 007, Part B: every figure with a face or hands starts from MPFB's CC0 base, shaped by script; Blender Studio bundle second, meshes only, never a face; large form first; rows name the route; `CREDITS.md` begins with MPFB's line.
 - The manager's mail of 12:30 AM MT: the first bay's still at `gallery.look` beside `LOOK` again in the first status after 6:30 AM MT, its paths to the manager.
 
 ## Review items not done
@@ -669,8 +676,8 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder` (own machine, limit 4:45 AM MT): branch at `0d05b45` (final report 3:39 AM MT, follow-ups 06 and 07); follow-up 08 sent: collar, arms, build, crown, robe, then face, gold, pillar, wall; first report by 4:10 AM MT.
-- Branch `agent/blender-gallery-bay1` (`0d05b45`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
+- `/root/gallery_bay1_blender_builder` (own machine, limit 4:45 AM MT): branch at `734677e` (first report 4:03 AM MT: collar, arms, build); follow-up 09 sent: head larger, sheet's heights, then crown, robe, face, gold, pillar, wall; full report by 4:45 AM MT.
+- Branch `agent/blender-gallery-bay1` (`734677e`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
 - `/root/ruling_audit_and_gate_builder` (own machine; branch `agent/ruling-parts-gate` at `e1eb124`, on `main` since the merge `152475e`): the parts' rows (0 `built`, 101 `stand-in`), the Phase 3 gate, the capture tool, the floating words; no task since 1:55 AM MT.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 
@@ -902,6 +909,24 @@ none
   - 3:44 AM MT: follow-up 08 went to the bay's builder after the clock read 3:41:52 AM MT, with the three rules: collar, arms, build, crown, robe, then face, gold, pillar, wall; first report by 4:10, limit 4:45 AM MT.
   - 3:44 AM MT: with follow-up 08 went what the Phase 3 gate asks of a `built` row; open step (13) is done and leaves the list (helper reading of 3:40 AM MT).
   - 3:44 AM MT: the twenty-sixth status, the clock ticked for it: after this commit follow the one mail to the manager, five fresh copies from `out/work/attach/status26/` attached, and the status as the turn's last message.
+  - 4:06 AM MT: the twenty-sixth status went out as its turn's last message at about 3:46 AM MT (the clock read 3:44:58 AM MT two steps before it), after its mail of 145 words and five files.
+  - 4:06 AM MT: this turn was started by the bay builder's first report on follow-up 08, 4:03 AM MT, and its second mail with the look still; no cut since the card of 3:20 AM MT.
+  - 4:06 AM MT: the report: branch at `734677e` (MEASURED by fetch), steps 1 to 3 and a table of ratios, sheet beside model; two film-tier stills kept as `r0403_*` under `out/work/bay1/received/`, sha256 as given (MEASURED).
+  - 4:06 AM MT: both opened unmarked, the picture reading of 3:24 AM MT standing: the close still beside `T-D`, the look still beside `LOOK`.
+  - 4:06 AM MT: seen beside `T-D`: dome gone, the collar's rows on the shoulders, a tent up the throat; wrists cross at its edge above a shelf of the robe's rim; head small, neck long, figure slender.
+  - 4:06 AM MT: seen beside `LOOK`: the king slender, feet together, his robe black and tan; crown, face, pillar and wall as before; the rest staging in code.
+  - 4:06 AM MT: the builder's table (MEASURED by it): chin to brow beads 0.111 H on the sheet, 0.064 H on the model; crown 0.154 against 0.099 H; shoulders 0.654 against 0.729 H; wrists 0.588 against 0.695 H.
+  - 4:06 AM MT: follow-up 09 went to the builder after the clock read 4:03:40 AM MT, with the three rules: head 1.6 to 1.7 times larger and the sheet's heights before the crown; full report by 4:45 AM MT.
+  - 4:06 AM MT: the twenty-seventh status, the clock ticked for it: after this commit follow the one mail to the manager, five fresh copies from `out/work/attach/status27/` attached, and the status as the turn's last message.
+  - 4:08 AM MT: compaction, the thirty-ninth; the picture check passed.
+  - 4:14 AM MT: `git fetch origin` after the cut's line, 4:08 AM MT: `origin/main` had moved to the manager's `50a7411`, addendum 007; taken by fast-forward, no merge commit; branches: bay `734677e`, audit `e1eb124`, walk `bbfeb1b`.
+  - 4:14 AM MT: addendum 007 read whole at 4:08 AM MT, 26,635 bytes in two parts: the card's third version with its caps, the figures' route from a human base, the new words of cue U04.
+  - 4:14 AM MT: the steps logged at 4:06 AM MT stand between the summary and the card, made before the cut: the clock read 4:03:30, then 4:03:40 AM MT one step on; the summary names 4:03 AM.
+  - 4:14 AM MT: readings after the card of 4:07 AM MT: the git reading whole, then addendum 007 whole, whose rule 5 stands in for commit, attached file and status; no picture opened, no helper messaged since the cut.
+  - 4:14 AM MT: for addendum 007, by 4:13 AM MT: its sentence in the first line under Status and at the head of the notes; the notes cut from 8,943 to under 2,000 bytes, with files beside them.
+  - 4:14 AM MT: the card tool prints rule 2's reading with rule 3's count: at 4:13 AM MT 16,815 bytes of this file and 1,702 of notes, of 24,000 allowed; no line over 40 words.
+  - 4:14 AM MT: open step (8) is done and leaves the list; the figure's row and `CREDITS.md` name the route when the bay's outputs come onto `main` (addendum 007, rule 11; open step (7)).
+  - 4:14 AM MT: the twenty-seventh status, ticked at 4:06 AM MT, follows this commit as logged then: one mail, five copies from `out/work/attach/status27/`, the status as the turn's last message.
 
 ## From planning (Dec 1, 2026)
 
