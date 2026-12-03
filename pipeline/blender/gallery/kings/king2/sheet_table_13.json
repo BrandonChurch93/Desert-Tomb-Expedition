@@ -1,0 +1,63 @@
+{
+ "eye_left_of_picture": {
+  "eyeball_row_from_eyes_line_px": 2,
+  "opening_px": 6,
+  "opening_d": 0.094,
+  "opening_H": 0.0052,
+  "lid_plate_px": 6,
+  "lid_plate_d": 0.094,
+  "eyeball_lightness": 0.512,
+  "lid_lines_lightness": [
+   0.226,
+   0.236
+  ]
+ },
+ "eye_right_of_picture": {
+  "eyeball_row_from_eyes_line_px": 2,
+  "opening_px": 6,
+  "opening_d": 0.094,
+  "opening_H": 0.0052,
+  "lid_plate_px": 6,
+  "lid_plate_d": 0.094,
+  "eyeball_lightness": 0.77,
+  "lid_lines_lightness": [
+   0.285,
+   0.272
+  ]
+ },
+ "gold_face_width_H": {
+  "sheet": {
+   "0.885": 0.1366,
+   "0.87": 0.1177,
+   "0.852": 0.0077,
+   "0.84": 0.0687
+  },
+  "maps_still": {
+   "0.885": 0.1323,
+   "0.87": 0.0876,
+   "0.852": 0.0103,
+   "0.84": 0.061
+  }
+ },
+ "fingers_fist_round_the_roll": {
+  "gaps_rows_px": [
+   17,
+   39,
+   59
+  ],
+  "pitch_px": 21.0,
+  "pitch_H": 0.018
+ },
+ "gold_arm_lightness": {
+  "p05": 0.066,
+  "p50": 0.273,
+  "p95": 0.406,
+  "p05_over_p50": 0.241
+ },
+ "gold_arm_lightness_maps_still": {
+  "p05": 0.286,
+  "p50": 0.394,
+  "p95": 0.973,
+  "p05_over_p50": 0.727
+ }
+}

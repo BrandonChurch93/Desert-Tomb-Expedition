@@ -113,8 +113,12 @@ FINGER_SHEET = 0.0146                   # the fingers' pitch down the fist on th
 ANKLE_SMOOTH = 6                        # passes that even the ankle, where the calf's and the foot's scales meet (follow-up 9)
 KNUCKLE = 0.0045   # follow-up 12 (0.003 read as smooth rolls); follow-up 11: 0.003 (0.002 read as soft tubes) #                        # 0.004 until follow-up 10 (hard knuckles)
 SKULL_BACK = 0.55                       # the back half of the skull, drawn in under the cap (follow-up 7)
-NOSE_LONG, BROW_OUT, EYE_IN, FOLD_IN = 0.0, 0.15, 0.035, 0.07   # follow-up 12: BROW_OUT 0.10 to 0.15 (a heavier ridge), EYE_IN 0.06 to 0.035 (the eyes less deep in their hollows) #  # the nose is not made longer: on the sheet it ends 0.035 H under the eyes, on the mesh 0.041 H   # the face's large form, parts of the eyes' distance (follow-up 7)
+NOSE_LONG, BROW_OUT, EYE_IN, FOLD_IN = 0.0, 0.18, 0.045, 0.07   # follow-up 13: BROW_OUT 0.15 to 0.18 (the heavy brow; 0.22 read as a block), EYE_IN 0.035 to 0.045 (the eyes set deeper) #  # follow-up 12: BROW_OUT 0.10 to 0.15 (a heavier ridge), EYE_IN 0.06 to 0.035 (the eyes less deep in their hollows) #  # the nose is not made longer: on the sheet it ends 0.035 H under the eyes, on the mesh 0.041 H   # the face's large form, parts of the eyes' distance (follow-up 7)
 LID_OUT, LID_CREASE = 0.095, 0.075   # LID_OUT 0.065 until follow-up 11 (the lids as form)
+LID_PLATE = 0.094   # follow-up 13: the upper lid's plate from its edge to the crease (measure_sheet_13.py: the sheet's opening 0.094 d, its plate 0.094 d), part of the eyes' distance
+CHEEK_WIDE, CHEEK_FULL = 0.03, 0.05   # follow-up 13: the cheeks broader and fuller, parts of the eyes' distance (the gold face at 0.870 H: sheet 0.1177 H, mesh before 0.1152 H; 0.13 gave 0.1258 H)
+NAILS = []
+NAIL_SINK = 0.10   # follow-up 13: the nail's plate lies this part of the finger's half thickness under the skin round it
 LID_REACH = (0.50, 0.88)   # follow-up 12: the lids' rolls are whole to this part of the opening's half width and gone at that
 EYES_MEASURE = {}
 LID_LOW = 0.5   # follow-up 12: 0.9 to 0.5, so the lower rim hides less of the eye from below #  # the lower lid's rim, part of the upper lid's roll (0.6 until follow-up 11)
@@ -486,6 +490,36 @@ def make_body(H):
                 push = max(push, amp * math.exp(-q * q))
         if push:
             v.co += v.normal * push
+    # Follow-up 13: the nails as form. On each finger's last part, on the side away from the palm (found from the
+    # finger's own bend at its last joint), the nail's plate is laid flat and a little under the skin round it
+    # (NAIL_SINK of the finger's half thickness there), so its root and its sides stand as a low step. MPFB's own
+    # fingertip is moved; its place, its axes and its size go to the bake for the nail's groove in the normal map.
+    nails = []
+    for k in [k for k in lmk if k.startswith("kt_")]:
+        rest = k[3:]
+        kt, k3, k2 = lmk[k], lmk["kn3_" + rest], lmk["kn2_" + rest]
+        u = (kt - k3).normalized(); L = (kt - k3).length
+        bend = u - (k3 - k2).normalized()
+        perp = bend - u * bend.dot(u)
+        if perp.length < 0.03:
+            continue
+        dors = -perp.normalized(); side = u.cross(dors).normalized()
+        loc = []
+        for v in bm.verts:
+            q = v.co - k3
+            a = q.dot(u) / L
+            if -0.2 < a < 1.25 and (q - u * q.dot(u)).length < 0.9 * L:
+                loc.append((v, a, q.dot(side), q.dot(dors)))
+        top = [c for _, a, b, c in loc if 0.35 < a < 1.0]
+        if len(top) < 4:
+            continue
+        cmax = max(top); bmax = max(abs(b) for _, a, b, c in loc if 0.35 < a < 1.0)
+        for v, a, b, c in loc:
+            if 0.42 < a < 1.02 and c > 0.55 * cmax and abs(b) < 0.62 * bmax:
+                v.co += dors * ((0.92 - NAIL_SINK) * cmax - c) * 0.85      # the plate: flat, under the skin's height
+        nails += [*(k3 + u * (0.70 * L) + dors * (0.8 * cmax)), *u, *side, *dors, 0.30 * L, 0.62 * bmax]
+    NAILS[:] = nails
+    print(f"K2 nails: {len(nails) // 14} plates sunk by {NAIL_SINK} of the finger's half thickness")
     # Follow-up 8: nails, the creases at the joints and the toes' partings. MPFB's own hands and feet carry them, too
     # faintly to read at the statue's size: what stands out of the smoothed surface is made to stand out more
     # (each vertex is moved away from the mean of its neighbours, taken twice), on the hands and the feet only.
@@ -538,6 +572,8 @@ def make_body(H):
         v.co.z -= zmin
     for k in lmk:
         lmk[k].z -= zmin
+    for i in range(2, len(NAILS), 14):
+        NAILS[i] -= zmin
     # what the robe and the cape hide for good is not kept (the statue is hollow)
     gone = [v for v in HIDE["calf"] if v.co.z > F_HEM * H + 0.16] + [v for v in HIDE["upperarm"] if v.co.z > F_CAPE_BOT * H + 0.16]
     bmesh.ops.delete(bm, geom=gone, context="VERTS")
@@ -562,6 +598,25 @@ def sculpt_face(bm, lmk, H):
     tip = min((v for v in front if abs(v.co.x) < 0.1 * d and ze - 1.3 * d < v.co.z < ze - 0.2 * d), key=lambda v: v.co.y).co.copy()
     z_base = tip.z - 0.14 * d
     g = lambda q: math.exp(-q * q)
+    # Follow-up 13: broad cheeks. The head between the chin and the brow is made wider at the cheekbones' height
+    # (most at 0.55 d under the eyes' line), the face's front fully, the ears and what lies behind them by 0.42 of it
+    # (the sheet's head with its ears is 0.138 H wide, the mesh's 0.132 H); the cheeks' front also stands out fuller.
+    y_ear0 = lmk["head"].y
+    def cheek_w(zf):
+        xs = [abs(v.co.x) for v in front if abs(v.co.z - zf * H) < 0.004 * H and v.co.y < y_ear0 - 0.3 * d]
+        return 2.0 * max(xs) / H if xs else 0.0
+    cw0 = cheek_w(0.870)
+    for v in bm.verts:
+        p = v.co
+        if not (F_CHIN * H < p.z < ze + 0.6 * d) or abs(p.x) < 0.30 * d:
+            continue
+        wz = g((p.z - (ze - 0.55 * d)) / (0.42 * d))
+        t = min(1.0, max(0.0, (abs(p.x) - 0.30 * d) / (0.55 * d)))
+        wy = 1.0 if p.y < y_ear0 - 0.5 * d else max(0.42, 1.0 - 0.58 * (p.y - (y_ear0 - 0.5 * d)) / (0.5 * d))
+        p.x += math.copysign(CHEEK_WIDE * d * wz * t * t * (3 - 2 * t) * wy, p.x)
+        if p.y < y_ear0 - 0.5 * d:
+            p.y -= CHEEK_FULL * d * wz * g((abs(p.x) - 0.62 * d) / (0.30 * d))
+    print("K2 cheeks: the face's width at 0.870 H before %.4f H, now %.4f H (the sheet's gold face there 0.1177 H)" % (cw0, cheek_w(0.870)))
     for v in front:
         p = v.co
         ax = abs(p.x)
@@ -650,10 +705,15 @@ def sculpt_face(bm, lmk, H):
             wide = g((p.x - xc) / (0.34 * d))
             z_lo, z_up = edges(p.x)
             dy = dz = 0.0
-            dy -= LID_OUT * d * wx * g((p.z - (z_up + 0.045 * d)) / (0.050 * d))            # the upper lid's roll
+            # Follow-up 13: the upper lid as a plate with its crease by the sheet's measure (LID_PLATE: 0.094 d from
+            # the lid's edge to the dark line under the brow; until then the crease lay 0.16 d over the edge). A
+            # first try drew both edges together to the sheet's opening and laid the lids on the eyeball's dome: at
+            # 0.12 d the eyes read shut from the aisle, and the lids' inner rims came out before the eyeball as
+            # crumpled patches; taken out. The opening stays as measured on the mesh.
+            dy -= LID_OUT * d * wx * g((p.z - (z_up + 0.040 * d)) / (0.045 * d))            # the upper lid's plate, a roll
             wl = wx * g((p.z - (z_up + 0.030 * d)) / (0.075 * d))
             dz -= LID_DROP * d * wl; dy -= 0.35 * LID_DROP * d * wl                          # its edge a little down over the ball
-            dy += LID_CREASE * d * wide * g((p.z - (z_up + 0.160 * d)) / (0.050 * d))        # the crease over it, under the brow
+            dy += LID_CREASE * d * wide * g((p.z - (z_up + (LID_PLATE + 0.03) * d)) / (0.045 * d))   # the crease over it, under the brow
             dy -= LID_LOW * LID_OUT * d * wx * g((p.z - (z_lo - 0.035 * d)) / (0.040 * d))   # the lower lid's rim
             dy += 0.7 * LID_CREASE * d * wide * g((p.z - (z_lo - 0.120 * d)) / (0.045 * d))  # the crease under it
             p.y += dy; p.z += dz
@@ -1240,6 +1300,7 @@ def build():
         ax = (a.normalized() + b.normalized()).normalized()
         folds += [*lmk[k], *ax, (0.040 if "thumb" in k else 0.034)]
     ob["k2_folds"] = [float(q) for q in folds]
+    ob["k2_nails"] = [float(q) for q in NAILS]   # follow-up 13: each nail's middle, its three axes, half length, half width
     ob["k2_eye_rad"] = float(info["eye_rad"])   # for the bake's iris line (follow-up 11)
     ob["k2_base_three"] = [cx, y_sole, cz]
     os.makedirs(WORK, exist_ok=True)
