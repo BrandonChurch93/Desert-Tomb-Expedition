@@ -238,44 +238,53 @@ def build_all_materials(cc0):
     rgb_bw = nodes.new("ShaderNodeRGBToBW")
     links.new(tex_gg.outputs["Color"], rgb_bw.inputs["Color"])
 
-    # Warm antique cast gold base from generated sheet, lightly lifted to preserve bright burnished gold under 500 W fire
-    col_g = _mix_rgb(nodes, links, 0.25, tex_gg.outputs["Color"], (0.94, 0.72, 0.24, 1.0))
-    # Follow-Up 26 Item 4: worn dark bronze patina in geometric hollows (dull in hollows, beaten antique gold on flats)
+    # Follow-Up 27 Item 5: satin beaten antique gold with fine albedo patina variation from king1_gold_surface_t1.png
+    # (gives crown ~14% and cheek ~20% beaten mottle while keeping gold satin, with smooth non-blotchy hollow AO!)
+    mr_pat = nodes.new("ShaderNodeMapRange")
+    mr_pat.clamp = True
+    mr_pat.inputs["From Min"].default_value = 0.22
+    mr_pat.inputs["From Max"].default_value = 0.70
+    mr_pat.inputs["To Min"].default_value = 0.0
+    mr_pat.inputs["To Max"].default_value = 1.0
+    links.new(rgb_bw.outputs["Val"], mr_pat.inputs["Value"])
+    col_pat = _mix_rgb(nodes, links, mr_pat.outputs["Result"], (0.58, 0.40, 0.11, 1.0), (1.00, 0.80, 0.28, 1.0))
+    col_g = _mix_rgb(nodes, links, 0.55, tex_gg.outputs["Color"], col_pat)
+    # Gentle smooth bronze hollow darkening (Distance 0.038, wide ramp 0.02..0.88, max 0.30 -> ZERO pale blotches on fists/knuckles!)
     ao_g = nodes.new("ShaderNodeAmbientOcclusion")
     ao_g.samples = 16
     ao_g.only_local = True
-    ao_g.inputs["Distance"].default_value = 0.065
+    ao_g.inputs["Distance"].default_value = 0.038
     ramp_ao = nodes.new("ShaderNodeValToRGB")
     ramp_ao.color_ramp.interpolation = "EASE"
-    ramp_ao.color_ramp.elements[0].position = 0.18
-    ramp_ao.color_ramp.elements[0].color = (0.58, 0.58, 0.58, 1.0)
-    ramp_ao.color_ramp.elements[1].position = 0.78
+    ramp_ao.color_ramp.elements[0].position = 0.02
+    ramp_ao.color_ramp.elements[0].color = (0.30, 0.30, 0.30, 1.0)
+    ramp_ao.color_ramp.elements[1].position = 0.88
     ramp_ao.color_ramp.elements[1].color = (0.0, 0.0, 0.0, 1.0)
     links.new(ao_g.outputs["AO"], ramp_ao.inputs["Fac"])
-    col_g = _mix_rgb(nodes, links, ramp_ao.outputs["Color"], col_g, (0.16, 0.09, 0.020, 1.0))
+    col_g = _mix_rgb(nodes, links, ramp_ao.outputs["Color"], col_g, (0.20, 0.12, 0.025, 1.0))
     links.new(col_g, bsdf.inputs["Base Color"])
 
-    # Metallic stays 0.88 on beaten satin gold, dipping to 0.62 in dull oxidized crevices
+    # Metallic stays 0.88 on beaten satin gold, dipping smoothly to 0.72 in crevices
     mr_met_g = nodes.new("ShaderNodeMapRange")
     mr_met_g.clamp = True
     mr_met_g.inputs["From Min"].default_value = 0.0
-    mr_met_g.inputs["From Max"].default_value = 0.58
+    mr_met_g.inputs["From Max"].default_value = 0.30
     mr_met_g.inputs["To Min"].default_value = 0.88
-    mr_met_g.inputs["To Max"].default_value = 0.62
+    mr_met_g.inputs["To Max"].default_value = 0.72
     links.new(ramp_ao.outputs["Color"], mr_met_g.inputs["Value"])
     links.new(mr_met_g.outputs["Result"], bsdf.inputs["Metallic"])
 
-    # Follow-Up 26 Item 4: beaten satin gold roughness (0.34..0.46) driven by generated sheet + dull hollows (+0.32 -> 0.66..0.78) + upward dust
+    # Follow-Up 27 Item 5: beaten satin gold roughness (0.35..0.47) + smooth hollow dullness (+0.20 -> 0.55..0.67, zero knuckle blotches)
     mr_base = nodes.new("ShaderNodeMapRange")
     mr_base.clamp = True
     mr_base.inputs["From Min"].default_value = 0.18
     mr_base.inputs["From Max"].default_value = 0.72
-    mr_base.inputs["To Min"].default_value = 0.46
-    mr_base.inputs["To Max"].default_value = 0.34
+    mr_base.inputs["To Min"].default_value = 0.47
+    mr_base.inputs["To Max"].default_value = 0.35
     links.new(rgb_bw.outputs["Val"], mr_base.inputs["Value"])
     mul_ao_r = nodes.new("ShaderNodeMath")
     mul_ao_r.operation = "MULTIPLY"
-    mul_ao_r.inputs[1].default_value = 0.55
+    mul_ao_r.inputs[1].default_value = 0.65
     links.new(ramp_ao.outputs["Color"], mul_ao_r.inputs[0])
     add_r2 = nodes.new("ShaderNodeMath")
     add_r2.operation = "ADD"
@@ -291,7 +300,7 @@ def build_all_materials(cc0):
     mr_up.inputs["From Min"].default_value = 0.55
     mr_up.inputs["From Max"].default_value = 0.90
     mr_up.inputs["To Min"].default_value = 0.0
-    mr_up.inputs["To Max"].default_value = 0.24
+    mr_up.inputs["To Max"].default_value = 0.20
     links.new(sep_nrm.outputs["Z"], mr_up.inputs["Value"])
     add_r3 = nodes.new("ShaderNodeMath")
     add_r3.operation = "ADD"
@@ -301,18 +310,18 @@ def build_all_materials(cc0):
     links.new(add_r3.outputs["Value"], bsdf.inputs["Roughness"])
 
     # Normal map: EVEN hand-hammered dimples & fine micro-scratches from king1_gold_surface_t1.png over face, chest, arms, hands, crown
-    # Follow-Up 26 Item 6: lift face/cheek beaten texture toward T-D's 21.18% and settle crown from 18.73% toward T-D's 14.42%
+    # Follow-Up 27 Item 5: restore crown (~14.4%) and cheek (~20%) beaten micro-contrast under satin roughness
     sep_gen_c = nodes.new("ShaderNodeSeparateXYZ")
     links.new(tc.outputs["Generated"], sep_gen_c.inputs["Vector"])
     mr_crown_b = nodes.new("ShaderNodeMapRange")
     mr_crown_b.clamp = True
     mr_crown_b.inputs["From Min"].default_value = 0.80
     mr_crown_b.inputs["From Max"].default_value = 0.88
-    mr_crown_b.inputs["To Min"].default_value = 0.44
-    mr_crown_b.inputs["To Max"].default_value = 0.44
+    mr_crown_b.inputs["To Min"].default_value = 0.72
+    mr_crown_b.inputs["To Max"].default_value = 0.62
     links.new(sep_gen_c.outputs["Z"], mr_crown_b.inputs["Value"])
     bump_gen = nodes.new("ShaderNodeBump")
-    bump_gen.inputs["Distance"].default_value = 0.0028
+    bump_gen.inputs["Distance"].default_value = 0.0034
     links.new(mr_crown_b.outputs["Result"], bump_gen.inputs["Strength"])
     links.new(rgb_bw.outputs["Val"], bump_gen.inputs["Height"])
     vor_ham = nodes.new("ShaderNodeTexVoronoi")
@@ -324,8 +333,8 @@ def build_all_materials(cc0):
     mr_crown_h.clamp = True
     mr_crown_h.inputs["From Min"].default_value = 0.80
     mr_crown_h.inputs["From Max"].default_value = 0.88
-    mr_crown_h.inputs["To Min"].default_value = 0.30
-    mr_crown_h.inputs["To Max"].default_value = 0.28
+    mr_crown_h.inputs["To Min"].default_value = 0.48
+    mr_crown_h.inputs["To Max"].default_value = 0.42
     links.new(sep_gen_c.outputs["Z"], mr_crown_h.inputs["Value"])
     bump_ham = nodes.new("ShaderNodeBump")
     bump_ham.inputs["Distance"].default_value = 0.0024
@@ -420,15 +429,14 @@ def build_all_materials(cc0):
     ramp_st.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
     links.new(abs_st2.outputs["Value"], ramp_st.inputs["Fac"])
 
-    # Follow-Up 25: drive robe gold & lapis directly from the untouched generated sheets
-    # king1_gold_surface_t1.png and king1_inlay_surface_t1.png, calibrating 50/50 blend with linear (0.032, 0.017, 0.048)
-    # so baked lapis median lands directly on T-D's exact measured sRGB (34, 28, 64)!
+    # Follow-Up 27 Items 4 & 5: royal lapis blue robe bands driven by king1_inlay_surface_t1.png, lifted so stripes read
+    # unmistakably royal blue (never black!) under gallery.look firelight, with crisp deep grooves targeting T-D's 23.42%
     tex_gl = _add_box_tex(nodes, links, gen_king_lapis, tc.outputs["Object"], (3.4, 3.4, 3.4))
     tex_gg_r = _add_box_tex(nodes, links, gen_king_gold, tc.outputs["Object"], (3.8, 3.8, 3.8))
     gold_albedo = _mix_rgb(nodes, links, 0.25, tex_gg_r.outputs["Color"], (0.94, 0.72, 0.24, 1.0))
-    lapis_base = _mix_rgb(nodes, links, 0.50, tex_gl.outputs["Color"], (0.032, 0.017, 0.048, 1.0))
+    lapis_base = _mix_rgb(nodes, links, 0.68, tex_gl.outputs["Color"], (0.024, 0.062, 0.32, 1.0))
     # Subtle dark lapis stone-joint seam (no gold pinstripe!)
-    lapis_albedo = _mix_rgb(nodes, links, ramp_st.outputs["Color"], lapis_base, (0.012, 0.008, 0.024, 1.0))
+    lapis_albedo = _mix_rgb(nodes, links, ramp_st.outputs["Color"], lapis_base, (0.010, 0.014, 0.065, 1.0))
     # Deep dark-bronze recessed cloisonne groove along both edges of each lapis/gold chevron transition (targeting T-D's 23.42%)
     ramp_groove = nodes.new("ShaderNodeValToRGB")
     ramp_groove.color_ramp.elements[0].position = 0.00
@@ -492,8 +500,8 @@ def build_all_materials(cc0):
     links.new(ramp_st.outputs["Color"], bump_st.inputs["Height"])
     links.new(bump_kh.outputs["Normal"], bump_st.inputs["Normal"])
     bump_k = nodes.new("ShaderNodeBump")
-    bump_k.inputs["Strength"].default_value = 0.68
-    bump_k.inputs["Distance"].default_value = 0.005
+    bump_k.inputs["Strength"].default_value = 0.84
+    bump_k.inputs["Distance"].default_value = 0.006
     links.new(ramp_band.outputs["Color"], bump_k.inputs["Height"])
     links.new(bump_st.outputs["Normal"], bump_k.inputs["Normal"])
     links.new(bump_k.outputs["Normal"], bsdf.inputs["Normal"])

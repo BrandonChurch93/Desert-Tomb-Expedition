@@ -70,3 +70,8 @@
 - Prompt: `Seamless tileable flat orthographic PBR albedo texture sheet of ancient dark royal lapis-lazuli inlaid stone matching the dark indigo-blue chevron stripes and broad collar stone bands on the leftmost golden king statue in image 1 and the tomb inlays in image 2. Deep dark matte-polished royal indigo-navy lapis stone (muted dark blue, NOT bright neon blue) with subtle natural mineral grain and tiny sparse gold pyrite flecks, even across the entire sheet with NO border, NO text, NO watermark. Completely flat orthographic overhead lighting, zero perspective, zero specular glare.`
 - Why kept: Checked unmarked beside `T-D` and `LOOK`; seamless dark royal indigo-lapis stone (median sRGB `12, 19, 67`) with fine natural mineral grain and sparse gold pyrite flecks, calibrated in `bake_bay1_materials.py` to `T-D`'s measured lapis median (`34, 28, 64`).
 - Derived baked maps: baked jointly into `public/assets/gallery/bay1/maps/king_left1_{albedo,normal,orm}.png` via `pipeline/blender/look/bake_bay1_materials.py` (sha256s above).
+
+### Follow-Up 27 bake update (`bake_bay1_materials.py`, `ONLY_KING1=1`)
+- Softened `king_gold` ambient occlusion (`Distance=0.038`, `ramp_ao` `0.02..0.88`, max `0.30`, `mul_ao_r=0.65`) to eliminate pale blotches on fists and knuckles while keeping gold satin (`p10/p50/p90 = 0.427/0.451/0.635`).
+- Added hammered patina albedo modulation (`mr_pat` `0.22..0.70`) and raised `bump_gen` (`0.72` face/body, `0.62` crown) and `bump_ham` (`0.48` face/body, `0.42` crown) from `king1_gold_surface_t1.png`.
+- Lifted `king_lapis` robe band linear tint to `(0.024, 0.062, 0.32)` blended 68% with `king1_inlay_surface_t1.png` and raised `bump_k` to `0.84` so robe stripes read royal lapis blue (not black) at `gallery.look`.
