@@ -25,6 +25,8 @@ ap.add_argument("--size", type=int, default=2048)
 ap.add_argument("--samples", type=int, default=16)
 ap.add_argument("--fires", default="")
 ap.add_argument("--form", default="dn")
+ap.add_argument("--tags", default="", help="run tags to add together instead of the fires' own sheets, e.g. t1024_s64 (for comparing bakes of one fire)")
+ap.add_argument("--json", default="beauty.json")
 ap.add_argument("--white", type=float, default=0.0, help="stored-light value shown as white; 0 = measure")
 ap.add_argument("--out", default=os.path.join(C.OUT, "Desert Tomb Expedition - Bake Test Hall Six Fires - 1280x720.png"))
 a = ap.parse_args(C.script_args())
@@ -41,8 +43,11 @@ else:
 
 paths = []
 total = None
-for i in lit_fires:
-    rec = json.load(open(os.path.join(C.RUNS, "f%02d_%d_s%d.json" % (i, a.size, a.samples))))
+tags = [t for t in a.tags.split(",") if t] or ["f%02d_%d_s%d" % (i, a.size, a.samples) for i in lit_fires]
+if a.tags:
+    lit_fires = sorted({json.load(open(os.path.join(C.RUNS, t + ".json")))["fire"] for t in tags})
+for tag in tags:
+    rec = json.load(open(os.path.join(C.RUNS, tag + ".json")))
     grp = rec["denoised"] if a.form == "dn" else rec["raw"]
     p = os.path.join(C.RUNS, grp["files_kept"]["half_zip"])
     paths.append(p)
@@ -156,6 +161,6 @@ info = {"fires_lit": lit_fires, "fire_names": [area["fires"][i]["name"] for i in
         "view_transform": "AgX", "size": [scene.render.resolution_x, scene.render.resolution_y],
         "file": os.path.basename(a.out), "bytes": os.path.getsize(a.out),
         "how": "each surface emits (sum of the stored sheets) x (its plain colour); no light is traced"}
-with open(os.path.join(C.OUT, "beauty.json"), "w") as f:
+with open(os.path.join(C.OUT, a.json), "w") as f:
     json.dump(info, f, indent=1)
 print("BEAUTY", json.dumps(info))

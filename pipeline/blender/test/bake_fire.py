@@ -23,6 +23,8 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--fire", type=int, default=0)
 ap.add_argument("--size", type=int, default=1024)
 ap.add_argument("--samples", type=int, default=64)
+ap.add_argument("--clamp-indirect", type=float, default=0.0,
+                help="Cycles' cap on one bounce sample; 0 = none (the table's setting). A cap removes bright specks and loses a little light")
 ap.add_argument("--denoise", type=int, default=1,
                 help="1: also run the OpenImageDenoise denoiser on the baked sheet and store that too")
 ap.add_argument("--threads", type=int, default=4)
@@ -52,7 +54,7 @@ cy.transparent_max_bounces = 0
 cy.caustics_reflective = False
 cy.caustics_refractive = False
 cy.sample_clamp_direct = 0.0
-cy.sample_clamp_indirect = 0.0
+cy.sample_clamp_indirect = a.clamp_indirect
 # MEASURED in this test: Cycles' bake ignores the render denoiser switch in Blender 4.5.17
 # (the baked sheet is bit-for-bit the same with it on or off). So the denoiser is run
 # on the baked sheet afterwards, as its own step, and timed on its own.
@@ -188,7 +190,7 @@ for group, e in (("raw", enc), ("denoised", den)):
             file_hashes[group + "." + k] = hashlib.sha256(f.read()).hexdigest()
 
 rec = {
-    "tag": tag, "fire": a.fire, "fire_name": fires[a.fire].name, "size": n, "samples": a.samples,
+    "tag": tag, "fire": a.fire, "clamp_indirect": a.clamp_indirect, "fire_name": fires[a.fire].name, "size": n, "samples": a.samples,
     "denoise": bool(a.denoise), "denoiser": "OpenImageDenoise on the baked sheet, compositor node, no guide passes" if a.denoise else None,
     "denoise_seconds": denoise_seconds, "peak_rss_mb_after_denoise": peak_rss_after_denoise, "threads": a.threads, "seed": int(cfg["seed"]),
     "bake_type": "DIFFUSE, direct + indirect, colour left out", "bounces": C.DIFFUSE_BOUNCES,
