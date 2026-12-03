@@ -1,0 +1,340 @@
+// Phase 4 unit builder for Area 9 (The escape: Rising Sand, Sand Falls, Falling Masonry, Daylight Rescue).
+// Deterministic seeded PRNG, procedural Three.js geometry + PBR textures, zero external URLs, zero bpy.
+// Zero stand-ins (userData.isStandIn = false, userData.standin = false, userData.unit = 'escape', userData.areaId = '9').
+
+import * as THREE from 'three';
+import { hashString, SeededRandom, smoothNoise } from '../../core/random';
+import {
+  buildEscapeGeometry,
+  countGeometryTriangles,
+  type FallingPieceSeed,
+} from './geometry';
+import { createEscapeMaterials } from './materials';
+import {
+  ESCAPE_AREA_ID,
+  ESCAPE_BOUNDS,
+  ESCAPE_BUDGET,
+  ESCAPE_DEFAULT_SEED,
+  ESCAPE_FALLING_KING,
+  ESCAPE_LIGHTING,
+  ESCAPE_RAMP_SAND_ZONE,
+  ESCAPE_SAND_FLOOD_RANGE,
+  ESCAPE_UNIT,
+  type EscapeBudgetStats,
+  type EscapeTier,
+} from './spec';
+import { createEscapeTextureAtlas } from './textures';
+
+const DEG2RAD = Math.PI / 180;
+const SHIMMER_STREAM = hashString('escape.daylight.shimmer');
+const TREMOR_STREAM = hashString('escape.collapse.tremor');
+
+export interface EscapeBuildOptions {
+  readonly seed?: number;
+  readonly tier?: EscapeTier;
+  /** Initial escape progression in [0, 1] (defaults to 0.5 mid-escape S12 state). */
+  readonly initialProgress?: number;
+  /** Whether the escape overlay starts active/visible (defaults to true). */
+  readonly initialActive?: boolean;
+}
+
+export interface EscapeUnitResult {
+  readonly group: THREE.Group;
+  readonly meshes: THREE.Mesh[];
+  readonly lights: THREE.Light[];
+  readonly rescueSpotLight: THREE.SpotLight;
+  readonly moonLight: THREE.DirectionalLight;
+  readonly sandFloodInteriorMesh: THREE.Mesh;
+  readonly sandFloodRampMesh: THREE.Mesh;
+  readonly fallingKingMesh: THREE.Mesh;
+  readonly doorwayHeapMesh: THREE.Mesh;
+  readonly daylightShaftOuterMesh: THREE.Mesh;
+  readonly daylightShaftCoreMesh: THREE.Mesh;
+  readonly setEscapeProgress: (p: number) => void;
+  readonly getEscapeProgress: () => number;
+  readonly setActive: (active: boolean) => void;
+  readonly isActive: () => boolean;
+  readonly update: (t: number) => void;
+  readonly dispose: () => void;
+  readonly getBudgetStats: () => EscapeBudgetStats;
+}
+
+function clamp01(v: number): number {
+  if (!Number.isFinite(v)) return 0;
+  return v <= 0 ? 0 : v >= 1 ? 1 : v;
+}
+
+/**
+ * Builds the complete Phase 4 Escape Sequence (Area 9) overlay unit.
+ * 100% deterministic from `seed` and `tier`; stays well within unit caps (<= 30k tris, <= 30 draw calls, <= 24 MB textures).
+ */
+export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitResult {
+  const seed = options.seed ?? ESCAPE_DEFAULT_SEED;
+  const tier: EscapeTier = options.tier ?? 'rough';
+  const rng = new SeededRandom(seed);
+
+  const atlas = createEscapeTextureAtlas(seed, tier);
+  const materials = createEscapeMaterials(atlas);
+  const geom = buildEscapeGeometry(materials, rng, tier);
+
+  const group = new THREE.Group();
+  group.name = `area_${ESCAPE_AREA_ID}_${ESCAPE_UNIT}`;
+  group.userData = {
+    isStandIn: false,
+    standin: false,
+    unit: ESCAPE_UNIT,
+    areaId: ESCAPE_AREA_ID,
+    tier,
+    seed,
+  };
+
+  for (const m of geom.meshes) {
+    group.add(m);
+  }
+
+  // Blinding warm canyon-mouth daylight rescue light (group `openings`)
+  const rescueSpotLight = new THREE.SpotLight(
+    ESCAPE_LIGHTING.rescueDaylight.color,
+    ESCAPE_LIGHTING.rescueDaylight.maxIntensity * 0.5,
+    ESCAPE_LIGHTING.rescueDaylight.distance,
+    Math.PI / 3.4,
+    0.65,
+    ESCAPE_LIGHTING.rescueDaylight.decay,
+  );
+  rescueSpotLight.name = 'escape_canyon_daylight_rescue';
+  rescueSpotLight.position.set(
+    ESCAPE_LIGHTING.rescueDaylight.canyonMouthSource[0],
+    ESCAPE_LIGHTING.rescueDaylight.canyonMouthSource[1],
+    ESCAPE_LIGHTING.rescueDaylight.canyonMouthSource[2],
+  );
+  rescueSpotLight.target.position.set(
+    ESCAPE_LIGHTING.rescueDaylight.canyonMouthTarget[0],
+    ESCAPE_LIGHTING.rescueDaylight.canyonMouthTarget[1],
+    ESCAPE_LIGHTING.rescueDaylight.canyonMouthTarget[2],
+  );
+  rescueSpotLight.userData = {
+    isStandIn: false,
+    standin: false,
+    unit: ESCAPE_UNIT,
+    areaId: ESCAPE_AREA_ID,
+    lightGroup: 'openings',
+  };
+  group.add(rescueSpotLight, rescueSpotLight.target);
+
+  // High overhead moonlight for collapsed Area 2 canyon front (group `night`)
+  const moonLight = new THREE.DirectionalLight(
+    ESCAPE_LIGHTING.nightMoon.color,
+    ESCAPE_LIGHTING.nightMoon.intensity,
+  );
+  moonLight.name = 'escape_night_moon';
+  moonLight.position.set(
+    ESCAPE_LIGHTING.nightMoon.position[0],
+    ESCAPE_LIGHTING.nightMoon.position[1],
+    ESCAPE_LIGHTING.nightMoon.position[2],
+  );
+  moonLight.target.position.set(
+    ESCAPE_LIGHTING.nightMoon.target[0],
+    ESCAPE_LIGHTING.nightMoon.target[1],
+    ESCAPE_LIGHTING.nightMoon.target[2],
+  );
+  moonLight.userData = {
+    isStandIn: false,
+    standin: false,
+    unit: ESCAPE_UNIT,
+    areaId: ESCAPE_AREA_ID,
+    lightGroup: 'night',
+  };
+  group.add(moonLight, moonLight.target);
+
+  const lights: THREE.Light[] = [rescueSpotLight, moonLight];
+
+  // Mutable deterministic animation state
+  let progress = clamp01(options.initialProgress ?? 0.5);
+  let active = options.initialActive ?? true;
+  let lastTime = 0;
+
+  const dummyMat = new THREE.Matrix4();
+  const tmpPos = new THREE.Vector3();
+  const tmpQuat = new THREE.Quaternion();
+  const tmpScale = new THREE.Vector3();
+  const tmpEuler = new THREE.Euler(0, 0, 0, 'YXZ');
+
+  const updateInstancedFalling = (
+    mesh: THREE.InstancedMesh,
+    seeds: readonly FallingPieceSeed[],
+    t: number,
+  ): void => {
+    const activeScale = 0.25 + 0.75 * Math.min(1, progress * 1.4 + 0.15);
+    for (let i = 0; i < seeds.length; i++) {
+      const s = seeds[i];
+      const cycle = (s.phase + t * s.speed * (0.45 + 0.75 * progress) + progress * 0.55) % 1;
+      // Gravity-accelerated fall curve
+      const fallT = cycle * cycle;
+      const y = s.startY + (s.endY - s.startY) * fallT;
+      tmpPos.set(s.x, y, s.z);
+      tmpEuler.set(
+        s.rotX + (t * s.spinX + progress * 2.1),
+        s.rotY + (t * s.spinY + progress * 1.4),
+        s.rotZ + (t * s.spinZ + progress * 1.8),
+      );
+      tmpQuat.setFromEuler(tmpEuler);
+      tmpScale.set(s.scaleX * activeScale, s.scaleY * activeScale, s.scaleZ * activeScale);
+      dummyMat.compose(tmpPos, tmpQuat, tmpScale);
+      mesh.setMatrixAt(i, dummyMat);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+  };
+
+  const applyState = (t: number): void => {
+    group.visible = active;
+    rescueSpotLight.visible = active && progress > 0.01;
+    moonLight.visible = active;
+
+    // 1. Rising sculpted desert-sand flood planes (Areas 8..4 interior + Area 3 ramp)
+    const floodOffset =
+      ESCAPE_SAND_FLOOD_RANGE.minOffsetY +
+      (ESCAPE_SAND_FLOOD_RANGE.maxOffsetY - ESCAPE_SAND_FLOOD_RANGE.minOffsetY) * progress;
+    const waveHeave = Math.sin(t * 1.7 + seed * 0.31) * ESCAPE_SAND_FLOOD_RANGE.waveAmplitude * (0.3 + 0.7 * progress);
+
+    geom.sandFloodInteriorMesh.position.y = ESCAPE_BOUNDS.floorLevelInterior + floodOffset + waveHeave;
+    geom.sandFloodRampMesh.position.y =
+      ESCAPE_RAMP_SAND_ZONE.centre[1] + floodOffset * 0.72 + waveHeave * 0.65;
+
+    // Scroll sand flood texture gently as sand surges down the corridors
+    atlas.desertSand.map.offset.y = (t * 0.08 * (0.2 + progress)) % 1;
+
+    // 2. Gallery floor sand cones grow as ceiling sand pours down
+    const coneGrowth = 0.25 + 1.05 * progress;
+    geom.sandConesMesh.scale.set(0.55 + 0.55 * progress, coneGrowth, 0.55 + 0.55 * progress);
+
+    // 3. Pouring sand curtains scroll vertically and thicken with escapeProgress
+    atlas.sandCurtain.offset.y = (t * 0.95) % 1;
+    materials.sandCurtain.opacity = 0.14 + 0.64 * progress;
+
+    // 4. Toppling gallery king pivots smoothly from upright (0 deg) through 45 deg (p=0.5) to 76 deg (p=1)
+    const tiltDeg =
+      progress <= 0.5
+        ? ESCAPE_FALLING_KING.midTiltZDeg * (progress / 0.5)
+        : ESCAPE_FALLING_KING.midTiltZDeg +
+          (ESCAPE_FALLING_KING.maxTiltZDeg - ESCAPE_FALLING_KING.midTiltZDeg) * ((progress - 0.5) / 0.5);
+    geom.fallingKingMesh.rotation.z = -tiltDeg * DEG2RAD;
+
+    // 5. Doorway boulder heap drops/rises into full seal as escapeProgress approaches 1
+    const heapSeal = Math.min(1, Math.max(0, (progress - 0.15) / 0.85));
+    geom.doorwayHeapMesh.position.y = -(1 - heapSeal) * 1.15;
+    geom.doorwayHeapMesh.scale.set(1, 0.35 + 0.65 * heapSeal, 1);
+
+    // Subtle tremor on broken lintels
+    const tremor = smoothNoise(seed, TREMOR_STREAM, 0, t * 8.5) * 0.025 * (0.25 + 0.75 * progress);
+    geom.brokenLintelsMesh.position.set(tremor, Math.abs(tremor) * 0.5, 0);
+
+    // 6. Falling painted ceiling chunks & sandstone rubble blocks
+    updateInstancedFalling(geom.ceilingChunksMesh, geom.ceilingChunkSeeds, t);
+    updateInstancedFalling(geom.rubbleBlocksMesh, geom.rubbleBlockSeeds, t);
+
+    // 7. Rolling dust/haze sheets & swirling debris/sparks
+    const dustPulse = 0.9 + 0.1 * Math.sin(t * 0.9 + seed * 0.17);
+    materials.dustHazeSheet.opacity = (0.12 + 0.3 * progress) * dustPulse;
+    geom.dustSheetsMesh.position.x = Math.sin(t * 0.35) * 0.22;
+
+    const sparkSeeds = geom.debrisSparkSeeds;
+    for (let i = 0; i < sparkSeeds.length; i++) {
+      const sp = sparkSeeds[i];
+      const ang = sp.phase + t * sp.speed;
+      tmpPos.set(
+        sp.baseX + Math.sin(ang) * sp.radius,
+        sp.baseY + Math.cos(ang * 0.77) * sp.radius * 0.65,
+        sp.baseZ + Math.sin(ang * 0.63 + 1.2) * sp.radius,
+      );
+      tmpEuler.set(ang * 0.8, ang * 1.1, ang * 0.5);
+      tmpQuat.setFromEuler(tmpEuler);
+      const sScale = sp.scale * (0.4 + 0.6 * progress);
+      tmpScale.set(sScale, sScale, sScale);
+      dummyMat.compose(tmpPos, tmpQuat, tmpScale);
+      geom.debrisSparksMesh.setMatrixAt(i, dummyMat);
+    }
+    geom.debrisSparksMesh.instanceMatrix.needsUpdate = true;
+
+    // 8. Blinding warm canyon-mouth daylight rescue shaft intensifies toward exit rescue
+    const shimmer = 0.92 + 0.08 * smoothNoise(seed, SHIMMER_STREAM, 0, t * 2.4);
+    const rescueStrength = (0.22 + 0.78 * Math.pow(progress, 0.8)) * shimmer;
+    materials.daylightShaftOuter.opacity = 0.34 * rescueStrength;
+    materials.daylightShaftCore.opacity = 0.56 * rescueStrength;
+    rescueSpotLight.intensity = ESCAPE_LIGHTING.rescueDaylight.maxIntensity * rescueStrength;
+  };
+
+  const setEscapeProgress = (p: number): void => {
+    progress = clamp01(p);
+    applyState(lastTime);
+  };
+
+  const setActive = (nextActive: boolean): void => {
+    active = Boolean(nextActive);
+    applyState(lastTime);
+  };
+
+  const update = (t: number): void => {
+    lastTime = t;
+    applyState(t);
+  };
+
+  // Initialize deterministic state at t = 0
+  update(0);
+
+  // Compute exact budget stats
+  let triangles = 0;
+  for (const m of geom.meshes) {
+    const baseTris = countGeometryTriangles(m.geometry);
+    if (m instanceof THREE.InstancedMesh) {
+      triangles += baseTris * m.count;
+    } else {
+      triangles += baseTris;
+    }
+  }
+
+  const budgetStats: EscapeBudgetStats = {
+    triangles,
+    drawCalls: geom.meshes.length,
+    textureBytes: atlas.totalBytes,
+    textureMb: Number((atlas.totalBytes / (1024 * 1024)).toFixed(3)),
+    lights: lights.length,
+    meshes: geom.meshes.length,
+  };
+
+  const dispose = (): void => {
+    for (const d of geom.disposables) d.dispose();
+    materials.dispose();
+    atlas.dispose();
+  };
+
+  return {
+    group,
+    meshes: geom.meshes,
+    lights,
+    rescueSpotLight,
+    moonLight,
+    sandFloodInteriorMesh: geom.sandFloodInteriorMesh,
+    sandFloodRampMesh: geom.sandFloodRampMesh,
+    fallingKingMesh: geom.fallingKingMesh,
+    doorwayHeapMesh: geom.doorwayHeapMesh,
+    daylightShaftOuterMesh: geom.daylightShaftOuterMesh,
+    daylightShaftCoreMesh: geom.daylightShaftCoreMesh,
+    setEscapeProgress,
+    getEscapeProgress: () => progress,
+    setActive,
+    isActive: () => active,
+    update,
+    dispose,
+    getBudgetStats: () => budgetStats,
+  };
+}
+
+export {
+  ESCAPE_AREA_ID,
+  ESCAPE_BOUNDS,
+  ESCAPE_BUDGET,
+  ESCAPE_DEFAULT_SEED,
+  ESCAPE_UNIT,
+  type EscapeBudgetStats,
+  type EscapeTier,
+};
