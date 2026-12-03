@@ -57,14 +57,14 @@ const FAN_FRAG = /* glsl */ `
     float tailFade = pow(1.0 - smoothstep(0.18, 1.0, down), 0.85);
     float border = smoothstep(0.0, 0.10, vUv.x) * smoothstep(1.0, 0.90, vUv.x);
 
-    // Distinct bright diagonal god-rays separated by deep dark gaps (matches LOOK's streak-vs-gap contrast!)
+    // Fan of several narrow soft-edged shafts inside a faint broad golden wedge (matches LOOK's near & far fans)
     float rayAngle = (vUv.x - 0.5) / max(0.16 + down * 0.82, 0.16);
     float t = uTimeS * 0.18;
-    float r1 = 0.5 + 0.5 * sin(rayAngle * 17.5 + uSeed * 2.3 + t * 0.512);
-    float r2 = 0.5 + 0.5 * cos(rayAngle * 29.0 - uSeed * 1.7 - t * 0.818);
-    float r3 = 0.5 + 0.5 * sin(rayAngle * 9.5 + uSeed * 4.1 + t * 0.371);
-    float streakCore = pow(clamp(r1 * 0.58 + r2 * 0.27 + r3 * 0.15, 0.0, 1.0), 2.35);
-    float rays = 0.09 + 1.55 * streakCore;
+    float r1 = 0.5 + 0.5 * sin(rayAngle * 15.0 + uSeed * 2.3 + t * 0.512);
+    float r2 = 0.5 + 0.5 * cos(rayAngle * 24.0 - uSeed * 1.7 - t * 0.818);
+    float r3 = 0.5 + 0.5 * sin(rayAngle * 8.5 + uSeed * 4.1 + t * 0.371);
+    float streakCore = pow(clamp(r1 * 0.62 + r2 * 0.25 + r3 * 0.13, 0.0, 1.0), 1.80);
+    float rays = 0.16 + 1.38 * streakCore;
 
     vec3 w = vWorldPos * 1.05;
     float dust = 0.62
@@ -350,7 +350,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
         uTimeS: { value: 0 },
         uSeed: { value: tSeed },
         uFlicker: { value: 0 },
-        uOpacity: { value: 0.34 },
+        uOpacity: { value: 0.36 },
       },
       transparent: true,
       depthWrite: false,
@@ -444,7 +444,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   disposables.push(floorLayerGeo);
 
   const floorHeights = [0.06, 0.24, 0.46];
-  const floorOpacities = [0.24, 0.18, 0.12];
+  const floorOpacities = [0.30, 0.24, 0.18];
 
   for (let li = 0; li < floorHeights.length; li++) {
     const mat = new THREE.ShaderMaterial({
@@ -474,9 +474,9 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     disposables.push(mat);
   }
 
-  // 10 staggered floor-hugging billowing dust banks reaching closer to the viewer (z=-73..-89.5) with taller curling wisps
-  const bankGeo = new THREE.PlaneGeometry(7.6, 3.15, 1, 1);
-  bankGeo.translate(0, 1.575, 0);
+  // 10 staggered floor-hugging billowing dust banks reaching closer to the viewer (z=-73..-89.5) with warm golden wisps
+  const bankGeo = new THREE.PlaneGeometry(7.6, 2.95, 1, 1);
+  bankGeo.translate(0, 1.475, 0);
   disposables.push(bankGeo);
   const bankZs = [-73.2, -75.0, -76.8, -78.6, -80.4, -82.2, -84.0, -85.8, -87.6, -89.2];
   for (let bi = 0; bi < bankZs.length; bi++) {
@@ -486,7 +486,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       uniforms: {
         uTimeS: { value: 0 },
         uSeed: { value: (seed % 1000) * 0.7319 + 14.9 },
-        uOpacity: { value: 0.22 },
+        uOpacity: { value: 0.30 },
         uLayerPhase: { value: bi * 1.93 + 0.8 },
         uMode: { value: 1.0 },
         uTorchPos: { value: torchPositions },
