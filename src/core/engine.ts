@@ -1126,6 +1126,13 @@ export class Engine {
         const r = this.drawBlockoutFrame(true); // King 7
         return { ...r, view }; // King 7
       } // King 7
+      if (view === 'gallery.king7.feet') { // King 7 (right 1), in work: the same walker, eye height, looks down at the foot block
+        this.blockout?.galleryUnit?.setTier(this.tier); // King 7
+        this.setPhase3View('gallery.look'); // King 7
+        this.setCamera([1.3, -1.85, -74.75], [3.75, -2.58, -75.4], 22.0); // King 7
+        const r = this.drawBlockoutFrame(true); // King 7
+        return { ...r, view }; // King 7
+      } // King 7
       if (isPhase3View(view)) {
         this.blockout?.galleryUnit?.setTier(this.tier);
         this.setPhase3View(view);

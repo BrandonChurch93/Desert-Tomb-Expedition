@@ -4,15 +4,15 @@
    "height": 0.96,
    "sheet_span": 0.0384,
    "sheet_filled": 0.0384,
-   "mesh_span": 0.0114,
-   "mesh_filled": 0.0114
+   "mesh_span": 0.0401,
+   "mesh_filled": 0.0237
   },
   {
    "height": 0.964,
    "sheet_span": 0.0131,
    "sheet_filled": 0.0131,
-   "mesh_span": 0.0098,
-   "mesh_filled": 0.0098
+   "mesh_span": 0.0114,
+   "mesh_filled": 0.0114
   },
   {
    "height": 0.968,
@@ -33,7 +33,7 @@
    "sheet_span": 0.0417,
    "sheet_filled": 0.0025,
    "mesh_span": 0.0425,
-   "mesh_filled": 0.0082
+   "mesh_filled": 0.0098
   },
   {
    "height": 0.98,
@@ -46,15 +46,15 @@
    "height": 0.984,
    "sheet_span": 0.0482,
    "sheet_filled": 0.0204,
-   "mesh_span": 0.0474,
-   "mesh_filled": 0.018
+   "mesh_span": 0.0491,
+   "mesh_filled": 0.0213
   },
   {
    "height": 0.988,
    "sheet_span": 0.0458,
    "sheet_filled": 0.0196,
-   "mesh_span": 0.0474,
-   "mesh_filled": 0.0196
+   "mesh_span": 0.0491,
+   "mesh_filled": 0.0229
   },
   {
    "height": 0.992,
@@ -82,7 +82,7 @@
  },
  "filled_sum_above_dome": {
   "sheet": 0.1799,
-  "mesh": 0.1651
+  "mesh": 0.1872
  },
  "daggers_sheet": {
   "blade_r": [

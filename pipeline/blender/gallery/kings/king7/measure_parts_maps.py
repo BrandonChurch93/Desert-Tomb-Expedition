@@ -81,15 +81,10 @@ def px(a, uv):
 
 
 rows = {}
-print("frame check: fit error %.5f m, cy %.3f" % (fit_err, cy))
-for p in me.polygons:
-    if p.material_index not in gold_i:
-        continue
-    c = np.append(np.array(p.center), 1.0) @ A
-    nrm = np.array(p.normal) @ A[:3]
-    part = part_of(c, nrm)
-    if part is None:
-        continue
+PART = me.attributes["k7_part"].data if "k7_part" in me.attributes else None
+
+
+def add(part, p, nrm):
     u1 = np.mean([uv1[l].uv[:] for l in p.loop_indices], axis=0)
     u2 = np.mean([uv2[l].uv[:] for l in p.loop_indices], axis=0)
     a_, o_ = px(alb, u1), px(orm, u1)
@@ -98,6 +93,23 @@ for p in me.polygons:
         t = px(f, u2)
         light += float(np.mean(t[:3]) * (t[3] ** power) * rng)
     rows.setdefault(part, []).append(list(a_[:3] * 255) + [o_[2], o_[1], nrm[2], light, nrm[1]])
+
+
+print("frame check: fit error %.5f m, cy %.3f" % (fit_err, cy))
+for p in me.polygons:
+    if p.material_index not in gold_i:
+        continue
+    c = np.append(np.array(p.center), 1.0) @ A
+    nrm = np.array(p.normal) @ A[:3]
+    part = part_of(c, nrm)
+    if PART is not None:  # from round 10 the build numbers the band's own faces (2), the blades (1) and the gash (3)
+        k_ = int(round(PART[p.index].value))
+        own = {1: "blades, their own faces", 2: "neck band, its own faces", 3: "gash, its own faces"}.get(k_)
+        if own is not None:
+            add(own, p, nrm)
+    if part is None:
+        continue
+    add(part, p, nrm)
 out = {}
 arm = float(np.median(np.array(rows["upper arms"])[:, 6])) if "upper arms" in rows else 1.0
 for k, r in rows.items():

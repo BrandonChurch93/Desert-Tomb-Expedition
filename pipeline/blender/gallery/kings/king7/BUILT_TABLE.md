@@ -1,6 +1,6 @@
 # King 7: sheet against built, measured from the mesh by code
 
-Made by `measure_built.py` from the build's triangles (37486). Fractions of H = 3.5 m.
+Made by `measure_built.py` from the build's triangles (40974). Fractions of H = 3.5 m.
 
 | Height | sheet | built | built minus sheet |
 |---|---|---|---|

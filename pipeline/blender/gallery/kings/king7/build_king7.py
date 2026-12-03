@@ -1277,7 +1277,7 @@ def build():
                 fb_ = bm.faces.new([bm.verts.new(x) for x in q])
                 fb_.material_index = MAT_GOLD
                 fb_[L_PART] = 1.0
-        blades[side] = {"tip": tip, "fist": g, "handle_bottom": bot_fist}
+        blades[side] = {"tip": tip, "fist": g, "handle_bottom": bot_fist, "b0": b0}
 
     # --- finish: normals, turn to the aisle, move to the plinth ---
     bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
@@ -1294,6 +1294,35 @@ def build():
         "H": H, "hem_z": hem_f * H, "robe_front_y_hem": CY - b_hem, "robe_top_z": robe_top_f * H, "SB": SB, "SH": SH,
         "pose": info, "temple_half": temple,
     }
+    # Round 10: which way the faces look. Found by measure_parts_maps.py: the neck band's own faces looked down (the normal's
+    # up-part -0.68 at the median, 0.9 % of them looking up) and the fire sheets held no light on them or on the blades' facets
+    # (0.000 and 0.001 of the upper arms'). The cause: the last step turns every face outward by Blender's own rule, which has
+    # no answer for an open sheet (the band) or for a facet that shares no corner with another (the blades), so it turned them
+    # inside out. Now that rule is run here, and then the band is turned so that it looks up and each facet of a blade so that
+    # it looks away from the blade's own line.
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.normal_update()
+    band_f = [f_ for f_ in bm.faces if abs(f_[L_PART] - 2.0) < 0.5]
+    band_up = sum(f_.normal.z * f_.calc_area() for f_ in band_f) / max(1e-9, sum(f_.calc_area() for f_ in band_f))
+    turned = list(band_f) if band_up < 0.0 else []
+    n_facets = n_facets_turned = 0
+    for f_ in bm.faces:
+        if abs(f_[L_PART] - 1.0) < 0.5:
+            c_ = f_.calc_center_median()
+            q_best = None
+            for bl_ in blades.values():
+                d_ = bl_["tip"] - bl_["b0"]
+                q_ = c_ - (bl_["b0"] + d_ * ((c_ - bl_["b0"]).dot(d_) / d_.dot(d_)))
+                if q_best is None or q_.length < q_best.length:
+                    q_best = q_
+            n_facets += 1
+            if f_.normal.dot(q_best) < 0.0:
+                turned.append(f_)
+                n_facets_turned += 1
+    if turned:
+        bmesh.ops.reverse_faces(bm, faces=turned)
+    print("FACES_TURNED the neck band looked up by %.3f (area mean of the normal's up-part): %s; blade facets turned %d of %d"
+          % (band_up, "turned" if band_up < 0.0 else "left", n_facets_turned, n_facets))
     # geometry for the measuring script (king-local metres, before the turn)
     bm.verts.index_update()
     np.savez(os.path.join(OUT, "geom.npz"), verts=np.array([v.co[:] for v in bm.verts], dtype=np.float32),
@@ -1304,7 +1333,7 @@ def build():
     turn = Matrix.Rotation(math.radians(-90.0), 4, "Z")  # front -Y becomes -X: toward the aisle
     for v in bm.verts:
         v.co = (turn @ v.co) + base_bl
-    obj = make_object_from_bmesh("king7", bm, col, smooth=True)
+    obj = make_object_from_bmesh("king7", bm, col, smooth=True, recalc_normals=False)  # round 10: done above, by hand where Blender's rule has no answer
     for n in MAT_NAMES:
         m = bpy.data.materials.get(n) or bpy.data.materials.new(n)
         m.use_nodes = True

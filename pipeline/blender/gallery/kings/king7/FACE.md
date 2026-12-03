@@ -14,7 +14,7 @@ Fractions of H. Sheet: `measure_face.py` (`sheet_face.json`). Mesh: `face_measur
 | ear top | 0.8798 | 0.8839 | +0.0041 |
 | ear bottom | 0.8340 | 0.8365 | +0.0025 |
 | head width at the ears | 0.1333 | 0.1349 | +0.0016 |
-| jaw | 0.0818 | 0.0814 | -0.0004 |
+| jaw | 0.0818 | 0.0817 | -0.0001 |
 
 Eye width: the sheet's lid line (its dark run) is 0.0180 H on the lit side and 0.0139 H on the shaded side; the mesh's closed lid is 0.0255 H wide and 0.0097 H high where it shows. The two are not the same thing: the lid is wider than its line.
 
