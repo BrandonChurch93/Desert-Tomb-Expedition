@@ -1,0 +1,506 @@
+// Loader for the four in-work gold king statues in Area 7 (The gallery of kings):
+// - King 7 (right 1, origin/agent/king7-mpfb @ 27a8855, stand-in)
+// - King 6 (left 2, origin/agent/king6-mpfb @ b290075, stand-in)
+// - King 2 (right 2, origin/agent/king2-mpfb @ c3156a2, stand-in)
+// - King 3 (left 3, origin/agent/king3-mpfb @ e4b95aa, stand-in; leaning by KING3_LEAN_CONTACT)
+//
+// Uses the unified Gallery lighting law (src/world/gallery/lighting.ts):
+// - Each king's per-torch RGBM-pow4 fire sheets are summed into one HalfFloat sheet when lit torches change.
+// - Each king is registered as a gold target in GalleryEnvCapture (per-gold local capture at film tier;
+//   zone fallback at rough/headset).
+// - Zero constant floor; normalScale and reflection gains come from config/look.json.
+
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import {
+  applyGalleryFireLight,
+  computeBakeTint,
+  createGalleryLightUniforms,
+  GALLERY_LIGHTING_CONFIG,
+  type GalleryEnvCapture,
+  type GalleryLightUniforms,
+} from '../lighting';
+import { GALLERY_KING_X, GALLERY_KING_Y, GALLERY_KING_Z, KING3_LEAN_CONTACT } from '../spec';
+import { torchFlicker } from '../architecture/loader';
+
+const DEG2RAD = Math.PI / 180;
+
+export const KINGS_BASE_URL = '/assets/gallery/kings';
+export const KING_FIRE_BAKE_LAMP_COLOR: readonly [number, number, number] = [1.0, 0.5, 0.15];
+
+export interface KingFireSheetSpec {
+  readonly file: string;
+  readonly metaFile: string;
+  /** Index in the gallery's 16 torches (left 2..9 = 0..7, right 2..9 = 8..15). */
+  readonly torchIndex: number;
+}
+
+export interface InWorkKingSpec {
+  readonly id: 'king7' | 'king6' | 'king2' | 'king3';
+  readonly slot: 'right_1' | 'left_2' | 'right_2' | 'left_3';
+  readonly label: string;
+  readonly sourceBranch: string;
+  readonly sourceCommit: string;
+  readonly glb: string;
+  readonly albedo: string;
+  readonly normal: string;
+  readonly orm: string;
+  readonly fireSheets: readonly KingFireSheetSpec[];
+  readonly captureCenter: readonly [number, number, number];
+  /** World-space [minX, maxX, minY, maxY, minZ, maxZ] box used to hide this king's code-staging stand-in. */
+  readonly stagingClipBox: readonly [number, number, number, number, number, number];
+  /** True when the GLB is in local origin-at-soles space (+Z forward) rather than baked world coords. */
+  readonly localOriginPlacement?: {
+    readonly base: readonly [number, number, number];
+    readonly turnYDeg: number;
+    readonly tiltZDeg: number;
+    readonly offsetM: readonly [number, number, number];
+  };
+}
+
+export const IN_WORK_KINGS: readonly InWorkKingSpec[] = [
+  {
+    id: 'king7',
+    slot: 'right_1',
+    label: 'Gold king, right 1: King 7 (stand-in)',
+    sourceBranch: 'origin/agent/king7-mpfb',
+    sourceCommit: '27a8855',
+    glb: 'king7/king7.glb',
+    albedo: 'king7/king7_albedo.png',
+    normal: 'king7/king7_normal.png',
+    orm: 'king7/king7_orm.png',
+    fireSheets: [
+      { file: 'king7/king7_fires_left2.png', metaFile: 'king7/king7_fires_left2.json', torchIndex: 0 },
+      { file: 'king7/king7_fires_right2.png', metaFile: 'king7/king7_fires_right2.json', torchIndex: 8 },
+    ],
+    captureCenter: [3.7, -1.05, -75.4],
+    stagingClipBox: [3.05, 4.45, -2.85, 0.9, -76.1, -74.7],
+  },
+  {
+    id: 'king6',
+    slot: 'left_2',
+    label: 'Gold king, left 2: King 6 (stand-in)',
+    sourceBranch: 'origin/agent/king6-mpfb',
+    sourceCommit: 'b290075',
+    glb: 'king6/king6.glb',
+    albedo: 'king6/king6_albedo.png',
+    normal: 'king6/king6_normal.png',
+    orm: 'king6/king6_orm.png',
+    fireSheets: [
+      { file: 'king6/king6_fires_left2.png', metaFile: 'king6/king6_fires_left2.json', torchIndex: 0 },
+      { file: 'king6/king6_fires_left3.png', metaFile: 'king6/king6_fires_left3.json', torchIndex: 1 },
+    ],
+    captureCenter: [-3.7, -1.05, -78.9],
+    stagingClipBox: [-4.45, -3.05, -2.85, 0.9, -79.6, -78.2],
+  },
+  {
+    id: 'king2',
+    slot: 'right_2',
+    label: 'Gold king, right 2: King 2 (stand-in)',
+    sourceBranch: 'origin/agent/king2-mpfb',
+    sourceCommit: 'c3156a2',
+    glb: 'king2/king2.glb',
+    albedo: 'king2/king2_albedo.png',
+    normal: 'king2/king2_normal.png',
+    orm: 'king2/king2_orm.png',
+    fireSheets: [
+      { file: 'king2/king2_fire_right2.png', metaFile: 'king2/king2_fire_right2.json', torchIndex: 8 },
+      { file: 'king2/king2_fire_right3.png', metaFile: 'king2/king2_fire_right3.json', torchIndex: 9 },
+    ],
+    captureCenter: [3.7, -1.05, -78.9],
+    stagingClipBox: [3.05, 4.45, -2.85, 0.9, -79.6, -78.2],
+  },
+  {
+    id: 'king3',
+    slot: 'left_3',
+    label: 'Gold king, left 3: King 3 (stand-in, leaning)',
+    sourceBranch: 'origin/agent/king3-mpfb',
+    sourceCommit: 'e4b95aa',
+    glb: 'king3/king3.glb',
+    albedo: 'king3/maps/king3_albedo.png',
+    normal: 'king3/maps/king3_normal.png',
+    orm: 'king3/maps/king3_orm.png',
+    fireSheets: [
+      { file: 'king3/fires_left_3.png', metaFile: 'king3/fires_left_3.json', torchIndex: 1 },
+      { file: 'king3/fires_left_4.png', metaFile: 'king3/fires_left_4.json', torchIndex: 2 },
+      { file: 'king3/fires_right_3.png', metaFile: 'king3/fires_right_3.json', torchIndex: 9 },
+      { file: 'king3/fires_right_4.png', metaFile: 'king3/fires_right_4.json', torchIndex: 10 },
+    ],
+    captureCenter: [-3.7, -1.05, -82.25],
+    stagingClipBox: [-4.55, -2.95, -2.85, 0.9, -83.4, -80.9],
+    localOriginPlacement: {
+      base: [-GALLERY_KING_X, GALLERY_KING_Y - 1.75, GALLERY_KING_Z[2]!],
+      turnYDeg: 90,
+      tiltZDeg: KING3_LEAN_CONTACT.tiltZDeg,
+      offsetM: KING3_LEAN_CONTACT.offsetM,
+    },
+  },
+];
+
+const SUM_VERTEX = `
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  gl_Position = vec4( position.xy, 0.0, 1.0 );
+}`;
+
+const SUM_FRAGMENT = `
+uniform sampler2D tLayer;
+uniform float uScale;
+varying vec2 vUv;
+void main() {
+  vec4 t = texture2D( tLayer, vUv );
+  float a2 = t.a * t.a;
+  gl_FragColor = vec4( t.rgb * a2 * a2 * uScale, 1.0 );
+}`;
+
+async function loadTexture(
+  loader: THREE.TextureLoader,
+  url: string,
+  colorSpace: THREE.ColorSpace,
+): Promise<THREE.Texture> {
+  const tex = await loader.loadAsync(url);
+  tex.colorSpace = colorSpace;
+  tex.flipY = false;
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+export interface LoadedGalleryKing {
+  readonly spec: InWorkKingSpec;
+  readonly root: THREE.Object3D;
+  readonly material: THREE.MeshStandardMaterial;
+  readonly uniforms: GalleryLightUniforms;
+  readonly setLitTorches: (litFlags: readonly boolean[], timeS: number) => void;
+  readonly dispose: () => void;
+}
+
+export interface LoadedGalleryKings {
+  readonly group: THREE.Group;
+  readonly kings: readonly LoadedGalleryKing[];
+  readonly setLitTorches: (litFlags: readonly boolean[], timeS?: number) => void;
+  readonly dispose: () => void;
+}
+
+export interface LoadGalleryKingsOptions {
+  readonly baseUrl?: string;
+  readonly lit?: readonly boolean[];
+  readonly envCapture?: GalleryEnvCapture;
+}
+
+/**
+ * Hides the code-staging stand-in blocks for the loaded king slots via chained world-space
+ * fragment discard on `gallery_kings_*` meshes, leaving all other staging kings intact.
+ */
+export function hideLoadedKingsStaging(
+  stagingMeshes: readonly THREE.Mesh[],
+  loadedSpecs: readonly InWorkKingSpec[],
+): void {
+  if (loadedSpecs.length === 0) return;
+  const clipExpr = loadedSpecs
+    .map((spec, i) => {
+      const [minX, maxX, minY, maxY, minZ, maxZ] = spec.stagingClipBox;
+      return `bool inLoadedKing${i} = vKingsClipWorldPos.x >= ${minX.toFixed(3)} && vKingsClipWorldPos.x <= ${maxX.toFixed(3)} && vKingsClipWorldPos.y >= ${minY.toFixed(3)} && vKingsClipWorldPos.y <= ${maxY.toFixed(3)} && vKingsClipWorldPos.z >= ${minZ.toFixed(3)} && vKingsClipWorldPos.z <= ${maxZ.toFixed(3)};`;
+    })
+    .join('\n');
+  const anyHit = loadedSpecs.map((_, i) => `inLoadedKing${i}`).join(' || ');
+
+  const patched = new Set<THREE.Material>();
+  for (const mesh of stagingMeshes) {
+    if (!mesh.name.startsWith('gallery_kings_')) continue;
+    const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    for (const mat of mats) {
+      if (!mat || patched.has(mat)) continue;
+      patched.add(mat);
+      const prevCompile = mat.onBeforeCompile;
+      const prevKey = mat.customProgramCacheKey?.() ?? mat.type;
+      mat.customProgramCacheKey = () => `${prevKey}_hide_kings_${loadedSpecs.map((s) => s.id).join('_')}`;
+      mat.onBeforeCompile = (shader, renderer) => {
+        if (prevCompile) prevCompile(shader, renderer);
+        shader.vertexShader = shader.vertexShader
+          .replace(
+            '#include <common>',
+            `#include <common>
+            varying vec3 vKingsClipWorldPos;`,
+          )
+          .replace(
+            '#include <worldpos_vertex>',
+            `#include <worldpos_vertex>
+            vKingsClipWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;`,
+          );
+        shader.fragmentShader = shader.fragmentShader
+          .replace(
+            '#include <common>',
+            `#include <common>
+            varying vec3 vKingsClipWorldPos;`,
+          )
+          .replace(
+            '#include <clipping_planes_fragment>',
+            `#include <clipping_planes_fragment>
+            ${clipExpr}
+            if (${anyHit}) {
+              discard;
+            }`,
+          );
+      };
+      mat.needsUpdate = true;
+    }
+  }
+}
+
+async function loadSingleKing(
+  spec: InWorkKingSpec,
+  baseUrl: string,
+  gltfLoader: GLTFLoader,
+  texLoader: THREE.TextureLoader,
+  envCapture?: GalleryEnvCapture,
+): Promise<LoadedGalleryKing> {
+  const disposables: Array<{ dispose(): void }> = [];
+
+  const [gltf, albedo, normal, orm, fireLayers] = await Promise.all([
+    gltfLoader.loadAsync(`${baseUrl}/${spec.glb}`),
+    loadTexture(texLoader, `${baseUrl}/${spec.albedo}`, THREE.SRGBColorSpace),
+    loadTexture(texLoader, `${baseUrl}/${spec.normal}`, THREE.NoColorSpace),
+    loadTexture(texLoader, `${baseUrl}/${spec.orm}`, THREE.NoColorSpace),
+    Promise.all(
+      spec.fireSheets.map(async (sheet) => {
+        const [tex, metaResp] = await Promise.all([
+          loadTexture(texLoader, `${baseUrl}/${sheet.file}`, THREE.NoColorSpace),
+          fetch(`${baseUrl}/${sheet.metaFile}`),
+        ]);
+        const meta = (await metaResp.json()) as {
+          range?: number;
+          lightColor?: readonly [number, number, number];
+          lightColour?: readonly [number, number, number];
+        };
+        return {
+          torchIndex: sheet.torchIndex,
+          tex,
+          range: meta.range ?? 1.0,
+          lampColor: meta.lightColor ?? meta.lightColour ?? KING_FIRE_BAKE_LAMP_COLOR,
+        };
+      }),
+    ),
+  ]);
+
+  disposables.push(albedo, normal, orm);
+  for (const fl of fireLayers) disposables.push(fl.tex);
+
+  // Sum the king's lit fire layers into one HalfFloat sheet (512x512 = 2 MiB)
+  const sumTarget = new THREE.WebGLRenderTarget(512, 512, {
+    type: THREE.HalfFloatType,
+    format: THREE.RGBAFormat,
+    minFilter: THREE.LinearFilter,
+    magFilter: THREE.LinearFilter,
+    depthBuffer: false,
+    stencilBuffer: false,
+  });
+  sumTarget.texture.colorSpace = THREE.NoColorSpace;
+  sumTarget.texture.flipY = false;
+  disposables.push(sumTarget);
+
+  const sumScene = new THREE.Scene();
+  const sumCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const sumGeom = new THREE.PlaneGeometry(2, 2);
+  disposables.push(sumGeom);
+
+  const layerMaterials: Array<{ torchIndex: number; range: number; mat: THREE.ShaderMaterial }> = [];
+  for (const fl of fireLayers) {
+    const mat = new THREE.ShaderMaterial({
+      uniforms: { tLayer: { value: fl.tex }, uScale: { value: 0 } },
+      vertexShader: SUM_VERTEX,
+      fragmentShader: SUM_FRAGMENT,
+      blending: THREE.AdditiveBlending,
+      depthTest: false,
+      depthWrite: false,
+      toneMapped: false,
+    });
+    const quad = new THREE.Mesh(sumGeom, mat);
+    quad.frustumCulled = false;
+    mat.visible = false;
+    sumScene.add(quad);
+    layerMaterials.push({ torchIndex: fl.torchIndex, range: fl.range, mat });
+    disposables.push(mat);
+  }
+
+  let sumDirty = true;
+  const sumLayers = (renderer: THREE.WebGLRenderer): void => {
+    if (!sumDirty) return;
+    sumDirty = false;
+    const prevTarget = renderer.getRenderTarget();
+    const prevXr = renderer.xr.enabled;
+    const prevShadow = renderer.shadowMap.autoUpdate;
+    const prevAutoClear = renderer.autoClear;
+    const prevClear = new THREE.Color();
+    renderer.getClearColor(prevClear);
+    const prevAlpha = renderer.getClearAlpha();
+    renderer.xr.enabled = false;
+    renderer.shadowMap.autoUpdate = false;
+    renderer.autoClear = true;
+    renderer.setRenderTarget(sumTarget);
+    renderer.setClearColor(0x000000, 1);
+    renderer.clear();
+    renderer.render(sumScene, sumCamera);
+    renderer.setRenderTarget(prevTarget);
+    renderer.setClearColor(prevClear, prevAlpha);
+    renderer.autoClear = prevAutoClear;
+    renderer.shadowMap.autoUpdate = prevShadow;
+    renderer.xr.enabled = prevXr;
+  };
+
+  const lampColor = fireLayers[0]?.lampColor ?? KING_FIRE_BAKE_LAMP_COLOR;
+  const uniforms = createGalleryLightUniforms({
+    lightTex: sumTarget.texture,
+    bakeLampColor: lampColor,
+    fixedLightDistances: [
+      GALLERY_LIGHTING_CONFIG.torchLiveDistanceM,
+      GALLERY_LIGHTING_CONFIG.torchLiveDistanceM,
+    ],
+    secondFixedGlintScale: 1.0,
+  });
+  uniforms.uGalleryTint.value.copy(
+    computeBakeTint(GALLERY_LIGHTING_CONFIG.flameColorLinear, lampColor),
+  );
+
+  const material = new THREE.MeshStandardMaterial({
+    name: `${spec.id}_mat`,
+    map: albedo,
+    normalMap: normal,
+    normalScale: new THREE.Vector2(
+      GALLERY_LIGHTING_CONFIG.goldNormalScale,
+      GALLERY_LIGHTING_CONFIG.goldNormalScale,
+    ),
+    aoMap: orm,
+    aoMapIntensity: 1.0,
+    roughnessMap: orm,
+    roughness: 1.0,
+    metalnessMap: orm,
+    metalness: 1.0,
+  });
+  applyGalleryFireLight(material, {
+    uniforms,
+    instanced: false,
+    decodeRgbmPow4: false,
+  });
+  disposables.push(material);
+
+  const root = gltf.scene;
+  root.name = `gallery_built_${spec.id}`;
+
+  if (spec.localOriginPlacement) {
+    const p = spec.localOriginPlacement;
+    root.position.set(
+      p.base[0] + p.offsetM[0],
+      p.base[1] + p.offsetM[1],
+      p.base[2] + p.offsetM[2],
+    );
+    root.rotation.order = 'YXZ';
+    root.rotation.set(0, p.turnYDeg * DEG2RAD, p.tiltZDeg * DEG2RAD);
+  }
+
+  let hookedRenderer = false;
+  root.traverse((obj) => {
+    if (obj instanceof THREE.Mesh) {
+      obj.material = material;
+      obj.castShadow = false;
+      obj.receiveShadow = false;
+      obj.userData = {
+        standin: true,
+        isStandIn: true,
+        status: 'in work',
+        builtBy: 'blender',
+        areaId: '7',
+        unit: 'gallery',
+        partId: 'gallery.gold-kings-eight-designs',
+        kingId: spec.id,
+        slot: spec.slot,
+        sourceBranch: spec.sourceBranch,
+        sourceCommit: spec.sourceCommit,
+      };
+      if (!hookedRenderer) {
+        hookedRenderer = true;
+        const prevRender = obj.onBeforeRender;
+        obj.onBeforeRender = function (renderer, scene, camera, geometry, mat, group) {
+          sumLayers(renderer);
+          prevRender.call(this, renderer, scene, camera, geometry, mat, group);
+        };
+      }
+      disposables.push(obj.geometry);
+    }
+  });
+
+  if (envCapture) {
+    envCapture.registerGoldTarget({
+      id: spec.id,
+      object: root,
+      position: spec.captureCenter,
+      materials: [material],
+      uniforms,
+    });
+  }
+
+  const setLitTorches = (litFlags: readonly boolean[], timeS: number): void => {
+    for (const lm of layerMaterials) {
+      const on = Boolean(litFlags[lm.torchIndex]);
+      lm.mat.visible = on;
+      lm.mat.uniforms.uScale!.value = on ? lm.range * torchFlicker(lm.torchIndex, timeS) : 0;
+    }
+    sumDirty = true;
+  };
+
+  return {
+    spec,
+    root,
+    material,
+    uniforms,
+    setLitTorches,
+    dispose: () => {
+      for (const d of disposables) d.dispose();
+    },
+  };
+}
+
+export async function loadGalleryKings(
+  options: LoadGalleryKingsOptions = {},
+): Promise<LoadedGalleryKings> {
+  const baseUrl = options.baseUrl ?? KINGS_BASE_URL;
+  const gltfLoader = new GLTFLoader();
+  const texLoader = new THREE.TextureLoader();
+
+  const group = new THREE.Group();
+  group.name = 'gallery_in_work_kings';
+  group.userData = { standin: true, areaId: '7', unit: 'gallery', status: 'in work' };
+
+  const loaded = await Promise.all(
+    IN_WORK_KINGS.map((spec) =>
+      loadSingleKing(spec, baseUrl, gltfLoader, texLoader, options.envCapture).catch((err) => {
+        console.warn(`[gallery.kings] failed to load ${spec.id}:`, err);
+        return null;
+      }),
+    ),
+  );
+
+  const kings = loaded.filter((k): k is LoadedGalleryKing => k !== null);
+  const startLit = options.lit ?? [];
+  for (const k of kings) {
+    k.setLitTorches(startLit, 0);
+    group.add(k.root);
+  }
+
+  const setLitTorches = (litFlags: readonly boolean[], timeS = 0): void => {
+    for (const k of kings) {
+      k.setLitTorches(litFlags, timeS);
+    }
+  };
+
+  return {
+    group,
+    kings,
+    setLitTorches,
+    dispose: () => {
+      for (const k of kings) k.dispose();
+    },
+  };
+}

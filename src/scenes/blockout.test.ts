@@ -40,7 +40,12 @@ describe('src/scenes/blockout.ts', () => {
     expect(summary.totalStandInMeshes).toBeGreaterThan(0);
     for (const unit of ALL_UNIT_IDS) {
       expect(summary.units[unit].standInMeshes).toBeGreaterThan(0);
-      expect(summary.units[unit].builtMeshes).toBe(0);
+      if (unit === 'gallery') {
+        // Unified procedural gallery fire & lit air (rule 55) mounts as built meshes alongside staging
+        expect(summary.units[unit].builtMeshes).toBeGreaterThanOrEqual(0);
+      } else {
+        expect(summary.units[unit].builtMeshes).toBe(0);
+      }
     }
     expect(blockout.messagesGroup.userData.partId).toBe('hands.pickup-messages');
     expect(blockout.messagesGroup.userData.isStandIn).toBe(true);

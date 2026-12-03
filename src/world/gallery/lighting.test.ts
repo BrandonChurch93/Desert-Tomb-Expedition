@@ -1,6 +1,7 @@
 // Unit tests for the unified Gallery of Kings lighting module (src/world/gallery/lighting.ts).
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
+import lookConfig from '../../../config/look.json';
 import {
   applyGalleryFireLight,
   computeBakeTint,
@@ -10,13 +11,19 @@ import {
 
 describe('src/world/gallery/lighting (unified gallery fire lighting)', () => {
   it('reads flame colour and gains from config/look.json', () => {
-    expect(GALLERY_LIGHTING_CONFIG.flameColorLinear).toEqual([1.0, 0.69, 0.39]);
-    expect(GALLERY_LIGHTING_CONFIG.gain).toBe(1.25);
-    expect(GALLERY_LIGHTING_CONFIG.glow).toBe(0.3);
-    expect(GALLERY_LIGHTING_CONFIG.envKnee).toBe(0.2);
-    expect(GALLERY_LIGHTING_CONFIG.mirror).toBe(1.6);
-    expect(GALLERY_LIGHTING_CONFIG.torchLiveStrength).toBe(3.2);
-    expect(GALLERY_LIGHTING_CONFIG.torchLiveDistanceM).toBe(14.5);
+    const gl = lookConfig.galleryLighting;
+    expect(GALLERY_LIGHTING_CONFIG.flameColorLinear).toEqual(gl.flameColorLinear);
+    expect(GALLERY_LIGHTING_CONFIG.gain).toBe(gl.gain);
+    expect(GALLERY_LIGHTING_CONFIG.glow).toBe(gl.glow);
+    expect(GALLERY_LIGHTING_CONFIG.envKnee).toBe(gl.envKnee);
+    expect(GALLERY_LIGHTING_CONFIG.mirror).toBe(gl.mirror);
+    expect(GALLERY_LIGHTING_CONFIG.goldMirror).toBe(gl.goldMirror);
+    expect(GALLERY_LIGHTING_CONFIG.goldFirePointHdr).toBe(gl.goldFirePointHdr);
+    expect(GALLERY_LIGHTING_CONFIG.goldNormalScale).toBe(gl.goldNormalScale);
+    expect(GALLERY_LIGHTING_CONFIG.pillarNormalScale).toBe(gl.pillarNormalScale);
+    expect(GALLERY_LIGHTING_CONFIG.cobwebOpacity).toBe(gl.cobwebOpacity);
+    expect(GALLERY_LIGHTING_CONFIG.torchLiveStrength).toBe(gl.torchLiveStrength);
+    expect(GALLERY_LIGHTING_CONFIG.torchLiveDistanceM).toBe(gl.torchLiveDistanceM);
   });
 
   it('divides out each bake lamp colour cleanly against look.file flame colour', () => {

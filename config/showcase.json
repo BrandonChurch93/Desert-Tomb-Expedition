@@ -658,7 +658,7 @@
     },
     "layout": {
       "path": "world/layout.json",
-      "sha256": "b13ea3b00896bcd1a3a73e1f69b82854ac4328857955852946070d9155c170a8",
+      "sha256": "380fc1444f248e39c72c395e00c84e457fd4971a9fe219cba9a320f919f13f4c",
       "what": "the plan of the whole route, final: sizes, positions, the walker's path, where a walker is set back to, and the camera of every scene picture",
       "differences": 14
     },
