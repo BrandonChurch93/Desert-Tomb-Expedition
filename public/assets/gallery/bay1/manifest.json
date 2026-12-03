@@ -10,9 +10,9 @@
       "path": "public/assets/gallery/bay1/king_left1.glb",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "model",
-      "triangles": 34016,
-      "bytes": 1725836,
-      "sha256": "94e74fbd1ecb1dfa3ab2541bfa9f60e6b2e189dc4121d96174a735f801365a3c"
+      "triangles": 36490,
+      "bytes": 1867028,
+      "sha256": "e9c5ad8e84d79eb58650ce9744a693b146b99ca8b34db499c0fce2e95d629330"
     },
     {
       "path": "public/assets/gallery/bay1/plinth_left1.glb",
@@ -20,7 +20,7 @@
       "kind": "model",
       "triangles": 780,
       "bytes": 47988,
-      "sha256": "78ee232bceab64797462a4ff199f419f8b755a7763f025c94cb27658f9daa736"
+      "sha256": "96a2b90d10fb775bb9aa0b6da626c83d94819f3c647ba6a4798ead54eef94444"
     },
     {
       "path": "public/assets/gallery/bay1/pillar_left2.glb",
@@ -52,7 +52,7 @@
       "kind": "model",
       "triangles": 10892,
       "bytes": 728772,
-      "sha256": "d808fcc491ad9a88f8e07f5da856a6078502c747337e42c35a1b7776e47422cb"
+      "sha256": "219b0c71169c0a3a4738545c314a834bd740833a7fd0dd9769d3b52c203ea833"
     },
     {
       "path": "public/assets/gallery/bay1/maps/king_left1_albedo.png",
@@ -61,8 +61,8 @@
       "colorSpace": "sRGB",
       "width": 2048,
       "height": 2048,
-      "bytes": 1811465,
-      "sha256": "c270663bbffd1cd67c76822a018593af22a824aecf1618c4fd902e83b26db1c8"
+      "bytes": 1361300,
+      "sha256": "716332bb8f8be454f654be833247808f038ea21153e65d0330957177bcb5c9aa"
     },
     {
       "path": "public/assets/gallery/bay1/maps/king_left1_normal.png",
@@ -71,8 +71,8 @@
       "colorSpace": "linear",
       "width": 2048,
       "height": 2048,
-      "bytes": 2000199,
-      "sha256": "54db2626915581e3414a2799f94f4c60e260658bd20ccaff8004fe98ec4beba4"
+      "bytes": 1561173,
+      "sha256": "accf08f5074b90f74c34e91d2506eba94d7143228e5ad78a6025a57978b9f871"
     },
     {
       "path": "public/assets/gallery/bay1/maps/king_left1_orm.png",
@@ -81,8 +81,8 @@
       "colorSpace": "linear",
       "width": 2048,
       "height": 2048,
-      "bytes": 1915711,
-      "sha256": "74f56c87b132d8e75e3e5733b38baa20247041833abafe3982a720bab42a6a1b"
+      "bytes": 1454527,
+      "sha256": "3b4b357e4a05e7c92b2236574ef620bdb147026a23af75ad682481ac6cb849f8"
     },
     {
       "path": "public/assets/gallery/bay1/maps/plinth_left1_albedo.png",
@@ -121,8 +121,8 @@
       "colorSpace": "sRGB",
       "width": 1024,
       "height": 1024,
-      "bytes": 804207,
-      "sha256": "7c376198f6711e9f9ae09567fd543e0190616a3d67bc627489b826091960dd76"
+      "bytes": 857888,
+      "sha256": "98b34eb45c8c28399f409b307e9e686c463c480dcfd288c1cb92c1065449dcb6"
     },
     {
       "path": "public/assets/gallery/bay1/maps/pillar_left2_normal.png",
@@ -131,8 +131,8 @@
       "colorSpace": "linear",
       "width": 1024,
       "height": 1024,
-      "bytes": 633378,
-      "sha256": "b36cce0a01ed4196a7227bc502f416a8ebb61030587bedb357eef8d999129caa"
+      "bytes": 698118,
+      "sha256": "2508fa10b47f6c501a6fa0d40cd2ed73022977b872f3bf5c2c40db709bd3dfb9"
     },
     {
       "path": "public/assets/gallery/bay1/maps/pillar_left2_orm.png",
@@ -141,8 +141,8 @@
       "colorSpace": "linear",
       "width": 1024,
       "height": 1024,
-      "bytes": 819318,
-      "sha256": "4b2908f45e8a3c60150c08dfcc22e506699e3f281149469cb852cef0c28aaec9"
+      "bytes": 839178,
+      "sha256": "59b606e2a50318db8e83db63bbd35f78a2f56b09eabaeb01d8bb96832322f414"
     },
     {
       "path": "public/assets/gallery/bay1/maps/torch_left2_albedo.png",
@@ -243,16 +243,16 @@
       "colorSpace": "linear",
       "width": 1024,
       "height": 1024,
-      "bytes": 1343426,
-      "sha256": "6dddafa6a90cef252ffe64a8839720a720d6599d177fbd5dfee11d56bf4bbbab"
+      "bytes": 1323506,
+      "sha256": "f6ea546b1b7e449232cc02f98a9f2c32fc30f8c6784560a7ea3218bc067ca88b"
     },
     {
       "path": "public/assets/gallery/bay1/fires_left2.json",
       "partId": "ramp.wall-torches-in-holders",
       "kind": "lightmap_meta",
       "group": "fires",
-      "bytes": 527,
-      "sha256": "97ebe26c0abe53c2fccdc2f04cd9f3e82b574e24d48d45b582926b6c2b2a6682"
+      "bytes": 521,
+      "sha256": "280240dd72b8f5e4ea3650736b30742176dab9475a1d7f193b1726974d959cd0"
     }
   ]
 }

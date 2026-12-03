@@ -229,8 +229,8 @@ export function createBay1TorchFlame(
     meshes.push(mesh);
   }
 
-  // Local point light provides dynamic specular glint on hammered gold alongside the baked diffuse lightmap
-  const light = new THREE.PointLight(0xff8e36, 14.0, 12.0, 1.8);
+  // Local point light provides dynamic warm specular glint on hammered gold alongside the baked lightmap
+  const light = new THREE.PointLight(0xff9a44, 34.0, 16.0, 1.6);
   light.name = 'bay1_torch_left2_spec_light';
   light.position.set(firePosition[0], firePosition[1] + 0.1, firePosition[2]);
 
@@ -251,7 +251,7 @@ export function createBay1TorchFlame(
     meshes[1].position.set(0.008 + st.swayX * 0.7, 0.01, -0.006 + st.swayZ * 0.7);
     meshes[2].scale.set(0.95, st.stretchY * 0.90, 0.95);
     meshes[2].position.set(-0.005 + st.swayX * 0.45, 0.015, 0.005 + st.swayZ * 0.45);
-    light.intensity = 14.0 * st.flicker;
+    light.intensity = 34.0 * st.flicker;
     return st.flicker;
   };
 

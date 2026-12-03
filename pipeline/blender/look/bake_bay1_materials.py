@@ -224,48 +224,53 @@ def build_all_materials(cc0):
     metal = cc0["metal_plate_02"]
     patina = cc0["green_metal_rust"]
 
-    # 1. Hammered ancient gold (King 1 & Pillar shaft) — rich luminous yellow gold (kit/04-LOOK.md)
-    for mname, gold_tint, r_lo, r_hi, add_soot in [
-        ("king_gold", (0.98, 0.76, 0.22, 1.0), 0.16, 0.34, False),
-        ("pillar_gold", (0.95, 0.72, 0.20, 1.0), 0.18, 0.38, True),
+    # 1. Hammered aged antique gold (King 1 & Pillar shaft) — fine wear, darker creases, non-mirror roughness (T-D + LOOK)
+    for mname, gold_tint, r_lo, r_hi, add_soot, met_val, norm_str, ao_str in [
+        ("king_gold", (0.92, 0.78, 0.34, 1.0), 0.28, 0.52, False, 0.78, 0.58, 0.55),
+        ("pillar_gold", (0.92, 0.74, 0.26, 1.0), 0.24, 0.46, True, 0.80, 0.45, 0.45),
     ]:
         _, nodes, links, bsdf, _, tc = _make_base_shader(mname)
-        tex_m = _add_box_tex(nodes, links, metal["diff"], tc.outputs["Object"], (1.6, 1.6, 1.6))
-        col = _mix_rgb(nodes, links, 0.14, gold_tint, tex_m.outputs["Color"], blend="MULTIPLY")
-        col = _add_ao_dirt(nodes, links, col, dirt_col=(0.18, 0.10, 0.025, 1.0), strength=0.42, dist=0.20)
+        tex_m = _add_box_tex(nodes, links, metal["diff"], tc.outputs["Object"], (2.2, 2.2, 2.2))
+        col = _mix_rgb(nodes, links, 0.22, gold_tint, tex_m.outputs["Color"], blend="MULTIPLY")
+        col = _add_ao_dirt(nodes, links, col, dirt_col=(0.12, 0.08, 0.02, 1.0), strength=ao_str, dist=0.24)
         if add_soot:
             tex_s = _add_box_tex(nodes, links, sand["diff"], tc.outputs["Object"], (1.2, 1.2, 1.2))
             col = _add_floor_dust(nodes, links, col, tex_s.outputs["Color"], -3.52, -3.05, 0.55)
         links.new(col, bsdf.inputs["Base Color"])
-        bsdf.inputs["Metallic"].default_value = 0.84
-        _remap_roughness(nodes, links, metal["rough"], tc.outputs["Object"], (1.6, 1.6, 1.6), r_lo, r_hi, bsdf)
-        _wire_normal(nodes, links, metal["nor_gl"], tc.outputs["Object"], (1.6, 1.6, 1.6), 0.30, bsdf)
+        bsdf.inputs["Metallic"].default_value = met_val
+        _remap_roughness(nodes, links, metal["rough"], tc.outputs["Object"], (2.2, 2.2, 2.2), r_lo, r_hi, bsdf)
+        _wire_normal(nodes, links, metal["nor_gl"], tc.outputs["Object"], (2.2, 2.2, 2.2), norm_str, bsdf)
 
     # Load the 3 untouched generated surface sheets (logged in ASSETS.md, CREDITS.md & RECIPE.md)
     gen_king_sheath = load_generated_sheet("king_left1_chevron_inlay_gen.png")
     gen_pillar_bands = load_generated_sheet("pillar_left2_painted_bands_gen.png")
     gen_wall_mural = load_generated_sheet("wall_left_bay1_painting_gen.png")
 
-    # 2a. King 1 chevron/inlay sheath driven by generated surface sheet (T-D + LOOK reference)
+    # 2a. King 1 chevron/inlay robe driven by untouched generated surface sheet (T-D + LOOK reference)
     _, nodes, links, bsdf, _, tc = _make_base_shader("king_lapis")
     tex_ks = _add_uvsource_tex(nodes, links, gen_king_sheath, extension="REPEAT")
-    col = _add_ao_dirt(nodes, links, tex_ks.outputs["Color"], dirt_col=(0.06, 0.04, 0.02, 1.0), strength=0.32, dist=0.14)
+    hsv_ks = nodes.new("ShaderNodeHueSaturation")
+    hsv_ks.inputs["Hue"].default_value = 0.50
+    hsv_ks.inputs["Saturation"].default_value = 1.28
+    hsv_ks.inputs["Value"].default_value = 1.32
+    links.new(tex_ks.outputs["Color"], hsv_ks.inputs["Color"])
+    col = _add_ao_dirt(nodes, links, hsv_ks.outputs["Color"], dirt_col=(0.04, 0.06, 0.14, 1.0), strength=0.22, dist=0.14)
     links.new(col, bsdf.inputs["Base Color"])
     _wire_gen_gold_mask_pbr(
         nodes, links, tex_ks.outputs["Color"], bsdf,
-        met_hi=0.88, met_lo=0.06, r_gold=0.22, r_pigment=0.38, bump_str=0.45, bump_dist=0.007,
+        met_hi=0.76, met_lo=0.04, r_gold=0.34, r_pigment=0.46, bump_str=0.48, bump_dist=0.007,
     )
 
-    # 2b. King 1 collar/circlet inlays (turquoise cabochon, terracotta red, deep lapis inner collar band)
+    # 2b. King 1 collar/circlet inlays (sky-turquoise cabochons, terracotta red, royal lapis blue collar bands)
     for mname, tint, r_lo, r_hi, met in [
-        ("king_turquoise", (0.06, 0.64, 0.58, 1.0), 0.16, 0.34, 0.05),
-        ("king_terracotta", (0.58, 0.11, 0.06, 1.0), 0.34, 0.58, 0.02),
-        ("king_obsidian", (0.04, 0.12, 0.48, 1.0), 0.22, 0.42, 0.06),
+        ("king_turquoise", (0.08, 0.74, 0.90, 1.0), 0.18, 0.36, 0.04),
+        ("king_terracotta", (0.62, 0.14, 0.08, 1.0), 0.34, 0.56, 0.02),
+        ("king_obsidian", (0.08, 0.28, 0.88, 1.0), 0.22, 0.40, 0.05),
     ]:
         _, nodes, links, bsdf, _, tc = _make_base_shader(mname)
         tex_p = _add_box_tex(nodes, links, plaster["diff"], tc.outputs["Object"], (2.5, 2.5, 2.5))
-        col = _mix_rgb(nodes, links, 0.20, tint, tex_p.outputs["Color"], blend="MULTIPLY")
-        col = _add_ao_dirt(nodes, links, col, dirt_col=(0.02, 0.02, 0.03, 1.0), strength=0.32, dist=0.12)
+        col = _mix_rgb(nodes, links, 0.12, tint, tex_p.outputs["Color"], blend="MULTIPLY")
+        col = _add_ao_dirt(nodes, links, col, dirt_col=(0.02, 0.05, 0.14, 1.0), strength=0.24, dist=0.12)
         links.new(col, bsdf.inputs["Base Color"])
         bsdf.inputs["Metallic"].default_value = met
         _remap_roughness(nodes, links, plaster["rough"], tc.outputs["Object"], (2.5, 2.5, 2.5), r_lo, r_hi, bsdf)
@@ -470,9 +475,15 @@ def bake_part(low_name, res):
 
     scene = bpy.context.scene
     scene.render.bake.use_selected_to_active = True
-    scene.render.bake.cage_extrusion = 0.045
-    scene.render.bake.max_ray_distance = 0.12
-    scene.render.bake.margin = 10
+    if low_name == "king_left1":
+        # Tight cage avoids ray overshoot across curled fingers & knuckles (eliminates black jagged bake marks)
+        scene.render.bake.cage_extrusion = 0.008
+        scene.render.bake.max_ray_distance = 0.025
+        scene.render.bake.margin = 6
+    else:
+        scene.render.bake.cage_extrusion = 0.045
+        scene.render.bake.max_ray_distance = 0.12
+        scene.render.bake.margin = 10
     scene.render.bake.margin_type = "EXTEND"
 
     high_mats = [s.material for s in high.material_slots if s.material]
