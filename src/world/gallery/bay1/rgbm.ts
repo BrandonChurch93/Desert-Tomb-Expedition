@@ -100,9 +100,9 @@ export function applyRgbmPow4Lightmap(
           float lmA2 = lmRgbm.a * lmRgbm.a;
           float lmM = lmA2 * lmA2 * uBay1Range;
           vec3 lmLinear = lmRgbm.rgb * lmM * uBay1Intensity;
-          irradiance += lmLinear;
+          irradiance += lmLinear + vec3(0.055, 0.030, 0.010) * uBay1Intensity;
           // Feed path-traced warm torch bounce into indirect specular so metallic gold catches torchlight
-          radiance += lmLinear * 0.55;
+          radiance += lmLinear * 0.62 + vec3(0.085, 0.048, 0.016) * uBay1Intensity;
         }`,
       );
   };

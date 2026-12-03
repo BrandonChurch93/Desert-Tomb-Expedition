@@ -490,18 +490,18 @@ def build_king_left1_mpfb(area, col_low, col_high):
         chest_cx = 0.5 * (min(p.x for p in chest_verts) + max(p.x for p in chest_verts))
         chest_rx = 0.5 * (max(p.x for p in chest_verts) - min(p.x for p in chest_verts))
 
-        collar_z0 = sh_z - 0.015
-        collar_z1 = neck_z + 0.022
-        # Broad bands spanning both shoulders/clavicles and upper chest in lapis blue (4) and gold (0)
+        collar_z0 = sh_z + 0.010
+        collar_z1 = neck_z + 0.024
+        # Broad bands spanning both shoulders/clavicles and upper chest BEHIND the crossed forearms in lapis blue (4) and gold (0)
         c_prof = [
-            (0.00, 1.18, 1.06, 0.135, 0),  # outer gold rim
-            (0.16, 1.15, 1.01, 0.120, 4),  # wide lapis blue band
-            (0.36, 1.10, 0.94, 0.100, 0),  # gold band
-            (0.52, 1.04, 0.85, 0.082, 4),  # lapis blue band
-            (0.70, 0.96, 0.74, 0.060, 0),  # gold band
-            (0.84, 0.88, 0.62, 0.040, 4),  # inner lapis blue band
-            (0.94, 0.78, 0.50, 0.024, 0),  # gold neck rim
-            (1.00, 0.68, 0.42, 0.015, 0),  # inner collar seat
+            (0.00, 0.90, 1.08, 0.085, 0),  # outer gold rim
+            (0.16, 0.89, 1.03, 0.075, 4),  # wide lapis blue band
+            (0.36, 0.87, 0.96, 0.062, 0),  # gold band
+            (0.52, 0.84, 0.87, 0.050, 4),  # lapis blue band
+            (0.70, 0.80, 0.76, 0.036, 0),  # gold band
+            (0.84, 0.76, 0.64, 0.024, 4),  # inner lapis blue band
+            (0.94, 0.71, 0.52, 0.015, 0),  # gold neck rim
+            (1.00, 0.64, 0.42, 0.010, 0),  # inner collar seat
         ]
         n_c = 56 if high_detail else 36
         c_rings = []
@@ -552,11 +552,9 @@ def build_king_left1_mpfb(area, col_low, col_high):
                 by0, by1 = min(p.y for p in band_v), max(p.y for p in band_v)
                 scx = 0.5 * (bx0 + bx1)
                 scy = 0.5 * (by0 + by1)
-                # Clinging columnar taper: generous enough at hips (+0.036 m) so zero skin patches poke through,
-                # gently tapering inward toward the ankles so it never flares like a bell
-                ankle_taper = 0.82 + 0.18 * (t ** 0.55)
-                srx = max(0.18, 0.5 * (bx1 - bx0) + 0.036) * ankle_taper
-                sry = max(0.21, 0.5 * (by1 - by0) + 0.036) * ankle_taper
+                # Clinging columnar envelope: always clears MPFB torso, hips, thighs, and calves by +4.5 cm (ZERO skin poke-through)
+                srx = max(0.18, 0.5 * (bx1 - bx0) + 0.045)
+                sry = max(0.22, 0.5 * (by1 - by0) + 0.048)
             else:
                 scx, scy, srx, sry = 0.0, 0.0, 0.22, 0.27
             ring = []
