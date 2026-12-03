@@ -10,29 +10,29 @@
     110.0,
     110.0
   ],
-  "field_vertices": 2188,
+  "field_vertices": 2187,
   "stills": {
-    "out/work/stills/king3_world_close_r15b.png": {
-      "points": 777,
-      "median_srgb": [
-        79.0,
-        90.0,
-        38.0
-      ],
-      "hue_deg": 72.2,
-      "saturation": 0.581,
-      "blue_over_green": 0.419
-    },
     "out/work/stills/king3_world_close_r16.png": {
-      "points": 777,
+      "points": 781,
       "median_srgb": [
-        82.0,
-        94.0,
-        58.0
+        77.0,
+        92.0,
+        56.0
       ],
-      "hue_deg": 80.7,
-      "saturation": 0.381,
-      "blue_over_green": 0.619
+      "hue_deg": 85.7,
+      "saturation": 0.387,
+      "blue_over_green": 0.613
+    },
+    "out/work/stills/king3_world_close_r17.png": {
+      "points": 781,
+      "median_srgb": [
+        73.0,
+        90.0,
+        56.0
+      ],
+      "hue_deg": 90.1,
+      "saturation": 0.38,
+      "blue_over_green": 0.62
     }
   },
   "sheet_field_hue_deg": 180.0,

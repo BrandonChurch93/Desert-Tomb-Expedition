@@ -1,76 +1,77 @@
 {
  "what": "a camera place before King 3's face with no cobweb between; world axes of three.js, metres",
  "face_middle": [
-  -3.531,
+  -3.53,
   -0.114,
   -81.822
  ],
  "face_points": 416,
- "places_clear": 78,
+ "places_clear": 79,
  "camera": [
-  -2.774,
-  -0.27,
-  -83.447
+  -3.231,
+  -0.633,
+  -81.796
  ],
  "aim": [
-  -3.531,
+  -3.53,
   -0.114,
   -81.822
  ],
- "distance_m": 1.8,
- "turn_from_straight_before_him_deg(+ toward +z)": -65,
- "from_above_deg": -5,
+ "distance_m": 0.6,
+ "turn_from_straight_before_him_deg(+ toward +z)": 5,
+ "from_above_deg": -60,
+ "nearest_cobweb_vertex_m": 0.132,
  "face_points_behind_a_cobweb": 0,
  "next_places": [
   {
    "camera": [
-    -2.9,
-    -0.244,
-    -83.176
+    -3.281,
+    -0.547,
+    -81.8
    ],
-   "distance_m": 1.5,
-   "turn_deg": -65,
-   "from_above_deg": -5
+   "distance_m": 0.5,
+   "turn_deg": 5,
+   "from_above_deg": -60
   },
   {
    "camera": [
-    -2.647,
-    -0.297,
-    -83.718
+    -3.247,
+    -0.523,
+    -81.772
    ],
-   "distance_m": 2.1,
-   "turn_deg": -65,
-   "from_above_deg": -5
+   "distance_m": 0.5,
+   "turn_deg": 10,
+   "from_above_deg": -55
   },
   {
    "camera": [
-    -2.521,
-    -0.323,
-    -83.989
+    -3.234,
+    -0.633,
+    -81.77
    ],
-   "distance_m": 2.4,
-   "turn_deg": -65,
-   "from_above_deg": -5
+   "distance_m": 0.6,
+   "turn_deg": 10,
+   "from_above_deg": -60
   },
   {
    "camera": [
-    -2.816,
-    -0.297,
-    -83.788
+    -3.192,
+    -0.72,
+    -81.731
    ],
-   "distance_m": 2.1,
-   "turn_deg": -70,
-   "from_above_deg": -5
+   "distance_m": 0.7,
+   "turn_deg": 15,
+   "from_above_deg": -60
   },
   {
    "camera": [
-    -2.714,
-    -0.323,
-    -84.069
+    -3.284,
+    -0.547,
+    -81.779
    ],
-   "distance_m": 2.4,
-   "turn_deg": -70,
-   "from_above_deg": -5
+   "distance_m": 0.5,
+   "turn_deg": 10,
+   "from_above_deg": -60
   }
  ]
 }

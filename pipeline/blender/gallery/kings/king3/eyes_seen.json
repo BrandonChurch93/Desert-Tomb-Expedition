@@ -1,70 +1,70 @@
 {
  "before": {
-  "still": "out/work/stills/king3_world_close_r15b.png",
-  "balls_set_back_m": 0.0,
-  "face_gold_median": 0.5954,
-  "eyes": [
-   {
-    "centre_px": [
-     1352.8,
-     311.8
-    ],
-    "radius_px": 12.8,
-    "ball_pixels": 328,
-    "ball_median": 0.4876,
-    "ball_p10": 0.3469,
-    "rim_median": 0.5125,
-    "rim_p10": 0.4035
-   },
-   {
-    "centre_px": [
-     1301.6,
-     328.0
-    ],
-    "radius_px": 12.81,
-    "ball_pixels": 329,
-    "ball_median": 0.6705,
-    "ball_p10": 0.5008,
-    "rim_median": 0.6848,
-    "rim_p10": 0.6016
-   }
-  ],
-  "ball_median_over_face_median": 0.973,
-  "rim_p10_over_face_median": 0.844,
-  "ball_p10_over_face_median": 0.712
- },
- "after": {
   "still": "out/work/stills/king3_world_close_r16.png",
   "balls_set_back_m": 0.0,
-  "face_gold_median": 0.6109,
+  "face_gold_median": 0.6105,
   "eyes": [
    {
     "centre_px": [
      1352.8,
-     311.8
+     310.6
     ],
-    "radius_px": 12.8,
-    "ball_pixels": 328,
-    "ball_median": 0.5094,
-    "ball_p10": 0.3754,
-    "rim_median": 0.5211,
-    "rim_p10": 0.4093
+    "radius_px": 12.83,
+    "ball_pixels": 329,
+    "ball_median": 0.5155,
+    "ball_p10": 0.3893,
+    "rim_median": 0.5175,
+    "rim_p10": 0.4002
    },
    {
     "centre_px": [
-     1301.6,
-     328.0
+     1301.5,
+     326.8
     ],
-    "radius_px": 12.81,
-    "ball_pixels": 329,
-    "ball_median": 0.6829,
-    "ball_p10": 0.5089,
+    "radius_px": 12.84,
+    "ball_pixels": 330,
+    "ball_median": 0.681,
+    "ball_p10": 0.5046,
     "rim_median": 0.7039,
-    "rim_p10": 0.6033
+    "rim_p10": 0.6135
    }
   ],
-  "ball_median_over_face_median": 0.976,
-  "rim_p10_over_face_median": 0.829,
-  "ball_p10_over_face_median": 0.724
+  "ball_median_over_face_median": 0.98,
+  "rim_p10_over_face_median": 0.83,
+  "ball_p10_over_face_median": 0.732
+ },
+ "after": {
+  "still": "out/work/stills/king3_world_close_r17.png",
+  "balls_set_back_m": 0.0,
+  "face_gold_median": 0.6103,
+  "eyes": [
+   {
+    "centre_px": [
+     1352.8,
+     310.6
+    ],
+    "radius_px": 12.83,
+    "ball_pixels": 329,
+    "ball_median": 0.5181,
+    "ball_p10": 0.3857,
+    "rim_median": 0.5108,
+    "rim_p10": 0.404
+   },
+   {
+    "centre_px": [
+     1301.5,
+     326.8
+    ],
+    "radius_px": 12.84,
+    "ball_pixels": 330,
+    "ball_median": 0.6788,
+    "ball_p10": 0.5392,
+    "rim_median": 0.6974,
+    "rim_p10": 0.5968
+   }
+  ],
+  "ball_median_over_face_median": 0.981,
+  "rim_p10_over_face_median": 0.82,
+  "ball_p10_over_face_median": 0.758
  }
 }

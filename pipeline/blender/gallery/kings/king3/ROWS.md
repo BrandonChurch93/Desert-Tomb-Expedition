@@ -177,6 +177,53 @@ albedo, the mark on the cheek, the face's furrows, the eyes' rims and iris line,
 - The robe in the hall (point 1): `measure_world_robe.py` -> `world_robe.json`. MEASURED in the close still, median sRGB of the robe's field: (79, 90, 38), hue 72 degrees, blue over green 0.42 under the old light (`91e2206`); (82, 94, 58), hue 81 degrees, blue over green 0.62 on `b3e0326`; the sheet's and the albedo's (55, 110, 110), hue 180 degrees. No colour is changed for the hall.
 - Not begun, as ruled (point 7): the second state, a lighter copy for the levels of detail.
 
+## Round 17 (the lead's mail of Dec 3, 2026, 13:56 MST), in work
+
+- Merged: `origin/main` at `d8def62` as `3dfb6e9`, and once more before the world stills (`75db655`, merge `89aaab6`); the world stills stand on it.
+- The upper arms and shoulders (point 2). `measure_arm_inner.py` -> `arm_inner.json` reads the robe's outermost turquoise and the
+  gold between it and the outer edge on the sheet and on stills with maps, the same way on both. The table's 0.0947 (viewer's
+  right) holds the spear's shaft, which lies against the robe's edge there; read from pictures, rows 0.64 / 0.60, the gold
+  between is 0.0741 / 0.0710 on the sheet's viewer's right and 0.0787 / 0.0810 on its left; round 16 stood at 0.0786 / 0.0831
+  and 0.0794 / 0.0831, so both arms showed too broad, the right most, because the robe's edge lay too far in (0.078 to 0.084
+  against the sheet's 0.082 to 0.098). `build_king3.py`: the robe's edge at each armhole (`ARMHOLE_L` 0.0967, `ARMHOLE_R`
+  0.1047 H; 0.0917 on both before); each arm's outer edge fitted to its own side of the sheet; the upper arm's and the
+  shoulder's depth, front to back about the arm's bone, to `ARM_DEPTH` 0.72 of what it was (rows 0.64 to 0.56, outside 0.11 H:
+  0.132 / 0.151 / 0.155 / 0.141 / 0.134 H -> 0.096 / 0.127 / 0.131 / 0.115 / 0.105 H; the sheet gives no depth, the gold
+  between is 0.07 to 0.08 H broad). After: gold between, rows 0.64 / 0.62 / 0.60, from the still with maps:
+  viewer's right 0.0703 / 0.0771 / 0.0839 (sheet 0.0741 / 0.0817 / 0.0710), viewer's left 0.0733 / 0.0748 / 0.0801 (sheet
+  0.0787 / misread / 0.0810); the robe's edge at row 0.64: 0.0823 left (sheet 0.0821), 0.0930 right (sheet 0.0890); at row
+  0.60 on the viewer's right it reads 0.0847 against the sheet's 0.0982, where the spear's shaft lies on it in both pictures.
+  The outer edge at row 0.64: left 0.1556 (sheet 0.1608), right 0.1633 (sheet 0.1631). The clay's outline, mean difference
+  from the sheet (`measure_arm_outline.py`): 0.0037 -> 0.0035 H. The shoulders' tops still slope where the sheet's are round
+  (STATED, by eye beside the sheet).
+- The lids (point 3): `LID_CLOSE` 0.62 -> 0.43. MEASURED on the mesh by rays: the opening 1.7 r broad, 0.55 r -> 0.375 r high,
+  height over breadth 0.32 -> 0.221; the sheet's 0.224 (`sheet_lids.json`).
+- The fingers (point 4): the spear hand's fingers are thinner across (`KING3_FINGER_THICK_SPEAR` 1.30, the mace hand's stay at
+  1.45): the creases between them stood 0.0189 H apart on the clay against the sheet's 0.0169, the mace hand's 0.0158 against
+  0.0161 (`fingers_check.json`); the middle finger's second segment 0.0304 -> 0.0272 H. After, the creases' spacing: spear hand 0.0169 (sheet 0.0164 at this
+  round's columns), mace hand 0.0166 (sheet 0.0160); fist heights 0.0872 and 0.0879 against the sheet's 0.0867 and 0.0890. The mace hand's little finger
+  closes as the ring finger does (`GRIP_PINKY_FIST`), into the fist: its tip 0.0633 -> 0.0586 m from the shaft's line (R 0.030);
+  it lies beside the shaft still, not round it.
+- The gold's beaten planes (point 5): `measure_gold_relief.py` -> `gold_relief.json`: on both upper arms the luminance's band
+  at the planes' scale (2 to 8 cm) and at the fine scale (0.5 to 2 cm), standard deviation over the mean. Sheet 0.519 / 0.277;
+  round 15 0.435 / 0.268; round 16 0.544 / 0.346: the planes stood 1.05 of the sheet's and their sharp creases 1.25 of it.
+  `finish_king3.py`: the planes' relief softened (`KING3_GEN_GOLD2_SOFT` 4: a box of 9 texels of the tile, three times) and
+  0.0095 m to 1.0 (0.012 before). After: planes 0.548 (viewer's left 0.656 against the sheet's 0.568, right 0.441 against 0.471), fine 0.278: the
+  creases stand at the sheet's, the planes' band did not come down on the viewer's left, where it reads the arm's own
+  light and shade as well. A reading of pictures under their own lights, not a depth in metres.
+- The face's still (point 6): `find_face_view.py` -> `face_view.json`; the view `gallery.king3.face` in `src/core/engine.ts`
+  (lines marked King 3). The cobweb at pillar left 3 hangs as a sheet 0.24 m before his face. Three places were tried, each
+  with a still: (a) 1.8 m, 65 degrees round toward -z, 5 degrees from below: clear of cobwebs, but his own spear's blade and
+  the helmet's cheek piece hide the face; (b) 1.0 m, 60 degrees round toward +z, 30 degrees from below: clear of cobwebs,
+  but the mace's head hides the face; (c), the one kept: camera [-3.231, -0.633, -81.796], aim [-3.53, -0.114, -81.822] (the
+  face's middle), 50 degrees high, 0.6 m from the face, 5 degrees round toward +z, 60 degrees from below: none of the 416
+  points of the face lies behind a cobweb, the nearest cobweb's vertex is 0.132 m from the camera, and nothing of his own
+  stands between. By the search (0.5 to 2.4 m, within 40 degrees of straight before him, 60 below to 30 above) no place
+  nearer to level than 55 degrees from below is clear. The face is seen from under the chin there: it is no view to judge
+  the brow and the lids by; the still with maps from Blender shows the face from the front.
+- The generator (point 7): no new take this round; the gold stands at 2 of 4, the robe at 3 of 4.
+- Not begun, as ruled (point 8): the second state, a lighter copy for the levels of detail.
+
 ## Credits (row for `CREDITS.md`)
 
 King 3 stands on the MPFB row that `CREDITS.md` already has (MPFB v2.0.18, bundled base mesh, targets and rigs, CC0 1.0 Universal).
@@ -221,4 +268,4 @@ npx vitest run src/world/gallery/kings/king3.test.ts
 ## Lines outside King 3's folders (each marked with a comment that names King 3)
 
 - `src/world/gallery/index.ts`: none since the merge of `main` at `fa1d941`: the landing's shared `kings/loader.ts` loads and lights King 3 from his asset files; `king3.ts` is kept, with its test, and is not wired.
-- `src/core/engine.ts`: the views `gallery.king3.close` and `gallery.king3.feet` (from the aisle at foot height: `npm run still -- --view gallery.king3.feet --tier film --size 2720x1530 --name king3_world_feet`).
+- `src/core/engine.ts`: the views `gallery.king3.close` and `gallery.king3.feet` (from the aisle at foot height: `npm run still -- --view gallery.king3.feet --tier film --size 2720x1530 --name king3_world_feet`), and `gallery.king3.face` (his face close, no cobweb between: `npm run still -- --view gallery.king3.face --tier film --size 2720x1530 --name king3_world_face`).

@@ -7,9 +7,9 @@
  ],
  "face_points": 416,
  "face_middle": [
-  -3.5314,
-  -0.1135,
-  -81.822
+  -3.5299,
+  -0.1138,
+  -81.8221
  ],
  "face_bounds": [
   [
@@ -97,20 +97,20 @@
     ],
     [
      -3.2534,
-     -0.0708,
-     -81.6989
+     -0.0672,
+     -81.699
     ]
    ],
    "crossings_middle": [
-    -3.2998,
-    -0.1876,
-    -81.8256
+    -3.2999,
+    -0.1873,
+    -81.8257
    ],
-   "in_front_of_his_face_by_m": 0.243,
+   "in_front_of_his_face_by_m": 0.242,
    "sheets": [
     {
      "triangle": 82,
-     "face_points_behind": 125,
+     "face_points_behind": 124,
      "corners": [
       [
        -3.2603,
@@ -148,7 +148,7 @@
     },
     {
      "triangle": 91,
-     "face_points_behind": 75,
+     "face_points_behind": 76,
      "corners": [
       [
        -3.303,
@@ -262,7 +262,7 @@
     },
     {
      "triangle": 90,
-     "face_points_behind": 50,
+     "face_points_behind": 49,
      "corners": [
       [
        -3.303,
@@ -337,7 +337,7 @@
      ]
     }
    ],
-   "nearest_vertex_to_face_middle_m": 0.246
+   "nearest_vertex_to_face_middle_m": 0.245
   },
   {
    "id": "Cobwebs at pillar, left 4",
@@ -361,7 +361,7 @@
    ],
    "face_points_behind_a_sheet": 0,
    "crown_top_behind_a_sheet": false,
-   "nearest_vertex_to_face_middle_m": 1.288
+   "nearest_vertex_to_face_middle_m": 1.287
   },
   {
    "id": "Cobwebs at pillar, left 6",
@@ -385,7 +385,7 @@
    ],
    "face_points_behind_a_sheet": 0,
    "crown_top_behind_a_sheet": false,
-   "nearest_vertex_to_face_middle_m": 8.28
+   "nearest_vertex_to_face_middle_m": 8.279
   },
   {
    "id": "Cobwebs at pillar, left 7",
@@ -433,7 +433,7 @@
    ],
    "face_points_behind_a_sheet": 0,
    "crown_top_behind_a_sheet": false,
-   "nearest_vertex_to_face_middle_m": 7.619
+   "nearest_vertex_to_face_middle_m": 7.617
   },
   {
    "id": "Cobwebs at pillar, right 3",
@@ -457,7 +457,7 @@
    ],
    "face_points_behind_a_sheet": 0,
    "crown_top_behind_a_sheet": false,
-   "nearest_vertex_to_face_middle_m": 6.748
+   "nearest_vertex_to_face_middle_m": 6.746
   },
   {
    "id": "Cobwebs at pillar, right 5",
@@ -481,7 +481,7 @@
    ],
    "face_points_behind_a_sheet": 0,
    "crown_top_behind_a_sheet": false,
-   "nearest_vertex_to_face_middle_m": 8.441
+   "nearest_vertex_to_face_middle_m": 8.44
   },
   {
    "id": "Cobwebs at pillar, right 6",
@@ -505,7 +505,7 @@
    ],
    "face_points_behind_a_sheet": 0,
    "crown_top_behind_a_sheet": false,
-   "nearest_vertex_to_face_middle_m": 10.847
+   "nearest_vertex_to_face_middle_m": 10.846
   },
   {
    "id": "Cobwebs at pillar, right 8",
@@ -529,7 +529,7 @@
    ],
    "face_points_behind_a_sheet": 0,
    "crown_top_behind_a_sheet": false,
-   "nearest_vertex_to_face_middle_m": 16.851
+   "nearest_vertex_to_face_middle_m": 16.85
   }
  ]
 }
