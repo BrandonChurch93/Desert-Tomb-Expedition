@@ -1,7 +1,16 @@
-// Grey stand-in blockout of the entire Desert Tomb Expedition route (Areas 1..9, including 4a treasury).
+// Blockout & Phase 3 integrated scene of the entire Desert Tomb Expedition route (Areas 1..9, including 4a treasury).
 // Every dimension and coordinate is read directly from world/layout.json via src/scenes/colliders.ts.
-// Every mesh flags itself as a stand-in (userData.standin = true).
-// Deterministic: no wall clock, no Math.random.
+// Phase 3 units wired with ZERO stand-ins (userData.standin = false, userData.isStandIn = false):
+//   - Area 7 (gallery): src/world/gallery/
+//   - Giant scorpion hero rig (scorpion): src/creatures/scorpion.ts
+//   - Explorer hands, tools, and iron torch holders (hands): src/hands/
+// Phase 3 Review stop 1 sightline samples wired alongside non-overlapping fallback stand-ins:
+//   - Area 8 (burial): src/scenes/burial/sample/
+//   - Area 6 (keyroom): src/scenes/keyroom/sample/
+//   - Area 5 (bridge): src/scenes/bridge/sample/
+//   - Area 4 (pillars): src/scenes/pillars/sample/
+// Remaining fallback meshes flag themselves as stand-ins (userData.standin = true, userData.isStandIn = true).
+// Deterministic: seeded PRNG only, no wall clock, no Math.random.
 
 import * as THREE from 'three';
 import {
@@ -20,19 +29,37 @@ import {
   ALL_TOOL_IDS,
   INITIAL_TOOL_POSITIONS,
   IRON_TORCH_HOLDERS,
+  HandsMaterialLibrary,
+  buildBronzeKey,
+  buildExplorerBrush,
+  buildExplorerHandsPair,
+  buildGoldMask,
+  buildPitchTorch,
+  buildPryBar,
+  buildSunDisc,
+  buildTorchHolderMesh,
   createFloatingWordSprite,
+  type ExplorerHandsPair,
   type ToolId,
   type ToolSystemState,
+  type TorchAsset,
+  type TorchHolderAsset,
+  type TorchHolderVariant,
   type WorldMessagePlacement,
-} from '../hands/tools';
+} from '../hands';
 import {
   buildGalleryLookSample,
   type GalleryBuildResult,
 } from '../world/gallery';
+import { ScorpionRig } from '../creatures/scorpion';
+import { buildBurialSample, type BurialSampleResult } from './burial/sample';
+import { buildKeyroomSample, type KeyroomSampleResult } from './keyroom/sample';
+import { buildBridgeSample, type BridgeSampleResult } from './bridge/sample';
+import { buildPillarsSample, type PillarsSampleResult } from './pillars/sample';
 
 const DEG2RAD = Math.PI / 180;
 
-/** Matte grey palette by solid kind so every room and prop is readable on stand-ins. */
+/** Matte grey palette by solid kind so every remaining stand-in room and prop is readable. */
 const GREY_BY_KIND: Record<string, number> = {
   floor: 0x6f6f6f,
   platform: 0x7c7c7c,
@@ -47,6 +74,41 @@ const GREY_BY_KIND: Record<string, number> = {
   void: 0x161616,
 };
 
+export type SightlineSampleUnit = 'burial' | 'keyroom' | 'bridge' | 'pillars';
+
+export interface SightlineSamplesMap {
+  burial: BurialSampleResult;
+  keyroom: KeyroomSampleResult;
+  bridge: BridgeSampleResult;
+  pillars: PillarsSampleResult;
+}
+
+export interface Phase3UnitStandInSummary {
+  unit: string;
+  totalMeshes: number;
+  builtMeshes: number;
+  standInMeshes: number;
+}
+
+export interface Phase3SightlineSummary {
+  areaId: string;
+  unit: SightlineSampleUnit;
+  sampleMeshes: number;
+  replacedSolids: number;
+  fallbackStandInMeshes: number;
+  triangles: number;
+  drawCalls: number;
+}
+
+export interface Phase3SceneSummary {
+  seed: number;
+  gallery: Phase3UnitStandInSummary;
+  scorpion: Phase3UnitStandInSummary;
+  hands: Phase3UnitStandInSummary;
+  sightlineSamples: Record<SightlineSampleUnit, Phase3SightlineSummary>;
+  allCoreUnitsZeroStandIns: boolean;
+}
+
 export interface AreaBlockout {
   areaId: string;
   unit: string;
@@ -55,6 +117,8 @@ export interface AreaBlockout {
   meshes: THREE.Mesh[];
   lights: THREE.Light[];
   bounds: LayoutArea['bounds'];
+  sampleGroup?: THREE.Group;
+  replacedSolidNames?: string[];
 }
 
 export interface MechanismVisualRefs {
@@ -64,7 +128,7 @@ export interface MechanismVisualRefs {
   pillarsFarDoorRight: THREE.Mesh | null;
   pillarsFarDoorBaseX: [number, number];
   mirrors: THREE.Mesh[];
-  bridgePlatform: THREE.Mesh | null;
+  bridgePlatform: THREE.Object3D | null;
   bridgeBasePos: THREE.Vector3;
   blades: THREE.Mesh[];
   bladeBaseY: number[];
@@ -74,36 +138,69 @@ export interface MechanismVisualRefs {
   keyRoomSpikes: THREE.Mesh | null;
   keyRoomKey: THREE.Mesh | null;
   keyRoomBaseY: { entry: number; far: number; ceiling: number; spikes: number };
-  scorpionMesh: THREE.Mesh | null;
-  sarcophagusLid: THREE.Mesh | null;
+  scorpionMesh: THREE.Object3D | null;
+  sarcophagusLid: THREE.Object3D | null;
   sarcophagusLidBaseX: number;
   burialMaskMesh: THREE.Mesh | null;
   escapeOnlyMeshes: THREE.Mesh[];
   risingSandPlanes: Map<Exclude<EscapeRoomId, 'outside'>, THREE.Mesh>;
 }
 
+/** Stamps both `standin = false` and `isStandIn = false` on an object tree without erasing existing metadata. */
+function markBuiltTree(
+  root: THREE.Object3D,
+  extraUserData: Record<string, unknown> = {},
+): THREE.Mesh[] {
+  const meshes: THREE.Mesh[] = [];
+  root.traverse((obj) => {
+    obj.userData = {
+      ...obj.userData,
+      ...extraUserData,
+      standin: false,
+      isStandIn: false,
+    };
+    if (obj instanceof THREE.Mesh) {
+      meshes.push(obj);
+    }
+  });
+  return meshes;
+}
+
 export class BlockoutScene {
+  readonly seed: number;
   readonly root = new THREE.Group();
   readonly areas = new Map<string, AreaBlockout>();
   readonly colliders: BoxCollider[];
   readonly colliderHelpersGroup = new THREE.Group();
   readonly holdersGroup = new THREE.Group();
   readonly toolsGroup = new THREE.Group();
+  readonly handsGroup = new THREE.Group();
   readonly messagesGroup = new THREE.Group();
   readonly refs: MechanismVisualRefs;
-  readonly toolMeshes = new Map<ToolId, THREE.Mesh>();
+  readonly toolMeshes = new Map<ToolId, THREE.Object3D>();
   readonly stats = { triangles: 0, meshes: 0, textureMb: 0, lights: 0 };
 
+  readonly scorpionRig!: ScorpionRig;
+  readonly handsPair!: ExplorerHandsPair;
+  readonly torchAsset!: TorchAsset;
+  readonly torchHolderAssets: TorchHolderAsset[] = [];
+  readonly sightlineSamples!: SightlineSamplesMap;
+
   private materials = new Map<string, THREE.MeshStandardMaterial>();
+  private handsMaterials: HandsMaterialLibrary;
   private disposables: Array<{ dispose(): void }> = [];
   private messageSprites = new Map<string, THREE.Sprite>();
   private hemiLight: THREE.HemisphereLight | null = null;
   private sunLight: THREE.DirectionalLight | null = null;
   private galleryLookSample: GalleryBuildResult | null = null;
 
-  constructor() {
+  constructor(seed = 1) {
+    this.seed = seed >>> 0;
     this.root.name = 'desert-tomb-blockout';
     this.colliders = buildLayoutColliders();
+    this.handsMaterials = new HandsMaterialLibrary(this.seed, 128);
+    this.disposables.push(this.handsMaterials);
+
     this.refs = {
       tombDoorSlab: null,
       tombDoorBaseY: 1.6,
@@ -129,9 +226,24 @@ export class BlockoutScene {
       risingSandPlanes: new Map(),
     };
 
+    const burialSample = buildBurialSample(this.seed);
+    const keyroomSample = buildKeyroomSample(this.seed);
+    const bridgeSample = buildBridgeSample(this.seed);
+    const pillarsSample = buildPillarsSample(this.seed);
+    this.sightlineSamples = {
+      burial: burialSample,
+      keyroom: keyroomSample,
+      bridge: bridgeSample,
+      pillars: pillarsSample,
+    };
+    this.disposables.push(burialSample, keyroomSample, bridgeSample, pillarsSample);
+
+    this.scorpionRig = new ScorpionRig(this.seed);
+    this.disposables.push(this.scorpionRig);
+
     this.buildAllAreas();
     this.buildIronHolders();
-    this.buildToolStandIns();
+    this.buildBuiltToolsAndHands();
     this.buildRisingSandStandIns();
     this.buildColliderHelpers();
     this.buildBasicLighting();
@@ -140,11 +252,13 @@ export class BlockoutScene {
     this.colliderHelpersGroup.name = 'blockout-colliders';
     this.colliderHelpersGroup.visible = false;
     this.holdersGroup.name = 'iron-torch-holders';
-    this.toolsGroup.name = 'tool-standins';
+    this.toolsGroup.name = 'hands-tools';
+    this.handsGroup.name = 'explorer-hands';
     this.messagesGroup.name = 'world-messages';
 
     this.root.add(this.holdersGroup);
     this.root.add(this.toolsGroup);
+    this.root.add(this.handsGroup);
     this.root.add(this.colliderHelpersGroup);
     this.root.add(this.messagesGroup);
   }
@@ -164,7 +278,24 @@ export class BlockoutScene {
   }
 
   private makeSolidMesh(area: LayoutArea, solid: LayoutSolid, index: number): THREE.Mesh {
-    const [sx, sy, sz] = solid.size;
+    let sx = solid.size[0];
+    let sy = solid.size[1];
+    let sz = solid.size[2];
+    let cx = solid.centre[0];
+    let cy = solid.centre[1];
+    let cz = solid.centre[2];
+
+    // Area 4 (pillars) sightline sample replaces the far 8 m strip of 'Hall floor' (z in [-53, -45]).
+    // Trim the grey stand-in floor to z in [-45, -28] so there is zero coplanar z-fighting.
+    if (area.id === '4' && solid.name === 'Hall floor') {
+      const stripMaxZ = -45.0;
+      const floorMaxZ = cz + sz / 2;
+      if (floorMaxZ > stripMaxZ) {
+        sz = floorMaxZ - stripMaxZ;
+        cz = (stripMaxZ + floorMaxZ) / 2;
+      }
+    }
+
     const geom =
       solid.shape === 'cylinder'
         ? new THREE.CylinderGeometry(sx / 2, sx / 2, sy, 16)
@@ -173,7 +304,7 @@ export class BlockoutScene {
 
     const mesh = new THREE.Mesh(geom, this.getMaterial(solid.kind));
     mesh.name = `${area.unit}_${index}_${solid.name}`;
-    mesh.position.set(solid.centre[0], solid.centre[1], solid.centre[2]);
+    mesh.position.set(cx, cy, cz);
     mesh.rotation.order = 'YXZ';
     mesh.rotation.y = (solid.turn_y_deg ?? 0) * DEG2RAD;
     mesh.rotation.x = (solid.tilt_x_deg ?? 0) * DEG2RAD;
@@ -187,6 +318,7 @@ export class BlockoutScene {
 
     mesh.userData = {
       standin: true,
+      isStandIn: true,
       areaId: area.id,
       unit: area.unit,
       solidName: solid.name,
@@ -242,33 +374,143 @@ export class BlockoutScene {
     }
   }
 
+  private getSightlineSampleForArea(
+    areaId: string,
+  ): BurialSampleResult | KeyroomSampleResult | BridgeSampleResult | PillarsSampleResult | null {
+    switch (areaId) {
+      case '8':
+        return this.sightlineSamples.burial;
+      case '6':
+        return this.sightlineSamples.keyroom;
+      case '5':
+        return this.sightlineSamples.bridge;
+      case '4':
+        return this.sightlineSamples.pillars;
+      default:
+        return null;
+    }
+  }
+
+  /** Binds mechanism refs that live inside Phase 3 sightline sample geometry (bridge span, keyroom trap, sarcophagus lid). */
+  private bindSightlineSampleMechanisms(
+    area: LayoutArea,
+    sample: BurialSampleResult | KeyroomSampleResult | BridgeSampleResult | PillarsSampleResult,
+  ): void {
+    if (area.id === '5') {
+      // Group the 5 weathered bridge slabs around their raised centre (0, -3.7, -59.75)
+      // so syncFromMechanisms can swing them smoothly from bridgeBasePos into level position.
+      const bridgeSolid = area.solids.find((s) => /^Stone bridge, no rails/i.test(s.name));
+      if (bridgeSolid) {
+        this.refs.bridgeBasePos.set(
+          bridgeSolid.centre[0],
+          bridgeSolid.centre[1],
+          bridgeSolid.centre[2],
+        );
+      }
+      const slabs = sample.meshes.filter((m) => m.name.startsWith('bridge_sample_span_slab_'));
+      if (slabs.length > 0) {
+        const spanGroup = new THREE.Group();
+        spanGroup.name = 'bridge_sample_span_group';
+        spanGroup.position.set(0, -3.7, -59.75);
+        spanGroup.userData = { standin: false, isStandIn: false, areaId: '5', unit: 'bridge', sample: true };
+        for (const slab of slabs) {
+          slab.position.set(
+            slab.position.x,
+            slab.position.y - -3.7,
+            slab.position.z - -59.75,
+          );
+          spanGroup.add(slab);
+        }
+        sample.group.add(spanGroup);
+        this.refs.bridgePlatform = spanGroup;
+      }
+    } else if (area.id === '6') {
+      const slabMesh = sample.meshes.find((m) => m.name === 'keyroom_sample_spiked_slab') ?? null;
+      if (slabMesh) {
+        this.refs.keyRoomCeilingSlab = slabMesh;
+        this.refs.keyRoomBaseY.ceiling = slabMesh.position.y;
+      }
+      const spikesMesh = sample.meshes.find((m) => m.name === 'keyroom_sample_bronze_spikes') ?? null;
+      if (spikesMesh) {
+        this.refs.keyRoomSpikes = spikesMesh;
+        this.refs.keyRoomBaseY.spikes = spikesMesh.position.y;
+      }
+    } else if (area.id === '8') {
+      const lidSolid = area.solids.find((s) => /^Sarcophagus lid/i.test(s.name));
+      const baseX = lidSolid ? lidSolid.centre[0] : 0;
+      this.refs.sarcophagusLidBaseX = baseX;
+      const lidParts = sample.meshes.filter(
+        (m) =>
+          m.name === 'burial_sample_sarcophagus_lid_base' ||
+          m.name === 'burial_sample_sarcophagus_lid_crown',
+      );
+      if (lidParts.length > 0) {
+        const lidGroup = new THREE.Group();
+        lidGroup.name = 'burial_sample_sarcophagus_lid_group';
+        lidGroup.position.set(baseX, 0, 0);
+        lidGroup.userData = { standin: false, isStandIn: false, areaId: '8', unit: 'burial', sample: true };
+        for (const part of lidParts) {
+          part.position.x -= baseX;
+          lidGroup.add(part);
+        }
+        sample.group.add(lidGroup);
+        this.refs.sarcophagusLid = lidGroup;
+      }
+    }
+  }
+
   private buildAllAreas(): void {
     for (const area of LAYOUT_AREAS) {
       if (area.id === '7') {
-        const gallery = buildGalleryLookSample({ seed: 1 });
+        const gallery = buildGalleryLookSample({ seed: this.seed });
         this.galleryLookSample = gallery;
         this.disposables.push(gallery);
-        this.refs.scorpionMesh = gallery.scorpionMesh;
+
+        // Replace gallery's simplified scorpion placeholder with the upgraded articulated ScorpionRig.
+        gallery.group.remove(gallery.scorpionMesh);
+        const galleryOnlyMeshes = gallery.meshes.filter((m) => m !== gallery.scorpionMesh);
+        for (const m of galleryOnlyMeshes) {
+          m.userData = { ...m.userData, standin: false, isStandIn: false };
+        }
+
+        const scorpionMeshes = markBuiltTree(this.scorpionRig.root, { areaId: area.id });
+        gallery.group.add(this.scorpionRig.root);
+        this.refs.scorpionMesh = this.scorpionRig.bodyGroup;
+
         this.root.add(gallery.group);
         this.areas.set(area.id, {
           areaId: area.id,
           unit: area.unit,
           name: area.name,
           group: gallery.group,
-          meshes: gallery.meshes,
+          meshes: [...galleryOnlyMeshes, ...scorpionMeshes],
           lights: [...gallery.lights],
           bounds: area.bounds,
         });
         continue;
       }
+
       const group = new THREE.Group();
       group.name = `area_${area.id}_${area.unit}`;
       const meshes: THREE.Mesh[] = [];
+
+      const sample = this.getSightlineSampleForArea(area.id);
+      const replacedSet = new Set<string>(sample ? sample.replacedSolidNames : []);
+
+      if (sample) {
+        markBuiltTree(sample.group);
+        this.bindSightlineSampleMechanisms(area, sample);
+        group.add(sample.group);
+        meshes.push(...sample.meshes);
+      }
+
       area.solids.forEach((solid, idx) => {
+        if (replacedSet.has(solid.name)) return;
         const mesh = this.makeSolidMesh(area, solid, idx);
         group.add(mesh);
         meshes.push(mesh);
       });
+
       this.root.add(group);
       this.areas.set(area.id, {
         areaId: area.id,
@@ -278,50 +520,91 @@ export class BlockoutScene {
         meshes,
         lights: [],
         bounds: area.bounds,
+        ...(sample ? { sampleGroup: sample.group, replacedSolidNames: [...sample.replacedSolidNames] } : {}),
       });
     }
   }
 
   private buildIronHolders(): void {
-    const mat = new THREE.MeshStandardMaterial({ color: 0x2c2c2c, roughness: 0.7, metalness: 0.5 });
-    const geom = new THREE.CylinderGeometry(0.05, 0.05, 0.28, 10);
-    this.disposables.push(mat, geom);
     for (const h of IRON_TORCH_HOLDERS) {
-      const m = new THREE.Mesh(geom, mat);
-      m.name = h.id;
-      m.position.set(h.position[0], h.position[1], h.position[2]);
-      m.userData = { standin: true, areaId: h.areaId, unit: h.unit, holderId: h.id };
-      this.holdersGroup.add(m);
+      const variant: TorchHolderVariant = h.isDoorSealHolder
+        ? 'stake'
+        : h.id.includes('sarcophagus')
+          ? 'standing'
+          : 'wall';
+      const holder = buildTorchHolderMesh({
+        seed: this.seed,
+        materials: this.handsMaterials,
+        variant,
+      });
+      this.disposables.push(holder);
+      this.torchHolderAssets.push(holder);
+
+      holder.root.name = h.id;
+      holder.root.position.set(h.position[0], h.position[1], h.position[2]);
+      markBuiltTree(holder.root, {
+        areaId: h.areaId,
+        unit: 'hands',
+        holderId: h.id,
+        holderAreaUnit: h.unit,
+      });
+      this.holdersGroup.add(holder.root);
     }
   }
 
-  private buildToolStandIns(): void {
-    const specs: Array<{ id: ToolId; geom: THREE.BufferGeometry; color: number }> = [
-      { id: 'torch', geom: new THREE.CylinderGeometry(0.035, 0.025, 0.55, 10), color: 0x9c7b55 },
-      { id: 'prybar', geom: new THREE.BoxGeometry(0.05, 0.04, 0.55), color: 0x70757a },
-      { id: 'disc', geom: new THREE.CylinderGeometry(0.16, 0.16, 0.03, 18), color: 0xb89c60 },
-      { id: 'brush', geom: new THREE.BoxGeometry(0.07, 0.03, 0.22), color: 0x8f7a60 },
-      { id: 'key', geom: new THREE.BoxGeometry(0.05, 0.02, 0.16), color: 0xb89c60 },
-      { id: 'mask', geom: new THREE.BoxGeometry(0.24, 0.3, 0.2), color: 0xc2a866 },
+  private buildBuiltToolsAndHands(): void {
+    const sharedOpts = { seed: this.seed, materials: this.handsMaterials };
+
+    const torch = buildPitchTorch(sharedOpts);
+    const prybar = buildPryBar(sharedOpts);
+    const disc = buildSunDisc(sharedOpts);
+    const brush = buildExplorerBrush(sharedOpts);
+    const key = buildBronzeKey(sharedOpts);
+    const mask = buildGoldMask(sharedOpts);
+    const handsPair = buildExplorerHandsPair(sharedOpts);
+
+    (this as { torchAsset: TorchAsset }).torchAsset = torch;
+    (this as { handsPair: ExplorerHandsPair }).handsPair = handsPair;
+
+    this.disposables.push(torch, prybar, disc, brush, key, mask, handsPair);
+
+    // Start torch flame/light off until synced with ToolSystemState
+    torch.update(0, false);
+
+    const builtTools: Array<{ id: ToolId; root: THREE.Group }> = [
+      { id: 'torch', root: torch.root },
+      { id: 'prybar', root: prybar.root },
+      { id: 'disc', root: disc.root },
+      { id: 'brush', root: brush.root },
+      { id: 'key', root: key.root },
+      { id: 'mask', root: mask.root },
     ];
-    for (const spec of specs) {
-      const mat = new THREE.MeshStandardMaterial({ color: spec.color, roughness: 0.75, metalness: 0.2 });
-      this.disposables.push(spec.geom, mat);
-      const mesh = new THREE.Mesh(spec.geom, mat);
-      const p = INITIAL_TOOL_POSITIONS[spec.id];
-      mesh.position.set(p[0], p[1], p[2]);
-      mesh.name = `tool_standin_${spec.id}`;
-      mesh.visible = spec.id === 'torch' || spec.id === 'prybar' || spec.id === 'disc';
-      mesh.userData = { standin: true, unit: 'hands', toolId: spec.id };
-      this.toolsGroup.add(mesh);
-      this.toolMeshes.set(spec.id, mesh);
+
+    for (const entry of builtTools) {
+      const p = INITIAL_TOOL_POSITIONS[entry.id];
+      entry.root.position.set(p[0], p[1], p[2]);
+      entry.root.name = `tool_${entry.id}`;
+      entry.root.visible = entry.id === 'torch' || entry.id === 'prybar' || entry.id === 'disc';
+      markBuiltTree(entry.root, { unit: 'hands', toolId: entry.id });
+      this.toolsGroup.add(entry.root);
+      this.toolMeshes.set(entry.id, entry.root);
     }
+
+    // First-person explorer hands pair (hidden in world-origin space until mounted to camera/view)
+    handsPair.root.visible = false;
+    markBuiltTree(handsPair.root, { unit: 'hands' });
+    this.handsGroup.add(handsPair.root);
   }
 
   private computeStats(): void {
     let meshes = 0;
     let triangles = 0;
     let lights = 0;
+    const seenTextures = new Set<THREE.Texture>();
+    const collectTex = (t: unknown) => {
+      if (t instanceof THREE.Texture) seenTextures.add(t);
+    };
+
     this.root.traverse((obj) => {
       if (obj instanceof THREE.Mesh) {
         meshes += 1;
@@ -330,14 +613,109 @@ export class BlockoutScene {
         if (g.index) baseTris = Math.floor(g.index.count / 3);
         else if (g.attributes.position) baseTris = Math.floor(g.attributes.position.count / 3);
         triangles += obj instanceof THREE.InstancedMesh ? baseTris * obj.count : baseTris;
+
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (const m of mats) {
+          if (!m) continue;
+          const anyMat = m as unknown as Record<string, unknown>;
+          collectTex(anyMat.map);
+          collectTex(anyMat.normalMap);
+          collectTex(anyMat.bumpMap);
+          collectTex(anyMat.roughnessMap);
+          collectTex(anyMat.metalnessMap);
+          collectTex(anyMat.emissiveMap);
+        }
       } else if (obj instanceof THREE.Light) {
         lights += 1;
       }
     });
+
+    let textureBytes = 0;
+    for (const tex of seenTextures) {
+      const img = tex.image as { width?: number; height?: number } | undefined;
+      const w = img?.width ?? 0;
+      const h = img?.height ?? 0;
+      textureBytes += Math.ceil((w * h * 4 * 4) / 3);
+    }
+
     this.stats.meshes = meshes;
     this.stats.triangles = triangles;
-    this.stats.textureMb = this.galleryLookSample ? this.galleryLookSample.stats.textureMb : 0;
+    this.stats.textureMb = Number((textureBytes / (1024 * 1024)).toFixed(3));
     this.stats.lights = lights;
+  }
+
+  /**
+   * Returns a deterministic summary of Phase 3 built units (`gallery`, `scorpion`, `hands`)
+   * and the four Review stop 1 sightline samples (`burial`, `keyroom`, `bridge`, `pillars`)
+   * for verification by `tools/gates/phase-3.mjs` and unit tests.
+   */
+  getPhase3Summary(): Phase3SceneSummary {
+    const tallyUnit = (unit: string): Phase3UnitStandInSummary => {
+      let totalMeshes = 0;
+      let builtMeshes = 0;
+      let standInMeshes = 0;
+      this.root.traverse((obj) => {
+        if (!(obj instanceof THREE.Mesh)) return;
+        if (obj.userData?.unit !== unit) return;
+        totalMeshes += 1;
+        if (obj.userData?.standin === true || obj.userData?.isStandIn === true) {
+          standInMeshes += 1;
+        } else {
+          builtMeshes += 1;
+        }
+      });
+      return { unit, totalMeshes, builtMeshes, standInMeshes };
+    };
+
+    const gallery = tallyUnit('gallery');
+    const scorpion = tallyUnit('scorpion');
+    const hands = tallyUnit('hands');
+
+    const summarizeSample = (unit: SightlineSampleUnit): Phase3SightlineSummary => {
+      const sample = this.sightlineSamples[unit];
+      const area = this.areas.get(sample.areaId);
+      let fallbackStandInMeshes = 0;
+      if (area) {
+        for (const m of area.meshes) {
+          if (m.userData?.standin === true || m.userData?.isStandIn === true) {
+            fallbackStandInMeshes += 1;
+          }
+        }
+      }
+      return {
+        areaId: sample.areaId,
+        unit,
+        sampleMeshes: sample.meshes.length,
+        replacedSolids: sample.replacedSolidNames.length,
+        fallbackStandInMeshes,
+        triangles: sample.triangles,
+        drawCalls: sample.drawCalls,
+      };
+    };
+
+    const sightlineSamples: Record<SightlineSampleUnit, Phase3SightlineSummary> = {
+      burial: summarizeSample('burial'),
+      keyroom: summarizeSample('keyroom'),
+      bridge: summarizeSample('bridge'),
+      pillars: summarizeSample('pillars'),
+    };
+
+    const allCoreUnitsZeroStandIns =
+      gallery.builtMeshes > 0 &&
+      gallery.standInMeshes === 0 &&
+      scorpion.builtMeshes > 0 &&
+      scorpion.standInMeshes === 0 &&
+      hands.builtMeshes > 0 &&
+      hands.standInMeshes === 0;
+
+    return {
+      seed: this.seed,
+      gallery,
+      scorpion,
+      hands,
+      sightlineSamples,
+      allCoreUnitsZeroStandIns,
+    };
   }
 
   private buildRisingSandStandIns(): void {
@@ -369,7 +747,13 @@ export class BlockoutScene {
       mesh.name = `escape_sand_${room}`;
       mesh.position.set(cx, area.bounds.min[1] - 0.5, cz);
       mesh.visible = false;
-      mesh.userData = { standin: true, areaId: '9', unit: 'escape', escapeSandRoom: room };
+      mesh.userData = {
+        standin: true,
+        isStandIn: true,
+        areaId: '9',
+        unit: 'escape',
+        escapeSandRoom: room,
+      };
       this.root.add(mesh);
       this.refs.risingSandPlanes.set(room, mesh);
     }
@@ -455,20 +839,21 @@ export class BlockoutScene {
     }
   }
 
-  /** Sync visible stand-in tool meshes from ToolSystemState. */
+  /** Sync visible built tool models from ToolSystemState. */
   syncTools(tools: ToolSystemState): void {
     for (const id of ALL_TOOL_IDS) {
-      const mesh = this.toolMeshes.get(id);
-      if (!mesh) continue;
+      const obj = this.toolMeshes.get(id);
+      if (!obj) continue;
       const state = tools.inventory[id];
       const pos = tools.positions[id];
-      mesh.position.set(pos[0], pos[1], pos[2]);
-      mesh.visible =
+      obj.position.set(pos[0], pos[1], pos[2]);
+      obj.visible =
         state.location === 'camp_crate' ||
         state.location === 'ground' ||
         state.location === 'door_seal_holder' ||
         state.location === 'door_slab_embedded';
     }
+    this.torchAsset.update(0, tools.inventory.torch.lit);
   }
 
   /** Sync every mechanism mesh, collider, and floating world-space message from deterministic simulation state. */
@@ -536,7 +921,7 @@ export class BlockoutScene {
       this.refs.keyRoomKey.visible = !m.keyTaken;
     }
 
-    // Area 7: gallery wall torches + scorpion position & defeated tilt
+    // Area 7: gallery wall torches + upgraded scorpion position & defeated tilt
     if (this.galleryLookSample) {
       this.galleryLookSample.setLitTorches(m.galleryTorchesLit);
     }
