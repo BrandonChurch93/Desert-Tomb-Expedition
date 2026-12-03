@@ -79,9 +79,13 @@ TURQ_SHEET = (0.093, 0.3186, 0.342)        # the sheet's median of the turquoise
 # their albedo (metal 0.05, roughness 0.34). So the albedo is no longer the sheet's median: it is set so that the
 # stones read as the sheet's in the hall's fire light. CHOSEN, both colours, from those two readings: the lapis' blue
 # and green raised until the hall's reading nears the sheet's (36, 44, 101); the turquoise's blue raised to the full.
-HALL_FLAME = (1.0, 0.6, 0.3)
-LAPIS = (0.0120, 0.0850, 0.9500)           # linear; sRGB about (28, 81, 249)
-TURQ = (0.0750, 0.4000, 1.0000)            # linear; sRGB about (77, 168, 255)
+# Dec 3, 12:29 PM MT (the lead, follow-up 11): ruled, a king's colours are his sheet's; blue beside the fire is the
+# one light's question and goes to the audit (its task 17). The stones' albedo is the sheet's medians again. The two
+# colours set for the hall stay here as the measure of what the hall's light lacks, and are not used.
+LAPIS_HALL = (0.0120, 0.0850, 0.9500)      # linear; albedo sRGB (27, 79, 248) showed (33, 44, 103) in the hall
+TURQ_HALL = (0.0750, 0.4000, 1.0000)       # linear; albedo sRGB (77, 168, 255) showed (60, 100, 102) in the hall
+LAPIS = LAPIS_SHEET
+TURQ = TURQ_SHEET
 GOLD_TILE = 0.55        # metres of the figure to the generated gold sheet's width (a hammer facet about 5 cm), CHOSEN
 GOLD_TILT = 0.14        # the slope of the sheet's relief at its 99th percentile, so that the map's tilt stays near King 1's
 

@@ -24,10 +24,15 @@
   above, turquoise with fine dark veins below; no text, no frame, no drawn line. MEASURED: sRGB medians of the halves
   [19, 29, 109] and [81, 159, 167] (the sheet's stones: [36, 44, 101] and [85, 152, 157]).
 - Used by: `bake_king6.py` (`stones_picture`): each piece of stone in the bands shows its own patch of its half; each
-  channel is divided by its half's median, so that the picture gives the stone's variation only. Since follow-up 10
-  the stones' medians in the albedo are no longer the sheet's own: they are set so that the stones read as the
-  sheet's under the hall's fire light (`LAPIS`, `TURQ` in `bake_king6.py`, CHOSEN from the hall's readings by
-  `measure_hall_colours.py`).
+  channel is divided by its half's median, so that the picture gives the stone's variation only. The stones' medians in the albedo
+  are the sheet's own (`LAPIS_SHEET`, `TURQ_SHEET` in `bake_king6.py`): lapis [32, 40, 99], turquoise [83, 149, 154]
+  (the lead's ruling in follow-up 11, Dec 3, 12:29 PM MT: a king's colours are his sheet's).
+- The measure of what the hall's light lacks (kept as ruled; `LAPIS_HALL`, `TURQ_HALL` in `bake_king6.py`, used by
+  nothing): in follow-up 10 the albedo was set to lapis [27, 79, 248] and turquoise [77, 168, 255], CHOSEN so that
+  the stones read as the sheet's beside the fires. MEASURED in the hall, close view, sRGB medians
+  (`measure_hall_colours.py`): with the sheet's medians lapis [36, 19, 22] and turquoise [65, 83, 41]; with the
+  hall values [33, 44, 103] and [60, 100, 102]; the sheet's stones [36, 44, 101] and [85, 152, 157]. Blue beside
+  the fire is the one light's question (the audit's task 17).
 
 ## 2. `king6_gold_gen.png`
 

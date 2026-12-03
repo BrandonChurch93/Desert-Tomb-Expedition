@@ -18,15 +18,15 @@
       "path": "public/assets/gallery/kings/king6/king6_albedo.png",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "albedo",
-      "bytes": 994950,
-      "sha256": "34ced12dda3c086c7f402bef403f9e33461cb3b6f33ecffa396fe9108061eb01"
+      "bytes": 994060,
+      "sha256": "a1248e839d4d284e2c6baf1e2754da16cf5fdf9ddeee407567baa028a7ff9e37"
     },
     {
       "path": "public/assets/gallery/kings/king6/king6_normal.png",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "normal",
-      "bytes": 3326115,
-      "sha256": "17cc6fe91904fa916132fc4cfe87f83a911a88dcec6494b7c59d46b4008b5e89"
+      "bytes": 3326126,
+      "sha256": "026cd1805bd943b447274bef91f665b2f770b41141e99c88fe12acdb9165296e"
     },
     {
       "path": "public/assets/gallery/kings/king6/king6_orm.png",

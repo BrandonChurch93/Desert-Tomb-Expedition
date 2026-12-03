@@ -136,8 +136,9 @@ python3 pipeline/blender/gallery/kings/king6/measure_hall_colours.py out/work/st
 - Fine hammer marks, small dents and scratches are in the normal and roughness maps only; the albedo and the metal
   of the gold stay calm. Dust lies on upward faces and in creases only, and in the roughness map only: the albedo
   holds no dust and no dirt (the lead's rule of Dec 3, 8:02 AM MT).
-- Lapis and turquoise were set to the sheet's median colours until follow-up 10 (`measure_lapis.py` writes
-  `lapis_table.json`, sheet beside albedo map); since then they are set for the hall's light, see the last entry.
+- Lapis and turquoise are set to the sheet's median colours (`measure_lapis.py` writes `lapis_table.json`, sheet
+  beside albedo map). For follow-up 10 alone they were set for the hall's light; follow-up 11 ruled them back, see
+  the last entries.
 - The face (follow-up 4): the band's lower edge stands at the sheet's 0.841 H less 0.0015 in front and comes down to 0.830 H at the sides (sheet 0.826), so that a strip of forehead
   shows between band and brows; the eyes' targets are at the add-on's full weight and the brow ridge is halved; the
   brows' arch (0.011 H over the eye's middle at the nose, 0.014 at its highest, 0.004 at the temple) and the sheet's
@@ -281,3 +282,8 @@ python3 pipeline/blender/gallery/kings/king6/measure_hall_colours.py out/work/st
 - The gold's hammer marks come from the generated sheet `generated/king6_gold_gen.png` (take 1 of 4): relief into the
   normal map, specks and hollows into the roughness, hollows into the occlusion. Tilt p99 0.1931 -> 0.1932 (King 1:
   0.1969); the robe's mean tilt 0.0306. Triangles 41,182 (King 1: 40,676).
+- Follow-up 11 (the lead, Dec 3, 12:29 PM MT). The branch holds `main` at `d39472b`. Ruled: a king's colours are
+  his sheet's. The stones' albedo is back at the sheet's medians: lapis [32, 39, 99], turquoise [83, 149, 154]
+  (`lapis_table.json`; the sheet [32, 40, 100] and [85, 152, 157] by the same rule). The hall values of follow-up 10
+  ([27, 79, 248], [77, 168, 255]) stay in `bake_king6.py` (`LAPIS_HALL`, `TURQ_HALL`, used by nothing) and in
+  `generated/RECIPE.md` as the measure of what the light lacks. The fire sheets stay baked with the hall's emitter.
