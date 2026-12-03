@@ -6,10 +6,12 @@
   options: --res 1024  --samples 96
 
 Every placing of build_hall.py is copied into one mesh whose LightmapUV lies in the placing's own
-rectangle of the sheet (placement.json, lightmapRect). One point light stands at one torch's fire
-point (world/layout.json, fires), the world is black, and the diffuse light that reaches every
-surface (direct and bounced, without the surface's own colour) is baked into the sheet. Each
-surface takes part in the bounce with the colour of its painted albedo map. The sheet is stored as
+rectangle of the sheet (placement.json, lightmapRect). The emitter stands at one torch's fire
+point (world/layout.json, fires): four spheres up the height of the flame as the fire's builder
+draws it, and small short-reach lights up the shaft's aisle side (the glow LOOK reads over each
+flame). The world is black, and the diffuse light that reaches every surface (direct and bounced,
+without the surface's own colour) is baked into the sheet. Each surface takes part in the bounce
+with 1.6 times the colour of its painted albedo map, never over 0.93 (the fill). The sheet is stored as
 Phase 0 stores baked light (pipeline/blender/test/encode.py): 8-bit RGBA PNG, linear =
 (rgb/255) * (a/255)^4 * range, alpha not premultiplied, row 0 at the top (v = 1). A torch's sheet
 is a layer of its own: the world adds the layers of the torches that burn.
@@ -55,7 +57,7 @@ BOUNCE_GAIN = float(os.environ.get('ARCH_BOUNCE_GAIN', 1.6))
 # 0.66 m by 0.33 m. The emitter: spheres up that height, (height over the fire point's y, radius, share of the watts),
 # and a lobe upward from the tip (watts as a point light's, cone in degrees).
 FLAME = json.loads(os.environ['ARCH_FLAME']) if os.environ.get('ARCH_FLAME') else [(-0.03, 0.13, 0.22), (0.14, 0.15, 0.30), (0.31, 0.13, 0.28), (0.47, 0.09, 0.20)]
-GLOW = json.loads(os.environ['ARCH_GLOW']) if os.environ.get('ARCH_GLOW') else [(0.60, 0.12, 200.0), (1.00, 0.12, 140.0), (1.35, 0.12, 75.0)]      # (height over the fire point's y, radius, watts)
+GLOW = json.loads(os.environ['ARCH_GLOW']) if os.environ.get('ARCH_GLOW') else [(0.68, 0.12, 260.0), (1.00, 0.12, 150.0), (1.40, 0.12, 95.0)]      # (height over the fire point's y, radius, watts)
 GLOW_REACH = float(os.environ.get('ARCH_GLOW_REACH', 1.5)); GLOW_OUT = float(os.environ.get('ARCH_GLOW_OUT', 0.40))
 PROBE_OUT = os.path.join(D.REPO, 'out', 'work', 'arch', 'probe_uv.json')
 KING1_GLB = os.path.join(D.REPO, 'public', 'assets', 'gallery', 'bay1', 'king_left1.glb')

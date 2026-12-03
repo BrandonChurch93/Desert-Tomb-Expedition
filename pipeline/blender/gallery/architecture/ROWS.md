@@ -230,3 +230,33 @@ between the marks the gold keeps a roughness near 0.2 and metal 1.
   the walls in bay 1 is dark (0.013 against 0.08 to 0.10): it lies in the shadow of pillar and king.
 - Side walls: the field a little lighter (0.88 to 1.48). The two mirrored wall patches beside torch 2 differ 1.8
   times in `LOOK` itself (0.145 left, 0.081 right): one map serves both walls and cannot meet both.
+
+## Follow-up 5: the fill, the emitter, the sand's edge, the ceiling's blue, the shafts' wear
+
+- Indirect light. The bake takes 4 diffuse bounces. Share of the six lit sheets' sum that is indirect at the take of
+  follow-up 4 (a direct-only bake against it, `measure_sheets.py`): low shaft left 2 0.69, left wall beside torch 2
+  0.54, plinth left 1's face to the aisle 0.55, floor past the lit 0.25, top band 0.44, bell 0.32. Twelve bounces
+  without a clamp moved these patches under 4% on one torch: more bounces do not do it. The fill: in the bake each
+  surface bounces 1.6 times its painted colour, never over 0.93 (`BOUNCE_GAIN`), and the indirect clamp is 6 (was 2.5).
+- The emitter. The fire on `agent/gallery-fire` at `f8b6d95` roots its flame at y -1.11 (`torchFire.ts`); its builder's
+  130 by 65 px at left 2 are 0.67 m by 0.34 m through the layout's camera (193.7 px a metre there). The bake's emitter:
+  four spheres from y -1.16 to -0.44 (`FLAME`), 500 W together, reach 10 m as before; and three small lights up the
+  shaft's aisle side (`GLOW`: 260, 150 and 95 W at y -0.32, 0.0 and +0.40, 0.40 m toward the aisle, reach 1.5 m), which
+  put into the sheet the glow that `LOOK` reads on the shaft over each flame. That glow is the picture's glare, not
+  a flame's physics.
+- `bake_lightmaps.py` with `ARCH_PROBE=1` writes the sheet's place of every measured point (a ray from the layout's
+  camera to the hall's mesh; no picture is touched); `measure_sheets.py` reads the raw sheets there, before the
+  world's light code. Trial switches: `ARCH_PASS`, `ARCH_BOUNCES`, `ARCH_CLAMP`, `ARCH_EMITTER`, `ARCH_FLAME`,
+  `ARCH_GLOW`, `ARCH_BOUNCE_GAIN`, `ARCH_RAW`, `ARCH_LIGHT_OUT`, `ARCH_KING_SHEETS`.
+- By that ray two patches of the earlier tables were misnamed: the point given for "sand at the wall, bay 1" lies
+  behind the first plinth and the patch reads the plinth's face to the camera; the point given for "left wall between
+  torches 2 and 3" lies behind pillar left 2 and the patch reads its top band. The rows carry their true names now.
+- Sand (`extras.py`, `paint_floor`): the banks are lower and hollow across (0.16 m at the pillars to 0.42 m in the
+  bays at the wall, six rows, about 0.1 m up the plinths' aisle faces; on `LOOK` the colour turns 0.05 to 0.2 m up
+  them). The banks read the floor's map at their own place; the map's sand thins out over 0.9 m, broken by a fine
+  noise, lies in the joints into the aisle and is sand for sure from 2.75 m out, so the toe ends on no line. Grain:
+  a fine tooth in the normal map where sand lies.
+- Ceiling (`paint_ceiling`): the field takes more blue ([20, 30, 66] from [8, 13, 34]); the stars' leaf (0.42 from
+  0.62) and the pale flakes carry less.
+- Shafts (`paint_pillar`): clouds of dark patina and 26 small dark dings on the bare gold.
+

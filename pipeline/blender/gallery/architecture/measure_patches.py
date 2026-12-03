@@ -20,7 +20,7 @@ PATCHES = [
     ('beam underside, right, between torches 2 and 3', (2.5, 2.0, -79.1)),
     ('beam underside, left, past the lit torches', (-2.5, 2.0, -89.6)),
     ('left wall beside torch 2', (-4.4, 1.2, -76.2)),
-    ('left wall between torches 2 and 3', (-4.4, 1.2, -79.1)),
+    ('pillar left 2, top band (until follow-up 5 named: left wall between torches 2 and 3)', (-4.4, 1.2, -79.1)),      # by a ray from the camera the wall's point lies behind pillar left 2: the patch is its top band at (-3.50, 0.57, -77.29)
     ('right wall beside torch 2', (4.4, 1.2, -76.2)),
     ('pillar shaft at its torch, left 2', (-3.5, -0.3, -77.35)),
     ('pillar shaft at its torch, right 3', (3.5, -0.3, -80.85)),

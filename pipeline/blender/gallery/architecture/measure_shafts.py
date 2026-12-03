@@ -19,9 +19,11 @@ S = math.sqrt(0.5) * 0.45
 HEIGHTS = [('low shaft, over the base band', -2.15), ('beside the flame', -1.0), ('mid upper shaft', -0.45),
            ('under the capital', -0.05), ('top band', 0.5), ('painted bell', 1.25)]
 PILLARS = [('left 2', -3.95 + S, -77.35 + S), ('right 2', 3.95 - S, -77.35 + S), ('left 3', -3.95 + S, -80.85 + S), ('right 3', 3.95 - S, -80.85 + S)]
+# by a ray from the camera (bake_lightmaps.py, probe) the two points once named 'sand at the wall' lie behind the first
+# plinths: what the patches read is each plinth's face to the camera, at about (-2.91, -3.03, -74.8)
 FLOOR = [('floor slab near the camera', (0.0, -3.5, -74.5)), ('floor slab, a little left', (-0.9, -3.5, -75.5)),
-         ('floor slab mid-hall', (0.0, -3.5, -81.0)), ('sand at the left wall, bay 1', (-3.9, -3.4, -76.4)),
-         ('sand beside plinth left 1, aisle side', (-2.35, -3.45, -75.4)), ('sand at the right wall, bay 1', (3.9, -3.4, -76.4))]
+         ('floor slab mid-hall', (0.0, -3.5, -81.0)), ('plinth left 1, face to the camera (until follow-up 5 named: sand at the left wall)', (-3.9, -3.4, -76.4)),
+         ('sand beside plinth left 1, aisle side', (-2.35, -3.45, -75.4)), ('plinth right 1, face to the camera (until follow-up 5 named: sand at the right wall)', (3.9, -3.4, -76.4))]
 
 
 def main():
