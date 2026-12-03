@@ -88,17 +88,26 @@ HORN_FWD = [0.0, 0.0, 0.0, 0.002, 0.006, 0.012, 0.018, 0.028, 0.040, 0.050, 0.05
 # the front half, the two at the sides edge-on. (22 round, 11 on the front half, until follow-up 5.)
 ROBE_SCALES_ROUND = 18
 LEGS_IN, ANKLE_THICK = 5.0, 2.25
+EYE_LID, EYE_FOLD = 0.15, 0.5           # how far MPFB's lids are closed (its eye-height targets), and its fold over the lid
+LID_DROP = 0.07   # how far the upper lid's edge is drawn down over the eyeball, part of the eyes' distance (follow-up 10)
+                          # how far MPFB's lids are closed (its eye-height targets), follow-up 10
 EYE_FULL = 0.04                         # the eyeball before its socket's push, part of the eyes' distance (follow-up 7)
 # how much more the hands' and the feet's own small forms stand out (follow-up 8); the hands less than the feet: at
 # 0.8 the finger joints read as knobs again
-DETAIL_HAND, DETAIL = 0.30, 0.8         # the hands: 0.45 until follow-up 9 (fingers thick at the joints)
+DETAIL_HAND, DETAIL = 0.12, 0.8         # the hands: 0.30 until follow-up 10 (hard knuckles)
 # The moustache by the sheet (follow-up 9): (x from the face's middle line, height, radius), parts of H, from the start
 # under the nose's wings over the corner beside the mouth to the hanging end's tip; and the sheet's nose base.
-MOUSTACHE_PATH = [(0.008, 0.850, 0.0046), (0.018, 0.848, 0.0052), (0.028, 0.845, 0.0048), (0.034, 0.840, 0.0042),
-                  (0.033, 0.833, 0.0036), (0.030, 0.824, 0.0032), (0.029, 0.814, 0.0026), (0.029, 0.805, 0.0012)]
+# Follow-up 10: a full band over the whole upper lip, from the face's middle line (it started 0.008 H beside it), its
+# radius half the height of the sheet's band (0.0104 H high at the lip, read on the sheet's rows), flat on the face (MOUSTACHE_DEEP of
+# its height), its ends flat on the beard.
+MOUSTACHE_PATH = [(0.0015, 0.8495, 0.0050), (0.010, 0.8490, 0.0056), (0.020, 0.8470, 0.0058), (0.029, 0.8435, 0.0054),
+                  (0.0345, 0.8380, 0.0046), (0.0340, 0.8300, 0.0038), (0.0315, 0.8210, 0.0032), (0.0300, 0.8120, 0.0024),
+                  (0.0295, 0.8050, 0.0010)]
+MOUSTACHE_DEEP = 0.55
 MOUSTACHE_NOSE_BASE = 0.852
+FINGER_SHEET = 0.0146                   # the fingers' pitch down the fist on the rod, part of H (measure_sheet_7.py)
 ANKLE_SMOOTH = 6                        # passes that even the ankle, where the calf's and the foot's scales meet (follow-up 9)
-KNUCKLE = 0.004                         # the swelling at a knuckle, metres (follow-up 7; 0.016 read as knobs, follow-up 8)
+KNUCKLE = 0.002                         # 0.004 until follow-up 10 (hard knuckles)
 SKULL_BACK = 0.55                       # the back half of the skull, drawn in under the cap (follow-up 7)
 NOSE_LONG, BROW_OUT, EYE_IN, FOLD_IN = 0.0, 0.10, 0.06, 0.07   # the nose is not made longer: on the sheet it ends 0.035 H under the eyes, on the mesh 0.041 H   # the face's large form, parts of the eyes' distance (follow-up 7)
 LID_OUT, LID_CREASE = 0.065, 0.075       # lid rims and their creases, parts of the eyes' distance (follow-up 8)
@@ -202,13 +211,17 @@ def make_body(H):
         ("eyebrows/eyebrows-trans-down.target.gz", 0.7),
         ("eyes/l-eye-push1-in.target.gz", 0.6), ("eyes/r-eye-push1-in.target.gz", 0.6),      # deep-set under the brow
         ("eyes/l-eye-push2-in.target.gz", 0.6), ("eyes/r-eye-push2-in.target.gz", 0.6),
-        ("eyes/l-eye-height2-incr.target.gz", 0.6), ("eyes/r-eye-height2-incr.target.gz", 0.6),   # open
+        # follow-up 10: lidded eyes, as the sheet's: narrow between heavy lids (until then height2-incr 0.6, open: from
+        # the aisle they read as round balls in dark sockets)
+        ("eyes/l-eye-height2-decr.target.gz", EYE_LID), ("eyes/r-eye-height2-decr.target.gz", EYE_LID),
+        ("eyes/l-eye-height1-decr.target.gz", 0.6 * EYE_LID), ("eyes/r-eye-height1-decr.target.gz", 0.6 * EYE_LID),
+        ("eyes/l-eye-height3-decr.target.gz", EYE_LID), ("eyes/r-eye-height3-decr.target.gz", EYE_LID),
         ("eyes/l-eye-scale-incr.target.gz", 0.8), ("eyes/r-eye-scale-incr.target.gz", 0.8),       # large, as the sheet's (follow-up 7)
         # the sheet's eyes stand 0.055 H apart (measured in its face, eye to eye), the mesh's stood 0.047 H apart
         ("eyes/l-eye-trans-out.target.gz", 1.0), ("eyes/r-eye-trans-out.target.gz", 1.0),
         ("forehead/forehead-bulge-incr.target.gz", 0.5),
         ("eyes/l-eye-bag-incr.target.gz", 0.7), ("eyes/r-eye-bag-incr.target.gz", 0.7),
-        ("eyes/l-eye-eyefold-down.target.gz", 0.5), ("eyes/r-eye-eyefold-down.target.gz", 0.5),
+        ("eyes/l-eye-eyefold-down.target.gz", EYE_FOLD), ("eyes/r-eye-eyefold-down.target.gz", EYE_FOLD),
         ("cheek/l-cheek-bones-incr.target.gz", 0.7), ("cheek/r-cheek-bones-incr.target.gz", 0.7),
         ("cheek/l-cheek-inner-incr.target.gz", 0.4), ("cheek/r-cheek-inner-incr.target.gz", 0.4),
         ("nose/nose-scale-horiz-incr.target.gz", 0.9), ("nose/nose-scale-vert-incr.target.gz", 0.3),
@@ -219,7 +232,7 @@ def make_body(H):
         # follow-up 7: the fingers keep their own thickness (0.6 thicker read as rolls) and stand a little apart, so each
         # finger, its knuckle and its nail read; the hand as a whole is scaled by its bone (HAND)
         ("hands/l-hand-fingers-diameter-incr.target.gz", 0.15), ("hands/r-hand-fingers-diameter-incr.target.gz", 0.15),
-        ("hands/l-hand-fingers-distance-incr.target.gz", 0.5), ("hands/r-hand-fingers-distance-incr.target.gz", 0.5),
+        ("hands/l-hand-fingers-distance-incr.target.gz", 0.25), ("hands/r-hand-fingers-distance-incr.target.gz", 0.25),   # 0.5 until follow-up 10
     ):
         p = os.path.join(tdir, rel)
         if os.path.exists(p):
@@ -411,6 +424,43 @@ def make_body(H):
             t = min(1.0, (v.co.z - F_CHIN * H) / (0.03 * H))
             v.co.y = y_mid + (v.co.y - y_mid) * (1.0 + (SKULL_BACK - 1.0) * t * t * (3 - 2 * t))
     sculpt_face(bm, lmk, H)
+    # Follow-up 10: the fingers as thick as the sheet's. measure_sheet_7.py reads the pitch of the four fingers down the
+    # fist on the rod: FINGER_SHEET of H. On the mesh a finger's thickness is twice the median distance of its middle
+    # part's vertices (weighted to its second bone) from that bone's line; each finger is drawn in toward its bones'
+    # lines by sheet / mesh (MPFB's own fingers, moved; nothing is made new).
+    inv = {i: n for n, i in gi.items()}
+    fing = {}
+    for v in bm.verts:
+        for gidx, wgt in v[dl].items():
+            n = inv.get(gidx, "")
+            if wgt > 0.0 and n[:-5] in ("index", "middle", "ring", "pinky") and n[-4:-2] in ("01", "02", "03"):
+                fing.setdefault((n[:-5], n[-1]), []).append((v, n[-4:-2], wgt))
+    def seg_foot(p, a, b):
+        ab = b - a
+        t = max(0.0, min(1.0, (p - a).dot(ab) / max(1e-9, ab.dot(ab))))
+        return a + ab * t
+    thick = {}
+    for (finger, side), lst in fing.items():
+        k1, k2, k3 = (lmk[f"kn{i}_{finger}_{side}"] for i in (1, 2, 3))
+        tip = k3 + (k3 - k2) * 0.9
+        dd = [(v.co - seg_foot(v.co, k2, k3)).length for v, bone, wgt in lst if bone == "02" and wgt > 0.6]
+        if not dd:
+            continue
+        thick[(finger, side)] = 2.0 * sorted(dd)[len(dd) // 2]
+    t_mean = sum(thick.values()) / max(1, len(thick))
+    k_f = max(0.6, min(1.0, FINGER_SHEET * H / t_mean)) if thick else 1.0
+    moved = {}
+    for (finger, side), lst in fing.items():
+        k1, k2, k3 = (lmk[f"kn{i}_{finger}_{side}"] for i in (1, 2, 3))
+        tip = k3 + (k3 - k2) * 0.9
+        for v, bone, wgt in lst:
+            moved[v] = moved.get(v, 0.0) + wgt
+        for v in {v for v, _, _ in lst}:
+            w_all = min(1.0, moved[v])
+            q = min((seg_foot(v.co, a, b2) for a, b2 in ((k1, k2), (k2, k3), (k3, tip))), key=lambda q: (v.co - q).length)
+            v.co = q + (v.co - q) * (1.0 + (k_f - 1.0) * w_all)
+        moved = {}
+    print("K2 fingers: sheet %.4f H, mesh before %.4f H (%s), drawn in by %.3f" % (FINGER_SHEET, t_mean / H, ", ".join("%s_%s %.4f" % (k[0], k[1], t / H) for k, t in sorted(thick.items())), k_f))
     # Follow-up 7: knuckles. Each finger swells at its joints (most at the row of knuckles on the hand's back), so a
     # closed fist reads as fingers with joints and not as rolls. MPFB's own hand is moved along its own normals.
     bm.normal_update()
@@ -523,6 +573,9 @@ def sculpt_face(bm, lmk, H):
             arch = -0.10 * d * ((p.x - e.x) / (0.30 * d)) ** 2      # the lids' arc: lower toward both corners
             zz = p.z - e.z - arch
             dy -= LID_OUT * d * lx * g((zz - 0.085 * d) / (0.050 * d))          # the upper lid's roll
+            # follow-up 10: the upper lid's edge drawn down over the eyeball, and forward by what the ball stands out there
+            wl = lx * g((zz - 0.070 * d) / (0.075 * d))
+            dz -= LID_DROP * d * wl; dy -= 0.35 * LID_DROP * d * wl
             dy += LID_CREASE * d * lx * g((zz - 0.200 * d) / (0.050 * d))       # the crease over it, under the brow
             dy -= 0.6 * LID_OUT * d * lx * g((zz + 0.075 * d) / (0.040 * d))    # the lower lid's rim
             dy += 0.7 * LID_CREASE * d * lx * g((zz + 0.160 * d) / (0.045 * d)) # the crease under it
@@ -647,6 +700,22 @@ def make_beard(bm, H, body_bvh, lmk):
     eye_y = lmk["eye_l"].y
     chin_hit = body_bvh.ray_cast(Vector((0, -3, F_CHIN * H + 0.03)), Vector((0, 1, 0)))
     y_chin = chin_hit[0].y if chin_hit[0] is not None else eye_y - 0.1
+    prof = []
+    for i in range(60):
+        z = (0.870 - 0.001 * i) * H
+        hit = body_bvh.ray_cast(Vector((0.0, -3.0, z)), Vector((0, 1, 0)))
+        if hit[0] is not None:
+            prof.append((hit[0].y, z))
+    i_tip = min(range(len(prof)), key=lambda i: prof[i][0])
+    # the nose's base: 0.14 of the eyes' distance under its tip, as sculpt_face takes it
+    f_sub = (prof[i_tip][1] - 0.14 * abs(lmk["eye_l"].x - lmk["eye_r"].x)) / H
+    dz = max(-0.015, min(0.004, f_sub - MOUSTACHE_NOSE_BASE))
+    # Follow-up 10: the beard joins the moustache at both sides. Its upper edge lies low under the mouth, between
+    # the moustache's hanging ends (the gold chin shows there), rises to the moustache's corner beside the mouth, and
+    # runs on up to the ears, as on the sheet.
+    xc0, xc1 = MOUSTACHE_PATH[-1][0] - 0.002, MOUSTACHE_PATH[4][0] + 0.001
+    zt_mid = (F_CHIN + 0.020 + 0.5 * dz) * H
+    z_corner = (MOUSTACHE_PATH[4][1] + 0.004 + dz) * H
     NU, NV = 37, 14     # 18 strands across, each a ridge between two grooves (follow-up 7: 12 straight ones read as a board)
     grid = []
     for iv in range(NV + 1):
@@ -654,7 +723,14 @@ def make_beard(bm, H, body_bvh, lmk):
         row = []
         for iu in range(NU):
             u = -1 + 2 * iu / (NU - 1)
-            zt = zt_mid + (zt_side - zt_mid) * abs(u) ** 2.6
+            xa = abs(u) * hw_top / H
+            if xa <= xc0:
+                zt = zt_mid
+            elif xa <= xc1:
+                k = (xa - xc0) / (xc1 - xc0)
+                zt = zt_mid + (z_corner - zt_mid) * k * k * (3 - 2 * k)
+            else:
+                zt = z_corner + (zt_side - z_corner) * ((xa - xc1) / max(1e-6, hw_top / H - xc1)) ** 1.2
             cleft = 0.003 * H * math.exp(-(u / 0.10) ** 2) - 0.003 * H * (1 - abs(u))
             z = zt + (zb + cleft - zt) * v
             hw = hw_top + (hw_bot - hw_top) * v ** 0.7
@@ -696,17 +772,10 @@ def make_beard(bm, H, body_bvh, lmk):
     # down over the beard. (Until follow-up 9 it ran in one slant from the nose's tip to the jaw and stood 1.2 cm
     # proud of the face: from below it read as two bars beside the nose.) The sheet's heights are moved by what the
     # mesh's nose ends lower than the sheet's.
-    prof = []
-    for i in range(60):
-        z = (0.870 - 0.001 * i) * H
-        hit = body_bvh.ray_cast(Vector((0.0, -3.0, z)), Vector((0, 1, 0)))
-        if hit[0] is not None:
-            prof.append((hit[0].y, z))
-    i_tip = min(range(len(prof)), key=lambda i: prof[i][0])
-    # the nose's base: 0.14 of the eyes' distance under its tip, as sculpt_face takes it
-    f_sub = (prof[i_tip][1] - 0.14 * abs(lmk["eye_l"].x - lmk["eye_r"].x)) / H
-    dz = max(-0.015, min(0.004, f_sub - MOUSTACHE_NOSE_BASE))
-    front = [v.co for row in vs for v in row]
+    from mathutils.bvhtree import BVHTree
+    flat = [v.co.copy() for row in vs for v in row]
+    beard_bvh = BVHTree.FromPolygons(flat, [(iv * NU + iu, (iv + 1) * NU + iu, (iv + 1) * NU + iu + 1, iv * NU + iu + 1)
+                                            for iv in range(NV) for iu in range(NU - 1)])
     for sg in (1.0, -1.0):
         key = [(x, f + dz, r) for x, f, r in MOUSTACHE_PATH]
         pts, rad = [], []
@@ -714,12 +783,13 @@ def make_beard(bm, H, body_bvh, lmk):
             a, b2 = key[i // 2], key[min(len(key) - 1, (i + 1) // 2)]
             x, z, r = sg * 0.5 * (a[0] + b2[0]) * H, 0.5 * (a[1] + b2[1]) * H, 0.5 * (a[2] + b2[2]) * H
             hit = body_bvh.ray_cast(Vector((x, -3.0, z)), Vector((0, 1, 0)))
-            y = (hit[0].y if hit[0] is not None else y_chin) - 0.35 * r      # sunk into the lip, not standing off it
-            near = [p.y for p in front if abs(p.x - x) < 0.03 and abs(p.z - z) < 0.03]
-            if near:
-                y = min(y, min(near) - 0.5 * r)                              # the hanging end lies over the beard
+            y = (hit[0].y if hit[0] is not None else y_chin) - 0.10 * r      # sunk into the lip, not standing off it
+            bh = beard_bvh.ray_cast(Vector((x, -3.0, z)), Vector((0, 1, 0)))
+            if bh[0] is not None:
+                y = min(y, bh[0].y - 0.10 * r)                               # the hanging end lies flat on the beard
             pts.append(Vector((x, y, z))); rad.append(r)
-        tube(bm, pts, rad, segs=8, mat=M_MOUSTACHE)
+        for f in tube(bm, pts, rad, segs=12, mat=M_MOUSTACHE, deep=MOUSTACHE_DEEP) or []:
+            f.smooth = True
     print("K2 moustache: nose's base on the mesh %.4f H, moved by %.4f H" % (f_sub, dz))
     return {"y_chin": y_chin}
 

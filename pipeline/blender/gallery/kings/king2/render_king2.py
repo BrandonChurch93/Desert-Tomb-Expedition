@@ -50,7 +50,16 @@ if len(argv) > 3 and argv[3] == "walk":
     if len(argv) > 4:   # the head alone, from the same place
         cam.rotation_euler = ((base + Vector((0.0, 0.0, 0.90 * H))) - cam.location).to_track_quat("-Z", "Y").to_euler()
         cam_d.lens *= float(argv[4])
-if mode == "maps" and not close:
+if len(argv) > 3 and argv[3] == "face":
+    # the world's face still (engine.ts, gallery.king2.face): camera [0.0, -1.90, -78.30], target [3.85, 0.15, -78.90],
+    # 24 degrees upright, in three.js's space
+    cam.location = base + Vector((-3.85, -0.60, 0.90))
+    cam.rotation_euler = ((base + Vector((0.0, 0.0, 2.95))) - cam.location).to_track_quat("-Z", "Y").to_euler()
+    cam_d.sensor_fit = "VERTICAL"; cam_d.sensor_height = 24.0; cam_d.lens = 12.0 / math.tan(math.radians(12.0))
+    if len(argv) > 4:   # the head alone, from the same place (a working look, not a still of the report)
+        cam.rotation_euler = ((base + Vector((0.0, 0.0, float(os.environ.get("K2_AIM", "0.885")) * H))) - cam.location).to_track_quat("-Z", "Y").to_euler()
+        cam_d.lens *= float(argv[4])
+if mode == "maps" and not close and len(argv) <= 3:
     # framed as the figure stands on its sheet: its middle at column 1065 of 2720 (measure_sheet.py)
     cam_d.shift_x = (1360.0 - 1065.0) / 2720.0
 

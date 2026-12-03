@@ -1,0 +1,41 @@
+{
+  "beard": {
+    "pixels_in_part": 6482,
+    "pixels_blue_hue": 6479,
+    "median_srgb": [
+      76,
+      77,
+      116
+    ],
+    "median_saturation": 0.34,
+    "median_hue_deg": 238.6
+  },
+  "blue_scales": {
+    "pixels_in_part": 11790,
+    "pixels_blue_hue": 11513,
+    "median_srgb": [
+      43,
+      42,
+      75
+    ],
+    "median_saturation": 0.451,
+    "median_hue_deg": 242.9
+  },
+  "moustache_box": {
+    "pixels_in_part": 4045,
+    "pixels_blue_hue": 5,
+    "median_srgb": [
+      117,
+      114,
+      129
+    ],
+    "median_saturation": 0.17,
+    "median_hue_deg": 252.5
+  },
+  "fingers_rod_fist": {
+    "columns_read": 31,
+    "partings_per_column_median": 6.0,
+    "pitch_px_median": 17.0,
+    "pitch_fraction_of_H": 0.0146
+  }
+}

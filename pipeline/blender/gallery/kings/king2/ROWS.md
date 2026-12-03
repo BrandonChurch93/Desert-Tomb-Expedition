@@ -153,3 +153,29 @@ Set to King 1's values as the lead's audit measured them (sRGB luminance 0.80, m
 - Blade: `measure_sheet_6.py` reads the sheet's blade (far from the backdrop's colour, weak in colour): median
   sRGB (166, 150, 144), saturation 0.12. Built: albedo median (152, 157, 165), metalness 1.00, roughness 0.43
   (the honed edge 0.24). A picture gives no metalness or roughness. The steel is left as it is.
+
+## Follow-up 10 (Dec 3, 2026, read 10:46 AM MT)
+
+- Moustache and mouth: `MOUSTACHE_PATH` now starts at the face's middle line and is a flat band over the whole upper
+  lip (radius half the sheet band's 0.0104 H, `MOUSTACHE_DEEP` 0.55 of it in depth), its ends flat on the beard
+  (found by a ray on the beard's own front). The beard's upper edge lies low under the mouth between the hanging
+  ends, rises to the moustache's corner and runs on to the ears, so beard and moustache join at both sides.
+- Eyes: MPFB's own eye-height targets close the lids a little (`EYE_LID` 0.15; 0.7 and 0.35 read as shut from the
+  aisle), and the upper lid's edge is drawn down over the eyeball (`LID_DROP` 0.07 of the eyes' distance). A sliver
+  of the lid's fold still stands before each eyeball's outer part; an evening of the corner did not take it away
+  and was left out again.
+- Fingers: `measure_sheet_7.py` reads the four fingers' pitch down the fist on the rod: 0.0146 H (17 px). The mesh's
+  fingers (twice the median distance of the middle part's vertices from the bone's line) were 0.0163 H in the mean;
+  each finger is drawn in toward its bones' lines by 0.895. Knuckle swelling 4 mm to 2 mm, `DETAIL_HAND` 0.30 to
+  0.12, MPFB's finger-distance target 0.5 to 0.25.
+- Blues: `measure_sheet_7.py` reads the pixels of hue 200 to 260 degrees alone: beard median sRGB (76, 77, 116),
+  saturation 0.34; blue scales (43, 42, 75), saturation 0.45; in the moustache's box 5 such pixels only (pale stone
+  flecked with gold). `bake_king2.py` reads the same in the albedo, part by part, and scales each part's texels so
+  the median of its blue-hued texels is the sheet's (`albedo_blue.json`: sheet, before, now).
+- Blade: `STEEL_SRGB` (128, 152, 198), `STEEL_METAL` 0.30, roughness 0.46 to 0.60 (the edge 0.34); before
+  (158, 163, 172), 1.00, 0.36 to 0.50 (0.24). Tried on the landed hall by changing the blade's texels in `dist/`
+  only: the blade's box in the face view read median sRGB (60, 29, 14), saturation 0.79 before; (59, 42, 34), 0.41
+  with these values; the cap's gold beside it 0.92. In neutral light the albedo is bluer than the sheet's blade.
+- Face lines: cut three times as deep in the normal map (bump distance 0.010 to 0.030), roughness +0.40, and they
+  carry the folds' dark patina in the albedo (`FACE_LINE_DARK` 0.70); the gold in them stays metal.
+- `render_king2.py -- clay <out> <samples> face [zoom]`: the world's face view, for working looks.

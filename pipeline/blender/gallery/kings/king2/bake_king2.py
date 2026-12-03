@@ -33,12 +33,20 @@ def srgb(r, g, b):
 
 # Colours named from the sheet T-D (display values sampled by measure_sheet.py in the lit middle of each surface),
 # set a little lighter than the sampled pixel because the sheet's pixel is the surface under its light.
+# Follow-up 10: the blade shall read grey beside the gold in the hall. As a full metal (metalness 1.00, albedo
+# (158, 163, 172), roughness 0.36 to 0.50) it had no colour of its own to show: it mirrored the warm hall and read
+# bronze. Now a cool grey, a third metal, a little rougher: the lit grey shows beside the mirrored gold.
+FACE_LINE_DARK = 0.70
+# Tried in the hall on the landed build (face view, the blade's box): metalness 1.00 median sRGB (60, 29, 14),
+# saturation 0.79; (150, 162, 182) at 0.55: (73, 43, 29), 0.59; (128, 152, 198) at 0.30: (59, 42, 34), 0.41; the gold
+# of the cap beside it 0.92. The albedo is bluer than the sheet's blade (166, 150, 144): the hall's fire takes the blue.
+STEEL_SRGB, STEEL_METAL, STEEL_ROUGH = (128, 152, 198), 0.30, (0.46, 0.60)
 # King 1's gold, measured in its maps by the lead's audit: sRGB luminance 0.80, metalness 0.88, roughness 0.34.
 GOLD_A, GOLD_B = srgb(255, 222, 140), srgb(246, 208, 122)   # baked with grime: luminance about 0.80
 GOLD_METAL = 0.91
 # The sheet's scales as lit there, medians by code: red (99, 39, 33), green (48, 72, 54), blue (43, 41, 71): deep and matt.
 STONE = {"k2_inlay_red": srgb(122, 44, 38), "k2_inlay_green": srgb(54, 90, 66), "k2_inlay_blue": srgb(50, 48, 98)}
-BEARD, MOUSTACHE, STEEL = srgb(82, 84, 138), srgb(100, 104, 150), srgb(158, 163, 172)   # the moustache is the beard's blue stone, a tone lighter, as on the sheet
+BEARD, MOUSTACHE, STEEL = srgb(82, 84, 138), srgb(100, 104, 150), srgb(*STEEL_SRGB)   # the moustache is the beard's blue stone, a tone lighter, as on the sheet
 DUST, GRIME = srgb(178, 160, 132), srgb(46, 32, 20)
 STEEL_EDGE = srgb(222, 225, 230)
 SHEET_BEARD = (76, 77, 115)
@@ -171,7 +179,10 @@ def build_material(mat):
         face = M("MULTIPLY", M("MAXIMUM", M("MAXIMUM", forehead, frown), M("MAXIMUM", under, crow)), front)
     gold_rough = g.math("ADD", gold_rough, g.math("ADD", g.math("MULTIPLY", scr, 0.12), g.math("ADD", g.math("MULTIPLY", dent, 0.06), g.math("MULTIPLY", ham, 0.03))))
     if not isinstance(face, float):
-        gold_rough = g.math("ADD", gold_rough, g.math("MULTIPLY", face, 0.30))   # 0.16 in the first take: too faint in the mirror gold
+        gold_rough = g.math("ADD", gold_rough, g.math("MULTIPLY", face, 0.40))   # 0.30 until follow-up 10
+        # follow-up 10: so that the lines read in the hall they carry the folds' dark patina in the albedo too (the
+        # gold in them stays metal); in the normal map they are cut three times as deep (the landed loader takes the normal map at 0.35)
+        gold_col = g.mix(g.math("MULTIPLY", face, FACE_LINE_DARK), gold_col, GRIME)   # 0.16 in the first take: too faint in the mirror gold
     def gold_normal():
         n1 = g.bump(g.noise(P, 90.0, 2.0), 0.05, 0.0006)
         n2 = g.bump(ham, 0.30, 0.0008, normal=n1)
@@ -179,7 +190,7 @@ def build_material(mat):
         n4 = g.bump(g.math("MULTIPLY", scr, -1.0), 0.50, 0.0012, normal=n3)   # 0.35, 0.0006 until follow-up 9
         if isinstance(face, float):
             return n4
-        return g.bump(g.math("MULTIPLY", face, -1.0), 1.0, 0.010, normal=n4)   # 0.70, 0.004 in the first take; the landed loader takes the normal map at 0.35
+        return g.bump(g.math("MULTIPLY", face, -1.0), 1.0, 0.030, normal=n4)   # 0.70, 0.004 in the first take; the landed loader takes the normal map at 0.35
     gold_h = g.math("ADD", g.math("MULTIPLY", dimple, 0.75), g.math("MULTIPLY", g.noise(P, 9.0), 0.25))
 
     gold_mask = 1.0
@@ -221,7 +232,7 @@ def build_material(mat):
         edge = g.ramp(att.outputs["Fac"], 0.45, 0.95)     # the cutting edge, marked on the mesh by build_king2.py
         col = g.mix(scr, tuple(c * 0.82 for c in STEEL[:3]) + (1.0,), STEEL)
         col = g.mix(edge, col, STEEL_EDGE)
-        rough, metal, gold_mask = g.lerp(edge, g.lerp(scr, 0.36, 0.50), 0.24), 1.0, 0.0   # worn, no mirror; the edge is honed
+        rough, metal, gold_mask = g.lerp(edge, g.lerp(scr, STEEL_ROUGH[0], STEEL_ROUGH[1]), 0.34), STEEL_METAL, 0.0   # worn, no mirror; the edge is honed
         nrm = g.bump(scr, 0.35, 0.002)
 
     # Grime in the creases, then pale dust settled on faces that look up.
@@ -389,15 +400,41 @@ def main():
     med = lambda mask: [int(round(float(q) * 255)) for q in np.median(enc(alb[..., :3][mask]), axis=0)] if mask.any() else None
     part = {"beard": np.abs(ident[..., 2] - 1.0) < 0.1, "moustache": np.abs(ident[..., 2] - 0.66) < 0.1,
             "blue_scales": (np.abs(ident[..., 2] - 0.33) < 0.1) & (ident[..., 0] < 0.1)}
-    blue = {"sheet_beard_srgb": list(SHEET_BEARD), "albedo_before": {k: med(m) for k, m in part.items()}}
-    target = np.array(srgb(*SHEET_BEARD)[:3], dtype=np.float32)
-    k_b = target / np.maximum(1e-6, np.median(to_lin(alb[..., :3][part["beard"]]), axis=0))
+    # Follow-up 10: the blues alone. measure_sheet_7.py gives, for the sheet's beard and blue scales, the median sRGB
+    # and the median saturation (1 - min / max) of the pixels whose hue lies between 200 and 260 degrees. The same
+    # is read here in the albedo, part by part, and each part's texels are scaled, channel by channel, so that the
+    # median of its blue-hued texels is the sheet's. The moustache has no blue-hued pixels of its own to speak of on
+    # the sheet (it is pale stone flecked with gold): it goes with the beard's factors, a tone lighter.
+    sheet7 = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sheet_table_7.json")))
+    def blue_only(mask):
+        v = enc(alb[..., :3][mask]).astype(np.float64)
+        mx, mn = v.max(1), v.min(1)
+        dl_ = np.maximum(mx - mn, 1e-9)
+        hue = np.where(mx == v[:, 0], ((v[:, 1] - v[:, 2]) / dl_) % 6, np.where(mx == v[:, 1], (v[:, 2] - v[:, 0]) / dl_ + 2, (v[:, 0] - v[:, 1]) / dl_ + 4)) * 60.0
+        sel = (hue >= 200) & (hue <= 260) & (mx - mn > 8 / 255)
+        if not sel.any():
+            return None, sel
+        return {"texels_blue_hue": int(sel.sum()), "median_srgb": [int(round(q * 255)) for q in np.median(v[sel], axis=0)],
+                "median_saturation": round(float(np.median((mx[sel] - mn[sel]) / np.maximum(mx[sel], 1e-9))), 3)}, sel
+    blue = {"sheet": {k: sheet7[k] for k in ("beard", "blue_scales", "moustache_box")}, "albedo_before": {}, "albedo_now": {}}
     rgb3 = alb[..., :3]
-    for name in ("beard", "moustache"):
-        rgb3[part[name]] = from_lin(np.clip(to_lin(rgb3[part[name]]) * k_b, 0, 1))
+    factors = {}
+    for name, key in (("beard", "beard"), ("blue_scales", "blue_scales")):
+        rec, sel = blue_only(part[name])
+        blue["albedo_before"][name] = rec
+        if rec is None:
+            continue
+        target = np.array(srgb(*sheet7[key]["median_srgb"])[:3], dtype=np.float32)
+        factors[name] = target / np.maximum(1e-6, np.median(to_lin(rgb3[part[name]][sel]), axis=0))
+        rgb3[part[name]] = from_lin(np.clip(to_lin(rgb3[part[name]]) * factors[name], 0, 1))
+    blue["albedo_before"]["moustache"] = blue_only(part["moustache"])[0]
+    if "beard" in factors:
+        rgb3[part["moustache"]] = from_lin(np.clip(to_lin(rgb3[part["moustache"]]) * factors["beard"], 0, 1))
+    for name in ("beard", "blue_scales", "moustache"):
+        blue["albedo_now"][name] = blue_only(part[name])[0]
     blue["float_image"] = bool(img_alb.is_float)
     img_alb.pixels.foreach_set(alb.ravel())
-    blue["albedo_now"] = {k: med(m) for k, m in part.items()}
+    blue["albedo_now_all_texels"] = {k: med(m) for k, m in part.items()}
     blue["texels"] = {k: int(m.sum()) for k, m in part.items()}
     json.dump(blue, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "albedo_blue.json"), "w"), indent=2)
     print("K2 blue by part:", json.dumps(blue))
