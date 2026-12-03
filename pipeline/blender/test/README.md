@@ -24,6 +24,8 @@ goes to `.tools/` (git-ignored). No picture, no .blend file and no Blender is co
 | `area_surface.py` | Surface of each area's fixed solids from `world/layout.json`, whole and cut to the area's bounds (no Blender needed) |
 | `notes.py` | The words of the report that no code can work out: the choice, the decisions the kit left open, what is unfinished |
 | `beauty.py` | Step 4c: one unmarked render made by adding stored sheets together with the surface colours |
+| `exr_date_check.py` | Step 4a: shows that two EXR files of the same bake differ only in the date in their header |
+| `browser_prep.py`, `browser_check.html`, `browser_server.py`, `browser_check.sh` | Whether a browser hands a WebGL texture the PNG's own bytes (needs a Chromium on the machine; no decoder of ours) |
 | `report.py` | Collects every measurement into `out/work/bake/report.json` and prints the tables and the world estimate |
 | `run_all.sh` | Everything, from a clean clone |
 

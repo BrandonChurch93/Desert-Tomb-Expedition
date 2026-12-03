@@ -1426,27 +1426,27 @@
  "beauty_4c": {
   "fires_lit": [
    0,
-   9,
    2,
-   11,
    4,
+   9,
+   11,
    13
   ],
   "fire_names": [
    "Wall torch on pillar, left 2",
-   "Wall torch on pillar, right 3",
    "Wall torch on pillar, left 4",
-   "Wall torch on pillar, right 5",
    "Wall torch on pillar, left 6",
+   "Wall torch on pillar, right 3",
+   "Wall torch on pillar, right 5",
    "Wall torch on pillar, right 7"
   ],
   "sheets": [
-   "f00_1024_s64.dn.halfzip.exr",
-   "f09_1024_s64.dn.halfzip.exr",
-   "f02_1024_s64.dn.halfzip.exr",
-   "f11_1024_s64.dn.halfzip.exr",
-   "f04_1024_s64.dn.halfzip.exr",
-   "f13_1024_s64.dn.halfzip.exr"
+   "cap1_f00_1024_s64.dn.halfzip.exr",
+   "cap1_f09_1024_s64.dn.halfzip.exr",
+   "cap1_f02_1024_s64.dn.halfzip.exr",
+   "cap1_f11_1024_s64.dn.halfzip.exr",
+   "cap1_f04_1024_s64.dn.halfzip.exr",
+   "cap1_f13_1024_s64.dn.halfzip.exr"
   ],
   "white_value": 0.2541614370346067,
   "camera_layout_xyz": [
@@ -1461,7 +1461,7 @@
    720
   ],
   "file": "Desert Tomb Expedition - Bake Test Hall Six Fires - 1280x720.png",
-  "bytes": 898198,
+  "bytes": 873230,
   "how": "each surface emits (sum of the stored sheets) x (its plain colour); no light is traced"
  },
  "world_estimate_step5": {
@@ -2874,7 +2874,7 @@
  "cap_on_bounce_samples": {
   "label": "MEASURED",
   "what": "fire 0, 1024; Cycles' sample_clamp_indirect. Looked at side by side in unmarked renders of the hall lit by that one sheet.",
-  "seen": "Without a cap the denoised sheet has bright blotches on pillars and plinths at 64 samples and still at 256. With a cap of 1 nearly all are gone at 64 samples, and 11% of the light on the sheet goes with them. A cap of 10 changes nothing.",
+  "seen": "Without a cap the denoised sheet has bright blotches on pillars and plinths at 64 samples and still at 256. With a cap of 1 they are far fewer and fainter at 64 samples, though some mottling is still seen on the near pillars, and 11% of the light on the sheet goes with them. A cap of 10 changes nothing.",
   "runs": [
    {
     "tag": "t1024_s64",
@@ -2922,6 +2922,86 @@
     "light_against_no_cap_64_samples": 0.9989643207263265
    }
   ]
+ },
+ "chosen_setting_six_fires": {
+  "label": "MEASURED",
+  "what": "1024, 64 samples, cap of 1 on bounce samples, denoised; the six sheets of the 4c render",
+  "bake_seconds_total": 176.97407562899843,
+  "half_zip_mb_total": 19.712955,
+  "png_rgbm8_mb_total": 13.513539999999999,
+  "runs": [
+   {
+    "fire": 0,
+    "bake_seconds": 29.868344425000032,
+    "denoise_seconds": 0.7152249200007645,
+    "half_zip_mb": 3.232542,
+    "png_rgbm8_mb": 2.231979
+   },
+   {
+    "fire": 9,
+    "bake_seconds": 29.27029772500009,
+    "denoise_seconds": 0.6712084450000475,
+    "half_zip_mb": 3.281663,
+    "png_rgbm8_mb": 2.241162
+   },
+   {
+    "fire": 2,
+    "bake_seconds": 29.52410518799934,
+    "denoise_seconds": 0.7091320930003349,
+    "half_zip_mb": 3.302228,
+    "png_rgbm8_mb": 2.227522
+   },
+   {
+    "fire": 11,
+    "bake_seconds": 29.252741730999333,
+    "denoise_seconds": 0.6830766880002557,
+    "half_zip_mb": 3.311499,
+    "png_rgbm8_mb": 2.284021
+   },
+   {
+    "fire": 4,
+    "bake_seconds": 29.716984835999938,
+    "denoise_seconds": 0.7038654119996863,
+    "half_zip_mb": 3.305497,
+    "png_rgbm8_mb": 2.2756
+   },
+   {
+    "fire": 13,
+    "bake_seconds": 29.341601723999702,
+    "denoise_seconds": 0.6841065019998496,
+    "half_zip_mb": 3.279526,
+    "png_rgbm8_mb": 2.253256
+   }
+  ]
+ },
+ "real_bake_at_half_density": {
+  "label": "MEASURED",
+  "what": "fire 0, 512 against 1024, both 64 samples, cap of 1, denoised (8.1 points a metre, 124 mm)",
+  "bake_seconds": [
+   7.470062076000431,
+   29.630671070000062
+  ],
+  "peak_memory_mb": [
+   540.1484375,
+   1038.3125
+  ],
+  "share_of_the_1024_bytes": {
+   "exr_float32_zip": 0.2653737219340779,
+   "exr_half_zip": 0.2925570649971447,
+   "exr_half_piz": 0.30295337966266883,
+   "exr_half_dwaa45": 0.34862206900218407,
+   "png_rgbm8": 0.28841041963208436,
+   "png_sqrt16": 0.2632688237456117
+  },
+  "mb_512": {
+   "exr_float32_zip": 2.804215,
+   "exr_half_zip": 0.945703,
+   "exr_half_piz": 1.049399,
+   "exr_half_dwaa45": 0.249171,
+   "png_rgbm8": 0.643726,
+   "png_sqrt16": 0.415454
+  },
+  "seen": "In an unmarked render of the hall lit by that one sheet, side by side with the 1024 one: walls, floor, ceiling and pillars look the same; the king figures break into coarse blocks with dark patches. Half density does for flat stone and not for figures."
  },
  "memory_on_the_graphics_card": {
   "label": "CALCULATED",
@@ -2991,32 +3071,32 @@
   "Only fire light was baked. Sun, sky, openings and night are costed as if they were fires (assumption A5): UNKNOWN.",
   "Only the gallery was built. Every other area is arithmetic on world/layout.json. The outside is known only between two figures (inside bounds, raw).",
   "Plain placeholder surfaces. With real colours and a fire of real strength and size the noise, the reach and the one-colour error will change.",
-  "The chosen setting (64 samples, cap of 1, denoised) was baked for one fire only; the sixteen fires and the six-fire render were made with no cap, so the render shows the blotches.",
+  "The chosen setting (64 samples, cap of 1, denoised) was baked for the six fires of the render only; the table and the sixteen fires were baked with no cap. Bytes and seconds are the same with and without it to within a few percent.",
   "The cap loses 11% of the light on the sheet. Whether to make it up in the look file or to bake dearer is not decided.",
-  "2048 and 4096 at 256 samples were not baked. No sheet was baked at 512; half density was made by averaging the 1024 sheet.",
+  "2048 and 4096 at 256 samples were not baked. One sheet was baked at 512 (fire 0); for the sixteen, half density was made by averaging the 1024 sheets.",
   "The denoiser was run without guide passes and over the whole sheet: it moves 5 to 10% of the light about and mixes across island edges. Seams between islands were not examined.",
   "Browser check: one headless Chromium with software WebGL. Quest browser, Safari and Firefox: UNKNOWN. Filtering of the stored form on a real graphics card: not tested.",
   "Texture compression for the graphics card (KTX2 and the like) was not measured.",
   "How many sheets an oil trough's 'run of stored lights' needs: UNKNOWN (counted as one).",
   "Stored bounce light for moving things (probes): not sized.",
   "No graphics-card bake: this machine has none. All seconds are for 4 processor threads; 2 threads take twice as long (MEASURED).",
-  "The lead asked for the first-load figure: only the camp's own sheets are counted; what else must load first is not known to this test."
+  "First load: only the camp's own sheets are counted; what else must load first is not known to this test."
  ],
  "choice": [
   "My choice is plan P3 stored as PNG: every fire at 16 lightmap points a metre (a hall the size of the gallery = one 1024 sheet a fire), 64 samples with a cap of 1 on bounce samples, the denoiser as its own step; sun, sky, openings and night at 32 points a metre. World: 91 MB by the surface inside bounds, 272 MB by the raw-surface upper figure, against totalMb 400 (which every other part of the site shares; the share for stored light is not stated). Largest file 7.1 MB against 10. Camp first load 5.9 MB against 25. Bake: 0.4 to 1.3 hours for the whole world on this 4-thread machine.",
   "Why 16 points a metre for fires: bake time is not what binds (the gallery's sixteen fires took 8 minutes of baking, 11 with everything), bytes and texture memory are. The gallery's sixteen sheets are 16 of the world's 28.7 gallery-sheet equivalents. At 32 points a metre they alone are 111 MB to fetch as 8-bit PNG and 268 MB as RGBA 8-bit textures, more than budgets.rough.textureMb 256 on their own; at 16 they are 36 MB and 67 MB.",
-  "Why 32 for the daylight groups: they are 11 of the 43 sheets and small rooms, a sun shaft has a hard edge that 62 mm points would blur, and they cost 55 MB of the 91. NOT measured here: no sun, sky or opening was baked.",
-  "Why PNG and which: lossless half-float EXR needs a decoder in the page and a 2048 sheet of the hall is 10.75 MB, over largestFileMb. DWAA is a quarter of the bytes but 30 to 44% wrong in the dim half of the sheet. The 8-bit RGBA 'RGBM power 4' PNG is 0.41% off at worst and Chromium hands a WebGL texture its exact bytes (MEASURED, with premultiply off; with premultiply on, or through a 2D canvas, it is wrecked). The 16-bit square-root PNG is 28% smaller and Chromium 159 keeps more than 8 bits of it in a float texture (MEASURED, to half-float precision), but it is 4.7% off below peak/65025 unless the range is cut to a few times white first. Either must be turned into a float texture once at load: the graphics card cannot blend between RGBM points correctly (STATED from how the encoding works; not measured).",
-  "What cuts the bytes most at the least loss, MEASURED on the sixteen sheets: (1) half the density for fire light: 30% of the bytes; loss not judged, shadows of pillars and figures go soft. (2) one number a point and one colour a sheet: 35% as half EXR, 51% as PNG; 3.1% mean error, 10.7% at the 99th percentile, with these plain surfaces. (3) dropping what the denoiser leaves below a millionth of the range: 13% off the PNG, no loss. (4) a cut-out sheet per fire: NOTHING. Every fire lights 81% of the hall's points above a thousandth of white and touches every 64-point square of the sheet; at a tenth of white it lights 11% of the points but they lie in 72% of the squares, because the layout does not keep neighbours together. It could pay only with a layout packed in order along the hall and a hard cut near a hundredth of white. (5) capping the few points at the torch head: nothing.",
-  "Not bytes, but it would cut them: the sixteen king figures are 11% of the surface, sit in thousands of small islands, and look blocky at 16 points a metre (smooth at 65). They are marked 'moves' in the layout. Light them another way and take them off the sheet. And the layout fills 46.7% of the sheet: a tighter packer is worth a try.",
+  "Why 32 for the daylight groups: they are 11 of the 43 sheets, a sun shaft has a hard edge that 62 mm points would blur, and they cost 38 MB of the 91. NOT measured here: no sun, sky or opening was baked.",
+  "Why PNG and which: lossless half-float EXR needs a decoder in the page and a 2048 sheet of the hall is 10.75 MB, over largestFileMb. DWAA is a quarter of the bytes but wrong by up to 30 to 44% in the dim part of the sheet. The 8-bit RGBA 'RGBM power 4' PNG is 0.41% off at worst and Chromium hands a WebGL texture its exact bytes (MEASURED, with premultiply off; with premultiply on, or through a 2D canvas, it is wrecked). The 16-bit square-root PNG is 28% smaller and Chromium 159 keeps more than 8 bits of it in a float texture (MEASURED, to half-float precision), but it is 4.7% off below peak/65025 unless the range is cut to a few times white first. Either must be turned into a float texture once at load: the graphics card cannot blend between RGBM points correctly (STATED from how the encoding works; not measured).",
+  "What cuts the bytes most at the least loss, MEASURED on the sixteen sheets: (1) half the density for fire light: 30% of the bytes; loss not judged, shadows of pillars and figures go soft. (2) one number a point and one colour a sheet: 35% as half EXR, 51% as PNG; 3.1% mean error, 10.7% at the 99th percentile, with these plain surfaces. (3) making the PNG from the half-float sheet rather than the float32 one: 13% smaller, no loss seen in the numbers; the likely cause, not checked, is what the denoiser leaves in the gaps below the smallest half-float number. (4) a cut-out sheet per fire: NOTHING. Every fire lights 81% of the hall's points above a thousandth of white and touches every 64-point square of the sheet; at a tenth of white it lights 11% of the points but they lie in 72% of the squares, because the layout does not keep neighbours together. It could pay only with a layout packed in order along the hall and a hard cut near a hundredth of white. (5) capping the few points at the torch head: nothing.",
+  "Not bytes, but it would cut them: the sixteen king figures are 11% of the surface, sit in many small islands, and look blocky at 16 points a metre (smooth at 65). They are marked 'moves' in the layout. Light them another way and take them off the sheet. And the layout fills 46.7% of the sheet: a tighter packer is worth a try.",
   "One sheet per room rather than per world is already assumed in the estimate, and is right: a fire's sheet then covers only its own room."
  ],
  "pictures_sent_as_attachments": {
   "note": "length and sha256 of the file where it lies in out/work/bake/, before any attaching; the attached copy gains content credentials and differs",
   "files": {
    "Desert Tomb Expedition - Bake Test Hall Six Fires - 1280x720.png": {
-    "bytes": 898198,
-    "sha256": "93d25746e917de6c70ac65850038126b01e23dc0f237352d321dc10d1adb79a1"
+    "bytes": 873230,
+    "sha256": "74a26b75bf716bdad574c23843b5ae29a248a8b1ba68084a09551166d71e7e2d"
    },
    "Desert Tomb Expedition - Bake Test One Fire Lightmap - 1024.png": {
     "bytes": 743449,

@@ -33,7 +33,7 @@ UNFINISHED = [
     "Plain placeholder surfaces. With real colours and a fire of real strength and size the noise, the reach and the one-colour error will change.",
     "The chosen setting (64 samples, cap of 1, denoised) was baked for the six fires of the render only; the table and the sixteen fires were baked with no cap. Bytes and seconds are the same with and without it to within a few percent.",
     "The cap loses 11% of the light on the sheet. Whether to make it up in the look file or to bake dearer is not decided.",
-    "2048 and 4096 at 256 samples were not baked. No sheet was baked at 512; half density was made by averaging the 1024 sheet.",
+    "2048 and 4096 at 256 samples were not baked. One sheet was baked at 512 (fire 0); for the sixteen, half density was made by averaging the 1024 sheets.",
     "The denoiser was run without guide passes and over the whole sheet: it moves 5 to 10% of the light about and mixes across island edges. Seams between islands were not examined.",
     "Browser check: one headless Chromium with software WebGL. Quest browser, Safari and Firefox: UNKNOWN. Filtering of the stored form on a real graphics card: not tested.",
     "Texture compression for the graphics card (KTX2 and the like) was not measured.",

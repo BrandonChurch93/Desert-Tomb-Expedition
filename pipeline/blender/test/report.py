@@ -376,8 +376,26 @@ if caps:
     for c in caps:
         c["light_against_no_cap_64_samples"] = c["light_on_sheet_mean_raw"] / base
 rep["cap_on_bounce_samples"] = {"label": "MEASURED", "what": "fire 0, 1024; Cycles' sample_clamp_indirect. Looked at side by side in unmarked renders of the hall lit by that one sheet.",
-                                "seen": "Without a cap the denoised sheet has bright blotches on pillars and plinths at 64 samples and still at 256. With a cap of 1 nearly all are gone at 64 samples, and 11% of the light on the sheet goes with them. A cap of 10 changes nothing.",
+                                "seen": "Without a cap the denoised sheet has bright blotches on pillars and plinths at 64 samples and still at 256. With a cap of 1 they are far fewer and fainter at 64 samples, though some mottling is still seen on the near pillars, and 11% of the light on the sheet goes with them. A cap of 10 changes nothing.",
                                 "runs": caps}
+# the chosen setting: the six fires of the render baked with the cap of 1, and one real bake at half density
+six = []
+for i in (0, 9, 2, 11, 4, 13):
+    r = load(os.path.join(C.RUNS, "cap1_f%02d_1024_s64.json" % i))
+    if r:
+        six.append({"fire": i, "bake_seconds": r["bake_seconds"], "denoise_seconds": r["denoise_seconds"],
+                    "half_zip_mb": r["denoised"]["exr_half_zip_bytes"] / MB, "png_rgbm8_mb": r["denoised"]["png_rgbm8_bytes"] / MB})
+if six:
+    rep["chosen_setting_six_fires"] = {"label": "MEASURED", "what": "1024, 64 samples, cap of 1 on bounce samples, denoised; the six sheets of the 4c render",
+                                       "bake_seconds_total": sum(x["bake_seconds"] for x in six), "half_zip_mb_total": sum(x["half_zip_mb"] for x in six),
+                                       "png_rgbm8_mb_total": sum(x["png_rgbm8_mb"] for x in six), "runs": six}
+r5, r10 = load(os.path.join(C.RUNS, "cap1_t512_s64.json")), load(os.path.join(C.RUNS, "clamp1_t1024_s64.json"))
+if r5 and r10:
+    rep["real_bake_at_half_density"] = {"label": "MEASURED", "what": "fire 0, 512 against 1024, both 64 samples, cap of 1, denoised (8.1 points a metre, 124 mm)",
+        "bake_seconds": [r5["bake_seconds"], r10["bake_seconds"]], "peak_memory_mb": [r5["peak_rss_mb_after_denoise"], r10["peak_rss_mb_after_denoise"]],
+        "share_of_the_1024_bytes": {k[:-6]: r5["denoised"][k] / r10["denoised"][k] for k in r5["denoised"] if k.endswith("_bytes")},
+        "mb_512": {k[:-6]: r5["denoised"][k] / MB for k in r5["denoised"] if k.endswith("_bytes")},
+        "seen": "In an unmarked render of the hall lit by that one sheet, side by side with the 1024 one: walls, floor, ceiling and pillars look the same; the king figures break into coarse blocks with dark patches. Half density does for flat stone and not for figures."}
 gm = {}
 for size in (512, 1024, 2048):
     px = size * size
@@ -512,6 +530,14 @@ if caps:
     L.append("| Run | Samples | Cap | Bake s | Light on the sheet against no cap |\n| --- | --- | --- | --- | --- |")
     for c in caps:
         L.append("| %s | %d | %s | %.1f | %.1f%% |" % (c["tag"], c["samples"], c["cap_on_bounce_samples"] or "none", c["bake_seconds"], 100 * c["light_against_no_cap_64_samples"]))
+if "chosen_setting_six_fires" in rep:
+    c6 = rep["chosen_setting_six_fires"]
+    L.append("\n## The chosen setting, six fires (MEASURED)\n")
+    L.append("%s: bake %.1f s in all (%.1f s a fire), half-float ZIP %.2f MB, RGBM PNG %.2f MB for the six.\n" % (c6["what"], c6["bake_seconds_total"], c6["bake_seconds_total"] / len(c6["runs"]), c6["half_zip_mb_total"], c6["png_rgbm8_mb_total"]))
+if "real_bake_at_half_density" in rep:
+    h5 = rep["real_bake_at_half_density"]
+    L.append("\n## One real bake at half density (MEASURED)\n")
+    L.append("%s: bake %.1f s against %.1f s; share of the 1024 bytes: %s. %s\n" % (h5["what"], h5["bake_seconds"][0], h5["bake_seconds"][1], ", ".join("%s %.0f%%" % (k, 100 * v) for k, v in h5["share_of_the_1024_bytes"].items()), h5["seen"]))
 L.append("\n## Memory on the graphics card for the gallery's sixteen sheets (CALCULATED)\n")
 L.append(rep["memory_on_the_graphics_card"]["note"] + "\n")
 L.append("| Sheet | RGBA 8-bit MB | RGBA half float MB | R11G11B10 float MB | One number, half float MB |\n| --- | --- | --- | --- | --- |")
