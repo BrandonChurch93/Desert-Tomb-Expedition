@@ -1024,6 +1024,16 @@ def build():
         bot_fist = g + d * (lo + 0.006)
         hr = 0.024
         tube(bm, [bot_fist, top_fist], [hr, hr], segs=10, mat=MAT_GOLD)  # a plain grip, hidden in the fist
+        # round 8: does the thumb clear the grip? The nearest that the thumb's bone lines come to the grip's axis, sampled along each bone
+        near = []
+        for kb in (1, 2, 3):
+            bh, bt = lm[f"thumb_0{kb}_{side}_head"], lm[f"thumb_0{kb}_{side}_tail"]
+            for u in (0.0, 0.25, 0.5, 0.75, 1.0):
+                pt = bh + (bt - bh) * u
+                t_ = min(max((pt - g).dot(d), lo + 0.006), hi - 0.006)
+                near.append(((pt - (g + d * t_)).length, kb, u))
+        print(f"[king7] thumb {side} and its grip: nearest {min(near)[0]:.4f} m from the thumb's bone line (bone {min(near)[1]}, at {min(near)[2]:.2f}) to the grip's axis; "
+              f"the grip's radius is {hr} m; by bone: " + ", ".join(f"{kb}: {min(n[0] for n in near if n[1] == kb):.4f}" for kb in (1, 2, 3)))
         side_v = Vector((d.z, 0.0, -d.x))  # across the blade, in the front plane
         nrm = Vector((0.0, -1.0, 0.0))
         # leaf blade with a mid ridge: sections are flat diamonds
