@@ -444,8 +444,17 @@ def main():
     gold_hollows = np.where(tower_px, tri_t(t_hollows), gold_hollows)
     height = (depth_px * marks - 0.0016 * dents - 0.00028 * scr).astype(np.float32)
     rough = (rough - 0.030 * marks + 0.050 * dents + 0.060 * scr + 0.10 * gold_specks + 0.05 * gold_hollows).astype(np.float32)
+    # Dec 3, 1:56 PM MT (the lead, follow-up 13, item 5: the face's and the crown's gold reads smooth and polished
+    # where the sheet's is beaten and worn; dull in the hollows, no mirror on the face and the crown). The face keeps
+    # 0.85 of the sheet's hammer relief (0.35 before; the fists stay at 0.35), the hollows are duller on all the gold
+    # (0.14 of the sheet's hollows into the roughness, 0.05 before), and on the face, the cap and the tower no texel is
+    # smoother than 0.40 (CHOSEN, toward King 1's mean of 0.433 as the lead stated it).
+    rough = (rough + 0.09 * gold_hollows).astype(np.float32)
+    worn = (part == PID["head"]) | (part == PID["cap"]) | (part == PID["tower"])
+    rough = np.where(worn, np.maximum(rough + 0.03, 0.40), rough).astype(np.float32)
     skin = (part == PID["head"]) | (part == PID["fist"])
-    height[skin] *= 0.35                                               # the face and the fists are polished smoother
+    height[part == PID["fist"]] *= 0.35                                # the fists are polished smoother
+    height[part == PID["head"]] *= 0.85
 
     # the zigzag: two bands on the robe's front, mirrored, by distance from the sheet's middle line
     robe = (part == PID["robe"]) & (n_fr > 0.15) & (zf > 0.090) & (zf < 0.712)
@@ -567,7 +576,12 @@ def main():
         # measure_curls.py (curls_table.json): on the sheet's cheeks one curl stands 0.005 H from the next, across and
         # down; lower the rows stand 0.007 H apart. Small curls in level rows all over the beard (the lead, Dec 3,
         # 9:52 AM MT), in the place of the wavy strands that hung under the mouth.
-        ROWH, CW = 0.0056 * H, 0.0050 * H
+        # Dec 3, 1:56 PM MT (the lead, follow-up 13, item 4): the build's lattice of today, 0.0032 H across and 0.0035 H
+        # down, the rows half a curl against each other and running in waves (build_king6.py, wave_z). The sheet's
+        # curl is laid on each knob of the form: the form carries place, size and wave, this map each curl's turns.
+        ROWH, CW = 0.0035 * H, 0.0032 * H
+        z_flat = z
+        z = z - (0.0008 + 0.0014 * np.clip((0.775 - zf) / 0.030, 0.0, 1.0)) * H * np.sin(2.0 * math.pi * s_arc / (0.020 * H))
         rk = np.floor(z / ROWH)
         vv = z / ROWH - rk
         uu = s_arc / CW + 0.5 * (rk % 2)
@@ -597,7 +611,8 @@ def main():
             t_ = np.where(t_ > 1.0, 2.0 - t_, t_)
             return np.minimum(n_ - 1, (t_ * n_).astype(np.int32))
 
-        bi_u, bi_v = b_ix(s_arc / (12.0 * CW), b_w), b_ix(z / (12.0 * ROWH), b_h)
+        bi_u, bi_v = b_ix((s_arc / CW + 0.5 * (rk % 2)) / 12.0, b_w), b_ix(z / (12.0 * ROWH), b_h)
+        z = z_flat
         b_marks, b_sp, b_ho = b_relief[bi_v, bi_u], b_specks[bi_v, bi_u], b_hollows[bi_v, bi_u]
         # The beard grows out of the cheeks in curls (the lead: no seam). Its upper edge by the distance from the
         # middle line is read from the beard's own texels (the highest in each of 48 strips). Curl by curl, whole
@@ -688,7 +703,7 @@ def main():
     # the eyeballs (follow-up 10, item 2): a polished ball deep between its lids mirrored the dark hall and its
     # occlusion (0.3 there) dimmed even that. A ball of plain gold, less polished than the face (roughness 0.52) and
     # counted as open to the hall (occlusion 0.85 at least), CHOSEN. The place is the build's (the openings' middles).
-    eye = (part == PID["head"]) & (n_fr > 0.3) & ((((np.abs(xf) - 0.0214) / 0.0105) ** 2 + ((zf - 0.8118) / 0.0040) ** 2) < 1.0)
+    eye = (part == PID["head"]) & (n_fr > 0.3) & ((((np.abs(xf) - 0.0214) / 0.0105) ** 2 + ((zf - 0.8118) / 0.0046) ** 2) < 1.0)
     rough = np.where(eye, 0.52, rough)
     ao = np.where(eye, np.maximum(ao, 0.85), ao)
     print(f"[king6] eyeballs: texels {int(eye.sum())}")
