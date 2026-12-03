@@ -1,0 +1,1171 @@
+// Deterministic articulated Three.js grey stand-in rig for the giant scorpion
+// (Phase 2, step 5: kit/03-METHOD.md "The creatures", kit/08-BUILD-ORDER.md).
+//
+// Body ~3.0 m long on gallery floor y = -3.5; claws spread 6.0-6.5 m in threat display;
+// tail lifts to ~3.0 m above floor before each strike.
+// Analytic 2-bone IK places all 8 feet on the gallery floor with zero stance slide.
+// No wall clock, no Math.random — pure function of seed, fixed tickHz (60 Hz), and action state.
+
+import * as THREE from 'three';
+import showcaseConfig from '../../config/showcase.json';
+import { hashInts, hashString, SeededRandom, smoothNoise } from '../core/random';
+import { SCORPION_FIGHT_POS, SCORPION_REST_POS, SCORPION_TRIGGER_Z } from '../scenes/mechanisms';
+
+export const GALLERY_FLOOR_Y = -3.5;
+export const WALKER_FIGHT_POS: readonly [number, number, number] = [0, GALLERY_FLOOR_Y, -96.0];
+export const WALKER_BODY_RADIUS_M = showcaseConfig.walk.bodyWidthM * 0.5; // 0.2 m
+export const SCORPION_BODY_LENGTH_M = 3.0;
+export const SCORPION_HIP_HEIGHT_M = 0.62;
+export const SCORPION_FEMUR_LENGTH_M = 1.20;
+export const SCORPION_TIBIA_LENGTH_M = 1.30;
+export const SCORPION_FIGHT_FLOOR_POS: readonly [number, number, number] = [
+  SCORPION_FIGHT_POS[0],
+  GALLERY_FLOOR_Y,
+  SCORPION_FIGHT_POS[2],
+];
+export const SCORPION_REST_FLOOR_POS: readonly [number, number, number] = [
+  SCORPION_REST_POS[0],
+  GALLERY_FLOOR_Y,
+  SCORPION_REST_POS[2],
+];
+export { SCORPION_TRIGGER_Z };
+
+export type ScorpionAction =
+  | 'rest'
+  | 'emerge'
+  | 'walk'
+  | 'hiss'
+  | 'tail_lift'
+  | 'strike'
+  | 'back_away'
+  | 'flinch'
+  | 'fall';
+
+export interface ScorpionActionCommand {
+  action: ScorpionAction;
+  /** Optional target XZ position on gallery floor (used by walk/emerge/back_away). */
+  targetXZ?: readonly [number, number];
+  /** Optional strike variant (0 = overhead snap, 1 = angled sweeping strike) so no two strikes are identical. */
+  strikeVariant?: 0 | 1;
+}
+
+export interface LegJointLimits {
+  coxaYawMin: number;
+  coxaYawMax: number;
+  femurPitchMin: number;
+  femurPitchMax: number;
+  kneePitchMin: number;
+  kneePitchMax: number;
+}
+
+export const LEG_JOINT_LIMITS: LegJointLimits = {
+  coxaYawMin: -Math.PI,
+  coxaYawMax: Math.PI,
+  femurPitchMin: -1.15,
+  femurPitchMax: 1.85,
+  kneePitchMin: -2.95,
+  kneePitchMax: -0.05,
+};
+
+export interface LegTelemetry {
+  id: string;
+  side: 'L' | 'R';
+  index: number;
+  stance: boolean;
+  targetWorld: [number, number, number];
+  actualFootWorld: [number, number, number];
+  ikErrorM: number;
+  coxaYawRad: number;
+  femurPitchRad: number;
+  kneePitchRad: number;
+  jointPastLimitDeg: number;
+}
+
+export interface ScorpionTickTelemetry {
+  tick: number;
+  elapsedSeconds: number;
+  action: ScorpionAction;
+  bodyWorld: [number, number, number];
+  bodyYawRad: number;
+  clawSpreadM: number;
+  stingerWorld: [number, number, number];
+  stingerHeightAboveFloorM: number;
+  distanceToWalkerM: number;
+  lowestPartY: number;
+  floorPenetrationM: number;
+  legs: LegTelemetry[];
+}
+
+interface LegRuntime {
+  id: string;
+  side: 'L' | 'R';
+  sideSign: -1 | 1;
+  index: number; // 0..3 front to back
+  gaitGroup: 0 | 1; // Alternating tetrapod gait
+  phaseOffsetTicks: number;
+  hipLocal: THREE.Vector3;
+  restFootOffsetLocal: THREE.Vector3;
+  coxaGroup: THREE.Group;
+  femurGroup: THREE.Group;
+  tibiaGroup: THREE.Group;
+  footTip: THREE.Object3D;
+  plantedWorld: THREE.Vector3;
+  swingStartWorld: THREE.Vector3;
+  swingEndWorld: THREE.Vector3;
+  inSwing: boolean;
+  swingElapsedS: number;
+  swingDurationS: number;
+  replantCooldownS: number;
+  coxaYawRad: number;
+  femurPitchRad: number;
+  kneePitchRad: number;
+  jointPastLimitDeg: number;
+}
+
+interface ClawRuntime {
+  side: 'L' | 'R';
+  sideSign: -1 | 1;
+  shoulderGroup: THREE.Group;
+  upperArmGroup: THREE.Group;
+  forearmGroup: THREE.Group;
+  palmGroup: THREE.Group;
+  movableFingerGroup: THREE.Group;
+  tipMarker: THREE.Object3D;
+  springSpread: number;
+  springSpreadVel: number;
+  springLift: number;
+  springLiftVel: number;
+}
+
+function clamp(v: number, lo: number, hi: number): number {
+  return v < lo ? lo : v > hi ? hi : v;
+}
+
+function wrapAngle(rad: number): number {
+  let a = rad;
+  while (a > Math.PI) a -= Math.PI * 2;
+  while (a < -Math.PI) a += Math.PI * 2;
+  return a;
+}
+
+function markStandIn(obj: THREE.Object3D, partName: string): void {
+  obj.name = partName;
+  obj.userData.standin = true;
+  obj.userData.unit = 'scorpion';
+  obj.userData.creature = 'scorpion';
+}
+
+function createStandInMat(hex: number): THREE.MeshStandardMaterial {
+  return new THREE.MeshStandardMaterial({
+    color: hex,
+    roughness: 0.78,
+    metalness: 0.12,
+  });
+}
+
+function makeBoxPart(
+  w: number,
+  h: number,
+  d: number,
+  mat: THREE.Material,
+  name: string,
+): THREE.Mesh {
+  const geo = new THREE.BoxGeometry(w, h, d);
+  const mesh = new THREE.Mesh(geo, mat);
+  markStandIn(mesh, name);
+  return mesh;
+}
+
+function makeCylinderPart(
+  rTop: number,
+  rBot: number,
+  len: number,
+  mat: THREE.Material,
+  name: string,
+): THREE.Mesh {
+  const geo = new THREE.CylinderGeometry(rTop, rBot, len, 8);
+  const mesh = new THREE.Mesh(geo, mat);
+  markStandIn(mesh, name);
+  return mesh;
+}
+
+/**
+ * Deterministic articulated grey stand-in rig for the giant scorpion.
+ * Coordinate convention: +Z is forward (facing toward walker / key-room end in gallery),
+ * +Y is up, +X is scorpion's left when facing +Z.
+ */
+export class ScorpionRig {
+  readonly root = new THREE.Group();
+  readonly bodyGroup = new THREE.Group();
+  readonly seed: number;
+  readonly tickHz: number;
+  readonly dt: number;
+  readonly hitsRequired: number;
+
+  private readonly streamId: number;
+  private readonly legs: LegRuntime[] = [];
+  private readonly claws: [ClawRuntime, ClawRuntime];
+  private readonly tailSegments: THREE.Group[] = [];
+  private readonly stingerTip = new THREE.Object3D();
+  private readonly chelicerae: [THREE.Group, THREE.Group];
+  private readonly disposables: Array<{ dispose(): void }> = [];
+
+  // Runtime deterministic state
+  private tick = 0;
+  private elapsedSeconds = 0;
+  private action: ScorpionAction = 'rest';
+  private actionElapsedS = 0;
+  private strikeVariant: 0 | 1 = 0;
+  private strikeCount = 0;
+  private hitsTaken = 0;
+
+  // Body world kinematics (floor XZ + yaw)
+  private posX: number = SCORPION_REST_FLOOR_POS[0];
+  private posZ: number = SCORPION_REST_FLOOR_POS[2];
+  private yawRad: number = Math.PI * 0.5; // Lying along end wall in dark end bay
+  private targetX: number = SCORPION_REST_FLOOR_POS[0];
+  private targetZ: number = SCORPION_REST_FLOOR_POS[2];
+  private velX = 0;
+  private velZ = 0;
+
+  // Spring-damped secondary motion (tail, body weight, pitch/roll)
+  private tailCurl = 0.72;
+  private tailCurlVel = 0;
+  private tailSweep = 0;
+  private tailSweepVel = 0;
+  private bodyHeightOffset = 0;
+  private bodyHeightVel = 0;
+  private bodyPitch = 0;
+  private bodyPitchVel = 0;
+  private bodyRoll = 0;
+  private bodyRollVel = 0;
+
+  // Reusable scratch vectors (never leaked)
+  private readonly tmpV1 = new THREE.Vector3();
+  private readonly tmpV2 = new THREE.Vector3();
+  private readonly tmpV3 = new THREE.Vector3();
+
+  constructor(seed: number = showcaseConfig.seed, tickHz: number = showcaseConfig.clock.tickHz) {
+    this.seed = seed >>> 0;
+    this.tickHz = tickHz;
+    this.dt = 1 / tickHz;
+    this.streamId = hashString('scorpion_rig');
+
+    const rng = new SeededRandom(this.seed);
+    this.hitsRequired = rng.stream('scorpion').int(2) === 0 ? 3 : 4;
+
+    markStandIn(this.root, 'scorpion_root');
+    markStandIn(this.bodyGroup, 'scorpion_body');
+    this.root.add(this.bodyGroup);
+
+    // Matte grey stand-in materials (no glow, no specular shine on stand-in)
+    const matArmorDark = createStandInMat(0x525252);
+    const matArmorMid = createStandInMat(0x686868);
+    const matArmorLight = createStandInMat(0x7c7c7c);
+    const matJoint = createStandInMat(0x464646);
+    this.disposables.push(matArmorDark, matArmorMid, matArmorLight, matJoint);
+
+    // 1. Prosoma (cephalothorax, front of body, z in [+0.20, +1.15])
+    const prosoma = makeBoxPart(0.98, 0.40, 0.96, matArmorDark, 'scorpion_prosoma');
+    prosoma.position.set(0, 0.04, 0.65);
+    this.bodyGroup.add(prosoma);
+    this.disposables.push(prosoma.geometry);
+
+    // Mouthparts (chelicerae) at front of prosoma
+    const makeChelicera = (sideSign: -1 | 1, label: string): THREE.Group => {
+      const g = new THREE.Group();
+      markStandIn(g, `scorpion_chelicera_${label}`);
+      g.position.set(sideSign * 0.16, -0.02, 1.14);
+      const jaw = makeBoxPart(0.11, 0.12, 0.24, matArmorLight, `scorpion_chelicera_jaw_${label}`);
+      jaw.position.set(0, 0, 0.11);
+      g.add(jaw);
+      this.disposables.push(jaw.geometry);
+      this.bodyGroup.add(g);
+      return g;
+    };
+    this.chelicerae = [makeChelicera(-1, 'L'), makeChelicera(1, 'R')];
+
+    // 2. Mesosoma (4 articulated dorsal plates, z in [-1.18, +0.20])
+    const plateWidths = [1.06, 1.02, 0.90, 0.72];
+    for (let i = 0; i < 4; i++) {
+      const plate = makeBoxPart(
+        plateWidths[i],
+        0.38 - i * 0.03,
+        0.36,
+        i % 2 === 0 ? matArmorMid : matArmorDark,
+        `scorpion_mesosoma_${i}`,
+      );
+      plate.position.set(0, 0.05 - i * 0.015, 0.02 - i * 0.34);
+      this.bodyGroup.add(plate);
+      this.disposables.push(plate.geometry);
+    }
+
+    // 3. Segmented tail (metasoma: 5 segments + telson + curved stinger)
+    // Mounted at rear of mesosoma (0, 0.06, -1.22). Total length ~2.65 m so when lifted,
+    // stinger reaches ~3.0 m above floor (y = -0.5) and extends forward over prosoma on strike.
+    const segLengths = [0.46, 0.48, 0.48, 0.46, 0.42, 0.36];
+    const segRadii = [0.18, 0.16, 0.145, 0.13, 0.11, 0.13];
+    let parentTail: THREE.Object3D = this.bodyGroup;
+    for (let i = 0; i < segLengths.length; i++) {
+      const segGroup = new THREE.Group();
+      segGroup.rotation.order = 'YXZ';
+      markStandIn(segGroup, i < 5 ? `scorpion_tail_seg_${i}` : 'scorpion_telson');
+      if (i === 0) {
+        segGroup.position.set(0, 0.06, -1.20);
+      } else {
+        segGroup.position.set(0, segLengths[i - 1], 0);
+      }
+      const len = segLengths[i];
+      const mesh = makeCylinderPart(
+        segRadii[i] * 0.85,
+        segRadii[i],
+        len,
+        i === 5 ? matArmorLight : matArmorMid,
+        `scorpion_tail_mesh_${i}`,
+      );
+      mesh.position.set(0, len * 0.5, 0);
+      segGroup.add(mesh);
+      this.disposables.push(mesh.geometry);
+
+      if (i === 5) {
+        // Curved stinger barb mounted at tip of telson
+        const barb = makeCylinderPart(0.018, 0.065, 0.34, matArmorLight, 'scorpion_stinger');
+        barb.position.set(0, len + 0.12, 0.09);
+        barb.rotation.x = 0.62;
+        segGroup.add(barb);
+        this.disposables.push(barb.geometry);
+
+        markStandIn(this.stingerTip, 'scorpion_stinger_tip');
+        this.stingerTip.position.set(0, len + 0.25, 0.18);
+        segGroup.add(this.stingerTip);
+      }
+
+      parentTail.add(segGroup);
+      this.tailSegments.push(segGroup);
+      parentTail = segGroup;
+    }
+
+    // 4. Two articulated pedipalps / pincers (spread 6.0-6.5 m tip-to-tip in threat pose)
+    const buildClaw = (side: 'L' | 'R', sideSign: -1 | 1): ClawRuntime => {
+      const shoulderGroup = new THREE.Group();
+      markStandIn(shoulderGroup, `scorpion_claw_shoulder_${side}`);
+      shoulderGroup.position.set(sideSign * 0.44, 0.04, 0.96);
+      this.bodyGroup.add(shoulderGroup);
+
+      const upperArmGroup = new THREE.Group();
+      markStandIn(upperArmGroup, `scorpion_claw_upper_${side}`);
+      shoulderGroup.add(upperArmGroup);
+      const upperMesh = makeBoxPart(0.95, 0.22, 0.24, matArmorMid, `scorpion_claw_upper_mesh_${side}`);
+      upperMesh.position.set(sideSign * 0.475, 0, 0);
+      upperArmGroup.add(upperMesh);
+      this.disposables.push(upperMesh.geometry);
+
+      const forearmGroup = new THREE.Group();
+      markStandIn(forearmGroup, `scorpion_claw_forearm_${side}`);
+      forearmGroup.position.set(sideSign * 0.95, 0, 0);
+      upperArmGroup.add(forearmGroup);
+      const foreMesh = makeBoxPart(0.90, 0.24, 0.26, matArmorDark, `scorpion_claw_forearm_mesh_${side}`);
+      foreMesh.position.set(sideSign * 0.45, 0, 0);
+      forearmGroup.add(foreMesh);
+      this.disposables.push(foreMesh.geometry);
+
+      const palmGroup = new THREE.Group();
+      markStandIn(palmGroup, `scorpion_claw_palm_${side}`);
+      palmGroup.position.set(sideSign * 0.90, 0, 0);
+      forearmGroup.add(palmGroup);
+      const palmMesh = makeBoxPart(0.55, 0.30, 0.34, matArmorLight, `scorpion_claw_palm_mesh_${side}`);
+      palmMesh.position.set(sideSign * 0.25, 0, 0);
+      palmGroup.add(palmMesh);
+      this.disposables.push(palmMesh.geometry);
+
+      // Fixed pincer finger
+      const fixedFinger = makeBoxPart(0.56, 0.12, 0.14, matArmorLight, `scorpion_claw_fixed_${side}`);
+      fixedFinger.position.set(sideSign * 0.72, 0.06, 0.06);
+      palmGroup.add(fixedFinger);
+      this.disposables.push(fixedFinger.geometry);
+
+      // Articulated movable pincer finger
+      const movableFingerGroup = new THREE.Group();
+      markStandIn(movableFingerGroup, `scorpion_claw_movable_${side}`);
+      movableFingerGroup.position.set(sideSign * 0.48, -0.06, -0.05);
+      palmGroup.add(movableFingerGroup);
+      const movMesh = makeBoxPart(0.52, 0.11, 0.13, matArmorMid, `scorpion_claw_movable_mesh_${side}`);
+      movMesh.position.set(sideSign * 0.26, 0, 0);
+      movableFingerGroup.add(movMesh);
+      this.disposables.push(movMesh.geometry);
+
+      const tipMarker = new THREE.Object3D();
+      markStandIn(tipMarker, `scorpion_claw_tip_${side}`);
+      tipMarker.position.set(sideSign * 1.0, 0.06, 0.06);
+      palmGroup.add(tipMarker);
+
+      return {
+        side,
+        sideSign,
+        shoulderGroup,
+        upperArmGroup,
+        forearmGroup,
+        palmGroup,
+        movableFingerGroup,
+        tipMarker,
+        springSpread: 0.35,
+        springSpreadVel: 0,
+        springLift: 0.15,
+        springLiftVel: 0,
+      };
+    };
+
+    this.claws = [buildClaw('L', -1), buildClaw('R', 1)];
+
+    // 5. Eight articulated legs (4 per side) with analytic 2-bone IK
+    // Hip Z positions along prosoma/mesosoma, with staggered natural foot rest offsets.
+    const hipZ = [0.76, 0.32, -0.14, -0.60];
+    const restFootZ = [1.22, 0.50, -0.22, -0.96];
+    const restFootXMag = [1.26, 1.38, 1.38, 1.24];
+
+    for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
+      const side: 'L' | 'R' = sideIdx === 0 ? 'L' : 'R';
+      const sideSign: -1 | 1 = sideIdx === 0 ? -1 : 1;
+
+      for (let i = 0; i < 4; i++) {
+        const id = `${side}${i}`;
+        const hipLocal = new THREE.Vector3(sideSign * 0.46, -0.04, hipZ[i]);
+        const restFootOffsetLocal = new THREE.Vector3(
+          sideSign * restFootXMag[i],
+          -SCORPION_HIP_HEIGHT_M,
+          restFootZ[i],
+        );
+
+        const coxaGroup = new THREE.Group();
+        markStandIn(coxaGroup, `scorpion_leg_${id}_coxa`);
+        coxaGroup.position.copy(hipLocal);
+        this.bodyGroup.add(coxaGroup);
+
+        const femurGroup = new THREE.Group();
+        markStandIn(femurGroup, `scorpion_leg_${id}_femur`);
+        coxaGroup.add(femurGroup);
+
+        const femurMesh = makeBoxPart(
+          SCORPION_FEMUR_LENGTH_M,
+          0.11,
+          0.11,
+          matArmorMid,
+          `scorpion_leg_${id}_femur_mesh`,
+        );
+        femurMesh.position.set(SCORPION_FEMUR_LENGTH_M * 0.5, 0, 0);
+        femurGroup.add(femurMesh);
+        this.disposables.push(femurMesh.geometry);
+
+        const kneeMesh = makeBoxPart(0.13, 0.13, 0.13, matJoint, `scorpion_leg_${id}_knee_mesh`);
+        kneeMesh.position.set(SCORPION_FEMUR_LENGTH_M, 0, 0);
+        femurGroup.add(kneeMesh);
+        this.disposables.push(kneeMesh.geometry);
+
+        const tibiaGroup = new THREE.Group();
+        markStandIn(tibiaGroup, `scorpion_leg_${id}_tibia`);
+        tibiaGroup.position.set(SCORPION_FEMUR_LENGTH_M, 0, 0);
+        femurGroup.add(tibiaGroup);
+
+        const tibiaMesh = makeBoxPart(
+          SCORPION_TIBIA_LENGTH_M,
+          0.085,
+          0.085,
+          matArmorLight,
+          `scorpion_leg_${id}_tibia_mesh`,
+        );
+        tibiaMesh.position.set(SCORPION_TIBIA_LENGTH_M * 0.5, 0, 0);
+        tibiaGroup.add(tibiaMesh);
+        this.disposables.push(tibiaMesh.geometry);
+
+        const footTip = new THREE.Object3D();
+        markStandIn(footTip, `scorpion_leg_${id}_foot_tip`);
+        footTip.position.set(SCORPION_TIBIA_LENGTH_M, 0, 0);
+        tibiaGroup.add(footTip);
+
+        // Alternating tetrapod gait: Group 0 = {L0, R1, L2, R3}, Group 1 = {R0, L1, R2, L3}
+        const gaitGroup: 0 | 1 = ((i + sideIdx) % 2) as 0 | 1;
+        // Asymmetric frame offsets (2..7 ticks) break mirror unison (kit/03-METHOD.md rule 1)
+        const phaseOffsetTicks = 2 + (hashInts(this.seed, this.streamId, sideIdx, i) % 6);
+
+        this.legs.push({
+          id,
+          side,
+          sideSign,
+          index: i,
+          gaitGroup,
+          phaseOffsetTicks,
+          hipLocal,
+          restFootOffsetLocal,
+          coxaGroup,
+          femurGroup,
+          tibiaGroup,
+          footTip,
+          plantedWorld: new THREE.Vector3(),
+          swingStartWorld: new THREE.Vector3(),
+          swingEndWorld: new THREE.Vector3(),
+          inSwing: false,
+          swingElapsedS: 0,
+          swingDurationS: 0.22,
+          replantCooldownS: 0,
+          coxaYawRad: 0,
+          femurPitchRad: 0,
+          kneePitchRad: -1.2,
+          jointPastLimitDeg: 0,
+        });
+      }
+    }
+
+    // Initialize pose & planted feet at rest in dark end bay
+    this.resetToRest();
+  }
+
+  /** Reset rig deterministically to dark end bay rest state (e.g. initial or after set-back). */
+  resetToRest(): void {
+    this.tick = 0;
+    this.elapsedSeconds = 0;
+    this.action = 'rest';
+    this.actionElapsedS = 0;
+    this.strikeVariant = 0;
+    this.strikeCount = 0;
+    this.hitsTaken = 0;
+
+    this.posX = SCORPION_REST_FLOOR_POS[0];
+    this.posZ = SCORPION_REST_FLOOR_POS[2];
+    this.yawRad = Math.PI * 0.5;
+    this.targetX = this.posX;
+    this.targetZ = this.posZ;
+    this.velX = 0;
+    this.velZ = 0;
+
+    this.tailCurl = 0.72;
+    this.tailCurlVel = 0;
+    this.tailSweep = 0;
+    this.tailSweepVel = 0;
+    this.bodyHeightOffset = 0;
+    this.bodyHeightVel = 0;
+    this.bodyPitch = 0;
+    this.bodyPitchVel = 0;
+    this.bodyRoll = 0;
+    this.bodyRollVel = 0;
+
+    this.syncBodyTransform();
+    for (const leg of this.legs) {
+      this.computeIdealFootWorld(leg, 0, 0, leg.plantedWorld);
+      leg.swingStartWorld.copy(leg.plantedWorld);
+      leg.swingEndWorld.copy(leg.plantedWorld);
+      leg.inSwing = false;
+      leg.swingElapsedS = 0;
+      leg.replantCooldownS = 0;
+    }
+    this.solveAllLegsIK();
+    this.applyTailAndClawsPose(0);
+    this.root.updateMatrixWorld(true);
+  }
+
+  /** Issue a new action command to the scorpion. */
+  setAction(cmd: ScorpionActionCommand): void {
+    const prevAction = this.action;
+    this.action = cmd.action;
+    this.actionElapsedS = 0;
+
+    if (cmd.action === 'emerge') {
+      this.targetX = cmd.targetXZ ? cmd.targetXZ[0] : SCORPION_FIGHT_FLOOR_POS[0];
+      this.targetZ = cmd.targetXZ ? cmd.targetXZ[1] : SCORPION_FIGHT_FLOOR_POS[2];
+    } else if (cmd.action === 'walk') {
+      this.targetX = cmd.targetXZ ? cmd.targetXZ[0] : SCORPION_FIGHT_FLOOR_POS[0];
+      this.targetZ = cmd.targetXZ ? cmd.targetXZ[1] : SCORPION_FIGHT_FLOOR_POS[2];
+    } else if (cmd.action === 'back_away') {
+      // Recoil 1.8 m back down the aisle (-z) from fire
+      this.targetX = cmd.targetXZ ? cmd.targetXZ[0] : this.posX;
+      this.targetZ = cmd.targetXZ ? cmd.targetXZ[1] : Math.max(-103.0, this.posZ - 1.8);
+    } else if (cmd.action === 'strike') {
+      if (cmd.strikeVariant !== undefined) {
+        this.strikeVariant = cmd.strikeVariant;
+      } else {
+        this.strikeVariant = (this.strikeCount % 2) as 0 | 1;
+      }
+      this.strikeCount += 1;
+    } else if (cmd.action === 'flinch') {
+      this.hitsTaken += 1;
+      // Sharp impulse on body pitch/roll and tail whip follow-through
+      const dir = this.hitsTaken % 2 === 1 ? 1 : -1;
+      this.bodyRollVel += dir * 2.4;
+      this.bodyPitchVel -= 1.6;
+      this.tailCurlVel -= 3.2;
+      this.tailSweepVel += dir * 3.0;
+    } else if (cmd.action === 'rest' && prevAction !== 'rest') {
+      this.targetX = this.posX;
+      this.targetZ = this.posZ;
+    }
+  }
+
+  /** Step one deterministic fixed tick (1 / tickHz seconds) and return full telemetry. */
+  step(): ScorpionTickTelemetry {
+    this.tick += 1;
+    this.elapsedSeconds = this.tick * this.dt;
+    this.actionElapsedS += this.dt;
+
+    // 1. Update body locomotion & posture targets based on current action
+    this.stepLocomotion();
+
+    // 2. Update spring-damped body weight, pitch, roll, tail, and claws
+    this.stepSecondarySprings();
+
+    // 3. Apply body world transform before stepping foot gait and solving IK
+    this.syncBodyTransform();
+
+    // 4. Step 8-leg tetrapod gait (stance feet stay 100% locked in world XZ!)
+    this.stepLegGait();
+
+    // 5. Solve analytic 2-bone IK for all 8 legs
+    this.solveAllLegsIK();
+
+    // 6. Apply tail, stinger, chelicerae, and pedipalp transforms
+    this.applyTailAndClawsPose(this.elapsedSeconds);
+
+    // 7. Recompute world matrices and collect exact telemetry
+    this.root.updateMatrixWorld(true);
+    return this.readTelemetry();
+  }
+
+  private stepLocomotion(): void {
+    const dt = this.dt;
+    let maxSpeed = 0;
+    let reverseWalk = false;
+
+    if (this.action === 'emerge' || this.action === 'walk') {
+      maxSpeed = 1.65;
+    } else if (this.action === 'back_away') {
+      maxSpeed = 1.35;
+      reverseWalk = true;
+    }
+
+    if (maxSpeed > 0) {
+      const dx = this.targetX - this.posX;
+      const dz = this.targetZ - this.posZ;
+      const dist = Math.hypot(dx, dz);
+
+      if (dist > 0.02) {
+        // Desired facing: forward along travel for emerge/walk; facing walker (+z) while backing away
+        const desiredYaw = reverseWalk ? 0 : Math.atan2(dx, dz);
+        const yawDiff = wrapAngle(desiredYaw - this.yawRad);
+        const maxTurnRate = 1.25; // rad/s
+        const turnStep = clamp(yawDiff, -maxTurnRate * dt, maxTurnRate * dt);
+        this.yawRad = wrapAngle(this.yawRad + turnStep);
+
+        // Only translate once reasonably aligned (or immediately in reverse)
+        const alignFactor = reverseWalk ? 1.0 : clamp(1 - Math.abs(yawDiff) / 1.4, 0.25, 1.0);
+        const desiredSpeed = Math.min(maxSpeed * alignFactor, dist / Math.max(dt, 0.18));
+        const desiredVx = (dx / dist) * desiredSpeed;
+        const desiredVz = (dz / dist) * desiredSpeed;
+
+        // Smooth velocity acceleration
+        const accel = 5.5;
+        this.velX += clamp(desiredVx - this.velX, -accel * dt, accel * dt);
+        this.velZ += clamp(desiredVz - this.velZ, -accel * dt, accel * dt);
+      } else {
+        // Smooth deceleration to stop
+        this.velX *= Math.max(0, 1 - 10 * dt);
+        this.velZ *= Math.max(0, 1 - 10 * dt);
+        if (Math.hypot(this.velX, this.velZ) < 0.005) {
+          this.velX = 0;
+          this.velZ = 0;
+        }
+        // Face walker (+Z) at fight position
+        if (this.action === 'emerge' || this.action === 'walk') {
+          const yawDiff = wrapAngle(0 - this.yawRad);
+          this.yawRad = wrapAngle(this.yawRad + clamp(yawDiff, -1.5 * dt, 1.5 * dt));
+        }
+      }
+    } else {
+      // Decelerate smoothly when stationary
+      this.velX *= Math.max(0, 1 - 12 * dt);
+      this.velZ *= Math.max(0, 1 - 12 * dt);
+      if (Math.hypot(this.velX, this.velZ) < 0.001) {
+        this.velX = 0;
+        this.velZ = 0;
+      }
+    }
+
+    let nextX = this.posX + this.velX * dt;
+    let nextZ = this.posZ + this.velZ * dt;
+
+    // Enforce gallery aisle bounds and never enter walker's fight space!
+    // Walker is at [0, -3.5, -96.0], radius 0.2 m; scorpion front extends ~1.15 m ahead of body center.
+    // Keep scorpion body center at z <= -98.4 so body & claws stay within striking reach without entering walker space.
+    nextX = clamp(nextX, -2.35, 2.35);
+    nextZ = clamp(nextZ, -103.6, -98.4);
+
+    this.posX = nextX;
+    this.posZ = nextZ;
+  }
+
+  private stepSecondarySprings(): void {
+    const dt = this.dt;
+    const t = this.elapsedSeconds;
+    const aT = this.actionElapsedS;
+    const speed = Math.hypot(this.velX, this.velZ);
+
+    // Subtle organic tremor in held poses (kit/03-METHOD.md rule 2)
+    const breathe = Math.sin(t * 2.1) * 0.018 + smoothNoise(this.seed, this.streamId, 1, t * 1.4) * 0.012;
+    const microRoll = smoothNoise(this.seed, this.streamId, 2, t * 1.8) * 0.025;
+
+    let targetHeight = breathe;
+    let targetPitch = -0.02 + speed * 0.02;
+    let targetRoll = microRoll;
+    let targetTailCurl = 0.72 + Math.sin(t * 1.7) * 0.04;
+    let targetTailSweep = smoothNoise(this.seed, this.streamId, 3, t * 1.3) * 0.08;
+    let targetClawSpread = 0.35;
+    let targetClawLift = 0.12;
+
+    switch (this.action) {
+      case 'rest':
+        targetHeight = -0.08 + breathe * 0.6;
+        targetTailCurl = 0.64 + Math.sin(t * 1.1) * 0.03;
+        targetClawSpread = 0.22;
+        targetClawLift = 0.06;
+        break;
+
+      case 'emerge':
+      case 'walk':
+        targetHeight = Math.sin(t * 7.5) * 0.022 + breathe * 0.5;
+        targetPitch = 0.03;
+        targetRoll = Math.sin(t * 3.75) * 0.045;
+        targetTailCurl = 0.86 + Math.sin(t * 3.75 - 0.6) * 0.06;
+        targetClawSpread = 0.68;
+        targetClawLift = 0.22;
+        break;
+
+      case 'hiss':
+        // Wide threat display (claws spread ~6.0-6.5 m tip-to-tip, tail high ~3.0 m above floor)
+        targetHeight = 0.08 + breathe;
+        targetPitch = -0.10 + Math.sin(t * 5.2) * 0.025;
+        targetRoll = smoothNoise(this.seed, this.streamId, 4, t * 2.8) * 0.04;
+        targetTailCurl = 0.96 + Math.sin(t * 6.0) * 0.04;
+        targetTailSweep = smoothNoise(this.seed, this.streamId, 5, t * 3.1) * 0.14;
+        targetClawSpread = 1.0;
+        targetClawLift = 0.36;
+        break;
+
+      case 'tail_lift':
+        // Held wind-up before strike
+        targetHeight = 0.10 + breathe * 0.5;
+        targetPitch = -0.14;
+        targetTailCurl = 1.04;
+        targetClawSpread = 0.88;
+        targetClawLift = 0.32;
+        break;
+
+      case 'strike': {
+        // Different timing: held wind-up (0..0.35 s), fast snap (0.35..0.52 s), hard stop & follow-through (0.52..1.1 s)
+        // Two distinct strike variants so second strike is never a copy of the first!
+        const isSweep = this.strikeVariant === 1;
+        if (aT < 0.35) {
+          const u = aT / 0.35;
+          const ease = u * u * (3 - 2 * u);
+          targetHeight = 0.08 * ease;
+          targetPitch = (isSweep ? -0.10 : -0.16) * ease;
+          targetRoll = isSweep ? -0.14 * ease : 0.02 * ease;
+          targetTailCurl = (isSweep ? 0.82 : 0.92) + 0.18 * ease;
+          targetTailSweep = isSweep ? 0.52 * ease : -0.02 * ease;
+          targetClawSpread = isSweep ? 0.98 : 0.88;
+          targetClawLift = isSweep ? 0.28 : 0.36;
+        } else if (aT < 0.55) {
+          const u = (aT - 0.35) / 0.20;
+          const snap = 1 - Math.pow(1 - u, 3);
+          targetHeight = -0.05 * snap;
+          targetPitch = (isSweep ? 0.12 : 0.18) * snap;
+          targetRoll = isSweep ? 0.16 * snap : -0.02 * snap;
+          targetTailCurl = isSweep ? 1.0 + 0.48 * snap : 1.10 + 0.76 * snap;
+          targetTailSweep = isSweep ? 0.52 + 0.28 * snap : -0.04 * snap;
+          targetClawSpread = isSweep ? 0.86 : 0.74;
+          targetClawLift = 0.24;
+        } else {
+          // Recovery with spring overshoot
+          const u = clamp((aT - 0.55) / 0.45, 0, 1);
+          targetHeight = -0.05 * (1 - u) + 0.04 * u;
+          targetPitch = (isSweep ? 0.12 : 0.18) * (1 - u) - 0.06 * u;
+          targetRoll = (isSweep ? 0.16 : -0.02) * (1 - u);
+          targetTailCurl = (isSweep ? 1.48 : 1.86) * (1 - u) + 0.92 * u;
+          targetTailSweep = (isSweep ? 0.80 : -0.04) * (1 - u);
+          targetClawSpread = 0.85;
+          targetClawLift = 0.30;
+        }
+        break;
+      }
+
+      case 'back_away':
+        // Recoiling from fire: body pitched slightly back, claws raised defensively
+        targetHeight = 0.03 + Math.sin(t * 6.2) * 0.02;
+        targetPitch = -0.11;
+        targetRoll = Math.sin(t * 3.1) * 0.04;
+        targetTailCurl = 0.88;
+        targetClawSpread = 0.76;
+        targetClawLift = 0.44;
+        break;
+
+      case 'flinch': {
+        // Bend, buckle, stumble on a hit (not a rigid shove)
+        const decay = Math.exp(-aT * 3.2);
+        const sideDir = this.hitsTaken % 2 === 1 ? 1 : -1;
+        targetHeight = -0.16 * decay;
+        targetPitch = -0.18 * decay;
+        targetRoll = sideDir * 0.24 * decay;
+        targetTailCurl = 0.65 - 0.22 * decay;
+        targetTailSweep = sideDir * 0.40 * decay;
+        targetClawSpread = 0.55;
+        targetClawLift = 0.18;
+        break;
+      }
+
+      case 'fall': {
+        // Uneven give: collapses asymmetrically onto the floor, never penetrating below GALLERY_FLOOR_Y
+        const u = clamp(aT / 1.4, 0, 1);
+        const uneven = u * u * (3 - 2 * u);
+        // Body lowest half-height is ~0.22 m; keep body center >= GALLERY_FLOOR_Y + 0.24 m
+        targetHeight = -0.34 * uneven;
+        targetPitch = 0.08 * uneven;
+        targetRoll = 0.22 * Math.sin(uneven * Math.PI * 0.85) + 0.14 * uneven;
+        targetTailCurl = 0.72 * (1 - uneven) + 0.18 * uneven;
+        targetTailSweep = 0.32 * uneven;
+        targetClawSpread = 0.30 * (1 - uneven) + 0.48 * uneven;
+        targetClawLift = 0.02;
+        break;
+      }
+    }
+
+    // Critically/under-damped spring integration for natural follow-through
+    const stepSpring = (
+      val: number,
+      vel: number,
+      target: number,
+      stiffness: number,
+      damping: number,
+    ): [number, number] => {
+      const acc = (target - val) * stiffness - vel * damping;
+      const nVel = vel + acc * dt;
+      const nVal = val + nVel * dt;
+      return [nVal, nVel];
+    };
+
+    [this.bodyHeightOffset, this.bodyHeightVel] = stepSpring(
+      this.bodyHeightOffset,
+      this.bodyHeightVel,
+      targetHeight,
+      55,
+      12,
+    );
+    [this.bodyPitch, this.bodyPitchVel] = stepSpring(this.bodyPitch, this.bodyPitchVel, targetPitch, 48, 10);
+    [this.bodyRoll, this.bodyRollVel] = stepSpring(this.bodyRoll, this.bodyRollVel, targetRoll, 45, 9.5);
+    [this.tailCurl, this.tailCurlVel] = stepSpring(this.tailCurl, this.tailCurlVel, targetTailCurl, 85, 11);
+    [this.tailSweep, this.tailSweepVel] = stepSpring(this.tailSweep, this.tailSweepVel, targetTailSweep, 62, 9);
+
+    // Asymmetric spring timing between left & right claws (breaks mirror unison)
+    for (let i = 0; i < 2; i++) {
+      const c = this.claws[i];
+      const stiff = i === 0 ? 52 : 46;
+      const damp = i === 0 ? 10.5 : 9.4;
+      const asym = (i === 0 ? 1 : -1) * 0.03 * Math.sin(t * 2.3 + i * 1.4);
+      [c.springSpread, c.springSpreadVel] = stepSpring(
+        c.springSpread,
+        c.springSpreadVel,
+        clamp(targetClawSpread + asym, 0.1, 1.05),
+        stiff,
+        damp,
+      );
+      [c.springLift, c.springLiftVel] = stepSpring(
+        c.springLift,
+        c.springLiftVel,
+        clamp(targetClawLift + asym * 0.6, 0.0, 0.6),
+        stiff,
+        damp,
+      );
+    }
+  }
+
+  private syncBodyTransform(): void {
+    const bodyY = Math.max(
+      GALLERY_FLOOR_Y + 0.26,
+      GALLERY_FLOOR_Y + SCORPION_HIP_HEIGHT_M + this.bodyHeightOffset,
+    );
+    this.bodyGroup.position.set(this.posX, bodyY, this.posZ);
+    this.bodyGroup.rotation.set(this.bodyPitch, this.yawRad, this.bodyRoll, 'YXZ');
+    this.bodyGroup.updateMatrixWorld(true);
+  }
+
+  private computeIdealFootWorld(
+    leg: LegRuntime,
+    leadX: number,
+    leadZ: number,
+    out: THREE.Vector3,
+  ): THREE.Vector3 {
+    const cosY = Math.cos(this.yawRad);
+    const sinY = Math.sin(this.yawRad);
+    const lx = leg.restFootOffsetLocal.x;
+    const lz = leg.restFootOffsetLocal.z;
+    // Standard Y-rotation: worldX = lx * cosY + lz * sinY, worldZ = -lx * sinY + lz * cosY
+    const wx = this.posX + lx * cosY + lz * sinY + leadX;
+    const wz = this.posZ - lx * sinY + lz * cosY + leadZ;
+    out.set(wx, GALLERY_FLOOR_Y, wz);
+    return out;
+  }
+
+  private stepLegGait(): void {
+    const dt = this.dt;
+    const speed = Math.hypot(this.velX, this.velZ);
+    const stepTriggerDist = this.action === 'fall' ? 10.0 : 0.28;
+    const leadTime = 0.14;
+
+    // Count how many legs in each alternating gait group are currently in swing
+    const groupSwinging = [0, 0];
+    for (const leg of this.legs) {
+      if (leg.inSwing) groupSwinging[leg.gaitGroup] += 1;
+    }
+
+    for (const leg of this.legs) {
+      if (leg.replantCooldownS > 0) {
+        leg.replantCooldownS = Math.max(0, leg.replantCooldownS - dt);
+      }
+
+      if (leg.inSwing) {
+        leg.swingElapsedS += dt;
+        const u = clamp(leg.swingElapsedS / leg.swingDurationS, 0, 1);
+        const smooth = u * u * (3 - 2 * u);
+        leg.plantedWorld.lerpVectors(leg.swingStartWorld, leg.swingEndWorld, smooth);
+        const lift = Math.sin(Math.PI * u) * 0.24;
+        leg.plantedWorld.y = GALLERY_FLOOR_Y + lift;
+
+        if (u >= 1) {
+          leg.plantedWorld.copy(leg.swingEndWorld);
+          leg.plantedWorld.y = GALLERY_FLOOR_Y;
+          leg.inSwing = false;
+          leg.swingElapsedS = 0;
+          leg.replantCooldownS = 0.08;
+        }
+      } else {
+        // Stance leg: NEVER move plantedWorld while in stance (0.000 mm slide!).
+        // Check if it needs to start a swing step (or subtle periodic replant in hiss pose).
+        const ideal = this.computeIdealFootWorld(leg, this.velX * leadTime, this.velZ * leadTime, this.tmpV1);
+        const errXZ = Math.hypot(ideal.x - leg.plantedWorld.x, ideal.z - leg.plantedWorld.z);
+        const otherGroup = (1 - leg.gaitGroup) as 0 | 1;
+
+        const wantLocomotionStep =
+          (errXZ > stepTriggerDist && groupSwinging[otherGroup] === 0) ||
+          (errXZ > 0.36 && groupSwinging[0] + groupSwinging[1] < 4) ||
+          errXZ > 0.55;
+        const wantIdleReplant =
+          this.action === 'hiss' &&
+          speed < 0.05 &&
+          leg.replantCooldownS <= 0 &&
+          groupSwinging[otherGroup] === 0 &&
+          groupSwinging[leg.gaitGroup] === 0 &&
+          (this.tick + leg.phaseOffsetTicks * 17) % 210 === 0;
+
+        if ((wantLocomotionStep || wantIdleReplant) && this.action !== 'fall') {
+          leg.inSwing = true;
+          leg.swingElapsedS = 0;
+          leg.swingDurationS = wantIdleReplant ? 0.20 : 0.15 + (leg.phaseOffsetTicks % 3) * 0.012;
+          leg.swingStartWorld.copy(leg.plantedWorld);
+          leg.swingStartWorld.y = GALLERY_FLOOR_Y;
+          if (wantIdleReplant) {
+            const jitterX = smoothNoise(this.seed, this.streamId, 20 + leg.index, this.elapsedSeconds) * 0.05;
+            const jitterZ = smoothNoise(this.seed, this.streamId, 30 + leg.index, this.elapsedSeconds) * 0.05;
+            leg.swingEndWorld.set(ideal.x + jitterX, GALLERY_FLOOR_Y, ideal.z + jitterZ);
+          } else {
+            leg.swingEndWorld.copy(ideal);
+          }
+          groupSwinging[leg.gaitGroup] += 1;
+        }
+      }
+    }
+  }
+
+  /**
+   * Analytic 2-bone IK in bodyGroup's local frame.
+   * Places footTip at the exact local transform of `leg.plantedWorld` with knee arching upward.
+   */
+  private solveAllLegsIK(): void {
+    const L1 = SCORPION_FEMUR_LENGTH_M;
+    const L2 = SCORPION_TIBIA_LENGTH_M;
+    const minDist = Math.abs(L1 - L2) + 0.04;
+    const maxDist = L1 + L2 - 0.02;
+
+    for (const leg of this.legs) {
+      // Transform target world foot position into bodyGroup local coordinates
+      const footLocal = this.tmpV2.copy(leg.plantedWorld);
+      this.bodyGroup.worldToLocal(footLocal);
+
+      const dx = footLocal.x - leg.hipLocal.x;
+      const dy = footLocal.y - leg.hipLocal.y;
+      const dz = footLocal.z - leg.hipLocal.z;
+
+      const r = Math.hypot(dx, dz);
+      const rawDist = Math.hypot(r, dy);
+      const dist = clamp(rawDist, minDist, maxDist);
+
+      // Yaw around local Y so coxa +X points along (dx, dz)
+      const rawCoxaYaw = Math.atan2(-dz, dx);
+      const coxaYaw = clamp(rawCoxaYaw, LEG_JOINT_LIMITS.coxaYawMin, LEG_JOINT_LIMITS.coxaYawMax);
+
+      // Law of cosines in the leg's vertical (r, dy) plane
+      const cosAlpha = clamp((L1 * L1 + dist * dist - L2 * L2) / (2 * L1 * dist), -1, 1);
+      const cosGamma = clamp((L1 * L1 + L2 * L2 - dist * dist) / (2 * L1 * L2), -1, 1);
+      const alpha = Math.acos(cosAlpha);
+      const gamma = Math.acos(cosGamma);
+      const baseAngle = Math.atan2(dy, Math.max(r, 1e-6));
+
+      // Femur arches upward; tibia bends downward from femur
+      const rawFemurPitch = baseAngle + alpha;
+      const rawKneePitch = -(Math.PI - gamma);
+
+      const femurPitch = clamp(rawFemurPitch, LEG_JOINT_LIMITS.femurPitchMin, LEG_JOINT_LIMITS.femurPitchMax);
+      const kneePitch = clamp(rawKneePitch, LEG_JOINT_LIMITS.kneePitchMin, LEG_JOINT_LIMITS.kneePitchMax);
+
+      const pastRad =
+        Math.abs(rawCoxaYaw - coxaYaw) +
+        Math.abs(rawFemurPitch - femurPitch) +
+        Math.abs(rawKneePitch - kneePitch);
+
+      leg.coxaYawRad = coxaYaw;
+      leg.femurPitchRad = femurPitch;
+      leg.kneePitchRad = kneePitch;
+      leg.jointPastLimitDeg = (pastRad * 180) / Math.PI;
+
+      leg.coxaGroup.rotation.set(0, coxaYaw, 0);
+      leg.femurGroup.rotation.set(0, 0, femurPitch);
+      leg.tibiaGroup.rotation.set(0, 0, kneePitch);
+    }
+  }
+
+  private applyTailAndClawsPose(t: number): void {
+    // Segmented tail: each segment curls forward (+X rotation in local frame curves from +Y toward +Z)
+    // Tail tip twitch in held poses
+    const tipTwitch = smoothNoise(this.seed, this.streamId, 40, t * 4.5) * 0.08;
+    const perSegWeights = [0.22, 0.30, 0.34, 0.36, 0.32, 0.26];
+    for (let i = 0; i < this.tailSegments.length; i++) {
+      const seg = this.tailSegments[i];
+      const baseCurl = this.tailCurl * perSegWeights[i];
+      const twitch = i >= 4 ? tipTwitch : 0;
+      const sweepYaw = this.tailSweep * (i === 0 ? 0.85 : 0.12);
+      const sweepRoll = this.tailSweep * (i === 0 ? 0.35 : 0.06);
+      // In fall pose, tail arcs gently back/sideways without dipping below floor
+      const pitchX = this.action === 'fall' ? Math.max(0.05, baseCurl) : baseCurl + twitch;
+      seg.rotation.set(pitchX, sweepYaw, sweepRoll);
+    }
+
+    // Chelicerae (mouthparts) working continuously in non-fall poses
+    const alive = this.action === 'fall' ? 0 : 1;
+    for (let i = 0; i < 2; i++) {
+      const sideSign = i === 0 ? -1 : 1;
+      const chew = alive * Math.sin(t * 6.5 + i * 2.1) * 0.18;
+      this.chelicerae[i].rotation.set(chew * 0.5, sideSign * (0.1 + chew), 0);
+    }
+
+    // Pedipalps / claws: wide spread (6.0-6.5 m tip-to-tip when springSpread ~ 1.0)
+    for (let i = 0; i < 2; i++) {
+      const c = this.claws[i];
+      const s = c.sideSign;
+      const work = alive * Math.sin(t * 4.2 + i * 1.9) * 0.12;
+
+      // Shoulder opens outward along ±X when spread -> 1.0, folds forward when spread -> 0.2
+      // Positive Z rotation lifts +X (s=+1) upward and -X (s=-1) downward, so lift = s * lift - bodyRoll
+      const shoulderYaw = s * (0.95 - c.springSpread * 0.88);
+      const shoulderLift = s * (0.08 + c.springLift * 0.45) - this.bodyRoll;
+      c.shoulderGroup.rotation.set(0, shoulderYaw, shoulderLift);
+
+      // Elbow curls inward slightly toward walker
+      const elbowYaw = s * (0.55 - c.springSpread * 0.48);
+      c.forearmGroup.rotation.set(0, elbowYaw, 0);
+
+      // Palm aims pincer forward-inward
+      const palmYaw = s * (0.35 - c.springSpread * 0.25);
+      c.palmGroup.rotation.set(0, palmYaw, 0);
+
+      // Movable finger opens and closes slightly
+      c.movableFingerGroup.rotation.set(0, 0, s * (0.18 + c.springSpread * 0.22 + work));
+    }
+  }
+
+  readTelemetry(): ScorpionTickTelemetry {
+    this.root.updateMatrixWorld(true);
+
+    const legTelemetries: LegTelemetry[] = [];
+    let lowestY = this.bodyGroup.position.y - 0.20;
+
+    for (const leg of this.legs) {
+      leg.footTip.getWorldPosition(this.tmpV1);
+      const ikErrorM = this.tmpV1.distanceTo(leg.plantedWorld);
+      if (this.tmpV1.y < lowestY) lowestY = this.tmpV1.y;
+
+      legTelemetries.push({
+        id: leg.id,
+        side: leg.side,
+        index: leg.index,
+        stance: !leg.inSwing,
+        targetWorld: [leg.plantedWorld.x, leg.plantedWorld.y, leg.plantedWorld.z],
+        actualFootWorld: [this.tmpV1.x, this.tmpV1.y, this.tmpV1.z],
+        ikErrorM,
+        coxaYawRad: leg.coxaYawRad,
+        femurPitchRad: leg.femurPitchRad,
+        kneePitchRad: leg.kneePitchRad,
+        jointPastLimitDeg: leg.jointPastLimitDeg,
+      });
+    }
+
+    this.stingerTip.getWorldPosition(this.tmpV1);
+    const stingerWorld: [number, number, number] = [this.tmpV1.x, this.tmpV1.y, this.tmpV1.z];
+    if (this.tmpV1.y < lowestY) lowestY = this.tmpV1.y;
+
+    this.claws[0].tipMarker.getWorldPosition(this.tmpV2);
+    this.claws[1].tipMarker.getWorldPosition(this.tmpV3);
+    const clawSpreadM = this.tmpV2.distanceTo(this.tmpV3);
+    if (this.tmpV2.y < lowestY) lowestY = this.tmpV2.y;
+    if (this.tmpV3.y < lowestY) lowestY = this.tmpV3.y;
+
+    const distanceToWalkerM = Math.hypot(
+      this.posX - WALKER_FIGHT_POS[0],
+      this.posZ - WALKER_FIGHT_POS[2],
+    );
+    const floorPenetrationM = Math.max(0, GALLERY_FLOOR_Y - lowestY);
+
+    return {
+      tick: this.tick,
+      elapsedSeconds: this.elapsedSeconds,
+      action: this.action,
+      bodyWorld: [this.bodyGroup.position.x, this.bodyGroup.position.y, this.bodyGroup.position.z],
+      bodyYawRad: this.yawRad,
+      clawSpreadM,
+      stingerWorld,
+      stingerHeightAboveFloorM: stingerWorld[1] - GALLERY_FLOOR_Y,
+      distanceToWalkerM,
+      lowestPartY: lowestY,
+      floorPenetrationM,
+      legs: legTelemetries,
+    };
+  }
+
+  getStateSummary(): {
+    action: ScorpionAction;
+    tick: number;
+    hitsTaken: number;
+    hitsRequired: number;
+    defeated: boolean;
+    position: [number, number, number];
+  } {
+    return {
+      action: this.action,
+      tick: this.tick,
+      hitsTaken: this.hitsTaken,
+      hitsRequired: this.hitsRequired,
+      defeated: this.action === 'fall' || this.hitsTaken >= this.hitsRequired,
+      position: [this.posX, GALLERY_FLOOR_Y, this.posZ],
+    };
+  }
+
+  dispose(): void {
+    for (const d of this.disposables) {
+      d.dispose();
+    }
+    this.disposables.length = 0;
+  }
+}
