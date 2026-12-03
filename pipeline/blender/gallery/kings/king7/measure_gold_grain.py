@@ -3,12 +3,14 @@
 python3 measure_gold_grain.py [still.png ...]   (stills made by render_king7.py with the framing "sheet", 2720x1530; the
 sheet and these stills both hold the figure at 1223 px to H, 2.86 mm to a pixel)
 
-The patch: 0.015 to 0.065 H up, from 0.050 H left of the axis to 0.020 H right of it (plain gold, clear of the gash). Its light
-less its own blur over 8 px (the block's own shading falls out). Given:
-  mark_across_mm, mark_up_mm: twice the shift at which the patch's likeness to itself falls to one half, across and up
-    (the breadth and the height of a mark);
-  grain: mark_up over mark_across (1.0 = round marks; above 1 = marks drawn out up and down, a brushing);
-  swing: the standard deviation of that light over the patch's mean light (how strongly the marks read).
+The patch: 0.035 to 0.065 H up (over the block's ridge, under the hem), from 0.050 H left of the axis to 0.015 H right of it
+(plain gold, clear of the gash). Its light less its own blur over 8 px (the block's own shading falls out). Given:
+  facet_share: of the light's swing in marks between 6 and 140 mm (the patch's power spectrum, under a Hann window), the share
+    that lies in marks of 20 to 45 mm (a hammer facet of 31 mm lies there; a brushed, worn sheet holds no more there than its
+    even share);
+  mark_across_mm, mark_up_mm: twice the shift at which the patch's fine light (less its blur over 3 px) falls to one half of
+    its likeness to itself, across and up; one pixel is 2.86 mm, so under 6 mm means: no mark the picture can hold;
+  swing: the standard deviation of the light less its blur over 8 px, over the patch's mean light (how strongly the marks read).
 """
 import contextlib
 import io
@@ -48,13 +50,18 @@ def half(hp, axis):
 
 
 def measure(lum, HPX, BOT, AXIS):
-    r0, r1 = int(round(BOT - 0.065 * HPX)), int(round(BOT - 0.015 * HPX))
-    c0, c1 = int(round(AXIS - 0.050 * HPX)), int(round(AXIS + 0.020 * HPX))
+    r0, r1 = int(round(BOT - 0.065 * HPX)), int(round(BOT - 0.035 * HPX))
+    c0, c1 = int(round(AXIS - 0.050 * HPX)), int(round(AXIS + 0.015 * HPX))
     p = lum[r0:r1, c0:c1]
     hp = p - blur(p, 8.0)
-    ax, up = 2.0 * half(hp, 1) * MM, 2.0 * half(hp, 0) * MM
-    return {"mark_across_mm": round(ax, 1), "mark_up_mm": round(up, 1), "grain": round(up / ax, 2), "swing": round(float(hp.std() / p.mean()), 4),
-            "mean_light": round(float(p.mean()), 3)}
+    fine = p - blur(p, 3.0)
+    win = np.outer(np.hanning(hp.shape[0]), np.hanning(hp.shape[1]))
+    pw = np.abs(np.fft.fft2((hp - hp.mean()) * win, s=(256, 256))) ** 2
+    fr = np.hypot(*np.meshgrid(np.fft.fftfreq(256), np.fft.fftfreq(256), indexing="ij"))  # cycles to a pixel
+    per = MM / np.maximum(fr, 1e-9)  # the mark's period, mm
+    band, facet = (per >= 6.0) & (per <= 140.0), (per >= 20.0) & (per <= 45.0)
+    return {"facet_share": round(float(pw[facet].sum() / pw[band].sum()), 3), "mark_across_mm": round(2.0 * half(fine, 1) * MM, 1),
+            "mark_up_mm": round(2.0 * half(fine, 0) * MM, 1), "swing": round(float(hp.std() / p.mean()), 4)}
 
 
 if __name__ == "__main__":
