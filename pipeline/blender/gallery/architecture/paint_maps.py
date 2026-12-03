@@ -325,7 +325,7 @@ def paint_pillar():
         a = a * (1 - k_sh * sh[..., None])
         return mix(a, np.asarray(lit_col, np.float32)[None, None, :], lit * k_lit), sh, lit
     r_b = int(round(0.008 * ppm_w))
-    alb, sh_b, lit_b = lip_and_edge(alb, brk, r_b, 0.80, 0.85, (0.74, 0.60, 0.40))
+    alb, sh_b, lit_b = lip_and_edge(alb, brk, r_b, 0.80, 0.80, (0.60, 0.46, 0.29))      # second pass: (0.74, 0.60, 0.40) read white beside the flame
     out_b = (1 - brk) * np.roll(brk, r_b // 2, axis=0)      # the leaf's edge just under the break, rubbed bright
     alb = mix(alb, np.array([1.0, 0.86, 0.56], np.float32)[None, None, :], out_b * 0.6); rough = mix(rough, 0.16, out_b * 0.6)
     rough = mix(rough, 0.88, np.maximum(cm, brk)); metal = metal * (1 - np.maximum(cm, brk)); height = height - cm * 2.0 - brk * 3.2 + lit_b * 1.2

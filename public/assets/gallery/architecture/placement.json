@@ -34,7 +34,7 @@
   },
   "plinth_broken": {
    "glb": "plinth_broken.glb",
-   "triangles": 2920,
+   "triangles": 2380,
    "maps": [
     1024,
     1024
@@ -42,8 +42,8 @@
    "wrap": false,
    "mapsOf": "plinth",
    "lightmapChartM": [
-    5.1,
-    5.1
+    4.9,
+    4.9
    ],
    "alpha": false
   },
@@ -528,8 +528,8 @@
    "lightmapRect": [
     0.511729,
     0.69123,
-    0.075196,
-    0.075196
+    0.072247,
+    0.072247
    ]
   },
   {
