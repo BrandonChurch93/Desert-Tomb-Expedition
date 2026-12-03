@@ -154,8 +154,9 @@ export class Engine {
   private sessionCur: SessionDrawn | null = null;
   private sessionAlpha = 1;
   // A test's paced frames: the frame times of a display of `hz`, made by the test, never read from a clock.
+  private sessionBlendDrawn = false;
   private sessionPace: { clock: FixedClock; hz: number; frame: number; left: number; blend: boolean } | null = null;
-  private sessionDrawTrace: Array<{ ticks: number; alpha: number; x: number; y: number; z: number; yaw: number; eyeX: number; eyeZ: number }> = [];
+  private sessionDrawTrace: Array<{ ticks: number; alpha: number; x: number; y: number; z: number; yaw: number; eyeX: number; eyeZ: number; doorY: number | null }> = [];
   private handsMotionPhaseS = 0;
   private autopilotQueue: WalkScriptCommand[] = [];
   private autopilotWaitTicks = 0;
@@ -457,6 +458,9 @@ export class Engine {
       this.sessionAlpha = this.clock.owedFraction;
     }
     if (ticks <= 0) return none;
+    // A draw between ticks showed the moving things between two ticks: before a tick steps, everything the scene
+    // keeps of them (their solids too) stands as the state has it again, so no draw ever reaches a decision.
+    if (this.sessionBlendDrawn) { this.syncBlockoutVisuals(); this.sessionBlendDrawn = false; }
     const before = this.sessionCur;
     let mid: SessionDrawn | null = null;
     const r = stepSessionFrame(
@@ -503,7 +507,7 @@ export class Engine {
         const v1 = p1.progress[k];
         if (v0 !== undefined && v0 !== v1) { mech[k] = v0 + (v1 - v0) * a; moving = true; }
       }
-      if (moving) this.syncBlockoutVisuals(mech);
+      if (moving) { this.syncBlockoutVisuals(mech); this.sessionBlendDrawn = true; }
     }
     this.sessionRig.position.set(pose.x, pose.y, pose.z);
     this.sessionRig.rotation.set(0, pose.yaw, 0);
@@ -554,7 +558,7 @@ export class Engine {
       // The middle of the eye views as they were drawn, in the world: what the wearer's eye is carried by.
       const xr: any = this.renderer.xr;
       const e = (xr.isPresenting ? xr.getCamera() : this.camera).matrixWorld.elements;
-      this.sessionDrawTrace.push({ ticks: this.sessionCount.ticks, alpha: a, x: pose.x, y: pose.y, z: pose.z, yaw: pose.yaw, eyeX: e[12], eyeZ: e[14] });
+      this.sessionDrawTrace.push({ ticks: this.sessionCount.ticks, alpha: a, x: pose.x, y: pose.y, z: pose.z, yaw: pose.yaw, eyeX: e[12], eyeZ: e[14], doorY: this.blockout.refs.tombDoorSlab ? this.blockout.refs.tombDoorSlab.position.y : null });
       if (this.sessionPace.left === 0) this.sessionPace = null;
     }
     if (this.clock.stepped && this.sessionQueue === 0 && !this.sessionPace) this.finishSessionWaits();
@@ -618,6 +622,34 @@ export class Engine {
     return true;
   }
 
+  /**
+   * A test alone, once it holds the clock: sets numbers of the mechanisms' state (a slab dropped, the escape's
+   * sand risen), for places no hand can bring about in the live code yet. Written into the inputs.
+   */
+  setSessionMechanisms(patch: Record<string, unknown>): boolean {
+    if (!this.walkSim || !this.sessionState || !this.clock.stepped) return false;
+    const m: any = this.walkSim.state.mechanisms;
+    for (const k of Object.keys(patch)) {
+      if (!(k in m)) return false;
+      const v: any = patch[k];
+      if (v && typeof v === 'object' && !Array.isArray(v) && m[k] && typeof m[k] === 'object') Object.assign(m[k], v);
+      else m[k] = v;
+    }
+    this.sessionPrev = null;
+    this.sessionCur = null;
+    this.sessionTrace.push(JSON.stringify({ mechanisms: patch }));
+    this.syncBlockoutVisuals();
+    return true;
+  }
+
+  /** A test alone, once it holds the clock: the session's turn, 'snap' or 'smooth' (the walker's option, walk.turn). */
+  setSessionTurn(mode: 'snap' | 'smooth'): boolean {
+    if (!this.sessionState || !this.clock.stepped) return false;
+    this.config.walk.turn.headset = mode;
+    this.sessionTrace.push(JSON.stringify({ turn: mode }));
+    return true;
+  }
+
   /** What a test reads of a session: its counts, the walker, the hands' things, the actions and two hashes. */
   sessionReport(): any {
     const s = this.walkSim ? this.walkSim.state : null;
@@ -656,7 +688,7 @@ export class Engine {
       torchHolderId: s ? s.tools.torchHolderId : null,
       // Each message with where it falls in each eye view drawn last (x and y from -1 to 1 across the view, z the depth).
       messages: s ? [...s.tools.activeMessages, ...s.tools.doorSealMessages].map((m) => ({
-        thing: m.thing, kind: m.kind, text: m.text, worldPosition: m.worldPosition, atReadingDistance: m.atReadingDistance,
+        thing: m.thing, kind: m.kind, text: m.text, worldPosition: m.worldPosition, atReadingDistance: m.atReadingDistance, opacity: m.opacity ?? 1,
         inEyes: (xr.isPresenting ? (xr.getCamera().cameras as THREE.Camera[]) : []).map((c) => {
           const v = new THREE.Vector3(m.worldPosition[0], m.worldPosition[1], m.worldPosition[2]).project(c);
           return [v.x, v.y, v.z];
@@ -709,7 +741,7 @@ export class Engine {
           }),
         }];
       })) : {},
-      mechanisms: s ? { doorSealBrushed: s.mechanisms.doorSealBrushed, doorSunDiscFitted: s.mechanisms.doorSunDiscFitted, doorSunDiscTurned: s.mechanisms.doorSunDiscTurned } : {},
+      mechanisms: s ? { doorSealBrushed: s.mechanisms.doorSealBrushed, doorSunDiscFitted: s.mechanisms.doorSunDiscFitted, doorSunDiscTurned: s.mechanisms.doorSunDiscTurned, tombDoorOpenProgress: s.mechanisms.tombDoorOpenProgress, keyRoomDoorDropProgress: s.mechanisms.keyRoomDoorDropProgress, escapeActive: s.mechanisms.escapeActive, escapeFurthestRoom: s.mechanisms.escapeFurthestRoom, escapeSandLevelM: { ...s.mechanisms.escapeSandLevelM } } : {},
       actions: this.sessionActions,
       drawn: this.sessionDrawTrace,
       inputsSha256: sha256Bytes(text.encode(this.sessionTrace.join('\n'))),

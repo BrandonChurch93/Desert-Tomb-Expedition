@@ -1050,6 +1050,8 @@ export class BlockoutScene {
       } else {
         sprite.position.set(msg.worldPosition[0], msg.worldPosition[1], msg.worldPosition[2]);
       }
+      // The far words fade (kit/02-SUBJECT.md, The pick-up messages): the state gives how strongly they are drawn.
+      if (sprite.material instanceof THREE.SpriteMaterial) sprite.material.opacity = msg.opacity ?? 1;
     }
     for (const [key, sprite] of this.messageSprites.entries()) {
       if (!wantedKeys.has(key)) {

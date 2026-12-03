@@ -85,6 +85,10 @@ export async function openEmulator({ tier = 'rough', width = RUN_SIZE.width, hei
     },
     /** The test puts the walker at a place of the layout (no stick walks past the door seal in the live code yet). */
     async place(x, z, yaw) { return page.evaluate(([px, pz, py]) => window.__DTE__.sessionPlace(px, pz, py === null ? undefined : py), [x, z, yaw === undefined ? null : yaw]); },
+    /** The test sets numbers of the mechanisms' state (a slab dropped, the escape's sand): no hand brings them about in the live code yet. */
+    async mech(patch) { return page.evaluate((p) => window.__DTE__.sessionMechanisms(p), patch); },
+    /** The test switches the session's turn: 'snap' or 'smooth' (walk.turn: an option the walker can switch on). */
+    async turn(mode) { return page.evaluate((m) => window.__DTE__.sessionTurn(m), mode); },
     async report() { return page.evaluate(() => window.__DTE__.sessionReport()); },
     async close() { await b.browser.close(); await server.close(); },
   };
