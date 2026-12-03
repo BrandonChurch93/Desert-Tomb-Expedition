@@ -51,7 +51,7 @@ async function attachWebXRButton(engine: Engine): Promise<void> {
       return;
     }
     try {
-      const session = await nav.xr!.requestSession!('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor'] });
+      const session = await nav.xr!.requestSession!('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking'] });
       activeSession = session;
       engine.renderer.xr.enabled = true;
       await engine.renderer.xr.setSession(session);

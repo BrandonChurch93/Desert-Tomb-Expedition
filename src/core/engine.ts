@@ -539,10 +539,23 @@ export class Engine {
         if (views.length) sum.multiplyScalar(1 / views.length);
         return [sum.x, sum.y, sum.z];
       })(),
+      // The way the session's camera looked when it drew last, in the world.
+      eyeAxis: (() => {
+        const e = (xr.isPresenting ? xr.getCamera() : this.camera).matrixWorld.elements;
+        const n = Math.hypot(e[8], e[9], e[10]) || 1;
+        return [-e[8] / n, -e[9] / n, -e[10] / n];
+      })(),
       rig: this.sessionRig ? { x: this.sessionRig.position.x, y: this.sessionRig.position.y, z: this.sessionRig.position.z, yaw: this.sessionRig.rotation.y } : null,
       tools: s ? Object.fromEntries(ALL_TOOL_IDS.map((id) => [id, { location: s.tools.inventory[id].location, lit: s.tools.inventory[id].lit, position: s.tools.positions[id] }])) : {},
       torchHolderId: s ? s.tools.torchHolderId : null,
-      messages: s ? [...s.tools.activeMessages, ...s.tools.doorSealMessages].map((m) => ({ thing: m.thing, kind: m.kind, text: m.text, worldPosition: m.worldPosition, atReadingDistance: m.atReadingDistance })) : [],
+      // Each message with where it falls in each eye view drawn last (x and y from -1 to 1 across the view, z the depth).
+      messages: s ? [...s.tools.activeMessages, ...s.tools.doorSealMessages].map((m) => ({
+        thing: m.thing, kind: m.kind, text: m.text, worldPosition: m.worldPosition, atReadingDistance: m.atReadingDistance,
+        inEyes: (xr.isPresenting ? (xr.getCamera().cameras as THREE.Camera[]) : []).map((c) => {
+          const v = new THREE.Vector3(m.worldPosition[0], m.worldPosition[1], m.worldPosition[2]).project(c);
+          return [v.x, v.y, v.z];
+        }),
+      })) : [],
       mechanisms: s ? { doorSealBrushed: s.mechanisms.doorSealBrushed, doorSunDiscFitted: s.mechanisms.doorSunDiscFitted, doorSunDiscTurned: s.mechanisms.doorSunDiscTurned } : {},
       actions: this.sessionActions,
       inputsSha256: sha256Bytes(text.encode(this.sessionTrace.join('\n'))),
