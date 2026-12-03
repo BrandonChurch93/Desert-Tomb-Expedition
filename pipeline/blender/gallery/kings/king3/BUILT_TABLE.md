@@ -40,18 +40,18 @@ Fractions of H (soles to the crown's top; built H = 3.5 m).
 | upper_arm_w_own(viewer_right, mid) | - | 0.1348 | |
 | upper_arm_w(viewer_left, mid) | 0.0817 | 0.0943 | +0.0126 |
 | upper_arm_w_own(viewer_left, mid) | - | 0.1348 | |
-| fist_h(viewer_right) | 0.0867 | 0.0863 | -0.0004 |
+| fist_h(viewer_right) | 0.0867 | 0.0866 | -0.0001 |
 | fist_top_y(viewer_right) | 0.5768 | 0.5764 | -0.0004 |
-| fist_bottom_y(viewer_right) | 0.4885 | 0.49 | +0.0015 |
+| fist_bottom_y(viewer_right) | 0.4885 | 0.4898 | +0.0013 |
 | fist_w(viewer_right) | - | 0.0687 | |
-| fist_centre_x_off(viewer_right) | - | 0.0866 | |
-| finger_thick(viewer_right, middle finger's second segment) | - | 0.0303 | |
-| fist_h(viewer_left) | 0.089 | 0.0876 | -0.0014 |
-| fist_top_y(viewer_left) | 0.568 | 0.5665 | -0.0015 |
-| fist_bottom_y(viewer_left) | 0.4771 | 0.4789 | +0.0018 |
-| fist_w(viewer_left) | - | 0.0857 | |
-| fist_centre_x_off(viewer_left) | - | -0.0474 | |
-| finger_thick(viewer_left, middle finger's second segment) | - | 0.0303 | |
+| fist_centre_x_off(viewer_right) | - | 0.0861 | |
+| finger_thick(viewer_right, middle finger's second segment) | - | 0.0298 | |
+| fist_h(viewer_left) | 0.089 | 0.0875 | -0.0015 |
+| fist_top_y(viewer_left) | 0.568 | 0.5662 | -0.0018 |
+| fist_bottom_y(viewer_left) | 0.4771 | 0.4787 | +0.0016 |
+| fist_w(viewer_left) | - | 0.0852 | |
+| fist_centre_x_off(viewer_left) | - | -0.0475 | |
+| finger_thick(viewer_left, middle finger's second segment) | - | 0.0298 | |
 | mace_head_w | 0.0657 | 0.0656 | -0.0001 |
 | mace_head_top_y(with_knob) | 0.7639 | 0.7624 | -0.0015 |
 | mace_head_centre_x_off | -0.0944 | -0.0944 | +0.0000 |
@@ -62,7 +62,7 @@ Fractions of H (soles to the crown's top; built H = 3.5 m).
 | spear_tip_x_off | 0.1341 | 0.1341 | +0.0000 |
 | spear_blade_w(max) | 0.0481 | 0.0505 | +0.0024 |
 | spear_lean_deg(from vertical, top toward viewer right) | 9.18 | 11.43 | +2.2500 |
-| spear_lower_end_y(by eye) | 0.0267 | 0.0262 | -0.0005 |
+| spear_lower_end_y(by eye) | 0.0267 | 0.0009 | -0.0258 |
 | spear_shaft_w(perpendicular) | 0.0183 | 0.0183 | +0.0000 |
 
-Other built numbers: {"_spear_lean_depth_deg(top toward the front)": 1.75, "_triangles": 43418}
+Other built numbers: {"_fingers_closing(native m, before the hand's scale)": {"l_before": {"tips_from_shaft_line_m": [0.0256, 0.0205, 0.0343, 0.0328], "aim_m": 0.0205, "curl_share": {}}, "l": {"tips_from_shaft_line_m": [0.0256, 0.0205, 0.0343, 0.0328], "tips_from_palm_m": [0.0912, 0.0401, 0.0553, 0.083]}, "r_before": {"tips_from_shaft_line_m": [0.0381, 0.0174, 0.0389, 0.0482], "aim_m": 0.018, "curl_share": {}}, "r": {"tips_from_shaft_line_m": [0.0381, 0.0174, 0.0389, 0.0482], "tips_from_palm_m": [0.0912, 0.0401, 0.0553, 0.083]}}, "_eyes_brought_forward": [{"ball_front_behind_lids_before_H": 0.0056, "brought_forward_H": 0.0022, "after_H": 0.0034, "centre_model(x his left, y up, z front)_m": [0.0795, 2.7993, 0.2975], "radius_m": 0.0378}, {"ball_front_behind_lids_before_H": 0.0056, "brought_forward_H": 0.0022, "after_H": 0.0034, "centre_model(x his left, y up, z front)_m": [-0.0795, 2.7993, 0.2975], "radius_m": 0.0378}], "_spear_shaft_made_longer_m": 0.0905, "_spear_lean_depth_deg(top toward the front)": 1.97, "_triangles": 43554}

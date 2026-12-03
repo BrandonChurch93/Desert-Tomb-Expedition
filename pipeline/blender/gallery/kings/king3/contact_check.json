@@ -60,16 +60,16 @@
  "spear_butt": {
   "what": "spear, lowest point",
   "lowest_point_three": [
-   -3.383,
-   -2.658,
-   -82.546
+   -3.386,
+   -2.748,
+   -82.556
   ],
-  "above_layout_plinth_top_m": 0.1423,
-  "above_floor_m": 0.8423,
+  "above_layout_plinth_top_m": 0.0524,
+  "above_floor_m": 0.7524,
   "over_layout_plinth(in x and z)": true,
   "highest_point_of_this_part_above_layout_plinth_top_m": 2.9457,
-  "above_drawn_lower_half_top_m": 0.4783,
-  "above_drawn_tilted_slab_m": 0.1654,
+  "above_drawn_lower_half_top_m": 0.3884,
+  "above_drawn_tilted_slab_m": 0.075,
   "points_within_0.005_m_of_layout_plinth_top": 0
  }
 }

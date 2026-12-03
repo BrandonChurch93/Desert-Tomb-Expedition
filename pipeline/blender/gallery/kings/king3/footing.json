@@ -190,23 +190,22 @@
  "spear_butt": {
   "model": {
    "point": [
-    -0.1063,
-    0.0045,
-    0.4622
+    -0.1056,
+    0.0043,
+    0.4623
    ],
    "lowest_y": 0.0032
   },
   "world": {
    "point": [
-    -3.3878,
-    -2.7465,
-    -82.5654
+    -3.3877,
+    -2.7464,
+    -82.566
    ],
-   "above_layout_plinth_top_m": 0.0535
+   "above_layout_plinth_top_m": 0.0536
   },
-  "off_the_plane_of_both_soles_m(+ toward his head)": 0.0013,
-  "lowest_vertex_off_the_plane_m": 0.0
+  "off_the_plane_of_both_soles_m(+ toward his head)": 0.0012,
+  "lowest_vertex_off_the_plane_m": -0.0
  },
- "layout_plinth_top_y": -2.8,
- "taken_from": "the build of the round of 11:03 MST (longer spear shaft); the model file of that build follows in the round's take, and the footing is measured again on it"
+ "layout_plinth_top_y": -2.8
 }

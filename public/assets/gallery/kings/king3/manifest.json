@@ -14,32 +14,32 @@
    "path": "public/assets/gallery/kings/king3/king3.glb",
    "partId": "gallery.gold-kings-eight-designs",
    "kind": "model",
-   "bytes": 2059640,
-   "sha256": "747b5b2bd8a97a46735c6b3a758c6f4952994ff3ba46ecef28303caf31234b9e",
-   "triangles": 43418
+   "bytes": 2102792,
+   "sha256": "d86eaaf943447145902048711bb403e4958f23b6fdb70014187246b22eb4c5cf",
+   "triangles": 43554
   },
   {
    "path": "public/assets/gallery/kings/king3/maps/king3_albedo.png",
    "partId": "gallery.gold-kings-eight-designs",
    "kind": "albedo",
-   "bytes": 2749107,
-   "sha256": "aeb51ff54f17e2a6d40aab2ea8135ae29814db5ad91ab53f9a93779ac29c6b5c",
+   "bytes": 2711488,
+   "sha256": "4b93cb144e88f01bd1cf9d9ad11a0c645fdf5de2a7e096c502bf7d39ba263031",
    "size": 2048
   },
   {
    "path": "public/assets/gallery/kings/king3/maps/king3_normal.png",
    "partId": "gallery.gold-kings-eight-designs",
    "kind": "normal",
-   "bytes": 3471069,
-   "sha256": "976465900f86d90c898d2ac85e71d6830361a660bb5bb9781779889709e428d5",
+   "bytes": 3376467,
+   "sha256": "92b05903bcfca5ec63d3f8121bd0c30fa0b9c6d72c83fa85c67131ec753e518e",
    "size": 2048
   },
   {
    "path": "public/assets/gallery/kings/king3/maps/king3_orm.png",
    "partId": "gallery.gold-kings-eight-designs",
    "kind": "orm",
-   "bytes": 3477344,
-   "sha256": "35cb076f0135686ab83abe2d1aa5cd85d47fe7882bc60e24a1ddf2191c6e086a",
+   "bytes": 3474167,
+   "sha256": "c7fe9d61cfcc20c248aa6450adf0446c8f61397f17721999d2c399febacc4b10",
    "size": 2048,
    "channels": "R occlusion, G roughness, B metal"
   },
@@ -49,8 +49,8 @@
    "kind": "lightmap",
    "group": "fires",
    "fireId": "left_3",
-   "bytes": 1799376,
-   "sha256": "aacdb34605c872f149bb35b9453874b0929319ddd7d6d155992cde5cbe47c55d",
+   "bytes": 1798046,
+   "sha256": "9a8d0d379998eb0135257b376612777000c00ad334de7ce2acba2a10b38618b7",
    "encoding": "rgbm_pow4",
    "colorSpace": "linear",
    "width": 1024,
@@ -62,8 +62,8 @@
    "kind": "lightmap_meta",
    "group": "fires",
    "fireId": "left_3",
-   "bytes": 834,
-   "sha256": "a90a75f428b75a56a55cbe47b0b4e83d66fd3c4390ae55e973d7344cfc475b15"
+   "bytes": 836,
+   "sha256": "a2191541994a84379f7dbe6a2932443af25e82654b4ee83697e952adef88d102"
   },
   {
    "path": "public/assets/gallery/kings/king3/fires_left_4.png",
@@ -71,8 +71,8 @@
    "kind": "lightmap",
    "group": "fires",
    "fireId": "left_4",
-   "bytes": 1689746,
-   "sha256": "aef67056671a871c072d43faf3281ff7f256ee609c1f8624ea0c51d01c0325d4",
+   "bytes": 1680571,
+   "sha256": "af2c8d4e40ce14fc8a368c17b9719a3e3b72e322c43ddd6ef1f4cd79aad8b46e",
    "encoding": "rgbm_pow4",
    "colorSpace": "linear",
    "width": 1024,
@@ -84,8 +84,8 @@
    "kind": "lightmap_meta",
    "group": "fires",
    "fireId": "left_4",
-   "bytes": 837,
-   "sha256": "0ce7e57e80bec1a1d2db6170a1b39c5538700dae4ddf2317fa79089927440caa"
+   "bytes": 836,
+   "sha256": "51b10d7a66f47d255920caab9aa4ce18231e8371afeb01d1a413d68ee070d98c"
   },
   {
    "path": "public/assets/gallery/kings/king3/fires_right_3.png",
@@ -93,8 +93,8 @@
    "kind": "lightmap",
    "group": "fires",
    "fireId": "right_3",
-   "bytes": 1741082,
-   "sha256": "79da8691814853c2301e7ca27d31fa29de8d382b85b9d93229e54c959e2212ef",
+   "bytes": 1726575,
+   "sha256": "d6585aeccb0bf57e22e5bef11e243918fce9d3fab14e6e83771f7566700c4a51",
    "encoding": "rgbm_pow4",
    "colorSpace": "linear",
    "width": 1024,
@@ -106,8 +106,8 @@
    "kind": "lightmap_meta",
    "group": "fires",
    "fireId": "right_3",
-   "bytes": 835,
-   "sha256": "344bfa800d6d59f5146db5aeb7b7ac8ac0b5c76a31d4f88848c670b990d555ec"
+   "bytes": 837,
+   "sha256": "35a8caf186dfcfbc251fd09575f113ed488d41055f0d2ace981b2aa1b8f93ce6"
   },
   {
    "path": "public/assets/gallery/kings/king3/fires_right_4.png",
@@ -115,8 +115,8 @@
    "kind": "lightmap",
    "group": "fires",
    "fireId": "right_4",
-   "bytes": 1745714,
-   "sha256": "24319dc671993a7888021425efd27f4f169366efaeb4ecca032035a621533ba7",
+   "bytes": 1735166,
+   "sha256": "9bca72e2753eddd1bf17fa659d04ea59fb8964dba0ed1e31354142baa7a2ca55",
    "encoding": "rgbm_pow4",
    "colorSpace": "linear",
    "width": 1024,
@@ -128,17 +128,17 @@
    "kind": "lightmap_meta",
    "group": "fires",
    "fireId": "right_4",
-   "bytes": 839,
-   "sha256": "66d3e235f88ac1d321bc380625bf4a07b4c4677cf9e3452c72df135d20641278"
+   "bytes": 838,
+   "sha256": "4ef640ee343c9980bb0905026a55277a8c07dd4c7350318455909b4d7ef0d8f1"
   }
  ],
  "checks": {
   "gold_texels(covered, metal > 0.8)": {
-   "share": 0.546,
-   "albedo_srgb_luminance": 0.79,
+   "share": 0.533,
+   "albedo_srgb_luminance": 0.791,
    "albedo_srgb_mean": [
     0.939,
-    0.778,
+    0.779,
     0.473
    ],
    "metal": 0.88,
@@ -147,10 +147,10 @@
   "metal_mean_on_gold_parts(no dust)": 0.88,
   "metal_mean_on_lattice_lines(no dust)": 0.88,
   "metal_mean_on_teal_stone": 0.0,
-  "robe_texels_share_gold_lines": 0.444,
+  "robe_texels_share_gold_lines": 0.443,
   "robe_texels_share_red_studs": 0.069,
-  "dust_mean": 0.066,
-  "texel_mm_median": 2.78,
+  "dust_mean": 0.068,
+  "texel_mm_median": 2.89,
   "lattice": {
    "diamonds_round_the_robe": 16,
    "row_pitch_H": 0.039,
@@ -350,24 +350,23 @@
   "spear_butt": {
    "model": {
     "point": [
-     -0.1063,
-     0.0045,
-     0.4622
+     -0.1056,
+     0.0043,
+     0.4623
     ],
     "lowest_y": 0.0032
    },
    "world": {
     "point": [
-     -3.3878,
-     -2.7465,
-     -82.5654
+     -3.3877,
+     -2.7464,
+     -82.566
     ],
-    "above_layout_plinth_top_m": 0.0535
+    "above_layout_plinth_top_m": 0.0536
    },
-   "off_the_plane_of_both_soles_m(+ toward his head)": 0.0013,
-   "lowest_vertex_off_the_plane_m": 0.0
+   "off_the_plane_of_both_soles_m(+ toward his head)": 0.0012,
+   "lowest_vertex_off_the_plane_m": -0.0
   },
-  "layout_plinth_top_y": -2.8,
-  "taken_from": "the build of the round of 11:03 MST (longer spear shaft); the model file of that build follows in the round's take, and the footing is measured again on it"
+  "layout_plinth_top_y": -2.8
  }
 }

@@ -359,9 +359,11 @@ def pose_and_fit(body, adj, par=None, iters=7):
     return par, z_sole, fists
 
 
-FINGER_CURL = tuple(float(v) for v in os.environ.get("KING3_FINGER_CURL", "62,92,55").split(","))   # degrees at the three joints of each finger
+FINGER_CURL = tuple(float(v) for v in os.environ.get("KING3_FINGER_CURL", "66,100,74").split(","))   # degrees at the three joints of each finger (round 13: was 62, 92, 55)
 GRIP_STATS = {}
-FINGER_CLOSE = os.environ.get("KING3_FINGER_CLOSE", "1") == "1"
+# A search that closes each finger further by its own share. Off: at shares of 1.48 to 1.56 the ring and the little finger
+# knotted in the clay (seen beside the sheet, round 13), and at 1.06 to 1.24 it changed the tips by under 0.004 m.
+FINGER_CLOSE = os.environ.get("KING3_FINGER_CLOSE", "0") == "1"
 FINGER_SHARES = tuple(float(v) for v in os.environ.get("KING3_FINGER_SHARES", "1.06,1.12,1.18,1.24").split(","))
 FINGER_TIP_FLOOR = float(os.environ.get("KING3_FINGER_TIP_FLOOR", "0.018"))   # m, native: no fingertip nearer the shaft's line than this
 

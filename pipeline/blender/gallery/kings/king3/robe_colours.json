@@ -150,12 +150,12 @@
    ],
    "red": [
     186,
-    45,
+    44,
     40
    ],
    "line": [
     160,
-    131,
+    130,
     74
    ]
   },
@@ -208,36 +208,6 @@
    83,
    74
   ]
- },
- "world_close_still": {
-  "before": {
-   "field": [
-    73,
-    94,
-    51
-   ],
-   "field_hue_deg": 90.0,
-   "field_share": 0.303,
-   "not_field": [
-    124,
-    55,
-    8
-   ]
-  },
-  "after": {
-   "field": [
-    49,
-    67,
-    35
-   ],
-   "field_hue_deg": 97.8,
-   "field_share": 0.279,
-   "not_field": [
-    138,
-    67,
-    17
-   ]
-  }
  },
  "hue_deg": {
   "sheet_field": 180.0
