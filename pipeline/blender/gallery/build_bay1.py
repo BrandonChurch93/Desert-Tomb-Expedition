@@ -373,13 +373,13 @@ def build_king_left1(area, col_low, col_high):
             _append_cylinder(bm, th0, th1, 0.015, 0.0135, segs=10, mat_idx=0)
             _append_cylinder(bm, th1, th2, 0.0135, 0.0115, segs=10, mat_idx=0)
 
-            # Slender golden sun-disc sceptre angling outward past the same-side shoulder (matches T-D!)
-            s_bot = hand_c + Vector((0.036, side * 0.062, -0.13))
-            s_top = Vector((0.255 + x_off * 0.4, -side * 0.375, 0.748 * H))
-            _append_cylinder(bm, s_bot, s_top, 0.014, 0.012, segs=12, mat_idx=0)
+            # Slender golden sun-disc sceptre on thin stem, small disc at ear height (matches T-D!)
+            s_bot = hand_c + Vector((0.036, side * 0.062, -0.12))
+            s_top = Vector((0.235 + x_off * 0.35, -side * 0.355, 0.786 * H))
+            _append_cylinder(bm, s_bot, s_top, 0.0085, 0.0075, segs=12, mat_idx=0)
             disc_rings = []
             n_d = 32 if high_detail else 22
-            for dx, rad in [(-0.020, 0.100), (-0.010, 0.132), (0.010, 0.132), (0.020, 0.100)]:
+            for dx, rad in [(-0.011, 0.052), (-0.005, 0.068), (0.005, 0.068), (0.011, 0.052)]:
                 d_r = []
                 for i in range(n_d):
                     a = 2.0 * math.pi * i / n_d
@@ -387,12 +387,12 @@ def build_king_left1(area, col_low, col_high):
                 disc_rings.append(d_r)
             _append_loft(bm, disc_rings, mat_idx=0, cap_bottom=True, cap_top=True)
 
-        # 5. Sculpted Neck & Continuous High-Res Anatomical Royal Face (h = 0.715..0.840, matching T-D King 1)
-        _append_cylinder(bm, (0.010, 0.0, 0.695 * H), (0.024, 0.0, 0.752 * H), 0.134, 0.108, segs=22, mat_idx=0)
+        # 5. Sculpted Neck & Continuous High-Res Anatomical Royal Face (h = 0.715..0.844, matching T-D King 1)
+        _append_cylinder(bm, (0.010, 0.0, 0.695 * H), (0.026, 0.0, 0.752 * H), 0.145, 0.120, segs=22, mat_idx=0)
 
-        head_c = Vector((0.036, 0.0, 0.786 * H))
-        hu = 84 if high_detail else 52
-        hv = 60 if high_detail else 40
+        head_c = Vector((0.038, 0.0, 0.785 * H))
+        hu = 96 if high_detail else 56
+        hv = 68 if high_detail else 44
         head_rings = []
         for iv in range(1, hv):
             phi = math.pi * iv / hv - 0.5 * math.pi  # -pi/2 chin to +pi/2 crown
@@ -401,60 +401,71 @@ def build_king_left1(area, col_low, col_high):
             for iu in range(hu):
                 th = 2.0 * math.pi * iu / hu  # 0 = front (+X)
                 ct, st = math.cos(th), math.sin(th)
-                rx = 0.186
-                ry = 0.164
-                rz = 0.226
+                rx = 0.210
+                ry = 0.186
+                rz = 0.252
                 if sp < 0.0:
                     jaw_t = max(0.0, -sp)
-                    ry *= (1.0 - 0.26 * (jaw_t ** 1.15))
-                    rx *= (1.0 - 0.08 * (jaw_t ** 1.25))
+                    ry *= (1.0 - 0.25 * (jaw_t ** 1.15))
+                    rx *= (1.0 - 0.07 * (jaw_t ** 1.25))
                 if sp > 0.35:
-                    ry *= (1.0 + 0.05 * (sp - 0.35))
+                    ry *= (1.0 + 0.04 * (sp - 0.35))
 
                 feat_x = 0.0
                 feat_y = 0.0
-                if ct > 0.15:
-                    # 1. Crisp arched eyebrow ridge & glabella
-                    brow_arch = 0.25 + 0.045 * math.sin(min(1.0, abs(st) / 0.44) * math.pi)
-                    brow = math.exp(-((sp - brow_arch) / 0.042) ** 2) * math.exp(-((abs(st) - 0.25) / 0.22) ** 2)
-                    glabella = math.exp(-((sp - 0.21) / 0.050) ** 2) * math.exp(-(st / 0.09) ** 2)
-                    feat_x += 0.024 * brow + 0.010 * glabella
+                if ct > 0.12:
+                    # 1. Crisp arched Egyptian brow band & recessed supra-orbital fold
+                    brow_arch = 0.26 + 0.048 * math.sin(min(1.0, abs(st) / 0.48) * math.pi)
+                    brow = math.exp(-((sp - brow_arch) / 0.034) ** 2) * math.exp(-((abs(st) - 0.27) / 0.24) ** 2)
+                    brow_under = math.exp(-((sp - (brow_arch - 0.044)) / 0.022) ** 2) * math.exp(-((abs(st) - 0.27) / 0.22) ** 2)
+                    glabella = math.exp(-((sp - 0.22) / 0.048) ** 2) * math.exp(-(st / 0.09) ** 2)
+                    feat_x += 0.032 * brow - 0.014 * brow_under + 0.012 * glabella
 
-                    # 2. Deepened eye orbits + crisp almond upper/lower eyelid rims & recessed eye crease
-                    orbit = math.exp(-((sp - 0.10) / 0.092) ** 2) * math.exp(-((abs(st) - 0.29) / 0.145) ** 2)
-                    eye_w = math.exp(-((abs(st) - 0.285) / 0.110) ** 2)
-                    eye_arch_y = 0.112 + 0.022 * math.cos(min(1.0, abs(abs(st) - 0.285) / 0.115) * math.pi * 0.5)
-                    upper_crease = math.exp(-((sp - (eye_arch_y + 0.048)) / 0.016) ** 2) * eye_w
-                    upper_lid = math.exp(-((sp - (eye_arch_y + 0.020)) / 0.017) ** 2) * eye_w
-                    eyeball = math.exp(-((sp - 0.102) / 0.034) ** 2) * math.exp(-((abs(st) - 0.285) / 0.082) ** 2)
-                    lower_lid = math.exp(-((sp - 0.064) / 0.016) ** 2) * eye_w
-                    feat_x += -0.028 * orbit - 0.008 * upper_crease + 0.019 * eyeball + 0.016 * upper_lid + 0.011 * lower_lid
+                    # 2. Deepened eye orbits + bold sculpted almond upper/lower eyelid rims & kohl wing
+                    orbit = math.exp(-((sp - 0.105) / 0.090) ** 2) * math.exp(-((abs(st) - 0.29) / 0.145) ** 2)
+                    eye_w = math.exp(-((abs(st) - 0.285) / 0.118) ** 2)
+                    eye_arch_y = 0.114 + 0.026 * math.cos(min(1.0, abs(abs(st) - 0.285) / 0.120) * math.pi * 0.5)
+                    upper_crease = math.exp(-((sp - (eye_arch_y + 0.050)) / 0.014) ** 2) * eye_w
+                    upper_lid = math.exp(-((sp - (eye_arch_y + 0.022)) / 0.015) ** 2) * eye_w
+                    lash_line = math.exp(-((sp - (eye_arch_y + 0.002)) / 0.009) ** 2) * eye_w
+                    eyeball = math.exp(-((sp - 0.100) / 0.030) ** 2) * math.exp(-((abs(st) - 0.285) / 0.085) ** 2)
+                    lower_lid = math.exp(-((sp - 0.060) / 0.014) ** 2) * eye_w
+                    kohl_wing = math.exp(-((sp - 0.116) / 0.014) ** 2) * math.exp(-((abs(st) - 0.435) / 0.065) ** 2)
+                    feat_x += (
+                        -0.036 * orbit
+                        - 0.014 * upper_crease
+                        + 0.024 * upper_lid
+                        - 0.014 * lash_line
+                        + 0.022 * eyeball
+                        + 0.016 * lower_lid
+                        + 0.014 * kohl_wing
+                    )
 
                     # 3. Sharp regal nose bridge, tip, sculpted alae (nostril wings) & recessed nostrils
-                    nose_t = max(0.0, min(1.0, (0.21 - sp) / 0.35))
-                    nose_w = 0.056 + 0.032 * (nose_t ** 1.4)
+                    nose_t = max(0.0, min(1.0, (0.22 - sp) / 0.35))
+                    nose_w = 0.054 + 0.034 * (nose_t ** 1.35)
                     nose_bridge = math.exp(-(st / nose_w) ** 2) * math.exp(-((sp - 0.01) / 0.165) ** 2) * (0.48 + 0.52 * nose_t)
-                    nose_tip = math.exp(-((sp + 0.118) / 0.048) ** 2) * math.exp(-(st / 0.084) ** 2)
-                    nostril_wing = math.exp(-((sp + 0.136) / 0.036) ** 2) * math.exp(-((abs(st) - 0.118) / 0.044) ** 2)
-                    nostril_hole = math.exp(-((sp + 0.164) / 0.016) ** 2) * math.exp(-((abs(st) - 0.078) / 0.026) ** 2)
-                    feat_x += 0.052 * nose_bridge + 0.040 * nose_tip + 0.024 * nostril_wing - 0.018 * nostril_hole
+                    nose_tip = math.exp(-((sp + 0.118) / 0.045) ** 2) * math.exp(-(st / 0.082) ** 2)
+                    nostril_wing = math.exp(-((sp + 0.136) / 0.034) ** 2) * math.exp(-((abs(st) - 0.118) / 0.042) ** 2)
+                    nostril_hole = math.exp(-((sp + 0.164) / 0.015) ** 2) * math.exp(-((abs(st) - 0.078) / 0.025) ** 2)
+                    feat_x += 0.058 * nose_bridge + 0.044 * nose_tip + 0.028 * nostril_wing - 0.022 * nostril_hole
 
-                    # 4. Defined philtrum, Cupid's-bow upper lip, crisp lip parting line, full lower lip
-                    philtrum = math.exp(-((sp + 0.235) / 0.044) ** 2) * math.exp(-(st / 0.040) ** 2)
-                    cupid = 0.016 * math.cos(min(1.0, abs(st) / 0.095) * math.pi)
-                    mouth_env = math.exp(-(st / 0.195) ** 2)
-                    ulip = math.exp(-((sp + 0.305 - cupid) / 0.032) ** 2) * mouth_env
-                    mouth_seam = math.exp(-((sp + 0.350) / 0.013) ** 2) * math.exp(-(st / 0.208) ** 2)
-                    llip = math.exp(-((sp + 0.398) / 0.038) ** 2) * math.exp(-(st / 0.175) ** 2)
-                    mento_crease = math.exp(-((sp + 0.472) / 0.034) ** 2) * math.exp(-(st / 0.16) ** 2)
-                    feat_x += -0.009 * philtrum + 0.028 * ulip - 0.020 * mouth_seam + 0.029 * llip - 0.013 * mento_crease
+                    # 4. Defined philtrum, bold Cupid's-bow upper lip, deep lip parting line, full lower lip
+                    philtrum = math.exp(-((sp + 0.235) / 0.042) ** 2) * math.exp(-(st / 0.038) ** 2)
+                    cupid = 0.020 * math.cos(min(1.0, abs(st) / 0.095) * math.pi)
+                    mouth_env = math.exp(-(st / 0.205) ** 2)
+                    ulip = math.exp(-((sp + 0.302 - cupid) / 0.028) ** 2) * mouth_env
+                    mouth_seam = math.exp(-((sp + 0.348) / 0.011) ** 2) * math.exp(-(st / 0.215) ** 2)
+                    llip = math.exp(-((sp + 0.398) / 0.035) ** 2) * math.exp(-(st / 0.180) ** 2)
+                    mento_crease = math.exp(-((sp + 0.475) / 0.030) ** 2) * math.exp(-(st / 0.165) ** 2)
+                    feat_x += -0.012 * philtrum + 0.034 * ulip - 0.026 * mouth_seam + 0.035 * llip - 0.018 * mento_crease
 
-                    # 5. Sculpted cheekbones, subtle cheek hollows, and regal chin
+                    # 5. Sculpted cheekbones, subtle cheek hollows, and firm regal chin
                     cheek = math.exp(-((sp + 0.07) / 0.13) ** 2) * math.exp(-((abs(st) - 0.47) / 0.20) ** 2)
                     hollow = math.exp(-((sp + 0.28) / 0.12) ** 2) * math.exp(-((abs(st) - 0.47) / 0.16) ** 2)
                     chin = math.exp(-((sp + 0.60) / 0.135) ** 2) * math.exp(-(st / 0.20) ** 2)
-                    feat_x += 0.020 * cheek - 0.010 * hollow + 0.027 * chin
-                    feat_y += 0.014 * cheek
+                    feat_x += 0.022 * cheek - 0.012 * hollow + 0.030 * chin
+                    feat_y += 0.016 * cheek
 
                 px = (rx + feat_x) * cp * ct
                 py = (ry + feat_y) * cp * st
@@ -465,31 +476,31 @@ def build_king_left1(area, col_low, col_high):
 
         # Sculpted outer ears with helix rim and earlobe
         for s in (-1, 1):
-            _append_ellipsoid(bm, head_c + Vector((0.005, s * 0.168, 0.008)), (0.028, 0.020, 0.058), 14, 10, mat_idx=0)
-            _append_ellipsoid(bm, head_c + Vector((-0.004, s * 0.178, 0.014)), (0.018, 0.012, 0.048), 10, 8, mat_idx=0)
+            _append_ellipsoid(bm, head_c + Vector((0.005, s * 0.190, 0.006)), (0.030, 0.022, 0.064), 14, 10, mat_idx=0)
+            _append_ellipsoid(bm, head_c + Vector((-0.004, s * 0.200, 0.012)), (0.018, 0.012, 0.052), 10, 8, mat_idx=0)
 
-        # 6. Gold brow circlet seated snugly right above the eyebrows with 18 turquoise cabochons (h = 0.822..0.844)
-        z_hb = 0.832 * H
+        # 6. Gold brow circlet seated directly on the forehead/brow with 18 turquoise cabochons (h = 0.824..0.846)
+        z_hb = 0.834 * H
         hb_rings = []
         n_hb = 40 if high_detail else 28
-        for dz, rx_h, ry_h in [(-0.036, 0.186, 0.168), (0.0, 0.200, 0.182), (0.036, 0.190, 0.174)]:
+        for dz, rx_h, ry_h in [(-0.036, 0.208, 0.188), (0.0, 0.222, 0.202), (0.036, 0.212, 0.194)]:
             r = []
             for i in range(n_hb):
                 a = 2.0 * math.pi * i / n_hb
-                r.append(Vector((0.034 + rx_h * math.cos(a), ry_h * math.sin(a), z_hb + dz)))
+                r.append(Vector((0.036 + rx_h * math.cos(a), ry_h * math.sin(a), z_hb + dz)))
             hb_rings.append(r)
         _append_loft(bm, hb_rings, mat_idx=0, cap_bottom=True, cap_top=True)
 
         for i in range(18):
             a = 2.0 * math.pi * i / 18.0
-            bx = 0.034 + 0.200 * math.cos(a)
-            by = 0.182 * math.sin(a)
-            _append_ellipsoid(bm, (bx, by, z_hb), (0.020, 0.022, 0.022), u_segs=10, v_segs=8, mat_idx=2)
+            bx = 0.036 + 0.222 * math.cos(a)
+            by = 0.202 * math.sin(a)
+            _append_ellipsoid(bm, (bx, by, z_hb), (0.021, 0.023, 0.023), u_segs=10, v_segs=8, mat_idx=2)
 
-        # 7. Tall graceful 7-petal flared gold lotus crown seated directly on the circlet (h = 0.842..1.000)
-        crown_base_z = 0.842 * H
-        crown_h = 0.158 * H
-        _append_cylinder(bm, (0.032, 0.0, crown_base_z), (0.032, 0.0, crown_base_z + crown_h * 0.82), 0.176, 0.222, segs=28, mat_idx=0)
+        # 7. Tall graceful 7-petal flared gold lotus crown seated directly on the circlet (h = 0.844..1.000)
+        crown_base_z = 0.844 * H
+        crown_h = 0.156 * H
+        _append_cylinder(bm, (0.034, 0.0, crown_base_z), (0.034, 0.0, crown_base_z + crown_h * 0.82), 0.196, 0.242, segs=28, mat_idx=0)
         n_petals = 7
         for ip in range(n_petals):
             ang = 2.0 * math.pi * ip / n_petals
@@ -500,12 +511,12 @@ def build_king_left1(area, col_low, col_high):
             p_steps = 14 if high_detail else 9
             for st in range(p_steps + 1):
                 u = st / p_steps
-                half_w = 0.118 * math.sin(math.pi * (0.18 + 0.80 * u)) * (1.0 - 0.10 * u)
-                half_w = max(0.007, half_w)
-                flare_r = 0.178 + 0.092 * (u ** 1.28)
+                half_w = 0.128 * math.sin(math.pi * (0.18 + 0.80 * u)) * (1.0 - 0.10 * u)
+                half_w = max(0.008, half_w)
+                flare_r = 0.198 + 0.094 * (u ** 1.28)
                 pz = crown_base_z + u * crown_h
-                thick = 0.025 * (1.0 - 0.50 * u)
-                center = Vector((0.032, 0.0, pz)) + rad_dir * flare_r
+                thick = 0.026 * (1.0 - 0.50 * u)
+                center = Vector((0.034, 0.0, pz)) + rad_dir * flare_r
                 ring = [
                     center - tang * half_w,
                     center - tang * (half_w * 0.45) + rad_dir * (thick * 0.78),
@@ -923,11 +934,11 @@ def build_floor_bay1(col_low, col_high):
         bm = bmesh.new()
         rng = random.Random(606)
 
-        # 0. Continuous dusty-sandstone mortar sub-floor so joints never show black void
+        # 0. Continuous dusty-sandstone mortar sub-floor tucked 4 cm under adjacent staging to prevent any seam
         _append_box(
             bm,
-            (0.5 * (x0 + x1), 0.5 * (y0 + y1), z_floor - 0.055),
-            (x1 - x0, y1 - y0, 0.07),
+            (0.5 * (x0 + x1), 0.5 * (y0 + y1), z_floor - 0.043),
+            ((x1 - x0) + 0.08, (y1 - y0) + 0.08, 0.07),
             mat_idx=1,
             bevel=0.0,
             subdiv=0,

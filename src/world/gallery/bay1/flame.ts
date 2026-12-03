@@ -31,6 +31,102 @@ export function evaluateFlameState(tick: number, seed: number): ProceduralFlameS
   return { flicker, swayX, swayZ, stretchY, heatHue };
 }
 
+/** Builds a smooth sculpted teardrop plume geometry (radius swells near base, tapers organically to a flame tip). */
+function createTeardropPlumeGeometry(
+  maxRadius: number,
+  height: number,
+  radialSegs = 20,
+  heightSegs = 18,
+): THREE.BufferGeometry {
+  const geo = new THREE.CylinderGeometry(0.002, 0.002, height, radialSegs, heightSegs, false);
+  const pos = geo.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    const hNorm = Math.max(0, Math.min(1, (y + height * 0.5) / height));
+    const ang = Math.atan2(z, x);
+    // Organic teardrop profile: rounded bowl near base (h ~ 0.18), graceful flame taper to tip
+    const profile =
+      Math.pow(Math.sin(Math.pow(hNorm, 0.68) * Math.PI), 0.85) *
+      (1.0 - 0.32 * hNorm);
+    const r = maxRadius * profile;
+    pos.setXYZ(i, r * Math.cos(ang), hNorm * height, r * Math.sin(ang));
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+const FLAME_VERTEX_SHADER = /* glsl */ `
+  uniform float uTime;
+  uniform float uSeed;
+  uniform float uHeight;
+  uniform float uWobble;
+  varying float vH;
+  varying vec3 vNormalView;
+  varying vec3 vViewDir;
+  varying vec3 vLocalPos;
+
+  void main() {
+    vec3 p = position;
+    float h = clamp(p.y / max(uHeight, 0.001), 0.0, 1.0);
+    vH = h;
+
+    // Non-looping multi-frequency flame curl & licking tongue displacement
+    float phase = uTime * 3.1 + uSeed * 1.73;
+    float curlX = sin(h * 5.2 - phase * 1.414) * 0.65 + cos(h * 9.7 - phase * 2.236) * 0.35;
+    float curlZ = cos(h * 4.8 - phase * 1.732) * 0.65 + sin(h * 8.9 - phase * 2.645) * 0.35;
+    float pinch = 1.0 + 0.16 * sin(h * 7.5 - phase * 1.9 + atan(p.z, p.x) * 3.0) * smoothstep(0.15, 0.85, h);
+
+    p.x = p.x * pinch + curlX * uWobble * pow(h, 1.35);
+    p.z = p.z * pinch + curlZ * uWobble * pow(h, 1.35);
+    vLocalPos = p;
+
+    vec4 mvPos = modelViewMatrix * vec4(p, 1.0);
+    vNormalView = normalize(normalMatrix * normal);
+    vViewDir = normalize(-mvPos.xyz);
+    gl_Position = projectionMatrix * mvPos;
+  }
+`;
+
+const FLAME_FRAGMENT_SHADER = /* glsl */ `
+  uniform float uTime;
+  uniform float uSeed;
+  uniform vec3 uColorBase;
+  uniform vec3 uColorMid;
+  uniform vec3 uColorTip;
+  uniform float uOpacity;
+  varying float vH;
+  varying vec3 vNormalView;
+  varying vec3 vViewDir;
+  varying vec3 vLocalPos;
+
+  void main() {
+    float ndv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
+    // Soft organic Fresnel edge so the flame never reads as a hard geometric cone
+    float edgeSoft = pow(clamp(ndv, 0.0, 1.0), 1.35);
+
+    // Animated rising fire wisps
+    float phase = uTime * 4.2 + uSeed * 2.17;
+    float wisp =
+      0.5 +
+      0.28 * sin(vH * 11.0 - phase * 1.414 + vLocalPos.x * 24.0) +
+      0.22 * cos(vH * 17.0 - phase * 2.236 + vLocalPos.z * 26.0);
+
+    // Rich vertical thermal gradient: bright incandescent core -> saturated amber -> deep crimson-orange tip
+    vec3 col = mix(uColorBase, uColorMid, smoothstep(0.08, 0.52, vH));
+    col = mix(col, uColorTip, smoothstep(0.45, 0.94, vH));
+    col *= 0.85 + 0.35 * wisp;
+
+    float baseFade = smoothstep(0.0, 0.14, vH);
+    float tipFade = 1.0 - smoothstep(0.62, 1.0, vH + (wisp - 0.5) * 0.22);
+    float alpha = edgeSoft * baseFade * tipFade * uOpacity;
+    if (alpha < 0.01) discard;
+
+    gl_FragColor = vec4(col, alpha);
+  }
+`;
+
 export interface Bay1FlameRig {
   readonly group: THREE.Group;
   readonly light: THREE.PointLight;
@@ -38,44 +134,100 @@ export interface Bay1FlameRig {
   readonly dispose: () => void;
 }
 
-/** Creates the layered procedural flame + warm specular accent light for Torch Left 2. */
+/** Creates the layered procedural shader flame + warm specular accent light for Torch Left 2. */
 export function createBay1TorchFlame(
   firePosition: readonly [number, number, number],
   seed: number,
 ): Bay1FlameRig {
   const group = new THREE.Group();
   group.name = 'bay1_torch_left2_flame';
-  group.position.set(firePosition[0], firePosition[1] - 0.02, firePosition[2]);
+  group.position.set(firePosition[0], firePosition[1] - 0.04, firePosition[2]);
 
-  // Outer warm-orange flame tongue
-  const outerGeo = new THREE.ConeGeometry(0.095, 0.42, 12, 6, false);
-  outerGeo.translate(0, 0.21, 0);
-  const outerMat = new THREE.MeshBasicMaterial({
-    color: new THREE.Color(0xff6b14),
-    transparent: true,
-    opacity: 0.88,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-  });
-  const outerMesh = new THREE.Mesh(outerGeo, outerMat);
-  outerMesh.name = 'bay1_flame_outer';
-  outerMesh.userData = { standin: false, partId: 'ramp.wall-torches-in-holders' };
+  const sVal = (seed % 1000) * 0.7319 + 1.17;
+  const geos: THREE.BufferGeometry[] = [];
+  const mats: THREE.ShaderMaterial[] = [];
 
-  // Bright yellow-white inner core
-  const innerGeo = new THREE.ConeGeometry(0.052, 0.26, 10, 4, false);
-  innerGeo.translate(0, 0.13, 0);
-  const innerMat = new THREE.MeshBasicMaterial({
-    color: new THREE.Color(0xfff1a8),
-    transparent: true,
-    opacity: 0.96,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-  });
-  const innerMesh = new THREE.Mesh(innerGeo, innerMat);
-  innerMesh.name = 'bay1_flame_inner';
-  innerMesh.userData = { standin: false, partId: 'ramp.wall-torches-in-holders' };
+  const layers: Array<{
+    name: string;
+    radius: number;
+    height: number;
+    wobble: number;
+    base: number;
+    mid: number;
+    tip: number;
+    opacity: number;
+    offset: [number, number, number];
+    blending: THREE.Blending;
+  }> = [
+    {
+      name: 'bay1_flame_outer',
+      radius: 0.115,
+      height: 0.48,
+      wobble: 0.052,
+      base: 0xff5a08,
+      mid: 0xe63604,
+      tip: 0x7a0f00,
+      opacity: 0.82,
+      offset: [0, 0, 0],
+      blending: THREE.NormalBlending,
+    },
+    {
+      name: 'bay1_flame_mid',
+      radius: 0.082,
+      height: 0.36,
+      wobble: 0.036,
+      base: 0xffb326,
+      mid: 0xff620a,
+      tip: 0xc22200,
+      opacity: 0.90,
+      offset: [0.008, 0.01, -0.006],
+      blending: THREE.AdditiveBlending,
+    },
+    {
+      name: 'bay1_flame_inner',
+      radius: 0.046,
+      height: 0.21,
+      wobble: 0.018,
+      base: 0xfff4c2,
+      mid: 0xffc94d,
+      tip: 0xff7714,
+      opacity: 0.95,
+      offset: [-0.005, 0.015, 0.005],
+      blending: THREE.AdditiveBlending,
+    },
+  ];
 
-  group.add(outerMesh, innerMesh);
+  const meshes: THREE.Mesh[] = [];
+  for (let i = 0; i < layers.length; i++) {
+    const cfg = layers[i];
+    const geo = createTeardropPlumeGeometry(cfg.radius, cfg.height);
+    const mat = new THREE.ShaderMaterial({
+      vertexShader: FLAME_VERTEX_SHADER,
+      fragmentShader: FLAME_FRAGMENT_SHADER,
+      uniforms: {
+        uTime: { value: 0 },
+        uSeed: { value: sVal + i * 1.91 },
+        uHeight: { value: cfg.height },
+        uWobble: { value: cfg.wobble },
+        uColorBase: { value: new THREE.Color(cfg.base) },
+        uColorMid: { value: new THREE.Color(cfg.mid) },
+        uColorTip: { value: new THREE.Color(cfg.tip) },
+        uOpacity: { value: cfg.opacity },
+      },
+      transparent: true,
+      depthWrite: false,
+      blending: cfg.blending,
+      side: THREE.DoubleSide,
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.name = cfg.name;
+    mesh.position.set(cfg.offset[0], cfg.offset[1], cfg.offset[2]);
+    mesh.userData = { standin: false, partId: 'ramp.wall-torches-in-holders' };
+    group.add(mesh);
+    geos.push(geo);
+    mats.push(mat);
+    meshes.push(mesh);
+  }
 
   // Local point light provides dynamic specular glint on hammered gold alongside the baked diffuse lightmap
   const light = new THREE.PointLight(0xff8e36, 14.0, 12.0, 1.8);
@@ -89,10 +241,16 @@ export function createBay1TorchFlame(
       return 0;
     }
     const st = evaluateFlameState(tick, seed);
-    outerMesh.scale.set(0.95 + 0.08 * st.heatHue, st.stretchY, 0.95 + 0.08 * (1 - st.heatHue));
-    outerMesh.position.set(st.swayX, 0, st.swayZ);
-    innerMesh.scale.set(0.95, st.stretchY * 0.92, 0.95);
-    innerMesh.position.set(st.swayX * 0.6, 0, st.swayZ * 0.6);
+    const t = tick * 0.045;
+    for (let i = 0; i < mats.length; i++) {
+      mats[i].uniforms.uTime.value = t;
+    }
+    meshes[0].scale.set(0.95 + 0.08 * st.heatHue, st.stretchY, 0.95 + 0.08 * (1 - st.heatHue));
+    meshes[0].position.set(st.swayX, 0, st.swayZ);
+    meshes[1].scale.set(0.96, st.stretchY * 0.95, 0.96);
+    meshes[1].position.set(0.008 + st.swayX * 0.7, 0.01, -0.006 + st.swayZ * 0.7);
+    meshes[2].scale.set(0.95, st.stretchY * 0.90, 0.95);
+    meshes[2].position.set(-0.005 + st.swayX * 0.45, 0.015, 0.005 + st.swayZ * 0.45);
     light.intensity = 14.0 * st.flicker;
     return st.flicker;
   };
@@ -104,10 +262,8 @@ export function createBay1TorchFlame(
     light,
     update,
     dispose: () => {
-      outerGeo.dispose();
-      outerMat.dispose();
-      innerGeo.dispose();
-      innerMat.dispose();
+      for (const g of geos) g.dispose();
+      for (const m of mats) m.dispose();
     },
   };
 }

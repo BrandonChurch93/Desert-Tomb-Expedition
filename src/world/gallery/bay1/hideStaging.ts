@@ -85,8 +85,8 @@ export function hideBay1CodeStaging(
               vBay1ClipWorldPos.y >= -3.48 && vBay1ClipWorldPos.y <= 1.94;
             bool inBay1Floor =
               vBay1ClipWorldPos.x >= -4.55 && vBay1ClipWorldPos.x <= 4.55 &&
-              vBay1ClipWorldPos.z >= -77.36 && vBay1ClipWorldPos.z <= -73.84 &&
-              vBay1ClipWorldPos.y >= -3.65 && vBay1ClipWorldPos.y <= -3.38;
+              vBay1ClipWorldPos.z >= -77.34 && vBay1ClipWorldPos.z <= -73.86 &&
+              vBay1ClipWorldPos.y >= -3.65 && vBay1ClipWorldPos.y <= -3.44;
             if (inBay1Wall || inBay1Left || inBay1Pillar2 || inBay1Floor) {
               discard;
             }`,
