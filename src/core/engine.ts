@@ -19,7 +19,7 @@ import { areaIdAtPosition, floorHeightAt, resolveHorizontalCollision } from '../
 import { SCORPION_FIGHT_POS, SCORPION_REST_POS, cloneMechanismState, type MechanismState } from '../scenes/mechanisms';
 import { LOOK_SAMPLE_TORCHES_LIT } from '../world/gallery/spec';
 import { applyExteriorAtmosphere } from '../world/exterior/horizonLoader';
-import { CAMP_LIGHT_SPEC } from '../world/camp/spec';
+import { CAMP_BOUNDS, CAMP_LIGHT_SPEC } from '../world/camp/spec';
 import {
   WalkSimulation,
   buildFullRouteScript,
@@ -81,6 +81,35 @@ export function isPhase3View(view: string): view is Phase3ViewName {
 export function isPhase4View(view: string): view is Phase4ViewName {
   return (PHASE4_VIEWS as readonly string[]).includes(view);
 }
+
+/**
+ * Camp look round 2: views of the camp builder's own, beside `camp.test` (which stays as the config has it).
+ * `camp.fit` is the camera fitted by code so that the layout's crate, table and tent fall where they fall in `S01`.
+ */
+export const CAMP_LOOK_VIEWS = [
+  'camp.fit',
+  'camp.test.clay',
+  'camp.fit.clay',
+  'camp.zero',
+  'camp.walk.start',
+  'camp.walk.crate',
+  'camp.walk.mouth',
+] as const;
+export type CampLookViewName = (typeof CAMP_LOOK_VIEWS)[number];
+export function isCampLookView(view: string): view is CampLookViewName {
+  return (CAMP_LOOK_VIEWS as readonly string[]).includes(view);
+}
+export const CAMP_FIT_CAMERA = {
+  p: [23.009, -0.068, 55.087] as readonly [number, number, number],
+  lookAt: [19.454, -1.708, 45.885] as readonly [number, number, number],
+  vfovDeg: 85.14,
+} as const;
+/** Where the walker stands and what it looks at in the three walk stills (x, z from world/layout.json's walk path). */
+export const CAMP_WALK_STILLS = {
+  'camp.walk.start': { at: [25.556, 55.011], look: [22.6, -1.0, 52.4] },
+  'camp.walk.crate': { at: [22.987, 54.946], look: [22.225, -1.0, 54.381] },
+  'camp.walk.mouth': { at: [13.2, 39.5], look: [4.589, 1.2, 28.553] },
+} as const;
 
 /** Exact Area 1, 2, 3 cameras from world/layout.json for Dig Camp, Tomb Front, and Entry Ramp. */
 export const PHASE4_CAMERAS = {
@@ -395,7 +424,7 @@ export class Engine {
       : [...s.tools.activeMessages, ...s.tools.doorSealMessages];
     this.blockout.syncFromMechanisms(mechanisms ?? s.mechanisms, msgs);
     this.blockout.syncTools(s.tools);
-    if (!this.readingTestView) {
+    if (!this.readingTestView && !this.campLookOn) {
       const outside = s.walker.z > 0;
       const bg = this.scene.background;
       if (bg instanceof THREE.Color) bg.setHex(outside ? 0xd6a674 : 0x0a0908);
@@ -407,6 +436,7 @@ export class Engine {
     if (!this.walkSim || !this.blockout) return;
     const stepped = stepLiveTicks(this.walkSim, this.blockout.colliders, liveNumbers(this.config), input, ticks);
     this.clock.advance(stepped);
+    this.syncCampLookForWalk();
     this.syncBlockoutVisuals();
   }
 
@@ -1565,10 +1595,123 @@ export class Engine {
   private setCampLook(on: boolean): void {
     if (on === this.campLookOn) return;
     this.campLookOn = on;
+    if (!on) this.clearCampLookExtras();
     this.blockout?.campUnit?.setLook(on);
     // leaving: the lights stand as `camp.test` left them before the look (the reading test's bright state)
     if (!on) this.blockout?.setReadingTestLighting('bright');
+    // the second lamp on the table (`camp_journal_lantern`) is not in `S01`: undrawn while the look is on
+    this.scene.traverse((o) => {
+      if (o.name === 'camp_map_table_journal_lantern') o.visible = !on;
+    });
     this.setSunShadows(on);
+  }
+
+  /** The camp's look in the live walk: off unless switched on (address: camplook=walk). */
+  campLookInWalk = false;
+  private campClayMaterial: THREE.MeshStandardMaterial | null = null;
+  private campZeroLights: { light: THREE.Light; intensity: number }[] = [];
+  private campZeroOn = false;
+
+  private clearCampLookExtras(): void {
+    this.scene.overrideMaterial = null;
+    this.blockout?.campUnit?.setClay(false);
+    for (const z of this.campZeroLights) z.light.intensity = z.intensity;
+    this.campZeroLights = [];
+    this.campZeroOn = false;
+  }
+
+  /** The camp's sky and fog take their level from the unit's sun and sky as they stand: black with both at 0. */
+  private applyCampSky(): void {
+    const level = this.blockout?.campUnit?.refreshLookLevels() ?? 1;
+    this.scene.background = new THREE.Color(CAMP_LIGHT_SPEC.still.background).multiplyScalar(level);
+    const fog = new THREE.FogExp2(CAMP_LIGHT_SPEC.still.fogColor, CAMP_LIGHT_SPEC.still.fogDensity);
+    fog.color.multiplyScalar(level);
+    this.scene.fog = fog;
+  }
+
+  /**
+   * The look follows the walker: on while the walker stands in the camp (Area 1), off in every other place, where the
+   * lights, sky and fog stand as the walk has them. Runs only with `campLookInWalk`.
+   */
+  private syncCampLookForWalk(): void {
+    if (!this.campLookInWalk || !this.blockout || !this.walkSim || this.readingTestView) return;
+    const w = this.walkSim.state.walker;
+    const inCamp = areaIdAtPosition(w.x, w.z) === '1';
+    if (inCamp && !this.campLookOn) {
+      this.blockout.setReadingTestLighting('default');
+      this.sampler.exposure = CAMP_LIGHT_SPEC.exposure;
+      this.setCampLook(true);
+      this.applyCampSky();
+    } else if (!inCamp && this.campLookOn) {
+      this.setCampLook(false);
+      this.blockout.setReadingTestLighting('default');
+      applyExteriorAtmosphere(this.scene);
+      this.sampler.exposure = 1.0;
+    }
+  }
+
+  /** Camp look round 2: the builder's own views (see `CAMP_LOOK_VIEWS`). */
+  setCampLookView(view: CampLookViewName): { view: CampLookViewName; camera: unknown } {
+    if (!this.blockout || !this.walkSim) throw new Error(`camp view "${view}" requires scene=blockout`);
+    const unit = this.blockout.campUnit;
+    if (view === 'camp.walk.start' || view === 'camp.walk.crate' || view === 'camp.walk.mouth') {
+      // the live walk itself with the flag on: the walker is set down on its path and one live tick is stepped
+      this.setPhase4View('camp.test');
+      this.setCampLook(false);
+      this.blockout.setReadingTestLighting('default');
+      applyExteriorAtmosphere(this.scene);
+      this.sampler.exposure = 1.0;
+      this.customCamera = null;
+      this.readingTestCamera = null;
+      this.camera.fov = verticalFovFromHorizontal(this.config.formats.captureFovDegrees, this.camera.aspect);
+      this.camera.updateProjectionMatrix();
+      const spec = CAMP_WALK_STILLS[view];
+      const wk = this.walkSim.state.walker;
+      wk.x = spec.at[0];
+      wk.z = spec.at[1];
+      wk.y = CAMP_BOUNDS.floorLevel;
+      wk.eyeY = wk.y + this.config.walk.eyeHeightM;
+      const dx = spec.look[0] - wk.x;
+      const dy = spec.look[1] - wk.eyeY;
+      const dz = spec.look[2] - wk.z;
+      wk.yaw = Math.atan2(-dx, -dz);
+      wk.pitch = Math.atan2(dy, Math.hypot(dx, dz));
+      this.campLookInWalk = true;
+      this.stepBlockoutLive({ forward: 0, right: 0, turn: 0, run: false }, 1);
+      return { view, camera: { pos: [wk.x, wk.eyeY, wk.z], yaw: wk.yaw, pitch: wk.pitch, vfovDeg: this.camera.fov, lookOn: this.campLookOn } };
+    }
+    this.setPhase4View('camp.test');
+    let cam: unknown = PHASE4_CAMERAS['camp.test'];
+    if (view === 'camp.fit' || view === 'camp.fit.clay') {
+      cam = this.setCamera(CAMP_FIT_CAMERA.p, CAMP_FIT_CAMERA.lookAt, CAMP_FIT_CAMERA.vfovDeg);
+    }
+    if (view === 'camp.test.clay' || view === 'camp.fit.clay') {
+      if (!this.campClayMaterial) {
+        this.campClayMaterial = new THREE.MeshStandardMaterial({ name: 'camp_clay', color: 0x9c9c9c, roughness: 1, metalness: 0, side: THREE.DoubleSide });
+      }
+      this.scene.overrideMaterial = this.campClayMaterial;
+      unit?.setClay(true);
+      // clay under a plain white low sun and a grey sky: the forms alone
+      if (unit) {
+        unit.sunLight.color.setHex(0xffffff);
+        unit.skyLight.color.setHex(0xffffff);
+        unit.skyLight.groundColor.setHex(0x8c8c8c);
+      }
+      this.scene.background = new THREE.Color(0xb4b4b4);
+      this.scene.fog = null;
+    }
+    if (view === 'camp.zero' && unit) {
+      // every light that is not a fire to 0: the unit's sun and sky, and any other sun, sky or ambient in the scene
+      this.scene.traverse((o) => {
+        if (o instanceof THREE.DirectionalLight || o instanceof THREE.HemisphereLight || o instanceof THREE.AmbientLight) {
+          this.campZeroLights.push({ light: o, intensity: o.intensity });
+          o.intensity = 0;
+        }
+      });
+      this.campZeroOn = true;
+      this.applyCampSky();
+    }
+    return { view, camera: cam };
   }
 
   /** Configure one of the Phase 4 Dig Camp / Tomb Front / Entry Ramp views (`camp.test`, `front.test`, `ramp.test`). */
@@ -1599,10 +1742,9 @@ export class Engine {
       // Camp look round 1: the unit's own sun and sky as they stand (no reading-test lift), the sun's shadows
       // drawn (the camp sun is the only light in the place that throws one), pale dust behind the gap.
       this.blockout.setReadingTestLighting('default');
-      this.scene.background = new THREE.Color(CAMP_LIGHT_SPEC.still.background);
-      this.scene.fog = new THREE.FogExp2(CAMP_LIGHT_SPEC.still.fogColor, CAMP_LIGHT_SPEC.still.fogDensity);
       this.sampler.exposure = CAMP_LIGHT_SPEC.exposure;
       this.setCampLook(true);
+      this.applyCampSky();
       this.syncBlockoutVisuals();
     } else if (view === 'front.test') {
       s.areaId = '2';
@@ -2242,6 +2384,11 @@ export class Engine {
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }
+      if (isCampLookView(view)) {
+        this.setCampLookView(view);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
       if (view in CORRIDORS_VIEWS) {
         this.setCorridorsView(view as CorridorsViewName);
         const r = this.drawBlockoutFrame(true);
@@ -2321,6 +2468,10 @@ export class Engine {
     if (name && isPhase4View(name)) {
       this.setPhase4View(name);
       return { built: true, message: `Phase 4 view "${name}" active` };
+    }
+    if (name && isCampLookView(name)) {
+      this.setCampLookView(name);
+      return { built: true, message: `camp look view "${name}" active` };
     }
     if (name === 'colliders') {
       this.blockout?.setStandInsDiagnostic(false);

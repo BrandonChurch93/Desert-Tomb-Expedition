@@ -111,6 +111,8 @@ async function start() {
   }
   // cull=off draws every room, as before the room culler (for before/after counts)
   if (q.get('cull') === 'off') engine.roomCullingEnabled = false;
+  // camplook=walk: the camp's look follows the walker in the live walk (off by default)
+  if (q.get('camplook') === 'walk') engine.campLookInWalk = true;
   const api = frameInterface(engine);
 
   if (mode === 'capture' || mode === 'probe') {

@@ -30,6 +30,10 @@ export const CAMP_LOOK = {
     fissureDarkening: 0.7,
     /** How far faces turned to the sun are held down (the cliff's own shade, staged in the material). */
     ownShade: 0.8,
+    /** the standing masses: their sides toward the sun stay lit */
+    massOwnShade: 0.0,
+    colorCleft: '#3a2630',
+    colorSunlit: '#c8603a',
     /** The canyon gap (x, z from world/layout.json, Area 1 openings[0]) and how far and how much the rock round it is darkened. */
     gapAt: [4.589, 28.553] as const,
     gapReachM: 13,
@@ -59,6 +63,16 @@ export const CAMP_LOOK = {
     printLengthM: 0.3,
     printWidthM: 0.13,
     scuffCount: 100,
+  },
+  /** The trodden map over the camp's own ground (part of the lit sand: its colour and its normal). */
+  trodden: {
+    centre: [21.2, 51.3] as const,
+    sizeM: 21,
+    textureSize: 1024,
+    printDepthM: 0.022,
+    churnM: 0.016,
+    slopeScale: 0.9,
+    darkening: 0.34,
   },
 } as const;
 
@@ -120,27 +134,20 @@ export function campSandHeightM(u: number, v: number, seed: number): number {
   const phase = (v * cycles + warp) * Math.PI * 2;
   // wind ripples: long gentle windward side, short steep lee side
   const saw = 0.5 + 0.5 * Math.sin(phase + 0.55 * Math.sin(phase));
-  const patch = 0.35 + 0.65 * tileFbm(u, v, 4, seed + 11);
+  // ripples only in places: strong fields, faint fields and smooth sand between them
+  const field = tileFbm(u, v, 3, seed + 11);
+  const patch = 0.06 + 0.94 * Math.min(1, Math.max(0, (field - 0.4) / 0.22));
   const ripple = Math.pow(saw, 1.3) * patch;
+  // a second, finer set of ripples in other places, turned a little
+  const cycles2 = Math.round(s.tileM / (s.rippleScaleM * 0.45));
+  const warp2 = tileFbm(u, v, 5, seed + 13) * 3.4;
+  const phase2 = ((v + 0.21 * u) * cycles2 + warp2) * Math.PI * 2;
+  const field2 = tileFbm(u, v, 4, seed + 17);
+  const patch2 = Math.min(1, Math.max(0, (field2 - 0.52) / 0.2)) * (1 - patch);
+  const fine = (0.5 + 0.5 * Math.sin(phase2 + 0.5 * Math.sin(phase2))) * patch2 * 0.42;
   const grain = tileNoise(u * 256, v * 256, 256, seed + 23) - 0.5;
   const lump = tileFbm(u, v, 6, seed + 31) - 0.5;
-  // old prints half blown over: shallow oval dents the size of a foot with a low pushed-up rim
-  let dent = 0;
-  for (let i = 0; i < 22; i++) {
-    const cu = hash2(i, 1, seed + 41);
-    const cv = hash2(i, 2, seed + 41);
-    const ru = 0.008 + 0.006 * hash2(i, 3, seed + 41);
-    const rv = ru * (1.6 + hash2(i, 4, seed + 41));
-    let du = Math.abs(u - cu);
-    let dv = Math.abs(v - cv);
-    if (du > 0.5) du = 1 - du;
-    if (dv > 0.5) dv = 1 - dv;
-    const d = Math.sqrt((du / ru) * (du / ru) + (dv / rv) * (dv / rv));
-    if (d < 1.5) {
-      dent += -1.0 * Math.exp(-d * d * 2.2) + 0.25 * Math.exp(-(d - 1.05) * (d - 1.05) * 9);
-    }
-  }
-  return s.rippleHeightM * ripple + 0.0012 * grain + 0.012 * lump + 0.014 * dent;
+  return s.rippleHeightM * (ripple + fine) + 0.0012 * grain + 0.016 * lump;
 }
 
 export interface CampSandTextures {
@@ -194,8 +201,12 @@ export function createCampSandTextures(seed: number, size: number = CAMP_LOOK.sa
   };
 }
 
-/** Sand material: the seeded ripple tile laid in world x/z (the mesh's own UVs are replaced by `setWorldTileUv`). */
-export function createCampSandMaterial(tex: CampSandTextures): THREE.MeshStandardMaterial {
+/**
+ * Sand material: the seeded ripple tile laid in world x/z (the mesh's own UVs are replaced by `setWorldTileUv`),
+ * and over the camp's own ground the trodden map: where people walk and stand the sand is darker and broken, by
+ * its colour and its normal, so the tracks are part of the lit sand.
+ */
+export function createCampSandMaterial(tex: CampSandTextures, trodden: CampTroddenMap | null = null): THREE.MeshStandardMaterial {
   const s = CAMP_LOOK.sand;
   const m = new THREE.MeshStandardMaterial({
     name: 'camp_look_sand',
@@ -205,6 +216,38 @@ export function createCampSandMaterial(tex: CampSandTextures): THREE.MeshStandar
     roughness: s.roughness,
     metalness: 0,
   });
+  if (trodden) {
+    const uniforms = {
+      uCampTrod: { value: trodden.texture },
+      uCampTrodRect: { value: new THREE.Vector4(trodden.x0, trodden.z0, 1 / trodden.sizeM, trodden.slopeScale) },
+      uCampTrodDark: { value: CAMP_LOOK.trodden.darkening },
+    };
+    m.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, uniforms);
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec2 vCampSandXZ;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvCampSandXZ = (modelMatrix * vec4(transformed, 1.0)).xz;');
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying vec2 vCampSandXZ;\nuniform sampler2D uCampTrod; uniform vec4 uCampTrodRect; uniform float uCampTrodDark;')
+        .replace(
+          '#include <map_fragment>',
+          /* glsl */ `#include <map_fragment>
+          vec2 campTrodUv = (vCampSandXZ - uCampTrodRect.xy) * uCampTrodRect.z;
+          float campTrodIn = step(0.0, campTrodUv.x) * step(campTrodUv.x, 1.0) * step(0.0, campTrodUv.y) * step(campTrodUv.y, 1.0);
+          vec4 campTrod = texture2D(uCampTrod, campTrodUv);
+          diffuseColor.rgb *= 1.0 - uCampTrodDark * campTrod.r * campTrodIn;`,
+        )
+        .replace(
+          '#include <normal_fragment_maps>',
+          /* glsl */ `#include <normal_fragment_maps>
+          {
+            vec2 campSlope = (campTrod.gb - 0.5) * 2.0 * uCampTrodRect.w * campTrodIn;
+            normal = normalize(normal - (viewMatrix * vec4(campSlope.x, 0.0, campSlope.y, 0.0)).xyz);
+          }`,
+        );
+    };
+    m.customProgramCacheKey = () => 'camp_look_sand_trodden_v1';
+  }
   return m;
 }
 
@@ -253,6 +296,7 @@ vec2 campJoints(float along, float py, float spacing) {
 export function createCampRedRockMaterial(
   normalMap: THREE.Texture | null,
   sunDir: THREE.Vector3 = new THREE.Vector3(0, 1, 0),
+  masses = false,
 ): THREE.MeshStandardMaterial {
   const r = CAMP_LOOK.redRock;
   const m = new THREE.MeshStandardMaterial({
@@ -262,13 +306,18 @@ export function createCampRedRockMaterial(
     metalness: 0,
     normalMap: normalMap ?? null,
     normalScale: new THREE.Vector2(1.2, 1.2),
+    vertexColors: masses,
+    flatShading: masses,
   });
   const uniforms = {
     uRockLight: { value: new THREE.Color(r.colorLight) },
     uRockDark: { value: new THREE.Color(r.colorDark) },
     uRockPale: { value: new THREE.Color(r.colorPale) },
     uRockBeds: { value: new THREE.Vector4(r.bedHeightM, r.fineBedHeightM, r.fissureSpacingM, r.fissureDarkening) },
-    uRockSun: { value: new THREE.Vector4(sunDir.x, sunDir.y, sunDir.z, r.ownShade) },
+    uRockSun: { value: new THREE.Vector4(sunDir.x, sunDir.y, sunDir.z, masses ? r.massOwnShade : r.ownShade) },
+    uRockOpen: { value: masses ? 1 : 0 },
+    uRockCleft: { value: new THREE.Color(r.colorCleft) },
+    uRockSunlit: { value: new THREE.Color(r.colorSunlit) },
     uRockGap: { value: new THREE.Vector4(r.gapAt[0], r.gapAt[1], r.gapReachM, r.gapDarkening) },
   };
   m.onBeforeCompile = (shader) => {
@@ -282,12 +331,14 @@ export function createCampRedRockMaterial(
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
-        `#include <common>\nvarying vec3 vCampWorld;\nvarying vec3 vCampWorldN;\nuniform vec3 uRockLight; uniform vec3 uRockDark; uniform vec3 uRockPale; uniform vec4 uRockBeds; uniform vec4 uRockSun; uniform vec4 uRockGap;\n${ROCK_GLSL}`,
+        `#include <common>\nvarying vec3 vCampWorld;\nvarying vec3 vCampWorldN;\nuniform vec3 uRockLight; uniform vec3 uRockDark; uniform vec3 uRockPale; uniform vec4 uRockBeds; uniform vec4 uRockSun; uniform vec4 uRockGap; uniform float uRockOpen; uniform vec3 uRockCleft; uniform vec3 uRockSunlit;\n${ROCK_GLSL}`,
       )
       .replace(
         '#include <color_fragment>',
         /* glsl */ `#include <color_fragment>
         {
+          // how open the point is (1 on a tower's front, low in a cleft): written per vertex by the masses' builder
+          float campOpen = mix(1.0, diffuseColor.r, uRockOpen);
           vec3 p = vCampWorld;
           float along = dot(p.xz, vec2(0.83, 0.56));
           // upright joints split the face into buttresses, each with its own tone. They are laid out along x on
@@ -322,11 +373,17 @@ export function createCampRedRockMaterial(
           rock *= 1.0 - uRockGap.w * (1.0 - smoothstep(0.2 * uRockGap.z, uRockGap.z, distance(p.xz, uRockGap.xy)));
           // the cliff mass stands in its own shade (its sun shadow is not drawn): faces turned to the sun are held down
           rock *= 1.0 - uRockSun.w * smoothstep(0.0, 0.3, dot(normalize(vCampWorldN), uRockSun.xyz));
+          // faces the low sun strikes: deep red-orange; in the clefts: brown-violet and dark
+          float campLit = smoothstep(0.05, 0.5, dot(normalize(vCampWorldN), uRockSun.xyz)) * uRockOpen;
+          rock = mix(rock, rock * uRockSunlit * 2.2, campLit * smoothstep(0.5, 0.9, campOpen));
+          float campCleft = 1.0 - smoothstep(0.2, 0.85, campOpen);
+          rock = mix(rock, uRockCleft * (0.35 + 0.65 * t), 0.85 * campCleft);
+          rock *= 0.3 + 0.7 * smoothstep(0.15, 0.9, campOpen);
           diffuseColor.rgb = rock;
         }`,
       );
   };
-  m.customProgramCacheKey = () => 'camp_look_red_rock_v4';
+  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v5' : 'camp_look_red_rock_v5');
   return m;
 }
 
@@ -535,54 +592,58 @@ export function createCampBlowingSand(seed: number, floorY: number, sunDirXZ: re
   };
 }
 
-function softPrintTexture(): THREE.DataTexture {
-  const w = 64;
-  const data = new Uint8Array(w * w * 4);
-  for (let y = 0; y < w; y++) {
-    for (let x = 0; x < w; x++) {
-      const dx = (x + 0.5) / w * 2 - 1;
-      const dy = (y + 0.5) / w * 2 - 1;
-      const r = Math.hypot(dx, dy);
-      const a = Math.max(0, 1 - r);
-      const i = (y * w + x) * 4;
-      data[i] = 255;
-      data[i + 1] = 255;
-      data[i + 2] = 255;
-      data[i + 3] = Math.round(255 * a * a * (3 - 2 * a));
-    }
-  }
-  const tex = new THREE.DataTexture(data, w, w, THREE.RGBAFormat, THREE.UnsignedByteType);
-  tex.magFilter = THREE.LinearFilter;
-  tex.minFilter = THREE.LinearMipmapLinearFilter;
-  tex.generateMipmaps = true;
-  tex.needsUpdate = true;
-  return tex;
+export interface CampTroddenMap {
+  readonly texture: THREE.DataTexture;
+  readonly x0: number;
+  readonly z0: number;
+  readonly sizeM: number;
+  /** the slope that a full byte step of the map stands for */
+  readonly slopeScale: number;
+  readonly prints: number;
 }
 
 /**
- * Tracks in the sand: single prints along the ways people walk in the camp (the walk's own stops from
- * world/layout.json, the tent door, and off toward the canyon mouth) and scuffs where they stand about.
- * Flat soft-edged dark marks just over the level sand; where a drift rises over them they are covered.
+ * The trodden sand of the camp as one map over its own ground: single prints along the ways people walk (the walk's
+ * stops from world/layout.json, the tent door, off toward the canyon mouth) and broken, churned sand where they
+ * stand about (table, crate, tent door). R = how dark, G and B = the slope of the trodden surface along x and z.
  */
-export function createCampTracks(seed: number, floorY: number): { mesh: THREE.Mesh; dispose: () => void } {
+export function createCampTroddenMap(seed: number): CampTroddenMap {
   const t = CAMP_LOOK.tracks;
+  const T = CAMP_LOOK.trodden;
+  const size = T.textureSize;
+  const x0 = T.centre[0] - T.sizeM / 2;
+  const z0 = T.centre[1] - T.sizeM / 2;
+  const texel = T.sizeM / size;
+  const h = new Float32Array(size * size);
+  const dark = new Float32Array(size * size);
   let n = 0;
   const rnd = () => hash2(n++, 19, seed + 211);
-  const pos: number[] = [];
-  const uv: number[] = [];
-  const idx: number[] = [];
-  const y = floorY + 0.006;
-  const print = (x: number, z: number, yaw: number, len: number, wid: number): void => {
+  let prints = 0;
+  const print = (x: number, z: number, yaw: number, len: number, wid: number, depth: number): void => {
+    prints++;
     const c = Math.cos(yaw);
     const s = Math.sin(yaw);
-    const base = pos.length / 3;
-    for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) {
-      const lx = u * len * 0.5;
-      const lz = v * wid * 0.5;
-      pos.push(x + lx * c - lz * s, y, z + lx * s + lz * c);
-      uv.push((u + 1) / 2, (v + 1) / 2);
+    const r = Math.ceil((len * 0.9) / texel);
+    const px = Math.round((x - x0) / texel);
+    const pz = Math.round((z - z0) / texel);
+    for (let j = -r; j <= r; j++) {
+      for (let i = -r; i <= r; i++) {
+        const xi = px + i;
+        const zi = pz + j;
+        if (xi < 2 || zi < 2 || xi >= size - 2 || zi >= size - 2) continue;
+        const dx = i * texel;
+        const dz = j * texel;
+        const a = (dx * c + dz * s) / (len * 0.5);
+        const b = (-dx * s + dz * c) / (wid * 0.5);
+        const d = Math.sqrt(a * a + b * b);
+        if (d > 1.9) continue;
+        // a dent with soft walls, the sand pushed up unevenly behind it; no ruled rim
+        const dent = -Math.exp(-Math.pow(d, 2.6) * 1.4);
+        const push = 0.42 * Math.exp(-((a + 1.25) * (a + 1.25)) * 3.0 - b * b * 1.2);
+        h[zi * size + xi] += depth * (dent + push);
+        dark[zi * size + xi] = Math.max(dark[zi * size + xi], 0.75 * Math.exp(-d * d * 1.3));
+      }
     }
-    idx.push(base, base + 2, base + 1, base, base + 3, base + 2);
   };
   const trail = (pts: readonly (readonly [number, number])[], sideM: number): void => {
     let left = true;
@@ -593,14 +654,15 @@ export function createCampTracks(seed: number, floorY: number): { mesh: THREE.Me
       const yaw = Math.atan2(bz - az, bx - ax);
       for (let g = 0.2; g < d; g += t.stepM * (0.85 + 0.3 * rnd())) {
         const k = g / d;
-        const off = (left ? 1 : -1) * 0.1 + sideM + (rnd() - 0.5) * 0.08;
+        const off = (left ? 1 : -1) * 0.1 + sideM + (rnd() - 0.5) * 0.1;
         left = !left;
         print(
           ax + (bx - ax) * k - Math.sin(yaw) * off,
           az + (bz - az) * k + Math.cos(yaw) * off,
-          yaw + (rnd() - 0.5) * 0.35,
-          t.printLengthM * (0.9 + 0.3 * rnd()),
-          t.printWidthM * (0.9 + 0.3 * rnd()),
+          yaw + (rnd() - 0.5) * 0.4,
+          t.printLengthM * (0.85 + 0.35 * rnd()),
+          t.printWidthM * (0.85 + 0.4 * rnd()),
+          T.printDepthM * (0.5 + 0.7 * rnd()),
         );
       }
     }
@@ -617,41 +679,55 @@ export function createCampTracks(seed: number, floorY: number): { mesh: THREE.Me
   trail([tentDoor, [21.4, 53.6], crate], 0);
   trail([crate, [21.2, 53.2], tentDoor], 0.4);
   trail([tentDoor, [22.4, 52.6], table], 0.1);
-  // scuffs where people stand: by the table, the crate and the tent door
-  const stands: readonly (readonly [number, number, number])[] = [[table[0], table[1], 1.1], [crate[0], crate[1], 1.2], [tentDoor[0], tentDoor[1], 1.0]];
+  // where people stand about: many prints over each other, every way round
+  const stands: readonly (readonly [number, number, number])[] = [[table[0], table[1], 1.3], [crate[0], crate[1], 1.5], [tentDoor[0], tentDoor[1], 1.2], [22.2, 54.4, 1.3]];
   for (let i = 0; i < t.scuffCount; i++) {
     const [sx, sz, sr] = stands[i % stands.length];
     const a = rnd() * Math.PI * 2;
     const r = sr * Math.sqrt(rnd());
-    print(sx + Math.cos(a) * r, sz + Math.sin(a) * r, rnd() * Math.PI, t.printLengthM * (0.8 + 0.7 * rnd()), t.printWidthM * (0.9 + 0.8 * rnd()));
+    print(sx + Math.cos(a) * r, sz + Math.sin(a) * r, rnd() * Math.PI * 2, t.printLengthM * (0.8 + 0.7 * rnd()), t.printWidthM * (0.9 + 0.8 * rnd()), T.printDepthM * (0.4 + 0.8 * rnd()));
   }
-  const geom = new THREE.BufferGeometry();
-  geom.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  geom.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  geom.setIndex(idx);
-  const tex = softPrintTexture();
-  const mat = new THREE.MeshBasicMaterial({
-    name: 'camp_look_sand_tracks',
-    color: new THREE.Color(t.color),
-    map: tex,
-    transparent: true,
-    opacity: t.opacity,
-    depthWrite: false,
-    polygonOffset: true,
-    polygonOffsetFactor: -4,
-    polygonOffsetUnits: -4,
-  });
-  const mesh = new THREE.Mesh(geom, mat);
-  mesh.name = 'camp_look_sand_tracks';
-  mesh.renderOrder = 2;
-  mesh.castShadow = false;
-  mesh.receiveShadow = false;
-  return {
-    mesh,
-    dispose: () => {
-      geom.dispose();
-      mat.dispose();
-      tex.dispose();
-    },
-  };
+  // churned sand under the stands: lumps of many sizes, fading out
+  for (let j = 2; j < size - 2; j++) {
+    for (let i = 2; i < size - 2; i++) {
+      const x = x0 + i * texel;
+      const z = z0 + j * texel;
+      let zone = 0;
+      for (const [sx, sz, sr] of stands) zone = Math.max(zone, 1 - Math.min(1, Math.hypot(x - sx, z - sz) / (sr * 1.5)));
+      if (zone <= 0) continue;
+      const zz = zone * zone * (3 - 2 * zone);
+      const lump = tileFbm(i / size, j / size, 96, seed + 301) - 0.5 + 0.5 * (tileFbm(i / size, j / size, 220, seed + 307) - 0.5);
+      h[j * size + i] += T.churnM * zz * lump * 2;
+      dark[j * size + i] = Math.max(dark[j * size + i], 0.32 * zz);
+    }
+  }
+  const data = new Uint8Array(size * size * 4);
+  const slopeScale = T.slopeScale;
+  for (let j = 0; j < size; j++) {
+    for (let i = 0; i < size; i++) {
+      const k = j * size + i;
+      const il = Math.max(0, i - 1);
+      const ir = Math.min(size - 1, i + 1);
+      const jl = Math.max(0, j - 1);
+      const jr = Math.min(size - 1, j + 1);
+      const dx = (h[j * size + ir] - h[j * size + il]) / ((ir - il) * texel);
+      const dz = (h[jr * size + i] - h[jl * size + i]) / ((jr - jl) * texel);
+      // deeper places are a little darker as well (their own shade)
+      const d = Math.min(1, dark[k] + Math.max(0, -h[k]) * 9);
+      data[k * 4] = Math.round(255 * d);
+      data[k * 4 + 1] = Math.round(255 * Math.min(1, Math.max(0, 0.5 + (0.5 * dx) / slopeScale)));
+      data[k * 4 + 2] = Math.round(255 * Math.min(1, Math.max(0, 0.5 + (0.5 * dz) / slopeScale)));
+      data[k * 4 + 3] = 255;
+    }
+  }
+  const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat, THREE.UnsignedByteType);
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.generateMipmaps = true;
+  texture.anisotropy = 8;
+  texture.wrapS = THREE.ClampToEdgeWrapping;
+  texture.wrapT = THREE.ClampToEdgeWrapping;
+  texture.colorSpace = THREE.NoColorSpace;
+  texture.needsUpdate = true;
+  return { texture, x0, z0, sizeM: T.sizeM, slopeScale, prints };
 }
