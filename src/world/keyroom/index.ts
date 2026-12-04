@@ -22,7 +22,13 @@ import {
 } from './spec';
 import { createKeyroomTextureAtlas } from './textures';
 import { applyKeyroomBlender, loadBridgeKeyroom, BK_KEYROOM_NODES, type BkApplied } from '../bridge_keyroom/loader';
-import { applyPatinaLookUnder, KEYROOM_LOOK, KEYROOM_LOOK_FIRE_LINEAR } from './look';
+import {
+  addSlabShade,
+  applyPatinaLookUnder,
+  createSlabShade,
+  KEYROOM_LOOK,
+  KEYROOM_LOOK_FIRE_LINEAR,
+} from './look';
 
 const FLICKER_STREAM = hashString('keyroom.torches.flicker');
 
@@ -110,7 +116,11 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     // the gallery's fire colour (config/look.json galleryLighting.flameColorLinear), not the deep orange of
     // fires.kinds.wallTorch: beside S07 the orange turned every stone in the room one flat orange
     light.color.setRGB(KEYROOM_LOOK_FIRE_LINEAR[0], KEYROOM_LOOK_FIRE_LINEAR[1], KEYROOM_LOOK_FIRE_LINEAR[2]);
-    light.position.set(spec.flamePos[0], spec.flamePos[1], spec.flamePos[2]);
+    light.position.set(
+      spec.flamePos[0] + spec.wallNormal[0] * KEYROOM_LOOK.fireLightOutM,
+      spec.flamePos[1] + KEYROOM_LOOK.fireLightUpM,
+      spec.flamePos[2] + spec.wallNormal[2] * KEYROOM_LOOK.fireLightOutM,
+    );
     light.userData = {
       isStandIn: true,
       standin: true,
@@ -123,6 +133,18 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
 
   let areTorchesLit = options.torchesLit ?? true;
   let currentCeilingY: number = KEYROOM_SPIKED_CEILING.restUndersideY;
+
+  // The slab's own shadow in the two fires' light (the scene draws no shadow maps): its box and the fires, each frame
+  const slabShade = createSlabShade();
+  const syncSlabShade = (): void => {
+    const [sw, sh, sd] = KEYROOM_SPIKED_CEILING.slabSize;
+    slabShade.krSlabMin.value.set(KEYROOM_SPIKED_CEILING.centerX - sw / 2, currentCeilingY, KEYROOM_SPIKED_CEILING.centerZ - sd / 2);
+    slabShade.krSlabMax.value.set(KEYROOM_SPIKED_CEILING.centerX + sw / 2, currentCeilingY + sh, KEYROOM_SPIKED_CEILING.centerZ + sd / 2);
+    const a = lights[0];
+    const b = lights[1];
+    if (a) slabShade.krFireA.value.set(a.position.x, a.position.y, a.position.z, a.intensity);
+    if (b) slabShade.krFireB.value.set(b.position.x, b.position.y, b.position.z, b.intensity);
+  };
   let lastTime = 0;
   const tmpMatrix = new THREE.Matrix4();
 
@@ -133,6 +155,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     );
     currentCeilingY = clamped;
     built.spikedCeiling.position.y = clamped;
+    syncSlabShade();
 
     const descentM = KEYROOM_SPIKED_CEILING.restUndersideY - clamped;
     // Counterweights rise inversely along their vertical guide rods as the slab descends
@@ -217,7 +240,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     if (!keyTuned) {
       const heroKey = built.keyMesh.getObjectByName('hero_tomb_key');
       if (heroKey) {
-        applyPatinaLookUnder(heroKey, KEYROOM_LOOK.heroPatinaLift);
+        applyPatinaLookUnder(heroKey, KEYROOM_LOOK.keyPatinaLift);
         keyTuned = true;
       }
     }
@@ -227,6 +250,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     lastTime = t;
     applyTorchState(t);
     keepLook();
+    syncSlabShade();
 
     if (areTorchesLit) {
       const topY = Math.max(KEYROOM_BOUNDS.floorLevel + 0.4, currentCeilingY + 0.15);
@@ -285,6 +309,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     areTorchesLit = lit;
     applyTorchState(lastTime);
     keepLook();
+    syncSlabShade();
   };
 
   const setDoorsShut = (entryShut: boolean, exitShut: boolean): void => {
@@ -319,12 +344,13 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     const undoList: Array<() => void> = [];
     const made: THREE.Material[] = [];
     const tinted = new Map<string, THREE.Material>();
-    const tint = (m: THREE.Material, hex: number): THREE.Material => {
-      const key = `${m.uuid}:${hex}`;
+    const tint = (m: THREE.Material, hex: number, shade = false): THREE.Material => {
+      const key = `${m.uuid}:${hex}:${shade}`;
       let c = tinted.get(key);
       if (!c) {
         c = m.clone();
         if (c instanceof THREE.MeshStandardMaterial) c.color.setHex(hex);
+        if (shade) addSlabShade(c, slabShade);
         tinted.set(key, c);
         made.push(c);
       }
@@ -337,7 +363,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       group.getObjectByName(node)?.traverse((obj) => {
         if (!(obj instanceof THREE.Mesh) || Array.isArray(obj.material)) return;
         const before = obj.material;
-        obj.material = tint(before, KEYROOM_LOOK.stoneTint);
+        const isFloorStone = node === BK_KEYROOM_NODES.shell && before.name === 'bk_sandstone_slab';
+        obj.material = tint(before, isFloorStone ? KEYROOM_LOOK.floorTint : KEYROOM_LOOK.stoneTint, true);
         undoList.push(() => {
           obj.material = before;
         });
@@ -384,7 +411,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       const mat = pedestal.material;
       bkPedestal.visible = false;
       pedestal.visible = true;
-      pedestal.material = tint(source('bk_sandstone_slab', false), KEYROOM_LOOK.pedestalTint);
+      pedestal.material = tint(source('bk_sandstone_slab', false), KEYROOM_LOOK.pedestalTint, true);
       undoList.push(() => {
         bkPedestal.visible = wasBk;
         pedestal.visible = was;

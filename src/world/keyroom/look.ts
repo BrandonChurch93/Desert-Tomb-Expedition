@@ -40,7 +40,17 @@ export const KEYROOM_LOOK = {
   doorHazeOpacity: 0.03,
   doorHazeShare: 0.6,
   /** Lift (linear RGB) on the baked dark bronze of the key and the gear pair, toward S07's lit green crust. */
-  heroPatinaLift: [1.15, 2.2, 1.9] as readonly [number, number, number],
+  heroPatinaLift: [1.0, 1.6, 1.4] as readonly [number, number, number],
+  /** The same for the key alone: S07 shows it the brightest green thing in the room. */
+  keyPatinaLift: [1.5, 3.0, 2.6] as readonly [number, number, number],
+  /** The floor and the fixed ceiling of the shell (its slab stone): S07's floor is dark brown flagstone. */
+  floorTint: 0x7c8c98,
+  /**
+   * Where a torch's light sits in its own fire: out from the wall and up from the head (m). At the head itself,
+   * 0.1 m from the wall, the wall behind burnt out to white and the flame drew on white, unseen.
+   */
+  fireLightOutM: 0.06,
+  fireLightUpM: 0.16,
   /** The key leans on its two rests with its face toward the way in, as S07 shows it (radians from flat). */
   keyLeanRad: 0.95,
   /**
@@ -262,4 +272,87 @@ export function createDoorWallGeometry(o: {
   out.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   out.setIndex(index);
   return out;
+}
+
+/** What the slab's own shadow reads each frame: the slab's box and the two fires (place, strength). */
+export interface KeyroomSlabShade {
+  readonly krSlabMin: { value: THREE.Vector3 };
+  readonly krSlabMax: { value: THREE.Vector3 };
+  readonly krFireA: { value: THREE.Vector4 };
+  readonly krFireB: { value: THREE.Vector4 };
+}
+
+export function createSlabShade(): KeyroomSlabShade {
+  return {
+    krSlabMin: { value: new THREE.Vector3() },
+    krSlabMax: { value: new THREE.Vector3() },
+    krFireA: { value: new THREE.Vector4() },
+    krFireB: { value: new THREE.Vector4() },
+  };
+}
+
+/**
+ * The shadow the hanging slab casts in the two wall torches' light, worked out in the surface's own shader
+ * (the scene draws no shadow maps): the way from a point to each fire is tested against the slab's box, and the
+ * direct light falls by the share of it that the slab stops. No light is added; with both fires out nothing changes.
+ */
+export function addSlabShade(material: THREE.Material, u: KeyroomSlabShade): void {
+  if (!(material instanceof THREE.MeshStandardMaterial)) return;
+  material.onBeforeCompile = (shader): void => {
+    shader.uniforms.krSlabMin = u.krSlabMin;
+    shader.uniforms.krSlabMax = u.krSlabMax;
+    shader.uniforms.krFireA = u.krFireA;
+    shader.uniforms.krFireB = u.krFireB;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vKrWorld;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\n\tvKrWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vKrWorld;
+uniform vec3 krSlabMin;
+uniform vec3 krSlabMax;
+uniform vec4 krFireA;
+uniform vec4 krFireB;
+float krInSlab(vec3 p, vec3 q) {
+  vec3 d = q - p;
+  vec3 s = mix(vec3(-1.0), vec3(1.0), step(vec3(0.0), d));
+  vec3 dd = s * max(abs(d), vec3(1e-5));
+  vec3 t0 = (krSlabMin - p) / dd;
+  vec3 t1 = (krSlabMax - p) / dd;
+  vec3 tn = min(t0, t1);
+  vec3 tf = max(t0, t1);
+  float a = max(max(tn.x, tn.y), max(tn.z, 0.0));
+  float b = min(min(tf.x, tf.y), min(tf.z, 1.0));
+  return max(b - a, 0.0) * length(d);
+}
+float krShade(vec3 nW) {
+  float w = 0.0;
+  float lit = 0.0;
+  vec3 la = krFireA.xyz - vKrWorld;
+  float da = max(dot(la, la), 0.04);
+  float wa = krFireA.w * max(dot(nW, la) * inversesqrt(da), 0.0) / da;
+  w += wa;
+  lit += wa * (1.0 - smoothstep(0.0, 0.3, krInSlab(vKrWorld, krFireA.xyz)));
+  vec3 lb = krFireB.xyz - vKrWorld;
+  float db = max(dot(lb, lb), 0.04);
+  float wb = krFireB.w * max(dot(nW, lb) * inversesqrt(db), 0.0) / db;
+  w += wb;
+  lit += wb * (1.0 - smoothstep(0.0, 0.3, krInSlab(vKrWorld, krFireB.xyz)));
+  return w > 1e-6 ? lit / w : 1.0;
+}`,
+      )
+      .replace(
+        '#include <lights_fragment_end>',
+        `#include <lights_fragment_end>
+	{
+		float krS = krShade(inverseTransformDirection(normal, viewMatrix));
+		reflectedLight.directDiffuse *= krS;
+		reflectedLight.directSpecular *= krS;
+	}`,
+      );
+  };
+  material.customProgramCacheKey = (): string => 'keyroom_slab_shade';
+  material.needsUpdate = true;
 }
