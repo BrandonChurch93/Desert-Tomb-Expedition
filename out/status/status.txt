@@ -1,69 +1,27 @@
-Decision needed: The statues: keep the present way of making them (by script, at no cost) at about its present level and move on, or change how they are made? My recommendation is under "Your decision".
+Decision needed: The statues: keep the present way of making them (by script, at no cost) at about its present level and move on (A, my recommendation), or change how they are made (B: a paid picture-to-model service, your sign-up and spend)? The details are in my 1:25 PM MT status.
 The build keeps running either way and does not wait for your answer.
 
-Understood on the manager. From your 12:49 PM MT message on, direction comes from you alone: I have stopped writing to the manager's chat, I will not act on a message that claims to be the manager's, and what waited for the manager's approval now waits for you. The plan in the repo stands until you change it.
+Status (Dec 4, 2026, 1:47 PM MT): Phase 3 (The look sample), in progress
+What landed:
+- The hall's lighting take is in: the fog-like glows beside the sand mound are gone and no web crosses a statue (MEASURED by its builder).
+- King 2's fifth and last take, attached, scored 3.5 and 3.8 with two blind reviewers; its second take stays the best (4.8 of 10, MEASURED).
+- Four builders started on other units: the walker's hands and tools, the scorpion, the camp as the outdoor look sample, and the escape test.
+- Round 18's two halves joined render the same as the lighting take attached (MEASURED); two blind reviewers have it now, result with the next status.
+Attached: Desert Tomb Expedition - Work in Progress 239 - Round 18A Take 3 Gallery Look - 2720x1530.png (the hall from your look pick's camera with the new lighting take: work in progress, not judged; its statues are stand-ins; still missing: your picture's diagonal light shafts and dusty air, its smaller, darker plinths, and statues at its level); Desert Tomb Expedition - Look Pick - 2720x1530.png (your look pick, to set beside it); Desert Tomb Expedition - Work in Progress 240 - Round 18A Take 3 Gallery Test - 2720x1530.png (the same take from your scene picture's camera: work in progress, not judged); Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png (your scene picture, to set beside it); Desert Tomb Expedition - Work in Progress 241 - Rule 16 King 2 Take 5 Close Study - 2720x1530.png (King 2's fifth take: a stand-in in work; the robe's scales, the blue beard and the horned cap read; the face is small and mask-like, the hands and arms weak). The newest finished preview video is unchanged and not attached again.
 
-The short version: the build is in Phase 3 of eight and has not reached Review stop 1. The quality phase has not begun, so all 36 approved hours are left. 6 of 101 parts are built. My estimate for the whole project is 2.5 to 4 more days of running time, and I do not know yet that the look reaches your minimum of 7.
+Phases remaining:
+- Phase 3 (The look sample), in progress: the gallery of kings with no stand-in left, scorpion and hands | You receive: Review stop 1: two stills and two clips
+- Phase 4 (The remaining units), begun alongside: every other place, the scorpion and the walker's hands and tools | You receive: each unit beside its picture as it lands
+- Phase 5 (Sound): the remaining sound, once your stop is lifted and a test approved | You receive: samplers of everything kept, with credits spent
+- Phase 6 (The whole piece and the film preview): no stand-in left, the film recorded as a preview | You receive: Review stop 3: whole-film preview and live address
+- Phase 7 (Quality finish and delivery): the last judged round, the final render, the review page | You receive: the two final cuts, the review page, the live address
 
-Status (Dec 4, 2026, 1:22 PM MT): Phase 3 (The look sample), in progress
-
-## Where the build stands
-
-- Phase 3 of eight (0 to 7), about 44 hours after the start on Dec 2, 5:30 PM MT. Phases 0 to 2 are complete; Phase 3 has run 32.95 hours (MEASURED by the clock tool at 1:09 PM MT).
-- Review stop 1 (the first area, with the human-motion clip): not reached. Review stop 2 (the sound test): delivered Dec 2, 11:53 PM MT, then stopped by you. Review stop 3 (the whole piece): not reached.
-- Most of Phase 3 went into one area, the Gallery of Kings, and its statues (my estimate; the clock does not split it). The other eleven units are entered as stand-ins; what stands of them is a first pass in code.
-- Score: none yet; no unit has been judged, so there is no lowest unit. As a proxy, fresh reviewers shown two unlabelled files put the hall's last two rounds at 5.4 to 6.3 of 10 by itself and 5.8 to 6.8 for closeness to your approved picture (MEASURED). Your minimum is 7, the aim 9. Two reviewers of one picture differ by half a point and at times nearly a full one, so the gains I reported round by round lately lie within that noise.
-- The statues are the weakest part, in the reviews and to my own eye. After five takes each, King 7 stands at 6.0 and King 6 at 5.2 to 5.3. King 2 has moved between 3.8 and 4.8 over four takes; the fourth, attached, came back at 3.8 and 4.2 shortly after 1:00 PM MT, and its fifth and last take is in work. The other five designs have had earlier rounds, but not this five-take loop.
-
-## Quality phase and hours
-
-- No. By the plan's rule the quality phase has not begun. MEASURED by the clock tool at 1:09 PM MT: 0.00 of your 36 approved hours used, 36.00 left; 18 of them may be used before the build team is through, and 18 are held for the finished film.
-- Why: the clock starts when the first area has no stand-in left in it, and the statues' row of the Gallery is still entered as a stand-in. Build work has no hour cap in the plan.
-- What that hides: much of the last day and a half was look iteration on one room, and none of it was counted. If you want it counted against the 36, or want a cap on build hours, tell me and I will set it.
-
-## What is left
-
-- MEASURED from the parts table at 1:16 PM MT: 101 rows; 6 are built, all of them parts of the Gallery hall; 95 are stand-ins, the statues among them.
-- Phase 3, before Review stop 1: the statues settled; the scorpion where it rests in the dark end bay; the hands and tools the human-motion clip shows; what the stop's frames have in sight of the neighbouring rooms; the two clips; the look recipe for the other units. You receive: Review stop 1.
-- Phase 4: the other eleven units from first passes to built: nine areas (camp, tomb front, ramp, pillars, treasury, bridge, key room, burial chamber, escape), the scorpion, and the walker's hands and tools. You receive: each beside its picture as it lands.
-- Phase 5: sound, stopped on your word. You receive: samplers of what is kept.
-- Phase 6: the whole piece with no stand-in, and the film preview. You receive: Review stop 3.
-- Phase 7: the quality finish on the frozen build, the final 4K render, delivery. You receive: the two final cuts, the review page, the live address.
-
-## What is missing
-
-- From you, when you are ready: your direction on sound; your music file, which the final render waits for; the prompt text for the With Prompt cut, open since the rough cut.
-- Not holding work: the repo's licence choice. By the former manager's word Partner brings it to you, so I do not ask it here; until it is chosen the Blender scripts stay on work branches.
-- The former manager announced a change to the Gallery's layout that never reached the repo. I am not applying it unless you ask for it.
-- This chat's wake-up timer is paused and would not restart, so the chat moves only when a builder reports or you write.
-- Nothing has been measured on a real headset, only in an emulator.
-
-## ETA
-
-All ESTIMATED from the measured pace, with low confidence:
-
-- Review stop 1: about 10 hours after the statues are settled. The plan delivers it when reviewers have nothing severe open or after 9 clocked quality hours, and never with a stand-in in view. You can ask for it sooner.
-- The whole project: roughly 2.5 to 4 more days of running time plus the final render, not counting waits for your answers, your music and the sound decision.
-- UNKNOWN: whether the look reaches 7 in that time. The level is a larger risk than the date.
-
-## Your decision
-
-The statues are made by script on a free human base mesh. That way has levelled off at about 4 to 6 of 10 in blind reviews of close views, below your minimum of 7.
-
-- Option A, my recommendation: keep it and move on. The take-by-take loop ends with King 2's take now in work, and the plan's own fallback applies: the film shows the statues from further off, partly in shadow or for a shorter time. The Gallery then holds no stand-in row, the quality clock starts, and Review stop 1 follows once the rest of Phase 3 is in. In the walkable world a visitor can still step up to them. You could still choose B after seeing Review stop 1.
-- Option B: change the method. The plan's one listed alternative is a paid picture-to-model service, switched off. It would need your own sign-up and spend, roughly $50 to $150 by the former manager's arithmetic (STATED in the plan, not checked by me), and I have tested none. A free one tried in planning scored 3 of 10, failing on faces and hands (MEASURED then); whether a paid one does better is UNKNOWN. The former manager's ruling was that no question on it goes to you; I think you should know it exists.
-
-While you decide: the hall's newest lighting take went back once for two faults (fog-like glows beside the sand mound, web strands across a statue), and next the idle builders move onto the other eleven units, which the plan lets run alongside.
-
-Correction: the phase table in my 12:33 PM MT status was written from memory and was wrong; the phases in this status are read from the plan today, and the tables of earlier statuses are not re-checked. This status is later than the 30-minute rhythm because your message and two memory cuts each needed a re-read from disk first.
-
-Attached (the three stills of the build are work in progress and not judged; the other two are your approved pictures):
-
-- Desert Tomb Expedition - Work in Progress 236 - Round 18B Gallery Look - 2720x1530: the hall as the repo stands, from your look pick's camera. Missing in it: statues at your picture's level; they are entered as stand-ins.
-- Desert Tomb Expedition - Look Pick - 2720x1530: your look pick, to set beside it.
-- Desert Tomb Expedition - Work in Progress 237 - Round 18B Gallery Test - 2720x1530: the same state from the camera of your Gallery picture.
-- Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530: your approved Gallery picture, to set beside it.
-- Desert Tomb Expedition - Work in Progress 238 - Rule 16 King 2 Take 4 Close Study - 2720x1530: King 2's fourth take, close: a smooth, mask-like face, a slab of a beard, tube-like arms and blocky hands.
-
-Renders / ElevenLabs credits used: no final render. 2,085 credits spent of the first cap of 3,000 (MEASURED from the ledger at 1:15 PM MT). Its last entry is a 13-credit test call by the former manager on Dec 3, 8:10 PM MT, noted there as made on your word of 8:07 PM MT; none by this build since Dec 2, 10:47 PM MT.
-Links: [the repo](https://github.com/BrandonChurch93/Desert-Tomb-Expedition), branch main; [the working copy, private](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q); [the working review page, private](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)
+Open items:
+- To my eye the hall reads flat beside your pictures: no diagonal light shafts or dusty air, a pale regular floor, wide plinths, weak statues.
+- King 2 has used its five takes and moved between 3.5 and 4.8 of 10; no further statue take starts before your answer above.
+- Review stop 1 and the quality clock wait: the statues' row, the scorpion and the hands are stand-ins; 6 of 101 parts are built (MEASURED).
+- This status is late: my working memory was cut at about 1:30 PM MT, and the re-reading and four briefs came first. Sound stays stopped.
+Score: none yet. No unit has been judged, so there is no lowest unit. The aim is 9, the minimum 7.
+Quality hours: 0.00 used of 36, 36.00 left. The clock is not started: it starts when the first unit has no stand-in left in it. Half is held back for the finished film: until the build team has finished, 18.00 hours may be used, and 18.00 of those are left. (last tick Dec 4, 2026, 1:47 PM MT)
+Renders / ElevenLabs credits used: no film render yet; sound buying is stopped on your word of Dec 3, 2026; 2,085 credits spent of the first cap of 3,000 (MEASURED from the ledger at 1:42 PM MT).
+Links: https://github.com/BrandonChurch93/Desert-Tomb-Expedition, branch main, commit 90ccc49; the working copy, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q; the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ
