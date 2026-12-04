@@ -83,7 +83,7 @@ import {
   type LoadedExteriorHorizonAsset,
 } from '../world/exterior/horizonLoader';
 import { ScorpionRig } from '../creatures/scorpion';
-import { applyRoomVisibility, CULL_ROOM_AREA_ID, CULL_ROOM_IDS, type CullRoomId, type RoomVisibility } from '../scene/roomCulling';
+import { applyRoomVisibility, CULL_ROOM_AREA_ID, CULL_ROOM_IDS, type CullGates, type CullRoomId, type RoomVisibility } from '../scene/roomCulling';
 
 export type WorldUnitId =
   | 'camp'
@@ -755,13 +755,13 @@ export class BlockoutScene {
    * Draws only the rooms that can be seen from the eye position (src/scene/roomCulling.ts).  Lights are never
    * switched; with `enabled` false every room is drawn.
    */
-  applyRoomCulling(eye: readonly [number, number, number], enabled = true): RoomVisibility {
+  applyRoomCulling(eye: readonly [number, number, number], enabled = true, gates: CullGates = {}): RoomVisibility {
     const groups: Partial<Record<CullRoomId, THREE.Object3D>> = {};
     for (const id of CULL_ROOM_IDS) {
       const area = this.areas.get(CULL_ROOM_AREA_ID[id]);
       if (area) groups[id] = area.group;
     }
-    return applyRoomVisibility(groups, eye, enabled);
+    return applyRoomVisibility(groups, eye, enabled, gates);
   }
 
   syncHeroMechanisms(): void {

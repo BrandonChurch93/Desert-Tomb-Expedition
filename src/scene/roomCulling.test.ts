@@ -8,9 +8,11 @@ import {
   CULL_ROOM_IDS,
   OUTDOOR_VISIBILITY,
   ROOM_MARGIN_M,
+  passesGates,
   ROOM_VISIBILITY,
   roomsAtPosition,
   setSubtreeDrawn,
+  type CullGates,
   type CullRoomId,
   type CullVec3,
 } from './roomCulling';
@@ -195,7 +197,27 @@ const FIXED_SOLIDS: LayoutSolid[] = LAYOUT_AREAS.filter((a) => a.id !== '9').fla
   a.solids.filter((s) => s.shape === 'box' && s.moves !== true && !s.only_in && !s.hidden_in),
 );
 
-function seenPoints(pos: CullVec3, lookAt: CullVec3, vfovDeg: number, room: CullRoomId): number {
+const solidsNamed = (areaId: string, re: RegExp): LayoutSolid[] =>
+  (LAYOUT_AREAS.find((a) => a.id === areaId)?.solids ?? []).filter((s) => re.test(s.name));
+const TOMB_DOOR_SOLIDS = solidsNamed('2', /^Door slab with the socket ring/i);
+const FAR_DOOR_SOLIDS = solidsNamed('4', /^Far door leaf/i);
+
+function solidsFor(gates: CullGates): LayoutSolid[] {
+  return [
+    ...FIXED_SOLIDS,
+    ...(gates.tombDoorShut ? TOMB_DOOR_SOLIDS : []),
+    ...(gates.pillarsFarDoorShut ? FAR_DOOR_SOLIDS : []),
+  ];
+}
+
+const GATE_STATES: CullGates[] = [
+  {},
+  { tombDoorShut: true },
+  { pillarsFarDoorShut: true },
+  { tombDoorShut: true, pillarsFarDoorShut: true },
+];
+
+function seenPoints(pos: CullVec3, lookAt: CullVec3, vfovDeg: number, room: CullRoomId, solids: LayoutSolid[] = FIXED_SOLIDS): number {
   const b = CULL_ROOM_BOUNDS[room];
   const dir = new THREE.Vector3(lookAt[0] - pos[0], lookAt[1] - pos[1], lookAt[2] - pos[2]).normalize();
   const halfV = THREE.MathUtils.degToRad(vfovDeg) / 2;
@@ -219,7 +241,7 @@ function seenPoints(pos: CullVec3, lookAt: CullVec3, vfovDeg: number, room: Cull
         if (to.angleTo(dir) > halfDiag) continue;
         const rd: CullVec3 = [to.x, to.y, to.z];
         let blocked = false;
-        for (const s of FIXED_SOLIDS) {
+        for (const s of solids) {
           const t = rayLayoutSolidHit(pos, rd, s);
           if (t !== null && t > 1e-4 && t < dist - 1e-3) {
             blocked = true;
@@ -251,19 +273,76 @@ describe('room culling: nothing a film or still camera sees is left out', () => 
     expect(cameras.length).toBe(14 * 3 + 3);
   });
 
-  it('no camera stands in the fallback zone, and no left-out room has a point in open sight', () => {
+  it('the door solids of the layout are found', () => {
+    expect(TOMB_DOOR_SOLIDS).toHaveLength(1);
+    expect(FAR_DOOR_SOLIDS).toHaveLength(2);
+  });
+
+  it('no camera stands in the fallback zone, and with the two doors open or shut no left-out room has a point in open sight', () => {
     const leaks: string[] = [];
-    for (const cam of cameras) {
-      const r = computeRoomVisibility(cam.pos);
-      if (r.zone === 'fallback') leaks.push(`${cam.name}: fallback`);
-      for (const room of CULL_ROOM_IDS) {
-        if (r.visible.includes(room)) continue;
-        const seen = seenPoints(cam.pos, cam.lookAt, cam.vfovDeg, room);
-        if (seen > 0) leaks.push(`${cam.name} [${r.standingIn.join('+') || r.zone}] sees ${seen} points of ${room}`);
+    for (const gates of GATE_STATES) {
+      const solids = solidsFor(gates);
+      for (const cam of cameras) {
+        const r = computeRoomVisibility(cam.pos, gates);
+        if (r.zone === 'fallback') leaks.push(`${cam.name}: fallback`);
+        for (const room of CULL_ROOM_IDS) {
+          if (r.visible.includes(room)) continue;
+          const seen = seenPoints(cam.pos, cam.lookAt, cam.vfovDeg, room, solids);
+          if (seen > 0) {
+            leaks.push(`${cam.name} [${r.standingIn.join('+') || r.zone}] ${JSON.stringify(gates)} sees ${seen} points of ${room}`);
+          }
+        }
       }
     }
     expect(leaks).toEqual([]);
-  }, 120_000);
+  }, 240_000);
+});
+
+describe('room culling: shut doors', () => {
+  it('with the tomb door shut the tomb is not drawn from the front, and the front side is not drawn from inside', () => {
+    const shut: CullGates = { tombDoorShut: true };
+    expect(computeRoomVisibility(centreOf('front'), shut).visible).toEqual(['camp', 'front', 'ramp']);
+    expect(computeRoomVisibility(centreOf('front')).visible).toContain('gallery');
+    expect(computeRoomVisibility(centreOf('ramp'), shut).visible).not.toContain('camp');
+    expect(computeRoomVisibility(centreOf('ramp'), shut).visible).toContain('front');
+    expect(computeRoomVisibility(centreOf('ramp'), shut).visible).toContain('gallery');
+  });
+
+  it('with the far door of the hall shut the kings are not drawn from the ramp, the hall or the treasury', () => {
+    const shut: CullGates = { pillarsFarDoorShut: true };
+    for (const id of ['ramp', 'pillars'] as CullRoomId[]) {
+      const v = computeRoomVisibility(centreOf(id), shut).visible;
+      expect(v).toContain('bridge');
+      for (const d of ['keyroom', 'gallery', 'burial'] as CullRoomId[]) expect(v).not.toContain(d);
+    }
+    for (const id of ['bridge', 'keyroom', 'gallery', 'burial'] as CullRoomId[]) {
+      const v = computeRoomVisibility(centreOf(id), shut).visible;
+      expect(v).toEqual(['pillars', 'bridge', 'keyroom', 'gallery', 'burial']);
+    }
+    expect(computeRoomVisibility(centreOf('front'), shut).visible).toEqual(['camp', 'front', 'ramp', 'pillars', 'bridge']);
+  });
+
+  it('a room always passes its own gates, and the two rooms at a shut door stay drawn', () => {
+    const both: CullGates = { tombDoorShut: true, pillarsFarDoorShut: true };
+    for (const id of CULL_ROOM_IDS) expect(passesGates(id, id, both)).toBe(true);
+    expect(passesGates('front', 'ramp', both)).toBe(true);
+    expect(passesGates('ramp', 'front', both)).toBe(true);
+    expect(passesGates('pillars', 'bridge', both)).toBe(true);
+    expect(passesGates('bridge', 'pillars', both)).toBe(true);
+    expect(passesGates('front', 'pillars', both)).toBe(false);
+    expect(passesGates('pillars', 'gallery', both)).toBe(false);
+    expect(passesGates('pillars', 'gallery', {})).toBe(true);
+  });
+
+  it('in a doorway throat at a shut door both sides are still drawn', () => {
+    const both: CullGates = { tombDoorShut: true, pillarsFarDoorShut: true };
+    const atTomb = computeRoomVisibility([0, 0.5, 0], both).visible;
+    expect(atTomb).toContain('front');
+    expect(atTomb).toContain('ramp');
+    const atFar = computeRoomVisibility([0, -1.85, -53.5], both).visible;
+    expect(atFar).toContain('pillars');
+    expect(atFar).toContain('bridge');
+  });
 });
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -293,10 +372,14 @@ function countDrawn(root: THREE.Object3D): { meshes: number; triangles: number; 
 }
 
 describe('room culling: counts before and after (code-built scene)', () => {
-  const places: Array<{ name: string; eye: CullVec3; mustDrop: boolean }> = [
+  const shut: CullGates = { tombDoorShut: true, pillarsFarDoorShut: true };
+  const places: Array<{ name: string; eye: CullVec3; mustDrop: boolean; gates?: CullGates }> = [
     { name: 'camp exit', eye: [21.5, 0.4, 51.0], mustDrop: true },
-    { name: 'ramp', eye: [0, 0.4, -14], mustDrop: false },
-    { name: 'pillars', eye: [0, -1.85, -40], mustDrop: true },
+    { name: 'front, doors shut', eye: [0, 0.5, 10], mustDrop: true, gates: shut },
+    { name: 'ramp, doors open', eye: [0, 0.4, -14], mustDrop: false },
+    { name: 'ramp, far door shut', eye: [0, 0.4, -14], mustDrop: true, gates: { pillarsFarDoorShut: true } },
+    { name: 'pillars, doors open', eye: [0, -1.85, -40], mustDrop: true },
+    { name: 'pillars, far door shut', eye: [0, -1.85, -40], mustDrop: true, gates: { pillarsFarDoorShut: true } },
     { name: 'gallery', eye: [0, -1.85, -87], mustDrop: true },
     { name: 'burial', eye: [0, -1.85, -108.75], mustDrop: true },
   ];
@@ -309,7 +392,7 @@ describe('room culling: counts before and after (code-built scene)', () => {
       scene.applyRoomCulling(place.eye, false);
       const before = countDrawn(scene.root);
       expect(before).toEqual(all);
-      const r = scene.applyRoomCulling(place.eye, true);
+      const r = scene.applyRoomCulling(place.eye, true, place.gates);
       const after = countDrawn(scene.root);
       rows.push(
         `${place.name} [${r.visible.join(',')}]: meshes ${before.meshes} -> ${after.meshes}, triangles ${before.triangles} -> ${after.triangles}, draw calls ${before.drawCalls} -> ${after.drawCalls}`,

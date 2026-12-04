@@ -74,8 +74,8 @@ export const CULL_ROOM_BOUNDS: Readonly<Record<CullRoomId, CullBounds>> = Object
  * (src/scene/roomCulling.test.ts), so no room on the axis may be left out while the eye stands on the axis.
  * What can be left out safely is what lies off the axis: the camp from inside the tomb, the treasury from
  * everywhere but the hall of pillars and the ramp, and the whole tomb from the camp and the open ground.
- * Leaving out more inside the tomb needs the state of the doors (a shut door ends the sight line); that is not
- * read here yet.
+ * Two doors end the sight line while they stand fully shut: the tomb door (front | ramp) and the far door of the
+ * hall of pillars (pillars | bridge); see CullGates.  The slabs of the key room hang open at rest and are not read.
  */
 const AXIS: readonly CullRoomId[] = ['ramp', 'pillars', 'bridge', 'keyroom', 'gallery', 'burial'];
 
@@ -133,6 +133,41 @@ export function roomsAtPosition(p: CullVec3, margin = ROOM_MARGIN_M): CullRoomId
   return CULL_ROOM_IDS.filter((id) => insideBounds(p, CULL_ROOM_BOUNDS[id], margin));
 }
 
+/**
+ * Doors that end the sight line.  A door counts as shut only while it stands fully shut; anything else, and
+ * anything not said, counts as open.
+ */
+export interface CullGates {
+  /** The tomb door slab between the front and the ramp stands fully shut. */
+  readonly tombDoorShut?: boolean;
+  /** Both leaves of the far door of the hall of pillars stand fully shut. */
+  readonly pillarsFarDoorShut?: boolean;
+}
+
+const OUTSIDE_TOMB_DOOR: readonly CullRoomId[] = ['camp', 'front'];
+const AT_TOMB_DOOR: readonly CullRoomId[] = ['front', 'ramp'];
+const BEFORE_FAR_DOOR: readonly CullRoomId[] = ['camp', 'front', 'ramp', 'pillars', 'treasury'];
+const AT_FAR_DOOR: readonly CullRoomId[] = ['pillars', 'bridge'];
+
+/** Whether `seen` stays drawn from `from` with the doors as they stand.  The two rooms at a shut door stay drawn. */
+export function passesGates(from: CullRoomId, seen: CullRoomId, gates: CullGates = {}): boolean {
+  if (
+    gates.tombDoorShut &&
+    OUTSIDE_TOMB_DOOR.includes(from) !== OUTSIDE_TOMB_DOOR.includes(seen) &&
+    !AT_TOMB_DOOR.includes(seen)
+  ) {
+    return false;
+  }
+  if (
+    gates.pillarsFarDoorShut &&
+    BEFORE_FAR_DOOR.includes(from) !== BEFORE_FAR_DOOR.includes(seen) &&
+    !AT_FAR_DOOR.includes(seen)
+  ) {
+    return false;
+  }
+  return true;
+}
+
 export type CullZone = 'rooms' | 'outdoor' | 'fallback';
 
 export interface RoomVisibility {
@@ -154,12 +189,14 @@ function isFiniteVec(p: CullVec3): boolean {
  * The rooms to draw from an eye position.  A position in no room and not on the open ground (an overview or a
  * debug camera, or a broken number) draws every room, so nothing ever goes missing by surprise.
  */
-export function computeRoomVisibility(p: CullVec3): RoomVisibility {
+export function computeRoomVisibility(p: CullVec3, gates: CullGates = {}): RoomVisibility {
   if (!isFiniteVec(p)) return ALL_VISIBLE;
   const standingIn = roomsAtPosition(p);
   if (standingIn.length > 0) {
     const wanted = new Set<CullRoomId>();
-    for (const room of standingIn) for (const v of ROOM_VISIBILITY[room]) wanted.add(v);
+    for (const room of standingIn) {
+      for (const v of ROOM_VISIBILITY[room]) if (passesGates(room, v, gates)) wanted.add(v);
+    }
     return { zone: 'rooms', standingIn, visible: CULL_ROOM_IDS.filter((id) => wanted.has(id)) };
   }
   if (insideBounds(p, OUTDOOR_BOUNDS)) {
@@ -214,8 +251,9 @@ export function applyRoomVisibility(
   groups: Readonly<Partial<Record<CullRoomId, CullNode | null | undefined>>>,
   p: CullVec3,
   enabled = true,
+  gates: CullGates = {},
 ): RoomVisibility {
-  const result = enabled ? computeRoomVisibility(p) : ALL_VISIBLE;
+  const result = enabled ? computeRoomVisibility(p, gates) : ALL_VISIBLE;
   for (const id of CULL_ROOM_IDS) {
     const g = groups[id];
     if (!g) continue;
