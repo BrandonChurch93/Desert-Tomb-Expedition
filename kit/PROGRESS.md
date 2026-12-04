@@ -918,7 +918,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/ruling_audit_and_gate_builder` (own machine): running Task 49 unified r17 (r17A lighting + r17B weathering: sync PARTS.json, 531/531 tests, gate --phase 3, unified 2720x1530 stills + patch-compare) to ~12:25 PM MT.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): King 7 (`right_1`) rule-16 Take 4 (`167c9863`, best of 5, blind 6.0/6.0 vs T-E; Take 5 scored 6.0/5.5) merged; idle ready.
-- `/root/king2_mpfb_figure_builder` (own machine): running King 2 (`right_2`) rule-16 Take 3 (sculpted face/squared fluted lapis beard, muted antique scales+tucked mantle, parallel feet+scroll clearance) to ~12:34 PM MT.
+- `/root/king2_mpfb_figure_builder` (own machine): running King 2 (`right_2`) rule-16 Take 4 (clean MPFB/Blender face+crown fit, true lapis fluted beard, smooth forearms/hands, crisp gold bezels+lower hem) to ~12:50 PM MT.
 - `/root/king6_mpfb_figure_builder` (own machine): King 6 (`left_2`) rule-16 Take 4 (`dc3b538c`, best of 5, blind 5.2-5.3/6.4-6.4 vs T-E; Take 5 5.2/5.8-6.4) merged; idle ready.
 - `/root/king3_mpfb_figure_builder` (own machine): King 3 geometry r9 (`eb87d5af`, 22 3D radiating sunburst crown spikes, un-hunched 8-deg posture, sharpened face, 531/531 tests) merged; idle ready.
 - `/root/gallery_architecture_builder` (own machine): r17A Take 2 (`84a1acfa`, test dE 7.15/6.40 all-time best, look 7.50/6.85 mean L 26.21, low webs, 531/531 tests) merged; idle.
@@ -1885,6 +1885,7 @@ none
   - 12:13 PM MT: King 2 Take 2 (1e9b7f6) blind reviews vs T-D: both 4.8/10 standalone & 5.6/10 closeness (+0.7/+0.8); dispatched Take 3 (face/beard sculpt, antique scales/mantle, feet/scroll).
   - 12:13 PM MT: compaction, the seventy-ninth; the picture check passed. Cut ~12:13 PM MT, Dec 4, after King 2 T2 blind reviews (4.8/5.6) & Take 3 dispatch; card read whole first.
   - 12:17 PM MT: merged Gallery r17A Take 2 (84a1acfa: test dE 7.15/6.40 all-time best, look 7.50/6.85 mean L 26.21, low cobwebs); dispatched Task 49 unified r17.
+  - 12:29 PM MT: King 2 Take 3 (545f4e1) blind reviews vs T-D: 4.2-4.5 standalone, 5.4-5.8 closeness (new closeness high); dispatched Take 4 (clean MPFB face, true lapis beard, smooth arms/hands, gold bezels).
 
 ## From planning (Dec 1, 2026)
 
