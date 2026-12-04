@@ -1032,7 +1032,14 @@ export function buildKing3Rubble(): THREE.Mesh {
   blocks.forEach((blk, bi) => {
     euler.set(blk.turn[0], blk.turn[1], blk.turn[2], 'YXZ');
     quat.setFromEuler(euler);
-    m.compose(new THREE.Vector3(...blk.position), quat, new THREE.Vector3(...blk.halfSize));
+    // round 14: every third block is a flat broken slab, lying on the line its block stood on
+    const slab = bi % 3 === 1;
+    const hs = blk.halfSize;
+    m.compose(
+      new THREE.Vector3(blk.position[0], blk.position[1] - (slab ? hs[1] * 0.58 : 0), blk.position[2]),
+      quat,
+      slab ? new THREE.Vector3(hs[0] * 1.3, hs[1] * 0.42, hs[2] * 1.15) : new THREE.Vector3(...hs),
+    );
     cut
       .set(rubbleHash(bi, 1, 0, R.seed) - 0.5, rubbleHash(bi, 2, 0, R.seed) * 0.6, rubbleHash(bi, 3, 0, R.seed) - 0.5)
       .normalize();
