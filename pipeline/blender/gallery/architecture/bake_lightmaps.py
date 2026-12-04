@@ -73,12 +73,13 @@ FLAME = json.loads(os.environ['ARCH_FLAME']) if os.environ.get('ARCH_FLAME') els
 # walls behind the first kings 1.70 left and 0.83 right. LOOK is dark overhead from torch 4 on: torch 4 has no soffit glow.
 NOT4 = [2, 3, 5, 6, 7, 8, 9]
 GLOW = json.loads(os.environ['ARCH_GLOW']) if os.environ.get('ARCH_GLOW') else [(0.68, 0.12, 260.0), (1.00, 0.12, 150.0), (1.40, 0.12, 60.0),
-        (2.00, 0.20, 65.0, 2.2, 0.90, 0.0, NOT4), (2.60, 0.12, 30.0, 1.1, 0.95, 0.0, NOT4),
-        (2.00, 0.20, 45.0, 2.2, 0.90, 1.75, NOT4), (2.00, 0.20, 45.0, 2.2, 0.90, -1.75, NOT4),
+        (2.00, 0.20, 50.0, 2.2, 0.90, 0.0, NOT4), (2.60, 0.12, 30.0, 1.1, 0.95, 0.0, NOT4),
+        (2.00, 0.20, 32.0, 2.2, 0.90, 1.75, NOT4), (2.00, 0.20, 32.0, 2.2, 0.90, -1.75, NOT4),
         (-0.50, 0.12, 70.0, 1.8, 0.30, 0.80), (0.50, 0.12, 70.0, 1.8, 0.30, 0.80), (-0.50, 0.12, 70.0, 1.8, 0.30, -0.80), (0.50, 0.12, 70.0, 1.8, 0.30, -0.80),
-        (2.00, 0.20, 150.0, 2.2, 0.90, 0.70, [2]), (2.00, 0.20, 90.0, 2.2, 0.90, 1.75, [2]),
-        (-0.50, 0.25, 25.0, 5.0, 3.40, -3.00, [4]), (-0.50, 0.25, 65.0, 5.0, 3.40, -6.15, [4]), (-0.50, 0.25, 65.0, 5.0, 3.40, -9.65, [4]),
+        (2.00, 0.20, 115.0, 2.2, 0.90, 0.70, [2]), (2.00, 0.20, 70.0, 2.2, 0.90, 1.75, [2]),
+        (-0.50, 0.25, 20.0, 5.0, 3.40, -3.00, [4]), (-0.50, 0.25, 45.0, 5.0, 3.40, -6.15, [4]), (-0.50, 0.25, 32.0, 5.0, 3.40, -9.65, [4]),
         (0.60, 0.15, 8.0, 1.5, -0.50, 1.09, ['right_2']), (0.60, 0.15, 8.0, 1.5, -0.50, 2.61, ['right_2'])]      # (height over the fire point's y, radius, watts[, reach, toward the aisle, along the hall, torches])
+OVER_A = float(os.environ.get('ARCH_OVER_A', 0.92)); OVER_B_BEAM = float(os.environ.get('ARCH_OVER_B_BEAM', 0.72)); OVER_B_CEILING = float(os.environ.get('ARCH_OVER_B_CEILING', 0.80)); ZONE_A = float(os.environ.get('ARCH_ZONE_A', 0.45)); SHADE_SIGN = float(os.environ.get('ARCH_SHADE_SIGN', 1.0)); FILL_NO_BOUNCE = os.environ.get('ARCH_FILL_BOUNCE', '0') == '0'
 GLOW_REACH = float(os.environ.get('ARCH_GLOW_REACH', 1.5)); GLOW_OUT = float(os.environ.get('ARCH_GLOW_OUT', 0.40))
 PROBE_OUT = os.path.join(D.REPO, 'out', 'work', 'arch', 'probe_uv.json')
 # follow-up 6: King 1's sheets are baked on his mesh at 9dd1e3a of agent/blender-gallery-bay1 (the audit's helper found
@@ -227,6 +228,26 @@ def probe(hall):
         out[n] = {'uv': [uv.x, uv.y], 'world': [round(wl.x, 3), round(wl.z, 3), round(-wl.y, 3)]}
     json.dump(out, open(PROBE_OUT, 'w'), indent=1)
     print('probe:', len(out), 'points,', sum(v is None for v in out.values()), 'missed ->', PROBE_OUT, flush=True)
+
+
+def overhead_factor(res, w_start):
+    """follow-up 15: the shade in the flame's lights (see main) takes the flame's own light from the beams and the
+    ceiling past the fires; what the sand and the walls throw back up stays (about half of what stood there, by a
+    trial with the shade on and off). This takes a share of that too, in the sheet: the texels of the two beams and of
+    the ceiling are scaled by 1 - B * smoothstep along the hall, over the same 3 m from w_start (metres toward the far
+    end). The beams' and the ceiling's charts run the hall's length (34.3 m from z -70.2), the right beam's turned.
+    The picture's dark put into the sheet, not physics; the walls, the floor and the pillars are not touched."""
+    f = np.ones((res, res), np.float32)
+    for pm in json.load(open(os.path.join(BH.OUT_ASSETS, 'placement.json')))['placements']:
+        if pm.get('part') not in ('beam', 'ceiling'): continue
+        u0, v0, w, h = pm['lightmapRect']; b_ = OVER_B_CEILING if pm['part'] == 'ceiling' else OVER_B_BEAM
+        c0 = max(0, int(np.floor(u0 * res)) - 2); c1 = min(res, int(np.ceil((u0 + w) * res)) + 2)
+        r0 = max(0, res - int(np.ceil((v0 + h) * res)) - 2); r1 = min(res, res - int(np.floor(v0 * res)) + 2)
+        frac = np.clip(((np.arange(c0, c1) + 0.5) / res - u0) / w, 0.0, 1.0)
+        if pm.get('turnYDeg', 0) == 180: frac = 1.0 - frac
+        t = np.clip((70.2 + frac * 34.3 - w_start) / 3.0, 0.0, 1.0)
+        f[r0:r1, c0:c1] *= (1.0 - b_ * t * t * (3.0 - 2.0 * t))[None, :].astype(np.float32)
+    return f
 
 
 def main():
@@ -398,7 +419,33 @@ def main():
         return n.outputs[0]
     q = math('POWER', math('DIVIDE', lp.outputs['Ray Length'], LIGHT_REACH), 4.0)
     wdw = math('POWER', math('MAXIMUM', math('SUBTRACT', 1.0, q), 0.0), 2.0)
-    nt.links.new(wdw, em.inputs['Strength'])
+    # follow-up 15: two shades in the flame's own lights, by the place the light falls on (the light's point, its
+    # direction and the ray's length give it). They are the picture's dark put into the sheet, not a flame's physics:
+    # 1. overhead (world y over 0.8, full from 1.8: the beams' undersides, the ceiling, the bells' tops) a torch's light
+    #    fades out toward the hall's far end, over 3 m from 2.0 m before the torch and never before z -81.85, to
+    #    1 - OVER_A of itself. LOOK's soffits and ceiling are lit to about z -82 and nearly black from -86 on.
+    # 2. the wall behind the first left king (x under -4.0, z -73 to -77.35) takes 1 - ZONE_A of the light of the two
+    #    torches 2: LOOK's wall is darker there than behind the first right king (luminance 0.0043 against 0.0089).
+    geo = nt.nodes.new('ShaderNodeNewGeometry')
+    vsc = nt.nodes.new('ShaderNodeVectorMath'); vsc.operation = 'SCALE'; nt.links.new(geo.outputs['Incoming'], vsc.inputs[0])
+    nt.links.new(math('MULTIPLY', lp.outputs['Ray Length'], SHADE_SIGN), vsc.inputs['Scale'])
+    vad = nt.nodes.new('ShaderNodeVectorMath'); vad.operation = 'ADD'; nt.links.new(geo.outputs['Position'], vad.inputs[0]); nt.links.new(vsc.outputs['Vector'], vad.inputs[1])
+    sep = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(vad.outputs['Vector'], sep.inputs[0])      # blender (x, y, z) = world (x, -z, y)
+    def smooth(v, a, b):
+        n = nt.nodes.new('ShaderNodeMapRange'); n.interpolation_type = 'SMOOTHSTEP'
+        for k, q_ in ((0, v), (1, a), (2, b)):
+            if isinstance(q_, (int, float)): n.inputs[k].default_value = q_
+            else: nt.links.new(q_, n.inputs[k])
+        n.inputs[3].default_value = 0.0; n.inputs[4].default_value = 1.0
+        return n.outputs[0]
+    wst = nt.nodes.new('ShaderNodeValue'); wst.name = 'w_start'; wst.outputs[0].default_value = 1000.0
+    azn = nt.nodes.new('ShaderNodeValue'); azn.name = 'a_zone'; azn.outputs[0].default_value = 0.0
+    s_over = math('MULTIPLY', smooth(sep.outputs['Y'], wst.outputs[0], math('ADD', wst.outputs[0], 3.0)), smooth(sep.outputs['Z'], 0.8, 1.8))
+    f_over = math('SUBTRACT', 1.0, math('MULTIPLY', s_over, OVER_A))
+    s_zone = math('MULTIPLY', smooth(math('MULTIPLY', sep.outputs['X'], -1.0), 4.0, 4.3),
+                  math('MULTIPLY', smooth(sep.outputs['Y'], 72.8, 73.3), math('SUBTRACT', 1.0, smooth(sep.outputs['Y'], 76.9, 77.4))))
+    f_zone = math('SUBTRACT', 1.0, math('MULTIPLY', s_zone, azn.outputs[0]))
+    nt.links.new(math('MULTIPLY', wdw, math('MULTIPLY', f_over, f_zone)), em.inputs['Strength'])
     lo = bpy.data.objects.new('fire', ld); sc.collection.objects.link(lo)
     extra = []                                              # (object, height over the fire point, metres toward the aisle)
     if EMITTER == 'flame':
@@ -416,6 +463,7 @@ def main():
         for g in GLOW:
             dy, rad, watts = g[:3]; g_reach = g[3] if len(g) > 3 else GLOW_REACH; g_out = g[4] if len(g) > 4 else GLOW_OUT; g_dz = g[5] if len(g) > 5 else 0.0      # follow-up 12: a sixth number, metres along the hall (+ toward the hall's near end)
             gl = bpy.data.lights.new('fire_glow', 'POINT'); gl.color = LIGHT_COLOR; gl.energy = watts; gl.shadow_soft_size = rad
+            if g_out >= 3.0 and FILL_NO_BOUNCE: gl.cycles.max_bounces = 0      # follow-up 15: the floor's fills past torch 4 light the sand and nothing by bounce
             gl.use_nodes = True; gnt = gl.node_tree; gem = next(n for n in gnt.nodes if n.type == 'EMISSION'); glp = gnt.nodes.new('ShaderNodeLightPath')
             def gmath(op, a, b=None):
                 n = gnt.nodes.new('ShaderNodeMath'); n.operation = op
@@ -449,6 +497,9 @@ def main():
         lid = f'torch_{side}_{num}'
         y0 = p[1] + (FLAME[0][0] if EMITTER == 'flame' else 0.08)
         lo.location = (p[0], -p[2], y0)
+        for fl in [ld] + [o2.data for o2, *_ in extra if o2.name.startswith('fire') and not o2.name.startswith('fire_glow')]:
+            fl.node_tree.nodes['w_start'].outputs[0].default_value = max(81.85, -p[2] - 2.0)      # follow-up 15: the overhead shade's start, metres toward the far end
+            fl.node_tree.nodes['a_zone'].outputs[0].default_value = ZONE_A if num == '2' else 0.0
         for o2, dy, out_, dz_, w_, nums_ in extra:
             o2.data.energy = w_ if (nums_ is None or int(num) in nums_ or f'{side}_{num}' in nums_) else 0.0      # follow-up 13: a glow of some torches only
             o2.location = (p[0] - out_ * (1.0 if p[0] > 0 else -1.0), -(p[2] + dz_), p[1] + dy)      # out_: metres toward the aisle
@@ -458,6 +509,7 @@ def main():
         rgb = np.flipud(raw.reshape(res, res, 4)[..., :3])
         cover = (rgb.max(axis=2) > 0).astype(np.float32)
         rgb = soften(rgb, cover)
+        rgb = rgb * overhead_factor(res, max(81.85, -p[2] - 2.0))[..., None]      # follow-up 15: see overhead_factor
         # one number a texel: the sheet as a multiple of the flame's colour (least squares); the colour that bounced
         # light took from a wall is given up for a quarter of the memory
         sc_ = np.clip((rgb * col[None, None, :]).sum(-1) / float((col * col).sum()), 0.0, PACK_RANGE).astype(np.float32)

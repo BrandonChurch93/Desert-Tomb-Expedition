@@ -388,7 +388,7 @@ def paint_plinth():
     alb = mix(alb, np.array([0.78, 0.735, 0.63], np.float32)[None, None, :] * (0.9 + 0.2 * n[..., None]), np.clip(dust, 0, 1))
     # follow-up 7, by measure_warmth.py: the tops stood at 4.96 times LOOK's median, the faces at 0.44. The top's stone and its dust
     # are deeper (the dust stays the paler of the two, as the kit has it); the faces a shade paler and redder.
-    alb = np.where(top[..., None], alb * np.array([0.60, 0.565, 0.535], np.float32)[None, None, :], np.clip(alb * np.array([1.03, 1.03, 1.03], np.float32)[None, None, :], 0, 0.92))      # follow-up 14: 1.03 (1.09 stood at L* 33.97 under the ninth landing's look.json against LOOK's 31.79);      # follow-up 13: 1.09 (1.2 stood at L* 35.20 against LOOK's 31.79, 1.23 times its luminance);      # follow-up 12: the fronts stood at L* 27.92 against LOOK's 31.79 (0.78 of its luminance, measure_lstar.py): 1.2 times as light;      # follow-up 8: tops deeper again (1.79 times LOOK's), faces to the cap
+    alb = np.where(top[..., None], alb * np.array([0.60, 0.565, 0.535], np.float32)[None, None, :], np.clip(alb * np.array([1.00, 1.00, 1.00], np.float32)[None, None, :], 0, 0.92))      # follow-up 15: 1.00 (1.03 stood at L* 32.90 under the tenth landing's look.json, gain 1.22 to 1.35, against LOOK's 31.79);      # follow-up 14: 1.03 (1.09 stood at L* 33.97 under the ninth landing's look.json against LOOK's 31.79);      # follow-up 13: 1.09 (1.2 stood at L* 35.20 against LOOK's 31.79, 1.23 times its luminance);      # follow-up 12: the fronts stood at L* 27.92 against LOOK's 31.79 (0.78 of its luminance, measure_lstar.py): 1.2 times as light;      # follow-up 8: tops deeper again (1.79 times LOOK's), faces to the cap
     # the sides darken a little toward the floor, with sand lying against the foot
     for oy in (1.26, 2.0):
         side = (V > oy) & (V < oy + 0.7)
@@ -545,7 +545,8 @@ def paint_ceiling():
     # follow-up 5: LOOK's ceiling reads [40, 34, 40] and the still's [43, 26, 18]: the field was near black and the
     # gold of the stars and the pale flakes carried the patch's colour. The field takes more blue, stars and flakes
     # less of the light, so that the patch's brightness stays.
-    cblue = np.array([16, 33, 56], np.float32) / 255      # follow-up 14: under the ninth landing's look.json (glow 0.05 to 0.15) [17, 36, 57] stood at L* 12.28 against LOOK's 9.96
+    cblue = np.array([15, 31, 54], np.float32) / 255      # follow-up 15: under the tenth landing's look.json [16, 33, 56] stood at 1.27 of LOOK's luminance at z -78 to -82
+    _cblue_14 = np.array([16, 33, 56], np.float32) / 255      # follow-up 14: under the ninth landing's look.json (glow 0.05 to 0.15) [17, 36, 57] stood at L* 12.28 against LOOK's 9.96
     _cblue_13 = np.array([17, 36, 57], np.float32) / 255      # follow-up 13: under the landed look.json the field stood at L* 7.80, [26, 21, 30], against LOOK's 9.96, [30, 26, 31]
     _cblue_12 = np.array([16, 32, 56], np.float32) / 255      # follow-up 12: LOOK L* 9.96, saturation 0.16, [30, 26, 31]; ours 7.55, 0.37, [30, 19, 29]: greyer and lighter
     _cblue_11 = np.array([16, 24, 53], np.float32) / 255      # second pass: with the fill the patch stood at 1.74 times LOOK's share
@@ -585,10 +586,12 @@ def wall_bands(h, w, ppm_v, wall_h, U_m, Y_m, seed, tile_l):
     dado, bt, fz = D.WALL_DADO, D.WALL_BAND_TOP, D.WALL_FRIEZE
     # follow-up 6, by measure_regions.py: the lower band stood at 4.2 times LOOK's median on the left and at 9 to 13 times its p95
     # (the two gold bands were mirrors beside the fires). The dado is deeper; the bands are worn ochre paint, no metal.
-    band(0, dado, np.array([62, 40, 36], np.float32) / 255)      # follow-up 14: [78, 44, 38] read L* 5.94, [38, 10, 5], against LOOK's 4.01, [24, 10, 8]: darker and less red
+    band(0, dado, np.array([55, 36, 32], np.float32) / 255)      # follow-up 15: [62, 40, 36] stood at L* 5.13 under the tenth landing against LOOK's 4.01
+    #band(0, dado, np.array([62, 40, 36], np.float32) / 255)      # follow-up 14: [78, 44, 38] read L* 5.94, [38, 10, 5], against LOOK's 4.01, [24, 10, 8]: darker and less red
     #band(0, dado, np.array([78, 44, 38], np.float32) / 255)      # second pass: [84, 32, 26] read [27, 5, 2], saturation 0.93;      # follow-up 12: LOOK's lower walls read L* 4.01, [24, 10, 8], saturation 0.67; ours 1.76, [16, 3, 1], 0.94 (RED * 0.40 = [63, 14, 11] before)
     band(dado, dado + 0.035, GOLD * 0.38); band(dado + 0.035, dado + 0.15, GREEN * 0.6); band(dado + 0.15, bt - 0.02, GOLD * 0.38); band(bt - 0.02, bt, RED * 0.6)
-    band(bt, fz, np.array([28, 43, 70], np.float32) / 255)      # follow-up 14: [30, 46, 82] read L* 6.65, [28, 18, 20], on both sides against LOOK's upper walls 6.09, [26, 17, 14]: a shade darker, less blue
+    band(bt, fz, np.array([26, 40, 65], np.float32) / 255)      # follow-up 15: [28, 43, 70] stood at L* 7.06 under the tenth landing against LOOK's upper walls 6.09
+    #band(bt, fz, np.array([28, 43, 70], np.float32) / 255)      # follow-up 14: [30, 46, 82] read L* 6.65, [28, 18, 20], on both sides against LOOK's upper walls 6.09, [26, 17, 14]: a shade darker, less blue
     #band(bt, fz, np.array([30, 46, 82], np.float32) / 255)      # follow-up 12: behind the first kings the field read [16, 9, 20] (C* 6.2) where LOOK reads [20, 12, 10] (C* 3.2): a dark slate, muted (BLUE * 0.92 = [24, 37, 121] before)
     # frieze: gold line, a row of coloured blocks, gold line, red and green bands, gold top
     FG = GOLD * 0.62      # follow-up 9: half was too deep (0.46 of LOOK's at the right wall's point; the frieze 0.80 of its median, 0.60 of its p95, measure_regions.py)
@@ -710,7 +713,8 @@ def paint_end_wall():
 def paint_beam():
     Wb = 1024; ppm_u = Wb / D.BEAM_TILE_L
     # follow-up 6, by measure_regions.py: the soffits among the fires stood at 1.99 times LOOK's median (0.0688 against 0.0346)
-    alb, rg, hh = stone(Wb, Wb, ppm_u, (0.146, 0.114, 0.100), 8)      # follow-up 13: lighter and less red ((0.138, 0.093, 0.080) before: the soffits read [62, 24, 13] against LOOK's [80, 42, 23]; the audit's median of the map (37, 26, 21));      # follow-up 10: 0.80 (0.62 stood at 0.31 of LOOK's median under the audit's light)
+    alb, rg, hh = stone(Wb, Wb, ppm_u, (0.136, 0.106, 0.093), 8)      # follow-up 15: a shade down ((0.146, 0.114, 0.100) stood at 1.2 to 1.6 of LOOK's luminance under the tenth landing; the inner faces keep theirs by 1.16)
+    #     # follow-up 13: lighter and less red ((0.138, 0.093, 0.080) before: the soffits read [62, 24, 13] against LOOK's [80, 42, 23]; the audit's median of the map (37, 26, 21));      # follow-up 10: 0.80 (0.62 stood at 0.31 of LOOK's median under the audit's light)
     #      # follow-up 9: 0.62 of it: past the fires 2.17 times LOOK's, and the bounces are raised (1.32 there)       # follow-up 7: 0.79 of LOOK's median, hue 27 against 20 degrees: paler in red
     #       # the underside: dark stone in LOOK, not pale
     V = ((Wb - 1 - np.arange(Wb))[:, None] + 0.5) / Wb * np.ones((1, Wb)); U_m = (np.arange(Wb)[None, :] + 0.5) / ppm_u * np.ones((Wb, 1))
@@ -735,7 +739,7 @@ def paint_beam():
     bar = (y >= D.UPRIGHT_Y0) & (y < D.UPRIGHT_Y1)
     f[bar] = BLUE * 0.8
     k = bar & ((y < D.UPRIGHT_Y0 + 0.03) | (y > D.UPRIGHT_Y1 - 0.03)); f[k] = OCHRE; fm[k] = 0
-    f = f * (0.62 + 0.42 * lum[..., None]) * 1.08      # follow-up 13: the inner faces a shade lighter (the audit's band under the ceiling stood 4 L* under LOOK's)
+    f = f * (0.62 + 0.42 * lum[..., None]) * 1.16      # follow-up 13: the inner faces a shade lighter (the audit's band under the ceiling stood 4 L* under LOOK's)
     alb = np.where(face[..., None], f, alb); metal = np.where(face, fm, metal)
     rough = np.where(face, mix(np.clip(0.66 + 0.25 * rg2, 0, 1), 0.3, fm), rough)
     hgt = np.where(face, hm * 1.2, hh * 1.5)
