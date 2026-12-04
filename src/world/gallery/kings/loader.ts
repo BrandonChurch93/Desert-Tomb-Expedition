@@ -32,7 +32,7 @@ import {
   type GalleryEnvCapture,
   type GalleryLightUniforms,
 } from '../lighting';
-import { KING_NORMAL_SCALE } from './surface';
+import { KING_NORMAL_SCALE, applyKingSatinGold } from './surface';
 import { GALLERY_KING_X, GALLERY_KING_Y, GALLERY_KING_Z, KING3_LEAN_CONTACT } from '../spec';
 import { torchFlicker } from '../architecture/loader';
 
@@ -618,6 +618,7 @@ function buildFarBayKingClone(
     instanced: false,
     decodeRgbmPow4: false,
   });
+  applyKingSatinGold(material);
   disposables.push(material);
 
   const root = source.root.clone(true);
@@ -846,6 +847,7 @@ async function loadSingleKing(
     instanced: false,
     decodeRgbmPow4: false,
   });
+  applyKingSatinGold(material);
   disposables.push(material);
 
   const root = gltf.scene;
