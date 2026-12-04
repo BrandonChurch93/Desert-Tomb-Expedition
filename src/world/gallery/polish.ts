@@ -126,6 +126,8 @@ export interface GalleryPolishUniforms {
   uBounce: { value: number };
   /** king base half x, half z, plinth top y, the king's inset toward the wall. */
   uPoolKing: { value: THREE.Vector4 };
+  /** centre x, centre z, half x, half z of each king's base on its plinth's top (16): measured where a king is seated. */
+  uPoolKingBox: { value: THREE.Vector4[] };
 }
 
 export interface GalleryPlinthFootprint {
@@ -154,7 +156,32 @@ export function createGalleryPolishUniforms(plinths: readonly GalleryPlinthFootp
       value: new THREE.Vector4(P.plinthContactKeep, P.plinthContactReachM, P.kingContactKeep, P.kingContactReachM),
     },
     uPoolKing: { value: new THREE.Vector4(P.kingBaseHalfM[0], P.kingBaseHalfM[1], P.plinthTopY, P.kingInsetM) },
+    // until a king's own base is measured, the shade under it is a guess: the stated base, set in toward the wall
+    uPoolKingBox: {
+      value: boxes.map((b) => new THREE.Vector4(b.x + Math.sign(b.x) * P.kingInsetM, b.y, P.kingBaseHalfM[0], P.kingBaseHalfM[1])),
+    },
   };
+}
+
+/**
+ * Fits the contact shade on a plinth's top to the base of the king that stands on it: `footprint` is the king's foot
+ * as measured from its mesh (x0, x1, z0, z1, see seatKingOnPlinth). Returns the index of the plinth, or -1 if none
+ * lies under it.
+ */
+export function setGalleryKingFootprint(
+  uniforms: GalleryPolishUniforms,
+  footprint: readonly [number, number, number, number],
+): number {
+  const cx = (footprint[0] + footprint[1]) / 2;
+  const cz = (footprint[2] + footprint[3]) / 2;
+  const plinths = uniforms.uPoolPlinth.value;
+  for (let i = 0; i < plinths.length; i++) {
+    const p = plinths[i]!;
+    if (Math.abs(cx - p.x) > p.z || Math.abs(cz - p.y) > p.w) continue;
+    uniforms.uPoolKingBox.value[i]!.set(cx, cz, (footprint[1] - footprint[0]) / 2, (footprint[3] - footprint[2]) / 2);
+    return i;
+  }
+  return -1;
 }
 
 /** Marks which torches burn; an unlit torch has no pool. */
@@ -201,6 +228,7 @@ export function applyGalleryGrounding(
     shader.uniforms.uPoolPlinth = uniforms.uPoolPlinth;
     shader.uniforms.uPoolContact = uniforms.uPoolContact;
     shader.uniforms.uPoolKing = uniforms.uPoolKing;
+    shader.uniforms.uPoolKingBox = uniforms.uPoolKingBox;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vGalleryPoolPos;')
       .replace(
@@ -242,7 +270,7 @@ export function applyGalleryGrounding(
         float galleryTop = smoothstep( uPoolKing.z - 0.03, uPoolKing.z - 0.005, vGalleryPoolPos.y );
         float galleryNear = 1e6;
         for ( int i = 0; i < 16; i ++ ) {
-          vec2 gq = abs( vGalleryPoolPos.xz - uPoolPlinth[ i ].xy - vec2( sign( uPoolPlinth[ i ].x ) * uPoolKing.w, 0.0 ) ) - uPoolKing.xy;
+          vec2 gq = abs( vGalleryPoolPos.xz - uPoolKingBox[ i ].xy ) - uPoolKingBox[ i ].zw;
           galleryNear = min( galleryNear, length( max( gq, 0.0 ) ) );
         }
         galleryGround = mix( 1.0, mix( uPoolContact.z, 1.0, 1.0 - exp( - galleryNear / uPoolContact.w ) ), galleryTop );
@@ -257,7 +285,8 @@ export function applyGalleryGrounding(
         uniform vec4 uPoolShape;
         uniform vec4 uPoolPlinth[ 16 ];
         uniform vec4 uPoolContact;
-        uniform vec4 uPoolKing;`,
+        uniform vec4 uPoolKing;
+        uniform vec4 uPoolKingBox[ 16 ];`,
       )
       .replace(
         'irradiance += galleryLight * uGalleryGain;',

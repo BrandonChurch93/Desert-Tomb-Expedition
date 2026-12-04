@@ -306,6 +306,16 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     if (a && b) {
       hideBay1Architecture(b.group);
     }
+    // the shade on each plinth's top follows the base of the king that stands on it, as measured from his mesh
+    if (a && builtKings) {
+      for (const k of builtKings.kings) {
+        const seat = k.root.userData.seat as { footprint?: readonly [number, number, number, number]; movedM?: readonly [number, number] } | null | undefined;
+        if (!seat?.footprint) continue;
+        const [x0, x1, z0, z1] = seat.footprint;
+        const [dx, dz] = seat.movedM ?? [0, 0];
+        a.setKingFootprint([x0 + dx, x1 + dx, z0 + dz, z1 + dz]);
+      }
+    }
     envCapture?.markDirty();
     return b;
   });

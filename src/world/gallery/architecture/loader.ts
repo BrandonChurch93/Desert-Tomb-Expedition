@@ -14,6 +14,7 @@ import {
   applyGalleryGrounding,
   applyGalleryCeilingBounce,
   applyGalleryUpperShade,
+  setGalleryKingFootprint,
   applyGalleryPillarStreak,
   createGalleryForeFill,
   createGalleryAir,
@@ -230,6 +231,8 @@ export interface LoadedGalleryArchitecture {
   readonly setLitTorches: (litFlags: readonly boolean[], timeS?: number) => void;
   /** Preloads every torch's baked light sheet so deterministic capture frames never race lazy fetches. */
   readonly preloadAllLayers: () => Promise<void>;
+  /** Fits the contact shade on a plinth's top to a king's measured base (x0, x1, z0, z1); the plinth's index or -1. */
+  readonly setKingFootprint: (footprint: readonly [number, number, number, number]) => number;
   readonly dispose: () => void;
 }
 
@@ -778,6 +781,7 @@ export async function loadGalleryArchitecture(
     preloadAllLayers: async () => {
       await Promise.all(layers.map((_, i) => fetchLayer(i)));
     },
+    setKingFootprint: (footprint) => setGalleryKingFootprint(polishUniforms, footprint),
     dispose: () => {
       if (ownsEnvCapture) envCapture.dispose();
       for (const d of disposables) d.dispose();
