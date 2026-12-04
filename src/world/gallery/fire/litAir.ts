@@ -53,17 +53,18 @@ const FAN_FRAG = /* glsl */ `
     float down = clamp(1.0 - vUv.y, 0.0, 1.0);
     // round 15: no two alike. Each torch's scatter has its own width, leans its own way and wanders as it falls
     float own = fract(uSeed * 0.618);
-    float halfSpread = mix(0.22, 0.5 + 0.22 * own, pow(down, 0.8));
+    float halfSpread = mix(0.3, 0.72 + 0.22 * own, pow(down, 0.8));
     float lean = (0.1 * sin(uSeed * 1.9) + 0.07 * sin(down * 4.6 + uSeed * 3.1)) * down;
     float dx = abs(vUv.x - 0.5 - lean) / max(halfSpread, 0.08);
     // a feathered body: no edge to the fan, only a soft falling away to each side
-    float beamShape = exp(-dx * dx * 1.9) * smoothstep(1.6, 0.0, dx) * (0.55 + 0.6 * own);
+    float beamShape = exp(-dx * dx * 1.5) * smoothstep(1.7, 0.0, dx) * (0.55 + 0.6 * own);
 
     // faint by the torch and the king behind it, strongest out over the aisle
     // round 15 take 2: the scatter hangs by the torches and the columns and never reaches the middle of the aisle
-    float apexFade = smoothstep(0.0, 0.3, down) * (1.0 - 0.4 * smoothstep(2.8, 3.5, abs(vWorldPos.x))) * smoothstep(0.5, 2.3, abs(vWorldPos.x));
+    float apexFade = smoothstep(0.0, 0.3, down) * (1.0 - 0.4 * smoothstep(2.8, 3.5, abs(vWorldPos.x))) * smoothstep(0.9, 2.7, abs(vWorldPos.x));
     // a long soft tail: the beam thins along its length and dies into the floor's haze, never at an edge
-    float tailFade = 1.05 * exp(-down * 1.3) * (1.0 - smoothstep(0.3, 0.92, down)) * smoothstep(-3.5, -2.85, vWorldPos.y);
+    // round 16: no glow hung in the air by a torch, only a faint long catch of light that thickens toward the floor
+    float tailFade = 0.9 * smoothstep(0.08, 0.6, down) * exp(-down * 0.7) * (1.0 - smoothstep(0.3, 0.92, down)) * smoothstep(-3.5, -2.85, vWorldPos.y);
     float border = smoothstep(0.0, 0.32, vUv.x) * smoothstep(1.0, 0.68, vUv.x);
 
     // Soft multi-ray atmospheric glow inside a golden V-shaft wedge (matches LOOK's mid-hall diagonal beams)
@@ -383,7 +384,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
         uTimeS: { value: 0 },
         uSeed: { value: tSeed },
         uFlicker: { value: 0 },
-        uOpacity: { value: isMidHall ? (t.side === 'right' ? 0.7 : 0.82) : 0.22 },
+        uOpacity: { value: isMidHall ? (t.side === 'right' ? 0.5 : 0.58) : 0.22 },
       },
       transparent: true,
       depthWrite: false,

@@ -394,7 +394,7 @@ export function createGalleryTorchFires(
   const layerSpecs = [
     {
       geo: outerGeo,
-      height: 1.12,
+      height: 1.23,
       wobble: 0.115,
       base: 0xffaa22,
       mid: 0xff6208,
@@ -406,7 +406,7 @@ export function createGalleryTorchFires(
     },
     {
       geo: midGeo,
-      height: 0.98,
+      height: 1.08,
       wobble: 0.095,
       base: 0xfff2a0,
       mid: 0xff9a1e,
@@ -418,7 +418,7 @@ export function createGalleryTorchFires(
     },
     {
       geo: lickGeo,
-      height: 1.22,
+      height: 1.34,
       wobble: 0.135,
       base: 0xffb830,
       mid: 0xf85a08,
@@ -430,7 +430,7 @@ export function createGalleryTorchFires(
     },
     {
       geo: lick2Geo,
-      height: 1.06,
+      height: 1.17,
       wobble: 0.128,
       base: 0xffae26,
       mid: 0xf25206,
@@ -442,7 +442,7 @@ export function createGalleryTorchFires(
     },
     {
       geo: coreGeo,
-      height: 0.9,
+      height: 0.99,
       wobble: 0.052,
       base: 0xffe48a,
       mid: 0xffac30,
@@ -521,7 +521,7 @@ export function createGalleryTorchFires(
         varying vec3 vViewDir;
         void main() {
           float ndv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
-          float halo = pow(clamp(ndv, 0.0, 1.0), 1.9) * uOpacity * 1.15;
+          float halo = pow(clamp(ndv, 0.0, 1.0), 1.9) * uOpacity * 1.35;
           if (halo < 0.002) discard;
           vec3 col = vec3(1.0, 0.56, 0.14) * halo;
           gl_FragColor = vec4(col, halo);
