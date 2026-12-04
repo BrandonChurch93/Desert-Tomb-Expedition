@@ -161,6 +161,50 @@ async function loadPbrTexture(
   return tex;
 }
 
+/**
+ * Removes degenerate/corrupted triangles whose maximum edge length exceeds `maxEdgeM`
+ * (e.g. stray vertices left near world origin (±0.5, ±0.5, ±0.5) in Blender exports of
+ * `doorway_frame.glb` [324 tris, ~71 m] and `fractured_lintels.glb` [31 tris, ~41 m]
+ * that stretched across Areas 3-6 at eye height during escape).
+ */
+export function stripStretchedTriangles(
+  geom: THREE.BufferGeometry,
+  maxEdgeM: number = 12,
+): number {
+  const pos = geom.getAttribute('position');
+  if (!pos) return 0;
+  const maxSq = maxEdgeM * maxEdgeM;
+  const edgeTooLong = (ia: number, ib: number): boolean => {
+    const dx = pos.getX(ia) - pos.getX(ib);
+    const dy = pos.getY(ia) - pos.getY(ib);
+    const dz = pos.getZ(ia) - pos.getZ(ib);
+    return dx * dx + dy * dy + dz * dz > maxSq;
+  };
+  const index = geom.getIndex();
+  if (index) {
+    const src = index.array;
+    const kept: number[] = [];
+    let removed = 0;
+    for (let i = 0; i + 2 < src.length; i += 3) {
+      const a = src[i];
+      const b = src[i + 1];
+      const c = src[i + 2];
+      if (edgeTooLong(a, b) || edgeTooLong(b, c) || edgeTooLong(c, a)) {
+        removed++;
+      } else {
+        kept.push(a, b, c);
+      }
+    }
+    if (removed > 0) {
+      geom.setIndex(kept);
+      geom.computeBoundingBox();
+      geom.computeBoundingSphere();
+    }
+    return removed;
+  }
+  return 0;
+}
+
 export async function loadEscapeHeroAsset(
   spec: EscapeHeroAssetSpec,
   baseUrl: string = ESCAPE_HERO_BASE_URL,
@@ -187,6 +231,10 @@ export async function loadEscapeHeroAsset(
     throw new Error(`[escape.heroLoader] no mesh geometry found in ${spec.glb}`);
   }
   const geom: THREE.BufferGeometry = geometry;
+  const strippedCount = stripStretchedTriangles(geom, 12);
+  if (strippedCount > 0) {
+    console.warn(`[escape.heroLoader] stripped ${strippedCount} stretched triangle(s) (>12 m) from ${spec.glb}`);
+  }
   if (geom.attributes.uv && !geom.attributes.uv1) {
     geom.setAttribute('uv1', geom.attributes.uv);
   }
