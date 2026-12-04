@@ -19,6 +19,7 @@ import { areaIdAtPosition, floorHeightAt, resolveHorizontalCollision } from '../
 import { SCORPION_FIGHT_POS, SCORPION_REST_POS, type MechanismState } from '../scenes/mechanisms';
 import { LOOK_SAMPLE_TORCHES_LIT } from '../world/gallery/spec';
 import { applyExteriorAtmosphere } from '../world/exterior/horizonLoader';
+import { CAMP_LIGHT_SPEC } from '../world/camp/spec';
 import { WalkSimulation, buildFullRouteScript, type WalkScriptCommand } from '../walk/simulation';
 import {
   buildCampMotionClip,
@@ -1530,6 +1531,18 @@ export class Engine {
     };
   }
 
+  /** Turns the drawing of the camp sun's shadows on or off (off everywhere but the `camp.test` still so far). */
+  private setSunShadows(on: boolean): void {
+    if (this.renderer.shadowMap.enabled === on) return;
+    this.renderer.shadowMap.enabled = on;
+    this.renderer.shadowMap.needsUpdate = true;
+    this.scene.traverse((obj) => {
+      const mat = (obj as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
+      if (!mat) return;
+      for (const m of Array.isArray(mat) ? mat : [mat]) m.needsUpdate = true;
+    });
+  }
+
   /** Configure one of the Phase 4 Dig Camp / Tomb Front / Entry Ramp views (`camp.test`, `front.test`, `ramp.test`). */
   setPhase4View(view: Phase4ViewName): {
     view: Phase4ViewName;
@@ -1552,12 +1565,16 @@ export class Engine {
     s.mechanisms.escapeActive = false;
 
     const camSpec = PHASE4_CAMERAS[view];
+    this.setSunShadows(false);
     if (view === 'camp.test') {
       s.areaId = '1';
-      this.blockout.setReadingTestLighting('bright');
-      this.scene.background = new THREE.Color(0xdca87c);
-      this.scene.fog = new THREE.FogExp2(0xd8a377, 0.0065);
-      this.sampler.exposure = 1.04;
+      // Camp look round 1: the unit's own sun and sky as they stand (no reading-test lift), the sun's shadows
+      // drawn (the camp sun is the only light in the place that throws one), pale dust behind the gap.
+      this.blockout.setReadingTestLighting('default');
+      this.scene.background = new THREE.Color(CAMP_LIGHT_SPEC.still.background);
+      this.scene.fog = new THREE.FogExp2(CAMP_LIGHT_SPEC.still.fogColor, CAMP_LIGHT_SPEC.still.fogDensity);
+      this.sampler.exposure = CAMP_LIGHT_SPEC.exposure;
+      this.setSunShadows(true);
       this.syncBlockoutVisuals();
     } else if (view === 'front.test') {
       s.areaId = '2';

@@ -253,18 +253,23 @@ export const CAMP_PATH_POINTS: readonly (readonly [number, number, number])[] = 
 ];
 
 /** Area 1 lighting & atmosphere targets for sunlit desert camp & canyon cliffs. */
+// Camp look round 1: the sun and sky are set from the picture `S01` (the picture wins over words).
+// Sun: read off `S01` at about 9-10 degrees up and 38 degrees right of the `camp.test` view's middle, which is
+// azimuth 178 in this file's own measure (x = sin, z = cos). Strength is high because flat sand under a 10 degree
+// sun takes only 17 % of it; `config/look.json` (4.2, #ff9b42, azimuth 248) leaves the sand dark and puts the sun
+// on the left of this view. Sky: warm dust-scattered fill, strong enough that shadows on the sand stay brown.
 export const CAMP_LIGHT_SPEC = {
   sun: {
-    color: 0xffd299,
-    strength: 2.6,
-    elevationDeg: 34.0,
-    azimuthDeg: 68.0,
-    shadowBias: -0.0004,
+    color: 0xffc896,
+    strength: 20.0,
+    elevationDeg: 10.0,
+    azimuthDeg: 178.0,
+    shadowBias: -0.0006,
   },
   sky: {
-    color: 0xffe4be,
-    groundColor: 0x9e6e42,
-    strength: 1.05,
+    color: 0xffdecf,
+    groundColor: 0xc98a5a,
+    strength: 1.3,
   },
   campLamp: {
     color: 0xff9f45,
@@ -285,4 +290,6 @@ export const CAMP_LIGHT_SPEC = {
     startDistanceM: 18.0,
   },
   exposure: 0.95,
+  /** The `camp.test` still: pale dust colour behind the gap, thin distance haze (no even haze). */
+  still: { background: 0xf0d2a4, fogColor: 0xe9c79a, fogDensity: 0.0045 },
 } as const;

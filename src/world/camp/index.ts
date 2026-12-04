@@ -26,6 +26,15 @@ import {
 } from './spec';
 import { createCampTextureAtlas } from './textures';
 import { loadCampAreaHero, type LoadedCampHeroUnit } from './loader';
+import {
+  CAMP_LOOK,
+  createCampBlowingSand,
+  createCampRedRockMaterial,
+  createCampSandMaterial,
+  createCampSandTextures,
+  createCampSunGlare,
+  setWorldTileUv,
+} from './look';
 
 const DEG2RAD = Math.PI / 180;
 
@@ -381,6 +390,16 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   sunLight.target.position.copy(campCenter);
   sunLight.castShadow = true;
   sunLight.shadow.bias = CAMP_LIGHT_SPEC.sun.shadowBias;
+  // Long hard shadows of the camp's things: a tight box round the camp, in the light's own frame.
+  sunLight.shadow.normalBias = CAMP_LOOK.shadow.normalBias;
+  sunLight.shadow.mapSize.set(CAMP_LOOK.shadow.mapSize, CAMP_LOOK.shadow.mapSize);
+  sunLight.shadow.camera.left = -CAMP_LOOK.shadow.halfWidthM;
+  sunLight.shadow.camera.right = CAMP_LOOK.shadow.halfWidthM;
+  sunLight.shadow.camera.bottom = CAMP_LOOK.shadow.bottomM;
+  sunLight.shadow.camera.top = CAMP_LOOK.shadow.topM;
+  sunLight.shadow.camera.near = CAMP_LOOK.shadow.nearM;
+  sunLight.shadow.camera.far = CAMP_LOOK.shadow.farM;
+  sunLight.shadow.camera.updateProjectionMatrix();
   sunLight.userData = { lightGroup: 'sun', unit: CAMP_UNIT, areaId: CAMP_AREA_ID };
 
   const skyLight = new THREE.HemisphereLight(
@@ -410,6 +429,23 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     burnsOnArrival: true,
   };
 
+  // Camp look round 1 (staging in code): the sun's glare in the dusty air, blowing sand, dust at the cliff foot.
+  const sunDir = new THREE.Vector3(
+    Math.cos(elevRad) * Math.sin(azimRad),
+    Math.sin(elevRad),
+    Math.cos(elevRad) * Math.cos(azimRad),
+  );
+  const sunGlare = createCampSunGlare(sunDir, campCenter);
+  sunGlare.userData = { isStandIn: true, standin: true, unit: CAMP_UNIT, areaId: CAMP_AREA_ID, partId: 'camp.dunes-and-sand-ground' };
+  const blowingSand = createCampBlowingSand(seed, CAMP_BOUNDS.floorLevel, [Math.sin(azimRad), Math.cos(azimRad)]);
+  for (const m of [blowingSand.streamers, blowingSand.cliffFoot]) {
+    m.userData = { isStandIn: true, standin: true, unit: CAMP_UNIT, areaId: CAMP_AREA_ID, partId: 'camp.dunes-and-sand-ground' };
+  }
+  const lookMeshes: THREE.Mesh[] = [sunGlare, blowingSand.streamers, blowingSand.cliffFoot];
+  for (const m of lookMeshes) {
+    group.add(m);
+  }
+
   group.add(sunLight);
   group.add(sunLight.target);
   group.add(skyLight);
@@ -419,7 +455,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
 
   // Precompute deterministic budget statistics
   let triangles = 0;
-  for (const m of meshes) {
+  for (const m of [...meshes, ...lookMeshes]) {
     const baseTris = countGeometryTriangles(m.geometry);
     if (m instanceof THREE.InstancedMesh) {
       triangles += baseTris * m.count;
@@ -431,14 +467,14 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   const roughLimits = CAMP_BUDGET.rough;
   const stats: CampBudgetStats = {
     triangles,
-    drawCalls: meshes.length,
+    drawCalls: meshes.length + lookMeshes.length,
     textureBytes: atlas.totalBytes,
     textureMb,
     lights: lights.length,
     tier,
     withinRoughBudget:
       triangles <= roughLimits.maxTriangles &&
-      meshes.length <= roughLimits.maxDrawCalls &&
+      meshes.length + lookMeshes.length <= roughLimits.maxDrawCalls &&
       textureMb <= roughLimits.maxTextureMb,
   };
 
@@ -471,6 +507,8 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
       Math.sin(safeT * 0.7) * 0.08,
       Math.cos(safeT * 0.45) * 0.12,
     );
+
+    blowingSand.update(safeT);
 
     // 3. Suspended warm sunset dust motes
     motesMesh.position.set(
@@ -514,20 +552,43 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
 
   let disposed = false;
   let loadedHero: LoadedCampHeroUnit | null = null;
+  // Stand-ins that the loaded Blender camp stands in the same place as; both were drawn at once before round 1.
   const REPLACED_STANDIN_NAMES = new Set([
     'camp_sand_ground',
     'camp_red_rock_cliffs',
     'camp_tent_canvas',
-    'camp_tent_poles',
-    'camp_tent_ropes',
-    'camp_tent_iron',
-    'camp_crates_wood',
-    'camp_crate_straw',
+    'camp_tent_interior',
+    'camp_wooden_crates',
+    'camp_open_crate_straw',
     'camp_metal_cans',
-    'camp_map_table_wood',
-    'camp_map_parchment',
+    'camp_map_table',
     'camp_oil_lamp_brass',
   ]);
+  const lookDisposables: { dispose: () => void }[] = [];
+  /** Camp look round 1 laid over the loaded camp: rippled sand, layered red rock, no cliff shadow over the camp. */
+  const applyCampLook = (hero: LoadedCampHeroUnit): void => {
+    const sandMeshHero = hero.meshesByName.get('camp_sand_terrain_hero');
+    if (sandMeshHero) {
+      const sandTex = createCampSandTextures(seed);
+      const sandMat = createCampSandMaterial(sandTex);
+      setWorldTileUv(sandMeshHero.geometry, CAMP_LOOK.sand.tileM, CAMP_LOOK.sand.crestTurnDeg);
+      sandMeshHero.material = sandMat;
+      sandMeshHero.castShadow = false;
+      sandMeshHero.receiveShadow = true;
+      lookDisposables.push(sandMat, sandTex.map, sandTex.normalMap);
+    }
+    const cliffMeshHero = hero.meshesByName.get('camp_canyon_cliffs_hero');
+    if (cliffMeshHero) {
+      const baked = cliffMeshHero.material as THREE.MeshStandardMaterial;
+      const rockMat = createCampRedRockMaterial(baked.normalMap ?? null);
+      cliffMeshHero.material = rockMat;
+      // The layout's 30 m cliff stands between the camp and the low sun; in `S01` the camp is in full sun.
+      // The cliff therefore throws no shadow here (said in the report as a cheat of this round).
+      cliffMeshHero.castShadow = false;
+      cliffMeshHero.receiveShadow = false;
+      lookDisposables.push(rockMat);
+    }
+  };
   const assetsReady: Promise<LoadedCampHeroUnit | null> =
     typeof window !== 'undefined'
       ? loadCampAreaHero('camp')
@@ -537,6 +598,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
               return null;
             }
             loadedHero = hero;
+            applyCampLook(hero);
             group.traverse((obj) => {
               if (obj instanceof THREE.Mesh && REPLACED_STANDIN_NAMES.has(obj.name)) {
                 obj.visible = false;
@@ -554,6 +616,10 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   const dispose = (): void => {
     disposed = true;
     loadedHero?.dispose();
+    for (const d of lookDisposables) d.dispose();
+    blowingSand.dispose();
+    sunGlare.geometry.dispose();
+    (sunGlare.material as THREE.Material).dispose();
     for (const g of geometries) {
       g.dispose();
     }
