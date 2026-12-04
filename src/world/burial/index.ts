@@ -20,6 +20,7 @@ import {
   type BurialTier,
 } from './spec';
 import { createBurialTextureAtlas } from './textures';
+import { loadBurialMask, type LoadedBurialMask } from './mask/loader';
 
 const FLICKER_STREAM = hashString('burial.fires.flicker');
 
@@ -43,6 +44,8 @@ export interface BurialUnitResult {
   readonly group: THREE.Group;
   readonly sarcophagusLid: THREE.Group;
   readonly maskGroup: THREE.Group;
+  /** In the browser: settles when the in-work mask model has joined `maskGroup` (null if it could not load; the stand-in then stays). */
+  readonly maskReady: Promise<LoadedBurialMask | null>;
   readonly meshes: THREE.Mesh[];
   readonly lights: THREE.PointLight[];
   readonly setLidSlide: (frac: number) => void;
@@ -240,7 +243,31 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     tier,
   };
 
+  // The in-work mask model (public/assets/burial/mask/) replaces the stand-in's meshes in the browser only;
+  // tests and other non-browser runs keep the stand-in built in code.
+  let disposed = false;
+  let loadedMask: LoadedBurialMask | null = null;
+  const maskReady: Promise<LoadedBurialMask | null> =
+    typeof window !== 'undefined'
+      ? loadBurialMask(built.maskGroup)
+          .then((loaded) => {
+            if (disposed) {
+              loaded.dispose();
+              return null;
+            }
+            loadedMask = loaded;
+            return loaded;
+          })
+          .catch((err) => {
+            console.warn('[burial.mask] load failed:', err);
+            return null;
+          })
+      : Promise.resolve(null);
+
   const dispose = (): void => {
+    disposed = true;
+    loadedMask?.dispose();
+    loadedMask = null;
     for (const d of built.disposables) d.dispose();
     materials.dispose();
     atlas.dispose();
@@ -250,6 +277,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     group,
     sarcophagusLid: built.sarcophagusLid,
     maskGroup: built.maskGroup,
+    maskReady,
     meshes: built.meshes,
     lights,
     setLidSlide,

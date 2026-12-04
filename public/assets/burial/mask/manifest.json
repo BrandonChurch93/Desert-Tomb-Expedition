@@ -1,0 +1,40 @@
+{
+  "id": "burial_mask",
+  "state": "in work",
+  "source": "MPFB v2.0.18 CC0 base mesh (face, ears, neck); all else made by pipeline/blender/mask/build_mask.py",
+  "follows": [
+    "T-F",
+    "S11"
+  ],
+  "triangles": 17338,
+  "drawCalls": 1,
+  "materials": 1,
+  "mapSize": 2048,
+  "emissive": false,
+  "orientation": "lies face-up (+y), crown toward -z, collar toward +z, origin at the bounds' centre, metres",
+  "boundsSize": [
+    0.354,
+    0.272,
+    0.4401
+  ],
+  "boundsSizeNote": "x across, y deep (face to back), z tall, as built upright; lying in the world these are x, height, length",
+  "totalBytes": 5365615,
+  "files": {
+    "mask.glb": {
+      "bytes": 609744,
+      "sha256": "a8b1b01fa6c5bbec83f603a8e71f0a0adcdad78fb80537b39c5633b3caefa1c7"
+    },
+    "mask_albedo.png": {
+      "bytes": 1742381,
+      "sha256": "251193a9749de06d8cc256ae194a2b732f05c96d247c89c5be783a7ca3d2cd34"
+    },
+    "mask_normal.png": {
+      "bytes": 2043145,
+      "sha256": "2ce9129e0473b180aec12523d3fb501ca217c68ca1008d40433aab820864ad00"
+    },
+    "mask_orm.png": {
+      "bytes": 970345,
+      "sha256": "90659c176155e902a71065e85259c6a68d874a0e64140fcd3c057171f998f365"
+    }
+  }
+}

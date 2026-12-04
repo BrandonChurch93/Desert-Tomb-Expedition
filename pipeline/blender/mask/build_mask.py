@@ -185,23 +185,23 @@ def build():
     z_b = z_eye + 0.047                       # lower edge of the brow band
     z_eq = z_eye + 0.050                      # widest level
     z_low = z_n - 0.020
-    hx = max(hw + 0.019, abs(float(ear_out[0])) + 0.008)
+    hx = max(hw + 0.017, abs(float(ear_out[0])) + 0.005)
     hy_front, hy_back = (cyf - y_front) + 0.005, (y_back - cyf) + 0.038
     hcy = cyf + 0.5 * (hy_back - hy_front)
     hy = 0.5 * (hy_front + hy_back)
-    Hd = (z_top + 0.052) - z_eq
+    Hd = (z_top + 0.082) - z_eq
     Rarc = 0.5 * (Hd + 0.5 * (hx + hy))
     m_eq = z_eq - z_low
     M = m_eq + 0.5 * math.pi * Rarc
-    phi_a = max(math.radians(96.0), phi_ear + math.radians(10.0))
-    phi_b = phi_a + math.radians(24.0)
+    phi_a = max(math.radians(94.0), phi_ear + math.radians(4.0))
+    phi_b = phi_a + math.radians(15.0)
 
     def hood_p(phi, m, off=0.0, shrink=1.0):
         if m <= m_eq:
             k, z = 1.0, z_low + m
         else:
             a = min((m - m_eq) / Rarc, 0.5 * math.pi)
-            k, z = math.cos(a), z_eq + Hd * math.sin(a)
+            k, z = math.cos(a) ** 0.72, z_eq + Hd * math.sin(a)
         return ((hx * k + off) * shrink * math.sin(phi), hcy - (hy * k + off) * shrink * math.cos(phi), z)
 
     def m_edge(phi):
@@ -283,7 +283,7 @@ def build():
     NC, NS = 72, 9
     cph = [-math.pi + 2 * math.pi * i / NC for i in range(NC + 1)]
     c_rows = [[collar_p(ph, 0.93, dz=-0.012) for ph in cph], [collar_p(ph, 1.0, dz=-0.007, dr=0.001) for ph in cph]]
-    c_uvs = [[rect_uv(R_SWATCH, fr(ph), 0.2) for ph in cph], [rect_uv(R_SWATCH, fr(ph), 0.5) for ph in cph]]
+    c_uvs = [[rect_uv(R_SWATCH, fr(ph), 0.94) for ph in cph], [rect_uv(R_SWATCH, fr(ph), 0.98) for ph in cph]]
     P.add_grid(c_rows, c_uvs)
     c_rows = [[collar_p(ph, 1.0, dz=-0.007, dr=0.001) for ph in cph], [collar_p(ph, 1.0) for ph in cph]]
     c_uvs = [[collar_uv(ph, 1.0) for ph in cph], [collar_uv(ph, 1.0) for ph in cph]]
@@ -339,7 +339,7 @@ def build():
     def face_uv(p):
         th = math.atan2(p[0], -(p[1] - cyf))
         return th, rect_uv(R_FACE, 0.5 + th / (2 * FACE_THETA_MAX), (p[2] - z_face0) / face_h)
-    gold_pt = rect_uv(R_SWATCH, 0.5, 0.95)
+    gold_pt = rect_uv(R_SWATCH, 0.5, 0.96)
     kept = 0
     edge_count = {}
     for f in F:
@@ -350,7 +350,7 @@ def build():
         pts = V[list(f)]
         if pts[:, 2].min() < z_cut or pts[:, 2].min() > z_b + 0.030:
             continue
-        if np.hypot(pts[:, 0], pts[:, 1] - cyn).max() > 0.125 and pts[:, 2].max() < z_chin:
+        if np.hypot(pts[:, 0], pts[:, 1] - cyn).max() > 0.125 and pts[:, 2].max() < z_n + 0.005:
             continue
         ths = [face_uv(p) for p in pts]
         if min(abs(t[0]) for t in ths) > phi_b + math.radians(8.0):
@@ -577,6 +577,11 @@ def paint(L):
     put(ins & (a < 0.262), LAPIS, 0.38, 0.0, 0.0)
     hgt[ins & (a > 0.27) & (a < 0.315)] = 0.3
 
+    # ---------------- the lip turned in under the hood's edge: it lies in the hood's own shade ----------------
+    a, b, ins = local(R_SWATCH)
+    shade = np.where(ins & (b < 0.92), np.clip(0.30 + 0.70 * sstep(0.35, 0.90, b), 0, 1), 1.0).astype(np.float32)
+    alb *= shade[..., None]
+    ao *= shade
     # ---------------- star: plain gold, the facets are geometry ----------------
     # ---------------- eye: ivory white, dark iris ----------------
     a, b, ins = local(R_EYE)
@@ -658,12 +663,12 @@ def paint(L):
     w1 = worley(xx, yy, 22.0, SEED)
     w2 = worley(xx, yy, 9.0, SEED + 3)
     lowf = vnoise(xx, yy, 96.0, SEED + 5)
-    hammer = np.clip(w1 * 1.25, 0, 1) ** 2 * 0.9 + np.clip(w2 * 1.2, 0, 1) ** 2 * 0.18 + (lowf - 0.5) * 0.8
+    hammer = sstep(0.0, 0.85, w1) * 0.8 + sstep(0.0, 0.9, w2) * 0.14 + (lowf - 0.5) * 1.1
     gold_w = 1.0 - inlay
     H = hgt * 2.2 + hammer * (0.25 + 0.75 * gold_w)
     hx_ = (np.roll(H, -1, axis=1) - np.roll(H, 1, axis=1)) * 0.5
     hy_ = (np.roll(H, -1, axis=0) - np.roll(H, 1, axis=0)) * 0.5      # along rows, i.e. toward -v
-    K = 0.55
+    K = 0.34
     nx, ny = -K * hx_, K * hy_
     ln = np.sqrt(nx * nx + ny * ny + 1.0)
     nrm = np.stack([nx / ln, ny / ln, 1.0 / ln], axis=2)
