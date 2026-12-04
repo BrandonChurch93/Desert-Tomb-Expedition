@@ -104,6 +104,25 @@ sc.view_settings.view_transform = "Standard"
 sc.view_settings.look = "None"
 sc.render.image_settings.file_format = "PNG"
 sc.render.image_settings.color_mode = "RGB"
+# working diagnosis only (round 21: what the gold's reading follows): KING3_DIAG_NM = the normal map's strength,
+# KING3_DIAG_ROUGH = "mul,add" on the roughness. The stills sent are made without them.
+_dn, _dr = os.environ.get("KING3_DIAG_NM"), os.environ.get("KING3_DIAG_ROUGH")
+if mode != "clay" and (_dn or _dr):
+    for _m in bpy.data.materials:
+        if not _m.use_nodes:
+            continue
+        _nt = _m.node_tree
+        for _n in _nt.nodes:
+            if _n.type == "NORMAL_MAP" and _dn:
+                _n.inputs["Strength"].default_value = float(_dn)
+        _bs = _nt.nodes.get("Principled BSDF")
+        if _dr and _bs is not None and _bs.inputs["Roughness"].is_linked:
+            _src = _bs.inputs["Roughness"].links[0].from_socket
+            _a = _nt.nodes.new("ShaderNodeMath")
+            _a.operation, _a.use_clamp = "MULTIPLY_ADD", True
+            _a.inputs[1].default_value, _a.inputs[2].default_value = [float(x) for x in _dr.split(",")]
+            _nt.links.new(_src, _a.inputs[0])
+            _nt.links.new(_a.outputs[0], _bs.inputs["Roughness"])
 _b = os.environ.get("KING3_BORDER")   # working previews only (a measure on one part of the frame): "x0,x1,y0,y1" of the frame, y from below; the rest stays empty
 if _b:
     sc.render.use_border, sc.render.use_crop_to_border = True, False

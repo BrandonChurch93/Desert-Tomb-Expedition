@@ -121,7 +121,7 @@ CHIN_WIDE = _envf("KING3_CHIN_WIDE", 0.35)                # was 0.95: the sheet'
 # The rays' taper, from the sheet (measure_rays.py, rays_check.json): width 0.0139 H at 0.60 R, 0.0132 at 0.70 R,
 # 0.0126 at 0.80 R, 0.0111 at 0.90 R, 0.0094 at 0.95 R, 0.0061 at 0.98 R (R = the tips' radius, 0.1528 H).
 RAY_ROOT_SHARE = 0.94                  # the root's share of the pitch on the plate's rim: the sheet's rays meet at 0.50-0.55 R
-RAY_MID_F, RAY_MID_HW = 0.58, _envf("KING3_RAY_MID_HW", 0.0072)   # the station at 0.80 R: place along the free length, half width in H
+RAY_MID_F, RAY_MID_HW = 0.58, _envf("KING3_RAY_MID_HW", 0.0080)   # the station at 0.80 R: place along the free length, half width in H
 RAY_FAR_F, RAY_FAR_HW = 0.90, _envf("KING3_RAY_FAR_HW", 0.0049)   # the station at 0.952 R (round 12: 0.976 R, 0.0050)
 RAY_NIB_F, RAY_NIB_HW = 0.96, _envf("KING3_RAY_NIB_HW", 0.0035)   # round 13, a station more at 0.981 R: the sheet's tips are lancets
 # (0.0096 H broad at 0.95 R, 0.0068 H at 0.98 R, by measure_rays.py); with one far station the tip read as a blunt end with a nib
@@ -151,12 +151,15 @@ ARMHOLE_L, ARMHOLE_R = _envf("KING3_ARMHOLE_L", 0.0967), _envf("KING3_ARMHOLE_R"
 ARM_DEPTH = _envf("KING3_ARM_DEPTH", 0.72)                         # round 17: the upper arm's and the shoulder's depth (front to back) about the arm's bone, as a share of what it was
 RAYS_FLAT = os.environ.get("KING3_RAYS_FLAT", "1") != "0"   # round 20
 COLLAR_RISE = _envf("KING3_COLLAR_RISE", 0.014)        # H (round 20)
+SPEAR_BANDS = os.environ.get("KING3_SPEAR_BANDS", "1") != "0"   # round 21
+COLLAR_FLAT = os.environ.get("KING3_COLLAR_FLAT", "1") != "0"   # round 21: a flat bevelled band, flush with the robe's neck edge
+COLLAR_LEAN = _envf("KING3_COLLAR_LEAN", 0.016)        # H: how far the band's upper edge lies in from its lower edge (round 21)
 HELMET_RIM_LIFT = _envf("KING3_RIM_LIFT", 0.004)      # H (round 20)
 HELMET_RIM_STEP = _envf("KING3_RIM_STEP", 0.007)      # H (round 20; was 0.014)
 # round 20 (point 3): the viewer's left shoulder's outer side moved out by row (H above the soles; the clay's outer edge
 # stood 0.1556 against the sheet's 0.1608 at row 0.64), in full from 0.150 H from the centre line outward, none nearer than 0.120 H
 SHOULDER_OUT_ROWS = (0.595, 0.615, 0.640, 0.660, 0.685)
-SHOULDER_OUT = {-1.0: tuple(_envf("KING3_SHOULDER_OUT", 1.35) * v for v in (0.0, 0.0050, 0.0055, 0.0040, 0.0)), 1.0: (0.0, 0.0, 0.0, 0.0, 0.0)}
+SHOULDER_OUT = {-1.0: tuple(_envf("KING3_SHOULDER_OUT", 1.35) * v for v in (0.0, 0.0050, 0.0064, 0.0062, 0.0012)), 1.0: (0.0, 0.0, 0.0, 0.0, 0.0)}
 SHOULDER_TOP = os.environ.get("KING3_SHOULDER_TOP", "1") != "0"   # round 18: the outline's height across each shoulder fitted to the sheet's (measure_shoulder_top.py, shoulder_top.json)
 # round 18: the upper arm's inner edge, moved out from the robe, in H, by row (H above the soles): the viewer's left and right.
 # MEASURED on the sheet and on the round-17 still with maps, the same way on both (the gold run next to the outer edge): at
@@ -1287,11 +1290,22 @@ def build():
     # round 20 (point 3: "raise the collar 0.012 H"): the collar's top at the middle stood at 0.6763 against the sheet's
     # 0.6883: the rim is now a low band, COLLAR_RISE higher, leaning in to the neck (it was a rim 0.004 H high)
     cr_ = COLLAR_RISE * H
-    rings.append(neck_loop(extra_r=0.001 * H, dz=0.0005 * H)); kinds.append(COLLAR)
-    rings.append(neck_loop(extra_r=-0.002 * H, dz=0.003 * H + 0.45 * cr_)); kinds.append(COLLAR)
-    rings.append(neck_loop(extra_r=-0.005 * H, dz=0.0035 * H + 0.85 * cr_)); kinds.append(COLLAR)
-    rings.append(neck_loop(extra_r=-0.009 * H, dz=0.004 * H + cr_)); kinds.append(COLLAR)
-    rings.append(neck_loop(extra_r=-0.014 * H, dz=0.003 * H + 0.9 * cr_)); kinds.append(COLLAR)
+    if COLLAR_FLAT:
+        # round 21 ("flatten the thick round neck ring into a flat, bevelled metallic band flush with the top of the
+        # diamond tunic"): the five rings of round 20 made a round roll standing proud of the robe. Now one straight
+        # face from the robe's neck edge (no step out: flush) up and in to the neck, with a narrow bevel at each edge
+        # and a short lip in to the skin. The top at the middle stays where round 20 set it.
+        rise_, lean_ = 0.004 * H + cr_, COLLAR_LEAN * H
+        bev_ = 0.0015 * H
+        for er_, dz_ in ((0.0, 0.0), (-0.0004 * H, bev_), (-0.0004 * H - 0.5 * lean_, 0.5 * rise_), (-0.0004 * H - lean_, rise_ - bev_),
+                         (-0.0004 * H - lean_ - bev_, rise_), (-0.0004 * H - lean_ - bev_ - 0.004 * H, rise_ - 0.0025 * H)):
+            rings.append(neck_loop(extra_r=er_, dz=dz_)); kinds.append(COLLAR)
+    else:
+        rings.append(neck_loop(extra_r=0.001 * H, dz=0.0005 * H)); kinds.append(COLLAR)
+        rings.append(neck_loop(extra_r=-0.002 * H, dz=0.003 * H + 0.45 * cr_)); kinds.append(COLLAR)
+        rings.append(neck_loop(extra_r=-0.005 * H, dz=0.0035 * H + 0.85 * cr_)); kinds.append(COLLAR)
+        rings.append(neck_loop(extra_r=-0.009 * H, dz=0.004 * H + cr_)); kinds.append(COLLAR)
+        rings.append(neck_loop(extra_r=-0.014 * H, dz=0.003 * H + 0.9 * cr_)); kinds.append(COLLAR)
 
     # the robe is fitted to the trunk alone (the arms and hands pass outside it)
     bm_t = bm.copy()
@@ -1595,7 +1609,7 @@ def build():
     yc = head_c.y + 0.004 * H
     nray = int(T["ray_n"])
     hw_ray = 0.5 * T["ray_w"] * H
-    t_disc, t_ray = 0.007 * H, _envf("KING3_RAY_THICK", 0.0020) * H   # round 19 (was 0.0045): flat blades with a low ridge, as the sheet's; a rhombus read as a thin spike under the gold
+    t_disc, t_ray = 0.007 * H, _envf("KING3_RAY_THICK", 0.0014) * H   # round 19 (was 0.0045): flat blades with a low ridge, as the sheet's; a rhombus read as a thin spike under the gold
     da = math.pi / (nray - 1)
     ha = min(math.asin(hw_ray / Rd) * 0.95, RAY_ROOT_SHARE * 0.5 * da)     # half angle of a ray's root on the disc's rim
 
@@ -1757,7 +1771,13 @@ def build():
     sock = butt + d * ((z_sock - butt.z) / d.z)
     _append_cylinder(bm, butt + d * 0.05 * H, sock, rs, rs * 0.92, segs=14)
     _append_cylinder(bm, butt, butt + d * 0.05 * H, rs * 0.25, rs, segs=14)         # the tapered butt
-    _append_cylinder(bm, sock - d * 0.012 * H, sock + d * 0.006 * H, rs * 1.35, rs * 1.25, segs=14)  # socket ring
+    if SPEAR_BANDS:
+        # round 21 ("add the spear blade's bands"): the sheet has three narrow rings round the shaft under the blade,
+        # where the one broad socket ring stood
+        for b0_, b1_ in ((-0.0125, -0.0085), (-0.0055, -0.0015), (0.0015, 0.0055)):
+            _append_cylinder(bm, sock + d * b0_ * H, sock + d * b1_ * H, rs * 1.34, rs * 1.34, segs=14)
+    else:
+        _append_cylinder(bm, sock - d * 0.012 * H, sock + d * 0.006 * H, rs * 1.35, rs * 1.25, segs=14)  # socket ring
     # the blade: a leaf, flat to the front, with a ridge; one closed shape
     bl_len = (tip - sock).length
     wmax = 0.5 * T["spear_blade_w"] * H
