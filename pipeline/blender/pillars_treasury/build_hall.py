@@ -11,6 +11,7 @@ k = S / 2048.0
 bpy.ops.wm.read_factory_settings(use_empty=True)
 
 A = Atlas(S)
+GOLD = np.array((0.95, 0.76, 0.30)); GOLD_D = np.array((0.62, 0.44, 0.15))     # round 2: brighter, warmer leaf (the trough light is orange)
 P = lambda v: int(round(v * k))
 COL_T = 4.75            # top of the capital (world y); the column solid runs -3.0 .. 5.5
 COL_H = COL_T + 3.0
@@ -81,7 +82,7 @@ def paint_column(views, seed=11):
            [(0.60, BLUE * 0.9, 1), (0.68, GOLD, 0), (0.92, RED * 0.85, 1), (1.0, GOLD, 0)])
     m = band(0.985, 1.01); col[m] = GOLD; pig[m] = 0
 
-    tone = 0.80 + 0.36 * fbm(h, w, 10, 3, seed, 4, True)
+    tone = 0.88 + 0.28 * fbm(h, w, 10, 3, seed, 4, True)
     col *= tone[..., None]
     rel += (fbm(h, w, 160, 50, seed + 1, 2, True) - 0.5) * 0.0016          # hammer marks
     n1 = fbm(h, w, 30, 9, seed + 2, 4, True)
@@ -94,7 +95,7 @@ def paint_column(views, seed=11):
     col *= (1 - soot)[..., None]
     alb[:] = col; hgt[:] = rel
     rgh[:] = np.where(pig > 0.5, 0.62, 0.40) * (1 - chip) + 0.9 * chip
-    met[:] = np.where(pig > 0.5, 0.0, 0.45) * (1 - chip)      # 0.45: the hall has no room capture for metal to mirror
+    met[:] = np.where(pig > 0.5, 0.0, 0.25) * (1 - chip)      # 0.25: the hall has no room capture for metal to mirror
     cracks(alb, hgt, seed + 4, 12, 500 * k, 0.004)
 
 
@@ -154,9 +155,9 @@ def glyph(alb, hgt, cx, cy, s, kind, px, py, tint=None):
         m = (np.hypot(DX / (0.33 * s), (DY + 0.02 * s) / (0.17 * s)) < 1) | (np.hypot(DX - 0.27 * s, DY - 0.2 * s) < 0.11 * s) | ((np.abs(np.abs(DX) - 0.08 * s) < 0.035 * s) & (DY < -0.1 * s) & (DY > -0.42 * s))
     else:
         m = star_mask(DX, DY, 0.42 * s)
-    hgt[y0:y1, x0:x1][m] -= 0.005
+    hgt[y0:y1, x0:x1][m] -= 0.007
     a = alb[y0:y1, x0:x1]
-    a[m] = a[m] * 0.62 if tint is None else a[m] * 0.45 + np.asarray(tint) * 0.5
+    a[m] = a[m] * 0.48 if tint is None else a[m] * 0.35 + np.asarray(tint) * 0.65
 
 
 def paint_stone(views, seed, mx, my, course=0.5, block=1.05, dark=1.0, ncr=8):
@@ -182,11 +183,11 @@ def paint_stone(views, seed, mx, my, course=0.5, block=1.05, dark=1.0, ncr=8):
 
 def paint_panel(views, seed=31):
     alb, hgt, rgh, met = views; h, w = hgt.shape; mx, my = 4.2, 5.0; px, py = w / mx, h / my
-    paint_stone(views, seed, mx, my, 0.5, 1.05, 0.86, 6)
+    paint_stone(views, seed, mx, my, 0.5, 1.05, 1.04, 6)
     rng = np.random.default_rng(seed + 9)
     Y, X = np.meshgrid((np.arange(h) + 0.5) / py, (np.arange(w) + 0.5) / px, indexing='ij')
     frame = (X < 0.16) | (X > mx - 0.16) | (Y < 0.16) | (Y > my - 0.16)
-    hgt[frame] += 0.006; alb[frame] *= 1.08
+    hgt[frame] += 0.006; alb[frame] *= 1.16
     for yy in (1.55, 4.25):                                                # register lines
         e = np.abs(Y - yy) < 0.02; hgt[e & ~frame] -= 0.005; alb[e & ~frame] *= 0.6
     top = (Y > 4.27) & (Y < my - 0.16) & ~frame                            # star frieze on faded blue

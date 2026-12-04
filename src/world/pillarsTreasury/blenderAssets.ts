@@ -44,6 +44,12 @@ export const TREASURY_ASSET: BlenderAssetDef = def('treasury', 'treasury', '4a',
   'treasury_chests_bronze',
   'treasury_chests_iron',
   'treasury_gold_offerings',
+  // Round 2: the asset brings its own carved walls, flagstones, ceiling and pedestal block
+  'treasury_floor_limestone',
+  'treasury_walls_limestone',
+  'treasury_wall_carved',
+  'treasury_ceiling_rock',
+  'treasury_toppled_statue',
 ]);
 
 /** Still cameras of the two approved pictures, copied from world/layout.json (P04, P05); a unit test holds them equal. */

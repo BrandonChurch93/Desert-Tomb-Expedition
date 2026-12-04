@@ -9,10 +9,10 @@
  ],
  "emissive": false,
  "totals": {
-  "triangles": 20296,
+  "triangles": 20360,
   "drawCalls": 2,
-  "glbMb": 0.632,
-  "textureMb": 18.171
+  "glbMb": 0.637,
+  "textureMb": 20.892
  },
  "assets": [
   {
@@ -29,26 +29,26 @@
     "albedo": {
      "file": "hall_pillars_albedo.png",
      "px": 2048,
-     "bytes": 2981289,
-     "mb": 2.981,
-     "sha256": "708aef4da427490980e0dff9c00de7ff3951389f352721bae253849e921ad55d"
+     "bytes": 2996091,
+     "mb": 2.996,
+     "sha256": "fc9064e3bd9c0533f9a7ae64ac727116bbf44365a674c3ee793262f7425eb45a"
     },
     "normal": {
      "file": "hall_pillars_normal.png",
      "px": 2048,
-     "bytes": 4675846,
-     "mb": 4.676,
-     "sha256": "cdb2806deafa576f637e34a1ce2ce1fda208dda985d5fb88b0a07cd54887de2a"
+     "bytes": 4678681,
+     "mb": 4.679,
+     "sha256": "1fa9b196b0f13a357f3c9b00970fe5d47604c684205e3884fb2fd998de748200"
     },
     "orm": {
      "file": "hall_pillars_orm.png",
      "px": 2048,
-     "bytes": 2090668,
-     "mb": 2.091,
-     "sha256": "91faf7646a5a5923b002ba49be34cddb57e1a90642415a35db28a9ecd4d5f868"
+     "bytes": 2093097,
+     "mb": 2.093,
+     "sha256": "4a3acec6e7f45799aba422e456f6fd95cf4fea1091e2a42891a2ba2ad5cc8b0c"
     }
    },
-   "textureMb": 9.748,
+   "textureMb": 9.768,
    "emissive": false,
    "emissiveNote": "matte sandstone, pigment and gold leaf: no emissive map, nothing glows of itself",
    "replaces": [
@@ -82,43 +82,48 @@
    "id": "treasury",
    "glb": {
     "file": "treasury.glb",
-    "bytes": 240376,
-    "mb": 0.24,
-    "sha256": "04d6d98d25867fa735f7ffc1bebcfdf7dd570648b28e9bae69abee19cf4756d9"
+    "bytes": 244832,
+    "mb": 0.245,
+    "sha256": "a51d3daaded37b4c0979ade92f662ed1463f283b886212d96f51014ed5980679"
    },
-   "triangles": 6566,
+   "triangles": 6630,
    "drawCalls": 1,
    "textures": {
     "albedo": {
      "file": "treasury_albedo.png",
      "px": 2048,
-     "bytes": 2300969,
-     "mb": 2.301,
-     "sha256": "a8e78a7bf024a58d9aba982cd4d98be4d3476a15b25392a7879464b091f39258"
+     "bytes": 2926013,
+     "mb": 2.926,
+     "sha256": "263e323a0c8789cb43962eec312dff9122def474f8fc04636f48c721176c6725"
     },
     "normal": {
      "file": "treasury_normal.png",
      "px": 2048,
-     "bytes": 3885099,
-     "mb": 3.885,
-     "sha256": "5af69c8f85c5bc35175392f026cadf2615b9e3c8b293169fbf6818afbf86f427"
+     "bytes": 5373341,
+     "mb": 5.373,
+     "sha256": "0b830660c038298e455770eea1b015458feb480f929fc7ad8f23d60a3b1bd162"
     },
     "orm": {
      "file": "treasury_orm.png",
      "px": 2048,
-     "bytes": 2236868,
-     "mb": 2.237,
-     "sha256": "af822bbbdc251b743d1060b7a843b61786291b86fb6a676d6ca1e33969355047"
+     "bytes": 2825105,
+     "mb": 2.825,
+     "sha256": "417e84dea86a3498f32543a0114e727ac5a314457f4293af1cbf1527ae3c5d9b"
     }
    },
-   "textureMb": 8.423,
+   "textureMb": 11.124,
    "emissive": false,
    "emissiveNote": "matte stone and wood, bronze and gold leaf: no emissive map; the sconce flame and its light stay the runtime unit's",
    "replaces": [
     "treasury_chests_wood",
     "treasury_chests_bronze",
     "treasury_chests_iron",
-    "treasury_gold_offerings"
+    "treasury_gold_offerings",
+    "treasury_floor_limestone",
+    "treasury_walls_limestone",
+    "treasury_wall_carved",
+    "treasury_ceiling_rock",
+    "treasury_toppled_statue"
    ],
    "maps": "albedo, normal (from the carved height) and roughness/metal are painted by code into the atlas; occlusion (ORM red) is a Cycles AO bake on the asset's own mesh",
    "area": "4a",
@@ -130,6 +135,7 @@
     "Gold vessels in a heap on drifted sand (about 12)",
     "Treasury door"
    ],
+   "roomShell": "walls, floor and ceiling stand on the layout bounds of area 4a; the pedestal is the stand-in spec TREASURY_PEDESTAL",
    "chosen": "the segmental arch over the 1.2 x 2.0 door, the offering table at (11.3, -40.62) and the three support chests are CHOSEN: world/layout.json lists none of them"
   }
  ]
