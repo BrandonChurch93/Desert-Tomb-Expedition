@@ -22,6 +22,13 @@ import {
   type ArchLightUniforms,
   type ArchPlacementFile,
 } from './loader';
+import {
+  buildPlinthRubbleMesh,
+  computePlinthRubblePlacements,
+  GALLERY_FLOOR_Y,
+  PLINTH_HALF_X,
+  PLINTH_HALF_Z,
+} from './rubble';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(HERE, '../../../..');
@@ -179,5 +186,28 @@ describe('gallery architecture: files', () => {
       seen.add(layer.torchIndex);
     }
     for (const lit of [0, 1, 2, 8, 9, 10]) expect(seen.has(lit)).toBe(true);
+  });
+
+  it('places deterministic limestone rubble chunks grounded around all 16 plinth bases', () => {
+    const a = computePlinthRubblePlacements(placement.placements);
+    const b = computePlinthRubblePlacements(placement.placements);
+    expect(a).toEqual(b);
+    expect(a.length).toBeGreaterThanOrEqual(96);
+    for (const chunk of a) {
+      expect(chunk.position[1]).toBeGreaterThanOrEqual(GALLERY_FLOOR_Y);
+      expect(chunk.position[1]).toBeLessThan(GALLERY_FLOOR_Y + 0.22);
+      expect(Math.abs(chunk.position[0])).toBeGreaterThan(2.0);
+      expect(Math.abs(chunk.position[0])).toBeLessThan(4.4);
+    }
+    const mat = new THREE.MeshStandardMaterial();
+    const mesh = buildPlinthRubbleMesh(placement.placements, mat);
+    expect(mesh).not.toBeNull();
+    expect(mesh!.count).toBe(a.length);
+    expect(mesh!.geometry.getAttribute('aLmRect')).toBeDefined();
+    expect(mesh!.geometry.getAttribute('uv1')).toBeDefined();
+    expect(PLINTH_HALF_X).toBeCloseTo(0.8, 3);
+    expect(PLINTH_HALF_Z).toBeCloseTo(0.6, 3);
+    mesh!.geometry.dispose();
+    mat.dispose();
   });
 });

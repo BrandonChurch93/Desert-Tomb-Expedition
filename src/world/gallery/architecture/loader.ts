@@ -29,6 +29,7 @@ import {
   type GalleryEnvCapture,
   type GalleryLightUniforms,
 } from '../lighting';
+import { buildPlinthRubbleMesh } from './rubble';
 
 export const ARCH_BASE_URL = '/assets/gallery/architecture';
 /** The crack's jagged line is part of the hall's form: one fixed seed, the same in every run. */
@@ -590,6 +591,19 @@ export async function loadGalleryArchitecture(
   triangles += air.triangles;
   air.update(0, openingShare(startLit));
   disposables.push(air);
+
+  // Add deterministic small limestone rubble chunks tucked along the 16 plinth bases,
+  // sharing the plinth material & baked firelight rectangles.
+  const plinthMesh = meshes.find((m) => m.name === 'arch_plinth');
+  if (plinthMesh && !Array.isArray(plinthMesh.material)) {
+    const rubbleMesh = buildPlinthRubbleMesh(placement.placements, plinthMesh.material);
+    if (rubbleMesh) {
+      disposables.push(rubbleMesh.geometry);
+      triangles += (rubbleMesh.geometry.getAttribute('position').count / 3) * rubbleMesh.count;
+      meshes.push(rubbleMesh);
+      group.add(rubbleMesh);
+    }
+  }
 
   // The first mesh that is drawn sums the sheets before the hall reads them, and updates the room capture.
   for (const mesh of meshes) {
