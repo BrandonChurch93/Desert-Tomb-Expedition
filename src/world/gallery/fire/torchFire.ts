@@ -445,7 +445,7 @@ export function createGalleryTorchFires(
       base: 0xfff0aa,
       mid: 0xffc848,
       tip: 0xff7410,
-      opacity: 0.74,
+      opacity: 0.84,
       offset: [0.002, 0.020, 0.002] as const,
       blending: THREE.AdditiveBlending,
       intensityScale: 1.5,
@@ -519,7 +519,7 @@ export function createGalleryTorchFires(
         varying vec3 vViewDir;
         void main() {
           float ndv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
-          float halo = pow(clamp(ndv, 0.0, 1.0), 1.9) * uOpacity * 1.25;
+          float halo = pow(clamp(ndv, 0.0, 1.0), 1.9) * uOpacity * 1.5;
           if (halo < 0.002) discard;
           vec3 col = vec3(1.0, 0.56, 0.14) * halo;
           gl_FragColor = vec4(col, halo);
