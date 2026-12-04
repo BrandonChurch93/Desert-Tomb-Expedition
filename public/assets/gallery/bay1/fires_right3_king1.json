@@ -20,18 +20,18 @@
   "indirectClamp": 6.0,
   "encoding": "rgbm_pow4",
   "power": 4,
-  "range": 0.05980691313743591,
+  "range": 0.08133363723754883,
   "premultiplyAlpha": false,
   "width": 1024,
   "height": 1024,
   "cyclesSamples": 64,
   "diffuseBounces": 4,
-  "bakeSeconds": 6.27,
+  "bakeSeconds": 4.98,
   "stats": {
-    "peak": 0.05980691313743591,
-    "mean": 0.0011254638666287065,
-    "nonzero_fraction": 0.32746124267578125,
+    "peak": 0.08133363723754883,
+    "mean": 0.0013561405939981341,
+    "nonzero_fraction": 0.34375,
     "bytes_exact": true,
-    "max_abs_err_over_peak": 0.0017042511824359105
+    "max_abs_err_over_peak": 0.0014955718457660512
   }
 }
