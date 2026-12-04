@@ -17,6 +17,11 @@
 
 import * as THREE from 'three';
 import {
+  collectMeshInventory,
+  syncStandInFlags,
+  type MeshInventoryRow,
+} from '../parts/register';
+import {
   LAYOUT_AREAS,
   buildLayoutColliders,
   type BoxCollider,
@@ -167,19 +172,9 @@ export interface MechanismVisualRefs {
 /** Pure-code planned parts currently `state: "built"` (empty while all 101 parts are staging in code / stand-ins). */
 export const PURE_CODE_BUILT_PART_IDS: ReadonlySet<string> = new Set();
 
-function isBuiltAssetOrPureCodePart(userData: Record<string, unknown> | undefined): boolean {
-  if (!userData) return false;
-  if (userData.blenderAsset === true) return true;
-  if (typeof userData.partId === 'string' && PURE_CODE_BUILT_PART_IDS.has(userData.partId)) {
-    return true;
-  }
-  return false;
-}
-
 /**
- * Stamps `standin` and `isStandIn` on an object tree without erasing existing metadata.
- * Staging in code is marked `true` (stand-in), except parts in `PURE_CODE_BUILT_PART_IDS`
- * or loaded Blender assets (`blenderAsset: true`).
+ * Stamps `standin` and `isStandIn` on an object tree strictly from `parts/PARTS.json`
+ * via `syncStandInFlags`, without erasing existing metadata.
  */
 function markBuiltTree(
   root: THREE.Object3D,
@@ -187,18 +182,15 @@ function markBuiltTree(
 ): THREE.Mesh[] {
   const meshes: THREE.Mesh[] = [];
   root.traverse((obj) => {
-    const merged: Record<string, unknown> = {
+    obj.userData = {
       ...extraUserData,
       ...obj.userData,
     };
-    const isBuilt = isBuiltAssetOrPureCodePart(merged);
-    merged.standin = !isBuilt;
-    merged.isStandIn = !isBuilt;
-    obj.userData = merged;
     if (obj instanceof THREE.Mesh) {
       meshes.push(obj);
     }
   });
+  syncStandInFlags(root);
   return meshes;
 }
 
@@ -523,10 +515,7 @@ export class BlockoutScene {
       // Replace gallery's simplified scorpion placeholder with the upgraded articulated ScorpionRig.
       gallery.group.remove(gallery.scorpionMesh);
       const galleryOnlyMeshes = gallery.meshes.filter((m) => m !== gallery.scorpionMesh);
-      for (const m of galleryOnlyMeshes) {
-        const isBuilt = isBuiltAssetOrPureCodePart(m.userData);
-        m.userData = { ...m.userData, standin: !isBuilt, isStandIn: !isBuilt };
-      }
+      syncStandInFlags(gallery.group);
 
       const scorpionMeshes = markBuiltTree(this.scorpionRig.root, { areaId: area.id });
       gallery.group.add(this.scorpionRig.root);
@@ -922,6 +911,7 @@ export class BlockoutScene {
       }
       this.savedMaterials.clear();
       this.savedSpriteMaterials.clear();
+      syncStandInFlags(this.root, this.colliderHelpersGroup);
       this.root.traverse((obj) => {
         if (obj === this.colliderHelpersGroup || obj.userData?.colliderHelper === true) return;
         const isStandIn = obj.userData?.isStandIn === true || obj.userData?.standin === true;
@@ -958,6 +948,7 @@ export class BlockoutScene {
     entries: Array<{ id: number; unit: string; part: string }>;
     restore: () => void;
   } {
+    syncStandInFlags(this.root, this.colliderHelpersGroup);
     const savedMeshes = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
     const savedSprites = new Map<THREE.Sprite, THREE.SpriteMaterial>();
     const tempMaterials: THREE.Material[] = [];
@@ -1053,6 +1044,11 @@ export class BlockoutScene {
     };
   }
 
+  meshInventory(): MeshInventoryRow[] {
+    syncStandInFlags(this.root, this.colliderHelpersGroup);
+    return collectMeshInventory(this.root, this.colliderHelpersGroup);
+  }
+
   /**
    * Lists every visible mesh/sprite flagged `standin` / `isStandIn` whose world bounds
    * intersect the given camera's view frustum, grouped by unit and part name.
@@ -1061,6 +1057,7 @@ export class BlockoutScene {
     totalVisibleMeshes: number;
     parts: Array<{ unit: string; part: string; meshes: number }>;
   } {
+    syncStandInFlags(this.root, this.colliderHelpersGroup);
     camera.updateMatrixWorld(true);
     const projScreenMatrix = new THREE.Matrix4().multiplyMatrices(
       camera.projectionMatrix,

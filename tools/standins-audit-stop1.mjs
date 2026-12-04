@@ -126,9 +126,11 @@ async function main() {
   const { samples, totalLen } = samplePolylineBeforeEnd(GALLERY_WAYPOINTS, stepM);
 
   const frames = [];
+  let meshInventory = [];
   const session = await openSession({ tier: 'rough', scene: 'blockout', quiet: true });
   try {
     await session.call('setFormat', WIDTH, HEIGHT, 30);
+    meshInventory = await session.call('meshInventory');
 
     // 1. Stills: gallery.look and gallery.test at their tick (120)
     for (const view of ['gallery.look', 'gallery.test']) {
@@ -281,7 +283,14 @@ async function main() {
 
   const outDir = resolve(ROOT, 'out/work');
   mkdirSync(outDir, { recursive: true });
-  const outPath = resolve(outDir, 'task51-standins-audit.json');
+  const outArgIdx = process.argv.indexOf('--out');
+  const outName = outArgIdx >= 0 && process.argv[outArgIdx + 1] ? process.argv[outArgIdx + 1] : 'task52-standins-audit.json';
+  const outPath = resolve(outDir, outName);
+  const maxAbsMagentaIdDiff = frames.reduce(
+    (best, f) => Math.max(best, Math.abs(f.magentaPixels - f.idFlaggedPixels)),
+    0,
+  );
+  const framesWithDiff = frames.filter((f) => f.magentaPixels !== f.idFlaggedPixels).length;
   const summary = {
     meta: {
       width: WIDTH,
@@ -295,7 +304,10 @@ async function main() {
       polylineTotalLenM: Number(totalLen.toFixed(3)),
       pathSamplesCount: samples.length,
       totalFramesMeasured: frames.length,
+      maxAbsMagentaIdDiff,
+      framesWithDiff,
     },
+    meshInventory,
     stills: stills.map((f) => ({
       view: f.view,
       tick: f.tick,

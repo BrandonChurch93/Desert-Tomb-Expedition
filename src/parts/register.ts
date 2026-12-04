@@ -1,0 +1,475 @@
+/**
+ * Single source of truth deriving mesh `isStandIn` / `standin` flags from `parts/PARTS.json`.
+ *
+ * Rule (Task 52):
+ *   - `built` or `fallback` -> `isStandIn = false`
+ *   - `stand-in`            -> `isStandIn = true`
+ *   - no row in PARTS.json  -> `isStandIn = true` (left flagged until ruled on)
+ */
+import * as THREE from 'three';
+import partsDoc from '../../parts/PARTS.json';
+
+export type PartState = 'built' | 'fallback' | 'stand-in';
+
+export interface PartRegisterEntry {
+  readonly id: string;
+  readonly unit: string;
+  readonly state: PartState;
+  readonly name: string;
+}
+
+const registerMap = new Map<string, PartRegisterEntry>();
+
+for (const [unit, unitData] of Object.entries(partsDoc.units)) {
+  for (const part of unitData.parts) {
+    registerMap.set(part.id, {
+      id: part.id,
+      unit,
+      state: part.state as PartState,
+      name: part.name ?? part.id,
+    });
+  }
+}
+
+export const PARTS_REGISTER: ReadonlyMap<string, PartRegisterEntry> = registerMap;
+
+/**
+ * Derive `isStandIn` strictly from `parts/PARTS.json`.
+ * Any part whose row state is `built` or `fallback` returns `false`;
+ * `stand-in` or unmapped (`null` / unknown id) returns `true`.
+ */
+export function isPartStandIn(partId: string | null | undefined): boolean {
+  if (!partId) return true;
+  const entry = registerMap.get(partId);
+  if (!entry) return true;
+  return entry.state !== 'built' && entry.state !== 'fallback';
+}
+
+/**
+ * Plain mappings from code-staged / GLB mesh or group identifiers to their canonical
+ * `parts/PARTS.json` row IDs where an existing row plainly covers them.
+ */
+export const MESH_TO_PART_ID: ReadonlyMap<string, string> = new Map<string, string>([
+  // Camp (Area 1)
+  ['camp_canyon_cliffs_hero', 'camp.red-rock-cliffs'],
+  ['camp_crate_straw_hero', 'camp.open-crate-lined-with-straw'],
+  ['camp_crates_hero', 'camp.closed-camp-crates'],
+  ['camp_map_table_hero', 'camp.folding-trestle-map-table'],
+  ['camp_metal_cans_hero', 'camp.metal-cans'],
+  ['camp_oil_lantern_hero', 'camp.oil-lamp-on-the-table'],
+  ['camp_parchment_map_hero', 'camp.map-laid-flat-on-the-table'],
+  ['camp_sand_terrain_hero', 'camp.dunes-and-sand-ground'],
+  ['camp_spade_blade_hero', 'camp.shovel'],
+  ['camp_tent_canvas_hero', 'camp.canvas-ridge-tent'],
+  ['camp_tent_poles_hero', 'camp.canvas-ridge-tent'],
+
+  // Front (Area 2)
+  ['front_canyon_court_ground', 'front.sand-drifts-heaps-and-cones'],
+  ['front_sand_drifts', 'front.sand-drifts-heaps-and-cones'],
+  ['front_sand_drifts_hero', 'front.sand-drifts-heaps-and-cones'],
+  ['front_slot_canyon_walls', 'front.slot-canyon'],
+  ['front_cliff_tie_ins', 'front.slot-canyon'],
+  ['front_colossi_hero', 'front.seated-stone-figures-at-the-tomb-front'],
+  ['front_seated_guardians', 'front.seated-stone-figures-at-the-tomb-front'],
+  ['front_door_slab_hero', 'front.tomb-door-slab-with-its-round-socket-ring'],
+  ['front_entry_slab', 'front.tomb-door-slab-with-its-round-socket-ring'],
+  ['front_seal_socket', 'front.tomb-door-slab-with-its-round-socket-ring'],
+  ['front_seal_socket_ray_ring', 'front.tomb-door-slab-with-its-round-socket-ring'],
+  ['front_facade_hero', 'front.tomb-front-carved-face-in-the-cliff-with-a-star-'],
+  ['front_pylon_facade', 'front.tomb-front-carved-face-in-the-cliff-with-a-star-'],
+  ['front_entry_steps', 'front.tomb-front-carved-face-in-the-cliff-with-a-star-'],
+  ['front_star_frieze_and_solar_lintel', 'front.bands-and-fields-of-gold-stars-on-blue'],
+  ['front_loose_rocks', 'front.loose-rocks-and-boulders'],
+  ['front_loose_rocks_hero', 'front.loose-rocks-and-boulders'],
+
+  // Ramp (Area 3)
+  ['ramp_ceiling_corbelled', 'ramp.flat-stone-ceiling-of-the-ramp'],
+  ['ramp_clay_jars', 'treasury.clay-jars-and-vases'],
+  ['ramp_cobwebs', 'ramp.cobwebs'],
+  ['ramp_dart_holes', 'ramp.dart-holes'],
+  ['ramp_floor_limestone', 'ramp.stone-floor-slabs'],
+  ['ramp_gilded_sun_discs', 'ramp.rayed-sun-discs-at-wall-or-door-size'],
+  ['ramp_hardware_bronze', 'ramp.braziers-and-fire-bowls'],
+  ['ramp_brazier_embers', 'ramp.braziers-and-fire-bowls'],
+  ['ramp_hardware_iron', 'ramp.wall-torches-in-holders'],
+  ['ramp_flames_core', 'ramp.wall-torches-in-holders'],
+  ['ramp_flames_outer', 'ramp.wall-torches-in-holders'],
+  ['ramp_hieroglyph_friezes', 'ramp.painted-side-walls-of-the-ramp'],
+  ['ramp_walls_painted', 'ramp.painted-side-walls-of-the-ramp'],
+  ['ramp_foot_wall', 'ramp.painted-side-walls-of-the-ramp'],
+  ['ramp_sand_drifts', 'front.sand-drifts-heaps-and-cones'],
+  ['ramp_edge_rubble', 'front.sand-drifts-heaps-and-cones'],
+  ['ramp_trap_stone', 'ramp.raised-trap-stone'],
+
+  // Pillars (Area 4)
+  ['hall_pillars', 'pillars.painted-gilded-columns-and-pillars'],
+  ['pillars_gilded_columns', 'pillars.painted-gilded-columns-and-pillars'],
+  ['gilded_tomb_door', 'pillars.far-door-of-the-hall-two-stone-leaves-in-a-frame'],
+  ['pillars_far_door_left_leaf', 'pillars.far-door-of-the-hall-two-stone-leaves-in-a-frame'],
+  ['pillars_far_door_right_leaf', 'pillars.far-door-of-the-hall-two-stone-leaves-in-a-frame'],
+  ['pillars_sun_seal_left', 'pillars.far-door-of-the-hall-two-stone-leaves-in-a-frame'],
+  ['pillars_sun_seal_right', 'pillars.far-door-of-the-hall-two-stone-leaves-in-a-frame'],
+  ['pillars_braziers_standin', 'ramp.braziers-and-fire-bowls'],
+  ['pillars_bronze_stands_and_braziers', 'ramp.braziers-and-fire-bowls'],
+  ['standing_brazier', 'ramp.braziers-and-fire-bowls'],
+  ['pillars_flames_core', 'ramp.braziers-and-fire-bowls'],
+  ['pillars_flames_outer', 'ramp.braziers-and-fire-bowls'],
+  ['pillars_carved_stonework', 'pillars.sandstone-block-walls'],
+  ['pillars_walls_relief', 'pillars.sandstone-block-walls'],
+  ['pillars_ceiling_stone', 'pillars.sandstone-block-walls'],
+  ['pillars_cobwebs', 'ramp.cobwebs'],
+  ['pillars_floor_sandstone', 'ramp.stone-floor-slabs'],
+  ['pillars_floor_debris', 'front.sand-drifts-heaps-and-cones'],
+  ['pillars_sand_drifts', 'front.sand-drifts-heaps-and-cones'],
+  ['pillars_iron_sconces', 'ramp.wall-torches-in-holders'],
+  ['pillars_mirror_far_right_bezel', 'pillars.bronze-mirrors-on-stands'],
+  ['pillars_mirror_far_right_face', 'pillars.bronze-mirrors-on-stands'],
+  ['pillars_mirror_left_bezel', 'pillars.bronze-mirrors-on-stands'],
+  ['pillars_mirror_left_face', 'pillars.bronze-mirrors-on-stands'],
+  ['pillars_mirror_near_right_bezel', 'pillars.bronze-mirrors-on-stands'],
+  ['pillars_mirror_near_right_face', 'pillars.bronze-mirrors-on-stands'],
+  ['pillars_mirror_small_far_bezel', 'pillars.bronze-mirrors-on-stands'],
+  ['pillars_mirror_small_far_face', 'pillars.bronze-mirrors-on-stands'],
+  ['pillars_oil_beds', 'pillars.oil-troughs'],
+  ['pillars_sun_shaft', 'pillars.hole-in-the-roof-with-its-sun-shaft'],
+
+  // Treasury (Area 4a)
+  ['treasury', 'treasury.carved-wall-of-about-6-panels-stars-a-sun-disc-s'],
+  ['treasury_ceiling_rock', 'treasury.rough-rock-ceiling-of-the-treasury'],
+  ['treasury_chests_bronze', 'treasury.chests'],
+  ['treasury_chests_iron', 'treasury.chests'],
+  ['treasury_chests_wood', 'treasury.chests'],
+  ['treasury_chest_lining_cloth', 'treasury.chests'],
+  ['treasury_hero_chest_lid_bronze', 'treasury.chests'],
+  ['treasury_hero_chest_lid_wood', 'treasury.chests'],
+  ['treasury_clay_amphorae', 'treasury.clay-jars-and-vases'],
+  ['treasury_amphora_cloths', 'treasury.clay-jars-and-vases'],
+  ['treasury_cobwebs', 'ramp.cobwebs'],
+  ['treasury_floor_limestone', 'ramp.stone-floor-slabs'],
+  ['treasury_gold_offerings', 'treasury.gold-bowls-and-vessels'],
+  ['treasury_bronze_artifacts', 'treasury.gold-bowls-and-vessels'],
+  ['treasury_lapis_inlays', 'treasury.gold-bowls-and-vessels'],
+  ['treasury_gold_scorpion_jewel', 'hands.in-the-hand-gold-scorpion-jewel'],
+  ['treasury_sand_drifts', 'front.sand-drifts-heaps-and-cones'],
+  ['treasury_scarabs', 'treasury.scarabs'],
+  ['treasury_small_scorpions', 'treasury.small-scorpions'],
+  ['treasury_toppled_statue', 'treasury.small-gold-statue-with-a-rayed-crown-toppled-aga'],
+  ['treasury_wall_carved', 'treasury.carved-wall-of-about-6-panels-stars-a-sun-disc-s'],
+  ['treasury_walls_limestone', 'treasury.carved-wall-of-about-6-panels-stars-a-sun-disc-s'],
+  ['treasury_sconce_flame_core', 'ramp.wall-torches-in-holders'],
+  ['treasury_sconce_flame_outer', 'ramp.wall-torches-in-holders'],
+
+  // Bridge & Bridge-Keyroom (Area 5)
+  ['bridge_ceiling_stone', 'bridge.shaft'],
+  ['bridge_chasm_walls', 'bridge.shaft'],
+  ['bridge_chasm_arches', 'bridge.shaft'],
+  ['bridge_far_wall_stone', 'bridge.shaft'],
+  ['bridge_shaft_void', 'bridge.shaft'],
+  ['bk_bridge_shell_1', 'bridge.shaft'],
+  ['bk_bridge_shell_2', 'bridge.shaft'],
+  ['bridge_cobwebs', 'ramp.cobwebs'],
+  ['bridge_fire_bowls_bronze', 'ramp.braziers-and-fire-bowls'],
+  ['bridge_fire_bowls_standin', 'ramp.braziers-and-fire-bowls'],
+  ['bridge_flame_cores', 'ramp.braziers-and-fire-bowls'],
+  ['bridge_flame_outers', 'ramp.braziers-and-fire-bowls'],
+  ['bridge_ledges_stone', 'bridge.ledges-at-the-two-ends-of-the-bridge'],
+  ['bridge_far_pillars_gold', 'bridge.ledges-at-the-two-ends-of-the-bridge'],
+  ['bridge_far_pillars_painted', 'bridge.ledges-at-the-two-ends-of-the-bridge'],
+  ['bridge_far_door_gilded', 'bridge.far-door-of-the-bridge-room-gilded-frame-and-two'],
+  ['bridge_iron_hardware', 'bridge.iron-chains'],
+  ['bridge_pull_chain', 'bridge.bridge-pull-chain'],
+  ['bridge_oil_basin_gutter', 'bridge.oil-basin-and-gutter'],
+  ['bridge_ember_beds', 'bridge.oil-basin-and-gutter'],
+  ['bk_keyroom_doorframes', 'keyroom.plain-stone-slab-doors-of-the-key-room'],
+  ['bk_keyroom_pedestal_1', 'keyroom.pedestal'],
+  ['bk_keyroom_pedestal_2', 'keyroom.pedestal'],
+  ['bk_keyroom_shell_1', 'pillars.sandstone-block-walls'],
+  ['bk_keyroom_shell_2', 'pillars.sandstone-block-walls'],
+
+  // Keyroom (Area 6)
+  ['keyroom_door_exit', 'keyroom.plain-stone-slab-doors-of-the-key-room'],
+  ['keyroom_door_entry', 'keyroom.plain-stone-slab-doors-of-the-key-room'],
+  ['keyroom_spiked_slab', 'keyroom.spiked-ceiling-slab'],
+  ['keyroom_chains_iron', 'keyroom.spiked-ceiling-slab'],
+  ['keyroom_counterweights_iron', 'keyroom.spiked-ceiling-slab'],
+  ['keyroom_bronze_spikes', 'keyroom.ceiling-spikes'],
+  ['keyroom_pedestal_mechanism', 'keyroom.pedestal'],
+  ['keyroom_pedestal_stone', 'keyroom.pedestal'],
+  ['keyroom_recess_grease', 'keyroom.gear-pair-one-large-and-one-small-in-a-wall-rece'],
+  ['keyroom_gears', 'keyroom.gear-pair-one-large-and-one-small-in-a-wall-rece'],
+  ['keyroom_gear_large', 'keyroom.gear-pair-one-large-and-one-small-in-a-wall-rece'],
+  ['keyroom_gear_small', 'keyroom.gear-pair-one-large-and-one-small-in-a-wall-rece'],
+  ['keyroom_bronze_key', 'hands.in-the-hand-key'],
+  ['keyroom_torch_brackets_iron', 'ramp.wall-torches-in-holders'],
+  ['keyroom_torch_shafts_wood', 'ramp.wall-torches-in-holders'],
+  ['keyroom_cobwebs', 'ramp.cobwebs'],
+  ['keyroom_rubble_and_sand', 'front.sand-drifts-heaps-and-cones'],
+  ['keyroom_fixed_ceiling', 'pillars.sandstone-block-walls'],
+  ['keyroom_walls_sandstone', 'pillars.sandstone-block-walls'],
+  ['keyroom_floor_sandstone', 'ramp.stone-floor-slabs'],
+
+  // Gallery (Area 7)
+  ['gallery.gold-kings-eight-designs', 'gallery.gold-kings-eight-designs'],
+  ['beam', 'gallery.beams-along-the-gallery-with-a-row-of-small-upri'],
+  ['gallery_carved_beams_and_doorways', 'gallery.beams-along-the-gallery-with-a-row-of-small-upri'],
+  ['ceiling', 'gallery.star-painted-ceilings'],
+  ['gallery_star_ceiling', 'gallery.star-painted-ceilings'],
+  ['ceiling_crack', 'gallery.the-long-crack-in-the-gallery-ceiling-with-its-s'],
+  ['ceiling_opening', 'gallery.the-long-crack-in-the-gallery-ceiling-with-its-s'],
+  ['ceiling_opening_shaft', 'gallery.the-long-crack-in-the-gallery-ceiling-with-its-s'],
+  ['ceiling_opening_sand', 'gallery.the-long-crack-in-the-gallery-ceiling-with-its-s'],
+  ['sand_stream', 'gallery.the-long-crack-in-the-gallery-ceiling-with-its-s'],
+  ['sand_mound', 'gallery.the-long-crack-in-the-gallery-ceiling-with-its-s'],
+  ['sand_mound_dust', 'gallery.the-long-crack-in-the-gallery-ceiling-with-its-s'],
+  ['gallery_sand_drifts_and_cone', 'gallery.the-long-crack-in-the-gallery-ceiling-with-its-s'],
+  ['end_wall', 'gallery.painted-side-walls-of-the-gallery'],
+  ['gallery_painted_walls', 'gallery.painted-side-walls-of-the-gallery'],
+  ['king3_rubble', 'gallery.broken-plinth-and-rubble-under-the-toppled-king'],
+  ['gallery_stone_plinths_and_bases', 'gallery.plinths-under-the-kings'],
+  ['gallery_kings_gold', 'gallery.gold-kings-eight-designs'],
+  ['gallery_kings_dust_caps', 'gallery.gold-kings-eight-designs'],
+  ['gallery_gilded_pillars', 'pillars.painted-gilded-columns-and-pillars'],
+  ['gallery_gilded_trim', 'pillars.painted-gilded-columns-and-pillars'],
+  ['gallery_floor_sandstone', 'ramp.stone-floor-slabs'],
+  ['gallery_floor_gold_reliefs', 'ramp.stone-floor-slabs'],
+  ['cobweb', 'ramp.cobwebs'],
+  ['cobweb_drapes', 'ramp.cobwebs'],
+  ['torch_holder', 'ramp.wall-torches-in-holders'],
+  ['gallery_torch_brackets_iron', 'ramp.wall-torches-in-holders'],
+  ['gallery_torch_sconces_bronze', 'ramp.wall-torches-in-holders'],
+  ['gallery_torch_flames_core', 'ramp.wall-torches-in-holders'],
+  ['gallery_torch_flames_outer', 'ramp.wall-torches-in-holders'],
+  ['gallery_true_torch_fires', 'ramp.wall-torches-in-holders'],
+
+  // Burial (Area 8)
+  ['burial_body_garlands', 'burial.dried-flower-garlands'],
+  ['burial_braziers_iron', 'ramp.braziers-and-fire-bowls'],
+  ['burial_oil_basins', 'ramp.braziers-and-fire-bowls'],
+  ['burial_flame_cores', 'ramp.braziers-and-fire-bowls'],
+  ['burial_flame_outer', 'ramp.braziers-and-fire-bowls'],
+  ['burial_chamber_flame_body', 'ramp.braziers-and-fire-bowls'],
+  ['burial_chamber_flame_heart', 'ramp.braziers-and-fire-bowls'],
+  ['burial_chamber', 'burial.gold-sheet-walls-of-the-burial-chamber'],
+  ['burial_walls_gold', 'burial.gold-sheet-walls-of-the-burial-chamber'],
+  ['burial_hieroglyph_stone', 'burial.gold-sheet-walls-of-the-burial-chamber'],
+  ['burial_sun_discs', 'burial.gold-sheet-walls-of-the-burial-chamber'],
+  ['burial_star_ceiling_and_band', 'burial.gold-sheet-walls-of-the-burial-chamber'],
+  ['burial_chests_wood', 'treasury.chests'],
+  ['burial_cobwebs', 'ramp.cobwebs'],
+  ['burial_coin_heaps', 'burial.dark-heaps-of-small-pieces-beside-the-platform'],
+  ['burial_treasure_bronze', 'burial.dark-heaps-of-small-pieces-beside-the-platform'],
+  ['burial_treasure_piles', 'burial.dark-heaps-of-small-pieces-beside-the-platform'],
+  ['burial_dais_stone', 'burial.platform-with-two-steps'],
+  ['burial_door_jambs', 'burial.doorway-of-the-burial-chamber'],
+  ['burial_floor_sandstone', 'ramp.stone-floor-slabs'],
+  ['burial_floor_grit', 'ramp.stone-floor-slabs'],
+  ['burial_mask', 'hands.in-the-hand-gold-burial-mask'],
+  ['burial_mask_carnelian', 'hands.in-the-hand-gold-burial-mask'],
+  ['burial_mask_gold', 'hands.in-the-hand-gold-burial-mask'],
+  ['burial_mask_lapis', 'hands.in-the-hand-gold-burial-mask'],
+  ['burial_mask_obsidian', 'hands.in-the-hand-gold-burial-mask'],
+  ['burial_mask_turquoise', 'hands.in-the-hand-gold-burial-mask'],
+  ['burial_mummy', 'burial.wrapped-body'],
+  ['burial_wrapped_body', 'burial.wrapped-body'],
+  ['burial_sarcophagus_base', 'burial.sarcophagus-box'],
+  ['burial_sarcophagus_box', 'burial.sarcophagus-box'],
+  ['burial_sarcophagus_lid', 'burial.sarcophagus-lid'],
+  ['burial_sarcophagus_lock', 'burial.lock-at-the-foot-of-the-sarcophagus'],
+  ['burial_sand_vents_trickle', 'escape.sand-streams'],
+
+  // Escape (Area 9)
+  ['escape_broken_lintels', 'escape.broken-lintel-pieces-over-the-blocked-doorway'],
+  ['escape_fallen_king', 'escape.king-lying-broken-across-the-aisle'],
+  ['escape_fallen_king_hollow', 'escape.king-lying-broken-across-the-aisle'],
+  ['escape_falling_king', 'escape.king-lying-broken-across-the-aisle'],
+  ['escape_falling_ceiling_chunks', 'escape.falling-ceiling-pieces'],
+  ['escape_falling_rubble_blocks', 'escape.falling-ceiling-pieces'],
+  ['escape_hero_broken_pillar_drums', 'escape.falling-ceiling-pieces'],
+  ['escape_doorway_boulder_heap', 'escape.falling-ceiling-pieces'],
+  ['escape_hero_doorway_frame', 'escape.doorway-at-the-end-of-the-gallery'],
+  ['escape_sand_cones', 'escape.sand-streams'],
+  ['escape_sand_flood_interior', 'escape.sand-streams'],
+  ['escape_sand_flood_ramp', 'escape.sand-streams'],
+
+  // Scorpion
+  ['scorpion.giant-scorpion', 'scorpion.giant-scorpion'],
+  ['scorpion.giant-scorpion-dust-fx', 'scorpion.giant-scorpion-dust-fx'],
+
+  // Hands & carried tools
+  ['T-A_torch', 'hands.in-the-hand-torch'],
+  ['T-B_prybar', 'hands.in-the-hand-pry-bar'],
+  ['T-C_sundisc', 'hands.in-the-hand-bronze-sun-disc'],
+  ['T-D_key', 'hands.in-the-hand-key'],
+  ['S07_key', 'hands.in-the-hand-key'],
+  ['T-E_mask', 'hands.in-the-hand-gold-burial-mask'],
+  ['T-F_gold_mask', 'hands.in-the-hand-gold-burial-mask'],
+  ['T-F_brush', 'hands.in-the-hand-brush'],
+  ['brush', 'hands.in-the-hand-brush'],
+  ['T-G_jewel', 'hands.in-the-hand-gold-scorpion-jewel'],
+  ['explorer_hand_mpfb_left', 'hands.walker-hands'],
+  ['explorer_hand_mpfb_right', 'hands.walker-hands'],
+  ['explorer_hands', 'hands.walker-hands'],
+  ['explorer_hands_pair', 'hands.walker-hands'],
+  ['torch_holder_wall', 'ramp.iron-wall-holders-for-the-walker-s-own-torch'],
+  ['torch_holder_standing', 'ramp.iron-wall-holders-for-the-walker-s-own-torch'],
+  ['torch_holder_stake', 'ramp.iron-wall-holders-for-the-walker-s-own-torch'],
+  ['belt_prybar_loop', 'hands.belt-with-a-loop-for-the-pry-bar'],
+  ['canvas_satchel', 'hands.canvas-satchel'],
+
+  // Shared dressed props (plainly covered by existing rows)
+  ['tomb_prop_camp_journal_lantern', 'camp.oil-lamp-on-the-table'],
+  ['tomb_prop_offering_bowl', 'treasury.gold-bowls-and-vessels'],
+  ['tomb_prop_scarab_relic', 'treasury.scarabs'],
+  ['tomb_prop_urn_terracotta', 'treasury.clay-jars-and-vases'],
+]);
+
+const PREFIX_TO_PART_ID: ReadonlyArray<readonly [string, string]> = [
+  ['ramp_arch_', 'ramp.painted-side-walls-of-the-ramp'],
+  ['ramp_flame_brazier_', 'ramp.braziers-and-fire-bowls'],
+  ['ramp_flame_ramp_torch_', 'ramp.wall-torches-in-holders'],
+  ['bridge_deck_plank_', 'bridge.stone-bridge-of-about-5-slabs'],
+  ['bridge_pendulum_blade_', 'bridge.half-moon-bronze-blades'],
+  ['bridge_pendulum_chains_', 'bridge.iron-chains'],
+  ['keyroom_torch_flame_', 'ramp.wall-torches-in-holders'],
+  ['gallery_fire_', 'ramp.wall-torches-in-holders'],
+  ['gallery_kings_inlay_', 'gallery.gold-kings-eight-designs'],
+];
+
+function lookupPartId(label: string): string | null {
+  if (registerMap.has(label)) return label;
+  const exact = MESH_TO_PART_ID.get(label);
+  if (exact && registerMap.has(exact)) return exact;
+  for (const [prefix, rowId] of PREFIX_TO_PART_ID) {
+    if (label.startsWith(prefix) && registerMap.has(rowId)) return rowId;
+  }
+  return null;
+}
+
+/**
+ * Resolve a canonical `parts/PARTS.json` row ID for an Object3D (or null if unmapped).
+ */
+export function resolveObjectPartId(
+  obj: THREE.Object3D,
+  ancestorPartId = '',
+): string | null {
+  const ud = obj.userData ?? {};
+  const candidates: string[] = [];
+  if (typeof ud.partId === 'string' && ud.partId.length > 0) candidates.push(ud.partId);
+  if (typeof ud.part === 'string' && ud.part.length > 0) candidates.push(ud.part);
+  if (obj.name && obj.name.length > 0) candidates.push(obj.name);
+  if (obj.parent?.name && obj.parent.name.length > 0) candidates.push(obj.parent.name);
+  if (ancestorPartId) candidates.push(ancestorPartId);
+
+  for (const c of candidates) {
+    const found = lookupPartId(c);
+    if (found) return found;
+  }
+  return null;
+}
+
+/**
+ * Walk `root` and stamp `userData.isStandIn` and `userData.standin` on every Mesh/Sprite
+ * strictly from `parts/PARTS.json` (skipping collider debug wireframes).
+ */
+export function syncStandInFlags(root: THREE.Object3D, skipRoot?: THREE.Object3D): void {
+  const visit = (obj: THREE.Object3D, ancestorPartId: string): void => {
+    if (obj === skipRoot || obj.userData?.colliderHelper === true) return;
+
+    const ownPartId =
+      typeof obj.userData?.partId === 'string' && obj.userData.partId.length > 0
+        ? obj.userData.partId
+        : typeof obj.userData?.part === 'string' && obj.userData.part.length > 0
+          ? obj.userData.part
+          : '';
+    const resolvedHere = resolveObjectPartId(obj, ancestorPartId);
+    const nextAncestor = resolvedHere ?? (ownPartId || ancestorPartId);
+
+    if (obj instanceof THREE.Mesh || obj instanceof THREE.Sprite) {
+      const canonical = resolvedHere;
+      const standin = isPartStandIn(canonical);
+      obj.userData = {
+        ...obj.userData,
+        ...(canonical ? { partId: canonical } : {}),
+        isStandIn: standin,
+        standin,
+      };
+    }
+
+    for (const child of obj.children) {
+      visit(child, nextAncestor);
+    }
+  };
+
+  visit(root, '');
+}
+
+export interface MeshInventoryRow {
+  unit: string;
+  resolvedPartId: string | null;
+  rawLabel: string;
+  parentName: string;
+  isStandIn: boolean;
+  meshCount: number;
+  visibleCount: number;
+}
+
+/**
+ * Collect every Mesh and Sprite under `root`, grouped by `(unit, resolvedPartId, rawLabel)`,
+ * for auditing unmapped meshes and verifying flag agreement with `parts/PARTS.json`.
+ */
+export function collectMeshInventory(
+  root: THREE.Object3D,
+  skipRoot?: THREE.Object3D,
+): MeshInventoryRow[] {
+  const map = new Map<string, MeshInventoryRow>();
+
+  const visit = (obj: THREE.Object3D, unitHint: string, partHint: string, visibleAbove: boolean): void => {
+    if (obj === skipRoot || obj.userData?.colliderHelper === true) return;
+    const isVisible = visibleAbove && obj.visible;
+    const nextUnit =
+      typeof obj.userData?.unit === 'string' && obj.userData.unit.length > 0
+        ? obj.userData.unit
+        : unitHint;
+    const resolvedHere = resolveObjectPartId(obj, partHint);
+    const nextPart =
+      resolvedHere ??
+      (typeof obj.userData?.partId === 'string' && obj.userData.partId.length > 0
+        ? obj.userData.partId
+        : partHint);
+
+    if (obj instanceof THREE.Mesh || obj instanceof THREE.Sprite) {
+      const rawLabel =
+        (typeof obj.userData?.partId === 'string' && obj.userData.partId) ||
+        (typeof obj.userData?.part === 'string' && obj.userData.part) ||
+        (obj.name && obj.name.length > 0 ? obj.name : '') ||
+        (obj.parent?.name && obj.parent.name.length > 0 ? obj.parent.name : 'unnamed');
+      const parentName = obj.parent?.name ?? '';
+      const isStandIn = obj.userData?.isStandIn === true || obj.userData?.standin === true;
+      const key = `${nextUnit}\0${resolvedHere ?? ''}\0${rawLabel}`;
+      let rec = map.get(key);
+      if (!rec) {
+        rec = {
+          unit: nextUnit,
+          resolvedPartId: resolvedHere,
+          rawLabel,
+          parentName,
+          isStandIn,
+          meshCount: 0,
+          visibleCount: 0,
+        };
+        map.set(key, rec);
+      }
+      rec.meshCount += 1;
+      if (isVisible) rec.visibleCount += 1;
+    }
+
+    for (const child of obj.children) {
+      visit(child, nextUnit, nextPart, isVisible);
+    }
+  };
+
+  visit(root, 'world', '', true);
+  return [...map.values()].sort(
+    (a, b) => a.unit.localeCompare(b.unit) || a.rawLabel.localeCompare(b.rawLabel),
+  );
+}

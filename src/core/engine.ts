@@ -1740,18 +1740,57 @@ export class Engine {
     let trisASample = 0;
 
     this.placeBlockoutCamera();
-    const pixels = this.sampler.draw(this.jitters, (j, target) => {
-      this.placeBlockoutCamera();
-      cam.setViewOffset(w, h, j.pixel[0], j.pixel[1], w, h);
-      this.renderer.setRenderTarget(target);
-      const callsBefore = counts.render.calls;
-      const trisBefore = counts.render.triangles;
-      this.renderer.render(this.scene, cam);
-      if (j.index === 0) {
-        callsASample = counts.render.calls - callsBefore;
-        trisASample = counts.render.triangles - trisBefore;
+    const isStandIns = this.blockout?.isStandInsDiagnosticActive() === true;
+    let pixels: Uint8Array;
+    if (isStandIns) {
+      const prevBg = this.scene.background;
+      const prevFog = this.scene.fog;
+      const blackBg = new THREE.Color(0x000000);
+      const singleJitter = [
+        {
+          index: 0,
+          count: 1,
+          pixel: [0, 0] as [number, number],
+          lens: [0, 0] as [number, number],
+          shutter: 0,
+        },
+      ];
+      try {
+        this.scene.background = blackBg;
+        this.scene.fog = null;
+        pixels = this.sampler.draw(
+          singleJitter,
+          (_j, target) => {
+            this.placeBlockoutCamera();
+            cam.clearViewOffset();
+            this.renderer.setRenderTarget(target);
+            const callsBefore = counts.render.calls;
+            const trisBefore = counts.render.triangles;
+            this.renderer.render(this.scene, cam);
+            callsASample = counts.render.calls - callsBefore;
+            trisASample = counts.render.triangles - trisBefore;
+          },
+          false,
+          read,
+        );
+      } finally {
+        this.scene.background = prevBg;
+        this.scene.fog = prevFog;
       }
-    }, true, read);
+    } else {
+      pixels = this.sampler.draw(this.jitters, (j, target) => {
+        this.placeBlockoutCamera();
+        cam.setViewOffset(w, h, j.pixel[0], j.pixel[1], w, h);
+        this.renderer.setRenderTarget(target);
+        const callsBefore = counts.render.calls;
+        const trisBefore = counts.render.triangles;
+        this.renderer.render(this.scene, cam);
+        if (j.index === 0) {
+          callsASample = counts.render.calls - callsBefore;
+          trisASample = counts.render.triangles - trisBefore;
+        }
+      }, true, read);
+    }
 
     const time = this.walkSim ? this.walkSim.state.tick : 0;
     this.lastPixels = pixels;
@@ -2197,6 +2236,13 @@ export class Engine {
       return { totalVisibleMeshes: 0, parts: [] };
     }
     return this.blockout.standinsInView(this.camera);
+  }
+
+  meshInventory() {
+    if (this.sceneKind !== 'blockout' || !this.blockout) {
+      return [];
+    }
+    return this.blockout.meshInventory();
   }
 
   /**
