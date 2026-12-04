@@ -950,6 +950,110 @@ export class BlockoutScene {
   }
 
   /**
+   * Temporarily swaps every mesh/sprite material to a deterministic 12-bit RGB ID
+   * (4 bits per channel, step 17/255) per unique `(unit, part)` stand-in key and pure black
+   * for non-stand-ins, returning the ID table and a restore callback.
+   */
+  applyStandInIdMaterials(): {
+    entries: Array<{ id: number; unit: string; part: string }>;
+    restore: () => void;
+  } {
+    const savedMeshes = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
+    const savedSprites = new Map<THREE.Sprite, THREE.SpriteMaterial>();
+    const tempMaterials: THREE.Material[] = [];
+
+    const blackMeshMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
+    const blackSpriteMat = new THREE.SpriteMaterial({ color: 0x000000 });
+    tempMaterials.push(blackMeshMat, blackSpriteMat);
+
+    const keyToId = new Map<string, number>();
+    const entries: Array<{ id: number; unit: string; part: string }> = [];
+    const idMeshMats = new Map<number, THREE.MeshBasicMaterial>();
+    const idSpriteMats = new Map<number, THREE.SpriteMaterial>();
+
+    const getId = (unit: string, part: string): number => {
+      const key = `${unit}\0${part}`;
+      const existing = keyToId.get(key);
+      if (existing !== undefined) return existing;
+      const id = entries.length + 1;
+      if (id >= 4095) return 4095;
+      keyToId.set(key, id);
+      entries.push({ id, unit, part });
+      const r = ((id >> 8) & 0xf) * 17;
+      const g = ((id >> 4) & 0xf) * 17;
+      const b = (id & 0xf) * 17;
+      const hex = (r << 16) | (g << 8) | b;
+      const meshMat = new THREE.MeshBasicMaterial({ color: hex });
+      const spriteMat = new THREE.SpriteMaterial({ color: hex });
+      idMeshMats.set(id, meshMat);
+      idSpriteMats.set(id, spriteMat);
+      tempMaterials.push(meshMat, spriteMat);
+      return id;
+    };
+
+    const visit = (obj: THREE.Object3D, unitHint: string, partHint: string): void => {
+      if (obj === this.colliderHelpersGroup || obj.userData?.colliderHelper === true) return;
+      const nextUnit =
+        typeof obj.userData?.unit === 'string' && obj.userData.unit.length > 0
+          ? obj.userData.unit
+          : unitHint;
+      const nextPart =
+        typeof obj.userData?.partId === 'string' && obj.userData.partId.length > 0
+          ? obj.userData.partId
+          : partHint;
+
+      const isStandIn = obj.userData?.isStandIn === true || obj.userData?.standin === true;
+      if (obj instanceof THREE.Mesh) {
+        savedMeshes.set(obj, obj.material);
+        if (isStandIn) {
+          const partLabel =
+            nextPart ||
+            (typeof obj.userData?.kingId === 'string' && obj.userData.kingId) ||
+            (typeof obj.userData?.part === 'string' && obj.userData.part) ||
+            (obj.name && obj.name.length > 0 ? obj.name : '') ||
+            (obj.parent?.name && obj.parent.name.length > 0 ? obj.parent.name : 'unnamed');
+          obj.material = idMeshMats.get(getId(nextUnit, partLabel))!;
+        } else {
+          obj.material = blackMeshMat;
+        }
+      } else if (obj instanceof THREE.Sprite) {
+        savedSprites.set(obj, obj.material);
+        if (isStandIn) {
+          const partLabel =
+            nextPart ||
+            (typeof obj.userData?.part === 'string' && obj.userData.part) ||
+            (obj.name && obj.name.length > 0 ? obj.name : '') ||
+            (obj.parent?.name && obj.parent.name.length > 0 ? obj.parent.name : 'unnamed');
+          obj.material = idSpriteMats.get(getId(nextUnit, partLabel))!;
+        } else {
+          obj.material = blackSpriteMat;
+        }
+      }
+
+      for (const child of obj.children) {
+        visit(child, nextUnit, nextPart);
+      }
+    };
+
+    visit(this.root, 'world', '');
+
+    return {
+      entries,
+      restore: () => {
+        for (const [mesh, mat] of savedMeshes.entries()) {
+          mesh.material = mat;
+        }
+        for (const [sprite, mat] of savedSprites.entries()) {
+          sprite.material = mat;
+        }
+        for (const m of tempMaterials) {
+          m.dispose();
+        }
+      },
+    };
+  }
+
+  /**
    * Lists every visible mesh/sprite flagged `standin` / `isStandIn` whose world bounds
    * intersect the given camera's view frustum, grouped by unit and part name.
    */
