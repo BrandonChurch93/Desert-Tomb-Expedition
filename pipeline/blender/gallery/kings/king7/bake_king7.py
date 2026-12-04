@@ -67,7 +67,7 @@ GASH_WANDER, GASH_WANDER_FREQ = float(os.environ.get("K7_GASH_WANDER", "0.075"))
 GASH_RAG, GASH_RAG_FREQ = float(os.environ.get("K7_GASH_RAG", "0.005")), 90.0            # the fine raggedness of the edges
 GASH_LIP_AT, GASH_LIP_W, GASH_LIP_H = 1.12, 0.15, 0.0005   # the raised rim: where (in half breadths), how broad, how high (metres)
 GASH_LIP_LIN = (1.0, 0.80, 0.42)                           # bare rubbed metal on the rim
-HAMMER_DEPTH, HAMMER_ROUGH = float(os.environ.get("K7_HAMMER_DEPTH", "0.0011")), float(os.environ.get("K7_HAMMER_ROUGH", "0.38"))  # round 16, take 4: 1.1 mm and 0.38 (swing 0.035 -> 0.058, the sheet's 0.059; round 15, take 3: 0.5 mm and 0.22).  the gold sheet's marks: their depth (metres, full swing) and the roughness's swing (round 12, take 1: 0.0004 and 0.10, which read smooth in the hall)
+HAMMER_DEPTH, HAMMER_ROUGH = float(os.environ.get("K7_HAMMER_DEPTH", "0.0012")), float(os.environ.get("K7_HAMMER_ROUGH", "0.42"))  # round 16, take 4: 1.1 mm and 0.38 (swing 0.035 -> 0.058, the sheet's 0.059; round 15, take 3: 0.5 mm and 0.22).  the gold sheet's marks: their depth (metres, full swing) and the roughness's swing (round 12, take 1: 0.0004 and 0.10, which read smooth in the hall)
 # round 13: the lid line (the sheet's is 0.82 of the lid's light, the mesh's groove gave 0.91): the build gives each lid vertex
 # its height over the line (k7_ld, in the lid's half heights) and the line's weight (k7_lw); the line is carved into the normal
 # map and darkened here. LID_W: its half breadth (half heights); LID_DEPTH: metres; LID_DARK: the share of GASH_LIN at its middle.

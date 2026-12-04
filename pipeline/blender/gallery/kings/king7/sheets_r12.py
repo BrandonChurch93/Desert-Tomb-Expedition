@@ -21,7 +21,7 @@ HAMMER_SIZE = float(os.environ.get("K7_HAMMER_SIZE", "0.85"))  # metres the gold
                     # (2.4 mm) is 6 px of the picture. Round 13, take 2: 0.40 m (13 hammer facets across, 31 mm each: they read as scales beside
                     # the sheet's brushed gold). Round 12, take 1: 1.5 m.
 _T4 = "take4" in os.path.basename(GEN["gold_hammer"])
-FINE_OVER, FINE_SOFT = float(os.environ.get("K7_FINE_OVER", "12.0" if _T4 else "40.0")), float(os.environ.get("K7_FINE_SOFT", "2.0" if _T4 else "3.0"))
+FINE_OVER, FINE_SOFT = float(os.environ.get("K7_FINE_OVER", "22.0" if _T4 else "40.0")), float(os.environ.get("K7_FINE_SOFT", "2.0" if _T4 else "3.0"))
 BROAD_SOFT = float(os.environ.get("K7_BROAD_SOFT", "120.0" if _T4 else "30.0"))
 DUST_SIZE = 1.2     # metres the dust sheet's picture spans
 
@@ -87,6 +87,9 @@ def hammer_tile(arr):
     # round 16, take 4 (short hammer marks, 14 to 18 px each, on a wavy ground with strong worn patches): the height keeps the marks
     # alone (less its blur over 12 px; over 40 px the wavy ground came through as marks of 20 to 45 mm, the facets' share rose from
     # 0.233 to 0.333), and the worn patches are taken broader (softened by 120 px), so that they lie over the facets' band.
+    # round 17, take 4 again (no new take): less its blur over 22 px, between round 16's two tries (12 px: facets' share 0.130; 40 px:
+    # 0.333). A blur over 22 px lets 0.82 of the 20 to 45 mm band through (12 px: 0.40), so the wavy ground comes back in part:
+    # facets' share 0.240, marks 6.6 across and 6.2 up mm (the sheet: 0.233, 8.1, 6.0; measure_gold_grain.py on the maps still).
     fine = relief(arr, FINE_OVER, FINE_SOFT)
     broad = relief(arr, 400.0, BROAD_SOFT)
     rub = np.clip(0.5 + 0.6 * (fine - 0.5) + 0.7 * (broad - 0.5), 0.0, 1.0)
