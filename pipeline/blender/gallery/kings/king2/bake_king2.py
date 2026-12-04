@@ -53,6 +53,7 @@ SHEET_BEARD = (76, 77, 115)
 # Follow-up 11: the beard's colour is the sheet's lit ridges (measure_sheet_8.py: the upper quarter by lightness of
 # the beard's blue-hued pixels, median sRGB (99, 100, 139); the grooves, the lower quarter, (56, 56, 91)), not the
 # mean over ridges and grooves. The stone is matt (roughness 0.80; 0.62 until then mirrored the warm hall).
+BEARD_HUE, BEARD_SAT, BEARD_VAL = 238.6, 1.28, 1.30   # follow-up 16: see the albedo's blue step
 BEARD_RIDGE, BEARD_GROOVE, BEARD_ROUGH = srgb(99, 100, 139), srgb(56, 56, 91), 0.80
 # Follow-up 11: surface sheets made with the workspace's picture generator, the sheet T-D and LOOK passed as
 # references (generated/RECIPE.md). They stay untouched; this script reads them and bakes what it makes of them.
@@ -332,7 +333,7 @@ def build_material(mat):
         nrm = gold_normal()   # no lumps: fine hammer marks, a few small dents, scratches
     elif name == "k2_eye":
         # the eyeballs: gold of a deeper tone and less polish, so the eyes read as open between the lids
-        col = g.mix(0.72, gold_col, GRIME)
+        col = g.mix(0.45, gold_col, GRIME)   # follow-up 16: 0.72 to 0.45 (the eyes out of the dark; the lids' edges carry the reading)
         rough, metal = 0.55, 0.6
         nrm = g.bump(g.noise(P, 90.0, 2.0), 0.05, 0.0006)
         if kob is not None and "k2_eye_rad" in kob.keys():
@@ -343,7 +344,7 @@ def build_material(mat):
             iz = M("ADD", M("MULTIPLY", w, d / er_), IRIS_DOWN)
             ir = M("SQRT", M("ADD", M("POWER", ix, 2.0), M("POWER", iz, 2.0)))
             iris = M("MAXIMUM", band(ir, IRIS_R - 0.07, IRIS_R + 0.07, 0.03), below(ir, 0.16, 0.22))
-            col = g.mix(M("MULTIPLY", iris, 0.9), col, GRIME)
+            col = g.mix(M("MULTIPLY", iris, 0.75), col, GRIME)   # follow-up 16: 0.9 to 0.75
             rough = M("ADD", rough, M("MULTIPLY", iris, 0.25))
             nrm = g.bump(M("MULTIPLY", iris, -1.0), 1.0, 0.006, normal=nrm)
     elif name in STONE:
@@ -418,9 +419,13 @@ def build_material(mat):
         # the jaw, in the horns' coil): a wide dark patina by the mesh's own occlusion over 0.30 m, in albedo and
         # roughness; the gold under it stays metal.
         ao3 = g.node("ShaderNodeAmbientOcclusion", samples=8, only_local=True)
-        ao3.inputs["Distance"].default_value = 0.30
-        deep = g.ramp(g.math("SUBTRACT", 1.0, ao3.outputs["AO"]), 0.22, 0.62)   # follow-up 15: 0.30 to 0.80 at 0.60 until then
-        col = g.mix(g.math("MULTIPLY", deep, 0.88), col, GRIME)
+        ao3.inputs["Distance"].default_value = 0.45   # follow-up 16: 0.30 to 0.45 m
+        deep = g.ramp(g.math("SUBTRACT", 1.0, ao3.outputs["AO"]), 0.14, 0.50)   # follow-up 16: 0.22 to 0.62 until then; follow-up 15: 0.30 to 0.80 at 0.60 until then
+        # follow-up 16: deeper on the body (the arms' hollows: under the crossed forearms, between arm and chest, under
+        # the cape's hem), lighter on the head (above the chin, z 0.0 in the world), where the eyes lay in the dark
+        wpos = g.node("ShaderNodeSeparateXYZ"); nt.links.new(geo.outputs["Position"], wpos.inputs[0])
+        on_head = g.ramp(wpos.outputs["Z"], -0.10, 0.05)
+        col = g.mix(g.math("MULTIPLY", deep, g.lerp(on_head, 0.97, 0.50)), col, GRIME)
         rough = g.lerp(g.math("MULTIPLY", deep, 0.4), rough, 0.72)
     rough = g.lerp(g.math("MULTIPLY", crease, 0.3), rough, 0.70)
     # The small folds (round the eyes, under the brow, beside the nose, between the fingers): a dark patina that is
@@ -620,6 +625,23 @@ def main():
     blue["albedo_before"]["moustache"] = blue_only(part["moustache"])[0]
     if "beard" in factors:
         rgb3[part["moustache"]] = from_lin(np.clip(to_lin(rgb3[part["moustache"]]) * factors["beard"], 0, 1))
+    # Follow-up 16: the beard's blue beside the sheet's in the same kind of picture. In the maps still (front, white
+    # light) the stones of the scales stand at the sheet's values (red 0.40 against 0.376, green 0.31 against 0.275,
+    # blue 0.29 against 0.29), and the beard stood under the sheet's: value 0.349 against 0.478, saturation 0.265
+    # against 0.29 (the whole beard on the sheet 0.34), hue 240.0 against 238.6 to 241.5 degrees. The beard's and
+    # the moustache's texels: the hue to the sheet's 238.6 degrees, saturation and value raised by BEARD_SAT, BEARD_VAL.
+    import colorsys as _cs
+    for name in ("beard", "moustache"):
+        v_ = enc(rgb3[part[name]]).astype(np.float64)
+        mx_, mn_ = v_.max(1), v_.min(1)
+        sat_ = np.clip((mx_ - mn_) / np.maximum(mx_, 1e-9) * BEARD_SAT, 0.0, 0.75)
+        val_ = np.clip(mx_ * BEARD_VAL, 0.0, 1.0)
+        hue_ = np.array([_cs.rgb_to_hsv(*q)[0] for q in np.clip(v_[::997], 0, 1)])
+        blue.setdefault("follow_up_16_hue_before_deg", {})[name] = round(float(np.median(hue_) * 360.0), 1)
+        r_, g_, b_ = _cs.hsv_to_rgb(BEARD_HUE / 360.0, 1.0, 1.0)
+        unit = np.array([r_, g_, b_])
+        out_ = val_[:, None] * (1.0 - sat_[:, None] * (1.0 - unit[None, :]))
+        rgb3[part[name]] = from_lin(lin(out_)).astype(np.float32) if not img_alb.is_float else lin(out_).astype(np.float32)
     for name in ("beard", "blue_scales", "moustache"):
         blue["albedo_now"][name] = blue_only(part[name])[0]
     def quarters(mask):

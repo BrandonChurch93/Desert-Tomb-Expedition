@@ -92,6 +92,7 @@ EYE_LID, EYE_FOLD = 0.15, 0.5           # how far MPFB's lids are closed (its ey
 EYE_TARGETS = 1.0   # a working switch: all of MPFB's eye targets at this part of their weights (1.0: as written below)
 LID_DROP = 0.03   # follow-up 12: 0.07 to 0.03 (open eyes) #  # how far the upper lid's edge is drawn down over the eyeball, part of the eyes' distance (follow-up 10)
                           # how far MPFB's lids are closed (its eye-height targets), follow-up 10
+MOUTH_DOWN = 0.25   # follow-up 16: MPFB's mouth-angles-down, 0.6 until then (the mouth read open and turned down)
 EYE_FULL = 0.065   # follow-up 12: 0.04 to 0.065 (the eyeball's dome stands fuller between the lids) #                        # the eyeball before its socket's push, part of the eyes' distance (follow-up 7)
 # how much more the hands' and the feet's own small forms stand out (follow-up 8); the hands less than the feet: at
 # 0.8 the finger joints read as knobs again
@@ -115,7 +116,7 @@ ANKLE_SMOOTH = 6                        # passes that even the ankle, where the 
 FINGER_PITCH = 0.018   # follow-up 14: the fingers' pitch down the fist, part of H (the sheet's, measure_sheet_13.py)
 KNUCKLE = 0.0045   # follow-up 12 (0.003 read as smooth rolls); follow-up 11: 0.003 (0.002 read as soft tubes) #                        # 0.004 until follow-up 10 (hard knuckles)
 SKULL_BACK = 0.55                       # the back half of the skull, drawn in under the cap (follow-up 7)
-NOSE_LONG, BROW_OUT, EYE_IN, FOLD_IN = 0.0, 0.18, 0.045, 0.07   # follow-up 13: BROW_OUT 0.15 to 0.18 (the heavy brow; 0.22 read as a block), EYE_IN 0.035 to 0.045 (the eyes set deeper) #  # follow-up 12: BROW_OUT 0.10 to 0.15 (a heavier ridge), EYE_IN 0.06 to 0.035 (the eyes less deep in their hollows) #  # the nose is not made longer: on the sheet it ends 0.035 H under the eyes, on the mesh 0.041 H   # the face's large form, parts of the eyes' distance (follow-up 7)
+NOSE_LONG, BROW_OUT, EYE_IN, FOLD_IN = 0.0, 0.14, 0.030, 0.07   # follow-up 16: BROW_OUT 0.18 to 0.14, EYE_IN 0.045 to 0.030 (the eyes out of the brow's deep shadow) #   # follow-up 13: BROW_OUT 0.15 to 0.18 (the heavy brow; 0.22 read as a block), EYE_IN 0.035 to 0.045 (the eyes set deeper) #  # follow-up 12: BROW_OUT 0.10 to 0.15 (a heavier ridge), EYE_IN 0.06 to 0.035 (the eyes less deep in their hollows) #  # the nose is not made longer: on the sheet it ends 0.035 H under the eyes, on the mesh 0.041 H   # the face's large form, parts of the eyes' distance (follow-up 7)
 LID_OUT, LID_CREASE = 0.095, 0.075   # LID_OUT 0.065 until follow-up 11 (the lids as form)
 # Follow-up 14 (ruled: the sheet is the target from its own view): the eye's opening as the front, level view has it,
 # the sheet's 0.094 d (measure_sheet_13.py); LID_LOW_SHARE of the closing is the lower lid's, the rest the upper's.
@@ -133,13 +134,15 @@ BEARD_LINE = ((0.0350, 0.8400), (0.0468, 0.8550))   # the upper edge's slant, (h
 BEARD_LINE_TOP = 0.8575                             # and its level end toward the ear
 BEARD_ON_JAW = 0.003   # follow-up 15: 6 mm to 3 mm (the blue's width at 0.850 H to the sheet's 0.112 H)
 BEARD_JAW_OUT = 0.055   # follow-up 15: the jaw's beard ends this far out (H): until then it ran on over the ears' lobes (0.128 to 0.133 H wide)
-BEARD_GROOVE_DEEP = 0.0020   # follow-up 15: m, each way: the strands' grooves (0.010 until then: 20 mm deep at 20 mm from ridge to ridge;
+BEARD_CROWN = 0.0015   # follow-up 16: m, the strand's crown before the beard's face
+BEARD_GROOVE_DEEP = 0.0045   # follow-up 16: m, the groove's foot behind the beard's face, 0.0020 each way until then #  # follow-up 15: m, each way: the strands' grooves (0.010 until then: 20 mm deep at 20 mm from ridge to ridge;
 #   measure_beard_15.py: of the rays from the beard's middle to the two flames 0.028 arrived, 0.425 were stopped by the next strand within 8.5 mm)
 BEARD_LOCK_DEEP = 0.006      # the three rows of locks (0.012 until then)
 JAW_STRAND, JAW_STRAND_PITCH = 0.0015, 0.020   # follow-up 15: the jaw's beard in strands: m each way, m from ridge to ridge (the beard's own)
-EAR_END, EAR_WIDE = 0.866, 0.16   # follow-up 15: the ears' lower end (H; the sheet's outline 0.865 to 0.870 H; the mesh's lobes hung to 0.845 H) and
+EAR_END, EAR_WIDE = 0.869, 0.16   # follow-up 16: 0.866 to 0.869 #   # follow-up 15: the ears' lower end (H; the sheet's outline 0.865 to 0.870 H; the mesh's lobes hung to 0.845 H) and
 #   how much wider the ears stand (the head with its ears 0.134 H; the sheet 0.138 H)
 #                               # m the jaw's beard stands out of the gold
+NECK_GOLD = 0.104   # follow-up 16: the gold's width under the ears at 0.865 H (H; the sheet 0.1057)
 LID_PLATE = 0.094   # follow-up 13: the upper lid's plate from its edge to the crease (measure_sheet_13.py: the sheet's opening 0.094 d, its plate 0.094 d), part of the eyes' distance
 CHEEK_WIDE, CHEEK_FULL = 0.03, 0.05   # follow-up 13: the cheeks broader and fuller, parts of the eyes' distance (the gold face at 0.870 H: sheet 0.1177 H, mesh before 0.1152 H; 0.13 gave 0.1258 H)
 NAILS = []
@@ -264,7 +267,10 @@ def make_body(H):
         ("nose/nose-scale-horiz-incr.target.gz", 0.9), ("nose/nose-scale-vert-incr.target.gz", 0.3),
         ("nose/nose-volume-incr.target.gz", 0.8), ("nose/nose-scale-depth-incr.target.gz", 0.8),   # a broad, strong nose (follow-up 7)
         ("nose/nose-hump-incr.target.gz", 0.4), ("nose/nose-width3-incr.target.gz", 0.4),
-        ("mouth/mouth-scale-horiz-incr.target.gz", 0.2), ("mouth/mouth-angles-down.target.gz", 0.6),
+        ("mouth/mouth-scale-horiz-incr.target.gz", 0.2), ("mouth/mouth-angles-down.target.gz", MOUTH_DOWN),
+        # follow-up 16: the stern closed line of the sheet: the corners turn down less, the lips are thinner and lie closed
+        ("mouth/mouth-lowerlip-volume-decr.target.gz", 0.6), ("mouth/mouth-upperlip-volume-decr.target.gz", 0.3),
+        ("mouth/mouth-scale-vert-decr.target.gz", 0.35),
         ("ears/l-ear-scale-incr.target.gz", 0.5), ("ears/r-ear-scale-incr.target.gz", 0.5),
         # follow-up 7: the fingers keep their own thickness (0.6 thicker read as rolls) and stand a little apart, so each
         # finger, its knuckle and its nail read; the hand as a whole is scaled by its bone (HAND)
@@ -873,14 +879,31 @@ def sculpt_face(bm, lmk, H):
         wgt = min(1.0, (abs(p.x) - x_in) / (0.004 * H)); wgt = wgt * wgt * (3 - 2 * wgt)
         if p.z < z_top:
             p.z += wgt * ((z_top - (z_top - p.z) * k_ear) - p.z)
-        if p.z < 0.866 * H:      # what still lies under the ears' end beside the jaw is drawn in to the jaw's width
-            kx = min(1.0, (0.866 * H - p.z) / (0.008 * H))
+        if p.z < EAR_END * H:      # what still lies under the ears' end beside the jaw is drawn in to the jaw's width
+            kx = min(1.0, (EAR_END * H - p.z) / (0.008 * H))
             p.x = math.copysign(x_in + (abs(p.x) - x_in) * (1.0 - 0.85 * kx), p.x)
         else:
             p.x += math.copysign((abs(p.x) - x_in) * EAR_WIDE, p.x)
         n_ear += 1
     print("K2 ears: lower end from %.4f H to %.4f H (%d vertices); the head with its ears now %.4f H"
           % (lo0 / H, EAR_END, n_ear, 2.0 * max(abs(v.co.x) for v in bm.verts if 0.85 * H < v.co.z < 0.93 * H and v.co.y > y_ear0 - 0.5 * d) / H))
+    # Follow-up 16: the gold between the beard's upper edge and the ears' lower end, to the sheet's 0.106 H at
+    # 0.865 H (0.120 H until then): the head's sides are drawn in there, whole from 0.861 to 0.866 H, fading to
+    # nothing at 0.856 H and at EAR_END.
+    x_neck = 0.5 * NECK_GOLD * H
+    for v in bm.verts:
+        p = v.co
+        if abs(p.x) <= x_neck or not (0.856 * H < p.z < EAR_END * H):
+            continue
+        if p.z < 0.861 * H:
+            wz = (p.z - 0.856 * H) / (0.005 * H)
+        elif p.z > 0.866 * H:
+            wz = (EAR_END * H - p.z) / ((EAR_END - 0.866) * H)
+        else:
+            wz = 1.0
+        wz = max(0.0, min(1.0, wz)); wz = wz * wz * (3 - 2 * wz)
+        p.x = math.copysign(x_neck + (abs(p.x) - x_neck) * (1.0 - 0.92 * wz), p.x)
+    print("K2 the gold at 0.865 H: %.4f H (the sheet 0.1057 H)" % (2.0 * max(abs(v.co.x) for v in bm.verts if abs(v.co.z - 0.865 * H) < 0.002 * H) / H))
     for k in ("eye_l", "eye_r"):
         # the eyeball goes back with its socket, a little less than the lids, so it stands full between them
         lmk[k] = lmk[k] + Vector((0.0, EYE_IN * d * 0.93 - EYE_FULL * d, 0.0))
@@ -1049,7 +1072,7 @@ def make_beard(bm, H, body_bvh, lmk):
     xc0, xc1 = MOUSTACHE_PATH[-1][0] - 0.002, MOUSTACHE_PATH[4][0] + 0.001
     zt_mid = (F_CHIN + 0.020 + 0.5 * dz) * H
     z_corner = (MOUSTACHE_PATH[4][1] + 0.004 + dz) * H
-    NU, NV = 37, 14     # 18 strands across, each a ridge between two grooves (follow-up 7: 12 straight ones read as a board)
+    NU, NV = 73, 14     # follow-up 16: four columns a strand (two until then: a zigzag) #  # 18 strands across, each a ridge between two grooves (follow-up 7: 12 straight ones read as a board)
     grid = []
     for iv in range(NV + 1):
         v = iv / NV
@@ -1081,7 +1104,9 @@ def make_beard(bm, H, body_bvh, lmk):
                 y = y_tuck * (1 - k) + y_free * k
             else:
                 y = y_free
-            y += (BEARD_GROOVE_DEEP if iu % 2 else -BEARD_GROOVE_DEEP) * min(1.0, v * 4)      # the beard's strands, cut as grooves
+            # follow-up 16: each strand a ridge with a flat crown between two narrow carved grooves (until then a zigzag,
+            # 2 mm each way): the groove's foot BEARD_GROOVE_DEEP behind, the shoulders and the crown BEARD_CROWN before
+            y += (BEARD_GROOVE_DEEP, -0.7 * BEARD_CROWN, -BEARD_CROWN, -0.7 * BEARD_CROWN)[iu % 4] * min(1.0, v * 4)
             y -= BEARD_LOCK_DEEP * (1.0 - abs(math.sin(math.pi * 3.0 * v))) * min(1.0, v * 4)   # three rows of locks, each standing out at its end
             row.append(Vector((x, y, z)))
         grid.append(row)
@@ -1090,16 +1115,25 @@ def make_beard(bm, H, body_bvh, lmk):
         for iu in range(NU - 1):
             f = bm.faces.new((vs[iv][iu], vs[iv + 1][iu], vs[iv + 1][iu + 1], vs[iv][iu + 1])); f.material_index = M_BEARD; SHELL.append(f); f.smooth = True
     # sides, foot and back close the beard as one shape
-    back = [[bm.verts.new(Vector((p.x * 0.9, max(p.y + 0.11, y_chin + 0.10), p.z))) for p in row] for row in grid]
+    # follow-up 16: the back and the top, which nothing sees, in faces four columns wide
+    back = [[(bm.verts.new(Vector((p.x * 0.9, max(p.y + 0.11, y_chin + 0.10), p.z))) if (iu % 4 == 0 or iv == NV) else None) for iu, p in enumerate(row)] for iv, row in enumerate(grid)]
     for iv in range(NV):
-        for iu in range(NU - 1):
-            f = bm.faces.new((back[iv][iu], back[iv][iu + 1], back[iv + 1][iu + 1], back[iv + 1][iu])); f.material_index = M_BEARD; SHELL.append(f)
+        for iu in range(0, NU - 1, 4):
+            f = bm.faces.new((back[iv][iu], back[iv][iu + 4], back[iv + 1][iu + 4], back[iv + 1][iu])); f.material_index = M_BEARD; SHELL.append(f)
         for iu, flip in ((0, False), (NU - 1, True)):
             q = (vs[iv][iu], back[iv][iu], back[iv + 1][iu], vs[iv + 1][iu])
             f = bm.faces.new(q[::-1] if flip else q); f.material_index = M_BEARD; SHELL.append(f)
     for iu in range(NU - 1):
         f = bm.faces.new((vs[NV][iu], back[NV][iu], back[NV][iu + 1], vs[NV][iu + 1])); f.material_index = M_BEARD; SHELL.append(f)
-        f = bm.faces.new((vs[0][iu], vs[0][iu + 1], back[0][iu + 1], back[0][iu])); f.material_index = M_BEARD; SHELL.append(f)
+    for iu in range(0, NU - 1, 4):
+        f = bm.faces.new(tuple(vs[0][iu:iu + 5]) + (back[0][iu + 4], back[0][iu])); f.material_index = M_BEARD; SHELL.append(f)
+    # the strands' shoulders and the grooves' feet are sharp edges, so each strand reads as carved
+    for iv in range(NV):
+        for iu in range(NU):
+            if iu % 4 != 2:
+                e = bm.edges.get((vs[iv][iu], vs[iv + 1][iu]))
+                if e is not None:
+                    e.smooth = False
     # Moustache (follow-up 9, by the sheet: measure_sheet_6.py and its rows). It starts under the nose's wings, sweeps
     # out and a little down over the upper lip to a corner beside the mouth, and from there its end hangs straight
     # down over the beard. (Until follow-up 9 it ran in one slant from the nose's tip to the jaw and stood 1.2 cm
