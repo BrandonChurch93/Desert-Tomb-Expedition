@@ -899,7 +899,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 - `/root/gallery_bay1_blender_builder` (own machine): Gallery sand-blend & aged-gold r9 (`1548de5`, alpha-feathered sand-over-stone shader, hammered gold shafts, 12-box dE 6.21/6.74, chroma 34.29 vs 34.26) merged; idle ready.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
-- `/root/ruling_audit_and_gate_builder` (own machine): running Task 41 (unified r9 stills, PARTS.json hash sync, 15-patch CIE Lab check beside LOOK/S08) to ~7:16 AM MT.
+- `/root/ruling_audit_and_gate_builder` (own machine): Task 41 (`fff22706`, unified r9 531/531 tests, gate 26 PASS/0 FAIL, look 15-patch dE 7.16/12-box 5.95, test 8.15/6.88) merged; idle ready.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): Pillars & Treasury r2 (`7262362`) & World VFX Polish r1 (`4009d76`, pure `src/`, soft motes/webs/flames, 394/394 tests, dist-check PASS) DONE; idle ready.
 - `/root/king2_mpfb_figure_builder` (own machine): room-adjacency visibility culling (`bbfa6359`, pure `src/`, 3.01M->89.7k tris from camp, 80/80 pixels identical, 504/504 tests) merged; idle ready.
@@ -907,7 +907,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/king3_mpfb_figure_builder` (own machine): King 3 geometry r9 (`eb87d5af`, 22 3D radiating sunburst crown spikes, un-hunched 8-deg posture, sharpened face, 531/531 tests) merged; idle ready.
 - `/root/gallery_architecture_builder` (own machine): Gallery mound/webs/flames r9 (`6c80e0d8`, feathered bell sand mound, soft gossamer cobwebs, fuller incandescent flames, look 12-box dE 7.37) merged; idle ready.
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; f18 addendum 2 (`6bb12002`) all green on room-culled `4ad6006`: walk 20/20, seal 18/18, rooms 56/56, messages 51/51 (4x faster); idle ready.
-- `/root/king8_mpfb_figure_builder` (own machine): running King 1 r9b fix (keeping tightened lotus crown & 3D cloisonne robe; fixing forehead/eye proportion & arm clearance) to ~7:16 AM MT.
+- `/root/king8_mpfb_figure_builder` (own machine): King 1 r9b (`17dd4b61`, arm clip fixed, jaw still compressed vs main; held unmerged on branch); idle ready.
 - `/root/king4_mpfb_figure_builder` (own machine): Preview 03 (`b33e9ce2`, 33s 1280x720 30fps silent unified 9-area walk clip, sha256 verified) landed; idle ready.
 
 ## Rounds
@@ -1806,6 +1806,7 @@ none
   - 6:40 AM MT: merged King 3 geometry r9 (eb87d5af: dramatic 3D radiating sunburst crown & un-hunched posture) onto main; waiting on sand-blend r9 & king1 sculpt r9.
   - 6:45 AM MT: merged Gallery sand-blend r9 (1548de5: alpha-feathered sand-to-flagstone shader & aged gold shafts, 12-box dE 6.21/6.74) onto main; waiting on king1 sculpt r9.
   - 7:03 AM MT: held king1-sculpt-r9 (5214e072) for forehead/arm fix (r9b); dispatched Task 41 on unified r9 (5d7e071); prepared Status 83.
+  - 7:16 AM MT: merged Task 41 (fff22706, 531/531 tests, gate 0 FAIL); r9 CIE Lab look 7.16/5.95 (sub-6!), test 8.15/6.88 (sub-7!); spawned 2 blind reviewers.
 
 ## From planning (Dec 1, 2026)
 
