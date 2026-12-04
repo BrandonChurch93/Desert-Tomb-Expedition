@@ -514,6 +514,8 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     skyLight.groundColor.setHex(skySpec.groundColor);
     skyLight.intensity = skySpec.strength;
     for (const m of lookMeshes) m.visible = on && !(clayOn && sheetMeshes.includes(m));
+    // the unit's flat haze ribbons give way to the look's own dust (their edges show as lines over the cliffs)
+    hazeMesh.visible = !on && !clayOn;
     for (const rm of rockMaterials) (rm.userData.campRockUniforms as { uRockDeep: { value: number } }).uRockDeep.value = on ? 1 : 0;
     refreshLookLevels();
   };
@@ -545,7 +547,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   const setClay = (on: boolean): void => {
     clayOn = on;
     for (const m of sheetMeshes) m.visible = lookOn && !on;
-    hazeMesh.visible = !on;
+    hazeMesh.visible = !on && !lookOn;
     motesMesh.visible = !on;
     flameCoreMesh.visible = !on;
     flameOuterMesh.visible = !on;

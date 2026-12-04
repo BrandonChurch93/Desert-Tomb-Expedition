@@ -55,7 +55,7 @@ export const CAMP_LOOK = {
     streamerHeightM: [0.2, 0.6] as const,
     streamerLengthM: [3.0, 8.0] as const,
     cliffFootCount: 16,
-    cliffFootOpacity: 0.07,
+    cliffFootOpacity: 0.11,
     cliffFootHeightM: [1.6, 4.2] as const,
     windDir: [-0.822, 0.57] as const,
     driftMps: 0.55,
@@ -385,6 +385,8 @@ export function createCampRedRockMaterial(
           rock *= 1.0 - uRockGap.w * (1.0 - smoothstep(0.2 * uRockGap.z, uRockGap.z, distance(p.xz, uRockGap.xy)));
           // the cliff mass stands in its own shade (its sun shadow is not drawn): faces turned to the sun are held down
           rock *= 1.0 - uRockSun.w * smoothstep(0.0, 0.3, dot(normalize(vCampWorldN), uRockSun.xyz));
+          // ledge tops and shoulders on the camp's side lie in the cliff's own shade too (no bright slivers along them)
+          rock *= 1.0 - 0.9 * max(uRockOpen, uRockDeep) * smoothstep(0.0, 0.12, dot(normalize(vCampWorldN), uRockSun.xyz));
           // faces the low sun strikes: deep red-orange; in the clefts: brown-violet and dark
           float campLit = smoothstep(0.05, 0.5, dot(normalize(vCampWorldN), uRockSun.xyz)) * uRockOpen;
           rock = mix(rock, rock * uRockSunlit * 1.25, campLit * smoothstep(0.5, 0.9, campOpen));
@@ -394,12 +396,14 @@ export function createCampRedRockMaterial(
           // behind the mouth face, inside the canyon: deep shade, brown-violet (metres behind the face, along its normal)
           float campBehind = -dot(p.xz - uRockGap.xy, vec2(0.5736, 0.8192));
           rock = mix(rock, uRockCleft * 0.42, 0.86 * smoothstep(0.2, 4.5, campBehind) * uRockDeep);
+          // the masses: dusty sandstone, a little greyer than the paint
+          rock = mix(rock, vec3(dot(rock, vec3(0.3, 0.5, 0.2))) * vec3(1.08, 0.94, 0.86), 0.26 * uRockOpen);
           diffuseColor.rgb = rock;
         }`,
       );
   };
   m.userData.campRockUniforms = uniforms;
-  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v7' : 'camp_look_red_rock_v7');
+  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v10' : 'camp_look_red_rock_v10');
   return m;
 }
 
@@ -419,11 +423,12 @@ export function createCampSunGlare(sunDir: THREE.Vector3, centre: THREE.Vector3)
       uStrength: { value: g.strength },
       uRays: { value: g.rayCount },
     },
-    vertexShader: /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    vertexShader: /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position.z = 0.0; }`,
     fragmentShader: /* glsl */ `
       varying vec2 vUv; uniform vec3 uColor; uniform float uStrength; uniform float uRays;
       float h1(float x) { return fract(sin(x * 91.3458) * 47453.5453); }
-      float n1(float x) { float i = floor(x); float f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(h1(i), h1(i + 1.0), f); }
+      // noise round the circle: it closes on itself after per steps (no seam where the angle wraps)
+      float n1(float x, float per) { float i = floor(x); float f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(h1(mod(i, per)), h1(mod(i + 1.0, per)), f); }
       void main() {
         vec2 d = (vUv - 0.5) * 2.0;
         float r = length(d);
@@ -433,7 +438,9 @@ export function createCampSunGlare(sunDir: THREE.Vector3, centre: THREE.Vector3)
         // no drawn disc and no star: a broad bloom that falls off evenly, and a few wide soft shafts through the dust
         float core = 2.4 * exp(-r * r * 240.0) + 1.5 * exp(-r * 13.0);
         float halo = 0.85 * exp(-r * 5.5) + 0.06 * fall;
-        float ray = pow(n1(a * uRays / 6.2832 + 3.0), 1.5) * 0.7 + pow(n1(a * uRays * 2.3 / 6.2832 + 9.0), 2.0) * 0.3;
+        float turn = a / 6.2832 + 0.5;
+        float fine = floor(uRays * 2.3 + 0.5);
+        float ray = pow(n1(turn * uRays, uRays), 1.5) * 0.7 + pow(n1(turn * fine, fine), 2.0) * 0.3;
         float rays = ray * pow(1.0 - r, 1.2) * smoothstep(0.03, 0.3, r) * 0.8;
         float v = (core + halo + rays) * uStrength;
         // the middle is pale; the glow and shafts keep the warm colour of the dust
@@ -551,9 +558,9 @@ export function createCampBlowingSand(
         z: c[2] + b.windDir[1] * len * 0.42,
         y: c[1] - 0.1,
         len,
-        h: range(0.35, 0.8),
+        h: range(0.7, 1.4),
         yaw: windYaw + range(-0.12, 0.12),
-        bright: 1.25 * towardSun(c[0], c[2]),
+        bright: 1.1 * towardSun(c[0], c[2]),
       };
     }
     const x = range(6, 34);
