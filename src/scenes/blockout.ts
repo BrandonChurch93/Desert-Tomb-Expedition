@@ -17,6 +17,11 @@
 
 import * as THREE from 'three';
 import {
+  collectMeshInventory,
+  syncStandInFlags,
+  type MeshInventoryRow,
+} from '../parts/register';
+import {
   LAYOUT_AREAS,
   buildLayoutColliders,
   type BoxCollider,
@@ -167,19 +172,9 @@ export interface MechanismVisualRefs {
 /** Pure-code planned parts currently `state: "built"` (empty while all 101 parts are staging in code / stand-ins). */
 export const PURE_CODE_BUILT_PART_IDS: ReadonlySet<string> = new Set();
 
-function isBuiltAssetOrPureCodePart(userData: Record<string, unknown> | undefined): boolean {
-  if (!userData) return false;
-  if (userData.blenderAsset === true) return true;
-  if (typeof userData.partId === 'string' && PURE_CODE_BUILT_PART_IDS.has(userData.partId)) {
-    return true;
-  }
-  return false;
-}
-
 /**
- * Stamps `standin` and `isStandIn` on an object tree without erasing existing metadata.
- * Staging in code is marked `true` (stand-in), except parts in `PURE_CODE_BUILT_PART_IDS`
- * or loaded Blender assets (`blenderAsset: true`).
+ * Stamps `standin` and `isStandIn` on an object tree strictly from `parts/PARTS.json`
+ * via `syncStandInFlags`, without erasing existing metadata.
  */
 function markBuiltTree(
   root: THREE.Object3D,
@@ -187,18 +182,15 @@ function markBuiltTree(
 ): THREE.Mesh[] {
   const meshes: THREE.Mesh[] = [];
   root.traverse((obj) => {
-    const merged: Record<string, unknown> = {
+    obj.userData = {
       ...extraUserData,
       ...obj.userData,
     };
-    const isBuilt = isBuiltAssetOrPureCodePart(merged);
-    merged.standin = !isBuilt;
-    merged.isStandIn = !isBuilt;
-    obj.userData = merged;
     if (obj instanceof THREE.Mesh) {
       meshes.push(obj);
     }
   });
+  syncStandInFlags(root);
   return meshes;
 }
 
@@ -523,10 +515,7 @@ export class BlockoutScene {
       // Replace gallery's simplified scorpion placeholder with the upgraded articulated ScorpionRig.
       gallery.group.remove(gallery.scorpionMesh);
       const galleryOnlyMeshes = gallery.meshes.filter((m) => m !== gallery.scorpionMesh);
-      for (const m of galleryOnlyMeshes) {
-        const isBuilt = isBuiltAssetOrPureCodePart(m.userData);
-        m.userData = { ...m.userData, standin: !isBuilt, isStandIn: !isBuilt };
-      }
+      syncStandInFlags(gallery.group);
 
       const scorpionMeshes = markBuiltTree(this.scorpionRig.root, { areaId: area.id });
       gallery.group.add(this.scorpionRig.root);
@@ -890,10 +879,13 @@ export class BlockoutScene {
   private standInsDiagnosticActive = false;
   private savedMaterials = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
   private savedSpriteMaterials = new Map<THREE.Sprite, THREE.SpriteMaterial>();
+  private savedPointsMaterials = new Map<THREE.Points, THREE.Material | THREE.Material[]>();
   private standInDiagMat: THREE.MeshBasicMaterial | null = null;
   private builtDiagMat: THREE.MeshBasicMaterial | null = null;
   private standInSpriteDiagMat: THREE.SpriteMaterial | null = null;
   private builtSpriteDiagMat: THREE.SpriteMaterial | null = null;
+  private standInPointsDiagMat: THREE.PointsMaterial | null = null;
+  private builtPointsDiagMat: THREE.PointsMaterial | null = null;
 
   setShowColliders(visible: boolean): void {
     this.colliderHelpersGroup.visible = visible;
@@ -924,8 +916,30 @@ export class BlockoutScene {
         this.builtSpriteDiagMat = new THREE.SpriteMaterial({ color: 0x0d0d0d });
         this.disposables.push(this.builtSpriteDiagMat);
       }
+      if (!this.standInPointsDiagMat) {
+        this.standInPointsDiagMat = new THREE.PointsMaterial({
+          color: 0xff008c,
+          size: 2,
+          sizeAttenuation: false,
+          transparent: false,
+          blending: THREE.NormalBlending,
+        });
+        this.disposables.push(this.standInPointsDiagMat);
+      }
+      if (!this.builtPointsDiagMat) {
+        this.builtPointsDiagMat = new THREE.PointsMaterial({
+          color: 0x0d0d0d,
+          size: 2,
+          sizeAttenuation: false,
+          transparent: false,
+          blending: THREE.NormalBlending,
+        });
+        this.disposables.push(this.builtPointsDiagMat);
+      }
       this.savedMaterials.clear();
       this.savedSpriteMaterials.clear();
+      this.savedPointsMaterials.clear();
+      syncStandInFlags(this.root, this.colliderHelpersGroup);
       this.root.traverse((obj) => {
         if (obj === this.colliderHelpersGroup || obj.userData?.colliderHelper === true) return;
         const isStandIn = obj.userData?.isStandIn === true || obj.userData?.standin === true;
@@ -935,6 +949,9 @@ export class BlockoutScene {
         } else if (obj instanceof THREE.Sprite) {
           this.savedSpriteMaterials.set(obj, obj.material);
           obj.material = isStandIn ? this.standInSpriteDiagMat! : this.builtSpriteDiagMat!;
+        } else if (obj instanceof THREE.Points) {
+          this.savedPointsMaterials.set(obj, obj.material);
+          obj.material = isStandIn ? this.standInPointsDiagMat! : this.builtPointsDiagMat!;
         }
       });
     } else {
@@ -946,11 +963,157 @@ export class BlockoutScene {
         sprite.material = mat;
       }
       this.savedSpriteMaterials.clear();
+      for (const [points, mat] of this.savedPointsMaterials.entries()) {
+        points.material = mat;
+      }
+      this.savedPointsMaterials.clear();
     }
   }
 
   isStandInsDiagnosticActive(): boolean {
     return this.standInsDiagnosticActive;
+  }
+
+  /**
+   * Temporarily swaps every mesh/sprite material to a deterministic 12-bit RGB ID
+   * (4 bits per channel, step 17/255) per unique `(unit, part)` stand-in key and pure black
+   * for non-stand-ins, returning the ID table and a restore callback.
+   */
+  applyStandInIdMaterials(): {
+    entries: Array<{ id: number; unit: string; part: string }>;
+    restore: () => void;
+  } {
+    syncStandInFlags(this.root, this.colliderHelpersGroup);
+    const savedMeshes = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
+    const savedSprites = new Map<THREE.Sprite, THREE.SpriteMaterial>();
+    const savedPoints = new Map<THREE.Points, THREE.Material | THREE.Material[]>();
+    const tempMaterials: THREE.Material[] = [];
+
+    const blackMeshMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
+    const blackSpriteMat = new THREE.SpriteMaterial({ color: 0x000000 });
+    const blackPointsMat = new THREE.PointsMaterial({
+      color: 0x000000,
+      size: 2,
+      sizeAttenuation: false,
+      transparent: false,
+      blending: THREE.NormalBlending,
+    });
+    tempMaterials.push(blackMeshMat, blackSpriteMat, blackPointsMat);
+
+    const keyToId = new Map<string, number>();
+    const entries: Array<{ id: number; unit: string; part: string }> = [];
+    const idMeshMats = new Map<number, THREE.MeshBasicMaterial>();
+    const idSpriteMats = new Map<number, THREE.SpriteMaterial>();
+    const idPointsMats = new Map<number, THREE.PointsMaterial>();
+
+    const getId = (unit: string, part: string): number => {
+      const key = `${unit}\0${part}`;
+      const existing = keyToId.get(key);
+      if (existing !== undefined) return existing;
+      const id = entries.length + 1;
+      if (id >= 4095) return 4095;
+      keyToId.set(key, id);
+      entries.push({ id, unit, part });
+      const r = ((id >> 8) & 0xf) * 17;
+      const g = ((id >> 4) & 0xf) * 17;
+      const b = (id & 0xf) * 17;
+      const hex = (r << 16) | (g << 8) | b;
+      const meshMat = new THREE.MeshBasicMaterial({ color: hex });
+      const spriteMat = new THREE.SpriteMaterial({ color: hex });
+      const pointsMat = new THREE.PointsMaterial({
+        color: hex,
+        size: 2,
+        sizeAttenuation: false,
+        transparent: false,
+        blending: THREE.NormalBlending,
+      });
+      idMeshMats.set(id, meshMat);
+      idSpriteMats.set(id, spriteMat);
+      idPointsMats.set(id, pointsMat);
+      tempMaterials.push(meshMat, spriteMat, pointsMat);
+      return id;
+    };
+
+    const visit = (obj: THREE.Object3D, unitHint: string, partHint: string): void => {
+      if (obj === this.colliderHelpersGroup || obj.userData?.colliderHelper === true) return;
+      const nextUnit =
+        typeof obj.userData?.unit === 'string' && obj.userData.unit.length > 0
+          ? obj.userData.unit
+          : unitHint;
+      const nextPart =
+        typeof obj.userData?.partId === 'string' && obj.userData.partId.length > 0
+          ? obj.userData.partId
+          : partHint;
+
+      const isStandIn = obj.userData?.isStandIn === true || obj.userData?.standin === true;
+      if (obj instanceof THREE.Mesh) {
+        savedMeshes.set(obj, obj.material);
+        if (isStandIn) {
+          const partLabel =
+            nextPart ||
+            (typeof obj.userData?.kingId === 'string' && obj.userData.kingId) ||
+            (typeof obj.userData?.part === 'string' && obj.userData.part) ||
+            (obj.name && obj.name.length > 0 ? obj.name : '') ||
+            (obj.parent?.name && obj.parent.name.length > 0 ? obj.parent.name : 'unnamed');
+          obj.material = idMeshMats.get(getId(nextUnit, partLabel))!;
+        } else {
+          obj.material = blackMeshMat;
+        }
+      } else if (obj instanceof THREE.Sprite) {
+        savedSprites.set(obj, obj.material);
+        if (isStandIn) {
+          const partLabel =
+            nextPart ||
+            (typeof obj.userData?.part === 'string' && obj.userData.part) ||
+            (obj.name && obj.name.length > 0 ? obj.name : '') ||
+            (obj.parent?.name && obj.parent.name.length > 0 ? obj.parent.name : 'unnamed');
+          obj.material = idSpriteMats.get(getId(nextUnit, partLabel))!;
+        } else {
+          obj.material = blackSpriteMat;
+        }
+      } else if (obj instanceof THREE.Points) {
+        savedPoints.set(obj, obj.material);
+        if (isStandIn) {
+          const partLabel =
+            nextPart ||
+            (typeof obj.userData?.part === 'string' && obj.userData.part) ||
+            (obj.name && obj.name.length > 0 ? obj.name : '') ||
+            (obj.parent?.name && obj.parent.name.length > 0 ? obj.parent.name : 'unnamed');
+          obj.material = idPointsMats.get(getId(nextUnit, partLabel))!;
+        } else {
+          obj.material = blackPointsMat;
+        }
+      }
+
+      for (const child of obj.children) {
+        visit(child, nextUnit, nextPart);
+      }
+    };
+
+    visit(this.root, 'world', '');
+
+    return {
+      entries,
+      restore: () => {
+        for (const [mesh, mat] of savedMeshes.entries()) {
+          mesh.material = mat;
+        }
+        for (const [sprite, mat] of savedSprites.entries()) {
+          sprite.material = mat;
+        }
+        for (const [points, mat] of savedPoints.entries()) {
+          points.material = mat;
+        }
+        for (const m of tempMaterials) {
+          m.dispose();
+        }
+      },
+    };
+  }
+
+  meshInventory(): MeshInventoryRow[] {
+    syncStandInFlags(this.root, this.colliderHelpersGroup);
+    return collectMeshInventory(this.root, this.colliderHelpersGroup);
   }
 
   /**
@@ -961,6 +1124,7 @@ export class BlockoutScene {
     totalVisibleMeshes: number;
     parts: Array<{ unit: string; part: string; meshes: number }>;
   } {
+    syncStandInFlags(this.root, this.colliderHelpersGroup);
     camera.updateMatrixWorld(true);
     const projScreenMatrix = new THREE.Matrix4().multiplyMatrices(
       camera.projectionMatrix,

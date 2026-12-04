@@ -8,6 +8,7 @@
 // platform's centre.  Each is one mesh with one material and no emissive.
 
 import * as THREE from 'three';
+import { isPartStandIn } from '../../parts/register';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { BURIAL_BOUNDS, BURIAL_DAIS, BURIAL_SARCOPHAGUS, type Vec3 } from './spec';
 
@@ -185,7 +186,9 @@ export function mountBurialProp(
   const origin = BURIAL_PROP_ORIGIN[id];
   model.name = BURIAL_PROP_LOADED_NAME[id];
   model.position.set(origin[0], origin[1], origin[2]);
-  model.userData = { ...model.userData, isStandIn: false, standin: false, kind: 'hero_prop', inWork: true };
+  const propPartId = id === 'mummy' ? 'burial.wrapped-body' : 'burial.dark-heaps-of-small-pieces-beside-the-platform';
+  const propStandIn = isPartStandIn(propPartId);
+  model.userData = { ...model.userData, partId: propPartId, isStandIn: propStandIn, standin: propStandIn, kind: 'hero_prop', inWork: true };
   burialGroup.add(model);
   return meshes;
 }
