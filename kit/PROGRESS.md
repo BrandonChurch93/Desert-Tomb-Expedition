@@ -915,7 +915,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/king2_mpfb_figure_builder` (own machine): King 2 r10b (`46df5e3d`, tight inward-curling ram horns, 531/531 tests, stills unrendered at limit) held unmerged pending visual check; idle.
 - `/root/king6_mpfb_figure_builder` (own machine): running King 6 (`left_2`) rule-16 Take 2 (pale champagne gold, ivory crown tower, turquoise+lapis bezel inlays, sculpted face/beard/shoulders) to ~10:42 AM MT.
 - `/root/king3_mpfb_figure_builder` (own machine): King 3 geometry r9 (`eb87d5af`, 22 3D radiating sunburst crown spikes, un-hunched 8-deg posture, sharpened face, 531/531 tests) merged; idle ready.
-- `/root/gallery_architecture_builder` (own machine): running r14A atmosphere (richer torch radiance, diagonal shafts in billowing dust, backlit dusty cobwebs, sharp masonry rubble) to ~10:32 AM MT.
+- `/root/gallery_architecture_builder` (own machine): r14A atmosphere (`1b37bfd3`, diagonal shafts, billowing dust, backlit webs, masonry rubble, look dE 7.48/6.19 record, 531/531 tests) merged; idle.
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; f18 addendum 2 (`6bb12002`) all green on room-culled `4ad6006`: walk 20/20, seal 18/18, rooms 56/56, messages 51/51 (4x faster); idle ready.
 - `/root/king8_mpfb_figure_builder` (own machine): King 1 r10b (`d15ac65`, natural human pharaoh head, turquoise brow band, 10-petal lotus crown, 3D cloisonne robe, 531/531 tests) merged; idle ready.
 - `/root/king4_mpfb_figure_builder` (own machine): Preview 03 (`b33e9ce2`, 33s 1280x720 30fps silent unified 9-area walk clip, sha256 verified) landed; idle ready.
@@ -1853,6 +1853,7 @@ none
   - 10:19 AM MT: manager heads-up (10:18 AM MT): Addendum 010 (~1 h out) will update gallery layout.json to 9 kings/side (King 6/2 at door, King 3 leaning at left 2); nothing changed until on main.
   - 10:19 AM MT: Round 14A updated: keep shattered stone look reusable, spend no work on King 3 rubble placement/pillar contact at left 3; 14A lighting/rays/cobwebs and 14B stone/plinths continue as dispatched.
   - 10:22 AM MT: King 6 Take 1 (1f3ce26d) blind reviews vs T-E: 5.0 & 5.5/10 standalone, both 5.5/10 closeness; dispatched Take 2 (champagne gold, ivory crown tower, turquoise+lapis bezels, sculpted face/beard/shoulders).
+  - 10:28 AM MT: merged Gallery r14A atmosphere (1b37bfd3: diagonal rays, billowing dust, backlit cobwebs, masonry rubble, look dE 7.48/6.19 record, test 8.05/6.90, 531/531 tests); waiting on r14B (~10:31).
 
 ## From planning (Dec 1, 2026)
 
