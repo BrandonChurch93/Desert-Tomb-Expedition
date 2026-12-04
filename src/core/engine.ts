@@ -1496,7 +1496,7 @@ export class Engine {
           this.walkSim.state.mechanisms.maskLifted = false;
         }
         this.blockout?.burialUnit?.setLidSlide(1);
-        this.setCamera([-0.62, -1.62, -110.62], [0.0, -2.475, -111.188], 32.0);
+        this.setCamera([-0.42, -1.38, -110.72], [0.0, -2.5, -111.16], 30.0);
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }
