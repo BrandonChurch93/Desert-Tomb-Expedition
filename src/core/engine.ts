@@ -1390,9 +1390,10 @@ export class Engine {
     this.carriedTorchActive = false;
     if (this.carriedTorchLight) this.carriedTorchLight.intensity = 0;
 
+    const stillTick = view === 'bridge.test' ? 13 : PHASE3_STILL_TICK;
     const s = this.walkSim.state;
-    s.tick = PHASE3_STILL_TICK;
-    this.clock.tick = PHASE3_STILL_TICK;
+    s.tick = stillTick;
+    this.clock.tick = stillTick;
     s.areaId = view === 'bridge.test' ? '5' : '6';
     const m = s.mechanisms;
     m.escapeActive = false;
@@ -1416,9 +1417,16 @@ export class Engine {
     // S07 is seen from the way in, so that door stays up; the far door is shut
     if (view === 'keyroom.test') this.blockout.keyroomUnit.setDoorsShut(false, true);
 
+    if (view === 'bridge.test') {
+      const torchLight = this.ensureCarriedTorchLight();
+      torchLight.intensity = 3.2;
+      torchLight.distance = 11.5;
+      this.carriedTorchActive = true;
+    }
+
     const c = UNIT_TEST_CAMERAS[view];
     const cam = this.setCamera(c.p, c.lookAt, c.vfovDeg);
-    return { view, tick: PHASE3_STILL_TICK, camera: cam };
+    return { view, tick: stillTick, camera: cam };
   }
 
   /** Configure one of the Phase 3 Review Stop 1 views (`gallery.look`, `gallery.test`, `hands.test`, `scorpion.test`). */

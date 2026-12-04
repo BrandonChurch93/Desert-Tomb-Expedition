@@ -90,13 +90,6 @@ export const IRON_TORCH_HOLDERS: readonly IronHolder[] = [
     note: 'Wall iron holder on the near ledge of the blade bridge.',
   },
   {
-    id: 'holder_bridge_far',
-    areaId: '5',
-    unit: 'bridge',
-    position: [-2.55, -2.0, -64.4],
-    note: 'Wall iron holder on the far ledge of the blade bridge.',
-  },
-  {
     id: 'holder_keyroom',
     areaId: '6',
     unit: 'keyroom',

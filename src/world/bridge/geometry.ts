@@ -252,48 +252,46 @@ function addBox(
   });
 }
 
-/** Builds a heavy sculpted half-moon aged-bronze pendulum blade with spine bar, shackle rings, half-disc boss, and 13 radial sunburst relief ribs (matching S06). */
+/** Builds a thin sculpted half-moon bronze pendulum blade with smooth curved arc, thick spine bar, shackle rings, small half-sun hub, and plain straight radial rays (matching S06). */
 function buildSingleBladeGeometry(
   spec: PendulumBladeSpec,
   curveSegments: number,
 ): THREE.BufferGeometry {
   const parts: GeometryPart[] = [];
-  const halfW = spec.width * 0.56; // 0.84 m wide heavy crescent
-  const depth = spec.depth * 1.12; // 0.784 m deep arc
-  const thick = spec.thickness * 1.1; // 0.088 m thick body
+  const halfW = spec.width * 0.5; // 0.75 m half-width (1.50 m full width per spec.ts)
+  const depth = spec.depth; // 0.70 m deep smooth half-moon arc
+  const thick = 0.036; // thin forged bronze blade body
+  const arcSegs = Math.max(36, curveSegments); // silky smooth curved arc with no visible polygon corners
 
-  // Half-moon crescent silhouette centred vertically around local y = 0
-  // Slight upward wing tips at the outer corners matching S06's axe-crescent silhouette
-  const topY = depth * 0.46;
+  // Clean half-moon silhouette: straight top edge + smooth semicircular arc below
+  const topY = depth * 0.45;
   const shape = new THREE.Shape();
-  shape.moveTo(-halfW, topY + 0.06);
-  shape.lineTo(-halfW * 0.82, topY);
-  shape.lineTo(halfW * 0.82, topY);
-  shape.lineTo(halfW, topY + 0.06);
-  for (let i = 0; i <= curveSegments; i++) {
-    const angle = (i / curveSegments) * Math.PI; // 0 (right) -> PI (left)
+  shape.moveTo(-halfW, topY);
+  shape.lineTo(halfW, topY);
+  for (let i = 0; i <= arcSegs; i++) {
+    const angle = (i / arcSegs) * Math.PI; // 0 (right) -> PI (left)
     const x = Math.cos(angle) * halfW;
-    const y = topY + 0.06 - Math.sin(angle) * (depth + 0.04);
+    const y = topY - Math.sin(angle) * depth;
     shape.lineTo(x, y);
   }
   shape.closePath();
 
   const extrude = new THREE.ExtrudeGeometry(shape, {
-    depth: thick * 0.56,
+    depth: thick * 0.55,
     bevelEnabled: true,
-    bevelThickness: thick * 0.22,
-    bevelSize: 0.032,
+    bevelThickness: thick * 0.28,
+    bevelSize: 0.015,
     bevelSegments: 2,
-    curveSegments,
+    curveSegments: arcSegs,
   });
-  extrude.translate(0, 0, -thick * 0.28);
-  // Normalize planar UVs on the crescent face to [0..1] for aged-bronze + worn-edge mapping
+  extrude.translate(0, 0, -thick * 0.275);
+  // Normalize planar UVs on the crescent face to [0..1] (top spine v=0, bottom curved edge v=1 with flipY=false)
   const posAttr = extrude.getAttribute('position');
   const uvAttr = extrude.getAttribute('uv');
   if (posAttr && uvAttr) {
     for (let i = 0; i < posAttr.count; i++) {
-      const u = (posAttr.getX(i) / (halfW * 2)) + 0.5;
-      const v = (posAttr.getY(i) - (topY - depth)) / (depth + 0.12);
+      const u = posAttr.getX(i) / (halfW * 2) + 0.5;
+      const v = (topY - posAttr.getY(i)) / depth;
       uvAttr.setXY(i, Math.max(0, Math.min(1, u)), Math.max(0, Math.min(1, v)));
     }
     uvAttr.needsUpdate = true;
@@ -303,82 +301,105 @@ function buildSingleBladeGeometry(
     matrix: new THREE.Matrix4(),
   });
 
-  // Heavy forged spine bar along the straight top edge with end caps
+  // Thick forged spine bar along the straight top edge
   parts.push({
-    geometry: new THREE.BoxGeometry(halfW * 1.66, 0.105, thick * 1.48),
-    matrix: makeTransform(0, topY + 0.01, 0),
+    geometry: new THREE.BoxGeometry(halfW * 1.92, 0.082, 0.092),
+    matrix: makeTransform(0, topY + 0.015, 0),
   });
   parts.push({
-    geometry: new THREE.BoxGeometry(halfW * 1.72, 0.055, thick * 1.62),
-    matrix: makeTransform(0, topY + 0.045, 0),
+    geometry: new THREE.BoxGeometry(halfW * 1.98, 0.036, 0.105),
+    matrix: makeTransform(0, topY + 0.052, 0),
   });
 
-  // Raised central sunburst half-disc boss & 13 sculpted radial bronze relief rays on both faces
+  // Small half-sun hub at the top bar & 13 plain straight radial rays spreading to the edge (no wing shapes)
   for (const face of [-1, 1]) {
     parts.push({
-      geometry: new THREE.CylinderGeometry(0.19, 0.22, 0.052, 12),
-      matrix: makeTransform(0, topY - 0.10, face * (thick * 0.44), Math.PI * 0.5, 0, 0),
+      geometry: new THREE.CylinderGeometry(0.145, 0.165, 0.032, 16),
+      matrix: makeTransform(0, topY - 0.035, face * (thick * 0.55), Math.PI * 0.5, 0, 0),
     });
 
     const ribCount = 13;
     for (let r = 0; r < ribCount; r++) {
       const frac = (r + 0.5) / ribCount;
-      const a = Math.PI * 0.09 + frac * Math.PI * 0.82;
-      const ribLen = depth * 0.56;
-      const midDist = 0.21 + ribLen * 0.46;
+      const a = Math.PI * 0.08 + frac * Math.PI * 0.84;
+      const ribStart = 0.16;
+      const ribEnd = depth * 0.84;
+      const ribLen = ribEnd - ribStart;
+      const midDist = (ribStart + ribEnd) * 0.5;
       const rx = Math.cos(a) * midDist;
-      const ry = topY - 0.08 - Math.sin(a) * midDist;
+      const ry = topY - 0.035 - Math.sin(a) * midDist;
+      // Local +Y aligned radially outward along (+cos(a), -sin(a)): rotation around Z is (PI/2 - a) + PI = -(a + PI/2)
       parts.push({
-        geometry: new THREE.BoxGeometry(0.028, ribLen, 0.026),
-        matrix: makeTransform(rx, ry, face * (thick * 0.48), 0, 0, a - Math.PI * 0.5),
+        geometry: new THREE.BoxGeometry(0.018, ribLen, 0.016),
+        matrix: makeTransform(rx, ry, face * (thick * 0.62), 0, 0, -(a + Math.PI * 0.5)),
       });
     }
   }
 
-  // Two chunky shackle bosses & heavy forged attachment rings at the top spine where twin chains connect
-  for (const sx of [-0.56, 0.56]) {
+  // Compact shackle bosses & round attachment rings at each end of the spine bar
+  for (const sx of [-0.54, 0.54]) {
     parts.push({
-      geometry: new THREE.CylinderGeometry(0.055, 0.065, 0.09, 8),
-      matrix: makeTransform(sx, topY + 0.07, 0),
+      geometry: new THREE.CylinderGeometry(0.036, 0.044, 0.065, 8),
+      matrix: makeTransform(sx, topY + 0.072, 0),
     });
     parts.push({
-      geometry: new THREE.TorusGeometry(0.062, 0.020, 6, 10),
-      matrix: makeTransform(sx, topY + 0.125, 0),
+      geometry: new THREE.TorusGeometry(0.042, 0.013, 6, 12),
+      matrix: makeTransform(sx, topY + 0.115, 0),
     });
   }
 
   return mergeGeometryParts(parts);
 }
 
-/** Builds two heavy forged iron link chains per blade (chunky interlocking oval links, never thin stretched wires). */
+/** Builds two thin forged iron chains of small interlocking oval links per blade (outer link width ~0.062 m, ~1/24 of blade width, matching S06). */
 function buildBladeChainsGeometry(
   spec: PendulumBladeSpec,
-  linkCountPerChain: number,
+  _linkCountPerChain: number,
 ): THREE.BufferGeometry {
   const parts: GeometryPart[] = [];
   const topAnchorY = -0.05;
-  const bottomLugY = -(spec.chainLength - spec.depth * 0.5 - 0.14);
+  const bottomLugY = -(spec.chainLength - spec.depth * 0.45 - 0.12);
   const totalLen = Math.abs(bottomLugY - topAnchorY);
-  // Authentic heavy forged oval chain links (~1.65:1 aspect ratio, ~0.15 m pitch -> ~44 chunky links per 6.8 m chain)
-  const linkRadius = 0.048;
-  const linkTube = 0.019;
-  const stretchY = 1.65;
-  const effectiveLinks = Math.max(linkCountPerChain, Math.round(totalLen / (linkRadius * stretchY * 1.92)));
+
+  // Small oval iron links: outer width 2*(0.023+0.008) = 0.062 m (~1/24 of 1.50 m blade width, matching S06's ~1/25),
+  // 8 tubular segments (smooth oval, not hexagon), each link rotated 90 deg against the next.
+  const linkRadius = 0.023;
+  const linkTube = 0.008;
+  const stretchY = 1.85;
+  const pitch = 0.076; // interlocking vertical pitch
+  // Dense oval links from blade shackle up 3.95 m (above the top of bridge.test frame for all 4 blades),
+  // continued cleanly to the ceiling anchor by a slim forged-iron upper chain run to stay inside 35k tris.
+  const detailedLinks = 42;
+  const detailedLen = detailedLinks * pitch;
 
   for (const side of [-1, 1]) {
-    const topX = side * 0.62;
-    const botX = side * 0.56;
+    const topX = side * 0.58;
+    const botX = side * 0.54;
     const tiltZ = Math.atan2(botX - topX, totalLen);
 
-    for (let i = 0; i < effectiveLinks; i++) {
-      const f = (i + 0.5) / effectiveLinks;
-      const lx = topX + (botX - topX) * f;
-      const ly = topAnchorY - totalLen * f;
+    for (let i = 0; i < detailedLinks; i++) {
+      const distFromBot = (i + 0.5) * pitch;
+      const ly = bottomLugY + distFromBot;
+      if (ly >= topAnchorY) break;
+      const fracFromTop = Math.max(0, Math.min(1, (topAnchorY - ly) / totalLen));
+      const lx = topX + (botX - topX) * fracFromTop;
       const alternateYaw = (i & 1) === 0 ? 0 : Math.PI * 0.5;
 
       parts.push({
-        geometry: new THREE.TorusGeometry(linkRadius, linkTube, 4, 6),
+        geometry: new THREE.TorusGeometry(linkRadius, linkTube, 4, 8),
         matrix: makeTransform(lx, ly, 0, 0, alternateYaw, tiltZ, 1.0, stretchY, 1.0),
+      });
+    }
+
+    // Upper chain segment above detailedLinks (above camera frame, y > +1.1 m) to the ceiling anchor
+    const upperRem = totalLen - detailedLen;
+    if (upperRem > 0.05) {
+      const midY = topAnchorY - upperRem * 0.5;
+      const midFrac = (upperRem * 0.5) / totalLen;
+      const midX = topX + (botX - topX) * midFrac;
+      parts.push({
+        geometry: new THREE.CylinderGeometry(0.011, 0.011, upperRem + 0.08, 6),
+        matrix: makeTransform(midX, midY, 0, 0, 0, tiltZ),
       });
     }
   }
@@ -725,44 +746,44 @@ export function buildBridgeGeometry(
       }),
     );
 
-    // Sculpted S06 wide bronze fire bowls on three-legged splayed tripod stands with stretcher ring
+    // Sculpted S06 deeper bronze fire bowls on low three-legged splayed tripod stands with stretcher ring
     const parts: GeometryPart[] = [];
     for (const b of bowls) {
       const [fx, fy, fz] = b.centre;
       const baseY = fy - b.size[1] * 0.5; // -3.50 m
-      // Wide shallow-flared bronze bowl basin
+      // Deeper rounded bronze kettle bowl (not a shallow dish)
       parts.push({
-        geometry: new THREE.CylinderGeometry(0.48, 0.20, 0.26, rSeg),
-        matrix: makeTransform(fx, baseY + 0.45, fz),
+        geometry: new THREE.CylinderGeometry(0.45, 0.28, 0.24, rSeg),
+        matrix: makeTransform(fx, baseY + 0.50, fz),
       });
-      // Rounded lower belly of the bowl
+      // Lower rounded belly of the bowl
       parts.push({
-        geometry: new THREE.CylinderGeometry(0.20, 0.12, 0.08, rSeg),
-        matrix: makeTransform(fx, baseY + 0.29, fz),
+        geometry: new THREE.CylinderGeometry(0.28, 0.14, 0.12, rSeg),
+        matrix: makeTransform(fx, baseY + 0.32, fz),
       });
       // Heavy rolled bronze rim lip
       parts.push({
-        geometry: new THREE.TorusGeometry(0.48, 0.044, 6, rSeg),
-        matrix: makeTransform(fx, baseY + 0.58, fz, Math.PI * 0.5, 0, 0),
+        geometry: new THREE.TorusGeometry(0.45, 0.042, 6, rSeg),
+        matrix: makeTransform(fx, baseY + 0.62, fz, Math.PI * 0.5, 0, 0),
       });
       // Forged bronze tripod stretcher ring
       parts.push({
-        geometry: new THREE.TorusGeometry(0.28, 0.022, 5, rSeg),
-        matrix: makeTransform(fx, baseY + 0.18, fz, Math.PI * 0.5, 0, 0),
+        geometry: new THREE.TorusGeometry(0.30, 0.022, 5, rSeg),
+        matrix: makeTransform(fx, baseY + 0.17, fz, Math.PI * 0.5, 0, 0),
       });
       // Three curved/splayed forged tripod legs with lion-paw feet
       for (let leg = 0; leg < 3; leg++) {
         const ang = (leg / 3) * Math.PI * 2 + Math.PI * 0.16;
-        const lx = fx + Math.cos(ang) * 0.29;
-        const lz = fz + Math.sin(ang) * 0.29;
+        const lx = fx + Math.cos(ang) * 0.31;
+        const lz = fz + Math.sin(ang) * 0.31;
         parts.push({
-          geometry: new THREE.CylinderGeometry(0.036, 0.048, 0.34, 6),
-          matrix: makeTransform(lx, baseY + 0.17, lz, Math.sin(ang) * 0.24, 0, -Math.cos(ang) * 0.24),
+          geometry: new THREE.CylinderGeometry(0.038, 0.050, 0.36, 6),
+          matrix: makeTransform(lx, baseY + 0.18, lz, Math.sin(ang) * 0.24, 0, -Math.cos(ang) * 0.24),
         });
         // Claw/paw foot pad
         parts.push({
-          geometry: new THREE.CylinderGeometry(0.055, 0.068, 0.05, 6),
-          matrix: makeTransform(fx + Math.cos(ang) * 0.34, baseY + 0.025, fz + Math.sin(ang) * 0.34),
+          geometry: new THREE.CylinderGeometry(0.058, 0.072, 0.055, 6),
+          matrix: makeTransform(fx + Math.cos(ang) * 0.36, baseY + 0.028, fz + Math.sin(ang) * 0.36),
         });
       }
     }
