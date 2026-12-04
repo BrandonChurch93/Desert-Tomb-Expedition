@@ -13,5 +13,7 @@ for path in sys.argv[1:]:
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     flat_yellow = (r >= 250) & (g >= 225) & (b < 170)
     hot_red = (r >= 250) & (b < 170)
+    bright_yellow = (r >= 235) & (g >= 185) & (b < 130)
     print(f'{path}: flat yellow {flat_yellow.mean() * 100:.3f} % of pixels; '
-          f'red channel at the top (warm) {hot_red.mean() * 100:.3f} %')
+          f'red channel at the top (warm) {hot_red.mean() * 100:.3f} %; '
+          f'bright plain yellow (r>=235, g>=185, b<130) {bright_yellow.mean() * 100:.3f} %')

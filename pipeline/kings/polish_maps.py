@@ -43,7 +43,7 @@ FINE_DEPTH = 0.9
 SCRATCH_DEPTH = 1.6
 AO_GAMMA = 1.7            # deepen occlusion
 CREASE_ALBEDO = (0.46, 0.36, 0.22)   # multiplier on gold albedo (linear) in deep creases
-WEAR_ALBEDO = (0.70, 0.62, 0.48)     # multiplier in the worn / tarnished patches
+WEAR_ALBEDO = (0.74, 0.66, 0.52)     # multiplier in the worn / tarnished patches
 GOLD_CAP_LINEAR = (0.78, 0.50, 0.17) # brightest allowed gold albedo (linear), rich amber
 ROUGH_CREASE = 0.30
 ROUGH_WEAR = 0.16
@@ -116,7 +116,11 @@ def polish(name, base, rev):
     curv = np.gradient(n[..., 0], axis=1) - np.gradient(n[..., 1], axis=0)
     curv = ndi.gaussian_filter(curv, 1.5)
     concave = np.clip(-curv * 14.0, 0.0, 1.0)
-    crease = np.clip((1.0 - ao) * 1.5 + concave * 0.7, 0.0, 1.0)
+    # Occlusion is read against the king's own open-surface level (85th percentile on the gold),
+    # so a bake that is dark all over does not turn the whole figure brown.
+    gm0 = gold > 0.5
+    open_ao = max(float(np.percentile(ao[gm0], 85)) if gm0.any() else 1.0, 0.2)
+    crease = np.clip((open_ao - ao) / open_ao * 1.6 + concave * 0.7, 0.0, 1.0)
     crease = ndi.gaussian_filter(crease, 0.8)
     wear = np.clip(noise(rng, (h, w), 22.0) * 0.55 + noise(rng, (h, w), 6.0) * 0.30 - 0.15, 0.0, 1.0)
 
@@ -152,7 +156,7 @@ def polish(name, base, rev):
         a8 = np.clip(arr * 255.0 + 0.5, 0, 255).astype(np.uint8)
         if src.mode == 'RGBA':
             a8 = np.dstack([a8[..., :3], np.asarray(src)[..., 3]])
-        Image.fromarray(a8, src.mode if src.mode in ('RGB', 'RGBA') else 'RGB').save(base + suffix, optimize=True)
+        Image.fromarray(a8, src.mode if src.mode in ('RGB', 'RGBA') else 'RGB').save(base + suffix)
 
     nor_full = nor.copy()
     nor_full[..., :3] = n_out
