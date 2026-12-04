@@ -961,7 +961,8 @@ export function buildKing3Rubble(): THREE.Mesh {
   const R = KING3_RUBBLE;
   const blocks = king3RubbleBlocks();
   const chips = king3GravelChips();
-  const big = new THREE.IcosahedronGeometry(1, 2);
+  // round 19B: fractured ashlar blocks (subdivided cube sliced by cleavage planes) with sharp planar faces & edges
+  const big = new THREE.BoxGeometry(2, 2, 2, 2, 2, 2).toNonIndexed();
   const small = new THREE.OctahedronGeometry(1, 0);
   const bigPos = big.getAttribute('position');
   const smallPos = small.getAttribute('position');
@@ -975,7 +976,7 @@ export function buildKing3Rubble(): THREE.Mesh {
   const dust = new THREE.Color().setRGB(...R.dustSrgb, THREE.SRGBColorSpace);
   const fire = new THREE.Vector3(...R.fireM);
 
-  // one id for each distinct corner of the block shape, so its doubled corners move and shade alike
+  // one id for each distinct corner of the block shape, so its doubled corners move alike
   const ids = new Int32Array(bigPos.count);
   const keys = new Map<string, number>();
   const q3 = (v: number): number => Math.round(v * 997);
@@ -1000,22 +1001,22 @@ export function buildKing3Rubble(): THREE.Mesh {
   const faceN = new THREE.Vector3();
   const nrm = new THREE.Vector3();
   const cut = new THREE.Vector3();
+  const cut2 = new THREE.Vector3();
   let out = 0;
 
   const paint = (p: THREE.Vector3, n: THREE.Vector3, baseY: number, fade: number, dustShare: number, noise: number, noise2: number): void => {
     toFire.copy(fire).sub(p).normalize();
-    // round 7: deeper fracture shadows (no floor to speak of), so a face turned from the fire goes dark
-    const shade = Math.min(1, 0.02 + 0.72 * Math.max(0, n.dot(toFire)) + 0.28 * Math.max(0, n.y));
+    // crisp planar contrast between lit ashlar faces and shadowed cleavage planes
+    const shade = Math.min(1, 0.02 + 0.76 * Math.max(0, n.dot(toFire)) + 0.24 * Math.max(0, n.y));
     col.copy(shadeCol).lerp(lit, shade);
-    // sand dust lies on what looks up
-    const up = Math.min(1, Math.max(0, (n.y - 0.3) / 0.55));
+    // sand dust lies on upward-facing ledges
+    const up = Math.min(1, Math.max(0, (n.y - 0.32) / 0.52));
     dustLit.copy(dust).multiplyScalar(0.5 + 0.5 * shade);
-    col.lerp(dustLit, Math.min(1, dustShare * (0.35 + 0.65 * up) * (0.7 + 0.6 * noise2)));
-    // pits
-    col.multiplyScalar(0.74 + 0.34 * noise);
+    col.lerp(dustLit, Math.min(1, dustShare * (0.3 + 0.7 * up) * (0.72 + 0.56 * noise2)));
+    // stone surface mottling & chipped edge texture
+    col.multiplyScalar(0.76 + 0.32 * noise);
     // darker dusty contact where the stone meets the sand
     const k = Math.min(1, Math.max(0, (p.y - baseY) / fade));
-    // round 8: deeper occlusion at the base, where the stone sits in the sand
     col.lerpColors(contact, col.clone(), 0.06 + 0.94 * k * k);
     positions[out] = p.x;
     positions[out + 1] = p.y;
@@ -1026,34 +1027,40 @@ export function buildKing3Rubble(): THREE.Mesh {
     out += 3;
   };
 
-  // ---- the blocks: rounded cubes, pitted, each with one broken face
+  // ---- the blocks: angular fractured ashlar blocks with sharp faces, chipped edges, and two cleavage cuts
   const world: THREE.Vector3[] = Array.from({ length: bigPos.count }, () => new THREE.Vector3());
   const acc = new Float32Array(keys.size * 3);
   blocks.forEach((blk, bi) => {
     euler.set(blk.turn[0], blk.turn[1], blk.turn[2], 'YXZ');
     quat.setFromEuler(euler);
-    // round 14: every third block is a flat broken slab, lying on the line its block stood on
     const slab = bi % 3 === 1;
     const hs = blk.halfSize;
     m.compose(
-      new THREE.Vector3(blk.position[0], blk.position[1] - (slab ? hs[1] * 0.58 : 0), blk.position[2]),
+      new THREE.Vector3(blk.position[0], blk.position[1] - (slab ? hs[1] * 0.55 : 0), blk.position[2]),
       quat,
-      slab ? new THREE.Vector3(hs[0] * 1.3, hs[1] * 0.42, hs[2] * 1.15) : new THREE.Vector3(...hs),
+      slab ? new THREE.Vector3(hs[0] * 1.32, hs[1] * 0.44, hs[2] * 1.18) : new THREE.Vector3(...hs),
     );
     cut
-      .set(rubbleHash(bi, 1, 0, R.seed) - 0.5, rubbleHash(bi, 2, 0, R.seed) * 0.6, rubbleHash(bi, 3, 0, R.seed) - 0.5)
+      .set(rubbleHash(bi, 1, 0, R.seed) - 0.5, 0.25 + rubbleHash(bi, 2, 0, R.seed) * 0.65, rubbleHash(bi, 3, 0, R.seed) - 0.5)
       .normalize();
-    const cutAt = 0.5 + 0.3 * rubbleHash(bi, 4, 0, R.seed);
+    cut2
+      .set(rubbleHash(bi, 5, 0, R.seed) - 0.5, -(0.15 + rubbleHash(bi, 6, 0, R.seed) * 0.5), rubbleHash(bi, 7, 0, R.seed) - 0.5)
+      .normalize();
+    const cutAt = 0.58 + 0.34 * rubbleHash(bi, 4, 0, R.seed);
+    const cutAt2 = 0.72 + 0.28 * rubbleHash(bi, 8, 0, R.seed);
     for (let v = 0; v < bigPos.count; v++) {
       const dx = bigPos.getX(v);
       const dy = bigPos.getY(v);
       const dz = bigPos.getZ(v);
-      const cube = 1 / Math.max(Math.abs(dx), Math.abs(dy), Math.abs(dz));
-      const scale =
-        (1 - R.boxiness + R.boxiness * cube * 0.82) * (1 + R.pit * (rubbleHash(q3(dx), q3(dy), q3(dz), R.seed + bi) * 2 - 1));
+      // subtle corner/edge chip jitter while preserving flat ashlar faces
+      const onEdge = (Math.abs(dx) > 0.99 ? 1 : 0) + (Math.abs(dy) > 0.99 ? 1 : 0) + (Math.abs(dz) > 0.99 ? 1 : 0);
+      const chip = onEdge >= 2 ? 0.92 + 0.08 * rubbleHash(q3(dx), q3(dy), q3(dz), R.seed + bi) : 1.0;
+      const scale = chip * (1 + R.pit * (rubbleHash(q3(dx), q3(dy), q3(dz), R.seed + bi) * 2 - 1));
       const w = world[v].set(dx * scale, dy * scale, dz * scale);
-      const over = w.dot(cut) - cutAt;
-      if (over > 0) w.addScaledVector(cut, -over * 0.92);
+      const over1 = w.dot(cut) - cutAt;
+      if (over1 > 0) w.addScaledVector(cut, -over1 * 0.96);
+      const over2 = w.dot(cut2) - cutAt2;
+      if (over2 > 0) w.addScaledVector(cut2, -over2 * 0.94);
       w.applyMatrix4(m);
     }
     acc.fill(0);
@@ -1070,8 +1077,8 @@ export function buildKing3Rubble(): THREE.Mesh {
       faceN.copy(e1.copy(world[v + 1]).sub(world[v])).cross(e2.copy(world[v + 2]).sub(world[v])).normalize();
       for (let k = 0; k < 3; k++) {
         const id = ids[v + k];
-        // round 7: mostly the face's own normal, a little of the smooth corner: angular fractured stone
-        nrm.set(acc[id * 3], acc[id * 3 + 1], acc[id * 3 + 2]).normalize().multiplyScalar(0.3).add(faceN).normalize();
+        // round 19B: crisp flat-faceted broken masonry normals (92% planar face normal, 8% corner blend)
+        nrm.set(acc[id * 3], acc[id * 3 + 1], acc[id * 3 + 2]).normalize().multiplyScalar(0.08).add(faceN).normalize();
         paint(
           world[v + k],
           nrm,
