@@ -1,0 +1,40 @@
+{
+  "id": "prybar",
+  "description": "Bronze Pry Bar (T-B / DS P1): forged patinated bronze octagonal bar, curved gooseneck split claw, chisel tip, wound cord grip & riveted leather keeper",
+  "builtBy": "blender",
+  "blenderVersion": "4.5.17 LTS",
+  "glb": "prybar.glb",
+  "glbBytes": 251196,
+  "maps": {
+    "albedo": "maps/prybar_albedo.png",
+    "normal": "maps/prybar_normal.png",
+    "orm": "maps/prybar_orm.png",
+    "resolution": 1024
+  },
+  "metrics": {
+    "triangles": 3796,
+    "vertices": 1916,
+    "drawCalls": 1,
+    "emissive": false,
+    "aoMean": 0.609,
+    "roughnessMean": 0.609,
+    "metallicMean": 0.219
+  },
+  "bboxMeters": {
+    "min": [
+      -0.022,
+      -0.2524,
+      -0.049
+    ],
+    "max": [
+      0.022,
+      0.2723,
+      0.1186
+    ],
+    "size": [
+      0.044,
+      0.5247,
+      0.1676
+    ]
+  }
+}
