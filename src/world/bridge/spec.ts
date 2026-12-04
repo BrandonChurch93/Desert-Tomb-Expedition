@@ -235,12 +235,7 @@ export const BRIDGE_BLADES: readonly PendulumBladeSpec[] = [
   },
 ] as const;
 
-export const BRIDGE_WALL_TORCH_POSITIONS: readonly (readonly [number, number, number])[] = [
-  [-2.6, -1.25, -57.0],
-  [2.6, -1.25, -57.0],
-  [-2.6, -1.25, -62.2],
-  [2.6, -1.25, -62.2],
-] as const;
+export const BRIDGE_WALL_TORCH_POSITIONS: readonly (readonly [number, number, number])[] = [] as const;
 
 export const BRIDGE_FIRES: readonly BridgeFireSpec[] = [
   {
@@ -248,11 +243,11 @@ export const BRIDGE_FIRES: readonly BridgeFireSpec[] = [
     name: 'Oil basin on the near ledge',
     kind: 'oilBasin',
     firePoint: [-2.3, -3.05, -55.2],
-    color: 0xff8c2e,
-    intensity: 2.4,
-    distance: 9.0,
-    decay: 2.0,
-    flameScale: 0.95,
+    color: 0xffd0a0,
+    intensity: 2.8,
+    distance: 8.5,
+    decay: 1.92,
+    flameScale: 0.72,
     createsPointLight: true,
   },
   {
@@ -260,50 +255,37 @@ export const BRIDGE_FIRES: readonly BridgeFireSpec[] = [
     name: 'Oil gutter along the left wall',
     kind: 'oilGutter',
     firePoint: [-2.65, -3.45, -59.75],
-    color: 0xff9130,
-    intensity: 2.8,
-    distance: 10.5,
-    decay: 2.0,
-    flameScale: 0.75,
+    color: 0xffcca0,
+    intensity: 2.6,
+    distance: 8.0,
+    decay: 1.95,
+    flameScale: 0.55,
     createsPointLight: true,
   },
   {
     id: 'fire_bowl_left',
     name: 'Fire bowl, left, far ledge',
     kind: 'fireBowl',
-    firePoint: [-2.1, -2.8, -64.2],
-    color: 0xff8628,
-    intensity: 4.0,
-    distance: 12.5,
-    decay: 2.0,
-    flameScale: 1.65,
+    firePoint: [-2.1, -2.85, -64.2],
+    color: 0xffd4a6,
+    intensity: 11.0,
+    distance: 18.0,
+    decay: 1.50,
+    flameScale: 2.55,
     createsPointLight: true,
   },
   {
     id: 'fire_bowl_right',
     name: 'Fire bowl, right, far ledge',
     kind: 'fireBowl',
-    firePoint: [2.1, -2.8, -64.2],
-    color: 0xff8628,
-    intensity: 4.0,
-    distance: 12.5,
-    decay: 2.0,
-    flameScale: 1.65,
+    firePoint: [2.1, -2.85, -64.2],
+    color: 0xffd4a6,
+    intensity: 11.0,
+    distance: 18.0,
+    decay: 1.50,
+    flameScale: 2.55,
     createsPointLight: true,
   },
-  // Four chasm wall sconces (flames driven by the same instanced flame rig; no extra point lights needed for budget)
-  ...BRIDGE_WALL_TORCH_POSITIONS.map((pos, idx): BridgeFireSpec => ({
-    id: `wall_torch_${idx}`,
-    name: `Chasm wall torch ${idx + 1}`,
-    kind: 'wallTorch',
-    firePoint: [pos[0] + (pos[0] < 0 ? 0.14 : -0.14), pos[1] + 0.32, pos[2]],
-    color: 0xff8c2e,
-    intensity: 0,
-    distance: 0,
-    decay: 2.0,
-    flameScale: 0.85,
-    createsPointLight: false,
-  })),
 ];
 
 export const BRIDGE_S06_FIRES_LIT: readonly boolean[] = [
@@ -311,10 +293,6 @@ export const BRIDGE_S06_FIRES_LIT: readonly boolean[] = [
   true, // left wall oil gutter
   true, // left fire bowl
   true, // right fire bowl
-  true, // wall torch 0
-  true, // wall torch 1
-  true, // wall torch 2
-  true, // wall torch 3
 ] as const;
 
 export const BRIDGE_LIGHTING = {

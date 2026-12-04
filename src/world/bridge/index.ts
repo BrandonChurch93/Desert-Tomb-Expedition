@@ -28,6 +28,8 @@ import {
   type BridgeTier,
 } from './spec';
 import { createBridgeTextureAtlas } from './textures';
+import { createBridgeEnvMap } from './envMap';
+import { createBridgeLitAir } from './air';
 import { applyBridgeBlender, loadBridgeKeyroom, type BkApplied } from '../bridge_keyroom/loader';
 
 export interface BridgeBuildOptions {
@@ -96,8 +98,10 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
   const rng = new SeededRandom(seed);
 
   const atlas = createBridgeTextureAtlas(seed, tier);
-  const materials = createBridgeMaterials(atlas);
+  const envMap = createBridgeEnvMap();
+  const materials = createBridgeMaterials(atlas, envMap);
   const geom = buildBridgeGeometry(materials, rng, tier);
+  const litAir = createBridgeLitAir(seed);
 
   const group = new THREE.Group();
   group.name = `area_${BRIDGE_AREA_ID}_${BRIDGE_UNIT}`;
@@ -118,7 +122,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
   for (const rig of geom.bladeRigs) {
     group.add(rig.pivotGroup);
   }
-  group.add(geom.flameCores, geom.flameOuters, geom.dustMotes);
+  group.add(geom.flameCores, geom.flameOuters, geom.dustMotes, litAir.mesh);
 
   // Point lights for fixed fires (group `fires` only — no daylight opening, no fill group)
   const fireLightMap: Array<THREE.PointLight | null> = BRIDGE_FIRES.map((spec) => {
@@ -257,10 +261,20 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
   const tmpScale = new THREE.Vector3();
   const tmpEuler = new THREE.Euler();
 
+  // Track Blender-loaded StandardMaterials so their fire-driven envMapIntensity updates in lockstep
+  interface BkEnvEntry {
+    readonly mat: THREE.MeshStandardMaterial;
+    readonly baseIntensity: number;
+  }
+  const bkEnvEntries: BkEnvEntry[] = [];
+  let lastFireFactor = 0;
+
   const applyFires = (t: number): void => {
     setTorchPlumeTime(materials, t);
     const { amplitude, primaryHz, secondaryHz } = BRIDGE_LIGHTING.flicker;
     let anyLit = false;
+    let farBowlsFactor = 0;
+    let totalFireWeight = 0;
 
     for (let i = 0; i < BRIDGE_FIRES.length; i++) {
       const spec = BRIDGE_FIRES[i];
@@ -281,6 +295,13 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
       const n1 = smoothNoise(seed, FLICKER_STREAM_PRIMARY, i, t * primaryHz);
       const n2 = smoothNoise(seed, FLICKER_STREAM_SECONDARY, i, t * secondaryHz);
       const flicker = 1.0 + n1 * amplitude + n2 * (amplitude * 0.5);
+
+      if (spec.kind === 'fireBowl') {
+        farBowlsFactor += 0.5 * flicker;
+        totalFireWeight += 0.35 * flicker;
+      } else {
+        totalFireWeight += 0.15 * flicker;
+      }
 
       if (light) {
         light.visible = true;
@@ -305,8 +326,16 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
     geom.flameCores.instanceMatrix.needsUpdate = true;
     geom.flameOuters.instanceMatrix.needsUpdate = true;
 
+    lastFireFactor = anyLit ? Math.min(1.25, totalFireWeight) : 0;
+    materials.setFireEnvScale(lastFireFactor);
+    for (const entry of bkEnvEntries) {
+      entry.mat.envMapIntensity = entry.baseIntensity * lastFireFactor;
+    }
+    litAir.update(t, farBowlsFactor);
+    geom.dustMotes.visible = anyLit;
+
     if (anyLit) {
-      const pulse = 1.25 + 0.25 * smoothNoise(seed, FLICKER_STREAM_PRIMARY, 77, t * 3.1);
+      const pulse = 1.55 + 0.3 * smoothNoise(seed, FLICKER_STREAM_PRIMARY, 77, t * 3.1);
       materials.emberBed.emissiveIntensity = pulse;
     } else {
       materials.emberBed.emissiveIntensity = 0;
@@ -351,9 +380,10 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
   applyDeckDeployment();
   update(0);
 
-  // Compute exact budget stats
+  // Compute exact budget stats (including litAir.mesh)
+  const allMeshes: THREE.Mesh[] = [...geom.allMeshes, litAir.mesh];
   let triangles = 0;
-  for (const m of geom.allMeshes) {
+  for (const m of allMeshes) {
     const baseTris = countGeometryTriangles(m.geometry);
     if (m instanceof THREE.InstancedMesh) {
       triangles += baseTris * m.count;
@@ -364,17 +394,29 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
 
   const budgetStats: BridgeBudgetStats = {
     triangles,
-    drawCalls: geom.allMeshes.length,
+    drawCalls: allMeshes.length,
     textureBytes: atlas.totalBytes,
     textureMb: Number((atlas.totalBytes / (1024 * 1024)).toFixed(3)),
     lights: lights.length,
-    meshes: geom.allMeshes.length,
+    meshes: allMeshes.length,
   };
 
   // In the browser the Blender-made shell, planks and blades are put on; any failure leaves the unit as it is.
   // (Gated on window, as the gallery's loaders, so the Node tests see the unit as built in code.)
   let disposed = false;
   let blender: BkApplied | null = null;
+  const extraDisposables: THREE.BufferGeometry[] = [];
+  const savedBlades = blades.map((b) => ({
+    mesh: b.bladeMesh,
+    geometry: b.bladeMesh.geometry,
+    material: b.bladeMesh.material,
+  }));
+  const savedPlanks = breakableDeck.planks.map((p) => ({
+    mesh: p,
+    geometry: p.geometry,
+    material: p.material,
+  }));
+
   const blenderReady: Promise<boolean> =
     typeof window !== 'undefined'
       ? loadBridgeKeyroom()
@@ -385,6 +427,77 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
               loaded.bridge,
               loaded.material,
             );
+            // Restore Round 2 sculpted aged-bronze blades (heavy spine bar, shackle rings, 13 relief rays)
+            // and level rough-hewn stone bridge slabs with 0.12 m gaps over the black pit
+            for (const sb of savedBlades) {
+              sb.mesh.geometry = sb.geometry;
+              sb.mesh.material = sb.material;
+            }
+            for (const sp of savedPlanks) {
+              sp.mesh.geometry = sp.geometry;
+              sp.mesh.material = sp.material;
+            }
+            // Tune Blender chasm shell (walls & ledges) to cool weathered grey-buff stone with
+            // vertical abyss darkening below y = -3.6 so the pit drops into pitch black as in S06
+            const seenBkMats = new Set<THREE.Material>();
+            const shellNode = group.getObjectByName('bk_bridge_shell');
+            if (shellNode) {
+              shellNode.traverse((o) => {
+                const mesh = o as THREE.Mesh;
+                if (!mesh.isMesh) return;
+                // Apply vertical pit-abyss + near-corner darkening vertex colors on a cloned shell geometry
+                if (mesh.geometry) {
+                  const g = mesh.geometry.clone();
+                  extraDisposables.push(g);
+                  const pos = g.getAttribute('position');
+                  if (pos) {
+                    const colors = new Float32Array(pos.count * 3);
+                    const existing = g.getAttribute('color');
+                    for (let i = 0; i < pos.count; i++) {
+                      const vy = pos.getY(i);
+                      const vz = pos.getZ(i);
+                      // Pit falls smoothly from full stone at y >= -3.55 to pitch black below y <= -4.45
+                      const pitFactor = vy >= -3.55 ? 1.0 : vy <= -4.45 ? 0.02 : 0.02 + 0.98 * Math.pow((vy - -4.45) / 0.9, 1.8);
+                      // Subtle near-corner / threshold darkening (z > -55.8) matching S06's dark stone doorway frame
+                      const nearFactor = vz > -55.5 ? 0.62 : 1.0;
+                      const f = pitFactor * nearFactor;
+                      const er = existing ? existing.getX(i) : 1.0;
+                      const eg = existing ? existing.getY(i) : 1.0;
+                      const eb = existing ? existing.getZ(i) : 1.0;
+                      colors[i * 3] = er * f;
+                      colors[i * 3 + 1] = eg * f;
+                      colors[i * 3 + 2] = eb * f;
+                    }
+                    g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+                  }
+                  mesh.geometry = g;
+                }
+                const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+                for (const rawMat of mats) {
+                  if (!(rawMat instanceof THREE.MeshStandardMaterial) || seenBkMats.has(rawMat)) continue;
+                  seenBkMats.add(rawMat);
+                  const mat = rawMat.clone();
+                  mat.envMap = envMap;
+                  const baseIntensity = 0.04;
+                  mat.envMapIntensity = baseIntensity * lastFireFactor;
+                  // Cool-neutral weathered grey-buff limestone/sandstone (never orange-yellow wash)
+                  mat.color.setHex(0x908c86);
+                  mat.roughness = 0.94;
+                  mat.vertexColors = true;
+                  mat.needsUpdate = true;
+                  if (Array.isArray(mesh.material)) {
+                    const idx = mesh.material.indexOf(rawMat);
+                    if (idx >= 0) mesh.material[idx] = mat;
+                  } else {
+                    mesh.material = mat;
+                  }
+                  bkEnvEntries.push({ mat, baseIntensity });
+                }
+              });
+            }
+            // Restore subtle lower-corner thread cobwebs (visible in S06)
+            const cobwebMesh = geom.allMeshes.find((m) => m.name === 'bridge_cobwebs');
+            if (cobwebMesh) cobwebMesh.visible = true;
             return true;
           })
           .catch((err) => {
@@ -397,8 +510,14 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
     disposed = true;
     blender?.undo();
     blender = null;
+    for (const g of extraDisposables) g.dispose();
+    extraDisposables.length = 0;
+    for (const entry of bkEnvEntries) entry.mat.dispose();
+    bkEnvEntries.length = 0;
+    litAir.dispose();
     for (const d of geom.disposables) d.dispose();
     materials.dispose();
+    envMap.dispose();
     atlas.dispose();
   };
 
@@ -407,7 +526,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
     group,
     blades,
     breakableDeck,
-    meshes: geom.allMeshes,
+    meshes: allMeshes,
     lights,
     update,
     dispose,
