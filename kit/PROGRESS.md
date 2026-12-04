@@ -882,16 +882,16 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 - `/root/gallery_bay1_blender_builder` (own machine): Tomb Props Kit r2 (`3a10480`, 6 props + brush hand-grip + world dressing, 393/393 tests, dist-check PASS) DONE; pivoting to Doors & Mechanisms (`agent/doors-mechanisms-blender`) to ~1:00 AM MT.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
-- `/root/ruling_audit_and_gate_builder` (own machine): Task 28 (`ee2f20a9`, arch `16164ee` + 16s Gallery motion clip) landed at `cb75137`; Task 29 Review Stop 1 readiness audit to ~12:55 AM MT.
+- `/root/ruling_audit_and_gate_builder` (own machine): Task 29 (`d7502454`, gate --phase 3: 25 PASS, 0 FAIL, 6 LOOK) verified; Task 30 calibrated 6-torch Gallery motion pickup clip to ~12:55 AM MT.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): Pillars & Treasury r2 (`7262362`, 20,668 tris, 2 draw calls, 392/392 tests) DONE; pivoting to World VFX & Dust/Flame Unification (`agent/world-vfx-polish`) to ~12:50 AM MT.
-- `/root/king2_mpfb_figure_builder` (own machine): Blade Bridge & Key Room r2 (`48b9a45c`, 406/406 tests) DONE; building Full-World Integration 14 (`agent/world-integration-14`, 7 done units on `cb75137`) to ~1:05 AM MT.
+- `/root/king2_mpfb_figure_builder` (own machine): Blade Bridge & Key Room r2 (`48b9a45c`) DONE; building Full-World Integration 14 (`agent/world-integration-14`, 8 done units on `cb75137`) to ~1:10 AM MT.
 - `/root/king6_mpfb_figure_builder` (own machine): Burial Chamber r2 (`4448d1b`, 5,148 tris, 9.34 MB, 397/397 tests) DONE; pivoting to Tomb Corridors & Thresholds (`agent/corridors-blender`) to ~12:45 AM MT.
-- `/root/king3_mpfb_figure_builder` (own machine): Hero Golden Pharaoh Mask r2 (`d0be1d6`, MPFB CC0, 18,338 tris, 1 draw call, 391/391 tests) DONE; pivoting to Burial Mummy & Treasure on `agent/mummy-burial-props` to ~12:45 AM MT.
-- `/root/gallery_architecture_builder` (own machine): Gallery arch f17 (`16164ee`, all rows <=0.56 L* of LOOK) DONE; pivoting to Entry Ramp (`SR3 03`) on `agent/ramp-corridors-blender` to ~12:40 AM MT.
+- `/root/king3_mpfb_figure_builder` (own machine): Hero Mask r2 (`d0be1d6`) & Burial Mummy + Offering Mounds r1 (`a7fe260`, 17,734 tris, 396/396 tests, added to Integration 14) DONE; idle ready.
+- `/root/gallery_architecture_builder` (own machine): Entry Ramp r1 (`17f74df`, 1,958 tris, 395/395 tests) verified; r2 polish on `agent/ramp-corridors-blender` to ~12:50 AM MT.
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; `agent/headset-session` at `2172760` (rooms 1-3 56/56 PASS, open-crate mend clean); f16 to ~12:35 AM MT on 13th landing.
 - `/root/king8_mpfb_figure_builder` (own machine): Dig Camp & Tomb Front r2 (`0c92f8f`, MPFB guardians, zero UV bleed, 385/385 tests) verified; r3 polish on `agent/camp-blender` to ~12:20 AM MT.
-- `/root/king4_mpfb_figure_builder` (own machine): Desert Horizon & Mesas r1 (`507d9598`, 9,744 tris, 1 draw call, 390/390 tests) DONE (added to Integration 14); pivoting to 13-shot camera audit (`agent/film-cameras-preview`) to ~12:55 AM MT.
+- `/root/king4_mpfb_figure_builder` (own machine): Desert Horizon r1 (`507d9598`) DONE + 13-shot camera audit (`6dcc9cc4`, 393/393 tests) merged at `1b7979f`; idle ready.
 
 ## Rounds
 
@@ -1716,6 +1716,8 @@ none
   - 12:01 AM MT: verified & inspected Hall of Pillars & Treasury r2 (7262362, soft sunbeam, organic trough flames, carved treasury, 20,668 tris, 2 draw calls, 392/392 tests, 2/2 sha256, DONE); pivoted to World VFX polish (agent/world-vfx-polish).
   - 12:09 AM MT: verified & inspected Blade Bridge & Key Room r2 (48b9a45c, 406/406 tests, DONE; pivoted to World Integration 14 of 6 done units); prepared Status 66 (WIP 122-124, LOOK, Preview 02).
   - 12:14 AM MT: pruned 598.7 MB superseded PNGs/attach copies (-> 2.0G free); landed 14th gallery landing (cb75137 from Task 28 ee2f20a9: arch 16164ee + 16s Gallery motion clip, dist-check PASS, private deploy unauth refused); Desert Horizon r1 (507d9598) DONE.
+  - 12:21 AM MT: verified Task 29 (d7502454, gate --phase 3: 25 PASS, 0 FAIL, 6 LOOK, sha256 match); dispatched Task 30 (calibrated 6-torch Review Stop 1 Gallery motion pickup clip + scorpion.test still).
+  - 12:25 AM MT: merged 13-shot camera audit (6dcc9cc4 -> 1b7979f, 393/393 tests PASS); verified Burial Mummy & Mounds r1 (a7fe260, DONE, added to Integration 14) & Entry Ramp r1 (17f74df, dispatched r2).
 
 ## From planning (Dec 1, 2026)
 
