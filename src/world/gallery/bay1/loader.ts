@@ -13,7 +13,7 @@ import {
   GALLERY_LIGHTING_CONFIG,
   type GalleryEnvCapture,
 } from '../lighting';
-import { KING_NORMAL_SCALE } from '../kings/surface';
+import { KING_NORMAL_SCALE, applyKingSatinGold } from '../kings/surface';
 import { torchFlicker } from '../architecture/loader';
 import { createBay1TorchFlame, type Bay1FlameRig } from './flame';
 import type { LightmapMeta } from './rgbm';
@@ -297,6 +297,7 @@ export async function loadGalleryBay1(
       instanced: false,
       decodeRgbmPow4: !usingMultiSheets,
     });
+    if (part.id === 'king_left1') applyKingSatinGold(mat);
     disposables.push(mat);
 
     let hookedSum = false;
