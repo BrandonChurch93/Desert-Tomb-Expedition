@@ -100,8 +100,8 @@ def build_chitin_material():
 
     base_mix = nt.nodes.new("ShaderNodeMix")
     base_mix.data_type = "RGBA"
-    base_mix.inputs[6].default_value = (0.011, 0.020, 0.038, 1.0)  # deep cool blue-black obsidian
-    base_mix.inputs[7].default_value = (0.024, 0.038, 0.068, 1.0)  # cool blue-slate raised plates
+    base_mix.inputs[6].default_value = (0.015, 0.026, 0.052, 1.0)  # deep cool blue-black obsidian
+    base_mix.inputs[7].default_value = (0.032, 0.052, 0.095, 1.0)  # cool blue-slate raised plates
     nt.links.new(noise_macro.outputs["Fac"], base_mix.inputs[0])
 
     # Subtle cool-grey fine scratch wear along stretched noise ridges
@@ -145,28 +145,28 @@ def build_chitin_material():
     # Upward-facing dorsal dust mask (upper faces catch mottled pale dust while dark chitin dominates)
     up_mask = nt.nodes.new("ShaderNodeMapRange")
     up_mask.clamp = True
-    up_mask.inputs["From Min"].default_value = 0.30
-    up_mask.inputs["From Max"].default_value = 0.78
+    up_mask.inputs["From Min"].default_value = 0.24
+    up_mask.inputs["From Max"].default_value = 0.72
     up_mask.inputs["To Min"].default_value = 0.0
-    up_mask.inputs["To Max"].default_value = 0.78
+    up_mask.inputs["To Max"].default_value = 0.85
     nt.links.new(sep_n.outputs["Z"], up_mask.inputs["Value"])
 
     # Organic mottled dust patches (never solid grey — black obsidian dominates with pale dusty patches)
     dust_patch = nt.nodes.new("ShaderNodeMapRange")
     dust_patch.clamp = True
-    dust_patch.inputs["From Min"].default_value = 0.48
-    dust_patch.inputs["From Max"].default_value = 0.68
+    dust_patch.inputs["From Min"].default_value = 0.45
+    dust_patch.inputs["From Max"].default_value = 0.64
     dust_patch.inputs["To Min"].default_value = 0.0
-    dust_patch.inputs["To Max"].default_value = 0.62
+    dust_patch.inputs["To Max"].default_value = 0.72
     nt.links.new(noise_macro.outputs["Fac"], dust_patch.inputs["Value"])
 
     # Fine speckled dust grains (like T-G's fine dust scatter across carapace)
     dust_grain = nt.nodes.new("ShaderNodeMapRange")
     dust_grain.clamp = True
-    dust_grain.inputs["From Min"].default_value = 0.60
-    dust_grain.inputs["From Max"].default_value = 0.78
+    dust_grain.inputs["From Min"].default_value = 0.58
+    dust_grain.inputs["From Max"].default_value = 0.76
     dust_grain.inputs["To Min"].default_value = 0.0
-    dust_grain.inputs["To Max"].default_value = 0.46
+    dust_grain.inputs["To Max"].default_value = 0.55
     nt.links.new(noise_speckle.outputs["Fac"], dust_grain.inputs["Value"])
 
     dust_pattern = nt.nodes.new("ShaderNodeMath")
@@ -190,11 +190,11 @@ def build_chitin_material():
     dust_var.operation = "MULTIPLY"
     dust_var.use_clamp = True
     nt.links.new(dust_combine.outputs["Value"], dust_var.inputs[0])
-    dust_var.inputs[1].default_value = 0.64
+    dust_var.inputs[1].default_value = 0.74
 
     final_col = nt.nodes.new("ShaderNodeMix")
     final_col.data_type = "RGBA"
-    final_col.inputs[7].default_value = (0.64, 0.63, 0.60, 1.0)  # pale neutral-cool limestone-ash dust
+    final_col.inputs[7].default_value = (0.76, 0.78, 0.80, 1.0)  # pale cool-neutral limestone-ash dust
     nt.links.new(dust_var.outputs["Value"], final_col.inputs[0])
     nt.links.new(ridge_mix.outputs[2], final_col.inputs[6])
     nt.links.new(final_col.outputs[2], bsdf.inputs["Base Color"])

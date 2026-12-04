@@ -107,37 +107,62 @@ function createFootDustTexture(): THREE.DataTexture {
   const size = 64;
   const data = new Uint8Array(size * size * 4);
   const half = (size - 1) * 0.5;
+  // Multi-lobe soft billowy sand-cloud puff (deterministic, zero hard edges)
+  const lobes: ReadonlyArray<readonly [number, number, number, number]> = [
+    [0.0, 0.06, 0.72, 0.85],
+    [-0.28, -0.06, 0.54, 0.70],
+    [0.28, -0.04, 0.54, 0.70],
+    [-0.14, 0.24, 0.48, 0.58],
+    [0.18, 0.22, 0.46, 0.55],
+  ];
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
-      const dx = (x - half) / half;
-      const dy = (y - half) / half;
-      const r2 = dx * dx + dy * dy;
-      const a = r2 >= 1 ? 0 : Math.pow(1 - r2, 2.1);
+      const nx = (x - half) / half;
+      const ny = (y - half) / half;
+      let d = 0;
+      for (const [lx, ly, lr, lw] of lobes) {
+        const dx = (nx - lx) / lr;
+        const dy = (ny - ly) / lr;
+        const r2 = dx * dx + dy * dy;
+        if (r2 < 1) {
+          d += lw * Math.pow(1 - r2, 1.9);
+        }
+      }
+      // Radial edge clamp so quad borders are strictly alpha = 0
+      const edgeR2 = nx * nx + ny * ny;
+      const edgeFade = edgeR2 >= 0.96 ? 0 : Math.pow(1 - edgeR2 / 0.96, 1.5);
+      const a = Math.min(1, d) * edgeFade;
+      // Subtle top-lit shading within the puff (lighter top, slightly deeper ochre base)
+      const shade = 0.82 + 0.18 * Math.max(0, Math.min(1, (ny + 1) * 0.5));
       const idx = (y * size + x) * 4;
-      data[idx] = 214;     // pale warm-neutral tomb sand dust R
-      data[idx + 1] = 194; // G
-      data[idx + 2] = 160; // B
+      data[idx] = Math.round(212 * shade);
+      data[idx + 1] = Math.round(188 * shade);
+      data[idx + 2] = Math.round(148 * shade);
       data[idx + 3] = Math.round(a * 255);
     }
   }
   const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
   tex.needsUpdate = true;
   return tex;
 }
 
-function buildFootDustPoints(): { points: THREE.Points; geo: THREE.BufferGeometry; mat: THREE.PointsMaterial; tex: THREE.DataTexture } {
-  // Deterministic soft billowing sand puffs around the 8 splayed scorpion foot contacts (S09)
+function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat: THREE.MeshLambertMaterial; tex: THREE.DataTexture } {
+  // Single-draw-call merged billowy dust puffs kicked up around the 8 splayed scorpion foot contacts (S09)
   const footZones: ReadonlyArray<readonly [number, number]> = [
     [-1.62, 1.38], [1.62, 1.38],
     [-1.98, 0.42], [1.98, 0.42],
     [-1.96, -0.58], [1.96, -0.58],
     [-1.56, -1.48], [1.56, -1.48],
   ];
-  const perFoot = 24;
-  const underCount = 28;
-  const total = footZones.length * perFoot + underCount;
-  const positions = new Float32Array(total * 3);
+  const perFoot = 9;
+  const totalQuads = footZones.length * perFoot;
+  const positions = new Float32Array(totalQuads * 4 * 3);
+  const normals = new Float32Array(totalQuads * 4 * 3);
+  const uvs = new Float32Array(totalQuads * 4 * 2);
+  const indices = new Uint16Array(totalQuads * 6);
 
   // Deterministic Lehmer PRNG (no Math.random)
   let s = 13374219;
@@ -146,53 +171,85 @@ function buildFootDustPoints(): { points: THREE.Points; geo: THREE.BufferGeometr
     return (s - 1) / 2147483646;
   };
 
-  let p = 0;
+  let q = 0;
   for (const [fx, fz] of footZones) {
     for (let i = 0; i < perFoot; i++) {
       const angle = next() * Math.PI * 2;
-      const rad = 0.06 + Math.pow(next(), 0.72) * 0.62;
-      const height = 0.05 + Math.pow(next(), 1.35) * 0.44;
-      positions[p * 3] = fx + Math.cos(angle) * rad;
-      positions[p * 3 + 1] = height;
-      positions[p * 3 + 2] = fz + Math.sin(angle) * rad;
-      p++;
+      const rad = 0.04 + Math.pow(next(), 0.78) * 0.42;
+      const w = 0.34 + next() * 0.44;
+      const h = w * (0.62 + next() * 0.24);
+      const cx = fx + Math.cos(angle) * rad;
+      const cz = fz + Math.sin(angle) * rad;
+      // Keep bottom of every dust card strictly >= 0.02 m above floor (zero floor penetration)
+      const cy = 0.02 + h * 0.5 + next() * 0.14;
+      const yaw = (i % 3 === 0 ? Math.PI * 0.38 : 0) + (next() * 2 - 1) * 0.55;
+      const cosY = Math.cos(yaw);
+      const sinY = Math.sin(yaw);
+      const hw = w * 0.5;
+      const hh = h * 0.5;
+
+      const vBase = q * 4;
+      const corners: ReadonlyArray<readonly [number, number, number, number]> = [
+        [-hw, -hh, 0, 0],
+        [hw, -hh, 1, 0],
+        [hw, hh, 1, 1],
+        [-hw, hh, 0, 1],
+      ];
+      for (let c = 0; c < 4; c++) {
+        const [lx, ly, u, v] = corners[c];
+        const vi = vBase + c;
+        positions[vi * 3] = cx + lx * cosY;
+        positions[vi * 3 + 1] = cy + ly;
+        positions[vi * 3 + 2] = cz + lx * sinY;
+        normals[vi * 3] = 0;
+        normals[vi * 3 + 1] = 1;
+        normals[vi * 3 + 2] = 0;
+        uvs[vi * 2] = u;
+        uvs[vi * 2 + 1] = v;
+      }
+      const iBase = q * 6;
+      indices[iBase] = vBase;
+      indices[iBase + 1] = vBase + 1;
+      indices[iBase + 2] = vBase + 2;
+      indices[iBase + 3] = vBase;
+      indices[iBase + 4] = vBase + 2;
+      indices[iBase + 5] = vBase + 3;
+      q++;
     }
-  }
-  // Low ground dust haze drifting under the body and claws
-  for (let i = 0; i < underCount; i++) {
-    positions[p * 3] = (next() * 2 - 1) * 2.15;
-    positions[p * 3 + 1] = 0.04 + next() * 0.24;
-    positions[p * 3 + 2] = (next() * 2 - 1) * 1.45;
-    p++;
   }
 
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  geo.setIndex(new THREE.BufferAttribute(indices, 1));
   geo.computeBoundingBox();
   geo.computeBoundingSphere();
 
   const tex = createFootDustTexture();
-  const mat = new THREE.PointsMaterial({
+  const mat = new THREE.MeshLambertMaterial({
     name: 'scorpion_foot_dust_fx_mat',
     map: tex,
-    color: new THREE.Color(0xdcc8a6),
-    size: 0.68,
-    sizeAttenuation: true,
+    color: new THREE.Color(0xcab28a),
     transparent: true,
-    opacity: 0.30,
+    opacity: 0.46,
     depthWrite: false,
-    blending: THREE.NormalBlending,
+    side: THREE.DoubleSide,
+    emissive: new THREE.Color(0x000000),
+    emissiveIntensity: 0,
   });
 
-  const points = new THREE.Points(geo, mat);
-  points.name = 'scorpion_foot_dust_fx';
-  points.frustumCulled = true;
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.name = 'scorpion_foot_dust_fx';
+  mesh.castShadow = false;
+  mesh.receiveShadow = false;
+  mesh.frustumCulled = true;
   const dustStandIn = isPartStandIn('scorpion.giant-scorpion-dust-fx');
-  points.userData.unit = 'scorpion';
-  points.userData.partId = 'scorpion.giant-scorpion-dust-fx';
-  points.userData.isStandIn = dustStandIn;
-  points.userData.standin = dustStandIn;
-  return { points, geo, mat, tex };
+  mesh.userData.unit = 'scorpion';
+  mesh.userData.partId = 'scorpion.giant-scorpion-dust-fx';
+  mesh.userData.isStandIn = dustStandIn;
+  mesh.userData.standin = dustStandIn;
+  return { mesh, geo, mat, tex };
 }
 
 /**
@@ -240,8 +297,8 @@ export async function loadScorpionHeroIntoRig(
     }
   });
 
-  // Zero-emissive cool obsidian / blue-black chitin (Round 2 Take 3: smooth satin obsidian with broad soft
-  // cool-tinted highlights, cool blue-black grazing sheen, bright matte pale dust on upper faces & joints,
+  // Zero-emissive cool obsidian / blue-black chitin (Round 2 Take 4: smooth satin obsidian with broad soft
+  // cool-tinted highlights, cool blue-black grazing sheen, crisp matte pale dust on upper faces & joints,
   // ZERO untinted clearcoat warm reflection, ZERO glitter/sparkle).
   const material = new THREE.MeshPhysicalMaterial({
     name: 'scorpion_hero_chitin_pbr',
@@ -256,11 +313,12 @@ export async function loadScorpionHeroIntoRig(
     metalness: 1.0,
     ior: 1.50,
     clearcoat: 0.0,
-    sheen: 0.72,
-    sheenColor: new THREE.Color(0x5d89c4),
-    sheenRoughness: 0.32,
+    sheen: 0.85,
+    sheenColor: new THREE.Color(0x70a4e6),
+    sheenRoughness: 0.28,
     specularIntensity: 1.0,
-    specularColor: new THREE.Color(0x96c4ff),
+    specularColor: new THREE.Color(0xaed6ff),
+    envMapIntensity: 1.45,
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0,
   });
@@ -285,13 +343,13 @@ export async function loadScorpionHeroIntoRig(
     swappedMeshes += 1;
   });
 
-  // Attach single-draw-call foot dust FX (scorpion.giant-scorpion-dust-fx, total draw calls = 35 <= 35)
+  // Attach single-draw-call billowy foot dust FX (scorpion.giant-scorpion-dust-fx, total draw calls = 35 <= 35)
   const existingDust = root.getObjectByName('scorpion_foot_dust_fx');
   if (existingDust) {
     root.remove(existingDust);
   }
-  const footDust = buildFootDustPoints();
-  root.add(footDust.points);
+  const footDust = buildFootDustMesh();
+  root.add(footDust.mesh);
 
   const textures = [albedo, normal, orm, footDust.tex] as const;
 
@@ -301,7 +359,7 @@ export async function loadScorpionHeroIntoRig(
     textures,
     swappedMeshes,
     dispose: () => {
-      root.remove(footDust.points);
+      root.remove(footDust.mesh);
       footDust.geo.dispose();
       footDust.mat.dispose();
       for (const geo of geometries.values()) {
