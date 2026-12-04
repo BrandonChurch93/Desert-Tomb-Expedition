@@ -221,6 +221,86 @@ export interface LoadedGalleryArchitecture {
   readonly dispose: () => void;
 }
 
+/**
+ * Smooth, noise-modulated height/edge alpha feather for the flanking sand-drift mesh (`arch_sand`).
+ * Lifts the thin inner edge slightly above the flat flagstone plane (`y = 0`) so it never creates
+ * a hard 1-pixel z-buffer intersection seam, then fades fragment alpha across `y in [0, 0.075m]`
+ * modulated by multi-octave wind-drift and sand-grain noise while keeping thicker outer drifts
+ * (`y > 0.085m`, where floor lightmaps are dark) 100% opaque.
+ */
+function applySandEdgeFeather(material: THREE.MeshStandardMaterial): void {
+  material.transparent = true;
+  material.depthWrite = false;
+  material.polygonOffset = true;
+  material.polygonOffsetFactor = -1;
+  material.polygonOffsetUnits = -2;
+  const prevCompile = material.onBeforeCompile;
+  const prevKey = material.customProgramCacheKey?.bind(material);
+  material.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}_sand_edge_feather_r9`;
+  material.onBeforeCompile = (shader, renderer) => {
+    prevCompile(shader, renderer);
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vSandLocalPos;`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+vSandLocalPos = position;
+// Slide the thin inner sand lip (y < 0.048m) smoothly inward over the unoccluded lit flagstones
+// and float it slightly above y=0 so the feathered alpha apron blends over bright stone
+// while thicker drifts (y >= 0.048m) stay 100% opaque over the dark baked floor shadow.
+float sandLipT = smoothstep(0.048, 0.0, position.y) * smoothstep(0.30, 0.85, abs(position.x));
+transformed.x -= sign(position.x) * 0.52 * sandLipT;
+transformed.y = max(transformed.y, 0.005 * sandLipT);`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vSandLocalPos;
+float sandHash21(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+float sandValNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  float a = sandHash21(i);
+  float b = sandHash21(i + vec2(1.0, 0.0));
+  float c = sandHash21(i + vec2(0.0, 1.0));
+  float d = sandHash21(i + vec2(1.0, 1.0));
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+float sandEdgeFbm(vec2 p) {
+  float v = 0.0;
+  v += 0.55 * sandValNoise(p);
+  v += 0.30 * sandValNoise(p * 2.7 + vec2(13.1, 7.4));
+  v += 0.15 * sandValNoise(p * 7.9 + vec2(3.7, 19.2));
+  return v;
+}`,
+      )
+      .replace(
+        '#include <alphamap_fragment>',
+        `#include <alphamap_fragment>
+{
+  float sandDriftN = sandEdgeFbm(vSandLocalPos.xz * 2.2);
+  float sandGrainN = sandValNoise(vSandLocalPos.xz * 28.0);
+  float edgePerturb = (sandDriftN - 0.5) * 0.022 + (sandGrainN - 0.5) * 0.008;
+  float edgeAlpha = smoothstep(0.001, 0.036, vSandLocalPos.y + edgePerturb);
+  // Keep everything above y=0.040m 100% opaque so dark baked floor shadows stay completely covered.
+  edgeAlpha = mix(edgeAlpha, 1.0, smoothstep(0.034, 0.046, vSandLocalPos.y));
+  diffuseColor.a *= edgeAlpha;
+}`,
+      );
+  };
+  material.needsUpdate = true;
+}
+
 function loadTexture(
   loader: THREE.TextureLoader,
   url: string,
@@ -515,6 +595,9 @@ export async function loadGalleryArchitecture(
         const tint = partName === 'floor' ? GALLERY_POLISH.floorTint : GALLERY_POLISH.sandTint;
         material.color.setRGB(tint[0], tint[1], tint[2]);
         applyGalleryGrounding(material, polishUniforms, 'floor');
+        if (partName === 'sand') {
+          applySandEdgeFeather(material);
+        }
       } else if (partName === 'plinth' || partName === 'plinth_broken') {
         applyGalleryGrounding(material, polishUniforms, 'plinth');
       }
@@ -566,6 +649,7 @@ export async function loadGalleryArchitecture(
       mesh.castShadow = false;
       mesh.receiveShadow = false;
       if (def.alpha) mesh.renderOrder = 5;
+      else if (partName === 'sand') mesh.renderOrder = 2;
       // the flat crack line gives way to the opening with depth (polish.ts)
       if (partName === 'ceiling_crack' && opening) mesh.visible = false;
       mesh.userData = {
