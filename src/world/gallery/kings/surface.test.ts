@@ -46,6 +46,13 @@ describe('src/world/gallery/kings/surface (burnished antique gold)', () => {
     expect(kingTuneForSlot('left_1')).toBe(KING_TUNE_DEFAULT);
     expect(kingTuneForSlot(undefined)).toBe(KING_TUNE_DEFAULT);
     expect(KING_TUNE_DEFAULT.contrast).toBe(1);
+    // round 6: the two midground kings that blew out pale are balanced down; King 2's lapis gets the full lift
+    expect(kingTuneForSlot('left_3').exposure).toBeLessThan(1);
+    expect(kingTuneForSlot('right_3').exposure).toBeLessThan(1);
+    expect(kingTuneForSlot('left_2').blueLift).toBe(1);
+    expect(KING_SATIN.cavityFloor).toBeGreaterThan(0.4);
+    expect(KING_SATIN.cavityFloor).toBeLessThan(1);
+    expect(KING_SATIN.outSaturation).toBeLessThan(1);
     expect(kingTuneForSlot('left_2').contrast).toBeGreaterThan(1);
     // round 5: the gold's own tint leans from orange toward yellow-gold (green and blue up against red)
     expect(KING_SATIN.warmTint[1]).toBeGreaterThan(KING_SATIN.warmTint[0]);
@@ -71,6 +78,9 @@ describe('src/world/gallery/kings/surface (burnished antique gold)', () => {
     expect(shader.fragmentShader).toContain('metalnessFactor *= 0.860');
     expect(shader.fragmentShader).toContain('roughnessFactor = max( roughnessFactor, 0.260 )');
     expect(shader.fragmentShader).toContain('outgoingLight *= 0.360');
+    // patina: cavities from the map's occlusion channel darken and roughen the gold; no light is added
+    expect(shader.fragmentShader).toContain('kingGold *= mix( 1.0, 0.620, kingCavity )');
+    expect(shader.fragmentShader).toContain('texelMetalness.r');
     // the mirror fill is scaled by the baked fire sheets; the knee and the balance scale light already there
     expect(shader.fragmentShader).toContain('galleryLight * uGalleryGain');
     expect(shader.fragmentShader.indexOf('kingMax')).toBeLessThan(shader.fragmentShader.indexOf('#include <opaque_fragment>'));
