@@ -917,7 +917,7 @@ def build():
         sl_ = (mou_zc(min(1.0, u + 0.01)) - mou_zc(max(-1.0, u - 0.01))) / ((min(1.0, u + 0.01) - max(-1.0, u - 0.01)) * MOU_HW)
         t_ = Vector((1.0, 0.0, sl_)).normalized()
         up_ = Vector((-t_.z, 0.0, t_.x))
-        av_, ad_ = mou_av(u), 0.0028 * H * (1.0 - 0.62 * abs(u) ** 2.4)
+        av_, ad_ = mou_av(u), 0.0020 * H * (1.0 - 0.62 * abs(u) ** 2.4)   # follow-up 16, second build: 0.0020 H deep (0.0028 in the first read as a lip from below in the hall), CHOSEN
         mrings.append([c_ + up_ * (av_ * math.cos(a_)) + Vector((0.0, -1.0, 0.0)) * (ad_ * math.sin(a_))
                        for a_ in [2.0 * math.pi * k_ / 8 for k_ in range(8)]])
     loft(bm, mrings, cap_bottom=True, cap_top=True)

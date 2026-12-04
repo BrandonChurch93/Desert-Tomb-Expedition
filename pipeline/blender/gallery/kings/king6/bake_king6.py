@@ -517,9 +517,11 @@ def main():
     # to 0.11 to 0.128). The cap's second layer: a dent about 4 mm (one and a half pixels of the sheet's scale),
     # CAP_FINE_D deep (3.0 mm in follow-up 15), its roughness following the relief by up to CAP_FINE_R to each side
     # (0.15). CHOSEN, set by measure_hall_hammer.py on the maps' front still.
-    CAP_FINE_D, CAP_FINE_R = 0.0048, 0.26
+    # follow-up 16, second bake (the first, 4.8 mm deep and 0.26: the crown's grain 0.0958 on the maps' front still):
+    # 7.0 mm and 0.36, the roughness's gain 1.5 (1.1). CHOSEN by that measure.
+    CAP_FINE_D, CAP_FINE_R = 0.0070, 0.36
     height = np.where(cap_px, height + (CAP_FINE_D / 1.5) * fine - 0.0004 * gold_specks / 1.5, height).astype(np.float32)
-    rough = np.where(cap_px, np.maximum(rough - 0.08, 0.42) + 0.20 * gold_specks + np.clip(-1.10 * fine_c, -CAP_FINE_R, CAP_FINE_R), rough).astype(np.float32)
+    rough = np.where(cap_px, np.maximum(rough - 0.08, 0.42) + 0.20 * gold_specks + np.clip(-1.50 * fine_c, -CAP_FINE_R, CAP_FINE_R), rough).astype(np.float32)
     brow_w = np.clip((zf - 0.820) / 0.008, 0.0, 1.0)
     rough = np.where(part == PID["head"], np.maximum(rough, 0.62 + 0.14 * brow_w), rough).astype(np.float32)
     skin = (part == PID["head"]) | (part == PID["fist"])
@@ -759,8 +761,11 @@ def main():
         mou = (part == PID["uraeus"]) & (zf < 0.80)
         u_m = np.clip(np.abs(x) / float(mou_hw), 0.0, 1.0)
         d_m = z - (float(mou_z0) - float(mou_droop) * u_m ** 2.2)
-        strand_m = np.cos(2.0 * math.pi * d_m / (0.0020 * H))
-        height = np.where(mou, 0.00045 * strand_m, height)
+        # second bake of follow-up 16: strands 0.0032 H apart (0.0020 H was under three pixels of the maps' still and
+        # did not read), 1.8 mm from groove to ridge, the grooves 0.10 rougher. CHOSEN.
+        strand_m = np.cos(2.0 * math.pi * d_m / (0.0032 * H))
+        height = np.where(mou, 0.0009 * strand_m, height)
+        rough = np.where(mou, rough + 0.10 * (0.5 - 0.5 * strand_m), rough).astype(np.float32)
         print(f"[king6] moustache: {int((mou & cover).sum())} texels carry strands along the band")
     # the cobra: ribs across its hood
     cobra = (part == PID["uraeus"]) & (zf > 0.84)
