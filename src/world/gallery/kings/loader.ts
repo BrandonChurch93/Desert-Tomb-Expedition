@@ -36,8 +36,38 @@ export interface KingFireSheetSpec {
 }
 
 export interface InWorkKingSpec {
-  readonly id: 'king7' | 'king6' | 'king2' | 'king3' | 'king4' | 'king8' | 'king5';
-  readonly slot: 'right_1' | 'left_2' | 'right_2' | 'left_3' | 'left_4' | 'right_3' | 'right_4';
+  readonly id:
+    | 'king7'
+    | 'king6'
+    | 'king2'
+    | 'king3'
+    | 'king4'
+    | 'king8'
+    | 'king5'
+    | 'king6_left5'
+    | 'king5_left6'
+    | 'king3_left7'
+    | 'king4_left8'
+    | 'king7_right5'
+    | 'king2_right6'
+    | 'king8_right7'
+    | 'king3_right8';
+  readonly slot:
+    | 'right_1'
+    | 'left_2'
+    | 'right_2'
+    | 'left_3'
+    | 'left_4'
+    | 'right_3'
+    | 'right_4'
+    | 'left_5'
+    | 'left_6'
+    | 'left_7'
+    | 'left_8'
+    | 'right_5'
+    | 'right_6'
+    | 'right_7'
+    | 'right_8';
   readonly label: string;
   readonly sourceBranch: string;
   readonly sourceCommit: string;
@@ -58,13 +88,139 @@ export interface InWorkKingSpec {
   };
 }
 
+export interface FarBayKingCloneSpec {
+  readonly id: InWorkKingSpec['id'];
+  readonly sourceId: 'king7' | 'king6' | 'king2' | 'king3' | 'king4' | 'king8' | 'king5';
+  readonly slot: InWorkKingSpec['slot'];
+  readonly label: string;
+  readonly captureCenter: readonly [number, number, number];
+  readonly stagingClipBox: readonly [number, number, number, number, number, number];
+  /** Exact torchIndex remapping per fireSheet index of the source king. */
+  readonly fireTorchIndices: readonly number[];
+  /** World-space Z shift for same-side world-baked GLBs (when localOriginPlacement is absent). */
+  readonly worldTranslateZ?: number;
+  /** Explicit placement for local-origin GLBs (king3, king4, king5). */
+  readonly localOriginPlacement?: InWorkKingSpec['localOriginPlacement'];
+}
+
+/**
+ * Far-bay real MPFB king placements (bays 5..8, left and right), reusing our 7 loaded MPFB king
+ * meshes and textures so every single one of the 16 bays holds a real sculpted golden king.
+ *
+ * Full 16-bay design layout (no identical king adjacent along a row or directly across the aisle):
+ *   Left  1..8: 1, 6, 3, 4 | 6, 5, 3, 4
+ *   Right 1..8: 7, 2, 8, 5 | 7, 2, 8, 3
+ */
+export const FAR_BAY_KING_CLONES: readonly FarBayKingCloneSpec[] = [
+  {
+    id: 'king6_left5',
+    sourceId: 'king6',
+    slot: 'left_5',
+    label: 'Gold king, left 5: King 6 (far bay reuse)',
+    captureCenter: [-3.7, -1.05, GALLERY_KING_Z[4]!],
+    stagingClipBox: [-4.45, -3.05, -2.85, 0.9, GALLERY_KING_Z[4]! - 0.7, GALLERY_KING_Z[4]! + 0.7],
+    fireTorchIndices: [3, 4],
+    worldTranslateZ: GALLERY_KING_Z[4]! - GALLERY_KING_Z[1]!,
+  },
+  {
+    id: 'king5_left6',
+    sourceId: 'king5',
+    slot: 'left_6',
+    label: 'Gold king, left 6: King 5 (far bay reuse)',
+    captureCenter: [-3.7, -1.05, GALLERY_KING_Z[5]!],
+    stagingClipBox: [-4.45, -3.05, -2.85, 0.9, GALLERY_KING_Z[5]! - 0.7, GALLERY_KING_Z[5]! + 0.7],
+    fireTorchIndices: [5, 4, 13, 12],
+    localOriginPlacement: {
+      base: [-GALLERY_KING_X, GALLERY_KING_Y - 1.75, GALLERY_KING_Z[5]!],
+      turnYDeg: 90,
+      tiltZDeg: 0,
+      offsetM: [0, 0, 0],
+    },
+  },
+  {
+    id: 'king3_left7',
+    sourceId: 'king3',
+    slot: 'left_7',
+    label: 'Gold king, left 7: King 3 (far bay reuse, upright)',
+    captureCenter: [-3.7, -1.05, GALLERY_KING_Z[6]!],
+    stagingClipBox: [-4.45, -3.05, -2.85, 0.9, GALLERY_KING_Z[6]! - 0.7, GALLERY_KING_Z[6]! + 0.7],
+    fireTorchIndices: [5, 6, 13, 14],
+    localOriginPlacement: {
+      base: [-GALLERY_KING_X, GALLERY_KING_Y - 1.75, GALLERY_KING_Z[6]!],
+      turnYDeg: 90,
+      tiltZDeg: 0,
+      offsetM: [0, 0, 0],
+    },
+  },
+  {
+    id: 'king4_left8',
+    sourceId: 'king4',
+    slot: 'left_8',
+    label: 'Gold king, left 8: King 4 (far bay reuse)',
+    captureCenter: [-3.7, -1.05, GALLERY_KING_Z[7]!],
+    stagingClipBox: [-4.45, -3.05, -2.85, 0.9, GALLERY_KING_Z[7]! - 0.7, GALLERY_KING_Z[7]! + 0.7],
+    fireTorchIndices: [6, 7, 14, 15],
+    localOriginPlacement: {
+      base: [-GALLERY_KING_X, GALLERY_KING_Y - 1.75, GALLERY_KING_Z[7]!],
+      turnYDeg: 90,
+      tiltZDeg: 0,
+      offsetM: [0, 0, 0],
+    },
+  },
+  {
+    id: 'king7_right5',
+    sourceId: 'king7',
+    slot: 'right_5',
+    label: 'Gold king, right 5: King 7 (far bay reuse)',
+    captureCenter: [3.7, -1.05, GALLERY_KING_Z[4]!],
+    stagingClipBox: [3.05, 4.45, -2.85, 0.9, GALLERY_KING_Z[4]! - 0.7, GALLERY_KING_Z[4]! + 0.7],
+    fireTorchIndices: [4, 12],
+    worldTranslateZ: GALLERY_KING_Z[4]! - GALLERY_KING_Z[0]!,
+  },
+  {
+    id: 'king2_right6',
+    sourceId: 'king2',
+    slot: 'right_6',
+    label: 'Gold king, right 6: King 2 (far bay reuse)',
+    captureCenter: [3.7, -1.05, GALLERY_KING_Z[5]!],
+    stagingClipBox: [3.05, 4.45, -2.85, 0.9, GALLERY_KING_Z[5]! - 0.7, GALLERY_KING_Z[5]! + 0.7],
+    fireTorchIndices: [12, 13],
+    worldTranslateZ: GALLERY_KING_Z[5]! - GALLERY_KING_Z[1]!,
+  },
+  {
+    id: 'king8_right7',
+    sourceId: 'king8',
+    slot: 'right_7',
+    label: 'Gold king, right 7: King 8 (far bay reuse)',
+    captureCenter: [3.7, -1.05, GALLERY_KING_Z[6]!],
+    stagingClipBox: [3.05, 4.45, -2.85, 0.9, GALLERY_KING_Z[6]! - 0.7, GALLERY_KING_Z[6]! + 0.7],
+    fireTorchIndices: [5, 6, 13, 14],
+    worldTranslateZ: GALLERY_KING_Z[6]! - GALLERY_KING_Z[2]!,
+  },
+  {
+    id: 'king3_right8',
+    sourceId: 'king3',
+    slot: 'right_8',
+    label: 'Gold king, right 8: King 3 (far bay reuse, upright)',
+    captureCenter: [3.7, -1.05, GALLERY_KING_Z[7]!],
+    stagingClipBox: [3.05, 4.45, -2.85, 0.9, GALLERY_KING_Z[7]! - 0.7, GALLERY_KING_Z[7]! + 0.7],
+    fireTorchIndices: [15, 14, 7, 6],
+    localOriginPlacement: {
+      base: [GALLERY_KING_X, GALLERY_KING_Y - 1.75, GALLERY_KING_Z[7]!],
+      turnYDeg: -90,
+      tiltZDeg: 0,
+      offsetM: [0, 0, 0],
+    },
+  },
+];
+
 export const IN_WORK_KINGS: readonly InWorkKingSpec[] = [
   {
     id: 'king7',
     slot: 'right_1',
     label: 'Gold king, right 1: King 7 (stand-in)',
     sourceBranch: 'origin/agent/king7-mpfb',
-    sourceCommit: 'ed6309d',
+    sourceCommit: '9815250',
     glb: 'king7/king7.glb',
     albedo: 'king7/king7_albedo.png',
     normal: 'king7/king7_normal.png',
@@ -98,7 +254,7 @@ export const IN_WORK_KINGS: readonly InWorkKingSpec[] = [
     slot: 'right_2',
     label: 'Gold king, right 2: King 2 (stand-in)',
     sourceBranch: 'origin/agent/king2-mpfb',
-    sourceCommit: 'a5c94bc',
+    sourceCommit: '65ce467',
     glb: 'king2/king2.glb',
     albedo: 'king2/king2_albedo.png',
     normal: 'king2/king2_normal.png',
@@ -268,6 +424,18 @@ export function hideLoadedKingsStaging(
   loadedSpecs: readonly InWorkKingSpec[],
 ): void {
   if (loadedSpecs.length === 0) return;
+
+  // When all 15 non-King-1 bays (near 7 + far 8) are loaded with real MPFB kings
+  // (King 1 is hidden by hideBay1CodeStaging), hide every staging king mesh outright.
+  if (loadedSpecs.length >= IN_WORK_KINGS.length + FAR_BAY_KING_CLONES.length) {
+    for (const mesh of stagingMeshes) {
+      if (mesh.name.startsWith('gallery_kings_')) {
+        mesh.visible = false;
+      }
+    }
+    return;
+  }
+
   const clipExpr = loadedSpecs
     .map((spec, i) => {
       const [minX, maxX, minY, maxY, minZ, maxZ] = spec.stagingClipBox;
@@ -319,13 +487,227 @@ export function hideLoadedKingsStaging(
   }
 }
 
+interface LoadedKingFireLayer {
+  readonly torchIndex: number;
+  readonly tex: THREE.Texture;
+  readonly range: number;
+  readonly lampColor: readonly [number, number, number];
+}
+
+interface LoadedPrimaryKing extends LoadedGalleryKing {
+  readonly shared: {
+    readonly albedo: THREE.Texture;
+    readonly normal: THREE.Texture;
+    readonly orm: THREE.Texture;
+    readonly fireLayers: readonly LoadedKingFireLayer[];
+    readonly lampColor: readonly [number, number, number];
+  };
+}
+
+function buildFarBayKingClone(
+  cloneSpec: FarBayKingCloneSpec,
+  source: LoadedPrimaryKing,
+  envCapture?: GalleryEnvCapture,
+): LoadedGalleryKing {
+  const disposables: Array<{ dispose(): void }> = [];
+  const { albedo, normal, orm, fireLayers, lampColor } = source.shared;
+
+  // Lightweight 256x256 HalfFloat fire-sum target (0.5 MiB) sharing source fire-layer textures
+  const sumTarget = new THREE.WebGLRenderTarget(256, 256, {
+    type: THREE.HalfFloatType,
+    format: THREE.RGBAFormat,
+    minFilter: THREE.LinearFilter,
+    magFilter: THREE.LinearFilter,
+    depthBuffer: false,
+    stencilBuffer: false,
+  });
+  sumTarget.texture.colorSpace = THREE.NoColorSpace;
+  sumTarget.texture.flipY = false;
+  disposables.push(sumTarget);
+
+  const sumScene = new THREE.Scene();
+  const sumCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const sumGeom = new THREE.PlaneGeometry(2, 2);
+  disposables.push(sumGeom);
+
+  const layerMaterials: Array<{ torchIndex: number; range: number; mat: THREE.ShaderMaterial }> = [];
+  for (let i = 0; i < fireLayers.length; i++) {
+    const fl = fireLayers[i]!;
+    const mappedTorchIndex = cloneSpec.fireTorchIndices[i] ?? fl.torchIndex;
+    const mat = new THREE.ShaderMaterial({
+      uniforms: { tLayer: { value: fl.tex }, uScale: { value: 0 } },
+      vertexShader: SUM_VERTEX,
+      fragmentShader: SUM_FRAGMENT,
+      blending: THREE.AdditiveBlending,
+      depthTest: false,
+      depthWrite: false,
+      toneMapped: false,
+    });
+    const quad = new THREE.Mesh(sumGeom, mat);
+    quad.frustumCulled = false;
+    mat.visible = false;
+    sumScene.add(quad);
+    layerMaterials.push({ torchIndex: mappedTorchIndex, range: fl.range, mat });
+    disposables.push(mat);
+  }
+
+  let sumDirty = true;
+  const sumLayers = (renderer: THREE.WebGLRenderer): void => {
+    if (!sumDirty) return;
+    sumDirty = false;
+    const prevTarget = renderer.getRenderTarget();
+    const prevXr = renderer.xr.enabled;
+    const prevShadow = renderer.shadowMap.autoUpdate;
+    const prevAutoClear = renderer.autoClear;
+    const prevClear = new THREE.Color();
+    renderer.getClearColor(prevClear);
+    const prevAlpha = renderer.getClearAlpha();
+    renderer.xr.enabled = false;
+    renderer.shadowMap.autoUpdate = false;
+    renderer.autoClear = true;
+    renderer.setRenderTarget(sumTarget);
+    renderer.setClearColor(0x000000, 1);
+    renderer.clear();
+    renderer.render(sumScene, sumCamera);
+    renderer.setRenderTarget(prevTarget);
+    renderer.setClearColor(prevClear, prevAlpha);
+    renderer.autoClear = prevAutoClear;
+    renderer.shadowMap.autoUpdate = prevShadow;
+    renderer.xr.enabled = prevXr;
+  };
+
+  const uniforms = createGalleryLightUniforms({
+    lightTex: sumTarget.texture,
+    bakeLampColor: lampColor,
+    fixedLightDistances: [
+      GALLERY_LIGHTING_CONFIG.torchLiveDistanceM,
+      GALLERY_LIGHTING_CONFIG.torchLiveDistanceM,
+    ],
+  });
+  uniforms.uGalleryTint.value.copy(
+    computeBakeTint(GALLERY_LIGHTING_CONFIG.flameColorLinear, lampColor),
+  );
+
+  const material = new THREE.MeshStandardMaterial({
+    name: `${cloneSpec.id}_mat`,
+    map: albedo,
+    normalMap: normal,
+    normalScale: new THREE.Vector2(
+      GALLERY_LIGHTING_CONFIG.goldNormalScale,
+      GALLERY_LIGHTING_CONFIG.goldNormalScale,
+    ),
+    aoMap: orm,
+    aoMapIntensity: 1.0,
+    roughnessMap: orm,
+    roughness: 1.0,
+    metalnessMap: orm,
+    metalness: 1.0,
+  });
+  applyGalleryFireLight(material, {
+    uniforms,
+    instanced: false,
+    decodeRgbmPow4: false,
+  });
+  disposables.push(material);
+
+  const root = source.root.clone(true);
+  root.name = `gallery_built_${cloneSpec.id}`;
+
+  if (cloneSpec.localOriginPlacement) {
+    const p = cloneSpec.localOriginPlacement;
+    root.position.set(
+      p.base[0] + p.offsetM[0],
+      p.base[1] + p.offsetM[1],
+      p.base[2] + p.offsetM[2],
+    );
+    root.rotation.order = 'YXZ';
+    root.rotation.set(0, p.turnYDeg * DEG2RAD, p.tiltZDeg * DEG2RAD);
+  } else if (cloneSpec.worldTranslateZ !== undefined) {
+    root.position.set(0, 0, cloneSpec.worldTranslateZ);
+    root.rotation.set(0, 0, 0);
+  }
+
+  const spec: InWorkKingSpec = {
+    ...source.spec,
+    id: cloneSpec.id,
+    slot: cloneSpec.slot,
+    label: cloneSpec.label,
+    captureCenter: cloneSpec.captureCenter,
+    stagingClipBox: cloneSpec.stagingClipBox,
+    ...(cloneSpec.localOriginPlacement
+      ? { localOriginPlacement: cloneSpec.localOriginPlacement }
+      : {}),
+  };
+
+  let hookedRenderer = false;
+  root.traverse((obj) => {
+    if (obj instanceof THREE.Mesh) {
+      obj.material = material;
+      obj.castShadow = false;
+      obj.receiveShadow = false;
+      obj.userData = {
+        standin: true,
+        isStandIn: true,
+        status: 'in work',
+        builtBy: 'blender',
+        areaId: '7',
+        unit: 'gallery',
+        partId: 'gallery.gold-kings-eight-designs',
+        kingId: spec.id,
+        sourceKingId: cloneSpec.sourceId,
+        slot: spec.slot,
+        sourceBranch: spec.sourceBranch,
+        sourceCommit: spec.sourceCommit,
+      };
+      if (!hookedRenderer) {
+        hookedRenderer = true;
+        obj.onBeforeRender = function (renderer) {
+          sumLayers(renderer);
+        };
+      } else {
+        obj.onBeforeRender = () => {};
+      }
+    }
+  });
+
+  if (envCapture) {
+    envCapture.registerGoldTarget({
+      id: spec.id,
+      object: root,
+      position: spec.captureCenter,
+      materials: [material],
+      uniforms,
+    });
+  }
+
+  const setLitTorches = (litFlags: readonly boolean[], timeS: number): void => {
+    for (const lm of layerMaterials) {
+      const on = Boolean(litFlags[lm.torchIndex]);
+      lm.mat.visible = on;
+      lm.mat.uniforms.uScale!.value = on ? lm.range * torchFlicker(lm.torchIndex, timeS) : 0;
+    }
+    sumDirty = true;
+  };
+
+  return {
+    spec,
+    root,
+    material,
+    uniforms,
+    setLitTorches,
+    dispose: () => {
+      for (const d of disposables) d.dispose();
+    },
+  };
+}
+
 async function loadSingleKing(
   spec: InWorkKingSpec,
   baseUrl: string,
   gltfLoader: GLTFLoader,
   texLoader: THREE.TextureLoader,
   envCapture?: GalleryEnvCapture,
-): Promise<LoadedGalleryKing> {
+): Promise<LoadedPrimaryKing> {
   const disposables: Array<{ dispose(): void }> = [];
 
   const [gltf, albedo, normal, orm, fireLayers] = await Promise.all([
@@ -527,6 +909,13 @@ async function loadSingleKing(
     dispose: () => {
       for (const d of disposables) d.dispose();
     },
+    shared: {
+      albedo,
+      normal,
+      orm,
+      fireLayers,
+      lampColor,
+    },
   };
 }
 
@@ -550,7 +939,18 @@ export async function loadGalleryKings(
     ),
   );
 
-  const kings = loaded.filter((k): k is LoadedGalleryKing => k !== null);
+  const primaryKings = loaded.filter((k): k is LoadedPrimaryKing => k !== null);
+  const byId = new Map<string, LoadedPrimaryKing>(primaryKings.map((k) => [k.spec.id, k]));
+
+  // Instantiate all 8 far-bay kings (left_5..8, right_5..8) reusing loaded MPFB meshes & textures
+  const farKings: LoadedGalleryKing[] = [];
+  for (const cloneSpec of FAR_BAY_KING_CLONES) {
+    const source = byId.get(cloneSpec.sourceId);
+    if (!source) continue;
+    farKings.push(buildFarBayKingClone(cloneSpec, source, options.envCapture));
+  }
+
+  const kings: LoadedGalleryKing[] = [...primaryKings, ...farKings];
   const startLit = options.lit ?? [];
   for (const k of kings) {
     k.setLitTorches(startLit, 0);

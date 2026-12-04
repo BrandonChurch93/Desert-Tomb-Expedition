@@ -41,7 +41,9 @@ import {
   buildSunDisc,
   buildTorchHolderMesh,
   createFloatingWordSprite,
+  upgradeBlockoutToolsInBrowser,
   type ExplorerHandsPair,
+  type LoadedHeroTool,
   type ToolId,
   type ToolSystemState,
   type TorchAsset,
@@ -228,7 +230,9 @@ export class BlockoutScene {
   readonly torchAsset!: TorchAsset;
   readonly carriedLight!: THREE.PointLight;
   readonly torchHolderAssets: TorchHolderAsset[] = [];
+  readonly heroToolsReady!: Promise<LoadedHeroTool[]>;
 
+  private disposed = false;
   private handsMaterials: HandsMaterialLibrary;
   private disposables: Array<{ dispose(): void }> = [];
   private messageSprites = new Map<string, THREE.Sprite>();
@@ -652,6 +656,15 @@ export class BlockoutScene {
     handsPair.root.visible = false;
     markBuiltTree(handsPair.root, { unit: 'hands' });
     this.handsGroup.add(handsPair.root);
+
+    // Upgrade torch, prybar, and solar disc to Blender-built hero GLBs in browser environments
+    (this as { heroToolsReady: Promise<LoadedHeroTool[]> }).heroToolsReady =
+      upgradeBlockoutToolsInBrowser(this.toolMeshes, {
+        isDisposed: () => this.disposed,
+      }).then((loaded) => {
+        for (const item of loaded) this.disposables.push(item);
+        return loaded;
+      });
   }
 
   private buildColliderHelpers(): void {
@@ -1088,6 +1101,7 @@ export class BlockoutScene {
   }
 
   dispose(): void {
+    this.disposed = true;
     for (const sprite of this.messageSprites.values()) {
       this.messagesGroup.remove(sprite);
       if (sprite.material instanceof THREE.SpriteMaterial) {
