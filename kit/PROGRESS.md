@@ -14,23 +14,23 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Quality check: not reached
 - Wake-up: paused at 3:41 PM MT on blocked turns; resume returned 409 RUN_ATTRIBUTION_UNAVAILABLE at 8:50 PM MT (`5dbbe003-4439-49f4-8420-344b8c6a1a21`); manager told; builders' reports wake turns.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) Next turn: review Task 31 (Full-World QA on bc06f88), Preview 03 (unified 9-area walk clip), room culling (`agent/room-culling-perf`), and Headset f17 addendum.
+  - (1) Next turn: review Preview 03 (unified 9-area walk clip) and Headset f17 addendum 2 (hands p2, emulator iwer 2.9.2 only).
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (4) Reports read against their commits, newest: the bay's (`b4fecd8`, `e89c9d5`), the audit's (`c853208`), the walk helper's (`bbfeb1b`), the kings' (`3c90bb8`, `012e15c`, `daf60e6`, `29cd7e0`), the architecture's (`6d23832`), the headset's (`9fc9382`).
   - (5) The walk helper's ten open points: ruled on by the lead, or mailed to the manager where a rule of addendum 006 is the manager's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Whether the steps before the cards of 12:48, 1:00, 1:17, 1:29, 6:41 and 9:37 AM MT ran before or after their cuts: looked up in the chat's record.
-  - (11) The seventieth status: the last message of its turn, with the clock's tick, by 1:36 AM MT (30 minutes after the sixty-ninth's tick) and no sooner than 1:16 AM MT.
+  - (11) The seventy-first status: the last message of its turn, with the clock's tick, by 1:57 AM MT (30 minutes after the seventieth's tick) and no sooner than 1:37 AM MT.
   - (17) Kept, not yet shown to Brandon: the bay's flame close and King 1 close of follow-up 27, King 2's face and world still, King 6's world still, closes of Kings 3 and 7, the architecture's broken plinth, older ones.
   - (19) Stills kept, unopened: clays and maps of Kings 2, 3, 6 and 7, King 3's feet, the audit's close of King 1 of task 20, the architecture's close of King 3, older closes and renders.
   - (22) The still tool rebuilds `dist/` only when `src/` changes (MEASURED by two builders): mended in task 10; until then every builder builds fresh before each still; whether earlier stills of the hall were stale: UNKNOWN.
   - (23) By the manager's mail of 6:57 AM MT and the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why to the manager.
   - (27) Ruled: a king's colours are his sheet's; blue beside the fire is the one light's question (task 17, landed); second states, levels of detail and KTX2 wait for the lead's reading of the kit's budgets.
-  - (29) The working copy: put up Dec 4, 12:58 AM MT from `bc06f88` (16th landing, 100% unified 9-area tomb world, 375 files), unauthenticated check refused ('This artifact is private').
+  - (29) The working copy: put up Dec 4, 1:25 AM MT with Key Room seam fix & room culling (504/504 tests, 375 files), unauthenticated check refused ('This artifact is private').
 - Extensions: 0
 - Shared rules: `kit/shared/` copied from `studio-workflow` at commit: `f3d58b2`, by the planner. The Builder's own copy in Phase 0: done Dec 2, 2026, 5:41 PM MT, at commit `7921650`: five files unchanged, `PERPLEXITY-FACTS.md` not copied (addendum 001, Part E).
 - Review page: the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ (not published; made new at every phase gate; last put up Dec 2, 2026, 9:25 PM MT from commit `d025291`). The public review page on Vercel: none yet.
-- Live address: the working address, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q (private working copy, put up Dec 4, 12:58 AM MT from `bc06f88`, unauthenticated check refused). Nothing goes to Vercel before Brandon's go.
+- Live address: the working address, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q (private working copy, put up Dec 4, 1:25 AM MT with room culling & door seam fix, unauthenticated check refused). Nothing goes to Vercel before Brandon's go.
 - Repo: public. MEASURED by the planner, Dec 2, 2026, 5:32 AM MT. It stays public while the build runs (`repo.publicNote`).
 
 The "Build:" line takes one of three values: `not started`, `in progress`, `complete`. The "Opener hold:" line reads `not checked` until the opener check of Phase 0 has run, and from then on `none` or what the check holds back (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground truth, step 1). `npm run sound` makes no paid call unless it reads `none`.
@@ -382,6 +382,7 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 - Dec 4, 2026, 12:28 AM MT (Status 67): `Work in Progress 125` (14th Gallery landing `cb75137`, 16 real MPFB kings + calibrated architecture), `Work in Progress 126` (Burial Mummy & Offering Mounds r1 `a7fe260`), `Work in Progress 127` (Expedition Dig Camp r3 `9388fc33`), `Work in Progress 128` (16-second Gallery human-motion clip on `cb75137`), plus `LOOK`.
 - Dec 4, 2026, 12:47 AM MT (Status 68): `Work in Progress 129` (Gallery Hall on Integration 14 `b0d81ad`), `Work in Progress 130` (Burial Chamber integrated on `b0d81ad`), `Work in Progress 131` (Blade Bridge integrated on `b0d81ad`), `Work in Progress 132` (17-second calibrated 6-torch Gallery pickup & walk clip `db3e7c88`), plus `LOOK`.
 - Dec 4, 2026, 1:06 AM MT (Status 69, unified 9-area world `bc06f88`): Work in Progress 133 (Gallery Hall Unified World, 2720x1530, `out/work/integration14/received/r0041_i14_gallery_look.png`), Work in Progress 134 (Dig Camp Unified World, 2720x1530, `out/work/integration15/received/r0055_i15_camp.png`), Work in Progress 135 (Tomb Front Unified World, 2720x1530, `out/work/integration15/received/r0055_i15_front.png`), Work in Progress 136 (Entry Ramp Unified World, 2720x1530, `out/work/integration15/received/r0055_i15_ramp.png`), with `LOOK` (`Desert Tomb Expedition - R2 1B - 2720x1530.png`).
+- Dec 4, 2026, 1:27 AM MT (Status 70, unified 9-area world + room culling + Key Room door fix): Work in Progress 137 (Gallery Hall Unified World, 2720x1530, `out/work/integration14/received/r0041_i14_gallery_look.png`), Work in Progress 138 (Hall of Pillars Unified World, 2720x1530, `out/work/audit/received/r0060_t31_pillars.png`), Work in Progress 139 (Key Room Door Seam Fix, 1280x720, `out/work/mechanisms/received/r0061_keyroom_door_fix.png`), Work in Progress 140 (Burial Chamber Unified World, 2720x1530, `out/work/integration14/received/r0041_i14_burial_walker.png`), with `LOOK` (`Desert Tomb Expedition - R2 1B - 2720x1530.png`).
 
 ## Clock
 
@@ -888,7 +889,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/ruling_audit_and_gate_builder` (own machine): Task 31 (`6443e01f`, Full-World QA on `bc06f88`: 475/475 tests, gate 25 PASS/0 FAIL, determinism SAME, 1 minor Key Room door seam) DONE; idle ready.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): Pillars & Treasury r2 (`7262362`) & World VFX Polish r1 (`4009d76`, pure `src/`, soft motes/webs/flames, 394/394 tests, dist-check PASS) DONE; idle ready.
-- `/root/king2_mpfb_figure_builder` (own machine): Integration 14 DONE; running room-adjacency visibility culling (`agent/room-culling-perf` on `bc06f88`) to cut unseen-room triangle load, to ~1:40 AM MT.
+- `/root/king2_mpfb_figure_builder` (own machine): room-adjacency visibility culling (`bbfa6359`, pure `src/`, 3.01M->89.7k tris from camp, 80/80 pixels identical, 504/504 tests) merged; idle ready.
 - `/root/king6_mpfb_figure_builder` (own machine): Burial Chamber r2 (`4448d1b`) & Tomb Corridors + Thresholds r1 (`91ccc7ac`, 6 portals + sconces, 4,639 tris, 2 draw calls, 392/392 tests) DONE; idle ready.
 - `/root/king3_mpfb_figure_builder` (own machine): Full-World Integration Batch 15 (`3b170b5c`, final 5 done units -> 100% unified 9-area world, 475/475 tests, dist-check PASS) landed at `bc06f88`; idle ready.
 - `/root/gallery_architecture_builder` (own machine): Gallery Arch f17 (`16164ee`) & Entry Ramp r2 (`017c43d`, organic flames, floor near 38.84 L*, 402/402 tests) DONE; idle ready.
@@ -1734,6 +1735,7 @@ none
   - 1:06 AM MT: verified & inspected Task 31 (6443e01f, Full-World QA on bc06f88: 475/475 tests, gate 25 PASS/0 FAIL, determinism SAME, 4/4 sha256, DONE); dispatched Key Room exit door seam fix (agent/keyroom-door-seam-fix).
   - 1:09 AM MT: logged Headset f17 addendum 1 (0708109, emulator iwer 2.9.2 only: rooms p1 14/14 PASS in 19m03s; hands p2 started alone at 1:08 AM MT).
   - 1:17 AM MT: verified & merged Key Room exit door seam fix (8495dbaf, pure src/, 476/476 tests, visual check clean, sha256 match) onto main.
+  - 1:26 AM MT: merged room-adjacency culling (bbfa6359, 3.01M->89.7k tris camp, 80/80 pixels identical, 504/504 tests, dist-check PASS); redeployed private copy (unauth refused); prepared Status 70 (WIP 137-140, LOOK).
 
 ## From planning (Dec 1, 2026)
 
