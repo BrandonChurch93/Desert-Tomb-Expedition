@@ -1652,6 +1652,9 @@ none
   - 8:54 PM MT: kept and verified 8 waiting reports (audit t21/t22, arch f12, bay1 f28, kings 2/3/6/7, headset f12) and saw newest stills beside LOOK, T-D, T-E.
   - 8:54 PM MT: supplied all 8 idle builders with next rounds (60 min, three sentences word for word): audit t23, arch f13, bay1 f29, kings 2/3/6/7, headset f13.
   - 8:54 PM MT: the fifty-fifth status made with Task 22 hall look, Look Pick, King 1 close (d4c29c6), fire look (bc604de), and blockout walk; clock ticked; one mail to manager follows.
+  - 8:58 PM MT: compaction, the sixty-third; the picture check passed. Cut ~8:54 PM MT inside Status 55 turn; Status 55 finished before card (fault; no paid call, publish, or picture); card read whole at 8:58 PM MT.
+  - 8:59 PM MT: manager mail of 8:57 PM MT kept: P04 manager call (8:10:38 PM MT, 13 cr -> 2,085/3,000, repo keeps original P04) added to audio/LEDGER.csv (20/20 sound tests pass); manager watches every 30 min.
+  - 8:59 PM MT: disk cleanup (addendum 004 rule 10): removed ~/.npm/_cacache and old out/work/attach/status* copies (kept status55), freeing 314 MB (1,976 to 2,290 MB free).
 
 ## From planning (Dec 1, 2026)
 
