@@ -913,7 +913,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 - `/root/gallery_bay1_blender_builder` (own machine): r15B stone (`16bfab6`, dead-flat chiseled flagstones, stratified sandstone plinths, crisp capitals/murals, test dE 7.91/6.87, 531/531 tests) merged; idle.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
-- `/root/ruling_audit_and_gate_builder` (own machine): running Task 47 unified r15 (sync PARTS.json hashes, 531/531 tests, gate --phase 3, unified r15 stills & patch-compare) to ~11:18 AM MT.
+- `/root/ruling_audit_and_gate_builder` (own machine): Task 47 (`d28f04d7`, unified r15: 531/531 tests, gate 26 PASS/0 FAIL, look dE 7.42/6.59 best, test 7.64/7.04 best) merged; idle.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): King 7 (`right_1`) rule-16 Take 4 (`167c9863`, best of 5, blind 6.0/6.0 vs T-E; Take 5 scored 6.0/5.5) merged; idle ready.
 - `/root/king2_mpfb_figure_builder` (own machine): King 2 r10b (`46df5e3d`, tight inward-curling ram horns, 531/531 tests, stills unrendered at limit) held unmerged pending visual check; idle.
@@ -1869,6 +1869,7 @@ none
   - 11:06 AM MT: merged Gallery r15A atmosphere (033afda: cones gone, banded flames, wispy cobwebs, look dE 7.27/6.36 best, test 8.10/7.45, 531/531 tests); dispatching Task 47 unified r15.
   - 11:14 AM MT: manager (11:13 AM MT): Addendum 010 delayed to ~12:15 PM MT; no fire-light/surroundings bake for Kings 6/2/3/8 at current slots until on main; sculpting/surfaces continue.
   - 11:17 AM MT: King 6 Take 4 (dc3b538) blind reviews vs T-E: 5.2 & 5.3/10 standalone, both 6.4/10 closeness (new high); dispatched Take 5 final; Status 96 (11:17 AM MT).
+  - 11:19 AM MT: merged Task 47 unified r15 (d28f04d7: 531/531 tests, gate 26 PASS/0 FAIL, look dE 7.42/6.59 best, test dE 7.64/7.04 best); spawning 2 blind reviewers.
 
 ## From planning (Dec 1, 2026)
 
