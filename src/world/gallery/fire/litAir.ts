@@ -42,38 +42,40 @@ const FAN_FRAG = /* glsl */ `
   void main() {
     if (uFlicker <= 0.001) discard;
 
-    // Preserve strong volumetric brightness across both left & right viewing angles while preventing edge pops
+    // Fade strictly to 0 at grazing angles AND near-camera proximity so edge-on planes NEVER draw hard streaks
+    // (fixes both the mid-hall hard crossed beam edges and the stray yellow streaks at King 7's lower left!)
     float ndv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
-    float viewFade = mix(0.28, 1.0, pow(clamp(ndv, 0.0, 1.0), 0.72));
+    float viewFade = smoothstep(0.22, 0.78, ndv);
+    float camDist = length(cameraPosition - vWorldPos);
+    float proxFade = smoothstep(2.4, 5.4, camDist);
 
-    // Torch apex sits at top-center (u = 0.5, v = 1.0); fan spreads downward & inward toward mid-hall floor (v = 0.0)
+    // Torch apex sits at top-center (u = 0.5, v = 1.0); soft broad fan spreads downward & inward into floor dust
     float down = clamp(1.0 - vUv.y, 0.0, 1.0);
-    float halfSpread = mix(0.14, 0.42, pow(down, 0.68));
+    float halfSpread = mix(0.16, 0.44, pow(down, 0.65));
     float dx = abs(vUv.x - 0.5) / max(halfSpread, 0.08);
-    float beamShape = exp(-dx * dx * 1.32) * smoothstep(1.22, 0.12, dx);
+    float beamShape = exp(-dx * dx * 0.92) * smoothstep(1.32, 0.06, dx);
 
-    // Strong start near the flame halo, carrying bright diagonal streaks all the way to the floor haze
-    float apexFade = smoothstep(0.0, 0.10, down);
-    float tailFade = pow(1.0 - smoothstep(0.18, 1.0, down), 0.85);
-    float border = smoothstep(0.0, 0.10, vUv.x) * smoothstep(1.0, 0.90, vUv.x);
+    float apexFade = smoothstep(0.0, 0.14, down);
+    float tailFade = pow(1.0 - smoothstep(0.14, 0.96, down), 1.05);
+    float border = smoothstep(0.0, 0.16, vUv.x) * smoothstep(1.0, 0.84, vUv.x);
 
-    // Fan of several narrow soft-edged shafts inside a faint broad golden wedge (matches LOOK's near & far fans)
-    float rayAngle = (vUv.x - 0.5) / max(0.16 + down * 0.82, 0.16);
+    // Soft multi-ray atmospheric glow inside a gentle golden wedge (never hard striped beams)
+    float rayAngle = (vUv.x - 0.5) / max(0.18 + down * 0.82, 0.18);
     float t = uTimeS * 0.18;
-    float r1 = 0.5 + 0.5 * sin(rayAngle * 15.0 + uSeed * 2.3 + t * 0.512);
-    float r2 = 0.5 + 0.5 * cos(rayAngle * 24.0 - uSeed * 1.7 - t * 0.818);
-    float r3 = 0.5 + 0.5 * sin(rayAngle * 8.5 + uSeed * 4.1 + t * 0.371);
-    float streakCore = pow(clamp(r1 * 0.62 + r2 * 0.25 + r3 * 0.13, 0.0, 1.0), 1.80);
-    float rays = 0.16 + 1.38 * streakCore;
+    float r1 = 0.5 + 0.5 * sin(rayAngle * 13.0 + uSeed * 2.3 + t * 0.512);
+    float r2 = 0.5 + 0.5 * cos(rayAngle * 20.0 - uSeed * 1.7 - t * 0.818);
+    float r3 = 0.5 + 0.5 * sin(rayAngle * 7.5 + uSeed * 4.1 + t * 0.371);
+    float streakCore = pow(clamp(r1 * 0.58 + r2 * 0.27 + r3 * 0.15, 0.0, 1.0), 1.15);
+    float rays = 0.34 + 0.66 * streakCore;
 
     vec3 w = vWorldPos * 1.05;
-    float dust = 0.62
-      + 0.24 * sin(w.x * 1.8 + w.y * 1.4 - t * 1.4142 + uSeed)
+    float dust = 0.64
+      + 0.22 * sin(w.x * 1.8 + w.y * 1.4 - t * 1.4142 + uSeed)
       + 0.14 * cos(w.z * 2.0 - w.y * 1.3 + t * 1.7321 + uSeed * 2.1);
 
-    // Warm amber volumetric god-rays in linear space (matches LOOK's amber warmth)
-    vec3 col = mix(vec3(0.95, 0.34, 0.05), vec3(1.0, 0.56, 0.14), exp(-down * 1.9));
-    float alpha = beamShape * apexFade * tailFade * border * viewFade * rays * dust * uFlicker * uOpacity;
+    // Warm golden-amber volumetric rays in linear space (softly blends into floor dust)
+    vec3 col = mix(vec3(0.95, 0.44, 0.08), vec3(1.0, 0.62, 0.18), exp(-down * 1.8));
+    float alpha = beamShape * apexFade * tailFade * border * viewFade * proxFade * rays * dust * uFlicker * uOpacity;
     if (alpha < 0.002) discard;
 
     gl_FragColor = vec4(col * alpha, alpha);
@@ -338,9 +340,9 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   const fanMats: THREE.ShaderMaterial[] = [];
   const fanGroups: THREE.Group[] = [];
 
-  // Fan geometry: focused volumetric god-ray shaft extending downward & inward from each lit torch to the floor haze
-  const fanGeo = new THREE.PlaneGeometry(5.6, 5.8, 1, 1);
-  fanGeo.translate(0, -2.90, 0);
+  // Fan geometry: compact soft volumetric ray sheet extending downward & inward from each lit torch to the low floor haze
+  const fanGeo = new THREE.PlaneGeometry(3.8, 4.4, 1, 1);
+  fanGeo.translate(0, -2.20, 0);
   disposables.push(fanGeo);
 
   for (const t of GALLERY_TORCHES) {
@@ -348,10 +350,10 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     const tSeed = (seed % 1000) * 0.7319 + t.index * 2.399963 + 3.17;
     const fanGroup = new THREE.Group();
     fanGroup.name = `gallery_air_fan_${t.side}_${t.pillarNumber}`;
-    // Anchor apex around the burning torch flame so rays cross diagonally down into the center aisle
-    fanGroup.position.set(t.firePoint[0] + inwardSign * 0.08, t.firePoint[1] + 0.16, t.firePoint[2]);
-    // Tilt ~44 deg inward & downward (matches LOOK's crossing diagonal rays!)
-    fanGroup.rotation.z = inwardSign * 0.76;
+    // Anchor apex around the burning torch flame so soft rays descend into the low floor haze
+    fanGroup.position.set(t.firePoint[0] + inwardSign * 0.08, t.firePoint[1] + 0.12, t.firePoint[2]);
+    // Tilt ~42 deg inward & downward toward floor dust
+    fanGroup.rotation.z = inwardSign * 0.72;
 
     const mat = new THREE.ShaderMaterial({
       vertexShader: FAN_VERT,
@@ -360,7 +362,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
         uTimeS: { value: 0 },
         uSeed: { value: tSeed },
         uFlicker: { value: 0 },
-        uOpacity: { value: 0.31 },
+        uOpacity: { value: 0.24 },
       },
       transparent: true,
       depthWrite: false,
@@ -370,10 +372,10 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     disposables.push(mat);
     fanMats.push(mat);
 
-    // 4 crossed planes around the tilted beam axis — mirrored left/right symmetry, zero view-sliding
-    for (let k = 0; k < 4; k++) {
+    // 2 gently angled aisle-facing planes (no cross-hall edge-on planes that streak across close-up king cameras)
+    for (let k = 0; k < 2; k++) {
       const sheet = new THREE.Mesh(fanGeo, mat);
-      sheet.rotation.y = (k * Math.PI) / 4 + inwardSign * 0.12;
+      sheet.rotation.y = (k === 0 ? -0.22 : 0.22) + inwardSign * 0.08;
       sheet.renderOrder = 6;
       sheet.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT };
       fanGroup.add(sheet);
@@ -454,7 +456,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   disposables.push(floorLayerGeo);
 
   const floorHeights = [0.06, 0.24, 0.46];
-  const floorOpacities = [0.16, 0.12, 0.09];
+  const floorOpacities = [0.22, 0.17, 0.12];
 
   for (let li = 0; li < floorHeights.length; li++) {
     const mat = new THREE.ShaderMaterial({
@@ -496,7 +498,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       uniforms: {
         uTimeS: { value: 0 },
         uSeed: { value: (seed % 1000) * 0.7319 + 14.9 },
-        uOpacity: { value: 0.125 },
+        uOpacity: { value: 0.17 },
         uLayerPhase: { value: bi * 1.93 + 0.8 },
         uMode: { value: 1.0 },
         uTorchPos: { value: torchPositions },
