@@ -1015,7 +1015,8 @@ export function buildKing3Rubble(): THREE.Mesh {
     col.multiplyScalar(0.74 + 0.34 * noise);
     // darker dusty contact where the stone meets the sand
     const k = Math.min(1, Math.max(0, (p.y - baseY) / fade));
-    col.lerpColors(contact, col.clone(), 0.2 + 0.8 * k);
+    // round 8: deeper occlusion at the base, where the stone sits in the sand
+    col.lerpColors(contact, col.clone(), 0.06 + 0.94 * k * k);
     positions[out] = p.x;
     positions[out + 1] = p.y;
     positions[out + 2] = p.z;

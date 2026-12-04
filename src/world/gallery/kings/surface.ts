@@ -29,7 +29,8 @@ export const KING_SATIN = {
   /** Multiplier on the map's metalness. */
   metalness: 0.86,
   /** Lowest roughness anywhere on a king's gold (the maps go down to about 0.24). */
-  roughnessFloor: 0.26,
+  // round 8: raised from 0.26 (waxy hotspots on the broad gold skin)
+  roughnessFloor: 0.31,
   /** Share of the mirror replaced by the baked firelight at that point (fills the black mirror blobs). */
   mirrorFill: 0.2,
   /** Baked irradiance to mirror radiance for that fill (about 1/pi). */
@@ -62,7 +63,7 @@ export const KING_SATIN = {
   grainRoughness: 0.07,
   grainColour: 0.07,
   /** Saturation of the king's outgoing light (1 leaves it): pulls the orange brass cast toward antique gold. */
-  outSaturation: 0.95,
+  outSaturation: 0.9,
   /** Lift of blue-dominant paint against the orange torchlight (lapis enamel), linear RGB, at a tune's `blueLift` 1. */
   lapisLift: [0.55, 1.0, 2.8] as const,
 } as const;
@@ -84,6 +85,11 @@ export interface KingSurfaceTune {
   readonly contrast: number;
   /** Share of `KING_SATIN.lapisLift` given to blue-dominant paint, 0..1. */
   readonly blueLift: number;
+  /**
+   * This king's own tint for blue- or purple-dominant paint in place of `KING_SATIN.lapisLift` (linear RGB): below 1
+   * in red pulls a purple toward indigo, below 1 overall deepens it.
+   */
+  readonly blueTint?: readonly [number, number, number];
   /** Per-king multiplier on `KING_SATIN.outSaturation` (a king the bright torch washes toward beige). */
   readonly saturation: number;
 }
@@ -112,7 +118,23 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   right_3: { exposure: 0.48, enamelSaturation: 2.4, enamelGain: 0.4, enamelRoughnessCap: 0.2, contrast: 1.25, blueLift: 0.7, saturation: 1.2 },
 };
 
+/**
+ * Round 8: the ram-horned king, second on the right, wore a flat neon-purple beard. Its blue-dominant paint is
+ * pulled to a deep aged lapis-indigo (red and green cut, no extra blue), dimmer and less saturated.
+ */
+const KING_TUNE_RIGHT_2: KingSurfaceTune = {
+  exposure: 1,
+  enamelSaturation: 1.0,
+  enamelGain: 0.55,
+  enamelRoughnessCap: 0.5,
+  contrast: 1,
+  blueLift: 1,
+  blueTint: [0.28, 0.55, 0.8],
+  saturation: 1,
+};
+
 export function kingTuneForSlot(slot: string | undefined): KingSurfaceTune {
+  if (slot === 'right_2') return KING_TUNE_RIGHT_2;
   return (slot && KING_TUNE_BY_SLOT[slot]) || KING_TUNE_DEFAULT;
 }
 
@@ -126,14 +148,14 @@ export function applyKingSatinGold(
 ): void {
   const prevCompile = material.onBeforeCompile;
   const prevKey = material.customProgramCacheKey?.() ?? material.type;
-  const tuneKey = [tune.exposure, tune.enamelSaturation, tune.enamelGain, tune.enamelRoughnessCap, tune.contrast, tune.blueLift, tune.saturation].join('_');
-  material.customProgramCacheKey = () => `${prevKey}_king_gold_v3_${tuneKey}_r7`;
+  const tuneKey = [tune.exposure, tune.enamelSaturation, tune.enamelGain, tune.enamelRoughnessCap, tune.contrast, tune.blueLift, tune.saturation, ...(tune.blueTint ?? [])].join('_');
+  material.customProgramCacheKey = () => `${prevKey}_king_gold_v3_${tuneKey}_r8`;
   material.userData.kingSatin = KING_SATIN;
   material.userData.kingTune = tune;
   material.onBeforeCompile = (shader, renderer) => {
     prevCompile.call(material, shader, renderer);
     const t = KING_SATIN.warmTint;
-    const lp = KING_SATIN.lapisLift;
+    const lp = tune.blueTint ?? KING_SATIN.lapisLift;
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <metalnessmap_fragment>',
@@ -152,7 +174,10 @@ export function applyKingSatinGold(
           float kingPaint = 1.0 - metalnessFactor;
           float kingLuma = dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) );
           vec3 kingEnamel = max( vec3( 0.0 ), mix( vec3( kingLuma ), diffuseColor.rgb, ${tune.enamelSaturation.toFixed(3)} ) ) * ${tune.enamelGain.toFixed(3)};
-          float kingBlue = smoothstep( 0.0, 0.12, diffuseColor.b - 0.9 * max( diffuseColor.r, diffuseColor.g ) ) * ${tune.blueLift.toFixed(3)};
+          float kingBlueRaw = smoothstep( 0.0, 0.12, diffuseColor.b - 0.9 * max( diffuseColor.r, diffuseColor.g ) );
+          float kingBlue = kingBlueRaw * ${tune.blueLift.toFixed(3)};
+          // blue or purple is never gold: it takes the paint path whatever the map's metalness says
+          kingPaint = max( kingPaint, kingBlueRaw );
           kingEnamel = mix( kingEnamel, kingEnamel * vec3( ${lp[0].toFixed(3)}, ${lp[1].toFixed(3)}, ${lp[2].toFixed(3)} ), kingBlue );
           vec3 kingGold = diffuseColor.rgb * vec3( ${t[0].toFixed(3)}, ${t[1].toFixed(3)}, ${t[2].toFixed(3)} );
           kingGold *= mix( ${KING_SATIN.ridgeGain.toFixed(3)}, ${KING_SATIN.cavityFloor.toFixed(3)}, kingCavity ) * ( 1.0 + ${(KING_SATIN.grainColour * 2).toFixed(3)} * kingGrain );
