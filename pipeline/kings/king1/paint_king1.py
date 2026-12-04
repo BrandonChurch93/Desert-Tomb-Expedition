@@ -189,12 +189,7 @@ o_new[:, 1] += GOLD_ROUGH_ADD8 + 255 * (0.20 * cp - 0.06 * cn + 0.05 * tone + 0.
 alb[rows[metal], cols[metal]] = np.clip(a_new[metal], 0, 255).astype(np.uint8)
 orm[rows[metal], cols[metal]] = np.clip(o_new[metal], 0, 255).astype(np.uint8)
 gold_srgb = np.median(a[metal], 0)
-# the face is all gold, as T-D's: the dark specks at the lids and the mouth's corners (they were lashes) and the painted eyes go
-band_top_y = float(g['band_top'])
-speck = ~metal & (Pg[:, 1] > band_top_y - 0.40) & (Pg[:, 1] < band_top_y - 0.03) & (a.sum(1) < 260) & (o[:, 2] < 150)
-alb[rows[speck], cols[speck]] = np.clip(gold_srgb * np.array(GOLD_TINT) * 0.62, 0, 255).astype(np.uint8)       # a carved line's tone
-orm[rows[speck], cols[speck]] = np.clip(np.median(o[metal], 0) + np.array([-60, 40, 0]), 0, 255).astype(np.uint8)
-log['face_specks_made_gold_texels'] = int(speck.sum())
+# the face is all gold, as T-D's: the painted eyes go (the lashes' strips are taken off in shape_king1.py)
 er, ec, ev, _ = raster(prims[5]['TEXCOORD_0'], prims[5]['I'], prims[5]['POSITION'], RES, expand=2.0)
 alb[er, ec] = np.clip(gold_srgb * np.array(GOLD_TINT) * 0.93, 0, 255).astype(np.uint8)
 orm[er, ec] = np.clip(np.median(o[metal], 0) + np.array([0, GOLD_ROUGH_ADD8 + 10, 0]), 0, 255).astype(np.uint8)
@@ -240,8 +235,8 @@ nphi = np.arctan2((LP[:, 2] - float(g['cz'])) / float(g['az']), (LP[:, 0] - floa
 nt_ = (LP[:, 1] - float(g['y0'])) / (0.7 - float(g['y0']))
 feat = np.stack([np.cos(nphi), np.sin(nphi), 1.2 * nt_, 0.6 * np.where(side == 0, 1.0, -1.0)], 1)
 lr, lc, lval, _ = raster(L_uv1, g['LI'], feat, LRES, expand=2.5)
-dist, nb = tree.query(lval.astype(np.float64), k=8)
-wgt = 1.0 / (dist + 0.03) ** 2
+dist, nb = tree.query(lval.astype(np.float64), k=48)
+wgt = np.exp(-(dist / 0.24) ** 2) + 1e-6                       # a soft, wide reach: the old crown's flat panels held the light in blocks
 wgt /= wgt.sum(1, keepdims=True)
 opx = np.clip((oc_UV1 * LRES).astype(int), 0, LRES - 1)
 others1 = occupancy(prims, 'TEXCOORD_1', LRES, skip={1: np.ones(len(robe['I']), bool)})

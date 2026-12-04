@@ -120,6 +120,14 @@ beads_top = max(d['POSITION'][:, 1].max() for d in prims[2:5])
 log['bead_band_top_y'] = float(beads_top)
 log['old_crown_over_height'] = float((old_top_y - beads_top) / HEIGHT)
 gold['I'] = gold['I'][~crown_t]
+# the lashes: thin strips of the base figure at the lids, which drew as dark specks on a gold face. T-D's face is plain metal
+cnt = np.bincount(lab)
+cpt = np.zeros(lab.max() + 1)
+np.maximum.at(cpt, lab, G[:, 1])
+lash = (cnt[lab] < 200) & ((cymax - cymin)[lab] < 0.02) & (G[:, 1] > beads_top - 0.17) & (G[:, 1] < beads_top - 0.06) & (G[:, 0] > G[main, 0].max() - 0.20)
+lash_t = lash[gold['I']].all(1)
+log['lash_strips_removed'] = {'components': int(len(np.unique(lab[lash]))), 'triangles': int(lash_t.sum())}
+gold['I'] = gold['I'][~lash_t]
 # the brow's beads: each grown about its own middle, toward the sheet's band (T-D: the band is 0.011 of the height)
 for d in prims[1:]:
     Q = d['POSITION']
