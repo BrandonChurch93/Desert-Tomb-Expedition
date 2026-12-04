@@ -911,13 +911,13 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder` (own machine): running r16B stone (wider weathered limestone slabs, darker weathered sandstone plinths, wind-rippled side sand, gilded capital relief) to ~11:40 AM MT.
+- `/root/gallery_bay1_blender_builder` (own machine): r16B stone (`6c4cd54`, wider weathered limestone slabs, darker sandstone plinths, gilded capitals, look dE 7.35/6.31, 531/531 tests) merged; idle.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
 - `/root/ruling_audit_and_gate_builder` (own machine): Task 47 (`d28f04d7`, unified r15: 531/531 tests, gate 26 PASS/0 FAIL, look dE 7.42/6.59 best, test 7.64/7.04 best) merged; idle.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): King 7 (`right_1`) rule-16 Take 4 (`167c9863`, best of 5, blind 6.0/6.0 vs T-E; Take 5 scored 6.0/5.5) merged; idle ready.
-- `/root/king2_mpfb_figure_builder` (own machine): King 2 r10b (`46df5e3d`, tight inward-curling ram horns, 531/531 tests, stills unrendered at limit) held unmerged pending visual check; idle.
-- `/root/king6_mpfb_figure_builder` (own machine): running King 6 (`left_2`) rule-16 Take 5 final (diffuse-lit face, bright ivory tower, clean antique gold, wider inlays; T4 6.4/6.4) to ~11:37 AM MT.
+- `/root/king2_mpfb_figure_builder` (own machine): running King 2 (`right_2`) rule-16 Take 1 (sculpted ram-horned pharaoh head/beard, lapis+gold scale robe, scroll, close still vs T-D) to ~11:58 AM MT.
+- `/root/king6_mpfb_figure_builder` (own machine): King 6 (`left_2`) rule-16 Take 4 (`dc3b538c`, best of 5, blind 5.2-5.3/6.4-6.4 vs T-E; Take 5 5.2/5.8-6.4) merged; idle ready.
 - `/root/king3_mpfb_figure_builder` (own machine): King 3 geometry r9 (`eb87d5af`, 22 3D radiating sunburst crown spikes, un-hunched 8-deg posture, sharpened face, 531/531 tests) merged; idle ready.
 - `/root/gallery_architecture_builder` (own machine): running r16A atmosphere (remove mid-hall fog puffs, calm r2c2/r1c2 brightness, visible ceiling crack, richer torch bloom/cobwebs) to ~11:40 AM MT.
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; f18 addendum 2 (`6bb12002`) all green on room-culled `4ad6006`: walk 20/20, seal 18/18, rooms 56/56, messages 51/51 (4x faster); idle ready.
@@ -1871,6 +1871,7 @@ none
   - 11:17 AM MT: King 6 Take 4 (dc3b538) blind reviews vs T-E: 5.2 & 5.3/10 standalone, both 6.4/10 closeness (new high); dispatched Take 5 final; Status 96 (11:17 AM MT).
   - 11:19 AM MT: merged Task 47 unified r15 (d28f04d7: 531/531 tests, gate 26 PASS/0 FAIL, look dE 7.42/6.59 best, test dE 7.64/7.04 best); spawning 2 blind reviewers.
   - 11:22 AM MT: r15 blind reviews (d28f04d7): 5.4-6.0 standalone, 6.1-6.8 vs S08 (all-time highs; look dE 7.42/6.59, test 7.64/7.04); dispatched r16A atmosphere & r16B stone.
+  - 11:37 AM MT: King 6 Take 5 (53e562d) blind 5.2/5.8-6.4 vs T-E; merged Take 4 best of 5 (dc3b538c, 6.4/6.4) & r16B stone (6c4cd54, look dE 7.35/6.31); dispatched King 2 rule-16 Take 1.
 
 ## From planning (Dec 1, 2026)
 
