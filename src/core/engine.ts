@@ -59,6 +59,28 @@ export function isPhase3View(view: string): view is Phase3ViewName {
   return (PHASE3_VIEWS as readonly string[]).includes(view);
 }
 
+/** Test views of the blade bridge and the key room (config/showcase.json: `bridge.test`, `keyroom.test`). */
+export type UnitTestViewName = 'bridge.test' | 'keyroom.test';
+export const UNIT_TEST_VIEWS: readonly UnitTestViewName[] = ['bridge.test', 'keyroom.test'] as const;
+export function isUnitTestView(view: string): view is UnitTestViewName {
+  return (UNIT_TEST_VIEWS as readonly string[]).includes(view);
+}
+/** The cameras of S06 and S07, as world/layout.json gives them. */
+export const UNIT_TEST_CAMERAS = {
+  'bridge.test': {
+    p: [0.023, -1.817, -50.4] as readonly [number, number, number],
+    lookAt: [0.006, -2.762, -60.355] as readonly [number, number, number],
+    vfovDeg: 29.42,
+  },
+  'keyroom.test': {
+    p: [-0.081, -1.973, -65.749] as readonly [number, number, number],
+    lookAt: [-2.651, -2.565, -75.395] as readonly [number, number, number],
+    vfovDeg: 48.59,
+  },
+} as const;
+/** How far the spiked slab is down in S07 (config/showcase.json, keyroom.test). */
+export const KEYROOM_TEST_CEILING_DROP_M = 0.7;
+
 /** Exact Area 7 cameras from world/layout.json for Phase 3 Review Stop 1. */
 export const PHASE3_GALLERY_CAMERAS = {
   'gallery.look': {
@@ -1211,6 +1233,57 @@ export class Engine {
     torchAsset.update(f.elapsedSeconds, inv.torch.lit);
   }
 
+  /**
+   * Configure the test view of the blade bridge (S06: deck across, four blades swinging, all fires lit) or of
+   * the key room (S07: the spiked slab 0.7 m down, the far door shut, both wall torches lit).
+   */
+  setUnitTestView(view: UnitTestViewName): {
+    view: UnitTestViewName;
+    tick: number;
+    camera: { pos: [number, number, number]; lookAt: [number, number, number]; vfovDeg: number };
+  } {
+    if (!this.blockout || !this.walkSim) {
+      throw new Error(`view "${view}" requires scene=blockout`);
+    }
+    this.readingTestView = null;
+    this.readingTestMessages = [];
+    this.readingTestCamera = null;
+    this.activePhase3View = null;
+    this.unmountToolsFromHands();
+    this.carriedTorchActive = false;
+    if (this.carriedTorchLight) this.carriedTorchLight.intensity = 0;
+
+    const s = this.walkSim.state;
+    s.tick = PHASE3_STILL_TICK;
+    this.clock.tick = PHASE3_STILL_TICK;
+    s.areaId = view === 'bridge.test' ? '5' : '6';
+    const m = s.mechanisms;
+    m.escapeActive = false;
+    m.bridgeSwingProgress = 1;
+    m.bladeFallen = [false, false, false, false];
+    m.bridgeOilBasinLit = true;
+    m.bridgeFarBowlsLit = true;
+    m.keyTaken = false;
+    m.keyRoomWallTorchesLit = [true, true];
+    m.keyRoomCeilingDropM = view === 'keyroom.test' ? KEYROOM_TEST_CEILING_DROP_M : 0;
+    m.keyRoomDoorDropProgress = 0;
+    // S06 is seen from the hall of pillars through its far door: the leaves stand open
+    m.pillarsFarDoorOpenProgress = 1;
+
+    // underground: no daylight; the rooms' own fires light them
+    this.blockout.setReadingTestLighting('dark');
+    this.scene.background = new THREE.Color(0x050507);
+    this.scene.fog = new THREE.FogExp2(0x07090f, 0.016);
+    this.sampler.exposure = 1.12;
+    this.syncBlockoutVisuals();
+    // S07 is seen from the way in, so that door stays up; the far door is shut
+    if (view === 'keyroom.test') this.blockout.keyroomUnit.setDoorsShut(false, true);
+
+    const c = UNIT_TEST_CAMERAS[view];
+    const cam = this.setCamera(c.p, c.lookAt, c.vfovDeg);
+    return { view, tick: PHASE3_STILL_TICK, camera: cam };
+  }
+
   /** Configure one of the Phase 3 Review Stop 1 views (`gallery.look`, `gallery.test`, `hands.test`, `scorpion.test`). */
   setPhase3View(view: Phase3ViewName): {
     view: Phase3ViewName;
@@ -1536,8 +1609,13 @@ export class Engine {
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }
+      if (isUnitTestView(view)) {
+        this.setUnitTestView(view);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
       throw new Error(
-        `no blockout view named "${view}"; supported views are: msg-bright, msg-dark, ${PHASE3_VIEWS.join(', ')}`,
+        `no blockout view named "${view}"; supported views are: msg-bright, msg-dark, ${[...PHASE3_VIEWS, ...UNIT_TEST_VIEWS].join(', ')}`,
       );
     }
     if (view !== HEAVY_VIEW) throw new Error(`no view named "${view}" is built yet; Phase 0 builds one: ${HEAVY_VIEW}. The views of config views are built with their units.`);

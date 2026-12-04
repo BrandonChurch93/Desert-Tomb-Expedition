@@ -116,6 +116,9 @@ async function start() {
     if (engine.blockout?.galleryUnit?.bay1Ready) {
       await engine.blockout.galleryUnit.bay1Ready;
     }
+    // stills wait for the Blender-made parts of the blade bridge and the key room (or for their fallback)
+    if (engine.blockout?.bridgeUnit?.blenderReady) await engine.blockout.bridgeUnit.blenderReady;
+    if (engine.blockout?.keyroomUnit?.blenderReady) await engine.blockout.keyroomUnit.blenderReady;
     if (engine.blockout?.scorpionRig?.heroReady) {
       await engine.blockout.scorpionRig.heroReady;
     }
