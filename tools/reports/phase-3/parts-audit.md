@@ -5,8 +5,8 @@ Audited against `kit/03-METHOD.md` (The parts register and fallback chain; Part-
 ## Counts by State
 
 - Total: 101
-- `built`: 0
-- `stand-in`: 101
+- `built`: 6
+- `stand-in`: 95
 - `fallback`: 0
 
 ## Counts by Unit
@@ -20,7 +20,7 @@ Audited against `kit/03-METHOD.md` (The parts register and fallback chain; Part-
 | `treasury` | 11 | 0 | 11 | 0 |
 | `bridge` | 8 | 0 | 8 | 0 |
 | `keyroom` | 5 | 0 | 5 | 0 |
-| `gallery` | 7 | 0 | 7 | 0 |
+| `gallery` | 7 | 6 | 1 | 0 |
 | `burial` | 10 | 0 | 10 | 0 |
 | `escape` | 6 | 0 | 6 | 0 |
 | `scorpion` | 2 | 0 | 2 | 0 |
@@ -95,13 +95,13 @@ Audited against `kit/03-METHOD.md` (The parts register and fallback chain; Part-
 | 63 | `keyroom` | `keyroom.gear-pair-one-large-and-one-small-in-a-wall-rece` | The places; The hands and the tools; Determinism and simulation caching | `stand-in` | Code staging only; mechanism timing exists in code, but planned Blender mesh and data-backed surface maps are not built. |
 | 64 | `keyroom` | `keyroom.ceiling-spikes` | The places; The hands and the tools; Determinism and simulation caching | `stand-in` | Code staging only; mechanism timing exists in code, but planned Blender mesh and data-backed surface maps are not built. |
 | 65 | `keyroom` | `keyroom.plain-stone-slab-doors-of-the-key-room` | The places; The hands and the tools; Determinism and simulation caching | `stand-in` | Code staging only; mechanism timing exists in code, but planned Blender mesh and data-backed surface maps are not built. |
-| 66 | `gallery` | `gallery.broken-plinth-and-rubble-under-the-toppled-king` | The places; Light and the carried light; Fire gold and dust | `stand-in` | Code staging only; planned Blender script model under pipeline/, data-backed surface maps, and baked light groups are not built. |
-| 67 | `gallery` | `gallery.the-long-crack-in-the-gallery-ceiling-with-its-s` | The places; Fire gold and dust | `stand-in` | Code staging only; row includes ceiling crack (Blender/baked relief) and sand cone (data-backed sand surface), not pure code. |
-| 68 | `gallery` | `gallery.star-painted-ceilings` | The places; Light and the carried light; Fire gold and dust | `stand-in` | Code staging only; planned Blender script model under pipeline/, data-backed surface maps, and baked light groups are not built. |
-| 69 | `gallery` | `gallery.gold-kings-eight-designs` | Hero things; Fire gold and dust | `stand-in` | Code staging only; planned Blender-sculpted king meshes from sheets (T-D, T-E) and data-backed gold maps are not built. |
-| 70 | `gallery` | `gallery.plinths-under-the-kings` | The places; Light and the carried light; Fire gold and dust | `stand-in` | Code staging only; planned Blender script model under pipeline/, data-backed surface maps, and baked light groups are not built. |
-| 71 | `gallery` | `gallery.painted-side-walls-of-the-gallery` | The places; Light and the carried light; Fire gold and dust | `stand-in` | Code staging only; planned Blender script model under pipeline/, data-backed surface maps, and baked light groups are not built. |
-| 72 | `gallery` | `gallery.beams-along-the-gallery-with-a-row-of-small-upri` | The places; Light and the carried light; Fire gold and dust | `stand-in` | Code staging only; planned Blender script model under pipeline/, data-backed surface maps, and baked light groups are not built. |
+| 66 | `gallery` | `gallery.broken-plinth-and-rubble-under-the-toppled-king` | The places; Light and the carried light; Fire gold and dust | `built` | Built in Blender 4.5.17 (`plinth_broken.glb` + PBR maps + Cycles packed lightmaps; `agent/gallery-architecture@1f4563c3`), loaded by `src/world/gallery/architecture/loader.ts`. |
+| 67 | `gallery` | `gallery.the-long-crack-in-the-gallery-ceiling-with-its-s` | The places; Fire gold and dust | `built` | Built in Blender 4.5.17 (`ceiling_crack.glb` + `sand.glb` + PBR maps + Cycles packed lightmaps; `method: mesh`; `agent/gallery-architecture@1f4563c3`), loaded by `src/world/gallery/architecture/loader.ts`. |
+| 68 | `gallery` | `gallery.star-painted-ceilings` | The places; Light and the carried light; Fire gold and dust | `built` | Built in Blender 4.5.17 (`ceiling.glb` + star-painted PBR maps + Cycles packed lightmaps; `agent/gallery-architecture@1f4563c3`), loaded by `src/world/gallery/architecture/loader.ts`. |
+| 69 | `gallery` | `gallery.gold-kings-eight-designs` | Hero things; Fire gold and dust | `stand-in` | Aligned with `standin: true` / `status: 'in work'` in `src/world/gallery/kings/loader.ts`. King 1 has `T-D`-referenced `king_left1_chevron_inlay_gen.png`; Kings 2, 3, 6, 7 have generated sheets on work branches not yet cleared in code or logged in `ASSETS.md`; Kings 4, 5, 8 are missing `T-D`-referenced generated chevron/inlay/bead maps and `RECIPE.md`. |
+| 70 | `gallery` | `gallery.plinths-under-the-kings` | The places; Light and the carried light; Fire gold and dust | `built` | Built in Blender 4.5.17 (`plinth.glb` + PBR maps + Cycles packed lightmaps; `agent/gallery-architecture@1f4563c3`), loaded by `src/world/gallery/architecture/loader.ts`. |
+| 71 | `gallery` | `gallery.painted-side-walls-of-the-gallery` | The places; Light and the carried light; Fire gold and dust | `built` | Built in Blender 4.5.17 (`wall_side.glb` + painted plaster PBR maps + Cycles packed lightmaps; `agent/gallery-architecture@1f4563c3`), loaded by `src/world/gallery/architecture/loader.ts`. |
+| 72 | `gallery` | `gallery.beams-along-the-gallery-with-a-row-of-small-upri` | The places; Light and the carried light; Fire gold and dust | `built` | Built in Blender 4.5.17 (`beam.glb` + PBR maps + Cycles packed lightmaps; `agent/gallery-architecture@1f4563c3`), loaded by `src/world/gallery/architecture/loader.ts`. |
 | 73 | `burial` | `burial.sarcophagus-box` | Hero things; The hands and the tools; Determinism and simulation caching | `stand-in` | Code staging only; lid mechanism exists in code, but planned Blender-sculpted sarcophagus model and data-backed surfaces are not built. |
 | 74 | `burial` | `burial.sarcophagus-lid` | Hero things; The hands and the tools; Determinism and simulation caching | `stand-in` | Code staging only; lid mechanism exists in code, but planned Blender-sculpted sarcophagus model and data-backed surfaces are not built. |
 | 75 | `burial` | `burial.platform-with-two-steps` | The places; Light and the carried light | `stand-in` | Code staging only; planned Blender script model under pipeline/, data-backed surface maps, and baked light groups are not built. |

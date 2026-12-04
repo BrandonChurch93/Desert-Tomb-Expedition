@@ -2182,6 +2182,13 @@ export class Engine {
     return { built: name === null, message: name ? `diagnostic "${name}" is not built for blockout` : 'diagnostics cleared' };
   }
 
+  standinsInView(): { totalVisibleMeshes: number; parts: Array<{ unit: string; part: string; meshes: number }> } {
+    if (this.sceneKind !== 'blockout' || !this.blockout) {
+      return { totalVisibleMeshes: 0, parts: [] };
+    }
+    return this.blockout.standinsInView(this.camera);
+  }
+
   info(): any {
     if (this.sceneKind === 'blockout') {
       return {

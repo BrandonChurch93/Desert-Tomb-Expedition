@@ -620,6 +620,69 @@ function collectFilesRecursive(dir, maxDepth = 3, depth = 0) {
   return results;
 }
 
+/**
+ * Counts pixels painted in the `standins` diagnostic magenta (0xff008c, tone-mapped ~[234,0,175]).
+ */
+export function countStandInPixels(rgba, width, height) {
+  let flaggedPixels = 0;
+  const totalPixels = width * height;
+  for (let i = 0; i < rgba.length; i += 4) {
+    const r = rgba[i];
+    const g = rgba[i + 1];
+    const b = rgba[i + 2];
+    if (r > 120 && g < 80 && b > 60 && r > g + 60) {
+      flaggedPixels += 1;
+    }
+  }
+  return {
+    flaggedPixels,
+    totalPixels,
+    pct: totalPixels > 0 ? Number(((flaggedPixels / totalPixels) * 100).toFixed(2)) : 0,
+  };
+}
+
+/**
+ * Opens the built dist/ app, waits for all three gallery loads (bay1, architecture, kings)
+ * to join via `bay1Ready`, and measures flagged `standin` pixels & visible parts in frame
+ * at `gallery.look` and `gallery.test`.
+ */
+export async function measureGalleryStandinsInFrame(
+  root,
+  { views = ['gallery.look', 'gallery.test'], width = 640, height = 360 } = {},
+) {
+  const { openSession } = await import('../lib/session.mjs');
+  const s = await openSession({ tier: 'rough', scene: 'blockout', quiet: true });
+  const results = [];
+  try {
+    await s.call('setFormat', width, height, 30);
+    for (const view of views) {
+      await s.call('still', view);
+      await s.call('setDiagnostic', 'standins');
+      await s.call('draw');
+      const px = await s.pixels();
+      const counts = countStandInPixels(px.data, px.width, px.height);
+      const inView = await s.call('standinsInView');
+      await s.call('setDiagnostic', null);
+      results.push({
+        view,
+        ...counts,
+        totalVisibleMeshes: inView?.totalVisibleMeshes ?? 0,
+        parts: Array.isArray(inView?.parts) ? inView.parts : [],
+      });
+    }
+  } finally {
+    await s.close();
+  }
+  return { views: results };
+}
+
+function formatStandinParts(parts, maxItems = 8) {
+  if (!Array.isArray(parts) || parts.length === 0) return 'none';
+  const shown = parts.slice(0, maxItems).map((p) => `${p.unit}:${p.part}(${p.meshes})`);
+  const extra = parts.length > maxItems ? `, +${parts.length - maxItems} more` : '';
+  return `${shown.join(', ')}${extra}`;
+}
+
 export default async function phase3({
   root,
   config,
@@ -627,6 +690,7 @@ export default async function phase3({
   restore = false,
   pictures = null,
   runCommands = true,
+  standinsProbe = null,
 }) {
   // 1. config/look.json exists and satisfies config/showcase.json look.note & look.lightGroups
   const lookRel = config?.look?.file ?? 'config/look.json';
@@ -769,6 +833,33 @@ export default async function phase3({
     } catch (e) {
       L.fail(`parts/PARTS.json could not be parsed: ${e?.message ?? e}`);
     }
+  }
+
+  // 6b. Rendered `standins` view check at gallery.look and gallery.test (after all 3 gallery loads join)
+  if (standinsProbe || (runCommands && exists(root, 'dist/index.html'))) {
+    try {
+      const probe = standinsProbe ?? (await measureGalleryStandinsInFrame(root));
+      const viewRows = Array.isArray(probe?.views) ? probe.views : [];
+      const totalFlaggedPx = viewRows.reduce((acc, v) => acc + (v.flaggedPixels ?? 0), 0);
+      const totalFlaggedMeshes = viewRows.reduce((acc, v) => acc + (v.totalVisibleMeshes ?? 0), 0);
+      const summary = viewRows
+        .map(
+          (v) =>
+            `${v.view}: ${v.flaggedPixels}/${v.totalPixels} px (${v.pct}%) [${formatStandinParts(v.parts)}]`,
+        )
+        .join('; ');
+      if (viewRows.length > 0 && totalFlaggedPx === 0 && totalFlaggedMeshes === 0) {
+        L.pass(`rendered standins in frame (gallery.look, gallery.test): 0 flagged pixels (${summary})`);
+      } else {
+        L.look(
+          `rendered standins in frame (gallery.look, gallery.test): ${totalFlaggedPx} flagged px across ${viewRows.length} view(s) — ${summary}`,
+        );
+      }
+    } catch (e) {
+      L.look(`rendered standins check skipped due to error: ${e?.message ?? e}`);
+    }
+  } else if (runCommands) {
+    L.look('rendered standins in frame (gallery.look, gallery.test): dist/index.html missing; run npm run build first');
   }
 
   // 7. Comparison / Review stop 1 stills and clips status (PASS/LOOK)

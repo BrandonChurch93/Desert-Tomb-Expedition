@@ -89,8 +89,8 @@ describe('Phase 2 step 8 — parts/PARTS.json and parts/judged-views.json', () =
     }
 
     expect(seenIds.size).toBe(101);
-    expect(builtCount).toBe(7);
-    expect(standInCount).toBe(94);
+    expect(builtCount).toBe(6);
+    expect(standInCount).toBe(95);
     expect(fallbackCount).toBe(0);
   });
 

@@ -949,6 +949,64 @@ export class BlockoutScene {
     return this.standInsDiagnosticActive;
   }
 
+  /**
+   * Lists every visible mesh/sprite flagged `standin` / `isStandIn` whose world bounds
+   * intersect the given camera's view frustum, grouped by unit and part name.
+   */
+  standinsInView(camera: THREE.Camera): {
+    totalVisibleMeshes: number;
+    parts: Array<{ unit: string; part: string; meshes: number }>;
+  } {
+    camera.updateMatrixWorld(true);
+    const projScreenMatrix = new THREE.Matrix4().multiplyMatrices(
+      camera.projectionMatrix,
+      camera.matrixWorldInverse,
+    );
+    const frustum = new THREE.Frustum().setFromProjectionMatrix(projScreenMatrix);
+    const box = new THREE.Box3();
+    const counts = new Map<string, { unit: string; part: string; meshes: number }>();
+    let totalVisibleMeshes = 0;
+
+    const visit = (obj: THREE.Object3D, unitHint: string): void => {
+      if (!obj.visible) return;
+      if (obj === this.colliderHelpersGroup || obj.userData?.colliderHelper === true) return;
+      const nextUnit =
+        typeof obj.userData?.unit === 'string' && obj.userData.unit.length > 0
+          ? obj.userData.unit
+          : unitHint;
+
+      const isStandIn = obj.userData?.isStandIn === true || obj.userData?.standin === true;
+      if (isStandIn && (obj instanceof THREE.Mesh || obj instanceof THREE.Sprite)) {
+        box.setFromObject(obj);
+        if (!box.isEmpty() && frustum.intersectsBox(box)) {
+          totalVisibleMeshes += 1;
+          const partLabel =
+            (typeof obj.userData?.partId === 'string' && obj.userData.partId) ||
+            (typeof obj.userData?.kingId === 'string' && obj.userData.kingId) ||
+            (typeof obj.userData?.part === 'string' && obj.userData.part) ||
+            (obj.name && obj.name.length > 0 ? obj.name : '') ||
+            (obj.parent?.name && obj.parent.name.length > 0 ? obj.parent.name : 'unnamed');
+          const key = `${nextUnit}:${partLabel}`;
+          const prev = counts.get(key);
+          if (prev) prev.meshes += 1;
+          else counts.set(key, { unit: nextUnit, part: partLabel, meshes: 1 });
+        }
+      }
+
+      for (const child of obj.children) {
+        visit(child, nextUnit);
+      }
+    };
+
+    this.root.updateMatrixWorld(true);
+    visit(this.root, 'world');
+
+    const parts = [...counts.values()].sort(
+      (a, b) => b.meshes - a.meshes || a.unit.localeCompare(b.unit) || a.part.localeCompare(b.part),
+    );
+    return { totalVisibleMeshes, parts };
+  }
+
   /** Switch lighting for the message reading test (bright sunlit camp vs dark unlit tomb entry). */
   setReadingTestLighting(mode: 'default' | 'bright' | 'dark'): void {
     if (mode === 'bright') {

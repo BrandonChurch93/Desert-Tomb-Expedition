@@ -9,6 +9,7 @@ import phase3, {
   REQUIRED_LOOK_KEYS,
   REQUIRED_RECIPE_KEYS,
   RULE_55_CODE_KINDS,
+  countStandInPixels,
   validateBuiltParts,
   validateLookConfig,
 } from './gates/phase-3.mjs';
@@ -65,9 +66,9 @@ describe('tools/gates/phase-3.mjs', () => {
     expect(L.lines.some((l) => l.kind === 'PASS' && l.text.includes('config/look.json valid'))).toBe(true);
     expect(L.lines.some((l) => l.kind === 'LOOK' && l.text.includes('Look lock'))).toBe(true);
     expect(L.lines.some((l) => l.kind === 'LOOK' && l.text.includes('FAULTS.md'))).toBe(true);
-    expect(L.lines.some((l) => l.kind === 'PASS' && l.text.includes('gallery unit has 0 stand-ins left'))).toBe(true);
+    expect(L.lines.some((l) => l.kind === 'LOOK' && l.text.includes('gallery unit still has 1/7 stand-in part(s)'))).toBe(true);
     expect(
-      L.lines.some((l) => l.kind === 'PASS' && l.text.includes('built parts verified across all units (7 built row(s)')),
+      L.lines.some((l) => l.kind === 'PASS' && l.text.includes('built parts verified across all units (6 built row(s)')),
     ).toBe(true);
   });
 });
@@ -549,5 +550,80 @@ describe('validateBuiltParts (addendum 005, rule 56 — all 6 requirements)', ()
       await phase3({ root: dir, config: showcase, L, pictures: { ok: true }, runCommands: false });
       expect(L.lines.some((l) => l.kind === 'FAIL' && l.text.includes('built part check (rule 56) failed'))).toBe(true);
     });
+  });
+
+  it('countStandInPixels counts magenta stand-in diagnostic pixels accurately', () => {
+    // 4 pixels: 2 magenta (tone-mapped [234, 0, 175] and raw [255, 0, 140]), 2 charcoal [13, 13, 13]
+    const rgba = new Uint8Array([
+      234, 0, 175, 255,
+      13, 13, 13, 255,
+      255, 0, 140, 255,
+      13, 13, 13, 255,
+    ]);
+    const res = countStandInPixels(rgba, 2, 2);
+    expect(res.flaggedPixels).toBe(2);
+    expect(res.totalPixels).toBe(4);
+    expect(res.pct).toBe(50);
+  });
+
+  it('emits LOOK when rendered standins in frame > 0 and PASS only when 0', async () => {
+    const L1 = new Lines();
+    await phase3({
+      root: ROOT,
+      config: showcase,
+      L: L1,
+      pictures: { ok: true },
+      runCommands: false,
+      standinsProbe: {
+        views: [
+          {
+            view: 'gallery.look',
+            flaggedPixels: 8277,
+            totalPixels: 230400,
+            pct: 3.59,
+            totalVisibleMeshes: 4,
+            parts: [{ unit: 'gallery', part: 'king2', meshes: 4 }],
+          },
+          {
+            view: 'gallery.test',
+            flaggedPixels: 9384,
+            totalPixels: 230400,
+            pct: 4.07,
+            totalVisibleMeshes: 5,
+            parts: [{ unit: 'gallery', part: 'king3', meshes: 5 }],
+          },
+        ],
+      },
+    });
+    expect(
+      L1.lines.some(
+        (l) =>
+          l.kind === 'LOOK' &&
+          l.text.includes('rendered standins in frame (gallery.look, gallery.test)') &&
+          l.text.includes('gallery:king2(4)'),
+      ),
+    ).toBe(true);
+
+    const L2 = new Lines();
+    await phase3({
+      root: ROOT,
+      config: showcase,
+      L: L2,
+      pictures: { ok: true },
+      runCommands: false,
+      standinsProbe: {
+        views: [
+          { view: 'gallery.look', flaggedPixels: 0, totalPixels: 230400, pct: 0, totalVisibleMeshes: 0, parts: [] },
+          { view: 'gallery.test', flaggedPixels: 0, totalPixels: 230400, pct: 0, totalVisibleMeshes: 0, parts: [] },
+        ],
+      },
+    });
+    expect(
+      L2.lines.some(
+        (l) =>
+          l.kind === 'PASS' &&
+          l.text.includes('rendered standins in frame (gallery.look, gallery.test): 0 flagged pixels'),
+      ),
+    ).toBe(true);
   });
 });
