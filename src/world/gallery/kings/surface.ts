@@ -34,8 +34,12 @@ export const KING_SATIN = {
   mirrorFill: 0.2,
   /** Baked irradiance to mirror radiance for that fill (about 1/pi). */
   mirrorFillGain: 0.32,
-  /** Deeper gold-bronze tint on the gold only (weighted by the map's metalness), linear RGB. */
-  warmTint: [1.0, 0.95, 0.88] as const,
+  /**
+   * Tint on the gold only (weighted by the map's metalness), linear RGB. Round 4 measured the Bay 1 gold at about
+   * [132,52,9] where S08 shows [154,101,65]: too orange. The torchlight is itself orange, so the gold's own colour
+   * is pulled toward antique yellow-gold-bronze (green up, blue up, red a little down).
+   */
+  warmTint: [0.92, 1.28, 2.2] as const,
   /** Soft knee: outgoing light is untouched below `kneeStart` and rolls off toward `kneeCeiling` (linear, before the grade). */
   kneeStart: 0.36,
   kneeCeiling: 0.92,
@@ -51,6 +55,11 @@ export interface KingSurfaceTune {
   readonly enamelGain: number;
   /** Highest roughness of the painted parts: lower gives the enamel a gloss that takes the torch's rim. */
   readonly enamelRoughnessCap: number;
+  /**
+   * Local contrast of the king's outgoing light about the knee's start: 1 leaves it alone, above 1 darkens the
+   * hollows and lifts the gleams (all three channels alike, so the colour holds).
+   */
+  readonly contrast: number;
 }
 
 export const KING_TUNE_DEFAULT: KingSurfaceTune = {
@@ -58,6 +67,7 @@ export const KING_TUNE_DEFAULT: KingSurfaceTune = {
   enamelSaturation: 1.2,
   enamelGain: 0.9,
   enamelRoughnessCap: 0.5,
+  contrast: 1,
 };
 
 /**
@@ -65,8 +75,10 @@ export const KING_TUNE_DEFAULT: KingSurfaceTune = {
  * `right_3` is the king in the starry blue robe, the lead's King 6).
  */
 export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
-  left_2: { exposure: 0.44, enamelSaturation: 1.5, enamelGain: 0.85, enamelRoughnessCap: 0.4 },
-  right_3: { exposure: 1, enamelSaturation: 1.7, enamelGain: 0.5, enamelRoughnessCap: 0.28 },
+  // round 5: bolder blue zigzag (more saturation, more gain) and more contrast in the hammered gold
+  left_2: { exposure: 0.44, enamelSaturation: 2.2, enamelGain: 1.25, enamelRoughnessCap: 0.3, contrast: 1.7 },
+  // round 5: deeper, glossier indigo-cobalt robe
+  right_3: { exposure: 1, enamelSaturation: 2.4, enamelGain: 0.4, enamelRoughnessCap: 0.2, contrast: 1.15 },
 };
 
 export function kingTuneForSlot(slot: string | undefined): KingSurfaceTune {
@@ -83,8 +95,8 @@ export function applyKingSatinGold(
 ): void {
   const prevCompile = material.onBeforeCompile;
   const prevKey = material.customProgramCacheKey?.() ?? material.type;
-  const tuneKey = [tune.exposure, tune.enamelSaturation, tune.enamelGain, tune.enamelRoughnessCap].join('_');
-  material.customProgramCacheKey = () => `${prevKey}_king_gold_v3_${tuneKey}`;
+  const tuneKey = [tune.exposure, tune.enamelSaturation, tune.enamelGain, tune.enamelRoughnessCap, tune.contrast].join('_');
+  material.customProgramCacheKey = () => `${prevKey}_king_gold_v3_${tuneKey}_r5`;
   material.userData.kingSatin = KING_SATIN;
   material.userData.kingTune = tune;
   material.onBeforeCompile = (shader, renderer) => {
@@ -111,6 +123,8 @@ export function applyKingSatinGold(
           // all three channels scaled alike, so the gold rolls off as gold, not to pale yellow
           outgoingLight *= ${tune.exposure.toFixed(3)};
           float kingMax = max( max( outgoingLight.r, outgoingLight.g ), outgoingLight.b );
+          outgoingLight *= pow( max( kingMax, 1e-4 ) / ${KING_SATIN.kneeStart.toFixed(3)}, ${(tune.contrast - 1).toFixed(3)} );
+          kingMax = max( max( outgoingLight.r, outgoingLight.g ), outgoingLight.b );
           float kingSpan = ${(KING_SATIN.kneeCeiling - KING_SATIN.kneeStart).toFixed(3)};
           float kingOver = max( kingMax - ${KING_SATIN.kneeStart.toFixed(3)}, 0.0 );
           float kingNew = kingMax - kingOver + kingSpan * ( 1.0 - exp( -kingOver / kingSpan ) );

@@ -33,7 +33,7 @@ import {
   type GalleryLightUniforms,
 } from '../lighting';
 import { KING_NORMAL_SCALE, applyKingSatinGold, kingTuneForSlot } from './surface';
-import { KING3_DRAMATIC_LEAN, KING3_RUBBLE, king3RubbleBlocks } from './spec';
+import { KING3_DRAMATIC_LEAN, KING3_RUBBLE, king3GravelChips, king3RubbleBlocks } from './spec';
 import { GALLERY_KING_X, GALLERY_KING_Y, GALLERY_KING_Z } from '../spec';
 import { torchFlicker } from '../architecture/loader';
 
@@ -944,51 +944,161 @@ async function loadSingleKing(
   };
 }
 
+function rubbleHash(a: number, b: number, c: number, seed: number): number {
+  let h =
+    (Math.imul(a | 0, 374761393) ^ Math.imul(b | 0, 668265263) ^ Math.imul(c | 0, 2147483647) ^ Math.imul(seed | 0, 1274126177)) >>> 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0;
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
 /**
- * The broken stone around King 3's leaning base: one merged mesh of faceted blocks. The hall has no scene lights
- * (its firelight is baked sheets), so each facet carries a fixed shade worked out here from the pillar-3 torch's
- * fire point: unlit vertex colours, no emissive, no light of its own. It does not flicker with the torch.
+ * The broken stone around King 3's leaning base: one merged mesh of weathered sandstone blocks and a gravel apron.
+ * The hall has no scene lights (its firelight is baked sheets), so every vertex carries a fixed colour worked out
+ * here: shade toward the pillar-3 torch's fire point and upward, a dark dusty contact at the bottom, sand dust on
+ * what looks up, and pits. Unlit vertex colours, no emissive, no light of its own; it does not flicker.
  */
 export function buildKing3Rubble(): THREE.Mesh {
+  const R = KING3_RUBBLE;
   const blocks = king3RubbleBlocks();
-  const base = new THREE.DodecahedronGeometry(1, 0).toNonIndexed();
-  const basePos = base.getAttribute('position');
-  const n = basePos.count;
-  const positions = new Float32Array(blocks.length * n * 3);
-  const colours = new Float32Array(blocks.length * n * 3);
+  const chips = king3GravelChips();
+  const big = new THREE.IcosahedronGeometry(1, 2);
+  const small = new THREE.OctahedronGeometry(1, 0);
+  const bigPos = big.getAttribute('position');
+  const smallPos = small.getAttribute('position');
+  const total = blocks.length * bigPos.count + chips.length * smallPos.count;
+  const positions = new Float32Array(total * 3);
+  const colours = new Float32Array(total * 3);
+
+  const lit = new THREE.Color().setRGB(...R.litSrgb, THREE.SRGBColorSpace);
+  const shadeCol = new THREE.Color().setRGB(...R.shadeSrgb, THREE.SRGBColorSpace);
+  const contact = new THREE.Color().setRGB(...R.contactSrgb, THREE.SRGBColorSpace);
+  const dust = new THREE.Color().setRGB(...R.dustSrgb, THREE.SRGBColorSpace);
+  const fire = new THREE.Vector3(...R.fireM);
+
+  // one id for each distinct corner of the block shape, so its doubled corners move and shade alike
+  const ids = new Int32Array(bigPos.count);
+  const keys = new Map<string, number>();
+  const q3 = (v: number): number => Math.round(v * 997);
+  for (let v = 0; v < bigPos.count; v++) {
+    const key = `${q3(bigPos.getX(v))},${q3(bigPos.getY(v))},${q3(bigPos.getZ(v))}`;
+    let id = keys.get(key);
+    if (id === undefined) {
+      id = keys.size;
+      keys.set(key, id);
+    }
+    ids[v] = id;
+  }
+
   const m = new THREE.Matrix4();
-  const q = new THREE.Quaternion();
-  const e = new THREE.Euler();
-  const fire = new THREE.Vector3(...KING3_RUBBLE.fireM);
-  const stone = new THREE.Color().setRGB(...KING3_RUBBLE.stoneSrgb, THREE.SRGBColorSpace);
+  const quat = new THREE.Quaternion();
+  const euler = new THREE.Euler();
+  const col = new THREE.Color();
+  const dustLit = new THREE.Color();
+  const toFire = new THREE.Vector3();
+  const e1 = new THREE.Vector3();
+  const e2 = new THREE.Vector3();
+  const faceN = new THREE.Vector3();
+  const nrm = new THREE.Vector3();
+  const cut = new THREE.Vector3();
+  let out = 0;
+
+  const paint = (p: THREE.Vector3, n: THREE.Vector3, baseY: number, fade: number, dustShare: number, noise: number, noise2: number): void => {
+    toFire.copy(fire).sub(p).normalize();
+    const shade = Math.min(1, 0.1 + 0.62 * Math.max(0, n.dot(toFire)) + 0.3 * Math.max(0, n.y));
+    col.copy(shadeCol).lerp(lit, shade);
+    // sand dust lies on what looks up
+    const up = Math.min(1, Math.max(0, (n.y - 0.3) / 0.55));
+    dustLit.copy(dust).multiplyScalar(0.5 + 0.5 * shade);
+    col.lerp(dustLit, Math.min(1, dustShare * (0.35 + 0.65 * up) * (0.7 + 0.6 * noise2)));
+    // pits
+    col.multiplyScalar(0.78 + 0.3 * noise);
+    // darker dusty contact where the stone meets the sand
+    const k = Math.min(1, Math.max(0, (p.y - baseY) / fade));
+    col.lerpColors(contact, col.clone(), 0.3 + 0.7 * k);
+    positions[out] = p.x;
+    positions[out + 1] = p.y;
+    positions[out + 2] = p.z;
+    colours[out] = col.r;
+    colours[out + 1] = col.g;
+    colours[out + 2] = col.b;
+    out += 3;
+  };
+
+  // ---- the blocks: rounded cubes, pitted, each with one broken face
+  const world: THREE.Vector3[] = Array.from({ length: bigPos.count }, () => new THREE.Vector3());
+  const acc = new Float32Array(keys.size * 3);
+  blocks.forEach((blk, bi) => {
+    euler.set(blk.turn[0], blk.turn[1], blk.turn[2], 'YXZ');
+    quat.setFromEuler(euler);
+    m.compose(new THREE.Vector3(...blk.position), quat, new THREE.Vector3(...blk.halfSize));
+    cut
+      .set(rubbleHash(bi, 1, 0, R.seed) - 0.5, rubbleHash(bi, 2, 0, R.seed) * 0.6, rubbleHash(bi, 3, 0, R.seed) - 0.5)
+      .normalize();
+    const cutAt = 0.5 + 0.3 * rubbleHash(bi, 4, 0, R.seed);
+    for (let v = 0; v < bigPos.count; v++) {
+      const dx = bigPos.getX(v);
+      const dy = bigPos.getY(v);
+      const dz = bigPos.getZ(v);
+      const cube = 1 / Math.max(Math.abs(dx), Math.abs(dy), Math.abs(dz));
+      const scale =
+        (1 - R.boxiness + R.boxiness * cube * 0.82) * (1 + R.pit * (rubbleHash(q3(dx), q3(dy), q3(dz), R.seed + bi) * 2 - 1));
+      const w = world[v].set(dx * scale, dy * scale, dz * scale);
+      const over = w.dot(cut) - cutAt;
+      if (over > 0) w.addScaledVector(cut, -over * 0.92);
+      w.applyMatrix4(m);
+    }
+    acc.fill(0);
+    for (let v = 0; v < bigPos.count; v += 3) {
+      faceN.copy(e1.copy(world[v + 1]).sub(world[v])).cross(e2.copy(world[v + 2]).sub(world[v]));
+      for (let k = 0; k < 3; k++) {
+        const o = ids[v + k] * 3;
+        acc[o] += faceN.x;
+        acc[o + 1] += faceN.y;
+        acc[o + 2] += faceN.z;
+      }
+    }
+    for (let v = 0; v < bigPos.count; v += 3) {
+      faceN.copy(e1.copy(world[v + 1]).sub(world[v])).cross(e2.copy(world[v + 2]).sub(world[v])).normalize();
+      for (let k = 0; k < 3; k++) {
+        const id = ids[v + k];
+        // half the smooth corner normal, half the face: rough, not cleanly faceted
+        nrm.set(acc[id * 3], acc[id * 3 + 1], acc[id * 3 + 2]).normalize().add(faceN).normalize();
+        paint(
+          world[v + k],
+          nrm,
+          blk.baseY,
+          R.contactFadeM,
+          R.blockDust,
+          rubbleHash(id, bi, 11, R.seed),
+          rubbleHash(id, bi, 23, R.seed),
+        );
+      }
+    }
+  });
+
+  // ---- the apron of chips and gravel
   const a = new THREE.Vector3();
   const b = new THREE.Vector3();
   const c = new THREE.Vector3();
-  const normal = new THREE.Vector3();
-  const toFire = new THREE.Vector3();
-  blocks.forEach((blk, bi) => {
-    e.set(blk.turn[0], blk.turn[1], blk.turn[2], 'YXZ');
-    q.setFromEuler(e);
-    m.compose(new THREE.Vector3(...blk.position), q, new THREE.Vector3(...blk.halfSize));
-    for (let v = 0; v < n; v += 3) {
-      a.fromBufferAttribute(basePos, v).applyMatrix4(m);
-      b.fromBufferAttribute(basePos, v + 1).applyMatrix4(m);
-      c.fromBufferAttribute(basePos, v + 2).applyMatrix4(m);
-      normal.copy(b).sub(a).cross(toFire.copy(c).sub(a)).normalize();
-      toFire.copy(fire).sub(a).normalize();
-      const shade = KING3_RUBBLE.shadeFloor + (1 - KING3_RUBBLE.shadeFloor) * Math.max(0, normal.dot(toFire));
-      [a, b, c].forEach((p, k) => {
-        const o = (bi * n + v + k) * 3;
-        positions[o] = p.x;
-        positions[o + 1] = p.y;
-        positions[o + 2] = p.z;
-        colours[o] = stone.r * shade;
-        colours[o + 1] = stone.g * shade;
-        colours[o + 2] = stone.b * shade;
-      });
+  chips.forEach((chip, ci) => {
+    euler.set(chip.turn[0], chip.turn[1], chip.turn[2], 'YXZ');
+    quat.setFromEuler(euler);
+    m.compose(new THREE.Vector3(...chip.position), quat, new THREE.Vector3(...chip.halfSize));
+    for (let v = 0; v < smallPos.count; v += 3) {
+      a.fromBufferAttribute(smallPos, v).applyMatrix4(m);
+      b.fromBufferAttribute(smallPos, v + 1).applyMatrix4(m);
+      c.fromBufferAttribute(smallPos, v + 2).applyMatrix4(m);
+      faceN.copy(e1.copy(b).sub(a)).cross(e2.copy(c).sub(a)).normalize();
+      const noise = rubbleHash(ci, v, 31, R.seed);
+      const noise2 = rubbleHash(ci, v, 47, R.seed);
+      paint(a, faceN, chip.baseY, chip.halfSize[1] * 1.2, chip.dust, noise, noise2);
+      paint(b, faceN, chip.baseY, chip.halfSize[1] * 1.2, chip.dust, noise, noise2);
+      paint(c, faceN, chip.baseY, chip.halfSize[1] * 1.2, chip.dust, noise, noise2);
     }
   });
-  base.dispose();
+  big.dispose();
+  small.dispose();
+
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   geometry.setAttribute('color', new THREE.BufferAttribute(colours, 3));
@@ -1003,6 +1113,7 @@ export function buildKing3Rubble(): THREE.Mesh {
     part: 'king3_rubble',
     state: 'in work',
     blocks: blocks.length,
+    chips: chips.length,
   };
   return mesh;
 }
