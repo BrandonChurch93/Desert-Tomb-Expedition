@@ -20,7 +20,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (5) The walk helper's ten open points: ruled on by the lead, or mailed to the manager where a rule of addendum 006 is the manager's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Whether the steps before the cards of 12:48, 1:00, 1:17, 1:29, 6:41 and 9:37 AM MT ran before or after their cuts: looked up in the chat's record.
-  - (11) The sixty-fourth status: the last message of its turn, with the clock's tick, by 11:42 PM MT (30 minutes after the sixty-third's tick) and no sooner than 11:22 PM MT.
+  - (11) The sixty-fifth status: the last message of its turn, with the clock's tick, by 12:06 AM MT (30 minutes after the sixty-fourth's tick) and no sooner than 11:46 PM MT.
   - (17) Kept, not yet shown to Brandon: the bay's flame close and King 1 close of follow-up 27, King 2's face and world still, King 6's world still, closes of Kings 3 and 7, the architecture's broken plinth, older ones.
   - (19) Stills kept, unopened: clays and maps of Kings 2, 3, 6 and 7, King 3's feet, the audit's close of King 1 of task 20, the architecture's close of King 3, older closes and renders.
   - (22) The still tool rebuilds `dist/` only when `src/` changes (MEASURED by two builders): mended in task 10; until then every builder builds fresh before each still; whether earlier stills of the hall were stale: UNKNOWN.
@@ -376,6 +376,7 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 - Dec 3, 2026, 10:48 PM MT (Status 61): `Desert Tomb Expedition - Work in Progress 107 - Gallery Hall Architecture in the World - 2720x1530.png` (arch f15 `aa8488a`, ceiling/soffits matched to LOOK), `Desert Tomb Expedition - R2 1B - 2720x1530.png` (`LOOK`), `Desert Tomb Expedition - Work in Progress 108 - Hero Giant Scorpion Blender Render - 2720x1530.png` (Scorpion r2 `3671c2b`), `Desert Tomb Expedition - Work in Progress 109 - First-Person Player Hands Blender Render - 2720x1530.png` (MPFB player hands r1 `95696c9`), `Desert Tomb Expedition - Preview 02 - Blockout Walk - 1280x720.mp4`.
 - Dec 3, 2026, 10:59 PM MT (Status 62): `Desert Tomb Expedition - Work in Progress 110 - Gallery Hall All 8 Real Kings in the World - 2720x1530.png` (twelfth landing `b348fb5`, all 8/8 MPFB kings live), `Desert Tomb Expedition - R2 1B - 2720x1530.png` (`LOOK`), `Desert Tomb Expedition - Work in Progress 111 - Hero Giant Scorpion in the World - 2720x1530.png` (Scorpion r3 `768eece` with torchlight chitin sheen), `Desert Tomb Expedition - Work in Progress 112 - King 7 and King 6 Close in the World - 2720x1530.png` (King 7 r19 `9815250` + King 6), `Desert Tomb Expedition - Preview 02 - Blockout Walk - 1280x720.mp4`.
 - Dec 3, 2026, 11:12 PM MT (Status 63): `Work in Progress 113` (calibrated Gallery Hall architecture `45391db` with all 8 real kings), `Work in Progress 114` (MPFB first-person player hands r2 `79e6df3` gripping torch and pry bar), `Work in Progress 115` (Hero Interactive Tools `0ac59fe`: torch, pry bar, solar disc key), `Look Pick`, `Preview 02`.
+- Dec 3, 2026, 11:36 PM MT (Status 64): `Work in Progress 116` (16/16 real MPFB kings live in Gallery Hall `bb390b8`), `Work in Progress 117` (Hero Giant Scorpion r3 flanked by real golden kings in bays 7-8 `bb390b8`), `Work in Progress 118` (Burial Chamber hammered gold & sarcophagus Blender render `1830b8d`), `Look Pick`, `Preview 02`.
 
 ## Clock
 
@@ -881,7 +882,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
 - `/root/ruling_audit_and_gate_builder` (own machine): Task 27 landed (`bb390b8`, 16/16 kings+Scorpion+Hands+Tools); Task 28 to ~12:25 AM MT (arch `45391db` + Gallery motion clip).
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
-- `/root/king7_mpfb_figure_builder` (own machine): King 7 r19 (`9815250`, facets 0.225, flush lids) DONE; pivoting to Hall of Pillars & Treasury (`SR1 04`, `SR2 05`) on `agent/pillars-treasury-blender` to ~11:54 PM MT.
+- `/root/king7_mpfb_figure_builder` (own machine): Pillars & Treasury r1 (`554a3fd`, 20,296 tris, 392/392 tests) verified; r2 on `agent/pillars-treasury-blender` to ~12:20 AM MT (organic flames, soft sunbeam, warm treasury).
 - `/root/king2_mpfb_figure_builder` (own machine): King 2 f18 (`65ce467`, 4 lines, arms 0.343/0.298, 22 stale files gone) DONE; pivoting to Blade Bridge & Key Room (`SR3 06`, `SR1 07`) on `agent/bridge-keyroom-blender` to ~11:58 PM MT.
 - `/root/king6_mpfb_figure_builder` (own machine): Burial Chamber r1 (`1830b8d`, 4,438 tris, 390/390 tests) verified; r2 on `agent/burial-blender` to ~12:00 AM MT (organic flames, remove smoke quads, pier jambs).
 - `/root/king3_mpfb_figure_builder` (own machine): Hero Golden Pharaoh Mask r1 (`eb529c1`, MPFB CC0, 17,338 tris, 391/391 tests); round 2 on `agent/mask-blender` to ~12:04 AM MT (side-flap star-net, weathered gold, bezel collar).
@@ -1699,6 +1700,8 @@ none
   - 11:14 PM MT: verified & inspected Burial Chamber r1 (1830b8d, 4,438 tris, 390/390 tests, 4/4 sha256 match); hammered gold & sarcophagus strong; dispatched r2 (organic trench flames, remove flat smoke quads, pier jambs).
   - 11:25 PM MT: landed thirteenth gallery landing (bb390b8 from Task 27 fb566021: 16/16 real kings, Scorpion r3, MPFB Hands r2, Hero Tools r1, 388/388 tests, dist-check PASS, 4/4 sha256); redeployed private copy (unauth refused); dispatched Task 28.
   - 11:27 PM MT: verified & inspected Escape & Collapse r1 (e32f745, 7,918 tris, 386/386 tests, 4/4 sha256 match); dispatched r2 (merge 16-king main, warm chiseled sandstone ashlar blocks, replace stand-in toppler).
+  - 11:35 PM MT: verified & inspected Pillars & Treasury r1 (554a3fd, 20,296 tris, 392/392 tests, 4/4 sha256 match); painted pillars strong; dispatched r2 (organic trough flames, soft sunbeam, warm treasury).
+  - 11:35 PM MT: prepared Status 64 (WIP 116-118: 16/16 real kings hall bb390b8, Hero Scorpion in 16-bay hall, Burial Chamber sarcophagus, LOOK, Preview 02); 10/10 builders active.
 
 ## From planning (Dec 1, 2026)
 
