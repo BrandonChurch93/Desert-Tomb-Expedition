@@ -55,7 +55,7 @@ const pass = (msg) => {
 try {
   const simMod = await server.ssrLoadModule('/src/walk/simulation.ts');
   const tableMod = await server.ssrLoadModule('/src/walk/state-table.ts');
-  const { WalkSimulation, buildFullRouteScript, buildObstacleSetBackScript } = simMod;
+  const { WalkSimulation, buildFullRouteScript, buildObstacleSetBackScript, runEscapeStep2Suite } = simMod;
   const { WALK_STATE_TABLE, allSetBacks, stateIndexMap } = tableMod;
 
   const customInputsPath = parseInputsArg();
@@ -186,6 +186,22 @@ try {
     fail('Door-seal gate failed to open when all tools were with walker (torch in door-seal holder)');
   }
 
+  // 4. Escape step-2 suite (kit/08-BUILD-ORDER.md, Phase 4, step 2; kit/07-QUALITY-BAR.md):
+  //    - 6 rooms x 3 scripted walkers (stops, turns back, 0.25x walkSpeedMps)
+  //    - Bridge span x 2 walkers (stops, turns back -> falls with stone)
+  //    - 5 doorways (pass next room's point, turn back into room behind, stop -> caught, set back to passed point)
+  //    - Near-ledge turn-back shaft fall after passing hall of pillars' point
+  //    - Outside doorway stop (never caught; tomb front collapsed behind)
+  //    - 0.10x walkSpeedMps walker (never caught)
+  const escapeSuite = runEscapeStep2Suite(config.seed);
+  for (const c of escapeSuite.cases) {
+    if (c.passed) {
+      pass(`Escape [${c.id}] (${c.room} / ${c.behavior}): ${c.detail}`);
+    } else {
+      fail(`Escape [${c.id}] (${c.room} / ${c.behavior}): ${c.detail}`);
+    }
+  }
+
   mkdirSync(OUT_DIR, { recursive: true });
   writeFileSync(
     join(OUT_DIR, 'report.json'),
@@ -197,6 +213,7 @@ try {
           blockedMissingTools: blockedCheck?.missingTools ?? [],
           openedWithTorchInHolder: Boolean(openCheck?.allowed),
         },
+        escapeStep2Suite: escapeSuite,
       },
       null,
       2,

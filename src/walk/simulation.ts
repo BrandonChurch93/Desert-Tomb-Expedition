@@ -38,6 +38,7 @@ import {
   ESCAPE_BRIDGE_STALL_FALL_S,
   createInitialMechanismState,
   cloneMechanismState,
+  findFallingPieceWalkerHits,
   resetEscapeRoomAfterSetBack,
   resetKeyRoomAfterCeilingSetBack,
   resetScorpionAfterSetBack,
@@ -97,6 +98,7 @@ export interface FullWalkState {
     flashRemainingSeconds: number;
     lastSetBack: SetBackRecord | null;
     setBackCount: number;
+    fallingPieceHits: Array<{ tick: number; pieceId: string; walkerPos: Vec3 }>;
   };
   lastDoorSealCheck: (DoorSealCheck & { worldMessages: WorldMessagePlacement[] }) | null;
   events: WalkEvent[];
@@ -188,6 +190,7 @@ export class WalkSimulation {
   private readonly walkSpeedMps: number;
   private readonly runSpeedMps: number;
   private readonly eyeHeightM: number;
+  private readonly bodyRadiusM: number;
   private readonly flashSeconds: number;
 
   constructor(seed = 1922, tickHz = 60) {
@@ -196,6 +199,7 @@ export class WalkSimulation {
     this.walkSpeedMps = WALK_STATE_TABLE.timing.walkSpeedMps;
     this.runSpeedMps = WALK_STATE_TABLE.timing.runSpeedMps;
     this.eyeHeightM = WALK_STATE_TABLE.timing.eyeHeightM;
+    this.bodyRadiusM = 0.2; // walk.bodyWidthM (0.4 m) / 2
     this.flashSeconds = WALK_STATE_TABLE.timing.flashSeconds;
 
     const startNode = STATE_NODES.get(WALK_STATE_TABLE.startStateId)!;
@@ -231,6 +235,7 @@ export class WalkSimulation {
         flashRemainingSeconds: 0,
         lastSetBack: null,
         setBackCount: 0,
+        fallingPieceHits: [],
       },
       lastDoorSealCheck: null,
       events: [],
@@ -349,17 +354,52 @@ export class WalkSimulation {
       }
     }
 
-    // 2. Escape bridge span breaking away under walker who stops or turns back
-    if (m.escapeActive && onBridgeSpan && m.escapeBridgeStallS >= ESCAPE_BRIDGE_STALL_FALL_S) {
-      this.triggerSetBack('sb_escape_bridge_fall');
+    // 2. Escape falling-piece vs walker-cylinder clearance check (r = walk.bodyWidthM / 2 = 0.2 m)
+    if (m.escapeActive) {
+      const pieceHits = findFallingPieceWalkerHits(
+        [s.walker.x, s.walker.y, s.walker.z],
+        this.bodyRadiusM,
+        m,
+      );
+      for (const pieceId of pieceHits) {
+        s.danger.fallingPieceHits.push({
+          tick: s.tick,
+          pieceId,
+          walkerPos: [s.walker.x, s.walker.y, s.walker.z],
+        });
+      }
+    }
+
+    // 3. Escape bridge span breaking away under walker who stops or turns back,
+    //    or walker stepping off near ledge into shaft after span has broken away.
+    if (
+      m.escapeActive &&
+      onBridgeSpan &&
+      (m.escapeBridgeStallS >= ESCAPE_BRIDGE_STALL_FALL_S || m.escapeBridgeSegmentsBroken >= 5)
+    ) {
+      const sbId =
+        m.escapeFurthestRoom === 'bridge'
+          ? 'sb_escape_bridge_fall'
+          : m.escapeFurthestRoom !== 'outside'
+            ? ESCAPE_ROOM_SETBACK_ID[m.escapeFurthestRoom]
+            : 'sb_escape_bridge_fall';
+      this.triggerSetBack(sbId);
       return true;
     }
 
-    // 3. Escape rising sand reaches walker's eyes in furthest room
-    if (m.escapeActive && m.escapeFurthestRoom !== 'outside' && !onBridgeSpan) {
-      const room = m.escapeFurthestRoom;
-      if (m.escapeSandLevelM[room] >= this.eyeHeightM) {
-        this.triggerSetBack(ESCAPE_ROOM_SETBACK_ID[room]);
+    // 4. Escape rising sand reaches walker's eyes in the room where the walker stands.
+    //    Sand of a room behind escapeFurthestRoom does not catch a walker standing at or beyond
+    //    their set-back point; if they turn back past that point, it catches them and sets them
+    //    back to escapeFurthestRoom's point (kit/02-SUBJECT.md, How danger works).
+    const walkerRoom = escapeRoomAtZ(s.walker.z);
+    if (
+      m.escapeActive &&
+      m.escapeFurthestRoom !== 'outside' &&
+      walkerRoom !== 'outside' &&
+      !onBridgeSpan
+    ) {
+      if (m.escapeSandLevelM[walkerRoom] >= this.eyeHeightM) {
+        this.triggerSetBack(ESCAPE_ROOM_SETBACK_ID[m.escapeFurthestRoom]);
         return true;
       }
     }
@@ -976,7 +1016,10 @@ export function buildFullRouteScript(options: {
     // Area 9: The escape (mask in hand, run back out to canyon mouth)
     { kind: 'move_to', to: [0, -3.5, -107.375], run: escapeRun, speedScale: escapeSpeedScale, targetStateId: 'escape_burial_run' },
     { kind: 'move_to', to: [0, -3.5, -104.5], run: escapeRun, speedScale: escapeSpeedScale, targetStateId: 'escape_gallery_start' },
-    { kind: 'move_to', to: [-1.2, -3.5, -96], run: escapeRun, speedScale: escapeSpeedScale, targetStateId: 'escape_gallery_run' },
+    // Bypass fallen king ([0.677, -3.15, -101.137]) on left, then toppling king ([-2.35, -3.15, -97.222]) on right
+    { kind: 'move_to', to: [-1.6, -3.5, -102.5], run: escapeRun, speedScale: escapeSpeedScale },
+    { kind: 'move_to', to: [-1.6, -3.5, -99.5], run: escapeRun, speedScale: escapeSpeedScale },
+    { kind: 'move_to', to: [-0.3, -3.5, -96], run: escapeRun, speedScale: escapeSpeedScale, targetStateId: 'escape_gallery_run' },
     { kind: 'move_to', to: [0, -3.5, -70], run: escapeRun, speedScale: escapeSpeedScale, targetStateId: 'escape_keyroom_start' },
     { kind: 'move_to', to: [0, -3.5, -68], run: escapeRun, speedScale: escapeSpeedScale, targetStateId: 'escape_keyroom_run' },
     { kind: 'move_to', to: [0, -3.5, -65], run: escapeRun, speedScale: escapeSpeedScale, targetStateId: 'escape_bridge_start' },
@@ -1073,6 +1116,447 @@ export function buildObstacleSetBackScript(setBackId: string): WalkScriptCommand
     default:
       throw new Error(`No obstacle set-back script for id: ${setBackId}`);
   }
+}
+
+export interface EscapeStep2CaseReport {
+  id: string;
+  group: 'room_walker' | 'bridge_span' | 'doorway' | 'near_ledge_shaft' | 'outside' | 'slow_rule';
+  room: string;
+  behavior: string;
+  passed: boolean;
+  setBackId: string | null;
+  expectedSetBackId: string | null;
+  endStateId: string;
+  walkerPos: Vec3;
+  expectedPos: Vec3 | null;
+  fallingPieceHits: number;
+  catchSeconds: number | null;
+  detail: string;
+}
+
+export interface EscapeStep2SuiteReport {
+  seed: number;
+  allPassed: boolean;
+  totalCases: number;
+  passedCases: number;
+  cases: EscapeStep2CaseReport[];
+}
+
+function approxPos(a: Vec3, b: Vec3, eps = 1e-3): boolean {
+  return Math.abs(a[0] - b[0]) <= eps && Math.abs(a[1] - b[1]) <= eps && Math.abs(a[2] - b[2]) <= eps;
+}
+
+/**
+ * Runs the complete Phase 4, step 2 escape test suite (kit/08-BUILD-ORDER.md, Phase 4, step 2;
+ * kit/07-QUALITY-BAR.md, Machine checks):
+ *   - 6 escape rooms x 3 scripted walkers (stops, turns back, moves toward way out at 0.25x walkSpeedMps)
+ *   - Bridge span x 2 scripted walkers (stops on span, turns back on span -> falls with stone)
+ *   - 5 doorways between escape rooms (pass next room's point, turn back into room behind, stop -> caught, set back to passed point)
+ *   - 1 near-ledge turn-back fall after passing hall of pillars' point (set back to hall's point)
+ *   - 1 outside-doorway stop check (never caught outside; tomb front never shuts walker in)
+ *   - 1 extra-slow moving walker (0.10x walkSpeedMps) proving the quarter test number does not weaken the rule
+ */
+export function runEscapeStep2Suite(seed = 1922): EscapeStep2SuiteReport {
+  const fullRun = buildFullRouteScript({ includeTreasury: false, escapeRun: true });
+  const sliceUntil = (stateId: string): WalkScriptCommand[] => {
+    const idx = fullRun.findIndex((c) => c.targetStateId === stateId);
+    if (idx < 0) throw new Error(`State ${stateId} not found in full route script`);
+    return fullRun.slice(0, idx + 1);
+  };
+
+  const cases: EscapeStep2CaseReport[] = [];
+
+  const roomSpecs: Array<{
+    room: Exclude<EscapeRoomId, 'outside'>;
+    runStateId: string;
+    expectedSbId: string;
+    expectedReturnState: string;
+    expectedPos: Vec3;
+  }> = [
+    { room: 'burial', runStateId: 'escape_burial_run', expectedSbId: 'sb_escape_burial', expectedReturnState: 'escape_burial_start', expectedPos: [-1.312, -3, -111.125] },
+    { room: 'gallery', runStateId: 'escape_gallery_run', expectedSbId: 'sb_escape_gallery', expectedReturnState: 'escape_gallery_start', expectedPos: [0, -3.5, -104.5] },
+    { room: 'keyroom', runStateId: 'escape_keyroom_run', expectedSbId: 'sb_escape_keyroom', expectedReturnState: 'escape_keyroom_start', expectedPos: [0, -3.5, -70] },
+    { room: 'bridge', runStateId: 'escape_bridge_ledge_run', expectedSbId: 'sb_escape_bridge_sand', expectedReturnState: 'escape_bridge_start', expectedPos: [0, -3.5, -65] },
+    { room: 'pillars', runStateId: 'escape_pillars_run', expectedSbId: 'sb_escape_pillars', expectedReturnState: 'escape_pillars_start', expectedPos: [0, -3.5, -53] },
+    { room: 'ramp', runStateId: 'escape_ramp_run', expectedSbId: 'sb_escape_ramp', expectedReturnState: 'escape_ramp_start', expectedPos: [0, -3.5, -28] },
+  ];
+
+  // 1. Six rooms x 3 scripted walkers = 18 lists
+  for (const spec of roomSpecs) {
+    // 1a. Stops in room
+    {
+      const sim = new WalkSimulation(seed);
+      const prefix = sliceUntil(spec.runStateId);
+      sim.runScript(prefix);
+      const entrySand = sim.state.mechanisms.escapeRoomEntrySandM[spec.room];
+      const tickBefore = sim.state.tick;
+      sim.runScript([{ kind: 'stall_in_escape', seconds: 30 }]);
+      const sb = sim.state.danger.lastSetBack;
+      const pos: Vec3 = [sim.state.walker.x, sim.state.walker.y, sim.state.walker.z];
+      const resetOk =
+        Math.abs(sim.state.mechanisms.escapeSandLevelM[spec.room] - entrySand) <= 1e-4 &&
+        (spec.room !== 'bridge' ||
+          (sim.state.mechanisms.escapeBridgeSegmentsBroken === 0 &&
+            sim.state.mechanisms.bladeFallen.every((b) => !b))) &&
+        (spec.room !== 'gallery' || sim.state.mechanisms.escapeKingsToppled === 0) &&
+        (spec.room !== 'pillars' || sim.state.mechanisms.escapePillarsFallen === 0);
+      const maskOk = sim.state.tools.inventory.mask.location === 'main_hand';
+      const passed = Boolean(
+        sb &&
+          sb.id === spec.expectedSbId &&
+          sim.state.stateId === spec.expectedReturnState &&
+          approxPos(pos, spec.expectedPos) &&
+          resetOk &&
+          maskOk &&
+          sim.state.danger.fallingPieceHits.length === 0,
+      );
+      cases.push({
+        id: `room_${spec.room}_stop`,
+        group: 'room_walker',
+        room: spec.room,
+        behavior: 'stops in room',
+        passed,
+        setBackId: sb?.id ?? null,
+        expectedSetBackId: spec.expectedSbId,
+        endStateId: sim.state.stateId,
+        walkerPos: pos,
+        expectedPos: spec.expectedPos,
+        fallingPieceHits: sim.state.danger.fallingPieceHits.length,
+        catchSeconds: sb ? Number(((sb.tick - tickBefore) / sim.state.tickHz).toFixed(2)) : null,
+        detail: passed
+          ? `Caught after ${((sb!.tick - tickBefore) / sim.state.tickHz).toFixed(2)} s, reset ${spec.room} sand to ${entrySand.toFixed(3)} m`
+          : `Failed: sb=${sb?.id ?? 'none'} state=${sim.state.stateId} resetOk=${resetOk} maskOk=${maskOk} hits=${sim.state.danger.fallingPieceHits.length}`,
+      });
+    }
+
+    // 1b. Turns back in room
+    {
+      const sim = new WalkSimulation(seed);
+      const prefix = sliceUntil(spec.runStateId);
+      sim.runScript(prefix);
+      const entrySand = sim.state.mechanisms.escapeRoomEntrySandM[spec.room];
+      const tickBefore = sim.state.tick;
+      sim.runScript([{ kind: 'turn_back_in_escape', seconds: 30 }]);
+      const sb = sim.state.danger.lastSetBack;
+      const pos: Vec3 = [sim.state.walker.x, sim.state.walker.y, sim.state.walker.z];
+      const resetOk = Math.abs(sim.state.mechanisms.escapeSandLevelM[spec.room] - entrySand) <= 1e-4;
+      const maskOk = sim.state.tools.inventory.mask.location === 'main_hand';
+      const passed = Boolean(
+        sb &&
+          sb.id === spec.expectedSbId &&
+          sim.state.stateId === spec.expectedReturnState &&
+          approxPos(pos, spec.expectedPos) &&
+          resetOk &&
+          maskOk,
+      );
+      cases.push({
+        id: `room_${spec.room}_turn_back`,
+        group: 'room_walker',
+        room: spec.room,
+        behavior: 'turns back in room',
+        passed,
+        setBackId: sb?.id ?? null,
+        expectedSetBackId: spec.expectedSbId,
+        endStateId: sim.state.stateId,
+        walkerPos: pos,
+        expectedPos: spec.expectedPos,
+        fallingPieceHits: sim.state.danger.fallingPieceHits.length,
+        catchSeconds: sb ? Number(((sb.tick - tickBefore) / sim.state.tickHz).toFixed(2)) : null,
+        detail: passed
+          ? `Caught after ${((sb!.tick - tickBefore) / sim.state.tickHz).toFixed(2)} s, set back to ${spec.room} point`
+          : `Failed: sb=${sb?.id ?? 'none'} state=${sim.state.stateId} resetOk=${resetOk} maskOk=${maskOk}`,
+      });
+    }
+
+    // 1c. Keeps moving toward way out at 0.25x walk.walkSpeedMps from this room to canyon mouth
+    {
+      const sim = new WalkSimulation(seed);
+      const slowRoute = buildFullRouteScript({ includeTreasury: false, escapeRun: false, escapeSpeedScale: 0.25 });
+      const roomIdx = slowRoute.findIndex((c) => c.targetStateId === spec.runStateId);
+      const fastPrefix = sliceUntil(spec.runStateId);
+      // Fast until entering this room, then 0.25x walkSpeedMps through this room and all the way out
+      sim.runScript([...fastPrefix, ...slowRoute.slice(roomIdx + 1)]);
+      const pos: Vec3 = [sim.state.walker.x, sim.state.walker.y, sim.state.walker.z];
+      const passed = Boolean(
+        sim.state.stateId === 'escape_canyon_mouth' &&
+          sim.state.danger.setBackCount === 0 &&
+          sim.state.danger.fallingPieceHits.length === 0 &&
+          sim.state.mechanisms.escapeTombFrontCollapseProgress === 1,
+      );
+      cases.push({
+        id: `room_${spec.room}_quarter_speed`,
+        group: 'room_walker',
+        room: spec.room,
+        behavior: 'moves toward way out at 0.25x walk.walkSpeedMps',
+        passed,
+        setBackId: sim.state.danger.lastSetBack?.id ?? null,
+        expectedSetBackId: null,
+        endStateId: sim.state.stateId,
+        walkerPos: pos,
+        expectedPos: [4.589, -1.2, 28.553],
+        fallingPieceHits: sim.state.danger.fallingPieceHits.length,
+        catchSeconds: null,
+        detail: passed
+          ? `Reached escape_canyon_mouth with 0 catches, 0 falling-piece hits, tomb front collapsed behind (${sim.state.mechanisms.escapeTombFrontCollapseProgress.toFixed(2)})`
+          : `Failed: state=${sim.state.stateId} setBacks=${sim.state.danger.setBackCount} hits=${sim.state.danger.fallingPieceHits.length} front=${sim.state.mechanisms.escapeTombFrontCollapseProgress}`,
+      });
+    }
+  }
+
+  // 2. Bridge span: stops & turns back -> falls with stone -> set back to far ledge [0, -3.5, -65] with bridge whole & blades hanging
+  for (const mode of ['stop', 'turn_back'] as const) {
+    const sim = new WalkSimulation(seed);
+    sim.runScript(sliceUntil('escape_bridge_span_run'));
+    const tickBefore = sim.state.tick;
+    if (mode === 'stop') {
+      sim.runScript([{ kind: 'stall_in_escape', seconds: 5 }]);
+    } else {
+      // Turn back slowly along the span (-z) so stone breaks under walker on the span
+      sim.runScript([{ kind: 'move_to', to: [0, -3.5, -63.0], run: false, speedScale: 0.4 }]);
+    }
+    const sb = sim.state.danger.lastSetBack;
+    const pos: Vec3 = [sim.state.walker.x, sim.state.walker.y, sim.state.walker.z];
+    const bridgeRestored =
+      sim.state.mechanisms.escapeBridgeSegmentsBroken === 0 &&
+      sim.state.mechanisms.bladeFallen.every((b) => !b);
+    const passed = Boolean(
+      sb &&
+        sb.id === 'sb_escape_bridge_fall' &&
+        sb.cue === 'U05' &&
+        sim.state.stateId === 'escape_bridge_start' &&
+        approxPos(pos, [0, -3.5, -65]) &&
+        bridgeRestored &&
+        sim.state.tools.inventory.mask.location === 'main_hand',
+    );
+    cases.push({
+      id: `bridge_span_${mode}`,
+      group: 'bridge_span',
+      room: 'bridge',
+      behavior: mode === 'stop' ? 'stops on bridge span' : 'turns back on bridge span',
+      passed,
+      setBackId: sb?.id ?? null,
+      expectedSetBackId: 'sb_escape_bridge_fall',
+      endStateId: sim.state.stateId,
+      walkerPos: pos,
+      expectedPos: [0, -3.5, -65],
+      fallingPieceHits: sim.state.danger.fallingPieceHits.length,
+      catchSeconds: sb ? Number(((sb.tick - tickBefore) / sim.state.tickHz).toFixed(2)) : null,
+      detail: passed
+        ? `Fell with stone after ${((sb!.tick - tickBefore) / sim.state.tickHz).toFixed(2)} s, bridge whole & 4 blades hanging`
+        : `Failed: sb=${sb?.id ?? 'none'} state=${sim.state.stateId} bridgeRestored=${bridgeRestored}`,
+    });
+  }
+
+  // 3. Five doorways between escape rooms: pass next room's point, turn back into room behind, stop
+  const doorwaySpecs: Array<{
+    name: string;
+    passedRoom: Exclude<EscapeRoomId, 'outside'>;
+    behindRoom: Exclude<EscapeRoomId, 'outside'>;
+    passedStateId: string;
+    behindPoint: Vec3;
+    expectedSbId: string;
+    expectedReturnState: string;
+    expectedPos: Vec3;
+  }> = [
+    {
+      name: 'burial_to_gallery',
+      passedRoom: 'gallery',
+      behindRoom: 'burial',
+      passedStateId: 'escape_gallery_start',
+      behindPoint: [0, -3.5, -106.5],
+      expectedSbId: 'sb_escape_gallery',
+      expectedReturnState: 'escape_gallery_start',
+      expectedPos: [0, -3.5, -104.5],
+    },
+    {
+      name: 'gallery_to_keyroom',
+      passedRoom: 'keyroom',
+      behindRoom: 'gallery',
+      passedStateId: 'escape_keyroom_start',
+      behindPoint: [0, -3.5, -72.0],
+      expectedSbId: 'sb_escape_keyroom',
+      expectedReturnState: 'escape_keyroom_start',
+      expectedPos: [0, -3.5, -70],
+    },
+    {
+      name: 'keyroom_to_bridge',
+      passedRoom: 'bridge',
+      behindRoom: 'keyroom',
+      passedStateId: 'escape_bridge_start',
+      behindPoint: [0, -3.5, -67.0],
+      expectedSbId: 'sb_escape_bridge_sand',
+      expectedReturnState: 'escape_bridge_start',
+      expectedPos: [0, -3.5, -65],
+    },
+    {
+      name: 'bridge_to_pillars',
+      passedRoom: 'pillars',
+      behindRoom: 'bridge',
+      passedStateId: 'escape_pillars_start',
+      behindPoint: [0, -3.5, -54.5], // near ledge of bridge room
+      expectedSbId: 'sb_escape_pillars',
+      expectedReturnState: 'escape_pillars_start',
+      expectedPos: [0, -3.5, -53],
+    },
+    {
+      name: 'pillars_to_ramp',
+      passedRoom: 'ramp',
+      behindRoom: 'pillars',
+      passedStateId: 'escape_ramp_start',
+      behindPoint: [0, -3.5, -30.0],
+      expectedSbId: 'sb_escape_ramp',
+      expectedReturnState: 'escape_ramp_start',
+      expectedPos: [0, -3.5, -28],
+    },
+  ];
+
+  for (const dw of doorwaySpecs) {
+    const sim = new WalkSimulation(seed);
+    sim.runScript(sliceUntil(dw.passedStateId));
+    const entrySand = sim.state.mechanisms.escapeRoomEntrySandM[dw.passedRoom];
+    const tickBefore = sim.state.tick;
+    sim.runScript([
+      { kind: 'move_to', to: dw.behindPoint, run: false },
+      { kind: 'stall_in_escape', seconds: 30 },
+    ]);
+    const sb = sim.state.danger.lastSetBack;
+    const pos: Vec3 = [sim.state.walker.x, sim.state.walker.y, sim.state.walker.z];
+    const passedRoomReset =
+      Math.abs(sim.state.mechanisms.escapeSandLevelM[dw.passedRoom] - entrySand) <= 1e-4;
+    const behindRoomPreserved = sim.state.mechanisms.escapeSandLevelM[dw.behindRoom] >= 1.65;
+    const passed = Boolean(
+      sb &&
+        sb.id === dw.expectedSbId &&
+        sim.state.stateId === dw.expectedReturnState &&
+        approxPos(pos, dw.expectedPos) &&
+        passedRoomReset &&
+        behindRoomPreserved &&
+        sim.state.tools.inventory.mask.location === 'main_hand',
+    );
+    cases.push({
+      id: `doorway_${dw.name}`,
+      group: 'doorway',
+      room: `${dw.behindRoom}->${dw.passedRoom}`,
+      behavior: `pass ${dw.passedRoom} point, turn back into ${dw.behindRoom} and stop`,
+      passed,
+      setBackId: sb?.id ?? null,
+      expectedSetBackId: dw.expectedSbId,
+      endStateId: sim.state.stateId,
+      walkerPos: pos,
+      expectedPos: dw.expectedPos,
+      fallingPieceHits: sim.state.danger.fallingPieceHits.length,
+      catchSeconds: sb ? Number(((sb.tick - tickBefore) / sim.state.tickHz).toFixed(2)) : null,
+      detail: passed
+        ? `Caught in ${dw.behindRoom} -> set back to ${dw.passedRoom} [${dw.expectedPos.join(', ')}]; ${dw.passedRoom} reset, ${dw.behindRoom} sand stayed ${sim.state.mechanisms.escapeSandLevelM[dw.behindRoom].toFixed(2)} m`
+        : `Failed: sb=${sb?.id ?? 'none'} state=${sim.state.stateId} passedRoomReset=${passedRoomReset} behindRoomPreserved=${behindRoomPreserved}`,
+    });
+  }
+
+  // 4. Near-ledge turn-back fall after passing hall of pillars' point (kit/07-QUALITY-BAR.md line 52)
+  {
+    const sim = new WalkSimulation(seed);
+    sim.runScript(sliceUntil('escape_pillars_start'));
+    const tickBefore = sim.state.tick;
+    sim.runScript([{ kind: 'move_to', to: [0, -3.5, -57.0], run: false }]);
+    const sb = sim.state.danger.lastSetBack;
+    const pos: Vec3 = [sim.state.walker.x, sim.state.walker.y, sim.state.walker.z];
+    const passed = Boolean(
+      sb &&
+        sb.id === 'sb_escape_pillars' &&
+        sim.state.stateId === 'escape_pillars_start' &&
+        approxPos(pos, [0, -3.5, -53]) &&
+        sim.state.mechanisms.escapeBridgeSegmentsBroken === 5 &&
+        sim.state.tools.inventory.mask.location === 'main_hand',
+    );
+    cases.push({
+      id: 'near_ledge_after_pillars_shaft_fall',
+      group: 'near_ledge_shaft',
+      room: 'pillars',
+      behavior: 'passes hall point, turns back and steps off near ledge where span was',
+      passed,
+      setBackId: sb?.id ?? null,
+      expectedSetBackId: 'sb_escape_pillars',
+      endStateId: sim.state.stateId,
+      walkerPos: pos,
+      expectedPos: [0, -3.5, -53],
+      fallingPieceHits: sim.state.danger.fallingPieceHits.length,
+      catchSeconds: sb ? Number(((sb.tick - tickBefore) / sim.state.tickHz).toFixed(2)) : null,
+      detail: passed
+        ? `Fell off near ledge -> set back to hall point [0, -3.5, -53], bridge behind stayed broken (${sim.state.mechanisms.escapeBridgeSegmentsBroken} segments)`
+        : `Failed: sb=${sb?.id ?? 'none'} state=${sim.state.stateId} pos=[${pos.join(', ')}]`,
+    });
+  }
+
+  // 5. Outside doorway: stops in canyon court for 30 s -> never caught, tomb front collapsed behind
+  {
+    const sim = new WalkSimulation(seed);
+    sim.runScript([...sliceUntil('escape_tomb_front'), { kind: 'stall_in_escape', seconds: 30 }]);
+    const pos: Vec3 = [sim.state.walker.x, sim.state.walker.y, sim.state.walker.z];
+    const passed = Boolean(
+      sim.state.danger.setBackCount === 0 &&
+        sim.state.mechanisms.escapeFurthestRoom === 'outside' &&
+        sim.state.mechanisms.escapeTombFrontCollapseProgress === 1,
+    );
+    cases.push({
+      id: 'outside_doorway_never_caught',
+      group: 'outside',
+      room: 'outside',
+      behavior: 'stops outside tomb doorway for 30 s',
+      passed,
+      setBackId: sim.state.danger.lastSetBack?.id ?? null,
+      expectedSetBackId: null,
+      endStateId: sim.state.stateId,
+      walkerPos: pos,
+      expectedPos: null,
+      fallingPieceHits: sim.state.danger.fallingPieceHits.length,
+      catchSeconds: null,
+      detail: passed
+        ? 'Never caught outside tomb doorway; tomb front collapsed behind (1.00)'
+        : `Failed: setBacks=${sim.state.danger.setBackCount} furthest=${sim.state.mechanisms.escapeFurthestRoom} front=${sim.state.mechanisms.escapeTombFrontCollapseProgress}`,
+    });
+  }
+
+  // 6. Extra-slow moving walker (0.10x walkSpeedMps) proving quarter speed does not weaken the rule
+  {
+    const sim = new WalkSimulation(seed);
+    const summary = sim.runScript(
+      buildFullRouteScript({ includeTreasury: false, escapeRun: false, escapeSpeedScale: 0.1 }),
+    );
+    const pos: Vec3 = [sim.state.walker.x, sim.state.walker.y, sim.state.walker.z];
+    const passed = Boolean(
+      summary.finished &&
+        summary.endStateId === 'escape_canyon_mouth' &&
+        sim.state.danger.setBackCount === 0 &&
+        sim.state.danger.fallingPieceHits.length === 0 &&
+        sim.state.mechanisms.escapeTombFrontCollapseProgress === 1,
+    );
+    cases.push({
+      id: 'escape_tenth_speed_never_caught',
+      group: 'slow_rule',
+      room: 'all',
+      behavior: 'moves toward way out at 0.10x walk.walkSpeedMps (0.13 m/s)',
+      passed,
+      setBackId: sim.state.danger.lastSetBack?.id ?? null,
+      expectedSetBackId: null,
+      endStateId: sim.state.stateId,
+      walkerPos: pos,
+      expectedPos: [4.589, -1.2, 28.553],
+      fallingPieceHits: sim.state.danger.fallingPieceHits.length,
+      catchSeconds: null,
+      detail: passed
+        ? `Finished escape at 0.10x walkSpeedMps with 0 catches and 0 falling-piece hits`
+        : `Failed: state=${sim.state.stateId} setBacks=${sim.state.danger.setBackCount} hits=${sim.state.danger.fallingPieceHits.length}`,
+    });
+  }
+
+  const passedCases = cases.filter((c) => c.passed).length;
+  return {
+    seed,
+    allPassed: passedCases === cases.length,
+    totalCases: cases.length,
+    passedCases,
+    cases,
+  };
 }
 
 export { allSetBacks, WALK_STATE_TABLE };

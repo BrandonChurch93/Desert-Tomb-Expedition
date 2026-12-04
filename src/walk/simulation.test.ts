@@ -7,6 +7,7 @@ import {
   WalkSimulation,
   buildFullRouteScript,
   buildObstacleSetBackScript,
+  runEscapeStep2Suite,
   allSetBacks,
   WALK_STATE_TABLE,
 } from './simulation';
@@ -175,5 +176,18 @@ describe('door-seal way-forward gate in WalkSimulation', () => {
     // Without key, unlocking sarcophagus is blocked
     expect(sim.performAction({ kind: 'action', action: 'unlock_sarcophagus' })).toBe(false);
     expect(sim.state.mechanisms.sarcophagusUnlocked).toBe(false);
+  });
+
+  it('passes all 28 Phase 4 step 2 escape input lists (6 rooms x 3 walkers, bridge span x 2, 5 doorways, near-ledge shaft fall, outside stop, 0.10x slow walker)', () => {
+    const suite = runEscapeStep2Suite(showcaseConfig.seed);
+    expect(suite.totalCases).toBe(28);
+    expect(suite.passedCases).toBe(28);
+    expect(suite.allPassed).toBe(true);
+    for (const c of suite.cases) {
+      expect(c.passed, `${c.id}: ${c.detail}`).toBe(true);
+      if (c.expectedSetBackId === null) {
+        expect(c.fallingPieceHits, `${c.id} falling-piece hits`).toBe(0);
+      }
+    }
   });
 });
