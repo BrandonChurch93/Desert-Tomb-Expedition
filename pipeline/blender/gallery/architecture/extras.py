@@ -133,7 +133,9 @@ def part_funcs(Part, inset, plinth_uv):
                  (0.88, -0.24, 0.10, 0.07, 0.09), (1.22, 0.14, 0.07, 0.05, 0.07), (1.50, -0.05, 0.06, 0.04, 0.06)]             # x, z, size x, size y, size z
         # follow-up 12: the lumps stood on the floor under the bank and showed thin slivers with dark under-edges. The five
         # smallest are out; the others are lifted onto the sand (0.07 m at 1.0 m before the plinth's middle, none from 1.4 m).
-        for (cx, cz, sx, sy, sz) in [l for l in lumps if l[3] >= 0.10]:
+        # follow-up 13: three of the five still showed dark under-edges: where a lump stands in the sand its sides' few light
+        # texels lie half under the sand and are dark. Only the large block (0.34 m), which reads as stone, stays.
+        for (cx, cz, sx, sy, sz) in [l for l in lumps if l[3] >= 0.20]:
             y0l = y0 + 0.07 * max(0.0, min(1.0, (1.4 - cx) / 0.4))
             turn = rng.uniform(0, math.pi); ca, sa = math.cos(turn), math.sin(turn)
             c = {}
