@@ -68,7 +68,7 @@ export const GALLERY_POLISH = {
   foreFillReachM: 9.0,
   /** Side fills: the bays' firelight thrown back on the near floor, plinth fronts and columns left and right. */
   sideFillAt: [3.0, -1.4, -71.9] as readonly [number, number, number],
-  sideFillStrength: 8.0,
+  sideFillStrength: 5.6,
   sideFillReachM: 7.5,
   /** King 2's torso: where bright light is pressed down, the radius (m) and how hard. */
   king2ClampAt: [-3.85, -1.3, -78.9] as readonly [number, number, number],
@@ -824,7 +824,7 @@ export function createGalleryForeFill(): { light: THREE.PointLight; update: (sha
   light.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'foreground_fill', state: 'in work' };
   const sides: THREE.PointLight[] = [];
   for (const side of [-1, 1] as const) {
-    const s = new THREE.PointLight(0xff9c4e, 0, P.sideFillReachM, 1.7);
+    const s = new THREE.PointLight(0xffd2a8, 0, P.sideFillReachM, 1.7);
     s.name = side < 0 ? 'gallery_side_bounce_fill_left' : 'gallery_side_bounce_fill_right';
     // children of the centre fill: their place is given from it
     s.position.set(side * P.sideFillAt[0] - P.foreFillAt[0], P.sideFillAt[1] - P.foreFillAt[1], P.sideFillAt[2] - P.foreFillAt[2]);
