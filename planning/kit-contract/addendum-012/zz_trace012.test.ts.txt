@@ -1,0 +1,29 @@
+// Addendum 012's trace: the whole take, tick by tick. Put into the repo as src/perform/zz_trace012.test.ts, run with
+// TRACE_TAG=<tag> npx vitest run src/perform/zz_trace012.test.ts, and take it out again. It writes <manager's machine>/tmp/t012_<tag>.txt
+// (one row a tick: tick, state of the table, feet), <manager's machine>/tmp/t012_<tag>.steps.txt (every change of state) and
+// <manager's machine>/tmp/t012_<tag>.events.txt (every event that is a set-back, a refusal or a touch).
+import { resolve } from 'node:path';
+import { writeFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { buildOf } from './numbers.ts';
+import { worldOf } from './perform-node.ts';
+import { perform } from './take.ts';
+const world = worldOf(resolve(import.meta.dirname, '..', '..'));
+const n = buildOf(world);
+describe('trace 012', () => {
+  it('prints', () => {
+    const rows: string[] = [];
+    const steps: string[] = [];
+    const out = perform(world, n.wholeTake, world.sources.config.seed, (was, inputs, state) => {
+      const w = state.walker;
+      rows.push(`${state.tick} ${w.table.at} ${w.feet.map((v: number) => v.toFixed(4)).join(',')}`);
+      if (was.walker.table.at !== w.table.at) steps.push(`${state.tick} ${was.walker.table.at} -> ${w.table.at} feet=${w.feet.map((v: number) => v.toFixed(3)).join(',')}`);
+    });
+    const tag = process.env.TRACE_TAG ?? 'x';
+    writeFileSync(`<manager's machine>/tmp/t012_${tag}.txt`, rows.join('\n') + '\n');
+    writeFileSync(`<manager's machine>/tmp/t012_${tag}.steps.txt`, steps.join('\n') + '\n');
+    const ev = out.played.events.filter((e: any) => ['setBack', 'refused', 'touch'].includes(e.kind)).map((e: any) => JSON.stringify(e));
+    writeFileSync(`<manager's machine>/tmp/t012_${tag}.events.txt`, [`ticks ${out.played.ticks}`, `told ${JSON.stringify(out.told)}`, `end ${JSON.stringify(out.played.steps)}`, ...ev].join('\n') + '\n');
+    expect(rows.length).toBeGreaterThan(1);
+  }, 900000);
+});
