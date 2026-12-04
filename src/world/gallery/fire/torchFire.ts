@@ -383,7 +383,7 @@ export function createGalleryTorchFires(
   const lickGeo = createSculptedFlameGeometry(0.098, 1.04, 18, 18);
   const lick2Geo = createSculptedFlameGeometry(0.090, 0.92, 18, 16);
   const coreGeo = createSculptedFlameGeometry(0.138, 0.78, 20, 18);
-  const glowGeo = new THREE.SphereGeometry(0.48, 16, 12);
+  const glowGeo = new THREE.SphereGeometry(0.56, 16, 12);
   const smokeGeo = createPlumeColumnGeometry(0.042, 0.175, 1.35, 14, 18);
   const hazeGeo = createPlumeColumnGeometry(0.105, 0.215, 0.85, 14, 14);
   const sootGeo = createPillarSootArcGeometry(0.456, 1.38, 1.02);
@@ -521,9 +521,9 @@ export function createGalleryTorchFires(
         varying vec3 vViewDir;
         void main() {
           float ndv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
-          float halo = pow(clamp(ndv, 0.0, 1.0), 1.9) * uOpacity * 1.35;
+          float halo = pow(clamp(ndv, 0.0, 1.0), 1.9) * uOpacity * 1.75;
           if (halo < 0.002) discard;
-          vec3 col = vec3(1.0, 0.56, 0.14) * halo;
+          vec3 col = vec3(1.0, 0.5, 0.11) * halo;
           gl_FragColor = vec4(col, halo);
         }
       `,
