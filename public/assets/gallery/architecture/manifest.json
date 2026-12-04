@@ -238,20 +238,20 @@
   {
    "path": "public/assets/gallery/architecture/maps/floor_albedo.png",
    "kind": "map albedo",
-   "bytes": 3595183,
-   "sha256": "c8424db73a1038da9968f8a59b974d4e5bf53313eef81c3525d0c3b6762023d5"
+   "bytes": 3496625,
+   "sha256": "d109adc8b076869ae9f4d8f34051e82b8741e5a90876fd14a629f23bda3ca329"
   },
   {
    "path": "public/assets/gallery/architecture/maps/floor_normal.png",
    "kind": "map normal",
-   "bytes": 1521874,
-   "sha256": "98f94fee92914f9f22c61133d7a16b69250058143174053463e623eb5fc1a9d4"
+   "bytes": 1415817,
+   "sha256": "e7dfcbb2b3a5f9c0c71ab4a6d7d2f1c58ea1df70c693981e634337fc9cc468a0"
   },
   {
    "path": "public/assets/gallery/architecture/maps/floor_orm.png",
    "kind": "map orm",
-   "bytes": 363779,
-   "sha256": "c8d89f2afc277f045d11274dff28f45edea60a1b29ba906e05fc5d759d39fa48"
+   "bytes": 354032,
+   "sha256": "5da8dc0732e754a2e4271b434ea80f12ae40192eb6956172c2fba4029edf232c"
   },
   {
    "path": "public/assets/gallery/architecture/maps/pillar_albedo.png",
@@ -328,20 +328,20 @@
   {
    "path": "public/assets/gallery/architecture/maps/wall_side_albedo.png",
    "kind": "map albedo",
-   "bytes": 260460,
-   "sha256": "25b43c1dd262b40a707fc925836e7d928da9ae9efe0c67234fcd3c7f3ee50e57"
+   "bytes": 2269219,
+   "sha256": "107d815867a17f525828662a60707c5b6cc3a12d45a258558c1cb5a24b598501"
   },
   {
    "path": "public/assets/gallery/architecture/maps/wall_side_normal.png",
    "kind": "map normal",
-   "bytes": 683718,
-   "sha256": "eedbf6a1e94a98bbf1de3cf37e9f641415d600e797389ae7c1f824329a7cafce"
+   "bytes": 4966456,
+   "sha256": "a1ba903959876d1128c9c740f0481f30b219d2595f9cfddac366cacddf6a76b7"
   },
   {
    "path": "public/assets/gallery/architecture/maps/wall_side_orm.png",
    "kind": "map orm",
-   "bytes": 248263,
-   "sha256": "4539e8664b1d7c0276fdec1a738d5e7e9e3cea5c59cc42e2ac1f74b7443a77e6"
+   "bytes": 393548,
+   "sha256": "8d165b408ef23a807a07edcb68264f5d82ef983faa7b43ac09450eba3b4bcb8c"
   },
   {
    "path": "public/assets/gallery/architecture/pillar.glb",
