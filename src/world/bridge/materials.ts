@@ -238,13 +238,13 @@ export function createBridgeMaterials(
 
   const setFireEnvScale = (fireFactor01: number): void => {
     const f = fireFactor01 <= 0 ? 0 : fireFactor01;
-    chasmWall.envMapIntensity = 0.20 * f;
-    chasmArch.envMapIntensity = 0.16 * f;
-    ceilingStone.envMapIntensity = 0.08 * f;
-    ledgeStone.envMapIntensity = 0.20 * f;
-    bridgeDeck.envMapIntensity = 0.36 * f;
-    farWallStone.envMapIntensity = 0.20 * f;
-    oilGutterStone.envMapIntensity = 0.06 * f;
+    chasmWall.envMapIntensity = 0.05 * f;
+    chasmArch.envMapIntensity = 0.05 * f;
+    ceilingStone.envMapIntensity = 0.03 * f;
+    ledgeStone.envMapIntensity = 0.08 * f;
+    bridgeDeck.envMapIntensity = 0.24 * f;
+    farWallStone.envMapIntensity = 0.06 * f;
+    oilGutterStone.envMapIntensity = 0.04 * f;
     paintedPillar.envMapIntensity = 0.30 * f;
     hammeredGold.envMapIntensity = 2.15 * f;
     bladeBronze.envMapIntensity = 1.40 * f;

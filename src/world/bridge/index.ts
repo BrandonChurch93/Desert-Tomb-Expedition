@@ -312,14 +312,17 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
       tmpQuat.setFromEuler(tmpEuler);
 
       const s = spec.flameScale;
-      const yLift = spec.kind === 'fireBowl' ? 0.36 : spec.kind === 'oilGutter' ? 0.14 : 0;
-      tmpPos.set(spec.firePoint[0], spec.firePoint[1] + yLift + 0.05 * s, spec.firePoint[2]);
-      tmpScale.set((1.0 + n2 * 0.08) * s, flicker * s, (1.0 - n2 * 0.06) * s);
+      const isBowl = spec.kind === 'fireBowl';
+      const yLift = isBowl ? 0.54 : spec.kind === 'oilGutter' ? 0.14 : 0;
+      const widthMul = isBowl ? 0.88 : 1.0;
+      const heightMul = isBowl ? 1.42 : 1.0;
+      tmpPos.set(spec.firePoint[0], spec.firePoint[1] + yLift + 0.04 * s, spec.firePoint[2]);
+      tmpScale.set((1.0 + n2 * 0.08) * s * widthMul, flicker * s * heightMul, (1.0 - n2 * 0.06) * s * widthMul);
       dummyMat.compose(tmpPos, tmpQuat, tmpScale);
       geom.flameCores.setMatrixAt(i, dummyMat);
 
-      tmpPos.set(spec.firePoint[0], spec.firePoint[1] + yLift + 0.12 * s, spec.firePoint[2]);
-      tmpScale.set((1.0 + n1 * 0.12) * s, (1.0 + n1 * 0.2) * s, (1.0 + n2 * 0.1) * s);
+      tmpPos.set(spec.firePoint[0], spec.firePoint[1] + yLift + 0.10 * s, spec.firePoint[2]);
+      tmpScale.set((1.0 + n1 * 0.12) * s * widthMul, (1.0 + n1 * 0.2) * s * heightMul, (1.0 + n2 * 0.1) * s * widthMul);
       dummyMat.compose(tmpPos, tmpQuat, tmpScale);
       geom.flameOuters.setMatrixAt(i, dummyMat);
     }
@@ -463,19 +466,31 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                     for (let i = 0; i < pos.count; i++) {
                       const vy = pos.getY(i);
                       const vz = pos.getZ(i);
-                      // Shaft walls descend gradually into the dark (y = -3.50 down to -8.50, not black at once)
+                      // Shaft walls descend gradually into the dark (y = -3.50 down to -7.50)
                       const pitFactor =
                         vy >= -3.50
                           ? 1.0
-                          : vy <= -8.50
+                          : vy <= -7.50
                             ? 0.04
-                            : 0.04 + 0.96 * Math.pow((vy - -8.50) / 5.0, 1.65);
+                            : 0.04 + 0.96 * Math.pow((vy - -7.50) / 4.0, 1.75);
+                      // Upper walls fall off cleanly to dark toward the ceiling (y > -0.20, matching S06)
+                      const topFactor =
+                        vy <= -0.20
+                          ? 1.0
+                          : vy >= 3.80
+                            ? 0.22
+                            : 0.22 + 0.78 * Math.pow((3.80 - vy) / 4.0, 1.45);
                       // Subtle soot falling toward the shaft along lower wall courses (y in [-3.9, -2.5])
                       const sootBand =
-                        vy < -2.5 && vy > -4.2 ? 1.0 - 0.16 * Math.exp(-Math.pow((vy + 3.45) / 0.55, 2)) : 1.0;
-                      // Near-threshold shadow falloff (z > -55.5) matching S06's cooler shadowed doorway foreground
-                      const nearFactor = vz > -55.5 ? 0.52 : 1.0;
-                      const f = pitFactor * sootBand * nearFactor;
+                        vy < -2.5 && vy > -4.2 ? 1.0 - 0.18 * Math.exp(-Math.pow((vy + 3.45) / 0.55, 2)) : 1.0;
+                      // Near-threshold shadow falloff (z > -57.5) so side walls frame the warm firelit centre in shadow
+                      const nearFactor =
+                        vz <= -58.0
+                          ? 1.0
+                          : vz >= -54.0
+                            ? 0.42
+                            : 0.42 + 0.58 * (( -54.0 - vz) / 4.0);
+                      const f = pitFactor * topFactor * sootBand * nearFactor;
                       const rawR = existing ? existing.getX(i) : 1.0;
                       const rawG = existing ? existing.getY(i) : 1.0;
                       const rawB = existing ? existing.getZ(i) : 1.0;
@@ -495,7 +510,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                   seenBkMats.add(rawMat);
                   const mat = rawMat.clone();
                   mat.envMap = envMap;
-                  const baseIntensity = 0.14;
+                  const baseIntensity = 0.05;
                   mat.envMapIntensity = baseIntensity * lastFireFactor;
                   // Neutral dusty limestone blocks of unequal size & tone with worn joints (glows warm from bowls, neutral in shadow)
                   mat.map = materials.chasmWall.map;
