@@ -882,7 +882,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 - `/root/gallery_bay1_blender_builder` (own machine): Tomb Props Kit r2 (`3a10480`, 6 props + brush hand-grip + world dressing, 393/393 tests, dist-check PASS) DONE; pivoting to Doors & Mechanisms (`agent/doors-mechanisms-blender`) to ~1:00 AM MT.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
-- `/root/ruling_audit_and_gate_builder` (own machine): Task 28 (`ee2f20a9`, arch `16164ee` + 16s Gallery motion clip) landed at `cb75137`; Task 29 Review Stop 1 readiness audit to ~12:55 AM MT.
+- `/root/ruling_audit_and_gate_builder` (own machine): Task 29 (`d7502454`, gate --phase 3: 25 PASS, 0 FAIL, 6 LOOK) verified; Task 30 calibrated 6-torch Gallery motion pickup clip to ~12:55 AM MT.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): Pillars & Treasury r2 (`7262362`, 20,668 tris, 2 draw calls, 392/392 tests) DONE; pivoting to World VFX & Dust/Flame Unification (`agent/world-vfx-polish`) to ~12:50 AM MT.
 - `/root/king2_mpfb_figure_builder` (own machine): Blade Bridge & Key Room r2 (`48b9a45c`, 406/406 tests) DONE; building Full-World Integration 14 (`agent/world-integration-14`, 7 done units on `cb75137`) to ~1:05 AM MT.
@@ -1716,6 +1716,7 @@ none
   - 12:01 AM MT: verified & inspected Hall of Pillars & Treasury r2 (7262362, soft sunbeam, organic trough flames, carved treasury, 20,668 tris, 2 draw calls, 392/392 tests, 2/2 sha256, DONE); pivoted to World VFX polish (agent/world-vfx-polish).
   - 12:09 AM MT: verified & inspected Blade Bridge & Key Room r2 (48b9a45c, 406/406 tests, DONE; pivoted to World Integration 14 of 6 done units); prepared Status 66 (WIP 122-124, LOOK, Preview 02).
   - 12:14 AM MT: pruned 598.7 MB superseded PNGs/attach copies (-> 2.0G free); landed 14th gallery landing (cb75137 from Task 28 ee2f20a9: arch 16164ee + 16s Gallery motion clip, dist-check PASS, private deploy unauth refused); Desert Horizon r1 (507d9598) DONE.
+  - 12:21 AM MT: verified Task 29 (d7502454, gate --phase 3: 25 PASS, 0 FAIL, 6 LOOK, sha256 match); dispatched Task 30 (calibrated 6-torch Review Stop 1 Gallery motion pickup clip + scorpion.test still).
 
 ## From planning (Dec 1, 2026)
 
