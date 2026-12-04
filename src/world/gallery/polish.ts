@@ -552,8 +552,11 @@ export function createGalleryCeilingOpening(
 
   // round 19B: narrower, steeper, lighter golden-buff cone under the falling sand stream (light/dust remain 19A's)
   const moundPts: THREE.Vector2[] = [];
-  const moundR = 1.42;
-  const moundH = (r: number): number => 0.78 * Math.exp(-((r / 0.54) ** 1.16)) + 0.014 * (1 - r / moundR);
+  const moundR = 1.54;
+  const moundH = (r: number): number => {
+    const rEff = Math.hypot(r, 0.14) - 0.14;
+    return 0.76 * Math.exp(-((rEff / 0.62) ** 1.28)) + 0.014 * (1 - r / moundR);
+  };
   for (let k = 0; k <= 40; k++) {
     const r = moundR * (1 - k / 40);
     // a steeper angle-of-repose cone with a softly rounded tip and gentle flared skirt
