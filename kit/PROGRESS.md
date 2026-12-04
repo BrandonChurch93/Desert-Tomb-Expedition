@@ -896,7 +896,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/king2_mpfb_figure_builder` (own machine): room-adjacency visibility culling (`bbfa6359`, pure `src/`, 3.01M->89.7k tris from camp, 80/80 pixels identical, 504/504 tests) merged; idle ready.
 - `/root/king6_mpfb_figure_builder` (own machine): Gallery foreground kings r3 (`6abb7385`, satin antique gold + smooth King 1/8 planes) merged onto `main`; idle ready.
 - `/root/king3_mpfb_figure_builder` (own machine): Gallery kings smooth satin-gold + sharp cloisonne inlay r2b (`8f65614e`, 506/506 tests) merged onto `main`; idle ready.
-- `/root/gallery_architecture_builder` (own machine): running Gallery light/air r3 (`agent/gallery-light-air-polish-r3` on `main`: gossamer webs, lit starry ceiling, billowing floor mist + sand stream, void seam fix, diagonal crack) to ~3:15 AM MT.
+- `/root/gallery_architecture_builder` (own machine): running Gallery light/air r3b (`agent/gallery-light-air-polish-r3b` on unified `main`: soften sand stream from pole to powdery trickle + boost golden billowing floor haze) to ~3:28 AM MT.
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; f18 addendum 2 (`6bb12002`) all green on room-culled `4ad6006`: walk 20/20, seal 18/18, rooms 56/56, messages 51/51 (4x faster); idle ready.
 - `/root/king8_mpfb_figure_builder` (own machine): Dig Camp & Tomb Front r3 (`9388fc33`, 51,522 tris, 22 draw calls, 389/389 tests, clean cliffs & guardians) DONE; idle ready.
 - `/root/king4_mpfb_figure_builder` (own machine): Preview 03 (`b33e9ce2`, 33s 1280x720 30fps silent unified 9-area walk clip, sha256 verified) landed; idle ready.
@@ -1758,6 +1758,7 @@ none
   - 3:07 AM MT: compaction, the seventy-second; the picture check passed. Cut ~2:51 AM MT, Dec 4, right after logging gallery-1..8 in kit/FAULTS.md; card read whole first.
   - 3:08 AM MT: merged Gallery surface r3 (e6512647: clean hammered columns, muted frescoes/chevrons, soft floor grout, golden sand, warm plinths) onto main; prepared Status 74 (WIP 152-155, LOOK).
   - 3:12 AM MT: merged Gallery hero kings r3 (6abb7385: satin-patinated antique gold, smoother King 1/8 faces) onto main; waiting on light/air r3.
+  - 3:14 AM MT: merged Gallery light/air r3 (4d92d0c: lit starry ceiling, gossamer webs, clean abyss, diagonal crack) onto main; dispatching r3b to soften sand stream & boost floor haze.
 
 ## From planning (Dec 1, 2026)
 
