@@ -28,6 +28,10 @@ import {
   createScorpionMaterials,
   type ScorpionMaterialSet,
 } from './scorpionMaterials';
+import {
+  loadScorpionHeroIntoRig,
+  type LoadedScorpionHero,
+} from './scorpionLoader';
 
 export const GALLERY_FLOOR_Y = -3.5;
 export const WALKER_FIGHT_POS: readonly [number, number, number] = [0, GALLERY_FLOOR_Y, -96.0];
@@ -269,6 +273,7 @@ export class ScorpionRig {
   readonly dt: number;
   readonly hitsRequired: number;
   readonly materials: ScorpionMaterialSet;
+  readonly heroReady: Promise<LoadedScorpionHero | null>;
 
   private readonly streamId: number;
   private readonly legs: LegRuntime[] = [];
@@ -550,6 +555,23 @@ export class ScorpionRig {
 
     // Initialize pose & planted feet at rest in dark end bay
     this.resetToRest();
+
+    // In browser runtime, asynchronously upgrade procedural fallback meshes to the
+    // Blender-sculpted hero GLB + baked 1024x1024 PBR maps (isStandIn = false).
+    // In headless Node/Vitest, stay synchronous on the deterministic stand-in meshes.
+    if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+      this.heroReady = loadScorpionHeroIntoRig(this.root)
+        .then((loaded) => {
+          this.disposables.push(loaded);
+          return loaded;
+        })
+        .catch((err) => {
+          console.warn('[scorpion] hero GLB load failed, keeping procedural fallback:', err);
+          return null;
+        });
+    } else {
+      this.heroReady = Promise.resolve(null);
+    }
   }
 
   /** Reset rig deterministically to dark end bay rest state (e.g. initial or after set-back). */
