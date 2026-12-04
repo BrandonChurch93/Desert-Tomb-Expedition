@@ -14,7 +14,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Quality check: not reached
 - Wake-up: paused at 3:41 PM MT on blocked turns; resume returned 409 RUN_ATTRIBUTION_UNAVAILABLE at 8:50 PM MT (`5dbbe003-4439-49f4-8420-344b8c6a1a21`); manager told; builders' reports wake turns.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) Next turn: land King 6 Rule-16 Take 2 (~10:42 AM MT -> 2 blind reviewers vs T-E) & Task 46 unified r14 (~10:48 AM MT -> 2 blind reviewers); Status 95 by 11:03 AM MT.
+  - (1) Next turn: collect r14 blind reviews (25 & 26) -> Status 95 by 11:03 AM MT + r15 hall polish (or Addendum 010 if on main); land King 6 Take 3 (~11:03 AM MT -> 2 blind reviewers).
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (4) Reports read against their commits, newest: the bay's (`b4fecd8`, `e89c9d5`), the audit's (`c853208`), the walk helper's (`bbfeb1b`), the kings' (`3c90bb8`, `012e15c`, `daf60e6`, `29cd7e0`), the architecture's (`6d23832`), the headset's (`9fc9382`).
   - (5) The walk helper's ten open points: ruled on by the lead, or mailed to the manager where a rule of addendum 006 is the manager's to read; then its branch taken onto `main`, or its end.
@@ -910,7 +910,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 - `/root/gallery_bay1_blender_builder` (own machine): r14B stone/weathering (`8992f06`, beveled chipped plinths, 3D flagstone relief, tarnished columns/murals, 531/531 tests) merged; idle.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
-- `/root/ruling_audit_and_gate_builder` (own machine): running Task 46 (unified r14 atmosphere 1b37bfd3 + stone/plinths 8992f06 hash sync, 531/531 tests, gate & film stills) to ~10:48 AM MT.
+- `/root/ruling_audit_and_gate_builder` (own machine): Task 46 (`6d4c7584`, unified r14: 531/531 tests, gate 26 PASS/0 FAIL, look dE 7.64/6.42, test dE 8.40/7.29) merged; idle.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): King 7 (`right_1`) rule-16 Take 4 (`167c9863`, best of 5, blind 6.0/6.0 vs T-E; Take 5 scored 6.0/5.5) merged; idle ready.
 - `/root/king2_mpfb_figure_builder` (own machine): King 2 r10b (`46df5e3d`, tight inward-curling ram horns, 531/531 tests, stills unrendered at limit) held unmerged pending visual check; idle.
@@ -1857,6 +1857,7 @@ none
   - 10:28 AM MT: merged Gallery r14A atmosphere (1b37bfd3: diagonal rays, billowing dust, backlit cobwebs, masonry rubble, look dE 7.48/6.19 record, test 8.05/6.90, 531/531 tests); waiting on r14B (~10:31).
   - 10:33 AM MT: merged Gallery r14B stone/plinths (8992f06: 4cm beveled plinths, 3D flagstones, tarnished columns/murals, 531/531 tests); dispatched Task 46 unified r14; Status 94 (10:33 AM MT).
   - 10:38 AM MT: King 6 Take 2 (dbe907bb) blind reviews vs T-E: both 4.5/10 standalone & 5.0/10 closeness (coarse scratches, dark outlines, no sculpt); dispatched Take 3 with Blender sculpt & smooth satin gold.
+  - 10:47 AM MT: merged Task 46 unified r14 (6d4c7584: 531/531 tests, gate 26 PASS/0 FAIL, look dE 7.64/6.42, test dE 8.40/7.29); spawned 2 blind reviewers (10:47 AM MT).
 
 ## From planning (Dec 1, 2026)
 
