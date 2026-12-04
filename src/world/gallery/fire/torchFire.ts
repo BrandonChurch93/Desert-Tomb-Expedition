@@ -113,8 +113,6 @@ const FLAME_FRAG = /* glsl */ `
 
   void main() {
     float ndv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
-    // Soft volumetric Fresnel falloff with AdditiveBlending -> bright luminous tongues, zero hard dark edges
-    float edgeSoft = pow(clamp(ndv, 0.0, 1.0), 1.65);
 
     // Rising turbulent wisps & distinctly separated licking flame fingers
     float ph = uPhase * 1.45 + uSeed * 2.11;
@@ -124,16 +122,19 @@ const FLAME_FRAG = /* glsl */ `
     float wisp = 0.5 + 0.28 * w1 + 0.15 * w2 + 0.07 * w3;
     float finger = 0.5 + 0.5 * sin(vAngle * 4.0 + vH * 5.2 - ph * 1.85);
 
+    // Soft feathered organic Fresnel contour with AdditiveBlending -> zero hard petal silhouettes
+    float edgeSoft = pow(clamp(ndv, 0.0, 1.0), 2.15) * (0.74 + 0.42 * wisp);
+
     // Yellow-white heart -> luminous orange mid-body -> red ONLY at the tips (thermalH > 0.64)
     float thermalH = clamp(vH + (0.5 - wisp) * 0.34 - (finger - 0.5) * 0.16, 0.0, 1.0);
-    vec3 col = mix(uColorBase, uColorMid, smoothstep(0.14, 0.58, thermalH));
-    col = mix(col, uColorTip, smoothstep(0.64, 0.96, thermalH));
+    vec3 col = mix(uColorBase, uColorMid, smoothstep(0.18, 0.60, thermalH));
+    col = mix(col, uColorTip, smoothstep(0.66, 0.96, thermalH));
     col *= (0.88 + 0.24 * uHeat) * (0.76 + 0.44 * wisp) * uIntensityScale;
 
-    // Carved flame-tongue tips so individual licking flames separate cleanly into soft luminous tips
-    float tipCut = vH + (wisp - 0.5) * 0.44 - (finger - 0.5) * 0.26;
-    float baseFade = smoothstep(0.0, 0.09, vH);
-    float tipFade = 1.0 - smoothstep(0.48, 0.96, tipCut);
+    // Carved flame-tongue tips so individual licking flames separate cleanly into soft luminous wisps
+    float tipCut = vH + (wisp - 0.5) * 0.48 - (finger - 0.5) * 0.28;
+    float baseFade = smoothstep(0.0, 0.10, vH);
+    float tipFade = 1.0 - smoothstep(0.42, 0.96, tipCut);
     float alpha = edgeSoft * baseFade * tipFade * uOpacity;
     if (alpha < 0.008) discard;
 
@@ -367,12 +368,12 @@ export function createGalleryTorchFires(
     evaluateGalleryTorchFire(0, seed, t.index, false),
   );
 
-  // Shared geometries across all 16 torches — compact LOOK-proportioned leaping tongues + soft surrounding glow halo
-  const outerGeo = createSculptedFlameGeometry(0.145, 0.96, 22, 22);
-  const midGeo = createSculptedFlameGeometry(0.118, 0.80, 20, 20);
-  const lickGeo = createSculptedFlameGeometry(0.095, 1.04, 18, 18);
-  const lick2Geo = createSculptedFlameGeometry(0.088, 0.92, 18, 16);
-  const coreGeo = createSculptedFlameGeometry(0.105, 0.64, 18, 16);
+  // Shared geometries across all 16 torches — compact LOOK-proportioned leaping tongues + widened luminous core + soft glow halo
+  const outerGeo = createSculptedFlameGeometry(0.148, 0.96, 22, 22);
+  const midGeo = createSculptedFlameGeometry(0.132, 0.84, 20, 20);
+  const lickGeo = createSculptedFlameGeometry(0.098, 1.04, 18, 18);
+  const lick2Geo = createSculptedFlameGeometry(0.090, 0.92, 18, 16);
+  const coreGeo = createSculptedFlameGeometry(0.128, 0.72, 20, 18);
   const glowGeo = new THREE.SphereGeometry(0.48, 16, 12);
   const smokeGeo = createPlumeColumnGeometry(0.042, 0.175, 1.35, 14, 18);
   const hazeGeo = createPlumeColumnGeometry(0.105, 0.215, 0.85, 14, 14);
@@ -396,15 +397,15 @@ export function createGalleryTorchFires(
     },
     {
       geo: midGeo,
-      height: 0.80,
+      height: 0.84,
       wobble: 0.095,
       base: 0xfff29a,
-      mid: 0xffa01a,
+      mid: 0xffa61e,
       tip: 0xe83804,
-      opacity: 0.76,
+      opacity: 0.80,
       offset: [0.010, 0.016, -0.008] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 2.25,
+      intensityScale: 2.55,
     },
     {
       geo: lickGeo,
@@ -432,15 +433,15 @@ export function createGalleryTorchFires(
     },
     {
       geo: coreGeo,
-      height: 0.64,
-      wobble: 0.048,
-      base: 0xfff8c8,
-      mid: 0xffe46c,
-      tip: 0xff8c14,
-      opacity: 0.88,
+      height: 0.72,
+      wobble: 0.052,
+      base: 0xfff6be,
+      mid: 0xffe474,
+      tip: 0xff9218,
+      opacity: 0.92,
       offset: [0.002, 0.020, 0.002] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 3.65,
+      intensityScale: 4.10,
     },
   ];
 
