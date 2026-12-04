@@ -21,7 +21,7 @@ HAMMER_SIZE = float(os.environ.get("K7_HAMMER_SIZE", "0.85"))  # metres the gold
                     # (2.4 mm) is 6 px of the picture. Round 13, take 2: 0.40 m (13 hammer facets across, 31 mm each: they read as scales beside
                     # the sheet's brushed gold). Round 12, take 1: 1.5 m.
 _T4 = "take4" in os.path.basename(GEN["gold_hammer"])
-FINE_OVER, FINE_SOFT = float(os.environ.get("K7_FINE_OVER", "22.0" if _T4 else "40.0")), float(os.environ.get("K7_FINE_SOFT", "2.0" if _T4 else "3.0"))
+FINE_OVER, FINE_SOFT = float(os.environ.get("K7_FINE_OVER", "15.0" if _T4 else "40.0")), float(os.environ.get("K7_FINE_SOFT", "2.0" if _T4 else "3.0"))
 BROAD_SOFT = float(os.environ.get("K7_BROAD_SOFT", "120.0" if _T4 else "30.0"))
 DUST_SIZE = 1.2     # metres the dust sheet's picture spans
 

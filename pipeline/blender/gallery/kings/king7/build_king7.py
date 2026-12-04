@@ -86,7 +86,8 @@ EYE_OUP, EYE_ODN = float(os.environ.get("K7_EYE_OUP", "0.56")), float(os.environ
 EYE_BALL = float(os.environ.get("K7_EYE_BALL", "0.0012"))  # the ball's crest stands this far before the almond's own surface (fraction of H)
 EYE_LID_T = float(os.environ.get("K7_EYE_LID_T", "0.0010"))  # the lids' thickness at the opening's edge (fraction of H)
 EYE_GROOVE = float(os.environ.get("K7_EYE_GROOVE", "0"))  # 1: round 16's lids and ball, with the groove round the ball
-EYE_STEP_UP, EYE_STEP_DN = float(os.environ.get("K7_EYE_STEP_UP", "0.0005")), float(os.environ.get("K7_EYE_STEP_DN", "0.0001"))  # round 17: the ball's edge lies this far under the upper and the lower lid's edge (fraction of H)
+EYE_RIM_DN = float(os.environ.get("K7_EYE_RIM_DN", "0.0005"))  # round 18: the lower lid swells this far up to the ball's lower edge (fraction of H; 0: round 17's wall)
+EYE_STEP_UP, EYE_STEP_DN = float(os.environ.get("K7_EYE_STEP_UP", "0.0002")), float(os.environ.get("K7_EYE_STEP_DN", "0.0001"))  # round 17: the ball's edge lies this far under the upper and the lower lid's edge (fraction of H)
 # round 18: what lies hidden where the almond and the socket's skin cross is taken out on both sides: the skin behind the almond's
 # front, and the almond's border behind the skin's front (each by more than EYE_HID_D, a fraction of H; the skin only inside
 # EYE_HID_R of the almond's half axes). Their texels held no light, next to the lids' and the skin's own. K7_EYE_HID 0: round 17's.
@@ -790,7 +791,14 @@ def build():
                         # over the lower one), so no groove runs round it and the torch's light, which comes from below, finds no wall
                         us_ = u_ if zr >= EYE_OC else -u_
                         step_ = EYE_STEP_DN + (EYE_STEP_UP - EYE_STEP_DN) * 0.5 * (1.0 + us_)
-                        v_.co.y -= ef_ * (EYE_LID_T - step_) * H + EYE_BALL * H * (1.0 - u_ * u_) * arch ** 0.5
+                        if EYE_RIM_DN > 0.0 and zr < EYE_OC:
+                            # round 18: under its crest the ball falls with no slope at its lower edge (a smooth step) onto a lower lid
+                            # that swells up to meet it; before, a wall of 3.5 mm in 7 mm stood there, faced the floor and read as a dark line
+                            crest_ = ef_ * (EYE_LID_T - 0.5 * (EYE_STEP_DN + EYE_STEP_UP)) * H + EYE_BALL * H * arch ** 0.5
+                            edge_dn = ef_ * (EYE_LID_T + EYE_RIM_DN * arch ** 0.5 - EYE_STEP_DN) * H
+                            v_.co.y -= edge_dn + (crest_ - edge_dn) * (1.0 - u_ * u_ * (3.0 - 2.0 * u_))
+                        else:
+                            v_.co.y -= ef_ * (EYE_LID_T - step_) * H + EYE_BALL * H * (1.0 - u_ * u_) * arch ** 0.5
                     v_[L_EYE] = 1.0  # the ball
                 else:
                     if abs(xo) < 1.0:
@@ -800,7 +808,8 @@ def build():
                     if EYE_GROOVE > 0.0:
                         v_.co.y -= ef_ * (EYE_LID_T * H * min(1.0, d_ / 0.07) + EYE_RIM * H * math.exp(-((d_ - 0.07) / 0.08) ** 2))
                     else:  # the lid keeps its thickness up to its edge; the rim, on the upper lid only, lies on the edge itself
-                        v_.co.y -= ef_ * (EYE_LID_T * H + (EYE_RIM * H * math.exp(-(d_ / 0.10) ** 2) if zr >= EYE_OC else 0.0))
+                        rim_ = EYE_RIM * math.exp(-(d_ / 0.10) ** 2) if zr >= EYE_OC else (EYE_RIM_DN * arch ** 0.5 * math.exp(-(d_ / 0.30) ** 2) if abs(xo) < 1.0 else 0.0)
+                        v_.co.y -= ef_ * (EYE_LID_T + rim_) * H
                     v_[L_EYE] = 2.0 if zr >= EYE_OC else 3.0  # the upper lid, the lower lid
             if EYE_BACK <= 0.0:
                 # round 17: the almond's back half lies inside the head and is never seen; its texels held no light and no
