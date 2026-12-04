@@ -883,7 +883,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/king7_mpfb_figure_builder` (own machine): King 7 r19 (`9815250`, facets 0.225, flush lids) DONE; pivoting to Hall of Pillars & Treasury (`SR1 04`, `SR2 05`) on `agent/pillars-treasury-blender` to ~11:54 PM MT.
 - `/root/king2_mpfb_figure_builder` (own machine): King 2 f18 (`65ce467`, 4 lines, arms 0.343/0.298, 22 stale files gone) DONE; pivoting to Blade Bridge & Key Room (`SR3 06`, `SR1 07`) on `agent/bridge-keyroom-blender` to ~11:58 PM MT.
 - `/root/king6_mpfb_figure_builder` (own machine): King 6 f16 (`d1a8664`) done; pivoting to Burial Chamber & Sarcophagus (`SR2 10`) on `agent/burial-blender` to ~11:36 PM MT.
-- `/root/king3_mpfb_figure_builder` (own machine): King 3 r21 (`8e6a154`) done; pivoting to Hero Golden Pharaoh Mask (`SR1 Anchor Mask`, MPFB base) on `agent/mask-blender` to ~11:28 PM MT.
+- `/root/king3_mpfb_figure_builder` (own machine): Hero Golden Pharaoh Mask r1 (`eb529c1`, MPFB CC0, 17,338 tris, 391/391 tests); round 2 on `agent/mask-blender` to ~12:04 AM MT (side-flap star-net, weathered gold, bezel collar).
 - `/root/gallery_architecture_builder` (own machine): gallery architecture; `agent/gallery-architecture` at `aa8488a` (never merged, ceiling/soffits on LOOK); follow-up 16 to ~11:42 PM MT (right wall/far floor).
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; `agent/headset-session` at `0a811e8` (walk/seal pass, open-crate check caught); follow-up 15 to ~11:45 PM MT (mend & rooms 1-3).
 - `/root/king8_mpfb_figure_builder` (own machine): hero giant scorpion r3 (`768eece`) DONE; pivoting to Dig Camp & Tomb Front (`SR1 01`, `SR2 02`, `SR3 03`) on `agent/camp-blender` to ~11:51 PM MT.
@@ -1690,6 +1690,7 @@ none
   - 10:58 PM MT: verified King 2 f18 (65ce467, 4 forehead lines, arms 0.343/0.298, 391/391 tests, 4/4 sha256 match, DONE), pivoted to Blade Bridge & Key Room; redeployed private working copy from b348fb5 (unauth refused).
   - 10:59 PM MT: prepared Status 62 (WIP 110-112: 8/8 real kings hall + Scorpion r3 in-world + King 7/6 close, LOOK, Preview 02); private copy live from b348fb5; 10/10 builders active.
   - 11:00 PM MT: verified & inspected Hero Tools r1 (0ac59fe: Torch 3,984 tris, Pry Bar 3,796 tris, Solar Disc 4,640 tris, 387/387 tests, 3/3 sha256 match, DONE); added to Task 27; pivoted builder to Escape & Collapse (agent/escape-blender).
+  - 11:02 PM MT: verified & inspected Hero Mask r1 (eb529c1, MPFB CC0, 17,338 tris, 391/391 tests, 3/3 sha256 match); supplied r2 (side-flap star-net, mature weathered gold, bezel collar, clear world view).
 
 ## From planning (Dec 1, 2026)
 
