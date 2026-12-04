@@ -78,9 +78,9 @@ export const PHASE4_CAMERAS = {
     vfovDeg: 50.0,
   },
   'front.test': {
-    p: [0.043, 0.45, 16.882] as readonly [number, number, number],
-    lookAt: [-0.136, 0.585, 6.885] as readonly [number, number, number],
-    vfovDeg: 32.71,
+    p: [0.0, 0.95, 9.4] as readonly [number, number, number],
+    lookAt: [0.0, 1.05, 0.55] as readonly [number, number, number],
+    vfovDeg: 44.0,
   },
   'ramp.test': {
     p: [-0.095, 1.691, -1.645] as readonly [number, number, number],

@@ -280,26 +280,26 @@ def build_materials():
     # 8. Red-ochre stratified canyon cliff sandstone
     mat, nt, bsdf, tc = _new_principled_mat("mat_cliff")
     map_c = nt.nodes.new("ShaderNodeMapping")
-    map_c.inputs["Scale"].default_value = (0.18, 0.18, 1.45)
+    map_c.inputs["Scale"].default_value = (0.14, 0.14, 1.85)
     nt.links.new(tc.outputs["Object"], map_c.inputs["Vector"])
     noise_c = nt.nodes.new("ShaderNodeTexNoise")
-    noise_c.inputs["Scale"].default_value = 3.0
-    noise_c.inputs["Detail"].default_value = 10.0
-    noise_c.inputs["Roughness"].default_value = 0.70
+    noise_c.inputs["Scale"].default_value = 3.6
+    noise_c.inputs["Detail"].default_value = 12.0
+    noise_c.inputs["Roughness"].default_value = 0.72
     nt.links.new(map_c.outputs["Vector"], noise_c.inputs["Vector"])
     ramp_c = nt.nodes.new("ShaderNodeValToRGB")
-    ramp_c.color_ramp.elements[0].position = 0.22
-    ramp_c.color_ramp.elements[0].color = (0.22, 0.085, 0.045, 1.0)
-    e_mid = ramp_c.color_ramp.elements.new(0.55)
-    e_mid.color = (0.44, 0.19, 0.095, 1.0)
-    ramp_c.color_ramp.elements[2].position = 0.85
-    ramp_c.color_ramp.elements[2].color = (0.62, 0.32, 0.16, 1.0)
+    ramp_c.color_ramp.elements[0].position = 0.28
+    ramp_c.color_ramp.elements[0].color = (0.16, 0.055, 0.028, 1.0)
+    e_mid = ramp_c.color_ramp.elements.new(0.54)
+    e_mid.color = (0.42, 0.17, 0.082, 1.0)
+    ramp_c.color_ramp.elements[2].position = 0.82
+    ramp_c.color_ramp.elements[2].color = (0.64, 0.34, 0.17, 1.0)
     nt.links.new(noise_c.outputs["Fac"], ramp_c.inputs["Fac"])
     nt.links.new(ramp_c.outputs["Color"], bsdf.inputs["Base Color"])
     bsdf.inputs["Roughness"].default_value = 0.89
     bump_c = nt.nodes.new("ShaderNodeBump")
-    bump_c.inputs["Strength"].default_value = 0.55
-    bump_c.inputs["Distance"].default_value = 0.08
+    bump_c.inputs["Strength"].default_value = 0.68
+    bump_c.inputs["Distance"].default_value = 0.10
     nt.links.new(noise_c.outputs["Fac"], bump_c.inputs["Height"])
     nt.links.new(bump_c.outputs["Normal"], bsdf.inputs["Normal"])
     mats["cliff"] = mat
@@ -727,18 +727,37 @@ def build_camp_assets(col, mats):
     # 6. Sculpted Rugged Red-Ochre Sandstone Canyon Cliffs + Layered Strata & Boulder Talus
     # Matches CAMP_CLIFFS layout solids while replacing flat rectangular slabs with organic eroded canyon walls
     bm_cliff = bmesh.new()
+    uv_cliff = bm_cliff.loops.layers.uv.verify()
     rng_cliff = random.Random(7701)
 
     def _add_sculpted_cliff_massif(cx, cy, cz, sx, sy, sz, deg, nx=18, ny=8, nz=16):
         c_mat = Matrix.Translation(t2b(cx, cy, cz)) @ Euler((0.0, 0.0, deg * DEG2RAD), "XYZ").to_matrix().to_4x4()
         bm_tmp = bmesh.new()
+        uv_tmp = bm_tmp.loops.layers.uv.verify()
         bmesh.ops.create_cube(bm_tmp, size=1.0)
-        bmesh.ops.subdivide_edges(bm_tmp, edges=list(bm_tmp.edges), cuts=12, use_grid_fill=True)
+        bmesh.ops.subdivide_edges(bm_tmp, edges=list(bm_tmp.edges), cuts=15, use_grid_fill=True)
+        # Assign clean continuous 6-face planar sheet UVs BEFORE organic displacement so
+        # cliff walls never shatter into tiny disconnected islands or bleed atlas background!
+        bm_tmp.faces.ensure_lookup_table()
+        for f in bm_tmp.faces:
+            n = f.normal
+            ax, ay, az = abs(n.x), abs(n.y), abs(n.z)
+            for l in f.loops:
+                co = l.vert.co
+                if ay >= ax and ay >= az:
+                    u, v_coord = (co.x + 0.5) * sx * 0.05, (co.z + 0.5) * sy * 0.05
+                elif ax >= ay and ax >= az:
+                    u, v_coord = (co.y + 0.5) * sz * 0.05, (co.z + 0.5) * sy * 0.05
+                else:
+                    u, v_coord = (co.x + 0.5) * sx * 0.05, (co.y + 0.5) * sz * 0.05
+                l[uv_tmp].uv = (u, v_coord)
         for v in bm_tmp.verts:
             ux, uy, uz = v.co.x * 2.0, v.co.y * 2.0, v.co.z * 2.0  # [-1..1]
+            # Round vertical box corners smoothly so cliff ends read as organic sandstone buttresses (no sharp 90-deg dark vertical strip!)
+            corner_round = 1.0 - 0.18 * (ux * ux) * (uy * uy)
             # Base dimensions in Blender local space (X=sx, Y=sz depth, Z=sy height)
-            px = v.co.x * sx
-            py = v.co.y * sz
+            px = v.co.x * sx * corner_round
+            py = v.co.y * sz * corner_round
             pz = v.co.z * sy
             # Battered canyon profile: wider rocky skirt at bottom, stepped terraces mid-height, eroded irregular mesa top
             h_norm = (uz + 1.0) * 0.5  # 0 at bottom, 1 at top
@@ -763,11 +782,15 @@ def build_camp_assets(col, mats):
                     + 0.55 * math.sin(py * 0.55)
                 )
                 pz += skyline * ((uz - 0.75) / 0.25)
-            # Apply displacement primarily to vertical cliff faces
+            # Extend rocky cliff skirt well below the -1.2 m sand plane so zero sky gap ever peeks underneath
+            if uz < -0.75:
+                pz -= 2.2 * ((-0.75 - uz) / 0.25)
+            # Smooth continuous displacement (using ux/uy directly instead of discontinuous sign step -> zero vertical fold!)
             wall_w = max(0.2, 1.0 - max(0.0, abs(uz) - 0.85) * 4.0)
-            px = px * batter + (0.65 * strata_step + 0.55 * col_flute) * (1.0 if ux >= 0 else -1.0) * wall_w * 0.45
-            py = py * batter + (0.85 * strata_step + 0.95 * col_flute) * (1.0 if uy >= 0 else -1.0) * wall_w * 0.65
+            px = px * batter + (0.65 * strata_step + 0.55 * col_flute) * ux * wall_w * 0.42
+            py = py * batter + (0.85 * strata_step + 0.95 * col_flute) * uy * wall_w * 0.58
             v.co = c_mat @ Vector((px, py, pz))
+        bmesh.ops.recalc_face_normals(bm_tmp, faces=bm_tmp.faces)
         tmp_mesh = bpy.data.meshes.new("_tmp_cliff")
         bm_tmp.to_mesh(tmp_mesh)
         bm_tmp.free()
@@ -775,28 +798,29 @@ def build_camp_assets(col, mats):
         bpy.data.meshes.remove(tmp_mesh)
 
     cliff_specs = [
-        ((-16.25, 13.8, 16.0), (30.0, 29.0, 12.0), 0.0),
-        ((7.575, 13.8, 16.0), (12.65, 29.0, 12.0), 0.0),
-        ((-12.051, 13.7, 34.864), (32.0, 28.5, 8.75), 35.0),
-        ((16.539, 13.7, 15.546), (32.0, 28.5, 7.6), 35.0),
+        ((-16.25, 13.3, 16.0), (31.0, 30.2, 12.6), 0.0),
+        ((7.575, 13.3, 16.0), (13.4, 30.2, 12.6), 0.0),
+        ((-12.051, 13.2, 34.864), (33.0, 29.8, 9.2), 35.0),
+        ((16.539, 13.2, 15.546), (33.0, 29.8, 8.2), 35.0),
     ]
     for (cx, cy, cz), (sx, sy, sz), deg in cliff_specs:
         _add_sculpted_cliff_massif(cx, cy, cz, sx, sy, sz, deg)
+    uv_cliff = bm_cliff.loops.layers.uv.verify()
 
-    # Eroded foreground canyon buttress pillars & boulder talus flanking the tomb gorge entrance
+    # Eroded foreground canyon buttress pillars & boulder talus flanking the tomb gorge entrance (embedded in sand)
     talus_boulders = [
         # Left gorge cheek talus
-        (-0.8, -0.4, 30.8, 3.6, 2.6, 3.2),
-        (1.6, -0.6, 33.4, 2.8, 1.9, 2.5),
-        (-3.2, 0.2, 34.8, 4.4, 3.4, 3.8),
-        (-6.8, 0.0, 38.2, 4.0, 2.8, 3.4),
+        (-0.8, -0.95, 30.8, 3.8, 2.8, 3.4),
+        (1.6, -1.05, 33.4, 3.0, 2.1, 2.7),
+        (-3.2, -0.45, 34.8, 4.6, 3.6, 4.0),
+        (-6.8, -0.55, 38.2, 4.2, 3.0, 3.6),
         # Right gorge cheek talus
-        (8.6, -0.3, 25.8, 3.8, 2.8, 3.4),
-        (11.4, -0.5, 23.6, 4.2, 3.1, 3.6),
-        (14.8, -0.6, 21.8, 3.5, 2.3, 3.0),
-        (18.2, -0.7, 20.4, 4.0, 2.5, 3.2),
-        (6.4, -0.8, 28.2, 2.2, 1.4, 1.9),
-        (10.2, -0.9, 26.8, 2.5, 1.5, 2.1),
+        (8.6, -0.85, 25.8, 4.0, 3.0, 3.6),
+        (11.4, -0.95, 23.6, 4.4, 3.3, 3.8),
+        (14.8, -1.05, 21.8, 3.7, 2.5, 3.2),
+        (18.2, -1.10, 20.4, 4.2, 2.7, 3.4),
+        (6.4, -1.15, 28.2, 2.4, 1.6, 2.1),
+        (10.2, -1.20, 26.8, 2.7, 1.7, 2.3),
     ]
     for bx, by, bz, sx, sy, sz in talus_boulders:
         res = bmesh.ops.create_icosphere(bm_cliff, subdivisions=2, radius=0.5)
@@ -810,6 +834,15 @@ def build_camp_assets(col, mats):
             if p.z < -0.25 * sy:
                 p.z = -0.25 * sy
             v.co = t2b(bx, by, bz) + (rm @ p)
+        # Clean continuous cylindrical/planar UV for each talus boulder
+        b_center = t2b(bx, by, bz)
+        b_verts = set(res["verts"])
+        for f in bm_cliff.faces:
+            if f.verts[0] in b_verts:
+                for l in f.loops:
+                    d = l.vert.co - b_center
+                    ang = math.atan2(d.y, d.x) / math.tau + 0.5
+                    l[uv_cliff].uv = (ang * 0.6, (d.z / max(0.5, sy) + 0.5) * 0.6)
 
     objs.append(finalize_bmesh(bm_cliff, "camp_canyon_cliffs_hero", col, mats["cliff"], smooth=True))
 
@@ -954,24 +987,24 @@ def build_tomb_front_assets(col, mats):
                 ft_h = rig.matrix_world @ pb_ft.head
                 _aim_pose_bone_to_point(rig, f"foot_{side}", ft_h + Vector((0.0, -0.18, -0.02)))
 
-            # Upper arms down close along the torso, slightly forward toward the thighs
+            # Upper arms tucked close along the ribcage, aiming down toward the waist/hip sides
             pb_ua = rig.pose.bones[f"upperarm_{side}"]
             ua_h = rig.matrix_world @ pb_ua.head
-            elbow_pt = Vector((ua_h.x + sgn * 0.01, th_h.y - 0.08, th_h.z + 0.16))
+            elbow_pt = Vector((th_h.x + sgn * 0.075, th_h.y + 0.02, th_h.z + 0.14))
             _aim_pose_bone_to_point(rig, f"upperarm_{side}", elbow_pt)
             bpy.context.view_layer.update()
 
-            # Forearms forward to rest palms squarely atop the knees
+            # Forearms forward and inward so wrists & palms rest solidly ON TOP of the thighs/knees
             pb_la = rig.pose.bones[f"lowerarm_{side}"]
             la_h = rig.matrix_world @ pb_la.head
-            wrist_pt = Vector((cf_h.x - sgn * 0.015, cf_h.y + 0.03, cf_h.z + 0.075))
+            wrist_pt = Vector((cf_h.x + sgn * 0.015, cf_h.y + 0.04, cf_h.z + 0.095))
             _aim_pose_bone_to_point(rig, f"lowerarm_{side}", wrist_pt)
             bpy.context.view_layer.update()
 
-            # Hands flat forward on the knees
+            # Hands flat forward pressed solidly onto the top of the knees
             pb_hd = rig.pose.bones[f"hand_{side}"]
             hd_h = rig.matrix_world @ pb_hd.head
-            _aim_pose_bone_to_point(rig, f"hand_{side}", hd_h + Vector((0.0, -0.12, -0.025)))
+            _aim_pose_bone_to_point(rig, f"hand_{side}", hd_h + Vector((-sgn * 0.01, -0.14, -0.02)))
             bpy.context.view_layer.update()
 
         depsgraph = bpy.context.evaluated_depsgraph_get()
@@ -1065,20 +1098,69 @@ def build_tomb_front_assets(col, mats):
         add_box(bm_col, Vector((cx, pelv_w.y + 0.14, base_y + 0.62)), Vector((1.06, 0.92, 1.24)), bevel=0.04)
         add_box(bm_col, Vector((cx, pelv_w.y + 0.44, base_y + 1.55)), Vector((0.88, 0.34, 2.35)), bevel=0.04)
 
-        # 2. Folded stone lap kilt / shendyt robe bridging across waist and thighs
+        # 2. Broad sculpted Egyptian royal collar (usekh) draping smoothly in concentric curved arcs over chest & shoulders
+        collar_c = Vector((cx, pelv_w.y - 0.04, head_c.z - 0.25))
+        for tier_i, (r_x, r_y, dz, h_t) in enumerate([
+            (0.28, 0.23, 0.050, 0.042),
+            (0.36, 0.28, 0.000, 0.040),
+            (0.44, 0.33, -0.052, 0.038),
+        ]):
+            res_c = bmesh.ops.create_cone(
+                bm_col,
+                cap_ends=True,
+                cap_tris=False,
+                segments=24,
+                radius1=r_x,
+                radius2=r_x * 0.88,
+                depth=h_t,
+            )
+            for v in res_c["verts"]:
+                p = v.co.copy()
+                p.y *= (r_y / r_x)
+                # Graceful U-shaped drape dipping down across the center chest and rising over the shoulders
+                front_frac = max(0.0, -p.y / max(1e-4, r_y))
+                p.z -= (0.095 + 0.025 * tier_i) * (front_frac ** 1.35)
+                v.co = collar_c + Vector((0.0, 0.0, dz)) + p
+
+        # 3. Sculpted royal belt & pleated shendyt kilt wrapping cleanly from waist/navel to knees
+        belt_c = Vector((cx, pelv_w.y - 0.04, pelv_w.z + 0.24))
+        add_box(bm_col, belt_c, Vector((0.76, 0.56, 0.24)), bevel=0.06)
+        # Carved belt buckle medallion at front center
+        add_box(bm_col, belt_c + Vector((0.0, -0.29, 0.0)), Vector((0.18, 0.06, 0.18)), bevel=0.02)
+
+        # Full pleated shendyt kilt wrapping waist, hips, and upper thighs smoothly to the knees
+        lap_mid_y = (pelv_w.y + knee_w.y) * 0.5
+        lap_len = abs(pelv_w.y - knee_w.y) + 0.20
         add_box(
             bm_col,
-            Vector((cx, (pelv_w.y + knee_w.y) * 0.5, pelv_w.z - 0.02)),
-            Vector((0.82, abs(pelv_w.y - knee_w.y) * 0.92, 0.34)),
-            bevel=0.06,
+            Vector((cx, lap_mid_y + 0.04, pelv_w.z + 0.02)),
+            Vector((0.86, lap_len, 0.42)),
+            bevel=0.075,
         )
-        # Carved central apron tab hanging between knees
+        # Carved parallel royal kilt pleats sweeping cleanly across the top of the lap (non-overlapping spacing)
+        for pi in range(-4, 5):
+            px_pleat = cx + pi * 0.082
+            add_box(
+                bm_col,
+                Vector((px_pleat, lap_mid_y - 0.01, pelv_w.z + 0.248)),
+                Vector((0.046, lap_len * 0.84, 0.032)),
+                bevel=0.009,
+            )
+        # Sculpted forearm-to-thigh stone plinth supports tucked neatly beneath the seated forearms/wrists
+        for sgn_k in (-1.0, 1.0):
+            add_box(
+                bm_col,
+                Vector((cx + sgn_k * 0.26, knee_w.y + 0.18, knee_w.z + 0.07)),
+                Vector((0.16, 0.36, 0.18)),
+                bevel=0.04,
+            )
+        # Carved central trapezoidal royal apron tab hanging between knees
         if not buried_to_lap:
             add_box(
                 bm_col,
-                Vector((cx, knee_w.y + 0.02, knee_w.z - 0.42)),
-                Vector((0.24, 0.16, 0.78)),
-                bevel=0.03,
+                Vector((cx, knee_w.y + 0.01, knee_w.z - 0.38)),
+                Vector((0.28, 0.18, 0.84)),
+                bevel=0.035,
             )
 
         # 3. Sculpted rounded sandstone nemes / helmet cap framing the MPFB head & ears
@@ -1112,16 +1194,17 @@ def build_tomb_front_assets(col, mats):
     _add_mpfb_seated_guardian(-1.4, buried_to_lap=False)
     _add_mpfb_seated_guardian(1.4, buried_to_lap=True)
     bm_guardian_src.free()
+    bmesh.ops.recalc_face_normals(bm_col, faces=bm_col.faces)
     objs.append(finalize_bmesh(bm_col, "front_colossi_hero", col, mats["tomb_stone"], smooth=True))
 
     # 3. Movable Stone Entry Door Slab (local pivot at [0, 1.6, 0.15] so vertical lowering works!)
     bm_door = bmesh.new()
-    # Extend bottom into sand drift (-2.05) and top slightly behind lintel (+1.75) so zero light/shadow gaps appear
-    add_box(bm_door, Vector((0.0, 0.0, -0.15)), Vector((1.24, 0.30, 3.80)), bevel=0.025)
+    # Extend bottom into sand drift (-2.05) and top solidly behind lintel (+1.88) so zero light/shadow gaps appear
+    add_box(bm_door, Vector((0.0, 0.0, -0.08)), Vector((1.34, 0.34, 3.96)), bevel=0.025)
     # Carved recessed panel framing
     for sx in (-0.48, 0.48):
         add_box(bm_door, Vector((sx, -0.16, -0.12)), Vector((0.14, 0.05, 3.55)), bevel=0.012)
-    add_box(bm_door, Vector((0.0, -0.16, 1.54)), Vector((1.10, 0.05, 0.18)), bevel=0.012)
+    add_box(bm_door, Vector((0.0, -0.16, 1.56)), Vector((1.34, 0.08, 0.24)), bevel=0.012)
     # Carved 16-ray circular sun-disc socket ring at localOffset (0, -0.7, 0.17) -> Blender (0, -0.17, -0.7)
     ring_c = Vector((0.0, -0.17, -0.70))
     for i in range(16):
@@ -1277,22 +1360,27 @@ def smart_uv_pack(objs, giant_names=()):
         bpy.ops.object.select_all(action="DESELECT")
         o.select_set(True)
         bpy.context.view_layer.objects.active = o
-        bpy.ops.object.mode_set(mode="EDIT")
-        bpy.ops.mesh.select_all(action="SELECT")
-        bpy.ops.uv.smart_project(
-            angle_limit=66.0 * DEG2RAD,
-            island_margin=0.02,
-            scale_to_bounds=False,
-        )
-        bpy.ops.object.mode_set(mode="OBJECT")
+        # Keep pre-authored continuous planar UV sheets on camp_canyon_cliffs_hero so cliffs
+        # never shatter into tiny triangles or bleed dark margins; smart-project all other meshes.
+        has_preauthored_uv = (o.name == "camp_canyon_cliffs_hero" and o.data.uv_layers.active is not None)
+        if not has_preauthored_uv:
+            bpy.ops.object.mode_set(mode="EDIT")
+            bpy.ops.mesh.select_all(action="SELECT")
+            bpy.ops.uv.smart_project(
+                angle_limit=66.0 * DEG2RAD,
+                island_margin=0.02,
+                scale_to_bounds=False,
+            )
+            bpy.ops.object.mode_set(mode="OBJECT")
 
         # Scale down UVs on giant background terrain/cliffs so foreground hero props
         # (crates, cans, table, lantern, tent, guardian statues) get generous texel density!
         if o.name in giant_set and o.data.uv_layers.active is not None:
+            uv_scale = 0.28 if "cliff" in o.name else 0.22
             uv_data = o.data.uv_layers.active.data
             for loop in uv_data:
-                loop.uv.x *= 0.22
-                loop.uv.y *= 0.22
+                loop.uv.x *= uv_scale
+                loop.uv.y *= uv_scale
 
     # Pack all objects' UV islands together cleanly into [0,1]^2 with zero overlap & generous margin
     bpy.ops.object.select_all(action="DESELECT")
@@ -1302,7 +1390,7 @@ def smart_uv_pack(objs, giant_names=()):
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.select_all(action="SELECT")
-    bpy.ops.uv.pack_islands(margin=0.014, rotate=True)
+    bpy.ops.uv.pack_islands(margin=0.008, rotate=True)
     bpy.ops.object.mode_set(mode="OBJECT")
 
 
@@ -1326,8 +1414,8 @@ def bake_pbr_atlas(objs, prefix: str, tex_size: int = 2048):
         img.pixels.foreach_set(rgba * (tex_size * tex_size))
         return img
 
-    # Neutral warm desert sand/wood linear fill (~#A48763 sRGB), flat tangent normal (0.5, 0.5, 1.0), matte rough/AO
-    img_albedo = _create_filled_img(f"{prefix}_albedo_tmp", (0.37, 0.24, 0.125, 1.0), non_color=False)
+    # Neutral warm desert sandstone ochre linear fill, flat tangent normal (0.5, 0.5, 1.0), matte rough/AO
+    img_albedo = _create_filled_img(f"{prefix}_albedo_tmp", (0.58, 0.36, 0.20, 1.0), non_color=False)
     img_normal = _create_filled_img(f"{prefix}_normal_tmp", (0.5, 0.5, 1.0, 1.0), non_color=True)
     img_rough = _create_filled_img(f"{prefix}_rough_tmp", (0.84, 0.84, 0.84, 1.0), non_color=True)
     img_ao = _create_filled_img(f"{prefix}_ao_tmp", (0.94, 0.94, 0.94, 1.0), non_color=True)
@@ -1596,7 +1684,7 @@ def render_front_guardians_beauty_still():
     cam_obj.rotation_euler = (cam_tgt - cam_pos).to_track_quat("-Z", "Y").to_euler()
     scene.camera = cam_obj
 
-    beauty_path = OUT_WORK / "front_guardians_beauty_r2_2720x1530.png"
+    beauty_path = OUT_WORK / "front_guardians_beauty_r3_2720x1530.png"
     scene.render.filepath = str(beauty_path)
     bpy.ops.render.render(write_still=True)
     print(f"[camp-bake] Rendered Tomb Front MPFB guardians beauty still: {beauty_path}")

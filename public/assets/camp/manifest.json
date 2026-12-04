@@ -3,9 +3,9 @@
   "version": 1,
   "emissive": false,
   "textureResolution": 2048,
-  "textureDiskMB": 8.307,
-  "glbDiskMB": 1.794,
-  "totalTriangles": 45234,
+  "textureDiskMB": 11.61,
+  "glbDiskMB": 1.963,
+  "totalTriangles": 51522,
   "totalDrawCalls": 22,
   "units": {
     "camp": {
@@ -15,7 +15,7 @@
         "normal": "camp_normal.png",
         "orm": "camp_orm.png"
       },
-      "triangles": 24852,
+      "triangles": 29028,
       "drawCalls": 11,
       "parts": [
         "camp_tent_canvas_hero",
@@ -38,7 +38,7 @@
         "normal": "front_normal.png",
         "orm": "front_orm.png"
       },
-      "triangles": 18762,
+      "triangles": 20874,
       "drawCalls": 5,
       "parts": [
         "front_facade_hero",
