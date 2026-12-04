@@ -59,7 +59,7 @@ describe('gallery light and air polish (in work)', () => {
     expect((stream.material as THREE.ShaderMaterial).uniforms.uShare.value).toBeGreaterThan(0.3);
     expect(galleryCrackStations(7, [0, 3, -87.35])).toEqual(b.stations);
     expect(GALLERY_POLISH.crackHairHalfM[0] * 2).toBeGreaterThanOrEqual(0.03);
-    expect(GALLERY_POLISH.crackHairHalfM[1] * 2).toBeLessThanOrEqual(0.06);
+    expect(GALLERY_POLISH.crackHairHalfM[1] * 2).toBeLessThanOrEqual(0.35); // a fissure that reads from the hall's entrance
     // black all along: no golden strip
     const col = (stone.geometry as THREE.BufferGeometry).getAttribute('color');
     let maxC = 0;

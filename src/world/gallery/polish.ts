@@ -42,7 +42,7 @@ export const GALLERY_POLISH = {
   upperFromY: 0.3,
   upperToY: 2.9,
   /** The crack as a hairline: half width (m) at its thinnest and widest, and how many side branches. */
-  crackHairHalfM: [0.024, 0.03] as readonly [number, number],
+  crackHairHalfM: [0.07, 0.16] as readonly [number, number],
   crackBranchShare: 0.36,
   /** Low mist over the floor in the midground: cards across the aisle, their height band and peak opacity. */
   mistCards: 5,
@@ -50,7 +50,7 @@ export const GALLERY_POLISH = {
   mistStepZ: -1.15,
   mistLowM: 0.05,
   mistHighM: 1.3,
-  mistPeak: 0.3,
+  mistPeak: 0.25,
   mistMidZ: -85.2,
   mistSpreadZ: 6.0,
   /** The Bay 2 left torch's light stands this far off its flame (x towards the aisle, z towards the entrance), off King 2's chest. */
@@ -61,7 +61,7 @@ export const GALLERY_POLISH = {
   /** Warm bounce onto the starry ceiling: gain, the z it is strongest at and its spread (m). */
   ceilingBounce: 0.37,
   ceilingBounceZ: -77.0,
-  ceilingBounceSpreadM: 6.0,
+  ceilingBounceSpreadM: 4.4,
   /** Foreground fill between the Bay 1 kings: place, strength (the torches' unit), reach (m). */
   foreFillAt: [0, -0.2, -73.4] as readonly [number, number, number],
   foreFillStrength: 5.0,
@@ -681,7 +681,7 @@ export function applyGalleryCeilingBounce(material: THREE.MeshStandardMaterial, 
     material,
     'ceilbounce',
     'vGalleryCeil',
-    `outgoingLight += diffuseColor.rgb * vec3( 0.95, 0.78, 0.6 ) * ( uBounce * ${P.ceilingBounce.toFixed(3)} * exp( - pow( max( 0.0, ( ${P.ceilingBounceZ.toFixed(3)} ) - vGalleryCeil.z ) / ${P.ceilingBounceSpreadM.toFixed(3)}, 2.0 ) ) );`,
+    `outgoingLight += diffuseColor.rgb * vec3( 0.9, 0.84, 0.76 ) * ( uBounce * ${P.ceilingBounce.toFixed(3)} * ( exp( - pow( max( 0.0, ( ${P.ceilingBounceZ.toFixed(3)} ) - vGalleryCeil.z ) / ${P.ceilingBounceSpreadM.toFixed(3)}, 2.0 ) ) + 0.55 * exp( - ( pow( vGalleryCeil.x - ( ${GALLERY_SAND_CONE.centre[0].toFixed(3)} ), 2.0 ) + pow( vGalleryCeil.z - ( ${GALLERY_SAND_CONE.centre[2].toFixed(3)} ), 2.0 ) ) / 5.5 ) ) );`,
     { uBounce: uniforms.uBounce },
   );
 }
@@ -811,7 +811,7 @@ const MIST_FRAG = /* glsl */ `
     float fade = exp( - pow( 0.036 * vDepth, 2.0 ) ) * smoothstep( 1.5, 4.5, vDepth );
     float a = wisp * side * along * edge * fade * uShare;
     if ( a < 0.0015 ) discard;
-    gl_FragColor = vec4( vec3( 1.0, 0.6, 0.24 ) * a, a );
+    gl_FragColor = vec4( vec3( 0.9, 0.68, 0.44 ) * a, a );
   }
 `;
 
@@ -834,7 +834,7 @@ const BANK_FRAG = /* glsl */ `
     float fade = smoothstep( 1.5, 4.5, vDepth );
     float a = body * inner * side * foot * fade * uShare;
     if ( a < 0.0015 ) discard;
-    gl_FragColor = vec4( vec3( 1.0, 0.6, 0.24 ) * a, a );
+    gl_FragColor = vec4( vec3( 0.9, 0.68, 0.44 ) * a, a );
   }
 `;
 
@@ -856,7 +856,7 @@ const PUFF_FRAG = /* glsl */ `
     float fade = exp( - pow( 0.036 * vDepth, 2.0 ) ) * smoothstep( 1.5, 4.5, vDepth );
     float a = body * ( 0.35 + 0.65 * body ) * inner * rim * fade * uShare;
     if ( a < 0.0015 ) discard;
-    gl_FragColor = vec4( vec3( 1.0, 0.62, 0.26 ) * a, a );
+    gl_FragColor = vec4( vec3( 0.9, 0.69, 0.46 ) * a, a );
   }
 `;
 
@@ -997,7 +997,7 @@ export function createGalleryAir(seed: number): GalleryAirRig {
     bank.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'floor_mist', state: 'in work' };
     group.add(bank);
     mats.push(mat);
-    gains.push(0.36 * (1 - 0.62 * (k / (bankZ.length - 1))));
+    gains.push(0.31 * (1 - 0.62 * (k / (bankZ.length - 1))));
   });
   // the dust the falling sand throws up round the mound
   {

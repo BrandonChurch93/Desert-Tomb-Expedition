@@ -51,7 +51,7 @@ const FAN_FRAG = /* glsl */ `
 
     // Torch apex sits at top-center (u = 0.5, v = 1.0); soft broad fan spreads downward & inward into floor dust
     float down = clamp(1.0 - vUv.y, 0.0, 1.0);
-    float halfSpread = mix(0.1, 0.36, pow(down, 0.8));
+    float halfSpread = mix(0.17, 0.52, pow(down, 0.8));
     float dx = abs(vUv.x - 0.5) / max(halfSpread, 0.08);
     // a feathered body: no edge to the fan, only a soft falling away to each side
     float beamShape = exp(-dx * dx * 1.7) * smoothstep(1.6, 0.0, dx);
@@ -59,7 +59,7 @@ const FAN_FRAG = /* glsl */ `
     // faint by the torch and the king behind it, strongest out over the aisle
     float apexFade = smoothstep(0.0, 0.12, down) * (1.0 - 0.8 * smoothstep(2.5, 3.35, abs(vWorldPos.x)));
     // a long soft tail: the beam thins along its length and dies into the floor's haze, never at an edge
-    float tailFade = 0.6 * exp(-down * 0.8) * (1.0 - smoothstep(0.55, 0.96, down)) * smoothstep(-3.5, -2.85, vWorldPos.y);
+    float tailFade = 0.5 * exp(-down * 0.8) * (1.0 - smoothstep(0.55, 0.96, down)) * smoothstep(-3.5, -2.85, vWorldPos.y);
     float border = smoothstep(0.0, 0.15, vUv.x) * smoothstep(1.0, 0.85, vUv.x);
 
     // Soft multi-ray atmospheric glow inside a golden V-shaft wedge (matches LOOK's mid-hall diagonal beams)
@@ -69,7 +69,7 @@ const FAN_FRAG = /* glsl */ `
     float r2 = 0.5 + 0.5 * cos(rayAngle * 39.0 - uSeed * 1.7 - t * 0.818);
     float r3 = 0.5 + 0.5 * sin(rayAngle * 11.5 + uSeed * 4.1 + t * 0.371);
     float streakCore = pow(clamp(r1 * 0.58 + r2 * 0.27 + r3 * 0.15, 0.0, 1.0), 1.30);
-    float rays = 0.16 + 1.3 * streakCore * streakCore;
+    float rays = 0.55 + 0.55 * streakCore;
 
     vec3 w = vWorldPos * 1.05;
     float dust = 0.64
@@ -77,7 +77,7 @@ const FAN_FRAG = /* glsl */ `
       + 0.14 * cos(w.z * 2.0 - w.y * 1.3 + t * 1.7321 + uSeed * 2.1);
 
     // Warm golden-amber volumetric rays in linear space (renders as LOOK's warm amber-gold V-shafts in sRGB)
-    vec3 col = mix(vec3(0.84, 0.36, 0.1), vec3(0.94, 0.5, 0.18), exp(-down * 1.6));
+    vec3 col = mix(vec3(0.76, 0.5, 0.3), vec3(0.84, 0.6, 0.38), exp(-down * 1.6));
     float alpha = beamShape * apexFade * tailFade * border * viewFade * proxFade * rays * dust * uFlicker * uOpacity;
     if (alpha < 0.002) discard;
 
@@ -293,13 +293,16 @@ const EMBER_VERT = /* glsl */ `
     vec3 pos = aBasePos + vec3(swayX, rise, swayZ);
     float lifeFade = smoothstep(0.0, 0.14, cycle) * (1.0 - smoothstep(0.68, 1.0, cycle));
     float pulse = 0.68 + 0.32 * sin(uTimeS * 5.3 + p * 4.1);
-    vGlow = uFireGain * lifeFade * pulse;
+    // no two alike: each spark has its own brightness and size
+    float own = fract(p * 3.17);
+    float big = fract(p * 7.31);
+    vGlow = uFireGain * lifeFade * pulse * (0.22 + 0.78 * own * own);
     vTilt = sin(p * 3.7) * 0.45;
 
     vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
     gl_Position = projectionMatrix * mvPos;
-    float sz = aSeedParams.z * (440.0 / max(-mvPos.z, 0.5));
-    gl_PointSize = clamp(sz, 2.5, 15.0);
+    float sz = aSeedParams.z * (0.4 + 1.5 * big * big) * (440.0 / max(-mvPos.z, 0.5));
+    gl_PointSize = clamp(sz, 1.4, 17.0);
   }
 `;
 
@@ -318,8 +321,8 @@ const EMBER_FRAG = /* glsl */ `
     float r2 = dot(stretched, stretched);
     if (r2 > 1.0) discard;
 
-    float core = exp(-r2 * 6.5);
-    float halo = exp(-r2 * 2.4);
+    float core = exp(-r2 * 5.0);
+    float halo = exp(-r2 * 2.9) * (1.0 - smoothstep(0.55, 1.0, r2));
     vec3 col = mix(vec3(1.0, 0.22, 0.02), vec3(1.0, 0.72, 0.20), core) * (1.75 + 1.55 * core) * vGlow;
     float alpha = clamp((halo * 0.88 + core * 0.45) * vGlow, 0.0, 1.0);
     gl_FragColor = vec4(col, alpha);

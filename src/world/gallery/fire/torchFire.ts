@@ -136,9 +136,9 @@ const FLAME_FRAG = /* glsl */ `
     // Carved flame-tongue tips so individual licking flames separate cleanly into soft luminous wisps
     // a ragged crown: uneven tongues round the flame, each with its own reach, shifting as it burns
     float jag = abs(sin(vAngle * 2.5 + uSeed * 3.1 + ph * 0.62)) - 0.55 + 0.35 * sin(vAngle * 5.0 - uSeed * 1.9 - ph * 1.13);
-    float tipCut = vH + (wisp - 0.5) * 0.56 - (finger - 0.5) * 0.4 + jag * 0.24 * smoothstep(0.2, 0.7, vH);
+    float tipCut = vH + (wisp - 0.5) * 0.56 - (finger - 0.5) * 0.4 + jag * 0.36 * smoothstep(0.15, 0.7, vH);
     float baseFade = smoothstep(0.0, 0.10, vH);
-    float tipFade = 1.0 - smoothstep(0.4, 0.86, tipCut);
+    float tipFade = 1.0 - smoothstep(0.32, 0.8, tipCut);
     float alpha = edgeSoft * baseFade * tipFade * uOpacity;
     if (alpha < 0.008) discard;
 
@@ -409,7 +409,7 @@ export function createGalleryTorchFires(
       opacity: 0.84,
       offset: [0.010, 0.016, -0.008] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 1.75,
+      intensityScale: 1.45,
     },
     {
       geo: lickGeo,
@@ -445,7 +445,7 @@ export function createGalleryTorchFires(
       opacity: 0.94,
       offset: [0.002, 0.020, 0.002] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 2.7,
+      intensityScale: 2.15,
     },
   ];
 
