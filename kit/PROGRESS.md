@@ -903,7 +903,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/king7_mpfb_figure_builder` (own machine): Pillars & Treasury r2 (`7262362`) & World VFX Polish r1 (`4009d76`, pure `src/`, soft motes/webs/flames, 394/394 tests, dist-check PASS) DONE; idle ready.
 - `/root/king2_mpfb_figure_builder` (own machine): room-adjacency visibility culling (`bbfa6359`, pure `src/`, 3.01M->89.7k tris from camp, 80/80 pixels identical, 504/504 tests) merged; idle ready.
 - `/root/king6_mpfb_figure_builder` (own machine): Gallery kings r8 (`589c1146`, King 5 antique lapis beard, satin gold skin, dusty rubble, look 12-box dE 6.70) merged; idle ready.
-- `/root/king3_mpfb_figure_builder` (own machine): running King 3 Blender geometry sculpt r9 (dramatic 3D radiating sunburst crown, rigid leaning posture, crisp facial planes) to ~6:46 AM MT.
+- `/root/king3_mpfb_figure_builder` (own machine): King 3 geometry r9 (`eb87d5af`, 22 3D radiating sunburst crown spikes, un-hunched 8-deg posture, sharpened face, 531/531 tests) merged; idle ready.
 - `/root/gallery_architecture_builder` (own machine): Gallery mound/webs/flames r9 (`6c80e0d8`, feathered bell sand mound, soft gossamer cobwebs, fuller incandescent flames, look 12-box dE 7.37) merged; idle ready.
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; f18 addendum 2 (`6bb12002`) all green on room-culled `4ad6006`: walk 20/20, seal 18/18, rooms 56/56, messages 51/51 (4x faster); idle ready.
 - `/root/king8_mpfb_figure_builder` (own machine): running King 1 Blender geometry sculpt r9 (crisp Egyptian facial planes, tightened crown, refined hands/feet, deep band relief) to ~6:46 AM MT.
@@ -1802,6 +1802,7 @@ none
   - 6:25 AM MT: merged Task 40 (c6703c8c, 531/531 tests, gate 0 FAIL); r8 CIE Lab look 7.94/7.69, test 7.78/7.11 (record); spawned 2 blind reviewers; Status 82.
   - 6:28 AM MT: r8 blind reviews (c6703c8c): both 5.5/10 vs S08 & 5.5/10 standalone; structural gaps identified (hard sand-mesh cutout seam & king1/king3 sculpts); dispatched 4 r9 branches.
   - 6:38 AM MT: merged Gallery mound/webs/flames r9 (6c80e0d8: feathered bell sand mound, gossamer cobwebs, taller flames, look 12-box dE 7.37) onto main; 3 r9 branches running.
+  - 6:40 AM MT: merged King 3 geometry r9 (eb87d5af: dramatic 3D radiating sunburst crown & un-hunched posture) onto main; waiting on sand-blend r9 & king1 sculpt r9.
 
 ## From planning (Dec 1, 2026)
 
