@@ -57,14 +57,14 @@ export const GALLERY_POLISH = {
   king2TorchLightShiftM: [0.5, 0.0, 0.35] as readonly [number, number, number],
   /** Mist puffs (billows standing on the floor) and their peak opacity. */
   mistPuffs: 34,
-  mistPuffPeak: 0.36,
+  mistPuffPeak: 0.43,
   /** Warm bounce onto the starry ceiling: gain, the z it is strongest at and its spread (m). */
   ceilingBounce: 0.37,
   ceilingBounceZ: -77.0,
   ceilingBounceSpreadM: 4.4,
   /** Foreground fill between the Bay 1 kings: place, strength (the torches' unit), reach (m). */
   foreFillAt: [0, -0.2, -73.4] as readonly [number, number, number],
-  foreFillStrength: 8.2,
+  foreFillStrength: 7.0,
   foreFillReachM: 9.0,
   /** King 2's torso: where bright light is pressed down, the radius (m) and how hard. */
   king2ClampAt: [-3.85, -1.3, -78.9] as readonly [number, number, number],
@@ -540,28 +540,36 @@ export function createGalleryCeilingOpening(
 
   // the mound the sand has built: a wide soft heap of warm ochre sand over the small cone
   const moundPts: THREE.Vector2[] = [];
-  for (let k = 0; k <= 18; k++) {
-    const f = k / 18;
-    // a heap with a pointed top whose foot runs out flat into the floor: no rim to cast a ring
-    moundPts.push(new THREE.Vector2(1.05 * (1 - f), 0.4 * Math.pow(f, 1.7)));
+  const moundR = 1.75;
+  for (let k = 0; k <= 40; k++) {
+    const r = moundR * (1 - k / 40);
+    // a low bell: a rounded crown, long slopes, and a foot that thins to nothing on the flagstones
+    moundPts.push(new THREE.Vector2(r, 0.3 * Math.exp(-((r / 0.58) ** 2)) + 0.014 * (1 - r / moundR)));
   }
-  const moundGeo = new THREE.LatheGeometry(moundPts, 72);
+  const moundGeo = new THREE.LatheGeometry(moundPts, 96);
   {
-    // a drift, not a turned cone: an uneven outline, one long lee side, wind ripples down the slopes, and a foot
-    // that sinks under the flagstones at its own places so the edge wanders
+    // a drift, not a turned shape: an uneven outline, one long lee side, fine wind ripples down the slopes, and a
+    // skirt that fades out through its own alpha so no rim shows against the floor
     const mp = moundGeo.getAttribute('position') as THREE.BufferAttribute;
+    const rgba = new Float32Array(mp.count * 4);
     for (let i = 0; i < mp.count; i++) {
       const x = mp.getX(i);
       const z = mp.getZ(i);
       const r = Math.hypot(x, z);
       const th = Math.atan2(x, z);
-      const rn = Math.min(1, r / 1.05);
-      const out = 1 + rn * (0.24 * Math.sin(th + 0.7) + 0.13 * Math.sin(3 * th + 2.1) + 0.06 * Math.sin(7 * th + 0.4));
-      const ripple = 0.017 * Math.sin(r * 27 + 2.4 * Math.sin(2 * th + 1.0) + 1.3 * Math.sin(5 * th)) * rn * (1.4 - rn);
-      const sink = 0.03 * rn * rn * (0.5 + 0.5 * Math.sin(4 * th + 1.9) + 0.4 * Math.sin(9 * th));
-      mp.setXYZ(i, x * out, mp.getY(i) + ripple - sink, z * out);
+      const rn = Math.min(1, r / moundR);
+      const out = 1 + rn * (0.2 * Math.sin(th + 0.7) + 0.11 * Math.sin(3 * th + 2.1) + 0.05 * Math.sin(7 * th + 0.4));
+      const ripple = 0.007 * Math.sin(r * 30 + 2.4 * Math.sin(2 * th + 1.0) + 1.3 * Math.sin(5 * th)) * rn * (1.2 - rn);
+      mp.setXYZ(i, x * out, mp.getY(i) + ripple, z * out);
+      const edge = Math.min(1, Math.max(0, (rn - (0.26 + 0.06 * Math.sin(5 * th + 0.8))) / 0.62));
+      const fade = 1 - edge * edge * (3 - 2 * edge);
+      rgba[i * 4] = 1;
+      rgba[i * 4 + 1] = 1;
+      rgba[i * 4 + 2] = 1;
+      rgba[i * 4 + 3] = fade;
     }
     mp.needsUpdate = true;
+    moundGeo.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
     moundGeo.computeVertexNormals();
     moundGeo.computeBoundingBox();
     moundGeo.computeBoundingSphere();
@@ -573,6 +581,9 @@ export function createGalleryCeilingOpening(
     roughness: 1,
     metalness: 0,
     side: THREE.DoubleSide,
+    vertexColors: true,
+    transparent: true,
+    depthWrite: false,
   });
   const mound = new THREE.Mesh(moundGeo, moundMat);
   mound.name = 'gallery_sand_mound';
@@ -593,7 +604,7 @@ export function createGalleryCeilingOpening(
     sandMat.uniforms.uTimeS.value = timeS;
     sandMat.uniforms.uShare.value = s * 0.17;
     streamMat.uniforms.uTimeS.value = timeS;
-    streamMat.uniforms.uShare.value = s * 0.85;
+    streamMat.uniforms.uShare.value = s * 1.0;
     // the heap glows a little from the lit dust falling behind it
     moundMat.emissiveIntensity = 0.16 * s;
   };
@@ -944,13 +955,15 @@ const WEB_FRAG = /* glsl */ `
         float vj = 0.04 + 0.1 * fj + ( 0.1 + 0.5 * fj ) * sag * ( 0.75 + 0.5 * h ) + 0.012 * sin( u * 31.0 + h * 40.0 );
         float d = abs( v - vj ) / pv;
         float broken = smoothstep( 0.3, 0.55, gNoise( vec2( u * 9.0 + h * 50.0, fj * 7.0 + seed ) ) );
-        a += ( 1.0 - smoothstep( 0.5, 1.5, d ) ) * broken * ( 0.45 + 0.55 * h );
+        a += ( 0.7 * exp( - d * d * 0.22 ) + 0.16 * exp( - d * d * 0.012 ) ) * broken * ( 0.45 + 0.55 * h );
       }
       float cell = floor( u * 90.0 );
       float gate = step( 0.62, gHash( vec2( cell, seed + 3.0 ) ) );
       float top = 0.04 + 0.1 * sag;
       float low = 0.14 + 0.6 * sag * gHash( vec2( cell, seed + 5.0 ) );
-      a += gate * gThread( u * 90.0, 1.0 ) * step( top, v ) * ( 1.0 - smoothstep( low - 0.03, low, v ) ) * 0.5;
+      a += gate * gThread( u * 90.0, 2.0 ) * step( top, v ) * ( 1.0 - smoothstep( low - 0.03, low, v ) ) * 0.34;
+      // the dusty film hung between the strands
+      a += 0.2 * smoothstep( top, top + 0.05, v ) * ( 1.0 - smoothstep( 0.08 + 0.3 * sag, 0.14 + 0.58 * sag, v ) ) * gFbm( vec2( u * 11.0 + seed, v * 7.0 ) );
       a *= smoothstep( 0.28, 0.6, gFbm( vec2( u * 6.0 + seed, v * 4.0 ) ) + 0.2 );
       // whole lengths gone, and each span hangs to its own side
       a *= smoothstep( 0.2, 0.42, gNoise( vec2( u * 2.3 + seed * 1.7, seed ) ) ) * ( 0.6 + 0.4 * gHash( vec2( seed, 7.0 ) ) );
@@ -958,13 +971,13 @@ const WEB_FRAG = /* glsl */ `
       // a torn fan of threads from a corner, a few sagging arcs across it, fading out before any edge
       float r = vUv.x;
       float sp = clamp( ( vUv.y - 0.5 ) / max( r, 0.001 ) + 0.5, 0.0, 1.0 );
-      float radial = gThread( sp * 15.0 + 0.5, 1.0 ) * step( 0.3, gHash( vec2( floor( sp * 15.0 + 0.5 ), seed ) ) );
+      float radial = gThread( sp * 15.0 + 0.5, 2.0 ) * step( 0.3, gHash( vec2( floor( sp * 15.0 + 0.5 ), seed ) ) );
       float q = r * 17.0 * ( 1.0 + 0.09 * abs( sin( sp * 15.0 * 3.14159 ) ) );
-      float arcs = gThread( q, 1.0 ) * step( 0.45, gHash( vec2( floor( q ), floor( sp * 15.0 ) + seed ) ) );
+      float arcs = gThread( q, 2.0 ) * step( 0.45, gHash( vec2( floor( q ), floor( sp * 15.0 ) + seed ) ) );
       float torn = smoothstep( 0.36, 0.66, gFbm( vec2( sp * 5.0 + seed, r * 6.0 ) ) + 0.14 ) * ( 0.65 + 0.35 * gHash( vec2( seed, 11.0 ) ) );
       float hold = smoothstep( 0.06, 0.22, r ) * ( 1.0 - smoothstep( 0.62, 0.96, r + 0.25 * gNoise( vec2( sp * 9.0, seed ) ) ) )
         * smoothstep( 0.0, 0.14, sp ) * smoothstep( 1.0, 0.86, sp );
-      a = ( 0.8 * radial + 0.55 * arcs ) * torn * hold;
+      a = ( 0.6 * radial + 0.42 * arcs + 0.16 * gFbm( vec2( sp * 7.0 + seed, r * 9.0 ) ) ) * torn * hold;
     }
     float lightHere = uShare * ( 0.45 + 0.55 * exp( - pow( ( vWorld.z - uGlow.x ) / uGlow.y, 2.0 ) ) );
     float fade = exp( - pow( 0.05 * vDepth, 2.0 ) );
@@ -1140,7 +1153,7 @@ export function createGalleryAir(seed: number): GalleryAirRig {
     fragmentShader: WEB_FRAG,
     uniforms: {
       uShare: { value: 0 },
-      uColor: { value: new THREE.Color(0xb39672) },
+      uColor: { value: new THREE.Color(0x9c7f5f) },
       uGlow: { value: new THREE.Vector2(-80.0, 6.5) },
     },
   });
@@ -1182,7 +1195,7 @@ export function createGalleryAir(seed: number): GalleryAirRig {
       m.uniforms.uShare.value = s * gains[k];
       m.visible = s > 0;
     });
-    webMat.uniforms.uShare.value = s * 0.8;
+    webMat.uniforms.uShare.value = s * 0.72;
     webs.visible = s > 0;
   };
   update(0, 0);

@@ -390,7 +390,7 @@ export function createGalleryTorchFires(
   const layerSpecs = [
     {
       geo: outerGeo,
-      height: 0.96,
+      height: 1.12,
       wobble: 0.115,
       base: 0xffaa22,
       mid: 0xff6208,
@@ -402,7 +402,7 @@ export function createGalleryTorchFires(
     },
     {
       geo: midGeo,
-      height: 0.84,
+      height: 0.98,
       wobble: 0.095,
       base: 0xfff2a0,
       mid: 0xff9a1e,
@@ -410,11 +410,11 @@ export function createGalleryTorchFires(
       opacity: 0.84,
       offset: [0.010, 0.016, -0.008] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 1.45,
+      intensityScale: 1.6,
     },
     {
       geo: lickGeo,
-      height: 1.04,
+      height: 1.22,
       wobble: 0.135,
       base: 0xffb830,
       mid: 0xf85a08,
@@ -426,7 +426,7 @@ export function createGalleryTorchFires(
     },
     {
       geo: lick2Geo,
-      height: 0.92,
+      height: 1.06,
       wobble: 0.128,
       base: 0xffae26,
       mid: 0xf25206,
@@ -438,7 +438,7 @@ export function createGalleryTorchFires(
     },
     {
       geo: coreGeo,
-      height: 0.78,
+      height: 0.9,
       wobble: 0.052,
       base: 0xfff0aa,
       mid: 0xffc848,
@@ -446,7 +446,7 @@ export function createGalleryTorchFires(
       opacity: 0.94,
       offset: [0.002, 0.020, 0.002] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 1.7,
+      intensityScale: 2.35,
     },
   ];
 
