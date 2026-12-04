@@ -2,7 +2,7 @@
 // - King 7 (right 1, origin/agent/king7-mpfb @ ed6309d, stand-in)
 // - King 6 (left 2, origin/agent/king6-mpfb @ 1e65f4e, stand-in)
 // - King 2 (right 2, origin/agent/king2-mpfb @ a5c94bc, stand-in)
-// - King 3 (left 3, origin/agent/king3-mpfb @ de37ed9, stand-in; leaning by KING3_LEAN_CONTACT)
+// - King 3 (left 3, origin/agent/king3-mpfb @ de37ed9, stand-in; leaning by KING3_DRAMATIC_LEAN in ./spec.ts)
 //
 // Uses the unified Gallery lighting law (src/world/gallery/lighting.ts):
 // - Each king's per-torch RGBM-pow4 fire sheets are summed into one HalfFloat sheet when lit torches change.
@@ -32,8 +32,9 @@ import {
   type GalleryEnvCapture,
   type GalleryLightUniforms,
 } from '../lighting';
-import { KING_NORMAL_SCALE, applyKingSatinGold } from './surface';
-import { GALLERY_KING_X, GALLERY_KING_Y, GALLERY_KING_Z, KING3_LEAN_CONTACT } from '../spec';
+import { KING_NORMAL_SCALE, applyKingSatinGold, kingTuneForSlot } from './surface';
+import { KING3_DRAMATIC_LEAN, KING3_RUBBLE, king3RubbleBlocks } from './spec';
+import { GALLERY_KING_X, GALLERY_KING_Y, GALLERY_KING_Z } from '../spec';
 import { torchFlicker } from '../architecture/loader';
 
 const DEG2RAD = Math.PI / 180;
@@ -97,6 +98,8 @@ export interface InWorkKingSpec {
     readonly base: readonly [number, number, number];
     readonly turnYDeg: number;
     readonly tiltZDeg: number;
+    /** Lean toward the figure's own +z (after the turn: toward the aisle for a left-side king), degrees. */
+    readonly tiltXDeg?: number;
     readonly offsetM: readonly [number, number, number];
   };
 }
@@ -300,8 +303,9 @@ export const IN_WORK_KINGS: readonly InWorkKingSpec[] = [
     localOriginPlacement: {
       base: [-GALLERY_KING_X, GALLERY_KING_Y - 1.75, GALLERY_KING_Z[2]!],
       turnYDeg: 90,
-      tiltZDeg: KING3_LEAN_CONTACT.tiltZDeg,
-      offsetM: KING3_LEAN_CONTACT.offsetM,
+      tiltZDeg: KING3_DRAMATIC_LEAN.forwardDeg,
+      tiltXDeg: KING3_DRAMATIC_LEAN.inwardDeg,
+      offsetM: KING3_DRAMATIC_LEAN.offsetM,
     },
   },
   {
@@ -618,7 +622,7 @@ function buildFarBayKingClone(
     instanced: false,
     decodeRgbmPow4: false,
   });
-  applyKingSatinGold(material);
+  applyKingSatinGold(material, kingTuneForSlot(cloneSpec.slot));
   applyGalleryKingClamp(material);
   disposables.push(material);
 
@@ -633,7 +637,7 @@ function buildFarBayKingClone(
       p.base[2] + p.offsetM[2],
     );
     root.rotation.order = 'YXZ';
-    root.rotation.set(0, p.turnYDeg * DEG2RAD, p.tiltZDeg * DEG2RAD);
+    root.rotation.set((p.tiltXDeg ?? 0) * DEG2RAD, p.turnYDeg * DEG2RAD, p.tiltZDeg * DEG2RAD);
   } else if (cloneSpec.worldTranslateZ !== undefined) {
     root.position.set(0, 0, cloneSpec.worldTranslateZ);
     root.rotation.set(0, 0, 0);
@@ -848,7 +852,7 @@ async function loadSingleKing(
     instanced: false,
     decodeRgbmPow4: false,
   });
-  applyKingSatinGold(material);
+  applyKingSatinGold(material, kingTuneForSlot(spec.slot));
   applyGalleryKingClamp(material);
   disposables.push(material);
 
@@ -863,7 +867,7 @@ async function loadSingleKing(
       p.base[2] + p.offsetM[2],
     );
     root.rotation.order = 'YXZ';
-    root.rotation.set(0, p.turnYDeg * DEG2RAD, p.tiltZDeg * DEG2RAD);
+    root.rotation.set((p.tiltXDeg ?? 0) * DEG2RAD, p.turnYDeg * DEG2RAD, p.tiltZDeg * DEG2RAD);
   }
   // every upright king stands squarely inside its plinth's top (polish.ts measures the foot of the mesh)
   if ((spec.localOriginPlacement?.tiltZDeg ?? 0) === 0) {
@@ -940,6 +944,69 @@ async function loadSingleKing(
   };
 }
 
+/**
+ * The broken stone around King 3's leaning base: one merged mesh of faceted blocks. The hall has no scene lights
+ * (its firelight is baked sheets), so each facet carries a fixed shade worked out here from the pillar-3 torch's
+ * fire point: unlit vertex colours, no emissive, no light of its own. It does not flicker with the torch.
+ */
+export function buildKing3Rubble(): THREE.Mesh {
+  const blocks = king3RubbleBlocks();
+  const base = new THREE.DodecahedronGeometry(1, 0).toNonIndexed();
+  const basePos = base.getAttribute('position');
+  const n = basePos.count;
+  const positions = new Float32Array(blocks.length * n * 3);
+  const colours = new Float32Array(blocks.length * n * 3);
+  const m = new THREE.Matrix4();
+  const q = new THREE.Quaternion();
+  const e = new THREE.Euler();
+  const fire = new THREE.Vector3(...KING3_RUBBLE.fireM);
+  const stone = new THREE.Color().setRGB(...KING3_RUBBLE.stoneSrgb, THREE.SRGBColorSpace);
+  const a = new THREE.Vector3();
+  const b = new THREE.Vector3();
+  const c = new THREE.Vector3();
+  const normal = new THREE.Vector3();
+  const toFire = new THREE.Vector3();
+  blocks.forEach((blk, bi) => {
+    e.set(blk.turn[0], blk.turn[1], blk.turn[2], 'YXZ');
+    q.setFromEuler(e);
+    m.compose(new THREE.Vector3(...blk.position), q, new THREE.Vector3(...blk.halfSize));
+    for (let v = 0; v < n; v += 3) {
+      a.fromBufferAttribute(basePos, v).applyMatrix4(m);
+      b.fromBufferAttribute(basePos, v + 1).applyMatrix4(m);
+      c.fromBufferAttribute(basePos, v + 2).applyMatrix4(m);
+      normal.copy(b).sub(a).cross(toFire.copy(c).sub(a)).normalize();
+      toFire.copy(fire).sub(a).normalize();
+      const shade = KING3_RUBBLE.shadeFloor + (1 - KING3_RUBBLE.shadeFloor) * Math.max(0, normal.dot(toFire));
+      [a, b, c].forEach((p, k) => {
+        const o = (bi * n + v + k) * 3;
+        positions[o] = p.x;
+        positions[o + 1] = p.y;
+        positions[o + 2] = p.z;
+        colours[o] = stone.r * shade;
+        colours[o + 1] = stone.g * shade;
+        colours[o + 2] = stone.b * shade;
+      });
+    }
+  });
+  base.dispose();
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geometry.setAttribute('color', new THREE.BufferAttribute(colours, 3));
+  geometry.computeBoundingSphere();
+  const material = new THREE.MeshBasicMaterial({ name: 'king3_rubble_mat', vertexColors: true });
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.name = 'gallery_king3_rubble';
+  mesh.userData = {
+    standin: false,
+    areaId: '7',
+    unit: 'gallery',
+    part: 'king3_rubble',
+    state: 'in work',
+    blocks: blocks.length,
+  };
+  return mesh;
+}
+
 export async function loadGalleryKings(
   options: LoadGalleryKingsOptions = {},
 ): Promise<LoadedGalleryKings> {
@@ -978,6 +1045,9 @@ export async function loadGalleryKings(
     group.add(k.root);
   }
 
+  const king3Rubble = byId.has('king3') ? buildKing3Rubble() : null;
+  if (king3Rubble) group.add(king3Rubble);
+
   const setLitTorches = (litFlags: readonly boolean[], timeS = 0): void => {
     for (const k of kings) {
       k.setLitTorches(litFlags, timeS);
@@ -990,6 +1060,10 @@ export async function loadGalleryKings(
     setLitTorches,
     dispose: () => {
       for (const k of kings) k.dispose();
+      if (king3Rubble) {
+        king3Rubble.geometry.dispose();
+        (king3Rubble.material as THREE.Material).dispose();
+      }
     },
   };
 }
