@@ -74,6 +74,12 @@ export const GALLERY_LIGHTING_CONFIG: GalleryLightingConfig = {
   filmPerGoldCaptureMaxFrameMs: rawGalleryLighting.filmPerGoldCaptureMaxFrameMs ?? 120,
 };
 
+/**
+ * Round 17: the firelight the torches throw on the hall, lifted as one (stills measured about a fifth too dark
+ * beside both references). It scales the torches' own light on every surface alike; look.file's gain is untouched.
+ */
+export const GALLERY_TORCH_LIFT = 1.28;
+
 /** Sentinel cap that leaves linear baked light uncapped. */
 export const GALLERY_NO_LIGHT_CAP = 1e6;
 
@@ -139,7 +145,7 @@ export function createGalleryLightUniforms(
     uGalleryLight: { value: options.lightTex ?? null },
     uGalleryRange: { value: options.range ?? 1.0 },
     uGalleryIntensity: { value: options.intensity ?? 1.0 },
-    uGalleryGain: { value: cfg.gain },
+    uGalleryGain: { value: cfg.gain * GALLERY_TORCH_LIFT },
     uGalleryGlow: { value: cfg.glow },
     uGalleryGoldGlowScale: { value: cfg.goldGlowScale },
     uGalleryEnv: { value: cfg.envKnee },

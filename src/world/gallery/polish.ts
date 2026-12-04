@@ -64,8 +64,12 @@ export const GALLERY_POLISH = {
   ceilingBounceSpreadM: 4.4,
   /** Foreground fill between the Bay 1 kings: place, strength (the torches' unit), reach (m). */
   foreFillAt: [0, -0.2, -73.4] as readonly [number, number, number],
-  foreFillStrength: 5.0,
+  foreFillStrength: 3.6,
   foreFillReachM: 9.0,
+  /** Side fills: the bays' firelight thrown back on the near floor, plinth fronts and columns left and right. */
+  sideFillAt: [3.0, -1.4, -71.9] as readonly [number, number, number],
+  sideFillStrength: 8.0,
+  sideFillReachM: 7.5,
   /** King 2's torso: where bright light is pressed down, the radius (m) and how hard. */
   king2ClampAt: [-3.85, -1.3, -78.9] as readonly [number, number, number],
   king2ClampRadiusM: 1.25,
@@ -818,10 +822,22 @@ export function createGalleryForeFill(): { light: THREE.PointLight; update: (sha
   light.name = 'gallery_foreground_bounce_fill';
   light.position.set(P.foreFillAt[0], P.foreFillAt[1], P.foreFillAt[2]);
   light.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'foreground_fill', state: 'in work' };
+  const sides: THREE.PointLight[] = [];
+  for (const side of [-1, 1] as const) {
+    const s = new THREE.PointLight(0xff9c4e, 0, P.sideFillReachM, 1.7);
+    s.name = side < 0 ? 'gallery_side_bounce_fill_left' : 'gallery_side_bounce_fill_right';
+    // children of the centre fill: their place is given from it
+    s.position.set(side * P.sideFillAt[0] - P.foreFillAt[0], P.sideFillAt[1] - P.foreFillAt[1], P.sideFillAt[2] - P.foreFillAt[2]);
+    s.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'side_fill', state: 'in work' };
+    light.add(s);
+    sides.push(s);
+  }
   return {
     light,
     update: (share) => {
-      light.intensity = P.foreFillStrength * Math.min(1, Math.max(0, share));
+      const k = Math.min(1, Math.max(0, share));
+      light.intensity = P.foreFillStrength * k;
+      for (const s of sides) s.intensity = P.sideFillStrength * k;
       light.visible = light.intensity > 0;
     },
   };
@@ -1132,7 +1148,7 @@ export function createGalleryAir(seed: number): GalleryAirRig {
     puff.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'sand_mound_dust', state: 'in work' };
     group.add(puff);
     mats.push(mat);
-    gains.push(0.22);
+    gains.push(0.27);
   }
 
   // webs
@@ -1186,6 +1202,17 @@ export function createGalleryAir(seed: number): GalleryAirRig {
     uv.push(0, 0.5, 1, 0, 1, 1);
     kind.push(1, 1, 1);
     sheets++;
+    // low dusty nets: the Bay 2 plinth's front outer corner down to the column foot in front of it, and a small
+    // net in the corner where the Bay 1 column meets the floor
+    const pz2 = pz - (pillarZ[0] - pillarZ[1]);
+    pos.push(px + side * GALLERY_PLINTH_GRID.halfX * 0.96, top - 0.03, pz2 + 0.01, side * 3.52, top + 0.42, pillarZ[1] - 0.3, side * 3.56, floorY + 0.14, pillarZ[1] - 0.3);
+    uv.push(0, 0.5, 1, 0, 1, 1);
+    kind.push(1, 1, 1);
+    lowDrapes++;
+    pos.push(side * 3.05, floorY + 0.03, pillarZ[0] + 0.62, side * 3.5, floorY + 0.92, pillarZ[0] + 0.34, side * 3.5, floorY + 0.05, pillarZ[0] + 0.34);
+    uv.push(0, 0.5, 1, 0, 1, 1);
+    kind.push(1, 1, 1);
+    lowDrapes++;
   }
   const webGeo = new THREE.BufferGeometry();
   webGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
