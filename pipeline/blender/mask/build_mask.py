@@ -223,11 +223,17 @@ def build():
     Q_MIN, Q_MAX, D_FLARE = 0.72, 1.06, 0.070
     qcache = {}
 
-    def q_head(phi, z):
-        key = (round(phi, 5), round(z, 5))
+    def q_edge(phi):
+        """How close the hood's edge may lie to the head at this bearing: one smooth line along the edge, so the metal
+        above it rises in one clean sweep (a value for each height as well made pleats, like cloth)."""
+        key = round(phi, 5)
         if key not in qcache:
+            ap = abs(phi)
             dphi = np.abs(np.angle(np.exp(1j * (hq_phi - phi))))
-            env = hq - 0.5 * ((dphi / 0.20) ** 2 + ((HV[:, 2] - z) / 0.018) ** 2)
+            dz = HV[:, 2] - (z_low + m_edge(phi))
+            room = 0.045 * (1.0 - float(sstep(phi_a - 0.15, phi_a, ap)))      # the brow band clears the skull above it too
+            dz = np.where(dz > 0.0, np.maximum(dz - room, 0.0), dz)
+            env = hq - 0.5 * ((dphi / 0.26) ** 2 + (dz / 0.016) ** 2)
             qcache[key] = float(min(max(env.max() + 0.0035 / r_arc, Q_MIN), Q_MAX))
         return qcache[key]
 
@@ -240,7 +246,7 @@ def build():
         ap = abs(phi)
         d = max(m - H_E, 0.0) if ap <= phi_a else math.hypot(max(m - H_E, 0.0), max(ap - phi_edge(m), 0.0) * r_arc)
         w = float(sstep(0.0, D_FLARE, d))
-        q = 1.0 if w >= 1.0 else q_head(phi, z) * (1.0 - w) + w
+        q = 1.0 if w >= 1.0 else q_edge(math.copysign(min(ap, phi_edge(m)), phi)) * (1.0 - w) + w
         q *= qs
         return ((hx * k * q + off) * math.sin(phi), hcy - (hy * k * q + off) * math.cos(phi), z)
 
@@ -833,14 +839,14 @@ def paint(L, bake=None):
         put(full, LAPIS, 0.40, 0.0, 0.55)              # raised: inlay that stands a little proud of the lid and brow
         # crow's feet: fine lines fanning from the outer corner, clear of the kohl line
         for d0, d1 in ((0.0050, 0.0105), (0.0080, 0.0170), (-0.0048, -0.0088)):
-            groove([(x_out + sgn * 0.0065 * ppm, y_out + d0 * ppm), (x_out + sgn * 0.0180 * ppm, y_out + d1 * ppm)], 0.0004 * ppm, 0.0013 * ppm, 0.30)
+            groove([(x_out + sgn * 0.0065 * ppm, y_out + d0 * ppm), (x_out + sgn * 0.0180 * ppm, y_out + d1 * ppm)], 0.0004 * ppm, 0.0013 * ppm, 0.42)
     for kind, pts in L["lines"]:
         if kind == "fold":
-            groove(pts, 0.0011 * ppm, 0.0034 * ppm, 0.60)
+            groove(pts, 0.0011 * ppm, 0.0034 * ppm, 0.95)
         elif kind == "furrow":
-            groove(pts, 0.0006 * ppm, 0.0022 * ppm, 0.40)
+            groove(pts, 0.0006 * ppm, 0.0022 * ppm, 0.60)
         else:
-            groove(pts, 0.0005 * ppm, 0.0022 * ppm, 0.28)
+            groove(pts, 0.0005 * ppm, 0.0022 * ppm, 0.42)
 
     # ---------------- hammered gold: shallow facets, large and even, never foil ----------------
     w1 = worley(xx, yy, 22.0, SEED)
@@ -886,6 +892,20 @@ def paint(L, bake=None):
         occ[rin] = float(occ[rin].mean()) if fixed is None else fixed
     _, sb, rin = local(R_SWATCH)
     occ[rin & (sb > 0.92)] = 0.9
+    # the face chart: what is left of the hollows behind the skin (mouth, nostrils, eye sockets) shows as small dark
+    # flecks; the chart keeps the broad shade only (lightest value within 3.5 mm, then softened)
+    fx0, fx1 = int(R_FACE[0] * RES), int(R_FACE[2] * RES)
+    fy0, fy1 = int((1.0 - R_FACE[3]) * RES), int((1.0 - R_FACE[1]) * RES)
+    sub = occ[fy0:fy1, fx0:fx1]
+    mx = sub.copy()
+    for d in range(1, 13):
+        mx[:, d:] = np.maximum(mx[:, d:], sub[:, :-d])
+        mx[:, :-d] = np.maximum(mx[:, :-d], sub[:, d:])
+    my = mx.copy()
+    for d in range(1, 13):
+        my[d:, :] = np.maximum(my[d:, :], mx[:-d, :])
+        my[:-d, :] = np.maximum(my[:-d, :], mx[d:, :])
+    occ[fy0:fy1, fx0:fx1] = box(my, 9)
     cav = np.clip((box(H, 6) - H) * 0.30, 0.0, 1.0)
     pat = np.clip((np.clip(0.80 - occ, 0.0, 1.0) * 1.5 + cav * 0.85 - 0.06) * (0.7 + 0.6 * vnoise(xx, yy, 46.0, SEED + 11)), 0.0, 1.0)
     gw = (gold_w * pat * 0.62)[..., None]

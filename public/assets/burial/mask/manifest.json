@@ -6,7 +6,7 @@
     "T-F",
     "S11"
   ],
-  "triangles": 17338,
+  "triangles": 18338,
   "drawCalls": 1,
   "materials": 1,
   "mapSize": 2048,
@@ -14,27 +14,27 @@
   "orientation": "lies face-up (+y), crown toward -z, collar toward +z, origin at the bounds' centre, metres",
   "boundsSize": [
     0.354,
-    0.272,
-    0.4401
+    0.27,
+    0.4345
   ],
   "boundsSizeNote": "x across, y deep (face to back), z tall, as built upright; lying in the world these are x, height, length",
-  "totalBytes": 5365615,
+  "totalBytes": 8459893,
   "files": {
     "mask.glb": {
-      "bytes": 609744,
-      "sha256": "a8b1b01fa6c5bbec83f603a8e71f0a0adcdad78fb80537b39c5633b3caefa1c7"
+      "bytes": 646420,
+      "sha256": "036a26291e9b5fe4146d9e7561cca23fad46ccfc6e5d09c1fa5f0e6f3c03e577"
     },
     "mask_albedo.png": {
-      "bytes": 1742381,
-      "sha256": "251193a9749de06d8cc256ae194a2b732f05c96d247c89c5be783a7ca3d2cd34"
+      "bytes": 2778296,
+      "sha256": "66af3238d4f188cef4a5cac3f3c69c15cfdf7dd4f336419719be89e92c525911"
     },
     "mask_normal.png": {
-      "bytes": 2043145,
-      "sha256": "2ce9129e0473b180aec12523d3fb501ca217c68ca1008d40433aab820864ad00"
+      "bytes": 2744275,
+      "sha256": "7330b42ff6e3867d1e4f7507d34978c0257ba054433f8b6ccde73d2a04dc0611"
     },
     "mask_orm.png": {
-      "bytes": 970345,
-      "sha256": "90659c176155e902a71065e85259c6a68d874a0e64140fcd3c057171f998f365"
+      "bytes": 2290902,
+      "sha256": "6b58b122bbdc38782098755ef9a699927d56861aed3043302b6077ca83b2fc5e"
     }
   }
 }
