@@ -50,21 +50,21 @@ export const GALLERY_POLISH = {
   mistStepZ: -1.15,
   mistLowM: 0.05,
   mistHighM: 1.3,
-  mistPeak: 0.18,
+  mistPeak: 0.11,
   mistMidZ: -85.2,
   mistSpreadZ: 6.0,
   /** The Bay 2 left torch's light stands this far off its flame (x towards the aisle, z towards the entrance), off King 2's chest. */
   king2TorchLightShiftM: [0.5, 0.0, 0.35] as readonly [number, number, number],
   /** Mist puffs (billows standing on the floor) and their peak opacity. */
   mistPuffs: 34,
-  mistPuffPeak: 0.46,
+  mistPuffPeak: 0.26,
   /** Warm bounce onto the starry ceiling: gain, the z it is strongest at and its spread (m). */
   ceilingBounce: 0.37,
   ceilingBounceZ: -77.0,
   ceilingBounceSpreadM: 4.4,
   /** Foreground fill between the Bay 1 kings: place, strength (the torches' unit), reach (m). */
   foreFillAt: [0, -0.2, -73.4] as readonly [number, number, number],
-  foreFillStrength: 6.6,
+  foreFillStrength: 5.0,
   foreFillReachM: 9.0,
   /** King 2's torso: where bright light is pressed down, the radius (m) and how hard. */
   king2ClampAt: [-3.85, -1.3, -78.9] as readonly [number, number, number],
@@ -370,8 +370,8 @@ export function createGalleryCeilingOpening(
   const black: [number, number, number] = [0.003, 0.003, 0.004];
   // round 12: no pale outline; a chipped edge only a little lighter than the soot of the ceiling
   // round 13: the far wall of the break shows the stone's thickness, warm and dim; the near edge stays in soot
-  const lipPale: [number, number, number] = [0.07, 0.045, 0.024];
-  const lipDusk: [number, number, number] = [0.012, 0.009, 0.006];
+  const lipPale: [number, number, number] = [0.098, 0.064, 0.036];
+  const lipDusk: [number, number, number] = [0.045, 0.03, 0.017];
   const lipSoot: [number, number, number] = [0.002, 0.002, 0.002];
   const lipPos: number[] = [];
   const lipCol: number[] = [];
@@ -581,7 +581,7 @@ export function createGalleryCeilingOpening(
     moundGeo.computeBoundingSphere();
   }
   const moundMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(0.8, 0.56, 0.27),
+    color: new THREE.Color(0.6, 0.42, 0.2),
     emissive: new THREE.Color(0.9, 0.5, 0.16),
     emissiveIntensity: 0,
     roughness: 1,
@@ -641,11 +641,11 @@ export function createGalleryCeilingOpening(
       m.uniforms.uShare.value = s * (group.children[1 + k].userData.strength as number);
     });
     sandMat.uniforms.uTimeS.value = timeS;
-    sandMat.uniforms.uShare.value = s * 0.17;
+    sandMat.uniforms.uShare.value = s * 0.12;
     streamMat.uniforms.uTimeS.value = timeS;
-    streamMat.uniforms.uShare.value = s * 1.0;
+    streamMat.uniforms.uShare.value = s * 0.72;
     // the heap glows a little from the lit dust falling behind it
-    moundMat.emissiveIntensity = 0.22 * s;
+    moundMat.emissiveIntensity = 0.07 * s;
   };
   update(0, 0);
 
@@ -1006,7 +1006,7 @@ const WEB_FRAG = /* glsl */ `
       // the short filaments hang crooked, never ruled
       a += gate * gThread( ( u + 0.005 * sin( v * 31.0 + cell * 1.7 ) + 0.004 * sin( v * 67.0 + cell ) ) * 90.0, 2.0 ) * step( top, v ) * ( 1.0 - smoothstep( low - 0.08, low, v ) ) * 0.22;
       // the dusty film hung between the strands
-      a += 0.2 * smoothstep( 0.3, 0.62, gFbm( vec2( u * 19.0 + seed, v * 15.0 ) ) + 0.12 ) * smoothstep( top, top + 0.09, v ) * ( 1.0 - smoothstep( 0.08 + 0.3 * sag, 0.14 + 0.58 * sag, v ) ) * gFbm( vec2( u * 11.0 + seed, v * 7.0 ) );
+      a += 0.3 * smoothstep( 0.3, 0.62, gFbm( vec2( u * 19.0 + seed, v * 15.0 ) ) + 0.12 ) * smoothstep( top, top + 0.09, v ) * ( 1.0 - smoothstep( 0.08 + 0.3 * sag, 0.14 + 0.58 * sag, v ) ) * gFbm( vec2( u * 11.0 + seed, v * 7.0 ) );
       a *= smoothstep( 0.28, 0.6, gFbm( vec2( u * 6.0 + seed, v * 4.0 ) ) + 0.2 );
       // whole lengths gone, and each span hangs to its own side
       a *= smoothstep( 0.2, 0.42, gNoise( vec2( u * 2.3 + seed * 1.7, seed ) ) ) * ( 0.6 + 0.4 * gHash( vec2( seed, 7.0 ) ) );
@@ -1113,7 +1113,7 @@ export function createGalleryAir(seed: number): GalleryAirRig {
     bank.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'floor_mist', state: 'in work' };
     group.add(bank);
     mats.push(mat);
-    gains.push(0.31 * (1 - 0.62 * (k / (bankZ.length - 1))));
+    gains.push(0.18 * (1 - 0.62 * (k / (bankZ.length - 1))));
   });
   // the dust the falling sand throws up round the mound
   {
@@ -1132,7 +1132,7 @@ export function createGalleryAir(seed: number): GalleryAirRig {
     puff.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'sand_mound_dust', state: 'in work' };
     group.add(puff);
     mats.push(mat);
-    gains.push(0.42);
+    gains.push(0.22);
   }
 
   // webs
@@ -1241,7 +1241,7 @@ export function createGalleryAir(seed: number): GalleryAirRig {
       m.uniforms.uShare.value = s * gains[k];
       m.visible = s > 0;
     });
-    webMat.uniforms.uShare.value = s * 0.74;
+    webMat.uniforms.uShare.value = s * 0.86;
     webs.visible = s > 0;
   };
   update(0, 0);
