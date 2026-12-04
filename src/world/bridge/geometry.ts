@@ -586,18 +586,18 @@ export function buildBridgeGeometry(
 
   // 11. Two hammered bronze fire bowls on low feet (far ledge) + 4 wall torch bronze cups
   {
-    const parts: GeometryPart[] = [];
+    const bowlParts: GeometryPart[] = [];
     const bowls = [BRIDGE_SOLIDS.leftFireBowl, BRIDGE_SOLIDS.rightFireBowl];
     for (const b of bowls) {
       const [fx, fy, fz] = b.centre;
       const baseY = fy - b.size[1] * 0.5; // -3.5 m
       // Wide tapered bronze bowl
-      parts.push({
+      bowlParts.push({
         geometry: new THREE.CylinderGeometry(0.5, 0.24, 0.34, rSeg),
         matrix: makeTransform(fx, baseY + 0.41, fz),
       });
       // Rolled bronze rim
-      parts.push({
+      bowlParts.push({
         geometry: new THREE.TorusGeometry(0.5, 0.045, 6, rSeg),
         matrix: makeTransform(fx, baseY + 0.58, fz, Math.PI * 0.5, 0, 0),
       });
@@ -606,14 +606,22 @@ export function buildBridgeGeometry(
         const ang = (leg / 4) * Math.PI * 2 + Math.PI * 0.25;
         const lx = fx + Math.cos(ang) * 0.28;
         const lz = fz + Math.sin(ang) * 0.28;
-        parts.push({
+        bowlParts.push({
           geometry: new THREE.CylinderGeometry(0.032, 0.045, 0.3, 6),
           matrix: makeTransform(lx, baseY + 0.14, lz, Math.sin(ang) * 0.2, 0, -Math.cos(ang) * 0.2),
         });
       }
     }
+    const bowlGeo = mergeGeometryParts(bowlParts);
+    disposables.push(bowlGeo);
+    staticMeshes.push(
+      tagMesh(new THREE.Mesh(bowlGeo, materials.fireBowlBronze), 'bridge_fire_bowls_standin', {
+        kind: 'prop',
+      }),
+    );
 
     // Wall torch bronze flare cups along the chasm walls
+    const parts: GeometryPart[] = [];
     for (const [tx, ty, tz] of BRIDGE_WALL_TORCH_POSITIONS) {
       const dir = tx < 0 ? 1 : -1;
       parts.push({

@@ -1460,6 +1460,24 @@ export class Engine {
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }
+      if (view === 'mechanisms.keyroom') {
+        this.setPhase3View('gallery.look');
+        // Frame Key Room central pedestal + tomb_key.glb, left-wall keyroom_gears.glb recess, and exit gilded_tomb_door.glb
+        this.blockout?.keyroomUnit?.setKeyTaken(false);
+        this.blockout?.keyroomUnit?.setTorchesLit(true);
+        this.blockout?.keyroomUnit?.setCeilingHeight(-0.2);
+        this.blockout?.keyroomUnit?.update(1.2);
+        this.blockout?.syncHeroMechanisms();
+        const torchLight = this.ensureCarriedTorchLight();
+        torchLight.position.set(1.1, -1.6, -66.8);
+        torchLight.intensity = 4.2;
+        torchLight.distance = 14.0;
+        torchLight.visible = true;
+        this.sampler.exposure = 1.28;
+        this.setCamera([1.35, -1.78, -66.55], [-1.45, -2.28, -69.05], 54.0);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
       if (view === 'gallery.king1.close') {
         this.blockout?.galleryUnit?.setTier(this.tier);
         this.setPhase3View('gallery.look');

@@ -710,27 +710,31 @@ export function buildPillarsGeometry(
     meshes.push(bezelMesh, faceMesh);
   }
 
-  // 2 ceremonial tripod braziers flanking the far door
+  // 2 ceremonial tripod braziers flanking the far door (separate mesh so hero GLB replaces cleanly)
+  const brazierStandInParts: GeometryPart[] = [];
   for (const br of PILLARS_BRAZIERS) {
     const [bx, by, bz] = br.basePos;
     // Wide patinated bronze bowl
-    bronzeStaticParts.push({
+    brazierStandInParts.push({
       geometry: new THREE.CylinderGeometry(0.34, 0.16, 0.24, 12),
       matrix: makeTransform(bx, by + 1.08, bz),
     });
     // Tripod legs + ring
     for (let leg = 0; leg < 3; leg++) {
       const a = (leg / 3) * Math.PI * 2 + 0.4;
-      bronzeStaticParts.push({
+      brazierStandInParts.push({
         geometry: new THREE.CylinderGeometry(0.025, 0.035, 1.06, 6),
         matrix: makeTransform(bx + Math.cos(a) * 0.19, by + 0.52, bz + Math.sin(a) * 0.19, Math.sin(a) * 0.12, 0, -Math.cos(a) * 0.12),
       });
     }
-    bronzeStaticParts.push({
+    brazierStandInParts.push({
       geometry: new THREE.TorusGeometry(0.21, 0.02, 6, 12),
       matrix: makeTransform(bx, by + 0.44, bz, Math.PI / 2, 0, 0),
     });
   }
+  const brazierStandInGeom = mergeGeometryParts(brazierStandInParts);
+  disposables.push(brazierStandInGeom);
+  meshes.push(tagMesh(new THREE.Mesh(brazierStandInGeom, materials.patinatedBronze), 'pillars_braziers_standin', 'prop'));
 
   // 4 wall sconces mounted on outer walls between columns
   for (const sc of PILLARS_SCONCES) {

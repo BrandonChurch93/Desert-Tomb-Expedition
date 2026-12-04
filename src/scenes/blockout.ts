@@ -56,6 +56,10 @@ import { buildFrontUnit, type FrontUnitResult } from '../world/front';
 import { buildRampUnit, type RampUnitResult } from '../world/ramp';
 import { buildPillarsUnit, PILLARS_FAR_DOOR, type PillarsUnitResult } from '../world/pillars';
 import { buildTreasuryUnit, type TreasuryUnitResult } from '../world/treasury';
+import {
+  loadAndAttachHeroMechanisms,
+  type MechanismLoadResult,
+} from '../world/mechanisms/mechanismLoader';
 import { buildBridgeUnit, type BridgeUnitResult } from '../world/bridge';
 import {
   buildKeyroomUnit,
@@ -231,6 +235,8 @@ export class BlockoutScene {
   readonly carriedLight!: THREE.PointLight;
   readonly torchHolderAssets: TorchHolderAsset[] = [];
   readonly heroToolsReady!: Promise<LoadedHeroTool[]>;
+  readonly mechanismsReady!: Promise<MechanismLoadResult>;
+  private mechanismsSync: () => void = () => {};
 
   private disposed = false;
   private handsMaterials: HandsMaterialLibrary;
@@ -665,6 +671,34 @@ export class BlockoutScene {
         for (const item of loaded) this.disposables.push(item);
         return loaded;
       });
+
+    // Upgrade interactive doors, keyroom gears/counterweight, tomb key, and standing braziers in browser environments
+    (this as { mechanismsReady: Promise<MechanismLoadResult> }).mechanismsReady =
+      typeof window !== 'undefined'
+        ? loadAndAttachHeroMechanisms({
+            pillarsRoot: this.pillarsUnit.group,
+            bridgeRoot: this.bridgeUnit.group,
+            keyroomRoot: this.keyroomUnit.group,
+          }).then((res) => {
+            if (this.disposed) {
+              res.dispose();
+              return res;
+            }
+            this.mechanismsSync = res.sync;
+            this.disposables.push(res);
+            return res;
+          })
+        : Promise.resolve({
+            loaded: [],
+            failed: [],
+            mountedCount: 0,
+            sync: () => {},
+            dispose: () => {},
+          });
+  }
+
+  syncHeroMechanisms(): void {
+    this.mechanismsSync();
   }
 
   private buildColliderHelpers(): void {
@@ -975,6 +1009,7 @@ export class BlockoutScene {
     this.keyroomUnit.setDoorsShut(keyDoorsShut, keyDoorsShut);
     this.keyroomUnit.setKeyTaken(m.keyTaken);
     this.keyroomUnit.setTorchesLit(m.keyRoomWallTorchesLit[0] || m.keyRoomWallTorchesLit[1]);
+    this.mechanismsSync();
 
     // Area 7 (gallery + scorpion): wall torches and articulated scorpion position & defeated tilt
     this.galleryUnit.setLitTorches(m.galleryTorchesLit, this.simTimeS);
