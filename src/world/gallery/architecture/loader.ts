@@ -428,6 +428,13 @@ export async function loadGalleryArchitecture(
     : null;
   const openingShare = (flags: readonly boolean[]): number =>
     Math.min(1, flags.filter(Boolean).length / 6);
+  const webMaterials: THREE.MeshBasicMaterial[] = [];
+  const setWebLight = (flags: readonly boolean[]): void => {
+    const share = openingShare(flags);
+    const k = share > 0 ? GALLERY_POLISH.cobwebFloorShare + (1 - GALLERY_POLISH.cobwebFloorShare) * share : 0;
+    const c = GALLERY_POLISH.cobwebColor;
+    for (const m of webMaterials) m.color.setRGB(c[0] * k, c[1] * k, c[2] * k);
+  };
   const byPart = new Map<string, ArchPlacement[]>();
   for (const p of placement.placements) {
     const list = byPart.get(p.part) ?? [];
@@ -495,6 +502,10 @@ export async function loadGalleryArchitecture(
               ? [0.045, 0.645, 0.245, 0.925]
               : undefined,
       });
+      if (partName === 'wall_side' || partName === 'end_wall' || partName === 'floor') {
+        // deeper relief: the walls' carved figures and the floor's joints and chips stand out more
+        material.normalScale.set(GALLERY_POLISH.reliefNormalScale, GALLERY_POLISH.reliefNormalScale);
+      }
       if (partName === 'floor' || partName === 'sand') {
         const tint = partName === 'floor' ? GALLERY_POLISH.floorTint : GALLERY_POLISH.sandTint;
         material.color.setRGB(tint[0], tint[1], tint[2]);
@@ -506,17 +517,30 @@ export async function loadGalleryArchitecture(
         // cobwebs: fully there and lifted, so they read against the dark between pillars
         material.opacity = 1.0;
         material.color.setScalar(Math.max(GALLERY_LIGHTING_CONFIG.cobwebLift, 3.4));
-        // a web also catches the live lights (the walker's torch, its pillar's torch) as pale thread
-        material.roughness = 0.6;
-        material.metalnessMap = null;
-        material.metalness = 0.0;
+      }
+      // Cobwebs read as pale thread in the firelight: their own plain material over the same map, its colour
+      // following how many torches burn (none lit: black). The baked sheets leave them unseen at gallery.look.
+      let drawMaterial: THREE.Material = material;
+      if (def.alpha) {
+        const web = new THREE.MeshBasicMaterial({
+          name: `arch_${partName}_thread_mat`,
+          map: albedo,
+          transparent: true,
+          alphaTest: 0.03,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+          color: new THREE.Color(0, 0, 0),
+        });
+        webMaterials.push(web);
+        disposables.push(web);
+        drawMaterial = web;
       }
       if (!def.alpha) {
         envCapture.registerMaterial(material);
       }
       disposables.push(material);
 
-      const mesh = new THREE.InstancedMesh(geom, material, placings.length);
+      const mesh = new THREE.InstancedMesh(geom, drawMaterial, placings.length);
       mesh.name = `arch_${partName}`;
       const rects = new Float32Array(placings.length * 4);
       const offs = new Float32Array(placings.length * 2);
@@ -555,6 +579,7 @@ export async function loadGalleryArchitecture(
     opening.update(0, openingShare(startLit));
     disposables.push(opening);
   }
+  setWebLight(startLit);
 
   // The first mesh that is drawn sums the sheets before the hall reads them, and updates the room capture.
   for (const mesh of meshes) {
@@ -594,6 +619,7 @@ export async function loadGalleryArchitecture(
     setLitTorches(litFlags, timeS);
     setGalleryPolishLit(polishUniforms, litFlags);
     opening?.update(timeS, openingShare(litFlags));
+    setWebLight(litFlags);
   };
   onLayerHere = () => {
     envCapture.markDirty();

@@ -29,10 +29,15 @@ export const GALLERY_POLISH = {
   plinthContactReachM: 0.34,
   /** Contact shade on a plinth's top round the king's base: half-size of the base (m), keep, reach. */
   kingBaseHalfM: [0.47, 0.4] as readonly [number, number],
-  kingContactKeep: 0.3,
-  kingContactReachM: 0.13,
+  kingContactKeep: 0.25,
+  kingContactReachM: 0.22,
   /** How far a king stands from its plinth's middle toward the wall (m). */
   kingInsetM: 0.3,
+  /** Cobwebs: thread colour in full firelight, and the share of it left with one torch lit (none lit: none). */
+  cobwebColor: [0.62, 0.5, 0.36] as readonly [number, number, number],
+  cobwebFloorShare: 0.25,
+  /** Normal-map strength on the side walls, the end wall and the floor (1 is as baked). */
+  reliefNormalScale: 1.9,
   /** Top of a plinth (world y): floor -3.5 plus the block's 0.7 m. */
   plinthTopY: -2.8,
   /** The crack: ceiling height, how far the lips hang, how far they reach to each side. */
@@ -294,8 +299,8 @@ export function createGalleryCeilingOpening(
   const y0 = origin[1] - 0.004;
   const pos: number[] = [];
   const col: number[] = [];
-  const stoneUnder: [number, number, number] = [0.007, 0.009, 0.018];
-  const stoneEdge: [number, number, number] = [0.002, 0.003, 0.006];
+  const stoneUnder: [number, number, number] = [0.016, 0.019, 0.036];
+  const stoneEdge: [number, number, number] = [0.012, 0.014, 0.027];
   const innerTop: [number, number, number] = [0.2, 0.1, 0.04];
   const innerLow: [number, number, number] = [0.035, 0.018, 0.008];
   const gapCol: [number, number, number] = [0.34, 0.19, 0.08];

@@ -1,0 +1,81 @@
+import { describe, expect, it } from 'vitest';
+import * as THREE from 'three';
+import {
+  createGalleryCeilingOpening,
+  createGalleryPolishUniforms,
+  GALLERY_PLINTH_GRID,
+  GALLERY_POLISH,
+  galleryCrackStations,
+  galleryPoolGainAt,
+  seatKingOnPlinth,
+  setGalleryPolishLit,
+} from './polish';
+import { GALLERY_TORCHES, LOOK_SAMPLE_TORCHES_LIT } from './spec';
+
+describe('gallery light and air polish (in work)', () => {
+  it('gathers the floor light into pools: high beside a lit torch, low between pools and at the dark far end', () => {
+    const lit = [...LOOK_SAMPLE_TORCHES_LIT];
+    const litTorch = GALLERY_TORCHES.find((t) => lit[t.index])!;
+    const unlit = GALLERY_TORCHES.filter((t) => !lit[t.index]);
+    expect(unlit.length).toBeGreaterThan(0);
+    const farZ = Math.min(...unlit.map((t) => t.firePoint[2]));
+    const atTorch = galleryPoolGainAt(litTorch.firePoint[0] * GALLERY_POLISH.poolInsetShare, litTorch.firePoint[2], lit);
+    const farEnd = galleryPoolGainAt(0, farZ, lit);
+    expect(atTorch).toBeGreaterThan(1.5);
+    expect(farEnd).toBeLessThan(GALLERY_POLISH.poolLow + 0.05);
+    // no torch lit: no pool anywhere
+    expect(galleryPoolGainAt(0, litTorch.firePoint[2], lit.map(() => false))).toBe(GALLERY_POLISH.poolLow);
+  });
+
+  it('marks a pool for each lit torch only and keeps unused plinth slots out of reach', () => {
+    const u = createGalleryPolishUniforms([{ x: -3.45, z: -75.4, halfX: 0.8, halfZ: 0.6 }]);
+    expect(u.uPoolTorch.value).toHaveLength(16);
+    expect(u.uPoolPlinth.value).toHaveLength(16);
+    expect(u.uPoolTorch.value.every((v) => v.z === 0)).toBe(true);
+    setGalleryPolishLit(u, LOOK_SAMPLE_TORCHES_LIT);
+    GALLERY_TORCHES.forEach((t, i) => expect(u.uPoolTorch.value[i].z).toBe(LOOK_SAMPLE_TORCHES_LIT[t.index] ? 1 : 0));
+    expect(u.uPoolPlinth.value[1].y).toBeGreaterThan(1e5);
+  });
+
+  it('builds the crack with depth: lips hang under the ceiling, the gap lies back at the ceiling, same for a seed', () => {
+    const a = createGalleryCeilingOpening(7);
+    const b = createGalleryCeilingOpening(7);
+    const stone = a.group.getObjectByName('gallery_ceiling_opening_stone') as THREE.Mesh;
+    const box = (stone.geometry as THREE.BufferGeometry).boundingBox!;
+    expect(box.max.y).toBeLessThanOrEqual(GALLERY_POLISH.ceilingY);
+    expect(box.max.y - box.min.y).toBeGreaterThan(0.12); // not a flat line
+    expect(box.max.z - box.min.z).toBeGreaterThan(10);
+    expect(galleryCrackStations(7, [0, 3, -87.35])).toEqual(b.stations);
+    expect(a.stations.every((s) => s.half > 0.02 && s.half < 0.3)).toBe(true);
+    expect(a.triangles).toBeGreaterThan(100);
+    // nothing gives light while no torch burns
+    const shaft = a.group.getObjectByName('gallery_ceiling_opening_shaft_0') as THREE.Mesh;
+    expect((shaft.material as THREE.ShaderMaterial).uniforms.uShare.value).toBe(0);
+    a.update(1, 1);
+    expect((shaft.material as THREE.ShaderMaterial).uniforms.uShare.value).toBeGreaterThan(0);
+    a.dispose();
+    b.dispose();
+  });
+
+  it('seats a king whose base overhangs inside its plinth top and leaves a seated one alone', () => {
+    const G = GALLERY_PLINTH_GRID;
+    const make = (x: number, z: number): THREE.Group => {
+      const root = new THREE.Group();
+      const base = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.05, 0.8));
+      const body = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.6, 1.4)); // arms may overhang; only the foot counts
+      body.position.y = 1.4;
+      root.add(base, body);
+      root.position.set(x, -2.775, z);
+      return root;
+    };
+    const over = make(G.x + 0.55, G.z0 - G.stepZ + 0.4);
+    const res = seatKingOnPlinth(over)!;
+    expect(res.plinth).toEqual([G.x, G.z0 - G.stepZ]);
+    expect(res.wider).toBe(false);
+    expect(over.position.x + 0.45).toBeLessThanOrEqual(G.x + G.halfX - 0.03 + 1e-6);
+    expect(over.position.z + 0.4).toBeLessThanOrEqual(G.z0 - G.stepZ + G.halfZ - 0.03 + 1e-6);
+    const fine = make(-G.x, G.z0);
+    const res2 = seatKingOnPlinth(fine)!;
+    expect(res2.movedM).toEqual([0, 0]);
+  });
+});

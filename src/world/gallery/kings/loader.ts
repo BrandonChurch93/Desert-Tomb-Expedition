@@ -12,6 +12,17 @@
 
 import * as THREE from 'three';
 import { seatKingOnPlinth } from '../polish';
+
+/** Keeps what the seating found for each king where a still's page can read it (window.__DTE_GALLERY_KING_SEATS__). */
+function reportSeat(id: string, root: THREE.Object3D): void {
+  if (typeof window === 'undefined') return;
+  const w = window as unknown as { __DTE_GALLERY_KING_SEATS__?: Record<string, unknown> };
+  w.__DTE_GALLERY_KING_SEATS__ = { ...(w.__DTE_GALLERY_KING_SEATS__ ?? {}), [id]: root.userData.seat };
+  const seat = root.userData.seat as { movedM: readonly [number, number]; wider: boolean } | null;
+  if (seat && (seat.movedM[0] !== 0 || seat.movedM[1] !== 0)) {
+    console.info(`[gallery.kings] seated ${id}: moved ${seat.movedM[0].toFixed(3)}, ${seat.movedM[1].toFixed(3)} m${seat.wider ? ' (foot wider than the top: centred)' : ''}`);
+  }
+}
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
   applyGalleryFireLight,
@@ -623,11 +634,14 @@ function buildFarBayKingClone(
     );
     root.rotation.order = 'YXZ';
     root.rotation.set(0, p.turnYDeg * DEG2RAD, p.tiltZDeg * DEG2RAD);
-    // every upright king stands squarely inside its plinth's top (polish.ts measures the foot of the mesh)
-    if (p.tiltZDeg === 0) root.userData.seat = seatKingOnPlinth(root);
   } else if (cloneSpec.worldTranslateZ !== undefined) {
     root.position.set(0, 0, cloneSpec.worldTranslateZ);
     root.rotation.set(0, 0, 0);
+  }
+  // every upright king stands squarely inside its plinth's top (polish.ts measures the foot of the mesh)
+  if ((cloneSpec.localOriginPlacement?.tiltZDeg ?? 0) === 0) {
+    root.userData.seat = seatKingOnPlinth(root);
+    reportSeat(cloneSpec.id, root);
   }
 
   const spec: InWorkKingSpec = {
@@ -851,8 +865,11 @@ async function loadSingleKing(
     );
     root.rotation.order = 'YXZ';
     root.rotation.set(0, p.turnYDeg * DEG2RAD, p.tiltZDeg * DEG2RAD);
-    // every upright king stands squarely inside its plinth's top (polish.ts measures the foot of the mesh)
-    if (p.tiltZDeg === 0) root.userData.seat = seatKingOnPlinth(root);
+  }
+  // every upright king stands squarely inside its plinth's top (polish.ts measures the foot of the mesh)
+  if ((spec.localOriginPlacement?.tiltZDeg ?? 0) === 0) {
+    root.userData.seat = seatKingOnPlinth(root);
+    reportSeat(spec.id, root);
   }
 
   let hookedRenderer = false;
