@@ -913,7 +913,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder` (own machine): running r17B weathering (torch soot & plaster cracks on columns/walls, chipped dusty plinths, micro-chipped slabs & granular rippled sand) to ~12:14 PM MT.
+- `/root/gallery_bay1_blender_builder` (own machine): r17B weathering (`1afa6987`, torch soot/plaster cracks, chipped dusty plinths, granular rippled sand, 531/531 tests) merged; idle.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
 - `/root/ruling_audit_and_gate_builder` (own machine): Task 48 (`ddda3279`, unified r16: 531/531 tests, gate 26 PASS/0 FAIL, look dE 8.45/7.52, test 9.42/9.01, dark mean L 21.7/22.7) merged; idle.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
@@ -1881,6 +1881,7 @@ none
   - 11:54 AM MT: King 2 Take 1 (f2ad68e) blind reviews vs T-D: 3.8 & 4.2/10 standalone, 4.8 & 5.0/10 closeness; dispatched Take 2 (face/beard/horns, pose/props, cohesive gold & jewel scales).
   - 11:56 AM MT: r16 blind reviews (ddda3279): 5.4-6.3 standalone (new high 6.3!), 5.8-6.1 vs S08 (look dE 8.45/7.52, test 9.42/9.01, dark mean L); dispatched r17A lighting & r17B weathering.
   - 12:09 PM MT: inspected r17A Take 1 (87934619: look mean L 26.38 vs 26.43, test dE 8.00/7.19 -1.42, low cobwebs visible; Take 2 rendering ~12:16); Status 98 (12:10 PM MT).
+  - 12:12 PM MT: merged Gallery r17B weathering (1afa6987: torch soot & plaster fissures, chipped dusty sandstone plinths, granular rippled sand, 531/531 tests); waiting on r17A Take 2 (~12:16) & King 2 Take 2 blind reviews.
 
 ## From planning (Dec 1, 2026)
 
