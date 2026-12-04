@@ -6,6 +6,7 @@ import { resolve } from 'node:path';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import {
+  HERO_PROPS_BASE_URL,
   HERO_TOOLS_BASE_URL,
   HERO_TOOL_SPECS,
   upgradeBlockoutToolsInBrowser,
@@ -13,36 +14,54 @@ import {
   type HeroToolManifest,
   type LoadedHeroTool,
 } from './heroLoader';
-import { buildPitchTorch, buildPryBar, buildSunDisc } from './models';
+import { buildExplorerBrush, buildPitchTorch, buildPryBar, buildSunDisc } from './models';
 
 const PUBLIC_TOOLS_DIR = resolve(process.cwd(), 'public/assets/tools');
+const PUBLIC_PROPS_DIR = resolve(process.cwd(), 'public/assets/props');
 
 describe('src/hands/heroLoader.ts — Hero Interactive Tools manifests & browser upgrade', () => {
-  it('defines specs for torch, prybar, and disc with valid on-disk GLBs, 1024x1024 PBR maps, and manifests', () => {
+  it('defines specs for torch, prybar, disc, and brush with valid on-disk GLBs, 1024x1024 PBR maps, and manifests', () => {
     expect(HERO_TOOLS_BASE_URL).toBe('/assets/tools');
-    expect(HERO_TOOL_SPECS.map((s) => s.id)).toEqual(['torch', 'prybar', 'disc']);
+    expect(HERO_PROPS_BASE_URL).toBe('/assets/props');
+    expect(HERO_TOOL_SPECS.map((s) => s.id)).toEqual(['torch', 'prybar', 'disc', 'brush']);
 
     for (const spec of HERO_TOOL_SPECS) {
-      const glbPath = resolve(PUBLIC_TOOLS_DIR, spec.glb);
-      const albPath = resolve(PUBLIC_TOOLS_DIR, spec.albedo);
-      const nrmPath = resolve(PUBLIC_TOOLS_DIR, spec.normal);
-      const ormPath = resolve(PUBLIC_TOOLS_DIR, spec.orm);
-      const manifestPath = resolve(PUBLIC_TOOLS_DIR, spec.manifest);
+      const baseDir = spec.baseUrl === HERO_PROPS_BASE_URL ? PUBLIC_PROPS_DIR : PUBLIC_TOOLS_DIR;
+      const glbPath = resolve(baseDir, spec.glb);
+      const albPath = resolve(baseDir, spec.albedo);
+      const nrmPath = resolve(baseDir, spec.normal);
+      const ormPath = resolve(baseDir, spec.orm);
+      const manifestPath = resolve(baseDir, spec.manifest);
 
       for (const p of [glbPath, albPath, nrmPath, ormPath, manifestPath]) {
         expect(existsSync(p), `Missing hero tool artifact: ${p}`).toBe(true);
         expect(statSync(p).size, `Empty hero tool artifact: ${p}`).toBeGreaterThan(0);
       }
 
-      const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as HeroToolManifest;
-      expect(manifest.id).toBe(spec.id);
-      expect(manifest.builtBy).toBe('blender');
-      expect(manifest.maps.resolution).toBe(1024);
-      expect(manifest.metrics.triangles).toBeGreaterThan(200);
-      expect(manifest.metrics.triangles).toBeLessThanOrEqual(6000);
-      expect(manifest.metrics.drawCalls).toBeLessThanOrEqual(2);
-      expect(manifest.metrics.emissive).toBe(false);
-      expect(manifest.bboxMeters.size.every((v) => Number.isFinite(v) && v > 0)).toBe(true);
+      if (spec.id === 'brush') {
+        const propsManifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as {
+          textureResolution: number;
+          emissive: boolean;
+          props: Record<string, { triangles: number; drawCalls: number; emissive: boolean }>;
+        };
+        const brushMeta = propsManifest.props.brush;
+        expect(propsManifest.textureResolution).toBe(1024);
+        expect(propsManifest.emissive).toBe(false);
+        expect(brushMeta.triangles).toBeGreaterThan(200);
+        expect(brushMeta.triangles).toBeLessThanOrEqual(4000);
+        expect(brushMeta.drawCalls).toBe(1);
+        expect(brushMeta.emissive).toBe(false);
+      } else {
+        const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as HeroToolManifest;
+        expect(manifest.id).toBe(spec.id);
+        expect(manifest.builtBy).toBe('blender');
+        expect(manifest.maps.resolution).toBe(1024);
+        expect(manifest.metrics.triangles).toBeGreaterThan(200);
+        expect(manifest.metrics.triangles).toBeLessThanOrEqual(6000);
+        expect(manifest.metrics.drawCalls).toBeLessThanOrEqual(2);
+        expect(manifest.metrics.emissive).toBe(false);
+        expect(manifest.bboxMeters.size.every((v) => Number.isFinite(v) && v > 0)).toBe(true);
+      }
     }
   });
 
@@ -50,11 +69,13 @@ describe('src/hands/heroLoader.ts — Hero Interactive Tools manifests & browser
     const torch = buildPitchTorch({ seed: 1922 });
     const prybar = buildPryBar({ seed: 1922 });
     const disc = buildSunDisc({ seed: 1922 });
+    const brush = buildExplorerBrush({ seed: 1922 });
 
     const roots = new Map([
       ['torch', torch.root],
       ['prybar', prybar.root],
       ['disc', disc.root],
+      ['brush', brush.root],
     ] as const);
 
     try {
@@ -99,6 +120,7 @@ describe('src/hands/heroLoader.ts — Hero Interactive Tools manifests & browser
       torch.dispose();
       prybar.dispose();
       disc.dispose();
+      brush.dispose();
     }
   });
 

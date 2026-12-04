@@ -1,0 +1,289 @@
+{
+  "unit": "escape",
+  "areaId": "9",
+  "builtBy": "blender",
+  "blenderVersion": "4.5.17 LTS",
+  "totals": {
+    "assets": 7,
+    "triangles": 14454,
+    "drawCalls": 7,
+    "glbMb": 1.294,
+    "textureMb": 15.806,
+    "emissive": false
+  },
+  "assets": [
+    {
+      "id": "fractured_lintels",
+      "description": "Fractured golden-ochre sandstone tomb lintels with carved star frieze relief (SR4 13a & Area 4)",
+      "glb": "fractured_lintels.glb",
+      "glbBytes": 111172,
+      "maps": {
+        "albedo": "maps/fractured_lintels_albedo.png",
+        "normal": "maps/fractured_lintels_normal.png",
+        "orm": "maps/fractured_lintels_orm.png",
+        "resolution": 1024,
+        "bytes": 2011709
+      },
+      "metrics": {
+        "triangles": 1158,
+        "vertices": 665,
+        "drawCalls": 1,
+        "emissive": false,
+        "aoMean": 0.405,
+        "roughnessMean": 0.561,
+        "metallicMean": 0.0
+      },
+      "bboxMeters": {
+        "min": [
+          -3.7759,
+          -3.6075,
+          -40.2333
+        ],
+        "max": [
+          1.2989,
+          4.0882,
+          0.7948
+        ],
+        "size": [
+          5.0748,
+          7.6956,
+          41.0281
+        ]
+      }
+    },
+    {
+      "id": "falling_blocks",
+      "description": "Chiseled sandstone ceiling coffer slab with indigo/gold star plaster and stepped cleavage ledges (SR3 12)",
+      "glb": "falling_blocks.glb",
+      "glbBytes": 77028,
+      "maps": {
+        "albedo": "maps/falling_blocks_albedo.png",
+        "normal": "maps/falling_blocks_normal.png",
+        "orm": "maps/falling_blocks_orm.png",
+        "resolution": 1024,
+        "bytes": 2965466
+      },
+      "metrics": {
+        "triangles": 748,
+        "vertices": 380,
+        "drawCalls": 1,
+        "emissive": false,
+        "aoMean": 0.406,
+        "roughnessMean": 0.724,
+        "metallicMean": 0.0
+      },
+      "bboxMeters": {
+        "min": [
+          -0.5478,
+          -0.2242,
+          -0.4805
+        ],
+        "max": [
+          0.5425,
+          0.4041,
+          0.4752
+        ],
+        "size": [
+          1.0903,
+          0.6283,
+          0.9557
+        ]
+      }
+    },
+    {
+      "id": "broken_pillar_drums",
+      "description": "Cracked and spalled golden sandstone pillar drums with chiseled masonry chips (SR3 12 & Area 4)",
+      "glb": "broken_pillar_drums.glb",
+      "glbBytes": 154676,
+      "maps": {
+        "albedo": "maps/broken_pillar_drums_albedo.png",
+        "normal": "maps/broken_pillar_drums_normal.png",
+        "orm": "maps/broken_pillar_drums_orm.png",
+        "resolution": 1024,
+        "bytes": 3021183
+      },
+      "metrics": {
+        "triangles": 1528,
+        "vertices": 780,
+        "drawCalls": 1,
+        "emissive": false,
+        "aoMean": 0.712,
+        "roughnessMean": 0.609,
+        "metallicMean": 0.0
+      },
+      "bboxMeters": {
+        "min": [
+          -3.3785,
+          -3.8037,
+          -96.5253
+        ],
+        "max": [
+          3.9836,
+          -2.1138,
+          -44.2798
+        ],
+        "size": [
+          7.3621,
+          1.6899,
+          52.2455
+        ]
+      }
+    },
+    {
+      "id": "doorway_masonry",
+      "description": "Collapsing Tomb Front doorway ashlar masonry pile (24 beveled sandstone blocks & broken friezes) + 2 court monoliths (SR4 13a)",
+      "glb": "doorway_masonry.glb",
+      "glbBytes": 660904,
+      "maps": {
+        "albedo": "maps/doorway_masonry_albedo.png",
+        "normal": "maps/doorway_masonry_normal.png",
+        "orm": "maps/doorway_masonry_orm.png",
+        "resolution": 1024,
+        "bytes": 2261745
+      },
+      "metrics": {
+        "triangles": 6566,
+        "vertices": 3425,
+        "drawCalls": 1,
+        "emissive": false,
+        "aoMean": 0.423,
+        "roughnessMean": 0.496,
+        "metallicMean": 0.0
+      },
+      "bboxMeters": {
+        "min": [
+          -2.4407,
+          -1.2933,
+          0.3799
+        ],
+        "max": [
+          3.4057,
+          1.4223,
+          9.6373
+        ],
+        "size": [
+          5.8464,
+          2.7155,
+          9.2573
+        ]
+      }
+    },
+    {
+      "id": "sand_mounds",
+      "description": "Wind-rippled sand-avalanche floor cones and Tomb Front doorway avalanche drift (SR3 12 & SR4 13a)",
+      "glb": "sand_mounds.glb",
+      "glbBytes": 30076,
+      "maps": {
+        "albedo": "maps/sand_mounds_albedo.png",
+        "normal": "maps/sand_mounds_normal.png",
+        "orm": "maps/sand_mounds_orm.png",
+        "resolution": 1024,
+        "bytes": 2442434
+      },
+      "metrics": {
+        "triangles": 1248,
+        "vertices": 674,
+        "drawCalls": 1,
+        "emissive": false,
+        "aoMean": 0.576,
+        "roughnessMean": 0.591,
+        "metallicMean": 0.0
+      },
+      "bboxMeters": {
+        "min": [
+          -3.2938,
+          -3.5,
+          -95.9266
+        ],
+        "max": [
+          3.7361,
+          0.36,
+          4.5424
+        ],
+        "size": [
+          7.0299,
+          3.86,
+          100.4691
+        ]
+      }
+    },
+    {
+      "id": "doorway_frame",
+      "description": "Fractured golden sandstone doorway jambs and split cavetto headers for Gallery exit and Tomb Front",
+      "glb": "doorway_frame.glb",
+      "glbBytes": 221112,
+      "maps": {
+        "albedo": "maps/doorway_frame_albedo.png",
+        "normal": "maps/doorway_frame_normal.png",
+        "orm": "maps/doorway_frame_orm.png",
+        "resolution": 1024,
+        "bytes": 1025853
+      },
+      "metrics": {
+        "triangles": 2160,
+        "vertices": 1120,
+        "drawCalls": 1,
+        "emissive": false,
+        "aoMean": 0.343,
+        "roughnessMean": 0.454,
+        "metallicMean": 0.0
+      },
+      "bboxMeters": {
+        "min": [
+          -2.2416,
+          -3.4976,
+          -70.9573
+        ],
+        "max": [
+          2.2432,
+          4.0479,
+          0.6767
+        ],
+        "size": [
+          4.4849,
+          7.5455,
+          71.6339
+        ]
+      }
+    },
+    {
+      "id": "toppling_column",
+      "description": "Sculpted 3-drum fractured sandstone temple column & carved broken lintel capital for S12 aisle collapse",
+      "glb": "toppling_column.glb",
+      "glbBytes": 102060,
+      "maps": {
+        "albedo": "maps/toppling_column_albedo.png",
+        "normal": "maps/toppling_column_normal.png",
+        "orm": "maps/toppling_column_orm.png",
+        "resolution": 1024,
+        "bytes": 2845827
+      },
+      "metrics": {
+        "triangles": 1046,
+        "vertices": 549,
+        "drawCalls": 1,
+        "emissive": false,
+        "aoMean": 0.374,
+        "roughnessMean": 0.635,
+        "metallicMean": 0.0
+      },
+      "bboxMeters": {
+        "min": [
+          -0.6135,
+          0.0,
+          -0.5415
+        ],
+        "max": [
+          0.7177,
+          3.2509,
+          0.5792
+        ],
+        "size": [
+          1.3312,
+          3.2509,
+          1.1207
+        ]
+      }
+    }
+  ]
+}

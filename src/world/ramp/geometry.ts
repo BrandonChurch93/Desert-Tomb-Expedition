@@ -2,6 +2,8 @@
 // Deterministic from SeededRandom, low-draw-call merged & instanced staging meshes (stand-in), zero bpy.
 
 import * as THREE from 'three';
+import { createSoftMoteGeometry } from '../shared/softMotes';
+import { createTorchPlumeGeometry } from '../shared/softFlames';
 import { SeededRandom } from '../../core/random';
 import type { RampMaterials } from './materials';
 import {
@@ -567,8 +569,8 @@ export function buildRampGeometry(
 
   // 10. Instanced flame cores & outer tongues for 4 fire points (1 brazier + 3 wall torches)
   const flameCount = 1 + RAMP_WALL_TORCHES.length;
-  const coreGeom = new THREE.ConeGeometry(0.055, 0.26, 8);
-  const outerGeom = new THREE.ConeGeometry(0.095, 0.42, 8);
+  const coreGeom = createTorchPlumeGeometry(0.055, 0.26);
+  const outerGeom = createTorchPlumeGeometry(0.095, 0.42);
   disposables.push(coreGeom, outerGeom);
 
   const flameCores = tagMesh(
@@ -713,7 +715,7 @@ export function buildRampGeometry(
 
   // 15. Instanced hanging dust motes in doorway daylight shaft & firelight pools
   const moteRng = rng.fresh('ramp.geom.motes');
-  const moteGeom = new THREE.PlaneGeometry(0.026, 0.026);
+  const moteGeom = createSoftMoteGeometry(0.013);
   disposables.push(moteGeom);
   const dustMotes = tagMesh(
     new THREE.InstancedMesh(moteGeom, materials.dustMote, cfg.dustMoteCount),

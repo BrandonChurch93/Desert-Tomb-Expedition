@@ -2,8 +2,10 @@
 // Pure Three.js, deterministic from seed, staging in code (stand-in), zero bpy, disposes intermediate buffers cleanly.
 
 import * as THREE from 'three';
+import { createSoftMoteGeometry } from '../shared/softMotes';
 import { SeededRandom } from '../../core/random';
 import type { PillarsMaterials } from './materials';
+import { createPlumeCardGeometry } from './softFx';
 import {
   PILLARS_AREA_ID,
   PILLARS_BOUNDS,
@@ -710,27 +712,31 @@ export function buildPillarsGeometry(
     meshes.push(bezelMesh, faceMesh);
   }
 
-  // 2 ceremonial tripod braziers flanking the far door
+  // 2 ceremonial tripod braziers flanking the far door (separate mesh so hero GLB replaces cleanly)
+  const brazierStandInParts: GeometryPart[] = [];
   for (const br of PILLARS_BRAZIERS) {
     const [bx, by, bz] = br.basePos;
     // Wide patinated bronze bowl
-    bronzeStaticParts.push({
+    brazierStandInParts.push({
       geometry: new THREE.CylinderGeometry(0.34, 0.16, 0.24, 12),
       matrix: makeTransform(bx, by + 1.08, bz),
     });
     // Tripod legs + ring
     for (let leg = 0; leg < 3; leg++) {
       const a = (leg / 3) * Math.PI * 2 + 0.4;
-      bronzeStaticParts.push({
+      brazierStandInParts.push({
         geometry: new THREE.CylinderGeometry(0.025, 0.035, 1.06, 6),
         matrix: makeTransform(bx + Math.cos(a) * 0.19, by + 0.52, bz + Math.sin(a) * 0.19, Math.sin(a) * 0.12, 0, -Math.cos(a) * 0.12),
       });
     }
-    bronzeStaticParts.push({
+    brazierStandInParts.push({
       geometry: new THREE.TorusGeometry(0.21, 0.02, 6, 12),
       matrix: makeTransform(bx, by + 0.44, bz, Math.PI / 2, 0, 0),
     });
   }
+  const brazierStandInGeom = mergeGeometryParts(brazierStandInParts);
+  disposables.push(brazierStandInGeom);
+  meshes.push(tagMesh(new THREE.Mesh(brazierStandInGeom, materials.patinatedBronze), 'pillars_braziers_standin', 'prop'));
 
   // 4 wall sconces mounted on outer walls between columns
   for (const sc of PILLARS_SCONCES) {
@@ -882,8 +888,9 @@ export function buildPillarsGeometry(
     });
   }
 
-  const flameCoreGeom = new THREE.ConeGeometry(0.09, 0.34, 6);
-  const flameOuterGeom = new THREE.ConeGeometry(0.16, 0.56, 6);
+  // Upright cards for the plume shader (softFx.ts); each foot sits where the old flame's foot sat
+  const flameCoreGeom = createPlumeCardGeometry(0.34, 1.1, 0.42, 0.05);
+  const flameOuterGeom = createPlumeCardGeometry(0.56, 1.7, 0.72, 0.14);
   disposables.push(flameCoreGeom, flameOuterGeom);
 
   const flameCoreMesh = new THREE.InstancedMesh(flameCoreGeom, materials.flameCore, flameSeeds.length);
@@ -950,7 +957,7 @@ export function buildPillarsGeometry(
     });
   }
 
-  const moteGeom = new THREE.OctahedronGeometry(1.0, 0);
+  const moteGeom = createSoftMoteGeometry(1.0);
   disposables.push(moteGeom);
   const dustMotesMesh = new THREE.InstancedMesh(moteGeom, materials.dustMote, dustMoteSeeds.length);
   meshes.push(tagMesh(dustMotesMesh, 'pillars_dust_motes', 'effect', true));

@@ -116,6 +116,18 @@ async function start() {
     if (engine.blockout?.galleryUnit?.bay1Ready) {
       await engine.blockout.galleryUnit.bay1Ready;
     }
+    // stills wait for the Blender-made parts of the blade bridge and the key room (or for their fallback)
+    if (engine.blockout?.bridgeUnit?.blenderReady) await engine.blockout.bridgeUnit.blenderReady;
+    if (engine.blockout?.keyroomUnit?.blenderReady) await engine.blockout.keyroomUnit.blenderReady;
+    if (engine.blockout?.burialUnit?.chamberReady) {
+      await engine.blockout.burialUnit.chamberReady;
+    }
+    if (engine.blockout?.escapeUnit?.escapeReady) {
+      await engine.blockout.escapeUnit.escapeReady;
+    }
+    if (engine.blockout?.burialUnit?.mummyReady) {
+      await engine.blockout.burialUnit.mummyReady;
+    }
     if (engine.blockout?.scorpionRig?.heroReady) {
       await engine.blockout.scorpionRig.heroReady;
     }
@@ -125,6 +137,23 @@ async function start() {
     if (engine.blockout?.heroToolsReady) {
       await engine.blockout.heroToolsReady;
     }
+    if (engine.blockout?.burialUnit?.maskReady) {
+      await engine.blockout.burialUnit.maskReady;
+    }
+    if (engine.blockout?.worldPropsReady) {
+      await engine.blockout.worldPropsReady;
+    }
+    // Hall of Pillars + Treasury: wait for the Blender-built assets (or their clean fallback) before a still is drawn.
+    await engine.blockout?.pillarsUnit?.blenderReady;
+    await engine.blockout?.treasuryUnit?.blenderReady;
+    if (engine.blockout?.exteriorHorizonReady) {
+      await engine.blockout.exteriorHorizonReady;
+    }
+    if (engine.blockout?.campUnit?.assetsReady) await engine.blockout.campUnit.assetsReady;
+    if (engine.blockout?.frontUnit?.assetsReady) await engine.blockout.frontUnit.assetsReady;
+    if (engine.blockout?.rampUnit?.bakedReady) await engine.blockout.rampUnit.bakedReady;
+    if (engine.blockout?.mechanismsReady) await engine.blockout.mechanismsReady;
+    if (engine.blockout?.corridorsReady) await engine.blockout.corridorsReady;
     if (mode === 'probe') console.info('[probe] thin in Phase 0: no probe is drawn yet; info(), still() and frame() work as in capture');
     return api;
   }

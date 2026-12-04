@@ -2,6 +2,7 @@
 // All textures come from createEscapeTextureAtlas (procedural, deterministic, zero external URLs).
 
 import * as THREE from 'three';
+import { softenMoteMaterial } from '../shared/softMotes';
 import type { EscapeTextureAtlas } from './textures';
 
 export interface EscapeMaterials {
@@ -115,13 +116,15 @@ export function createEscapeMaterials(atlas: EscapeTextureAtlas): EscapeMaterial
     depthWrite: false,
   });
 
-  const debrisSpark = new THREE.MeshBasicMaterial({
-    name: 'escape_debris_spark',
-    color: 0xffc66e,
-    transparent: true,
-    opacity: 0.85,
-    depthWrite: false,
-  });
+  const debrisSpark = softenMoteMaterial(
+    new THREE.MeshBasicMaterial({
+      name: 'escape_debris_spark',
+      color: 0xffc66e,
+      transparent: true,
+      opacity: 0.85,
+      depthWrite: false,
+    }),
+  );
 
   const daylightShaftOuter = new THREE.MeshBasicMaterial({
     name: 'escape_daylight_shaft_outer',

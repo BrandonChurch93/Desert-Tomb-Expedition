@@ -2,6 +2,7 @@
 // Deterministic seeded PRNG, staging-in-code Three.js geometry + PBR textures (stand-in), zero external URLs, zero bpy.
 
 import * as THREE from 'three';
+import { setTorchPlumeTime } from '../shared/softFlames';
 import { hashString, SeededRandom, smoothNoise } from '../../core/random';
 import { buildTreasuryGeometry, countGeometryTriangles, makeTransform } from './geometry';
 import { createTreasuryMaterials } from './materials';
@@ -17,6 +18,13 @@ import {
   type TreasuryTier,
 } from './spec';
 import { createTreasuryTextureAtlas } from './textures';
+import {
+  attachBlenderAsset,
+  defaultBlenderAssetIo,
+  TREASURY_ASSET,
+  type BlenderAssetIo,
+  type LoadedBlenderAsset,
+} from '../pillarsTreasury/blenderAssets';
 
 const DEG2RAD = Math.PI / 180;
 const FLICKER_STREAM = hashString('treasury.sconce.flicker');
@@ -26,6 +34,8 @@ export interface TreasuryBuildOptions {
   readonly tier?: TreasuryTier;
   /** Whether the warm wall sconce starts lit (defaults to true; set false for SP5 dark-start gameplay). */
   readonly sconceLit?: boolean;
+  /** Reads for the Blender-built doorway, chests, vessels, table and sconce; false keeps the code-built unit. Default: the browser's own. */
+  readonly blenderAssets?: BlenderAssetIo | false;
 }
 
 export interface TreasuryBudgetStats {
@@ -47,6 +57,9 @@ export interface TreasuryUnitResult {
   readonly setSconceLit: (lit: boolean) => void;
   readonly setChestOpen: (openProgress: number) => void;
   readonly setWallBrushed: (brushed: boolean) => void;
+  /** Resolves true once the Blender-built asset stands in the group, false when the code-built unit stays (fallback). */
+  readonly blenderReady: Promise<boolean>;
+  readonly getBlenderAsset: () => LoadedBlenderAsset | null;
 }
 
 /**
@@ -108,6 +121,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
   const tmpMatrix = new THREE.Matrix4();
 
   const applySconceState = (t: number): void => {
+    setTorchPlumeTime(materials, t);
     sconceLight.visible = isSconceLit;
     built.flameCoreMesh.visible = isSconceLit;
     built.flameOuterMesh.visible = isSconceLit;
@@ -237,7 +251,19 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     built.wallDustVeilMesh.visible = !brushed;
   };
 
+  let blenderAsset: LoadedBlenderAsset | null = null;
+  let disposed = false;
+  const blenderIo = options.blenderAssets === false ? null : (options.blenderAssets ?? defaultBlenderAssetIo());
+  const blenderReady = attachBlenderAsset(group, TREASURY_ASSET, blenderIo).then((asset) => {
+    if (asset && disposed) asset.dispose();
+    blenderAsset = disposed ? null : asset;
+    return blenderAsset !== null;
+  });
+
   const dispose = (): void => {
+    disposed = true;
+    blenderAsset?.dispose();
+    blenderAsset = null;
     for (const d of built.disposables) d.dispose();
     materials.dispose();
     atlas.dispose();
@@ -253,6 +279,8 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     setSconceLit,
     setChestOpen,
     setWallBrushed,
+    blenderReady,
+    getBlenderAsset: () => blenderAsset,
   };
 }
 
