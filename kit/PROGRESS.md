@@ -914,7 +914,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder` (own machine): running r18B stone/murals (soft sandy floor joints, brighter royal-blue murals & starry ceiling, gilded lotus capitals) to ~12:53 PM MT.
+- `/root/gallery_bay1_blender_builder` (own machine): r18B stone/murals (`4d211026`, test dE 6.05/5.45 all-time best -1.23, sandy joints, royal-blue murals, starry ceiling, gilded capitals, 531/531 tests) merged; idle.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
 - `/root/ruling_audit_and_gate_builder` (own machine): Task 49 (`aa9ae199`, unified r17: 531/531 tests, gate 26 PASS/0 FAIL, look dE 7.67/7.03 mean L 26.33, test 7.28/6.49 best) merged; idle.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
@@ -1889,6 +1889,7 @@ none
   - 12:29 PM MT: King 2 Take 3 (545f4e1) blind reviews vs T-D: 4.2-4.5 standalone, 5.4-5.8 closeness (new closeness high); dispatched Take 4 (clean MPFB face, true lapis beard, smooth arms/hands, gold bezels).
   - 12:30 PM MT: merged Task 49 unified r17 (aa9ae199: 531/531 tests, gate 26 PASS/0 FAIL, look dE 7.67/7.03 mean L 26.33, test 7.28/6.49 new best); spawning 2 blind reviewers.
   - 12:32 PM MT: r17 blind reviews (1f4d491): 5.8-6.2 standalone, 6.2-6.8 vs S08 (best combined; look dE 7.67/7.03, test 7.28/6.49 best); dispatched r18A & r18B; Status 99 (12:33 PM MT).
+  - 12:46 PM MT: merged Gallery r18B stone/murals (4d211026: test dE 6.05/5.45 all-time best -1.23, sandy floor joints, royal-blue murals, brighter stars, gilded capitals, 531/531 tests).
 
 ## From planning (Dec 1, 2026)
 
