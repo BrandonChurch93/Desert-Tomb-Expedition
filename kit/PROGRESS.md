@@ -14,7 +14,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Quality check: not reached
 - Wake-up: paused at 3:41 PM MT on blocked turns; resume returned 409 RUN_ATTRIBUTION_UNAVAILABLE at 8:50 PM MT (`5dbbe003-4439-49f4-8420-344b8c6a1a21`); manager told; builders' reports wake turns.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) Next turn: land Task 45 unified r13 + King 7 Take 4 (~10:16 AM MT -> 2 fresh blind reviewers) & King 6 Rule-16 Take 1 (~10:23 AM MT -> 2 fresh blind reviewers vs T-E).
+  - (1) Next turn: collect r13 blind reviews (23 & 24) -> Status 93 by 10:30 AM MT + r14 hall polish; land King 6 Rule-16 Take 1 (~10:23 AM MT -> 2 blind reviewers vs T-E).
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (4) Reports read against their commits, newest: the bay's (`b4fecd8`, `e89c9d5`), the audit's (`c853208`), the walk helper's (`bbfeb1b`), the kings' (`3c90bb8`, `012e15c`, `daf60e6`, `29cd7e0`), the architecture's (`6d23832`), the headset's (`9fc9382`).
   - (5) The walk helper's ten open points: ruled on by the lead, or mailed to the manager where a rule of addendum 006 is the manager's to read; then its branch taken onto `main`, or its end.
@@ -908,7 +908,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 - `/root/gallery_bay1_blender_builder` (own machine): r13 floor/ceiling/plinth (`12d4995`, sandy crevices, dusty navy ceiling, fine plinths, test dE 7.45/6.25 record, 531/531 tests) merged; idle.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
-- `/root/ruling_audit_and_gate_builder` (own machine): running Task 45 (unified r13 atmosphere 1a338419 + floor/ceiling 12d4995 + King 7 Take 4 167c9863 hash sync, tests, gate & stills) to ~10:16 AM MT.
+- `/root/ruling_audit_and_gate_builder` (own machine): Task 45 (`d20c394`, unified r13 + King 7 Take 4: 531/531 tests, gate 26 PASS/0 FAIL, look dE 7.83/6.68, test dE 7.96/6.68) merged; idle.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): King 7 (`right_1`) rule-16 Take 4 (`167c9863`, best of 5, blind 6.0/6.0 vs T-E; Take 5 scored 6.0/5.5) merged; idle ready.
 - `/root/king2_mpfb_figure_builder` (own machine): King 2 r10b (`46df5e3d`, tight inward-curling ram horns, 531/531 tests, stills unrendered at limit) held unmerged pending visual check; idle.
@@ -1847,6 +1847,7 @@ none
   - 9:59 AM MT: merged Gallery r13 floor/ceiling/plinth (12d4995: sandy crevices, dusty navy ceiling, fine plinths, test dE 7.45/6.25 record); dispatched Task 45 unified r13 + King 7 Take 4; Status 92 (9:59 AM MT).
   - 10:07 AM MT: compaction, the seventy-seventh; the picture check passed. Cut ~10:07 AM MT, Dec 4, after Status 92 (e2cc392) and Task 45 dispatch; card read whole first.
   - 10:08 AM MT: freed 332 MB on lead disk (now 433 MB free): removed delivered out/work/attach/* copies, completed out/work/blind_* review copies, and out/work/sound-tmp scratch; planning untouched.
+  - 10:14 AM MT: merged Task 45 unified r13 + King 7 Take 4 (d20c394: 531/531 tests, gate 26 PASS/0 FAIL, look dE 7.83/6.68, test dE 7.96/6.68 best); spawned 2 blind reviewers (10:14 AM MT).
 
 ## From planning (Dec 1, 2026)
 
