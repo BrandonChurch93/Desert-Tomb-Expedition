@@ -231,7 +231,10 @@ export async function loadEscapeHeroAsset(
     throw new Error(`[escape.heroLoader] no mesh geometry found in ${spec.glb}`);
   }
   const geom: THREE.BufferGeometry = geometry;
-  stripStretchedTriangles(geom, 12);
+  const strippedCount = stripStretchedTriangles(geom, 12);
+  if (strippedCount > 0) {
+    console.warn(`[escape.heroLoader] stripped ${strippedCount} stretched triangle(s) (>12 m) from ${spec.glb}`);
+  }
   if (geom.attributes.uv && !geom.attributes.uv1) {
     geom.setAttribute('uv1', geom.attributes.uv);
   }
