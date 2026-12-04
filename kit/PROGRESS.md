@@ -901,7 +901,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/king3_mpfb_figure_builder` (own machine): Gallery kings smooth satin-gold + sharp cloisonne inlay r2b (`8f65614e`, 506/506 tests) merged onto `main`; idle ready.
 - `/root/gallery_architecture_builder` (own machine): running Gallery light/air r5 (`agent/gallery-light-air-polish-r5`: subtle feathery rays not washing out Bay 3, soft sunlit sand cone no dark ring, feathery sand veil, darker moody ceiling bounce) to ~4:45 AM MT.
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; f18 addendum 2 (`6bb12002`) all green on room-culled `4ad6006`: walk 20/20, seal 18/18, rooms 56/56, messages 51/51 (4x faster); idle ready.
-- `/root/king8_mpfb_figure_builder` (own machine): running `king7` face & blade r5 (`agent/king7-face-blade-r5`: smooth regal symmetrical MPFB face on `king7` + shift right blade clear of chin) to ~4:45 AM MT.
+- `/root/king8_mpfb_figure_builder` (own machine): `king7` face & blade clearance r5 (`ba3be6af`, smooth symmetrical MPFB face, blades clear of chin/jaw) merged onto `main`; idle ready.
 - `/root/king4_mpfb_figure_builder` (own machine): Preview 03 (`b33e9ce2`, 33s 1280x720 30fps silent unified 9-area walk clip, sha256 verified) landed; idle ready.
 
 ## Rounds
@@ -1772,6 +1772,8 @@ none
   - 4:18 AM MT: both fresh blind reviewers scored unified r4 (4ccd4734) 5.0-5.5/10 target, 4.5/10 standalone (up from 4/10); logged r4 faults & dispatched 4 parallel r5 fixes; prepared Status 77.
   - 4:21 AM MT: merged Task 36 (2a1a2288: 525/525 tests PASS, dist-check PASS, gate --phase 3: 26 PASS / 0 FAIL) onto main; 4 Round 5 Gallery branches running.
   - 4:31 AM MT: merged Gallery surface r5 (eaf4f35b: granular sand, matte navy starry ceiling, aged dark-indigo murals, column patina) onto main; 3 other r5 branches running.
+  - 4:33 AM MT: compaction, the seventy-third; the picture check passed. Cut ~4:31 AM MT, Dec 4, right after merging Gallery surface r5 (eaf4f35b); card read whole first.
+  - 4:33 AM MT: merged king7 (right_1) smooth face & blade chin clearance r5 (ba3be6af) onto main; 2 of 4 r5 branches merged, waiting on light/air & rubble/enamel.
 
 ## From planning (Dec 1, 2026)
 
