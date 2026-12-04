@@ -1,5 +1,6 @@
 // The engine of the scaffold: one renderer (the SDK's, with its own loop stopped and stepped by hand), one scene,
 // one sampler, one fixed clock, one state. Every mode and tier draws through drawMoment().
+import { setCarriedFlameBurning } from '../hands/nearLightKnee';
 import { World } from '@iwsdk/core';
 import * as THREE from 'three';
 import { PILLARS_TREASURY_STILL_CAMERAS } from '../world/pillarsTreasury/blenderAssets';
@@ -1025,7 +1026,7 @@ export class Engine {
     const torchRoot = torchAsset.root;
     handsPair.left.toolMount.add(torchRoot);
     torchRoot.visible = true;
-    torchRoot.position.set(0, -0.02, 0);
+    torchRoot.position.set(0, -0.08, 0);
     torchRoot.rotation.set(-0.20, 0.0, 0.08);
     torchAsset.update(timeS, true);
 
@@ -1033,7 +1034,7 @@ export class Engine {
     if (prybarRoot) {
       handsPair.right.toolMount.add(prybarRoot);
       prybarRoot.visible = true;
-      prybarRoot.position.set(0, 0.0, 0);
+      prybarRoot.position.set(0, -0.06, 0);
       prybarRoot.rotation.set(-0.24, -0.35, -0.10);
     }
 
@@ -1077,10 +1078,10 @@ export class Engine {
     const wristRollR = Math.cos(w * 0.5 + Math.PI) * 0.038;
 
     // Frame both hands, full lit torch (grip through flame), and forged pry bar cleanly inside 16:9
-    handsPair.left.root.position.set(-0.22 + swayX, -0.17 + bob * 0.85, -0.54);
+    handsPair.left.root.position.set(-0.22 + swayX, -0.11 + bob * 0.85, -0.54);
     handsPair.left.root.rotation.set(0.14 + wristPitchL, 0.24, -0.12 + wristRollL);
 
-    handsPair.right.root.position.set(0.22 + swayX, -0.17 + bob, -0.52);
+    handsPair.right.root.position.set(0.22 + swayX, -0.11 + bob, -0.52);
     handsPair.right.root.rotation.set(0.14 + wristPitchR, -0.24, 0.12 + wristRollR);
 
     torchAsset.update(PHASE3_STILL_TICK / this.config.clock.tickHz + phaseS, true);
@@ -1095,8 +1096,12 @@ export class Engine {
         p.z + PHASE3_CARRIED_TORCH_OFFSET[2],
       );
       this.carriedTorchLight.visible = true;
+      setCarriedFlameBurning(this.carriedTorchLight.intensity > 0);
     } else if (this.carriedTorchLight) {
       this.carriedTorchLight.visible = false;
+      setCarriedFlameBurning(false);
+    } else {
+      setCarriedFlameBurning(false);
     }
 
     if (this.blockout && this.mountedToolsInHands) {
@@ -1469,14 +1474,18 @@ export class Engine {
     if (view === 'hands.test') {
       // Builder-placed close-up view of walker's hands holding lit torch (left) & pry bar (right)
       // in warm-lit Gallery of Kings on the aisle centerline at walk.eyeHeightM (-3.5 + 1.65 = -1.85).
-      s.mechanisms.galleryTorchesLit = [...LOOK_SAMPLE_TORCHES_LIT];
+      // The wall torches stand unlit, as the walker finds them: with them burning, their light lay so evenly
+      // over the floor that the carried torch added nothing to see (floor beside the walker, measured: the same
+      // with the carried light at 2.6 and at 5.5). Here the carried torch is the light, and its pool can be judged.
+      s.mechanisms.galleryTorchesLit = LOOK_SAMPLE_TORCHES_LIT.map(() => false);
       s.mechanisms.scorpionEmerged = false;
       s.mechanisms.scorpionPosition = [...SCORPION_REST_POS];
       this.syncBlockoutVisuals();
       this.blockout.scorpionRig.resetToRest();
 
-      torchLight.intensity = 2.6;
-      torchLight.distance = 9.5;
+      // strong enough that the floor, plinths and kings beside the walker stand in a warm pool that fades down the aisle
+      torchLight.intensity = 13.0;
+      torchLight.distance = 13.0;
       this.carriedTorchActive = true;
       this.mountToolsInHands(timeS);
       const cam = this.setCamera([0.0, -1.85, -78.2], [0.0, -2.02, -88.2], defaultVfov);
@@ -1509,8 +1518,8 @@ export class Engine {
     // Frame at walk.eyeHeightM (-1.85) on aisle centerline, 7.5 m in front of the scorpion looking down-aisle
     const camPos: [number, number, number] = [0.0, -1.85, scPos.z + 7.5];
     const camTarget: [number, number, number] = [scPos.x, -2.3, scPos.z];
-    torchLight.intensity = 4.2;
-    torchLight.distance = 14.0;
+    torchLight.intensity = 6.5;
+    torchLight.distance = 16.0;
     this.carriedTorchActive = true;
     const cam = this.setCamera(camPos, camTarget, defaultVfov);
     return {

@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { HandGripPose, HandSide } from './models';
+import { HANDS_UNDER_BASKET_SHARE, NEAR_LIGHT_KNEE_CEILING, applyNearLightKnee } from './nearLightKnee';
 
 export const HANDS_ASSETS_BASE_URL = '/assets/hands';
 
@@ -24,6 +25,12 @@ interface MpfbGripSpec {
   // Thumb [01_x, 01_y, 01_z, 02_x, 03_x]
   thumb: readonly [number, number, number, number, number];
 }
+
+/** Roll, inward yaw and upward pitch (radians) of the hand for the two upright grips, and the grip's centre (m, left hand). */
+export const UPRIGHT_GRIP_ROLL = 1.25;
+export const UPRIGHT_GRIP_YAW = 0.22;
+export const UPRIGHT_GRIP_PITCH = 0.10;
+export const UPRIGHT_GRIP_CENTRE: readonly [number, number, number] = [-0.004, -0.034, -0.066];
 
 const MPFB_GRIP_SPECS: Record<HandGripPose, MpfbGripSpec> = {
   relaxed: {
@@ -123,15 +130,17 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
         name: 'explorer_hands_mpfb_pbr',
         map: albedo,
         normalMap: normal,
-        normalScale: new THREE.Vector2(1.6, 1.6),
+        normalScale: new THREE.Vector2(1.0, 1.0),
         aoMap: orm,
-        aoMapIntensity: 1.0,
+        aoMapIntensity: 0.85,
         roughnessMap: orm,
         roughness: 1.0,
         metalnessMap: orm,
         metalness: 1.0,
         envMapIntensity: 0.65,
       });
+      // held beside the flame: keep the lit skin and cuff under the top of the grade so the fingers keep their form
+      applyNearLightKnee(material, NEAR_LIGHT_KNEE_CEILING, HANDS_UNDER_BASKET_SHARE);
       return { material, textures: [albedo, normal, orm] };
     });
   }
@@ -183,6 +192,7 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
   });
 
   const tmpEuler = new THREE.Euler();
+  const tmpVec = new THREE.Vector3();
   const tmpQuat = new THREE.Quaternion();
 
   const setBoneDelta = (name: string, rx: number, ry: number, rz: number): void => {
@@ -195,6 +205,18 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
   };
 
   const applyPose = (pose: HandGripPose): void => {
+    // A torch or a pry bar stands upright in the fist. The MPFB hand rests palm down, so for these two grips the
+    // hand is rolled about the forearm until the palm faces inward and the thumb is on top, and turned a little
+    // toward the eye: the curled fingers and the thumb then wrap the handle on the side the player sees. The
+    // turn is about the grip's own centre, so the handle stays in the fist. The tool mount does not move.
+    if (pose === 'torch' || pose === 'prybar') {
+      group.rotation.set(UPRIGHT_GRIP_PITCH, sgn * UPRIGHT_GRIP_YAW, -sgn * UPRIGHT_GRIP_ROLL, 'XYZ');
+      tmpVec.set(sgn * -UPRIGHT_GRIP_CENTRE[0], UPRIGHT_GRIP_CENTRE[1], UPRIGHT_GRIP_CENTRE[2]);
+      group.position.copy(tmpVec).sub(tmpVec.clone().applyEuler(group.rotation));
+    } else {
+      group.rotation.set(0, 0, 0);
+      group.position.set(0, 0, 0);
+    }
     const spec = MPFB_GRIP_SPECS[pose];
     for (let i = 0; i < FINGER_NAMES.length; i++) {
       const f = FINGER_NAMES[i];
