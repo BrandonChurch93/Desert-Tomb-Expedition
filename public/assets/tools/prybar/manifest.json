@@ -4,7 +4,7 @@
   "builtBy": "blender",
   "blenderVersion": "4.5.17 LTS",
   "glb": "prybar.glb",
-  "glbBytes": 306952,
+  "glbBytes": 339736,
   "maps": {
     "albedo": "maps/prybar_albedo.png",
     "normal": "maps/prybar_normal.png",
@@ -12,29 +12,29 @@
     "resolution": 1024
   },
   "metrics": {
-    "triangles": 4600,
-    "vertices": 2320,
+    "triangles": 5312,
+    "vertices": 2676,
     "drawCalls": 1,
     "emissive": false,
-    "aoMean": 0.566,
-    "roughnessMean": 0.611,
-    "metallicMean": 0.206
+    "aoMean": 0.587,
+    "roughnessMean": 0.32,
+    "metallicMean": 0.254
   },
   "bboxMeters": {
     "min": [
-      -0.0118,
+      -0.0111,
       -0.2403,
-      -0.041
+      -0.0111
     ],
     "max": [
-      0.0118,
+      0.0111,
       0.2457,
       0.0796
     ],
     "size": [
-      0.0236,
+      0.0222,
       0.486,
-      0.1206
+      0.0907
     ]
   }
 }
