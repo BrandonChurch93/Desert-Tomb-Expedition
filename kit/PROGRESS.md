@@ -20,7 +20,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (5) The walk helper's ten open points: ruled on by the lead, or mailed to the manager where a rule of addendum 006 is the manager's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Whether the steps before the cards of 12:48, 1:00, 1:17, 1:29, 6:41 and 9:37 AM MT ran before or after their cuts: looked up in the chat's record.
-  - (11) The seventy-fourth status: the last message of its turn, with the clock's tick, by 3:06 AM MT (30 minutes after the seventy-third's tick) and no sooner than 2:46 AM MT.
+  - (11) The seventy-fifth status: the last message of its turn, with the clock's tick, by 3:38 AM MT (30 minutes after the seventy-fourth's tick) and no sooner than 3:18 AM MT.
   - (17) Kept, not yet shown to Brandon: the bay's flame close and King 1 close of follow-up 27, King 2's face and world still, King 6's world still, closes of Kings 3 and 7, the architecture's broken plinth, older ones.
   - (19) Stills kept, unopened: clays and maps of Kings 2, 3, 6 and 7, King 3's feet, the audit's close of King 1 of task 20, the architecture's close of King 3, older closes and renders.
   - (22) The still tool rebuilds `dist/` only when `src/` changes (MEASURED by two builders): mended in task 10; until then every builder builds fresh before each still; whether earlier stills of the hall were stale: UNKNOWN.
@@ -386,6 +386,7 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 - Dec 4, 2026, 1:48 AM MT (Status 71, Preview 03 + Gallery 7 `built` rows): Preview 03 (Unified Nine-Area World Walk, 33s 1280x720 30fps silent, `out/work/preview03/received/r0063_preview03_unified_world_1280x720.mp4`), Work in Progress 141 (Gallery Hall Look View, 2720x1530, `out/work/integration14/received/r0041_i14_gallery_look.png`), Work in Progress 142 (Burial Chamber Preview Frame, 1280x720, `out/work/preview03/received/r0063_frame_s10.png`), Work in Progress 143 (Dig Camp Preview Frame, 1280x720, `out/work/preview03/received/r0063_frame_s01.png`), with `LOOK` (`Desert Tomb Expedition - R2 1B - 2720x1530.png`).
 - Dec 4, 2026, 2:13 AM MT (Status 72): `Desert Tomb Expedition - Work in Progress 144 - Gallery Kings Detail Polish Round 2 Look - 2720x1530` (`1ad2df35`), `Desert Tomb Expedition - Look Pick - 2720x1530` (`LOOK`), `Desert Tomb Expedition - Work in Progress 145 - Gallery Kings Inlay Close Round 2 - 2720x1530` (`1ad2df35`), `Desert Tomb Expedition - Work in Progress 146 - Gallery Light and Air Polish Round 1 - 2720x1530` (`522f75d`), `Desert Tomb Expedition - Work in Progress 147 - First-Person Hands and Torch Pool Round 1 - 2720x1530` (`462e739d`).
 - Dec 4, 2026, 2:36 AM MT (Status 73): `Desert Tomb Expedition - Work in Progress 148 - Gallery Light Air and Cobwebs Polish Round 2 - 2720x1530` (`b78b7ec`), `Desert Tomb Expedition - Look Pick - 2720x1530` (`LOOK`), `Desert Tomb Expedition - Work in Progress 149 - Gallery Weathered Fresco and Cracked Column Round 2 - 2720x1530` (`01ce1c9f`), `Desert Tomb Expedition - Work in Progress 150 - First-Person Hands Upright Grip and Torch Pool Round 2 - 2720x1530` (`20937312`), `Desert Tomb Expedition - Work in Progress 151 - Hero Giant Scorpion Obsidian Chitin Round 2 - 2720x1530` (`20937312`).
+- Dec 4, 2026, 3:08 AM MT (Status 74): Work in Progress 152 (Gallery Surface Polish Round 3 Look, 2720x1530, `e6512647`), Work in Progress 153 (Gallery Weathered Fresco and Column Close Round 3, 2720x1530, `e6512647`), Work in Progress 154 (Unified First-Person Hands and Torch Pool, 2720x1530, `cfea1c8`), Work in Progress 155 (Unified Hero Giant Scorpion, 2720x1530, `cfea1c8`), and Look Pick (`LOOK`, 2720x1530).
 
 ## Clock
 
@@ -887,7 +888,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder` (own machine): running Gallery surface r3 (`agent/gallery-surface-detail-r3` on `main`: remove spider column cracks, muted plaster frescoes/chevrons, soft floor grout, golden sand, warm plinths, remove pebbles) to ~3:15 AM MT.
+- `/root/gallery_bay1_blender_builder` (own machine): Gallery surface r3 (`e6512647`, clean columns/frescoes/grout/golden sand/plinths) merged onto `main`; idle ready.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
 - `/root/ruling_audit_and_gate_builder` (own machine): Task 34 (`cfea1c8`, 519/519 tests, dist-check PASS, gate 25 PASS/0 FAIL, 4 unified 2720x1530 stills verified) complete; idle ready.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
@@ -1755,6 +1756,7 @@ none
   - 2:48 AM MT: verified & inspected Task 34 unified cfea1c8 stills (519/519 tests, 4/4 sha256); spawned 2 fresh blind reviewers on neutral-named copies of gallery.look & gallery.test vs LOOK & S08.
   - 2:50 AM MT: both fresh blind reviewers scored cfea1c8 4/10 film-match, 5/10 standalone; logged gallery-1..8 in kit/FAULTS.md; dispatched 3 surgical r3 polish branches.
   - 3:07 AM MT: compaction, the seventy-second; the picture check passed. Cut ~2:51 AM MT, Dec 4, right after logging gallery-1..8 in kit/FAULTS.md; card read whole first.
+  - 3:08 AM MT: merged Gallery surface r3 (e6512647: clean hammered columns, muted frescoes/chevrons, soft floor grout, golden sand, warm plinths) onto main; prepared Status 74 (WIP 152-155, LOOK).
 
 ## From planning (Dec 1, 2026)
 
