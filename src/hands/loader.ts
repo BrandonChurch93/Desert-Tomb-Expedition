@@ -123,14 +123,14 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
         name: 'explorer_hands_mpfb_pbr',
         map: albedo,
         normalMap: normal,
-        normalScale: new THREE.Vector2(1.0, 1.0),
+        normalScale: new THREE.Vector2(1.35, 1.35),
         aoMap: orm,
-        aoMapIntensity: 0.72,
+        aoMapIntensity: 0.90,
         roughnessMap: orm,
         roughness: 1.0,
         metalnessMap: orm,
         metalness: 1.0,
-        envMapIntensity: 0.85,
+        envMapIntensity: 0.72,
       });
       return { material, textures: [albedo, normal, orm] };
     });

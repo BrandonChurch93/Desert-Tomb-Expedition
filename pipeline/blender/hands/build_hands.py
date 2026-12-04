@@ -262,6 +262,18 @@ def _extract_hand_mesh(basemesh, side, M, col):
             for name, w in weights.items():
                 vg_map[name].add([new_vi], w / total, "REPLACE")
 
+    # Smooth silhouette pass: 1 Catmull-Clark subdivision level on the MPFB hand/forearm skin
+    # (preserves all 17 vertex groups and UVs cleanly while eliminating polygonal finger/knuckle faceting)
+    bpy.ops.object.select_all(action="DESELECT")
+    obj.select_set(True)
+    bpy.context.view_layer.objects.active = obj
+    sub = obj.modifiers.new(name="SmoothHandSubsurf", type="SUBSURF")
+    sub.subdivision_type = "CATMULL_CLARK"
+    sub.levels = 1
+    sub.render_levels = 1
+    sub.uv_smooth = "PRESERVE_BOUNDARIES"
+    bpy.ops.object.modifier_apply(modifier=sub.name)
+
     return obj
 
 
@@ -384,8 +396,8 @@ def _add_forearm_apparel(hand_obj, side):
         (-0.132, 0.0152),
         (-0.118, 0.0148),
         (-0.109, 0.0112),
-        (-0.108, 0.0038),
-        (-0.122, 0.0018),
+        (-0.108, 0.0022),
+        (-0.124, -0.0015),
     ]
     cuff_rings = []
     for idx_y, (yv, rad_off) in enumerate(cuff_profile):
@@ -404,17 +416,17 @@ def _add_forearm_apparel(hand_obj, side):
         cuff_rings.append(out_ring)
     add_loft_with_uv(cuff_rings, 0.58, 0.98, 0.55, 0.98, mat_idx=1, cap_start=True)
 
-    # 2. WORN DARK-BROWN LEATHER WRIST WRAP / STRAP (two overlapping bands, u=[0.58, 0.98], v=[0.19, 0.51])
+    # 2. WORN DARK-BROWN LEATHER WRIST WRAP / STRAP (two overlapping bands seated flush on wrist skin)
     strap_profile = [
-        (-0.098, 0.0012),
-        (-0.096, 0.0044),
-        (-0.084, 0.0048),
-        (-0.074, 0.0042),
-        (-0.071, 0.0028),
-        (-0.068, 0.0046),
-        (-0.056, 0.0049),
-        (-0.046, 0.0042),
-        (-0.044, 0.0010),
+        (-0.100, -0.0022),
+        (-0.097,  0.0028),
+        (-0.085,  0.0034),
+        (-0.074,  0.0029),
+        (-0.071,  0.0014),
+        (-0.068,  0.0032),
+        (-0.056,  0.0035),
+        (-0.045,  0.0027),
+        (-0.042, -0.0022),
     ]
     strap_rings = []
     for yv, rad_off in strap_profile:
@@ -426,7 +438,7 @@ def _add_forearm_apparel(hand_obj, side):
     cx_b, cz_b = center_at(-0.071)
     outer_dir = Vector((sgn * 0.52, 0.0, 0.854)).normalized()
     hit_b, _, _, _ = bvh.ray_cast(Vector((cx_b, -0.071, cz_b)) + outer_dir * 0.12, -outer_dir, 0.12)
-    b_pos = (hit_b if hit_b is not None else Vector((cx_b, -0.071, cz_b)) + outer_dir * 0.032) + outer_dir * 0.0058
+    b_pos = (hit_b if hit_b is not None else Vector((cx_b, -0.071, cz_b)) + outer_dir * 0.032) + outer_dir * 0.0042
     t_dir = outer_dir.cross(Vector((0.0, 1.0, 0.0))).normalized()
     y_dir = Vector((0.0, 1.0, 0.0))
 
@@ -522,69 +534,95 @@ def _create_procedural_bake_materials():
 
     mix_skin = _mix_rgba(
         nt,
-        col_a=(0.45, 0.27, 0.16, 1.0),  # Palmar warm tan
-        col_b=(0.30, 0.155, 0.085, 1.0),  # Dorsal sun-weathered bronze-tan
+        col_a=(0.28, 0.165, 0.098, 1.0),   # Palmar sun-tanned warm earth
+        col_b=(0.175, 0.092, 0.052, 1.0),  # Deeper dorsal sun-weathered bronze-tan (~25-30% lower luminance)
     )
     nt.links.new(map_z.outputs["Result"], mix_skin.inputs[0])
 
-    # Subtle knuckle warmth + mottling & veins
+    # Subtle knuckle warmth + mottling & dorsal veins
     noise_macro = nt.nodes.new("ShaderNodeTexNoise")
-    noise_macro.inputs["Scale"].default_value = 34.0
-    noise_macro.inputs["Detail"].default_value = 8.0
-    noise_macro.inputs["Roughness"].default_value = 0.65
+    noise_macro.inputs["Scale"].default_value = 38.0
+    noise_macro.inputs["Detail"].default_value = 9.0
+    noise_macro.inputs["Roughness"].default_value = 0.68
     nt.links.new(tc.outputs["Object"], noise_macro.inputs["Vector"])
 
     mix_mottle = _mix_rgba(
         nt,
-        col_a=(0.25, 0.125, 0.072, 1.0),  # Deeper sun-freckled / vein tone
-        col_b=(0.38, 0.21, 0.12, 1.0),    # Warmer knuckle / skin highlight
+        col_a=(0.125, 0.065, 0.036, 1.0),  # Deeper sun-freckled / vein / tendon tone
+        col_b=(0.24, 0.130, 0.075, 1.0),   # Warmer weathered knuckle highlight
     )
     nt.links.new(noise_macro.outputs["Fac"], mix_mottle.inputs[0])
 
-    mix_var = _mix_rgba(nt, blend_type="MIX", fac=0.28)
+    mix_var = _mix_rgba(nt, blend_type="MIX", fac=0.38)
     nt.links.new(mix_skin.outputs[2], mix_var.inputs[6])
     nt.links.new(mix_mottle.outputs[2], mix_var.inputs[7])
 
-    # Desert sand grime settled in skin creases & AO crevices
+    # Deepened desert sand grime & crease shadowing via Cycles AO
     ao_node = nt.nodes.new("ShaderNodeAmbientOcclusion")
     ao_node.samples = 16
-    ao_node.inputs["Distance"].default_value = 0.024
+    ao_node.inputs["Distance"].default_value = 0.042
 
     inv_ao = nt.nodes.new("ShaderNodeMapRange")
-    inv_ao.inputs["From Min"].default_value = 0.52
-    inv_ao.inputs["From Max"].default_value = 0.94
-    inv_ao.inputs["To Min"].default_value = 0.58
+    inv_ao.inputs["From Min"].default_value = 0.45
+    inv_ao.inputs["From Max"].default_value = 0.96
+    inv_ao.inputs["To Min"].default_value = 0.72
     inv_ao.inputs["To Max"].default_value = 0.0
     inv_ao.clamp = True
     nt.links.new(ao_node.outputs["AO"], inv_ao.inputs["Value"])
 
-    mix_dust = _mix_rgba(nt, col_b=(0.24, 0.16, 0.085, 1.0))  # Gritty desert sand/soot in creases
+    mix_dust = _mix_rgba(nt, col_b=(0.095, 0.060, 0.034, 1.0))  # Gritty desert sand/soot in creases
     nt.links.new(inv_ao.outputs["Result"], mix_dust.inputs[0])
     nt.links.new(mix_var.outputs[2], mix_dust.inputs[6])
     nt.links.new(mix_dust.outputs[2], bsdf.inputs["Base Color"])
 
-    # Fine pores & skin micro-wrinkles
+    # Multi-scale skin micro-detail: fine pores + knuckle creases + longitudinal dorsal tendons/veins
     noise_pores = nt.nodes.new("ShaderNodeTexNoise")
-    noise_pores.inputs["Scale"].default_value = 260.0
+    noise_pores.inputs["Scale"].default_value = 280.0
     noise_pores.inputs["Detail"].default_value = 10.0
-    noise_pores.inputs["Roughness"].default_value = 0.72
+    noise_pores.inputs["Roughness"].default_value = 0.74
     nt.links.new(tc.outputs["Object"], noise_pores.inputs["Vector"])
 
-    # Matte weathered skin roughness: 0.66..0.80 (ZERO plastic shine)
+    noise_crease = nt.nodes.new("ShaderNodeTexNoise")
+    noise_crease.inputs["Scale"].default_value = 72.0
+    noise_crease.inputs["Detail"].default_value = 8.0
+    noise_crease.inputs["Roughness"].default_value = 0.65
+    nt.links.new(tc.outputs["Object"], noise_crease.inputs["Vector"])
+
+    vein_wave = nt.nodes.new("ShaderNodeTexWave")
+    vein_wave.wave_type = "BANDS"
+    vein_wave.bands_direction = "X"
+    vein_wave.inputs["Scale"].default_value = 20.0
+    vein_wave.inputs["Distortion"].default_value = 5.5
+    vein_wave.inputs["Detail"].default_value = 4.0
+    nt.links.new(tc.outputs["Object"], vein_wave.inputs["Vector"])
+
+    h_blend1 = nt.nodes.new("ShaderNodeMath")
+    h_blend1.operation = "MULTIPLY_ADD"
+    h_blend1.inputs[1].default_value = 0.55
+    nt.links.new(noise_crease.outputs["Fac"], h_blend1.inputs[0])
+    nt.links.new(noise_pores.outputs["Fac"], h_blend1.inputs[2])
+
+    h_blend2 = nt.nodes.new("ShaderNodeMath")
+    h_blend2.operation = "MULTIPLY_ADD"
+    h_blend2.inputs[1].default_value = 0.35
+    nt.links.new(vein_wave.outputs["Fac"], h_blend2.inputs[0])
+    nt.links.new(h_blend1.outputs["Value"], h_blend2.inputs[2])
+
+    # Matte weathered skin roughness: 0.78..0.85 (ZERO plastic shine under close torchlight)
     rough_map = nt.nodes.new("ShaderNodeMapRange")
     rough_map.inputs["From Min"].default_value = 0.2
     rough_map.inputs["From Max"].default_value = 0.8
-    rough_map.inputs["To Min"].default_value = 0.66
-    rough_map.inputs["To Max"].default_value = 0.80
+    rough_map.inputs["To Min"].default_value = 0.78
+    rough_map.inputs["To Max"].default_value = 0.85
     rough_map.clamp = True
     nt.links.new(noise_pores.outputs["Fac"], rough_map.inputs["Value"])
     nt.links.new(rough_map.outputs["Result"], bsdf.inputs["Roughness"])
     bsdf.inputs["Metallic"].default_value = 0.0
 
     bump_skin = nt.nodes.new("ShaderNodeBump")
-    bump_skin.inputs["Strength"].default_value = 0.28
-    bump_skin.inputs["Distance"].default_value = 0.0014
-    nt.links.new(noise_pores.outputs["Fac"], bump_skin.inputs["Height"])
+    bump_skin.inputs["Strength"].default_value = 0.52
+    bump_skin.inputs["Distance"].default_value = 0.0022
+    nt.links.new(h_blend2.outputs["Value"], bump_skin.inputs["Height"])
     nt.links.new(bump_skin.outputs["Normal"], bsdf.inputs["Normal"])
     mats.append(m_skin)
 
@@ -711,8 +749,8 @@ def _create_procedural_bake_materials():
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
-    bsdf.inputs["Base Color"].default_value = (0.52, 0.35, 0.24, 1.0)
-    bsdf.inputs["Roughness"].default_value = 0.44
+    bsdf.inputs["Base Color"].default_value = (0.30, 0.20, 0.135, 1.0)
+    bsdf.inputs["Roughness"].default_value = 0.55
     bsdf.inputs["Metallic"].default_value = 0.0
     mats.append(m_nails)
 
