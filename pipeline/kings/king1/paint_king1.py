@@ -263,6 +263,18 @@ rtree = cKDTree(rP.astype(np.float64))
 rd, rnb = rtree.query(rP.astype(np.float64), k=60)
 rw = np.exp(-0.5 * (rd / 0.055) ** 2)
 rw /= rw.sum(1, keepdims=True)
+# the torso the robe used to cover: its baked light was the dark under the cloth; it takes the light the cloth had there
+bare_w = g['bare_w']
+bt_ = (bare_w[gold['I']] > 0).any(1)
+others0 = occupancy(prims, 'TEXCOORD_1', LRES, skip={0: bt_})
+br, bc, bv, _ = raster(gold['TEXCOORD_1'], gold['I'][bt_], np.concatenate([gold['POSITION'], bare_w[:, None]], 1).astype(np.float32), LRES, expand=1.5, blocked=others0)
+_, _, rPo, _ = raster(robe['TEXCOORD_1'], robe['I'], g['robe_P_old'].astype(np.float32), LRES, expand=1.5, blocked=others1)
+assert len(rPo) == len(rr)
+bd, bnb = cKDTree(rPo.astype(np.float64)).query(bv[:, :3].astype(np.float64), k=16)
+bwt = np.exp(-0.5 * ((bd - bd[:, :1]) / 0.05) ** 2)
+bwt /= bwt.sum(1, keepdims=True)
+bmix = np.clip(bv[:, 3:4], 0, 1)
+bare_log = []
 sheets = json.load(open(BASE + '/sheets.json'))
 for sh in sheets['sheets']:
     meta = json.load(open(BASE + '/' + sh['file'].replace('.png', '.json')))
@@ -270,10 +282,14 @@ for sh in sheets['sheets']:
     lin = rgbm_decode(img, meta['range'])
     leaf = (lin[opx[nb, 1], opx[nb, 0]] * wgt[..., None]).sum(1)
     rob = (lin[rr, rc][rnb] * rw[..., None]).sum(1)
+    own = lin[br, bc]
+    cloth = (lin[rr, rc][bnb] * bwt[..., None]).sum(1)
+    bare_log.append({'sheet': sh['file'], 'was': own[bmix[:, 0] > 0.9].mean(0).round(4).tolist(), 'cloth': cloth[bmix[:, 0] > 0.9].mean(0).round(4).tolist()})
+    img[br, bc] = rgbm_encode(own * (1 - bmix) + cloth * bmix, meta['range'])
     img[lr, lc] = rgbm_encode(leaf, meta['range'])
     img[rr, rc] = rgbm_encode(rob, meta['range'])
     Image.fromarray(img, 'RGBA').save(OUT + '/' + sh['file'], compress_level=9)
-log['light'] = {'leaf_texels': int(len(lr)), 'robe_texels': int(len(rr))}
+log['light'] = {'leaf_texels': int(len(lr)), 'robe_texels': int(len(rr)), 'bared_torso_texels': int((bmix[:, 0] > 0.9).sum()), 'bared_torso': bare_log}
 
 # ---- write ----
 n0 = len(gold['POSITION'])

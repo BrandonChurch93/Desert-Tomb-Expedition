@@ -25,6 +25,16 @@ LEAVES_PER_ROW = 5                                   # T-D: five tips show acros
 TD_CROWN_FOOT_OVER_HEAD, TD_CROWN_TOP_OVER_HEAD = 1.00, 1.33   # T-D: the crown's width over the head's, at its foot and across its tips
 FEET_GROW = (1.28, 1.16, 1.42)                       # T-D: broad, deep feet that fill the hem's width (along his facing, up, across)
 BEAD_GROW = 1.35
+WRIST_AT, ELBOW_AT, ARM_REACH = 0.225, 0.575, 0.85   # metres along the skin from a fist: the wrist, the elbow, and where the arm ends at the shoulder
+EAR_ROOT, EAR_KEEP = 0.200, 0.45                     # metres from the middle line where an ear begins; how much of its standing-out is kept
+NECK_SHORTER, NECK_SLIMMER = 0.045, 0.88             # T-D: the chin stands 0.012 of the height nearer the shoulders; the neck is 0.043 of the height each side
+SHOULDERS_BROADER, ARMS_FULLER = 1.14, 1.24          # T-D: 0.13 to 0.158 of the height each side from the shoulders to the elbows (he stood 0.118 to 0.139)
+TD_FIST_OUT, FIST_DROP = 0.045, -0.03                # T-D: a fist's middle, of the height, from the middle line; and a little lower on the chest
+TD_DISC_OUT, TD_DISC_DOWN = 0.110, 0.266             # T-D: a disc's middle from the middle line, and down from the crown's tips, of the height
+HAND_TURN_SHARE = 0.5                                # how much of the handle's turn the hand makes at the wrist (the rest the closed fist takes up)
+COLLAR_TOP_DOWN = 0.435                              # metres under the bead band's top where the collar begins on the neck
+COLLAR_LENGTH, COLLAR_V_DEEPER, COLLAR_V_HALF_ANGLE = 0.235, 0.085, 0.75   # T-D: it reaches the shoulders' edge (0.11 of the height) and a V 0.35 of the height down at the front
+TD_ROBE_TOP_DOWN = 0.455                             # T-D: the robe's top edge, down from the crown's tips, of the height
 
 
 def ss(a, b, x):
@@ -162,7 +172,7 @@ for c in np.unique(lab):
     elif ext[1] > 0.4 and ext.max() < 0.7 and m.sum() < 80 and Q[:, 1].max() < 0.0:               # a long thin handle
         fans.setdefault('stick', []).append(c)
 log['fans'] = {'discs': len(fans.get('disc', [])), 'handles': len(fans.get('stick', []))}
-grips = []
+grips, fan_parts = [], []
 for c in fans.get('stick', []):
     m = lab == c
     Q = G[m]
@@ -194,6 +204,7 @@ for c in fans.get('stick', []):
     grips.append(grip + off)
     # the disc that sits on this handle: the nearer one
     best = min(fans.get('disc', []), key=lambda dc: np.linalg.norm(G[lab == dc].mean(0) - tip))
+    fan_parts.append((c, best, axis.copy()))
     md = lab == best
     D = G[md]
     foot = D[np.linalg.norm(D - tip, axis=1).argmin()]
@@ -238,6 +249,269 @@ gold['NORMAL'][moved] = wnormals(Pw)[wid0][moved]
 tg = np.cross(up, gold['NORMAL'][moved])
 tg /= np.maximum(np.linalg.norm(tg, axis=1, keepdims=True), 1e-9)
 gold['TANGENT'][moved, :3] = tg
+# ---- 3d. the upper body after T-D: smaller ears, a shorter and slimmer neck, broad shoulders, full arms, the fists apart on the
+# chest with short handles and the discs outside the shoulders, the robe's top at the elbows, the collar laid on the body ----
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import dijkstra
+bt = float(SOLE_Y + s * (beads_top - SOLE_Y))
+Pw = G[first0].copy()
+nw_ = len(Pw)
+A_ = coo_matrix((np.linalg.norm(Pw[ew[:, 0]] - Pw[ew[:, 1]], axis=1), (ew[:, 0], ew[:, 1])), shape=(nw_, nw_)).tocsr()
+geo = []
+for gp in grips:
+    seeds = np.where(mainw & (np.linalg.norm(Pw - gp, axis=1) < 0.07))[0]
+    geo.append(dijkstra(A_, indices=seeds, min_only=True))
+geo = np.array(geo)
+arm_of = np.where(geo.min(0) < ARM_REACH, geo.argmin(0), -1)          # which arm a welded vertex belongs to (-1: none)
+dgeo = geo.min(0)
+
+
+def lift_widen(Q, arm=False):
+    """The shoulders, chest and arms rise (a shorter neck) and broaden about the middle line; below the elbows it fades out."""
+    Q = Q.copy()
+    fade = 1 - ss(-1.05, -1.5, Q[:, 1]) if not arm else 1.0
+    Q[:, 1] += NECK_SHORTER * ss(bt - 0.36, bt - 0.52, Q[:, 1]) * fade
+    wz = ss(bt - 0.47, bt - 0.60, Q[:, 1]) * fade
+    Q[:, 2] = cz + (1 + (SHOULDERS_BROADER - 1) * wz) * (Q[:, 2] - cz)
+    return Q
+
+
+# the ears lie closer to the head (they stood out beyond the skull's width above them)
+headw = mainw & (Pw[:, 1] > bt - 0.30) & (Pw[:, 1] < bt - 0.03) & (np.abs(Pw[:, 2] - cz) < 0.30)
+dz = Pw[:, 2] - cz
+earm = headw & (np.abs(dz) > EAR_ROOT)
+Pw[earm, 2] = cz + np.sign(dz[earm]) * (EAR_ROOT + EAR_KEEP * (np.abs(dz[earm]) - EAR_ROOT))
+ear_mid_y = float(Pw[earm, 1].mean())
+Pw[earm, 1] = ear_mid_y + (0.75 + 0.25 * np.clip(1 - (np.abs(dz[earm]) - EAR_ROOT) / 0.02, 0, 1)) * (Pw[earm, 1] - ear_mid_y)   # and are shorter
+# the neck: slimmer about its own line
+neckw = mainw & (np.abs(dz) < 0.22) & (Pw[:, 1] > bt - 0.60) & (Pw[:, 1] < bt - 0.33) & (arm_of < 0)
+wn = ss(bt - 0.33, bt - 0.40, Pw[:, 1]) * (1 - ss(bt - 0.47, bt - 0.58, Pw[:, 1])) * neckw
+xn = float(Pw[neckw & (Pw[:, 1] > bt - 0.46), 0].mean())
+Pw[:, 0] = xn + (1 - (1 - NECK_SLIMMER) * wn) * (Pw[:, 0] - xn)
+Pw[:, 2] = cz + (1 - (1 - NECK_SLIMMER) * wn) * (Pw[:, 2] - cz)
+# the body rises and broadens
+Pw[mainw] = lift_widen(Pw[mainw])
+grips2 = [lift_widen(gp[None], arm=True)[0] for gp in grips]
+# the arms: fuller about their own middle line
+for k in range(len(grips)):
+    m = (arm_of == k) & (dgeo > WRIST_AT - 0.025)
+    edges = np.arange(WRIST_AT - 0.025, ARM_REACH + 0.06, 0.05)
+    mids, cen = [], []
+    for lo in edges[:-1]:
+        mm = m & (dgeo >= lo) & (dgeo < lo + 0.05)
+        if mm.sum() > 3:
+            mids.append(lo + 0.025)
+            cen.append(Pw[mm].mean(0))
+    cen = np.array(cen)
+    c_ = np.stack([np.interp(dgeo[m], mids, cen[:, i]) for i in range(3)], 1)
+    wa = ss(WRIST_AT, WRIST_AT + 0.08, dgeo[m]) * (1 - ss(ARM_REACH - 0.20, ARM_REACH, dgeo[m]))
+    Pw[m] = c_ + (1 + (ARMS_FULLER - 1) * wa[:, None]) * (Pw[m] - c_)
+
+
+def rot_to(a, b):
+    v, c = np.cross(a, b), float(a @ b)
+    K = np.array([[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]])
+    return np.eye(3) + K + K @ K / (1 + c)
+
+
+def rot_part(a, b, share):
+    v = np.cross(a, b)
+    ang = np.arctan2(np.linalg.norm(v), a @ b) * share
+    v = v / np.linalg.norm(v)
+    K = np.array([[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]])
+    return np.eye(3) + np.sin(ang) * K + (1 - np.cos(ang)) * K @ K
+
+
+# the fists apart, each on the chest toward the other shoulder; the handles short; the discs outside the shoulders at the chin's height
+log['fans']['placed'] = []
+front_arm = int(np.argmax([gp[0] for gp in grips2]))
+for k, (stick_c, disc_c, a_old) in enumerate(fan_parts):
+    F = grips2[k]
+    sgn = np.sign(F[2] - cz)
+    F2 = np.array([F[0] + (0.035 if k == front_arm else -0.01), F[1] + FIST_DROP, cz + sgn * TD_FIST_OUT * HEIGHT])
+    md = lab == disc_c
+    Dc = (G[md].min(0) + G[md].max(0)) / 2
+    Rd = max(np.ptp(G[md][:, 1]), np.ptp(G[md][:, 2])) / 2
+    D2 = np.array([F2[0] - 0.05, TOP_Y - TD_DISC_DOWN * HEIGHT, cz + sgn * TD_DISC_OUT * HEIGHT])
+    dirn = (D2 - F2) / np.linalg.norm(D2 - F2)
+    Rf, Rh = rot_to(a_old, dirn), rot_part(a_old, dirn, HAND_TURN_SHARE)
+    wr = (arm_of == k) & (dgeo > WRIST_AT - 0.03) & (dgeo < WRIST_AT + 0.04)
+    Wp = Pw[wr].mean(0)
+    Tv = F2 - Wp - Rh @ (F - Wp)
+    m = arm_of == k
+    wh_ = (1 - ss(WRIST_AT - 0.045, WRIST_AT + 0.055, dgeo[m]))[:, None]
+    wf_ = (1 - ss(WRIST_AT + 0.055, ELBOW_AT, dgeo[m]))[:, None]
+    Pw[m] = Pw[m] + wf_ * Tv + wh_ * ((Pw[m] - Wp) @ Rh.T - (Pw[m] - Wp))
+    ms = lab == stick_c
+    q = G[ms] - grips[k]
+    al = q @ a_old
+    perp = q - al[:, None] * a_old
+    Lnew = np.linalg.norm(D2 - F2) - 0.93 * Rd
+    al2 = np.where(al > 0, al * Lnew / al.max(), np.maximum(al, -0.075))
+    G[ms] = F2 + al2[:, None] * dirn + perp @ Rf.T
+    G[md] = D2 + (G[md] - Dc)
+    log['fans']['placed'].append({'fist': F2.tolist(), 'disc_centre': D2.tolist(), 'handle_m': float(Lnew), 'hand_turn_deg': float(np.degrees(np.arccos(np.clip(a_old @ dirn, -1, 1))) * HAND_TURN_SHARE),
+                                  'disc_centre_down_over_height': float((TOP_Y - D2[1]) / HEIGHT), 'disc_centre_out_over_height': float(abs(D2[2] - cz) / HEIGHT)})
+G[main] = Pw[wid0][main]
+# the robe's top comes down to the elbows (T-D: the chest and the crossed arms are bare gold; the robe begins under them)
+R_ = robe['POSITION']
+robe_P_old = R_.copy()
+yb_, yt_ = float(R_[:, 1].min()), float(R_[:, 1].max())
+yt2 = TOP_Y - TD_ROBE_TOP_DOWN * HEIGHT
+kq = (yt2 - yb_) / (yt_ - yb_)
+R_[:, 1] = yb_ + kq * (R_[:, 1] - yb_)
+rim_top = trim & (G[:, 1] > (yb_ + yt_) / 2)
+G[rim_top, 1] = yb_ + kq * (G[rim_top, 1] - yb_)
+f_r, w_r = weld(R_)
+robe['NORMAL'] = smooth_normals(R_, robe['I'], w_r, len(f_r))
+T = np.cross(up, robe['NORMAL'])
+T /= np.maximum(np.linalg.norm(T, axis=1, keepdims=True), 1e-9)
+robe['TANGENT'][:, :3] = T
+ytop_paint = SOLE_Y + (yt2 - SOLE_Y) / s
+log['robe_top'] = {'was_y': yt_, 'now_y': yt2, 'down_over_height': TD_ROBE_TOP_DOWN}
+# nothing of the body stands through the cloth, and the body just above its top edge runs into it without a ledge
+from scipy.spatial import cKDTree
+ax_fit = np.polyfit(R_[:, 1], R_[:, 0], 1)
+
+
+def cyl(Q):
+    cx_ = np.polyval(ax_fit, Q[:, 1])
+    return np.arctan2(Q[:, 2] - cz, Q[:, 0] - cx_), np.hypot(Q[:, 0] - cx_, Q[:, 2] - cz), cx_
+
+
+th_r, r_r, _ = cyl(R_)
+tree_r = cKDTree(np.stack([0.3 * np.cos(th_r), 0.3 * np.sin(th_r), R_[:, 1]], 1))
+Pw = G[first0].copy()
+body = mainw & (arm_of < 0) & (Pw[:, 1] < yt2 + 0.16) & (Pw[:, 1] > yb_ + 0.05)
+th_b, r_b, cx_b = cyl(Pw[body])
+_, nb_ = tree_r.query(np.stack([0.3 * np.cos(th_b), 0.3 * np.sin(th_b), np.minimum(Pw[body, 1], yt2)], 1))
+lim = r_r[nb_] - 0.012 + 0.45 * np.maximum(Pw[body, 1] - yt2, 0)
+r_new = np.minimum(r_b, lim)
+log['robe_top']['body_vertices_drawn_in'] = int((r_b > lim).sum())
+Pw[body, 0] = cx_b + r_new * np.cos(th_b)
+Pw[body, 2] = cz + r_new * np.sin(th_b)
+G[main] = Pw[wid0][main]
+# the rim lies on the cloth's new top edge
+th_t, r_t, cx_t = cyl(G[rim_top])
+_, nb_ = tree_r.query(np.stack([0.3 * np.cos(th_t), 0.3 * np.sin(th_t), np.minimum(G[rim_top, 1], yt2)], 1))
+r_t2 = np.maximum(r_t, r_r[nb_] + 0.010)
+G[rim_top, 0] = cx_t + r_t2 * np.cos(th_t)
+G[rim_top, 2] = cz + r_t2 * np.sin(th_t)
+
+# ---- 3e. the collar: laid on the neck's foot, the shoulders and the chest, with a V at the front (it stood off as a stiff cone) ----
+fan_labs = [c for c, _, _ in fan_parts] + [b for _, b, _ in fan_parts]
+gcoll = ~main & ~trim & ~np.isin(lab, fan_labs) & (cymax[lab] < beads_top - 0.15) & (cymin[lab] > beads_top - 0.75)     # the collar's gold bands (labels are from before the figure grew)
+gcoll &= np.isin(np.arange(len(G)), gold['I'])
+coll = [(d, d['POSITION'][:, 1] < bt - 0.25) for d in prims[2:5]] + [(gold, gcoll)]
+CQ = np.concatenate([d['POSITION'][m] for d, m in coll])
+xa = float((CQ[:, 0].min() + CQ[:, 0].max()) / 2)                 # the collar's own middle, front to back
+tri_ok = ~(((arm_of[Wt] >= 0) & (dgeo[Wt] < ELBOW_AT + 0.03)).any(1)) & mainw[Wt].all(1) & (Pw[Wt][:, :, 1].max(1) < bt - 0.36)
+TP = Pw[Wt[tri_ok]]
+rng_ = np.random.default_rng(3)
+bw = rng_.dirichlet([1, 1, 1], size=(len(TP), 24))
+SP = (bw[..., None] * TP[:, None]).sum(2).reshape(-1, 3)
+NTH, NR, DR = 72, 80, 0.01
+s_th = np.arctan2(SP[:, 2] - cz, SP[:, 0] - xa)
+s_ro = np.hypot(SP[:, 0] - xa, SP[:, 2] - cz)
+ti = np.floor((s_th + np.pi) / (2 * np.pi) * NTH).astype(int) % NTH
+ri_ = np.clip((s_ro / DR).astype(int), 0, NR - 1)
+Y = np.full((NTH, NR), -9.0)
+np.maximum.at(Y, (ti, ri_), SP[:, 1])
+Y = np.maximum.accumulate(Y[:, ::-1], axis=1)[:, ::-1]                    # the outer skin: the highest point at that radius or beyond
+Y = np.maximum(Y, bt - 1.0)
+Y0 = Y.copy()
+Y = np.max([np.roll(Y, k_, 0) for k_ in (-2, -1, 0, 1, 2)], axis=0)       # the collar bridges the hollows between the neck's cords and the collar bones
+for _ in range(2):
+    Y = (np.roll(Y, 1, 0) + 2 * Y + np.roll(Y, -1, 0)) / 4
+    Y[:, 1:-1] = (Y[:, :-2] + 2 * Y[:, 1:-1] + Y[:, 2:]) / 4
+Y = np.maximum(Y, Y0)                                                     # and never sinks under the skin
+c_th = np.arctan2(CQ[:, 2] - cz, CQ[:, 0] - xa)
+c_ro = np.hypot(CQ[:, 0] - xa, CQ[:, 2] - cz)
+cb = np.floor((c_th + np.pi) / (2 * np.pi) * 24).astype(int) % 24
+rin, rout, yin, yout = np.full(24, 9.0), np.zeros(24), np.zeros(24), np.zeros(24)
+for b in range(24):
+    mb = cb == b
+    rin[b], rout[b] = c_ro[mb].min(), c_ro[mb].max()
+    yin[b], yout[b] = CQ[mb][c_ro[mb].argmin(), 1], CQ[mb][c_ro[mb].argmax(), 1]
+rho_ax = (np.arange(NR) + 0.5) * DR
+th24 = (np.arange(24) + 0.5) / 24 * 2 * np.pi - np.pi
+thN = (np.arange(NTH) + 0.5) / NTH * 2 * np.pi - np.pi
+y_start = bt - COLLAR_TOP_DOWN
+curves = []
+for i in range(NTH):
+    below = Y[i] < y_start
+    j0 = int(np.argmax(below)) if below.any() else NR - 2
+    j0 = min(max(j0, 1), NR - 2)
+    pr_ = np.concatenate([[rho_ax[j0 - 1]], rho_ax[j0:], [rho_ax[-1]]])
+    py_ = np.concatenate([[y_start], Y[i, j0:], [Y[i, -1] - 0.5]])
+    sl = np.concatenate([[0], np.cumsum(np.hypot(np.diff(pr_), np.diff(py_)))])
+    curves.append((sl, pr_, py_))
+
+
+def on_curve(i, sv):
+    sl, pr_, py_ = curves[i % NTH]
+    r0, y0_ = np.interp(sv, sl, pr_), np.interp(sv, sl, py_)
+    r1, y1_ = np.interp(sv + 0.02, sl, pr_), np.interp(sv + 0.02, sl, py_)
+    r9, y9_ = np.interp(np.maximum(sv - 0.02, 0), sl, pr_), np.interp(np.maximum(sv - 0.02, 0), sl, py_)
+    tn = np.stack([r1 - r9, y1_ - y9_], 1)
+    tn /= np.maximum(np.linalg.norm(tn, axis=1, keepdims=True), 1e-9)
+    return r0, y0_, -tn[:, 1], tn[:, 0]                                    # the place, and the way out of the skin (radial, up) -- turned a quarter from the run
+
+
+fb = (c_th + np.pi) / (2 * np.pi) * 24 - 0.5
+b0 = np.floor(fb).astype(int)
+fr = fb - b0
+
+
+def circ(v):
+    return v[b0 % 24] * (1 - fr) + v[(b0 + 1) % 24] * fr
+
+
+c_rin, c_rout, c_yin, c_yout = circ(rin), circ(rout), circ(yin), circ(yout)
+tau = np.clip((c_ro - c_rin) / np.maximum(c_rout - c_rin, 1e-6), 0, 1)
+gl = np.hypot(c_rout - c_rin, c_yout - c_yin)
+off = ((c_ro - c_rin) * -(c_yout - c_yin) + (CQ[:, 1] - c_yin) * (c_rout - c_rin)) / gl      # how far a vertex stands above the cone's own line
+off = np.clip(off - np.percentile(off, 2), 0, 0.03)
+vee = np.clip(1 - np.abs(c_th) / COLLAR_V_HALF_ANGLE, 0, 1)
+length = COLLAR_LENGTH + COLLAR_V_DEEPER * vee
+ft = (c_th + np.pi) / (2 * np.pi) * NTH - 0.5
+i0 = np.floor(ft).astype(int)
+f1 = ft - i0
+new_ro, new_y = np.zeros(len(CQ)), np.zeros(len(CQ))
+for i in np.unique(i0):
+    mi = i0 == i
+    ra, ya, na_r, na_y = on_curve(i, tau[mi] * length[mi])
+    rb, yb2, nb_r, nb_y = on_curve(i + 1, tau[mi] * length[mi])
+    w_ = f1[mi]
+    lift_ = 0.012 + 0.7 * off[mi]
+    new_ro[mi] = (1 - w_) * (ra + lift_ * na_r) + w_ * (rb + lift_ * nb_r)
+    new_y[mi] = (1 - w_) * (ya + lift_ * na_y) + w_ * (yb2 + lift_ * nb_y)
+CQ2 = np.stack([xa + new_ro * np.cos(c_th), new_y, cz + new_ro * np.sin(c_th)], 1)
+at = 0
+for d, m in coll:
+    n_ = int(m.sum())
+    d['POSITION'][m] = CQ2[at:at + n_]
+    at += n_
+    f_c, w_c = weld(d['POSITION'])
+    Nc = smooth_normals(d['POSITION'], d['I'], w_c, len(f_c))
+    d['NORMAL'][m] = Nc[m]
+    tc = d['TANGENT'][m, :3] - (d['TANGENT'][m, :3] * Nc[m]).sum(1, keepdims=True) * Nc[m]
+    d['TANGENT'][m, :3] = tc / np.maximum(np.linalg.norm(tc, axis=1, keepdims=True), 1e-9)
+log['collar'] = {'vertices': int(len(CQ)), 'gold_vertices': int(gcoll.sum()), 'length_m': COLLAR_LENGTH, 'v_deeper_m': COLLAR_V_DEEPER, 'lowest_y': float(new_y.min()), 'half_width_m': float(np.abs(CQ2[:, 2] - cz).max()),
+                 'front_tip_down_over_height': float((TOP_Y - new_y.min()) / HEIGHT)}
+bare_lo, bare_hi = yt2 - 0.03, yt_ + 0.08
+# how far each vertex of the torso was under the cloth and now stands bare (1: fully); its baked light was the dark under the robe
+bare_w = np.where(main & (arm_of[wid0] < 0) & (G[:, 1] > bare_lo), 1 - ss(yt_ - 0.02, bare_hi, G[:, 1]), 0.0)
+log['robe_top']['bared_vertices'] = int((bare_w > 0.5).sum())
+# normals of the body that moved
+moved = main.copy()
+gold['NORMAL'][moved] = wnormals(G[first0])[wid0][moved]
+tg = np.cross(up, gold['NORMAL'][moved])
+tg /= np.maximum(np.linalg.norm(tg, axis=1, keepdims=True), 1e-9)
+gold['TANGENT'][moved, :3] = tg
+log['upper_body'] = {'neck_shorter_m': NECK_SHORTER, 'neck_slimmer': NECK_SLIMMER, 'shoulders_broader': SHOULDERS_BROADER, 'arms_fuller': ARMS_FULLER, 'ear_vertices': int(earm.sum()),
+                     'head_half_m': float(np.abs(G[main & (G[:, 1] > bt - 0.30) & (G[:, 1] < bt - 0.03) & (np.abs(G[:, 2] - cz) < 0.30), 2] - cz).max()),
+                     'shoulders_half_m': float(np.abs(G[main & (G[:, 1] > bt - 0.75), 2] - cz).max()), 'elbows_half_m': float(np.abs(G[main & (G[:, 1] < bt - 0.75) & (G[:, 1] > bt - 1.15), 2] - cz).max())}
 # ---- 3b. the feet: broader and deeper under the hem (the legs above are inside the robe) ----
 hem_y = SOLE_Y + s * (ybot - SOLE_Y)
 wgt = main * np.clip((hem_y + 0.06 - G[:, 1]) / 0.08, 0, 1)
@@ -322,7 +596,7 @@ log['crown_width'] = {'head_half_m': head_half, 'foot_half_m': float(np.abs(LP[l
 np.savez(OUT + '/geom.npz', LP=LP, LN=LN, LT=LT, LI=LI, Luvw=Luvw, Lid=Lid, n_gold=len(G), crown_v=crown_v,
          oc_P=old_crown['P'], oc_N=old_crown['N'], oc_UV1=old_crown['UV1'], scale=s, band_top=band_top, y0=y0,
          ccx=ccx, cz=cz, ax=ax, az=az, old_centre=np.array([log['old_crown']['centre'][0], cz]), old_ax=ax0, old_az=az0,
-         old_base_y=old_base_y, old_top_y=old_top_y, robe_ybot=ybot, robe_ytop=ytop, robe_coef=coef, robe_cx_fit=cx_fit)
+         old_base_y=old_base_y, old_top_y=old_top_y, robe_ybot=ybot, robe_ytop=ytop_paint, robe_P_old=robe_P_old, bare_lo=bare_lo, bare_hi=bare_hi, bare_w=bare_w, robe_coef=coef, robe_cx_fit=cx_fit)
 import json
 json.dump(log, open(OUT + '/geom_log.json', 'w'), indent=1)
 print(json.dumps(log, indent=1))
