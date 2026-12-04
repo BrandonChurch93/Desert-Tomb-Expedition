@@ -619,13 +619,18 @@ export function buildBridgeGeometry(
       // Abacus block
       addBox(goldParts, [px, baseY + height - 0.1, pz], [radius * 2.4, 0.2, radius * 2.4]);
 
-      // Painted banded collar (upper shaft) & painted dado (lower shaft) matching S06
+      // Painted banded collar (upper shaft, framed right beside the sun disc as in S06)
+      // & painted dado (lower shaft, flanking the fire bowls)
       paintedParts.push({
-        geometry: new THREE.CylinderGeometry(radius * 1.02, radius * 1.02, 1.35, rSeg),
-        matrix: makeTransform(px, baseY + 5.65, pz),
+        geometry: new THREE.CylinderGeometry(radius * 1.02, radius * 1.02, 1.05, rSeg),
+        matrix: makeTransform(px, baseY + 3.55, pz),
       });
       paintedParts.push({
-        geometry: new THREE.CylinderGeometry(radius * 1.02, radius * 1.02, 1.2, rSeg),
+        geometry: new THREE.CylinderGeometry(radius * 1.18, radius * 1.02, 0.58, rSeg),
+        matrix: makeTransform(px, baseY + 4.35, pz),
+      });
+      paintedParts.push({
+        geometry: new THREE.CylinderGeometry(radius * 1.02, radius * 1.02, 1.15, rSeg),
         matrix: makeTransform(px, baseY + 1.05, pz),
       });
     }

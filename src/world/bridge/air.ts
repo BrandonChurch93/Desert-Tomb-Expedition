@@ -58,10 +58,10 @@ const BRIDGE_AIR_FRAG = /* glsl */ `
       + 0.16 * sin(w.x * 1.9 + w.y * 1.1 - t * 1.4142 + uSeed)
       + 0.10 * cos(w.z * 1.7 - w.y * 1.5 - t * 1.7321 + uSeed * 1.7);
 
-    // Warm golden-amber dusty scatter matching S06 and gallery flameColorLinear [1.0, 0.56, 0.24]
-    vec3 lowCol = vec3(0.95, 0.55, 0.22);
-    vec3 highCol = vec3(1.0, 0.76, 0.44);
-    vec3 col = mix(lowCol, highCol, smoothstep(0.15, 0.85, vUv.y));
+    // Warm dusty pale-gold scatter above the far doorway & sun disc (matching S06)
+    vec3 lowCol = vec3(0.92, 0.62, 0.30);
+    vec3 highCol = vec3(1.0, 0.88, 0.68);
+    vec3 col = mix(lowCol, highCol, smoothstep(0.20, 0.88, vUv.y));
 
     float alpha = radial * borderX * borderY * viewFade * proxFade * wisp * uIntensity * uOpacity;
     if (alpha < 0.002) discard;
@@ -83,10 +83,11 @@ export interface BridgeLitAirRig {
  */
 export function createBridgeLitAir(seed: number): BridgeLitAirRig {
   // Three gently offset vertical planes merged into one BufferGeometry (1 draw call, 6 triangles)
+  // Concentrated above the far gilded doorway and sun disc (matching S06's central dusty glow)
   const planes: Array<{ z: number; y: number; w: number; h: number }> = [
-    { z: -64.35, y: 0.95, w: 5.1, h: 6.2 },
-    { z: -63.45, y: 0.70, w: 4.8, h: 5.8 },
-    { z: -62.35, y: 0.35, w: 4.4, h: 5.2 },
+    { z: -64.40, y: 1.15, w: 3.6, h: 4.4 },
+    { z: -63.65, y: 1.05, w: 3.3, h: 4.1 },
+    { z: -62.85, y: 0.85, w: 3.0, h: 3.6 },
   ];
 
   const positions: number[] = [];
@@ -130,7 +131,7 @@ export function createBridgeLitAir(seed: number): BridgeLitAirRig {
       uTimeS: { value: 0 },
       uSeed: { value: (seed % 1000) * 0.137 },
       uIntensity: { value: 0 },
-      uOpacity: { value: 0.24 },
+      uOpacity: { value: 0.36 },
     },
     transparent: true,
     depthWrite: false,

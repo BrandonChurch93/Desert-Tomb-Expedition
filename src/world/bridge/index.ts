@@ -428,15 +428,15 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                   seenBkMats.add(rawMat);
                   const mat = rawMat.clone();
                   mat.envMap = envMap;
-                  const baseIntensity = isMetal ? 1.45 : 0.18;
+                  const baseIntensity = isMetal ? 1.50 : 0.06;
                   mat.envMapIntensity = baseIntensity * lastFireFactor;
                   if (isMetal) {
-                    // Lift dark antique bronze blade reflection slightly so crescent edges catch S06 firelight
-                    mat.color.setHex(0xebd2a0);
-                    mat.roughness = 0.82;
+                    // Rich dark antique bronze blade matching S06 (warm specular rim, dark patinated body)
+                    mat.color.setHex(0xc9a870);
+                    mat.roughness = 0.65;
                   } else {
-                    // Warm pale desert sandstone tone on shell & slabs
-                    mat.color.setHex(0xe8d7ba);
+                    // Cool-neutral weathered desert sandstone tone on shell & slabs (matching S06)
+                    mat.color.setHex(0xbab3a8);
                   }
                   mat.needsUpdate = true;
                   if (Array.isArray(mesh.material)) {

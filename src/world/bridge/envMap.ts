@@ -57,9 +57,10 @@ export function createBridgeEnvMap(): THREE.DataTexture {
       const dotFarGlow = Math.max(0, dy * 0.34 + dz * -0.94);
       const farGlow = Math.pow(dotFarGlow, 3.2) * 0.95;
 
-      // Near oil basin + left gutter warm grazing bounce (+Z / -X, low)
-      const dotNearFire = Math.max(0, dx * -0.55 + dy * -0.22 + dz * 0.80);
-      const nearGlow = Math.pow(dotNearFire, 4.0) * 0.72;
+      // Near oil basin + symmetric warm chamber wall bounce (+Z) so near faces of all 4 bronze blades catch firelight
+      const dotNearFire = Math.max(0, dx * -0.45 + dy * -0.18 + dz * 0.87);
+      const dotNearBounce = Math.max(0, dx * 0.35 + dy * -0.10 + dz * 0.93);
+      const nearGlow = Math.pow(dotNearFire, 3.2) * 0.82 + Math.pow(dotNearBounce, 3.0) * 0.72;
 
       // Warm sandstone side walls (+/-X) catching firelight
       const sideWalls = Math.pow(Math.abs(dx), 2.0) * horizon * lowerChasm * 0.42;

@@ -128,10 +128,10 @@ export function createBridgeMaterials(
     map: atlas.hammeredGold.map,
     roughnessMap: atlas.hammeredGold.roughnessMap,
     bumpMap: atlas.hammeredGold.bumpMap,
-    bumpScale: 0.03,
-    color: 0xf4c758,
-    roughness: 0.28,
-    metalness: 0.88,
+    bumpScale: 0.045,
+    color: 0xdca83e,
+    roughness: 0.30,
+    metalness: 0.90,
     envMap,
     envMapIntensity: 0,
   });
@@ -142,10 +142,10 @@ export function createBridgeMaterials(
     map: atlas.paintedPillar.map,
     roughnessMap: atlas.paintedPillar.roughnessMap,
     bumpMap: atlas.paintedPillar.bumpMap,
-    bumpScale: 0.032,
-    color: 0xeadcc0,
-    roughness: 0.76,
-    metalness: 0.14,
+    bumpScale: 0.035,
+    color: 0xd9cbb4,
+    roughness: 0.80,
+    metalness: 0.10,
     envMap,
     envMapIntensity: 0,
   });
@@ -238,20 +238,20 @@ export function createBridgeMaterials(
 
   const setFireEnvScale = (fireFactor01: number): void => {
     const f = fireFactor01 <= 0 ? 0 : fireFactor01;
-    chasmWall.envMapIntensity = 0.14 * f;
-    chasmArch.envMapIntensity = 0.14 * f;
-    ceilingStone.envMapIntensity = 0.12 * f;
-    ledgeStone.envMapIntensity = 0.16 * f;
-    bridgeDeck.envMapIntensity = 0.18 * f;
-    farWallStone.envMapIntensity = 0.16 * f;
-    oilGutterStone.envMapIntensity = 0.14 * f;
-    paintedPillar.envMapIntensity = 0.36 * f;
-    hammeredGold.envMapIntensity = 1.65 * f;
-    bladeBronze.envMapIntensity = 1.40 * f;
-    fireBowlBronze.envMapIntensity = 1.15 * f;
-    forgedIron.envMapIntensity = 1.25 * f;
-    dustMote.opacity = 0.42 * Math.min(1, f);
-    cobweb.opacity = 0.18 * Math.min(1, f);
+    chasmWall.envMapIntensity = 0.05 * f;
+    chasmArch.envMapIntensity = 0.05 * f;
+    ceilingStone.envMapIntensity = 0.05 * f;
+    ledgeStone.envMapIntensity = 0.06 * f;
+    bridgeDeck.envMapIntensity = 0.08 * f;
+    farWallStone.envMapIntensity = 0.07 * f;
+    oilGutterStone.envMapIntensity = 0.05 * f;
+    paintedPillar.envMapIntensity = 0.22 * f;
+    hammeredGold.envMapIntensity = 1.15 * f;
+    bladeBronze.envMapIntensity = 1.05 * f;
+    fireBowlBronze.envMapIntensity = 0.90 * f;
+    forgedIron.envMapIntensity = 0.95 * f;
+    dustMote.opacity = 0.36 * Math.min(1, f);
+    cobweb.opacity = 0.22 * Math.min(1, f);
   };
 
   const allMaterials: THREE.Material[] = [
