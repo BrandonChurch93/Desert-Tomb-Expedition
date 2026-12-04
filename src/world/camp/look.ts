@@ -436,12 +436,12 @@ export function createCampSunGlare(sunDir: THREE.Vector3, centre: THREE.Vector3)
         float a = atan(d.y, d.x);
         float fall = (1.0 - r) * (1.0 - r);
         // no drawn disc and no star: a broad bloom that falls off evenly, and a few wide soft shafts through the dust
-        float core = 2.4 * exp(-r * r * 240.0) + 1.5 * exp(-r * 13.0);
+        float core = 1.5 * exp(-r * r * 90.0) + 1.5 * exp(-r * 13.0);
         float halo = 0.85 * exp(-r * 5.5) + 0.06 * fall;
         float turn = a / 6.2832 + 0.5;
         float fine = floor(uRays * 2.3 + 0.5);
         float ray = pow(n1(turn * uRays, uRays), 1.5) * 0.7 + pow(n1(turn * fine, fine), 2.0) * 0.3;
-        float rays = ray * pow(1.0 - r, 1.2) * smoothstep(0.03, 0.3, r) * 0.8;
+        float rays = ray * pow(1.0 - r, 1.2) * smoothstep(0.03, 0.3, r) * 1.15;
         float v = (core + halo + rays) * uStrength;
         // the middle is pale; the glow and shafts keep the warm colour of the dust
         vec3 c = mix(uColor, vec3(1.0, 0.93, 0.8), clamp(core * 0.3, 0.0, 1.0));
