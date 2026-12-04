@@ -121,7 +121,7 @@ CHIN_WIDE = _envf("KING3_CHIN_WIDE", 0.35)                # was 0.95: the sheet'
 # The rays' taper, from the sheet (measure_rays.py, rays_check.json): width 0.0139 H at 0.60 R, 0.0132 at 0.70 R,
 # 0.0126 at 0.80 R, 0.0111 at 0.90 R, 0.0094 at 0.95 R, 0.0061 at 0.98 R (R = the tips' radius, 0.1528 H).
 RAY_ROOT_SHARE = 0.94                  # the root's share of the pitch on the plate's rim: the sheet's rays meet at 0.50-0.55 R
-RAY_MID_F, RAY_MID_HW = 0.58, _envf("KING3_RAY_MID_HW", 0.0080)   # the station at 0.80 R: place along the free length, half width in H
+RAY_MID_F, RAY_MID_HW = 0.58, _envf("KING3_RAY_MID_HW", 0.0063)   # the station at 0.80 R: place along the free length, half width in H
 RAY_FAR_F, RAY_FAR_HW = 0.90, _envf("KING3_RAY_FAR_HW", 0.0049)   # the station at 0.952 R (round 12: 0.976 R, 0.0050)
 RAY_NIB_F, RAY_NIB_HW = 0.96, _envf("KING3_RAY_NIB_HW", 0.0035)   # round 13, a station more at 0.981 R: the sheet's tips are lancets
 # (0.0096 H broad at 0.95 R, 0.0068 H at 0.98 R, by measure_rays.py); with one far station the tip read as a blunt end with a nib
