@@ -9,7 +9,7 @@
   ],
   "encoding": "rgbm_pow4",
   "power": 4,
-  "range": 19.996726989746094,
+  "range": 8.749732971191406,
   "premultiplyAlpha": false,
   "width": 1024,
   "height": 1024,
@@ -23,20 +23,20 @@
   ],
   "indirectClamp": 6.0,
   "diffuseBounces": 4,
-  "bakeSeconds": 40.87,
+  "bakeSeconds": 39.66,
   "blockers": "world/layout.json Area 7: floor, walls, pillars, plinths, ceiling and beams as plain diffuse boxes and cylinders",
   "kingPlaced": "upright on plinth left 4, tilt_z_deg 0.0",
   "closedOffTexelsFilled": {
     "sumBelow": 0.03,
     "grownTexels": 2,
     "reachTexels": 6,
-    "texels": 220620
+    "texels": 215253
   },
   "stats": {
-    "peak": 19.996726989746094,
-    "mean": 0.04454544559121132,
-    "nonzero_fraction": 0.6437606811523438,
+    "peak": 8.749732971191406,
+    "mean": 0.04395228996872902,
+    "nonzero_fraction": 0.6445465087890625,
     "bytes_exact": true,
-    "max_abs_err_over_peak": 0.00186166737756175
+    "max_abs_err_over_peak": 0.00193626532005667
   }
 }

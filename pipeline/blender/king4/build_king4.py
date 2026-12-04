@@ -66,9 +66,9 @@ def make_mpfb_human():
     # Older, gaunt, lean ascetic male figure (clean-shaven, high cheekbones, sinewy build)
     macros = (
         ("gender", 1.0),
-        ("age", 0.78),
+        ("age", 0.88),
         ("muscle", 0.44),
-        ("weight", 0.18),
+        ("weight", 0.16),
         ("proportions", 0.50),
         ("height", 0.50),
         ("african", 0.35),
@@ -81,40 +81,41 @@ def make_mpfb_human():
 
     td = LocationService.get_mpfb_data("targets")
     targets = [
-        # Gaunt, hollow-cheeked, sharp-boned elder face
-        ("head/head-oval.target.gz", 0.45),
-        ("head/head-fat-decr.target.gz", 0.85),
-        ("head/head-scale-vert-incr.target.gz", 0.25),
-        ("cheek/l-cheek-bones-incr.target.gz", 0.95),
-        ("cheek/r-cheek-bones-incr.target.gz", 0.95),
-        ("cheek/l-cheek-volume-decr.target.gz", 0.95),
-        ("cheek/r-cheek-volume-decr.target.gz", 0.95),
-        ("cheek/l-cheek-inner-decr.target.gz", 0.70),
-        ("cheek/r-cheek-inner-decr.target.gz", 0.70),
-        ("chin/chin-bones-incr.target.gz", 0.55),
-        ("chin/chin-width-decr.target.gz", 0.35),
-        ("chin/chin-prominent-incr.target.gz", 0.30),
-        ("chin/chin-height-incr.target.gz", 0.20),
-        # Stern brow & deep-set eyes
-        ("eyebrows/eyebrows-trans-down.target.gz", 0.45),
-        ("eyebrows/eyebrows-angle-down.target.gz", 0.55),
-        ("eyebrows/eyebrows-trans-forward.target.gz", 0.45),
-        ("eyes/l-eye-bag-incr.target.gz", 0.65),
-        ("eyes/r-eye-bag-incr.target.gz", 0.65),
-        ("eyes/l-eye-eyefold-down.target.gz", 0.65),
-        ("eyes/r-eye-eyefold-down.target.gz", 0.65),
-        ("eyes/l-eye-scale-incr.target.gz", 0.35),
-        ("eyes/r-eye-scale-incr.target.gz", 0.35),
+        # Gaunt, hollow-cheeked, sharp-boned elder face (narrower/longer ascetic proportions)
+        ("head/head-oval.target.gz", 0.65),
+        ("head/head-fat-decr.target.gz", 1.00),
+        ("head/head-scale-vert-incr.target.gz", 0.45),
+        ("head/head-scale-horiz-decr.target.gz", 0.32),
+        ("cheek/l-cheek-bones-incr.target.gz", 1.00),
+        ("cheek/r-cheek-bones-incr.target.gz", 1.00),
+        ("cheek/l-cheek-volume-decr.target.gz", 1.00),
+        ("cheek/r-cheek-volume-decr.target.gz", 1.00),
+        ("cheek/l-cheek-inner-decr.target.gz", 0.92),
+        ("cheek/r-cheek-inner-decr.target.gz", 0.92),
+        ("chin/chin-bones-incr.target.gz", 0.65),
+        ("chin/chin-width-decr.target.gz", 0.45),
+        ("chin/chin-prominent-incr.target.gz", 0.35),
+        ("chin/chin-height-incr.target.gz", 0.30),
+        # Strong overhanging brow ridge, heavier eyelids & deep-set eyes
+        ("eyebrows/eyebrows-trans-down.target.gz", 0.70),
+        ("eyebrows/eyebrows-angle-down.target.gz", 0.75),
+        ("eyebrows/eyebrows-trans-forward.target.gz", 0.82),
+        ("eyes/l-eye-bag-incr.target.gz", 0.85),
+        ("eyes/r-eye-bag-incr.target.gz", 0.85),
+        ("eyes/l-eye-eyefold-down.target.gz", 0.92),
+        ("eyes/r-eye-eyefold-down.target.gz", 0.92),
+        ("eyes/l-eye-scale-incr.target.gz", 0.32),
+        ("eyes/r-eye-scale-incr.target.gz", 0.32),
         # Long, prominent aquiline nose
-        ("nose/nose-scale-vert-incr.target.gz", 0.45),
-        ("nose/nose-scale-depth-incr.target.gz", 0.40),
-        ("nose/nose-greek-incr.target.gz", 0.45),
+        ("nose/nose-scale-vert-incr.target.gz", 0.50),
+        ("nose/nose-scale-depth-incr.target.gz", 0.45),
+        ("nose/nose-greek-incr.target.gz", 0.50),
         ("nose/nose-flaring-incr.target.gz", 0.25),
-        # Stern set mouth with deep nasolabial folds
-        ("mouth/mouth-angles-down.target.gz", 0.65),
-        ("mouth/mouth-laugh-lines-out.target.gz", 0.95),
-        ("mouth/mouth-scale-horiz-incr.target.gz", 0.25),
-        ("mouth/mouth-upperlip-volume-decr.target.gz", 0.35),
+        # Stern downturned mouth with deep nasolabial folds
+        ("mouth/mouth-angles-down.target.gz", 0.95),
+        ("mouth/mouth-laugh-lines-out.target.gz", 1.00),
+        ("mouth/mouth-scale-horiz-incr.target.gz", 0.28),
+        ("mouth/mouth-upperlip-volume-decr.target.gz", 0.45),
         # Visible ears
         ("ears/l-ear-scale-incr.target.gz", 0.35),
         ("ears/r-ear-scale-incr.target.gz", 0.35),
@@ -202,13 +203,13 @@ def pose_king4(bm_obj, rig):
         ))
         aim_pose_bone_to_point(rig, ua, elbow_target)
 
-        # Wrist/hand position: side by side in front of lower chest/sternum with clean separation!
+        # Wrist/hand position: closer side-by-side at lower chest/sternum
         pb_la = rig.pose.bones[la]
         el_w = rig.matrix_world @ pb_la.head
         hand_target = Vector((
-            sgn * 0.078 * h_raw / 1.7,
-            sh_w.y - 0.175 * h_raw / 1.7,
-            el_w.z + 0.055 * h_raw / 1.7,
+            sgn * 0.068 * h_raw / 1.7,
+            sh_w.y - 0.178 * h_raw / 1.7,
+            el_w.z + 0.042 * h_raw / 1.7,
         ))
         aim_pose_bone_to_point(rig, la, hand_target)
 
@@ -216,7 +217,7 @@ def pose_king4(bm_obj, rig):
         bpy.context.view_layer.update()
         pb_ha = rig.pose.bones[ha]
         ha_head = rig.matrix_world @ pb_ha.head
-        aim_pose_bone_to_point(rig, ha, Vector((sgn * 0.032 * h_raw / 1.7, ha_head.y - 0.025 * h_raw / 1.7, ha_head.z + 0.010 * h_raw / 1.7)))
+        aim_pose_bone_to_point(rig, ha, Vector((sgn * 0.036 * h_raw / 1.7, ha_head.y - 0.025 * h_raw / 1.7, ha_head.z + 0.010 * h_raw / 1.7)))
 
         # Roll lowerarm + hand around forearm axis so thumb is on top (+Z) and back of hand faces -Y
         bpy.context.view_layer.update()
@@ -344,16 +345,29 @@ def bake_posed_body(bm_obj, rig, col):
         if v.co.z < 0.004:
             v.co.z = 0.0
 
-    # Slightly broaden head/neck proportions to match heroic statue scale on T-D (head width ~0.115 H)
+    # Slightly narrower, longer ascetic head proportions + deeper gaunt facial anatomy
     head_z0 = landmarks["neck_01"]["head"].z
     head_cy = landmarks["head"]["head"].y
     for v in bm.verts:
         if v.co.z > head_z0:
             t = min(1.0, (v.co.z - head_z0) / 0.18)
-            # Gentle 1.07x head scale about neck base for monumental statue presence
-            s_h = 1.0 + 0.07 * t
-            v.co.x *= s_h
-            v.co.y = head_cy + (v.co.y - head_cy) * s_h
+            s_x = 1.0 + 0.02 * t   # narrower gaunt jaw/cheeks
+            s_y = 1.0 + 0.08 * t
+            v.co.x *= s_x
+            v.co.y = head_cy + (v.co.y - head_cy) * s_y
+            # Subtle sculptural reinforcement of gaunt hollow cheeks and strong brow ridge on front of face
+            if v.co.y < head_cy - 0.06:
+                ax = abs(v.co.x)
+                fz = v.co.z / H
+                # Hollow sub-malar cheek pocket (fz ~ 0.742..0.772, ax ~ 0.048..0.095)
+                w_hol = math.exp(-((fz - 0.756) / 0.014) ** 2) * math.exp(-((ax - 0.068) / 0.026) ** 2)
+                v.co.y += 0.0085 * w_hol
+                # Prominent high cheekbone ridge (fz ~ 0.776..0.788, ax ~ 0.055..0.095)
+                w_chk = math.exp(-((fz - 0.782) / 0.008) ** 2) * math.exp(-((ax - 0.074) / 0.022) ** 2)
+                v.co.y -= 0.0055 * w_chk
+                # Stronger overhanging brow ridge (fz ~ 0.802..0.812, ax < 0.085)
+                w_brw = math.exp(-((fz - 0.806) / 0.0065) ** 2) * math.exp(-((ax / 0.075) ** 2))
+                v.co.y -= 0.0065 * w_brw
 
     # Ensure head top is still cleanly <= 0.852 * H
     z_head_max = max(v.co.z for v in bm.verts)
@@ -457,39 +471,45 @@ def build_headdress_and_plumes(body_obj, landmarks, col):
     )
     cap_obj = make_object_from_bmesh("king4_cap", bm_cap, col)
 
-    # 2. Twin tall upright golden plumes (exact top at H = 3.500 m!)
+    # 2. Twin tall upright golden ostrich plumes (exact top at H = 3.500 m!)
+    # Narrower graceful taper at base + sculpted 3D central rachis ridge + herringbone feather barbs
     bm_pl = bmesh.new()
     z_pl_bot = z_cap_top + 0.002
     z_pl_top = H
     pl_h = z_pl_top - z_pl_bot
 
     for sgn in (-1.0, 1.0):
-        n_z = 28
-        n_sec = 24
+        n_z = 44
+        n_sec = 32
         rings = []
         for iz in range(n_z + 1):
             t = iz / n_z
             z = z_pl_bot + t * pl_h
 
-            # Slightly closer, majestic upright twin plumes matching T-D
-            x_c = sgn * (0.044 + 0.056 * (t ** 0.85))
-            y_c = cy_mid - 0.005 + 0.016 * (t ** 1.6)
+            # Graceful upright twin plumes diverging gently from narrow base
+            x_c = sgn * (0.036 + 0.062 * (t ** 0.88))
+            y_c = cy_mid - 0.005 + 0.015 * (t ** 1.6)
 
-            if t < 0.84:
-                hw = 0.038 + 0.048 * math.sin((t / 0.84) * 0.5 * math.pi) ** 0.72
+            # Narrower tapered quill base swelling smoothly to upper feather vane, rounding at tip
+            if t < 0.82:
+                hw = 0.022 + 0.056 * (math.sin((t / 0.82) * 0.5 * math.pi) ** 0.92)
             else:
-                u = (t - 0.84) / 0.16
-                hw = 0.086 * math.sqrt(max(0.002, 1.0 - u * u))
+                u = (t - 0.82) / 0.18
+                hw = 0.078 * math.sqrt(max(0.002, 1.0 - u * u))
 
-            ht = (0.016 - 0.005 * t) * (1.0 if t < 0.90 else max(0.25, (1.0 - t) / 0.10))
+            ht = (0.014 - 0.004 * t) * (1.0 if t < 0.90 else max(0.25, (1.0 - t) / 0.10))
 
             ring = []
             for isec in range(n_sec):
                 a = 2.0 * math.pi * isec / n_sec
                 ca, sa = math.cos(a), math.sin(a)
-                quill = 0.0075 * math.exp(-((ca / 0.15) ** 2)) * (1.0 - 0.45 * t)
+                # Crisp 3D central rachis (quill) ridge on both front and back faces
+                quill = 0.0095 * math.exp(-((ca / 0.12) ** 2)) * (1.0 - 0.40 * t)
                 lx = hw * ca
-                ly = (ht * (0.35 + 0.65 * (1.0 - ca * ca) ** 0.5) + quill) * sa
+                # Sculpted 3D herringbone feather barb flutes angled upward-outward from rachis
+                vane_mask = (1.0 - math.exp(-((ca / 0.16) ** 2))) * (1.0 - 0.65 * (ca ** 4))
+                barb = 0.0024 * math.sin((z - z_pl_bot) * 115.0 - abs(lx) * 110.0) * vane_mask * (1.0 if t > 0.05 and t < 0.97 else 0.0)
+                ly = (ht * (0.30 + 0.70 * (1.0 - ca * ca) ** 0.5) + quill + barb) * sa
                 rot = sgn * math.radians(-6.0)
                 rx = lx * math.cos(rot) - ly * math.sin(rot)
                 ry = lx * math.sin(rot) + ly * math.cos(rot)
@@ -677,11 +697,11 @@ def build_lotus_flowers(body_obj, landmarks, col):
         grip = 0.45 * h_pos + 0.55 * m_pos
         grip = Vector((grip.x, grip.y - 0.016, grip.z))
 
-        # Slightly wider diagonal angle so lotus blossoms sit cleanly over outer shoulders, clear of head/ears
-        dir_up = Vector((sgn * 0.50, -0.05, 0.865)).normalized()
+        # Clean upward/outward angle from fists to shoulder-height lotus blossoms, without wide scissor X below hands
+        dir_up = Vector((sgn * 0.40, -0.04, 0.916)).normalized()
 
-        len_down = max(0.24, (grip.z - 0.455 * H) / dir_up.z)
-        len_up = max(0.46, (0.675 * H - grip.z) / dir_up.z)
+        len_down = 0.075
+        len_up = max(0.45, (0.680 * H - grip.z) / dir_up.z)
         p_bot = grip - dir_up * len_down
         p_top = grip + dir_up * len_up
 

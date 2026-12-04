@@ -368,38 +368,48 @@ inlay_w = np.zeros((RES, RES), dtype=np.float64)   # 0 = gold, 1 = dark obsidian
 pattern_h = np.zeros((RES, RES), dtype=np.float64) # surface relief in metres
 
 SKIRT_BANDS = [
-    (0.460, 0.491, 22),  # waist band
-    (0.336, 0.367, 24),  # hip band
-    (0.208, 0.246, 22),  # knee band
-    (0.084, 0.117, 20),  # hem band
+    (0.456, 0.493, 24),  # waist band
+    (0.332, 0.369, 26),  # hip band
+    (0.205, 0.246, 24),  # knee band
+    (0.082, 0.119, 22),  # hem band
 ]
 for f0, f1, n_tri in SKIRT_BANDS:
-    band_m = is_skirt & (fZ >= f0 - 0.005) & (fZ <= f1 + 0.005)
+    band_m = is_skirt & (fZ >= f0 - 0.004) & (fZ <= f1 + 0.004)
     bt = (fZ - f0) / (f1 - f0)  # 0 at bottom edge, 1 at top edge
-    # Raised gold border rails above and below each band
-    rail_lo = np.where(band_m, 1.0 - sstep(0.03, 0.11, np.abs(bt - 0.0)), 0.0)
-    rail_hi = np.where(band_m, 1.0 - sstep(0.03, 0.11, np.abs(bt - 1.0)), 0.0)
-    rails = np.maximum(rail_lo, rail_hi)
-    # Interior of the band: bt in [0.10, 0.90]
-    inside = np.where(band_m, sstep(0.08, 0.13, bt) * (1.0 - sstep(0.87, 0.92, bt)), 0.0)
-    # Zig-zag / sawtooth alternating dark obsidian & gold triangles + inner diamond dot
-    tri_phase = np.abs(((u_skirt * n_tri) % 1.0) * 2.0 - 1.0)  # 0..1 triangle wave
-    bt_norm = np.clip((bt - 0.12) / 0.76, 0.0, 1.0)
-    # Dark alternating upward triangles + dark recessed channels along the zig-zag ribs
-    dark_tri = 1.0 - sstep(tri_phase - 0.08, tri_phase + 0.08, bt_norm)
-    # Gold zig-zag rib separating dark and gold triangles
-    rib_dist = np.abs(bt_norm - tri_phase)
-    zig_rib = 1.0 - sstep(0.07, 0.14, rib_dist)
-    # Small gold bead dots centered inside the dark triangles
+    # Crisp raised gold beaded border rails at top, middle, and bottom of the double-row band
+    bead_u = 0.5 + 0.5 * np.cos(u_skirt * 2.0 * math.pi * (n_tri * 2.0))
+    rail_lo = np.where(band_m, 1.0 - sstep(0.025, 0.075, np.abs(bt - 0.04)), 0.0)
+    rail_mid = np.where(band_m, 1.0 - sstep(0.022, 0.060, np.abs(bt - 0.50)), 0.0)
+    rail_hi = np.where(band_m, 1.0 - sstep(0.025, 0.075, np.abs(bt - 0.96)), 0.0)
+    rails = np.maximum(np.maximum(rail_lo, rail_hi) * (0.72 + 0.28 * bead_u), rail_mid * 0.90)
+
+    # Double-row mirror-symmetric geometric border:
+    # Lower row: bt in [0.10, 0.44], triangles pointing UP
+    # Upper row: bt in [0.56, 0.90], triangles pointing DOWN (mirror symmetry)
+    tri_phase = np.abs(((u_skirt * n_tri) % 1.0) * 2.0 - 1.0)
+    in_lo = np.where(band_m, sstep(0.08, 0.11, bt) * (1.0 - sstep(0.43, 0.46, bt)), 0.0)
+    in_hi = np.where(band_m, sstep(0.54, 0.57, bt) * (1.0 - sstep(0.89, 0.92, bt)), 0.0)
+    bt_lo = np.clip((bt - 0.10) / 0.34, 0.0, 1.0)
+    bt_hi = np.clip((0.90 - bt) / 0.34, 0.0, 1.0)
+
+    # Razor-sharp smoothstep transitions (0.035) for crisp inlaid obsidian triangles
+    dark_lo = in_lo * (1.0 - sstep(tri_phase - 0.035, tri_phase + 0.035, bt_lo))
+    dark_hi = in_hi * (1.0 - sstep(tri_phase - 0.035, tri_phase + 0.035, bt_hi))
+    rib_lo = in_lo * (1.0 - sstep(0.055, 0.105, np.abs(bt_lo - tri_phase)))
+    rib_hi = in_hi * (1.0 - sstep(0.055, 0.105, np.abs(bt_hi - tri_phase)))
+    zig_rib = np.maximum(rib_lo, rib_hi)
+
+    # Crisp gold bead dots centered in each dark triangle
     dot_u = ((u_skirt * n_tri + 0.5) % 1.0) - 0.5
-    dot_v = bt_norm - 0.30
-    dot_r = np.sqrt((dot_u * 1.4) ** 2 + (dot_v * 2.2) ** 2)
-    gold_dot = 1.0 - sstep(0.18, 0.28, dot_r)
-    band_dark = inside * np.clip(dark_tri * (1.0 - zig_rib) * (1.0 - gold_dot), 0.0, 1.0)
+    dot_lo = in_lo * (1.0 - sstep(0.14, 0.22, np.sqrt((dot_u * 1.5) ** 2 + ((bt_lo - 0.32) * 2.2) ** 2)))
+    dot_hi = in_hi * (1.0 - sstep(0.14, 0.22, np.sqrt((dot_u * 1.5) ** 2 + ((bt_hi - 0.32) * 2.2) ** 2)))
+    gold_dot = np.maximum(dot_lo, dot_hi)
+
+    band_dark = np.clip(np.maximum(dark_lo, dark_hi) * (1.0 - zig_rib) * (1.0 - gold_dot), 0.0, 1.0)
     inlay_w = np.maximum(inlay_w, band_dark)
     pattern_h += np.where(
         band_m,
-        rails * 0.0020 + inside * zig_rib * 0.0016 + inside * gold_dot * 0.0018 - band_dark * 0.0014,
+        rails * 0.0026 + zig_rib * 0.0020 + gold_dot * 0.0022 - band_dark * 0.0018,
         0.0,
     )
 
@@ -451,24 +461,46 @@ if (covered & is_cap).any():
     pattern_h += np.where(on_brow, brow_bead * 0.0010 - brow_seam * 0.0016, 0.0)
     inlay_w = np.maximum(inlay_w, brow_seam * 0.55)
 
-# 4) Twin Ostrich Plumes: herringbone feather barbs radiating upward-outward from each central quill
+# 4) Twin Ostrich Plumes: crisp central rachis ridge + deep herringbone feather barbs radiating upward-outward
 if (covered & is_plumes).any():
-    # Each plume is centered at x ≈ ±0.095 m, angled slightly outward as Z rises
     p_z0 = float(np.percentile(Z[covered & is_plumes], 2))
     p_z1 = float(np.percentile(Z[covered & is_plumes], 99))
     pz_t = np.clip((Z - p_z0) / max(p_z1 - p_z0, 0.1), 0.0, 1.0)
     sgn_x = np.where(X >= 0.0, 1.0, -1.0)
-    quill_x = sgn_x * (0.056 + 0.065 * pz_t)
+    quill_x = sgn_x * (0.036 + 0.062 * (pz_t ** 0.88))
     dx_q = np.abs(X - quill_x)
-    # Central quill ridge
-    quill = 1.0 - sstep(0.005, 0.013, dx_q)
-    # Herringbone feather barbs angled upward-outward at ~35 deg
-    barb_coord = (Z - p_z0) * 115.0 - dx_q * 95.0
+    # Crisp raised central rachis (quill) ridge with twin flanking channels
+    quill = 1.0 - sstep(0.004, 0.011, dx_q)
+    quill_groove = (1.0 - sstep(0.009, 0.016, dx_q)) * (1.0 - quill)
+    # Crisp herringbone feather barbs angled upward-outward at ~42 deg
+    barb_coord = (Z - p_z0) * 145.0 - dx_q * 135.0
     barb_wave = np.sin(barb_coord * 2.0 * math.pi)
-    barb_groove = sstep(0.35, 0.95, -barb_wave) * (1.0 - quill)
-    pattern_h += np.where(is_plumes, quill * 0.0022 + barb_wave * 0.00095 * (1.0 - quill), 0.0)
-    # Slight dark patina in the barb grooves so the feathering reads clearly
-    inlay_w = np.maximum(inlay_w, np.where(is_plumes, barb_groove * 0.18, 0.0))
+    barb_fine = np.sin(barb_coord * 4.0 * math.pi) * 0.25
+    barb_groove = sstep(0.25, 0.90, -barb_wave) * (1.0 - quill)
+    pattern_h += np.where(
+        is_plumes,
+        quill * 0.0032 - quill_groove * 0.0015 + (barb_wave + barb_fine) * 0.0018 * (1.0 - quill),
+        0.0,
+    )
+    # Subtle dark patina in the rachis & barb grooves so feathering reads sharply in gallery firelight
+    inlay_w = np.maximum(inlay_w, np.where(is_plumes, np.maximum(barb_groove * 0.26, quill_groove * 0.32), 0.0))
+
+# 4b) Gaunt older face furrows: deeper nasolabial folds and glabellar frown creases
+face_front = is_body & (fZ > 0.725) & (fZ < 0.818) & (Y < -0.05) & (np.abs(X) < 0.11)
+if face_front.any():
+    def _seg_d(ax, az, bx, bz, xs, zs):
+        ex, ez = bx - ax, bz - az
+        t_ = np.clip(((xs - ax) * ex + (zs - az) * ez) / (ex * ex + ez * ez), 0.0, 1.0)
+        return np.sqrt((xs - (ax + t_ * ex)) ** 2 + (zs - (az + t_ * ez)) ** 2), t_
+
+    aX = np.abs(X)
+    # Deep nasolabial fold from nose wing down past stern downturned mouth corner
+    d_nl, t_nl = _seg_d(0.0135 * H, 0.774 * H, 0.0255 * H, 0.744 * H, aX, Z)
+    nl_fold = (1.0 - sstep(0.0, 0.0046 * H, d_nl)) * (0.40 + 0.60 * np.sin(np.clip(t_nl, 0.0, 1.0) * math.pi))
+    # Two vertical glabellar frown creases between the heavy brows
+    d_fr, t_fr = _seg_d(0.0035 * H, 0.799 * H, 0.0028 * H, 0.811 * H, aX, Z)
+    frown = (1.0 - sstep(0.0, 0.0016 * H, d_fr)) * np.sin(np.clip(t_fr, 0.0, 1.0) * math.pi)
+    pattern_h += np.where(face_front, -nl_fold * 0.0026 - frown * 0.0022, 0.0)
 
 # 5) Lotus blossoms: delicate vertical petal veins
 if (covered & is_lotus).any():
