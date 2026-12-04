@@ -10,7 +10,8 @@ No striped headcloth, no cobra, no vulture, no beard (kit/06-ASSETS.md: no copy 
 
 The face, ears and neck start from MPFB's CC0 human.  Nothing from Blender Studio's Human Base Meshes is used.
 Everything else is made here by code.  The three maps are painted in texel space with numpy from the same
-measurements that place the geometry, so every inlay edge is exact and nothing is baked from a heavy scene.
+measurements that place the geometry, so every inlay edge is exact.  The occlusion is real: Cycles bakes it from
+the finished mesh into the same atlas, and it feeds the dark patina that sits in the crevices only.
 
 Writes public/assets/burial/mask/{mask.glb, mask_albedo.png, mask_normal.png, mask_orm.png, manifest.json}.
 One mesh, one material (one draw call), no emissive.  The model is exported lying face-up (+y), crown to -z,
@@ -68,15 +69,19 @@ def make_human():
     from bl_ext.user_default.mpfb.services.targetservice import TargetService
 
     bm = HumanService.create_human(mask_helpers=True, detailed_helpers=True, extra_vertex_groups=True, feet_on_ground=False, scale=0.1)
-    # A young king, lean and even in the face: the pictures show a smooth, calm, slightly long face.
-    for k, v in (("gender", 0.85), ("age", 0.42), ("muscle", 0.5), ("weight", 0.42), ("proportions", 0.6), ("height", 0.5),
+    # A ruler in his middle years, lean and even in the face: T-F shows a calm, weathered, slightly long face.
+    for k, v in (("gender", 0.85), ("age", 0.60), ("muscle", 0.5), ("weight", 0.42), ("proportions", 0.6), ("height", 0.5),
                  ("african", 0.34), ("caucasian", 0.33), ("asian", 0.33)):
         HOP.set_value(k, v, entity_reference=bm)
     TargetService.reapply_macro_details(bm)
     td = LocationService.get_mpfb_data("targets")
     targets = [
         ("head/head-oval.target.gz", 0.6),
-        ("cheek/l-cheek-bones-incr.target.gz", 0.45), ("cheek/r-cheek-bones-incr.target.gz", 0.45),
+        ("cheek/l-cheek-bones-incr.target.gz", 0.70), ("cheek/r-cheek-bones-incr.target.gz", 0.70),
+        ("cheek/l-cheek-inner-decr.target.gz", 0.40), ("cheek/r-cheek-inner-decr.target.gz", 0.40),
+        ("mouth/mouth-laugh-lines-in.target.gz", 0.55), ("mouth/mouth-angles-down.target.gz", 0.12),
+        ("eyes/l-eye-bag-incr.target.gz", 0.30), ("eyes/r-eye-bag-incr.target.gz", 0.30),
+        ("eyebrows/eyebrows-trans-down.target.gz", 0.25), ("head/head-age-incr.target.gz", 0.30),
         ("chin/chin-bones-incr.target.gz", 0.3), ("chin/chin-prominent-incr.target.gz", 0.2),
         ("eyes/l-eye-scale-incr.target.gz", 0.45), ("eyes/r-eye-scale-incr.target.gz", 0.45),
         ("eyes/l-eye-height2-incr.target.gz", 0.25), ("eyes/r-eye-height2-incr.target.gz", 0.25),
@@ -185,7 +190,7 @@ def build():
     z_b = z_eye + 0.047                       # lower edge of the brow band
     z_eq = z_eye + 0.050                      # widest level
     z_low = z_n - 0.020
-    hx = max(hw + 0.017, abs(float(ear_out[0])) + 0.005)
+    hx = max(hw + 0.019, abs(float(ear_out[0])) + 0.004)
     hy_front, hy_back = (cyf - y_front) + 0.005, (y_back - cyf) + 0.038
     hcy = cyf + 0.5 * (hy_back - hy_front)
     hy = 0.5 * (hy_front + hy_back)
@@ -195,39 +200,86 @@ def build():
     M = m_eq + 0.5 * math.pi * Rarc
     phi_a = max(math.radians(94.0), phi_ear + math.radians(4.0))
     phi_b = phi_a + math.radians(15.0)
+    H_E = z_b - z_low                         # the brow edge, as a height above the hood's lower edge
+    BW = 0.030
+    r_arc = 0.5 * (hx + hy)
+    DELTA = BW / r_arc                        # the end-band's width, as an angle
 
-    def hood_p(phi, m, off=0.0, shrink=1.0):
+    def inv_sstep(y):
+        return 0.5 - math.sin(math.asin(1.0 - 2.0 * min(max(y, 0.0), 1.0)) / 3.0)
+
+    def m_edge(phi):
+        t = float(sstep(phi_a, phi_b, abs(phi)))
+        return H_E * (1.0 - t)
+
+    def phi_edge(m):
+        return phi_a + (phi_b - phi_a) * inv_sstep(1.0 - min(max(m, 0.0), H_E) / H_E)
+
+    # the head under the hood, as a scale of the hood's own ellipse: a soft upper envelope of the MPFB mesh,
+    # so the hood's edge can lie on the brow and behind the ear with no gap and no wall
+    HV = V[V[:, 2] > z_low - 0.03]
+    hq_phi = np.arctan2(HV[:, 0] / hx, -(HV[:, 1] - hcy) / hy)
+    hq = np.hypot(HV[:, 0] / hx, (HV[:, 1] - hcy) / hy)
+    Q_MIN, Q_MAX, D_FLARE = 0.72, 1.06, 0.070
+    qcache = {}
+
+    def q_head(phi, z):
+        key = (round(phi, 5), round(z, 5))
+        if key not in qcache:
+            dphi = np.abs(np.angle(np.exp(1j * (hq_phi - phi))))
+            env = hq - 0.5 * ((dphi / 0.20) ** 2 + ((HV[:, 2] - z) / 0.018) ** 2)
+            qcache[key] = float(min(max(env.max() + 0.0035 / r_arc, Q_MIN), Q_MAX))
+        return qcache[key]
+
+    def hood_p(phi, m, off=0.0, qs=1.0):
         if m <= m_eq:
             k, z = 1.0, z_low + m
         else:
             a = min((m - m_eq) / Rarc, 0.5 * math.pi)
             k, z = math.cos(a) ** 0.72, z_eq + Hd * math.sin(a)
-        return ((hx * k + off) * shrink * math.sin(phi), hcy - (hy * k + off) * shrink * math.cos(phi), z)
+        ap = abs(phi)
+        d = max(m - H_E, 0.0) if ap <= phi_a else math.hypot(max(m - H_E, 0.0), max(ap - phi_edge(m), 0.0) * r_arc)
+        w = float(sstep(0.0, D_FLARE, d))
+        q = 1.0 if w >= 1.0 else q_head(phi, z) * (1.0 - w) + w
+        q *= qs
+        return ((hx * k * q + off) * math.sin(phi), hcy - (hy * k * q + off) * math.cos(phi), z)
 
-    def m_edge(phi):
-        t = float(sstep(phi_a, phi_b, abs(phi)))
-        return (z_b - z_low) * (1.0 - t)
-
-    BW = 0.030
-    NPHI, NJ = 72, 18
-    phis = [-math.pi + 2 * math.pi * i / NPHI for i in range(NPHI + 1)]
+    NPHI, NJ = 72, 20
+    cand = [-math.pi + 2 * math.pi * i / NPHI for i in range(NPHI + 1)]
+    for sg in (-1.0, 1.0):
+        cand += [sg * (phi_a - math.radians(1.5) + (phi_b - phi_a + DELTA + math.radians(3.0)) * i / 12) for i in range(13)]
+    cand.sort()
+    phis = [cand[0]]
+    for ph in cand[1:]:
+        if ph - phis[-1] > math.radians(0.9):
+            phis.append(ph)
+    phis[-1] = math.pi
     P = Parts()
     hood_uv = lambda phi, m: rect_uv(R_HOOD, (phi + math.pi) / (2 * math.pi), m / M)
-    rows, uvs = [], []
-    for j in range(NJ + 1):
-        t = j / NJ
-        rows.append([hood_p(ph, m_edge(ph) + BW + (M - m_edge(ph) - BW) * t) for ph in phis])
-        uvs.append([hood_uv(ph, m_edge(ph) + BW + (M - m_edge(ph) - BW) * t) for ph in phis])
+    BROWS = (0.0, 0.43, 0.86, 1.0)             # the hood's first rows are the band's own rows, so the band never cuts the hood
+    def col_m(ph, j):
+        me = m_edge(ph)
+        if j < len(BROWS):
+            return me + BW * BROWS[j]
+        return me + BW + (M - me - BW) * (((j - 3) / (NJ - 3)) ** 1.2)
+    rows = [[hood_p(ph, col_m(ph, j)) for ph in phis] for j in range(NJ + 1)]
+    uvs = [[hood_uv(ph, col_m(ph, j)) for ph in phis] for j in range(NJ + 1)]
     P.add_grid(rows, uvs)
-    # the band along the opening's edge, raised 3 mm, and a lip turned in toward the head
+    # the brow band: a strip raised 3 mm over the hood's first 30 mm, from one end-band round the brow to the
+    # other; its lower lip closes onto the brow, so nothing stands off
     OFF = 0.003
     fr = lambda ph: (ph + math.pi) / (2 * math.pi)
-    b_rows = [[hood_p(ph, m_edge(ph), OFF) for ph in phis],
-              [hood_p(ph, m_edge(ph) + BW * 0.86, OFF) for ph in phis],
-              [hood_p(ph, m_edge(ph) + BW, 0.0) for ph in phis]]
-    b_uvs = [[rect_uv(R_BAND, fr(ph), v) for ph in phis] for v in (0.0, 0.86, 1.0)]
+    bph = [ph for ph in phis if abs(ph) <= phi_a + 1e-6]
+    b_off = lambda ph: OFF * float(sstep(phi_a - 0.005, phi_a - 0.085, abs(ph)))
+    b_rows = [[hood_p(ph, H_E, -0.004) for ph in bph],
+              [hood_p(ph, H_E, b_off(ph)) for ph in bph],
+              [hood_p(ph, H_E + BW * 0.43, b_off(ph)) for ph in bph],
+              [hood_p(ph, H_E + BW * 0.86, b_off(ph)) for ph in bph],
+              [hood_p(ph, H_E + BW, 0.0) for ph in bph]]
+    b_uvs = [[rect_uv(R_BAND, fr(ph), v) for ph in bph] for v in (0.0, 0.04, 0.43, 0.86, 1.0)]
     P.add_grid(b_rows, b_uvs)
-    lip_rows = [[hood_p(ph, m_edge(ph), OFF, 0.42) for ph in phis], [hood_p(ph, m_edge(ph), OFF) for ph in phis]]
+    # a lip turned in under the hood's whole edge (inside the head at the brow, a short return behind the ear)
+    lip_rows = [[hood_p(ph, m_edge(ph), 0.0, 0.62) for ph in phis], [hood_p(ph, m_edge(ph)) for ph in phis]]
     lip_uvs = [[rect_uv(R_SWATCH, fr(ph), v) for ph in phis] for v in (0.1, 0.9)]
     P.add_grid(lip_rows, lip_uvs)
 
@@ -340,6 +392,19 @@ def build():
         th = math.atan2(p[0], -(p[1] - cyf))
         return th, rect_uv(R_FACE, 0.5 + th / (2 * FACE_THETA_MAX), (p[2] - z_face0) / face_h)
     gold_pt = rect_uv(R_SWATCH, 0.5, 0.96)
+    # what lies behind the skin at the same place of the chart (the mouth's and nostrils' hollows, the head under the ear)
+    # must not write into the chart: the baked occlusion of a hollow would land on the cheek in front of it
+    HR_, HT_ = np.hypot(V[:, 0], V[:, 1] - cyf), np.arctan2(V[:, 0], -(V[:, 1] - cyf))
+    sel = np.where(V[:, 2] > z_cut - 0.01)[0]
+    Ts, Zs, Rs = HT_[sel], V[sel, 2], HR_[sel]
+    inner = np.zeros(len(V), dtype=bool)
+    for i in sel:
+        near = (np.abs(Ts - HT_[i]) < math.radians(4.5)) & (np.abs(Zs - V[i, 2]) < 0.006)
+        inner[i] = bool(Rs[near].max() > HR_[i] + 0.013)      # something lies well in front of it at the same place
+
+    def interior(f):
+        return all(inner[i] for i in f)
+    hidden = 0
     kept = 0
     edge_count = {}
     for f in F:
@@ -355,12 +420,13 @@ def build():
         ths = [face_uv(p) for p in pts]
         if min(abs(t[0]) for t in ths) > phi_b + math.radians(8.0):
             continue
-        if max(abs(t[0]) for t in ths) > FACE_THETA_MAX or pts[:, 2].min() < z_face0:
+        if max(abs(t[0]) for t in ths) > FACE_THETA_MAX or pts[:, 2].min() < z_face0 or interior(f):
             P.add_face(pts, [gold_pt] * len(f))
+            hidden += 1
         else:
             P.add_face(pts, [t[1] for t in ths])
         kept += 1
-    print(f"[mask] MPFB faces kept {kept}")
+    print(f"[mask] MPFB faces kept {kept}, of them off the chart {hidden}")
 
     # eye openings: the body mesh's open edges near each eye, as loops in face-chart coordinates
     bverts = set()
@@ -422,7 +488,31 @@ def build():
     size = hi - lo
     print(f"[mask] tris {tris}, upright size x {size[0]:.3f} y {size[1]:.3f} z {size[2]:.3f}")
 
+    # the face's lines (folds, furrow, under-eye crease), placed on the mesh and carried into the face chart
+    front = V[(V[:, 1] < cyf) & (V[:, 2] > z_chin - 0.01) & (V[:, 2] < z_b + 0.02)]
+
+    def chart_at(x, z):
+        d2 = (front[:, 0] - x) ** 2 + (front[:, 2] - z) ** 2
+        near = np.where(d2 < max(float(d2.min()), 0.0035 ** 2) + 1e-9)[0]
+        v = front[near[np.argmin(front[near, 1])]]
+        uv = face_uv(v)[1]
+        return [float(uv[0]) * RES, (1.0 - float(uv[1])) * RES]
+
+    midn = V[(np.abs(V[:, 0]) < 0.006) & (V[:, 2] > z_eye - 0.07) & (V[:, 2] < z_eye - 0.012)]
+    z_tip = float(midn[np.argmin(midn[:, 1])][2])
+    ipd = abs(float(eye_c[0][0] - eye_c[1][0]))
+    ax_, mcx, z_mouth = 0.27 * ipd, 0.40 * ipd, z_tip - 0.030
+    lines = []
+    for sg in (-1.0, 1.0):
+        lines.append(("fold", [chart_at(sg * (ax_ + 0.003), z_tip + 0.008), chart_at(sg * (ax_ + 0.008), z_tip - 0.004),
+                               chart_at(sg * (mcx + 0.006), z_mouth + 0.006), chart_at(sg * (mcx + 0.008), z_mouth - 0.008)]))
+        lines.append(("furrow", [chart_at(sg * 0.0048, z_eye + 0.013), chart_at(sg * 0.0036, z_eye + 0.027)]))
+        lines.append(("bag", [chart_at(sg * (0.5 * ipd - 0.012), z_eye - 0.0135), chart_at(sg * 0.5 * ipd, z_eye - 0.0170),
+                              chart_at(sg * (0.5 * ipd + 0.012), z_eye - 0.0135)]))
+    print(f"[mask] nose tip z {z_tip:.3f} ipd {ipd:.4f} mouth z {z_mouth:.3f}; hood hx {hx:.3f} hy {hy:.3f} phi_a {math.degrees(phi_a):.1f}")
+
     L.update(dict(M=M, m_eq=m_eq, Rarc=Rarc, hx=hx, hy=hy, BW=BW, z_low=z_low, z_n=z_n, eye_loops=eye_loops,
+                  H_E=H_E, phi_a=phi_a, phi_b=phi_b, r_arc=r_arc, lines=lines,
                   face_px_per_m=(R_FACE[2] - R_FACE[0]) * RES / (2 * FACE_THETA_MAX * FACE_RHO),
                   eye_uv=[[float(face_uv(c)[1][0]), float(face_uv(c)[1][1])] for c in eye_c], eye_r=eye_r))
     return ob, tris, size, L
@@ -431,9 +521,10 @@ def build():
 # =====================================================================================================
 # 3. Maps, painted in texel space
 # =====================================================================================================
-GOLD = np.array([0.960, 0.780, 0.420])
-LAPIS = np.array([0.110, 0.150, 0.500])
-LAPIS_D = np.array([0.075, 0.100, 0.380])
+GOLD = np.array([0.945, 0.745, 0.375])        # old gold: warm and deep, never brown
+PATINA = np.array([0.34, 0.235, 0.13])       # what gathers in the crevices only
+LAPIS = np.array([0.125, 0.180, 0.560])
+LAPIS_D = np.array([0.085, 0.120, 0.430])
 TURQ = np.array([0.200, 0.640, 0.640])
 CARN = np.array([0.690, 0.150, 0.095])
 DARK = np.array([0.050, 0.048, 0.060])
@@ -466,6 +557,17 @@ def vnoise(X, Y, cell, seed):
     a, b = hashf(gx, gy, seed), hashf(gx + 1, gy, seed)
     c, d = hashf(gx, gy + 1, seed), hashf(gx + 1, gy + 1, seed)
     return (a + (b - a) * fx) * (1 - fy) + (c + (d - c) * fx) * fy
+
+
+def box(a, r):
+    """Box blur, radius r texels, edges held."""
+    k = 2 * r + 1
+    p = np.pad(a, ((r + 1, r), (0, 0)), mode="edge")
+    c = np.cumsum(p, axis=0, dtype=np.float64)
+    a = (c[k:] - c[:-k]) / k
+    p = np.pad(a, ((0, 0), (r + 1, r)), mode="edge")
+    c = np.cumsum(p, axis=1, dtype=np.float64)
+    return ((c[:, k:] - c[:, :-k]) / k).astype(np.float32)
 
 
 def star_mask(dx, dy, R, k=0.42):
@@ -502,7 +604,7 @@ def inside_poly(px, py, poly):
     return ins
 
 
-def paint(L):
+def paint(L, bake=None):
     yy, xx = np.mgrid[0:RES, 0:RES].astype(np.float32)
     U = (xx + 0.5) / RES
     Vb = 1.0 - (yy + 0.5) / RES               # Blender v: up
@@ -513,6 +615,18 @@ def paint(L):
     ao = np.ones((RES, RES), dtype=np.float32)
     inlay = np.zeros((RES, RES), dtype=np.float32)   # 1 where stone, 0 where gold
     hgt = np.zeros((RES, RES), dtype=np.float32)     # relief of the inlay work, in mm-like units
+
+    def groove(pts, halfw, soft, depth):
+        """A soft-edged line pressed into the relief only (window around the polyline)."""
+        xs, ys = [q[0] for q in pts], [q[1] for q in pts]
+        pad = halfw + soft + 2
+        x0, x1 = max(int(min(xs) - pad), 0), min(int(max(xs) + pad), RES)
+        y0, y1 = max(int(min(ys) - pad), 0), min(int(max(ys) + pad), RES)
+        if x1 <= x0 or y1 <= y0:
+            return
+        mg = seg_margin(xx[y0:y1, x0:x1], yy[y0:y1, x0:x1], pts, [halfw] * len(pts))
+        g = np.clip((mg + soft) / soft, 0.0, 1.0)
+        hgt[y0:y1, x0:x1] -= depth * g * g * (3.0 - 2.0 * g)
 
     def put(mask, colour, rgh, mtl=0.0, depth=-0.6):
         m = np.clip(mask, 0.0, 1.0)[..., None]
@@ -531,41 +645,72 @@ def paint(L):
     # ---------------- hood: the net of lapis squares, each with a small gold star ----------------
     a, b, ins = local(R_HOOD)
     M, hx, hy = L["M"], L["hx"], L["hy"]
+    H_E, BWb, phi_a, phi_b, r_arc = L["H_E"], L["BW"], L["phi_a"], L["phi_b"], L["r_arc"]
     circ = 2 * math.pi * 0.5 * (hx + hy)
     NCELL = 30
     cell_m = circ / NCELL
     m = b * M
+    ap = np.abs((a * 2.0 - 1.0) * math.pi)
     px_m_u = (R_HOOD[2] - R_HOOD[0]) * RES / circ
     px_m_v = (R_HOOD[3] - R_HOOD[1]) * RES / M
+    # where the hood's front edge runs at this height, and how far behind it this texel lies
+    yv = 1.0 - np.clip(m, 0.0, H_E) / H_E
+    phi_e = phi_a + (phi_b - phi_a) * (0.5 - np.sin(np.arcsin(np.clip(1.0 - 2.0 * yv, -1.0, 1.0)) / 3.0))
+    hgap = (ap - phi_e) * r_arc
+    side = ap >= phi_a
+    in_end = ins & side & (hgap >= 0.0) & (hgap < BWb) & (m < H_E + BWb)
+    # rows that keep every cell square as the dome narrows: the row's height shrinks with the ring's width
+    mt = np.linspace(0.0, M, 4000)
+    kt = np.where(mt <= L["m_eq"], 1.0, np.cos(np.clip((mt - L["m_eq"]) / L["Rarc"], 0.0, 0.5 * math.pi)) ** 0.72)
+    kt = np.maximum(kt, 0.05)
+    g = np.concatenate([[0.0], np.cumsum(0.5 * (1.0 / kt[1:] + 1.0 / kt[:-1]) * np.diff(mt))]) / cell_m
+    g0 = float(np.interp(H_E + BWb + 0.002, mt, g))
+    cv = (np.interp(m, mt, g) - g0).astype(np.float32)
+    kk = np.interp(m, mt, kt).astype(np.float32)
+    iv_min = math.ceil(float(np.interp(0.046, mt, g)) - g0)
+    iv_max = math.floor(float(np.interp(mt[int(np.argmax(kt < 0.34))], mt, g)) - g0)
     cu = a * NCELL
-    cv = (m - 0.046) / cell_m
     iu, iv = np.floor(cu), np.floor(cv)
     fu, fv = cu - iu - 0.5, cv - iv - 0.5              # -0.5..0.5 in the cell
-    WALL = 0.105
-    edge_px = (0.5 - WALL - np.maximum(np.abs(fu) * 1.0, np.abs(fv))) * cell_m * min(px_m_u, px_m_v)
-    sq = np.clip(edge_px + 0.5, 0, 1)
+    WALL, RC = 0.10, 0.13
+    pcell = cell_m * kk * px_m_v                        # texels across one cell, the short way
+    qx, qy = np.abs(fu) - (0.5 - WALL - RC), np.abs(fv) - (0.5 - WALL - RC)
+    sd = np.hypot(np.maximum(qx, 0.0), np.maximum(qy, 0.0)) + np.minimum(np.maximum(qx, qy), 0.0) - RC
+    sq = np.clip(-sd * pcell / 2.4 + 0.5, 0, 1)         # a rounded square with a bevelled wall
     rnd = hashf(iu, iv, SEED)
-    empty = rnd < 0.11
+    empty = rnd < 0.09
+    dim = (rnd >= 0.09) & (rnd < 0.16)
     pale = rnd > 0.80
-    net = ins & (m > 0.046) & (m < M - 0.030)
-    col = np.where(empty[..., None], DARK, np.where(pale[..., None], LAPIS * 1.12, np.where((rnd > 0.45)[..., None], LAPIS, LAPIS_D)))
-    put(sq * net, col, 0.42, 0.0, -0.55)
-    rough[net & empty & (sq > 0.5)] = 0.75
-    hgt[net & empty & (sq > 0.5)] = -1.3
-    ao[net & empty & (sq > 0.5)] = 0.55
-    st = star_mask(fu * cell_m, fv * cell_m, cell_m * 0.23) * min(px_m_u, px_m_v)
-    put(np.clip(st + 0.5, 0, 1) * net * (~empty), GOLD, 0.30, 0.88, 0.25)
-    # the row of coloured bars at the lower edge
+    net = ins & (iv >= iv_min) & (iv < iv_max) & np.where(side, hgap >= BWb + 0.0015, m > H_E + BWb)
+    col = np.where(empty[..., None], DARK, np.where(dim[..., None], LAPIS_D * 0.5, np.where(pale[..., None], LAPIS * 1.12,
+                   np.where((rnd > 0.45)[..., None], LAPIS, LAPIS_D))))
+    put(sq * net, col, 0.42, 0.0, -1.0)
+    gone = net & empty & (sq > 0.5)
+    rough[gone] = 0.75
+    hgt[gone] = -1.7
+    ao[gone] = 0.55
+    st = star_mask(fu, fv, 0.23) * pcell
+    put(np.clip(st / 1.6 + 0.5, 0, 1) * net * (~empty), GOLD, 0.30, 0.88, -0.15)
+    BARS = (TURQ, LAPIS, CARN)
+    # the row of coloured bars at the lower edge (behind the end-bands)
+    back = ins & side & (hgap >= BWb)
     NBAR = 84
     bu = a * NBAR
     bi = np.floor(bu)
     bf = np.abs(bu - bi - 0.5)
     bar_edge = np.minimum((0.36 - bf) * circ / NBAR * px_m_u, np.minimum((m - 0.012), (0.038 - m)) * px_m_v)
-    bcol = np.where((np.mod(bi, 3) == 0)[..., None], TURQ, np.where((np.mod(bi, 3) == 1)[..., None], LAPIS, CARN))
-    put(np.clip(bar_edge + 0.5, 0, 1) * ins, bcol, 0.40, 0.0, -0.5)
-    # gold lines that bound the bars, and a plain gold crown disc at the very top
-    line = ins & (((m > 0.004) & (m < 0.009)) | ((m > 0.041) & (m < 0.045)))
+    bcol = np.where((np.mod(bi, 3) == 0)[..., None], BARS[0], np.where((np.mod(bi, 3) == 1)[..., None], BARS[1], BARS[2]))
+    put(np.clip(bar_edge / 1.5 + 0.5, 0, 1) * back, bcol, 0.40, 0.0, -0.7)
+    line = back & (((m > 0.004) & (m < 0.009)) | ((m > 0.041) & (m < 0.045)))
     hgt[line] = 0.5
+    # the end-band: coloured bars stacked down the hood's front edge behind each ear, between two gold rims
+    EB = 0.0125
+    ei = np.floor(m / EB)
+    ef = np.abs(m / EB - ei - 0.5)
+    e_edge = np.minimum((0.37 - ef) * EB * px_m_v, np.minimum(hgap - 0.0045, BWb - 0.0045 - hgap) * px_m_u)
+    ecol = np.where((np.mod(ei, 3) == 0)[..., None], BARS[2], np.where((np.mod(ei, 3) == 1)[..., None], BARS[0], BARS[1]))
+    put(np.clip(e_edge / 1.5 + 0.5, 0, 1) * in_end * (m > 0.006), ecol, 0.40, 0.0, -0.7)
+    hgt[in_end & ((hgap < 0.0030) | (hgap > BWb - 0.0030))] = 0.6
 
     # ---------------- band: plain gold with two raised rims ----------------
     a, b, ins = local(R_BAND)
@@ -591,7 +736,7 @@ def paint(L):
     put(np.clip((0.50 - r) * px_e + 0.5, 0, 1) * ins, IRIS, 0.12, 0.0, 0.0)
     put(np.clip((0.22 - r) * px_e + 0.5, 0, 1) * ins, np.array([0.012, 0.010, 0.010]), 0.10, 0.0, 0.0)
 
-    # ---------------- collar: rows of teardrops ----------------
+    # ---------------- collar: two staggered rows of teardrop cabochons, each in its own raised gold bezel ----------------
     a, b, ins = local(R_COLLAR)
     dx, dy = a - 0.5, b - 0.5
     rho = np.hypot(dx, dy) / (0.5 * 0.98)
@@ -599,27 +744,55 @@ def paint(L):
     phi = np.arctan2(dx, -dy)
     px_s = (R_COLLAR[2] - R_COLLAR[0]) * RES * 0.5 * 0.98 * 0.78      # px per unit of s
     ring_c = ins & (s >= -0.03) & (s <= 1.0)
+    stone_c = np.zeros((RES, RES), dtype=bool)
 
-    def drops(s0, s1, count, colours, width, tip_in=True):
+    def drops(s0, s1, count, colours, width, shift, seed):
         t = (s - s0) / (s1 - s0)
-        cu_ = (phi + math.pi) / (2 * math.pi) * count
+        cu_ = (phi + math.pi) / (2 * math.pi) * count + shift
         ci = np.floor(cu_)
         ca = (cu_ - ci - 0.5) * 2.0                                   # -1..1 across the drop
-        tt = np.clip(t if tip_in else 1 - t, 0.0, 1.0)
+        tt = np.clip(t, 0.0, 1.0)
         w = width * (tt ** 0.55) * np.sqrt(np.clip(1.0 - tt ** 6, 0.0, 1.0))
         arc_px = (0.22 + 0.78 * s) * (0.5 * 0.98) * (R_COLLAR[2] - R_COLLAR[0]) * RES * 2 * math.pi / count / 2.0
         mrg = np.minimum((w - np.abs(ca)) * arc_px, np.minimum(t, 1 - t) * (s1 - s0) * px_s)
+        here = ring_c & (t > -0.08) & (t < 1.08)
+        BZ = 3.4                                                       # the bezel's width in texels (about 1.5 mm)
+        put(np.clip(mrg + BZ + 0.5, 0, 1) * here, GOLD, 0.29, 0.88, 0.85)
+        hsh = hashf(np.mod(ci, count), np.full(ci.shape, seed, dtype=np.float32), SEED + seed)
         colr = np.zeros(alb.shape, dtype=np.float32)
+        pick = np.floor(hashf(np.mod(ci, count), np.full(ci.shape, seed + 3, dtype=np.float32), SEED) * 2.999)
         for k, c in enumerate(colours):
-            colr[np.mod(ci, len(colours)) == k] = c
-        put(np.clip(mrg + 0.5, 0, 1) * ring_c * (t > 0) * (t < 1), colr, 0.40, 0.0, -0.5)
+            colr[np.where(hsh > 0.72, pick, np.mod(ci, len(colours))) == k] = c
+        lost = hsh < 0.055
+        colr[lost] = DARK
+        dome = 0.15 + 0.75 * (1.0 - np.exp(-np.clip(mrg, 0, None) / 5.0))
+        stone = np.clip(mrg + 0.5, 0, 1) * here
+        put(stone, colr, 0.36, 0.0, np.where(lost, -1.0, dome))
+        rough[(stone > 0.5) & lost] = 0.75
+        stone_c[stone > 0.5] = True
 
-    drops(0.075, 0.300, 46, [TURQ], 0.80)
-    lap = ring_c & (s > 0.335) & (s < 0.385)
-    put(lap, LAPIS, 0.40, 0.0, -0.4)
-    drops(0.450, 0.900, 32, [CARN, LAPIS, TURQ, LAPIS], 0.84)
-    for s0, s1 in ((0.0, 0.05), (0.31, 0.325), (0.395, 0.41), (0.925, 1.0)):
-        hgt[ring_c & (s > s0) & (s < s1)] = 0.5
+    turq = ring_c & (s > 0.062) & (s < 0.138)
+    tb = (phi + math.pi) / (2 * math.pi) * 64
+    put(turq & (np.abs(tb - np.floor(tb) - 0.5) < 0.43), TURQ, 0.40, 0.0, -0.35)
+    stone_c |= turq
+    drops(0.185, 0.535, 40, [TURQ, CARN, LAPIS], 0.80, 0.0, 21)
+    drops(0.525, 0.905, 40, [LAPIS, TURQ, CARN], 0.82, 0.5, 22)
+    for s0, s1, hh in ((0.0, 0.045, 0.6), (0.150, 0.168, 0.6), (0.925, 1.0, 1.0)):
+        hgt[ring_c & (s > s0) & (s < s1)] = hh
+    # age: fine cracks that wander across some of the stones
+    rng = np.random.default_rng(SEED)
+    crk = np.zeros((RES, RES), dtype=np.float32)
+    cx0, cx1 = R_COLLAR[0] * RES, R_COLLAR[2] * RES
+    cy0, cy1 = (1.0 - R_COLLAR[3]) * RES, (1.0 - R_COLLAR[1]) * RES
+    for _ in range(150):
+        n = int(rng.uniform(25, 80))
+        ang = rng.uniform(0, 2 * math.pi) + np.cumsum(rng.normal(0.0, 0.28, n))
+        px_ = np.clip(rng.uniform(cx0, cx1) + np.cumsum(np.cos(ang)), 0, RES - 1).astype(np.int64)
+        py_ = np.clip(rng.uniform(cy0, cy1) + np.cumsum(np.sin(ang)), 0, RES - 1).astype(np.int64)
+        crk[py_, px_] = 1.0
+    crk *= stone_c & (inlay > 0.5)
+    alb *= (1.0 - 0.55 * crk)[..., None]
+    hgt -= 0.5 * crk
 
     # ---------------- face: lapis brows and kohl lines, measured from the eye openings ----------------
     ppm = L["face_px_per_m"]
@@ -657,7 +830,17 @@ def paint(L):
         mk = np.maximum(mk, np.clip(seg_margin(wx, wy, brow, bw_) + 0.5, 0, 1))
         full = np.zeros((RES, RES), dtype=np.float32)
         full[y0:y1, x0:x1] = mk
-        put(full, LAPIS, 0.40, 0.0, -0.35)
+        put(full, LAPIS, 0.40, 0.0, 0.55)              # raised: inlay that stands a little proud of the lid and brow
+        # crow's feet: fine lines fanning from the outer corner, clear of the kohl line
+        for d0, d1 in ((0.0050, 0.0105), (0.0080, 0.0170), (-0.0048, -0.0088)):
+            groove([(x_out + sgn * 0.0065 * ppm, y_out + d0 * ppm), (x_out + sgn * 0.0180 * ppm, y_out + d1 * ppm)], 0.0004 * ppm, 0.0013 * ppm, 0.30)
+    for kind, pts in L["lines"]:
+        if kind == "fold":
+            groove(pts, 0.0011 * ppm, 0.0034 * ppm, 0.60)
+        elif kind == "furrow":
+            groove(pts, 0.0006 * ppm, 0.0022 * ppm, 0.40)
+        else:
+            groove(pts, 0.0005 * ppm, 0.0022 * ppm, 0.28)
 
     # ---------------- hammered gold: shallow facets, large and even, never foil ----------------
     w1 = worley(xx, yy, 22.0, SEED)
@@ -665,7 +848,18 @@ def paint(L):
     lowf = vnoise(xx, yy, 96.0, SEED + 5)
     hammer = sstep(0.0, 0.85, w1) * 0.8 + sstep(0.0, 0.9, w2) * 0.14 + (lowf - 0.5) * 1.1
     gold_w = 1.0 - inlay
-    H = hgt * 2.2 + hammer * (0.25 + 0.75 * gold_w)
+    # wear: fine scratches, mostly one way, a few across
+    rng = np.random.default_rng(SEED + 1)
+    scr = np.zeros((RES, RES), dtype=np.float32)
+    for _ in range(1500):
+        ln_ = rng.uniform(18, 150)
+        an_ = rng.normal(0.35, 0.55) if rng.uniform() < 0.8 else rng.uniform(0, math.pi)
+        t_ = np.arange(0.0, ln_, 0.6)
+        sx_ = (rng.uniform(0, RES) + math.cos(an_) * t_).astype(np.int64) % RES
+        sy_ = (rng.uniform(0, RES) + math.sin(an_) * t_).astype(np.int64) % RES
+        scr[sy_, sx_] = np.maximum(scr[sy_, sx_], rng.uniform(0.35, 1.0))
+    scr *= gold_w
+    H = hgt * 2.2 + hammer * (0.25 + 0.75 * gold_w) - scr * 0.30
     hx_ = (np.roll(H, -1, axis=1) - np.roll(H, 1, axis=1)) * 0.5
     hy_ = (np.roll(H, -1, axis=0) - np.roll(H, 1, axis=0)) * 0.5      # along rows, i.e. toward -v
     K = 0.34
@@ -675,13 +869,33 @@ def paint(L):
     # gold: tone and satin move slowly with the hammer facets
     tone = 1.0 + (lowf - 0.5) * 0.06 - (np.clip(w1 * 1.25, 0, 1) ** 2 - 0.4) * 0.035
     alb *= (1.0 + (tone - 1.0) * gold_w)[..., None]
-    rough += gold_w * ((lowf - 0.5) * 0.10 + (np.clip(w1 * 1.25, 0, 1) ** 2 - 0.4) * 0.05)
+    rough = np.where(gold_w > 0.5, 0.33 + (lowf - 0.5) * 0.17 + (np.clip(w1 * 1.25, 0, 1) ** 2 - 0.4) * 0.06 + scr * 0.07
+                     + (vnoise(xx, yy, 300.0, SEED + 13) - 0.5) * 0.08, rough).astype(np.float32)
+    alb *= (1.0 - 0.06 * scr)[..., None]
     # stone: slight cloud in the colour
     cloud = vnoise(xx, yy, 14.0, SEED + 9)
     alb *= (1.0 + inlay * (cloud - 0.5) * 0.22)[..., None]
     # occlusion: a soft dark seam where stone meets gold
     seam = np.clip(np.abs(np.roll(inlay, 2, axis=0) - np.roll(inlay, -2, axis=0)) + np.abs(np.roll(inlay, 2, axis=1) - np.roll(inlay, -2, axis=1)), 0, 1)
     ao *= 1.0 - 0.22 * seam
+    # real occlusion (Cycles, baked from this mesh) and what the relief itself hides; both feed a dark patina that sits
+    # in the crevices only, so the open gold stays bright
+    occ = np.ones((RES, RES), dtype=np.float32) if bake is None else np.clip(bake, 0.0, 1.0).astype(np.float32)
+    for rect, fixed in ((R_STRAND, None), (R_STAR, None), (R_EYE, 0.92)):
+        _, _, rin = local(rect)
+        occ[rin] = float(occ[rin].mean()) if fixed is None else fixed
+    _, sb, rin = local(R_SWATCH)
+    occ[rin & (sb > 0.92)] = 0.9
+    cav = np.clip((box(H, 6) - H) * 0.30, 0.0, 1.0)
+    pat = np.clip((np.clip(0.80 - occ, 0.0, 1.0) * 1.5 + cav * 0.85 - 0.06) * (0.7 + 0.6 * vnoise(xx, yy, 46.0, SEED + 11)), 0.0, 1.0)
+    gw = (gold_w * pat * 0.62)[..., None]
+    alb = alb * (1.0 - gw) + alb * PATINA * gw
+    alb *= (1.0 - inlay * 0.40 * np.clip((1.0 - occ) * 1.3, 0, 1))[..., None]
+    rough += gold_w * pat * 0.10
+    rough = np.where(gold_w > 0.5, np.clip(rough, 0.22, 0.44), rough)
+    ao *= (0.40 + 0.60 * occ) * (1.0 - 0.30 * cav)
+    print("[mask] gold roughness min %.3f max %.3f mean %.3f; baked occlusion mean %.3f min %.3f" % (
+        float(rough[gold_w > 0.5].min()), float(rough[gold_w > 0.5].max()), float(rough[gold_w > 0.5].mean()), float(occ.mean()), float(occ.min())))
     return np.clip(alb, 0, 1), nrm * 0.5 + 0.5, np.stack([ao, np.clip(rough, 0.06, 1.0), np.clip(metal, 0, 1)], axis=2)
 
 
@@ -713,6 +927,42 @@ def write_png(path, rgb, step=1):
     return os.path.getsize(path)
 
 
+def bake_ao(ob, res=1024, samples=24):
+    """Real ambient occlusion of the finished mesh, baked by Cycles into the atlas (short reach: crevices, not the room)."""
+    sc = bpy.context.scene
+    sc.render.engine = "CYCLES"
+    sc.cycles.device = "CPU"
+    sc.cycles.samples = samples
+    if sc.world is None:
+        sc.world = bpy.data.worlds.new("mask_bake_world")
+    sc.world.light_settings.distance = 0.05
+    mat = ob.data.materials[0]
+    mat.use_nodes = True
+    nt = mat.node_tree
+    img = bpy.data.images.new("mask_ao_bake", res, res, alpha=False, float_buffer=True)
+    img.pixels.foreach_set(np.ones(res * res * 4, dtype=np.float32))
+    node = nt.nodes.new("ShaderNodeTexImage")
+    node.image = img
+    nt.nodes.active = node
+    node.select = True
+    sc.render.bake.margin = 6
+    sc.render.bake.use_selected_to_active = False
+    sc.render.bake.use_clear = False
+    bpy.ops.object.select_all(action="DESELECT")
+    bpy.context.view_layer.objects.active = ob
+    ob.select_set(True)
+    bpy.ops.object.bake(type="AO")
+    a = np.empty(res * res * 4, dtype=np.float32)
+    img.pixels.foreach_get(a)
+    a = a.reshape(res, res, 4)[::-1, :, 0]
+    nt.nodes.remove(node)
+    bpy.data.images.remove(img)
+    f = RES // res
+    out = box(np.repeat(np.repeat(a, f, axis=0), f, axis=1), 1)
+    print("[mask] Cycles AO bake %d px, %d samples: mean %.3f min %.3f" % (res, samples, float(out.mean()), float(out.min())))
+    return out
+
+
 def sha256(path):
     with open(path, "rb") as fh:
         return hashlib.sha256(fh.read()).hexdigest()
@@ -721,7 +971,7 @@ def sha256(path):
 def main():
     os.makedirs(OUT, exist_ok=True)
     ob, tris, size, L = build()
-    alb, nrm, orm = paint(L)
+    alb, nrm, orm = paint(L, bake_ao(ob))
     files = {}
     for name, arr, step in (("mask_albedo.png", alb, 1), ("mask_normal.png", nrm, 1), ("mask_orm.png", orm, 2)):
         write_png(os.path.join(OUT, name), arr, step)
