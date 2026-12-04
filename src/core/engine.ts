@@ -1433,10 +1433,11 @@ export class Engine {
     s.mechanisms.escapeActive = false;
     s.mechanisms.scorpionDefeated = false;
 
-    // Dark underground gallery lighting + exponential haze + gallery exposure from config/look.json
+    // Dark underground gallery lighting + exponential haze + gallery exposure from config/look.json.
+    // The far end of the hall falls to black (LOOK): a near-black haze, thick enough to close the last bays.
     this.blockout.setReadingTestLighting('dark');
-    this.scene.background = new THREE.Color(0x050507);
-    this.scene.fog = new THREE.FogExp2(0x07090f, 0.016);
+    this.scene.background = new THREE.Color(0x020203);
+    this.scene.fog = new THREE.FogExp2(0x020203, 0.05);
     this.sampler.exposure = 1.12;
 
     const torchLight = this.ensureCarriedTorchLight();

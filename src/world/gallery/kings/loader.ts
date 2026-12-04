@@ -11,6 +11,7 @@
 // - Zero constant floor; normalScale and reflection gains come from config/look.json.
 
 import * as THREE from 'three';
+import { seatKingOnPlinth } from '../polish';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
   applyGalleryFireLight,
@@ -622,6 +623,8 @@ function buildFarBayKingClone(
     );
     root.rotation.order = 'YXZ';
     root.rotation.set(0, p.turnYDeg * DEG2RAD, p.tiltZDeg * DEG2RAD);
+    // every upright king stands squarely inside its plinth's top (polish.ts measures the foot of the mesh)
+    if (p.tiltZDeg === 0) root.userData.seat = seatKingOnPlinth(root);
   } else if (cloneSpec.worldTranslateZ !== undefined) {
     root.position.set(0, 0, cloneSpec.worldTranslateZ);
     root.rotation.set(0, 0, 0);
@@ -848,6 +851,8 @@ async function loadSingleKing(
     );
     root.rotation.order = 'YXZ';
     root.rotation.set(0, p.turnYDeg * DEG2RAD, p.tiltZDeg * DEG2RAD);
+    // every upright king stands squarely inside its plinth's top (polish.ts measures the foot of the mesh)
+    if (p.tiltZDeg === 0) root.userData.seat = seatKingOnPlinth(root);
   }
 
   let hookedRenderer = false;

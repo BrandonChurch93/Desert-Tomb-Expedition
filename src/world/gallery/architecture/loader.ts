@@ -10,6 +10,14 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
+  applyGalleryGrounding,
+  createGalleryCeilingOpening,
+  createGalleryPolishUniforms,
+  GALLERY_POLISH,
+  setGalleryPolishLit,
+  type GalleryCeilingOpeningRig,
+} from '../polish';
+import {
   applyGalleryFireLight,
   computeBakeTint,
   createGalleryEnvCapture,
@@ -21,6 +29,8 @@ import {
 } from '../lighting';
 
 export const ARCH_BASE_URL = '/assets/gallery/architecture';
+/** The crack's jagged line is part of the hall's form: one fixed seed, the same in every run. */
+export const GALLERY_CRACK_SEED = 7;
 export const ARCH_RGBM_POWER = 4;
 
 /** Distances of the fixed torches' live lights in the scene (all torches share look.file distance 14.5 m). */
@@ -405,6 +415,19 @@ export async function loadGalleryArchitecture(
 
   const meshes: THREE.InstancedMesh[] = [];
   let triangles = 0;
+  // Polish (src/world/gallery/polish.ts): pools of firelight and contact shade, from the plinths' own places.
+  const polishUniforms = createGalleryPolishUniforms(
+    placement.placements
+      .filter((p) => p.part === 'plinth' || p.part === 'plinth_broken')
+      .map((p) => ({ x: p.position[0], z: p.position[2], halfX: 0.8, halfZ: 0.6 })),
+  );
+  setGalleryPolishLit(polishUniforms, startLit);
+  const crackPlacing = placement.placements.find((p) => p.part === 'ceiling_crack');
+  const opening: GalleryCeilingOpeningRig | null = crackPlacing
+    ? createGalleryCeilingOpening(GALLERY_CRACK_SEED, crackPlacing.position)
+    : null;
+  const openingShare = (flags: readonly boolean[]): number =>
+    Math.min(1, flags.filter(Boolean).length / 6);
   const byPart = new Map<string, ArchPlacement[]>();
   for (const p of placement.placements) {
     const list = byPart.get(p.part) ?? [];
@@ -472,6 +495,22 @@ export async function loadGalleryArchitecture(
               ? [0.045, 0.645, 0.245, 0.925]
               : undefined,
       });
+      if (partName === 'floor' || partName === 'sand') {
+        const tint = partName === 'floor' ? GALLERY_POLISH.floorTint : GALLERY_POLISH.sandTint;
+        material.color.setRGB(tint[0], tint[1], tint[2]);
+        applyGalleryGrounding(material, polishUniforms, 'floor');
+      } else if (partName === 'plinth' || partName === 'plinth_broken') {
+        applyGalleryGrounding(material, polishUniforms, 'plinth');
+      }
+      if (def.alpha) {
+        // cobwebs: fully there and lifted, so they read against the dark between pillars
+        material.opacity = 1.0;
+        material.color.setScalar(Math.max(GALLERY_LIGHTING_CONFIG.cobwebLift, 3.4));
+        // a web also catches the live lights (the walker's torch, its pillar's torch) as pale thread
+        material.roughness = 0.6;
+        material.metalnessMap = null;
+        material.metalness = 0.0;
+      }
       if (!def.alpha) {
         envCapture.registerMaterial(material);
       }
@@ -493,6 +532,8 @@ export async function loadGalleryArchitecture(
       mesh.castShadow = false;
       mesh.receiveShadow = false;
       if (def.alpha) mesh.renderOrder = 5;
+      // the flat crack line gives way to the opening with depth (polish.ts)
+      if (partName === 'ceiling_crack' && opening) mesh.visible = false;
       mesh.userData = {
         standin: false,
         builtBy: 'blender',
@@ -507,6 +548,13 @@ export async function loadGalleryArchitecture(
       group.add(mesh);
     }),
   );
+
+  if (opening) {
+    group.add(opening.group);
+    triangles += opening.triangles;
+    opening.update(0, openingShare(startLit));
+    disposables.push(opening);
+  }
 
   // The first mesh that is drawn sums the sheets before the hall reads them, and updates the room capture.
   for (const mesh of meshes) {
@@ -544,6 +592,8 @@ export async function loadGalleryArchitecture(
     lastFlags = litFlags;
     lastTime = timeS;
     setLitTorches(litFlags, timeS);
+    setGalleryPolishLit(polishUniforms, litFlags);
+    opening?.update(timeS, openingShare(litFlags));
   };
   onLayerHere = () => {
     envCapture.markDirty();
