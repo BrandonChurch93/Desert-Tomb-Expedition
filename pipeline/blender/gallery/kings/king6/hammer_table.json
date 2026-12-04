@@ -26,60 +26,33 @@
    "share_at_250_or_more": 0.0
   }
  },
- "king6_face_50.png (hall, face)": {
+ "king6_face_52.png (hall, face)": {
   "cheeks": {
-   "pixels": 527,
-   "brightness_median": 48.2,
-   "grain": 0.1213,
-   "spread": 0.952,
-   "mirror_p995_over_median": 2.396,
+   "pixels": 519,
+   "brightness_median": 49.3,
+   "grain": 0.117,
+   "spread": 0.93,
+   "mirror_p995_over_median": 2.304,
    "share_at_250_or_more": 0.0,
-   "still_pixels_to_one_H": 5595.2
+   "still_pixels_to_one_H": 5596.1
   },
   "forehead": {
-   "pixels": 714,
-   "brightness_median": 34.5,
-   "grain": 0.1271,
-   "spread": 1.855,
-   "mirror_p995_over_median": 4.623,
+   "pixels": 700,
+   "brightness_median": 40.2,
+   "grain": 0.0977,
+   "spread": 1.428,
+   "mirror_p995_over_median": 4.24,
    "share_at_250_or_more": 0.0,
-   "still_pixels_to_one_H": 5552.8
+   "still_pixels_to_one_H": 5553.1
   },
   "crown": {
-   "pixels": 3081,
-   "brightness_median": 117.2,
-   "grain": 0.0451,
-   "spread": 0.733,
-   "mirror_p995_over_median": 1.633,
+   "pixels": 3056,
+   "brightness_median": 117.3,
+   "grain": 0.0652,
+   "spread": 0.631,
+   "mirror_p995_over_median": 1.665,
    "share_at_250_or_more": 0.0,
-   "still_pixels_to_one_H": 5547.2
-  }
- },
- "maps_45.png (front, maps)": {
-  "pixels_to_one_H": 1311.0,
-  "cheeks": {
-   "pixels": 736,
-   "brightness_median": 199.9,
-   "grain": 0.0493,
-   "spread": 0.278,
-   "mirror_p995_over_median": 1.241,
-   "share_at_250_or_more": 0.0
-  },
-  "forehead": {
-   "pixels": 858,
-   "brightness_median": 86.3,
-   "grain": 0.1001,
-   "spread": 1.033,
-   "mirror_p995_over_median": 2.864,
-   "share_at_250_or_more": 0.0
-  },
-  "crown": {
-   "pixels": 3234,
-   "brightness_median": 139.7,
-   "grain": 0.0296,
-   "spread": 0.556,
-   "mirror_p995_over_median": 1.631,
-   "share_at_250_or_more": 0.0
+   "still_pixels_to_one_H": 5547.4
   }
  },
  "maps_47.png (front, maps)": {
@@ -106,6 +79,33 @@
    "grain": 0.0465,
    "spread": 0.481,
    "mirror_p995_over_median": 1.442,
+   "share_at_250_or_more": 0.0
+  }
+ },
+ "maps_49.png (front, maps)": {
+  "pixels_to_one_H": 1311.0,
+  "cheeks": {
+   "pixels": 704,
+   "brightness_median": 202.8,
+   "grain": 0.03,
+   "spread": 0.18,
+   "mirror_p995_over_median": 1.207,
+   "share_at_250_or_more": 0.0
+  },
+  "forehead": {
+   "pixels": 847,
+   "brightness_median": 99.4,
+   "grain": 0.1062,
+   "spread": 0.859,
+   "mirror_p995_over_median": 1.825,
+   "share_at_250_or_more": 0.0
+  },
+  "crown": {
+   "pixels": 3234,
+   "brightness_median": 153.5,
+   "grain": 0.0693,
+   "spread": 0.396,
+   "mirror_p995_over_median": 1.361,
    "share_at_250_or_more": 0.0
   }
  }

@@ -8,15 +8,6 @@
   "specks_to_0.01_H_of_edge": 0.0,
   "darkest_hundredth_over_median": 0.646
  },
- "maps_45.png": {
-  "pixels_to_one_H": 1311.0,
-  "band_pixels": 628,
-  "band_median": 148.3,
-  "share_under_half_the_median": 0.0,
-  "specks": 0,
-  "specks_to_0.01_H_of_edge": 0.0,
-  "darkest_hundredth_over_median": 0.646
- },
  "maps_47.png": {
   "pixels_to_one_H": 1311.0,
   "band_pixels": 610,
@@ -26,24 +17,33 @@
   "specks_to_0.01_H_of_edge": 0.0,
   "darkest_hundredth_over_median": 0.744
  },
- "king6_face_47.png (hall, face)": {
-  "pixels_to_one_H": 5581.5,
-  "band_pixels": 3107,
-  "band_median": 107.0,
-  "share_under_half_the_median": 0.0029,
-  "specks": 7,
-  "specks_to_0.01_H_of_edge": 1.46,
-  "darkest_hundredth_over_median": 0.584,
-  "share_under_a_quarter_of_the_median": 0.0
+ "maps_49.png": {
+  "pixels_to_one_H": 1311.0,
+  "band_pixels": 610,
+  "band_median": 162.9,
+  "share_under_half_the_median": 0.0,
+  "specks": 0,
+  "specks_to_0.01_H_of_edge": 0.0,
+  "darkest_hundredth_over_median": 0.632
  },
  "king6_face_50.png (hall, face)": {
-  "pixels_to_one_H": 5581.5,
-  "band_pixels": 3107,
-  "band_median": 107.5,
-  "share_under_half_the_median": 0.0048,
-  "specks": 12,
-  "specks_to_0.01_H_of_edge": 2.5,
-  "darkest_hundredth_over_median": 0.531,
+  "pixels_to_one_H": 5578.5,
+  "band_pixels": 3235,
+  "band_median": 108.0,
+  "share_under_half_the_median": 0.0065,
+  "specks": 17,
+  "specks_to_0.01_H_of_edge": 3.54,
+  "darkest_hundredth_over_median": 0.544,
+  "share_under_a_quarter_of_the_median": 0.0
+ },
+ "king6_face_52.png (hall, face)": {
+  "pixels_to_one_H": 5578.5,
+  "band_pixels": 3235,
+  "band_median": 104.4,
+  "share_under_half_the_median": 0.0083,
+  "specks": 19,
+  "specks_to_0.01_H_of_edge": 3.96,
+  "darkest_hundredth_over_median": 0.519,
   "share_under_a_quarter_of_the_median": 0.0
  }
 }

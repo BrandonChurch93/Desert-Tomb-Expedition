@@ -106,21 +106,21 @@
    "width": 0.06
   }
  },
- "maps_48.png": {
+ "maps_49.png": {
   "pixels_to_one_H": 1311.0,
   "eye_left": {
    "forehead_z": 0.835,
    "lid_band": null,
    "lid_edge_z": null,
    "ball": null,
-   "darkest_over_forehead": 0.693
+   "darkest_over_forehead": 0.735
   },
   "eye_right": {
    "forehead_z": 0.831,
    "lid_band": null,
    "lid_edge_z": null,
    "ball": null,
-   "darkest_over_forehead": 0.796
+   "darkest_over_forehead": 0.803
   },
   "under_nose_dark_rows": [],
   "lip_line_dark_rows": [
