@@ -50,7 +50,7 @@ export const GALLERY_POLISH = {
   mistStepZ: -1.15,
   mistLowM: 0.05,
   mistHighM: 1.3,
-  mistPeak: 0.11,
+  mistPeak: 0.135,
   mistMidZ: -85.2,
   mistSpreadZ: 6.0,
   /** The Bay 2 left torch's light stands this far off its flame (x towards the aisle, z towards the entrance), off King 2's chest. */
@@ -59,17 +59,23 @@ export const GALLERY_POLISH = {
   mistPuffs: 34,
   mistPuffPeak: 0.26,
   /** Warm bounce onto the starry ceiling: gain, the z it is strongest at and its spread (m). */
-  ceilingBounce: 0.37,
+  ceilingBounce: 0.55,
   ceilingBounceZ: -77.0,
-  ceilingBounceSpreadM: 4.4,
+  ceilingBounceSpreadM: 5.4,
   /** Foreground fill between the Bay 1 kings: place, strength (the torches' unit), reach (m). */
   foreFillAt: [0, -0.2, -73.4] as readonly [number, number, number],
-  foreFillStrength: 3.6,
+  foreFillStrength: 2.6,
   foreFillReachM: 9.0,
   /** Side fills: the bays' firelight thrown back on the near floor, plinth fronts and columns left and right. */
   sideFillAt: [3.0, -1.4, -71.9] as readonly [number, number, number],
-  sideFillStrength: 5.6,
+  sideFillStrength: 5.0,
   sideFillReachM: 7.5,
+  /** The right side fill's share of the left's (the right mid cell measured too bright and too warm in both views). */
+  sideFillRightShare: 0.3,
+  /** Low amber glow on the nearest flagstones, just short of the frame's foot: place, strength, reach (m). */
+  footGlowAt: [0, -2.7, -73.0] as readonly [number, number, number],
+  footGlowStrength: 2.4,
+  footGlowReachM: 5.0,
   /** King 2's torso: where bright light is pressed down, the radius (m) and how hard. */
   king2ClampAt: [-3.85, -1.3, -78.9] as readonly [number, number, number],
   king2ClampRadiusM: 1.25,
@@ -585,7 +591,7 @@ export function createGalleryCeilingOpening(
     moundGeo.computeBoundingSphere();
   }
   const moundMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(0.6, 0.42, 0.2),
+    color: new THREE.Color(0.74, 0.54, 0.27),
     emissive: new THREE.Color(0.9, 0.5, 0.16),
     emissiveIntensity: 0,
     roughness: 1,
@@ -645,11 +651,11 @@ export function createGalleryCeilingOpening(
       m.uniforms.uShare.value = s * (group.children[1 + k].userData.strength as number);
     });
     sandMat.uniforms.uTimeS.value = timeS;
-    sandMat.uniforms.uShare.value = s * 0.12;
+    sandMat.uniforms.uShare.value = s * 0.16;
     streamMat.uniforms.uTimeS.value = timeS;
-    streamMat.uniforms.uShare.value = s * 0.72;
+    streamMat.uniforms.uShare.value = s * 0.95;
     // the heap glows a little from the lit dust falling behind it
-    moundMat.emissiveIntensity = 0.07 * s;
+    moundMat.emissiveIntensity = 0.12 * s;
   };
   update(0, 0);
 
@@ -832,12 +838,19 @@ export function createGalleryForeFill(): { light: THREE.PointLight; update: (sha
     light.add(s);
     sides.push(s);
   }
+  const foot = new THREE.PointLight(0xff8a38, 0, P.footGlowReachM, 1.7);
+  foot.name = 'gallery_foot_amber_glow';
+  foot.position.set(P.footGlowAt[0] - P.foreFillAt[0], P.footGlowAt[1] - P.foreFillAt[1], P.footGlowAt[2] - P.foreFillAt[2]);
+  foot.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'foot_glow', state: 'in work' };
+  light.add(foot);
   return {
     light,
     update: (share) => {
       const k = Math.min(1, Math.max(0, share));
       light.intensity = P.foreFillStrength * k;
-      for (const s of sides) s.intensity = P.sideFillStrength * k;
+      sides[0].intensity = P.sideFillStrength * k;
+      sides[1].intensity = P.sideFillStrength * P.sideFillRightShare * k;
+      foot.intensity = P.footGlowStrength * k;
       light.visible = light.intensity > 0;
     },
   };
@@ -1022,7 +1035,7 @@ const WEB_FRAG = /* glsl */ `
       // the short filaments hang crooked, never ruled
       a += gate * gThread( ( u + 0.005 * sin( v * 31.0 + cell * 1.7 ) + 0.004 * sin( v * 67.0 + cell ) ) * 90.0, 2.0 ) * step( top, v ) * ( 1.0 - smoothstep( low - 0.08, low, v ) ) * 0.22;
       // the dusty film hung between the strands
-      a += 0.3 * smoothstep( 0.3, 0.62, gFbm( vec2( u * 19.0 + seed, v * 15.0 ) ) + 0.12 ) * smoothstep( top, top + 0.09, v ) * ( 1.0 - smoothstep( 0.08 + 0.3 * sag, 0.14 + 0.58 * sag, v ) ) * gFbm( vec2( u * 11.0 + seed, v * 7.0 ) );
+      a += 0.34 * smoothstep( 0.3, 0.62, gFbm( vec2( u * 19.0 + seed, v * 15.0 ) ) + 0.12 ) * smoothstep( top, top + 0.09, v ) * ( 1.0 - smoothstep( 0.08 + 0.3 * sag, 0.14 + 0.58 * sag, v ) ) * gFbm( vec2( u * 11.0 + seed, v * 7.0 ) );
       a *= smoothstep( 0.28, 0.6, gFbm( vec2( u * 6.0 + seed, v * 4.0 ) ) + 0.2 );
       // whole lengths gone, and each span hangs to its own side
       a *= smoothstep( 0.2, 0.42, gNoise( vec2( u * 2.3 + seed * 1.7, seed ) ) ) * ( 0.6 + 0.4 * gHash( vec2( seed, 7.0 ) ) );
@@ -1148,7 +1161,7 @@ export function createGalleryAir(seed: number): GalleryAirRig {
     puff.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'sand_mound_dust', state: 'in work' };
     group.add(puff);
     mats.push(mat);
-    gains.push(0.27);
+    gains.push(0.22);
   }
 
   // webs
@@ -1165,25 +1178,26 @@ export function createGalleryAir(seed: number): GalleryAirRig {
       const zA = pillarZ[b] - 0.3;
       const zB = pillarZ[b + 1] + 0.3;
       const yT = 2.3 - 0.12 * hash01(seed, b + (side > 0 ? 10 : 0), 93);
-      const yB = yT - 1.5 - 0.3 * hash01(seed, b + (side > 0 ? 10 : 0), 94);
+      // round 18 take 3: the strands stay up between capital and beam; their lowest thread hangs clear of the kings' crowns
+      const yB = yT - 0.95 - 0.2 * hash01(seed, b + (side > 0 ? 10 : 0), 94);
       const xi = x - side * 0.14 * hash01(seed, b, 95);
       pos.push(x, yT, zA, xi, yB, zA, xi, yB, zB, x, yT, zA, xi, yB, zB, x, yT, zB);
       uv.push(0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1);
       kind.push(0, 0, 0, 0, 0, 0);
       sheets++;
     }
-    // low drapes by the Bay 1 plinth: from the column in front down to its near top edge, and from its far edge
-    // up to the column behind
+    // low net by the Bay 1 plinth, in the corner between plinth and floor: from its far face to the foot of the
+    // column behind. Round 18 take 3: all low webs lie below the plinth's top, so no thread crosses a king from
+    // either judged view (measured by sight lines)
     {
-      const pzN = GALLERY_PLINTH_GRID.z0 + GALLERY_PLINTH_GRID.halfZ;
       const pzF = GALLERY_PLINTH_GRID.z0 - GALLERY_PLINTH_GRID.halfZ;
       const xo = side * 3.46;
       const xin = side * 3.2;
-      pos.push(xo, -1.25, pillarZ[0] - 0.36, xin, -2.74, pillarZ[0] - 0.36, xin, -2.74, pzN - 0.05, xo, -1.25, pillarZ[0] - 0.36, xin, -2.74, pzN - 0.05, xo, -1.25, pzN - 0.05);
-      uv.push(0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1);
-      kind.push(0, 0, 0, 0, 0, 0);
-      lowDrapes++;
-      pos.push(xo, -1.55, pzF + 0.05, xin, -2.76, pzF + 0.05, xin, -2.76, pillarZ[1] + 0.38, xo, -1.55, pzF + 0.05, xin, -2.76, pillarZ[1] + 0.38, xo, -1.55, pillarZ[1] + 0.38);
+      const netTop = P.plinthTopY - 0.07;
+      const netFoot = floorY + 0.05;
+      // (the net from the column in front to the plinth's near face is gone: from the judged views it lay across
+      // the foreground plinths' front faces as a loose scribble, not in a corner)
+      pos.push(xo, netTop, pzF - 0.03, xin, netFoot, pzF - 0.03, xin, netFoot, pillarZ[1] + 0.38, xo, netTop, pzF - 0.03, xin, netFoot, pillarZ[1] + 0.38, xo, netTop, pillarZ[1] + 0.38);
       uv.push(0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1);
       kind.push(0, 0, 0, 0, 0, 0);
       lowDrapes++;
@@ -1194,22 +1208,22 @@ export function createGalleryAir(seed: number): GalleryAirRig {
     const top = P.plinthTopY;
     const colX = side * (3.95 - 0.4);
     const colZ = pillarZ[0] - 0.28;
-    pos.push(px + side * GALLERY_PLINTH_GRID.halfX * 0.96, top - 0.02, pz + 0.01, colX + side * 0.2, -1.5, colZ, colX + side * 0.3, floorY + 0.2, colZ);
+    pos.push(px + side * GALLERY_PLINTH_GRID.halfX * 0.96, top - 0.07, pz + 0.01, colX + side * 0.2, top - 0.1, colZ, colX + side * 0.3, floorY + 0.06, colZ);
     uv.push(0, 0.5, 1, 0, 1, 1);
     kind.push(1, 1, 1);
     sheets++;
-    pos.push(px - side * GALLERY_PLINTH_GRID.halfX * 0.96, top - 0.02, pz - 2 * GALLERY_PLINTH_GRID.halfZ, side * 3.5, -1.85, pillarZ[1] + 0.3, side * 3.5, floorY + 0.2, pillarZ[1] + 0.3);
+    pos.push(px - side * GALLERY_PLINTH_GRID.halfX * 0.96, top - 0.07, pz - 2 * GALLERY_PLINTH_GRID.halfZ, side * 3.5, top - 0.1, pillarZ[1] + 0.3, side * 3.5, floorY + 0.06, pillarZ[1] + 0.3);
     uv.push(0, 0.5, 1, 0, 1, 1);
     kind.push(1, 1, 1);
     sheets++;
     // low dusty nets: the Bay 2 plinth's front outer corner down to the column foot in front of it, and a small
     // net in the corner where the Bay 1 column meets the floor
     const pz2 = pz - (pillarZ[0] - pillarZ[1]);
-    pos.push(px + side * GALLERY_PLINTH_GRID.halfX * 0.96, top - 0.03, pz2 + 0.01, side * 3.52, top + 0.42, pillarZ[1] - 0.3, side * 3.56, floorY + 0.14, pillarZ[1] - 0.3);
+    pos.push(px + side * GALLERY_PLINTH_GRID.halfX * 0.96, top - 0.07, pz2 + 0.01, side * 3.52, top - 0.1, pillarZ[1] - 0.3, side * 3.56, floorY + 0.06, pillarZ[1] - 0.3);
     uv.push(0, 0.5, 1, 0, 1, 1);
     kind.push(1, 1, 1);
     lowDrapes++;
-    pos.push(side * 3.05, floorY + 0.03, pillarZ[0] + 0.62, side * 3.5, floorY + 0.92, pillarZ[0] + 0.34, side * 3.5, floorY + 0.05, pillarZ[0] + 0.34);
+    pos.push(side * 3.05, floorY + 0.03, pillarZ[0] + 0.62, side * 3.5, floorY + 0.62, pillarZ[0] + 0.34, side * 3.5, floorY + 0.05, pillarZ[0] + 0.34);
     uv.push(0, 0.5, 1, 0, 1, 1);
     kind.push(1, 1, 1);
     lowDrapes++;
@@ -1226,7 +1240,7 @@ export function createGalleryAir(seed: number): GalleryAirRig {
     fragmentShader: WEB_FRAG,
     uniforms: {
       uShare: { value: 0 },
-      uColor: { value: new THREE.Color(0xcf9f5c) },
+      uColor: { value: new THREE.Color(0xe6b872) },
       uGlow: { value: new THREE.Vector2(-80.0, 6.5) },
     },
   });
@@ -1268,7 +1282,7 @@ export function createGalleryAir(seed: number): GalleryAirRig {
       m.uniforms.uShare.value = s * gains[k];
       m.visible = s > 0;
     });
-    webMat.uniforms.uShare.value = s * 0.86;
+    webMat.uniforms.uShare.value = s * 1.2;
     webs.visible = s > 0;
   };
   update(0, 0);
