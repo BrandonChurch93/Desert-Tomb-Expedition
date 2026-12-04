@@ -16,7 +16,7 @@ import {
   TORCH_PLUME_WIDTH,
 } from './softFlames';
 import { createSoftMoteGeometry, softenMoteMaterial, SOFT_MOTE_SPREAD } from './softMotes';
-import { threadCobwebMaterial } from './softWebs';
+import { softenDustSheetMaterial, threadCobwebMaterial } from './softWebs';
 import { isVfxStillView, VFX_STILL_VIEWS } from './vfxStillViews';
 
 interface LayoutCameraJson {
@@ -80,6 +80,23 @@ describe('src/world/shared soft effects', () => {
     expect(shader.vertexShader).toContain('vWebUv = uv;');
     expect(shader.fragmentShader).toContain('webFade');
     expect(shader.fragmentShader).toContain('1.0 - smoothstep(0.62, 0.96, webR)');
+  });
+
+  it('draws a hanging dust sheet as streaks that fade out before every edge', () => {
+    const sheet = softenDustSheetMaterial(new THREE.MeshBasicMaterial({ opacity: 0.19 }));
+    expect(sheet.transparent).toBe(true);
+    expect(sheet.depthWrite).toBe(false);
+    const shader = compile(sheet);
+    expect(shader.vertexShader).toContain('vSheetUv = uv;');
+    expect(shader.fragmentShader).toContain('diffuseColor.a *= sheetEdge.x * sheetEdge.y * sheetStreak;');
+    expect(shader.fragmentShader).toContain('0.620 + 0.380 * sin(');
+    expect(compile(softenDustSheetMaterial(new THREE.MeshBasicMaterial(), { streak: 0.12 })).fragmentShader).toContain('0.880 + 0.120 * sin(');
+
+    const keyroom = buildKeyroomUnit({ seed: 7, tier: 'rough' });
+    const sheets = collect(keyroom.group).filter((m) => m.name === 'keyroom_dust_sheets');
+    expect(sheets.length).toBe(1);
+    expect((sheets[0].material as THREE.Material).userData.softSheet).toBe(true);
+    keyroom.dispose();
   });
 
   it('stands a torch plume where the old flame stood and moves it with time', () => {

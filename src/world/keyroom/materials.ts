@@ -2,7 +2,7 @@
 // Matches config/look.json recipes and kit/04-LOOK.md; all textures from createKeyroomTextureAtlas.
 
 import * as THREE from 'three';
-import { threadCobwebMaterial } from '../shared/softWebs';
+import { softenDustSheetMaterial, threadCobwebMaterial } from '../shared/softWebs';
 import { softenMoteMaterial } from '../shared/softMotes';
 import { createTorchPlumeMaterials } from '../shared/softFlames';
 import type { KeyroomTextureAtlas } from './textures';
@@ -162,14 +162,17 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     }),
   );
 
-  const dustSheet = new THREE.MeshBasicMaterial({
-    name: 'keyroom_dust_sheet',
-    color: 0xd9ba8c,
-    transparent: true,
-    opacity: 0.19,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-  });
+  // Soft falling streaks that fade out before the sheet's edge (shared/softWebs.ts): no see-through slab
+  const dustSheet = softenDustSheetMaterial(
+    new THREE.MeshBasicMaterial({
+      name: 'keyroom_dust_sheet',
+      color: 0xd9ba8c,
+      transparent: true,
+      opacity: 0.19,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    }),
+  );
 
   const dustMote = softenMoteMaterial(
     new THREE.MeshBasicMaterial({

@@ -37,10 +37,47 @@ export function threadCobwebMaterial<T extends THREE.Material>(material: T): T {
         float webRing = 1.0 - smoothstep(0.0, 0.07 + fwidth(webRingAt), webRingDist);
         float webFade = (1.0 - smoothstep(0.62, 0.96, webR)) * smoothstep(0.02, 0.10, webR);
         float webThread = max(webSpoke, webRing * 0.8);
-        diffuseColor.a = clamp(diffuseColor.a * webFade * (0.10 + 2.4 * webThread), 0.0, 1.0);
+        diffuseColor.a = clamp(diffuseColor.a * webFade * (0.10 + 1.7 * webThread), 0.0, 1.0);
         `,
       );
   };
   material.customProgramCacheKey = (): string => SOFT_WEB_KEY;
+  return material;
+}
+
+const SOFT_SHEET_KEY = 'dte_soft_sheet_v1';
+
+export interface SoftSheetOptions {
+  /** How strongly the sheet breaks into falling streaks: 0 = an even soft glow, 1 = streaks only. Default 0.38. */
+  readonly streak?: number;
+}
+
+/**
+ * Turns an even see-through sheet of hanging dust or light into soft falling streaks that fade to nothing before
+ * every edge of the sheet, so no rectangle is left. The material's own colour and opacity still apply.
+ */
+export function softenDustSheetMaterial<T extends THREE.Material>(material: T, options: SoftSheetOptions = {}): T {
+  const streak = Math.min(1, Math.max(0, options.streak ?? 0.38));
+  material.transparent = true;
+  material.depthWrite = false;
+  material.side = THREE.DoubleSide;
+  material.userData.softSheet = true;
+  material.onBeforeCompile = (shader): void => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec2 vSheetUv;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSheetUv = uv;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec2 vSheetUv;')
+      .replace(
+        '#include <map_fragment>',
+        /* glsl */ `
+        #include <map_fragment>
+        vec2 sheetEdge = smoothstep(vec2(0.0), vec2(0.36, 0.30), vSheetUv) * smoothstep(vec2(0.0), vec2(0.36, 0.30), 1.0 - vSheetUv);
+        float sheetStreak = ${(1 - streak).toFixed(3)} + ${streak.toFixed(3)} * sin(vSheetUv.x * 41.0 + 1.3 * sin(vSheetUv.y * 4.0)) * sin(vSheetUv.x * 17.0 + 2.1);
+        diffuseColor.a *= sheetEdge.x * sheetEdge.y * sheetStreak;
+        `,
+      );
+  };
+  material.customProgramCacheKey = (): string => `${SOFT_SHEET_KEY}_${streak.toFixed(3)}`;
   return material;
 }

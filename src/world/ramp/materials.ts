@@ -2,7 +2,7 @@
 // All textures come from createRampTextureAtlas (procedural, deterministic, zero external URLs).
 
 import * as THREE from 'three';
-import { threadCobwebMaterial } from '../shared/softWebs';
+import { softenDustSheetMaterial, threadCobwebMaterial } from '../shared/softWebs';
 import { softenMoteMaterial } from '../shared/softMotes';
 import { createTorchPlumeMaterials } from '../shared/softFlames';
 import type { RampTextureAtlas } from './textures';
@@ -181,15 +181,19 @@ export function createRampMaterials(atlas: RampTextureAtlas): RampMaterials {
     }),
   );
 
-  const daylightShaft = new THREE.MeshBasicMaterial({
-    name: 'ramp_daylight_shaft',
-    color: 0xffe8c8,
-    transparent: true,
-    opacity: 0.14,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-  });
+  // Light in dusty air that fades out before the sheet's edge (shared/softWebs.ts): no hard-edged slab
+  const daylightShaft = softenDustSheetMaterial(
+    new THREE.MeshBasicMaterial({
+      name: 'ramp_daylight_shaft',
+      color: 0xffe8c8,
+      transparent: true,
+      opacity: 0.14,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    }),
+    { streak: 0.12 },
+  );
 
   const dustMote = softenMoteMaterial(
     new THREE.MeshBasicMaterial({
