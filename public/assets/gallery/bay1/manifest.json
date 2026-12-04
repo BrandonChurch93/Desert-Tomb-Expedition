@@ -12,7 +12,7 @@
       "kind": "model",
       "triangles": 51492,
       "bytes": 2454032,
-      "sha256": "0d71e4f0a227c1c9dff1dbd4e7f942d46e3d9a24da5e461125bd0ec679c6d28b"
+      "sha256": "56f1642494277a5ddda0d0c207e2e12fcb362c374adeed26fb8b6a1dc502e36c"
     },
     {
       "path": "public/assets/gallery/bay1/maps/king_left1_albedo.png",
@@ -21,8 +21,8 @@
       "colorSpace": "sRGB",
       "width": 4096,
       "height": 4096,
-      "bytes": 3981952,
-      "sha256": "bc934051d0d39ffcf177d2c97665c17b76b52692deb2fb6055933245cd354ebe"
+      "bytes": 3960929,
+      "sha256": "63bb1a6207281941450bb51683850e1494b9007229dc5094f06f0a62b743df51"
     },
     {
       "path": "public/assets/gallery/bay1/maps/king_left1_normal.png",
@@ -41,8 +41,8 @@
       "colorSpace": "linear",
       "width": 4096,
       "height": 4096,
-      "bytes": 3023328,
-      "sha256": "0346b69cafe550e090e9b58adad41aaefdf9d102f98df5f6b2f4a2c96625edbc"
+      "bytes": 3011918,
+      "sha256": "637c424b294f4cd950ed0718e057b21fbb8c387bf0a73ae896c409bf4fb7aa32"
     },
     {
       "path": "public/assets/gallery/bay1/fires_left2_king1.png",
@@ -150,7 +150,7 @@
       "kind": "lightmap_index",
       "group": "fires",
       "bytes": 1371,
-      "sha256": "f6fcb0f713a59fb7a5d1e92c6807bad09eaabbf7da7c8712fd988df6055e50e3"
+      "sha256": "17dde3df09bdada7ba4acb493b74917d669c0f802278de614e4501c1b87d4ba8"
     }
   ]
 }

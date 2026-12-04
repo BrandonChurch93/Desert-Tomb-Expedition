@@ -78,7 +78,12 @@ Luvw, Lid = g['Luvw'], g['Lid']
 lu, lt, lprof = Luvw[:, 0], Luvw[:, 1], Luvw[:, 2]
 side = Lid % 2
 across = 0.5 + 0.5 * lu * lprof / 1.2                       # 0..1 across the leaf's own width
-L_uv0 = np.stack([u0 + (side * 0.5 + (0.01 + 0.98 * lt) * 0.5) * du, v0 + (0.04 + 0.92 * across) * dv], 1)     # the leaf's length along the strip's length: the strip is long and low, and a leaf laid across it drew in streaks
+# On the albedo sheet every leaf shares one small tile (a front and a back), folded at its rib, with texels as long as they are
+# broad (about 4.6 mm). The island is a long, low strip; a leaf stretched over its whole length had texels 0.3 mm by 5 mm and
+# drew in fine streaks across itself, and a leaf laid across the strip drew in streaks along itself.
+LEAF_LEN_PX, LEAF_GAP_PX = 117, 140
+fold = np.abs(lu) * lprof / 1.2                             # 0 at the rib .. about 0.85 at the leaf's edge
+L_uv0 = np.stack([u0 + (side * LEAF_GAP_PX + 4 + LEAF_LEN_PX * lt) / RES, v0 + (0.04 + 0.92 * fold) * dv], 1)
 cell = np.array(cells)[Lid]
 L_uv1 = np.stack([(cell[:, 0] + 3 + across * (CW - 6)) / LRES, (cell[:, 1] + 3 + (1 - lt) * (CH - 6)) / LRES], 1)
 
@@ -203,7 +208,7 @@ log['gold'] = {'texels_aged': int(metal.sum()), 'median_srgb8_before': gold_srgb
 # ---- the leaves' own island ----
 LA = np.stack([lu, lt, lprof, side.astype(float), (Lid // 2).astype(float)], 1)
 rows, cols, val, exact = raster(L_uv0, g['LI'], LA, RES, expand=3.0)
-u_, t_, sd = val[:, 0].astype(np.float64), val[:, 1].astype(np.float64), val[:, 3] > 0.5
+u_, t_, sd = np.abs(val[:, 0].astype(np.float64)), val[:, 1].astype(np.float64), val[:, 3] > 0.5      # folded at the rib: one half serves both
 Q = np.stack([u_ * 0.12, t_ * 0.5, 0 * u_], 1)
 tone = waves(Q, 31, n=12, lo=0.05, hi=0.4)
 grain = waves(Q, 32, n=14, lo=0.012, hi=0.05)
@@ -211,7 +216,7 @@ crease = np.exp(-((np.abs(u_) - 0.17) / 0.07) ** 2) * (1 - t_ ** 4)          # t
 foot = np.clip(1 - t_ / 0.14, 0, 1)                                           # dust and soot where the leaves meet the band
 vein = 0.5 + 0.5 * np.cos(u_ * np.pi * 11 + 3.0 * (1 - t_) * np.sign(u_))
 rim = np.clip((np.abs(u_) - 0.90) / 0.10, 0, 1)
-dark = np.clip(0.50 * crease + 0.65 * foot + 0.03 * vein * (1 - rim) + 0.25 * np.clip(tone * 1.5 - 0.2, 0, 1), 0, 1) * np.where(sd, 1.0, 0.9) + np.where(sd, 0.25, 0.0)
+dark = np.clip(0.50 * crease + 0.65 * foot + 0.0 * vein * (1 - rim) + 0.25 * np.clip(tone * 1.5 - 0.2, 0, 1), 0, 1) * np.where(sd, 1.0, 0.9) + np.where(sd, 0.25, 0.0)
 a_new = gold_srgb[None] * (1 - 0.5 * dark[:, None]) + brown[None] * 0.5 * dark[:, None] * 0.8
 a_new *= (1 + 0.06 * tone + 0.08 * rim)[:, None]                       # no fine grain here: the island has few texels across a leaf, and grain drew as brushed streaks
 a_new *= np.array(GOLD_TINT)[None]
