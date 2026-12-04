@@ -874,7 +874,7 @@ none
 
 ## Open items
 
-- The lead's disk: 20 GB, 433M free at 10:08 AM MT, Dec 4 after pruning 332 MB (delivered attach copies, completed blind-review copies, sound-tmp scratch); planning untouched.
+- The lead's disk: 20 GB, 216M free at 11:07 AM MT, Dec 4 after pruning 145 MB (delivered attach & completed blind-review copies); planning untouched.
 - The picture generator's row of `ASSETS.md` holds UNKNOWN ("Tool record"). If it still does when a review stop is first delivered, the block of that stop names it in one line, with no question.
 - Addendum 006, rule 14: the walk table's rows of its rules 11 and 12, and the check of cues never bought, stand on `agent/walk-cues-006` (`bbfeb1b`), not on `main`; open until that branch is read and taken.
 - Addendum 006, rule 16: each status until the bay is whole shows the bay's newest still at the look view with `LOOK` as a file of its own, named work in progress, and says in one line what is missing.
@@ -911,13 +911,13 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 - `/root/gallery_bay1_blender_builder` (own machine): r15B stone (`16bfab6`, dead-flat chiseled flagstones, stratified sandstone plinths, crisp capitals/murals, test dE 7.91/6.87, 531/531 tests) merged; idle.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
-- `/root/ruling_audit_and_gate_builder` (own machine): Task 46 (`6d4c7584`, unified r14: 531/531 tests, gate 26 PASS/0 FAIL, look dE 7.64/6.42, test dE 8.40/7.29) merged; idle.
+- `/root/ruling_audit_and_gate_builder` (own machine): running Task 47 unified r15 (sync PARTS.json hashes, 531/531 tests, gate --phase 3, unified r15 stills & patch-compare) to ~11:18 AM MT.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): King 7 (`right_1`) rule-16 Take 4 (`167c9863`, best of 5, blind 6.0/6.0 vs T-E; Take 5 scored 6.0/5.5) merged; idle ready.
 - `/root/king2_mpfb_figure_builder` (own machine): King 2 r10b (`46df5e3d`, tight inward-curling ram horns, 531/531 tests, stills unrendered at limit) held unmerged pending visual check; idle.
 - `/root/king6_mpfb_figure_builder` (own machine): running King 6 (`left_2`) rule-16 Take 4 (clean luminous face/striated beard, broader shoulders, tiled cloisonne inlays, satin gold) to ~11:25 AM MT.
 - `/root/king3_mpfb_figure_builder` (own machine): King 3 geometry r9 (`eb87d5af`, 22 3D radiating sunburst crown spikes, un-hunched 8-deg posture, sharpened face, 531/531 tests) merged; idle ready.
-- `/root/gallery_architecture_builder` (own machine): running r15A atmosphere (structured fire tongues, organic asymmetric dust haze, lower r1c2 center brightness, wispy sagging cobwebs) to ~11:05 AM MT.
+- `/root/gallery_architecture_builder` (own machine): r15A atmosphere (`033afda`, cones gone, banded flames, wispy cobwebs, look dE 7.27/6.36 best, test 8.10/7.45, 531/531 tests) merged; idle.
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; f18 addendum 2 (`6bb12002`) all green on room-culled `4ad6006`: walk 20/20, seal 18/18, rooms 56/56, messages 51/51 (4x faster); idle ready.
 - `/root/king8_mpfb_figure_builder` (own machine): King 1 r10b (`d15ac65`, natural human pharaoh head, turquoise brow band, 10-petal lotus crown, 3D cloisonne robe, 531/531 tests) merged; idle ready.
 - `/root/king4_mpfb_figure_builder` (own machine): Preview 03 (`b33e9ce2`, 33s 1280x720 30fps silent unified 9-area walk clip, sha256 verified) landed; idle ready.
@@ -1862,6 +1862,9 @@ none
   - 10:49 AM MT: r14 blind reviews (6d4c7584): both 5.0-5.2 standalone, 5.5-6.2 vs S08, 4.2-4.5 vs LOOK (look dE 7.64/6.42, test 8.40/7.29); dispatched r15A/15B; Status 95 (10:49 AM MT).
   - 11:00 AM MT: King 6 Take 3 (98caaf46) blind reviews vs T-E: 5.0 & 5.5/10 standalone, 5.5 & 6.0/10 closeness (new high); dispatched Take 4 (clean face/beard, broader shoulders, tiled cloisonne inlays).
   - 11:03 AM MT: merged Gallery r15B stone (16bfab6: dead-flat chiseled flagstones, chiseled sandstone plinths, crisp carved capitals/murals, test dE 7.91/6.87 -0.49, 531/531 tests); waiting on r15A (~11:07).
+  - 11:06 AM MT: compaction, the seventy-eighth; the picture check passed. Cut ~11:03 AM MT, Dec 4, after inspecting r15B stone (16bfab6); card read whole first.
+  - 11:06 AM MT: freed 145 MB on lead disk (now 216 MB free): removed delivered out/work/attach/* and completed blind-review copies; planning untouched.
+  - 11:06 AM MT: merged Gallery r15A atmosphere (033afda: cones gone, banded flames, wispy cobwebs, look dE 7.27/6.36 best, test 8.10/7.45, 531/531 tests); dispatching Task 47 unified r15.
 
 ## From planning (Dec 1, 2026)
 
