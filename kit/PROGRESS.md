@@ -844,7 +844,7 @@ none
 
 ## Open items
 
-- The lead's disk: 20 GB, 2,000 MB free at 8:49 PM MT, Dec 3 (manager told); `work.freeDiskGb` is 10: heavy work on helpers' machines; planning folders never removed.
+- The lead's disk: 20 GB, 2,290 MB free at 8:59 PM MT, Dec 3 (manager told); `work.freeDiskGb` is 10: heavy work on helpers' machines; planning folders never removed.
 - The picture generator's row of `ASSETS.md` holds UNKNOWN ("Tool record"). If it still does when a review stop is first delivered, the block of that stop names it in one line, with no question.
 - Addendum 006, rule 14: the walk table's rows of its rules 11 and 12, and the check of cues never bought, stand on `agent/walk-cues-006` (`bbfeb1b`), not on `main`; open until that branch is read and taken.
 - Addendum 006, rule 16: each status until the bay is whole shows the bay's newest still at the look view with `LOOK` as a file of its own, named work in progress, and says in one line what is missing.
@@ -889,6 +889,8 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/king3_mpfb_figure_builder` (own machine): King 3 of `T-D`, MPFB route; `agent/king3-mpfb` at `be9a936` (never merged to `main`); round 20 running to ~9:55 PM MT (smooth brow/rim, thicker rays, collar, shoulder).
 - `/root/gallery_architecture_builder` (own machine): gallery architecture; `agent/gallery-architecture` at `36fff1a` (never merged to `main`); follow-up 13 running to ~9:55 PM MT (soffits, ceiling/beams, right wall, far floor, bake).
 - `/root/headset_session_builder` (own machine): session inputs, emulator `iwer` 2.9.2 only; `agent/headset-session` at `0df0ca2` (`9fc9382` joined in audit); follow-up 13 running to ~9:55 PM MT (hands, messages part 3 on `a3ca19a`).
+- `/root/king8_mpfb_figure_builder` (own machine): King 8 of `T-E` (right 3, blue star robe, tall crown), MPFB route; `agent/king8-mpfb` (never merged); round 1 to ~10:02 PM MT.
+- `/root/king4_mpfb_figure_builder` (own machine): King 4 of `T-D` (left 4), MPFB route; `agent/king4-mpfb` (never merged); round 1 to ~10:02 PM MT.
 
 ## Rounds
 
@@ -1655,6 +1657,7 @@ none
   - 8:58 PM MT: compaction, the sixty-third; the picture check passed. Cut ~8:54 PM MT inside Status 55 turn; Status 55 finished before card (fault; no paid call, publish, or picture); card read whole at 8:58 PM MT.
   - 8:59 PM MT: manager mail of 8:57 PM MT kept: P04 manager call (8:10:38 PM MT, 13 cr -> 2,085/3,000, repo keeps original P04) added to audio/LEDGER.csv (20/20 sound tests pass); manager watches every 30 min.
   - 8:59 PM MT: disk cleanup (addendum 004 rule 10): removed ~/.npm/_cacache and old out/work/attach/status* copies (kept status55), freeing 314 MB (1,976 to 2,290 MB free).
+  - 9:01 PM MT: spawned king8_mpfb_figure_builder (agent/king8-mpfb) and king4_mpfb_figure_builder (agent/king4-mpfb) on separate sandboxes, 60 min each to ~10:02 PM MT; 10/10 builders running.
 
 ## From planning (Dec 1, 2026)
 
