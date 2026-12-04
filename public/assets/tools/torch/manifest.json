@@ -1,0 +1,40 @@
+{
+  "id": "torch",
+  "description": "Held Torch (T-A / DS T1): hand-carved charred wood shaft, stitched leather grip, riveted brass ferrule, iron cage basket & resin-soaked linen head",
+  "builtBy": "blender",
+  "blenderVersion": "4.5.17 LTS",
+  "glb": "torch.glb",
+  "glbBytes": 249060,
+  "maps": {
+    "albedo": "maps/torch_albedo.png",
+    "normal": "maps/torch_normal.png",
+    "orm": "maps/torch_orm.png",
+    "resolution": 1024
+  },
+  "metrics": {
+    "triangles": 3984,
+    "vertices": 2126,
+    "drawCalls": 1,
+    "emissive": false,
+    "aoMean": 0.642,
+    "roughnessMean": 0.545,
+    "metallicMean": 0.451
+  },
+  "bboxMeters": {
+    "min": [
+      -0.0627,
+      -0.2219,
+      -0.0593
+    ],
+    "max": [
+      0.0627,
+      0.372,
+      0.0593
+    ],
+    "size": [
+      0.1254,
+      0.5939,
+      0.1186
+    ]
+  }
+}

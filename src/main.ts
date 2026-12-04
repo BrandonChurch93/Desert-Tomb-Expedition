@@ -116,6 +116,15 @@ async function start() {
     if (engine.blockout?.galleryUnit?.bay1Ready) {
       await engine.blockout.galleryUnit.bay1Ready;
     }
+    if (engine.blockout?.scorpionRig?.heroReady) {
+      await engine.blockout.scorpionRig.heroReady;
+    }
+    if (engine.blockout?.handsPair?.handsReady) {
+      await engine.blockout.handsPair.handsReady;
+    }
+    if (engine.blockout?.heroToolsReady) {
+      await engine.blockout.heroToolsReady;
+    }
     if (mode === 'probe') console.info('[probe] thin in Phase 0: no probe is drawn yet; info(), still() and frame() work as in capture');
     return api;
   }
