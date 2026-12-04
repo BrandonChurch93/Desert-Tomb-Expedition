@@ -891,7 +891,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/king3_mpfb_figure_builder` (own machine): King 3 r21 (`8e6a154`) done; pivoting to Hero Golden Pharaoh Mask (`SR1 Anchor Mask`, MPFB base) on `agent/mask-blender` to ~11:28 PM MT.
 - `/root/gallery_architecture_builder` (own machine): gallery architecture; `agent/gallery-architecture` at `aa8488a` (never merged, ceiling/soffits on LOOK); follow-up 16 to ~11:42 PM MT (right wall/far floor).
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; `agent/headset-session` at `0a811e8` (walk/seal pass, open-crate check caught); follow-up 15 to ~11:45 PM MT (mend & rooms 1-3).
-- `/root/king8_mpfb_figure_builder` (own machine): hero giant scorpion on `agent/scorpion-blender` at `3671c2b` (never merged, 15,996 instanced tris); round 3 to ~11:42 PM MT (world chitin sheen).
+- `/root/king8_mpfb_figure_builder` (own machine): hero giant scorpion r3 (`768eece`) DONE; pivoting to Dig Camp & Tomb Front (`SR1 01`, `SR2 02`, `SR3 03`) on `agent/camp-blender` to ~11:51 PM MT.
 - `/root/king4_mpfb_figure_builder` (own machine): King 5 r2 (`91bca6b`) done; pivoting to hero interactive tools (torch, pry bar, solar disc) on `agent/tools-blender` to ~11:32 PM MT.
 
 ## Rounds
@@ -1689,6 +1689,7 @@ none
   - 10:46 PM MT: 10:38 PM disk-0 check: kit/PROGRESS.md intact, 6 r2237_* stills re-copied 6/6 sha256 match, git status clean save CLOCK.json; verified MPFB hands r1 (95696c9), supplied r2.
   - 10:47 PM MT: compaction, the sixty-sixth; the picture check passed. Cut ~10:47 PM MT, Dec 3, right after disk prune (083118e) and Hands r2 dispatch; card read whole first.
   - 10:47 PM MT: prepared Status 61 (WIP 107-109: arch f15 hall + Hero Giant Scorpion r2 + MPFB Player Hands r1, LOOK, Preview 02); 974 MB free (<1,000 MB), mailing manager top folders per point 7.
+  - 10:50 PM MT: verified & inspected Hero Giant Scorpion r3 (768eece, glossy bronze chitin + torch rim highlights, 15,996 tris, 385/385 tests, 2/2 sha256 match, DONE); pivoted builder to Dig Camp & Tomb Front (agent/camp-blender).
 
 ## From planning (Dec 1, 2026)
 
