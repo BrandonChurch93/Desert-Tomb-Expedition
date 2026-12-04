@@ -124,12 +124,12 @@ export function campSandHeightM(u: number, v: number, seed: number): number {
   const ripple = Math.pow(saw, 1.3) * patch;
   const grain = tileNoise(u * 256, v * 256, 256, seed + 23) - 0.5;
   const lump = tileFbm(u, v, 6, seed + 31) - 0.5;
-  // scuffs and tracks: shallow oval dents with a pushed-up rim
+  // old prints half blown over: shallow oval dents the size of a foot with a low pushed-up rim
   let dent = 0;
   for (let i = 0; i < 22; i++) {
     const cu = hash2(i, 1, seed + 41);
     const cv = hash2(i, 2, seed + 41);
-    const ru = 0.016 + 0.014 * hash2(i, 3, seed + 41);
+    const ru = 0.008 + 0.006 * hash2(i, 3, seed + 41);
     const rv = ru * (1.6 + hash2(i, 4, seed + 41));
     let du = Math.abs(u - cu);
     let dv = Math.abs(v - cv);
@@ -137,7 +137,7 @@ export function campSandHeightM(u: number, v: number, seed: number): number {
     if (dv > 0.5) dv = 1 - dv;
     const d = Math.sqrt((du / ru) * (du / ru) + (dv / rv) * (dv / rv));
     if (d < 1.5) {
-      dent += -1.0 * Math.exp(-d * d * 2.2) + 0.45 * Math.exp(-(d - 1.05) * (d - 1.05) * 9);
+      dent += -1.0 * Math.exp(-d * d * 2.2) + 0.25 * Math.exp(-(d - 1.05) * (d - 1.05) * 9);
     }
   }
   return s.rippleHeightM * ripple + 0.0012 * grain + 0.012 * lump + 0.014 * dent;
