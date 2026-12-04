@@ -14,13 +14,13 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Quality check: not reached
 - Wake-up: paused at 3:41 PM MT on blocked turns; resume returned 409 RUN_ATTRIBUTION_UNAVAILABLE at 8:50 PM MT (`5dbbe003-4439-49f4-8420-344b8c6a1a21`); manager told; builders' reports wake turns.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) Next turn: land r12 stone/ceiling (`gallery_bay1_blender_builder`, ~9:30 AM MT), r12 rays/mound (`gallery_architecture_builder`, ~9:30 AM MT), and King 7 Take 3 (~9:33 AM MT).
+  - (1) Next turn: land r12 stone/ceiling (~9:30 AM MT) -> dispatch Task 44 unified r12, and land King 7 rule-16 Take 3 (~9:33 AM MT) -> 2 fresh blind reviewers vs T-E.
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (4) Reports read against their commits, newest: the bay's (`b4fecd8`, `e89c9d5`), the audit's (`c853208`), the walk helper's (`bbfeb1b`), the kings' (`3c90bb8`, `012e15c`, `daf60e6`, `29cd7e0`), the architecture's (`6d23832`), the headset's (`9fc9382`).
   - (5) The walk helper's ten open points: ruled on by the lead, or mailed to the manager where a rule of addendum 006 is the manager's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Whether the steps before the cards of 12:48, 1:00, 1:17, 1:29, 6:41 and 9:37 AM MT ran before or after their cuts: looked up in the chat's record.
-  - (11) The ninetieth status: the last message of its turn, with the clock's tick, by 9:36 AM MT (30 minutes after the eighty-ninth's tick) and no sooner than 9:16 AM MT.
+  - (11) The ninety-first status: the last message of its turn, with the clock's tick, by 9:52 AM MT (30 minutes after the ninetieth's tick) and no sooner than 9:32 AM MT.
   - (17) Kept, not yet shown to Brandon: the bay's flame close and King 1 close of follow-up 27, King 2's face and world still, King 6's world still, closes of Kings 3 and 7, the architecture's broken plinth, older ones.
   - (19) Stills kept, unopened: clays and maps of Kings 2, 3, 6 and 7, King 3's feet, the audit's close of King 1 of task 20, the architecture's close of King 3, older closes and renders.
   - (22) The still tool rebuilds `dist/` only when `src/` changes (MEASURED by two builders): mended in task 10; until then every builder builds fresh before each still; whether earlier stills of the hall were stale: UNKNOWN.
@@ -402,6 +402,7 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 - Dec 4, 2026, 8:33 AM MT (Status 87, Round 11 stone/sand `ab1ef0e` merged on `main`, `gallery.test` 12-box dE 6.59 record + Rule-16 King 7 Take 1 close): `Work in Progress 198 - Round 11 Irregular Limestone Pavers and Warm Plinths Look - 2720x1530.png`, `Work in Progress 199 - Round 11 Irregular Limestone Pavers and Warm Plinths Test - 2720x1530.png`, `Work in Progress 200 - Rule 16 King 7 Take 1 Close Study - 2720x1530.png`, `Look Pick - 2720x1530.png` (all fresh copies under `out/work/attach/status87/`).
 - Dec 4, 2026, 8:53 AM MT (Status 88, Round 11 fire/air/dune/rubble `a59185b` merged on `main` alongside `ab1ef0e` stone/sand): `Work in Progress 201 - Round 11 Organic Sand Dune Wispy Flames and Rubble Look - 2720x1530.png`, `Work in Progress 202 - Round 11 Organic Sand Dune Wispy Flames and Rubble Test - 2720x1530.png`, `Look Pick - 2720x1530.png` (all fresh copies under `out/work/attach/status88/`).
 - Dec 4, 2026, 9:06 AM MT (Status 89, unified Round 11 `f4206a08` merged + King 7 Rule-16 Take 2 `0e77af0e` close): `Work in Progress 203 - Unified Round 11 Gallery Look - 2720x1530.png`, `Work in Progress 204 - Unified Round 11 Gallery Test - 2720x1530.png`, `Work in Progress 205 - Rule 16 King 7 Take 2 Close Study - 2720x1530.png`, `Look Pick - 2720x1530.png` (all fresh copies under `out/work/attach/status89/`).
+- Dec 4, 2026, 9:21 AM MT (Status 90, Round 12 volumetric rays, 3D sunlit sand mound & cobwebs `3e9bbf45` merged): `Work in Progress 206 - Round 12 Volumetric Rays Sand Mound and Cobwebs Look - 2720x1530.png`, `Work in Progress 207 - Round 12 Volumetric Rays Sand Mound and Cobwebs Test - 2720x1530.png`, `Look Pick - 2720x1530.png` (all fresh copies under `out/work/attach/status90/`).
 
 ## Clock
 
@@ -911,7 +912,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/king2_mpfb_figure_builder` (own machine): King 2 r10b (`46df5e3d`, tight inward-curling ram horns, 531/531 tests, stills unrendered at limit) held unmerged pending visual check; idle.
 - `/root/king6_mpfb_figure_builder` (own machine): Gallery kings r8 (`589c1146`, King 5 antique lapis beard, satin gold skin, dusty rubble, look 12-box dE 6.70) merged; idle ready.
 - `/root/king3_mpfb_figure_builder` (own machine): King 3 geometry r9 (`eb87d5af`, 22 3D radiating sunburst crown spikes, un-hunched 8-deg posture, sharpened face, 531/531 tests) merged; idle ready.
-- `/root/gallery_architecture_builder` (own machine): running r12 rays/mound/crack/cobwebs polish (3D soft sunlit sand mound, diagonal god-rays, dark ceiling crack, tattered cobwebs) to ~9:30 AM MT.
+- `/root/gallery_architecture_builder` (own machine): r12 rays/mound/cobwebs (`3e9bbf45`, 0.63m sunlit sand mound, diagonal rays, fuller cobwebs, test dE 7.60/6.47 record, 531/531 tests) merged; idle.
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; f18 addendum 2 (`6bb12002`) all green on room-culled `4ad6006`: walk 20/20, seal 18/18, rooms 56/56, messages 51/51 (4x faster); idle ready.
 - `/root/king8_mpfb_figure_builder` (own machine): King 1 r10b (`d15ac65`, natural human pharaoh head, turquoise brow band, 10-petal lotus crown, 3D cloisonne robe, 531/531 tests) merged; idle ready.
 - `/root/king4_mpfb_figure_builder` (own machine): Preview 03 (`b33e9ce2`, 33s 1280x720 30fps silent unified 9-area walk clip, sha256 verified) landed; idle ready.
@@ -1833,6 +1834,7 @@ none
   - 9:03 AM MT: King 7 Take 2 (0e77af0e) blind reviews vs T-E: both 5.5/10 standalone, 5.0/10 closeness; dispatched Take 3 (gaunt face, domed cap, foot-block, burnished gold, sym daggers).
   - 9:06 AM MT: merged Task 43 unified r11 (f4206a08: 531/531 tests, gate 26 PASS/0 FAIL, test dE 7.75/6.69 record, look dE 7.34/6.45); spawned 2 blind reviewers; Status 89 (9:06 AM MT).
   - 9:09 AM MT: r11 blind reviews (f4206a08): both 6.0/10 standalone (up from 4.5-5.0), 6.0 & 6.5/10 vs S08 (new high), test dE 7.75/6.69 record; dispatched r12 stone/ceiling & rays/mound.
+  - 9:21 AM MT: merged Gallery r12 rays/mound/cobwebs (3e9bbf45: 0.63m sunlit sand mound, diagonal rays, fuller cobwebs, look dE 7.25/6.37, test dE 7.60/6.47 record); Status 90 (9:21 AM MT).
 
 ## From planning (Dec 1, 2026)
 
