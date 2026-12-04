@@ -6,6 +6,7 @@ import { softenDustSheetMaterial, threadCobwebMaterial } from '../shared/softWeb
 import { softenMoteMaterial } from '../shared/softMotes';
 import { createTorchPlumeMaterials } from '../shared/softFlames';
 import type { KeyroomTextureAtlas } from './textures';
+import { KEYROOM_LOOK, KEYROOM_LOOK_COBWEB_LINEAR, KEYROOM_LOOK_FIRE_LINEAR } from './look';
 
 export interface KeyroomMaterials {
   readonly sandstoneFloor: THREE.MeshStandardMaterial;
@@ -23,6 +24,7 @@ export interface KeyroomMaterials {
   readonly cobweb: THREE.MeshStandardMaterial;
   readonly dustSheet: THREE.MeshBasicMaterial;
   readonly dustMote: THREE.MeshBasicMaterial;
+  readonly doorHaze: THREE.MeshBasicMaterial;
   readonly flameCore: THREE.ShaderMaterial;
   readonly flameOuter: THREE.ShaderMaterial;
   readonly dispose: () => void;
@@ -99,8 +101,10 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     roughnessMap: atlas.verdigrisBronze.roughnessMap,
     bumpMap: atlas.verdigrisBronze.bumpMap,
     bumpScale: 0.032,
-    roughness: 0.42,
-    metalness: 0.78,
+    color: KEYROOM_LOOK.patinaTint,
+    // verdigris is a crust, not bare metal (look.ts)
+    roughness: KEYROOM_LOOK.patinaRoughness,
+    metalness: KEYROOM_LOOK.patinaMetalness,
   });
 
   const keyBronze = new THREE.MeshStandardMaterial({
@@ -110,8 +114,8 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     bumpMap: atlas.verdigrisBronze.bumpMap,
     bumpScale: 0.025,
     color: 0x8cc7a6,
-    roughness: 0.34,
-    metalness: 0.82,
+    roughness: KEYROOM_LOOK.patinaRoughness,
+    metalness: KEYROOM_LOOK.patinaMetalness,
   });
 
   const forgedIron = new THREE.MeshStandardMaterial({
@@ -143,7 +147,7 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
 
   const rubbleAndSand = new THREE.MeshStandardMaterial({
     name: 'keyroom_rubble_and_sand',
-    color: 0xc2a274,
+    color: KEYROOM_LOOK.sandColor,
     roughness: 0.94,
     metalness: 0.0,
   });
@@ -177,12 +181,31 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
   const dustMote = softenMoteMaterial(
     new THREE.MeshBasicMaterial({
       name: 'keyroom_dust_mote',
-      color: 0xf2d6a2,
+      color: KEYROOM_LOOK.moteColor,
       transparent: true,
-      opacity: 0.52,
+      opacity: KEYROOM_LOOK.moteOpacity,
       depthWrite: false,
     }),
   );
+
+  // Hanging dust in the torch's light: soft additive puffs in a share of the fire's own colour
+  const doorHaze = softenMoteMaterial(
+    new THREE.MeshBasicMaterial({
+      name: 'keyroom_door_haze',
+      transparent: true,
+      opacity: KEYROOM_LOOK.doorHazeOpacity,
+      depthWrite: false,
+    }),
+  );
+  doorHaze.color.setRGB(
+    KEYROOM_LOOK_FIRE_LINEAR[0] * KEYROOM_LOOK.doorHazeShare,
+    KEYROOM_LOOK_FIRE_LINEAR[1] * KEYROOM_LOOK.doorHazeShare,
+    KEYROOM_LOOK_FIRE_LINEAR[2] * KEYROOM_LOOK.doorHazeShare,
+  );
+
+  // the gallery's cobweb thread colour in firelight
+  cobweb.color.setRGB(KEYROOM_LOOK_COBWEB_LINEAR[0], KEYROOM_LOOK_COBWEB_LINEAR[1], KEYROOM_LOOK_COBWEB_LINEAR[2]);
+  cobweb.opacity = 0.5;
 
   // Soft fire plumes (no cone): a hot pale core inside a wider amber body (shared/softFlames.ts)
   const { flameCore, flameOuter } = createTorchPlumeMaterials('keyroom');
@@ -203,6 +226,7 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     cobweb,
     dustSheet,
     dustMote,
+    doorHaze,
     flameCore,
     flameOuter,
   ];
@@ -223,6 +247,7 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     cobweb,
     dustSheet,
     dustMote,
+    doorHaze,
     flameCore,
     flameOuter,
     dispose: () => {

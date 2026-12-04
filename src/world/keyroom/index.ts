@@ -21,7 +21,8 @@ import {
   type KeyroomTier,
 } from './spec';
 import { createKeyroomTextureAtlas } from './textures';
-import { applyKeyroomBlender, loadBridgeKeyroom, type BkApplied } from '../bridge_keyroom/loader';
+import { applyKeyroomBlender, loadBridgeKeyroom, BK_KEYROOM_NODES, type BkApplied } from '../bridge_keyroom/loader';
+import { applyPatinaLookUnder, KEYROOM_LOOK, KEYROOM_LOOK_FIRE_LINEAR } from './look';
 
 const FLICKER_STREAM = hashString('keyroom.torches.flicker');
 
@@ -76,6 +77,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   const materials = createKeyroomMaterials(atlas);
   const built = buildKeyroomGeometry(materials, rng, tier);
 
+  const codeSpikeGeometry = (built.meshes.find((m) => m.name === 'keyroom_bronze_spikes') as THREE.Mesh).geometry;
+
   const group = new THREE.Group();
   group.name = `area_${KEYROOM_AREA_ID}_${KEYROOM_UNIT}`;
   group.userData = {
@@ -104,6 +107,9 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       KEYROOM_TORCH_LIGHT.decay,
     );
     light.name = `${spec.id}_light`;
+    // the gallery's fire colour (config/look.json galleryLighting.flameColorLinear), not the deep orange of
+    // fires.kinds.wallTorch: beside S07 the orange turned every stone in the room one flat orange
+    light.color.setRGB(KEYROOM_LOOK_FIRE_LINEAR[0], KEYROOM_LOOK_FIRE_LINEAR[1], KEYROOM_LOOK_FIRE_LINEAR[2]);
     light.position.set(spec.flamePos[0], spec.flamePos[1], spec.flamePos[2]);
     light.userData = {
       isStandIn: true,
@@ -157,7 +163,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       const n1 = smoothNoise(seed, FLICKER_STREAM, i * 2, t * KEYROOM_TORCH_LIGHT.primaryFlickerHz);
       const n2 = smoothNoise(seed, FLICKER_STREAM, i * 2 + 1, t * KEYROOM_TORCH_LIGHT.secondaryFlickerHz);
       const flicker = 1.0 + (n1 * 0.68 + n2 * 0.32) * KEYROOM_TORCH_LIGHT.flickerAmplitude;
-      light.intensity = KEYROOM_TORCH_LIGHT.baseIntensity * Math.max(0.65, flicker);
+      light.intensity = KEYROOM_TORCH_LIGHT.baseIntensity * KEYROOM_LOOK.torchLift * Math.max(0.65, flicker);
 
       const swayX = n2 * 0.012;
       const swayZ = n1 * 0.012;
@@ -178,11 +184,49 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     }
     built.dustSheetsMesh.visible = areTorchesLit;
     built.dustMotesMesh.visible = areTorchesLit;
+    built.doorHazeMesh.visible = areTorchesLit;
+  };
+
+  // --- Look round 1 -------------------------------------------------------------------------------------
+  // S07 shows the two doors as plain stone slabs. The mechanisms layer hangs the gilded leaf of the hall of
+  // pillars on them; here the leaf is put out of sight and the slab draws again. The green bronze parts that
+  // layer brings (gears, key) get the room's patina look, since the room has no reflection capture.
+  let slabDoorMaterial: THREE.Material = materials.dropDoor;
+  let gearsTuned = false;
+  let keyTuned = false;
+  const keepLook = (): void => {
+    for (const door of [built.entryDoorMesh, built.exitDoorMesh]) {
+      let leafFound = false;
+      for (const child of door.children) {
+        if (child.name.startsWith('hero_door_keyroom')) {
+          leafFound = true;
+          if (child.visible) child.visible = false;
+        }
+      }
+      if ((leafFound || door.material === materials.dropDoor) && door.material !== slabDoorMaterial) {
+        door.material = slabDoorMaterial;
+      }
+    }
+    if (!gearsTuned) {
+      const gears = group.getObjectByName('hero_keyroom_gears_assembly');
+      if (gears) {
+        applyPatinaLookUnder(gears);
+        gearsTuned = true;
+      }
+    }
+    if (!keyTuned) {
+      const heroKey = built.keyMesh.getObjectByName('hero_tomb_key');
+      if (heroKey) {
+        applyPatinaLookUnder(heroKey);
+        keyTuned = true;
+      }
+    }
   };
 
   const update = (t: number): void => {
     lastTime = t;
     applyTorchState(t);
+    keepLook();
 
     if (areTorchesLit) {
       const topY = Math.max(KEYROOM_BOUNDS.floorLevel + 0.4, currentCeilingY + 0.15);
@@ -240,6 +284,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   const setTorchesLit = (lit: boolean): void => {
     areTorchesLit = lit;
     applyTorchState(lastTime);
+    keepLook();
   };
 
   const setDoorsShut = (entryShut: boolean, exitShut: boolean): void => {
@@ -249,6 +294,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     built.exitDoorMesh.position.y = exitShut
       ? KEYROOM_DOORS.exit.shutCenterY
       : KEYROOM_DOORS.exit.openCenterY;
+    keepLook();
   };
 
   const setKeyTaken = (taken: boolean): void => {
@@ -259,12 +305,102 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   // leaves the unit as it is. (Gated on window, so the Node tests see the unit as built in code.)
   let disposed = false;
   let blender: BkApplied | null = null;
+  let lookUndo: (() => void) | null = null;
+
+  /**
+   * What this round sets over the Blender-made parts, and why (S07 wins over the words they were made from):
+   * - the spikes go back to the slender ones made in code (the model's are twice as thick, with a wide flange);
+   * - the pedestal is the rough-hewn block made in code, in the model's slab stone (the model's has steps, a
+   *   cornice and a bronze band; S07 shows none);
+   * - the slab doors take the model's slab stone;
+   * - the stone gets a cool grey-tan cast, on copies, so the bridge's stone is untouched.
+   */
+  const applyLookOverBlender = (source: (name: string, hasVertexColour: boolean) => THREE.Material): (() => void) => {
+    const undoList: Array<() => void> = [];
+    const made: THREE.Material[] = [];
+    const tinted = new Map<string, THREE.Material>();
+    const tint = (m: THREE.Material, hex: number): THREE.Material => {
+      const key = `${m.uuid}:${hex}`;
+      let c = tinted.get(key);
+      if (!c) {
+        c = m.clone();
+        if (c instanceof THREE.MeshStandardMaterial) c.color.setHex(hex);
+        tinted.set(key, c);
+        made.push(c);
+      }
+      return c;
+    };
+    const slabStone = tint(source('bk_sandstone_slab', false), KEYROOM_LOOK.slabTint);
+
+    // stone of the shell and the doorway frames
+    for (const node of [BK_KEYROOM_NODES.shell, BK_KEYROOM_NODES.doorframes]) {
+      group.getObjectByName(node)?.traverse((obj) => {
+        if (!(obj instanceof THREE.Mesh) || Array.isArray(obj.material)) return;
+        const before = obj.material;
+        obj.material = tint(before, KEYROOM_LOOK.stoneTint);
+        undoList.push(() => {
+          obj.material = before;
+        });
+      });
+    }
+
+    // slab and spikes
+    const slabMesh = built.meshes.find((m) => m.name === 'keyroom_spiked_slab');
+    if (slabMesh && !Array.isArray(slabMesh.material)) {
+      const before = slabMesh.material;
+      slabMesh.material = tint(before, KEYROOM_LOOK.slabTint);
+      undoList.push(() => {
+        slabMesh.material = before;
+      });
+    }
+    const spikes = built.meshes.find((m) => m.name === 'keyroom_bronze_spikes');
+    if (spikes) {
+      const g = spikes.geometry;
+      const m = spikes.material;
+      spikes.geometry = codeSpikeGeometry;
+      spikes.material = materials.verdigrisBronze;
+      undoList.push(() => {
+        spikes.geometry = g;
+        spikes.material = m;
+      });
+    }
+
+    // pedestal: the rough block made in code, in the slab stone
+    const bkPedestal = group.getObjectByName(BK_KEYROOM_NODES.pedestal);
+    const pedestal = built.meshes.find((m) => m.name === 'keyroom_pedestal_stone');
+    if (bkPedestal && pedestal) {
+      const wasBk = bkPedestal.visible;
+      const was = pedestal.visible;
+      const mat = pedestal.material;
+      bkPedestal.visible = false;
+      pedestal.visible = true;
+      pedestal.material = tint(source('bk_sandstone_slab', false), KEYROOM_LOOK.pedestalTint);
+      undoList.push(() => {
+        bkPedestal.visible = wasBk;
+        pedestal.visible = was;
+        pedestal.material = mat;
+      });
+    }
+
+    // doors
+    slabDoorMaterial = slabStone;
+    undoList.push(() => {
+      slabDoorMaterial = materials.dropDoor;
+    });
+    keepLook();
+
+    return () => {
+      for (let i = undoList.length - 1; i >= 0; i--) undoList[i]();
+      for (const m of made) m.dispose();
+    };
+  };
   const blenderReady: Promise<boolean> =
     typeof window !== 'undefined'
       ? loadBridgeKeyroom()
           .then((loaded) => {
             if (disposed) return false;
             blender = applyKeyroomBlender({ group, meshes: built.meshes }, loaded.keyroom, loaded.material);
+            lookUndo = applyLookOverBlender(loaded.material);
             return true;
           })
           .catch((err) => {
@@ -275,6 +411,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
 
   const dispose = (): void => {
     disposed = true;
+    lookUndo?.();
+    lookUndo = null;
     blender?.undo();
     blender = null;
     for (const d of built.disposables) d.dispose();

@@ -6,6 +6,7 @@ import { createSoftMoteGeometry } from '../shared/softMotes';
 import { createTorchPlumeGeometry } from '../shared/softFlames';
 import type { SeededRandom } from '../../core/random';
 import type { KeyroomMaterials } from './materials';
+import { KEYROOM_LOOK, createRoughHewnBoxGeometry, createSandHeapGeometry, createSlimSpikeParts, strutMatrix } from './look';
 import {
   KEYROOM_AREA_ID,
   KEYROOM_BOUNDS,
@@ -48,6 +49,7 @@ export interface BuiltKeyroomGeometry {
   readonly flameOuterMeshes: THREE.Mesh[];
   readonly dustSheetsMesh: THREE.Mesh;
   readonly dustMotesMesh: THREE.InstancedMesh;
+  readonly doorHazeMesh: THREE.InstancedMesh;
   readonly dustMoteSeeds: DustMoteSeed[];
   readonly disposables: Array<{ dispose(): void }>;
 }
@@ -410,21 +412,19 @@ export function buildKeyroomGeometry(
   );
   tagObject(keyPedestal, { solidName: 'Pedestal and key mechanism', kind: 'plinth' });
 
+  // S07 shows one rough-hewn block with knocked-off corners and no mouldings: 0.8 x 1.0 x 0.8 (world/layout.json)
   const pedStoneParts: GeometryPart[] = [
-    // Main rough-hewn sandstone pedestal block (0.8 x 1.0 x 0.8)
     {
-      geometry: new THREE.BoxGeometry(0.8, 0.94, 0.8),
+      geometry: createRoughHewnBoxGeometry(0.8, 1.0, 0.8, {
+        seed: 6071,
+        segments: [8, 10, 8],
+        amp: 0.014,
+        chip: 0.07,
+        chipBand: 0.12,
+        freq: 7.5,
+        flatBottom: true,
+      }),
       matrix: makeTransform(0, 0.5, 0),
-    },
-    // Stepped base plinth sitting flush on floor (local y = 0..0.07)
-    {
-      geometry: new THREE.BoxGeometry(0.84, 0.07, 0.84),
-      matrix: makeTransform(0, 0.035, 0),
-    },
-    // Slightly chamfered cap slab (local y = 0.94..1.0)
-    {
-      geometry: new THREE.BoxGeometry(0.78, 0.06, 0.78),
-      matrix: makeTransform(0, 0.97, 0),
     },
   ];
   const pedStoneMesh = registerMesh(
@@ -436,29 +436,17 @@ export function buildKeyroomGeometry(
   keyPedestal.add(pedStoneMesh);
 
   // Recessed bronze pressure-plate mechanism on pedestal top (local y = 1.0)
+  // S07 shows the key lying on the bare stone: no plate, only two low bronze rests under the shank
   const mechParts: GeometryPart[] = [
     {
-      geometry: new THREE.BoxGeometry(0.46, 0.018, 0.34),
-      matrix: makeTransform(0, 1.009, 0),
-    },
-    // Two raised cradle bars supporting the key shaft
-    {
-      geometry: new THREE.BoxGeometry(0.03, 0.022, 0.1),
-      matrix: makeTransform(-0.08, 1.022, 0),
+      geometry: new THREE.BoxGeometry(0.022, 0.012, 0.07),
+      matrix: makeTransform(-0.03, 1.0, 0),
     },
     {
-      geometry: new THREE.BoxGeometry(0.03, 0.022, 0.1),
-      matrix: makeTransform(0.09, 1.022, 0),
+      geometry: new THREE.BoxGeometry(0.022, 0.012, 0.07),
+      matrix: makeTransform(0.09, 1.0, 0),
     },
   ];
-  for (const sx of [-0.19, 0.19]) {
-    for (const sz of [-0.13, 0.13]) {
-      mechParts.push({
-        geometry: new THREE.CylinderGeometry(0.014, 0.016, 0.024, 6),
-        matrix: makeTransform(sx, 1.016, sz),
-      });
-    }
-  }
   const pedMechMesh = registerMesh(
     'keyroom_pedestal_mechanism',
     mergeGeometryParts(mechParts),
@@ -557,27 +545,8 @@ export function buildKeyroomGeometry(
 
   // 45 verdigris-patinated bronze spikes (InstancedMesh = 1 draw call)
   const spikeStream = rng.stream('keyroom.spikes');
-  const spikeUnitParts: GeometryPart[] = [
-    // Flanged upper mounting collar flush with slab underside
-    {
-      geometry: new THREE.CylinderGeometry(
-        KEYROOM_SPIKED_CEILING.spikeCollarRadius,
-        KEYROOM_SPIKED_CEILING.spikeBaseRadius * 1.15,
-        KEYROOM_SPIKED_CEILING.spikeCollarHeight,
-        tierCfg.spikeRadialSegments,
-      ),
-      matrix: makeTransform(0, -KEYROOM_SPIKED_CEILING.spikeCollarHeight * 0.5, 0),
-    },
-    // Long tapered bronze spike pointing straight down (-y), unit length 1.0 scaled per instance
-    {
-      geometry: new THREE.ConeGeometry(
-        KEYROOM_SPIKED_CEILING.spikeBaseRadius,
-        1.0,
-        tierCfg.spikeRadialSegments,
-      ),
-      matrix: makeTransform(0, -0.5, 0, Math.PI, 0, 0),
-    },
-  ];
+  // Slender spikes as S07 shows them: a seating collar, a band, a long shank and a drawn point
+  const spikeUnitParts: GeometryPart[] = createSlimSpikeParts(tierCfg.spikeRadialSegments);
   const spikeGeo = mergeGeometryParts(spikeUnitParts);
   const totalSpikes = KEYROOM_SPIKED_CEILING.spikeGridCols * KEYROOM_SPIKED_CEILING.spikeGridRows;
   const spikesInstanced = new THREE.InstancedMesh(
@@ -769,17 +738,18 @@ export function buildKeyroomGeometry(
   // ---------------------------------------------------------------------------
   // 9. Movable Drop Door Slabs (Entry from Area 5 & Exit to Area 7 gallery)
   // ---------------------------------------------------------------------------
-  const buildDoorGeo = (w: number, h: number, d: number): THREE.BufferGeometry => {
+  // Plain stone slabs (S07; parts/PARTS.json: "plain stone slab doors of the key room"): no bands, no metal
+  const buildDoorGeo = (w: number, h: number, d: number, seed: number): THREE.BufferGeometry => {
     const parts: GeometryPart[] = [
-      { geometry: new THREE.BoxGeometry(w, h, d) },
-      // Carved horizontal relief bands on door face
       {
-        geometry: new THREE.BoxGeometry(w - 0.12, 0.08, d + 0.03),
-        matrix: makeTransform(0, h * 0.28, 0),
-      },
-      {
-        geometry: new THREE.BoxGeometry(w - 0.12, 0.08, d + 0.03),
-        matrix: makeTransform(0, -h * 0.28, 0),
+        geometry: createRoughHewnBoxGeometry(w, h, d, {
+          seed,
+          segments: [8, 14, 2],
+          amp: 0.006,
+          chip: 0.035,
+          chipBand: 0.09,
+          freq: 5.0,
+        }),
       },
     ];
     return mergeGeometryParts(parts);
@@ -787,7 +757,7 @@ export function buildKeyroomGeometry(
 
   const entryDoorMesh = registerMesh(
     'keyroom_door_entry',
-    buildDoorGeo(KEYROOM_DOORS.entry.width, KEYROOM_DOORS.entry.height, KEYROOM_DOORS.entry.depth),
+    buildDoorGeo(KEYROOM_DOORS.entry.width, KEYROOM_DOORS.entry.height, KEYROOM_DOORS.entry.depth, 6101),
     materials.dropDoor,
     { solidName: 'Entry door slab (way in)', kind: 'wall', moves: true },
   );
@@ -799,7 +769,7 @@ export function buildKeyroomGeometry(
 
   const exitDoorMesh = registerMesh(
     'keyroom_door_exit',
-    buildDoorGeo(KEYROOM_DOORS.exit.width, KEYROOM_DOORS.exit.height, KEYROOM_DOORS.exit.depth),
+    buildDoorGeo(KEYROOM_DOORS.exit.width, KEYROOM_DOORS.exit.height, KEYROOM_DOORS.exit.depth, 6113),
     materials.dropDoor,
     { solidName: 'Far door slab (way on)', kind: 'wall', moves: true },
   );
@@ -821,41 +791,44 @@ export function buildKeyroomGeometry(
     const t = KEYROOM_TORCHES[i];
     const [bx, by, bz] = t.bracketPos;
     const [nx, , nz] = t.wallNormal;
-    const yaw = Math.atan2(nx, nz);
 
-    // Wall mounting plate + projecting square iron ring bracket
-    bracketParts.push({
-      geometry: new THREE.BoxGeometry(0.08, 0.26, 0.03),
-      matrix: makeTransform(bx - nx * 0.09, by, bz - nz * 0.09, 0, yaw, 0),
-    });
-    bracketParts.push({
-      geometry: new THREE.BoxGeometry(0.09, 0.03, 0.14),
-      matrix: makeTransform(bx - nx * 0.03, by + 0.06, bz - nz * 0.03, 0, yaw, 0),
-    });
-    bracketParts.push({
-      geometry: new THREE.BoxGeometry(0.09, 0.03, 0.14),
-      matrix: makeTransform(bx - nx * 0.03, by - 0.08, bz - nz * 0.03, 0, yaw, 0),
-    });
+    // The torch of S07: a long tapered shaft leaning out from the wall, its head bound in cloth, held by two
+    // iron rings on short arms from a wall strap, with a drip cup under the head.
+    const wallX = bx - nx * 0.1;
+    const wallZ = bz - nz * 0.1;
+    const head: [number, number, number] = [t.flamePos[0], t.flamePos[1] - 0.03, t.flamePos[2]];
+    const foot: [number, number, number] = [wallX + nx * 0.035, t.flamePos[1] - 0.74, wallZ + nz * 0.035];
+    const along = (k: number): [number, number, number] => [
+      foot[0] + (head[0] - foot[0]) * k,
+      foot[1] + (head[1] - foot[1]) * k,
+      foot[2] + (head[2] - foot[2]) * k,
+    ];
+    // wall strap (thin, tall), set flat on the wall
+    const strap = new THREE.BoxGeometry(Math.abs(nx) > 0.5 ? 0.012 : 0.05, 0.46, Math.abs(nx) > 0.5 ? 0.05 : 0.012);
+    bracketParts.push({ geometry: strap, matrix: makeTransform(wallX + nx * 0.006, t.flamePos[1] - 0.5, wallZ + nz * 0.006) });
+    for (const k of [0.3, 0.68]) {
+      const c = along(k);
+      // ring round the shaft
+      const ring = strutMatrix([c[0], c[1] - 0.011, c[2]], [c[0], c[1] + 0.011, c[2]]);
+      bracketParts.push({ geometry: new THREE.CylinderGeometry(0.038, 0.038, ring.length, 10, 1, true), matrix: ring.matrix });
+      // arm from the strap to the ring
+      const arm = strutMatrix([wallX + nx * 0.006, c[1] - 0.03, wallZ + nz * 0.006], [c[0] - nx * 0.03, c[1], c[2] - nz * 0.03]);
+      bracketParts.push({ geometry: new THREE.CylinderGeometry(0.009, 0.011, arm.length, 6), matrix: arm.matrix });
+    }
+    // drip cup under the head
+    const cup = strutMatrix(along(0.82), along(0.9));
+    bracketParts.push({ geometry: new THREE.CylinderGeometry(0.066, 0.04, cup.length, 10, 1), matrix: cup.matrix });
 
-    // Tapered wooden shaft tilted slightly into the room + wrapped cloth head
-    shaftParts.push({
-      geometry: new THREE.CylinderGeometry(0.034, 0.02, 0.56, 8),
-      matrix: makeTransform(bx, by, bz, nz * 0.16, 0, -nx * 0.16),
-    });
-    shaftParts.push({
-      geometry: new THREE.CylinderGeometry(0.052, 0.038, 0.14, 8),
-      matrix: makeTransform(
-        t.flamePos[0],
-        t.flamePos[1] - 0.08,
-        t.flamePos[2],
-        nz * 0.16,
-        0,
-        -nx * 0.16,
-      ),
-    });
+    // tapered wooden shaft and the cloth-bound head
+    const shaft = strutMatrix(foot, along(0.86));
+    shaftParts.push({ geometry: new THREE.CylinderGeometry(0.03, 0.017, shaft.length, 8), matrix: shaft.matrix });
+    const wrap = strutMatrix(along(0.84), head);
+    shaftParts.push({ geometry: new THREE.CylinderGeometry(0.05, 0.04, wrap.length, 9), matrix: wrap.matrix });
+    const wrapBand = strutMatrix(along(0.9), along(0.93));
+    shaftParts.push({ geometry: new THREE.CylinderGeometry(0.055, 0.055, wrapBand.length, 9), matrix: wrapBand.matrix });
 
     // Dual-layer animated flame cones
-    const coreGeo = createTorchPlumeGeometry(0.038, 0.16);
+    const coreGeo = createTorchPlumeGeometry(0.038 * KEYROOM_LOOK.flameScale, 0.16 * KEYROOM_LOOK.flameScale);
     const coreMesh = registerMesh(
       `keyroom_torch_flame_core_${i}`,
       coreGeo,
@@ -865,7 +838,7 @@ export function buildKeyroomGeometry(
     coreMesh.position.set(t.flamePos[0], t.flamePos[1] + 0.04, t.flamePos[2]);
     flameCoreMeshes.push(coreMesh);
 
-    const outerGeo = createTorchPlumeGeometry(0.068, 0.28);
+    const outerGeo = createTorchPlumeGeometry(0.068 * KEYROOM_LOOK.flameScale, 0.28 * KEYROOM_LOOK.flameScale);
     const outerMesh = registerMesh(
       `keyroom_torch_flame_outer_${i}`,
       outerGeo,
@@ -895,19 +868,47 @@ export function buildKeyroomGeometry(
   const rubbleStream = rng.stream('keyroom.rubble');
   const rubbleParts: GeometryPart[] = [];
 
-  // Low drifted sand ridges tucked along wall bases
-  rubbleParts.push({
-    geometry: new THREE.BoxGeometry(0.32, 0.06, 3.6),
-    matrix: makeTransform(-2.42, KEYROOM_BOUNDS.floorLevel + 0.03, -68.0, 0, 0, -0.18),
+  // Drifted sand as S07 shows it: low uneven heaps against the wall feet and in the corners, thin round the
+  // pedestal; the two doorways (x -0.6..0.6 at z -66 and -70) are left clear.
+  const fl = KEYROOM_BOUNDS.floorLevel;
+  const heaps: Array<[number, number, number, number, number]> = [
+    // x, z, rx, rz, height
+    [-2.42, -66.5, 0.36, 0.7, 0.07],
+    [-2.44, -67.6, 0.3, 0.8, 0.055],
+    [-2.34, -69.78, 0.46, 0.3, 0.07],
+    [1.22, -66.45, 0.34, 0.62, 0.065],
+    [1.26, -67.9, 0.26, 0.9, 0.05],
+    [1.12, -69.62, 0.56, 0.46, 0.1],
+    [0.86, -69.88, 0.34, 0.18, 0.05],
+    [-1.2, -69.84, 0.8, 0.22, 0.04],
+    [-0.95, -68.55, 0.5, 0.32, 0.02],
+    [-0.2, -67.7, 0.36, 0.44, 0.018],
+  ];
+  heaps.forEach(([hx, hz, rx, rz, hh], i) => {
+    rubbleParts.push({
+      geometry: createSandHeapGeometry(rx, hh, rz, 3 + i * 1.37),
+      matrix: makeTransform(hx, fl, hz),
+    });
   });
-  rubbleParts.push({
-    geometry: new THREE.BoxGeometry(0.3, 0.055, 3.6),
-    matrix: makeTransform(1.24, KEYROOM_BOUNDS.floorLevel + 0.025, -68.0, 0, 0, 0.16),
-  });
-  // Small sand drift at foot of pedestal
-  rubbleParts.push({
-    geometry: new THREE.CylinderGeometry(0.54, 0.68, 0.045, 10),
-    matrix: makeTransform(-0.6, KEYROOM_BOUNDS.floorLevel + 0.022, -68.0),
+  // a few broken pieces of facing stone, fallen at the wall feet
+  const fallen: Array<[number, number, number, number]> = [
+    [1.12, -68.7, 0.2, 0.4],
+    [-2.3, -67.05, 0.17, 1.1],
+    [0.95, -66.6, 0.14, 2.2],
+    [-1.75, -69.72, 0.15, 0.7],
+  ];
+  fallen.forEach(([fx, fz, size, turn], i) => {
+    rubbleParts.push({
+      geometry: createRoughHewnBoxGeometry(size * 1.5, size * 0.7, size, {
+        seed: 6200 + i,
+        segments: [3, 2, 3],
+        amp: size * 0.08,
+        chip: size * 0.3,
+        chipBand: size * 0.45,
+        freq: 9,
+      }),
+      matrix: makeTransform(fx, fl + size * 0.3, fz, 0.12 * (i - 1), turn, 0.1 * (i % 2 ? 1 : -1)),
+    });
   });
 
   // 28 deterministic sandstone rubble chunks & chips scattered around floor perimeter
@@ -1029,12 +1030,32 @@ export function buildKeyroomGeometry(
       baseZ,
       fallSpeed: isFallingSheet ? moteStream.range(0.55, 1.15) : moteStream.range(0.05, 0.16),
       driftPhase: moteStream.range(0, Math.PI * 2),
-      size: moteStream.range(0.008, 0.018),
+      size: moteStream.range(KEYROOM_LOOK.moteRadiusM[0], KEYROOM_LOOK.moteRadiusM[1]),
       isFallingSheet,
     });
   }
   meshes.push(dustMotesMesh);
   disposables.push(moteGeo);
+
+  // ---------------------------------------------------------------------------
+  // 15. Hanging dust before the far door, in the right wall torch's light (S07): soft puffs, drawn only
+  //     while the torches burn (no light without a thing)
+  // ---------------------------------------------------------------------------
+  const hazeStream = rng.stream('keyroom.door_haze');
+  const hazeCount = KEYROOM_LOOK.doorHazePuffs;
+  const doorHazeMesh = new THREE.InstancedMesh(moteGeo, materials.doorHaze, hazeCount);
+  doorHazeMesh.name = 'keyroom_door_haze';
+  tagObject(doorHazeMesh, { solidName: 'Hanging dust before the far door', kind: 'effect' });
+  for (let i = 0; i < hazeCount; i++) {
+    const low = hazeStream.range(0, 1);
+    const hx = hazeStream.range(-0.55, 1.25);
+    const hy = KEYROOM_BOUNDS.floorLevel + 0.12 + low * low * 1.9;
+    const hz = hazeStream.range(-69.85, -68.75);
+    const hr = hazeStream.range(0.24, 0.5) * (1.15 - 0.4 * low);
+    doorHazeMesh.setMatrixAt(i, makeTransform(hx, hy, hz, 0, 0, 0, hr, hr, hr));
+  }
+  doorHazeMesh.instanceMatrix.needsUpdate = true;
+  meshes.push(doorHazeMesh);
 
   return {
     meshes,
@@ -1050,6 +1071,7 @@ export function buildKeyroomGeometry(
     flameOuterMeshes,
     dustSheetsMesh,
     dustMotesMesh,
+    doorHazeMesh,
     dustMoteSeeds,
     disposables,
   };
