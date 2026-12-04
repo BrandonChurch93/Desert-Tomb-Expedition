@@ -137,3 +137,12 @@ Remaining active faults dispatched to Round 5 (targeting 7+/10):
 - `gallery-5-r5` (severe): side sand reads smooth/playdough-like (needs fine granular sand micro-bump & dusty ochre edge); King 3 rubble blocks read clean light-grey low-poly instead of weathered sand-dusted sandstone chunks.
 - `gallery-4-r5` (major): ceiling panel reads overly bright violet-blue nebula with faint stars instead of deep matte aged navy-indigo plaster with crisp orderly gold stars & bold crack; side wall murals read overly bright/flat royal blue with stark white kilt instead of dimly lit aged dark-indigo frescoes.
 - `gallery-8-r5` (severe): `king7` (foreground right) face reads lumpy/melted and right blade crowds chin; King 2 & King 6 need stronger enamel/cobalt contrast.
+
+## Gallery Round 5 unified review (`40e51a15`, Dec 4, 2026, 4:58 AM MT)
+- Measured CIE Lab (`tools/patch-compare.mjs`): `gallery.look` vs `LOOK` 15-patch dE 8.96, 12-box dE 8.68 (down -2.22 from r4 10.9), neutral 1.59% (ref 9.07%), warm chroma 40.73 (ref 34.26), near-black 30.42% (ref 21.84%); `gallery.test` vs `S08` 15-patch dE 9.58, 12-box dE 8.95 (down -1.75 from r4 10.7), neutral 1.53% (ref 5.56%), warm chroma 40.85 (ref 34.60).
+- Blind reviewers (`blind_reviewer_7` & `blind_reviewer_8`, ESTIMATED): both scored `5.5/10` vs `S08` and `5.0/10` standalone (up from `4.5/10` standalone in r4).
+- Consensus severe faults for Round 6:
+  - `gallery-r6-1`: Blown-out chalky-white heads/arms on midground statues (King 3 leaning sunburst & King 6 starry robe) and dull beige King 2 (clipped fire map).
+  - `gallery-r6-2`: Sharp cookie-cutter sand-to-flagstone boundary, overly red-brown coarse sand (floor chroma 44.89 vs ref 30.31), and lost neutral stone (1.59% vs ref 9.07%/5.56%).
+  - `gallery-r6-3`: Missing visible jagged dark ceiling crack above the falling sand stream; ceiling stars read too evenly lit/pristine toward the far end.
+  - `gallery-r6-4`: Smooth plastic-brass gold on statues/columns lacking cavity AO and micro-roughness patina; thin linear volumetric rays and flat uniform floor sparks.
