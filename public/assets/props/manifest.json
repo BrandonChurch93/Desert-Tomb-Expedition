@@ -31,7 +31,7 @@
     "canopic_jar": {
       "id": "canopic_jar",
       "glb": "canopic_jar.glb",
-      "bytes": 73516,
+      "bytes": 84644,
       "textures": {
         "albedo": "canopic_jar_albedo.png",
         "normal": "canopic_jar_normal.png",
@@ -41,9 +41,9 @@
           1024
         ]
       },
-      "vertices": 1100,
-      "polygons": 1116,
-      "triangles": 2072,
+      "vertices": 1326,
+      "polygons": 1360,
+      "triangles": 2524,
       "drawCalls": 1,
       "emissive": false,
       "dimensionsM": {
@@ -55,7 +55,7 @@
     "urn_terracotta": {
       "id": "urn_terracotta",
       "glb": "urn_terracotta.glb",
-      "bytes": 54448,
+      "bytes": 68012,
       "textures": {
         "albedo": "urn_terracotta_albedo.png",
         "normal": "urn_terracotta_normal.png",
@@ -65,21 +65,21 @@
           1024
         ]
       },
-      "vertices": 833,
-      "polygons": 796,
-      "triangles": 1528,
+      "vertices": 1139,
+      "polygons": 1096,
+      "triangles": 2124,
       "drawCalls": 1,
       "emissive": false,
       "dimensionsM": {
-        "x": 0.3141,
+        "x": 0.3208,
         "y": 0.467,
-        "z": 0.2586
+        "z": 0.26
       }
     },
     "offering_bowl": {
       "id": "offering_bowl",
       "glb": "offering_bowl.glb",
-      "bytes": 83504,
+      "bytes": 90148,
       "textures": {
         "albedo": "offering_bowl_albedo.png",
         "normal": "offering_bowl_normal.png",
@@ -89,15 +89,15 @@
           1024
         ]
       },
-      "vertices": 971,
-      "polygons": 820,
-      "triangles": 1842,
+      "vertices": 1107,
+      "polygons": 960,
+      "triangles": 2112,
       "drawCalls": 1,
       "emissive": false,
       "dimensionsM": {
-        "x": 0.272,
+        "x": 0.27,
         "y": 0.118,
-        "z": 0.272
+        "z": 0.27
       }
     },
     "scarab_relic": {

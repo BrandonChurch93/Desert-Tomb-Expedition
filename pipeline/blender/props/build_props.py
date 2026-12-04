@@ -498,46 +498,46 @@ def build_brush():
 def build_canopic_jar():
     m_alabaster = make_pbr_mat(
         "canopic_alabaster",
-        col_a=(0.56, 0.48, 0.36, 1.0),
-        col_b=(0.74, 0.65, 0.50, 1.0),
-        rough_range=(0.48, 0.72),
+        col_a=(0.38, 0.30, 0.20, 1.0),
+        col_b=(0.58, 0.48, 0.34, 1.0),
+        rough_range=(0.46, 0.70),
         metallic=0.0,
         noise_scale=16.0,
         wave_dir="Z",
         wave_scale=22.0,
         wave_distort=3.8,
         wave_mix=0.58,
-        bump_strength=0.22,
+        bump_strength=0.24,
         bump_dist=0.0018,
-        ao_col=(0.24, 0.19, 0.13, 1.0),
-        ao_strength=0.58,
+        ao_col=(0.14, 0.10, 0.06, 1.0),
+        ao_strength=0.62,
         ao_dist=0.045,
     )
     m_dark_stone = make_pbr_mat(
         "canopic_jackal_stone",
-        col_a=(0.14, 0.12, 0.10, 1.0),
-        col_b=(0.28, 0.24, 0.19, 1.0),
-        rough_range=(0.54, 0.76),
+        col_a=(0.065, 0.058, 0.052, 1.0),
+        col_b=(0.145, 0.128, 0.110, 1.0),
+        rough_range=(0.50, 0.72),
         metallic=0.0,
         noise_scale=30.0,
         bump_strength=0.28,
         bump_dist=0.0018,
-        ao_col=(0.06, 0.05, 0.04, 1.0),
+        ao_col=(0.03, 0.025, 0.02, 1.0),
         ao_strength=0.60,
     )
     m_gold_band = make_pbr_mat(
         "canopic_gold_inlay",
-        col_a=(0.68, 0.50, 0.14, 1.0),
-        col_b=(0.86, 0.66, 0.22, 1.0),
-        rough_range=(0.26, 0.42),
-        metallic=0.90,
+        col_a=(0.82, 0.62, 0.16, 1.0),
+        col_b=(0.98, 0.78, 0.26, 1.0),
+        rough_range=(0.22, 0.36),
+        metallic=0.92,
         noise_scale=42.0,
         bump_strength=0.16,
         bump_dist=0.001,
     )
 
     bm = bmesh.new()
-    # Turned alabaster jar body (height 0.265 m)
+    # Turned alabaster jar body (height 0.268 m)
     jar_prof = [
         (0.050, 0.000),
         (0.052, 0.012),
@@ -551,7 +551,7 @@ def build_canopic_jar():
         (0.064, 0.264),
         (0.062, 0.270),
     ]
-    add_lathe(bm, jar_prof, segs=28, mat_idx=0, smooth=True)
+    add_lathe(bm, jar_prof, segs=32, mat_idx=0, smooth=True)
 
     # Decorative carved gold-inlaid shoulder collar ring
     collar_prof = [
@@ -560,16 +560,14 @@ def build_canopic_jar():
         (0.073, 0.247),
         (0.066, 0.251),
     ]
-    add_lathe(bm, collar_prof, segs=28, mat_idx=2, cap_bottom=False, cap_top=False, smooth=True)
+    add_lathe(bm, collar_prof, segs=32, mat_idx=2, cap_bottom=False, cap_top=False, smooth=True)
 
-    # Recessed front inscription plaque (invented carved border)
-    add_box(bm, (0.0, -0.073, 0.155), (0.052, 0.012, 0.096), rot_euler=(-0.10, 0.0, 0.0), mat_idx=0, bevel=0.003, bevel_segs=1)
-    # Vertical carved dividers on plaque
-    for dx in (-0.016, 0.0, 0.016):
-        add_box(bm, (dx, -0.079, 0.155), (0.003, 0.004, 0.084), rot_euler=(-0.10, 0.0, 0.0), mat_idx=2)
+    # Slim inlaid front inscription cartouche plaque
+    add_box(bm, (0.0, -0.074, 0.155), (0.046, 0.006, 0.092), rot_euler=(-0.09, 0.0, 0.0), mat_idx=0, bevel=0.002, bevel_segs=1)
+    for dx in (-0.014, 0.0, 0.014):
+        add_box(bm, (dx, -0.077, 0.155), (0.0025, 0.0025, 0.082), rot_euler=(-0.09, 0.0, 0.0), mat_idx=2)
 
-    # Jackal-head stopper lid (Z = 0.268 .. 0.395)
-    # Nemes lappet base dome
+    # Jackal-head stopper lid (Z = 0.268 .. 0.398)
     lid_prof = [
         (0.063, 0.268),
         (0.067, 0.278),
@@ -577,32 +575,24 @@ def build_canopic_jar():
         (0.052, 0.312),
         (0.042, 0.326),
     ]
-    add_lathe(bm, lid_prof, segs=24, mat_idx=1, scale_xy=(1.05, 0.96), smooth=True)
+    add_lathe(bm, lid_prof, segs=28, mat_idx=1, scale_xy=(1.04, 0.96), smooth=True)
 
-    # Side nemes lappets draping forward
+    # Flush side nemes lappets hugging the dome
     for sx in (-1.0, 1.0):
-        add_box(bm, (sx * 0.044, -0.022, 0.285), (0.024, 0.022, 0.054),
-                rot_euler=(0.22, sx * -0.18, sx * 0.15), mat_idx=1, bevel=0.004, bevel_segs=1, smooth=True)
-        # Gold lappet stripes
-        add_box(bm, (sx * 0.045, -0.032, 0.286), (0.018, 0.005, 0.040),
-                rot_euler=(0.22, sx * -0.18, sx * 0.15), mat_idx=2)
+        add_uv_sphere(bm, (sx * 0.040, -0.018, 0.288), (0.018, 0.018, 0.026), u_segs=12, v_segs=8, mat_idx=1, smooth=True)
 
     # Sculpted jackal cranium
-    add_uv_sphere(bm, (0.0, 0.005, 0.334), (0.038, 0.044, 0.036), u_segs=18, v_segs=12, mat_idx=1, smooth=True)
+    add_uv_sphere(bm, (0.0, 0.005, 0.334), (0.038, 0.044, 0.036), u_segs=20, v_segs=12, mat_idx=1, smooth=True)
     # Elongated tapered jackal snout pointing -Y (front)
-    add_cone(bm, (0.0, -0.054, 0.324), r1=0.026, r2=0.011, depth=0.072, segs=14,
+    add_cone(bm, (0.0, -0.054, 0.324), r1=0.026, r2=0.011, depth=0.072, segs=16,
              rot_euler=(math.radians(96), 0.0, 0.0), mat_idx=1, smooth=True)
-    # Nose tip
     add_uv_sphere(bm, (0.0, -0.090, 0.320), (0.011, 0.009, 0.009), u_segs=10, v_segs=8, mat_idx=1, smooth=True)
-    # Lower jaw ridge
-    add_cone(bm, (0.0, -0.046, 0.310), r1=0.018, r2=0.008, depth=0.056, segs=10,
+    add_cone(bm, (0.0, -0.046, 0.310), r1=0.018, r2=0.008, depth=0.056, segs=12,
              rot_euler=(math.radians(88), 0.0, 0.0), mat_idx=1, smooth=True)
-    # Gold inlaid eyes
     for sx in (-1.0, 1.0):
         add_uv_sphere(bm, (sx * 0.022, -0.026, 0.340), (0.006, 0.008, 0.005), u_segs=8, v_segs=6, mat_idx=2, smooth=True)
-    # Tall alert triangular jackal ears
     for sx in (-1.0, 1.0):
-        add_cone(bm, (sx * 0.024, 0.012, 0.376), r1=0.015, r2=0.003, depth=0.056, segs=10,
+        add_cone(bm, (sx * 0.024, 0.012, 0.376), r1=0.015, r2=0.003, depth=0.056, segs=12,
                  rot_euler=(-0.10, sx * 0.14, 0.0), mat_idx=1, smooth=True)
 
     obj = make_mesh_obj("canopic_jar", bm, [m_alabaster, m_dark_stone, m_gold_band])
@@ -616,25 +606,25 @@ def build_canopic_jar():
 def build_urn_terracotta():
     m_clay = make_pbr_mat(
         "urn_terracotta_clay",
-        col_a=(0.34, 0.16, 0.075, 1.0),
-        col_b=(0.56, 0.31, 0.155, 1.0),
-        rough_range=(0.76, 0.92),
+        col_a=(0.20, 0.078, 0.030, 1.0),
+        col_b=(0.40, 0.175, 0.072, 1.0),
+        rough_range=(0.78, 0.94),
         metallic=0.0,
         noise_scale=18.0,
         detail=10.0,
-        bump_strength=0.42,
-        bump_dist=0.0028,
-        voronoi_mix=0.28,
-        voronoi_scale=14.0,
-        ao_col=(0.14, 0.09, 0.055, 1.0),
-        ao_strength=0.58,
+        bump_strength=0.46,
+        bump_dist=0.0030,
+        voronoi_mix=0.34,
+        voronoi_scale=15.0,
+        ao_col=(0.08, 0.045, 0.025, 1.0),
+        ao_strength=0.65,
         ao_dist=0.05,
     )
     m_linen = make_pbr_mat(
         "urn_linen_seal",
-        col_a=(0.44, 0.38, 0.28, 1.0),
-        col_b=(0.62, 0.54, 0.41, 1.0),
-        rough_range=(0.86, 0.96),
+        col_a=(0.34, 0.28, 0.19, 1.0),
+        col_b=(0.52, 0.44, 0.31, 1.0),
+        rough_range=(0.88, 0.96),
         metallic=0.0,
         noise_scale=48.0,
         wave_dir="X",
@@ -646,8 +636,8 @@ def build_urn_terracotta():
     )
     m_cord = make_pbr_mat(
         "urn_hemp_cord",
-        col_a=(0.24, 0.17, 0.09, 1.0),
-        col_b=(0.40, 0.30, 0.17, 1.0),
+        col_a=(0.18, 0.12, 0.06, 1.0),
+        col_b=(0.32, 0.22, 0.11, 1.0),
         rough_range=(0.88, 0.96),
         metallic=0.0,
         noise_scale=65.0,
@@ -660,29 +650,34 @@ def build_urn_terracotta():
     )
 
     bm = bmesh.new()
-    # Wide-bellied tomb amphora (height ~0.46 m, max diam ~0.26 m)
+    # Wide-bellied tomb amphora (height ~0.46 m, max diam ~0.26 m) with smooth vertical rings
     urn_prof = [
         (0.062, 0.000),
         (0.066, 0.015),
         (0.060, 0.030),
-        (0.082, 0.085),
-        (0.114, 0.165),
-        (0.130, 0.245),
-        (0.126, 0.305),
-        (0.104, 0.352),
-        (0.074, 0.385),
-        (0.064, 0.412),
+        (0.072, 0.058),
+        (0.088, 0.095),
+        (0.105, 0.140),
+        (0.120, 0.188),
+        (0.129, 0.232),
+        (0.130, 0.268),
+        (0.124, 0.305),
+        (0.112, 0.338),
+        (0.096, 0.365),
+        (0.076, 0.388),
+        (0.065, 0.412),
         (0.072, 0.434),
         (0.076, 0.446),
         (0.066, 0.452),
     ]
-    add_lathe(bm, urn_prof, segs=30, mat_idx=0, smooth=True)
+    add_lathe(bm, urn_prof, segs=32, mat_idx=0, smooth=True)
 
-    # Draped linen cloth seal over the mouth (matching SR2 05 Treasury foreground urns!)
+    # Draped linen cloth seal over the mouth (pinched cleanly at neck for hemp cord)
     cloth_prof = [
-        (0.092, 0.388),
-        (0.082, 0.408),
-        (0.074, 0.422),
+        (0.094, 0.386),
+        (0.084, 0.402),
+        (0.071, 0.418),
+        (0.071, 0.425),
         (0.080, 0.442),
         (0.078, 0.456),
         (0.060, 0.464),
@@ -696,30 +691,35 @@ def build_urn_terracotta():
         cap_bottom=False,
         cap_top=True,
         smooth=True,
-        rib_amp=0.0055,
+        rib_amp=0.0045,
         rib_freq=9,
-        rib_z_range=(0.385, 0.428),
+        rib_z_range=(0.384, 0.410),
     )
 
-    # Braided hemp cord tying the linen seal at the neck
-    for z_cord in (0.416, 0.423):
+    # Proud braided hemp cord tying the linen seal cleanly all the way around
+    for z_cord in (0.418, 0.424):
         cord_prof = [
-            (0.073, z_cord - 0.0035),
-            (0.078, z_cord),
-            (0.073, z_cord + 0.0035),
+            (0.073, z_cord - 0.0032),
+            (0.080, z_cord),
+            (0.073, z_cord + 0.0032),
         ]
-        add_lathe(bm, cord_prof, segs=24, mat_idx=2, cap_bottom=False, cap_top=False, smooth=True)
+        add_lathe(bm, cord_prof, segs=28, mat_idx=2, cap_bottom=False, cap_top=False, smooth=True)
 
-    # Two graceful curved strap handles joining shoulder to neck
+    # Two graceful smoothly-arched strap handles (11 points each)
     for sx in (-1.0, 1.0):
         pts = [
-            (sx * 0.112, 0.0, 0.320),
-            (sx * 0.145, 0.0, 0.350),
-            (sx * 0.142, 0.0, 0.392),
-            (sx * 0.112, 0.0, 0.418),
-            (sx * 0.074, 0.0, 0.414),
+            (sx * 0.110, 0.0, 0.316),
+            (sx * 0.128, 0.0, 0.330),
+            (sx * 0.142, 0.0, 0.348),
+            (sx * 0.148, 0.0, 0.368),
+            (sx * 0.146, 0.0, 0.388),
+            (sx * 0.138, 0.0, 0.404),
+            (sx * 0.124, 0.0, 0.416),
+            (sx * 0.106, 0.0, 0.422),
+            (sx * 0.088, 0.0, 0.421),
+            (sx * 0.072, 0.0, 0.416),
         ]
-        add_tube_along_path(bm, pts, radii=0.011, segs=10, mat_idx=0, scale_local=(0.65, 1.25), smooth=True)
+        add_tube_along_path(bm, pts, radii=0.0105, segs=10, mat_idx=0, scale_local=(0.62, 1.25), smooth=True)
 
     obj = make_mesh_obj("urn_terracotta", bm, [m_clay, m_linen, m_cord])
     return obj
@@ -732,22 +732,22 @@ def build_urn_terracotta():
 def build_offering_bowl():
     m_gold = make_pbr_mat(
         "bowl_hammered_gold",
-        col_a=(0.74, 0.55, 0.14, 1.0),
-        col_b=(0.94, 0.74, 0.22, 1.0),
-        rough_range=(0.22, 0.38),
-        metallic=0.94,
+        col_a=(0.82, 0.62, 0.15, 1.0),
+        col_b=(0.98, 0.80, 0.26, 1.0),
+        rough_range=(0.20, 0.34),
+        metallic=0.92,
         noise_scale=46.0,
         detail=8.0,
-        bump_strength=0.20,
+        bump_strength=0.18,
         bump_dist=0.0012,
-        ao_col=(0.22, 0.15, 0.04, 1.0),
-        ao_strength=0.45,
+        ao_col=(0.24, 0.16, 0.04, 1.0),
+        ao_strength=0.40,
         ao_dist=0.035,
     )
     m_ash = make_pbr_mat(
         "bowl_incense_ash",
-        col_a=(0.24, 0.22, 0.19, 1.0),
-        col_b=(0.44, 0.40, 0.34, 1.0),
+        col_a=(0.22, 0.20, 0.17, 1.0),
+        col_b=(0.40, 0.36, 0.30, 1.0),
         rough_range=(0.90, 0.98),
         metallic=0.0,
         noise_scale=52.0,
@@ -759,69 +759,70 @@ def build_offering_bowl():
     )
     m_coin = make_pbr_mat(
         "bowl_gold_coins",
-        col_a=(0.82, 0.62, 0.16, 1.0),
-        col_b=(0.98, 0.80, 0.26, 1.0),
-        rough_range=(0.18, 0.30),
-        metallic=0.96,
+        col_a=(0.88, 0.68, 0.18, 1.0),
+        col_b=(1.00, 0.84, 0.30, 1.0),
+        rough_range=(0.16, 0.28),
+        metallic=0.95,
         noise_scale=70.0,
         bump_strength=0.22,
         bump_dist=0.0008,
     )
 
     bm = bmesh.new()
-    # Footed hammered gold offering bowl (height ~0.115 m, diam ~0.27 m)
-    # Outer + inner continuous lathe profile
+    # Smoothly curved footed hammered gold offering bowl (height ~0.118 m, diam ~0.272 m)
     bowl_prof = [
         (0.056, 0.000),
         (0.060, 0.008),
         (0.048, 0.018),
         (0.052, 0.028),
-        (0.088, 0.046),
-        (0.116, 0.072),
-        (0.130, 0.098),
-        (0.136, 0.112),
+        (0.072, 0.036),
+        (0.092, 0.048),
+        (0.108, 0.062),
+        (0.120, 0.078),
+        (0.128, 0.094),
+        (0.135, 0.110),
         (0.132, 0.118),
         (0.124, 0.114),
         (0.118, 0.096),
-        (0.104, 0.068),
-        (0.074, 0.046),
-        (0.028, 0.036),
+        (0.106, 0.072),
+        (0.084, 0.052),
+        (0.040, 0.040),
     ]
     add_lathe(
         bm,
         bowl_prof,
-        segs=32,
+        segs=36,
         mat_idx=0,
         cap_bottom=True,
         cap_top=True,
         smooth=True,
-        rib_amp=0.0022,
-        rib_freq=16,
-        rib_z_range=(0.040, 0.092),
+        rib_amp=0.0018,
+        rib_freq=18,
+        rib_z_range=(0.044, 0.094),
     )
 
-    # Mounded bed of pale incense ash inside the bowl
+    # Mounded bed of pale incense ash inside the bowl (visible from 3/4 view)
     ash_prof = [
-        (0.105, 0.068),
-        (0.088, 0.076),
-        (0.056, 0.084),
-        (0.022, 0.088),
+        (0.110, 0.078),
+        (0.092, 0.088),
+        (0.058, 0.098),
+        (0.022, 0.103),
     ]
-    add_lathe(bm, ash_prof, segs=22, mat_idx=1, cap_bottom=False, cap_top=True, smooth=True)
+    add_lathe(bm, ash_prof, segs=24, mat_idx=1, cap_bottom=False, cap_top=True, smooth=True)
 
     # 18 stamped antique gold coins scattered & tilted on the ash mound
     rng = random.Random(4207)
     for i in range(18):
         ang = (2.0 * math.pi * i / 18.0) + rng.uniform(-0.18, 0.18)
-        rad = rng.uniform(0.015, 0.082)
+        rad = rng.uniform(0.012, 0.084)
         cx = math.cos(ang) * rad
         cy = math.sin(ang) * rad
-        cz = 0.087 - (rad / 0.105) ** 2 * 0.016 + rng.uniform(0.001, 0.005)
+        cz = 0.102 - (rad / 0.110) ** 2 * 0.018 + rng.uniform(0.001, 0.005)
         rx = rng.uniform(-0.42, 0.42)
         ry = rng.uniform(-0.42, 0.42)
         rz = rng.uniform(0.0, math.pi)
-        coin_r = rng.uniform(0.0115, 0.0145)
-        add_cone(bm, (cx, cy, cz), r1=coin_r, r2=coin_r, depth=0.0028, segs=12,
+        coin_r = rng.uniform(0.012, 0.015)
+        add_cone(bm, (cx, cy, cz), r1=coin_r, r2=coin_r, depth=0.0030, segs=12,
                  rot_euler=(rx, ry, rz), mat_idx=2, smooth=False)
 
     obj = make_mesh_obj("offering_bowl", bm, [m_gold, m_ash, m_coin])
@@ -1322,12 +1323,12 @@ def render_lineups(prop_objs, baked_mats):
     # Arrange all 6 props cleanly in a cohesive museum showcase lineup on a warm sand plinth
     # Left to right: brush, scarab_relic, offering_bowl, canopic_jar, urn_terracotta, camp_journal_lantern
     placements = {
-        "brush":                ((-0.66, -0.05, 0.00), (0.0, 0.0, math.radians(-18))),
-        "scarab_relic":         ((-0.44, -0.10, 0.00), (0.0, 0.0, math.radians(18))),
-        "offering_bowl":        ((-0.14, -0.04, 0.00), (0.0, 0.0, math.radians(-10))),
-        "canopic_jar":          (( 0.16,  0.03, 0.00), (0.0, 0.0, math.radians(14))),
-        "urn_terracotta":       (( 0.46,  0.06, 0.00), (0.0, 0.0, math.radians(-22))),
-        "camp_journal_lantern": (( 0.78, -0.03, 0.00), (0.0, 0.0, math.radians(-12))),
+        "brush":                ((-0.72, -0.06, 0.00), (0.0, 0.0, math.radians(-18))),
+        "scarab_relic":         ((-0.49, -0.10, 0.00), (0.0, 0.0, math.radians(18))),
+        "offering_bowl":        ((-0.20, -0.05, 0.00), (0.0, 0.0, math.radians(-10))),
+        "canopic_jar":          (( 0.11,  0.03, 0.00), (0.0, 0.0, math.radians(12))),
+        "urn_terracotta":       (( 0.42,  0.06, 0.00), (0.0, 0.0, math.radians(-18))),
+        "camp_journal_lantern": (( 0.78, -0.02, 0.00), (0.0, 0.0, math.radians(-10))),
     }
     for pid, obj in prop_objs.items():
         loc, rot = placements[pid]
@@ -1337,9 +1338,9 @@ def render_lineups(prop_objs, baked_mats):
     # Warm rippled desert sand plinth
     m_sand = make_pbr_mat(
         "plinth_warm_sand",
-        col_a=(0.48, 0.35, 0.20, 1.0),
-        col_b=(0.66, 0.50, 0.30, 1.0),
-        rough_range=(0.86, 0.96),
+        col_a=(0.30, 0.20, 0.10, 1.0),
+        col_b=(0.46, 0.32, 0.17, 1.0),
+        rough_range=(0.88, 0.96),
         metallic=0.0,
         noise_scale=24.0,
         wave_dir="Y",
@@ -1348,15 +1349,15 @@ def render_lineups(prop_objs, baked_mats):
         wave_mix=0.45,
         bump_strength=0.28,
         bump_dist=0.004,
-        ao_col=(0.20, 0.14, 0.08, 1.0),
+        ao_col=(0.14, 0.09, 0.05, 1.0),
         ao_strength=0.55,
         ao_dist=0.08,
     )
     m_stone_base = make_pbr_mat(
         "plinth_sandstone_edge",
-        col_a=(0.30, 0.22, 0.14, 1.0),
-        col_b=(0.44, 0.33, 0.21, 1.0),
-        rough_range=(0.82, 0.94),
+        col_a=(0.22, 0.15, 0.09, 1.0),
+        col_b=(0.34, 0.24, 0.14, 1.0),
+        rough_range=(0.84, 0.94),
         metallic=0.0,
         noise_scale=16.0,
         bump_strength=0.35,
@@ -1364,31 +1365,42 @@ def render_lineups(prop_objs, baked_mats):
     )
     bm_plinth = bmesh.new()
     # Chamfered sandstone plinth slab top at Z=0
-    add_box(bm_plinth, (0.06, 0.0, -0.045), (1.96, 0.68, 0.090), mat_idx=1, bevel=0.012, bevel_segs=2, smooth=False)
+    add_box(bm_plinth, (0.04, 0.0, -0.045), (2.24, 0.74, 0.090), mat_idx=1, bevel=0.012, bevel_segs=2, smooth=False)
     # Thin warm sand bed on top of plinth (Z=-0.002 .. +0.001)
-    add_box(bm_plinth, (0.06, 0.0, -0.001), (1.88, 0.60, 0.004), mat_idx=0, bevel=0.0015, bevel_segs=1, smooth=True)
+    add_box(bm_plinth, (0.04, 0.0, -0.001), (2.16, 0.66, 0.004), mat_idx=0, bevel=0.0015, bevel_segs=1, smooth=True)
     plinth_obj = make_mesh_obj("sand_plinth", bm_plinth, [m_sand, m_stone_base])
 
-    # Dark moody tomb backdrop world
+    # Warm sandstone tomb-chamber reflection world (keeps backdrop dark while giving gold rich warm reflections!)
     world = bpy.data.worlds.new("PropsWorld")
     scene.world = world
     world.use_nodes = True
-    bg = world.node_tree.nodes.get("Background")
-    if bg:
-        bg.inputs["Color"].default_value = (0.018, 0.014, 0.011, 1.0)
-        bg.inputs["Strength"].default_value = 0.65
+    wnt = world.node_tree
+    wnt.nodes.clear()
+    w_out = wnt.nodes.new("ShaderNodeOutputWorld")
+    lp = wnt.nodes.new("ShaderNodeLightPath")
+    bg_cam = wnt.nodes.new("ShaderNodeBackground")
+    bg_cam.inputs["Color"].default_value = (0.022, 0.016, 0.012, 1.0)
+    bg_cam.inputs["Strength"].default_value = 0.75
+    bg_refl = wnt.nodes.new("ShaderNodeBackground")
+    bg_refl.inputs["Color"].default_value = (0.38, 0.24, 0.11, 1.0)
+    bg_refl.inputs["Strength"].default_value = 1.35
+    mix_sh = wnt.nodes.new("ShaderNodeMixShader")
+    wnt.links.new(lp.outputs["Is Camera Ray"], mix_sh.inputs["Fac"])
+    wnt.links.new(bg_refl.outputs["Background"], mix_sh.inputs[1])
+    wnt.links.new(bg_cam.outputs["Background"], mix_sh.inputs[2])
+    wnt.links.new(mix_sh.outputs["Shader"], w_out.inputs["Surface"])
 
-    # Camera framed cleanly on the full 6-prop lineup
+    # Camera framed cleanly on ALL 6 props with generous margin & slightly elevated 3/4 view into bowl/scarab/journal
     cam_data = bpy.data.cameras.new("LineupCam")
-    cam_data.lens = 58.0
+    cam_data.lens = 40.0
     cam_obj = bpy.data.objects.new("LineupCam", cam_data)
     bpy.context.collection.objects.link(cam_obj)
-    cam_obj.location = (0.06, -1.78, 0.44)
-    direction = Vector((0.06, 0.0, 0.16)) - cam_obj.location
+    cam_obj.location = (0.04, -2.18, 0.70)
+    direction = Vector((0.04, 0.0, 0.16)) - cam_obj.location
     cam_obj.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
     scene.camera = cam_obj
 
-    # 3-point warm torch-inspired museum showcase lighting
+    # 4-point warm torch-inspired museum showcase lighting (so gold pops like R2 1B & SR2 05)
     def add_area(name, loc, target, energy, color, size):
         ld = bpy.data.lights.new(name, type="AREA")
         ld.energy = energy
@@ -1400,9 +1412,10 @@ def render_lineups(prop_objs, baked_mats):
         lo.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
         return lo
 
-    add_area("KeyWarm", (-0.95, -1.45, 1.15), (0.06, 0.0, 0.15), 115.0, (1.0, 0.84, 0.62), 0.85)
-    add_area("FillCool", (1.25, -1.10, 0.85), (0.06, 0.0, 0.15), 34.0, (0.72, 0.82, 1.0), 1.10)
-    add_area("RimGold", (0.10, 1.35, 0.95), (0.06, 0.0, 0.18), 75.0, (1.0, 0.78, 0.46), 1.20)
+    add_area("KeyWarm", (-1.05, -1.55, 1.25), (0.04, 0.0, 0.16), 145.0, (1.0, 0.85, 0.60), 1.15)
+    add_area("TopGoldSoftbox", (0.04, -0.55, 1.65), (0.04, 0.0, 0.12), 85.0, (1.0, 0.88, 0.66), 1.80)
+    add_area("FillCool", (1.35, -1.20, 0.90), (0.04, 0.0, 0.16), 42.0, (0.74, 0.84, 1.0), 1.25)
+    add_area("RimGold", (0.04, 1.40, 1.00), (0.04, 0.0, 0.18), 95.0, (1.0, 0.78, 0.44), 1.40)
 
     # 1. Render BEAUTY lineup (using the actual baked 1024px PBR maps)
     beauty_path = os.path.join(WORK_DIR, "blender_beauty_2720x1530.png")
