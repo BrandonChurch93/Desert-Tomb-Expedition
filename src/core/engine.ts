@@ -13,6 +13,7 @@ import { HeavyTestScene, DIAGNOSTICS, DIAGNOSTICS_BUILT, type TierName } from '.
 import { HEAVY_PRESET, HEAVY_TAKE, HEAVY_VIEW, heavyArena, heavyInitial, heavyViewMoment, heavyWalkInputs } from '../testscene/take';
 import { repair, TIERS } from '../capture/presets';
 import { BlockoutScene } from '../scenes/blockout';
+import type { RoomVisibility } from '../scene/roomCulling';
 import { areaIdAtPosition, floorHeightAt, resolveHorizontalCollision } from '../scenes/colliders';
 import { SCORPION_FIGHT_POS, SCORPION_REST_POS, type MechanismState } from '../scenes/mechanisms';
 import { LOOK_SAMPLE_TORCHES_LIT } from '../world/gallery/spec';
@@ -298,6 +299,10 @@ export class Engine {
       this.scene.background = new THREE.Color(0xdca56c);
       this.blockout = new BlockoutScene(this.seed);
       this.scene.add(this.blockout.root);
+      // Rooms that cannot be seen from where the eye stands are left out of the drawing (lights stay).
+      this.scene.onBeforeRender = (_renderer, _scene, camera) => {
+        this.cullRoomsFor(camera);
+      };
       this.camera.near = 0.05; this.camera.far = 360;
       this.sampler.exposure = 1.0;
     }
@@ -1690,6 +1695,28 @@ export class Engine {
     }
     cam.updateMatrixWorld(true);
     this.syncCarriedTorchAndHands();
+  }
+
+  /** Room culling switch (address: cull=off shows every room, as before the culler). */
+  roomCullingEnabled = true;
+  /** What the culler last applied (null before the first drawing). */
+  lastRoomVisibility: RoomVisibility | null = null;
+  private readonly cullEye = new THREE.Vector3();
+
+  private cullRoomsFor(camera: THREE.Camera): void {
+    if (!this.blockout) return;
+    this.cullEye.setFromMatrixPosition(camera.matrixWorld);
+    // A door ends the sight line only while it stands fully shut; in the escape the doors count as open.
+    const m = this.walkSim?.state.mechanisms;
+    const gates =
+      m && !m.escapeActive
+        ? { tombDoorShut: m.tombDoorOpenProgress <= 0, pillarsFarDoorShut: m.pillarsFarDoorOpenProgress <= 0 }
+        : {};
+    this.lastRoomVisibility = this.blockout.applyRoomCulling(
+      [this.cullEye.x, this.cullEye.y, this.cullEye.z],
+      this.roomCullingEnabled,
+      gates,
+    );
   }
 
   drawBlockoutFrame(read = false): FrameResult {

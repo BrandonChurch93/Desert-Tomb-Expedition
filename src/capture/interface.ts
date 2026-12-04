@@ -22,6 +22,13 @@ export function frameInterface(engine: Engine) {
     takeText: () => engine.takeText(),
     frame: (index: number) => engine.frame(index),
     still: (view: string) => engine.still(view),
+    /** Room culling on or off (off draws every room, as before the culler); for before/after counts. */
+    setRoomCulling: (on: boolean) => {
+      engine.roomCullingEnabled = on;
+      return engine.roomCullingEnabled;
+    },
+    /** What the room culler applied at the last drawing (null before the first). */
+    roomVisibility: () => engine.lastRoomVisibility,
     step: (ticks: number) => engine.step(ticks),
     state: () => (engine.sceneKind === 'blockout' ? engine.walkSim?.snapshot() ?? null : engine.sim.snapshot()),
     inputs: (list: Input[]) => {
