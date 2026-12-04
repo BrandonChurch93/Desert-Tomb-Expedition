@@ -1,27 +1,27 @@
-Decision needed: None
-The build keeps running through the night on your word of Dec 3, 2026. Your stop on sound buying stands: no call to the sound service of any kind is made.
+Decision needed: The statues: keep the present way of making them (by script, at no cost) at about its present level and move on (A, my recommendation), or change how they are made (B: a paid picture-to-model service, your sign-up and spend)? The details are in my 1:25 PM MT status.
+The build keeps running either way and does not wait for your answer.
 
-Status (Dec 3, 2026, 9:24 PM MT): Phase 3 (The look sample), in progress
+Status (Dec 4, 2026, 1:47 PM MT): Phase 3 (The look sample), in progress
 What landed:
-- The ninth gallery join landed with the doorway mend, architecture, and five kings; the private working copy was put up anew and refused unsigned access.
-- The newest hall join, attached: ceiling crack, stars, floor tiles, and five kings sit together with toned stone sheen and a dark far end.
-- The newest flame take, attached: soft wispy contours with bright yellow-white hearts and no hard geometric petal edges.
-- Two more figure builders started for the fourth and eighth kings; the fourth king's first take and newest architecture just arrived for next turn.
-Attached: Desert Tomb Expedition - Work in Progress 92 - Gallery Hall in the World - 2720x1530.png (the hall from your look pick's camera in the newest join: work in progress, not judged; ceiling crack, stars, floor tiles, and five kings sit together with toned stone sheen; still missing: diagonal torch light shafts, stronger low floor dust, deeper antique gold on bay-one pillars, and three kings plus the scorpion); Desert Tomb Expedition - Look Pick - 2720x1530.png (your look pick, to set beside it); Desert Tomb Expedition - Work in Progress 93 - Kings 6 and 3 Close in the World - 2720x1530.png (the sixth and leaning third kings in the newest join: work in progress, not judged; toned stone sheen and broken plinth in place, faces still in work); Desert Tomb Expedition - Work in Progress 94 - Gallery Fire Close in the World - 2720x1530.png (the newest torch flame take: work in progress, not judged; soft organic contours with wide bright yellow-white hearts); Desert Tomb Expedition - Preview 02 - Blockout Walk - 1280x720.mp4 (the newest finished preview video, of Phase 2, unchanged)
+- The hall's lighting take is in: the fog-like glows beside the sand mound are gone and no web crosses a statue (MEASURED by its builder).
+- King 2's fifth and last take, attached, scored 4.6 and 4.8 (MEASURED), level with its second take; five takes kept it between 3.8 and 4.8.
+- Six builders are on new work: the walker's hands, the scorpion, the camp, the escape test, and the hall's next round in two halves.
+- Round 18 of the hall scored 5.8 and 6.4 by itself, 6.6 and 6.8 for closeness (round 17: 5.8 to 6.2, 6.2 to 6.8; MEASURED).
+Attached: Desert Tomb Expedition - Work in Progress 239 - Round 18A Take 3 Gallery Look - 2720x1530.png (the hall from your look pick's camera with the new lighting take: work in progress, not judged; its statues are stand-ins; still missing: your picture's diagonal light shafts and dusty air, its smaller, darker plinths, and statues at its level); Desert Tomb Expedition - Look Pick - 2720x1530.png (your look pick, to set beside it); Desert Tomb Expedition - Work in Progress 240 - Round 18A Take 3 Gallery Test - 2720x1530.png (the same take from your scene picture's camera: work in progress, not judged); Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png (your scene picture, to set beside it); Desert Tomb Expedition - Work in Progress 241 - Rule 16 King 2 Take 5 Close Study - 2720x1530.png (King 2's fifth take: a stand-in in work; the robe's scales, the blue beard and the horned cap read; the face is small and mask-like, the hands and arms weak). The newest finished preview video is unchanged and not attached again.
 
 Phases remaining:
-- Phase 3 (The look sample), in progress: the gallery of kings finished, with scorpion and hands | You receive: Review stop 1: two stills, a clip, the human-motion clip
-- Phase 4 (The remaining units): every other place, the scorpion and the things in the walker's hands | You receive: each unit beside its picture as it lands
-- Phase 5 (Sound): the remaining sound, bought once your stop is lifted and a test approved, placed in the world | You receive: samplers of everything kept, with credits spent
-- Phase 6 (The whole piece and the film preview): no stand-in left, the film recorded as a preview | You receive: Review stop 3: the whole-film preview, the live address
+- Phase 3 (The look sample), in progress: the gallery of kings with no stand-in left, scorpion and hands | You receive: Review stop 1: two stills and two clips
+- Phase 4 (The remaining units), begun alongside: every other place, the scorpion and the walker's hands and tools | You receive: each unit beside its picture as it lands
+- Phase 5 (Sound): the remaining sound, once your stop is lifted and a test approved | You receive: samplers of everything kept, with credits spent
+- Phase 6 (The whole piece and the film preview): no stand-in left, the film recorded as a preview | You receive: Review stop 3: whole-film preview and live address
 - Phase 7 (Quality finish and delivery): the last judged round, the final render, the review page | You receive: the two final cuts, the review page, the live address
 
 Open items:
-- Still apart from your look pick: diagonal torch light shafts, billowing low floor dust, cooler antique pillar gold, and three remaining kings.
-- Eight builders are running overnight on flames, light shafts, five kings, headset emulator checks, and the next hall join; two wait for review.
-- The scorpion, the hands, and every other place remain staging in code, the look of no part; Review stop 1 and the quality clock wait.
-- Audio stays parked on your word of Dec 3, 2026; nothing of the sound test counts as approved and no sound call is made.
+- To my eye the hall reads flat beside your pictures: no diagonal light shafts or dusty air, a pale regular floor, wide plinths, weak statues.
+- My mistake, mended: the first reviews ran on a brief I had rebuilt with a strictness line and scored about a point lower; set aside.
+- Review stop 1 and the quality clock wait: the statues' row, the scorpion and the hands are stand-ins; 6 of 101 parts are built (MEASURED).
+- This status is late: my working memory was cut at about 1:30 PM MT, and the re-reading and builders' briefs came first. Sound stays stopped.
 Score: none yet. No unit has been judged, so there is no lowest unit. The aim is 9, the minimum 7.
-Quality hours: 0.00 used of 36, 36.00 left. The clock is not started: it starts when the first unit has no stand-in left in it. Half is held back for the finished film: until the build team has finished, 18.00 hours may be used, and 18.00 of those are left. (last tick Dec 3, 2026, 9:24 PM MT)
-ElevenLabs credits: buying is stopped on your word of Dec 3, 2026; 2,085 spent of the first cap of 3,000 (MEASURED from the ledger at 9:24 PM MT, including the manager's 13-credit test call of Dec 3, 8:10 PM MT; none by this build since Dec 2, 10:47 PM MT).
-Links: https://github.com/BrandonChurch93/Desert-Tomb-Expedition, branch main, commit 8ea91bc; the working copy, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q ; the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ
+Quality hours: 0.00 used of 36, 36.00 left. The clock is not started: it starts when the first unit has no stand-in left in it. Half is held back for the finished film: until the build team has finished, 18.00 hours may be used, and 18.00 of those are left. (last tick Dec 4, 2026, 1:47 PM MT)
+Renders / ElevenLabs credits used: no film render yet; sound buying is stopped on your word of Dec 3, 2026; 2,085 credits spent of the first cap of 3,000 (MEASURED from the ledger at 1:42 PM MT).
+Links: https://github.com/BrandonChurch93/Desert-Tomb-Expedition, branch main, commit 73ce10f; the working copy, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q; the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ

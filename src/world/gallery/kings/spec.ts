@@ -43,13 +43,13 @@ export const KING3_RUBBLE = {
   floorY: -3.5,
   floorCount: 20,
   /** Largest and smallest block half-size on the floor, metres. */
-  floorSize: [0.08, 0.24] as readonly [number, number],
+  floorSize: [0.094, 0.283] as readonly [number, number],
   /** Large chunks broken from the plinth's inner corner (plinth x -4.25..-2.65, z -83.0..-81.8): [x, z, half-size]. */
   chunks: [
-    [-2.42, -81.62, 0.34],
-    [-2.3, -82.4, 0.3],
-    [-2.8, -81.3, 0.27],
-    [-1.95, -81.95, 0.22],
+    [-2.42, -81.62, 0.4],
+    [-2.3, -82.4, 0.355],
+    [-2.8, -81.3, 0.32],
+    [-1.95, -81.95, 0.26],
   ] as readonly (readonly [number, number, number])[],
   plinthTopY: -2.8,
   /** Wedges on the plinth top beside the base: [x, z, half-size]. */
@@ -62,12 +62,12 @@ export const KING3_RUBBLE = {
   /** Share of a floor block's half-height that sits below the floor line (settled into the sand): least, most. */
   settle: [0.3, 0.85] as readonly [number, number],
   /** How square a block is: 0 a ball, 1 a cube. */
-  boxiness: 0.62,
+  boxiness: 0.95,
   /** Depth of the pits, as a share of the block's radius. */
   pit: 0.085,
   /** The apron of chips and gravel. */
   gravel: {
-    count: 340,
+    count: 760,
     centre: [-2.25, -81.65] as readonly [number, number],
     /** Spread (one sigma) in x and z, metres, and the box no chip leaves. */
     sigma: [0.52, 0.66] as readonly [number, number],
@@ -80,13 +80,13 @@ export const KING3_RUBBLE = {
   },
   /** Stone that faces the fire squarely, stone turned away from it, the dusty contact at the bottom, and sand dust (sRGB 0..1). */
   // round 7: cool-neutral weathered grey-tan limestone, to match the plinths as they now are
-  litSrgb: [0.62, 0.47, 0.38] as readonly [number, number, number],
-  shadeSrgb: [0.2, 0.14, 0.11] as readonly [number, number, number],
-  contactSrgb: [0.1, 0.075, 0.055] as readonly [number, number, number],
+  litSrgb: [0.76, 0.6, 0.42] as readonly [number, number, number],
+  shadeSrgb: [0.19, 0.125, 0.085] as readonly [number, number, number],
+  contactSrgb: [0.045, 0.032, 0.024] as readonly [number, number, number],
   // round 8: warm tomb sand on what looks up
   dustSrgb: [0.8, 0.6, 0.38] as readonly [number, number, number],
   /** Height above its base line over which a block's dark contact fades out, metres. */
-  contactFadeM: 0.2,
+  contactFadeM: 0.26,
   /** Pillar-3 torch fire point the faces are shaded toward, metres (x -3.4, y -1.0, z -80.85). */
   fireM: [-3.4, -1.0, -80.85] as readonly [number, number, number],
   /** Most sand dust a block's upward faces carry (the chips carry their own share). */

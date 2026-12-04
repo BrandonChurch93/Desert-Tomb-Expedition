@@ -51,16 +51,23 @@ const FAN_FRAG = /* glsl */ `
 
     // Torch apex sits at top-center (u = 0.5, v = 1.0); soft broad fan spreads downward & inward into floor dust
     float down = clamp(1.0 - vUv.y, 0.0, 1.0);
-    float halfSpread = mix(0.17, 0.52, pow(down, 0.8));
-    float dx = abs(vUv.x - 0.5) / max(halfSpread, 0.08);
+    // round 15: no two alike. Each torch's scatter has its own width, leans its own way and wanders as it falls
+    float own = fract(uSeed * 0.618);
+    float halfSpread = mix(0.36, 0.88 + 0.22 * own, pow(down, 0.8));
+    float lean = (0.1 * sin(uSeed * 1.9) + 0.07 * sin(down * 4.6 + uSeed * 3.1)) * down;
+    float dx = abs(vUv.x - 0.5 - lean) / max(halfSpread, 0.08);
     // a feathered body: no edge to the fan, only a soft falling away to each side
-    float beamShape = exp(-dx * dx * 1.7) * smoothstep(1.6, 0.0, dx);
+    float beamShape = exp(-dx * dx * 1.15) * smoothstep(2.0, 0.0, dx) * (0.6 + 0.55 * own);
 
     // faint by the torch and the king behind it, strongest out over the aisle
-    float apexFade = smoothstep(0.0, 0.12, down) * (1.0 - 0.8 * smoothstep(2.5, 3.35, abs(vWorldPos.x)));
+    // round 15 take 2: the scatter hangs by the torches and the columns and never reaches the middle of the aisle
+    float apexFade = smoothstep(0.0, 0.3, down) * (1.0 - 0.4 * smoothstep(2.8, 3.5, abs(vWorldPos.x))) * smoothstep(0.8, 2.5, abs(vWorldPos.x));
     // a long soft tail: the beam thins along its length and dies into the floor's haze, never at an edge
-    float tailFade = 0.56 * exp(-down * 0.8) * (1.0 - smoothstep(0.55, 0.96, down)) * smoothstep(-3.5, -2.85, vWorldPos.y);
-    float border = smoothstep(0.0, 0.15, vUv.x) * smoothstep(1.0, 0.85, vUv.x);
+    // round 16: no glow hung in the air by a torch, only a faint long catch of light that thickens toward the floor
+    // round 18 take 3: the catch of light stays up in the air by the torches and is gone 0.6 m above the floor, so
+    // no soft bright patch stands on the floor beside the sand mound
+    float tailFade = 0.9 * smoothstep(0.08, 0.6, down) * exp(-down * 0.42) * (1.0 - smoothstep(0.3, 0.92, down)) * smoothstep(-2.9, -1.7, vWorldPos.y);
+    float border = smoothstep(0.0, 0.32, vUv.x) * smoothstep(1.0, 0.68, vUv.x);
 
     // Soft multi-ray atmospheric glow inside a golden V-shaft wedge (matches LOOK's mid-hall diagonal beams)
     float rayAngle = (vUv.x - 0.5) / max(0.18 + down * 0.82, 0.18);
@@ -69,11 +76,14 @@ const FAN_FRAG = /* glsl */ `
     float r2 = 0.5 + 0.5 * cos(rayAngle * 39.0 - uSeed * 1.7 - t * 0.818);
     float r3 = 0.5 + 0.5 * sin(rayAngle * 11.5 + uSeed * 4.1 + t * 0.371);
     float streakCore = pow(clamp(r1 * 0.58 + r2 * 0.27 + r3 * 0.15, 0.0, 1.0), 1.30);
-    float rays = 0.78 + 0.36 * streakCore;
+    // round 12: the shafts read as shafts, bright rays and dimmer air between them, inside the same soft body
+    // round 13: one wide dusty scatter, the rays inside it only just told apart
+    // round 14: shafts that read as shafts, between round 12's hard stripes and round 13's blur
+    float rays = 0.92 + 0.1 * streakCore;
 
     vec3 w = vWorldPos * 1.05;
-    float dust = 0.64
-      + 0.22 * sin(w.x * 1.8 + w.y * 1.4 - t * 1.4142 + uSeed)
+    float dust = 0.6
+      + 0.3 * sin(w.x * 1.8 + w.y * 1.4 - t * 1.4142 + uSeed)
       + 0.14 * cos(w.z * 2.0 - w.y * 1.3 + t * 1.7321 + uSeed * 2.1);
 
     // Warm golden-amber volumetric rays in linear space (renders as LOOK's warm amber-gold V-shafts in sRGB)
@@ -376,7 +386,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
         uTimeS: { value: 0 },
         uSeed: { value: tSeed },
         uFlicker: { value: 0 },
-        uOpacity: { value: isMidHall ? (t.side === 'right' ? 0.72 : 0.64) : 0.22 },
+        uOpacity: { value: isMidHall ? (t.side === 'right' ? 0.8 : 0.86) : 0.38 },
       },
       transparent: true,
       depthWrite: false,
