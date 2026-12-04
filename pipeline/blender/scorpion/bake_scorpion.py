@@ -61,33 +61,33 @@ def build_chitin_material():
     noise_macro.inputs["Roughness"].default_value = 0.58
     nt.links.new(texcoord.outputs["Object"], noise_macro.inputs["Vector"])
 
-    # 2. Chitin granules (pebbled Voronoi beads across plates & keels, matching S09 & T-G)
+    # 2. Chitin granules (readable organic Voronoi beads across plates & keels, zero sub-pixel glitter)
     vor_gran = nt.nodes.new("ShaderNodeTexVoronoi")
     vor_gran.feature = "SMOOTH_F1"
-    vor_gran.inputs["Scale"].default_value = 46.0
+    vor_gran.inputs["Scale"].default_value = 18.0
     if "Smoothness" in vor_gran.inputs:
-        vor_gran.inputs["Smoothness"].default_value = 0.28
+        vor_gran.inputs["Smoothness"].default_value = 0.38
     nt.links.new(texcoord.outputs["Object"], vor_gran.inputs["Vector"])
 
     gran_inv = nt.nodes.new("ShaderNodeMapRange")
     gran_inv.clamp = True
     gran_inv.inputs["From Min"].default_value = 0.0
     gran_inv.inputs["From Max"].default_value = 0.72
-    gran_inv.inputs["To Min"].default_value = 1.0
+    gran_inv.inputs["To Min"].default_value = 0.75
     gran_inv.inputs["To Max"].default_value = 0.0
     nt.links.new(vor_gran.outputs["Distance"], gran_inv.inputs["Value"])
 
-    # 3. Sharp micro-pits (sunken pores in chitin exoskeleton)
+    # 3. Micro-pits (readable sunken pores in chitin exoskeleton)
     vor_pit = nt.nodes.new("ShaderNodeTexVoronoi")
     vor_pit.feature = "F1"
-    vor_pit.inputs["Scale"].default_value = 82.0
+    vor_pit.inputs["Scale"].default_value = 32.0
     nt.links.new(texcoord.outputs["Object"], vor_pit.inputs["Vector"])
 
     pit_mask = nt.nodes.new("ShaderNodeMapRange")
     pit_mask.clamp = True
     pit_mask.inputs["From Min"].default_value = 0.0
-    pit_mask.inputs["From Max"].default_value = 0.28
-    pit_mask.inputs["To Min"].default_value = -0.85
+    pit_mask.inputs["From Max"].default_value = 0.24
+    pit_mask.inputs["To Min"].default_value = -0.65
     pit_mask.inputs["To Max"].default_value = 0.0
     nt.links.new(vor_pit.outputs["Distance"], pit_mask.inputs["Value"])
 
@@ -128,16 +128,16 @@ def build_chitin_material():
     nt.links.new(edge_ramp.outputs["Color"], add_keel.inputs[1])
 
     bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.58
-    bump.inputs["Distance"].default_value = 0.012
+    bump.inputs["Strength"].default_value = 0.34
+    bump.inputs["Distance"].default_value = 0.008
     nt.links.new(add_keel.outputs["Value"], bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
 
-    # Pure wet obsidian black base (ZERO warm brown, ZERO excessive blue!)
+    # Cool wet obsidian-black chitin (dark enough to read black, lifted slightly so plates/keels never crush)
     base_mix = nt.nodes.new("ShaderNodeMix")
     base_mix.data_type = "RGBA"
-    base_mix.inputs[6].default_value = (0.006, 0.007, 0.009, 1.0)  # deep wet black obsidian
-    base_mix.inputs[7].default_value = (0.015, 0.017, 0.021, 1.0)  # charcoal-black raised chitin
+    base_mix.inputs[6].default_value = (0.013, 0.015, 0.020, 1.0)  # deep wet black obsidian
+    base_mix.inputs[7].default_value = (0.026, 0.030, 0.038, 1.0)  # cool slate-black raised chitin
     nt.links.new(noise_macro.outputs["Fac"], base_mix.inputs[0])
 
     # Crisp fine scratch wear along stretched grooves
