@@ -1004,17 +1004,18 @@ export function buildKing3Rubble(): THREE.Mesh {
 
   const paint = (p: THREE.Vector3, n: THREE.Vector3, baseY: number, fade: number, dustShare: number, noise: number, noise2: number): void => {
     toFire.copy(fire).sub(p).normalize();
-    const shade = Math.min(1, 0.1 + 0.62 * Math.max(0, n.dot(toFire)) + 0.3 * Math.max(0, n.y));
+    // round 7: deeper fracture shadows (no floor to speak of), so a face turned from the fire goes dark
+    const shade = Math.min(1, 0.02 + 0.72 * Math.max(0, n.dot(toFire)) + 0.28 * Math.max(0, n.y));
     col.copy(shadeCol).lerp(lit, shade);
     // sand dust lies on what looks up
     const up = Math.min(1, Math.max(0, (n.y - 0.3) / 0.55));
     dustLit.copy(dust).multiplyScalar(0.5 + 0.5 * shade);
     col.lerp(dustLit, Math.min(1, dustShare * (0.35 + 0.65 * up) * (0.7 + 0.6 * noise2)));
     // pits
-    col.multiplyScalar(0.78 + 0.3 * noise);
+    col.multiplyScalar(0.74 + 0.34 * noise);
     // darker dusty contact where the stone meets the sand
     const k = Math.min(1, Math.max(0, (p.y - baseY) / fade));
-    col.lerpColors(contact, col.clone(), 0.3 + 0.7 * k);
+    col.lerpColors(contact, col.clone(), 0.2 + 0.8 * k);
     positions[out] = p.x;
     positions[out + 1] = p.y;
     positions[out + 2] = p.z;
@@ -1061,8 +1062,8 @@ export function buildKing3Rubble(): THREE.Mesh {
       faceN.copy(e1.copy(world[v + 1]).sub(world[v])).cross(e2.copy(world[v + 2]).sub(world[v])).normalize();
       for (let k = 0; k < 3; k++) {
         const id = ids[v + k];
-        // half the smooth corner normal, half the face: rough, not cleanly faceted
-        nrm.set(acc[id * 3], acc[id * 3 + 1], acc[id * 3 + 2]).normalize().add(faceN).normalize();
+        // round 7: mostly the face's own normal, a little of the smooth corner: angular fractured stone
+        nrm.set(acc[id * 3], acc[id * 3 + 1], acc[id * 3 + 2]).normalize().multiplyScalar(0.3).add(faceN).normalize();
         paint(
           world[v + k],
           nrm,

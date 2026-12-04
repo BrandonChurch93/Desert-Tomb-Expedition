@@ -49,8 +49,18 @@ export const KING_SATIN = {
    * cavities: there the gold's colour drops to `cavityFloor` of itself and its roughness rises by up to
    * `cavityRoughness`, so creases read dark and dull against burnished high ground.
    */
-  cavityFloor: 0.62,
-  cavityRoughness: 0.22,
+  // round 7: deeper dark-bronze creases (0.48-0.52 asked), duller in the valleys
+  cavityFloor: 0.5,
+  cavityRoughness: 0.3,
+  /** Gain on the gold's colour on the high ground (no cavity), so ridges take the torch's gleam. */
+  ridgeGain: 1.08,
+  /**
+   * Hammered patina breakup: fine grain in the map's own UV space (cells per UV unit, coarse and fine). It moves
+   * the gold's roughness by +-`grainRoughness` and its colour by +-`grainColour`. No light is added.
+   */
+  grainCells: [240, 900] as const,
+  grainRoughness: 0.07,
+  grainColour: 0.07,
   /** Saturation of the king's outgoing light (1 leaves it): pulls the orange brass cast toward antique gold. */
   outSaturation: 0.95,
   /** Lift of blue-dominant paint against the orange torchlight (lapis enamel), linear RGB, at a tune's `blueLift` 1. */
@@ -117,7 +127,7 @@ export function applyKingSatinGold(
   const prevCompile = material.onBeforeCompile;
   const prevKey = material.customProgramCacheKey?.() ?? material.type;
   const tuneKey = [tune.exposure, tune.enamelSaturation, tune.enamelGain, tune.enamelRoughnessCap, tune.contrast, tune.blueLift, tune.saturation].join('_');
-  material.customProgramCacheKey = () => `${prevKey}_king_gold_v3_${tuneKey}_r6`;
+  material.customProgramCacheKey = () => `${prevKey}_king_gold_v3_${tuneKey}_r7`;
   material.userData.kingSatin = KING_SATIN;
   material.userData.kingTune = tune;
   material.onBeforeCompile = (shader, renderer) => {
@@ -130,8 +140,13 @@ export function applyKingSatinGold(
         `#include <metalnessmap_fragment>
         #ifdef USE_METALNESSMAP
           float kingCavity = 1.0 - smoothstep( 0.05, 0.6, texelMetalness.r );
+          vec2 kingCellA = floor( vMetalnessMapUv * ${KING_SATIN.grainCells[0].toFixed(1)} );
+          vec2 kingCellB = floor( vMetalnessMapUv * ${KING_SATIN.grainCells[1].toFixed(1)} );
+          float kingGrain = 0.6 * fract( sin( dot( kingCellA, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 )
+            + 0.4 * fract( sin( dot( kingCellB, vec2( 39.3468, 11.135 ) ) ) * 24634.6345 ) - 0.5;
         #else
           float kingCavity = 0.0;
+          float kingGrain = 0.0;
         #endif
         {
           float kingPaint = 1.0 - metalnessFactor;
@@ -140,8 +155,8 @@ export function applyKingSatinGold(
           float kingBlue = smoothstep( 0.0, 0.12, diffuseColor.b - 0.9 * max( diffuseColor.r, diffuseColor.g ) ) * ${tune.blueLift.toFixed(3)};
           kingEnamel = mix( kingEnamel, kingEnamel * vec3( ${lp[0].toFixed(3)}, ${lp[1].toFixed(3)}, ${lp[2].toFixed(3)} ), kingBlue );
           vec3 kingGold = diffuseColor.rgb * vec3( ${t[0].toFixed(3)}, ${t[1].toFixed(3)}, ${t[2].toFixed(3)} );
-          kingGold *= mix( 1.0, ${KING_SATIN.cavityFloor.toFixed(3)}, kingCavity );
-          roughnessFactor = min( 1.0, roughnessFactor + ${KING_SATIN.cavityRoughness.toFixed(3)} * kingCavity );
+          kingGold *= mix( ${KING_SATIN.ridgeGain.toFixed(3)}, ${KING_SATIN.cavityFloor.toFixed(3)}, kingCavity ) * ( 1.0 + ${(KING_SATIN.grainColour * 2).toFixed(3)} * kingGrain );
+          roughnessFactor = clamp( roughnessFactor + ${KING_SATIN.cavityRoughness.toFixed(3)} * kingCavity + ${(KING_SATIN.grainRoughness * 2).toFixed(3)} * kingGrain * ( 1.0 - kingPaint ), 0.0, 1.0 );
           diffuseColor.rgb = mix( kingGold, kingEnamel, kingPaint );
           roughnessFactor = max( roughnessFactor, ${KING_SATIN.roughnessFloor.toFixed(3)} );
           roughnessFactor = mix( roughnessFactor, min( roughnessFactor, ${tune.enamelRoughnessCap.toFixed(3)} ), kingPaint );
