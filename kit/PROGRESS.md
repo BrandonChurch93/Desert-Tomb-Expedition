@@ -890,7 +890,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/gallery_architecture_builder` (own machine): gallery architecture; `agent/gallery-architecture` at `aac8e06` (never merged); follow-up 15 to ~10:58 PM MT (far ceiling/soffits, L/R wall balance).
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; `agent/headset-session` at `662971f`; follow-up 14 to ~10:50 PM MT (merge 10th landing, seal/rooms/walk records).
 - `/root/king8_mpfb_figure_builder` (own machine): hero giant scorpion on `agent/scorpion-blender` at `9995623` (never merged, 15,940 instanced tris); round 2 to ~11:20 PM MT (world pose, obsidian chitin).
-- `/root/king4_mpfb_figure_builder` (own machine): King 5 (`T-E`, right 4, final king) on `agent/king5-mpfb` at `e33b814` (never merged); round 2 to ~11:18 PM MT (rosette relief, scepter fit).
+- `/root/king4_mpfb_figure_builder` (own machine): King 5 r2 (`91bca6b`) done; pivoting to hero interactive tools (torch, pry bar, solar disc) on `agent/tools-blender` to ~11:32 PM MT.
 
 ## Rounds
 
@@ -1678,6 +1678,7 @@ none
   - 10:17 PM MT: verified & inspected King 5 r1 (e33b814, 8th/final MPFB king, 39,160 tris) and King 2 f17 (e1e570f, 6/6 sha256 match); supplied r2/f18 and updated Task 26 to join 8/8 kings.
   - 10:19 PM MT: verified & inspected hero giant scorpion r1 (9995623, 15,940 instanced tris, 3/3 sha256 match); supplied r2 to fix splayed world pose and darken chitin/knees/stinger.
   - 10:25 PM MT: verified & inspected King 3 r21 (8e6a154, planes 0.516 vs 0.519, fine 0.280 vs 0.277, 4/4 sha256 match, DONE); pivoted builder to Hero Golden Pharaoh Mask (agent/mask-blender); updated Task 26.
+  - 10:29 PM MT: verified & inspected King 5 r2 (91bca6b, C1 scepter + deeper rosettes, 2/2 sha256 match, DONE); pivoted builder to hero tools (agent/tools-blender); affirmed mask approved targets.
 
 ## From planning (Dec 1, 2026)
 
