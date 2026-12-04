@@ -5,6 +5,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { isPartStandIn, resolveObjectPartId } from '../../parts/register';
 
 export const PILLARS_TREASURY_BASE_URL = '/assets/pillars_treasury';
 
@@ -130,14 +131,17 @@ export async function loadBlenderAsset(d: BlenderAssetDef, io: BlenderAssetIo): 
   let drawCalls = 0;
   const geometries: THREE.BufferGeometry[] = [];
   object.traverse((o) => {
+    const resolved = resolveObjectPartId(o, `blender_asset_${d.id}`);
+    const standin = isPartStandIn(resolved);
     o.userData = {
       ...o.userData,
       unit: d.unit,
       areaId: d.areaId,
       kind: 'blender-asset',
       blenderAsset: d.id,
-      standin: false,
-      isStandIn: false,
+      ...(resolved ? { partId: resolved } : {}),
+      standin,
+      isStandIn: standin,
     };
     const mesh = o as THREE.Mesh;
     if (!mesh.isMesh) return;
