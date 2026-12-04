@@ -895,9 +895,9 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder` (own machine): running Gallery surface r8 (feathered sand-to-stone & mortar dust, fluted gilded capitals, brighter side murals L~23-25, plinth AO) to ~6:10 AM MT.
+- `/root/gallery_bay1_blender_builder` (own machine): Gallery surface r8 (`70219729`, granular sand, sand-dusted flagstones, fluted gilded capitals, brighter murals, test 12-box dE 7.26) merged; idle ready.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
-- `/root/ruling_audit_and_gate_builder` (own machine): Task 39 (`93ff8048`, unified r7 531/531 tests, gate 26 PASS/0 FAIL, 15-patch dE 7.17/8.68, 12-box 6.78/7.78) merged; idle ready.
+- `/root/ruling_audit_and_gate_builder` (own machine): running Task 40 (unified r8 stills, PARTS.json hash sync, 15-patch CIE Lab check beside LOOK/S08) to ~6:25 AM MT.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): Pillars & Treasury r2 (`7262362`) & World VFX Polish r1 (`4009d76`, pure `src/`, soft motes/webs/flames, 394/394 tests, dist-check PASS) DONE; idle ready.
 - `/root/king2_mpfb_figure_builder` (own machine): room-adjacency visibility culling (`bbfa6359`, pure `src/`, 3.01M->89.7k tris from camp, 80/80 pixels identical, 504/504 tests) merged; idle ready.
@@ -1797,6 +1797,7 @@ none
   - 5:56 AM MT: merged Task 39 (93ff8048, 531/531 tests, gate 0 FAIL); r7 CIE Lab 15-patch dE 7.17/8.68, 12-box 6.78/7.78; spawning 2 blind reviewers.
   - 5:59 AM MT: r7 blind reviews (93ff8048): 5.5-6.0/10 vs S08, 5.5-6.5/10 standalone (up from 5.0-5.5); 15-patch dE 7.17/8.68, 12-box 6.78/7.78; dispatched 4 parallel r8 branches.
   - 6:09 AM MT: merged 3 of 4 r8 branches (light/air 61b30914, king3 maps 7f5a820f, kings 589c1146) onto main; waiting on gallery-surface-r8.
+  - 6:11 AM MT: merged Gallery surface r8 (70219729: granular sand, fluted capitals, brighter murals, test 12-box dE 7.26); all 4 r8 branches unified; dispatched Task 40.
 
 ## From planning (Dec 1, 2026)
 
