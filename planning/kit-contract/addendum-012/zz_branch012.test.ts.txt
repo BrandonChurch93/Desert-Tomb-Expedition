@@ -1,0 +1,111 @@
+// Addendum 012's measures by the walk's own code. Put into the repo as tests/scenes/zz_branch012.test.ts, run with
+// npx vitest run tests/scenes/zz_branch012.test.ts, and take it out again. It writes <manager's machine>/tmp/t012_branch.json.
+// Three worlds, each made in memory from the repo's sources with every system of the walk (no file is changed):
+//   "as laid"       the branch where the layout of the base commit has it, under no noStop
+//   "moved, stops"  the branch as addendum 012 lays it, NOT on the boardwalk's noStop
+//   "moved, noStop" the branch as addendum 012 lays it, on the boardwalk's noStop
+// In each: the walk from the stop before the end to the broken end over the deck; then down the way of steps to the
+// crossing's first point and back up to the broken end, along the middle and 0.15 m and 0.3 m to either side of it.
+// And, in the world of the files: the alligator at every tick 0 to 960 of the preset of the two judged views
+// (<manager's machine>/tmp/t012_gator_ticks.json), with the judged tick's own row in <manager's machine>/tmp/t012_branch.json.
+import { writeFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { gatherSystems } from '../../src/walk/systems.ts';
+import { makeState, makeWorld, stillInputs } from '../../src/walk/state.ts';
+import { allSetBacks } from '../../src/walk/table.ts';
+import type { TickEvent, World } from '../../src/walk/contract.ts';
+import { alligatorNumbers, eyesOf, noseOf, piecesOf, ALLIGATOR } from '../../src/creatures/alligator/rig.ts';
+import { farFrom, SEED, sources, stateIn, tick, walkTo, world } from './checks.ts';
+
+const NAME = 'Fallen branch across the planks';
+const MOVED = { centre: [-0.19, -0.64, 40.36], size: [1.13, 0.12, 0.12], turn_y_deg: 33.4 };
+
+function worldWith(moved: boolean, noStop: boolean): World {
+  const s = structuredClone(sources) as any;
+  const area = s.layout.areas.find((a: any) => a.id === '2');
+  const branch = area.solids.find((x: any) => x.name === NAME);
+  if (moved) Object.assign(branch, MOVED);
+  s.config.units.boardwalk.build.noStop = noStop ? [NAME] : [];
+  return makeWorld(s, gatherSystems());
+}
+
+describe('addendum 012, measured by the walk', () => {
+  it('writes its measures', () => {
+    const out: Record<string, unknown> = {};
+    const setBack = allSetBacks(world.table).find((row) => row.obstacle.some((s) => s.startsWith('crossing.')))!;
+    out.setBack = { id: setBack.id, to: setBack.to, point: setBack.point, obstacle: setBack.obstacle };
+    const a2 = sources.layout.areas.find((a) => a.id === '2')!;
+    const a2a = sources.layout.areas.find((a) => a.id === '2a')!;
+    const stopBefore = a2.path[2].p, end = a2.path[3].p, first = a2a.path[0].p;
+    const filesBranch = (a2.solids as any[]).find((x) => x.name === NAME);
+    out.branchInFiles = { centre: filesBranch.centre, size: filesBranch.size, turn_y_deg: filesBranch.turn_y_deg };
+    out.noStopInFiles = (sources.config.units as any).boardwalk.build.noStop ?? null;
+    const walks: Record<string, unknown> = {};
+    for (const [label, moved, noStop] of [['as laid', false, false], ['moved, stops', true, false], ['moved, noStop', true, true]] as const) {
+      const of = worldWith(moved, noStop);
+      const rows: Record<string, unknown> = {};
+      // Over the deck, from the stop before the end to the broken end, in the state that walks there.
+      {
+        const ev: TickEvent[] = [];
+        const from = { ...stateIn('boardwalk', setBack.to, of) };
+        const at = walkTo(walkTo(from, stopBefore, { of, events: ev }), end, { of, events: ev });
+        rows.deck = { reaches: farFrom(at, end) <= 0.06, feet: at.walker.feet, setBacks: ev.filter((e) => e.kind === 'setBack').length };
+      }
+      for (const dx of [0, -0.15, 0.15, -0.3, 0.3]) {
+        const ev: TickEvent[] = [];
+        const top = walkTo(stateIn('boardwalk', setBack.to, of), [end[0] + dx, end[1], end[2]], { of, events: ev });
+        // Down, a tick at a time, to the crossing's first point; then up again, a tick at a time, to the broken end.
+        let now = top, downTicks = 0, upTicks = 0, side = 0, held = 0;
+        const bottom = [first[0] + dx, first[1], first[2]];
+        while (downTicks < 1500 && farFrom(now, bottom) > 0.05) { now = walkTo(now, bottom, { of, events: ev, maxTicks: 1 }); downTicks += 1; }
+        const down = now;
+        const back = [end[0] + dx, end[1], end[2]];
+        while (upTicks < 1500 && farFrom(now, back) > 0.05) {
+          const was = now.walker.feet;
+          now = walkTo(now, back, { of, events: ev, maxTicks: 1 });
+          upTicks += 1;
+          side = Math.max(side, Math.abs(now.walker.feet[0] - back[0]));
+          // A tick that takes him no nearer the deck, or lets him go on only along the branch.
+          if (now.walker.feet[2] - was[2] < 1e-9 || Math.abs(now.walker.feet[0] - was[0]) > 1e-6) held += 1;
+        }
+        rows[`steps at x ${dx}`] = {
+          down: farFrom(down, bottom) <= 0.06, downFeet: down.walker.feet, downTicks, downAt: down.walker.table.at,
+          up: farFrom(now, back) <= 0.06 && Math.abs(now.walker.feet[1] - end[1]) < 1e-6, upFeet: now.walker.feet, upTicks, upAt: now.walker.table.at,
+          sideM: side, ticksHeldOrTurned: held,
+          setBacks: ev.filter((e) => e.kind === 'setBack').length, refused: ev.filter((e) => e.kind === 'refused').length,
+        };
+      }
+      // A fall off the end beside the steps, as the crossing's own test walks it: where he stands after it.
+      {
+        const ev: TickEvent[] = [];
+        let now = walkTo(stateIn('boardwalk', setBack.to, of), end, { of });
+        const beside = [first[0] - 1, first[1], first[2] - 0.2];
+        for (let i = 0; i < 600 && !ev.some((e) => e.kind === 'setBack'); i++) now = walkTo(now, beside, { of, events: ev, maxTicks: 1 });
+        for (let i = 0; i < 30; i++) now = tick(now, stillInputs(of), ev, of);
+        rows.fall = { setBacks: ev.filter((e) => e.kind === 'setBack').length, feet: now.walker.feet, yawDeg: now.walker.rig.yawDeg, at: now.walker.table.at };
+      }
+      walks[label] = rows;
+    }
+    out.walks = walks;
+    // The alligator at the judged tick of boardwalk.look and boardwalk.test, in the world of the files.
+    const view = (sources.config as any).views['boardwalk.look'].state;
+    const whole = makeWorld(sources, gatherSystems());
+    let s = makeState(whole, SEED, view.preset);
+    const n = alligatorNumbers(whole);
+    const ticks: unknown[] = [];
+    const row = (st: typeof s) => { const a = (st.slots[ALLIGATOR] as any).animals[0]; return { tick: st.tick, alongM: a.alongM, deepM: a.deepM, pieces: piecesOf(a, n), eyes: eyesOf(a, n) }; };
+    ticks.push(row(s));
+    let judged: typeof s | null = null;
+    for (let i = 0; i < 960; i++) { s = tick(s, stillInputs(whole), [], whole); ticks.push(row(s)); if (s.tick === view.tick) judged = s; }
+    const j = judged!;
+    const slot = j.slots[ALLIGATOR] as any;
+    out.gator = {
+      preset: view.preset, tick: j.tick, at: j.walker.table.at, feet: j.walker.feet, yawDeg: j.walker.rig.yawDeg, eyes: j.walker.head.p,
+      slot, passAtM: n.passAtM, size: n.size, liftM: n.liftM, tickSeconds: whole.tickSeconds,
+      nose: slot.animals.map((a: any) => noseOf(a, n)),
+    };
+    writeFileSync('<manager's machine>/tmp/t012_gator_ticks.json', JSON.stringify(ticks));
+    writeFileSync('<manager's machine>/tmp/t012_branch.json', JSON.stringify(out, null, 1));
+    expect(Object.keys(out).length).toBeGreaterThan(3);
+  }, 600000);
+});
