@@ -1002,8 +1002,8 @@ export function buildBridgeGeometry(
   }
 
   // 17. Instanced tall live multi-tongue flame cores & outer tongues for the bridge fires (prominent in S06)
-  const flameCoreGeo = createTorchPlumeGeometry(0.18, 0.42);
-  const flameOuterGeo = createTorchPlumeGeometry(0.28, 0.58);
+  const flameCoreGeo = createTorchPlumeGeometry(0.24, 0.56);
+  const flameOuterGeo = createTorchPlumeGeometry(0.38, 0.80);
   disposables.push(flameCoreGeo, flameOuterGeo);
 
   const flameCount = BRIDGE_FIRES.length;

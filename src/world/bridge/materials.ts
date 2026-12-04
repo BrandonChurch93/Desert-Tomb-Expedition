@@ -101,9 +101,9 @@ export function createBridgeMaterials(
     roughnessMap: atlas.bridgeDeck.roughnessMap,
     bumpMap: atlas.bridgeDeck.bumpMap,
     bumpScale: 0.056,
-    color: 0xa8a39b,
-    roughness: 0.88,
-    metalness: 0.03,
+    color: 0xd0c8ba,
+    roughness: 0.86,
+    metalness: 0.02,
     envMap,
     envMapIntensity: 0,
   });
@@ -127,10 +127,10 @@ export function createBridgeMaterials(
     map: atlas.hammeredGold.map,
     roughnessMap: atlas.hammeredGold.roughnessMap,
     bumpMap: atlas.hammeredGold.bumpMap,
-    bumpScale: 0.048,
-    color: 0xd8ae4e,
-    roughness: 0.28,
-    metalness: 0.92,
+    bumpScale: 0.052,
+    color: 0xb28e3c,
+    roughness: 0.36,
+    metalness: 0.90,
     envMap,
     envMapIntensity: 0,
   });
@@ -168,8 +168,8 @@ export function createBridgeMaterials(
     map: atlas.bladeBronze.map,
     roughnessMap: atlas.bladeBronze.roughnessMap,
     bumpMap: atlas.bladeBronze.bumpMap,
-    bumpScale: 0.045,
-    color: 0xa8916b,
+    bumpScale: 0.048,
+    color: 0xc4b8a4,
     roughness: 0.36,
     metalness: 0.86,
     envMap,
@@ -241,17 +241,17 @@ export function createBridgeMaterials(
     chasmWall.envMapIntensity = 0.04 * f;
     chasmArch.envMapIntensity = 0.04 * f;
     ceilingStone.envMapIntensity = 0.03 * f;
-    ledgeStone.envMapIntensity = 0.06 * f;
-    bridgeDeck.envMapIntensity = 0.08 * f;
+    ledgeStone.envMapIntensity = 0.08 * f;
+    bridgeDeck.envMapIntensity = 0.28 * f;
     farWallStone.envMapIntensity = 0.05 * f;
     oilGutterStone.envMapIntensity = 0.04 * f;
     paintedPillar.envMapIntensity = 0.24 * f;
-    hammeredGold.envMapIntensity = 1.55 * f;
-    bladeBronze.envMapIntensity = 1.85 * f;
-    fireBowlBronze.envMapIntensity = 1.35 * f;
-    forgedIron.envMapIntensity = 1.15 * f;
-    dustMote.opacity = 0.38 * Math.min(1, f);
-    cobweb.opacity = 0.26 * Math.min(1, f);
+    hammeredGold.envMapIntensity = 1.45 * f;
+    bladeBronze.envMapIntensity = 2.25 * f;
+    fireBowlBronze.envMapIntensity = 1.45 * f;
+    forgedIron.envMapIntensity = 1.20 * f;
+    dustMote.opacity = 0.40 * Math.min(1, f);
+    cobweb.opacity = 0.36 * Math.min(1, f);
   };
 
   const allMaterials: THREE.Material[] = [

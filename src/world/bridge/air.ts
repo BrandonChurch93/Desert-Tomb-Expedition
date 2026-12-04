@@ -58,9 +58,9 @@ const BRIDGE_AIR_FRAG = /* glsl */ `
       + 0.16 * sin(w.x * 1.9 + w.y * 1.1 - t * 1.4142 + uSeed)
       + 0.10 * cos(w.z * 1.7 - w.y * 1.5 - t * 1.7321 + uSeed * 1.7);
 
-    // Warm dusty pale-gold scatter above the far doorway & sun disc (matching S06)
-    vec3 lowCol = vec3(0.92, 0.62, 0.30);
-    vec3 highCol = vec3(1.0, 0.88, 0.68);
+    // Pale warm-ivory dusty light shaft above the far doorway & sun disc (matching S06, driven by fire intensity)
+    vec3 lowCol = vec3(0.96, 0.84, 0.66);
+    vec3 highCol = vec3(1.0, 0.96, 0.88);
     vec3 col = mix(lowCol, highCol, smoothstep(0.20, 0.88, vUv.y));
 
     float alpha = radial * borderX * borderY * viewFade * proxFade * wisp * uIntensity * uOpacity;
@@ -131,7 +131,7 @@ export function createBridgeLitAir(seed: number): BridgeLitAirRig {
       uTimeS: { value: 0 },
       uSeed: { value: (seed % 1000) * 0.137 },
       uIntensity: { value: 0 },
-      uOpacity: { value: 0.36 },
+      uOpacity: { value: 0.52 },
     },
     transparent: true,
     depthWrite: false,
