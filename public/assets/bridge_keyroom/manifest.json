@@ -1,6 +1,6 @@
 {
  "unit": "bridge_keyroom",
- "round": 1,
+ "round": 2,
  "state": "in work",
  "made_by": "pipeline/blender/bridge_keyroom/build_bridge_keyroom.py",
  "axes": "y up, metres, world places as world/layout.json",
@@ -40,21 +40,21 @@
    "repeat": true,
    "albedo": {
     "file": "blocks_albedo.png",
-    "bytes": 1722232,
-    "mb": 1.642,
-    "sha256": "f1d4c6bda5de61bc7fd3c8b6fe1b85a2ed17535747b54b962749bc50562c909e"
+    "bytes": 1452331,
+    "mb": 1.385,
+    "sha256": "8f2c451dccbec40783625024daa35496815c76777cfa68049ed571d1bc69740b"
    },
    "normal": {
     "file": "blocks_normal.png",
-    "bytes": 6901690,
-    "mb": 6.582,
-    "sha256": "587ebb78223d22e6e62ef753ea1566bb4325fad205a53ff54f8dbb4dd1cc5fa4"
+    "bytes": 6880018,
+    "mb": 6.561,
+    "sha256": "d94c5cf1492f08cc7f9a9dd297e668ef38e2e37a0f4d9ade93b2f8147ebe5afc"
    },
    "orm": {
     "file": "blocks_orm.png",
-    "bytes": 2407425,
-    "mb": 2.296,
-    "sha256": "27cf5c83c094b834d639c7164bd2656309700c88625f4af9707d36bdacc01fe7"
+    "bytes": 2298451,
+    "mb": 2.192,
+    "sha256": "493234fb860e3cd056e39528f8c320cbf436b967d87f0c2be22083546e10aecd"
    }
   },
   "slab": {
@@ -62,9 +62,9 @@
    "repeat": true,
    "albedo": {
     "file": "slab_albedo.png",
-    "bytes": 536376,
-    "mb": 0.512,
-    "sha256": "21da892dd7c055a6255e4cfa6e7f69b37436d9291172f1dffac109cdcd760d60"
+    "bytes": 468128,
+    "mb": 0.446,
+    "sha256": "90af4c03f2d490f621415e44bc32e5fa3fca38af412416118de962cf4c0921d1"
    },
    "normal": {
     "file": "slab_normal.png",
@@ -84,30 +84,30 @@
    "repeat": false,
    "albedo": {
     "file": "metal_albedo.png",
-    "bytes": 678690,
-    "mb": 0.647,
-    "sha256": "c557e495e447abb5bbc4d925c5c7bd07b89fd1a44c616c9e8a58cb8b28f1ff07"
+    "bytes": 696817,
+    "mb": 0.665,
+    "sha256": "a4b602a0f1c5773e0eea1031813dca417e7b50892ec5f05c92dfd09430f97b66"
    },
    "normal": {
     "file": "metal_normal.png",
-    "bytes": 869582,
-    "mb": 0.829,
-    "sha256": "04e52692de6b3d08ad4cd7f00838c2f9d08d4d0f44b9a5c5d16800e62950a699"
+    "bytes": 828562,
+    "mb": 0.79,
+    "sha256": "d5157f724e5ecc0787654c0d9a044c2362f60f4019a586650f800be80e4a1b4c"
    },
    "orm": {
     "file": "metal_orm.png",
-    "bytes": 619192,
-    "mb": 0.591,
-    "sha256": "7ff7634bdd9ed43b444444c2180185349c130c204cb2aee98470cc2b17549769"
+    "bytes": 525988,
+    "mb": 0.502,
+    "sha256": "55974f5b86d91e793cc113b52bd63d6dbd90372d5228e40a370c35a979374190"
    }
   }
  },
  "models": {
   "bridge": {
    "file": "bridge.glb",
-   "bytes": 170124,
-   "mb": 0.162,
-   "sha256": "cdd886b5a59953605abbb0d91e48bb39c55bf4eaf27634a243a445d2dceb608e",
+   "bytes": 166300,
+   "mb": 0.159,
+   "sha256": "92289d68bde7d8fa35ca7a54d86a9736edbc9d552db9841404e86d560bb6afdd",
    "parts": [
     {
      "node": "bk_bridge_shell",
@@ -120,7 +120,7 @@
     },
     {
      "node": "bk_bridge_blade",
-     "triangles": 1740,
+     "triangles": 1596,
      "drawCalls": 1,
      "materials": [
       "bk_bronze_blade"
@@ -170,14 +170,14 @@
    "instances": {
     "bk_bridge_blade": 4
    },
-   "triangles": 10354,
+   "triangles": 9778,
    "drawCalls": 11
   },
   "keyroom": {
    "file": "keyroom.glb",
-   "bytes": 122068,
-   "mb": 0.116,
-   "sha256": "cc20e863b2a35adc888ef29ac5c637f406c8918af08de895d72258afbaafd3f4",
+   "bytes": 126160,
+   "mb": 0.12,
+   "sha256": "f78c77738184514a46da4f3d2f7e66c20b56b971d4f3867634afdf310982ebfb",
    "parts": [
     {
      "node": "bk_keyroom_shell",
@@ -198,10 +198,11 @@
     },
     {
      "node": "bk_keyroom_pedestal",
-     "triangles": 768,
-     "drawCalls": 1,
+     "triangles": 488,
+     "drawCalls": 2,
      "materials": [
-      "bk_sandstone_slab"
+      "bk_sandstone_slab",
+      "bk_bronze_spike"
      ]
     },
     {
@@ -224,10 +225,10 @@
    "instances": {
     "bk_keyroom_spike": 45
    },
-   "triangles": 9624,
-   "drawCalls": 6
+   "triangles": 9344,
+   "drawCalls": 7
   }
  },
- "textureMb": 15.292,
- "glbMb": 0.278
+ "textureMb": 14.734,
+ "glbMb": 0.279
 }

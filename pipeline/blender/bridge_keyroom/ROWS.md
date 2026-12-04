@@ -1,4 +1,4 @@
-# Blade Bridge and Key Room, Blender-made parts — round 1 (in work)
+# Blade Bridge and Key Room, Blender-made parts — round 2 (in work)
 
 State: in work. Branch `agent/bridge-keyroom-blender` (not for `main` as it stands: `pipeline/blender/` holds `bpy`).
 
@@ -60,6 +60,25 @@ Two faults of the rooms as they stand on `main` showed in those views and are de
 - The pedestal is a plain rounded block; the picture's is rough-hewn with chipped corners.
 - The spiked slab sits above the frame in P07 at the layout's 0.7 m drop; the picture shows its broken edge.
 - Sandstone goes orange under the rooms' fire lights; the pictures are paler and more golden.
+
+## Round 2 (in work): what changed
+
+- Stone: albedo moved from burnt orange to golden ochre (blocks tile median sRGB 198,167,112; round 1 was
+  173,136,95). Joints are thin (about 9 mm), warm dusty taupe (146,124,98), set back 10 mm in the normal map, and
+  their baked shade is light (0.22, was 0.65). No emissive.
+- Blades: a ground bevel from 0.86 of the radius to the cutting edge, a tight pair of rings at its shoulder so
+  it stays crisp; honed pale bronze there (roughness 0.22). The layout's 1.5 x 0.7 x 0.08 m box is kept. The
+  layout holds four blades; all four carry the bevel.
+- Pedestal: inside the layout's 0.8 x 1.0 x 0.8 m box: a plinth of two steps, a base chamfer, a shaft, a
+  chamfered cornice, and on the level top a bronze band sunk 14 mm round the 0.5 m key plate. The band is the
+  spike bronze (its own corner of the metal sheet), so the pedestal has two surfaces and the key room 7 draw calls.
+  The approved SR1 07 shows a rough-hewn block with chipped corners and no bronze: this follows the order's
+  words, not the picture, and the report says so.
+- Runtime: `bridge_cobwebs` (four pale unlit planes, the two near ones the grey wedges of the round 1 still) is
+  hidden while the Blender parts are on, and comes back on undo. The bridge's fires (basin, gutter, two bowls,
+  wall torches) are sculpted tongues (`makeFlameTongueGeometry` in `src/world/bridge/geometry.ts`) in place of
+  six-sided cones, coloured by height; fire is still the only thing that glows.
+- `origin/main` (`1246ca89`) merged in; one conflict in `src/main.ts` (both sides' waits kept).
 
 ## Where this differs from the order's words
 

@@ -298,10 +298,10 @@ def stone_material(name, blocks):
     vor.inputs["Scale"].default_value = 9.0 if blocks else 5.0
     pits = g.math("SUBTRACT", 1.0, g.ramp(vor.outputs["Distance"], 0.02, 0.11))
     pits = g.math("MULTIPLY", pits, g.ramp(mid, 0.50, 0.62))
-    albedo = g.mix(g.ramp(big, 0.30, 0.72), srgb(150, 112, 74), srgb(198, 163, 118))
-    albedo = g.mix(g.math("MULTIPLY", g.ramp(mid, 0.35, 0.75), 0.45), albedo, srgb(172, 131, 88))
-    albedo = g.mix(g.math("MULTIPLY", g.ramp(stain, 0.56, 0.74), 0.55), albedo, srgb(104, 78, 54))
-    albedo = g.mix(g.math("MULTIPLY", pits, 0.55), albedo, srgb(88, 66, 46))
+    albedo = g.mix(g.ramp(big, 0.30, 0.72), srgb(178, 144, 90), srgb(218, 190, 134))
+    albedo = g.mix(g.math("MULTIPLY", g.ramp(mid, 0.35, 0.75), 0.45), albedo, srgb(200, 166, 108))
+    albedo = g.mix(g.math("MULTIPLY", g.ramp(stain, 0.56, 0.74), 0.40), albedo, srgb(150, 120, 80))
+    albedo = g.mix(g.math("MULTIPLY", pits, 0.50), albedo, srgb(128, 102, 70))
     height = g.math("ADD", g.math("MULTIPLY", mid, 0.006), g.math("MULTIPLY", fine, 0.0022))
     height = g.math("SUBTRACT", height, g.math("MULTIPLY", pits, 0.005))
     ao = g.math("SUBTRACT", 1.0, g.math("MULTIPLY", pits, 0.35))
@@ -318,8 +318,8 @@ def stone_material(name, blocks):
         brick.inputs["Scale"].default_value = 1.0
         brick.inputs["Brick Width"].default_value = 1.0 / 4
         brick.inputs["Row Height"].default_value = 1.0 / 8
-        brick.inputs["Mortar Size"].default_value = 0.0032          # about 13 mm of joint in a 4 m tile
-        brick.inputs["Mortar Smooth"].default_value = 0.35
+        brick.inputs["Mortar Size"].default_value = 0.0022          # a thin joint: about 9 mm in a 4 m tile
+        brick.inputs["Mortar Smooth"].default_value = 0.6
         brick.inputs["Bias"].default_value = 0.0
         joint = brick.outputs["Fac"]
         wide = g.new("ShaderNodeTexBrick", offset=0.5, offset_frequency=2, squash=1.0, squash_frequency=2)
@@ -327,15 +327,15 @@ def stone_material(name, blocks):
         wide.inputs["Scale"].default_value = 1.0
         wide.inputs["Brick Width"].default_value = 1.0 / 4
         wide.inputs["Row Height"].default_value = 1.0 / 8
-        wide.inputs["Mortar Size"].default_value = 0.012            # the worn, rounded arris beside each joint
+        wide.inputs["Mortar Size"].default_value = 0.009            # the worn, rounded arris beside each joint
         wide.inputs["Mortar Smooth"].default_value = 1.0
         worn = wide.outputs["Fac"]
-        albedo = g.mix(g.math("MULTIPLY", worn, 0.30), albedo, srgb(120, 90, 60))
-        albedo = g.mix(g.math("MULTIPLY", joint, 0.85), albedo, srgb(46, 35, 25))
-        height = g.math("SUBTRACT", height, g.math("MULTIPLY", worn, 0.010))
-        height = g.math("SUBTRACT", height, g.math("MULTIPLY", joint, 0.018))
-        ao = g.math("MULTIPLY", ao, g.math("SUBTRACT", 1.0, g.math("MULTIPLY", joint, 0.65)))
-        ao = g.math("MULTIPLY", ao, g.math("SUBTRACT", 1.0, g.math("MULTIPLY", worn, 0.18)))
+        albedo = g.mix(g.math("MULTIPLY", worn, 0.22), albedo, srgb(166, 138, 100))
+        albedo = g.mix(g.math("MULTIPLY", joint, 0.85), albedo, srgb(146, 124, 98))     # warm dusty taupe mortar, set back
+        height = g.math("SUBTRACT", height, g.math("MULTIPLY", worn, 0.007))
+        height = g.math("SUBTRACT", height, g.math("MULTIPLY", joint, 0.010))
+        ao = g.math("MULTIPLY", ao, g.math("SUBTRACT", 1.0, g.math("MULTIPLY", joint, 0.22)))
+        ao = g.math("MULTIPLY", ao, g.math("SUBTRACT", 1.0, g.math("MULTIPLY", worn, 0.08)))
     finish_material(mat, g, albedo, height, ao, rough_v, 0.0)
     return mat
 
@@ -376,18 +376,20 @@ def blade_material(name, a, b, y_top):
     brass = g.math("MAXIMUM", rays, sun)
     below = g.ramp(dz, 0.0, 0.004)                                  # the yoke over the top edge stays plain
     brass = g.math("MULTIPLY", brass, below)
-    edge = g.math("MULTIPLY", g.ramp(r, 0.90, 0.985), below)
-    patina = g.math("MULTIPLY", g.ramp(n3, 0.56, 0.70), g.math("SUBTRACT", 1.0, brass))
+    edge = g.math("MULTIPLY", g.ramp(r, 0.852, 0.868), below)      # the ground bevel: from the shoulder to the cutting edge
+    patina = g.math("MULTIPLY", g.ramp(n3, 0.56, 0.70), g.math("SUBTRACT", 1.0, g.math("MAXIMUM", brass, edge)))
     albedo = g.mix(g.ramp(n1, 0.3, 0.7), srgb(92, 62, 34), srgb(128, 88, 44))
     albedo = g.mix(brass, albedo, srgb(214, 164, 72))
-    albedo = g.mix(g.math("MULTIPLY", edge, 0.8), albedo, srgb(196, 170, 128))
+    albedo = g.mix(edge, albedo, g.mix(g.ramp(n2, 0.2, 0.8), srgb(222, 196, 146), srgb(244, 226, 186)))
     albedo = g.mix(g.math("MULTIPLY", patina, 0.7), albedo, srgb(58, 104, 84))
     height = g.math("ADD", g.math("MULTIPLY", brass, 0.0016), g.math("MULTIPLY", n2, 0.0006))
     height = g.math("ADD", height, g.math("MULTIPLY", n1, 0.0012))
     rough_v = g.math("ADD", 0.46, g.math("MULTIPLY", n1, 0.16))
     rough_v = g.math("SUBTRACT", rough_v, g.math("MULTIPLY", g.math("MAXIMUM", brass, edge), 0.20))
     rough_v = g.math("ADD", rough_v, g.math("MULTIPLY", patina, 0.30))
+    rough_v = g.math("ADD", g.math("MULTIPLY", rough_v, g.math("SUBTRACT", 1.0, edge)), g.math("MULTIPLY", edge, 0.22))
     metal = g.math("SUBTRACT", 1.0, g.math("MULTIPLY", patina, 0.75))
+    metal = g.math("SUBTRACT", metal, g.math("MULTIPLY", edge, 0.30))   # honed bright: it shows in a fire's light with no room to mirror
     ao = g.math("SUBTRACT", 1.0, g.math("MULTIPLY", patina, 0.15))
     finish_material(mat, g, albedo, height, ao, rough_v, metal)
     return mat
@@ -485,8 +487,13 @@ for i in range(n_planks):
 
 # -- one blade for the four: a half round of bronze under a yoke with two eyes; its middle at the object's origin
 m = Mesh("bk_bridge_blade")
-NR, NT = 10, 36
-half_t = lambda r: 0.030 * (1.0 - r ** 2.2) ** 0.7 + 0.0012
+RINGS = (0.0, 0.14, 0.28, 0.42, 0.56, 0.70, 0.85, 0.87, 0.935, 1.0)   # a tight pair at the bevel's shoulder keeps it crisp
+NR, NT = len(RINGS) - 1, 36
+SHOULDER = 0.86
+def half_t(r):
+    if r <= SHOULDER:
+        return 0.026 * (1.0 - 0.25 * (r / SHOULDER) ** 2)
+    return 0.0012 + (0.0195 - 0.0012) * (1.0 - r) / (1.0 - SHOULDER)
 def blade_pt(r, th, side):
     return (A_BLADE * r * math.cos(th), Y_BLADE_TOP - B_BLADE * r * math.sin(th), side * half_t(r))
 def blade_uv(p, side):
@@ -496,7 +503,7 @@ def blade_uv(p, side):
 for side in (1.0, -1.0):
     for i in range(NR):
         for j in range(NT):
-            r0, r1 = i / NR, (i + 1) / NR
+            r0, r1 = RINGS[i], RINGS[i + 1]
             t0, t1 = math.pi * j / NT, math.pi * (j + 1) / NT
             ps = [blade_pt(r0, t0, side), blade_pt(r1, t0, side), blade_pt(r1, t1, side), blade_pt(r0, t1, side)]
             if i == 0:
@@ -568,24 +575,45 @@ for z_wall, door, into in ((K_Z0, DOOR6_IN, -1.0), (K_Z1, DOOR6_OUT, 1.0)):
 keyroom_frames = m.finish()
 rough(keyroom_frames, 0.006, 3.0, seed=5.0, keep=lambda co: False)
 
-# -- the pedestal: one hewn block
+# -- the pedestal: carved temple masonry inside the layout's box (0.8 x 1.0 x 0.8): a stepped plinth of two courses,
+#    a shaft, a chamfered cornice, and on top a sunk bronze band round the level key plate
 m = Mesh("bk_keyroom_pedestal")
 px, py, pz = PED["centre"]
 sx, sy, sz = (s / 2 for s in PED["size"])
-m.box((-sx, -sy, -sz), (sx, sy, sz), M_SLAB, TS, 0.1, lambda p: sk((p[0] + px, p[1] + py, p[2] + pz)), skip=("-y",))
-pedestal = m.finish()
-rough(pedestal, 0.012, 4.0, seed=1.7)
-for v in pedestal.data.vertices:                                 # rounded, chipped upper edges; a level top for the key
-    ex = max(0.0, abs(v.co.x) - (sx - 0.07)) / 0.07
-    ez = max(0.0, abs(v.co.y) - (sz - 0.07)) / 0.07
-    e = max(ex, ez)
-    if v.co.z > sy - 0.02:
-        v.co.z = sy - 0.030 * e * e
-    if v.co.z < -sy + 0.01:
-        v.co.z = -sy
+psh = lambda p: sk((p[0] + px, p[1] + py, p[2] + pz))
+def ped_course(i0, y0, i1, y1, mat=None, n=4, mesh=None):
+    """Four faces from the square at inset i0, height y0 to the square at inset i1, height y1 (seen from outside)."""
+    mat = mat or M_SLAB
+    mesh = mesh or m
+    upright = abs(y1 - y0) >= abs(i1 - i0)
+    for k, (ga, gb) in enumerate((((1, 1), (-1, 1)), ((-1, 1), (-1, -1)), ((-1, -1), (1, -1)), ((1, -1), (1, 1)))):
+        def P(t, top):
+            i, y = (i1, y1) if top else (i0, y0)
+            a = ((sx - i) * ga[0], y, (sz - i) * ga[1])
+            b = ((sx - i) * gb[0], y, (sz - i) * gb[1])
+            return tuple(a[c] + (b[c] - a[c]) * t for c in range(3))
+        def uvof(p):
+            if mat is M_SPIKE:                                   # the freed corner of the metal sheet
+                return (0.84 + 0.13 * (p[0] / (2 * sx) + 0.5), 0.03 + 0.20 * (p[2] / (2 * sz) + 0.5))
+            if not upright:
+                return (p[0] / TS + 0.31, p[2] / TS + 0.17)
+            return ((p[0] if k % 2 == 0 else p[2]) / TS + 0.13 * k, p[1] / TS + 0.07 * k)
+        for j in range(n):
+            ps = [P((j + 1) / n, False), P(j / n, False), P(j / n, True), P((j + 1) / n, True)]
+            mesh.face(ps, [uvof(p) for p in ps], mat, psh)
+PROFILE = ((0.0, -sy), (0.0, -sy + 0.09), (0.045, -sy + 0.09), (0.045, -sy + 0.17), (0.09, -sy + 0.17), (0.105, -sy + 0.20),
+           (0.105, sy - 0.215), (0.09, sy - 0.20), (0.09, sy - 0.185), (0.02, sy - 0.115), (0.02, sy - 0.03), (0.045, sy),
+           (0.11, sy), (0.11, sy - 0.014))
+for (ia, ya), (ib, yb) in zip(PROFILE, PROFILE[1:]):
+    ped_course(ia, ya, ib, yb)
+m_trim = Mesh("bk_keyroom_pedestal_trim")                        # the bronze band, sunk 14 mm: baked on its own, then joined
+ped_course(0.11, sy - 0.014, 0.15, sy - 0.014, M_SPIKE, mesh=m_trim)
+ped_course(0.15, sy - 0.014, 0.15, sy)
+m.rect((-(sx - 0.15), sy, sz - 0.15), (1, 0, 0), (0, 0, -1), 2 * (sx - 0.15), 2 * (sz - 0.15), M_SLAB, TS, 0.25, psh)
+pedestal = m.finish(smooth=False)
 pedestal.location = W(px, py, pz)
-for p in pedestal.data.polygons:
-    p.use_smooth = True
+ped_trim = m_trim.finish(smooth=False)
+ped_trim.location = W(px, py, pz)
 
 # -- the spiked slab: its underside at the object's origin (as the runtime's slab), 3.0 x 0.45 x 2.5
 m = Mesh("bk_keyroom_slab")
@@ -613,7 +641,7 @@ for k in range(len(prof) - 1):
         ps = [(ra * math.cos(a0), ya, ra * math.sin(a0)), (ra * math.cos(a1), ya, ra * math.sin(a1)),
               (rb * math.cos(a1), yb, rb * math.sin(a1)), (rb * math.cos(a0), yb, rb * math.sin(a0))]
         # the spike lies along the sheet's lower strip (v 0.02..0.24), clear of the blade's part above it
-        uvs = [(0.02 - 0.96 * yy, 0.02 + 0.22 * (s + d) / SEG) for d, yy in ((0, ya), (1, ya), (1, yb), (0, yb))]
+        uvs = [(0.02 - 0.78 * yy, 0.02 + 0.22 * (s + d) / SEG) for d, yy in ((0, ya), (1, ya), (1, yb), (0, yb))]
         m.face(ps, uvs, M_SPIKE)
 spike = m.finish(smooth=True)
 
@@ -681,7 +709,12 @@ t_blocks = tile_plane("tile_blocks", TILE_BLOCKS_M, M_BLOCKS)
 t_slab = tile_plane("tile_slab", TILE_SLAB_M, M_SLAB)
 bake_set("blocks", [t_blocks], [M_BLOCKS], MAPS["blocks"])
 bake_set("slab", [t_slab], [M_SLAB], MAPS["slab"])
-bake_set("metal", [blade, spike], [M_BLADE, M_SPIKE], MAPS["metal"])
+bake_set("metal", [blade, spike, ped_trim], [M_BLADE, M_SPIKE], MAPS["metal"])
+bpy.ops.object.select_all(action="DESELECT")                     # the band becomes a second surface of the pedestal
+ped_trim.select_set(True)
+pedestal.select_set(True)
+bpy.context.view_layer.objects.active = pedestal
+bpy.ops.object.join()
 for ob in (t_blocks, t_slab):
     bpy.data.objects.remove(ob)
 
@@ -722,7 +755,7 @@ def part(ob, mats):
 
 SET_OF = {"bk_sandstone_blocks": "blocks", "bk_sandstone_slab": "slab", "bk_bronze_blade": "metal", "bk_bronze_spike": "metal"}
 manifest = {
-    "unit": "bridge_keyroom", "round": 1, "state": "in work",
+    "unit": "bridge_keyroom", "round": 2, "state": "in work",
     "made_by": "pipeline/blender/bridge_keyroom/build_bridge_keyroom.py",
     "axes": "y up, metres, world places as world/layout.json",
     "materials": {

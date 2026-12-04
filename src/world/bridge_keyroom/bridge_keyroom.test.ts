@@ -1,4 +1,4 @@
-// Tests of the Blender-made parts of the blade bridge and the key room (round 1, in work): the manifest
+// Tests of the Blender-made parts of the blade bridge and the key room (round 2, in work): the manifest
 // against the files on disk, the models' nodes and counts against the units' budgets, and the pure
 // functions that put the parts on a unit and take them off again.
 
@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { buildBridgeUnit, BRIDGE_BUDGET } from '../bridge';
+import { FLAME_CORE_TONGUES, FLAME_OUTER_TONGUES, makeFlameTongueGeometry } from '../bridge/geometry';
 import { buildKeyroomUnit, KEYROOM_BUDGET } from '../keyroom';
 import {
   applyBridgeBlender,
@@ -355,5 +356,41 @@ describe('bridge_keyroom: the surface', () => {
     const bronze = makeBkMaterial('bk_bronze_blade', manifest.materials.bk_bronze_blade, maps, true);
     expect(bronze.vertexColors).toBe(false);
     expect(bronze.emissive.getHex()).toBe(0);
+  });
+});
+
+describe('bridge_keyroom: round 2', () => {
+  it('takes the pale unlit web planes off the bridge while the Blender parts are on', () => {
+    expect(BK_BRIDGE_HIDDEN).toContain('bridge_cobwebs');
+    const unit = buildBridgeUnit();
+    expect(unit.meshes.some((m) => m.name === 'bridge_cobwebs')).toBe(true);
+    unit.dispose();
+  });
+
+  it('gives the bridge fires sculpted tongues, not cones: curved, coloured by height, inside the cone they replace', () => {
+    for (const [radius, height, tongues] of [
+      [0.08, 0.28, FLAME_CORE_TONGUES],
+      [0.14, 0.42, FLAME_OUTER_TONGUES],
+    ] as const) {
+      const geo = makeFlameTongueGeometry(radius, height, tongues, [0.86, 0.42, 0.26]);
+      expect(geo.type).toBe('BufferGeometry');
+      expect(geo.getAttribute('color')).toBeDefined();
+      geo.computeBoundingBox();
+      const box = geo.boundingBox as THREE.Box3;
+      expect(box.min.y).toBeCloseTo(-height / 2, 5);
+      expect(box.max.y).toBeCloseTo(height / 2, 5);
+      expect(Math.max(-box.min.x, box.max.x, -box.min.z, box.max.z)).toBeLessThan(radius * 1.6);
+      // the tip stands off the axis: a tongue leans and curls, a cone does not
+      const pos = geo.getAttribute('position');
+      const last = pos.count - 1;
+      expect(Math.hypot(pos.getX(last), pos.getZ(last))).toBeGreaterThan(0.005);
+      geo.dispose();
+    }
+  });
+
+  it('keeps the pedestal inside the layout box and gives it a bronze band (two surfaces)', () => {
+    const ped = manifest.models.keyroom.parts.find((p) => p.node === BK_KEYROOM_NODES.pedestal);
+    expect(ped?.materials).toEqual(['bk_sandstone_slab', 'bk_bronze_spike']);
+    expect(ped?.drawCalls).toBe(2);
   });
 });

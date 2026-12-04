@@ -70,6 +70,8 @@ export const BK_BRIDGE_HIDDEN: readonly string[] = [
   'bridge_ledges_stone',
   'bridge_far_wall_stone',
   'bridge_ceiling_stone',
+  // the unlit pale web planes in the lower corners: flat grey wedges against the Blender-made walls
+  'bridge_cobwebs',
 ];
 
 /** Names of the stand-ins the Blender parts of the key room stand in for. */
