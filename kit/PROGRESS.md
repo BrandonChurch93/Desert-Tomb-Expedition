@@ -893,7 +893,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 - `/root/gallery_bay1_blender_builder` (own machine): running Gallery surface r5 (`agent/gallery-surface-detail-r5`: fine granular sand micro-bump, deep matte navy ceiling + crisp gold stars, dimly lit aged dark-indigo wall frescoes, aged column patina) to ~4:45 AM MT.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
-- `/root/ruling_audit_and_gate_builder` (own machine): Task 35 unified r4 stills (`4ccd4734`) verified; running Task 36 (`agent/task36-gate-alignment`: fix `phase3-gate.test.mjs` & rule 56 manifest check) to ~4:28 AM MT.
+- `/root/ruling_audit_and_gate_builder` (own machine): Task 36 (`2a1a2288`, 525/525 tests PASS, gate --phase 3: 26 PASS / 0 FAIL) merged onto `main`; idle ready.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): Pillars & Treasury r2 (`7262362`) & World VFX Polish r1 (`4009d76`, pure `src/`, soft motes/webs/flames, 394/394 tests, dist-check PASS) DONE; idle ready.
 - `/root/king2_mpfb_figure_builder` (own machine): room-adjacency visibility culling (`bbfa6359`, pure `src/`, 3.01M->89.7k tris from camp, 80/80 pixels identical, 504/504 tests) merged; idle ready.
@@ -1770,6 +1770,7 @@ none
   - 4:03 AM MT: merged king7 sculpted bare feet r4 (be055ee7) onto main; all 5 Round 4 Gallery branches unified; dispatched Task 35 unified stills for fresh blind review.
   - 4:16 AM MT: verified Task 35 unified r4 stills (4ccd4734); spawned 2 fresh blind reviewers (blind_reviewer_5 & blind_reviewer_6) and dispatched Task 36 gate alignment.
   - 4:18 AM MT: both fresh blind reviewers scored unified r4 (4ccd4734) 5.0-5.5/10 target, 4.5/10 standalone (up from 4/10); logged r4 faults & dispatched 4 parallel r5 fixes; prepared Status 77.
+  - 4:21 AM MT: merged Task 36 (2a1a2288: 525/525 tests PASS, dist-check PASS, gate --phase 3: 26 PASS / 0 FAIL) onto main; 4 Round 5 Gallery branches running.
 
 ## From planning (Dec 1, 2026)
 
