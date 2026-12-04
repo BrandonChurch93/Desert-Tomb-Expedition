@@ -107,13 +107,14 @@ function createFootDustTexture(): THREE.DataTexture {
   const size = 64;
   const data = new Uint8Array(size * size * 4);
   const half = (size - 1) * 0.5;
-  // Multi-lobe soft billowy sand-cloud puff (deterministic, zero hard edges)
+  // Neutral white multi-lobe soft cloud alpha mask (tinted & alpha-weighted via RGBA vertex colors
+  // so a single draw call renders both dark floor contact shade and warm billowing foot dust plumes).
   const lobes: ReadonlyArray<readonly [number, number, number, number]> = [
-    [0.0, 0.06, 0.72, 0.85],
-    [-0.28, -0.06, 0.54, 0.70],
-    [0.28, -0.04, 0.54, 0.70],
-    [-0.14, 0.24, 0.48, 0.58],
-    [0.18, 0.22, 0.46, 0.55],
+    [0.0, 0.04, 0.76, 0.90],
+    [-0.26, -0.05, 0.56, 0.72],
+    [0.26, -0.04, 0.56, 0.72],
+    [-0.14, 0.22, 0.50, 0.62],
+    [0.18, 0.20, 0.48, 0.58],
   ];
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
@@ -125,19 +126,16 @@ function createFootDustTexture(): THREE.DataTexture {
         const dy = (ny - ly) / lr;
         const r2 = dx * dx + dy * dy;
         if (r2 < 1) {
-          d += lw * Math.pow(1 - r2, 1.9);
+          d += lw * Math.pow(1 - r2, 1.75);
         }
       }
-      // Radial edge clamp so quad borders are strictly alpha = 0
       const edgeR2 = nx * nx + ny * ny;
-      const edgeFade = edgeR2 >= 0.96 ? 0 : Math.pow(1 - edgeR2 / 0.96, 1.5);
+      const edgeFade = edgeR2 >= 0.96 ? 0 : Math.pow(1 - edgeR2 / 0.96, 1.45);
       const a = Math.min(1, d) * edgeFade;
-      // Subtle top-lit shading within the puff (lighter top, slightly deeper ochre base)
-      const shade = 0.82 + 0.18 * Math.max(0, Math.min(1, (ny + 1) * 0.5));
       const idx = (y * size + x) * 4;
-      data[idx] = Math.round(212 * shade);
-      data[idx + 1] = Math.round(188 * shade);
-      data[idx + 2] = Math.round(148 * shade);
+      data[idx] = 255;
+      data[idx + 1] = 255;
+      data[idx + 2] = 255;
       data[idx + 3] = Math.round(a * 255);
     }
   }
@@ -150,50 +148,103 @@ function createFootDustTexture(): THREE.DataTexture {
 }
 
 function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat: THREE.MeshLambertMaterial; tex: THREE.DataTexture } {
-  // Single-draw-call merged billowy dust puffs kicked up around the 8 splayed scorpion foot contacts (S09)
+  // Single-draw-call merged floor contact shade + billowing foot dust plumes (1 draw call, total 35 / 35):
+  // - Gallery floor (arch_floor / arch_sand) has receiveShadow=false with baked Cycles lightmaps,
+  //   so moving creatures ground themselves via a floor-hugging contact-shadow layer under belly, arms, and feet.
+  // - Synchronized with ScorpionRig restFootXMag/restFootZ ([2.20, 2.58, 2.66, 2.38], [1.42, 0.46, -0.50, -1.52]).
   const footZones: ReadonlyArray<readonly [number, number]> = [
-    [-1.62, 1.38], [1.62, 1.38],
-    [-1.98, 0.42], [1.98, 0.42],
-    [-1.96, -0.58], [1.96, -0.58],
-    [-1.56, -1.48], [1.56, -1.48],
+    [-2.20,  1.42], [2.20,  1.42],
+    [-2.58,  0.46], [2.58,  0.46],
+    [-2.66, -0.50], [2.66, -0.50],
+    [-2.38, -1.52], [2.38, -1.52],
   ];
-  const perFoot = 9;
-  const totalQuads = footZones.length * perFoot;
+
+  // Ground contact shade ovals: (cx, cz, rx, rz, yLift, alpha)
+  const shadowOvals: ReadonlyArray<readonly [number, number, number, number, number, number]> = [
+    [0.0,   0.05, 1.55, 1.75, 0.010, 0.88], // heavy core shadow directly under belly/carapace
+    [0.0,   0.20, 2.40, 2.15, 0.008, 0.56], // broader ambient penumbra under body & inner legs
+    [-1.45, 1.25, 1.15, 0.90, 0.011, 0.72], // left pedipalp arm shade
+    [ 1.45, 1.25, 1.15, 0.90, 0.011, 0.72], // right pedipalp arm shade
+    [-2.55, 1.55, 1.10, 0.85, 0.011, 0.68], // left claw palm/fingers shade
+    [ 2.55, 1.55, 1.10, 0.85, 0.011, 0.68], // right claw palm/fingers shade
+    ...footZones.map(([fx, fz]) => [fx, fz, 0.46, 0.46, 0.012, 0.76] as const),
+  ];
+
+  const perFoot = 14;
+  const totalQuads = shadowOvals.length + footZones.length * perFoot;
   const positions = new Float32Array(totalQuads * 4 * 3);
   const normals = new Float32Array(totalQuads * 4 * 3);
   const uvs = new Float32Array(totalQuads * 4 * 2);
+  const colors = new Float32Array(totalQuads * 4 * 4);
   const indices = new Uint16Array(totalQuads * 6);
 
-  // Deterministic Lehmer PRNG (no Math.random)
+  let q = 0;
+
+  // 1. Horizontal floor-contact shade quads (drawn first in buffer order so dust plumes layer naturally on top)
+  for (const [cx, cz, rx, rz, yLift, alpha] of shadowOvals) {
+    const vBase = q * 4;
+    const corners: ReadonlyArray<readonly [number, number, number, number]> = [
+      [-rx, -rz, 0, 0],
+      [ rx, -rz, 1, 0],
+      [ rx,  rz, 1, 1],
+      [-rx,  rz, 0, 1],
+    ];
+    for (let c = 0; c < 4; c++) {
+      const [lx, lz, u, v] = corners[c];
+      const vi = vBase + c;
+      positions[vi * 3] = cx + lx;
+      positions[vi * 3 + 1] = yLift;
+      positions[vi * 3 + 2] = cz + lz;
+      normals[vi * 3] = 0;
+      normals[vi * 3 + 1] = 1;
+      normals[vi * 3 + 2] = 0;
+      uvs[vi * 2] = u;
+      uvs[vi * 2 + 1] = v;
+      colors[vi * 4] = 0.018;
+      colors[vi * 4 + 1] = 0.014;
+      colors[vi * 4 + 2] = 0.011;
+      colors[vi * 4 + 3] = alpha;
+    }
+    const iBase = q * 6;
+    indices[iBase] = vBase;
+    indices[iBase + 1] = vBase + 1;
+    indices[iBase + 2] = vBase + 2;
+    indices[iBase + 3] = vBase;
+    indices[iBase + 4] = vBase + 2;
+    indices[iBase + 5] = vBase + 3;
+    q++;
+  }
+
+  // 2. Dense billowing sand/dust plumes around each planted foot (matching S09)
   let s = 13374219;
   const next = () => {
     s = (s * 48271) % 2147483647;
     return (s - 1) / 2147483646;
   };
 
-  let q = 0;
   for (const [fx, fz] of footZones) {
     for (let i = 0; i < perFoot; i++) {
       const angle = next() * Math.PI * 2;
-      const rad = 0.04 + Math.pow(next(), 0.78) * 0.42;
-      const w = 0.34 + next() * 0.44;
-      const h = w * (0.62 + next() * 0.24);
+      const rad = 0.04 + Math.pow(next(), 0.72) * 0.58;
+      const w = 0.46 + next() * 0.56;
+      const h = w * (0.58 + next() * 0.28);
       const cx = fx + Math.cos(angle) * rad;
       const cz = fz + Math.sin(angle) * rad;
-      // Keep bottom of every dust card strictly >= 0.02 m above floor (zero floor penetration)
-      const cy = 0.02 + h * 0.5 + next() * 0.14;
-      const yaw = (i % 3 === 0 ? Math.PI * 0.38 : 0) + (next() * 2 - 1) * 0.55;
+      // Bottom of every dust card strictly >= 0.02 m above floor (zero floor penetration)
+      const cy = 0.02 + h * 0.5 + next() * 0.22;
+      const yaw = (i % 3 === 0 ? Math.PI * 0.36 : 0) + (next() * 2 - 1) * 0.52;
       const cosY = Math.cos(yaw);
       const sinY = Math.sin(yaw);
       const hw = w * 0.5;
       const hh = h * 0.5;
+      const puffAlpha = 0.56 + next() * 0.24;
 
       const vBase = q * 4;
       const corners: ReadonlyArray<readonly [number, number, number, number]> = [
         [-hw, -hh, 0, 0],
-        [hw, -hh, 1, 0],
-        [hw, hh, 1, 1],
-        [-hw, hh, 0, 1],
+        [ hw, -hh, 1, 0],
+        [ hw,  hh, 1, 1],
+        [-hw,  hh, 0, 1],
       ];
       for (let c = 0; c < 4; c++) {
         const [lx, ly, u, v] = corners[c];
@@ -206,6 +257,12 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
         normals[vi * 3 + 2] = 0;
         uvs[vi * 2] = u;
         uvs[vi * 2 + 1] = v;
+        // Volumetric vertical gradient: deeper ochre-shadowed base, bright torchlit sandy upper puff
+        const topFactor = v > 0.5 ? 1.0 : 0.62;
+        colors[vi * 4] = 0.94 * topFactor;
+        colors[vi * 4 + 1] = 0.78 * topFactor;
+        colors[vi * 4 + 2] = 0.54 * topFactor;
+        colors[vi * 4 + 3] = puffAlpha;
       }
       const iBase = q * 6;
       indices[iBase] = vBase;
@@ -222,6 +279,7 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
   geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   geo.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
   geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 4));
   geo.setIndex(new THREE.BufferAttribute(indices, 1));
   geo.computeBoundingBox();
   geo.computeBoundingSphere();
@@ -230,9 +288,9 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
   const mat = new THREE.MeshLambertMaterial({
     name: 'scorpion_foot_dust_fx_mat',
     map: tex,
-    color: new THREE.Color(0xcab28a),
+    vertexColors: true,
     transparent: true,
-    opacity: 0.46,
+    opacity: 1.0,
     depthWrite: false,
     side: THREE.DoubleSide,
     emissive: new THREE.Color(0x000000),
@@ -241,9 +299,10 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
 
   const mesh = new THREE.Mesh(geo, mat);
   mesh.name = 'scorpion_foot_dust_fx';
+  mesh.renderOrder = 2;
   mesh.castShadow = false;
   mesh.receiveShadow = false;
-  mesh.frustumCulled = true;
+  mesh.frustumCulled = false;
   const dustStandIn = isPartStandIn('scorpion.giant-scorpion-dust-fx');
   mesh.userData.unit = 'scorpion';
   mesh.userData.partId = 'scorpion.giant-scorpion-dust-fx';
@@ -297,28 +356,29 @@ export async function loadScorpionHeroIntoRig(
     }
   });
 
-  // Zero-emissive cool obsidian / blue-black chitin (Round 2 Take 4: smooth satin obsidian with broad soft
-  // cool-tinted highlights, cool blue-black grazing sheen, crisp matte pale dust on upper faces & joints,
-  // ZERO untinted clearcoat warm reflection, ZERO glitter/sparkle).
+  // Zero-emissive wet black chitin (Round 3: granular/pitted/keeled/scratched normal map,
+  // widely varying roughness 0.06..0.86, crisp wet clearcoat + neutral white specular so
+  // the hall's orange wall-torch fires mirror sharply and orange along every plate edge and keel).
   const material = new THREE.MeshPhysicalMaterial({
     name: 'scorpion_hero_chitin_pbr',
     map: albedo,
     normalMap: normal,
-    normalScale: new THREE.Vector2(0.75, 0.75),
+    normalScale: new THREE.Vector2(1.55, 1.55),
     aoMap: orm,
-    aoMapIntensity: 0.68,
+    aoMapIntensity: 0.72,
     roughnessMap: orm,
     roughness: 1.0,
     metalnessMap: orm,
     metalness: 1.0,
-    ior: 1.50,
-    clearcoat: 0.0,
-    sheen: 0.85,
-    sheenColor: new THREE.Color(0x70a4e6),
-    sheenRoughness: 0.28,
+    ior: 1.58,
+    clearcoat: 0.88,
+    clearcoatRoughness: 0.09,
+    clearcoatNormalMap: normal,
+    clearcoatNormalScale: new THREE.Vector2(0.85, 0.85),
+    sheen: 0.0,
     specularIntensity: 1.0,
-    specularColor: new THREE.Color(0xaed6ff),
-    envMapIntensity: 1.45,
+    specularColor: new THREE.Color(0xffffff),
+    envMapIntensity: 1.85,
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0,
   });
@@ -343,12 +403,18 @@ export async function loadScorpionHeroIntoRig(
     swappedMeshes += 1;
   });
 
-  // Attach single-draw-call billowy foot dust FX (scorpion.giant-scorpion-dust-fx, total draw calls = 35 <= 35)
+  // Attach single-draw-call floor contact shade + billowing foot dust FX (total draw calls = 35 <= 35)
   const existingDust = root.getObjectByName('scorpion_foot_dust_fx');
   if (existingDust) {
     root.remove(existingDust);
   }
   const footDust = buildFootDustMesh();
+  const bodyObj = root.getObjectByName('scorpion_body');
+  if (bodyObj) {
+    // Anchor immediately to the scorpion's current floor XZ and yaw (y = GALLERY_FLOOR_Y = -3.5)
+    footDust.mesh.position.set(bodyObj.position.x, -3.5, bodyObj.position.z);
+    footDust.mesh.rotation.set(0, bodyObj.rotation.y, 0);
+  }
   root.add(footDust.mesh);
 
   const textures = [albedo, normal, orm, footDust.tex] as const;

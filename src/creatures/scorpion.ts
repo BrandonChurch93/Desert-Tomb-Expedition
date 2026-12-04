@@ -947,6 +947,11 @@ export class ScorpionRig {
     );
     this.bodyGroup.position.set(this.posX, bodyY, this.posZ);
     this.bodyGroup.rotation.set(this.bodyPitch, this.yawRad, this.bodyRoll, 'YXZ');
+    const floorFx = this.root.getObjectByName('scorpion_foot_dust_fx');
+    if (floorFx) {
+      floorFx.position.set(this.posX, GALLERY_FLOOR_Y, this.posZ);
+      floorFx.rotation.set(0, this.yawRad, 0);
+    }
     this.bodyGroup.updateMatrixWorld(true);
   }
 
