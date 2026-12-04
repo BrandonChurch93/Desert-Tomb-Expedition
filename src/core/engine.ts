@@ -1897,6 +1897,8 @@ export class Engine {
         if (this.walkSim) {
           this.walkSim.state.mechanisms.galleryTorchesLit = [...LOOK_SAMPLE_TORCHES_LIT];
           this.syncBlockoutVisuals();
+          this.mountToolsInHands(PHASE3_STILL_TICK / this.config.clock.tickHz);
+          this.syncCarriedTorchAndHands();
         }
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
@@ -1907,6 +1909,7 @@ export class Engine {
         if (this.walkSim) {
           this.walkSim.state.mechanisms.galleryTorchesLit = [...LOOK_SAMPLE_TORCHES_LIT];
           this.syncBlockoutVisuals();
+          this.mountToolsInHands(PHASE3_STILL_TICK / this.config.clock.tickHz);
         }
         // Camera at walk.eyeHeightM (-1.85) facing holder_gallery ([-3.3, -2.0, -73.0], ring projects +X to ~[-3.14, -1.94, -73.0])
         this.setCamera([-2.48, -1.85, -72.52], [-3.16, -1.95, -73.00], this.camera.fov);
