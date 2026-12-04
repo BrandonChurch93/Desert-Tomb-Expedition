@@ -881,16 +881,16 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 - `/root/gallery_bay1_blender_builder` (own machine): fire `66b8ef9` done (joining Task 25); pivoting to MPFB player hands on `agent/hands-mpfb` to ~10:55 PM MT.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
-- `/root/ruling_audit_and_gate_builder` (own machine): Task 25 (`cf2492a8`) landed (11th landing: 7/8 kings + V-shafts); Task 26 to ~11:12 PM MT (arch f14, haze/King 1 tune, next joins).
+- `/root/ruling_audit_and_gate_builder` (own machine): Task 25 landed (`d33a87a`); Task 26 to ~11:12 PM MT (join King 5 `e33b814` for 8/8 kings, King 2 `e1e570f`, arch f14, haze/King 1 tune).
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): King 7 of `T-E`, MPFB route; `agent/king7-mpfb` at `abd59f5` (never merged); round 19 to ~11:12 PM MT (flush lid border, gold facets).
-- `/root/king2_mpfb_figure_builder` (own machine): King 2 of `T-D`, MPFB route; `agent/king2-mpfb` at `3c2d5c3` (never merged); follow-up 17 to ~10:42 PM MT (sheet lapis beard, forehead, arms).
+- `/root/king2_mpfb_figure_builder` (own machine): King 2 of `T-D`, MPFB route; `agent/king2-mpfb` at `e1e570f` (never merged); follow-up 18 to ~11:18 PM MT (merge main, 4th line, arm contrast).
 - `/root/king6_mpfb_figure_builder` (own machine): King 6 of `T-E`, MPFB route; `agent/king6-mpfb` at `f816d82` (never merged); follow-up 16 to ~10:38 PM MT (moustache, lids, crown, bay1 prune).
 - `/root/king3_mpfb_figure_builder` (own machine): King 3 of `T-D`, MPFB route; `agent/king3-mpfb` at `e523cc5` (never merged); round 21 to ~10:37 PM MT (flat collar, gold, blade bands).
 - `/root/gallery_architecture_builder` (own machine): gallery architecture; `agent/gallery-architecture` at `aac8e06` (never merged); follow-up 15 to ~10:58 PM MT (far ceiling/soffits, L/R wall balance).
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; `agent/headset-session` at `662971f`; follow-up 14 to ~10:50 PM MT (merge 10th landing, seal/rooms/walk records).
 - `/root/king8_mpfb_figure_builder` (own machine): King 8 r2 (`7062ae9`) done; pivoting to hero giant scorpion (`DS Scorpion Sheet` + `LOOK`) on `agent/scorpion-blender` to ~10:50 PM MT.
-- `/root/king4_mpfb_figure_builder` (own machine): King 4 r2 (`dd85b59`) done; pivoting to King 5 (`T-E`, right 4, final king) on `agent/king5-mpfb` to ~10:50 PM MT.
+- `/root/king4_mpfb_figure_builder` (own machine): King 5 (`T-E`, right 4, final king) on `agent/king5-mpfb` at `e33b814` (never merged); round 2 to ~11:18 PM MT (rosette relief, scepter fit).
 
 ## Rounds
 
@@ -1675,6 +1675,7 @@ none
   - 10:11 PM MT: eleventh gallery landing pushed from Task 25 (cf2492a8, 93 shipping files: 7/8 MPFB kings + balanced V-shafts + antique-gold pillars, 384/384 tests, dist-check PASS); verified King 7 r18 (abd59f5).
   - 10:12 PM MT: compaction, the sixty-fifth; the picture check passed. Cut ~10:12 PM MT, Dec 3, right after pushing eleventh gallery landing (d33a87a) and starting private deploy; card read whole first.
   - 10:13 PM MT: redeployed private working copy from d33a87a (unauth refused); dispatched Task 26 and King 7 r19 (10/10 active); prepared Status 59 (WIP 101-103, LOOK, Preview 02).
+  - 10:17 PM MT: verified & inspected King 5 r1 (e33b814, 8th/final MPFB king, 39,160 tris) and King 2 f17 (e1e570f, 6/6 sha256 match); supplied r2/f18 and updated Task 26 to join 8/8 kings.
 
 ## From planning (Dec 1, 2026)
 
