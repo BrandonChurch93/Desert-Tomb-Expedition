@@ -120,7 +120,7 @@ async function start() {
       engine.blockout?.heroToolsReady,
       engine.blockout?.campUnit?.assetsReady,
       engine.blockout?.frontUnit?.assetsReady,
-      engine.blockout?.rampUnit?.assetsReady,
+      engine.blockout?.rampUnit?.bakedReady,
       engine.blockout?.mechanismsReady,
       engine.blockout?.corridorsReady,
     ]);

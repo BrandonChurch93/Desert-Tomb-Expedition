@@ -1,0 +1,281 @@
+{
+ "unit": "ramp",
+ "area": "3",
+ "state": "in work",
+ "round": 2,
+ "mesh": "ramp.glb",
+ "nodes": {
+  "architecture": "ramp_arch",
+  "trapStone": "ramp_trap_stone"
+ },
+ "triangles": 1958,
+ "bytes": 3969203,
+ "textureBytes": 3861799,
+ "budget": {
+  "name": "rough",
+  "triangles": 25000,
+  "textureMb": 15
+ },
+ "lightmaps": {
+  "uv": "TEXCOORD_1",
+  "width": 1024,
+  "height": 1024,
+  "encoding": "(luminance / scale) ^ (1/4) in one channel",
+  "packs": [
+   "lightmaps/pack_0.png",
+   "lightmaps/pack_1.png"
+  ],
+  "gain": 0.5,
+  "layers": [
+   {
+    "id": "fire_0",
+    "name": "Brazier",
+    "pack": 0,
+    "channel": 0,
+    "scale": 10.550886,
+    "tint": [
+     1.7141,
+     0.8568,
+     0.3142
+    ],
+    "gain": 3.4,
+    "clipped": 0.001884
+   },
+   {
+    "id": "fire_1",
+    "name": "Wall torch, left, first",
+    "pack": 0,
+    "channel": 1,
+    "scale": 3.002821,
+    "tint": [
+     1.7654,
+     0.8429,
+     0.2956
+    ],
+    "gain": 5.8,
+    "clipped": 0.001388
+   },
+   {
+    "id": "fire_2",
+    "name": "Wall torch, right",
+    "pack": 0,
+    "channel": 2,
+    "scale": 3.048907,
+    "tint": [
+     1.7605,
+     0.8426,
+     0.2958
+    ],
+    "gain": 5.8,
+    "clipped": 0.001658
+   },
+   {
+    "id": "fire_3",
+    "name": "Wall torch, left, second",
+    "pack": 1,
+    "channel": 0,
+    "scale": 2.797788,
+    "tint": [
+     1.746,
+     0.8442,
+     0.299
+    ],
+    "gain": 5.8,
+    "clipped": 0.001387
+   },
+   {
+    "id": "daylight",
+    "name": "Doorway at the top of the ramp: the shaft",
+    "pack": 1,
+    "channel": 1,
+    "scale": 1.273712,
+    "tint": [
+     1.2459,
+     0.9575,
+     0.6963
+    ],
+    "gain": 8.6,
+    "clipped": 0.000344
+   },
+   {
+    "id": "spill",
+    "name": "Doorway at the top of the ramp: the soft spill",
+    "pack": 1,
+    "channel": 2,
+    "scale": 1.118022,
+    "tint": [
+     1.1945,
+     0.9655,
+     0.7687
+    ],
+    "gain": 2.4,
+    "clipped": 0.000501
+   }
+  ],
+  "cyclesSamples": 64,
+  "lightWatts": {
+   "fire_0": 520,
+   "fire_1": 320,
+   "fire_2": 320,
+   "fire_3": 320,
+   "day_spot": 5200,
+   "day_door": 130
+  }
+ },
+ "materials": {
+  "ramp_floor": {
+   "albedo": "maps/floor_albedo.jpg",
+   "normal": "maps/floor_normal.jpg",
+   "color": [
+    0.73,
+    0.645,
+    0.59
+   ],
+   "roughness": 0.92,
+   "metalness": 0.0,
+   "emissive": false
+  },
+  "ramp_wall": {
+   "albedo": "maps/wall_albedo.jpg",
+   "normal": "maps/wall_normal.jpg",
+   "color": null,
+   "roughness": 0.88,
+   "metalness": 0.0,
+   "emissive": false
+  },
+  "ramp_ceiling": {
+   "albedo": "maps/ceiling_albedo.jpg",
+   "normal": "maps/ceiling_normal.jpg",
+   "color": null,
+   "roughness": 0.95,
+   "metalness": 0.0,
+   "emissive": false
+  },
+  "ramp_sand": {
+   "albedo": "maps/sand_albedo.jpg",
+   "normal": "maps/sand_normal.jpg",
+   "color": null,
+   "roughness": 0.97,
+   "metalness": 0.0,
+   "emissive": false
+  },
+  "ramp_stone": {
+   "albedo": "maps/stone_albedo.jpg",
+   "normal": null,
+   "color": null,
+   "roughness": 0.9,
+   "metalness": 0.0,
+   "emissive": false
+  },
+  "ramp_trap": {
+   "albedo": "maps/stone_albedo.jpg",
+   "normal": null,
+   "color": [
+    1.75,
+    1.7,
+    1.6
+   ],
+   "roughness": 0.9,
+   "metalness": 0.0,
+   "emissive": false
+  },
+  "ramp_bronze": {
+   "albedo": null,
+   "normal": null,
+   "color": [
+    0.09,
+    0.05,
+    0.02
+   ],
+   "roughness": 0.55,
+   "metalness": 0.0,
+   "emissive": false
+  },
+  "ramp_iron": {
+   "albedo": null,
+   "normal": null,
+   "color": [
+    0.035,
+    0.032,
+    0.03
+   ],
+   "roughness": 0.7,
+   "metalness": 0.0,
+   "emissive": false
+  },
+  "ramp_hole": {
+   "albedo": null,
+   "normal": null,
+   "color": [
+    0.012,
+    0.01,
+    0.008
+   ],
+   "roughness": 1.0,
+   "metalness": 0.0,
+   "emissive": false
+  }
+ },
+ "files": [
+  {
+   "path": "ramp.glb",
+   "bytes": 107404,
+   "sha256": "2ecb24296ff908d25bf5b5f83f3c7032d0cdd07a11150cb4ff28437ef3cda82a"
+  },
+  {
+   "path": "lightmaps/pack_0.png",
+   "bytes": 881471,
+   "sha256": "feb74f588eae327580b4583fe27803ca2cdc7cdce781a5e73f11d68b527003d2"
+  },
+  {
+   "path": "lightmaps/pack_1.png",
+   "bytes": 979872,
+   "sha256": "1caa7895facfa5af640472eb8017558e88f572b6e85f20c4f9649d0c1c628058"
+  },
+  {
+   "path": "maps/ceiling_albedo.jpg",
+   "bytes": 83355,
+   "sha256": "32d100c2a363acc29bdddb0a1a81e1b739b7e52bb7c4ff928f0187013b5b9aa2"
+  },
+  {
+   "path": "maps/ceiling_normal.jpg",
+   "bytes": 303790,
+   "sha256": "b41481b055c959b9133fec210f8fb7f83444d7bc91822f369313eeb3d93c0879"
+  },
+  {
+   "path": "maps/floor_albedo.jpg",
+   "bytes": 91117,
+   "sha256": "c53019f55f2cd3babbd8757a99b2d7c0bd2c6354c07bc092c3b4043361054228"
+  },
+  {
+   "path": "maps/floor_normal.jpg",
+   "bytes": 314866,
+   "sha256": "9c1762dafcc40032ad601c243131f1e2c6087a8d1c6fa480907b26ae18cf64df"
+  },
+  {
+   "path": "maps/sand_albedo.jpg",
+   "bytes": 25806,
+   "sha256": "45fc06d050a8a497c584ccbb082d337c66652e13c8d1079cc46ceb830f5613ea"
+  },
+  {
+   "path": "maps/sand_normal.jpg",
+   "bytes": 89153,
+   "sha256": "7614d95320201b2bd9e05626daf39501b128aedcc98bd9e6ad439f83d87fc1f9"
+  },
+  {
+   "path": "maps/stone_albedo.jpg",
+   "bytes": 26909,
+   "sha256": "983e4e3a905a2bf79947def8b3f9953e01fada8f5abb611d8441b4923bac1cf9"
+  },
+  {
+   "path": "maps/wall_albedo.jpg",
+   "bytes": 369761,
+   "sha256": "8891560f7ebf41ee9b00277a8a2001fca203090ad65a8b053c29e80a08651fbe"
+  },
+  {
+   "path": "maps/wall_normal.jpg",
+   "bytes": 695699,
+   "sha256": "cb16ba39bf2cf6a1808475d4ecb69895f4be90f56766c411765e2eb2964d5971"
+  }
+ ]
+}

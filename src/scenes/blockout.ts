@@ -686,8 +686,10 @@ export class BlockoutScene {
     (this as { heroToolsReady: Promise<LoadedHeroTool[]> }).heroToolsReady =
       upgradeBlockoutToolsInBrowser(this.toolMeshes, {
         isDisposed: () => this.disposed,
-      }).then((loaded) => {
+      }).then(async (loaded) => {
         for (const item of loaded) this.disposables.push(item);
+        // Stills wait on heroToolsReady (src/main.ts), so the entry ramp made in Blender joins here.
+        await this.rampUnit.bakedReady;
         return loaded;
       });
 

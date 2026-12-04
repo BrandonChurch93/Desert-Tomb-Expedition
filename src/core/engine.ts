@@ -115,6 +115,16 @@ export const CORRIDORS_VIEWS = {
 } as const;
 export type CorridorsViewName = keyof typeof CORRIDORS_VIEWS;
 
+/** `ramp.s03`: the camera of picture P03 (S03) in world/layout.json, Area 3. In work (pipeline/blender/ramp). */
+export const RAMP_S03_VIEW = 'ramp.s03';
+export const RAMP_S03_CAMERA = {
+  p: [-0.095, 1.691, -1.645] as readonly [number, number, number],
+  lookAt: [0.681, -0.39, -11.395] as readonly [number, number, number],
+  vfovDeg: 45.83,
+} as const;
+export const RAMP_S03_EXPOSURE = 1.0;
+export const RAMP_S03_FOG = { color: 0x1a140c, density: 0.012 } as const;
+
 export const PHASE3_CARRIED_TORCH_OFFSET: readonly [number, number, number] = [-0.35, 0.15, -0.55];
 export const PHASE3_STILL_TICK = 120;
 
@@ -1264,6 +1274,42 @@ export class Engine {
     torchAsset.update(f.elapsedSeconds, inv.torch.lit);
   }
 
+  /**
+   * `ramp.s03`: the entry ramp from the camera world/layout.json gives picture P03 (S03), with the brazier and the
+   * three wall torches lit and the doorway's daylight on, beside `SR3 03`. The sun and sky of the canyon are turned
+   * down as in the dark views: inside the ramp the light is the doorway's and the fires'.
+   */
+  setRampS03View(): { view: string; camera: { pos: [number, number, number]; lookAt: [number, number, number]; vfovDeg: number } } {
+    if (!this.blockout || !this.walkSim) {
+      throw new Error(`view "${RAMP_S03_VIEW}" requires scene=blockout`);
+    }
+    this.readingTestView = null;
+    this.readingTestMessages = [];
+    this.readingTestCamera = null;
+    this.activePhase3View = null;
+    const s = this.walkSim.state;
+    s.tick = PHASE3_STILL_TICK;
+    this.clock.tick = PHASE3_STILL_TICK;
+    s.areaId = '3';
+    s.mechanisms.escapeActive = false;
+    s.mechanisms.rampBrazierLit = true;
+    s.mechanisms.rampWallTorchesLit = [true, true, true];
+    s.mechanisms.dartStonePressed = false;
+    s.mechanisms.tombDoorOpenProgress = 1;      // the doorway at the top stands open: its daylight is on
+    this.syncBlockoutVisuals();
+    this.blockout.setReadingTestLighting('dark');
+    this.blockout.rampUnit.setDaylightStrength(1.0);
+    this.blockout.rampUnit.update(PHASE3_STILL_TICK / this.config.clock.tickHz);
+    this.scene.background = new THREE.Color(0x050507);
+    this.scene.fog = new THREE.FogExp2(RAMP_S03_FOG.color, RAMP_S03_FOG.density);
+    this.sampler.exposure = RAMP_S03_EXPOSURE;
+    this.unmountToolsFromHands();
+    this.carriedTorchActive = false;
+    if (this.carriedTorchLight) this.carriedTorchLight.intensity = 0;
+    const cam = this.setCamera(RAMP_S03_CAMERA.p, RAMP_S03_CAMERA.lookAt, RAMP_S03_CAMERA.vfovDeg);
+    return { view: RAMP_S03_VIEW, camera: cam };
+  }
+
   /** Configure one of the Phase 3 Review Stop 1 views (`gallery.look`, `gallery.test`, `hands.test`, `scorpion.test`). */
   setPhase3View(view: Phase3ViewName): {
     view: Phase3ViewName;
@@ -1744,6 +1790,11 @@ export class Engine {
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }
+      if (view === RAMP_S03_VIEW) {
+        this.setRampS03View();
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
       if (isPhase3View(view)) {
         this.blockout?.galleryUnit?.setTier(this.tier);
         this.setPhase3View(view);
@@ -1761,7 +1812,7 @@ export class Engine {
         return { ...r, view };
       }
       throw new Error(
-        `no blockout view named "${view}"; supported views are: msg-bright, msg-dark, ${PHASE3_VIEWS.join(', ')}, ${PHASE4_VIEWS.join(', ')}, ${Object.keys(CORRIDORS_VIEWS).join(', ')}`,
+        `no blockout view named "${view}"; supported views are: msg-bright, msg-dark, ${RAMP_S03_VIEW}, ${PHASE3_VIEWS.join(', ')}, ${PHASE4_VIEWS.join(', ')}, ${Object.keys(CORRIDORS_VIEWS).join(', ')}`,
       );
     }
     if (view !== HEAVY_VIEW) throw new Error(`no view named "${view}" is built yet; Phase 0 builds one: ${HEAVY_VIEW}. The views of config views are built with their units.`);
