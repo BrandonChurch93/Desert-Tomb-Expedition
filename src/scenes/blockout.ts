@@ -634,6 +634,10 @@ export class BlockoutScene {
 
       holder.root.name = h.id;
       holder.root.position.set(h.position[0], h.position[1], h.position[2]);
+      if (variant === 'wall') {
+        // Wall backplate faces +Z in local space; orient left-side holders (+X into walkway) and right-side holders (-X)
+        holder.root.rotation.y = h.position[0] < 0 ? Math.PI / 2 : -Math.PI / 2;
+      }
       markBuiltTree(holder.root, {
         areaId: h.areaId,
         unit: 'hands',

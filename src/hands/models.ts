@@ -274,15 +274,16 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   emberMesh.name = 'torch_ember_bed';
   root.add(emberMesh);
 
-  // Animated deterministic multi-layer flame (crossed teardrop planes + inner core)
+  // Animated deterministic multi-layer flame (organic crossed flame tongues + inner core + rising smoke plume)
   const flameGroup = new THREE.Group();
   flameGroup.name = 'torch_flame_group';
-  flameGroup.position.set(0, 0.38, 0);
+  flameGroup.position.set(0, 0.365, 0);
 
   const outerPlanes: THREE.BufferGeometry[] = [];
-  for (let i = 0; i < 3; i++) {
-    const p = new THREE.PlaneGeometry(0.115, 0.185);
-    transformGeometry(p, [0, 0.085, 0], [0, (i * Math.PI) / 3, 0]);
+  for (let i = 0; i < 4; i++) {
+    const p = new THREE.PlaneGeometry(0.132, 0.205);
+    const tiltX = i % 2 === 0 ? 0.05 : -0.04;
+    transformGeometry(p, [0, 0.095, 0], [tiltX, (i * Math.PI) / 4, 0]);
     outerPlanes.push(p);
   }
   const outerFlameMesh = new THREE.Mesh(mergeGeometries(outerPlanes), materials.flameOuter);
@@ -292,9 +293,9 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   flameGroup.add(outerFlameMesh);
 
   const corePlanes: THREE.BufferGeometry[] = [];
-  for (let i = 0; i < 2; i++) {
-    const p = new THREE.PlaneGeometry(0.062, 0.115);
-    transformGeometry(p, [0, 0.055, 0], [0, (i * Math.PI) / 2 + 0.35, 0]);
+  for (let i = 0; i < 3; i++) {
+    const p = new THREE.PlaneGeometry(0.078, 0.125);
+    transformGeometry(p, [0, 0.058, 0], [0, (i * Math.PI) / 3 + 0.25, 0]);
     corePlanes.push(p);
   }
   const coreFlameMesh = new THREE.Mesh(mergeGeometries(corePlanes), materials.flameCore);
@@ -302,6 +303,18 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   coreFlameMesh.castShadow = false;
   coreFlameMesh.receiveShadow = false;
   flameGroup.add(coreFlameMesh);
+
+  const smokePlanes: THREE.BufferGeometry[] = [];
+  for (let i = 0; i < 2; i++) {
+    const p = new THREE.PlaneGeometry(0.145, 0.215);
+    transformGeometry(p, [0.008, 0.245, 0], [0, (i * Math.PI) / 2 + 0.4, 0]);
+    smokePlanes.push(p);
+  }
+  const smokePlumeMesh = new THREE.Mesh(mergeGeometries(smokePlanes), materials.smokePlume);
+  smokePlumeMesh.name = 'torch_smoke_plume';
+  smokePlumeMesh.castShadow = false;
+  smokePlumeMesh.receiveShadow = false;
+  flameGroup.add(smokePlumeMesh);
 
   root.add(flameGroup);
 
@@ -321,6 +334,7 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   light.userData.lightGroup = 'torch';
   outerFlameMesh.castShadow = false;
   coreFlameMesh.castShadow = false;
+  smokePlumeMesh.castShadow = false;
 
   const flickerStream = hashString('hands.torch.flicker');
   const update = (timeSeconds: number, lit = true): void => {

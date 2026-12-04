@@ -516,24 +516,72 @@ export function createCanvasCuffTextures(seed: number, size = 128): PbrTextureSe
   };
 }
 
-/** Deterministic teardrop flame alpha/color texture (for torch flame layers). */
-export function createFlameTexture(size = 64): THREE.DataTexture {
+/** Deterministic organic multi-tongue flame texture (128x128, seeded turbulence, T-A DS T1). */
+export function createFlameTexture(size = 128, seed = 20261202): THREE.DataTexture {
+  const salt = hashInts(seed >>> 0, hashString('hands.flame'));
+  const gA = coarseGrid(seed >>> 0, salt, 6);
+  const gB = coarseGrid(seed >>> 0, salt ^ 0x3c91, 14);
   const data = new Uint8Array(size * size * 4);
   for (let y = 0; y < size; y++) {
     // v = 0 at bottom (base), v = 1 at top (tip)
     const v = 1 - (y + 0.5) / size;
     for (let x = 0; x < size; x++) {
-      const u = ((x + 0.5) / size) * 2 - 1;
-      const width = Math.max(0.05, Math.sin(Math.pow(v, 0.65) * Math.PI) * (1 - v * 0.45));
-      const d = Math.hypot(u / width, (v - 0.35) / 0.65);
-      const a = Math.max(0, 1 - d);
-      const smooth = a * a * (3 - 2 * a);
-      const core = Math.max(0, 1 - d * 1.65);
+      const uRaw = ((x + 0.5) / size) * 2 - 1;
+      const nA = sampleGrid(gA, 6, (uRaw * 0.5 + 0.5), v * 0.85) * 2 - 1;
+      const nB = sampleGrid(gB, 14, (uRaw * 0.5 + 0.5), v * 1.15) * 2 - 1;
+      // Gentle S-curve wind lick + upper multi-tongue warp
+      const sway = (0.12 * Math.sin(v * 4.2) + nA * 0.22 + nB * 0.11) * Math.pow(v, 0.7);
+      const u = uRaw - sway;
+      // Full base hugging the burlap crown, tapering into licking tongues near v = 0.7..1.0
+      const baseEnv = Math.sin(Math.pow(Math.max(0.001, v), 0.55) * Math.PI);
+      const tongueMod = 1 + (nA * 0.28 + nB * 0.22) * Math.pow(v, 0.85);
+      const width = Math.max(0.04, (0.62 * baseEnv * (1 - v * 0.34)) * tongueMod);
+      const d = Math.hypot(u / width, (v - 0.34) / 0.64);
+      const lickCut = Math.max(0, 1 - d + nB * 0.14 * v);
+      const smooth = Math.min(1, lickCut * lickCut * (3 - 2 * Math.min(1, lickCut)));
+      // Incandescent yellow-white core concentrated in lower-center of flame
+      const coreD = Math.hypot(u / Math.max(0.04, width * 0.55), (v - 0.22) / 0.38);
+      const core = Math.max(0, 1 - coreD);
+      const coreS = core * core * (3 - 2 * core);
       const o = (y * size + x) * 4;
-      data[o] = clampByte(255 * Math.min(1, smooth * 1.25));
-      data[o + 1] = clampByte(255 * Math.min(1, smooth * 0.55 + core * 0.65));
-      data[o + 2] = clampByte(255 * Math.min(1, core * 0.72));
-      data[o + 3] = clampByte(255 * smooth);
+      // Rich fire gradient: incandescent cream core -> golden amber -> deep orange-red tips
+      const r = Math.min(1, smooth * 1.35);
+      const g = Math.min(1, smooth * (0.68 - v * 0.36) + coreS * 0.72);
+      const b = Math.min(1, coreS * 0.78 + Math.max(0, smooth - 0.75) * 0.12);
+      data[o] = clampByte(255 * r);
+      data[o + 1] = clampByte(255 * g);
+      data[o + 2] = clampByte(255 * b);
+      data[o + 3] = clampByte(255 * Math.min(1, smooth * 1.05));
+    }
+  }
+  return makeDataTexture(data, size, size, true, false);
+}
+
+/** Deterministic soft rising soot-smoke wisp texture above the torch flame (T-A DS T1). */
+export function createSmokeTexture(size = 128, seed = 20261202): THREE.DataTexture {
+  const salt = hashInts(seed >>> 0, hashString('hands.smoke'));
+  const gA = coarseGrid(seed >>> 0, salt, 5);
+  const gB = coarseGrid(seed >>> 0, salt ^ 0x71b3, 12);
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    const v = 1 - (y + 0.5) / size; // 0 at bottom (above flame tip), 1 at top (dissipated)
+    for (let x = 0; x < size; x++) {
+      const uRaw = ((x + 0.5) / size) * 2 - 1;
+      const nA = sampleGrid(gA, 5, uRaw * 0.5 + 0.5, v) * 2 - 1;
+      const nB = sampleGrid(gB, 12, uRaw * 0.5 + 0.5, v) * 2 - 1;
+      const drift = 0.16 * v + nA * 0.25;
+      const u = uRaw - drift;
+      const radius = 0.28 + v * 0.42;
+      const radial = Math.max(0, 1 - Math.abs(u) / radius);
+      const vertEnv = Math.sin(Math.pow(v, 0.7) * Math.PI);
+      const wisp = Math.max(0, radial * vertEnv * (0.65 + 0.35 * (nA * 0.6 + nB * 0.4)));
+      const a = Math.min(1, wisp * wisp * 1.45);
+      // Warm-tinted dark charcoal soot near base, cooler soft gray higher up
+      const o = (y * size + x) * 4;
+      data[o] = clampByte(42 + (1 - v) * 16);
+      data[o + 1] = clampByte(38 + (1 - v) * 10);
+      data[o + 2] = clampByte(35 + (1 - v) * 6);
+      data[o + 3] = clampByte(255 * a);
     }
   }
   return makeDataTexture(data, size, size, true, false);
@@ -566,6 +614,7 @@ export class HandsMaterialLibrary {
   readonly emberGlow: THREE.MeshStandardMaterial;
   readonly flameOuter: THREE.MeshBasicMaterial;
   readonly flameCore: THREE.MeshBasicMaterial;
+  readonly smokePlume: THREE.MeshBasicMaterial;
   readonly brushBristle: THREE.MeshStandardMaterial;
 
   constructor(seed: number, textureSize = 128) {
@@ -593,8 +642,10 @@ export class HandsMaterialLibrary {
     const headdress = regSet(createMaskHeaddressTextures(this.seed, textureSize));
     const skin = regSet(createExplorerSkinTextures(this.seed, textureSize));
     const cuff = regSet(createCanvasCuffTextures(this.seed, textureSize));
-    const flameTex = createFlameTexture(64);
+    const flameTex = createFlameTexture(128, this.seed);
     this.textures.push(flameTex);
+    const smokeTex = createSmokeTexture(128, this.seed);
+    this.textures.push(smokeTex);
 
     this.charredWood = regMat(new THREE.MeshStandardMaterial({
       name: 'hands_charred_wood',
@@ -773,10 +824,20 @@ export class HandsMaterialLibrary {
     this.flameCore = regMat(new THREE.MeshBasicMaterial({
       name: 'hands_flame_core',
       map: flameTex,
-      color: new THREE.Color('#fff2b8'),
+      color: new THREE.Color('#fff4c4'),
       transparent: true,
       opacity: 0.96,
       blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    }));
+
+    this.smokePlume = regMat(new THREE.MeshBasicMaterial({
+      name: 'hands_smoke_plume',
+      map: smokeTex,
+      color: new THREE.Color('#38322c'),
+      transparent: true,
+      opacity: 0.36,
       depthWrite: false,
       side: THREE.DoubleSide,
     }));

@@ -30,7 +30,7 @@ interface MpfbGripSpec {
 export const UPRIGHT_GRIP_ROLL = 1.25;
 export const UPRIGHT_GRIP_YAW = 0.22;
 export const UPRIGHT_GRIP_PITCH = 0.10;
-export const UPRIGHT_GRIP_CENTRE: readonly [number, number, number] = [-0.004, -0.034, -0.066];
+export const UPRIGHT_GRIP_CENTRE: readonly [number, number, number] = [0.002, -0.028, -0.058];
 
 const MPFB_GRIP_SPECS: Record<HandGripPose, MpfbGripSpec> = {
   relaxed: {
@@ -40,16 +40,16 @@ const MPFB_GRIP_SPECS: Record<HandGripPose, MpfbGripSpec> = {
     thumb: [0.14, 0.12, -0.10, 0.18, 0.14],
   },
   torch: {
-    f01: [0.96, 1.06, 1.14, 1.20],
-    f02: [0.92, 1.00, 1.06, 1.10],
-    f03: [0.54, 0.58, 0.62, 0.66],
-    thumb: [0.36, 0.28, -0.22, 0.42, 0.36],
+    f01: [1.18, 1.24, 1.28, 1.32],
+    f02: [1.14, 1.18, 1.22, 1.24],
+    f03: [0.68, 0.72, 0.74, 0.76],
+    thumb: [0.58, 0.38, -0.34, 0.56, 0.46],
   },
   prybar: {
-    f01: [1.08, 1.16, 1.22, 1.28],
-    f02: [1.02, 1.08, 1.12, 1.16],
-    f03: [0.58, 0.62, 0.66, 0.70],
-    thumb: [0.42, 0.32, -0.26, 0.48, 0.40],
+    f01: [1.32, 1.38, 1.42, 1.46],
+    f02: [1.26, 1.30, 1.34, 1.38],
+    f03: [0.76, 0.80, 0.84, 0.86],
+    thumb: [0.66, 0.44, -0.38, 0.64, 0.52],
   },
   disc: {
     f01: [0.46, 0.52, 0.56, 0.62],
