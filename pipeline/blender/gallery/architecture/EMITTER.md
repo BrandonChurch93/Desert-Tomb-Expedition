@@ -194,3 +194,28 @@ across, 0.70 m deep, full height) reached to 0.27 m from the wall and cut the to
 lighter on the right (luminance 0.0089) than on the left (0.0042). STATED: 0.45 is a slimmer guess at a standing king
 (0.36 m by 0.45 m), not a measure of one; the wall behind each king should be judged again when his model stands in
 the bake (`ARCH_KINGS`).
+
+## Follow-up 14: torch 4 without soffit glows, wall fills of one torch (in work)
+
+The ninth landing (main `909beef`) set `look.json`'s glow from 0.05 to 0.15 and the live torches' specular scale from
+0.08 to 0.22. MEASURED with the sheets of `f69e8aa` unchanged under it (`gallery.look`, median L*, `LOOK` / under the
+landing before / under this one): soffits 21.80 / 19.52 / 24.70; ceiling 9.96 / 9.18 / 12.28; upper walls 6.09 / 5.52 /
+6.65; far floor 41.35 / 37.12 / 33.85. Along the hall (median luminance ours / `LOOK`): soffits 0.95 at z -76 to
+-77.35, 1.40 to -79.1, 1.12 to -80.85, 1.48 to -82.6, 2.47 to -84.35, 6.5 to -86.1, 3.9 to -89; the aisle's floor 0.79
+at z -86.1 to -89, 0.65 to -93, 0.72 to -97; the walls behind the first kings 1.70 left, 0.83 right.
+
+A glow's seventh entry may now also name one torch by side and number (`'right_2'`).
+
+| light (height over the fire, radius, watts, reach, toward the aisle, along the hall) | torches | change, and what it stands for in `LOOK` |
+|---|---|---|
+| 2.00, 0.20, 65, 2.2, 0.90 | all but 4 | 90 W before, every torch: the pool over each flame was over `LOOK`'s; overhead `LOOK` is dark from torch 4 on |
+| 2.60, 0.12, 30, 1.1, 0.95 | all but 4 | 35 W before, every torch |
+| 2.00, 0.20, 45, 2.2, 0.90, +1.75 and -1.75 | all but 4 | +1.75 burned for torch 4 too before |
+| 2.00, 0.20, 150, 2.2, 0.90, +0.70 | 2 | 130 W before |
+| 2.00, 0.20, 90, 2.2, 0.90, +1.75 | 2 | as it was; the torch-2 light at -1.75 (50 W) is out |
+| -0.50, 0.25, 25 / 65 / 65, 5.0, 3.40, -3.00 / -6.15 / -9.65 | 4 | 30 W at the last two before: the sand's light past the last flame |
+| 0.60, 0.15, 8, 1.5, -0.50 (0.5 m before the wall), +1.09 and +2.61 | right 2 | new: two small fills in the gaps between the first right king and his pillars, for `LOOK`'s lighter wall there |
+
+STATED: with these torch 4 lights the beams over it by its flame's own lights only; what is left overhead past it
+(z under -86.1) is that flame's light at 4.7 m and more and the sand's bounce. No light of this script takes it lower
+without a shorter reach of the flame itself, which `LOOK`'s lit floor at z -93 to -97 speaks against.

@@ -580,3 +580,14 @@ In work; nothing here is called built. Take baked from 14:57 (bake13: sixteen to
 - Lumps: of the five lumps before the broken plinth only the large block (0.34 m) stays; the four smaller, three of
   which showed dark under-edges where they stood in the sand, are out.
 - Not begun: a full bake with other kings' models (`ARCH_KINGS`); KTX2 and levels of detail (they wait, by the lead).
+
+## Follow-up 14 (in work)
+
+- Main `909beef` (ninth landing) merged; its copies of the hall's assets were of the take before and the files stand as
+  in `f69e8aa`. The landing changed `look.json` (glow 0.05 to 0.15, the live torches' specular scale 0.08 to 0.22):
+  "before" in this round's tables is `f69e8aa` drawn again under it.
+- Maps, all painted before the bake began, nothing after: plinth faces 1.09 to 1.03; the ceiling's field [17, 36, 57]
+  to [16, 33, 56]; the walls' field [30, 46, 82] to [28, 43, 70], the dado [78, 44, 38] to [62, 40, 36].
+- Bake: torch 4 without soffit glows, the others' a third weaker; floor lights past torch 4 stronger and a third one;
+  two small fills by the first right king (table in `EMITTER.md`).
+- Not begun: a full bake with other kings' models (`ARCH_KINGS`); KTX2 and levels of detail (they wait, by the lead).
