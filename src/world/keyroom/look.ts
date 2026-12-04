@@ -19,7 +19,7 @@ export const KEYROOM_LOOK_COBWEB_LINEAR: readonly [number, number, number] = GAL
  */
 export const KEYROOM_LOOK = {
   /** Lift on the torches' light (fires.kinds.wallTorch gives 3.6): the still measured a third darker than S07. */
-  torchLift: 1.8,
+  torchLift: 2.8,
   patinaMetalness: 0.22,
   patinaRoughness: 0.62,
   /** Cool grey-tan over the Blender-made ochre stone, so firelit stone reads pale gold as in S07, not orange. */
@@ -37,7 +37,7 @@ export const KEYROOM_LOOK = {
   flameScale: 1.7,
   /** Hanging dust before the far door: number of soft puffs, the opacity of one, and the share of the fire colour. */
   doorHazePuffs: 34,
-  doorHazeOpacity: 0.03,
+  doorHazeOpacity: 0.02,
   doorHazeShare: 0.6,
   /** Lift (linear RGB) on the baked dark bronze of the key and the gear pair, toward S07's lit green crust. */
   heroPatinaLift: [1.0, 1.6, 1.4] as readonly [number, number, number],
@@ -49,6 +49,11 @@ export const KEYROOM_LOOK = {
    * Where a torch's light sits in its own fire: out from the wall and up from the head (m). At the head itself,
    * 0.1 m from the wall, the wall behind burnt out to white and the flame drew on white, unseen.
    */
+  /**
+   * A fire is a body, not a point: stone nearer than this to a torch's fire takes d²/(d²+r²) of the point light's
+   * strength (m), so the wall behind a torch glows and does not burn out to white.
+   */
+  fireBodyRadiusM: 0.9,
   fireLightOutM: 0.06,
   fireLightUpM: 0.16,
   /** The key leans on its two rests with its face toward the way in, as S07 shows it (radians from flat). */
@@ -315,6 +320,7 @@ uniform vec3 krSlabMin;
 uniform vec3 krSlabMax;
 uniform vec4 krFireA;
 uniform vec4 krFireB;
+const float KR_FIRE_BODY2 = ${(KEYROOM_LOOK.fireBodyRadiusM * KEYROOM_LOOK.fireBodyRadiusM).toFixed(4)};
 float krInSlab(vec3 p, vec3 q) {
   vec3 d = q - p;
   vec3 s = mix(vec3(-1.0), vec3(1.0), step(vec3(0.0), d));
@@ -334,12 +340,12 @@ float krShade(vec3 nW) {
   float da = max(dot(la, la), 0.04);
   float wa = krFireA.w * max(dot(nW, la) * inversesqrt(da), 0.0) / da;
   w += wa;
-  lit += wa * (1.0 - smoothstep(0.0, 0.3, krInSlab(vKrWorld, krFireA.xyz)));
+  lit += wa * (1.0 - smoothstep(0.0, 0.3, krInSlab(vKrWorld, krFireA.xyz))) * (da / (da + KR_FIRE_BODY2));
   vec3 lb = krFireB.xyz - vKrWorld;
   float db = max(dot(lb, lb), 0.04);
   float wb = krFireB.w * max(dot(nW, lb) * inversesqrt(db), 0.0) / db;
   w += wb;
-  lit += wb * (1.0 - smoothstep(0.0, 0.3, krInSlab(vKrWorld, krFireB.xyz)));
+  lit += wb * (1.0 - smoothstep(0.0, 0.3, krInSlab(vKrWorld, krFireB.xyz))) * (db / (db + KR_FIRE_BODY2));
   return w > 1e-6 ? lit / w : 1.0;
 }`,
       )
