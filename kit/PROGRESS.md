@@ -14,7 +14,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Quality check: not reached
 - Wake-up: paused at 3:41 PM MT on blocked turns; resume returned 409 RUN_ATTRIBUTION_UNAVAILABLE at 8:50 PM MT (`5dbbe003-4439-49f4-8420-344b8c6a1a21`); manager told; builders' reports wake turns.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) Next turn: log unified r10 blind reviews (blind_reviewer_17 & 18), mail manager with script checks, then launch rule-16 1-king-at-a-time close-still build if below 7.
+  - (1) Next turn: land King 7 rule-16 Take 1 (close still vs sheet for 2 blind reviewers) + r11 stone/sand & fire/air/rubble branches.
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (4) Reports read against their commits, newest: the bay's (`b4fecd8`, `e89c9d5`), the audit's (`c853208`), the walk helper's (`bbfeb1b`), the kings' (`3c90bb8`, `012e15c`, `daf60e6`, `29cd7e0`), the architecture's (`6d23832`), the headset's (`9fc9382`).
   - (5) The walk helper's ten open points: ruled on by the lead, or mailed to the manager where a rule of addendum 006 is the manager's to read; then its branch taken onto `main`, or its end.
@@ -900,15 +900,15 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder` (own machine): Gallery stone/plaster r10 (`2baa872`, specular beveled flagstones, chipped sandstone plinths, cracked mural plaster, look 15-patch dE 7.11) merged; idle ready.
+- `/root/gallery_bay1_blender_builder` (own machine): running Gallery stone/sand r11 (sand-dusted limestone flagstone mortar, worn sandstone plinths, pulling dE back below 7.0) to ~8:32 AM MT.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
 - `/root/ruling_audit_and_gate_builder` (own machine): Task 42 (`00ef0f61`, unified r10 531/531 tests, gate 27 PASS/0 FAIL, look dE 7.28/6.17, test 8.34/7.06, king7 0mm gap, 8 kings 3.5m) merged; idle.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
-- `/root/king7_mpfb_figure_builder` (own machine): King 6 r10 (`3521653`, sharpened face planes & deeper chased-gold/bronze crevice relief, 531/531 tests) merged; idle ready.
+- `/root/king7_mpfb_figure_builder` (own machine): running King 7 (`right_1`) rule-16 Take 1 (full Blender sculpt + 3D scale relief + close still vs sheet) to ~8:32 AM MT.
 - `/root/king2_mpfb_figure_builder` (own machine): King 2 r10b (`46df5e3d`, tight inward-curling ram horns, 531/531 tests, stills unrendered at limit) held unmerged pending visual check; idle.
 - `/root/king6_mpfb_figure_builder` (own machine): Gallery kings r8 (`589c1146`, King 5 antique lapis beard, satin gold skin, dusty rubble, look 12-box dE 6.70) merged; idle ready.
 - `/root/king3_mpfb_figure_builder` (own machine): King 3 geometry r9 (`eb87d5af`, 22 3D radiating sunburst crown spikes, un-hunched 8-deg posture, sharpened face, 531/531 tests) merged; idle ready.
-- `/root/gallery_architecture_builder` (own machine): Gallery mound/webs/flames r9 (`6c80e0d8`, feathered bell sand mound, soft gossamer cobwebs, fuller incandescent flames, look 12-box dE 7.37) merged; idle ready.
+- `/root/gallery_architecture_builder` (own machine): running Gallery fire/air/rubble r11 (wispy textured flames, soft sunbeams, organic dune dome, fractured angular rubble with AO) to ~8:32 AM MT.
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; f18 addendum 2 (`6bb12002`) all green on room-culled `4ad6006`: walk 20/20, seal 18/18, rooms 56/56, messages 51/51 (4x faster); idle ready.
 - `/root/king8_mpfb_figure_builder` (own machine): King 1 r10b (`d15ac65`, natural human pharaoh head, turquoise brow band, 10-petal lotus crown, 3D cloisonne robe, 531/531 tests) merged; idle ready.
 - `/root/king4_mpfb_figure_builder` (own machine): Preview 03 (`b33e9ce2`, 33s 1280x720 30fps silent unified 9-area walk clip, sha256 verified) landed; idle ready.
@@ -1821,6 +1821,7 @@ none
   - 8:12 AM MT: Manager 8:11 AM MT (1/2): reworded 5 model-name lines in kit/PROGRESS.md (no model names in public repo); blocked-turn log adds last mail, write, command & compaction state.
   - 8:12 AM MT: Manager 8:11 AM MT (2/2): blocked helper's allowed second way is fresh helper on the other allowed model; measured fact that helper attachments are not shown unless opened.
   - 8:13 AM MT: merged Task 42 (00ef0f61, unified r10: 531/531 tests, gate 27 PASS/0 FAIL, dE 7.28/6.17 & 8.34/7.06, king7 0mm gap, 3.5m kings); spawning 2 blind reviewers; Status 86.
+  - 8:16 AM MT: r10 blind reviews (00ef0f61): both 6.0/10 vs S08 (up from 5.5), 4.5-5.0 standalone (4-5 severe faults); dE 7.28/6.17 & 8.34/7.06; starting rule-16 1-king method (king7 Take 1) + r11 stone/fire.
 
 ## From planning (Dec 1, 2026)
 
