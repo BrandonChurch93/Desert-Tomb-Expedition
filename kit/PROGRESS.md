@@ -888,7 +888,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/gallery_architecture_builder` (own machine): `agent/gallery-architecture` at `45391db` (right wall 8.06/8.06, far floor 38.99); f17 to ~11:57 PM MT (far floor 41.35, flame soffits 21.56).
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; `agent/headset-session` at `0a811e8` (walk/seal pass, open-crate check caught); follow-up 15 to ~11:45 PM MT (mend & rooms 1-3).
 - `/root/king8_mpfb_figure_builder` (own machine): Dig Camp & Tomb Front r1 (`31c8818`) verified; r2 on `agent/camp-blender` to ~11:57 PM MT (MPFB guardians, zero bake bleed, cliffs).
-- `/root/king4_mpfb_figure_builder` (own machine): Hero Tools r1 (`0ac59fe`, Torch/Prybar/Solar Disc, 387/387 tests) DONE; pivoting to Escape & Collapse (`SR3 12`, `SR4 13a/b`) on `agent/escape-blender` to ~12:03 AM MT.
+- `/root/king4_mpfb_figure_builder` (own machine): Escape & Collapse r1 (`e32f745`, 7,918 tris, 386/386 tests) verified; r2 on `agent/escape-blender` to ~12:15 AM MT (merge main, warm chiseled ashlar, hide stand-in toppler).
 
 ## Rounds
 
@@ -1698,6 +1698,7 @@ none
   - 11:10 PM MT: prepared Status 63 (WIP 113-115: calibrated 8-king hall 45391db, MPFB hands r2 in-world, Hero Tools beauty, LOOK, Preview 02); 2.0 GB free; 10/10 builders active.
   - 11:14 PM MT: verified & inspected Burial Chamber r1 (1830b8d, 4,438 tris, 390/390 tests, 4/4 sha256 match); hammered gold & sarcophagus strong; dispatched r2 (organic trench flames, remove flat smoke quads, pier jambs).
   - 11:25 PM MT: landed thirteenth gallery landing (bb390b8 from Task 27 fb566021: 16/16 real kings, Scorpion r3, MPFB Hands r2, Hero Tools r1, 388/388 tests, dist-check PASS, 4/4 sha256); redeployed private copy (unauth refused); dispatched Task 28.
+  - 11:27 PM MT: verified & inspected Escape & Collapse r1 (e32f745, 7,918 tris, 386/386 tests, 4/4 sha256 match); dispatched r2 (merge 16-king main, warm chiseled sandstone ashlar blocks, replace stand-in toppler).
 
 ## From planning (Dec 1, 2026)
 
