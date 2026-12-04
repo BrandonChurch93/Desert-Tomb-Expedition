@@ -492,7 +492,7 @@ def blade_pt(r, th, side):
 def blade_uv(p, side):
     u = 0.02 + 0.72 * (p[0] + A_BLADE) / (2 * A_BLADE)
     v = (p[1] + BLADE["size"][1] / 2 + 0.07) / (BLADE["size"][1] + 0.14)
-    return (u, 0.52 + 0.46 * v) if side > 0 else (u, 0.02 + 0.46 * v)
+    return (u, 0.635 + 0.345 * v) if side > 0 else (u, 0.27 + 0.345 * v)
 for side in (1.0, -1.0):
     for i in range(NR):
         for j in range(NT):
@@ -508,7 +508,7 @@ for j in range(NT):                                              # the cutting e
     t0, t1 = math.pi * j / NT, math.pi * (j + 1) / NT
     ps = [blade_pt(1.0, t0, 1.0), blade_pt(1.0, t1, 1.0), blade_pt(1.0, t1, -1.0), blade_pt(1.0, t0, -1.0)]
     m.face(ps, [blade_uv(p, 1.0) for p in ps], M_BLADE)
-yoke_uv = lambda p: (0.76 + 0.22 * ((p[1] - Y_BLADE_TOP + 0.02) / 0.24 + (p[2] + 0.05) / 0.4), 0.02 + 0.96 * (p[0] + A_BLADE) / (2 * A_BLADE))
+yoke_uv = lambda p: (0.76 + 0.22 * ((p[1] - Y_BLADE_TOP + 0.02) / 0.24 + (p[2] + 0.05) / 0.4), 0.27 + 0.71 * (p[0] + A_BLADE) / (2 * A_BLADE))
 def yoke_box(lo, hi):
     (x0, y0, z0), (x1, y1, z1) = lo, hi
     c = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0), (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]
@@ -612,7 +612,8 @@ for k in range(len(prof) - 1):
         a0, a1 = 2 * math.pi * s / SEG, 2 * math.pi * (s + 1) / SEG
         ps = [(ra * math.cos(a0), ya, ra * math.sin(a0)), (ra * math.cos(a1), ya, ra * math.sin(a1)),
               (rb * math.cos(a1), yb, rb * math.sin(a1)), (rb * math.cos(a0), yb, rb * math.sin(a0))]
-        uvs = [(0.02 + 0.96 * (s + d) / SEG, 0.98 + 0.96 * yy) for d, yy in ((0, ya), (1, ya), (1, yb), (0, yb))]
+        # the spike lies along the sheet's lower strip (v 0.02..0.24), clear of the blade's part above it
+        uvs = [(0.02 - 0.96 * yy, 0.02 + 0.22 * (s + d) / SEG) for d, yy in ((0, ya), (1, ya), (1, yb), (0, yb))]
         m.face(ps, uvs, M_SPIKE)
 spike = m.finish(smooth=True)
 
@@ -638,9 +639,15 @@ def tile_plane(name, size_m, mat):
     return ob
 
 
+ONLY = [s for s in os.environ.get("BK_ONLY", "").split(",") if s]   # e.g. BK_ONLY=metal: keep the other sets' sheets
+
+
 def bake_set(set_name, objs, mats, size):
     files = {}
     for kind in ("albedo", "normal", "orm"):
+        if ONLY and set_name not in ONLY and os.path.exists(os.path.join(OUT, "%s_%s.png" % (set_name, kind))):
+            print("BK kept", set_name, kind)
+            continue
         img = bpy.data.images.new("bk_%s_%s" % (set_name, kind), size, size, alpha=False)
         img.colorspace_settings.name = "sRGB" if kind == "albedo" else "Non-Color"
         for mat in mats:

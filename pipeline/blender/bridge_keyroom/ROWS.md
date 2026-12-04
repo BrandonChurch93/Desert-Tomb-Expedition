@@ -1,0 +1,65 @@
+# Blade Bridge and Key Room, Blender-made parts — round 1 (in work)
+
+State: in work. Branch `agent/bridge-keyroom-blender` (not for `main` as it stands: `pipeline/blender/` holds `bpy`).
+
+## Commands
+
+```
+B=.tools/blender-4.5.17-linux-x64/blender
+$B --background --python pipeline/blender/bridge_keyroom/build_bridge_keyroom.py      # models, maps, manifest
+BK_ONLY=metal $B --background --python pipeline/blender/bridge_keyroom/build_bridge_keyroom.py   # re-bake one set
+$B --background --python pipeline/blender/bridge_keyroom/render_beauty.py -- bridge out/work/stills/bridge_blender_beauty_r1.png
+$B --background --python pipeline/blender/bridge_keyroom/render_beauty.py -- keyroom out/work/stills/keyroom_blender_beauty_r1.png
+npm run still -- --view bridge.test --tier film --size 2720x1530 --name bridge_blender_r1
+npm run still -- --view keyroom.test --tier film --size 2720x1530 --name keyroom_blender_r1
+```
+
+## What is made
+
+| file under `public/assets/bridge_keyroom/` | what |
+| --- | --- |
+| `bridge.glb` | `bk_bridge_shell` (side walls, far wall with the doorway and its 1 m reveal, both ledges and their fronts down the shaft, ceiling), `bk_bridge_plank_0..4` (the deck's five parts), `bk_bridge_blade` (one for the four) |
+| `keyroom.glb` | `bk_keyroom_shell` (floor, four walls, both doorways, gear recess, fixed ceiling), `bk_keyroom_doorframes`, `bk_keyroom_pedestal`, `bk_keyroom_slab`, `bk_keyroom_spike` (one for the 45) |
+| `blocks_{albedo,normal,orm}.png` | 2048 px, a 4 m tile of sandstone blocks (4 across, 8 courses), repeats without a seam |
+| `slab_{albedo,normal,orm}.png` | 1024 px, a 2 m tile of plain worn sandstone, repeats without a seam |
+| `metal_{albedo,normal,orm}.png` | 1024 px, the blade (both faces, yoke, eyes) and the spike, each on its own part of the sheet |
+| `manifest.json` | triangles, draw calls, bytes, MB and sha256 of each file; `emissive: false` on every surface |
+
+The models carry no pictures inside; the maps are put on by `src/world/bridge_keyroom/loader.ts`. Soot, grime and
+the shaft's fall into dark ride on vertex colour (`COLOR_0`), since a tile cannot carry them.
+
+## Where the numbers come from
+
+Every place and size is read from `world/layout.json` by the build script: bounds of Areas 5 and 6, ledges, deck,
+blade (1.5 x 0.7 x 0.08), doorways (1.2 x 2.2, 1.0 x 2.0), pedestal (0.8 x 1.0 x 0.8), slab (3.0 x 0.45 x 2.5),
+gear recess. Cameras of the stills are the layout's P06 and P07. Block size (about 1.0 x 0.5 m) is chosen by eye
+from the approved picture; it is not measured.
+
+## Runtime
+
+`buildBridgeUnit` and `buildKeyroomUnit` call the loader in the browser only. The stand-ins that are replaced
+are hidden, not deleted; planks, blades, slab and spikes keep their runtime meshes and only change shape and
+surface, so swing, drop, break and descent run as before. Any failure (no file, a node missing) leaves the unit
+as built in code. `blenderReady` on each unit settles when that is decided; stills wait for it.
+
+The engine gained two views, `bridge.test` and `keyroom.test` (named in `config/showcase.json`, not built on
+`main` before), with the layout's cameras.
+
+## Where this differs from the order's words
+
+- The order names `area5_bridge` and `area6_keyroom`; the layout's ids are `"5"` and `"6"`, the units `bridge`
+  and `keyroom`.
+- The order says "hieroglyphic walls" for the key room. The approved picture SR1 07 shows plain sandstone blocks
+  with no carving. The picture wins: no hieroglyphs are made.
+
+## Not made in this round (the runtime's stand-ins stay)
+
+Pillars, the gilded door and its sun disc, fire bowls, chains, gears, the key, torches, cobwebs; baked light.
+The beauty render's bowls, torch heads and flames exist for that picture alone and are not exported.
+
+## Rows for `ASSETS.md`
+
+| asset | source | made by | licence |
+| --- | --- | --- | --- |
+| `public/assets/bridge_keyroom/*.glb` | made in this repo by script | `pipeline/blender/bridge_keyroom/build_bridge_keyroom.py` (Blender 4.5) | own work |
+| `public/assets/bridge_keyroom/*_{albedo,normal,orm}.png` | baked from procedural surfaces by the same script | same | own work |

@@ -84,21 +84,21 @@
    "repeat": false,
    "albedo": {
     "file": "metal_albedo.png",
-    "bytes": 790225,
-    "mb": 0.754,
-    "sha256": "e783bfd40379820c9861e4b97079e0865ea6845a650964325c97ca3a80519c67"
+    "bytes": 678690,
+    "mb": 0.647,
+    "sha256": "c557e495e447abb5bbc4d925c5c7bd07b89fd1a44c616c9e8a58cb8b28f1ff07"
    },
    "normal": {
     "file": "metal_normal.png",
-    "bytes": 896637,
-    "mb": 0.855,
-    "sha256": "3483c95eda5a97605a0de8bc476621906c27977fa06960f28f05d7bc3a16cbdc"
+    "bytes": 869582,
+    "mb": 0.829,
+    "sha256": "04e52692de6b3d08ad4cd7f00838c2f9d08d4d0f44b9a5c5d16800e62950a699"
    },
    "orm": {
     "file": "metal_orm.png",
-    "bytes": 790804,
-    "mb": 0.754,
-    "sha256": "ae8bd00a70300be9d52d0cb2b3fda0a1553d7d81b052634cfd0255534c55defb"
+    "bytes": 619192,
+    "mb": 0.591,
+    "sha256": "7ff7634bdd9ed43b444444c2180185349c130c204cb2aee98470cc2b17549769"
    }
   }
  },
@@ -107,7 +107,7 @@
    "file": "bridge.glb",
    "bytes": 170124,
    "mb": 0.162,
-   "sha256": "94578f7387d7b2615807cc81336dba4985bcb96e27a07c428148aa660a449d01",
+   "sha256": "cdd886b5a59953605abbb0d91e48bb39c55bf4eaf27634a243a445d2dceb608e",
    "parts": [
     {
      "node": "bk_bridge_shell",
@@ -177,7 +177,7 @@
    "file": "keyroom.glb",
    "bytes": 122068,
    "mb": 0.116,
-   "sha256": "16bad407a80e29a8fcfac2095e74f51d80686c6fb5b978816a8a804d70cb54db",
+   "sha256": "cc20e863b2a35adc888ef29ac5c637f406c8918af08de895d72258afbaafd3f4",
    "parts": [
     {
      "node": "bk_keyroom_shell",
@@ -228,6 +228,6 @@
    "drawCalls": 6
   }
  },
- "textureMb": 15.588,
+ "textureMb": 15.292,
  "glbMb": 0.278
 }

@@ -27,6 +27,7 @@ import {
   type BridgeTier,
 } from './spec';
 import { createBridgeTextureAtlas } from './textures';
+import { applyBridgeBlender, loadBridgeKeyroom, type BkApplied } from '../bridge_keyroom/loader';
 
 export interface BridgeBuildOptions {
   readonly seed?: number;
@@ -70,6 +71,11 @@ export interface BridgeUnitResult {
   readonly dispose: () => void;
   readonly getBudgetStats: () => BridgeBudgetStats;
   readonly setFiresLit: (litFlags: readonly boolean[], timeS?: number) => void;
+  /**
+   * Settles once the Blender-made parts (public/assets/bridge_keyroom) are on: true if they were put on,
+   * false if the unit stays as built in code (no window, a failed fetch, a missing node).
+   */
+  readonly blenderReady: Promise<boolean>;
 }
 
 const FLICKER_STREAM_PRIMARY = hashString('bridge.fires.flicker.primary');
@@ -363,13 +369,39 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
     meshes: geom.allMeshes.length,
   };
 
+  // In the browser the Blender-made shell, planks and blades are put on; any failure leaves the unit as it is.
+  // (Gated on window, as the gallery's loaders, so the Node tests see the unit as built in code.)
+  let disposed = false;
+  let blender: BkApplied | null = null;
+  const blenderReady: Promise<boolean> =
+    typeof window !== 'undefined'
+      ? loadBridgeKeyroom()
+          .then((loaded) => {
+            if (disposed) return false;
+            blender = applyBridgeBlender(
+              { group, meshes: geom.allMeshes, blades, breakableDeck },
+              loaded.bridge,
+              loaded.material,
+            );
+            return true;
+          })
+          .catch((err) => {
+            console.warn('[bridge.blender] load failed; the unit stays as built in code:', err);
+            return false;
+          })
+      : Promise.resolve(false);
+
   const dispose = (): void => {
+    disposed = true;
+    blender?.undo();
+    blender = null;
     for (const d of geom.disposables) d.dispose();
     materials.dispose();
     atlas.dispose();
   };
 
   return {
+    blenderReady,
     group,
     blades,
     breakableDeck,
