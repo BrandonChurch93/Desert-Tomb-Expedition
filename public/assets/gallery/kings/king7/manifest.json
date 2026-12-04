@@ -28,7 +28,7 @@
         "UVLightmap"
       ],
       "bytes": 1947476,
-      "sha256": "59a98b8f86949544ebe57c1704c125fe4135862752dc793be9d08d1a81faf12a"
+      "sha256": "b1a120c6b38bf964219ae1fe91cfe5c9751dd3367dad7cc40bff451003787ec5"
     },
     {
       "path": "public/assets/gallery/kings/king7/king7_albedo.png",
@@ -39,8 +39,8 @@
         2048
       ],
       "colourSpace": "sRGB",
-      "bytes": 2658560,
-      "sha256": "36132482d7f6106ad907212f2a471c778a831583e41479a4224cc215b9516cff"
+      "bytes": 3908010,
+      "sha256": "20f488f749f61d331b2f45be966bfb60a366ded1691df9a08dd275c265435015"
     },
     {
       "path": "public/assets/gallery/kings/king7/king7_normal.png",
@@ -51,8 +51,8 @@
         2048
       ],
       "colourSpace": "linear, tangent space, +Y",
-      "bytes": 3054385,
-      "sha256": "0d90dd0a87a7c5a16f3fcbfe0fd8272c27da600b0996c0a95fd70731e753e221"
+      "bytes": 4975777,
+      "sha256": "6607959f3998c5658e11e7d4bf6cdc5924c01444d7184fedd612c8e92801b61f"
     },
     {
       "path": "public/assets/gallery/kings/king7/king7_orm.png",
@@ -63,8 +63,8 @@
         2048
       ],
       "colourSpace": "linear: R occlusion, G roughness, B metal",
-      "bytes": 5024538,
-      "sha256": "d35a371958f8287fa04c4084f8cf1909b4e0eaf8b6f1570996545bcc2d7c3034"
+      "bytes": 5080147,
+      "sha256": "9bce9ab22572bb8b0efa23c5827da37e43bc2157a9632a8411301927c53368c3"
     },
     {
       "path": "public/assets/gallery/kings/king7/king7_fires_right2.png",
