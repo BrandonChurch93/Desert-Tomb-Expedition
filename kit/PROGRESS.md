@@ -876,7 +876,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder` (own machine): MPFB player hands on `agent/hands-mpfb` at `95696c9` (never merged, 9,860 tris, 7 grips); round 2 to ~11:47 PM MT (darker skin, smooth knuckles).
+- `/root/gallery_bay1_blender_builder` (own machine): MPFB hands r2 (`79e6df3`, 31,844 tris, smooth knuckles, flush straps) DONE; pivoting to Tomb Props & Relics Kit on `agent/props-blender` to ~12:07 AM MT.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
 - `/root/ruling_audit_and_gate_builder` (own machine): Task 26 landed (twelfth landing, 8/8 kings); Task 27 to ~11:56 PM MT (bays 5-8 real kings + Scorpion r3 + King 7 r19 + Hands).
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
@@ -1691,6 +1691,7 @@ none
   - 10:59 PM MT: prepared Status 62 (WIP 110-112: 8/8 real kings hall + Scorpion r3 in-world + King 7/6 close, LOOK, Preview 02); private copy live from b348fb5; 10/10 builders active.
   - 11:00 PM MT: verified & inspected Hero Tools r1 (0ac59fe: Torch 3,984 tris, Pry Bar 3,796 tris, Solar Disc 4,640 tris, 387/387 tests, 3/3 sha256 match, DONE); added to Task 27; pivoted builder to Escape & Collapse (agent/escape-blender).
   - 11:02 PM MT: verified & inspected Hero Mask r1 (eb529c1, MPFB CC0, 17,338 tris, 391/391 tests, 3/3 sha256 match); supplied r2 (side-flap star-net, mature weathered gold, bezel collar, clear world view).
+  - 11:05 PM MT: verified & inspected MPFB Hands r2 (79e6df3, 31,844 tris, smooth knuckles, grounded torch-lit skin, flush straps, 384/384 tests, 3/3 sha256 match, DONE); added to Task 27; pivoted builder to Tomb Props Kit (agent/props-blender).
 
 ## From planning (Dec 1, 2026)
 
