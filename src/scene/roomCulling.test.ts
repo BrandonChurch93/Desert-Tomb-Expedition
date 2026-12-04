@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import {
   applyRoomVisibility,
   computeRoomVisibility,
+  createRoomCullStack,
   CULL_ROOM_AREA_ID,
   CULL_ROOM_BOUNDS,
   CULL_ROOM_IDS,
@@ -420,6 +421,59 @@ describe('room culling: counts before and after (code-built scene)', () => {
     scene.applyRoomCulling([21.5, 0.4, 51.0], true);
     expect(lights.length).toBeGreaterThan(0);
     for (const l of lights) expect(l.layers.mask).toBe(1);
+    scene.dispose();
+  });
+
+  it('restores the outer camera room culling after a nested inner camera render (e.g. CubeCamera mid-frame)', () => {
+    const scene = new BlockoutScene(1);
+    const campGroup = scene.root.getObjectByName('area_1_camp');
+    expect(campGroup).toBeTruthy();
+
+    const firstDrawableIn = (root: THREE.Object3D): THREE.Object3D => {
+      let found: THREE.Object3D | null = null;
+      root.traverse((o) => {
+        if (!found && (o as THREE.Mesh).isMesh) found = o;
+      });
+      if (!found) throw new Error(`no mesh under ${root.name}`);
+      return found;
+    };
+    const campMesh = firstDrawableIn(campGroup!);
+
+    const frontCam = new THREE.PerspectiveCamera();
+    frontCam.position.set(4.589, 1.5, 28.553); // Area 2 (front) — frame 1768 walker eye
+    frontCam.updateMatrixWorld(true);
+
+    const galleryCubeCam = new THREE.PerspectiveCamera();
+    const galCenter = centreOf('gallery');
+    galleryCubeCam.position.set(galCenter[0], galCenter[1], galCenter[2]); // Area 7 (gallery) — zoneCubeCamera capture position
+    galleryCubeCam.updateMatrixWorld(true);
+
+    const pos = new THREE.Vector3();
+    const stack = createRoomCullStack<THREE.Camera>((cam) => {
+      cam.getWorldPosition(pos);
+      scene.applyRoomCulling([pos.x, pos.y, pos.z], true);
+    });
+
+    // Outer render begins from front: camp must be drawn.
+    stack.onBeforeRender(frontCam);
+    expect(stack.depth()).toBe(1);
+    expect(campMesh.layers.mask).toBe(1);
+
+    // Mid-frame nested CubeCamera render from gallery: camp is culled for the cube face.
+    stack.onBeforeRender(galleryCubeCam);
+    expect(stack.depth()).toBe(2);
+    expect(campMesh.layers.mask).toBe(0);
+
+    // Nested render finishes: outer front camera culling must be restored immediately.
+    stack.onAfterRender();
+    expect(stack.depth()).toBe(1);
+    expect(campMesh.layers.mask).toBe(1);
+
+    // Outer render finishes.
+    stack.onAfterRender();
+    expect(stack.depth()).toBe(0);
+    expect(campMesh.layers.mask).toBe(1);
+
     scene.dispose();
   });
 });

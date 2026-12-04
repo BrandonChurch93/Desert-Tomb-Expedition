@@ -1,7 +1,6 @@
 // The gate of Phase 3, The look sample (kit/08-BUILD-ORDER.md, Phase 3, "Done when").
 // Run by tools/gate.mjs, after the start check and the picture check.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import {
   exists,
@@ -11,6 +10,7 @@ import {
   sectionIsNone,
   statusLine,
 } from '../lib/checks.mjs';
+import { GATE_LONG_TIMEOUT_MS, formatRunFailure, runGateCommand as run } from '../lib/gate-run.mjs';
 
 export const REQUIRED_LOOK_KEYS = [
   'lightGroups',
@@ -32,16 +32,6 @@ export const REQUIRED_RECIPE_KEYS = [
 ];
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
-
-function run(root, cmd, args, timeoutMs = 180000) {
-  const r = spawnSync(cmd, args, {
-    cwd: root,
-    encoding: 'utf8',
-    timeout: timeoutMs,
-    maxBuffer: 64 * 1024 * 1024,
-  });
-  return { code: r.status, out: (r.stdout ?? '') + (r.stderr ?? '') };
-}
 
 function isNonEmptyDir(root, rel) {
   const p = join(root, rel);
@@ -673,7 +663,7 @@ export async function measureGalleryStandinsInFrame(
   } finally {
     await s.close();
   }
-  return { views: results };
+  return { code: s.code, views: results };
 }
 
 function formatStandinParts(parts, maxItems = 8) {
@@ -836,10 +826,11 @@ export default async function phase3({
   }
 
   // 6b. Rendered `standins` view check at gallery.look and gallery.test (after all 3 gallery loads join)
-  if (standinsProbe || (runCommands && exists(root, 'dist/index.html'))) {
+  if (standinsProbe || runCommands) {
     try {
       const probe = standinsProbe ?? (await measureGalleryStandinsInFrame(root));
       const viewRows = Array.isArray(probe?.views) ? probe.views : [];
+      const codeTag = typeof probe?.code === 'string' ? ` [code ${probe.code.slice(0, 12)}]` : '';
       const totalFlaggedPx = viewRows.reduce((acc, v) => acc + (v.flaggedPixels ?? 0), 0);
       const totalFlaggedMeshes = viewRows.reduce((acc, v) => acc + (v.totalVisibleMeshes ?? 0), 0);
       const summary = viewRows
@@ -849,17 +840,15 @@ export default async function phase3({
         )
         .join('; ');
       if (viewRows.length > 0 && totalFlaggedPx === 0 && totalFlaggedMeshes === 0) {
-        L.pass(`rendered standins in frame (gallery.look, gallery.test): 0 flagged pixels (${summary})`);
+        L.pass(`rendered standins in frame (gallery.look, gallery.test): 0 flagged pixels (${summary})${codeTag}`);
       } else {
         L.look(
-          `rendered standins in frame (gallery.look, gallery.test): ${totalFlaggedPx} flagged px across ${viewRows.length} view(s) — ${summary}`,
+          `rendered standins in frame (gallery.look, gallery.test): ${totalFlaggedPx} flagged px across ${viewRows.length} view(s) — ${summary}${codeTag}`,
         );
       }
     } catch (e) {
       L.look(`rendered standins check skipped due to error: ${e?.message ?? e}`);
     }
-  } else if (runCommands) {
-    L.look('rendered standins in frame (gallery.look, gallery.test): dist/index.html missing; run npm run build first');
   }
 
   // 7. Comparison / Review stop 1 stills and clips status (PASS/LOOK)
@@ -914,23 +903,26 @@ export default async function phase3({
   if (runCommands) {
     const tc = run(root, 'npm', ['run', 'typecheck']);
     if (tc.code === 0) L.pass('npm run typecheck green');
-    else L.fail(`npm run typecheck failed (exit ${tc.code})`);
+    else L.fail(formatRunFailure('npm run typecheck', tc));
 
-    const t = run(root, 'npm', ['test']);
+    const t = run(root, 'npm', ['test'], GATE_LONG_TIMEOUT_MS);
     if (t.code === 0) L.pass('npm test green');
-    else L.fail(`npm test failed (exit ${t.code})`);
+    else L.fail(formatRunFailure('npm test', t));
 
-    if (!existsSync(join(root, 'dist/index.html'))) {
-      const b = run(root, 'npm', ['run', 'build']);
-      if (b.code === 0 && existsSync(join(root, 'dist/index.html'))) {
-        L.pass('npm run build green (dist/ built cleanly)');
+    const { codeHash } = await import('../lib/record.mjs');
+    const { readDistCodeHash } = await import('../lib/serve.mjs');
+    const wantCode = codeHash(root);
+    if (readDistCodeHash(root) !== wantCode) {
+      const b = run(root, 'npm', ['run', 'build'], GATE_LONG_TIMEOUT_MS);
+      if (b.code === 0 && readDistCodeHash(root) === wantCode) {
+        L.pass(`npm run build green (dist/ built cleanly, code ${wantCode.slice(0, 12)})`);
       } else {
-        L.fail(`npm run build failed (exit ${b.code})`);
+        L.fail(formatRunFailure('npm run build', b));
       }
     }
 
     const dc = run(root, 'npm', ['run', 'dist-check']);
     if (dc.code === 0) L.pass('npm run dist-check green (no forbidden strings, allowed hosts only, valid THIRD-PARTY-NOTICES.txt)');
-    else L.fail(`npm run dist-check failed (exit ${dc.code})`);
+    else L.fail(formatRunFailure('npm run dist-check', dc));
   }
 }

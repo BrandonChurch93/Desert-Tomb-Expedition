@@ -4,11 +4,49 @@ import { readFile } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, normalize, extname } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { ROOT } from './record.mjs';
+import { ROOT, codeHash } from './record.mjs';
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.wasm': 'application/wasm', '.glb': 'model/gltf-binary', '.ktx2': 'image/ktx2', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8' };
 
-export async function serveDist({ dir = join(ROOT, 'dist') } = {}) {
+/** Reads the recorded build-input hash from dist/build-record.json, or null when missing/unreadable. */
+export function readDistCodeHash(root = ROOT) {
+  const indexHtml = join(root, 'dist', 'index.html');
+  const stamp = join(root, 'dist', 'build-record.json');
+  if (!existsSync(indexHtml) || !existsSync(stamp)) return null;
+  try {
+    const parsed = JSON.parse(readFileSync(stamp, 'utf8'));
+    return typeof parsed?.codeHash === 'string' ? parsed.codeHash : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Single freshness gate for dist/: rebuilds whenever dist/ is missing or its recorded
+ * build-input hash (dist/build-record.json) differs from the current hash over all build inputs.
+ * Never relies on file mtimes. Returns true when a rebuild ran, false when skipped.
+ */
+export function ensureBuilt(codeHashNow, { quiet = true, root = ROOT, runBuild } = {}) {
+  const want = codeHashNow ?? codeHash(root);
+  const have = readDistCodeHash(root);
+  if (have === want) return false;
+  if (runBuild) {
+    runBuild();
+  } else {
+    execFileSync('node', ['tools/build.mjs'], { cwd: root, stdio: quiet ? ['ignore', 'ignore', 'inherit'] : 'inherit' });
+  }
+  return true;
+}
+
+export async function serveDist({ dir = join(ROOT, 'dist'), ensureFresh = true, root = ROOT, quiet = true, code = null } = {}) {
+  let currentCode = code;
+  let rebuilt = false;
+  if (ensureFresh && dir === join(root, 'dist')) {
+    currentCode = currentCode ?? codeHash(root);
+    rebuilt = ensureBuilt(currentCode, { quiet, root });
+  } else if (currentCode === null) {
+    currentCode = readDistCodeHash(root);
+  }
   if (!existsSync(join(dir, 'index.html'))) throw new Error(`no built site at ${dir}: run npm run build first`);
   const server = createServer(async (req, res) => {
     try {
@@ -26,22 +64,5 @@ export async function serveDist({ dir = join(ROOT, 'dist') } = {}) {
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const port = server.address().port;
-  return { url: `http://127.0.0.1:${port}/`, close: () => new Promise((r) => server.close(r)) };
-}
-
-/** Builds dist/ when it is missing or older than the code/public assets (the record of the last build holds the code hash). */
-export function ensureBuilt(codeHashNow, { quiet = true, root = ROOT, runBuild } = {}) {
-  const indexHtml = join(root, 'dist', 'index.html');
-  const stamp = join(root, 'dist', 'build-record.json');
-  let have = null;
-  if (existsSync(indexHtml) && existsSync(stamp)) {
-    try { have = JSON.parse(readFileSync(stamp, 'utf8')).codeHash; } catch { /* not built */ }
-  }
-  if (have === codeHashNow) return false;
-  if (runBuild) {
-    runBuild();
-  } else {
-    execFileSync('node', ['tools/build.mjs'], { cwd: root, stdio: quiet ? ['ignore', 'ignore', 'inherit'] : 'inherit' });
-  }
-  return true;
+  return { url: `http://127.0.0.1:${port}/`, code: currentCode, rebuilt, close: () => new Promise((r) => server.close(r)) };
 }
