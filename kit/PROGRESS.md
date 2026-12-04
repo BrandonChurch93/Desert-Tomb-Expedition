@@ -883,7 +883,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/ruling_audit_and_gate_builder` (own machine): Task 24 running to ~10:20 PM MT on `agent/gallery-landing` (`c525462e` landed at `c7fe5b1`): pulling `a154f00`/`a57f55e`, tuning pillars, dust, walls.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): King 7 of `T-E`, MPFB route; `agent/king7-mpfb` at `bdec232` (never merged); round 18 running to ~10:30 PM MT (far-eye hidden skin, gold mark width).
-- `/root/king2_mpfb_figure_builder` (own machine): King 2 of `T-D`, MPFB route; `agent/king2-mpfb` at `ef43af1` (never merged to `main`); follow-up 16 running to ~9:55 PM MT (eyes/mouth, lapis beard, gold hollows).
+- `/root/king2_mpfb_figure_builder` (own machine): King 2 of `T-D`, MPFB route; `agent/king2-mpfb` at `3c2d5c3` (never merged); follow-up 17 to ~10:42 PM MT (sheet lapis beard, forehead, arms).
 - `/root/king6_mpfb_figure_builder` (own machine): King 6 of `T-E`, MPFB route; `agent/king6-mpfb` at `f816d82` (never merged); follow-up 16 to ~10:38 PM MT (moustache, lids, crown, bay1 prune).
 - `/root/king3_mpfb_figure_builder` (own machine): King 3 of `T-D`, MPFB route; `agent/king3-mpfb` at `e523cc5` (never merged); round 21 to ~10:37 PM MT (flat collar, gold, blade bands).
 - `/root/gallery_architecture_builder` (own machine): gallery architecture; `agent/gallery-architecture` at `f69e8aa` (never merged); follow-up 14 running to ~10:30 PM MT (right wall, soffits, floor, bake).
@@ -1666,6 +1666,8 @@ none
   - 9:34 PM MT: verified & inspected King 8 r1 (3a31d11, 56,312 tris, 2/2 sha256 match); supplied r2 to ~10:35 PM MT (deeper lapis, flatter band, face, mirror); 10/10 active.
   - 9:36 PM MT: verified & inspected King 3 r20 (e523cc5, 4/4 sha256 match); supplied r21 to ~10:37 PM MT (flat collar, gold/left arm, blade bands); 10/10 active.
   - 9:38 PM MT: verified & inspected bay1 f30 (59dc1ab, diagonal shafts + billowing dust) & King 6 f15 (f816d82); dispatched f31 & f16; prepared Status 57 (WIP 95-97).
+  - 9:41 PM MT: compaction, the sixty-fourth; the picture check passed. Cut ~9:29 PM MT; card read whole at 9:40 PM MT after opening stills and Status 57 (fault logged; no paid call or publish).
+  - 9:41 PM MT: verified & inspected King 2 f16 (3c2d5c3, 4/4 sha256 match); dispatched f17 to ~10:42 PM MT (sheet lapis beard, forehead/moustache, arm contrast); 10/10 active.
 
 ## From planning (Dec 1, 2026)
 
