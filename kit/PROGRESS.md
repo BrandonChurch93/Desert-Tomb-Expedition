@@ -1850,6 +1850,8 @@ none
   - 10:08 AM MT: freed 332 MB on lead disk (now 433 MB free): removed delivered out/work/attach/* copies, completed out/work/blind_* review copies, and out/work/sound-tmp scratch; planning untouched.
   - 10:14 AM MT: merged Task 45 unified r13 + King 7 Take 4 (d20c394: 531/531 tests, gate 26 PASS/0 FAIL, look dE 7.83/6.68, test dE 7.96/6.68 best); spawned 2 blind reviewers (10:14 AM MT).
   - 10:15 AM MT: r13 blind reviews (d20c394): 5.0-5.4 standalone, 5.8-6.2 vs S08, 4.0-4.5 vs LOOK (look dE 7.83/6.68, test 7.96/6.68); dispatched r14A atmosphere & r14B stone/plinths; Status 93 (10:15 AM MT).
+  - 10:19 AM MT: manager heads-up (10:18 AM MT): Addendum 010 (~1 h out) will update gallery layout.json to 9 kings/side (King 6/2 at door, King 3 leaning at left 2); nothing changed until on main.
+  - 10:19 AM MT: Round 14A updated: keep shattered stone look reusable, spend no work on King 3 rubble placement/pillar contact at left 3; 14A lighting/rays/cobwebs and 14B stone/plinths continue as dispatched.
 
 ## From planning (Dec 1, 2026)
 
