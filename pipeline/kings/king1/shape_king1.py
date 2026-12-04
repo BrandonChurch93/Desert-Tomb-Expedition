@@ -255,7 +255,7 @@ ax, az = ax0 * s, az0 * s
 # ---- 4. the leaves: two rows of thin, cupped, ribbed leaves that flare and part halfway up ----
 NU, NT = 12, 26
 y0 = band_top - 0.035 * s
-rows = [dict(rad=1.0, h=1.0, off=0.0), dict(rad=0.93, h=0.93, off=0.5)]     # the front row (one leaf faces forward), then the row behind it in the gaps
+rows = [dict(rad=1.0, h=1.0, off=0.0), dict(rad=0.84, h=0.93, off=0.5)]     # the front row (one leaf faces forward), then the row behind it in the gaps
 leaf_P, leaf_N, leaf_uvw, leaf_I, leaf_id = [], [], [], [], []
 nv = 0
 for ri, row in enumerate(rows):
@@ -265,10 +265,10 @@ for ri, row in enumerate(rows):
         w0 = 2 * np.pi / LEAVES_PER_ROW * 0.57                     # half width at the foot, a little over half a step: the feet lap
         u = np.linspace(-1, 1, NU + 1)[None, :].repeat(NT + 1, 0)
         t = np.linspace(0, 1, NT + 1)[:, None].repeat(NU + 1, 1)
-        prof = (1 + 0.22 * t) * (1 - t ** 2.8)                     # a broad leaf: full to past the middle, then an arch to a point
+        prof = (1 + 0.22 * t) * (1 - t ** 4.5)                     # a broad leaf: full to four fifths of its height, then round shoulders to a small point (T-D)
         phi = phi0 + u * w0 * prof / (1 + 0.30 * t ** 1.5)         # (the ring grows as it rises, so the angle shrinks)
         flare = (0.27 * t ** 1.5 + 0.05 * t ** 5) * az          # the leaves lean out and the tips curl (metres)
-        cup = 0.016 * s * (1 - u ** 2) * prof + 0.0045 * np.exp(-(u / 0.10) ** 2) * (1 - t ** 6)   # cupped, with a raised rib
+        cup = 0.026 * s * (1 - u ** 2) * prof + 0.0045 * np.exp(-(u / 0.10) ** 2) * (1 - t ** 6)   # cupped, with a raised rib
         for side in (0, 1):
             thick = 0.005 * (1 - u ** 4) * (1 - t ** 8)
             dirx, dirz = np.cos(phi), np.sin(phi)
