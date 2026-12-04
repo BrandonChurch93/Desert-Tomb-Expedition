@@ -1883,6 +1883,7 @@ none
   - 12:09 PM MT: inspected r17A Take 1 (87934619: look mean L 26.38 vs 26.43, test dE 8.00/7.19 -1.42, low cobwebs visible; Take 2 rendering ~12:16); Status 98 (12:10 PM MT).
   - 12:12 PM MT: merged Gallery r17B weathering (1afa6987: torch soot & plaster fissures, chipped dusty sandstone plinths, granular rippled sand, 531/531 tests); waiting on r17A Take 2 (~12:16) & King 2 Take 2 blind reviews.
   - 12:13 PM MT: King 2 Take 2 (1e9b7f6) blind reviews vs T-D: both 4.8/10 standalone & 5.6/10 closeness (+0.7/+0.8); dispatched Take 3 (face/beard sculpt, antique scales/mantle, feet/scroll).
+  - 12:13 PM MT: compaction, the seventy-ninth; the picture check passed. Cut ~12:13 PM MT, Dec 4, after King 2 T2 blind reviews (4.8/5.6) & Take 3 dispatch; card read whole first.
 
 ## From planning (Dec 1, 2026)
 
