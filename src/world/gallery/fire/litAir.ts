@@ -242,12 +242,12 @@ const ROLLING_DUST_FRAG = /* glsl */ `
       shapeMask = edgeX * botFade * topFade * pow(clamp(ndv, 0.0, 1.0), 1.15);
     }
 
-    float lightGain = (uMode > 1.5) ? clamp(lightSum * 1.90, 0.0, 0.42) : clamp(lightSum * 1.55, 0.0, 0.96);
+    float lightGain = (uMode > 1.5) ? clamp(lightSum * 2.05, 0.0, 0.50) : clamp(lightSum * 1.55, 0.0, 0.96);
     float alpha = billows * shapeMask * lightGain * uOpacity;
     if (alpha < 0.002) discard;
 
     // Warm golden-amber firelit desert dust in linear space (no greenish-tan shelf)
-    vec3 col = mix(vec3(0.92, 0.48, 0.12), vec3(1.00, 0.64, 0.20), clamp(lightSum * 1.05, 0.0, 1.0));
+    vec3 col = mix(vec3(0.96, 0.44, 0.08), vec3(1.00, 0.56, 0.14), clamp(lightSum * 1.05, 0.0, 1.0));
     gl_FragColor = vec4(col * alpha, alpha);
   }
 `;
@@ -498,7 +498,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       uniforms: {
         uTimeS: { value: 0 },
         uSeed: { value: (seed % 1000) * 0.7319 + 14.9 },
-        uOpacity: { value: 0.17 },
+        uOpacity: { value: 0.20 },
         uLayerPhase: { value: bi * 1.93 + 0.8 },
         uMode: { value: 1.0 },
         uTorchPos: { value: torchPositions },
@@ -530,7 +530,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       uniforms: {
         uTimeS: { value: 0 },
         uSeed: { value: (seed % 1000) * 0.7319 + 19.7 },
-        uOpacity: { value: 0.26 },
+        uOpacity: { value: 0.31 },
         uLayerPhase: { value: vi * 3.11 + 1.4 },
         uMode: { value: 2.0 },
         uTorchPos: { value: torchPositions },

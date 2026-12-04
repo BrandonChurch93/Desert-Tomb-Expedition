@@ -328,7 +328,7 @@ export function applyGalleryFireLight(
         irradiance += galleryLight * uGalleryGain;
         float galleryLum = dot( galleryLight, vec3( 0.3, 0.5, 0.2 ) );
         float galleryEnvWeight = mix( galleryLum / ( galleryLum + uGalleryEnv ), 1.0, uGalleryLocalCapture );
-        float galleryGlowScale = mix( 1.0, uGalleryGoldGlowScale, uGalleryLocalCapture );
+        float galleryGlowScale = mix( 1.0 - metalnessFactor * 0.72, uGalleryGoldGlowScale, uGalleryLocalCapture );
         // On local-capture kings, scale environment mirror on dielectric stone inlays independently of gold.
         float galleryStoneEnv = mix( 1.0, mix( uGalleryStoneEnv, 1.0, metalnessFactor ), uGalleryLocalCapture );
         radiance = radiance * galleryEnvWeight * galleryStoneEnv + galleryLight * uGalleryGlow * galleryGlowScale;`,
