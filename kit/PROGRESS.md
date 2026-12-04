@@ -1754,6 +1754,7 @@ none
   - 2:36 AM MT: prepared Status 73 (WIP 148-151, LOOK) with all 4 Gallery look-polish Round 2 branches merged onto main (187201e); Task 34 unified stills in work.
   - 2:48 AM MT: verified & inspected Task 34 unified cfea1c8 stills (519/519 tests, 4/4 sha256); spawned 2 fresh blind reviewers on neutral-named copies of gallery.look & gallery.test vs LOOK & S08.
   - 2:50 AM MT: both fresh blind reviewers scored cfea1c8 4/10 film-match, 5/10 standalone; logged gallery-1..8 in kit/FAULTS.md; dispatched 3 surgical r3 polish branches.
+  - 3:07 AM MT: compaction, the seventy-second; the picture check passed. Cut ~2:51 AM MT, Dec 4, right after logging gallery-1..8 in kit/FAULTS.md; card read whole first.
 
 ## From planning (Dec 1, 2026)
 
