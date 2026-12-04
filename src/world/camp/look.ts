@@ -14,20 +14,22 @@ export const CAMP_LOOK = {
     rippleScaleM: 0.14,
     rippleHeightM: 0.006,
     crestTurnDeg: 62,
-    colorLight: '#d4ae8a',
-    colorDark: '#b89578',
+    colorLight: '#d3b08e',
+    colorDark: '#b7977c',
     roughness: 0.92,
     normalScale: 1.0,
   },
   /** Layered red sandstone: colours of the beds, bed height, fissure spacing. */
   redRock: {
-    colorLight: '#775646',
-    colorDark: '#3c2620',
-    colorPale: '#95765f',
+    colorLight: '#6c5252',
+    colorDark: '#362426',
+    colorPale: '#8c7468',
     bedHeightM: 1.15,
     fineBedHeightM: 0.17,
     fissureSpacingM: 5.5,
     fissureDarkening: 0.7,
+    /** How far faces turned to the sun are held down (the cliff's own shade, staged in the material). */
+    ownShade: 0.8,
     roughness: 0.94,
   },
   /** Sun glare and ray fan in the dusty air, drawn round the sun's own direction only. */
@@ -215,13 +217,30 @@ float campN(vec2 p) {
   return mix(mix(campH(i), campH(i + vec2(1.0, 0.0)), f.x), mix(campH(i + vec2(0.0, 1.0)), campH(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 float campF(vec2 p) { return 0.5 * campN(p) + 0.25 * campN(p * 2.03 + 7.1) + 0.125 * campN(p * 4.01 + 3.7) + 0.0625 * campN(p * 8.05 + 1.3); }
+// Upright joints along one level direction: x = how dark (slot and the shade beside it), y = the tone of the buttress.
+vec2 campJoints(float along, float py, float spacing) {
+  float wob = 0.26 * (campN(vec2(py * 0.085, 3.3)) - 0.5) + 0.07 * (campN(vec2(py * 0.45, along * 0.06)) - 0.5);
+  float cu = along / spacing + wob;
+  float cell = floor(cu);
+  float fx = fract(cu);
+  float jointAt = 0.3 + 0.4 * campH(vec2(cell, 7.0));
+  float dJ = (fx - jointAt) * spacing;
+  float hasJ = step(0.3, campH(vec2(cell, 13.0)));
+  float side = fx < jointAt ? campH(vec2(cell, 21.0)) : campH(vec2(cell, 22.0));
+  float slot = hasJ * 0.8 * (1.0 - smoothstep(0.04, 0.16, abs(dJ)));
+  float shade = hasJ * 0.4 * (1.0 - smoothstep(0.0, 1.6, dJ)) * step(0.0, dJ);
+  return vec2(clamp(slot + shade, 0.0, 1.0), side);
+}
 `;
 
 /**
  * Layered red sandstone, worked out from the place of each point in the world (no UVs needed): beds of uneven
  * height that sag a little along the face, fine beds inside them, dark upright fissures, pale dust on ledges.
  */
-export function createCampRedRockMaterial(normalMap: THREE.Texture | null): THREE.MeshStandardMaterial {
+export function createCampRedRockMaterial(
+  normalMap: THREE.Texture | null,
+  sunDir: THREE.Vector3 = new THREE.Vector3(0, 1, 0),
+): THREE.MeshStandardMaterial {
   const r = CAMP_LOOK.redRock;
   const m = new THREE.MeshStandardMaterial({
     name: 'camp_look_red_rock',
@@ -236,6 +255,7 @@ export function createCampRedRockMaterial(normalMap: THREE.Texture | null): THRE
     uRockDark: { value: new THREE.Color(r.colorDark) },
     uRockPale: { value: new THREE.Color(r.colorPale) },
     uRockBeds: { value: new THREE.Vector4(r.bedHeightM, r.fineBedHeightM, r.fissureSpacingM, r.fissureDarkening) },
+    uRockSun: { value: new THREE.Vector4(sunDir.x, sunDir.y, sunDir.z, r.ownShade) },
   };
   m.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
@@ -248,7 +268,7 @@ export function createCampRedRockMaterial(normalMap: THREE.Texture | null): THRE
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
-        `#include <common>\nvarying vec3 vCampWorld;\nvarying vec3 vCampWorldN;\nuniform vec3 uRockLight; uniform vec3 uRockDark; uniform vec3 uRockPale; uniform vec4 uRockBeds;\n${ROCK_GLSL}`,
+        `#include <common>\nvarying vec3 vCampWorld;\nvarying vec3 vCampWorldN;\nuniform vec3 uRockLight; uniform vec3 uRockDark; uniform vec3 uRockPale; uniform vec4 uRockBeds; uniform vec4 uRockSun;\n${ROCK_GLSL}`,
       )
       .replace(
         '#include <color_fragment>',
@@ -256,15 +276,14 @@ export function createCampRedRockMaterial(normalMap: THREE.Texture | null): THRE
         {
           vec3 p = vCampWorld;
           float along = dot(p.xz, vec2(0.83, 0.56));
-          // upright joints split the face into buttresses; each has its own tone and its beds a little higher or lower
-          float wob = 0.26 * (campN(vec2(p.y * 0.085, 3.3)) - 0.5) + 0.07 * (campN(vec2(p.y * 0.45, along * 0.06)) - 0.5);
-          float cu = along / uRockBeds.z + wob;
-          float cell = floor(cu);
-          float fx = fract(cu);
-          float jointAt = 0.3 + 0.4 * campH(vec2(cell, 7.0));
-          float dJ = (fx - jointAt) * uRockBeds.z;
-          float hasJ = step(0.3, campH(vec2(cell, 13.0)));
-          float side = fx < jointAt ? campH(vec2(cell, 21.0)) : campH(vec2(cell, 22.0));
+          // upright joints split the face into buttresses, each with its own tone. They are laid out along x on
+          // faces that look down z and along z on faces that look down x, so that they stay upright on a bent wall.
+          vec2 jw = pow(abs(vCampWorldN.zx), vec2(4.0));
+          jw /= (jw.x + jw.y + 0.0001);
+          vec2 jA = campJoints(p.x, p.y, uRockBeds.z);
+          vec2 jB = campJoints(p.z + 31.7, p.y, uRockBeds.z);
+          float jointDark = jA.x * jw.x + jB.x * jw.y;
+          float side = jA.y * jw.x + jB.y * jw.y;
           float y = p.y + (side - 0.5) * 1.3 + (campF(vec2(along * 0.05, 3.0)) - 0.5) * 0.9;
           float bedN = campN(vec2(y / uRockBeds.x, 11.0));
           float bed2 = campN(vec2(y / (uRockBeds.x * 3.7), 23.0));
@@ -277,10 +296,7 @@ export function createCampRedRockMaterial(normalMap: THREE.Texture | null): THRE
           float joint = (1.0 - smoothstep(0.0, 0.07, jointD)) * (0.4 + 0.6 * campN(vec2(along * 0.6, y * 0.8)));
           rock *= 1.0 - 0.5 * joint;
           rock *= 0.74 + 0.5 * side;
-          // the joint itself: a dark slot, and the shade of the buttress beside it
-          float slot = hasJ * 0.8 * (1.0 - smoothstep(0.04, 0.16, abs(dJ)));
-          float shade = hasJ * 0.4 * (1.0 - smoothstep(0.0, 1.6, dJ)) * step(0.0, dJ);
-          rock *= 1.0 - uRockBeds.w * clamp(slot + shade, 0.0, 1.0);
+          rock *= 1.0 - uRockBeds.w * jointDark;
           // grain and weather stains
           rock *= 0.84 + 0.32 * campF(vec2(along * 1.9, y * 2.7));
           rock *= 0.9 + 0.2 * campN(vec2(along * 0.9, p.y * 0.07));
@@ -288,11 +304,13 @@ export function createCampRedRockMaterial(normalMap: THREE.Texture | null): THRE
           rock = mix(rock, uRockPale, 0.55 * ledge);
           float foot = 1.0 - smoothstep(-1.2, 2.6, p.y);
           rock = mix(rock, uRockPale, 0.4 * foot);
+          // the cliff mass stands in its own shade (its sun shadow is not drawn): faces turned to the sun are held down
+          rock *= 1.0 - uRockSun.w * smoothstep(0.0, 0.3, dot(normalize(vCampWorldN), uRockSun.xyz));
           diffuseColor.rgb = rock;
         }`,
       );
   };
-  m.customProgramCacheKey = () => 'camp_look_red_rock_v1';
+  m.customProgramCacheKey = () => 'camp_look_red_rock_v3';
   return m;
 }
 

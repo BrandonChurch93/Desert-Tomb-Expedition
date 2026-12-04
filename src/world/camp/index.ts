@@ -101,7 +101,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   materials.crateWood.color.setRGB(1.5, 1.65, 1.95);
   materials.woodPole.color.multiply(new THREE.Color().setRGB(1.3, 1.5, 1.8));
   // Canvas a shade deeper so the sunlit roof does not burn out under the low sun.
-  materials.tentCanvas.color.multiply(new THREE.Color().setRGB(0.74, 0.64, 0.5));
+  materials.tentCanvas.color.multiply(new THREE.Color().setRGB(0.54, 0.46, 0.38));
 
   // Build all procedural geometry groups
   const terrain = buildDesertSandGeometry(tier, rng);
@@ -589,7 +589,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     const cliffMeshHero = hero.meshesByName.get('camp_canyon_cliffs_hero');
     if (cliffMeshHero) {
       const baked = cliffMeshHero.material as THREE.MeshStandardMaterial;
-      const rockMat = createCampRedRockMaterial(baked.normalMap ?? null);
+      const rockMat = createCampRedRockMaterial(baked.normalMap ?? null, sunDir);
       cliffMeshHero.material = rockMat;
       // The layout's 30 m cliff stands between the camp and the low sun; in `S01` the camp is in full sun.
       // The cliff therefore throws no shadow here (said in the report as a cheat of this round).

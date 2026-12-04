@@ -325,8 +325,11 @@ export function buildExpeditionTentGeometry(
 } {
   const cfg = CAMP_TIER_CONFIG[tier];
   const [cx, cy, cz] = CAMP_TENT.centre;
-  const [w, h, d] = CAMP_TENT.size; // 3.5, 2.4, 3.0
-  const tentMat = makeTransform(cx, cy, cz, 0, CAMP_TENT.turnYDeg * DEG2RAD, 0);
+  // The ridge runs along the long side of the layout's box (3.5 m, its x) and the door gable looks down the box's +x,
+  // toward the table, as in S01: the tent's own frame is the box's frame turned a quarter turn, so the gable is 3.0 m
+  // wide and the ridge 3.5 m long, and the footprint stays the layout's.
+  const [d, h, w] = CAMP_TENT.size; // ridge length 3.5, height 2.4, gable width 3.0
+  const tentMat = makeTransform(cx, cy, cz, 0, (CAMP_TENT.turnYDeg + 90) * DEG2RAD, 0);
 
   const halfW = w * 0.5; // 1.75
   const halfH = h * 0.5; // 1.2 (floor at -1.2, ridge at +1.2)
