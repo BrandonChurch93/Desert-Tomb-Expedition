@@ -253,8 +253,8 @@ def build_carapace(col):
                 a = 2.0 * math.pi * i / segs_t
                 ca, sa = math.cos(a), math.sin(a)
                 if sa >= -0.15:
-                    # Median dorsal keel + paired lateral carinae
-                    keel = 0.024 * math.exp(-(ca / 0.12) ** 2) + 0.012 * math.exp(-((abs(ca) - 0.55) / 0.14) ** 2)
+                    # Sharp median dorsal keel + paired lateral carinae
+                    keel = 0.038 * math.exp(-(ca / 0.10) ** 2) + 0.022 * math.exp(-((abs(ca) - 0.54) / 0.11) ** 2)
                     y = yc + (max(0.0, sa + 0.15) ** 0.76) * ry_s + lift + keel
                 else:
                     y = yc - 0.06
@@ -324,8 +324,8 @@ def build_tail_segment(col, idx, length, radius):
         [(radius * 0.72, radius * 0.72), (radius * 0.80, radius * 0.80)],
         segs=12, mat_idx=1, up_hint=Vector((0, 0, 1))
     )
-    # Main sculpted keeled chitin barrel (6 longitudinal granulated carinae)
-    taper = 0.90 - idx * 0.02
+    # Main sculpted keeled chitin barrel (6 sharp longitudinal granulated carinae)
+    taper = 0.88 - idx * 0.025
     pts = [
         Vector((0, length * 0.06, 0.0)),
         Vector((0, length * 0.22, -radius * 0.05)),
@@ -334,13 +334,13 @@ def build_tail_segment(col, idx, length, radius):
         Vector((0, length * 0.98, 0.0)),
     ]
     rads = [
-        (radius * 0.84, radius * 0.84),
-        (radius * 1.02, radius * 1.06),
-        (radius * 1.06, radius * 1.12),
-        (radius * taper * 1.04, radius * taper * 1.08),
-        (radius * taper * 0.80, radius * taper * 0.80),
+        (radius * 0.78, radius * 0.82),
+        (radius * 0.94, radius * 1.04),
+        (radius * 0.96, radius * 1.10),
+        (radius * taper * 0.94, radius * taper * 1.04),
+        (radius * taper * 0.74, radius * taper * 0.78),
     ]
-    _append_tube_t(bm, pts, rads, segs=16, mat_idx=0, keels=6, keel_amp=0.11, up_hint=Vector((0, 0, 1)))
+    _append_tube_t(bm, pts, rads, segs=16, mat_idx=0, keels=6, keel_amp=0.17, up_hint=Vector((0, 0, 1)))
 
     # Sculpted dorsal ridge nodules / posterior spines along the upper carinae
     for s in (-1.0, 1.0):
@@ -401,18 +401,20 @@ def build_telson(col, length=0.36, radius=0.13):
 def build_claw_upper(col, side_sign, label):
     bm = bmesh.new()
     s = side_sign
+    # Basal trochanter armor socket extending -0.14*s into carapace so zero shoulder gap ever shows
     pts = [
+        Vector((-s * 0.14, -0.01, -0.02)),
         Vector((0.0, 0.0, 0.0)),
         Vector((s * 0.18, 0.02, 0.03)),
         Vector((s * 0.52, 0.035, 0.045)),
         Vector((s * 0.84, 0.015, 0.015)),
-        Vector((s * 0.92, 0.005, 0.005)),
+        Vector((s * 0.95, 0.004, 0.004)),
     ]
-    rads = [(0.135, 0.125), (0.165, 0.155), (0.175, 0.158), (0.152, 0.142), (0.130, 0.125)]
-    _append_tube_t(bm, pts, rads, segs=14, mat_idx=0, keels=4, keel_amp=0.10)
-    # Pale flexible elbow membrane cuff (signature detail in T-G & T-H!)
+    rads = [(0.145, 0.135), (0.158, 0.146), (0.168, 0.155), (0.175, 0.158), (0.152, 0.142), (0.128, 0.122)]
+    _append_tube_t(bm, pts, rads, segs=14, mat_idx=0, keels=4, keel_amp=0.15)
+    # Armored elbow joint collar (obsidian chitin)
     _append_tube_t(bm, [Vector((s * 0.88, 0.0, 0.0)), Vector((s * 0.97, 0.0, 0.0))],
-                   [(0.128, 0.122), (0.122, 0.118)], segs=12, mat_idx=1)
+                   [(0.128, 0.122), (0.122, 0.118)], segs=12, mat_idx=0)
     # Granular anterior armor tubercles
     for i in range(4):
         bx = s * (0.22 + i * 0.19)
@@ -423,9 +425,9 @@ def build_claw_upper(col, side_sign, label):
 def build_claw_forearm(col, side_sign, label):
     bm = bmesh.new()
     s = side_sign
-    # Pale basal elbow membrane joint
-    _append_tube_t(bm, [Vector((-s * 0.02, 0.0, 0.0)), Vector((s * 0.10, 0.01, 0.01))],
-                   [(0.125, 0.120), (0.142, 0.135)], segs=12, mat_idx=1)
+    # Armored basal elbow joint
+    _append_tube_t(bm, [Vector((-s * 0.04, 0.0, 0.0)), Vector((s * 0.10, 0.01, 0.01))],
+                   [(0.125, 0.120), (0.142, 0.135)], segs=12, mat_idx=0)
     # Broad keeled patella armor
     pts = [
         Vector((s * 0.08, 0.01, 0.01)),
@@ -435,7 +437,7 @@ def build_claw_forearm(col, side_sign, label):
         Vector((s * 0.92, 0.00, 0.00)),
     ]
     rads = [(0.148, 0.140), (0.185, 0.172), (0.205, 0.182), (0.175, 0.162), (0.145, 0.142)]
-    _append_tube_t(bm, pts, rads, segs=14, mat_idx=0, keels=4, keel_amp=0.10)
+    _append_tube_t(bm, pts, rads, segs=14, mat_idx=0, keels=4, keel_amp=0.15)
     # Prominent inner medial patellar spur + ridge bumps
     _append_cone_t(bm, Vector((s * 0.34, 0.01, 0.16)), Vector((s * 0.42, 0.02, 0.30)), 0.052, 0.010, segs=6, mat_idx=0)
     _append_cone_t(bm, Vector((s * 0.58, 0.02, 0.16)), Vector((s * 0.62, 0.03, 0.25)), 0.038, 0.008, segs=5, mat_idx=0)
@@ -541,9 +543,9 @@ def build_leg_femur(col, femur_len=1.20):
         (0.066, 0.082),
         (0.062, 0.070),
     ]
-    _append_tube_t(bm, pts, rads, segs=12, mat_idx=0, keels=4, keel_amp=0.10)
-    # Pale flexible knee joint condyle
-    _append_ellipsoid_t(bm, Vector((femur_len, 0.0, 0.0)), (0.072, 0.076, 0.066), u_segs=8, v_segs=6, mat_idx=1)
+    _append_tube_t(bm, pts, rads, segs=12, mat_idx=0, keels=4, keel_amp=0.14)
+    # Armored obsidian knee joint condyle (no pale knee caps)
+    _append_ellipsoid_t(bm, Vector((femur_len, 0.0, 0.0)), (0.064, 0.068, 0.058), u_segs=8, v_segs=6, mat_idx=0)
     # Armored trochanter ridge spur & sensory setae along dorsal femur crest
     _append_cone_t(bm, Vector((femur_len * 0.12, 0.085, 0.0)), Vector((femur_len * 0.18, 0.145, 0.0)), 0.024, 0.005, segs=5, mat_idx=0)
     for f in (0.34, 0.56, 0.76):
@@ -566,18 +568,18 @@ def build_leg_tibia(col, tibia_len=1.30):
         Vector((tibia_len, 0.000, 0.00)),
     ]
     rads = [
-        (0.064, 0.072),
-        (0.068, 0.084),
-        (0.056, 0.074),
-        (0.046, 0.058),
-        (0.048, 0.056),  # stepped basitarsus ankle cuff
-        (0.034, 0.040),
-        (0.022, 0.024),
-        (0.008, 0.008),
+        (0.062, 0.070),
+        (0.064, 0.080),
+        (0.050, 0.066),
+        (0.038, 0.048),
+        (0.036, 0.042),  # crisp stepped basitarsus ankle cuff
+        (0.024, 0.028),
+        (0.014, 0.015),
+        (0.005, 0.005),
     ]
-    _append_tube_t(bm, pts, rads, segs=12, mat_idx=0, keels=4, keel_amp=0.09)
-    # Pale ankle joint ring accent
-    _append_ellipsoid_t(bm, Vector((tibia_len * 0.75, 0.012, 0.0)), (0.042, 0.048, 0.048), u_segs=8, v_segs=5, mat_idx=1)
+    _append_tube_t(bm, pts, rads, segs=12, mat_idx=0, keels=4, keel_amp=0.13)
+    # Armored obsidian ankle joint ring (no pale cap)
+    _append_ellipsoid_t(bm, Vector((tibia_len * 0.75, 0.012, 0.0)), (0.034, 0.038, 0.036), u_segs=8, v_segs=5, mat_idx=0)
     # Unmistakable twin curved forked tarsal claws (ungues) + tibial spur at foot tip (never extend past x = tibia_len)
     for s in (-1.0, 1.0):
         _append_cone_t(bm, Vector((tibia_len - 0.105, 0.012, s * 0.012)),

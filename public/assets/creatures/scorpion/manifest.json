@@ -8,10 +8,10 @@
     "orm": "scorpion_orm.png"
   },
   "textureResolution": 1024,
-  "textureDiskMB": 2.034,
-  "glbDiskMB": 0.4,
-  "uniqueTriangles": 10774,
-  "instancedTriangles": 15940,
+  "textureDiskMB": 1.958,
+  "glbDiskMB": 0.404,
+  "uniqueTriangles": 10830,
+  "instancedTriangles": 15996,
   "drawCalls": 34,
   "emissive": false,
   "parts": {
@@ -56,7 +56,7 @@
       "instances": 1
     },
     "scorpion_claw_upper_mesh_L": {
-      "triangles": 308,
+      "triangles": 336,
       "instances": 1
     },
     "scorpion_claw_forearm_mesh_L": {
@@ -72,7 +72,7 @@
       "instances": 1
     },
     "scorpion_claw_upper_mesh_R": {
-      "triangles": 308,
+      "triangles": 336,
       "instances": 1
     },
     "scorpion_claw_forearm_mesh_R": {
