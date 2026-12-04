@@ -13,6 +13,7 @@
  */
 
 import * as THREE from 'three';
+import { isPartStandIn, resolveObjectPartId, syncStandInFlags } from '../../parts/register';
 import { CAMP_MAP_TABLE } from '../camp/spec';
 import { TREASURY_PEDESTAL } from '../treasury/spec';
 import { BURIAL_DAIS } from '../burial/spec';
@@ -186,7 +187,7 @@ export async function dressWorldWithPropsInBrowser(
 
   const group = new THREE.Group();
   group.name = 'world_props_dressing';
-  group.userData = { unit: 'props', builtBy: 'blender', isStandIn: false, standin: false };
+  group.userData = { unit: 'props', builtBy: 'blender' };
 
   for (const placement of placements) {
     const template = loadedMap.get(placement.propId);
@@ -196,16 +197,20 @@ export async function dressWorldWithPropsInBrowser(
     instance.position.set(placement.position[0], placement.position[1], placement.position[2]);
     instance.rotation.set(0, placement.rotationY, 0);
     instance.scale.setScalar(placement.scale);
+    const resolved = resolveObjectPartId(instance, `tomb_prop_${placement.propId}`);
+    const standin = isPartStandIn(resolved);
     instance.userData = {
       ...instance.userData,
       placementId: placement.id,
       area: placement.area,
       surface: placement.surface,
-      isStandIn: false,
-      standin: false,
+      ...(resolved ? { partId: resolved } : {}),
+      isStandIn: standin,
+      standin,
     };
     group.add(instance);
   }
+  syncStandInFlags(group);
 
   parent.add(group);
 

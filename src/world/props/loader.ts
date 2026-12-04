@@ -4,6 +4,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { isPartStandIn, resolveObjectPartId } from '../../parts/register';
 
 export const PROPS_ASSETS_BASE_URL = '/assets/props';
 
@@ -137,13 +138,16 @@ export async function loadTombProp(
   group.add(gltf.scene);
 
   group.traverse((obj) => {
+    const propKey = `tomb_prop_${id}`;
+    const resolved = resolveObjectPartId(obj, propKey);
+    const standin = isPartStandIn(resolved);
     obj.userData = {
       ...obj.userData,
       unit: 'props',
-      partId: `tomb_prop_${id}`,
+      partId: resolved ?? propKey,
       propId: id,
-      isStandIn: false,
-      standin: false,
+      isStandIn: standin,
+      standin,
       emissive: false,
     };
     if (obj instanceof THREE.Mesh) {
