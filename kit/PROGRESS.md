@@ -15,7 +15,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Wake-up: paused at 3:41 PM MT on blocked turns; resume returned 409 RUN_ATTRIBUTION_UNAVAILABLE at 8:50 PM MT (`5dbbe003-4439-49f4-8420-344b8c6a1a21`); manager told; builders' reports wake turns.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) Next turn: the two old briefs back -> T5 and unified r18 reviewed again, like for like -> King 2's best of five opened, merged; reports of r19A, r19B, hands, scorpion, camp, escape; `standins` run; Brandon's answer.
+  - (1) Next turn: like-for-like blind reviews of T5 and unified r18 (a10, b10, a11, b11) -> King 2's best of five opened, merged; reports of r19A, r19B, hands, scorpion, camp, escape; `standins` run; Brandon's answer.
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (4) Reports read against their commits, newest: the bay's (`b4fecd8`, `e89c9d5`), the audit's (`c853208`), the walk helper's (`bbfeb1b`), the kings' (`3c90bb8`, `012e15c`, `daf60e6`, `29cd7e0`), the architecture's (`6d23832`), the headset's (`9fc9382`).
   - (5) The walk helper's ten open points: ruled on by the lead, or put to Brandon where a rule is not the lead's to read; then its branch taken onto `main`, or its end.
@@ -934,7 +934,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/king8_mpfb_figure_builder` (own machine): King 1 r10b (`d15ac65`) merged; now unit `scorpion`, look round 1 (`agent/scorpion-look`), sent ~1:40 PM MT, 120 min.
 - `/root/king4_mpfb_figure_builder` (own machine): Preview 03 (`b33e9ce2`) landed; now unit `hands`, look round 1 (`agent/hands-look`), sent ~1:40 PM MT, 120 min.
 - `/root/escape_unit_builder` (own machine): the escape test on `agent/escape`, sent ~1:40 PM MT, 120 min; baseline reported 1:47 PM MT; building the missing lists, same-seed frames and `npm run stress`.
-- `/root/blind_r17_r1`, `/root/blind_king2_t3_r1` (sandboxes): asked by 1:51 PM MT to send back their first briefs word for word; no picture is opened for it.
+- `/root/picture_pair_reviewer_a10`, `b10` (King 2 Take 5 beside T-D) and `a11`, `b11` (unified r18 test beside S08), sandboxes: blind reviews with the earlier briefs word for word, started 1:52 PM MT.
 
 ## Rounds
 
@@ -1917,6 +1917,7 @@ none
   - 1:51 PM MT: escape builder's baseline on 4b700dc (MEASURED by it): npm run walk ends the escape in 24,514 ticks; missing: the second set of lists, same-seed frames for escape, npm run stress; it builds them on agent/escape.
   - 1:51 PM MT: dispatched r19A (architecture builder: light scattered in the air with shadows, low dust, depth falloff, torch highlights, webs) and r19B (bay builder: plinths, floor, mound's form, rubble), 120 min, first stills asked within 60.
   - 1:51 PM MT: the hundred-and-first status's text made again before it went out: the four scores named with the brief's fault; three reports of 1:47 PM taken into this turn because no wake-up would start the next.
+  - 1:55 PM MT: both earlier briefs came back word for word: 1.0-10.0, 5 minutes, no strictness line; four fresh reviewers started with them (a10, b10: King 2 Take 5; a11, b11: unified r18).
 
 ## From planning (Dec 1, 2026)
 
