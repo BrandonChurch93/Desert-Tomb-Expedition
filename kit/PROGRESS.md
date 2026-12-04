@@ -20,7 +20,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (5) The walk helper's ten open points: ruled on by the lead, or mailed to the manager where a rule of addendum 006 is the manager's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Whether the steps before the cards of 12:48, 1:00, 1:17, 1:29, 6:41 and 9:37 AM MT ran before or after their cuts: looked up in the chat's record.
-  - (11) The seventy-third status: the last message of its turn, with the clock's tick, by 2:43 AM MT (30 minutes after the seventy-second's tick) and no sooner than 2:23 AM MT.
+  - (11) The seventy-fourth status: the last message of its turn, with the clock's tick, by 3:06 AM MT (30 minutes after the seventy-third's tick) and no sooner than 2:46 AM MT.
   - (17) Kept, not yet shown to Brandon: the bay's flame close and King 1 close of follow-up 27, King 2's face and world still, King 6's world still, closes of Kings 3 and 7, the architecture's broken plinth, older ones.
   - (19) Stills kept, unopened: clays and maps of Kings 2, 3, 6 and 7, King 3's feet, the audit's close of King 1 of task 20, the architecture's close of King 3, older closes and renders.
   - (22) The still tool rebuilds `dist/` only when `src/` changes (MEASURED by two builders): mended in task 10; until then every builder builds fresh before each still; whether earlier stills of the hall were stale: UNKNOWN.
@@ -385,6 +385,7 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 - Dec 4, 2026, 1:27 AM MT (Status 70, unified 9-area world + room culling + Key Room door fix): Work in Progress 137 (Gallery Hall Unified World, 2720x1530, `out/work/integration14/received/r0041_i14_gallery_look.png`), Work in Progress 138 (Hall of Pillars Unified World, 2720x1530, `out/work/audit/received/r0060_t31_pillars.png`), Work in Progress 139 (Key Room Door Seam Fix, 1280x720, `out/work/mechanisms/received/r0061_keyroom_door_fix.png`), Work in Progress 140 (Burial Chamber Unified World, 2720x1530, `out/work/integration14/received/r0041_i14_burial_walker.png`), with `LOOK` (`Desert Tomb Expedition - R2 1B - 2720x1530.png`).
 - Dec 4, 2026, 1:48 AM MT (Status 71, Preview 03 + Gallery 7 `built` rows): Preview 03 (Unified Nine-Area World Walk, 33s 1280x720 30fps silent, `out/work/preview03/received/r0063_preview03_unified_world_1280x720.mp4`), Work in Progress 141 (Gallery Hall Look View, 2720x1530, `out/work/integration14/received/r0041_i14_gallery_look.png`), Work in Progress 142 (Burial Chamber Preview Frame, 1280x720, `out/work/preview03/received/r0063_frame_s10.png`), Work in Progress 143 (Dig Camp Preview Frame, 1280x720, `out/work/preview03/received/r0063_frame_s01.png`), with `LOOK` (`Desert Tomb Expedition - R2 1B - 2720x1530.png`).
 - Dec 4, 2026, 2:13 AM MT (Status 72): `Desert Tomb Expedition - Work in Progress 144 - Gallery Kings Detail Polish Round 2 Look - 2720x1530` (`1ad2df35`), `Desert Tomb Expedition - Look Pick - 2720x1530` (`LOOK`), `Desert Tomb Expedition - Work in Progress 145 - Gallery Kings Inlay Close Round 2 - 2720x1530` (`1ad2df35`), `Desert Tomb Expedition - Work in Progress 146 - Gallery Light and Air Polish Round 1 - 2720x1530` (`522f75d`), `Desert Tomb Expedition - Work in Progress 147 - First-Person Hands and Torch Pool Round 1 - 2720x1530` (`462e739d`).
+- Dec 4, 2026, 2:36 AM MT (Status 73): `Desert Tomb Expedition - Work in Progress 148 - Gallery Light Air and Cobwebs Polish Round 2 - 2720x1530` (`b78b7ec`), `Desert Tomb Expedition - Look Pick - 2720x1530` (`LOOK`), `Desert Tomb Expedition - Work in Progress 149 - Gallery Weathered Fresco and Cracked Column Round 2 - 2720x1530` (`01ce1c9f`), `Desert Tomb Expedition - Work in Progress 150 - First-Person Hands Upright Grip and Torch Pool Round 2 - 2720x1530` (`20937312`), `Desert Tomb Expedition - Work in Progress 151 - Hero Giant Scorpion Obsidian Chitin Round 2 - 2720x1530` (`20937312`).
 
 ## Clock
 
@@ -895,7 +896,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/king6_mpfb_figure_builder` (own machine): Review Stop 1 hands grip + torch pool + obsidian scorpion r2 (`20937312`, 509/509 tests) merged onto `main`; idle ready.
 - `/root/king3_mpfb_figure_builder` (own machine): Gallery kings smooth satin-gold + sharp cloisonne inlay r2b (`8f65614e`, 506/506 tests) merged onto `main`; idle ready.
 - `/root/gallery_architecture_builder` (own machine): Gallery light/air/cobwebs/ceiling-fissure r2 (`b78b7ec`, pure `src/`, 509/509 tests) merged onto `main`; idle ready.
-- `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; f18 addendum 1 (`7d64e495`) rooms joined 56/56 PASS WHOLE; messages 1-3 queued.
+- `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; f18 addendum 2 (`6bb12002`) all green on room-culled `4ad6006`: walk 20/20, seal 18/18, rooms 56/56, messages 51/51 (4x faster); idle ready.
 - `/root/king8_mpfb_figure_builder` (own machine): Dig Camp & Tomb Front r3 (`9388fc33`, 51,522 tris, 22 draw calls, 389/389 tests, clean cliffs & guardians) DONE; idle ready.
 - `/root/king4_mpfb_figure_builder` (own machine): Preview 03 (`b33e9ce2`, 33s 1280x720 30fps silent unified 9-area walk clip, sha256 verified) landed; idle ready.
 
@@ -1749,6 +1750,8 @@ none
   - 2:26 AM MT: merged Gallery kings detail r2b (8f65614e, smooth satin-gold + cloisonne inlay, dist-check PASS, 518/518 tests) onto main; waiting on Gallery surface detail r2.
   - 2:28 AM MT: merged Gallery surface detail r2 (01ce1c9f -> ef209de, dist-check PASS); all 4 Gallery look-polish branches unified on main; capturing unified stills for 2 blind reviewers.
   - 2:28 AM MT: logged Headset f18 addendum 1 (7d64e495, emulator only: rooms joined 56/56 PASS); pruned old round PNGs (-> 1.6G free); dispatched Task 34 unified stills on cfea1c8.
+  - 2:35 AM MT: logged Headset f18 addendum 2 (6bb12002, emulator only: walk 20/20, seal 18/18, rooms 56/56, messages 51/51, 0 fail).
+  - 2:36 AM MT: prepared Status 73 (WIP 148-151, LOOK) with all 4 Gallery look-polish Round 2 branches merged onto main (187201e); Task 34 unified stills in work.
 
 ## From planning (Dec 1, 2026)
 
