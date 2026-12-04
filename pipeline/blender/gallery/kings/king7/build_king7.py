@@ -92,6 +92,14 @@ EYE_STEP_UP, EYE_STEP_DN = float(os.environ.get("K7_EYE_STEP_UP", "0.0002")), fl
 # front, and the almond's border behind the skin's front (each by more than EYE_HID_D, a fraction of H; the skin only inside
 # EYE_HID_R of the almond's half axes). Their texels held no light, next to the lids' and the skin's own. K7_EYE_HID 0: round 17's.
 EYE_HID, EYE_HID_R, EYE_HID_D = float(os.environ.get("K7_EYE_HID", "1")), float(os.environ.get("K7_EYE_HID_R", "0.94")), float(os.environ.get("K7_EYE_HID_D", "0.0002"))
+# round 19: the lids' border laid flush on the socket's skin. The almond is a dome that ran into the skin at an angle (measured,
+# K7_EYE_FLUSH_DBG: over the upper lid it fell from 5 mm before the skin to 8 mm behind it within 8 mm, some 58 degrees, and only
+# 3.6 mm of upper lid stood between the opening and the skin): a sharp corner under the brow, the dark line over the lid in the
+# close view from below. Each vertex of the almond's front now lies at the soft least of its own depth and the skin's
+# (-k log(exp(-y_dome / k) + exp(-y_skin / k)), k = EYE_FLUSH_K * H): the dome where it stands well before the skin, the skin's own
+# surface where the dome ran under it, and a hollow round of about k between the two in place of the corner. The border that lies on
+# the skin by less than a twentieth of k is taken out (EYE_FLUSH_CUT, in k). K7_EYE_FLUSH 0: round 18's dome.
+EYE_FLUSH, EYE_FLUSH_K, EYE_FLUSH_CUT = float(os.environ.get("K7_EYE_FLUSH", "1")), float(os.environ.get("K7_EYE_FLUSH_K", "0.0010")), float(os.environ.get("K7_EYE_FLUSH_CUT", "3.0"))
 EYE_BACK = float(os.environ.get("K7_EYE_BACK", "0"))  # 1: keep the almond's hidden back half (round 16)
 EYE_RIM = float(os.environ.get("K7_EYE_RIM", "0.0003" if EYE_GROOVE <= 0.0 else "0.0007"))  # and the raised rim along the edge, over the lid (fraction of H)
 JAW_DROP = float(os.environ.get("K7_JDROP", "0.0045"))  # round 10: the jaw's lower edge beside the chin comes down by this (fraction of H)
@@ -811,6 +819,33 @@ def build():
                         rim_ = EYE_RIM * math.exp(-(d_ / 0.10) ** 2) if zr >= EYE_OC else (EYE_RIM_DN * arch ** 0.5 * math.exp(-(d_ / 0.30) ** 2) if abs(xo) < 1.0 else 0.0)
                         v_.co.y -= ef_ * (EYE_LID_T + rim_) * H
                     v_[L_EYE] = 2.0 if zr >= EYE_OC else 3.0  # the upper lid, the lower lid
+            d_pre = {}  # round 19: how far each vertex of the almond's front lay behind the skin's front before it was laid flush (metres)
+            if EYE_FLUSH > 0.0:
+                k_ = EYE_FLUSH_K * H
+                n_f, lift_ = 0, []
+                dbg_ = {}
+                for v_ in new_l:
+                    if v_.co.y > y_c + 1e-7:
+                        continue
+                    h_ = bvh_body.ray_cast(Vector((v_.co.x, -2.0, v_.co.z)), Vector((0.0, 1.0, 0.0)))[0]
+                    if h_ is None:
+                        continue
+                    d_ = v_.co.y - h_.y  # behind the skin: > 0
+                    d_pre[v_] = d_
+                    if os.environ.get("K7_EYE_FLUSH_DBG"):
+                        xr, zr = (v_.co.x - c.x) / LID_RX, (v_.co.z - c.z) / LID_RZ
+                        sec_ = "up" if zr > abs(xr) * 0.6 else "dn" if zr < -abs(xr) * 0.6 else ("in" if xr * sx < 0 else "out")
+                        dbg_.setdefault((sec_, min(19, int(math.hypot(xr, zr) * 20))), []).append(-d_ * 1000.0)
+                    y_n = min(v_.co.y, h_.y) - k_ * math.log(1.0 + math.exp(-abs(d_) / k_))
+                    if d_ > -6.0 * k_:
+                        n_f += 1
+                        lift_.append((v_.co.y - y_n, v_[L_EYE]))
+                    v_.co.y = y_n
+                for sec_ in ("up", "dn", "in", "out"):
+                    if dbg_:
+                        print("DBG side %+d %s, mm before the skin: " % (int(sx), sec_) + "; ".join("r%.2f %s" % (q_ / 20.0, ",".join("%.1f" % t_ for t_ in sorted(dbg_[(sec_, q_)])[:: max(1, len(dbg_[(sec_, q_)]) // 4)])) for q_ in range(6, 20) if (sec_, q_) in dbg_))
+                print("EYE_FLUSH side %+d: k %.2f mm; vertices moved by more than a four-hundredth of k %d; the ball's greatest lift %.2f mm, the lids' %.2f mm" % (
+                    int(sx), k_ * 1000.0, n_f, 1000.0 * max([t_[0] for t_ in lift_ if t_[1] == 1.0] or [0.0]), 1000.0 * max([t_[0] for t_ in lift_ if t_[1] != 1.0] or [0.0])))
             if EYE_BACK <= 0.0:
                 # round 17: the almond's back half lies inside the head and is never seen; its texels held no light and no
                 # occlusion, next to the lids' own. It is taken out.
@@ -835,6 +870,8 @@ def build():
                     return h_ is not None and w_.co.y > h_.y + EYE_HID_D * H
 
                 def almond_hidden(w_):
+                    if w_ in d_pre:  # round 19: laid flush; hidden means: it lies on the skin, the dome ran under it by more than EYE_FLUSH_CUT k
+                        return d_pre[w_] > max(EYE_HID_D * H, EYE_FLUSH_CUT * EYE_FLUSH_K * H)
                     h_ = bvh_body.ray_cast(Vector((w_.co.x, -2.0, w_.co.z)), Vector((0.0, 1.0, 0.0)))[0]
                     return h_ is not None and w_.co.y > h_.y + EYE_HID_D * H
 
