@@ -17,7 +17,7 @@ export const GALLERY_POLISH = {
   poolSigmaM: 2.05,
   poolInsetShare: 0.7,
   /** Gain on the baked firelight between pools and at a pool's middle. */
-  poolLow: 0.2,
+  poolLow: 0.13,
   poolHigh: 1.85,
   /** Share of a live light's diffuse (the walker's torch) the floor and sand keep. */
   floorLiveDiffuseShare: 0.5,
@@ -33,6 +33,28 @@ export const GALLERY_POLISH = {
   kingContactReachM: 0.22,
   /** How far a king stands from its plinth's middle toward the wall (m). */
   kingInsetM: 0.3,
+  /** Foreground: share of the floor's light left nearest the entrance, and the z span over which it comes back. */
+  foreKeep: 0.36,
+  foreFromZ: -71.0,
+  foreToZ: -77.6,
+  /** Upper shade: share of light left on the ceiling, beams, wall tops and capitals, and the heights it fades over. */
+  upperKeep: 0.42,
+  upperFromY: 0.3,
+  upperToY: 2.9,
+  /** The crack as a hairline: half width (m) at its thinnest and widest, and how many side branches. */
+  crackHairHalfM: [0.015, 0.03] as readonly [number, number],
+  crackBranchShare: 0.36,
+  /** Low mist over the floor in the midground: cards across the aisle, their height band and peak opacity. */
+  mistCards: 12,
+  mistFromZ: -76.2,
+  mistStepZ: -1.15,
+  mistLowM: 0.05,
+  mistHighM: 1.3,
+  mistPeak: 0.2,
+  mistMidZ: -81.2,
+  mistSpreadZ: 3.4,
+  /** The Bay 2 left torch's light stands this far off its flame (x towards the aisle, z towards the entrance), off King 2's chest. */
+  king2TorchLightShiftM: [0.5, 0.0, 0.35] as readonly [number, number, number],
   /** Cobwebs: thread colour in full firelight, and the share of it left with one torch lit (none lit: none). */
   cobwebColor: [0.62, 0.5, 0.36] as readonly [number, number, number],
   cobwebFloorShare: 0.25,
@@ -45,7 +67,7 @@ export const GALLERY_POLISH = {
   crackLipDropM: 0.24,
   crackLipReachM: 0.62,
   crackStations: 22,
-  crackShaftCards: 7,
+  crackShaftCards: 0,
   crackSandGrains: 320,
 } as const;
 
@@ -157,8 +179,9 @@ export function applyGalleryGrounding(
           float gd = length( max( gq, 0.0 ) );
           galleryContact = min( galleryContact, mix( uPoolContact.x, 1.0, 1.0 - exp( - gd / uPoolContact.y ) ) );
         }
-        float galleryLive = uPoolShape.w * galleryContact;
-        galleryGround *= galleryContact;`;
+        float galleryFore = mix( ${GALLERY_POLISH.foreKeep.toFixed(3)}, 1.0, smoothstep( ${(-GALLERY_POLISH.foreFromZ).toFixed(3)}, ${(-GALLERY_POLISH.foreToZ).toFixed(3)}, - vGalleryPoolPos.z ) );
+        float galleryLive = uPoolShape.w * galleryContact * galleryFore;
+        galleryGround *= galleryContact * galleryFore;`;
     const plinthBlock = `
         float galleryGround = 1.0;
         float galleryTop = smoothstep( uPoolKing.z - 0.03, uPoolKing.z - 0.005, vGalleryPoolPos.y );
@@ -168,6 +191,7 @@ export function applyGalleryGrounding(
           galleryNear = min( galleryNear, length( max( gq, 0.0 ) ) );
         }
         galleryGround = mix( 1.0, mix( uPoolContact.z, 1.0, 1.0 - exp( - galleryNear / uPoolContact.w ) ), galleryTop );
+        float galleryFore = 1.0;
         float galleryLive = galleryGround;`;
     shader.fragmentShader = shader.fragmentShader
       .replace(
@@ -189,7 +213,9 @@ export function applyGalleryGrounding(
         '#include <lights_fragment_end>',
         `#include <lights_fragment_end>
         reflectedLight.directDiffuse *= galleryLive;
-        reflectedLight.directSpecular *= galleryLive;`,
+        reflectedLight.directSpecular *= galleryLive;
+        reflectedLight.indirectDiffuse *= mix( 1.0, galleryFore, 0.8 );
+        reflectedLight.indirectSpecular *= galleryFore;`,
       );
   };
   material.needsUpdate = true;
@@ -312,33 +338,42 @@ export function createGalleryCeilingOpening(
     pos.push(...a, ...b, ...c, ...a, ...c, ...d);
     col.push(...ca, ...cb, ...cc, ...ca, ...cc, ...cd);
   };
+  // a hairline: a thin black strip just under the ceiling, a few short branches leaving it
+  const black: [number, number, number] = [0.003, 0.003, 0.004];
+  const hair = (st: GalleryCrackStation): number =>
+    P.crackHairHalfM[0] + (P.crackHairHalfM[1] - P.crackHairHalfM[0]) * Math.min(1, Math.max(0, (st.half - 0.03) / 0.26));
+  const strip = (ax: number, az: number, ah: number, bx: number, bz: number, bh: number): void => {
+    quad([ax - ah, y0, az], [bx - bh, y0, bz], [bx + bh, y0, bz], [ax + ah, y0, az], black, black, black, black);
+  };
   for (let i = 0; i < stations.length - 1; i++) {
     const s = stations[i];
     const e = stations[i + 1];
-    const dropS = P.crackLipDropM * (0.45 + 0.55 * hash01(seed, i, 73)) * Math.min(1, s.half / 0.1);
-    const dropE = P.crackLipDropM * (0.45 + 0.55 * hash01(seed, i + 1, 73)) * Math.min(1, e.half / 0.1);
-    for (const side of [-1, 1] as const) {
-      const reachS = P.crackLipReachM * (0.6 + 0.4 * hash01(seed, i, 74 + side));
-      const reachE = P.crackLipReachM * (0.6 + 0.4 * hash01(seed, i + 1, 74 + side));
-      const inS = [s.x + side * s.half, y0, s.z];
-      const inE = [e.x + side * e.half, y0, e.z];
-      const lipS = [s.x + side * (s.half + 0.03), y0 - dropS, s.z];
-      const lipE = [e.x + side * (e.half + 0.03), y0 - dropE, e.z];
-      const outS = [s.x + side * (s.half + reachS), y0, s.z];
-      const outE = [e.x + side * (e.half + reachE), y0, e.z];
-      // the inner face of the break, lit from the gap above it
-      quad(inS, inE, lipE, lipS, innerTop, innerTop, innerLow, innerLow);
-      // the lip's underside, thinning back to the ceiling
-      quad(lipS, lipE, outE, outS, stoneUnder, stoneUnder, stoneEdge, stoneEdge);
+    // each run is broken once more, so the line is jagged at a hand's scale
+    const mx = (s.x + e.x) / 2 + (hash01(seed, i, 81) - 0.5) * 0.09;
+    const mz = (s.z + e.z) / 2;
+    const mh = (hair(s) + hair(e)) / 2;
+    strip(s.x, s.z, hair(s), mx, mz, mh);
+    strip(mx, mz, mh, e.x, e.z, hair(e));
+    if (hash01(seed, i, 82) < P.crackBranchShare) {
+      const side = hash01(seed, i, 83) < 0.5 ? -1 : 1;
+      let bx = mx;
+      let bz = mz;
+      let bh = mh * 0.7;
+      const steps = 3;
+      for (let k = 0; k < steps; k++) {
+        const len = 0.12 + 0.2 * hash01(seed, i * 7 + k, 84);
+        const nx = bx + side * len * (0.55 + 0.4 * hash01(seed, i * 7 + k, 85));
+        const nz = bz - len * (0.2 + 0.9 * hash01(seed, i * 7 + k, 86));
+        const nh = k === steps - 1 ? 0.002 : bh * 0.6;
+        // a branch runs mostly across: its width is laid along z
+        quad([bx, y0, bz - bh], [nx, y0, nz - nh], [nx, y0, nz + nh], [bx, y0, bz + bh], black, black, black, black);
+        bx = nx;
+        bz = nz;
+        bh = nh;
+      }
     }
-    // the gap itself, back between the lips: brightest along its middle
-    const mid = (a: number, b: number) => (a + b) / 2;
-    const mS = [s.x, y0, s.z];
-    const mE = [e.x, y0, e.z];
-    void mid;
-    quad([s.x - s.half, y0, s.z], [e.x - e.half, y0, e.z], mE, mS, gapDim, gapDim, gapCol, gapCol);
-    quad(mS, mE, [e.x + e.half, y0, e.z], [s.x + s.half, y0, s.z], gapCol, gapCol, gapDim, gapDim);
   }
+  void stoneUnder; void stoneEdge; void innerTop; void innerLow; void gapCol; void gapDim;
   const stoneGeo = new THREE.BufferGeometry();
   stoneGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   stoneGeo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
@@ -423,7 +458,7 @@ export function createGalleryCeilingOpening(
       m.uniforms.uShare.value = s * (group.children[1 + k].userData.strength as number);
     });
     sandMat.uniforms.uTimeS.value = timeS;
-    sandMat.uniforms.uShare.value = s * 0.42;
+    sandMat.uniforms.uShare.value = s * 0.14;
   };
   update(0, 0);
 
@@ -505,4 +540,267 @@ export function seatKingOnPlinth(root: THREE.Object3D, marginM = 0.03, footBandM
   root.position.z += dz;
   root.updateMatrixWorld(true);
   return { footprint: [x0, x1, z0, z1], plinth: [cx, cz], movedM: [dx, dz], wider: wx || wz };
+}
+
+
+// --- Upper shade ---------------------------------------------------------------------------------------------------
+
+/** Deepens the shade high in the hall (ceiling, beams, wall tops, capitals): the light stays low, round the torches. */
+export function applyGalleryUpperShade(material: THREE.MeshStandardMaterial): void {
+  const P = GALLERY_POLISH;
+  const prev = material.onBeforeCompile;
+  const prevKey = material.customProgramCacheKey ? material.customProgramCacheKey() : '';
+  material.customProgramCacheKey = () => `${prevKey}_upper`;
+  material.onBeforeCompile = (shader, renderer) => {
+    prev.call(material, shader, renderer);
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying float vGalleryUpY;')
+      .replace(
+        '#include <project_vertex>',
+        `#include <project_vertex>
+        vec4 galleryUpW = vec4( transformed, 1.0 );
+        #ifdef USE_INSTANCING
+          galleryUpW = instanceMatrix * galleryUpW;
+        #endif
+        vGalleryUpY = ( modelMatrix * galleryUpW ).y;`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float vGalleryUpY;')
+      .replace(
+        '#include <opaque_fragment>',
+        `outgoingLight *= mix( 1.0, ${P.upperKeep.toFixed(3)}, smoothstep( ${P.upperFromY.toFixed(3)}, ${P.upperToY.toFixed(3)}, vGalleryUpY ) );
+        #include <opaque_fragment>`,
+      );
+  };
+  material.needsUpdate = true;
+}
+
+// --- Low mist and cobwebs ------------------------------------------------------------------------------------------
+
+export interface GalleryAirRig {
+  readonly group: THREE.Group;
+  readonly triangles: number;
+  readonly mistCards: number;
+  readonly webSheets: number;
+  /** share: 0 with no torch lit, up to 1. */
+  readonly update: (timeS: number, share: number) => void;
+  readonly dispose: () => void;
+}
+
+const AIR_VERT = /* glsl */ `
+  attribute float aKind;
+  varying vec2 vUv;
+  varying float vDepth;
+  varying float vKind;
+  varying float vZ;
+  void main() {
+    vUv = uv;
+    vKind = aKind;
+    vec4 w = modelMatrix * vec4( position, 1.0 );
+    vZ = w.z;
+    vec4 mv = viewMatrix * w;
+    vDepth = - mv.z;
+    gl_Position = projectionMatrix * mv;
+  }
+`;
+
+const AIR_NOISE = /* glsl */ `
+  float gHash( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
+  float gNoise( vec2 p ) {
+    vec2 i = floor( p ); vec2 f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
+    return mix( mix( gHash( i ), gHash( i + vec2( 1.0, 0.0 ) ), f.x ), mix( gHash( i + vec2( 0.0, 1.0 ) ), gHash( i + vec2( 1.0, 1.0 ) ), f.x ), f.y );
+  }
+  float gFbm( vec2 p ) { return 0.55 * gNoise( p ) + 0.3 * gNoise( p * 2.1 + 3.7 ) + 0.15 * gNoise( p * 4.3 + 9.1 ); }
+`;
+
+const MIST_FRAG = /* glsl */ `
+  uniform float uTimeS;
+  uniform float uShare;
+  uniform float uSeed;
+  uniform float uWide;
+  varying vec2 vUv;
+  varying float vDepth;
+  ${AIR_NOISE}
+  void main() {
+    float x = ( vUv.x - 0.5 ) * uWide;
+    float h = vUv.y;
+    float vert = smoothstep( 0.0, 0.14, h ) * ( 1.0 - smoothstep( 0.3, 1.0, h ) );
+    float side = 1.0 - smoothstep( 1.9, 3.3, abs( x ) );
+    float n = gFbm( vec2( x * 0.6 + uSeed * 7.3 + uTimeS * 0.021, h * 2.4 + uSeed * 3.1 - uTimeS * 0.006 ) );
+    float wisp = 0.25 + 0.75 * smoothstep( 0.3, 0.74, n );
+    float fade = exp( - pow( 0.05 * vDepth, 2.0 ) ) * smoothstep( 1.4, 4.0, vDepth );
+    float a = vert * side * wisp * fade * uShare;
+    if ( a < 0.0015 ) discard;
+    gl_FragColor = vec4( vec3( 1.0, 0.63, 0.29 ) * a, a );
+  }
+`;
+
+const WEB_FRAG = /* glsl */ `
+  uniform float uShare;
+  uniform vec3 uColor;
+  uniform vec2 uGlow;
+  varying vec2 vUv;
+  varying float vDepth;
+  varying float vKind;
+  varying float vZ;
+  ${AIR_NOISE}
+  float gLine( float x, float keep ) { return smoothstep( keep, 1.0, abs( fract( x ) - 0.5 ) * 2.0 ); }
+  void main() {
+    float a = 0.0;
+    if ( vKind < 0.5 ) {
+      // a swag between two columns: thick at the columns, a few strands across the middle
+      float u = vUv.x;
+      float v = 1.0 - vUv.y;
+      float sag = 4.0 * u * ( 1.0 - u );
+      float top = 0.06 + 0.5 * sag + 0.03 * sin( u * 19.0 );
+      float thick = 0.07 + 0.5 * pow( 1.0 - sag, 1.6 );
+      float t = ( v - top ) / thick;
+      float inside = step( 0.0, t ) * ( 1.0 - smoothstep( 0.62, 1.0, t + 0.35 * gNoise( vec2( u * 23.0, 1.7 ) ) ) );
+      float strands = gLine( t * 4.0 + 0.5, 0.88 );
+      float cross = gLine( u * 44.0 + 0.6 * sin( t * 7.0 ), 0.9 );
+      float veil = 0.07 + 0.1 * gNoise( vec2( u * 31.0, t * 9.0 ) );
+      a = inside * ( veil + 0.36 * max( strands, cross ) );
+    } else {
+      // a sheet from a corner up to a column: threads fan from the corner, sagging rings across them
+      float r = vUv.x;
+      float sp = clamp( ( vUv.y - 0.5 ) / max( r, 0.001 ) + 0.5, 0.0, 1.0 );
+      float radial = gLine( sp * 7.0 + 0.5, 0.9 );
+      float rings = gLine( r * 9.0 * ( 1.0 + 0.07 * abs( sin( sp * 7.0 * 3.14159 ) ) ) + 0.6 * gNoise( vec2( sp * 7.0, 2.3 ) ), 0.9 );
+      float veil = 0.04 + 0.09 * gNoise( vec2( sp * 14.0, r * 11.0 ) );
+      float hold = smoothstep( 0.0, 0.08, r ) * ( 1.0 - 0.5 * smoothstep( 0.9, 1.0, r ) );
+      a = hold * ( veil + 0.34 * max( radial, rings * smoothstep( 0.12, 0.3, r ) ) );
+    }
+    float lightHere = uShare * ( 0.4 + 0.6 * exp( - pow( ( vZ - uGlow.x ) / uGlow.y, 2.0 ) ) );
+    float fade = exp( - pow( 0.05 * vDepth, 2.0 ) );
+    a *= fade;
+    if ( a < 0.01 ) discard;
+    gl_FragColor = vec4( uColor * lightHere, a * 0.9 );
+  }
+`;
+
+/**
+ * The air low over the floor and the webs: a wispy golden mist across the aisle where the torches' fans cross
+ * (Bays 2-3), webs hung between the capitals of Bays 1-3 on both sides, and sheets from the Bay 1 plinths' front
+ * corners up to the columns beside them. All of it follows the lit torches: none lit, none of it shows.
+ */
+export function createGalleryAir(seed: number): GalleryAirRig {
+  const P = GALLERY_POLISH;
+  const group = new THREE.Group();
+  group.name = 'gallery_air';
+  const floorY = -3.5;
+
+  // mist
+  const wide = 6.6;
+  const tall = P.mistHighM - P.mistLowM;
+  const mistGeo = new THREE.PlaneGeometry(wide, tall);
+  const mistMats: THREE.ShaderMaterial[] = [];
+  const mistGain: number[] = [];
+  for (let k = 0; k < P.mistCards; k++) {
+    const z = P.mistFromZ + k * P.mistStepZ;
+    const mat = new THREE.ShaderMaterial({
+      vertexShader: AIR_VERT,
+      fragmentShader: MIST_FRAG,
+      uniforms: { uTimeS: { value: 0 }, uShare: { value: 0 }, uSeed: { value: hash01(seed, k, 91) * 10 }, uWide: { value: wide } },
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+    });
+    const card = new THREE.Mesh(mistGeo, mat);
+    card.name = `gallery_floor_mist_${k}`;
+    card.position.set((hash01(seed, k, 92) - 0.5) * 0.5, floorY + P.mistLowM + tall / 2, z);
+    card.renderOrder = 7;
+    card.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'floor_mist', state: 'in work' };
+    group.add(card);
+    mistMats.push(mat);
+    mistGain.push(P.mistPeak * Math.exp(-(((z - P.mistMidZ) / P.mistSpreadZ) ** 2)));
+  }
+
+  // webs
+  const pos: number[] = [];
+  const uv: number[] = [];
+  const kind: number[] = [];
+  let sheets = 0;
+  const pillarZ = [-73.85, -77.35, -80.85, -84.35];
+  for (const side of [-1, 1] as const) {
+    const x = side * 3.38;
+    // swags between the capitals, Bays 1-3
+    for (let b = 0; b < 3; b++) {
+      const zA = pillarZ[b] - 0.3;
+      const zB = pillarZ[b + 1] + 0.3;
+      const yT = 2.25 - 0.12 * hash01(seed, b + (side > 0 ? 10 : 0), 93);
+      const yB = yT - 1.55 - 0.3 * hash01(seed, b + (side > 0 ? 10 : 0), 94);
+      const xi = x - side * 0.1 * hash01(seed, b, 95);
+      pos.push(x, yT, zA, xi, yB, zA, xi, yB, zB, x, yT, zA, xi, yB, zB, x, yT, zB);
+      uv.push(0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1);
+      kind.push(0, 0, 0, 0, 0, 0);
+      sheets++;
+    }
+    // sheets from the Bay 1 plinth's front corners up to the column in front of it
+    const px = side * GALLERY_PLINTH_GRID.x;
+    const pz = GALLERY_PLINTH_GRID.z0 + GALLERY_PLINTH_GRID.halfZ;
+    const top = P.plinthTopY;
+    const colX = side * (3.95 - 0.4);
+    const colZ = pillarZ[0] - 0.28;
+    {
+      const cx = px + side * GALLERY_PLINTH_GRID.halfX * 0.96;
+      pos.push(cx, top - 0.02, pz + 0.01, colX + side * 0.2, -1.7, colZ, colX + side * 0.3, floorY + 0.35, colZ);
+      uv.push(0, 0.5, 1, 0, 1, 1);
+      kind.push(1, 1, 1);
+      sheets++;
+    }
+    // and from the king's side of the plinth top up to the column behind it, under the torch
+    pos.push(px - side * GALLERY_PLINTH_GRID.halfX * 0.96, top - 0.02, pz - 2 * GALLERY_PLINTH_GRID.halfZ, side * 3.5, -1.95, pillarZ[1] + 0.3, side * 3.5, floorY + 0.3, pillarZ[1] + 0.3);
+    uv.push(0, 0.5, 1, 0, 1, 1);
+    kind.push(1, 1, 1);
+    sheets++;
+  }
+  const webGeo = new THREE.BufferGeometry();
+  webGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  webGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  webGeo.setAttribute('aKind', new THREE.Float32BufferAttribute(kind, 1));
+  webGeo.computeBoundingBox();
+  webGeo.computeBoundingSphere();
+  const webMat = new THREE.ShaderMaterial({
+    vertexShader: AIR_VERT,
+    fragmentShader: WEB_FRAG,
+    uniforms: {
+      uShare: { value: 0 },
+      uColor: { value: new THREE.Color(0.6, 0.47, 0.32) },
+      uGlow: { value: new THREE.Vector2(-80.0, 6.5) },
+    },
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  const webs = new THREE.Mesh(webGeo, webMat);
+  webs.name = 'gallery_cobweb_drapes';
+  webs.renderOrder = 6;
+  webs.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'cobweb_drapes', state: 'in work' };
+  group.add(webs);
+
+  const update = (timeS: number, share: number): void => {
+    const s = Math.min(1, Math.max(0, share));
+    mistMats.forEach((m, k) => {
+      m.uniforms.uTimeS.value = timeS;
+      m.uniforms.uShare.value = s * mistGain[k];
+      m.visible = s > 0;
+    });
+    webMat.uniforms.uShare.value = s;
+    webs.visible = s > 0;
+  };
+  update(0, 0);
+  return {
+    group,
+    triangles: P.mistCards * 2 + pos.length / 9,
+    mistCards: P.mistCards,
+    webSheets: sheets,
+    update,
+    dispose: () => {
+      mistGeo.dispose();
+      mistMats.forEach((m) => m.dispose());
+      webGeo.dispose();
+      webMat.dispose();
+    },
+  };
 }

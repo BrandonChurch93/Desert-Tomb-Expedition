@@ -11,6 +11,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
   applyGalleryGrounding,
+  applyGalleryUpperShade,
+  createGalleryAir,
   createGalleryCeilingOpening,
   createGalleryPolishUniforms,
   GALLERY_POLISH,
@@ -521,6 +523,9 @@ export async function loadGalleryArchitecture(
       // Cobwebs read as pale thread in the firelight: their own plain material over the same map, its colour
       // following how many torches burn (none lit: black). The baked sheets leave them unseen at gallery.look.
       let drawMaterial: THREE.Material = material;
+      if (partName === 'ceiling' || partName === 'beam' || partName === 'wall_side' || partName === 'end_wall' || partName === 'pillar') {
+        applyGalleryUpperShade(material);
+      }
       if (def.alpha) {
         const web = new THREE.MeshBasicMaterial({
           name: `arch_${partName}_thread_mat`,
@@ -580,6 +585,11 @@ export async function loadGalleryArchitecture(
     disposables.push(opening);
   }
   setWebLight(startLit);
+  const air = createGalleryAir(GALLERY_CRACK_SEED);
+  group.add(air.group);
+  triangles += air.triangles;
+  air.update(0, openingShare(startLit));
+  disposables.push(air);
 
   // The first mesh that is drawn sums the sheets before the hall reads them, and updates the room capture.
   for (const mesh of meshes) {
@@ -619,6 +629,7 @@ export async function loadGalleryArchitecture(
     setLitTorches(litFlags, timeS);
     setGalleryPolishLit(polishUniforms, litFlags);
     opening?.update(timeS, openingShare(litFlags));
+    air.update(timeS, openingShare(litFlags));
     setWebLight(litFlags);
   };
   onLayerHere = () => {

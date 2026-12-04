@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import {
+  createGalleryAir,
   createGalleryCeilingOpening,
   createGalleryPolishUniforms,
   GALLERY_PLINTH_GRID,
@@ -37,24 +38,44 @@ describe('gallery light and air polish (in work)', () => {
     expect(u.uPoolPlinth.value[1].y).toBeGreaterThan(1e5);
   });
 
-  it('builds the crack with depth: lips hang under the ceiling, the gap lies back at the ceiling, same for a seed', () => {
+  it('builds the crack as a hairline: flat under the ceiling, a few cm wide, no light shaft, same for a seed', () => {
     const a = createGalleryCeilingOpening(7);
     const b = createGalleryCeilingOpening(7);
     const stone = a.group.getObjectByName('gallery_ceiling_opening_stone') as THREE.Mesh;
     const box = (stone.geometry as THREE.BufferGeometry).boundingBox!;
     expect(box.max.y).toBeLessThanOrEqual(GALLERY_POLISH.ceilingY);
-    expect(box.max.y - box.min.y).toBeGreaterThan(0.12); // not a flat line
+    expect(box.max.y - box.min.y).toBeLessThan(0.01); // no hanging lips
     expect(box.max.z - box.min.z).toBeGreaterThan(10);
     expect(galleryCrackStations(7, [0, 3, -87.35])).toEqual(b.stations);
-    expect(a.stations.every((s) => s.half > 0.02 && s.half < 0.3)).toBe(true);
-    expect(a.triangles).toBeGreaterThan(100);
-    // nothing gives light while no torch burns
-    const shaft = a.group.getObjectByName('gallery_ceiling_opening_shaft_0') as THREE.Mesh;
-    expect((shaft.material as THREE.ShaderMaterial).uniforms.uShare.value).toBe(0);
-    a.update(1, 1);
-    expect((shaft.material as THREE.ShaderMaterial).uniforms.uShare.value).toBeGreaterThan(0);
+    expect(GALLERY_POLISH.crackHairHalfM[0] * 2).toBeGreaterThanOrEqual(0.03);
+    expect(GALLERY_POLISH.crackHairHalfM[1] * 2).toBeLessThanOrEqual(0.06);
+    // black all along: no golden strip
+    const col = (stone.geometry as THREE.BufferGeometry).getAttribute('color');
+    let maxC = 0;
+    for (let i = 0; i < col.count; i++) maxC = Math.max(maxC, col.getX(i), col.getY(i), col.getZ(i));
+    expect(maxC).toBeLessThan(0.01);
+    // no beam under it
+    expect(a.group.getObjectByName('gallery_ceiling_opening_shaft_0')).toBeUndefined();
     a.dispose();
     b.dispose();
+  });
+
+  it('hangs the low mist and the webs on the lit torches: none lit, none shows', () => {
+    const air = createGalleryAir(7);
+    expect(air.mistCards).toBe(GALLERY_POLISH.mistCards);
+    expect(air.webSheets).toBe(10); // 3 swags + 2 sheets a side
+    const webs = air.group.getObjectByName('gallery_cobweb_drapes') as THREE.Mesh;
+    const mist = air.group.getObjectByName('gallery_floor_mist_4') as THREE.Mesh;
+    expect(webs.visible).toBe(false);
+    expect((mist.material as THREE.ShaderMaterial).visible).toBe(false);
+    air.update(0, 1);
+    expect(webs.visible).toBe(true);
+    expect((mist.material as THREE.ShaderMaterial).uniforms.uShare.value).toBeGreaterThan(0.03);
+    // the mist lies low: between 0.05 and 1.3 m over the floor at y -3.5
+    const mb = new THREE.Box3().setFromObject(mist);
+    expect(mb.min.y).toBeGreaterThanOrEqual(-3.5 + 0.04);
+    expect(mb.max.y).toBeLessThanOrEqual(-3.5 + 1.31);
+    air.dispose();
   });
 
   it('seats a king whose base overhangs inside its plinth top and leaves a seated one alone', () => {
