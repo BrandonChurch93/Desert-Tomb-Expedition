@@ -123,15 +123,17 @@ const FLAME_FRAG = /* glsl */ `
     float finger = 0.5 + 0.5 * sin(vAngle * 4.0 + vH * 5.2 - ph * 1.85);
 
     // Soft feathered organic Fresnel contour with AdditiveBlending -> zero hard petal silhouettes
+    // round 15: tongues with an edge to them, bright bands of flame with darker air between
+    float tongue = smoothstep(0.34, 0.62, wisp);
     float edgeSoft = pow(clamp(ndv, 0.0, 1.0), 1.5) * (0.7 + 0.5 * wisp);
 
     // Yellow-white heart -> luminous orange mid-body -> red ONLY at the tips (thermalH > 0.64)
     float thermalH = clamp(vH + (0.5 - wisp) * 0.34 - (finger - 0.5) * 0.16, 0.0, 1.0);
     vec3 col = mix(uColorBase, uColorMid, smoothstep(0.10, 0.44, thermalH));
-    col = mix(col, uColorTip, smoothstep(0.46, 0.84, thermalH));
+    col = mix(col, uColorTip, smoothstep(0.4, 0.76, thermalH));
     // the heat falls off up the tongue, so the tips keep their orange-red and never add up to white
     col *= mix(1.0, 0.5, smoothstep(0.34, 0.9, vH));
-    col *= (0.88 + 0.24 * uHeat) * (0.76 + 0.44 * wisp) * uIntensityScale;
+    col *= (0.88 + 0.24 * uHeat) * (0.58 + 0.62 * tongue) * uIntensityScale;
     // the rim of every tongue burns orange and amber; only the heart of the flame is pale
     col = mix(vec3(1.0, 0.36, 0.06) * (0.7 + 0.5 * wisp), col, smoothstep(0.18, 0.8, ndv));
 
@@ -142,7 +144,7 @@ const FLAME_FRAG = /* glsl */ `
     float tipCut = vH + (wisp - 0.5) * 0.56 - (finger - 0.5) * 0.4 + jag * 0.62 * smoothstep(0.1, 0.6, vH);
     float baseFade = smoothstep(0.0, 0.10, vH);
     float tipFade = 1.0 - smoothstep(0.42, 0.66, tipCut);
-    float alpha = edgeSoft * baseFade * tipFade * uOpacity * (0.55 + 0.6 * wisp);
+    float alpha = edgeSoft * baseFade * tipFade * uOpacity * (0.34 + 0.86 * tongue);
     if (alpha < 0.008) discard;
 
     gl_FragColor = vec4(col * alpha, alpha);
@@ -412,7 +414,7 @@ export function createGalleryTorchFires(
       opacity: 0.84,
       offset: [0.010, 0.016, -0.008] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 1.6,
+      intensityScale: 1.3,
     },
     {
       geo: lickGeo,
@@ -442,13 +444,13 @@ export function createGalleryTorchFires(
       geo: coreGeo,
       height: 0.9,
       wobble: 0.052,
-      base: 0xfff0aa,
-      mid: 0xffc848,
-      tip: 0xff7410,
-      opacity: 0.84,
+      base: 0xffe48a,
+      mid: 0xffac30,
+      tip: 0xf24e0a,
+      opacity: 0.74,
       offset: [0.002, 0.020, 0.002] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 1.5,
+      intensityScale: 1.2,
     },
   ];
 
@@ -519,7 +521,7 @@ export function createGalleryTorchFires(
         varying vec3 vViewDir;
         void main() {
           float ndv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
-          float halo = pow(clamp(ndv, 0.0, 1.0), 1.9) * uOpacity * 1.5;
+          float halo = pow(clamp(ndv, 0.0, 1.0), 1.9) * uOpacity * 1.15;
           if (halo < 0.002) discard;
           vec3 col = vec3(1.0, 0.56, 0.14) * halo;
           gl_FragColor = vec4(col, halo);

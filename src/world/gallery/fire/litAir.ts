@@ -51,15 +51,18 @@ const FAN_FRAG = /* glsl */ `
 
     // Torch apex sits at top-center (u = 0.5, v = 1.0); soft broad fan spreads downward & inward into floor dust
     float down = clamp(1.0 - vUv.y, 0.0, 1.0);
-    float halfSpread = mix(0.15, 0.5, pow(down, 0.8));
-    float dx = abs(vUv.x - 0.5) / max(halfSpread, 0.08);
+    // round 15: no two alike. Each torch's scatter has its own width, leans its own way and wanders as it falls
+    float own = fract(uSeed * 0.618);
+    float halfSpread = mix(0.22, 0.5 + 0.22 * own, pow(down, 0.8));
+    float lean = (0.1 * sin(uSeed * 1.9) + 0.07 * sin(down * 4.6 + uSeed * 3.1)) * down;
+    float dx = abs(vUv.x - 0.5 - lean) / max(halfSpread, 0.08);
     // a feathered body: no edge to the fan, only a soft falling away to each side
-    float beamShape = exp(-dx * dx * 2.8) * smoothstep(1.55, 0.0, dx);
+    float beamShape = exp(-dx * dx * 1.9) * smoothstep(1.6, 0.0, dx) * (0.55 + 0.6 * own);
 
     // faint by the torch and the king behind it, strongest out over the aisle
     float apexFade = smoothstep(0.0, 0.3, down) * (1.0 - 0.8 * smoothstep(2.5, 3.35, abs(vWorldPos.x)));
     // a long soft tail: the beam thins along its length and dies into the floor's haze, never at an edge
-    float tailFade = 0.94 * exp(-down * 1.3) * (1.0 - smoothstep(0.3, 0.92, down)) * smoothstep(-3.5, -2.85, vWorldPos.y);
+    float tailFade = 0.8 * smoothstep(0.02, 0.5, down) * exp(-down * 1.3) * (1.0 - smoothstep(0.3, 0.92, down)) * smoothstep(-3.5, -2.85, vWorldPos.y);
     float border = smoothstep(0.0, 0.32, vUv.x) * smoothstep(1.0, 0.68, vUv.x);
 
     // Soft multi-ray atmospheric glow inside a golden V-shaft wedge (matches LOOK's mid-hall diagonal beams)
@@ -72,11 +75,11 @@ const FAN_FRAG = /* glsl */ `
     // round 12: the shafts read as shafts, bright rays and dimmer air between them, inside the same soft body
     // round 13: one wide dusty scatter, the rays inside it only just told apart
     // round 14: shafts that read as shafts, between round 12's hard stripes and round 13's blur
-    float rays = 0.62 + 0.58 * streakCore;
+    float rays = 0.92 + 0.1 * streakCore;
 
     vec3 w = vWorldPos * 1.05;
-    float dust = 0.64
-      + 0.22 * sin(w.x * 1.8 + w.y * 1.4 - t * 1.4142 + uSeed)
+    float dust = 0.6
+      + 0.3 * sin(w.x * 1.8 + w.y * 1.4 - t * 1.4142 + uSeed)
       + 0.14 * cos(w.z * 2.0 - w.y * 1.3 + t * 1.7321 + uSeed * 2.1);
 
     // Warm golden-amber volumetric rays in linear space (renders as LOOK's warm amber-gold V-shafts in sRGB)
@@ -379,7 +382,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
         uTimeS: { value: 0 },
         uSeed: { value: tSeed },
         uFlicker: { value: 0 },
-        uOpacity: { value: isMidHall ? (t.side === 'right' ? 0.8 : 0.72) : 0.22 },
+        uOpacity: { value: isMidHall ? (t.side === 'right' ? 0.4 : 0.5) : 0.22 },
       },
       transparent: true,
       depthWrite: false,
