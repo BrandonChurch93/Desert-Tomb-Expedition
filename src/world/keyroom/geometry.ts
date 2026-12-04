@@ -6,7 +6,7 @@ import { createSoftMoteGeometry } from '../shared/softMotes';
 import { createTorchPlumeGeometry } from '../shared/softFlames';
 import type { SeededRandom } from '../../core/random';
 import type { KeyroomMaterials } from './materials';
-import { KEYROOM_LOOK, createRoughHewnBoxGeometry, createSandHeapGeometry, createSlimSpikeParts, strutMatrix } from './look';
+import { KEYROOM_LOOK, createDoorWallGeometry, createRoughHewnBoxGeometry, createSandHeapGeometry, createSlimSpikeParts, strutMatrix } from './look';
 import {
   KEYROOM_AREA_ID,
   KEYROOM_BOUNDS,
@@ -417,10 +417,10 @@ export function buildKeyroomGeometry(
     {
       geometry: createRoughHewnBoxGeometry(0.8, 1.0, 0.8, {
         seed: 6071,
-        segments: [8, 10, 8],
-        amp: 0.014,
-        chip: 0.07,
-        chipBand: 0.12,
+        segments: [14, 16, 14],
+        amp: 0.024,
+        chip: 0.1,
+        chipBand: 0.17,
         freq: 7.5,
         flatBottom: true,
       }),
@@ -1038,6 +1038,24 @@ export function buildKeyroomGeometry(
   }
   meshes.push(dustMotesMesh);
   disposables.push(moteGeo);
+
+  // ---------------------------------------------------------------------------
+  // 14b. The far wall's face toward the gallery, with the housing the raised far door stands in
+  //      (the gallery's cross-section at its key room end: x -4.4..4.4, y -3.5..3.0)
+  // ---------------------------------------------------------------------------
+  if (KEYROOM_LOOK.galleryFaceWall) {
+    const ex = KEYROOM_DOORS.exit;
+    registerMesh(
+      'keyroom_far_wall_gallery_face',
+      createDoorWallGeometry({
+        x0: -4.4, x1: 4.4, y0: KEYROOM_BOUNDS.floorLevel, y1: 3.0, z0: -70.2, z1: -70.02,
+        doorX: ex.x, doorW: ex.width, doorTopY: KEYROOM_BOUNDS.floorLevel + ex.height, tileM: 4.0,
+        pocket: { halfW: ex.width / 2 + 0.1, y0: KEYROOM_BOUNDS.floorLevel + ex.height + 0.4, y1: ex.openCenterY + ex.height / 2 + 0.12, z: ex.z - ex.depth / 2 - 0.06 },
+      }),
+      materials.sandstoneWall,
+      { solidName: 'Far wall, the face toward the gallery', kind: 'prop' },
+    );
+  }
 
   // ---------------------------------------------------------------------------
   // 15. Hanging dust before the far door, in the right wall torch's light (S07): soft puffs, drawn only

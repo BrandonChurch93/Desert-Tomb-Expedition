@@ -344,6 +344,16 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       });
     }
 
+    // the far wall's face toward the gallery: the same block stone as the shell
+    const galleryFace = built.meshes.find((m) => m.name === 'keyroom_far_wall_gallery_face');
+    if (galleryFace && !Array.isArray(galleryFace.material)) {
+      const before = galleryFace.material;
+      galleryFace.material = tint(source('bk_sandstone_blocks', false), KEYROOM_LOOK.stoneTint);
+      undoList.push(() => {
+        galleryFace.material = before;
+      });
+    }
+
     // slab and spikes
     const slabMesh = built.meshes.find((m) => m.name === 'keyroom_spiked_slab');
     if (slabMesh && !Array.isArray(slabMesh.material)) {

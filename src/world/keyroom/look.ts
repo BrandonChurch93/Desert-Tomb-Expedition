@@ -19,17 +19,17 @@ export const KEYROOM_LOOK_COBWEB_LINEAR: readonly [number, number, number] = GAL
  */
 export const KEYROOM_LOOK = {
   /** Lift on the torches' light (fires.kinds.wallTorch gives 3.6): the still measured a third darker than S07. */
-  torchLift: 1.5,
+  torchLift: 1.8,
   patinaMetalness: 0.22,
   patinaRoughness: 0.62,
   /** Cool grey-tan over the Blender-made ochre stone, so firelit stone reads pale gold as in S07, not orange. */
-  stoneTint: 0xc6d8e8,
-  slabTint: 0xccdcea,
-  pedestalTint: 0xd6e4f2,
+  stoneTint: 0xc0dcec,
+  slabTint: 0xbcd6ee,
+  pedestalTint: 0xb6d4f2,
   /** Dark sea-green over the bronze sheet for the spikes, the key and the gears made in code. */
   patinaTint: 0x4f9a8e,
   /** Drifted sand and fallen stone: a shade under the floor's, so heaps do not read as plaster. */
-  sandColor: 0x8a6e4a,
+  sandColor: 0x857c62,
   /** Hanging dust: radius of a grain (m) and its additive colour. */
   moteRadiusM: [0.0022, 0.0055] as readonly [number, number],
   moteColor: 0x8a6a42,
@@ -43,6 +43,11 @@ export const KEYROOM_LOOK = {
   heroPatinaLift: [1.15, 2.2, 1.9] as readonly [number, number, number],
   /** The key leans on its two rests with its face toward the way in, as S07 shows it (radians from flat). */
   keyLeanRad: 0.95,
+  /**
+   * The far wall's face toward the gallery (the gallery unit has no wall at this end: from its aisle the eye saw
+   * past the room to the sky, and the raised far door hung in the open). Set false to leave it out.
+   */
+  galleryFaceWall: true,
   /** Cobweb threads: opacity in the still. */
   cobwebOpacity: 0.3,
 } as const;
@@ -208,4 +213,53 @@ export function applyPatinaLookUnder(root: THREE.Object3D, lift?: readonly [numb
     }
   });
   return n;
+}
+
+
+/**
+ * A wall with one doorway, as boxes, with stone laid to the metre (u, v = place / tileM) so a tiled stone set
+ * keeps its block size. `z0` is the face toward the gallery, `z1` the back; `pocket` is the housing the raised
+ * door slab stands in, proud of the face.
+ */
+export function createDoorWallGeometry(o: {
+  x0: number; x1: number; y0: number; y1: number; z0: number; z1: number;
+  doorX: number; doorW: number; doorTopY: number; tileM: number;
+  pocket?: { halfW: number; y0: number; y1: number; z: number };
+}): THREE.BufferGeometry {
+  const boxes: Array<[number, number, number, number, number, number]> = [
+    [o.x0, o.doorX - o.doorW / 2, o.y0, o.y1, o.z0, o.z1],
+    [o.doorX + o.doorW / 2, o.x1, o.y0, o.y1, o.z0, o.z1],
+    [o.doorX - o.doorW / 2, o.doorX + o.doorW / 2, o.doorTopY, o.y1, o.z0, o.z1],
+  ];
+  if (o.pocket) boxes.push([o.doorX - o.pocket.halfW, o.doorX + o.pocket.halfW, o.pocket.y0, o.pocket.y1, o.pocket.z, o.z0]);
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const uvs: number[] = [];
+  const index: number[] = [];
+  for (const [xa, xb, ya, yb, za, zb] of boxes) {
+    const g = new THREE.BoxGeometry(Math.abs(xb - xa), Math.abs(yb - ya), Math.abs(zb - za));
+    g.translate((xa + xb) / 2, (ya + yb) / 2, (za + zb) / 2);
+    const p = g.getAttribute('position');
+    const n = g.getAttribute('normal');
+    const base = positions.length / 3;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i);
+      const y = p.getY(i);
+      const z = p.getZ(i);
+      positions.push(x, y, z);
+      normals.push(n.getX(i), n.getY(i), n.getZ(i));
+      if (Math.abs(n.getZ(i)) > 0.5) uvs.push(x / o.tileM, y / o.tileM);
+      else if (Math.abs(n.getX(i)) > 0.5) uvs.push(z / o.tileM, y / o.tileM);
+      else uvs.push(x / o.tileM, z / o.tileM);
+    }
+    const idx = g.getIndex()!;
+    for (let i = 0; i < idx.count; i++) index.push(base + idx.getX(i));
+    g.dispose();
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  out.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  out.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  out.setIndex(index);
+  return out;
 }
