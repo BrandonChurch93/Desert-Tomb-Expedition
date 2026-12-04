@@ -4,6 +4,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { exists } from '../lib/checks.mjs';
+import { checkSealDoorwayWalk } from '../lib/seal-doorway-check.mjs';
 
 function run(root, cmd, args, timeoutMs = 180000) {
   const r = spawnSync(cmd, args, { cwd: root, encoding: 'utf8', timeout: timeoutMs, maxBuffer: 64 * 1024 * 1024 });
@@ -52,6 +53,11 @@ export default async function phase2({ root, config, L }) {
       L.fail(`npm run walk failed (exit ${w.code})`);
     }
   }
+
+  // 2b. Seal doorway walk by the live page's solids (BlockoutScene.syncFromMechanisms + stepLiveTicks)
+  const sealWalk = await checkSealDoorwayWalk(root, config);
+  if (sealWalk.ok) L.pass(sealWalk.line);
+  else L.fail(sealWalk.line);
 
   // 3. Performer motion clip + whole-take fallback >= walk.minPlayMinutes (600 s)
   const performFiles = ['src/perform/performer.ts', 'tools/perform.mjs'];
