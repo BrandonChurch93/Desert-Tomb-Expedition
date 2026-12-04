@@ -106,3 +106,18 @@ What the unit draws since look round 1 (`src/world/keyroom/look.ts` holds the nu
 - **Torches:** wall strap, two rings on arms, drip cup, leaning tapered shaft, cloth-bound head; flames × `flameScale`.
 - **Air:** fine hanging dust in the fire's colour and soft dust before the far door, both drawn only while the torches burn.
 - **Not reached:** the slab's front face in frame at `keyroom.test` (by `world/layout.json` it is above the frame), S07's spike count, the right wall torch in frame, block stone as rough as S07's.
+
+## Look round 2 (Dec 4, 2026; staging in code, stand-in)
+
+What the unit draws since look round 2 (`src/world/keyroom/forms.ts` and `look.ts` hold the numbers). Where this section and the ones above differ, this section says what stands in the code; the parts' states in `parts/PARTS.json` are unchanged.
+
+- **Slab:** one hewn block `3.0 × 0.45 × 2.5 m` (the layout's, ESTIMATED there), made in code over the Blender-made one. At `keyroom.test` its front face lies above the frame (MEASURED: 37.7° to 50.7° up, the frame's top is at 20.9°); from the walker's doorway station on the far ledge, `[0, -1.85, -65.0]` toward `[-0.6, -1.7, -70]` at 58°, 0.31 m of its 0.45 m shows under the lintel. No camera is changed.
+- **Spikes:** `10 × 6 = 60`, 0.30 m apart across and 0.44 m deep, 0.62 to 0.70 m long, a short plain socket, no collar (S07; the layout says "about 45", ESTIMATED, and settles no spacing). Bronze by vertex colour: brown metal, verdigris crust, pale streaks.
+- **Walls:** facing blocks before the shell (`keyroom_wall_blocks`, courses of 0.6 m, blocks 0.8 to 1.45 m, uneven joints over a dark sheet, knocked corners, the door openings lined). The Blender-made door frames are out of sight.
+- **Floor:** flagstones (`keyroom_floor_flags`) 3 mm over the shell's floor, nearly flat.
+- **Stone's face:** tool marks, grain and pits are worked out in the stone's shader in world space (`addSlabShade`, `hewn*` in `look.ts`); no picture, no file.
+- **Pedestal:** one hewn block with broken edges and a flat top; the key lies flat on it (S07 shows it standing on edge; the lead's word is flat).
+- **Gear recess:** a sooty stone shelf (`keyroom_recess_shelf`) under the mechanism layer's two gears (0.8 and 0.5 m across, the layout's); the hero's pale counterweight is drawn in to nothing, the room's chain hangs from above; webs are a few thin threads.
+- **Light:** the two torches' light falls with the distance to the power `fireDecay` and ends at `fireReachM`; pale shafts (`keyroom_light_shafts`) lie where the right torch's light crosses the hanging dust, drawn only while the torches burn. No light is added.
+- **Clay:** `globalThis.__DTE_KEYROOM_CLAY__ = true` draws every solid of the unit in one grey with the fires' light white (`keepClay`), for stills of the form.
+- **Not reached:** the slab's front face at `keyroom.test`; blocks with crisp chipped arrises (theirs are soft); a pedestal with sharp broken edges; the right wall torch in frame at `keyroom.test` (54.8° right of the axis, the half-width is 38.75°); two gears of S07's size.

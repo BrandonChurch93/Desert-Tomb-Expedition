@@ -533,9 +533,9 @@ export function buildKeyroomGeometry(
       geometry: createHewnBlockGeometry(0.8, 1.0, 0.8, {
         seed: 6071,
         segments: [14, 17, 14],
-        wanderM: 0.02,
-        chipM: 0.13,
-        chipBandM: 0.11,
+        wanderM: 0.01,
+        chipM: 0.15,
+        chipBandM: 0.075,
         freq: 4.2,
         flatTop: true,
         flatBottom: true,

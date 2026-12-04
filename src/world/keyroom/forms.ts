@@ -26,15 +26,15 @@ export const KEYROOM_FORMS = {
     /** How far a block's face stands before the bottom of its joints (m). */
     proudM: 0.055,
     /** How far one side of a block may stand before the other (m): the faces are not in one plane. */
-    tiltM: 0.022,
+    tiltM: 0.016,
     /** Half the width of a joint, least and most (m): joints are uneven. */
     jointHalfM: [0.004, 0.011] as readonly [number, number],
     /** How far a block's edge wanders in and out along its length (m): no joint is ruled. */
     edgeWanderM: 0.014,
     /** Width of the worn band along a block's edges, least and most (m). */
-    bevelM: [0.01, 0.028] as readonly [number, number],
+    bevelM: [0.006, 0.018] as readonly [number, number],
     /** How far a block's face wanders (m). */
-    wanderM: 0.02,
+    wanderM: 0.012,
     /** Radius of a knocked-off corner, most (m). */
     chipM: 0.14,
     /** Size of one facet of a block's face (m). */

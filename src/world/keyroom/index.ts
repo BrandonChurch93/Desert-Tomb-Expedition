@@ -502,7 +502,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     }
 
     // doors
-    slabDoorMaterial = slabStone;
+    slabDoorMaterial = tint(source('bk_sandstone_slab', false), KEYROOM_LOOK.doorTint, true);
     undoList.push(() => {
       slabDoorMaterial = materials.dropDoor;
     });

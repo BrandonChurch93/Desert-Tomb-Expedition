@@ -31,6 +31,8 @@ export const KEYROOM_LOOK = {
   /** The shelf under the gear recess: sooty stone. */
   shelfTint: 0x8c9eb0,
   slabTint: 0xa6bdd6,
+  /** The two slab doors: a shade under the walls, so a shut door reads as a door. */
+  doorTint: 0x8496a8,
   pedestalTint: 0x8298b2,
   /** Dark sea-green over the bronze sheet for the spikes, the key and the gears made in code. */
   patinaTint: 0x4f9a8e,
@@ -88,9 +90,9 @@ export const KEYROOM_LOOK = {
    */
   hewnFreq: [5.5, 17.0, 52.0] as readonly [number, number, number],
   hewnDepthM: 0.022,
-  hewnBlotch: 0.16,
+  hewnBlotch: 0.13,
   hewnGrain: 0.1,
-  hewnPit: 0.38,
+  hewnPit: 0.34,
   fireLightOutM: 0.12,
   fireLightUpM: 0.02,
   /** The key lies flat on the pedestal's top (look round 2, the lead's word; round 1 leaned it at 0.95). Radians from flat. */
@@ -385,7 +387,8 @@ float krNoise(vec3 p) {
     f.z);
 }
 // the hewn face of the stone: broad tool marks, a finer tooth, pits (height, about 0..1)
-float krHewn(vec3 p) {
+float krHewn(vec3 q) {
+  vec3 p = mat3(0.36, 0.48, -0.8, -0.8, 0.6, 0.0, 0.48, 0.64, 0.6) * q;
   return 0.55 * krNoise(p * ${KEYROOM_LOOK.hewnFreq[0].toFixed(1)}) + 0.3 * krNoise(p * ${KEYROOM_LOOK.hewnFreq[1].toFixed(1)} + 7.3) + 0.15 * krNoise(p * ${KEYROOM_LOOK.hewnFreq[2].toFixed(1)} - 3.1);
 }
 float krShade(vec3 nW) {
@@ -409,9 +412,12 @@ float krShade(vec3 nW) {
         `#include <color_fragment>
 	{
 		// stone is not one colour: blotches a hand wide, a grain, dark pits
-		float krBlotch = krNoise(vKrWorld * 2.1 + 11.0);
-		float krGrain = krNoise(vKrWorld * 46.0);
-		float krPit = smoothstep(0.74, 0.9, krNoise(vKrWorld * 23.0 + 5.0));
+		// (the place is turned and bent first, so no mark follows the room's axes)
+		vec3 krP = mat3(0.36, 0.48, -0.8, -0.8, 0.6, 0.0, 0.48, 0.64, 0.6) * vKrWorld;
+		krP += 0.09 * vec3(krNoise(krP * 6.0), krNoise(krP * 6.0 + 17.0), krNoise(krP * 6.0 + 31.0));
+		float krBlotch = krNoise(krP * 2.1 + 11.0);
+		float krGrain = krNoise(krP * 46.0);
+		float krPit = smoothstep(0.62, 0.82, krNoise(krP * 70.0 + 5.0)) * smoothstep(0.42, 0.7, krNoise(krP * 11.0 + 2.0));
 		diffuseColor.rgb *= (1.0 + ${KEYROOM_LOOK.hewnBlotch.toFixed(2)} * (krBlotch - 0.5) * 2.0) * (1.0 + ${KEYROOM_LOOK.hewnGrain.toFixed(2)} * (krGrain - 0.5) * 2.0) * (1.0 - ${KEYROOM_LOOK.hewnPit.toFixed(2)} * krPit);
 	}`,
       )
@@ -438,6 +444,6 @@ float krShade(vec3 nW) {
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn';
+  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn3';
   material.needsUpdate = true;
 }
