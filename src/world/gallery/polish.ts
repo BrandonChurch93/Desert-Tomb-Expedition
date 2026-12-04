@@ -42,7 +42,7 @@ export const GALLERY_POLISH = {
   upperFromY: 0.3,
   upperToY: 2.9,
   /** The crack as a hairline: half width (m) at its thinnest and widest, and how many side branches. */
-  crackHairHalfM: [0.03, 0.13] as readonly [number, number],
+  crackHairHalfM: [0.04, 0.17] as readonly [number, number],
   crackBranchShare: 0.36,
   /** Low mist over the floor in the midground: cards across the aisle, their height band and peak opacity. */
   mistCards: 5,
@@ -50,14 +50,14 @@ export const GALLERY_POLISH = {
   mistStepZ: -1.15,
   mistLowM: 0.05,
   mistHighM: 1.3,
-  mistPeak: 0.2,
+  mistPeak: 0.22,
   mistMidZ: -85.2,
   mistSpreadZ: 6.0,
   /** The Bay 2 left torch's light stands this far off its flame (x towards the aisle, z towards the entrance), off King 2's chest. */
   king2TorchLightShiftM: [0.5, 0.0, 0.35] as readonly [number, number, number],
   /** Mist puffs (billows standing on the floor) and their peak opacity. */
   mistPuffs: 34,
-  mistPuffPeak: 0.5,
+  mistPuffPeak: 0.56,
   /** Warm bounce onto the starry ceiling: gain, the z it is strongest at and its spread (m). */
   ceilingBounce: 0.37,
   ceilingBounceZ: -77.0,
@@ -369,7 +369,8 @@ export function createGalleryCeilingOpening(
   // a hairline: a thin black strip just under the ceiling, a few short branches leaving it
   const black: [number, number, number] = [0.003, 0.003, 0.004];
   // round 12: no pale outline; a chipped edge only a little lighter than the soot of the ceiling
-  const lipPale: [number, number, number] = [0.02, 0.0145, 0.01];
+  // round 13: the far wall of the break shows the stone's thickness, warm and dim; the near edge stays in soot
+  const lipPale: [number, number, number] = [0.07, 0.045, 0.024];
   const lipDusk: [number, number, number] = [0.012, 0.009, 0.006];
   const lipSoot: [number, number, number] = [0.002, 0.002, 0.002];
   const lipPos: number[] = [];
@@ -395,7 +396,7 @@ export function createGalleryCeilingOpening(
     const rb = bh * 0.9 + 0.015 + 0.13 * hash01(seed, k, 92) ** 2;
     const ya = y0; // in the plane of the black, beside it and never over it
     for (const sg of [-1, 1]) {
-      const pale = sg < 0 ? lipPale : lipDusk; // the side toward the torches catches more
+      const pale = nz * sg < 0 ? lipPale : lipDusk; // the wall away from the hall's entrance is the one seen from below
       const ia = ah * sg;
       const ib = bh * sg;
       const oa = (ah + ra) * sg;
@@ -995,7 +996,7 @@ const WEB_FRAG = /* glsl */ `
         float vj = 0.04 + 0.1 * fj + ( 0.1 + 0.5 * fj ) * sag * ( 0.75 + 0.5 * h ) + 0.012 * sin( u * 31.0 + h * 40.0 );
         float d = abs( v - vj ) / pv;
         float broken = smoothstep( 0.3, 0.55, gNoise( vec2( u * 9.0 + h * 50.0, fj * 7.0 + seed ) ) );
-        a += ( 0.7 * exp( - d * d * 0.22 ) + 0.26 * exp( - d * d * 0.008 ) ) * broken * ( 0.45 + 0.55 * h );
+        a += ( 0.7 * exp( - d * d * 0.22 ) + 0.1 * exp( - d * d * 0.014 ) ) * broken * ( 0.45 + 0.55 * h );
       }
       float cell = floor( u * 90.0 );
       float gate = step( 0.62, gHash( vec2( cell, seed + 3.0 ) ) );
@@ -1003,7 +1004,7 @@ const WEB_FRAG = /* glsl */ `
       float low = 0.14 + 0.6 * sag * gHash( vec2( cell, seed + 5.0 ) );
       a += gate * gThread( u * 90.0, 2.0 ) * step( top, v ) * ( 1.0 - smoothstep( low - 0.03, low, v ) ) * 0.34;
       // the dusty film hung between the strands
-      a += 0.36 * smoothstep( top, top + 0.05, v ) * ( 1.0 - smoothstep( 0.08 + 0.3 * sag, 0.14 + 0.58 * sag, v ) ) * gFbm( vec2( u * 11.0 + seed, v * 7.0 ) );
+      a += 0.13 * smoothstep( 0.3, 0.62, gFbm( vec2( u * 19.0 + seed, v * 15.0 ) ) + 0.12 ) * smoothstep( top, top + 0.09, v ) * ( 1.0 - smoothstep( 0.08 + 0.3 * sag, 0.14 + 0.58 * sag, v ) ) * gFbm( vec2( u * 11.0 + seed, v * 7.0 ) );
       a *= smoothstep( 0.28, 0.6, gFbm( vec2( u * 6.0 + seed, v * 4.0 ) ) + 0.2 );
       // whole lengths gone, and each span hangs to its own side
       a *= smoothstep( 0.2, 0.42, gNoise( vec2( u * 2.3 + seed * 1.7, seed ) ) ) * ( 0.6 + 0.4 * gHash( vec2( seed, 7.0 ) ) );
@@ -1017,14 +1018,14 @@ const WEB_FRAG = /* glsl */ `
       float torn = smoothstep( 0.36, 0.66, gFbm( vec2( sp * 5.0 + seed, r * 6.0 ) ) + 0.14 ) * ( 0.65 + 0.35 * gHash( vec2( seed, 11.0 ) ) );
       float hold = smoothstep( 0.06, 0.22, r ) * ( 1.0 - smoothstep( 0.62, 0.96, r + 0.25 * gNoise( vec2( sp * 9.0, seed ) ) ) )
         * smoothstep( 0.0, 0.14, sp ) * smoothstep( 1.0, 0.86, sp );
-      a = ( 0.6 * radial + 0.42 * arcs + 0.32 * gFbm( vec2( sp * 7.0 + seed, r * 9.0 ) ) ) * torn * hold;
+      a = ( 0.6 * radial + 0.42 * arcs + 0.11 * gFbm( vec2( sp * 7.0 + seed, r * 9.0 ) ) ) * torn * hold;
     }
     float lightHere = uShare * ( 0.45 + 0.55 * exp( - pow( ( vWorld.z - uGlow.x ) / uGlow.y, 2.0 ) ) );
     float fade = exp( - pow( 0.05 * vDepth, 2.0 ) );
     a = clamp( a, 0.0, 1.0 ) * fade * lightHere;
     if ( a < 0.004 ) discard;
     // the threads themselves catch the fire; the film between them stays dim
-    gl_FragColor = vec4( uColor * a * ( 0.8 + 0.7 * a ), a );
+    gl_FragColor = vec4( uColor * a * ( 0.9 + 0.2 * a ), a );
   }
 `;
 
@@ -1108,7 +1109,7 @@ export function createGalleryAir(seed: number): GalleryAirRig {
     bank.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'floor_mist', state: 'in work' };
     group.add(bank);
     mats.push(mat);
-    gains.push(0.29 * (1 - 0.62 * (k / (bankZ.length - 1))));
+    gains.push(0.33 * (1 - 0.62 * (k / (bankZ.length - 1))));
   });
   // the dust the falling sand throws up round the mound
   {
@@ -1194,7 +1195,7 @@ export function createGalleryAir(seed: number): GalleryAirRig {
     fragmentShader: WEB_FRAG,
     uniforms: {
       uShare: { value: 0 },
-      uColor: { value: new THREE.Color(0xb39672) },
+      uColor: { value: new THREE.Color(0xa5886a) },
       uGlow: { value: new THREE.Vector2(-80.0, 6.5) },
     },
   });
@@ -1236,7 +1237,7 @@ export function createGalleryAir(seed: number): GalleryAirRig {
       m.uniforms.uShare.value = s * gains[k];
       m.visible = s > 0;
     });
-    webMat.uniforms.uShare.value = s * 0.92;
+    webMat.uniforms.uShare.value = s * 0.5;
     webs.visible = s > 0;
   };
   update(0, 0);
