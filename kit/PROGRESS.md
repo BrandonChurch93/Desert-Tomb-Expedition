@@ -12,20 +12,21 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Review stop 3 (Phase 6, holds the final render and `BUILD COMPLETE`): not reached
 - Opener hold: none
 - Quality check: not reached
+- Quality run: the clock runs since Dec 4, 2026, 2:21 PM MT, on Brandon's words of 2:16 PM MT; 36 hours, then a review of everything with him; not a hard budget.
 - Wake-up: paused at 3:41 PM MT on blocked turns; resume returned 409 RUN_ATTRIBUTION_UNAVAILABLE at 8:50 PM MT (`5dbbe003-4439-49f4-8420-344b8c6a1a21`); manager told; builders' reports wake turns.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) Next turn: King 2's Takes 2 and 5 opened side by side, the better merged as best of five; reports of r19A, r19B, hands, scorpion, camp, escape, Task 51 (`standins`); Brandon's answer on the statues.
+  - (1) Next turn: Task 52 -> merged; reports of r19A, r19B (~2:51 PM), hands r2, Kings 7 and 1, scorpion, camp, escape, keyroom; next units as slots free: bridge, burial, front.
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
-  - (4) Reports read against their commits, newest: the bay's (`b4fecd8`, `e89c9d5`), the audit's (`c853208`), the walk helper's (`bbfeb1b`), the kings' (`3c90bb8`, `012e15c`, `daf60e6`, `29cd7e0`), the architecture's (`6d23832`), the headset's (`9fc9382`).
+  - (4) Reports read against their commits: the list in the lead's `kept-stills.txt`.
   - (5) The walk helper's ten open points: ruled on by the lead, or put to Brandon where a rule is not the lead's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Whether the steps before the cards of 12:48, 1:00, 1:17, 1:29, 6:41 and 9:37 AM MT, and of 1:12 and 1:33 PM MT, Dec 4, ran before or after their cuts: looked up in the chat's record.
-  - (11) The hundred-and-second status: the last message of its turn, with the clock's tick, by 2:17 PM MT (30 minutes after the hundred-and-first's tick) and no sooner than 10 minutes after it.
+  - (11) The hundred-and-third status: the last message of its turn, with the clock's tick, by 2:55 PM MT (30 minutes after the hundred-and-second's tick) and no sooner than 10 minutes after it.
   - (17) Kept stills not yet shown to Brandon or not yet opened: listed in the lead's `kept-stills.txt`.
-  - (22) The still tool rebuilds `dist/` only when `src/` changes (MEASURED by two builders): mended in task 10; until then every builder builds fresh before each still; whether earlier stills of the hall were stale: UNKNOWN.
+  - (22) The still tool rebuilds `dist/` only when `src/` changes: every builder builds fresh before each still until it is mended.
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
-  - (27) Ruled: a king's colours are his sheet's; blue beside the fire is the one light's question (task 17, landed); second states, levels of detail and KTX2 wait for the lead's reading of the kit's budgets.
+  - (27) Second states, levels of detail and KTX2 wait for the lead's reading of the kit's budgets.
 - Extensions: 0
 - Shared rules: `kit/shared/` copied from `studio-workflow` at commit: `f3d58b2`, by the planner. The Builder's own copy in Phase 0: done Dec 2, 2026, 5:41 PM MT, at commit `7921650`: five files unchanged, `PERPLEXITY-FACTS.md` not copied (addendum 001, Part E).
 - Review page: the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ (not published; made new at every phase gate; last put up Dec 2, 2026, 9:25 PM MT from commit `d025291`). The public review page on Vercel: none yet.
@@ -415,20 +416,21 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 - Dec 4, 2026, 12:33 PM MT (Status 99): Work in Progress 232 (Unified Round 17 Gallery Look), Work in Progress 233 (Unified Round 17 Gallery Test; blind 5.8–6.2 standalone / 6.2–6.8 vs S08; test dE 7.28/6.49 best), Work in Progress 234 (Rule 16 King 2 Take 3 Close Study; blind 4.2–4.5 / 5.4–5.8), Work in Progress 235 (Round 17B Weathering Look), paired with Look Pick (`LOOK`).
 - Dec 4, 2026, 1:09 PM MT (Status 100): Work in Progress 236 (Round 18B Gallery Look, `main` at `4d211026`; sha256 begins `ed2988c4b65abd09`), Work in Progress 237 (Round 18B Gallery Test; `913e855dd32665aa`), Work in Progress 238 (Rule 16 King 2 Take 4 Close Study, `90f0a449`; `91ec303bfda656ec`; blind 3.8–4.2 standalone / 4.2–4.6 vs T-D), Look Pick, SR3 08 Gallery of Kings C; copies under `out/work/attach/status100/`.
 - Dec 4, 2026, 1:47 PM MT (Status 101): Work in Progress 239 (Round 18A Take 3 Gallery Look, `12c0687a`, on `main` at `4b700dc`; sha256 begins `f0ff6d5a459df207`), Work in Progress 240 (Round 18A Take 3 Gallery Test; `212f6b09cdee1f98`; test dE 5.92/5.31; the same file as Task 50's unified r18 test still; blind 5.8–6.4 standalone / 6.6–6.8 vs S08 with the earlier brief; 4.8–5.2 / 5.5 under the rebuilt one, set aside), Work in Progress 241 (Rule 16 King 2 Take 5 Close Study, `02a42230`; `4971d04f2fbfbcba`; blind 4.6–4.8 standalone / 5.6–5.8 vs T-D with the earlier brief; 3.5–3.8 / 4.0–5.2 under the rebuilt one, set aside), Look Pick, SR3 08 Gallery of Kings C; copies under `out/work/attach/status101/`.
+- Dec 4, 2026, 2:25 PM MT (Status 102): Work in Progress 242 (Hands Test Round 1, `c298b9fb` on `agent/hands-look`; sha256 begins `9ae5b5429430fbac`; a stand-in, beside its look targets T-A and T-B), Work in Progress 239 again with Look Pick; copies under `out/work/attach/status102/`.
 
 ## Clock
 
 Last tick of `npm run clock`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 4, 2026, 1:47 PM MT
-- Quality hours: 0.00 used of 36, 36.00 left. The clock is not started: it starts when the first unit has no stand-in left in it.
-- Half is held back for the finished film: until the build team has finished, 18.00 hours may be used, and 18.00 of those are left.
+Quality clock of Desert Tomb Expedition, Dec 4, 2026, 2:25 PM MT
+- Quality hours: 0.07 used of 36, 35.93 left. The clock is running: the quality team is working.
+- Half is held back for the finished film: until the build team has finished, 18.00 hours may be used, and 17.93 of those are left.
 - Project's score: none yet. No unit has been judged. The aim is 9, the minimum 7.
 - Lowest unit: none yet.
-- Build time, measured only, with no cap: Phase 0: 3.47 h, Phase 2: 1.07 h, Phase 3: 33.60 h.
+- Build time, measured only, with no cap: Phase 0: 3.47 h, Phase 2: 1.07 h, Phase 3: 34.23 h.
 - Last status: 0 minutes ago. The next is due within 30 minutes, and not sooner than 10.
-- This tick added 0.0 minutes to the quality clock and 38.6 minutes to the build time.
+- This tick added 2.4 minutes to the quality clock and 2.4 minutes to the build time.
 ```
 
 ## Phases
@@ -746,6 +748,7 @@ none
   - `hands.pickup-messages`: `stand-in` for now. Code is its planned method (rule 55), so the row is read against Words in the world, and two things there do not hold yet. First, "The lettering is sharp at the film tier and readable at the rough tier". MEASURED in `createFloatingWordSprite` (`src/hands/tools.ts`): the letters are drawn 64 px high on a canvas 146 px high, and that canvas stands `worldLineHeightM` (0.14 m) tall in the world. Counted from `formats.captureFovDegrees` (70 across, so 43.0 up and down at 16:9): at `messages.readDistanceM` the canvas covers about 85 px of a frame 720 high, 181 px of one 1530 high and 256 px of one 2160 high, so at the film tier each pixel of the letters is spread over about 1.75 pixels of the frame. Counted, not shown in a still. Second, the face: the style names `Georgia, "Times New Roman", serif`, the drawing machine's own fonts. MEASURED by search on the branch: no font file is in the site and none is loaded before a capture (`kit/03-METHOD.md`, line 328: "with fonts loaded before a capture"; `kit/06-ASSETS.md`, line 175: "Fonts under the SIL Open Font License, served from the site itself and never from another host"), so the letters differ from machine to machine. What holds: the words float in the world near their thing, turned to the walker, warm white with a soft dark shadow and no panel, and the reading test of Phase 2 was run at the rough tier. The row reads `built` when one plain serif face under the SIL Open Font License ships in the site and is loaded before a capture, the letters are sharp at the film tier, and the two stills of the reading test at the film tier show it to the lead. The face is the helper's pick among plain book serifs made for screens, named in its report; Brandon's eye can still change it (the same section). Given to the audit's helper as its second task, after the rows.
 - Dec 3, 2026, 1:51 AM MT. Two calls of the lead's. (1) The four numbers in `tools/sound.test.mjs` are set by the lead itself and not by a helper: the manager's mail of 1:42 AM MT names them as the lead's next commit, they are counts of the manager's own list, and `main` holds no failing test from this commit on; the table's rows of rules 11 and 12 of addendum 006 are a helper's work, not the lead's. (2) The twenty-first status carries five files, the most one message carries: the bay's newest still in the world at the look view, `LOOK` as a file of its own, the king's close still (a Blender render, named as that), `T-D` as a file of its own, and the newest finished preview video. The world's still at `gallery.test` came with them and is kept and not sent, for that limit alone. No joined picture is made of a still and its target (addendum 004, rule 14).
 - Dec 3, 2026, 2:12 AM MT. The twenty-second status carries five files: the bay's newest still in the world at the look view (of 2:09 AM MT), `LOOK` as a file of its own, the script king's close still in the world at the film tier, `T-D` as a file of its own, and the newest finished preview video. Of the two close stills the lead holds, the one of 2:09 AM MT goes out and the one of 1:55 AM MT is kept: it is the same king at the same camera fourteen minutes on, and a status shows the newest. Kept and not sent, for the limit of five files alone: the close of 1:55 AM MT, the Cycles close and the still at `gallery.test`. The manager is told by mail which of the two went out.
+- Dec 4, 2026, 2:25 PM MT (the lead, on Brandon's words of 2:16 PM MT, "Notes from Brandon"): (1) quality work runs on every unit from now: the wait of `kit/shared/quality-bar.md`, rule 50, and the order of `kit/08-BUILD-ORDER.md`, Phase 4, step 4 (inside units after the Look lock) no longer hold a unit back; inside units start from the gallery's recipes as they stand on `main`, and the Look lock is still written at the end of Phase 3. (2) The quality clock was set running at 2:21 PM MT (`npm run clock -- --quality on`), on his word and not by rule 8: 36 hours, then a review of everything with him; the 36 is not a hard budget. At 18 clocked hours rule 9 is not used to stop quality work, on his word "nonstop"; he is told so in the hundred-and-second status. (3) The statues are worked on further by the present method (`method.heroMeshes` stays "script"); the five-take limit of addendum 004, rule 16, no longer ends the work on a king; the kings' row stays `stand-in` until a reading of `step.py score` says otherwise. (4) The cap of `work.agentsAtOnce` (10) stays: units take turns, those in the frames of Review stop 1 first (Task 51: keyroom, bridge, hands; burial and scorpion once the flag follows the register). (5) The review stops stay as the opener has them.
 
 ## Calls by the manager
 
@@ -858,9 +861,9 @@ Later calls:
 
 - Dec 2, 2026, 5:11 PM MT, in this chat: "Start listen to manager". Read as: the wait this chat was in is over, and what the manager sends is followed. The manager was told by mail.
 - Dec 2, 2026, 5:28 PM MT, in this chat: he pasted the `BUILD MODE` opener. It is recorded word for word under "Opener". He wrote no words outside the block.
-- Dec 2, 2026, 5:30 PM MT, in this chat. The lead had asked whether he wanted the build started in this chat all the same, because its title says "(Planning)" and the kit names a chat titled "Desert Tomb Expedition (Building)". His answer: "Start it here".
-- Dec 2, 2026, 5:29 PM MT, in the manager's chat (https://www.perplexity.ai/computer/tasks/e3024a60-59ab-4d07-9194-addf68eb2230), whole, as addendum 002 gives it: "They should be working now in the already existing chats". Read by the manager: the build of this project runs in this chat (addendum 002, Part A). Logged here at 6:17 PM MT.
-- Dec 2, 2026, 5:31 PM MT, in the manager's chat (https://www.perplexity.ai/computer/tasks/e3024a60-59ab-4d07-9194-addf68eb2230), whole, as addendum 002 gives it: "Sound cap for 11 land 3000 each provide audio file here for me to review the sounds complication". Read by the manager, and none of the reading is his wording: 11 land is ElevenLabs and complication is compilation; the first cap is 3,000 credits for each of the two projects, and the sound test is to reach him as one audio file as well, in the manager's chat (addendum 002, Parts B and C). Logged here at 6:17 PM MT.
+- Dec 2, 2026, 5:30 PM MT, in this chat, asked whether the build starts in this chat although its title says "(Planning)": "Start it here".
+- Dec 2, 2026, 5:29 PM MT, in the manager's chat: "They should be working now in the already existing chats". Read: the build runs in this chat (addendum 002, Part A).
+- Dec 2, 2026, 5:31 PM MT, in the manager's chat: "Sound cap for 11 land 3000 each provide audio file here for me to review the sounds complication". Read: first cap 3,000 ElevenLabs credits; the sound test as one audio file too (addendum 002, Parts B and C).
 - Dec 2, 2026, 11:34 PM MT, in this chat: "Continue". Read as: the build goes on. Logged here on Dec 3, 2026, 12:30 AM MT; it was missing.
 - Dec 3, 2026, 12:01 AM MT, in this chat: "Continue". Read as: the build goes on. It is not his answer to Review stop 2: it approves no sound, lifts no cap and starts no paid call (read the same way by the manager, mail of 12:19 AM MT). Logged here at 12:30 AM MT; it was missing.
 - Dec 3, 2026, 2:46 PM MT, in the manager's chat (https://www.perplexity.ai/computer/tasks/e3024a60-59ab-4d07-9194-addf68eb2230), as addendum 008 Part A gives it: "I think at this point I wanna stop. I wanna know what prompts we used to actually generate these sounds. I think we need to take a different approach." / "If the swamp chat is still generating tokens from 11 labs using the same method, it needs to stop right now we need to unify what sounds good and how to prompt things to get the results that we want before we burn more tokens" (sound buying stopped).
@@ -868,6 +871,7 @@ Later calls:
 - Dec 3, 2026, 8:49 PM MT, in this chat: answered the model-switch prompt to continue on another model and wrote "Please keep working until you’re completely finished". Lifts the blocked-turn wait; sound stop remains in force.
 - Dec 4, 2026, 10:07 AM MT, in this chat: "you can continue". Read as: the build goes on. Logged here at 1:09 PM MT; it was missing (the wording as the lead's summary holds it).
 - Dec 4, 2026, 12:49 PM MT, in this chat, whole: "I have fired your manager. Now I will communicate with you directly. Can you please give me an update on where you are in the process, what's left to build, if you're missing anything, and what your ETA is on completion? Are you still in the quality phase? If so, how many more hours do you have approved??" Read by the lead: direction is Brandon's alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word; what waited on the manager waits on him; the kit on `main` stands until he changes it.
+- Dec 4, 2026, 2:16 PM MT, in this chat, whole: "I see, maybe there was a hiccup in the plan. You should be improving the graphical quality of everything across the board nonstop. The 36 hours isn't a hard budget. We can extend that at any time what I like to do is just have you run for 36 hours and then review on how good everything looks if something still need work we'll go from there as far as the king statues. They actually look really good. I'm not gonna 100% say they're approved now I'd like you to keep working on them as well as everything else. This is the part of the build where we really dial in the graphics and make everything look beautiful." Read by the lead: quality work on every unit from now; the clock runs on his word; the statues are worked on further, not approved ("Decisions made by the Builder").
 
 ## Blocked turns
 - Dec 2, 2026, about 9:00 PM MT: the model provider's safety classifier blocked the turn started by the manager's mail of 9:00 PM MT, and the blocked part was removed before any step ran. Cause: UNKNOWN. At 9:05 PM MT Brandon answered the platform's switch prompt to continue on another model. Logged here, wake-up `5dbbe003-4439-49f4-8420-344b8c6a1a21` stays set, and the manager is told in one `FOR THE MANAGER:` line.
@@ -889,9 +893,9 @@ none
 - Addendum 006, rule 16: each status until the bay is whole shows the bay's newest still at the look view with `LOOK` as a file of its own, named work in progress, and says in one line what is missing.
 - Addendum 007, Part B: every figure with a face or hands starts from MPFB's CC0 base, shaped by script; Blender Studio bundle second, meshes only, never a face; large form first; rows name the route; `CREDITS.md` begins with MPFB's line.
 - The kings' surface sheets: made with the workspace's picture generator (`kit/06-ASSETS.md`, line 110), 4 takes a sheet at most, each picture untouched with its recipe on its branch, takes counted in each report; told to the manager (11:20 AM MT).
-- Review stop 2: Brandon has the explained video and the prompts as sent from the manager, whose web page of all 73 numbers follows; he named faults and stopped; nothing counts as approved; later reviews carry such cards.
+- Review stop 2: Brandon has the explained video and the prompts; he named faults and stopped; nothing counts as approved; later reviews carry such cards.
 - Sound stop (addenda 008 and 009; Brandon's words of 2:46 and 8:21 PM MT): no ElevenLabs call of any kind; only Brandon's words lift it; no prompt, setting, or sound tool changed.
-- The manager's mail of 4:45 AM MT, Dec 3: before any mesh out of Blender Studio's Human Base Meshes bundle is used, the manager is asked; nothing out of it goes into a figure until the answer is back.
+- Blender Studio's Human Base Meshes bundle: nothing out of it goes into a figure before Brandon is asked (the manager's mail of 4:45 AM MT, Dec 3).
 - Headset: the session inputs are on `main` since `b0f2e2e`, measured in the emulator only (`iwer` 2.9.2, a dev dependency), never in a headset.
 
 ## Review items not done
@@ -909,7 +913,7 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 - The licence of this repo. The repo is public and has no licence file, and no kit file names one. Two terms bear on the choice. Blender's page says that scripts that use its Python API, "if published", are to be "shared under a GPL compliant license"; whether it means every such script or only add-ons is UNKNOWN. ElevenLabs forbids passing its output on "on terms more permissive than those that apply to you", so a licence would have to leave the generated sound out in so many words. Whether the repo gets a licence, and which, is his.
   - By the manager's mail of Dec 2, 2026, 7:18 PM MT (Partner's call): Partner brings this to him, from 7 AM MT on Dec 3. This chat does not ask it. Until he has chosen: no further file that imports `bpy` goes onto `main`, and none that is there is changed. Four are there, from the merge `0dd577b`, and stay as they are: `bake_fire.py`, `beauty.py`, `build_hall.py` and `position_bake.py`, under `pipeline/blender/test/`. From that mail on such files are written, pushed and used on a work branch, and that branch is not merged into `main`. What they make (tables, reports, baked maps, models) may go onto `main` in a commit of the lead's that names the branch and its commit. If this ever stands in the way of a merge the build needs: one `FOR THE MANAGER:` line, and the work goes on in the branch. No licence file and no licence line meanwhile, as before.
 - By addendum 004, rule 15: four things reach every project of his, and Partner brings them to him, once, from the morning of Dec 3, 2026: the licence of this repo (above; by its rule 13, until he has chosen, no file that imports `bpy` goes onto `main` and none that is there is changed there, and such files are written, pushed and used on a work branch that is not merged into `main`), Vercel's switch for training on his content (above), ElevenLabs' switch for sharing, and how generated pictures may be shown. The build asks him none of them and holds nothing for them.
-- Asked Dec 4, 2026, on the `Decision needed:` line of the hundredth status: the kings. They are made by script on a CC0 human base (`method.heroMeshes` reads "script") and stand at about 4 to 6 of 10 in blind review after five takes each on two of them and four on a third. Keep that route at about that level and move on, with the plan's fallback (`kit/03-METHOD.md`, Hero things: seen from further off, partly in shadow, or for a shorter time), or change how they are made. Open. The build does not wait.
+- The kings (asked in the hundredth status): answered by Brandon, Dec 4, 2026, 2:16 PM MT: they "look really good", are not approved, and are worked on further; no change of method, no paid service.
 
 ## Running jobs
 
@@ -921,16 +925,16 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 - `/root/gallery_bay1_blender_builder` (own machine): r19B stone and set on joined `main`, sent 1:51 PM MT, 120 min, first stills within 60.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
-- `/root/ruling_audit_and_gate_builder` (own machine): Task 50 unified r18 merged (`4d42765`); now Task 51, the `standins` view on the stop's stills and path frames, numbers only, sent by 1:58 PM MT, 120 min.
+- `/root/ruling_audit_and_gate_builder` (own machine): Task 51 (`0b664e81`, the `standins` audit, not merged yet); now Task 52: the flag from the register, no fog, meshes without a row, the audit again; sent 2:13 PM MT, 120 min.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
-- `/root/king7_mpfb_figure_builder` (own machine): King 7 (`right_1`) rule-16 Take 4 (`167c9863`, best of 5, blind 6.0/6.0 beside T-E) merged; idle ready.
-- `/root/king2_mpfb_figure_builder` (own machine): King 2 (`right_2`): five takes used; best of five between Take 2 (`1e9b7f6`, 4.8/5.6) and Take 5 (`02a42230`, 4.6-4.8/5.6-5.8); the lead opens both, merges one; idle.
+- `/root/king7_mpfb_figure_builder` (own machine): King 7 (`right_1`): Take 4 (`167c9863`) on `main`; further work on Brandon's word, judged in the hall's two views; sent 2:21 PM MT, 120 min.
+- `/root/king2_mpfb_figure_builder` (own machine): King 2 Take 5, best of five, merged (`e3c8ef1`); now unit `keyroom`, look round 1 (what the stop's clip shows of it first), sent 2:26 PM MT, 120 min.
 - `/root/king6_mpfb_figure_builder` (own machine): King 6 Take 4 (`dc3b538c`, best of 5, blind 5.2-5.3/6.4) merged; now unit `camp`, look round 1 (`agent/camp-look`), sent ~1:40 PM MT, 120 min.
-- `/root/king3_mpfb_figure_builder` (own machine): King 3 geometry r9 (`eb87d5af`) merged; idle ready.
+- `/root/king3_mpfb_figure_builder` (own machine): now King 1, the front statue on the left (robe, crown, face, hands, gold), on Brandon's word; sent 2:21 PM MT, 120 min.
 - `/root/gallery_architecture_builder` (own machine): r19A light and air on joined `main`, sent 1:51 PM MT, 120 min, first stills within 60.
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only, never a headset; f18 addendum 2 (`6bb12002`) green; idle ready.
 - `/root/king8_mpfb_figure_builder` (own machine): King 1 r10b (`d15ac65`) merged; now unit `scorpion`, look round 1 (`agent/scorpion-look`), sent ~1:40 PM MT, 120 min.
-- `/root/king4_mpfb_figure_builder` (own machine): Preview 03 (`b33e9ce2`) landed; now unit `hands`, look round 1 (`agent/hands-look`), sent ~1:40 PM MT, 120 min.
+- `/root/king4_mpfb_figure_builder` (own machine): unit `hands`: round 1 (`c298b9fb`, `agent/hands-look`) kept, opened: a stand-in still; round 2 sent 2:21 PM MT, 120 min, first still within 60.
 - `/root/escape_unit_builder` (own machine): the escape test on `agent/escape`, sent ~1:40 PM MT, 120 min; baseline reported 1:47 PM MT; building the missing lists, same-seed frames and `npm run stress`.
 
 ## Rounds
@@ -1918,6 +1922,17 @@ none
   - 1:57 PM MT: like-for-like blind reviews (the earlier briefs, word for word): King 2 Take 5 4.8 & 4.6 standalone, 5.8 & 5.6 closeness (a10, b10); unified r18 6.4 & 5.8, 6.8 & 6.6 (a11, b11), near r17's.
   - 1:57 PM MT: a8-b9 numbers are set aside (rebuilt brief, about a point lower); King 2's best of five is between Take 2 and Take 5; status text made a third time; rule 3's count brought back under 24,000.
   - 1:58 PM MT: Task 51 sent to the audit builder: the standins view on the two stills and on frames along the performer's path, rows flagged by unit, numbers only, 120 min; it was idle with that task waiting.
+  - 2:25 PM MT: Task 51 (0b664e81, MEASURED by the audit builder, 248 frames): kings 3.63%/4.11% of the stills, up to 29.69% on the path; keyroom 5 rows, bridge 5, hands 2 flagged looking back; six meshes without a row.
+  - 2:25 PM MT: Task 51 found drift: hero GLBs of hands, pry bar, burial and scorpion set isStandIn false while their rows say stand-in; fog dims the view; the scorpion is not drawn before its path point.
+  - 2:25 PM MT: Task 52 sent to the audit builder: the flag derived from the register, meshes without a row listed, no fog in the view, the audit again with the scorpion; Task 51's branch merged with it later.
+  - 2:25 PM MT: King 2: Takes 2 and 5 opened beside T-D; numbers tie (4.8/5.6, 4.6-4.8/5.6-5.8); by eye Take 5 is closer in robe and beard: best of five; its builder asked to ready it for the merge.
+  - 2:25 PM MT: Brandon, 2:16 PM MT, in this chat: quality work on everything nonstop; the 36 hours are no hard budget, a review follows them; the statues look really good, are not approved, and are worked on further.
+  - 2:25 PM MT: on his words: quality clock set running 2:21 PM MT (--quality on, not by rule 8); rule 50's wait lifted; five-take limit lifted; cap of 10 kept; readings under Decisions made by the Builder.
+  - 2:25 PM MT: hands round 1 (c298b9fb) kept, sha256 matched, opened beside T-A and T-B: torch a lampshade on a long clean shaft, flat flame, hands small at the corners, pry bar dark; rows stay stand-in; round 2 sent.
+  - 2:25 PM MT: sent on Brandon's word: King 7 (king7 builder) and King 1 (king3 builder), judged in the hall's two views; notes to the scorpion builder (drawn at rest) and the bay builder (white rubble); ten agents running.
+  - 2:25 PM MT: King 7's builder found the lead's brief wrong against T-E (no bare feet: a shrouded foot mound; fists on dagger grips): the key holds, the builder told; the lead had not opened T-E for that brief.
+  - 2:25 PM MT: King 2 Take 5 readied (4bfc6e4d: main merged in, 5 king2 files differ, 531/531 tests, gate 26 PASS/0 FAIL) and merged as best of five (e3c8ef1); its builder sent onto unit keyroom, look round 1.
+  - 2:25 PM MT: the hundred-and-second status: answers Brandon's 2:16 PM message first; late because his message and the hands report came as it was being written; clock ticked; no manager mail.
 
 ## From planning (Dec 1, 2026)
 
