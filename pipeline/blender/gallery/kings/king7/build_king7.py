@@ -83,9 +83,12 @@ EYE_OPEN = float(os.environ.get("K7_EYE_OPEN", "1"))  # 0: round 14's shut lid w
 EYE_OW = float(os.environ.get("K7_EYE_OW", "0.74"))  # the opening's half breadth
 EYE_OC = float(os.environ.get("K7_EYE_OC", "-0.10"))  # the height of its corners over the almond's middle
 EYE_OUP, EYE_ODN = float(os.environ.get("K7_EYE_OUP", "0.56")), float(os.environ.get("K7_EYE_ODN", "0.24"))  # the upper and lower edge at the middle
-EYE_BALL = float(os.environ.get("K7_EYE_BALL", "0.0016"))  # the ball's crest stands this far before the almond's own surface (fraction of H)
+EYE_BALL = float(os.environ.get("K7_EYE_BALL", "0.0012"))  # the ball's crest stands this far before the almond's own surface (fraction of H)
 EYE_LID_T = float(os.environ.get("K7_EYE_LID_T", "0.0010"))  # the lids' thickness at the opening's edge (fraction of H)
-EYE_RIM = float(os.environ.get("K7_EYE_RIM", "0.0007"))  # and the raised rim along the edge, over the lid (fraction of H)
+EYE_GROOVE = float(os.environ.get("K7_EYE_GROOVE", "0"))  # 1: round 16's lids and ball, with the groove round the ball
+EYE_STEP_UP, EYE_STEP_DN = float(os.environ.get("K7_EYE_STEP_UP", "0.0005")), float(os.environ.get("K7_EYE_STEP_DN", "0.0001"))  # round 17: the ball's edge lies this far under the upper and the lower lid's edge (fraction of H)
+EYE_BACK = float(os.environ.get("K7_EYE_BACK", "0"))  # 1: keep the almond's hidden back half (round 16)
+EYE_RIM = float(os.environ.get("K7_EYE_RIM", "0.0003" if EYE_GROOVE <= 0.0 else "0.0007"))  # and the raised rim along the edge, over the lid (fraction of H)
 JAW_DROP = float(os.environ.get("K7_JDROP", "0.0045"))  # round 10: the jaw's lower edge beside the chin comes down by this (fraction of H)
 JAW_IN = -0.19        # the jaw's width against the base's (below zero widens): the sheet's jaw is strong, 0.082 H just above the chin; the base's was 0.065 H
 DOME_TOP = 0.955     # the cap\'s dome top, fraction of H
@@ -770,17 +773,36 @@ def build():
                 arch = max(0.0, 1.0 - xo * xo)
                 z_up, z_dn = EYE_OC + EYE_OUP * arch, EYE_OC - EYE_ODN * arch
                 edge_ = max(0.0, 1.0 - (xr * xr + zr * zr)) ** 0.5  # 0 at the almond's border, where it meets the socket's skin
+                ef_ = min(1.0, edge_ / 0.45)
                 if abs(xo) < 1.0 and z_dn < zr < z_up:
                     u_ = (zr - EYE_OC) / (z_up - EYE_OC) if zr >= EYE_OC else (EYE_OC - zr) / (EYE_OC - z_dn)
-                    v_.co.y -= EYE_BALL * H * (1.0 - u_ * u_) * arch ** 0.5
+                    if EYE_GROOVE > 0.0:  # round 16: the ball's edge and the lid's edge both lay on the almond's own surface: a groove ran round the ball
+                        v_.co.y -= EYE_BALL * H * (1.0 - u_ * u_) * arch ** 0.5
+                    else:
+                        # round 17: the ball rises from just under the lids' edges (a small step under the upper lid, next to none
+                        # over the lower one), so no groove runs round it and the torch's light, which comes from below, finds no wall
+                        us_ = u_ if zr >= EYE_OC else -u_
+                        step_ = EYE_STEP_DN + (EYE_STEP_UP - EYE_STEP_DN) * 0.5 * (1.0 + us_)
+                        v_.co.y -= ef_ * (EYE_LID_T - step_) * H + EYE_BALL * H * (1.0 - u_ * u_) * arch ** 0.5
                     v_[L_EYE] = 1.0  # the ball
                 else:
                     if abs(xo) < 1.0:
                         d_ = (zr - z_up) if zr >= z_up else (z_dn - zr)
                     else:
                         d_ = math.hypot((abs(xo) - 1.0) * EYE_OW, zr - EYE_OC)
-                    v_.co.y -= min(1.0, edge_ / 0.45) * (EYE_LID_T * H * min(1.0, d_ / 0.07) + EYE_RIM * H * math.exp(-((d_ - 0.07) / 0.08) ** 2))
+                    if EYE_GROOVE > 0.0:
+                        v_.co.y -= ef_ * (EYE_LID_T * H * min(1.0, d_ / 0.07) + EYE_RIM * H * math.exp(-((d_ - 0.07) / 0.08) ** 2))
+                    else:  # the lid keeps its thickness up to its edge; the rim, on the upper lid only, lies on the edge itself
+                        v_.co.y -= ef_ * (EYE_LID_T * H + (EYE_RIM * H * math.exp(-(d_ / 0.10) ** 2) if zr >= EYE_OC else 0.0))
                     v_[L_EYE] = 2.0 if zr >= EYE_OC else 3.0  # the upper lid, the lower lid
+            if EYE_BACK <= 0.0:
+                # round 17: the almond's back half lies inside the head and is never seen; its texels held no light and no
+                # occlusion, next to the lids' own. It is taken out.
+                bm.verts.ensure_lookup_table()
+                new_ = set(bm.verts[n_v0:])
+                gone_ = [f_ for f_ in bm.faces if all(w_ in new_ for w_ in f_.verts) and all(w_.co.y > y_c + 0.15 * LID_RY for w_ in f_.verts)]
+                bmesh.ops.delete(bm, geom=gone_, context="FACES")
+                bm.verts.ensure_lookup_table()
         elif LID_LINE > 0.0:
             # round 11: the lid line, a soft groove across the lid's lower part (the sheet's dark line at 0.8706 H; it rises a
             # little toward both corners), so the shut eye reads as an upper lid over a lower one
