@@ -121,6 +121,7 @@ async function start() {
       engine.blockout?.campUnit?.assetsReady,
       engine.blockout?.frontUnit?.assetsReady,
       engine.blockout?.rampUnit?.assetsReady,
+      engine.blockout?.mechanismsReady,
     ]);
     if (mode === 'probe') console.info('[probe] thin in Phase 0: no probe is drawn yet; info(), still() and frame() work as in capture');
     return api;
