@@ -192,6 +192,7 @@ export class WalkSimulation {
   private readonly eyeHeightM: number;
   private readonly bodyRadiusM: number;
   private readonly flashSeconds: number;
+  onTick?: (state: FullWalkState) => void;
 
   constructor(seed = 1922, tickHz = 60) {
     this.tickHz = tickHz;
@@ -404,6 +405,7 @@ export class WalkSimulation {
       }
     }
 
+    this.onTick?.(s);
     return false;
   }
 
@@ -1557,6 +1559,41 @@ export function runEscapeStep2Suite(seed = 1922): EscapeStep2SuiteReport {
     passedCases,
     cases,
   };
+}
+
+export interface EscapeTakeSnapshot {
+  tick: number;
+  x: number;
+  y: number;
+  z: number;
+  eyeY: number;
+  yaw: number;
+  areaId: string;
+  mechanisms: MechanismState;
+}
+
+/**
+ * Records every tick of the deterministic escape sequence (from mask lifted in burial chamber
+ * through canyon mouth) for same-seed frame determinism and stress benchmarking on ?scene=blockout.
+ */
+export function recordEscapeWalkTake(seed = 1922, tickHz = 60): EscapeTakeSnapshot[] {
+  const sim = new WalkSimulation(seed, tickHz);
+  const snapshots: EscapeTakeSnapshot[] = [];
+  sim.onTick = (s) => {
+    if (!s.mechanisms.escapeActive) return;
+    snapshots.push({
+      tick: s.tick,
+      x: s.walker.x,
+      y: s.walker.y,
+      z: s.walker.z,
+      eyeY: s.walker.eyeY,
+      yaw: s.walker.yaw,
+      areaId: s.areaId,
+      mechanisms: cloneMechanismState(s.mechanisms),
+    });
+  };
+  sim.runScript(buildFullRouteScript({ includeTreasury: false, escapeRun: true }));
+  return snapshots;
 }
 
 export { allSetBacks, WALK_STATE_TABLE };
