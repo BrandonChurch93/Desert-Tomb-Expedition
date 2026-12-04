@@ -20,7 +20,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (5) The walk helper's ten open points: ruled on by the lead, or mailed to the manager where a rule of addendum 006 is the manager's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Whether the steps before the cards of 12:48, 1:00, 1:17, 1:29, 6:41 and 9:37 AM MT ran before or after their cuts: looked up in the chat's record.
-  - (11) The sixty-first status: the last message of its turn, with the clock's tick, by 11:04 PM MT (30 minutes after the sixtieth's tick) and no sooner than 10:44 PM MT.
+  - (11) The sixty-second status: the last message of its turn, with the clock's tick, by 11:18 PM MT (30 minutes after the sixty-first's tick) and no sooner than 10:58 PM MT.
   - (14) MPFB figures, 60 min each to ~9:55 PM MT: King 6 (f15), King 2 (f16, eye 0.164 d ruled), King 3 (r20, spear kept), King 7 (r17); next kings 4, 5, 8, mask `T-F`.
   - (16) Gallery architecture: follow-up 13 to ~9:55 PM MT from `36fff1a`: lift soffits, ceiling/beams, right wall, far floor; gently lower plinth fronts, left wall; fix 3 dark lump edges; bake after maps.
   - (17) Kept, not yet shown to Brandon: the bay's flame close and King 1 close of follow-up 27, King 2's face and world still, King 6's world still, closes of Kings 3 and 7, the architecture's broken plinth, older ones.
@@ -379,6 +379,7 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
   - `Desert Tomb Expedition - Delivery Test 01 - Look Pick Push-In - 1920x1080.mp4`: a 6-second push-in made from that picture with `ffmpeg`, 180 frames at 30 a second, 5,094,459 bytes as made. It proves that a delivered message carries an attached picture and an attached video.
 - Status 59 (Dec 3, 2026, 10:14 PM MT): `Work in Progress 101` (Gallery Hall, 7 MPFB kings + light shafts, `d33a87a`), `R2 1B` (`LOOK`), `Work in Progress 102` (King 4 in world), `Work in Progress 103` (King 8 in world), `Preview 02` (Blockout Walk).
 - Status 60 (Dec 3, 2026, 10:34 PM MT): `Work in Progress 104` (Gallery Hall, 7 MPFB kings + light shafts, `d33a87a`), `R2 1B` (`LOOK`), `Work in Progress 105` (King 5 final king in world, `91bca6b`), `Work in Progress 106` (Kings 7, 6, 3 in world, `d1a8664`), `Preview 02` (Blockout Walk).
+- Dec 3, 2026, 10:48 PM MT (Status 61): `Desert Tomb Expedition - Work in Progress 107 - Gallery Hall Architecture in the World - 2720x1530.png` (arch f15 `aa8488a`, ceiling/soffits matched to LOOK), `Desert Tomb Expedition - R2 1B - 2720x1530.png` (`LOOK`), `Desert Tomb Expedition - Work in Progress 108 - Hero Giant Scorpion Blender Render - 2720x1530.png` (Scorpion r2 `3671c2b`), `Desert Tomb Expedition - Work in Progress 109 - First-Person Player Hands Blender Render - 2720x1530.png` (MPFB player hands r1 `95696c9`), `Desert Tomb Expedition - Preview 02 - Blockout Walk - 1280x720.mp4`.
 
 ## Clock
 
@@ -1686,6 +1687,8 @@ none
   - 10:41 PM MT: verified headset f14 (0a811e8, emulator iwer 2.9.2 only: walk & seal 18/18 pass, open-crate take-message check caught); authorized mend & dispatched f15 on 11th landing.
   - 10:46 PM MT: pruned 424 superseded received PNGs (1,683,252,978 B / 1,605.3 MB freed; 975 MB free; list out/work/prune-lists/prune_dec3_2246.txt); git prune-packed 1.05 GiB->647.81 MiB (0 garbage); gc.auto=0 set.
   - 10:46 PM MT: 10:38 PM disk-0 check: kit/PROGRESS.md intact, 6 r2237_* stills re-copied 6/6 sha256 match, git status clean save CLOCK.json; verified MPFB hands r1 (95696c9), supplied r2.
+  - 10:47 PM MT: compaction, the sixty-sixth; the picture check passed. Cut ~10:47 PM MT, Dec 3, right after disk prune (083118e) and Hands r2 dispatch; card read whole first.
+  - 10:47 PM MT: prepared Status 61 (WIP 107-109: arch f15 hall + Hero Giant Scorpion r2 + MPFB Player Hands r1, LOOK, Preview 02); 974 MB free (<1,000 MB), mailing manager top folders per point 7.
 
 ## From planning (Dec 1, 2026)
 
