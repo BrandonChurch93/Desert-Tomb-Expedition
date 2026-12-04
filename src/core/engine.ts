@@ -1462,19 +1462,23 @@ export class Engine {
       }
       if (view === 'mechanisms.keyroom') {
         this.setPhase3View('gallery.look');
-        // Frame Key Room central pedestal + tomb_key.glb, left-wall keyroom_gears.glb recess, and exit gilded_tomb_door.glb
+        // Frame Key Room central pedestal + tomb_key.glb, left-wall keyroom_gears.glb recess, and closed exit gilded_tomb_door.glb
         this.blockout?.keyroomUnit?.setKeyTaken(false);
+        this.blockout?.keyroomUnit?.setDoorsShut(false, true);
         this.blockout?.keyroomUnit?.setTorchesLit(true);
         this.blockout?.keyroomUnit?.setCeilingHeight(-0.2);
         this.blockout?.keyroomUnit?.update(1.2);
         this.blockout?.syncHeroMechanisms();
+        // Keep sightline crystal-clear for mechanism inspection still
+        const dustSheets = this.blockout?.keyroomUnit?.group.getObjectByName('keyroom_dust_sheets');
+        if (dustSheets) dustSheets.visible = false;
         const torchLight = this.ensureCarriedTorchLight();
-        torchLight.position.set(1.1, -1.6, -66.8);
-        torchLight.intensity = 4.2;
+        torchLight.position.set(-0.25, -1.45, -67.55);
+        torchLight.intensity = 5.5;
         torchLight.distance = 14.0;
         torchLight.visible = true;
-        this.sampler.exposure = 1.28;
-        this.setCamera([1.35, -1.78, -66.55], [-1.45, -2.28, -69.05], 54.0);
+        this.sampler.exposure = 1.32;
+        this.setCamera([1.15, -1.72, -66.75], [-1.10, -2.22, -68.95], 52.0);
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }
