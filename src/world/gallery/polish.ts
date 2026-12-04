@@ -540,11 +540,11 @@ export function createGalleryCeilingOpening(
 
   // the mound the sand has built: a wide soft heap of warm ochre sand over the small cone
   const moundPts: THREE.Vector2[] = [];
-  const moundR = 1.75;
+  const moundR = 2.3;
   for (let k = 0; k <= 40; k++) {
     const r = moundR * (1 - k / 40);
     // a low bell: a rounded crown, long slopes, and a foot that thins to nothing on the flagstones
-    moundPts.push(new THREE.Vector2(r, 0.3 * Math.exp(-((r / 0.58) ** 2)) + 0.014 * (1 - r / moundR)));
+    moundPts.push(new THREE.Vector2(r, 0.235 * Math.exp(-((r / 0.86) ** 2)) + 0.014 * (1 - r / moundR)));
   }
   const moundGeo = new THREE.LatheGeometry(moundPts, 96);
   {
@@ -590,6 +590,39 @@ export function createGalleryCeilingOpening(
   mound.position.set(cone[0], -3.5, cone[2]);
   mound.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'sand_mound', state: 'in work' };
   group.add(mound);
+  // a depth-only shape inside the heap. The architecture's sand mesh is see-through and drawn after the heap, which
+  // writes no depth, so the small sand cone in that mesh showed through the heap as a pale sharp triangle. This
+  // lies just under the heap's surface out to 0.9 m and drops to the floor there; it writes depth and no colour,
+  // last of the solid things, so whatever of that cone is inside the heap fails against it.
+  const corePts: THREE.Vector2[] = [new THREE.Vector2(0.9, -0.02)];
+  for (let k = 0; k <= 18; k++) {
+    const r = 0.9 * (1 - k / 18);
+    corePts.push(new THREE.Vector2(r, 0.235 * Math.exp(-((r / 0.86) ** 2)) + 0.014 * (1 - r / moundR) - 0.016));
+  }
+  const coreGeo = new THREE.LatheGeometry(corePts, 96);
+  {
+    // the heap's outline is uneven, so this takes the same uneven outline; left round, it stood proud of the heap
+    // on the heap's short side and cut a small hole in it there
+    const cp = coreGeo.getAttribute('position') as THREE.BufferAttribute;
+    for (let i = 0; i < cp.count; i++) {
+      const x = cp.getX(i);
+      const z = cp.getZ(i);
+      const th = Math.atan2(x, z);
+      const rn = Math.min(1, Math.hypot(x, z) / moundR);
+      const out = 1 + rn * (0.2 * Math.sin(th + 0.7) + 0.11 * Math.sin(3 * th + 2.1) + 0.05 * Math.sin(7 * th + 0.4));
+      cp.setXYZ(i, x * out, cp.getY(i), z * out);
+    }
+    cp.needsUpdate = true;
+    coreGeo.computeBoundingBox();
+    coreGeo.computeBoundingSphere();
+  }
+  const coreMat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: true, side: THREE.DoubleSide });
+  const core = new THREE.Mesh(coreGeo, coreMat);
+  core.name = 'gallery_sand_mound_core';
+  core.position.copy(mound.position);
+  core.renderOrder = 5;
+  core.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'sand_mound', state: 'in work' };
+  group.add(core);
 
   const update = (timeS: number, share: number): void => {
     const s = Math.min(1, Math.max(0, share));
@@ -626,6 +659,8 @@ export function createGalleryCeilingOpening(
       sandMat.dispose();
       moundGeo.dispose();
       moundMat.dispose();
+      coreGeo.dispose();
+      coreMat.dispose();
     },
   };
 }

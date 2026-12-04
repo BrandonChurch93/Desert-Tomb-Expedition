@@ -54,13 +54,13 @@ const FAN_FRAG = /* glsl */ `
     float halfSpread = mix(0.17, 0.52, pow(down, 0.8));
     float dx = abs(vUv.x - 0.5) / max(halfSpread, 0.08);
     // a feathered body: no edge to the fan, only a soft falling away to each side
-    float beamShape = exp(-dx * dx * 1.7) * smoothstep(1.6, 0.0, dx);
+    float beamShape = exp(-dx * dx * 2.7) * smoothstep(1.5, 0.0, dx);
 
     // faint by the torch and the king behind it, strongest out over the aisle
-    float apexFade = smoothstep(0.0, 0.12, down) * (1.0 - 0.8 * smoothstep(2.5, 3.35, abs(vWorldPos.x)));
+    float apexFade = smoothstep(0.0, 0.3, down) * (1.0 - 0.8 * smoothstep(2.5, 3.35, abs(vWorldPos.x)));
     // a long soft tail: the beam thins along its length and dies into the floor's haze, never at an edge
-    float tailFade = 0.56 * exp(-down * 0.8) * (1.0 - smoothstep(0.55, 0.96, down)) * smoothstep(-3.5, -2.85, vWorldPos.y);
-    float border = smoothstep(0.0, 0.15, vUv.x) * smoothstep(1.0, 0.85, vUv.x);
+    float tailFade = 0.74 * exp(-down * 1.7) * (1.0 - smoothstep(0.3, 0.92, down)) * smoothstep(-3.5, -2.85, vWorldPos.y);
+    float border = smoothstep(0.0, 0.32, vUv.x) * smoothstep(1.0, 0.68, vUv.x);
 
     // Soft multi-ray atmospheric glow inside a golden V-shaft wedge (matches LOOK's mid-hall diagonal beams)
     float rayAngle = (vUv.x - 0.5) / max(0.18 + down * 0.82, 0.18);
@@ -69,7 +69,7 @@ const FAN_FRAG = /* glsl */ `
     float r2 = 0.5 + 0.5 * cos(rayAngle * 39.0 - uSeed * 1.7 - t * 0.818);
     float r3 = 0.5 + 0.5 * sin(rayAngle * 11.5 + uSeed * 4.1 + t * 0.371);
     float streakCore = pow(clamp(r1 * 0.58 + r2 * 0.27 + r3 * 0.15, 0.0, 1.0), 1.30);
-    float rays = 0.78 + 0.36 * streakCore;
+    float rays = 0.88 + 0.18 * streakCore;
 
     vec3 w = vWorldPos * 1.05;
     float dust = 0.64
