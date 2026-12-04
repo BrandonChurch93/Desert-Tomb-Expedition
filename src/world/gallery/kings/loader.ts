@@ -36,8 +36,8 @@ export interface KingFireSheetSpec {
 }
 
 export interface InWorkKingSpec {
-  readonly id: 'king7' | 'king6' | 'king2' | 'king3';
-  readonly slot: 'right_1' | 'left_2' | 'right_2' | 'left_3';
+  readonly id: 'king7' | 'king6' | 'king2' | 'king3' | 'king8';
+  readonly slot: 'right_1' | 'left_2' | 'right_2' | 'left_3' | 'right_3';
   readonly label: string;
   readonly sourceBranch: string;
   readonly sourceCommit: string;
@@ -134,6 +134,25 @@ export const IN_WORK_KINGS: readonly InWorkKingSpec[] = [
       tiltZDeg: KING3_LEAN_CONTACT.tiltZDeg,
       offsetM: KING3_LEAN_CONTACT.offsetM,
     },
+  },
+  {
+    id: 'king8',
+    slot: 'right_3',
+    label: 'Gold king, right 3: King 8 (stand-in)',
+    sourceBranch: 'origin/agent/king8-mpfb',
+    sourceCommit: 'in-work',
+    glb: 'king8/king8.glb',
+    albedo: 'king8/king8_albedo.png',
+    normal: 'king8/king8_normal.png',
+    orm: 'king8/king8_orm.png',
+    fireSheets: [
+      { file: 'king8/king8_fires_left3.png', metaFile: 'king8/king8_fires_left3.json', torchIndex: 1 },
+      { file: 'king8/king8_fires_left4.png', metaFile: 'king8/king8_fires_left4.json', torchIndex: 2 },
+      { file: 'king8/king8_fires_right3.png', metaFile: 'king8/king8_fires_right3.json', torchIndex: 9 },
+      { file: 'king8/king8_fires_right4.png', metaFile: 'king8/king8_fires_right4.json', torchIndex: 10 },
+    ],
+    captureCenter: [3.7, -1.05, -82.4],
+    stagingClipBox: [3.05, 4.45, -2.85, 0.9, -83.1, -81.7],
   },
 ];
 
