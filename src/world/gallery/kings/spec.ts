@@ -83,18 +83,18 @@ export const KING3_RUBBLE = {
     dust: [0.4, 0.82] as readonly [number, number],
   },
   /** Stone that faces the fire squarely, stone turned away from it, the dusty contact at the bottom, and sand dust (sRGB 0..1). */
-  // round 19B: weathered grey-buff fractured limestone matching the darker grey plinths under warm torchlight
-  litSrgb: [0.54, 0.46, 0.37] as readonly [number, number, number],
-  shadeSrgb: [0.145, 0.118, 0.092] as readonly [number, number, number],
-  contactSrgb: [0.04, 0.032, 0.025] as readonly [number, number, number],
-  // warm tomb sand on upward-facing fractured ledges
-  dustSrgb: [0.72, 0.58, 0.40] as readonly [number, number, number],
+  // round 19B take 4: plinth grey-buff broken limestone with pale buff dust (neutral grey-buff albedo so warm torchlight reads grey-buff stone, not red-brown)
+  litSrgb: [0.8, 0.78, 0.75] as readonly [number, number, number],
+  shadeSrgb: [0.36, 0.35, 0.33] as readonly [number, number, number],
+  contactSrgb: [0.12, 0.115, 0.11] as readonly [number, number, number],
+  // pale buff-gold tomb sand dust on upward-facing fractured ledges and chips
+  dustSrgb: [0.92, 0.86, 0.73] as readonly [number, number, number],
   /** Height above its base line over which a block's dark contact fades out, metres. */
-  contactFadeM: 0.26,
+  contactFadeM: 0.24,
   /** Pillar-3 torch fire point the faces are shaded toward, metres (x -3.4, y -1.0, z -80.85). */
   fireM: [-3.4, -1.0, -80.85] as readonly [number, number, number],
   /** Most sand dust a block's upward faces carry (the chips carry their own share). */
-  blockDust: 0.5,
+  blockDust: 0.58,
 } as const;
 
 export interface King3RubbleBlock {
