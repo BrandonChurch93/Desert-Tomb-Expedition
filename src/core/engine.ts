@@ -1033,18 +1033,18 @@ export class Engine {
     const torchRoot = torchAsset.root;
     handsPair.left.toolMount.add(torchRoot);
     torchRoot.visible = true;
-    // Leather grip center on stout T-A torch.glb is Y = -0.019; (-0.010, +0.032, -0.006) seats leather wrap inside left fist with charred wood shaft above & cord/butt below
-    torchRoot.position.set(-0.010, 0.032, -0.006);
-    torchRoot.rotation.set(-0.18, 0.0, 0.08);
+    // Leather grip on slim T-A torch.glb is Y = -0.068..+0.048; seat hand on lower-mid grip so stitched leather shows above & cord/butt below, and flame stays inside frame
+    torchRoot.position.set(-0.004, -0.014, -0.002);
+    torchRoot.rotation.set(-0.18, 0.16, 0.05);
     torchAsset.update(timeS, true);
 
     const prybarRoot = toolMeshes.get('prybar');
     if (prybarRoot) {
       handsPair.right.toolMount.add(prybarRoot);
       prybarRoot.visible = true;
-      // Black cord wrap center on prybar.glb is Y = -0.0135; angle gooseneck & octagonal facets toward left-hand firelight
-      prybarRoot.position.set(0.005, 0.014, -0.008);
-      prybarRoot.rotation.set(-0.18, 0.62, -0.12);
+      // Slim 2.24 cm black cord wrap center is Y = -0.010; angle gooseneck, split claw & riveted leather strap cleanly in view
+      prybarRoot.position.set(0.002, -0.006, -0.004);
+      prybarRoot.rotation.set(-0.16, 0.48, -0.10);
     }
 
     handsPair.root.visible = true;
@@ -1990,6 +1990,54 @@ export class Engine {
         m.treasuryChestOpened = true;
         this.syncBlockoutVisuals();
         this.setCamera([...spec.p], [...spec.lookAt], spec.vfovDeg);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
+      if (view === 'hands.clay') {
+        // Plain matte grey clay pass of hands + torch + prybar at exact hands.test camera for judging size, silhouette, and finger wrap
+        this.setPhase3View('hands.test');
+        if (this.blockout) {
+          const clayMat = new THREE.MeshStandardMaterial({
+            color: new THREE.Color('#7a7a7a'),
+            roughness: 0.82,
+            metalness: 0.0,
+          });
+          const { handsPair, torchAsset, toolMeshes } = this.blockout;
+          torchAsset.update(0, false); // hide flame/sparks/smoke for pure geometry clay check
+          const applyClay = (obj: THREE.Object3D | undefined): void => {
+            if (!obj) return;
+            obj.traverse((child) => {
+              if ((child as THREE.Mesh).isMesh) {
+                const m = child as THREE.Mesh;
+                if (
+                  m.name === 'torch_flame_outer' ||
+                  m.name === 'torch_flame_core' ||
+                  m.name === 'torch_smoke_plume' ||
+                  m.name === 'torch_sparks' ||
+                  m.name === 'torch_ember_bed'
+                ) {
+                  m.visible = false;
+                  return;
+                }
+                m.material = clayMat;
+              }
+            });
+          };
+          applyClay(handsPair.root);
+          applyClay(torchAsset.root);
+          applyClay(toolMeshes.get('prybar'));
+          // Balanced neutral studio lighting (no blown-out point light) so clay contours, knuckles, straps & rivets read crisply
+          const torchLight = this.ensureCarriedTorchLight();
+          torchLight.intensity = 0.0;
+          const clayKey = new THREE.DirectionalLight('#f4f6fa', 1.55);
+          clayKey.position.set(-1.1, 1.8, 1.4);
+          this.scene.add(clayKey);
+          const clayRim = new THREE.DirectionalLight('#cfd8e6', 0.55);
+          clayRim.position.set(1.4, 0.8, -0.8);
+          this.scene.add(clayRim);
+          const clayAmb = new THREE.AmbientLight('#9aa0aa', 0.36);
+          this.scene.add(clayAmb);
+        }
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }

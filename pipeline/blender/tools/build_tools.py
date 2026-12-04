@@ -100,12 +100,12 @@ def make_charred_wood_mat(name="mat_charred_wood"):
     crack_ramp.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
     nt.links.new(cracks.outputs["Distance"], crack_ramp.inputs["Fac"])
 
-    # Dark weathered espresso/charcoal wood tone (never clean bright orange!)
+    # Dark charred hardwood: nearly black with worn brown places along grain (T-A)
     ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position = 0.22
-    ramp.color_ramp.elements[0].color = (0.008, 0.006, 0.004, 1.0)
-    ramp.color_ramp.elements[1].position = 0.80
-    ramp.color_ramp.elements[1].color = (0.040, 0.026, 0.015, 1.0)
+    ramp.color_ramp.elements[0].position = 0.25
+    ramp.color_ramp.elements[0].color = (0.004, 0.003, 0.0025, 1.0)
+    ramp.color_ramp.elements[1].position = 0.82
+    ramp.color_ramp.elements[1].color = (0.032, 0.019, 0.010, 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
 
     # Darken cracks into deep charcoal fissures
@@ -209,16 +209,16 @@ def make_aged_brass_mat(name="mat_aged_brass"):
 
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.25
-    ramp.color_ramp.elements[0].color = (0.34, 0.23, 0.075, 1.0)
+    ramp.color_ramp.elements[0].color = (0.22, 0.15, 0.048, 1.0)
     ramp.color_ramp.elements[1].position = 0.76
-    ramp.color_ramp.elements[1].color = (0.74, 0.54, 0.19, 1.0)
+    ramp.color_ramp.elements[1].color = (0.50, 0.36, 0.125, 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
 
-    bsdf.inputs["Metallic"].default_value = 0.90
+    bsdf.inputs["Metallic"].default_value = 0.88
     r_map = nt.nodes.new("ShaderNodeMapRange")
-    r_map.inputs["To Min"].default_value = 0.22
-    r_map.inputs["To Max"].default_value = 0.40
+    r_map.inputs["To Min"].default_value = 0.30
+    r_map.inputs["To Max"].default_value = 0.48
     nt.links.new(noise.outputs["Fac"], r_map.inputs["Value"])
     nt.links.new(r_map.outputs["Result"], bsdf.inputs["Roughness"])
 
@@ -247,9 +247,9 @@ def make_forged_iron_mat(name="mat_forged_iron"):
 
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.25
-    ramp.color_ramp.elements[0].color = (0.012, 0.011, 0.012, 1.0)
+    ramp.color_ramp.elements[0].color = (0.007, 0.007, 0.008, 1.0)
     ramp.color_ramp.elements[1].position = 0.78
-    ramp.color_ramp.elements[1].color = (0.045, 0.044, 0.045, 1.0)
+    ramp.color_ramp.elements[1].color = (0.026, 0.025, 0.026, 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
 
@@ -273,21 +273,21 @@ def make_resin_linen_mat(name="mat_resin_linen"):
     mat, nt, bsdf = _new_mat(name)
     pos = _obj_coords(nt)
 
-    # Fine burlap warp & weft weave (high frequency so it reads as woven cloth, never polka dots)
+    # Coarse, broken, uneven dirty olive-brown burlap weave (no clean even grid!)
     wave1 = nt.nodes.new("ShaderNodeTexWave")
     wave1.wave_type = "BANDS"
     wave1.bands_direction = "Z"
-    wave1.inputs["Scale"].default_value = 185.0
-    wave1.inputs["Distortion"].default_value = 1.6
-    wave1.inputs["Detail"].default_value = 4.0
+    wave1.inputs["Scale"].default_value = 78.0
+    wave1.inputs["Distortion"].default_value = 5.2
+    wave1.inputs["Detail"].default_value = 8.0
     nt.links.new(pos, wave1.inputs["Vector"])
 
     wave2 = nt.nodes.new("ShaderNodeTexWave")
     wave2.wave_type = "BANDS"
     wave2.bands_direction = "X"
-    wave2.inputs["Scale"].default_value = 185.0
-    wave2.inputs["Distortion"].default_value = 1.6
-    wave2.inputs["Detail"].default_value = 4.0
+    wave2.inputs["Scale"].default_value = 72.0
+    wave2.inputs["Distortion"].default_value = 5.6
+    wave2.inputs["Detail"].default_value = 8.0
     nt.links.new(pos, wave2.inputs["Vector"])
 
     mix_w = nt.nodes.new("ShaderNodeMix")
@@ -296,40 +296,40 @@ def make_resin_linen_mat(name="mat_resin_linen"):
     nt.links.new(wave1.outputs["Fac"], mix_w.inputs["A"])
     nt.links.new(wave2.outputs["Fac"], mix_w.inputs["B"])
 
-    # Macro oil-stain & resin mottling across the cloth
+    # Heavy dirty oil-stain, soot & resin mottling across the cloth
     mottle = nt.nodes.new("ShaderNodeTexNoise")
-    mottle.inputs["Scale"].default_value = 26.0
-    mottle.inputs["Detail"].default_value = 8.0
-    mottle.inputs["Roughness"].default_value = 0.65
+    mottle.inputs["Scale"].default_value = 22.0
+    mottle.inputs["Detail"].default_value = 12.0
+    mottle.inputs["Roughness"].default_value = 0.78
     nt.links.new(pos, mottle.inputs["Vector"])
 
     mix_tex = nt.nodes.new("ShaderNodeMix")
     mix_tex.data_type = "FLOAT"
-    mix_tex.inputs["Factor"].default_value = 0.45
+    mix_tex.inputs["Factor"].default_value = 0.65
     nt.links.new(mix_w.outputs["Result"], mix_tex.inputs["A"])
     nt.links.new(mottle.outputs["Fac"], mix_tex.inputs["B"])
 
     ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position = 0.22
-    ramp.color_ramp.elements[0].color = (0.052, 0.036, 0.020, 1.0)
-    ramp.color_ramp.elements[1].position = 0.80
-    ramp.color_ramp.elements[1].color = (0.165, 0.122, 0.072, 1.0)
+    ramp.color_ramp.elements[0].position = 0.24
+    ramp.color_ramp.elements[0].color = (0.016, 0.014, 0.008, 1.0)
+    ramp.color_ramp.elements[1].position = 0.82
+    ramp.color_ramp.elements[1].color = (0.056, 0.047, 0.025, 1.0)
     nt.links.new(mix_tex.outputs["Result"], ramp.inputs["Fac"])
 
-    # Heavy soot charring across upper half of burlap bundle where fire licks it (Z in 0.212..0.285)
+    # Heavy soot charring across upper half of cloth bundle where fire licks it (Z in 0.205..0.275)
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(pos, sep.inputs["Vector"])
     mr = nt.nodes.new("ShaderNodeMapRange")
-    mr.inputs["From Min"].default_value = 0.212
-    mr.inputs["From Max"].default_value = 0.285
-    mr.inputs["To Min"].default_value = 0.15
-    mr.inputs["To Max"].default_value = 0.96
+    mr.inputs["From Min"].default_value = 0.205
+    mr.inputs["From Max"].default_value = 0.275
+    mr.inputs["To Min"].default_value = 0.18
+    mr.inputs["To Max"].default_value = 0.97
     mr.clamp = True
     nt.links.new(sep.outputs["Z"], mr.inputs["Value"])
 
     mix_char = nt.nodes.new("ShaderNodeMix")
     mix_char.data_type = "RGBA"
-    mix_char.inputs["B"].default_value = (0.004, 0.003, 0.0025, 1.0)
+    mix_char.inputs["B"].default_value = (0.003, 0.0025, 0.002, 1.0)
     nt.links.new(mr.outputs["Result"], mix_char.inputs["Factor"])
     nt.links.new(ramp.outputs["Color"], mix_char.inputs["A"])
     nt.links.new(mix_char.outputs["Result"], bsdf.inputs["Base Color"])
@@ -361,12 +361,12 @@ def make_patinated_bronze_bar_mat(name="mat_forged_steel_bar"):
     noise.inputs["Roughness"].default_value = 0.60
     nt.links.new(pos, noise.inputs["Vector"])
 
-    # Gunmetal-charcoal forged steel that catches warm firelight across its octagonal faces
+    # Dark nearly-black forged iron with rust-brown wear in crevices (never pale grey-tan!)
     iron_ramp = nt.nodes.new("ShaderNodeValToRGB")
     iron_ramp.color_ramp.elements[0].position = 0.22
-    iron_ramp.color_ramp.elements[0].color = (0.075, 0.072, 0.070, 1.0)
+    iron_ramp.color_ramp.elements[0].color = (0.011, 0.010, 0.010, 1.0)
     iron_ramp.color_ramp.elements[1].position = 0.78
-    iron_ramp.color_ramp.elements[1].color = (0.235, 0.225, 0.215, 1.0)
+    iron_ramp.color_ramp.elements[1].color = (0.044, 0.034, 0.025, 1.0)
     nt.links.new(noise.outputs["Fac"], iron_ramp.inputs["Fac"])
 
     # Faint desert dust / rust trace in forged pits only
@@ -453,9 +453,9 @@ def make_dark_cord_mat(name="mat_dark_cord"):
 
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.2
-    ramp.color_ramp.elements[0].color = (0.006, 0.006, 0.006, 1.0)
+    ramp.color_ramp.elements[0].color = (0.002, 0.002, 0.002, 1.0)
     ramp.color_ramp.elements[1].position = 0.8
-    ramp.color_ramp.elements[1].color = (0.019, 0.017, 0.016, 1.0)
+    ramp.color_ramp.elements[1].color = (0.007, 0.006, 0.006, 1.0)
     nt.links.new(wave.outputs["Fac"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
 
@@ -603,158 +603,160 @@ def make_gemstone_mat(name: str, col_a, col_b, roughness: float = 0.24):
 # ---------------------------------------------------------------------------
 
 def build_torch_mesh():
-    """Build T-A Held Torch matching DS T1 measured proportions:
-    - Compact stout body L = 0.440 m (Z = -0.145..+0.295) + brass ring & leather thong
-    - Head length 25.7% of body (Z = +0.182..+0.295), head-to-shaft width ~2.05x (stout barrel, NOT wide cone)
-    - Dark charred cracked wooden shaft (26.4%: Z = +0.032..+0.148)
-    - Brown stitched leather grip (23.2%: Z = -0.070..+0.032) + tan cord binding + brass butt band + wood butt cap + ring + thong
-    - Riveted aged brass ferrule (7.7%: Z = +0.148..+0.182)
-    - Rough bulging sooty burlap bundle inside 6 riveted forged iron straps, 3 forged bands & twisted wire binding
+    """Build T-A Held Torch matching DS T1 proportions & adult-hand scale:
+    - Compact stout body L = 0.420 m (Z = -0.140..+0.280) + brass ring & leather thong
+    - Slim grip Ø ~3.16 cm (R=0.0158 m) & charred wood shaft Ø ~2.95 cm (R=0.0148 m) so an adult hand wraps fully round
+    - Head length 26.2% of body (Z = +0.170..+0.280), head-to-shaft width ~2.18x (~6.4 cm dia), tapering cleanly to brass collar
+    - Open charred hollow burning top (NO flat lid / NO glowing disc)
+    - 6 broad nearly-black forged iron straps, 3 forged bands, dome rivets & twisted wire over bulging rough olive-brown cloth
     """
     bm = bmesh.new()
     # Material indices:
     # 0 = charred_wood, 1 = leather, 2 = aged_brass, 3 = resin_linen, 4 = forged_iron, 5 = cord
 
-    # 1. Stout dark charred wooden shaft (Z = -0.145 to +0.156)
+    # 1. Slim dark charred wooden shaft (Z = -0.140 to +0.148, Ø ~2.9 cm)
     shaft_profile = [
-        (0.0175, -0.145),
-        (0.0195, -0.138),
-        (0.0200, -0.105),
-        (0.0204, -0.040),
-        (0.0208, 0.032),
-        (0.0212, 0.095),
-        (0.0218, 0.148),
-        (0.0220, 0.156),
+        (0.0124, -0.140),
+        (0.0138, -0.133),
+        (0.0142, -0.100),
+        (0.0144, -0.040),
+        (0.0146, 0.028),
+        (0.0148, 0.088),
+        (0.0152, 0.140),
+        (0.0154, 0.148),
     ]
     add_lathe(bm, shaft_profile, sides=20, axis="Z", cap_start=True, cap_end=True, mat_idx=0)
 
-    # 2. Stitched brown leather grip sleeve (Z = -0.070 to +0.032, 23.2% of body) with palm swell
+    # 2. Stitched brown leather grip sleeve (Z = -0.068 to +0.048, Ø ~3.16 cm) — shows clearly above & below closed fist
     grip_profile = [
-        (0.0206, -0.070),
-        (0.0222, -0.064),
-        (0.0226, -0.035),
-        (0.0228, -0.005),
-        (0.0224, 0.024),
-        (0.0210, 0.032),
+        (0.0146, -0.068),
+        (0.0156, -0.062),
+        (0.0158, -0.025),
+        (0.0159, 0.010),
+        (0.0156, 0.040),
+        (0.0147, 0.048),
     ]
     add_lathe(bm, grip_profile, sides=20, axis="Z", cap_start=True, cap_end=True, mat_idx=1)
 
     # Raised leather lacing seam & cross-stitching ridge along +X side of grip
-    add_box(bm, (0.0038, 0.0052, 0.098), Matrix.Translation((0.0226, 0.0, -0.019)), mat_idx=1)
-    for si in range(9):
-        sz = -0.062 + si * 0.011
+    add_box(bm, (0.0028, 0.0040, 0.110), Matrix.Translation((0.0158, 0.0, -0.010)), mat_idx=1)
+    for si in range(10):
+        sz = -0.060 + si * 0.0112
         rot_st = Matrix.Rotation(math.radians(32 if si % 2 == 0 else -32), 4, "X")
-        add_box(bm, (0.0024, 0.0085, 0.0018), Matrix.Translation((0.0240, 0.0, sz)) @ rot_st, mat_idx=5)
+        add_box(bm, (0.0020, 0.0068, 0.0014), Matrix.Translation((0.0170, 0.0, sz)) @ rot_st, mat_idx=5)
 
-    # Cord binding at lower end of leather grip (4 tight coils, Z = -0.085..-0.070, 3.4% of body)
-    for cz in (-0.084, -0.079, -0.0745, -0.070):
-        add_torus(bm, 0.0220, 0.0023, 18, 6, Matrix.Translation((0, 0, cz)), mat_idx=5)
+    # Cord binding at lower end of leather grip (4 tight coils, Z = -0.082..-0.068)
+    for cz in (-0.081, -0.0768, -0.0725, -0.0682):
+        add_torus(bm, 0.0154, 0.0018, 18, 6, Matrix.Translation((0, 0, cz)), mat_idx=5)
 
-    # 3. Aged brass upper collar ferrule (Z = 0.148..0.184, 7.7% of body) + rolled lip + 6 rivets
+    # 3. Dull aged brass upper collar ferrule (Z = 0.140..0.174) + rolled lip + 6 rivets
     ferrule_profile = [
-        (0.0220, 0.148),
-        (0.0234, 0.151),
-        (0.0246, 0.166),
-        (0.0268, 0.178),
-        (0.0285, 0.182),
-        (0.0288, 0.186),
-        (0.0262, 0.188),
+        (0.0152, 0.140),
+        (0.0164, 0.143),
+        (0.0176, 0.156),
+        (0.0196, 0.168),
+        (0.0212, 0.172),
+        (0.0215, 0.175),
+        (0.0192, 0.177),
     ]
     add_lathe(bm, ferrule_profile, sides=20, axis="Z", cap_start=True, cap_end=True, mat_idx=2)
     for i in range(6):
         a = (i / 6.0) * math.pi * 2.0 + math.pi / 6.0
-        m = Matrix.Translation((math.cos(a) * 0.0252, math.sin(a) * 0.0252, 0.165))
-        add_uv_sphere(bm, 0.0024, 6, 4, m, mat_idx=2)
+        m = Matrix.Translation((math.cos(a) * 0.0182, math.sin(a) * 0.0182, 0.156))
+        add_uv_sphere(bm, 0.0018, 6, 4, m, mat_idx=2)
 
-    # Brass butt end band (Z = -0.101..-0.085, 3.6% of body) + 6 rivets + eye post + ring + leather thong
+    # Brass butt end band (Z = -0.097..-0.082) + 6 rivets + eye post + ring + leather thong
     butt_profile = [
-        (0.0200, -0.101),
-        (0.0218, -0.098),
-        (0.0220, -0.087),
-        (0.0205, -0.084),
+        (0.0142, -0.097),
+        (0.0155, -0.094),
+        (0.0156, -0.084),
+        (0.0145, -0.081),
     ]
     add_lathe(bm, butt_profile, sides=18, axis="Z", cap_start=True, cap_end=True, mat_idx=2)
     for i in range(6):
         a = (i / 6.0) * math.pi * 2.0
-        m = Matrix.Translation((math.cos(a) * 0.0222, math.sin(a) * 0.0222, -0.093))
-        add_uv_sphere(bm, 0.0018, 6, 4, m, mat_idx=2)
+        m = Matrix.Translation((math.cos(a) * 0.0158, math.sin(a) * 0.0158, -0.089))
+        add_uv_sphere(bm, 0.0014, 6, 4, m, mat_idx=2)
     # Brass butt eye post & ring
-    add_lathe(bm, [(0.0060, -0.145), (0.0048, -0.155)], sides=10, axis="Z", mat_idx=2)
+    add_lathe(bm, [(0.0046, -0.140), (0.0036, -0.149)], sides=10, axis="Z", mat_idx=2)
     add_torus(
         bm,
-        0.0115,
-        0.0024,
+        0.0092,
+        0.0019,
         16,
         6,
-        Matrix.Translation((0, 0, -0.163)) @ Matrix.Rotation(math.pi / 2.0, 4, "X"),
+        Matrix.Translation((0, 0, -0.156)) @ Matrix.Rotation(math.pi / 2.0, 4, "X"),
         mat_idx=2,
     )
     # Hanging leather thong strap loop from brass ring (DS T1)
     add_torus(
         bm,
-        0.020,
-        0.0030,
+        0.016,
+        0.0024,
         16,
         6,
-        Matrix.Translation((0, 0.012, -0.180)) @ Matrix.Rotation(math.radians(52), 4, "X"),
+        Matrix.Translation((0, 0.010, -0.171)) @ Matrix.Rotation(math.radians(52), 4, "X"),
         mat_idx=1,
     )
 
-    # 4. Rough bulging sooty burlap bundle inside iron cage (Z = 0.182..0.295, 25.7% of body, ~2.05x shaft width)
+    # 4. Rough bulging olive-brown scorched cloth bundle narrowing toward shaft with OPEN charred crater top
     linen_profile = [
-        (0.0285, 0.182),
-        (0.0355, 0.194),
-        (0.0398, 0.214),
-        (0.0418, 0.240),
-        (0.0422, 0.266),
-        (0.0410, 0.286),
-        (0.0365, 0.295),
-        (0.0220, 0.291),
+        (0.0205, 0.170),
+        (0.0258, 0.184),
+        (0.0296, 0.204),
+        (0.0318, 0.228),
+        (0.0322, 0.252),
+        (0.0308, 0.272),
+        (0.0278, 0.280),
+        (0.0225, 0.276),
+        (0.0165, 0.256),  # recessed charred burning hollow (no flat lid!)
+        (0.0080, 0.246),
     ]
     rings, _ = add_lathe(bm, linen_profile, sides=24, axis="Z", cap_start=True, cap_end=True, mat_idx=3)
-    # Strong organic pillowed burlap bulge between the 6 forged iron straps + slight uneven hand-stuffed wrinkles
+    # Strong organic pillowed cloth bulge between the 6 broad iron straps + uneven stuffed folds & ragged burning rim
     for ri, ring in enumerate(rings[1:-2]):
-        t_h = ri / max(1, len(rings) - 3)
-        bulge = 0.0038 * math.sin(t_h * math.pi)
+        t_h = min(1.0, ri / max(1, len(rings) - 5))
+        bulge = 0.0042 * math.sin(t_h * math.pi)
         for v in ring:
             ang = math.atan2(v.co.y, v.co.x)
             r_cur = math.hypot(v.co.x, v.co.y)
-            # Bulge outward between straps (at cos(6*ang) == -1 -> strap at 0,60,120... so bulge at +30,90...)
-            dr = bulge * (0.5 - 0.5 * math.cos(6.0 * ang)) + 0.0011 * math.sin(3.0 * ang + ri * 1.3)
+            dr = bulge * (0.5 - 0.5 * math.cos(6.0 * ang)) + 0.0016 * math.sin(3.0 * ang + ri * 1.4) + 0.0009 * math.cos(5.0 * ang - ri * 0.9)
             if r_cur > 1e-5:
                 v.co.x *= (r_cur + dr) / r_cur
                 v.co.y *= (r_cur + dr) / r_cur
+            if ri >= len(rings) - 5:
+                v.co.z += 0.0032 * math.sin(4.0 * ang + 0.7) + 0.0018 * math.cos(7.0 * ang)
 
-    # 5. Stout hand-forged iron cage (3 riveted bands + 6 vertical straps + 18 rivets + twisted binding wire loops)
+    # 5. Broad nearly-black hand-forged iron cage (3 riveted bands + 6 broad vertical straps + 18 rivets + twisted wire)
     band_specs = [
-        (0.194, 0.0362, 0.011),
-        (0.242, 0.0424, 0.0115),
-        (0.286, 0.0418, 0.0115),
+        (0.184, 0.0268, 0.0098),
+        (0.228, 0.0324, 0.0105),
+        (0.270, 0.0314, 0.0105),
     ]
     for bz, br, bh in band_specs:
         band_prof = [
-            (br - 0.001, bz - bh * 0.5),
-            (br + 0.0028, bz - bh * 0.5),
-            (br + 0.0028, bz + bh * 0.5),
-            (br - 0.001, bz + bh * 0.5),
-            (br - 0.001, bz - bh * 0.5),
+            (br - 0.0010, bz - bh * 0.5),
+            (br + 0.0024, bz - bh * 0.5),
+            (br + 0.0024, bz + bh * 0.5),
+            (br - 0.0010, bz + bh * 0.5),
+            (br - 0.0010, bz - bh * 0.5),
         ]
         add_lathe(bm, band_prof, sides=22, axis="Z", cap_start=False, cap_end=False, mat_idx=4)
 
-    # Hand-wrapped iron binding wire coils at lower cage collar & mid-cage (DS T1)
+    # Twisted hand-wrapped iron binding wire coils around bulging cloth (DS T1)
     for wz, wr, tilt_deg in (
-        (0.184, 0.0335, 3.0),
-        (0.189, 0.0355, -2.5),
-        (0.218, 0.0418, 5.5),
-        (0.264, 0.0432, -4.5),
+        (0.175, 0.0245, 3.5),
+        (0.180, 0.0262, -3.0),
+        (0.206, 0.0314, 6.0),
+        (0.250, 0.0332, -5.0),
     ):
         wm = Matrix.Translation((0, 0, wz)) @ Matrix.Rotation(math.radians(tilt_deg), 4, "X")
-        add_torus(bm, wr, 0.0013, 20, 5, wm, mat_idx=4)
+        add_torus(bm, wr, 0.0011, 20, 5, wm, mat_idx=4)
 
-    # 6 vertical forged iron straps + forged dome rivets at all 3 band intersections
+    # 6 broad vertical forged iron straps + forged dome rivets at all 3 band intersections
     strap_count = 6
-    z0, r0 = 0.186, 0.0352
-    z1, r1 = 0.293, 0.0424
+    z0, r0 = 0.174, 0.0248
+    z1, r1 = 0.278, 0.0318
     tilt = math.atan2(r1 - r0, z1 - z0)
     strap_len = math.hypot(r1 - r0, z1 - z0)
     z_mid = 0.5 * (z0 + z1)
@@ -763,10 +765,10 @@ def build_torch_mesh():
         a = (i / float(strap_count)) * math.pi * 2.0
         rot_z = Matrix.Rotation(a, 4, "Z")
         local_m = Matrix.Translation((r_mid, 0.0, z_mid)) @ Matrix.Rotation(tilt, 4, "Y")
-        add_box(bm, (0.0034, 0.0082, strap_len), rot_z @ local_m, mat_idx=4)
+        add_box(bm, (0.0028, 0.0086, strap_len), rot_z @ local_m, mat_idx=4)
         for bz, br, _ in band_specs:
-            rm = Matrix.Translation((math.cos(a) * (br + 0.0036), math.sin(a) * (br + 0.0036), bz))
-            add_uv_sphere(bm, 0.0026, 6, 4, rm, mat_idx=4)
+            rm = Matrix.Translation((math.cos(a) * (br + 0.0030), math.sin(a) * (br + 0.0030), bz))
+            add_uv_sphere(bm, 0.0022, 6, 4, rm, mat_idx=4)
 
     mesh = bpy.data.meshes.new("hero_torch_mesh")
     bm.to_mesh(mesh)
@@ -794,45 +796,54 @@ def build_torch_mesh():
 # ---------------------------------------------------------------------------
 
 def build_prybar_mesh():
-    """Build T-B Forged Ancient Patinated Bronze Pry Bar matching DS P1:
-    - Octagonal forged shaft (Z = -0.185..+0.190)
-    - Curved gooseneck hooked heel sweeping toward -Y (Three.js +Z) ending in beveled split claw
-    - Flattened tapered chisel tip at -Z with subtle central notch
-    - Tightly wound dark cord grip wrap around middle shaft (24 sculpted coils)
-    - Riveted brown leather belt-loop keeper with 2 brass rivets
+    """Build T-B Slim Forged Octagonal Iron Pry Bar matching DS P1 measured proportions & adult-hand scale:
+    - Total length L = 0.480 m (Z = -0.240..+0.240)
+    - Slim octagonal iron shaft Ø ~1.52 cm (3.16% of length, matching T-B's 3.13%)
+    - Smooth 24-segment gooseneck hook with reach 7.9 cm (16.5% of length, matching T-B's 16.5%) & split V-claw
+    - Brown leather belt-loop keeper strap with 2 brass rivets right below the hook (Z = +0.095..+0.125)
+    - Slim matte-black cord grip wrap (Ø ~2.24 cm, 38 tight coils) so right hand closes fully round it
+    - Flattened beveled chisel end at -Z
     """
     bm = bmesh.new()
     # Material indices:
-    # 0 = patinated_bronze_bar, 1 = worn_bronze_edge, 2 = dark_cord, 3 = leather, 4 = aged_brass
+    # 0 = dark_forged_iron_bar, 1 = worn_steel_edge, 2 = dark_cord, 3 = leather, 4 = aged_brass
 
-    # 1. Continuous forged octagonal shaft + curved gooseneck + chisel transition
-    # Path runs from chisel tip (-Z) up shaft (+Z) and curls into gooseneck hook (-Y)
+    # 1. Continuous slim octagonal shaft + smooth 24-segment gooseneck hook + flattened chisel
+    # Straight shaft & chisel section (Z = -0.240 .. +0.165)
     shaft_pts = [
-        (0.0, 0.013, -0.252),   # chisel tip edge
-        (0.0, 0.008, -0.225),   # chisel blade
-        (0.0, 0.002, -0.192),   # chisel shoulder
-        (0.0, 0.0, -0.150),     # lower octagonal shaft
+        (0.0, 0.009, -0.240),   # chisel tip edge
+        (0.0, 0.005, -0.214),   # chisel blade
+        (0.0, 0.001, -0.184),   # chisel shoulder
+        (0.0, 0.0, -0.145),     # lower octagonal shaft
         (0.0, 0.0, -0.050),     # mid grip shaft
         (0.0, 0.0, 0.050),      # upper grip shaft
-        (0.0, 0.0, 0.145),      # keeper zone
-        (0.0, -0.003, 0.188),   # gooseneck start
-        (0.0, -0.010, 0.218),   # gooseneck rise 1
-        (0.0, -0.023, 0.244),   # gooseneck rise 2
-        (0.0, -0.041, 0.260),   # gooseneck crest 1
-        (0.0, -0.062, 0.265),   # gooseneck crest 2
-        (0.0, -0.082, 0.258),   # gooseneck over-bend
-        (0.0, -0.098, 0.242),   # hook descent 1
-        (0.0, -0.107, 0.224),   # hook descent 2
-        (0.0, -0.111, 0.208),   # claw base
+        (0.0, 0.0, 0.130),      # leather strap zone
+        (0.0, 0.0, 0.168),      # gooseneck start
     ]
-    shaft_radii = [
-        0.0125, 0.0122, 0.0118,
-        0.0118, 0.0118, 0.0118, 0.0118,
-        0.0116, 0.0114, 0.0112, 0.0110, 0.0108, 0.0108,
-    ]
-    # Aspect ratios flatten chisel end (X wide, Y thin) and keep shaft octagonal (1, 1)
-    # Note: parallel-transport frame u is ~Y or ~X; let's build the shaft with explicit X/Y cross-section!
-    def add_octagonal_spine(pts, sx_list, sy_list, mat_map):
+    sx = [0.0108, 0.0104, 0.0080, 0.0076, 0.0076, 0.0076, 0.0076, 0.0076]
+    sy = [0.0018, 0.0040, 0.0074, 0.0076, 0.0076, 0.0076, 0.0076, 0.0076]
+    mat_map = [1, 1, 0, 0, 0, 0, 0]
+
+    # Smooth 24-segment circular/elliptical gooseneck arc from (0, 0, 0.168) -> crest (0, -0.036, 0.240) -> claw base (0, -0.072, 0.186)
+    n_arc = 24
+    arc_cy = -0.036
+    arc_cz = 0.194
+    arc_ry = 0.036
+    arc_rz = 0.046
+    for i in range(1, n_arc + 1):
+        t = i / float(n_arc)
+        # Angle from 0 (at shaft y=0, z=0.194) over pi/2 (crest y=-0.036, z=0.240) to 1.05*pi (y=-0.072, z=0.186)
+        ang = t * (math.pi * 1.06)
+        py = arc_cy + math.cos(ang) * arc_ry
+        pz = arc_cz + math.sin(ang) * arc_rz
+        shaft_pts.append((0.0, py, pz))
+        # Taper thickness smoothly toward the flattened split claw base
+        sx.append(0.0076 + 0.0022 * (t ** 1.4))
+        sy.append(0.0076 - 0.0038 * (t ** 1.3))
+        # Bright scraped steel highlights along outer gooseneck crest & shoulder
+        mat_map.append(1 if (0.28 <= t <= 0.62) else 0)
+
+    def add_octagonal_spine(pts, sx_list, sy_list, m_list):
         rings = []
         n = len(pts)
         pvecs = [Vector(p) for p in pts]
@@ -843,7 +854,6 @@ def build_prybar_mesh():
                 t = (pvecs[-1] - pvecs[-2]).normalized()
             else:
                 t = (pvecs[i + 1] - pvecs[i - 1]).normalized()
-            # Keep X strictly global +X so octagonal flats & chisel blade align cleanly!
             ux = Vector((1.0, 0.0, 0.0))
             uy = t.cross(ux).normalized()
             ring = []
@@ -853,42 +863,63 @@ def build_prybar_mesh():
                 ring.append(bm.verts.new(v))
             rings.append(ring)
         for i in range(n - 1):
-            m_idx = mat_map[i]
+            m_idx = m_list[min(i, len(m_list) - 1)]
             r0, r1 = rings[i], rings[i + 1]
             for s in range(8):
                 sn = (s + 1) % 8
                 f = bm.faces.new((r0[s], r0[sn], r1[sn], r1[s]))
                 f.material_index = m_idx
         f0 = bm.faces.new(list(reversed(rings[0])))
-        f0.material_index = mat_map[0]
+        f0.material_index = m_list[0]
         f1 = bm.faces.new(rings[-1])
-        f1.material_index = mat_map[-1]
+        f1.material_index = m_list[-1]
 
-    sx = [0.0145, 0.0142, 0.0128, 0.0128, 0.0128, 0.0128, 0.0128, 0.0126, 0.0125, 0.0124, 0.0124, 0.0126, 0.0129, 0.0134, 0.0140, 0.0148]
-    sy = [0.0028, 0.0056, 0.0118, 0.0128, 0.0128, 0.0128, 0.0128, 0.0126, 0.0122, 0.0118, 0.0112, 0.0105, 0.0096, 0.0085, 0.0074, 0.0064]
-    # Worn bright scraped silver steel at chisel tip (seg 0,1) and gooseneck crest/shoulder (seg 9..12)
-    mat_map = [1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0]
     add_octagonal_spine(shaft_pts, sx, sy, mat_map)
 
-    # 2. Bifurcated split nail-puller claw prongs at end of gooseneck hook (DS P1)
+    # 2. Bifurcated split nail-puller claw prongs at end of gooseneck hook (DS P1, total hook reach ~7.9 cm)
     for side in (-1.0, 1.0):
         prong_pts = [
-            (side * 0.0082, -0.110, 0.216),
-            (side * 0.0092, -0.115, 0.192),
-            (side * 0.0086, -0.119, 0.170),
+            (side * 0.0056, -0.0715, 0.188),
+            (side * 0.0062, -0.0755, 0.171),
+            (side * 0.0058, -0.0785, 0.156),
         ]
-        psx = [0.0054, 0.0048, 0.0038]
-        psy = [0.0054, 0.0038, 0.0018]
+        psx = [0.0038, 0.0033, 0.0024]
+        psy = [0.0036, 0.0024, 0.0012]
         add_octagonal_spine(prong_pts, psx, psy, [0, 1])
 
-    # 3. Tightly wound matte-black cord grip wrap (Z = -0.095 to +0.068, 30 tight coils, DS P1)
-    coil_count = 30
-    z_start, z_end = -0.095, 0.068
+    # 3. Brown leather belt-loop keeper strap with 2 brass rivets right below the hook (Z = +0.098..+0.126, DS P1)
+    # Collar wrapping snugly around octagonal shaft
+    strap_collar = [
+        (0.0082, 0.098),
+        (0.0108, 0.100),
+        (0.0108, 0.124),
+        (0.0082, 0.126),
+    ]
+    add_lathe(bm, strap_collar, sides=16, axis="Z", cap_start=True, cap_end=True, mat_idx=3)
+    # Folded hanging belt-loop ears projecting to +Y and -Y (with 2 domed brass rivets, matching T-B)
+    for sy_dir in (-1.0, 1.0):
+        add_box(bm, (0.0052, 0.022, 0.024), Matrix.Translation((0.0, sy_dir * 0.019, 0.112)), mat_idx=3)
+        add_torus(
+            bm,
+            0.0085,
+            0.0028,
+            14,
+            6,
+            Matrix.Translation((0.0, sy_dir * 0.030, 0.112)) @ Matrix.Rotation(math.pi / 2.0, 4, "Y"),
+            mat_idx=3,
+        )
+        # Brass rivet on both sides of each leather ear
+        for sx_dir in (-1.0, 1.0):
+            add_uv_sphere(bm, 0.0026, 8, 6, Matrix.Translation((sx_dir * 0.0032, sy_dir * 0.022, 0.112)), mat_idx=4)
+
+    # 4. Tightly wound flush matte-black cord grip wrap (Z = -0.090 to +0.070, Ø ~2.24 cm, 32 flush overlapping turns — zero spring gaps, DS P1)
+    coil_count = 32
+    z_start, z_end = -0.090, 0.070
     for i in range(coil_count):
         t = i / float(coil_count - 1)
         cz = z_start + t * (z_end - z_start)
-        r_coil = 0.0144 + 0.0005 * math.sin(t * math.pi)
-        add_torus(bm, r_coil, 0.0028, 12, 6, Matrix.Translation((0.0, 0.0, cz)), mat_idx=2)
+        r_coil = 0.0086 + 0.0003 * math.sin(t * math.pi)
+        add_torus(bm, r_coil, 0.0029, 10, 5, Matrix.Translation((0.0, 0.0, cz)), mat_idx=2)
 
     mesh = bpy.data.meshes.new("hero_prybar_mesh")
     bm.to_mesh(mesh)
@@ -900,10 +931,12 @@ def build_prybar_mesh():
         make_patinated_bronze_bar_mat(),
         make_worn_metal_edge_mat(),
         make_dark_cord_mat(),
+        make_leather_mat(),
+        make_aged_brass_mat(),
     ):
         obj.data.materials.append(m)
 
-    set_smooth_by_angle(obj, 28.0)
+    set_smooth_by_angle(obj, 42.0)
     smart_unwrap(obj, margin=0.012, angle_limit_deg=60.0)
     return obj
 

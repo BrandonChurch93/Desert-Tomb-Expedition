@@ -41,16 +41,18 @@ const MPFB_GRIP_SPECS: Record<HandGripPose, MpfbGripSpec> = {
     thumb: [0.14, 0.12, -0.10, 0.18, 0.14],
   },
   torch: {
-    f01: [1.34, 1.38, 1.42, 1.44],
-    f02: [1.32, 1.36, 1.38, 1.40],
-    f03: [0.84, 0.86, 0.88, 0.90],
-    thumb: [-0.28, -0.22, 0.56, 0.56, 0.46],
+    // Individual finger curls closing snugly around 3.16 cm leather grip, with thumb folded over index/middle fingers
+    f01: [1.42, 1.48, 1.54, 1.58],
+    f02: [1.46, 1.50, 1.54, 1.56],
+    f03: [0.96, 1.00, 1.04, 1.08],
+    thumb: [-0.22, -0.14, 0.72, 0.78, 0.62],
   },
   prybar: {
-    f01: [1.44, 1.46, 1.50, 1.52],
-    f02: [1.38, 1.40, 1.44, 1.46],
-    f03: [0.88, 0.90, 0.92, 0.94],
-    thumb: [-0.30, -0.25, 0.60, 0.60, 0.48],
+    // Tight individual finger curls closing fully around slim 2.24 cm cord grip, with thumb wrapped over fingers
+    f01: [1.54, 1.58, 1.64, 1.68],
+    f02: [1.56, 1.60, 1.64, 1.66],
+    f03: [1.06, 1.10, 1.14, 1.18],
+    thumb: [-0.24, -0.16, 0.78, 0.84, 0.68],
   },
   disc: {
     f01: [0.46, 0.52, 0.56, 0.62],

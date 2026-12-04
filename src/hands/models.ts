@@ -266,12 +266,12 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   ironMesh.name = 'torch_iron_cage';
   root.add(ironMesh);
 
-  // Glowing charred ember crown snugly inside stout burlap head mouth (Y = 0.292, matching T-A proportions)
-  const emberGeo = new THREE.SphereGeometry(0.037, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55);
-  transformGeometry(emberGeo, [0, 0.289, 0], [0, 0, 0], [1, 0.52, 1]);
-  perturbVerticesSeeded(emberGeo, seed, hashString('torch.ember'), 0.0022);
+  // No flat glowing lid or white disc (DS T1 has an open charred cloth hollow with flame rising directly from the cloth)
+  const emberGeo = new THREE.SphereGeometry(0.014, 8, 6);
   const emberMesh = new THREE.Mesh(emberGeo, materials.emberGlow);
   emberMesh.name = 'torch_ember_bed';
+  emberMesh.position.set(0, 0.252, 0);
+  emberMesh.visible = false;
   root.add(emberMesh);
 
   // Helper to curve subdivided flame/smoke ribbons into organic wind-curled 3D tongues (never flat boards)
