@@ -77,7 +77,7 @@ Luvw, Lid = g['Luvw'], g['Lid']
 lu, lt, lprof = Luvw[:, 0], Luvw[:, 1], Luvw[:, 2]
 side = Lid % 2
 across = 0.5 + 0.5 * lu * lprof / 1.2                       # 0..1 across the leaf's own width
-L_uv0 = np.stack([u0 + (side * 0.5 + (0.03 + 0.94 * across) * 0.5) * du, v0 + (0.98 - 0.96 * lt) * dv], 1)   # tip up the sheet (smaller v)
+L_uv0 = np.stack([u0 + (side * 0.5 + (0.01 + 0.98 * lt) * 0.5) * du, v0 + (0.04 + 0.92 * across) * dv], 1)     # the leaf's length along the strip's length: the strip is long and low, and a leaf laid across it drew in streaks
 cell = np.array(cells)[Lid]
 L_uv1 = np.stack([(cell[:, 0] + 3 + across * (CW - 6)) / LRES, (cell[:, 1] + 3 + (1 - lt) * (CH - 6)) / LRES], 1)
 
