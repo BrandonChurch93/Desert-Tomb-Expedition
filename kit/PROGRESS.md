@@ -909,7 +909,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/king3_mpfb_figure_builder` (own machine): King 3 geometry r9 (`eb87d5af`, 22 3D radiating sunburst crown spikes, un-hunched 8-deg posture, sharpened face, 531/531 tests) merged; idle ready.
 - `/root/gallery_architecture_builder` (own machine): Gallery mound/webs/flames r9 (`6c80e0d8`, feathered bell sand mound, soft gossamer cobwebs, fuller incandescent flames, look 12-box dE 7.37) merged; idle ready.
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; f18 addendum 2 (`6bb12002`) all green on room-culled `4ad6006`: walk 20/20, seal 18/18, rooms 56/56, messages 51/51 (4x faster); idle ready.
-- `/root/king8_mpfb_figure_builder` (own machine): running King 1 r10 (preserving noble main head proportion + r9b tightened lotus crown, 3D cloisonne robe & un-clipped arms) to ~7:34 AM MT.
+- `/root/king8_mpfb_figure_builder` (own machine): King 1 r10b (`d15ac65`, natural human pharaoh head, turquoise brow band, 10-petal lotus crown, 3D cloisonne robe, 531/531 tests) merged; idle ready.
 - `/root/king4_mpfb_figure_builder` (own machine): Preview 03 (`b33e9ce2`, 33s 1280x720 30fps silent unified 9-area walk clip, sha256 verified) landed; idle ready.
 
 ## Rounds
@@ -1816,6 +1816,7 @@ none
   - 7:38 AM MT: Manager 7:38 AM MT: rule 16 applies after r10 (unless r10 hits 7) -> 1 king at a time to 7 via close still vs sheet; check king7 foot float, 3.5m height & lower ends.
   - 7:44 AM MT: merged King 6 r10 (3521653: sharpened face planes & chased-gold crevice relief, 531/531 tests); waiting on king1-r10b & king2-r10b.
   - 7:50 AM MT: Status 85 delivered (7:50 AM MT): r10 stone/plaster (2baa872, dE 7.11) & king6 (3521653) merged (WIP 193-195 + LOOK); king2-r10b (46df5e3d) held pending stills.
+  - 7:59 AM MT: merged King 1 r10b (d15ac65: natural human pharaoh head, turquoise brow band, 10-petal lotus crown, 3D cloisonne robe, test 12-box dE 6.95); waiting on Task 42.
 
 ## From planning (Dec 1, 2026)
 
