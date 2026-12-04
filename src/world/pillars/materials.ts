@@ -149,7 +149,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     core: 0xfff0c4,
     mid: 0xffb040,
     tip: 0xff6a12,
-    opacity: 0.7,
+    opacity: 0.5,
     tongues: 2.2,
   });
 
@@ -158,7 +158,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     core: 0xffa032,
     mid: 0xf2590c,
     tip: 0x8a1c02,
-    opacity: 0.6,
+    opacity: 0.5,
     tongues: 3.0,
   });
 
@@ -166,7 +166,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
   const sunShaft = createShaftMaterial({
     name: 'pillars_sun_shaft',
     color: 0xffe8c8,
-    opacity: 0.075,
+    opacity: 0.17,
     rimPower: 2.6,
     fadeLowY: -3.4,
     fadeHighY: 5.2,

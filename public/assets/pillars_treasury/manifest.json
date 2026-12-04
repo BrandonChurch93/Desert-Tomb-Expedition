@@ -9,10 +9,10 @@
  ],
  "emissive": false,
  "totals": {
-  "triangles": 20360,
+  "triangles": 20668,
   "drawCalls": 2,
-  "glbMb": 0.637,
-  "textureMb": 20.892
+  "glbMb": 0.645,
+  "textureMb": 20.951
  },
  "assets": [
   {
@@ -82,36 +82,36 @@
    "id": "treasury",
    "glb": {
     "file": "treasury.glb",
-    "bytes": 244832,
-    "mb": 0.245,
-    "sha256": "a51d3daaded37b4c0979ade92f662ed1463f283b886212d96f51014ed5980679"
+    "bytes": 253144,
+    "mb": 0.253,
+    "sha256": "f5d2fee354f3093aaabd0fcc4b3daa12f023c304237b714f36bc5ad61968de6a"
    },
-   "triangles": 6630,
+   "triangles": 6938,
    "drawCalls": 1,
    "textures": {
     "albedo": {
      "file": "treasury_albedo.png",
      "px": 2048,
-     "bytes": 2926013,
-     "mb": 2.926,
-     "sha256": "263e323a0c8789cb43962eec312dff9122def474f8fc04636f48c721176c6725"
+     "bytes": 3000562,
+     "mb": 3.001,
+     "sha256": "8e6eb2b0e3bdc1273cd11b70db76cc31cb20207b0dee9aaf2625ec461c7dae68"
     },
     "normal": {
      "file": "treasury_normal.png",
      "px": 2048,
-     "bytes": 5373341,
-     "mb": 5.373,
-     "sha256": "0b830660c038298e455770eea1b015458feb480f929fc7ad8f23d60a3b1bd162"
+     "bytes": 5304397,
+     "mb": 5.304,
+     "sha256": "e5b9f845cf82cec0e153b3e96ae8750bc5e0d3083407869269e2ee8738893b63"
     },
     "orm": {
      "file": "treasury_orm.png",
      "px": 2048,
-     "bytes": 2825105,
-     "mb": 2.825,
-     "sha256": "417e84dea86a3498f32543a0114e727ac5a314457f4293af1cbf1527ae3c5d9b"
+     "bytes": 2878369,
+     "mb": 2.878,
+     "sha256": "bf905a075ad6eba87e85945c5f5cef3b045d6f20122c17447481d346415ac71e"
     }
    },
-   "textureMb": 11.124,
+   "textureMb": 11.183,
    "emissive": false,
    "emissiveNote": "matte stone and wood, bronze and gold leaf: no emissive map; the sconce flame and its light stay the runtime unit's",
    "replaces": [
@@ -123,7 +123,8 @@
     "treasury_walls_limestone",
     "treasury_wall_carved",
     "treasury_ceiling_rock",
-    "treasury_toppled_statue"
+    "treasury_toppled_statue",
+    "treasury_sand_drifts"
    ],
    "maps": "albedo, normal (from the carved height) and roughness/metal are painted by code into the atlas; occlusion (ORM red) is a Cycles AO bake on the asset's own mesh",
    "area": "4a",

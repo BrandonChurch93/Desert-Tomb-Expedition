@@ -884,8 +884,8 @@ export function buildPillarsGeometry(
   }
 
   // Upright cards for the plume shader (softFx.ts); each foot sits where the old flame's foot sat
-  const flameCoreGeom = createPlumeCardGeometry(0.34, 0.72, 0.46, 0.05);
-  const flameOuterGeom = createPlumeCardGeometry(0.56, 1.15, 0.8, 0.14);
+  const flameCoreGeom = createPlumeCardGeometry(0.34, 1.1, 0.42, 0.05);
+  const flameOuterGeom = createPlumeCardGeometry(0.56, 1.7, 0.72, 0.14);
   disposables.push(flameCoreGeom, flameOuterGeom);
 
   const flameCoreMesh = new THREE.InstancedMesh(flameCoreGeom, materials.flameCore, flameSeeds.length);

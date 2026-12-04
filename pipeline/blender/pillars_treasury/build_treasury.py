@@ -11,6 +11,7 @@ k = S / 2048.0
 P = lambda v: int(round(v * k))
 bpy.ops.wm.read_factory_settings(use_empty=True)
 A = Atlas(S)
+WOOD = np.array((0.44, 0.33, 0.22))                                        # round 2: weathered, greyer boards that take the light
 GOLD = np.array((0.95, 0.74, 0.28))                                        # round 2: brighter leaf; the room's one fire is orange
 
 # ------------------------------------------------------------------ painters
@@ -183,11 +184,16 @@ paint_stone(A.region('arch', P(1056), P(384), P(224), P(384), 1.2, 1.0), 71, 1.2
 paint_stone(A.region('plain', P(832), P(384), P(224), P(384), 0.8, 0.7), 91, 0.8, 0.7, 9.0, 9.0, 0.98, 5)
 paint_twall(A.region('twall', 0, P(768), P(1152), P(1024), 3.0, 2.6), 101)
 paint_tfloor(A.region('tfloor', P(1152), P(768), P(896), P(1024), 3.0, 2.5), 111)
-paint_stone(A.region('tceil', 0, P(1792), P(1152), P(256), 3.0, 2.5), 121, 3.0, 2.5, 1.25, 1.5, 0.55, 3)
+paint_stone(A.region('tceil', 0, P(1792), P(768), P(256), 3.0, 2.5), 121, 3.0, 2.5, 1.25, 1.5, 0.55, 3)
+_sv = A.region('tsand', P(768), P(1792), P(384), P(256), 2.0, 1.4)             # drifted sand for the heap under the vessels
+_sh, _sw = _sv[1].shape
+_sv[0][:] = SAND * (0.84 + 0.3 * fbm(_sh, _sw, 9, 14, 131, 4, True))[..., None]
+_sv[1][:] = (fbm(_sh, _sw, 5, 8, 132, 3, True) - 0.5) * 0.02 + 0.004 * np.sin(np.arange(_sh)[:, None] * (2 * math.pi * 8 / _sh)) * np.ones((1, _sw))
+_sv[2][:] = 0.93; _sv[3][:] = 0
 paint_table_top(A.region('table', P(1152), P(1792), P(512), P(256), 1.0, 0.5), 81)
 paint_bronze(A.region('bronze', P(1664), P(1792), P(384), P(256), 0.5, 0.5), 95)
 rside, rlid, rend, rgold, rarch, rtab, rplain, rbr = (A.rects[n] for n in ('chest_side', 'chest_lid', 'chest_end', 'gold', 'arch', 'table', 'plain', 'bronze'))
-rwall, rfloor, rceil = (A.rects[n] for n in ('twall', 'tfloor', 'tceil'))
+rwall, rfloor, rceil, rsand = (A.rects[n] for n in ('twall', 'tfloor', 'tceil', 'tsand'))
 
 b = Builder()
 T4 = AREA['4a']
@@ -257,6 +263,9 @@ items = [(BOWL, -0.35, 0.02, 0.25, 0, 0, 1.0), (BOWL, 0.10, -0.06, 0.42, 14, 0, 
          (EWER, -0.05, 0.04, -0.35, 0, 0, 1.0), (EWER, 0.30, -0.05, 0.05, 78, 2, 0.95), (EWER, -0.60, -0.05, -0.20, 0, 0, 0.8),
          (GOBLET, 0.62, -0.10, 0.30, 0, 0, 1.0), (GOBLET, 0.15, -0.04, -0.15, 84, 0, 1.0), (URN, -0.62, -0.06, 0.40, 0, 0, 1.0),
          (URN, 0.70, -0.14, -0.42, 6, 2, 0.85), (DISH, -0.25, 0.0, -0.05, 9, 0, 1.0), (DISH, 0.40, -0.12, 0.45, -6, 2, 0.8)]
+# the drift itself: a low mound on the layout solid's footprint, squeezed so it stops short of the wall
+MOUND = [(1.4, 0.0), (1.2, 0.10), (0.95, 0.24), (0.7, 0.34), (0.45, 0.40), (0.2, 0.415), (0.0, 0.42)]
+b.lathe(MOUND, rsand, trans(hx0, fy, hz0) @ np.diag([1.0, 1.0, 0.6, 1.0]), segs=28)
 for n, (prof, ox, oy, oz, tilt, ax, sc) in enumerate(items):
     M = trans(hx0 + ox, top + oy + (0.07 if tilt > 45 else 0.0), hz0 + oz) @ rot_y(47.0 * n) @ rot_axis(ax, tilt)
     b.lathe([(r * sc, y * sc) for r, y in prof], rgold, M, segs=24)
@@ -312,7 +321,7 @@ ao = bake_ao(main, S, samples=int(argv[1]) if len(argv) > 1 else 24, distance=0.
 export('treasury', main, dup, A, ao,
        'matte stone and wood, bronze and gold leaf: no emissive map; the sconce flame and its light stay the runtime unit\'s',
        ['treasury_chests_wood', 'treasury_chests_bronze', 'treasury_chests_iron', 'treasury_gold_offerings',
-        'treasury_floor_limestone', 'treasury_walls_limestone', 'treasury_wall_carved', 'treasury_ceiling_rock', 'treasury_toppled_statue'],
+        'treasury_floor_limestone', 'treasury_walls_limestone', 'treasury_wall_carved', 'treasury_ceiling_rock', 'treasury_toppled_statue', 'treasury_sand_drifts'],
        {'area': '4a', 'layoutSolids': [s['name'] for s in T4['solids'] if 'hest' in s['name']] + [heap['name'], door['name']],
         'roomShell': 'walls, floor and ceiling stand on the layout bounds of area 4a; the pedestal is the stand-in spec TREASURY_PEDESTAL',
         'chosen': 'the segmental arch over the 1.2 x 2.0 door, the offering table at (11.3, -40.62) and the three support chests are CHOSEN: world/layout.json lists none of them'})

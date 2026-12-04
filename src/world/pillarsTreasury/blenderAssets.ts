@@ -50,6 +50,7 @@ export const TREASURY_ASSET: BlenderAssetDef = def('treasury', 'treasury', '4a',
   'treasury_wall_carved',
   'treasury_ceiling_rock',
   'treasury_toppled_statue',
+  'treasury_sand_drifts',
 ]);
 
 /** Still cameras of the two approved pictures, copied from world/layout.json (P04, P05); a unit test holds them equal. */

@@ -161,12 +161,12 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
       roofLight.color.setHex(PILLARS_LIGHTING.roofShaft.nightColor);
       roofLight.intensity = PILLARS_LIGHTING.roofShaft.nightIntensity;
       materials.sunShaft.uniforms.uColor.value.setHex(PILLARS_LIGHTING.roofShaft.nightColor);
-      materials.sunShaft.uniforms.uOpacity.value = 0.04;
+      materials.sunShaft.uniforms.uOpacity.value = 0.06;
     } else {
       roofLight.color.setHex(PILLARS_LIGHTING.roofShaft.dayColor);
       roofLight.intensity = PILLARS_LIGHTING.roofShaft.dayIntensity;
       materials.sunShaft.uniforms.uColor.value.setHex(PILLARS_LIGHTING.roofShaft.dayColor);
-      materials.sunShaft.uniforms.uOpacity.value = 0.075;
+      materials.sunShaft.uniforms.uOpacity.value = 0.17;
     }
 
     // Reflected mirror beam & gold sun seal highlight (only active when daylight is present and beamActive)
