@@ -127,7 +127,8 @@ async function main() {
 
   const frames = [];
   let meshInventory = [];
-  const session = await openSession({ tier: 'rough', scene: 'blockout', quiet: true });
+  const session = await openSession({ tier: 'rough', scene: 'blockout', quiet: false });
+  console.log(`standins-audit: code ${session.code} (rebuilt=${session.rebuilt})`);
   try {
     await session.call('setFormat', WIDTH, HEIGHT, 30);
     meshInventory = await session.call('meshInventory');
@@ -293,6 +294,8 @@ async function main() {
   const framesWithDiff = frames.filter((f) => f.magentaPixels !== f.idFlaggedPixels).length;
   const summary = {
     meta: {
+      codeHash: session.code,
+      rebuilt: session.rebuilt,
       width: WIDTH,
       height: HEIGHT,
       tickHz: TICK_HZ,
@@ -330,6 +333,7 @@ async function main() {
   writeFileSync(outPath, JSON.stringify(summary, null, 2));
 
   console.log('\n=== SUMMARY ===');
+  console.log(`code ${session.code} (rebuilt=${session.rebuilt})`);
   console.log(`Frames measured: ${frames.length} (${stills.length} stills + ${pathFrames.length} path frames)`);
   console.log('Path peaks:', JSON.stringify(summary.pathPeaks, null, 2));
   console.log('\nFlagged raw (unit, part) entries:', summary.flaggedParts.length);
