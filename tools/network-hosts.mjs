@@ -54,6 +54,7 @@ const say = (who, text) => out.push(`${who} | ${text}`);
 // (a) A plain browser: no emulator in the page.
 {
   const server = await serveDist();
+  if (server.code) console.log(`network-hosts: dist/ code ${server.code}${server.rebuilt ? ' (rebuilt)' : ''}`);
   const b = await launch({ width: 320, height: 180 });
   const requests = [];
   listen(b.page, requests);

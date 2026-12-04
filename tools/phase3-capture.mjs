@@ -8,7 +8,7 @@ import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readSync, sta
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { openSession, writePng, args, nowS } from './lib/session.mjs';
-import { OUT, ROOT } from './lib/record.mjs';
+import { OUT, ROOT, baseRecord, writeJson } from './lib/record.mjs';
 
 const CLIP_WIDTH = 1280;
 const CLIP_HEIGHT = 720;
@@ -312,7 +312,16 @@ export async function main() {
       const sz = statSync(p).size;
       if (sz <= 0) throw new Error(`Output file is empty: ${p}`);
     }
-    console.log(`Phase 3 capture complete: ${outputs.length} files in ${(nowS() - tStart).toFixed(2)} s`);
+    const captureRecord = baseRecord({
+      what: 'tools/phase3-capture.mjs',
+      codeHash: session.code,
+      tier,
+      seed,
+      outputs: outputs.map((p) => p.slice(OUT.length - 8)),
+      elapsedSeconds: Math.round((nowS() - tStart) * 100) / 100,
+    });
+    writeJson(join(PHASE3_OUT, 'capture-record.json'), captureRecord);
+    console.log(`Phase 3 capture complete: ${outputs.length} files in ${(nowS() - tStart).toFixed(2)} s (code ${session.code})`);
   } finally {
     await session.close();
   }

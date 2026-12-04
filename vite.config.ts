@@ -11,7 +11,7 @@ import { packageRootFromId, collectShippedNotices, formatShippedNotices } from '
 const lock = JSON.parse(readFileSync(new URL('./package-lock.json', import.meta.url), 'utf8'));
 const v = (name: string) => lock.packages?.[`node_modules/${name}`]?.version ?? 'UNKNOWN';
 const build = {
-  codeHash: codeHash(),
+  codeHash: process.env.DTE_BUILD_CODE_HASH || codeHash(),
   configSha256: sha256(readFileSync(new URL('./config/showcase.json', import.meta.url))),
   layoutSha256: sha256(readFileSync(new URL('./world/layout.json', import.meta.url))),
 };

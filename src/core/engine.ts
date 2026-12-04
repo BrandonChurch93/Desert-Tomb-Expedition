@@ -14,7 +14,7 @@ import { HeavyTestScene, DIAGNOSTICS, DIAGNOSTICS_BUILT, type TierName } from '.
 import { HEAVY_PRESET, HEAVY_TAKE, HEAVY_VIEW, heavyArena, heavyInitial, heavyViewMoment, heavyWalkInputs } from '../testscene/take';
 import { repair, TIERS } from '../capture/presets';
 import { BlockoutScene } from '../scenes/blockout';
-import type { RoomVisibility } from '../scene/roomCulling';
+import { createRoomCullStack, type RoomVisibility } from '../scene/roomCulling';
 import { areaIdAtPosition, floorHeightAt, resolveHorizontalCollision } from '../scenes/colliders';
 import { SCORPION_FIGHT_POS, SCORPION_REST_POS, cloneMechanismState, type MechanismState } from '../scenes/mechanisms';
 import { LOOK_SAMPLE_TORCHES_LIT } from '../world/gallery/spec';
@@ -308,8 +308,14 @@ export class Engine {
       this.blockout = new BlockoutScene(this.seed);
       this.scene.add(this.blockout.root);
       // Rooms that cannot be seen from where the eye stands are left out of the drawing (lights stay).
+      // Track nested renders (e.g. a CubeCamera capture fired mid-frame) so the outer camera's culling is restored
+      // immediately when the inner render finishes, before the outer pass draws its remaining meshes.
+      const roomCullStack = createRoomCullStack<THREE.Camera>((camera) => this.cullRoomsFor(camera));
       this.scene.onBeforeRender = (_renderer, _scene, camera) => {
-        this.cullRoomsFor(camera);
+        roomCullStack.onBeforeRender(camera);
+      };
+      this.scene.onAfterRender = () => {
+        roomCullStack.onAfterRender();
       };
       this.camera.near = 0.05; this.camera.far = 360;
       this.sampler.exposure = 1.0;
