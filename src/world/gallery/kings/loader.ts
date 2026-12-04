@@ -692,6 +692,7 @@ function buildFarBayKingClone(
   });
 
   if (envCapture) {
+    envCapture.registerFlush(sumLayers);
     envCapture.registerGoldTarget({
       id: spec.id,
       object: root,
@@ -907,6 +908,7 @@ async function loadSingleKing(
   });
 
   if (envCapture) {
+    envCapture.registerFlush(sumLayers);
     envCapture.registerGoldTarget({
       id: spec.id,
       object: root,

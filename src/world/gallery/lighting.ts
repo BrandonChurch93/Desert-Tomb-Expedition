@@ -371,6 +371,13 @@ export interface GalleryEnvCapture {
     seed: number,
   ) => void;
   readonly markDirty: () => void;
+  /**
+   * The hall's own state for a capture: called with true before the hall is captured (the hall then shows its lit
+   * torches at tick 0 and nothing of the frame in hand) and with false after it (back to the frame in hand).
+   */
+  readonly setCanonicalHook: (hook: ((on: boolean) => void) | null) => void;
+  /** A loader's sum of its light sheets, made again before and after a capture so it follows the hook. */
+  readonly registerFlush: (flush: (renderer: THREE.WebGLRenderer) => void) => void;
   readonly setTier: (tier: string) => void;
   readonly setPerGoldAllowed: (allowed: boolean) => void;
   readonly isCapturing: () => boolean;
@@ -462,6 +469,13 @@ export function createGalleryEnvCapture(
   let zoneCaptureCount = 0;
   let perGoldCaptureCount = 0;
 
+  let canonicalHook: ((on: boolean) => void) | null = null;
+  const flushes: ((renderer: THREE.WebGLRenderer) => void)[] = [];
+  let fireSeed = 0;
+  let fireTick = 0;
+  let firePositions: readonly (readonly [number, number, number])[] = [];
+  let fireLit: readonly boolean[] = [];
+
   let lastStats: GalleryEnvCaptureStats = {
     tier,
     mode: 'zone',
@@ -497,16 +511,34 @@ export function createGalleryEnvCapture(
       firePointMats.push(mat);
     }
 
+    fireSeed = seed;
+    fireTick = tick;
+    firePositions = positions;
+    fireLit = litFlags;
     let litKey = '';
-    for (let i = 0; i < positions.length; i++) {
-      const isLit = Boolean(litFlags[i]);
-      litKey += isLit ? '1' : '0';
+    for (let i = 0; i < positions.length; i++) litKey += litFlags[i] ? '1' : '0';
+    placeFirePoints(tick);
+
+    if (litKey !== lastLitKey) {
+      lastLitKey = litKey;
+      zoneDirty = mirror > 0;
+      perGoldDirty = mirror > 0;
+    } else if (tier === 'film' && perGoldAllowed && tick !== lastTick && litKey.includes('1')) {
+      perGoldDirty = mirror > 0;
+    }
+    lastTick = tick;
+  };
+
+  /** The capture-only fire points as they stand at a tick (pure function of tick, seed and the lit torches). */
+  function placeFirePoints(tick: number): void {
+    for (let i = 0; i < firePositions.length && i < firePointMeshes.length; i++) {
+      const isLit = Boolean(fireLit[i]);
       const mesh = firePointMeshes[i]!;
       const mat = firePointMats[i]!;
       mesh.visible = isLit;
       if (isLit) {
-        const pos = positions[i]!;
-        const motion = evaluateFirePointMotion(tick, seed, i);
+        const pos = firePositions[i]!;
+        const motion = evaluateFirePointMotion(tick, fireSeed, i);
         mesh.position.set(pos[0] + motion.dx, pos[1] + 0.14 + motion.dy, pos[2] + motion.dz);
         const hdr = look.goldFirePointHdr * motion.intensity;
         mat.color.setRGB(
@@ -517,15 +549,42 @@ export function createGalleryEnvCapture(
         );
       }
     }
+  }
 
-    if (litKey !== lastLitKey) {
-      lastLitKey = litKey;
-      zoneDirty = mirror > 0;
-      perGoldDirty = mirror > 0;
-    } else if (tier === 'film' && perGoldAllowed && tick !== lastTick && litKey.includes('1')) {
-      perGoldDirty = mirror > 0;
+  /**
+   * The hall alone, as its lit torches make it, for the capture of its surroundings: nothing of the frame in hand
+   * (not the walker's place, not the carried torch, not the time within a flicker, not an earlier capture).
+   * Everything in the scene outside the hall is hidden, the hall is put at tick 0, and what the hall's surfaces
+   * mirror is switched off, so a capture never holds an earlier capture. Returns what puts the frame back.
+   */
+  const enterCanonical = (renderer: THREE.WebGLRenderer, scene: THREE.Scene): (() => void) => {
+    const hidden: THREE.Object3D[] = [];
+    let node: THREE.Object3D | null = firePointsGroup.parent;
+    while (node && node.parent) {
+      for (const sibling of node.parent.children) {
+        if (sibling !== node && sibling.visible) {
+          sibling.visible = false;
+          hidden.push(sibling);
+        }
+      }
+      node = node.parent;
     }
-    lastTick = tick;
+    const kept: [THREE.MeshStandardMaterial, number][] = [];
+    for (const mat of materials) {
+      kept.push([mat, mat.envMapIntensity]);
+      mat.envMapIntensity = 0;
+    }
+    canonicalHook?.(true);
+    placeFirePoints(0);
+    for (const flush of flushes) flush(renderer);
+    return () => {
+      for (const [mat, v] of kept) mat.envMapIntensity = v;
+      for (const o of hidden) o.visible = true;
+      canonicalHook?.(false);
+      placeFirePoints(fireTick);
+      for (const flush of flushes) flush(renderer);
+      scene.updateMatrixWorld(true);
+    };
   };
 
   const computeGpuBytes = (): number => {
@@ -557,7 +616,12 @@ export function createGalleryEnvCapture(
       pmrem = pmrem ?? new THREE.PMREMGenerator(renderer);
 
       if (needZone || !zoneEnvTarget) {
-        zoneCubeCamera.update(renderer, scene);
+        const leave = enterCanonical(renderer, scene);
+        try {
+          zoneCubeCamera.update(renderer, scene);
+        } finally {
+          leave();
+        }
         const nextZone = pmrem.fromCubemap(zoneCubeTarget.texture);
         for (const mat of materials) {
           applyEnv(mat, nextZone.texture, mirror);
@@ -646,6 +710,12 @@ export function createGalleryEnvCapture(
     markDirty: () => {
       zoneDirty = mirror > 0;
       perGoldDirty = mirror > 0;
+    },
+    setCanonicalHook: (hook) => {
+      canonicalHook = hook;
+    },
+    registerFlush: (flush) => {
+      flushes.push(flush);
     },
     setTier: (nextTier) => {
       if (nextTier !== tier) {

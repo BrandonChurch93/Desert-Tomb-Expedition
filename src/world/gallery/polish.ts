@@ -17,10 +17,10 @@ export const GALLERY_POLISH = {
   poolSigmaM: 1.35,
   poolInsetShare: 0.7,
   /** Gain on the baked firelight between pools and at a pool's middle. */
-  poolLow: 0.09,
+  poolLow: 0.12,
   poolHigh: 1.85,
   /** Share of a live light's diffuse (the walker's torch) the floor and sand keep. */
-  floorLiveDiffuseShare: 0.42,
+  floorLiveDiffuseShare: 0.5,
   /** Colour over the floor's and the sand's maps: warmer and deeper than the pale stone as painted. */
   floorTint: [0.8, 0.6, 0.42] as readonly [number, number, number],
   sandTint: [0.86, 0.66, 0.46] as readonly [number, number, number],
@@ -68,7 +68,7 @@ export const GALLERY_POLISH = {
   ceilingBounceSpreadM: 5.4,
   /** Foreground fill between the Bay 1 kings: place, strength (the torches' unit), reach (m). */
   foreFillAt: [0, -0.2, -73.4] as readonly [number, number, number],
-  foreFillStrength: 1.7,
+  foreFillStrength: 2.6,
   foreFillReachM: 9.0,
   /** Side fills: the bays' firelight thrown back on the near floor, plinth fronts and columns left and right. */
   sideFillAt: [3.0, -1.4, -71.9] as readonly [number, number, number],
@@ -78,7 +78,7 @@ export const GALLERY_POLISH = {
   sideFillRightShare: 0.3,
   /** Low amber glow on the nearest flagstones, just short of the frame's foot: place, strength, reach (m). */
   footGlowAt: [0, -3.0, -72.2] as readonly [number, number, number],
-  footGlowStrength: 4.0,
+  footGlowStrength: 3.6,
   footGlowReachM: 4.5,
   /** King 2's torso: where bright light is pressed down, the radius (m) and how hard. */
   king2ClampAt: [-3.85, -1.3, -78.9] as readonly [number, number, number],
@@ -221,7 +221,7 @@ export function applyGalleryGrounding(
         }
         float galleryFore = mix( ${GALLERY_POLISH.foreKeep.toFixed(3)}, 1.0, smoothstep( ${(-GALLERY_POLISH.foreFromZ).toFixed(3)}, ${(-GALLERY_POLISH.foreToZ).toFixed(3)}, - vGalleryPoolPos.z ) );
         // round 19: the front corners of the floor fall to shadow, out of the fires' and the carried torch's reach
-        galleryFore *= mix( 1.0, 0.42, smoothstep( 1.3, 3.6, abs( vGalleryPoolPos.x ) ) * ( 1.0 - smoothstep( 72.6, 76.4, - vGalleryPoolPos.z ) ) );
+        galleryFore *= mix( 1.0, 0.66, smoothstep( 2.0, 4.0, abs( vGalleryPoolPos.x ) ) * ( 1.0 - smoothstep( 72.6, 76.4, - vGalleryPoolPos.z ) ) );
         float galleryLive = uPoolShape.w * galleryContact * galleryFore;
         galleryGround *= galleryContact * galleryFore;`;
     const plinthBlock = `
@@ -607,6 +607,18 @@ export function createGalleryCeilingOpening(
     transparent: true,
     depthWrite: false,
   });
+  // round 19: the heap is sand on the floor and takes of a live light (the carried torch, the wall fires' lamps,
+  // the fills) the share the floor round it takes; left at the whole of it, the heap and its soft skirt stood
+  // bright in the dark hall, as if lit from within, with the floor round them black
+  moundMat.customProgramCacheKey = () => 'gallery_mound_live_share';
+  moundMat.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <lights_fragment_end>',
+      `#include <lights_fragment_end>
+      reflectedLight.directDiffuse *= ${GALLERY_POLISH.floorLiveDiffuseShare.toFixed(3)};
+      reflectedLight.directSpecular *= ${GALLERY_POLISH.floorLiveDiffuseShare.toFixed(3)};`,
+    );
+  };
   const mound = new THREE.Mesh(moundGeo, moundMat);
   mound.name = 'gallery_sand_mound';
   mound.position.set(cone[0], -3.5, cone[2]);

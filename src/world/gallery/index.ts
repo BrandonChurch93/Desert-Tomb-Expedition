@@ -309,14 +309,12 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     return b;
   });
 
-  const setLitTorches = (litFlags: readonly boolean[], timeS = 0): void => {
-    lastLit = litFlags;
-    lastTimeS = timeS;
+  // everything of the hall that follows the lit torches and the time, but for the capture's own fire points
+  const applyLit = (litFlags: readonly boolean[], timeS: number): void => {
     const tick = Math.round(timeS * 60);
     builtArch?.setLitTorches(litFlags, timeS);
     builtKings?.setLitTorches(litFlags, timeS);
     torches.setLitTorches(litFlags, timeS);
-    envCapture?.setLitFires(torchPositions, litFlags, tick, seed);
     lastBay1Lit = litFlags[0] ?? false;
     if (builtBay1) {
       builtBay1.setTorchLit(lastBay1Lit, tick);
@@ -327,6 +325,25 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     }
     fireAndAir?.update(litFlags, timeS);
   };
+  const setLitTorches = (litFlags: readonly boolean[], timeS = 0): void => {
+    lastLit = litFlags;
+    lastTimeS = timeS;
+    applyLit(litFlags, timeS);
+    envCapture?.setLitFires(torchPositions, litFlags, Math.round(timeS * 60), seed);
+  };
+  // the capture of the hall's surroundings is taken of the hall as its lit torches make it, at tick 0, with the
+  // scorpion out of it: it then depends on which torches burn and on nothing of the frame that is being drawn
+  let scorpionShown = true;
+  envCapture?.setCanonicalHook((on) => {
+    if (on) {
+      scorpionShown = scorpion.mesh.visible;
+      scorpion.mesh.visible = false;
+      applyLit(lastLit, 0);
+    } else {
+      scorpion.mesh.visible = scorpionShown;
+      applyLit(lastLit, lastTimeS);
+    }
+  });
 
   if (typeof window !== 'undefined') {
     (window as unknown as Record<string, unknown>).__DTE_GALLERY_TORCHES__ = setLitTorches;

@@ -698,6 +698,7 @@ export async function loadGalleryArchitecture(
     }
   }
 
+  envCapture.registerFlush(sumLayers);
   // The first mesh that is drawn sums the sheets before the hall reads them, and updates the room capture.
   for (const mesh of meshes) {
     mesh.onBeforeRender = (renderer, scene, camera) => {
