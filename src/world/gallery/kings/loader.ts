@@ -184,7 +184,7 @@ export const IN_WORK_KINGS: readonly InWorkKingSpec[] = [
     slot: 'right_4',
     label: 'Gold king, right 4: King 5 (T-E, first/leftmost figure)',
     sourceBranch: 'origin/agent/king5-mpfb',
-    sourceCommit: 'e33b814',
+    sourceCommit: '91bca6b',
     glb: 'king5/king5.glb',
     albedo: 'king5/maps/king5_albedo.png',
     normal: 'king5/maps/king5_normal.png',
