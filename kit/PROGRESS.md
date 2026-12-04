@@ -876,7 +876,7 @@ none
 
 ## Open items
 
-- The lead's disk: 20 GB, 216M free at 11:07 AM MT, Dec 4 after pruning 145 MB (delivered attach & completed blind-review copies); planning untouched.
+- The lead's disk: 20 GB, 630M free at 11:39 AM MT, Dec 4 after clearing Rounds 1-13 out/work/ scratch + git prune-packed (615 MB freed); planning untouched.
 - The picture generator's row of `ASSETS.md` holds UNKNOWN ("Tool record"). If it still does when a review stop is first delivered, the block of that stop names it in one line, with no question.
 - Addendum 006, rule 14: the walk table's rows of its rules 11 and 12, and the check of cues never bought, stand on `agent/walk-cues-006` (`bbfeb1b`), not on `main`; open until that branch is read and taken.
 - Addendum 006, rule 16: each status until the bay is whole shows the bay's newest still at the look view with `LOOK` as a file of its own, named work in progress, and says in one line what is missing.
@@ -1872,6 +1872,7 @@ none
   - 11:19 AM MT: merged Task 47 unified r15 (d28f04d7: 531/531 tests, gate 26 PASS/0 FAIL, look dE 7.42/6.59 best, test dE 7.64/7.04 best); spawning 2 blind reviewers.
   - 11:22 AM MT: r15 blind reviews (d28f04d7): 5.4-6.0 standalone, 6.1-6.8 vs S08 (all-time highs; look dE 7.42/6.59, test 7.64/7.04); dispatched r16A atmosphere & r16B stone.
   - 11:37 AM MT: King 6 Take 5 (53e562d) blind 5.2/5.8-6.4 vs T-E; merged Take 4 best of 5 (dc3b538c, 6.4/6.4) & r16B stone (6c4cd54, look dE 7.35/6.31); dispatched King 2 rule-16 Take 1.
+  - 11:39 AM MT: freed 615 MB on lead disk (630 MB free) per manager 11:38 AM ruling: removed Rounds 1-13 out/work/ scratch + git prune-packed; Rounds 14-16, clips, bakes & planning kept.
 
 ## From planning (Dec 1, 2026)
 
