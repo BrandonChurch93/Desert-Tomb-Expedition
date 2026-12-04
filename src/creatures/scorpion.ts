@@ -471,8 +471,8 @@ export class ScorpionRig {
     this.disposables.push(sharedFemurGeo, sharedTibiaGeo);
 
     const hipZ = [0.76, 0.32, -0.14, -0.60];
-    const restFootZ = [1.26, 0.50, -0.24, -1.00];
-    const restFootXMag = [1.46, 1.68, 1.68, 1.46];
+    const restFootZ = [1.34, 0.54, -0.26, -1.06];
+    const restFootXMag = [1.72, 1.88, 1.88, 1.72];
 
     for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
       const side: 'L' | 'R' = sideIdx === 0 ? 'L' : 'R';
@@ -1091,8 +1091,8 @@ export class ScorpionRig {
 
   private applyTailAndClawsPose(t: number): void {
     const tipTwitch = smoothNoise(this.seed, this.streamId, 40, t * 4.5) * 0.08;
-    // Graceful anatomical metasoma arch: seg 0 sweeps slightly back-up, then segs 1..5 arch cleanly up & forward over the carapace
-    const perSegWeights = [-0.24, 0.08, 0.34, 0.48, 0.54, 0.48];
+    // Graceful anatomical metasoma arch: seg 0 sweeps slightly back-up, segs 1..2 rise tall, then segs 3..5 arch cleanly forward over the carapace
+    const perSegWeights = [-0.22, 0.02, 0.24, 0.44, 0.54, 0.50];
     for (let i = 0; i < this.tailSegments.length; i++) {
       const seg = this.tailSegments[i];
       const baseCurl = this.tailCurl * perSegWeights[i];
@@ -1129,7 +1129,8 @@ export class ScorpionRig {
       const palmYaw = -s * Math.max(0.04, 0.10 + fold * 0.92);
       c.palmGroup.rotation.set(0, palmYaw, s * (0.04 + c.springLift * 0.10));
 
-      c.movableFingerGroup.rotation.set(0, 0, s * (0.28 + (1 - fold * 0.35) * 0.24 + work));
+      // Open serrated movable pincer finger downward away from the upper fixed finger (-s around Z opens the jaw)
+      c.movableFingerGroup.rotation.set(0, 0, -s * (0.28 + (1 - fold * 0.35) * 0.30 + work));
     }
   }
 

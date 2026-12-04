@@ -21,7 +21,7 @@ from mathutils import Vector
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 WORK_DIR = os.path.join(REPO, "out", "work", "scorpion")
 OUT_DIR = os.path.join(REPO, "public", "assets", "creatures", "scorpion")
-TEX_SIZE = 2048
+TEX_SIZE = 1536
 
 
 def _set_zero_emissive(bsdf):
@@ -43,7 +43,7 @@ def build_chitin_material():
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
     _set_zero_emissive(bsdf)
-    bsdf.inputs["Metallic"].default_value = 0.16
+    bsdf.inputs["Metallic"].default_value = 0.0
     if "Specular IOR Level" in bsdf.inputs:
         bsdf.inputs["Specular IOR Level"].default_value = 0.72
     if "Specular Tint" in bsdf.inputs:
@@ -105,13 +105,13 @@ def build_chitin_material():
 
     base_mix = nt.nodes.new("ShaderNodeMix")
     base_mix.data_type = "RGBA"
-    base_mix.inputs[6].default_value = (0.011, 0.011, 0.013, 1.0)  # deep cold obsidian-black chitin
-    base_mix.inputs[7].default_value = (0.025, 0.024, 0.026, 1.0)  # dark charcoal raised chitin plates
+    base_mix.inputs[6].default_value = (0.018, 0.019, 0.022, 1.0)  # deep cold obsidian-black chitin
+    base_mix.inputs[7].default_value = (0.036, 0.035, 0.038, 1.0)  # dark charcoal raised chitin plates
     nt.links.new(noise_macro.outputs["Fac"], base_mix.inputs[0])
 
     bronze_mix = nt.nodes.new("ShaderNodeMix")
     bronze_mix.data_type = "RGBA"
-    bronze_mix.inputs[7].default_value = (0.052, 0.043, 0.036, 1.0)  # subtle scuffed dark-slate/umber ridge wear
+    bronze_mix.inputs[7].default_value = (0.075, 0.064, 0.052, 1.0)  # scuffed dark-slate/umber ridge wear
     nt.links.new(edge_ramp.outputs["Color"], bronze_mix.inputs[0])
     nt.links.new(base_mix.outputs[2], bronze_mix.inputs[6])
 
@@ -131,20 +131,20 @@ def build_chitin_material():
     sep_n = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(geom.outputs["Normal"], sep_n.inputs["Vector"])
 
-    # Upward-facing dorsal dust mask (strictly top faces, N.z > 0.62)
+    # Upward-facing dorsal dust mask (carapace tergites & upper forearm flats, N.z > 0.48)
     up_mask = nt.nodes.new("ShaderNodeMapRange")
     up_mask.clamp = True
-    up_mask.inputs["From Min"].default_value = 0.62
-    up_mask.inputs["From Max"].default_value = 0.92
+    up_mask.inputs["From Min"].default_value = 0.48
+    up_mask.inputs["From Max"].default_value = 0.85
     up_mask.inputs["To Min"].default_value = 0.0
-    up_mask.inputs["To Max"].default_value = 0.82
+    up_mask.inputs["To Max"].default_value = 0.90
     nt.links.new(sep_n.outputs["Z"], up_mask.inputs["Value"])
 
     # High-contrast patchy noise so black chitin ridges poke starkly through dry sandy patches
     dust_patch = nt.nodes.new("ShaderNodeMapRange")
     dust_patch.clamp = True
-    dust_patch.inputs["From Min"].default_value = 0.48
-    dust_patch.inputs["From Max"].default_value = 0.68
+    dust_patch.inputs["From Min"].default_value = 0.42
+    dust_patch.inputs["From Max"].default_value = 0.62
     dust_patch.inputs["To Min"].default_value = 0.0
     dust_patch.inputs["To Max"].default_value = 1.0
     nt.links.new(noise_macro.outputs["Fac"], dust_patch.inputs["Value"])
@@ -165,11 +165,11 @@ def build_chitin_material():
     dust_var.operation = "MULTIPLY"
     dust_var.use_clamp = True
     nt.links.new(dust_combine.outputs["Value"], dust_var.inputs[0])
-    dust_var.inputs[1].default_value = 0.92
+    dust_var.inputs[1].default_value = 0.95
 
     final_col = nt.nodes.new("ShaderNodeMix")
     final_col.data_type = "RGBA"
-    final_col.inputs[7].default_value = (0.44, 0.34, 0.21, 1.0)  # dry pale-ochre desert tomb dust
+    final_col.inputs[7].default_value = (0.56, 0.45, 0.31, 1.0)  # dry pale-ochre desert tomb dust
     nt.links.new(dust_var.outputs["Value"], final_col.inputs[0])
     nt.links.new(bronze_mix.outputs[2], final_col.inputs[6])
     nt.links.new(final_col.outputs[2], bsdf.inputs["Base Color"])
@@ -250,7 +250,7 @@ def build_telson_material():
 
     cmix = nt.nodes.new("ShaderNodeMix")
     cmix.data_type = "RGBA"
-    cmix.inputs[6].default_value = (0.115, 0.026, 0.012, 1.0)  # deep glossy mahogany / oxblood venom vesicle
+    cmix.inputs[6].default_value = (0.24, 0.048, 0.026, 1.0)  # deep glossy mahogany / oxblood venom vesicle
     cmix.inputs[7].default_value = (0.014, 0.010, 0.009, 1.0)  # jet-black glossy aculeus tip
     nt.links.new(grad.outputs["Result"], cmix.inputs[0])
     nt.links.new(cmix.outputs[2], bsdf.inputs["Base Color"])

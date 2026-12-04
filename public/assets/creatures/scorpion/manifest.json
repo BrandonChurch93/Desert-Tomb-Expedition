@@ -7,8 +7,8 @@
     "normal": "scorpion_normal.png",
     "orm": "scorpion_orm.png"
   },
-  "textureResolution": 2048,
-  "textureDiskMB": 3.72,
+  "textureResolution": 1536,
+  "textureDiskMB": 3.745,
   "glbDiskMB": 0.404,
   "uniqueTriangles": 10830,
   "instancedTriangles": 15996,
@@ -95,6 +95,5 @@
       "triangles": 388,
       "instances": 8
     }
-  },
-  "textureSize": 1536
+  }
 }
