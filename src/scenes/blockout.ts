@@ -74,6 +74,14 @@ import {
   type BurialUnitResult,
 } from '../world/burial';
 import { buildEscapeUnit, type EscapeUnitResult } from '../world/escape';
+import {
+  dressWorldWithPropsInBrowser,
+  type DressedWorldProps,
+} from '../world/props/dressWorld';
+import {
+  mountExteriorHorizonInBrowser,
+  type LoadedExteriorHorizonAsset,
+} from '../world/exterior/horizonLoader';
 import { ScorpionRig } from '../creatures/scorpion';
 
 export type WorldUnitId =
@@ -240,6 +248,8 @@ export class BlockoutScene {
   readonly heroToolsReady!: Promise<LoadedHeroTool[]>;
   readonly mechanismsReady!: Promise<MechanismLoadResult>;
   private mechanismsSync: () => void = () => {};
+  readonly worldPropsReady!: Promise<DressedWorldProps | null>;
+  readonly exteriorHorizonReady!: Promise<LoadedExteriorHorizonAsset | null>;
 
   private disposed = false;
   private handsMaterials: HandsMaterialLibrary;
@@ -682,7 +692,7 @@ export class BlockoutScene {
     markBuiltTree(handsPair.root, { unit: 'hands' });
     this.handsGroup.add(handsPair.root);
 
-    // Upgrade torch, prybar, and solar disc to Blender-built hero GLBs in browser environments
+    // Upgrade torch, prybar, solar disc, and hand brush to Blender-built hero GLBs in browser environments
     (this as { heroToolsReady: Promise<LoadedHeroTool[]> }).heroToolsReady =
       upgradeBlockoutToolsInBrowser(this.toolMeshes, {
         isDisposed: () => this.disposed,
@@ -690,6 +700,28 @@ export class BlockoutScene {
         for (const item of loaded) this.disposables.push(item);
         // Stills wait on heroToolsReady (src/main.ts), so the entry ramp made in Blender joins here.
         await this.rampUnit.bakedReady;
+        return loaded;
+      });
+
+    // Dress Dig Camp (map table), Treasury (floor/ledge), and Burial Chamber (dais corners) with Blender props
+    (this as { worldPropsReady: Promise<DressedWorldProps | null> }).worldPropsReady =
+      dressWorldWithPropsInBrowser(this.root, {
+        isDisposed: () => this.disposed,
+      }).then((dressed) => {
+        if (dressed) this.disposables.push(dressed);
+        return dressed;
+      });
+
+    // Mount 360° Blender desert valley horizon & distant stratified mesas in browser environments
+    (this as { exteriorHorizonReady: Promise<LoadedExteriorHorizonAsset | null> }).exteriorHorizonReady =
+      mountExteriorHorizonInBrowser(this.root).then((loaded) => {
+        if (loaded) {
+          if (this.disposed) {
+            loaded.dispose();
+            return null;
+          }
+          this.disposables.push(loaded);
+        }
         return loaded;
       });
 

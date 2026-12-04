@@ -216,9 +216,10 @@ export const TREASURY_PEDESTAL = {
 export const TREASURY_SCONCE = {
   bracketPos: [5.95, -2.1, -38.6] as const,
   flamePos: [6.02, -1.72, -38.6] as const,
-  lightColor: 0xff8c2e,
-  baseIntensity: 3.2,
-  distance: 9.5,
+  // Round 2 (ordered by the lead): lifted and a little less red, so the gold and the banded chests gleam warm
+  lightColor: 0xffb46a,
+  baseIntensity: 12.0,
+  distance: 12.0,
   decay: 2.0,
   primaryFlickerHz: 6.2,
   secondaryFlickerHz: 11.7,

@@ -2,6 +2,7 @@
 // - Held Torch (T-A / DS T1): public/assets/tools/torch/
 // - Bronze Pry Bar (T-B / DS P1): public/assets/tools/prybar/
 // - Solar Disc Key (T-C / DS D1): public/assets/tools/disc/
+// - Archaeological Soft-Bristle Brush: public/assets/props/brush.glb
 //
 // Each hero prop is a single-draw-call GLB (<= 6,000 tris) paired with baked 1024x1024
 // albedo (sRGB), tangent-space normal (linear), and ORM (R=AO, G=Roughness, B=Metallic)
@@ -14,18 +15,25 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { ToolId } from '../walk/state-table';
 
-export type HeroToolId = 'torch' | 'prybar' | 'disc';
+export type HeroToolId = 'torch' | 'prybar' | 'disc' | 'brush';
 
 export const HERO_TOOLS_BASE_URL = '/assets/tools';
+export const HERO_PROPS_BASE_URL = '/assets/props';
 
 export interface HeroToolSpec {
   readonly id: HeroToolId;
   readonly label: string;
+  /** Optional base URL override when the asset lives outside HERO_TOOLS_BASE_URL (e.g. /assets/props). */
+  readonly baseUrl?: string;
   readonly glb: string;
   readonly albedo: string;
   readonly normal: string;
   readonly orm: string;
   readonly manifest: string;
+  /** Optional local alignment offset applied to the mounted GLB root to match the stand-in grip/crate origin. */
+  readonly localPosition?: readonly [number, number, number];
+  /** Optional uniform local scale applied to the mounted GLB root. */
+  readonly localScale?: number;
   /** Static stand-in child mesh names hidden when the Blender hero GLB mounts (keeps dynamic flames/lights/anchors). */
   readonly standInMeshNames: readonly string[];
 }
@@ -76,6 +84,24 @@ export const HERO_TOOL_SPECS: readonly HeroToolSpec[] = [
       'sundisc_gold_studs',
       'sundisc_turquoise_studs',
       'sundisc_carnelian_studs',
+    ],
+  },
+  {
+    id: 'brush',
+    label: 'Archaeologist Soft-Bristle Brush',
+    baseUrl: HERO_PROPS_BASE_URL,
+    glb: 'brush.glb',
+    albedo: 'brush_albedo.png',
+    normal: 'brush_normal.png',
+    orm: 'brush_orm.png',
+    manifest: 'manifest.json',
+    // Aligns Y=0..0.246m Blender brush to stand-in buildExplorerBrush grip so ferrule & bristles clear MPFB knuckles cleanly
+    localPosition: [0, -0.075, 0],
+    localScale: 0.9,
+    standInMeshNames: [
+      'brush_wood_handle',
+      'brush_iron_ferrule',
+      'brush_bristles',
     ],
   },
 ] as const;
@@ -141,12 +167,13 @@ export async function loadHeroTool(
   texLoader: THREE.TextureLoader = new THREE.TextureLoader(),
 ): Promise<LoadedHeroTool> {
   const disposables: Array<{ dispose(): void }> = [];
+  const resolvedBase = spec.baseUrl ?? baseUrl;
 
   const [gltf, albedo, normal, orm] = await Promise.all([
-    gltfLoader.loadAsync(`${baseUrl}/${spec.glb}`),
-    loadPbrTexture(texLoader, `${baseUrl}/${spec.albedo}`, THREE.SRGBColorSpace),
-    loadPbrTexture(texLoader, `${baseUrl}/${spec.normal}`, THREE.NoColorSpace),
-    loadPbrTexture(texLoader, `${baseUrl}/${spec.orm}`, THREE.NoColorSpace),
+    gltfLoader.loadAsync(`${resolvedBase}/${spec.glb}`),
+    loadPbrTexture(texLoader, `${resolvedBase}/${spec.albedo}`, THREE.SRGBColorSpace),
+    loadPbrTexture(texLoader, `${resolvedBase}/${spec.normal}`, THREE.NoColorSpace),
+    loadPbrTexture(texLoader, `${resolvedBase}/${spec.orm}`, THREE.NoColorSpace),
   ]);
   disposables.push(albedo, normal, orm);
 
@@ -168,6 +195,12 @@ export async function loadHeroTool(
 
   const root = gltf.scene;
   root.name = `hero_tool_${spec.id}`;
+  if (spec.localPosition) {
+    root.position.set(spec.localPosition[0], spec.localPosition[1], spec.localPosition[2]);
+  }
+  if (spec.localScale !== undefined) {
+    root.scale.setScalar(spec.localScale);
+  }
   root.traverse((obj) => {
     if (obj instanceof THREE.Mesh) {
       // Ensure uv1 exists for Three.js aoMap if only uv0 is present

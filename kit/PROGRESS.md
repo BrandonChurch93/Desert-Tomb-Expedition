@@ -26,11 +26,11 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (22) The still tool rebuilds `dist/` only when `src/` changes (MEASURED by two builders): mended in task 10; until then every builder builds fresh before each still; whether earlier stills of the hall were stale: UNKNOWN.
   - (23) By the manager's mail of 6:57 AM MT and the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why to the manager.
   - (27) Ruled: a king's colours are his sheet's; blue beside the fire is the one light's question (task 17, landed); second states, levels of detail and KTX2 wait for the lead's reading of the kit's budgets.
-  - (29) The working copy: put up Dec 4, 12:14 AM MT from `cb75137` (14th landing, arch 16164ee), unauthenticated check refused ('This artifact is private'); put up anew after the fifteenth landing.
+  - (29) The working copy: put up Dec 4, 12:43 AM MT from `b0d81ad` (15th landing, Integration 14: 8 done units live), unauthenticated check refused ('This artifact is private'); put up anew after Integration 15.
 - Extensions: 0
 - Shared rules: `kit/shared/` copied from `studio-workflow` at commit: `f3d58b2`, by the planner. The Builder's own copy in Phase 0: done Dec 2, 2026, 5:41 PM MT, at commit `7921650`: five files unchanged, `PERPLEXITY-FACTS.md` not copied (addendum 001, Part E).
 - Review page: the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ (not published; made new at every phase gate; last put up Dec 2, 2026, 9:25 PM MT from commit `d025291`). The public review page on Vercel: none yet.
-- Live address: the working address, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q (private working copy, put up Dec 4, 12:14 AM MT from `cb75137`, unauthenticated check refused). Nothing goes to Vercel before Brandon's go.
+- Live address: the working address, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q (private working copy, put up Dec 4, 12:43 AM MT from `b0d81ad`, unauthenticated check refused). Nothing goes to Vercel before Brandon's go.
 - Repo: public. MEASURED by the planner, Dec 2, 2026, 5:32 AM MT. It stays public while the build runs (`repo.publicNote`).
 
 The "Build:" line takes one of three values: `not started`, `in progress`, `complete`. The "Opener hold:" line reads `not checked` until the opener check of Phase 0 has run, and from then on `none` or what the check holds back (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground truth, step 1). `npm run sound` makes no paid call unless it reads `none`.
@@ -886,7 +886,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/ruling_audit_and_gate_builder` (own machine): Task 29 (`d7502454`, gate --phase 3: 25 PASS, 0 FAIL, 6 LOOK) verified; Task 30 calibrated 6-torch Gallery motion pickup clip to ~12:55 AM MT.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): Pillars & Treasury r2 (`7262362`) & World VFX Polish r1 (`4009d76`, pure `src/`, soft motes/webs/flames, 394/394 tests, dist-check PASS) DONE; idle ready.
-- `/root/king2_mpfb_figure_builder` (own machine): Blade Bridge & Key Room r2 (`48b9a45c`) DONE; building Full-World Integration 14 (`agent/world-integration-14`, 8 done units on `cb75137`) to ~1:10 AM MT.
+- `/root/king2_mpfb_figure_builder` (own machine): Full-World Integration Batch 14 (`3af754bb`, 8 done units, 452/452 tests, dist-check PASS) landed at `b0d81ad`; idle ready.
 - `/root/king6_mpfb_figure_builder` (own machine): Burial Chamber r2 (`4448d1b`) & Tomb Corridors + Thresholds r1 (`91ccc7ac`, 6 portals + sconces, 4,639 tris, 2 draw calls, 392/392 tests) DONE; idle ready.
 - `/root/king3_mpfb_figure_builder` (own machine): Hero Mask r2 (`d0be1d6`) & Burial Mummy r1 (`a7fe260`) DONE; building World Integration 15 (`agent/world-integration-15`, 5 done units) to ~1:15 AM MT.
 - `/root/gallery_architecture_builder` (own machine): Gallery Arch f17 (`16164ee`) & Entry Ramp r2 (`017c43d`, organic flames, floor near 38.84 L*, 402/402 tests) DONE; idle ready.
@@ -1724,6 +1724,7 @@ none
   - 12:29 AM MT: verified & inspected World VFX Polish r1 (4009d76, pure src/, 394/394 tests, DONE) & Headset f16 (d67d3eb, emulator iwer 2.9.2 only); dispatched Headset f17 on 14th landing.
   - 12:30 AM MT: verified & inspected Tomb Corridors & Thresholds r1 (91ccc7ac, 6 portals + sconces, 4,639 tris, 2 draw calls, 392/392 tests, 3/3 sha256, DONE); queued for Integration 15.
   - 12:40 AM MT: verified & inspected Entry Ramp r2 (017c43d, organic flames, floor near 38.84 L*, 402/402 tests, 2/2 sha256, DONE); dispatched World Integration 15 (5 remaining done units) to king3.
+  - 12:45 AM MT: landed Full-World Integration Batch 14 (3af754bb -> b0d81ad, 8 done units, 452/452 tests, dist-check PASS, 6/6 sha256); redeployed private working copy (unauth refused); updated Batch 15.
 
 ## From planning (Dec 1, 2026)
 
