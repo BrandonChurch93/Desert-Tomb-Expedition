@@ -471,8 +471,8 @@ export class ScorpionRig {
     this.disposables.push(sharedFemurGeo, sharedTibiaGeo);
 
     const hipZ = [0.76, 0.32, -0.14, -0.60];
-    const restFootZ = [1.22, 0.50, -0.22, -0.96];
-    const restFootXMag = [1.26, 1.38, 1.38, 1.24];
+    const restFootZ = [1.26, 0.50, -0.24, -1.00];
+    const restFootXMag = [1.46, 1.68, 1.68, 1.46];
 
     for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
       const side: 'L' | 'R' = sideIdx === 0 ? 'L' : 'R';
@@ -803,15 +803,15 @@ export class ScorpionRig {
         break;
 
       case 'hiss':
-        // Predatory threat stance: claws angled forward & slightly inward, raised high;
+        // Predatory threat stance: claws swept wide and forward with open serrated pincers (S09, T-H);
         // tail arching high and curving forward over the back with slight natural menace sway
-        targetHeight = 0.08 + breathe;
-        targetPitch = -0.06 + Math.sin(t * 5.2) * 0.025;
+        targetHeight = 0.06 + breathe;
+        targetPitch = -0.05 + Math.sin(t * 5.2) * 0.025;
         targetRoll = smoothNoise(this.seed, this.streamId, 4, t * 2.8) * 0.04;
-        targetTailCurl = 1.12 + Math.sin(t * 6.0) * 0.04;
-        targetTailSweep = 0.22 + smoothNoise(this.seed, this.streamId, 5, t * 3.1) * 0.12;
-        targetClawSpread = 0.40;
-        targetClawLift = 0.44;
+        targetTailCurl = 1.15 + Math.sin(t * 6.0) * 0.04;
+        targetTailSweep = 0.14 + smoothNoise(this.seed, this.streamId, 5, t * 3.1) * 0.10;
+        targetClawSpread = 0.72;
+        targetClawLift = 0.26;
         break;
 
       case 'tail_lift':
@@ -1129,7 +1129,7 @@ export class ScorpionRig {
       const palmYaw = -s * Math.max(0.04, 0.10 + fold * 0.92);
       c.palmGroup.rotation.set(0, palmYaw, s * (0.04 + c.springLift * 0.10));
 
-      c.movableFingerGroup.rotation.set(0, 0, s * (0.20 + (1 - fold * 0.35) * 0.22 + work));
+      c.movableFingerGroup.rotation.set(0, 0, s * (0.28 + (1 - fold * 0.35) * 0.24 + work));
     }
   }
 

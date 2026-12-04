@@ -55,86 +55,106 @@ def build_chitin_material():
     texcoord = nt.nodes.new("ShaderNodeTexCoord")
     geom = nt.nodes.new("ShaderNodeNewGeometry")
 
-    # 1. Micro-granulation (Voronoi chitin pits + fine organic noise scratches)
-    vor = nt.nodes.new("ShaderNodeTexVoronoi")
-    vor.inputs["Scale"].default_value = 36.0
-    nt.links.new(texcoord.outputs["Object"], vor.inputs["Vector"])
+    # 1. Micro-granulation (coarse chitin tubercles + fine pitting + wear striations)
+    vor_coarse = nt.nodes.new("ShaderNodeTexVoronoi")
+    vor_coarse.inputs["Scale"].default_value = 46.0
+    nt.links.new(texcoord.outputs["Object"], vor_coarse.inputs["Vector"])
+
+    vor_fine = nt.nodes.new("ShaderNodeTexVoronoi")
+    vor_fine.inputs["Scale"].default_value = 115.0
+    nt.links.new(texcoord.outputs["Object"], vor_fine.inputs["Vector"])
 
     noise_hi = nt.nodes.new("ShaderNodeTexNoise")
-    noise_hi.inputs["Scale"].default_value = 22.0
-    noise_hi.inputs["Detail"].default_value = 6.0
-    noise_hi.inputs["Roughness"].default_value = 0.56
+    noise_hi.inputs["Scale"].default_value = 26.0
+    noise_hi.inputs["Detail"].default_value = 8.0
+    noise_hi.inputs["Roughness"].default_value = 0.62
     nt.links.new(texcoord.outputs["Object"], noise_hi.inputs["Vector"])
 
     noise_macro = nt.nodes.new("ShaderNodeTexNoise")
-    noise_macro.inputs["Scale"].default_value = 4.2
-    noise_macro.inputs["Detail"].default_value = 5.0
+    noise_macro.inputs["Scale"].default_value = 3.8
+    noise_macro.inputs["Detail"].default_value = 6.0
+    noise_macro.inputs["Roughness"].default_value = 0.65
     nt.links.new(texcoord.outputs["Object"], noise_macro.inputs["Vector"])
 
-    # Combine Voronoi + noise for crisp chitin micro-pitting without specular confetti
+    # Layer coarse bumpy granules + fine pitting + organic scratches for rich tangent-space normals
+    mix_vor = nt.nodes.new("ShaderNodeMix")
+    mix_vor.data_type = "FLOAT"
+    mix_vor.inputs[0].default_value = 0.35
+    nt.links.new(vor_coarse.outputs["Distance"], mix_vor.inputs[2])
+    nt.links.new(vor_fine.outputs["Distance"], mix_vor.inputs[3])
+
     mix_bump = nt.nodes.new("ShaderNodeMix")
     mix_bump.data_type = "FLOAT"
-    mix_bump.inputs[0].default_value = 0.45
-    nt.links.new(vor.outputs["Distance"], mix_bump.inputs[2])
+    mix_bump.inputs[0].default_value = 0.42
+    nt.links.new(mix_vor.outputs[0], mix_bump.inputs[2])
     nt.links.new(noise_hi.outputs["Fac"], mix_bump.inputs[3])
 
     bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.24
-    bump.inputs["Distance"].default_value = 0.006
+    bump.inputs["Strength"].default_value = 0.92
+    bump.inputs["Distance"].default_value = 0.048
     nt.links.new(mix_bump.outputs[0], bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
 
-    # 2. Deep obsidian-charcoal / dark umber chitin + warm bronze ridge wear on raised plates & carinae
+    # 2. Deep cold obsidian-charcoal chitin + subtle gunmetal-umber ridge wear (S09, T-G, T-H)
     edge_ramp = nt.nodes.new("ShaderNodeValToRGB")
-    edge_ramp.color_ramp.elements[0].position = 0.525
+    edge_ramp.color_ramp.elements[0].position = 0.53
     edge_ramp.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
-    edge_ramp.color_ramp.elements[1].position = 0.625
-    edge_ramp.color_ramp.elements[1].color = (0.58, 0.58, 0.58, 1.0)
+    edge_ramp.color_ramp.elements[1].position = 0.64
+    edge_ramp.color_ramp.elements[1].color = (0.55, 0.55, 0.55, 1.0)
     nt.links.new(geom.outputs["Pointiness"], edge_ramp.inputs["Fac"])
 
     base_mix = nt.nodes.new("ShaderNodeMix")
     base_mix.data_type = "RGBA"
-    base_mix.inputs[6].default_value = (0.022, 0.018, 0.015, 1.0)  # deep obsidian-umber chitin
-    base_mix.inputs[7].default_value = (0.056, 0.046, 0.036, 1.0)  # warm charcoal-brown raised plates
+    base_mix.inputs[6].default_value = (0.011, 0.011, 0.013, 1.0)  # deep cold obsidian-black chitin
+    base_mix.inputs[7].default_value = (0.025, 0.024, 0.026, 1.0)  # dark charcoal raised chitin plates
     nt.links.new(noise_macro.outputs["Fac"], base_mix.inputs[0])
 
     bronze_mix = nt.nodes.new("ShaderNodeMix")
     bronze_mix.data_type = "RGBA"
-    bronze_mix.inputs[7].default_value = (0.120, 0.074, 0.038, 1.0)  # warm worn-bronze carinae & ridge wear
+    bronze_mix.inputs[7].default_value = (0.052, 0.043, 0.036, 1.0)  # subtle scuffed dark-slate/umber ridge wear
     nt.links.new(edge_ramp.outputs["Color"], bronze_mix.inputs[0])
     nt.links.new(base_mix.outputs[2], bronze_mix.inputs[6])
 
-    # 3. Warm ochre/buff desert sand packed in plate crevices AND settled on upward-facing dorsal flats (S09, T-G, T-H)
+    # 3. High-contrast ochre/buff desert sand in plate crevices AND patchy dorsal flats (S09, T-G, T-H)
     ao = nt.nodes.new("ShaderNodeAmbientOcclusion")
-    ao.samples = 12
-    ao.inputs["Distance"].default_value = 0.14
+    ao.samples = 16
+    ao.inputs["Distance"].default_value = 0.16
 
     inv_ao = nt.nodes.new("ShaderNodeMapRange")
     inv_ao.clamp = True
-    inv_ao.inputs["From Min"].default_value = 0.18
-    inv_ao.inputs["From Max"].default_value = 0.66
-    inv_ao.inputs["To Min"].default_value = 0.85
+    inv_ao.inputs["From Min"].default_value = 0.22
+    inv_ao.inputs["From Max"].default_value = 0.68
+    inv_ao.inputs["To Min"].default_value = 0.88
     inv_ao.inputs["To Max"].default_value = 0.0
     nt.links.new(ao.outputs["AO"], inv_ao.inputs["Value"])
 
     sep_n = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(geom.outputs["Normal"], sep_n.inputs["Vector"])
 
-    # Upward-facing dorsal dust mask (in Blender Z-up before Y-up glTF export, dorsal is +Z)
+    # Upward-facing dorsal dust mask (strictly top faces, N.z > 0.62)
     up_mask = nt.nodes.new("ShaderNodeMapRange")
     up_mask.clamp = True
-    up_mask.inputs["From Min"].default_value = 0.35
-    up_mask.inputs["From Max"].default_value = 0.88
+    up_mask.inputs["From Min"].default_value = 0.62
+    up_mask.inputs["From Max"].default_value = 0.92
     up_mask.inputs["To Min"].default_value = 0.0
-    up_mask.inputs["To Max"].default_value = 0.42
+    up_mask.inputs["To Max"].default_value = 0.82
     nt.links.new(sep_n.outputs["Z"], up_mask.inputs["Value"])
+
+    # High-contrast patchy noise so black chitin ridges poke starkly through dry sandy patches
+    dust_patch = nt.nodes.new("ShaderNodeMapRange")
+    dust_patch.clamp = True
+    dust_patch.inputs["From Min"].default_value = 0.48
+    dust_patch.inputs["From Max"].default_value = 0.68
+    dust_patch.inputs["To Min"].default_value = 0.0
+    dust_patch.inputs["To Max"].default_value = 1.0
+    nt.links.new(noise_macro.outputs["Fac"], dust_patch.inputs["Value"])
 
     dorsal_dust = nt.nodes.new("ShaderNodeMath")
     dorsal_dust.operation = "MULTIPLY"
     nt.links.new(up_mask.outputs["Result"], dorsal_dust.inputs[0])
-    nt.links.new(noise_macro.outputs["Fac"], dorsal_dust.inputs[1])
+    nt.links.new(dust_patch.outputs["Result"], dorsal_dust.inputs[1])
 
-    # Combine crevice sand (max) + dorsal settled dust
+    # Combine crevice sand (max) + patchy dorsal settled dust
     dust_combine = nt.nodes.new("ShaderNodeMath")
     dust_combine.operation = "MAXIMUM"
     dust_combine.use_clamp = True
@@ -145,21 +165,21 @@ def build_chitin_material():
     dust_var.operation = "MULTIPLY"
     dust_var.use_clamp = True
     nt.links.new(dust_combine.outputs["Value"], dust_var.inputs[0])
-    dust_var.inputs[1].default_value = 0.88
+    dust_var.inputs[1].default_value = 0.92
 
     final_col = nt.nodes.new("ShaderNodeMix")
     final_col.data_type = "RGBA"
-    final_col.inputs[7].default_value = (0.34, 0.27, 0.175, 1.0)  # warm pale-ochre / buff desert tomb sand
+    final_col.inputs[7].default_value = (0.44, 0.34, 0.21, 1.0)  # dry pale-ochre desert tomb dust
     nt.links.new(dust_var.outputs["Value"], final_col.inputs[0])
     nt.links.new(bronze_mix.outputs[2], final_col.inputs[6])
     nt.links.new(final_col.outputs[2], bsdf.inputs["Base Color"])
 
-    # Roughness: glossy obsidian-umber dorsal armor (0.18..0.30), matte dusty sand crevices (0.90)
+    # Roughness: glossy obsidian dorsal armor (0.18..0.32), matte dry sand crevices/patches (0.90)
     rough_base = nt.nodes.new("ShaderNodeMapRange")
     rough_base.inputs["From Min"].default_value = 0.25
     rough_base.inputs["From Max"].default_value = 0.75
     rough_base.inputs["To Min"].default_value = 0.18
-    rough_base.inputs["To Max"].default_value = 0.30
+    rough_base.inputs["To Max"].default_value = 0.32
     nt.links.new(noise_hi.outputs["Fac"], rough_base.inputs["Value"])
 
     rough_mix = nt.nodes.new("ShaderNodeMix")
@@ -426,12 +446,18 @@ def bake_pbr_maps(part_objs, mats):
     scene.render.bake.margin = 8
     scene.render.bake.use_clear = True
 
+    # Isolate each canonical part onto a non-overlapping 6 m grid during baking so
+    # ShaderNodeAmbientOcclusion and AO bake compute clean self-occlusion instead of
+    # cross-occluding all 20 parts stacked at (0, 0, 0). Object-space UVs/coords stay identical.
+    saved_locs = {o.name: o.location.copy() for o in part_objs}
     bpy.ops.object.select_all(action="DESELECT")
-    for o in part_objs:
+    for idx, o in enumerate(part_objs):
         o.hide_viewport = False
         o.hide_render = False
+        o.location = Vector(((idx % 5) * 6.0, (idx // 5) * 6.0, 0.0))
         o.select_set(True)
     bpy.context.view_layer.objects.active = part_objs[0]
+    bpy.context.view_layer.update()
 
     def new_img(name, colorspace="Non-Color"):
         im = bpy.data.images.new(name, width=TEX_SIZE, height=TEX_SIZE, alpha=False)
@@ -475,13 +501,18 @@ def bake_pbr_maps(part_objs, mats):
     bpy.ops.object.bake(type="AO")
     _remove_bake_targets(t_nodes)
 
-    # Pack ORM: R = AO, G = Roughness, B = Metallic (0.05 dielectric chitin)
+    # Restore all canonical part transforms to (0, 0, 0) before GLB export
+    for o in part_objs:
+        o.location = saved_locs[o.name]
+    bpy.context.view_layer.update()
+
+    # Pack ORM: R = AO, G = Roughness, B = Metallic (0.0 pure dielectric chitin)
     ao_arr = np.array(img_ao.pixels[:], dtype=np.float32).reshape((TEX_SIZE, TEX_SIZE, 4))
     rg_arr = np.array(img_rough.pixels[:], dtype=np.float32).reshape((TEX_SIZE, TEX_SIZE, 4))
     orm_arr = np.ones((TEX_SIZE, TEX_SIZE, 4), dtype=np.float32)
-    orm_arr[:, :, 0] = np.clip(ao_arr[:, :, 0], 0.15, 1.0)
-    orm_arr[:, :, 1] = np.clip(rg_arr[:, :, 0], 0.04, 0.96)
-    orm_arr[:, :, 2] = 0.05
+    orm_arr[:, :, 0] = np.clip(ao_arr[:, :, 0], 0.18, 1.0)
+    orm_arr[:, :, 1] = np.clip(rg_arr[:, :, 0], 0.08, 0.94)
+    orm_arr[:, :, 2] = 0.0
 
     img_orm = new_img("scorpion_orm", "Non-Color")
     img_orm.pixels.foreach_set(orm_arr.ravel())
