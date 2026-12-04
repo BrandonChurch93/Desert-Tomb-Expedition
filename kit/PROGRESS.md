@@ -913,7 +913,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/king2_mpfb_figure_builder` (own machine): King 2 r10b (`46df5e3d`, tight inward-curling ram horns, 531/531 tests, stills unrendered at limit) held unmerged pending visual check; idle.
 - `/root/king6_mpfb_figure_builder` (own machine): running King 6 (`left_2`) rule-16 Take 1 (full Blender MPFB rebuild vs T-E 2nd statue: clean bearded gold king, tiered crown, blue-gold zigzag inlay) to ~10:25 AM MT.
 - `/root/king3_mpfb_figure_builder` (own machine): King 3 geometry r9 (`eb87d5af`, 22 3D radiating sunburst crown spikes, un-hunched 8-deg posture, sharpened face, 531/531 tests) merged; idle ready.
-- `/root/gallery_architecture_builder` (own machine): running r13 atmosphere polish (softer wide volumetric scatter, delicate gossamer webs, visible dark ceiling crack, keep 0.63m sand mound) to ~10:04 AM MT.
+- `/root/gallery_architecture_builder` (own machine): r13 atmosphere (`1a338419`, wide soft scatter, delicate gossamer webs, visible dark ceiling crack, 531/531 tests) merged; idle.
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; f18 addendum 2 (`6bb12002`) all green on room-culled `4ad6006`: walk 20/20, seal 18/18, rooms 56/56, messages 51/51 (4x faster); idle ready.
 - `/root/king8_mpfb_figure_builder` (own machine): King 1 r10b (`d15ac65`, natural human pharaoh head, turquoise brow band, 10-petal lotus crown, 3D cloisonne robe, 531/531 tests) merged; idle ready.
 - `/root/king4_mpfb_figure_builder` (own machine): Preview 03 (`b33e9ce2`, 33s 1280x720 30fps silent unified 9-area walk clip, sha256 verified) landed; idle ready.
@@ -1842,6 +1842,7 @@ none
   - 9:44 AM MT: merged Task 44 unified r12 (815e9dc0: 531/531 tests, gate 26 PASS/0 FAIL, look dE 7.14/6.30 record, test dE 8.18/7.07); spawned 2 blind reviewers; Status 91 (9:44 AM MT).
   - 9:47 AM MT: r12 blind reviews (815e9dc0): both 5.5/10 standalone, 6.0/10 vs S08 (look dE 7.14/6.30 record, test 8.18/7.07); dispatched r13 soft rays/gossamer webs/crack & sandy floor joints/dusty ceiling.
   - 9:57 AM MT: King 7 Take 5 (571f4679) blind 6.0/5.5 vs T-E; merged best of 5 Take 4 (167c9863, 6.0/6.0) onto main; dispatched King 6 (left_2) rule-16 Take 1 vs T-E.
+  - 9:58 AM MT: merged Gallery r13 atmosphere (1a338419: wide soft volumetric scatter, delicate gossamer webs, visible dark ceiling crack, 531/531 tests); waiting on r13 floor/ceiling (~10:04).
 
 ## From planning (Dec 1, 2026)
 
