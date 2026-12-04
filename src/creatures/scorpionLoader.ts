@@ -147,18 +147,23 @@ export async function loadScorpionHeroIntoRig(
     }
   });
 
-  // Zero-emissive obsidian chitin PBR material (kit/04-LOOK.md)
-  const material = new THREE.MeshStandardMaterial({
+  // Zero-emissive glossy obsidian chitin PBR material with warm bronze clearcoat sheen (kit/04-LOOK.md)
+  const material = new THREE.MeshPhysicalMaterial({
     name: 'scorpion_hero_chitin_pbr',
     map: albedo,
     normalMap: normal,
-    normalScale: new THREE.Vector2(1.0, 1.0),
+    normalScale: new THREE.Vector2(1.05, 1.05),
     aoMap: orm,
-    aoMapIntensity: 0.85,
+    aoMapIntensity: 0.72,
     roughnessMap: orm,
-    roughness: 1.0,
+    roughness: 0.88,
     metalnessMap: orm,
     metalness: 1.0,
+    clearcoat: 0.48,
+    clearcoatRoughness: 0.14,
+    specularIntensity: 1.0,
+    specularColor: new THREE.Color(0xd8a878),
+    envMapIntensity: 1.25,
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0,
   });

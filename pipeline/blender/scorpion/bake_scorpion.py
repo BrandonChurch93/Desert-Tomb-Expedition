@@ -43,14 +43,14 @@ def build_chitin_material():
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
     _set_zero_emissive(bsdf)
-    bsdf.inputs["Metallic"].default_value = 0.08
+    bsdf.inputs["Metallic"].default_value = 0.16
     if "Specular IOR Level" in bsdf.inputs:
-        bsdf.inputs["Specular IOR Level"].default_value = 0.68
+        bsdf.inputs["Specular IOR Level"].default_value = 0.72
     if "Specular Tint" in bsdf.inputs:
-        bsdf.inputs["Specular Tint"].default_value = (1.0, 0.78, 0.56, 1.0)
+        bsdf.inputs["Specular Tint"].default_value = (1.0, 0.76, 0.50, 1.0)
     if "Coat Weight" in bsdf.inputs:
-        bsdf.inputs["Coat Weight"].default_value = 0.32
-        bsdf.inputs["Coat Roughness"].default_value = 0.14
+        bsdf.inputs["Coat Weight"].default_value = 0.48
+        bsdf.inputs["Coat Roughness"].default_value = 0.10
 
     texcoord = nt.nodes.new("ShaderNodeTexCoord")
     geom = nt.nodes.new("ShaderNodeNewGeometry")
@@ -84,23 +84,23 @@ def build_chitin_material():
     nt.links.new(mix_bump.outputs[0], bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
 
-    # 2. Deep obsidian-black / dark charcoal chitin (95% of surface) + subtle dark-bronze ridge wear ONLY on sharpest carinae
+    # 2. Deep obsidian-black / dark charcoal chitin + warm dark-bronze ridge wear on raised plates & carinae
     edge_ramp = nt.nodes.new("ShaderNodeValToRGB")
-    edge_ramp.color_ramp.elements[0].position = 0.585
+    edge_ramp.color_ramp.elements[0].position = 0.555
     edge_ramp.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
-    edge_ramp.color_ramp.elements[1].position = 0.675
-    edge_ramp.color_ramp.elements[1].color = (0.28, 0.28, 0.28, 1.0)
+    edge_ramp.color_ramp.elements[1].position = 0.665
+    edge_ramp.color_ramp.elements[1].color = (0.48, 0.48, 0.48, 1.0)
     nt.links.new(geom.outputs["Pointiness"], edge_ramp.inputs["Fac"])
 
     base_mix = nt.nodes.new("ShaderNodeMix")
     base_mix.data_type = "RGBA"
-    base_mix.inputs[6].default_value = (0.004, 0.004, 0.005, 1.0)  # deep obsidian black
-    base_mix.inputs[7].default_value = (0.011, 0.010, 0.010, 1.0)  # dark charcoal chitin
+    base_mix.inputs[6].default_value = (0.006, 0.005, 0.006, 1.0)  # deep obsidian black in dark regions
+    base_mix.inputs[7].default_value = (0.019, 0.016, 0.014, 1.0)  # raised dark charcoal-obsidian plates (~1.7x lift)
     nt.links.new(noise_macro.outputs["Fac"], base_mix.inputs[0])
 
     bronze_mix = nt.nodes.new("ShaderNodeMix")
     bronze_mix.data_type = "RGBA"
-    bronze_mix.inputs[7].default_value = (0.062, 0.030, 0.011, 1.0)  # dark bronze/umber carina edge highlight
+    bronze_mix.inputs[7].default_value = (0.115, 0.062, 0.024, 1.0)  # warm dark-bronze carina & pincer ridge wear (~1.8x)
     nt.links.new(edge_ramp.outputs["Color"], bronze_mix.inputs[0])
     nt.links.new(base_mix.outputs[2], bronze_mix.inputs[6])
 
@@ -145,12 +145,12 @@ def build_chitin_material():
     nt.links.new(bronze_mix.outputs[2], final_col.inputs[6])
     nt.links.new(final_col.outputs[2], bsdf.inputs["Base Color"])
 
-    # Roughness: glossy obsidian dorsal plates (0.20..0.32), matte dusty crevices (0.86)
+    # Roughness: crisp glossy obsidian dorsal plates (0.14..0.28), matte dusty crevices (0.86)
     rough_base = nt.nodes.new("ShaderNodeMapRange")
     rough_base.inputs["From Min"].default_value = 0.25
     rough_base.inputs["From Max"].default_value = 0.75
-    rough_base.inputs["To Min"].default_value = 0.19
-    rough_base.inputs["To Max"].default_value = 0.34
+    rough_base.inputs["To Min"].default_value = 0.14
+    rough_base.inputs["To Max"].default_value = 0.28
     nt.links.new(noise_hi.outputs["Fac"], rough_base.inputs["Value"])
 
     rough_mix = nt.nodes.new("ShaderNodeMix")
@@ -201,8 +201,11 @@ def build_telson_material():
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
     _set_zero_emissive(bsdf)
-    bsdf.inputs["Metallic"].default_value = 0.05
-    bsdf.inputs["Roughness"].default_value = 0.20
+    bsdf.inputs["Metallic"].default_value = 0.08
+    bsdf.inputs["Roughness"].default_value = 0.15
+    if "Coat Weight" in bsdf.inputs:
+        bsdf.inputs["Coat Weight"].default_value = 0.55
+        bsdf.inputs["Coat Roughness"].default_value = 0.08
 
     tc = nt.nodes.new("ShaderNodeTexCoord")
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
@@ -218,8 +221,8 @@ def build_telson_material():
 
     cmix = nt.nodes.new("ShaderNodeMix")
     cmix.data_type = "RGBA"
-    cmix.inputs[6].default_value = (0.026, 0.007, 0.004, 1.0)  # very dark mahogany / burnt-umber venom vesicle
-    cmix.inputs[7].default_value = (0.004, 0.004, 0.005, 1.0)  # jet-black glossy aculeus tip
+    cmix.inputs[6].default_value = (0.044, 0.013, 0.007, 1.0)  # deep glossy mahogany / burnt-umber venom vesicle
+    cmix.inputs[7].default_value = (0.006, 0.005, 0.006, 1.0)  # jet-black glossy aculeus tip
     nt.links.new(grad.outputs["Result"], cmix.inputs[0])
     nt.links.new(cmix.outputs[2], bsdf.inputs["Base Color"])
 
@@ -245,9 +248,12 @@ def build_claw_tip_material():
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
     _set_zero_emissive(bsdf)
-    bsdf.inputs["Base Color"].default_value = (0.015, 0.006, 0.004, 1.0)
-    bsdf.inputs["Roughness"].default_value = 0.18
-    bsdf.inputs["Metallic"].default_value = 0.07
+    bsdf.inputs["Base Color"].default_value = (0.028, 0.012, 0.007, 1.0)
+    bsdf.inputs["Roughness"].default_value = 0.16
+    bsdf.inputs["Metallic"].default_value = 0.12
+    if "Coat Weight" in bsdf.inputs:
+        bsdf.inputs["Coat Weight"].default_value = 0.45
+        bsdf.inputs["Coat Roughness"].default_value = 0.09
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
     return mat
 
