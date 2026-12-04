@@ -96,22 +96,22 @@
     ],
     "mean_abs_difference_from_sheet_H": 0.0034
   },
-  "clay_r20a.png": {
+  "clay_r20.png": {
     "outer_edge_from_centre_H(viewer_left, viewer_right)": {
       "0.66": [
         0.1503,
         0.158
       ],
       "0.64": [
-        0.1587,
+        0.1594,
         0.1641
       ],
       "0.62": [
-        0.1632,
+        0.1647,
         0.1664
       ],
       "0.60": [
-        0.1639,
+        0.1647,
         0.1694
       ],
       "0.58": [

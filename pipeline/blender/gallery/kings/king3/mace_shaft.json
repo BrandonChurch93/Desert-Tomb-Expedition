@@ -7,14 +7,6 @@
   "x_at_row_0.65_H": -0.0674,
   "shaft_breadth_H(median)": 0.0252
  },
- "maps_r18.png": {
-  "rows_on_the_line": 41,
-  "rows_read": 75,
-  "lean_from_upright_deg": 16.87,
-  "x_at_row_0.60_H": -0.0534,
-  "x_at_row_0.65_H": -0.0686,
-  "shaft_breadth_H(median)": 0.0219
- },
  "maps_r19.png": {
   "rows_on_the_line": 42,
   "rows_read": 73,
@@ -22,5 +14,13 @@
   "x_at_row_0.60_H": -0.0535,
   "x_at_row_0.65_H": -0.0688,
   "shaft_breadth_H(median)": 0.0215
+ },
+ "maps_r20.png": {
+  "rows_on_the_line": 42,
+  "rows_read": 77,
+  "lean_from_upright_deg": 16.81,
+  "x_at_row_0.60_H": -0.0534,
+  "x_at_row_0.65_H": -0.0685,
+  "shaft_breadth_H(median)": 0.0212
  }
 }

@@ -5,17 +5,17 @@
     -3.15,
     -82.4
   ],
-  "stone_triangles": 2920,
+  "stone_triangles": 2380,
   "stone_bounds": [
     [
-      -4.2767,
+      -4.2724,
       -3.5,
-      -83.0814
+      -83.0273
     ],
     [
-      -1.8786,
+      -1.8806,
       -2.6071,
-      -81.721
+      -81.7822
     ]
   ],
   "king_place": {
@@ -46,8 +46,8 @@
       ]
     },
     "sole, his left (away from the pillar, -z)": {
-      "vertices": 104,
-      "with_stone_under": 104,
+      "vertices": 105,
+      "with_stone_under": 105,
       "gap_min_m": 0.0008,
       "gap_median_m": 0.003,
       "gap_max_m": 0.003,
