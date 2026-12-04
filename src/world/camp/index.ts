@@ -25,6 +25,7 @@ import {
   type CampTier,
 } from './spec';
 import { createCampTextureAtlas } from './textures';
+import { loadCampAreaHero, type LoadedCampHeroUnit } from './loader';
 
 const DEG2RAD = Math.PI / 180;
 
@@ -48,6 +49,7 @@ export interface CampUnitResult {
   readonly update: (t: number) => void;
   readonly dispose: () => void;
   readonly getBudgetStats: () => CampBudgetStats;
+  readonly assetsReady: Promise<LoadedCampHeroUnit | null>;
 }
 
 function tagCampMesh(
@@ -510,7 +512,48 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     haze.dustMotes,
   ];
 
+  let disposed = false;
+  let loadedHero: LoadedCampHeroUnit | null = null;
+  const REPLACED_STANDIN_NAMES = new Set([
+    'camp_sand_ground',
+    'camp_red_rock_cliffs',
+    'camp_tent_canvas',
+    'camp_tent_poles',
+    'camp_tent_ropes',
+    'camp_tent_iron',
+    'camp_crates_wood',
+    'camp_crate_straw',
+    'camp_metal_cans',
+    'camp_map_table_wood',
+    'camp_map_parchment',
+    'camp_oil_lamp_brass',
+  ]);
+  const assetsReady: Promise<LoadedCampHeroUnit | null> =
+    typeof window !== 'undefined'
+      ? loadCampAreaHero('camp')
+          .then((hero) => {
+            if (disposed) {
+              hero.dispose();
+              return null;
+            }
+            loadedHero = hero;
+            group.traverse((obj) => {
+              if (obj instanceof THREE.Mesh && REPLACED_STANDIN_NAMES.has(obj.name)) {
+                obj.visible = false;
+              }
+            });
+            group.add(hero.group);
+            return hero;
+          })
+          .catch((err) => {
+            console.warn('[camp.assets] hero load failed, keeping stand-in fallback:', err);
+            return null;
+          })
+      : Promise.resolve(null);
+
   const dispose = (): void => {
+    disposed = true;
+    loadedHero?.dispose();
     for (const g of geometries) {
       g.dispose();
     }
@@ -523,6 +566,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     update,
     dispose,
     getBudgetStats: () => stats,
+    assetsReady,
   };
 }
 

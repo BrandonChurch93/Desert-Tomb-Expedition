@@ -113,18 +113,15 @@ async function start() {
 
   if (mode === 'capture' || mode === 'probe') {
     engine.clock.takeOver();
-    if (engine.blockout?.galleryUnit?.bay1Ready) {
-      await engine.blockout.galleryUnit.bay1Ready;
-    }
-    if (engine.blockout?.scorpionRig?.heroReady) {
-      await engine.blockout.scorpionRig.heroReady;
-    }
-    if (engine.blockout?.handsPair?.handsReady) {
-      await engine.blockout.handsPair.handsReady;
-    }
-    if (engine.blockout?.heroToolsReady) {
-      await engine.blockout.heroToolsReady;
-    }
+    await Promise.all([
+      engine.blockout?.galleryUnit?.bay1Ready,
+      engine.blockout?.scorpionRig?.heroReady,
+      engine.blockout?.handsPair?.handsReady,
+      engine.blockout?.heroToolsReady,
+      engine.blockout?.campUnit?.assetsReady,
+      engine.blockout?.frontUnit?.assetsReady,
+      engine.blockout?.rampUnit?.assetsReady,
+    ]);
     if (mode === 'probe') console.info('[probe] thin in Phase 0: no probe is drawn yet; info(), still() and frame() work as in capture');
     return api;
   }

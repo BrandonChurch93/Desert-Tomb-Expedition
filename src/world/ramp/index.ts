@@ -23,6 +23,7 @@ import {
   type RampTier,
 } from './spec';
 import { createRampTextureAtlas } from './textures';
+import { loadCampAreaHero, type LoadedCampHeroUnit } from '../camp/loader';
 
 export interface RampBuildOptions {
   readonly seed?: number;
@@ -46,6 +47,7 @@ export interface RampUnitResult {
   readonly setFiresLit: (litFlags: readonly boolean[], timeS?: number) => void;
   readonly setDaylightStrength: (factor: number) => void;
   readonly setTrapPressed: (pressed01: number) => void;
+  readonly assetsReady: Promise<LoadedCampHeroUnit | null>;
 }
 
 const FLICKER_STREAM_PRIMARY = hashString('ramp.fires.flicker.primary');
@@ -256,6 +258,43 @@ export function buildRampUnit(options: RampBuildOptions = {}): RampUnitResult {
     applyDaylight(0);
   };
 
+  let disposed = false;
+  let loadedHero: LoadedCampHeroUnit | null = null;
+  let heroTrapStone: THREE.Mesh | null = null;
+  const REPLACED_STANDIN_NAMES = new Set([
+    'ramp_floor_limestone',
+    'ramp_sand_drifts',
+    'ramp_walls_painted',
+    'ramp_trap_stone',
+    'ramp_hardware_bronze',
+  ]);
+  const assetsReady: Promise<LoadedCampHeroUnit | null> =
+    typeof window !== 'undefined'
+      ? loadCampAreaHero('ramp')
+          .then((hero) => {
+            if (disposed) {
+              hero.dispose();
+              return null;
+            }
+            loadedHero = hero;
+            heroTrapStone = hero.meshesByName.get('ramp_trap_stone_hero') ?? null;
+            if (heroTrapStone) {
+              heroTrapStone.position.copy(geom.trapStoneMesh.position);
+            }
+            group.traverse((obj) => {
+              if (obj instanceof THREE.Mesh && REPLACED_STANDIN_NAMES.has(obj.name)) {
+                obj.visible = false;
+              }
+            });
+            group.add(hero.group);
+            return hero;
+          })
+          .catch((err) => {
+            console.warn('[ramp.assets] hero load failed, keeping stand-in fallback:', err);
+            return null;
+          })
+      : Promise.resolve(null);
+
   const setTrapPressed = (pressed01: number): void => {
     const p = Math.max(0, Math.min(1, pressed01));
     const offset = p * RAMP_TRAP_STONE.pressDepthM;
@@ -264,6 +303,9 @@ export function buildRampUnit(options: RampBuildOptions = {}): RampUnitResult {
       RAMP_TRAP_STONE.centre[1] - offset * RAMP_SLOPE_COS,
       RAMP_TRAP_STONE.centre[2] + offset * RAMP_SLOPE_SIN,
     );
+    if (heroTrapStone) {
+      heroTrapStone.position.copy(geom.trapStoneMesh.position);
+    }
   };
 
   // Initialize deterministic state at t = 0
@@ -290,6 +332,8 @@ export function buildRampUnit(options: RampBuildOptions = {}): RampUnitResult {
   };
 
   const dispose = (): void => {
+    disposed = true;
+    loadedHero?.dispose();
     for (const d of geom.disposables) d.dispose();
     materials.dispose();
     atlas.dispose();
@@ -308,6 +352,7 @@ export function buildRampUnit(options: RampBuildOptions = {}): RampUnitResult {
     setFiresLit,
     setDaylightStrength,
     setTrapPressed,
+    assetsReady,
   };
 }
 

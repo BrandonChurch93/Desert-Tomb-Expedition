@@ -19,6 +19,7 @@ import {
   type FrontTier,
 } from './spec';
 import { createFrontTextureAtlas } from './textures';
+import { loadCampAreaHero, type LoadedCampHeroUnit } from '../camp/loader';
 
 export interface FrontBuildOptions {
   readonly seed?: number;
@@ -40,6 +41,7 @@ export interface FrontUnitResult {
   readonly update: (t: number) => void;
   readonly dispose: () => void;
   readonly getBudgetStats: () => FrontBudgetStats;
+  readonly assetsReady: Promise<LoadedCampHeroUnit | null>;
 }
 
 /**
@@ -95,8 +97,57 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
     lights: 0, // Area 2 has zero fixed fires; lit by exterior sun + sky groups (config/look.json)
   };
 
+  let disposed = false;
+  let loadedHero: LoadedCampHeroUnit | null = null;
+  let heroDoorSlab: THREE.Mesh | null = null;
+  const REPLACED_STANDIN_NAMES = new Set([
+    'front_sand_drifts',
+    'front_entry_steps',
+    'front_cliff_tie_ins',
+    'front_slot_canyon_walls',
+    'front_pylon_facade',
+    'front_star_frieze_and_solar_lintel',
+    'front_seated_guardians',
+    'front_entry_slab',
+    'front_seal_socket',
+    'front_seal_socket_ray_ring',
+    'front_loose_rocks',
+  ]);
+  const assetsReady: Promise<LoadedCampHeroUnit | null> =
+    typeof window !== 'undefined'
+      ? loadCampAreaHero('front')
+          .then((hero) => {
+            if (disposed) {
+              hero.dispose();
+              return null;
+            }
+            loadedHero = hero;
+            heroDoorSlab = hero.meshesByName.get('front_door_slab_hero') ?? null;
+            if (heroDoorSlab) {
+              heroDoorSlab.position.y = built.entrySlab.position.y;
+            }
+            group.traverse((obj) => {
+              if (
+                obj instanceof THREE.Mesh &&
+                (REPLACED_STANDIN_NAMES.has(obj.name) || obj.name.startsWith('front_sand_wisp_'))
+              ) {
+                obj.visible = false;
+              }
+            });
+            group.add(hero.group);
+            return hero;
+          })
+          .catch((err) => {
+            console.warn('[front.assets] hero load failed, keeping stand-in fallback:', err);
+            return null;
+          })
+      : Promise.resolve(null);
+
   const update = (t: number): void => {
     const time = Number.isFinite(t) ? t : 0;
+    if (heroDoorSlab) {
+      heroDoorSlab.position.y = built.entrySlab.position.y;
+    }
     for (const w of built.sandWisps) {
       // Pure deterministic function of t (modulo 1 cycle) so any timestamp reproduces exact transforms
       const raw = (w.phase + time * w.speed) % 1;
@@ -120,11 +171,14 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
     sealSocket: built.sealSocket,
     update,
     dispose: () => {
+      disposed = true;
+      loadedHero?.dispose();
       for (const d of built.disposables) d.dispose();
       materials.dispose();
       atlas.dispose();
     },
     getBudgetStats: () => ({ ...stats }),
+    assetsReady,
   };
 }
 

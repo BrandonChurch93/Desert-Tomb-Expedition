@@ -47,6 +47,7 @@ declare const __DTE_VERSIONS__: Record<string, string>;
 export type SceneKind = 'blockout' | 'heavy-test';
 export type ReadingTestView = 'msg-bright' | 'msg-dark';
 export type Phase3ViewName = 'gallery.look' | 'gallery.test' | 'hands.test' | 'scorpion.test';
+export type Phase4ViewName = 'camp.test' | 'front.test' | 'ramp.test';
 
 export const PHASE3_VIEWS: readonly Phase3ViewName[] = [
   'gallery.look',
@@ -55,9 +56,38 @@ export const PHASE3_VIEWS: readonly Phase3ViewName[] = [
   'scorpion.test',
 ] as const;
 
+export const PHASE4_VIEWS: readonly Phase4ViewName[] = [
+  'camp.test',
+  'front.test',
+  'ramp.test',
+] as const;
+
 export function isPhase3View(view: string): view is Phase3ViewName {
   return (PHASE3_VIEWS as readonly string[]).includes(view);
 }
+
+export function isPhase4View(view: string): view is Phase4ViewName {
+  return (PHASE4_VIEWS as readonly string[]).includes(view);
+}
+
+/** Exact Area 1, 2, 3 cameras from world/layout.json for Dig Camp, Tomb Front, and Entry Ramp. */
+export const PHASE4_CAMERAS = {
+  'camp.test': {
+    p: [24.5, 0.15, 56.118] as readonly [number, number, number],
+    lookAt: [18.864, -1.329, 47.99] as readonly [number, number, number],
+    vfovDeg: 50.0,
+  },
+  'front.test': {
+    p: [0.0, 0.95, 9.4] as readonly [number, number, number],
+    lookAt: [0.0, 1.05, 0.55] as readonly [number, number, number],
+    vfovDeg: 44.0,
+  },
+  'ramp.test': {
+    p: [-0.095, 1.691, -1.645] as readonly [number, number, number],
+    lookAt: [0.681, -0.39, -11.395] as readonly [number, number, number],
+    vfovDeg: 45.83,
+  },
+} as const;
 
 /** Exact Area 7 cameras from world/layout.json for Phase 3 Review Stop 1. */
 export const PHASE3_GALLERY_CAMERAS = {
@@ -1333,6 +1363,67 @@ export class Engine {
     };
   }
 
+  /** Configure one of the Phase 4 Dig Camp / Tomb Front / Entry Ramp views (`camp.test`, `front.test`, `ramp.test`). */
+  setPhase4View(view: Phase4ViewName): {
+    view: Phase4ViewName;
+    tick: number;
+    camera: { pos: [number, number, number]; lookAt: [number, number, number]; vfovDeg: number };
+  } {
+    if (!this.blockout || !this.walkSim) {
+      throw new Error(`Phase 4 view "${view}" requires scene=blockout`);
+    }
+    this.readingTestView = null;
+    this.readingTestMessages = [];
+    this.readingTestCamera = null;
+    this.activePhase3View = null;
+    this.carriedTorchActive = false;
+    this.unmountToolsFromHands();
+
+    const s = this.walkSim.state;
+    s.tick = PHASE3_STILL_TICK;
+    this.clock.tick = PHASE3_STILL_TICK;
+    s.mechanisms.escapeActive = false;
+
+    const camSpec = PHASE4_CAMERAS[view];
+    if (view === 'camp.test') {
+      s.areaId = '1';
+      this.blockout.setReadingTestLighting('bright');
+      this.scene.background = new THREE.Color(0xdca87c);
+      this.scene.fog = new THREE.FogExp2(0xd8a377, 0.0065);
+      this.sampler.exposure = 1.04;
+      this.syncBlockoutVisuals();
+    } else if (view === 'front.test') {
+      s.areaId = '2';
+      s.mechanisms.tombDoorOpenProgress = 0;
+      this.blockout.setReadingTestLighting('bright');
+      this.scene.background = new THREE.Color(0xc9966e);
+      this.scene.fog = new THREE.FogExp2(0xc48f67, 0.0085);
+      this.sampler.exposure = 1.02;
+      this.syncBlockoutVisuals();
+      if (this.blockout.frontUnit) {
+        this.blockout.frontUnit.entrySlab.position.y = 1.6;
+        this.blockout.frontUnit.update(PHASE3_STILL_TICK / this.config.clock.tickHz);
+      }
+    } else {
+      s.areaId = '3';
+      s.mechanisms.tombDoorOpenProgress = 1;
+      this.blockout.setReadingTestLighting('dark');
+      this.scene.background = new THREE.Color(0x0b0908);
+      this.scene.fog = new THREE.FogExp2(0x14100d, 0.018);
+      this.sampler.exposure = 1.1;
+      this.syncBlockoutVisuals();
+      this.blockout.rampUnit?.setDaylightStrength(1.0);
+      this.blockout.rampUnit?.setFiresLit([true, true, true, true, true, true], PHASE3_STILL_TICK / this.config.clock.tickHz);
+    }
+
+    const cam = this.setCamera(camSpec.p, camSpec.lookAt, camSpec.vfovDeg);
+    return {
+      view,
+      tick: PHASE3_STILL_TICK,
+      camera: cam,
+    };
+  }
+
   // ---- rendering ---------------------------------------------------------------------------------------------
 
   private placeBlockoutCamera(): void {
@@ -1547,8 +1638,13 @@ export class Engine {
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }
+      if (isPhase4View(view)) {
+        this.setPhase4View(view);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
       throw new Error(
-        `no blockout view named "${view}"; supported views are: msg-bright, msg-dark, ${PHASE3_VIEWS.join(', ')}`,
+        `no blockout view named "${view}"; supported views are: msg-bright, msg-dark, ${PHASE3_VIEWS.join(', ')}, ${PHASE4_VIEWS.join(', ')}`,
       );
     }
     if (view !== HEAVY_VIEW) throw new Error(`no view named "${view}" is built yet; Phase 0 builds one: ${HEAVY_VIEW}. The views of config views are built with their units.`);
@@ -1607,6 +1703,10 @@ export class Engine {
     if (name && isPhase3View(name)) {
       this.setPhase3View(name);
       return { built: true, message: `Phase 3 view "${name}" active` };
+    }
+    if (name && isPhase4View(name)) {
+      this.setPhase4View(name);
+      return { built: true, message: `Phase 4 view "${name}" active` };
     }
     if (name === 'colliders') {
       this.blockout?.setStandInsDiagnostic(false);
