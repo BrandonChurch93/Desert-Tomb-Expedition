@@ -326,6 +326,12 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
     geom.flameCores.instanceMatrix.needsUpdate = true;
     geom.flameOuters.instanceMatrix.needsUpdate = true;
 
+    // Keep our sculpted three-legged bronze fire bowls unobstructed by overlapping hero brazier dishes
+    const heroLeft = group.getObjectByName('hero_brazier_bridge_left');
+    if (heroLeft && heroLeft.visible) heroLeft.visible = false;
+    const heroRight = group.getObjectByName('hero_brazier_bridge_right');
+    if (heroRight && heroRight.visible) heroRight.visible = false;
+
     lastFireFactor = anyLit ? Math.min(1.25, totalFireWeight) : 0;
     materials.setFireEnvScale(lastFireFactor);
     for (const entry of bkEnvEntries) {

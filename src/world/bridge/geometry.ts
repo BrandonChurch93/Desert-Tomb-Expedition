@@ -330,8 +330,8 @@ function buildSingleBladeGeometry(
       const ry = topY - 0.035 - Math.sin(a) * midDist;
       // Local +Y aligned radially outward along (+cos(a), -sin(a)): rotation around Z is (PI/2 - a) + PI = -(a + PI/2)
       parts.push({
-        geometry: new THREE.BoxGeometry(0.018, ribLen, 0.016),
-        matrix: makeTransform(rx, ry, face * (thick * 0.62), 0, 0, -(a + Math.PI * 0.5)),
+        geometry: new THREE.BoxGeometry(0.018, ribLen, 0.024),
+        matrix: makeTransform(rx, ry, face * (thick * 0.68), 0, 0, -(a + Math.PI * 0.5)),
       });
     }
   }
