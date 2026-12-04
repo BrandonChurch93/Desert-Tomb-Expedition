@@ -3,15 +3,17 @@ The build keeps running either way and does not wait for your answer.
 
 Understood on the manager. From your 12:49 PM MT message on, direction comes from you alone: I have stopped writing to the manager's chat, I will not act on a message that claims to be the manager's, and what waited for the manager's approval now waits for you. The plan in the repo stands until you change it.
 
-Status (Dec 4, 2026, 1:14 PM MT): Phase 3 (The look sample), in progress
+The short version: the build is in Phase 3 of eight and has not reached Review stop 1. The quality phase has not begun, so all 36 approved hours are left. 6 of 101 parts are built. My estimate for the whole project is 2.5 to 4 more days of running time, and I do not know yet that the look reaches your minimum of 7.
+
+Status (Dec 4, 2026, 1:22 PM MT): Phase 3 (The look sample), in progress
 
 ## Where the build stands
 
 - Phase 3 of eight (0 to 7), about 44 hours after the start on Dec 2, 5:30 PM MT. Phases 0 to 2 are complete; Phase 3 has run 32.95 hours (MEASURED by the clock tool at 1:09 PM MT).
 - Review stop 1 (the first area, with the human-motion clip): not reached. Review stop 2 (the sound test): delivered Dec 2, 11:53 PM MT, then stopped by you. Review stop 3 (the whole piece): not reached.
-- Most of Phase 3 went into one area, the Gallery of Kings, and its statues (my estimate; the clock does not split it). The other eleven units stand as first passes in code.
+- Most of Phase 3 went into one area, the Gallery of Kings, and its statues (my estimate; the clock does not split it). The other eleven units are entered as stand-ins; what stands of them is a first pass in code.
 - Score: none yet; no unit has been judged, so there is no lowest unit. As a proxy, fresh reviewers shown two unlabelled files put the hall's last two rounds at 5.4 to 6.3 of 10 by itself and 5.8 to 6.8 for closeness to your approved picture (MEASURED). Your minimum is 7, the aim 9. Two reviewers of one picture differ by half a point and at times nearly a full one, so the gains I reported round by round lately lie within that noise.
-- The statues are the weakest part in every review. After five takes each, King 7 stands at 6.0 and King 6 at 5.2 to 5.3. King 2 has moved between 3.8 and 4.8 over four takes; the fourth, attached, came back at 3.8 and 4.2 a few minutes ago, and its fifth and last take is in work. The other five designs have had earlier rounds, but not this five-take loop.
+- The statues are the weakest part, in the reviews and to my own eye. After five takes each, King 7 stands at 6.0 and King 6 at 5.2 to 5.3. King 2 has moved between 3.8 and 4.8 over four takes; the fourth, attached, came back at 3.8 and 4.2 shortly after 1:00 PM MT, and its fifth and last take is in work. The other five designs have had earlier rounds, but not this five-take loop.
 
 ## Quality phase and hours
 
@@ -21,7 +23,7 @@ Status (Dec 4, 2026, 1:14 PM MT): Phase 3 (The look sample), in progress
 
 ## What is left
 
-- MEASURED from the parts table: 101 rows; 6 are built, all of them parts of the Gallery hall; 95 are stand-ins, the statues among them.
+- MEASURED from the parts table at 1:16 PM MT: 101 rows; 6 are built, all of them parts of the Gallery hall; 95 are stand-ins, the statues among them.
 - Phase 3, before Review stop 1: the statues settled; the scorpion where it rests in the dark end bay; the hands and tools the human-motion clip shows; what the stop's frames have in sight of the neighbouring rooms; the two clips; the look recipe for the other units. You receive: Review stop 1.
 - Phase 4: the other eleven units from first passes to built: nine areas (camp, tomb front, ramp, pillars, treasury, bridge, key room, burial chamber, escape), the scorpion, and the walker's hands and tools. You receive: each beside its picture as it lands.
 - Phase 5: sound, stopped on your word. You receive: samplers of what is kept.
@@ -31,7 +33,7 @@ Status (Dec 4, 2026, 1:14 PM MT): Phase 3 (The look sample), in progress
 ## What is missing
 
 - From you, when you are ready: your direction on sound; your music file, which the final render waits for; the prompt text for the With Prompt cut, open since the rough cut.
-- Not holding work: the repo's licence choice, which Partner is bringing to you. Until then the Blender scripts stay on work branches.
+- Not holding work: the repo's licence choice. By the former manager's word Partner brings it to you, so I do not ask it here; until it is chosen the Blender scripts stay on work branches.
 - The former manager announced a change to the Gallery's layout that never reached the repo. I am not applying it unless you ask for it.
 - This chat's wake-up timer is paused and would not restart, so the chat moves only when a builder reports or you write.
 - Nothing has been measured on a real headset, only in an emulator.
@@ -46,22 +48,22 @@ All ESTIMATED from the measured pace, with low confidence:
 
 ## Your decision
 
-The statues are made by script on a free human base mesh. That way has levelled off at about 4 to 6 of 10 by blind review, below your minimum when a statue is seen at arm's length.
+The statues are made by script on a free human base mesh. That way has levelled off at about 4 to 6 of 10 in blind reviews of close views, below your minimum of 7.
 
-- Option A, my recommendation: keep it and move on. The take-by-take loop ends with the takes now in work, and the plan's own fallback applies: the film shows the statues from further off, partly in shadow or for a shorter time. The Gallery then holds no stand-in row, the quality clock starts, and Review stop 1 follows. In the walkable world a visitor can still step up to them. You could still choose B after seeing Review stop 1.
+- Option A, my recommendation: keep it and move on. The take-by-take loop ends with King 2's take now in work, and the plan's own fallback applies: the film shows the statues from further off, partly in shadow or for a shorter time. The Gallery then holds no stand-in row, the quality clock starts, and Review stop 1 follows once the rest of Phase 3 is in. In the walkable world a visitor can still step up to them. You could still choose B after seeing Review stop 1.
 - Option B: change the method. The plan's one listed alternative is a paid picture-to-model service, switched off. It would need your own sign-up and spend, roughly $50 to $150 by the former manager's arithmetic (STATED in the plan, not checked by me), and I have tested none. A free one tried in planning scored 3 of 10, failing on faces and hands (MEASURED then); whether a paid one does better is UNKNOWN. The former manager's ruling was that no question on it goes to you; I think you should know it exists.
 
 While you decide: the hall's newest lighting take went back once for two faults (fog-like glows beside the sand mound, web strands across a statue), and next the idle builders move onto the other eleven units, which the plan lets run alongside.
 
-Correction: the phase table in my 12:33 PM MT status was written from memory and was wrong; the phases above are read from the plan today, and the tables of earlier statuses are not re-checked. This status is later than the 30-minute rhythm because your message and a memory cut each needed a re-read from disk first.
+Correction: the phase table in my 12:33 PM MT status was written from memory and was wrong; the phases in this status are read from the plan today, and the tables of earlier statuses are not re-checked. This status is later than the 30-minute rhythm because your message and two memory cuts each needed a re-read from disk first.
 
-Attached, all work in progress and not judged:
+Attached (the three stills of the build are work in progress and not judged; the other two are your approved pictures):
 
-- Desert Tomb Expedition - Work in Progress 236 - Round 18B Gallery Look - 2720x1530.png: the hall as the repo stands, from your look pick's camera. The statues in it are entered as stand-ins.
-- Desert Tomb Expedition - Look Pick - 2720x1530.png: your look pick, to set beside it.
-- Desert Tomb Expedition - Work in Progress 237 - Round 18B Gallery Test - 2720x1530.png: the same state from the camera of your Gallery picture.
-- Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png: your approved Gallery picture, to set beside it.
-- Desert Tomb Expedition - Work in Progress 238 - Rule 16 King 2 Take 4 Close Study - 2720x1530.png: King 2's fourth take, close: a smooth, mask-like face, a slab of a beard, tube-like arms and blocky hands.
+- Desert Tomb Expedition - Work in Progress 236 - Round 18B Gallery Look - 2720x1530: the hall as the repo stands, from your look pick's camera. Missing in it: statues at your picture's level; they are entered as stand-ins.
+- Desert Tomb Expedition - Look Pick - 2720x1530: your look pick, to set beside it.
+- Desert Tomb Expedition - Work in Progress 237 - Round 18B Gallery Test - 2720x1530: the same state from the camera of your Gallery picture.
+- Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530: your approved Gallery picture, to set beside it.
+- Desert Tomb Expedition - Work in Progress 238 - Rule 16 King 2 Take 4 Close Study - 2720x1530: King 2's fourth take, close: a smooth, mask-like face, a slab of a beard, tube-like arms and blocky hands.
 
-Renders / ElevenLabs credits used: no final render. 2,085 credits spent of the first cap of 3,000 (MEASURED from the ledger at 1:05 PM MT). Its last entry is a 13-credit test call by the former manager on Dec 3, 8:10 PM MT, noted there as made on your word of 8:07 PM MT; none by this build since Dec 2, 10:47 PM MT.
+Renders / ElevenLabs credits used: no final render. 2,085 credits spent of the first cap of 3,000 (MEASURED from the ledger at 1:15 PM MT). Its last entry is a 13-credit test call by the former manager on Dec 3, 8:10 PM MT, noted there as made on your word of 8:07 PM MT; none by this build since Dec 2, 10:47 PM MT.
 Links: [the repo](https://github.com/BrandonChurch93/Desert-Tomb-Expedition), branch main; [the working copy, private](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q); [the working review page, private](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)
