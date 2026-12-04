@@ -590,14 +590,20 @@ export function createGalleryCeilingOpening(
   mound.position.set(cone[0], -3.5, cone[2]);
   mound.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'sand_mound', state: 'in work' };
   group.add(mound);
-  // a depth-only shape inside the heap, a little larger than the 14-sided cone of the architecture's sand mesh:
-  // that mesh is see-through and drawn after the heap, which writes no depth, so the cone showed through it as a
-  // pale sharp triangle. This writes depth and no colour, last of the solid things, so the cone fails against it.
-  const coreGeo = new THREE.ConeGeometry(GALLERY_SAND_CONE.radius + 0.05, GALLERY_SAND_CONE.height + 0.025, 24);
-  const coreMat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: true });
+  // a depth-only shape inside the heap. The architecture's sand mesh is see-through and drawn after the heap, which
+  // writes no depth, so the small sand cone in that mesh showed through the heap as a pale sharp triangle. This
+  // lies just under the heap's surface out to 0.9 m and drops to the floor there; it writes depth and no colour,
+  // last of the solid things, so whatever of that cone is inside the heap fails against it.
+  const corePts: THREE.Vector2[] = [new THREE.Vector2(0.9, -0.02)];
+  for (let k = 0; k <= 18; k++) {
+    const r = 0.9 * (1 - k / 18);
+    corePts.push(new THREE.Vector2(r, 0.235 * Math.exp(-((r / 0.86) ** 2)) + 0.014 * (1 - r / moundR) - 0.016));
+  }
+  const coreGeo = new THREE.LatheGeometry(corePts, 48);
+  const coreMat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: true, side: THREE.DoubleSide });
   const core = new THREE.Mesh(coreGeo, coreMat);
   core.name = 'gallery_sand_mound_core';
-  core.position.set(cone[0], -3.5 + (GALLERY_SAND_CONE.height + 0.025) / 2, cone[2]);
+  core.position.copy(mound.position);
   core.renderOrder = 5;
   core.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'sand_mound', state: 'in work' };
   group.add(core);
