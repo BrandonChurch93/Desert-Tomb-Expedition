@@ -10,7 +10,7 @@
 import * as THREE from 'three';
 
 /** Largest linear value any channel of a kneed material can reach, before the grade's exposure. */
-export const NEAR_LIGHT_KNEE_CEILING = 0.62;
+export const NEAR_LIGHT_KNEE_CEILING = 0.90;
 
 /** Scale applied to an outgoing colour whose brightest channel is `maxChannel` (same law as the shader). */
 export function nearLightKneeScale(maxChannel: number, ceiling: number = NEAR_LIGHT_KNEE_CEILING): number {
@@ -25,10 +25,10 @@ const MARK = '#include <opaque_fragment>';
  * and the basket shades the fist under it; the point light that stands in for the flame knows no basket, so the
  * hands take this share of it instead. Without it every part of the hand sat at the ceiling and had no form.
  */
-export const HANDS_UNDER_BASKET_SHARE = 0.045;
+export const HANDS_UNDER_BASKET_SHARE = 0.24;
 
 /** The same for the tools carried beside the flame (basket, shaft, blade): a larger share, they stand nearer to it. */
-export const TOOLS_BESIDE_FLAME_SHARE = 0.14;
+export const TOOLS_BESIDE_FLAME_SHARE = 0.34;
 
 const shared = new Set<{ uniform: { value: number }; share: number }>();
 let flameBurning = false;

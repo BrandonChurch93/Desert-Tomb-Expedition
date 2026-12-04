@@ -828,9 +828,9 @@ export class HandsMaterialLibrary {
     this.flameOuter = regMat(new THREE.MeshBasicMaterial({
       name: 'hands_flame_outer',
       map: flameTex,
-      color: new THREE.Color('#ffbe78'),
+      color: new THREE.Color('#ffc472'),
       transparent: true,
-      opacity: 0.62,
+      opacity: 0.78,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       side: THREE.DoubleSide,
@@ -839,9 +839,9 @@ export class HandsMaterialLibrary {
     this.flameCore = regMat(new THREE.MeshBasicMaterial({
       name: 'hands_flame_core',
       map: flameTex,
-      color: new THREE.Color('#fff5d0'),
+      color: new THREE.Color('#fffbe0'),
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.96,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       side: THREE.DoubleSide,
@@ -850,9 +850,9 @@ export class HandsMaterialLibrary {
     this.smokePlume = regMat(new THREE.MeshBasicMaterial({
       name: 'hands_smoke_plume',
       map: smokeTex,
-      color: new THREE.Color('#aeb4b8'),
+      color: new THREE.Color('#b6bcc0'),
       transparent: true,
-      opacity: 0.24,
+      opacity: 0.30,
       depthWrite: false,
       side: THREE.DoubleSide,
     }));

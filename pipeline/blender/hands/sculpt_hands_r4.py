@@ -80,14 +80,14 @@ def sculpt_hand_glb(filename: str, side: str) -> None:
         for fi, h in enumerate(mcp_heads):
             knuckle_c = h + Vector((0.0, 0.002, 0.010))
             d = (p - knuckle_c).length
-            w = _gauss(d, 0.0072) * (0.25 + 0.75 * dorsal_w)
-            disp += Vector((0.0, 0.0012, 0.0046)) * w
+            w = _gauss(d, 0.0068) * (0.25 + 0.75 * dorsal_w)
+            disp += Vector((0.0, 0.0014, 0.0056)) * w
 
         for fi in range(len(mcp_heads) - 1):
             mid = 0.5 * (mcp_heads[fi] + mcp_heads[fi + 1]) + Vector((0.0, 0.002, 0.009))
             d = (p - mid).length
-            w = _gauss(d, 0.0052) * dorsal_w
-            disp += Vector((0.0, 0.0, -0.0024)) * w
+            w = _gauss(d, 0.0050) * dorsal_w
+            disp += Vector((0.0, 0.0, -0.0028)) * w
 
         # 2. Taut extensor tendons on the back of the hand + inter-tendon hollows
         tendon_starts = [
@@ -98,17 +98,17 @@ def sculpt_hand_glb(filename: str, side: str) -> None:
         for fi in range(4):
             dist, t, _ = _dist_point_to_seg(p, tendon_starts[fi], tendon_ends[fi])
             if 0.04 < t < 0.97:
-                env = math.sin(t * math.pi) ** 0.75
-                w = _gauss(dist, 0.0032) * dorsal_w * env
-                disp += Vector((0.0, 0.0, 0.0034)) * w
+                env = math.sin(t * math.pi) ** 0.72
+                w = _gauss(dist, 0.0029) * dorsal_w * env
+                disp += Vector((0.0, 0.0, 0.0042)) * w
         for fi in range(3):
             a_mid = 0.5 * (tendon_starts[fi] + tendon_starts[fi + 1])
             b_mid = 0.5 * (tendon_ends[fi] + tendon_ends[fi + 1])
             dist, t, _ = _dist_point_to_seg(p, a_mid, b_mid)
             if 0.06 < t < 0.94:
-                env = math.sin(t * math.pi) ** 0.75
-                w = _gauss(dist, 0.0036) * dorsal_w * env
-                disp += Vector((0.0, 0.0, -0.0018)) * w
+                env = math.sin(t * math.pi) ** 0.72
+                w = _gauss(dist, 0.0034) * dorsal_w * env
+                disp += Vector((0.0, 0.0, -0.0022)) * w
 
         # 3. Articulated PIP & DIP finger joint knuckles, lateral condyles, and crisp transverse creases
         for fi, f in enumerate(fingers):
@@ -125,7 +125,7 @@ def sculpt_hand_glb(filename: str, side: str) -> None:
                         slim = math.sin((t_seg - 0.15) / 0.70 * math.pi)
                         disp -= perp.normalized() * (0.00095 * slim) if perp.length > 1e-5 else Vector((0, 0, 0))
 
-            for ji, (j_pos, amp) in enumerate([(pip_heads[fi], 0.0030), (dip_heads[fi], 0.0022)]):
+            for ji, (j_pos, amp) in enumerate([(pip_heads[fi], 0.0036), (dip_heads[fi], 0.0028)]):
                 bone_a, bone_b = bones[f"{f}_0{ji + 2}_{suf}"]
                 bdir = (bone_b - bone_a).normalized()
                 lat = Vector((1.0, 0.0, 0.0))
@@ -137,17 +137,17 @@ def sculpt_hand_glb(filename: str, side: str) -> None:
                 perp_v = rel - bdir * along
                 d_rad = perp_v.length
                 if abs(along) < 0.015 and d_rad < 0.016:
-                    w_joint = _gauss(along, 0.0040) * _gauss(d_rad, 0.012)
+                    w_joint = _gauss(along, 0.0038) * _gauss(d_rad, 0.012)
                     dors_align = max(0.0, n.dot(dors))
                     lat_align = abs(n.x)
                     disp += dors * (amp * w_joint * dors_align)
-                    disp += Vector((math.copysign(1.0, rel.x), 0.0, 0.0)) * (amp * 0.62 * w_joint * lat_align)
+                    disp += Vector((math.copysign(1.0, rel.x), 0.0, 0.0)) * (amp * 0.65 * w_joint * lat_align)
                     # Crisp double transverse dorsal skin-crease grooves over each PIP/DIP joint
                     crease = math.cos(along / 0.0019 * math.pi) * _gauss(along, 0.0034) * dors_align
-                    disp -= dors * (0.0014 * crease)
+                    disp -= dors * (0.0018 * crease)
                     # Palmar flexion crease groove
                     palm_align = max(0.0, -n.dot(dors))
-                    disp += dors * (0.0016 * _gauss(along, 0.0018) * palm_align)
+                    disp += dors * (0.0018 * _gauss(along, 0.0018) * palm_align)
 
         # Thumb MCP & IP knuckles + creases (highly visible on BOTH hands in first-person grip!)
         for th_joint, th_bone, th_amp in [
@@ -189,12 +189,12 @@ def sculpt_hand_glb(filename: str, side: str) -> None:
                     t_c = (t - 0.65) / 0.28
                     u_c = u_lat / half_w
                     r_nail = math.hypot(u_c, max(0.0, -t_c) * 1.15)
-                    if 0.78 <= r_nail <= 1.32 and t < 0.94:
+                    if 0.76 <= r_nail <= 1.34 and t < 0.94:
                         groove_w = _gauss(r_nail - 1.0, 0.16) * align
-                        disp -= nail_n * (0.0016 * groove_w)
-                    elif r_nail < 0.84 and t >= 0.38:
+                        disp -= nail_n * (0.0020 * groove_w)
+                    elif r_nail < 0.84 and t >= 0.36:
                         plate_w = (1.0 - (r_nail / 0.84) ** 4) * align
-                        disp += nail_n * (0.0013 * plate_w)
+                        disp += nail_n * (0.0017 * plate_w)
 
         # 5. Ball of the thumb (thenar eminence) + first dorsal interosseous web muscle + hypothenar heel
         thenar_c = Vector((thumb_sgn * 0.024, 0.008, -0.016))
@@ -232,6 +232,15 @@ def sculpt_hand_glb(filename: str, side: str) -> None:
 
         v.co = p + disp
 
+    mesh.update()
+
+    # CRITICAL: clear imported glTF custom split normals so Blender recomputes true sculpted normals!
+    bpy.context.view_layer.objects.active = obj
+    obj.select_set(True)
+    if mesh.has_custom_normals:
+        bpy.ops.mesh.customdata_custom_splitnormals_clear()
+    for poly in mesh.polygons:
+        poly.use_smooth = True
     mesh.update()
 
     for o in list(bpy.context.scene.objects):

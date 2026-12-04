@@ -135,7 +135,7 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
         color: new THREE.Color('#c8d4de'),
         map: albedo,
         normalMap: normal,
-        normalScale: new THREE.Vector2(1.85, 1.85),
+        normalScale: new THREE.Vector2(0.75, 0.75),
         aoMap: orm,
         aoMapIntensity: 1.0,
         roughnessMap: orm,
