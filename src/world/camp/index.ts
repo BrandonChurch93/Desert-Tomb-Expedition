@@ -95,6 +95,14 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   const atlas = createCampTextureAtlas(seed, tier);
   const materials = createCampMaterials(atlas);
 
+  // Camp look round 1: the table's top is weathered grey-brown in `S01`, not pale plank.
+  materials.tableWood.color.multiplyScalar(0.62);
+  // Crate and pole wood: sun-bleached grey-brown as in `S01` (the seeded plank texture alone reads orange in this light).
+  materials.crateWood.color.setRGB(1.5, 1.65, 1.95);
+  materials.woodPole.color.multiply(new THREE.Color().setRGB(1.3, 1.5, 1.8));
+  // Canvas a shade deeper so the sunlit roof does not burn out under the low sun.
+  materials.tentCanvas.color.multiply(new THREE.Color().setRGB(0.74, 0.64, 0.5));
+
   // Build all procedural geometry groups
   const terrain = buildDesertSandGeometry(tier, rng);
   const cliffsGeom = buildCanyonCliffsGeometry(tier, rng);
@@ -556,14 +564,11 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   const REPLACED_STANDIN_NAMES = new Set([
     'camp_sand_ground',
     'camp_red_rock_cliffs',
-    'camp_tent_canvas',
-    'camp_tent_interior',
-    'camp_wooden_crates',
-    'camp_open_crate_straw',
     'camp_metal_cans',
-    'camp_map_table',
     'camp_oil_lamp_brass',
   ]);
+  // Blender meshes left undrawn: the code-built crates, straw and table stand in the same place (A/B of round 1).
+  const HIDDEN_HERO_NAMES = new Set(['camp_tent_canvas_hero', 'camp_tent_poles_hero', 'camp_spade_blade_hero', 'camp_crates_hero', 'camp_crate_straw_hero', 'camp_map_table_hero', 'camp_parchment_map_hero']);
   const lookDisposables: { dispose: () => void }[] = [];
   /** Camp look round 1 laid over the loaded camp: rippled sand, layered red rock, no cliff shadow over the camp. */
   const applyCampLook = (hero: LoadedCampHeroUnit): void => {
@@ -576,6 +581,10 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
       sandMeshHero.castShadow = false;
       sandMeshHero.receiveShadow = true;
       lookDisposables.push(sandMat, sandTex.map, sandTex.normalMap);
+    }
+    for (const name of HIDDEN_HERO_NAMES) {
+      const m = hero.meshesByName.get(name);
+      if (m) m.visible = false;
     }
     const cliffMeshHero = hero.meshesByName.get('camp_canyon_cliffs_hero');
     if (cliffMeshHero) {

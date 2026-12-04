@@ -12,36 +12,36 @@ export const CAMP_LOOK = {
     tileM: 6.02,
     textureSize: 1024,
     rippleScaleM: 0.14,
-    rippleHeightM: 0.011,
+    rippleHeightM: 0.006,
     crestTurnDeg: 62,
-    colorLight: '#d6b07c',
-    colorDark: '#bf9a6a',
+    colorLight: '#d4ae8a',
+    colorDark: '#b89578',
     roughness: 0.92,
     normalScale: 1.0,
   },
   /** Layered red sandstone: colours of the beds, bed height, fissure spacing. */
   redRock: {
-    colorLight: '#a8583a',
-    colorDark: '#5d2a1b',
-    colorPale: '#c08a62',
-    bedHeightM: 1.9,
-    fineBedHeightM: 0.22,
+    colorLight: '#775646',
+    colorDark: '#3c2620',
+    colorPale: '#95765f',
+    bedHeightM: 1.15,
+    fineBedHeightM: 0.17,
     fissureSpacingM: 5.5,
-    fissureDarkening: 0.6,
+    fissureDarkening: 0.7,
     roughness: 0.94,
   },
   /** Sun glare and ray fan in the dusty air, drawn round the sun's own direction only. */
-  glare: { distanceM: 150, radiusM: 105, color: '#ffe2b4', strength: 1.0, rayCount: 13 },
+  glare: { distanceM: 150, radiusM: 105, color: '#ffc27c', strength: 1.0, rayCount: 13 },
   /** Blowing sand low over the ground and dust at the foot of the cliffs. */
   blowingSand: {
     color: '#f2d6a2',
     streamerCount: 54,
-    streamerOpacity: 0.34,
-    streamerHeightM: [0.25, 0.8] as const,
+    streamerOpacity: 0.3,
+    streamerHeightM: [0.2, 0.6] as const,
     streamerLengthM: [3.0, 8.0] as const,
     cliffFootCount: 16,
-    cliffFootOpacity: 0.3,
-    cliffFootHeightM: [2.5, 6.0] as const,
+    cliffFootOpacity: 0.17,
+    cliffFootHeightM: [1.6, 4.2] as const,
     windDir: [-0.822, 0.57] as const,
     driftMps: 0.55,
   },
@@ -256,22 +256,38 @@ export function createCampRedRockMaterial(normalMap: THREE.Texture | null): THRE
         {
           vec3 p = vCampWorld;
           float along = dot(p.xz, vec2(0.83, 0.56));
-          float sag = (campF(vec2(along * 0.06, 3.0)) - 0.5) * 3.2 + (campF(p.xz * 0.35) - 0.5) * 0.5;
-          float y = p.y + sag;
-          float bed = campN(vec2(y / uRockBeds.x, 11.0));
-          float bedEdge = smoothstep(0.0, 0.18, abs(fract(y / uRockBeds.x) - 0.5) * 2.0 - 0.72);
-          float fine = campN(vec2(y / uRockBeds.y, along * 0.05));
-          float blotch = campF(vec2(along * 0.11, y * 0.16));
-          float t = clamp(0.15 + 0.55 * bed + 0.25 * fine + 0.3 * (blotch - 0.5), 0.0, 1.0);
+          // upright joints split the face into buttresses; each has its own tone and its beds a little higher or lower
+          float wob = 0.26 * (campN(vec2(p.y * 0.085, 3.3)) - 0.5) + 0.07 * (campN(vec2(p.y * 0.45, along * 0.06)) - 0.5);
+          float cu = along / uRockBeds.z + wob;
+          float cell = floor(cu);
+          float fx = fract(cu);
+          float jointAt = 0.3 + 0.4 * campH(vec2(cell, 7.0));
+          float dJ = (fx - jointAt) * uRockBeds.z;
+          float hasJ = step(0.3, campH(vec2(cell, 13.0)));
+          float side = fx < jointAt ? campH(vec2(cell, 21.0)) : campH(vec2(cell, 22.0));
+          float y = p.y + (side - 0.5) * 1.3 + (campF(vec2(along * 0.05, 3.0)) - 0.5) * 0.9;
+          float bedN = campN(vec2(y / uRockBeds.x, 11.0));
+          float bed2 = campN(vec2(y / (uRockBeds.x * 3.7), 23.0));
+          float fine = campN(vec2(y / uRockBeds.y, along * 0.07));
+          float blotch = campF(vec2(along * 0.13, y * 0.21));
+          float t = clamp(0.02 + 0.5 * bedN + 0.34 * bed2 + 0.2 * fine + 0.36 * (blotch - 0.5), 0.0, 1.0);
           vec3 rock = mix(uRockDark, uRockLight, t);
-          rock *= 1.0 - 0.45 * bedEdge;
-          float fis = campF(vec2(along / uRockBeds.z, y * 0.035 + 5.0));
-          float fissure = smoothstep(0.55, 0.72, fis) * (0.6 + 0.4 * campN(vec2(along * 1.7, y * 0.2)));
-          rock *= 1.0 - uRockBeds.w * fissure;
+          // bedding joints: thin dark lines where the bed noise crosses its steps (uneven spacing)
+          float jointD = abs(fract(bedN * 5.0 + bed2 * 3.0) - 0.5);
+          float joint = (1.0 - smoothstep(0.0, 0.07, jointD)) * (0.4 + 0.6 * campN(vec2(along * 0.6, y * 0.8)));
+          rock *= 1.0 - 0.5 * joint;
+          rock *= 0.74 + 0.5 * side;
+          // the joint itself: a dark slot, and the shade of the buttress beside it
+          float slot = hasJ * 0.8 * (1.0 - smoothstep(0.04, 0.16, abs(dJ)));
+          float shade = hasJ * 0.4 * (1.0 - smoothstep(0.0, 1.6, dJ)) * step(0.0, dJ);
+          rock *= 1.0 - uRockBeds.w * clamp(slot + shade, 0.0, 1.0);
+          // grain and weather stains
+          rock *= 0.84 + 0.32 * campF(vec2(along * 1.9, y * 2.7));
+          rock *= 0.9 + 0.2 * campN(vec2(along * 0.9, p.y * 0.07));
           float ledge = smoothstep(0.35, 0.8, vCampWorldN.y) * (0.5 + 0.5 * campN(p.xz * 0.9));
           rock = mix(rock, uRockPale, 0.55 * ledge);
-          float foot = 1.0 - smoothstep(-1.2, 2.2, p.y);
-          rock = mix(rock, uRockPale, 0.35 * foot);
+          float foot = 1.0 - smoothstep(-1.2, 2.6, p.y);
+          rock = mix(rock, uRockPale, 0.4 * foot);
           diffuseColor.rgb = rock;
         }`,
       );
@@ -307,10 +323,10 @@ export function createCampSunGlare(sunDir: THREE.Vector3, centre: THREE.Vector3)
         if (r >= 1.0) discard;
         float a = atan(d.y, d.x);
         float fall = (1.0 - r) * (1.0 - r);
-        float core = 6.0 * exp(-r * r * 2600.0) + 1.6 * exp(-r * 26.0);
-        float halo = 0.75 * exp(-r * 6.5) + 0.16 * fall;
+        float core = 16.0 * exp(-r * r * 1500.0) + 3.6 * exp(-r * 22.0);
+        float halo = 0.8 * exp(-r * 7.5) + 0.05 * fall;
         float ray = pow(n1(a * uRays / 6.2832 * 2.0 + 3.0), 2.2) * 0.75 + pow(n1(a * uRays * 2.7 / 6.2832 * 2.0 + 9.0), 3.0) * 0.4;
-        float rays = ray * fall * smoothstep(0.015, 0.12, r) * 0.55;
+        float rays = ray * fall * smoothstep(0.015, 0.12, r) * 0.42;
         float v = (core + halo + rays) * uStrength;
         gl_FragColor = vec4(uColor * v, 1.0);
       }`,
@@ -338,7 +354,7 @@ function softStreakTexture(seed: number): THREE.DataTexture {
       const ends = Math.min(1, u / 0.25) * Math.min(1, (1 - u) / 0.25);
       const streak = tileFbm(u * 0.5, v * 2.0, 4, seed + 5);
       const wisps = tileFbm(u, v * 4.0, 8, seed + 9);
-      const a = Math.min(1, Math.max(0, up * ends * ends * (0.25 + 1.1 * streak * wisps * 2.0)));
+      const a = Math.min(1, Math.max(0, up * ends * ends * (streak * wisps * 4.6 - 0.32)));
       const i = (y * w + x) * 4;
       data[i] = 255;
       data[i + 1] = 255;

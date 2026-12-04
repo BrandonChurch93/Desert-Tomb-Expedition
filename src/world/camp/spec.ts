@@ -257,19 +257,21 @@ export const CAMP_PATH_POINTS: readonly (readonly [number, number, number])[] = 
 // Sun: read off `S01` at about 9-10 degrees up and 38 degrees right of the `camp.test` view's middle, which is
 // azimuth 178 in this file's own measure (x = sin, z = cos). Strength is high because flat sand under a 10 degree
 // sun takes only 17 % of it; `config/look.json` (4.2, #ff9b42, azimuth 248) leaves the sand dark and puts the sun
-// on the left of this view. Sky: warm dust-scattered fill, strong enough that shadows on the sand stay brown.
+// on the left of this view. Sky: warm dust-scattered fill, strong enough that shadows on the sand stay brown;
+// its lower half is the light thrown back by the sunlit sand (about three times the sky's own), which is what
+// lights the sides of things that face away from the sun in `S01`.
 export const CAMP_LIGHT_SPEC = {
   sun: {
-    color: 0xffc896,
-    strength: 20.0,
+    color: 0xffc09a,
+    strength: 11.0,
     elevationDeg: 10.0,
     azimuthDeg: 178.0,
     shadowBias: -0.0006,
   },
   sky: {
-    color: 0xffdecf,
-    groundColor: 0xc98a5a,
-    strength: 1.3,
+    color: 0xa28e85,
+    groundColor: 0xffe2cb,
+    strength: 3.4,
   },
   campLamp: {
     color: 0xff9f45,
