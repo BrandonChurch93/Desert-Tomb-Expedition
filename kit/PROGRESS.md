@@ -883,9 +883,9 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder` (own machine): Tomb Props r2 (`3a10480`) & Interactive Doors + Puzzle Mechanisms r1 (`5cd8210`, 4 hero GLBs, 391/391 tests, dist-check PASS) DONE; idle ready.
+- `/root/gallery_bay1_blender_builder` (own machine): Doors/Mechanisms r1 DONE; fixing minor Key Room exit door crossbar seam (`agent/keyroom-door-seam-fix` on `bc06f88`) to ~1:25 AM MT.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
-- `/root/ruling_audit_and_gate_builder` (own machine): Task 30 (`db3e7c88`) DONE; running Task 31 (Full-World 13-Shot QA & Unified Gate Audit on `bc06f88`) to ~1:35 AM MT.
+- `/root/ruling_audit_and_gate_builder` (own machine): Task 31 (`6443e01f`, Full-World QA on `bc06f88`: 475/475 tests, gate 25 PASS/0 FAIL, determinism SAME, 1 minor Key Room door seam) DONE; idle ready.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): Pillars & Treasury r2 (`7262362`) & World VFX Polish r1 (`4009d76`, pure `src/`, soft motes/webs/flames, 394/394 tests, dist-check PASS) DONE; idle ready.
 - `/root/king2_mpfb_figure_builder` (own machine): Integration 14 DONE; running room-adjacency visibility culling (`agent/room-culling-perf` on `bc06f88`) to cut unseen-room triangle load, to ~1:40 AM MT.
@@ -1731,6 +1731,7 @@ none
   - 12:59 AM MT: pruned 581.7 MB superseded PNGs/attach copies (-> 2.0G free); landed Integration 15 (3b170b5c -> bc06f88, 100% unified 9-area world, 475/475 tests, dist-check PASS); redeployed private copy (unauth refused); dispatched Task 31 & Preview 03.
   - 1:02 AM MT: compaction, the seventieth; the picture check passed. Cut ~12:58 AM MT, Dec 4, right after Integration 15 (bc06f88) push & private deploy; card read whole first.
   - 1:04 AM MT: reviewed Headset f17 (b74a6d3, emulator iwer 2.9.2 only: 5.7M tris camp / 1.9M interior); dispatched room-adjacency culling (agent/room-culling-perf) to king2; prepared Status 69 (WIP 133-136, LOOK).
+  - 1:06 AM MT: verified & inspected Task 31 (6443e01f, Full-World QA on bc06f88: 475/475 tests, gate 25 PASS/0 FAIL, determinism SAME, 4/4 sha256, DONE); dispatched Key Room exit door seam fix (agent/keyroom-door-seam-fix).
 
 ## From planning (Dec 1, 2026)
 
