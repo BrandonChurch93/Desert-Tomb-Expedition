@@ -33,7 +33,12 @@ ORDER = list(MATS)
 
 class Mesh:
     def __init__(self): self.v = []; self.f = []; self.uv = []; self.m = []
-    def quad(self, pts, uvs, mat):
+    def quad(self, pts, uvs, mat, out=None):
+        """out: a direction the face must look along (world); the corners are turned round if it looks the other way."""
+        if out is not None:
+            p = [Vector(q) for q in pts]; n = Vector((0, 0, 0))
+            for k in range(len(p)): n += p[k].cross(p[(k + 1) % len(p)])
+            if n.dot(Vector(out)) < 0: pts = list(pts)[::-1]; uvs = list(uvs)[::-1]
         i = len(self.v); self.v += [B(p) for p in pts]; self.f.append(tuple(range(i, i + len(pts)))); self.uv.append(uvs); self.m.append(ORDER.index(mat))
     def box(self, lo, hi, mat, tile=1.5, skip=(), shear=0.0):
         """Axis box; shear lifts y by shear * (z - z_mid) so that a beam runs with the slope across its depth."""
@@ -47,7 +52,8 @@ class Mesh:
             if k in skip: continue
             ax = k[1]
             def uv(p): return ((p[2] if ax == 'x' else p[0]) / tile, (p[2] if ax == 'y' else p[1]) / tile)
-            self.quad([P(*p) for p in q], [uv(p) for p in q], mat)
+            sign = -1.0 if k[0] == '-' else 1.0
+            self.quad([P(*p) for p in q], [uv(p) for p in q], mat, out={'x': (sign, 0, 0), 'y': (0, sign, 0), 'z': (0, 0, sign)}[ax])
     def bar(self, a, b, t, mat, t2=None):
         a = Vector(a); b = Vector(b); d = (b - a).normalized(); t2 = t if t2 is None else t2
         up = Vector((0, 1, 0)) if abs(d.y) < 0.9 else Vector((1, 0, 0))
@@ -55,9 +61,11 @@ class Mesh:
         ra = [a + (s * sx + u * sy) * t * 0.5 for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
         rb = [b + (s * sx + u * sy) * t2 * 0.5 for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
         for i in range(4):
-            j = (i + 1) % 4; self.quad([ra[j], ra[i], rb[i], rb[j]], [(0, 0), (0.1, 0), (0.1, 0.5), (0, 0.5)], mat)
-        self.quad([ra[0], ra[1], ra[2], ra[3]], [(0, 0)] * 4, mat); self.quad([rb[3], rb[2], rb[1], rb[0]], [(0, 0)] * 4, mat)
-    def lathe(self, c, prof, seg, mat, cap_top=False):
+            j = (i + 1) % 4; mid = (ra[i] + ra[j] + rb[i] + rb[j]) / 4 - (a + b) / 2
+            self.quad([ra[j], ra[i], rb[i], rb[j]], [(0, 0), (0.1, 0), (0.1, 0.5), (0, 0.5)], mat, out=mid - d * mid.dot(d))
+        self.quad([ra[0], ra[1], ra[2], ra[3]], [(0, 0)] * 4, mat, out=-d); self.quad([rb[3], rb[2], rb[1], rb[0]], [(0, 0)] * 4, mat, out=d)
+    def lathe(self, c, prof, seg, mat, cap_top=False, inner=False):
+        """inner: the faces look to the axis and up (the inside of a bowl)."""
         cx, cy, cz = c
         for k in range(len(prof) - 1):
             (r0, h0), (r1, h1) = prof[k], prof[k + 1]
@@ -66,10 +74,13 @@ class Mesh:
                 p = [(cx + r0 * math.cos(a1), cy + h0, cz + r0 * math.sin(a1)), (cx + r0 * math.cos(a0), cy + h0, cz + r0 * math.sin(a0)),
                      (cx + r1 * math.cos(a0), cy + h1, cz + r1 * math.sin(a0)), (cx + r1 * math.cos(a1), cy + h1, cz + r1 * math.sin(a1))]
                 if r0 < 1e-5: p = p[1:]
-                self.quad(p, [(0, 0)] * len(p), mat)
+                am = 0.5 * (a0 + a1); rad = Vector((math.cos(am), 0, math.sin(am)))
+                slope = Vector((rad.x * (h1 - h0), -(r1 - r0), rad.z * (h1 - h0)))            # across the profile, away from the axis
+                if slope.length < 1e-6: slope = Vector((0, -1, 0))
+                self.quad(p, [(0, 0)] * len(p), mat, out=(-slope if inner else slope))
         if cap_top:
             r, h = prof[-1]
-            self.quad([(cx + r * math.cos(-2 * math.pi * i / seg), cy + h, cz + r * math.sin(-2 * math.pi * i / seg)) for i in range(seg)], [(0, 0)] * seg, mat)
+            self.quad([(cx + r * math.cos(-2 * math.pi * i / seg), cy + h, cz + r * math.sin(-2 * math.pi * i / seg)) for i in range(seg)], [(0, 0)] * seg, mat, out=(0, 1, 0))
 
 def noise(z, k):
     return 0.5 + 0.25 * math.sin(z * 0.9 + k) + 0.15 * math.sin(z * 2.3 + 1.7 * k) + 0.10 * math.sin(z * 5.1 + 2.9 * k)
@@ -96,7 +107,7 @@ def build():
         rows = []
         for i in range(S + 1):
             z = -LEN * i / S; k = 0.0 if s < 0 else 4.2
-            H = 0.16 + 0.30 * noise(z, k) + (0.22 if (s < 0 and z > -5.0) else 0.0); W = 0.55 + 0.7 * noise(z * 0.7, k + 2.0)
+            H = 0.06 + 0.24 * noise(z, k) + (0.16 if (s < 0 and z > -5.0) else 0.0); W = 0.35 + 0.6 * noise(z * 0.7, k + 2.0)
             rows.append([(s * (HALF - 0.004 - d * W), fy(z) + h * H, z) for d, h in prof])
         for i in range(S):
             for j in range(len(prof) - 1):
@@ -112,20 +123,21 @@ def build():
         M.box((-HALF, bot, z - 0.2), (-HALF + 0.32, top, z + 0.2), 'ramp_stone', skip=('-x', '+y', '-y'))
         M.box((HALF - 0.32, bot, z - 0.2), (HALF, top, z + 0.2), 'ramp_stone', skip=('+x', '+y', '-y'))
         M.box((-HALF + 0.32, top - 0.45, z - 0.2), (HALF - 0.32, top, z + 0.2), 'ramp_stone', skip=('-x', '+x', '+y'))
+        M.box((-HALF + 0.32, fy(z) - 0.1, z - 0.2), (HALF - 0.32, fy(z) + 0.05, z + 0.2), 'ramp_stone', skip=('-x', '+x', '-y'))       # the sill, a low step
     # the raised stone (it moves; split off after the bake) and the dark joint it sinks into
     t = SOL['Raised floor stone (dart trap)']; c = t['centre']; sx, sy, sz = t['size']; sh = DROP / LEN
     M.box((c[0] - sx / 2, c[1] - sy / 2 - 0.05, c[2] - sz / 2), (c[0] + sx / 2, c[1] + sy / 2, c[2] + sz / 2), 'ramp_trap', skip=('-y',), shear=sh, tile=1.5)
     g = 0.035
     for lo, hi in (((c[0] - sx / 2 - g, c[2] - sz / 2 - g), (c[0] + sx / 2 + g, c[2] - sz / 2)), ((c[0] - sx / 2 - g, c[2] + sz / 2), (c[0] + sx / 2 + g, c[2] + sz / 2 + g)),
                    ((c[0] - sx / 2 - g, c[2] - sz / 2), (c[0] - sx / 2, c[2] + sz / 2)), ((c[0] + sx / 2, c[2] - sz / 2), (c[0] + sx / 2 + g, c[2] + sz / 2))):
-        M.quad([(lo[0], fy(hi[1]) + 0.004, hi[1]), (hi[0], fy(hi[1]) + 0.004, hi[1]), (hi[0], fy(lo[1]) + 0.004, lo[1]), (lo[0], fy(lo[1]) + 0.004, lo[1])], [(0, 0)] * 4, 'ramp_hole')
+        M.quad([(lo[0], fy(hi[1]) + 0.004, hi[1]), (hi[0], fy(hi[1]) + 0.004, hi[1]), (hi[0], fy(lo[1]) + 0.004, lo[1]), (lo[0], fy(lo[1]) + 0.004, lo[1])], [(0, 0)] * 4, 'ramp_hole', out=(0, 1, 0))
     # dart holes: seven a wall, 0.6 m apart, 1.4 m above the floor
     for s, key in ((-1, 'Dart hole row, left wall'), (1, 'Dart hole row, right wall')):
         hc = SOL[key]['centre']
         for i in range(7):
             z = hc[2] + (i - 3) * 0.6; y = fy(z) + 1.4; x = s * (HALF - 0.005); n = 10
             ring = [(x, y + 0.06 * math.sin(2 * math.pi * k / n), z + 0.06 * math.cos(2 * math.pi * k / n) * (1 if s < 0 else -1)) for k in range(n)]
-            M.quad(ring, [(0, 0)] * n, 'ramp_hole')
+            M.quad(ring, [(0, 0)] * n, 'ramp_hole', out=(-s, 0, 0))
     # the brazier on its tripod
     b = SOL['Brazier on a tripod']['centre']; base = fy(b[2]); bx, bz = b[0], b[2]
     M.lathe((bx, base, bz), [(0.0, 0.80), (0.13, 0.82), (0.22, 0.90), (0.265, 1.01), (0.27, 1.05)], 14, 'ramp_bronze')
@@ -201,12 +213,12 @@ def main():
     for i, f in enumerate(FIRES):
         ld = bpy.data.lights.new('fire_%d' % i, 'POINT'); ld.energy = 520.0 if i == 0 else 320.0; ld.color = (1.0, 0.56, 0.22); ld.shadow_soft_size = 0.11
         lo = bpy.data.objects.new(ld.name, ld); lo.location = B3((f['p'][0], f['p'][1] + 0.06, f['p'][2])); sc.collection.objects.link(lo); lights.append(('fire_%d' % i, [lo]))
-    sp = bpy.data.lights.new('day_spot', 'SPOT'); sp.energy = 5200.0; sp.color = (1.0, 0.90, 0.76); sp.spot_size = math.radians(40); sp.spot_blend = 0.55; sp.shadow_soft_size = 0.25
-    so = bpy.data.objects.new('day_spot', sp); src = Vector((0.9, 3.35, -1.0)); tgt = Vector((0.35, fy(-8.4), -8.4))
+    sp = bpy.data.lights.new('day_spot', 'SPOT'); sp.energy = 5200.0; sp.color = (1.0, 0.90, 0.76); sp.spot_size = math.radians(27); sp.spot_blend = 0.7; sp.shadow_soft_size = 0.25
+    so = bpy.data.objects.new('day_spot', sp); src = Vector((0.9, 3.35, -1.0)); tgt = Vector((0.4, fy(-7.6), -7.6))        # onto the raised stone and the floor before it
     so.location = B3(src); so.rotation_euler = (B3(tgt) - B3(src)).to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(so)
-    ar = bpy.data.lights.new('day_door', 'AREA'); ar.energy = 420.0; ar.color = (0.86, 0.90, 1.0); ar.shape = 'RECTANGLE'; ar.size = 3.4; ar.size_y = 3.2
+    ar = bpy.data.lights.new('day_door', 'AREA'); ar.energy = 130.0; ar.color = (1.0, 0.93, 0.82); ar.shape = 'RECTANGLE'; ar.size = 3.4; ar.size_y = 3.2
     ao = bpy.data.objects.new('day_door', ar); ao.location = B3((0.0, 1.9, -0.55)); ao.rotation_euler = (B3((0.0, 0.6, -9.0)) - B3((0.0, 1.9, -0.55))).to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(ao)
-    lights.append(('daylight', [so, ao]))
+    lights.append(('daylight', [so])); lights.append(('spill', [ao]))      # the shaft through the doorway, and the doorway's soft spill down the ramp
     world = bpy.data.worlds.new('w'); world.use_nodes = True; world.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.0; sc.world = world
 
     cam = bpy.data.cameras.new('s03'); cam.sensor_fit = 'VERTICAL'; cam.angle_y = math.radians(CAM['vfov_deg']); cam.clip_start = 0.05; cam.clip_end = 200
@@ -256,7 +268,7 @@ def main():
                               export_animations=False)
     json.dump({'triangles': tris, 'res': res, 'samples': samples, 'layers': [n for n, _ in lights],
                'materials': {k: {'map': v[0], 'color': v[1], 'roughness': v[2], 'metalness': v[3]} for k, v in MATS.items()},
-               'lightWatts': {'fire_0': 520, 'fire_1': 320, 'fire_2': 320, 'fire_3': 320, 'day_spot': 5200, 'day_door': 420}},
+               'lightWatts': {'fire_0': 520, 'fire_1': 320, 'fire_2': 320, 'fire_3': 320, 'day_spot': 5200, 'day_door': 130}},
               open(os.path.join(RAW, 'build.json'), 'w'), indent=1)
     print('RAMP wrote ramp.glb')
 

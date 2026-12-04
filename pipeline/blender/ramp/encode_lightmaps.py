@@ -3,7 +3,7 @@
 Each layer is one light alone (a fire, or the daylight of the doorway), kept as luminance in one channel of a PNG:
   stored = (luminance / scale) ^ (1/4); the loader raises it to the fourth, multiplies by scale, by the layer's tint
   and by its gain. scale is the 99.7th percentile of the lit texels x 1.15; what lies over it is clipped (counted).
-pack_0.png: R brazier, G wall torch left first, B wall torch right. pack_1.png: R wall torch left second, G daylight."""
+pack_0.png: R brazier, G wall torch left first, B wall torch right. pack_1.png: R wall torch left second, G the doorway's shaft of daylight, B the doorway's soft spill."""
 import hashlib, json, os, struct, sys
 import numpy as np
 from PIL import Image
@@ -11,7 +11,8 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.normpath(os.path.join(HERE, '..', '..', '..'))
 ASSETS = os.path.join(ROOT, 'public', 'assets', 'ramp'); RAW = os.environ.get('RAMP_RAW', os.path.join(ROOT, 'out', 'work', 'ramp', 'raw'))
 LAYERS = [('fire_0', 'Brazier', 0, 0), ('fire_1', 'Wall torch, left, first', 0, 1), ('fire_2', 'Wall torch, right', 0, 2),
-          ('fire_3', 'Wall torch, left, second', 1, 0), ('daylight', 'Doorway at the top of the ramp', 1, 1)]
+          ('fire_3', 'Wall torch, left, second', 1, 0), ('daylight', 'Doorway at the top of the ramp: the shaft', 1, 1),
+          ('spill', 'Doorway at the top of the ramp: the soft spill', 1, 2)]
 # The loader's gains (runtime numbers, no bake behind them): set by measuring ramp.s03 beside SR3 03.
 GAINS = json.load(open(os.path.join(HERE, 'gains.json')))
 

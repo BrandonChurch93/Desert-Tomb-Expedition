@@ -71,7 +71,7 @@ def wall():
     robes = [(150, 50, 38), (62, 92, 152), (150, 50, 38), (226, 216, 196), (150, 50, 38), (62, 92, 152)]
     SKIN = (150, 92, 60); HAIR = (26, 24, 30)
     for i in range(12):
-        cx = (i + 0.5) * 0.7 * ppm; base = 1.42; tall = 1.50 + 0.05 * math.sin(i * 1.7)
+        cx = (i + 0.5) * 0.7 * ppm; base = 1.42; tall = 1.26 + 0.04 * math.sin(i * 1.7)
         robe = robes[i % len(robes)]; u = tall * ppm / 1.5
         def P(dx, hm): return (cx + dx * u, Y(base + hm * tall / 1.5))
         for dx in (-0.045, 0.075):                                         # feet
@@ -94,7 +94,7 @@ def wall():
         hd.ellipse([P(-0.09, 1.48)[0], P(0, 1.48)[1], P(0.09, 1.27)[0], P(0, 1.27)[1]], fill=168)
     # above the heads: sun discs and scorpions in turn
     for i in range(6):
-        cx = (i + 0.5) * 1.4 * ppm; cy = Y(3.24)
+        cx = (i + 0.5) * 1.4 * ppm; cy = Y(3.13)
         if i % 2 == 0:
             R = 0.15 * ppm
             for k in range(28):
@@ -121,7 +121,7 @@ def wall():
     big = fbm(H, W, 1.8, SEED + 1); mid = fbm(H, W, 1.2, SEED + 2); fine = fbm(H, W, 0.4, SEED + 3)
     # plaster lost in patches: more of it low on the field and along the dado's top
     lose = big * 0.6 + mid * 0.4
-    want = 0.66 - 0.10 * np.exp(-((rows - 1.3) / 0.5) ** 2) - 0.05 * np.exp(-((rows - 0.2) / 0.3) ** 2) + 0.05 * (rows > 2.2)
+    want = 0.69 - 0.10 * np.exp(-((rows - 1.3) / 0.5) ** 2) - 0.05 * np.exp(-((rows - 0.2) / 0.3) ** 2) + 0.05 * (rows > 2.2)
     lost = np.clip((lose - want) / 0.02, 0, 1)[..., None]
     plaster = np.array([0.86, 0.80, 0.68], np.float32) * (0.9 + 0.2 * fine[..., None])
     a = a * (1 - lost) + plaster * lost

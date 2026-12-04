@@ -48,8 +48,11 @@ REGIONS = [
 ]
 
 def lin(img):
-    a = np.asarray(Image.open(img).convert('RGB')).astype(np.float64) / 255.0
-    assert a.shape[:2] == (H, W), (img, a.shape)
+    im = Image.open(img).convert('RGB')
+    if im.size != (W, H):                       # a smaller trial still of the same view: read at the full size's places
+        assert abs(im.size[0] / im.size[1] - W / H) < 0.01, im.size
+        im = im.resize((W, H), Image.NEAREST)
+    a = np.asarray(im).astype(np.float64) / 255.0
     return np.where(a <= 0.04045, a / 12.92, ((a + 0.055) / 1.055) ** 2.4)
 
 def lstar(y):

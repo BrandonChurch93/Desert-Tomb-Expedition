@@ -1,5 +1,5 @@
 {
   "note": "Runtime gains of the baked light (no bake behind them). all: every layer; layers: one light each.",
-  "all": 3.1416,
-  "layers": { "fire_0": 1.0, "fire_1": 1.0, "fire_2": 1.0, "fire_3": 1.0, "daylight": 1.0 }
+  "all": 0.5,
+  "layers": { "fire_0": 2.6, "fire_1": 4.4, "fire_2": 4.4, "fire_3": 4.4, "daylight": 3.5, "spill": 4.0 }
 }
