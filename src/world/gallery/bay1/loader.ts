@@ -13,6 +13,7 @@ import {
   GALLERY_LIGHTING_CONFIG,
   type GalleryEnvCapture,
 } from '../lighting';
+import { KING_NORMAL_SCALE } from '../kings/surface';
 import { torchFlicker } from '../architecture/loader';
 import { createBay1TorchFlame, type Bay1FlameRig } from './flame';
 import type { LightmapMeta } from './rgbm';
@@ -283,12 +284,9 @@ export async function loadGalleryBay1(
       name: `bay1_${part.id}_mat`,
       map: albedoTex,
       normalMap: normalTex,
-      normalScale: new THREE.Vector2(
-        GALLERY_LIGHTING_CONFIG.goldNormalScale,
-        GALLERY_LIGHTING_CONFIG.goldNormalScale,
-      ),
+      normalScale: new THREE.Vector2(KING_NORMAL_SCALE, KING_NORMAL_SCALE),
       aoMap: ormTex,
-      aoMapIntensity: 0.7,
+      aoMapIntensity: 1.0,
       roughnessMap: ormTex,
       roughness: 1.0,
       metalnessMap: ormTex,
