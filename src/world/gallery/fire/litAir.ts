@@ -51,12 +51,13 @@ const FAN_FRAG = /* glsl */ `
 
     // Torch apex sits at top-center (u = 0.5, v = 1.0); soft broad fan spreads downward & inward into floor dust
     float down = clamp(1.0 - vUv.y, 0.0, 1.0);
-    float halfSpread = mix(0.16, 0.46, pow(down, 0.62));
+    float halfSpread = mix(0.08, 0.29, pow(down, 0.8));
     float dx = abs(vUv.x - 0.5) / max(halfSpread, 0.08);
     float beamShape = exp(-dx * dx * 0.82) * smoothstep(1.36, 0.08, dx);
 
     float apexFade = smoothstep(0.0, 0.12, down);
-    float tailFade = pow(1.0 - smoothstep(0.12, 0.56, down), 1.45);
+    // a long soft tail: the beam thins along its length and dies into the floor's haze, never at an edge
+    float tailFade = 1.55 * exp(-down * 0.8) * (1.0 - smoothstep(0.55, 0.96, down)) * smoothstep(-3.5, -2.85, vWorldPos.y);
     float border = smoothstep(0.0, 0.15, vUv.x) * smoothstep(1.0, 0.85, vUv.x);
 
     // Soft multi-ray atmospheric glow inside a golden V-shaft wedge (matches LOOK's mid-hall diagonal beams)
@@ -66,7 +67,7 @@ const FAN_FRAG = /* glsl */ `
     float r2 = 0.5 + 0.5 * cos(rayAngle * 20.0 - uSeed * 1.7 - t * 0.818);
     float r3 = 0.5 + 0.5 * sin(rayAngle * 7.5 + uSeed * 4.1 + t * 0.371);
     float streakCore = pow(clamp(r1 * 0.58 + r2 * 0.27 + r3 * 0.15, 0.0, 1.0), 1.30);
-    float rays = 0.40 + 0.90 * streakCore;
+    float rays = 0.66 + 0.46 * streakCore;
 
     vec3 w = vWorldPos * 1.05;
     float dust = 0.64
