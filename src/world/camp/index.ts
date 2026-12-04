@@ -25,7 +25,7 @@ import {
   type CampTier,
 } from './spec';
 import { createCampTextureAtlas } from './textures';
-import { buildCampCliffMasses, buildCampDunes, buildCampTentCloth } from './forms';
+import { buildCampCliffMasses, buildCampDunes, buildCampTentCloth, campDuneCrests } from './forms';
 import { loadCampAreaHero, type LoadedCampHeroUnit } from './loader';
 import {
   CAMP_LOOK,
@@ -116,7 +116,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   materials.tentCanvas.color.multiply(new THREE.Color().setRGB(0.54, 0.46, 0.38));
 
   // Straw: dry and brown in the crate's own shade, as in `S01` (it read as bright yellow).
-  materials.strawBed.color.multiply(new THREE.Color().setRGB(0.4, 0.34, 0.27));
+  materials.strawBed.color.multiply(new THREE.Color().setRGB(0.44, 0.4, 0.34));
 
   // Build all procedural geometry groups
   const terrain = buildDesertSandGeometry(tier, rng);
@@ -470,7 +470,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   const lookSunPos = campCenter.clone().addScaledVector(sunDir, sunDist);
   const sunGlare = createCampSunGlare(sunDir, campCenter);
   sunGlare.userData = { isStandIn: true, standin: true, unit: CAMP_UNIT, areaId: CAMP_AREA_ID, partId: 'camp.dunes-and-sand-ground' };
-  const blowingSand = createCampBlowingSand(seed, CAMP_BOUNDS.floorLevel, [Math.sin(lookAzimRad), Math.cos(lookAzimRad)]);
+  const blowingSand = createCampBlowingSand(seed, CAMP_BOUNDS.floorLevel, [Math.sin(lookAzimRad), Math.cos(lookAzimRad)], campDuneCrests(seed));
   for (const m of [blowingSand.streamers, blowingSand.cliffFoot]) {
     m.userData = { isStandIn: true, standin: true, unit: CAMP_UNIT, areaId: CAMP_AREA_ID, partId: 'camp.dunes-and-sand-ground' };
   }

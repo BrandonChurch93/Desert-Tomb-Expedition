@@ -434,7 +434,7 @@ export function createCampSunGlare(sunDir: THREE.Vector3, centre: THREE.Vector3)
         float core = 2.4 * exp(-r * r * 240.0) + 1.5 * exp(-r * 13.0);
         float halo = 0.85 * exp(-r * 5.5) + 0.06 * fall;
         float ray = pow(n1(a * uRays / 6.2832 + 3.0), 1.5) * 0.7 + pow(n1(a * uRays * 2.3 / 6.2832 + 9.0), 2.0) * 0.3;
-        float rays = ray * pow(1.0 - r, 1.4) * smoothstep(0.03, 0.3, r) * 0.5;
+        float rays = ray * pow(1.0 - r, 1.2) * smoothstep(0.03, 0.3, r) * 0.8;
         float v = (core + halo + rays) * uStrength;
         // the middle is pale; the glow and shafts keep the warm colour of the dust
         vec3 c = mix(uColor, vec3(1.0, 0.93, 0.8), clamp(core * 0.3, 0.0, 1.0));
@@ -493,7 +493,12 @@ export interface CampBlowingSand {
  * Blowing sand: low streamers standing along the wind round the camp, and taller, fainter dust at the cliff foot.
  * Sheets are bright toward the sun and dim away from it (colour per vertex), so the dust reads as lit, not as fog.
  */
-export function createCampBlowingSand(seed: number, floorY: number, sunDirXZ: readonly [number, number]): CampBlowingSand {
+export function createCampBlowingSand(
+  seed: number,
+  floorY: number,
+  sunDirXZ: readonly [number, number],
+  crests: readonly (readonly [number, number, number])[] = [],
+): CampBlowingSand {
   const b = CAMP_LOOK.blowingSand;
   const tex = softStreakTexture(seed);
   let n = 0;
@@ -503,18 +508,18 @@ export function createCampBlowingSand(seed: number, floorY: number, sunDirXZ: re
 
   const build = (
     count: number,
-    place: () => { x: number; z: number; len: number; h: number; yaw: number; bright: number },
+    place: (i: number) => { x: number; z: number; len: number; h: number; yaw: number; bright: number; y?: number },
   ): THREE.BufferGeometry => {
     const pos: number[] = [];
     const uv: number[] = [];
     const colr: number[] = [];
     const idx: number[] = [];
     for (let i = 0; i < count; i++) {
-      const q = place();
+      const q = place(i);
       const dx = Math.cos(q.yaw) * q.len * 0.5;
       const dz = Math.sin(q.yaw) * q.len * 0.5;
       const base = pos.length / 3;
-      const y0 = floorY - 0.06;
+      const y0 = q.y ?? floorY - 0.06;
       pos.push(q.x - dx, y0, q.z - dz, q.x + dx, y0, q.z + dz, q.x + dx, y0 + q.h, q.z + dz, q.x - dx, y0 + q.h, q.z - dz);
       const flip = rnd() < 0.5;
       uv.push(flip ? 1 : 0, 0, flip ? 0 : 1, 0, flip ? 0 : 1, 1, flip ? 1 : 0, 1);
@@ -536,7 +541,21 @@ export function createCampBlowingSand(seed: number, floorY: number, sunDirXZ: re
     return 0.62 + 0.38 * Math.min(1, Math.max(0, 0.5 + 0.5 * d));
   };
 
-  const streamGeom = build(b.streamerCount, () => {
+  const streamGeom = build(b.streamerCount + crests.length, (i) => {
+    if (i >= b.streamerCount) {
+      // sand smoking off a dune's crest: a sheet standing on the crest, trailing down the wind
+      const c = crests[i - b.streamerCount];
+      const len = range(2.4, 5.0);
+      return {
+        x: c[0] + b.windDir[0] * len * 0.42,
+        z: c[2] + b.windDir[1] * len * 0.42,
+        y: c[1] - 0.1,
+        len,
+        h: range(0.35, 0.8),
+        yaw: windYaw + range(-0.12, 0.12),
+        bright: 1.25 * towardSun(c[0], c[2]),
+      };
+    }
     const x = range(6, 34);
     const z = range(36, 57.5);
     return {

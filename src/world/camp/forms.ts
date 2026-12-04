@@ -44,7 +44,15 @@ class TriSoup {
   private readonly a = new THREE.Vector3();
   private readonly b = new THREE.Vector3();
   private readonly n = new THREE.Vector3();
-  tri(p0: readonly number[], p1: readonly number[], p2: readonly number[], c0 = 1, c1 = 1, c2 = 1): void {
+  /** turns the triangles that follow to face the other way */
+  flip = false;
+  tri(q0: readonly number[], q1: readonly number[], q2: readonly number[], d0 = 1, d1 = 1, d2 = 1): void {
+    const p0 = q0;
+    const p1 = this.flip ? q2 : q1;
+    const p2 = this.flip ? q1 : q2;
+    const c0 = d0;
+    const c1 = this.flip ? d2 : d1;
+    const c2 = this.flip ? d1 : d2;
     this.a.set(p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]);
     this.b.set(p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]);
     this.n.crossVectors(this.a, this.b);
@@ -135,6 +143,8 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
   const rnd = () => h2(n++, 3, seed + 907);
   const range = (a: number, b: number) => a + (b - a) * rnd();
 
+  // the faces look out of the cliff, toward the camp
+  soup.flip = true;
   for (const side of [-1, 1] as const) {
     // two ranks: tall masses standing back, and lower, deeper buttresses before them (their tops show against the masses)
     const rank = (widthM: readonly [number, number], depthM: readonly [number, number], topM: readonly [number, number], share: number, idBase: number): Tower[] => {
@@ -233,6 +243,7 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
   }
 
   // fallen blocks on the sand at the foot
+  soup.flip = false;
   const box = new THREE.BoxGeometry(1, 1, 1).toNonIndexed();
   const bp = box.getAttribute('position');
   const m = new THREE.Matrix4();
@@ -340,6 +351,23 @@ export function buildCampDunes(seed: number): THREE.BufferGeometry {
   g.computeBoundingBox();
   g.computeBoundingSphere();
   return g;
+}
+
+/** Points along the crests of the higher dunes [x, y, z], where the wind lifts sand off them. */
+export function campDuneCrests(seed: number): [number, number, number][] {
+  const floorY = CAMP_BOUNDS.floorLevel;
+  const out: [number, number, number][] = [];
+  CAMP_DUNES.forEach(([cx, cz, len, wid, hgt, leeDeg], di) => {
+    if (hgt < 0.7) return;
+    const lee = [Math.cos(leeDeg * DEG2RAD), Math.sin(leeDeg * DEG2RAD)];
+    const crest = [-lee[1], lee[0]];
+    for (let u = -0.6; u <= 0.601; u += 0.3) {
+      const vc = 0.28 + 0.42 * u * u + 0.22 * (fbm(u * 1.6 + di * 7, 0.5, seed + 61) - 0.5);
+      const env = Math.pow(Math.max(0, 1 - u * u), 1.25) * (0.8 + 0.4 * fbm(u * 2.2 + 3, di * 1.7, seed + 67));
+      out.push([cx + crest[0] * u * len * 0.5 + lee[0] * vc * wid * 0.5, floorY + hgt * env, cz + crest[1] * u * len * 0.5 + lee[1] * vc * wid * 0.5]);
+    }
+  });
+  return out;
 }
 
 export const CAMP_TENT_CLOTH = {
