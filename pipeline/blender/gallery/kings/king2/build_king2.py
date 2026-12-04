@@ -120,8 +120,10 @@ BEARD_UNDER_LIP = 0.023   # follow-up 17: the beard's upper edge in the middle, 
 # Follow-up 17: the forehead's lines as form. Three level grooves cut into the mesh (bisect planes: each groove's
 # foot and its two shoulders), FOREHEAD_LINE_DEEP m deep, 2 * FOREHEAD_LINE_HALF H wide, rising FOREHEAD_WAVE H over
 # each brow. The sheet's lines: about four between the brows and the cap's edge, about 0.0043 H apart (STATED, by eye).
-FOREHEAD_LINES = (0.9135, 0.9180, 0.9225)
-FOREHEAD_LINE_HALF, FOREHEAD_LINE_DEEP, FOREHEAD_WAVE = 0.0011, 0.0075, 0.0012
+FOREHEAD_LINES = (0.9135, 0.9170, 0.9205, 0.9240)   # follow-up 18: four creases 0.0035 H apart, the highest fainter ((0.9135, 0.9180, 0.9225) in follow-up 17). Tried and left: a fourth under them (0.9090 H, then 0.9115 H) lay on the brow's slope and on the mesh's old row there and cut dark notches over the brows; so the four stand between 0.9126 H and the cap's edge
+FOREHEAD_LINE_PART = (1.0, 1.0, 1.0, 0.6)   # each line's share of FOREHEAD_LINE_DEEP
+FOREHEAD_REACH = 0.74   # follow-up 18: the cuts reach this far from the middle (parts of the eyes' distance; 1.15 until then: the lines fade out by 0.64, and the cuts beyond cost triangles for nothing)
+FOREHEAD_LINE_HALF, FOREHEAD_LINE_DEEP, FOREHEAD_WAVE = 0.0009, 0.0075, 0.0012   # follow-up 18: half 0.0011 to 0.0009 H (four lines in the room of three)
 FOREHEAD_W = []   # the lines' heights over the eyes, parts of the eyes' distance: for the bake's patina in them
 MOUSTACHE_DEEP = 0.55
 MOUSTACHE_NOSE_BASE = 0.852
@@ -919,7 +921,7 @@ def sculpt_face(bm, lmk, H):
         p.x = math.copysign(x_neck + (abs(p.x) - x_neck) * (1.0 - 0.92 * wz), p.x)
     print("K2 the gold at 0.865 H: %.4f H (the sheet 0.1057 H)" % (2.0 * max(abs(v.co.x) for v in bm.verts if abs(v.co.z - 0.865 * H) < 0.002 * H) / H))
     # Follow-up 17: the forehead's lines as form (see FOREHEAD_LINES).
-    in_reg = lambda q: abs(q.x) < 1.15 * d and q.y < el.y + 0.5 * d
+    in_reg = lambda q: abs(q.x) < FOREHEAD_REACH * d and q.y < el.y + 0.5 * d
     for zf in FOREHEAD_LINES:
         for off in (-FOREHEAD_LINE_HALF, 0.0, FOREHEAD_LINE_HALF):
             reg = [f for f in bm.faces if all(in_reg(v.co) and ze + 0.15 * d < v.co.z < 0.96 * H for v in f.verts)]
@@ -929,19 +931,26 @@ def sculpt_face(bm, lmk, H):
     for v in bm.verts:
         if not in_reg(v.co):
             continue
-        for zf in FOREHEAD_LINES:
+        for zf, part in zip(FOREHEAD_LINES, FOREHEAD_LINE_PART):
             for off in (-FOREHEAD_LINE_HALF, 0.0, FOREHEAD_LINE_HALF):
                 if abs(v.co.z - (zf + off) * H) < 2e-5:
-                    cutv.append((v, off == 0.0))
-    for v, foot in cutv:
+                    cutv.append((v, part if off == 0.0 else 0.0))
+    # Follow-up 18: every vertex of the cut region is moved by the grooves' own profile at its height (a triangle
+    # over each line: full depth at the foot, none at the shoulders), not the cut vertices alone: an old vertex of
+    # the mesh that lies inside a groove stood as a tick in the line when it stayed. The wave lifts the whole band.
+    z_lo, z_hi = (FOREHEAD_LINES[0] - FOREHEAD_LINE_HALF) * H, (FOREHEAD_LINES[-1] + FOREHEAD_LINE_HALF) * H
+    in_all = lambda v: all(in_reg(u.co) and ze + 0.15 * d < u.co.z < 0.96 * H for f in v.link_faces for u in f.verts)
+    moves = []
+    for v in bm.verts:
+        if not (in_reg(v.co) and z_lo - 0.003 * H < v.co.z < z_hi + 0.003 * H) or not in_all(v):
+            continue   # a vertex on the region's own border (a face beside it was not cut) stays
         q = abs(v.co.x) / d
         k = max(0.0, min(1.0, (q - 0.38) / 0.26)); fade = 1.0 - k * k * (3 - 2 * k)
-        # a vertex on the cut's own border (a face beside it was not cut) stays, so no notch stands at the lines' ends
-        if not all(in_reg(u.co) and ze + 0.15 * d < u.co.z < 0.96 * H for f in v.link_faces for u in f.verts):
-            fade = 0.0
-        v.co.z += FOREHEAD_WAVE * H * math.exp(-((q - 0.45) / 0.30) ** 2) * fade
-        if foot:
-            v.co.y += FOREHEAD_LINE_DEEP * fade
+        deep = sum(part * max(0.0, 1.0 - abs(v.co.z - zf * H) / (FOREHEAD_LINE_HALF * H)) for zf, part in zip(FOREHEAD_LINES, FOREHEAD_LINE_PART))
+        e = max(0.0, min(1.0, min(v.co.z - (z_lo - 0.003 * H), (z_hi + 0.003 * H) - v.co.z) / (0.003 * H))); env = e * e * (3 - 2 * e)
+        moves.append((v, FOREHEAD_LINE_DEEP * min(1.0, deep) * fade, FOREHEAD_WAVE * H * math.exp(-((q - 0.45) / 0.30) ** 2) * fade * env))
+    for v, dy, dz in moves:
+        v.co.y += dy; v.co.z += dz
     # a cut that passed beside a vertex left slivers without area, whose normals stood as dark notches at the lines'
     # ends: the vertices closer than 0.6 mm are welded and what has no area is dissolved
     n_cut, n_foot = len(cutv), sum(1 for _, f in cutv if f)
@@ -1561,6 +1570,7 @@ def build():
     ob["k2_H"] = H
     # for the bake's fine lines of the face (follow-up 9): the eyes and the cap's edge, in the king's own space
     ob["k2_eye_l"] = list(lmk["eye_l"]); ob["k2_eye_r"] = list(lmk["eye_r"]); ob["k2_cap_edge_z"] = F_CAP_EDGE * H
+    ob["k2_forehead_part"] = list(FOREHEAD_LINE_PART)   # follow-up 18: each groove's share of the depth, for the bake
     ob["k2_forehead_w"] = list(FOREHEAD_W)   # follow-up 17: the forehead's grooves, for the bake's patina in them
     # follow-up 12: the fingers' joints for the bake's fold marks: place, the fold's plane (the bisector of the two
     # parts that meet there) and the finger's reach, in the king's own space

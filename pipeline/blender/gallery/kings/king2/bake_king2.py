@@ -55,6 +55,7 @@ SHEET_BEARD = (76, 77, 115)
 # the beard's blue-hued pixels, median sRGB (99, 100, 139); the grooves, the lower quarter, (56, 56, 91)), not the
 # mean over ridges and grooves. The stone is matt (roughness 0.80; 0.62 until then mirrored the warm hall).
 ARM_PATINA = 0.30   # follow-up 17: a patina over the arms and hands as a whole (the arm's p50 on the maps still 0.465, the sheet's 0.273)
+ARM_UNDER = (0.05, 0.60, 0.60)   # follow-up 18: the arms' faces that look down: ramp of the normal's downward share, and the patina's weight there
 ARM_TURN = (0.03, 0.22, 0.88)   # follow-up 17: (0.05, 0.30, 0.72) until then #  # follow-up 16: the arms' turning sides, ramp of the wide occlusion and its weight
 BEARD_HUE, BEARD_SAT, BEARD_VAL = 238.6, 1.09, 1.027   # follow-up 17: back to the sheet's (76, 77, 116), saturation 0.34 (1.28 and 1.30 in follow-up 16 gave (87, 89, 144), above the sheet)
 BEARD_RIDGE, BEARD_GROOVE, BEARD_ROUGH = srgb(99, 100, 139), srgb(56, 56, 91), 0.80
@@ -250,10 +251,13 @@ def build_material(mat):
             # follow-up 17: the forehead's lines are form in the mesh now (build_king2.py, FOREHEAD_LINES); the maps
             # follow them: the patina, the roughness and the normal map's cut lie in the mesh's own grooves
             fw = list(kob["k2_forehead_w"])
-            wl = M("SUBTRACT", w, M("MULTIPLY", gauss(M("SUBTRACT", au, 0.55), 0.35), fw[-1]))
+            wl = M("SUBTRACT", w, M("MULTIPLY", gauss(M("SUBTRACT", au, 0.45), 0.30), fw[-1]))   # follow-up 18: the wave as the build has it (0.45, 0.30)
             forehead = None
-            for wi in fw[:-1]:
+            fp = list(kob["k2_forehead_part"]) if "k2_forehead_part" in kob.keys() else [1.0] * (len(fw) - 1)   # follow-up 18: a fainter line is fainter in the maps too
+            for wi, pi in zip(fw[:-1], fp):
                 gi = gauss(M("SUBTRACT", wl, wi), FOREHEAD_LINE_W)
+                if pi < 0.999:
+                    gi = M("MULTIPLY", gi, pi)
                 forehead = gi if forehead is None else M("MAXIMUM", forehead, gi)
             forehead = M("MULTIPLY", M("MULTIPLY", forehead, below(au, 0.38, 0.64)), FOREHEAD_LINE_GAIN)
         frown = M("MULTIPLY", gauss(M("SUBTRACT", au, 0.085), 0.03), band(w, 0.22, 0.62, 0.06))
@@ -450,6 +454,12 @@ def build_material(mat):
         col = g.mix(g.math("MULTIPLY", on_arms, ARM_PATINA), col, GRIME)
         turn = g.ramp(g.math("SUBTRACT", 1.0, ao3.outputs["AO"]), ARM_TURN[0], ARM_TURN[1])
         col = g.mix(g.math("MULTIPLY", g.math("MULTIPLY", turn, on_arms), ARM_TURN[2]), col, GRIME)
+        # follow-up 18: the arms' under sides (the faces that look down), where the sheet's arms are darkest: the
+        # patina heavier there, in albedo and roughness; the metalness stays
+        nrm = g.node("ShaderNodeSeparateXYZ"); nt.links.new(geo.outputs["Normal"], nrm.inputs[0])
+        under_arm = g.math("MULTIPLY", g.ramp(g.math("MULTIPLY", nrm.outputs["Z"], -1.0), ARM_UNDER[0], ARM_UNDER[1]), on_arms)
+        col = g.mix(g.math("MULTIPLY", under_arm, ARM_UNDER[2]), col, GRIME)
+        rough = g.lerp(g.math("MULTIPLY", under_arm, 0.25), rough, 0.72)
         rough = g.lerp(g.math("MULTIPLY", deep, 0.4), rough, 0.72)
     rough = g.lerp(g.math("MULTIPLY", crease, 0.3), rough, 0.70)
     # The small folds (round the eyes, under the brow, beside the nose, between the fingers): a dark patina that is
