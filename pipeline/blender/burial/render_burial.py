@@ -34,8 +34,8 @@ if mode == 'clay':
     def area(loc, at_, size, watts):
         l = bpy.data.objects.new('l', bpy.data.lights.new('l', 'AREA')); sc.collection.objects.link(l)
         l.data.size = size; l.data.energy = watts; l.location = P(*loc); l.rotation_euler = (P(*at_) - P(*loc)).to_track_quat('-Z', 'Y').to_euler()
-    area((-1.5, 0.3, -107.0), (0.5, -3.0, -110.5), 2.5, 900); area((2.2, -0.6, -106.0), (0, -2.6, -110.2), 2.0, 350); area(eye, at, 1.0, 250)
-    sc.cycles.samples = 40; sc.view_settings.view_transform = 'Standard'
+    area((-1.5, 0.3, -107.0), (0.5, -3.0, -110.5), 2.5, 70); area((2.2, -0.6, -106.0), (0, -2.6, -110.2), 2.0, 28); area(eye, at, 1.0, 14)
+    sc.cycles.samples = int(os.environ.get('BURIAL_SAMPLES', '24')); sc.view_settings.view_transform = 'Standard'
 else:
     sc.cycles.samples = int(os.environ.get('BURIAL_SAMPLES', '32')); sc.view_settings.exposure = float(os.environ.get('BURIAL_EXPOSURE', '0.0'))
 sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGB'; sc.render.filepath = out

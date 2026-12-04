@@ -24,6 +24,8 @@ export const BURIAL_CHAMBER_STAGING_MESH_NAMES: readonly string[] = [
   'burial_walls_gold',
   'burial_sun_discs',
   'burial_star_ceiling_and_band',
+  // the staging's vault ribs and carved borders belong to its vaulted ceiling; the built ceiling is the layout's flat one
+  'burial_hieroglyph_stone',
   'burial_door_jambs',
   'burial_dais_stone',
   'burial_sarcophagus_box',
