@@ -14,13 +14,13 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Quality check: not reached
 - Wake-up: paused at 3:41 PM MT on blocked turns; resume returned 409 RUN_ATTRIBUTION_UNAVAILABLE at 8:50 PM MT (`5dbbe003-4439-49f4-8420-344b8c6a1a21`); manager told; builders' reports wake turns.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) Next turn: land Task 48 unified r16 (~11:51 AM -> 2 blind reviewers) & King 2 Take 1 (~11:58 AM -> 2 blind reviewers vs T-D); watch manager partial-clone mail & Addendum 010 (~12:15 PM).
+  - (1) Next turn: land r17A Take 2 (~12:16 PM), r17B weathering (~12:15 PM) -> Task 49 unified r17, and King 2 Take 2 (~12:15 PM -> 2 blind reviewers vs T-D); watch Addendum 010 (~1:00 PM).
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (4) Reports read against their commits, newest: the bay's (`b4fecd8`, `e89c9d5`), the audit's (`c853208`), the walk helper's (`bbfeb1b`), the kings' (`3c90bb8`, `012e15c`, `daf60e6`, `29cd7e0`), the architecture's (`6d23832`), the headset's (`9fc9382`).
   - (5) The walk helper's ten open points: ruled on by the lead, or mailed to the manager where a rule of addendum 006 is the manager's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Whether the steps before the cards of 12:48, 1:00, 1:17, 1:29, 6:41 and 9:37 AM MT ran before or after their cuts: looked up in the chat's record.
-  - (11) The ninety-eighth status: the last message of its turn, with the clock's tick, by 12:12 PM MT (30 minutes after the ninety-seventh's tick) and no sooner than 11:52 AM MT.
+  - (11) The ninety-ninth status: the last message of its turn, with the clock's tick, by 12:40 PM MT (30 minutes after the ninety-eighth's tick) and no sooner than 12:20 PM MT.
   - (17) Kept, not yet shown to Brandon: the bay's flame close and King 1 close of follow-up 27, King 2's face and world still, King 6's world still, closes of Kings 3 and 7, the architecture's broken plinth, older ones.
   - (19) Stills kept, unopened: clays and maps of Kings 2, 3, 6 and 7, King 3's feet, the audit's close of King 1 of task 20, the architecture's close of King 3, older closes and renders.
   - (22) The still tool rebuilds `dist/` only when `src/` changes (MEASURED by two builders): mended in task 10; until then every builder builds fresh before each still; whether earlier stills of the hall were stale: UNKNOWN.
@@ -411,6 +411,7 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 
   - 11:17 AM MT: Work in Progress 222 (Round 15A Cone-Free Atmosphere and Banded Flames Look), Work in Progress 223 (Round 15B Dead-Flat Chiseled Flagstones and Plinths Test), Work in Progress 224 (Rule 16 King 6 Take 4 Close Study), and Look Pick (Status 96).
   - 11:42 AM MT: Work in Progress 225 (Round 16A Blob-Free Atmosphere and Ceiling Crack Test), Work in Progress 226 (Round 16B Wider Limestone Slabs and Weathered Plinths Look), Work in Progress 227 (Rule 16 King 6 Take 5 Close Study), and Look Pick (Status 97).
+  - 12:10 PM MT: Work in Progress 228 (Unified Round 16 Gallery Look), Work in Progress 229 (Unified Round 16 Gallery Test), Work in Progress 230 (Round 17A Firelight Lift and Lower Cobwebs Test), Work in Progress 231 (Rule 16 King 2 Take 1 Close Study), and Look Pick (Status 98).
 
 ## Clock
 
@@ -1879,6 +1880,7 @@ none
   - 11:54 AM MT: merged Task 48 unified r16 (ddda3279: 531/531 tests, gate 26 PASS/0 FAIL, look dE 8.45/7.52, test 9.42/9.01 due to low mean L 21.7/22.7); spawning 2 blind reviewers.
   - 11:54 AM MT: King 2 Take 1 (f2ad68e) blind reviews vs T-D: 3.8 & 4.2/10 standalone, 4.8 & 5.0/10 closeness; dispatched Take 2 (face/beard/horns, pose/props, cohesive gold & jewel scales).
   - 11:56 AM MT: r16 blind reviews (ddda3279): 5.4-6.3 standalone (new high 6.3!), 5.8-6.1 vs S08 (look dE 8.45/7.52, test 9.42/9.01, dark mean L); dispatched r17A lighting & r17B weathering.
+  - 12:09 PM MT: inspected r17A Take 1 (87934619: look mean L 26.38 vs 26.43, test dE 8.00/7.19 -1.42, low cobwebs visible; Take 2 rendering ~12:16); Status 98 (12:10 PM MT).
 
 ## From planning (Dec 1, 2026)
 
