@@ -210,14 +210,14 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     if (!gearsTuned) {
       const gears = group.getObjectByName('hero_keyroom_gears_assembly');
       if (gears) {
-        applyPatinaLookUnder(gears);
+        applyPatinaLookUnder(gears, KEYROOM_LOOK.heroPatinaLift);
         gearsTuned = true;
       }
     }
     if (!keyTuned) {
       const heroKey = built.keyMesh.getObjectByName('hero_tomb_key');
       if (heroKey) {
-        applyPatinaLookUnder(heroKey);
+        applyPatinaLookUnder(heroKey, KEYROOM_LOOK.heroPatinaLift);
         keyTuned = true;
       }
     }

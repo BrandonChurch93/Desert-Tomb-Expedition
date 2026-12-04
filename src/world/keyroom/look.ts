@@ -23,9 +23,9 @@ export const KEYROOM_LOOK = {
   patinaMetalness: 0.22,
   patinaRoughness: 0.62,
   /** Cool grey-tan over the Blender-made ochre stone, so firelit stone reads pale gold as in S07, not orange. */
-  stoneTint: 0xdedbd8,
-  slabTint: 0xe4e2e0,
-  pedestalTint: 0xcfd0d2,
+  stoneTint: 0xc6d8e8,
+  slabTint: 0xccdcea,
+  pedestalTint: 0xd6e4f2,
   /** Dark sea-green over the bronze sheet for the spikes, the key and the gears made in code. */
   patinaTint: 0x4f9a8e,
   /** Drifted sand and fallen stone: a shade under the floor's, so heaps do not read as plaster. */
@@ -37,8 +37,14 @@ export const KEYROOM_LOOK = {
   flameScale: 1.7,
   /** Hanging dust before the far door: number of soft puffs, the opacity of one, and the share of the fire colour. */
   doorHazePuffs: 34,
-  doorHazeOpacity: 0.05,
+  doorHazeOpacity: 0.03,
   doorHazeShare: 0.6,
+  /** Lift (linear RGB) on the baked dark bronze of the key and the gear pair, toward S07's lit green crust. */
+  heroPatinaLift: [1.15, 2.2, 1.9] as readonly [number, number, number],
+  /** The key leans on its two rests with its face toward the way in, as S07 shows it (radians from flat). */
+  keyLeanRad: 0.95,
+  /** Cobweb threads: opacity in the still. */
+  cobwebOpacity: 0.3,
 } as const;
 
 function hash3(ix: number, iy: number, iz: number, seed: number): number {
@@ -188,7 +194,7 @@ export function applyPatinaLook(material: THREE.Material): void {
 }
 
 /** Applies the patina look to every surface under a root that carries a metal (metalness over 0.5). */
-export function applyPatinaLookUnder(root: THREE.Object3D): number {
+export function applyPatinaLookUnder(root: THREE.Object3D, lift?: readonly [number, number, number]): number {
   let n = 0;
   root.traverse((obj) => {
     if (!(obj instanceof THREE.Mesh)) return;
@@ -196,6 +202,7 @@ export function applyPatinaLookUnder(root: THREE.Object3D): number {
     for (const m of mats) {
       if (m instanceof THREE.MeshStandardMaterial && m.metalness > 0.5 && !m.userData.keyroomPatina) {
         applyPatinaLook(m);
+        if (lift) m.color.setRGB(m.color.r * lift[0], m.color.g * lift[1], m.color.b * lift[2]);
         n++;
       }
     }

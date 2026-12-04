@@ -205,7 +205,7 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
 
   // the gallery's cobweb thread colour in firelight
   cobweb.color.setRGB(KEYROOM_LOOK_COBWEB_LINEAR[0], KEYROOM_LOOK_COBWEB_LINEAR[1], KEYROOM_LOOK_COBWEB_LINEAR[2]);
-  cobweb.opacity = 0.5;
+  cobweb.opacity = KEYROOM_LOOK.cobwebOpacity;
 
   // Soft fire plumes (no cone): a hot pale core inside a wider amber body (shared/softFlames.ts)
   const { flameCore, flameOuter } = createTorchPlumeMaterials('keyroom');

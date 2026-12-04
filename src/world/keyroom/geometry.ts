@@ -439,12 +439,12 @@ export function buildKeyroomGeometry(
   // S07 shows the key lying on the bare stone: no plate, only two low bronze rests under the shank
   const mechParts: GeometryPart[] = [
     {
-      geometry: new THREE.BoxGeometry(0.022, 0.012, 0.07),
-      matrix: makeTransform(-0.03, 1.0, 0),
+      geometry: new THREE.BoxGeometry(0.022, 0.12, 0.026),
+      matrix: makeTransform(-0.03, 1.058, -0.088, -0.18, 0, 0),
     },
     {
-      geometry: new THREE.BoxGeometry(0.022, 0.012, 0.07),
-      matrix: makeTransform(0.09, 1.0, 0),
+      geometry: new THREE.BoxGeometry(0.022, 0.12, 0.026),
+      matrix: makeTransform(0.09, 1.058, -0.088, -0.18, 0, 0),
     },
   ];
   const pedMechMesh = registerMesh(
@@ -502,7 +502,9 @@ export function buildKeyroomGeometry(
     materials.keyBronze,
     { solidName: 'Key on the pedestal', kind: 'prop', moves: true },
   );
-  keyMesh.position.set(0, 1.03, 0);
+  // S07: the key leans on its rests, its face turned to the way in (+z), not flat on the stone
+  keyMesh.rotation.x = KEYROOM_LOOK.keyLeanRad;
+  keyMesh.position.set(0, 1.03 + 0.078 * Math.sin(KEYROOM_LOOK.keyLeanRad), -0.03);
   keyPedestal.add(keyMesh);
 
   // ---------------------------------------------------------------------------
@@ -1048,9 +1050,9 @@ export function buildKeyroomGeometry(
   tagObject(doorHazeMesh, { solidName: 'Hanging dust before the far door', kind: 'effect' });
   for (let i = 0; i < hazeCount; i++) {
     const low = hazeStream.range(0, 1);
-    const hx = hazeStream.range(-0.55, 1.25);
-    const hy = KEYROOM_BOUNDS.floorLevel + 0.12 + low * low * 1.9;
-    const hz = hazeStream.range(-69.85, -68.75);
+    const hx = hazeStream.range(-0.45, 1.2);
+    const hy = KEYROOM_BOUNDS.floorLevel + 0.55 + low * 1.6;
+    const hz = hazeStream.range(-69.85, -69.2);
     const hr = hazeStream.range(0.24, 0.5) * (1.15 - 0.4 * low);
     doorHazeMesh.setMatrixAt(i, makeTransform(hx, hy, hz, 0, 0, 0, hr, hr, hr));
   }
