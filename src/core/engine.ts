@@ -3,6 +3,7 @@
 import { World } from '@iwsdk/core';
 import * as THREE from 'three';
 import { FixedClock } from './clock';
+import { isVfxStillView, VFX_STILL_VIEWS } from '../world/shared/vfxStillViews';
 import { Sampler, jitterTable, EXTENSIONS_USED, type SampleJitter } from './sampler';
 import { sha256Bytes } from './sha256';
 import { Simulation, type Input, type WorldState } from '../walk/state';
@@ -1527,6 +1528,26 @@ export class Engine {
         this.blockout?.galleryUnit?.setTier(this.tier);
         this.setPhase3View('gallery.look');
         this.setCamera([0.0, -1.90, -78.30], [3.85, 0.15, -78.90], 24.0);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
+      if (isVfxStillView(view)) {
+        // The room's own layout camera with its fires lit, to look at fire, dust and webs; no light value changes
+        const spec = VFX_STILL_VIEWS[view];
+        this.setPhase3View('gallery.look');
+        const m = this.walkSim!.state.mechanisms;
+        this.walkSim!.state.areaId = spec.areaId;
+        m.rampBrazierLit = true;
+        m.rampWallTorchesLit = [true, true, true];
+        m.pillarsOilLit = true;
+        m.pillarsOilFireProgress = 1;
+        m.mirrorsAligned = [true, true, true, true];
+        m.sunBeamHitsSeal = true;
+        m.bridgeOilBasinLit = true;
+        m.bridgeFarBowlsLit = true;
+        m.keyRoomWallTorchesLit = [true, true];
+        this.syncBlockoutVisuals();
+        this.setCamera([...spec.p], [...spec.lookAt], spec.vfovDeg);
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }

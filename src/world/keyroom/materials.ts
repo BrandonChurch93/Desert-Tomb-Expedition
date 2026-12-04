@@ -2,6 +2,9 @@
 // Matches config/look.json recipes and kit/04-LOOK.md; all textures from createKeyroomTextureAtlas.
 
 import * as THREE from 'three';
+import { threadCobwebMaterial } from '../shared/softWebs';
+import { softenMoteMaterial } from '../shared/softMotes';
+import { createTorchPlumeMaterials } from '../shared/softFlames';
 import type { KeyroomTextureAtlas } from './textures';
 
 export interface KeyroomMaterials {
@@ -20,8 +23,8 @@ export interface KeyroomMaterials {
   readonly cobweb: THREE.MeshStandardMaterial;
   readonly dustSheet: THREE.MeshBasicMaterial;
   readonly dustMote: THREE.MeshBasicMaterial;
-  readonly flameCore: THREE.MeshBasicMaterial;
-  readonly flameOuter: THREE.MeshBasicMaterial;
+  readonly flameCore: THREE.ShaderMaterial;
+  readonly flameOuter: THREE.ShaderMaterial;
   readonly dispose: () => void;
 }
 
@@ -145,16 +148,19 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     metalness: 0.0,
   });
 
-  const cobweb = new THREE.MeshStandardMaterial({
-    name: 'keyroom_cobweb',
-    color: 0xcdc4b4,
-    roughness: 0.95,
-    metalness: 0.0,
-    transparent: true,
-    opacity: 0.26,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-  });
+  // Threads only, fading out before the sheet's edge (shared/softWebs.ts): no see-through rectangle
+  const cobweb = threadCobwebMaterial(
+    new THREE.MeshStandardMaterial({
+      name: 'keyroom_cobweb',
+      color: 0xcdc4b4,
+      roughness: 0.95,
+      metalness: 0.0,
+      transparent: true,
+      opacity: 0.26,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    }),
+  );
 
   const dustSheet = new THREE.MeshBasicMaterial({
     name: 'keyroom_dust_sheet',
@@ -165,29 +171,18 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     depthWrite: false,
   });
 
-  const dustMote = new THREE.MeshBasicMaterial({
-    name: 'keyroom_dust_mote',
-    color: 0xf2d6a2,
-    transparent: true,
-    opacity: 0.52,
-    depthWrite: false,
-  });
+  const dustMote = softenMoteMaterial(
+    new THREE.MeshBasicMaterial({
+      name: 'keyroom_dust_mote',
+      color: 0xf2d6a2,
+      transparent: true,
+      opacity: 0.52,
+      depthWrite: false,
+    }),
+  );
 
-  const flameCore = new THREE.MeshBasicMaterial({
-    name: 'keyroom_flame_core',
-    color: 0xfff4d6,
-    transparent: true,
-    opacity: 0.95,
-    depthWrite: false,
-  });
-
-  const flameOuter = new THREE.MeshBasicMaterial({
-    name: 'keyroom_flame_outer',
-    color: 0xff8c2e,
-    transparent: true,
-    opacity: 0.72,
-    depthWrite: false,
-  });
+  // Soft fire plumes (no cone): a hot pale core inside a wider amber body (shared/softFlames.ts)
+  const { flameCore, flameOuter } = createTorchPlumeMaterials('keyroom');
 
   const all: THREE.Material[] = [
     sandstoneFloor,

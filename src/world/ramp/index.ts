@@ -3,6 +3,7 @@
 // Staging in code, stand-in (userData.isStandIn = true, userData.standin = true, userData.unit = 'ramp').
 
 import * as THREE from 'three';
+import { setTorchPlumeTime } from '../shared/softFlames';
 import { hashString, SeededRandom, smoothNoise } from '../../core/random';
 import { buildRampGeometry, countGeometryTriangles } from './geometry';
 import { createRampMaterials } from './materials';
@@ -171,6 +172,7 @@ export function buildRampUnit(options: RampBuildOptions = {}): RampUnitResult {
   };
 
   const applyFires = (t: number): void => {
+    setTorchPlumeTime(materials, t);
     const { amplitude, primaryHz, secondaryHz } = RAMP_LIGHTING.flicker;
 
     for (let i = 0; i < fireSpecs.length; i++) {

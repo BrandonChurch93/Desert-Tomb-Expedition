@@ -2,6 +2,9 @@
 // All textures come from createRampTextureAtlas (procedural, deterministic, zero external URLs).
 
 import * as THREE from 'three';
+import { threadCobwebMaterial } from '../shared/softWebs';
+import { softenMoteMaterial } from '../shared/softMotes';
+import { createTorchPlumeMaterials } from '../shared/softFlames';
 import type { RampTextureAtlas } from './textures';
 
 export interface RampMaterials {
@@ -19,8 +22,8 @@ export interface RampMaterials {
   readonly terracottaClay: THREE.MeshStandardMaterial;
   readonly limestoneRubble: THREE.MeshStandardMaterial;
   readonly emberBed: THREE.MeshStandardMaterial;
-  readonly flameCore: THREE.MeshBasicMaterial;
-  readonly flameOuter: THREE.MeshBasicMaterial;
+  readonly flameCore: THREE.ShaderMaterial;
+  readonly flameOuter: THREE.ShaderMaterial;
   readonly cobweb: THREE.MeshBasicMaterial;
   readonly daylightShaft: THREE.MeshBasicMaterial;
   readonly dustMote: THREE.MeshBasicMaterial;
@@ -163,26 +166,20 @@ export function createRampMaterials(atlas: RampTextureAtlas): RampMaterials {
     metalness: 0.05,
   });
 
-  const flameCore = new THREE.MeshBasicMaterial({
-    name: 'ramp_flame_core',
-    color: 0xfff4d6,
-  });
+  // Soft fire plumes (no cone): a hot pale core inside a wider amber body (shared/softFlames.ts)
+  const { flameCore, flameOuter } = createTorchPlumeMaterials('ramp');
 
-  const flameOuter = new THREE.MeshBasicMaterial({
-    name: 'ramp_flame_outer',
-    color: 0xff8c2e,
-    transparent: true,
-    opacity: 0.84,
-  });
-
-  const cobweb = new THREE.MeshBasicMaterial({
-    name: 'ramp_cobweb',
-    color: 0xd9d2c5,
-    transparent: true,
-    opacity: 0.22,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-  });
+  // Threads only, fading out before the sheet's edge (shared/softWebs.ts): no see-through rectangle
+  const cobweb = threadCobwebMaterial(
+    new THREE.MeshBasicMaterial({
+      name: 'ramp_cobweb',
+      color: 0xd9d2c5,
+      transparent: true,
+      opacity: 0.22,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    }),
+  );
 
   const daylightShaft = new THREE.MeshBasicMaterial({
     name: 'ramp_daylight_shaft',
@@ -194,13 +191,15 @@ export function createRampMaterials(atlas: RampTextureAtlas): RampMaterials {
     blending: THREE.AdditiveBlending,
   });
 
-  const dustMote = new THREE.MeshBasicMaterial({
-    name: 'ramp_dust_mote',
-    color: 0xf5cf8c,
-    transparent: true,
-    opacity: 0.55,
-    depthWrite: false,
-  });
+  const dustMote = softenMoteMaterial(
+    new THREE.MeshBasicMaterial({
+      name: 'ramp_dust_mote',
+      color: 0xf5cf8c,
+      transparent: true,
+      opacity: 0.55,
+      depthWrite: false,
+    }),
+  );
 
   const allMaterials: THREE.Material[] = [
     limestoneFloor,

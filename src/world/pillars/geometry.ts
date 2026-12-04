@@ -2,8 +2,10 @@
 // Pure Three.js, deterministic from seed, staging in code (stand-in), zero bpy, disposes intermediate buffers cleanly.
 
 import * as THREE from 'three';
+import { createSoftMoteGeometry } from '../shared/softMotes';
 import { SeededRandom } from '../../core/random';
 import type { PillarsMaterials } from './materials';
+import { createPlumeCardGeometry } from './softFx';
 import {
   PILLARS_AREA_ID,
   PILLARS_BOUNDS,
@@ -882,8 +884,9 @@ export function buildPillarsGeometry(
     });
   }
 
-  const flameCoreGeom = new THREE.ConeGeometry(0.09, 0.34, 6);
-  const flameOuterGeom = new THREE.ConeGeometry(0.16, 0.56, 6);
+  // Upright cards for the plume shader (softFx.ts); each foot sits where the old flame's foot sat
+  const flameCoreGeom = createPlumeCardGeometry(0.34, 1.1, 0.42, 0.05);
+  const flameOuterGeom = createPlumeCardGeometry(0.56, 1.7, 0.72, 0.14);
   disposables.push(flameCoreGeom, flameOuterGeom);
 
   const flameCoreMesh = new THREE.InstancedMesh(flameCoreGeom, materials.flameCore, flameSeeds.length);
@@ -950,7 +953,7 @@ export function buildPillarsGeometry(
     });
   }
 
-  const moteGeom = new THREE.OctahedronGeometry(1.0, 0);
+  const moteGeom = createSoftMoteGeometry(1.0);
   disposables.push(moteGeom);
   const dustMotesMesh = new THREE.InstancedMesh(moteGeom, materials.dustMote, dustMoteSeeds.length);
   meshes.push(tagMesh(dustMotesMesh, 'pillars_dust_motes', 'effect', true));
