@@ -1,0 +1,189 @@
+// Loader for the Blender-authored Hall of Pillars (Area 4) and Side Treasury (Area 4a) assets:
+// one GLB + albedo / normal / ORM atlas each, built by pipeline/blender/pillars_treasury/ and read strictly from
+// the site's own public/assets/pillars_treasury/ folder. Zero external hosts, no emissive map, no light code.
+// Clean fallback: when an asset cannot be read, nothing is hidden and the code-built unit stays as it was.
+
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+
+export const PILLARS_TREASURY_BASE_URL = '/assets/pillars_treasury';
+
+export interface BlenderAssetDef {
+  readonly id: string;
+  readonly unit: string;
+  readonly areaId: string;
+  readonly glb: string;
+  readonly albedo: string;
+  readonly normal: string;
+  readonly orm: string;
+  /** Names of the code-built meshes this asset stands in front of; they are hidden only after a clean load. */
+  readonly replaces: readonly string[];
+}
+
+function def(id: string, unit: string, areaId: string, replaces: readonly string[]): BlenderAssetDef {
+  const b = PILLARS_TREASURY_BASE_URL;
+  return {
+    id,
+    unit,
+    areaId,
+    glb: `${b}/${id}.glb`,
+    albedo: `${b}/${id}_albedo.png`,
+    normal: `${b}/${id}_normal.png`,
+    orm: `${b}/${id}_orm.png`,
+    replaces,
+  };
+}
+
+export const HALL_PILLARS_ASSET: BlenderAssetDef = def('hall_pillars', 'pillars', '4', [
+  'pillars_gilded_columns',
+  'pillars_floor_sandstone',
+]);
+
+export const TREASURY_ASSET: BlenderAssetDef = def('treasury', 'treasury', '4a', [
+  'treasury_chests_wood',
+  'treasury_chests_bronze',
+  'treasury_chests_iron',
+  'treasury_gold_offerings',
+]);
+
+/** Still cameras of the two approved pictures, copied from world/layout.json (P04, P05); a unit test holds them equal. */
+export const PILLARS_TREASURY_STILL_CAMERAS = {
+  'pillars.s04': { areaId: '4', p: [-0.003, -2.114, -27.067], lookAt: [0.016, -1.109, -37.017], vfovDeg: 53.27 },
+  'treasury.s05': { areaId: '4a', p: [6.0, -2.124, -38.004], lookAt: [13.868, -2.733, -44.146], vfovDeg: 50.0 },
+} as const satisfies Record<
+  string,
+  { areaId: string; p: readonly [number, number, number]; lookAt: readonly [number, number, number]; vfovDeg: number }
+>;
+
+export type PillarsTreasuryStillView = keyof typeof PILLARS_TREASURY_STILL_CAMERAS;
+
+/** The two reads a load needs; tests pass their own, the browser gets the default. */
+export interface BlenderAssetIo {
+  readonly loadGlb: (url: string) => Promise<THREE.Object3D>;
+  readonly loadTexture: (url: string) => Promise<THREE.Texture>;
+}
+
+export interface LoadedBlenderAsset {
+  readonly def: BlenderAssetDef;
+  readonly object: THREE.Object3D;
+  readonly material: THREE.MeshStandardMaterial;
+  readonly triangles: number;
+  readonly drawCalls: number;
+  readonly hidden: readonly THREE.Object3D[];
+  readonly dispose: () => void;
+}
+
+/** Browser reads; null where there is no document (unit tests under node), which means "keep the code-built unit". */
+export function defaultBlenderAssetIo(): BlenderAssetIo | null {
+  if (typeof document === 'undefined') return null;
+  const gltf = new GLTFLoader();
+  const tex = new THREE.TextureLoader();
+  return {
+    loadGlb: async (url) => (await gltf.loadAsync(url)).scene,
+    loadTexture: (url) => tex.loadAsync(url),
+  };
+}
+
+function triangleCount(g: THREE.BufferGeometry): number {
+  if (g.index) return g.index.count / 3;
+  const pos = g.attributes.position;
+  return pos ? pos.count / 3 : 0;
+}
+
+/** Reads one asset whole. Throws when any file is missing or the GLB holds no mesh; it never half-loads. */
+export async function loadBlenderAsset(d: BlenderAssetDef, io: BlenderAssetIo): Promise<LoadedBlenderAsset> {
+  const [object, albedo, normal, orm] = await Promise.all([
+    io.loadGlb(d.glb),
+    io.loadTexture(d.albedo),
+    io.loadTexture(d.normal),
+    io.loadTexture(d.orm),
+  ]);
+  // glTF texture coordinates run top row first.
+  for (const t of [albedo, normal, orm]) {
+    t.flipY = false;
+    t.anisotropy = 8;
+    t.needsUpdate = true;
+  }
+  albedo.colorSpace = THREE.SRGBColorSpace;
+  normal.colorSpace = THREE.NoColorSpace;
+  orm.colorSpace = THREE.NoColorSpace;
+
+  const material = new THREE.MeshStandardMaterial({
+    name: `${d.id}_baked_pbr`,
+    map: albedo,
+    normalMap: normal,
+    aoMap: orm,
+    roughnessMap: orm,
+    metalnessMap: orm,
+    roughness: 1.0,
+    metalness: 1.0,
+  });
+
+  let triangles = 0;
+  let drawCalls = 0;
+  const geometries: THREE.BufferGeometry[] = [];
+  object.traverse((o) => {
+    o.userData = {
+      ...o.userData,
+      unit: d.unit,
+      areaId: d.areaId,
+      kind: 'blender-asset',
+      blenderAsset: d.id,
+      standin: false,
+      isStandIn: false,
+    };
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    mesh.material = material;
+    triangles += triangleCount(mesh.geometry);
+    drawCalls += 1;
+    geometries.push(mesh.geometry);
+  });
+  if (drawCalls === 0) throw new Error(`${d.glb} holds no mesh`);
+  object.name = `blender_asset_${d.id}`;
+
+  return {
+    def: d,
+    object,
+    material,
+    triangles,
+    drawCalls,
+    hidden: [],
+    dispose: () => {
+      for (const g of geometries) g.dispose();
+      material.dispose();
+      albedo.dispose();
+      normal.dispose();
+      orm.dispose();
+    },
+  };
+}
+
+/**
+ * Loads the asset and, only on a clean load, adds it to the unit's group and hides the code-built meshes it replaces.
+ * On any failure the group is left untouched and null comes back (the fallback is the unit as built in code).
+ */
+export async function attachBlenderAsset(
+  group: THREE.Group,
+  d: BlenderAssetDef,
+  io: BlenderAssetIo | null,
+): Promise<LoadedBlenderAsset | null> {
+  if (!io) return null;
+  let asset: LoadedBlenderAsset;
+  try {
+    asset = await loadBlenderAsset(d, io);
+  } catch (err) {
+    console.warn(`[${d.unit}] Blender asset "${d.id}" not loaded; the code-built unit stays. ${String(err)}`);
+    return null;
+  }
+  const hidden: THREE.Object3D[] = [];
+  group.traverse((o) => {
+    if (d.replaces.includes(o.name)) {
+      o.visible = false;
+      o.userData = { ...o.userData, replacedByBlenderAsset: d.id };
+      hidden.push(o);
+    }
+  });
+  group.add(asset.object);
+  return { ...asset, hidden };
+}

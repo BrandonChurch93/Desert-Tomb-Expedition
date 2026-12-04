@@ -17,6 +17,13 @@ import {
   type PillarsTier,
 } from './spec';
 import { createPillarsTextureAtlas } from './textures';
+import {
+  attachBlenderAsset,
+  defaultBlenderAssetIo,
+  HALL_PILLARS_ASSET,
+  type BlenderAssetIo,
+  type LoadedBlenderAsset,
+} from '../pillarsTreasury/blenderAssets';
 
 const FLICKER_STREAM = hashString('pillars.oilTrough.flicker');
 
@@ -29,6 +36,8 @@ export interface PillarsBuildOptions {
   readonly beamActive?: boolean;
   /** Whether the roof hole uses escape moonlight instead of way-in daylight (defaults to false). */
   readonly escapeNight?: boolean;
+  /** Reads for the Blender-built columns, lintels, floor and wall reliefs; false keeps the code-built unit. Default: the browser's own. */
+  readonly blenderAssets?: BlenderAssetIo | false;
 }
 
 export interface PillarsBudgetStats {
@@ -52,6 +61,9 @@ export interface PillarsUnitResult {
   readonly setFarDoorOpen: (progress: number) => void;
   readonly setMirrorAngle: (index: number, yawRad: number) => void;
   readonly setEscapeNight: (isNight: boolean) => void;
+  /** Resolves true once the Blender-built asset stands in the group, false when the code-built unit stays (fallback). */
+  readonly blenderReady: Promise<boolean>;
+  readonly getBlenderAsset: () => LoadedBlenderAsset | null;
 }
 
 /**
@@ -265,7 +277,19 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     applyLightingAndEffects(lastTime);
   };
 
+  let blenderAsset: LoadedBlenderAsset | null = null;
+  let disposed = false;
+  const blenderIo = options.blenderAssets === false ? null : (options.blenderAssets ?? defaultBlenderAssetIo());
+  const blenderReady = attachBlenderAsset(group, HALL_PILLARS_ASSET, blenderIo).then((asset) => {
+    if (asset && disposed) asset.dispose();
+    blenderAsset = disposed ? null : asset;
+    return blenderAsset !== null;
+  });
+
   const dispose = (): void => {
+    disposed = true;
+    blenderAsset?.dispose();
+    blenderAsset = null;
     for (const d of built.disposables) d.dispose();
     materials.dispose();
     atlas.dispose();
@@ -283,6 +307,8 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     setFarDoorOpen,
     setMirrorAngle,
     setEscapeNight,
+    blenderReady,
+    getBlenderAsset: () => blenderAsset,
   };
 }
 
