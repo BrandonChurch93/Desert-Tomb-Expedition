@@ -90,6 +90,8 @@ def hammer_tile(arr):
     # round 17, take 4 again (no new take): less its blur over 22 px, between round 16's two tries (12 px: facets' share 0.130; 40 px:
     # 0.333). A blur over 22 px lets 0.82 of the 20 to 45 mm band through (12 px: 0.40), so the wavy ground comes back in part:
     # facets' share 0.240, marks 6.6 across and 6.2 up mm (the sheet: 0.233, 8.1, 6.0; measure_gold_grain.py on the maps still).
+    # round 18: the sheet is drawn out sideways on the figure by 1.23 (bake_king7.py, HAMMER_ACROSS); the dents' rows then enter the
+    # 20 to 45 mm band (facets' share 0.382 at 22 px), so the blur is taken over 15 px: 0.318, marks 7.3 across and 6.3 up mm.
     fine = relief(arr, FINE_OVER, FINE_SOFT)
     broad = relief(arr, 400.0, BROAD_SOFT)
     rub = np.clip(0.5 + 0.6 * (fine - 0.5) + 0.7 * (broad - 0.5), 0.0, 1.0)

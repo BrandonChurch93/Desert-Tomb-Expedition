@@ -70,6 +70,7 @@ GASH_LIP_LIN = (1.0, 0.80, 0.42)                           # bare rubbed metal o
 # round 18: the gold sheet is drawn out sideways on the figure (the sheet's marks are 8.1 mm across and 6.0 mm up; laid square they
 # came to 6.6 and 6.3): the repeat's breadth over its height.
 HAMMER_ACROSS = float(os.environ.get("K7_HAMMER_ACROSS", "1.23"))
+# round 18: depth 0.72 mm and roughness swing 0.25 (round 17: 1.2 mm and 0.42 gave a swing of 0.0958 once the sheet was drawn out; now 0.0542)
 HAMMER_DEPTH, HAMMER_ROUGH = float(os.environ.get("K7_HAMMER_DEPTH", "0.00072")), float(os.environ.get("K7_HAMMER_ROUGH", "0.25"))  # round 16, take 4: 1.1 mm and 0.38 (swing 0.035 -> 0.058, the sheet's 0.059; round 15, take 3: 0.5 mm and 0.22).  the gold sheet's marks: their depth (metres, full swing) and the roughness's swing (round 12, take 1: 0.0004 and 0.10, which read smooth in the hall)
 # round 13: the lid line (the sheet's is 0.82 of the lid's light, the mesh's groove gave 0.91): the build gives each lid vertex
 # its height over the line (k7_ld, in the lid's half heights) and the line's weight (k7_lw); the line is carved into the normal
