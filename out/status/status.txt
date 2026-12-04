@@ -4,9 +4,9 @@ The build keeps running either way and does not wait for your answer.
 Status (Dec 4, 2026, 1:47 PM MT): Phase 3 (The look sample), in progress
 What landed:
 - The hall's lighting take is in: the fog-like glows beside the sand mound are gone and no web crosses a statue (MEASURED by its builder).
-- King 2's fifth and last take, attached, scored 3.5 and 3.8 with two blind reviewers; its second take stays the best (4.8 of 10, MEASURED).
-- Four builders started on other units: the walker's hands and tools, the scorpion, the camp as the outdoor look sample, and the escape test.
-- Round 18's two halves joined render the same as the lighting take attached (MEASURED); two blind reviewers have it now, result with the next status.
+- King 2's fifth and last take, attached, scored 3.5 and 3.8 with two blind reviewers, under a stricter brief than earlier takes; like-for-like numbers follow.
+- Six builders are on new work: the walker's hands, the scorpion, the camp, the escape test, and the hall's next round in two halves.
+- Round 18 of the hall, both halves joined, scored 4.8 and 5.2 by itself and 5.5 for closeness, under the same stricter brief (MEASURED).
 Attached: Desert Tomb Expedition - Work in Progress 239 - Round 18A Take 3 Gallery Look - 2720x1530.png (the hall from your look pick's camera with the new lighting take: work in progress, not judged; its statues are stand-ins; still missing: your picture's diagonal light shafts and dusty air, its smaller, darker plinths, and statues at its level); Desert Tomb Expedition - Look Pick - 2720x1530.png (your look pick, to set beside it); Desert Tomb Expedition - Work in Progress 240 - Round 18A Take 3 Gallery Test - 2720x1530.png (the same take from your scene picture's camera: work in progress, not judged); Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png (your scene picture, to set beside it); Desert Tomb Expedition - Work in Progress 241 - Rule 16 King 2 Take 5 Close Study - 2720x1530.png (King 2's fifth take: a stand-in in work; the robe's scales, the blue beard and the horned cap read; the face is small and mask-like, the hands and arms weak). The newest finished preview video is unchanged and not attached again.
 
 Phases remaining:
@@ -18,10 +18,10 @@ Phases remaining:
 
 Open items:
 - To my eye the hall reads flat beside your pictures: no diagonal light shafts or dusty air, a pale regular floor, wide plinths, weak statues.
-- King 2 has used its five takes and moved between 3.5 and 4.8 of 10; no further statue take starts before your answer above.
+- My mistake: I rebuilt the reviewers' brief with an added strictness line; these scores do not compare with earlier ones. A like-for-like re-run follows.
 - Review stop 1 and the quality clock wait: the statues' row, the scorpion and the hands are stand-ins; 6 of 101 parts are built (MEASURED).
-- This status is late: my working memory was cut at about 1:30 PM MT, and the re-reading and four briefs came first. Sound stays stopped.
+- This status is late: my working memory was cut at about 1:30 PM MT, and the re-reading and builders' briefs came first. Sound stays stopped.
 Score: none yet. No unit has been judged, so there is no lowest unit. The aim is 9, the minimum 7.
 Quality hours: 0.00 used of 36, 36.00 left. The clock is not started: it starts when the first unit has no stand-in left in it. Half is held back for the finished film: until the build team has finished, 18.00 hours may be used, and 18.00 of those are left. (last tick Dec 4, 2026, 1:47 PM MT)
 Renders / ElevenLabs credits used: no film render yet; sound buying is stopped on your word of Dec 3, 2026; 2,085 credits spent of the first cap of 3,000 (MEASURED from the ledger at 1:42 PM MT).
-Links: https://github.com/BrandonChurch93/Desert-Tomb-Expedition, branch main, commit 90ccc49; the working copy, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q; the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ
+Links: https://github.com/BrandonChurch93/Desert-Tomb-Expedition, branch main, commit e1caae9; the working copy, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q; the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ
