@@ -893,17 +893,17 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder` (own machine): Gallery surface r6 (`752d1f98`, neutral limestone plinths/flagstones, feathered sand blend, wind ripples, weathered ceiling, 12-box dE 7.99 on look) merged; idle ready.
+- `/root/gallery_bay1_blender_builder` (own machine): running Gallery surface r7 (`agent/gallery-surface-r7`: crisp rectangular ashlar flagstones L~46, soft organic sand dunes, chipped beveled plinths, gilded capital relief) to ~5:44 AM MT.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
 - `/root/ruling_audit_and_gate_builder` (own machine): Task 38 (`5f604001`, 531/531 tests PASS, gate 26 PASS/0 FAIL, look 15p/12b dE 7.88/7.76, test 10.32/9.65 from darker floor L) merged; idle ready.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): Pillars & Treasury r2 (`7262362`) & World VFX Polish r1 (`4009d76`, pure `src/`, soft motes/webs/flames, 394/394 tests, dist-check PASS) DONE; idle ready.
 - `/root/king2_mpfb_figure_builder` (own machine): room-adjacency visibility culling (`bbfa6359`, pure `src/`, 3.01M->89.7k tris from camp, 80/80 pixels identical, 504/504 tests) merged; idle ready.
-- `/root/king6_mpfb_figure_builder` (own machine): Gallery kings r6 (`07ddf9c7`, King 3/6 blow-out fixed, King 2 gold restored, cavity patina, 531/531 tests) merged; idle ready.
+- `/root/king6_mpfb_figure_builder` (own machine): running Gallery kings r7 (`agent/gallery-kings-r7`: fractured grey-tan plinth-stone rubble under King 3, deeper antique gold patina/cavity contrast) to ~5:44 AM MT.
 - `/root/king3_mpfb_figure_builder` (own machine): Gallery kings smooth satin-gold + sharp cloisonne inlay r2b (`8f65614e`, 506/506 tests) merged onto `main`; idle ready.
-- `/root/gallery_architecture_builder` (own machine): Gallery light/air r6 (`74432c40`, 12-box dE 8.68->8.40 / 8.95->8.68, softer wider haze, billowy mist, 531/531 tests) merged; idle ready.
+- `/root/gallery_architecture_builder` (own machine): running Gallery light/air r7 (`agent/gallery-light-air-r7`: warm golden-amber dust mist, legible jagged ceiling crack with dusted lip, organic flames, irregular webs) to ~5:44 AM MT.
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; f18 addendum 2 (`6bb12002`) all green on room-culled `4ad6006`: walk 20/20, seal 18/18, rooms 56/56, messages 51/51 (4x faster); idle ready.
-- `/root/king8_mpfb_figure_builder` (own machine): `king7` face & blade clearance r5 (`ba3be6af`, smooth symmetrical MPFB face, blades clear of chin/jaw) merged onto `main`; idle ready.
+- `/root/king8_mpfb_figure_builder` (own machine): running `king7` sculpt r7 (`agent/king7-sculpt-r7`: sharper Egyptian facial planes, sculpted arms/shoulders, deeper embossed robe relief & patina) to ~5:44 AM MT.
 - `/root/king4_mpfb_figure_builder` (own machine): Preview 03 (`b33e9ce2`, 33s 1280x720 30fps silent unified 9-area walk clip, sha256 verified) landed; idle ready.
 
 ## Rounds
@@ -1786,6 +1786,7 @@ none
   - 5:13 AM MT: merged Gallery kings r6 (07ddf9c7: King 3/6 blow-out fixed, King 2 gold, cavity patina, 531/531 tests) onto main; waiting on surface r6.
   - 5:14 AM MT: merged Gallery surface r6 (752d1f98, look 12-box dE 7.99); all 3 r6 branches unified on main; dispatched Task 38 unified stills & CIE Lab check.
   - 5:26 AM MT: merged Task 38 (5f604001, 531/531 tests, gate 0 FAIL); r6 look 12-box dE 7.76 (down -0.92), test 9.65 (+0.70 from darker floor L 38.5 vs 53.4); spawning 2 blind reviewers.
+  - 5:28 AM MT: r6 blind reviews (5f604001): 5.5-6.0/10 vs S08, 5.0-5.5/10 standalone (up from 5.0); look 12-box dE 7.76; dispatched 4 parallel r7 fixes with CIE Lab targets.
 
 ## From planning (Dec 1, 2026)
 

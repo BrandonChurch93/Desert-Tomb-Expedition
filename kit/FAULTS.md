@@ -146,3 +146,12 @@ Remaining active faults dispatched to Round 5 (targeting 7+/10):
   - `gallery-r6-2`: Sharp cookie-cutter sand-to-flagstone boundary, overly red-brown coarse sand (floor chroma 44.89 vs ref 30.31), and lost neutral stone (1.59% vs ref 9.07%/5.56%).
   - `gallery-r6-3`: Missing visible jagged dark ceiling crack above the falling sand stream; ceiling stars read too evenly lit/pristine toward the far end.
   - `gallery-r6-4`: Smooth plastic-brass gold on statues/columns lacking cavity AO and micro-roughness patina; thin linear volumetric rays and flat uniform floor sparks.
+
+## Gallery Round 6 unified review (`5f604001`, Dec 4, 2026, 5:28 AM MT)
+- Measured CIE Lab (`tools/patch-compare.mjs`): `gallery.look` vs `LOOK` 15-patch dE 7.88 (-1.08), 12-box dE 7.76 (-0.92 from r5 8.68, -3.14 from r4 10.9), mean chroma 25.79 (ref 24.94), warm chroma 36.40 (ref 34.26), blue 0.31% (ref 0.37%); `gallery.test` vs `S08` 15-patch dE 10.32 (+0.74), 12-box dE 9.65 (+0.70 — caused by darker limestone floor L 38.47 vs S08 53.41), warm chroma 36.10 (ref 34.60).
+- Blind reviewers (`blind_reviewer_9` & `blind_reviewer_10`, ESTIMATED): `5.5/10` & `6.0/10` vs `S08`, `5.0/10` & `5.5/10` standalone (up from `5.5/10` & `5.0/10` in r5).
+- Consensus severe faults for Round 7:
+  - `gallery-r7-1`: Wavy blobby flagstone cracks & dark floor luminance (38.5 vs S08 53.4) + corrugated sine-wave sand drifts + sharp-edged CG concrete plinth cubes.
+  - `gallery-r7-2`: Cool grey-white ground mist (too desaturated vs warm amber dust), missing legible dark jagged ceiling fissure (needs subtle dusted lip beside fissure), stiff teardrop torch flames, uniform white cobweb V-drapes.
+  - `gallery-r7-3`: Yellow-beige rubble under King 3 (should match fractured grey-tan weathered plinth stone) + smooth plastic-brass statue patina lacking cavity/micro-roughness depth.
+  - `gallery-r7-4`: Foreground right statue (`king7`) overly smooth mannequin face/arms & flat robe relief needing sharper Egyptian facial planes and deeper embossed normal relief.
