@@ -20,7 +20,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (5) The walk helper's ten open points: ruled on by the lead, or mailed to the manager where a rule of addendum 006 is the manager's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Whether the steps before the cards of 12:48, 1:00, 1:17, 1:29, 6:41 and 9:37 AM MT ran before or after their cuts: looked up in the chat's record.
-  - (11) The eightieth status: the last message of its turn, with the clock's tick, by 5:42 AM MT (30 minutes after the seventy-ninth's tick) and no sooner than 5:22 AM MT.
+  - (11) The eighty-first status: the last message of its turn, with the clock's tick, by 6:11 AM MT (30 minutes after the eightieth's tick) and no sooner than 5:51 AM MT.
   - (17) Kept, not yet shown to Brandon: the bay's flame close and King 1 close of follow-up 27, King 2's face and world still, King 6's world still, closes of Kings 3 and 7, the architecture's broken plinth, older ones.
   - (19) Stills kept, unopened: clays and maps of Kings 2, 3, 6 and 7, King 3's feet, the audit's close of King 1 of task 20, the architecture's close of King 3, older closes and renders.
   - (22) The still tool rebuilds `dist/` only when `src/` changes (MEASURED by two builders): mended in task 10; until then every builder builds fresh before each still; whether earlier stills of the hall were stale: UNKNOWN.
@@ -392,6 +392,7 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 - Dec 4, 2026, 4:20 AM MT (Status 77): Work in Progress 164 (Unified Round 4 Gallery Look, 2720x1530, `4ccd4734`), Work in Progress 165 (Unified Round 4 Gallery Test, 2720x1530, `4ccd4734`), Work in Progress 166 (Foreground Right Statue Sculpted Bare Feet Close, 2720x1530, `be055ee7`), Work in Progress 167 (Unified First-Person Hands and Torch Pool, 2720x1530, `cfea1c8`), and Look Pick (`LOOK`, 2720x1530).
 - Dec 4, 2026, 4:44 AM MT (Status 78, unified r5 `fbe0f3c`): Work in Progress 168 (Gallery r5 granular sand, navy ceiling, aged murals `eaf4f35b`), Work in Progress 169 (Gallery r5 feathery light shafts & soft sand cone `a3433367`), Work in Progress 170 (Gallery r5 warm sandstone rubble & kings `35110ccb`), Work in Progress 171 (foreground right statue smooth face & clear blades `ba3be6af`), and Look Pick (`LOOK`).
 - Dec 4, 2026, 5:12 AM MT (Status 79, `39835e6`): Work in Progress 172 (Unified r5 Gallery look `40e51a15`, 12-box dE 8.68), Work in Progress 173 (Unified r5 Gallery test `40e51a15`, 12-box dE 8.95), Work in Progress 174 (Gallery r6 softer volumetric haze & billowy mist `74432c40`, 12-box dE 8.40), and Look Pick (`LOOK`).
+- Dec 4, 2026, 5:41 AM MT (Status 80, `659f3ea` + `62a903c9`): Work in Progress 175 (Unified r6 Gallery look `5f604001`, 12-box dE 7.76), Work in Progress 176 (Unified r6 Gallery test `5f604001`, 5.5-6.0/10 blind), Work in Progress 177 (Gallery r7 jagged ceiling fissure & warm amber mist `62a903c9`, 12-box dE 7.42), Work in Progress 178 (Gallery r7 ashlar flagstones, organic sand & chipped plinths `659f3ea`, 12-box dE 7.20/8.25), and Look Pick (`LOOK`).
 
 ## Clock
 
@@ -893,7 +894,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder` (own machine): running Gallery surface r7 (`agent/gallery-surface-r7`: crisp rectangular ashlar flagstones L~46, soft organic sand dunes, chipped beveled plinths, gilded capital relief) to ~5:44 AM MT.
+- `/root/gallery_bay1_blender_builder` (own machine): Gallery surface r7 (`659f3ea`, rectangular ashlar flagstones, soft organic sand, chipped plinths, 12-box dE 7.20/8.25) merged; idle ready.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
 - `/root/ruling_audit_and_gate_builder` (own machine): Task 38 (`5f604001`, 531/531 tests PASS, gate 26 PASS/0 FAIL, look 15p/12b dE 7.88/7.76, test 10.32/9.65 from darker floor L) merged; idle ready.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
@@ -1788,6 +1789,7 @@ none
   - 5:26 AM MT: merged Task 38 (5f604001, 531/531 tests, gate 0 FAIL); r6 look 12-box dE 7.76 (down -0.92), test 9.65 (+0.70 from darker floor L 38.5 vs 53.4); spawning 2 blind reviewers.
   - 5:28 AM MT: r6 blind reviews (5f604001): 5.5-6.0/10 vs S08, 5.0-5.5/10 standalone (up from 5.0); look 12-box dE 7.76; dispatched 4 parallel r7 fixes with CIE Lab targets.
   - 5:40 AM MT: merged Gallery light/air r7 (62a903c9: jagged ceiling fissure, warm amber mist, dusty webs, look 12-box dE 7.42) onto main; 3 other r7 branches running.
+  - 5:41 AM MT: merged Gallery surface r7 (659f3ea, 12-box dE 7.20/8.25); prepared Status 80 (WIP 175-178 + LOOK); waiting on kings r7 & king7 sculpt r7.
 
 ## From planning (Dec 1, 2026)
 
