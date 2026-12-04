@@ -871,7 +871,7 @@ none
 
 ## Open items
 
-- The lead's disk: 20 GB, 890M free at 8:29 AM MT, Dec 4 after pruning 895 MB (delivered attach copies, completed blind-review copies, dist/); planning untouched.
+- The lead's disk: 20 GB, 433M free at 10:08 AM MT, Dec 4 after pruning 332 MB (delivered attach copies, completed blind-review copies, sound-tmp scratch); planning untouched.
 - The picture generator's row of `ASSETS.md` holds UNKNOWN ("Tool record"). If it still does when a review stop is first delivered, the block of that stop names it in one line, with no question.
 - Addendum 006, rule 14: the walk table's rows of its rules 11 and 12, and the check of cues never bought, stand on `agent/walk-cues-006` (`bbfeb1b`), not on `main`; open until that branch is read and taken.
 - Addendum 006, rule 16: each status until the bay is whole shows the bay's newest still at the look view with `LOOK` as a file of its own, named work in progress, and says in one line what is missing.
@@ -1845,6 +1845,8 @@ none
   - 9:57 AM MT: King 7 Take 5 (571f4679) blind 6.0/5.5 vs T-E; merged best of 5 Take 4 (167c9863, 6.0/6.0) onto main; dispatched King 6 (left_2) rule-16 Take 1 vs T-E.
   - 9:58 AM MT: merged Gallery r13 atmosphere (1a338419: wide soft volumetric scatter, delicate gossamer webs, visible dark ceiling crack, 531/531 tests); waiting on r13 floor/ceiling (~10:04).
   - 9:59 AM MT: merged Gallery r13 floor/ceiling/plinth (12d4995: sandy crevices, dusty navy ceiling, fine plinths, test dE 7.45/6.25 record); dispatched Task 45 unified r13 + King 7 Take 4; Status 92 (9:59 AM MT).
+  - 10:07 AM MT: compaction, the seventy-seventh; the picture check passed. Cut ~10:07 AM MT, Dec 4, after Status 92 (e2cc392) and Task 45 dispatch; card read whole first.
+  - 10:08 AM MT: freed 332 MB on lead disk (now 433 MB free): removed delivered out/work/attach/* copies, completed out/work/blind_* review copies, and out/work/sound-tmp scratch; planning untouched.
 
 ## From planning (Dec 1, 2026)
 
