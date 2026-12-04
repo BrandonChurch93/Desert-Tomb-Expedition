@@ -69,7 +69,7 @@ const FAN_FRAG = /* glsl */ `
     float r2 = 0.5 + 0.5 * cos(rayAngle * 39.0 - uSeed * 1.7 - t * 0.818);
     float r3 = 0.5 + 0.5 * sin(rayAngle * 11.5 + uSeed * 4.1 + t * 0.371);
     float streakCore = pow(clamp(r1 * 0.58 + r2 * 0.27 + r3 * 0.15, 0.0, 1.0), 1.30);
-    float rays = 0.5 + 0.8 * streakCore;
+    float rays = 0.78 + 0.36 * streakCore;
 
     vec3 w = vWorldPos * 1.05;
     float dust = 0.64
@@ -261,7 +261,7 @@ const ROLLING_DUST_FRAG = /* glsl */ `
 
 // --- 4. Deterministic low near-field drifting embers (LOOK foreground sparks near plinths & flagstones) ---
 
-const NEAR_EMBER_COUNT = 140;
+const NEAR_EMBER_COUNT = 230;
 
 const EMBER_VERT = /* glsl */ `
   attribute vec3 aBasePos;
@@ -296,7 +296,7 @@ const EMBER_VERT = /* glsl */ `
     // no two alike: each spark has its own brightness and size
     float own = fract(p * 3.17);
     float big = fract(p * 7.31);
-    vGlow = uFireGain * lifeFade * pulse * (0.22 + 0.78 * own * own);
+    vGlow = uFireGain * lifeFade * pulse * (0.42 + 0.9 * own);
     vTilt = sin(p * 3.7) * 0.45;
 
     vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);

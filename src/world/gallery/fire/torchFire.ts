@@ -123,7 +123,7 @@ const FLAME_FRAG = /* glsl */ `
     float finger = 0.5 + 0.5 * sin(vAngle * 4.0 + vH * 5.2 - ph * 1.85);
 
     // Soft feathered organic Fresnel contour with AdditiveBlending -> zero hard petal silhouettes
-    float edgeSoft = pow(clamp(ndv, 0.0, 1.0), 2.15) * (0.74 + 0.42 * wisp);
+    float edgeSoft = pow(clamp(ndv, 0.0, 1.0), 1.5) * (0.7 + 0.5 * wisp);
 
     // Yellow-white heart -> luminous orange mid-body -> red ONLY at the tips (thermalH > 0.64)
     float thermalH = clamp(vH + (0.5 - wisp) * 0.34 - (finger - 0.5) * 0.16, 0.0, 1.0);
@@ -137,9 +137,9 @@ const FLAME_FRAG = /* glsl */ `
     // a ragged crown: uneven tongues round the flame, each with its own reach, shifting as it burns
     float jag = abs(sin(vAngle * 2.5 + uSeed * 3.1 + ph * 0.62)) - 0.55 + 0.35 * sin(vAngle * 5.0 - uSeed * 1.9 - ph * 1.13)
       + 0.26 * sin(vAngle * 9.0 + vH * 6.5 + uSeed * 4.7 - ph * 2.3);
-    float tipCut = vH + (wisp - 0.5) * 0.56 - (finger - 0.5) * 0.4 + jag * 0.5 * smoothstep(0.12, 0.66, vH);
+    float tipCut = vH + (wisp - 0.5) * 0.56 - (finger - 0.5) * 0.4 + jag * 0.62 * smoothstep(0.1, 0.6, vH);
     float baseFade = smoothstep(0.0, 0.10, vH);
-    float tipFade = 1.0 - smoothstep(0.32, 0.8, tipCut);
+    float tipFade = 1.0 - smoothstep(0.42, 0.66, tipCut);
     float alpha = edgeSoft * baseFade * tipFade * uOpacity;
     if (alpha < 0.008) discard;
 
@@ -446,7 +446,7 @@ export function createGalleryTorchFires(
       opacity: 0.94,
       offset: [0.002, 0.020, 0.002] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 2.15,
+      intensityScale: 1.7,
     },
   ];
 
@@ -517,7 +517,7 @@ export function createGalleryTorchFires(
         varying vec3 vViewDir;
         void main() {
           float ndv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
-          float halo = pow(clamp(ndv, 0.0, 1.0), 2.1) * uOpacity * 1.3;
+          float halo = pow(clamp(ndv, 0.0, 1.0), 2.6) * uOpacity * 0.8;
           if (halo < 0.002) discard;
           vec3 col = vec3(1.0, 0.56, 0.14) * halo;
           gl_FragColor = vec4(col, halo);
