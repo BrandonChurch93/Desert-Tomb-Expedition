@@ -888,6 +888,8 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 ## Running agents
 
+- `/root/blind_reviewer_3` (fresh blind reviewer, read-only): scoring unified Round 3b stills (`94ff270`) against `LOOK` & `S08` to ~3:36 AM MT.
+- `/root/blind_reviewer_4` (fresh blind reviewer, read-only): second independent blind review of unified Round 3b stills (`94ff270`) against `LOOK` & `S08` to ~3:36 AM MT.
 - `/root/gallery_bay1_blender_builder` (own machine): Gallery surface r3 (`e6512647`, clean columns/frescoes/grout/golden sand/plinths) merged onto `main`; idle ready.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
 - `/root/ruling_audit_and_gate_builder` (own machine): Task 34 (`cfea1c8`, 519/519 tests, dist-check PASS, gate 25 PASS/0 FAIL, 4 unified 2720x1530 stills verified) complete; idle ready.
@@ -896,7 +898,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/king2_mpfb_figure_builder` (own machine): room-adjacency visibility culling (`bbfa6359`, pure `src/`, 3.01M->89.7k tris from camp, 80/80 pixels identical, 504/504 tests) merged; idle ready.
 - `/root/king6_mpfb_figure_builder` (own machine): Gallery foreground kings r3 (`6abb7385`, satin antique gold + smooth King 1/8 planes) merged onto `main`; idle ready.
 - `/root/king3_mpfb_figure_builder` (own machine): Gallery kings smooth satin-gold + sharp cloisonne inlay r2b (`8f65614e`, 506/506 tests) merged onto `main`; idle ready.
-- `/root/gallery_architecture_builder` (own machine): running Gallery light/air r3b (`agent/gallery-light-air-polish-r3b` on unified `main`: soften sand stream from pole to powdery trickle + boost golden billowing floor haze) to ~3:28 AM MT.
+- `/root/gallery_architecture_builder` (own machine): Gallery light/air r3b (`94ff270`, soft powdery sand trickle + lifted golden floor haze) merged onto `main`; idle ready.
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; f18 addendum 2 (`6bb12002`) all green on room-culled `4ad6006`: walk 20/20, seal 18/18, rooms 56/56, messages 51/51 (4x faster); idle ready.
 - `/root/king8_mpfb_figure_builder` (own machine): Dig Camp & Tomb Front r3 (`9388fc33`, 51,522 tris, 22 draw calls, 389/389 tests, clean cliffs & guardians) DONE; idle ready.
 - `/root/king4_mpfb_figure_builder` (own machine): Preview 03 (`b33e9ce2`, 33s 1280x720 30fps silent unified 9-area walk clip, sha256 verified) landed; idle ready.
@@ -1759,6 +1761,7 @@ none
   - 3:08 AM MT: merged Gallery surface r3 (e6512647: clean hammered columns, muted frescoes/chevrons, soft floor grout, golden sand, warm plinths) onto main; prepared Status 74 (WIP 152-155, LOOK).
   - 3:12 AM MT: merged Gallery hero kings r3 (6abb7385: satin-patinated antique gold, smoother King 1/8 faces) onto main; waiting on light/air r3.
   - 3:14 AM MT: merged Gallery light/air r3 (4d92d0c: lit starry ceiling, gossamer webs, clean abyss, diagonal crack) onto main; dispatching r3b to soften sand stream & boost floor haze.
+  - 3:25 AM MT: merged Gallery light/air r3b (94ff270) onto main; spawned 2 fresh blind reviewers (blind_reviewer_3 & blind_reviewer_4) on unified r3b stills.
 
 ## From planning (Dec 1, 2026)
 
