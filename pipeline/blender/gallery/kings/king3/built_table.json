@@ -5,12 +5,12 @@
  "ray_tip_radius(from_fan_centre)": 0.1528,
  "ray_count": 17,
  "head_w(helmet_with_flaps)": 0.1132,
- "crown_base_y(helmet_brow_edge)": 0.8214,
+ "crown_base_y(helmet_brow_edge)": 0.8253,
  "helmet_top_y": 0.886,
  "helmet_flap_bottom_y": 0.7325,
  "eyes_y": 0.7994,
  "chin_y": 0.7235,
- "collar_top_y(centre)": 0.6763,
+ "collar_top_y(centre)": 0.688,
  "collar_bottom_y(centre, first teal)": 0.6701,
  "robe_neckline_top_y(straps)": 0.6933,
  "hem_bottom_y": 0.0764,
@@ -35,7 +35,7 @@
   0.664,
   0.672
  ],
- "shoulder_w(at 0.02H below shoulder top)": 0.3234,
+ "shoulder_w(at 0.02H below shoulder top)": 0.3231,
  "upper_arm_w(viewer_right, mid)": 0.0663,
  "upper_arm_w_own(viewer_right, mid)": 0.1206,
  "upper_arm_w(viewer_left, mid)": 0.0726,
@@ -403,9 +403,9 @@
     0.1859,
     0.1822,
     0.1766,
-    0.1693,
-    0.166,
-    0.1629,
+    0.1704,
+    0.1706,
+    0.165,
     0.1565
    ],
    "sheet_viewer_left_right": [
@@ -474,6 +474,10 @@
    0.0111,
    0.0184
   ],
+  "shoulder_outer_side_moved_out_H(viewer_left, viewer_right)": [
+   0.0073,
+   0.0
+  ],
   "shoulder_top_H": {
    "columns": [
     0.11,
@@ -505,11 +509,11 @@
     ]
    },
    "before_viewer_left": [
-    0.6795,
-    0.6758,
-    0.6709,
-    0.6609,
-    0.638
+    0.6796,
+    0.6761,
+    0.6722,
+    0.6656,
+    0.6542
    ],
    "before_viewer_right": [
     0.6796,
@@ -521,9 +525,9 @@
    "after_viewer_left": [
     0.6888,
     0.6848,
-    0.6769,
-    0.6654,
-    0.6432
+    0.677,
+    0.6649,
+    0.6434
    ],
    "after_viewer_right": [
     0.6907,
@@ -549,8 +553,8 @@
     0.0217
    ],
    "upperarm_r": [
-    0.0584,
-    0.0517,
+    0.0586,
+    0.0572,
     0.0571,
     0.0518,
     0.046
@@ -599,5 +603,5 @@
  "_spear_shaft_made_longer_m": 0.0905,
  "spear_shaft_w(perpendicular)": 0.0183,
  "_spear_lean_depth_deg(top toward the front)": 2.07,
- "_triangles": 43554
+ "_triangles": 43746
 }
