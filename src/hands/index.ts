@@ -4,3 +4,4 @@ export * from './tools';
 export * from './textures';
 export * from './geometry';
 export * from './models';
+export * from './loader';

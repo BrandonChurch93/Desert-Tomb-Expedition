@@ -472,6 +472,9 @@ def _add_forearm_apparel(hand_obj, side):
         for k, lp in enumerate(f_src.loops):
             f_dst.loops[k][uv_dst].uv = lp[uv_lay].uv
 
+    while len(hand_obj.data.materials) < 5:
+        hand_obj.data.materials.append(None)
+
     bm_merged.to_mesh(hand_obj.data)
     bm_merged.free()
     bm_add.free()
@@ -721,14 +724,15 @@ def _bake_pbr_atlas(hand_obj, mats):
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
-    scene.cycles.samples = 16
+    scene.cycles.samples = 8
     scene.cycles.use_denoising = False
     scene.render.bake.margin = 16
     scene.render.bake.use_clear = True
 
-    hand_obj.data.materials.clear()
-    for m in mats:
-        hand_obj.data.materials.append(m)
+    while len(hand_obj.data.materials) < len(mats):
+        hand_obj.data.materials.append(None)
+    for idx_m, m in enumerate(mats):
+        hand_obj.data.materials[idx_m] = m
 
     bpy.ops.object.select_all(action="DESELECT")
     hand_obj.select_set(True)
@@ -943,7 +947,7 @@ def _render_stills(arm_l, hand_l, arm_r, hand_r, pbr_mat):
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
-    scene.cycles.samples = 48
+    scene.cycles.samples = 32
     scene.cycles.use_denoising = True
     scene.render.resolution_x = 2720
     scene.render.resolution_y = 1530

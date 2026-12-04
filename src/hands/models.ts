@@ -14,6 +14,7 @@ import {
   transformGeometry,
 } from './geometry';
 import { HandsMaterialLibrary } from './textures';
+import { loadMpfbHandModel, type LoadedMpfbHand } from './loader';
 
 export const DEFAULT_HANDS_SEED = 20261202;
 
@@ -107,6 +108,7 @@ export interface ExplorerHandAsset extends BaseBuiltAsset {
     pinky: FingerJointRig;
   };
   setGrip: (pose: HandGripPose) => void;
+  readonly mpfbReady?: Promise<void>;
 }
 
 export interface ExplorerHandsPair {
@@ -115,6 +117,7 @@ export interface ExplorerHandsPair {
   right: ExplorerHandAsset;
   materials: HandsMaterialLibrary;
   ownsMaterials: boolean;
+  readonly handsReady?: Promise<void>;
   dispose: () => void;
 }
 
@@ -1221,7 +1224,18 @@ export function buildExplorerHand(options: ExplorerHandOptions): ExplorerHandAss
 
   const fingers = { thumb, index, middle, ring, pinky };
 
+  let currentPose: HandGripPose = options.initialPose ?? 'relaxed';
+  let loadedMpfb: LoadedMpfbHand | null = null;
+  let disposed = false;
+
+  // Collect procedural stand-in meshes so browser mode can hide them once the MPFB GLB loads.
+  const standInMeshes: THREE.Mesh[] = [];
+  root.traverse((obj) => {
+    if (obj instanceof THREE.Mesh) standInMeshes.push(obj);
+  });
+
   const setGrip = (pose: HandGripPose): void => {
+    currentPose = pose;
     const preset = GRIP_PRESETS[pose];
     const list = [index, middle, ring, pinky];
     for (let i = 0; i < list.length; i++) {
@@ -1235,10 +1249,31 @@ export function buildExplorerHand(options: ExplorerHandOptions): ExplorerHandAss
       mirror * preset.thumbBase[2],
     );
     thumb.mid.rotation.set(-preset.thumbMid, mirror * 0.25, 0);
+    loadedMpfb?.applyPose(pose);
   };
 
-  setGrip(options.initialPose ?? 'relaxed');
+  setGrip(currentPose);
   markBuilt(root, `explorer_hand_${side}`, { side });
+
+  let mpfbReady: Promise<void> | undefined;
+  if (typeof window !== 'undefined') {
+    mpfbReady = loadMpfbHandModel(side)
+      .then((mpfb) => {
+        if (disposed) {
+          mpfb.dispose();
+          return;
+        }
+        loadedMpfb = mpfb;
+        mpfb.applyPose(currentPose);
+        forearm.add(mpfb.group);
+        for (const m of standInMeshes) {
+          m.visible = false;
+        }
+      })
+      .catch((err) => {
+        console.warn(`[hands] failed to load MPFB hand_${side}.glb; keeping procedural fallback:`, err);
+      });
+  }
 
   return {
     root,
@@ -1250,7 +1285,11 @@ export function buildExplorerHand(options: ExplorerHandOptions): ExplorerHandAss
     toolMount,
     fingers,
     setGrip,
+    ...(mpfbReady ? { mpfbReady } : {}),
     dispose: () => {
+      disposed = true;
+      loadedMpfb?.dispose();
+      loadedMpfb = null;
       disposeRootGeometries(root);
       if (ownsMaterials) materials.dispose();
     },
@@ -1276,12 +1315,18 @@ export function buildExplorerHandsPair(options?: HandsBuildOptions): ExplorerHan
   root.add(right.root);
   markBuilt(root, 'explorer_hands_pair');
 
+  const handsReady =
+    left.mpfbReady || right.mpfbReady
+      ? Promise.all([left.mpfbReady, right.mpfbReady]).then(() => undefined)
+      : undefined;
+
   return {
     root,
     left,
     right,
     materials,
     ownsMaterials,
+    ...(handsReady ? { handsReady } : {}),
     dispose: () => {
       left.dispose();
       right.dispose();
