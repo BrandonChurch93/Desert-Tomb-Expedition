@@ -119,6 +119,15 @@ async function start() {
     // stills wait for the Blender-made parts of the blade bridge and the key room (or for their fallback)
     if (engine.blockout?.bridgeUnit?.blenderReady) await engine.blockout.bridgeUnit.blenderReady;
     if (engine.blockout?.keyroomUnit?.blenderReady) await engine.blockout.keyroomUnit.blenderReady;
+    if (engine.blockout?.scorpionRig?.heroReady) {
+      await engine.blockout.scorpionRig.heroReady;
+    }
+    if (engine.blockout?.handsPair?.handsReady) {
+      await engine.blockout.handsPair.handsReady;
+    }
+    if (engine.blockout?.heroToolsReady) {
+      await engine.blockout.heroToolsReady;
+    }
     if (mode === 'probe') console.info('[probe] thin in Phase 0: no probe is drawn yet; info(), still() and frame() work as in capture');
     return api;
   }

@@ -14,29 +14,23 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Quality check: not reached
 - Wake-up: paused at 3:41 PM MT on blocked turns; resume returned 409 RUN_ATTRIBUTION_UNAVAILABLE at 8:50 PM MT (`5dbbe003-4439-49f4-8420-344b8c6a1a21`); manager told; builders' reports wake turns.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) Next turn: review Task 26 (8/8 kings hall), Scorpion r2, MPFB hands, Hero Mask, Hero Tools, Burial Chamber, arch f15, King 2 f18, King 7 r19, headset f14.
+  - (1) Next turn: review Task 28 (arch 16164ee + Gallery motion clip), Burial r2, Camp r2, Headset f16, Pillars+Treasury r2, Bridge+Keyroom, Escape r2, Props r2, Ramp r1, Mummy r1.
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (4) Reports read against their commits, newest: the bay's (`b4fecd8`, `e89c9d5`), the audit's (`c853208`), the walk helper's (`bbfeb1b`), the kings' (`3c90bb8`, `012e15c`, `daf60e6`, `29cd7e0`), the architecture's (`6d23832`), the headset's (`9fc9382`).
   - (5) The walk helper's ten open points: ruled on by the lead, or mailed to the manager where a rule of addendum 006 is the manager's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Whether the steps before the cards of 12:48, 1:00, 1:17, 1:29, 6:41 and 9:37 AM MT ran before or after their cuts: looked up in the chat's record.
-  - (11) The sixty-second status: the last message of its turn, with the clock's tick, by 11:18 PM MT (30 minutes after the sixty-first's tick) and no sooner than 10:58 PM MT.
-  - (14) MPFB figures, 60 min each to ~9:55 PM MT: King 6 (f15), King 2 (f16, eye 0.164 d ruled), King 3 (r20, spear kept), King 7 (r17); next kings 4, 5, 8, mask `T-F`.
-  - (16) Gallery architecture: follow-up 13 to ~9:55 PM MT from `36fff1a`: lift soffits, ceiling/beams, right wall, far floor; gently lower plinth fronts, left wall; fix 3 dark lump edges; bake after maps.
+  - (11) The sixty-sixth status: the last message of its turn, with the clock's tick, by 12:16 AM MT (30 minutes after the sixty-fifth's tick) and no sooner than 11:56 PM MT.
   - (17) Kept, not yet shown to Brandon: the bay's flame close and King 1 close of follow-up 27, King 2's face and world still, King 6's world still, closes of Kings 3 and 7, the architecture's broken plinth, older ones.
-  - (18) Headset (`iwer` 2.9.2 emulator only): follow-up 13 to ~9:55 PM MT from `0df0ca2` (seal 18/18 passed): merge `a3ca19a`, re-run hands and messages part 3, checks; rulings owed on rows 1-2, escape sand.
   - (19) Stills kept, unopened: clays and maps of Kings 2, 3, 6 and 7, King 3's feet, the audit's close of King 1 of task 20, the architecture's close of King 3, older closes and renders.
-  - (21) The one light and join: Task 23 (`c525462e`) landed at `c7fe5b1`; Task 24 to ~10:20 PM MT pulls `a154f00`/`a57f55e`, cools pillars, lifts dust and bay-1 walls.
   - (22) The still tool rebuilds `dist/` only when `src/` changes (MEASURED by two builders): mended in task 10; until then every builder builds fresh before each still; whether earlier stills of the hall were stale: UNKNOWN.
   - (23) By the manager's mail of 6:57 AM MT and the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why to the manager.
-  - (24) Fire and lit air: `a154f00` (soft wide yellow-white hearts) and `a57f55e` (King 1 robe grooves) verified; follow-up 30 to ~10:20 PM MT adds diagonal light shafts and floor dust.
   - (27) Ruled: a king's colours are his sheet's; blue beside the fire is the one light's question (task 17, landed); second states, levels of detail and KTX2 wait for the lead's reading of the kit's budgets.
-  - (28) The disk: cleared 2:40 PM MT; next under 1,500 MB free: older status copies, package caches; only `main` and a landing's branch are fetched.
-  - (29) The working copy: put up Dec 3, 10:13 PM MT from `d33a87a`, unauthenticated check refused ('This artifact is private'); put up anew after the twelfth landing.
+  - (29) The working copy: put up Dec 3, 11:25 PM MT from `bb390b8`, unauthenticated check refused ('This artifact is private'); put up anew after the fourteenth landing.
 - Extensions: 0
 - Shared rules: `kit/shared/` copied from `studio-workflow` at commit: `f3d58b2`, by the planner. The Builder's own copy in Phase 0: done Dec 2, 2026, 5:41 PM MT, at commit `7921650`: five files unchanged, `PERPLEXITY-FACTS.md` not copied (addendum 001, Part E).
 - Review page: the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ (not published; made new at every phase gate; last put up Dec 2, 2026, 9:25 PM MT from commit `d025291`). The public review page on Vercel: none yet.
-- Live address: the working address, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q (private working copy, put up Dec 3, 2026, 10:13 PM MT from `d33a87a`, unauthenticated check refused). Nothing goes to Vercel before Brandon's go.
+- Live address: the working address, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q (private working copy, put up Dec 3, 2026, 11:25 PM MT from `bb390b8`, unauthenticated check refused). Nothing goes to Vercel before Brandon's go.
 - Repo: public. MEASURED by the planner, Dec 2, 2026, 5:32 AM MT. It stays public while the build runs (`repo.publicNote`).
 
 The "Build:" line takes one of three values: `not started`, `in progress`, `complete`. The "Opener hold:" line reads `not checked` until the opener check of Phase 0 has run, and from then on `none` or what the check holds back (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground truth, step 1). `npm run sound` makes no paid call unless it reads `none`.
@@ -380,6 +374,10 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 - Status 59 (Dec 3, 2026, 10:14 PM MT): `Work in Progress 101` (Gallery Hall, 7 MPFB kings + light shafts, `d33a87a`), `R2 1B` (`LOOK`), `Work in Progress 102` (King 4 in world), `Work in Progress 103` (King 8 in world), `Preview 02` (Blockout Walk).
 - Status 60 (Dec 3, 2026, 10:34 PM MT): `Work in Progress 104` (Gallery Hall, 7 MPFB kings + light shafts, `d33a87a`), `R2 1B` (`LOOK`), `Work in Progress 105` (King 5 final king in world, `91bca6b`), `Work in Progress 106` (Kings 7, 6, 3 in world, `d1a8664`), `Preview 02` (Blockout Walk).
 - Dec 3, 2026, 10:48 PM MT (Status 61): `Desert Tomb Expedition - Work in Progress 107 - Gallery Hall Architecture in the World - 2720x1530.png` (arch f15 `aa8488a`, ceiling/soffits matched to LOOK), `Desert Tomb Expedition - R2 1B - 2720x1530.png` (`LOOK`), `Desert Tomb Expedition - Work in Progress 108 - Hero Giant Scorpion Blender Render - 2720x1530.png` (Scorpion r2 `3671c2b`), `Desert Tomb Expedition - Work in Progress 109 - First-Person Player Hands Blender Render - 2720x1530.png` (MPFB player hands r1 `95696c9`), `Desert Tomb Expedition - Preview 02 - Blockout Walk - 1280x720.mp4`.
+- Dec 3, 2026, 10:59 PM MT (Status 62): `Desert Tomb Expedition - Work in Progress 110 - Gallery Hall All 8 Real Kings in the World - 2720x1530.png` (twelfth landing `b348fb5`, all 8/8 MPFB kings live), `Desert Tomb Expedition - R2 1B - 2720x1530.png` (`LOOK`), `Desert Tomb Expedition - Work in Progress 111 - Hero Giant Scorpion in the World - 2720x1530.png` (Scorpion r3 `768eece` with torchlight chitin sheen), `Desert Tomb Expedition - Work in Progress 112 - King 7 and King 6 Close in the World - 2720x1530.png` (King 7 r19 `9815250` + King 6), `Desert Tomb Expedition - Preview 02 - Blockout Walk - 1280x720.mp4`.
+- Dec 3, 2026, 11:12 PM MT (Status 63): `Work in Progress 113` (calibrated Gallery Hall architecture `45391db` with all 8 real kings), `Work in Progress 114` (MPFB first-person player hands r2 `79e6df3` gripping torch and pry bar), `Work in Progress 115` (Hero Interactive Tools `0ac59fe`: torch, pry bar, solar disc key), `Look Pick`, `Preview 02`.
+- Dec 3, 2026, 11:36 PM MT (Status 64): `Work in Progress 116` (16/16 real MPFB kings live in Gallery Hall `bb390b8`), `Work in Progress 117` (Hero Giant Scorpion r3 flanked by real golden kings in bays 7-8 `bb390b8`), `Work in Progress 118` (Burial Chamber hammered gold & sarcophagus Blender render `1830b8d`), `Look Pick`, `Preview 02`.
+- Dec 3, 2026, 11:46 PM MT (Status 65): `Desert Tomb Expedition - Work in Progress 119 - Gallery Hall Calibrated Architecture - 2720x1530.png` (arch f17 `16164ee`, all rows <= 0.56 L* of LOOK, DONE), `Desert Tomb Expedition - Work in Progress 120 - Hero Golden Pharaoh Mask Blender Render - 2720x1530.png` (Mask r2 `d0be1d6`, MPFB CC0, DONE), `Desert Tomb Expedition - Work in Progress 121 - Burial Chamber in the World - 2720x1530.png` (Burial r2 `4448d1b`, DONE), `LOOK`, and `Preview 02`.
 
 ## Clock
 
@@ -881,18 +879,18 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder` (own machine): MPFB player hands on `agent/hands-mpfb` at `95696c9` (never merged, 9,860 tris, 7 grips); round 2 to ~11:47 PM MT (darker skin, smooth knuckles).
+- `/root/gallery_bay1_blender_builder` (own machine): Tomb Props Kit r1 (`22ce90f`, 6 props, 12,312 tris, 386/386 tests) verified; r2 on `agent/props-blender` to ~12:25 AM MT (ancient patina, brush hand-grip, world dressing).
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
-- `/root/ruling_audit_and_gate_builder` (own machine): Task 26 landed (twelfth landing, 8/8 kings); Task 27 to ~11:56 PM MT (bays 5-8 real kings + Scorpion r3 + King 7 r19 + Hands).
+- `/root/ruling_audit_and_gate_builder` (own machine): Task 27 landed (`bb390b8`, 16/16 kings+Scorpion+Hands+Tools); Task 28 to ~12:25 AM MT (arch `45391db` + Gallery motion clip).
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
-- `/root/king7_mpfb_figure_builder` (own machine): King 7 r19 (`9815250`, facets 0.225, flush lids) DONE; pivoting to Hall of Pillars & Treasury (`SR1 04`, `SR2 05`) on `agent/pillars-treasury-blender` to ~11:54 PM MT.
-- `/root/king2_mpfb_figure_builder` (own machine): King 2 of `T-D`, MPFB route; `agent/king2-mpfb` at `e1e570f` (never merged); follow-up 18 to ~11:18 PM MT (merge main, 4th line, arm contrast).
-- `/root/king6_mpfb_figure_builder` (own machine): King 6 f16 (`d1a8664`) done; pivoting to Burial Chamber & Sarcophagus (`SR2 10`) on `agent/burial-blender` to ~11:36 PM MT.
-- `/root/king3_mpfb_figure_builder` (own machine): King 3 r21 (`8e6a154`) done; pivoting to Hero Golden Pharaoh Mask (`SR1 Anchor Mask`, MPFB base) on `agent/mask-blender` to ~11:28 PM MT.
-- `/root/gallery_architecture_builder` (own machine): gallery architecture; `agent/gallery-architecture` at `aa8488a` (never merged, ceiling/soffits on LOOK); follow-up 16 to ~11:42 PM MT (right wall/far floor).
-- `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; `agent/headset-session` at `0a811e8` (walk/seal pass, open-crate check caught); follow-up 15 to ~11:45 PM MT (mend & rooms 1-3).
-- `/root/king8_mpfb_figure_builder` (own machine): hero giant scorpion r3 (`768eece`) DONE; pivoting to Dig Camp & Tomb Front (`SR1 01`, `SR2 02`, `SR3 03`) on `agent/camp-blender` to ~11:51 PM MT.
-- `/root/king4_mpfb_figure_builder` (own machine): King 5 r2 (`91bca6b`) done; pivoting to hero interactive tools (torch, pry bar, solar disc) on `agent/tools-blender` to ~11:32 PM MT.
+- `/root/king7_mpfb_figure_builder` (own machine): Pillars & Treasury r1 (`554a3fd`, 20,296 tris, 392/392 tests) verified; r2 on `agent/pillars-treasury-blender` to ~12:20 AM MT (organic flames, soft sunbeam, warm treasury).
+- `/root/king2_mpfb_figure_builder` (own machine): Blade Bridge & Key Room r1 (`9a0b0927`, 19,978 tris, 399/399 tests) verified; r2 polish on `agent/bridge-keyroom-blender` to ~12:20 AM MT.
+- `/root/king6_mpfb_figure_builder` (own machine): Burial Chamber r2 (`4448d1b`, 5,148 tris, 9.34 MB, 397/397 tests) DONE; pivoting to Tomb Corridors & Thresholds (`agent/corridors-blender`) to ~12:45 AM MT.
+- `/root/king3_mpfb_figure_builder` (own machine): Hero Golden Pharaoh Mask r2 (`d0be1d6`, MPFB CC0, 18,338 tris, 1 draw call, 391/391 tests) DONE; pivoting to Burial Mummy & Treasure on `agent/mummy-burial-props` to ~12:45 AM MT.
+- `/root/gallery_architecture_builder` (own machine): Gallery arch f17 (`16164ee`, all rows <=0.56 L* of LOOK) DONE; pivoting to Entry Ramp (`SR3 03`) on `agent/ramp-corridors-blender` to ~12:40 AM MT.
+- `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; `agent/headset-session` at `2172760` (rooms 1-3 56/56 PASS, open-crate mend clean); f16 to ~12:35 AM MT on 13th landing.
+- `/root/king8_mpfb_figure_builder` (own machine): Dig Camp & Tomb Front r2 (`0c92f8f`, MPFB guardians, zero UV bleed, 385/385 tests) verified; r3 polish on `agent/camp-blender` to ~12:20 AM MT.
+- `/root/king4_mpfb_figure_builder` (own machine): Escape & Collapse r1 (`e32f745`, 7,918 tris, 386/386 tests) verified; r2 on `agent/escape-blender` to ~12:15 AM MT (merge main, warm chiseled ashlar, hide stand-in toppler).
 
 ## Rounds
 
@@ -1692,6 +1690,26 @@ none
   - 10:50 PM MT: verified & inspected Hero Giant Scorpion r3 (768eece, glossy bronze chitin + torch rim highlights, 15,996 tris, 385/385 tests, 2/2 sha256 match, DONE); pivoted builder to Dig Camp & Tomb Front (agent/camp-blender).
   - 10:55 PM MT: read step.py remove; 5/5 manifest sha256s matched in .perplexity/attachments; pruned 427 PNGs (1,612.1 MB freed; 2.5 GB free, list prune_attachments_dec3_2251.txt).
   - 10:55 PM MT: verified King 7 r19 (9815250, facets 0.225, flush lids, 4/4 sha256 match, DONE), pivoted to Hall of Pillars & Treasury; pushed twelfth gallery landing (1792f1b3, 8/8 real MPFB kings, 384/384 tests, dist-check PASS).
+  - 10:58 PM MT: verified King 2 f18 (65ce467, 4 forehead lines, arms 0.343/0.298, 391/391 tests, 4/4 sha256 match, DONE), pivoted to Blade Bridge & Key Room; redeployed private working copy from b348fb5 (unauth refused).
+  - 10:59 PM MT: prepared Status 62 (WIP 110-112: 8/8 real kings hall + Scorpion r3 in-world + King 7/6 close, LOOK, Preview 02); private copy live from b348fb5; 10/10 builders active.
+  - 11:00 PM MT: verified & inspected Hero Tools r1 (0ac59fe: Torch 3,984 tris, Pry Bar 3,796 tris, Solar Disc 4,640 tris, 387/387 tests, 3/3 sha256 match, DONE); added to Task 27; pivoted builder to Escape & Collapse (agent/escape-blender).
+  - 11:02 PM MT: verified & inspected Hero Mask r1 (eb529c1, MPFB CC0, 17,338 tris, 391/391 tests, 3/3 sha256 match); supplied r2 (side-flap star-net, mature weathered gold, bezel collar, clear world view).
+  - 11:05 PM MT: verified & inspected MPFB Hands r2 (79e6df3, 31,844 tris, smooth knuckles, grounded torch-lit skin, flush straps, 384/384 tests, 3/3 sha256 match, DONE); added to Task 27; pivoted builder to Tomb Props Kit (agent/props-blender).
+  - 11:09 PM MT: compaction, the sixty-seventh; the picture check passed. Cut ~11:05 PM MT, Dec 3, right after Hands r2 (79e6df3) done & Props Kit pivot; card read whole first.
+  - 11:10 PM MT: verified & inspected Camp/Front r1 (31c8818, 3/3 sha256, dispatched r2: MPFB guardians, UV bleed, cliffs, hide red bars) & Arch f16 (45391db, right wall 8.06/8.06, added to Task 27, dispatched f17).
+  - 11:10 PM MT: prepared Status 63 (WIP 113-115: calibrated 8-king hall 45391db, MPFB hands r2 in-world, Hero Tools beauty, LOOK, Preview 02); 2.0 GB free; 10/10 builders active.
+  - 11:14 PM MT: verified & inspected Burial Chamber r1 (1830b8d, 4,438 tris, 390/390 tests, 4/4 sha256 match); hammered gold & sarcophagus strong; dispatched r2 (organic trench flames, remove flat smoke quads, pier jambs).
+  - 11:25 PM MT: landed thirteenth gallery landing (bb390b8 from Task 27 fb566021: 16/16 real kings, Scorpion r3, MPFB Hands r2, Hero Tools r1, 388/388 tests, dist-check PASS, 4/4 sha256); redeployed private copy (unauth refused); dispatched Task 28.
+  - 11:27 PM MT: verified & inspected Escape & Collapse r1 (e32f745, 7,918 tris, 386/386 tests, 4/4 sha256 match); dispatched r2 (merge 16-king main, warm chiseled sandstone ashlar blocks, replace stand-in toppler).
+  - 11:35 PM MT: verified & inspected Pillars & Treasury r1 (554a3fd, 20,296 tris, 392/392 tests, 4/4 sha256 match); painted pillars strong; dispatched r2 (organic trough flames, soft sunbeam, warm treasury).
+  - 11:35 PM MT: prepared Status 64 (WIP 116-118: 16/16 real kings hall bb390b8, Hero Scorpion in 16-bay hall, Burial Chamber sarcophagus, LOOK, Preview 02); 10/10 builders active.
+  - 11:37 PM MT: verified & inspected Tomb Props Kit r1 (22ce90f, 6 props, 12,312 tris, 6 draw calls, 386/386 tests, dist-check PASS, 2/2 sha256 match); dispatched r2 (ancient patina, wire brush.glb to MPFB hands, dress chambers).
+  - 11:38 PM MT: verified & inspected Gallery Arch f17 (16164ee, assets 1f4563c: far floor 41.91, flame soffits 22.07, all rows <=0.56 L* of LOOK, 388/388 tests, 2/2 sha256, DONE); updated Task 28; pivoted to Entry Ramp (agent/ramp-corridors-blender).
+  - 11:39 PM MT: verified headset f15 (2172760, emulator iwer 2.9.2 only: open-crate check mended with 0 src/ faults, rooms 1-3 joined 56/56 PASS, 2/2 sha256 match); dispatched f16 on 13th landing (26cf04e).
+  - 11:41 PM MT: verified & inspected Hero Golden Pharaoh Mask r2 (d0be1d6, MPFB CC0, 18,338 tris, 1 draw call, raised bezels, star-net flaps, 391/391 tests, 3/3 sha256, DONE); pivoted to Burial Mummy & Treasure (agent/mummy-burial-props).
+  - 11:42 PM MT: compaction, the sixty-eighth; the picture check passed. Cut ~11:42 PM MT, Dec 3, right after Camp/Front r2 (0c92f8f) & Burial r2 (4448d1b) arrived; card read whole first.
+  - 11:44 PM MT: verified & inspected Burial Chamber r2 (4448d1b, 5,148 tris, 397/397 tests, DONE; pivoted to Corridors) & Camp/Front r2 (0c92f8f, MPFB guardians, zero UV bleed, 385/385 tests; dispatched r3 polish).
+  - 11:45 PM MT: verified & inspected Blade Bridge & Key Room r1 (9a0b0927, 19,978 tris, 399/399 tests, 4/4 sha256; dispatched r2); prepared Status 65 (WIP 119-121: arch f17, Mask r2, Burial r2, LOOK, Preview 02).
 
 ## From planning (Dec 1, 2026)
 
