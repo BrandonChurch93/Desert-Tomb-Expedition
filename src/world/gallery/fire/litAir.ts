@@ -61,7 +61,7 @@ const FAN_FRAG = /* glsl */ `
 
     // faint by the torch and the king behind it, strongest out over the aisle
     // round 15 take 2: the scatter hangs by the torches and the columns and never reaches the middle of the aisle
-    float apexFade = smoothstep(0.0, 0.3, down) * (1.0 - 0.4 * smoothstep(2.8, 3.5, abs(vWorldPos.x))) * smoothstep(0.3, 1.9, abs(vWorldPos.x));
+    float apexFade = smoothstep(0.0, 0.3, down) * (1.0 - 0.4 * smoothstep(2.8, 3.5, abs(vWorldPos.x))) * smoothstep(0.9, 2.7, abs(vWorldPos.x));
     // a long soft tail: the beam thins along its length and dies into the floor's haze, never at an edge
     // round 16: no glow hung in the air by a torch, only a faint long catch of light that thickens toward the floor
     float tailFade = 0.9 * smoothstep(0.08, 0.6, down) * exp(-down * 0.7) * (1.0 - smoothstep(0.3, 0.92, down)) * smoothstep(-3.5, -2.85, vWorldPos.y);
@@ -384,7 +384,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
         uTimeS: { value: 0 },
         uSeed: { value: tSeed },
         uFlicker: { value: 0 },
-        uOpacity: { value: isMidHall ? (t.side === 'right' ? 0.2 : 0.24) : 0.22 },
+        uOpacity: { value: isMidHall ? (t.side === 'right' ? 0.5 : 0.58) : 0.22 },
       },
       transparent: true,
       depthWrite: false,
