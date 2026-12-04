@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import * as THREE from 'three';
+import { isPartStandIn, resolveObjectPartId } from '../../parts/register';
 import layoutData from '../../../world/layout.json';
 import appConfig from '../../../config/showcase.json';
 import {
@@ -151,8 +152,9 @@ describe('Blender-built Hall of Pillars + Treasury assets', () => {
     expect(asset!.material.aoMap).toBe(asset!.material.roughnessMap);
     let flagged = 0;
     asset!.object.traverse((o) => {
-      expect(o.userData.standin).toBe(false);
-      expect(o.userData.isStandIn).toBe(false);
+      const expectedStandIn = isPartStandIn(resolveObjectPartId(o, 'blender_asset_pillars'));
+      expect(o.userData.standin).toBe(expectedStandIn);
+      expect(o.userData.isStandIn).toBe(expectedStandIn);
       expect(o.userData.unit).toBe('pillars');
       flagged += 1;
     });

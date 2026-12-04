@@ -10,6 +10,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { syncStandInFlags } from '../../parts/register';
 
 export const CORRIDORS_BASE_URL = '/assets/corridors';
 export const CORRIDORS_GLB = 'corridors_hero.glb';
@@ -94,7 +95,7 @@ export async function loadCorridors(options: LoadCorridorsOptions = {}): Promise
 
   const group = new THREE.Group();
   group.name = 'corridors_built';
-  group.userData = { standin: false, isStandIn: false, blenderAsset: true, builtBy: 'blender', unit: 'corridors', state: 'in work' };
+  group.userData = { blenderAsset: true, builtBy: 'blender', unit: 'corridors', state: 'in work' };
 
   const materials: THREE.MeshStandardMaterial[] = [];
   const textures = new Set<THREE.Texture>();
@@ -136,6 +137,7 @@ export async function loadCorridors(options: LoadCorridorsOptions = {}): Promise
     drawCalls += 1;
     group.add(m);
   }
+  syncStandInFlags(group);
 
   return {
     group,

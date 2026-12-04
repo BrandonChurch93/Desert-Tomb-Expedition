@@ -7,6 +7,7 @@
 // One mesh, one material, no emissive.
 
 import * as THREE from 'three';
+import { isPartStandIn } from '../../../parts/register';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 export const BURIAL_MASK_BASE_URL = '/assets/burial/mask';
@@ -133,7 +134,8 @@ export function mountBurialMask(
     }
   });
   model.name = BURIAL_MASK_LOADED_NAME;
-  model.userData = { ...model.userData, isStandIn: false, standin: false, kind: 'hero_prop', inWork: true };
+  const maskStandIn = isPartStandIn('hands.in-the-hand-gold-burial-mask');
+  model.userData = { ...model.userData, partId: 'hands.in-the-hand-gold-burial-mask', isStandIn: maskStandIn, standin: maskStandIn, kind: 'hero_prop', inWork: true };
   maskGroup.userData = { ...maskGroup.userData, loadedModel: true };
   maskGroup.add(model);
   return meshes;
