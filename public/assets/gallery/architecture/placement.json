@@ -19,7 +19,7 @@
   },
   "plinth": {
    "glb": "plinth.glb",
-   "triangles": 30,
+   "triangles": 36,
    "maps": [
     1024,
     1024

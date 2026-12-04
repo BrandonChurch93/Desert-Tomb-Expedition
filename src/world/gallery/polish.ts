@@ -556,20 +556,20 @@ export function createGalleryCeilingOpening(
   stream.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'sand_stream', state: 'in work' };
   group.add(stream);
 
-  // the mound the sand has built: a wide soft heap of warm ochre sand over the small cone
+  // round 19B: narrower, steeper, lighter golden-buff cone under the falling sand stream (light/dust remain 19A's)
   const moundPts: THREE.Vector2[] = [];
-  const moundR = 2.3;
-  // round 12: a heap that stands up, 0.63 m at the crown, a soft cone with a rounded tip and long bell slopes
-  const moundH = (r: number): number => 0.64 * Math.exp(-((r / 0.8) ** 1.3)) + 0.014 * (1 - r / moundR);
+  const moundR = 1.54;
+  const moundH = (r: number): number => {
+    const rEff = Math.hypot(r, 0.14) - 0.14;
+    return 0.76 * Math.exp(-((rEff / 0.62) ** 1.28)) + 0.014 * (1 - r / moundR);
+  };
   for (let k = 0; k <= 40; k++) {
     const r = moundR * (1 - k / 40);
-    // a low bell: a rounded crown, long slopes, and a foot that thins to nothing on the flagstones
+    // a steeper angle-of-repose cone with a softly rounded tip and gentle flared skirt
     moundPts.push(new THREE.Vector2(r, moundH(r)));
   }
   const moundGeo = new THREE.LatheGeometry(moundPts, 96);
   {
-    // a drift, not a turned shape: an uneven outline, one long lee side, fine wind ripples down the slopes, and a
-    // skirt that fades out through its own alpha so no rim shows against the floor
     const mp = moundGeo.getAttribute('position') as THREE.BufferAttribute;
     const rgba = new Float32Array(mp.count * 4);
     for (let i = 0; i < mp.count; i++) {
@@ -578,13 +578,13 @@ export function createGalleryCeilingOpening(
       const r = Math.hypot(x, z);
       const th = Math.atan2(x, z);
       const rn = Math.min(1, r / moundR);
-      const out = 1 + rn * (0.2 * Math.sin(th + 0.7) + 0.11 * Math.sin(3 * th + 2.1) + 0.05 * Math.sin(7 * th + 0.4));
-      const ripple = 0.007 * Math.sin(r * 30 + 2.4 * Math.sin(2 * th + 1.0) + 1.3 * Math.sin(5 * th)) * rn * (1.2 - rn);
+      const out = 1 + rn * (0.14 * Math.sin(th + 0.7) + 0.08 * Math.sin(3 * th + 2.1) + 0.04 * Math.sin(7 * th + 0.4));
+      const ripple = 0.006 * Math.sin(r * 36 + 2.2 * Math.sin(2 * th + 1.0) + 1.2 * Math.sin(5 * th)) * rn * (1.2 - rn);
       mp.setXYZ(i, x * out, mp.getY(i) + ripple, z * out);
-      const edge = Math.min(1, Math.max(0, (rn - (0.57 + 0.04 * Math.sin(5 * th + 0.8))) / 0.39));
+      const edge = Math.min(1, Math.max(0, (rn - (0.64 + 0.04 * Math.sin(5 * th + 0.8))) / 0.34));
       const fade = 1 - edge * edge * (3 - 2 * edge);
-      // the crown, where the stream lands in the light from the crack, is the brightest sand
-      const lift = 0.8 + 0.34 * Math.min(1, mp.getY(i) / 0.62);
+      // lighter sand tone rising toward the cone's apex under the stream
+      const lift = 0.88 + 0.28 * Math.min(1, mp.getY(i) / 0.72);
       rgba[i * 4] = lift;
       rgba[i * 4 + 1] = lift;
       rgba[i * 4 + 2] = lift;
@@ -597,7 +597,7 @@ export function createGalleryCeilingOpening(
     moundGeo.computeBoundingSphere();
   }
   const moundMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(0.74, 0.54, 0.27),
+    color: new THREE.Color(0.95, 0.79, 0.51),
     emissive: new THREE.Color(0.9, 0.5, 0.16),
     emissiveIntensity: 0,
     roughness: 1,
@@ -624,26 +624,22 @@ export function createGalleryCeilingOpening(
   mound.position.set(cone[0], -3.5, cone[2]);
   mound.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'sand_mound', state: 'in work' };
   group.add(mound);
-  // a depth-only shape inside the heap. The architecture's sand mesh is see-through and drawn after the heap, which
-  // writes no depth, so the small sand cone in that mesh showed through the heap as a pale sharp triangle. This
-  // lies just under the heap's surface out to 0.9 m and drops to the floor there; it writes depth and no colour,
-  // last of the solid things, so whatever of that cone is inside the heap fails against it.
-  const corePts: THREE.Vector2[] = [new THREE.Vector2(1.3, -0.02)];
+  // a depth-only shape inside the cone so the architecture's sand mesh does not show through
+  const coreR = 0.96;
+  const corePts: THREE.Vector2[] = [new THREE.Vector2(coreR, -0.02)];
   for (let k = 0; k <= 26; k++) {
-    const r = 1.3 * (1 - k / 26);
+    const r = coreR * (1 - k / 26);
     corePts.push(new THREE.Vector2(r, moundH(r) - 0.016));
   }
   const coreGeo = new THREE.LatheGeometry(corePts, 96);
   {
-    // the heap's outline is uneven, so this takes the same uneven outline; left round, it stood proud of the heap
-    // on the heap's short side and cut a small hole in it there
     const cp = coreGeo.getAttribute('position') as THREE.BufferAttribute;
     for (let i = 0; i < cp.count; i++) {
       const x = cp.getX(i);
       const z = cp.getZ(i);
       const th = Math.atan2(x, z);
       const rn = Math.min(1, Math.hypot(x, z) / moundR);
-      const out = 1 + rn * (0.2 * Math.sin(th + 0.7) + 0.11 * Math.sin(3 * th + 2.1) + 0.05 * Math.sin(7 * th + 0.4));
+      const out = 1 + rn * (0.14 * Math.sin(th + 0.7) + 0.08 * Math.sin(3 * th + 2.1) + 0.04 * Math.sin(7 * th + 0.4));
       cp.setXYZ(i, x * out, cp.getY(i), z * out);
     }
     cp.needsUpdate = true;

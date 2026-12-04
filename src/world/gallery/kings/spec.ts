@@ -38,59 +38,63 @@ export function king3LeanOffVerticalDeg(): number {
 export const KING3_RUBBLE = {
   seed: 30803,
   /** [x, z] centre of the scatter on the floor, and its half-extents, metres. */
-  floorCentre: [-2.2, -81.55] as readonly [number, number],
-  floorHalf: [0.62, 0.75] as readonly [number, number],
+  floorCentre: [-2.22, -81.6] as readonly [number, number],
+  floorHalf: [0.68, 0.88] as readonly [number, number],
   floorY: -3.5,
-  floorCount: 20,
+  floorCount: 34,
   /** Largest and smallest block half-size on the floor, metres. */
-  floorSize: [0.094, 0.283] as readonly [number, number],
-  /** Large chunks broken from the plinth's inner corner (plinth x -4.25..-2.65, z -83.0..-81.8): [x, z, half-size]. */
+  floorSize: [0.068, 0.255] as readonly [number, number],
+  /** Large broken masonry blocks fractured from the plinth's inner corner: [x, z, half-size]. */
   chunks: [
-    [-2.42, -81.62, 0.4],
-    [-2.3, -82.4, 0.355],
-    [-2.8, -81.3, 0.32],
-    [-1.95, -81.95, 0.26],
+    [-2.44, -81.65, 0.39],
+    [-2.28, -82.38, 0.35],
+    [-2.78, -81.28, 0.32],
+    [-1.92, -81.92, 0.27],
+    [-2.58, -82.02, 0.29],
+    [-2.12, -81.18, 0.24],
   ] as readonly (readonly [number, number, number])[],
   plinthTopY: -2.8,
-  /** Wedges on the plinth top beside the base: [x, z, half-size]. */
+  /** Broken stone wedges & fragments on the plinth top beside the base: [x, z, half-size]. */
   wedges: [
-    [-3.02, -81.9, 0.1],
-    [-2.82, -82.25, 0.085],
-    [-3.5, -81.85, 0.075],
-    [-2.9, -82.62, 0.07],
+    [-3.02, -81.9, 0.11],
+    [-2.82, -82.25, 0.095],
+    [-3.5, -81.85, 0.082],
+    [-2.9, -82.62, 0.078],
+    [-3.22, -82.08, 0.068],
+    [-2.76, -81.98, 0.074],
   ] as readonly (readonly [number, number, number])[],
   /** Share of a floor block's half-height that sits below the floor line (settled into the sand): least, most. */
-  settle: [0.3, 0.85] as readonly [number, number],
+  settle: [0.24, 0.72] as readonly [number, number],
   /** How square a block is: 0 a ball, 1 a cube. */
-  boxiness: 0.95,
+  boxiness: 0.98,
   /** Depth of the pits, as a share of the block's radius. */
-  pit: 0.085,
+  pit: 0.065,
   /** The apron of chips and gravel. */
   gravel: {
-    count: 760,
+    count: 920,
     centre: [-2.25, -81.65] as readonly [number, number],
     /** Spread (one sigma) in x and z, metres, and the box no chip leaves. */
-    sigma: [0.52, 0.66] as readonly [number, number],
-    xRange: [-2.95, -1.0] as readonly [number, number],
-    zRange: [-83.25, -80.15] as readonly [number, number],
-    size: [0.016, 0.062] as readonly [number, number],
-    settle: [0.35, 0.9] as readonly [number, number],
+    sigma: [0.56, 0.72] as readonly [number, number],
+    xRange: [-3.05, -1.0] as readonly [number, number],
+    zRange: [-83.35, -80.05] as readonly [number, number],
+    size: [0.016, 0.068] as readonly [number, number],
+    settle: [0.3, 0.85] as readonly [number, number],
     /** Share of sand dust on a chip: least, most. */
-    dust: [0.4, 0.85] as readonly [number, number],
+    dust: [0.4, 0.82] as readonly [number, number],
   },
   /** Stone that faces the fire squarely, stone turned away from it, the dusty contact at the bottom, and sand dust (sRGB 0..1). */
-  // round 7: cool-neutral weathered grey-tan limestone, to match the plinths as they now are
-  litSrgb: [0.76, 0.6, 0.42] as readonly [number, number, number],
-  shadeSrgb: [0.19, 0.125, 0.085] as readonly [number, number, number],
-  contactSrgb: [0.045, 0.032, 0.024] as readonly [number, number, number],
-  // round 8: warm tomb sand on what looks up
-  dustSrgb: [0.8, 0.6, 0.38] as readonly [number, number, number],
+  // round 19B take 5: plinth grey-buff broken limestone with pale buff dust (nearly neutral high-value grey-buff so orange torchlight reads grey-buff plinth stone)
+  litSrgb: [0.89, 0.88, 0.86] as readonly [number, number, number],
+  shadeSrgb: [0.58, 0.57, 0.55] as readonly [number, number, number],
+  contactSrgb: [0.22, 0.215, 0.21] as readonly [number, number, number],
+  // pale buff-gold tomb sand dust on upward-facing fractured ledges and chips
+  dustSrgb: [0.95, 0.93, 0.88] as readonly [number, number, number],
   /** Height above its base line over which a block's dark contact fades out, metres. */
-  contactFadeM: 0.26,
+  contactFadeM: 0.22,
   /** Pillar-3 torch fire point the faces are shaded toward, metres (x -3.4, y -1.0, z -80.85). */
   fireM: [-3.4, -1.0, -80.85] as readonly [number, number, number],
   /** Most sand dust a block's upward faces carry (the chips carry their own share). */
-  blockDust: 0.5,
+  blockDust: 0.62,
 } as const;
 
 export interface King3RubbleBlock {

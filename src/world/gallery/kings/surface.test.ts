@@ -144,11 +144,13 @@ describe('src/world/gallery/kings/spec (King 3, round 4 lean)', () => {
     }
   });
 
-  it('paints the rubble grey-tan limestone, darker at the contact, unlit and without emissive', () => {
+  it('paints the rubble grey-tan limestone, darker at the contact, lit by scene lights and without emissive', () => {
     const mesh = buildKing3Rubble();
     expect(mesh.userData.blocks).toBe(king3RubbleBlocks().length);
     expect(mesh.userData.chips).toBe(king3GravelChips().length);
-    expect(mesh.material).toBeInstanceOf(THREE.MeshBasicMaterial);
+    expect(mesh.material).toBeInstanceOf(THREE.MeshStandardMaterial);
+    expect((mesh.material as THREE.MeshStandardMaterial).emissiveIntensity).toBe(0);
+    expect(mesh.geometry.getAttribute('normal')).toBeDefined();
     const pos = mesh.geometry.getAttribute('position');
     const col = mesh.geometry.getAttribute('color');
     expect(col.count).toBe(pos.count);
