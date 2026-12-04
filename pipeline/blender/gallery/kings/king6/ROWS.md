@@ -544,3 +544,66 @@ In work. Labels: MEASURED, STATED, UNKNOWN, CHOSEN. Build 61, bake 47, stills `_
   eyeballs [158,58,6] 0.1010 beside the cheeks under the eyes [125,40,4] 0.0687. Face view: gold 0.1238, eyeballs
   [160,60,7], cheeks [115,36,4]; cheeks grain 0.1213, mirror 2.396; forehead 0.1271, 4.623; crown 0.0451, 1.633;
   specks 12 (share 0.0048).
+
+## Follow-up 15 (Dec 3, 2026, 8:53 PM MT): the base's own eyes, the mouth under a moustache's band, the strip before the ears, the gold's grain
+
+The figure is in work. Build 62 (last step "62h"), bake 49, stills `_53` (hall, on `origin/main` `c7fe5b1`, merged as `2cc8041`; `_52` stand on `a3ca19a`). No paid
+call, no new take (gold 3 of 4 as before, stones 2, beard 2, tower 2); the maps are refined from the takes at hand.
+No colour changed for the hall. `src/world/gallery/kings/king6.ts` unchanged since `ae960a2`.
+
+- Merge (item 1): `origin/main` `a3ca19a` merged as `2a6c27d`.
+- Eyes (item 2, CHOSEN): the laid-over eye sheets are no longer made (`EYE_SHEET = False`); they were the panels
+  with straight edges, the facets under the brows and the slivers beside the nose. The eye is the base's own lids
+  and ball, untouched, of the face's gold; its dark is form and occlusion alone (bake: 2,087 texels of the opening,
+  occlusion mean 0.505). MEASURED on the mesh by rays: opening 0.0232 H wide, 0.0090 H tall, middle 0.8118 H, both
+  eyes from one mirrored half (the sheet: lid edge 0.819, lower lid 0.808). Frees 1,380 triangles.
+  `measure_mouth.py` on the maps' front still, sheet | before (`8a7542f`, maps 47) | after (maps 49): the eye's
+  darkest over the forehead, left 0.341 | 0.516 | 0.735, right 0.249 | 0.632 | 0.803. Not reached: the sheet's
+  eye stands darker under a raised upper lid (the sheet is lit from above, the maps' still evenly; UNKNOWN how much
+  is light); no raised lid ridge is built.
+- Mouth and moustache (item 3, CHOSEN from one view): the moustache's roll lies on the upper lip (its middle 0.0032 H
+  over the lips' line, 0.0062 before; ends drooping 0.0100 H) and is covered by the beard's curls, which run on into
+  the beard beside the mouth (the lips' corners lie under curls; bare to 0.0205 H before, to 0.0125 H now). The
+  band's two lowest rows carry no curl and end in one even edge on the lips' line. The seam is cut 0.0016 H deep
+  (0.0030), the lower lip's front 0.0004 H behind the upper's (0.0018), the bare lower lip a half round closing
+  0.0105 H under the line. `measure_mouth.py`, sheet | before | after: lips' line 0.773 to 0.771 | 0.773 to 0.772 |
+  0.773 to 0.772; dark under the nose 0.789 to 0.782 | none | none; lower lip's end 0.767 | none found | none found;
+  dark under the lip 0.766 to 0.762 | none | none. Not reached: the moustache is the beard's curl shell over a roll
+  moved by code, not a sculpted band; small dark ticks stand in the lips' line where the shell's edge dips in;
+  the sheet's dark rows under nose and lip are not found by the measure on the evenly lit still.
+- The bare strip (item 4, CHOSEN): the curl field runs to 96 degrees round the head (84) and up before each ear to
+  0.846 H, within 0.0065 H of the head's own outline (MEASURED on the mesh, ears left out); beyond 84 degrees the
+  beard's wedge takes curls above 0.765 H. STATED from the stills, unmarked: from the front the beard now climbs
+  before the ear to the brow's end; from the side (debug clay view, not sent) that strip is a narrow column with
+  bare temple and jaw between it and the ear. Not reached from the side.
+- Specks (item 4, MEASURED, `measure_beard_edge.py`, hall face still; the run's numbers as the script stands now):
+  sheet 0 | `_50` 17 (share 0.0065; it gave 12 with the table of `8a7542f`: the band moves with the built table) | `_52` (hall of `a3ca19a`) 19 (0.0083) | `_53` (hall of `c7fe5b1`) 6 (0.0028). Not removed; the fall from 19 to 6 is the hall's light, not the king's. The first curls under the beard's upper edge begin at 10 % of their height
+  (35 %) and reach full height 0.009 H under it (0.006).
+- Gold (item 4, refined from take 3, no new take; CHOSEN): the cap's second layer of take 3 at half the tile (a dent
+  about 5 mm; a quarter before), 3.0 mm deep (1.0), its roughness following that relief by up to 0.15; the forehead
+  from 0.828 H up no smoother than 0.76, the head elsewhere 0.62 (0.58). `measure_hall_hammer.py`, maps' front
+  still, sheet | before | after: crown grain 0.1287 | 0.0465 | 0.0693, mirror 2.082 | 1.442 | 1.361; forehead grain
+  0.1213 | 0.1116 | 0.1062, mirror 1.543 | 2.262 | 1.825; cheeks grain 0.0445 | 0.0340 | 0.0300, mirror 1.241 | 1.218 |
+  1.207. Not reached: the crown's grain is 0.54 of the sheet's, the forehead's mirror 1.18 times the sheet's; the
+  crown's mirror moved away from the sheet's.
+  Hall, face view, `_50` (as reported at `8a7542f`) | `_52` (hall of `a3ca19a`) | `_53` (hall of `c7fe5b1`): cheeks grain 0.1213 | 0.1170 | 0.0983, mirror 2.396 | 2.304 | 1.965; forehead 0.1271 | 0.0977 | 0.0820, 4.623 | 4.240 | 3.320; crown 0.0451 | 0.0652 | 0.0609, 1.633 | 1.665 | 1.553.
+- Jaw (item 4, MEASURED, `measure_face_forms.py`): the outline at the ears' height is the ears'; their reach is drawn
+  in row by row. Sheet | before | after: 0.800 H 0.1152 | 0.1167 | 0.1152; 0.795 H 0.1128 | 0.1137 | 0.1121; 0.790 H
+  0.1097 | 0.1106 | 0.1091; 0.785 H 0.1066 | 0.1060 | 0.1060; 0.780 H 0.1035 | 0.1037 | 0.1045; 0.775 H 0.0942 |
+  0.0938 | 0.0938; 0.770 H 0.0926 | 0.0923 | 0.0923.
+- Triangles (MEASURED on the mesh): 48,260 (48,590 before; cap 48,811). Head 24,352, beard 8,090.
+- Mended on the way: shell points that end in no quad were made and removed, their places taken by later points,
+  so some faces counted to no part; such points are no longer made (the build prints any face of no part: none).
+- Hall (MEASURED; no colour changed for the hall), stills `_53` on `c7fe5b1` (`_52` on `a3ca19a` in brackets; `_50` on `57c9359` before: gold 0.1791): close view lapis [112,53,42] ([37,20,28]), turquoise [122,100,63] ([66,78,51]), gold [214,116,21] luminance 0.2685 ([184,86,14] 0.1788); eyeballs [177,67,7] 0.1325 beside the cheeks under the eyes [161,58,7] 0.1180. Face view: gold [191,87,16] 0.2009 (0.1235), eyeballs [183,73,8] 0.1472, cheeks [151,54,7] 0.1113. The change from `_52` to `_53` is the hall's on main (same king, same maps).
+- Rows for `ASSETS.md`: none new (no new generated picture; `king6_normal.png` and `king6_orm.png` are baked anew
+  from the same takes by `bake_king6.py`; nothing of them in `king6_albedo.png`).
+- Second state and lighter copy: not begun, as ruled.
+- Checks on `2cc8041` (MEASURED): `npm run typecheck` exit 0; `king6.test.ts` 8 of 8; whole suite 391 of 392: the one
+  failing is `src/world/gallery/bay1/bay1.test.ts` (pruned bay 1 files such as `public/assets/gallery/bay1/pillar_left2.glb`
+  stand on this branch and not on main; in the branch at `8a7542f` already; not King 6's files, not touched; UNKNOWN
+  how they came onto the branch); fresh `npm run build` (dist removed first) passes, the glb in dist equals the
+  branch's.
+- Seen, unmarked (STATED): in the hall's face still the eyes are two almond forms of the face's gold in the base's
+  own lids, no panel, no facets, no slivers of a sheet; thin dark creases of the base's own form stand beside the
+  nose's root. The mouth is a closed line under a band of curls with the lower lip under it; the line still reads
+  darker and taller than the sheet's and carries small ticks. The crown reads hammered.
