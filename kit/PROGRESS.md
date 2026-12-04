@@ -885,7 +885,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): King 7 of `T-E`, MPFB route; `agent/king7-mpfb` at `abd59f5` (never merged); round 19 to ~11:12 PM MT (flush lid border, gold facets).
 - `/root/king2_mpfb_figure_builder` (own machine): King 2 of `T-D`, MPFB route; `agent/king2-mpfb` at `e1e570f` (never merged); follow-up 18 to ~11:18 PM MT (merge main, 4th line, arm contrast).
-- `/root/king6_mpfb_figure_builder` (own machine): King 6 of `T-E`, MPFB route; `agent/king6-mpfb` at `f816d82` (never merged); follow-up 16 to ~10:38 PM MT (moustache, lids, crown, bay1 prune).
+- `/root/king6_mpfb_figure_builder` (own machine): King 6 f16 (`d1a8664`) done; pivoting to Burial Chamber & Sarcophagus (`SR2 10`) on `agent/burial-blender` to ~11:36 PM MT.
 - `/root/king3_mpfb_figure_builder` (own machine): King 3 r21 (`8e6a154`) done; pivoting to Hero Golden Pharaoh Mask (`SR1 Anchor Mask`, MPFB base) on `agent/mask-blender` to ~11:28 PM MT.
 - `/root/gallery_architecture_builder` (own machine): gallery architecture; `agent/gallery-architecture` at `aac8e06` (never merged); follow-up 15 to ~10:58 PM MT (far ceiling/soffits, L/R wall balance).
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; `agent/headset-session` at `662971f`; follow-up 14 to ~10:50 PM MT (merge 10th landing, seal/rooms/walk records).
@@ -1679,6 +1679,7 @@ none
   - 10:19 PM MT: verified & inspected hero giant scorpion r1 (9995623, 15,940 instanced tris, 3/3 sha256 match); supplied r2 to fix splayed world pose and darken chitin/knees/stinger.
   - 10:25 PM MT: verified & inspected King 3 r21 (8e6a154, planes 0.516 vs 0.519, fine 0.280 vs 0.277, 4/4 sha256 match, DONE); pivoted builder to Hero Golden Pharaoh Mask (agent/mask-blender); updated Task 26.
   - 10:29 PM MT: verified & inspected King 5 r2 (91bca6b, C1 scepter + deeper rosettes, 2/2 sha256 match, DONE); pivoted builder to hero tools (agent/tools-blender); affirmed mask approved targets.
+  - 10:32 PM MT: verified & inspected King 6 f16 (d1a8664, sculpted moustache, lid rims, crown grain, 4/4 sha256 match, DONE); pivoted builder to Burial Chamber (agent/burial-blender); updated Task 26.
 
 ## From planning (Dec 1, 2026)
 
