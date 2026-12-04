@@ -147,23 +147,29 @@ export async function loadScorpionHeroIntoRig(
     }
   });
 
-  // Zero-emissive glossy obsidian chitin PBR material with warm bronze clearcoat sheen (kit/04-LOOK.md)
+  // Zero-emissive glossy obsidian-brown chitin (kit/04-LOOK.md). The world has no environment map, so every
+  // highlight must come from the torches themselves: a dielectric base whose gloss is wide enough to hold a
+  // streak along each plate, a hard clear coat for the crisp glint on top of it, and an amber sheen that
+  // lifts the edges turned away from the light, so legs, pincers and the stinger part from the dark.
   const material = new THREE.MeshPhysicalMaterial({
     name: 'scorpion_hero_chitin_pbr',
     map: albedo,
     normalMap: normal,
-    normalScale: new THREE.Vector2(1.05, 1.05),
+    normalScale: new THREE.Vector2(1.25, 1.25),
     aoMap: orm,
-    aoMapIntensity: 0.72,
+    aoMapIntensity: 0.6,
     roughnessMap: orm,
-    roughness: 0.88,
+    roughness: 1.0,
     metalnessMap: orm,
     metalness: 1.0,
-    clearcoat: 0.48,
-    clearcoatRoughness: 0.14,
+    ior: 1.6,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.16,
+    sheen: 1.0,
+    sheenColor: new THREE.Color(0xff9a3c),
+    sheenRoughness: 0.42,
     specularIntensity: 1.0,
-    specularColor: new THREE.Color(0xd8a878),
-    envMapIntensity: 1.25,
+    specularColor: new THREE.Color(0xffd2a0),
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0,
   });

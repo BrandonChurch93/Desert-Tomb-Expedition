@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { HandGripPose, HandSide } from './models';
+import { applyNearLightKnee } from './nearLightKnee';
 
 export const HANDS_ASSETS_BASE_URL = '/assets/hands';
 
@@ -123,15 +124,17 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
         name: 'explorer_hands_mpfb_pbr',
         map: albedo,
         normalMap: normal,
-        normalScale: new THREE.Vector2(1.6, 1.6),
+        normalScale: new THREE.Vector2(1.0, 1.0),
         aoMap: orm,
-        aoMapIntensity: 1.0,
+        aoMapIntensity: 0.85,
         roughnessMap: orm,
         roughness: 1.0,
         metalnessMap: orm,
         metalness: 1.0,
         envMapIntensity: 0.65,
       });
+      // held beside the flame: keep the lit skin and cuff under the top of the grade so the fingers keep their form
+      applyNearLightKnee(material);
       return { material, textures: [albedo, normal, orm] };
     });
   }

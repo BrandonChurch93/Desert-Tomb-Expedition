@@ -1474,8 +1474,9 @@ export class Engine {
       this.syncBlockoutVisuals();
       this.blockout.scorpionRig.resetToRest();
 
-      torchLight.intensity = 2.6;
-      torchLight.distance = 9.5;
+      // strong enough that the floor and plinths beside the walker stand in a warm pool that fades down the aisle
+      torchLight.intensity = 5.5;
+      torchLight.distance = 12.0;
       this.carriedTorchActive = true;
       this.mountToolsInHands(timeS);
       const cam = this.setCamera([0.0, -1.85, -78.2], [0.0, -2.02, -88.2], defaultVfov);
@@ -1508,8 +1509,8 @@ export class Engine {
     // Frame at walk.eyeHeightM (-1.85) on aisle centerline, 7.5 m in front of the scorpion looking down-aisle
     const camPos: [number, number, number] = [0.0, -1.85, scPos.z + 7.5];
     const camTarget: [number, number, number] = [scPos.x, -2.3, scPos.z];
-    torchLight.intensity = 4.2;
-    torchLight.distance = 14.0;
+    torchLight.intensity = 6.5;
+    torchLight.distance = 16.0;
     this.carriedTorchActive = true;
     const cam = this.setCamera(camPos, camTarget, defaultVfov);
     return {
