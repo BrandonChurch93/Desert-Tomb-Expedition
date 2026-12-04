@@ -1,0 +1,180 @@
+"""King 1 (left 1): shape his delivered model by code, from the model on main at 0e3b5d5 (numpy only, no Blender).
+
+  python3 pipeline/kings/king1/shape_king1.py <base dir> <out dir>
+
+<base dir> holds the files of public/assets/gallery/bay1/ as they are on main; <out dir> gets king_left1.glb and
+geom.npz (what the map step needs). Figures marked T-D were read from the design sheet by code (measure_td.py).
+"""
+import sys
+import numpy as np
+from k1lib import load_glb, save_glb, weld, components, smooth_normals, occupancy
+
+BASE, OUT = sys.argv[1], sys.argv[2]
+SOLE_Y, TOP_Y, HEIGHT = -2.8, 0.7, 3.5
+CENTRE = np.array([-3.85, SOLE_Y, -75.4])          # layout box centre x, z; the soles
+TD_CROWN_OVER_HEIGHT = 0.144                        # T-D: crown, bead band to tips, over the whole height
+LEAVES_PER_ROW = 7
+BEAD_GROW = 1.6
+
+
+def ss(a, b, x):
+    t = np.clip((x - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+j, prims = load_glb(BASE + '/king_left1.glb')
+gold, robe = prims[0], prims[1]
+log = {}
+
+# ---- 1. the robe: one smooth tapering surface in place of the ribbed one (same triangles, same UVs) ----
+P = robe['POSITION']
+ytop, ybot = P[:, 1].max(), P[:, 1].min()
+cz = CENTRE[2]
+cx_fit = np.polyfit(P[:, 1], P[:, 0], 1)            # the robe's axis leans a little: centre x as a line in y
+
+
+def robe_coords(Q):
+    cx = np.polyval(cx_fit, Q[:, 1])
+    return np.arctan2(Q[:, 2] - cz, Q[:, 0] - cx), np.hypot(Q[:, 0] - cx, Q[:, 2] - cz), cx
+
+
+def robe_basis(th, y):
+    yn = (y - ybot) / (ytop - ybot) * 2 - 1
+    cols = []
+    for k in range(5):
+        pk = yn ** k
+        cols.append(pk)
+        for m in range(1, 5):
+            cols += [pk * np.cos(m * th), pk * np.sin(m * th)]
+    return np.stack(cols, 1)
+
+
+th, r, cx = robe_coords(P)
+coef, *_ = np.linalg.lstsq(robe_basis(th, P[:, 1]), r, rcond=None)
+r_fit = robe_basis(th, P[:, 1]) @ coef
+log['robe_rms_ripple_removed_mm'] = float(np.sqrt(((r - r_fit) ** 2).mean()) * 1000)
+log['robe_max_ripple_removed_mm'] = float(np.abs(r - r_fit).max() * 1000)
+P[:, 0] = cx + r_fit * np.cos(th)
+P[:, 2] = cz + r_fit * np.sin(th)
+first, wid = weld(P)
+robe['NORMAL'] = smooth_normals(P, robe['I'], wid, len(first))
+up = np.array([0.0, 1.0, 0.0])
+T = np.cross(up, robe['NORMAL'])
+T /= np.maximum(np.linalg.norm(T, axis=1, keepdims=True), 1e-9)
+robe['TANGENT'][:, :3] = T                           # the robe's normal map is laid flat, so only the frame's being sound matters
+
+# the gold figure under and round the robe: nothing of the body may stand through the smooth cloth
+G = gold['POSITION']
+thg, rg, cxg = robe_coords(G)
+in_y = (G[:, 1] > ybot + 0.03) & (G[:, 1] < ytop - 0.03)
+rf = robe_basis(thg, np.clip(G[:, 1], ybot, ytop)) @ coef
+poke = in_y & (rg > rf - 0.006) & (rg < rf + 0.02)
+log['body_vertices_through_the_robe'] = int(poke.sum())
+
+# ---- 2. the crown: the old one out (ten flat panels), leaves in ----
+first0, wid0 = weld(G)
+lab = components(wid0[gold['I']], len(first0))[wid0]
+ymax = np.zeros(lab.max() + 1) - 9
+np.maximum.at(ymax, lab, G[:, 1])
+crown_v = ymax[lab] > 0.5
+crown_t = crown_v[gold['I']].all(1)
+old_crown = {'P': G[crown_v].copy(), 'N': gold['NORMAL'][crown_v].copy(), 'UV1': gold['TEXCOORD_1'][crown_v].copy()}
+C = G[crown_v]
+ccx, ccz = (C[:, 0].min() + C[:, 0].max()) / 2, (C[:, 2].min() + C[:, 2].max()) / 2
+base = C[:, 1] < C[:, 1].min() + 0.08
+ax0, az0 = np.abs(C[base, 0] - ccx).max(), np.abs(C[base, 2] - ccz).max()
+old_base_y, old_top_y = C[:, 1].min(), C[:, 1].max()
+log['old_crown'] = {'triangles': int(crown_t.sum()), 'base_y': float(old_base_y), 'top_y': float(old_top_y), 'half_x': float(ax0), 'half_z': float(az0), 'centre': [float(ccx), float(ccz)]}
+beads_top = max(d['POSITION'][:, 1].max() for d in prims[2:5])
+log['bead_band_top_y'] = float(beads_top)
+log['old_crown_over_height'] = float((old_top_y - beads_top) / HEIGHT)
+gold['I'] = gold['I'][~crown_t]
+# the brow's beads: each grown about its own middle, toward the sheet's band (T-D: the band is 0.011 of the height)
+for d in prims[1:]:
+    Q = d['POSITION']
+    f1, w1 = weld(Q)
+    lb = components(w1[d['I']], len(f1))[w1]
+    for c in np.unique(lb[Q[:, 1] > beads_top - 0.12]):
+        m = lb == c
+        if Q[m, 1].min() > beads_top - 0.12 and np.ptp(Q[m], axis=0).max() < 0.08:
+            mid = (Q[m].min(0) + Q[m].max(0)) / 2
+            Q[m] = mid + BEAD_GROW * (Q[m] - mid)
+            log['beads_grown'] = log.get('beads_grown', 0) + 1
+beads_top = max(d['POSITION'][:, 1].max() for d in prims[2:5])
+
+# ---- 3. the sheet's ratio: crown over height. The figure under the crown grows about the soles to make room ----
+crown_h = TD_CROWN_OVER_HEIGHT * HEIGHT
+s = (TOP_Y - crown_h - SOLE_Y) / (beads_top - SOLE_Y)
+log['figure_scale'] = float(s)
+for d in prims:
+    d['POSITION'] = CENTRE + s * (d['POSITION'] - CENTRE)
+G = gold['POSITION']
+band_top = float(SOLE_Y + s * (beads_top - SOLE_Y))
+ccx = CENTRE[0] + s * (ccx - CENTRE[0])
+ax, az = ax0 * s, az0 * s
+
+# ---- 4. the leaves: two rows of thin, cupped, ribbed leaves that flare and part halfway up ----
+NU, NT = 8, 22
+y0 = band_top - 0.035 * s
+rows = [dict(rad=1.0, h=0.955, off=0.0), dict(rad=0.955, h=1.0, off=0.5)]   # outer row, then the row behind it, half a step round
+leaf_P, leaf_N, leaf_uvw, leaf_I, leaf_id = [], [], [], [], []
+nv = 0
+for ri, row in enumerate(rows):
+    Hl = (TOP_Y - y0) * row['h']
+    for k in range(LEAVES_PER_ROW):
+        phi0 = 2 * np.pi * (k + row['off']) / LEAVES_PER_ROW
+        w0 = 2 * np.pi / LEAVES_PER_ROW * 0.56                     # half width at the foot, a little over half a step: the feet lap
+        u = np.linspace(-1, 1, NU + 1)[None, :].repeat(NT + 1, 0)
+        t = np.linspace(0, 1, NT + 1)[:, None].repeat(NU + 1, 1)
+        prof = (1 + 0.30 * t) * (1 - t ** 2.4)                     # widens, then closes to a point
+        phi = phi0 + u * w0 * prof / (1 + 0.30 * t ** 1.5)         # (the ring grows as it rises, so the angle shrinks)
+        flare = (0.27 * t ** 1.5 + 0.05 * t ** 5) * az          # the leaves lean out and the tips curl (metres)
+        cup = 0.016 * s * (1 - u ** 2) * prof + 0.0045 * np.exp(-(u / 0.10) ** 2) * (1 - t ** 6)   # cupped, with a raised rib
+        for side in (0, 1):
+            thick = 0.005 * (1 - u ** 4) * (1 - t ** 8)
+            dirx, dirz = np.cos(phi), np.sin(phi)
+            el = 1.0 / np.sqrt((dirx / ax) ** 2 + (dirz / az) ** 2)        # the ring's radius that way
+            rad = el * row['rad'] + flare + cup - (thick if side else 0.0)
+            X = np.stack([ccx + rad * dirx, y0 + Hl * t + 0 * u, cz + rad * dirz], -1)
+            idx = nv + np.arange((NT + 1) * (NU + 1)).reshape(NT + 1, NU + 1)
+            a, b, c, d_ = idx[:-1, :-1].ravel(), idx[:-1, 1:].ravel(), idx[1:, 1:].ravel(), idx[1:, :-1].ravel()
+            tri = np.concatenate([np.stack([a, c, b], 1), np.stack([a, d_, c], 1)]) if side == 0 else np.concatenate([np.stack([a, b, c], 1), np.stack([a, c, d_], 1)])
+            leaf_P.append(X.reshape(-1, 3))
+            leaf_uvw.append(np.stack([u.ravel(), t.ravel(), (prof * np.ones_like(u)).ravel()], 1))
+            leaf_id.append(np.full(X.size // 3, (ri * LEAVES_PER_ROW + k) * 2 + side))
+            leaf_I.append(tri)
+            nv += X.size // 3
+LP = np.concatenate(leaf_P)
+LI = np.concatenate(leaf_I)
+Luvw = np.concatenate(leaf_uvw)
+Lid = np.concatenate(leaf_id)
+# face the triangles outward on the front faces (side 0) and inward on the backs
+fn = np.cross(LP[LI[:, 1]] - LP[LI[:, 0]], LP[LI[:, 2]] - LP[LI[:, 0]])
+cen = LP[LI].mean(1)
+radial = np.stack([cen[:, 0] - ccx, 0 * cen[:, 0], cen[:, 2] - cz], 1)
+want = np.where(Lid[LI[:, 0]] % 2 == 0, 1.0, -1.0)
+flip = np.sign((fn * radial).sum(1)) != want
+LI[flip] = LI[flip][:, [0, 2, 1]]
+LN = np.zeros_like(LP)
+fn = np.cross(LP[LI[:, 1]] - LP[LI[:, 0]], LP[LI[:, 2]] - LP[LI[:, 0]])
+for k in range(3):
+    np.add.at(LN, LI[:, k], fn)
+LN /= np.maximum(np.linalg.norm(LN, axis=1, keepdims=True), 1e-12)
+LT = np.cross(up, LN)
+LT /= np.maximum(np.linalg.norm(LT, axis=1, keepdims=True), 1e-9)
+log['leaves'] = {'count': 2 * LEAVES_PER_ROW, 'triangles': int(len(LI)), 'thickness_mm': 5.0, 'height_m': float(TOP_Y - y0), 'top_y': float(LP[:, 1].max())}
+log['crown_over_height'] = float((LP[:, 1].max() - band_top) / HEIGHT)
+
+# ---- 5. normals and tangents of the gold figure stay (a uniform scale leaves them true) ----
+np.savez(OUT + '/geom.npz', LP=LP, LN=LN, LT=LT, LI=LI, Luvw=Luvw, Lid=Lid, n_gold=len(G), crown_v=crown_v,
+         oc_P=old_crown['P'], oc_N=old_crown['N'], oc_UV1=old_crown['UV1'], scale=s, band_top=band_top, y0=y0,
+         ccx=ccx, cz=cz, ax=ax, az=az, old_centre=np.array([log['old_crown']['centre'][0], cz]), old_ax=ax0, old_az=az0,
+         old_base_y=old_base_y, old_top_y=old_top_y, robe_ybot=ybot, robe_ytop=ytop, robe_coef=coef, robe_cx_fit=cx_fit)
+import json
+json.dump(log, open(OUT + '/geom_log.json', 'w'), indent=1)
+print(json.dumps(log, indent=1))
+# a model without the leaves' UVs yet, for a look at the form (the map step writes the one that ships)
+gold2 = {k: (np.concatenate([gold[k], v]) if k != 'I' else None) for k, v in (('POSITION', LP), ('NORMAL', LN), ('TEXCOORD_0', np.zeros((len(LP), 2))), ('TEXCOORD_1', np.zeros((len(LP), 2))), ('TANGENT', np.concatenate([LT, np.ones((len(LP), 1))], 1)))}
+gold2['I'] = np.concatenate([gold['I'], LI + len(G)])
+print('triangles', save_glb(OUT + '/form_only.glb', j, [gold2] + prims[1:]))
+np.savez(OUT + '/prims_after_geom.npz', **{f'{k}_{i}': v for i, d in enumerate(prims) for k, v in d.items()})

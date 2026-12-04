@@ -1,0 +1,259 @@
+"""King 1 (left 1): his maps and his baked light for the form shape_king1.py made (numpy only, no Blender).
+
+  python3 pipeline/kings/king1/paint_king1.py <base dir> <work dir> <out dir = public/assets/gallery/bay1>
+
+Robe: flat inlaid chevron bands of lapis and gold, laid by each texel's place on the smooth cloth (T-D figures below).
+Leaves: an island of their own on the albedo sheet, and a cell each on the light sheets, filled from the old crown's light.
+Gold: darker, browner and rougher in the creases, brighter and smoother on the worn high places, with a slow drift of tone.
+"""
+import sys, json, hashlib
+import numpy as np
+from PIL import Image
+from scipy import ndimage as ndi
+from scipy.spatial import cKDTree
+from k1lib import load_glb, save_glb, weld, occupancy, raster, waves, rgbm_decode, rgbm_encode
+
+Image.MAX_IMAGE_PIXELS = None
+BASE, WORK, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
+RES, LRES = 4096, 1024
+HEIGHT = 3.5
+TD_PITCH_OVER_HEIGHT = 0.0545       # T-D: one lapis band and one gold band, at the robe's middle line, over the whole height
+TD_LAPIS_SHARE = 0.48               # T-D: the lapis band's share of that pitch
+TD_RISE_1, TD_RISE_2 = 0.257, 0.343  # T-D: the V's rise = R1 * d + R2 * d^2 / a  (d sideways from the middle, a the robe's half width)
+log = {}
+
+j, _ = load_glb(BASE + '/king_left1.glb')
+z = np.load(WORK + '/prims_after_geom.npz')
+prims = [{k: z[f'{k}_{i}'] for k in ('POSITION', 'NORMAL', 'TEXCOORD_0', 'TEXCOORD_1', 'TANGENT', 'I')} for i in range(6)]
+g = np.load(WORK + '/geom.npz')
+gold, robe = prims[0], prims[1]
+s = float(g['scale'])
+
+
+def empty_rect(occ):
+    H, W = occ.shape
+    h = np.zeros(W, int)
+    best = (0, 0, 0, 0, 0)
+    for y in range(H):
+        h = np.where(occ[y], 0, h + 1)
+        st = []
+        for x in range(W + 1):
+            cur = h[x] if x < W else 0
+            start = x
+            while st and st[-1][1] >= cur:
+                sx, sh = st.pop()
+                if sh * (x - sx) > best[0]:
+                    best = (sh * (x - sx), sx, y - sh + 1, x - sx, sh)
+                start = sx
+            st.append((start, cur))
+    return best[1:]
+
+
+# ---- where the leaves go on the sheets ----
+occ0 = ndi.binary_dilation(occupancy(prims, 'TEXCOORD_0', 1024), iterations=2)
+x, y, w, h = empty_rect(occ0)
+log['leaf_island_albedo_px'] = [int(v * 4) for v in (x, y, w, h)]
+u0, v0, du, dv = (x + 1) / 1024, (y + 1) / 1024, (w - 2) / 1024, (h - 2) / 1024
+occ1 = ndi.binary_dilation(occupancy(prims, 'TEXCOORD_1', LRES), iterations=2)
+cells = []
+o = occ1.copy()
+CW, CH = 20, 40
+while len(cells) < 28:
+    x, y, w, h = empty_rect(o)
+    assert w >= CW and h >= CH, 'no room on the light sheets for the leaves'
+    for cy in range(h // CH):
+        for cx in range(w // CW):
+            cells.append((x + cx * CW, y + cy * CH))
+    o[y:y + h, x:x + w] = True
+cells = cells[:28]
+log['leaf_light_cells'] = len(cells)
+
+Luvw, Lid = g['Luvw'], g['Lid']
+lu, lt, lprof = Luvw[:, 0], Luvw[:, 1], Luvw[:, 2]
+side = Lid % 2
+across = 0.5 + 0.5 * lu * lprof / 1.2                       # 0..1 across the leaf's own width
+L_uv0 = np.stack([u0 + (side * 0.5 + (0.03 + 0.94 * across) * 0.5) * du, v0 + (0.98 - 0.96 * lt) * dv], 1)   # tip up the sheet (smaller v)
+cell = np.array(cells)[Lid]
+L_uv1 = np.stack([(cell[:, 0] + 3 + across * (CW - 6)) / LRES, (cell[:, 1] + 3 + (1 - lt) * (CH - 6)) / LRES], 1)
+
+alb = np.asarray(Image.open(BASE + '/maps/king_left1_albedo.png').convert('RGB')).copy()
+nrm = np.asarray(Image.open(BASE + '/maps/king_left1_normal.png').convert('RGB')).copy()
+orm = np.asarray(Image.open(BASE + '/maps/king_left1_orm.png').convert('RGB')).copy()
+
+# ---- the robe ----
+others = occupancy(prims, 'TEXCOORD_0', RES, skip={1: np.ones(len(robe['I']), bool)})
+rows, cols, val, exact = raster(robe['TEXCOORD_0'], robe['I'], robe['POSITION'], RES, expand=3.0, blocked=others)
+old_a, old_o = alb[rows, cols].astype(float), orm[rows, cols].astype(float)
+was_blue = old_a[:, 2] > old_a[:, 0]
+lapis, band_gold = np.median(old_a[was_blue], 0), np.median(old_a[~was_blue], 0)
+lapis_orm, gold_orm = np.median(old_o[was_blue], 0), np.median(old_o[~was_blue], 0)
+log['robe'] = {'texels': int(len(rows)), 'lapis_srgb8': lapis.tolist(), 'gold_srgb8': band_gold.tolist(), 'lapis_orm8': lapis_orm.tolist(), 'gold_orm8': gold_orm.tolist()}
+P = val.astype(np.float64)
+ybot = -2.8 + s * (float(g['robe_ybot']) + 2.8)
+ytop = -2.8 + s * (float(g['robe_ytop']) + 2.8)
+d = np.abs(P[:, 2] - float(g['cz']))
+mid = np.abs(robe['POSITION'][:, 1] - (ybot + ytop) / 2) < 0.1
+a_half = np.abs(robe['POSITION'][mid, 2] - float(g['cz'])).max()
+pitch = TD_PITCH_OVER_HEIGHT * HEIGHT
+rise = TD_RISE_1 * d + TD_RISE_2 * d * d / a_half
+q = (P[:, 1] - rise - ybot) / pitch
+f = q - np.floor(q)
+blue = f < TD_LAPIS_SHARE
+edge_m = np.minimum(np.minimum(f, np.abs(f - TD_LAPIS_SHARE)), 1 - f) * pitch
+log['robe'].update({'pitch_m': pitch, 'lapis_share': TD_LAPIS_SHARE, 'half_width_m': float(a_half), 'bands_hem_to_top': float((ytop - ybot) / pitch)})
+n1 = waves(P, 11, n=18, lo=0.015, hi=0.09)
+n2 = waves(P, 12, n=12, lo=0.10, hi=0.5)
+rng = np.random.default_rng(5)
+fleck = rng.random(len(P)) < 0.006
+wire = edge_m < 0.0035
+a_new = np.where(blue[:, None], lapis[None] * (1 + 0.20 * n1 + 0.10 * n2)[:, None], band_gold[None] * (1 + 0.05 * n1 + 0.07 * n2)[:, None])
+a_new[blue & fleck] = band_gold * 0.9
+a_new[blue & wire] *= 0.55                                   # the stone sits a hair below the wire: a dark line on its side
+a_new[~blue & wire] *= 1.10                                  # the wire's worn edge
+o_new = np.where(blue[:, None], lapis_orm[None], gold_orm[None]).astype(float)
+o_new[:, 1] += np.where(blue, 14 * n1, 10 * n2)
+o_new[blue & wire, 0] *= 0.6
+o_new[blue & fleck] = gold_orm
+alb[rows, cols] = np.clip(a_new, 0, 255).astype(np.uint8)
+orm[rows, cols] = np.clip(o_new, 0, 255).astype(np.uint8)
+nrm[rows, cols] = (128, 128, 255)
+
+# ---- the gold: age ----
+G = gold['POSITION']
+first, wid = weld(G)
+Wt = wid[gold['I']]
+nw = len(first)
+Pw = G[first]
+e = np.unique(np.concatenate([Wt[:, [0, 1]], Wt[:, [1, 2]], Wt[:, [2, 0]], Wt[:, [1, 0]], Wt[:, [2, 1]], Wt[:, [0, 2]]]), axis=0)
+deg = np.maximum(np.bincount(e[:, 0], minlength=nw), 1).astype(float)
+Nw = np.zeros((nw, 3))
+fn = np.cross(G[gold['I'][:, 1]] - G[gold['I'][:, 0]], G[gold['I'][:, 2]] - G[gold['I'][:, 0]])
+for k in range(3):
+    np.add.at(Nw, Wt[:, k], fn)
+Nw /= np.maximum(np.linalg.norm(Nw, axis=1, keepdims=True), 1e-12)
+el = np.linalg.norm(Pw[e[:, 0]] - Pw[e[:, 1]], axis=1)
+elm = np.maximum(np.bincount(e[:, 0], weights=el, minlength=nw) / deg, 1e-5)
+
+
+def avg(V):
+    return np.stack([np.bincount(e[:, 0], weights=V[e[:, 1], k], minlength=nw) for k in range(V.shape[1])], 1) / deg[:, None]
+
+
+S = Pw.copy()
+cav = np.zeros(nw)
+for it in range(8):
+    S = avg(S)
+    if it in (0, 3, 7):
+        cav += ((S - Pw) * Nw).sum(1) / elm / (it + 1) ** 0.5
+for _ in range(2):
+    cav = 0.5 * cav + 0.5 * avg(cav[:, None])[:, 0]
+cav /= np.percentile(np.abs(cav), 93)
+cav = np.clip(cav, -1, 1)[wid]
+rows, cols, val, exact = raster(gold['TEXCOORD_0'], gold['I'], np.concatenate([G, cav[:, None]], 1), RES, expand=0.0)
+Pg, c = val[:, :3].astype(np.float64), val[:, 3].astype(np.float64)
+metal = orm[rows, cols, 2] > 150
+cp, cn = np.clip(c, 0, 1), np.clip(-c, 0, 1)
+tone = waves(Pg, 21, n=14, lo=0.18, hi=0.9)
+grain = waves(Pg, 22, n=16, lo=0.02, hi=0.10)
+a = alb[rows, cols].astype(float)
+brown = np.array([112.0, 74.0, 34.0])
+k_dark = 0.55 * cp ** 0.8
+a_new = a * (1 - k_dark[:, None]) + brown[None] * k_dark[:, None] * 0.75
+a_new *= (1 + 0.07 * tone + 0.03 * grain + 0.06 * cn)[:, None]
+o = orm[rows, cols].astype(float)
+o_new = o.copy()
+o_new[:, 0] *= 1 - 0.40 * cp
+o_new[:, 1] += 255 * (0.20 * cp - 0.07 * cn + 0.035 * tone + 0.02 * grain)
+alb[rows[metal], cols[metal]] = np.clip(a_new[metal], 0, 255).astype(np.uint8)
+orm[rows[metal], cols[metal]] = np.clip(o_new[metal], 0, 255).astype(np.uint8)
+gold_srgb = np.median(a[metal], 0)
+gold_orm_med = np.median(o[metal], 0)
+log['gold'] = {'texels_aged': int(metal.sum()), 'median_srgb8_before': gold_srgb.tolist(), 'median_orm8_before': gold_orm_med.tolist(),
+               'crease_share(cav>0.5)': float((cp[metal] > 0.5).mean()), 'median_srgb8_after': np.median(alb[rows[metal], cols[metal]], 0).tolist()}
+
+# ---- the leaves' own island ----
+LA = np.stack([lu, lt, lprof, side.astype(float), (Lid // 2).astype(float)], 1)
+rows, cols, val, exact = raster(L_uv0, g['LI'], LA, RES, expand=3.0)
+u_, t_, sd = val[:, 0].astype(np.float64), val[:, 1].astype(np.float64), val[:, 3] > 0.5
+Q = np.stack([u_ * 0.12, t_ * 0.5, 0 * u_], 1)
+tone = waves(Q, 31, n=12, lo=0.05, hi=0.4)
+grain = waves(Q, 32, n=14, lo=0.012, hi=0.05)
+crease = np.exp(-((np.abs(u_) - 0.17) / 0.07) ** 2) * (1 - t_ ** 4)          # the valley each side of the rib
+foot = np.clip(1 - t_ / 0.14, 0, 1)                                           # dust and soot where the leaves meet the band
+vein = 0.5 + 0.5 * np.cos(u_ * np.pi * 11 + 3.0 * (1 - t_) * np.sign(u_))
+rim = np.clip((np.abs(u_) - 0.90) / 0.10, 0, 1)
+dark = np.clip(0.50 * crease + 0.65 * foot + 0.10 * vein * (1 - rim), 0, 1) * np.where(sd, 1.0, 0.9) + np.where(sd, 0.25, 0.0)
+a_new = gold_srgb[None] * (1 - 0.5 * dark[:, None]) + brown[None] * 0.5 * dark[:, None] * 0.8
+a_new *= (1 + 0.06 * tone + 0.03 * grain + 0.08 * rim)[:, None]
+o_new = np.tile(gold_orm_med[None], (len(rows), 1))
+o_new[:, 0] = 205 * (1 - 0.45 * np.clip(0.8 * crease + foot, 0, 1))
+o_new[:, 1] = gold_orm_med[1] + 255 * (0.16 * dark - 0.05 * rim + 0.03 * tone)
+alb[rows, cols] = np.clip(a_new, 0, 255).astype(np.uint8)
+orm[rows, cols] = np.clip(o_new, 0, 255).astype(np.uint8)
+nrm[rows, cols] = (128, 128, 255)
+log['leaves'] = {'texels': int(len(rows))}
+
+# ---- the baked light: the leaves take the old crown's light; the robe's light loses its ribs ----
+LP = g['LP']
+oc_P, oc_N, oc_UV1 = g['oc_P'], g['oc_N'], g['oc_UV1']
+ocx, ocz = g['old_centre']
+orad = np.stack([(oc_P[:, 0] - ocx) / float(g['old_ax']), (oc_P[:, 2] - ocz) / float(g['old_az'])], 1)
+ophi = np.arctan2(orad[:, 1], orad[:, 0])
+ot = (oc_P[:, 1] - float(g['old_base_y'])) / (float(g['old_top_y']) - float(g['old_base_y']))
+ofac = np.sign(oc_N[:, 0] * np.cos(ophi) + oc_N[:, 2] * np.sin(ophi))
+tree = cKDTree(np.stack([np.cos(ophi), np.sin(ophi), 1.2 * ot, 0.6 * ofac], 1))
+nphi = np.arctan2((LP[:, 2] - float(g['cz'])) / float(g['az']), (LP[:, 0] - float(g['ccx'])) / float(g['ax']))
+nt_ = (LP[:, 1] - float(g['y0'])) / (0.7 - float(g['y0']))
+feat = np.stack([np.cos(nphi), np.sin(nphi), 1.2 * nt_, 0.6 * np.where(side == 0, 1.0, -1.0)], 1)
+lr, lc, lval, _ = raster(L_uv1, g['LI'], feat, LRES, expand=2.5)
+dist, nb = tree.query(lval.astype(np.float64), k=8)
+wgt = 1.0 / (dist + 0.03) ** 2
+wgt /= wgt.sum(1, keepdims=True)
+opx = np.clip((oc_UV1 * LRES).astype(int), 0, LRES - 1)
+others1 = occupancy(prims, 'TEXCOORD_1', LRES, skip={1: np.ones(len(robe['I']), bool)})
+rr, rc, rP, _ = raster(robe['TEXCOORD_1'], robe['I'], robe['POSITION'], LRES, expand=1.5, blocked=others1)
+rtree = cKDTree(rP.astype(np.float64))
+rd, rnb = rtree.query(rP.astype(np.float64), k=60)
+rw = np.exp(-0.5 * (rd / 0.055) ** 2)
+rw /= rw.sum(1, keepdims=True)
+sheets = json.load(open(BASE + '/sheets.json'))
+for sh in sheets['sheets']:
+    meta = json.load(open(BASE + '/' + sh['file'].replace('.png', '.json')))
+    img = np.asarray(Image.open(BASE + '/' + sh['file']).convert('RGBA')).copy()
+    lin = rgbm_decode(img, meta['range'])
+    leaf = (lin[opx[nb, 1], opx[nb, 0]] * wgt[..., None]).sum(1)
+    rob = (lin[rr, rc][rnb] * rw[..., None]).sum(1)
+    img[lr, lc] = rgbm_encode(leaf, meta['range'])
+    img[rr, rc] = rgbm_encode(rob, meta['range'])
+    Image.fromarray(img, 'RGBA').save(OUT + '/' + sh['file'], compress_level=9)
+log['light'] = {'leaf_texels': int(len(lr)), 'robe_texels': int(len(rr))}
+
+# ---- write ----
+n0 = len(gold['POSITION'])
+gold['POSITION'] = np.concatenate([gold['POSITION'], LP])
+gold['NORMAL'] = np.concatenate([gold['NORMAL'], g['LN']])
+gold['TANGENT'] = np.concatenate([gold['TANGENT'], np.concatenate([g['LT'], np.ones((len(LP), 1))], 1)])
+gold['TEXCOORD_0'] = np.concatenate([gold['TEXCOORD_0'], L_uv0])
+gold['TEXCOORD_1'] = np.concatenate([gold['TEXCOORD_1'], L_uv1])
+gold['I'] = np.concatenate([gold['I'], g['LI'] + n0])
+# drop the old crown's vertices, which no triangle uses now
+used = np.zeros(len(gold['POSITION']), bool)
+used[gold['I'].ravel()] = True
+remap = np.cumsum(used) - 1
+for k in ('POSITION', 'NORMAL', 'TANGENT', 'TEXCOORD_0', 'TEXCOORD_1'):
+    gold[k] = gold[k][used]
+gold['I'] = remap[gold['I']]
+tris = save_glb(OUT + '/king_left1.glb', j, prims)
+Image.fromarray(alb, 'RGB').save(OUT + '/maps/king_left1_albedo.png', compress_level=9)
+Image.fromarray(nrm, 'RGB').save(OUT + '/maps/king_left1_normal.png', compress_level=9)
+Image.fromarray(orm, 'RGB').save(OUT + '/maps/king_left1_orm.png', compress_level=9)
+sha = hashlib.sha256(open(OUT + '/king_left1.glb', 'rb').read()).hexdigest()
+sheets['modelSha256'] = sha
+json.dump(sheets, open(OUT + '/sheets.json', 'w'), indent=2)
+open(OUT + '/sheets.json', 'a').write('\n')
+log['triangles'] = tris
+log['model_sha256'] = sha
+allP = np.concatenate([d['POSITION'] for d in prims])
+log['bbox'] = [allP.min(0).tolist(), allP.max(0).tolist()]
+json.dump(log, open(WORK + '/paint_log.json', 'w'), indent=1)
+print(json.dumps(log, indent=1))
