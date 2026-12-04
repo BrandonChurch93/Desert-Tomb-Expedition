@@ -1041,14 +1041,15 @@ export function buildKeyroomGeometry(
 
   // ---------------------------------------------------------------------------
   // 14b. The far wall's face toward the gallery, with the housing the raised far door stands in
-  //      (the gallery's cross-section at its key room end: x -4.4..4.4, y -3.5..3.0)
+  //      (wider and taller than the gallery's cross-section at its key room end, x -4.4..4.4, y -3.5..3.0,
+  //      so no edge of it shows from the aisle; kit/sheets/keyroom.md: "drawn wide and tall ... to close the near end of Area 7")
   // ---------------------------------------------------------------------------
   if (KEYROOM_LOOK.galleryFaceWall) {
     const ex = KEYROOM_DOORS.exit;
     registerMesh(
       'keyroom_far_wall_gallery_face',
       createDoorWallGeometry({
-        x0: -4.4, x1: 4.4, y0: KEYROOM_BOUNDS.floorLevel, y1: 3.0, z0: -70.2, z1: -70.02,
+        x0: -5.2, x1: 5.2, y0: KEYROOM_BOUNDS.floorLevel - 0.4, y1: 3.5, z0: -70.2, z1: -70.02,
         doorX: ex.x, doorW: ex.width, doorTopY: KEYROOM_BOUNDS.floorLevel + ex.height, tileM: 4.0,
         pocket: { halfW: ex.width / 2 + 0.1, y0: KEYROOM_BOUNDS.floorLevel + ex.height + 0.4, y1: ex.openCenterY + ex.height / 2 + 0.12, z: ex.z - ex.depth / 2 - 0.06 },
       }),
