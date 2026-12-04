@@ -20,6 +20,7 @@ import {
   type GalleryEnvCapture,
   type GalleryLightUniforms,
 } from '../lighting';
+import { KING_NORMAL_SCALE } from './surface';
 import { GALLERY_KING_X, GALLERY_KING_Y, GALLERY_KING_Z, KING3_LEAN_CONTACT } from '../spec';
 import { torchFlicker } from '../architecture/loader';
 
@@ -592,10 +593,7 @@ function buildFarBayKingClone(
     name: `${cloneSpec.id}_mat`,
     map: albedo,
     normalMap: normal,
-    normalScale: new THREE.Vector2(
-      GALLERY_LIGHTING_CONFIG.goldNormalScale,
-      GALLERY_LIGHTING_CONFIG.goldNormalScale,
-    ),
+    normalScale: new THREE.Vector2(KING_NORMAL_SCALE, KING_NORMAL_SCALE),
     aoMap: orm,
     aoMapIntensity: 1.0,
     roughnessMap: orm,
@@ -818,10 +816,7 @@ async function loadSingleKing(
     name: `${spec.id}_mat`,
     map: albedo,
     normalMap: normal,
-    normalScale: new THREE.Vector2(
-      GALLERY_LIGHTING_CONFIG.goldNormalScale,
-      GALLERY_LIGHTING_CONFIG.goldNormalScale,
-    ),
+    normalScale: new THREE.Vector2(KING_NORMAL_SCALE, KING_NORMAL_SCALE),
     aoMap: orm,
     aoMapIntensity: 1.0,
     roughnessMap: orm,
