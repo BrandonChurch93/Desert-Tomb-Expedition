@@ -208,10 +208,13 @@ const ROLLING_DUST_FRAG = /* glsl */ `
       if (ti <= 0.001) continue;
       vec3 toTorch = uTorchPos[i] - vWorldPos;
       float d2 = dot(toTorch, toTorch);
-      if (d2 > 64.0) continue; // Strict cutoff past 8 m -> unlit far end stays pitch black!
+      float maxD2 = (uMode > 1.5) ? 256.0 : 64.0;
+      if (d2 > maxD2) continue; // Strict cutoff -> unlit far end above floor stays pitch black!
       vec3 L = toTorch * inversesqrt(max(d2, 0.05));
       float sideBoost = mix(0.60, 1.45, clamp(1.0 - abs(L.y), 0.0, 1.0));
-      float atten = 1.0 / (1.0 + 0.18 * d2 + 0.012 * d2 * d2);
+      float atten = (uMode > 1.5)
+        ? (1.0 / (1.0 + 0.045 * d2 + 0.0005 * d2 * d2))
+        : (1.0 / (1.0 + 0.18 * d2 + 0.012 * d2 * d2));
       lightSum += ti * atten * sideBoost;
     }
 
@@ -233,16 +236,18 @@ const ROLLING_DUST_FRAG = /* glsl */ `
       float botFade = smoothstep(0.0, 0.06, vUv.y);
       shapeMask = edgeX * topFade * botFade * pow(clamp(ndv, 0.0, 1.0), 0.78);
     } else {
-      // Shaped mid-hall depth veil: soft perimeter & wispy cloud voids
-      float edgeY = smoothstep(0.0, 0.22, vUv.y) * smoothstep(1.0, 0.78, vUv.y);
-      shapeMask = edgeX * edgeY * pow(clamp(ndv, 0.0, 1.0), 1.15);
+      // Shaped low mid-hall depth veil: soft feathered top fading smoothly below far_end_above_floor, zero flat shelf
+      float botFade = smoothstep(0.0, 0.14, vUv.y);
+      float topFade = smoothstep(1.0, 0.25, vUv.y);
+      shapeMask = edgeX * botFade * topFade * pow(clamp(ndv, 0.0, 1.0), 1.15);
     }
 
-    float alpha = billows * shapeMask * clamp(lightSum * 1.55, 0.0, 0.96) * uOpacity;
+    float lightGain = (uMode > 1.5) ? clamp(lightSum * 1.90, 0.0, 0.42) : clamp(lightSum * 1.55, 0.0, 0.96);
+    float alpha = billows * shapeMask * lightGain * uOpacity;
     if (alpha < 0.002) discard;
 
-    // Warm golden-amber firelit desert dust in linear space (sRGB G/R ~ 0.64, B/R ~ 0.34 matching LOOK)
-    vec3 col = mix(vec3(0.84, 0.32, 0.08), vec3(1.00, 0.42, 0.11), clamp(lightSum * 1.05, 0.0, 1.0));
+    // Warm golden-amber firelit desert dust in linear space (no greenish-tan shelf)
+    vec3 col = mix(vec3(0.92, 0.48, 0.12), vec3(1.00, 0.64, 0.20), clamp(lightSum * 1.05, 0.0, 1.0));
     gl_FragColor = vec4(col * alpha, alpha);
   }
 `;
@@ -451,7 +456,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   disposables.push(floorLayerGeo);
 
   const floorHeights = [0.06, 0.24, 0.46];
-  const floorOpacities = [0.28, 0.22, 0.16];
+  const floorOpacities = [0.22, 0.17, 0.12];
 
   for (let li = 0; li < floorHeights.length; li++) {
     const mat = new THREE.ShaderMaterial({
@@ -493,7 +498,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       uniforms: {
         uTimeS: { value: 0 },
         uSeed: { value: (seed % 1000) * 0.7319 + 14.9 },
-        uOpacity: { value: 0.22 },
+        uOpacity: { value: 0.17 },
         uLayerPhase: { value: bi * 1.93 + 0.8 },
         uMode: { value: 1.0 },
         uTorchPos: { value: torchPositions },
@@ -514,10 +519,10 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     disposables.push(mat);
   }
 
-  // --- 4. Low floor-hugging mid-hall haze veils (height 1.15 m resting on floorY -> far doorway above floor stays black!) ---
-  const veilGeo = new THREE.PlaneGeometry(7.0, 1.15, 1, 1);
+  // --- 4. Low floor-hugging mid-hall haze veils (feathered 1.65 m resting on floorY -> far doorway above floor stays black!) ---
+  const veilGeo = new THREE.PlaneGeometry(7.2, 1.65, 1, 1);
   disposables.push(veilGeo);
-  const veilZs = [-79.0, -83.0, -87.0];
+  const veilZs = [-81.0, -84.5, -88.0, -91.5, -95.0];
   for (let vi = 0; vi < veilZs.length; vi++) {
     const mat = new THREE.ShaderMaterial({
       vertexShader: ROLLING_DUST_VERT,
@@ -525,7 +530,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       uniforms: {
         uTimeS: { value: 0 },
         uSeed: { value: (seed % 1000) * 0.7319 + 19.7 },
-        uOpacity: { value: 0.24 },
+        uOpacity: { value: 0.26 },
         uLayerPhase: { value: vi * 3.11 + 1.4 },
         uMode: { value: 2.0 },
         uTorchPos: { value: torchPositions },
@@ -538,7 +543,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     });
     const veil = new THREE.Mesh(veilGeo, mat);
     veil.name = `gallery_shaped_haze_veil_${vi}`;
-    veil.position.set(0, floorY + 0.58, veilZs[vi]);
+    veil.position.set(0, floorY + 0.825, veilZs[vi]);
     veil.renderOrder = 6;
     veil.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT };
     group.add(veil);
