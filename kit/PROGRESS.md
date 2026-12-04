@@ -888,7 +888,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 - `/root/gallery_bay1_blender_builder` (own machine): running Gallery surface detail (`agent/gallery-surface-detail` on `84d13be`: legible wall murals, chipped floor slabs/joints, cracked columns/rubble) to ~2:25 AM MT.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
-- `/root/ruling_audit_and_gate_builder` (own machine): running Task 33 (`agent/audit-task33` on `84d13be`: align `gallery.kings` register/code, add rendered `standins` gate check, refresh `parts-audit.md`) to ~2:18 AM MT.
+- `/root/ruling_audit_and_gate_builder` (own machine): Task 33 (`c9cb4fcb`, gallery.kings aligned to stand-in, rendered standins gate check 6b, parts-audit.md refreshed, 506/506 tests) merged; idle ready.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): Pillars & Treasury r2 (`7262362`) & World VFX Polish r1 (`4009d76`, pure `src/`, soft motes/webs/flames, 394/394 tests, dist-check PASS) DONE; idle ready.
 - `/root/king2_mpfb_figure_builder` (own machine): room-adjacency visibility culling (`bbfa6359`, pure `src/`, 3.01M->89.7k tris from camp, 80/80 pixels identical, 504/504 tests) merged; idle ready.
@@ -1744,6 +1744,7 @@ none
   - 1:58 AM MT: compaction, the seventy-first; the picture check passed. Cut ~1:57 AM MT, Dec 4, right after inspecting Review Stop 1 polish r1 (462e739d); card read whole first.
   - 2:00 AM MT: inspected Gallery light/air r1 (522f75d); dispatched r2 & surface detail; logged manager 1:59 AM MT ruling & dispatched Task 33 to align register/code before Status 72.
   - 2:12 AM MT: aligned gallery.kings to stand-in in parts/PARTS.json to match loader.ts; inspected Gallery kings detail r2 (1ad2df35, smooth satin-gold + sharp inlay); prepared Status 72 (WIP 144-147, LOOK).
+  - 2:16 AM MT: merged Task 33 (c9cb4fcb): gallery 6 built/1 stand-in aligned with loader.ts, rendered standins check 6b (17,661 px -> LOOK), parts-audit.md refreshed, 506/506 tests.
 
 ## From planning (Dec 1, 2026)
 
