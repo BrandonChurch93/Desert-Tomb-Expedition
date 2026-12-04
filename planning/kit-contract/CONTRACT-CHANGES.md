@@ -2714,30 +2714,327 @@ What followed the push of the two files (written at 3:53 PM MT, Dec 3, 2026, and
 - The Desert's build was found paused at the manager's look of 3:47 PM MT (the manager's record of 3:50 PM MT). STATED by its lead, in the same record: the manager's mails on its addenda 008 and 009 wait there unread. Why it paused, and what lets it go on, is the manager's to tell elsewhere and is not told here.
 - The papers of the mends are not in the repos yet. This record and the maker go in with the commit that carries this paragraph, the maker as `planning/kit-contract/addendum-stop/make_addendum_stop_mends.py`. The maker's form before the first reading stays on the manager's machine. So does the manager's file of the two readings, which names itself as private and not for a public repo.
 
+## After the builds had started: addendum 012, written at 6:31 PM MT, Dec 3, 2026 (this record: 9:38 PM MT, mended 9:58 PM MT, Dec 3)
+
+All times in this record are Mountain Time (MT), on Dec 3, 2026, unless a date stands beside them.
+
+Addendum 012 is for the Swamp alone: `kit/addenda/012-the-fallen-branch-a-close-view-an-ended-part.md`, 72 lines and 1,465 words. Its stamp is 6:31 PM MT. It is commit `31e5c49` on `5e2f51a`, committed at 6:31:48 PM MT and pushed two seconds later (MEASURED for this record in the manager's clone). The commit changed seven files, 113 lines in and 20 out: the addendum, one line in `kit/addenda/README.md` (135 words), `world/layout.json` and its copy under `planning/`, `config/showcase.json`, lines 469 and 470 of `kit/sheets/boardwalk.md`, and one line of the World Layout page.
+
+Why. Three matters, each raised by the Swamp's lead and ruled by the manager before the text was written.
+
+- The fallen branch. The lead's mail of 3:21 PM MT said that `LOOK` shows no branch where the layout had one, 3.0 m long at z 41.3. The manager ruled at 3:44 PM MT: it is laid where `S02` has it, flat on the deck, and stops no body.
+- A close view of a causeway head. The lead's mail of 4:01 PM MT said that no judged close view of a head existed and left it to the manager.
+- A part that ends. The same mail set line 141 of `kit/05-ARCHITECTURE.md`, by which no row leaves the register, against rule 4 of addendum 009, which ends the webs' stand-in solid. The lead's tools proposed a mark `ended`. The manager's answer of 4:11 PM MT ruled both matters and had them come as rules of 012.
+
+What happened, in order:
+
+- 3:44 PM MT on: the mender, the helper that had mended 009, wrote the template, the patch, the applier, the maker and the measures on a scratch copy. The manager gave it the two new rules in his own words by 4:11 PM MT (STATED by his log, as the times below are unless marked).
+- 4:51 PM MT: the mender's first report, on a first text of 1,230 words tested at `c625b51`. It named one slip of its own: a fetch in the manager's clone, which it may only read.
+- 5:04 PM MT: the manager's mail to the lead named the three reds that 012 would bring, one of them at line 149 of `src/scenes/boardwalk/models.test.ts`. That line number was stale when it was sent: the manager's error, by his own log.
+- 5:15 PM MT, the first reading, by the helper that had read 009: not fit to push, four faults. `main` had moved under the text, so the failing line was 334 and the judged tick 479, not 348. The sentence on what the branch covers was loose. The reds and the camera words were not sorted. Ten older kit lines that list the judged views were not named. All four were taken at 5:20 PM MT.
+- 6:08 PM MT: the mender's second report, at `e962cc4`, with the figures of rule 5 and a base run without 012. The manager's calls on it went out at 6:18 PM MT, and the third report came at 6:21 PM MT.
+- 6:24 PM MT, the reader's second reading: fit to land after one owed mend and three offered ones. All four were taken at 6:28 PM MT.
+- 6:31 PM MT: landed on a clean checkout at `5e2f51a` with one clock read, by the applier and then the maker. MEASURED for this record: the landed file differs from the mender's last dry draft in lines 3 and 62 alone, the clock and the layout's sha256.
+- 6:32 PM MT: the manager's mail to the lead, with the three reds by file and line, the stale line 149 put right and the stopped take of the branch set free. READ in the lead's log on `main`: it read 012 whole at 6:37 PM MT.
+- 6:33 PM MT: the manager's line to Partner, which the last owed list asked for. It named 012's commit and the two red tests of 009 as green.
+
+C273. Addendum 012, Part A (rules 1 to 5: the layout's eighth pass). The manager's call (Dec 3, 2026). MEASURED means by the mender, with the kept programs that C275 names, unless a line says otherwise.
+
+- Rule 1: in area 2 the solid "Fallen branch across the planks" gets `centre` [-0.19, -0.64, 40.36], `size` [1.13, 0.12, 0.12], `turn_y_deg` 33.4 and a new note. MEASURED for this record at `5e2f51a`: it was [-0.2, -0.64, 41.3], [3.0, 0.12, 0.12] and 20. `S02` is its look target and `LOOK` is none. The foot that rises from the water is not laid, and the inventory is not touched.
+- Rule 2: the branch stops no body. `units.boardwalk.build` gets `noStop` and `noStopNote`. MEASURED by the walk's own code: left to stop, it turned a walker who came back up the way down aside by up to 0.24 m.
+- Rule 3, MEASURED by script: the boat's line out clears the branch by 1.30 m. No path point, line, camera or other solid changes, and the performer's whole take is the same tick for tick. From the camera of `LOOK` the old branch hid the alligator's line for x -2.42 to -1.70. Now that line shows near the deck for x -3.03 to -0.97. Run again for this record on the layouts of `5e2f51a` and `31e5c49`: the same figures.
+- Rule 3, the alligator's pixels at tick 479, in the mender's own drawing of the layout's boxes and the build's skin. Under the water line, from `LOOK` the old branch covered 4,911 of 16,112 and the new covers none. From `S02` the old covered none of 28,095 and the new covers 132.
+- Rule 4: the split plank that floats in `LOOK` is not laid. It would lie across the alligator's line and on the floor a fall ends on.
+- Rule 5, the build's own checks at `e962cc4` with the file applied. `npm run world`: 44 of 45. Tests: 151 files, 149 passed and 2 failed; 1,600 tests, 1,595 passed, 3 failed, 2 skipped. `tests/hands/reading.test.mjs` was not run: UNKNOWN.
+- Rule 5, the three reds, all the build's to mend. Two are `tests/tools/world.test.mjs`, lines 16 and 24: the build's world tool did not know the camera words of `causeway.head`. The third is `src/scenes/boardwalk/models.test.ts`, line 334: the branch's built model still stood where the branch had lain.
+- The layout's sha256 after the pass begins `1959033d`. MEASURED for this record at `31e5c49`: the layout, its copy under `planning/` and the config's pin agree on it.
+
+Two places that this pass makes untrue, as the last owed list asked:
+
+- Line 1114 of `CONTRACT-CHANGES.md`. It has the branch, 0.12 m thick, lie before the alligator's line from `LOOK` for x -2.30 to -0.97. That was the branch as first laid. Since 012 it hides none of that line which the deck does not hide.
+- Line 41 of the Swamp's `kit/addenda/008-the-layouts-sixth-pass.md`. It has the boat's box clear "Fallen branch across the planks" by 0.47 m. Since 012 it is 1.30 m. Rule 3 of 012 names that line and has it read with 012; the file of 008 is not rewritten.
+- Three more lines carry the old stretch "about -3.0 to -2.3" and are read with rule 3: `kit/07-QUALITY-BAR.md`, line 132, `kit/04-LOOK.md`, line 62, and `kit/sheets/hands.md`, line 983.
+
+C274. Addendum 012, Part B (rules 6 and 7: a view and a rule in words). The manager's call (Dec 3, 2026), on the lead's two points of 4:01 PM MT.
+
+- Rule 6: `views` in the config gains `causeway.head`, the close still that the hero's early test asks for (`kit/03-METHOD.md`, line 157). Its camera stands at eye height where a walker can stand, in front of the head made from `T-G`, no further than 2.5 m from its face.
+- It is at the film tier, and its look targets are `S04` and `T-G`. The builder places it in Phase 3 and logs the place, the state and the tick. Every critic but R1 judges it.
+- MEASURED by the mender for rule 6, from the layout's boxes and with no picture opened: from the camera of `S04` the near left head fills 14.2 percent of the frame, 6.89 m off. Run again for this record on the layout of `31e5c49`: the same.
+- Rule 7: line 141 of `kit/05-ARCHITECTURE.md` stands, and no row leaves the register. A part ends only where an addendum of the manager's ends it by name. Its row stays and carries the mark `ended`, with the addendum, the rule and the commit.
+- Ended rows are counted apart and in no state's count. The parts check lets the mark stand only on three conditions, which the rule lists.
+- Rule 7 ends two parts of the unit `roots` by name, as rule 4 of 009 meant: the two rows whose names begin "STAND-IN to the wall: Webs across the far end".
+- STATED by the lead's mail of 4:01 PM MT: the mark was its tools' proposal, and nothing was built for it then.
+- Twelve kit lines and line 176 of `AGENTS.md` do not list `causeway.head` and are not rewritten. The file names each and has it read with rule 6, and so the sheets' copies.
+
+C275. Addendum 012: the tools and the checks.
+
+- `patch_012.py` holds the two entries of area 2 that change and the one new line of `rulings.changed`. It proves that no path point, line, camera or other solid moves.
+- `apply_012.py` writes the layout, its copy, the World Layout page's line, the config's keys and the two lines of the boardwalk's sheet. `make_addendum_012.py` fills `template_012.md`, writes the file and the README line, and stops if a check fails.
+- The maker's checks, by its own head: one sha256 in four places; one clock in three; every cited line opened again; the three reds by file, name and line; every sentence at 45 words or under. It makes rule 3's sentences on pixels from the counted figures.
+- Four programs measure and change no file of a repo. `measure_012.py` reckons the text's figures from the layout at a named commit, with two programs of addendum 008's papers. `cover_012.py` draws the alligator as the walk's coarse pieces. `skin_cover_012.py` draws it with the build's skin, by the two sight tests kept in `cover_lib_012.py`. `s04_head.py` is the measure of rule 6. `facts_012.py` gathers all of it for the maker.
+- Three tests were laid into the scratch copy, run there and taken out again, kept as text. They hold rule 2's figures, the skin's points at the judged tick and "tick for tick".
+- The line that shows from `LOOK` comes from the sight program of the seventh check, kept with that round's papers as `verify7/manager/alligator_sight.py`.
+- The base run at `e962cc4` without 012, MEASURED by the mender: the three files that go red with 012 are green there. So are the two red tests that came with 009: `tests/creatures/alligator.test.ts`, 10 tests, and `src/perform/whole.test.ts`, 22 tests. STATED by the lead's mail of 5:16 PM MT: both are green since batch 13.
+- Run again for this record, on the layout and config of `e962cc4` with the kept figures of the walk: `measure_012.py` gives the kept result again, value for value. Not run again: the two drawings, the walk's code and the build's tests.
+
+Not done by 012, and left owed by it:
+
+- The build's tests were not run at `31e5c49`. The figures of rule 5 are the mender's at `e962cc4`, from which `5e2f51a` differs in `kit/CLOCK.json` and `kit/PROGRESS.md` alone (MEASURED for this record).
+- The three reds went to the build. MEASURED by the mender in the run for 014: at `a7c608f` all three are green.
+- The view `causeway.head` is not placed, and the mark `ended` was not on `main` at `a7c608f`. Rules 6 and 7 of addendum 014 take both up.
+- The branch's foot from the water and the split plank are not laid. The inventory still has the branch at an ESTIMATED 3 m.
+- One line that the last owed list asked for, on `tiers.rough.what`. The lead reads it so that the fog's march takes 12, 24 or 48 steps, one count for each tier (its mail of 4:01 PM MT). The manager's answer of 4:11 PM MT lets that stand: no pass is left out at any tier, the film tier's number and bytes do not change, and a test is to hold that. No addendum carries it; the build logs it in one line under the manager's calls.
+
+
+## After the builds had started: addendum 013, written at 7:54 PM MT, Dec 3, 2026 (this record: 9:38 PM MT, mended 9:58 PM MT, Dec 3)
+
+All times in this record are Mountain Time (MT), on Dec 3, 2026, unless a date stands beside them.
+
+Addendum 013 is for the Swamp alone: `kit/addenda/013-the-alligator-gives-way-the-boat-is-not-left.md`, 101 lines and 4,120 words. Its stamp is 7:54 PM MT. It is commit `157f504` on `25eeb89`, committed at 7:54:48 PM MT and pushed two seconds later (MEASURED for this record in the manager's clone). The commit changed two files, 102 lines in: the addendum and one line in `kit/addenda/README.md` (189 words). No entry of the layout changes, and no key of the config but one the builder adds.
+
+Why. Two questions of the lead's, and one ruling of the manager's that he took back before it was built.
+
+- The lead's mail of 4:33 PM MT said that no test had a walker in the water beside the gliding alligator at the pass. It asked whether the walk should hold him on the deck.
+- The manager's mail of 5:04 PM MT ruled yes: the way down stays shut from the start of the pass until the animal is no longer shown. It also said that a shown animal meets no walker anywhere in the crossing.
+- At 5:38 PM MT the manager turned the first half round (STATED by his log), and his mail of 5:49 PM MT told the lead before anything stood on it. A wait with no words would be a wall that is not seen. So the alligator gives way, and the walker is never held.
+- The lead's mail of 5:40 PM MT said that a walker could step off the boat while it glides in at the landing. The same answer of 5:49 PM MT read the landing's water as no floor of the walk and promised the rule and its test in 013.
+
+What happened, in order:
+
+- 4:50 PM MT to 5:48 PM MT: three reports of the pass reader, a helper that played the alligator's pass with the build's own code on its own copy of batch 13. The first is not filed whole.
+- 5:33 PM MT to 7:53 PM MT: eleven drafts by the manager, each kept. MEASURED for this record by the files' times and counts: the first holds 1,063 words and the last 4,312, the README line among them.
+- 5:53 PM MT and 5:58 PM MT, on the third draft: the pass reader's first check of the figures, none wrong, and the first whole reading, by the helper that had read 008. It found the draft fit after nine mends. All taken (STATED by the manager's log, as for every reading below).
+- 6:10 PM MT and 6:11 PM MT, on the fifth draft: the second whole reading, seven mends owed and no rule to change, and the second check of the figures, all right.
+- 6:57 PM MT and 6:58 PM MT, on the seventh draft: the third check of the figures, four faults, and the third whole reading, twelve faults of which six were owed. The fourth reading found each of the twelve mended.
+- 7:20 PM MT, the fourth whole reading, on the eighth draft: three mends, all of words, and no fifth reading asked.
+- 7:29 PM MT: batch 14 came onto `main` at `a7c608f` (MEASURED for this record by the commit's time).
+- 7:31 PM MT: on the ninth draft, the second reader's last look found no fault and offered one swap of words, which was taken. The fourth check of the figures, on the changed lines of the eighth draft, found one wrong: 24 ticks for the earliest first step down, where 25 is right.
+- 7:46 PM MT, the fifth check of the figures, run again at `a7c608f`: eleven figures had moved with batch 14. The tenth draft took them and names that commit.
+- 7:52 PM MT, the pass reader's last look at the tenth draft, by message: the figures stand, with three mends. They made the eleventh draft.
+- 7:54 PM MT: landed by `land_013.py`, which fills the clock into the eleventh draft and adds the README line. MEASURED for this record: the landed file differs from that draft in line 3 alone, the clock.
+- 8:00 PM MT: the manager's mail to the lead. READ in the lead's log on `main`: it read 013 whole at 8:00 PM MT.
+
+C276. Addendum 013, rules 1 and 2 (the alligator gives way; the walker is never held). The manager's call (Dec 3, 2026).
+
+- Rule 1: a shown alligator never meets a walker, at the landing, at the pass, in the crossing or in the escape. It gives way to a walker who is in the water or on the way down: it has slid under and is no longer shown before they meet. To a walker on the deck, in the boat or on other dry floor it does not give way.
+- The builder's number: how near such a walker may come to an alligator that lies still. It is a key of the builder's own under `creatures.alligator.build`. Its bound is the Fourth test: the performer's least distance in the water is 4.05 m.
+- For a gliding animal no plain distance serves. Head-on, the two close 4.74 m in the 1.63 s its slide under takes. So it starts sooner, goes under faster or holds back: the builder's choice.
+- Rule 2: no shut way, no solid and no words are added for the alligator. The way down is open at every tick. With the alligator in the world or out of it, the same inputs move the walker the same way.
+- Rule 2 takes the place of the wait in point 3 of the manager's mail of 5:04 PM MT, which would have been an unseen wall of up to 9.83 s. The other half of that point lives on as rule 1.
+- One fault of the build is named and not ruled. A drop off the broken end sets nothing off once the walk's table has `crossing.water`, against `kit/02-SUBJECT.md`, line 266. The build mends it, and rule 1 covers him till then.
+
+C277. Addendum 013, rule 3 (the boat is not left; the water beside the way is not walked). The manager's call (Dec 3, 2026).
+
+- No floor of the walk: the landing's water; the water behind the broken end, at z over 40; the water beside the causeway, at z under 20; two strips beside the crossing's bed.
+- His floor on the way in stays the crossing's bed, x -10 to 10 and z 20 to 40. The three other beds keep their kind in the layout. How the build keeps them off the walk is the builder's, with its note.
+- A slip of the layout is named: in two corners of that bed, x 9 to 10 on each side and z 20 to 21.75, no water lies over it. A later pass lays water there. Until then the corners are the builder's, logged.
+- Where his floor ends in open water, the bed's edge stops him, and the file adds nothing that is seen. In the end each edge is to read as the swamp's own: the builder proposes how, and a pass of the layout lays it.
+- The boat's edge is shut to the water on every side while it glides in and at its rest. The way off is over the bow onto the platform.
+- In the escape the crossing is not waded: its bed is no floor then. From the tick he boards, the boat's edge is shut for the whole ride out.
+
+C278. Addendum 013, rule 4 (what was measured, and the tests). MEASURED by the pass reader with the build's own code at `a7c608f`, in eleven points. STATED to this record by its fifth report; not run again here.
+
+- A free walker at the pass is in the water 2.68 s after the pass starts. The animal's body goes through him from 6.20 s to 8.05 s. With no walker in the water it is no longer shown after 9.83 s.
+- The tightest cases found: 1.30 s running down the middle, 1.38 s walking, 0.88 s down the left. To be under in time it must sink at 0.51 m/s to 0.75 m/s, and `sinkMps` is 0.4. Whether a tighter case exists is UNKNOWN.
+- The earliest first step down is 0.42 s (25 ticks) after the pass starts. In the crossing a walker stood in the animal, its body 0.20 m inside him, and the build reported nothing.
+- The performer: 1.63 m on the deck, 4.05 m in the water, 7.38 m in the boat in the escape. His list has 39,226 ticks, and his places are the same at each with the alligator's system left out.
+- From the foot of the way down the four beds are one water, 2,474 square metres from z 4 to z 90. A walker waded 30.2 m back to the landing's boat and nothing was set off.
+- In the escape, on the boat, 421 of 424 tries held him at its edge, and in 3 he got off at one corner of the bow.
+- Not measured: the ride in, since the landing's boat is a still floor as built, and the escape's two alligators against a wader.
+- The tests are lists of inputs for free walkers, run with `npm test`. Six tests judge them, First to Sixth, each with a broken copy with which it fails. Writing the lists is the builder's.
+
+C279. Addendum 013: the tools and the checks.
+
+- 013 has no template and no maker. The text is the manager's, draft by draft, and `land_013.py` lands it. That program stops unless the draft has one blank for the clock, the README's last line is the line of 012, and the file is not there yet.
+- The measures are the pass reader's. Its programs, named in its reports as `sim2.ts` to `sim12c.ts`, were written in that helper's scratch folder, which is a folder for temporary files. At 9:43 PM MT the manager copied them from there into a folder beside the papers of 013, 26 files; they are not in the repos. Its reports hold the figures and stay on the manager's machine.
+- The checks before the push were readings, eleven in all: five checks of the figures and one last look by the pass reader, four whole readings and one last look by the second reader.
+- Two readings of a picture reader lie among the papers of 013. They belong to 014 and are told there.
+
+Not done by 013, and left owed by it:
+
+- Nothing of 013 was built at its push. STATED by the lead's mail of 8:13 PM MT: the giving way is allotted to the creatures' builder and the free walkers' lists to the walk's builder.
+- Water over the two corners of the crossing's bed: the layout's next pass.
+- What reads as the swamp's own at the four edges of his floor: the builder's proposal first, then a pass of the layout.
+- The drop off the broken end: the build's to mend, logged under its open items.
+- The pass reader's programs: kept beside the papers of 013 since 9:43 PM MT. Whether any of them goes into the repos waits until that helper has named the ones that made the landed figures.
+
+
+## After the builds had started: addendum 014, written at 8:27 PM MT, Dec 3, 2026 (this record: 9:38 PM MT, mended 9:58 PM MT, Dec 3)
+
+All times in this record are Mountain Time (MT), on Dec 3, 2026, unless a date stands beside them.
+
+Addendum 014 is for the Swamp alone: `kit/addenda/014-the-layouts-ninth-pass.md`, 86 lines and 3,002 words. Its stamp is 8:27 PM MT. It is commit `af5bbd9` on `2c1cafa`, committed at 8:28:05 PM MT and pushed two seconds later (MEASURED for this record in the manager's clone). The commit changed six files, 106 lines in and 16 out: the addendum, `world/layout.json` and its copy under `planning/`, `config/showcase.json`, one line of the World Layout page and one line in `kit/addenda/README.md` (250 words). The layout's sha256 is `6d406dd2f816304f6402c559871d740a14c26c7f746ed4ec363d06a6860325ab`, MEASURED again for this record at `ba13470`, the `main` of 9:44 PM MT.
+
+Why. Four mails of the lead's found places where the layout, a picture and a kit line did not agree.
+
+- The mail of 5:40 PM MT: in the hall of roots the fire of the gap stood at y 5.4 and the void of the same name at y 2.72. It also asked how step 8 of Phase 2 stands against rows that are built already.
+- The mail of 6:08 PM MT: `S07` shows roots down the hall's walls where the layout has none.
+- The mail of 6:56 PM MT: a straight beam passes the void as a band 0.147 m high. No dry place lies in front of the head of `causeway.head` within 2.5 m. Line 102 of `kit/08-BUILD-ORDER.md` did not yet say what the manager's mail had read into it.
+- The mail of 7:32 PM MT: the box of the roots over the floor hides the gap's patch, and the left strands as built reach 1.146 m from the wall.
+- The manager had answered the first two by mail, at 5:49 PM MT and 6:21 PM MT. A ruling that changes the layout or reads a kit line belongs in an addendum, and the file is the word over both mails.
+
+What happened, in order:
+
+- 5:48 PM MT and 6:15 PM MT: two readings by a picture reader, a helper that held `S07` against the layout's solved camera of picture 07. The first placed the opening's bright core inside the void, and the second placed and counted the roots.
+- 6:38 PM MT: the manager's first text, 1,187 words (STATED by his log, as the times below are unless marked).
+- 6:44 PM MT: the mender's first four faults, all right. The manager ruled at 6:48 PM MT: no tenth line of `differences`.
+- 7:08 PM MT: Part C added, on the lead's mail of 6:56 PM MT.
+- 7:21 PM MT: the mender's first report, ten faults and one figure, all the manager's errors by his own log. Mended at 7:29 PM MT.
+- 7:39 PM MT and 7:43 PM MT: the manager's calls on the mail of 7:32 PM MT, written in. With them came the pass's fourth change to the layout, the `note` of the roots over the floor.
+- 7:59 PM MT, the first whole reading, by the helper that had read 009: fit after four owed mends and one check, with eleven small mends offered. READ for this record in the landed file: each of the fifteen is answered there, some in other words than the reader offered. The check was answered in part at 7:58 PM MT, when the mail of 7:32 PM MT was filed word for word: the 1.146 m still has that mail as its one source (STATED by the manager's log).
+- 8:07 PM MT: the mender's second report, six points. READ for this record in the landed file: five are mended, and the sixth needed no mend by the report's own word.
+- 8:16 PM MT: the two sets of mends merged into one text. 8:17 PM MT, the reader's third look at its eleven changes: nine stand, and two mends were taken.
+- 8:23 PM MT, the mender's last report: no fault in the text, and the maker follows it.
+- 8:28 PM MT: landed. A first commit, `443059e`, was not pushed, since `main` had moved by one tick of the clock file. The second is `af5bbd9`. A trial merge with the branch of batch 15 at 8:29 PM MT showed no conflict.
+- 8:32 PM MT: the manager's mail to the lead, in eleven points. READ in the lead's log on `main`: it read 014 whole at 8:38 PM MT.
+
+C280. Addendum 014, Part A, rules 1 to 4 (the layout's ninth pass). The manager's call (Dec 3, 2026).
+
+- Rule 1: the fire "Gap high in the right wall" moves to [2.9, 2.72, -18.05], the centre of the void of the same name. It was at [2.9, 5.4, -17.5]. Its note has the patch about 0.9 m long near (0.35, 0, -16.95), where the old note had about 2 m.
+- MEASURED by the picture reader with the solved camera: the middle of the opening's bright core lies on the wall's inner face at y 2.63, z -18.04. ESTIMATED by it from `S07`: the patch at x -0.1 to 0.8, z -17.2 to -16.7. That camera is a weak pass, so the builder aims the light by the still and logs it.
+- The edge that cuts the shaft is the void's edge on the wall's inner face, at x 2.5. Cut so, a beam lays a patch 0.8 m to 0.9 m long across the hall (MEASURED by the mender). The band of 0.147 m is STATED by the lead and MEASURED by the mender.
+- Rule 2: the slot above, at z -18 to -17 and y 4.9 to 6.5, is no opening. It lies behind two courses of the vault. Both wall boxes stay.
+- Rule 3: `kit/03-METHOD.md`, line 192, is read with rule 1. The fall is about 44 degrees from the fire's point and about 47 from the inner face, where the line has about 67. The line is not rewritten.
+- Run again for this record on the layout of `2c1cafa`, taken with `git show`: `measure_014.py` gives the kept result again. The core lies at [2.5, 2.635, -18.04], the slot is covered from y 4.9 to 6.49, and the falls are 66.93, 44.4 and 47.49 degrees.
+- Rule 4, the build's own checks, MEASURED by the mender at `a7c608f` with 014 applied: 45 of 45 checks of the world pass, the site builds, 155 test files pass, and of 1,679 tests 1,676 pass and 3 are skipped. Nothing is red through 014. The three reds that 012 left are green there. Not run again for this record.
+- One test file, `tests/hands/reading.test.mjs`, was not run: UNKNOWN.
+
+C281. Addendum 014, Part B, rule 5 (the roots on the hall's walls and floor). The manager's call (Dec 3, 2026).
+
+- The two thick solids of hanging roots stay where they are laid, with their cut and the murals behind the right one. MEASURED by the mender with the solved camera: the frame of `S07` holds 1.0 percent of the left box and 7.2 percent of the right one.
+- What `S07` shows down both wall faces further up the hall is dressing. It is not cut, carries no state and stops no body. It is allowed on the condition that line 112 of addendum 009 sets for three meshes: the walker's path stays clear.
+- Where and how many, by the picture reader: the places are MEASURED on the wall faces and the counts are ESTIMATED. Nothing that is not cut hangs before the murals.
+- The left strands' 1.146 m stands. It is STATED by the lead as MEASURED by its builder. The reader's 0.3 m to 0.6 m was an estimate of the flare and no bound.
+- The roots over the floor: the box stays in the layout as a start, and its note says so. By the picture, 4 to 5 roots run to about x -0.1 at z -16.2 (ESTIMATED), the floor under the patch is bare, and nothing of them hides the patch.
+- Run again for this record: `measure_014_floor_roots.py` gives the kept result. As laid, the box hides the whole patch from the camera of picture 07, with either hand of turn. 19.7 percent of the patch lies under the box.
+- The hall's width stands at 5 m by SP4, and `differences` stays 9. The plinth that `S07` shows at the foot of the right wall is dressing too.
+
+C282. Addendum 014, Part C, rules 6 and 7 (two lines read). The manager's call (Dec 3, 2026).
+
+- Rule 6 reads step 8 of Phase 2. Every part has its row, and `stand-in` is the state a row starts with. By the time of the gate a row may read `built` where rule 54 of addendum 005 holds for it, or `fallback` by the fallback chain.
+- A mark stands beside a state and is no state: `sample` as the kit has it, `ended` as rule 7 of 012 has it. A row does not fail for a mark it carries so.
+- The gate's words "every part registered" pass on four conditions and fail on four, each named. Three more places have every part as `stand-in` and are read as line 102 is.
+- The manager's mail of 5:49 PM MT had read the line so for the three states, which it called marks. STATED by the lead at 6:56 PM MT: the build is built to that reading. READ by the mender at `a7c608f`: the gate there holds the mail's words.
+- The mark `ended` was not on `main` at `a7c608f`. The lead's log has it built on a branch, to come with batch 15.
+- Rule 7 reads the camera of `causeway.head`. "In front of" means on the side the face looks to. The builder places the camera on the flight's left edge within 2.5 m of the face, where the face shows most from the front, and logs the place. The words of `camera` stand.
+- MEASURED by the lead: a place on that edge is 2.3 m off and 49 degrees off the front. MEASURED by the mender: that place is over the third step, and steps 1 and 2 are nearer and further off the front.
+- The close still need not hold the whole head. From the third step the front of its box spans 71 degrees of height, and the frame is 43.0 high. The nearest place with the box whole is 3.47 m off, under the water (MEASURED by the reader and by the mender's program).
+- Run again for this record on the layout and config of `af5bbd9`: `measure_014_part_c.py` gives the kept result. It has the band at 0.147 m, the patch at 0.79 m to 0.94 m, the third step at 2.27 m and 49.3 degrees, and the frame at 70 by 43.0.
+
+C283. Addendum 014: the tools and the checks.
+
+- The text is the manager's, kept with its earlier states. `make_addendum_014.py` fills in rule 4's figures, the clock and the sha256. It checks the text's sentences against the layout, the config, the kit's cited lines and the measuring programs, and stops on a sentence over 45 words.
+- STATED by the mender's last report: each new check of the maker was tried with a false figure on a copy, 15 trials, and each stopped it.
+- `apply_014.py` and `patch_014.py` make the four changes of the layout and bring its copy, the config and the World Layout page level.
+- Kept measuring programs: `measure_014.py`, `measure_014_floor_roots.py`, `measure_014_part_c.py`. `facts_014.py` gathers the runs of rule 4 for the maker.
+- The first run of the build's checks was at `a6ddd99` (STATED by the manager's log): three red tests, all three those of 012. The run that rule 4 names is the second.
+- Neither the manager nor a helper of his ran the build's tests on the branch of batch 15 (STATED by the manager). The trial merge of 8:29 PM MT is all that was tried on it.
+
+Not done by 014, and left owed by it:
+
+- A later pass of the layout lays the box of the roots over the floor as built. Until then what the walker's feet meet there is the builder's, logged.
+- The builder's, to log: the direction of the gap's light and how its shaft is cut; the dressing with any trunk or plinth that stops the body; the place of the camera of `causeway.head`.
+- The mark `ended` comes onto `main` with batch 15. READ for this record at `ba13470`, the `main` of 9:44 PM MT: `tools.parts.marks` holds `sample` alone, and batch 15 is not on `main`.
+- Read with 014 and not rewritten: `kit/03-METHOD.md`, lines 69, 157 and 192; `kit/08-BUILD-ORDER.md`, lines 59 and 102; `kit/02-SUBJECT.md`, line 169, with its two copies in the sheets; line 3 of `parts/PARTS.json`.
+
+
+## After the builds had started: addendum 015, written at 8:58 PM MT, Dec 3, 2026 (this record: 9:38 PM MT, mended 9:58 PM MT, Dec 3)
+
+All times in this record are Mountain Time (MT), on Dec 3, 2026, unless a date stands beside them.
+
+Addendum 015 is for the Swamp alone: `kit/addenda/015-one-skin-the-rig-in-code-no-action-played.md`, 65 lines and 1,413 words. Its stamp is 8:58 PM MT. It is commit `95499ab` on `72186dc`, committed at 8:59:01 PM MT and pushed two seconds later (MEASURED for this record in the manager's clone). The commit changed two files, 66 lines in: the addendum and one line in `kit/addenda/README.md` (188 words). No kit file is rewritten, no key of the config changes, and the layout is not touched.
+
+Why. A fault of the manager's own. Two lines of the kit he wrote said different things, and the kit went out with both.
+
+- `kit/06-ASSETS.md`, line 141, has the models written with skeletons and actions inside, for the creatures and for anything that swings, rolls or breaks.
+- `kit/03-METHOD.md`, line 216, has each creature as a body in parts on pivots, with a rig written in code and no fixed loop.
+- They differ on the body and on the motion. The creatures' builder named the difference, and the lead sent it on in point 4 of its mail of 8:13 PM MT.
+- The manager read the two lines in point 10 of his mail of 8:32 PM MT and said there that the reading would go into the next addendum.
+- That mail was narrower than the file. It had no rule for a thing that bends and is no creature, one way for small life where the file has several, and no bound on what shows. In one place the two differ: the mail ruled the skin for every creature, and the file bounds it to the three the lead's ruling names. There the file is the word, and rule 1 says so.
+
+What happened, in order:
+
+- 8:19 PM MT: the manager asked a facts reader for seven kinds of fact (STATED by his log). Its report is of 8:29 PM MT.
+- 8:42 PM MT: the manager's text, 68 lines and 1,359 words (STATED by his log).
+- 8:48 PM MT, the first reading, by the facts reader: eight faults, all taken (STATED by the manager's log). One was that the text had the lead, not its builder, naming the difference.
+- 8:55 PM MT, its second reading, of the changed lines: four faults, all taken with the reader's words. READ for this record in the landed file: each of the four has its words there.
+- 8:58 PM MT: `land_015.sh` wrote the file and the README line with the clock read in that step. MEASURED for this record: the landed file differs from the manager's last text in line 3 alone, the date and the clock.
+- 8:59 PM MT: committed, pushed, and the manager's mail to the lead sent. READ in the lead's log on `main`: it read 015 whole at 9:02 PM MT.
+
+C284. Addendum 015, rules 1, 2, 4 and 5 (how a body is made). The manager's call (Dec 3, 2026), on a fault of his own.
+
+- Rule 1 names the fault as the manager's: the kit went out with both lines. It says that the file is wider than the mail of 8:32 PM MT and is the word where they differ.
+- Rule 2: the spider, the alligator and the hands are each built as one skin over a skeleton. That is the lead's ruling of 9:12 AM MT, and it stands for the three it names. On the body of these three, line 141 is the word.
+- Line 216's body in parts on pivots was the body of the planning test, and line 228 of that file leaves the real body UNKNOWN.
+- Rule 4: a thing that swings, rolls, falls or breaks and does not bend may be stiff pieces on pivots, moved by code. The cut vine curtain is built so and stands. The pieces of the escape, the round door, the spiked logs and the boat follow when they are built.
+- A thing that bends and is no creature is the builder's to make, in one of three ways: a skin over a skeleton, stiff pieces, or a plain shape that a rule in its drawing bends. Small life is the builder's too, in one of those ways or as a point or a mark where the kit has it so.
+- One bound holds for everything under rule 4. No seam, gap or stiff bend that comes from the way a thing is made shows from the nearest place the walker comes to it. Nothing reads a clock, and the same tick draws the same frame.
+- Rule 5: a skin does not make a hard body soft. Each segment of the spider's leg follows its own bone and keeps its shape, and the skin bends only at a joint, in a short band at most. How short is the builder's, judged by the still.
+
+C285. Addendum 015, rules 3 and 6 (what moves a thing; nothing built is undone). The manager's call (Dec 3, 2026).
+
+- Rule 3: line 216 stands whole on the motion. A rig written in code, driven by the ground and the target, moves the thing, stepped on the fixed clock.
+- No action of a file is played. Rule 11 of addendum 009 had that for the hands and the alligator. Rule 3 has it for the spider, the small life and everything else that moves.
+- So line 141's words on actions inside are replaced for all of them, and two more words of that file, in lines 120 and 152, name nothing that is made. The file carries what the code moves.
+- What is ruled out is playing, a motion on a clock of its own. Whether a file's actions are read by the tick later was left open by the lead's ruling. It stays shut until a case is shown, which the lead brings in one `FOR THE MANAGER:` line while it builds on.
+- Rule 6: the alligator, the two hands and the cut curtain stand as built.
+- MEASURED by the facts reader at `a0d432d` of `main` and at `5b8aa37` of the branch of batch 15: no model file of the build holds an animation. READ by it on five of the build's six bake branches: every script that writes a model exports with none. Neither was done again for this record.
+- READ by it at `df9f92b`: the spider's bake script makes one skin over a skeleton, and two bones share the skin only at the knee and the ankle. So rule 5 asks nothing new of that script.
+
+C286. Addendum 015: the tools and the checks.
+
+- 015 has no template, no maker and no measuring program. The text is the manager's, kept with two earlier states.
+- `land_015.sh` stops unless the clone is clean, the file is not there yet, and the text has one blank for the date and one for the clock. MEASURED for this record: it holds no commit and no push. Those two were the manager's own steps.
+- The checks before the push were the two readings of the facts reader, against the kit's lines, the build's code and its bake branches.
+- No test of the build was run with 015: it changes no file the build runs.
+
+Not done by 015, and left owed by it:
+
+- Read with 015 and not rewritten: `kit/06-ASSETS.md`, lines 120, 141 and 152; `kit/03-METHOD.md`, lines 216, 228, 234 to 236, 247 and 255. Line 141 still has the words on actions inside.
+- The spider is not built as a model. STATED by the facts reader's first reading: on `main` it is grey boxes.
+- The builder's, to log when each is built: which way the spider, each kind of small life and each thing that moves is made.
+- The open case of rule 3 stays shut until the lead shows one.
+
+
 ## Owed to the next record
 
-This list replaces the one that closed the record of addenda 007 and 008. Struck from that list, as done: the Swamp's addendum 009, pushed as `1dac84b` (C264 to C266), and the papers of 007 and 008, which went into both repos at 1:58 PM MT, Dec 3 (MEASURED for this record: commits `4ce044e` at the Swamp and `d8df2fc` at the Desert, 18 files each, 6 under `addendum-007/` and 9 under `addendum-008/`).
+This list replaces the one that closed the record of the Swamp's addendum 009 and of the stop. Struck from that list, as done:
+
+- The Swamp's addendum 012 with its three matters and its state: on `main` as `31e5c49` since 6:31 PM MT, Dec 3 (C273 to C275).
+- The line on the lead's reading of `tiers.rough.what` and the two places that 012 makes untrue: both are given in the record of 012 above, each with its line.
+- The two red tests that came with the Swamp's addendum 009: green at `e962cc4` (MEASURED by the mender, C275), and the line to Partner went at 6:33 PM MT, Dec 3.
+- The papers of the Swamp's 009, of the stop and of its mends, and the two commits that brought them: `c7e11ca` on `42ad271` at the Desert and `a27d725` on `2f9d507` at the Swamp, both at 4:29 PM MT, Dec 3. MEASURED for this record: 17 files each, twelve of them under `addendum-009/` and two under `addendum-stop/`.
+
+Still owed, in the words of the last list where they are still true:
 
 - The addendum that carries the settled way of prompting, once Brandon has ruled. It takes the place of the line on his answer to the sound test. With it come what that line held: how prompts are written, a cap on the reading before a paid call, which rule 6 of 007 leaves open, and the hold on M19. The Swamp's test list is no longer owed: it was bought between 2:25 PM MT and 2:31 PM MT, Dec 3.
-- The page for Brandon that plays each sound at a click, beside its prompt. It was in work at 3:30 PM MT, Dec 3 (the manager's mail to the writer of this record), was built again by 3:33 PM MT (the manager's record) and went to him at 3:41 PM MT (STATED in the manager's mail to Partner of that minute). Owed now: his answer on it, and the Swamp's page if he asks for one. STATED by the manager's record of 3:50 PM MT: one question was asked of him with it, which take wins in each pair of numbers 66 to 73.
+- The page for Brandon that plays each sound at a click, beside its prompt. It went to him at 3:41 PM MT, Dec 3 (STATED in the manager's mail to Partner of that minute). Owed now: his answer on it, and the Swamp's page if he asks for one. STATED by the manager's record of 3:50 PM MT: one question was asked of him with it, which take wins in each pair of numbers 66 to 73. STATED by the manager's log of 8:17 PM MT, Dec 3: those pairs are still unjudged.
 - Brandon's yes or no to Partner's proposal. A paid test that the proposal asks for needs his go by name, and that go is Partner's to get (STATED by the manager's record).
 - Partner's reading of the two stop addenda and of the two files that mend them. Partner had not read any of the four at its push. What Partner faults in them, if anything, needs a further addendum.
-- The Swamp's layout addendum 012, which now holds three matters. The first is the fallen branch at the boardwalk's broken end (z 41.3 in the layout), which the lead raised at 3:21 PM MT, Dec 3. Ruled by the manager at 3:44 PM MT, Dec 3: the branch is laid where the picture of `S02` has it, as a flat box on the deck, on `noStop`. The build keeps the branch as laid until 012 is on `main` (the manager's mail of 3:46 PM MT). The take that dressed the branch stays stopped till then (the manager's answer of 4:11 PM MT, Dec 3). The other two come from the lead's mail of 4:01 PM MT, Dec 3. The manager's answer of 4:11 PM MT, Dec 3 rules both and has them come as rules of 012.
-- The second matter of 012: a close judged view of a causeway head, `causeway.head` in `views`. The lead's mail says that no such view exists.
-- The third matter of 012: a mark `ended` for a part's row that an addendum of the manager's ends by name. Line 141 of `kit/05-ARCHITECTURE.md` has nothing removed from the list of parts, and by rule 4 of the Swamp's addendum 009 the build's stand-in solid at the webs is over. The lead's tools proposed the mark, and nothing is built for it yet (STATED by the lead's mail).
-- The state of 012. STATED by the manager's answer of 4:11 PM MT, Dec 3: its reader has not read it, and its wording may still change. MEASURED for this record: no file 012 stands under `kit/addenda/` at `f30d660`.
-- A line in the next record on the lead's reading of `tiers.rough.what` (STATED as owed by the manager, 4:13 PM MT, Dec 3): the fog's march has 12, 24 or 48 steps, one count for each tier (the lead's mail of 4:01 PM MT, Dec 3). The manager's answer of 4:11 PM MT, Dec 3 lets it stand: every pass is kept at each tier, the film tier's number and bytes do not change, and a test is to hold that. By the same answer the build logs it in one line under the manager's calls.
-- Two places that turn untrue when 012 lands, STATED by the manager: line 1114 of `CONTRACT-CHANGES.md`, which has the branch lie before the alligator's line as seen from `LOOK`, and line 41 of the Swamp's addendum 008, which has the boat's box clear that branch by 0.47 m. Each needs a line in the record of 012.
-- Four cue points of the Swamp's left to settle, the manager's to rule: B02, whose sound nothing in the world sets off; P02 and P03, for which no loose stone is built; M10, one rope or both; M14, whose words name a chain that nothing shows. They are listed in a paper kept on the manager's machine.
+- Four cue points of the Swamp's left to settle, the manager's to rule. B02, whose sound nothing in the world sets off; P02 and P03, for which no loose stone is built; M10, one rope or both; M14, whose words name a chain that nothing shows. They are listed in a paper kept on the manager's machine.
 - The Swamp's three loops whose ends differ in loudness: A04, M02 and M06. No remake was bought, and the key for the join's crossfade is not in the config. The manager ruled by mail at 3:09 PM MT, Dec 3 that both wait until the way of prompting is settled.
-- From the Swamp's addendum 009, left to the layout's next pass: where the two alligators of the escape stand beside picture 14; the five working names of materials; the third place of the build's mail of 9:02 AM MT, Dec 3. Also the alligator's line of the way in against `LOOK`, which the manager took as his to measure (STATED by the manager's record).
-- The two red tests that came with the Swamp's addendum 009, the builder's to mend, and the one line to Partner, with the commit, once both are green.
-- The next addendum for both projects, on the headset: the key `walk.move.headset` made to say what is so; the kit's lines on the emulator; the loose clause of the Swamp's 008, rule 16; the Desert's five choices, approved by mail at 9:36 AM MT, Dec 3; the Desert's emulator steps, owed before its Phase 4; the Desert's Stack lines.
+- From the Swamp's addendum 009, left to the layout's next pass: where the two alligators of the escape stand beside picture 14; the five working names of materials; the third place of the build's mail of 9:02 AM MT, Dec 3. Neither the eighth pass nor the ninth took these up. Also the alligator's line of the way in against `LOOK`: 012 gives the stretch that shows near the deck, and line 132 of `kit/07-QUALITY-BAR.md` still carries the old figures. Rule 3 of 012 has the left stretch of that line read with its new figure. Still owed there: the line's other figures held against the layout as it stands, and a rule for any that is off.
+- The next addendum for both projects, on the headset: the key `walk.move.headset` made to say what is so; the kit's lines on the emulator; the loose clause of the Swamp's 008, rule 16. With them the Desert's five choices, approved by mail at 9:36 AM MT, Dec 3; the Desert's emulator steps, owed before its Phase 4; the Desert's Stack lines.
 - A kit addendum on the form of a sound review.
 - What a build does once Brandon has approved a final. Owed since addendum 004, in none of the addenda since.
-- The sentences on Partner not yet having read the file, out of date in 006, 007 and the Swamp's 008, to be put right when each file is next touched. The Swamp's addendum 009 has no such sentence. The stop addenda and the two files that mend them have one each, true at the commit.
+- The sentences on Partner not yet having read the file, out of date in 006, 007 and the Swamp's 008, to be put right when each file is next touched. The Swamp's addenda 009 and 012 to 015 have no such sentence. The stop addenda and the two files that mend them have one each, true at the commit.
 - Partner's remark on the second choice of figures: in the Swamp's 008, by mail only for the Desert. It needs a line in a Desert addendum.
-- The papers of the Swamp's 009, of the stop and of its mends go in with the commit that carries this list: twelve files under `addendum-009/` and the two makers under `addendum-stop/`. The copying program puts a marker where a file names a place under the manager's working folder, and where it names a file in the machine's folder for temporary files by its whole path. The two makers name that folder by itself in the lines that write a dry run, and those lines go in as they are. Kept out, by the private search run for the check of this record: the reader's record of the stop, whose line 26 holds a run of his words that section 4 does not release. Owed to the next record: the two commits, one in each repo, that brought the papers. Both repos' `main` moved after the pushes told here: the Desert stood at `42ad271` and the Swamp at `2f9d507` when this list was closed (MEASURED by the manager with a fetch at 4:27 PM MT, Dec 3).
 - One line for Brandon on the cue lists. The manager's reply to him of about 1:25 PM MT, Dec 3 said that the lists grew (STATED by the manager's record). That two sounds on each list are not bought, and that the words of U04 and M19 changed, is not shown as told: still owed.
-- The kit check taught to leave the builders' own files alone; it is no longer run as a gate.
-- One count that the record of 007 and 008 could not settle, and this one did not take up: whether 31 or 32 step lines stood before the source check.
+- The kit check taught to leave the builders' own files alone; it is no longer run as a gate. One change to it goes in with the commit that carries this list. At 8:39 PM MT, Dec 3 the manager set the four sha256 values it expects to the files as both `main`s had them then. For the Swamp: its layout after 014 (`af5bbd9`) and its cue file as 007 wrote it (`a6633b6`). For the Desert: its layout as its lead's landing `fa1d941` left it and its cue file as 007 wrote it (`50a7411`).
+- One count that the record of 007 and 008 could not settle, and neither later record took up: whether 31 or 32 step lines stood before the source check.
+
+Newly owed:
+
+- The sound, parked. In the manager's words, not Brandon's: at 8:07 PM MT, Dec 3 he asked for a test of one wording, by one paid call on his own word. At 8:17 PM MT he judged the earlier take the better. At 8:21 PM MT he parked the audio until he comes back to it and asked that both builds work through the night. The stop on sound buying stands for both builds.
+- That one call, STATED by the manager's log: at 8:10:38 PM MT, Dec 3, on `eleven_text_to_sound_v3`, 13 credits. MEASURED for this record: the Desert's ledger has the row since commit `0c9a19f` of 8:59 PM MT, Dec 3, and stands at 2,085 of 3,000.
+- The Swamp's next addendum, 016, which carries the roof tree's fork. STATED by the manager's log: the lead's mail of 9:14 PM MT, Dec 3 had the fork built at 2.4 m where `LOOK` would need about 3.1 m. By 9:21 PM MT a reader had read the split's place off the two pictures by eye (ESTIMATED) and reckoned its height by script through the layout's cameras. The manager ruled by mail at 9:24 PM MT: `LOOK` goes first, with the first split at y 6.85 to 7.0. A second mail at 9:34 PM MT put the labels right: the rows are ESTIMATED, the heights reckoned from them.
+- The fault there is the manager's, by his own log: his ruling of 5:04 PM MT, Dec 3 gave a height over the roof line and did not say which line. That ruling stands in a mail and in no addendum.
+- With 016, the other items of the manager's list for the Swamp's next addendum, a paper kept on his machine. Among them: the world's own determinism run at the gates.
+- The layout's tenth pass: water over the two dry corners of the crossing's bed (C277); the box of the roots over the floor as built (C281); what reads as the swamp's own at the edges of the walker's floor, after the builder's proposal (C277).
+- The build's, to be seen done: the giving way and the six tests of 013; the drop off the broken end (C276); the place of the camera of `causeway.head` (C282); the mark `ended` on `main`.
+- Batch 15. STATED by the lead's mails of 8:50 PM MT and 9:14 PM MT, Dec 3: the fifth line of its deciding run is red, since two frames of the whole take differ between fresh runs. The cause is the order of shapes when model files load, and the mend stands on a branch at `3ef2c45`. MEASURED for this record: batch 15 is not on `main` at `ba13470`.
+- The papers of 012 to 015 go in with the commit that carries this list, under `addendum-012/` to `addendum-015/`. Which go and which stay is a proposal beside this record. Owed to the next record: the two commits, one in each repo.
+- The pass reader's programs for 013 (C279): kept beside the papers of 013 since 9:43 PM MT, Dec 3, and not in the repos. Owed: that helper names the ones that made the landed figures, and the manager rules which go in.
+- `tests/hands/reading.test.mjs` was run neither for 012 nor for 014: UNKNOWN in both.
+- The kit lines that 012 to 015 read with a rule and do not rewrite. Each section above names them.
+- Both repos' `main` moved after the pushes told here: the Swamp stood at `ba13470` and the Desert at `25d07d4` when this list was closed (MEASURED for this record in the manager's clones, as fetched at 9:52 PM MT, Dec 3).
