@@ -20,7 +20,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (5) The walk helper's ten open points: ruled on by the lead, or mailed to the manager where a rule of addendum 006 is the manager's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Whether the steps before the cards of 12:48, 1:00, 1:17, 1:29, 6:41 and 9:37 AM MT ran before or after their cuts: looked up in the chat's record.
-  - (11) The seventy-sixth status: the last message of its turn, with the clock's tick, by 3:59 AM MT (30 minutes after the seventy-fifth's tick) and no sooner than 3:39 AM MT.
+  - (11) The seventy-seventh status: the last message of its turn, with the clock's tick, by 4:24 AM MT (30 minutes after the seventy-sixth's tick) and no sooner than 4:04 AM MT.
   - (17) Kept, not yet shown to Brandon: the bay's flame close and King 1 close of follow-up 27, King 2's face and world still, King 6's world still, closes of Kings 3 and 7, the architecture's broken plinth, older ones.
   - (19) Stills kept, unopened: clays and maps of Kings 2, 3, 6 and 7, King 3's feet, the audit's close of King 1 of task 20, the architecture's close of King 3, older closes and renders.
   - (22) The still tool rebuilds `dist/` only when `src/` changes (MEASURED by two builders): mended in task 10; until then every builder builds fresh before each still; whether earlier stills of the hall were stale: UNKNOWN.
@@ -388,6 +388,7 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 - Dec 4, 2026, 2:36 AM MT (Status 73): `Desert Tomb Expedition - Work in Progress 148 - Gallery Light Air and Cobwebs Polish Round 2 - 2720x1530` (`b78b7ec`), `Desert Tomb Expedition - Look Pick - 2720x1530` (`LOOK`), `Desert Tomb Expedition - Work in Progress 149 - Gallery Weathered Fresco and Cracked Column Round 2 - 2720x1530` (`01ce1c9f`), `Desert Tomb Expedition - Work in Progress 150 - First-Person Hands Upright Grip and Torch Pool Round 2 - 2720x1530` (`20937312`), `Desert Tomb Expedition - Work in Progress 151 - Hero Giant Scorpion Obsidian Chitin Round 2 - 2720x1530` (`20937312`).
 - Dec 4, 2026, 3:08 AM MT (Status 74): Work in Progress 152 (Gallery Surface Polish Round 3 Look, 2720x1530, `e6512647`), Work in Progress 153 (Gallery Weathered Fresco and Column Close Round 3, 2720x1530, `e6512647`), Work in Progress 154 (Unified First-Person Hands and Torch Pool, 2720x1530, `cfea1c8`), Work in Progress 155 (Unified Hero Giant Scorpion, 2720x1530, `cfea1c8`), and Look Pick (`LOOK`, 2720x1530).
 - Dec 4, 2026, 3:29 AM MT (Status 75): Work in Progress 156 (Unified Round 3b Gallery Look, 2720x1530, `94ff270`), Work in Progress 157 (Unified Round 3b Gallery Test, 2720x1530, `94ff270`), Work in Progress 158 (Gallery Hero King 1 Satin Gold Close, 2720x1530, `6abb7385`), Work in Progress 159 (Unified First-Person Hands and Torch Pool, 2720x1530, `cfea1c8`), and Look Pick (`LOOK`, 2720x1530).
+- Dec 4, 2026, 3:54 AM MT (Status 76): Work in Progress 160 (Gallery Round 4 Surface, Sand, Floor, Murals & Starry Ceiling Look, 2720x1530, `28aa5185`), Work in Progress 161 (Gallery Round 4 Long Light Shafts, Golden Mist & Falling Sand Look, 2720x1530, `36f9df4`), Work in Progress 162 (Gallery Round 4 Burnished Gold & King 3 Dramatic Lean Look, 2720x1530, `3e560fbf`), Work in Progress 163 (Gallery Round 4 Burnished King 1 Close, 2720x1530, `3e560fbf`), and Look Pick (`LOOK`, 2720x1530).
 
 ## Clock
 
@@ -897,7 +898,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/king2_mpfb_figure_builder` (own machine): room-adjacency visibility culling (`bbfa6359`, pure `src/`, 3.01M->89.7k tris from camp, 80/80 pixels identical, 504/504 tests) merged; idle ready.
 - `/root/king6_mpfb_figure_builder` (own machine): Gallery hero kings r4 (`3e560fbf`, burnished antique gold, King 2 warm fix, King 3 20.2 deg lean + rubble) merged onto `main`; idle ready.
 - `/root/king3_mpfb_figure_builder` (own machine): Gallery kings smooth satin-gold + sharp cloisonne inlay r2b (`8f65614e`, 506/506 tests) merged onto `main`; idle ready.
-- `/root/gallery_architecture_builder` (own machine): Gallery light/air r4 (`36f9df4`, long shafts, golden mist, powdery sand stream, warm cobwebs) merged; running quick flames pass (`agent/gallery-flames-r4b` on `fire/torchFire.ts`) to ~3:54 AM MT.
+- `/root/gallery_architecture_builder` (own machine): Gallery light/air r4 (`36f9df4`) & flames r4b (`b60cc5d`, reduced white flame blowout) merged onto `main`; idle ready.
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; f18 addendum 2 (`6bb12002`) all green on room-culled `4ad6006`: walk 20/20, seal 18/18, rooms 56/56, messages 51/51 (4x faster); idle ready.
 - `/root/king8_mpfb_figure_builder` (own machine): running King 8 feet & sculpt r4 (`agent/king8-feet-sculpt-r4`: replace footless cracked block with sculpted bare feet on plinth + refine face/arms) to ~3:55 AM MT.
 - `/root/king4_mpfb_figure_builder` (own machine): Preview 03 (`b33e9ce2`, 33s 1280x720 30fps silent unified 9-area walk clip, sha256 verified) landed; idle ready.
@@ -1764,6 +1765,7 @@ none
   - 3:28 AM MT: both fresh blind reviewers scored r3b 94ff270 4/10 target, 4/10 standalone (gallery-1 & gallery-6 resolved); dispatched 4 parallel r4 fixes; prepared Status 75 (WIP 156-159, LOOK).
   - 3:46 AM MT: merged Gallery light/air r4 (36f9df4: long shafts, rolling golden mist, powdery falling sand stream + ochre mound, warm cobwebs) onto main; dispatched fire/torchFire.ts flames r4b.
   - 3:47 AM MT: merged Gallery surface r4 (28aa5185) and hero kings r4 (3e560fbf) onto main with zero conflicts; waiting on torchFire r4b & King 8 feet r4.
+  - 3:54 AM MT: merged Gallery flames r4b (b60cc5d) onto main; 4 of 5 Round 4 Gallery branches unified on main; waiting on King 8 sculpted feet; prepared Status 76 (WIP 160-163, LOOK).
 
 ## From planning (Dec 1, 2026)
 
