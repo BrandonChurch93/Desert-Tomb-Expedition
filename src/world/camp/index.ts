@@ -58,6 +58,8 @@ export interface CampUnitResult {
   readonly update: (t: number) => void;
   readonly dispose: () => void;
   readonly getBudgetStats: () => CampBudgetStats;
+  /** Switches the camp's look (low sun, its sky, glare, blowing sand) on or off; off, the lights are the walk's. */
+  readonly setLook: (on: boolean) => void;
   readonly assetsReady: Promise<LoadedCampHeroUnit | null>;
 }
 
@@ -441,21 +443,42 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   };
 
   // Camp look round 1 (staging in code): the sun's glare in the dusty air, blowing sand, dust at the cliff foot.
+  const lookElevRad = CAMP_LIGHT_SPEC.look.sun.elevationDeg * DEG2RAD;
+  const lookAzimRad = CAMP_LIGHT_SPEC.look.sun.azimuthDeg * DEG2RAD;
   const sunDir = new THREE.Vector3(
-    Math.cos(elevRad) * Math.sin(azimRad),
-    Math.sin(elevRad),
-    Math.cos(elevRad) * Math.cos(azimRad),
+    Math.cos(lookElevRad) * Math.sin(lookAzimRad),
+    Math.sin(lookElevRad),
+    Math.cos(lookElevRad) * Math.cos(lookAzimRad),
   );
+  const walkSunPos = sunLight.position.clone();
+  const lookSunPos = campCenter.clone().addScaledVector(sunDir, sunDist);
   const sunGlare = createCampSunGlare(sunDir, campCenter);
   sunGlare.userData = { isStandIn: true, standin: true, unit: CAMP_UNIT, areaId: CAMP_AREA_ID, partId: 'camp.dunes-and-sand-ground' };
-  const blowingSand = createCampBlowingSand(seed, CAMP_BOUNDS.floorLevel, [Math.sin(azimRad), Math.cos(azimRad)]);
+  const blowingSand = createCampBlowingSand(seed, CAMP_BOUNDS.floorLevel, [Math.sin(lookAzimRad), Math.cos(lookAzimRad)]);
   for (const m of [blowingSand.streamers, blowingSand.cliffFoot]) {
     m.userData = { isStandIn: true, standin: true, unit: CAMP_UNIT, areaId: CAMP_AREA_ID, partId: 'camp.dunes-and-sand-ground' };
   }
   const lookMeshes: THREE.Mesh[] = [sunGlare, blowingSand.streamers, blowingSand.cliffFoot];
   for (const m of lookMeshes) {
+    m.visible = false;
     group.add(m);
   }
+  let lookOn = false;
+  /** The camp's look on: the low sun and its sky from `CAMP_LIGHT_SPEC.look`, glare and blowing sand shown. Off: the walk's lights. */
+  const setLook = (on: boolean): void => {
+    if (on === lookOn) return;
+    lookOn = on;
+    const sunSpec = on ? CAMP_LIGHT_SPEC.look.sun : CAMP_LIGHT_SPEC.sun;
+    const skySpec = on ? CAMP_LIGHT_SPEC.look.sky : CAMP_LIGHT_SPEC.sky;
+    sunLight.color.setHex(sunSpec.color);
+    sunLight.intensity = sunSpec.strength;
+    sunLight.position.copy(on ? lookSunPos : walkSunPos);
+    sunLight.shadow.bias = sunSpec.shadowBias;
+    skyLight.color.setHex(skySpec.color);
+    skyLight.groundColor.setHex(skySpec.groundColor);
+    skyLight.intensity = skySpec.strength;
+    for (const m of lookMeshes) m.visible = on;
+  };
 
   group.add(sunLight);
   group.add(sunLight.target);
@@ -644,6 +667,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     update,
     dispose,
     getBudgetStats: () => stats,
+    setLook,
     assetsReady,
   };
 }

@@ -327,6 +327,7 @@ export class Engine {
       return;
     }
     this.readingTestView = null;
+    this.setCampLook(false);
     this.activePhase3View = null;
     this.readingTestMessages = [];
     this.readingTestCamera = null;
@@ -912,6 +913,7 @@ export class Engine {
     this.scene.fog = null;
     this.sampler.exposure = 1.0;
     this.readingTestView = view;
+    this.setCampLook(false);
     const d = MESSAGE_VISUAL_STYLE.readDistanceM;
 
     if (view === 'msg-bright') {
@@ -1191,6 +1193,7 @@ export class Engine {
 
     this.activePhase3View = null;
     this.readingTestView = null;
+    this.setCampLook(false);
     this.readingTestCamera = null;
     this.customCamera = null;
     this.carriedTorchActive = false;
@@ -1338,6 +1341,7 @@ export class Engine {
       throw new Error(`view "${RAMP_S03_VIEW}" requires scene=blockout`);
     }
     this.readingTestView = null;
+    this.setCampLook(false);
     this.readingTestMessages = [];
     this.readingTestCamera = null;
     this.activePhase3View = null;
@@ -1377,6 +1381,7 @@ export class Engine {
       throw new Error(`view "${view}" requires scene=blockout`);
     }
     this.readingTestView = null;
+    this.setCampLook(false);
     this.readingTestMessages = [];
     this.readingTestCamera = null;
     this.activePhase3View = null;
@@ -1426,6 +1431,7 @@ export class Engine {
       throw new Error(`Phase 3 view "${view}" requires scene=blockout`);
     }
     this.readingTestView = null;
+    this.setCampLook(false);
     this.readingTestMessages = [];
     this.readingTestCamera = null;
     this.activePhase3View = view;
@@ -1532,6 +1538,8 @@ export class Engine {
   }
 
   /** Turns the drawing of the camp sun's shadows on or off (off everywhere but the `camp.test` still so far). */
+  private campLookOn = false;
+
   private setSunShadows(on: boolean): void {
     if (this.renderer.shadowMap.enabled === on) return;
     this.renderer.shadowMap.enabled = on;
@@ -1541,6 +1549,19 @@ export class Engine {
       if (!mat) return;
       for (const m of Array.isArray(mat) ? mat : [mat]) m.needsUpdate = true;
     });
+  }
+
+  /**
+   * The camp's look (low sun with drawn shadows, its sky, glare, blowing sand) on or off. It is on for the `camp.test`
+   * still only so far; every other view and the live walk draw with the lights as they stood before.
+   */
+  private setCampLook(on: boolean): void {
+    if (on === this.campLookOn) return;
+    this.campLookOn = on;
+    this.blockout?.campUnit?.setLook(on);
+    // leaving: the lights stand as `camp.test` left them before the look (the reading test's bright state)
+    if (!on) this.blockout?.setReadingTestLighting('bright');
+    this.setSunShadows(on);
   }
 
   /** Configure one of the Phase 4 Dig Camp / Tomb Front / Entry Ramp views (`camp.test`, `front.test`, `ramp.test`). */
@@ -1553,6 +1574,7 @@ export class Engine {
       throw new Error(`Phase 4 view "${view}" requires scene=blockout`);
     }
     this.readingTestView = null;
+    this.setCampLook(false);
     this.readingTestMessages = [];
     this.readingTestCamera = null;
     this.activePhase3View = null;
@@ -1565,7 +1587,6 @@ export class Engine {
     s.mechanisms.escapeActive = false;
 
     const camSpec = PHASE4_CAMERAS[view];
-    this.setSunShadows(false);
     if (view === 'camp.test') {
       s.areaId = '1';
       // Camp look round 1: the unit's own sun and sky as they stand (no reading-test lift), the sun's shadows
@@ -1574,7 +1595,7 @@ export class Engine {
       this.scene.background = new THREE.Color(CAMP_LIGHT_SPEC.still.background);
       this.scene.fog = new THREE.FogExp2(CAMP_LIGHT_SPEC.still.fogColor, CAMP_LIGHT_SPEC.still.fogDensity);
       this.sampler.exposure = CAMP_LIGHT_SPEC.exposure;
-      this.setSunShadows(true);
+      this.setCampLook(true);
       this.syncBlockoutVisuals();
     } else if (view === 'front.test') {
       s.areaId = '2';
@@ -1618,6 +1639,7 @@ export class Engine {
       throw new Error(`view "${view}" requires scene=blockout`);
     }
     this.readingTestView = null;
+    this.setCampLook(false);
     this.readingTestMessages = [];
     this.readingTestCamera = null;
     this.activePhase3View = null;
@@ -1674,6 +1696,7 @@ export class Engine {
       throw new Error(`view "${BURIAL_TEST_VIEW}" requires scene=blockout`);
     }
     this.readingTestView = null;
+    this.setCampLook(false);
     this.readingTestMessages = [];
     this.readingTestCamera = null;
     this.activePhase3View = null;
@@ -2074,6 +2097,7 @@ export class Engine {
       if (view === 'exterior.camp') {
         this.activePhase3View = null;
         this.readingTestView = null;
+        this.setCampLook(false);
         this.readingTestMessages = [];
         this.readingTestCamera = null;
         this.carriedTorchActive = false;
@@ -2090,6 +2114,7 @@ export class Engine {
       if (view === 'exterior.front') {
         this.activePhase3View = null;
         this.readingTestView = null;
+        this.setCampLook(false);
         this.readingTestMessages = [];
         this.readingTestCamera = null;
         this.carriedTorchActive = false;
