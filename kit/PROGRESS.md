@@ -893,9 +893,9 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder` (own machine): running Gallery surface r6 (`agent/gallery-surface-r6`: soft feathered sand-to-stone blend, lower floor chroma, neutral limestone/plinths, weathered ceiling falloff & column relief) to ~5:15 AM MT.
+- `/root/gallery_bay1_blender_builder` (own machine): Gallery surface r6 (`752d1f98`, neutral limestone plinths/flagstones, feathered sand blend, wind ripples, weathered ceiling, 12-box dE 7.99 on look) merged; idle ready.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
-- `/root/ruling_audit_and_gate_builder` (own machine): Task 37 (`40e51a15`, 531/531 tests PASS, gate 26 PASS/0 FAIL, 15-patch dE 8.96/9.58, 12-box dE 8.68/8.95) merged; idle ready.
+- `/root/ruling_audit_and_gate_builder` (own machine): running Task 38 (unified r6 stills, PARTS.json hash sync, 15-patch CIE Lab check beside LOOK/S08) to ~5:28 AM MT.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): Pillars & Treasury r2 (`7262362`) & World VFX Polish r1 (`4009d76`, pure `src/`, soft motes/webs/flames, 394/394 tests, dist-check PASS) DONE; idle ready.
 - `/root/king2_mpfb_figure_builder` (own machine): room-adjacency visibility culling (`bbfa6359`, pure `src/`, 3.01M->89.7k tris from camp, 80/80 pixels identical, 504/504 tests) merged; idle ready.
@@ -1784,6 +1784,7 @@ none
   - 5:11 AM MT: merged Gallery light/air r6 (74432c40, 12-box dE 8.40/8.68, 531/531 tests) onto main; waiting on kings r6 & surface r6.
   - 5:12 AM MT: prepared Status 79 (WIP 172-174 + LOOK) with unified r5 stills (5.5/10 vs S08, 5.0/10 standalone) and r6 light/air merge (12-box dE 8.40/8.68).
   - 5:13 AM MT: merged Gallery kings r6 (07ddf9c7: King 3/6 blow-out fixed, King 2 gold, cavity patina, 531/531 tests) onto main; waiting on surface r6.
+  - 5:14 AM MT: merged Gallery surface r6 (752d1f98, look 12-box dE 7.99); all 3 r6 branches unified on main; dispatched Task 38 unified stills & CIE Lab check.
 
 ## From planning (Dec 1, 2026)
 
