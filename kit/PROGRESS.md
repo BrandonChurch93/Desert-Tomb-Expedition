@@ -900,7 +900,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder` (own machine): running Gallery stone/sand r11 (sand-dusted limestone flagstone mortar, worn sandstone plinths, pulling dE back below 7.0) to ~8:32 AM MT.
+- `/root/gallery_bay1_blender_builder` (own machine): Gallery stone/sand r11 (`ab1ef0e`, irregular sand-filled limestone pavers, warm sandstone plinths, test dE 7.86/6.59 record) merged; idle ready.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
 - `/root/ruling_audit_and_gate_builder` (own machine): Task 42 (`00ef0f61`, unified r10 531/531 tests, gate 27 PASS/0 FAIL, look dE 7.28/6.17, test 8.34/7.06, king7 0mm gap, 8 kings 3.5m) merged; idle.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
@@ -1822,6 +1822,7 @@ none
   - 8:12 AM MT: Manager 8:11 AM MT (2/2): blocked helper's allowed second way is fresh helper on the other allowed model; measured fact that helper attachments are not shown unless opened.
   - 8:13 AM MT: merged Task 42 (00ef0f61, unified r10: 531/531 tests, gate 27 PASS/0 FAIL, dE 7.28/6.17 & 8.34/7.06, king7 0mm gap, 3.5m kings); spawning 2 blind reviewers; Status 86.
   - 8:16 AM MT: r10 blind reviews (00ef0f61): both 6.0/10 vs S08 (up from 5.5), 4.5-5.0 standalone (4-5 severe faults); dE 7.28/6.17 & 8.34/7.06; starting rule-16 1-king method (king7 Take 1) + r11 stone/fire.
+  - 8:28 AM MT: merged Gallery stone/sand r11 (ab1ef0e: irregular sand-filled limestone pavers & warm sandstone plinths, test 12-box dE 6.59 record); waiting on king7 Take 1 & fire/air/rubble r11.
 
 ## From planning (Dec 1, 2026)
 
