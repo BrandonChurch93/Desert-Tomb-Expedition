@@ -14,9 +14,14 @@ second run never stacks on the first) and writes polished maps in place:
 
 It paints no new inlay pattern: stone inlay is whatever the bake already holds.
 
+Memory: all work arrays are float32 and the kings run one after another, each freed
+before the next (King 1's maps are 4096 square and need about 3 GB on their own). Do not
+start several copies of this script side by side on a machine with under 8 GB.
+
 Run:  python3 pipeline/kings/polish_maps.py [--rev origin/main] [--only king3]
 """
 import argparse
+import gc
 import io
 import subprocess
 import sys
@@ -117,6 +122,7 @@ def polish(name, base, rev):
     edge = np.clip(ndi.gaussian_filter(edge, 0.8 * s) * 1.5, 0.0, 1.0)
     # The dark line sits on the inlay side only: thin gold cell walls stay bright gold.
     edge_dark = edge * (1.0 - gold) ** 0.5
+    del sm, gmag
 
     # ---- normal ----------------------------------------------------------------
     n = nor[..., :3] * 2.0 - 1.0
@@ -145,6 +151,7 @@ def polish(name, base, rev):
     nz = np.maximum(n[..., 2], 0.05)
     ln = np.sqrt(nx * nx + ny * ny + nz * nz)
     n_out = np.stack([nx / ln, ny / ln, nz / ln], -1) * 0.5 + 0.5
+    del height, gy, gx, ln, nx, ny, nz
 
     # Crease measure: occlusion below its own neighbourhood (so broad baked shade does not
     # turn a whole figure brown), plus concavity read from the normal map.
@@ -156,6 +163,7 @@ def polish(name, base, rev):
     crease = np.clip(crease + concave * 0.6, 0.0, 1.0)
     crease = ndi.gaussian_filter(crease, 0.8 * s)
     wear = np.clip(noise(rng, (h, w), 30.0 * s) * 0.5, 0.0, 1.0)
+    del curv, local
 
     # ---- orm -------------------------------------------------------------------
     ao_out = np.clip(ao, 0.0, 1.0) ** AO_GAMMA * (1.0 - 0.35 * concave) * (1.0 - CREVICE_AO * edge_dark)
@@ -167,6 +175,7 @@ def polish(name, base, rev):
     orm_out = orm.copy()
     orm_out[..., 0] = ao_out
     orm_out[..., 1] = rough_out
+    del satin, gold_rough, stone_rough
 
     # ---- albedo ----------------------------------------------------------------
     out = rgb.copy()
@@ -179,14 +188,17 @@ def polish(name, base, rev):
     over = np.max(toned / cap, axis=-1)
     capped = toned / np.maximum(over, 1.0)[..., None]
     out = out * (1 - g3) + capped * g3
+    del toned, capped, over
     cm = 1.0 - crease[..., None] * (1.0 - np.array(CREASE_ALBEDO, dtype=np.float32))
     wm = 1.0 - wear[..., None] * (1.0 - np.array(WEAR_ALBEDO, dtype=np.float32))
     out = out * (1 - g3) + out * cm * wm * g3
+    del cm, wm
     # inlay and paint: deeper colour, local contrast (delta clamped, so no halo), crease dust
     mean = out.mean(-1, keepdims=True)
     out = out * g3 + (mean + (out - mean) * INLAY_SATURATION) * (1 - g3)
     blur = np.stack([ndi.gaussian_filter(out[..., c], 1.6 * s) for c in range(3)], -1)
     out = out + ALBEDO_SHARPEN * np.clip(out - blur, -0.12, 0.12)
+    del blur, mean
     out = out * (1.0 - (1 - g3) * crease[..., None] * 0.30)
     # dark recessed line on the inlay side of every colour transition
     out = np.clip(out, 0.0, 1.0) * (1.0 - CREVICE_ALBEDO * edge_dark[..., None])
@@ -224,6 +236,7 @@ def main():
         if args.only and name != args.only:
             continue
         polish(name, base, args.rev)
+        gc.collect()
 
 
 if __name__ == '__main__':
