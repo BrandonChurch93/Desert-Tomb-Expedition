@@ -15,7 +15,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Wake-up: paused at 3:41 PM MT on blocked turns; resume returned 409 RUN_ATTRIBUTION_UNAVAILABLE at 8:50 PM MT (`5dbbe003-4439-49f4-8420-344b8c6a1a21`); manager told; builders' reports wake turns.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) Next turn: King 2's Takes 2 and 5 opened side by side, the better merged as best of five; reports of r19A, r19B, hands, scorpion, camp, escape; `standins` run on the clips; Brandon's answer on the statues.
+  - (1) Next turn: King 2's Takes 2 and 5 opened side by side, the better merged as best of five; reports of r19A, r19B, hands, scorpion, camp, escape, Task 51 (`standins`); Brandon's answer on the statues.
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (4) Reports read against their commits, newest: the bay's (`b4fecd8`, `e89c9d5`), the audit's (`c853208`), the walk helper's (`bbfeb1b`), the kings' (`3c90bb8`, `012e15c`, `daf60e6`, `29cd7e0`), the architecture's (`6d23832`), the headset's (`9fc9382`).
   - (5) The walk helper's ten open points: ruled on by the lead, or put to Brandon where a rule is not the lead's to read; then its branch taken onto `main`, or its end.
@@ -921,7 +921,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 - `/root/gallery_bay1_blender_builder` (own machine): r19B stone and set on joined `main`, sent 1:51 PM MT, 120 min, first stills within 60.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
-- `/root/ruling_audit_and_gate_builder` (own machine): Task 50 unified r18 (`bdee4b2e`) merged (`4d42765`); idle, kept for the `standins` run on the clips' frames and Task 51 unified r19.
+- `/root/ruling_audit_and_gate_builder` (own machine): Task 50 unified r18 merged (`4d42765`); now Task 51, the `standins` view on the stop's stills and path frames, numbers only, sent by 1:58 PM MT, 120 min.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): King 7 (`right_1`) rule-16 Take 4 (`167c9863`, best of 5, blind 6.0/6.0 beside T-E) merged; idle ready.
 - `/root/king2_mpfb_figure_builder` (own machine): King 2 (`right_2`): five takes used; best of five between Take 2 (`1e9b7f6`, 4.8/5.6) and Take 5 (`02a42230`, 4.6-4.8/5.6-5.8); the lead opens both, merges one; idle.
@@ -1917,6 +1917,7 @@ none
   - 1:55 PM MT: both earlier briefs came back word for word: 1.0-10.0, 5 minutes, no strictness line; four fresh reviewers started with them (a10, b10: King 2 Take 5; a11, b11: unified r18).
   - 1:57 PM MT: like-for-like blind reviews (the earlier briefs, word for word): King 2 Take 5 4.8 & 4.6 standalone, 5.8 & 5.6 closeness (a10, b10); unified r18 6.4 & 5.8, 6.8 & 6.6 (a11, b11), near r17's.
   - 1:57 PM MT: a8-b9 numbers are set aside (rebuilt brief, about a point lower); King 2's best of five is between Take 2 and Take 5; status text made a third time; rule 3's count brought back under 24,000.
+  - 1:58 PM MT: Task 51 sent to the audit builder: the standins view on the two stills and on frames along the performer's path, rows flagged by unit, numbers only, 120 min; it was idle with that task waiting.
 
 ## From planning (Dec 1, 2026)
 
