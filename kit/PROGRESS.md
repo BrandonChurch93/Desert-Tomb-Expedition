@@ -898,7 +898,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder` (own machine): running Gallery stone/plaster craft r10 (specular beveled flagstones, weathered sandstone chipped plinths, cracked mottled mural plaster) to ~7:34 AM MT.
+- `/root/gallery_bay1_blender_builder` (own machine): Gallery stone/plaster r10 (`2baa872`, specular beveled flagstones, chipped sandstone plinths, cracked mural plaster, look 15-patch dE 7.11) merged; idle ready.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
 - `/root/ruling_audit_and_gate_builder` (own machine): Task 41 (`fff22706`, unified r9 531/531 tests, gate 26 PASS/0 FAIL, look 15-patch dE 7.16/12-box 5.95, test 8.15/6.88) merged; idle ready.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
@@ -1811,6 +1811,7 @@ none
   - 7:19 AM MT: r9 blind reviews (fff22706): both 5.5/10 vs S08 & standalone despite sub-6/sub-7 dE (5.95/6.88); statue sculpts & stone craft #1 gap; dispatched 4 parallel r10 branches.
   - 7:22 AM MT: compaction, the seventy-fifth; the picture check passed. Cut ~7:19 AM MT, Dec 4, after logging r9 blind reviews & dispatching r10 (69d197c); card read whole first.
   - 7:24 AM MT: Status 84 delivered (7:24 AM MT): unified r9 stills (WIP 191-192 + LOOK, sub-6/sub-7 dE); redirected king2 (right_2 ram-horns) & king6 (left_2) for r10.
+  - 7:31 AM MT: merged Gallery stone/plaster r10 (2baa872: specular beveled flagstones, chipped plinths, cracked mural plaster, look 15-patch dE 7.11); 3 r10 king branches running.
 
 ## From planning (Dec 1, 2026)
 
