@@ -913,7 +913,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): King 7 (`right_1`) rule-16 Take 4 (`167c9863`, best of 5, blind 6.0/6.0 vs T-E; Take 5 scored 6.0/5.5) merged; idle ready.
 - `/root/king2_mpfb_figure_builder` (own machine): King 2 r10b (`46df5e3d`, tight inward-curling ram horns, 531/531 tests, stills unrendered at limit) held unmerged pending visual check; idle.
-- `/root/king6_mpfb_figure_builder` (own machine): running King 6 (`left_2`) rule-16 Take 1 (full Blender MPFB rebuild vs T-E 2nd statue: clean bearded gold king, tiered crown, blue-gold zigzag inlay) to ~10:25 AM MT.
+- `/root/king6_mpfb_figure_builder` (own machine): running King 6 (`left_2`) rule-16 Take 2 (pale champagne gold, ivory crown tower, turquoise+lapis bezel inlays, sculpted face/beard/shoulders) to ~10:42 AM MT.
 - `/root/king3_mpfb_figure_builder` (own machine): King 3 geometry r9 (`eb87d5af`, 22 3D radiating sunburst crown spikes, un-hunched 8-deg posture, sharpened face, 531/531 tests) merged; idle ready.
 - `/root/gallery_architecture_builder` (own machine): running r14A atmosphere (richer torch radiance, diagonal shafts in billowing dust, backlit dusty cobwebs, sharp masonry rubble) to ~10:32 AM MT.
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; f18 addendum 2 (`6bb12002`) all green on room-culled `4ad6006`: walk 20/20, seal 18/18, rooms 56/56, messages 51/51 (4x faster); idle ready.
@@ -1852,6 +1852,7 @@ none
   - 10:15 AM MT: r13 blind reviews (d20c394): 5.0-5.4 standalone, 5.8-6.2 vs S08, 4.0-4.5 vs LOOK (look dE 7.83/6.68, test 7.96/6.68); dispatched r14A atmosphere & r14B stone/plinths; Status 93 (10:15 AM MT).
   - 10:19 AM MT: manager heads-up (10:18 AM MT): Addendum 010 (~1 h out) will update gallery layout.json to 9 kings/side (King 6/2 at door, King 3 leaning at left 2); nothing changed until on main.
   - 10:19 AM MT: Round 14A updated: keep shattered stone look reusable, spend no work on King 3 rubble placement/pillar contact at left 3; 14A lighting/rays/cobwebs and 14B stone/plinths continue as dispatched.
+  - 10:22 AM MT: King 6 Take 1 (1f3ce26d) blind reviews vs T-E: 5.0 & 5.5/10 standalone, both 5.5/10 closeness; dispatched Take 2 (champagne gold, ivory crown tower, turquoise+lapis bezels, sculpted face/beard/shoulders).
 
 ## From planning (Dec 1, 2026)
 
