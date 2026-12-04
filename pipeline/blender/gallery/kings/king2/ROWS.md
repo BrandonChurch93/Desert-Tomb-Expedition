@@ -576,3 +576,46 @@ State: in work.
 - Generator: no new take this round. The gold's wear 3 of 4 (take 3 in use), the beard 2 of 4 (take 2), steel 1,
   stones 1.
 - Not begun, as ruled: the second state and a lighter copy.
+
+## Follow-up 18 (Dec 3, 2026, read 10:17 PM MT)
+
+State: in work.
+
+- `origin/main` `a4beb8b` (holds `5b41b47`, the eleventh gallery landing) merged as `4eba686` at the round's start
+  (King 2's public files conflicted and were kept as this branch's); `beaca9e` (records only) merged as `3c0fd68`
+  before the hall stills. Every hall still sent this round stands on `beaca9e`. No colour is set for the hall and no
+  lighting code is touched.
+- By the lead's order in follow-up 18, outside this king's folders: the 22 stale files of `13515b7` under
+  `public/assets/gallery/bay1/` removed as `8cc2fa6`; that folder's list now equals `main`'s. `npm test` after it:
+  48 files, 391 tests pass, 0 fail (one failed in `bay1.test.ts` before).
+- The forehead's fourth line (`build_king2.py`): `FOREHEAD_LINES` (0.9135, 0.9180, 0.9225) to (0.9135, 0.9170,
+  0.9205, 0.9240) H, 0.0035 H apart (the sheet's about 0.0043 H: STATED, by eye; not measured by code); the highest
+  is the fainter fourth (`FOREHEAD_LINE_PART` 0.6 of 7.5 mm); each groove 0.0018 H wide (0.0022). Tried and left: a
+  fourth line under the three (at 0.9090 H, then at 0.9115 H with 0.0040 H between) cut dark notches over the
+  brows, where the brow's slope and the mesh's old vertex row lie; and with only the cuts' vertices moved, an old
+  vertex inside a groove stood as a tick. Now every vertex of the cut region moves by the grooves' profile at its
+  height, and the region's border stays. The cuts reach 0.74 of the eyes' distance (1.15): 174 vertices on the
+  cuts, 56 at the feet. The maps' patina follows each line's share (`k2_forehead_part` on the object).
+- The arms' gold (`bake_king2.py`, `ARM_UNDER` (0.05, 0.60, 0.78)): the arms' faces that look down take the patina
+  by the normal's downward share, in albedo and roughness only (roughness toward 0.72 by 0.25). The arm on the maps
+  still (`measure_sheet_13.py`; the sheet / before `e1e570f` / after): p05 0.066 / 0.173 / 0.102; p50 0.273 / 0.378
+  / 0.298; p95 0.406 / 0.664 / 0.664; p05 over p50 0.241 / 0.457 / 0.343. Two bakes this round: the weight 0.60 gave
+  0.128, 0.322, 0.399; 0.78 is the take. Gold metalness mean 0.906, p05 0.906 (0.906, 0.906); roughness mean 0.531
+  (0.527).
+- Unchanged by measure: the beard's albedo median (75, 76, 114), saturation 0.338; the beard's box on the maps
+  still (62, 62, 88), saturation 0.295, value 0.345; the gold's run in the face's middle rows and at 0.865 H (0.110;
+  the sheet 0.1057); the eyes' opening 0.160 d front (the sheet 0.164), 0.148 and 0.151 d from the walker's place;
+  the face's length over width 0.77; the head with the ears 0.1383 H.
+- Triangles 42,650 to 42,464 (the test allows 42,724).
+- The fire sheets, baked again on the new mesh: right 2 peak 9.38, mean 0.0438 (13.82, 0.0441); right 3 peak
+  15.82, mean 0.0363 (6.73, 0.0368).
+- In the hall of `beaca9e` (`measure_hall_11.py`), the face view: the beard's box (92, 50, 50), its upper quarter
+  (153, 103, 117), the blade (111, 74, 71), the cap's gold (199, 114, 27); the world view's beard (97, 55, 59)
+  (on `786da4f`: (91, 49, 49), (151, 102, 116), (110, 72, 70), (197, 111, 26), (96, 53, 58)). No pixel of the beard
+  has a blue hue there. The forehead's lines are fine form: whether they read from the walker's place is not
+  measured (UNKNOWN).
+- Checks on `3c0fd68`: `npm run typecheck` clean; `npm test` 48 files, 391 tests, 0 fail; fresh `npm run build`;
+  the nine files of `dist/assets/gallery/kings/king2/` equal the public ones byte for byte.
+- Generator: no new take this round. The gold's wear 3 of 4 (take 3 in use), the beard 2 of 4 (take 2), steel 1,
+  stones 1.
+- Not begun, as ruled: the second state and a lighter copy.
