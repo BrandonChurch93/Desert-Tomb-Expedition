@@ -109,7 +109,7 @@ def area(name, loc, energy, size, colour=(1, 1, 1)):
 
 
 cd = bpy.data.cameras.new("c")
-cd.lens = 38
+cd.lens = 45
 co = bpy.data.objects.new("c", cd)
 co.location = (3.55, 0.12, 2.75)
 scene.collection.objects.link(co)
@@ -134,7 +134,7 @@ else:
     bg.inputs[0].default_value = (0.10, 0.085, 0.07, 1)
     area("key", (2.2, -2.2, 3.0), 200, 2.2, (1.0, 0.86, 0.66))
     area("fill", (2.5, 2.6, 1.2), 55, 3.0, (0.80, 0.86, 1.0))
-    area("rim", (-2.8, 0.6, 2.2), 130, 2.0, (1.0, 0.75, 0.5))
+    area("rim", (-1.9, 0.6, 4.6), 170, 2.0, (1.0, 0.75, 0.5))   # high, so the mounds behind cast no shadow on the body
     area("top", (0.0, 0.2, 4.0), 340, 4.0, (1.0, 0.9, 0.78))
 bg.inputs[1].default_value = 1.0
 scene.render.filepath = OUTP

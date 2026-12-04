@@ -72,7 +72,7 @@
         ],
         "max": [
           0.31,
-          0.5658,
+          0.5556,
           0.7396
         ]
       },
@@ -83,7 +83,7 @@
           1.61476
         ],
         "residualM": 0.0,
-        "bierTopY": 0.2349
+        "bierTopY": 0.2388
       }
     }
   },
@@ -105,21 +105,21 @@
       "sha256": "d5fe27e5a046781c7fee320da6bd852ce94965cbba352a8712e4cd1e209e4931"
     },
     "mummy.glb": {
-      "bytes": 324980,
-      "sha256": "c68d4298acbe595d7cedf5af3ecbcd334f844c7d5c4658ad0718404c583bb661"
+      "bytes": 324984,
+      "sha256": "b2ec1a390b85dd4ddadddbfe88e7941137739f06ad0f11221d899c2c33bbfdb7"
     },
     "mummy_albedo.png": {
-      "bytes": 4233002,
-      "sha256": "cc49ef59c893009858ecf371232d90c020fb4bd2a35ccdbc5c0f8127e2be2218"
+      "bytes": 4295237,
+      "sha256": "0c19a112ff7af94aff62c68304bd5ee2b7e52d6e35c19cd9df61d861c322446d"
     },
     "mummy_normal.png": {
-      "bytes": 4931208,
-      "sha256": "071074546e7d19804ecbff47e740d35471b53696377fe8f9edbf1b91569aaf0a"
+      "bytes": 5023501,
+      "sha256": "9b595a9ca4efa3ac67b976029359a1122744fc80c2abf1906ef983d177fdc1a5"
     },
     "mummy_orm.png": {
-      "bytes": 1874129,
-      "sha256": "fd0a87a9c385778d86b197059bbaeddb1f8230bb0ed4fbe421a106fef4967858"
+      "bytes": 1860854,
+      "sha256": "28c2c9a2fbb2d62ae1492d6eadb0b4f2d822995e4f8ad09c1b072bcd6e914adc"
     }
   },
-  "totalBytes": 19916178
+  "totalBytes": 20057435
 }

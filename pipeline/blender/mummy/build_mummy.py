@@ -423,6 +423,8 @@ def build_mummy():
         R[j] = rh - 0.5 * (rh - rp)
     for _ in range(2):
         R = 0.25 * np.roll(R, 1, axis=1) + 0.5 * R + 0.25 * np.roll(R, -1, axis=1)
+    for _ in range(3):                                   # padded, as a wrapped body is: ease the dips along its length
+        R[9:-9] = 0.25 * R[8:-10] + 0.5 * R[9:-9] + 0.25 * R[10:-8]
     R[1:-1] = 0.2 * R[:-2] + 0.6 * R[1:-1] + 0.2 * R[2:]
     R += WRAP
     ring = np.zeros((NR, NT, 3))
@@ -501,7 +503,7 @@ def build_mummy():
     print(f"[mummy] tris {tris}; size x {size[0]:.3f} y {size[1]:.3f} z {size[2]:.3f}; bier top y {bier_top:.3f}; "
           f"head end z {allv[:, 2].min():.3f} foot end z {allv[:, 2].max():.3f}")
     # measures the painter needs: where the chest, arms and legs lie along the length
-    sh = float(V[(np.abs(V[:, 0]) > 0.5 * np.ptp(V[:, 0]) - 0.02)][:, 2].mean())
+    sh = z_top - 0.185 * BODY_HEIGHT_M                   # the shoulders' height on the standing figure
     info = dict(L_tot=L_tot, s_sh=z_a - sh, U0=U0, U1=U1, VB0=VB0, VB1=VB1, r_nom=float(R[NR // 2:].mean()),
                 r_chest=float(R[(zs > sh - 0.25) & (zs < sh)].mean()))
     return ob, tris, size, fit, info, dict(min=allv.min(axis=0).tolist(), max=allv.max(axis=0).tolist())
@@ -543,7 +545,7 @@ def paint_mummy(info, ao):
     # threads: fine weave across each band
     wv = 0.5 + 0.5 * np.sin((s * pxm_u * 1.9) + 3.0 * np.sin(t * 310.0)) * np.sin(t * pxm_v * 1.7)
     H = H + 0.00018 * wv
-    stain = np.clip((vnoise(xx, yy, 230.0, 31) * 0.6 + vnoise(xx, yy, 70.0, 32) * 0.4 - 0.47) * 3.2, 0, 1)
+    stain = np.clip((vnoise(xx, yy, 230.0, 31) * 0.6 + vnoise(xx, yy, 70.0, 32) * 0.4 - 0.50) * 2.2, 0, 1) * 0.55
     dust = vnoise(xx, yy, 18.0, 33)
     alb = LINEN[None, None, :] * (tone * (0.93 + 0.10 * wv) * (0.92 + 0.12 * dust))[:, :, None]
     alb = alb * (1 - 0.55 * stain[:, :, None]) + RESIN[None, None, :] * (0.55 * stain[:, :, None])
@@ -600,7 +602,7 @@ def paint_mummy(info, ao):
 
     # ---- the bier: gilded wood, lapis bars ----
     bm_ = ~bodym
-    bars = (np.floor(xx / 26.0) % 3 == 0) & (np.abs((yy % 128.0) - 64.0) < 46.0)
+    bars = (np.floor(xx / 26.0) % 3 == 0) & (np.abs((yy % 128.0) - 64.0) < 46.0) & (U > 0.61)   # the sides only; the top is plain
     balb = np.where(bars[:, :, None], (LAPIS * 0.8)[None, None, :], GOLD[None, None, :] * (0.80 + 0.12 * hammer)[:, :, None])
     alb = np.where(bm_[:, :, None], balb, alb)
     H = np.where(bm_, np.where(bars, 0.0, 0.0012) + 0.0002 * hammer, H)
