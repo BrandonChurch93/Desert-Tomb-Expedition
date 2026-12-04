@@ -877,7 +877,7 @@ none
 
 ## Open items
 
-- The lead's disk: 20 GB, 630M free at 11:39 AM MT, Dec 4 after clearing Rounds 1-13 out/work/ scratch + git prune-packed (615 MB freed); planning untouched.
+- The lead's disk: 20 GB, 4.7G free at 11:53 AM MT, Dec 4 after manager-directed partial-clone .git swap (1.0G in 2 packs, 0 loose); planning untouched.
 - The picture generator's row of `ASSETS.md` holds UNKNOWN ("Tool record"). If it still does when a review stop is first delivered, the block of that stop names it in one line, with no question.
 - Addendum 006, rule 14: the walk table's rows of its rules 11 and 12, and the check of cues never bought, stand on `agent/walk-cues-006` (`bbfeb1b`), not on `main`; open until that branch is read and taken.
 - Addendum 006, rule 16: each status until the bay is whole shows the bay's newest still at the look view with `LOOK` as a file of its own, named work in progress, and says in one line what is missing.
@@ -914,10 +914,10 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 - `/root/gallery_bay1_blender_builder` (own machine): r16B stone (`6c4cd54`, wider weathered limestone slabs, darker sandstone plinths, gilded capitals, look dE 7.35/6.31, 531/531 tests) merged; idle.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
-- `/root/ruling_audit_and_gate_builder` (own machine): running Task 48 unified r16 (King 6 T4 + r16B stone + r16A atmosphere: sync PARTS.json, 531/531 tests, gate --phase 3, stills & patch-compare) to ~11:53 AM MT.
+- `/root/ruling_audit_and_gate_builder` (own machine): Task 48 (`ddda3279`, unified r16: 531/531 tests, gate 26 PASS/0 FAIL, look dE 8.45/7.52, test 9.42/9.01, dark mean L 21.7/22.7) merged; idle.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): King 7 (`right_1`) rule-16 Take 4 (`167c9863`, best of 5, blind 6.0/6.0 vs T-E; Take 5 scored 6.0/5.5) merged; idle ready.
-- `/root/king2_mpfb_figure_builder` (own machine): running King 2 (`right_2`) rule-16 Take 1 (sculpted ram-horned pharaoh head/beard, lapis+gold scale robe, scroll, close still vs T-D) to ~11:58 AM MT.
+- `/root/king2_mpfb_figure_builder` (own machine): running King 2 (`right_2`) rule-16 Take 2 (clean gold face/fluted lapis beard/wide horns, crossed arms+scroll/sickle, cohesive gold+jewel scales, compact feet) to ~12:14 PM MT.
 - `/root/king6_mpfb_figure_builder` (own machine): King 6 (`left_2`) rule-16 Take 4 (`dc3b538c`, best of 5, blind 5.2-5.3/6.4-6.4 vs T-E; Take 5 5.2/5.8-6.4) merged; idle ready.
 - `/root/king3_mpfb_figure_builder` (own machine): King 3 geometry r9 (`eb87d5af`, 22 3D radiating sunburst crown spikes, un-hunched 8-deg posture, sharpened face, 531/531 tests) merged; idle ready.
 - `/root/gallery_architecture_builder` (own machine): r16A atmosphere (`cd626a14`, fog puffs removed, ceiling crack visible, taller flames, r1c2 L 15.3, 531/531 tests) merged; idle.
@@ -1875,6 +1875,9 @@ none
   - 11:37 AM MT: King 6 Take 5 (53e562d) blind 5.2/5.8-6.4 vs T-E; merged Take 4 best of 5 (dc3b538c, 6.4/6.4) & r16B stone (6c4cd54, look dE 7.35/6.31); dispatched King 2 rule-16 Take 1.
   - 11:39 AM MT: freed 615 MB on lead disk (630 MB free) per manager 11:38 AM ruling: removed Rounds 1-13 out/work/ scratch + git prune-packed; Rounds 14-16, clips, bakes & planning kept.
   - 11:41 AM MT: merged Gallery r16A atmosphere (cd626a14: fog puffs gone, ceiling crack visible, taller flames, r1c2 L 15.3); dispatched Task 48 unified r16; Status 97 (11:42 AM MT).
+  - 11:54 AM MT: completed manager partial-clone .git swap: 4.7G free of 20G, git count-objects 0 loose / 2 packs / 1021.64 MiB; manager noted Addendum 010 now ~1:00 PM MT.
+  - 11:54 AM MT: merged Task 48 unified r16 (ddda3279: 531/531 tests, gate 26 PASS/0 FAIL, look dE 8.45/7.52, test 9.42/9.01 due to low mean L 21.7/22.7); spawning 2 blind reviewers.
+  - 11:54 AM MT: King 2 Take 1 (f2ad68e) blind reviews vs T-D: 3.8 & 4.2/10 standalone, 4.8 & 5.0/10 closeness; dispatched Take 2 (face/beard/horns, pose/props, cohesive gold & jewel scales).
 
 ## From planning (Dec 1, 2026)
 
