@@ -540,11 +540,11 @@ export function createGalleryCeilingOpening(
 
   // the mound the sand has built: a wide soft heap of warm ochre sand over the small cone
   const moundPts: THREE.Vector2[] = [];
-  const moundR = 1.75;
+  const moundR = 2.3;
   for (let k = 0; k <= 40; k++) {
     const r = moundR * (1 - k / 40);
     // a low bell: a rounded crown, long slopes, and a foot that thins to nothing on the flagstones
-    moundPts.push(new THREE.Vector2(r, 0.3 * Math.exp(-((r / 0.58) ** 2)) + 0.014 * (1 - r / moundR)));
+    moundPts.push(new THREE.Vector2(r, 0.235 * Math.exp(-((r / 0.86) ** 2)) + 0.014 * (1 - r / moundR)));
   }
   const moundGeo = new THREE.LatheGeometry(moundPts, 96);
   {
