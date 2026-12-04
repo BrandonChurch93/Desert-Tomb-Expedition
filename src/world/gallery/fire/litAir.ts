@@ -56,7 +56,7 @@ const FAN_FRAG = /* glsl */ `
     float beamShape = exp(-dx * dx * 0.82) * smoothstep(1.36, 0.08, dx);
 
     float apexFade = smoothstep(0.0, 0.12, down);
-    float tailFade = pow(1.0 - smoothstep(0.14, 0.64, down), 1.35);
+    float tailFade = pow(1.0 - smoothstep(0.12, 0.56, down), 1.45);
     float border = smoothstep(0.0, 0.15, vUv.x) * smoothstep(1.0, 0.85, vUv.x);
 
     // Soft multi-ray atmospheric glow inside a golden V-shaft wedge (matches LOOK's mid-hall diagonal beams)
