@@ -235,51 +235,58 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
   });
 
   // 2. Worn pale sandstone bridge deck slabs with diagonal blade scratch marks & grit
-  const bridgeDeck = buildPbrSet(size, size, 1, 3, (u, v, out) => {
+  const bridgeDeck = buildPbrSet(size, size, 1, 1, (u, v, out) => {
     const grain = fbmTiled(seed, hDeck, u, v, 6);
+    const mottling = fbmTiled(seed, hDeck ^ 0x2c91, u, v, 3);
     const grit = tiledNoise2D(seed, hDeck ^ 0x4b21, u, v, 32);
 
-    // Subtle transverse slab edge seam
-    const edgeV = v < 0.03 || v > 0.97;
-    const edgeU = u < 0.03 || u > 0.97;
+    // Chipped rough outer border of each individual slab (repeatY=1 so only real slab joints exist)
+    const chipNoise = (grain - 0.5) * 0.018;
+    const edgeV = v < 0.018 + chipNoise || v > 0.982 + chipNoise;
+    const edgeU = u < 0.022 + chipNoise || u > 0.978 + chipNoise;
 
-    // Diagonal blade-gouge scratch grooves across the stone slabs (as in S06)
-    const d1 = Math.abs((u * 1.4 - v * 0.9 + 0.18) % 0.45 - 0.225);
-    const d2 = Math.abs((u * 1.1 + v * 0.7 - 0.31) % 0.62 - 0.31);
-    const scratch1 = d1 < 0.008 && grain > 0.42 ? 1.0 : 0.0;
-    const scratch2 = d2 < 0.006 && grit > 0.55 ? 0.7 : 0.0;
-    const scratch = Math.max(scratch1, scratch2);
+    // Deep weathered diagonal pendulum-blade scar gouges across the stone slabs (as in S06)
+    const d1 = Math.abs((u * 1.35 - v * 0.85 + 0.16) % 0.42 - 0.21);
+    const d2 = Math.abs((u * 1.05 + v * 0.65 - 0.28) % 0.58 - 0.29);
+    const d3 = Math.abs((u * 0.8 - v * 1.1 + 0.44) % 0.71 - 0.355);
+    const scratch1 = d1 < 0.010 && grain > 0.38 ? 1.0 : 0.0;
+    const scratch2 = d2 < 0.008 && grit > 0.48 ? 0.85 : 0.0;
+    const scratch3 = d3 < 0.007 && mottling > 0.52 ? 0.65 : 0.0;
+    const scratch = Math.max(scratch1, scratch2, scratch3);
 
     if (edgeV || edgeU) {
-      out[0] = 96 + grain * 24;
-      out[1] = 80 + grain * 20;
-      out[2] = 60 + grain * 14;
-      return { roughness: 0.95, height: 0.22 + grit * 0.08 };
+      out[0] = 104 + grain * 24;
+      out[1] = 96 + grain * 20;
+      out[2] = 84 + grain * 16;
+      return { roughness: 0.95, height: 0.18 + grit * 0.08 };
     }
 
-    const base = 0.92 + (grain - 0.5) * 0.2 - scratch * 0.26;
-    out[0] = 186 * base + grit * 14;
-    out[1] = 160 * base + grit * 12;
-    out[2] = 122 * base + grit * 8;
+    // Pale weathered desert limestone/sandstone slab (grey-buff, never orange, matching S06)
+    const base = 0.88 + (mottling - 0.5) * 0.24 + (grain - 0.5) * 0.16 - scratch * 0.34;
+    out[0] = 208 * base + grit * 14;
+    out[1] = 196 * base + grit * 12;
+    out[2] = 176 * base + grit * 10;
     return {
-      roughness: 0.82 + grit * 0.14 + scratch * 0.08,
-      height: 0.64 + grain * 0.22 - scratch * 0.38,
+      roughness: 0.84 + grit * 0.12 + scratch * 0.1,
+      height: 0.66 + grain * 0.22 - scratch * 0.45,
     };
   });
 
-  // 3. Hammered rich yellow gold with micro-scratches & upward-face dust
+  // 3. Hammered antique gold with hand-beaten dimples, micro-scratches & upward-face dust
   const hammeredGold = buildPbrSet(size, size, 2, 2, (u, v, out) => {
     const dimple = fbmTiled(seed, hGold, u, v, 10);
+    const macro = fbmTiled(seed, hGold ^ 0x3b15, u, v, 4);
     const fine = tiledNoise2D(seed, hGold ^ 0x71c3, u, v, 32);
-    const scratch = Math.abs(((u * 7 + v * 3) % 1) - 0.5) < 0.015 ? 0.12 : 0;
-    const dust = dimple < 0.25 ? (0.25 - dimple) * 1.1 : 0;
+    const scratch = Math.abs(((u * 7 + v * 3) % 1) - 0.5) < 0.015 ? 0.14 : 0;
+    const dust = dimple < 0.28 ? (0.28 - dimple) * 1.15 : 0;
+    const patina = (macro - 0.5) * 32;
 
-    out[0] = 242 - dust * 55 + (dimple - 0.5) * 20;
-    out[1] = 193 - dust * 48 + (dimple - 0.5) * 16;
-    out[2] = 78 + dust * 22 + (fine - 0.5) * 14;
+    out[0] = 204 - dust * 58 + patina + (dimple - 0.5) * 24;
+    out[1] = 162 - dust * 46 + patina * 0.8 + (dimple - 0.5) * 20;
+    out[2] = 74 + dust * 18 + (fine - 0.5) * 16;
     return {
-      roughness: 0.18 + dimple * 0.12 + scratch + dust * 0.45,
-      height: 0.52 + dimple * 0.26 - scratch * 0.3,
+      roughness: 0.28 + dimple * 0.18 + scratch + dust * 0.38,
+      height: 0.52 + dimple * 0.32 - scratch * 0.32,
     };
   });
 
@@ -372,37 +379,41 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     const grain = fbmTiled(seed, hBronze, u, v, 8);
     const micro = tiledNoise2D(seed, hBronze ^ 0x8a41, u, v, 32);
 
-    // Radial sunburst rays emanating from top-centre (u = 0.5, v = 0.05)
-    const dx = u - 0.5;
-    const dy = v - 0.05;
+    // DataTexture uses flipY=false so top spine is v ~ 0.06, bottom curved cutting edge is v ~ 0.94
+    const dx = (u - 0.5) * 1.75;
+    const dy = (v - 0.06) * 1.05;
     const rad = Math.hypot(dx, dy);
     const ang = Math.atan2(dy, dx);
-    const rayWave = 0.5 + 0.5 * Math.cos(ang * 24);
-    const isSunHub = rad < 0.18;
-    const isCuttingEdge = rad > 0.74;
+    const rayWave = 0.5 + 0.5 * Math.cos(ang * 26);
+    const isSunHub = rad < 0.24 && dy >= 0;
+    const isCuttingEdge = rad > 0.80 && dy > 0.14;
 
+    // Bright burnished bronze-gold half-disc hub at top centre
     if (isSunHub) {
-      out[0] = 224 + (grain - 0.5) * 20;
-      out[1] = 172 + (grain - 0.5) * 16;
-      out[2] = 68 + (micro - 0.5) * 12;
-      return { roughness: 0.22 + grain * 0.08, height: 0.82 };
+      const bevel = Math.min(1, rad / 0.24);
+      out[0] = 186 - bevel * 32 + (grain - 0.5) * 18;
+      out[1] = 148 - bevel * 26 + (grain - 0.5) * 14;
+      out[2] = 72 - bevel * 14 + (micro - 0.5) * 10;
+      return { roughness: 0.26 + grain * 0.10, height: 0.84 };
     }
 
+    // Bright worn steel-bronze cutting bevel along the curved bottom edge
     if (isCuttingEdge) {
-      out[0] = 166 + (micro - 0.5) * 18;
-      out[1] = 148 + (micro - 0.5) * 16;
-      out[2] = 116 + (micro - 0.5) * 14;
-      return { roughness: 0.24 + micro * 0.1, height: 0.45 };
+      out[0] = 178 + (micro - 0.5) * 20;
+      out[1] = 170 + (micro - 0.5) * 18;
+      out[2] = 154 + (micro - 0.5) * 16;
+      return { roughness: 0.22 + micro * 0.12, height: 0.52 };
     }
 
-    const rib = rayWave > 0.68 ? 1.0 : 0.0;
-    const shade = 0.85 + grain * 0.28 + rib * 0.38;
-    out[0] = 128 * shade;
-    out[1] = 94 * shade;
-    out[2] = 48 * shade;
+    // Dark aged patinated bronze body with engraved golden-bronze relief rays (matching S06)
+    const rib = rayWave > 0.76 ? (rayWave - 0.76) / 0.24 : 0.0;
+    const patina = 0.78 + grain * 0.26;
+    out[0] = (74 + rib * 72) * patina;
+    out[1] = (62 + rib * 54) * patina;
+    out[2] = (44 + rib * 24) * patina;
     return {
-      roughness: 0.36 - rib * 0.12 + micro * 0.1,
-      height: 0.48 + rib * 0.32 + grain * 0.1,
+      roughness: 0.44 - rib * 0.16 + micro * 0.12,
+      height: 0.44 + rib * 0.36 + grain * 0.10,
     };
   });
 
