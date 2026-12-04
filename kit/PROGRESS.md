@@ -888,14 +888,14 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 - `/root/gallery_bay1_blender_builder` (own machine): Gallery surface detail r2 (`01ce1c9f`, weathered fresco murals, soft stone joints, cracked columns, plinth rubble) merged onto `main`; idle ready.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
-- `/root/ruling_audit_and_gate_builder` (own machine): Task 33 (`c9cb4fcb`, gallery.kings aligned to stand-in, rendered standins gate check 6b, parts-audit.md refreshed, 506/506 tests) merged; idle ready.
+- `/root/ruling_audit_and_gate_builder` (own machine): running Task 34 (`agent/audit-task34` on `cfea1c8`: unified 2720x1530 stills of `gallery.look`, `gallery.test`, `hands.test`, `scorpion.test` + full tests + gate) to ~2:43 AM MT.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): Pillars & Treasury r2 (`7262362`) & World VFX Polish r1 (`4009d76`, pure `src/`, soft motes/webs/flames, 394/394 tests, dist-check PASS) DONE; idle ready.
 - `/root/king2_mpfb_figure_builder` (own machine): room-adjacency visibility culling (`bbfa6359`, pure `src/`, 3.01M->89.7k tris from camp, 80/80 pixels identical, 504/504 tests) merged; idle ready.
 - `/root/king6_mpfb_figure_builder` (own machine): Review Stop 1 hands grip + torch pool + obsidian scorpion r2 (`20937312`, 509/509 tests) merged onto `main`; idle ready.
 - `/root/king3_mpfb_figure_builder` (own machine): Gallery kings smooth satin-gold + sharp cloisonne inlay r2b (`8f65614e`, 506/506 tests) merged onto `main`; idle ready.
 - `/root/gallery_architecture_builder` (own machine): Gallery light/air/cobwebs/ceiling-fissure r2 (`b78b7ec`, pure `src/`, 509/509 tests) merged onto `main`; idle ready.
-- `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; f18 (`9178b0f8`) 12-20x faster frames, walk 20/20, seal 18/18, rooms1 14/14, rooms3 31/31; rooms2 + messages1-3 queued.
+- `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; f18 addendum 1 (`7d64e495`) rooms joined 56/56 PASS WHOLE; messages 1-3 queued.
 - `/root/king8_mpfb_figure_builder` (own machine): Dig Camp & Tomb Front r3 (`9388fc33`, 51,522 tris, 22 draw calls, 389/389 tests, clean cliffs & guardians) DONE; idle ready.
 - `/root/king4_mpfb_figure_builder` (own machine): Preview 03 (`b33e9ce2`, 33s 1280x720 30fps silent unified 9-area walk clip, sha256 verified) landed; idle ready.
 
@@ -1748,6 +1748,7 @@ none
   - 2:21 AM MT: merged Gallery light/air r2 (b78b7ec) & hands/scorpion r2 (20937312) onto main (516/516 tests, dist-check PASS); dispatched surface detail r2; logged Headset f18 (9178b0f8, emulator only).
   - 2:26 AM MT: merged Gallery kings detail r2b (8f65614e, smooth satin-gold + cloisonne inlay, dist-check PASS, 518/518 tests) onto main; waiting on Gallery surface detail r2.
   - 2:28 AM MT: merged Gallery surface detail r2 (01ce1c9f -> ef209de, dist-check PASS); all 4 Gallery look-polish branches unified on main; capturing unified stills for 2 blind reviewers.
+  - 2:28 AM MT: logged Headset f18 addendum 1 (7d64e495, emulator only: rooms joined 56/56 PASS); pruned old round PNGs (-> 1.6G free); dispatched Task 34 unified stills on cfea1c8.
 
 ## From planning (Dec 1, 2026)
 
