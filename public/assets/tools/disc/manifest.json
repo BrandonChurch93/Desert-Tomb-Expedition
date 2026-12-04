@@ -1,0 +1,40 @@
+{
+  "id": "disc",
+  "description": "Solar Disc Key (T-C / DS D1): thick 8-notched verdigris bronze medallion, hammered-gold domed boss, 16 alternating straight/wavy rays & turquoise/lapis/carnelian inlays",
+  "builtBy": "blender",
+  "blenderVersion": "4.5.17 LTS",
+  "glb": "disc.glb",
+  "glbBytes": 291300,
+  "maps": {
+    "albedo": "maps/disc_albedo.png",
+    "normal": "maps/disc_normal.png",
+    "orm": "maps/disc_orm.png",
+    "resolution": 1024
+  },
+  "metrics": {
+    "triangles": 4640,
+    "vertices": 2632,
+    "drawCalls": 1,
+    "emissive": false,
+    "aoMean": 0.509,
+    "roughnessMean": 0.305,
+    "metallicMean": 0.672
+  },
+  "bboxMeters": {
+    "min": [
+      -0.1497,
+      -0.1497,
+      -0.0325
+    ],
+    "max": [
+      0.1497,
+      0.1497,
+      0.0325
+    ],
+    "size": [
+      0.2994,
+      0.2994,
+      0.065
+    ]
+  }
+}
