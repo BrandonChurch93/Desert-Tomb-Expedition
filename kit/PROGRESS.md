@@ -14,7 +14,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Quality check: not reached
 - Wake-up: paused at 3:41 PM MT on blocked turns; resume returned 409 RUN_ATTRIBUTION_UNAVAILABLE at 8:50 PM MT (`5dbbe003-4439-49f4-8420-344b8c6a1a21`); manager told; builders' reports wake turns.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) Next turn: review Gallery polish rounds (light/air, kings inlay, hands/torch/scorpion) -> run 2 fresh blind reviewers -> log faults in `kit/FAULTS.md` -> re-check with manager.
+  - (1) Next turn: finish r5 merges -> run 15-patch CIE Lab check beside LOOK/S08 (manager 4:36 AM ruling) -> 2 fresh blind reviewers -> log figures+scores -> re-check manager.
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (4) Reports read against their commits, newest: the bay's (`b4fecd8`, `e89c9d5`), the audit's (`c853208`), the walk helper's (`bbfeb1b`), the kings' (`3c90bb8`, `012e15c`, `daf60e6`, `29cd7e0`), the architecture's (`6d23832`), the headset's (`9fc9382`).
   - (5) The walk helper's ten open points: ruled on by the lead, or mailed to the manager where a rule of addendum 006 is the manager's to read; then its branch taken onto `main`, or its end.
@@ -1774,6 +1774,7 @@ none
   - 4:31 AM MT: merged Gallery surface r5 (eaf4f35b: granular sand, matte navy starry ceiling, aged dark-indigo murals, column patina) onto main; 3 other r5 branches running.
   - 4:33 AM MT: compaction, the seventy-third; the picture check passed. Cut ~4:31 AM MT, Dec 4, right after merging Gallery surface r5 (eaf4f35b); card read whole first.
   - 4:33 AM MT: merged king7 (right_1) smooth face & blade chin clearance r5 (ba3be6af) onto main; 2 of 4 r5 branches merged, waiting on light/air & rubble/enamel.
+  - 4:37 AM MT: manager 4:36 AM MT ruling: measure joined stills on 15 fixed CIE Lab patches beside LOOK/S08 before blind review; log figures+scores; give builders before/after figures.
 
 ## From planning (Dec 1, 2026)
 
