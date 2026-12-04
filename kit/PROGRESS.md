@@ -20,7 +20,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (5) The walk helper's ten open points: ruled on by the lead, or mailed to the manager where a rule of addendum 006 is the manager's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Whether the steps before the cards of 12:48, 1:00, 1:17, 1:29, 6:41 and 9:37 AM MT ran before or after their cuts: looked up in the chat's record.
-  - (11) The seventy-second status: the last message of its turn, with the clock's tick, by 2:18 AM MT (30 minutes after the seventy-first's tick) and no sooner than 1:58 AM MT.
+  - (11) The seventy-second status: the last message of its turn, with the clock's tick, by 2:18 AM MT (30 minutes after the seventy-first's tick), once Task 33 aligns register and code.
   - (17) Kept, not yet shown to Brandon: the bay's flame close and King 1 close of follow-up 27, King 2's face and world still, King 6's world still, closes of Kings 3 and 7, the architecture's broken plinth, older ones.
   - (19) Stills kept, unopened: clays and maps of Kings 2, 3, 6 and 7, King 3's feet, the audit's close of King 1 of task 20, the architecture's close of King 3, older closes and renders.
   - (22) The still tool rebuilds `dist/` only when `src/` changes (MEASURED by two builders): mended in task 10; until then every builder builds fresh before each still; whether earlier stills of the hall were stale: UNKNOWN.
@@ -885,15 +885,15 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder` (own machine): Key Room exit door seam fix (`8495dbaf`, pure `src/`, 476/476 tests) merged onto `main`; idle ready.
+- `/root/gallery_bay1_blender_builder` (own machine): running Gallery surface detail (`agent/gallery-surface-detail` on `84d13be`: legible wall murals, chipped floor slabs/joints, cracked columns/rubble) to ~2:25 AM MT.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
-- `/root/ruling_audit_and_gate_builder` (own machine): Task 32 (`c5e61512`, Gallery 7 `built` rows in `parts/PARTS.json` + `ASSETS.md`, gate 26 PASS/0 FAIL, 504/504 tests) merged; idle ready.
+- `/root/ruling_audit_and_gate_builder` (own machine): running Task 33 (`agent/audit-task33` on `84d13be`: align `gallery.kings` register/code, add rendered `standins` gate check, refresh `parts-audit.md`) to ~2:18 AM MT.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): Pillars & Treasury r2 (`7262362`) & World VFX Polish r1 (`4009d76`, pure `src/`, soft motes/webs/flames, 394/394 tests, dist-check PASS) DONE; idle ready.
 - `/root/king2_mpfb_figure_builder` (own machine): room-adjacency visibility culling (`bbfa6359`, pure `src/`, 3.01M->89.7k tris from camp, 80/80 pixels identical, 504/504 tests) merged; idle ready.
-- `/root/king6_mpfb_figure_builder` (own machine): running Review Stop 1 hands/torch-pool/scorpion polish (`agent/rstop1-hands-scorpion-polish` on `9eca730`) per manager 1:27 AM MT ruling, to ~2:05 AM MT.
-- `/root/king3_mpfb_figure_builder` (own machine): running Gallery kings inlay/face/anti-clip gold polish (`agent/gallery-kings-detail` on `9eca730`) per manager 1:27 AM MT ruling, to ~2:05 AM MT.
-- `/root/gallery_architecture_builder` (own machine): running Gallery light/air/shadows/architecture polish (`agent/gallery-light-air-polish` on `9eca730`) per manager 1:27 AM MT ruling, to ~2:05 AM MT.
+- `/root/king6_mpfb_figure_builder` (own machine): Review Stop 1 polish r1 (`462e739d`, warm torch pool, clean hand edges) inspected; running r2 (rolled grip fingers, obsidian-black scorpion chitin) to ~2:23 AM MT.
+- `/root/king3_mpfb_figure_builder` (own machine): Gallery kings detail r1 (`60bed59d`) inspected; running r2 (smooth burnished satin-gold, sharp cloisonne inlay contrast) to ~2:20 AM MT.
+- `/root/gallery_architecture_builder` (own machine): Gallery light/air r1 (`522f75d`, pitch-black far end, torch fans, contact shade) inspected; running r2 (thin ceiling crack, floor haze, cobwebs, King 2 anti-blowout) to ~2:25 AM MT.
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; f17 addendum 2 (`218fd2a`) joined hands 82/82 PASS; running f18 on room-culled `4ad6006` to ~2:25 AM MT.
 - `/root/king8_mpfb_figure_builder` (own machine): Dig Camp & Tomb Front r3 (`9388fc33`, 51,522 tris, 22 draw calls, 389/389 tests, clean cliffs & guardians) DONE; idle ready.
 - `/root/king4_mpfb_figure_builder` (own machine): Preview 03 (`b33e9ce2`, 33s 1280x720 30fps silent unified 9-area walk clip, sha256 verified) landed; idle ready.
@@ -1740,6 +1740,8 @@ none
   - 1:29 AM MT: logged manager 1:27 AM MT ruling (blind readers: Gallery 5/6 vs LOOK/S08; light/air/surfaces/hands/scorpion priority; Status 68 wording retraction in Status 71); dispatched Task 32 (PARTS.json Gallery 7 rows) & 3 Gallery look-polish rounds.
   - 1:42 AM MT: merged Task 32 (c5e61512, all 7 Gallery rows set to built in parts/PARTS.json + ASSETS.md, gate --phase 3: 26 PASS/0 FAIL, 504/504 tests) onto main.
   - 1:47 AM MT: verified Preview 03 (b33e9ce2, 33s 1280x720 silent 9-area walk, sha256 match) & Headset f17 addendum 2 (218fd2a, emulator joined hands 82/82 PASS); mailed manager 7 Gallery built states at 4ad6006 (gate 27 PASS/0 FAIL); prepared Status 71.
+  - 1:58 AM MT: compaction, the seventy-first; the picture check passed. Cut ~1:57 AM MT, Dec 4, right after inspecting Review Stop 1 polish r1 (462e739d); card read whole first.
+  - 2:00 AM MT: inspected Gallery light/air r1 (522f75d); dispatched r2 & surface detail; logged manager 1:59 AM MT ruling & dispatched Task 33 to align register/code before Status 72.
 
 ## From planning (Dec 1, 2026)
 
