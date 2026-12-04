@@ -4,6 +4,7 @@
 // Every line of the record says "emulator": nothing here is a number from a headset.
 import { readFileSync } from 'node:fs';
 import { openEmulator, wearer, writeRecord, f3, emulatorVersion, RUN_SIZE, CAMP_WAY_OUT, ARM_M, BENT_HEAD_M } from './lib/emulator.mjs';
+import { progress } from './lib/progress.mjs';
 
 const config = JSON.parse(readFileSync(new URL('../config/showcase.json', import.meta.url), 'utf8'));
 const layout = JSON.parse(readFileSync(new URL('../world/layout.json', import.meta.url), 'utf8'));
@@ -15,13 +16,20 @@ const RIDE_UP = 0.9; // where a riding thing rides above the floor under the wal
 const lines = [];
 // Each line is also said at once on the error stream, so that a long run shows where it is.
 const keep = lines.push.bind(lines);
-lines.push = (line) => { process.stderr.write(`. ${String(line).slice(0, 140)}\n`); return keep(line); };
+// Since follow-up 16 each said line is stamped with the seconds since the run began, and a long walk says "still going"
+// while it goes: the walk to the door seal is one check for some 1500 ticks, and on the eleventh landing's merge it
+// said nothing for more than five minutes, which read as a hang and was none. The stamps and the "still going" lines
+// are on the error stream only: no wall-clock time reaches the record.
+const going = progress({ now: () => Number(process.hrtime.bigint() / 1000000n) / 1000, write: (text) => process.stderr.write(`. ${text}\n`), everyS: 20 });
+lines.push = (line) => { going.say(String(line).slice(0, 140)); return keep(line); };
 const checks = [];
 const say = (thing, step, by, text) => lines.push(`${thing} | ${step} | ${by} | ${text}`);
 const check = (thing, step, by, ok, text) => { checks.push(ok); lines.push(`${thing} | ${step} | ${by} | check ${ok ? 'pass' : 'FAIL'} | ${text}`); };
 
 const e = await openEmulator({ tier: 'rough' });
 const w = wearer(e, config);
+let walking = 'a walk';
+w.beat = (ticks, left) => going.beat(walking, `${ticks} ticks walked on this leg, ${f3(left)} m were left before its last steps`);
 const by = () => (w.mode === 'hand' ? 'tracked hand, pinch' : 'controller, squeeze');
 const at = (p) => `x ${f3(p[0])} y ${f3(p[1])} z ${f3(p[2])}`;
 const one = (actions) => (actions.length ? actions.map((a) => `${a.hand} hand ${a.kind} at tick ${a.tick}: ${a.action} (${a.detail})`).join('; ') : 'no action');
@@ -139,6 +147,7 @@ try {
   await w.setHead([0, 1.6, 0]);
 
   // ---- to the door seal, by the sticks -----------------------------------------------------------------------
+  walking = 'the walk to the door seal';
   await w.setMode('controller', { left: true });
   let walked = 0;
   for (const p of [...CAMP_WAY_OUT, ...[pathOf(1)[4], ...pathOf(2).slice(1, 4)].map((q) => [q[0], q[2]])]) walked += (await w.walkTo(p, { stop: 0.3, run: true })).ticks;
@@ -182,6 +191,8 @@ try {
 }
 const ok = checks.every(Boolean);
 lines.push(`result: ${ok ? 'every check passed' : 'A CHECK FAILED'}; ${checks.filter(Boolean).length} of ${checks.length} checks passed; the lines marked MISSING are not passed`);
+const gap = going.longest();
+process.stderr.write(`. the run took ${Math.round(going.seconds())} s by the wall clock; the longest stretch between two said lines was ${Math.round(gap.seconds)} s, ended by: ${gap.endedAt.slice(0, 100)}\n`);
 const rec = writeRecord('emulator-hands.txt', lines);
 console.log(readFileSync(rec.path, 'utf8'));
 console.log(`record: ${rec.path} (${rec.lines} lines, sha256 ${rec.sha256})`);

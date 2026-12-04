@@ -7,6 +7,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launch } from './browser.mjs';
 import { serveDist } from './serve.mjs';
+import { within } from './progress.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const EMULATOR = { name: 'iwer', profile: 'metaQuest3' };
@@ -19,6 +20,8 @@ export function emulatorVersion() {
 /** Opens the built page at the rough tier with the emulator's Quest 3 profile standing in for a headset. */
 /** The page's size in the runs: small, because this machine draws by software and the runs measure the state, not the picture. */
 export const RUN_SIZE = { width: 320, height: 180 };
+/** Seconds one step of the session may take before the run stops itself: a bound against a hang, not a measure. */
+export const STEP_STOP_S = Number(process.env.EMULATOR_STEP_STOP_S) > 0 ? Number(process.env.EMULATOR_STEP_STOP_S) : 600;
 
 export async function openEmulator({ tier = 'rough', width = RUN_SIZE.width, height = RUN_SIZE.height, onPage } = {}) {
   const version = emulatorVersion();
@@ -79,7 +82,9 @@ export async function openEmulator({ tier = 'rough', width = RUN_SIZE.width, hei
     },
     /** The session's own frames step `ticks` ticks, `perFrame` to a frame; resolves when they are stepped and drawn. */
     async step(ticks, perFrame = 1) {
-      return page.evaluate(([n, f]) => window.__DTE__.sessionStep(n, f), [ticks, perFrame]);
+      // A step that never comes back stops the run with a line that names it (tools/lib/progress.mjs), where before
+      // the run stood still until it was cut from outside. The bound is far above what a step of 240 ticks takes.
+      return within(page.evaluate(([n, f]) => window.__DTE__.sessionStep(n, f), [ticks, perFrame]), STEP_STOP_S, `a step of ${ticks} ticks, ${perFrame} to a frame,`);
     },
     /** `frames` frames of a display of `hz`: the test makes each frame's time, the ticks follow by the clock's rule. */
     async pace(frames, hz, blend = true) {
@@ -135,6 +140,8 @@ export function wearer(e, config) {
   const speed = (run) => (run ? config.walk.runSpeedMps : config.walk.walkSpeedMps) / config.clock.tickHz;
   const w = {
     mode: 'controller',
+    /** A run may set this to hear of a long walk while it goes: beat(ticks walked so far, metres left before the leg). */
+    beat: null,
     head: { p: [0, 1.6, 0], yaw: 0, pitch: 0 },
     async setHead(p, yaw = w.head.yaw, pitch = 0) { w.head = { p, yaw, pitch }; await e.set({ head: { p, q: headQuat(yaw, pitch) } }); },
     /** Turns the head so that the walker looks along `worldYaw`, level or tilted by `pitch`. */
@@ -164,6 +171,7 @@ export function wearer(e, config) {
         await e.set({ left: { stick: [0, -1], click: run } });
         await e.step(n, Math.min(perFrame, n));
         ticks += n;
+        if (w.beat) w.beat(ticks, d);
       }
       await e.set({ left: { stick: [0, 0], click: false } });
       const r = await e.report();
