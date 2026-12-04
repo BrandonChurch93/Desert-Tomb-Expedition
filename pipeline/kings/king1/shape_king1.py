@@ -27,6 +27,7 @@ FEET_GROW = (1.28, 1.16, 1.42)                       # T-D: broad, deep feet tha
 BEAD_GROW = 1.35
 WRIST_AT, ELBOW_AT, ARM_REACH = 0.225, 0.575, 0.85   # metres along the skin from a fist: the wrist, the elbow, and where the arm ends at the shoulder
 EAR_ROOT, EAR_KEEP = 0.200, 0.45                     # metres from the middle line where an ear begins; how much of its standing-out is kept
+JAW_ROUNDER = 1.13                                   # the lower face, across
 NECK_SHORTER, NECK_SLIMMER = 0.045, 0.88             # T-D: the chin stands 0.012 of the height nearer the shoulders; the neck is 0.043 of the height each side
 SHOULDERS_BROADER, ARMS_FULLER = 1.14, 1.24          # T-D: 0.13 to 0.158 of the height each side from the shoulders to the elbows (he stood 0.118 to 0.139)
 TD_FIST_OUT, FIST_DROP = 0.045, -0.03                # T-D: a fist's middle, of the height, from the middle line; and a little lower on the chest
@@ -283,6 +284,10 @@ earm = headw & (np.abs(dz) > EAR_ROOT)
 Pw[earm, 2] = cz + np.sign(dz[earm]) * (EAR_ROOT + EAR_KEEP * (np.abs(dz[earm]) - EAR_ROOT))
 ear_mid_y = float(Pw[earm, 1].mean())
 Pw[earm, 1] = ear_mid_y + (0.75 + 0.25 * np.clip(1 - (np.abs(dz[earm]) - EAR_ROOT) / 0.02, 0, 1)) * (Pw[earm, 1] - ear_mid_y)   # and are shorter
+# the jaw: rounder, fuller from the chin to the cheeks (T-D: a round, full lower face)
+jw = mainw & (np.abs(dz) <= EAR_ROOT) & (Pw[:, 1] > bt - 0.40) * (Pw[:, 1] < bt - 0.10)
+wj = ss(bt - 0.385, bt - 0.33, Pw[:, 1]) * (1 - ss(bt - 0.25, bt - 0.12, Pw[:, 1])) * jw * (1 - ss(0.75 * EAR_ROOT, EAR_ROOT, np.abs(dz)))
+Pw[:, 2] = cz + (1 + (JAW_ROUNDER - 1) * wj) * (Pw[:, 2] - cz)
 # the neck: slimmer about its own line
 neckw = mainw & (np.abs(dz) < 0.22) & (Pw[:, 1] > bt - 0.60) & (Pw[:, 1] < bt - 0.33) & (arm_of < 0)
 wn = ss(bt - 0.33, bt - 0.40, Pw[:, 1]) * (1 - ss(bt - 0.47, bt - 0.58, Pw[:, 1])) * neckw
@@ -405,7 +410,9 @@ gcoll &= np.isin(np.arange(len(G)), gold['I'])
 coll = [(d, d['POSITION'][:, 1] < bt - 0.25) for d in prims[2:5]] + [(gold, gcoll)]
 CQ = np.concatenate([d['POSITION'][m] for d, m in coll])
 xa = float((CQ[:, 0].min() + CQ[:, 0].max()) / 2)                 # the collar's own middle, front to back
-tri_ok = ~(((arm_of[Wt] >= 0) & (dgeo[Wt] < ELBOW_AT + 0.03)).any(1)) & mainw[Wt].all(1) & (Pw[Wt][:, :, 1].max(1) < bt - 0.36)
+y_start = bt - COLLAR_TOP_DOWN
+# the skin the collar lies on: not the forearms and hands, and nothing of the head (the chin stands out over the chest and held the collar's front off it as a curtain)
+tri_ok = ~(((arm_of[Wt] >= 0) & (dgeo[Wt] < ELBOW_AT + 0.03)).any(1)) & mainw[Wt].all(1) & (Pw[Wt][:, :, 1].max(1) < y_start + 0.02)
 TP = Pw[Wt[tri_ok]]
 rng_ = np.random.default_rng(3)
 bw = rng_.dirichlet([1, 1, 1], size=(len(TP), 24))
@@ -420,7 +427,7 @@ np.maximum.at(Y, (ti, ri_), SP[:, 1])
 Y = np.maximum.accumulate(Y[:, ::-1], axis=1)[:, ::-1]                    # the outer skin: the highest point at that radius or beyond
 Y = np.maximum(Y, bt - 1.0)
 Y0 = Y.copy()
-Y = np.max([np.roll(Y, k_, 0) for k_ in (-2, -1, 0, 1, 2)], axis=0)       # the collar bridges the hollows between the neck's cords and the collar bones
+Y = np.max([np.roll(Y, k_, 0) for k_ in (-3, -2, -1, 0, 1, 2, 3)], axis=0)       # the collar bridges the hollows between the neck's cords and the collar bones
 for _ in range(2):
     Y = (np.roll(Y, 1, 0) + 2 * Y + np.roll(Y, -1, 0)) / 4
     Y[:, 1:-1] = (Y[:, :-2] + 2 * Y[:, 1:-1] + Y[:, 2:]) / 4
@@ -436,14 +443,13 @@ for b in range(24):
 rho_ax = (np.arange(NR) + 0.5) * DR
 th24 = (np.arange(24) + 0.5) / 24 * 2 * np.pi - np.pi
 thN = (np.arange(NTH) + 0.5) / NTH * 2 * np.pi - np.pi
-y_start = bt - COLLAR_TOP_DOWN
 curves = []
 for i in range(NTH):
-    below = Y[i] < y_start
+    below = Y[i] < y_start - 0.03
     j0 = int(np.argmax(below)) if below.any() else NR - 2
     j0 = min(max(j0, 1), NR - 2)
     pr_ = np.concatenate([[rho_ax[j0 - 1]], rho_ax[j0:], [rho_ax[-1]]])
-    py_ = np.concatenate([[y_start], Y[i, j0:], [Y[i, -1] - 0.5]])
+    py_ = np.concatenate([[y_start - 0.03], Y[i, j0:], [Y[i, -1] - 0.5]])
     sl = np.concatenate([[0], np.cumsum(np.hypot(np.diff(pr_), np.diff(py_)))])
     curves.append((sl, pr_, py_))
 
@@ -483,7 +489,7 @@ for i in np.unique(i0):
     ra, ya, na_r, na_y = on_curve(i, tau[mi] * length[mi])
     rb, yb2, nb_r, nb_y = on_curve(i + 1, tau[mi] * length[mi])
     w_ = f1[mi]
-    lift_ = 0.012 + 0.7 * off[mi]
+    lift_ = 0.016 + 0.7 * off[mi]
     new_ro[mi] = (1 - w_) * (ra + lift_ * na_r) + w_ * (rb + lift_ * nb_r)
     new_y[mi] = (1 - w_) * (ya + lift_ * na_y) + w_ * (yb2 + lift_ * nb_y)
 CQ2 = np.stack([xa + new_ro * np.cos(c_th), new_y, cz + new_ro * np.sin(c_th)], 1)
@@ -509,7 +515,7 @@ gold['NORMAL'][moved] = wnormals(G[first0])[wid0][moved]
 tg = np.cross(up, gold['NORMAL'][moved])
 tg /= np.maximum(np.linalg.norm(tg, axis=1, keepdims=True), 1e-9)
 gold['TANGENT'][moved, :3] = tg
-log['upper_body'] = {'neck_shorter_m': NECK_SHORTER, 'neck_slimmer': NECK_SLIMMER, 'shoulders_broader': SHOULDERS_BROADER, 'arms_fuller': ARMS_FULLER, 'ear_vertices': int(earm.sum()),
+log['upper_body'] = {'neck_shorter_m': NECK_SHORTER, 'neck_slimmer': NECK_SLIMMER, 'shoulders_broader': SHOULDERS_BROADER, 'arms_fuller': ARMS_FULLER, 'ear_vertices': int(earm.sum()), 'jaw_rounder': JAW_ROUNDER,
                      'head_half_m': float(np.abs(G[main & (G[:, 1] > bt - 0.30) & (G[:, 1] < bt - 0.03) & (np.abs(G[:, 2] - cz) < 0.30), 2] - cz).max()),
                      'shoulders_half_m': float(np.abs(G[main & (G[:, 1] > bt - 0.75), 2] - cz).max()), 'elbows_half_m': float(np.abs(G[main & (G[:, 1] < bt - 0.75) & (G[:, 1] > bt - 1.15), 2] - cz).max())}
 # ---- 3b. the feet: broader and deeper under the hem (the legs above are inside the robe) ----
