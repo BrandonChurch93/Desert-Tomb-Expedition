@@ -20,6 +20,7 @@ import {
   type BurialTier,
 } from './spec';
 import { createBurialTextureAtlas } from './textures';
+import { loadBurialMummyProps, type LoadedBurialMummyProps } from './mummyLoader';
 
 const FLICKER_STREAM = hashString('burial.fires.flicker');
 
@@ -46,6 +47,8 @@ export interface BurialUnitResult {
   readonly meshes: THREE.Mesh[];
   readonly lights: THREE.PointLight[];
   readonly setLidSlide: (frac: number) => void;
+  /** In the browser: settles when the in-work wrapped body and offering mounds have joined `group` (null if they could not load; the stand-ins then stay). */
+  readonly mummyReady: Promise<LoadedBurialMummyProps | null>;
   readonly setMaskTaken: (taken: boolean) => void;
   readonly setFiresLit: (lit: boolean) => void;
   readonly update: (t: number) => void;
@@ -240,7 +243,31 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     tier,
   };
 
+  // The in-work wrapped body and offering mounds (public/assets/burial/mummy/) take the place of their stand-ins in the
+  // browser only; tests and other non-browser runs keep the stand-ins built in code.
+  let disposed = false;
+  let loadedMummy: LoadedBurialMummyProps | null = null;
+  const mummyReady: Promise<LoadedBurialMummyProps | null> =
+    typeof window !== 'undefined'
+      ? loadBurialMummyProps(group)
+          .then((loaded) => {
+            if (disposed) {
+              loaded.dispose();
+              return null;
+            }
+            loadedMummy = loaded;
+            return loaded;
+          })
+          .catch((err) => {
+            console.warn('[burial.mummy] load failed:', err);
+            return null;
+          })
+      : Promise.resolve(null);
+
   const dispose = (): void => {
+    disposed = true;
+    loadedMummy?.dispose();
+    loadedMummy = null;
     for (const d of built.disposables) d.dispose();
     materials.dispose();
     atlas.dispose();
@@ -251,6 +278,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     sarcophagusLid: built.sarcophagusLid,
     maskGroup: built.maskGroup,
     meshes: built.meshes,
+    mummyReady,
     lights,
     setLidSlide,
     setMaskTaken,

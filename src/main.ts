@@ -116,6 +116,9 @@ async function start() {
     if (engine.blockout?.galleryUnit?.bay1Ready) {
       await engine.blockout.galleryUnit.bay1Ready;
     }
+    if (engine.blockout?.burialUnit?.mummyReady) {
+      await engine.blockout.burialUnit.mummyReady;
+    }
     if (engine.blockout?.scorpionRig?.heroReady) {
       await engine.blockout.scorpionRig.heroReady;
     }

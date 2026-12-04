@@ -1,0 +1,125 @@
+{
+  "id": "burial_mummy_props",
+  "state": "in work",
+  "mapSize": 2048,
+  "emissive": false,
+  "source": "MPFB v2.0.18 CC0 base mesh and rig (the body under the wrap); all else made by pipeline/blender/mummy/build_mummy.py",
+  "assets": {
+    "treasure_piles": {
+      "model": "treasure_piles.glb",
+      "maps": [
+        "treasure_piles_albedo.png",
+        "treasure_piles_normal.png",
+        "treasure_piles_orm.png"
+      ],
+      "triangles": 7324,
+      "drawCalls": 1,
+      "materials": 1,
+      "originWorld": [
+        0.0,
+        -3.5,
+        -109.875
+      ],
+      "orientation": "world axes; origin on the chamber floor under the dais platform's centre",
+      "mounds": [
+        {
+          "min": [
+            -2.9699,
+            -0.036,
+            -1.2031
+          ],
+          "max": [
+            -1.8991,
+            0.8844,
+            0.3294
+          ]
+        },
+        {
+          "min": [
+            1.889,
+            -0.0355,
+            -1.2031
+          ],
+          "max": [
+            2.9955,
+            0.9113,
+            0.3374
+          ]
+        }
+      ]
+    },
+    "mummy": {
+      "model": "mummy.glb",
+      "maps": [
+        "mummy_albedo.png",
+        "mummy_normal.png",
+        "mummy_orm.png"
+      ],
+      "triangles": 10410,
+      "drawCalls": 1,
+      "materials": 1,
+      "originWorld": [
+        0.0,
+        -2.86,
+        -110.25
+      ],
+      "orientation": "lies face-up (+y), head toward -z, feet toward +z (the door); origin at the centre of the sarcophagus cavity's floor",
+      "bounds": {
+        "min": [
+          -0.31,
+          0.0,
+          -1.1312
+        ],
+        "max": [
+          0.31,
+          0.5658,
+          0.7396
+        ]
+      },
+      "maskFit": {
+        "centreUpright": [
+          0.0,
+          -0.04366,
+          1.61476
+        ],
+        "residualM": 0.0,
+        "bierTopY": 0.2349
+      }
+    }
+  },
+  "files": {
+    "treasure_piles.glb": {
+      "bytes": 278808,
+      "sha256": "18491de7f66f491a147a82fc31909803001b0169b8d0170a5c1bcd4a0ab2a798"
+    },
+    "treasure_piles_albedo.png": {
+      "bytes": 3404705,
+      "sha256": "a69c2290aed007e33b9619972808f7500e2fea6502132289e89ff7f1192c74a7"
+    },
+    "treasure_piles_normal.png": {
+      "bytes": 2070767,
+      "sha256": "8120218c832fa64e4d47b2139bbbf196e25f8f81003f9efaa476c3b0d9648628"
+    },
+    "treasure_piles_orm.png": {
+      "bytes": 2798579,
+      "sha256": "d5fe27e5a046781c7fee320da6bd852ce94965cbba352a8712e4cd1e209e4931"
+    },
+    "mummy.glb": {
+      "bytes": 324980,
+      "sha256": "c68d4298acbe595d7cedf5af3ecbcd334f844c7d5c4658ad0718404c583bb661"
+    },
+    "mummy_albedo.png": {
+      "bytes": 4233002,
+      "sha256": "cc49ef59c893009858ecf371232d90c020fb4bd2a35ccdbc5c0f8127e2be2218"
+    },
+    "mummy_normal.png": {
+      "bytes": 4931208,
+      "sha256": "071074546e7d19804ecbff47e740d35471b53696377fe8f9edbf1b91569aaf0a"
+    },
+    "mummy_orm.png": {
+      "bytes": 1874129,
+      "sha256": "fd0a87a9c385778d86b197059bbaeddb1f8230bb0ed4fbe421a106fef4967858"
+    }
+  },
+  "totalBytes": 19916178
+}
