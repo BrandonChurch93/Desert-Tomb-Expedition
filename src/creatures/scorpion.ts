@@ -37,9 +37,9 @@ export const GALLERY_FLOOR_Y = -3.5;
 export const WALKER_FIGHT_POS: readonly [number, number, number] = [0, GALLERY_FLOOR_Y, -96.0];
 export const WALKER_BODY_RADIUS_M = showcaseConfig.walk.bodyWidthM * 0.5; // 0.2 m
 export const SCORPION_BODY_LENGTH_M = 3.0;
-export const SCORPION_HIP_HEIGHT_M = 0.72;
-export const SCORPION_FEMUR_LENGTH_M = 1.24;
-export const SCORPION_TIBIA_LENGTH_M = 1.76;
+export const SCORPION_HIP_HEIGHT_M = 0.48;
+export const SCORPION_FEMUR_LENGTH_M = 1.32;
+export const SCORPION_TIBIA_LENGTH_M = 1.82;
 export const SCORPION_FIGHT_FLOOR_POS: readonly [number, number, number] = [
   SCORPION_FIGHT_POS[0],
   GALLERY_FLOOR_Y,
@@ -361,10 +361,10 @@ export class ScorpionRig {
     };
     this.chelicerae = [makeChelicera(-1, 'L'), makeChelicera(1, 'R')];
 
-    // 4. Segmented metasoma tail (5 heavy arm-thick ringed segments) + teardrop telson & hooked stinger (6 draw calls)
+    // 4. Segmented metasoma tail (5 longer-than-wide keeled segments) + teardrop telson & long curved stinger (6 draw calls)
     // Mounted at rear of mesosoma (0, 0.06, -1.20). Synchronized with pipeline/blender/scorpion/build_scorpion.py.
-    const segLengths = [0.68, 0.70, 0.70, 0.68, 0.66, 0.58];
-    const segRadii = [0.27, 0.255, 0.24, 0.225, 0.21, 0.25];
+    const segLengths = [0.74, 0.76, 0.76, 0.74, 0.70, 0.58];
+    const segRadii = [0.21, 0.195, 0.185, 0.175, 0.165, 0.235];
     let parentTail: THREE.Object3D = this.bodyGroup;
     for (let i = 0; i < segLengths.length; i++) {
       const segGroup = new THREE.Group();
@@ -442,7 +442,7 @@ export class ScorpionRig {
 
       const tipMarker = new THREE.Object3D();
       markHeroPart(tipMarker, `scorpion_claw_tip_${side}`);
-      tipMarker.position.set(sideSign * 1.44, -0.04, 0.22);
+      tipMarker.position.set(sideSign * 1.78, -0.05, 0.28);
       palmGroup.add(tipMarker);
 
       return {
@@ -468,9 +468,9 @@ export class ScorpionRig {
     const sharedTibiaGeo = buildLegTibiaGeometry(SCORPION_TIBIA_LENGTH_M);
     this.disposables.push(sharedFemurGeo, sharedTibiaGeo);
 
-    const hipZ = [0.74, 0.28, -0.18, -0.64];
-    const restFootZ = [1.52, 0.64, -0.26, -1.18];
-    const restFootXMag = [2.10, 2.38, 2.38, 2.05];
+    const hipZ = [0.70, 0.24, -0.22, -0.68];
+    const restFootZ = [1.42, 0.46, -0.50, -1.52];
+    const restFootXMag = [2.20, 2.58, 2.66, 2.38];
 
     for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
       const side: 'L' | 'R' = sideIdx === 0 ? 'L' : 'R';
@@ -801,16 +801,15 @@ export class ScorpionRig {
         break;
 
       case 'hiss':
-        // Predatory threat stance matching Clay Take 3 / S09 / T-G:
-        // thick ringed tail arching high and forward over the back with hooked sting pointing down,
-        // swollen rounded claws open in 3/4 heroic silhouette framing the domed trunk
-        targetHeight = 0.06 + breathe;
-        targetPitch = -0.04 + Math.sin(t * 5.2) * 0.02;
-        targetRoll = smoothNoise(this.seed, this.streamId, 4, t * 2.8) * 0.035;
-        targetTailCurl = 0.96 + Math.sin(t * 6.0) * 0.035;
-        targetTailSweep = 0.22 + smoothNoise(this.seed, this.streamId, 5, t * 3.1) * 0.08;
-        targetClawSpread = 0.60;
-        targetClawLift = 0.24;
+        // Low predatory threat stance matching S09 & T-G:
+        // belly low near floor, knees high above back, centered keeled tail arching forward over back's centre
+        targetHeight = 0.02 + breathe;
+        targetPitch = -0.03 + Math.sin(t * 5.2) * 0.015;
+        targetRoll = smoothNoise(this.seed, this.streamId, 4, t * 2.8) * 0.025;
+        targetTailCurl = 1.00 + Math.sin(t * 6.0) * 0.03;
+        targetTailSweep = smoothNoise(this.seed, this.streamId, 5, t * 3.1) * 0.035;
+        targetClawSpread = 0.62;
+        targetClawLift = 0.14;
         break;
 
       case 'tail_lift':
@@ -1090,9 +1089,9 @@ export class ScorpionRig {
 
   private applyTailAndClawsPose(t: number): void {
     const tipTwitch = smoothNoise(this.seed, this.streamId, 40, t * 4.5) * 0.06;
-    // Heavy overhead scorpion arch (matches S09 & T-G): seg 0 rises stoutly, segs 1..4 arch up and forward over the back,
-    // telson hangs teardrop bulb with hooked stinger pointing straight down toward the viewer.
-    const perSegWeights = [-0.18, 0.20, 0.48, 0.66, 0.76, 0.78];
+    // Heavy centered overhead scorpion arch (matches S09 & T-G): seg 0 rises cleanly behind,
+    // segs 1..4 arch smoothly up and forward over the middle of the back, telson & long curved sting hang above back's centre.
+    const perSegWeights = [-0.24, 0.22, 0.52, 0.66, 0.70, 0.74];
     for (let i = 0; i < this.tailSegments.length; i++) {
       const seg = this.tailSegments[i];
       const baseCurl = this.tailCurl * perSegWeights[i];
