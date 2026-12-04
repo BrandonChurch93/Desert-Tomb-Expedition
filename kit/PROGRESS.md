@@ -32,11 +32,11 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (24) Fire and lit air: `a154f00` (soft wide yellow-white hearts) and `a57f55e` (King 1 robe grooves) verified; follow-up 30 to ~10:20 PM MT adds diagonal light shafts and floor dust.
   - (27) Ruled: a king's colours are his sheet's; blue beside the fire is the one light's question (task 17, landed); second states, levels of detail and KTX2 wait for the lead's reading of the kit's budgets.
   - (28) The disk: cleared 2:40 PM MT; next under 1,500 MB free: older status copies, package caches; only `main` and a landing's branch are fetched.
-  - (29) The working copy: put up Dec 3, 10:13 PM MT from `d33a87a`, unauthenticated check refused ('This artifact is private'); put up anew after the twelfth landing.
+  - (29) The working copy: put up Dec 3, 10:59 PM MT from `b348fb5`, unauthenticated check refused ('This artifact is private'); put up anew after the thirteenth landing.
 - Extensions: 0
 - Shared rules: `kit/shared/` copied from `studio-workflow` at commit: `f3d58b2`, by the planner. The Builder's own copy in Phase 0: done Dec 2, 2026, 5:41 PM MT, at commit `7921650`: five files unchanged, `PERPLEXITY-FACTS.md` not copied (addendum 001, Part E).
 - Review page: the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ (not published; made new at every phase gate; last put up Dec 2, 2026, 9:25 PM MT from commit `d025291`). The public review page on Vercel: none yet.
-- Live address: the working address, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q (private working copy, put up Dec 3, 2026, 10:13 PM MT from `d33a87a`, unauthenticated check refused). Nothing goes to Vercel before Brandon's go.
+- Live address: the working address, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q (private working copy, put up Dec 3, 2026, 10:59 PM MT from `b348fb5`, unauthenticated check refused). Nothing goes to Vercel before Brandon's go.
 - Repo: public. MEASURED by the planner, Dec 2, 2026, 5:32 AM MT. It stays public while the build runs (`repo.publicNote`).
 
 The "Build:" line takes one of three values: `not started`, `in progress`, `complete`. The "Opener hold:" line reads `not checked` until the opener check of Phase 0 has run, and from then on `none` or what the check holds back (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground truth, step 1). `npm run sound` makes no paid call unless it reads `none`.
@@ -886,7 +886,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/ruling_audit_and_gate_builder` (own machine): Task 26 landed (twelfth landing, 8/8 kings); Task 27 to ~11:56 PM MT (bays 5-8 real kings + Scorpion r3 + King 7 r19 + Hands).
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): King 7 r19 (`9815250`, facets 0.225, flush lids) DONE; pivoting to Hall of Pillars & Treasury (`SR1 04`, `SR2 05`) on `agent/pillars-treasury-blender` to ~11:54 PM MT.
-- `/root/king2_mpfb_figure_builder` (own machine): King 2 of `T-D`, MPFB route; `agent/king2-mpfb` at `e1e570f` (never merged); follow-up 18 to ~11:18 PM MT (merge main, 4th line, arm contrast).
+- `/root/king2_mpfb_figure_builder` (own machine): King 2 f18 (`65ce467`, 4 lines, arms 0.343/0.298, 22 stale files gone) DONE; pivoting to Blade Bridge & Key Room (`SR3 06`, `SR1 07`) on `agent/bridge-keyroom-blender` to ~11:58 PM MT.
 - `/root/king6_mpfb_figure_builder` (own machine): King 6 f16 (`d1a8664`) done; pivoting to Burial Chamber & Sarcophagus (`SR2 10`) on `agent/burial-blender` to ~11:36 PM MT.
 - `/root/king3_mpfb_figure_builder` (own machine): King 3 r21 (`8e6a154`) done; pivoting to Hero Golden Pharaoh Mask (`SR1 Anchor Mask`, MPFB base) on `agent/mask-blender` to ~11:28 PM MT.
 - `/root/gallery_architecture_builder` (own machine): gallery architecture; `agent/gallery-architecture` at `aa8488a` (never merged, ceiling/soffits on LOOK); follow-up 16 to ~11:42 PM MT (right wall/far floor).
@@ -1692,6 +1692,7 @@ none
   - 10:50 PM MT: verified & inspected Hero Giant Scorpion r3 (768eece, glossy bronze chitin + torch rim highlights, 15,996 tris, 385/385 tests, 2/2 sha256 match, DONE); pivoted builder to Dig Camp & Tomb Front (agent/camp-blender).
   - 10:55 PM MT: read step.py remove; 5/5 manifest sha256s matched in .perplexity/attachments; pruned 427 PNGs (1,612.1 MB freed; 2.5 GB free, list prune_attachments_dec3_2251.txt).
   - 10:55 PM MT: verified King 7 r19 (9815250, facets 0.225, flush lids, 4/4 sha256 match, DONE), pivoted to Hall of Pillars & Treasury; pushed twelfth gallery landing (1792f1b3, 8/8 real MPFB kings, 384/384 tests, dist-check PASS).
+  - 10:58 PM MT: verified King 2 f18 (65ce467, 4 forehead lines, arms 0.343/0.298, 391/391 tests, 4/4 sha256 match, DONE), pivoted to Blade Bridge & Key Room; redeployed private working copy from b348fb5 (unauth refused).
 
 ## From planning (Dec 1, 2026)
 
