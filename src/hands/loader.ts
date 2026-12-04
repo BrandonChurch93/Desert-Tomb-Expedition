@@ -3,6 +3,7 @@
 // Strictly local assets under /assets/hands/; never runs in Node/Vitest (typeof window === 'undefined').
 
 import * as THREE from 'three';
+import { isPartStandIn } from '../parts/register';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { HandGripPose, HandSide } from './models';
 import { HANDS_UNDER_BASKET_SHARE, NEAR_LIGHT_KNEE_CEILING, applyNearLightKnee } from './nearLightKnee';
@@ -165,14 +166,15 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
   const bones = new Map<string, THREE.Bone>();
   const restQuats = new Map<string, THREE.Quaternion>();
 
+  const handStandIn = isPartStandIn('hands.walker-hands');
   group.traverse((obj) => {
     obj.userData = {
       ...obj.userData,
       unit: 'hands',
-      partId: `explorer_hand_mpfb_${side}`,
+      partId: 'hands.walker-hands',
       side,
-      isStandIn: false,
-      standin: false,
+      isStandIn: handStandIn,
+      standin: handStandIn,
       source: 'mpfb-v2.0.18-cc0',
     };
     if (obj instanceof THREE.Bone) {

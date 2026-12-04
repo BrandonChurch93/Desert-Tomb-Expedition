@@ -1747,18 +1747,57 @@ export class Engine {
     let trisASample = 0;
 
     this.placeBlockoutCamera();
-    const pixels = this.sampler.draw(this.jitters, (j, target) => {
-      this.placeBlockoutCamera();
-      cam.setViewOffset(w, h, j.pixel[0], j.pixel[1], w, h);
-      this.renderer.setRenderTarget(target);
-      const callsBefore = counts.render.calls;
-      const trisBefore = counts.render.triangles;
-      this.renderer.render(this.scene, cam);
-      if (j.index === 0) {
-        callsASample = counts.render.calls - callsBefore;
-        trisASample = counts.render.triangles - trisBefore;
+    const isStandIns = this.blockout?.isStandInsDiagnosticActive() === true;
+    let pixels: Uint8Array;
+    if (isStandIns) {
+      const prevBg = this.scene.background;
+      const prevFog = this.scene.fog;
+      const blackBg = new THREE.Color(0x000000);
+      const singleJitter = [
+        {
+          index: 0,
+          count: 1,
+          pixel: [0, 0] as [number, number],
+          lens: [0, 0] as [number, number],
+          shutter: 0,
+        },
+      ];
+      try {
+        this.scene.background = blackBg;
+        this.scene.fog = null;
+        pixels = this.sampler.draw(
+          singleJitter,
+          (_j, target) => {
+            this.placeBlockoutCamera();
+            cam.clearViewOffset();
+            this.renderer.setRenderTarget(target);
+            const callsBefore = counts.render.calls;
+            const trisBefore = counts.render.triangles;
+            this.renderer.render(this.scene, cam);
+            callsASample = counts.render.calls - callsBefore;
+            trisASample = counts.render.triangles - trisBefore;
+          },
+          false,
+          read,
+        );
+      } finally {
+        this.scene.background = prevBg;
+        this.scene.fog = prevFog;
       }
-    }, true, read);
+    } else {
+      pixels = this.sampler.draw(this.jitters, (j, target) => {
+        this.placeBlockoutCamera();
+        cam.setViewOffset(w, h, j.pixel[0], j.pixel[1], w, h);
+        this.renderer.setRenderTarget(target);
+        const callsBefore = counts.render.calls;
+        const trisBefore = counts.render.triangles;
+        this.renderer.render(this.scene, cam);
+        if (j.index === 0) {
+          callsASample = counts.render.calls - callsBefore;
+          trisASample = counts.render.triangles - trisBefore;
+        }
+      }, true, read);
+    }
 
     const time = this.walkSim ? this.walkSim.state.tick : 0;
     this.lastPixels = pixels;
@@ -2260,6 +2299,88 @@ export class Engine {
       return { totalVisibleMeshes: 0, parts: [] };
     }
     return this.blockout.standinsInView(this.camera);
+  }
+
+  meshInventory() {
+    if (this.sceneKind !== 'blockout' || !this.blockout) {
+      return [];
+    }
+    return this.blockout.meshInventory();
+  }
+
+  /**
+   * Renders a 1-sample ungraded ID buffer of the current blockout camera view and returns
+   * exact occlusion-accurate pixel counts per flagged `(unit, part)` stand-in.
+   */
+  standinsPixelBreakdown(): {
+    width: number;
+    height: number;
+    totalPixels: number;
+    flaggedPixels: number;
+    parts: Array<{ unit: string; part: string; pixels: number; sharePct: number }>;
+  } {
+    const w = this.format.width;
+    const h = this.format.height;
+    const totalPixels = w * h;
+    if (this.sceneKind !== 'blockout' || !this.blockout) {
+      return { width: w, height: h, totalPixels, flaggedPixels: 0, parts: [] };
+    }
+    const { entries, restore } = this.blockout.applyStandInIdMaterials();
+    const prevBg = this.scene.background;
+    const prevFog = this.scene.fog;
+    const blackBg = new THREE.Color(0x000000);
+    let pixels: Uint8Array;
+    try {
+      this.scene.background = blackBg;
+      this.scene.fog = null;
+      const cam = this.camera;
+      this.placeBlockoutCamera();
+      const singleJitter = [{ index: 0, count: 1, pixel: [0, 0] as [number, number], lens: [0, 0] as [number, number], shutter: 0 }];
+      pixels = this.sampler.draw(
+        singleJitter,
+        (_j, target) => {
+          this.placeBlockoutCamera();
+          cam.clearViewOffset();
+          this.renderer.setRenderTarget(target);
+          this.renderer.render(this.scene, cam);
+        },
+        false,
+        true,
+      );
+    } finally {
+      this.scene.background = prevBg;
+      this.scene.fog = prevFog;
+      restore();
+    }
+
+    const counts = new Uint32Array(entries.length + 1);
+    let flaggedPixels = 0;
+    for (let i = 0; i < totalPixels; i++) {
+      const off = i * 4;
+      const r4 = Math.round(pixels[off] / 17);
+      const g4 = Math.round(pixels[off + 1] / 17);
+      const b4 = Math.round(pixels[off + 2] / 17);
+      const id = (r4 << 8) | (g4 << 4) | b4;
+      if (id > 0 && id <= entries.length) {
+        counts[id] += 1;
+        flaggedPixels += 1;
+      }
+    }
+
+    const parts: Array<{ unit: string; part: string; pixels: number; sharePct: number }> = [];
+    for (const entry of entries) {
+      const px = counts[entry.id];
+      if (px > 0) {
+        parts.push({
+          unit: entry.unit,
+          part: entry.part,
+          pixels: px,
+          sharePct: (px / Math.max(1, totalPixels)) * 100,
+        });
+      }
+    }
+    parts.sort((a, b) => b.pixels - a.pixels || a.unit.localeCompare(b.unit) || a.part.localeCompare(b.part));
+    return { width: w, height: h, totalPixels, flaggedPixels, parts };
   }
 
   info(): any {
