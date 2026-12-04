@@ -888,8 +888,8 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/king7_mpfb_figure_builder` (own machine): Pillars & Treasury r2 (`7262362`) & World VFX Polish r1 (`4009d76`, pure `src/`, soft motes/webs/flames, 394/394 tests, dist-check PASS) DONE; idle ready.
 - `/root/king2_mpfb_figure_builder` (own machine): Blade Bridge & Key Room r2 (`48b9a45c`) DONE; building Full-World Integration 14 (`agent/world-integration-14`, 8 done units on `cb75137`) to ~1:10 AM MT.
 - `/root/king6_mpfb_figure_builder` (own machine): Burial Chamber r2 (`4448d1b`) & Tomb Corridors + Thresholds r1 (`91ccc7ac`, 6 portals + sconces, 4,639 tris, 2 draw calls, 392/392 tests) DONE; idle ready.
-- `/root/king3_mpfb_figure_builder` (own machine): Hero Mask r2 (`d0be1d6`) & Burial Mummy + Offering Mounds r1 (`a7fe260`, 17,734 tris, 396/396 tests, added to Integration 14) DONE; idle ready.
-- `/root/gallery_architecture_builder` (own machine): Entry Ramp r1 (`17f74df`, 1,958 tris, 395/395 tests) verified; r2 polish on `agent/ramp-corridors-blender` to ~12:50 AM MT.
+- `/root/king3_mpfb_figure_builder` (own machine): Hero Mask r2 (`d0be1d6`) & Burial Mummy r1 (`a7fe260`) DONE; building World Integration 15 (`agent/world-integration-15`, 5 done units) to ~1:15 AM MT.
+- `/root/gallery_architecture_builder` (own machine): Gallery Arch f17 (`16164ee`) & Entry Ramp r2 (`017c43d`, organic flames, floor near 38.84 L*, 402/402 tests) DONE; idle ready.
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; f16 (`d67d3eb`, walk PASS, rooms p3 31/31) verified; f17 (probe + hands/rooms on 14th landing) to ~1:05 AM MT.
 - `/root/king8_mpfb_figure_builder` (own machine): Dig Camp & Tomb Front r3 (`9388fc33`, 51,522 tris, 22 draw calls, 389/389 tests, clean cliffs & guardians) DONE; idle ready.
 - `/root/king4_mpfb_figure_builder` (own machine): Desert Horizon r1 (`507d9598`) DONE + 13-shot camera audit (`6dcc9cc4`, 393/393 tests) merged at `1b7979f`; idle ready.
@@ -1723,6 +1723,7 @@ none
   - 12:27 AM MT: verified & inspected Doors/Mechanisms r1 (5cd8210, DONE) & Camp/Front r3 (9388fc33, DONE); prepared Status 67 (WIP 125-128 incl. 16s Gallery motion clip, LOOK); 10 units DONE.
   - 12:29 AM MT: verified & inspected World VFX Polish r1 (4009d76, pure src/, 394/394 tests, DONE) & Headset f16 (d67d3eb, emulator iwer 2.9.2 only); dispatched Headset f17 on 14th landing.
   - 12:30 AM MT: verified & inspected Tomb Corridors & Thresholds r1 (91ccc7ac, 6 portals + sconces, 4,639 tris, 2 draw calls, 392/392 tests, 3/3 sha256, DONE); queued for Integration 15.
+  - 12:40 AM MT: verified & inspected Entry Ramp r2 (017c43d, organic flames, floor near 38.84 L*, 402/402 tests, 2/2 sha256, DONE); dispatched World Integration 15 (5 remaining done units) to king3.
 
 ## From planning (Dec 1, 2026)
 
