@@ -890,7 +890,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/gallery_architecture_builder` (own machine): Gallery arch f17 (`16164ee`, all rows <=0.56 L* of LOOK) DONE; pivoting to Entry Ramp (`SR3 03`) on `agent/ramp-corridors-blender` to ~12:40 AM MT.
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; `agent/headset-session` at `2172760` (rooms 1-3 56/56 PASS, open-crate mend clean); f16 to ~12:35 AM MT on 13th landing.
 - `/root/king8_mpfb_figure_builder` (own machine): Dig Camp & Tomb Front r2 (`0c92f8f`, MPFB guardians, zero UV bleed, 385/385 tests) verified; r3 polish on `agent/camp-blender` to ~12:20 AM MT.
-- `/root/king4_mpfb_figure_builder` (own machine): Escape & Collapse r1 (`e32f745`, 7,918 tris, 386/386 tests) verified; r2 on `agent/escape-blender` to ~12:15 AM MT (merge main, warm chiseled ashlar, hide stand-in toppler).
+- `/root/king4_mpfb_figure_builder` (own machine): Escape & Collapse r2 (`9b7c3675`, 14,454 tris, 7 draw calls, 390/390 tests) DONE; pivoting to Desert Horizon & Mesas (`agent/exterior-sky-blender`) to ~12:40 AM MT.
 
 ## Rounds
 
@@ -1710,6 +1710,7 @@ none
   - 11:42 PM MT: compaction, the sixty-eighth; the picture check passed. Cut ~11:42 PM MT, Dec 3, right after Camp/Front r2 (0c92f8f) & Burial r2 (4448d1b) arrived; card read whole first.
   - 11:44 PM MT: verified & inspected Burial Chamber r2 (4448d1b, 5,148 tris, 397/397 tests, DONE; pivoted to Corridors) & Camp/Front r2 (0c92f8f, MPFB guardians, zero UV bleed, 385/385 tests; dispatched r3 polish).
   - 11:45 PM MT: verified & inspected Blade Bridge & Key Room r1 (9a0b0927, 19,978 tris, 399/399 tests, 4/4 sha256; dispatched r2); prepared Status 65 (WIP 119-121: arch f17, Mask r2, Burial r2, LOOK, Preview 02).
+  - 11:50 PM MT: verified & inspected Escape & Collapse r2 (9b7c3675, 16-king hall + 3-drum toppler + chamfered ashlar, 14,454 tris, 390/390 tests, 3/3 sha256, DONE); pivoted to Desert Horizon & Mesas (agent/exterior-sky-blender).
 
 ## From planning (Dec 1, 2026)
 
