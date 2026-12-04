@@ -109,6 +109,8 @@ async function start() {
       console.info('[address] ' + r.message);
     }
   }
+  // cull=off draws every room, as before the room culler (for before/after counts)
+  if (q.get('cull') === 'off') engine.roomCullingEnabled = false;
   const api = frameInterface(engine);
 
   if (mode === 'capture' || mode === 'probe') {
