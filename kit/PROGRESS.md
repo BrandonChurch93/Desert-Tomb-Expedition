@@ -892,7 +892,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/king6_mpfb_figure_builder` (own machine): Burial Chamber r2 (`4448d1b`) & Tomb Corridors + Thresholds r1 (`91ccc7ac`, 6 portals + sconces, 4,639 tris, 2 draw calls, 392/392 tests) DONE; idle ready.
 - `/root/king3_mpfb_figure_builder` (own machine): Full-World Integration Batch 15 (`3b170b5c`, final 5 done units -> 100% unified 9-area world, 475/475 tests, dist-check PASS) landed at `bc06f88`; idle ready.
 - `/root/gallery_architecture_builder` (own machine): Gallery Arch f17 (`16164ee`) & Entry Ramp r2 (`017c43d`, organic flames, floor near 38.84 L*, 402/402 tests) DONE; idle ready.
-- `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; f17 (`b74a6d3`) hands p1 62/62 & frame probe (5.7M tris from camp, 1.9M interior); rooms p1 running, hands p2 queued.
+- `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; f17 addendum 1 (`0708109`) rooms p1 14/14 PASS (19m03s), hands p1 62/62 PASS; hands p2 running to <= 1:53 AM MT.
 - `/root/king8_mpfb_figure_builder` (own machine): Dig Camp & Tomb Front r3 (`9388fc33`, 51,522 tris, 22 draw calls, 389/389 tests, clean cliffs & guardians) DONE; idle ready.
 - `/root/king4_mpfb_figure_builder` (own machine): Desert Horizon & 13-shot camera audit DONE; recording Preview 03 unified 9-area walk-through clip (`agent/preview03-unified-walk` on `bc06f88`) to ~1:40 AM MT.
 
@@ -1732,6 +1732,7 @@ none
   - 1:02 AM MT: compaction, the seventieth; the picture check passed. Cut ~12:58 AM MT, Dec 4, right after Integration 15 (bc06f88) push & private deploy; card read whole first.
   - 1:04 AM MT: reviewed Headset f17 (b74a6d3, emulator iwer 2.9.2 only: 5.7M tris camp / 1.9M interior); dispatched room-adjacency culling (agent/room-culling-perf) to king2; prepared Status 69 (WIP 133-136, LOOK).
   - 1:06 AM MT: verified & inspected Task 31 (6443e01f, Full-World QA on bc06f88: 475/475 tests, gate 25 PASS/0 FAIL, determinism SAME, 4/4 sha256, DONE); dispatched Key Room exit door seam fix (agent/keyroom-door-seam-fix).
+  - 1:09 AM MT: logged Headset f17 addendum 1 (0708109, emulator iwer 2.9.2 only: rooms p1 14/14 PASS in 19m03s; hands p2 started alone at 1:08 AM MT).
 
 ## From planning (Dec 1, 2026)
 
