@@ -698,43 +698,43 @@ export function buildBridgeGeometry(
         geometry: new THREE.CylinderGeometry(radius * 0.98, radius * 1.02, height - 1.5, rSeg),
         matrix: makeTransform(px, baseY + 0.42 + (height - 1.5) * 0.5, pz),
       });
-      // Sculpted necking ring + deep flared Egyptian lotus bell capital visible at top of bridge.test frame (y = +0.18..+1.12 m)
+      // Sculpted necking ring + deep flared Egyptian lotus bell capital prominently framed at top of bridge.test (y = -0.42..+0.48 m)
       goldParts.push({
-        geometry: new THREE.TorusGeometry(radius * 1.04, 0.042, 6, rSeg),
-        matrix: makeTransform(px, baseY + 3.66, pz, Math.PI * 0.5, 0, 0),
+        geometry: new THREE.TorusGeometry(radius * 1.05, 0.044, 6, rSeg),
+        matrix: makeTransform(px, baseY + 3.08, pz, Math.PI * 0.5, 0, 0),
       });
       const bellPts: THREE.Vector2[] = [
         new THREE.Vector2(radius * 1.02, 0.0),
-        new THREE.Vector2(radius * 1.10, 0.16),
-        new THREE.Vector2(radius * 1.24, 0.36),
-        new THREE.Vector2(radius * 1.44, 0.58),
-        new THREE.Vector2(radius * 1.66, 0.82),
-        new THREE.Vector2(radius * 1.72, 0.92),
+        new THREE.Vector2(radius * 1.12, 0.16),
+        new THREE.Vector2(radius * 1.28, 0.34),
+        new THREE.Vector2(radius * 1.48, 0.56),
+        new THREE.Vector2(radius * 1.68, 0.78),
+        new THREE.Vector2(radius * 1.74, 0.88),
       ];
       goldParts.push({
         geometry: new THREE.LatheGeometry(bellPts, rSeg),
-        matrix: makeTransform(px, baseY + 3.68, pz),
+        matrix: makeTransform(px, baseY + 3.10, pz),
       });
       // Upper abacus block above the bell capital
-      addBox(goldParts, [px, baseY + 4.70, pz], [radius * 2.8, 0.22, radius * 2.8]);
+      addBox(goldParts, [px, baseY + 4.08, pz], [radius * 2.8, 0.22, radius * 2.8]);
 
       // Painted banded collar (upper shaft, framed right beside the sun disc as in S06)
       // & painted dado (lower shaft, flanking the fire bowls)
       paintedParts.push({
-        geometry: new THREE.CylinderGeometry(radius * 1.03, radius * 1.03, 0.90, rSeg),
-        matrix: makeTransform(px, baseY + 3.20, pz),
+        geometry: new THREE.CylinderGeometry(radius * 1.03, radius * 1.03, 0.82, rSeg),
+        matrix: makeTransform(px, baseY + 2.66, pz),
       });
       // Painted flared lotus-petal register hugging the lower bell capital
       const paintedBellPts: THREE.Vector2[] = [
         new THREE.Vector2(radius * 1.04, 0.0),
-        new THREE.Vector2(radius * 1.13, 0.16),
-        new THREE.Vector2(radius * 1.27, 0.36),
-        new THREE.Vector2(radius * 1.47, 0.58),
-        new THREE.Vector2(radius * 1.67, 0.80),
+        new THREE.Vector2(radius * 1.15, 0.16),
+        new THREE.Vector2(radius * 1.31, 0.34),
+        new THREE.Vector2(radius * 1.50, 0.56),
+        new THREE.Vector2(radius * 1.69, 0.76),
       ];
       paintedParts.push({
         geometry: new THREE.LatheGeometry(paintedBellPts, rSeg),
-        matrix: makeTransform(px, baseY + 3.69, pz),
+        matrix: makeTransform(px, baseY + 3.11, pz),
       });
       paintedParts.push({
         geometry: new THREE.CylinderGeometry(radius * 1.03, radius * 1.03, 1.06, rSeg),
@@ -859,44 +859,49 @@ export function buildBridgeGeometry(
       }),
     );
 
-    // Sculpted S06 deeper bronze fire bowls on low three-legged splayed tripod stands with stretcher ring
+    // Sculpted S06 deeper bronze fire bowls on tall three-legged splayed tripod stands (rim at y = -2.56 m so BOTH bowls read above Blade 1 at tick 0)
     const parts: GeometryPart[] = [];
     for (const b of bowls) {
       const [fx, fy, fz] = b.centre;
       const baseY = fy - b.size[1] * 0.5; // -3.50 m
+      const lift = 0.34;
       // Deeper rounded bronze kettle bowl (not a shallow dish)
       parts.push({
-        geometry: new THREE.CylinderGeometry(0.45, 0.28, 0.24, rSeg),
-        matrix: makeTransform(fx, baseY + 0.50, fz),
+        geometry: new THREE.CylinderGeometry(0.46, 0.28, 0.24, rSeg),
+        matrix: makeTransform(fx, baseY + 0.50 + lift, fz),
       });
       // Lower rounded belly of the bowl
       parts.push({
         geometry: new THREE.CylinderGeometry(0.28, 0.14, 0.12, rSeg),
-        matrix: makeTransform(fx, baseY + 0.32, fz),
+        matrix: makeTransform(fx, baseY + 0.32 + lift, fz),
       });
-      // Heavy rolled bronze rim lip
+      // Heavy rolled bronze rim lip (y = -2.54 m)
       parts.push({
-        geometry: new THREE.TorusGeometry(0.45, 0.042, 6, rSeg),
-        matrix: makeTransform(fx, baseY + 0.62, fz, Math.PI * 0.5, 0, 0),
+        geometry: new THREE.TorusGeometry(0.46, 0.044, 6, rSeg),
+        matrix: makeTransform(fx, baseY + 0.62 + lift, fz, Math.PI * 0.5, 0, 0),
       });
-      // Forged bronze tripod stretcher ring
+      // Upper forged bronze collar ring under bowl belly + lower tripod stretcher ring
       parts.push({
-        geometry: new THREE.TorusGeometry(0.30, 0.022, 5, rSeg),
-        matrix: makeTransform(fx, baseY + 0.17, fz, Math.PI * 0.5, 0, 0),
+        geometry: new THREE.TorusGeometry(0.29, 0.024, 5, rSeg),
+        matrix: makeTransform(fx, baseY + 0.60, fz, Math.PI * 0.5, 0, 0),
       });
-      // Three curved/splayed forged tripod legs with lion-paw feet
+      parts.push({
+        geometry: new THREE.TorusGeometry(0.35, 0.024, 5, rSeg),
+        matrix: makeTransform(fx, baseY + 0.26, fz, Math.PI * 0.5, 0, 0),
+      });
+      // Three tall splayed forged tripod legs with lion-paw feet
       for (let leg = 0; leg < 3; leg++) {
         const ang = (leg / 3) * Math.PI * 2 + Math.PI * 0.16;
-        const lx = fx + Math.cos(ang) * 0.31;
-        const lz = fz + Math.sin(ang) * 0.31;
+        const lx = fx + Math.cos(ang) * 0.34;
+        const lz = fz + Math.sin(ang) * 0.34;
         parts.push({
-          geometry: new THREE.CylinderGeometry(0.038, 0.050, 0.36, 6),
-          matrix: makeTransform(lx, baseY + 0.18, lz, Math.sin(ang) * 0.24, 0, -Math.cos(ang) * 0.24),
+          geometry: new THREE.CylinderGeometry(0.038, 0.052, 0.70, 6),
+          matrix: makeTransform(lx, baseY + 0.35, lz, Math.sin(ang) * 0.18, 0, -Math.cos(ang) * 0.18),
         });
         // Claw/paw foot pad
         parts.push({
-          geometry: new THREE.CylinderGeometry(0.058, 0.072, 0.055, 6),
-          matrix: makeTransform(fx + Math.cos(ang) * 0.36, baseY + 0.028, fz + Math.sin(ang) * 0.36),
+          geometry: new THREE.CylinderGeometry(0.060, 0.076, 0.06, 6),
+          matrix: makeTransform(fx + Math.cos(ang) * 0.40, baseY + 0.03, fz + Math.sin(ang) * 0.40),
         });
       }
     }
