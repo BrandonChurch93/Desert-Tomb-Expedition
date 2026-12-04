@@ -28,6 +28,8 @@ import {
   type BridgeTier,
 } from './spec';
 import { createBridgeTextureAtlas } from './textures';
+import { createBridgeEnvMap } from './envMap';
+import { createBridgeLitAir } from './air';
 import { applyBridgeBlender, loadBridgeKeyroom, type BkApplied } from '../bridge_keyroom/loader';
 
 export interface BridgeBuildOptions {
@@ -96,8 +98,10 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
   const rng = new SeededRandom(seed);
 
   const atlas = createBridgeTextureAtlas(seed, tier);
-  const materials = createBridgeMaterials(atlas);
+  const envMap = createBridgeEnvMap();
+  const materials = createBridgeMaterials(atlas, envMap);
   const geom = buildBridgeGeometry(materials, rng, tier);
+  const litAir = createBridgeLitAir(seed);
 
   const group = new THREE.Group();
   group.name = `area_${BRIDGE_AREA_ID}_${BRIDGE_UNIT}`;
@@ -118,7 +122,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
   for (const rig of geom.bladeRigs) {
     group.add(rig.pivotGroup);
   }
-  group.add(geom.flameCores, geom.flameOuters, geom.dustMotes);
+  group.add(geom.flameCores, geom.flameOuters, geom.dustMotes, litAir.mesh);
 
   // Point lights for fixed fires (group `fires` only — no daylight opening, no fill group)
   const fireLightMap: Array<THREE.PointLight | null> = BRIDGE_FIRES.map((spec) => {
@@ -257,10 +261,20 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
   const tmpScale = new THREE.Vector3();
   const tmpEuler = new THREE.Euler();
 
+  // Track Blender-loaded StandardMaterials so their fire-driven envMapIntensity updates in lockstep
+  interface BkEnvEntry {
+    readonly mat: THREE.MeshStandardMaterial;
+    readonly baseIntensity: number;
+  }
+  const bkEnvEntries: BkEnvEntry[] = [];
+  let lastFireFactor = 0;
+
   const applyFires = (t: number): void => {
     setTorchPlumeTime(materials, t);
     const { amplitude, primaryHz, secondaryHz } = BRIDGE_LIGHTING.flicker;
     let anyLit = false;
+    let farBowlsFactor = 0;
+    let totalFireWeight = 0;
 
     for (let i = 0; i < BRIDGE_FIRES.length; i++) {
       const spec = BRIDGE_FIRES[i];
@@ -281,6 +295,13 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
       const n1 = smoothNoise(seed, FLICKER_STREAM_PRIMARY, i, t * primaryHz);
       const n2 = smoothNoise(seed, FLICKER_STREAM_SECONDARY, i, t * secondaryHz);
       const flicker = 1.0 + n1 * amplitude + n2 * (amplitude * 0.5);
+
+      if (spec.kind === 'fireBowl') {
+        farBowlsFactor += 0.5 * flicker;
+        totalFireWeight += 0.35 * flicker;
+      } else {
+        totalFireWeight += 0.15 * flicker;
+      }
 
       if (light) {
         light.visible = true;
@@ -305,8 +326,16 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
     geom.flameCores.instanceMatrix.needsUpdate = true;
     geom.flameOuters.instanceMatrix.needsUpdate = true;
 
+    lastFireFactor = anyLit ? Math.min(1.25, totalFireWeight) : 0;
+    materials.setFireEnvScale(lastFireFactor);
+    for (const entry of bkEnvEntries) {
+      entry.mat.envMapIntensity = entry.baseIntensity * lastFireFactor;
+    }
+    litAir.update(t, farBowlsFactor);
+    geom.dustMotes.visible = anyLit;
+
     if (anyLit) {
-      const pulse = 1.25 + 0.25 * smoothNoise(seed, FLICKER_STREAM_PRIMARY, 77, t * 3.1);
+      const pulse = 1.55 + 0.3 * smoothNoise(seed, FLICKER_STREAM_PRIMARY, 77, t * 3.1);
       materials.emberBed.emissiveIntensity = pulse;
     } else {
       materials.emberBed.emissiveIntensity = 0;
@@ -351,9 +380,10 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
   applyDeckDeployment();
   update(0);
 
-  // Compute exact budget stats
+  // Compute exact budget stats (including litAir.mesh)
+  const allMeshes: THREE.Mesh[] = [...geom.allMeshes, litAir.mesh];
   let triangles = 0;
-  for (const m of geom.allMeshes) {
+  for (const m of allMeshes) {
     const baseTris = countGeometryTriangles(m.geometry);
     if (m instanceof THREE.InstancedMesh) {
       triangles += baseTris * m.count;
@@ -364,11 +394,11 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
 
   const budgetStats: BridgeBudgetStats = {
     triangles,
-    drawCalls: geom.allMeshes.length,
+    drawCalls: allMeshes.length,
     textureBytes: atlas.totalBytes,
     textureMb: Number((atlas.totalBytes / (1024 * 1024)).toFixed(3)),
     lights: lights.length,
-    meshes: geom.allMeshes.length,
+    meshes: allMeshes.length,
   };
 
   // In the browser the Blender-made shell, planks and blades are put on; any failure leaves the unit as it is.
@@ -385,6 +415,47 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
               loaded.bridge,
               loaded.material,
             );
+            // Attach bridge's fire-driven local envMap to Blender-loaded bridge meshes (blades, planks, shell)
+            // without touching the shared bridge_keyroom loader or keyroom's materials.
+            const seenBkMats = new Set<THREE.Material>();
+            const attachBkEnv = (obj: THREE.Object3D, isMetal: boolean): void => {
+              obj.traverse((o) => {
+                const mesh = o as THREE.Mesh;
+                if (!mesh.isMesh) return;
+                const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+                for (const rawMat of mats) {
+                  if (!(rawMat instanceof THREE.MeshStandardMaterial) || seenBkMats.has(rawMat)) continue;
+                  seenBkMats.add(rawMat);
+                  const mat = rawMat.clone();
+                  mat.envMap = envMap;
+                  const baseIntensity = isMetal ? 1.45 : 0.18;
+                  mat.envMapIntensity = baseIntensity * lastFireFactor;
+                  if (isMetal) {
+                    // Lift dark antique bronze blade reflection slightly so crescent edges catch S06 firelight
+                    mat.color.setHex(0xebd2a0);
+                    mat.roughness = 0.82;
+                  } else {
+                    // Warm pale desert sandstone tone on shell & slabs
+                    mat.color.setHex(0xe8d7ba);
+                  }
+                  mat.needsUpdate = true;
+                  if (Array.isArray(mesh.material)) {
+                    const idx = mesh.material.indexOf(rawMat);
+                    if (idx >= 0) mesh.material[idx] = mat;
+                  } else {
+                    mesh.material = mat;
+                  }
+                  bkEnvEntries.push({ mat, baseIntensity });
+                }
+              });
+            };
+            for (const b of blades) attachBkEnv(b.bladeMesh, true);
+            for (const p of breakableDeck.planks) attachBkEnv(p, false);
+            const shellNode = group.getObjectByName('bk_bridge_shell');
+            if (shellNode) attachBkEnv(shellNode, false);
+            // Restore subtle lower-corner thread cobwebs (visible in S06)
+            const cobwebMesh = geom.allMeshes.find((m) => m.name === 'bridge_cobwebs');
+            if (cobwebMesh) cobwebMesh.visible = true;
             return true;
           })
           .catch((err) => {
@@ -397,8 +468,12 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
     disposed = true;
     blender?.undo();
     blender = null;
+    for (const entry of bkEnvEntries) entry.mat.dispose();
+    bkEnvEntries.length = 0;
+    litAir.dispose();
     for (const d of geom.disposables) d.dispose();
     materials.dispose();
+    envMap.dispose();
     atlas.dispose();
   };
 
@@ -407,7 +482,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
     group,
     blades,
     breakableDeck,
-    meshes: geom.allMeshes,
+    meshes: allMeshes,
     lights,
     update,
     dispose,

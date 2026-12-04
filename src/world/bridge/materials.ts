@@ -26,18 +26,28 @@ export interface BridgeMaterials {
   readonly flameOuter: THREE.ShaderMaterial;
   readonly dustMote: THREE.MeshBasicMaterial;
   readonly cobweb: THREE.MeshBasicMaterial;
+  readonly envMap: THREE.Texture | null;
+  readonly setFireEnvScale: (fireFactor01: number) => void;
   readonly dispose: () => void;
 }
 
-export function createBridgeMaterials(atlas: BridgeTextureAtlas): BridgeMaterials {
+export function createBridgeMaterials(
+  atlas: BridgeTextureAtlas,
+  envMap: THREE.Texture | null = null,
+): BridgeMaterials {
+  // Gallery stone & carved sandstone recipe (src/world/gallery/materials.ts):
+  // pale warm desert sandstone with crisp bump joints and low subtle stoneEnvScale when lit
   const chasmWall = new THREE.MeshStandardMaterial({
     name: 'bridge_chasm_wall',
     map: atlas.chasmWall.map,
     roughnessMap: atlas.chasmWall.roughnessMap,
     bumpMap: atlas.chasmWall.bumpMap,
     bumpScale: 0.048,
+    color: 0xd4be9b,
     roughness: 0.9,
     metalness: 0.03,
+    envMap,
+    envMapIntensity: 0,
   });
 
   const chasmArch = new THREE.MeshStandardMaterial({
@@ -46,9 +56,11 @@ export function createBridgeMaterials(atlas: BridgeTextureAtlas): BridgeMaterial
     roughnessMap: atlas.chasmWall.roughnessMap,
     bumpMap: atlas.chasmWall.bumpMap,
     bumpScale: 0.052,
-    color: 0xb69c78,
+    color: 0xcab28e,
     roughness: 0.88,
     metalness: 0.04,
+    envMap,
+    envMapIntensity: 0,
   });
 
   const ceilingStone = new THREE.MeshStandardMaterial({
@@ -57,9 +69,11 @@ export function createBridgeMaterials(atlas: BridgeTextureAtlas): BridgeMaterial
     roughnessMap: atlas.chasmWall.roughnessMap,
     bumpMap: atlas.chasmWall.bumpMap,
     bumpScale: 0.045,
-    color: 0x4b4034,
+    color: 0x6f5f4c,
     roughness: 0.94,
     metalness: 0.02,
+    envMap,
+    envMapIntensity: 0,
   });
 
   const shaftVoid = new THREE.MeshStandardMaterial({
@@ -75,9 +89,11 @@ export function createBridgeMaterials(atlas: BridgeTextureAtlas): BridgeMaterial
     roughnessMap: atlas.bridgeDeck.roughnessMap,
     bumpMap: atlas.bridgeDeck.bumpMap,
     bumpScale: 0.042,
-    color: 0xcbb490,
+    color: 0xdac6a4,
     roughness: 0.87,
     metalness: 0.04,
+    envMap,
+    envMapIntensity: 0,
   });
 
   const bridgeDeck = new THREE.MeshStandardMaterial({
@@ -86,9 +102,11 @@ export function createBridgeMaterials(atlas: BridgeTextureAtlas): BridgeMaterial
     roughnessMap: atlas.bridgeDeck.roughnessMap,
     bumpMap: atlas.bridgeDeck.bumpMap,
     bumpScale: 0.045,
-    color: 0xd9c29e,
+    color: 0xe2cfa9,
     roughness: 0.85,
     metalness: 0.04,
+    envMap,
+    envMapIntensity: 0,
   });
 
   const farWallStone = new THREE.MeshStandardMaterial({
@@ -97,30 +115,39 @@ export function createBridgeMaterials(atlas: BridgeTextureAtlas): BridgeMaterial
     roughnessMap: atlas.chasmWall.roughnessMap,
     bumpMap: atlas.chasmWall.bumpMap,
     bumpScale: 0.044,
-    color: 0xa48a68,
+    color: 0xc2ab87,
     roughness: 0.9,
     metalness: 0.03,
+    envMap,
+    envMapIntensity: 0,
   });
 
+  // Gallery hammered gold recipe (src/world/gallery/materials.ts + lighting.ts goldMirror 1.45):
   const hammeredGold = new THREE.MeshStandardMaterial({
     name: 'bridge_hammered_gold',
     map: atlas.hammeredGold.map,
     roughnessMap: atlas.hammeredGold.roughnessMap,
     bumpMap: atlas.hammeredGold.bumpMap,
     bumpScale: 0.03,
-    color: 0xf2c14e,
-    roughness: 0.22,
-    metalness: 0.94,
+    color: 0xf4c758,
+    roughness: 0.28,
+    metalness: 0.88,
+    envMap,
+    envMapIntensity: 0,
   });
 
+  // Gallery painted stone recipe (src/world/gallery/materials.ts):
   const paintedPillar = new THREE.MeshStandardMaterial({
     name: 'bridge_painted_pillar',
     map: atlas.paintedPillar.map,
     roughnessMap: atlas.paintedPillar.roughnessMap,
     bumpMap: atlas.paintedPillar.bumpMap,
     bumpScale: 0.032,
-    roughness: 0.78,
-    metalness: 0.08,
+    color: 0xeadcc0,
+    roughness: 0.76,
+    metalness: 0.14,
+    envMap,
+    envMapIntensity: 0,
   });
 
   const oilGutterStone = new THREE.MeshStandardMaterial({
@@ -128,10 +155,12 @@ export function createBridgeMaterials(atlas: BridgeTextureAtlas): BridgeMaterial
     map: atlas.chasmWall.map,
     roughnessMap: atlas.chasmWall.roughnessMap,
     bumpMap: atlas.chasmWall.bumpMap,
-    bumpScale: 0.035,
-    color: 0x6f5d47,
-    roughness: 0.91,
-    metalness: 0.04,
+    bumpScale: 0.038,
+    color: 0x8f7a5e,
+    roughness: 0.88,
+    metalness: 0.05,
+    envMap,
+    envMapIntensity: 0,
   });
 
   const bladeBronze = new THREE.MeshStandardMaterial({
@@ -140,9 +169,11 @@ export function createBridgeMaterials(atlas: BridgeTextureAtlas): BridgeMaterial
     roughnessMap: atlas.bladeBronze.roughnessMap,
     bumpMap: atlas.bladeBronze.bumpMap,
     bumpScale: 0.04,
-    color: 0xd0a256,
-    roughness: 0.3,
-    metalness: 0.86,
+    color: 0xd9ad62,
+    roughness: 0.30,
+    metalness: 0.84,
+    envMap,
+    envMapIntensity: 0,
   });
 
   const fireBowlBronze = new THREE.MeshStandardMaterial({
@@ -151,9 +182,11 @@ export function createBridgeMaterials(atlas: BridgeTextureAtlas): BridgeMaterial
     roughnessMap: atlas.bladeBronze.roughnessMap,
     bumpMap: atlas.bladeBronze.bumpMap,
     bumpScale: 0.03,
-    color: 0x685033,
-    roughness: 0.42,
-    metalness: 0.76,
+    color: 0x8c6d44,
+    roughness: 0.38,
+    metalness: 0.78,
+    envMap,
+    envMapIntensity: 0,
   });
 
   const forgedIron = new THREE.MeshStandardMaterial({
@@ -162,17 +195,19 @@ export function createBridgeMaterials(atlas: BridgeTextureAtlas): BridgeMaterial
     roughnessMap: atlas.forgedIron.roughnessMap,
     bumpMap: atlas.forgedIron.bumpMap,
     bumpScale: 0.035,
-    color: 0x3b3632,
-    roughness: 0.56,
-    metalness: 0.84,
+    color: 0x544b42,
+    roughness: 0.44,
+    metalness: 0.82,
+    envMap,
+    envMapIntensity: 0,
   });
 
   const emberBed = new THREE.MeshStandardMaterial({
     name: 'bridge_ember_bed',
-    color: 0x2b1208,
-    emissive: new THREE.Color(0xff5210),
-    emissiveIntensity: 1.4,
-    roughness: 0.9,
+    color: 0x3b1808,
+    emissive: new THREE.Color(0xff6b1a),
+    emissiveIntensity: 1.8,
+    roughness: 0.88,
     metalness: 0.05,
   });
 
@@ -182,9 +217,9 @@ export function createBridgeMaterials(atlas: BridgeTextureAtlas): BridgeMaterial
   const dustMote = softenMoteMaterial(
     new THREE.MeshBasicMaterial({
       name: 'bridge_dust_mote',
-      color: 0xf5cf8c,
+      color: 0xffd592,
       transparent: true,
-      opacity: 0.52,
+      opacity: 0.42,
       depthWrite: false,
     }),
   );
@@ -193,13 +228,31 @@ export function createBridgeMaterials(atlas: BridgeTextureAtlas): BridgeMaterial
   const cobweb = threadCobwebMaterial(
     new THREE.MeshBasicMaterial({
       name: 'bridge_cobweb',
-      color: 0xd9d2c5,
+      color: 0xcbbba2,
       transparent: true,
-      opacity: 0.22,
+      opacity: 0.18,
       side: THREE.DoubleSide,
       depthWrite: false,
     }),
   );
+
+  const setFireEnvScale = (fireFactor01: number): void => {
+    const f = fireFactor01 <= 0 ? 0 : fireFactor01;
+    chasmWall.envMapIntensity = 0.14 * f;
+    chasmArch.envMapIntensity = 0.14 * f;
+    ceilingStone.envMapIntensity = 0.12 * f;
+    ledgeStone.envMapIntensity = 0.16 * f;
+    bridgeDeck.envMapIntensity = 0.18 * f;
+    farWallStone.envMapIntensity = 0.16 * f;
+    oilGutterStone.envMapIntensity = 0.14 * f;
+    paintedPillar.envMapIntensity = 0.36 * f;
+    hammeredGold.envMapIntensity = 1.65 * f;
+    bladeBronze.envMapIntensity = 1.40 * f;
+    fireBowlBronze.envMapIntensity = 1.15 * f;
+    forgedIron.envMapIntensity = 1.25 * f;
+    dustMote.opacity = 0.42 * Math.min(1, f);
+    cobweb.opacity = 0.18 * Math.min(1, f);
+  };
 
   const allMaterials: THREE.Material[] = [
     chasmWall,
@@ -241,6 +294,8 @@ export function createBridgeMaterials(atlas: BridgeTextureAtlas): BridgeMaterial
     flameOuter,
     dustMote,
     cobweb,
+    envMap,
+    setFireEnvScale,
     dispose: () => {
       for (const m of allMaterials) m.dispose();
     },

@@ -14,7 +14,6 @@ import {
   BRIDGE_PLANKS,
   BRIDGE_SOLIDS,
   BRIDGE_UNIT,
-  BRIDGE_WALL_TORCH_POSITIONS,
   getBridgeTierConfig,
   type BridgeTier,
   type PendulumBladeSpec,
@@ -331,7 +330,7 @@ function buildSingleBladeGeometry(
   return mergeGeometryParts(parts);
 }
 
-/** Builds a pair of dark iron link chains running from ceiling pivot (y = 0) down to the blade shackle lugs. */
+/** Builds a pair of forged iron link chains running from ceiling pivot (y = 0) down to the blade shackle lugs. */
 function buildBladeChainsGeometry(
   spec: PendulumBladeSpec,
   linkCountPerChain: number,
@@ -341,7 +340,10 @@ function buildBladeChainsGeometry(
   const bottomLugY = -(spec.chainLength - spec.depth * 0.5 - 0.08);
   const totalLen = Math.abs(bottomLugY - topAnchorY);
   const step = totalLen / linkCountPerChain;
-  const linkHeight = step * 1.18;
+  // Elongated oval forged torus links interlocking cleanly along the chain axis
+  const linkRadius = 0.036;
+  const linkTube = 0.012;
+  const stretchY = (step * 0.68) / linkRadius;
 
   for (const side of [-1, 1]) {
     // Chains taper slightly inward from ceiling (±0.62) to blade shackle lugs (±0.52)
@@ -355,10 +357,9 @@ function buildBladeChainsGeometry(
       const ly = topAnchorY - totalLen * f;
       const alternateYaw = (i & 1) === 0 ? 0 : Math.PI * 0.5;
 
-      // Two parallel side rails + top/bottom pin form a crisp chain link in 2 boxes (24 tris)
       parts.push({
-        geometry: new THREE.BoxGeometry(0.052, linkHeight, 0.024),
-        matrix: makeTransform(lx, ly, 0, 0, alternateYaw, tiltZ),
+        geometry: new THREE.TorusGeometry(linkRadius, linkTube, 5, 8),
+        matrix: makeTransform(lx, ly, 0, 0, alternateYaw, tiltZ, 1.0, stretchY, 1.0),
       });
     }
   }
@@ -408,11 +409,10 @@ export function buildBridgeGeometry(
     const crownY = 4.32;
 
     for (const az of archZs) {
-      // Wall buttress pilasters on both sides down into the upper chasm
+      // Shallow upper wall corbels supporting the ceiling ribs (no heavy full-height wall buttresses, matching S06)
       for (const sx of [-1, 1]) {
-        addBox(parts, [sx * 2.64, -1.5, az], [0.22, 8.2, 0.42]);
-        // Corbel capital supporting the arch springing
-        addBox(parts, [sx * 2.52, springY - 0.12, az], [0.42, 0.26, 0.48]);
+        addBox(parts, [sx * 2.58, springY - 0.14, az], [0.34, 0.28, 0.42]);
+        addBox(parts, [sx * 2.66, springY - 0.44, az], [0.18, 0.34, 0.34]);
       }
 
       // Faceted stone voussoir arch rib spanning the chamber ceiling
@@ -519,9 +519,11 @@ export function buildBridgeGeometry(
     );
   }
 
-  // 7. Gilded doorway surround + cavetto cornice + sculpted rayed gold sun disc (as in S06)
+  // 7. Gilded doorway surround + stepped torus moulding + cavetto cornice + sculpted rayed gold sun disc (S06)
+  //    plus rear gilded doorway trim at z = -65.96 so the gallery-looking-back view sees a finished gilded frame.
   {
     const parts: GeometryPart[] = [];
+    // Primary front gilded surround (bridge side, z = -64.96)
     addBox(
       parts,
       BRIDGE_SOLIDS.farDoorSurroundLeft.centre,
@@ -537,27 +539,43 @@ export function buildBridgeGeometry(
       BRIDGE_SOLIDS.farDoorSurroundTop.centre,
       BRIDGE_SOLIDS.farDoorSurroundTop.size,
     );
-    // Cavetto cornice crowning the gilded surround
-    addBox(parts, [0, -0.82, -64.9], [2.15, 0.2, 0.2]);
+    // Stepped inner reveal jambs & lintel moulding framing the open 1.2 x 2.2 m doorway
+    addBox(parts, [-0.66, -2.25, -64.92], [0.12, 2.5, 0.12]);
+    addBox(parts, [0.66, -2.25, -64.92], [0.12, 2.5, 0.12]);
+    addBox(parts, [0, -1.24, -64.92], [1.44, 0.14, 0.12]);
+    // Deep Egyptian cavetto cornice & torus roll crowning the gilded surround
+    addBox(parts, [0, -0.82, -64.88], [2.2, 0.22, 0.24]);
+    addBox(parts, [0, -0.66, -64.84], [2.32, 0.12, 0.3]);
+    // Rear gilded surround trim (keyroom/gallery-looking-back side, z = -65.96)
+    addBox(parts, [-0.76, -2.2, -65.96], [0.32, 2.6, 0.08]);
+    addBox(parts, [0.76, -2.2, -65.96], [0.32, 2.6, 0.08]);
+    addBox(parts, [0, -1.1, -65.96], [1.84, 0.36, 0.08]);
+    addBox(parts, [0, -0.86, -65.92], [2.04, 0.18, 0.16]);
 
     // Sculpted rayed gold sun disc centred at [0, -0.1, -64.95]
     const [sx, sy, sz] = BRIDGE_SOLIDS.sunDisc.centre;
     parts.push({
-      geometry: new THREE.SphereGeometry(0.32, rSeg, Math.max(6, Math.floor(rSeg * 0.6))),
-      matrix: makeTransform(sx, sy, sz + 0.03, 0, 0, 0, 1, 1, 0.28),
+      geometry: new THREE.SphereGeometry(0.34, rSeg, Math.max(6, Math.floor(rSeg * 0.6))),
+      matrix: makeTransform(sx, sy, sz + 0.03, 0, 0, 0, 1, 1, 0.3),
     });
     parts.push({
-      geometry: new THREE.TorusGeometry(0.33, 0.032, 6, rSeg),
-      matrix: makeTransform(sx, sy, sz + 0.04),
+      geometry: new THREE.TorusGeometry(0.35, 0.036, 6, rSeg),
+      matrix: makeTransform(sx, sy, sz + 0.045),
     });
-    const rayCount = 16;
+    parts.push({
+      geometry: new THREE.TorusGeometry(0.44, 0.022, 5, rSeg),
+      matrix: makeTransform(sx, sy, sz + 0.03),
+    });
+    const rayCount = 24;
     for (let i = 0; i < rayCount; i++) {
       const ang = (i / rayCount) * Math.PI * 2;
-      const rx = sx + Math.cos(ang) * 0.44;
-      const ry = sy + Math.sin(ang) * 0.44;
+      const isMajor = (i & 1) === 0;
+      const rayLen = isMajor ? 0.26 : 0.18;
+      const rx = sx + Math.cos(ang) * (0.43 + rayLen * 0.28);
+      const ry = sy + Math.sin(ang) * (0.43 + rayLen * 0.28);
       parts.push({
-        geometry: new THREE.ConeGeometry(0.048, 0.22, 4),
-        matrix: makeTransform(rx, ry, sz + 0.03, 0, 0, ang - Math.PI * 0.5),
+        geometry: new THREE.ConeGeometry(isMajor ? 0.046 : 0.032, rayLen, 4),
+        matrix: makeTransform(rx, ry, sz + 0.035, 0, 0, ang - Math.PI * 0.5),
       });
     }
 
@@ -642,10 +660,13 @@ export function buildBridgeGeometry(
       matrix: makeTransform(bx, by + 0.18, bz, Math.PI * 0.5, 0, 0),
     });
 
-    // Left-wall stone oil gutter (cantilevered stone lip over the chasm)
+    // Left-wall stone oil gutter (cantilevered stone lip over the chasm) + corbelled stone brackets
     addBox(parts, BRIDGE_SOLIDS.oilGutter.centre, BRIDGE_SOLIDS.oilGutter.size);
     // Side lip walls forming the oil trough
     addBox(parts, [-2.56, -3.48, -59.5], [0.04, 0.08, 11.0]);
+    for (const gz of [-56.8, -58.6, -60.4, -62.2]) {
+      addBox(parts, [-2.66, -3.76, gz], [0.18, 0.2, 0.22]);
+    }
 
     // Far ledge floor oil channel curbing
     addBox(parts, BRIDGE_SOLIDS.farOilChannel.centre, BRIDGE_SOLIDS.farOilChannel.size);
@@ -697,13 +718,15 @@ export function buildBridgeGeometry(
       }),
     );
 
-    // Wall torch bronze flare cups along the chasm walls
+    // Forged bronze inner fire-bowl collars & decorative rim rings for the two far-ledge bowls
+    // (no chasm wall torch sconces — S06 has only the two far-ledge bronze fire bowls)
     const parts: GeometryPart[] = [];
-    for (const [tx, ty, tz] of BRIDGE_WALL_TORCH_POSITIONS) {
-      const dir = tx < 0 ? 1 : -1;
+    for (const b of bowls) {
+      const [fx, fy, fz] = b.centre;
+      const baseY = fy - b.size[1] * 0.5;
       parts.push({
-        geometry: new THREE.CylinderGeometry(0.095, 0.04, 0.32, 8),
-        matrix: makeTransform(tx + dir * 0.14, ty + 0.14, tz, 0, 0, -dir * 0.18),
+        geometry: new THREE.TorusGeometry(0.46, 0.032, 6, rSeg),
+        matrix: makeTransform(fx, baseY + 0.56, fz, Math.PI * 0.5, 0, 0),
       });
     }
 
@@ -716,15 +739,9 @@ export function buildBridgeGeometry(
     );
   }
 
-  // 12. Forged iron hardware: wall torch brackets, ceiling pendulum anchor plates, pull chain pulley
+  // 12. Forged iron hardware: ceiling pendulum anchor plates & pull chain pulley (no chasm wall torches)
   {
     const parts: GeometryPart[] = [];
-    // Wall torch iron backplates & mounting arms
-    for (const [tx, ty, tz] of BRIDGE_WALL_TORCH_POSITIONS) {
-      const dir = tx < 0 ? 1 : -1;
-      addBox(parts, [tx - dir * 0.08, ty, tz], [0.04, 0.36, 0.12]);
-      addBox(parts, [tx + dir * 0.04, ty + 0.06, tz], [0.22, 0.04, 0.05]);
-    }
 
     // Ceiling iron anchor plates for all 4 pendulum chain pairs
     for (const blade of BRIDGE_BLADES) {
@@ -767,15 +784,16 @@ export function buildBridgeGeometry(
   };
   {
     const parts: GeometryPart[] = [];
-    const linkCount = 14;
+    const linkCount = 16;
     const chainHeight = BRIDGE_SOLIDS.pullChain.size[1]; // 3.0 m
     const step = chainHeight / linkCount;
+    const pullStretchY = (step * 0.68) / 0.036;
     for (let i = 0; i < linkCount; i++) {
       const ly = chainHeight * 0.5 - (i + 0.5) * step;
       const yaw = (i & 1) === 0 ? 0 : Math.PI * 0.5;
       parts.push({
-        geometry: new THREE.BoxGeometry(0.075, step * 1.15, 0.035),
-        matrix: makeTransform(0, ly, 0, 0, yaw, 0),
+        geometry: new THREE.TorusGeometry(0.036, 0.012, 5, 8),
+        matrix: makeTransform(0, ly, 0, 0, yaw, 0, 1.0, pullStretchY, 1.0),
       });
     }
     // Heavy forged pull ring at the bottom of the chain
@@ -961,7 +979,7 @@ export function buildBridgeGeometry(
   );
 
   // 18. Instanced firelit hanging dust motes (concentrated above far gilded surround & chasm)
-  const dustGeo = createSoftMoteGeometry(0.018);
+  const dustGeo = createSoftMoteGeometry(0.010);
   disposables.push(dustGeo);
 
   const dustStream = rng.stream('bridge.dust');
