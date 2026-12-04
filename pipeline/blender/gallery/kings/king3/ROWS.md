@@ -399,6 +399,61 @@ albedo, the mark on the cheek, the face's furrows, the eyes' rims and iris line,
   helmet's brow edge 0.0033 H high; the second state and the lighter copy, not begun (the lead's word).
 - Takes of the generator: the gold 3 of 4 (take 2 in use), the robe 3 of 4: none made this round.
 
+## Round 21 (the lead's mail of Dec 3, 2026, 21:36 MST), in work
+
+- Merged: `origin/main` at `ebfb516` (newer than the `20c155d` the mail names) as `79f62ab`, and once more before the
+  world still (`acbb34e` as `909feb4`); the world still stands on that. No colour was changed for the hall, no paid call. The lean is
+  `KING3_LEAN_CONTACT`, unchanged; the spear's shaft stays where it was.
+- The collar. `build_king3.py`, `COLLAR_FLAT` (`KING3_COLLAR_FLAT`, on): the five rings of round 20 (a round roll standing
+  0.003 H proud of the robe) are now one straight face from the robe's neck edge up and in to the neck (`COLLAR_LEAN`
+  0.016 H in, 0.018 H up), with a bevel of 0.0015 H at each edge and a lip into the skin, and it lies at the robe's own
+  offset from the skin (plus 0.0008 H): flush with the tunic's top. The collar's top at the middle: sheet 0.6883 / before
+  0.688 / after 0.6943 (`BUILT_TABLE.md`): 0.006 H high now. By the clay beside the sheet: a flat band; narrower at the
+  sides than the sheet's, which lies broad over the shoulders, and a small notch at its upper edge on the viewer's left.
+- The gold: the diagnosis. The wiring of the exported material is sound (`finish_king3.py`: albedo sRGB to Base Color;
+  the ORM, Non-Color, G to Roughness and B to Metallic; the normal map, Non-Color, through a Normal Map node on `UVMap`
+  at strength 1; the same files the model carries). The normal map does change the still (hammer marks against smooth;
+  mean absolute difference 5.4 of 255 on the arms' patches), but `measure_gold_relief.py` does not follow it. Part
+  renders of the round-20 maps on the two arms' patches, planes (left, right) / fine; sheet 0.519 (0.568, 0.471) / 0.277:
+  as it stood 0.565 (0.643, 0.487) / 0.340; normal map off 0.570 (0.640, 0.499) / 0.336; roughness one flat 0.34: 0.475
+  (0.542, 0.408) / 0.237; roughness plus 0.12: 0.457 (0.517, 0.398) / 0.223; roughness times 0.78 plus 0.11: 0.516 (0.584,
+  0.447) / 0.279. So the measure reads the key light's highlight on the round arms, and that follows the roughness: round
+  20's trials changed the relief and one roughness term by a little, which is why they did not move it. The left arm reads
+  high because the still's key light stands on the viewer's upper left (`render_king3.py`, the area light at (-5.5, -7.5,
+  6.0)): its highlight lies on that arm.
+- The gold: the mend. `finish_king3.py`: the gold's roughness laid to satin after the maps' means are set: contrast 0.78
+  about a mean of 0.375 (`KING3_GOLD_ROUGH`, `KING3_GOLD_ROUGH_CONTRAST`), and the creases kept dull (+0.045 by the crease
+  term, `KING3_GOLD_CREASE_DULL`): the mean over the gold's texels is 0.395. This leaves the 0.34 of the mail of 06:08 MST,
+  by this round's order. The albedo is untouched (by script, luminance 0.80, the creases toward the deep gold as before);
+  nothing of dust in it. Sheet / before (`e523cc5`) / after on the still with maps: planes 0.519 (left 0.568, right 0.471) / 0.565 (0.643, 0.487) / 0.516 (0.584, 0.448); fine 0.277 / 0.339 / 0.280.
+- The spear blade's bands. On the sheet three thin rings lie round the shaft just under the blade. `build_king3.py`,
+  `SPEAR_BANDS` (`KING3_SPEAR_BANDS`, on): three rings in the mesh in place of the one socket ring (radius 1.34 of the
+  shaft's, each 0.004 H high, 0.003 H apart). The generated marks stay off the blade (20703 texels).
+- The rays. The generated marks are laid at 0.35 on the crown (`KING3_CROWN_HAMMER`), so that each blade reads whole
+  under the gold, and the blades' thickness is 0.0014 H (0.0020). With that the still reads the mesh's own breadth, so
+  the half width at mid-length is set by the sheet: `RAY_MID_HW` 0.0072 -> 0.0063 H. A first take of this round at
+  0.0080 overshot (0.0158 / 0.0162 with maps) and was made again. A ray's breadth at 0.75 / 0.80 R, sheet 0.0128 / 0.0126; still with maps: before 0.0094 /
+  0.0083, after 0.0127 / 0.0125; by the gold's share: sheet 0.0136 / 0.0135, before 0.0126 / 0.0125, after 0.0130 / 0.0126. The taper from 0.55 to 0.95 R: sheet 0.0141 / 0.0139 / 0.0134 / 0.0132 / 0.0128 / 0.0126 / 0.0118 / 0.0111 / 0.0094; after
+  0.0144 / 0.0140 / 0.0134 / 0.0132 / 0.0127 / 0.0125 / 0.0117 / 0.0111 / 0.0100 (`measure_rays.py`; 18 and 19 runs against
+  the sheet's 17 at 0.75 and 0.80 R). On the clay 0.0137 / 0.0136 (0.0152 / 0.0152 before).
+- The left shoulder. `SHOULDER_OUT` at rows 0.640 / 0.660 / 0.685: 0.0055 / 0.0040 / 0 -> 0.0080 / 0.0080 / 0.0020 H (x 1.35).
+  The outline's height at columns 0.12 to 0.16: sheet 0.6891 / 0.6845 / 0.6769 / 0.6654 / 0.6432; before 0.6909 / 0.6833 /
+  0.6735 / 0.6591 / 0.6379; after 0.6909 / 0.6833 / 0.6757 / 0.6576 / 0.6387: 0.0045 H short still at 0.16, and 0.0078 at
+  0.15. The outer side's move no longer lifts that column; the cause is not found.
+- The lean, checked again (`solve_lean.py`, the ruled placing kept): the solver's contact placing is [0, 0.0804, -0.2690] m
+  against the ruled [0, 0.0821, -0.2678], as in round 20: 0.002 m inside pillar left 3 at the ruled placing (0.005
+  allowed); `lean_contact.json` untouched.
+- Footing after (`measure_plinth_gaps.py`), m, min / median / max: his right sole 0.0008 / 0.0030 / 0.0068, his left 0.0008 / 0.0030 / 0.0030, the spear's butt 0.0030; none inside the stone.
+- In the hall (`gallery.king3.close`, film tier, after a fresh `npm run build`): the face's gold, median luminance 0.598 (0.590 before), mean 0.566
+  (`measure_world_face.py`); no cobweb sheet before his face or the crown's top (`measure_cobweb.py`).
+- Checks: `npm run typecheck` clean; `npm test` 397 of 397 (48 files); a fresh `npm run build` before the world still. The finish, the
+  bake and each render ran one at a time.
+- Working switches added, for the diagnosis only: `KING3_DIAG_NM` and `KING3_DIAG_ROUGH` (`render_king3.py`). The stills
+  sent are made without them.
+- Missing:  the collar's breadth at the sides and its top 0.006 H high; the left shoulder's columns 0.15 and 0.16;
+  the helmet's brow edge 0.0033 H high; the second state and the lighter copy, not begun (the lead's word).
+- Takes of the generator: the gold 3 of 4 (take 2 in use), the robe 3 of 4: none made this round.
+
 ## Credits (row for `CREDITS.md`)
 
 King 3 stands on the MPFB row that `CREDITS.md` already has (MPFB v2.0.18, bundled base mesh, targets and rigs, CC0 1.0 Universal).

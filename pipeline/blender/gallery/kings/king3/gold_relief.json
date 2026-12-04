@@ -13,34 +13,6 @@
   "planes_mean": 0.5194,
   "fine_mean": 0.2767
  },
- "maps_r18.png": {
-  "viewer_left": {
-   "mean_luminance": 0.2537,
-   "planes": 0.6985,
-   "fine": 0.4198
-  },
-  "viewer_right": {
-   "mean_luminance": 0.4139,
-   "planes": 0.5106,
-   "fine": 0.3405
-  },
-  "planes_mean": 0.6046,
-  "fine_mean": 0.3801
- },
- "maps_r19.png": {
-  "viewer_left": {
-   "mean_luminance": 0.2702,
-   "planes": 0.6729,
-   "fine": 0.3738
-  },
-  "viewer_right": {
-   "mean_luminance": 0.4247,
-   "planes": 0.4883,
-   "fine": 0.3048
-  },
-  "planes_mean": 0.5806,
-  "fine_mean": 0.3393
- },
  "maps_r20.png": {
   "viewer_left": {
    "mean_luminance": 0.3026,
@@ -54,5 +26,19 @@
   },
   "planes_mean": 0.5648,
   "fine_mean": 0.3394
+ },
+ "maps_r21.png": {
+  "viewer_left": {
+   "mean_luminance": 0.3381,
+   "planes": 0.5842,
+   "fine": 0.3037
+  },
+  "viewer_right": {
+   "mean_luminance": 0.4295,
+   "planes": 0.448,
+   "fine": 0.2559
+  },
+  "planes_mean": 0.5161,
+  "fine_mean": 0.2798
  }
 }
