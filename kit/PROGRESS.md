@@ -14,13 +14,13 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Quality check: not reached
 - Wake-up: paused at 3:41 PM MT on blocked turns; resume returned 409 RUN_ATTRIBUTION_UNAVAILABLE at 8:50 PM MT (`5dbbe003-4439-49f4-8420-344b8c6a1a21`); manager told; builders' reports wake turns.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) Next turn: finish r5 merges -> run 15-patch CIE Lab check beside LOOK/S08 (manager 4:36 AM ruling) -> 2 fresh blind reviewers -> log figures+scores -> re-check manager.
+  - (1) Next turn: land 4 parallel r8 branches (feathered sand/murals/capitals, cobwebs/flames/fissure/mound, King 5 lapis beard/rubble dust, King 3 sunburst sculpt) -> Task 40 unified r8 stills & 15-patch CIE Lab -> 2 fresh blind reviewers -> push past 7/10.
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (4) Reports read against their commits, newest: the bay's (`b4fecd8`, `e89c9d5`), the audit's (`c853208`), the walk helper's (`bbfeb1b`), the kings' (`3c90bb8`, `012e15c`, `daf60e6`, `29cd7e0`), the architecture's (`6d23832`), the headset's (`9fc9382`).
   - (5) The walk helper's ten open points: ruled on by the lead, or mailed to the manager where a rule of addendum 006 is the manager's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Whether the steps before the cards of 12:48, 1:00, 1:17, 1:29, 6:41 and 9:37 AM MT ran before or after their cuts: looked up in the chat's record.
-  - (11) The eighty-first status: the last message of its turn, with the clock's tick, by 6:11 AM MT (30 minutes after the eightieth's tick) and no sooner than 5:51 AM MT.
+  - (11) The eighty-second status: the last message of its turn, with the clock's tick, by 6:28 AM MT (30 minutes after the eighty-first's tick) and no sooner than 6:08 AM MT.
   - (17) Kept, not yet shown to Brandon: the bay's flame close and King 1 close of follow-up 27, King 2's face and world still, King 6's world still, closes of Kings 3 and 7, the architecture's broken plinth, older ones.
   - (19) Stills kept, unopened: clays and maps of Kings 2, 3, 6 and 7, King 3's feet, the audit's close of King 1 of task 20, the architecture's close of King 3, older closes and renders.
   - (22) The still tool rebuilds `dist/` only when `src/` changes (MEASURED by two builders): mended in task 10; until then every builder builds fresh before each still; whether earlier stills of the hall were stale: UNKNOWN.
@@ -393,6 +393,7 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 - Dec 4, 2026, 4:44 AM MT (Status 78, unified r5 `fbe0f3c`): Work in Progress 168 (Gallery r5 granular sand, navy ceiling, aged murals `eaf4f35b`), Work in Progress 169 (Gallery r5 feathery light shafts & soft sand cone `a3433367`), Work in Progress 170 (Gallery r5 warm sandstone rubble & kings `35110ccb`), Work in Progress 171 (foreground right statue smooth face & clear blades `ba3be6af`), and Look Pick (`LOOK`).
 - Dec 4, 2026, 5:12 AM MT (Status 79, `39835e6`): Work in Progress 172 (Unified r5 Gallery look `40e51a15`, 12-box dE 8.68), Work in Progress 173 (Unified r5 Gallery test `40e51a15`, 12-box dE 8.95), Work in Progress 174 (Gallery r6 softer volumetric haze & billowy mist `74432c40`, 12-box dE 8.40), and Look Pick (`LOOK`).
 - Dec 4, 2026, 5:41 AM MT (Status 80, `659f3ea` + `62a903c9`): Work in Progress 175 (Unified r6 Gallery look `5f604001`, 12-box dE 7.76), Work in Progress 176 (Unified r6 Gallery test `5f604001`, 5.5-6.0/10 blind), Work in Progress 177 (Gallery r7 jagged ceiling fissure & warm amber mist `62a903c9`, 12-box dE 7.42), Work in Progress 178 (Gallery r7 ashlar flagstones, organic sand & chipped plinths `659f3ea`, 12-box dE 7.20/8.25), and Look Pick (`LOOK`).
+- Dec 4, 5:58 AM MT (Status 81): Work in Progress 179 (Unified Round 7 Gallery Look, 15-patch dE 7.17 / 12-box 6.78, 5.5-6.5/10 standalone), Work in Progress 180 (Unified Round 7 Gallery Test, 15-patch dE 8.68 / 12-box 7.78, 5.5-6.0/10 vs S08), Work in Progress 181 (Round 7 King 7 Sculpt Close), Work in Progress 182 (Round 7 Plinth Rubble & Gold Patina), and Look Pick (`LOOK`).
 
 ## Clock
 
@@ -894,15 +895,15 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder` (own machine): Gallery surface r7 (`659f3ea`, rectangular ashlar flagstones, soft organic sand, chipped plinths, 12-box dE 7.20/8.25) merged; idle ready.
+- `/root/gallery_bay1_blender_builder` (own machine): running Gallery surface r8 (feathered sand-to-stone & mortar dust, fluted gilded capitals, brighter side murals L~23-25, plinth AO) to ~6:10 AM MT.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
 - `/root/ruling_audit_and_gate_builder` (own machine): Task 39 (`93ff8048`, unified r7 531/531 tests, gate 26 PASS/0 FAIL, 15-patch dE 7.17/8.68, 12-box 6.78/7.78) merged; idle ready.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): Pillars & Treasury r2 (`7262362`) & World VFX Polish r1 (`4009d76`, pure `src/`, soft motes/webs/flames, 394/394 tests, dist-check PASS) DONE; idle ready.
 - `/root/king2_mpfb_figure_builder` (own machine): room-adjacency visibility culling (`bbfa6359`, pure `src/`, 3.01M->89.7k tris from camp, 80/80 pixels identical, 504/504 tests) merged; idle ready.
-- `/root/king6_mpfb_figure_builder` (own machine): Gallery kings r7 (`319f2666`, fractured grey-tan plinth-stone rubble under King 3, deeper antique gold patina, 531/531 tests) merged; idle ready.
-- `/root/king3_mpfb_figure_builder` (own machine): Gallery kings smooth satin-gold + sharp cloisonne inlay r2b (`8f65614e`, 506/506 tests) merged onto `main`; idle ready.
-- `/root/gallery_architecture_builder` (own machine): Gallery light/air r7 (`62a903c9`, jagged ceiling fissure + lip, warm amber dust mist, sparse dusty webs, look 12-box dE 7.42, 531/531 tests) merged; idle ready.
+- `/root/king6_mpfb_figure_builder` (own machine): running Gallery kings r8 (King 5 aged lapis beard, toned gold skin micro-grain, dusty warm-tan rubble contact) to ~6:10 AM MT.
+- `/root/king3_mpfb_figure_builder` (own machine): running King 3 sculpt r8 (crisp radiating sunburst crown, regal facial planes/posture, deeper robe patina) to ~6:10 AM MT.
+- `/root/gallery_architecture_builder` (own machine): running Gallery light/air r8 (visible draped cobwebs, organic sand mound, narrower jagged fissure, crisp torch flames/embers, foreground bounce) to ~6:10 AM MT.
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; f18 addendum 2 (`6bb12002`) all green on room-culled `4ad6006`: walk 20/20, seal 18/18, rooms 56/56, messages 51/51 (4x faster); idle ready.
 - `/root/king8_mpfb_figure_builder` (own machine): `king7` sculpt r7 (`1fdc05b0`, sharper Egyptian facial planes, deeply embossed 3D scale-robe + patina, mid-far-right L 18.75 vs ref 18.54) merged; idle ready.
 - `/root/king4_mpfb_figure_builder` (own machine): Preview 03 (`b33e9ce2`, 33s 1280x720 30fps silent unified 9-area walk clip, sha256 verified) landed; idle ready.
@@ -1794,6 +1795,7 @@ none
   - 5:44 AM MT: merged Gallery kings r7 (319f2666: fractured grey-tan plinth rubble & gold patina); all 4 r7 branches unified on main; dispatched Task 39.
   - 5:45 AM MT: compaction, the seventy-fourth; the picture check passed. Cut ~5:43 AM MT, Dec 4, after unifying all 4 r7 branches and dispatching Task 39; card read whole first.
   - 5:56 AM MT: merged Task 39 (93ff8048, 531/531 tests, gate 0 FAIL); r7 CIE Lab 15-patch dE 7.17/8.68, 12-box 6.78/7.78; spawning 2 blind reviewers.
+  - 5:59 AM MT: r7 blind reviews (93ff8048): 5.5-6.0/10 vs S08, 5.5-6.5/10 standalone (up from 5.0-5.5); 15-patch dE 7.17/8.68, 12-box 6.78/7.78; dispatched 4 parallel r8 branches.
 
 ## From planning (Dec 1, 2026)
 
