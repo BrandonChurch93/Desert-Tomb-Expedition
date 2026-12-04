@@ -16,10 +16,16 @@ import { repair, TIERS } from '../capture/presets';
 import { BlockoutScene } from '../scenes/blockout';
 import type { RoomVisibility } from '../scene/roomCulling';
 import { areaIdAtPosition, floorHeightAt, resolveHorizontalCollision } from '../scenes/colliders';
-import { SCORPION_FIGHT_POS, SCORPION_REST_POS, type MechanismState } from '../scenes/mechanisms';
+import { SCORPION_FIGHT_POS, SCORPION_REST_POS, cloneMechanismState, type MechanismState } from '../scenes/mechanisms';
 import { LOOK_SAMPLE_TORCHES_LIT } from '../world/gallery/spec';
 import { applyExteriorAtmosphere } from '../world/exterior/horizonLoader';
-import { WalkSimulation, buildFullRouteScript, type WalkScriptCommand } from '../walk/simulation';
+import {
+  WalkSimulation,
+  buildFullRouteScript,
+  recordEscapeWalkTake,
+  type EscapeTakeSnapshot,
+  type WalkScriptCommand,
+} from '../walk/simulation';
 import {
   buildCampMotionClip,
   buildHumanMotionClip,
@@ -226,6 +232,7 @@ export class Engine {
   walkSim: WalkSimulation | null = null;
   sim!: Simulation; initial!: WorldState;
   take: Take | null = null;
+  private escapeTakeSnapshots: EscapeTakeSnapshot[] = [];
   lastPixels: Uint8Array = new Uint8Array(0);
   last: FrameResult | null = null;
   versions: Record<string, string> = {};
@@ -1812,6 +1819,27 @@ export class Engine {
   // ---- takes, frames, stills ---------------------------------------------------------------------------------
 
   makeNamedTake(name: string): Take {
+    if (this.sceneKind === 'blockout') {
+      if (name !== 'escape.walk') {
+        throw new Error(`no take named "${name}" for ?scene=blockout; the takes are: escape.walk`);
+      }
+      const snaps = recordEscapeWalkTake(this.seed, this.config.clock.tickHz);
+      this.escapeTakeSnapshots = snaps;
+      const walker = snaps.map((s) => [s.x, s.z, s.y, s.yaw, 0]);
+      const ticks = Math.max(0, snaps.length - 1);
+      return {
+        format: 'dte-take',
+        version: 1,
+        preset: 'escape.walk',
+        seed: this.seed,
+        tickHz: this.config.clock.tickHz,
+        ticks,
+        inputs: [],
+        walker,
+        fires: [],
+        events: [],
+      };
+    }
     if (this.sceneKind !== 'heavy-test') throw new Error(`named take "${name}" is only available with ?scene=heavy-test`);
     if (name !== HEAVY_TAKE) throw new Error(`no take named "${name}"; the takes are: ${HEAVY_TAKE}`);
     const { inputs, ticks } = heavyWalkInputs(this.config, this.place.hall);
@@ -1821,6 +1849,9 @@ export class Engine {
     const t = typeof take === 'string' && !take.trim().startsWith('{') ? this.makeNamedTake(take) : parseTake(take as any);
     if (t.seed !== this.seed) throw new Error(`the take was made with seed ${t.seed}; this page runs seed ${this.seed}. Open the page with ?seed=${t.seed}`);
     if (t.tickHz !== this.config.clock.tickHz) throw new Error(`the take runs at ${t.tickHz} ticks a second; clock.tickHz is ${this.config.clock.tickHz}`);
+    if (this.sceneKind === 'blockout' && t.preset === 'escape.walk' && this.escapeTakeSnapshots.length === 0) {
+      this.escapeTakeSnapshots = recordEscapeWalkTake(this.seed, this.config.clock.tickHz);
+    }
     this.take = t; this.clock.takeOver();
     return { sha256: takeHash(t), ticks: t.ticks, frames: this.framesOfTake(), preset: t.preset, seed: t.seed };
   }
@@ -1831,6 +1862,38 @@ export class Engine {
     if (!Number.isInteger(index) || index < 0 || index >= n) throw new Error(`frame ${index} is outside the take: it holds frames 0 to ${n - 1} at ${this.format.fps} frames a second`);
     const take = this.take; this.clock.takeOver();
     const tick = index * (this.config.clock.tickHz / this.format.fps); // capture: time is the frame index over the frame rate
+    if (this.sceneKind === 'blockout' && take.preset === 'escape.walk') {
+      if (!this.walkSim || !this.blockout || this.escapeTakeSnapshots.length === 0) {
+        throw new Error('escape.walk snapshots are not ready on blockout scene');
+      }
+      const snapIdx = Math.min(Math.max(Math.round(tick), 0), this.escapeTakeSnapshots.length - 1);
+      const snap = this.escapeTakeSnapshots[snapIdx];
+      this.customCamera = null;
+      this.readingTestView = null;
+      this.readingTestCamera = null;
+      const w = this.walkSim.state.walker;
+      w.x = snap.x;
+      w.y = snap.y;
+      w.z = snap.z;
+      w.eyeY = snap.eyeY;
+      w.yaw = snap.yaw;
+      this.walkSim.state.areaId = snap.areaId;
+      this.walkSim.state.tick = snap.tick;
+      this.walkSim.state.mechanisms = cloneMechanismState(snap.mechanisms);
+      // Pin post-mask-lifted tool inventory so frame(index) is 100% independent of prior frames
+      const inv = this.walkSim.state.tools.inventory;
+      inv.torch.location = 'other_hand';
+      inv.torch.lit = true;
+      inv.mask.location = 'main_hand';
+      inv.prybar.location = 'rides_at';
+      inv.disc.location = 'door_slab_embedded';
+      inv.key.location = 'sarcophagus';
+      this.syncBlockoutVisuals();
+      this.blockout.step(snap.tick, 1 / this.config.clock.tickHz);
+      this.syncBlockoutVisuals();
+      const r = this.drawBlockoutFrame(true);
+      return { ...r, index, tick };
+    }
     const r = this.drawMoment((t) => momentAt(take, t), tick, this.shutterTicks);
     return { ...r, index, tick };
   }
