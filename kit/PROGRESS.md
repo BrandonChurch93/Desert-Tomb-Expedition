@@ -846,7 +846,7 @@ none
 
 ## Open items
 
-- The lead's disk: 20 GB, 975 MB free at 10:47 PM MT, Dec 3 after pruning 424 superseded PNGs (1.6 GB) and git prune-packed (428 MB); manager told; planning untouched.
+- The lead's disk: 20 GB, 2.5 GB free at 10:53 PM MT, Dec 3 after pruning 427 matching PNGs from .perplexity/attachments (1.6 GB); planning untouched.
 - The picture generator's row of `ASSETS.md` holds UNKNOWN ("Tool record"). If it still does when a review stop is first delivered, the block of that stop names it in one line, with no question.
 - Addendum 006, rule 14: the walk table's rows of its rules 11 and 12, and the check of cues never bought, stand on `agent/walk-cues-006` (`bbfeb1b`), not on `main`; open until that branch is read and taken.
 - Addendum 006, rule 16: each status until the bay is whole shows the bay's newest still at the look view with `LOOK` as a file of its own, named work in progress, and says in one line what is missing.
@@ -883,9 +883,9 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 - `/root/gallery_bay1_blender_builder` (own machine): MPFB player hands on `agent/hands-mpfb` at `95696c9` (never merged, 9,860 tris, 7 grips); round 2 to ~11:47 PM MT (darker skin, smooth knuckles).
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
-- `/root/ruling_audit_and_gate_builder` (own machine): Task 25 landed (`d33a87a`); Task 26 to ~11:12 PM MT (join King 5 `e33b814` for 8/8 kings, King 2 `e1e570f`, arch f14, haze/King 1 tune).
+- `/root/ruling_audit_and_gate_builder` (own machine): Task 26 landed (twelfth landing, 8/8 kings); Task 27 to ~11:56 PM MT (bays 5-8 real kings + Scorpion r3 + King 7 r19 + Hands).
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
-- `/root/king7_mpfb_figure_builder` (own machine): King 7 of `T-E`, MPFB route; `agent/king7-mpfb` at `abd59f5` (never merged); round 19 to ~11:12 PM MT (flush lid border, gold facets).
+- `/root/king7_mpfb_figure_builder` (own machine): King 7 r19 (`9815250`, facets 0.225, flush lids) DONE; pivoting to Hall of Pillars & Treasury (`SR1 04`, `SR2 05`) on `agent/pillars-treasury-blender` to ~11:54 PM MT.
 - `/root/king2_mpfb_figure_builder` (own machine): King 2 of `T-D`, MPFB route; `agent/king2-mpfb` at `e1e570f` (never merged); follow-up 18 to ~11:18 PM MT (merge main, 4th line, arm contrast).
 - `/root/king6_mpfb_figure_builder` (own machine): King 6 f16 (`d1a8664`) done; pivoting to Burial Chamber & Sarcophagus (`SR2 10`) on `agent/burial-blender` to ~11:36 PM MT.
 - `/root/king3_mpfb_figure_builder` (own machine): King 3 r21 (`8e6a154`) done; pivoting to Hero Golden Pharaoh Mask (`SR1 Anchor Mask`, MPFB base) on `agent/mask-blender` to ~11:28 PM MT.
@@ -1690,6 +1690,8 @@ none
   - 10:47 PM MT: compaction, the sixty-sixth; the picture check passed. Cut ~10:47 PM MT, Dec 3, right after disk prune (083118e) and Hands r2 dispatch; card read whole first.
   - 10:47 PM MT: prepared Status 61 (WIP 107-109: arch f15 hall + Hero Giant Scorpion r2 + MPFB Player Hands r1, LOOK, Preview 02); 974 MB free (<1,000 MB), mailing manager top folders per point 7.
   - 10:50 PM MT: verified & inspected Hero Giant Scorpion r3 (768eece, glossy bronze chitin + torch rim highlights, 15,996 tris, 385/385 tests, 2/2 sha256 match, DONE); pivoted builder to Dig Camp & Tomb Front (agent/camp-blender).
+  - 10:55 PM MT: read step.py remove; 5/5 manifest sha256s matched in .perplexity/attachments; pruned 427 PNGs (1,612.1 MB freed; 2.5 GB free, list prune_attachments_dec3_2251.txt).
+  - 10:55 PM MT: verified King 7 r19 (9815250, facets 0.225, flush lids, 4/4 sha256 match, DONE), pivoted to Hall of Pillars & Treasury; pushed twelfth gallery landing (1792f1b3, 8/8 real MPFB kings, 384/384 tests, dist-check PASS).
 
 ## From planning (Dec 1, 2026)
 

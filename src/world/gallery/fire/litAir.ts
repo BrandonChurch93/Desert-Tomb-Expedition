@@ -56,7 +56,7 @@ const FAN_FRAG = /* glsl */ `
     float beamShape = exp(-dx * dx * 0.82) * smoothstep(1.36, 0.08, dx);
 
     float apexFade = smoothstep(0.0, 0.12, down);
-    float tailFade = pow(1.0 - smoothstep(0.14, 0.78, down), 1.25);
+    float tailFade = pow(1.0 - smoothstep(0.12, 0.56, down), 1.45);
     float border = smoothstep(0.0, 0.15, vUv.x) * smoothstep(1.0, 0.85, vUv.x);
 
     // Soft multi-ray atmospheric glow inside a golden V-shaft wedge (matches LOOK's mid-hall diagonal beams)
@@ -465,7 +465,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   disposables.push(floorLayerGeo);
 
   const floorHeights = [0.06, 0.24, 0.46];
-  const floorOpacities = [0.04, 0.025, 0.015];
+  const floorOpacities = [0.015, 0.010, 0.006];
 
   for (let li = 0; li < floorHeights.length; li++) {
     const mat = new THREE.ShaderMaterial({
@@ -507,7 +507,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       uniforms: {
         uTimeS: { value: 0 },
         uSeed: { value: (seed % 1000) * 0.7319 + 14.9 },
-        uOpacity: { value: 0.05 },
+        uOpacity: { value: 0.016 },
         uLayerPhase: { value: bi * 1.93 + 0.8 },
         uMode: { value: 1.0 },
         uTorchPos: { value: torchPositions },
@@ -539,7 +539,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       uniforms: {
         uTimeS: { value: 0 },
         uSeed: { value: (seed % 1000) * 0.7319 + 19.7 },
-        uOpacity: { value: 0.095 },
+        uOpacity: { value: 0.032 },
         uLayerPhase: { value: vi * 3.11 + 1.4 },
         uMode: { value: 2.0 },
         uTorchPos: { value: torchPositions },
