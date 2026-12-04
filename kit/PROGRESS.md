@@ -14,13 +14,13 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Quality check: not reached
 - Wake-up: paused at 3:41 PM MT on blocked turns; resume returned 409 RUN_ATTRIBUTION_UNAVAILABLE at 8:50 PM MT (`5dbbe003-4439-49f4-8420-344b8c6a1a21`); manager told; builders' reports wake turns.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) Next turn: land King 6 Rule-16 Take 1 (~10:23 AM MT -> 2 blind reviewers vs T-E) & r14 atmosphere/stone (~10:32 AM MT -> Task 46 unified r14); Status 94 by 10:47 AM MT.
+  - (1) Next turn: land King 6 Rule-16 Take 2 (~10:42 AM MT -> 2 blind reviewers vs T-E) & Task 46 unified r14 (~10:48 AM MT -> 2 blind reviewers); Status 95 by 11:03 AM MT.
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (4) Reports read against their commits, newest: the bay's (`b4fecd8`, `e89c9d5`), the audit's (`c853208`), the walk helper's (`bbfeb1b`), the kings' (`3c90bb8`, `012e15c`, `daf60e6`, `29cd7e0`), the architecture's (`6d23832`), the headset's (`9fc9382`).
   - (5) The walk helper's ten open points: ruled on by the lead, or mailed to the manager where a rule of addendum 006 is the manager's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Whether the steps before the cards of 12:48, 1:00, 1:17, 1:29, 6:41 and 9:37 AM MT ran before or after their cuts: looked up in the chat's record.
-  - (11) The ninety-fourth status: the last message of its turn, with the clock's tick, by 10:47 AM MT (30 minutes after the ninety-third's tick) and no sooner than 10:27 AM MT.
+  - (11) The ninety-fifth status: the last message of its turn, with the clock's tick, by 11:03 AM MT (30 minutes after the ninety-fourth's tick) and no sooner than 10:43 AM MT.
   - (17) Kept, not yet shown to Brandon: the bay's flame close and King 1 close of follow-up 27, King 2's face and world still, King 6's world still, closes of Kings 3 and 7, the architecture's broken plinth, older ones.
   - (19) Stills kept, unopened: clays and maps of Kings 2, 3, 6 and 7, King 3's feet, the audit's close of King 1 of task 20, the architecture's close of King 3, older closes and renders.
   - (22) The still tool rebuilds `dist/` only when `src/` changes (MEASURED by two builders): mended in task 10; until then every builder builds fresh before each still; whether earlier stills of the hall were stale: UNKNOWN.
@@ -406,6 +406,7 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 - Dec 4, 2026, 9:44 AM MT (Status 91, unified Round 12 `815e9dc0` merged + King 7 Rule-16 Take 4 `167c9863` close): `Work in Progress 208 - Unified Round 12 Gallery Look - 2720x1530.png`, `Work in Progress 209 - Unified Round 12 Gallery Test - 2720x1530.png`, `Work in Progress 210 - Rule 16 King 7 Take 4 Close Study - 2720x1530.png`, `Look Pick - 2720x1530.png` (all fresh copies under `out/work/attach/status91/`).
 - Dec 4, 2026, 9:59 AM MT (Status 92, Round 13 atmosphere `1a338419` & floor/ceiling `12d4995` merged + King 7 Take 5 `571f4679` close; Take 4 merged as best of 5): `Work in Progress 211 - Round 13 Soft Rays Gossamer Webs and Ceiling Crack Look - 2720x1530.png`, `Work in Progress 212 - Round 13 Sandy Floor Joints and Dusty Ceiling Test - 2720x1530.png`, `Work in Progress 213 - Rule 16 King 7 Take 5 Close Study - 2720x1530.png`, `Look Pick - 2720x1530.png` (all fresh copies under `out/work/attach/status92/`).
 - Dec 4, 2026, 10:15 AM MT (Status 93, Task 45 Unified Round 13 + King 7 Take 4 `d20c394`, blind 5.0-5.4 standalone / 5.8-6.2 vs S08, look dE 7.83/6.68, test dE 7.96/6.68 best): `Work in Progress 214 - Unified Round 13 Gallery with King 7 Take 4 Look - 2720x1530.png`, `Work in Progress 215 - Unified Round 13 Gallery with King 7 Take 4 Test - 2720x1530.png`, `Look Pick - 2720x1530.png` (all fresh copies under `out/work/attach/status93/`).
+- Dec 4, 2026, 10:33 AM MT (Status 94, Round 14A `1b37bfd3` look dE 6.19 record + Round 14B `8992f06` merged + King 6 Take 1 `1f3ce26d` close 5.0-5.5/5.5): `Work in Progress 216 - Round 14A Diagonal Rays Billowing Dust and Backlit Cobwebs Look - 2720x1530.png`, `Work in Progress 217 - Round 14B Beveled Plinths 3D Flagstones and Aged Columns Test - 2720x1530.png`, `Work in Progress 218 - Rule 16 King 6 Take 1 Close Study - 2720x1530.png`, `Look Pick - 2720x1530.png` (all fresh copies under `out/work/attach/status94/`).
 
 ## Clock
 
@@ -907,9 +908,9 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder` (own machine): running r14B stone/weathering (chipped beveled sand-banked plinths, deeper flagstone relief, tarnished column/capital/mural patina) to ~10:32 AM MT.
+- `/root/gallery_bay1_blender_builder` (own machine): r14B stone/weathering (`8992f06`, beveled chipped plinths, 3D flagstone relief, tarnished columns/murals, 531/531 tests) merged; idle.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
-- `/root/ruling_audit_and_gate_builder` (own machine): Task 45 (`d20c394`, unified r13 + King 7 Take 4: 531/531 tests, gate 26 PASS/0 FAIL, look dE 7.83/6.68, test dE 7.96/6.68) merged; idle.
+- `/root/ruling_audit_and_gate_builder` (own machine): running Task 46 (unified r14 atmosphere 1b37bfd3 + stone/plinths 8992f06 hash sync, 531/531 tests, gate & film stills) to ~10:48 AM MT.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): King 7 (`right_1`) rule-16 Take 4 (`167c9863`, best of 5, blind 6.0/6.0 vs T-E; Take 5 scored 6.0/5.5) merged; idle ready.
 - `/root/king2_mpfb_figure_builder` (own machine): King 2 r10b (`46df5e3d`, tight inward-curling ram horns, 531/531 tests, stills unrendered at limit) held unmerged pending visual check; idle.
@@ -1854,6 +1855,7 @@ none
   - 10:19 AM MT: Round 14A updated: keep shattered stone look reusable, spend no work on King 3 rubble placement/pillar contact at left 3; 14A lighting/rays/cobwebs and 14B stone/plinths continue as dispatched.
   - 10:22 AM MT: King 6 Take 1 (1f3ce26d) blind reviews vs T-E: 5.0 & 5.5/10 standalone, both 5.5/10 closeness; dispatched Take 2 (champagne gold, ivory crown tower, turquoise+lapis bezels, sculpted face/beard/shoulders).
   - 10:28 AM MT: merged Gallery r14A atmosphere (1b37bfd3: diagonal rays, billowing dust, backlit cobwebs, masonry rubble, look dE 7.48/6.19 record, test 8.05/6.90, 531/531 tests); waiting on r14B (~10:31).
+  - 10:33 AM MT: merged Gallery r14B stone/plinths (8992f06: 4cm beveled plinths, 3D flagstones, tarnished columns/murals, 531/531 tests); dispatched Task 46 unified r14; Status 94 (10:33 AM MT).
 
 ## From planning (Dec 1, 2026)
 
