@@ -1161,7 +1161,7 @@ export function createGalleryAir(seed: number): GalleryAirRig {
     puff.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'sand_mound_dust', state: 'in work' };
     group.add(puff);
     mats.push(mat);
-    gains.push(0.28);
+    gains.push(0.22);
   }
 
   // webs
@@ -1178,25 +1178,26 @@ export function createGalleryAir(seed: number): GalleryAirRig {
       const zA = pillarZ[b] - 0.3;
       const zB = pillarZ[b + 1] + 0.3;
       const yT = 2.3 - 0.12 * hash01(seed, b + (side > 0 ? 10 : 0), 93);
-      const yB = yT - 1.5 - 0.3 * hash01(seed, b + (side > 0 ? 10 : 0), 94);
+      // round 18 take 3: the strands stay up between capital and beam; their lowest thread hangs clear of the kings' crowns
+      const yB = yT - 0.95 - 0.2 * hash01(seed, b + (side > 0 ? 10 : 0), 94);
       const xi = x - side * 0.14 * hash01(seed, b, 95);
       pos.push(x, yT, zA, xi, yB, zA, xi, yB, zB, x, yT, zA, xi, yB, zB, x, yT, zB);
       uv.push(0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1);
       kind.push(0, 0, 0, 0, 0, 0);
       sheets++;
     }
-    // low drapes by the Bay 1 plinth: from the column in front down to its near top edge, and from its far edge
-    // up to the column behind
+    // low net by the Bay 1 plinth, in the corner between plinth and floor: from its far face to the foot of the
+    // column behind. Round 18 take 3: all low webs lie below the plinth's top, so no thread crosses a king from
+    // either judged view (measured by sight lines)
     {
-      const pzN = GALLERY_PLINTH_GRID.z0 + GALLERY_PLINTH_GRID.halfZ;
       const pzF = GALLERY_PLINTH_GRID.z0 - GALLERY_PLINTH_GRID.halfZ;
       const xo = side * 3.46;
       const xin = side * 3.2;
-      pos.push(xo, -1.25, pillarZ[0] - 0.36, xin, -2.74, pillarZ[0] - 0.36, xin, -2.74, pzN - 0.05, xo, -1.25, pillarZ[0] - 0.36, xin, -2.74, pzN - 0.05, xo, -1.25, pzN - 0.05);
-      uv.push(0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1);
-      kind.push(0, 0, 0, 0, 0, 0);
-      lowDrapes++;
-      pos.push(xo, -1.55, pzF + 0.05, xin, -2.76, pzF + 0.05, xin, -2.76, pillarZ[1] + 0.38, xo, -1.55, pzF + 0.05, xin, -2.76, pillarZ[1] + 0.38, xo, -1.55, pillarZ[1] + 0.38);
+      const netTop = P.plinthTopY - 0.07;
+      const netFoot = floorY + 0.05;
+      // (the net from the column in front to the plinth's near face is gone: from the judged views it lay across
+      // the foreground plinths' front faces as a loose scribble, not in a corner)
+      pos.push(xo, netTop, pzF - 0.03, xin, netFoot, pzF - 0.03, xin, netFoot, pillarZ[1] + 0.38, xo, netTop, pzF - 0.03, xin, netFoot, pillarZ[1] + 0.38, xo, netTop, pillarZ[1] + 0.38);
       uv.push(0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1);
       kind.push(0, 0, 0, 0, 0, 0);
       lowDrapes++;
@@ -1207,22 +1208,22 @@ export function createGalleryAir(seed: number): GalleryAirRig {
     const top = P.plinthTopY;
     const colX = side * (3.95 - 0.4);
     const colZ = pillarZ[0] - 0.28;
-    pos.push(px + side * GALLERY_PLINTH_GRID.halfX * 0.96, top - 0.02, pz + 0.01, colX + side * 0.2, -1.5, colZ, colX + side * 0.3, floorY + 0.2, colZ);
+    pos.push(px + side * GALLERY_PLINTH_GRID.halfX * 0.96, top - 0.07, pz + 0.01, colX + side * 0.2, top - 0.1, colZ, colX + side * 0.3, floorY + 0.06, colZ);
     uv.push(0, 0.5, 1, 0, 1, 1);
     kind.push(1, 1, 1);
     sheets++;
-    pos.push(px - side * GALLERY_PLINTH_GRID.halfX * 0.96, top - 0.02, pz - 2 * GALLERY_PLINTH_GRID.halfZ, side * 3.5, -1.85, pillarZ[1] + 0.3, side * 3.5, floorY + 0.2, pillarZ[1] + 0.3);
+    pos.push(px - side * GALLERY_PLINTH_GRID.halfX * 0.96, top - 0.07, pz - 2 * GALLERY_PLINTH_GRID.halfZ, side * 3.5, top - 0.1, pillarZ[1] + 0.3, side * 3.5, floorY + 0.06, pillarZ[1] + 0.3);
     uv.push(0, 0.5, 1, 0, 1, 1);
     kind.push(1, 1, 1);
     sheets++;
     // low dusty nets: the Bay 2 plinth's front outer corner down to the column foot in front of it, and a small
     // net in the corner where the Bay 1 column meets the floor
     const pz2 = pz - (pillarZ[0] - pillarZ[1]);
-    pos.push(px + side * GALLERY_PLINTH_GRID.halfX * 0.96, top - 0.03, pz2 + 0.01, side * 3.52, top + 0.42, pillarZ[1] - 0.3, side * 3.56, floorY + 0.14, pillarZ[1] - 0.3);
+    pos.push(px + side * GALLERY_PLINTH_GRID.halfX * 0.96, top - 0.07, pz2 + 0.01, side * 3.52, top - 0.1, pillarZ[1] - 0.3, side * 3.56, floorY + 0.06, pillarZ[1] - 0.3);
     uv.push(0, 0.5, 1, 0, 1, 1);
     kind.push(1, 1, 1);
     lowDrapes++;
-    pos.push(side * 3.05, floorY + 0.03, pillarZ[0] + 0.62, side * 3.5, floorY + 0.92, pillarZ[0] + 0.34, side * 3.5, floorY + 0.05, pillarZ[0] + 0.34);
+    pos.push(side * 3.05, floorY + 0.03, pillarZ[0] + 0.62, side * 3.5, floorY + 0.62, pillarZ[0] + 0.34, side * 3.5, floorY + 0.05, pillarZ[0] + 0.34);
     uv.push(0, 0.5, 1, 0, 1, 1);
     kind.push(1, 1, 1);
     lowDrapes++;
