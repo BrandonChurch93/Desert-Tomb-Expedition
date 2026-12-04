@@ -149,6 +149,9 @@ def bake_ao(ob, res=1024, samples=24, dist=0.08):
     bpy.ops.object.select_all(action="DESELECT")
     bpy.context.view_layer.objects.active = ob
     ob.select_set(True)
+    for other in sc.objects:                             # the source figure and all else cast no occlusion on the part
+        if other != ob:
+            other.hide_render = True
     bpy.ops.object.bake(type="AO")
     a = np.empty(res * res * 4, dtype=np.float32)
     img.pixels.foreach_get(a)
