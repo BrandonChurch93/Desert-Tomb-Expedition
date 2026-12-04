@@ -586,9 +586,30 @@ export function buildBridgeGeometry(
     // Outer stepped gilded pilasters flanking the doorway
     addBox(parts, [-1.04, -2.18, -64.93], [0.16, 2.66, 0.12]);
     addBox(parts, [1.04, -2.18, -64.93], [0.16, 2.66, 0.12]);
-    // Deep Egyptian cavetto cornice & torus roll crowning the gilded surround
-    addBox(parts, [0, -0.84, -64.86], [2.28, 0.20, 0.26]);
-    addBox(parts, [0, -0.66, -64.80], [2.46, 0.16, 0.34]);
+    // Curved concave Egyptian cavetto cornice & torus roll moulding crowning the gilded surround under the sun disc (S06)
+    parts.push({
+      geometry: new THREE.CylinderGeometry(0.055, 0.055, 2.34, 8),
+      matrix: makeTransform(0, -0.94, -64.86, 0, 0, Math.PI * 0.5),
+    });
+    const cavettoShape = new THREE.Shape();
+    cavettoShape.moveTo(0, 0);
+    cavettoShape.lineTo(0.24, 0);
+    // Concave sweeping upward flare (Egyptian cavetto curve)
+    cavettoShape.quadraticCurveTo(0.28, 0.24, 0.42, 0.36);
+    cavettoShape.lineTo(0.42, 0.44);
+    cavettoShape.lineTo(0, 0.44);
+    cavettoShape.closePath();
+    const cavettoGeo = new THREE.ExtrudeGeometry(cavettoShape, {
+      depth: 2.46,
+      bevelEnabled: false,
+      curveSegments: 10,
+    });
+    cavettoGeo.translate(0, 0, -1.23);
+    // ExtrudeGeometry extrudes along +Z; rotateY(-PI/2) puts width along X and profile depth along +Z (toward bridge)
+    parts.push({
+      geometry: cavettoGeo,
+      matrix: makeTransform(0, -0.94, -65.06, 0, -Math.PI * 0.5, 0),
+    });
     // Rear gilded surround trim (keyroom/gallery-looking-back side, z = -65.96)
     addBox(parts, [-0.76, -2.2, -65.96], [0.32, 2.6, 0.08]);
     addBox(parts, [0.76, -2.2, -65.96], [0.32, 2.6, 0.08]);
@@ -637,41 +658,57 @@ export function buildBridgeGeometry(
 
     for (const p of pillars) {
       const [px, py, pz] = p.centre;
-      const radius = p.size[0] * 0.5; // 0.425 m
+      const radius = p.size[0] * 0.55; // 0.468 m fat monumental gold shaft (matching S06)
       const height = p.size[1]; // 8.0 m
       const baseY = py - height * 0.5; // -3.5 m
 
       // Plinth base
       goldParts.push({
-        geometry: new THREE.CylinderGeometry(radius * 1.12, radius * 1.22, 0.42, rSeg),
+        geometry: new THREE.CylinderGeometry(radius * 1.12, radius * 1.24, 0.42, rSeg),
         matrix: makeTransform(px, baseY + 0.21, pz),
       });
-      // Main hammered gold shaft
+      // Main fat hammered gold shaft
       goldParts.push({
-        geometry: new THREE.CylinderGeometry(radius * 0.96, radius * 1.0, height - 1.5, rSeg),
+        geometry: new THREE.CylinderGeometry(radius * 0.98, radius * 1.02, height - 1.5, rSeg),
         matrix: makeTransform(px, baseY + 0.42 + (height - 1.5) * 0.5, pz),
       });
-      // Flared lotus bell capital at the top
+      // Sculpted curved flared Egyptian lotus bell capital visible at top of bridge.test frame (y = +0.25..+1.15 m)
+      const bellPts: THREE.Vector2[] = [
+        new THREE.Vector2(radius * 1.01, 0.0),
+        new THREE.Vector2(radius * 1.07, 0.16),
+        new THREE.Vector2(radius * 1.19, 0.34),
+        new THREE.Vector2(radius * 1.36, 0.56),
+        new THREE.Vector2(radius * 1.56, 0.80),
+        new THREE.Vector2(radius * 1.62, 0.90),
+      ];
       goldParts.push({
-        geometry: new THREE.CylinderGeometry(radius * 1.48, radius * 0.98, 0.95, rSeg),
-        matrix: makeTransform(px, baseY + height - 0.62, pz),
+        geometry: new THREE.LatheGeometry(bellPts, rSeg),
+        matrix: makeTransform(px, baseY + 3.72, pz),
       });
-      // Abacus block
-      addBox(goldParts, [px, baseY + height - 0.1, pz], [radius * 2.4, 0.2, radius * 2.4]);
+      // Upper abacus block above the bell capital
+      addBox(goldParts, [px, baseY + 4.72, pz], [radius * 2.6, 0.22, radius * 2.6]);
 
       // Painted banded collar (upper shaft, framed right beside the sun disc as in S06)
       // & painted dado (lower shaft, flanking the fire bowls)
       paintedParts.push({
-        geometry: new THREE.CylinderGeometry(radius * 1.02, radius * 1.02, 1.05, rSeg),
-        matrix: makeTransform(px, baseY + 3.55, pz),
+        geometry: new THREE.CylinderGeometry(radius * 1.03, radius * 1.03, 0.92, rSeg),
+        matrix: makeTransform(px, baseY + 3.25, pz),
+      });
+      // Painted flared lotus-petal register hugging the lower bell capital
+      const paintedBellPts: THREE.Vector2[] = [
+        new THREE.Vector2(radius * 1.03, 0.0),
+        new THREE.Vector2(radius * 1.10, 0.16),
+        new THREE.Vector2(radius * 1.22, 0.36),
+        new THREE.Vector2(radius * 1.39, 0.58),
+        new THREE.Vector2(radius * 1.57, 0.80),
+      ];
+      paintedParts.push({
+        geometry: new THREE.LatheGeometry(paintedBellPts, rSeg),
+        matrix: makeTransform(px, baseY + 3.73, pz),
       });
       paintedParts.push({
-        geometry: new THREE.CylinderGeometry(radius * 1.18, radius * 1.02, 0.58, rSeg),
-        matrix: makeTransform(px, baseY + 4.35, pz),
-      });
-      paintedParts.push({
-        geometry: new THREE.CylinderGeometry(radius * 1.02, radius * 1.02, 1.15, rSeg),
-        matrix: makeTransform(px, baseY + 1.05, pz),
+        geometry: new THREE.CylinderGeometry(radius * 1.03, radius * 1.03, 1.06, rSeg),
+        matrix: makeTransform(px, baseY + 0.96, pz),
       });
     }
 
@@ -688,6 +725,28 @@ export function buildBridgeGeometry(
         'bridge_far_pillars_painted',
         { kind: 'pillar' },
       ),
+    );
+  }
+
+  // 9b. Big cracked weathered flagstones on the near ledge (matching S06 foreground, catching carried torchlight)
+  {
+    const parts: GeometryPart[] = [];
+    // Four big irregular slabs across the near threshold ledge (z in [-56.0, -54.0], top at y = -3.485 m)
+    const slabs: ReadonlyArray<{ x: number; z: number; w: number; d: number; h: number; ry: number }> = [
+      { x: -1.85, z: -55.02, w: 1.50, d: 1.88, h: 0.044, ry: 0.014 },
+      { x: -0.44, z: -55.04, w: 1.12, d: 1.84, h: 0.052, ry: -0.016 },
+      { x: 0.72, z: -54.98, w: 1.02, d: 1.86, h: 0.042, ry: 0.019 },
+      { x: 1.94, z: -55.03, w: 1.30, d: 1.85, h: 0.048, ry: -0.012 },
+    ];
+    for (const s of slabs) {
+      addBox(parts, [s.x, -3.505 + s.h * 0.5, s.z], [s.w, s.h, s.d], 0, s.ry, 0);
+    }
+    const flagGeo = mergeGeometryParts(parts);
+    disposables.push(flagGeo);
+    staticMeshes.push(
+      tagMesh(new THREE.Mesh(flagGeo, materials.bridgeDeck), 'bridge_near_flagstones', {
+        kind: 'floor',
+      }),
     );
   }
 

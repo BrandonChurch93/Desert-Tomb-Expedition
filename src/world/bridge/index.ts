@@ -486,9 +486,14 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                   mat.envMap = envMap;
                   const baseIntensity = 0.04;
                   mat.envMapIntensity = baseIntensity * lastFireFactor;
-                  // Cool-neutral weathered grey-buff limestone/sandstone (never orange-yellow wash)
-                  mat.color.setHex(0x908c86);
-                  mat.roughness = 0.94;
+                  // Replace regular ruled-joint wall map with large rough uneven-joint weathered sandstone blocks
+                  mat.map = materials.chasmWall.map;
+                  mat.normalMap = null;
+                  mat.bumpMap = materials.chasmWall.bumpMap;
+                  mat.bumpScale = 0.062;
+                  mat.roughnessMap = materials.chasmWall.roughnessMap;
+                  mat.color.setHex(0x9a948c);
+                  mat.roughness = 0.93;
                   mat.vertexColors = true;
                   mat.needsUpdate = true;
                   if (Array.isArray(mesh.material)) {
