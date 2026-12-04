@@ -26,12 +26,16 @@ height = 0.9 * ndi.gaussian_filter(lum, 1.0) / max(lum[used].mean(), 1e-3) * 0.1
 gx = ndi.sobel(height, axis=1, mode='wrap') / 8; gy = ndi.sobel(height, axis=0, mode='wrap') / 8
 n = nrm * 2 - 1; n[..., 0] -= 5.5 * gx; n[..., 1] -= 5.5 * gy
 n /= np.linalg.norm(n, axis=2, keepdims=True); wr('scorpion_normal.png', n * 0.5 + 0.5)
-tint = np.array([0.078, 0.052, 0.038], np.float32)   # near-black with a warm cast, sRGB (kit/04-LOOK: glossy black armour)
-a = alb * 1.15 + tint * (0.80 + 0.22 * broad[..., None] + 0.10 * mid[..., None]) - 0.05 * pits[..., None]
+tint = np.array([0.034, 0.031, 0.032], np.float32)   # obsidian black, no warm cast: the amber comes from the flame (kit/04-LOOK)
+a = alb * 0.42 + tint * (0.80 + 0.22 * broad[..., None] + 0.10 * mid[..., None]) - 0.012 * pits[..., None]
 a = np.where(used[..., None], a, alb); wr('scorpion_albedo.png', a)
 o = orm.copy()
 o[..., 0] = np.where(used, 0.50 + 0.50 * orm[..., 0], orm[..., 0])                                   # occlusion
-o[..., 1] = np.where(used, np.clip(0.27 + 0.42 * orm[..., 1] + 0.035 * mid + 0.16 * pits, 0.2, 0.9), orm[..., 1])   # roughness
+# roughness, from the bake's own (plates smooth, joints rough): plates and ridges 0.08-0.16, recessed joints about 0.45
+r0 = orm[..., 1]
+rough = 0.08 + 0.05 * np.clip((r0 - 0.08) / 0.12, 0, 1) + 0.34 * np.clip((r0 - 0.20) / 0.36, 0, 1) + 0.015 * mid + 0.08 * pits
+o[..., 1] = np.where(used, np.clip(rough, 0.08, 0.60), orm[..., 1])
+r_used = o[..., 1][used]; print('roughness p10/p50/p90', np.percentile(r_used, [10, 50, 90]).round(3))
 wr('scorpion_orm.png', o)
 for f in ('albedo', 'normal', 'orm'):
     x = np.asarray(Image.open(os.path.join(DST, f'scorpion_{f}.png'))).astype(np.float32) / 255

@@ -1026,7 +1026,7 @@ export class Engine {
     const torchRoot = torchAsset.root;
     handsPair.left.toolMount.add(torchRoot);
     torchRoot.visible = true;
-    torchRoot.position.set(0, -0.02, 0);
+    torchRoot.position.set(0, -0.08, 0);
     torchRoot.rotation.set(-0.20, 0.0, 0.08);
     torchAsset.update(timeS, true);
 
@@ -1034,7 +1034,7 @@ export class Engine {
     if (prybarRoot) {
       handsPair.right.toolMount.add(prybarRoot);
       prybarRoot.visible = true;
-      prybarRoot.position.set(0, 0.0, 0);
+      prybarRoot.position.set(0, -0.06, 0);
       prybarRoot.rotation.set(-0.24, -0.35, -0.10);
     }
 
@@ -1078,10 +1078,10 @@ export class Engine {
     const wristRollR = Math.cos(w * 0.5 + Math.PI) * 0.038;
 
     // Frame both hands, full lit torch (grip through flame), and forged pry bar cleanly inside 16:9
-    handsPair.left.root.position.set(-0.22 + swayX, -0.17 + bob * 0.85, -0.54);
+    handsPair.left.root.position.set(-0.22 + swayX, -0.11 + bob * 0.85, -0.54);
     handsPair.left.root.rotation.set(0.14 + wristPitchL, 0.24, -0.12 + wristRollL);
 
-    handsPair.right.root.position.set(0.22 + swayX, -0.17 + bob, -0.52);
+    handsPair.right.root.position.set(0.22 + swayX, -0.11 + bob, -0.52);
     handsPair.right.root.rotation.set(0.14 + wristPitchR, -0.24, 0.12 + wristRollR);
 
     torchAsset.update(PHASE3_STILL_TICK / this.config.clock.tickHz + phaseS, true);

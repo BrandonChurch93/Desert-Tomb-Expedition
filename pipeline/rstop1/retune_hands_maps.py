@@ -24,6 +24,20 @@ inside = core | grow
 o = orm2.astype(np.float32) / 255
 o[..., 0] = np.where(inside, 0.52 + 0.48 * o[..., 0], o[..., 0])          # occlusion lifted off the floor
 orm2 = (np.clip(o, 0, 1) * 255 + 0.5).astype(np.uint8)
+# creases: where the baked occlusion falls below its own neighbourhood (between fingers, across knuckles), the
+# skin colour is darkened and the normal steepened, so the five fingers part under a single close light
+ob = bleed(orm)[..., 0].astype(np.float32) / 255
+obs = ndi.gaussian_filter(ob, 3.0)                    # the bake's grain smoothed away first: grain here came out as speckle
+crease = np.clip((ndi.gaussian_filter(ob, 16.0) - obs) / 0.07 - 0.30, 0, 1)
+crease = ndi.gaussian_filter(crease, 1.5)
+alb2 = (np.clip(alb2.astype(np.float32) * (1 - 0.62 * crease[..., None] * inside[..., None]), 0, 255) + 0.5).astype(np.uint8)
+nn = nrm2.astype(np.float32) / 127.5 - 1; # the bake's pore grain (std 39/255 at texel scale) read as speckle under the close flame once the lit top of the
+# fist faced the eye: the grain is smoothed out of the normal, the folds (wider than a few texels) stay
+ns = np.stack([ndi.gaussian_filter(nn[..., c], 2.2) for c in range(3)], axis=2)
+nn = np.where(inside[..., None], 0.18 * nn + 0.82 * ns, nn); nn[..., :2] *= np.where(inside, 1.35, 1.0)[..., None]
+nn /= np.maximum(np.linalg.norm(nn, axis=2, keepdims=True), 1e-6)
+nrm2 = np.where(inside[..., None], (np.clip(nn * 0.5 + 0.5, 0, 1) * 255 + 0.5).astype(np.uint8), nrm2)
+print('crease share over 0.5 in core', float((crease[core] > 0.5).mean().round(3)))
 for n, a in (('hands_albedo.png', alb2), ('hands_normal.png', nrm2), ('hands_orm.png', orm2)):
     Image.fromarray(a, 'RGB').save(os.path.join(DST, n), optimize=True); print(n, os.path.getsize(os.path.join(DST, n)))
 rim = used & ~core
