@@ -1,0 +1,130 @@
+// Addendum 012's measure on the build's own skin of the alligator. Put into the repo, standing at the base commit with
+// nothing applied, as tests/creatures/zz_skin012.test.ts, run with npx vitest run tests/creatures/zz_skin012.test.ts,
+// and take it out again. It writes <manager's machine>/tmp/t012_skin.json.
+// The world, the preset, the play with no inputs, the posed skin, `between`, `inFrame` and the list of what can hide
+// the water are those of tests/creatures/alligator-judged.test.ts, copied word for word from it. What is this
+// file's own: the branch is taken three ways (not there, as the layout of the base commit has it, as addendum 012
+// lays it), and the points of the skin are counted for each, over the water line and under it.
+import { readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import type { Vec3, World, WorldState } from '../../src/walk/contract.ts';
+import type { LayoutSolid } from '../../src/walk/sources.ts';
+import { makeState, makeWorld, slotOf, stepState, stillInputs } from '../../src/walk/state.ts';
+import { add, cross, dot, sub, turned, unit } from '../../src/creatures/math.ts';
+import { systems } from '../../src/creatures/systems.ts';
+import { modelFile } from '../../src/creatures/alligator/draw.ts';
+import { ALLIGATOR, alligatorNumbers, type AlligatorSlot } from '../../src/creatures/alligator/rig.ts';
+import { skinOf } from '../../src/creatures/alligator/skin.ts';
+import { posedSkin, readSkin } from '../../src/creatures/alligator/touch.ts';
+import body from '../../src/creatures/alligator/body.json';
+import { ROOT, sources } from './hall.ts';
+
+interface Camera { picture: string; p: number[]; look_at: number[]; vfov_deg: number; picture_size: number[] }
+interface SeenArea { id: string; unit?: string; cameras?: Camera[]; water_level_y: number; solids: LayoutSolid[]; path: { p: number[]; stop_s?: number }[] }
+interface View { camera?: string; state?: { preset: string; tick: number } }
+interface Key { file: string; now?: string }
+const OF_KEY = /^world\/layout\.json, the camera of (\S+)$/;
+const areasOf = (from: typeof sources): SeenArea[] => from.layout.areas as unknown as SeenArea[];
+const turnedY = (x: number, z: number, degrees: number): [number, number] => {
+  const r = (degrees * Math.PI) / 180;
+  return [x * Math.cos(r) + z * Math.sin(r), -x * Math.sin(r) + z * Math.cos(r)];
+};
+function between(solid: LayoutSolid, from: Vec3, to: Vec3): boolean {
+  const size = solid.size ?? [0, 0, 0];
+  const a = sub(from, solid.centre as Vec3);
+  const b = sub(to, solid.centre as Vec3);
+  let enters = 0;
+  let leaves = 1;
+  const slab = (at: number, by: number, half: number): boolean => {
+    if (Math.abs(by) < Number.EPSILON) return Math.abs(at) <= half;
+    const one = (-half - at) / by;
+    const other = (half - at) / by;
+    enters = Math.max(enters, Math.min(one, other));
+    leaves = Math.min(leaves, Math.max(one, other));
+    return enters <= leaves;
+  };
+  if (solid.shape === 'box') {
+    const [ax, az] = turnedY(a[0], a[2], -(solid.turn_y_deg ?? 0));
+    const [bx, bz] = turnedY(b[0], b[2], -(solid.turn_y_deg ?? 0));
+    return slab(ax, bx - ax, size[0] / 2) && slab(a[1], b[1] - a[1], size[1] / 2) && slab(az, bz - az, size[2] / 2);
+  }
+  const dx = b[0] - a[0];
+  const dz = b[2] - a[2];
+  const qa = dx * dx + dz * dz;
+  const qb = 2 * (a[0] * dx + a[2] * dz);
+  const qc = a[0] * a[0] + a[2] * a[2] - (size[0] / 2) ** 2;
+  const root = qb * qb - 4 * qa * qc;
+  if (qa === 0 || root < 0) return false;
+  enters = Math.max(0, (-qb - Math.sqrt(root)) / (2 * qa));
+  leaves = Math.min(1, (-qb + Math.sqrt(root)) / (2 * qa));
+  return enters <= leaves && slab(a[1], b[1] - a[1], size[1] / 2);
+}
+function inFrame(camera: Camera, p: Vec3): boolean {
+  const ahead = unit(sub(camera.look_at as Vec3, camera.p as Vec3), [0, 0, -1]);
+  const right = unit(cross(ahead, [0, 1, 0]), [1, 0, 0]);
+  const up = cross(right, ahead);
+  const to = sub(p, camera.p as Vec3);
+  const far = dot(to, ahead);
+  if (far <= 0) return false;
+  const high = Math.tan((camera.vfov_deg * Math.PI) / 360);
+  const wide = (high * camera.picture_size[0]) / camera.picture_size[1];
+  return Math.abs(dot(to, right) / far) <= wide && Math.abs(dot(to, up) / far) <= high;
+}
+
+const NAME = 'Fallen branch across the planks';
+const NEW = { centre: [-0.19, -0.64, 40.36], size: [1.13, 0.12, 0.12], turn_y_deg: 33.4 };
+
+describe('skin 012', () => {
+  it('counts', () => {
+    const from = sources;
+    const config = from.config as unknown as { seed: number; clock: { tickHz: number }; look: { target: string }; views: Record<string, View>; keys: Record<string, Key> };
+    const world: World = makeWorld(from, systems);
+    const n = alligatorNumbers(world);
+    const area = areasOf(from).find((a) => a.id === n.beats.pass.area)!;
+    const views = Object.entries(config.views).flatMap(([id, view]) => {
+      const key = OF_KEY.exec(view.camera ?? '')?.[1];
+      const picture = key === undefined ? undefined : config.keys[key];
+      const camera = picture && (area.cameras ?? []).find((c) => c.picture === picture.now || c.picture === picture.file);
+      return camera && key !== undefined && view.state ? [{ id, key, camera, state: view.state }] : [];
+    });
+    const hides = areasOf(from).flatMap((a) => a.solids.filter((s) => !s.moves && s.size !== undefined && s.centre[1] + s.size[1] / 2 > area.water_level_y));
+    const laid = hides.filter((s) => s.name === NAME);
+    expect(laid.length).toBe(1);
+    const rest = hides.filter((s) => s.name !== NAME);
+    const three: Record<string, LayoutSolid[]> = { none: rest, old: [...rest, laid[0]], new: [...rest, { ...laid[0], ...NEW } as LayoutSolid] };
+    const skin = readSkin(new Uint8Array(readFileSync(resolve(ROOT, modelFile(world)))));
+    const pointsAt = (state: WorldState): Vec3[] => {
+      const animal = slotOf<AlligatorSlot>(state, ALLIGATOR).animals[0];
+      const posed = skinOf(animal, n, body);
+      return posedSkin(skin, posed.bones).map((p) => add(posed.pose.p, turned(posed.pose.q, p)));
+    };
+    const preset = views[0].state.preset;
+    const judgedTick = views[0].state.tick;
+    const first = makeState(world, config.seed, preset);
+    let state = first;
+    const out: any = { branchInFiles: { centre: laid[0].centre, size: laid[0].size, turn_y_deg: laid[0].turn_y_deg }, new: NEW, model: modelFile(world), waterY: area.water_level_y, judgedTick, preset,
+      cameras: views.map((v) => ({ view: v.id, key: v.key, p: v.camera.p, look_at: v.camera.look_at, vfov_deg: v.camera.vfov_deg, picture_size: v.camera.picture_size })),
+      hides: three.none.map((s) => s.name), ticks: {} as Record<string, unknown>, pointsAtJudged: [] as Vec3[] };
+    for (let i = 0; i < 520; i += 1) {
+      state = stepState(world, state, stillInputs(world)).state;
+      const tick = state.tick - first.tick;
+      if (tick < 440 || tick > 500) continue;
+      const animal = slotOf<AlligatorSlot>(state, ALLIGATOR).animals[0];
+      const points = pointsAt(state);
+      if (tick === judgedTick) out.pointsAtJudged = points;
+      const row: any = { deepM: animal.deepM, points: points.length, dry: points.filter((p) => p[1] > area.water_level_y).length, cams: {} };
+      for (const v of views) {
+        const cam: any = {};
+        for (const [how, solids] of Object.entries(three)) {
+          const seen = points.filter((p) => inFrame(v.camera, p) && !solids.some((s) => between(s, v.camera.p as Vec3, p)));
+          cam[how] = { dry: seen.filter((p) => p[1] > area.water_level_y).length, wet: seen.filter((p) => p[1] <= area.water_level_y).length };
+        }
+        row.cams[v.key] = cam;
+      }
+      out.ticks[tick] = row;
+    }
+    writeFileSync('<manager's machine>/tmp/t012_skin.json', JSON.stringify(out));
+    expect(out.pointsAtJudged.length).toBeGreaterThan(0);
+  }, 300000);
+});
