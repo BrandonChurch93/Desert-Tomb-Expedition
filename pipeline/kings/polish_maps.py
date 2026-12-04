@@ -3,12 +3,14 @@
 Reads each king's albedo / normal / orm from a git revision (default origin/main, so a
 second run never stacks on the first) and writes polished maps in place:
 
-  normal  unsharp on the tangent xy (crisper carved edges and face planes), plus a
-          hammered-gold dimple field and fine scratches on the metal parts only.
-  orm     R (occlusion) deepened in creases; G (roughness) broken up: polished on the
-          raised gold, rough and dusty in the creases and in the worn patches.
-  albedo  antique patina on the metal parts: bronze-brown in the creases, mottled
-          wear, and a cap on the brightest gold so hot firelight stays amber.
+  normal  form-scale sharpening on the smooth gold, fine sharpening on inlay and paint,
+          a recessed groove along every colour transition, faint hairline scratches.
+          No hammering: the gold stays smooth and burnished.
+  orm     R (occlusion) deepened in creases and in the grooves; G (roughness) on gold set
+          to satin (0.22 to 0.34, fine variation), rougher in creases and grooves.
+  albedo  every king's open gold brought to one warm rich yellow and capped so hot
+          firelight stays amber; bronze only in creases; inlay colour deepened and
+          sharpened (clamped, no halo); a dark line along every colour transition.
 
 It paints no new inlay pattern: stone inlay is whatever the bake already holds.
 
@@ -36,19 +38,23 @@ KINGS = {
 }
 
 # Calibration (one place).
-NORMAL_UNSHARP_SIGMA = 2.0
-NORMAL_UNSHARP_AMOUNT = 1.6
-HAMMER_DEPTH = 2.6        # height units; slope of the dimple field
-FINE_DEPTH = 0.9
-SCRATCH_DEPTH = 1.6
-AO_GAMMA = 1.7            # deepen occlusion
-CREASE_ALBEDO = (0.46, 0.36, 0.22)   # multiplier on gold albedo (linear) in deep creases
-WEAR_ALBEDO = (0.74, 0.66, 0.52)     # multiplier in the worn / tarnished patches
-GOLD_CAP_LINEAR = (0.78, 0.50, 0.17) # brightest allowed gold albedo (linear), rich amber
+GOLD_NORMAL_AMOUNT = 0.9   # form-scale unsharp on the smooth gold (sigma 4 texels)
+INLAY_NORMAL_AMOUNT = 1.8  # fine unsharp on inlay and paint (sigma 2 texels)
+EDGE_GAIN = 5.0            # albedo gradient (linear, per texel) to colour-transition mask
+GROOVE_DEPTH = 0.45        # groove along colour transitions (normal slope)
+INLAY_RECESS = 0.35        # inlay sits below the gold
+SCRATCH_DEPTH = 0.25       # faint hairline scratches
+AO_GAMMA = 1.5             # deepen occlusion
+CREVICE_AO = 0.6           # occlusion in the grooves
+CREVICE_ALBEDO = 0.6       # dark line in the grooves
+SATIN_ROUGH = (0.22, 0.34) # burnished satin gold, fine variation only
 ROUGH_CREASE = 0.30
-ROUGH_WEAR = 0.16
-ROUGH_POLISH = -0.05
-
+GOLD_TARGET_LINEAR = (0.74, 0.46, 0.14)  # open gold of every king: warm rich yellow
+GOLD_CAP_LINEAR = (0.78, 0.50, 0.17)     # brightest allowed gold albedo (linear)
+CREASE_ALBEDO = (0.50, 0.38, 0.22)       # multiplier on gold albedo (linear) in deep creases
+WEAR_ALBEDO = (0.90, 0.86, 0.78)         # faint broad tarnish only
+INLAY_SATURATION = 1.2
+ALBEDO_SHARPEN = 0.9
 
 def git_image(rev, path):
     data = subprocess.run(['git', 'show', f'{rev}:{path}'], check=True, capture_output=True).stdout
@@ -93,62 +99,92 @@ def polish(name, base, rev):
     ao, rough, metal = orm[..., 0], orm[..., 1], orm[..., 2]
     rgb = srgb_to_lin(alb[..., :3])
 
+    s = w / 2048.0                       # texel scale, so 4096 maps get the same feature sizes
     # Gold = metal texels whose colour is warm (red over green over blue).
     warm = (rgb[..., 0] > rgb[..., 1] * 1.05) & (rgb[..., 1] > rgb[..., 2] * 1.15)
-    gold = ndi.gaussian_filter(((metal > 0.5) & warm).astype(np.float32), 1.0)
+    gold = ndi.gaussian_filter(((metal > 0.5) & warm).astype(np.float32), 1.0 * s)
+    g3 = gold[..., None]
+
+    # Colour transitions = the walls between inlay cells, painted lines, kohl, brows, stripes.
+    sm = np.stack([ndi.gaussian_filter(rgb[..., c], 0.7 * s) for c in range(3)], -1)
+    gmag = np.zeros((h, w), dtype=np.float32)
+    for c in range(3):
+        gy_c, gx_c = np.gradient(sm[..., c])
+        gmag += gx_c * gx_c + gy_c * gy_c
+    gmag = np.sqrt(gmag) * s
+    edge = np.clip(gmag * EDGE_GAIN - 0.10, 0.0, 1.0)
+    edge = np.clip(ndi.gaussian_filter(edge, 0.8 * s) * 1.5, 0.0, 1.0)
+    # The dark line sits on the inlay side only: thin gold cell walls stay bright gold.
+    edge_dark = edge * (1.0 - gold) ** 0.5
 
     # ---- normal ----------------------------------------------------------------
     n = nor[..., :3] * 2.0 - 1.0
     nx, ny = n[..., 0], n[..., 1]
-    nx = nx + NORMAL_UNSHARP_AMOUNT * (nx - ndi.gaussian_filter(nx, NORMAL_UNSHARP_SIGMA))
-    ny = ny + NORMAL_UNSHARP_AMOUNT * (ny - ndi.gaussian_filter(ny, NORMAL_UNSHARP_SIGMA))
-    height = (HAMMER_DEPTH * noise(rng, (h, w), 5.0)
-              + FINE_DEPTH * noise(rng, (h, w), 1.3)
-              - SCRATCH_DEPTH * 6.0 * scratch_field(rng, w, 2600))
+
+    def unsharp(ch, sigma, amount):
+        return amount * (ch - ndi.gaussian_filter(ch, sigma * s))
+
+    # smooth gold: form-scale sharpening only (brow, lips, beard), no per-texel grain;
+    # inlay and painted parts: fine sharpening.
+    nx = nx + gold * unsharp(nx, 4.0, GOLD_NORMAL_AMOUNT) + (1 - gold) * unsharp(nx, 2.0, INLAY_NORMAL_AMOUNT)
+    ny = ny + gold * unsharp(ny, 4.0, GOLD_NORMAL_AMOUNT) + (1 - gold) * unsharp(ny, 2.0, INLAY_NORMAL_AMOUNT)
+    # recessed groove along every colour transition, inlay set a little below the gold,
+    # and a few faint hairline scratches on the gold. No hammering.
+    scr = scratch_field(rng, w, 900)
+    height = (-GROOVE_DEPTH * edge
+              - INLAY_RECESS * ndi.gaussian_filter(1.0 - gold, 1.5 * s)
+              - SCRATCH_DEPTH * scr * gold)
     gy, gx = np.gradient(height)
-    nx = nx - gx * 0.11 * gold
-    ny = ny + gy * 0.11 * gold           # image y runs down, tangent +Y runs up
+    nx = nx - gx * s
+    ny = ny + gy * s                     # image y runs down, tangent +Y runs up
     nz = np.maximum(n[..., 2], 0.05)
     ln = np.sqrt(nx * nx + ny * ny + nz * nz)
     n_out = np.stack([nx / ln, ny / ln, nz / ln], -1) * 0.5 + 0.5
 
-    # Crease measure: baked occlusion, plus concavity read from the normal map.
+    # Crease measure: occlusion below its own neighbourhood (so broad baked shade does not
+    # turn a whole figure brown), plus concavity read from the normal map.
     curv = np.gradient(n[..., 0], axis=1) - np.gradient(n[..., 1], axis=0)
-    curv = ndi.gaussian_filter(curv, 1.5)
-    concave = np.clip(-curv * 14.0, 0.0, 1.0)
-    # Occlusion is read against the king's own open-surface level (85th percentile on the gold),
-    # so a bake that is dark all over does not turn the whole figure brown.
-    gm0 = gold > 0.5
-    open_ao = max(float(np.percentile(ao[gm0], 85)) if gm0.any() else 1.0, 0.2)
-    crease = np.clip((open_ao - ao) / open_ao * 1.6 + concave * 0.7, 0.0, 1.0)
-    crease = ndi.gaussian_filter(crease, 0.8)
-    wear = np.clip(noise(rng, (h, w), 22.0) * 0.55 + noise(rng, (h, w), 6.0) * 0.30 - 0.15, 0.0, 1.0)
+    curv = ndi.gaussian_filter(curv, 1.5 * s)
+    concave = np.clip(-curv * 14.0 * s, 0.0, 1.0)
+    local = ndi.gaussian_filter(ao, 24.0 * s)
+    crease = np.clip((local - ao) / np.maximum(local, 0.15) * 2.2 - 0.08, 0.0, 1.0)
+    crease = np.clip(crease + concave * 0.6, 0.0, 1.0)
+    crease = ndi.gaussian_filter(crease, 0.8 * s)
+    wear = np.clip(noise(rng, (h, w), 30.0 * s) * 0.5, 0.0, 1.0)
 
     # ---- orm -------------------------------------------------------------------
-    ao_out = np.clip(ao, 0.0, 1.0) ** AO_GAMMA * (1.0 - 0.35 * concave)
-    rough_out = rough + gold * (ROUGH_CREASE * crease + ROUGH_WEAR * wear
-                                + ROUGH_POLISH * (1.0 - crease) * (1.0 - wear)
-                                + 0.035 * noise(rng, (h, w), 1.0))
-    rough_out = np.clip(rough_out, 0.06, 1.0)
+    ao_out = np.clip(ao, 0.0, 1.0) ** AO_GAMMA * (1.0 - 0.35 * concave) * (1.0 - CREVICE_AO * edge_dark)
+    satin = np.clip(0.28 + 0.025 * noise(rng, (h, w), 1.5 * s) + 0.03 * noise(rng, (h, w), 14.0 * s),
+                    SATIN_ROUGH[0], SATIN_ROUGH[1])
+    gold_rough = satin + ROUGH_CREASE * crease + 0.10 * edge + 0.12 * np.clip(scr * 3.0, 0, 1)
+    stone_rough = rough + 0.30 * edge_dark
+    rough_out = np.clip(gold * gold_rough + (1.0 - gold) * stone_rough, 0.06, 1.0)
     orm_out = orm.copy()
     orm_out[..., 0] = ao_out
     orm_out[..., 1] = rough_out
 
     # ---- albedo ----------------------------------------------------------------
     out = rgb.copy()
+    # every king's open gold is brought to the same warm rich yellow, then capped
+    open_gold = (gold > 0.9) & (crease < 0.15)
+    med = np.median(rgb[open_gold][::7], axis=0) if open_gold.sum() > 500 else np.array(GOLD_TARGET_LINEAR)
+    gain = np.clip(np.array(GOLD_TARGET_LINEAR) / np.maximum(med, 1e-3), 0.72, 2.2).astype(np.float32)
+    toned = out * gain
     cap = np.array(GOLD_CAP_LINEAR, dtype=np.float32)
-    over = np.max(out / cap, axis=-1)
-    capped = out / np.maximum(over, 1.0)[..., None]
-    # keep amber hue on the brightest gold: pull towards the cap colour as it nears the cap
-    t = np.clip((over - 0.75) / 0.6, 0.0, 1.0)[..., None] * 0.5
-    capped = capped * (1 - t) + (np.max(capped, -1, keepdims=True) / cap.max()) * cap * t
-    g3 = gold[..., None]
+    over = np.max(toned / cap, axis=-1)
+    capped = toned / np.maximum(over, 1.0)[..., None]
     out = out * (1 - g3) + capped * g3
     cm = 1.0 - crease[..., None] * (1.0 - np.array(CREASE_ALBEDO, dtype=np.float32))
     wm = 1.0 - wear[..., None] * (1.0 - np.array(WEAR_ALBEDO, dtype=np.float32))
     out = out * (1 - g3) + out * cm * wm * g3
-    # stone inlay and painted parts: crease dust only, so the colours stay deep
-    out = out * (1.0 - (1 - g3) * crease[..., None] * 0.35)
+    # inlay and paint: deeper colour, local contrast (delta clamped, so no halo), crease dust
+    mean = out.mean(-1, keepdims=True)
+    out = out * g3 + (mean + (out - mean) * INLAY_SATURATION) * (1 - g3)
+    blur = np.stack([ndi.gaussian_filter(out[..., c], 1.6 * s) for c in range(3)], -1)
+    out = out + ALBEDO_SHARPEN * np.clip(out - blur, -0.12, 0.12)
+    out = out * (1.0 - (1 - g3) * crease[..., None] * 0.30)
+    # dark recessed line on the inlay side of every colour transition
+    out = np.clip(out, 0.0, 1.0) * (1.0 - CREVICE_ALBEDO * edge_dark[..., None])
     alb_out = alb.copy()
     alb_out[..., :3] = lin_to_srgb(out)
 
@@ -168,7 +204,10 @@ def polish(name, base, rev):
           f'{rgb[gm].mean(0).round(3).tolist()} -> {out[gm].mean(0).round(3).tolist()}; '
           f'ao mean {ao.mean():.3f} -> {ao_out.mean():.3f}; '
           f'normal xy rms {np.sqrt((n[..., :2] ** 2).mean()):.4f} -> '
-          f'{np.sqrt(((n_out[..., :2] * 2 - 1) ** 2).mean()):.4f}')
+          f'{np.sqrt(((n_out[..., :2] * 2 - 1) ** 2).mean()):.4f}; '
+          f'open gold roughness p5..p95 {np.percentile(rough_out[open_gold][::7], 5):.2f}..'
+          f'{np.percentile(rough_out[open_gold][::7], 95):.2f}; groove share {(edge > 0.5).mean():.3f}; '
+          f'gold gain {gain.round(2).tolist()}')
 
 
 def main():
