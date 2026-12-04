@@ -753,6 +753,7 @@ def build():
     L_LD = bm.verts.layers.float.new("k7_ld")  # round 13, on the lids: how far above the lid line the vertex lies (in the lid's half heights)
     L_LW = bm.verts.layers.float.new("k7_lw")  # and the line's weight there (1 at the lid's middle, 0 at its corners and off the lids)
     L_EYE = bm.verts.layers.float.new("k7_eye")  # round 16: 1 the ball of an eye, 2 its upper lid, 3 its lower lid (for the measures; the bake does not read it)
+    L_ALM = bm.verts.layers.float.new("k7_alm")  # round 19: 1 on every vertex of an eye's almond (for the faces' turn at the end)
     bvh_body = BVHTree.FromBMesh(bm_h)
 
     # --- eyes: lidded balls set in the openings (gold, carved, no pupil: the sheet's eyes are nearly shut) ---
@@ -781,6 +782,8 @@ def build():
         if EYE_OPEN > 0.0:
             bm.verts.ensure_lookup_table()
             new_l = [v_ for v_ in bm.verts if v_ not in old_v]
+            for v_ in new_l:
+                v_[L_ALM] = 1.0
             for v_ in new_l:
                 if v_.co.y >= y_c:
                     continue
@@ -1669,6 +1672,16 @@ def build():
             if f_.normal.dot(q_best) < 0.0:
                 turned.append(f_)
                 n_facets_turned += 1
+    # round 19: the almonds are open sheets too since their hidden faces went, and laid flush they lie nearly flat on the skin: the
+    # rule turned them inside out (the world drew no eye, the clay did). Each of their faces looks to the front (-y here).
+    n_alm = n_alm_turned = 0
+    for f_ in bm.faces:
+        if all(w_[L_ALM] > 0.5 for w_ in f_.verts):
+            n_alm += 1
+            if f_.normal.y > 0.0:
+                turned.append(f_)
+                n_alm_turned += 1
+    print("FACES_TURNED the eyes' almonds: %d of %d turned to the front" % (n_alm_turned, n_alm))
     if turned:
         bmesh.ops.reverse_faces(bm, faces=turned)
     print("FACES_TURNED the neck band looked up by %.3f (area mean of the normal's up-part): %s; blade facets turned %d of %d"

@@ -21,7 +21,7 @@ HAMMER_SIZE = float(os.environ.get("K7_HAMMER_SIZE", "0.85"))  # metres the gold
                     # (2.4 mm) is 6 px of the picture. Round 13, take 2: 0.40 m (13 hammer facets across, 31 mm each: they read as scales beside
                     # the sheet's brushed gold). Round 12, take 1: 1.5 m.
 _T4 = "take4" in os.path.basename(GEN["gold_hammer"])
-FINE_OVER, FINE_SOFT = float(os.environ.get("K7_FINE_OVER", "20.0" if _T4 else "40.0")), float(os.environ.get("K7_FINE_SOFT", "2.0" if _T4 else "3.0"))
+FINE_OVER, FINE_SOFT = float(os.environ.get("K7_FINE_OVER", "16.0" if _T4 else "40.0")), float(os.environ.get("K7_FINE_SOFT", "2.0" if _T4 else "3.0"))
 # round 19: the marks made longer across with their rows left where they are: the height is softened across alone by FINE_ACROSS px
 # more (a pixel is 0.415 mm on the figure), before its own blur is taken off; the sheet is laid 1 to 1 again (HAMMER_ACROSS 1.0)
 FINE_ACROSS = float(os.environ.get("K7_FINE_ACROSS", "3.5" if _T4 else "0.0"))
@@ -97,6 +97,8 @@ def hammer_tile(arr):
     # facets' share 0.240, marks 6.6 across and 6.2 up mm (the sheet: 0.233, 8.1, 6.0; measure_gold_grain.py on the maps still).
     # round 18: the sheet is drawn out sideways on the figure by 1.23 (bake_king7.py, HAMMER_ACROSS); the dents' rows then enter the
     # 20 to 45 mm band (facets' share 0.382 at 22 px), so the blur is taken over 15 px: 0.318, marks 7.3 across and 6.3 up mm.
+    # round 19: laid 1 to 1 again; the height softened across alone by 3.5 px more and less its blur over 16 px (20 px: facets' share
+    # 0.280, marks 7.9 and 6.1 mm, swing 0.0551): facets' share 0.225, marks 7.4 across and 5.7 up mm, swing 0.0618.
     fine = relief(arr, FINE_OVER, FINE_SOFT, FINE_ACROSS)
     broad = relief(arr, 400.0, BROAD_SOFT)
     rub = np.clip(0.5 + 0.6 * (fine - 0.5) + 0.7 * (broad - 0.5), 0.0, 1.0)
