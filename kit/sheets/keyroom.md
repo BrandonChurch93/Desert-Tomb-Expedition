@@ -91,3 +91,18 @@ All layout solids in Area `6` plus inventory mechanisms, lighting, and atmospher
 
 - **Project rough budgets (`config/showcase.json`, `budgets.rough`):** `<= 200,000` triangles, `<= 100` draw calls, `<= 256 MB` textures.
 - **Unit `keyroom` targets:** `<= 35,000` triangles, `<= 35` draw calls, `<= 32 MB` textures (deterministic across `rough`, `preview`, and `film` tiers).
+
+## Look round 1 (Dec 4, 2026; staging in code, stand-in)
+
+What the unit draws since look round 1 (`src/world/keyroom/look.ts` holds the numbers). Where this section and the sections above differ, this section says what stands in the code; the parts' states in `parts/PARTS.json` are unchanged (all `stand-in`).
+
+- **Firelight:** the two wall torches take the gallery's fire colour (`config/look.json`, `galleryLighting.flameColorLinear`), not `#ff8c2e`; strength `fires.kinds.wallTorch` × `torchLift`. Each light sits in its own fire, `fireLightOutM` out from the wall and `fireLightUpM` above the head.
+- **Stone:** the Blender-made shell, door frames, slab and the pedestal carry a cool tint over their ochre sets, the floor a darker one (clones; the shared materials are not changed).
+- **Slab's shadow:** worked out in the stone's shader from the slab's box and the two fires (the scene draws no shadow maps). It dims the direct light on shell, door frames and pedestal by the share the slab stops; with both fires out it does nothing.
+- **Pedestal:** one rough-hewn block `0.8 × 1.0 × 0.8 m`, no cornice, no plate; the key leans on two small bronze rests with its face to the way in (S07).
+- **Spikes:** `9 × 5 = 45` slender spikes (collar, band, shank, point) in dark green bronze; S07 shows more.
+- **Doors:** plain rough slabs in the slab's stone; the gilded leaves the mechanism layer hangs on them are hidden inside the unit (`keepLook`).
+- **Far wall, gallery face:** `keyroom_far_wall_gallery_face` closes the near end of Area `7` with a housing for the raised far door (`KEYROOM_LOOK.galleryFaceWall`).
+- **Torches:** wall strap, two rings on arms, drip cup, leaning tapered shaft, cloth-bound head; flames × `flameScale`.
+- **Air:** fine hanging dust in the fire's colour and soft dust before the far door, both drawn only while the torches burn.
+- **Not reached:** the slab's front face in frame at `keyroom.test` (by `world/layout.json` it is above the frame), S07's spike count, the right wall torch in frame, block stone as rough as S07's.
