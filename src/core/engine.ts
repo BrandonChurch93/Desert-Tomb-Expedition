@@ -1967,7 +1967,9 @@ export class Engine {
         this.scene.fog = prevFog;
       }
     } else {
+      const campUnit = this.campLookOn ? this.blockout?.campUnit : undefined;
       pixels = this.sampler.draw(this.jitters, (j, target) => {
+        campUnit?.setSunSample(j.index, j.count);
         this.placeBlockoutCamera();
         cam.setViewOffset(w, h, j.pixel[0], j.pixel[1], w, h);
         this.renderer.setRenderTarget(target);
@@ -1979,6 +1981,7 @@ export class Engine {
           trisASample = counts.render.triangles - trisBefore;
         }
       }, true, read);
+      campUnit?.setSunSample(0, 1);
     }
 
     const time = this.walkSim ? this.walkSim.state.tick : 0;

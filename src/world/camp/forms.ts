@@ -39,6 +39,8 @@ class TriSoup {
   readonly nor: number[] = [];
   readonly col: number[] = [];
   readonly uv: number[] = [];
+  /** written to the colour's second channel of the triangles that follow */
+  tone = 0.5;
   private readonly a = new THREE.Vector3();
   private readonly b = new THREE.Vector3();
   private readonly n = new THREE.Vector3();
@@ -50,7 +52,7 @@ class TriSoup {
     this.n.normalize();
     this.pos.push(p0[0], p0[1], p0[2], p1[0], p1[1], p1[2], p2[0], p2[1], p2[2]);
     for (let k = 0; k < 3; k++) this.nor.push(this.n.x, this.n.y, this.n.z);
-    this.col.push(c0, c0, c0, c1, c1, c1, c2, c2, c2);
+    this.col.push(c0, this.tone, 1, c1, this.tone, 1, c2, this.tone, 1);
     this.uv.push(0, 0, 0, 0, 0, 0);
   }
   quad(p0: readonly number[], p1: readonly number[], p2: readonly number[], p3: readonly number[], c0 = 1, c1 = 1, c2 = 1, c3 = 1): void {
@@ -82,16 +84,28 @@ export const CAMP_CLIFF_FACE = {
 } as const;
 
 export const CAMP_CLIFF_FORM = {
-  towerWidthM: [3.5, 9.0] as const,
-  towerDepthM: [1.6, 5.6] as const,
-  towerTopM: [9.0, 28.0] as const,
+  /** the tall masses standing back */
+  massWidthM: [5.5, 12.0] as const,
+  massDepthM: [1.0, 3.6] as const,
+  massTopM: [13.0, 29.0] as const,
+  /** the lower buttresses and towers before them */
+  towerWidthM: [3.0, 7.5] as const,
+  towerDepthM: [4.2, 8.5] as const,
+  towerTopM: [4.5, 11.5] as const,
+  buttressShare: 0.62,
   cleftWidthM: [0.6, 1.5] as const,
   ledgeStepsEach: [2, 4] as const,
   talusHeightM: 2.6,
+  shoulderAtM: [3.2, 9.5] as const,
+  /** beds: level courses that stand out and draw back by turns up the face */
+  bedHeightM: 1.25,
+  bedReliefM: 0.42,
   /** within this distance of the gap the masses flatten into the face, so the way to the mouth stays clear */
-  clearOfGapM: 8.0,
+  clearOfGapM: 4.6,
+  /** the loaded cliff mesh stands up to 3.6 m out of the layout's face (measured from camp_hero.glb): the masses stand before it */
+  standOutM: 3.7,
   fallenBlocks: 70,
-  colStepM: 0.4,
+  colStepM: 0.32,
 } as const;
 
 interface Tower {
@@ -101,6 +115,10 @@ interface Tower {
   readonly top: number;
   readonly ledges: readonly (readonly [number, number])[];
   readonly id: number;
+  /** how far the flat front looks to one side */
+  readonly slant: number;
+  /** the mass's own shade of red (0 dark, 1 light) */
+  readonly tone: number;
 }
 
 /**
@@ -118,59 +136,82 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
   const range = (a: number, b: number) => a + (b - a) * rnd();
 
   for (const side of [-1, 1] as const) {
-    const towers: Tower[] = [];
-    let s = F.halfGapM + 0.35;
-    let id = 0;
-    while (s < F.lengthEachSideM + F.halfGapM) {
-      const w = Math.min(range(C.towerWidthM[0], C.towerWidthM[1]), F.lengthEachSideM + F.halfGapM - s + 0.5);
-      const steps = Math.round(range(C.ledgeStepsEach[0], C.ledgeStepsEach[1]));
-      const top = range(C.towerTopM[0], C.towerTopM[1]);
-      const ledges: [number, number][] = [];
-      for (let k = 0; k < steps; k++) ledges.push([range(1.8, Math.max(3, top - 1.5)), range(0.1, 0.22)]);
-      towers.push({ a: s, w, p: range(C.towerDepthM[0], C.towerDepthM[1]), top, ledges, id: id++ + (side > 0 ? 100 : 0) });
-      s += w + range(C.cleftWidthM[0], C.cleftWidthM[1]);
-    }
-    const shape = (sAbs: number, hy: number): { p: number; open: number } => {
-      let q = 0;
-      let tw: Tower | null = null;
-      for (const t of towers) {
-        if (sAbs >= t.a && sAbs <= t.a + t.w) {
-          tw = t;
-          break;
-        }
+    // two ranks: tall masses standing back, and lower, deeper buttresses before them (their tops show against the masses)
+    const rank = (widthM: readonly [number, number], depthM: readonly [number, number], topM: readonly [number, number], share: number, idBase: number): Tower[] => {
+      const list: Tower[] = [];
+      let s = F.halfGapM + 0.35 + (idBase > 0 ? range(0.5, 3) : 0);
+      let id = idBase + (side > 0 ? 100 : 0);
+      while (s < F.lengthEachSideM + F.halfGapM) {
+        const w = Math.min(range(widthM[0], widthM[1]), F.lengthEachSideM + F.halfGapM - s + 0.5);
+        const steps = Math.round(range(C.ledgeStepsEach[0], C.ledgeStepsEach[1]));
+        const top = range(topM[0], topM[1]);
+        const ledges: [number, number][] = [];
+        // a wide shoulder low on the mass, then narrower ledges higher up
+        ledges.push([range(C.shoulderAtM[0], Math.min(C.shoulderAtM[1], top * 0.7)), range(0.3, 0.5)]);
+        for (let k = 0; k < steps; k++) ledges.push([range(1.8, Math.max(3, top - 1.5)), range(0.07, 0.16)]);
+        if (rnd() < share) list.push({ a: s, w, p: range(depthM[0], depthM[1]), top, ledges, id: id, slant: range(-0.55, 0.55), tone: rnd() });
+        id++;
+        s += w + range(C.cleftWidthM[0], C.cleftWidthM[1]) * (share < 1 ? 2.5 : 1);
       }
-      let body = 0;
-      if (tw) {
+      return list;
+    };
+    const ranks = [rank(C.massWidthM, C.massDepthM, C.massTopM, 1, 0), rank(C.towerWidthM, C.towerDepthM, C.towerTopM, C.buttressShare, 40)];
+    const shape = (sAbs: number, hy: number): { p: number; open: number; tone: number } => {
+      let best = 0;
+      let bestOpen = 0;
+      let tone = 0.35;
+      for (const towers of ranks) {
+        let tw: Tower | null = null;
+        for (const t of towers) {
+          if (sAbs >= t.a && sAbs <= t.a + t.w) {
+            tw = t;
+            break;
+          }
+        }
+        if (!tw) continue;
         const u = (sAbs - tw.a) / tw.w;
-        const e = Math.min(0.45, 0.55 / tw.w);
-        q = sstep(0, e, u) * sstep(0, e, 1 - u) * (0.86 + 0.14 * Math.sin(Math.PI * u));
+        // square shoulders (blocks of rock, not folds of a curtain) and a flat front that looks a little to one side
+        const e = Math.min(0.2, 0.3 / tw.w);
+        const q = sstep(0, e, u) * sstep(0, e, 1 - u);
         let l = 1;
         for (const [hk, dk] of tw.ledges) l -= dk * sstep(hk, hk + 0.3, hy);
-        const topped = 1 - sstep(tw.top - 0.5, tw.top, hy);
-        body = tw.p * Math.max(0.25, l) * topped;
+        const topped = 1 - sstep(tw.top - 0.4, tw.top, hy + 0.5 * (vnoise(sAbs * 0.9, tw.id, seed + 39) - 0.5));
+        let body = tw.p * Math.max(0.2, l) * topped * (1 + tw.slant * (u - 0.5));
         body += 0.5 * (fbm(sAbs * 0.33 + side * 13, hy * 0.45, seed + 31) - 0.5) + 0.16 * (vnoise(sAbs * 1.7, hy * 1.9, seed + 37) - 0.5);
         body -= 0.2 * sstep(0.55, 0.75, vnoise(hy / 0.9 + tw.id * 3.1, tw.id * 1.3, seed + 41)) * topped;
+        // beds: each course of the mass stands out or draws back as a whole (undercut ledges, level shadows)
+        const course = Math.floor(hy / C.bedHeightM + 0.35 * vnoise(sAbs * 0.12, tw.id * 2.3, seed + 43));
+        const courseRnd = h2(course, tw.id, seed + 47);
+        body += C.bedReliefM * (courseRnd - 0.5) * 2 * topped;
         body = Math.max(0, body) * q;
+        if (body > best) {
+          best = body;
+          bestOpen = q * (0.35 + 0.65 * sstep(0.2, 1.6, body));
+          tone = Math.min(1, Math.max(0, 0.2 + 0.6 * tw.tone + 0.45 * (courseRnd - 0.5)));
+        }
       }
       const clear = sstep(F.halfGapM + 0.35, C.clearOfGapM, sAbs);
       const talus = Math.max(0, C.talusHeightM - hy) * 0.8 * (0.45 + 1.1 * fbm(sAbs * 0.21 + side * 5, 1.7, seed + 51));
-      return { p: 0.14 + (body + talus) * clear, open: 0.22 + 0.78 * Math.min(1, q * (0.35 + 0.65 * sstep(0.2, 1.6, body))) + 0.25 * sstep(0, 1.2, talus * clear) };
+      return { p: 0.14 + (C.standOutM + best + talus) * clear, open: 0.22 + 0.78 * Math.min(1, bestOpen) + 0.25 * sstep(0, 1.2, talus * clear), tone };
     };
     const cols: number[] = [];
     for (let v = F.halfGapM + 0.35; v <= F.lengthEachSideM + F.halfGapM + 0.001; v += C.colStepM) cols.push(v);
     const rows: number[] = [];
-    for (let hy = -0.4; hy < 12; hy += 0.4) rows.push(hy);
-    for (let hy = 12; hy <= F.heightM + 0.001; hy += 0.9) rows.push(hy);
+    for (let hy = -0.4; hy < 15.9; hy += 0.4) rows.push(hy);
+    for (let hy = 16; hy <= F.heightM + 0.001; hy += 0.8) rows.push(hy);
     const pts: number[][][] = [];
     const opn: number[][] = [];
+    const tns: number[][] = [];
     for (let i = 0; i < cols.length; i++) {
       pts.push([]);
       opn.push([]);
+      tns.push([]);
       for (let j = 0; j < rows.length; j++) {
         const r = shape(cols[i], rows[j]);
         const sx = side * cols[i];
         pts[i].push([F.gap[0] + F.along[0] * sx + F.out[0] * r.p, floorY + rows[j], F.gap[1] + F.along[1] * sx + F.out[1] * r.p]);
         opn[i].push(Math.min(1, r.open));
+        tns[i].push(r.tone);
       }
     }
     for (let i = 0; i + 1 < cols.length; i++) {
@@ -179,7 +220,13 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
         const b = pts[i + 1][j];
         const c = pts[i + 1][j + 1];
         const d = pts[i][j + 1];
-        if (side > 0) soup.quad(b, a, d, c, opn[i + 1][j], opn[i][j], opn[i][j + 1], opn[i + 1][j + 1]);
+        // the split of each quad turns by a seeded coin, so the facets make no ruled pattern
+        const turnSplit = h2(i, j, seed + 61) < 0.5;
+        soup.tone = tns[i][j];
+        if (side > 0) {
+          if (turnSplit) soup.quad(a, d, c, b, opn[i][j], opn[i][j + 1], opn[i + 1][j + 1], opn[i + 1][j]);
+          else soup.quad(b, a, d, c, opn[i + 1][j], opn[i][j], opn[i][j + 1], opn[i + 1][j + 1]);
+        } else if (turnSplit) soup.quad(b, c, d, a, opn[i + 1][j], opn[i + 1][j + 1], opn[i][j + 1], opn[i][j]);
         else soup.quad(a, b, c, d, opn[i][j], opn[i + 1][j], opn[i + 1][j + 1], opn[i][j + 1]);
       }
     }
@@ -193,8 +240,9 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
   for (let i = 0; i < C.fallenBlocks; i++) {
     const side = rnd() < 0.5 ? -1 : 1;
     const sAbs = range(5.5, F.lengthEachSideM);
-    const out = range(1.2, 6.5) * (0.5 + 0.5 * rnd());
+    const out = C.standOutM + range(1.2, 7.5) * (0.5 + 0.5 * rnd());
     const size = 0.3 + 1.3 * Math.pow(rnd(), 2.2);
+    soup.tone = rnd();
     const x = F.gap[0] + F.along[0] * side * sAbs + F.out[0] * out;
     const z = F.gap[1] + F.along[1] * side * sAbs + F.out[1] * out;
     m.compose(
@@ -301,6 +349,7 @@ export const CAMP_TENT_CLOTH = {
   foldDepthM: 0.03,
   wallFoldM: 0.035,
   wallHeightM: 0.92,
+  weaveTilePerM: 0.42,
   /** where the pulled-aside door flap is tied in a bunch (tent's own frame: x across the gable, y up, z out of the door) */
   tieAt: [1.02, -0.38, 0.12] as const,
 } as const;
@@ -432,7 +481,30 @@ export function buildCampTentCloth(seed: number): THREE.BufferGeometry {
   });
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2));
+  // the canvas weave laid in metres (the cloth has no seams to follow yet), and the cloth's dirt per vertex:
+  // darker and browner toward the sand, water stains running down from the ridge and the eaves, blotches
+  const nVert = pos.length / 3;
+  const uv = new Float32Array(nVert * 2);
+  const col = new Float32Array(nVert * 3);
+  const floorY = CAMP_BOUNDS.floorLevel;
+  for (let i = 0; i < nVert; i++) {
+    const x = pos[i * 3];
+    const y = pos[i * 3 + 1];
+    const z = pos[i * 3 + 2];
+    uv[i * 2] = (x * cyw - z * syw) * T.weaveTilePerM + z * 0.07;
+    uv[i * 2 + 1] = y * T.weaveTilePerM + (x * syw + z * cyw) * T.weaveTilePerM;
+    const up = y - floorY;
+    const foot = 1 - sstep(0.0, 0.75, up);
+    const run = vnoise((x + z) * 2.6, 3.3, seed + 71);
+    const streak = sstep(0.5, 0.85, run) * (0.35 + 0.65 * vnoise((x + z) * 2.6, up * 0.9, seed + 73));
+    const blotch = fbm(x * 0.9 + 4, (z + up) * 0.9, seed + 79);
+    const dirt = Math.min(1, 0.55 * foot + 0.3 * streak + 0.42 * sstep(0.45, 0.8, blotch));
+    col[i * 3] = 1 - 0.36 * dirt;
+    col[i * 3 + 1] = 1 - 0.43 * dirt;
+    col[i * 3 + 2] = 1 - 0.52 * dirt;
+  }
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   g.setIndex(idx);
   g.computeVertexNormals();
   g.computeBoundingBox();

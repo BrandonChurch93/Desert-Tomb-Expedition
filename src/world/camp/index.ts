@@ -66,6 +66,8 @@ export interface CampUnitResult {
   readonly refreshLookLevels: () => number;
   /** Plain grey clay: the dust and glare sheets hidden, for a look at the large forms alone. */
   readonly setClay: (on: boolean) => void;
+  /** One sample of a still: the sun's place on its own disc (index of count); (0, 1) puts it back in the middle. */
+  readonly setSunSample: (index: number, count: number) => void;
   readonly sunLight: THREE.DirectionalLight;
   readonly skyLight: THREE.HemisphereLight;
   readonly assetsReady: Promise<LoadedCampHeroUnit | null>;
@@ -108,7 +110,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   // Camp look round 1: the table's top is weathered grey-brown in `S01`, not pale plank.
   materials.tableWood.color.multiplyScalar(0.62);
   // Crate and pole wood: sun-bleached grey-brown as in `S01` (the seeded plank texture alone reads orange in this light).
-  materials.crateWood.color.setRGB(1.5, 1.65, 1.95);
+  materials.crateWood.color.setRGB(0.8, 0.9, 1.08);
   materials.woodPole.color.multiply(new THREE.Color().setRGB(1.3, 1.5, 1.8));
   // Canvas a shade deeper so the sunlit roof does not burn out under the low sun.
   materials.tentCanvas.color.multiply(new THREE.Color().setRGB(0.54, 0.46, 0.38));
@@ -123,6 +125,9 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   // Camp look round 2: the tent's cloth as it hangs (sagging ridge, folds, a flap tied aside) in place of the flat planes.
   tent.canvas.dispose();
   tent.canvas = buildCampTentCloth(seed);
+  materials.tentCanvas.vertexColors = true;
+  // seen through the door: the cloth's own inside in its shade, not a dark panel (the liner box stays, lifted from black)
+  materials.tentInterior.color.setHex(0x5a4634);
   const crates = buildCratesAndCansGeometry(tier, rng);
   const tableProps = buildMapTableAndPropsGeometry(tier);
   const haze = buildDesertHazeGeometry(tier, rng);
@@ -493,6 +498,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   const hazeBase = materials.desertHaze.color.clone();
   const motesBase = materials.dustMotes.color.clone();
   let clayOn = false;
+  const rockMaterials: THREE.MeshStandardMaterial[] = [massRockMat];
   let lookOn = false;
   /** The camp's look on: the low sun and its sky from `CAMP_LIGHT_SPEC.look`, glare and blowing sand shown. Off: the walk's lights. */
   const setLook = (on: boolean): void => {
@@ -508,6 +514,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     skyLight.groundColor.setHex(skySpec.groundColor);
     skyLight.intensity = skySpec.strength;
     for (const m of lookMeshes) m.visible = on && !(clayOn && sheetMeshes.includes(m));
+    for (const rm of rockMaterials) (rm.userData.campRockUniforms as { uRockDeep: { value: number } }).uRockDeep.value = on ? 1 : 0;
     refreshLookLevels();
   };
   const refreshLookLevels = (): number => {
@@ -523,6 +530,17 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     materials.desertHaze.color.copy(hazeBase).multiplyScalar(dustLevel);
     materials.dustMotes.color.copy(motesBase).multiplyScalar(dustLevel);
     return dustLevel;
+  };
+  // Soft shadows that widen with their length: each sample of a still sees the sun from its own point on its disc.
+  const sunSide = new THREE.Vector3().crossVectors(sunDir, new THREE.Vector3(0, 1, 0)).normalize();
+  const sunUp = new THREE.Vector3().crossVectors(sunSide, sunDir).normalize();
+  const setSunSample = (index: number, count: number): void => {
+    if (!lookOn) return;
+    sunLight.position.copy(lookSunPos);
+    if (count <= 1) return;
+    const r = Math.tan(CAMP_LOOK.sunSoftDeg * DEG2RAD) * sunDist * Math.sqrt((index + 0.5) / count);
+    const a = index * 2.399963;
+    sunLight.position.addScaledVector(sunSide, r * Math.cos(a)).addScaledVector(sunUp, r * Math.sin(a));
   };
   const setClay = (on: boolean): void => {
     clayOn = on;
@@ -682,6 +700,8 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
       const baked = cliffMeshHero.material as THREE.MeshStandardMaterial;
       const rockMat = createCampRedRockMaterial(baked.normalMap ?? null, sunDir);
       cliffMeshHero.material = rockMat;
+      rockMaterials.push(rockMat);
+      (rockMat.userData.campRockUniforms as { uRockDeep: { value: number } }).uRockDeep.value = lookOn ? 1 : 0;
       // The layout's 30 m cliff stands between the camp and the low sun; in `S01` the camp is in full sun.
       // The cliff therefore throws no shadow here (said in the report as a cheat of this round).
       cliffMeshHero.castShadow = false;
@@ -742,6 +762,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     setLook,
     refreshLookLevels,
     setClay,
+    setSunSample,
     sunLight,
     skyLight,
     assetsReady,
