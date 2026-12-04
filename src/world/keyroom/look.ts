@@ -19,11 +19,11 @@ export const KEYROOM_LOOK_COBWEB_LINEAR: readonly [number, number, number] = GAL
  */
 export const KEYROOM_LOOK = {
   /** Lift on the torches' light (fires.kinds.wallTorch gives 3.6): the still measured a third darker than S07. */
-  torchLift: 2.8,
+  torchLift: 2.3,
   patinaMetalness: 0.22,
   patinaRoughness: 0.62,
   /** Cool grey-tan over the Blender-made ochre stone, so firelit stone reads pale gold as in S07, not orange. */
-  stoneTint: 0xc0dcec,
+  stoneTint: 0xbad0dc,
   slabTint: 0xbcd6ee,
   pedestalTint: 0xb6d4f2,
   /** Dark sea-green over the bronze sheet for the spikes, the key and the gears made in code. */
@@ -46,16 +46,16 @@ export const KEYROOM_LOOK = {
   /** The floor and the fixed ceiling of the shell (its slab stone): S07's floor is dark brown flagstone. */
   floorTint: 0x7c8c98,
   /**
-   * Where a torch's light sits in its own fire: out from the wall and up from the head (m). At the head itself,
-   * 0.1 m from the wall, the wall behind burnt out to white and the flame drew on white, unseen.
+   * Where a torch's light sits in its own fire: out from the wall and up from the head (m). It stays below the
+   * slab's underside at rest (-1.2): 0.16 m up it stood above that plane and the underside and the spikes went black.
    */
   /**
    * A fire is a body, not a point: stone nearer than this to a torch's fire takes d²/(d²+r²) of the point light's
    * strength (m), so the wall behind a torch glows and does not burn out to white.
    */
-  fireBodyRadiusM: 0.9,
-  fireLightOutM: 0.06,
-  fireLightUpM: 0.16,
+  fireBodyRadiusM: 0.7,
+  fireLightOutM: 0.12,
+  fireLightUpM: 0.02,
   /** The key leans on its two rests with its face toward the way in, as S07 shows it (radians from flat). */
   keyLeanRad: 0.95,
   /**

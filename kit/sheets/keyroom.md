@@ -96,7 +96,7 @@ All layout solids in Area `6` plus inventory mechanisms, lighting, and atmospher
 
 What the unit draws since look round 1 (`src/world/keyroom/look.ts` holds the numbers). Where this section and the sections above differ, this section says what stands in the code; the parts' states in `parts/PARTS.json` are unchanged (all `stand-in`).
 
-- **Firelight:** the two wall torches take the gallery's fire colour (`config/look.json`, `galleryLighting.flameColorLinear`), not `#ff8c2e`; strength `fires.kinds.wallTorch` × `torchLift`. Each light sits in its own fire, `fireLightOutM` out from the wall and `fireLightUpM` above the head.
+- **Firelight:** the two wall torches take the gallery's fire colour (`config/look.json`, `galleryLighting.flameColorLinear`), not `#ff8c2e`; strength `fires.kinds.wallTorch` × `torchLift`. Each light sits in its own fire, `fireLightOutM` out from the wall and `fireLightUpM` above the head. Stone nearer a fire than `fireBodyRadiusM` takes less of it (a fire is a body, not a point), so the wall behind a torch does not burn out. The slab's own shadow from both fires is worked out in the stone's shader (the scene draws no shadow maps).
 - **Stone:** the Blender-made shell, door frames, slab and the pedestal carry a cool tint over their ochre sets, the floor a darker one (clones; the shared materials are not changed).
 - **Slab's shadow:** worked out in the stone's shader from the slab's box and the two fires (the scene draws no shadow maps). It dims the direct light on shell, door frames and pedestal by the share the slab stops; with both fires out it does nothing.
 - **Pedestal:** one rough-hewn block `0.8 × 1.0 × 0.8 m`, no cornice, no plate; the key leans on two small bronze rests with its face to the way in (S07).
