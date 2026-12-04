@@ -703,14 +703,6 @@ export function createGalleryEnvCapture(
     renderer.setRenderTarget(prevTarget);
     const viewport = (camera as THREE.PerspectiveCamera & { viewport?: THREE.Vector4 }).viewport;
     if (viewport !== undefined) renderer.state.viewport(viewport);
-    // the capture's own drawings ran the scene's before-render hook (the room culler) with the capture's eye, which
-    // stands in the gallery: run it again for the eye of the frame being drawn, so the frame ends as it began
-    (scene.onBeforeRender as unknown as (r: THREE.WebGLRenderer, s: THREE.Scene, c: THREE.Camera, t: unknown) => void)(
-      renderer,
-      scene,
-      camera,
-      prevTarget,
-    );
     capturing = false;
   };
 

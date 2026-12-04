@@ -22,7 +22,7 @@ export const GALLERY_POLISH = {
   /** Share of a live light's diffuse (the walker's torch) the floor and sand keep. */
   floorLiveDiffuseShare: 1.8,
   /** The sand heap's own share of a live light (round 19: measured in the dark state, hands.test). */
-  moundLiveShare: 0.5,
+  moundLiveShare: 0.35,
   /** Colour over the floor's and the sand's maps: warmer and deeper than the pale stone as painted. */
   floorTint: [0.8, 0.6, 0.42] as readonly [number, number, number],
   sandTint: [0.86, 0.66, 0.46] as readonly [number, number, number],
@@ -73,18 +73,18 @@ export const GALLERY_POLISH = {
   foreFillStrength: 1.25,
   foreFillReachM: 9.0,
   /** Side fills: the bays' firelight thrown back on the near floor, plinth fronts and columns left and right. */
-  sideFillAt: [3.0, -1.4, -71.9] as readonly [number, number, number],
-  sideFillStrength: 0.9,
+  sideFillAt: [3.3, -2.5, -72.6] as readonly [number, number, number],
+  sideFillStrength: 1.7,
   sideFillReachM: 7.5,
   /** The right side fill's share of the left's (the right mid cell measured too bright and too warm in both views). */
-  sideFillRightShare: 0.3,
+  sideFillRightShare: 0.8,
   /** Low amber glow on the nearest flagstones, just short of the frame's foot: place, strength, reach (m). */
   footGlowAt: [0, -2.6, -74.7] as readonly [number, number, number],
-  footGlowStrength: 2.7,
+  footGlowStrength: 2.4,
   footGlowReachM: 4.6,
   /** The hot streak down a lit torch's own pillar: strength, how tight across the shaft, the height it is hottest at. */
-  pillarStreakStrength: 1.1,
-  pillarStreakTight: 12.0,
+  pillarStreakStrength: 1.8,
+  pillarStreakTight: 36.0,
   pillarStreakY: -0.9,
   /** King 2's torso: where bright light is pressed down, the radius (m) and how hard. */
   king2ClampAt: [-3.85, -1.3, -78.9] as readonly [number, number, number],
@@ -264,7 +264,7 @@ export function applyGalleryGrounding(
         float galleryLiveFar = max( smoothstep( 75.6, 78.6, - vGalleryPoolPos.z ), 0.8 * smoothstep( 1.5, 2.9, abs( vGalleryPoolPos.x ) ) );
         float galleryLive = mix( uPoolShape.w, 0.45, galleryLiveFar ) * galleryContact * galleryCorner;
         // round 20: past the lit bays the floor falls away towards the dark end
-        galleryGround *= galleryContact * galleryFore * mix( 1.0, 0.7, smoothstep( 78.5, 84.5, - vGalleryPoolPos.z ) );`;
+        galleryGround *= galleryContact * galleryFore * mix( 1.0, 0.5, smoothstep( 77.5, 83.0, - vGalleryPoolPos.z ) );`;
     const plinthBlock = `
         float galleryGround = 1.0;
         float galleryTop = smoothstep( uPoolKing.z - 0.03, uPoolKing.z - 0.005, vGalleryPoolPos.y );
@@ -861,8 +861,10 @@ export function applyGalleryUpperShade(
       // the beams' undersides (the side ceilings) take the whole of it: ochre over a fire, dark between fires
       ${soffit ? 'guUp = max( guUp, smoothstep( 1.7, 1.95, vGalleryUp.y ) );' : ''}
       // round 20: the walls and shafts nearest the entrance stand out of the fires' reach: darker towards it
-      ${soffit ? '' : 'outgoingLight *= mix( 1.0, 0.6, smoothstep( -77.0, -74.0, vGalleryUp.z ) );'}
-      outgoingLight *= mix( vec3( 1.0 ), ${P.upperKeep.toFixed(3)} * guDeep * ( ${soffit ? '0.26 + 1.35' : '0.14 + 1.3'} * guPool ) * mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), ${soffit ? '0.5 + 0.4' : '0.7'} * guPool ), guUp );
+      float guEntr = smoothstep( -77.0, -74.0, vGalleryUp.z );
+      // (low on them only: their tops by the entrance stand in the carried light, as in the keys)
+      ${soffit ? '' : 'outgoingLight *= mix( 1.0, 0.6, guEntr * ( 1.0 - smoothstep( -0.6, 0.9, vGalleryUp.y ) ) );'}
+      outgoingLight *= mix( vec3( 1.0 ), ${P.upperKeep.toFixed(3)} * guDeep * ( ${soffit ? '0.3 + 0.35 * guEntr + 1.7' : '0.14 + 0.55 * guEntr + 1.3'} * guPool ) * mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), ${soffit ? '0.5 + 0.4' : '0.7'} * guPool ), guUp );
     }`,
     { uBounce: { value: 0 }, uUpTorch: uniforms ? uniforms.uPoolTorch : { value: Array.from({ length: 16 }, () => new THREE.Vector3(0, 1e6, 0)) } },
     'uniform vec3 uUpTorch[ 16 ];',
@@ -959,7 +961,7 @@ export function applyGalleryKingClamp(material: THREE.MeshStandardMaterial): voi
 /** The soft warm fill between the Bay 1 kings (the light the lit bays throw back toward the entrance). */
 export function createGalleryForeFill(): { light: THREE.PointLight; update: (share: number) => void } {
   const P = GALLERY_POLISH;
-  const light = new THREE.PointLight(0xffa25c, 0, P.foreFillReachM, 1.7);
+  const light = new THREE.PointLight(0xffc294, 0, P.foreFillReachM, 1.7);
   light.name = 'gallery_foreground_bounce_fill';
   light.position.set(P.foreFillAt[0], P.foreFillAt[1], P.foreFillAt[2]);
   light.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'foreground_fill', state: 'in work' };
@@ -973,7 +975,7 @@ export function createGalleryForeFill(): { light: THREE.PointLight; update: (sha
     light.add(s);
     sides.push(s);
   }
-  const foot = new THREE.PointLight(0xffab6a, 0, P.footGlowReachM, 1.7);
+  const foot = new THREE.PointLight(0xffd6b0, 0, P.footGlowReachM, 1.7);
   foot.name = 'gallery_foot_amber_glow';
   foot.position.set(P.footGlowAt[0] - P.foreFillAt[0], P.footGlowAt[1] - P.foreFillAt[1], P.footGlowAt[2] - P.foreFillAt[2]);
   foot.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'foot_glow', state: 'in work' };
@@ -1124,6 +1126,7 @@ const WEB_FRAG = /* glsl */ `
     // thread passes to a flame beyond it, the more of the fire the thread catches; with no flame behind, nothing
     vec3 gwRay = normalize( vWorld - cameraPosition );
     float back = 0.0;
+    float gwNear = 0.0;
     for ( int i = 0; i < 16; i ++ ) {
       if ( i >= uWebCount ) break;
       vec3 toFlame = uWebTorch[ i ] - vWorld;
@@ -1131,8 +1134,10 @@ const WEB_FRAG = /* glsl */ `
       vec3 off = toFlame - gwRay * along;
       float miss = dot( off, off );
       back += step( 0.0, along ) * exp( - miss / 1.1 ) / ( 1.0 + 0.04 * along * along );
+      // round 20: and a thread that hangs close by a flame takes its light from any side
+      gwNear += exp( - dot( toFlame, toFlame ) / 2.6 );
     }
-    float lightHere = uShare * min( back, 1.0 );
+    float lightHere = uShare * min( back + 0.55 * min( gwNear, 1.0 ), 1.0 );
     float fade = exp( - pow( 0.05 * vDepth, 2.0 ) );
     // close to the eye a thread is hair-fine and near unseen: no bright scratch across a close view of a king
     fade *= smoothstep( 1.0, 4.5, vDepth );
@@ -1289,7 +1294,7 @@ export function createGalleryAir(seed: number): GalleryAirRig {
       if (on && s > 0) webTorch[n++].set(t.firePoint[0], t.firePoint[1] + 0.15, t.firePoint[2]);
     });
     webMat.uniforms.uWebCount.value = n;
-    webMat.uniforms.uShare.value = s * 1.5;
+    webMat.uniforms.uShare.value = s * 2.2;
     webs.visible = s > 0 && n > 0;
   };
   update(0, 0);

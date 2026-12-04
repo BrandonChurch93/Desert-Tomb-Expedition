@@ -548,17 +548,28 @@ export async function loadGalleryArchitecture(
     byPart.set(p.part, list);
   }
 
-  await Promise.all(
-    [...byPart.entries()].map(async ([partName, placings]) => {
+  // Round 20: the files arrive in whatever order the session brings them, but the parts are built one after another
+  // in the placement file's own order, so their objects and materials get the same ids (and with them the same
+  // draw order, in the frame and in the room capture) in every session.
+  const partEntries = [...byPart.entries()];
+  const partFiles = await Promise.all(
+    partEntries.map(([partName]) => {
       const def = placement.parts[partName];
       if (!def) throw new Error(`gallery architecture: no part ${partName}`);
       const mapsOf = def.mapsOf ?? partName;
-      const [gltf, albedo, normal, orm] = await Promise.all([
+      return Promise.all([
         gltfLoader.loadAsync(`${baseUrl}/${def.glb}`),
         loadTexture(texLoader, `${baseUrl}/maps/${mapsOf}_albedo.png`, THREE.SRGBColorSpace, def.wrap),
         loadTexture(texLoader, `${baseUrl}/maps/${mapsOf}_normal.png`, THREE.NoColorSpace, def.wrap),
         loadTexture(texLoader, `${baseUrl}/maps/${mapsOf}_orm.png`, THREE.NoColorSpace, def.wrap),
       ]);
+    }),
+  );
+  partEntries.forEach(([partName, placings], partAt) => {
+    {
+      const def = placement.parts[partName];
+      if (!def) throw new Error(`gallery architecture: no part ${partName}`);
+      const [gltf, albedo, normal, orm] = partFiles[partAt]!;
       disposables.push(albedo, normal, orm);
       let geometry: THREE.BufferGeometry | null = null;
       gltf.scene.traverse((child) => {
@@ -690,8 +701,8 @@ export async function loadGalleryArchitecture(
       triangles += def.triangles * placings.length;
       meshes.push(mesh);
       group.add(mesh);
-    }),
-  );
+    }
+  });
 
   if (opening) {
     group.add(opening.group);

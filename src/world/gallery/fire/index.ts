@@ -47,8 +47,17 @@ export function createGalleryFireAndAir(
     initialLitFlags?.[i] ? -TORCH_CATCH_TICKS : 0,
   );
 
+  // Round 20: the catch is played only while frames follow one another (a run draws every frame, a tick or two
+  // apart). A frame drawn by itself, or after a jump, cannot tell when a torch was lit: there every lit torch burns
+  // steadily. Before this the catch began at the first DRAWN frame that saw a torch lit, so the same frame came out
+  // dark when drawn alone and burning when drawn after an earlier frame (the escape walk's frame 720).
+  let lastTick = -1;
+  const FOLLOWS_WITHIN_TICKS = 4;
+
   const update = (litFlags: readonly boolean[], timeS: number): readonly TorchFireState[] => {
     const tick = Math.round(timeS * 60);
+    const follows = tick >= lastTick && tick - lastTick <= FOLLOWS_WITHIN_TICKS;
+    lastTick = tick;
 
     if (tick <= 0) {
       for (let i = 0; i < GALLERY_TORCHES.length; i++) {
@@ -59,7 +68,9 @@ export function createGalleryFireAndAir(
     } else {
       for (let i = 0; i < GALLERY_TORCHES.length; i++) {
         const lit = Boolean(litFlags[i]);
-        if (lit && !prevLit[i]) {
+        if (!follows) {
+          litSinceTicks[i] = lit ? tick - TORCH_CATCH_TICKS : tick;
+        } else if (lit && !prevLit[i]) {
           litSinceTicks[i] = tick;
         } else if (!lit && prevLit[i]) {
           litSinceTicks[i] = tick;

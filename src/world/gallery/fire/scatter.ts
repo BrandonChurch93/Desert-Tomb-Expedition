@@ -31,9 +31,9 @@ export const GALLERY_SCATTER = {
   gain: 2.0,
   /** Density: everywhere, low over the floor (and that layer's height, m), round the sand mound, in the sand's fall. */
   base: 0.04,
-  low: 0.42,
-  lowHeightM: 0.36,
-  mound: 0.06,
+  low: 0.34,
+  lowHeightM: 0.5,
+  mound: 0.03,
   fall: 0.3,
   /** How strongly the dust scatters forward (0 even, towards 1 forward only). */
   forward: 0.3,
@@ -42,7 +42,7 @@ export const GALLERY_SCATTER = {
   /** A torch's light in the dusty air is taken up on its way and gone at this distance (m). */
   reachM: 5.0,
   /** The rays: how much brighter than the even light a ray's middle is, and how far from its flame it is spent (m). */
-  rayGain: 8.0,
+  rayGain: 12.0,
   rayLengthM: 3.8,
 } as const;
 
@@ -135,14 +135,14 @@ const FRAG = /* glsl */ `
     float t = uTimeS * 0.05;
     float h = P.y + 3.5;
     float n = vnoise(P * vec3(0.6, 1.0, 0.45) + vec3(t, -0.4 * t, 0.6 * t) + uSeed);
-    float zm = (P.z + 81.4) / 4.2;
+    float zm = (P.z + 83.0) / 5.0;
     float midZ = 1.0 / (1.0 + zm * zm * zm * zm);
     // thin everywhere, a little thicker towards the floor
     float thin = uDens.x * (0.4 + 0.6 / (1.0 + 0.6 * h));
     // the layer low over the floor: even across the aisle, its top rising and falling a little with the slow noise
     float lowH = uDens.z * (0.65 + 0.9 * n);
     float ax0 = abs(P.x);
-    float low = uDens.y * exp(-h / lowH) * (0.06 + midZ) * (1.0 - smoothstep(1.2, 4.2, ax0) * 0.8);
+    float low = uDens.y * exp(-h / lowH) * (0.06 + midZ) * (0.45 + 0.55 * smoothstep(0.5, 2.4, ax0)) * (1.0 - 0.7 * smoothstep(3.0, 4.3, ax0));
     // round the sand mound, and in the sand's fall
     vec2 rc = P.xz - uCone.xz;
     float r2c = dot(rc, rc);
@@ -204,7 +204,7 @@ const FRAG = /* glsl */ `
       // a few soft, wide rays, slanting down to the floor of the aisle and spent before its middle
       float shaft = fan * (0.3 + 0.7 * s1) * max(0.0, 1.0 - r2 * ir / uRay.y);
       // round 20: close round a flame the air is lit all round (the glow round a fire is dust, not bloom)
-      float rim = (1.0 - uShape.z) + uShape.z * (uRay.x * shaft + 2.2 * exp(-r2 / 0.4));
+      float rim = (1.0 - uShape.z) + uShape.z * (uRay.x * shaft + 1.5 * exp(-r2 / 0.4));
       // forward scatter: brightest where the eye looks towards the flame through the dust
       float x = gg - 2.0 * g * dot(l, v);
       float phase = (1.0 - g * g) * inversesqrt(x) / x;
