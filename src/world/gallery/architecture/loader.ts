@@ -463,9 +463,14 @@ export async function loadGalleryArchitecture(
         maxLight: partName === 'torch' ? ARCH_TORCH_LIGHT_CAP : ARCH_NO_LIGHT_CAP,
         instanced: true,
         decodeRgbmPow4: false,
-        // Remove the 0.00 upright-layout-solid shadow rectangle baked onto plinth_broken's top face
-        // (pack_0..3, kingsInBake) by bilinearly interpolating plinth_broken's own surrounding baked firelight.
-        inpaintUv1Rect: partName === 'plinth_broken' ? [0.035, 0.65, 0.255, 0.91] : undefined,
+        // Remove the 0.00 upright-layout-solid shadow rectangle baked onto plinth_broken and plinth top faces
+        // (pack_0..3, kingsInBake) by bilinearly interpolating each plinth's own surrounding baked firelight.
+        inpaintUv1Rect:
+          partName === 'plinth_broken'
+            ? [0.035, 0.65, 0.255, 0.91]
+            : partName === 'plinth'
+              ? [0.045, 0.645, 0.245, 0.925]
+              : undefined,
       });
       if (!def.alpha) {
         envCapture.registerMaterial(material);
