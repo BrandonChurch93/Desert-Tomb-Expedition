@@ -73,6 +73,10 @@ import {
   dressWorldWithPropsInBrowser,
   type DressedWorldProps,
 } from '../world/props/dressWorld';
+import {
+  mountExteriorHorizonInBrowser,
+  type LoadedExteriorHorizonAsset,
+} from '../world/exterior/horizonLoader';
 import { ScorpionRig } from '../creatures/scorpion';
 
 export type WorldUnitId =
@@ -236,6 +240,7 @@ export class BlockoutScene {
   readonly torchHolderAssets: TorchHolderAsset[] = [];
   readonly heroToolsReady!: Promise<LoadedHeroTool[]>;
   readonly worldPropsReady!: Promise<DressedWorldProps | null>;
+  readonly exteriorHorizonReady!: Promise<LoadedExteriorHorizonAsset | null>;
 
   private disposed = false;
   private handsMaterials: HandsMaterialLibrary;
@@ -678,6 +683,19 @@ export class BlockoutScene {
       }).then((dressed) => {
         if (dressed) this.disposables.push(dressed);
         return dressed;
+      });
+
+    // Mount 360° Blender desert valley horizon & distant stratified mesas in browser environments
+    (this as { exteriorHorizonReady: Promise<LoadedExteriorHorizonAsset | null> }).exteriorHorizonReady =
+      mountExteriorHorizonInBrowser(this.root).then((loaded) => {
+        if (loaded) {
+          if (this.disposed) {
+            loaded.dispose();
+            return null;
+          }
+          this.disposables.push(loaded);
+        }
+        return loaded;
       });
   }
 

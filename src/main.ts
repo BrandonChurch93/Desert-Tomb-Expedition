@@ -143,6 +143,9 @@ async function start() {
     // Hall of Pillars + Treasury: wait for the Blender-built assets (or their clean fallback) before a still is drawn.
     await engine.blockout?.pillarsUnit?.blenderReady;
     await engine.blockout?.treasuryUnit?.blenderReady;
+    if (engine.blockout?.exteriorHorizonReady) {
+      await engine.blockout.exteriorHorizonReady;
+    }
     if (mode === 'probe') console.info('[probe] thin in Phase 0: no probe is drawn yet; info(), still() and frame() work as in capture');
     return api;
   }
