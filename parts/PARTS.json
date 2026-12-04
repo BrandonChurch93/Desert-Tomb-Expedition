@@ -2641,15 +2641,15 @@
             },
             {
               "path": "public/assets/gallery/architecture/maps/plinth_albedo.png",
-              "sha256": "7ad6eb6816530e4aa30917b8df99fbdd9e580bfa65486b679e688b4a251aa3cb"
+              "sha256": "baefa982f1fe25cdc26cb67a660119ae6fd538ee1b7c8c0ceb433329a57d0f5f"
             },
             {
               "path": "public/assets/gallery/architecture/maps/plinth_normal.png",
-              "sha256": "e54d5cba5e59d7104f4fb435795f3d763d6e8d5c50551386d4eab64407357b98"
+              "sha256": "36973a6208a3bc895b07e621c3c2f3fb9313d8f679fbc074da9ed3c6c0c2459f"
             },
             {
               "path": "public/assets/gallery/architecture/maps/plinth_orm.png",
-              "sha256": "fd7f4b3769e31413e770c063a00e74e9278ec35f0e1109eff7772347feb9356e"
+              "sha256": "2221882277519a7589663662187381280102445a0ded9d4c7ec008f6a590e56d"
             },
             {
               "path": "public/assets/gallery/architecture/lightmaps/pack_0.png",
@@ -2712,27 +2712,27 @@
             },
             {
               "path": "public/assets/gallery/architecture/maps/sand_albedo.png",
-              "sha256": "96bbb1128dab42113e13358f9fad99c9688d9f6e64eb2bc79da4182bc99bd00e"
+              "sha256": "74d9efd37430e0fa2362e001e738820563ebe043ac1b3a38d906ed2dcaa918b8"
             },
             {
               "path": "public/assets/gallery/architecture/maps/sand_normal.png",
-              "sha256": "0f5df6ea6c44f562ec85196fe6d8768a6b983956b0b856e615a843b8821456cb"
+              "sha256": "dafe56ba914787908cfc06b96895b38da4398ed8a2417a0fca044d20693e8ad2"
             },
             {
               "path": "public/assets/gallery/architecture/maps/sand_orm.png",
-              "sha256": "28c73b6edf056329de0e950c650a0dfa22f6154b877a4383113c780a07830575"
+              "sha256": "67fe6f9c4b51fa8b735487ec5034514033d783466e0ba678b702d9b0c7afb42a"
             },
             {
               "path": "public/assets/gallery/architecture/maps/floor_albedo.png",
-              "sha256": "147d09fea53d1f8a3e3b75ea8a8b9964de786b186f1a2e813ea8335ef73c90e0"
+              "sha256": "dc2ed0dac815de94dab1f1e1783b7511b100728740addb7b9877772fb05dce68"
             },
             {
               "path": "public/assets/gallery/architecture/maps/floor_normal.png",
-              "sha256": "7dcf3990693050458001fd59b266d5972e92c43c5ac0c63299fcf9cc3f1e3e30"
+              "sha256": "5e4138fe0b06c323038008a618c6adf1be299223574e8fd7d8c06be122a7e8fb"
             },
             {
               "path": "public/assets/gallery/architecture/maps/floor_orm.png",
-              "sha256": "b608120c0c95cbfe6558b554b667e26357b5ecf294d096c33802f363ae952400"
+              "sha256": "2eebb5809354055f0d043bdc673bb84014993ddf34f53e6a8287e2ab2ebedbbd"
             },
             {
               "path": "public/assets/gallery/architecture/lightmaps/pack_0.png",
@@ -2893,15 +2893,15 @@
             },
             {
               "path": "public/assets/gallery/architecture/maps/plinth_albedo.png",
-              "sha256": "7ad6eb6816530e4aa30917b8df99fbdd9e580bfa65486b679e688b4a251aa3cb"
+              "sha256": "baefa982f1fe25cdc26cb67a660119ae6fd538ee1b7c8c0ceb433329a57d0f5f"
             },
             {
               "path": "public/assets/gallery/architecture/maps/plinth_normal.png",
-              "sha256": "e54d5cba5e59d7104f4fb435795f3d763d6e8d5c50551386d4eab64407357b98"
+              "sha256": "36973a6208a3bc895b07e621c3c2f3fb9313d8f679fbc074da9ed3c6c0c2459f"
             },
             {
               "path": "public/assets/gallery/architecture/maps/plinth_orm.png",
-              "sha256": "fd7f4b3769e31413e770c063a00e74e9278ec35f0e1109eff7772347feb9356e"
+              "sha256": "2221882277519a7589663662187381280102445a0ded9d4c7ec008f6a590e56d"
             },
             {
               "path": "public/assets/gallery/architecture/lightmaps/pack_0.png",
@@ -2951,7 +2951,7 @@
             },
             {
               "path": "public/assets/gallery/architecture/maps/wall_side_albedo.png",
-              "sha256": "4a1a58a537b3036ecc7db6aa546d012a40c8c2f03c1397e783b5968d8d0dda18"
+              "sha256": "78b8a12a3d1fccb1fd028457f41c908d166379caf0de3019c27f3e981a1382d0"
             },
             {
               "path": "public/assets/gallery/architecture/maps/wall_side_normal.png",
@@ -2959,7 +2959,7 @@
             },
             {
               "path": "public/assets/gallery/architecture/maps/wall_side_orm.png",
-              "sha256": "dfc3c965a2343f58edabfa8a2bbce077addb7d8768e51eb1fe1bfa3e4c9fa3ff"
+              "sha256": "606932b3cf44202cbf5572f6762ee49fccb7f6ff204ae410c1f6f09d4653d7ed"
             },
             {
               "path": "public/assets/gallery/architecture/lightmaps/pack_0.png",
@@ -3006,7 +3006,7 @@
             },
             {
               "path": "public/assets/gallery/architecture/maps/beam_albedo.png",
-              "sha256": "e54f58a89413a89af819d28d2b507ba4a9ca6224a182e634e3e2e66fd183ba20"
+              "sha256": "6d9e79414033d00104ddcb4b40758d84cf464fee65ceb84d8052285b7dc8d278"
             },
             {
               "path": "public/assets/gallery/architecture/maps/beam_normal.png",
