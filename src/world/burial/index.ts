@@ -21,6 +21,7 @@ import {
 } from './spec';
 import { createBurialTextureAtlas } from './textures';
 import { hideBurialChamberStaging, loadBurialChamber, type LoadedBurialChamber } from './chamber/loader';
+import { createBurialTrenchFire, type BurialTrenchFireRig } from './chamber/fire';
 
 const FLICKER_STREAM = hashString('burial.fires.flicker');
 
@@ -105,13 +106,16 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
   let isFiresLit = options.firesLit ?? true;
   let lastTime = 0;
   let builtChamber: LoadedBurialChamber | null = null;
+  let trenchFire: BurialTrenchFireRig | null = null;
   let disposed = false;
   const tmpMatrix = new THREE.Matrix4();
 
   const applyFireState = (t: number): void => {
-    built.flameCoresMesh.visible = isFiresLit;
-    built.flameOuterMesh.visible = isFiresLit;
-    built.ceilingSmokeMesh.visible = isFiresLit;
+    // once the built chamber stands, its own trench fire and haze take the place of the staging's cones and sheets
+    const stagingFire = isFiresLit && trenchFire === null;
+    built.flameCoresMesh.visible = stagingFire;
+    built.flameOuterMesh.visible = stagingFire;
+    built.ceilingSmokeMesh.visible = stagingFire;
     built.dustMotesMesh.visible = isFiresLit;
 
     let flickerSum = 0;
@@ -129,7 +133,10 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
       light.intensity = spec.baseIntensity * Math.max(0.65, flicker);
       flickerSum += Math.max(0.65, flicker);
     }
-    builtChamber?.setFiresLit(isFiresLit, lights.length > 0 && isFiresLit ? flickerSum / lights.length : 1);
+    const meanFlicker = lights.length > 0 && isFiresLit ? flickerSum / lights.length : 1;
+    builtChamber?.setFiresLit(isFiresLit, meanFlicker);
+    trenchFire?.setLit(isFiresLit, meanFlicker);
+    trenchFire?.update(t);
 
     if (!isFiresLit) return;
 
@@ -241,6 +248,8 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
             hideBurialChamberStaging(built.meshes);
             group.add(loaded.group);
             built.sarcophagusLid.add(loaded.lid);
+            trenchFire = createBurialTrenchFire(seed);
+            group.add(trenchFire.group);
             applyFireState(lastTime);
             return loaded;
           })
@@ -274,6 +283,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
   const dispose = (): void => {
     disposed = true;
     builtChamber?.dispose();
+    trenchFire?.dispose();
     for (const d of built.disposables) d.dispose();
     materials.dispose();
     atlas.dispose();

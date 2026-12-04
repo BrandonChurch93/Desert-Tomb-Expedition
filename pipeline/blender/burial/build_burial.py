@@ -120,12 +120,13 @@ def wall(p0, p1, nrm, y_from=FLOOR):
 wall((XMIN, ZFAR), (XMAX, ZFAR), (0, 0, 1))
 wall((XMIN, ZNEAR), (XMIN, ZFAR), (1, 0, 0))
 wall((XMAX, ZNEAR), (XMAX, ZFAR), (-1, 0, 0))
+NEAR_T = 0.02; ZIN = ZNEAR - NEAR_T
 # near wall with the doorway (layout: 2.2 wide, 2.6 high): band and star strip run across, gold in three pieces
 def near_piece(x0, x1, y0):
-    add_face([(x0, y0, ZNEAR), (x1, y0, ZNEAR), (x1, BAND_Y0, ZNEAR), (x0, BAND_Y0, ZNEAR)], 'gold', 0, (0, 0, -1))
+    add_face([(x0, y0, ZIN), (x1, y0, ZIN), (x1, BAND_Y0, ZIN), (x0, BAND_Y0, ZIN)], 'gold', 0, (0, 0, -1))
 near_piece(XMIN, -DOOR_HW, FLOOR); near_piece(DOOR_HW, XMAX, FLOOR); near_piece(-DOOR_HW, DOOR_HW, DOOR_TOP)
-add_face([(XMIN, BAND_Y0, ZNEAR - BAND_OUT), (XMAX, BAND_Y0, ZNEAR - BAND_OUT), (XMAX, BAND_Y1, ZNEAR - BAND_OUT), (XMIN, BAND_Y1, ZNEAR - BAND_OUT)], 'trim', 0, (0, 0, -1), 1)
-add_face([(XMIN, BAND_Y1, ZNEAR), (XMAX, BAND_Y1, ZNEAR), (XMAX, CEIL, ZNEAR), (XMIN, CEIL, ZNEAR)], 'star', 0, (0, 0, -1))
+add_face([(XMIN, BAND_Y0, ZIN - BAND_OUT), (XMAX, BAND_Y0, ZIN - BAND_OUT), (XMAX, BAND_Y1, ZIN - BAND_OUT), (XMIN, BAND_Y1, ZIN - BAND_OUT)], 'trim', 0, (0, 0, -1), 1)
+add_face([(XMIN, BAND_Y1, ZIN), (XMAX, BAND_Y1, ZIN), (XMAX, CEIL, ZIN), (XMIN, CEIL, ZIN)], 'star', 0, (0, 0, -1))
 # door piers and lintel (stone courses), inside the near wall. CHOSEN 0.22 wide, 0.30 deep (clear of the torch holder).
 PIER_W, PIER_D = 0.22, 0.30
 COURSES = 5; course = (DOOR_TOP - FLOOR) / COURSES
@@ -135,8 +136,16 @@ for sx in (-1, 1):
         ya = FLOOR + course * k
         secs += [(PIER_W / 2, PIER_D / 2, ya + course - 0.012), (PIER_W / 2 - 0.012, PIER_D / 2 - 0.012, ya + course - 0.012, 'up'),
                  (PIER_W / 2 - 0.012, PIER_D / 2 - 0.012, ya + course), (PIER_W / 2, PIER_D / 2, ya + course, 'down')]
-    loft(sx * (DOOR_HW + PIER_W / 2), ZNEAR - PIER_D / 2, secs[:-1], 'stone', 0)
-loft(0, ZNEAR - PIER_D / 2, [(DOOR_HW + PIER_W, PIER_D / 2, DOOR_TOP), (DOOR_HW + PIER_W, PIER_D / 2, DOOR_TOP + 0.3)], 'stone', 0, cap_last='up', cap_first='down')
+    loft(sx * (DOOR_HW + PIER_W / 2), ZIN - PIER_D / 2, secs[:-1], 'stone', 0)
+loft(0, ZIN - PIER_D / 2, [(DOOR_HW + PIER_W, PIER_D / 2, DOOR_TOP), (DOOR_HW + PIER_W, PIER_D / 2, DOOR_TOP + 0.3)], 'stone', 0, cap_last='up', cap_first='down')
+# the near wall's outer face with its returns beside the piers and over the lintel: nothing stands open from the passage.
+# It stands on the layout's bound; the wall's inner faces and the piers stand NEAR_T inside it (CHOSEN 0.02), so no
+# two faces share a plane.
+for (x0, x1, ya) in ((XMIN, -DOOR_HW, FLOOR), (DOOR_HW, XMAX, FLOOR), (-DOOR_HW, DOOR_HW, DOOR_TOP)):
+    add_face([(x0, ya, ZNEAR), (x1, ya, ZNEAR), (x1, CEIL, ZNEAR), (x0, CEIL, ZNEAR)], 'stone', 0, (0, 0, 1))
+for sx in (-1, 1):   # return jambs: the reveal from the outer face back to the piers
+    add_face([(sx * DOOR_HW, FLOOR, ZNEAR), (sx * DOOR_HW, FLOOR, ZIN), (sx * DOOR_HW, DOOR_TOP, ZIN), (sx * DOOR_HW, DOOR_TOP, ZNEAR)], 'stone', 0, (-sx, 0, 0))
+add_face([(-DOOR_HW, DOOR_TOP, ZNEAR), (DOOR_HW, DOOR_TOP, ZNEAR), (DOOR_HW, DOOR_TOP, ZIN), (-DOOR_HW, DOOR_TOP, ZIN)], 'stone', 0, (0, -1, 0))
 # raised floor and its step (layout boxes)
 def eased_box(name, ease=0.03):
     a, b = lo(name), hi(name); cx, cz = (a[0] + b[0]) / 2, (a[2] + b[2]) / 2; ex, ez = (b[0] - a[0]) / 2, (b[2] - a[2]) / 2
@@ -205,12 +214,45 @@ for sign in (-1, 1):
     frame('x', sign, bz - hz + CH + 0.02, bz + hz - CH - 0.02, 4)
 for sign in (-1, 1): frame('z', sign, bx - hx + CH + 0.02, bx + hx - CH - 0.02, 2)   # the lock sits on the foot end's middle rib
 ly0, ly1 = lo('Sarcophagus lid')[1], hi('Sarcophagus lid')[1]
+LID_RELIEF = 0.014; LT = ly1 - LID_RELIEF   # the lid's top field lies this far under the layout box's top; the carving rises to that top, not past it
 loft(LID['centre'][0], LID['centre'][2], [
     (hx + 0.03, hz + 0.03, ly0), (hx + 0.03, hz + 0.03, ly0 + 0.09), (hx, hz, ly0 + 0.12),
-    (hx - 0.08, hz - 0.08, ly0 + 0.135), (hx - 0.10, hz - 0.10, ly0 + 0.22), (hx - 0.16, hz - 0.16, ly1),
+    (hx - 0.08, hz - 0.08, ly0 + 0.135), (hx - 0.10, hz - 0.10, ly0 + 0.22), (hx - 0.16, hz - 0.16, LT),
 ], 'granite', 2, cap_last='up', cap_first='down', ch=CH)
 # gold fillet let into the lid's edge, all round
 loft(LID['centre'][0], LID['centre'][2], [(hx + 0.03, hz + 0.03, ly0 + 0.035), (hx + 0.034, hz + 0.034, ly0 + 0.035, 'down'), (hx + 0.034, hz + 0.034, ly0 + 0.055), (hx + 0.03, hz + 0.03, ly0 + 0.055, 'up')], 'gold', 2, ch=CH)
+
+# carved lid top: a gold border line, and a raised cartouche (a rounded ring with its tie bar) holding five glyph bosses
+def ring(cx, cz, ax, az, r, w, ya, yb, mat, part, n=6):
+    def outline(ax, az, r):
+        pts = []
+        for (sx, sz, a0) in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)):
+            for k in range(n + 1):
+                a = math.radians(a0 + 90 * k / n)
+                pts.append((cx + sx * (ax - r) + r * math.cos(a), cz + sz * (az - r) + r * math.sin(a)))
+        return pts
+    o, i = outline(ax, az, r), outline(ax - w, az - w, max(r - w, 0.004)); m = len(o)
+    for k in range(m):
+        j = (k + 1) % m
+        if math.hypot(o[k][0] - o[j][0], o[k][1] - o[j][1]) < 1e-6: continue
+        mx, mz = (o[k][0] + o[j][0]) / 2 - cx, (o[k][1] + o[j][1]) / 2 - cz
+        add_face([(o[k][0], ya, o[k][1]), (o[j][0], ya, o[j][1]), (o[j][0], yb, o[j][1]), (o[k][0], yb, o[k][1])], mat, part, (mx, 0, mz))
+        add_face([(o[k][0], yb, o[k][1]), (o[j][0], yb, o[j][1]), (i[j][0], yb, i[j][1]), (i[k][0], yb, i[k][1])], mat, part, (0, 1, 0))
+        add_face([(i[k][0], ya, i[k][1]), (i[j][0], ya, i[j][1]), (i[j][0], yb, i[j][1]), (i[k][0], yb, i[k][1])], mat, part, (-mx, 0, -mz))
+lcx, lcz = LID['centre'][0], LID['centre'][2]; tx, tz = hx - 0.16, hz - 0.16
+ring(lcx, lcz, tx - 0.05, tz - 0.05, 0.05, 0.014, LT, LT + 0.004, 'gold', 2, n=3)                 # border line
+CAX, CAZ = 0.24, 0.72
+ring(lcx, lcz - 0.03, CAX, CAZ, CAX, 0.036, LT, ly1, 'granite', 2)                           # the cartouche's rope ring
+ring(lcx, lcz - 0.03, CAX - 0.05, CAZ - 0.05, CAX - 0.05, 0.010, LT, LT + 0.004, 'gold', 2)         # gold line inside it
+loft(lcx, lcz - 0.03 + CAZ + 0.03, [(CAX + 0.06, 0.022, LT), (CAX + 0.06, 0.022, ly1)], 'granite', 2, cap_last='up')   # tie bar, foot end
+gz = lcz - 0.03 - CAZ + 0.22
+ring(lcx, gz, 0.075, 0.075, 0.075, 0.022, LT, LT + 0.007, 'gold', 2); gz += 0.19                    # sun ring
+for _ in range(2):
+    loft(lcx, gz, [(0.11, 0.016, LT), (0.11, 0.016, LT + 0.007)], 'gold', 2, cap_last='up'); gz += 0.075   # two water bars
+gz += 0.085
+loft(lcx, gz, [(0.045, 0.085, LT), (0.045, 0.085, LT + 0.007)], 'gold', 2, cap_last='up'); gz += 0.21        # reed upright
+ring(lcx, gz, 0.11, 0.07, 0.035, 0.02, LT, LT + 0.007, 'gold', 2, n=3); gz += 0.17                  # mouth
+loft(lcx, gz, [(0.06, 0.06, LT), (0.06, 0.06, LT + 0.007)], 'gold', 2, cap_last='up')               # seat
 
 # ---- first UV set: wrapped map sets -----------------------------------------------------------------------
 for f in bm.faces:
