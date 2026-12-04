@@ -30,17 +30,17 @@ export const GALLERY_SCATTER = {
   color: [1.0, 0.52, 0.19] as readonly [number, number, number],
   gain: 2.0,
   /** Density: everywhere, low over the floor (and that layer's height, m), round the sand mound, in the sand's fall. */
-  base: 0.045,
-  low: 1.1,
+  base: 0.03,
+  low: 1.5,
   lowHeightM: 0.24,
-  mound: 1.4,
+  mound: 1.3,
   fall: 0.5,
   /** How strongly the dust scatters forward (0 even, towards 1 forward only). */
   forward: 0.3,
-  /** How unevenly a flame and its bowl's rim throw their light by direction (0 even). */
-  rim: 0.85,
+  /** The share of a flame's light in thin air that leaves as narrow rays down and in towards the aisle (0 even). */
+  rim: 0.9,
   /** A torch's light in the dusty air is taken up on its way and gone at this distance (m). */
-  reachM: 7.0,
+  reachM: 6.5,
 } as const;
 
 const VERT = /* glsl */ `
@@ -137,10 +137,11 @@ const FRAG = /* glsl */ `
     vec2 rc = P.xz - uCone.xz;
     float r2c = dot(rc, rc);
     float mq = 1.0 + r2c / 2.2;
-    float mound = uDens.w / (mq * mq) * exp(-h / 0.5);
+    float mound = uDens.w / (mq * mq) * exp(-h / 0.34);
     float fq = 1.0 + r2c / 0.04;
     float fall = uShape.x / (fq * fq) * smoothstep(-3.5, -2.0, P.y);
     float dens = (thin + low + mound + fall) * (0.55 + 0.9 * n);
+    float thick = (low + mound) / (thin + low + mound + 1e-5);
 
     // --- the light of each lit torch that reaches this point ---
     float g = uShape.y;
@@ -180,18 +181,21 @@ const FRAG = /* glsl */ `
         vis *= open;
       }
       #endif
-      // a flame is no even lamp: its tongues and its bowl's rim shade some directions more than others. The
-      // shading turns about the hall's long axis, so from the aisle it shows as rays fanning out from the flame
+      // a flame is no even lamp: between its tongues and over the rim of its bowl the light leaves in narrow
+      // rays. They are set by direction alone (no stone makes them): a fan of rays down and in towards the aisle,
+      // thin along the hall, so from any place in the aisle each shows as a shaft running out from the flame
       float fi = float(i);
-      float u = l.y / (abs(l.x) + abs(l.y) + 0.2);
-      float w = u + 0.22 * l.z;
-      float s1 = tri(w * 2.6 + fi * 0.37 + 0.011 * uTimeS);
-      float s2 = tri(w * 6.1 - fi * 0.61 - 0.007 * uTimeS);
-      float rim = mix(1.0, 2.3 * s1 * s1 * (0.45 + 0.55 * s2), uShape.z);
+      float down = atan(-l.y, max(inward, 1e-3)); // 0 level towards the aisle, 1.57 straight down
+      float s1 = tri(down * 3.1 + fi * 0.37 + 0.006 * uTimeS);
+      float s2 = tri(down * 7.3 - fi * 0.61 - 0.004 * uTimeS);
+      float fan = smoothstep(0.12, 0.4, down) * smoothstep(1.35, 0.95, down) * step(0.0, inward) * exp(-l.z * l.z / 0.16);
+      float shaft = fan * s1 * s1 * (0.4 + 0.6 * s2);
+      // in the thick low dust the light is scattered many times over and the rays are lost in it
+      float rim = (1.0 - uShape.z) * (1.0 - thick) + thick + uShape.z * 14.0 * shaft * (1.0 - thick);
       // forward scatter: brightest where the eye looks towards the flame through the dust
       float x = gg - 2.0 * g * dot(l, v);
       float phase = (1.0 - g * g) * inversesqrt(x) / x;
-      light += uInt[i] * vis * rim * phase * reach / (r2 + 0.3);
+      light += uInt[i] * vis * rim * phase * reach / (r2 + 0.8);
     }
     float amount = light * dens * ds * uGain;
     if (amount < 2e-5) discard;

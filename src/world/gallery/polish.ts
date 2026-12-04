@@ -68,7 +68,7 @@ export const GALLERY_POLISH = {
   ceilingBounceSpreadM: 5.4,
   /** Foreground fill between the Bay 1 kings: place, strength (the torches' unit), reach (m). */
   foreFillAt: [0, -0.2, -73.4] as readonly [number, number, number],
-  foreFillStrength: 2.6,
+  foreFillStrength: 2.2,
   foreFillReachM: 9.0,
   /** Side fills: the bays' firelight thrown back on the near floor, plinth fronts and columns left and right. */
   sideFillAt: [3.0, -1.4, -71.9] as readonly [number, number, number],
@@ -77,9 +77,9 @@ export const GALLERY_POLISH = {
   /** The right side fill's share of the left's (the right mid cell measured too bright and too warm in both views). */
   sideFillRightShare: 0.3,
   /** Low amber glow on the nearest flagstones, just short of the frame's foot: place, strength, reach (m). */
-  footGlowAt: [0, -2.7, -73.0] as readonly [number, number, number],
-  footGlowStrength: 2.4,
-  footGlowReachM: 5.0,
+  footGlowAt: [0, -3.0, -72.2] as readonly [number, number, number],
+  footGlowStrength: 3.4,
+  footGlowReachM: 4.5,
   /** King 2's torso: where bright light is pressed down, the radius (m) and how hard. */
   king2ClampAt: [-3.85, -1.3, -78.9] as readonly [number, number, number],
   king2ClampRadiusM: 1.25,
@@ -830,6 +830,8 @@ export function applyGalleryKingClamp(material: THREE.MeshStandardMaterial): voi
       float gkNear = exp( - dot( gk, gk ) / ( ${P.king2ClampRadiusM.toFixed(3)} * ${P.king2ClampRadiusM.toFixed(3)} ) );
       float gkTop = max( max( outgoingLight.r, outgoingLight.g ), outgoingLight.b );
       outgoingLight *= mix( 1.0, 1.0 / ( 1.0 + ${P.king2ClampKnee.toFixed(3)} * gkTop ), gkNear );
+      // the highlights held amber: what the flame beside it lights brightest keeps the fire's colour, not a pale yellow
+      outgoingLight *= mix( vec3( 1.0 ), vec3( 1.0, 0.8, 0.5 ), gkNear * smoothstep( 0.12, 0.8, gkTop ) );
     }`,
     { uBounce: { value: 0 } },
   );
