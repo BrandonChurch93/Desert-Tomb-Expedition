@@ -50,14 +50,14 @@ export const GALLERY_POLISH = {
   mistStepZ: -1.15,
   mistLowM: 0.05,
   mistHighM: 1.3,
-  mistPeak: 0.1,
+  mistPeak: 0.23,
   mistMidZ: -82.2,
   mistSpreadZ: 4.2,
   /** The Bay 2 left torch's light stands this far off its flame (x towards the aisle, z towards the entrance), off King 2's chest. */
   king2TorchLightShiftM: [0.5, 0.0, 0.35] as readonly [number, number, number],
   /** Mist puffs (billows standing on the floor) and their peak opacity. */
-  mistPuffs: 18,
-  mistPuffPeak: 0.19,
+  mistPuffs: 26,
+  mistPuffPeak: 0.42,
   /** Warm bounce onto the starry ceiling: gain, the z it is strongest at and its spread (m). */
   ceilingBounce: 0.62,
   ceilingBounceZ: -79.5,
@@ -71,8 +71,8 @@ export const GALLERY_POLISH = {
   king2ClampRadiusM: 1.25,
   king2ClampKnee: 0.85,
   /** The sand stream under the crack: share of the grains in it and its radius (m). */
-  sandStreamShare: 0.95,
-  sandStreamRadiusM: 0.06,
+  sandStreamShare: 0.8,
+  sandStreamRadiusM: 0.14,
   /** The far void's curtain: where it hangs (z) and the distances over which it closes (m from the eye). */
   voidCurtainZ: -96.0,
   voidCurtainFromM: 16.0,
@@ -90,7 +90,7 @@ export const GALLERY_POLISH = {
   crackLipReachM: 0.62,
   crackStations: 22,
   crackShaftCards: 0,
-  crackSandGrains: 1700,
+  crackSandGrains: 420,
 } as const;
 
 export interface GalleryPolishUniforms {
@@ -489,7 +489,7 @@ export function createGalleryCeilingOpening(
   // the stream itself: a slim card of streaked light from the crack's middle down onto the cone
   const cone = GALLERY_SAND_CONE.centre;
   const streamTall = origin[1] - (cone[1] + GALLERY_SAND_CONE.height);
-  const streamGeo = new THREE.PlaneGeometry(0.5, streamTall);
+  const streamGeo = new THREE.PlaneGeometry(1.8, streamTall);
   const streamMat = new THREE.ShaderMaterial({
     vertexShader: SHAFT_VERT,
     fragmentShader: STREAM_FRAG,
@@ -739,16 +739,26 @@ const STREAM_FRAG = /* glsl */ `
   varying vec2 vUv;
   ${AIR_NOISE}
   void main() {
-    float across = ( vUv.x - 0.5 ) * 2.0;
+    // metres off the stream's line (the card is 1.8 m wide); a powdery trickle, never a line
+    float off = ( vUv.x - 0.5 ) * 1.8;
     float down = 1.0 - vUv.y;
-    float w = mix( 0.1, 0.24, down );
-    float core = exp( - across * across / ( w * w ) );
-    float streak = 0.5 + 0.5 * gNoise( vec2( across * 16.0, down * 34.0 - uTimeS * 3.1 ) );
-    float fine = 0.55 + 0.45 * gNoise( vec2( across * 44.0 + 3.0, down * 110.0 - uTimeS * 6.3 ) );
-    float ends = smoothstep( 0.0, 0.02, down ) * ( 1.0 - 0.3 * down );
-    float a = core * streak * fine * ends * uShare;
-    if ( a < 0.002 ) discard;
-    gl_FragColor = vec4( vec3( 1.0, 0.76, 0.42 ) * a, a );
+    float sway = 0.035 * ( gNoise( vec2( down * 5.0 - uTimeS * 0.4, 2.0 ) ) - 0.5 );
+    float d = off - sway;
+    float w = mix( 0.05, 0.13, down );
+    float body = exp( - d * d / ( w * w ) );
+    // broken into strands with gaps, falling
+    float strands = smoothstep( 0.42, 0.8, gNoise( vec2( d * 26.0 + 5.0, down * 9.0 - uTimeS * 1.6 ) ) );
+    float gaps = smoothstep( 0.3, 0.7, gFbm( vec2( d * 7.0, down * 15.0 - uTimeS * 2.3 ) ) );
+    float powder = 0.35 + 0.65 * gFbm( vec2( d * 11.0 + 9.0, down * 30.0 - uTimeS * 3.4 ) );
+    float trickle = body * ( 0.25 + 0.75 * strands * gaps ) * powder * 0.2;
+    // dust fanning out low down where it lands on the cone
+    float low = smoothstep( 0.8, 1.0, down );
+    float fw = 0.12 + 0.6 * low * low;
+    float fan = exp( - off * off / ( fw * fw ) ) * low * ( 0.3 + 0.7 * gFbm( vec2( off * 3.2 + uTimeS * 0.03, down * 26.0 - uTimeS * 0.2 ) ) ) * 0.1;
+    float ends = smoothstep( 0.0, 0.05, down ) * smoothstep( 1.0, 0.985, down ) * ( 1.0 - smoothstep( 0.82, 0.9, abs( vUv.x - 0.5 ) * 2.0 ) );
+    float a = ( trickle + fan ) * ends * uShare;
+    if ( a < 0.0015 ) discard;
+    gl_FragColor = vec4( vec3( 1.0, 0.74, 0.4 ) * a, a );
   }
 `;
 
@@ -766,7 +776,7 @@ const MIST_FRAG = /* glsl */ `
     vec2 p = vWorld.xz;
     vec2 warp = vec2( gFbm( p * 0.33 + uSeed * 5.0 + vec2( uTimeS * 0.012, 0.0 ) ), gFbm( p * 0.33 + uSeed * 9.0 + 4.0 ) );
     float n = gFbm( p * vec2( 0.75, 0.5 ) + warp * 2.4 + uSeed * 13.0 + vec2( 0.0, uTimeS * 0.008 ) );
-    float wisp = smoothstep( 0.4, 0.76, n );
+    float wisp = smoothstep( 0.3, 0.7, n ) * ( 0.6 + 0.8 * smoothstep( 0.5, 0.85, n ) );
     float side = 1.0 - smoothstep( 1.3, 3.0, abs( p.x ) );
     float along = exp( - pow( ( p.y - uMid.x ) / uMid.y, 2.0 ) );
     float edge = smoothstep( 0.0, 0.15, vUv.y ) * smoothstep( 1.0, 0.85, vUv.y ) * smoothstep( 0.0, 0.12, vUv.x ) * smoothstep( 1.0, 0.88, vUv.x );
@@ -793,7 +803,7 @@ const PUFF_FRAG = /* glsl */ `
     float inner = 0.55 + 0.45 * gFbm( c * 4.1 + uSeed * 3.0 + vec2( - uTimeS * 0.015, 0.0 ) );
     float rim = ( 1.0 - smoothstep( 0.8, 1.0, abs( c.x ) ) ) * ( 1.0 - smoothstep( 0.8, 1.0, abs( c.y ) ) );
     float fade = exp( - pow( 0.05 * vDepth, 2.0 ) ) * smoothstep( 1.5, 4.5, vDepth );
-    float a = body * body * inner * rim * fade * uShare;
+    float a = body * ( 0.35 + 0.65 * body ) * inner * rim * fade * uShare;
     if ( a < 0.0015 ) discard;
     gl_FragColor = vec4( vec3( 1.0, 0.66, 0.32 ) * a, a );
   }
