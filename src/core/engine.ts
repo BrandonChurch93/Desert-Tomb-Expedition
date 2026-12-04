@@ -2,6 +2,7 @@
 // one sampler, one fixed clock, one state. Every mode and tier draws through drawMoment().
 import { World } from '@iwsdk/core';
 import * as THREE from 'three';
+import { PILLARS_TREASURY_STILL_CAMERAS } from '../world/pillarsTreasury/blenderAssets';
 import { FixedClock } from './clock';
 import { Sampler, jitterTable, EXTENSIONS_USED, type SampleJitter } from './sampler';
 import { sha256Bytes } from './sha256';
@@ -1583,6 +1584,23 @@ export class Engine {
     if (this.sceneKind === 'blockout') {
       if (view === 'msg-bright' || view === 'msg-dark') {
         this.setReadingTestView(view);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
+      if (view === 'pillars.s04' || view === 'treasury.s05') {
+        // Still views of the two approved pictures through the layout's own cameras (P04, P05). The oil troughs
+        // run lit and the mirror beam stands on the seal, as SR1 04 shows; no light value is changed here.
+        const spec = PILLARS_TREASURY_STILL_CAMERAS[view];
+        this.setPhase3View('gallery.look');
+        const m = this.walkSim!.state.mechanisms;
+        this.walkSim!.state.areaId = spec.areaId;
+        m.pillarsOilLit = true;
+        m.pillarsOilFireProgress = 1;
+        m.mirrorsAligned = [true, true, true, true];
+        m.sunBeamHitsSeal = true;
+        m.treasuryChestOpened = true;
+        this.syncBlockoutVisuals();
+        this.setCamera([...spec.p], [...spec.lookAt], spec.vfovDeg);
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }

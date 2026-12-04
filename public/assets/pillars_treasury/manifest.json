@@ -1,0 +1,143 @@
+{
+ "unit": "pillars_treasury",
+ "round": 1,
+ "state": "in work",
+ "builtWith": "headless Blender 4.5.17 (bpy + numpy), pipeline/blender/pillars_treasury/",
+ "approvedPictures": [
+  "references/approved/Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png",
+  "references/approved/Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png"
+ ],
+ "emissive": false,
+ "totals": {
+  "triangles": 20668,
+  "drawCalls": 2,
+  "glbMb": 0.645,
+  "textureMb": 20.951
+ },
+ "assets": [
+  {
+   "id": "hall_pillars",
+   "glb": {
+    "file": "hall_pillars.glb",
+    "bytes": 391948,
+    "mb": 0.392,
+    "sha256": "6761e2585cd994514c6ed5380f04dd87a46e0d2df6038cbbcd99d78f6bd766ff"
+   },
+   "triangles": 13730,
+   "drawCalls": 1,
+   "textures": {
+    "albedo": {
+     "file": "hall_pillars_albedo.png",
+     "px": 2048,
+     "bytes": 2996091,
+     "mb": 2.996,
+     "sha256": "fc9064e3bd9c0533f9a7ae64ac727116bbf44365a674c3ee793262f7425eb45a"
+    },
+    "normal": {
+     "file": "hall_pillars_normal.png",
+     "px": 2048,
+     "bytes": 4678681,
+     "mb": 4.679,
+     "sha256": "1fa9b196b0f13a357f3c9b00970fe5d47604c684205e3884fb2fd998de748200"
+    },
+    "orm": {
+     "file": "hall_pillars_orm.png",
+     "px": 2048,
+     "bytes": 2093097,
+     "mb": 2.093,
+     "sha256": "4a3acec6e7f45799aba422e456f6fd95cf4fea1091e2a42891a2ba2ad5cc8b0c"
+    }
+   },
+   "textureMb": 9.768,
+   "emissive": false,
+   "emissiveNote": "matte sandstone, pigment and gold leaf: no emissive map, nothing glows of itself",
+   "replaces": [
+    "pillars_gilded_columns",
+    "pillars_floor_sandstone"
+   ],
+   "maps": "albedo, normal (from the carved height) and roughness/metal are painted by code into the atlas; occlusion (ORM red) is a Cycles AO bake on the asset's own mesh",
+   "area": "4",
+   "layoutSolids": [
+    "Column, left 1",
+    "Column, left 2",
+    "Column, left 3",
+    "Column, left 4",
+    "Column, right 1",
+    "Column, right 2",
+    "Column, right 3",
+    "Column, right 4",
+    "Column block, left 1",
+    "Column block, left 2",
+    "Column block, left 3",
+    "Column block, left 4",
+    "Column block, right 1",
+    "Column block, right 2",
+    "Column block, right 3",
+    "Column block, right 4",
+    "Hall floor"
+   ],
+   "chosen": "lintels (0.5 m deep under the ceiling), capitals, abacus blocks and wall panels are CHOSEN: world/layout.json lists none of them"
+  },
+  {
+   "id": "treasury",
+   "glb": {
+    "file": "treasury.glb",
+    "bytes": 253144,
+    "mb": 0.253,
+    "sha256": "f5d2fee354f3093aaabd0fcc4b3daa12f023c304237b714f36bc5ad61968de6a"
+   },
+   "triangles": 6938,
+   "drawCalls": 1,
+   "textures": {
+    "albedo": {
+     "file": "treasury_albedo.png",
+     "px": 2048,
+     "bytes": 3000562,
+     "mb": 3.001,
+     "sha256": "8e6eb2b0e3bdc1273cd11b70db76cc31cb20207b0dee9aaf2625ec461c7dae68"
+    },
+    "normal": {
+     "file": "treasury_normal.png",
+     "px": 2048,
+     "bytes": 5304397,
+     "mb": 5.304,
+     "sha256": "e5b9f845cf82cec0e153b3e96ae8750bc5e0d3083407869269e2ee8738893b63"
+    },
+    "orm": {
+     "file": "treasury_orm.png",
+     "px": 2048,
+     "bytes": 2878369,
+     "mb": 2.878,
+     "sha256": "bf905a075ad6eba87e85945c5f5cef3b045d6f20122c17447481d346415ac71e"
+    }
+   },
+   "textureMb": 11.183,
+   "emissive": false,
+   "emissiveNote": "matte stone and wood, bronze and gold leaf: no emissive map; the sconce flame and its light stay the runtime unit's",
+   "replaces": [
+    "treasury_chests_wood",
+    "treasury_chests_bronze",
+    "treasury_chests_iron",
+    "treasury_gold_offerings",
+    "treasury_floor_limestone",
+    "treasury_walls_limestone",
+    "treasury_wall_carved",
+    "treasury_ceiling_rock",
+    "treasury_toppled_statue",
+    "treasury_sand_drifts"
+   ],
+   "maps": "albedo, normal (from the carved height) and roughness/metal are painted by code into the atlas; occlusion (ORM red) is a Cycles AO bake on the asset's own mesh",
+   "area": "4a",
+   "layoutSolids": [
+    "Chest, lower left of the stack",
+    "Chest, lower right of the stack",
+    "Open chest with the gold piece, on top of the stack",
+    "Chest at the back, by the black",
+    "Gold vessels in a heap on drifted sand (about 12)",
+    "Treasury door"
+   ],
+   "roomShell": "walls, floor and ceiling stand on the layout bounds of area 4a; the pedestal is the stand-in spec TREASURY_PEDESTAL",
+   "chosen": "the segmental arch over the 1.2 x 2.0 door, the offering table at (11.3, -40.62) and the three support chests are CHOSEN: world/layout.json lists none of them"
+  }
+ ]
+}
