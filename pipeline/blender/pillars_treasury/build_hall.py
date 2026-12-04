@@ -94,7 +94,7 @@ def paint_column(views, seed=11):
     col *= (1 - soot)[..., None]
     alb[:] = col; hgt[:] = rel
     rgh[:] = np.where(pig > 0.5, 0.62, 0.40) * (1 - chip) + 0.9 * chip
-    met[:] = np.where(pig > 0.5, 0.0, 0.72) * (1 - chip)
+    met[:] = np.where(pig > 0.5, 0.0, 0.45) * (1 - chip)      # 0.45: the hall has no room capture for metal to mirror
     cracks(alb, hgt, seed + 4, 12, 500 * k, 0.004)
 
 

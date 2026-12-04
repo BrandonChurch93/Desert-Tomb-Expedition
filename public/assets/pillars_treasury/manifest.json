@@ -43,12 +43,12 @@
     "orm": {
      "file": "hall_pillars_orm.png",
      "px": 2048,
-     "bytes": 2082675,
-     "mb": 2.083,
-     "sha256": "601e219bd6caacd0b696e75a84ba5c508efe879c10b179c50feb5d93c04f02a2"
+     "bytes": 2090668,
+     "mb": 2.091,
+     "sha256": "91faf7646a5a5923b002ba49be34cddb57e1a90642415a35db28a9ecd4d5f868"
     }
    },
-   "textureMb": 9.74,
+   "textureMb": 9.748,
    "emissive": false,
    "emissiveNote": "matte sandstone, pigment and gold leaf: no emissive map, nothing glows of itself",
    "replaces": [
@@ -106,12 +106,12 @@
     "orm": {
      "file": "treasury_orm.png",
      "px": 2048,
-     "bytes": 2245268,
-     "mb": 2.245,
-     "sha256": "9bab97ed3e7169c4cd3e4f2dc504c02cecb15cbace67b13e9c26e75ddabdf34c"
+     "bytes": 2236868,
+     "mb": 2.237,
+     "sha256": "af822bbbdc251b743d1060b7a843b61786291b86fb6a676d6ca1e33969355047"
     }
    },
-   "textureMb": 8.431,
+   "textureMb": 8.423,
    "emissive": false,
    "emissiveNote": "matte stone and wood, bronze and gold leaf: no emissive map; the sconce flame and its light stay the runtime unit's",
    "replaces": [

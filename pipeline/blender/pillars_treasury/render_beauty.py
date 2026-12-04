@@ -84,7 +84,7 @@ def lamp(kind, p, energy, color, size=0.3, aim=None, spot=None):
 
 for z in (-30.5, -36.0, -41.5, -47.0, -51.5):
     for x in (-2.55, 2.55):
-        lamp('POINT', (x, -2.3, z), 110, (1.0, 0.55, 0.22), 0.35)
+        lamp('POINT', (x, -1.9, z), 85, (1.0, 0.55, 0.22), 0.35)
 hole = next(v for v in AREA['4']['solids'] if v['kind'] == 'void')
 lamp('SPOT', (hole['centre'][0], 9.0, hole['centre'][2] - 1.2), 26000, (1.0, 0.93, 0.80), aim=(1.6, -3.5, -33.5), spot=14)
 lamp('POINT', (6.02, -1.72, -38.6), 240, (1.0, 0.55, 0.22), 0.08)          # the treasury sconce flame
@@ -101,7 +101,7 @@ sc.world.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.12 i
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = SMP; sc.cycles.use_denoising = True
 sc.cycles.max_bounces = 5; sc.render.resolution_x = W_; sc.render.resolution_y = H_; sc.render.resolution_percentage = 100
 sc.view_settings.view_transform = 'Filmic' if 'Filmic' in [i.identifier for i in type(sc.view_settings).bl_rna.properties['view_transform'].enum_items] else 'AgX'
-sc.view_settings.exposure = 0.0
+sc.view_settings.exposure = -0.35 if which == 'hall' else 0.0
 out = os.path.join(WORK, 'stills', f'beauty-{which}.png'); os.makedirs(os.path.dirname(out), exist_ok=True)
 sc.render.image_settings.file_format = 'PNG'; sc.render.filepath = out
 bpy.ops.render.render(write_still=True)

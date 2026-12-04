@@ -22,8 +22,8 @@ One 2048 px atlas per asset, three files each: albedo, normal, ORM. Albedo, the 
 normal map) and roughness / metal are painted by code into the atlas. Occlusion (ORM red) is a Cycles AO bake on the
 asset's own mesh (32 samples). No emissive map; `emissive: false` in `manifest.json`.
 
-Gold leaf carries metal 0.72 (columns) and 0.85 (vessels), the values the code-built units use, because the hall and
-the treasury have no room capture to mirror.
+Gold leaf carries metal 0.45 (columns) and 0.5 (vessels, bronze), lower than true metal, because the hall and the
+treasury have no room capture for metal to mirror: at 0.72 the first world still drew the gold dark red.
 
 ## CHOSEN, not in the layout
 

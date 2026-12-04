@@ -19,7 +19,7 @@ def bronze_fill(alb, hgt, rgh, met, m, seed, lift=0.003):
     n = fbm(h, w, 40, 40, seed, 4)
     c = BRONZE * (0.75 + 0.5 * n)[..., None]; v = sstep(0.62, 0.72, fbm(h, w, 24, 24, seed + 1, 4))
     c = c * (1 - v[..., None]) + VERD * v[..., None]
-    alb[m] = c[m]; hgt[m] += lift; rgh[m] = (0.48 + 0.4 * v)[m]; met[m] = (0.8 * (1 - v))[m]
+    alb[m] = c[m]; hgt[m] += lift; rgh[m] = (0.48 + 0.4 * v)[m]; met[m] = (0.5 * (1 - v))[m]
 
 
 def paint_wood(views, seed, mx, my, straps, rim=True, lock=False):
@@ -57,7 +57,7 @@ def paint_gold(views, seed):
         e = np.abs(T - t) < 0.004; hgt[e] -= 0.0015; alb[e] *= 0.62
     tar = sstep(0.66, 0.78, fbm(h, w, 14, 14, seed + 2, 4, True))          # tarnish and dust
     alb[:] = alb * (1 - 0.5 * tar[..., None]) + (STONE * 0.55) * 0.5 * tar[..., None]
-    rgh[:] = 0.30 + 0.45 * tar; met[:] = 0.85 * (1 - 0.6 * tar)
+    rgh[:] = 0.30 + 0.45 * tar; met[:] = 0.5 * (1 - 0.6 * tar)                           # 0.5: the treasury has no room capture for metal to mirror
 
 
 def paint_stone(views, seed, mx, my, course, block, dark=1.0, ncr=6):
