@@ -2,15 +2,15 @@
  "unit": "ramp",
  "area": "3",
  "state": "in work",
- "round": 1,
+ "round": 2,
  "mesh": "ramp.glb",
  "nodes": {
   "architecture": "ramp_arch",
   "trapStone": "ramp_trap_stone"
  },
  "triangles": 1958,
- "bytes": 3969727,
- "textureBytes": 3862323,
+ "bytes": 3969203,
+ "textureBytes": 3861799,
  "budget": {
   "name": "rough",
   "triangles": 25000,
@@ -38,7 +38,7 @@
      0.8568,
      0.3142
     ],
-    "gain": 3.0,
+    "gain": 3.4,
     "clipped": 0.001884
    },
    {
@@ -52,7 +52,7 @@
      0.8429,
      0.2956
     ],
-    "gain": 6.2,
+    "gain": 5.8,
     "clipped": 0.001388
    },
    {
@@ -66,7 +66,7 @@
      0.8426,
      0.2958
     ],
-    "gain": 6.2,
+    "gain": 5.8,
     "clipped": 0.001658
    },
    {
@@ -80,7 +80,7 @@
      0.8442,
      0.299
     ],
-    "gain": 6.2,
+    "gain": 5.8,
     "clipped": 0.001387
    },
    {
@@ -88,14 +88,14 @@
     "name": "Doorway at the top of the ramp: the shaft",
     "pack": 1,
     "channel": 1,
-    "scale": 1.555047,
+    "scale": 1.273712,
     "tint": [
-     1.2534,
-     0.956,
-     0.6892
+     1.2459,
+     0.9575,
+     0.6963
     ],
-    "gain": 8.0,
-    "clipped": 0.000508
+    "gain": 8.6,
+    "clipped": 0.000344
    },
    {
     "id": "spill",
@@ -108,7 +108,7 @@
      0.9655,
      0.7687
     ],
-    "gain": 0.5,
+    "gain": 2.4,
     "clipped": 0.000501
    }
   ],
@@ -127,9 +127,9 @@
    "albedo": "maps/floor_albedo.jpg",
    "normal": "maps/floor_normal.jpg",
    "color": [
-    0.52,
-    0.46,
-    0.42
+    0.73,
+    0.645,
+    0.59
    ],
    "roughness": 0.92,
    "metalness": 0.0,
@@ -170,7 +170,11 @@
   "ramp_trap": {
    "albedo": "maps/stone_albedo.jpg",
    "normal": null,
-   "color": null,
+   "color": [
+    1.75,
+    1.7,
+    1.6
+   ],
    "roughness": 0.9,
    "metalness": 0.0,
    "emissive": false
@@ -225,8 +229,8 @@
   },
   {
    "path": "lightmaps/pack_1.png",
-   "bytes": 980396,
-   "sha256": "2a3fcb2bccb69b76590c6ff5ac50e0baee1a96604e46e1fe34e27d8d1d856004"
+   "bytes": 979872,
+   "sha256": "1caa7895facfa5af640472eb8017558e88f572b6e85f20c4f9649d0c1c628058"
   },
   {
    "path": "maps/ceiling_albedo.jpg",

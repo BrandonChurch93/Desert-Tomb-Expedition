@@ -1,4 +1,4 @@
-# Entry ramp (Area 3), round 1: notes (in work)
+# Entry ramp (Area 3), rounds 1 and 2: notes (in work)
 
 Each line is MEASURED (read by code or by a command here), STATED (a choice, not checked against anything) or UNKNOWN.
 
@@ -41,3 +41,31 @@ Each line is MEASURED (read by code or by a command here), STATED (a choice, not
   soft edge also falls on the near floor, and the brazier stands beside that floor; raising the shaft to bring the
   stone up lifts the near floor too. A tighter spot needs a bake.
 - MEASURED: ours is redder and more saturated than `SR3 03` on the walls and the far floor (see the rgb columns).
+
+## Round 2 (in work)
+
+- STATED: the brazier's and the three torches' cone flames are hidden once the baked ramp is in; in their place stand
+  sculpted flame tongues (`src/world/ramp/flame.ts`): the gallery's tongue geometry and flame shader, copied (that
+  file builds for the gallery's sixteen torches only), under the gallery's own flicker law. Five tongues a fire; the
+  heart and the middle body burn lower than the gallery's (1.75 and 2.4 for 2.65 and 3.85). In Node and Vitest, and
+  if the load fails, the staging's cones stand as before.
+- UNKNOWN: how close the tongues stand to the burial chamber's flames; `src/world/burial/` has flame code and it was
+  not read. Only the gallery's fire was matched.
+- MEASURED: a fourth bake ran, of the `daylight` layer alone (`--only daylight`, 36 s): the spot went from 27 degrees
+  with a 0.7 blend to 17 degrees with 0.5, aimed at the raised stone's middle (0.45, -7.8). The other five layers are
+  the third bake's sheets. Triangles 1,958 as before.
+- STATED: runtime numbers after it (`gains.json`): `daylight` 8.0 to 8.6, `spill` 0.5 to 2.4, `fire_0` 3.0 to 3.4,
+  `fire_1..3` 6.2 to 5.8; the floor's tint [0.52, 0.46, 0.42] to [0.73, 0.645, 0.59]; a tint on the raised stone
+  alone, [1.75, 1.7, 1.6], over its map (above 1: it is the one way found to lift the stone without the floor).
+- STATED: the tight spot alone left the near floor at 26.39 (trial g), under `SR3 03`; the floor's tint, the spill
+  and the brazier brought it back up. The brazier lights the left wall opposite it more than the floor (trial j,
+  `fire_0` 4.6: left dado +10.21), so the spill and the tint carry most of it.
+- MEASURED at `ramp.s03`, median L* (`lstar_table.md`; `SR3 03` / round 1 / now): floor near 42.31 / 65.61 / 38.84;
+  raised stone's top 90.65 / 76.34 / 85.55; pool past the stone 56.91 / 53.07 / 60.36; far floor 38.32 / 35.86 /
+  41.81; left wall's field 42.05 / 39.68 / 41.70; left dado 26.79 / 26.82 / 28.92; right wall's field 55.83 / 48.13 /
+  48.77; right dado 26.16 / 31.71 / 30.96; far walls 42.76 / 41.24 / 39.99; ceiling 21.81 / 20.41 / 20.42.
+- STATED: the near floor now stands a little under `SR3 03`, not over; the raised stone is still 5.10 under; the
+  right wall's field is still 7.07 under. "Before" is round 1's still, made before `origin/main` was merged in.
+- STATED: the brazier's tongue reads white to pale yellow at `ramp.s03`, with little orange in it.
+- MEASURED on this take: typecheck 0; tests 402 of 402 in 52 files; fresh build 0; 1,958 triangles; 3,969,203 bytes
+  in `public/assets/ramp/` (3,861,799 of them textures).

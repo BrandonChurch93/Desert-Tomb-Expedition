@@ -68,7 +68,7 @@ def main():
     if '--before' in args:
         i = args.index('--before'); before = args[i + 1]; del args[i:i + 2]
     ours = lin(args[0]); tgt = lin(target_path()); bef = lin(before) if before else None
-    out = ['# Entry ramp, round 1 (in work): median L* at `ramp.s03` beside `SR3 03`', '',
+    out = ['# Entry ramp, round 2 (in work): median L* at `ramp.s03` beside `SR3 03`', '',
            'Regions are patches of the surfaces of `world/layout.json` (area 3) put through the camera of P03 by code; no picture is marked.',
            '`SR3 03` was not made from this layout, so a region reads the same place only roughly.', '',
            '| region | pixels | SR3 03 L* | ' + ('before L* | ' if before else '') + 'ours L* | ours - SR3 03 | SR3 03 rgb | ours rgb |', '|---|---|---|' + ('---|' if before else '') + '---|---|---|---|']

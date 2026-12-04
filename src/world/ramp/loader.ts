@@ -68,7 +68,9 @@ export const RAMP_STAGING_MESH_NAMES: readonly string[] = [
   'ramp_cobwebs',
 ];
 
-/** Kept from the staging: the flames, the embers, the dust, the hall's near wall. */
+/** Kept from the staging: the embers, the dust, the hall's near wall, and the cone flames for a run with no baked
+ * ramp (Node, a failed load). Once the baked ramp is in, `src/world/ramp/index.ts` hides those cones and mounts
+ * the sculpted tongues of `./flame.ts` in their place. */
 export const RAMP_STAGING_KEPT_NAMES: readonly string[] = [
   'ramp_flames_core',
   'ramp_flames_outer',
@@ -173,7 +175,7 @@ export function applyRampBakedLight(
 /** The shafts of daylight in the air: soft sheets along the baked spot of the doorway's light, added to the picture. */
 export const RAMP_DAY_SHAFT = {
   source: [0.9, 3.35, -1.0] as readonly [number, number, number],
-  target: [0.4, -0.95, -7.6] as readonly [number, number, number],
+  target: [0.45, -0.915, -7.8] as readonly [number, number, number],
   sheets: 5,
   opacity: 0.075,
   color: 0xffe0ae,

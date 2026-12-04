@@ -62,7 +62,7 @@ def main():
         mats[k] = {'albedo': 'maps/' + v['map'] if v['map'] else None,
                    'normal': 'maps/%s_normal.jpg' % base if base and os.path.exists(os.path.join(ASSETS, 'maps', base + '_normal.jpg')) else None,
                    'color': GAINS.get('tints', {}).get(k, v['color']), 'roughness': v['roughness'], 'metalness': v['metalness'], 'emissive': False}
-    man = {'unit': 'ramp', 'area': '3', 'state': 'in work', 'round': 1, 'mesh': 'ramp.glb', 'nodes': {'architecture': 'ramp_arch', 'trapStone': 'ramp_trap_stone'},
+    man = {'unit': 'ramp', 'area': '3', 'state': 'in work', 'round': 2, 'mesh': 'ramp.glb', 'nodes': {'architecture': 'ramp_arch', 'trapStone': 'ramp_trap_stone'},
            'triangles': tris, 'bytes': sum(f['bytes'] for f in files), 'textureBytes': tex, 'budget': {'name': 'rough', 'triangles': 25000, 'textureMb': 15},
            'lightmaps': {'uv': 'TEXCOORD_1', 'width': build['res'], 'height': build['res'], 'encoding': '(luminance / scale) ^ (1/4) in one channel',
                          'packs': ['lightmaps/pack_0.png', 'lightmaps/pack_1.png'], 'gain': GAINS['all'], 'layers': layers,

@@ -24,6 +24,7 @@ import {
 } from './spec';
 import { createRampTextureAtlas } from './textures';
 import { hideRampStaging, loadRampArchitecture, type LoadedRampArchitecture } from './loader';
+import { createRampFlames, type RampFlamesRig } from './flame';
 
 export interface RampBuildOptions {
   readonly seed?: number;
@@ -162,11 +163,14 @@ export function buildRampUnit(options: RampBuildOptions = {}): RampUnitResult {
   // The baked ramp, once it has loaded: its layers carry the fires' and the doorway's light, so the staging's own
   // lights for them are put out (their light would otherwise count twice).
   let baked: LoadedRampArchitecture | null = null;
+  // With the baked ramp come sculpted flame tongues (src/world/ramp/flame.ts); the staging's cone flames are hidden.
+  let flames: RampFlamesRig | null = null;
   let disposed = false;
   let lastTimeS = 0;
   let trapPressed01 = 0;
   const fireStrengths: number[] = fireSpecs.map(() => 0);
   const syncBaked = (): void => {
+    flames?.update(firesLit, lastTimeS);
     if (!baked) return;
     const day = Math.max(0, Math.min(2, daylightFactor));
     baked.setLight(fireStrengths, day);
@@ -332,6 +336,21 @@ export function buildRampUnit(options: RampBuildOptions = {}): RampUnitResult {
             baked = loaded;
             hideRampStaging(geom.meshes);
             group.add(loaded.group);
+            flames = createRampFlames(
+              fireSpecs.map((spec, i) => ({
+                name: spec.name.replace('ramp_fire_', ''),
+                // the brazier's flame roots in its bowl, a torch's in its cup, a little under the fire point
+                position: [spec.firePoint[0], spec.firePoint[1] - (i === 0 ? 0.1 : 0.06), spec.firePoint[2]] as const,
+                width: i === 0 ? 1.0 : 0.5,
+                height: i === 0 ? 0.7 : 0.3,
+              })),
+              seed,
+            );
+            geom.flameCores.visible = false;
+            geom.flameOuters.visible = false;
+            geom.flameCores.userData.hiddenBy = 'ramp.flames';
+            geom.flameOuters.userData.hiddenBy = 'ramp.flames';
+            group.add(flames.group);
             loaded.setTrapPressed(trapPressed01);
             update(lastTimeS);
             return loaded;
@@ -345,6 +364,7 @@ export function buildRampUnit(options: RampBuildOptions = {}): RampUnitResult {
   const dispose = (): void => {
     disposed = true;
     baked?.dispose();
+    flames?.dispose();
     for (const d of geom.disposables) d.dispose();
     materials.dispose();
     atlas.dispose();

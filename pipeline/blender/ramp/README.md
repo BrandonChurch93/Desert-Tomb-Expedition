@@ -5,7 +5,7 @@ Branch `agent/ramp-corridors-blender`. Not for `main` as it stands: `build_ramp.
 Steps, in order (one bake a round; the maps are painted before it):
 
 1. `python3 pipeline/blender/ramp/paint_maps.py` paints the albedo and normal maps by code into `public/assets/ramp/maps/`.
-2. `blender -b --python pipeline/blender/ramp/build_ramp.py -- --res 1024 --samples 64` builds the mesh from
+2. `blender -b --python pipeline/blender/ramp/build_ramp.py -- --res 1024 --samples 64` (`--only daylight` bakes that one layer and leaves the others' raw sheets) builds the mesh from
    `world/layout.json` (area 3), bakes six layers of light with Cycles (one light each: the brazier, three wall
    torches, the doorway's shaft of daylight, the doorway's soft spill) into `out/work/ramp/raw/` and writes `public/assets/ramp/ramp.glb`.
    With `--clay <file.png>` it renders the clay still from the camera of P03 instead.

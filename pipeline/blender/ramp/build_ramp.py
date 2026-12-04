@@ -1,5 +1,5 @@
 """Builds the entry ramp (Area 3) in Blender, bakes its light with Cycles and writes the mesh.
-  blender -b --python pipeline/blender/ramp/build_ramp.py -- [--res 1024] [--samples 64] [--no-bake] [--clay out.png]
+  blender -b --python pipeline/blender/ramp/build_ramp.py -- [--res 1024] [--samples 64] [--no-bake] [--only daylight] [--clay out.png]
 Numbers come from world/layout.json (area 3). Coordinates here are the world's (x right, y up, -z into the site);
 Blender's are (x, -z, y). The maps are painted first by paint_maps.py.
 Raw light sheets go to out/work/ramp/raw (not committed); encode_lightmaps.py turns them into the files that ship."""
@@ -213,8 +213,8 @@ def main():
     for i, f in enumerate(FIRES):
         ld = bpy.data.lights.new('fire_%d' % i, 'POINT'); ld.energy = 520.0 if i == 0 else 320.0; ld.color = (1.0, 0.56, 0.22); ld.shadow_soft_size = 0.11
         lo = bpy.data.objects.new(ld.name, ld); lo.location = B3((f['p'][0], f['p'][1] + 0.06, f['p'][2])); sc.collection.objects.link(lo); lights.append(('fire_%d' % i, [lo]))
-    sp = bpy.data.lights.new('day_spot', 'SPOT'); sp.energy = 5200.0; sp.color = (1.0, 0.90, 0.76); sp.spot_size = math.radians(27); sp.spot_blend = 0.7; sp.shadow_soft_size = 0.25
-    so = bpy.data.objects.new('day_spot', sp); src = Vector((0.9, 3.35, -1.0)); tgt = Vector((0.4, fy(-7.6), -7.6))        # onto the raised stone and the floor before it
+    sp = bpy.data.lights.new('day_spot', 'SPOT'); sp.energy = 5200.0; sp.color = (1.0, 0.90, 0.76); sp.spot_size = math.radians(17); sp.spot_blend = 0.5; sp.shadow_soft_size = 0.25      # round 2: tighter, so its edge leaves the near floor
+    so = bpy.data.objects.new('day_spot', sp); src = Vector((0.9, 3.35, -1.0)); tgt = Vector((0.45, fy(-7.8) + 0.06, -7.8))        # round 2: onto the raised stone's middle
     so.location = B3(src); so.rotation_euler = (B3(tgt) - B3(src)).to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(so)
     ar = bpy.data.lights.new('day_door', 'AREA'); ar.energy = 130.0; ar.color = (1.0, 0.93, 0.82); ar.shape = 'RECTANGLE'; ar.size = 3.4; ar.size_y = 3.2
     ao = bpy.data.objects.new('day_door', ar); ao.location = B3((0.0, 1.9, -0.55)); ao.rotation_euler = (B3((0.0, 0.6, -9.0)) - B3((0.0, 1.9, -0.55))).to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(ao)
@@ -244,7 +244,9 @@ def main():
         os.makedirs(RAW, exist_ok=True)
         bk = sc.render.bake; bk.use_selected_to_active = False; bk.use_pass_direct = True; bk.use_pass_indirect = True; bk.use_pass_color = False
         bk.margin = 3; bk.margin_type = 'EXTEND'; bk.use_clear = True; bk.target = 'IMAGE_TEXTURES'
+        only = arg('--only')                                                    # one layer again, the others' raw sheets stand
         for name, obs in lights:
+            if only and name != only: continue
             for _, others in lights:
                 for o in others: o.hide_render = True
             for o in obs: o.hide_render = False
