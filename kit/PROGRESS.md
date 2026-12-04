@@ -7,26 +7,26 @@ The Builder's memory. Read it at the start of every task and after every compact
 - After a compaction, before any other step, read Part A of kit/addenda/007-the-card-third-version-figures-cue-row.md from disk. The check of the approved pictures: `node tools/gate.mjs --start` (the start check with the picture check; it begins no new task; the picture check alone is `pictureCheck()` in `tools/lib/checks.mjs`, which the lead's card tool runs). The lead's notes: `buildnotes/lead.notes.md` in this chat's workspace, outside the repo; beside them `card.py` prints the reading of rule 2 with the count of rule 3, and `step.py` the whole readings of rule 6.
 - Build: in progress. Started Dec 2, 2026, 5:30 PM MT, in the chat titled "Desert Tomb Expedition (Planning)", on Brandon's opener and his words "Start it here". The kit is final (`hold.liftedWords`).
 - Phase: 3 (The look sample), in progress (Phase 2 complete at 10:50 PM MT)
-- Review stop 1 (Phase 3, holds recording the full film): not reached (the kings' row is a stand-in; the stills before the stop were the manager's to approve and are Brandon's, by the lead's reading of his 12:49 PM words)
+- Review stop 1 (Phase 3, holds recording the full film): not reached (MEASURED by the audit builder: 75.66% of the look still flagged: kings, floor, columns, torches, webs, mist; the stills before it are Brandon's to approve)
 - Review stop 2 (the sound test, from Phase 2; holds every further paid ElevenLabs call, except the remakes his notes on the test ask for): waiting (delivered Dec 2, 2026, 11:53 PM MT, Package 02, sound repo `c756c1c`, commit `b1dd92e`)
 - Review stop 3 (Phase 6, holds the final render and `BUILD COMPLETE`): not reached
 - Opener hold: none
 - Quality check: not reached
 - Quality run: the clock runs since Dec 4, 2026, 2:21 PM MT, on Brandon's words of 2:16 PM MT; 36 hours, then a review of everything with him; not a hard budget.
-- Wake-up: paused at 3:41 PM MT on blocked turns; resume returned 409 RUN_ATTRIBUTION_UNAVAILABLE at 8:50 PM MT (`5dbbe003-4439-49f4-8420-344b8c6a1a21`); manager told; builders' reports wake turns.
+- Wake-up: paused at 3:41 PM MT on blocked turns; resume returned 409 RUN_ATTRIBUTION_UNAVAILABLE at 8:50 PM MT (`5dbbe003-4439-49f4-8420-344b8c6a1a21`); builders' reports wake turns.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) Next turn: Task 52 -> merged; reports of r19A, r19B (~2:51 PM), hands r2, Kings 7 and 1, scorpion, camp, escape, keyroom; next units as slots free: bridge, burial, front.
+  - (1) Next turn: clays of bridge r4, scorpion r3, King 1 r9, keyroom r2, hands r4, pass G; round 20's join, then two blind reviews; pass F's own run; merge `agent/still-fresh`; hands' outputs onto `main`; camp's light ruling.
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
-  - (4) Reports read against their commits: the list in the lead's `kept-stills.txt`.
   - (5) The walk helper's ten open points: ruled on by the lead, or put to Brandon where a rule is not the lead's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
-  - (10) Whether the steps before the cards of 12:48, 1:00, 1:17, 1:29, 6:41 and 9:37 AM MT, and of 1:12 and 1:33 PM MT, Dec 4, ran before or after their cuts: looked up in the chat's record.
-  - (11) The hundred-and-third status: the last message of its turn, with the clock's tick, by 2:55 PM MT (30 minutes after the hundred-and-second's tick) and no sooner than 10 minutes after it.
-  - (17) Kept stills not yet shown to Brandon or not yet opened: listed in the lead's `kept-stills.txt`.
-  - (22) The still tool rebuilds `dist/` only when `src/` changes: every builder builds fresh before each still until it is mended.
+  - (10) Whether the steps before the cards of 12:48, 1:00, 1:17, 1:29, 6:41, 9:37 AM MT and 1:12, 1:33, 2:47, 3:04, 3:18, 4:10 PM MT, Dec 4, ran before or after their cuts: looked up in the chat's record.
+  - (11) The hundred-and-seventh status: the last message of its turn, with the clock's tick, by 4:51 PM MT (30 minutes after the hundred-and-sixth's tick) and no sooner than 10 minutes after it.
+  - (17) Kept stills not yet shown to Brandon or not yet opened, and reports to read against their commits: listed in the lead's `kept-stills.txt`.
+  - (22) The still tool rebuilds `dist/` only when `src/` changes: every builder builds fresh before each still until Task 53's mend (`agent/still-fresh`) is on `main`.
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
   - (27) Second states, levels of detail and KTX2 wait for the lead's reading of the kit's budgets.
+  - (28) Rulings owed after Task 52: the 33 mesh groups without a row; rows shared between units (the hall's floor, columns, torches and webs stand under stand-in rows of `ramp` and `pillars`); mist and far curtain (Task 54's table).
 - Extensions: 0
 - Shared rules: `kit/shared/` copied from `studio-workflow` at commit: `f3d58b2`, by the planner. The Builder's own copy in Phase 0: done Dec 2, 2026, 5:41 PM MT, at commit `7921650`: five files unchanged, `PERPLEXITY-FACTS.md` not copied (addendum 001, Part E).
 - Review page: the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ (not published; made new at every phase gate; last put up Dec 2, 2026, 9:25 PM MT from commit `d025291`). The public review page on Vercel: none yet.
@@ -417,20 +417,24 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 - Dec 4, 2026, 1:09 PM MT (Status 100): Work in Progress 236 (Round 18B Gallery Look, `main` at `4d211026`; sha256 begins `ed2988c4b65abd09`), Work in Progress 237 (Round 18B Gallery Test; `913e855dd32665aa`), Work in Progress 238 (Rule 16 King 2 Take 4 Close Study, `90f0a449`; `91ec303bfda656ec`; blind 3.8–4.2 standalone / 4.2–4.6 vs T-D), Look Pick, SR3 08 Gallery of Kings C; copies under `out/work/attach/status100/`.
 - Dec 4, 2026, 1:47 PM MT (Status 101): Work in Progress 239 (Round 18A Take 3 Gallery Look, `12c0687a`, on `main` at `4b700dc`; sha256 begins `f0ff6d5a459df207`), Work in Progress 240 (Round 18A Take 3 Gallery Test; `212f6b09cdee1f98`; test dE 5.92/5.31; the same file as Task 50's unified r18 test still; blind 5.8–6.4 standalone / 6.6–6.8 vs S08 with the earlier brief; 4.8–5.2 / 5.5 under the rebuilt one, set aside), Work in Progress 241 (Rule 16 King 2 Take 5 Close Study, `02a42230`; `4971d04f2fbfbcba`; blind 4.6–4.8 standalone / 5.6–5.8 vs T-D with the earlier brief; 3.5–3.8 / 4.0–5.2 under the rebuilt one, set aside), Look Pick, SR3 08 Gallery of Kings C; copies under `out/work/attach/status101/`.
 - Dec 4, 2026, 2:25 PM MT (Status 102): Work in Progress 242 (Hands Test Round 1, `c298b9fb` on `agent/hands-look`; sha256 begins `9ae5b5429430fbac`; a stand-in, beside its look targets T-A and T-B), Work in Progress 239 again with Look Pick; copies under `out/work/attach/status102/`.
+- Dec 4, 2026, 3:21 PM MT (Status 103): Work in Progress 243 (Round 19A Take 1 Gallery Look, `ebbac009` on `agent/gallery-lighting-r19`; sha256 begins `69e6e1aebf61d55e`) and 244 (Round 19B Gallery Look, `0347b48` on `agent/gallery-weathering-r19`; sha256 begins `f65a8e670b7be13b`), each at the look view, with Look Pick; 245 (Scorpion Test Take 3, `cfd1193e` on `agent/scorpion-look`; sha256 begins `85ed09845b3eb53d`) and 246 (Camp Test Round 1, `b8ecd0ea` on `agent/camp-look`; sha256 begins `3949bb36f9f8fc66`), both stand-in stills; copies under `out/work/attach/status103/`.
+- Dec 4, 2026, 3:39 PM MT (Status 104): Work in Progress 247 (Round 19B Take 5 Gallery Look, `aa987a9` on `agent/gallery-weathering-r19`; sha256 begins `2f7f69f74d8c94fc`) and 248 (Round 19A Take 3 Gallery Look, `d31c568e` on `agent/gallery-lighting-r19`; sha256 begins `7360c9da5e70e2fe`), each at the look view, with Look Pick; 249 (Hands Test Round 2, `9afa4888` on `agent/hands-look`; sha256 begins `c109673d3a91da11`), a stand-in still, and 250 (Bridge Test Round 1, `20b4f94b` on `agent/bridge-look`; sha256 begins `03851557dd61f40d`), staging in code with stand-ins; copies under `out/work/attach/status104/`.
+- Dec 4, 2026, 4:01 PM MT (Status 105): Work in Progress 251 (Round 19 Joined Gallery Look, `ef562094` on `agent/gallery-lighting-r20`; sha256 begins `48381255ddbc49c3`) at the look view, with Look Pick; 252 (Bridge Test Round 2 Take 3, `fd72f675`, on `main` since `e3fe807`; sha256 begins `212b1b568f56bb22`), staging in code with stand-ins; 253 (Key Room Test Round 1, `63e214ea` on `agent/keyroom-look`; sha256 begins `24cf9c6e7201ac63`) and 254 (King 7 Pass F Close, `594bfb32` on `agent/king7-rule16-to-bar`; sha256 begins `e8302645fa9f7354`), both stand-in stills; copies under `out/work/attach/status105/`.
+- Dec 4, 2026, 4:21 PM MT (Status 106): Work in Progress 258 (King 1 Round 8 Gallery Look, `bb2ef87f` on `agent/king1-robe-crown`; sha256 begins `0e45dd4ef339b3b6`) at the look view, with Look Pick; 255 (Hands Test Round 3 Take 2, `f966935f` on `agent/hands-look`; sha256 begins `b2b134aa029b5a56`), 256 (Bridge Test Round 3, `dd2efd88` on `agent/bridge-look`; sha256 begins `4d3a90aeb17e9496`) and 257 (Scorpion Test Round 2 Take 4, `c5cc073d` on `agent/scorpion-look`; sha256 begins `629defab2f64b4da`), all stand-in stills; copies under `out/work/attach/status106/`.
 
 ## Clock
 
 Last tick of `npm run clock`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 4, 2026, 2:25 PM MT
-- Quality hours: 0.07 used of 36, 35.93 left. The clock is running: the quality team is working.
-- Half is held back for the finished film: until the build team has finished, 18.00 hours may be used, and 17.93 of those are left.
+Quality clock of Desert Tomb Expedition, Dec 4, 2026, 4:21 PM MT
+- Quality hours: 1.99 used of 36, 34.01 left. The clock is running: the quality team is working.
+- Half is held back for the finished film: until the build team has finished, 18.00 hours may be used, and 16.01 of those are left.
 - Project's score: none yet. No unit has been judged. The aim is 9, the minimum 7.
 - Lowest unit: none yet.
-- Build time, measured only, with no cap: Phase 0: 3.47 h, Phase 2: 1.07 h, Phase 3: 34.23 h.
+- Build time, measured only, with no cap: Phase 0: 3.47 h, Phase 2: 1.07 h, Phase 3: 36.15 h.
 - Last status: 0 minutes ago. The next is due within 30 minutes, and not sooner than 10.
-- This tick added 2.4 minutes to the quality clock and 2.4 minutes to the build time.
+- This tick added 19.2 minutes to the quality clock and 19.2 minutes to the build time.
 ```
 
 ## Phases
@@ -887,16 +891,17 @@ none
 
 ## Open items
 
-- The lead's disk: 20 GB, 4.7G free at 11:53 AM MT, Dec 4; a partial clone (no gc, repack or refetch); planning untouched.
+- The lead's disk: 20 GB, 3.1G free at 4:21 PM MT, Dec 4; a partial clone (no gc, repack or refetch); planning untouched; every helper works on a machine of its own.
 - The picture generator's row of `ASSETS.md` holds UNKNOWN ("Tool record"). If it still does when a review stop is first delivered, the block of that stop names it in one line, with no question.
 - Addendum 006, rule 14: the walk table's rows of its rules 11 and 12, and the check of cues never bought, stand on `agent/walk-cues-006` (`bbfeb1b`), not on `main`; open until that branch is read and taken.
 - Addendum 006, rule 16: each status until the bay is whole shows the bay's newest still at the look view with `LOOK` as a file of its own, named work in progress, and says in one line what is missing.
 - Addendum 007, Part B: every figure with a face or hands starts from MPFB's CC0 base, shaped by script; Blender Studio bundle second, meshes only, never a face; large form first; rows name the route; `CREDITS.md` begins with MPFB's line.
-- The kings' surface sheets: made with the workspace's picture generator (`kit/06-ASSETS.md`, line 110), 4 takes a sheet at most, each picture untouched with its recipe on its branch, takes counted in each report; told to the manager (11:20 AM MT).
+- The kings' surface sheets: made with the workspace's picture generator (`kit/06-ASSETS.md`, line 110), 4 takes a sheet at most, each picture untouched with its recipe on its branch, takes counted in each report.
 - Review stop 2: Brandon has the explained video and the prompts; he named faults and stopped; nothing counts as approved; later reviews carry such cards.
 - Sound stop (addenda 008 and 009; Brandon's words of 2:46 and 8:21 PM MT): no ElevenLabs call of any kind; only Brandon's words lift it; no prompt, setting, or sound tool changed.
-- Blender Studio's Human Base Meshes bundle: nothing out of it goes into a figure before Brandon is asked (the manager's mail of 4:45 AM MT, Dec 3).
+- Blender Studio's Human Base Meshes bundle: nothing out of it goes into a figure before Brandon is asked.
 - Headset: the session inputs are on `main` since `b0f2e2e`, measured in the emulator only (`iwer` 2.9.2, a dev dependency), never in a headset.
+- Frames of `escape.walk` with the hall in sight differ (MEASURED by the light builder at `d31c568e`: 120 and 360 alone against run, 720 out of order), cause UNKNOWN; in round 20A; open until `npm run determinism` matches every way.
 
 ## Review items not done
 
@@ -917,25 +922,23 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 
 ## Running jobs
 
-- None. The test job of Dec 2, 2026, 8:21 PM MT (one line a minute for 180 minutes to `out/work/detached/long-run.log`) ended by itself at 11:20 PM MT with its 180th line and no missed minute (Session log, Dec 3, 2026, 12:40 AM MT).
-
-Ended since the last status: the detached test job of 6:42 PM MT (its result: "Workspace record"); the second working folder for the scaffold's check (the scaffold is merged, and the folder is removed; its three stills and their records lie in `out/work/stills/` of the clone, which git ignores); the lead's own run of `npm run determinism -- --tiers rough`, 6:55 to 6:56 PM MT ("Tool record").
+- None.
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder` (own machine): r19B stone and set on joined `main`, sent 1:51 PM MT, 120 min, first stills within 60.
-- Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
-- `/root/ruling_audit_and_gate_builder` (own machine): Task 51 (`0b664e81`, the `standins` audit, not merged yet); now Task 52: the flag from the register, no fog, meshes without a row, the audit again; sent 2:13 PM MT, 120 min.
-- `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
-- `/root/king7_mpfb_figure_builder` (own machine): King 7 (`right_1`): Take 4 (`167c9863`) on `main`; further work on Brandon's word, judged in the hall's two views; sent 2:21 PM MT, 120 min.
-- `/root/king2_mpfb_figure_builder` (own machine): King 2 Take 5, best of five, merged (`e3c8ef1`); now unit `keyroom`, look round 1 (what the stop's clip shows of it first), sent 2:26 PM MT, 120 min.
-- `/root/king6_mpfb_figure_builder` (own machine): King 6 Take 4 (`dc3b538c`, best of 5, blind 5.2-5.3/6.4) merged; now unit `camp`, look round 1 (`agent/camp-look`), sent ~1:40 PM MT, 120 min.
-- `/root/king3_mpfb_figure_builder` (own machine): now King 1, the front statue on the left (robe, crown, face, hands, gold), on Brandon's word; sent 2:21 PM MT, 120 min.
-- `/root/gallery_architecture_builder` (own machine): r19A light and air on joined `main`, sent 1:51 PM MT, 120 min, first stills within 60.
-- `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only, never a headset; f18 addendum 2 (`6bb12002`) green; idle ready.
-- `/root/king8_mpfb_figure_builder` (own machine): King 1 r10b (`d15ac65`) merged; now unit `scorpion`, look round 1 (`agent/scorpion-look`), sent ~1:40 PM MT, 120 min.
-- `/root/king4_mpfb_figure_builder` (own machine): unit `hands`: round 1 (`c298b9fb`, `agent/hands-look`) kept, opened: a stand-in still; round 2 sent 2:21 PM MT, 120 min, first still within 60.
-- `/root/escape_unit_builder` (own machine): the escape test on `agent/escape`, sent ~1:40 PM MT, 120 min; baseline reported 1:47 PM MT; building the missing lists, same-seed frames and `npm run stress`.
+- `/root/gallery_bay1_blender_builder`: r19B take 5 (`aa987a9`) joined in `ef562094`; round 20B (`agent/gallery-weathering-r20`, clay first) sent ~3:30 PM MT, 120 min.
+- Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; outputs and non-`bpy` files go onto `main` in a lead commit naming branch and commit.
+- `/root/ruling_audit_and_gate_builder`: Task 53 (`3fe1c6b8`, `agent/still-fresh`) waits for the lead's run and merge; Task 54 (readying it, the gates' limit, frames 177 and 1768, a rulings table) sent ~3:09 PM MT, 120 min.
+- `/root/walk_cue_rows_builder`: branch `agent/walk-cues-006` (`bbfeb1b`) waits to be merged; idle until the lead rules on its ten points.
+- `/root/king7_mpfb_figure_builder`: King 7 (`right_1`): Take 4 (`167c9863`) on `main`; pass F (`594bfb32`, `agent/king7-rule16-to-bar`, no `bpy`) kept, close opened: a stand-in still, not merged yet; pass G (clay first) sent ~3:58 PM MT, 120 min.
+- `/root/king2_mpfb_figure_builder`: unit `keyroom`: round 1 (`63e214ea`, `agent/keyroom-look`) kept, opened: a stand-in still, not merged yet; round 2 (clay first; the horizon plane's mend) sent ~3:51 PM MT, 120 min.
+- `/root/king6_mpfb_figure_builder`: unit `camp`: round 1 (`b8ecd0ea`, `agent/camp-look`, no `bpy`) kept, opened: a stand-in still, not merged yet; round 2 (clay first) sent ~3:08 PM MT, 120 min.
+- `/root/king3_mpfb_figure_builder`: King 1: round 8 (`bb2ef87f`, `agent/king1-robe-crown`, no `bpy`) kept, close and look opened: a stand-in still, not merged; round 9 (the white king's check; clay first) sent ~4:17 PM MT, 120 min.
+- `/root/gallery_architecture_builder`: joined r19 (`ef562094`, `agent/gallery-lighting-r20`) kept, opened: not merged, not judged blind; round 20A Part 2 in work, sent ~3:35 PM MT, 120 min; King 7's contact shade and the white kings passed ~4:17 PM MT.
+- `/root/headset_session_builder`: f18 addendum 2 (`6bb12002`) green, emulator only; idle, kept.
+- `/root/king8_mpfb_figure_builder`: unit `scorpion`: round 2 take 4 (`c5cc073d`, `agent/scorpion-look`, holds `bpy`, never merged) kept, opened: a stand-in still; round 3 (clay first) sent ~4:17 PM MT, 120 min.
+- `/root/king4_mpfb_figure_builder`: unit `hands`: round 3 take 2 (`f966935f`, `agent/hands-look`, holds `bpy`, never merged) kept, opened: a stand-in still; its full test run UNKNOWN; round 4 (flame and light, hands in clay) sent ~3:51 PM MT, 120 min.
+- `/root/escape_unit_builder`: unit `bridge`: round 2 (`fd72f675`) on `main` since `e3fe807`: staging in code with stand-ins; round 3 (`dd2efd88`, `agent/bridge-look`) kept, opened: a stand-in still, not merged; round 4 (clay first; far holder back) sent ~4:17 PM MT, 120 min.
 
 ## Rounds
 
@@ -1933,6 +1936,87 @@ none
   - 2:25 PM MT: King 7's builder found the lead's brief wrong against T-E (no bare feet: a shrouded foot mound; fists on dagger grips): the key holds, the builder told; the lead had not opened T-E for that brief.
   - 2:25 PM MT: King 2 Take 5 readied (4bfc6e4d: main merged in, 5 king2 files differ, 531/531 tests, gate 26 PASS/0 FAIL) and merged as best of five (e3c8ef1); its builder sent onto unit keyroom, look round 1.
   - 2:25 PM MT: the hundred-and-second status: answers Brandon's 2:16 PM message first; late because his message and the hands report came as it was being written; clock ticked; no manager mail.
+  - 2:34 PM MT: compaction, the eighty-third; the picture check passed. Cut ~2:27 PM MT, Dec 4, after Status 102 went out; card read whole first.
+  - 2:49 PM MT: compaction, the eighty-fourth; the picture check passed. Cut ~2:46 PM MT, Dec 4, preparing Status 103; three steps stand before the card (an agent listed, a search, Task 53 sent): before or after the cut UNKNOWN.
+  - 3:05 PM MT: compaction, the eighty-fifth; the picture check passed. Cut ~3:01 PM MT, Dec 4, preparing Status 103; before the card stand merge 3fb9fb7 pushed, scorpion round 2 sent, two pictures opened: before or after the cut UNKNOWN.
+  - 3:19 PM MT: compaction, the eighty-sixth; the picture check passed. Cut ~3:16 PM MT, preparing Status 103; two helper messages (bridge round 2, keyroom note) and a script edit stand before the card: before or after the cut UNKNOWN.
+  - 3:21 PM MT: escape report (58721a01) kept and opened: 11 files, no guarded path, no bpy; merged as 7232c90 after the lead's own run on the merged tree (typecheck 0, 532/532 tests).
+  - 3:21 PM MT: escape numbers (MEASURED by its builder): 28 walker lists green; walk ends in 24,532 ticks; stress at the rough tier 2.69-6.91 s a frame; frames with the gallery in sight differ when drawn out of order.
+  - 3:21 PM MT: r19A take 1 (ebbac009) kept, opened beside LOOK and S08: lit air and rays are in; the dust glow is the brightest thing, rays lie level, flames small; test dE worse (7.43/6.68 from 5.92/5.31); note sent.
+  - 3:21 PM MT: r19B (0347b48) kept, opened: plinths read right; white rubble mended (an unlit material); faults: side sand dark with black edges, floor smooth and orange, dark crescents at column feet; the floor's rebake is its.
+  - 3:21 PM MT: sent ~2:45 PM MT: bridge look round 1 to the escape's builder; the capture's order mend to r19A after take 2; a shared-ground note to the keyroom builder; ten running.
+  - 3:21 PM MT: Task 52 (430dd73d, MEASURED by the audit builder, 248 frames): the flag now follows the register; 75.66%/76.17% of the two stills flagged (floor, columns, torches, webs, mist, kings); 33 mesh groups without a row.
+  - 3:21 PM MT: Task 52: the scorpion at rest is drawn but hidden from both stills and the whole path by the hall's far curtain plane at z -96 (MEASURED by the audit builder); staging unchanged.
+  - 3:21 PM MT: Tasks 51 and 52 merged (3fb9fb7, from 430dd73d: 26 files, no guarded path) after the lead's own run on the merged tree: typecheck 0; 72 files, 536 tests green alone (182 s); build green.
+  - 3:21 PM MT: the lead's gate run on that tree: 26 PASS, 1 FAIL, 5 LOOK; the fail reads as the gate's 180 s limit cutting npm test; its rendered stand-in check skipped, no browser on the lead's machine.
+  - 3:21 PM MT: Task 53 sent 2:46 PM MT to the audit builder (agent/still-fresh): rebuild dist/ whenever a build input changed, by hash; a test; then stress and determinism of escape.walk at the preview tier; 120 min.
+  - 3:21 PM MT: r19B's builder, 2:48 PM MT: main merged in (de9a314); no Blender on its machine, so floor, sand and column feet are rebaked by its own ray caster in Python; take 4 in work.
+  - 3:21 PM MT: scorpion round 1 (cfd1193e) kept, sha256 matched, take 3 opened beside S09 and T-G: a stand-in still (flat thin body, stick legs, paddle claws, post tail, brown glitter); report overstated; round 2 sent ~3:02 PM MT.
+  - 3:21 PM MT: camp round 1 (b8ecd0ea, no bpy) kept, sha256 matched, opened beside S01: colour near (dE 25.20 to 8.71, MEASURED by its builder); cliffs, tent, crate, sand far; a stand-in still; round 2 sent ~3:08 PM MT.
+  - 3:21 PM MT: camp rulings for round 2 (the lead's, interim): S01's light kept, config/look.json untouched; unlit sheets take their level from the lights; a fitted camera beside camp.test; the look wired to the walk behind a flag.
+  - 3:21 PM MT: hands round 2 (9afa4888) kept, sha256 matched, opened beside T-A and T-B: hands larger; tools too big for them, head a clean drum, flame a flat cut-out, bar pale; stand-in; round 3 sent ~3:08 PM MT.
+  - 3:21 PM MT: Task 53 (3fe1c6b8, agent/still-fresh, MEASURED by the audit builder): dist/ rebuilt by a hash of every build input; escape.walk at the preview tier 10.2-27.5 s a frame; frames 177 and 1768 differ; not merged yet.
+  - 3:21 PM MT: Task 54 sent ~3:09 PM MT to the audit builder: ready agent/still-fresh for the merge; the gates' time limit; the cause of frames 177 and 1768; a table for the rulings owed; 120 min.
+  - 3:21 PM MT: King 1's first stills (079bfe68, agent/king1-robe-crown, no bpy) kept, four side-by-sides, not opened; its builder goes on to 4:21 PM MT; a note sent ~3:09 PM MT: full-size stills with the report, main merged first.
+  - 3:21 PM MT: bridge round 1 (20b4f94b) kept, sha256 matched, opened beside S06: the room sits as in S06; one orange wash, no flames seen, blades wrong, cord chains; staging in code; round 2 sent ~3:17 PM MT.
+  - 3:21 PM MT: bridge's builder (MEASURED by it): the escape frames' long beams were triangles stretched to the origin in two escape models (324 and 31); stripped at load for now; mending the models is in round 2.
+  - 3:21 PM MT: keyroom's first stills (71fb37f6, agent/keyroom-look) kept, three files, sha256 matched, not opened; its builder goes on; a low-priority note sent ~3:17 PM MT: the dark plane the bridge's builder saw, main merged first, full-size stills.
+  - 3:21 PM MT: King 7 pass C (0531edc8, agent/king7-rule16-to-bar; nine asset files, MEASURED by its builder) kept: three stills, sha256 matched, and three side-by-sides, not opened; its builder goes on with pass D.
+  - 3:21 PM MT: this status's stills opened by the lead, unmarked: the two halves beside LOOK, the scorpion beside S09 and T-G, the camp beside S01; what the status says of them is from that look.
+  - 3:21 PM MT: the hundred-and-third status: late because twelve reports came in its turn and were kept and answered first, with three memory cuts between; clock ticked; no manager mail.
+  - 3:34 PM MT: compaction, the eighty-seventh; the picture check passed. Cut ~3:32 PM MT, preparing Status 104. Fault: after the cut, two pictures (T-E, King 7 pass C) opened and a note to King 7's builder before the card.
+  - 3:39 PM MT: r19B take 5 (aa987a9, agent/gallery-weathering-r19) kept, sha256 matched; look opened beside LOOK, test beside S08: black edges, mud, crescents gone, floor no longer orange; faults: brick-pavement floor, smooth ruled side sand, near-black plinths, brown rubble.
+  - 3:39 PM MT: r19B take 5 numbers (MEASURED by its builder): look dE 8.65 to 7.86, test 8.03 to 6.46, floor chroma 47 to 36 against LOOK's 31; typecheck 0, 532/532 tests; rebaked by its ray caster; not merged.
+  - 3:39 PM MT: correction: Status 103 called the stone half's plinths small dark blocks as in his pictures; against LOOK they are darker than his (pale grey rough limestone there); Status 104 says so.
+  - 3:39 PM MT: round 20B sent ~3:30 PM MT to the stone half's builder (agent/gallery-weathering-r20 from aa987a9, main merged first): clay first at both views; slabs, drifts and plinth corners as geometry by script; 120 min.
+  - 3:39 PM MT: King 7 pass C close opened beside T-E: foot mound a hovering drum, body a narrow post, head a small mask, scales red-brown, gold even, daggers short wedges; a stand-in still; note sent ~3:32 PM MT.
+  - 3:39 PM MT: King 7's close view: the ram-horned king beside it shows a pale head and pale feet; its builder is asked to name the king and those parts' material on main; open.
+  - 3:39 PM MT: r19A take 3 (d31c568e, agent/gallery-lighting-r19) kept, sha256 matched, opened beside LOOK and S08: rays slant down, dust thinner, pale-hearted flames; test's front floor too dark, fires small, no low haze, flat pinkish side ceilings.
+  - 3:39 PM MT: r19A take 3 numbers (MEASURED by its builder, 15-patch/12-box): look 7.90/7.51 to 6.72/6.43; test 5.92/5.31 to 7.88/7.56, worse (front floor L 36.6 against 53.4); typecheck 0, 534/534 tests; determinism still different, cause UNKNOWN.
+  - 3:39 PM MT: round 20A sent ~3:35 PM MT to the light half's builder (agent/gallery-lighting-r20 from d31c568e): first the join with main and aa987a9 and its stills; then front floor, fires, low haze, side ceilings, determinism; 120 min.
+  - 3:39 PM MT: round 20A's brief heads itself about 3:39 PM MT, written without reading the clock; the clock read 3:35 PM MT just after it went; its 120 minutes run from the sending.
+  - 3:39 PM MT: this status's stills opened by the lead, unmarked, each by itself: take 5 and take 3 beside LOOK and S08, King 7's close beside T-E; hands round 2 and bridge round 1 opened again.
+  - 3:39 PM MT: the hundred-and-fourth status: within its 30 minutes; two reports (r19B take 5, r19A take 3) kept, opened and answered in its turn, one memory cut between; clock ticked; no manager mail.
+  - 3:57 PM MT: compaction, the eighty-eighth; the picture check passed. Cut ~3:55 PM MT, preparing Status 105; card read whole first.
+  - 4:01 PM MT: bridge round 2 take 3 (fd72f675, agent/bridge-look, no bpy) kept, sha256 matched, opened beside S06 with its clay: slabs level, pit black, crescent blades on chains; chains big six-sided rings, blades cream-rimmed fans; staging in code.
+  - 4:01 PM MT: bridge numbers (MEASURED by its builder against S06, 15-patch/12-box): 17.87/16.80 to 10.94/10.49; typecheck, dist-check, 537/537 tests, npm run walk green; two escape models mended at source (324 and 31 stretched triangles gone).
+  - 4:01 PM MT: bridge round 2 merged (e3fe807, from fd72f675: 11 files, no guarded path, no bpy) after the lead's own run on the merged tree: typecheck 0; 537 tests green (200 s); build green; no row changes state.
+  - 4:01 PM MT: bridge round 3 sent ~3:45 PM MT: clay first; blades' outline and bevel, swing tick, small oval links, fire bowls, columns, door, stone; rulings: carried torch's light on at bridge.test, far doorway stays open; 120 min.
+  - 4:01 PM MT: joined round 19 stills (ef562094, agent/gallery-lighting-r20: d31c568e with main and aa987a9) kept, sha256 matched, opened: floor small brown tiles between two bright smooth sand sheets, plinths dark; rays and flames as take 3.
+  - 4:01 PM MT: joined r19 numbers (MEASURED by the light builder, 15-patch/12-box): look 7.12/6.66, test 8.07/7.68 (before round 19: 7.90/7.51 and 5.92/5.31); front floor L 32.2 against 53.4; 538/538 tests; film 197 and 209 s a frame.
+  - 4:01 PM MT: ruling: the joined r19 goes to no blind reviewer and is not merged: its test view measures worse than before round 19, its floor reads wrong by eye; the blind pair waits for round 20's join.
+  - 4:01 PM MT: the light builder's reading of kit/04-LOOK.md (STATED by it): bloom only on flame cores, haze round a flame is dust in the air; it makes the brief's strong bloom as bright cores plus lit air. Accepted.
+  - 4:01 PM MT: keyroom round 1 (63e214ea, agent/keyroom-look) kept, sha256 matched; after still opened beside S07: colour near (dE 25.57 to 11.45, MEASURED by its builder); no slab block, sparse fat spikes, smooth walls, even light; stand-in still.
+  - 4:01 PM MT: keyroom's builder (MEASURED by ray on main): the dark plane in the key room's doorway is exterior_desert_horizon crossing Area 6 near x -1.8 to -2.6, z -66.1 to -66.5; its mend is in keyroom round 2.
+  - 4:01 PM MT: keyroom round 2 sent ~3:51 PM MT: clay first; the slab block and its numbers, thin dense spikes, rough walls, pedestal, gears, right torch; then flame light, bronze, floor; the horizon plane's mend; 120 min.
+  - 4:01 PM MT: hands round 3 take 2 (f966935f, agent/hands-look, holds bpy) kept, sha256 matched; both opened beside T-A and T-B: sizes right, flame no cut-out; near black, tube fingers, tall pale torch head, copper-block strap; stand-in still.
+  - 4:01 PM MT: hands numbers (MEASURED by its builder): tools were 1.55-1.75 times oversized; torch shaft 4.24 to 2.96 cm, head 9.65 to 7.64 cm; bar 52.7 to 48.6 cm; hands and tools add 13.1 s a frame (8.8%).
+  - 4:01 PM MT: hands f966935f: the full npm test was not run again after a one-line test update (71 of 72 files before it, that file 3/3 after): the whole suite at that commit is UNKNOWN.
+  - 4:01 PM MT: hands round 4 sent ~3:51 PM MT: flame as tall as T-A's; carried light's values proposed, not changed, outside its files; knuckles, nails, tendons; torch head a short wide cage; leather strap, fine cord; 120 min.
+  - 4:01 PM MT: King 7 pass F (594bfb32, agent/king7-rule16-to-bar: 9 files under public/assets/gallery/kings/king7, no guarded path, no bpy) kept, sha256 of its three film stills matched; close opened beside T-E: a stand-in still, not merged.
+  - 4:01 PM MT: King 7 pass F by the lead's eye against T-E: flat post from the side, pipe arms, daggers flat wedges, face broad and smooth, robe red-brown, foot block a drum; King 2 beside it gold again.
+  - 4:01 PM MT: King 7 numbers (MEASURED by its builder against the sheet): cheekbones 0.1099 (0.1104), head 0.1331 (0.1333), upper arms 0.060 H (0.0605), shoulders +5.0%, robe +3.1 to +3.5%; blade tips as the sheet's; 536/536 tests.
+  - 4:01 PM MT: King 7's builder (MEASURED): soles at y -2.800 m, the plinth's top; the contact shade is the hall's (architecture/loader.ts line 590, polish.ts lines 175 to 177); its fit to his base UNKNOWN; owed to hall's builders.
+  - 4:01 PM MT: King 7 pass G sent ~3:58 PM MT: depth and mass of shoulders, arms and chest; leaf daggers with midrib; gaunt face, corded neck; robe black first; foot block; clay first at two views; 120 min.
+  - 4:01 PM MT: bridge round 3 clay (d1784232, agent/bridge-look) kept, sha256 matched, not opened; its builder asks a ruling on the swing (13.59 degrees at most, S06's angles wider, STATED by it); both owed next turn.
+  - 4:01 PM MT: this status's stills opened by the lead, unmarked, each by itself: joined r19 beside LOOK and S08, bridge beside S06, keyroom beside S07, hands beside T-A and T-B, King 7 pass F beside T-E.
+  - 4:01 PM MT: the hundred-and-fifth status: within its 30 minutes; five reports (bridge, joined r19, keyroom, hands, King 7) kept, opened and answered in its turn, the bridge merged, one memory cut between; clock ticked; no manager mail.
+  - 4:12 PM MT: compaction, the eighty-ninth; the picture check passed. Cut ~4:07 PM MT, in bridge round 3's turn; before the card stand S06, r3 clay, King 1 close, T-D opened: before or after the cut UNKNOWN.
+  - 4:21 PM MT: bridge round 3 (dd2efd88, agent/bridge-look) kept, sha256 matched; film, clay and S06 opened: half-moon blades hang near level on thin chains; flat yellow columns; smooth walls; darker than round 2; a stand-in still, not merged.
+  - 4:21 PM MT: bridge numbers (MEASURED by its builder): 15-patch dE 14.24 against round 2's 10.94; mean L 20.44 against S06's 30.38; typecheck, dist-check, 537/537 tests, npm run walk green.
+  - 4:21 PM MT: ruling, the swing: kit/02-SUBJECT.md SP4 and world/layout.json hold (7.45 m chains, 1.75 m a side, 13.59 degrees); the mechanism is not changed; S06 gives the pose only: near blades at the ends of their swing.
+  - 4:21 PM MT: ruling, the far holder: dd2efd88 removed holder_bridge_far from src/hands/tools.ts; it goes back (kit/sheets/hands.md names both; kit/02-SUBJECT.md line 267); why it was removed: asked of the builder.
+  - 4:21 PM MT: bridge round 4 sent ~4:17 PM MT: main merged first; clay first: spine bar, lugs, hub, flutes, bevel, heavy links, capitals, bowls, scars; then light nearer than round 2, gold, walls, gutter, webs; 120 min.
+  - 4:21 PM MT: scorpion round 2 take 4 (c5cc073d, agent/scorpion-look, holds bpy) kept, sha256 matched; film, clay, S09 and T-G opened: carried high, no shade on the floor, stilt legs, smooth dome, satin brown-black; a stand-in still.
+  - 4:21 PM MT: scorpion numbers (MEASURED by its builder): 12,820 of 25,000 triangles, 35 of 35 draw calls, textures 3.434 of 4.0 MB; typecheck, dist-check, 537/537 tests; built on main at 3fb9fb71.
+  - 4:21 PM MT: scorpion round 3 sent ~4:17 PM MT: main merged first; clay first: height and floor shade, bent legs, stepped back plates, arched tail, claws' keels; then chitin surface, dust plumes; 120 min.
+  - 4:21 PM MT: King 1 round 8 (bb2ef87f, agent/king1-robe-crown: 15 files under public/assets/gallery/bay1 and pipeline/kings/king1, no guarded path, no bpy) kept, sha256 matched; close and look opened beside T-D and LOOK: a stand-in still.
+  - 4:21 PM MT: King 1 by the lead's eye against T-D: crown of broad planks wider than the head, narrow shoulders, thin arms, fists one lump, collar a stiff cone, gold reads orange copper, lapis violet by the fire.
+  - 4:21 PM MT: in King 1's look still the second king on the left draws cream-white with a white block crown; in the scorpion's still kings by the torches draw white: cause UNKNOWN; asked of two builders.
+  - 4:21 PM MT: King 1 round 9 sent ~4:17 PM MT: main merged first; the white king's check; clay first: crown's width, shoulders, arms, fists and fans, collar, neck; then yellow gold, blue lapis, calm face; 120 min.
+  - 4:21 PM MT: King 7's contact shade passed to the light builder (round 20A) ~4:17 PM MT with his base's numbers; with it the white kings at scorpion.test and gallery.look, to measure on main.
+  - 4:21 PM MT: this status's stills opened by the lead, unmarked, each by itself: hands round 3 (last turn), bridge round 3 beside S06, scorpion round 2 beside S09 and T-G, King 1 round 8 beside T-D and LOOK.
+  - 4:21 PM MT: the hundred-and-sixth status: within its 30 minutes; three reports (bridge, scorpion, King 1) kept, opened and answered in its turn, one memory cut between; clock ticked; no manager mail.
 
 ## From planning (Dec 1, 2026)
 
