@@ -53,6 +53,7 @@ SHEET_BEARD = (76, 77, 115)
 # Follow-up 11: the beard's colour is the sheet's lit ridges (measure_sheet_8.py: the upper quarter by lightness of
 # the beard's blue-hued pixels, median sRGB (99, 100, 139); the grooves, the lower quarter, (56, 56, 91)), not the
 # mean over ridges and grooves. The stone is matt (roughness 0.80; 0.62 until then mirrored the warm hall).
+ARM_TURN = (0.05, 0.30, 0.72)   # follow-up 16: the arms' turning sides, ramp of the wide occlusion and its weight
 BEARD_HUE, BEARD_SAT, BEARD_VAL = 238.6, 1.28, 1.30   # follow-up 16: see the albedo's blue step
 BEARD_RIDGE, BEARD_GROOVE, BEARD_ROUGH = srgb(99, 100, 139), srgb(56, 56, 91), 0.80
 # Follow-up 11: surface sheets made with the workspace's picture generator, the sheet T-D and LOOK passed as
@@ -426,6 +427,13 @@ def build_material(mat):
         wpos = g.node("ShaderNodeSeparateXYZ"); nt.links.new(geo.outputs["Position"], wpos.inputs[0])
         on_head = g.ramp(wpos.outputs["Z"], -0.10, 0.05)
         col = g.mix(g.math("MULTIPLY", deep, g.lerp(on_head, 0.97, 0.50)), col, GRIME)
+        # follow-up 16, second take: the first (the wide hollows alone) moved the arm's p05 over p50 from 0.626 to
+        # 0.598 only: seen from the front, an arm's faces look at open air, and only its turning sides look at the
+        # chest, the other arm and the cape. So between the waist and the shoulders (z -1.0 to -0.05) the patina
+        # begins lower, where a tenth of the half-sphere is closed: it lies on the arms' turning sides and under them.
+        on_arms = g.math("MULTIPLY", g.math("SUBTRACT", 1.0, on_head), g.ramp(wpos.outputs["Z"], -1.05, -0.95))
+        turn = g.ramp(g.math("SUBTRACT", 1.0, ao3.outputs["AO"]), ARM_TURN[0], ARM_TURN[1])
+        col = g.mix(g.math("MULTIPLY", g.math("MULTIPLY", turn, on_arms), ARM_TURN[2]), col, GRIME)
         rough = g.lerp(g.math("MULTIPLY", deep, 0.4), rough, 0.72)
     rough = g.lerp(g.math("MULTIPLY", crease, 0.3), rough, 0.70)
     # The small folds (round the eyes, under the brow, beside the nose, between the fingers): a dark patina that is

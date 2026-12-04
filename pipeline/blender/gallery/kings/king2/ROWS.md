@@ -465,3 +465,55 @@ State: in work.
 - Commands added: `python3 pipeline/blender/gallery/kings/king2/measure_sheet_15.py` (the eye's opening on the
   sheet); `blender --background out/work/k2/king2_baked.blend --python pipeline/blender/gallery/kings/king2/measure_beard_15.py`
   (the rays), then `python3 pipeline/blender/gallery/kings/king2/measure_beard_15.py` (the fire sheets' light there).
+
+## Follow-up 16 (Dec 3, 2026, read 8:53 PM MT)
+
+State: in work.
+
+- `origin/main` `a3ca19a` merged as `70f2e4a` at the round's start; `f2e7c96` (records only: `audio/LEDGER.csv`,
+  `kit/CLOCK.json`, `kit/PROGRESS.md`, `out/status/status.txt`) merged as `a86c68e` before the hall stills. Every
+  hall still sent this round stands on `f2e7c96`. No colour is set for the hall.
+- The mouth (`build_king2.py`): MPFB's `mouth-angles-down` 0.6 to 0.25 (`MOUTH_DOWN`); new: `mouth-lowerlip-volume-decr`
+  0.6, `mouth-upperlip-volume-decr` 0.3, `mouth-scale-vert-decr` 0.35. Seen in the clay: a closed line, nearly
+  level. No number of the sheet's mouth was measured: its mouth lies under the moustache.
+- The eyes out of the brow's shadow: the brow's ridge stands out less (`BROW_OUT` 0.18 to 0.14), the eyes lie less
+  deep (`EYE_IN` 0.045 to 0.030). In the maps: the eyeball's patina 0.72 to 0.45 of the grime, the iris' ring 0.9
+  to 0.75; the wide hollows' dark weighs 0.50 on the head (0.88 before). The opening stays the sheet's, as ruled
+  (`measure_eyes_14.py`): front, level 0.157 to 0.160 d high (the sheet 0.164), 0.397 d wide, 0.218 to 0.222 of the
+  eyeball's disc; from the walker's place 0.148 and 0.151 d, 0.427 and 0.380 d wide, 0.236 and 0.202 of the disc.
+- The gold at 0.865 H: the ear lobes end at 0.869 H (`EAR_END`, 0.866 before) and the head's sides are drawn in
+  under them (`NECK_GOLD` 0.104 H, between 0.856 H and the lobes). On the mesh 0.1047 H; on the maps still
+  (`measure_sheet_14.py`) 0.120 to 0.1117 H (the sheet 0.1057). At 0.870 H 0.1237 (the sheet 0.1314). The face's
+  length over width stays 0.77, the head with the ears 0.1383 H, the blue at 0.850 H 0.1117 H.
+- The beard's strands as form: four columns a strand (`NU` 37 to 73): the groove's foot 4.5 mm behind
+  (`BEARD_GROOVE_DEEP`, 2 mm before), two shoulders, the crown 1.5 mm before them (`BEARD_CROWN`); the shoulders'
+  and the grooves' edges are sharp. The beard's back and top are cut four columns wide (they do not show).
+  Triangles 41,970 to 42,708 (the test allows 42,724).
+- The beard's blue (`measure_sheet_16.py`, `sheet_table_16.json`: one box, (1020, 400, 1105, 455), in the sheet
+  and in the maps still, the blue-hued pixels alone). The sheet: (89, 88, 122), hue 241.5 degrees (p10 to p90
+  235.5 to 253.0), saturation 0.287, value 0.478. The maps still before: (65, 65, 89), 240.0 degrees, 0.265, 0.349.
+  After: (69, 69, 108), 240.0 degrees, 0.363, 0.424. By this measure the albedo's hue was the sheet's already
+  (240 against 238.6 to 241.5 degrees; red equals green in both); the violet of the hall stills is the hall's warm
+  light on a blue stone. What stood apart in the same kind of picture was value and saturation, and those were
+  raised in the albedo (`BEARD_HUE` 238.6, `BEARD_SAT` 1.28, `BEARD_VAL` 1.30, beard and moustache): the albedo's
+  median (77, 78, 113) to (87, 89, 144), saturation 0.313 to 0.391, its ridges (100, 101, 142) to (115, 116, 181).
+  The sheet's whole beard is (76, 77, 116), 0.34; its ridges (99, 100, 139): the albedo now stands above the
+  sheet's pixels, so that the lit still comes nearer to the sheet's (its value is still under: 0.424 against 0.478;
+  its saturation is over: 0.363 against 0.287). The stones of the scales were the yardstick that the still's light
+  is the sheet's (red 0.40 against 0.376, green 0.31 against 0.275, blue 0.29 against 0.29 in value).
+- The gold's hollows on the arms (`bake_king2.py`), two takes of the maps. First: the wide occlusion 0.30 to
+  0.45 m, its ramp 0.22-0.62 to 0.14-0.50, its weight 0.88 to 0.97 on the body: the arm's p05 over p50 0.626 to
+  0.598 only. Seen from the front an arm's faces look at open air; only its turning sides look at the chest, the
+  other arm and the cape. Second (in use): between the waist and the shoulders a second ramp of the same occlusion
+  begins at 0.05 (`ARM_TURN` 0.05 to 0.30, weight 0.72). The arm on the maps still (`measure_sheet_13.py`): p05
+  0.293 to 0.235, p50 0.468 to 0.465, p95 0.871 to 0.824, p05 over p50 0.626 to 0.506 (the sheet 0.066, 0.273,
+  0.406, 0.241). Not reached. Albedo and roughness only: metalness mean 0.905 (0.906), p05 0.902; roughness mean
+  0.526 (0.520). The sheet's arm is darker as a whole (p50 0.273 against 0.465) and its dark lies on the arms'
+  lower halves, where the sheet's light does not reach; the gold's own tone was not changed (the lead's 0.80).
+- The fire sheets, baked again on the new mesh: right 2 peak 9.23, mean 0.0444 (19.99, 0.0460); right 3 peak
+  12.23, mean 0.0371 (13.48, 0.0381).
+- Generator: no new take this round. The gold's wear 3 of 4 (take 3 in use), the beard 2 of 4 (take 2), steel 1,
+  stones 1.
+- Not begun, as ruled: the second state and a lighter copy.
+- Command added: `python3 pipeline/blender/gallery/kings/king2/measure_sheet_16.py out/work/k2/maps_f16.png`
+  (the beard's blue, the sheet against the maps still).

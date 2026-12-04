@@ -122,13 +122,13 @@
  "maps_still": {
   "0.800": {
    "gold_width_H": null,
-   "blue_width_H": 0.0928,
-   "blue_pixels": 108
+   "blue_width_H": 0.0936,
+   "blue_pixels": 109
   },
   "0.805": {
    "gold_width_H": null,
-   "blue_width_H": 0.0936,
-   "blue_pixels": 109
+   "blue_width_H": 0.0945,
+   "blue_pixels": 110
   },
   "0.810": {
    "gold_width_H": null,
@@ -137,8 +137,8 @@
   },
   "0.815": {
    "gold_width_H": null,
-   "blue_width_H": 0.0945,
-   "blue_pixels": 110
+   "blue_width_H": 0.0962,
+   "blue_pixels": 112
   },
   "0.820": {
    "gold_width_H": null,
@@ -147,61 +147,61 @@
   },
   "0.825": {
    "gold_width_H": null,
-   "blue_width_H": 0.0962,
-   "blue_pixels": 112
+   "blue_width_H": 0.0979,
+   "blue_pixels": 114
   },
   "0.830": {
-   "gold_width_H": 0.0395,
+   "gold_width_H": 0.0404,
    "blue_width_H": 0.0979,
    "blue_pixels": 46
   },
   "0.835": {
-   "gold_width_H": 0.0284,
-   "blue_width_H": 0.0979,
-   "blue_pixels": 43
+   "gold_width_H": 0.0567,
+   "blue_width_H": 0.0997,
+   "blue_pixels": 45
   },
   "0.840": {
    "gold_width_H": 0.061,
    "blue_width_H": 0.0997,
-   "blue_pixels": 43
+   "blue_pixels": 44
   },
   "0.845": {
-   "gold_width_H": 0.0627,
-   "blue_width_H": 0.0997,
-   "blue_pixels": 42
+   "gold_width_H": 0.0619,
+   "blue_width_H": 0.1005,
+   "blue_pixels": 43
   },
   "0.850": {
    "gold_width_H": 0.0447,
-   "blue_width_H": 0.1108,
-   "blue_pixels": 64
+   "blue_width_H": 0.1117,
+   "blue_pixels": 68
   },
   "0.855": {
-   "gold_width_H": 0.006,
-   "blue_width_H": 0.11,
-   "blue_pixels": 76
+   "gold_width_H": 0.0052,
+   "blue_width_H": 0.1134,
+   "blue_pixels": 86
   },
   "0.860": {
    "gold_width_H": 0.0043,
-   "blue_width_H": 0.1074,
-   "blue_pixels": 47
+   "blue_width_H": 0.1082,
+   "blue_pixels": 50
   },
   "0.865": {
-   "gold_width_H": 0.1203,
+   "gold_width_H": 0.1117,
    "blue_width_H": null,
    "blue_pixels": 0
   },
   "0.870": {
-   "gold_width_H": 0.1289,
+   "gold_width_H": 0.1237,
    "blue_width_H": null,
    "blue_pixels": 0
   },
   "0.875": {
-   "gold_width_H": 0.1357,
+   "gold_width_H": 0.134,
    "blue_width_H": 0.0043,
    "blue_pixels": 5
   },
   "0.880": {
-   "gold_width_H": 0.1392,
+   "gold_width_H": 0.1383,
    "blue_width_H": null,
    "blue_pixels": 0
   },
@@ -234,7 +234,7 @@
  "maps_still_summary": {
   "beard_reaches_the_sides_up_to_H": "0.860",
   "bare_gold_face_lowest_row_H": "0.830",
-  "bare_gold_face_widest_H": 0.1392,
+  "bare_gold_face_widest_H": 0.1383,
   "widest_at_H": "0.880",
   "bare_face_length_from_cap_edge_0.937_H": 0.107,
   "length_over_width": 0.77
