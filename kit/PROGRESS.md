@@ -918,7 +918,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/ruling_audit_and_gate_builder` (own machine): Task 48 (`ddda3279`, unified r16: 531/531 tests, gate 26 PASS/0 FAIL, look dE 8.45/7.52, test 9.42/9.01, dark mean L 21.7/22.7) merged; idle.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): King 7 (`right_1`) rule-16 Take 4 (`167c9863`, best of 5, blind 6.0/6.0 vs T-E; Take 5 scored 6.0/5.5) merged; idle ready.
-- `/root/king2_mpfb_figure_builder` (own machine): running King 2 (`right_2`) rule-16 Take 2 (clean gold face/fluted lapis beard/wide horns, crossed arms+scroll/sickle, cohesive gold+jewel scales, compact feet) to ~12:14 PM MT.
+- `/root/king2_mpfb_figure_builder` (own machine): running King 2 (`right_2`) rule-16 Take 3 (sculpted face/squared fluted lapis beard, muted antique scales+tucked mantle, parallel feet+scroll clearance) to ~12:34 PM MT.
 - `/root/king6_mpfb_figure_builder` (own machine): King 6 (`left_2`) rule-16 Take 4 (`dc3b538c`, best of 5, blind 5.2-5.3/6.4-6.4 vs T-E; Take 5 5.2/5.8-6.4) merged; idle ready.
 - `/root/king3_mpfb_figure_builder` (own machine): King 3 geometry r9 (`eb87d5af`, 22 3D radiating sunburst crown spikes, un-hunched 8-deg posture, sharpened face, 531/531 tests) merged; idle ready.
 - `/root/gallery_architecture_builder` (own machine): running r17A lighting/atmosphere (lift real torch point-lights & column bounce for r1c1/r1c3/r2c0, soft diagonal rays, orange flame bloom, low cobwebs) to ~12:14 PM MT.
@@ -1882,6 +1882,7 @@ none
   - 11:56 AM MT: r16 blind reviews (ddda3279): 5.4-6.3 standalone (new high 6.3!), 5.8-6.1 vs S08 (look dE 8.45/7.52, test 9.42/9.01, dark mean L); dispatched r17A lighting & r17B weathering.
   - 12:09 PM MT: inspected r17A Take 1 (87934619: look mean L 26.38 vs 26.43, test dE 8.00/7.19 -1.42, low cobwebs visible; Take 2 rendering ~12:16); Status 98 (12:10 PM MT).
   - 12:12 PM MT: merged Gallery r17B weathering (1afa6987: torch soot & plaster fissures, chipped dusty sandstone plinths, granular rippled sand, 531/531 tests); waiting on r17A Take 2 (~12:16) & King 2 Take 2 blind reviews.
+  - 12:13 PM MT: King 2 Take 2 (1e9b7f6) blind reviews vs T-D: both 4.8/10 standalone & 5.6/10 closeness (+0.7/+0.8); dispatched Take 3 (face/beard sculpt, antique scales/mantle, feet/scroll).
 
 ## From planning (Dec 1, 2026)
 
