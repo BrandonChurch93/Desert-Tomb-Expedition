@@ -77,7 +77,11 @@ function moveTo(sim: WalkSimulation, colliders: readonly BoxCollider[], n: LiveN
   // "A blade, or a fall from the bridge | The near ledge, at the start of the bridge: [0, -3.5, -55.0]").
   const m = sim.state.mechanisms;
   if (fallsIntoBridgeShaft(res.x, res.z, m.bridgeSwingProgress, m.escapeActive ? m.escapeBridgeSegmentsBroken : 0)) {
-    sim.triggerSetBack(m.escapeActive ? 'sb_escape_bridge_fall' : 'sb_bridge_fall');
+    const escapeSb =
+      m.escapeFurthestRoom === 'bridge' || m.escapeFurthestRoom === 'outside'
+        ? 'sb_escape_bridge_fall'
+        : `sb_escape_${m.escapeFurthestRoom}`;
+    sim.triggerSetBack(m.escapeActive ? escapeSb : 'sb_bridge_fall');
     sim.state.areaId = areaIdAtPosition(w.x, w.z);
     return;
   }

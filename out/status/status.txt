@@ -1,13 +1,18 @@
-Decision needed: The statues: keep the present way of making them (by script, at no cost) at about its present level and move on (A, my recommendation), or change how they are made (B: a paid picture-to-model service, your sign-up and spend)? The details are in my 1:25 PM MT status.
-The build keeps running either way and does not wait for your answer.
+Decision needed: None
+The build keeps running.
 
-Status (Dec 4, 2026, 1:47 PM MT): Phase 3 (The look sample), in progress
+Understood, and thank you for setting it straight. From your 2:16 PM MT message on, the look of everything is worked on at once and nonstop, the statues included. What I changed at once:
+- The 36-hour clock is running since 2:21 PM MT today, on your word. The plan had held it back until one room had no stand-in left, and had held the other rooms behind that room; neither holds any longer. Thirty-six clocked hours end at about 2:21 AM MT on Dec 6 (ESTIMATED: the clock stands still while the build waits for you). Then I show you everything and we go from there. I treat the 36 as a run, not a budget.
+- The statues: your answer settles the question of my last two statuses. They are worked on further in the present way, and the former manager's limit of five takes no longer ends the work on one. King 2's fifth take is on the main line now; the two front statues of the hall are in work again.
+- Ten builders run at once. That is the plan's cap and I am keeping it, because it is about what I can check picture by picture. In work now: the hall's light and air, the hall's stone, two statues, the hands and tools, the scorpion, the camp, the key room, the escape, and the check of what still shows as a stand-in. Next, as builders come free: the bridge, the burial chamber, the tomb front, the ramp, the pillars and the treasury.
+
+Status (Dec 4, 2026, 2:25 PM MT): Phase 3 (The look sample), in progress
 What landed:
-- The hall's lighting take is in: the fog-like glows beside the sand mound are gone and no web crosses a statue (MEASURED by its builder).
-- King 2's fifth and last take, attached, scored 3.5 and 3.8 with two blind reviewers; its second take stays the best (4.8 of 10, MEASURED).
-- Four builders started on other units: the walker's hands and tools, the scorpion, the camp as the outdoor look sample, and the escape test.
-- Round 18's two halves joined render the same as the lighting take attached (MEASURED); two blind reviewers have it now, result with the next status.
-Attached: Desert Tomb Expedition - Work in Progress 239 - Round 18A Take 3 Gallery Look - 2720x1530.png (the hall from your look pick's camera with the new lighting take: work in progress, not judged; its statues are stand-ins; still missing: your picture's diagonal light shafts and dusty air, its smaller, darker plinths, and statues at its level); Desert Tomb Expedition - Look Pick - 2720x1530.png (your look pick, to set beside it); Desert Tomb Expedition - Work in Progress 240 - Round 18A Take 3 Gallery Test - 2720x1530.png (the same take from your scene picture's camera: work in progress, not judged); Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png (your scene picture, to set beside it); Desert Tomb Expedition - Work in Progress 241 - Rule 16 King 2 Take 5 Close Study - 2720x1530.png (King 2's fifth take: a stand-in in work; the robe's scales, the blue beard and the horned cap read; the face is small and mask-like, the hands and arms weak). The newest finished preview video is unchanged and not attached again.
+- The walker's hands and tools are back from a first look round, attached beside what they were made from: a stand-in, the torch furthest off.
+- MEASURED on the first review stop's frames: the statues fill about 4% of each still, up to 30% of a frame along the clip's path.
+- Looking back along that path, stand-ins of the key room and the bridge show (up to 6% and 3%), and the torch in the hand.
+- The check has a fault: the world flags the scorpion, the hands and burial pieces as no stand-ins, against the parts table; being mended.
+Attached: Desert Tomb Expedition - Work in Progress 242 - Hands Test Round 1 - 2720x1530.png (the walker's own view with the torch and the pry bar, round 1: a stand-in in work, not judged; the torch reads as a lampshade on a long clean shaft, the flame is flat, the hands sit small at the corners, the pry bar is a dark shape; the white rocks at the lower left are a fault of the hall's rubble, with its builder); Desert Tomb Expedition - Torch Sheet DS T1 - 2720x1530.png and Desert Tomb Expedition - Pry Bar Sheet DS P1 - 2720x1530.png (look targets: what this was made from, not a camera match); Desert Tomb Expedition - Work in Progress 239 - Round 18A Take 3 Gallery Look - 2720x1530.png (unchanged since my last status: the hall's newest still at your look pick's camera, work in progress, not judged; its statues are entered as stand-ins; still missing: diagonal light shafts and dusty air, smaller, darker plinths); Desert Tomb Expedition - Look Pick - 2720x1530.png (your look pick, to set beside it). The newest finished preview video is unchanged and not attached again.
 
 Phases remaining:
 - Phase 3 (The look sample), in progress: the gallery of kings with no stand-in left, scorpion and hands | You receive: Review stop 1: two stills and two clips
@@ -17,11 +22,11 @@ Phases remaining:
 - Phase 7 (Quality finish and delivery): the last judged round, the final render, the review page | You receive: the two final cuts, the review page, the live address
 
 Open items:
-- To my eye the hall reads flat beside your pictures: no diagonal light shafts or dusty air, a pale regular floor, wide plinths, weak statues.
-- King 2 has used its five takes and moved between 3.5 and 4.8 of 10; no further statue take starts before your answer above.
-- Review stop 1 and the quality clock wait: the statues' row, the scorpion and the hands are stand-ins; 6 of 101 parts are built (MEASURED).
-- This status is late: my working memory was cut at about 1:30 PM MT, and the re-reading and four briefs came first. Sound stays stopped.
+- Holding Review stop 1: the statues, the key room's doors and ceiling slab, the bridge's ledges and shaft, the torch and its holder.
+- The hall's round 19 is in work: light shafts as scattered light, low dust, a darker floor, smaller plinths; first stills by 2:51 PM MT.
+- The plan holds half of the 36 hours for the finished film; on your word "nonstop" I will not stop quality work at hour 18.
+- This status is late: your message and the hands' report arrived as it was being written. Sound stays stopped on your word.
 Score: none yet. No unit has been judged, so there is no lowest unit. The aim is 9, the minimum 7.
-Quality hours: 0.00 used of 36, 36.00 left. The clock is not started: it starts when the first unit has no stand-in left in it. Half is held back for the finished film: until the build team has finished, 18.00 hours may be used, and 18.00 of those are left. (last tick Dec 4, 2026, 1:47 PM MT)
+Quality hours: 0.07 used of 36, 35.93 left. The clock is running: the quality team is working. Half is held back for the finished film: until the build team has finished, 18.00 hours may be used, and 17.93 of those are left. (last tick Dec 4, 2026, 2:25 PM MT)
 Renders / ElevenLabs credits used: no film render yet; sound buying is stopped on your word of Dec 3, 2026; 2,085 credits spent of the first cap of 3,000 (MEASURED from the ledger at 1:42 PM MT).
-Links: https://github.com/BrandonChurch93/Desert-Tomb-Expedition, branch main, commit 90ccc49; the working copy, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q; the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ
+Links: https://github.com/BrandonChurch93/Desert-Tomb-Expedition, branch main, commit 6493b3e; the working copy, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q; the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ
