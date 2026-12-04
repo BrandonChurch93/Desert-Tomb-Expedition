@@ -72,12 +72,15 @@ FLAME = json.loads(os.environ['ARCH_FLAME']) if os.environ.get('ARCH_FLAME') els
 # 2.47 to -84.35, 6.5 to -86.1, 3.9 past it; the aisle's floor 0.79 at z -86 to -89, 0.65 to -93, 0.72 to -97; the
 # walls behind the first kings 1.70 left and 0.83 right. LOOK is dark overhead from torch 4 on: torch 4 has no soffit glow.
 NOT4 = [2, 3, 5, 6, 7, 8, 9]
+# follow-up 17: the pool on the soffit over each flame. 50 W and 30 W stood here; the 30 W light, 0.4 m under the soffit,
+# drew a hot spot right over the flame, where LOOK's soffit is no lighter than between the flames (L* 21.56 and 21.19).
+MAIN_W = float(os.environ.get('ARCH_MAIN_W', 12.0)); INNER_W = float(os.environ.get('ARCH_INNER_W', 0.0))
 GLOW = json.loads(os.environ['ARCH_GLOW']) if os.environ.get('ARCH_GLOW') else [(0.68, 0.12, 260.0), (1.00, 0.12, 150.0), (1.40, 0.12, 60.0),
-        (2.00, 0.20, 50.0, 2.2, 0.90, 0.0, NOT4), (2.60, 0.12, 30.0, 1.1, 0.95, 0.0, NOT4),
+        (2.00, 0.20, MAIN_W, 2.2, 0.90, 0.0, NOT4), (2.60, 0.12, INNER_W, 1.1, 0.95, 0.0, NOT4),
         (2.00, 0.20, 32.0, 2.2, 0.90, 1.75, NOT4), (2.00, 0.20, 32.0, 2.2, 0.90, -1.75, NOT4),
         (-0.50, 0.12, 70.0, 1.8, 0.30, 0.80), (0.50, 0.12, 70.0, 1.8, 0.30, 0.80), (-0.50, 0.12, 70.0, 1.8, 0.30, -0.80), (0.50, 0.12, 70.0, 1.8, 0.30, -0.80),
         (2.00, 0.20, 115.0, 2.2, 0.90, 0.70, [2]), (2.00, 0.20, 70.0, 2.2, 0.90, 1.75, [2]),
-        (-0.50, 0.25, 32.0, 5.0, 3.40, -3.00, [4]), (-0.50, 0.25, 82.0, 5.0, 3.40, -6.15, [4]), (-0.50, 0.25, 100.0, 5.0, 3.40, -9.65, [4]),      # follow-up 16: 20 / 45 / 32 W left the aisle's floor at 0.76 / 0.54 / 0.33 of LOOK's luminance (z -86.1 to -89, to -93, to -97)
+        (-0.50, 0.25, 60.0, 5.0, 3.40, -3.00, [4]), (-0.50, 0.25, 92.0, 5.0, 3.40, -6.15, [4]), (-0.50, 0.25, 100.0, 5.0, 3.40, -9.65, [4]),      # follow-up 17: 60 / 92 / 100 W (32 / 82 / 100 left it at 0.84 / 0.93 / 0.92); follow-up 16: 20 / 45 / 32 W left the aisle's floor at 0.76 / 0.54 / 0.33 of LOOK's luminance (z -86.1 to -89, to -93, to -97)
         (0.60, 0.15, 8.0, 1.5, -0.50, 1.09, ['right_2']), (0.60, 0.15, 8.0, 1.5, -0.50, 2.61, ['right_2'])]      # (height over the fire point's y, radius, watts[, reach, toward the aisle, along the hall, torches])
 OVER_A = float(os.environ.get('ARCH_OVER_A', 0.92)); OVER_B_BEAM = float(os.environ.get('ARCH_OVER_B_BEAM', 0.72)); OVER_B_CEILING = float(os.environ.get('ARCH_OVER_B_CEILING', 0.80)); ZONE_A = float(os.environ.get('ARCH_ZONE_A', 0.50)); ZONE_R = float(os.environ.get('ARCH_ZONE_R', 0.16)); SHADE_SIGN = float(os.environ.get('ARCH_SHADE_SIGN', 1.0)); FILL_NO_BOUNCE = os.environ.get('ARCH_FILL_BOUNCE', '0') == '0'
 GLOW_REACH = float(os.environ.get('ARCH_GLOW_REACH', 1.5)); GLOW_OUT = float(os.environ.get('ARCH_GLOW_OUT', 0.40))
