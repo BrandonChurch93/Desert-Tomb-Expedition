@@ -1812,6 +1812,7 @@ none
   - 7:22 AM MT: compaction, the seventy-fifth; the picture check passed. Cut ~7:19 AM MT, Dec 4, after logging r9 blind reviews & dispatching r10 (69d197c); card read whole first.
   - 7:24 AM MT: Status 84 delivered (7:24 AM MT): unified r9 stills (WIP 191-192 + LOOK, sub-6/sub-7 dE); redirected king2 (right_2 ram-horns) & king6 (left_2) for r10.
   - 7:31 AM MT: merged Gallery stone/plaster r10 (2baa872: specular beveled flagstones, chipped plinths, cracked mural plaster, look 15-patch dE 7.11); 3 r10 king branches running.
+  - 7:38 AM MT: Manager 7:38 AM MT: rule 16 applies after r10 (unless r10 hits 7) -> 1 king at a time to 7 via close still vs sheet; check king7 foot float, 3.5m height & lower ends.
 
 ## From planning (Dec 1, 2026)
 
