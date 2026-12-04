@@ -1026,8 +1026,8 @@ export class Engine {
     const torchRoot = torchAsset.root;
     handsPair.left.toolMount.add(torchRoot);
     torchRoot.visible = true;
-    // Leather grip center on torch.glb is Y = -0.0525; (-0.010, +0.044, -0.006) seats leather wrap dead-center inside left fist
-    torchRoot.position.set(-0.010, 0.044, -0.006);
+    // Leather grip center on stout T-A torch.glb is Y = -0.019; (-0.010, +0.018, -0.006) seats leather wrap dead-center inside left fist
+    torchRoot.position.set(-0.010, 0.018, -0.006);
     torchRoot.rotation.set(-0.18, 0.0, 0.08);
     torchAsset.update(timeS, true);
 
@@ -1035,9 +1035,9 @@ export class Engine {
     if (prybarRoot) {
       handsPair.right.toolMount.add(prybarRoot);
       prybarRoot.visible = true;
-      // Black cord wrap center on prybar.glb is Y = -0.0135; +0.005 X seats cord wrap flush against curled index/middle/thumb
+      // Black cord wrap center on prybar.glb is Y = -0.0135; angle gooseneck & octagonal facets toward left-hand firelight
       prybarRoot.position.set(0.005, 0.014, -0.008);
-      prybarRoot.rotation.set(-0.22, -0.35, -0.10);
+      prybarRoot.rotation.set(-0.18, 0.62, -0.12);
     }
 
     handsPair.root.visible = true;
@@ -1079,12 +1079,13 @@ export class Engine {
     const wristPitchR = Math.sin(w * 0.5 + Math.PI + 0.2) * 0.055;
     const wristRollR = Math.cos(w * 0.5 + Math.PI) * 0.038;
 
-    // Frame both hands (with wrists/cuffs), full lit torch (grip through flame + smoke), and forged pry bar cleanly inside 16:9
-    handsPair.left.root.position.set(-0.24 + swayX, -0.245 + bob * 0.85, -0.74);
-    handsPair.left.root.rotation.set(0.14 + wristPitchL, 0.24, -0.12 + wristRollL);
+    // Bring both hands, wrists, and forearms prominently into the lower third of 16:9 so fingers, knuckles, and nails can be judged
+    // Left raised to light the way with full curling flame + sparks + smoke headroom; right holding the forged T-B pry bar ready
+    handsPair.left.root.position.set(-0.22 + swayX, -0.155 + bob * 0.85, -0.60);
+    handsPair.left.root.rotation.set(0.24 + wristPitchL, 0.28, -0.14 + wristRollL);
 
-    handsPair.right.root.position.set(0.24 + swayX, -0.18 + bob, -0.64);
-    handsPair.right.root.rotation.set(0.14 + wristPitchR, -0.24, 0.12 + wristRollR);
+    handsPair.right.root.position.set(0.20 + swayX, -0.125 + bob, -0.52);
+    handsPair.right.root.rotation.set(0.24 + wristPitchR, -0.32, 0.14 + wristRollR);
 
     torchAsset.update(PHASE3_STILL_TICK / this.config.clock.tickHz + phaseS, true);
   }

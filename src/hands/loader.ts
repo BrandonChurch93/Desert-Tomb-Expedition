@@ -46,9 +46,9 @@ const MPFB_GRIP_SPECS: Record<HandGripPose, MpfbGripSpec> = {
     thumb: [-0.28, -0.22, 0.52, 0.52, 0.42],
   },
   prybar: {
-    f01: [1.44, 1.44, 1.46, 1.48],
-    f02: [1.36, 1.36, 1.38, 1.40],
-    f03: [0.84, 0.84, 0.86, 0.88],
+    f01: [1.36, 1.38, 1.42, 1.44],
+    f02: [1.28, 1.30, 1.34, 1.36],
+    f03: [0.78, 0.80, 0.82, 0.84],
     thumb: [-0.30, -0.25, 0.55, 0.55, 0.45],
   },
   disc: {
@@ -126,18 +126,22 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
       loadTexture(texLoader, HANDS_ASSET_URLS.normal, THREE.NoColorSpace, 4),
       loadTexture(texLoader, HANDS_ASSET_URLS.orm, THREE.NoColorSpace, 4),
     ]).then(([albedo, normal, orm]) => {
-      const material = new THREE.MeshStandardMaterial({
+      const material = new THREE.MeshPhysicalMaterial({
         name: 'explorer_hands_mpfb_pbr',
         map: albedo,
         normalMap: normal,
-        normalScale: new THREE.Vector2(1.0, 1.0),
+        normalScale: new THREE.Vector2(1.35, 1.35),
         aoMap: orm,
-        aoMapIntensity: 0.85,
+        aoMapIntensity: 0.90,
         roughnessMap: orm,
         roughness: 1.0,
         metalnessMap: orm,
         metalness: 1.0,
         envMapIntensity: 0.65,
+        // Subtle warm grazing edge where torchlight passes the fingers (kept natural, never sunburned red)
+        sheen: 0.16,
+        sheenColor: new THREE.Color('#ff9a4e'),
+        sheenRoughness: 0.68,
       });
       // held beside the flame: keep the lit skin and cuff under the top of the grade so the fingers keep their form
       applyNearLightKnee(material, NEAR_LIGHT_KNEE_CEILING, HANDS_UNDER_BASKET_SHARE);
