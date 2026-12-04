@@ -612,6 +612,14 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
       const m = hero.meshesByName.get(name);
       if (m) m.visible = false;
     }
+    // The cans: dull warm steel, not blue-grey.
+    const cansHero = hero.meshesByName.get('camp_metal_cans_hero');
+    if (cansHero) {
+      const cansMat = (cansHero.material as THREE.MeshStandardMaterial).clone();
+      cansMat.color.multiply(new THREE.Color().setRGB(0.92, 0.8, 0.66));
+      cansHero.material = cansMat;
+      lookDisposables.push(cansMat);
+    }
     const cliffMeshHero = hero.meshesByName.get('camp_canyon_cliffs_hero');
     if (cliffMeshHero) {
       const baked = cliffMeshHero.material as THREE.MeshStandardMaterial;
