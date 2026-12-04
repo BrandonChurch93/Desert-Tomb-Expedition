@@ -219,3 +219,42 @@ A glow's seventh entry may now also name one torch by side and number (`'right_2
 STATED: with these torch 4 lights the beams over it by its flame's own lights only; what is left overhead past it
 (z under -86.1) is that flame's light at 4.7 m and more and the sand's bounce. No light of this script takes it lower
 without a shorter reach of the flame itself, which `LOOK`'s lit floor at z -93 to -97 speaks against.
+
+## Follow-up 15: two shades in the flame's lights, a factor overhead past the fires (in work)
+
+The tenth landing (main `acbb34e`) changed `look.json` again (gain 1.22 to 1.35, glow 0.15 to 0.20, the stone's
+environment scale 4.5 to 4.8, the live torches' specular scale 0.22 to 0.14). MEASURED with the sheets of `aac8e06`
+unchanged under it (`gallery.look`, median L*, `LOOK` / as reported / under the landing): soffits 21.80 / 22.96 /
+25.98; past the fires 1.37 / 5.39 / 6.17; ceiling 9.96 / 11.55 / 13.46; upper walls 6.09 / 6.06 / 7.06; left wall
+3.91 / 5.70 / 6.01; right wall 8.06 / 6.93 / 9.08; lower walls 4.01 / 4.48 / 5.13; far floor 41.35 / 40.17 / 45.45;
+plinth fronts 31.79 / 31.12 / 32.90. "Before" in this round's tables is that redrawn picture.
+
+What is new in `bake_lightmaps.py`, all of it the picture's dark put into the sheets and none of it a flame's physics:
+
+1. A shade overhead, in the flame's own four lights (nodes in the lights' tree; the place a ray falls on is the light's
+   point plus its direction times the ray's length). On what lies over y 0.8 (full from 1.8: the beams' undersides,
+   the ceiling) a torch's light fades toward the hall's far end to 0.08 of itself (`ARCH_OVER_A` 0.92), over 3 m, from
+   2.0 m before the torch and never before z -81.85. Torches 2 and 3 light all that is overhead as far as z -81.85;
+   torches 4 to 9 each light overhead toward the entrance and little past themselves.
+2. A factor on the sheet, after the bake's light is read and before it is packed (`overhead_factor`): the texels of
+   the two beams and of the ceiling are scaled by 1 - B times the same step along the hall (B 0.72 for the beams,
+   `ARCH_OVER_B_BEAM`; 0.80 for the ceiling, `ARCH_OVER_B_CEILING`). MEASURED in a trial at 256 texels with torch
+   left 4: the shade alone left 0.49 to 0.69 of the light on the left beam and the ceiling just past the torch, which
+   is the sand's and the walls' bounce; the factor takes that share. Walls, floor, pillars, plinths are not touched.
+3. A shade on the wall behind the first left king (x under -4.0, z -72.8 to -77.4): the two torches 2 give it 0.55 of
+   their light (`ARCH_ZONE_A` 0.45). `LOOK`'s wall is darker there (L* 3.91) than behind the first right king (8.06);
+   both walls draw one map, so the map cannot tell them apart.
+4. The floor's fills past torch 4 (0.5 m under the fire's height, 3.4 m toward the aisle) bounce no more
+   (`ARCH_FILL_BOUNCE`): they light the sand and send nothing up to the beams.
+
+| light (height over the fire, radius, watts, reach, toward the aisle, along the hall) | torches | before |
+|---|---|---|
+| 2.00, 0.20, 50, 2.2, 0.90 | all but 4 | 65 W |
+| 2.00, 0.20, 32, 2.2, 0.90, +1.75 and -1.75 | all but 4 | 45 W |
+| 2.00, 0.20, 115, 2.2, 0.90, +0.70 | 2 | 150 W |
+| 2.00, 0.20, 70, 2.2, 0.90, +1.75 | 2 | 90 W |
+| -0.50, 0.25, 20 / 45 / 32, 5.0, 3.40, -3.00 / -6.15 / -9.65 | 4 | 25 / 65 / 65 W |
+
+STATED: the factor and the shades are set by eye and by `LOOK`'s medians at one view. From torch 5 on the pool on the
+soffit over each flame is about half of that over torches 2 and 3; whether that reads right when the camera walks the
+hall is not judged here.

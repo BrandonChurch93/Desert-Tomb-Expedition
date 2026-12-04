@@ -591,3 +591,15 @@ In work; nothing here is called built. Take baked from 14:57 (bake13: sixteen to
 - Bake: torch 4 without soffit glows, the others' a third weaker; floor lights past torch 4 stronger and a third one;
   two small fills by the first right king (table in `EMITTER.md`).
 - Not begun: a full bake with other kings' models (`ARCH_KINGS`); KTX2 and levels of detail (they wait, by the lead).
+
+## Follow-up 15 (in work)
+
+- Main `acbb34e` (tenth landing) merged, and what main carried after it while the round ran. The landing changed
+  `look.json` (gain 1.22 to 1.35, glow 0.15 to 0.20, and more): "before" in this round's tables is `aac8e06` drawn
+  again under it.
+- Maps, all painted before the bake began, nothing after: plinth faces 1.03 to 1.00; the ceiling's field
+  [16, 33, 56] to [15, 31, 54]; the walls' field [28, 43, 70] to [26, 40, 65], the dado [62, 40, 36] to [55, 36, 32];
+  the beams' soffit tint 7 percent darker, their inner faces 1.08 to 1.16.
+- Bake: a shade overhead past the fires and a factor on the beams' and the ceiling's texels there; a shade on the wall
+  behind the first left king; the far floor's fills without bounce; lower glow watts (table in `EMITTER.md`).
+- Not begun: a full bake with other kings' models (`ARCH_KINGS`); KTX2 and levels of detail (they wait, by the lead).
