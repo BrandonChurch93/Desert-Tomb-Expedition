@@ -590,6 +590,23 @@ export function createGalleryCeilingOpening(
   mound.position.set(cone[0], -3.5, cone[2]);
   mound.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'sand_mound', state: 'in work' };
   group.add(mound);
+  // the heart of the heap, solid: it writes depth, so the small 14-sided cone of the architecture under it can
+  // never show through the see-through skirt mesh above (it did: a pale sharp triangle on the floor)
+  const corePts: THREE.Vector2[] = [];
+  for (let k = 0; k <= 16; k++) {
+    const r = 0.5 * (1 - k / 16);
+    corePts.push(new THREE.Vector2(r, 0.235 * Math.exp(-((r / 0.86) ** 2)) + 0.014 * (1 - r / moundR) - 0.012));
+  }
+  const coreGeo = new THREE.LatheGeometry(corePts, 48);
+  const coreMat = moundMat.clone();
+  coreMat.vertexColors = false;
+  coreMat.transparent = false;
+  coreMat.depthWrite = true;
+  const core = new THREE.Mesh(coreGeo, coreMat);
+  core.name = 'gallery_sand_mound_core';
+  core.position.copy(mound.position);
+  core.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'sand_mound', state: 'in work' };
+  group.add(core);
 
   const update = (timeS: number, share: number): void => {
     const s = Math.min(1, Math.max(0, share));
@@ -607,6 +624,7 @@ export function createGalleryCeilingOpening(
     streamMat.uniforms.uShare.value = s * 1.0;
     // the heap glows a little from the lit dust falling behind it
     moundMat.emissiveIntensity = 0.16 * s;
+    coreMat.emissiveIntensity = 0.16 * s;
   };
   update(0, 0);
 
@@ -626,6 +644,8 @@ export function createGalleryCeilingOpening(
       sandMat.dispose();
       moundGeo.dispose();
       moundMat.dispose();
+      coreGeo.dispose();
+      coreMat.dispose();
     },
   };
 }
