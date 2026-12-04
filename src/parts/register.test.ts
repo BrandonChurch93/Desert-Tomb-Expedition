@@ -22,7 +22,7 @@ function findFlagMismatches(root: THREE.Object3D, skipRoot?: THREE.Object3D): st
     const resolved = resolveObjectPartId(obj, ancestorPartId);
     const nextAncestor = resolved ?? (ownPartId || ancestorPartId);
 
-    if (obj instanceof THREE.Mesh || obj instanceof THREE.Sprite) {
+    if (obj instanceof THREE.Mesh || obj instanceof THREE.Sprite || obj instanceof THREE.Points) {
       const expected = isPartStandIn(resolved);
       const actualIsStandIn = obj.userData?.isStandIn === true;
       const actualStandin = obj.userData?.standin === true;

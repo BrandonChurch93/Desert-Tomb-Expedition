@@ -384,7 +384,7 @@ export function syncStandInFlags(root: THREE.Object3D, skipRoot?: THREE.Object3D
     const resolvedHere = resolveObjectPartId(obj, ancestorPartId);
     const nextAncestor = resolvedHere ?? (ownPartId || ancestorPartId);
 
-    if (obj instanceof THREE.Mesh || obj instanceof THREE.Sprite) {
+    if (obj instanceof THREE.Mesh || obj instanceof THREE.Sprite || obj instanceof THREE.Points) {
       const canonical = resolvedHere;
       const standin = isPartStandIn(canonical);
       obj.userData = {
@@ -437,7 +437,7 @@ export function collectMeshInventory(
         ? obj.userData.partId
         : partHint);
 
-    if (obj instanceof THREE.Mesh || obj instanceof THREE.Sprite) {
+    if (obj instanceof THREE.Mesh || obj instanceof THREE.Sprite || obj instanceof THREE.Points) {
       const rawLabel =
         (typeof obj.userData?.partId === 'string' && obj.userData.partId) ||
         (typeof obj.userData?.part === 'string' && obj.userData.part) ||

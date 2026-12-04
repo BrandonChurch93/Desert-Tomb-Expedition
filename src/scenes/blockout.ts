@@ -875,10 +875,13 @@ export class BlockoutScene {
   private standInsDiagnosticActive = false;
   private savedMaterials = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
   private savedSpriteMaterials = new Map<THREE.Sprite, THREE.SpriteMaterial>();
+  private savedPointsMaterials = new Map<THREE.Points, THREE.Material | THREE.Material[]>();
   private standInDiagMat: THREE.MeshBasicMaterial | null = null;
   private builtDiagMat: THREE.MeshBasicMaterial | null = null;
   private standInSpriteDiagMat: THREE.SpriteMaterial | null = null;
   private builtSpriteDiagMat: THREE.SpriteMaterial | null = null;
+  private standInPointsDiagMat: THREE.PointsMaterial | null = null;
+  private builtPointsDiagMat: THREE.PointsMaterial | null = null;
 
   setShowColliders(visible: boolean): void {
     this.colliderHelpersGroup.visible = visible;
@@ -909,8 +912,29 @@ export class BlockoutScene {
         this.builtSpriteDiagMat = new THREE.SpriteMaterial({ color: 0x0d0d0d });
         this.disposables.push(this.builtSpriteDiagMat);
       }
+      if (!this.standInPointsDiagMat) {
+        this.standInPointsDiagMat = new THREE.PointsMaterial({
+          color: 0xff008c,
+          size: 2,
+          sizeAttenuation: false,
+          transparent: false,
+          blending: THREE.NormalBlending,
+        });
+        this.disposables.push(this.standInPointsDiagMat);
+      }
+      if (!this.builtPointsDiagMat) {
+        this.builtPointsDiagMat = new THREE.PointsMaterial({
+          color: 0x0d0d0d,
+          size: 2,
+          sizeAttenuation: false,
+          transparent: false,
+          blending: THREE.NormalBlending,
+        });
+        this.disposables.push(this.builtPointsDiagMat);
+      }
       this.savedMaterials.clear();
       this.savedSpriteMaterials.clear();
+      this.savedPointsMaterials.clear();
       syncStandInFlags(this.root, this.colliderHelpersGroup);
       this.root.traverse((obj) => {
         if (obj === this.colliderHelpersGroup || obj.userData?.colliderHelper === true) return;
@@ -921,6 +945,9 @@ export class BlockoutScene {
         } else if (obj instanceof THREE.Sprite) {
           this.savedSpriteMaterials.set(obj, obj.material);
           obj.material = isStandIn ? this.standInSpriteDiagMat! : this.builtSpriteDiagMat!;
+        } else if (obj instanceof THREE.Points) {
+          this.savedPointsMaterials.set(obj, obj.material);
+          obj.material = isStandIn ? this.standInPointsDiagMat! : this.builtPointsDiagMat!;
         }
       });
     } else {
@@ -932,6 +959,10 @@ export class BlockoutScene {
         sprite.material = mat;
       }
       this.savedSpriteMaterials.clear();
+      for (const [points, mat] of this.savedPointsMaterials.entries()) {
+        points.material = mat;
+      }
+      this.savedPointsMaterials.clear();
     }
   }
 
@@ -951,16 +982,25 @@ export class BlockoutScene {
     syncStandInFlags(this.root, this.colliderHelpersGroup);
     const savedMeshes = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
     const savedSprites = new Map<THREE.Sprite, THREE.SpriteMaterial>();
+    const savedPoints = new Map<THREE.Points, THREE.Material | THREE.Material[]>();
     const tempMaterials: THREE.Material[] = [];
 
     const blackMeshMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
     const blackSpriteMat = new THREE.SpriteMaterial({ color: 0x000000 });
-    tempMaterials.push(blackMeshMat, blackSpriteMat);
+    const blackPointsMat = new THREE.PointsMaterial({
+      color: 0x000000,
+      size: 2,
+      sizeAttenuation: false,
+      transparent: false,
+      blending: THREE.NormalBlending,
+    });
+    tempMaterials.push(blackMeshMat, blackSpriteMat, blackPointsMat);
 
     const keyToId = new Map<string, number>();
     const entries: Array<{ id: number; unit: string; part: string }> = [];
     const idMeshMats = new Map<number, THREE.MeshBasicMaterial>();
     const idSpriteMats = new Map<number, THREE.SpriteMaterial>();
+    const idPointsMats = new Map<number, THREE.PointsMaterial>();
 
     const getId = (unit: string, part: string): number => {
       const key = `${unit}\0${part}`;
@@ -976,9 +1016,17 @@ export class BlockoutScene {
       const hex = (r << 16) | (g << 8) | b;
       const meshMat = new THREE.MeshBasicMaterial({ color: hex });
       const spriteMat = new THREE.SpriteMaterial({ color: hex });
+      const pointsMat = new THREE.PointsMaterial({
+        color: hex,
+        size: 2,
+        sizeAttenuation: false,
+        transparent: false,
+        blending: THREE.NormalBlending,
+      });
       idMeshMats.set(id, meshMat);
       idSpriteMats.set(id, spriteMat);
-      tempMaterials.push(meshMat, spriteMat);
+      idPointsMats.set(id, pointsMat);
+      tempMaterials.push(meshMat, spriteMat, pointsMat);
       return id;
     };
 
@@ -1019,6 +1067,18 @@ export class BlockoutScene {
         } else {
           obj.material = blackSpriteMat;
         }
+      } else if (obj instanceof THREE.Points) {
+        savedPoints.set(obj, obj.material);
+        if (isStandIn) {
+          const partLabel =
+            nextPart ||
+            (typeof obj.userData?.part === 'string' && obj.userData.part) ||
+            (obj.name && obj.name.length > 0 ? obj.name : '') ||
+            (obj.parent?.name && obj.parent.name.length > 0 ? obj.parent.name : 'unnamed');
+          obj.material = idPointsMats.get(getId(nextUnit, partLabel))!;
+        } else {
+          obj.material = blackPointsMat;
+        }
       }
 
       for (const child of obj.children) {
@@ -1036,6 +1096,9 @@ export class BlockoutScene {
         }
         for (const [sprite, mat] of savedSprites.entries()) {
           sprite.material = mat;
+        }
+        for (const [points, mat] of savedPoints.entries()) {
+          points.material = mat;
         }
         for (const m of tempMaterials) {
           m.dispose();
