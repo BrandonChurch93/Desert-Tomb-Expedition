@@ -75,12 +75,12 @@ export const PHASE3_GALLERY_CAMERAS = {
 
 /**
  * Walker's stills of the corridors kit (src/world/corridors): eye height 1.65 m above the floor of world/layout.json.
- * `corridors.pillars` looks back from the hall's aisle at the foot of the ramp; `corridors.gallery` looks from the
+ * `corridors.pillars` looks back from the hall's aisle at the foot of the ramp (left of the sun shaft); `corridors.gallery` looks from the
  * gallery's end at the doorway to the burial chamber.
  */
 export const CORRIDORS_VIEWS = {
-  'corridors.pillars': { p: [0.3, -1.85, -34.5], lookAt: [0.0, -1.1, -28.1], vfovDeg: 50, areaId: '4' },
-  'corridors.gallery': { p: [0.7, -1.85, -99.6], lookAt: [0.0, -2.25, -104.9], vfovDeg: 50, areaId: '7' },
+  'corridors.pillars': { p: [-1.4, -1.85, -33.6], lookAt: [0.2, -1.0, -28.25], vfovDeg: 56, areaId: '4' },
+  'corridors.gallery': { p: [0.5, -1.85, -101.0], lookAt: [0.0, -2.3, -104.9], vfovDeg: 50, areaId: '7' },
 } as const;
 export type CorridorsViewName = keyof typeof CORRIDORS_VIEWS;
 
@@ -1353,7 +1353,10 @@ export class Engine {
     this.clock.tick = PHASE3_STILL_TICK;
     s.areaId = spec.areaId;
     s.mechanisms.escapeActive = false;
-    s.mechanisms.scorpionDefeated = true;
+    // the scorpion keeps to its resting place, out of the doorway
+    s.mechanisms.scorpionDefeated = false;
+    s.mechanisms.scorpionEmerged = false;
+    s.mechanisms.scorpionPosition = [...SCORPION_REST_POS];
     if (view === 'corridors.pillars') {
       s.mechanisms.rampBrazierLit = true;
       s.mechanisms.rampWallTorchesLit = [true, true, true];

@@ -65,24 +65,25 @@ def tube(cu, cw, r0, r1, ya, yb, mat, n=10):
         add_face([pt(r0, ya, a0), pt(r1, ya, a0), pt(r1, ya, a1), pt(r0, ya, a1)], mat, (0, -1, 0))
 
 def winged_sun(wf, s, yc, lh, reach):
-    r = 0.36 * lh
-    prism([(r * math.cos(2 * math.pi * i / 14), yc + r * math.sin(2 * math.pi * i / 14)) for i in range(14)], wf, 0.04, s, 'stone', 0.22)
-    prism([(0.45 * r * math.cos(2 * math.pi * i / 10), yc + 0.45 * r * math.sin(2 * math.pi * i / 10)) for i in range(10)], wf + s * 0.04, 0.012, s, 'stone', 0.3)
+    r = 0.30 * lh
+    prism([(r * math.cos(2 * math.pi * i / 16), yc + r * math.sin(2 * math.pi * i / 16)) for i in range(16)], wf, 0.055, s, 'stone', 0.18)
+    prism([(0.5 * r * math.cos(2 * math.pi * i / 10), yc + 0.5 * r * math.sin(2 * math.pi * i / 10)) for i in range(10)], wf + s * 0.055, 0.02, s, 'stone', 0.3)
     for sd in (-1, 1):
-        for i in range(3):
-            tip = reach * (0.94 - 0.15 * i); top = yc + r * (0.62 - 0.44 * i); bot = top - r * 0.40; drop = 0.16 * lh
-            nf = 5 - i
-            for k in range(nf):       # feathers, each a little lower toward the tip
-                a = r * 1.08 + (tip - r * 1.08) * k / nf; b = r * 1.08 + (tip - r * 1.08) * (k + 1) / nf - 0.012
-                da = drop * (k / nf) ** 1.4; db = drop * ((k + 1) / nf) ** 1.4; tb = 1 - 0.45 * (k + 1) / nf; ta = 1 - 0.45 * k / nf
-                prism([(sd * a, top - da), (sd * b, top - db), (sd * b, top - db - (top - bot) * tb), (sd * a, top - da - (top - bot) * ta)],
-                      wf, 0.028 - 0.006 * i, s, 'stone', 0.12)
+        for i in range(3):            # three rows of feathers, each feather pointed and a little lower toward the tip
+            root = r * 1.12; tip = reach * (0.95 - 0.17 * i); ht = 0.22 * lh; top0 = yc + 0.36 * lh - i * 0.19 * lh; droop = 0.10 * lh * (1 + 0.3 * i)
+            nf = 7 - i
+            for k in range(nf):
+                a = root + (tip - root) * k / nf; b = root + (tip - root) * (k + 1) / nf - 0.008
+                ta = top0 - droop * (k / nf) ** 1.5; tb = top0 - droop * ((k + 1) / nf) ** 1.5
+                ha = ht * (1 - 0.5 * k / nf); hb = ht * (1 - 0.5 * (k + 1) / nf)
+                prism([(sd * a, ta), (sd * b, tb), (sd * b, tb - hb), (sd * (a + b) / 2, min(ta - ha, tb - hb) - 0.014), (sd * a, ta - ha)],
+                      wf, 0.045 - 0.012 * i, s, 'stone', 0.14)
 def star_row(wf, s, yc, lh, reach):
     R = 0.30 * lh; n = max(3, int(2 * reach / (R * 3.1))); n -= (n + 1) % 2
     for k in range(n):
         cu = (k - (n - 1) / 2) * (2 * reach * 0.9 / n)
         poly = [(cu + (R if i % 2 == 0 else 0.42 * R) * math.sin(math.pi * i / 5), yc + (R if i % 2 == 0 else 0.42 * R) * math.cos(math.pi * i / 5)) for i in range(10)]
-        prism(poly, wf, 0.03, s, 'stone', 0.3)
+        prism(poly, wf, 0.04, s, 'stone', 0.3)
 
 def portal(pid, O, U, W, Wd, H, y0, D, l0, l1, fl0, fl1, lift, frame_a, frame_b, relief, grp, t=0.045, fw=0.30, lh=0.5, liner=True):
     CUR.update(O=O, U=U, W=W, grp=grp, portal=pid); hw = Wd / 2; top = y0 + H
@@ -123,12 +124,27 @@ def portal(pid, O, U, W, Wd, H, y0, D, l0, l1, fl0, fl1, lift, frame_a, frame_b,
         for sd in (-1, 1):
             fb(sd * (hw - t), sd * (hw + 0.12), y0, top + 0.12, 0.05)                 # inner band, set back
             fb(sd * (hw + 0.12), sd * (hw + fw), y0, top + 0.12, 0.10)                # outer band
-            fb(sd * (hw + 0.10), sd * (hw + fw + 0.03), y0, y0 + 0.24, 0.13)          # foot block
+            fb(sd * (hw + fw - 0.005), sd * (hw + fw + 0.05), y0, top + 0.12, 0.135)  # roll down the outer edge
+            fb(sd * (hw + 0.10), sd * (hw + fw + 0.07), y0, y0 + 0.24, 0.16)          # foot block
+            uc = sd * (hw + 0.12 + (fw - 0.12) / 2); a = 0.052
+            for k in range(int((H - 0.5) / 0.27)):                                     # invented marks down the outer band
+                yy = y0 + 0.42 + k * 0.27; rr = h01(pid, 'g', sd, k, s)
+                if rr < 0.25: poly = [(uc - a, yy - a), (uc + a, yy - a), (uc + a, yy + a), (uc - a, yy + a)]
+                elif rr < 0.5: poly = [(uc - a * 1.2, yy - 0.022), (uc + a * 1.2, yy - 0.022), (uc + a * 1.2, yy + 0.022), (uc - a * 1.2, yy + 0.022)]
+                elif rr < 0.75: poly = [(uc + a * math.cos(2 * math.pi * i / 8), yy + a * math.sin(2 * math.pi * i / 8)) for i in range(8)]
+                else: poly = [(uc - a, yy - a), (uc + a, yy - a), (uc, yy + a)]
+                prism(poly, wf + s * 0.10, 0.016, s, 'stone', 0.25)
         fb(-hw + t, hw - t, top - t, top + 0.12, 0.05)
-        L0 = top + 0.12; L1 = L0 + lh; sp = hw + fw + 0.04
-        fb(-sp, sp, L0, L1, 0.11); fb(-sp - 0.01, sp + 0.01, L0 - 0.02, L0 + 0.035, 0.145)   # lintel and its roll
-        fb(-sp - 0.05, sp + 0.05, L1, L1 + 0.08, 0.17); fb(-sp - 0.10, sp + 0.10, L1 + 0.08, L1 + 0.15, 0.23)   # cornice
-        (winged_sun if relief == 'sun' else star_row)(wf + s * 0.11, s, (L0 + L1) / 2 + 0.01, lh, sp * 0.96)
+        L0 = top + 0.12; L1 = L0 + lh; sp = hw + fw + 0.06; bd = 0.05
+        fb(-sp, sp, L0, L1, 0.11)                                                     # lintel: a sunk field inside a raised border
+        fb(-sp, sp, L0, L0 + bd, 0.15); fb(-sp, sp, L1 - bd, L1, 0.15); fb(-sp, -sp + bd, L0 + bd, L1 - bd, 0.15); fb(sp - bd, sp, L0 + bd, L1 - bd, 0.15)
+        fb(-sp - 0.02, sp + 0.02, L0 - 0.03, L0 + 0.03, 0.18)                         # roll under the lintel
+        ns = 5; chh = 0.24                                                            # cornice flaring out in a curve
+        for k in range(ns):
+            pr = 0.15 + 0.17 * (1 - math.cos((k + 1) / ns * math.pi / 2))
+            fb(-sp - (pr - 0.15), sp + (pr - 0.15), L1 + chh * k / ns, L1 + chh * (k + 1) / ns, pr)
+        fb(-sp - 0.19, sp + 0.19, L1 + chh, L1 + chh + 0.05, 0.345)
+        (winged_sun if relief == 'sun' else star_row)(wf + s * 0.11, s, (L0 + L1) / 2, lh, sp * 0.94)
 
 FLOOR = area('pillars')['floor_level']; PORTALS = []
 def zportal(pid, name, unit, oname, wall_unit, wall_solid, **kw):
@@ -206,6 +222,7 @@ for g, gname in enumerate(GROUPS):
     b = bm.copy(); l = b.faces.layers.int['grp']
     bmesh.ops.delete(b, geom=[f for f in b.faces if f[l] != g], context='FACES')
     bmesh.ops.remove_doubles(b, verts=b.verts, dist=1e-6)
+    bmesh.ops.triangulate(b, faces=[f for f in b.faces if len(f.verts) > 4])   # tangents need tris and quads
     me = bpy.data.meshes.new(gname); b.to_mesh(me); b.free()
     for m in MATS: me.materials.append(BAKE[m].copy())
     ob = bpy.data.objects.new(gname, me); sc.collection.objects.link(ob); objs.append(ob)
@@ -261,7 +278,7 @@ for g, ob in enumerate(objs):
     L(sep.outputs[1], pr.inputs['Roughness']); L(sep.outputs[2], pr.inputs['Metallic'])
     gn = N('ShaderNodeGroup'); gn.node_tree = gl; L(sep.outputs[0], gn.inputs['Occlusion'])
     n = N('ShaderNodeTexImage'); n.image = FINAL[g]['normal']; nm = N('ShaderNodeNormalMap'); L(n.outputs[0], nm.inputs['Color']); L(nm.outputs[0], pr.inputs['Normal'])
-    pr.inputs['Emission Strength'].default_value = 0.0
+    pr.inputs['Emission Strength'].default_value = 0.0; mt.use_backface_culling = True
     ob.data.materials.clear(); ob.data.materials.append(mt)
     for p in ob.data.polygons: p.material_index = 0
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(WORK, 'corridors.blend'))
