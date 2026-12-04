@@ -14,13 +14,13 @@ import { hash01 } from './fire/flicker';
 
 export const GALLERY_POLISH = {
   /** Width of a pool of firelight on the floor (m, one sigma) and how far it sits in from its torch toward the aisle. */
-  poolSigmaM: 2.05,
+  poolSigmaM: 1.35,
   poolInsetShare: 0.7,
   /** Gain on the baked firelight between pools and at a pool's middle. */
-  poolLow: 0.13,
+  poolLow: 0.09,
   poolHigh: 1.85,
   /** Share of a live light's diffuse (the walker's torch) the floor and sand keep. */
-  floorLiveDiffuseShare: 0.5,
+  floorLiveDiffuseShare: 0.42,
   /** Colour over the floor's and the sand's maps: warmer and deeper than the pale stone as painted. */
   floorTint: [0.8, 0.6, 0.42] as readonly [number, number, number],
   sandTint: [0.86, 0.66, 0.46] as readonly [number, number, number],
@@ -220,6 +220,8 @@ export function applyGalleryGrounding(
           galleryContact = min( galleryContact, mix( uPoolContact.x, 1.0, 1.0 - exp( - gd / uPoolContact.y ) ) );
         }
         float galleryFore = mix( ${GALLERY_POLISH.foreKeep.toFixed(3)}, 1.0, smoothstep( ${(-GALLERY_POLISH.foreFromZ).toFixed(3)}, ${(-GALLERY_POLISH.foreToZ).toFixed(3)}, - vGalleryPoolPos.z ) );
+        // round 19: the front corners of the floor fall to shadow, out of the fires' and the carried torch's reach
+        galleryFore *= mix( 1.0, 0.42, smoothstep( 1.3, 3.6, abs( vGalleryPoolPos.x ) ) * ( 1.0 - smoothstep( 72.6, 76.4, - vGalleryPoolPos.z ) ) );
         float galleryLive = uPoolShape.w * galleryContact * galleryFore;
         galleryGround *= galleryContact * galleryFore;`;
     const plinthBlock = `
@@ -758,6 +760,7 @@ function wrapWorldPos(
   varying: string,
   fragment: string,
   uniforms?: Record<string, { value: unknown }>,
+  declare = '',
 ): void {
   const prev = material.onBeforeCompile;
   const prevKey = material.customProgramCacheKey ? material.customProgramCacheKey() : '';
@@ -777,14 +780,14 @@ function wrapWorldPos(
         ${varying} = ( modelMatrix * ${varying}W ).xyz;`,
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 ${varying};\nuniform float uBounce;`)
+      .replace('#include <common>', `#include <common>\nvarying vec3 ${varying};\nuniform float uBounce;\n${declare}`)
       .replace('#include <opaque_fragment>', `${fragment}\n#include <opaque_fragment>`);
   };
   material.needsUpdate = true;
 }
 
 /** Softens the light high in the hall (beams, wall tops, capitals): the firelight stays low, round the torches. */
-export function applyGalleryUpperShade(material: THREE.MeshStandardMaterial): void {
+export function applyGalleryUpperShade(material: THREE.MeshStandardMaterial, uniforms?: GalleryPolishUniforms): void {
   const P = GALLERY_POLISH;
   wrapWorldPos(
     material,
@@ -793,9 +796,16 @@ export function applyGalleryUpperShade(material: THREE.MeshStandardMaterial): vo
     `{
       float guUp = smoothstep( ${P.upperFromY.toFixed(3)}, ${P.upperToY.toFixed(3)}, vGalleryUp.y );
       float guDeep = smoothstep( ${P.upperDepthToZ.toFixed(3)}, ${P.upperDepthFromZ.toFixed(3)}, vGalleryUp.z );
-      outgoingLight *= mix( 1.0, ${P.upperKeep.toFixed(3)} * guDeep, guUp );
+      // round 19: no flat lid: up there the light stands over the fires that burn and thins between them
+      float guPool = 0.0;
+      for ( int i = 0; i < 16; i ++ ) {
+        vec2 gud = vGalleryUp.xz - uUpTorch[ i ].xy;
+        guPool += uUpTorch[ i ].z * exp( - dot( gud, gud ) / 5.0 );
+      }
+      outgoingLight *= mix( 1.0, ${P.upperKeep.toFixed(3)} * guDeep * ( 0.5 + 0.85 * min( guPool, 1.0 ) ), guUp );
     }`,
-    { uBounce: { value: 0 } },
+    { uBounce: { value: 0 }, uUpTorch: uniforms ? uniforms.uPoolTorch : { value: Array.from({ length: 16 }, () => new THREE.Vector3(0, 1e6, 0)) } },
+    'uniform vec3 uUpTorch[ 16 ];',
   );
 }
 

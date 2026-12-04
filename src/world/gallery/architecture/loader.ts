@@ -614,7 +614,7 @@ export async function loadGalleryArchitecture(
       if (partName === 'ceiling') {
         applyGalleryCeilingBounce(material, polishUniforms);
       } else if (partName === 'beam' || partName === 'wall_side' || partName === 'end_wall' || partName === 'pillar') {
-        applyGalleryUpperShade(material);
+        applyGalleryUpperShade(material, polishUniforms);
       }
       if (def.alpha) {
         const web = new THREE.MeshBasicMaterial({

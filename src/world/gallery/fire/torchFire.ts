@@ -396,25 +396,25 @@ export function createGalleryTorchFires(
       geo: outerGeo,
       height: 1.23,
       wobble: 0.115,
-      base: 0xff9420,
+      base: 0xffa030,
       mid: 0xff6208,
       tip: 0xd41800,
       opacity: 0.62,
       offset: [0, 0, 0] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 0.84,
+      intensityScale: 1.1,
     },
     {
       geo: midGeo,
       height: 1.08,
       wobble: 0.095,
-      base: 0xffa040,
-      mid: 0xff7412,
+      base: 0xffc868,
+      mid: 0xff8a1c,
       tip: 0xe22e04,
       opacity: 0.84,
       offset: [0.010, 0.016, -0.008] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 0.88,
+      intensityScale: 1.3,
     },
     {
       geo: lickGeo,
@@ -426,7 +426,7 @@ export function createGalleryTorchFires(
       opacity: 0.58,
       offset: [-0.036, 0.032, 0.020] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 0.84,
+      intensityScale: 1.05,
     },
     {
       geo: lick2Geo,
@@ -438,19 +438,19 @@ export function createGalleryTorchFires(
       opacity: 0.56,
       offset: [0.036, 0.026, -0.022] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 0.8,
+      intensityScale: 1.0,
     },
     {
       geo: coreGeo,
       height: 0.99,
       wobble: 0.052,
-      base: 0xffa238,
-      mid: 0xff7a18,
+      base: 0xffe8b8,
+      mid: 0xffb040,
       tip: 0xe8420a,
       opacity: 0.74,
       offset: [0.002, 0.020, 0.002] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 0.86,
+      intensityScale: 1.4,
     },
   ];
 
@@ -726,7 +726,8 @@ export function createGalleryTorchFires(
       if (!node.root.visible) continue;
 
       const cf = st.catchFactor;
-      const widthScale = (0.35 + 0.65 * cf) * (0.94 + 0.08 * st.heat);
+      // round 19: the keys' flame is near half its column's width across at the heart (measured on S08)
+      const widthScale = 1.45 * (0.35 + 0.65 * cf) * (0.94 + 0.08 * st.heat);
       const heightScale = st.stretchY;
 
       for (let li = 0; li < node.flameMats.length; li++) {

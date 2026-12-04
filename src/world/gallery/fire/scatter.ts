@@ -30,17 +30,20 @@ export const GALLERY_SCATTER = {
   color: [1.0, 0.52, 0.19] as readonly [number, number, number],
   gain: 2.0,
   /** Density: everywhere, low over the floor (and that layer's height, m), round the sand mound, in the sand's fall. */
-  base: 0.03,
-  low: 0.25,
+  base: 0.04,
+  low: 0.3,
   lowHeightM: 0.24,
-  mound: 0.15,
+  mound: 0.1,
   fall: 0.3,
   /** How strongly the dust scatters forward (0 even, towards 1 forward only). */
   forward: 0.3,
-  /** The share of a flame's light in thin air that leaves as narrow rays down and in towards the aisle (0 even). */
-  rim: 0.9,
+  /** The share of a flame's light that leaves as rays slanting down and in towards the aisle (0 even). */
+  rim: 0.82,
   /** A torch's light in the dusty air is taken up on its way and gone at this distance (m). */
   reachM: 5.0,
+  /** The rays: how much brighter than the even light a ray's middle is, and how far from its flame it is spent (m). */
+  rayGain: 13.0,
+  rayLengthM: 3.8,
 } as const;
 
 const VERT = /* glsl */ `
@@ -71,6 +74,7 @@ const FRAG = /* glsl */ `
   uniform vec4 uDens;  // base, low, low height, mound
   uniform vec4 uShape; // fall, forward, rim, reach
   uniform vec3 uCone;
+  uniform vec2 uRay; // gain of the rays, their length (m)
   varying vec3 vP;
 
   float h31(vec3 p) {
@@ -118,7 +122,11 @@ const FRAG = /* glsl */ `
     // this pixel's own shift of its sample along its ray, different in every sample of the frame
     // (an even pattern over the picture, the same in every sample: with the planes' own shift the samples of a
     // frame then step each pixel's ray evenly, and no grain is left standing in the air)
+    #if ROW_STEPS > 0
     float dth = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+    #else
+    float dth = 0.5; // the live tier draws one sample: no shift, the planes stand where they are
+    #endif
     float ds = uStep / max(abs(v.z), 0.25);
     vec3 P = vP + v * ((dth - 0.5) * ds);
     if (abs(P.x) > 4.38 || P.y < -3.5 || P.y > 3.0) discard;
@@ -145,7 +153,6 @@ const FRAG = /* glsl */ `
     // the low dust lies in soft heaps, not as an even sheet
     float n2 = vnoise(P * vec3(1.7, 2.4, 1.3) + vec3(-0.7 * t, 0.3 * t, t) + uSeed * 1.7);
     float dens = (thin + fall) * (0.55 + 0.9 * n) + (low + mound) * (0.2 + 0.9 * n + 0.9 * n2 * n2);
-    float thick = (low + mound) / (thin + low + mound + 1e-5);
 
     // --- the light of each lit torch that reaches this point ---
     float g = uShape.y;
@@ -185,17 +192,16 @@ const FRAG = /* glsl */ `
         vis *= open;
       }
       #endif
-      // a flame is no even lamp: between its tongues and over the rim of its bowl the light leaves in narrow
-      // rays. They are set by direction alone (no stone makes them): a fan of rays down and in towards the aisle,
-      // thin along the hall, so from any place in the aisle each shows as a shaft running out from the flame
+      // a flame is no even lamp: between its tongues and over the rim of its bowl the light leaves in rays.
+      // They are set by direction alone (no stone makes them): a few rays down and in towards the aisle, thin
+      // along the hall, so from any place in the aisle each shows as a shaft slanting down from the flame
       float fi = float(i);
       float down = atan(-l.y, max(inward, 1e-3)); // 0 level towards the aisle, 1.57 straight down
-      float s1 = tri(down * 3.1 + fi * 0.37 + 0.006 * uTimeS);
-      float s2 = tri(down * 7.3 - fi * 0.61 - 0.004 * uTimeS);
-      float fan = smoothstep(0.12, 0.4, down) * smoothstep(1.35, 0.95, down) * step(0.0, inward) * exp(-l.z * l.z / 0.16);
-      float shaft = fan * s1 * s1 * (0.4 + 0.6 * s2);
-      // in the thick low dust the light is scattered many times over and the rays are lost in it
-      float rim = (1.0 - uShape.z) * (1.0 - thick) + thick + uShape.z * 16.0 * shaft * (1.0 - thick);
+      float s1 = tri(down * 1.9 + fi * 0.37 + 0.006 * uTimeS);
+      float fan = smoothstep(0.42, 0.72, down) * smoothstep(1.32, 1.02, down) * step(0.0, inward) * exp(-l.z * l.z / 0.3);
+      // a few soft, wide rays, slanting down to the floor of the aisle and spent before its middle
+      float shaft = fan * (0.3 + 0.7 * s1) * max(0.0, 1.0 - r2 * ir / uRay.y);
+      float rim = (1.0 - uShape.z) + uShape.z * uRay.x * shaft;
       // forward scatter: brightest where the eye looks towards the flame through the dust
       float x = gg - 2.0 * g * dot(l, v);
       float phase = (1.0 - g * g) * inversesqrt(x) / x;
@@ -246,6 +252,7 @@ export function createGalleryScatter(seed: number): GalleryScatterRig {
     uColor: { value: new THREE.Vector3(S.color[0], S.color[1], S.color[2]) },
     uDens: { value: new THREE.Vector4(S.base, S.low, S.lowHeightM, S.mound) },
     uShape: { value: new THREE.Vector4(S.fall, S.forward, S.rim, S.reachM) },
+    uRay: { value: new THREE.Vector2(S.rayGain, S.rayLengthM) },
     uCone: { value: new THREE.Vector3(GALLERY_SAND_CONE.centre[0], GALLERY_SAND_CONE.centre[1], GALLERY_SAND_CONE.centre[2]) },
     uHall: { value: new THREE.Vector4(4.4, GALLERY_BOUNDS.floorLevel, 3.0, 0) },
   };
