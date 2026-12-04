@@ -54,6 +54,7 @@ import {
 import { buildCampUnit, type CampUnitResult } from '../world/camp';
 import { buildFrontUnit, type FrontUnitResult } from '../world/front';
 import { buildRampUnit, type RampUnitResult } from '../world/ramp';
+import { hideCorridorsStaging, loadCorridors, type LoadedCorridors } from '../world/corridors/corridorsLoader';
 import { buildPillarsUnit, PILLARS_FAR_DOOR, type PillarsUnitResult } from '../world/pillars';
 import { buildTreasuryUnit, type TreasuryUnitResult } from '../world/treasury';
 import { buildBridgeUnit, type BridgeUnitResult } from '../world/bridge';
@@ -223,6 +224,8 @@ export class BlockoutScene {
   readonly galleryUnit!: GalleryBuildResult;
   readonly burialUnit!: BurialUnitResult;
   readonly escapeUnit!: EscapeUnitResult;
+  /** The corridors kit between the rooms (browser only): resolves once it is in the scene, or to null. */
+  readonly corridorsReady: Promise<LoadedCorridors | null> = Promise.resolve(null);
 
   readonly scorpionRig!: ScorpionRig;
   readonly handsPair!: ExplorerHandsPair;
@@ -578,6 +581,22 @@ export class BlockoutScene {
         lights: [...escape.lights],
         bounds: area.bounds,
       });
+    }
+
+    // Corridors kit: the doorway throats between the rooms, loaded in the browser only. It is a look only:
+    // colliders and triggers come from world/layout.json and read neither it nor the staging it hides.
+    if (typeof window !== 'undefined') {
+      (this as { corridorsReady: Promise<LoadedCorridors | null> }).corridorsReady = loadCorridors()
+        .then((corridors) => {
+          this.root.add(corridors.group);
+          hideCorridorsStaging(this.root);
+          this.disposables.push(corridors);
+          return corridors;
+        })
+        .catch((err: unknown) => {
+          console.warn('corridors kit not loaded; the staging stays', err);
+          return null;
+        });
     }
   }
 

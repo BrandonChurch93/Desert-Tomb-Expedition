@@ -1,0 +1,233 @@
+{
+ "unit": "corridors",
+ "built_by": "pipeline/blender/corridors/build_corridors.py",
+ "coordinates": "world/layout.json, metres, +y up, placed at the origin with no offset",
+ "file": {
+  "name": "corridors_hero.glb",
+  "bytes": 5499884,
+  "sha256": "fcde871e5d60fb56494a88d64fd87813b0be61cb88bcde29ad16bc62f1f57612"
+ },
+ "meshes": [
+  {
+   "name": "corridors_portals_major",
+   "triangles": 2146,
+   "surface_m2": 86.69,
+   "map_px": 2048
+  },
+  {
+   "name": "corridors_portals_minor",
+   "triangles": 1380,
+   "surface_m2": 21.07,
+   "map_px": 2048
+  }
+ ],
+ "triangles_total": 3526,
+ "draw_calls": 2,
+ "emissive": 0,
+ "maps": "albedo, normal and ORM (R occlusion, G roughness, B metal) baked in Cycles onto one sheet per mesh, stored in the .glb as JPEG",
+ "portals": [
+  {
+   "id": 1,
+   "name": "ramp_foot",
+   "opening": "Foot of the ramp into the hall",
+   "axis": "z",
+   "centre": [
+    0.0,
+    -1.4,
+    -27.875
+   ],
+   "width": 4.5,
+   "height": 4.2,
+   "from": -27.5,
+   "to": -28.25,
+   "l0": 0.0,
+   "l1": 0.75,
+   "fl0": 0.5,
+   "fl1": 1.15,
+   "frame_a": false,
+   "frame_b": true
+  },
+  {
+   "id": 2,
+   "name": "hall_to_bridge",
+   "opening": "Far door of the hall",
+   "axis": "z",
+   "centre": [
+    0.0,
+    -1.05,
+    -53.5
+   ],
+   "width": 2.8,
+   "height": 4.9,
+   "from": -53.0,
+   "to": -54.0,
+   "l0": 0.27,
+   "l1": 1.0,
+   "fl0": 0.0,
+   "fl1": 1.0,
+   "frame_a": false,
+   "frame_b": true
+  },
+  {
+   "id": 4,
+   "name": "bridge_to_keyroom",
+   "opening": "Doorway on the far ledge",
+   "axis": "z",
+   "centre": [
+    0.0,
+    -2.4,
+    -65.5
+   ],
+   "width": 1.2,
+   "height": 2.2,
+   "from": -65.0,
+   "to": -66.0,
+   "l0": 0.0,
+   "l1": 0.6799999999999886,
+   "fl0": 0.0,
+   "fl1": 1.0,
+   "frame_a": false,
+   "frame_b": false
+  },
+  {
+   "id": 5,
+   "name": "keyroom_to_gallery",
+   "opening": "Far door to the gallery",
+   "axis": "z",
+   "centre": [
+    0.0,
+    -2.5,
+    -70.1
+   ],
+   "width": 1.0,
+   "height": 2.0,
+   "from": -70.0,
+   "to": -70.19999999999999,
+   "l0": 0.0,
+   "l1": 0.19999999999998863,
+   "fl0": 0.0,
+   "fl1": 0.19999999999998863,
+   "frame_a": false,
+   "frame_b": false
+  },
+  {
+   "id": 6,
+   "name": "gallery_to_burial",
+   "opening": "Doorway to the burial chamber",
+   "axis": "z",
+   "centre": [
+    0.0,
+    -2.2,
+    -104.75
+   ],
+   "width": 2.2,
+   "height": 2.6,
+   "from": -104.5,
+   "to": -105.0,
+   "l0": 0.0,
+   "l1": 0.49,
+   "fl0": 0.0,
+   "fl1": 0.5,
+   "frame_a": false,
+   "frame_b": false
+  },
+  {
+   "id": 3,
+   "name": "hall_to_treasury",
+   "opening": "Treasury door",
+   "axis": "x",
+   "centre": [
+    5.3,
+    -2.5,
+    -39.75
+   ],
+   "width": 1.2,
+   "height": 2.0,
+   "from": 5.0,
+   "to": 5.6,
+   "l0": 0.0,
+   "l1": 0.5999999999999996,
+   "fl0": 0.0,
+   "fl1": 0.5999999999999996,
+   "frame_a": false,
+   "frame_b": false
+  }
+ ],
+ "sconces": [
+  {
+   "fire": "Wall torch, left, first",
+   "unit": "ramp",
+   "p": [
+    -2.15,
+    0.819,
+    -15.219
+   ],
+   "wall_normal": [
+    1,
+    0,
+    0
+   ],
+   "to_wall": 0.1
+  },
+  {
+   "fire": "Wall torch, right",
+   "unit": "ramp",
+   "p": [
+    2.15,
+    0.198,
+    -20.18
+   ],
+   "wall_normal": [
+    -1,
+    0,
+    0
+   ],
+   "to_wall": 0.1
+  },
+  {
+   "fire": "Wall torch, left, second",
+   "unit": "ramp",
+   "p": [
+    -2.15,
+    -0.422,
+    -25.142
+   ],
+   "wall_normal": [
+    1,
+    0,
+    0
+   ],
+   "to_wall": 0.1
+  },
+  {
+   "fire": "Wall torch, far wall",
+   "unit": "keyroom",
+   "p": [
+    -1.49,
+    -1.3,
+    -69.9
+   ],
+   "wall_normal": [
+    0,
+    0,
+    1
+   ],
+   "to_wall": 0.1
+  },
+  {
+   "fire": "Wall torch, right wall",
+   "unit": "keyroom",
+   "p": [
+    1.3,
+    -1.3,
+    -67.4
+   ],
+   "wall_normal": [
+    -1,
+    0,
+    0
+   ],
+   "to_wall": 0.1
+  }
+ ]
+}

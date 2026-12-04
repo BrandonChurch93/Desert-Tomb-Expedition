@@ -73,6 +73,17 @@ export const PHASE3_GALLERY_CAMERAS = {
   },
 } as const;
 
+/**
+ * Walker's stills of the corridors kit (src/world/corridors): eye height 1.65 m above the floor of world/layout.json.
+ * `corridors.pillars` looks back from the hall's aisle at the foot of the ramp; `corridors.gallery` looks from the
+ * gallery's end at the doorway to the burial chamber.
+ */
+export const CORRIDORS_VIEWS = {
+  'corridors.pillars': { p: [0.3, -1.85, -34.5], lookAt: [0.0, -1.1, -28.1], vfovDeg: 50, areaId: '4' },
+  'corridors.gallery': { p: [0.7, -1.85, -99.6], lookAt: [0.0, -2.25, -104.9], vfovDeg: 50, areaId: '7' },
+} as const;
+export type CorridorsViewName = keyof typeof CORRIDORS_VIEWS;
+
 export const PHASE3_CARRIED_TORCH_OFFSET: readonly [number, number, number] = [-0.35, 0.15, -0.55];
 export const PHASE3_STILL_TICK = 120;
 
@@ -1322,6 +1333,47 @@ export class Engine {
     };
   }
 
+  /** Configure a still of the corridors kit: the fires of the rooms on both sides of the doorway lit. */
+  setCorridorsView(view: CorridorsViewName): {
+    view: CorridorsViewName;
+    tick: number;
+    camera: { pos: [number, number, number]; lookAt: [number, number, number]; vfovDeg: number };
+  } {
+    if (!this.blockout || !this.walkSim) {
+      throw new Error(`view "${view}" requires scene=blockout`);
+    }
+    this.readingTestView = null;
+    this.readingTestMessages = [];
+    this.readingTestCamera = null;
+    this.activePhase3View = null;
+
+    const spec = CORRIDORS_VIEWS[view];
+    const s = this.walkSim.state;
+    s.tick = PHASE3_STILL_TICK;
+    this.clock.tick = PHASE3_STILL_TICK;
+    s.areaId = spec.areaId;
+    s.mechanisms.escapeActive = false;
+    s.mechanisms.scorpionDefeated = true;
+    if (view === 'corridors.pillars') {
+      s.mechanisms.rampBrazierLit = true;
+      s.mechanisms.rampWallTorchesLit = [true, true, true];
+      s.mechanisms.pillarsOilLit = true;
+    } else {
+      s.mechanisms.galleryTorchesLit = s.mechanisms.galleryTorchesLit.map(() => true);
+      s.mechanisms.burialOilLit = true;
+    }
+
+    this.blockout.setReadingTestLighting('dark');
+    this.scene.background = new THREE.Color(0x050507);
+    this.scene.fog = new THREE.FogExp2(0x07090f, 0.016);
+    this.sampler.exposure = 1.12;
+    this.unmountToolsFromHands();
+    this.syncBlockoutVisuals();
+    this.carriedTorchActive = false;
+    const cam = this.setCamera(spec.p, spec.lookAt, spec.vfovDeg);
+    return { view, tick: PHASE3_STILL_TICK, camera: cam };
+  }
+
   // ---- rendering ---------------------------------------------------------------------------------------------
 
   private placeBlockoutCamera(): void {
@@ -1536,8 +1588,13 @@ export class Engine {
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }
+      if (view in CORRIDORS_VIEWS) {
+        this.setCorridorsView(view as CorridorsViewName);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
       throw new Error(
-        `no blockout view named "${view}"; supported views are: msg-bright, msg-dark, ${PHASE3_VIEWS.join(', ')}`,
+        `no blockout view named "${view}"; supported views are: msg-bright, msg-dark, ${PHASE3_VIEWS.join(', ')}, ${Object.keys(CORRIDORS_VIEWS).join(', ')}`,
       );
     }
     if (view !== HEAVY_VIEW) throw new Error(`no view named "${view}" is built yet; Phase 0 builds one: ${HEAVY_VIEW}. The views of config views are built with their units.`);
