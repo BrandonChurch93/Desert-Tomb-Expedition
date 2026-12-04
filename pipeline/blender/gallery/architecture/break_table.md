@@ -9,7 +9,7 @@
 | of these, under more than one triangle | 48 | 0 |
 | of these, under triangles more than 30 degrees apart | 5 (0.00) | 0 (0.00) |
 | most triangles under one texel | 2 | 0 |
-| the sheet's light there, six LOOK torches: p5 / median / p95 (p95 over p5) | 0.0000 / 0.0000 / 2.4329 (2432878.7) | 0.0000 / 0.9801 / 2.9771 (2977066.8) |
+| the sheet's light there, six LOOK torches: p5 / median / p95 (p95 over p5) | 0.0000 / 0.0000 / 2.4055 (2405516.4) | 0.0000 / 1.0144 / 2.9623 (2962255.2) |
 
 | the maps (353 px to the metre) | the break's square | a hewn side | the top |
 |---|---|---|---|

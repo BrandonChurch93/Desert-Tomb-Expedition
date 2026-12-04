@@ -645,3 +645,15 @@ In work; nothing here is called built. Take baked from 14:57 (bake13: sixteen to
 - No map is painted this round. Bake: the glows over the flames 12 W and 0 W (50 and 30 before); the far floor's
   fills 60 / 92 / 100 W (table in `EMITTER.md`). Walls' shades, overhead shade and factor as they stood.
 - Not begun: a full bake with other kings' models (`ARCH_KINGS`); KTX2 and levels of detail (they wait, by the lead).
+- While the bake ran main moved again (thirteenth landing `bb390b8`, merged here at `792c2b1`: sixteen kings' models,
+  scorpion, hands; `look.json` as it stood). MEASURED with `45391db`'s sheets under it: every row as in report 23
+  (right wall 8.05 for 8.06). `lstar_table.md` has that picture as "before".
+- MEASURED at `gallery.look` (median L*, `LOOK` / before / now): far floor 41.35 / 38.99 / 41.91; soffits over the
+  flames 21.56 / 27.22 / 22.07; soffits among the fires 21.80 / 22.66 / 21.31; between the flames 21.19 / 22.34 /
+  22.08; past the fires 1.37 / 1.35 / 1.37; ceiling 9.96 / 10.60 / 10.47; left wall 3.91 / 3.72 / 3.68; right wall
+  8.06 / 8.05 / 8.52; upper walls 6.09 / 5.38 / 5.33; lower walls 4.01 / 3.88 / 3.88; plinth fronts 31.79 / 30.70 /
+  30.95.
+- The right wall moved 0.47 though no light of it was changed. MEASURED: the sheets' mean on that stretch of wall is
+  0.992 of what stood (six lit torches summed); pixel by pixel the picture's wall there is 0.875 to 1.233 of before
+  (5th to 95th percentile). STATED: the bake's noise fell otherwise with other lights in the scene; the row's median
+  holds to about half an L* from one bake to the next at 72 samples.
