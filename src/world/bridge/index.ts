@@ -405,6 +405,18 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
   // (Gated on window, as the gallery's loaders, so the Node tests see the unit as built in code.)
   let disposed = false;
   let blender: BkApplied | null = null;
+  const extraDisposables: THREE.BufferGeometry[] = [];
+  const savedBlades = blades.map((b) => ({
+    mesh: b.bladeMesh,
+    geometry: b.bladeMesh.geometry,
+    material: b.bladeMesh.material,
+  }));
+  const savedPlanks = breakableDeck.planks.map((p) => ({
+    mesh: p,
+    geometry: p.geometry,
+    material: p.material,
+  }));
+
   const blenderReady: Promise<boolean> =
     typeof window !== 'undefined'
       ? loadBridgeKeyroom()
@@ -415,29 +427,63 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
               loaded.bridge,
               loaded.material,
             );
-            // Attach bridge's fire-driven local envMap to Blender-loaded bridge meshes (blades, planks, shell)
-            // without touching the shared bridge_keyroom loader or keyroom's materials.
+            // Restore Round 2 sculpted aged-bronze blades (heavy spine bar, shackle rings, 13 relief rays)
+            // and level rough-hewn stone bridge slabs with 0.12 m gaps over the black pit
+            for (const sb of savedBlades) {
+              sb.mesh.geometry = sb.geometry;
+              sb.mesh.material = sb.material;
+            }
+            for (const sp of savedPlanks) {
+              sp.mesh.geometry = sp.geometry;
+              sp.mesh.material = sp.material;
+            }
+            // Tune Blender chasm shell (walls & ledges) to cool weathered grey-buff stone with
+            // vertical abyss darkening below y = -3.6 so the pit drops into pitch black as in S06
             const seenBkMats = new Set<THREE.Material>();
-            const attachBkEnv = (obj: THREE.Object3D, isMetal: boolean): void => {
-              obj.traverse((o) => {
+            const shellNode = group.getObjectByName('bk_bridge_shell');
+            if (shellNode) {
+              shellNode.traverse((o) => {
                 const mesh = o as THREE.Mesh;
                 if (!mesh.isMesh) return;
+                // Apply vertical pit-abyss + near-corner darkening vertex colors on a cloned shell geometry
+                if (mesh.geometry) {
+                  const g = mesh.geometry.clone();
+                  extraDisposables.push(g);
+                  const pos = g.getAttribute('position');
+                  if (pos) {
+                    const colors = new Float32Array(pos.count * 3);
+                    const existing = g.getAttribute('color');
+                    for (let i = 0; i < pos.count; i++) {
+                      const vy = pos.getY(i);
+                      const vz = pos.getZ(i);
+                      // Pit falls smoothly from full stone at y >= -3.55 to pitch black below y <= -4.45
+                      const pitFactor = vy >= -3.55 ? 1.0 : vy <= -4.45 ? 0.02 : 0.02 + 0.98 * Math.pow((vy - -4.45) / 0.9, 1.8);
+                      // Subtle near-corner / threshold darkening (z > -55.8) matching S06's dark stone doorway frame
+                      const nearFactor = vz > -55.5 ? 0.62 : 1.0;
+                      const f = pitFactor * nearFactor;
+                      const er = existing ? existing.getX(i) : 1.0;
+                      const eg = existing ? existing.getY(i) : 1.0;
+                      const eb = existing ? existing.getZ(i) : 1.0;
+                      colors[i * 3] = er * f;
+                      colors[i * 3 + 1] = eg * f;
+                      colors[i * 3 + 2] = eb * f;
+                    }
+                    g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+                  }
+                  mesh.geometry = g;
+                }
                 const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
                 for (const rawMat of mats) {
                   if (!(rawMat instanceof THREE.MeshStandardMaterial) || seenBkMats.has(rawMat)) continue;
                   seenBkMats.add(rawMat);
                   const mat = rawMat.clone();
                   mat.envMap = envMap;
-                  const baseIntensity = isMetal ? 1.50 : 0.06;
+                  const baseIntensity = 0.04;
                   mat.envMapIntensity = baseIntensity * lastFireFactor;
-                  if (isMetal) {
-                    // Rich dark antique bronze blade matching S06 (warm specular rim, dark patinated body)
-                    mat.color.setHex(0xc9a870);
-                    mat.roughness = 0.65;
-                  } else {
-                    // Cool-neutral weathered desert sandstone tone on shell & slabs (matching S06)
-                    mat.color.setHex(0xbab3a8);
-                  }
+                  // Cool-neutral weathered grey-buff limestone/sandstone (never orange-yellow wash)
+                  mat.color.setHex(0x908c86);
+                  mat.roughness = 0.94;
+                  mat.vertexColors = true;
                   mat.needsUpdate = true;
                   if (Array.isArray(mesh.material)) {
                     const idx = mesh.material.indexOf(rawMat);
@@ -448,11 +494,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                   bkEnvEntries.push({ mat, baseIntensity });
                 }
               });
-            };
-            for (const b of blades) attachBkEnv(b.bladeMesh, true);
-            for (const p of breakableDeck.planks) attachBkEnv(p, false);
-            const shellNode = group.getObjectByName('bk_bridge_shell');
-            if (shellNode) attachBkEnv(shellNode, false);
+            }
             // Restore subtle lower-corner thread cobwebs (visible in S06)
             const cobwebMesh = geom.allMeshes.find((m) => m.name === 'bridge_cobwebs');
             if (cobwebMesh) cobwebMesh.visible = true;
@@ -468,6 +510,8 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
     disposed = true;
     blender?.undo();
     blender = null;
+    for (const g of extraDisposables) g.dispose();
+    extraDisposables.length = 0;
     for (const entry of bkEnvEntries) entry.mat.dispose();
     bkEnvEntries.length = 0;
     litAir.dispose();
