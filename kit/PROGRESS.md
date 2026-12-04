@@ -878,7 +878,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder` (own machine): bay 1 flames & lit air; `agent/gallery-fire` at `59dc1ab` (never merged); follow-up 31 to ~10:38 PM MT (low dust, doorway, right shaft).
+- `/root/gallery_bay1_blender_builder` (own machine): fire `66b8ef9` done (joining Task 25); pivoting to MPFB player hands on `agent/hands-mpfb` to ~10:55 PM MT.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
 - `/root/ruling_audit_and_gate_builder` (own machine): Task 24 (`426af66b`) landed (10th landing); Task 25 to ~10:50 PM MT joining Kings 4/8, diagonal V-shafts, arch f13, Kings 2/3/6/7.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
@@ -1669,6 +1669,7 @@ none
   - 9:41 PM MT: compaction, the sixty-fourth; the picture check passed. Cut ~9:29 PM MT; card read whole at 9:40 PM MT after opening stills and Status 57 (fault logged; no paid call or publish).
   - 9:41 PM MT: verified & inspected King 2 f16 (3c2d5c3, 4/4 sha256 match); dispatched f17 to ~10:42 PM MT (sheet lapis beard, forehead/moustache, arm contrast); 10/10 active.
   - 9:51 PM MT: tenth gallery landing pushed from Task 24 (426af66b, 13 shipping files, antique-gold pillars, 384/384 tests); verified King 4 r2 (dd85b59), King 8 r2 (7062ae9), headset f13 (662971f); dispatched Task 25, King 5, Scorpion, headset f14.
+  - 9:53 PM MT: verified & inspected bay1 f31 (66b8ef9, L/R shafts 25.68/25.66%, low dust 27.12%); updated Task 25 to pull 66b8ef9; pivoted builder to MPFB player hands (agent/hands-mpfb); 10/10 active.
 
 ## From planning (Dec 1, 2026)
 
