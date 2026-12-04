@@ -655,5 +655,6 @@ In work; nothing here is called built. Take baked from 14:57 (bake13: sixteen to
   30.95.
 - The right wall moved 0.47 though no light of it was changed. MEASURED: the sheets' mean on that stretch of wall is
   0.992 of what stood (six lit torches summed); pixel by pixel the picture's wall there is 0.875 to 1.233 of before
-  (5th to 95th percentile). STATED: the bake's noise fell otherwise with other lights in the scene; the row's median
-  holds to about half an L* from one bake to the next at 72 samples.
+  (5th to 95th percentile), and by band: upper (y 0 to 0.95) 1.19 in the mean, middle 1.03, lower 0.99. The cause is
+  UNKNOWN: it was not found this round. The commit message of `1f4563c` names the bake's noise; that is a guess,
+  not a measurement.
