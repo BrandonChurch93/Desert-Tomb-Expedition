@@ -17,23 +17,23 @@
   "specks_to_0.01_H_of_edge": 0.0,
   "darkest_hundredth_over_median": 0.744
  },
- "maps_51.png": {
+ "maps_52.png": {
   "pixels_to_one_H": 1311.0,
   "band_pixels": 610,
-  "band_median": 153.1,
+  "band_median": 154.6,
   "share_under_half_the_median": 0.0,
   "specks": 0,
   "specks_to_0.01_H_of_edge": 0.0,
-  "darkest_hundredth_over_median": 0.674
+  "darkest_hundredth_over_median": 0.629
  },
- "king6_face_50.png (hall, face)": {
+ "king6_face_53.png (hall, face)": {
   "pixels_to_one_H": 5579.1,
   "band_pixels": 3260,
-  "band_median": 107.8,
-  "share_under_half_the_median": 0.0034,
-  "specks": 11,
-  "specks_to_0.01_H_of_edge": 2.29,
-  "darkest_hundredth_over_median": 0.548,
+  "band_median": 137.8,
+  "share_under_half_the_median": 0.0018,
+  "specks": 3,
+  "specks_to_0.01_H_of_edge": 0.62,
+  "darkest_hundredth_over_median": 0.573,
   "share_under_a_quarter_of_the_median": 0.0
  },
  "king6_face_55.png (hall, face)": {
@@ -44,6 +44,16 @@
   "specks": 8,
   "specks_to_0.01_H_of_edge": 1.67,
   "darkest_hundredth_over_median": 0.558,
+  "share_under_a_quarter_of_the_median": 0.0
+ },
+ "king6_face_56.png (hall, face)": {
+  "pixels_to_one_H": 5579.1,
+  "band_pixels": 3260,
+  "band_median": 102.5,
+  "share_under_half_the_median": 0.0196,
+  "specks": 35,
+  "specks_to_0.01_H_of_edge": 7.29,
+  "darkest_hundredth_over_median": 0.433,
   "share_under_a_quarter_of_the_median": 0.0
  }
 }

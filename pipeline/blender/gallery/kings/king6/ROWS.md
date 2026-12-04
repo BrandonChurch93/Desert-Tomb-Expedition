@@ -607,3 +607,65 @@ No colour changed for the hall. `src/world/gallery/kings/king6.ts` unchanged sin
   own lids, no panel, no facets, no slivers of a sheet; thin dark creases of the base's own form stand beside the
   nose's root. The mouth is a closed line under a band of curls with the lower lip under it; the line still reads
   darker and taller than the sheet's and carries small ticks. The crown reads hammered.
+
+## Follow-up 16 (Dec 3, 2026, 9:38 PM MT): lid rims, a sculpted moustache, the jaw's side, the crown's grain, bright specks
+
+In work. One level of detail, one state. No paid call, no new take (gold 3 of 4, stones 2, beard 2, tower 2), no
+colour changed for the hall, `src/world/gallery/kings/king6.ts` untouched (unchanged since `ae960a2`).
+
+- Item 1 (MEASURED): `origin/main` `ebfb516` merged as `2f94d07`; 22 pruned bay 1 files that stood on this branch and
+  not on main (`public/assets/gallery/bay1/`: `fires_left2.json`/`.png`, `floor_bay1.glb`, `pillar_left2.glb`,
+  `plinth_left1.glb`, `torch_left2.glb`, `wall_left_bay1.glb` and their 15 maps) removed in `c4712b8` on the lead's
+  order (outside King 6's folders: STATED). Main moved on in the round: `786da4f` merged as `38741f3` (`-X ours` for
+  King 6's own asset files, which main carries from an earlier landing; own folders unchanged by the merge: MEASURED).
+- Lid rims (CHOSEN, form): per eye two raised ridges, the upper and the lower lid's edge, along the opening's edge
+  found by rays on the base's own lids; radius 0.0011 H at the middle, thinning to the corners,
+  0.0005 H before the skin; about 272 triangles in part "uraeus". Eyes' darkest over the forehead, maps' front
+  still, sheet | before (`f816d82`) | after: left 0.341 | 0.735 | 0.620; right 0.249 | 0.803 | 0.625 (MEASURED,
+  `measure_mouth.py`). Not reached: the sheet's eyes are darker still (its painted top light; no colour is changed).
+- Moustache (CHOSEN, form, from one view): the curl shell's strip over the lips and the round roll under it are gone.
+  A band lofted from 17 rings of 8 points lies over the upper lip: half length 0.0215 H, 0.0040 H half height beside
+  the middle with a shallow notch under the nose, thinning by 72 % to its ends, which drop 0.0105 H and run under the
+  beard's curls; 0.0020 H deep (0.0028 H in the first build read as a lip from below in the hall). Its strands are
+  ridges 0.0032 H apart along the band, 1.8 mm from groove to ridge, grooves 0.10 rougher: normal and roughness maps
+  only. Lips' line, sheet | before | after: 0.773 to 0.771 | 0.773 to 0.772 | 0.773 to 0.772 (MEASURED). The sheet's
+  dark row under the nose (0.789 to 0.782) is not in the maps' neutral-lit still (none before, none after).
+- The jaw's side behind the beard (STATED plainly: closed in the maps only, not in the mesh). The head's skin behind
+  the shell's last column and before the ear's front, 0.765 to 0.803 H, and the temple's strip before the ear up to
+  0.846 H (8,296 texels, MEASURED) carry the lattice's cells as low round knobs 2.0 mm high with the beard sheet's
+  curl on each, in the normal and roughness maps. A trial in the mesh (the shell run on to 108 degrees on the jaw's
+  band, build 63c, not committed): +296 triangles for a patch at the band's upper part alone, with loose bits where
+  the beard's wedge lies before the skin; the whole gap is about 1,900 triangles by the lattice's count (CHOSEN
+  estimate: 123 mm by 133 mm each side at 2 triangles a node) against 611 free under the cap. Not reached: a closing
+  in form. Jaw breadth unchanged (MEASURED, `measure_face_forms.py`, sheet | before | after): 0.800 H 0.1152 | 0.1152
+  | 0.1152; 0.795 0.1128 | 0.1121 | 0.1121; 0.790 0.1097 | 0.1091 | 0.1091; 0.785 0.1066 | 0.1060 | 0.1060; 0.780
+  0.1035 | 0.1045 | 0.1045; 0.775 0.0942 | 0.0938 | 0.0938; 0.770 0.0926 | 0.0923 | 0.0923.
+- The crown's grain (MEASURED, `measure_hall_hammer.py`, maps' front still, sheet | before | after): grain 0.1287 |
+  0.0693 | 0.1172 (the order: 0.11 to 0.128), mirror 2.082 | 1.361 | 1.407. The cap's second layer of take 3: 0.4 of
+  the tile (a dent about 4 mm), 7.0 mm deep in the normal map (3.0), roughness following the relief by up to 0.36
+  (0.15), gain 1.5; a first bake at 4.8 mm and 0.26 gave 0.0958. CHOSEN by that measure. Forehead 0.1213 | 0.1062 |
+  0.1009, mirror 1.543 | 1.825 | 1.800; cheeks 0.0445 | 0.0300 | 0.0300, 1.241 | 1.207 | 1.206. Not reached: the
+  crown's mirror.
+- Bright specks on the face. Done: take 3's specks no longer in the head's roughness; along the beard shell's whole
+  border the row next to the edge carries no curl (0.6 mm before the skin) and the next row curls of 45 % height.
+  New measure `measure_bright_specks.py` (window and threshold CHOSEN, eyes with their rims left out), hall's face
+  still: `_53` (`f816d82`, hall of `c7fe5b1`) 8 specks, share 0.00207 | `_55` (bake 51, hall of `ebfb516`) 6, 0.00080
+  | `_56` (bake 52, hall of `786da4f`) 33, 0.00664. Dark specks at the beard's edge (`measure_beard_edge.py`, the
+  band as it now lies): 3 | 8 | 35. Not reached: the specks are not cleared; on main's hall of `786da4f` they are
+  more than before. Between `_55` and `_56` the figure differs by the jaw's side in the maps alone; main's
+  `src/world/gallery/lighting.ts` (line 331, the glow on metal less by 0.72 of the metalness) changed the hall's
+  gold, which now mirrors the dark hall more and shows the mesh's facets on the face (STATED from the unmarked
+  stills; UNKNOWN how much of the count is the hall's and how much the jaw's knobs).
+- Hall (MEASURED; no colour changed for the hall), `_53` | `_56`: close view gold [214,116,21] luminance 0.2685 |
+  [209,110,20] 0.2455; lapis [112,53,42] | [110,54,46]; turquoise [122,100,63] | [123,104,68]; eyeballs [177,67,7]
+  0.1325 | [169,64,7] 0.1347; cheeks under the eyes [161,58,7] 0.1180 | [146,49,6] 0.0934. Face view gold 0.2009 |
+  0.1510. Hammer, hall's face still `_53` | `_55` | `_56`: crown grain 0.0609 | 0.1250 | 0.0813; forehead 0.0820 |
+  0.0937 | 0.1034; cheeks 0.0983 | 0.0936 | 0.0889.
+- Triangles (MEASURED on the mesh): 48,200 (48,260 before; cap 48,811). Head 24,352, beard 7,694, uraeus 1,024.
+- Rows for `ASSETS.md`: none new (no new generated picture; the maps are baked anew from the same takes; nothing of
+  them in `king6_albedo.png`).
+- Second state and lighter copy: not begun, as ruled.
+- Seen, unmarked (STATED): from the side with the normal map alone the jaw's knobs read as a low texture, weaker
+  than the shell's knobs; a crease stands down the middle of the forehead and the nose's bridge (there before; not
+  in this order); other files that main pruned earlier still stand on this branch outside King 6's folders
+  (`pipeline/blender/gallery/build_bay1.py` and others; UNKNOWN whether wanted gone; not touched).

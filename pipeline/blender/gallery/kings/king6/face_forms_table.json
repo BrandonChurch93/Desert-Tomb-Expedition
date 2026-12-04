@@ -203,7 +203,7 @@
    "peak": 0.11
   }
  },
- "maps_51.png": {
+ "maps_52.png": {
   "cheeks_breadth": [
    {
     "z": 0.8,
@@ -270,7 +270,7 @@
    "z": 0.7725,
    "dark_half_width_left_right": [
     0.0015,
-    0.0008
+    0.0015
    ]
   },
   "middle_line_dark_runs_z": [
@@ -280,20 +280,20 @@
    ]
   ],
   "beard_grain_over_brightness": {
-   "under_the_mouth": 0.197,
-   "cheek_left": 0.1226,
-   "cheek_right": 0.1208,
-   "smooth_cheek_under_the_eyes": 0.0303
+   "under_the_mouth": 0.1997,
+   "cheek_left": 0.1227,
+   "cheek_right": 0.1233,
+   "smooth_cheek_under_the_eyes": 0.0301
   },
   "curl_to_curl_under_the_mouth": {
    "across": 0.0061,
-   "across_peak": 0.002,
+   "across_peak": -0.0,
    "down": 0.0038,
-   "down_peak": 0.084
+   "down_peak": 0.097
   },
   "curl_to_curl_on_the_cheeks_down": {
    "down": 0.0031,
-   "peak": 0.142
+   "peak": 0.145
   }
  }
 }
