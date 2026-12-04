@@ -889,7 +889,9 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 - `/root/gallery_bay1_blender_builder` (own machine): Gallery surface detail r2 (`01ce1c9f`, weathered fresco murals, soft stone joints, cracked columns, plinth rubble) merged onto `main`; idle ready.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
-- `/root/ruling_audit_and_gate_builder` (own machine): running Task 34 (`agent/audit-task34` on `cfea1c8`: unified 2720x1530 stills of `gallery.look`, `gallery.test`, `hands.test`, `scorpion.test` + full tests + gate) to ~2:43 AM MT.
+- `/root/ruling_audit_and_gate_builder` (own machine): Task 34 (`cfea1c8`, 519/519 tests, dist-check PASS, gate 25 PASS/0 FAIL, 4 unified 2720x1530 stills verified) complete; idle ready.
+- `/root/blind_reviewer_1` (own machine): fresh blind visual reviewer inspecting neutral-named copies of unified `gallery.look`/`gallery.test` (`cfea1c8`) vs `LOOK`/`S08`, to ~3:03 AM MT.
+- `/root/blind_reviewer_2` (own machine): second fresh blind visual reviewer inspecting neutral-named copies of unified `gallery.look`/`gallery.test` (`cfea1c8`) vs `LOOK`/`S08`, to ~3:03 AM MT.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): Pillars & Treasury r2 (`7262362`) & World VFX Polish r1 (`4009d76`, pure `src/`, soft motes/webs/flames, 394/394 tests, dist-check PASS) DONE; idle ready.
 - `/root/king2_mpfb_figure_builder` (own machine): room-adjacency visibility culling (`bbfa6359`, pure `src/`, 3.01M->89.7k tris from camp, 80/80 pixels identical, 504/504 tests) merged; idle ready.
@@ -1752,6 +1754,7 @@ none
   - 2:28 AM MT: logged Headset f18 addendum 1 (7d64e495, emulator only: rooms joined 56/56 PASS); pruned old round PNGs (-> 1.6G free); dispatched Task 34 unified stills on cfea1c8.
   - 2:35 AM MT: logged Headset f18 addendum 2 (6bb12002, emulator only: walk 20/20, seal 18/18, rooms 56/56, messages 51/51, 0 fail).
   - 2:36 AM MT: prepared Status 73 (WIP 148-151, LOOK) with all 4 Gallery look-polish Round 2 branches merged onto main (187201e); Task 34 unified stills in work.
+  - 2:48 AM MT: verified & inspected Task 34 unified cfea1c8 stills (519/519 tests, 4/4 sha256); spawned 2 fresh blind reviewers on neutral-named copies of gallery.look & gallery.test vs LOOK & S08.
 
 ## From planning (Dec 1, 2026)
 
