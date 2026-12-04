@@ -14,13 +14,13 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Quality check: not reached
 - Wake-up: paused at 3:41 PM MT on blocked turns; resume returned 409 RUN_ATTRIBUTION_UNAVAILABLE at 8:50 PM MT (`5dbbe003-4439-49f4-8420-344b8c6a1a21`); manager told; builders' reports wake turns.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) Next turn: review Task 27 (16-bay kings+Scorpion+Tools+Hands), Mask, Burial, Hands r2, Arch f16, Headset f15, Camp, Pillars+Treasury, Bridge+Keyroom, Escape.
+  - (1) Next turn: review Task 27 (16-bay kings+Scorpion+Tools+Hands+arch), Mask r2, Burial, Camp r2, Arch f17, Headset f15, Pillars+Treasury, Bridge+Keyroom, Escape, Props.
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (4) Reports read against their commits, newest: the bay's (`b4fecd8`, `e89c9d5`), the audit's (`c853208`), the walk helper's (`bbfeb1b`), the kings' (`3c90bb8`, `012e15c`, `daf60e6`, `29cd7e0`), the architecture's (`6d23832`), the headset's (`9fc9382`).
   - (5) The walk helper's ten open points: ruled on by the lead, or mailed to the manager where a rule of addendum 006 is the manager's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Whether the steps before the cards of 12:48, 1:00, 1:17, 1:29, 6:41 and 9:37 AM MT ran before or after their cuts: looked up in the chat's record.
-  - (11) The sixty-third status: the last message of its turn, with the clock's tick, by 11:29 PM MT (30 minutes after the sixty-second's tick) and no sooner than 11:09 PM MT.
+  - (11) The sixty-fourth status: the last message of its turn, with the clock's tick, by 11:42 PM MT (30 minutes after the sixty-third's tick) and no sooner than 11:22 PM MT.
   - (17) Kept, not yet shown to Brandon: the bay's flame close and King 1 close of follow-up 27, King 2's face and world still, King 6's world still, closes of Kings 3 and 7, the architecture's broken plinth, older ones.
   - (19) Stills kept, unopened: clays and maps of Kings 2, 3, 6 and 7, King 3's feet, the audit's close of King 1 of task 20, the architecture's close of King 3, older closes and renders.
   - (22) The still tool rebuilds `dist/` only when `src/` changes (MEASURED by two builders): mended in task 10; until then every builder builds fresh before each still; whether earlier stills of the hall were stale: UNKNOWN.
@@ -375,6 +375,7 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 - Status 60 (Dec 3, 2026, 10:34 PM MT): `Work in Progress 104` (Gallery Hall, 7 MPFB kings + light shafts, `d33a87a`), `R2 1B` (`LOOK`), `Work in Progress 105` (King 5 final king in world, `91bca6b`), `Work in Progress 106` (Kings 7, 6, 3 in world, `d1a8664`), `Preview 02` (Blockout Walk).
 - Dec 3, 2026, 10:48 PM MT (Status 61): `Desert Tomb Expedition - Work in Progress 107 - Gallery Hall Architecture in the World - 2720x1530.png` (arch f15 `aa8488a`, ceiling/soffits matched to LOOK), `Desert Tomb Expedition - R2 1B - 2720x1530.png` (`LOOK`), `Desert Tomb Expedition - Work in Progress 108 - Hero Giant Scorpion Blender Render - 2720x1530.png` (Scorpion r2 `3671c2b`), `Desert Tomb Expedition - Work in Progress 109 - First-Person Player Hands Blender Render - 2720x1530.png` (MPFB player hands r1 `95696c9`), `Desert Tomb Expedition - Preview 02 - Blockout Walk - 1280x720.mp4`.
 - Dec 3, 2026, 10:59 PM MT (Status 62): `Desert Tomb Expedition - Work in Progress 110 - Gallery Hall All 8 Real Kings in the World - 2720x1530.png` (twelfth landing `b348fb5`, all 8/8 MPFB kings live), `Desert Tomb Expedition - R2 1B - 2720x1530.png` (`LOOK`), `Desert Tomb Expedition - Work in Progress 111 - Hero Giant Scorpion in the World - 2720x1530.png` (Scorpion r3 `768eece` with torchlight chitin sheen), `Desert Tomb Expedition - Work in Progress 112 - King 7 and King 6 Close in the World - 2720x1530.png` (King 7 r19 `9815250` + King 6), `Desert Tomb Expedition - Preview 02 - Blockout Walk - 1280x720.mp4`.
+- Dec 3, 2026, 11:12 PM MT (Status 63): `Work in Progress 113` (calibrated Gallery Hall architecture `45391db` with all 8 real kings), `Work in Progress 114` (MPFB first-person player hands r2 `79e6df3` gripping torch and pry bar), `Work in Progress 115` (Hero Interactive Tools `0ac59fe`: torch, pry bar, solar disc key), `Look Pick`, `Preview 02`.
 
 ## Clock
 
@@ -884,9 +885,9 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/king2_mpfb_figure_builder` (own machine): King 2 f18 (`65ce467`, 4 lines, arms 0.343/0.298, 22 stale files gone) DONE; pivoting to Blade Bridge & Key Room (`SR3 06`, `SR1 07`) on `agent/bridge-keyroom-blender` to ~11:58 PM MT.
 - `/root/king6_mpfb_figure_builder` (own machine): King 6 f16 (`d1a8664`) done; pivoting to Burial Chamber & Sarcophagus (`SR2 10`) on `agent/burial-blender` to ~11:36 PM MT.
 - `/root/king3_mpfb_figure_builder` (own machine): Hero Golden Pharaoh Mask r1 (`eb529c1`, MPFB CC0, 17,338 tris, 391/391 tests); round 2 on `agent/mask-blender` to ~12:04 AM MT (side-flap star-net, weathered gold, bezel collar).
-- `/root/gallery_architecture_builder` (own machine): gallery architecture; `agent/gallery-architecture` at `aa8488a` (never merged, ceiling/soffits on LOOK); follow-up 16 to ~11:42 PM MT (right wall/far floor).
+- `/root/gallery_architecture_builder` (own machine): `agent/gallery-architecture` at `45391db` (right wall 8.06/8.06, far floor 38.99); f17 to ~11:57 PM MT (far floor 41.35, flame soffits 21.56).
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; `agent/headset-session` at `0a811e8` (walk/seal pass, open-crate check caught); follow-up 15 to ~11:45 PM MT (mend & rooms 1-3).
-- `/root/king8_mpfb_figure_builder` (own machine): hero giant scorpion r3 (`768eece`) DONE; pivoting to Dig Camp & Tomb Front (`SR1 01`, `SR2 02`, `SR3 03`) on `agent/camp-blender` to ~11:51 PM MT.
+- `/root/king8_mpfb_figure_builder` (own machine): Dig Camp & Tomb Front r1 (`31c8818`) verified; r2 on `agent/camp-blender` to ~11:57 PM MT (MPFB guardians, zero bake bleed, cliffs).
 - `/root/king4_mpfb_figure_builder` (own machine): Hero Tools r1 (`0ac59fe`, Torch/Prybar/Solar Disc, 387/387 tests) DONE; pivoting to Escape & Collapse (`SR3 12`, `SR4 13a/b`) on `agent/escape-blender` to ~12:03 AM MT.
 
 ## Rounds
@@ -1692,6 +1693,9 @@ none
   - 11:00 PM MT: verified & inspected Hero Tools r1 (0ac59fe: Torch 3,984 tris, Pry Bar 3,796 tris, Solar Disc 4,640 tris, 387/387 tests, 3/3 sha256 match, DONE); added to Task 27; pivoted builder to Escape & Collapse (agent/escape-blender).
   - 11:02 PM MT: verified & inspected Hero Mask r1 (eb529c1, MPFB CC0, 17,338 tris, 391/391 tests, 3/3 sha256 match); supplied r2 (side-flap star-net, mature weathered gold, bezel collar, clear world view).
   - 11:05 PM MT: verified & inspected MPFB Hands r2 (79e6df3, 31,844 tris, smooth knuckles, grounded torch-lit skin, flush straps, 384/384 tests, 3/3 sha256 match, DONE); added to Task 27; pivoted builder to Tomb Props Kit (agent/props-blender).
+  - 11:09 PM MT: compaction, the sixty-seventh; the picture check passed. Cut ~11:05 PM MT, Dec 3, right after Hands r2 (79e6df3) done & Props Kit pivot; card read whole first.
+  - 11:10 PM MT: verified & inspected Camp/Front r1 (31c8818, 3/3 sha256, dispatched r2: MPFB guardians, UV bleed, cliffs, hide red bars) & Arch f16 (45391db, right wall 8.06/8.06, added to Task 27, dispatched f17).
+  - 11:10 PM MT: prepared Status 63 (WIP 113-115: calibrated 8-king hall 45391db, MPFB hands r2 in-world, Hero Tools beauty, LOOK, Preview 02); 2.0 GB free; 10/10 builders active.
 
 ## From planning (Dec 1, 2026)
 
