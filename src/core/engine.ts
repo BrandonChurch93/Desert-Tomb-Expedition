@@ -1994,10 +1994,11 @@ export class Engine {
         return { ...r, view };
       }
       if (view === 'hands.test.nohands') {
-        // Exact hands.test camera & lighting with hands and held tools hidden, for A/B frame-time measurement
+        // Exact hands.test camera & lighting with hands and held tools hidden, for true A/B frame-time measurement
         this.setPhase3View('hands.test');
         if (this.blockout) {
-          this.blockout.handsPair.root.visible = false;
+          this.blockout.handsPair.left.root.visible = false;
+          this.blockout.handsPair.right.root.visible = false;
         }
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
