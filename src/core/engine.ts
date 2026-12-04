@@ -79,7 +79,7 @@ export const PHASE3_GALLERY_CAMERAS = {
  * gallery's end at the doorway to the burial chamber.
  */
 export const CORRIDORS_VIEWS = {
-  'corridors.pillars': { p: [-1.4, -1.85, -33.6], lookAt: [0.2, -1.0, -28.25], vfovDeg: 56, areaId: '4' },
+  'corridors.pillars': { p: [-1.2, -1.85, -35.0], lookAt: [0.2, -0.5, -28.25], vfovDeg: 58, areaId: '4' },
   'corridors.gallery': { p: [0.5, -1.85, -101.0], lookAt: [0.0, -2.3, -104.9], vfovDeg: 50, areaId: '7' },
 } as const;
 export type CorridorsViewName = keyof typeof CORRIDORS_VIEWS;
@@ -1391,7 +1391,11 @@ export class Engine {
       rig.setAction({ action: 'emerge', targetXZ: [SCORPION_FIGHT_POS[0], SCORPION_FIGHT_POS[2]] });
       for (let i = 0; i < 240; i++) rig.step();
     }
-    this.carriedTorchActive = false;
+    // the walker's own torch, as in the gallery views: without it the carving over the doors stands in the dark
+    const torchLight = this.ensureCarriedTorchLight();
+    torchLight.intensity = 3.2;
+    torchLight.distance = 11.5;
+    this.carriedTorchActive = true;
     const cam = this.setCamera(spec.p, spec.lookAt, spec.vfovDeg);
     return { view, tick: PHASE3_STILL_TICK, camera: cam };
   }
