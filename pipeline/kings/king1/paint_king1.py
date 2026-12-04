@@ -18,7 +18,10 @@ BASE, WORK, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 RES, LRES = 4096, 1024
 HEIGHT = 3.5
 TD_PITCH_OVER_HEIGHT = 0.0545       # T-D: one lapis band and one gold band, at the robe's middle line, over the whole height
-LAPIS_SRGB8 = (20, 38, 132)          # the stone's own colour (the old map held T-D's lit pixel, 26/25/64, which the hall's warm light takes to black; S08 shows a full blue)
+LAPIS_SRGB8 = (9, 25, 120)          # the stone's own colour (the old map held T-D's lit pixel, 26/25/64, which the hall's warm light takes to black; S08 shows a full blue)
+LAPIS_ROUGH8 = 112                   # the stone polished but not wet (it stood at 87 and took a pale sheen from the fire)
+GOLD_TINT = (1.0, 0.90, 0.74)        # T-D's gold is a deep amber; the map stood paler and yellower
+GOLD_ROUGH_ADD8 = 14                 # softer, broader highlights under the fire
 BAND_PROUD_MM, BEVEL_MM = 4.5, 12.0   # the gold bands' step above the stone and the bevel's width
 TD_LAPIS_SHARE = 0.48               # T-D: the lapis band's share of that pitch
 TD_RISE_1, TD_RISE_2 = 0.257, 0.343  # T-D: the V's rise = R1 * d + R2 * d^2 / a  (d sideways from the middle, a the robe's half width)
@@ -90,6 +93,7 @@ was_blue = old_a[:, 2] > old_a[:, 0]
 band_gold = np.median(old_a[~was_blue], 0)
 lapis = np.array(LAPIS_SRGB8, float)
 lapis_orm, gold_orm = np.median(old_o[was_blue], 0), np.median(old_o[~was_blue], 0)
+lapis_orm[1] = LAPIS_ROUGH8
 log['robe'] = {'texels': int(len(rows)), 'lapis_srgb8': lapis.tolist(), 'gold_srgb8': band_gold.tolist(), 'lapis_orm8': lapis_orm.tolist(), 'gold_orm8': gold_orm.tolist()}
 P = val.astype(np.float64)
 ybot = -2.8 + s * (float(g['robe_ybot']) + 2.8)
@@ -110,6 +114,7 @@ rng = np.random.default_rng(5)
 fleck = rng.random(len(P)) < 0.006
 wire = edge_m < 0.0035
 a_new = np.where(blue[:, None], lapis[None] * (1 + 0.20 * n1 + 0.10 * n2)[:, None], band_gold[None] * (1 + 0.05 * n1 + 0.07 * n2)[:, None])
+a_new[~blue] *= np.array(GOLD_TINT)[None]
 a_new[blue & fleck] = band_gold * 0.9
 a_new[blue & wire] *= 0.55                                   # the stone sits a hair below the wire: a dark line on its side
 a_new[~blue & wire] *= 1.10                                  # the wire's worn edge
@@ -172,16 +177,29 @@ tone = waves(Pg, 21, n=14, lo=0.18, hi=0.9)
 grain = waves(Pg, 22, n=16, lo=0.02, hi=0.10)
 a = alb[rows, cols].astype(float)
 brown = np.array([112.0, 74.0, 34.0])
-k_dark = 0.55 * cp ** 0.8
+patch = np.clip(waves(Pg, 23, n=12, lo=0.07, hi=0.30) * 1.6 - 0.25, 0, 1)                 # tarnish in slow patches
+k_dark = np.clip(0.68 * cp ** 0.8 + 0.22 * patch, 0, 0.85)
 a_new = a * (1 - k_dark[:, None]) + brown[None] * k_dark[:, None] * 0.75
-a_new *= (1 + 0.07 * tone + 0.03 * grain + 0.06 * cn)[:, None]
+a_new *= (1 + 0.11 * tone + 0.03 * grain + 0.07 * cn)[:, None]
+a_new *= np.array(GOLD_TINT)[None]
 o = orm[rows, cols].astype(float)
 o_new = o.copy()
 o_new[:, 0] *= 1 - 0.40 * cp
-o_new[:, 1] += 255 * (0.20 * cp - 0.07 * cn + 0.035 * tone + 0.02 * grain)
+o_new[:, 1] += GOLD_ROUGH_ADD8 + 255 * (0.20 * cp - 0.06 * cn + 0.05 * tone + 0.02 * grain + 0.10 * patch)
 alb[rows[metal], cols[metal]] = np.clip(a_new[metal], 0, 255).astype(np.uint8)
 orm[rows[metal], cols[metal]] = np.clip(o_new[metal], 0, 255).astype(np.uint8)
 gold_srgb = np.median(a[metal], 0)
+# the face is all gold, as T-D's: the dark specks at the lids and the mouth's corners (they were lashes) and the painted eyes go
+band_top_y = float(g['band_top'])
+speck = ~metal & (Pg[:, 1] > band_top_y - 0.40) & (Pg[:, 1] < band_top_y - 0.03) & (a.sum(1) < 260) & (o[:, 2] < 150)
+alb[rows[speck], cols[speck]] = np.clip(gold_srgb * np.array(GOLD_TINT) * 0.62, 0, 255).astype(np.uint8)       # a carved line's tone
+orm[rows[speck], cols[speck]] = np.clip(np.median(o[metal], 0) + np.array([-60, 40, 0]), 0, 255).astype(np.uint8)
+log['face_specks_made_gold_texels'] = int(speck.sum())
+er, ec, ev, _ = raster(prims[5]['TEXCOORD_0'], prims[5]['I'], prims[5]['POSITION'], RES, expand=2.0)
+alb[er, ec] = np.clip(gold_srgb * np.array(GOLD_TINT) * 0.93, 0, 255).astype(np.uint8)
+orm[er, ec] = np.clip(np.median(o[metal], 0) + np.array([0, GOLD_ROUGH_ADD8 + 10, 0]), 0, 255).astype(np.uint8)
+nrm[er, ec] = (128, 128, 255)
+log['eye_texels_made_gold'] = int(len(er))
 gold_orm_med = np.median(o[metal], 0)
 log['gold'] = {'texels_aged': int(metal.sum()), 'median_srgb8_before': gold_srgb.tolist(), 'median_orm8_before': gold_orm_med.tolist(),
                'crease_share(cav>0.5)': float((cp[metal] > 0.5).mean()), 'median_srgb8_after': np.median(alb[rows[metal], cols[metal]], 0).tolist()}
@@ -197,12 +215,13 @@ crease = np.exp(-((np.abs(u_) - 0.17) / 0.07) ** 2) * (1 - t_ ** 4)          # t
 foot = np.clip(1 - t_ / 0.14, 0, 1)                                           # dust and soot where the leaves meet the band
 vein = 0.5 + 0.5 * np.cos(u_ * np.pi * 11 + 3.0 * (1 - t_) * np.sign(u_))
 rim = np.clip((np.abs(u_) - 0.90) / 0.10, 0, 1)
-dark = np.clip(0.50 * crease + 0.65 * foot + 0.10 * vein * (1 - rim), 0, 1) * np.where(sd, 1.0, 0.9) + np.where(sd, 0.25, 0.0)
+dark = np.clip(0.50 * crease + 0.65 * foot + 0.03 * vein * (1 - rim) + 0.25 * np.clip(tone * 1.5 - 0.2, 0, 1), 0, 1) * np.where(sd, 1.0, 0.9) + np.where(sd, 0.25, 0.0)
 a_new = gold_srgb[None] * (1 - 0.5 * dark[:, None]) + brown[None] * 0.5 * dark[:, None] * 0.8
 a_new *= (1 + 0.06 * tone + 0.03 * grain + 0.08 * rim)[:, None]
+a_new *= np.array(GOLD_TINT)[None]
 o_new = np.tile(gold_orm_med[None], (len(rows), 1))
 o_new[:, 0] = 205 * (1 - 0.45 * np.clip(0.8 * crease + foot, 0, 1))
-o_new[:, 1] = gold_orm_med[1] + 255 * (0.16 * dark - 0.05 * rim + 0.03 * tone)
+o_new[:, 1] = gold_orm_med[1] + GOLD_ROUGH_ADD8 + 255 * (0.16 * dark - 0.05 * rim + 0.03 * tone)
 alb[rows, cols] = np.clip(a_new, 0, 255).astype(np.uint8)
 orm[rows, cols] = np.clip(o_new, 0, 255).astype(np.uint8)
 nrm[rows, cols] = (128, 128, 255)

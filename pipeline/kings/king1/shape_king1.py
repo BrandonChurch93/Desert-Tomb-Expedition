@@ -14,6 +14,10 @@ SOLE_Y, TOP_Y, HEIGHT = -2.8, 0.7, 3.5
 CENTRE = np.array([-3.85, SOLE_Y, -75.4])          # layout box centre x, z; the soles
 TD_CROWN_OVER_HEIGHT = 0.144                        # T-D: crown, bead band to tips, over the whole height
 TD_DISC_OVER_HEIGHT = 0.066                          # T-D: a fan's disc across, over the whole height
+FIST_RADIUS, FIST_SHIFT_MAX = 0.075, 0.055           # metres: the ball that finds a fist's middle; the farthest a handle may be moved
+GRIP_ALONG = 0.10                                    # where a hand holds its handle, as a share of the handle's length from its foot
+HAND_REACH = 0.11                                    # metres round that point that count as the hand (he is twice life size)
+HAND_FILL_MM, HAND_STEPS = 11.0, 6                   # how far the ribbons are filled out, and in how many eased steps
 HANDLE_GROW = 1.7                                    # the fans' handles, thicker about their own line
 TRIM_STANDOFF = 0.3                                  # how far the rim and the hem band stand off the cloth, of what they did
 ROBE_DEPTH = 0.86                                    # the robe's depth front to back, of what it was
@@ -149,6 +153,7 @@ for c in np.unique(lab):
     elif ext[1] > 0.4 and ext.max() < 0.7 and m.sum() < 80 and Q[:, 1].max() < 0.0:               # a long thin handle
         fans.setdefault('stick', []).append(c)
 log['fans'] = {'discs': len(fans.get('disc', [])), 'handles': len(fans.get('stick', []))}
+grips = []
 for c in fans.get('stick', []):
     m = lab == c
     Q = G[m]
@@ -160,6 +165,24 @@ for c in fans.get('stick', []):
     log['fans']['handle_radius_before_m'] = float(np.linalg.norm(perp, axis=1).max())
     G[m] = mid + along[:, None] * axis + HANDLE_GROW * perp
     tip = mid + along.max() * axis
+    grip = mid + (along.min() + GRIP_ALONG * np.ptp(along)) * axis
+    # the handle goes through the middle of its fist: the fist's middle is where the body's vertices crowd nearest the handle's
+    # foot (found by stepping to the local mean), and the handle leans sideways onto it about its own head, never along its own line
+    fist = grip.copy()
+    Gm = G[main]
+    for _ in range(6):
+        near = np.linalg.norm(Gm - fist, axis=1) < FIST_RADIUS
+        if near.sum() < 20:
+            break
+        fist = Gm[near].mean(0)
+    off = fist - grip
+    off -= (off @ axis) * axis
+    if np.linalg.norm(off) > FIST_SHIFT_MAX:
+        off *= FIST_SHIFT_MAX / np.linalg.norm(off)
+    log['fans'].setdefault('handle_moved_into_fist_mm', []).append(float(np.linalg.norm(off) * 1000))
+    lean = 1 - np.clip((along - (along.min() + GRIP_ALONG * np.ptp(along))) / ((1 - GRIP_ALONG) * np.ptp(along)), 0, 1)
+    G[m] += lean[:, None] * off                                # the foot goes into the fist; the head, with its disc, stays where it stood
+    grips.append(grip + off)
     # the disc that sits on this handle: the nearer one
     best = min(fans.get('disc', []), key=lambda dc: np.linalg.norm(G[lab == dc].mean(0) - tip))
     md = lab == best
@@ -169,6 +192,43 @@ for c in fans.get('stick', []):
     G[md] = foot + grow * (D - foot)
     log['fans']['disc_grow'] = float(grow)
     log['fans']['disc_across_m'] = float(max(np.ptp(G[md][:, 1]), np.ptp(G[md][:, 2])))
+# ---- 3c. the hands: the fingers stood as thin flat ribbons round the handles; they are filled out into closed fists ----
+Pw = G[first0].copy()
+Wt = wid0[gold['I']]
+ew = np.unique(np.concatenate([Wt[:, [0, 1]], Wt[:, [1, 2]], Wt[:, [2, 0]], Wt[:, [1, 0]], Wt[:, [2, 1]], Wt[:, [0, 2]]]), axis=0)
+degw = np.maximum(np.bincount(ew[:, 0], minlength=len(Pw)), 1).astype(float)
+mainw = main[first0]
+dist = np.min([np.linalg.norm(Pw - gp, axis=1) for gp in grips], axis=0) if grips else np.full(len(Pw), 9.0)
+wh = np.clip((HAND_REACH + 0.05 - dist) / 0.05, 0, 1) * mainw
+wh = wh * wh * (3 - 2 * wh)
+
+
+def wnormals(Q):
+    fnw = np.cross(Q[Wt[:, 1]] - Q[Wt[:, 0]], Q[Wt[:, 2]] - Q[Wt[:, 0]])
+    N_ = np.zeros_like(Q)
+    for k_ in range(3):
+        np.add.at(N_, Wt[:, k_], fnw)
+    return N_ / np.maximum(np.linalg.norm(N_, axis=1, keepdims=True), 1e-12)
+
+
+def wavg(V):
+    return np.stack([np.bincount(ew[:, 0], weights=V[ew[:, 1], k_], minlength=len(V)) for k_ in range(V.shape[1])], 1) / degw[:, None]
+
+
+for it in range(HAND_STEPS):
+    Nn = wnormals(Pw)
+    Nn = wavg(Nn)
+    Nn /= np.maximum(np.linalg.norm(Nn, axis=1, keepdims=True), 1e-12)
+    Pw = Pw + (HAND_FILL_MM / 1000 / HAND_STEPS) * wh[:, None] * Nn
+    Pw = Pw + 0.35 * wh[:, None] * (wavg(Pw) - Pw)             # and rounded: each step eases a vertex toward its neighbours
+moved = wh[wid0] > 0
+log['hands'] = {'grips': [gp.tolist() for gp in grips], 'vertices_moved': int(moved.sum()), 'fill_mm': HAND_FILL_MM, 'reach_m': HAND_REACH,
+                'largest_move_mm': float(np.linalg.norm(Pw[wid0] - G, axis=1).max() * 1000)}
+G[moved] = Pw[wid0][moved]
+gold['NORMAL'][moved] = wnormals(Pw)[wid0][moved]
+tg = np.cross(up, gold['NORMAL'][moved])
+tg /= np.maximum(np.linalg.norm(tg, axis=1, keepdims=True), 1e-9)
+gold['TANGENT'][moved, :3] = tg
 # ---- 3b. the feet: broader and deeper under the hem (the legs above are inside the robe) ----
 hem_y = SOLE_Y + s * (ybot - SOLE_Y)
 wgt = main * np.clip((hem_y + 0.06 - G[:, 1]) / 0.08, 0, 1)
