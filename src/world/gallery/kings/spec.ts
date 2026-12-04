@@ -79,10 +79,10 @@ export const KING3_RUBBLE = {
     dust: [0.4, 0.85] as readonly [number, number],
   },
   /** Stone that faces the fire squarely, stone turned away from it, the dusty contact at the bottom, and sand dust (sRGB 0..1). */
-  litSrgb: [0.7, 0.44, 0.19] as readonly [number, number, number],
-  shadeSrgb: [0.37, 0.18, 0.07] as readonly [number, number, number],
+  litSrgb: [0.7, 0.41, 0.17] as readonly [number, number, number],
+  shadeSrgb: [0.37, 0.17, 0.06] as readonly [number, number, number],
   contactSrgb: [0.24, 0.12, 0.05] as readonly [number, number, number],
-  dustSrgb: [0.84, 0.62, 0.33] as readonly [number, number, number],
+  dustSrgb: [0.84, 0.57, 0.3] as readonly [number, number, number],
   /** Height above its base line over which a block's dark contact fades out, metres. */
   contactFadeM: 0.14,
   /** Pillar-3 torch fire point the faces are shaded toward, metres (x -3.4, y -1.0, z -80.85). */

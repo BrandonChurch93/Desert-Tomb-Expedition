@@ -76,7 +76,7 @@ export const KING_TUNE_DEFAULT: KingSurfaceTune = {
  */
 export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // round 5: bolder blue zigzag (more saturation, more gain) and more contrast in the hammered gold
-  left_2: { exposure: 0.44, enamelSaturation: 2.2, enamelGain: 1.25, enamelRoughnessCap: 0.3, contrast: 1.7 },
+  left_2: { exposure: 0.36, enamelSaturation: 2.2, enamelGain: 1.25, enamelRoughnessCap: 0.3, contrast: 1.45 },
   // round 5: deeper, glossier indigo-cobalt robe
   right_3: { exposure: 1, enamelSaturation: 2.4, enamelGain: 0.4, enamelRoughnessCap: 0.2, contrast: 1.15 },
 };

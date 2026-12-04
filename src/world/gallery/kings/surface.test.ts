@@ -67,10 +67,10 @@ describe('src/world/gallery/kings/surface (burnished antique gold)', () => {
     };
     (material.onBeforeCompile as unknown as (s: typeof shader, r: unknown) => void)(shader, null);
     expect(prevCalled).toBe(1);
-    expect(material.customProgramCacheKey()).toContain('fire_king_gold_v3_0.44_');
+    expect(material.customProgramCacheKey()).toContain('fire_king_gold_v3_0.36_');
     expect(shader.fragmentShader).toContain('metalnessFactor *= 0.860');
     expect(shader.fragmentShader).toContain('roughnessFactor = max( roughnessFactor, 0.260 )');
-    expect(shader.fragmentShader).toContain('outgoingLight *= 0.440');
+    expect(shader.fragmentShader).toContain('outgoingLight *= 0.360');
     // the mirror fill is scaled by the baked fire sheets; the knee and the balance scale light already there
     expect(shader.fragmentShader).toContain('galleryLight * uGalleryGain');
     expect(shader.fragmentShader.indexOf('kingMax')).toBeLessThan(shader.fragmentShader.indexOf('#include <opaque_fragment>'));
