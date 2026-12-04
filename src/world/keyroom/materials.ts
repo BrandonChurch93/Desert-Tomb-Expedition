@@ -24,6 +24,8 @@ export interface KeyroomMaterials {
   readonly cobweb: THREE.MeshStandardMaterial;
   readonly webThread: THREE.MeshStandardMaterial;
   readonly wallJoint: THREE.MeshStandardMaterial;
+  readonly spikeBronze: THREE.MeshStandardMaterial;
+  readonly lightShaft: THREE.MeshBasicMaterial;
   readonly dustSheet: THREE.MeshBasicMaterial;
   readonly dustMote: THREE.MeshBasicMaterial;
   readonly doorHaze: THREE.MeshBasicMaterial;
@@ -132,9 +134,9 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
 
   const blackGrease = new THREE.MeshStandardMaterial({
     name: 'keyroom_black_grease',
-    color: 0x100f0e,
-    roughness: 0.16,
-    metalness: 0.08,
+    color: 0x14110e,
+    roughness: 0.85,
+    metalness: 0.0,
   });
 
   const torchWood = new THREE.MeshStandardMaterial({
@@ -218,7 +220,29 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
   // The bottom of the walls' joints: dark matte stone in shadow
   const wallJoint = new THREE.MeshStandardMaterial({ name: 'keyroom_wall_joint', color: KEYROOM_LOOK.jointTint, roughness: 1, metalness: 0 });
 
+  // The spikes: the bronze sheet under painted metal and crust (vertex colours), smooth enough to catch the fire
+  const spikeBronze = verdigrisBronze.clone();
+  spikeBronze.name = 'keyroom_spike_bronze';
+  spikeBronze.color.setRGB(1, 1, 1);
+  spikeBronze.vertexColors = true;
+  spikeBronze.roughness = KEYROOM_LOOK.spikeRoughness;
+
+  // Torchlight in hanging dust: added light only where the sheets lie, soft by its vertex colours
+  const lightShaft = new THREE.MeshBasicMaterial({
+    name: 'keyroom_light_shaft',
+    transparent: true,
+    opacity: KEYROOM_LOOK.shaftOpacity,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    vertexColors: true,
+    side: THREE.DoubleSide,
+    fog: false,
+  });
+  lightShaft.color.setRGB(KEYROOM_LOOK.shaftColorLinear[0], KEYROOM_LOOK.shaftColorLinear[1], KEYROOM_LOOK.shaftColorLinear[2]);
+
   const all: THREE.Material[] = [
+    spikeBronze,
+    lightShaft,
     webThread,
     wallJoint,
     sandstoneFloor,
@@ -257,6 +281,8 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     cobweb,
     webThread,
     wallJoint,
+    spikeBronze,
+    lightShaft,
     dustSheet,
     dustMote,
     doorHaze,

@@ -23,15 +23,15 @@ export const KEYROOM_LOOK = {
   patinaMetalness: 0.22,
   patinaRoughness: 0.62,
   /** Cool grey-tan over the Blender-made ochre stone, so firelit stone reads pale gold as in S07, not orange. */
-  stoneTint: 0xbad0dc,
+  stoneTint: 0x9fb4c8,
   /** The bottom of the joints between the walls' facing blocks: dark. */
-  jointTint: 0x16171a,
+  jointTint: 0x2a2620,
   /** Grey clay stills: the two fires' light, white, at this share of full (so the form reads and nothing burns out). */
   clayLight: 0.4,
   /** The shelf under the gear recess: sooty stone. */
-  shelfTint: 0x74787c,
-  slabTint: 0xbcd6ee,
-  pedestalTint: 0xb6d4f2,
+  shelfTint: 0x8c9eb0,
+  slabTint: 0xa6bdd6,
+  pedestalTint: 0x8298b2,
   /** Dark sea-green over the bronze sheet for the spikes, the key and the gears made in code. */
   patinaTint: 0x4f9a8e,
   /** Drifted sand and fallen stone: a shade under the floor's, so heaps do not read as plaster. */
@@ -46,11 +46,11 @@ export const KEYROOM_LOOK = {
   doorHazeOpacity: 0.02,
   doorHazeShare: 0.6,
   /** Lift (linear RGB) on the baked dark bronze of the key and the gear pair, toward S07's lit green crust. */
-  heroPatinaLift: [1.0, 1.6, 1.4] as readonly [number, number, number],
+  heroPatinaLift: [1.3, 1.5, 1.2] as readonly [number, number, number],
   /** The same for the key alone: S07 shows it the brightest green thing in the room. */
   keyPatinaLift: [1.5, 3.0, 2.6] as readonly [number, number, number],
   /** The floor and the fixed ceiling of the shell (its slab stone): S07's floor is dark brown flagstone. */
-  floorTint: 0x7c8c98,
+  floorTint: 0x7c8894,
   /**
    * Where a torch's light sits in its own fire: out from the wall and up from the head (m). It stays below the
    * slab's underside at rest (-1.2): 0.16 m up it stood above that plane and the underside and the spikes went black.
@@ -60,6 +60,37 @@ export const KEYROOM_LOOK = {
    * strength (m), so the wall behind a torch glows and does not burn out to white.
    */
   fireBodyRadiusM: 0.7,
+  /**
+   * How fast the torches' light falls with distance (the power of the distance; 2 is a bare point) and where it
+   * ends (m). S07's room is bright by its two flames and dark a few steps off. No light is added.
+   */
+  fireDecay: 2.7,
+  fireReachM: 7.5,
+  /** Shafts of the right torch's light in the hanging dust: where each ends and how wide it is there (m). */
+  shaftTargets: [
+    [-1.3, -2.55, -69.7, 0.26],
+    [-0.5, -2.95, -69.35, 0.2],
+    [-1.9, -2.15, -69.85, 0.3],
+    [-0.95, -3.25, -68.75, 0.18],
+    [-2.3, -1.85, -69.2, 0.3],
+  ] as ReadonlyArray<readonly [number, number, number, number]>,
+  shaftColorLinear: [0.9, 0.78, 0.58] as readonly [number, number, number],
+  shaftOpacity: 0.06,
+  /** The spikes' bronze (linear RGB over the bronze sheet): bare brown metal, verdigris crust, pale streaks. */
+  spikeBronzeLinear: [0.3, 0.2, 0.09] as readonly [number, number, number],
+  spikeVerdigrisLinear: [0.11, 0.3, 0.23] as readonly [number, number, number],
+  spikeStreakLinear: [0.3, 0.52, 0.42] as readonly [number, number, number],
+  spikeRoughness: 0.48,
+  /**
+   * The hewn face of the room's stone, worked out in the surface's shader in world space (no picture, no file):
+   * cells a metre of the three sizes of mark, how deep the marks stand (m), and the shares of colour that the
+   * blotches, the grain and the pits take.
+   */
+  hewnFreq: [5.5, 17.0, 52.0] as readonly [number, number, number],
+  hewnDepthM: 0.022,
+  hewnBlotch: 0.16,
+  hewnGrain: 0.1,
+  hewnPit: 0.38,
   fireLightOutM: 0.12,
   fireLightUpM: 0.02,
   /** The key lies flat on the pedestal's top (look round 2, the lead's word; round 1 leaned it at 0.95). Radians from flat. */
@@ -339,6 +370,24 @@ float krInSlab(vec3 p, vec3 q) {
   float b = min(min(tf.x, tf.y), min(tf.z, 1.0));
   return max(b - a, 0.0) * length(d);
 }
+float krHash(vec3 p) {
+  p = fract(p * vec3(0.1031, 0.1030, 0.0973));
+  p += dot(p, p.yxz + 33.33);
+  return fract((p.x + p.y) * p.z);
+}
+float krNoise(vec3 p) {
+  vec3 i = floor(p);
+  vec3 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(mix(krHash(i), krHash(i + vec3(1.0, 0.0, 0.0)), f.x), mix(krHash(i + vec3(0.0, 1.0, 0.0)), krHash(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
+    mix(mix(krHash(i + vec3(0.0, 0.0, 1.0)), krHash(i + vec3(1.0, 0.0, 1.0)), f.x), mix(krHash(i + vec3(0.0, 1.0, 1.0)), krHash(i + vec3(1.0, 1.0, 1.0)), f.x), f.y),
+    f.z);
+}
+// the hewn face of the stone: broad tool marks, a finer tooth, pits (height, about 0..1)
+float krHewn(vec3 p) {
+  return 0.55 * krNoise(p * ${KEYROOM_LOOK.hewnFreq[0].toFixed(1)}) + 0.3 * krNoise(p * ${KEYROOM_LOOK.hewnFreq[1].toFixed(1)} + 7.3) + 0.15 * krNoise(p * ${KEYROOM_LOOK.hewnFreq[2].toFixed(1)} - 3.1);
+}
 float krShade(vec3 nW) {
   float w = 0.0;
   float lit = 0.0;
@@ -356,6 +405,30 @@ float krShade(vec3 nW) {
 }`,
       )
       .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+	{
+		// stone is not one colour: blotches a hand wide, a grain, dark pits
+		float krBlotch = krNoise(vKrWorld * 2.1 + 11.0);
+		float krGrain = krNoise(vKrWorld * 46.0);
+		float krPit = smoothstep(0.74, 0.9, krNoise(vKrWorld * 23.0 + 5.0));
+		diffuseColor.rgb *= (1.0 + ${KEYROOM_LOOK.hewnBlotch.toFixed(2)} * (krBlotch - 0.5) * 2.0) * (1.0 + ${KEYROOM_LOOK.hewnGrain.toFixed(2)} * (krGrain - 0.5) * 2.0) * (1.0 - ${KEYROOM_LOOK.hewnPit.toFixed(2)} * krPit);
+	}`,
+      )
+      .replace(
+        '#include <normal_fragment_maps>',
+        `#include <normal_fragment_maps>
+	{
+		// the face is worked by hand: the surface's slope taken from the hewn height, in world space
+		vec3 krN = inverseTransformDirection(normal, viewMatrix);
+		float krE = 0.012;
+		float kr0 = krHewn(vKrWorld);
+		vec3 krG = vec3(krHewn(vKrWorld + vec3(krE, 0.0, 0.0)) - kr0, krHewn(vKrWorld + vec3(0.0, krE, 0.0)) - kr0, krHewn(vKrWorld + vec3(0.0, 0.0, krE)) - kr0) / krE;
+		krG -= dot(krG, krN) * krN;
+		normal = normalize((viewMatrix * vec4(normalize(krN - ${KEYROOM_LOOK.hewnDepthM.toFixed(4)} * krG), 0.0)).xyz);
+	}`,
+      )
+      .replace(
         '#include <lights_fragment_end>',
         `#include <lights_fragment_end>
 	{
@@ -365,6 +438,6 @@ float krShade(vec3 nW) {
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => 'keyroom_slab_shade';
+  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn';
   material.needsUpdate = true;
 }

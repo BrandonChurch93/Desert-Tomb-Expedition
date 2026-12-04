@@ -24,24 +24,28 @@ export const KEYROOM_FORMS = {
     courseM: 0.6,
     blockM: [0.8, 1.45] as readonly [number, number],
     /** How far a block's face stands before the bottom of its joints (m). */
-    proudM: 0.075,
+    proudM: 0.055,
     /** How far one side of a block may stand before the other (m): the faces are not in one plane. */
     tiltM: 0.022,
     /** Half the width of a joint, least and most (m): joints are uneven. */
-    jointHalfM: [0.006, 0.02] as readonly [number, number],
+    jointHalfM: [0.004, 0.011] as readonly [number, number],
     /** How far a block's edge wanders in and out along its length (m): no joint is ruled. */
-    edgeWanderM: 0.03,
+    edgeWanderM: 0.014,
     /** Width of the worn band along a block's edges, least and most (m). */
-    bevelM: [0.012, 0.036] as readonly [number, number],
+    bevelM: [0.01, 0.028] as readonly [number, number],
     /** How far a block's face wanders (m). */
     wanderM: 0.02,
     /** Radius of a knocked-off corner, most (m). */
-    chipM: 0.19,
+    chipM: 0.14,
     /** Size of one facet of a block's face (m). */
-    cellM: 0.15,
+    cellM: 0.22,
     /** Where the dark bottom of the joints lies before the wall (m); a block's rim dips behind it. */
     jointDepthM: 0.005,
   },
+  /** The floor's flagstones: share of the walls' relief, depth of a row and size of a facet (m). */
+  floorRelief: 0.4,
+  floorCourseM: 0.72,
+  floorCellM: 0.4,
   /** Stone hewn blocks: texture metres per tile for the projected UVs. */
   uvTileM: 1.6,
   /**
@@ -202,6 +206,15 @@ export interface BlockWallSpec {
   readonly y1: number;
   readonly holes: readonly WallHole[];
   readonly seed: number;
+  /** The direction the courses are stacked in (default: straight up). A floor of flagstones lies with `out` up. */
+  readonly up?: readonly [number, number, number];
+  /** Share of the walls' relief (proud, tilt, wander): flagstones lie nearly flat. Default 1. */
+  readonly relief?: number;
+  /** Height of a course and size of a facet (m), where they differ from the walls'. */
+  readonly courseM?: number;
+  readonly cellM?: number;
+  /** Share of the walls' worn band along a block's edges. Default 1. */
+  readonly bevel?: number;
 }
 
 /**
@@ -217,6 +230,7 @@ export function createBlockWallGeometry(walls: readonly BlockWallSpec[]): {
   const f = KEYROOM_FORMS.wall;
   const positions: number[] = [];
   const uvs: number[] = [];
+  const normals: number[] = [];
   const backing: number[] = [];
   let blocks = 0;
   for (const wall of walls) {
@@ -224,7 +238,10 @@ export function createBlockWallGeometry(walls: readonly BlockWallSpec[]): {
     const A = new THREE.Vector3(...wall.along);
     const O = new THREE.Vector3(...wall.origin);
     const N = new THREE.Vector3(...wall.out);
-    const up = new THREE.Vector3(0, 1, 0);
+    const up = new THREE.Vector3(...(wall.up ?? [0, 1, 0]));
+    const relief = wall.relief ?? 1;
+    const courseM = wall.courseM ?? f.courseM;
+    const cellM = wall.cellM ?? f.cellM;
     // winding: a triangle (u, y) -> (u+, y) -> (u, y+) faces along x up; turn it if that is not `out`
     const flip = new THREE.Vector3().crossVectors(A, up).dot(N) < 0;
     const at = (u: number, y: number, depth: number): THREE.Vector3 =>
@@ -237,7 +254,7 @@ export function createBlockWallGeometry(walls: readonly BlockWallSpec[]): {
     }
     const ys = [...breaks].sort((a, b) => a - b);
     for (let b = 0; b + 1 < ys.length; b++) {
-      const n = Math.max(1, Math.round((ys[b + 1] - ys[b]) / f.courseM));
+      const n = Math.max(1, Math.round((ys[b + 1] - ys[b]) / courseM));
       const ch = (ys[b + 1] - ys[b]) / n;
       for (let c = 0; c < n; c++) {
         const c0 = ys[b] + c * ch;
@@ -258,7 +275,7 @@ export function createBlockWallGeometry(walls: readonly BlockWallSpec[]): {
         }
         for (const [s, e] of spans) {
           // the bottom of the joints: one dark sheet a hair before the wall, behind this stretch of the course
-          const jd = f.jointDepthM;
+          const jd = f.jointDepthM * relief;
           const q = [at(s, c0, jd), at(e, c0, jd), at(s, c1, jd), at(e, c1, jd)];
           for (const k of flip ? [0, 2, 1, 1, 2, 3] : [0, 1, 2, 1, 3, 2]) backing.push(q[k].x, q[k].y, q[k].z);
           let p = s;
@@ -286,9 +303,9 @@ export function createBlockWallGeometry(walls: readonly BlockWallSpec[]): {
       const lh = b1 - b0;
       if (lw < 0.03 || lh < 0.03) return;
       const seed = wall.seed * 131 + blocks * 17;
-      const proud = f.proudM * (0.7 + 0.3 * rnd());
-      const tiltU = (rnd() - 0.5) * 2 * f.tiltM;
-      const tiltV = (rnd() - 0.5) * 2 * f.tiltM;
+      const proud = f.proudM * relief * (0.7 + 0.3 * rnd());
+      const tiltU = (rnd() - 0.5) * 2 * f.tiltM * relief;
+      const tiltV = (rnd() - 0.5) * 2 * f.tiltM * relief;
       // which corners are knocked off, and how far
       const chips = [0, 1, 2, 3].map(() => (rnd() < 0.5 ? f.chipM * (0.4 + 0.6 * rnd()) : 0));
       const corners: Array<[number, number]> = [
@@ -304,7 +321,7 @@ export function createBlockWallGeometry(walls: readonly BlockWallSpec[]): {
       const line = (lo: number, hi: number): number[] => {
         const span = hi - lo;
         if (span < 2 * margin + 0.04) return [lo, lo, (lo + hi) / 2, hi, hi];
-        const n = Math.max(1, Math.round((span - 2 * margin) / f.cellM));
+        const n = Math.max(1, Math.round((span - 2 * margin) / cellM));
         const out = [lo, lo];
         for (let q = 0; q <= n; q++) out.push(lo + margin + ((span - 2 * margin) * q) / n);
         out.push(hi, hi);
@@ -316,7 +333,7 @@ export function createBlockWallGeometry(walls: readonly BlockWallSpec[]): {
       const nv = vs.length - 1;
       const wob = (u: number, y: number): number => f.edgeWanderM * (0.5 + 0.5 * keyroomNoise3(u * 3.1 + 4.2, y * 3.1 - 1.9, 8.8, seed + 3));
       const bev = (u: number, y: number): number =>
-        f.bevelM[0] + (f.bevelM[1] - f.bevelM[0]) * (0.5 + 0.5 * keyroomNoise3(u * 2.3, y * 2.3, 1.7, seed));
+        (wall.bevel ?? 1) * (f.bevelM[0] + (f.bevelM[1] - f.bevelM[0]) * (0.5 + 0.5 * keyroomNoise3(u * 2.3, y * 2.3, 1.7, seed)));
       const P: THREE.Vector3[][] = [];
       const UV: Array<Array<[number, number]>> = [];
       for (let i = 0; i <= nu; i++) {
@@ -337,9 +354,10 @@ export function createBlockWallGeometry(walls: readonly BlockWallSpec[]): {
           let depth = 0;
           if (ring >= 1) {
             const tilt = tiltU * ((u - a0) / lw - 0.5) + tiltV * ((y - b0) / lh - 0.5);
-            const wander = f.wanderM * (0.5 + 0.5 * keyroomNoise3(u * 3.4, y * 3.4, 3.3, seed + 5));
-            const fine = ring >= 2 ? f.wanderM * 0.35 * keyroomNoise3(u * 9, y * 9, 5.1, seed + 9) : 0;
-            depth = (proud + tilt - wander - fine) * (ring === 1 ? 0.9 : 1);
+            const wander = f.wanderM * relief * (0.5 + 0.5 * keyroomNoise3(u * 3.4, y * 3.4, 3.3, seed + 5));
+            const fine = ring >= 2 ? f.wanderM * relief * 0.35 * keyroomNoise3(u * 9, y * 9, 5.1, seed + 9) : 0;
+            // a face never dips behind the bottom of its own joints
+            depth = Math.max((proud + tilt - wander - fine) * (ring === 1 ? 0.9 : 1), f.jointDepthM * relief + 0.003 * relief);
             for (let c = 0; c < 4; c++) {
               if (chips[c] <= 0) continue;
               const cd = Math.hypot(u - corners[c][0], y - corners[c][1]);
@@ -350,9 +368,25 @@ export function createBlockWallGeometry(walls: readonly BlockWallSpec[]): {
           UV[i].push([u / KEYROOM_FORMS.uvTileM + offU, y / KEYROOM_FORMS.uvTileM + offV]);
         }
       }
+      // one normal a point, from its neighbours: a face is one worked surface, its worn edges turn away softly
+      const NR: THREE.Vector3[][] = [];
+      const du = new THREE.Vector3();
+      const dv = new THREE.Vector3();
+      for (let i = 0; i <= nu; i++) {
+        NR.push([]);
+        for (let k = 0; k <= nv; k++) {
+          du.subVectors(P[Math.min(i + 1, nu)][k], P[Math.max(i - 1, 0)][k]);
+          dv.subVectors(P[i][Math.min(k + 1, nv)], P[i][Math.max(k - 1, 0)]);
+          const nr = new THREE.Vector3().crossVectors(du, dv);
+          if (flip) nr.negate();
+          if (nr.lengthSq() < 1e-14 || nr.normalize().dot(N) <= 0.02) nr.copy(N);
+          NR[i].push(nr);
+        }
+      }
       const push = (i: number, k: number): void => {
         const v = P[i][k];
         positions.push(v.x, v.y, v.z);
+        normals.push(NR[i][k].x, NR[i][k].y, NR[i][k].z);
         uvs.push(UV[i][k][0], UV[i][k][1]);
       };
       for (let i = 0; i < nu; i++) {
@@ -394,8 +428,13 @@ export function createBlockWallGeometry(walls: readonly BlockWallSpec[]): {
         [at(h.u0, h.y1, d), at(h.u1, h.y1, d), at(h.u0, h.y1, f.proudM), at(h.u1, h.y1, f.proudM)],
       ];
       for (const q of quads) {
-        for (const k of flip ? [0, 2, 1, 1, 2, 3] : [0, 1, 2, 1, 3, 2]) {
+        const order = flip ? [0, 2, 1, 1, 2, 3] : [0, 1, 2, 1, 3, 2];
+        const qn = new THREE.Vector3()
+          .crossVectors(new THREE.Vector3().subVectors(q[order[1]], q[order[0]]), new THREE.Vector3().subVectors(q[order[2]], q[order[0]]))
+          .normalize();
+        for (const k of order) {
           positions.push(q[k].x, q[k].y, q[k].z);
+          normals.push(qn.x, qn.y, qn.z);
           uvs.push((q[k].x + q[k].z) / KEYROOM_FORMS.uvTileM, q[k].y / KEYROOM_FORMS.uvTileM);
         }
       }
@@ -404,7 +443,7 @@ export function createBlockWallGeometry(walls: readonly BlockWallSpec[]): {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-  geometry.computeVertexNormals();
+  geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
   const joints = new THREE.BufferGeometry();
   joints.setAttribute('position', new THREE.Float32BufferAttribute(backing, 3));
   joints.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((backing.length / 3) * 2), 2));

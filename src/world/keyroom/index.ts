@@ -114,6 +114,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       KEYROOM_TORCH_LIGHT.decay,
     );
     light.name = `${spec.id}_light`;
+    light.decay = KEYROOM_LOOK.fireDecay;
+    light.distance = KEYROOM_LOOK.fireReachM;
     // the gallery's fire colour (config/look.json galleryLighting.flameColorLinear), not the deep orange of
     // fires.kinds.wallTorch: beside S07 the orange turned every stone in the room one flat orange
     light.color.setRGB(KEYROOM_LOOK_FIRE_LINEAR[0], KEYROOM_LOOK_FIRE_LINEAR[1], KEYROOM_LOOK_FIRE_LINEAR[2]);
@@ -209,6 +211,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     built.dustSheetsMesh.visible = areTorchesLit;
     built.dustMotesMesh.visible = areTorchesLit;
     built.doorHazeMesh.visible = areTorchesLit;
+    const shafts = built.meshes.find((m) => m.name === 'keyroom_light_shafts');
+    if (shafts) shafts.visible = areTorchesLit;
   };
 
   // --- Grey clay (look round 2: large form first) ----------------------------------------------------------
@@ -446,6 +450,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     // the walls' facing blocks and the shelf under the recess: plain stone without painted joints
     for (const [name, hex] of [
       ['keyroom_wall_blocks', KEYROOM_LOOK.stoneTint],
+      ['keyroom_floor_flags', KEYROOM_LOOK.floorTint],
       ['keyroom_recess_shelf', KEYROOM_LOOK.shelfTint],
     ] as const) {
       const mesh = built.meshes.find((m) => m.name === name);
@@ -461,7 +466,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       const g = spikes.geometry;
       const m = spikes.material;
       spikes.geometry = codeSpikeGeometry;
-      spikes.material = materials.verdigrisBronze;
+      spikes.material = materials.spikeBronze;
       undoList.push(() => {
         spikes.geometry = g;
         spikes.material = m;

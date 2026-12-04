@@ -6,7 +6,7 @@ import { createSoftMoteGeometry } from '../shared/softMotes';
 import { createTorchPlumeGeometry } from '../shared/softFlames';
 import type { SeededRandom } from '../../core/random';
 import type { KeyroomMaterials } from './materials';
-import { KEYROOM_LOOK, createDoorWallGeometry, createRoughHewnBoxGeometry, strutMatrix } from './look';
+import { KEYROOM_LOOK, createDoorWallGeometry, createRoughHewnBoxGeometry, keyroomNoise3, strutMatrix } from './look';
 import { KEYROOM_FORMS, createBlockWallGeometry, createHewnBlockGeometry, createThinSpikeParts, threadMatrices, type BlockWallSpec } from './forms';
 import {
   KEYROOM_AREA_ID,
@@ -461,7 +461,34 @@ export function buildKeyroomGeometry(
     },
   ];
   const blockWall = createBlockWallGeometry(blockWalls);
-  registerMesh('keyroom_wall_joints', blockWall.joints, materials.wallJoint, {
+  // 3b'. The floor: flagstones (S07), laid as the walls are but nearly flat, a few millimetres over the shell's floor
+  const floorFlags = createBlockWallGeometry([
+    {
+      origin: [KEYROOM_BOUNDS.min[0], KEYROOM_BOUNDS.floorLevel + 0.003, KEYROOM_BOUNDS.max[2]],
+      along: [1, 0, 0],
+      up: [0, 0, -1],
+      out: [0, 1, 0],
+      lengthM: KEYROOM_BOUNDS.width,
+      y0: 0,
+      y1: KEYROOM_BOUNDS.max[2] - KEYROOM_BOUNDS.min[2],
+      holes: [],
+      seed: 65,
+      relief: KEYROOM_FORMS.floorRelief,
+      courseM: KEYROOM_FORMS.floorCourseM,
+      cellM: KEYROOM_FORMS.floorCellM,
+      bevel: 0.5,
+    },
+  ]);
+  registerMesh('keyroom_floor_flags', floorFlags.geometry, materials.sandstoneFloor, {
+    solidName: 'Key room floor flagstones',
+    kind: 'floor',
+    blockCount: floorFlags.blocks,
+  });
+  const allJoints = mergeGeometryParts([
+    { geometry: blockWall.joints, matrix: new THREE.Matrix4() },
+    { geometry: floorFlags.joints, matrix: new THREE.Matrix4() },
+  ]);
+  registerMesh('keyroom_wall_joints', allJoints, materials.wallJoint, {
     solidName: 'Key room wall joints',
     kind: 'wall',
   });
@@ -648,10 +675,27 @@ export function buildKeyroomGeometry(
   // Long thin spikes in rows as S07 shows them: a short plain socket, a long shank and a drawn point
   const spikeUnitParts: GeometryPart[] = createThinSpikeParts(Math.min(8, tierCfg.spikeRadialSegments));
   const spikeGeo = mergeGeometryParts(spikeUnitParts);
+  // bronze gone green: brown metal at the socket and where the crust is worn, verdigris down the shank, pale streaks
+  {
+    const sp = spikeGeo.getAttribute('position');
+    const col = new Float32Array(sp.count * 3);
+    const [brown, green, pale] = [KEYROOM_LOOK.spikeBronzeLinear, KEYROOM_LOOK.spikeVerdigrisLinear, KEYROOM_LOOK.spikeStreakLinear];
+    for (let i = 0; i < sp.count; i++) {
+      const y = sp.getY(i);
+      const a = Math.atan2(sp.getZ(i), sp.getX(i));
+      const crust = Math.min(1, Math.max(0, 0.62 + 0.55 * keyroomNoise3(Math.cos(a) * 1.3, y * 3.1, Math.sin(a) * 1.3, 77) - (y > -0.07 ? 0.5 : 0)));
+      const streak = Math.max(0, keyroomNoise3(Math.cos(a) * 2.6 + 3.1, y * 1.2, Math.sin(a) * 2.6, 91) - 0.25) * 1.6;
+      for (let c = 0; c < 3; c++) {
+        const base = brown[c] + (green[c] - brown[c]) * crust;
+        col[i * 3 + c] = base + (pale[c] - base) * Math.min(1, streak) * crust;
+      }
+    }
+    spikeGeo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  }
   const totalSpikes = KEYROOM_SPIKED_CEILING.spikeGridCols * KEYROOM_SPIKED_CEILING.spikeGridRows;
   const spikesInstanced = new THREE.InstancedMesh(
     spikeGeo,
-    materials.verdigrisBronze,
+    materials.spikeBronze,
     totalSpikes,
   );
   spikesInstanced.name = 'keyroom_bronze_spikes';
@@ -805,16 +849,21 @@ export function buildKeyroomGeometry(
   // ---------------------------------------------------------------------------
   // Soot and old grease lying on the shelf's top (S07): two thin dark patches, no drips
   const shelfTopY = KEYROOM_FORMS.shelf.center[1] + KEYROOM_FORMS.shelf.size[1] / 2;
-  const greaseParts: GeometryPart[] = [
-    {
-      geometry: new THREE.CylinderGeometry(0.2, 0.22, 0.006, 12),
-      matrix: makeTransform(-2.62, shelfTopY + 0.004, -68.98, 0, 0, 0, 1, 1, 1.9),
-    },
-    {
-      geometry: new THREE.CylinderGeometry(0.1, 0.12, 0.006, 10),
-      matrix: makeTransform(-2.5, shelfTopY + 0.005, -68.62, 0, 0.4, 0, 1, 1, 1.5),
-    },
-  ];
+  // an uneven stain of several thin patches lying over one another, and a smaller one beside it
+  const greaseParts: GeometryPart[] = (
+    [
+      [-2.62, -69.02, 0.17, 1.7, 0.2],
+      [-2.56, -68.86, 0.12, 1.4, 1.1],
+      [-2.7, -69.2, 0.1, 2.1, 0.5],
+      [-2.5, -69.3, 0.07, 1.6, 2.0],
+      [-2.6, -68.7, 0.06, 2.4, 1.3],
+      [-2.48, -68.52, 0.08, 1.5, 0.7],
+      [-2.66, -68.4, 0.05, 1.9, 2.4],
+    ] as const
+  ).map(([x, z, r, stretch, turn], n) => ({
+    geometry: new THREE.CylinderGeometry(r, r * 1.08, 0.004, 9),
+    matrix: makeTransform(x, shelfTopY + 0.003 + n * 0.0004, z, 0, turn, 0, 1, 1, stretch),
+  }));
   registerMesh(
     'keyroom_recess_grease',
     mergeGeometryParts(greaseParts),
@@ -1047,6 +1096,53 @@ export function buildKeyroomGeometry(
   // ---------------------------------------------------------------------------
   // 13. Falling Dust Sheets (left/right slab edges) & Far-Door Dust Haze
   // ---------------------------------------------------------------------------
+  // Pale shafts where the right wall torch's light crosses the hanging dust (S07): thin soft ribbons that start
+  // a little off the fire and widen away from it, each as two crossed sheets; drawn only while the torch burns.
+  {
+    const rightTorch = KEYROOM_TORCHES.find((tq) => tq.wallNormal[0] < 0) ?? KEYROOM_TORCHES[0];
+    const fire = new THREE.Vector3(rightTorch.flamePos[0], rightTorch.flamePos[1], rightTorch.flamePos[2]);
+    const pos: number[] = [];
+    const col: number[] = [];
+    const alongProfile = [0, 0.85, 1, 0.7, 0.35, 0];
+    const acrossProfile = [0, 1, 1, 0];
+    const view = new THREE.Vector3(-0.26, -0.06, -0.96);
+    for (const [tx, ty, tz, w] of KEYROOM_LOOK.shaftTargets) {
+      const end = new THREE.Vector3(tx, ty, tz);
+      const dir = end.clone().sub(fire).normalize();
+      const start = fire.clone().addScaledVector(dir, 0.3);
+      const w1 = new THREE.Vector3().crossVectors(dir, view).normalize();
+      const w2 = new THREE.Vector3().crossVectors(dir, w1).normalize();
+      for (const wAxis of [w1, w2]) {
+        const grid: THREE.Vector3[][] = [];
+        for (let a = 0; a < alongProfile.length; a++) {
+          const tt = a / (alongProfile.length - 1);
+          const centre = start.clone().lerp(end, tt);
+          const half = (0.03 + (w - 0.03) * tt) / 2;
+          grid.push(acrossProfile.map((_, b) => centre.clone().addScaledVector(wAxis, half * ((b / (acrossProfile.length - 1)) * 2 - 1))));
+        }
+        for (let a = 0; a + 1 < alongProfile.length; a++) {
+          for (let b = 0; b + 1 < acrossProfile.length; b++) {
+            for (const [qa, qb] of [[a, b], [a + 1, b], [a, b + 1], [a + 1, b], [a + 1, b + 1], [a, b + 1]]) {
+              const v = grid[qa][qb];
+              const c = alongProfile[qa] * acrossProfile[qb];
+              pos.push(v.x, v.y, v.z);
+              col.push(c, c, c);
+            }
+          }
+        }
+      }
+    }
+    const shaftGeo = new THREE.BufferGeometry();
+    shaftGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    shaftGeo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    shaftGeo.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2));
+    shaftGeo.computeVertexNormals();
+    registerMesh('keyroom_light_shafts', shaftGeo, materials.lightShaft, {
+      solidName: 'Torchlight through hanging dust',
+      kind: 'effect',
+    });
+  }
+
   const dustSheetParts: GeometryPart[] = [
     // Left slab-edge falling dust curtain
     {
