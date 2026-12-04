@@ -4357,7 +4357,7 @@
             "src/hands/textures.ts": "4f00caf5500631b993c38db83c43a120068d3aa87a2a05045771a1e03103c088",
             "src/hands/tools.ts": "37c5212fec4bb33864dc1de7f3bdb0b82654af7e05b4c24b19bc59eaaeef13de"
           },
-          "note": "Staging in code, a stand-in: code is the planned method (kit/03-METHOD.md, Words in the world), but two requirements do not hold yet — letters are drawn 64 px high on a 146 px canvas covering ~256 px at film height 2160 (~1.75 frame px per letter px, not sharp at film tier), and the face uses the machine's own Georgia/Times New Roman instead of a bundled SIL OFL font loaded before capture."
+          "note": "Staging in code, a stand-in: code is the planned method (kit/03-METHOD.md, Words in the world), but two requirements do not hold yet \u2014 letters are drawn 64 px high on a 146 px canvas covering ~256 px at film height 2160 (~1.75 frame px per letter px, not sharp at film tier), and the face uses the machine's own Georgia/Times New Roman instead of a bundled SIL OFL font loaded before capture."
         }
       ]
     }
