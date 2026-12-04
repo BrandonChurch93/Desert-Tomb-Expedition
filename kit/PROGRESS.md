@@ -915,7 +915,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 - `/root/gallery_bay1_blender_builder` (own machine): r17B weathering (`1afa6987`, torch soot/plaster cracks, chipped dusty plinths, granular rippled sand, 531/531 tests) merged; idle.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
-- `/root/ruling_audit_and_gate_builder` (own machine): running Task 49 unified r17 (r17A lighting + r17B weathering: sync PARTS.json, 531/531 tests, gate --phase 3, unified 2720x1530 stills + patch-compare) to ~12:25 PM MT.
+- `/root/ruling_audit_and_gate_builder` (own machine): Task 49 (`aa9ae199`, unified r17: 531/531 tests, gate 26 PASS/0 FAIL, look dE 7.67/7.03 mean L 26.33, test 7.28/6.49 best) merged; idle.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): King 7 (`right_1`) rule-16 Take 4 (`167c9863`, best of 5, blind 6.0/6.0 vs T-E; Take 5 scored 6.0/5.5) merged; idle ready.
 - `/root/king2_mpfb_figure_builder` (own machine): running King 2 (`right_2`) rule-16 Take 4 (clean MPFB/Blender face+crown fit, true lapis fluted beard, smooth forearms/hands, crisp gold bezels+lower hem) to ~12:50 PM MT.
@@ -1886,6 +1886,7 @@ none
   - 12:13 PM MT: compaction, the seventy-ninth; the picture check passed. Cut ~12:13 PM MT, Dec 4, after King 2 T2 blind reviews (4.8/5.6) & Take 3 dispatch; card read whole first.
   - 12:17 PM MT: merged Gallery r17A Take 2 (84a1acfa: test dE 7.15/6.40 all-time best, look 7.50/6.85 mean L 26.21, low cobwebs); dispatched Task 49 unified r17.
   - 12:29 PM MT: King 2 Take 3 (545f4e1) blind reviews vs T-D: 4.2-4.5 standalone, 5.4-5.8 closeness (new closeness high); dispatched Take 4 (clean MPFB face, true lapis beard, smooth arms/hands, gold bezels).
+  - 12:30 PM MT: merged Task 49 unified r17 (aa9ae199: 531/531 tests, gate 26 PASS/0 FAIL, look dE 7.67/7.03 mean L 26.33, test 7.28/6.49 new best); spawning 2 blind reviewers.
 
 ## From planning (Dec 1, 2026)
 
