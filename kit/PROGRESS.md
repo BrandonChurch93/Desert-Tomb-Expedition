@@ -883,7 +883,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): King 7 r19 (`9815250`, facets 0.225, flush lids) DONE; pivoting to Hall of Pillars & Treasury (`SR1 04`, `SR2 05`) on `agent/pillars-treasury-blender` to ~11:54 PM MT.
 - `/root/king2_mpfb_figure_builder` (own machine): King 2 f18 (`65ce467`, 4 lines, arms 0.343/0.298, 22 stale files gone) DONE; pivoting to Blade Bridge & Key Room (`SR3 06`, `SR1 07`) on `agent/bridge-keyroom-blender` to ~11:58 PM MT.
-- `/root/king6_mpfb_figure_builder` (own machine): King 6 f16 (`d1a8664`) done; pivoting to Burial Chamber & Sarcophagus (`SR2 10`) on `agent/burial-blender` to ~11:36 PM MT.
+- `/root/king6_mpfb_figure_builder` (own machine): Burial Chamber r1 (`1830b8d`, 4,438 tris, 390/390 tests) verified; r2 on `agent/burial-blender` to ~12:00 AM MT (organic flames, remove smoke quads, pier jambs).
 - `/root/king3_mpfb_figure_builder` (own machine): Hero Golden Pharaoh Mask r1 (`eb529c1`, MPFB CC0, 17,338 tris, 391/391 tests); round 2 on `agent/mask-blender` to ~12:04 AM MT (side-flap star-net, weathered gold, bezel collar).
 - `/root/gallery_architecture_builder` (own machine): `agent/gallery-architecture` at `45391db` (right wall 8.06/8.06, far floor 38.99); f17 to ~11:57 PM MT (far floor 41.35, flame soffits 21.56).
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; `agent/headset-session` at `0a811e8` (walk/seal pass, open-crate check caught); follow-up 15 to ~11:45 PM MT (mend & rooms 1-3).
@@ -1696,6 +1696,7 @@ none
   - 11:09 PM MT: compaction, the sixty-seventh; the picture check passed. Cut ~11:05 PM MT, Dec 3, right after Hands r2 (79e6df3) done & Props Kit pivot; card read whole first.
   - 11:10 PM MT: verified & inspected Camp/Front r1 (31c8818, 3/3 sha256, dispatched r2: MPFB guardians, UV bleed, cliffs, hide red bars) & Arch f16 (45391db, right wall 8.06/8.06, added to Task 27, dispatched f17).
   - 11:10 PM MT: prepared Status 63 (WIP 113-115: calibrated 8-king hall 45391db, MPFB hands r2 in-world, Hero Tools beauty, LOOK, Preview 02); 2.0 GB free; 10/10 builders active.
+  - 11:14 PM MT: verified & inspected Burial Chamber r1 (1830b8d, 4,438 tris, 390/390 tests, 4/4 sha256 match); hammered gold & sarcophagus strong; dispatched r2 (organic trench flames, remove flat smoke quads, pier jambs).
 
 ## From planning (Dec 1, 2026)
 
