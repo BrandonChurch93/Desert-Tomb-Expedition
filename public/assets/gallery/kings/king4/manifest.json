@@ -1,0 +1,158 @@
+{
+  "id": "king4",
+  "label": "Gold king, left 4: King 4 (T-D, fourth/rightmost figure)",
+  "status": "in work",
+  "heightM": 3.5,
+  "widthM": 0.9625,
+  "depthM": 0.7709,
+  "origin": "soles",
+  "faces": "+Z in the glTF file (-Y in Blender)",
+  "uvSets": [
+    "UVMap",
+    "UVLightmap"
+  ],
+  "files": [
+    {
+      "path": "public/assets/gallery/kings/king4/king4.glb",
+      "partId": "gallery.gold-kings-eight-designs",
+      "kind": "model",
+      "bytes": 2521524,
+      "sha256": "01be3f2e01211dd65a9d3638c69131e0989184ac27c3a36fea07153dc23c7bc0",
+      "triangles": 54544
+    },
+    {
+      "path": "public/assets/gallery/kings/king4/maps/king4_albedo.png",
+      "partId": "gallery.gold-kings-eight-designs",
+      "kind": "albedo",
+      "bytes": 1830995,
+      "sha256": "ae0c1d70b9f4f33400d94ec77fbe2a0abe9afc9efd5938cf99d76e31b6ee5221",
+      "size": 2048
+    },
+    {
+      "path": "public/assets/gallery/kings/king4/maps/king4_normal.png",
+      "partId": "gallery.gold-kings-eight-designs",
+      "kind": "normal",
+      "bytes": 3502281,
+      "sha256": "a086f3cbe03c24580c41cff3d7f9c8552ee0299b0d1ab810aeca26c8bf9f6da8",
+      "size": 2048
+    },
+    {
+      "path": "public/assets/gallery/kings/king4/maps/king4_orm.png",
+      "partId": "gallery.gold-kings-eight-designs",
+      "kind": "orm",
+      "bytes": 2951092,
+      "sha256": "1613adcc0d276ffc5a3d4f1d6e7444def2044208aa2de123bc3a5d15cc1c3ab3",
+      "size": 2048,
+      "channels": "R occlusion, G roughness, B metal"
+    },
+    {
+      "path": "public/assets/gallery/kings/king4/fires_left_4.png",
+      "partId": "ramp.wall-torches-in-holders",
+      "kind": "lightmap",
+      "group": "fires",
+      "fireId": "left_4",
+      "bytes": 1495427,
+      "sha256": "aec13da236a343379365089fd4155f69c0a8ceddaeff5a7f7f59d6dcec938456",
+      "encoding": "rgbm_pow4",
+      "colorSpace": "linear",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "path": "public/assets/gallery/kings/king4/fires_left_4.json",
+      "partId": "ramp.wall-torches-in-holders",
+      "kind": "lightmap_meta",
+      "group": "fires",
+      "fireId": "left_4",
+      "bytes": 957,
+      "sha256": "89161167e7d280edf2d9139ec39cb35205d6c2e005ffc49d6cdcf2dbab109bde"
+    },
+    {
+      "path": "public/assets/gallery/kings/king4/fires_left_5.png",
+      "partId": "ramp.wall-torches-in-holders",
+      "kind": "lightmap",
+      "group": "fires",
+      "fireId": "left_5",
+      "bytes": 1475554,
+      "sha256": "e3da05439506c3ca7e39b551be2c5d688abcd1dba538e843fca0472c6a706b25",
+      "encoding": "rgbm_pow4",
+      "colorSpace": "linear",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "path": "public/assets/gallery/kings/king4/fires_left_5.json",
+      "partId": "ramp.wall-torches-in-holders",
+      "kind": "lightmap_meta",
+      "group": "fires",
+      "fireId": "left_5",
+      "bytes": 958,
+      "sha256": "79396a75ce6218ff01a108b6f822bfe587c950c0041eae51b69a4c4612b5ab0a"
+    },
+    {
+      "path": "public/assets/gallery/kings/king4/fires_right_4.png",
+      "partId": "ramp.wall-torches-in-holders",
+      "kind": "lightmap",
+      "group": "fires",
+      "fireId": "right_4",
+      "bytes": 1602042,
+      "sha256": "5af8944db1ced7e2e8dc3e8c09303fc241402eae838874516c59bc0ed25bfdae",
+      "encoding": "rgbm_pow4",
+      "colorSpace": "linear",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "path": "public/assets/gallery/kings/king4/fires_right_4.json",
+      "partId": "ramp.wall-torches-in-holders",
+      "kind": "lightmap_meta",
+      "group": "fires",
+      "fireId": "right_4",
+      "bytes": 955,
+      "sha256": "cfeec44d77e1f21611fd97486d1f0380e1e4a38fd0fd5bd3734ba82eeb1e32c1"
+    },
+    {
+      "path": "public/assets/gallery/kings/king4/fires_right_5.png",
+      "partId": "ramp.wall-torches-in-holders",
+      "kind": "lightmap",
+      "group": "fires",
+      "fireId": "right_5",
+      "bytes": 1602143,
+      "sha256": "4027f28a33db052b71854c4dd8e458341f24cd6c264d70402473b6be94afb35a",
+      "encoding": "rgbm_pow4",
+      "colorSpace": "linear",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "path": "public/assets/gallery/kings/king4/fires_right_5.json",
+      "partId": "ramp.wall-torches-in-holders",
+      "kind": "lightmap_meta",
+      "group": "fires",
+      "fireId": "right_5",
+      "bytes": 956,
+      "sha256": "6de9f65fe31e8d3544247c9657a510216fc32e7ad402d3e4412421f0d64830ca"
+    }
+  ],
+  "checks": {
+    "gold_texels(covered, metal > 0.8)": {
+      "share": 0.552,
+      "albedo_srgb_luminance": 0.8,
+      "albedo_srgb_mean": [
+        0.949,
+        0.789,
+        0.467
+      ],
+      "metal": 0.885,
+      "roughness": 0.34
+    },
+    "obsidian_inlay_texels": {
+      "share": 0.031,
+      "metal": 0.046,
+      "roughness": 0.447
+    },
+    "dust_mean": 0.065,
+    "texel_mm_median": 2.35
+  },
+  "lightGroup": "fires"
+}
