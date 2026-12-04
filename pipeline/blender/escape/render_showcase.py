@@ -53,14 +53,14 @@ def make_desert_ground():
     floor.name = "showcase_sand_floor"
     floor.data.materials.append(mat)
 
-    # Dark sandstone canyon wall behind the tomb doorway
+    # Deep moonlit sandstone canyon cliff behind the tomb doorway
     wall_mat = bpy.data.materials.new("mat_showcase_canyon_wall")
     wall_mat.use_nodes = True
     bsdf_w = wall_mat.node_tree.nodes.get("Principled BSDF")
-    bsdf_w.inputs["Base Color"].default_value = (0.16, 0.14, 0.11, 1.0)
-    bsdf_w.inputs["Roughness"].default_value = 0.92
+    bsdf_w.inputs["Base Color"].default_value = (0.042, 0.034, 0.026, 1.0)
+    bsdf_w.inputs["Roughness"].default_value = 0.94
 
-    bpy.ops.mesh.primitive_plane_add(size=24.0, location=(0.0, 0.65, 5.0), rotation=(math.radians(90), 0.0, 0.0))
+    bpy.ops.mesh.primitive_plane_add(size=24.0, location=(0.0, 1.35, 5.0), rotation=(math.radians(90), 0.0, 0.0))
     wall = bpy.context.active_object
     wall.name = "showcase_tomb_wall"
     wall.data.materials.append(wall_mat)
@@ -73,36 +73,35 @@ def stage_vignette():
     so all 6 baked assets (lintels, doorway frame, doorway masonry, sand mounds, falling star-ceiling chunks,
     and cracked pillar drum) are visible in one 2720x1530 beauty render.
     """
-    # Keep Tomb Front doorway_frame, fractured_lintels, doorway_masonry, and sand_mounds at their true coordinates
-    # Move falling_blocks (centered at origin) into dramatic mid-air tumble right in front of the doorway!
+    # Move falling_blocks into dramatic tumbling motion near the upper collapse & foreground rubble
     falling = bpy.data.objects["escape_falling_blocks"]
-    falling.location = Vector((-1.95, -2.55, 2.55))
-    falling.rotation_euler = Euler((math.radians(38), math.radians(-24), math.radians(28)), "XYZ")
+    falling.location = Vector((-1.90, -2.35, 2.35))
+    falling.rotation_euler = Euler((math.radians(32), math.radians(-20), math.radians(24)), "XYZ")
 
-    # Duplicate a second falling star-ceiling slab tumbling on the right side
+    # Duplicate a second falling star-ceiling slab tumbling on the right side showing the indigo-gold star plaster
     falling2 = falling.copy()
     falling2.data = falling.data
     bpy.context.scene.collection.objects.link(falling2)
-    falling2.location = Vector((2.15, -2.20, 2.85))
-    falling2.rotation_euler = Euler((math.radians(-42), math.radians(30), math.radians(-18)), "XYZ")
-    falling2.scale = (0.85, 0.85, 0.85)
+    falling2.location = Vector((2.10, -2.15, 2.55))
+    falling2.rotation_euler = Euler((math.radians(-68), math.radians(18), math.radians(-16)), "XYZ")
+    falling2.scale = (0.88, 0.88, 0.88)
 
-    # Place a showcase copy of broken_pillar_drums in the left foreground court (shift from z=-92.5 to z=4.8)
+    # Place a showcase copy of broken_pillar_drums in the left foreground court
     drums = bpy.data.objects["escape_broken_pillar_drums"]
     drums_fg = drums.copy()
     drums_fg.data = drums.data
     bpy.context.scene.collection.objects.link(drums_fg)
-    # Offset so the gallery left-flank drum (-2.65, 92.5, -3.12) sits cleanly at (-2.35, -4.4, -0.45)
-    drums_fg.location = Vector((0.30, -96.9, 2.68))
+    # Offset so the gallery left-flank drum (-2.65, 92.5, -3.12) sits cleanly at (-2.45, -4.1, -0.30)
+    drums_fg.location = Vector((0.20, -96.6, 2.82))
 
 
 def setup_camera_and_lights():
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
-    scene.cycles.samples = 32
+    scene.cycles.samples = 28
     scene.cycles.use_adaptive_sampling = True
-    scene.cycles.adaptive_threshold = 0.02
+    scene.cycles.adaptive_threshold = 0.025
     scene.cycles.use_denoising = True
     scene.cycles.max_bounces = 6
     scene.render.resolution_x = 2720
@@ -111,33 +110,33 @@ def setup_camera_and_lights():
     scene.render.image_settings.file_format = "PNG"
     scene.view_settings.view_transform = "AgX"
     scene.view_settings.look = "AgX - Medium High Contrast"
-    scene.view_settings.exposure = 0.35
+    scene.view_settings.exposure = -0.10
 
     # Starlit deep desert night sky (matching SR4 13a!)
     w = bpy.data.worlds.new("EscapeNightWorld")
     w.use_nodes = True
     bg = w.node_tree.nodes.get("Background")
     if bg:
-        bg.inputs["Color"].default_value = (0.028, 0.042, 0.075, 1.0)
-        bg.inputs["Strength"].default_value = 0.55
+        bg.inputs["Color"].default_value = (0.018, 0.028, 0.055, 1.0)
+        bg.inputs["Strength"].default_value = 0.32
     scene.world = w
 
     # Camera in canyon court looking straight at the collapsed Tomb Front doorway (like SR4 13a!)
     cam_data = bpy.data.cameras.new("EscapeShowcaseCam")
-    cam_data.lens = 32.0
+    cam_data.lens = 34.0
     cam_obj = bpy.data.objects.new("EscapeShowcaseCam", cam_data)
     scene.collection.objects.link(cam_obj)
     cam_obj.location = Vector((-0.25, -9.8, 1.85))
-    target = Vector((0.0, -1.2, 1.65))
+    target = Vector((0.0, -1.2, 1.60))
     direction = (target - cam_obj.location).normalized()
     cam_obj.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
     scene.camera = cam_obj
 
     # 1. Cool overhead moonlight key (matches SR4 13a!)
     moon_d = bpy.data.lights.new("MoonKey", type="AREA")
-    moon_d.energy = 2600.0
-    moon_d.color = (0.72, 0.84, 1.0)
-    moon_d.size = 4.5
+    moon_d.energy = 380.0
+    moon_d.color = (0.76, 0.86, 1.0)
+    moon_d.size = 4.2
     moon_o = bpy.data.objects.new("MoonKey", moon_d)
     scene.collection.objects.link(moon_o)
     moon_o.location = Vector((-3.5, -7.5, 9.5))
@@ -145,21 +144,21 @@ def setup_camera_and_lights():
 
     # 2. Warm interior torchlight spilling out from behind the collapsing doorway (SR3 12 -> SR4 13a transition!)
     warm_d = bpy.data.lights.new("InteriorTorchSpill", type="POINT")
-    warm_d.energy = 1400.0
-    warm_d.color = (1.0, 0.62, 0.25)
-    warm_d.shadow_soft_size = 0.85
+    warm_d.energy = 680.0
+    warm_d.color = (1.0, 0.56, 0.18)
+    warm_d.shadow_soft_size = 0.75
     warm_o = bpy.data.objects.new("InteriorTorchSpill", warm_d)
     scene.collection.objects.link(warm_o)
-    warm_o.location = Vector((0.0, 0.25, 1.85))
+    warm_o.location = Vector((0.0, 0.35, 1.95))
 
-    # 3. Subtle cool rim from right-front to pick out star-frieze relief & fractured edges
-    rim_d = bpy.data.lights.new("MoonRim", type="AREA")
-    rim_d.energy = 900.0
-    rim_d.color = (0.82, 0.88, 1.0)
-    rim_d.size = 3.2
-    rim_o = bpy.data.objects.new("MoonRim", rim_d)
+    # 3. Warm desert bounce rim from right-front to model limestone fractures & star-frieze relief
+    rim_d = bpy.data.lights.new("DesertRim", type="AREA")
+    rim_d.energy = 150.0
+    rim_d.color = (0.94, 0.80, 0.60)
+    rim_d.size = 3.0
+    rim_o = bpy.data.objects.new("DesertRim", rim_d)
     scene.collection.objects.link(rim_o)
-    rim_o.location = Vector((6.0, -6.5, 5.2))
+    rim_o.location = Vector((6.0, -6.5, 4.8))
     rim_o.rotation_euler = (target - rim_o.location).normalized().to_track_quat("-Z", "Y").to_euler()
 
 

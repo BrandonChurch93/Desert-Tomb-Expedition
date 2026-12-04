@@ -94,7 +94,7 @@ def build_falling_blocks(mat_core, mat_star_plaster):
         Euler((0.0, 0.0, 0.0), "XYZ"),
         cuts=4,
         rng=rng,
-        chip=0.14,
+        chip=0.07,
         mat_idx=0,
         top_mat_idx=1,
     )
@@ -345,16 +345,16 @@ def main():
     # Shared procedural Cycles materials (strictly zero emissive on matte stone/sand)
     mat_limestone = make_limestone_material(
         "mat_escape_limestone",
-        col_dark=(0.24, 0.19, 0.14, 1.0),
-        col_light=(0.56, 0.46, 0.34, 1.0),
+        col_dark=(0.13, 0.088, 0.052, 1.0),
+        col_light=(0.36, 0.26, 0.16, 1.0),
         rough_base=0.84,
         scale=4.2,
         bump_strength=0.48,
     )
     mat_fracture_core = make_limestone_material(
         "mat_escape_fracture_core",
-        col_dark=(0.38, 0.31, 0.22, 1.0),
-        col_light=(0.74, 0.64, 0.49, 1.0),
+        col_dark=(0.22, 0.16, 0.10, 1.0),
+        col_light=(0.48, 0.37, 0.24, 1.0),
         rough_base=0.88,
         scale=7.5,
         bump_strength=0.55,

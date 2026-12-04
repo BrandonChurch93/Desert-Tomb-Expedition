@@ -1530,6 +1530,31 @@ export class Engine {
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }
+      if (view === 'escape.s12') {
+        this.blockout?.galleryUnit?.setTier(this.tier);
+        this.blockout?.escapeUnit?.setActive(true);
+        this.blockout?.escapeUnit?.setEscapeProgress(0.55);
+        this.blockout?.escapeUnit?.update(2.4);
+        this.setCamera([0.023, -1.479, -105.392], [-0.052, -1.542, -95.393], 57.59);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
+      if (view === 'escape.s13a') {
+        this.blockout?.escapeUnit?.setActive(true);
+        this.blockout?.escapeUnit?.setEscapeProgress(0.92);
+        this.blockout?.escapeUnit?.update(4.2);
+        this.setCamera([0.052, 0.45, 16.984], [-0.108, 0.571, 6.986], 32.45);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
+      if (view === 'escape.s13b') {
+        this.blockout?.escapeUnit?.setActive(true);
+        this.blockout?.escapeUnit?.setEscapeProgress(1.0);
+        this.blockout?.escapeUnit?.update(5.0);
+        this.setCamera([1.147, 0.45, 23.638], [7.055, 0.545, 31.706], 23.21);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
       if (isPhase3View(view)) {
         this.blockout?.galleryUnit?.setTier(this.tier);
         this.setPhase3View(view);

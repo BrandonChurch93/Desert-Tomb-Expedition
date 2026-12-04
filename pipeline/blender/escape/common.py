@@ -141,9 +141,9 @@ def add_fractured_box(
             + math.cos(p.z * 9.1 - p.x * 8.3) * 0.45
             + rng.uniform(-0.35, 0.35)
         ) * chip * (0.45 + 0.75 * edge_weight)
-        p.x = p.x * size.x + j * size.x * 0.32
-        p.y = p.y * size.y + j * size.y * 0.32
-        p.z = p.z * size.z + j * size.z * 0.32
+        p.x = p.x * size.x + j * size.x * 0.13
+        p.y = p.y * size.y + j * size.y * 0.13
+        p.z = p.z * size.z + j * size.z * 0.13
         v.co = center + (rot_mat @ p)
 
 
