@@ -884,11 +884,11 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): Pillars & Treasury r1 (`554a3fd`, 20,296 tris, 392/392 tests) verified; r2 on `agent/pillars-treasury-blender` to ~12:20 AM MT (organic flames, soft sunbeam, warm treasury).
 - `/root/king2_mpfb_figure_builder` (own machine): King 2 f18 (`65ce467`, 4 lines, arms 0.343/0.298, 22 stale files gone) DONE; pivoting to Blade Bridge & Key Room (`SR3 06`, `SR1 07`) on `agent/bridge-keyroom-blender` to ~11:58 PM MT.
-- `/root/king6_mpfb_figure_builder` (own machine): Burial Chamber r1 (`1830b8d`, 4,438 tris, 390/390 tests) verified; r2 on `agent/burial-blender` to ~12:00 AM MT (organic flames, remove smoke quads, pier jambs).
+- `/root/king6_mpfb_figure_builder` (own machine): Burial Chamber r2 (`4448d1b`, 5,148 tris, 9.34 MB, 397/397 tests) DONE; pivoting to Tomb Corridors & Thresholds (`agent/corridors-blender`) to ~12:45 AM MT.
 - `/root/king3_mpfb_figure_builder` (own machine): Hero Golden Pharaoh Mask r2 (`d0be1d6`, MPFB CC0, 18,338 tris, 1 draw call, 391/391 tests) DONE; pivoting to Burial Mummy & Treasure on `agent/mummy-burial-props` to ~12:45 AM MT.
 - `/root/gallery_architecture_builder` (own machine): Gallery arch f17 (`16164ee`, all rows <=0.56 L* of LOOK) DONE; pivoting to Entry Ramp (`SR3 03`) on `agent/ramp-corridors-blender` to ~12:40 AM MT.
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; `agent/headset-session` at `2172760` (rooms 1-3 56/56 PASS, open-crate mend clean); f16 to ~12:35 AM MT on 13th landing.
-- `/root/king8_mpfb_figure_builder` (own machine): Dig Camp & Tomb Front r1 (`31c8818`) verified; r2 on `agent/camp-blender` to ~11:57 PM MT (MPFB guardians, zero bake bleed, cliffs).
+- `/root/king8_mpfb_figure_builder` (own machine): Dig Camp & Tomb Front r2 (`0c92f8f`, MPFB guardians, zero UV bleed, 385/385 tests) verified; r3 polish on `agent/camp-blender` to ~12:20 AM MT.
 - `/root/king4_mpfb_figure_builder` (own machine): Escape & Collapse r1 (`e32f745`, 7,918 tris, 386/386 tests) verified; r2 on `agent/escape-blender` to ~12:15 AM MT (merge main, warm chiseled ashlar, hide stand-in toppler).
 
 ## Rounds
@@ -1706,6 +1706,8 @@ none
   - 11:38 PM MT: verified & inspected Gallery Arch f17 (16164ee, assets 1f4563c: far floor 41.91, flame soffits 22.07, all rows <=0.56 L* of LOOK, 388/388 tests, 2/2 sha256, DONE); updated Task 28; pivoted to Entry Ramp (agent/ramp-corridors-blender).
   - 11:39 PM MT: verified headset f15 (2172760, emulator iwer 2.9.2 only: open-crate check mended with 0 src/ faults, rooms 1-3 joined 56/56 PASS, 2/2 sha256 match); dispatched f16 on 13th landing (26cf04e).
   - 11:41 PM MT: verified & inspected Hero Golden Pharaoh Mask r2 (d0be1d6, MPFB CC0, 18,338 tris, 1 draw call, raised bezels, star-net flaps, 391/391 tests, 3/3 sha256, DONE); pivoted to Burial Mummy & Treasure (agent/mummy-burial-props).
+  - 11:42 PM MT: compaction, the sixty-eighth; the picture check passed. Cut ~11:42 PM MT, Dec 3, right after Camp/Front r2 (0c92f8f) & Burial r2 (4448d1b) arrived; card read whole first.
+  - 11:44 PM MT: verified & inspected Burial Chamber r2 (4448d1b, 5,148 tris, 397/397 tests, DONE; pivoted to Corridors) & Camp/Front r2 (0c92f8f, MPFB guardians, zero UV bleed, 385/385 tests; dispatched r3 polish).
 
 ## From planning (Dec 1, 2026)
 
