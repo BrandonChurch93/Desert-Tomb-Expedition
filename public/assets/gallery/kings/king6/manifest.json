@@ -12,28 +12,28 @@
       "kind": "model",
       "triangles": 48200,
       "bytes": 2815052,
-      "sha256": "d83cf0ba9253d7b1c79c63ef44da709110fc458f44b46bd0bc439a01e6d9bdd7"
+      "sha256": "ef1e16043021b2b1ca8247dff4cce8ed08332f7d6736f46192222cdb5f665a58"
     },
     {
       "path": "public/assets/gallery/kings/king6/king6_albedo.png",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "albedo",
-      "bytes": 1285776,
-      "sha256": "0cda223f787da914c54f084356cf362b3f2f1e8abc97d0024968c8e156f82948"
+      "bytes": 5904046,
+      "sha256": "609f7ba7191ae8ef730cdb53ce9e02fd1c13ef41a2fcd7b15825478c9e0ab855"
     },
     {
       "path": "public/assets/gallery/kings/king6/king6_normal.png",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "normal",
-      "bytes": 2955842,
-      "sha256": "4c3806820ed6a76811b2dd566ba378b2cc5a2197c3041886a52c35a94963e857"
+      "bytes": 6352437,
+      "sha256": "ca4d062922450a2098b65fae10ced10dcf7aa4d9a97657fc5d581ef89b5c17ed"
     },
     {
       "path": "public/assets/gallery/kings/king6/king6_orm.png",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "orm",
-      "bytes": 744135,
-      "sha256": "5dd55fe0b7148cb97d3dc3467852e2d9e5c8b3e40adfa4edccd16602172ae3f2"
+      "bytes": 3369172,
+      "sha256": "d8f41c4e21682fb42a875cd4644681f3ed8b6911c69d389fef64fa40cdb45528"
     },
     {
       "path": "public/assets/gallery/kings/king6/king6_fires_left2.png",
