@@ -985,7 +985,8 @@ export function createGalleryAir(seed: number): GalleryAirRig {
       void main() {
         float a = smoothstep( ${P.voidCurtainFromM.toFixed(2)}, ${P.voidCurtainToM.toFixed(2)}, vDepth );
         if ( a < 0.002 ) discard;
-        gl_FragColor = vec4( 0.0078, 0.0078, 0.0118, a );
+        // the scene's own background (0x020203) in linear light, so the curtain cannot be told from the dark
+        gl_FragColor = vec4( 0.000607, 0.000607, 0.000911, a );
       }
     `,
     transparent: true,
