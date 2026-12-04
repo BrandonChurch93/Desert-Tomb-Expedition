@@ -894,7 +894,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 - `/root/gallery_bay1_blender_builder` (own machine): Gallery surface r5 (`eaf4f35b`, granular desert sand, matte navy ceiling + crisp gold stars, aged dark-indigo murals, column patina) merged onto `main`; idle ready.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
-- `/root/ruling_audit_and_gate_builder` (own machine): running Task 37 (unified r5 stills, 15-patch CIE Lab check beside LOOK/S08 per manager 4:36 AM ruling, PARTS.json hash sync) to ~4:58 AM MT.
+- `/root/ruling_audit_and_gate_builder` (own machine): Task 37 (`40e51a15`, 531/531 tests PASS, gate 26 PASS/0 FAIL, 15-patch dE 8.96/9.58, 12-box dE 8.68/8.95) merged; idle ready.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): Pillars & Treasury r2 (`7262362`) & World VFX Polish r1 (`4009d76`, pure `src/`, soft motes/webs/flames, 394/394 tests, dist-check PASS) DONE; idle ready.
 - `/root/king2_mpfb_figure_builder` (own machine): room-adjacency visibility culling (`bbfa6359`, pure `src/`, 3.01M->89.7k tris from camp, 80/80 pixels identical, 504/504 tests) merged; idle ready.
@@ -1778,6 +1778,7 @@ none
   - 4:37 AM MT: manager 4:36 AM MT ruling: measure joined stills on 15 fixed CIE Lab patches beside LOOK/S08 before blind review; log figures+scores; give builders before/after figures.
   - 4:42 AM MT: merged Gallery light/air r5 (a3433367) & rubble/kings r5 (35110ccb) onto main; all 4 r5 branches unified; dispatched Task 37 unified stills + 15-patch CIE Lab check.
   - 4:43 AM MT: prepared Status 78 (WIP 168-171 + LOOK) after unifying all 4 Round 5 Gallery branches on main (fbe0f3c); Task 37 running unified stills & 15-patch CIE Lab check.
+  - 4:57 AM MT: merged Task 37 (40e51a15, 531/531 tests, gate 0 FAIL); r5 CIE Lab 15-patch dE 8.96/9.58, 12-box dE 8.68/8.95 (down -2.22/-1.75 from r4); spawning 2 fresh blind reviewers.
 
 ## From planning (Dec 1, 2026)
 
