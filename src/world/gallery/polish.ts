@@ -70,18 +70,18 @@ export const GALLERY_POLISH = {
   ceilingBounceSpreadM: 5.4,
   /** Foreground fill between the Bay 1 kings: place, strength (the torches' unit), reach (m). */
   foreFillAt: [0, -0.2, -73.4] as readonly [number, number, number],
-  foreFillStrength: 1.7,
+  foreFillStrength: 1.25,
   foreFillReachM: 9.0,
   /** Side fills: the bays' firelight thrown back on the near floor, plinth fronts and columns left and right. */
   sideFillAt: [3.0, -1.4, -71.9] as readonly [number, number, number],
-  sideFillStrength: 1.3,
+  sideFillStrength: 0.9,
   sideFillReachM: 7.5,
   /** The right side fill's share of the left's (the right mid cell measured too bright and too warm in both views). */
   sideFillRightShare: 0.3,
   /** Low amber glow on the nearest flagstones, just short of the frame's foot: place, strength, reach (m). */
-  footGlowAt: [0, -2.1, -75.0] as readonly [number, number, number],
-  footGlowStrength: 4.6,
-  footGlowReachM: 6.5,
+  footGlowAt: [0, -2.6, -74.7] as readonly [number, number, number],
+  footGlowStrength: 2.7,
+  footGlowReachM: 4.6,
   /** The hot streak down a lit torch's own pillar: strength, how tight across the shaft, the height it is hottest at. */
   pillarStreakStrength: 1.1,
   pillarStreakTight: 12.0,
@@ -231,8 +231,12 @@ export function applyGalleryGrounding(
         float galleryFore = galleryForeBaked * galleryCorner;
         // round 20: the lights that stand at the front (the carried torch, the fires' light thrown back) reach the
         // front floor whole; only the baked firelight is held back towards the entrance
-        float galleryLive = uPoolShape.w * galleryContact * galleryCorner;
-        galleryGround *= galleryContact * galleryFore;`;
+        // (past the first bay the floor takes the fires' live light at the old, lower share: the pools there are baked)
+        // and towards the walls (the side sand and the corners keep near the old share)
+        float galleryLiveFar = max( smoothstep( 75.6, 78.6, - vGalleryPoolPos.z ), 0.8 * smoothstep( 1.5, 2.9, abs( vGalleryPoolPos.x ) ) );
+        float galleryLive = mix( uPoolShape.w, 0.45, galleryLiveFar ) * galleryContact * galleryCorner;
+        // round 20: past the lit bays the floor falls away towards the dark end
+        galleryGround *= galleryContact * galleryFore * mix( 1.0, 0.7, smoothstep( 78.5, 84.5, - vGalleryPoolPos.z ) );`;
     const plinthBlock = `
         float galleryGround = 1.0;
         float galleryTop = smoothstep( uPoolKing.z - 0.03, uPoolKing.z - 0.005, vGalleryPoolPos.y );
@@ -827,6 +831,8 @@ export function applyGalleryUpperShade(
       guPool = min( guPool, 1.0 );
       // the beams' undersides (the side ceilings) take the whole of it: ochre over a fire, dark between fires
       ${soffit ? 'guUp = max( guUp, smoothstep( 1.7, 1.95, vGalleryUp.y ) );' : ''}
+      // round 20: the walls and shafts nearest the entrance stand out of the fires' reach: darker towards it
+      ${soffit ? '' : 'outgoingLight *= mix( 1.0, 0.6, smoothstep( -77.0, -74.0, vGalleryUp.z ) );'}
       outgoingLight *= mix( vec3( 1.0 ), ${P.upperKeep.toFixed(3)} * guDeep * ( ${soffit ? '0.26 + 1.35' : '0.14 + 1.3'} * guPool ) * mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), ${soffit ? '0.5 + 0.4' : '0.7'} * guPool ), guUp );
     }`,
     { uBounce: { value: 0 }, uUpTorch: uniforms ? uniforms.uPoolTorch : { value: Array.from({ length: 16 }, () => new THREE.Vector3(0, 1e6, 0)) } },
@@ -938,7 +944,7 @@ export function createGalleryForeFill(): { light: THREE.PointLight; update: (sha
     light.add(s);
     sides.push(s);
   }
-  const foot = new THREE.PointLight(0xff8a38, 0, P.footGlowReachM, 1.7);
+  const foot = new THREE.PointLight(0xffab6a, 0, P.footGlowReachM, 1.7);
   foot.name = 'gallery_foot_amber_glow';
   foot.position.set(P.footGlowAt[0] - P.foreFillAt[0], P.footGlowAt[1] - P.foreFillAt[1], P.footGlowAt[2] - P.foreFillAt[2]);
   foot.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'foot_glow', state: 'in work' };

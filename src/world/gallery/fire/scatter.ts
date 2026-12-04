@@ -31,8 +31,8 @@ export const GALLERY_SCATTER = {
   gain: 2.0,
   /** Density: everywhere, low over the floor (and that layer's height, m), round the sand mound, in the sand's fall. */
   base: 0.04,
-  low: 0.55,
-  lowHeightM: 0.42,
+  low: 0.42,
+  lowHeightM: 0.36,
   mound: 0.06,
   fall: 0.3,
   /** How strongly the dust scatters forward (0 even, towards 1 forward only). */
@@ -42,7 +42,7 @@ export const GALLERY_SCATTER = {
   /** A torch's light in the dusty air is taken up on its way and gone at this distance (m). */
   reachM: 5.0,
   /** The rays: how much brighter than the even light a ray's middle is, and how far from its flame it is spent (m). */
-  rayGain: 13.0,
+  rayGain: 8.0,
   rayLengthM: 3.8,
 } as const;
 
@@ -135,7 +135,7 @@ const FRAG = /* glsl */ `
     float t = uTimeS * 0.05;
     float h = P.y + 3.5;
     float n = vnoise(P * vec3(0.6, 1.0, 0.45) + vec3(t, -0.4 * t, 0.6 * t) + uSeed);
-    float zm = (P.z + 82.8) / 4.4;
+    float zm = (P.z + 81.4) / 4.2;
     float midZ = 1.0 / (1.0 + zm * zm * zm * zm);
     // thin everywhere, a little thicker towards the floor
     float thin = uDens.x * (0.4 + 0.6 / (1.0 + 0.6 * h));
@@ -211,10 +211,11 @@ const FRAG = /* glsl */ `
       float reached = uInt[i] * vis * phase * reach / (r2 + 0.8);
       light += reached * rim;
       // the haze low over the floor takes a fire's light from every side, not as rays
-      lightEven += reached * 0.7;
+      lightEven += reached * 1.3;
     }
     float air = light * densAir * ds * uGain;
-    float haze = max(light, lightEven) * densLow * ds * uGain;
+    // (the rays feed it only a little: where one meets the floor the haze brightens, it does not stand as a wedge)
+    float haze = (lightEven + 0.12 * light) * densLow * ds * uGain;
     if (air + haze < 2e-5) discard;
     // the low haze is sand in the air: paler than the amber of the rays
     gl_FragColor = vec4(uColor * air + mix(uColor, vec3(1.0, 0.64, 0.34), 0.6) * haze, 1.0);

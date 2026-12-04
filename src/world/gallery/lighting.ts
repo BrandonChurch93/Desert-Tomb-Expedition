@@ -362,6 +362,12 @@ export interface GalleryEnvCaptureStats {
 
 export interface GalleryEnvCapture {
   readonly firePointsGroup: THREE.Group;
+  /**
+   * Drawn before everything else of a frame (lowest render order, nothing written): in its turn the loaders' sums
+   * and the capture are made, so every surface of that frame reads them as they are for that frame. Made in the turn
+   * of the first hall mesh they reached only what was drawn after it, and a frame differed with what was drawn before.
+   */
+  readonly firstDrawn: THREE.Mesh;
   readonly registerMaterial: (material: THREE.MeshStandardMaterial) => void;
   readonly registerGoldTarget: (target: GoldCaptureTarget) => void;
   readonly setLitFires: (
@@ -450,6 +456,16 @@ export function createGalleryEnvCapture(
   firePointsGroup.name = 'gallery_env_capture_fire_points';
   firePointsGroup.visible = false;
   const firePointGeom = new THREE.SphereGeometry(0.11, 10, 8);
+  const firstDrawnGeom = new THREE.BufferGeometry();
+  firstDrawnGeom.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0, 0, 0, 0, 0, 0], 3));
+  const firstDrawn = new THREE.Mesh(
+    firstDrawnGeom,
+    new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, depthTest: false }),
+  );
+  firstDrawn.name = 'gallery_env_capture_first_drawn';
+  firstDrawn.frustumCulled = false;
+  firstDrawn.renderOrder = -1e6;
+  firstDrawn.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'env_capture_first_drawn', state: 'in work' };
   const firePointMeshes: THREE.Mesh[] = [];
   const firePointMats: THREE.MeshBasicMaterial[] = [];
 
@@ -690,8 +706,15 @@ export function createGalleryEnvCapture(
     capturing = false;
   };
 
+  firstDrawn.onBeforeRender = (renderer, scene, camera) => {
+    if (capturing) return;
+    for (const flush of flushes) flush(renderer as THREE.WebGLRenderer);
+    update(renderer as THREE.WebGLRenderer, scene as THREE.Scene, camera);
+  };
+
   return {
     firePointsGroup,
+    firstDrawn,
     registerMaterial: (mat) => {
       materials.add(mat);
       if (zoneEnvTarget) applyEnv(mat, zoneEnvTarget.texture, mirror);
@@ -741,6 +764,8 @@ export function createGalleryEnvCapture(
       zoneCubeTarget.dispose();
       goldCubeTarget.dispose();
       firePointGeom.dispose();
+      firstDrawnGeom.dispose();
+      (firstDrawn.material as THREE.Material).dispose();
       for (const m of firePointMats) m.dispose();
     },
   };
