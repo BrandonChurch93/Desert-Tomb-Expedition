@@ -886,7 +886,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 - `/root/gallery_bay1_blender_builder` (own machine): Key Room exit door seam fix (`8495dbaf`, pure `src/`, 476/476 tests) merged onto `main`; idle ready.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
-- `/root/ruling_audit_and_gate_builder` (own machine): Task 31 DONE; running Task 32 (Gallery 7 rows in `parts/PARTS.json` vs Rule 54-56, `agent/gallery-parts-register`) to ~1:50 AM MT.
+- `/root/ruling_audit_and_gate_builder` (own machine): Task 32 (`c5e61512`, Gallery 7 `built` rows in `parts/PARTS.json` + `ASSETS.md`, gate 26 PASS/0 FAIL, 504/504 tests) merged; idle ready.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): Pillars & Treasury r2 (`7262362`) & World VFX Polish r1 (`4009d76`, pure `src/`, soft motes/webs/flames, 394/394 tests, dist-check PASS) DONE; idle ready.
 - `/root/king2_mpfb_figure_builder` (own machine): room-adjacency visibility culling (`bbfa6359`, pure `src/`, 3.01M->89.7k tris from camp, 80/80 pixels identical, 504/504 tests) merged; idle ready.
@@ -1737,6 +1737,7 @@ none
   - 1:17 AM MT: verified & merged Key Room exit door seam fix (8495dbaf, pure src/, 476/476 tests, visual check clean, sha256 match) onto main.
   - 1:26 AM MT: merged room-adjacency culling (bbfa6359, 3.01M->89.7k tris camp, 80/80 pixels identical, 504/504 tests, dist-check PASS); redeployed private copy (unauth refused); prepared Status 70 (WIP 137-140, LOOK).
   - 1:29 AM MT: logged manager 1:27 AM MT ruling (blind readers: Gallery 5/6 vs LOOK/S08; light/air/surfaces/hands/scorpion priority; Status 68 wording retraction in Status 71); dispatched Task 32 (PARTS.json Gallery 7 rows) & 3 Gallery look-polish rounds.
+  - 1:42 AM MT: merged Task 32 (c5e61512, all 7 Gallery rows set to built in parts/PARTS.json + ASSETS.md, gate --phase 3: 26 PASS/0 FAIL, 504/504 tests) onto main.
 
 ## From planning (Dec 1, 2026)
 
