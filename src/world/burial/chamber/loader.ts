@@ -8,6 +8,7 @@
 //   is shown only while the fires burn (every fire starts unlit; nothing but fire glows: emissive stays zero).
 
 import * as THREE from 'three';
+import { isPartStandIn, resolveObjectPartId } from '../../../parts/register';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 export const BURIAL_CHAMBER_BASE_URL = '/assets/burial/chamber';
@@ -202,13 +203,20 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
       m.castShadow = false;
       m.receiveShadow = false;
       m.userData = {
-        standin: false,
         builtBy: 'blender',
         areaId: '8',
         unit: 'burial',
         part: meshName,
         moves: def.moves,
         material: srcName,
+      };
+      const resolved = resolveObjectPartId(m);
+      const standin = isPartStandIn(resolved);
+      m.userData = {
+        ...m.userData,
+        ...(resolved ? { partId: resolved } : {}),
+        standin,
+        isStandIn: standin,
       };
       disposables.push(m.geometry);
     });

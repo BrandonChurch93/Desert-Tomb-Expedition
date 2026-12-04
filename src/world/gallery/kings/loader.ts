@@ -11,6 +11,7 @@
 // - Zero constant floor; normalScale and reflection gains come from config/look.json.
 
 import * as THREE from 'three';
+import { isPartStandIn } from '../../../parts/register';
 import { applyGalleryKingClamp, seatKingOnPlinth } from '../polish';
 
 /** Keeps what the seating found for each king where a still's page can read it (window.__DTE_GALLERY_KING_SEATS__). */
@@ -1115,11 +1116,15 @@ export function buildKing3Rubble(): THREE.Mesh {
   const material = new THREE.MeshBasicMaterial({ name: 'king3_rubble_mat', vertexColors: true });
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'gallery_king3_rubble';
+  const rubblePartId = 'gallery.broken-plinth-and-rubble-under-the-toppled-king';
+  const rubbleStandIn = isPartStandIn(rubblePartId);
   mesh.userData = {
-    standin: false,
+    standin: rubbleStandIn,
+    isStandIn: rubbleStandIn,
     areaId: '7',
     unit: 'gallery',
     part: 'king3_rubble',
+    partId: rubblePartId,
     state: 'in work',
     blocks: blocks.length,
     chips: chips.length,

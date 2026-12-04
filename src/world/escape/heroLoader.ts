@@ -12,6 +12,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { ESCAPE_AREA_ID, ESCAPE_UNIT } from './spec';
+import { isPartStandIn, resolveObjectPartId } from '../../parts/register';
 
 export type EscapeHeroAssetId =
   | 'fractured_lintels'
@@ -273,14 +274,17 @@ export function applyEscapeHeroAsset(
   loaded: LoadedEscapeHeroAsset,
 ): void {
   const tagHero = (mesh: THREE.Object3D) => {
+    const resolved = resolveObjectPartId(mesh);
+    const standin = isPartStandIn(resolved);
     mesh.userData = {
       ...mesh.userData,
       unit: ESCAPE_UNIT,
       areaId: ESCAPE_AREA_ID,
       builtBy: 'blender',
       heroAsset: loaded.spec.id,
-      isStandIn: false,
-      standin: false,
+      ...(resolved ? { partId: resolved } : {}),
+      isStandIn: standin,
+      standin,
     };
   };
 
