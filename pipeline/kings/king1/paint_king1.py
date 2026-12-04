@@ -18,7 +18,8 @@ BASE, WORK, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 RES, LRES = 4096, 1024
 HEIGHT = 3.5
 TD_PITCH_OVER_HEIGHT = 0.0545       # T-D: one lapis band and one gold band, at the robe's middle line, over the whole height
-LAPIS_SRGB8 = (38, 58, 172)          # the stone's own colour (the old map held T-D's lit pixel, 26/25/64, which the hall's warm light takes to black; S08 shows a full blue)
+LAPIS_SRGB8 = (20, 38, 132)          # the stone's own colour (the old map held T-D's lit pixel, 26/25/64, which the hall's warm light takes to black; S08 shows a full blue)
+BAND_PROUD_MM, BEVEL_MM = 4.5, 12.0   # the gold bands' step above the stone and the bevel's width
 TD_LAPIS_SHARE = 0.48               # T-D: the lapis band's share of that pitch
 TD_RISE_1, TD_RISE_2 = 0.257, 0.343  # T-D: the V's rise = R1 * d + R2 * d^2 / a  (d sideways from the middle, a the robe's half width)
 log = {}
@@ -118,7 +119,19 @@ o_new[blue & wire, 0] *= 0.6
 o_new[blue & fleck] = gold_orm
 alb[rows, cols] = np.clip(a_new, 0, 255).astype(np.uint8)
 orm[rows, cols] = np.clip(o_new, 0, 255).astype(np.uint8)
-nrm[rows, cols] = (128, 128, 255)
+# the gold bands stand a little proud of the stone, flat on top with a bevel at each edge (T-D: each band takes a line of light
+# at its lip). The robe's frame is tangent = level round the body, bitangent = up (shape_king1.py), so the slope is written straight.
+bev = BEVEL_MM / 1000 / pitch                                  # the bevel's width as a share of the pitch
+slope = BAND_PROUD_MM / BEVEL_MM                               # metres up per metre across the bevel
+hq = np.where(~blue & (f < TD_LAPIS_SHARE + bev), slope, 0.0) - np.where(~blue & (f > 1 - bev), slope, 0.0)   # dh/d(height along the band's normal)
+thn = np.arctan2(P[:, 2] - float(g['cz']), P[:, 0] - np.median(P[:, 0]))
+sgn = np.sign(P[:, 2] - float(g['cz']))
+rise_d = TD_RISE_1 + 2 * TD_RISE_2 * d / a_half
+nt = np.stack([-hq * rise_d * sgn * np.cos(thn), -hq, np.ones(len(P))], 1)
+nt[:, :2] += (0.035 * np.stack([waves(P, 41, n=10, lo=0.006, hi=0.02), waves(P, 42, n=10, lo=0.006, hi=0.02)], 1)) * blue[:, None]   # the stone's fine pits
+nt /= np.linalg.norm(nt, axis=1, keepdims=True)
+nrm[rows, cols] = np.clip(np.round((nt * 0.5 + 0.5) * 255), 0, 255).astype(np.uint8)
+log['robe'].update({'band_proud_mm': BAND_PROUD_MM, 'bevel_mm': BEVEL_MM})
 
 # ---- the gold: age ----
 G = gold['POSITION']

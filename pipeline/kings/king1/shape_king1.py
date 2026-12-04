@@ -13,6 +13,9 @@ BASE, OUT = sys.argv[1], sys.argv[2]
 SOLE_Y, TOP_Y, HEIGHT = -2.8, 0.7, 3.5
 CENTRE = np.array([-3.85, SOLE_Y, -75.4])          # layout box centre x, z; the soles
 TD_CROWN_OVER_HEIGHT = 0.144                        # T-D: crown, bead band to tips, over the whole height
+TD_DISC_OVER_HEIGHT = 0.066                          # T-D: a fan's disc across, over the whole height
+HANDLE_GROW = 1.7                                    # the fans' handles, thicker about their own line
+TRIM_STANDOFF = 0.3                                  # how far the rim and the hem band stand off the cloth, of what they did
 ROBE_DEPTH = 0.86                                    # the robe's depth front to back, of what it was
 LEAVES_PER_ROW = 5                                   # T-D: one broad leaf in front, two flared at the sides, two behind them in the gaps
 FEET_GROW = (1.28, 1.16, 1.42)                       # T-D: broad, deep feet that fill the hem's width (along his facing, up, across)
@@ -70,6 +73,14 @@ np.minimum.at(cymin, lab, G[:, 1])
 np.maximum.at(cymax, lab, G[:, 1])
 trim = ~main & (cymin[lab] > ybot - 0.12) & (cymax[lab] < ytop + 0.06)       # the rim at the robe's top and the band at its hem
 wg = np.where(trim, 1.0, main * np.clip((ytop - G[:, 1]) / 0.06, 0, 1) * np.clip((G[:, 1] - (ybot - 0.10)) / 0.08, 0, 1))
+# the rim and the hem band lie close on the cloth (they stood off it as a ledge and a flare): T-D's hem is a thin flat band
+thg, rg, gcx0 = robe_coords(G)
+r_cloth = robe_basis(thg, np.clip(G[:, 1], ybot, ytop)) @ coef
+r_new = r_cloth + 0.003 + TRIM_STANDOFF * np.maximum(rg - r_cloth, 0)
+log['trim_standoff_before_mm'] = float((rg - r_cloth)[trim].max() * 1000)
+G[trim, 0] = (gcx0 + r_new * np.cos(thg))[trim]
+G[trim, 2] = (cz + r_new * np.sin(thg))[trim]
+log['trim_standoff_after_mm'] = float((r_new - r_cloth)[trim].max() * 1000)
 gcx = np.polyval(cx_fit, G[:, 1])
 G[:, 0] = G[:, 0] + wg * (ROBE_DEPTH - 1) * (G[:, 0] - gcx)
 log['robe_depth'] = {'factor': ROBE_DEPTH, 'depth_m': float(np.ptp(P[:, 0])), 'width_m': float(np.ptp(P[:, 2])), 'trim_vertices': int(trim.sum()), 'body_vertices_moved': int((wg > 0).sum() - trim.sum())}
@@ -78,6 +89,7 @@ robe['NORMAL'] = smooth_normals(P, robe['I'], wid, len(first))
 up = np.array([0.0, 1.0, 0.0])
 T = np.cross(up, robe['NORMAL'])
 T /= np.maximum(np.linalg.norm(T, axis=1, keepdims=True), 1e-9)
+robe['TANGENT'][:, 3] = 1.0
 robe['TANGENT'][:, :3] = T                           # the robe's normal map is laid flat, so only the frame's being sound matters
 
 # the gold figure under and round the robe: nothing of the body may stand through the smooth cloth
@@ -124,6 +136,39 @@ log['figure_scale'] = float(s)
 for d in prims:
     d['POSITION'] = CENTRE + s * (d['POSITION'] - CENTRE)
 G = gold['POSITION']
+# ---- 3a. the two fans: T-D's discs are 0.066 of the height across and their handles are stout ----
+fans = {}
+for c in np.unique(lab):
+    m = lab == c
+    if m.sum() < 30 or m.sum() > 400 or c == lab[main.argmax()]:
+        continue
+    Q = G[m]
+    ext = np.ptp(Q, axis=0)
+    if ext[0] < 0.03 and 0.1 < ext[1] < 0.25 and 0.1 < ext[2] < 0.25 and Q[:, 1].min() > -0.4:     # a thin disc facing forward
+        fans.setdefault('disc', []).append(c)
+    elif ext[1] > 0.4 and ext.max() < 0.7 and m.sum() < 80 and Q[:, 1].max() < 0.0:               # a long thin handle
+        fans.setdefault('stick', []).append(c)
+log['fans'] = {'discs': len(fans.get('disc', [])), 'handles': len(fans.get('stick', []))}
+for c in fans.get('stick', []):
+    m = lab == c
+    Q = G[m]
+    mid = Q.mean(0)
+    u_, s_, vt = np.linalg.svd(Q - mid, full_matrices=False)
+    axis = vt[0] * np.sign(vt[0][1])
+    along = (Q - mid) @ axis
+    perp = (Q - mid) - along[:, None] * axis
+    log['fans']['handle_radius_before_m'] = float(np.linalg.norm(perp, axis=1).max())
+    G[m] = mid + along[:, None] * axis + HANDLE_GROW * perp
+    tip = mid + along.max() * axis
+    # the disc that sits on this handle: the nearer one
+    best = min(fans.get('disc', []), key=lambda dc: np.linalg.norm(G[lab == dc].mean(0) - tip))
+    md = lab == best
+    D = G[md]
+    foot = D[np.linalg.norm(D - tip, axis=1).argmin()]
+    grow = TD_DISC_OVER_HEIGHT * HEIGHT / max(np.ptp(D[:, 1]), np.ptp(D[:, 2]))
+    G[md] = foot + grow * (D - foot)
+    log['fans']['disc_grow'] = float(grow)
+    log['fans']['disc_across_m'] = float(max(np.ptp(G[md][:, 1]), np.ptp(G[md][:, 2])))
 # ---- 3b. the feet: broader and deeper under the hem (the legs above are inside the robe) ----
 hem_y = SOLE_Y + s * (ybot - SOLE_Y)
 wgt = main * np.clip((hem_y + 0.06 - G[:, 1]) / 0.08, 0, 1)
