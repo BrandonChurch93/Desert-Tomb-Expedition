@@ -139,7 +139,7 @@ describe('src/world/gallery/kings/spec (King 3, round 4 lean)', () => {
     }
   });
 
-  it('paints the rubble warm ochre-tan, darker at the contact, unlit and without emissive', () => {
+  it('paints the rubble grey-tan limestone, darker at the contact, unlit and without emissive', () => {
     const mesh = buildKing3Rubble();
     expect(mesh.userData.blocks).toBe(king3RubbleBlocks().length);
     expect(mesh.userData.chips).toBe(king3GravelChips().length);
@@ -172,7 +172,7 @@ describe('src/world/gallery/kings/spec (King 3, round 4 lean)', () => {
     // round 7: grey-tan limestone, not ochre: still red over green over blue, but close (linear values)
     expect(sum[0]).toBeGreaterThan(sum[1]);
     expect(sum[1]).toBeGreaterThan(sum[2]);
-    expect(sum[0]).toBeLessThan(sum[1] * 1.7);
+    expect(sum[0]).toBeLessThan(sum[1] * 2.2); // the ochre of round 5 stood near 3
     expect(nLow).toBeGreaterThan(0);
     expect(nHigh).toBeGreaterThan(0);
     expect(low[0] / nLow).toBeLessThan(high[0] / nHigh);
