@@ -1,0 +1,41 @@
+# Take 5: which texels belong to the face and upper neck (from the glb's own positions and UVs), kept as a mask for finish_maps.py.
+import sys
+import numpy as np
+sys.path.insert(0, "/home/user/workspace/dte/out/work/king7_r16")
+import glbio
+from PIL import Image
+PUB = "/home/user/workspace/dte/public/assets/gallery/kings/king7"
+j, a = glbio.load(PUB + "/king7.glb")
+pr = j["meshes"][0]["primitives"][0]
+P = a[pr["attributes"]["POSITION"]].astype(np.float64)
+UV = a[pr["attributes"]["TEXCOORD_0"]].astype(np.float64)
+I = a[pr["indices"]].reshape(-1, 3)
+S = Image.open(PUB + "/king7_albedo.png").size[0]
+cy = P[I][:, :, 1].mean(1)
+sel = np.nonzero((cy > 0.05) & (cy < 0.47))[0]
+mask = np.zeros((S, S), np.uint8)
+from PIL import ImageDraw
+im = Image.new("L", (S, S), 0)
+dr = ImageDraw.Draw(im)
+n = 0
+for t in sel:
+    uv = UV[I[t]] * S
+    if np.ptp(uv[:, 0]) > 300 or np.ptp(uv[:, 1]) > 300:
+        continue
+    dr.polygon([(float(uv[k, 0]), float(uv[k, 1])) for k in range(3)], fill=255, outline=255)
+    n += 1
+# work goes on (pass E): how near each texel lies to the sole (1 at the floor, falling off over some 9 cm), for the dark of the
+# mound's foot where it meets the plinth
+ib = Image.new("L", (S, S), 0)
+db = ImageDraw.Draw(ib)
+hb = cy + 2.8
+for t in np.argsort(-hb):
+    if hb[t] > 0.20:
+        continue
+    uv = UV[I[t]] * S
+    if np.ptp(uv[:, 0]) > 300 or np.ptp(uv[:, 1]) > 300:
+        continue
+    val = int(255 * np.exp(-max(0.0, hb[t]) / 0.070))
+    db.polygon([(float(uv[k, 0]), float(uv[k, 1])) for k in range(3)], fill=val, outline=val)
+np.savez_compressed("/home/user/workspace/dte/out/work/king7_r16_t5/head_mask.npz", head=np.asarray(im), base=np.asarray(ib))
+print("head mask: triangles", n, "texels", int((np.asarray(im) > 0).sum()))

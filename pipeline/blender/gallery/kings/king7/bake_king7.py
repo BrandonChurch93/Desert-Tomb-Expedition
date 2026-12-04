@@ -28,8 +28,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 GALLERY_DIR = os.path.abspath(os.path.join(HERE, "..", ".."))
 if GALLERY_DIR not in sys.path:
     sys.path.insert(0, GALLERY_DIR)
-REPO_ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", "..", ".."))
-OUT = os.path.join(REPO_ROOT, "out", "work", "king7")
+REPO_ROOT = "/home/user/workspace/dte"
+OUT = os.environ.get("K7_OUT") or os.path.join(REPO_ROOT, "out", "work", "king7")
 ASSET_REL = "public/assets/gallery/kings/king7"
 ASSET = os.path.join(REPO_ROOT, ASSET_REL)
 SHEET = json.load(open(os.path.join(HERE, "sheet_measure.json")))
@@ -44,7 +44,7 @@ H = 3.5
 # --- the pattern's measures, from the sheet (SHEET_TABLE.md), in metres at H = 3.5 m ---
 CELL_W = 0.0265 * H      # one scale's width
 ROW_P = 0.0237 * H       # one row's pitch
-BAND_HALF = 0.5 * 0.037 * H   # the plain gold band down the front
+BAND_HALF = 0.5 * 0.0368 * H   # the plain gold band down the front
 HEM_Z = SHEET["heights_frac_H"]["hem"] * H
 BLADE_ROUGH = float(os.environ.get("K7_BLADE_ROUGH", "0.34"))  # round 16: the body's own (0.46 read pale beside the body in the close view) #      # the daggers' roughness (round 10; the body's gold is about 0.34)
 BRUSH_PITCH = 0.009      # the neck band's brushing: one ring every 9 mm (finer falls under the map's texels)
@@ -84,9 +84,10 @@ DUST_FROM = float(os.environ.get("K7_DUST_FROM", "0.60"))   # round 13: how far 
 BLADE_DEPTH, BLADE_RV = 0.0012, 0.12        # the dagger sheet's
 COLLAR_DEPTH, RING_DEPTH = 0.0020, 0.0016   # the band profiles' full swing, metres
 PARTS = {"blade": [0.5, 0.05], "collar": [0.1, 0.3]}  # main() reads the blade's length and half breadth and the band's radii off the mesh
+GASH_ON = float(os.environ.get("K7_GASH_ON", "1.0"))  # work goes on: the sheet has the gash in the foot mound (take 4 had switched it off)
 GASH_DARK = 0.90         # how much of GASH_LIN the deepest line takes
 GASH_AO = 0.75           # how much occlusion the deepest line takes
-HEM_BAND = 0.012         # a plain gold edge above the hem (round 8: 0.035 before; the sheet's scales end at about 0.105 H, right over the seam)
+HEM_BAND = 0.018         # a plain gold edge above the hem (round 8: 0.035 before; the sheet's scales end at about 0.105 H, right over the seam)
 VEST_Z = 0.585 * H       # above the arms the pattern lies on the chest only
 VEST_HALF = 0.30         # and ends this far from the front mid line
 TOP_Z = 0.752 * H        # under the collar: plain gold
@@ -131,10 +132,12 @@ def scale_tile(px_per_m=4000.0):
             d_in[take] = d[take]
             d_drop[take] = np.hypot(dx, dy + 0.004)[take]
             done |= take
-    rim1 = d_in < 0.0055                              # outer gold rim
-    rim2 = (d_in >= 0.0115) & (d_in < 0.0155)         # second, thinner gold line
-    drop = d_drop < 0.0125                            # the red drop
-    ring = (d_drop >= 0.0125) & (d_drop < 0.0165)     # its gold ring
+    # pass G: the robe reads black first (T-E): one thin rim a scale, a smaller drop; by env, the old values the default
+    _r1 = float(os.environ.get("K7_RIM1", "0.0055")); _r2 = float(os.environ.get("K7_RIM2", "1")); _dr = float(os.environ.get("K7_DROP_R", "0.0125")); _rw = float(os.environ.get("K7_RING_W", "0.0040"))
+    rim1 = d_in < _r1                                 # outer gold rim
+    rim2 = (d_in >= 0.0115) & (d_in < 0.0155) & (_r2 > 0.5)   # second, thinner gold line
+    drop = d_drop < _dr                               # the red drop
+    ring = (d_drop >= _dr) & (d_drop < _dr + _rw)     # its gold ring
     gold = rim1 | rim2 | ring
     col = np.empty(X.shape + (3,))
     col[:] = BLACK_LIN
@@ -142,7 +145,7 @@ def scale_tile(px_per_m=4000.0):
     col[gold] = GOLD_LIN
     metal = gold.astype(np.float64)
     rough = np.where(gold, 0.34, np.where(drop, 0.22, 0.16))
-    height = np.where(gold, 1.0, 0.0) + np.where(drop, 0.75 * np.sqrt(np.clip(1 - (d_drop / 0.0125) ** 2, 0, 1)), 0.0)
+    height = np.where(gold, 1.0, 0.0) + np.where(drop, 0.75 * np.sqrt(np.clip(1 - (d_drop / _dr) ** 2, 0, 1)), 0.0)
     data = np.stack([metal, rough, np.clip(height, 0, 1)], axis=-1)
     return col, data
 
@@ -310,9 +313,9 @@ class Mat:
             g_t = math_("MINIMUM", g_tr, 1.0)
             g_p = math_("ADD", 0.5, math_("MULTIPLY", math_("COSINE", math_("MULTIPLY", g_t, math.pi)), 0.5))
             g_env = math_("MULTIPLY", math_("POWER", g_sin, 0.5), is_gash)
-            gash = math_("MULTIPLY", g_p, g_env, clamp=True)  # 0 at the rims, 1 at the deepest line
+            gash = math_("MULTIPLY", math_("MULTIPLY", g_p, g_env, clamp=True), GASH_ON)  # 0 at the rims, 1 at the deepest line
             lip_x = math_("DIVIDE", math_("SUBTRACT", math_("MINIMUM", g_tr, 4.0), GASH_LIP_AT), GASH_LIP_W)
-            lip = math_("MULTIPLY", math_("EXPONENT", math_("MULTIPLY", math_("MULTIPLY", lip_x, lip_x), -1.0)), g_env, clamp=True)  # the raised bright rim beside the cut
+            lip = math_("MULTIPLY", math_("MULTIPLY", math_("EXPONENT", math_("MULTIPLY", math_("MULTIPLY", lip_x, lip_x), -1.0)), g_env, clamp=True), GASH_ON)  # the raised bright rim beside the cut
             deep = math_("POWER", gash, 1.6)  # round 11: squared
             self.gash = gash
             col = mixc(math_("MULTIPLY", lip, 0.50), mixc(math_("MULTIPLY", deep, GASH_DARK), gold_col, rgb(GASH_LIN)), rgb(GASH_LIP_LIN))
@@ -321,8 +324,9 @@ class Mat:
             if sheets:
                 # round 12: the dagger sheet on each blade, laid along it (the build's metres along and across the blade)
                 bl = uv_tex(tiles[4], math_("ADD", math_("DIVIDE", gp_o, 2.0 * PARTS["blade"][1]), 0.5), math_("DIVIDE", ga_o, PARTS["blade"][0]))
-                blade_rough = math_("ADD", BLADE_ROUGH, math_("MULTIPLY", math_("SUBTRACT", bl[1], 0.5), BLADE_RV))
-                hammer_h = mixf(is_blade, hammer_h, math_("MULTIPLY", math_("SUBTRACT", bl[0], 0.5), BLADE_DEPTH))
+                blade_rough = math_("ADD", BLADE_ROUGH, math_("MULTIPLY", math_("SUBTRACT", bl[1], 0.5), BLADE_RV * float(os.environ.get("K7_BLADE_SHEET", "1.0"))))
+                # pass G: K7_BLADE_SHEET scales the sheet's beat marks on the blades (T-E's blades are smooth, bevelled metal)
+                hammer_h = mixf(is_blade, hammer_h, math_("MULTIPLY", math_("SUBTRACT", bl[0], 0.5), BLADE_DEPTH * float(os.environ.get("K7_BLADE_SHEET", "1.0"))))
             rough = mixf(lip, mixf(gash, mixf(is_blade, gold_rough, blade_rough), 0.80), 0.20)
             # the neck band's fine round brushing: shallow rings about the neck's axis, BRUSH_PITCH apart (the build gives each of
             # its vertices its distance from that axis); colour, metalness and roughness stay the gold's
@@ -534,6 +538,230 @@ def unshare_uv(obj, me, rounds=6):
     return log
 
 
+def k7_scale_h(u, v):
+    """Take 2: the height (m) of the overlapping scales at pattern place (u, v): each scale leans out toward its tip, over the row below."""
+    R = CELL_W * 0.5
+    r0 = int(math.floor(v / ROW_P))
+    for r in range(r0 + 2, r0 - 3, -1):
+        cy = r * ROW_P
+        off = 0.5 * CELL_W if r % 2 else 0.0
+        cx = round((u - off) / CELL_W) * CELL_W + off
+        dx, dy = u - cx, v - cy
+        if dy >= 0:
+            inside = dy <= ROW_P * 1.2 and abs(dx) <= R
+            d = R - abs(dx)
+        else:
+            rad = math.hypot(dx, dy)
+            inside = rad <= R
+            d = R - rad
+        if inside:
+            s = (ROW_P * 1.2 - dy) / (ROW_P * 1.2 + R)
+            dish = min(1.0, max(0.0, (d - 0.004) / 0.014))
+            return 0.013 * s - 0.0028 * dish
+    return 0.0
+
+
+def k7_displace_robe(obj, me):
+    import bmesh
+    from mathutils import Vector
+    ri = [i for i, m in enumerate(me.materials) if m and m.name.startswith("king7_robe")][0]
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    faces = [f for f in bm.faces if f.material_index == ri]
+    edges = list({e for f in faces for e in f.edges})
+    # take 5: the neck's own skin is divided too, so its tendons can be raised
+    K7_NECK = os.environ.get("K7_NECK", "1") == "1"
+    lowv = [v for v in bm.verts if v.co.z < -1.8]
+    bcx = 0.5 * (max(v.co.x for v in lowv) + min(v.co.x for v in lowv))
+    bcy = 0.5 * (max(v.co.y for v in lowv) + min(v.co.y for v in lowv))
+    def nk_ok(v, z0=2.714, z1=2.91):
+        return z0 < v.co.z + 2.8 < z1 and math.hypot(v.co.x - bcx, v.co.y - bcy) < 0.19
+    if K7_NECK:
+        nfaces = [f for f in bm.faces if f.material_index != ri and all(nk_ok(v) for v in f.verts)]
+        edges = list(set(edges) | {e for f in nfaces for e in f.edges})
+        print("[king7] take 5: neck faces divided", len(nfaces))
+    bmesh.ops.subdivide_edges(bm, edges=edges, cuts=int(os.environ.get("K7_SCALE_CUTS", "2")), use_grid_fill=True)
+    if K7_NECK:
+        ng = [f for f in bm.faces if len(f.verts) > 4]
+        if ng:
+            bmesh.ops.triangulate(bm, faces=ng)
+        print("[king7] take 5: faces of more than four corners made triangles", len(ng))
+    bm.normal_update()
+    uvp = bm.loops.layers.uv["UVPattern"]
+    vuv = {}
+    for f in bm.faces:
+        if f.material_index == ri:
+            for l in f.loops:
+                if l.vert not in vuv:
+                    vuv[l.vert] = l[uvp].uv.copy()
+    def sm(a, b, x):
+        t = min(1.0, max(0.0, (x - a) / (b - a)))
+        return t * t * (3 - 2 * t)
+    moves = []
+    for vt, uv in vuv.items():
+        n = Vector((vt.normal.x, vt.normal.y, 0.0))
+        if n.length < 0.3:
+            continue
+        n.normalize()
+        u, v = uv.x, uv.y
+        au = abs(u)
+        k = sm(BAND_HALF, BAND_HALF + 0.012, au) * sm(HEM_Z + HEM_BAND, HEM_Z + HEM_BAND + 0.03, v) * (1.0 - sm(TOP_Z - 0.03, TOP_Z, v))
+        if v > VEST_Z:
+            k *= 1.0 - sm(VEST_HALF - 0.03, VEST_HALF, au)
+        h = k7_scale_h(u, v) * k + (1.0 - sm(BAND_HALF, BAND_HALF + 0.012, au)) * 0.008
+        h += 0.007 * (1.0 - sm(HEM_Z + HEM_BAND - 0.004, HEM_Z + HEM_BAND + 0.006, v))  # take 4: the hem border stands proud
+        moves.append((vt, n * h))
+    for vt, d in moves:
+        vt.co += d
+    if K7_NECK:
+        robe_v = {v for f in bm.faces if f.material_index == ri for v in f.verts}
+        cand = [v for v in bm.verts if nk_ok(v) and v not in robe_v]
+        core = [v for v in cand if 2.72 < v.co.z + 2.8 < 2.80]
+        ax = 0.5 * (max(v.co.x for v in core) + min(v.co.x for v in core))
+        ay = 0.5 * (max(v.co.y for v in core) + min(v.co.y for v in core))
+        hv = [v for v in bm.verts if 2.95 < v.co.z + 2.8 < 3.10 and math.hypot(v.co.x - bcx, v.co.y - bcy) < 0.3]
+        Fd = -1.0 if sum(v.co.x for v in hv) / len(hv) < ax else 1.0
+        def nearest(p):
+            return min(cand, key=lambda v: (v.co - p).length).co.copy()
+        def seg_d(p, a_, b_):
+            ab = b_ - a_
+            t = max(0.0, min(1.0, (p - a_).dot(ab) / max(1e-9, ab.dot(ab))))
+            return (p - (a_ + ab * t)).length
+        segs = []
+        for sgn in (-1.0, 1.0):
+            T = nearest(Vector((ax - Fd * 0.015, ay + sgn * 0.090, -2.8 + 2.875)))
+            B = nearest(Vector((ax + Fd * 0.080, ay + sgn * 0.024, -2.8 + 2.715)))
+            segs.append((T, B))
+        Hp = nearest(Vector((ax + Fd * 0.095, ay, -2.8 + 2.728)))
+        A_SCM, S_SCM = float(os.environ.get("K7_SCM", "0.011")), 0.017
+        NAPE = float(os.environ.get("K7_NAPE", "0.030"))
+        nmv = 0
+        mv = []
+        for v in cand:
+            zl = v.co.z + 2.8
+            fade = 1.0 - sm(2.845, 2.875, zl)
+            h = 0.0
+            for T, B in segs:
+                d = seg_d(v.co, T, B)
+                h += A_SCM * math.exp(-(d / S_SCM) ** 2) * fade
+            h -= 0.0045 * math.exp(-((v.co - Hp).length / 0.030) ** 2)
+            rel = Vector((v.co.x - ax, v.co.y - ay, 0.0))
+            r = rel.length
+            fl = Vector((0.0, 0.0, 0.0))
+            if r > 1e-6 and zl < 2.82:
+                front = Fd * rel.x / r
+                wb = max(0.0, min(1.0, (0.45 - front) / 0.6))
+                fl = rel * (float(os.environ.get("K7_TRAP", "0.16")) * wb * sm(0.0, 1.0, (2.82 - zl) / 0.12))
+            if r > 1e-6 and NAPE > 0.0:
+                # work goes on: the neck stood thin in the hall's side views; the sheet's front view gives its width only, so its
+                # depth is drawn out at the nape (STATED), fading into the skull's base above and the shoulders below
+                wn_ = sm(0.1, 0.7, -Fd * rel.x / r) * sm(2.714, 2.765, zl) * (1.0 - sm(2.845, 2.91, zl))
+                fl = fl + Vector((-Fd * NAPE * wn_, 0.0, 0.0))
+            if abs(h) > 1e-5 or fl.length > 1e-5:
+                mv.append((v, v.normal * h + fl))
+                nmv += 1
+        for v, d in mv:
+            v.co += d
+        print("[king7] take 5: neck sculpt verts", nmv, "of", len(cand), "axis", ax, ay, "front", Fd, "segs", [(tuple(round(c, 3) for c in T), tuple(round(c, 3) for c in B)) for T, B in segs])
+    # take 3: the sheath narrows more from the hips to the hem, the foot block with it; and the crown's top stands at 3.500 m
+    low = [v for v in bm.verts if v.co.z < -2.8 + 0.30 * H]
+    cx = 0.5 * (max(v.co.x for v in low) + min(v.co.x for v in low))
+    cy = 0.5 * (max(v.co.y for v in low) + min(v.co.y for v in low))
+    z_hi, z_lo = -2.8 + 0.50 * H, -2.8 + 0.105 * H
+    # work goes on (Dec 4, afternoon): the width is the sheet's again (no added taper across); the depth, which the sheet's front
+    # view does not give, is drawn in: the back flatter from the hem to the shoulder blades, the front a little under the arms,
+    # so the figure reads slender from the hall's cameras, which see him 55 degrees off his front.
+    TAPER = float(os.environ.get("K7_TAPER", "0.0"))
+    K_BACK, K_FRONT = float(os.environ.get("K7_DEPTH_BACK", "0.70")), float(os.environ.get("K7_DEPTH_FRONT", "0.86"))
+    ARM_D0, ARM_K = float(os.environ.get("K7_ARM_D0", "0.082")) * H, float(os.environ.get("K7_ARM_K", "0.72"))
+    # work goes on (pass E): in the hall's side views the head stood before the trunk and the upper back swelled behind it (by code:
+    # head's middle 0.023 H before the trunk's, upper back 0.035 H behind the skull). The sheet's front view gives no depth, so
+    # (STATED) the upper back is drawn in and the head with the neck is set back over the trunk: he stands upright.
+    CHEST, FOOT_FRONT = float(os.environ.get("K7_CHEST", "0.0")), float(os.environ.get("K7_FOOT_FRONT", str(K_FRONT)))
+    BACK_UP, HEAD_BACK = float(os.environ.get("K7_BACK_UP", "0.86")), float(os.environ.get("K7_HEAD_BACK", "0.0")) * H
+    hi_v = [v for v in bm.verts if -2.8 + 0.20 * H < v.co.z < -2.8 + 0.45 * H]
+    axx = 0.5 * (max(v.co.x for v in hi_v) + min(v.co.x for v in hi_v))
+    FDIR = -1.0 if cx < axx else 1.0  # the toes stand before the axis: that side is the front
+    for v in bm.verts:
+        zl = (v.co.z + 2.8) / H
+        if v.co.z < z_hi and TAPER > 0.0:
+            k = 1.0 - TAPER * sm(0.0, 1.0, (z_hi - v.co.z) / (z_hi - z_lo))
+            v.co.y = cy + (v.co.y - cy) * k
+        d = (v.co.x - axx) * FDIR
+        if d < 0.0:  # behind the axis
+            k = K_BACK + (BACK_UP - K_BACK) * sm(0.55, 0.74, zl) + (1.0 - BACK_UP) * sm(0.76, 0.84, zl)
+        else:
+            k = K_FRONT + (1.0 - K_FRONT) * sm(0.47, 0.55, zl)
+            k += CHEST * sm(0.57, 0.65, zl) * (1.0 - sm(0.74, 0.80, zl))  # pass G: a deep chest (the arms and fists before it go with it)
+            k += (FOOT_FRONT - K_FRONT) * (1.0 - sm(0.085, 0.112, zl))  # pass G: the foot block keeps its own depth forward
+        v.co.x = axx + (v.co.x - axx) * k
+        # the crossed forearms, the fists and the blades lie nearer the chest (they stood 0.085 H before it in the hall's side views)
+        d = (v.co.x - axx) * FDIR
+        if d > ARM_D0 and 0.53 < zl < 0.83:
+            wz_ = sm(0.53, 0.58, zl) * (1.0 - sm(0.79, 0.83, zl))
+            v.co.x = axx + FDIR * (ARM_D0 + (d - ARM_D0) * (1.0 - (1.0 - ARM_K) * wz_))
+    # pass G: round shoulders (the outer corner of each shoulder comes down; the widest row keeps its width), and the foot
+    # block's lower edge rounded under on every side (it read as a drum with a flared foot)
+    SH_ROUND, FOOT_ROUND, FOOT_R = float(os.environ.get("K7_SH_ROUND", "0.0")) * H, float(os.environ.get("K7_FOOT_ROUND", "0.0")), 0.026
+    NECK_W = float(os.environ.get("K7_NECK_W", "1.0"))  # the neck's width against the sheet's (0.067 H at 0.797 H; it stood 0.078)
+    if SH_ROUND > 0.0 or FOOT_ROUND > 0.0 or NECK_W < 1.0:
+        for v in bm.verts:
+            zl = (v.co.z + 2.8) / H
+            lat = abs(v.co.y - cy) / H
+            if SH_ROUND > 0.0 and 0.66 < zl < 0.76 and lat > 0.095:
+                v.co.z -= SH_ROUND * sm(0.100, 0.143, lat) * sm(0.685, 0.725, zl)
+            if NECK_W < 1.0 and 0.765 < zl < 0.822 and lat < 0.075:
+                v.co.y = cy + (v.co.y - cy) * (1.0 - (1.0 - NECK_W) * sm(0.765, 0.785, zl) * (1.0 - sm(0.800, 0.814, zl)) * (1.0 - sm(0.050, 0.075, lat)))
+            if FOOT_ROUND > 0.0 and zl < FOOT_R:
+                k = 1.0 - FOOT_ROUND * (1.0 - math.sqrt(max(0.0, 1.0 - (1.0 - zl / FOOT_R) ** 2)))
+                v.co.x = cx + (v.co.x - cx) * k
+                v.co.y = cy + (v.co.y - cy) * k
+    if HEAD_BACK > 0.0:
+        for v in bm.verts:
+            zl = (v.co.z + 2.8) / H
+            if zl > 0.785:
+                lat = abs(v.co.y - cy) / H
+                w_ = sm(0.785, 0.835, zl) * (1.0 if zl > 0.822 else 1.0 - sm(0.050, 0.075, lat))
+                v.co.x -= FDIR * HEAD_BACK * w_
+    print("[king7] depth drawn in: back", K_BACK, "front", K_FRONT, "axis x", axx, "front dir", FDIR)
+    # take 4: the hem lies lower and the foot block is shorter (the robe's lower part drawn down, the block pressed)
+    HEM_OLD, HEM_NEW, Z1 = HEM_Z + 0.014, float(os.environ.get("K7_HEM_NEW", str(HEM_Z + 0.014))), 0.42 * H  # work goes on: the hem at the sheet's height again
+    for v in bm.verts:
+        zl = v.co.z + 2.8
+        if zl < HEM_OLD:
+            v.co.z = -2.8 + zl * HEM_NEW / HEM_OLD
+        elif zl < Z1:
+            v.co.z = -2.8 + HEM_NEW + (zl - HEM_OLD) * (Z1 - HEM_NEW) / (Z1 - HEM_OLD)
+    print("[king7] take 4: hem", HEM_OLD, "->", HEM_NEW, "HEM_BAND", HEM_BAND)
+    # take 4: the scorpion's claws stand less tall over the dome; the whole figure above the robe's lower part rises to keep 3.500 m
+    ZS, SQ = 0.966 * H, float(os.environ.get("K7_SC_SQ", "1.0"))
+    for v in bm.verts:
+        zl = v.co.z + 2.8
+        if zl > ZS:
+            v.co.z = -2.8 + ZS + (zl - ZS) * SQ
+    delta = H - (max(v.co.z for v in bm.verts) + 2.8)
+    for v in bm.verts:
+        zl = v.co.z + 2.8
+        if zl >= Z1:
+            v.co.z += delta
+        elif zl > HEM_NEW:
+            v.co.z = -2.8 + HEM_NEW + (zl - HEM_NEW) * (Z1 + delta - HEM_NEW) / (Z1 - HEM_NEW)
+    print("[king7] take 4: claws squashed", SQ, "lift", delta)
+    z0 = -2.8 + 0.93 * H
+    ztop = max(v.co.z for v in bm.verts)
+    kz = (-2.8 + H - z0) / (ztop - z0)
+    for v in bm.verts:
+        if v.co.z > z0:
+            v.co.z = z0 + (v.co.z - z0) * kz
+    print("[king7] take 3: taper", TAPER, "axis", cx, cy, "crown stretch", kz)
+    for f in bm.faces:
+        f.smooth = True
+    bm.to_mesh(me)
+    bm.free()
+    me.update()
+    print("[king7] take 2: robe scales displaced on", len(moves), "vertices; triangles now", sum(len(p.vertices) - 2 for p in me.polygons))
+
+
 def main():
     global RED_LIN, BLACK_LIN
     os.makedirs(ASSET, exist_ok=True)
@@ -561,9 +789,11 @@ def main():
     bpy.ops.object.mode_set(mode="OBJECT")
     me.uv_layers.active = me.uv_layers["UVMap"]
     uv_shared_log = unshare_uv(obj, me)
+    k7_displace_robe(obj, me)
     me.uv_layers.active = me.uv_layers["UVMap"]
     if os.environ.get("K7_UV_ONLY"):
         print("[king7] UV only:", uv_shared_log)
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "king7_shape.blend"))
         return
 
     if obj.get("king7_gash"):
