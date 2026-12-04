@@ -30,7 +30,7 @@ describe('burial chamber trench fire', () => {
       });
       expect(onRow).toBe(true);
       expect(t.height).toBeGreaterThan(0.15);
-      expect(t.height).toBeLessThan(0.8);
+      expect(t.height).toBeLessThan(0.85);
     }
   });
 

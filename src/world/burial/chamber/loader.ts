@@ -35,6 +35,8 @@ export const BURIAL_CHAMBER_STAGING_MESH_NAMES: readonly string[] = [
   'burial_flame_cores',
   'burial_flame_outer',
   'burial_ceiling_smoke',
+  // the staging's cobwebs are plain see-through sheets with hard edges (two hang in the far upper corners)
+  'burial_cobwebs',
 ];
 
 export interface BurialChamberMaterialDef {

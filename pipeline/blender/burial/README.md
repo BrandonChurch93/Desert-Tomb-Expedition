@@ -31,3 +31,15 @@ The working `.blend` and every still go under `out/work/burial/` and are never c
   beyond the layout's 1.5 x 2.75 box), the lid's rim (0.03 beyond).
 - Budget: at most 40,000 triangles and under 15 MB for the folder; `manifest.json` states the totals and
   `src/world/burial/chamber/chamber.test.ts` checks them.
+
+## Round 2
+
+- The near wall has an outer face on the layout's bound, with return jambs and a soffit at the doorway; the wall's
+  inner faces and the piers stand 0.02 inside it (CHOSEN), so no two faces share a plane and nothing stands open
+  from the passage.
+- The lid's top field lies 0.014 under the top of the layout's lid box; a cartouche ring with its tie bar rises to
+  that top (not past it), with gold let in: a border line, a line inside the ring and five glyph bosses (CHOSEN).
+- In the browser the built chamber brings its own trench fire and haze (`src/world/burial/chamber/fire.ts`, after
+  the gallery's torch fire) and hides the staging's cone flames, flat smoke sheets and flat cobweb sheets.
+- Measured against S10 (patch means): the star band and the upper gold are darker than the picture, the floor and
+  the lower gold brighter, and the light redder. Light gain stays 1.0; a trial at 0.8 darkened the upper gold further.

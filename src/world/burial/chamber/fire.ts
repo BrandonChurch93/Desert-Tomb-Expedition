@@ -21,15 +21,15 @@ export interface BurialTrenchFireRow {
 
 /** The three fires of the layout: the channel along the back wall and the two short troughs by the step. */
 export const BURIAL_TRENCH_FIRE_ROWS: readonly BurialTrenchFireRow[] = [
-  { id: 'back', from: [-2.95, -3.19, -112.25], to: [2.95, -3.19, -112.25], perMetre: 10, height: [0.28, 0.54], radius: [0.07, 0.115] },
-  { id: 'left', from: [-0.812, -3.19, -107.38], to: [-0.812, -3.19, -105.62], perMetre: 11, height: [0.24, 0.44], radius: [0.055, 0.09] },
-  { id: 'right', from: [0.812, -3.19, -107.38], to: [0.812, -3.19, -105.62], perMetre: 11, height: [0.24, 0.44], radius: [0.055, 0.09] },
+  { id: 'back', from: [-2.95, -3.19, -112.25], to: [2.95, -3.19, -112.25], perMetre: 10, height: [0.42, 0.78], radius: [0.085, 0.135] },
+  { id: 'left', from: [-0.812, -3.19, -107.38], to: [-0.812, -3.19, -105.62], perMetre: 11, height: [0.36, 0.64], radius: [0.07, 0.11] },
+  { id: 'right', from: [0.812, -3.19, -107.38], to: [0.812, -3.19, -105.62], perMetre: 11, height: [0.36, 0.64], radius: [0.07, 0.11] },
 ];
 
 /** CHOSEN: the haze sheets' heights (under the ceiling at +0.7) and their greatest strength. */
 export const BURIAL_HAZE_LEVELS: readonly { readonly y: number; readonly strength: number }[] = [
-  { y: 0.32, strength: 0.26 },
-  { y: -0.12, strength: 0.16 },
+  { y: 0.32, strength: 0.38 },
+  { y: -0.12, strength: 0.24 },
 ];
 
 /** A sculpted tongue one metre high and one metre in greatest radius (scaled per tongue); never a flat card. */
@@ -112,7 +112,7 @@ const FLAME_FRAG = /* glsl */ `
     float finger = 0.5 + 0.5 * sin(vAngle * 4.0 + vH * 5.2 - ph * 1.85);
 
     // feathered outline: strength falls to nothing where the tongue turns away from the eye
-    float edgeSoft = pow(clamp(ndv, 0.0, 1.0), 2.15) * (0.74 + 0.42 * wisp);
+    float edgeSoft = pow(clamp(ndv, 0.0, 1.0), 1.35) * (0.74 + 0.42 * wisp);
 
     // pale heart, orange body, red only at the tips
     float thermalH = clamp(vH + (0.5 - wisp) * 0.34 - (finger - 0.5) * 0.16, 0.0, 1.0);
@@ -121,8 +121,8 @@ const FLAME_FRAG = /* glsl */ `
     col *= (0.88 + 0.24 * uHeat) * (0.76 + 0.44 * wisp) * uIntensityScale;
 
     float tipCut = vH + (wisp - 0.5) * 0.48 - (finger - 0.5) * 0.28;
-    float baseFade = smoothstep(0.0, 0.10, vH);
-    float tipFade = 1.0 - smoothstep(0.42, 0.96, tipCut);
+    float baseFade = smoothstep(0.0, 0.26, vH) * (0.55 + 0.45 * smoothstep(0.1, 0.5, vH));
+    float tipFade = 1.0 - smoothstep(0.50, 1.02, tipCut);
     float alpha = edgeSoft * baseFade * tipFade * uOpacity;
     if (alpha < 0.008) discard;
 
@@ -211,8 +211,8 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
 
   // CHOSEN: two layers, after the gallery's torch fire: a wide soft body and a small pale heart
   const layers = [
-    { name: 'burial_chamber_flame_body', scale: 1.0, heightScale: 1.0, base: 0xffd27a, mid: 0xff8a1e, tip: 0xe5380a, opacity: 0.62, intensity: 1.9, wobble: 0.34 },
-    { name: 'burial_chamber_flame_heart', scale: 0.52, heightScale: 0.66, base: 0xfff4d2, mid: 0xffc04a, tip: 0xff8a1c, opacity: 0.9, intensity: 3.0, wobble: 0.2 },
+    { name: 'burial_chamber_flame_body', scale: 1.0, heightScale: 1.0, base: 0xffc45a, mid: 0xff7a14, tip: 0xe5380a, opacity: 0.9, intensity: 2.0, wobble: 0.34 },
+    { name: 'burial_chamber_flame_heart', scale: 0.5, heightScale: 0.6, base: 0xffe9a8, mid: 0xffb43c, tip: 0xff8a1c, opacity: 0.8, intensity: 1.7, wobble: 0.2 },
   ];
   const materials: THREE.ShaderMaterial[] = [];
   const m4 = new THREE.Matrix4();
@@ -267,7 +267,7 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
       uniforms: {
         uPhase: { value: 0 },
         uStrength: { value: level.strength },
-        uColor: { value: new THREE.Color(0.07, 0.074, 0.088) },
+        uColor: { value: new THREE.Color(0.16, 0.172, 0.21) },
       },
       transparent: true,
       depthWrite: false,
