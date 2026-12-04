@@ -103,9 +103,9 @@ def make_charred_wood_mat(name="mat_charred_wood"):
     # Dark weathered espresso/charcoal wood tone (never clean bright orange!)
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.22
-    ramp.color_ramp.elements[0].color = (0.016, 0.012, 0.009, 1.0)
+    ramp.color_ramp.elements[0].color = (0.008, 0.006, 0.004, 1.0)
     ramp.color_ramp.elements[1].position = 0.80
-    ramp.color_ramp.elements[1].color = (0.072, 0.048, 0.028, 1.0)
+    ramp.color_ramp.elements[1].color = (0.040, 0.026, 0.015, 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
 
     # Darken cracks into deep charcoal fissures
@@ -247,13 +247,13 @@ def make_forged_iron_mat(name="mat_forged_iron"):
 
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.25
-    ramp.color_ramp.elements[0].color = (0.032, 0.030, 0.031, 1.0)
+    ramp.color_ramp.elements[0].color = (0.012, 0.011, 0.012, 1.0)
     ramp.color_ramp.elements[1].position = 0.78
-    ramp.color_ramp.elements[1].color = (0.115, 0.112, 0.110, 1.0)
+    ramp.color_ramp.elements[1].color = (0.045, 0.044, 0.045, 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
 
-    bsdf.inputs["Metallic"].default_value = 0.88
+    bsdf.inputs["Metallic"].default_value = 0.90
     r_map = nt.nodes.new("ShaderNodeMapRange")
     r_map.inputs["To Min"].default_value = 0.34
     r_map.inputs["To Max"].default_value = 0.54
@@ -316,20 +316,20 @@ def make_resin_linen_mat(name="mat_resin_linen"):
     ramp.color_ramp.elements[1].color = (0.165, 0.122, 0.072, 1.0)
     nt.links.new(mix_tex.outputs["Result"], ramp.inputs["Fac"])
 
-    # Heavy soot charring across upper half of burlap bundle where fire licks it (Z in 0.235..0.296)
+    # Heavy soot charring across upper half of burlap bundle where fire licks it (Z in 0.212..0.285)
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(pos, sep.inputs["Vector"])
     mr = nt.nodes.new("ShaderNodeMapRange")
-    mr.inputs["From Min"].default_value = 0.235
-    mr.inputs["From Max"].default_value = 0.294
-    mr.inputs["To Min"].default_value = 0.12
-    mr.inputs["To Max"].default_value = 0.94
+    mr.inputs["From Min"].default_value = 0.212
+    mr.inputs["From Max"].default_value = 0.285
+    mr.inputs["To Min"].default_value = 0.15
+    mr.inputs["To Max"].default_value = 0.96
     mr.clamp = True
     nt.links.new(sep.outputs["Z"], mr.inputs["Value"])
 
     mix_char = nt.nodes.new("ShaderNodeMix")
     mix_char.data_type = "RGBA"
-    mix_char.inputs["B"].default_value = (0.008, 0.006, 0.005, 1.0)
+    mix_char.inputs["B"].default_value = (0.004, 0.003, 0.0025, 1.0)
     nt.links.new(mr.outputs["Result"], mix_char.inputs["Factor"])
     nt.links.new(ramp.outputs["Color"], mix_char.inputs["A"])
     nt.links.new(mix_char.outputs["Result"], bsdf.inputs["Base Color"])

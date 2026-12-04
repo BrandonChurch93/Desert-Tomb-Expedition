@@ -311,8 +311,8 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   const outerPlanes: THREE.BufferGeometry[] = [];
   for (let i = 0; i < 6; i++) {
     const a = (i * Math.PI) / 3 + (i % 2 === 0 ? 0.08 : -0.06);
-    const h = 0.165 + (i % 3) * 0.012;
-    const w = 0.112 + (i % 2) * 0.012;
+    const h = 0.132 + (i % 3) * 0.011;
+    const w = 0.106 + (i % 2) * 0.010;
     const curlX = (i % 2 === 0 ? 1 : -0.65) * 0.018;
     const curlZ = (i % 3 === 0 ? 0.014 : -0.010);
     outerPlanes.push(makeCurvedRibbon(w, h, 3, 6, curlX, curlZ, 0.014, -0.008, a));
@@ -326,7 +326,7 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   const corePlanes: THREE.BufferGeometry[] = [];
   for (let i = 0; i < 4; i++) {
     const a = (i * Math.PI) / 4 + 0.35;
-    corePlanes.push(makeCurvedRibbon(0.076, 0.118, 2, 5, 0.011 * (i % 2 === 0 ? 1 : -1), 0.007, 0.010, -0.004, a));
+    corePlanes.push(makeCurvedRibbon(0.072, 0.098, 2, 5, 0.011 * (i % 2 === 0 ? 1 : -1), 0.007, 0.010, -0.004, a));
   }
   const coreFlameMesh = new THREE.Mesh(mergeGeometries(corePlanes), materials.flameCore);
   coreFlameMesh.name = 'torch_flame_core';
@@ -338,7 +338,7 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   const smokePlanes: THREE.BufferGeometry[] = [];
   for (let i = 0; i < 4; i++) {
     const a = (i * Math.PI) / 4 + 0.22;
-    smokePlanes.push(makeCurvedRibbon(0.116, 0.165, 2, 5, 0.020 * (i % 2 === 0 ? 1 : -0.6), 0.010, 0.012, 0.055, a));
+    smokePlanes.push(makeCurvedRibbon(0.112, 0.145, 2, 5, 0.020 * (i % 2 === 0 ? 1 : -0.6), 0.010, 0.012, 0.042, a));
   }
   const smokePlumeMesh = new THREE.Mesh(mergeGeometries(smokePlanes), materials.smokePlume);
   smokePlumeMesh.name = 'torch_smoke_plume';
@@ -354,9 +354,9 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     const u2 = ((hashInts(sparkSalt, i * 3 + 2) & 0xffff) / 0xffff);
     const u3 = ((hashInts(sparkSalt, i * 3 + 3) & 0xffff) / 0xffff);
     const ang = u1 * Math.PI * 2;
-    const rad = 0.012 + u2 * 0.042;
-    const sy = 0.045 + u3 * 0.168;
-    const sz = 0.0016 + (i % 3) * 0.0007;
+    const rad = 0.020 + u2 * 0.056;
+    const sy = 0.028 + u3 * 0.165;
+    const sz = 0.0022 + (i % 3) * 0.0009;
     const sp = new THREE.OctahedronGeometry(sz, 0);
     transformGeometry(sp, [Math.cos(ang) * rad, sy, Math.sin(ang) * rad], [u1 * 2, u2 * 2, 0], [0.85, 1.45, 0.85]);
     sparkParts.push(sp);

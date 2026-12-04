@@ -1026,8 +1026,8 @@ export class Engine {
     const torchRoot = torchAsset.root;
     handsPair.left.toolMount.add(torchRoot);
     torchRoot.visible = true;
-    // Leather grip center on stout T-A torch.glb is Y = -0.019; (-0.010, +0.018, -0.006) seats leather wrap dead-center inside left fist
-    torchRoot.position.set(-0.010, 0.018, -0.006);
+    // Leather grip center on stout T-A torch.glb is Y = -0.019; (-0.010, +0.032, -0.006) seats leather wrap inside left fist with charred wood shaft above & cord/butt below
+    torchRoot.position.set(-0.010, 0.032, -0.006);
     torchRoot.rotation.set(-0.18, 0.0, 0.08);
     torchAsset.update(timeS, true);
 
@@ -1081,10 +1081,10 @@ export class Engine {
 
     // Bring both hands, wrists, and forearms prominently into the lower third of 16:9 so fingers, knuckles, and nails can be judged
     // Left raised to light the way with full curling flame + sparks + smoke headroom; right holding the forged T-B pry bar ready
-    handsPair.left.root.position.set(-0.22 + swayX, -0.155 + bob * 0.85, -0.60);
+    handsPair.left.root.position.set(-0.22 + swayX, -0.175 + bob * 0.85, -0.60);
     handsPair.left.root.rotation.set(0.24 + wristPitchL, 0.28, -0.14 + wristRollL);
 
-    handsPair.right.root.position.set(0.20 + swayX, -0.125 + bob, -0.52);
+    handsPair.right.root.position.set(0.20 + swayX, -0.135 + bob, -0.52);
     handsPair.right.root.rotation.set(0.24 + wristPitchR, -0.32, 0.14 + wristRollR);
 
     torchAsset.update(PHASE3_STILL_TICK / this.config.clock.tickHz + phaseS, true);
@@ -1305,7 +1305,7 @@ export class Engine {
     if (torchHeld && torchAsset.root.parent !== handsPair.left.toolMount) {
       handsPair.left.setGrip('torch');
       handsPair.left.toolMount.add(torchAsset.root);
-      torchAsset.root.position.set(-0.010, 0.044, -0.006);
+      torchAsset.root.position.set(-0.010, 0.032, -0.006);
       torchAsset.root.rotation.set(-0.18, 0.0, 0.08);
     } else if (!torchHeld && torchAsset.root.parent === handsPair.left.toolMount) {
       handsPair.left.setGrip('relaxed');
@@ -1888,6 +1888,44 @@ export class Engine {
         m.treasuryChestOpened = true;
         this.syncBlockoutVisuals();
         this.setCamera([...spec.p], [...spec.lookAt], spec.vfovDeg);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
+      if (view === 'hands.test.lit') {
+        // Same hands.test walker view, with the gallery's six wall torches lit as in the Review Stop 1 clip
+        this.setPhase3View('hands.test');
+        if (this.walkSim) {
+          this.walkSim.state.mechanisms.galleryTorchesLit = [...LOOK_SAMPLE_TORCHES_LIT];
+          this.syncBlockoutVisuals();
+        }
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
+      if (view === 'hands.holder') {
+        // One frame of the torch being taken from its forged iron wall holder (`holder_gallery` on near-left pillar)
+        this.setPhase3View('hands.test');
+        if (this.walkSim) {
+          this.walkSim.state.mechanisms.galleryTorchesLit = [...LOOK_SAMPLE_TORCHES_LIT];
+          this.syncBlockoutVisuals();
+        }
+        // Camera at walk.eyeHeightM (-1.85) facing holder_gallery ([-3.3, -2.0, -73.0], ring projects +X to ~[-3.14, -1.94, -73.0])
+        this.setCamera([-2.48, -1.85, -72.52], [-3.16, -1.95, -73.00], this.camera.fov);
+        if (this.blockout) {
+          const { handsPair, torchAsset } = this.blockout;
+          // Seat the left hand reaching forward onto the torch leather grip as the torch lifts slightly out of the iron ring
+          handsPair.root.visible = true;
+          handsPair.root.position.copy(this.camera.position);
+          handsPair.root.quaternion.copy(this.camera.quaternion);
+          handsPair.left.root.position.set(0.032, -0.21, -0.74);
+          handsPair.left.root.rotation.set(0.18, 0.22, -0.10);
+          handsPair.right.root.position.set(0.24, -0.22, -0.52);
+          handsPair.right.root.rotation.set(0.26, -0.34, 0.16);
+          torchAsset.root.position.set(-0.010, 0.032, -0.006);
+          torchAsset.root.rotation.set(-0.14, 0.0, 0.04);
+          handsPair.root.updateMatrixWorld(true);
+          torchAsset.update(PHASE3_STILL_TICK / this.config.clock.tickHz, true);
+          this.syncCarriedTorchAndHands();
+        }
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }
