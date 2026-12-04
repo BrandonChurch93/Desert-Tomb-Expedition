@@ -883,15 +883,23 @@ def build():
     loft(bm, ur, cap_bottom=True, cap_top=True)
     # the moustache: one arched roll over the upper lip
     mz, my = L["mouth"].z, L["mouth"].y
+    # Dec 3, 8:53 PM MT (the lead, follow-up 15, item 3: wide, open-looking thick lips; the sheet's mouth is small,
+    # calm and closed under a moustache band that runs into the beard). Seen on the sheet, unmarked: the moustache
+    # is a band of curls from under the nose down to the lips' line; it covers the upper lip; under it stands the
+    # lower lip alone, about 0.024 H wide. The roll stood 0.0062 H over the lips' line and 0.0031 H in front of the
+    # lip, so the upper lip and a dark gap showed under it. It now lies on the upper lip (its middle 0.0032 H over
+    # the lips' line, its lower edge on that line, its front 0.0012 H in front of the lip's), a little thicker; its ends droop
+    # 0.0100 H into the beard. Depths CHOSEN.
+    MOU_Z, MOU_DROOP, MOU_HW = 0.0032 * H, 0.0100 * H, 0.0205 * H
     mpts = []
     for i in range(13):
         u = -1.0 + 2.0 * i / 12
-        mpts.append((u * 0.0205 * H, my - 0.011 + 0.052 * u * u, mz + 0.0062 * H - 0.0125 * H * abs(u) ** 2.6))
+        mpts.append((u * MOU_HW, my + 0.0063 + 0.052 * u * u, mz + MOU_Z - MOU_DROOP * abs(u) ** 2.6))
     # its ends thin out and run into the beard: an end of full thickness stood beside the mouth as a lump
     # Seen from the aisle, from below, a roll whose ends lay back and nearly level read as a wide grin: the ends now
     # droop past the mouth's corners into the beard (0.0125 H, 0.0075 before; level over the lip, power 2.6, 1.7 before)
     # and the roll is thinner (CHOSEN).
-    tube(bm, mpts, lambda t: 0.0027 * (1.0 - 0.72 * abs(2 * t - 1) ** 2.5) * H, segs=8)
+    tube(bm, mpts, lambda t: 0.0030 * (1.0 - 0.72 * abs(2 * t - 1) ** 2.5) * H, segs=8)
     bm.verts.ensure_lookup_table()
     for v in bm.verts[n0:]:
         part_of[v] = "uraeus"
@@ -967,8 +975,10 @@ def build():
         xa = abs(v.co.x) / H
         dz_ = (v.co.z - L["mouth"].z) / (0.0010 * H)
         if xa < 0.021 and abs(dz_) < 2.2 and v.co.y < L["mouth"].y + 0.035:
-            w_ = math.exp(-dz_ * dz_) * (1.0 - smooth(max(0.0, min(1.0, (xa - 0.015) / 0.006))))
-            v.co.y += 0.0030 * H * w_
+            # follow-up 15: the seam read as an open mouth; it is cut 0.0016 H deep (0.0030 before), full to 0.010 H
+            # each side and out at 0.014 H (0.015 and 0.021 before): a closed line under the moustache
+            w_ = math.exp(-dz_ * dz_) * (1.0 - smooth(max(0.0, min(1.0, (xa - 0.010) / 0.004))))
+            v.co.y += 0.0016 * H * w_
             lip_cut += 1 if w_ > 0.3 else 0
         # ... and the hollow under the lower lip (dark on the sheet's middle line from 0.766 to 0.762 H, none on the built
         # face: measure_face.py), so that the lower lip stands as a lip 0.005 H high over it. Depth CHOSEN.
@@ -991,7 +1001,7 @@ def build():
         # the lower lip: no point of it stands in front of the upper lip's front (it ends 0.0018 H behind it)
         if 0.7600 < zh < 0.7722 and xa < 0.020:
             w_ = smooth(min(1.0, (0.7722 - zh) / 0.0015)) * smooth(min(1.0, (zh - 0.7600) / 0.0030)) * (1.0 - smooth(max(0.0, min(1.0, (xa - 0.012) / 0.008))))
-            y_t = y_up + 0.0018 * H
+            y_t = y_up + 0.0004 * H      # follow-up 15: 0.0004 H behind the upper lip's front (0.0018 before: the lip lay in the moustache's shade)
             if v.co.y < y_t:
                 lip_most = max(lip_most, (y_t - v.co.y) / H)
                 v.co.y += (y_t - v.co.y) * w_
@@ -1151,7 +1161,7 @@ def build():
     bm.faces.ensure_lookup_table()
     skin_ids, skin_pts, skin_polys = {}, [], []
     for f in bm.faces:
-        if all(PARTS[v[play]] in ("head", "uraeus", "moustache") for v in f.verts) and min(v.co.z for v in f.verts) < 0.82 * H:
+        if all(PARTS[v[play]] in ("head", "uraeus", "moustache") for v in f.verts) and min(v.co.z for v in f.verts) < 0.85 * H:
             ix_ = []
             for v in f.verts:
                 if v not in skin_ids:
@@ -1160,7 +1170,18 @@ def build():
                 ix_.append(skin_ids[v])
             skin_polys.append(ix_)
     skin_bvh = BVHTree.FromPolygons(skin_pts, skin_polys)
+    # follow-up 15, item 4 (the bare strip between ear and beard): on the sheet a strip of curls runs up in front of
+    # the ear to the cap's band, about 0.003 H wide from the front. The built field ended at 0.803 H and at 84
+    # degrees round the head. It now also takes the head's side before the ear: from the field's old upper edge up to
+    # 0.846 H, whatever lies within 0.0065 H of the head's own outline at its height (MEASURED on the mesh, the ears
+    # left out) and before the ear's front; and it runs to 96 degrees on the skin (STATED by eye from the sheet).
     FIELD_TOP = ((0.0, 0.7800), (0.012, 0.7800), (0.021, 0.7810), (0.035, 0.7860), (0.045, 0.7970), (0.050, 0.8030))
+    HW_BIN = 0.0025 * H
+    hw_tab = {}
+    for v in bm.verts:
+        if v[play] == hid and v.co.y < ear_front_y and 0.780 * H < v.co.z < 0.852 * H:
+            k_ = int(v.co.z / HW_BIN)
+            hw_tab[k_] = max(hw_tab.get(k_, 0.0), abs(v.co.x))
     mz_b = L["mouth"].z
 
     def in_field(pt):
@@ -1173,24 +1194,29 @@ def build():
                 zt = z0 + (z1 - z0) * (xa - xa0) / (xa1 - xa0)
                 break
         if pt.z > zt * H:
-            return False
-        if xa < 0.0205:                       # the lips stay bare under the moustache's roll
-            return pt.z > mz_b + (0.0062 - 0.0125 * (xa / 0.0205) ** 2.6 - 0.0032) * H
-        return True
+            hw_ = hw_tab.get(int(pt.z / HW_BIN), 0.0)
+            return pt.z < 0.846 * H and pt.y < ear_front_y and hw_ > 0.0 and abs(pt.x) > hw_ - 0.0065 * H
+        if xa < 0.0125:                       # the lower lip stays bare under the moustache's band, 0.025 H wide (the sheet's about 0.024)
+            return pt.z > mz_b + MOU_Z - MOU_DROOP * (xa / 0.0205) ** 2.6 - 0.0026 * H
+        return True                           # the lips' corners lie under the curls (bare to 0.0205 H before)
     dphi, dzn = (CW_B / 2.0) / 0.16, ROWH_B / 2.0
-    m_max = int(math.radians(84.0) / dphi)
+    m_max = int(math.radians(96.0) / dphi)
+    m_wedge = int(math.radians(84.0) / dphi)
     nodes = {}
     skin_nodes = 0
-    for n in range(int(math.floor(z_bb / dzn)) - 1, int(math.ceil(0.806 * H / dzn)) + 2):
+    for n in range(int(math.floor(z_bb / dzn)) - 1, int(math.ceil(0.848 * H / dzn)) + 2):
         for m in range(-m_max, m_max + 1):
             ph = m * dphi
             dirv = Vector((math.sin(ph), -math.cos(ph), 0.0))
             z_nd = n * dzn + wave_z(ph * 0.16, n * dzn)
             hit, nrm, _ix, _d = beard_bvh.ray_cast(Vector((0.0, y_ax, z_nd)) + dirv * 0.6, -dirv, 0.6)
             hit_s, nrm_s, _ix, d_s = skin_bvh.ray_cast(Vector((0.0, y_ax, z_nd)) + dirv * 0.6, -dirv, 0.6)
-            if hit_s is not None and in_field(hit_s) and (hit is None or d_s < _d + 0.0005):
+            on_skin = hit_s is not None and in_field(hit_s) and (hit is None or d_s < _d + 0.0005)
+            if on_skin:
                 hit, nrm = hit_s, nrm_s
                 skin_nodes += 1
+            elif abs(m) > m_wedge:
+                hit = None                    # beyond 84 degrees the field is the skin's alone (the wedge's back stays plain)
             if hit is not None:
                 if nrm.dot(dirv) < 0.0:
                     nrm = -nrm
@@ -1205,6 +1231,7 @@ def build():
         return ((q ^ (q >> 16)) & 0xFFFFFF) / float(1 << 24)
 
     sv, curls_up, curls_left_out, peaks = {}, set(), set(), set()
+    spos = {}
     for (m, n), (hit, out_) in nodes.items():
         rim = any((m + a_, n + b_) not in nodes for a_ in (-1, 0, 1) for b_ in (-1, 0, 1))
         if rim:
@@ -1217,9 +1244,19 @@ def build():
             h_ = GROOVE_D + CURL_D * min(1.0, 0.35 + 0.65 * under / (0.006 * H))
             curls_up.add((cu, cv))
             peaks.add((m, n))
-        v = bm.verts.new(hit + out_ * h_)
-        part_of[v] = "beard"
-        sv[(m, n)] = v
+        spos[(m, n)] = hit + out_ * h_
+    # follow-up 15: a node that ends in no quad is not made (made and removed before: the freed places were taken by
+    # the next new points, and the parts counted by "the points made since" went wrong: faces of no part)
+    used = set()
+    for (m, n) in spos:
+        ks = [(m, n), (m + 1, n), (m + 1, n + 1), (m, n + 1)]
+        if all(k_ in spos for k_ in ks) and max((spos[ks[i]] - spos[ks[(i + 1) % 4]]).length for i in range(4)) < 0.030:
+            used.update(ks)
+    for k_ in spos:
+        if k_ in used:
+            v = bm.verts.new(spos[k_])
+            part_of[v] = "beard"
+            sv[k_] = v
     shell_quads = 0
     for (m, n) in list(sv):
         ks = [(m, n), (m + 1, n), (m + 1, n + 1), (m, n + 1)]
@@ -1237,9 +1274,7 @@ def build():
     # that touch a raised node stay smooth, the low edges between two curls are kept sharp (set where the mesh's
     # edges are marked, below).
     curl_low = set(v for k_, v in sv.items() if k_ not in peaks)
-    for v in list(sv.values()):
-        if not v.link_faces:
-            bm.verts.remove(v)
+    assert all(v.link_faces for v in sv.values())
     print(f"[king6] beard's curls as form: {len(curls_up)} curls stand, {len(curls_left_out)} left out toward the upper edge; "
           f"{len(nodes)} nodes ({skin_nodes} on the face's skin and the moustache), {shell_quads} quads; a knob {CURL_D * 1000.0:.1f} mm high, {CW_B / H:.4f} H by {ROWH_B / H:.4f} H")
     with open(os.path.join(HERE, "beard_axis.json"), "w") as fh:
@@ -1341,7 +1376,13 @@ def build():
         zl_ = [Z_T + (Z_B - Z_T) * k / 24.0 for k in range(25)]
         lef_y = [on_face(xs_[0], z_, 0.0) for z_ in zl_]
         rig_y = [on_face(xs_[-1], z_, 0.0) for z_ in zl_]
-        if all(q is not None for q in top_y + bot_y + lef_y + rig_y):
+        # Dec 3, 8:53 PM MT (the lead, follow-up 15, item 2: the eye's sheet showed as a straight-edged panel, with
+        # facets under the brows and slivers by the nose; the eyelids are to blend smoothly into the base's face).
+        # The sheet is no longer laid: the eye is the base's own eye, its lids part of the face's own mesh, its
+        # opening as MEASURED on the mesh by the rays above (0.0232 H wide, 0.0090 H tall, middle 0.8118 H, both
+        # eyes from one mirrored half). No point of the base is set back behind a sheet.
+        EYE_SHEET = False
+        if EYE_SHEET and all(q is not None for q in top_y + bot_y + lef_y + rig_y):
             def side(arr, z_):
                 t_ = max(0.0, min(24.0, (Z_T - z_) / (Z_T - Z_B) * 24.0))
                 i_ = min(23, int(t_))
@@ -1676,6 +1717,8 @@ def build():
     for f in bm.faces:
         nm_ = PARTS[f.verts[0][play]]
         per_part[nm_] = per_part.get(nm_, 0) + 1
+        if nm_ == "other":
+            print("[king6] a face of no part at", [tuple(round(c / H, 4) for c in v.co) for v in f.verts], [PARTS[v[play]] for v in f.verts])
     print("[king6] triangles by part:", per_part)
     bm.free()
     obj = bpy.data.objects.new("king6", me)

@@ -494,15 +494,20 @@ def main():
     cap_px = part == PID["cap"]
 
     def g3f_ix(t_):
-        t_ = np.mod(t_ / (0.25 * GOLD3_TILE), 2.0)
+        t_ = np.mod(t_ / (0.5 * GOLD3_TILE), 2.0)
         t_ = np.where(t_ > 1.0, 2.0 - t_, t_)
         return np.minimum(g3_w - 1, (t_ * g3_w).astype(np.int32))
 
     fx_x, fx_z, fx_f = g3f_ix(x), g3f_ix(z), g3f_ix(fr + 0.37)
     fine = ((w_f * g3_relief[fx_z, fx_x] + w_s * g3_relief[fx_z, fx_f] + w_u * g3_relief[fx_f, fx_x]) / w_t).astype(np.float32)
-    height = np.where(cap_px, height + (0.0010 / 1.5) * fine - 0.0004 * gold_specks / 1.5, height).astype(np.float32)
+    # Dec 3, 8:53 PM MT (follow-up 15, item 4: the crown's grain 0.0465 against the sheet's 0.1287, the forehead's
+    # mirror 2.262 against 1.543; refined from the existing maps, no new take). The cap's second layer of take 3 lay
+    # at a quarter of the tile: a dent 2.4 mm across, finer than one pixel of the sheet's scale (2.7 mm), so the
+    # measure and the eye saw its mean. It now lies at half the tile (a dent about 5 mm), 1.6 mm deep (1.0 before);
+    # on the head no texel is smoother than 0.66 (0.58 before). CHOSEN.
+    height = np.where(cap_px, height + (0.0016 / 1.5) * fine - 0.0004 * gold_specks / 1.5, height).astype(np.float32)
     rough = np.where(cap_px, np.maximum(rough - 0.08, 0.42) + 0.20 * gold_specks, rough).astype(np.float32)
-    rough = np.where(part == PID["head"], np.maximum(rough, 0.58), rough).astype(np.float32)
+    rough = np.where(part == PID["head"], np.maximum(rough, 0.66), rough).astype(np.float32)
     skin = (part == PID["head"]) | (part == PID["fist"])
     height[part == PID["fist"]] *= 0.35                                # the fists are polished smoother
     height[part == PID["head"]] *= 0.9      # (1.0 to follow-up 14: take 3's dents at 0.30 stood on the cheeks as lumps beside the sheet's)
@@ -768,7 +773,10 @@ def main():
     eye_e = np.maximum(0.12, 1.0 - eye_u ** 2)
     eye_part = ((part == PID["head"]) | (part == PID["uraeus"])) & (n_fr > 0.2)
     eye = eye_part & (np.abs(eye_u) < 1.40) & (zf > 0.8040) & (zf < 0.8285)
-    eye_in = eye & (np.abs(eye_u) < 1.02) & (zf < 0.8115 + 0.0060 * eye_e) & (zf > 0.8115 - 0.0030 * eye_e)
+    # Dec 3, 8:53 PM MT (follow-up 15, item 2): the eye is the base's own again (no sheet); its opening as MEASURED on
+    # the mesh is 0.0232 H wide and 0.0090 H tall about 0.8118 H. The held occlusion lies inside it, clear of the lids.
+    eye_e2 = np.maximum(0.0, 1.0 - eye_u ** 2)
+    eye_in = eye & (np.abs(eye_u) < 0.90) & (np.abs(zf - 0.8118) < 0.0038 * eye_e2)
     ao = np.where(eye, np.maximum(ao, 0.40), ao)
     ao = np.where(eye_in, np.minimum(ao, 0.55), ao)
     print(f"[king6] eyes: texels of the opening {int(eye_in.sum())}, occlusion there mean {float(ao[eye_in].mean()) if eye_in.any() else 0.0:.3f}; lids {int(eye.sum() - eye_in.sum())}")
