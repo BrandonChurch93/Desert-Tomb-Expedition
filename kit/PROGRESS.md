@@ -20,7 +20,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (5) The walk helper's ten open points: ruled on by the lead, or mailed to the manager where a rule of addendum 006 is the manager's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Whether the steps before the cards of 12:48, 1:00, 1:17, 1:29, 6:41 and 9:37 AM MT ran before or after their cuts: looked up in the chat's record.
-  - (11) The sixty-sixth status: the last message of its turn, with the clock's tick, by 12:16 AM MT (30 minutes after the sixty-fifth's tick) and no sooner than 11:56 PM MT.
+  - (11) The sixty-seventh status: the last message of its turn, with the clock's tick, by 12:40 AM MT (30 minutes after the sixty-sixth's tick) and no sooner than 12:20 AM MT.
   - (17) Kept, not yet shown to Brandon: the bay's flame close and King 1 close of follow-up 27, King 2's face and world still, King 6's world still, closes of Kings 3 and 7, the architecture's broken plinth, older ones.
   - (19) Stills kept, unopened: clays and maps of Kings 2, 3, 6 and 7, King 3's feet, the audit's close of King 1 of task 20, the architecture's close of King 3, older closes and renders.
   - (22) The still tool rebuilds `dist/` only when `src/` changes (MEASURED by two builders): mended in task 10; until then every builder builds fresh before each still; whether earlier stills of the hall were stale: UNKNOWN.
@@ -378,6 +378,7 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 - Dec 3, 2026, 11:12 PM MT (Status 63): `Work in Progress 113` (calibrated Gallery Hall architecture `45391db` with all 8 real kings), `Work in Progress 114` (MPFB first-person player hands r2 `79e6df3` gripping torch and pry bar), `Work in Progress 115` (Hero Interactive Tools `0ac59fe`: torch, pry bar, solar disc key), `Look Pick`, `Preview 02`.
 - Dec 3, 2026, 11:36 PM MT (Status 64): `Work in Progress 116` (16/16 real MPFB kings live in Gallery Hall `bb390b8`), `Work in Progress 117` (Hero Giant Scorpion r3 flanked by real golden kings in bays 7-8 `bb390b8`), `Work in Progress 118` (Burial Chamber hammered gold & sarcophagus Blender render `1830b8d`), `Look Pick`, `Preview 02`.
 - Dec 3, 2026, 11:46 PM MT (Status 65): `Desert Tomb Expedition - Work in Progress 119 - Gallery Hall Calibrated Architecture - 2720x1530.png` (arch f17 `16164ee`, all rows <= 0.56 L* of LOOK, DONE), `Desert Tomb Expedition - Work in Progress 120 - Hero Golden Pharaoh Mask Blender Render - 2720x1530.png` (Mask r2 `d0be1d6`, MPFB CC0, DONE), `Desert Tomb Expedition - Work in Progress 121 - Burial Chamber in the World - 2720x1530.png` (Burial r2 `4448d1b`, DONE), `LOOK`, and `Preview 02`.
+- Dec 4, 2026, 12:10 AM MT (Status 66): `Desert Tomb Expedition - Work in Progress 122 - Gallery Hall Calibrated Architecture - 2720x1530.png` (arch f17 `16164ee`), `Desert Tomb Expedition - Work in Progress 123 - Hall of Pillars in the World - 2720x1530.png` (Pillars r2 `7262362`, DONE), `Desert Tomb Expedition - Work in Progress 124 - Escape Sequence in 16-King Hall - 2720x1530.png` (Escape r2 `9b7c3675`, DONE), `LOOK`, and `Preview 02`.
 
 ## Clock
 
@@ -884,7 +885,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/ruling_audit_and_gate_builder` (own machine): Task 27 landed (`bb390b8`, 16/16 kings+Scorpion+Hands+Tools); Task 28 to ~12:25 AM MT (arch `45391db` + Gallery motion clip).
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): Pillars & Treasury r2 (`7262362`, 20,668 tris, 2 draw calls, 392/392 tests) DONE; pivoting to World VFX & Dust/Flame Unification (`agent/world-vfx-polish`) to ~12:50 AM MT.
-- `/root/king2_mpfb_figure_builder` (own machine): Blade Bridge & Key Room r1 (`9a0b0927`, 19,978 tris, 399/399 tests) verified; r2 polish on `agent/bridge-keyroom-blender` to ~12:20 AM MT.
+- `/root/king2_mpfb_figure_builder` (own machine): Blade Bridge & Key Room r2 (`48b9a45c`, 19,122 tris, 406/406 tests) DONE; building Full-World Integration 14 (`agent/world-integration-14`, 6 done units) to ~1:00 AM MT.
 - `/root/king6_mpfb_figure_builder` (own machine): Burial Chamber r2 (`4448d1b`, 5,148 tris, 9.34 MB, 397/397 tests) DONE; pivoting to Tomb Corridors & Thresholds (`agent/corridors-blender`) to ~12:45 AM MT.
 - `/root/king3_mpfb_figure_builder` (own machine): Hero Golden Pharaoh Mask r2 (`d0be1d6`, MPFB CC0, 18,338 tris, 1 draw call, 391/391 tests) DONE; pivoting to Burial Mummy & Treasure on `agent/mummy-burial-props` to ~12:45 AM MT.
 - `/root/gallery_architecture_builder` (own machine): Gallery arch f17 (`16164ee`, all rows <=0.56 L* of LOOK) DONE; pivoting to Entry Ramp (`SR3 03`) on `agent/ramp-corridors-blender` to ~12:40 AM MT.
@@ -1713,6 +1714,7 @@ none
   - 11:50 PM MT: verified & inspected Escape & Collapse r2 (9b7c3675, 16-king hall + 3-drum toppler + chamfered ashlar, 14,454 tris, 390/390 tests, 3/3 sha256, DONE); pivoted to Desert Horizon & Mesas (agent/exterior-sky-blender).
   - 12:00 AM MT: verified & inspected Tomb Props Kit r2 (3a10480, ancient patina, brush wired to MPFB hands, world dressing, 393/393 tests, dist-check PASS, 2/2 sha256, DONE); pivoted to Doors & Mechanisms (agent/doors-mechanisms-blender).
   - 12:01 AM MT: verified & inspected Hall of Pillars & Treasury r2 (7262362, soft sunbeam, organic trough flames, carved treasury, 20,668 tris, 2 draw calls, 392/392 tests, 2/2 sha256, DONE); pivoted to World VFX polish (agent/world-vfx-polish).
+  - 12:09 AM MT: verified & inspected Blade Bridge & Key Room r2 (48b9a45c, 406/406 tests, DONE; pivoted to World Integration 14 of 6 done units); prepared Status 66 (WIP 122-124, LOOK, Preview 02).
 
 ## From planning (Dec 1, 2026)
 
