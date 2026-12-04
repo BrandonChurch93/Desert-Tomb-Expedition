@@ -79,7 +79,7 @@ export const PHASE3_GALLERY_CAMERAS = {
  * gallery's end at the doorway to the burial chamber.
  */
 export const CORRIDORS_VIEWS = {
-  'corridors.pillars': { p: [-1.2, -1.85, -35.0], lookAt: [0.2, -0.5, -28.25], vfovDeg: 58, areaId: '4' },
+  'corridors.pillars': { p: [-1.4, -1.85, -33.6], lookAt: [0.2, -0.7, -28.25], vfovDeg: 68, areaId: '4' },
   'corridors.gallery': { p: [0.5, -1.85, -101.0], lookAt: [0.0, -2.3, -104.9], vfovDeg: 50, areaId: '7' },
 } as const;
 export type CorridorsViewName = keyof typeof CORRIDORS_VIEWS;
