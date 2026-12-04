@@ -13,7 +13,9 @@ BASE, OUT = sys.argv[1], sys.argv[2]
 SOLE_Y, TOP_Y, HEIGHT = -2.8, 0.7, 3.5
 CENTRE = np.array([-3.85, SOLE_Y, -75.4])          # layout box centre x, z; the soles
 TD_CROWN_OVER_HEIGHT = 0.144                        # T-D: crown, bead band to tips, over the whole height
-LEAVES_PER_ROW = 7
+ROBE_DEPTH = 0.86                                    # the robe's depth front to back, of what it was
+LEAVES_PER_ROW = 5                                   # T-D: one broad leaf in front, two flared at the sides, two behind them in the gaps
+FEET_GROW = (1.28, 1.16, 1.42)                       # T-D: broad, deep feet that fill the hem's width (along his facing, up, across)
 BEAD_GROW = 1.6
 
 
@@ -56,6 +58,21 @@ log['robe_rms_ripple_removed_mm'] = float(np.sqrt(((r - r_fit) ** 2).mean()) * 1
 log['robe_max_ripple_removed_mm'] = float(np.abs(r - r_fit).max() * 1000)
 P[:, 0] = cx + r_fit * np.cos(th)
 P[:, 2] = cz + r_fit * np.sin(th)
+# the robe is slimmer front to back than it stood (S08 shows him from the side: a slender wrap, not a barrel); the body it
+# hides, its top rim and its hem band go with it, and the body above the rim stays as it is
+P[:, 0] = cx + ROBE_DEPTH * (P[:, 0] - cx)
+G = gold['POSITION']
+first0, wid0 = weld(G)
+lab = components(wid0[gold['I']], len(first0))[wid0]
+main = lab == np.bincount(lab).argmax()
+cymin, cymax = np.zeros(lab.max() + 1) + 9, np.zeros(lab.max() + 1) - 9
+np.minimum.at(cymin, lab, G[:, 1])
+np.maximum.at(cymax, lab, G[:, 1])
+trim = ~main & (cymin[lab] > ybot - 0.12) & (cymax[lab] < ytop + 0.06)       # the rim at the robe's top and the band at its hem
+wg = np.where(trim, 1.0, main * np.clip((ytop - G[:, 1]) / 0.06, 0, 1) * np.clip((G[:, 1] - (ybot - 0.10)) / 0.08, 0, 1))
+gcx = np.polyval(cx_fit, G[:, 1])
+G[:, 0] = G[:, 0] + wg * (ROBE_DEPTH - 1) * (G[:, 0] - gcx)
+log['robe_depth'] = {'factor': ROBE_DEPTH, 'depth_m': float(np.ptp(P[:, 0])), 'width_m': float(np.ptp(P[:, 2])), 'trim_vertices': int(trim.sum()), 'body_vertices_moved': int((wg > 0).sum() - trim.sum())}
 first, wid = weld(P)
 robe['NORMAL'] = smooth_normals(P, robe['I'], wid, len(first))
 up = np.array([0.0, 1.0, 0.0])
@@ -72,8 +89,6 @@ poke = in_y & (rg > rf - 0.006) & (rg < rf + 0.02)
 log['body_vertices_through_the_robe'] = int(poke.sum())
 
 # ---- 2. the crown: the old one out (ten flat panels), leaves in ----
-first0, wid0 = weld(G)
-lab = components(wid0[gold['I']], len(first0))[wid0]
 ymax = np.zeros(lab.max() + 1) - 9
 np.maximum.at(ymax, lab, G[:, 1])
 crown_v = ymax[lab] > 0.5
@@ -109,24 +124,35 @@ log['figure_scale'] = float(s)
 for d in prims:
     d['POSITION'] = CENTRE + s * (d['POSITION'] - CENTRE)
 G = gold['POSITION']
+# ---- 3b. the feet: broader and deeper under the hem (the legs above are inside the robe) ----
+hem_y = SOLE_Y + s * (ybot - SOLE_Y)
+wgt = main * np.clip((hem_y + 0.06 - G[:, 1]) / 0.08, 0, 1)
+wgt = wgt * wgt * (3 - 2 * wgt)
+low = main & (G[:, 1] < hem_y - 0.05)
+ankle = low & (G[:, 1] > hem_y - 0.12)
+fx = float(G[ankle, 0].mean())
+grown = np.stack([fx + FEET_GROW[0] * (G[:, 0] - fx), SOLE_Y + FEET_GROW[1] * (G[:, 1] - SOLE_Y), cz + FEET_GROW[2] * (G[:, 2] - cz)], 1)
+before = [float(np.ptp(G[low, k])) for k in range(3)]
+G[:] = G + wgt[:, None] * (grown - G)
+log['feet'] = {'grow_x_y_z': list(FEET_GROW), 'about_x': fx, 'size_before_m': before, 'size_after_m': [float(np.ptp(G[low, k])) for k in range(3)], 'toe_x': float(G[low, 0].max()), 'heel_x': float(G[low, 0].min())}
 band_top = float(SOLE_Y + s * (beads_top - SOLE_Y))
 ccx = CENTRE[0] + s * (ccx - CENTRE[0])
 ax, az = ax0 * s, az0 * s
 
 # ---- 4. the leaves: two rows of thin, cupped, ribbed leaves that flare and part halfway up ----
-NU, NT = 8, 22
+NU, NT = 12, 26
 y0 = band_top - 0.035 * s
-rows = [dict(rad=1.0, h=0.955, off=0.0), dict(rad=0.955, h=1.0, off=0.5)]   # outer row, then the row behind it, half a step round
+rows = [dict(rad=1.0, h=1.0, off=0.0), dict(rad=0.93, h=0.93, off=0.5)]     # the front row (one leaf faces forward), then the row behind it in the gaps
 leaf_P, leaf_N, leaf_uvw, leaf_I, leaf_id = [], [], [], [], []
 nv = 0
 for ri, row in enumerate(rows):
     Hl = (TOP_Y - y0) * row['h']
     for k in range(LEAVES_PER_ROW):
         phi0 = 2 * np.pi * (k + row['off']) / LEAVES_PER_ROW
-        w0 = 2 * np.pi / LEAVES_PER_ROW * 0.56                     # half width at the foot, a little over half a step: the feet lap
+        w0 = 2 * np.pi / LEAVES_PER_ROW * 0.57                     # half width at the foot, a little over half a step: the feet lap
         u = np.linspace(-1, 1, NU + 1)[None, :].repeat(NT + 1, 0)
         t = np.linspace(0, 1, NT + 1)[:, None].repeat(NU + 1, 1)
-        prof = (1 + 0.30 * t) * (1 - t ** 2.4)                     # widens, then closes to a point
+        prof = (1 + 0.22 * t) * (1 - t ** 2.8)                     # a broad leaf: full to past the middle, then an arch to a point
         phi = phi0 + u * w0 * prof / (1 + 0.30 * t ** 1.5)         # (the ring grows as it rises, so the angle shrinks)
         flare = (0.27 * t ** 1.5 + 0.05 * t ** 5) * az          # the leaves lean out and the tips curl (metres)
         cup = 0.016 * s * (1 - u ** 2) * prof + 0.0045 * np.exp(-(u / 0.10) ** 2) * (1 - t ** 6)   # cupped, with a raised rib

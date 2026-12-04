@@ -18,6 +18,7 @@ BASE, WORK, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 RES, LRES = 4096, 1024
 HEIGHT = 3.5
 TD_PITCH_OVER_HEIGHT = 0.0545       # T-D: one lapis band and one gold band, at the robe's middle line, over the whole height
+LAPIS_SRGB8 = (38, 58, 172)          # the stone's own colour (the old map held T-D's lit pixel, 26/25/64, which the hall's warm light takes to black; S08 shows a full blue)
 TD_LAPIS_SHARE = 0.48               # T-D: the lapis band's share of that pitch
 TD_RISE_1, TD_RISE_2 = 0.257, 0.343  # T-D: the V's rise = R1 * d + R2 * d^2 / a  (d sideways from the middle, a the robe's half width)
 log = {}
@@ -85,7 +86,8 @@ others = occupancy(prims, 'TEXCOORD_0', RES, skip={1: np.ones(len(robe['I']), bo
 rows, cols, val, exact = raster(robe['TEXCOORD_0'], robe['I'], robe['POSITION'], RES, expand=3.0, blocked=others)
 old_a, old_o = alb[rows, cols].astype(float), orm[rows, cols].astype(float)
 was_blue = old_a[:, 2] > old_a[:, 0]
-lapis, band_gold = np.median(old_a[was_blue], 0), np.median(old_a[~was_blue], 0)
+band_gold = np.median(old_a[~was_blue], 0)
+lapis = np.array(LAPIS_SRGB8, float)
 lapis_orm, gold_orm = np.median(old_o[was_blue], 0), np.median(old_o[~was_blue], 0)
 log['robe'] = {'texels': int(len(rows)), 'lapis_srgb8': lapis.tolist(), 'gold_srgb8': band_gold.tolist(), 'lapis_orm8': lapis_orm.tolist(), 'gold_orm8': gold_orm.tolist()}
 P = val.astype(np.float64)
