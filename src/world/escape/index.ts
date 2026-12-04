@@ -316,6 +316,8 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
       rubbleBlocksMesh: geom.rubbleBlocksMesh,
       doorwayHeapMesh: geom.doorwayHeapMesh,
       sandConesMesh: geom.sandConesMesh,
+      fallingKingMesh: geom.fallingKingMesh,
+      fallenKingMesh: geom.fallenKingMesh,
     },
     { isDisposed: () => disposed },
   ).then((loaded) => {

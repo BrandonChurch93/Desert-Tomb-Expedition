@@ -86,13 +86,19 @@ def stage_vignette():
     falling2.rotation_euler = Euler((math.radians(-68), math.radians(18), math.radians(-16)), "XYZ")
     falling2.scale = (0.88, 0.88, 0.88)
 
-    # Place a showcase copy of broken_pillar_drums in the left foreground court
+    # Place the new sculpted toppling_column tilted dramatically in the left foreground court
+    if "escape_toppling_column" in bpy.data.objects:
+        col = bpy.data.objects["escape_toppling_column"]
+        col.location = Vector((-2.85, -3.55, -0.78))
+        col.rotation_euler = Euler((math.radians(14), math.radians(52), math.radians(-22)), "XYZ")
+
+    # Place a showcase copy of broken_pillar_drums in the right foreground court
     drums = bpy.data.objects["escape_broken_pillar_drums"]
     drums_fg = drums.copy()
     drums_fg.data = drums.data
     bpy.context.scene.collection.objects.link(drums_fg)
-    # Offset so the gallery left-flank drum (-2.65, 92.5, -3.12) sits cleanly at (-2.45, -4.1, -0.30)
-    drums_fg.location = Vector((0.20, -96.6, 2.82))
+    # Offset so the gallery left-flank drum (-2.65, 92.5, -3.12) sits cleanly at (2.85, -4.3, -0.32)
+    drums_fg.location = Vector((5.50, -96.8, 2.80))
 
 
 def setup_camera_and_lights():
@@ -132,10 +138,10 @@ def setup_camera_and_lights():
     cam_obj.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
     scene.camera = cam_obj
 
-    # 1. Cool overhead moonlight key (matches SR4 13a!)
+    # 1. Warm desert moonlight + amber key (brings out golden-ochre tomb sandstone & chiseled bevels)
     moon_d = bpy.data.lights.new("MoonKey", type="AREA")
-    moon_d.energy = 380.0
-    moon_d.color = (0.76, 0.86, 1.0)
+    moon_d.energy = 440.0
+    moon_d.color = (0.95, 0.88, 0.78)
     moon_d.size = 4.2
     moon_o = bpy.data.objects.new("MoonKey", moon_d)
     scene.collection.objects.link(moon_o)
@@ -144,17 +150,17 @@ def setup_camera_and_lights():
 
     # 2. Warm interior torchlight spilling out from behind the collapsing doorway (SR3 12 -> SR4 13a transition!)
     warm_d = bpy.data.lights.new("InteriorTorchSpill", type="POINT")
-    warm_d.energy = 680.0
+    warm_d.energy = 780.0
     warm_d.color = (1.0, 0.56, 0.18)
     warm_d.shadow_soft_size = 0.75
     warm_o = bpy.data.objects.new("InteriorTorchSpill", warm_d)
     scene.collection.objects.link(warm_o)
     warm_o.location = Vector((0.0, 0.35, 1.95))
 
-    # 3. Warm desert bounce rim from right-front to model limestone fractures & star-frieze relief
+    # 3. Warm golden desert bounce rim from right-front to model ashlar bevels & star-frieze relief
     rim_d = bpy.data.lights.new("DesertRim", type="AREA")
-    rim_d.energy = 150.0
-    rim_d.color = (0.94, 0.80, 0.60)
+    rim_d.energy = 210.0
+    rim_d.color = (1.0, 0.78, 0.48)
     rim_d.size = 3.0
     rim_o = bpy.data.objects.new("DesertRim", rim_d)
     scene.collection.objects.link(rim_o)
@@ -168,7 +174,7 @@ def main():
     stage_vignette()
     setup_camera_and_lights()
 
-    beauty_path = os.path.join(OUT_DIR, "escape_beauty_2720x1530.png")
+    beauty_path = os.path.join(OUT_DIR, "escape_beauty_r2_2720x1530.png")
     bpy.context.scene.render.filepath = beauty_path
     bpy.ops.render.render(write_still=True)
     print(f"[escape showcase] rendered beauty: {beauty_path}")

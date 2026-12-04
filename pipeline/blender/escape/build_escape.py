@@ -27,10 +27,10 @@ from common import (
     PUBLIC_ESCAPE_DIR,
     WORK_DIR,
     add_carved_star_frieze,
+    add_chiseled_ashlar_block,
     add_cracked_pillar_drum,
     add_fractured_box,
     add_sand_avalanche_mound,
-    add_sculpted_rock,
     bake_and_export_asset,
     clear_scene,
     make_limestone_material,
@@ -81,46 +81,57 @@ def build_fractured_lintels(mat_stone, mat_core):
     return create_mesh_obj("escape_fractured_lintels", bm, [mat_stone, mat_core])
 
 
-def build_falling_blocks(mat_core, mat_star_plaster):
-    """Centered unit (~1.0 m) sculpted falling ceiling slab: fractured limestone core + star-painted plaster face (SR3 12)."""
+def build_falling_blocks(mat_stone, mat_core, mat_star_plaster):
+    """Centered unit (~1.1 m) chiseled falling ceiling masonry slab: stratified sandstone ashlar coffer
+    with stepped cleavage ledges and deep indigo/gold star-painted plaster face (SR3 12).
+    """
     rng = random.Random(9002)
     bm = bmesh.new()
 
-    # Main fractured slab with indigo/gold star plaster on underside (-Z in Blender) and raw limestone core on broken sides
-    add_fractured_box(
+    # Main beveled, spalled sandstone ceiling coffer block with indigo/gold star plaster on underside
+    add_chiseled_ashlar_block(
         bm,
         Vector((0.0, 0.0, 0.0)),
-        Vector((1.05, 0.92, 0.46)),
+        Vector((1.08, 0.94, 0.44)),
         Euler((0.0, 0.0, 0.0), "XYZ"),
-        cuts=4,
+        cuts=2,
+        bevel_frac=0.09,
         rng=rng,
-        chip=0.07,
+        chip=0.05,
+        spall_corners=2,
         mat_idx=0,
-        top_mat_idx=1,
+        core_mat_idx=1,
+        bottom_mat_idx=2,
     )
-    # Add two jagged limestone cleavage spurs on top/sides for authentic broken-masonry silhouette
-    add_sculpted_rock(
+    # Stepped upper sandstone backing course sheared off above the ceiling plaster
+    add_chiseled_ashlar_block(
         bm,
-        Vector((0.26, 0.18, 0.18)),
-        Vector((0.36, 0.28, 0.20)),
-        Euler((0.3, -0.4, 0.5), "XYZ"),
-        subdiv=2,
+        Vector((0.18, 0.12, 0.24)),
+        Vector((0.62, 0.54, 0.24)),
+        Euler((0.08, -0.10, 0.18), "XYZ"),
+        cuts=1,
+        bevel_frac=0.10,
         rng=rng,
-        angularity=0.28,
+        chip=0.05,
+        spall_corners=2,
         mat_idx=0,
+        core_mat_idx=1,
     )
-    add_sculpted_rock(
+    add_chiseled_ashlar_block(
         bm,
-        Vector((-0.28, -0.14, 0.16)),
-        Vector((0.32, 0.26, 0.18)),
-        Euler((-0.2, 0.5, -0.3), "XYZ"),
-        subdiv=2,
+        Vector((-0.26, -0.14, 0.20)),
+        Vector((0.46, 0.42, 0.22)),
+        Euler((-0.06, 0.12, -0.14), "XYZ"),
+        cuts=1,
+        bevel_frac=0.10,
         rng=rng,
-        angularity=0.28,
-        mat_idx=0,
+        chip=0.05,
+        spall_corners=1,
+        mat_idx=1,
+        core_mat_idx=1,
     )
 
-    return create_mesh_obj("escape_falling_blocks", bm, [mat_core, mat_star_plaster])
+    return create_mesh_obj("escape_falling_blocks", bm, [mat_stone, mat_core, mat_star_plaster])
 
 
 def build_broken_pillar_drums(mat_stone, mat_core):
@@ -176,79 +187,162 @@ def build_broken_pillar_drums(mat_stone, mat_core):
         (1.65, -3.40, -96.2, (0.30, 0.16, 0.24)),
     ]
     for cx, cy, cz, (rx, ry, rz) in chips:
-        add_sculpted_rock(
+        add_chiseled_ashlar_block(
             bm,
             three_to_blender(cx, cy, cz),
-            Vector((rx, rz, ry)),
-            Euler((rng.uniform(-0.5, 0.5), rng.uniform(-0.5, 0.5), rng.uniform(0, math.tau)), "XYZ"),
-            subdiv=1,
+            Vector((rx * 1.9, rz * 1.8, ry * 1.6)),
+            Euler((rng.uniform(-0.35, 0.35), rng.uniform(-0.35, 0.35), rng.uniform(0, math.tau)), "XYZ"),
+            cuts=1,
+            bevel_frac=0.10,
             rng=rng,
-            angularity=0.30,
-            mat_idx=1,
+            chip=0.06,
+            spall_corners=2,
+            mat_idx=0,
+            core_mat_idx=1,
         )
 
     return create_mesh_obj("escape_broken_pillar_drums", bm, [mat_stone, mat_core])
 
 
 def build_doorway_masonry(mat_stone, mat_core):
-    """Collapsing Tomb Front doorway boulder heap (~22 sculpted blocks) + 2 court boulders (SR4 13a)."""
+    """Collapsing Tomb Front doorway masonry pile: 24 chiseled, beveled, stratified sandstone ashlar blocks,
+    broken star-frieze stones, and 2 chiseled sandstone court monoliths (SR4 13a — zero icospheres).
+    """
     rng = random.Random(9004)
     bm = bmesh.new()
 
-    hc_x, hc_y, hc_z = 0.0, 0.05, 1.65
-    hs_x, hs_y, hs_z = 6.0, 2.5, 2.7
+    hc_x, hc_y, hc_z = 0.0, 0.08, 1.65
+    hs_x, hs_y, hs_z = 5.8, 2.45, 2.65
 
-    # 22 stacked chiseled limestone blocks choking the doorway opening
-    block_count = 22
+    # 24 stacked, tumbled chiseled sandstone ashlar blocks & broken frieze courses choking the doorway
+    block_count = 24
     for i in range(block_count):
         tier_frac = i / block_count
-        spread_x = (1.0 - tier_frac * 0.60) * (hs_x * 0.42)
+        spread_x = (1.0 - tier_frac * 0.58) * (hs_x * 0.42)
         x = hc_x + rng.uniform(-spread_x, spread_x)
-        y = hc_y - hs_y * 0.42 + tier_frac * hs_y * 0.86 + rng.uniform(-0.10, 0.10)
-        z = hc_z + rng.uniform(-hs_z * 0.36, hs_z * 0.38) * (1.0 - tier_frac * 0.28)
-        rad = rng.uniform(0.40, 0.78)
-        # Mix chiseled ashlar blocks & fractured boulders
-        if i % 3 == 0:
-            add_fractured_box(
-                bm,
-                three_to_blender(x, y, z),
-                Vector((rad * 1.65, rad * 1.15, rad * 0.92)),
-                Euler((rng.uniform(-0.45, 0.45), rng.uniform(-0.45, 0.45), rng.uniform(0, math.tau)), "XYZ"),
-                cuts=2,
-                rng=rng,
-                chip=0.10,
-                mat_idx=0,
+        y = hc_y - hs_y * 0.40 + tier_frac * hs_y * 0.84 + rng.uniform(-0.08, 0.08)
+        z = hc_z + rng.uniform(-hs_z * 0.36, hs_z * 0.38) * (1.0 - tier_frac * 0.25)
+
+        # Architectural ashlar proportions: elongated wall blocks, heavy lintel wedges, and broken cornice stones
+        if i % 5 == 0:
+            # Heavy fallen frieze / cornice block with carved relief stars
+            bw, bd, bh = rng.uniform(1.15, 1.55), rng.uniform(0.55, 0.72), rng.uniform(0.46, 0.60)
+            rot = Euler((rng.uniform(-0.35, 0.35), rng.uniform(-0.35, 0.35), rng.uniform(-0.85, 0.85)), "XYZ")
+            pos = three_to_blender(x, y, z)
+            add_chiseled_ashlar_block(
+                bm, pos, Vector((bw, bd, bh)), rot,
+                cuts=2, bevel_frac=0.075, rng=rng, chip=0.05, spall_corners=2,
+                mat_idx=0, core_mat_idx=1,
             )
+            add_carved_star_frieze(bm, pos, bw * 0.88, bd, bh * 0.90, rot, star_count=3, mat_idx=1)
         else:
-            add_sculpted_rock(
+            bw = rng.uniform(0.68, 1.28)
+            bd = rng.uniform(0.52, 0.92)
+            bh = rng.uniform(0.40, 0.72)
+            rot = Euler((rng.uniform(-0.48, 0.48), rng.uniform(-0.48, 0.48), rng.uniform(0, math.tau)), "XYZ")
+            add_chiseled_ashlar_block(
                 bm,
                 three_to_blender(x, y, z),
-                Vector((rad * rng.uniform(0.85, 1.25), rad * rng.uniform(0.85, 1.20), rad * rng.uniform(0.70, 1.05))),
-                Euler((rng.uniform(-0.5, 0.5), rng.uniform(-0.5, 0.5), rng.uniform(0, math.tau)), "XYZ"),
-                subdiv=2,
+                Vector((bw, bd, bh)),
+                rot,
+                cuts=1,
+                bevel_frac=0.085,
                 rng=rng,
-                angularity=0.26,
-                mat_idx=0 if i % 2 == 0 else 1,
+                chip=0.055,
+                spall_corners=2,
+                mat_idx=0 if i % 3 != 0 else 1,
+                core_mat_idx=1,
             )
 
-    # Two large sculpted court boulders from world/layout.json Area 9 solids[6..7]
-    court_boulders = [
-        ((2.2, -0.6, 6.5), (1.30, 0.80, 0.60), math.radians(20)),
-        ((2.6, -0.8, 9.0), (1.00, 0.60, 0.42), 0.0),
+    # Two large chiseled sandstone ashlar monoliths tumbled into the canyon court (world/layout.json Area 9 solids[6..7])
+    court_blocks = [
+        ((2.2, -0.58, 6.5), (1.85, 1.15, 0.92), Euler((0.12, -0.09, math.radians(24)), "XYZ")),
+        ((2.6, -0.78, 9.0), (1.38, 0.92, 0.68), Euler((-0.08, 0.14, math.radians(-16)), "XYZ")),
     ]
-    for (bx, by, bz), (rx, ry, rz), turn_z in court_boulders:
-        add_sculpted_rock(
+    for (bx, by, bz), (sx, sy, sz), rot in court_blocks:
+        add_chiseled_ashlar_block(
             bm,
             three_to_blender(bx, by, bz),
-            Vector((rx, ry, rz)),
-            Euler((0.08, 0.05, turn_z), "XYZ"),
-            subdiv=2,
+            Vector((sx, sy, sz)),
+            rot,
+            cuts=2,
+            bevel_frac=0.08,
             rng=rng,
-            angularity=0.25,
+            chip=0.055,
+            spall_corners=2,
             mat_idx=0,
+            core_mat_idx=1,
         )
 
     return create_mesh_obj("escape_doorway_masonry", bm, [mat_stone, mat_core])
+
+
+def build_toppling_column(mat_stone, mat_core):
+    """Sculpted 3-drum fractured Egyptian sandstone column & carved broken lintel capital pivoted at [0,0,0]
+    (rising +Y in Three.js / +Z in Blender to 3.2 m) so `fallingKingMesh` tilts cleanly across the gallery aisle
+    in `S12` with authentic temple architecture instead of a flat stand-in box!
+    """
+    rng = random.Random(9007)
+    bm = bmesh.new()
+
+    # 1. Lower cracked drum seated at base pivot (z = 0.0 .. 1.05)
+    add_cracked_pillar_drum(
+        bm,
+        Vector((0.0, 0.0, 0.52)),
+        radius=0.46,
+        height=1.04,
+        rot_euler=Euler((0.0, 0.0, 0.15), "XYZ"),
+        seg=20,
+        rings=4,
+        rng=rng,
+        mat_outer=0,
+        mat_core=1,
+    )
+    # 2. Mid cracked drum slightly shifted at shear seam (z = 1.02 .. 2.04)
+    add_cracked_pillar_drum(
+        bm,
+        Vector((0.04, -0.02, 1.54)),
+        radius=0.44,
+        height=1.02,
+        rot_euler=Euler((0.04, -0.05, 0.72), "XYZ"),
+        seg=20,
+        rings=4,
+        rng=rng,
+        mat_outer=0,
+        mat_core=1,
+    )
+    # 3. Upper flared capital drum (z = 2.02 .. 2.74)
+    add_cracked_pillar_drum(
+        bm,
+        Vector((0.07, -0.03, 2.38)),
+        radius=0.52,
+        height=0.72,
+        rot_euler=Euler((-0.03, 0.06, 1.35), "XYZ"),
+        seg=20,
+        rings=3,
+        rng=rng,
+        mat_outer=0,
+        mat_core=1,
+    )
+    # 4. Fractured carved sandstone abacus & broken lintel crown slab on top (z = 2.75 .. 3.22)
+    abacus_pos = Vector((0.06, 0.0, 2.98))
+    abacus_rot = Euler((0.04, -0.06, 0.12), "XYZ")
+    add_chiseled_ashlar_block(
+        bm,
+        abacus_pos,
+        Vector((1.22, 0.96, 0.44)),
+        abacus_rot,
+        cuts=2,
+        bevel_frac=0.08,
+        rng=rng,
+        chip=0.055,
+        spall_corners=2,
+        mat_idx=0,
+        core_mat_idx=1,
+    )
+    add_carved_star_frieze(bm, abacus_pos, 1.05, 0.96, 0.40, abacus_rot, star_count=3, mat_idx=1)
+
+    return create_mesh_obj("escape_toppling_column", bm, [mat_stone, mat_core])
 
 
 def build_sand_mounds(mat_sand):
@@ -343,18 +437,19 @@ def main():
     os.makedirs(WORK_DIR, exist_ok=True)
 
     # Shared procedural Cycles materials (strictly zero emissive on matte stone/sand)
+    # Warm golden-ochre Egyptian tomb sandstone matching SR3 12 & SR4 13a/b
     mat_limestone = make_limestone_material(
         "mat_escape_limestone",
-        col_dark=(0.13, 0.088, 0.052, 1.0),
-        col_light=(0.36, 0.26, 0.16, 1.0),
+        col_dark=(0.24, 0.145, 0.065, 1.0),
+        col_light=(0.58, 0.41, 0.21, 1.0),
         rough_base=0.84,
         scale=4.2,
         bump_strength=0.48,
     )
     mat_fracture_core = make_limestone_material(
         "mat_escape_fracture_core",
-        col_dark=(0.22, 0.16, 0.10, 1.0),
-        col_light=(0.48, 0.37, 0.24, 1.0),
+        col_dark=(0.34, 0.22, 0.11, 1.0),
+        col_light=(0.68, 0.51, 0.29, 1.0),
         rough_base=0.88,
         scale=7.5,
         bump_strength=0.55,
@@ -365,22 +460,22 @@ def main():
     specs = [
         (
             "fractured_lintels",
-            "Fractured sandstone tomb lintels with carved star frieze relief (SR4 13a & Area 4)",
+            "Fractured golden-ochre sandstone tomb lintels with carved star frieze relief (SR4 13a & Area 4)",
             build_fractured_lintels(mat_limestone, mat_fracture_core),
         ),
         (
             "falling_blocks",
-            "Two-sided falling ceiling slab with indigo/gold star plaster and fractured limestone core (SR3 12)",
-            build_falling_blocks(mat_fracture_core, mat_star_plaster),
+            "Chiseled sandstone ceiling coffer slab with indigo/gold star plaster and stepped cleavage ledges (SR3 12)",
+            build_falling_blocks(mat_limestone, mat_fracture_core, mat_star_plaster),
         ),
         (
             "broken_pillar_drums",
-            "Cracked and spalled sandstone pillar drums with scattered rubble chips (SR3 12 & Area 4)",
+            "Cracked and spalled golden sandstone pillar drums with chiseled masonry chips (SR3 12 & Area 4)",
             build_broken_pillar_drums(mat_limestone, mat_fracture_core),
         ),
         (
             "doorway_masonry",
-            "Collapsing Tomb Front doorway boulder heap (~22 sculpted blocks) and 2 court boulders (SR4 13a)",
+            "Collapsing Tomb Front doorway ashlar masonry pile (24 beveled sandstone blocks & broken friezes) + 2 court monoliths (SR4 13a)",
             build_doorway_masonry(mat_limestone, mat_fracture_core),
         ),
         (
@@ -390,8 +485,13 @@ def main():
         ),
         (
             "doorway_frame",
-            "Fractured sandstone doorway jambs and split cavetto headers for Gallery exit and Tomb Front",
+            "Fractured golden sandstone doorway jambs and split cavetto headers for Gallery exit and Tomb Front",
             build_doorway_frame(mat_limestone, mat_fracture_core),
+        ),
+        (
+            "toppling_column",
+            "Sculpted 3-drum fractured sandstone temple column & carved broken lintel capital for S12 aisle collapse",
+            build_toppling_column(mat_limestone, mat_fracture_core),
         ),
     ]
 

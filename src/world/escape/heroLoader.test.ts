@@ -17,7 +17,7 @@ import { buildEscapeUnit, ESCAPE_BUDGET } from './index';
 const PUBLIC_ESCAPE_DIR = resolve(process.cwd(), 'public/assets/escape');
 
 describe('src/world/escape/heroLoader.ts — Escape Sequence Blender hero GLBs & manifest', () => {
-  it('verifies manifest.json and all 6 on-disk GLBs + 1024px PBR maps with zero emissive and within budgets', () => {
+  it('verifies manifest.json and all 7 on-disk GLBs + 1024px PBR maps with zero emissive and within budgets', () => {
     expect(ESCAPE_HERO_BASE_URL).toBe('/assets/escape');
     expect(ESCAPE_HERO_SPECS.map((s) => s.id)).toEqual([
       'fractured_lintels',
@@ -26,6 +26,7 @@ describe('src/world/escape/heroLoader.ts — Escape Sequence Blender hero GLBs &
       'doorway_masonry',
       'sand_mounds',
       'doorway_frame',
+      'toppling_column',
     ]);
 
     const manifestPath = resolve(PUBLIC_ESCAPE_DIR, 'manifest.json');
@@ -34,7 +35,7 @@ describe('src/world/escape/heroLoader.ts — Escape Sequence Blender hero GLBs &
     expect(manifest.unit).toBe('escape');
     expect(manifest.areaId).toBe('9');
     expect(manifest.builtBy).toBe('blender');
-    expect(manifest.totals.assets).toBe(6);
+    expect(manifest.totals.assets).toBe(7);
     expect(manifest.totals.emissive).toBe(false);
     expect(manifest.totals.triangles).toBeGreaterThan(2_000);
     expect(manifest.totals.triangles).toBeLessThanOrEqual(ESCAPE_BUDGET.maxTriangles);
@@ -67,6 +68,8 @@ describe('src/world/escape/heroLoader.ts — Escape Sequence Blender hero GLBs &
       const ceilingChunksMesh = unit.group.getObjectByName('escape_falling_ceiling_chunks') as THREE.InstancedMesh;
       const rubbleBlocksMesh = unit.group.getObjectByName('escape_falling_rubble_blocks') as THREE.InstancedMesh;
       const sandConesMesh = unit.group.getObjectByName('escape_sand_cones') as THREE.Mesh;
+      const fallingKingMesh = unit.group.getObjectByName('escape_falling_king') as THREE.Mesh;
+      const fallenKingMesh = unit.group.getObjectByName('escape_fallen_king') as THREE.Mesh;
 
       const targets = {
         group: unit.group,
@@ -75,6 +78,8 @@ describe('src/world/escape/heroLoader.ts — Escape Sequence Blender hero GLBs &
         rubbleBlocksMesh,
         doorwayHeapMesh: unit.doorwayHeapMesh,
         sandConesMesh,
+        fallingKingMesh,
+        fallenKingMesh,
       };
 
       const fakeAssets: LoadedEscapeHeroAsset[] = [];

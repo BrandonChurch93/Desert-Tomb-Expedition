@@ -48,6 +48,112 @@ def set_flat_or_smooth(obj, smooth: bool = True):
         mesh.polygons.foreach_set("use_smooth", [smooth] * n)
 
 
+def add_chiseled_ashlar_block(
+    bm: bmesh.types.BMesh,
+    center: Vector,
+    size: Vector,
+    rot_euler: Euler,
+    cuts: int = 3,
+    bevel_frac: float = 0.08,
+    rng: random.Random = None,
+    chip: float = 0.055,
+    spall_corners: int = 2,
+    mat_idx: int = 0,
+    core_mat_idx: int = None,
+    bottom_mat_idx: int = None,
+):
+    """Create a cinema-grade chiseled, beveled, stratified Egyptian sandstone ashlar masonry block.
+    Never uses icospheres and never pulls vertices outward into spikes; corners are knocked inward
+    along natural cleavage planes to produce authentic fractured temple stonework.
+    """
+    if rng is None:
+        rng = random.Random(1922)
+
+    # Build in a temporary bmesh so bevel + corner spalling only affect this block
+    tmp = bmesh.new()
+    bmesh.ops.create_cube(tmp, size=1.0)
+    for v in tmp.verts:
+        v.co.x *= size.x
+        v.co.y *= size.y
+        v.co.z *= size.z
+
+    # Bevel all 12 ashlar edges for crisp grazing-light chamfers
+    min_dim = min(size.x, size.y, size.z)
+    b_width = max(0.012, min_dim * bevel_frac)
+    bmesh.ops.bevel(
+        tmp,
+        geom=list(tmp.edges),
+        offset=b_width,
+        offset_type="OFFSET",
+        segments=1,
+        profile=0.5,
+        affect="EDGES",
+        clamp_overlap=True,
+    )
+
+    # Subdivide faces for stratified horizontal bedding planes & chiseled surface relief
+    if cuts > 0:
+        bmesh.ops.subdivide_edges(tmp, edges=list(tmp.edges), cuts=cuts, use_grid_fill=True)
+
+    # Choose deterministic corner cleavage planes to spall 1..2 corners cleanly inward
+    spall_planes = []
+    hx, hy, hz = size.x * 0.5, size.y * 0.5, size.z * 0.5
+    for _ in range(spall_corners):
+        sx = rng.choice((-1.0, 1.0))
+        sy = rng.choice((-1.0, 1.0))
+        sz = rng.choice((-1.0, 1.0))
+        n = Vector((sx * rng.uniform(0.6, 1.1), sy * rng.uniform(0.6, 1.1), sz * rng.uniform(0.5, 1.0))).normalized()
+        corner = Vector((sx * hx, sy * hy, sz * hz))
+        cut_depth = corner.dot(n) - min_dim * rng.uniform(0.14, 0.28)
+        spall_planes.append((n, cut_depth))
+
+    # Apply subtle stratified bedding ledges + inward corner cleavage + fine chisel undulation
+    phase_x = rng.uniform(0.0, 10.0)
+    phase_z = rng.uniform(0.0, 10.0)
+    spalled_verts = set()
+    for v in tmp.verts:
+        p = v.co.copy()
+        # Horizontal sedimentary strata ripples along local Z
+        strata = math.sin(p.z * 16.0 + phase_z) * 0.012 * min_dim
+        chisel = (
+            math.sin(p.x * 13.0 + p.y * 9.0 + phase_x) * 0.5
+            + math.cos(p.z * 11.0 - p.x * 7.0 + phase_z) * 0.5
+        ) * chip * min_dim * 0.32
+        # Slightly pinch inward (never outward spikes!)
+        radial = Vector((p.x / max(1e-4, hx), p.y / max(1e-4, hy), p.z / max(1e-4, hz)))
+        mag = max(abs(radial.x), abs(radial.y), abs(radial.z))
+        if mag > 0.1:
+            p += radial.normalized() * (strata + chisel)
+        for pn, pd in spall_planes:
+            proj = p.dot(pn)
+            if proj > pd:
+                p -= pn * (proj - pd) * 0.88
+                spalled_verts.add(v)
+        v.co = p
+
+    tmp.normal_update()
+    rot_mat = rot_euler.to_matrix().to_4x4()
+
+    # Copy into target bmesh with material assignment (weathered outer, freshly cleaved core, or star plaster underside)
+    vert_map = {}
+    for v in tmp.verts:
+        nv = bm.verts.new(center + (rot_mat @ v.co))
+        vert_map[v] = nv
+    for f in tmp.faces:
+        try:
+            nf = bm.faces.new([vert_map[v] for v in f.verts])
+        except ValueError:
+            continue
+        if bottom_mat_idx is not None and f.normal.z < -0.55:
+            nf.material_index = bottom_mat_idx
+        elif core_mat_idx is not None and sum(1 for v in f.verts if v in spalled_verts) >= 2:
+            nf.material_index = core_mat_idx
+        else:
+            nf.material_index = mat_idx
+        nf.smooth = False
+    tmp.free()
+
+
 def add_sculpted_rock(
     bm: bmesh.types.BMesh,
     center: Vector,
@@ -315,44 +421,77 @@ def make_limestone_material(
 
     tc = nt.nodes.new("ShaderNodeTexCoord")
 
-    # Sedimentary limestone strata + fine grit
+    # Sedimentary limestone strata + fine grit + natural tomb dust on upward ledges
     mapping = nt.nodes.new("ShaderNodeMapping")
-    mapping.inputs["Scale"].default_value = (1.0, 1.0, 2.8)
+    mapping.inputs["Scale"].default_value = (1.0, 1.0, 3.2)
     nt.links.new(tc.outputs["Object"], mapping.inputs["Vector"])
 
     n_macro = nt.nodes.new("ShaderNodeTexNoise")
     n_macro.inputs["Scale"].default_value = scale
     n_macro.inputs["Detail"].default_value = 10.0
-    n_macro.inputs["Roughness"].default_value = 0.68
+    n_macro.inputs["Roughness"].default_value = 0.65
     nt.links.new(mapping.outputs["Vector"], n_macro.inputs["Vector"])
+
+    wave = nt.nodes.new("ShaderNodeTexWave")
+    wave.wave_type = "BANDS"
+    wave.bands_direction = "Z"
+    wave.inputs["Scale"].default_value = scale * 0.95
+    wave.inputs["Distortion"].default_value = 4.2
+    wave.inputs["Detail"].default_value = 4.0
+    nt.links.new(tc.outputs["Object"], wave.inputs["Vector"])
+
+    strata_mix = nt.nodes.new("ShaderNodeMix")
+    strata_mix.data_type = "FLOAT"
+    strata_mix.inputs["Factor"].default_value = 0.38
+    nt.links.new(n_macro.outputs["Fac"], strata_mix.inputs["A"])
+    nt.links.new(wave.outputs["Fac"], strata_mix.inputs["B"])
 
     vor = nt.nodes.new("ShaderNodeTexVoronoi")
     vor.feature = "DISTANCE_TO_EDGE"
-    vor.inputs["Scale"].default_value = scale * 1.4
+    vor.inputs["Scale"].default_value = scale * 1.15
     nt.links.new(tc.outputs["Object"], vor.inputs["Vector"])
 
-    # Mix cracks into color
+    # Warm golden-ochre sandstone ramp
     ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position = 0.22
+    ramp.color_ramp.elements[0].position = 0.20
     ramp.color_ramp.elements[0].color = col_dark
-    ramp.color_ramp.elements[1].position = 0.78
+    ramp.color_ramp.elements[1].position = 0.80
     ramp.color_ramp.elements[1].color = col_light
-    nt.links.new(n_macro.outputs["Fac"], ramp.inputs["Fac"])
+    nt.links.new(strata_mix.outputs["Result"], ramp.inputs["Fac"])
 
+    # Subtle weathered fracture seams (no heavy dark cobweb lines)
     crack_ramp = nt.nodes.new("ShaderNodeValToRGB")
     crack_ramp.color_ramp.elements[0].position = 0.0
-    crack_ramp.color_ramp.elements[0].color = (0.35, 0.30, 0.25, 1.0)
-    crack_ramp.color_ramp.elements[1].position = 0.09
+    crack_ramp.color_ramp.elements[0].color = (0.52, 0.42, 0.30, 1.0)
+    crack_ramp.color_ramp.elements[1].position = 0.055
     crack_ramp.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
     nt.links.new(vor.outputs["Distance"], crack_ramp.inputs["Fac"])
 
     mix = nt.nodes.new("ShaderNodeMix")
     mix.data_type = "RGBA"
     mix.blend_type = "MULTIPLY"
-    mix.inputs["Factor"].default_value = 0.75
+    mix.inputs["Factor"].default_value = 0.55
     nt.links.new(ramp.outputs["Color"], mix.inputs["A"])
     nt.links.new(crack_ramp.outputs["Color"], mix.inputs["B"])
-    nt.links.new(mix.outputs["Result"], bsdf.inputs["Base Color"])
+
+    # Dusty warm tomb sand settling on upward-facing ledges
+    geom = nt.nodes.new("ShaderNodeNewGeometry")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(geom.outputs["Normal"], sep.inputs["Vector"])
+    dust_mask = nt.nodes.new("ShaderNodeMapRange")
+    dust_mask.clamp = True
+    dust_mask.inputs["From Min"].default_value = 0.45
+    dust_mask.inputs["From Max"].default_value = 0.92
+    dust_mask.inputs["To Min"].default_value = 0.0
+    dust_mask.inputs["To Max"].default_value = 0.48
+    nt.links.new(sep.outputs["Z"], dust_mask.inputs["Value"])
+
+    dust_mix = nt.nodes.new("ShaderNodeMix")
+    dust_mix.data_type = "RGBA"
+    nt.links.new(dust_mask.outputs["Result"], dust_mix.inputs["Factor"])
+    nt.links.new(mix.outputs["Result"], dust_mix.inputs["A"])
+    dust_mix.inputs["B"].default_value = (0.64, 0.46, 0.23, 1.0)
+    nt.links.new(dust_mix.outputs["Result"], bsdf.inputs["Base Color"])
 
     # Roughness variation (matte weathered stone 0.74..0.94)
     r_map = nt.nodes.new("ShaderNodeMapRange")

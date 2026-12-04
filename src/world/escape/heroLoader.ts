@@ -19,7 +19,8 @@ export type EscapeHeroAssetId =
   | 'broken_pillar_drums'
   | 'doorway_masonry'
   | 'sand_mounds'
-  | 'doorway_frame';
+  | 'doorway_frame'
+  | 'toppling_column';
 
 export const ESCAPE_HERO_BASE_URL = '/assets/escape';
 
@@ -73,6 +74,13 @@ export const ESCAPE_HERO_SPECS: readonly EscapeHeroAssetSpec[] = [
     albedo: 'maps/doorway_frame_albedo.png',
     normal: 'maps/doorway_frame_normal.png',
     orm: 'maps/doorway_frame_orm.png',
+  },
+  {
+    id: 'toppling_column',
+    glb: 'toppling_column.glb',
+    albedo: 'maps/toppling_column_albedo.png',
+    normal: 'maps/toppling_column_normal.png',
+    orm: 'maps/toppling_column_orm.png',
   },
 ] as const;
 
@@ -134,6 +142,8 @@ export interface EscapeHeroTargets {
   readonly rubbleBlocksMesh: THREE.InstancedMesh;
   readonly doorwayHeapMesh: THREE.Mesh;
   readonly sandConesMesh: THREE.Mesh;
+  readonly fallingKingMesh?: THREE.Mesh;
+  readonly fallenKingMesh?: THREE.Mesh;
 }
 
 async function loadPbrTexture(
@@ -264,6 +274,24 @@ export function applyEscapeHeroAsset(
       mesh.receiveShadow = true;
       tagHero(mesh);
       targets.group.add(mesh);
+      break;
+    }
+    case 'toppling_column': {
+      if (targets.fallingKingMesh) {
+        targets.fallingKingMesh.geometry = loaded.geometry;
+        targets.fallingKingMesh.material = loaded.material;
+        tagHero(targets.fallingKingMesh);
+      }
+      if (targets.fallenKingMesh) {
+        const laidGeo = loaded.geometry.clone();
+        laidGeo.rotateZ(-Math.PI * 0.5);
+        laidGeo.translate(-1.55, 0.08, 0.0);
+        targets.fallenKingMesh.geometry = laidGeo;
+        targets.fallenKingMesh.material = loaded.material;
+        tagHero(targets.fallenKingMesh);
+      }
+      const hollow = targets.group.getObjectByName('escape_fallen_king_hollow');
+      if (hollow) hollow.visible = false;
       break;
     }
   }
