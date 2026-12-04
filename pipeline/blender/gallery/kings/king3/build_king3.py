@@ -149,6 +149,14 @@ ARM_TAPER = float(os.environ.get("KING3_ARM_TAPER", "0.16"))       # the forearm
 ARM_SMOOTH_IT = int(os.environ.get("KING3_ARM_SMOOTH", "30"))      # Taubin steps on the shoulders' and the arms' skin (the hands not)
 ARMHOLE_L, ARMHOLE_R = _envf("KING3_ARMHOLE_L", 0.0967), _envf("KING3_ARMHOLE_R", 0.1047)   # H from the centre line: the robe's edge at the armhole, the viewer's left and right
 ARM_DEPTH = _envf("KING3_ARM_DEPTH", 0.72)                         # round 17: the upper arm's and the shoulder's depth (front to back) about the arm's bone, as a share of what it was
+RAYS_FLAT = os.environ.get("KING3_RAYS_FLAT", "1") != "0"   # round 20
+COLLAR_RISE = _envf("KING3_COLLAR_RISE", 0.014)        # H (round 20)
+HELMET_RIM_LIFT = _envf("KING3_RIM_LIFT", 0.004)      # H (round 20)
+HELMET_RIM_STEP = _envf("KING3_RIM_STEP", 0.007)      # H (round 20; was 0.014)
+# round 20 (point 3): the viewer's left shoulder's outer side moved out by row (H above the soles; the clay's outer edge
+# stood 0.1556 against the sheet's 0.1608 at row 0.64), in full from 0.150 H from the centre line outward, none nearer than 0.120 H
+SHOULDER_OUT_ROWS = (0.595, 0.615, 0.640, 0.660, 0.685)
+SHOULDER_OUT = {-1.0: tuple(_envf("KING3_SHOULDER_OUT", 1.35) * v for v in (0.0, 0.0050, 0.0055, 0.0040, 0.0)), 1.0: (0.0, 0.0, 0.0, 0.0, 0.0)}
 SHOULDER_TOP = os.environ.get("KING3_SHOULDER_TOP", "1") != "0"   # round 18: the outline's height across each shoulder fitted to the sheet's (measure_shoulder_top.py, shoulder_top.json)
 # round 18: the upper arm's inner edge, moved out from the robe, in H, by row (H above the soles): the viewer's left and right.
 # MEASURED on the sheet and on the round-17 still with maps, the same way on both (the gold run next to the outer edge): at
@@ -965,6 +973,18 @@ def build():
                 v.co.x += sg_ * w_ * d_ * H
                 moved_[sg_] = max(moved_[sg_], w_ * d_)
             ARM_STATS["inner_edge_moved_out_H(viewer_left, viewer_right)"] = [round(moved_[-1.0], 4), round(moved_[1.0], 4)]
+        moved_ = {-1.0: 0.0, 1.0: 0.0}
+        for v in sel:
+            sg_ = 1.0 if v.co.x > 0.0 else -1.0
+            zf, xf = v.co.z / H, abs(v.co.x) / H
+            d_ = float(np.interp(zf, SHOULDER_OUT_ROWS, SHOULDER_OUT[sg_], left=0.0, right=0.0))
+            if d_ <= 0.0:
+                continue
+            w_ = min(1.0, max(0.0, (xf - 0.120) / 0.030))
+            w_ = w_ * w_ * (3.0 - 2.0 * w_)
+            v.co.x += sg_ * w_ * d_ * H
+            moved_[sg_] = max(moved_[sg_], w_ * d_)
+        ARM_STATS["shoulder_outer_side_moved_out_H(viewer_left, viewer_right)"] = [round(moved_[-1.0], 4), round(moved_[1.0], 4)]
         if SHOULDER_TOP and os.path.exists(os.path.join(HERE_K3, "shoulder_top.json")):
             # round 18: the outline's height across each shoulder, column by column, brought to the sheet's. Each vertex of the
             # shoulder's skin is moved up by its column's difference: in full at the column's top, by nothing 0.05 H below
@@ -1264,10 +1284,14 @@ def build():
     # collar: a gold band up the neck from the robe's neck edge
     band_h = (T["collar_top"] - T["collar_bot"]) * H
     # (the sheet's collar is a thin gold rim on the neckline, no band up the neck)
+    # round 20 (point 3: "raise the collar 0.012 H"): the collar's top at the middle stood at 0.6763 against the sheet's
+    # 0.6883: the rim is now a low band, COLLAR_RISE higher, leaning in to the neck (it was a rim 0.004 H high)
+    cr_ = COLLAR_RISE * H
     rings.append(neck_loop(extra_r=0.001 * H, dz=0.0005 * H)); kinds.append(COLLAR)
-    rings.append(neck_loop(extra_r=-0.003 * H, dz=0.003 * H)); kinds.append(COLLAR)
-    rings.append(neck_loop(extra_r=-0.007 * H, dz=0.004 * H)); kinds.append(COLLAR)
-    rings.append(neck_loop(extra_r=-0.013 * H, dz=0.003 * H)); kinds.append(COLLAR)
+    rings.append(neck_loop(extra_r=-0.002 * H, dz=0.003 * H + 0.45 * cr_)); kinds.append(COLLAR)
+    rings.append(neck_loop(extra_r=-0.005 * H, dz=0.0035 * H + 0.85 * cr_)); kinds.append(COLLAR)
+    rings.append(neck_loop(extra_r=-0.009 * H, dz=0.004 * H + cr_)); kinds.append(COLLAR)
+    rings.append(neck_loop(extra_r=-0.014 * H, dz=0.003 * H + 0.9 * cr_)); kinds.append(COLLAR)
 
     # the robe is fitted to the trunk alone (the arms and hands pass outside it)
     bm_t = bm.copy()
@@ -1412,7 +1436,10 @@ def build():
     z_eq = (T["eyes"] + 0.012) * H
     z_top = T["helmet_top"] * H
     c = z_top - z_eq
-    z_brow, z_flap = T["brow_edge"] * H, T["flap_bottom"] * H
+    # round 20 (the lead's mail of Dec 3, 2026, 20:53 MST, point 2: "open/lift the helmet's front rim slightly"): the rim's
+    # front edge stands HELMET_RIM_LIFT higher, and the forehead goes back in under it over HELMET_RIM_STEP only (it was
+    # 0.014 H: a dark slot under the rim, which the face still read as the brow's shadow at 0.0217 H over the eyes' row)
+    z_brow, z_flap = (T["brow_edge"] + HELMET_RIM_LIFT) * H, T["flap_bottom"] * H
     th_f = math.asin(min(1.0, 0.5 * T["face_w"] * H / a))   # where the flap's front edge stands, from the front
     NH, NV = 72, 22
 
@@ -1508,7 +1535,7 @@ def build():
             w_in = 1.0
         else:
             k1 = min(1.0, max(0.0, (dth - (th_f - math.radians(16.0))) / math.radians(19.0)))
-            k2 = min(1.0, max(0.0, (zz - (z_brow - 0.014 * H)) / (0.017 * H)))
+            k2 = min(1.0, max(0.0, (zz - (z_brow - HELMET_RIM_STEP * H)) / ((HELMET_RIM_STEP + 0.003) * H)))
             w_in = max(k1 * k1 * (3 - 2 * k1), k2 * k2 * (3 - 2 * k2))
             if w_in <= 0.0:
                 continue
@@ -1669,6 +1696,9 @@ def build():
             pass
     crown_faces = new_faces_since(bm, n0)
     set_part(bm, crown_faces, CROWN)
+    # round 20 (point 3): the rays' faces are flat faces. Smooth shading across a blade's sharp outline bent its normals
+    # round to the sides, so that under the gold each ray read as a rod with one narrow light (0.0057 H against the
+    # sheet's 0.0128 at mid-length) though its outline held the breadth (0.0136 on the clay). Set on the object, below.
     kx = S["ray_span_w"] / (2.0 * T["crown_R"])       # the sheet's fan is a little narrower than it is high
     for v in set(v for f in crown_faces for v in f.verts):
         v.co.x *= kx
@@ -1767,6 +1797,18 @@ def build():
     col = bpy.data.collections.new("king3")
     bpy.context.scene.collection.children.link(col)
     ob = make_object_from_bmesh("king3_form", bm, col, smooth=True, recalc_normals=False)
+    pa_ = ob.data.attributes.get("part")
+    nflat_ = 0
+    if pa_ is not None and RAYS_FLAT:
+        vs_ = ob.data.vertices
+        for p_ in ob.data.polygons:
+            if pa_.data[p_.index].value != CROWN:
+                continue
+            rs_ = [math.hypot(vs_[i_].co.x / kx, vs_[i_].co.z - ccz) for i_ in p_.vertices]
+            if max(rs_) > 1.02 * Rd and min(rs_) > PLATE_FLAT_TO * Rd - 1e-4:
+                p_.use_smooth = False; nflat_ += 1
+        ob.data.update()
+    print("[king3] rays: %d flat faces" % nflat_)
     info = {"par": par, "k": k, "gl": list(gl), "gr": list(gr), "eye_z": eye_z / H, "head_c_y": head_c.y,
             "lm": {a_: list(b_) for a_, b_ in lm.items()}, "mace": {a_: list(b_) for a_, b_ in mace_info.items()},
             "spear": {a_: list(b_) for a_, b_ in spear_info.items()}, "neck_c_y": neck_c.y, "robe_cy": cy, "NT": NT,

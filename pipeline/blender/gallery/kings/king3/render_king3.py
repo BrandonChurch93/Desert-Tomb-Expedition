@@ -104,6 +104,10 @@ sc.view_settings.view_transform = "Standard"
 sc.view_settings.look = "None"
 sc.render.image_settings.file_format = "PNG"
 sc.render.image_settings.color_mode = "RGB"
+_b = os.environ.get("KING3_BORDER")   # working previews only (a measure on one part of the frame): "x0,x1,y0,y1" of the frame, y from below; the rest stays empty
+if _b:
+    sc.render.use_border, sc.render.use_crop_to_border = True, False
+    sc.render.border_min_x, sc.render.border_max_x, sc.render.border_min_y, sc.render.border_max_y = (float(v) for v in _b.split(","))
 sc.render.filepath = out
 bpy.ops.render.render(write_still=True)
 print("[king3] still", out)

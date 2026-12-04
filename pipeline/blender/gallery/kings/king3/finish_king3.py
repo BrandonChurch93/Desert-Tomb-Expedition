@@ -624,7 +624,7 @@ z_brow_line = eye_z + 0.0085 * H + 0.16 * (aX - 0.006 * H)         # the brows s
 tb = (Z - z_brow_line) / (0.0085 * H)                              # 0 at the brow's lower edge, 1 at its upper edge
 brow_m = sstep(0.006 * H, 0.010 * H, aX) * (1.0 - sstep(0.036 * H, 0.042 * H, aX)) * sstep(0.0, 0.15, tb) * (1.0 - sstep(0.85, 1.0, tb))
 brow_ridge = brow_m * (0.5 + 0.5 * np.cos(2 * math.pi * tb * 4.0))
-FACE_FURROW = float(os.environ.get("KING3_FACE_FURROW", "0.45"))   # round 19: the sheet's face is smooth beside ours (was 1.0)
+FACE_FURROW = float(os.environ.get("KING3_FACE_FURROW", "0.20"))   # round 19: the sheet's face is smooth beside ours (was 1.0, then 0.45); round 20: 0.20
 face_h = FACE_FURROW * (-fold * 0.0030 - frown * 0.0030 + brow_m * 0.0012 - brow_ridge * 0.0024)
 h += np.where(face_all, face_h, 0.0)
 
@@ -812,7 +812,7 @@ me.materials.append(m2)
 
 glb = os.path.join(OUT, "king3.glb")
 tris = export_glb(ob, glb)
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(WORK, "king3_maps.blend"))
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(WORK, os.environ.get("KING3_MAPS_BLEND", "king3_maps.blend")))   # the env: working trials only
 
 
 def entry(path, kind, extra=None):
