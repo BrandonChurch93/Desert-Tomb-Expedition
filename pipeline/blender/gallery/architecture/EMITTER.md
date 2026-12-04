@@ -278,3 +278,20 @@ the first kings 0.91 left and 0.81 right in the blue field, 0.83 and 0.73 in the
 
 STATED: the lift on the right wall is the picture's light put into the sheet, as the left wall's shade is; no flame
 lights one wall more than the other.
+
+## Follow-up 17: the pool on the soffit over each flame, the far floor's near fills (in work)
+
+MEASURED at `gallery.look` with `45391db`: the soffit within 0.6 m of the flames read L* 27.22 against `LOOK`'s 21.56
+(luminance 1.34 to 1.49 times `LOOK`'s over the flames of torches 2 and 3, 1.09 and 0.66 over torch 4's), between the
+flames 22.34 against 21.19. `LOOK`'s soffit is no lighter over a flame than between two.
+
+| light (height over the fire, radius, watts, reach, toward the aisle, along the hall) | torches | before |
+|---|---|---|
+| 2.00, 0.20, 12, 2.2, 0.90 (`ARCH_MAIN_W`) | all but 4 | 50 W |
+| 2.60, 0.12, 0, 1.1, 0.95 (`ARCH_INNER_W`) | all but 4 | 30 W: 0.4 m under the soffit, it drew a hot spot right over the flame |
+| -0.50, 0.25, 60 / 92 / 100, 5.0, 3.40, -3.00 / -6.15 / -9.65 | 4 | 32 / 82 / 100 W: the floor stood at 0.84 / 0.93 / 0.92 of `LOOK`'s luminance at z -86.1 to -89, to -93, to -97 |
+
+MEASURED in a trial at 256 texels with the four torches 2 and 3, at 30 W and 0 W: the sheets' soffit over the flames
+at 0.76 of what stood (0.71 to 0.81 by torch), between the flames at 0.97. STATED: 12 W is reckoned from that for
+0.66; the beams' inner faces, which the 30 W light was set for in follow-up 12, lose that light and are not measured
+by any row.

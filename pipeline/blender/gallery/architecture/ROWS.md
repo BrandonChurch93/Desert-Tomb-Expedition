@@ -637,3 +637,11 @@ In work; nothing here is called built. Take baked from 14:57 (bake13: sixteen to
 - Still under `LOOK`: the far floor, most at z -86.1 to -89 (0.84 of `LOOK`'s luminance; 0.93 and 0.92 beyond); upper
   walls, though each side alone is near (the row is the median of both walls behind the first kings together, and
   `LOOK`'s two sides are spread otherwise than ours). Still over: soffits over the flames 27.22 against 21.56.
+
+## Follow-up 17 (in work)
+
+- Main merged as it stood (logs only since the twelfth landing `b348fb5`). "Before" in this round's tables is
+  `45391db` as drawn for report 23.
+- No map is painted this round. Bake: the glows over the flames 12 W and 0 W (50 and 30 before); the far floor's
+  fills 60 / 92 / 100 W (table in `EMITTER.md`). Walls' shades, overhead shade and factor as they stood.
+- Not begun: a full bake with other kings' models (`ARCH_KINGS`); KTX2 and levels of detail (they wait, by the lead).
