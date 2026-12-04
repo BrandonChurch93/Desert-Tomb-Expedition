@@ -752,6 +752,12 @@ def main():
               f"upper edge {float(top_z.min() / H):.4f} to {float(top_z.max() / H):.4f} H")
         height = np.where(beard, keep * b_depth * b_marks, height)
         height = np.where(cheek, height + keep * b_depth * b_marks, height)
+        # follow-up 16, third bake (seen from the side with the normal map alone, unmarked: on the jaw's side the
+        # sheet's curls lay under the head's hammer grain and did not read). There each cell of the lattice now is a
+        # low round knob, 2.0 mm high (the shell's knobs of the mesh are 3.2 mm), with the sheet's curl on it, in
+        # place of the hammer grain; normal map only, no triangle. CHOSEN.
+        if fr_ear is not None:
+            height = np.where(jaw_side, keep * (0.0020 * dome + b_depth * b_marks), height)
         rough = np.where(beard | cheek, rough + keep * (0.08 * b_sp + 0.04 * b_ho), rough)
         gold_hollows = np.where(beard, 0.5 * keep * b_ho, gold_hollows)
     # Dec 3, 9:38 PM MT (the lead, follow-up 16, item 2: a sculpted moustache that flows into the beard). The band is
