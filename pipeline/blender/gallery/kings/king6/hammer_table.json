@@ -26,31 +26,31 @@
    "share_at_250_or_more": 0.0
   }
  },
- "king6_face_56.png (hall, face)": {
+ "king6_face_58.png (hall, face)": {
   "cheeks": {
    "pixels": 511,
-   "brightness_median": 59.3,
-   "grain": 0.0889,
-   "spread": 0.709,
-   "mirror_p995_over_median": 2.084,
+   "brightness_median": 71.4,
+   "grain": 0.079,
+   "spread": 0.599,
+   "mirror_p995_over_median": 1.87,
    "share_at_250_or_more": 0.0,
    "still_pixels_to_one_H": 5595.9
   },
   "forehead": {
    "pixels": 674,
-   "brightness_median": 48.9,
-   "grain": 0.1034,
-   "spread": 1.154,
-   "mirror_p995_over_median": 3.288,
+   "brightness_median": 57.2,
+   "grain": 0.0917,
+   "spread": 1.145,
+   "mirror_p995_over_median": 3.209,
    "share_at_250_or_more": 0.0,
    "still_pixels_to_one_H": 5552.8
   },
   "crown": {
    "pixels": 3099,
-   "brightness_median": 104.6,
-   "grain": 0.0813,
-   "spread": 1.494,
-   "mirror_p995_over_median": 2.236,
+   "brightness_median": 131.3,
+   "grain": 0.1273,
+   "spread": 0.637,
+   "mirror_p995_over_median": 1.776,
    "share_at_250_or_more": 0.0,
    "still_pixels_to_one_H": 5547.9
   }
@@ -82,30 +82,30 @@
    "share_at_250_or_more": 0.0
   }
  },
- "maps_52.png (front, maps)": {
+ "maps_51.png (front, maps)": {
   "pixels_to_one_H": 1311.0,
   "cheeks": {
    "pixels": 704,
-   "brightness_median": 202.6,
+   "brightness_median": 202.8,
    "grain": 0.03,
-   "spread": 0.178,
-   "mirror_p995_over_median": 1.206,
+   "spread": 0.177,
+   "mirror_p995_over_median": 1.207,
    "share_at_250_or_more": 0.0
   },
   "forehead": {
    "pixels": 847,
-   "brightness_median": 100.5,
-   "grain": 0.1009,
-   "spread": 0.853,
-   "mirror_p995_over_median": 1.8,
+   "brightness_median": 100.2,
+   "grain": 0.1054,
+   "spread": 0.857,
+   "mirror_p995_over_median": 1.809,
    "share_at_250_or_more": 0.0
   },
   "crown": {
    "pixels": 3234,
    "brightness_median": 157.1,
-   "grain": 0.1172,
-   "spread": 0.428,
-   "mirror_p995_over_median": 1.407,
+   "grain": 0.1154,
+   "spread": 0.422,
+   "mirror_p995_over_median": 1.392,
    "share_at_250_or_more": 0.0
   }
  }
