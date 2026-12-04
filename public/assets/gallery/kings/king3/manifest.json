@@ -14,9 +14,9 @@
    "path": "public/assets/gallery/kings/king3/king3.glb",
    "partId": "gallery.gold-kings-eight-designs",
    "kind": "model",
-   "bytes": 2144808,
-   "sha256": "0555916e050c251d68db8bc23e201c587abd149769bbc2c0c5d1b29f8e832ce8",
-   "triangles": 44042
+   "bytes": 2160136,
+   "sha256": "6fb2785b21efc1621be5bbfb6e36cdbadd7bf43999df99c9e083bf4922e7e184",
+   "triangles": 44130
   },
   {
    "path": "public/assets/gallery/kings/king3/maps/king3_albedo.png",
