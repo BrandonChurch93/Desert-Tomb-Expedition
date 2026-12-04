@@ -36,8 +36,8 @@ export interface KingFireSheetSpec {
 }
 
 export interface InWorkKingSpec {
-  readonly id: 'king7' | 'king6' | 'king2' | 'king3' | 'king4' | 'king8';
-  readonly slot: 'right_1' | 'left_2' | 'right_2' | 'left_3' | 'left_4' | 'right_3';
+  readonly id: 'king7' | 'king6' | 'king2' | 'king3' | 'king4' | 'king8' | 'king5';
+  readonly slot: 'right_1' | 'left_2' | 'right_2' | 'left_3' | 'left_4' | 'right_3' | 'right_4';
   readonly label: string;
   readonly sourceBranch: string;
   readonly sourceCommit: string;
@@ -178,6 +178,31 @@ export const IN_WORK_KINGS: readonly InWorkKingSpec[] = [
     ],
     captureCenter: [3.7, -1.05, -82.4],
     stagingClipBox: [3.05, 4.45, -2.85, 0.9, -83.1, -81.7],
+  },
+  {
+    id: 'king5',
+    slot: 'right_4',
+    label: 'Gold king, right 4: King 5 (T-E, first/leftmost figure)',
+    sourceBranch: 'origin/agent/king5-mpfb',
+    sourceCommit: 'e33b814',
+    glb: 'king5/king5.glb',
+    albedo: 'king5/maps/king5_albedo.png',
+    normal: 'king5/maps/king5_normal.png',
+    orm: 'king5/maps/king5_orm.png',
+    fireSheets: [
+      { file: 'king5/fires_right_4.png', metaFile: 'king5/fires_right_4.json', torchIndex: 10 },
+      { file: 'king5/fires_right_5.png', metaFile: 'king5/fires_right_5.json', torchIndex: 11 },
+      { file: 'king5/fires_left_4.png', metaFile: 'king5/fires_left_4.json', torchIndex: 2 },
+      { file: 'king5/fires_left_5.png', metaFile: 'king5/fires_left_5.json', torchIndex: 3 },
+    ],
+    captureCenter: [3.7, -1.05, -85.9],
+    stagingClipBox: [3.05, 4.45, -2.85, 0.9, -86.6, -85.2],
+    localOriginPlacement: {
+      base: [GALLERY_KING_X, GALLERY_KING_Y - 1.75, GALLERY_KING_Z[3]!],
+      turnYDeg: -90,
+      tiltZDeg: 0,
+      offsetM: [0, 0, 0],
+    },
   },
 ];
 

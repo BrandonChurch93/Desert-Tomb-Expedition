@@ -1,0 +1,42 @@
+{
+  "group": "fires",
+  "fireId": "right_5",
+  "fireIndex": 11,
+  "firePosition": [
+    3.4,
+    -1.0,
+    -87.85
+  ],
+  "encoding": "rgbm_pow4",
+  "power": 4,
+  "range": 6.091854572296143,
+  "premultiplyAlpha": false,
+  "width": 1024,
+  "height": 1024,
+  "cyclesSamples": 64,
+  "emitter": "flame",
+  "lightWatts": 500.0,
+  "lightColor": [
+    1.0,
+    0.6,
+    0.27
+  ],
+  "indirectClamp": 6.0,
+  "diffuseBounces": 4,
+  "bakeSeconds": 51.76,
+  "blockers": "world/layout.json Area 7: floor, walls, pillars, plinths, ceiling and beams as plain diffuse boxes and cylinders",
+  "kingPlaced": "upright on plinth left 4, tilt_z_deg 0.0",
+  "closedOffTexelsFilled": {
+    "sumBelow": 0.03,
+    "grownTexels": 2,
+    "reachTexels": 6,
+    "texels": 181902
+  },
+  "stats": {
+    "peak": 6.091854572296143,
+    "mean": 0.3938429653644562,
+    "nonzero_fraction": 0.7888288497924805,
+    "bytes_exact": true,
+    "max_abs_err_over_peak": 0.0018357775768325436
+  }
+}

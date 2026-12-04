@@ -36,10 +36,10 @@
    "file": "pack_0.png",
    "channel": 0,
    "range": 12.0,
-   "mean": 0.043393,
-   "litShare": 0.1896,
-   "peakBeforeClip": 209.951,
-   "bakeSeconds": 47.5
+   "mean": 0.042494,
+   "litShare": 0.1894,
+   "peakBeforeClip": 210.23,
+   "bakeSeconds": 46.7
   },
   {
    "id": "torch_left_3",
@@ -53,10 +53,10 @@
    "file": "pack_0.png",
    "channel": 1,
    "range": 12.0,
-   "mean": 0.040653,
-   "litShare": 0.2191,
-   "peakBeforeClip": 188.592,
-   "bakeSeconds": 46.3
+   "mean": 0.040068,
+   "litShare": 0.2186,
+   "peakBeforeClip": 188.437,
+   "bakeSeconds": 45.2
   },
   {
    "id": "torch_left_4",
@@ -70,10 +70,10 @@
    "file": "pack_0.png",
    "channel": 2,
    "range": 12.0,
-   "mean": 0.042255,
-   "litShare": 0.2741,
-   "peakBeforeClip": 195.762,
-   "bakeSeconds": 48.0
+   "mean": 0.04337,
+   "litShare": 0.2864,
+   "peakBeforeClip": 195.778,
+   "bakeSeconds": 45.9
   },
   {
    "id": "torch_left_5",
@@ -87,10 +87,10 @@
    "file": "pack_1.png",
    "channel": 2,
    "range": 12.0,
-   "mean": 0.040728,
-   "litShare": 0.2424,
-   "peakBeforeClip": 201.217,
-   "bakeSeconds": 46.4
+   "mean": 0.040052,
+   "litShare": 0.2414,
+   "peakBeforeClip": 202.12,
+   "bakeSeconds": 45.1
   },
   {
    "id": "torch_left_6",
@@ -104,10 +104,10 @@
    "file": "pack_2.png",
    "channel": 0,
    "range": 12.0,
-   "mean": 0.040961,
-   "litShare": 0.2373,
-   "peakBeforeClip": 197.523,
-   "bakeSeconds": 45.9
+   "mean": 0.040313,
+   "litShare": 0.2366,
+   "peakBeforeClip": 197.511,
+   "bakeSeconds": 45.5
   },
   {
    "id": "torch_left_7",
@@ -121,10 +121,10 @@
    "file": "pack_2.png",
    "channel": 1,
    "range": 12.0,
-   "mean": 0.040619,
-   "litShare": 0.2199,
-   "peakBeforeClip": 198.044,
-   "bakeSeconds": 48.3
+   "mean": 0.039964,
+   "litShare": 0.2194,
+   "peakBeforeClip": 198.258,
+   "bakeSeconds": 45.3
   },
   {
    "id": "torch_left_8",
@@ -138,10 +138,10 @@
    "file": "pack_3.png",
    "channel": 0,
    "range": 12.0,
-   "mean": 0.040845,
-   "litShare": 0.1954,
-   "peakBeforeClip": 199.276,
-   "bakeSeconds": 46.9
+   "mean": 0.040203,
+   "litShare": 0.1948,
+   "peakBeforeClip": 199.024,
+   "bakeSeconds": 45.4
   },
   {
    "id": "torch_left_9",
@@ -155,10 +155,10 @@
    "file": "pack_3.png",
    "channel": 1,
    "range": 12.0,
-   "mean": 0.044028,
-   "litShare": 0.1678,
-   "peakBeforeClip": 195.531,
-   "bakeSeconds": 46.3
+   "mean": 0.043403,
+   "litShare": 0.1672,
+   "peakBeforeClip": 195.216,
+   "bakeSeconds": 45.1
   },
   {
    "id": "torch_right_2",
@@ -172,10 +172,10 @@
    "file": "pack_0.png",
    "channel": 3,
    "range": 12.0,
-   "mean": 0.042327,
-   "litShare": 0.1892,
-   "peakBeforeClip": 200.702,
-   "bakeSeconds": 47.5
+   "mean": 0.042087,
+   "litShare": 0.1906,
+   "peakBeforeClip": 201.022,
+   "bakeSeconds": 46.9
   },
   {
    "id": "torch_right_3",
@@ -189,10 +189,10 @@
    "file": "pack_1.png",
    "channel": 0,
    "range": 12.0,
-   "mean": 0.040473,
-   "litShare": 0.2191,
-   "peakBeforeClip": 196.171,
-   "bakeSeconds": 46.3
+   "mean": 0.039788,
+   "litShare": 0.2184,
+   "peakBeforeClip": 195.672,
+   "bakeSeconds": 45.1
   },
   {
    "id": "torch_right_4",
@@ -206,10 +206,10 @@
    "file": "pack_1.png",
    "channel": 1,
    "range": 12.0,
-   "mean": 0.042061,
-   "litShare": 0.2739,
-   "peakBeforeClip": 192.836,
-   "bakeSeconds": 48.4
+   "mean": 0.043107,
+   "litShare": 0.2864,
+   "peakBeforeClip": 195.562,
+   "bakeSeconds": 46.0
   },
   {
    "id": "torch_right_5",
@@ -223,10 +223,10 @@
    "file": "pack_1.png",
    "channel": 3,
    "range": 12.0,
-   "mean": 0.040985,
-   "litShare": 0.2423,
-   "peakBeforeClip": 191.301,
-   "bakeSeconds": 46.3
+   "mean": 0.040406,
+   "litShare": 0.2415,
+   "peakBeforeClip": 191.654,
+   "bakeSeconds": 45.2
   },
   {
    "id": "torch_right_6",
@@ -240,10 +240,10 @@
    "file": "pack_2.png",
    "channel": 2,
    "range": 12.0,
-   "mean": 0.040615,
-   "litShare": 0.2366,
-   "peakBeforeClip": 188.368,
-   "bakeSeconds": 46.5
+   "mean": 0.03996,
+   "litShare": 0.2359,
+   "peakBeforeClip": 188.338,
+   "bakeSeconds": 44.9
   },
   {
    "id": "torch_right_7",
@@ -257,10 +257,10 @@
    "file": "pack_2.png",
    "channel": 3,
    "range": 12.0,
-   "mean": 0.040579,
-   "litShare": 0.22,
-   "peakBeforeClip": 195.609,
-   "bakeSeconds": 46.6
+   "mean": 0.03985,
+   "litShare": 0.2194,
+   "peakBeforeClip": 195.234,
+   "bakeSeconds": 44.9
   },
   {
    "id": "torch_right_8",
@@ -274,10 +274,10 @@
    "file": "pack_3.png",
    "channel": 2,
    "range": 12.0,
-   "mean": 0.041154,
-   "litShare": 0.1953,
-   "peakBeforeClip": 192.796,
-   "bakeSeconds": 46.3
+   "mean": 0.040494,
+   "litShare": 0.1948,
+   "peakBeforeClip": 193.031,
+   "bakeSeconds": 45.2
   },
   {
    "id": "torch_right_9",
@@ -291,10 +291,10 @@
    "file": "pack_3.png",
    "channel": 3,
    "range": 12.0,
-   "mean": 0.041992,
-   "litShare": 0.1675,
-   "peakBeforeClip": 193.826,
-   "bakeSeconds": 45.9
+   "mean": 0.041357,
+   "litShare": 0.167,
+   "peakBeforeClip": 194.254,
+   "bakeSeconds": 44.7
   }
  ]
 }
