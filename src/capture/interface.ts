@@ -43,6 +43,8 @@ export function frameInterface(engine: Engine) {
     ) => engine.setCamera(pos, lookAt, vfovDeg),
     /** Deterministic first-person hands stride bob, wrist sway, and torch flicker (seconds). */
     setHandsMotion: (phaseS: number) => engine.setHandsMotion(phaseS),
+    /** Mount or unmount first-person explorer hands with lit Hero Torch (left) and Forged Pry Bar (right). */
+    setHandsMounted: (mounted: boolean, phaseS?: number) => engine.setHandsMounted(mounted, phaseS),
     /** Start a performer-driven clip stepped through real walking, grabbing, and tool simulation. */
     startPerformerClip: (
       clipName?: 'human-motion' | 'camp-motion',
