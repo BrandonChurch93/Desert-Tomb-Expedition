@@ -865,7 +865,7 @@ none
 
 ## Open items
 
-- The lead's disk: 20 GB, 2.0 GB free at 12:57 AM MT, Dec 4 after pruning 581.7 MB of superseded round PNGs & delivered attach copies; planning untouched.
+- The lead's disk: 20 GB, 890M free at 8:29 AM MT, Dec 4 after pruning 895 MB (delivered attach copies, completed blind-review copies, dist/); planning untouched.
 - The picture generator's row of `ASSETS.md` holds UNKNOWN ("Tool record"). If it still does when a review stop is first delivered, the block of that stop names it in one line, with no question.
 - Addendum 006, rule 14: the walk table's rows of its rules 11 and 12, and the check of cues never bought, stand on `agent/walk-cues-006` (`bbfeb1b`), not on `main`; open until that branch is read and taken.
 - Addendum 006, rule 16: each status until the bay is whole shows the bay's newest still at the look view with `LOOK` as a file of its own, named work in progress, and says in one line what is missing.
@@ -1823,6 +1823,7 @@ none
   - 8:13 AM MT: merged Task 42 (00ef0f61, unified r10: 531/531 tests, gate 27 PASS/0 FAIL, dE 7.28/6.17 & 8.34/7.06, king7 0mm gap, 3.5m kings); spawning 2 blind reviewers; Status 86.
   - 8:16 AM MT: r10 blind reviews (00ef0f61): both 6.0/10 vs S08 (up from 5.5), 4.5-5.0 standalone (4-5 severe faults); dE 7.28/6.17 & 8.34/7.06; starting rule-16 1-king method (king7 Take 1) + r11 stone/fire.
   - 8:28 AM MT: merged Gallery stone/sand r11 (ab1ef0e: irregular sand-filled limestone pavers & warm sandstone plinths, test 12-box dE 6.59 record); waiting on king7 Take 1 & fire/air/rubble r11.
+  - 8:29 AM MT: Disk cleanup (Rule 10): pruned delivered attach copies, completed blind-review cp duplicates & dist/, freeing ~895 MB (890M free); planning untouched.
 
 ## From planning (Dec 1, 2026)
 
