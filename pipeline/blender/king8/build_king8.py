@@ -150,11 +150,11 @@ def _apply_mpfb_targets_king8(basemesh):
     from bl_ext.user_default.mpfb.services.locationservice import LocationService
     from bl_ext.user_default.mpfb.services.targetservice import TargetService
 
-    # Youthful, serene, idealized royal figure (in MPFB age=0.44 is ~20yo young adult, age=0.5 is ~25yo)
-    HumanObjectProperties.set_value("gender", 0.58, entity_reference=basemesh)
+    # Youthful, serene, idealized royal figure (slim youthful cheeks/jaw, open almond eyes, clean neck)
+    HumanObjectProperties.set_value("gender", 0.54, entity_reference=basemesh)
     HumanObjectProperties.set_value("age", 0.44, entity_reference=basemesh)
-    HumanObjectProperties.set_value("muscle", 0.36, entity_reference=basemesh)
-    HumanObjectProperties.set_value("weight", 0.44, entity_reference=basemesh)
+    HumanObjectProperties.set_value("muscle", 0.34, entity_reference=basemesh)
+    HumanObjectProperties.set_value("weight", 0.34, entity_reference=basemesh)
     HumanObjectProperties.set_value("proportions", 0.50, entity_reference=basemesh)
     HumanObjectProperties.set_value("height", 0.50, entity_reference=basemesh)
     HumanObjectProperties.set_value("african", 0.45, entity_reference=basemesh)
@@ -164,34 +164,36 @@ def _apply_mpfb_targets_king8(basemesh):
 
     targets_dir = LocationService.get_mpfb_data("targets")
     face_targets = [
-        ("head/head-oval.target.gz", 0.42),
-        ("head/head-round.target.gz", 0.22),
-        ("head/head-scale-horiz-incr.target.gz", 0.24),
-        ("head/head-scale-vert-incr.target.gz", 0.18),
-        ("head/head-scale-depth-incr.target.gz", 0.22),
-        ("neck/neck-scale-vert-incr.target.gz", 0.12),
-        ("eyebrows/eyebrows-trans-forward.target.gz", 0.35),
-        ("eyes/l-eye-scale-incr.target.gz", 0.38),
-        ("eyes/r-eye-scale-incr.target.gz", 0.38),
-        ("eyes/l-eye-height1-incr.target.gz", 0.45),
-        ("eyes/r-eye-height1-incr.target.gz", 0.45),
-        ("eyes/l-eye-height2-incr.target.gz", 0.50),
-        ("eyes/r-eye-height2-incr.target.gz", 0.50),
-        ("eyes/l-eye-bag-decr.target.gz", 0.65),
-        ("eyes/r-eye-bag-decr.target.gz", 0.65),
-        ("cheek/l-cheek-volume-incr.target.gz", 0.35),
-        ("cheek/r-cheek-volume-incr.target.gz", 0.35),
-        ("cheek/l-cheek-bones-incr.target.gz", 0.22),
-        ("cheek/r-cheek-bones-incr.target.gz", 0.22),
-        ("nose/nose-bridge-height-incr.target.gz", 0.22),
-        ("nose/nose-width2-incr.target.gz", 0.12),
-        ("mouth/mouth-scale-vert-incr.target.gz", 0.26),
-        ("mouth/mouth-cupidsbow-incr.target.gz", 0.42),
-        ("mouth/mouth-lowerlip-height-incr.target.gz", 0.28),
-        ("mouth/mouth-upperlip-height-incr.target.gz", 0.26),
-        ("mouth/mouth-lowerlip-ext-incr.target.gz", 0.28),
-        ("mouth/mouth-upperlip-ext-incr.target.gz", 0.28),
-        ("chin/chin-width-decr.target.gz", 0.15),
+        ("head/head-oval.target.gz", 0.56),
+        ("head/head-scale-horiz-decr.target.gz", 0.10),
+        ("head/head-scale-vert-incr.target.gz", 0.16),
+        ("head/head-scale-depth-incr.target.gz", 0.14),
+        ("neck/neck-scale-vert-incr.target.gz", 0.30),
+        ("neck/neck-scale-horiz-decr.target.gz", 0.16),
+        ("eyebrows/eyebrows-trans-forward.target.gz", 0.42),
+        ("eyebrows/eyebrows-trans-up.target.gz", 0.25),
+        ("eyebrows/eyebrows-angle-up.target.gz", 0.22),
+        ("eyes/l-eye-scale-incr.target.gz", 0.48),
+        ("eyes/r-eye-scale-incr.target.gz", 0.48),
+        ("eyes/l-eye-height1-incr.target.gz", 0.65),
+        ("eyes/r-eye-height1-incr.target.gz", 0.65),
+        ("eyes/l-eye-height2-incr.target.gz", 0.72),
+        ("eyes/r-eye-height2-incr.target.gz", 0.72),
+        ("eyes/l-eye-bag-decr.target.gz", 0.75),
+        ("eyes/r-eye-bag-decr.target.gz", 0.75),
+        ("cheek/l-cheek-volume-decr.target.gz", 0.18),
+        ("cheek/r-cheek-volume-decr.target.gz", 0.18),
+        ("cheek/l-cheek-bones-incr.target.gz", 0.26),
+        ("cheek/r-cheek-bones-incr.target.gz", 0.26),
+        ("nose/nose-bridge-height-incr.target.gz", 0.26),
+        ("nose/nose-width2-decr.target.gz", 0.10),
+        ("mouth/mouth-scale-vert-incr.target.gz", 0.22),
+        ("mouth/mouth-cupidsbow-incr.target.gz", 0.46),
+        ("mouth/mouth-lowerlip-height-incr.target.gz", 0.24),
+        ("mouth/mouth-upperlip-height-incr.target.gz", 0.22),
+        ("mouth/mouth-lowerlip-ext-incr.target.gz", 0.24),
+        ("mouth/mouth-upperlip-ext-incr.target.gz", 0.24),
+        ("chin/chin-width-decr.target.gz", 0.24),
     ]
     loaded = 0
     for rel_path, weight in face_targets:
@@ -325,8 +327,8 @@ def _build_robe_and_panel(bm, H, lm):
         (2.260, 0.448, 0.268, 0.260),  # ribcage
         (2.440, 0.455, 0.250, 0.244),  # upper chest
         (2.550, 0.420, 0.225, 0.220),  # rounded shoulder curve
-        (2.625, 0.330, 0.190, 0.188),  # smooth trapezius slope
-        (2.675, 0.185, 0.160, 0.160),  # neck opening (meets collar)
+        (2.610, 0.320, 0.188, 0.186),  # smooth trapezius slope
+        (2.642, 0.178, 0.158, 0.158),  # neck opening (meets flat collar cleanly)
     ]
 
     segs = 48
@@ -379,9 +381,9 @@ def _build_robe_and_panel(bm, H, lm):
         cuff_start = wr - wr_dir * 0.045
 
         # Control points for a single smooth quadratic-rounded elbow curve (total width ~1.00 m matching layout.json)
-        p_sh_in = Vector((sgn * 0.27, -0.02, 2.52))
-        p_sh_out = Vector((sgn * 0.36, -0.04, 2.43))
-        p_arm_mid = Vector((sgn * 0.395, -0.08, 2.25))
+        p_sh_in = Vector((sgn * 0.27, -0.02, 2.48))
+        p_sh_out = Vector((sgn * 0.36, -0.04, 2.40))
+        p_arm_mid = Vector((sgn * 0.395, -0.08, 2.24))
         p_el_pre = Vector((sgn * 0.395, -0.13, 2.12))
         p_el = Vector((sgn * 0.37, -0.18, 2.05))
         p_el_post = el.lerp(cuff_start, 0.22) + Vector((0.0, -0.025, -0.01))
@@ -389,25 +391,25 @@ def _build_robe_and_panel(bm, H, lm):
         p_fore_end = cuff_start
 
         sleeve_pts = [p_sh_in, p_sh_out, p_arm_mid, p_el_pre, p_el, p_el_post, p_fore_mid, p_fore_end]
-        sleeve_rads = [0.128, 0.122, 0.110, 0.102, 0.096, 0.092, 0.084, 0.076]
+        sleeve_rads = [0.124, 0.118, 0.105, 0.096, 0.088, 0.082, 0.074, 0.066]
         _append_tube(bm, sleeve_pts, sleeve_rads, segs=24, mat_idx=1, cap_start=True, cap_end=True)
 
-        # Wrist cuff (gold rims + alternating turquoise/red inlay segments)
-        cuff_end = wr + wr_dir * 0.032
+        # Wrist cuff (slim gold rims + flat alternating turquoise/red inlay segments)
+        cuff_end = wr + wr_dir * 0.028
         cuff_mid1 = cuff_start.lerp(cuff_end, 0.18)
         cuff_mid2 = cuff_start.lerp(cuff_end, 0.82)
-        _append_tube(bm, [cuff_start, cuff_mid1], [0.084, 0.086], segs=24, mat_idx=0, cap_start=True, cap_end=True)
-        _append_tube(bm, [cuff_mid2, cuff_end], [0.084, 0.080], segs=24, mat_idx=0, cap_start=True, cap_end=True)
+        _append_tube(bm, [cuff_start, cuff_mid1], [0.073, 0.075], segs=24, mat_idx=0, cap_start=True, cap_end=True)
+        _append_tube(bm, [cuff_mid2, cuff_end], [0.073, 0.070], segs=24, mat_idx=0, cap_start=True, cap_end=True)
         # Inlaid band between rims
         ref = Vector((0, 0, 1)) if abs(wr_dir.z) < 0.85 else Vector((1, 0, 0))
         cu = wr_dir.cross(ref).normalized()
         cv = wr_dir.cross(cu).normalized()
-        n_seg = 12
+        n_seg = 14
         for k in range(n_seg):
             a0 = 2.0 * math.pi * k / n_seg
-            a1 = 2.0 * math.pi * (k + 0.82) / n_seg
+            a1 = 2.0 * math.pi * (k + 0.84) / n_seg
             mat_i = 2 if (k % 2 == 0) else 3
-            r_in, r_out = 0.078, 0.085
+            r_in, r_out = 0.068, 0.0735
             p00 = cuff_mid1 + (cu * math.cos(a0) + cv * math.sin(a0)) * r_out
             p01 = cuff_mid1 + (cu * math.cos(a1) + cv * math.sin(a1)) * r_out
             p10 = cuff_mid2 + (cu * math.cos(a0) + cv * math.sin(a0)) * r_out
@@ -425,15 +427,16 @@ def _build_robe_and_panel(bm, H, lm):
                     pass
 
     # Central vertical inlaid panel running down the exact front center of the robe (x=0)
-    # From z=2.04 m (just under crossed arms) all the way down over the feet to z=0.015 m
-    panel_z_top = 2.06
-    panel_z_bot = 0.018
-    panel_half_w = 0.062
-    rail_w = 0.014
-    proud = 0.010
+    # Narrower, flat low-relief panel matching T-E: thin gold border rails + crisp flat rectangular
+    # turquoise / carnelian / lapis inlays separated by thin horizontal gold bars.
+    panel_z_top = 2.08
+    panel_z_bot = 0.015
+    panel_half_w = 0.044
+    rail_w = 0.008
+    proud = 0.0045
 
-    # Two raised gold side rails
-    n_rail_steps = 44
+    # Two thin raised gold outer border strips
+    n_rail_steps = 48
     for sgn in (-1.0, 1.0):
         x_in = sgn * (panel_half_w - rail_w)
         x_out = sgn * panel_half_w
@@ -442,7 +445,7 @@ def _build_robe_and_panel(bm, H, lm):
             z = panel_z_bot + (panel_z_top - panel_z_bot) * (i / n_rail_steps)
             y_surf = robe_front_y(z, x_out)
             y_front = y_surf - proud
-            y_back = y_surf + 0.014
+            y_back = y_surf + 0.010
             if sgn > 0:
                 ring = [Vector((x_in, y_front, z)), Vector((x_out, y_front, z)),
                         Vector((x_out, y_back, z)), Vector((x_in, y_back, z))]
@@ -452,58 +455,60 @@ def _build_robe_and_panel(bm, H, lm):
             rail_rings.append(ring)
         _append_loft(bm, rail_rings, mat_idx=0, cap_bottom=True, cap_top=True)
 
-    # Gold backing strip behind the inlaid blocks
+    # Flush gold backing strip (creates the thin horizontal gold divider bars between stones)
     back_rings = []
     for i in range(n_rail_steps + 1):
         z = panel_z_bot + (panel_z_top - panel_z_bot) * (i / n_rail_steps)
         y_surf = robe_front_y(z, 0.0)
-        y_f = y_surf - proud * 0.55
-        y_b = y_surf + 0.014
-        hw = panel_half_w - rail_w * 0.5
+        y_f = y_surf - proud * 0.72
+        y_b = y_surf + 0.010
+        hw = panel_half_w - rail_w * 0.4
         back_rings.append([Vector((-hw, y_f, z)), Vector((hw, y_f, z)),
                            Vector((hw, y_b, z)), Vector((-hw, y_b, z))])
     _append_loft(bm, back_rings, mat_idx=0, cap_bottom=True, cap_top=True)
 
-    # Alternating turquoise (mat 2) and carnelian red (mat 3) rectangular inlaid stones
-    n_blocks = 26
+    # Crisp flat rectangular inlaid plaques cycling turquoise (2), carnelian red (3), lapis (4)
+    n_blocks = 30
     dz = (panel_z_top - panel_z_bot) / n_blocks
-    block_hw = panel_half_w - rail_w - 0.004
+    block_hw = panel_half_w - rail_w - 0.0025
+    inlay_cycle = (2, 3, 2, 4, 3, 2)
     for b in range(n_blocks):
-        zb0 = panel_z_bot + b * dz + 0.008
-        zb1 = panel_z_bot + (b + 1) * dz - 0.008
+        zb0 = panel_z_bot + b * dz + 0.0065
+        zb1 = panel_z_bot + (b + 1) * dz - 0.0065
         if zb1 <= zb0:
             continue
-        mat_i = 2 if (b % 2 == 0) else 3
+        mat_i = inlay_cycle[b % len(inlay_cycle)]
         y0 = robe_front_y(zb0, 0.0)
         y1 = robe_front_y(zb1, 0.0)
-        r0 = [Vector((-block_hw, y0 - proud * 0.95, zb0)), Vector((block_hw, y0 - proud * 0.95, zb0)),
-              Vector((block_hw, y0 + 0.006, zb0)), Vector((-block_hw, y0 + 0.006, zb0))]
-        r1 = [Vector((-block_hw, y1 - proud * 0.95, zb1)), Vector((block_hw, y1 - proud * 0.95, zb1)),
-              Vector((block_hw, y1 + 0.006, zb1)), Vector((-block_hw, y1 + 0.006, zb1))]
+        # Flat crisp plaque (only 0.0042 m proud, flush with rails — no rounded pillow look)
+        r0 = [Vector((-block_hw, y0 - proud * 0.94, zb0)), Vector((block_hw, y0 - proud * 0.94, zb0)),
+              Vector((block_hw, y0 + 0.005, zb0)), Vector((-block_hw, y0 + 0.005, zb0))]
+        r1 = [Vector((-block_hw, y1 - proud * 0.94, zb1)), Vector((block_hw, y1 - proud * 0.94, zb1)),
+              Vector((block_hw, y1 + 0.005, zb1)), Vector((-block_hw, y1 + 0.005, zb1))]
         _append_loft(bm, [r0, r1], mat_idx=mat_i, cap_bottom=True, cap_top=True)
 
 
 def _build_collar(bm, lm):
-    """Build King 8's crisp narrow royal collar band (gold rims + alternating turquoise & red stones)."""
-    neck_c = Vector((0.0, lm["neck_01_head"].y * 0.65 - 0.015, 2.685))
-    rx, ry = 0.195, 0.180
-    # Upper and lower gold torus-like rings
-    for z_off, rad in ((-0.028, 0.014), (+0.028, 0.014)):
+    """Build King 8's flat, refined royal collar hugging the collarbone below a clean slender neck."""
+    neck_c = Vector((0.0, lm["neck_01_head"].y * 0.65 - 0.012, 2.648))
+    rx, ry = 0.188, 0.172
+    # Thin, flat gold upper and lower rims
+    for z_off, rad in ((-0.020, 0.0085), (+0.020, 0.0085)):
         pts = []
-        for i in range(36):
-            a = 2.0 * math.pi * i / 36
+        for i in range(40):
+            a = 2.0 * math.pi * i / 40
             pts.append(Vector((neck_c.x + rx * math.cos(a), neck_c.y + ry * math.sin(a), neck_c.z + z_off)))
         pts.append(pts[0])
         _append_tube(bm, pts, [rad] * len(pts), segs=10, mat_idx=0, cap_start=False, cap_end=False)
 
-    # Alternating inlaid stones around the collar band
-    n_stones = 22
+    # Flush flat alternating turquoise & carnelian inlaid stones
+    n_stones = 26
     for k in range(n_stones):
         a0 = 2.0 * math.pi * k / n_stones
-        a1 = 2.0 * math.pi * (k + 0.80) / n_stones
+        a1 = 2.0 * math.pi * (k + 0.84) / n_stones
         mat_i = 2 if (k % 2 == 0) else 3
-        r_in_s, r_out_s = 0.92, 1.06
-        z0, z1 = neck_c.z - 0.022, neck_c.z + 0.022
+        r_in_s, r_out_s = 0.94, 1.025
+        z0, z1 = neck_c.z - 0.017, neck_c.z + 0.017
         r_bot = [
             Vector((neck_c.x + rx * r_out_s * math.cos(a0), neck_c.y + ry * r_out_s * math.sin(a0), z0)),
             Vector((neck_c.x + rx * r_out_s * math.cos(a1), neck_c.y + ry * r_out_s * math.sin(a1), z0)),
@@ -606,32 +611,35 @@ def _build_cap_spire_and_braid(bm, H, head_bounds):
         spire_rings.append(ring)
     _append_loft(bm, spire_rings, mat_idx=0, cap_bottom=True, cap_top=True)
 
-    # 5. Braided gold youth sidelock tucked cleanly behind right ear & resting flush over right shoulder onto chest
-    n_braid = 18
+    # 5. Tight braided gold youth sidelock plait hugging temple, neck, and right shoulder/collarbone
+    n_braid = 26
     spine = []
     for i in range(n_braid):
         t = i / (n_braid - 1)
-        # Starts tucked right against temple/ear (-cap_rx*0.92), hugs neck, drapes forward flush over shoulder onto chest
-        bx = -(cap_rx * 0.90) - 0.040 * math.sin(math.pi * t * 0.9) - 0.010 * t
-        by = (hy_c + 0.01) * (1 - t) + (-0.250) * t - 0.025 * math.sin(math.pi * t)
-        bz = (cap_z0 - 0.02) * (1 - t) + 2.470 * t
+        # Hugs closely against right temple (-cap_rx*0.80), tucks inward along jaw/neck, rests flush on upper right collarbone
+        bx = -(cap_rx * 0.80) - 0.008 * math.sin(math.pi * t * 0.85) - 0.008 * (t ** 1.4)
+        by = (hy_c + 0.005) * (1.0 - t) + (-0.205) * t - 0.010 * math.sin(math.pi * t)
+        bz = (cap_z0 - 0.018) * (1.0 - t) + 2.505 * t
         spine.append(Vector((bx, by, bz)))
 
+    # Continuous braided inner core + tight herringbone woven links (reads as a sleek plait, not loose beads)
+    _append_tube(bm, spine, [0.016 * (1.0 - 0.25 * (i / (n_braid - 1))) for i in range(n_braid)], segs=12, mat_idx=0)
     for i in range(n_braid - 1):
         t = i / (n_braid - 1)
         p = spine[i]
         for strand in (-1, 1):
-            phase = i * 1.15 + (0.0 if strand < 0 else math.pi)
-            off = Vector((0.013 * math.cos(phase), 0.011 * math.sin(phase), 0.0))
-            rad = (0.022 * (1.0 - 0.25 * t), 0.019 * (1.0 - 0.25 * t), 0.024 * (1.0 - 0.20 * t))
+            phase = i * 1.45 + (0.0 if strand < 0 else math.pi)
+            off = Vector((0.0075 * math.cos(phase), 0.0065 * math.sin(phase), 0.0))
+            rad = (0.0145 * (1.0 - 0.28 * t), 0.0125 * (1.0 - 0.28 * t), 0.017 * (1.0 - 0.22 * t))
             _append_ellipsoid(bm, p + off, rad, u_segs=10, v_segs=8, mat_idx=0)
-    _append_ellipsoid(bm, spine[-1] + Vector((0.010, -0.010, -0.012)), (0.020, 0.020, 0.026), u_segs=10, v_segs=8, mat_idx=0)
+    # Neat curled finial tip resting on the upper right shoulder
+    _append_ellipsoid(bm, spine[-1] + Vector((0.005, -0.008, -0.010)), (0.014, 0.014, 0.018), u_segs=10, v_segs=8, mat_idx=0)
 
 
 def _build_bird_and_mirror(bm, lm):
     """Build King 8's two signature attributes from T-E:
     1. Smooth sculpted gold bird figurine perched on viewer's left (-X, king's right chest), facing inward (+X).
-    2. Round gold-rimmed hand mirror with silver disc held upright on viewer's right (+X, king's left chest), clearing the chin.
+    2. Round gold-rimmed hand mirror with bright brushed silver-grey disc angled to catch torchlight cleanly.
     """
     # --- 1. GOLD BIRD FIGURINE (viewer's left = -X, smooth continuous lofted tail->body->neck->head->beak!) ---
     hand_l = lm["hand_l_head"]
@@ -668,11 +676,11 @@ def _build_bird_and_mirror(bm, lm):
     for lx in (-0.016, 0.016):
         _append_tube(bm, [bird_base + Vector((lx, 0.0, 0.025)), bird_base + Vector((lx, 0.0, -0.028))], [0.010, 0.009], segs=10, mat_idx=0)
 
-    # --- 2. ROUND HAND MIRROR (viewer's right = +X, angled slightly outward so disc sits cleanly over left chest, clearing chin) ---
+    # --- 2. ROUND HAND MIRROR (viewer's right = +X, angled slightly outward & upward to catch Gallery torchlight) ---
     grip_c = lm["middle_01_r_head"] if "middle_01_r_head" in lm else lm["hand_r_head"]
-    # Tilt mirror stem gently outward (+X) so disc sits at x ~ +0.23m, z ~ 2.42m (just like T-E!)
-    m_dir = Vector((0.28, -0.04, 0.96)).normalized()
-    m_x = Vector((1.0, 0.0, 0.0))
+    # Tilt mirror stem gently outward (+X) and angle disc normal slightly toward the front-right torch
+    m_dir = Vector((0.26, -0.10, 0.96)).normalized()
+    m_x = Vector((0.96, 0.24, 0.0)).normalized()
     m_y = m_dir.cross(m_x).normalized()
     if m_y.y > 0:
         m_y = -m_y
@@ -687,20 +695,21 @@ def _build_bird_and_mirror(bm, lm):
         grip_c.lerp(h_top, 0.65),
         h_top,
     ]
-    _append_tube(bm, handle_pts, [0.014, 0.019, 0.021, 0.024, 0.034], segs=16, mat_idx=0, cap_start=True, cap_end=True)
+    _append_tube(bm, handle_pts, [0.013, 0.018, 0.020, 0.022, 0.030], segs=16, mat_idx=0, cap_start=True, cap_end=True)
 
-    disc_r = 0.122
-    disc_c = h_top + m_dir * (disc_r + 0.006)
+    disc_r = 0.120
+    disc_c = h_top + m_dir * (disc_r + 0.005)
 
+    # Sleek thin gold bezel rim (0.011 m radius so it frames cleanly without shadowing the face)
     rim_pts = []
-    segs_m = 40
+    segs_m = 44
     for i in range(segs_m + 1):
         a = 2.0 * math.pi * i / segs_m
         rim_pts.append(disc_c + (m_x * math.cos(a) + m_dir * math.sin(a)) * disc_r)
-    _append_tube(bm, rim_pts, [0.015] * len(rim_pts), segs=12, mat_idx=0, cap_start=False, cap_end=False)
+    _append_tube(bm, rim_pts, [0.011] * len(rim_pts), segs=12, mat_idx=0, cap_start=False, cap_end=False)
 
     back_rings = []
-    for r_f, y_off in ((0.05, 0.012), (0.55, 0.014), (0.98, 0.008)):
+    for r_f, y_off in ((0.05, 0.010), (0.55, 0.011), (0.98, 0.006)):
         ring = []
         for i in range(segs_m):
             a = 2.0 * math.pi * i / segs_m
@@ -708,8 +717,9 @@ def _build_bird_and_mirror(bm, lm):
         back_rings.append(ring)
     _append_loft(bm, back_rings, mat_idx=0, cap_bottom=True, cap_top=True)
 
+    # Flush, gently convex brushed silver-grey mirror face (sits proud of the inner bezel lip so it catches torchlight!)
     face_rings = []
-    for r_f, y_off in ((0.96, 0.004), (0.55, 0.009), (0.04, 0.011)):
+    for r_f, y_off in ((0.97, 0.007), (0.55, 0.011), (0.04, 0.0125)):
         ring = []
         for i in range(segs_m):
             a = 2.0 * math.pi * i / segs_m
@@ -760,13 +770,13 @@ def build_king8():
     z_chin_raw = z_neck_raw + 0.42 * (z_head_joint_raw - z_neck_raw)
     head_piv_xy = Vector((lm_raw["head_head"].x, lm_raw["head_head"].y))
 
-    z_neck_tgt = 0.760 * H     # 2.660 m
-    z_chin_tgt = 0.782 * H     # 2.737 m
+    z_neck_tgt = 0.750 * H     # 2.625 m (clean slender neck rising above flat collar at 2.648 m)
+    z_chin_tgt = 0.788 * H     # 2.758 m
     body_z_scale = z_neck_tgt / max(1e-5, z_neck_raw - z_min)
-    body_xy_scale = body_z_scale * 1.06
+    body_xy_scale = body_z_scale * 1.05
     head_native_h = max(1e-5, z_max - z_chin_raw)
     # Target skull top around 3.24m (inside beaded cap dome at 3.285m)
-    head_scale = (3.235 - z_chin_tgt) / head_native_h
+    head_scale = (3.240 - z_chin_tgt) / head_native_h
 
     def to_local(pt):
         if pt.z <= z_neck_raw:
@@ -776,14 +786,14 @@ def build_king8():
         elif pt.z <= z_chin_raw:
             t = (pt.z - z_neck_raw) / max(1e-5, z_chin_raw - z_neck_raw)
             ts = t * t * (3.0 - 2.0 * t)
-            sx = body_xy_scale * (1.0 - ts) + (head_scale * 0.94) * ts
-            sy = (body_xy_scale * 0.96) * (1.0 - ts) + (head_scale * 0.94) * ts
+            sx = body_xy_scale * (1.0 - ts) + (head_scale * 0.90) * ts
+            sy = (body_xy_scale * 0.96) * (1.0 - ts) + (head_scale * 0.93) * ts
             px = head_piv_xy.x * body_xy_scale + (pt.x - head_piv_xy.x) * sx
             py = head_piv_xy.y * (body_xy_scale * 0.96) + (pt.y - head_piv_xy.y) * sy
             pz = z_neck_tgt + t * (z_chin_tgt - z_neck_tgt)
         else:
-            px = head_piv_xy.x * body_xy_scale + (pt.x - head_piv_xy.x) * (head_scale * 0.94)
-            py = head_piv_xy.y * (body_xy_scale * 0.96) + (pt.y - head_piv_xy.y) * (head_scale * 0.94)
+            px = head_piv_xy.x * body_xy_scale + (pt.x - head_piv_xy.x) * (head_scale * 0.90)
+            py = head_piv_xy.y * (body_xy_scale * 0.96) + (pt.y - head_piv_xy.y) * (head_scale * 0.93)
             pz = z_chin_tgt + (pt.z - z_chin_raw) * head_scale
         return Vector((px, py, pz))
 
@@ -828,24 +838,64 @@ def build_king8():
     head_bounds = (hx_c, hy_c, hz_brow, hx_r, hy_r, hz_top)
     print(f"[king8] Head bounds: c=({hx_c:.3f},{hy_c:.3f}), rx={hx_r:.3f}, ry={hy_r:.3f}, top={hz_top:.3f}")
 
-    # Add sculpted solid gold eyeballs inside the MPFB eye sockets
-    # Locate the eye-opening vertices by finding the front-face boundary or deepest eyelid verts
+    # Sculpt crisp open almond eyes (seated eyeballs + delicate raised upper/lower almond eyelid rims)
+    # and refined arched brow ridges conforming directly to the MPFB face surface.
+    face_front_vs = [v.co.copy() for v in bm_human.verts if 2.84 < v.co.z < 3.06 and v.co.y < hy_c - 0.04]
+
+    def sample_face_y(xq, zq):
+        # Find nearest front-face vertex in (x, z) to conform flush onto the MPFB skin
+        best_d2 = 1e9
+        best_y = hy_min + 0.06
+        for p in face_front_vs:
+            d2 = (p.x - xq) ** 2 + (p.z - zq) ** 2
+            if d2 < best_d2:
+                best_d2 = d2
+                best_y = p.y
+        return best_y
+
     for side_name, sgn in (("L", 1.0), ("R", -1.0)):
-        b_pts = [
-            v.co for v in bm_human.verts
-            if v.is_boundary and 2.86 < v.co.z < 3.04 and v.co.y < hy_c - 0.04 and sgn * v.co.x > 0.025
-        ]
-        if len(b_pts) >= 4:
-            ec = sum(b_pts, Vector((0, 0, 0))) / len(b_pts)
-            ew = max(p.x for p in b_pts) - min(p.x for p in b_pts)
-            er = max(0.028, ew * 0.58)
-            eyeball_c = ec + Vector((0.0, er * 0.58, 0.0))
-        else:
-            # Fallback derived from MPFB face front bounds (hy_min = nose tip)
-            eyeball_c = Vector((sgn * 0.066, hy_min + 0.088, 2.968))
-            er = 0.032
-        _append_ellipsoid(bm_human, eyeball_c, (er, er, er), u_segs=20, v_segs=14, mat_idx=0)
-        print(f"[king8] Added sculpted eyeball {side_name} at {tuple(round(x, 3) for x in eyeball_c)}, r={er:.3f}")
+        # Locate eye center directly from the MPFB face socket vertices (local deepest recess around z=2.965..2.985)
+        eye_x_c = sgn * 0.062
+        eye_z_c = 2.966
+        eye_y_surf = sample_face_y(eye_x_c, eye_z_c)
+        # Seated smooth gold eyeball cleanly visible inside the open almond aperture
+        eyeball_c = Vector((eye_x_c, eye_y_surf + 0.014, eye_z_c))
+        er = 0.022
+        _append_ellipsoid(bm_human, eyeball_c, (er, er * 0.88, er * 0.90), u_segs=20, v_segs=14, mat_idx=0)
+
+        # Delicate raised Egyptian-style almond upper & lower eyelid rims framing the open eye
+        n_lid = 11
+        upper_pts = []
+        lower_pts = []
+        for i in range(n_lid):
+            t = i / (n_lid - 1)  # 0 = inner corner, 1 = outer corner
+            # Slight graceful outward wing on upper lid
+            lx = sgn * (0.032 + 0.066 * t)
+            arch_u = 0.015 * math.sin(math.pi * t) + 0.003 * t
+            arch_l = -0.011 * math.sin(math.pi * t) + 0.002 * t
+            zu = eye_z_c + arch_u
+            zl = eye_z_c + arch_l
+            yu = sample_face_y(lx, zu) - 0.0028
+            yl = sample_face_y(lx, zl) - 0.0020
+            upper_pts.append(Vector((lx, yu, zu)))
+            lower_pts.append(Vector((lx, yl, zl)))
+        r_upper = [0.0022 + 0.0018 * math.sin(math.pi * (i / (n_lid - 1))) for i in range(n_lid)]
+        r_lower = [0.0018 + 0.0011 * math.sin(math.pi * (i / (n_lid - 1))) for i in range(n_lid)]
+        _append_tube(bm_human, upper_pts, r_upper, segs=8, mat_idx=0, cap_start=True, cap_end=True)
+        _append_tube(bm_human, lower_pts, r_lower, segs=8, mat_idx=0, cap_start=True, cap_end=True)
+
+        # Sculpted arched royal eyebrow conforming to the MPFB brow ridge
+        n_brow = 11
+        brow_pts = []
+        for i in range(n_brow):
+            t = i / (n_brow - 1)
+            bx = sgn * (0.022 + 0.088 * t)
+            bz = eye_z_c + 0.030 + 0.013 * math.sin(math.pi * (t ** 0.85)) - 0.004 * (t ** 2)
+            by = sample_face_y(bx, bz) - 0.0032
+            brow_pts.append(Vector((bx, by, bz)))
+        r_brow = [0.0038 * (1.0 - 0.45 * (i / (n_brow - 1))) for i in range(n_brow)]
+        _append_tube(bm_human, brow_pts, r_brow, segs=8, mat_idx=0, cap_start=True, cap_end=True)
+        print(f"[king8] Sculpted open almond eye & brow {side_name} at ({eye_x_c:.3f}, {eye_y_surf:.3f}, {eye_z_c:.3f})")
 
     # 3. Append script-built King 8 regalia directly onto bm_human (in king-local space)
     _build_robe_and_panel(bm_human, H, lm)
@@ -884,6 +934,12 @@ def build_king8():
     obj = bpy.data.objects.new("king8", mesh)
     link_to_collection(obj, col)
     set_smooth(obj)
+    # Keep the central inlaid panel plaques & thin gold border rails razor-crisp flat-shaded (no rounded pillows!)
+    for p in mesh.polygons:
+        c = p.center
+        if c.z < base_bl.z + 2.12 and abs(c.y - base_bl.y) < 0.052 and c.x < base_bl.x - 0.14:
+            if p.material_index in (0, 2, 3, 4):
+                p.use_smooth = False
 
     tris = sum(max(0, len(p.vertices) - 2) for p in mesh.polygons)
     world_zs = [v.co.z for v in mesh.vertices]

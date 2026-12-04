@@ -173,7 +173,7 @@ def _build_star_layer(nt, u_sock, v_sock, cell_u, cell_v, off_u, off_v, rot_rad,
 
     # Crisp antialiased mask
     diff = math_op("SUBTRACT", r_star, r)
-    star_shape = math_op("DIVIDE", diff, 0.016, clamp=True)
+    star_shape = math_op("DIVIDE", diff, 0.009, clamp=True)
 
     # Sparsity gate so stars feel hand-scattered
     keep = math_op("LESS_THAN", h_raw, keep_thresh)
@@ -326,37 +326,56 @@ def _create_materials(base_bl):
     nt.links.new(ang.outputs[0], u_cyl.inputs[0])
     v_cyl = sep.outputs["Z"]
 
-    # Two overlapping staggered grids of crisp 5-pointed gold stars
-    stars_a = _build_star_layer(nt, u_cyl.outputs[0], v_cyl, cell_u=0.20, cell_v=0.20,
-                                off_u=0.04, off_v=0.07, rot_rad=0.28, r_in=0.068, r_out=0.175, keep_thresh=0.78)
-    stars_b = _build_star_layer(nt, u_cyl.outputs[0], v_cyl, cell_u=0.25, cell_v=0.24,
-                                off_u=0.13, off_v=0.15, rot_rad=-0.42, r_in=0.055, r_out=0.145, keep_thresh=0.65)
+    # Two overlapping staggered grids of smaller, crisper 5-pointed gold stars with generous dark-blue breathing room
+    stars_a = _build_star_layer(nt, u_cyl.outputs[0], v_cyl, cell_u=0.22, cell_v=0.22,
+                                off_u=0.04, off_v=0.07, rot_rad=0.28, r_in=0.044, r_out=0.118, keep_thresh=0.68)
+    stars_b = _build_star_layer(nt, u_cyl.outputs[0], v_cyl, cell_u=0.28, cell_v=0.27,
+                                off_u=0.14, off_v=0.16, rot_rad=-0.42, r_in=0.036, r_out=0.098, keep_thresh=0.55)
     stars_mask = nt.nodes.new("ShaderNodeMath")
     stars_mask.operation = "MAXIMUM"
     stars_mask.use_clamp = True
     nt.links.new(stars_a, stars_mask.inputs[0])
     nt.links.new(stars_b, stars_mask.inputs[1])
 
-    # Subtle gold pyrite / hairline veins in the lapis lazuli
+    # Sparse, hair-thin kintsugi gold cracks (localized patches only, NOT a dense all-over Voronoi net)
     v_cracks = nt.nodes.new("ShaderNodeTexVoronoi")
     v_cracks.feature = "DISTANCE_TO_EDGE"
-    v_cracks.inputs["Scale"].default_value = 9.0
+    v_cracks.inputs["Scale"].default_value = 2.8
     nt.links.new(geom.outputs["Position"], v_cracks.inputs["Vector"])
 
     vein_mr = nt.nodes.new("ShaderNodeMapRange")
     vein_mr.inputs["From Min"].default_value = 0.0
-    vein_mr.inputs["From Max"].default_value = 0.011
-    vein_mr.inputs["To Min"].default_value = 0.35
+    vein_mr.inputs["From Max"].default_value = 0.0032
+    vein_mr.inputs["To Min"].default_value = 0.65
     vein_mr.inputs["To Max"].default_value = 0.0
     nt.links.new(v_cracks.outputs["Distance"], vein_mr.inputs["Value"])
+
+    # Patch mask so gold kintsugi cracks only appear in sparse localized zones (leaving >85% clean deep lapis)
+    n_patch = nt.nodes.new("ShaderNodeTexNoise")
+    n_patch.inputs["Scale"].default_value = 1.65
+    n_patch.inputs["Detail"].default_value = 3.0
+    nt.links.new(geom.outputs["Position"], n_patch.inputs["Vector"])
+
+    patch_mr = nt.nodes.new("ShaderNodeMapRange")
+    patch_mr.inputs["From Min"].default_value = 0.56
+    patch_mr.inputs["From Max"].default_value = 0.65
+    patch_mr.inputs["To Min"].default_value = 0.0
+    patch_mr.inputs["To Max"].default_value = 1.0
+    nt.links.new(n_patch.outputs["Fac"], patch_mr.inputs["Value"])
+
+    vein_sparse = nt.nodes.new("ShaderNodeMath")
+    vein_sparse.operation = "MULTIPLY"
+    vein_sparse.use_clamp = True
+    nt.links.new(vein_mr.outputs["Result"], vein_sparse.inputs[0])
+    nt.links.new(patch_mr.outputs["Result"], vein_sparse.inputs[1])
 
     gold_mask = nt.nodes.new("ShaderNodeMath")
     gold_mask.operation = "MAXIMUM"
     gold_mask.use_clamp = True
     nt.links.new(stars_mask.outputs[0], gold_mask.inputs[0])
-    nt.links.new(vein_mr.outputs["Result"], gold_mask.inputs[1])
+    nt.links.new(vein_sparse.outputs[0], gold_mask.inputs[1])
 
-    # Deep lapis blue base with rich stone mottling
+    # Rich, dark midnight / ultramarine lapis lazuli base with subtle stone mottling
     n_lapis = nt.nodes.new("ShaderNodeTexNoise")
     n_lapis.inputs["Scale"].default_value = 7.5
     n_lapis.inputs["Detail"].default_value = 8.0
@@ -364,13 +383,13 @@ def _create_materials(base_bl):
     nt.links.new(geom.outputs["Position"], n_lapis.inputs["Vector"])
 
     lapis_ramp = nt.nodes.new("ShaderNodeValToRGB")
-    lapis_ramp.color_ramp.elements[0].position = 0.25
-    lapis_ramp.color_ramp.elements[0].color = (0.016, 0.048, 0.165, 1.0)
-    lapis_ramp.color_ramp.elements[1].position = 0.80
-    lapis_ramp.color_ramp.elements[1].color = (0.045, 0.125, 0.340, 1.0)
+    lapis_ramp.color_ramp.elements[0].position = 0.20
+    lapis_ramp.color_ramp.elements[0].color = (0.0035, 0.010, 0.052, 1.0)
+    lapis_ramp.color_ramp.elements[1].position = 0.82
+    lapis_ramp.color_ramp.elements[1].color = (0.013, 0.034, 0.135, 1.0)
     nt.links.new(n_lapis.outputs["Fac"], lapis_ramp.inputs["Fac"])
 
-    # Mix lapis blue with bright metallic gold stars & veins
+    # Mix deep midnight lapis with bright metallic gold stars & sparse hair-thin kintsugi cracks
     robe_col = nt.nodes.new("ShaderNodeMix")
     robe_col.data_type = "RGBA"
     robe_col.inputs[7].default_value = (0.93, 0.72, 0.24, 1.0)
@@ -379,8 +398,8 @@ def _create_materials(base_bl):
 
     robe_rough = nt.nodes.new("ShaderNodeMix")
     robe_rough.data_type = "FLOAT"
-    robe_rough.inputs[2].default_value = 0.56
-    robe_rough.inputs[3].default_value = 0.24
+    robe_rough.inputs[2].default_value = 0.54
+    robe_rough.inputs[3].default_value = 0.22
     nt.links.new(gold_mask.outputs[0], robe_rough.inputs[0])
 
     robe_metal = nt.nodes.new("ShaderNodeMix")
@@ -389,7 +408,7 @@ def _create_materials(base_bl):
     robe_metal.inputs[3].default_value = 0.95
     nt.links.new(gold_mask.outputs[0], robe_metal.inputs[0])
 
-    col_o, rough_o, met_o = add_upward_dust(nt, robe_col.outputs[2], robe_rough.outputs[0], robe_metal.outputs[0], 0.15)
+    col_o, rough_o, met_o = add_upward_dust(nt, robe_col.outputs[2], robe_rough.outputs[0], robe_metal.outputs[0], 0.08)
     nt.links.new(col_o, bsdf.inputs["Base Color"])
     nt.links.new(rough_o, bsdf.inputs["Roughness"])
     nt.links.new(met_o, bsdf.inputs["Metallic"])
@@ -479,29 +498,42 @@ def _create_materials(base_bl):
     nt.links.new(geom.outputs["Position"], n_cb.inputs["Vector"])
 
     cb_ramp = nt.nodes.new("ShaderNodeValToRGB")
-    cb_ramp.color_ramp.elements[0].position = 0.25
-    cb_ramp.color_ramp.elements[0].color = (0.015, 0.045, 0.16, 1.0)
-    cb_ramp.color_ramp.elements[1].position = 0.80
-    cb_ramp.color_ramp.elements[1].color = (0.040, 0.115, 0.30, 1.0)
+    cb_ramp.color_ramp.elements[0].position = 0.22
+    cb_ramp.color_ramp.elements[0].color = (0.004, 0.012, 0.060, 1.0)
+    cb_ramp.color_ramp.elements[1].position = 0.82
+    cb_ramp.color_ramp.elements[1].color = (0.014, 0.036, 0.145, 1.0)
     nt.links.new(n_cb.outputs["Fac"], cb_ramp.inputs["Fac"])
 
     r_val = nt.nodes.new("ShaderNodeValue")
     r_val.outputs[0].default_value = 0.42
     m_val = nt.nodes.new("ShaderNodeValue")
     m_val.outputs[0].default_value = 0.08
-    col_o, rough_o, met_o = add_upward_dust(nt, cb_ramp.outputs["Color"], r_val.outputs[0], m_val.outputs[0], 0.10)
+    col_o, rough_o, met_o = add_upward_dust(nt, cb_ramp.outputs["Color"], r_val.outputs[0], m_val.outputs[0], 0.06)
     nt.links.new(col_o, bsdf.inputs["Base Color"])
     nt.links.new(rough_o, bsdf.inputs["Roughness"])
     nt.links.new(met_o, bsdf.inputs["Metallic"])
     mats["k8_cap_blue"] = m
 
     # ------------------------------------------------------------------
-    # 5. k8_mirror: cool polished silver-electrum mirror disc
+    # 5. k8_mirror: bright brushed silver-grey mirror disc catching Gallery torchlight cleanly
     # ------------------------------------------------------------------
     m, nt, bsdf, _ = new_mat("k8_mirror")
-    bsdf.inputs["Base Color"].default_value = (0.74, 0.78, 0.82, 1.0)
-    bsdf.inputs["Metallic"].default_value = 0.98
-    bsdf.inputs["Roughness"].default_value = 0.12
+    geom = nt.nodes.new("ShaderNodeNewGeometry")
+    n_br = nt.nodes.new("ShaderNodeTexNoise")
+    n_br.inputs["Scale"].default_value = 48.0
+    n_br.inputs["Detail"].default_value = 5.0
+    nt.links.new(geom.outputs["Position"], n_br.inputs["Vector"])
+
+    br_ramp = nt.nodes.new("ShaderNodeValToRGB")
+    br_ramp.color_ramp.elements[0].position = 0.25
+    br_ramp.color_ramp.elements[0].color = (0.72, 0.76, 0.80, 1.0)
+    br_ramp.color_ramp.elements[1].position = 0.80
+    br_ramp.color_ramp.elements[1].color = (0.86, 0.89, 0.92, 1.0)
+    nt.links.new(n_br.outputs["Fac"], br_ramp.inputs["Fac"])
+
+    nt.links.new(br_ramp.outputs["Color"], bsdf.inputs["Base Color"])
+    bsdf.inputs["Metallic"].default_value = 0.42
+    bsdf.inputs["Roughness"].default_value = 0.34
     mats["k8_mirror"] = m
 
     return mats

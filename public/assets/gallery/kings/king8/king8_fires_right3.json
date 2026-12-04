@@ -10,7 +10,7 @@
   ],
   "encoding": "rgbm_pow4",
   "power": 4,
-  "range": 11.50027847290039,
+  "range": 19.45282745361328,
   "premultiplyAlpha": false,
   "width": 1024,
   "height": 1024,
@@ -29,23 +29,23 @@
   "lightReachM": 10.0,
   "bounceGain": 1.6,
   "blockers": 43,
-  "bakeSeconds": 18.33,
+  "bakeSeconds": 16.82,
   "state": "in work: plain blockers; gallery flame emitter",
   "stats": {
-    "peak": 11.50027847290039,
-    "mean": 0.3810749351978302,
-    "nonzero_fraction": 0.7289409637451172,
+    "peak": 19.45282745361328,
+    "mean": 0.3669677674770355,
+    "nonzero_fraction": 0.6851959228515625,
     "lit_texels_mean_rgb": [
-      0.9080357551574707,
-      0.4753987789154053,
-      0.1847362369298935
+      0.9321244955062866,
+      0.4863267242908478,
+      0.1881086230278015
     ],
     "lit_texels_median_rgb": [
-      0.4064432382583618,
-      0.17599594593048096,
-      0.051738858222961426
+      0.4075425863265991,
+      0.17538782954216003,
+      0.050446972250938416
     ],
     "bytes_exact": true,
-    "max_abs_err_over_peak": 0.0019027525636079426
+    "max_abs_err_over_peak": 0.0016759559542175722
   }
 }
