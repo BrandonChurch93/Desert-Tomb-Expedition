@@ -893,7 +893,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/gallery_architecture_builder` (own machine): gallery architecture; `agent/gallery-architecture` at `aa8488a` (never merged, ceiling/soffits on LOOK); follow-up 16 to ~11:42 PM MT (right wall/far floor).
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; `agent/headset-session` at `0a811e8` (walk/seal pass, open-crate check caught); follow-up 15 to ~11:45 PM MT (mend & rooms 1-3).
 - `/root/king8_mpfb_figure_builder` (own machine): hero giant scorpion r3 (`768eece`) DONE; pivoting to Dig Camp & Tomb Front (`SR1 01`, `SR2 02`, `SR3 03`) on `agent/camp-blender` to ~11:51 PM MT.
-- `/root/king4_mpfb_figure_builder` (own machine): King 5 r2 (`91bca6b`) done; pivoting to hero interactive tools (torch, pry bar, solar disc) on `agent/tools-blender` to ~11:32 PM MT.
+- `/root/king4_mpfb_figure_builder` (own machine): Hero Tools r1 (`0ac59fe`, Torch/Prybar/Solar Disc, 387/387 tests) DONE; pivoting to Escape & Collapse (`SR3 12`, `SR4 13a/b`) on `agent/escape-blender` to ~12:03 AM MT.
 
 ## Rounds
 
@@ -1695,6 +1695,7 @@ none
   - 10:55 PM MT: verified King 7 r19 (9815250, facets 0.225, flush lids, 4/4 sha256 match, DONE), pivoted to Hall of Pillars & Treasury; pushed twelfth gallery landing (1792f1b3, 8/8 real MPFB kings, 384/384 tests, dist-check PASS).
   - 10:58 PM MT: verified King 2 f18 (65ce467, 4 forehead lines, arms 0.343/0.298, 391/391 tests, 4/4 sha256 match, DONE), pivoted to Blade Bridge & Key Room; redeployed private working copy from b348fb5 (unauth refused).
   - 10:59 PM MT: prepared Status 62 (WIP 110-112: 8/8 real kings hall + Scorpion r3 in-world + King 7/6 close, LOOK, Preview 02); private copy live from b348fb5; 10/10 builders active.
+  - 11:00 PM MT: verified & inspected Hero Tools r1 (0ac59fe: Torch 3,984 tris, Pry Bar 3,796 tris, Solar Disc 4,640 tris, 387/387 tests, 3/3 sha256 match, DONE); added to Task 27; pivoted builder to Escape & Collapse (agent/escape-blender).
 
 ## From planning (Dec 1, 2026)
 
