@@ -128,6 +128,9 @@ async function start() {
     if (engine.blockout?.heroToolsReady) {
       await engine.blockout.heroToolsReady;
     }
+    if (engine.blockout?.burialUnit?.maskReady) {
+      await engine.blockout.burialUnit.maskReady;
+    }
     if (mode === 'probe') console.info('[probe] thin in Phase 0: no probe is drawn yet; info(), still() and frame() work as in capture');
     return api;
   }

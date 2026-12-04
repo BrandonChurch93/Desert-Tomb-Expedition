@@ -1561,6 +1561,19 @@ export class Engine {
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }
+      if (view === 'burial.mask.close') {
+        // In-work check view of the hero mask (not a judged view): lid slid open (+x); the camera sits low over the open -x half, so every
+        // sight line to the mask passes between the box's -x wall and the lid's edge at x = 0.
+        this.setPhase3View('gallery.look');
+        if (this.walkSim) {
+          this.walkSim.state.mechanisms.sarcophagusLidOpenProgress = 1;
+          this.walkSim.state.mechanisms.maskLifted = false;
+        }
+        this.blockout?.burialUnit?.setLidSlide(1);
+        this.setCamera([-0.34, -2.02, -110.93], [0.0, -2.47, -111.188], 50.0);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
       if (view === 'gallery.king5.close') {
         this.blockout?.galleryUnit?.setTier(this.tier);
         this.setPhase3View('gallery.look');
