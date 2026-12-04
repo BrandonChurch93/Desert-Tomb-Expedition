@@ -879,7 +879,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder` (own machine): Tomb Props Kit r1 (`22ce90f`, 6 props, 12,312 tris, 386/386 tests) verified; r2 on `agent/props-blender` to ~12:25 AM MT (ancient patina, brush hand-grip, world dressing).
+- `/root/gallery_bay1_blender_builder` (own machine): Tomb Props Kit r2 (`3a10480`, 6 props + brush hand-grip + world dressing, 393/393 tests, dist-check PASS) DONE; pivoting to Doors & Mechanisms (`agent/doors-mechanisms-blender`) to ~1:00 AM MT.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
 - `/root/ruling_audit_and_gate_builder` (own machine): Task 27 landed (`bb390b8`, 16/16 kings+Scorpion+Hands+Tools); Task 28 to ~12:25 AM MT (arch `45391db` + Gallery motion clip).
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
@@ -1711,6 +1711,7 @@ none
   - 11:44 PM MT: verified & inspected Burial Chamber r2 (4448d1b, 5,148 tris, 397/397 tests, DONE; pivoted to Corridors) & Camp/Front r2 (0c92f8f, MPFB guardians, zero UV bleed, 385/385 tests; dispatched r3 polish).
   - 11:45 PM MT: verified & inspected Blade Bridge & Key Room r1 (9a0b0927, 19,978 tris, 399/399 tests, 4/4 sha256; dispatched r2); prepared Status 65 (WIP 119-121: arch f17, Mask r2, Burial r2, LOOK, Preview 02).
   - 11:50 PM MT: verified & inspected Escape & Collapse r2 (9b7c3675, 16-king hall + 3-drum toppler + chamfered ashlar, 14,454 tris, 390/390 tests, 3/3 sha256, DONE); pivoted to Desert Horizon & Mesas (agent/exterior-sky-blender).
+  - 12:00 AM MT: verified & inspected Tomb Props Kit r2 (3a10480, ancient patina, brush wired to MPFB hands, world dressing, 393/393 tests, dist-check PASS, 2/2 sha256, DONE); pivoted to Doors & Mechanisms (agent/doors-mechanisms-blender).
 
 ## From planning (Dec 1, 2026)
 
