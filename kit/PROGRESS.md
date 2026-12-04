@@ -1865,6 +1865,7 @@ none
   - 11:06 AM MT: compaction, the seventy-eighth; the picture check passed. Cut ~11:03 AM MT, Dec 4, after inspecting r15B stone (16bfab6); card read whole first.
   - 11:06 AM MT: freed 145 MB on lead disk (now 216 MB free): removed delivered out/work/attach/* and completed blind-review copies; planning untouched.
   - 11:06 AM MT: merged Gallery r15A atmosphere (033afda: cones gone, banded flames, wispy cobwebs, look dE 7.27/6.36 best, test 8.10/7.45, 531/531 tests); dispatching Task 47 unified r15.
+  - 11:14 AM MT: manager (11:13 AM MT): Addendum 010 delayed to ~12:15 PM MT; no fire-light/surroundings bake for Kings 6/2/3/8 at current slots until on main; sculpting/surfaces continue.
 
 ## From planning (Dec 1, 2026)
 
