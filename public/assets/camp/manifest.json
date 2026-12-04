@@ -1,0 +1,70 @@
+{
+  "asset": "dig_camp_tomb_front_entry_ramp",
+  "version": 1,
+  "emissive": false,
+  "textureResolution": 1024,
+  "textureDiskMB": 4.143,
+  "glbDiskMB": 1.26,
+  "totalTriangles": 26614,
+  "totalDrawCalls": 22,
+  "units": {
+    "camp": {
+      "glb": "camp_hero.glb",
+      "textures": {
+        "albedo": "camp_albedo.png",
+        "normal": "camp_normal.png",
+        "orm": "camp_orm.png"
+      },
+      "triangles": 17140,
+      "drawCalls": 11,
+      "parts": [
+        "camp_tent_canvas_hero",
+        "camp_tent_poles_hero",
+        "camp_spade_blade_hero",
+        "camp_crates_hero",
+        "camp_crate_straw_hero",
+        "camp_metal_cans_hero",
+        "camp_map_table_hero",
+        "camp_parchment_map_hero",
+        "camp_oil_lantern_hero",
+        "camp_sand_terrain_hero",
+        "camp_canyon_cliffs_hero"
+      ]
+    },
+    "front": {
+      "glb": "tomb_front_hero.glb",
+      "textures": {
+        "albedo": "front_albedo.png",
+        "normal": "front_normal.png",
+        "orm": "front_orm.png"
+      },
+      "triangles": 7854,
+      "drawCalls": 5,
+      "parts": [
+        "front_facade_hero",
+        "front_colossi_hero",
+        "front_door_slab_hero",
+        "front_sand_drifts_hero",
+        "front_loose_rocks_hero"
+      ]
+    },
+    "ramp": {
+      "glb": "entry_ramp_hero.glb",
+      "textures": {
+        "albedo": "ramp_albedo.png",
+        "normal": "ramp_normal.png",
+        "orm": "ramp_orm.png"
+      },
+      "triangles": 1620,
+      "drawCalls": 6,
+      "parts": [
+        "ramp_flagstone_floor_hero",
+        "ramp_sand_drifts_hero",
+        "ramp_walls_ochre_hero",
+        "ramp_walls_lapis_hero",
+        "ramp_trap_stone_hero",
+        "ramp_brazier_hero"
+      ]
+    }
+  }
+}
