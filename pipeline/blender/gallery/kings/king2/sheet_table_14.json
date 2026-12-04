@@ -137,8 +137,8 @@
   },
   "0.815": {
    "gold_width_H": null,
-   "blue_width_H": 0.0962,
-   "blue_pixels": 112
+   "blue_width_H": 0.0954,
+   "blue_pixels": 111
   },
   "0.820": {
    "gold_width_H": null,
@@ -156,12 +156,12 @@
    "blue_pixels": 47
   },
   "0.835": {
-   "gold_width_H": 0.055,
+   "gold_width_H": 0.0558,
    "blue_width_H": 0.0979,
    "blue_pixels": 45
   },
   "0.840": {
-   "gold_width_H": 0.0464,
+   "gold_width_H": 0.0455,
    "blue_width_H": 0.0997,
    "blue_pixels": 59
   },
@@ -178,12 +178,12 @@
   "0.855": {
    "gold_width_H": null,
    "blue_width_H": 0.1125,
-   "blue_pixels": 72
+   "blue_pixels": 71
   },
   "0.860": {
    "gold_width_H": 0.0043,
-   "blue_width_H": 0.1057,
-   "blue_pixels": 16
+   "blue_width_H": 0.1048,
+   "blue_pixels": 15
   },
   "0.865": {
    "gold_width_H": 0.11,

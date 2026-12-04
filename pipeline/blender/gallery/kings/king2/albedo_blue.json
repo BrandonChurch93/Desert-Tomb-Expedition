@@ -78,7 +78,7 @@
   },
   "albedo_before": {
     "beard": {
-      "texels_blue_hue": 106153,
+      "texels_blue_hue": 106098,
       "median_srgb": [
         77,
         78,
@@ -92,27 +92,27 @@
       141
     ],
     "blue_scales": {
-      "texels_blue_hue": 156036,
+      "texels_blue_hue": 155820,
       "median_srgb": [
         43,
         41,
         92
       ],
-      "median_saturation": 0.541
+      "median_saturation": 0.54
     },
     "moustache": {
-      "texels_blue_hue": 18442,
+      "texels_blue_hue": 18579,
       "median_srgb": [
+        79,
         80,
-        80,
-        117
+        116
       ],
       "median_saturation": 0.308
     }
   },
   "albedo_now": {
     "beard": {
-      "texels_blue_hue": 106153,
+      "texels_blue_hue": 106098,
       "median_srgb": [
         75,
         76,
@@ -121,7 +121,7 @@
       "median_saturation": 0.338
     },
     "blue_scales": {
-      "texels_blue_hue": 128829,
+      "texels_blue_hue": 128341,
       "median_srgb": [
         42,
         43,
@@ -130,10 +130,10 @@
       "median_saturation": 0.467
     },
     "moustache": {
-      "texels_blue_hue": 18705,
+      "texels_blue_hue": 18842,
       "median_srgb": [
+        77,
         78,
-        79,
         117
       ],
       "median_saturation": 0.331
@@ -148,9 +148,9 @@
       "grooves_lower_quarter": [
         55,
         56,
-        89
+        90
       ],
-      "grooves_saturation": 0.396
+      "grooves_saturation": 0.395
     },
     "moustache_quarters": {
       "ridges_upper_quarter": [
@@ -162,9 +162,9 @@
       "grooves_lower_quarter": [
         54,
         55,
-        86
+        85
       ],
-      "grooves_saturation": 0.377
+      "grooves_saturation": 0.378
     }
   },
   "follow_up_16_hue_before_deg": {
@@ -179,29 +179,29 @@
       114
     ],
     "moustache": [
+      77,
       78,
-      79,
       117
     ],
     "blue_scales": [
       44,
-      42,
+      43,
       73
     ]
   },
   "texels": {
-    "beard": 106153,
-    "moustache": 18737,
-    "blue_scales": 180654
+    "beard": 106098,
+    "moustache": 18868,
+    "blue_scales": 181000
   },
   "orm_median": {
     "beard": [
-      0.577,
+      0.584,
       0.8,
       0.0
     ],
     "moustache": [
-      0.501,
+      0.513,
       0.784,
       0.0
     ],

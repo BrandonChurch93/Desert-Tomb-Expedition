@@ -26,6 +26,26 @@
   ]
  },
  "maps_still": {
+  "share_of_box_blue": 0.988,
+  "median_srgb": [
+   62,
+   62,
+   88
+  ],
+  "hue_deg": 240.0,
+  "hue_p10_p90": [
+   237.7,
+   242.5
+  ],
+  "saturation": 0.295,
+  "value": 0.345,
+  "upper_quarter_srgb": [
+   77,
+   77,
+   108
+  ]
+ },
+ "maps_still_before": {
   "share_of_box_blue": 0.987,
   "median_srgb": [
    62,
@@ -43,26 +63,6 @@
    77,
    77,
    108
-  ]
- },
- "maps_still_before": {
-  "share_of_box_blue": 0.937,
-  "median_srgb": [
-   69,
-   69,
-   108
-  ],
-  "hue_deg": 240.0,
-  "hue_p10_p90": [
-   238.2,
-   241.6
-  ],
-  "saturation": 0.363,
-  "value": 0.424,
-  "upper_quarter_srgb": [
-   89,
-   89,
-   136
   ]
  }
 }
