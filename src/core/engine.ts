@@ -963,9 +963,11 @@ export class Engine {
     handsPair.right.root.rotation.set(0.18, -0.22, 0.12);
   }
 
-  private applyHandsMotionPose(phaseS: number): void {
+  private applyHandsMotionPose(phaseS: number, leftRaise01 = 1, rightRaise01 = 1): void {
     if (!this.blockout || !this.mountedToolsInHands) return;
     const { handsPair, torchAsset } = this.blockout;
+    const lR = Math.max(0, Math.min(1, Number.isFinite(leftRaise01) ? leftRaise01 : 1));
+    const rR = Math.max(0, Math.min(1, Number.isFinite(rightRaise01) ? rightRaise01 : 1));
     const strideHz = 1.85;
     const w = phaseS * Math.PI * 2 * strideHz;
     // Natural walking stride bob (double frequency vertical) + gentle lateral & wrist sway
@@ -977,11 +979,29 @@ export class Engine {
     const wristRollR = Math.cos(w * 0.5 + Math.PI) * 0.038;
 
     // Frame both hands, full lit torch (grip through flame), and forged pry bar cleanly inside 16:9
-    handsPair.left.root.position.set(-0.22 + swayX, -0.17 + bob * 0.85, -0.54);
-    handsPair.left.root.rotation.set(0.14 + wristPitchL, 0.24, -0.12 + wristRollL);
+    const lRest = 1 - lR;
+    handsPair.left.root.position.set(
+      -0.22 - 0.12 * lRest + swayX * lR,
+      -0.17 - 0.26 * lRest + bob * 0.85 * lR,
+      -0.54 - 0.22 * lRest,
+    );
+    handsPair.left.root.rotation.set(
+      0.14 + 0.36 * lRest + wristPitchL * lR,
+      0.24 - 0.18 * lRest,
+      -0.12 - 0.14 * lRest + wristRollL * lR,
+    );
 
-    handsPair.right.root.position.set(0.22 + swayX, -0.17 + bob, -0.52);
-    handsPair.right.root.rotation.set(0.14 + wristPitchR, -0.24, 0.12 + wristRollR);
+    const rRest = 1 - rR;
+    handsPair.right.root.position.set(
+      0.22 + 0.08 * rRest + swayX * rR,
+      -0.17 - 0.38 * rRest + bob * rR,
+      -0.52 + 0.08 * rRest,
+    );
+    handsPair.right.root.rotation.set(
+      0.14 + 0.48 * rRest + wristPitchR * rR,
+      -0.24,
+      0.12 + 0.12 * rRest + wristRollR * rR,
+    );
 
     torchAsset.update(PHASE3_STILL_TICK / this.config.clock.tickHz + phaseS, true);
   }
@@ -1034,10 +1054,10 @@ export class Engine {
     };
   }
 
-  /** Advance deterministic first-person hands stride bob, wrist sway, and torch flicker (for motion clips). */
-  setHandsMotion(phaseS: number): { phaseS: number; mounted: boolean } {
+  /** Advance deterministic first-person hands stride bob, wrist sway, raise/pickup ease, and torch flicker. */
+  setHandsMotion(phaseS: number, leftRaise01 = 1, rightRaise01 = 1): { phaseS: number; mounted: boolean } {
     this.handsMotionPhaseS = Number.isFinite(phaseS) ? phaseS : 0;
-    this.applyHandsMotionPose(this.handsMotionPhaseS);
+    this.applyHandsMotionPose(this.handsMotionPhaseS, leftRaise01, rightRaise01);
     this.syncCarriedTorchAndHands();
     return { phaseS: this.handsMotionPhaseS, mounted: this.mountedToolsInHands };
   }
