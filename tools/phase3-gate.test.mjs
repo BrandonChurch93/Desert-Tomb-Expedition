@@ -65,7 +65,10 @@ describe('tools/gates/phase-3.mjs', () => {
     expect(L.lines.some((l) => l.kind === 'PASS' && l.text.includes('config/look.json valid'))).toBe(true);
     expect(L.lines.some((l) => l.kind === 'LOOK' && l.text.includes('Look lock'))).toBe(true);
     expect(L.lines.some((l) => l.kind === 'LOOK' && l.text.includes('FAULTS.md'))).toBe(true);
-    expect(L.lines.some((l) => l.kind === 'LOOK' && l.text.includes('7/7 stand-in'))).toBe(true);
+    expect(L.lines.some((l) => l.kind === 'PASS' && l.text.includes('gallery unit has 0 stand-ins left'))).toBe(true);
+    expect(
+      L.lines.some((l) => l.kind === 'PASS' && l.text.includes('built parts verified across all units (7 built row(s)')),
+    ).toBe(true);
   });
 });
 

@@ -54,8 +54,13 @@ import {
 import { buildCampUnit, type CampUnitResult } from '../world/camp';
 import { buildFrontUnit, type FrontUnitResult } from '../world/front';
 import { buildRampUnit, type RampUnitResult } from '../world/ramp';
+import { hideCorridorsStaging, loadCorridors, type LoadedCorridors } from '../world/corridors/corridorsLoader';
 import { buildPillarsUnit, PILLARS_FAR_DOOR, type PillarsUnitResult } from '../world/pillars';
 import { buildTreasuryUnit, type TreasuryUnitResult } from '../world/treasury';
+import {
+  loadAndAttachHeroMechanisms,
+  type MechanismLoadResult,
+} from '../world/mechanisms/mechanismLoader';
 import { buildBridgeUnit, type BridgeUnitResult } from '../world/bridge';
 import {
   buildKeyroomUnit,
@@ -69,7 +74,16 @@ import {
   type BurialUnitResult,
 } from '../world/burial';
 import { buildEscapeUnit, type EscapeUnitResult } from '../world/escape';
+import {
+  dressWorldWithPropsInBrowser,
+  type DressedWorldProps,
+} from '../world/props/dressWorld';
+import {
+  mountExteriorHorizonInBrowser,
+  type LoadedExteriorHorizonAsset,
+} from '../world/exterior/horizonLoader';
 import { ScorpionRig } from '../creatures/scorpion';
+import { applyRoomVisibility, CULL_ROOM_AREA_ID, CULL_ROOM_IDS, type CullGates, type CullRoomId, type RoomVisibility } from '../scene/roomCulling';
 
 export type WorldUnitId =
   | 'camp'
@@ -225,6 +239,8 @@ export class BlockoutScene {
   readonly galleryUnit!: GalleryBuildResult;
   readonly burialUnit!: BurialUnitResult;
   readonly escapeUnit!: EscapeUnitResult;
+  /** The corridors kit between the rooms (browser only): resolves once it is in the scene, or to null. */
+  readonly corridorsReady: Promise<LoadedCorridors | null> = Promise.resolve(null);
 
   readonly scorpionRig!: ScorpionRig;
   readonly handsPair!: ExplorerHandsPair;
@@ -233,6 +249,10 @@ export class BlockoutScene {
   readonly carriedLight!: THREE.PointLight;
   readonly torchHolderAssets: TorchHolderAsset[] = [];
   readonly heroToolsReady!: Promise<LoadedHeroTool[]>;
+  readonly mechanismsReady!: Promise<MechanismLoadResult>;
+  private mechanismsSync: () => void = () => {};
+  readonly worldPropsReady!: Promise<DressedWorldProps | null>;
+  readonly exteriorHorizonReady!: Promise<LoadedExteriorHorizonAsset | null>;
 
   private disposed = false;
   private handsMaterials: HandsMaterialLibrary;
@@ -581,6 +601,22 @@ export class BlockoutScene {
         bounds: area.bounds,
       });
     }
+
+    // Corridors kit: the doorway throats between the rooms, loaded in the browser only. It is a look only:
+    // colliders and triggers come from world/layout.json and read neither it nor the staging it hides.
+    if (typeof window !== 'undefined') {
+      (this as { corridorsReady: Promise<LoadedCorridors | null> }).corridorsReady = loadCorridors()
+        .then((corridors) => {
+          this.root.add(corridors.group);
+          hideCorridorsStaging(this.root);
+          this.disposables.push(corridors);
+          return corridors;
+        })
+        .catch((err: unknown) => {
+          console.warn('corridors kit not loaded; the staging stays', err);
+          return null;
+        });
+    }
   }
 
   private buildIronHolders(): void {
@@ -659,14 +695,79 @@ export class BlockoutScene {
     markBuiltTree(handsPair.root, { unit: 'hands' });
     this.handsGroup.add(handsPair.root);
 
-    // Upgrade torch, prybar, and solar disc to Blender-built hero GLBs in browser environments
+    // Upgrade torch, prybar, solar disc, and hand brush to Blender-built hero GLBs in browser environments
     (this as { heroToolsReady: Promise<LoadedHeroTool[]> }).heroToolsReady =
       upgradeBlockoutToolsInBrowser(this.toolMeshes, {
         isDisposed: () => this.disposed,
-      }).then((loaded) => {
+      }).then(async (loaded) => {
         for (const item of loaded) this.disposables.push(item);
+        // Stills wait on heroToolsReady (src/main.ts), so the entry ramp made in Blender joins here.
+        await this.rampUnit.bakedReady;
         return loaded;
       });
+
+    // Dress Dig Camp (map table), Treasury (floor/ledge), and Burial Chamber (dais corners) with Blender props
+    (this as { worldPropsReady: Promise<DressedWorldProps | null> }).worldPropsReady =
+      dressWorldWithPropsInBrowser(this.root, {
+        isDisposed: () => this.disposed,
+      }).then((dressed) => {
+        if (dressed) this.disposables.push(dressed);
+        return dressed;
+      });
+
+    // Mount 360° Blender desert valley horizon & distant stratified mesas in browser environments
+    (this as { exteriorHorizonReady: Promise<LoadedExteriorHorizonAsset | null> }).exteriorHorizonReady =
+      mountExteriorHorizonInBrowser(this.root).then((loaded) => {
+        if (loaded) {
+          if (this.disposed) {
+            loaded.dispose();
+            return null;
+          }
+          this.disposables.push(loaded);
+        }
+        return loaded;
+      });
+
+    // Upgrade interactive doors, keyroom gears/counterweight, tomb key, and standing braziers in browser environments
+    (this as { mechanismsReady: Promise<MechanismLoadResult> }).mechanismsReady =
+      typeof window !== 'undefined'
+        ? loadAndAttachHeroMechanisms({
+            pillarsRoot: this.pillarsUnit.group,
+            bridgeRoot: this.bridgeUnit.group,
+            keyroomRoot: this.keyroomUnit.group,
+          }).then((res) => {
+            if (this.disposed) {
+              res.dispose();
+              return res;
+            }
+            this.mechanismsSync = res.sync;
+            this.disposables.push(res);
+            return res;
+          })
+        : Promise.resolve({
+            loaded: [],
+            failed: [],
+            mountedCount: 0,
+            sync: () => {},
+            dispose: () => {},
+          });
+  }
+
+  /**
+   * Draws only the rooms that can be seen from the eye position (src/scene/roomCulling.ts).  Lights are never
+   * switched; with `enabled` false every room is drawn.
+   */
+  applyRoomCulling(eye: readonly [number, number, number], enabled = true, gates: CullGates = {}): RoomVisibility {
+    const groups: Partial<Record<CullRoomId, THREE.Object3D>> = {};
+    for (const id of CULL_ROOM_IDS) {
+      const area = this.areas.get(CULL_ROOM_AREA_ID[id]);
+      if (area) groups[id] = area.group;
+    }
+    return applyRoomVisibility(groups, eye, enabled, gates);
+  }
+
+  syncHeroMechanisms(): void {
+    this.mechanismsSync();
   }
 
   private buildColliderHelpers(): void {
@@ -997,6 +1098,7 @@ export class BlockoutScene {
     this.keyroomUnit.setDoorsShut(keyDoorsShut, keyDoorsShut);
     this.keyroomUnit.setKeyTaken(m.keyTaken);
     this.keyroomUnit.setTorchesLit(m.keyRoomWallTorchesLit[0] || m.keyRoomWallTorchesLit[1]);
+    this.mechanismsSync();
 
     // Area 7 (gallery + scorpion): wall torches and articulated scorpion position & defeated tilt
     this.galleryUnit.setLitTorches(m.galleryTorchesLit, this.simTimeS);

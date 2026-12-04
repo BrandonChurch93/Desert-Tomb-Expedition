@@ -2,6 +2,7 @@
 // Deterministic seeded PRNG, staging-in-code Three.js geometry + PBR textures (stand-in), zero external URLs, zero bpy.
 
 import * as THREE from 'three';
+import { setTorchPlumeTime } from '../shared/softFlames';
 import { hashString, SeededRandom, smoothNoise } from '../../core/random';
 import { buildKeyroomGeometry, countGeometryTriangles, makeTransform } from './geometry';
 import { createKeyroomMaterials } from './materials';
@@ -20,6 +21,7 @@ import {
   type KeyroomTier,
 } from './spec';
 import { createKeyroomTextureAtlas } from './textures';
+import { applyKeyroomBlender, loadBridgeKeyroom, type BkApplied } from '../bridge_keyroom/loader';
 
 const FLICKER_STREAM = hashString('keyroom.torches.flicker');
 
@@ -54,6 +56,11 @@ export interface KeyroomUnitResult {
   readonly setTorchesLit: (lit: boolean) => void;
   readonly setDoorsShut: (entryShut: boolean, exitShut: boolean) => void;
   readonly setKeyTaken: (taken: boolean) => void;
+  /**
+   * Settles once the Blender-made parts (public/assets/bridge_keyroom) are on: true if they were put on,
+   * false if the unit stays as built in code (no window, a failed fetch, a missing node).
+   */
+  readonly blenderReady: Promise<boolean>;
 }
 
 /**
@@ -131,6 +138,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   };
 
   const applyTorchState = (t: number): void => {
+    setTorchPlumeTime(materials, t);
     for (let i = 0; i < KEYROOM_TORCHES.length; i++) {
       const spec = KEYROOM_TORCHES[i];
       const light = lights[i];
@@ -247,13 +255,35 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     built.keyMesh.visible = !taken;
   };
 
+  // In the browser the Blender-made shell, doorway frames, pedestal, slab and spikes are put on; any failure
+  // leaves the unit as it is. (Gated on window, so the Node tests see the unit as built in code.)
+  let disposed = false;
+  let blender: BkApplied | null = null;
+  const blenderReady: Promise<boolean> =
+    typeof window !== 'undefined'
+      ? loadBridgeKeyroom()
+          .then((loaded) => {
+            if (disposed) return false;
+            blender = applyKeyroomBlender({ group, meshes: built.meshes }, loaded.keyroom, loaded.material);
+            return true;
+          })
+          .catch((err) => {
+            console.warn('[keyroom.blender] load failed; the unit stays as built in code:', err);
+            return false;
+          })
+      : Promise.resolve(false);
+
   const dispose = (): void => {
+    disposed = true;
+    blender?.undo();
+    blender = null;
     for (const d of built.disposables) d.dispose();
     materials.dispose();
     atlas.dispose();
   };
 
   return {
+    blenderReady,
     group,
     spikedCeiling: built.spikedCeiling,
     keyPedestal: built.keyPedestal,

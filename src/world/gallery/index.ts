@@ -23,6 +23,7 @@ import { createGalleryFireAndAir } from './fire';
 import { hideBay1CodeStaging } from './bay1/hideStaging';
 import { loadGalleryBay1, type LoadedGalleryBay1 } from './bay1/loader';
 import { hideArchitectureStaging, hideBay1Architecture } from './architecture/hideStaging';
+export { GALLERY_BUILT_ASSETS } from './assetManifest';
 import { loadGalleryArchitecture, type LoadedGalleryArchitecture } from './architecture/loader';
 import {
   hideLoadedKingsStaging,

@@ -2,6 +2,9 @@
 // Matches config/look.json recipes and kit/04-LOOK.md; all textures from createTreasuryTextureAtlas.
 
 import * as THREE from 'three';
+import { threadCobwebMaterial } from '../shared/softWebs';
+import { softenMoteMaterial } from '../shared/softMotes';
+import { createTorchPlumeMaterials } from '../shared/softFlames';
 import type { TreasuryTextureAtlas } from './textures';
 
 export interface TreasuryMaterials {
@@ -22,8 +25,8 @@ export interface TreasuryMaterials {
   readonly wallDustVeil: THREE.MeshStandardMaterial;
   readonly cobweb: THREE.MeshStandardMaterial;
   readonly dustMote: THREE.MeshBasicMaterial;
-  readonly flameCore: THREE.MeshBasicMaterial;
-  readonly flameOuter: THREE.MeshBasicMaterial;
+  readonly flameCore: THREE.ShaderMaterial;
+  readonly flameOuter: THREE.ShaderMaterial;
   readonly smallScorpion: THREE.MeshStandardMaterial;
   readonly scarabChitin: THREE.MeshStandardMaterial;
   readonly dispose: () => void;
@@ -168,36 +171,32 @@ export function createTreasuryMaterials(atlas: TreasuryTextureAtlas): TreasuryMa
     depthWrite: false,
   });
 
-  const cobweb = new THREE.MeshStandardMaterial({
-    name: 'treasury_cobweb',
-    color: 0xd0c6b5,
-    roughness: 0.96,
-    metalness: 0.0,
-    transparent: true,
-    opacity: 0.28,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-  });
+  // Threads only, fading out before the sheet's edge (shared/softWebs.ts): no see-through rectangle
+  const cobweb = threadCobwebMaterial(
+    new THREE.MeshStandardMaterial({
+      name: 'treasury_cobweb',
+      color: 0xd0c6b5,
+      roughness: 0.96,
+      metalness: 0.0,
+      transparent: true,
+      opacity: 0.28,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    }),
+  );
 
-  const dustMote = new THREE.MeshBasicMaterial({
-    name: 'treasury_dust_mote',
-    color: 0xf2d6a2,
-    transparent: true,
-    opacity: 0.42,
-    depthWrite: false,
-  });
+  const dustMote = softenMoteMaterial(
+    new THREE.MeshBasicMaterial({
+      name: 'treasury_dust_mote',
+      color: 0xf2d6a2,
+      transparent: true,
+      opacity: 0.42,
+      depthWrite: false,
+    }),
+  );
 
-  const flameCore = new THREE.MeshBasicMaterial({
-    name: 'treasury_flame_core',
-    color: 0xfff4d6,
-  });
-
-  const flameOuter = new THREE.MeshBasicMaterial({
-    name: 'treasury_flame_outer',
-    color: 0xff8c2e,
-    transparent: true,
-    opacity: 0.86,
-  });
+  // Soft fire plumes (no cone): a hot pale core inside a wider amber body (shared/softFlames.ts)
+  const { flameCore, flameOuter } = createTorchPlumeMaterials('treasury');
 
   const smallScorpion = new THREE.MeshStandardMaterial({
     name: 'treasury_small_scorpion',

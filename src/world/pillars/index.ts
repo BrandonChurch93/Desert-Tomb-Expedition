@@ -17,6 +17,13 @@ import {
   type PillarsTier,
 } from './spec';
 import { createPillarsTextureAtlas } from './textures';
+import {
+  attachBlenderAsset,
+  defaultBlenderAssetIo,
+  HALL_PILLARS_ASSET,
+  type BlenderAssetIo,
+  type LoadedBlenderAsset,
+} from '../pillarsTreasury/blenderAssets';
 
 const FLICKER_STREAM = hashString('pillars.oilTrough.flicker');
 
@@ -29,6 +36,8 @@ export interface PillarsBuildOptions {
   readonly beamActive?: boolean;
   /** Whether the roof hole uses escape moonlight instead of way-in daylight (defaults to false). */
   readonly escapeNight?: boolean;
+  /** Reads for the Blender-built columns, lintels, floor and wall reliefs; false keeps the code-built unit. Default: the browser's own. */
+  readonly blenderAssets?: BlenderAssetIo | false;
 }
 
 export interface PillarsBudgetStats {
@@ -52,6 +61,9 @@ export interface PillarsUnitResult {
   readonly setFarDoorOpen: (progress: number) => void;
   readonly setMirrorAngle: (index: number, yawRad: number) => void;
   readonly setEscapeNight: (isNight: boolean) => void;
+  /** Resolves true once the Blender-built asset stands in the group, false when the code-built unit stays (fallback). */
+  readonly blenderReady: Promise<boolean>;
+  readonly getBlenderAsset: () => LoadedBlenderAsset | null;
 }
 
 /**
@@ -148,13 +160,13 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     if (isEscapeNight) {
       roofLight.color.setHex(PILLARS_LIGHTING.roofShaft.nightColor);
       roofLight.intensity = PILLARS_LIGHTING.roofShaft.nightIntensity;
-      materials.sunShaft.color.setHex(PILLARS_LIGHTING.roofShaft.nightColor);
-      materials.sunShaft.opacity = 0.07;
+      materials.sunShaft.uniforms.uColor.value.setHex(PILLARS_LIGHTING.roofShaft.nightColor);
+      materials.sunShaft.uniforms.uOpacity.value = 0.06;
     } else {
       roofLight.color.setHex(PILLARS_LIGHTING.roofShaft.dayColor);
       roofLight.intensity = PILLARS_LIGHTING.roofShaft.dayIntensity;
-      materials.sunShaft.color.setHex(PILLARS_LIGHTING.roofShaft.dayColor);
-      materials.sunShaft.opacity = 0.14;
+      materials.sunShaft.uniforms.uColor.value.setHex(PILLARS_LIGHTING.roofShaft.dayColor);
+      materials.sunShaft.uniforms.uOpacity.value = 0.17;
     }
 
     // Reflected mirror beam & gold sun seal highlight (only active when daylight is present and beamActive)
@@ -179,6 +191,11 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
       const flicker = 1.0 + (n1 * 0.68 + n2 * 0.32) * PILLARS_LIGHTING.flickerAmplitude;
       light.intensity = PILLARS_LIGHTING.troughBaseIntensity * Math.max(0.65, flicker);
     }
+
+    materials.flameCore.uniforms.uTime.value = t;
+    materials.flameOuter.uniforms.uTime.value = t + 3.7;
+    materials.sunShaft.uniforms.uTime.value = t;
+    materials.mirrorBeam.uniforms.uTime.value = t;
 
     if (isTroughsLit) {
       for (let i = 0; i < built.flameSeeds.length; i++) {
@@ -265,7 +282,19 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     applyLightingAndEffects(lastTime);
   };
 
+  let blenderAsset: LoadedBlenderAsset | null = null;
+  let disposed = false;
+  const blenderIo = options.blenderAssets === false ? null : (options.blenderAssets ?? defaultBlenderAssetIo());
+  const blenderReady = attachBlenderAsset(group, HALL_PILLARS_ASSET, blenderIo).then((asset) => {
+    if (asset && disposed) asset.dispose();
+    blenderAsset = disposed ? null : asset;
+    return blenderAsset !== null;
+  });
+
   const dispose = (): void => {
+    disposed = true;
+    blenderAsset?.dispose();
+    blenderAsset = null;
     for (const d of built.disposables) d.dispose();
     materials.dispose();
     atlas.dispose();
@@ -283,6 +312,8 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     setFarDoorOpen,
     setMirrorAngle,
     setEscapeNight,
+    blenderReady,
+    getBlenderAsset: () => blenderAsset,
   };
 }
 

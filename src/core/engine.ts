@@ -2,7 +2,9 @@
 // one sampler, one fixed clock, one state. Every mode and tier draws through drawMoment().
 import { World } from '@iwsdk/core';
 import * as THREE from 'three';
+import { PILLARS_TREASURY_STILL_CAMERAS } from '../world/pillarsTreasury/blenderAssets';
 import { FixedClock } from './clock';
+import { isVfxStillView, VFX_STILL_VIEWS } from '../world/shared/vfxStillViews';
 import { Sampler, jitterTable, EXTENSIONS_USED, type SampleJitter } from './sampler';
 import { sha256Bytes } from './sha256';
 import { Simulation, type Input, type WorldState } from '../walk/state';
@@ -11,9 +13,11 @@ import { HeavyTestScene, DIAGNOSTICS, DIAGNOSTICS_BUILT, type TierName } from '.
 import { HEAVY_PRESET, HEAVY_TAKE, HEAVY_VIEW, heavyArena, heavyInitial, heavyViewMoment, heavyWalkInputs } from '../testscene/take';
 import { repair, TIERS } from '../capture/presets';
 import { BlockoutScene } from '../scenes/blockout';
+import type { RoomVisibility } from '../scene/roomCulling';
 import { areaIdAtPosition, floorHeightAt, resolveHorizontalCollision } from '../scenes/colliders';
 import { SCORPION_FIGHT_POS, SCORPION_REST_POS, type MechanismState } from '../scenes/mechanisms';
 import { LOOK_SAMPLE_TORCHES_LIT } from '../world/gallery/spec';
+import { applyExteriorAtmosphere } from '../world/exterior/horizonLoader';
 import { WalkSimulation, buildFullRouteScript, type WalkScriptCommand } from '../walk/simulation';
 import {
   buildCampMotionClip,
@@ -47,6 +51,7 @@ declare const __DTE_VERSIONS__: Record<string, string>;
 export type SceneKind = 'blockout' | 'heavy-test';
 export type ReadingTestView = 'msg-bright' | 'msg-dark';
 export type Phase3ViewName = 'gallery.look' | 'gallery.test' | 'hands.test' | 'scorpion.test';
+export type Phase4ViewName = 'camp.test' | 'front.test' | 'ramp.test';
 
 export const PHASE3_VIEWS: readonly Phase3ViewName[] = [
   'gallery.look',
@@ -55,9 +60,60 @@ export const PHASE3_VIEWS: readonly Phase3ViewName[] = [
   'scorpion.test',
 ] as const;
 
+export const PHASE4_VIEWS: readonly Phase4ViewName[] = [
+  'camp.test',
+  'front.test',
+  'ramp.test',
+] as const;
+
 export function isPhase3View(view: string): view is Phase3ViewName {
   return (PHASE3_VIEWS as readonly string[]).includes(view);
 }
+
+export function isPhase4View(view: string): view is Phase4ViewName {
+  return (PHASE4_VIEWS as readonly string[]).includes(view);
+}
+
+/** Exact Area 1, 2, 3 cameras from world/layout.json for Dig Camp, Tomb Front, and Entry Ramp. */
+export const PHASE4_CAMERAS = {
+  'camp.test': {
+    p: [24.5, 0.15, 56.118] as readonly [number, number, number],
+    lookAt: [18.864, -1.329, 47.99] as readonly [number, number, number],
+    vfovDeg: 50.0,
+  },
+  'front.test': {
+    p: [0.0, 0.95, 9.4] as readonly [number, number, number],
+    lookAt: [0.0, 1.05, 0.55] as readonly [number, number, number],
+    vfovDeg: 44.0,
+  },
+  'ramp.test': {
+    p: [-0.095, 1.691, -1.645] as readonly [number, number, number],
+    lookAt: [0.681, -0.39, -11.395] as readonly [number, number, number],
+    vfovDeg: 45.83,
+  },
+} as const;
+
+/** Test views of the blade bridge and the key room (config/showcase.json: `bridge.test`, `keyroom.test`). */
+export type UnitTestViewName = 'bridge.test' | 'keyroom.test';
+export const UNIT_TEST_VIEWS: readonly UnitTestViewName[] = ['bridge.test', 'keyroom.test'] as const;
+export function isUnitTestView(view: string): view is UnitTestViewName {
+  return (UNIT_TEST_VIEWS as readonly string[]).includes(view);
+}
+/** The cameras of S06 and S07, as world/layout.json gives them. */
+export const UNIT_TEST_CAMERAS = {
+  'bridge.test': {
+    p: [0.023, -1.817, -50.4] as readonly [number, number, number],
+    lookAt: [0.006, -2.762, -60.355] as readonly [number, number, number],
+    vfovDeg: 29.42,
+  },
+  'keyroom.test': {
+    p: [-0.081, -1.973, -65.749] as readonly [number, number, number],
+    lookAt: [-2.651, -2.565, -75.395] as readonly [number, number, number],
+    vfovDeg: 48.59,
+  },
+} as const;
+/** How far the spiked slab is down in S07 (config/showcase.json, keyroom.test). */
+export const KEYROOM_TEST_CEILING_DROP_M = 0.7;
 
 /** Exact Area 7 cameras from world/layout.json for Phase 3 Review Stop 1. */
 export const PHASE3_GALLERY_CAMERAS = {
@@ -71,6 +127,46 @@ export const PHASE3_GALLERY_CAMERAS = {
     lookAt: [0.052, -1.542, -80.307] as readonly [number, number, number],
     vfovDeg: 57.59,
   },
+} as const;
+
+/**
+ * Walker's stills of the corridors kit (src/world/corridors): eye height 1.65 m above the floor of world/layout.json.
+ * `corridors.pillars` looks back from the hall's aisle at the foot of the ramp (left of the sun shaft); `corridors.gallery` looks from the
+ * gallery's end at the doorway to the burial chamber.
+ */
+export const CORRIDORS_VIEWS = {
+  'corridors.pillars': { p: [-1.4, -1.85, -33.6], lookAt: [0.2, -0.7, -28.25], vfovDeg: 68, areaId: '4' },
+  'corridors.gallery': { p: [0.5, -1.85, -101.0], lookAt: [0.0, -2.3, -104.9], vfovDeg: 50, areaId: '7' },
+} as const;
+export type CorridorsViewName = keyof typeof CORRIDORS_VIEWS;
+
+/** `ramp.s03`: the camera of picture P03 (S03) in world/layout.json, Area 3. In work (pipeline/blender/ramp). */
+export const RAMP_S03_VIEW = 'ramp.s03';
+export const RAMP_S03_CAMERA = {
+  p: [-0.095, 1.691, -1.645] as readonly [number, number, number],
+  lookAt: [0.681, -0.39, -11.395] as readonly [number, number, number],
+  vfovDeg: 45.83,
+} as const;
+export const RAMP_S03_EXPOSURE = 1.0;
+export const RAMP_S03_FOG = { color: 0x1a140c, density: 0.012 } as const;
+
+/** Phase 4 test view of the burial chamber: the camera of S10 in world/layout.json (area 8, picture P10). */
+export const BURIAL_TEST_VIEW = 'burial.test' as const;
+export const BURIAL_TEST_CAMERA = {
+  p: [-0.01, -0.416, -102.839] as readonly [number, number, number],
+  lookAt: [0.035, -2.619, -112.593] as readonly [number, number, number],
+  vfovDeg: 43.94,
+} as const;
+
+/**
+ * The walker's still of the same unit (kit/04-LOOK.md: the same place in plan, the same heading, at walk eye height):
+ * S10's camera is a raised view, 3.1 m above the floor, and looks over the lintel of the 2.6 m doorway.
+ */
+export const BURIAL_WALKER_VIEW = 'burial.walker' as const;
+export const BURIAL_WALKER_CAMERA = {
+  p: [-0.01, -1.85, -102.839] as readonly [number, number, number],
+  lookAt: [0.035, -2.3, -112.593] as readonly [number, number, number],
+  vfovDeg: 43.94,
 } as const;
 
 export const PHASE3_CARRIED_TORCH_OFFSET: readonly [number, number, number] = [-0.35, 0.15, -0.55];
@@ -200,10 +296,14 @@ export class Engine {
       this.camera.near = 0.05; this.camera.far = 120;
       this.sampler.exposure = this.place.exposure;
     } else {
-      this.scene.background = new THREE.Color(0xd6a674);
+      this.scene.background = new THREE.Color(0xdca56c);
       this.blockout = new BlockoutScene(this.seed);
       this.scene.add(this.blockout.root);
-      this.camera.near = 0.05; this.camera.far = 220;
+      // Rooms that cannot be seen from where the eye stands are left out of the drawing (lights stay).
+      this.scene.onBeforeRender = (_renderer, _scene, camera) => {
+        this.cullRoomsFor(camera);
+      };
+      this.camera.near = 0.05; this.camera.far = 360;
       this.sampler.exposure = 1.0;
     }
 
@@ -233,7 +333,7 @@ export class Engine {
     this.handsMotionPhaseS = 0;
     if (this.carriedTorchLight) this.carriedTorchLight.visible = false;
     this.unmountToolsFromHands();
-    this.scene.fog = null;
+    applyExteriorAtmosphere(this.scene);
     this.sampler.exposure = 1.0;
     this.walkSim = new WalkSimulation(this.seed, this.config.clock.tickHz);
     // Start at Area 1 (camp_arrival) facing the open crate with the three start messages
@@ -1222,6 +1322,93 @@ export class Engine {
     torchAsset.update(f.elapsedSeconds, inv.torch.lit);
   }
 
+  /**
+   * `ramp.s03`: the entry ramp from the camera world/layout.json gives picture P03 (S03), with the brazier and the
+   * three wall torches lit and the doorway's daylight on, beside `SR3 03`. The sun and sky of the canyon are turned
+   * down as in the dark views: inside the ramp the light is the doorway's and the fires'.
+   */
+  setRampS03View(): { view: string; camera: { pos: [number, number, number]; lookAt: [number, number, number]; vfovDeg: number } } {
+    if (!this.blockout || !this.walkSim) {
+      throw new Error(`view "${RAMP_S03_VIEW}" requires scene=blockout`);
+    }
+    this.readingTestView = null;
+    this.readingTestMessages = [];
+    this.readingTestCamera = null;
+    this.activePhase3View = null;
+    const s = this.walkSim.state;
+    s.tick = PHASE3_STILL_TICK;
+    this.clock.tick = PHASE3_STILL_TICK;
+    s.areaId = '3';
+    s.mechanisms.escapeActive = false;
+    s.mechanisms.rampBrazierLit = true;
+    s.mechanisms.rampWallTorchesLit = [true, true, true];
+    s.mechanisms.dartStonePressed = false;
+    s.mechanisms.tombDoorOpenProgress = 1;      // the doorway at the top stands open: its daylight is on
+    this.syncBlockoutVisuals();
+    this.blockout.setReadingTestLighting('dark');
+    this.blockout.rampUnit.setDaylightStrength(1.0);
+    this.blockout.rampUnit.update(PHASE3_STILL_TICK / this.config.clock.tickHz);
+    this.scene.background = new THREE.Color(0x050507);
+    this.scene.fog = new THREE.FogExp2(RAMP_S03_FOG.color, RAMP_S03_FOG.density);
+    this.sampler.exposure = RAMP_S03_EXPOSURE;
+    this.unmountToolsFromHands();
+    this.carriedTorchActive = false;
+    if (this.carriedTorchLight) this.carriedTorchLight.intensity = 0;
+    const cam = this.setCamera(RAMP_S03_CAMERA.p, RAMP_S03_CAMERA.lookAt, RAMP_S03_CAMERA.vfovDeg);
+    return { view: RAMP_S03_VIEW, camera: cam };
+  }
+
+  /**
+   * Configure the test view of the blade bridge (S06: deck across, four blades swinging, all fires lit) or of
+   * the key room (S07: the spiked slab 0.7 m down, the far door shut, both wall torches lit).
+   */
+  setUnitTestView(view: UnitTestViewName): {
+    view: UnitTestViewName;
+    tick: number;
+    camera: { pos: [number, number, number]; lookAt: [number, number, number]; vfovDeg: number };
+  } {
+    if (!this.blockout || !this.walkSim) {
+      throw new Error(`view "${view}" requires scene=blockout`);
+    }
+    this.readingTestView = null;
+    this.readingTestMessages = [];
+    this.readingTestCamera = null;
+    this.activePhase3View = null;
+    this.unmountToolsFromHands();
+    this.carriedTorchActive = false;
+    if (this.carriedTorchLight) this.carriedTorchLight.intensity = 0;
+
+    const s = this.walkSim.state;
+    s.tick = PHASE3_STILL_TICK;
+    this.clock.tick = PHASE3_STILL_TICK;
+    s.areaId = view === 'bridge.test' ? '5' : '6';
+    const m = s.mechanisms;
+    m.escapeActive = false;
+    m.bridgeSwingProgress = 1;
+    m.bladeFallen = [false, false, false, false];
+    m.bridgeOilBasinLit = true;
+    m.bridgeFarBowlsLit = true;
+    m.keyTaken = false;
+    m.keyRoomWallTorchesLit = [true, true];
+    m.keyRoomCeilingDropM = view === 'keyroom.test' ? KEYROOM_TEST_CEILING_DROP_M : 0;
+    m.keyRoomDoorDropProgress = 0;
+    // S06 is seen from the hall of pillars through its far door: the leaves stand open
+    m.pillarsFarDoorOpenProgress = 1;
+
+    // underground: no daylight; the rooms' own fires light them
+    this.blockout.setReadingTestLighting('dark');
+    this.scene.background = new THREE.Color(0x050507);
+    this.scene.fog = new THREE.FogExp2(0x07090f, 0.016);
+    this.sampler.exposure = 1.12;
+    this.syncBlockoutVisuals();
+    // S07 is seen from the way in, so that door stays up; the far door is shut
+    if (view === 'keyroom.test') this.blockout.keyroomUnit.setDoorsShut(false, true);
+
+    const c = UNIT_TEST_CAMERAS[view];
+    const cam = this.setCamera(c.p, c.lookAt, c.vfovDeg);
+    return { view, tick: PHASE3_STILL_TICK, camera: cam };
+  }
+
   /** Configure one of the Phase 3 Review Stop 1 views (`gallery.look`, `gallery.test`, `hands.test`, `scorpion.test`). */
   setPhase3View(view: Phase3ViewName): {
     view: Phase3ViewName;
@@ -1333,6 +1520,157 @@ export class Engine {
     };
   }
 
+  /** Configure one of the Phase 4 Dig Camp / Tomb Front / Entry Ramp views (`camp.test`, `front.test`, `ramp.test`). */
+  setPhase4View(view: Phase4ViewName): {
+    view: Phase4ViewName;
+    tick: number;
+    camera: { pos: [number, number, number]; lookAt: [number, number, number]; vfovDeg: number };
+  } {
+    if (!this.blockout || !this.walkSim) {
+      throw new Error(`Phase 4 view "${view}" requires scene=blockout`);
+    }
+    this.readingTestView = null;
+    this.readingTestMessages = [];
+    this.readingTestCamera = null;
+    this.activePhase3View = null;
+    this.carriedTorchActive = false;
+    this.unmountToolsFromHands();
+
+    const s = this.walkSim.state;
+    s.tick = PHASE3_STILL_TICK;
+    this.clock.tick = PHASE3_STILL_TICK;
+    s.mechanisms.escapeActive = false;
+
+    const camSpec = PHASE4_CAMERAS[view];
+    if (view === 'camp.test') {
+      s.areaId = '1';
+      this.blockout.setReadingTestLighting('bright');
+      this.scene.background = new THREE.Color(0xdca87c);
+      this.scene.fog = new THREE.FogExp2(0xd8a377, 0.0065);
+      this.sampler.exposure = 1.04;
+      this.syncBlockoutVisuals();
+    } else if (view === 'front.test') {
+      s.areaId = '2';
+      s.mechanisms.tombDoorOpenProgress = 0;
+      this.blockout.setReadingTestLighting('bright');
+      this.scene.background = new THREE.Color(0xc9966e);
+      this.scene.fog = new THREE.FogExp2(0xc48f67, 0.0085);
+      this.sampler.exposure = 1.02;
+      this.syncBlockoutVisuals();
+      if (this.blockout.frontUnit) {
+        this.blockout.frontUnit.entrySlab.position.y = 1.6;
+        this.blockout.frontUnit.update(PHASE3_STILL_TICK / this.config.clock.tickHz);
+      }
+    } else {
+      s.areaId = '3';
+      s.mechanisms.tombDoorOpenProgress = 1;
+      this.blockout.setReadingTestLighting('dark');
+      this.scene.background = new THREE.Color(0x0b0908);
+      this.scene.fog = new THREE.FogExp2(0x14100d, 0.018);
+      this.sampler.exposure = 1.1;
+      this.syncBlockoutVisuals();
+      this.blockout.rampUnit?.setDaylightStrength(1.0);
+      this.blockout.rampUnit?.setFiresLit([true, true, true, true, true, true], PHASE3_STILL_TICK / this.config.clock.tickHz);
+    }
+
+    const cam = this.setCamera(camSpec.p, camSpec.lookAt, camSpec.vfovDeg);
+    return {
+      view,
+      tick: PHASE3_STILL_TICK,
+      camera: cam,
+    };
+  }
+
+  /** Configure a still of the corridors kit: the fires of the rooms on both sides of the doorway lit. */
+  setCorridorsView(view: CorridorsViewName): {
+    view: CorridorsViewName;
+    tick: number;
+    camera: { pos: [number, number, number]; lookAt: [number, number, number]; vfovDeg: number };
+  } {
+    if (!this.blockout || !this.walkSim) {
+      throw new Error(`view "${view}" requires scene=blockout`);
+    }
+    this.readingTestView = null;
+    this.readingTestMessages = [];
+    this.readingTestCamera = null;
+    this.activePhase3View = null;
+
+    const spec = CORRIDORS_VIEWS[view];
+    const s = this.walkSim.state;
+    s.tick = PHASE3_STILL_TICK;
+    this.clock.tick = PHASE3_STILL_TICK;
+    s.areaId = spec.areaId;
+    s.mechanisms.escapeActive = false;
+    // pillars view: the scorpion rests; gallery view: it has come out to its fighting place, which lies behind the camera
+    s.mechanisms.scorpionDefeated = false;
+    s.mechanisms.scorpionEmerged = false;
+    s.mechanisms.scorpionPosition = [...SCORPION_REST_POS];
+    if (view === 'corridors.pillars') {
+      s.mechanisms.rampBrazierLit = true;
+      s.mechanisms.rampWallTorchesLit = [true, true, true];
+      s.mechanisms.pillarsOilLit = true;
+    } else {
+      s.mechanisms.galleryTorchesLit = s.mechanisms.galleryTorchesLit.map(() => true);
+      s.mechanisms.burialOilLit = true;
+      s.mechanisms.scorpionEmerged = true;
+      s.mechanisms.scorpionPosition = [...SCORPION_FIGHT_POS];
+    }
+
+    this.blockout.setReadingTestLighting('dark');
+    this.scene.background = new THREE.Color(0x050507);
+    this.scene.fog = new THREE.FogExp2(0x07090f, 0.016);
+    this.sampler.exposure = 1.12;
+    this.unmountToolsFromHands();
+    this.syncBlockoutVisuals();
+    const rig = this.blockout.scorpionRig;
+    rig.resetToRest();
+    if (view === 'corridors.gallery') {
+      rig.setAction({ action: 'emerge', targetXZ: [SCORPION_FIGHT_POS[0], SCORPION_FIGHT_POS[2]] });
+      for (let i = 0; i < 240; i++) rig.step();
+    }
+    // the walker's own torch, as in the gallery views: without it the carving over the doors stands in the dark
+    const torchLight = this.ensureCarriedTorchLight();
+    torchLight.intensity = 3.2;
+    torchLight.distance = 11.5;
+    this.carriedTorchActive = true;
+    const cam = this.setCamera(spec.p, spec.lookAt, spec.vfovDeg);
+    return { view, tick: PHASE3_STILL_TICK, camera: cam };
+  }
+
+  /** Configure `burial.test`: the burial chamber through its doorway from the camera of S10, its fires lit. */
+  setBurialTestView(walker = false): {
+    view: typeof BURIAL_TEST_VIEW | typeof BURIAL_WALKER_VIEW;
+    tick: number;
+    camera: { pos: [number, number, number]; lookAt: [number, number, number]; vfovDeg: number };
+  } {
+    if (!this.blockout || !this.walkSim) {
+      throw new Error(`view "${BURIAL_TEST_VIEW}" requires scene=blockout`);
+    }
+    this.readingTestView = null;
+    this.readingTestMessages = [];
+    this.readingTestCamera = null;
+    this.activePhase3View = null;
+
+    const s = this.walkSim.state;
+    s.tick = PHASE3_STILL_TICK;
+    this.clock.tick = PHASE3_STILL_TICK;
+    s.areaId = '8';
+    s.mechanisms.escapeActive = false;
+    s.mechanisms.scorpionDefeated = true;
+    s.mechanisms.burialOilLit = true;
+
+    this.blockout.setReadingTestLighting('dark');
+    this.scene.background = new THREE.Color(0x050507);
+    this.scene.fog = new THREE.FogExp2(0x07090f, 0.016);
+    this.sampler.exposure = 1.12;
+    this.unmountToolsFromHands();
+    this.syncBlockoutVisuals();
+    this.carriedTorchActive = false;
+    const spec = walker ? BURIAL_WALKER_CAMERA : BURIAL_TEST_CAMERA;
+    const cam = this.setCamera(spec.p, spec.lookAt, spec.vfovDeg);
+    return { view: walker ? BURIAL_WALKER_VIEW : BURIAL_TEST_VIEW, tick: PHASE3_STILL_TICK, camera: cam };
+  }
+
   // ---- rendering ---------------------------------------------------------------------------------------------
 
   private placeBlockoutCamera(): void {
@@ -1357,6 +1695,28 @@ export class Engine {
     }
     cam.updateMatrixWorld(true);
     this.syncCarriedTorchAndHands();
+  }
+
+  /** Room culling switch (address: cull=off shows every room, as before the culler). */
+  roomCullingEnabled = true;
+  /** What the culler last applied (null before the first drawing). */
+  lastRoomVisibility: RoomVisibility | null = null;
+  private readonly cullEye = new THREE.Vector3();
+
+  private cullRoomsFor(camera: THREE.Camera): void {
+    if (!this.blockout) return;
+    this.cullEye.setFromMatrixPosition(camera.matrixWorld);
+    // A door ends the sight line only while it stands fully shut; in the escape the doors count as open.
+    const m = this.walkSim?.state.mechanisms;
+    const gates =
+      m && !m.escapeActive
+        ? { tombDoorShut: m.tombDoorOpenProgress <= 0, pillarsFarDoorShut: m.pillarsFarDoorOpenProgress <= 0 }
+        : {};
+    this.lastRoomVisibility = this.blockout.applyRoomCulling(
+      [this.cullEye.x, this.cullEye.y, this.cullEye.z],
+      this.roomCullingEnabled,
+      gates,
+    );
   }
 
   drawBlockoutFrame(read = false): FrameResult {
@@ -1471,6 +1831,58 @@ export class Engine {
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }
+      if (view === 'mechanisms.keyroom') {
+        this.setPhase3View('gallery.look');
+        // Frame Key Room central pedestal + tomb_key.glb, left-wall keyroom_gears.glb recess, and closed exit gilded_tomb_door.glb
+        this.blockout?.keyroomUnit?.setKeyTaken(false);
+        this.blockout?.keyroomUnit?.setDoorsShut(false, true);
+        this.blockout?.keyroomUnit?.setTorchesLit(true);
+        this.blockout?.keyroomUnit?.setCeilingHeight(-0.2);
+        this.blockout?.keyroomUnit?.update(1.2);
+        this.blockout?.syncHeroMechanisms();
+        // Keep sightline crystal-clear for mechanism inspection still
+        const dustSheets = this.blockout?.keyroomUnit?.group.getObjectByName('keyroom_dust_sheets');
+        if (dustSheets) dustSheets.visible = false;
+        const torchLight = this.ensureCarriedTorchLight();
+        torchLight.position.set(-0.25, -1.45, -67.55);
+        torchLight.intensity = 5.5;
+        torchLight.distance = 14.0;
+        torchLight.visible = true;
+        this.sampler.exposure = 1.32;
+        this.setCamera([1.15, -1.72, -66.75], [-1.10, -2.22, -68.95], 52.0);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
+      if (view === 'pillars.s04' || view === 'treasury.s05') {
+        // Still views of the two approved pictures through the layout's own cameras (P04, P05). The oil troughs
+        // run lit and the mirror beam stands on the seal, as SR1 04 shows; no light value is changed here.
+        const spec = PILLARS_TREASURY_STILL_CAMERAS[view];
+        this.setPhase3View('gallery.look');
+        const m = this.walkSim!.state.mechanisms;
+        this.walkSim!.state.areaId = spec.areaId;
+        m.pillarsOilLit = true;
+        m.pillarsOilFireProgress = 1;
+        m.mirrorsAligned = [true, true, true, true];
+        m.sunBeamHitsSeal = true;
+        m.treasuryChestOpened = true;
+        this.syncBlockoutVisuals();
+        this.setCamera([...spec.p], [...spec.lookAt], spec.vfovDeg);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
+      if (view === 'burial.mummy.close') {
+        // In-work check view of the wrapped body and the left offering mound (not a judged view): lid slid open (+x);
+        // the camera stands high on the -x side toward the door and looks down into the open half of the sarcophagus.
+        this.setPhase3View('gallery.look');
+        if (this.walkSim) {
+          this.walkSim.state.mechanisms.sarcophagusLidOpenProgress = 1;
+          this.walkSim.state.mechanisms.maskLifted = false;
+        }
+        this.blockout?.burialUnit?.setLidSlide(1);
+        this.setCamera([-1.3, -0.8, -107.7], [-1.1, -2.8, -110.3], 46.0);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
       if (view === 'gallery.king1.close') {
         this.blockout?.galleryUnit?.setTier(this.tier);
         this.setPhase3View('gallery.look');
@@ -1496,6 +1908,19 @@ export class Engine {
         this.blockout?.galleryUnit?.setTier(this.tier);
         this.setPhase3View('gallery.look');
         this.setCamera([0.65, -1.75, -84.90], [-3.85, -1.00, -85.90], 50.0);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
+      if (view === 'burial.mask.close') {
+        // In-work check view of the hero mask (not a judged view): lid slid open (+x); the camera sits low over the open -x half, so every
+        // sight line to the mask passes between the box's -x wall and the lid's edge at x = 0.
+        this.setPhase3View('gallery.look');
+        if (this.walkSim) {
+          this.walkSim.state.mechanisms.sarcophagusLidOpenProgress = 1;
+          this.walkSim.state.mechanisms.maskLifted = false;
+        }
+        this.blockout?.burialUnit?.setLidSlide(1);
+        this.setCamera([-0.34, -2.02, -110.93], [0.0, -2.47, -111.188], 50.0);
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }
@@ -1541,14 +1966,144 @@ export class Engine {
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }
+      if (isVfxStillView(view)) {
+        // The room's own layout camera with its fires lit, to look at fire, dust and webs; no light value changes
+        const spec = VFX_STILL_VIEWS[view];
+        this.setPhase3View('gallery.look');
+        const m = this.walkSim!.state.mechanisms;
+        this.walkSim!.state.areaId = spec.areaId;
+        m.rampBrazierLit = true;
+        m.rampWallTorchesLit = [true, true, true];
+        m.pillarsOilLit = true;
+        m.pillarsOilFireProgress = 1;
+        m.mirrorsAligned = [true, true, true, true];
+        m.sunBeamHitsSeal = true;
+        m.bridgeOilBasinLit = true;
+        m.bridgeFarBowlsLit = true;
+        m.keyRoomWallTorchesLit = [true, true];
+        // The hall's far door stands shut in its own picture (P04) and open for the rooms beyond it
+        if (view !== 'vfx.pillars') m.pillarsFarDoorOpenProgress = 1;
+        this.syncBlockoutVisuals();
+        this.setCamera([...spec.p], [...spec.lookAt], spec.vfovDeg);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
+      if (view === RAMP_S03_VIEW) {
+        this.setRampS03View();
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
+      if (view === 'escape.s12') {
+        this.blockout?.galleryUnit?.setTier(this.tier);
+        this.blockout?.escapeUnit?.setActive(true);
+        this.blockout?.escapeUnit?.setEscapeProgress(0.55);
+        this.blockout?.escapeUnit?.update(2.4);
+        this.setCamera([0.023, -1.479, -105.392], [-0.052, -1.542, -95.393], 57.59);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
+      if (view === 'escape.s13a') {
+        this.blockout?.escapeUnit?.setActive(true);
+        this.blockout?.escapeUnit?.setEscapeProgress(0.92);
+        this.blockout?.escapeUnit?.update(4.2);
+        this.setCamera([0.052, 0.45, 16.984], [-0.108, 0.571, 6.986], 32.45);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
+      if (view === 'escape.s13b') {
+        this.blockout?.escapeUnit?.setActive(true);
+        this.blockout?.escapeUnit?.setEscapeProgress(1.0);
+        this.blockout?.escapeUnit?.update(5.0);
+        this.setCamera([1.147, 0.45, 23.638], [7.055, 0.545, 31.706], 23.21);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
+      if (view === 'props.brush') {
+        if (this.blockout) {
+          const { handsPair, torchAsset, toolMeshes } = this.blockout;
+          this.setCamera([23.88, 0.12, 53.68], [23.78, -0.45, 52.52], 46.0);
+          handsPair.left.setGrip('torch');
+          handsPair.right.setGrip('brush');
+          const torchRoot = torchAsset.root;
+          handsPair.left.toolMount.add(torchRoot);
+          torchRoot.visible = true;
+          torchRoot.position.set(0, -0.02, 0);
+          torchRoot.rotation.set(-0.20, 0.0, 0.08);
+          torchAsset.update(0, true);
+          const brushRoot = toolMeshes.get('brush');
+          if (brushRoot) {
+            handsPair.right.toolMount.add(brushRoot);
+            brushRoot.visible = true;
+            brushRoot.position.set(0, 0.0, 0);
+            brushRoot.rotation.set(-0.22, -0.28, -0.08);
+          }
+          handsPair.root.visible = true;
+          this.mountedToolsInHands = true;
+          this.applyHandsMotionPose(0);
+        }
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
+      if (view === 'exterior.camp') {
+        this.activePhase3View = null;
+        this.readingTestView = null;
+        this.readingTestMessages = [];
+        this.readingTestCamera = null;
+        this.carriedTorchActive = false;
+        if (this.carriedTorchLight) this.carriedTorchLight.visible = false;
+        this.unmountToolsFromHands();
+        this.blockout?.setReadingTestLighting('default');
+        applyExteriorAtmosphere(this.scene);
+        this.sampler.exposure = 1.0;
+        // Exact P01 Dig Camp camera from world/layout.json (vfov 50 deg -> hfov ~78.3 deg at 16:9)
+        this.setCamera([24.5, 0.15, 56.118], [18.864, -1.329, 47.99], 78.3);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
+      if (view === 'exterior.front') {
+        this.activePhase3View = null;
+        this.readingTestView = null;
+        this.readingTestMessages = [];
+        this.readingTestCamera = null;
+        this.carriedTorchActive = false;
+        if (this.carriedTorchLight) this.carriedTorchLight.visible = false;
+        this.unmountToolsFromHands();
+        this.blockout?.setReadingTestLighting('default');
+        applyExteriorAtmosphere(this.scene);
+        this.sampler.exposure = 1.0;
+        // Exact P02 Tomb Front camera from world/layout.json (vfov 32.71 deg -> hfov ~54.9 deg at 16:9)
+        this.setCamera([0.043, 0.45, 16.882], [-0.136, 0.585, 6.885], 54.9);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
       if (isPhase3View(view)) {
         this.blockout?.galleryUnit?.setTier(this.tier);
         this.setPhase3View(view);
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }
+      if (isPhase4View(view)) {
+        this.setPhase4View(view);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
+      if (view in CORRIDORS_VIEWS) {
+        this.setCorridorsView(view as CorridorsViewName);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
+      if (isUnitTestView(view)) {
+        this.setUnitTestView(view);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
+      if (view === BURIAL_TEST_VIEW || view === BURIAL_WALKER_VIEW) {
+        this.setBurialTestView(view === BURIAL_WALKER_VIEW);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
       throw new Error(
-        `no blockout view named "${view}"; supported views are: msg-bright, msg-dark, ${PHASE3_VIEWS.join(', ')}`,
+        `no blockout view named "${view}"; supported views are: msg-bright, msg-dark, ${RAMP_S03_VIEW}, ${[...PHASE3_VIEWS, ...UNIT_TEST_VIEWS].join(', ')}, ${PHASE4_VIEWS.join(', ')}, ${Object.keys(CORRIDORS_VIEWS).join(', ')}, ${BURIAL_TEST_VIEW}, ${BURIAL_WALKER_VIEW}`,
       );
     }
     if (view !== HEAVY_VIEW) throw new Error(`no view named "${view}" is built yet; Phase 0 builds one: ${HEAVY_VIEW}. The views of config views are built with their units.`);
@@ -1607,6 +2162,10 @@ export class Engine {
     if (name && isPhase3View(name)) {
       this.setPhase3View(name);
       return { built: true, message: `Phase 3 view "${name}" active` };
+    }
+    if (name && isPhase4View(name)) {
+      this.setPhase4View(name);
+      return { built: true, message: `Phase 4 view "${name}" active` };
     }
     if (name === 'colliders') {
       this.blockout?.setStandInsDiagnostic(false);

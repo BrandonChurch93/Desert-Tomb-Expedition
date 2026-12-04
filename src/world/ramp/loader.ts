@@ -1,0 +1,391 @@
+// The entry ramp's architecture (Area 3), made in Blender with its light baked by Cycles (pipeline/blender/ramp).
+// In work. Loaded in the browser only; in Node and Vitest the staging in code stands as it did.
+//
+// Light: six baked layers, one light each (the brazier, three wall torches, the shaft of daylight through the
+// doorway at the top, the doorway's soft spill). Each is luminance in one channel of two packs, stored as (luminance / scale) ^ (1/4). The shader raises it to the fourth and
+// sums the layers with their weights, so a fire that is not lit gives nothing and a flicker costs no draw.
+// The baked parts are matte: nothing here glows of itself (`emissive: false` in the manifest).
+
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { RAMP_SLOPE_COS, RAMP_SLOPE_SIN, RAMP_TRAP_STONE } from './spec';
+
+export const RAMP_BASE_URL = '/assets/ramp';
+/** [brazier, torch left first, torch right, torch left second], then the doorway's shaft and its soft spill. */
+export const RAMP_LAYER_IDS = ['fire_0', 'fire_1', 'fire_2', 'fire_3', 'daylight', 'spill'] as const;
+export const RAMP_FIRE_LAYER_COUNT = 4;
+
+export interface RampLightLayer {
+  readonly id: string;
+  readonly name: string;
+  readonly pack: number;
+  readonly channel: number;
+  readonly scale: number;
+  readonly tint: readonly [number, number, number];
+  readonly gain: number;
+}
+
+export interface RampMaterialDef {
+  readonly albedo: string | null;
+  readonly normal: string | null;
+  readonly color: readonly [number, number, number] | null;
+  readonly roughness: number;
+  readonly metalness: number;
+  readonly emissive: boolean;
+}
+
+export interface RampManifest {
+  readonly unit: string;
+  readonly mesh: string;
+  readonly nodes: { readonly architecture: string; readonly trapStone: string };
+  readonly triangles: number;
+  readonly bytes: number;
+  readonly textureBytes: number;
+  readonly lightmaps: {
+    readonly packs: readonly string[];
+    readonly gain: number;
+    readonly layers: readonly RampLightLayer[];
+  };
+  readonly materials: Record<string, RampMaterialDef>;
+  readonly files: readonly { path: string; bytes: number; sha256: string }[];
+}
+
+/** The staging meshes in code that the loaded ramp stands in for (src/world/ramp/geometry.ts). */
+export const RAMP_STAGING_MESH_NAMES: readonly string[] = [
+  'ramp_floor_limestone',
+  'ramp_ceiling_corbelled',
+  'ramp_walls_painted',
+  'ramp_hieroglyph_friezes',
+  'ramp_gilded_sun_discs',
+  'ramp_sand_drifts',
+  'ramp_edge_rubble',
+  'ramp_dart_holes',
+  'ramp_trap_stone',
+  'ramp_hardware_bronze',
+  'ramp_hardware_iron',
+  'ramp_clay_jars',
+  'ramp_daylight_shafts',
+  'ramp_cobwebs',
+];
+
+/** Kept from the staging: the embers, the dust, the hall's near wall, and the cone flames for a run with no baked
+ * ramp (Node, a failed load). Once the baked ramp is in, `src/world/ramp/index.ts` hides those cones and mounts
+ * the sculpted tongues of `./flame.ts` in their place. */
+export const RAMP_STAGING_KEPT_NAMES: readonly string[] = [
+  'ramp_flames_core',
+  'ramp_flames_outer',
+  'ramp_brazier_embers',
+  'ramp_dust_motes',
+  'ramp_foot_wall',
+];
+
+/** Hides the staging the loaded ramp replaces. Nothing is deleted; `visible` is all that changes. */
+export function hideRampStaging(stagingMeshes: readonly THREE.Object3D[]): string[] {
+  const hidden: string[] = [];
+  for (const mesh of stagingMeshes) {
+    if (RAMP_STAGING_MESH_NAMES.includes(mesh.name)) {
+      mesh.visible = false;
+      mesh.userData.hiddenBy = 'ramp.architecture';
+      hidden.push(mesh.name);
+    }
+  }
+  return hidden;
+}
+
+/**
+ * The weight of each baked layer: gain of all x the layer's gain x its scale x how strongly its light burns
+ * (0 when a fire is not lit; the flicker, about 1, when it is; the daylight's strength for the last layer).
+ */
+export function rampLayerWeights(
+  lightmaps: RampManifest['lightmaps'],
+  fireStrengths: readonly number[],
+  daylightStrength: number,
+): number[] {
+  return RAMP_LAYER_IDS.map((id, i) => {
+    const layer = lightmaps.layers.find((l) => l.id === id);
+    if (!layer) return 0;
+    const burn = i < RAMP_FIRE_LAYER_COUNT ? (fireStrengths[i] ?? 0) : daylightStrength;
+    const w = lightmaps.gain * layer.gain * layer.scale * Math.max(0, burn);
+    return Number.isFinite(w) ? w : 0;
+  });
+}
+
+export interface RampLightUniforms {
+  uRampPack1: { value: THREE.Texture | null };
+  /** Weights of pack 0's channels (brazier, torch left first, torch right). */
+  uRampA: { value: THREE.Vector3 };
+  /** Weights of pack 1's channels (torch left second, the doorway's shaft, the doorway's spill). */
+  uRampB: { value: THREE.Vector3 };
+  uRampTint: { value: THREE.Vector3[] };
+}
+
+/** The line of three's lightmap chunk that the ramp's sum replaces. */
+export const RAMP_LIGHT_CHUNK_FIND = 'vec3 lightMapIrradiance = lightMapTexel.rgb * lightMapIntensity;';
+
+export const RAMP_LIGHT_CHUNK_SUM = `
+		vec3 rampP0 = lightMapTexel.rgb; rampP0 *= rampP0; rampP0 *= rampP0;
+		vec3 rampP1 = texture2D( uRampPack1, vLightMapUv ).rgb; rampP1 *= rampP1; rampP1 *= rampP1;
+		vec3 lightMapIrradiance = ( uRampTint[ 0 ] * ( rampP0.r * uRampA.x ) + uRampTint[ 1 ] * ( rampP0.g * uRampA.y )
+			+ uRampTint[ 2 ] * ( rampP0.b * uRampA.z ) + uRampTint[ 3 ] * ( rampP1.r * uRampB.x )
+			+ uRampTint[ 4 ] * ( rampP1.g * uRampB.y ) + uRampTint[ 5 ] * ( rampP1.b * uRampB.z ) ) * lightMapIntensity;`;
+
+/** three's lightmap chunk with the ramp's sum of layers in place of the single map. */
+export function rampLightChunk(): string {
+  const chunk = THREE.ShaderChunk.lights_fragment_maps;
+  if (!chunk.includes(RAMP_LIGHT_CHUNK_FIND)) {
+    throw new Error('ramp loader: three\'s lightmap chunk has changed; the baked light cannot be summed');
+  }
+  return chunk.replace(RAMP_LIGHT_CHUNK_FIND, RAMP_LIGHT_CHUNK_SUM);
+}
+
+export function createRampLightUniforms(): RampLightUniforms {
+  return {
+    uRampPack1: { value: null },
+    uRampA: { value: new THREE.Vector3() },
+    uRampB: { value: new THREE.Vector3() },
+    uRampTint: { value: RAMP_LAYER_IDS.map(() => new THREE.Vector3(1, 1, 1)) },
+  };
+}
+
+/** Gives a material the sum of the baked layers as its indirect diffuse light (its `lightMap` is pack 0, on uv1). */
+export function applyRampBakedLight(
+  material: THREE.MeshStandardMaterial,
+  pack0: THREE.Texture,
+  uniforms: RampLightUniforms,
+): void {
+  pack0.channel = 1;
+  material.lightMap = pack0;
+  material.lightMapIntensity = 1;
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uRampPack1 = uniforms.uRampPack1;
+    shader.uniforms.uRampA = uniforms.uRampA;
+    shader.uniforms.uRampB = uniforms.uRampB;
+    shader.uniforms.uRampTint = uniforms.uRampTint;
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        '#include <common>\nuniform sampler2D uRampPack1;\nuniform vec3 uRampA;\nuniform vec3 uRampB;\nuniform vec3 uRampTint[ 6 ];',
+      )
+      .replace('#include <lights_fragment_maps>', rampLightChunk());
+  };
+  material.customProgramCacheKey = () => 'ramp.baked.v2';
+  material.needsUpdate = true;
+}
+
+/** The shafts of daylight in the air: soft sheets along the baked spot of the doorway's light, added to the picture. */
+export const RAMP_DAY_SHAFT = {
+  source: [0.9, 3.35, -1.0] as readonly [number, number, number],
+  target: [0.45, -0.915, -7.8] as readonly [number, number, number],
+  sheets: 5,
+  opacity: 0.075,
+  color: 0xffe0ae,
+} as const;
+
+/** How bright a shaft's sheet is at (u across, v along, both 0..1): soft at both edges, streaked, gone at both ends. */
+export function rampShaftProfile(u: number, v: number): number {
+  const edge = Math.sin(Math.PI * Math.max(0, Math.min(1, u))) ** 2;
+  const streak = 0.6 + 0.4 * Math.sin(u * 37.0 + 1.3) * Math.sin(u * 11.0 + 0.4);
+  const rise = Math.max(0, Math.min(1, v / 0.12));
+  const fall = Math.max(0, Math.min(1, (1 - v) / 0.3));
+  return Math.max(0, edge * streak * rise * rise * (3 - 2 * rise) * fall);
+}
+
+function createRampDayShafts(): { mesh: THREE.Mesh; material: THREE.MeshBasicMaterial; texture: THREE.DataTexture } {
+  const n = 64;
+  const data = new Uint8Array(n * n * 4);
+  for (let y = 0; y < n; y++) {
+    for (let x = 0; x < n; x++) {
+      const c = Math.round(255 * rampShaftProfile(x / (n - 1), y / (n - 1)));
+      const i = (y * n + x) * 4;
+      data[i] = c;
+      data[i + 1] = c;
+      data[i + 2] = c;
+      data[i + 3] = 255;
+    }
+  }
+  const texture = new THREE.DataTexture(data, n, n, THREE.RGBAFormat);
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearFilter;
+  texture.needsUpdate = true;
+
+  const src = new THREE.Vector3(...RAMP_DAY_SHAFT.source);
+  const tgt = new THREE.Vector3(...RAMP_DAY_SHAFT.target);
+  const axis = tgt.clone().sub(src).normalize();
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+  const side = new THREE.Vector3();
+  for (let k = 0; k < RAMP_DAY_SHAFT.sheets; k++) {
+    const t = k - (RAMP_DAY_SHAFT.sheets - 1) / 2;
+    side.set(1, 0, 0).applyAxisAngle(axis, t * 0.3).normalize();
+    const a = src.clone().addScaledVector(side, t * 0.1);
+    const b = tgt.clone().addScaledVector(side, t * 0.42);
+    const wa = 0.22;
+    const wb = 0.95;
+    const base = positions.length / 3;
+    for (const [p, w, v] of [
+      [a, -wa, 0],
+      [a, wa, 0],
+      [b, wb, 1],
+      [b, -wb, 1],
+    ] as [THREE.Vector3, number, number][]) {
+      positions.push(p.x + side.x * w, p.y + side.y * w, p.z + side.z * w);
+      uvs.push(w < 0 ? 0 : 1, v);
+    }
+    indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geometry.setIndex(indices);
+  const material = new THREE.MeshBasicMaterial({
+    map: texture,
+    color: RAMP_DAY_SHAFT.color,
+    transparent: true,
+    opacity: RAMP_DAY_SHAFT.opacity,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    fog: false,
+  });
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.name = 'ramp_day_shafts_baked';
+  mesh.renderOrder = 5;
+  mesh.userData = { unit: 'ramp', areaId: '3', baked: true };
+  return { mesh, material, texture };
+}
+
+export interface LoadedRampArchitecture {
+  readonly group: THREE.Group;
+  readonly meshes: THREE.Mesh[];
+  readonly manifest: RampManifest;
+  readonly uniforms: RampLightUniforms;
+  readonly triangles: number;
+  readonly trapStone: THREE.Object3D | null;
+  /** How strongly each fire burns (0 = not lit) and the daylight's strength; the baked layers follow on the next draw. */
+  readonly setLight: (fireStrengths: readonly number[], daylightStrength: number) => void;
+  readonly setTrapPressed: (pressed01: number) => void;
+  readonly dispose: () => void;
+}
+
+function loadTexture(
+  loader: THREE.TextureLoader,
+  url: string,
+  colorSpace: THREE.ColorSpace,
+  wrap: boolean,
+): Promise<THREE.Texture> {
+  return new Promise((resolve, reject) => {
+    loader.load(
+      url,
+      (tex) => {
+        tex.colorSpace = colorSpace;
+        tex.flipY = false;
+        tex.wrapS = wrap ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
+        tex.wrapT = wrap ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
+        tex.anisotropy = 8;
+        tex.needsUpdate = true;
+        resolve(tex);
+      },
+      undefined,
+      reject,
+    );
+  });
+}
+
+export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Promise<LoadedRampArchitecture> {
+  const res = await fetch(`${baseUrl}/manifest.json`);
+  if (!res.ok) throw new Error(`ramp manifest: ${res.status}`);
+  const manifest = (await res.json()) as RampManifest;
+
+  const texLoader = new THREE.TextureLoader();
+  const textures: THREE.Texture[] = [];
+  const keep = (t: THREE.Texture): THREE.Texture => {
+    textures.push(t);
+    return t;
+  };
+  const [gltf, pack0, pack1] = await Promise.all([
+    new GLTFLoader().loadAsync(`${baseUrl}/${manifest.mesh}`),
+    loadTexture(texLoader, `${baseUrl}/${manifest.lightmaps.packs[0]}`, THREE.NoColorSpace, false).then(keep),
+    loadTexture(texLoader, `${baseUrl}/${manifest.lightmaps.packs[1]}`, THREE.NoColorSpace, false).then(keep),
+  ]);
+
+  const uniforms = createRampLightUniforms();
+  uniforms.uRampPack1.value = pack1;
+  RAMP_LAYER_IDS.forEach((id, i) => {
+    const layer = manifest.lightmaps.layers.find((l) => l.id === id);
+    if (layer) uniforms.uRampTint.value[i].set(layer.tint[0], layer.tint[1], layer.tint[2]);
+  });
+
+  const materials = new Map<string, THREE.MeshStandardMaterial>();
+  await Promise.all(
+    Object.entries(manifest.materials).map(async ([name, def]) => {
+      const mat = new THREE.MeshStandardMaterial({
+        name,
+        color: def.color ? new THREE.Color(def.color[0], def.color[1], def.color[2]) : new THREE.Color(1, 1, 1),
+        roughness: def.roughness,
+        metalness: def.metalness,
+      });
+      if (def.albedo) mat.map = keep(await loadTexture(texLoader, `${baseUrl}/${def.albedo}`, THREE.SRGBColorSpace, true));
+      if (def.normal) {
+        mat.normalMap = keep(await loadTexture(texLoader, `${baseUrl}/${def.normal}`, THREE.NoColorSpace, true));
+        mat.normalScale.set(0.8, -0.8);
+      }
+      applyRampBakedLight(mat, pack0, uniforms);
+      materials.set(name, mat);
+    }),
+  );
+
+  const group = new THREE.Group();
+  group.name = 'ramp_architecture_baked';
+  group.userData = { unit: 'ramp', areaId: '3', baked: true, state: 'in work' };
+  const meshes: THREE.Mesh[] = [];
+  let triangles = 0;
+  const stale: THREE.Material[] = [];
+  gltf.scene.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    const old = mesh.material as THREE.Material;
+    const mine = materials.get(old.name);
+    if (mine) {
+      stale.push(old);
+      mesh.material = mine;
+    }
+    mesh.userData = { ...mesh.userData, unit: 'ramp', areaId: '3', baked: true };
+    const g = mesh.geometry;
+    triangles += (g.index ? g.index.count : g.attributes.position.count) / 3;
+    meshes.push(mesh);
+  });
+  for (const m of stale) m.dispose();
+  group.add(gltf.scene);
+  const trapStone = gltf.scene.getObjectByName(manifest.nodes.trapStone) ?? null;
+  const trapRest = trapStone ? trapStone.position.clone() : new THREE.Vector3();
+
+  const shafts = createRampDayShafts();
+  group.add(shafts.mesh);
+
+  const setLight = (fireStrengths: readonly number[], daylightStrength: number): void => {
+    const day = Number.isFinite(daylightStrength) ? Math.max(0, Math.min(1.5, daylightStrength)) : 0;
+    shafts.material.opacity = RAMP_DAY_SHAFT.opacity * day;
+    shafts.mesh.visible = day > 0.001;
+    const w = rampLayerWeights(manifest.lightmaps, fireStrengths, daylightStrength);
+    uniforms.uRampA.value.set(w[0], w[1], w[2]);
+    uniforms.uRampB.value.set(w[3], w[4], w[5]);
+  };
+  const setTrapPressed = (pressed01: number): void => {
+    if (!trapStone) return;
+    const offset = Math.max(0, Math.min(1, pressed01)) * RAMP_TRAP_STONE.pressDepthM;
+    trapStone.position.set(trapRest.x, trapRest.y - offset * RAMP_SLOPE_COS, trapRest.z + offset * RAMP_SLOPE_SIN);
+  };
+  setLight([1, 1, 1, 1], 1);
+
+  const dispose = (): void => {
+    for (const m of meshes) m.geometry.dispose();
+    for (const m of materials.values()) m.dispose();
+    for (const t of textures) t.dispose();
+    shafts.mesh.geometry.dispose();
+    shafts.material.dispose();
+    shafts.texture.dispose();
+  };
+
+  return { group, meshes, manifest, uniforms, triangles, trapStone, setLight, setTrapPressed, dispose };
+}

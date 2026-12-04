@@ -2,6 +2,8 @@
 // Pure Three.js BufferGeometry, deterministic seeded PRNG, staging in code (stand-in), zero external assets, zero bpy.
 
 import * as THREE from 'three';
+import { createSoftMoteGeometry } from '../shared/softMotes';
+import { createTorchPlumeGeometry } from '../shared/softFlames';
 import type { SeededRandom } from '../../core/random';
 import type { KeyroomMaterials } from './materials';
 import {
@@ -853,7 +855,7 @@ export function buildKeyroomGeometry(
     });
 
     // Dual-layer animated flame cones
-    const coreGeo = new THREE.ConeGeometry(0.038, 0.16, 7);
+    const coreGeo = createTorchPlumeGeometry(0.038, 0.16);
     const coreMesh = registerMesh(
       `keyroom_torch_flame_core_${i}`,
       coreGeo,
@@ -863,7 +865,7 @@ export function buildKeyroomGeometry(
     coreMesh.position.set(t.flamePos[0], t.flamePos[1] + 0.04, t.flamePos[2]);
     flameCoreMeshes.push(coreMesh);
 
-    const outerGeo = new THREE.ConeGeometry(0.068, 0.28, 8);
+    const outerGeo = createTorchPlumeGeometry(0.068, 0.28);
     const outerMesh = registerMesh(
       `keyroom_torch_flame_outer_${i}`,
       outerGeo,
@@ -1004,7 +1006,7 @@ export function buildKeyroomGeometry(
   // ---------------------------------------------------------------------------
   const moteStream = rng.stream('keyroom.dust_motes');
   const moteCount = tierCfg.dustMoteCount;
-  const moteGeo = new THREE.OctahedronGeometry(1, 0);
+  const moteGeo = createSoftMoteGeometry(1);
   const dustMotesMesh = new THREE.InstancedMesh(moteGeo, materials.dustMote, moteCount);
   dustMotesMesh.name = 'keyroom_dust_motes';
   tagObject(dustMotesMesh, { solidName: 'Falling sand and floating dust motes', kind: 'effect' });

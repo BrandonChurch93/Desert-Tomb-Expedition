@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "mechanisms": [
+    {
+      "id": "gilded_tomb_door",
+      "file": "gilded_tomb_door.glb",
+      "triangles": 3188,
+      "triangleCap": 4000,
+      "drawCalls": 1,
+      "textureResolution": 1024,
+      "emissive": false,
+      "sizeKB": 2107.9
+    },
+    {
+      "id": "keyroom_gears",
+      "file": "keyroom_gears.glb",
+      "triangles": 3668,
+      "triangleCap": 4000,
+      "drawCalls": 1,
+      "textureResolution": 1024,
+      "emissive": false,
+      "sizeKB": 1820.6
+    },
+    {
+      "id": "tomb_key",
+      "file": "tomb_key.glb",
+      "triangles": 1480,
+      "triangleCap": 2500,
+      "drawCalls": 1,
+      "textureResolution": 1024,
+      "emissive": false,
+      "sizeKB": 1453.5
+    },
+    {
+      "id": "standing_brazier",
+      "file": "standing_brazier.glb",
+      "triangles": 2632,
+      "triangleCap": 3000,
+      "drawCalls": 1,
+      "textureResolution": 1024,
+      "emissive": false,
+      "sizeKB": 1845.7
+    }
+  ]
+}

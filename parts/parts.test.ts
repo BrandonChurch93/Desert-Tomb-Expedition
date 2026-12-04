@@ -51,20 +51,32 @@ describe('Phase 2 step 8 — parts/PARTS.json and parts/judged-views.json', () =
         expect(p.files.length).toBeGreaterThan(0);
         expect(typeof p.standInSha256).toBe('object');
 
-        expect(p.state).toBe('stand-in');
-        expect(p.sourceBranch).toBeUndefined();
-        expect(p.sourceCommit).toBeUndefined();
-        // Every stand-in row keeps its files and records their sha256 in standInSha256
-        for (const f of p.files) {
-          expect(typeof f.path).toBe('string');
-          expect(typeof f.sha256).toBe('string');
-          expect(f.sha256).toMatch(/^[0-9a-f]{64}$/);
-          expect(p.standInSha256[f.path]).toBe(f.sha256);
+        if (p.state === 'built') {
+          expect(typeof p.sourceBranch).toBe('string');
+          expect(p.sourceBranch.length).toBeGreaterThan(0);
+          expect(typeof p.sourceCommit).toBe('string');
+          expect(p.sourceCommit).toMatch(/^[0-9a-f]{7,40}$/);
+          for (const f of p.files) {
+            expect(typeof f.path).toBe('string');
+            expect(typeof f.sha256).toBe('string');
+            expect(f.sha256).toMatch(/^[0-9a-f]{64}$/);
+          }
+          expect(Object.keys(p.standInSha256).length).toBeGreaterThan(0);
+          builtCount += 1;
+        } else if (p.state === 'stand-in') {
+          expect(p.sourceBranch).toBeUndefined();
+          expect(p.sourceCommit).toBeUndefined();
+          // Every stand-in row keeps its files and records their sha256 in standInSha256
+          for (const f of p.files) {
+            expect(typeof f.path).toBe('string');
+            expect(typeof f.sha256).toBe('string');
+            expect(f.sha256).toMatch(/^[0-9a-f]{64}$/);
+            expect(p.standInSha256[f.path]).toBe(f.sha256);
+          }
+          standInCount += 1;
+        } else if (p.state === 'fallback') {
+          fallbackCount += 1;
         }
-        standInCount += 1;
-
-        if (p.state === 'built') builtCount += 1;
-        if (p.state === 'fallback') fallbackCount += 1;
 
         if (p.usedBy !== undefined) {
           expect(Array.isArray(p.usedBy)).toBe(true);
@@ -77,8 +89,8 @@ describe('Phase 2 step 8 — parts/PARTS.json and parts/judged-views.json', () =
     }
 
     expect(seenIds.size).toBe(101);
-    expect(builtCount).toBe(0);
-    expect(standInCount).toBe(101);
+    expect(builtCount).toBe(7);
+    expect(standInCount).toBe(94);
     expect(fallbackCount).toBe(0);
   });
 

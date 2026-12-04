@@ -1,0 +1,35 @@
+{
+  "unit": "exterior",
+  "builtBy": "blender",
+  "asset": {
+    "id": "desert_horizon",
+    "glb": "desert_horizon.glb",
+    "albedo": "maps/desert_horizon_albedo.png",
+    "normal": "maps/desert_horizon_normal.png",
+    "orm": "maps/desert_horizon_orm.png",
+    "centerThree": [
+      14.0,
+      0.0,
+      46.0
+    ],
+    "innerRadiusM": 68.0,
+    "outerRadiusM": 154.0,
+    "metrics": {
+      "triangles": 9744,
+      "vertices": 5184,
+      "drawCalls": 1,
+      "emissive": false,
+      "glbBytes": 876656,
+      "mapsBytes": 12953734,
+      "resolution": 2048
+    }
+  },
+  "totals": {
+    "assets": 1,
+    "triangles": 9744,
+    "drawCalls": 1,
+    "emissive": false,
+    "glbMb": 0.836,
+    "textureMb": 12.354
+  }
+}
