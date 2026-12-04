@@ -3,6 +3,7 @@
 // Staging in code, stand-in (userData.isStandIn = true, userData.standin = true, userData.unit = 'ramp').
 
 import * as THREE from 'three';
+import { setTorchPlumeTime } from '../shared/softFlames';
 import { hashString, SeededRandom, smoothNoise } from '../../core/random';
 import { buildRampGeometry, countGeometryTriangles } from './geometry';
 import { createRampMaterials } from './materials';
@@ -23,6 +24,8 @@ import {
   type RampTier,
 } from './spec';
 import { createRampTextureAtlas } from './textures';
+import { hideRampStaging, loadRampArchitecture, type LoadedRampArchitecture } from './loader';
+import { createRampFlames, type RampFlamesRig } from './flame';
 
 export interface RampBuildOptions {
   readonly seed?: number;
@@ -46,6 +49,11 @@ export interface RampUnitResult {
   readonly setFiresLit: (litFlags: readonly boolean[], timeS?: number) => void;
   readonly setDaylightStrength: (factor: number) => void;
   readonly setTrapPressed: (pressed01: number) => void;
+  /**
+   * The ramp made in Blender with its light baked (src/world/ramp/loader.ts), in work. Browser only: in Node and
+   * Vitest this is `null` at once and the staging in code stands. Once loaded, the staging it replaces is hidden.
+   */
+  readonly bakedReady: Promise<LoadedRampArchitecture | null>;
 }
 
 const FLICKER_STREAM_PRIMARY = hashString('ramp.fires.flicker.primary');
@@ -153,6 +161,27 @@ export function buildRampUnit(options: RampBuildOptions = {}): RampUnitResult {
     Boolean((options.initialFiresLit ?? RAMP_S03_FIRES_LIT)[i]),
   );
   let daylightFactor = options.daylightEnabled === false ? 0 : 1;
+  // The baked ramp, once it has loaded: its layers carry the fires' and the doorway's light, so the staging's own
+  // lights for them are put out (their light would otherwise count twice).
+  let baked: LoadedRampArchitecture | null = null;
+  // With the baked ramp come sculpted flame tongues (src/world/ramp/flame.ts); the staging's cone flames are hidden.
+  let flames: RampFlamesRig | null = null;
+  let disposed = false;
+  let lastTimeS = 0;
+  let trapPressed01 = 0;
+  const fireStrengths: number[] = fireSpecs.map(() => 0);
+  const syncBaked = (): void => {
+    flames?.update(firesLit, lastTimeS);
+    if (!baked) return;
+    const day = Math.max(0, Math.min(2, daylightFactor));
+    baked.setLight(fireStrengths, day);
+    daylightLight.visible = false;
+    daylightLight.intensity = 0;
+    for (const light of fireLights) {
+      light.visible = false;
+      light.intensity = 0;
+    }
+  };
 
   const dummyMat = new THREE.Matrix4();
   const zeroMat = new THREE.Matrix4().makeScale(0, 0, 0);
@@ -165,12 +194,15 @@ export function buildRampUnit(options: RampBuildOptions = {}): RampUnitResult {
     const clamped = Math.max(0, Math.min(2, daylightFactor));
     daylightLight.visible = clamped > 0.001;
     daylightLight.intensity = RAMP_LIGHTING.daylight.intensity * clamped;
-    geom.daylightShaftMesh.visible = clamped > 0.001;
+    // Once the baked ramp has loaded it brings its own shafts; the staging's stay hidden.
+    geom.daylightShaftMesh.visible = !baked && clamped > 0.001;
     const shimmer = 0.94 + 0.06 * Math.sin(t * 0.8 + seed * 0.37);
     materials.daylightShaft.opacity = 0.14 * Math.min(1, clamped) * shimmer;
+    syncBaked();
   };
 
   const applyFires = (t: number): void => {
+    setTorchPlumeTime(materials, t);
     const { amplitude, primaryHz, secondaryHz } = RAMP_LIGHTING.flicker;
 
     for (let i = 0; i < fireSpecs.length; i++) {
@@ -183,6 +215,7 @@ export function buildRampUnit(options: RampBuildOptions = {}): RampUnitResult {
         geom.flameOuters.setMatrixAt(i, zeroMat);
         light.visible = false;
         light.intensity = 0;
+        fireStrengths[i] = 0;
         continue;
       }
 
@@ -193,6 +226,7 @@ export function buildRampUnit(options: RampBuildOptions = {}): RampUnitResult {
 
       light.visible = true;
       light.intensity = spec.baseIntensity * flicker;
+      fireStrengths[i] = flicker;
 
       tmpEuler.set(n2 * 0.09, 0, n1 * 0.11);
       tmpQuat.setFromEuler(tmpEuler);
@@ -220,6 +254,7 @@ export function buildRampUnit(options: RampBuildOptions = {}): RampUnitResult {
     } else {
       materials.emberBed.emissiveIntensity = 0;
     }
+    syncBaked();
   };
 
   const applyDustMotes = (t: number): void => {
@@ -241,6 +276,7 @@ export function buildRampUnit(options: RampBuildOptions = {}): RampUnitResult {
   };
 
   const update = (t: number): void => {
+    lastTimeS = t;
     applyDaylight(t);
     applyFires(t);
     applyDustMotes(t);
@@ -258,6 +294,8 @@ export function buildRampUnit(options: RampBuildOptions = {}): RampUnitResult {
 
   const setTrapPressed = (pressed01: number): void => {
     const p = Math.max(0, Math.min(1, pressed01));
+    trapPressed01 = p;
+    baked?.setTrapPressed(p);
     const offset = p * RAMP_TRAP_STONE.pressDepthM;
     geom.trapStoneMesh.position.set(
       RAMP_TRAP_STONE.centre[0],
@@ -289,7 +327,46 @@ export function buildRampUnit(options: RampBuildOptions = {}): RampUnitResult {
     meshes: geom.meshes.length,
   };
 
+  const bakedReady: Promise<LoadedRampArchitecture | null> =
+    typeof window !== 'undefined'
+      ? loadRampArchitecture()
+          .then((loaded) => {
+            if (disposed) {
+              loaded.dispose();
+              return null;
+            }
+            baked = loaded;
+            hideRampStaging(geom.meshes);
+            group.add(loaded.group);
+            flames = createRampFlames(
+              fireSpecs.map((spec, i) => ({
+                name: spec.name.replace('ramp_fire_', ''),
+                // the brazier's flame roots in its bowl, a torch's in its cup, a little under the fire point
+                position: [spec.firePoint[0], spec.firePoint[1] - (i === 0 ? 0.1 : 0.06), spec.firePoint[2]] as const,
+                width: i === 0 ? 1.0 : 0.5,
+                height: i === 0 ? 0.7 : 0.3,
+              })),
+              seed,
+            );
+            geom.flameCores.visible = false;
+            geom.flameOuters.visible = false;
+            geom.flameCores.userData.hiddenBy = 'ramp.flames';
+            geom.flameOuters.userData.hiddenBy = 'ramp.flames';
+            group.add(flames.group);
+            loaded.setTrapPressed(trapPressed01);
+            update(lastTimeS);
+            return loaded;
+          })
+          .catch((err) => {
+            console.warn('[ramp.architecture] load failed, the staging in code stands:', err);
+            return null;
+          })
+      : Promise.resolve(null);
+
   const dispose = (): void => {
+    disposed = true;
+    baked?.dispose();
+    flames?.dispose();
     for (const d of geom.disposables) d.dispose();
     materials.dispose();
     atlas.dispose();
@@ -308,6 +385,7 @@ export function buildRampUnit(options: RampBuildOptions = {}): RampUnitResult {
     setFiresLit,
     setDaylightStrength,
     setTrapPressed,
+    bakedReady,
   };
 }
 

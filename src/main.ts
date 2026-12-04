@@ -149,6 +149,11 @@ async function start() {
     if (engine.blockout?.exteriorHorizonReady) {
       await engine.blockout.exteriorHorizonReady;
     }
+    if (engine.blockout?.campUnit?.assetsReady) await engine.blockout.campUnit.assetsReady;
+    if (engine.blockout?.frontUnit?.assetsReady) await engine.blockout.frontUnit.assetsReady;
+    if (engine.blockout?.rampUnit?.bakedReady) await engine.blockout.rampUnit.bakedReady;
+    if (engine.blockout?.mechanismsReady) await engine.blockout.mechanismsReady;
+    if (engine.blockout?.corridorsReady) await engine.blockout.corridorsReady;
     if (mode === 'probe') console.info('[probe] thin in Phase 0: no probe is drawn yet; info(), still() and frame() work as in capture');
     return api;
   }

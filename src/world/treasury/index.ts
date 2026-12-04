@@ -2,6 +2,7 @@
 // Deterministic seeded PRNG, staging-in-code Three.js geometry + PBR textures (stand-in), zero external URLs, zero bpy.
 
 import * as THREE from 'three';
+import { setTorchPlumeTime } from '../shared/softFlames';
 import { hashString, SeededRandom, smoothNoise } from '../../core/random';
 import { buildTreasuryGeometry, countGeometryTriangles, makeTransform } from './geometry';
 import { createTreasuryMaterials } from './materials';
@@ -120,6 +121,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
   const tmpMatrix = new THREE.Matrix4();
 
   const applySconceState = (t: number): void => {
+    setTorchPlumeTime(materials, t);
     sconceLight.visible = isSconceLit;
     built.flameCoreMesh.visible = isSconceLit;
     built.flameOuterMesh.visible = isSconceLit;

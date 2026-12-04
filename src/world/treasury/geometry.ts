@@ -2,6 +2,8 @@
 // Pure Three.js, deterministic from seed, staging in code (stand-in), zero bpy, disposes intermediate buffers cleanly.
 
 import * as THREE from 'three';
+import { createSoftMoteGeometry } from '../shared/softMotes';
+import { createTorchPlumeGeometry } from '../shared/softFlames';
 import { SeededRandom } from '../../core/random';
 import type { TreasuryMaterials } from './materials';
 import {
@@ -1027,8 +1029,8 @@ export function buildTreasuryGeometry(
   meshes.push(tagMesh(new THREE.Mesh(webGeom, materials.cobweb), 'treasury_cobwebs', 'effect'));
 
   // 12. Dual-layer flickering wall sconce flame meshes
-  const flameCoreGeom = new THREE.ConeGeometry(0.042, 0.2, 8);
-  const flameOuterGeom = new THREE.ConeGeometry(0.076, 0.32, 8);
+  const flameCoreGeom = createTorchPlumeGeometry(0.042, 0.2);
+  const flameOuterGeom = createTorchPlumeGeometry(0.076, 0.32);
   disposables.push(flameCoreGeom, flameOuterGeom);
   const flameCoreMesh = tagMesh(
     new THREE.Mesh(flameCoreGeom, materials.flameCore),
@@ -1053,7 +1055,7 @@ export function buildTreasuryGeometry(
   meshes.push(flameCoreMesh, flameOuterMesh);
 
   // 13. Floating dust motes (InstancedMesh) hanging in firelight
-  const moteGeom = new THREE.OctahedronGeometry(0.01, 0);
+  const moteGeom = createSoftMoteGeometry(0.01);
   disposables.push(moteGeom);
   const dustMotesMesh = tagMesh(
     new THREE.InstancedMesh(moteGeom, materials.dustMote, cfg.dustMoteCount),

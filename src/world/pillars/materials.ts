@@ -2,6 +2,7 @@
 // Matches config/look.json recipes and kit/04-LOOK.md; all textures from createPillarsTextureAtlas.
 
 import * as THREE from 'three';
+import { softenMoteMaterial } from '../shared/softMotes';
 import type { PillarsTextureAtlas } from './textures';
 import { createPlumeMaterial, createShaftMaterial } from './softFx';
 
@@ -183,14 +184,16 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     lowLevel: 1.0,
   });
 
-  const dustMote = new THREE.MeshBasicMaterial({
-    name: 'pillars_dust_mote',
-    color: 0xf5d69e,
-    transparent: true,
-    opacity: 0.56,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-  });
+  const dustMote = softenMoteMaterial(
+    new THREE.MeshBasicMaterial({
+      name: 'pillars_dust_mote',
+      color: 0xf5d69e,
+      transparent: true,
+      opacity: 0.56,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    }),
+  );
 
   const all: THREE.Material[] = [
     sandstoneFloor,

@@ -2,6 +2,7 @@
 // Matches config/look.json recipes and kit/04-LOOK.md; zero self-lit surfaces except fire.
 
 import * as THREE from 'three';
+import { softenMoteMaterial } from '../shared/softMotes';
 import type { BurialTextureAtlas } from './textures';
 
 export interface BurialMaterials {
@@ -283,14 +284,16 @@ export function createBurialMaterials(atlas: BurialTextureAtlas): BurialMaterial
     depthWrite: false,
   });
 
-  const dustMote = new THREE.MeshBasicMaterial({
-    name: 'burial_dust_mote',
-    color: 0xf4d49c,
-    transparent: true,
-    opacity: 0.48,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-  });
+  const dustMote = softenMoteMaterial(
+    new THREE.MeshBasicMaterial({
+      name: 'burial_dust_mote',
+      color: 0xf4d49c,
+      transparent: true,
+      opacity: 0.48,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    }),
+  );
 
   const allMaterials: THREE.Material[] = [
     goldWall,

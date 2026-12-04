@@ -54,8 +54,13 @@ import {
 import { buildCampUnit, type CampUnitResult } from '../world/camp';
 import { buildFrontUnit, type FrontUnitResult } from '../world/front';
 import { buildRampUnit, type RampUnitResult } from '../world/ramp';
+import { hideCorridorsStaging, loadCorridors, type LoadedCorridors } from '../world/corridors/corridorsLoader';
 import { buildPillarsUnit, PILLARS_FAR_DOOR, type PillarsUnitResult } from '../world/pillars';
 import { buildTreasuryUnit, type TreasuryUnitResult } from '../world/treasury';
+import {
+  loadAndAttachHeroMechanisms,
+  type MechanismLoadResult,
+} from '../world/mechanisms/mechanismLoader';
 import { buildBridgeUnit, type BridgeUnitResult } from '../world/bridge';
 import {
   buildKeyroomUnit,
@@ -231,6 +236,8 @@ export class BlockoutScene {
   readonly galleryUnit!: GalleryBuildResult;
   readonly burialUnit!: BurialUnitResult;
   readonly escapeUnit!: EscapeUnitResult;
+  /** The corridors kit between the rooms (browser only): resolves once it is in the scene, or to null. */
+  readonly corridorsReady: Promise<LoadedCorridors | null> = Promise.resolve(null);
 
   readonly scorpionRig!: ScorpionRig;
   readonly handsPair!: ExplorerHandsPair;
@@ -239,6 +246,8 @@ export class BlockoutScene {
   readonly carriedLight!: THREE.PointLight;
   readonly torchHolderAssets: TorchHolderAsset[] = [];
   readonly heroToolsReady!: Promise<LoadedHeroTool[]>;
+  readonly mechanismsReady!: Promise<MechanismLoadResult>;
+  private mechanismsSync: () => void = () => {};
   readonly worldPropsReady!: Promise<DressedWorldProps | null>;
   readonly exteriorHorizonReady!: Promise<LoadedExteriorHorizonAsset | null>;
 
@@ -589,6 +598,22 @@ export class BlockoutScene {
         bounds: area.bounds,
       });
     }
+
+    // Corridors kit: the doorway throats between the rooms, loaded in the browser only. It is a look only:
+    // colliders and triggers come from world/layout.json and read neither it nor the staging it hides.
+    if (typeof window !== 'undefined') {
+      (this as { corridorsReady: Promise<LoadedCorridors | null> }).corridorsReady = loadCorridors()
+        .then((corridors) => {
+          this.root.add(corridors.group);
+          hideCorridorsStaging(this.root);
+          this.disposables.push(corridors);
+          return corridors;
+        })
+        .catch((err: unknown) => {
+          console.warn('corridors kit not loaded; the staging stays', err);
+          return null;
+        });
+    }
   }
 
   private buildIronHolders(): void {
@@ -671,8 +696,10 @@ export class BlockoutScene {
     (this as { heroToolsReady: Promise<LoadedHeroTool[]> }).heroToolsReady =
       upgradeBlockoutToolsInBrowser(this.toolMeshes, {
         isDisposed: () => this.disposed,
-      }).then((loaded) => {
+      }).then(async (loaded) => {
         for (const item of loaded) this.disposables.push(item);
+        // Stills wait on heroToolsReady (src/main.ts), so the entry ramp made in Blender joins here.
+        await this.rampUnit.bakedReady;
         return loaded;
       });
 
@@ -697,6 +724,34 @@ export class BlockoutScene {
         }
         return loaded;
       });
+
+    // Upgrade interactive doors, keyroom gears/counterweight, tomb key, and standing braziers in browser environments
+    (this as { mechanismsReady: Promise<MechanismLoadResult> }).mechanismsReady =
+      typeof window !== 'undefined'
+        ? loadAndAttachHeroMechanisms({
+            pillarsRoot: this.pillarsUnit.group,
+            bridgeRoot: this.bridgeUnit.group,
+            keyroomRoot: this.keyroomUnit.group,
+          }).then((res) => {
+            if (this.disposed) {
+              res.dispose();
+              return res;
+            }
+            this.mechanismsSync = res.sync;
+            this.disposables.push(res);
+            return res;
+          })
+        : Promise.resolve({
+            loaded: [],
+            failed: [],
+            mountedCount: 0,
+            sync: () => {},
+            dispose: () => {},
+          });
+  }
+
+  syncHeroMechanisms(): void {
+    this.mechanismsSync();
   }
 
   private buildColliderHelpers(): void {
@@ -1007,6 +1062,7 @@ export class BlockoutScene {
     this.keyroomUnit.setDoorsShut(keyDoorsShut, keyDoorsShut);
     this.keyroomUnit.setKeyTaken(m.keyTaken);
     this.keyroomUnit.setTorchesLit(m.keyRoomWallTorchesLit[0] || m.keyRoomWallTorchesLit[1]);
+    this.mechanismsSync();
 
     // Area 7 (gallery + scorpion): wall torches and articulated scorpion position & defeated tilt
     this.galleryUnit.setLitTorches(m.galleryTorchesLit, this.simTimeS);
