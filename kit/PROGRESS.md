@@ -896,7 +896,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 - `/root/gallery_bay1_blender_builder` (own machine): Gallery surface r7 (`659f3ea`, rectangular ashlar flagstones, soft organic sand, chipped plinths, 12-box dE 7.20/8.25) merged; idle ready.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
-- `/root/ruling_audit_and_gate_builder` (own machine): running Task 39 (unified r7 stills, PARTS.json hash sync, 15-patch CIE Lab check beside LOOK/S08) to ~5:58 AM MT.
+- `/root/ruling_audit_and_gate_builder` (own machine): Task 39 (`93ff8048`, unified r7 531/531 tests, gate 26 PASS/0 FAIL, 15-patch dE 7.17/8.68, 12-box 6.78/7.78) merged; idle ready.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): Pillars & Treasury r2 (`7262362`) & World VFX Polish r1 (`4009d76`, pure `src/`, soft motes/webs/flames, 394/394 tests, dist-check PASS) DONE; idle ready.
 - `/root/king2_mpfb_figure_builder` (own machine): room-adjacency visibility culling (`bbfa6359`, pure `src/`, 3.01M->89.7k tris from camp, 80/80 pixels identical, 504/504 tests) merged; idle ready.
@@ -1793,6 +1793,7 @@ none
   - 5:43 AM MT: merged king7 sculpt r7 (1fdc05b0: sharper Egyptian facial planes, deeply embossed scale-robe, mid-far-right L 18.75) onto main; waiting on kings r7.
   - 5:44 AM MT: merged Gallery kings r7 (319f2666: fractured grey-tan plinth rubble & gold patina); all 4 r7 branches unified on main; dispatched Task 39.
   - 5:45 AM MT: compaction, the seventy-fourth; the picture check passed. Cut ~5:43 AM MT, Dec 4, after unifying all 4 r7 branches and dispatching Task 39; card read whole first.
+  - 5:56 AM MT: merged Task 39 (93ff8048, 531/531 tests, gate 0 FAIL); r7 CIE Lab 15-patch dE 7.17/8.68, 12-box 6.78/7.78; spawning 2 blind reviewers.
 
 ## From planning (Dec 1, 2026)
 
