@@ -60,9 +60,10 @@ const FAN_FRAG = /* glsl */ `
     float beamShape = exp(-dx * dx * 1.9) * smoothstep(1.6, 0.0, dx) * (0.55 + 0.6 * own);
 
     // faint by the torch and the king behind it, strongest out over the aisle
-    float apexFade = smoothstep(0.0, 0.3, down) * (1.0 - 0.8 * smoothstep(2.5, 3.35, abs(vWorldPos.x)));
+    // round 15 take 2: the scatter hangs by the torches and the columns and never reaches the middle of the aisle
+    float apexFade = smoothstep(0.0, 0.3, down) * (1.0 - 0.4 * smoothstep(2.8, 3.5, abs(vWorldPos.x))) * smoothstep(0.5, 2.3, abs(vWorldPos.x));
     // a long soft tail: the beam thins along its length and dies into the floor's haze, never at an edge
-    float tailFade = 0.8 * smoothstep(0.02, 0.5, down) * exp(-down * 1.3) * (1.0 - smoothstep(0.3, 0.92, down)) * smoothstep(-3.5, -2.85, vWorldPos.y);
+    float tailFade = 1.05 * exp(-down * 1.3) * (1.0 - smoothstep(0.3, 0.92, down)) * smoothstep(-3.5, -2.85, vWorldPos.y);
     float border = smoothstep(0.0, 0.32, vUv.x) * smoothstep(1.0, 0.68, vUv.x);
 
     // Soft multi-ray atmospheric glow inside a golden V-shaft wedge (matches LOOK's mid-hall diagonal beams)
@@ -382,7 +383,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
         uTimeS: { value: 0 },
         uSeed: { value: tSeed },
         uFlicker: { value: 0 },
-        uOpacity: { value: isMidHall ? (t.side === 'right' ? 0.4 : 0.5) : 0.22 },
+        uOpacity: { value: isMidHall ? (t.side === 'right' ? 0.7 : 0.82) : 0.22 },
       },
       transparent: true,
       depthWrite: false,
