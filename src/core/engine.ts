@@ -1530,6 +1530,32 @@ export class Engine {
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }
+      if (view === 'props.brush') {
+        if (this.blockout) {
+          const { handsPair, torchAsset, toolMeshes } = this.blockout;
+          this.setCamera([23.88, 0.12, 53.68], [23.78, -0.45, 52.52], 46.0);
+          handsPair.left.setGrip('torch');
+          handsPair.right.setGrip('brush');
+          const torchRoot = torchAsset.root;
+          handsPair.left.toolMount.add(torchRoot);
+          torchRoot.visible = true;
+          torchRoot.position.set(0, -0.02, 0);
+          torchRoot.rotation.set(-0.20, 0.0, 0.08);
+          torchAsset.update(0, true);
+          const brushRoot = toolMeshes.get('brush');
+          if (brushRoot) {
+            handsPair.right.toolMount.add(brushRoot);
+            brushRoot.visible = true;
+            brushRoot.position.set(0, 0.0, 0);
+            brushRoot.rotation.set(-0.22, -0.28, -0.08);
+          }
+          handsPair.root.visible = true;
+          this.mountedToolsInHands = true;
+          this.applyHandsMotionPose(0);
+        }
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
       if (isPhase3View(view)) {
         this.blockout?.galleryUnit?.setTier(this.tier);
         this.setPhase3View(view);

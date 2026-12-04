@@ -1,5 +1,5 @@
 {
-  "kit": "Tomb Props & Relics Kit Round 1",
+  "kit": "Tomb Props & Relics Kit Round 2",
   "method": "pipeline/blender/props/build_props.py",
   "textureResolution": 1024,
   "emissive": false,

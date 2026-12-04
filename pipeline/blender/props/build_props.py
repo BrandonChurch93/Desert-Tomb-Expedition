@@ -25,6 +25,7 @@ Outputs:
 import json
 import math
 import os
+import sys
 import random
 import bpy
 import bmesh
@@ -498,32 +499,32 @@ def build_brush():
 def build_canopic_jar():
     m_alabaster = make_pbr_mat(
         "canopic_alabaster",
-        col_a=(0.38, 0.30, 0.20, 1.0),
-        col_b=(0.58, 0.48, 0.34, 1.0),
-        rough_range=(0.46, 0.70),
+        col_a=(0.24, 0.175, 0.105, 1.0),
+        col_b=(0.44, 0.345, 0.225, 1.0),
+        rough_range=(0.50, 0.74),
         metallic=0.0,
         noise_scale=16.0,
         wave_dir="Z",
         wave_scale=22.0,
         wave_distort=3.8,
         wave_mix=0.58,
-        bump_strength=0.24,
+        bump_strength=0.26,
         bump_dist=0.0018,
-        ao_col=(0.14, 0.10, 0.06, 1.0),
-        ao_strength=0.62,
+        ao_col=(0.10, 0.072, 0.042, 1.0),
+        ao_strength=0.68,
         ao_dist=0.045,
     )
     m_dark_stone = make_pbr_mat(
         "canopic_jackal_stone",
-        col_a=(0.065, 0.058, 0.052, 1.0),
-        col_b=(0.145, 0.128, 0.110, 1.0),
-        rough_range=(0.50, 0.72),
+        col_a=(0.018, 0.017, 0.016, 1.0),
+        col_b=(0.048, 0.044, 0.040, 1.0),
+        rough_range=(0.48, 0.70),
         metallic=0.0,
         noise_scale=30.0,
         bump_strength=0.28,
         bump_dist=0.0018,
-        ao_col=(0.03, 0.025, 0.02, 1.0),
-        ao_strength=0.60,
+        ao_col=(0.008, 0.007, 0.006, 1.0),
+        ao_strength=0.68,
     )
     m_gold_band = make_pbr_mat(
         "canopic_gold_inlay",
@@ -606,24 +607,24 @@ def build_canopic_jar():
 def build_urn_terracotta():
     m_clay = make_pbr_mat(
         "urn_terracotta_clay",
-        col_a=(0.20, 0.078, 0.030, 1.0),
-        col_b=(0.40, 0.175, 0.072, 1.0),
-        rough_range=(0.78, 0.94),
+        col_a=(0.075, 0.026, 0.009, 1.0),
+        col_b=(0.205, 0.078, 0.026, 1.0),
+        rough_range=(0.82, 0.96),
         metallic=0.0,
         noise_scale=18.0,
         detail=10.0,
-        bump_strength=0.46,
+        bump_strength=0.48,
         bump_dist=0.0030,
-        voronoi_mix=0.34,
+        voronoi_mix=0.40,
         voronoi_scale=15.0,
-        ao_col=(0.08, 0.045, 0.025, 1.0),
-        ao_strength=0.65,
+        ao_col=(0.14, 0.105, 0.065, 1.0),
+        ao_strength=0.62,
         ao_dist=0.05,
     )
     m_linen = make_pbr_mat(
         "urn_linen_seal",
-        col_a=(0.34, 0.28, 0.19, 1.0),
-        col_b=(0.52, 0.44, 0.31, 1.0),
+        col_a=(0.24, 0.19, 0.12, 1.0),
+        col_b=(0.40, 0.33, 0.22, 1.0),
         rough_range=(0.88, 0.96),
         metallic=0.0,
         noise_scale=48.0,
@@ -944,16 +945,16 @@ def build_scarab_relic():
 def build_camp_journal_lantern():
     m_leather = make_pbr_mat(
         "camp_journal_leather",
-        col_a=(0.14, 0.065, 0.030, 1.0),
-        col_b=(0.28, 0.135, 0.062, 1.0),
-        rough_range=(0.64, 0.84),
+        col_a=(0.032, 0.013, 0.005, 1.0),
+        col_b=(0.088, 0.036, 0.013, 1.0),
+        rough_range=(0.58, 0.80),
         metallic=0.0,
         noise_scale=36.0,
         detail=10.0,
-        bump_strength=0.38,
+        bump_strength=0.40,
         bump_dist=0.0018,
-        ao_col=(0.05, 0.025, 0.012, 1.0),
-        ao_strength=0.55,
+        ao_col=(0.014, 0.006, 0.002, 1.0),
+        ao_strength=0.68,
     )
     m_pages = make_pbr_mat(
         "camp_journal_pages",
@@ -1418,25 +1419,26 @@ def render_lineups(prop_objs, baked_mats):
     add_area("RimGold", (0.04, 1.40, 1.00), (0.04, 0.0, 0.18), 95.0, (1.0, 0.78, 0.44), 1.40)
 
     # 1. Render BEAUTY lineup (using the actual baked 1024px PBR maps)
-    beauty_path = os.path.join(WORK_DIR, "blender_beauty_2720x1530.png")
+    beauty_path = os.path.join(WORK_DIR, "props_beauty_r2.png")
     scene.render.filepath = beauty_path
     bpy.ops.render.render(write_still=True)
 
-    # 2. Render CLAY lineup (matte warm-grey clay override on all 6 props + plinth)
-    m_clay = bpy.data.materials.new("clay_override")
-    m_clay.use_nodes = True
-    bsdf = m_clay.node_tree.nodes.get("Principled BSDF")
-    bsdf.inputs["Base Color"].default_value = (0.48, 0.45, 0.41, 1.0)
-    bsdf.inputs["Roughness"].default_value = 0.78
-    bsdf.inputs["Metallic"].default_value = 0.0
-
-    for obj in list(prop_objs.values()) + [plinth_obj]:
-        obj.data.materials.clear()
-        obj.data.materials.append(m_clay)
-
     clay_path = os.path.join(WORK_DIR, "blender_clay_2720x1530.png")
-    scene.render.filepath = clay_path
-    bpy.ops.render.render(write_still=True)
+    if "--beauty-only" not in sys.argv:
+        # 2. Render CLAY lineup (matte warm-grey clay override on all 6 props + plinth)
+        m_clay = bpy.data.materials.new("clay_override")
+        m_clay.use_nodes = True
+        bsdf = m_clay.node_tree.nodes.get("Principled BSDF")
+        bsdf.inputs["Base Color"].default_value = (0.48, 0.45, 0.41, 1.0)
+        bsdf.inputs["Roughness"].default_value = 0.78
+        bsdf.inputs["Metallic"].default_value = 0.0
+
+        for obj in list(prop_objs.values()) + [plinth_obj]:
+            obj.data.materials.clear()
+            obj.data.materials.append(m_clay)
+
+        scene.render.filepath = clay_path
+        bpy.ops.render.render(write_still=True)
 
     return clay_path, beauty_path
 
@@ -1483,7 +1485,7 @@ def main():
         obj.hide_viewport = False
 
     manifest = {
-        "kit": "Tomb Props & Relics Kit Round 1",
+        "kit": "Tomb Props & Relics Kit Round 2",
         "method": "pipeline/blender/props/build_props.py",
         "textureResolution": TEX_SIZE,
         "emissive": False,
