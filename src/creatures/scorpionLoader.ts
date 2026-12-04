@@ -148,30 +148,28 @@ export async function loadScorpionHeroIntoRig(
     }
   });
 
-  // Zero-emissive glossy obsidian-brown chitin (kit/04-LOOK.md). The world has no environment map, so every
-  // highlight must come from the torches themselves: a dielectric base whose gloss is wide enough to hold a
-  // streak along each plate, a hard clear coat for the crisp glint on top of it, and an amber sheen that
-  // lifts the edges turned away from the light, so legs, pincers and the stinger part from the dark.
+  // Zero-emissive cool obsidian / blue-black chitin (Round 2: broad soft highlights, cool blue-black grazing,
+  // pale dust on upper faces & joints, ZERO warm copper tint, ZERO sharp glitter/sparkle).
   const material = new THREE.MeshPhysicalMaterial({
     name: 'scorpion_hero_chitin_pbr',
     map: albedo,
     normalMap: normal,
-    normalScale: new THREE.Vector2(1.15, 1.15),
+    normalScale: new THREE.Vector2(0.55, 0.55),
     aoMap: orm,
-    aoMapIntensity: 0.65,
+    aoMapIntensity: 0.72,
     roughnessMap: orm,
     roughness: 1.0,
     metalnessMap: orm,
     metalness: 1.0,
-    ior: 1.62,
-    clearcoat: 0.85,
+    ior: 1.50,
+    clearcoat: 0.34,
     clearcoatRoughnessMap: orm,
-    clearcoatRoughness: 0.55,
-    sheen: 0.28,
-    sheenColor: new THREE.Color(0xc89a6a),
-    sheenRoughness: 0.52,
-    specularIntensity: 1.0,
-    specularColor: new THREE.Color(0xffffff),
+    clearcoatRoughness: 0.44,
+    sheen: 0.22,
+    sheenColor: new THREE.Color(0x283a52),
+    sheenRoughness: 0.58,
+    specularIntensity: 0.85,
+    specularColor: new THREE.Color(0xdce8f8),
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0,
   });

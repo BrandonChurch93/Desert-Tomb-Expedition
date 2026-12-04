@@ -1,16 +1,15 @@
-"""Shade, beauty-render, bake PBR maps (1024x1024), and export Hero Giant Scorpion GLB.
+"""Shade, bake PBR maps (1536x1536), and export Hero Giant Scorpion GLB (Round 2 surface overhaul).
 
-Reads `out/work/scorpion/scorpion_build.blend` (pass on CLI):
-  .tools/blender-4.5.17-linux-x64/blender -b out/work/scorpion/scorpion_build.blend \
+Surface targets (matching S09 & T-G):
+  - Cool black / blue-black obsidian chitin where light grazes (ZERO warm brown/copper cast)
+  - Broad soft highlights + subtle fine scratches (ZERO high-frequency Voronoi sparkle/glitter)
+  - Pale neutral desert dust lying on upper-facing dorsal surfaces and in plate joints/creases
+  - Near-black telson venom bulb (deepest red-brown at most, never a bright red ball)
+  - Zero emissive, <= 4.0 MB total texture disk size
+
+Usage:
+  .tools/blender-4.5.17-linux-x64/blender -b out/work/scorpion_r2/scorpion_canonical.blend \
       --python pipeline/blender/scorpion/bake_scorpion.py
-
-Outputs:
-  - out/work/scorpion/scorpion_beauty_3q_2720x1530.png (unmarked 2720x1530 beauty 3/4)
-  - public/assets/creatures/scorpion/scorpion.glb
-  - public/assets/creatures/scorpion/scorpion_albedo.png
-  - public/assets/creatures/scorpion/scorpion_normal.png
-  - public/assets/creatures/scorpion/scorpion_orm.png
-  - public/assets/creatures/scorpion/manifest.json
 """
 import json
 import os
@@ -19,7 +18,7 @@ import numpy as np
 from mathutils import Vector
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
-WORK_DIR = os.path.join(REPO, "out", "work", "scorpion")
+WORK_DIR = os.path.join(REPO, "out", "work", "scorpion_r2")
 OUT_DIR = os.path.join(REPO, "public", "assets", "creatures", "scorpion")
 TEX_SIZE = 1536
 
@@ -34,7 +33,7 @@ def _set_zero_emissive(bsdf):
 
 
 def build_chitin_material():
-    """Obsidian-black/charcoal chitin with warm bronze edge wear, sand-caked crevices, and micro-granulation."""
+    """Cool black / blue-black obsidian chitin, broad soft sheen, subtle fine scratches, pale upper-face & joint dust. ZERO sparkle."""
     mat = bpy.data.materials.get("sc_chitin") or bpy.data.materials.new("sc_chitin")
     mat.use_nodes = True
     nt = mat.node_tree
@@ -45,106 +44,97 @@ def build_chitin_material():
     _set_zero_emissive(bsdf)
     bsdf.inputs["Metallic"].default_value = 0.0
     if "Specular IOR Level" in bsdf.inputs:
-        bsdf.inputs["Specular IOR Level"].default_value = 0.72
+        bsdf.inputs["Specular IOR Level"].default_value = 0.55
     if "Specular Tint" in bsdf.inputs:
-        bsdf.inputs["Specular Tint"].default_value = (1.0, 0.76, 0.50, 1.0)
+        bsdf.inputs["Specular Tint"].default_value = (0.86, 0.93, 1.0, 1.0)
     if "Coat Weight" in bsdf.inputs:
-        bsdf.inputs["Coat Weight"].default_value = 0.48
-        bsdf.inputs["Coat Roughness"].default_value = 0.10
+        bsdf.inputs["Coat Weight"].default_value = 0.30
+        bsdf.inputs["Coat Roughness"].default_value = 0.38
 
     texcoord = nt.nodes.new("ShaderNodeTexCoord")
     geom = nt.nodes.new("ShaderNodeNewGeometry")
 
-    # 1. Micro-granulation (coarse chitin tubercles + fine pitting + wear striations)
-    vor_coarse = nt.nodes.new("ShaderNodeTexVoronoi")
-    vor_coarse.inputs["Scale"].default_value = 46.0
-    nt.links.new(texcoord.outputs["Object"], vor_coarse.inputs["Vector"])
-
-    vor_fine = nt.nodes.new("ShaderNodeTexVoronoi")
-    vor_fine.inputs["Scale"].default_value = 115.0
-    nt.links.new(texcoord.outputs["Object"], vor_fine.inputs["Vector"])
-
-    noise_hi = nt.nodes.new("ShaderNodeTexNoise")
-    noise_hi.inputs["Scale"].default_value = 26.0
-    noise_hi.inputs["Detail"].default_value = 8.0
-    noise_hi.inputs["Roughness"].default_value = 0.62
-    nt.links.new(texcoord.outputs["Object"], noise_hi.inputs["Vector"])
-
+    # 1. Gentle organic armor surface + fine anisotropic scratches (NO high-frequency Voronoi sparkle!)
     noise_macro = nt.nodes.new("ShaderNodeTexNoise")
-    noise_macro.inputs["Scale"].default_value = 3.8
-    noise_macro.inputs["Detail"].default_value = 6.0
-    noise_macro.inputs["Roughness"].default_value = 0.65
+    noise_macro.inputs["Scale"].default_value = 3.6
+    noise_macro.inputs["Detail"].default_value = 5.0
+    noise_macro.inputs["Roughness"].default_value = 0.55
     nt.links.new(texcoord.outputs["Object"], noise_macro.inputs["Vector"])
 
-    # Layer coarse bumpy granules + fine pitting + organic scratches for rich tangent-space normals
-    mix_vor = nt.nodes.new("ShaderNodeMix")
-    mix_vor.data_type = "FLOAT"
-    mix_vor.inputs[0].default_value = 0.35
-    nt.links.new(vor_coarse.outputs["Distance"], mix_vor.inputs[2])
-    nt.links.new(vor_fine.outputs["Distance"], mix_vor.inputs[3])
+    # Stretched mapping for subtle fine directional chitin scratches
+    mapping_scr = nt.nodes.new("ShaderNodeMapping")
+    mapping_scr.inputs["Scale"].default_value = (18.0, 3.2, 18.0)
+    nt.links.new(texcoord.outputs["Object"], mapping_scr.inputs["Vector"])
 
+    noise_scratch = nt.nodes.new("ShaderNodeTexNoise")
+    noise_scratch.inputs["Scale"].default_value = 4.2
+    noise_scratch.inputs["Detail"].default_value = 4.0
+    noise_scratch.inputs["Roughness"].default_value = 0.52
+    nt.links.new(mapping_scr.outputs["Vector"], noise_scratch.inputs["Vector"])
+
+    # Soft, low-amplitude normal relief (broad organic undulation + fine scratches, ZERO bright edge dots!)
     mix_bump = nt.nodes.new("ShaderNodeMix")
     mix_bump.data_type = "FLOAT"
-    mix_bump.inputs[0].default_value = 0.42
-    nt.links.new(mix_vor.outputs[0], mix_bump.inputs[2])
-    nt.links.new(noise_hi.outputs["Fac"], mix_bump.inputs[3])
+    mix_bump.inputs[0].default_value = 0.35
+    nt.links.new(noise_macro.outputs["Fac"], mix_bump.inputs[2])
+    nt.links.new(noise_scratch.outputs["Fac"], mix_bump.inputs[3])
 
     bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.92
-    bump.inputs["Distance"].default_value = 0.048
+    bump.inputs["Strength"].default_value = 0.22
+    bump.inputs["Distance"].default_value = 0.008
     nt.links.new(mix_bump.outputs[0], bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
 
-    # 2. Deep cold obsidian-charcoal chitin + subtle gunmetal-umber ridge wear (S09, T-G, T-H)
+    # 2. Cool black / blue-black obsidian chitin base (ZERO warm brown/copper!)
     edge_ramp = nt.nodes.new("ShaderNodeValToRGB")
-    edge_ramp.color_ramp.elements[0].position = 0.53
+    edge_ramp.color_ramp.elements[0].position = 0.52
     edge_ramp.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
-    edge_ramp.color_ramp.elements[1].position = 0.64
-    edge_ramp.color_ramp.elements[1].color = (0.55, 0.55, 0.55, 1.0)
+    edge_ramp.color_ramp.elements[1].position = 0.65
+    edge_ramp.color_ramp.elements[1].color = (0.45, 0.45, 0.45, 1.0)
     nt.links.new(geom.outputs["Pointiness"], edge_ramp.inputs["Fac"])
 
     base_mix = nt.nodes.new("ShaderNodeMix")
     base_mix.data_type = "RGBA"
-    base_mix.inputs[6].default_value = (0.018, 0.019, 0.022, 1.0)  # deep cold obsidian-black chitin
-    base_mix.inputs[7].default_value = (0.036, 0.035, 0.038, 1.0)  # dark charcoal raised chitin plates
+    base_mix.inputs[6].default_value = (0.010, 0.012, 0.018, 1.0)  # deep cool obsidian black
+    base_mix.inputs[7].default_value = (0.022, 0.027, 0.038, 1.0)  # cool blue-black raised plates
     nt.links.new(noise_macro.outputs["Fac"], base_mix.inputs[0])
 
-    bronze_mix = nt.nodes.new("ShaderNodeMix")
-    bronze_mix.data_type = "RGBA"
-    bronze_mix.inputs[7].default_value = (0.075, 0.064, 0.052, 1.0)  # scuffed dark-slate/umber ridge wear
-    nt.links.new(edge_ramp.outputs["Color"], bronze_mix.inputs[0])
-    nt.links.new(base_mix.outputs[2], bronze_mix.inputs[6])
+    # Subtle cool slate-blue worn ridge highlight (no bronze!)
+    ridge_mix = nt.nodes.new("ShaderNodeMix")
+    ridge_mix.data_type = "RGBA"
+    ridge_mix.inputs[7].default_value = (0.042, 0.049, 0.062, 1.0)
+    nt.links.new(edge_ramp.outputs["Color"], ridge_mix.inputs[0])
+    nt.links.new(base_mix.outputs[2], ridge_mix.inputs[6])
 
-    # 3. High-contrast ochre/buff desert sand in plate crevices AND patchy dorsal flats (S09, T-G, T-H)
+    # 3. Pale desert dust lying on upper-facing surfaces AND tucked into plate joints/creases
     ao = nt.nodes.new("ShaderNodeAmbientOcclusion")
     ao.samples = 16
-    ao.inputs["Distance"].default_value = 0.16
+    ao.inputs["Distance"].default_value = 0.22
 
     inv_ao = nt.nodes.new("ShaderNodeMapRange")
     inv_ao.clamp = True
-    inv_ao.inputs["From Min"].default_value = 0.22
-    inv_ao.inputs["From Max"].default_value = 0.68
-    inv_ao.inputs["To Min"].default_value = 0.88
+    inv_ao.inputs["From Min"].default_value = 0.25
+    inv_ao.inputs["From Max"].default_value = 0.72
+    inv_ao.inputs["To Min"].default_value = 0.78
     inv_ao.inputs["To Max"].default_value = 0.0
     nt.links.new(ao.outputs["AO"], inv_ao.inputs["Value"])
 
     sep_n = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(geom.outputs["Normal"], sep_n.inputs["Vector"])
 
-    # Upward-facing dorsal dust mask (carapace tergites & upper forearm flats, N.z > 0.48)
+    # Upward-facing dorsal dust mask (in Blender Z-up, N.z > 0.45 is upper face of carapace, arms, tail)
     up_mask = nt.nodes.new("ShaderNodeMapRange")
     up_mask.clamp = True
-    up_mask.inputs["From Min"].default_value = 0.48
-    up_mask.inputs["From Max"].default_value = 0.85
+    up_mask.inputs["From Min"].default_value = 0.45
+    up_mask.inputs["From Max"].default_value = 0.88
     up_mask.inputs["To Min"].default_value = 0.0
-    up_mask.inputs["To Max"].default_value = 0.90
+    up_mask.inputs["To Max"].default_value = 0.72
     nt.links.new(sep_n.outputs["Z"], up_mask.inputs["Value"])
 
-    # High-contrast patchy noise so black chitin ridges poke starkly through dry sandy patches
     dust_patch = nt.nodes.new("ShaderNodeMapRange")
     dust_patch.clamp = True
-    dust_patch.inputs["From Min"].default_value = 0.42
-    dust_patch.inputs["From Max"].default_value = 0.62
+    dust_patch.inputs["From Min"].default_value = 0.40
+    dust_patch.inputs["From Max"].default_value = 0.64
     dust_patch.inputs["To Min"].default_value = 0.0
     dust_patch.inputs["To Max"].default_value = 1.0
     nt.links.new(noise_macro.outputs["Fac"], dust_patch.inputs["Value"])
@@ -154,7 +144,6 @@ def build_chitin_material():
     nt.links.new(up_mask.outputs["Result"], dorsal_dust.inputs[0])
     nt.links.new(dust_patch.outputs["Result"], dorsal_dust.inputs[1])
 
-    # Combine crevice sand (max) + patchy dorsal settled dust
     dust_combine = nt.nodes.new("ShaderNodeMath")
     dust_combine.operation = "MAXIMUM"
     dust_combine.use_clamp = True
@@ -165,22 +154,23 @@ def build_chitin_material():
     dust_var.operation = "MULTIPLY"
     dust_var.use_clamp = True
     nt.links.new(dust_combine.outputs["Value"], dust_var.inputs[0])
-    dust_var.inputs[1].default_value = 0.95
+    dust_var.inputs[1].default_value = 0.76
 
     final_col = nt.nodes.new("ShaderNodeMix")
     final_col.data_type = "RGBA"
-    final_col.inputs[7].default_value = (0.56, 0.45, 0.31, 1.0)  # dry pale-ochre desert tomb dust
+    final_col.inputs[7].default_value = (0.50, 0.45, 0.37, 1.0)  # pale neutral sandstone dust
     nt.links.new(dust_var.outputs["Value"], final_col.inputs[0])
-    nt.links.new(bronze_mix.outputs[2], final_col.inputs[6])
+    nt.links.new(ridge_mix.outputs[2], final_col.inputs[6])
     nt.links.new(final_col.outputs[2], bsdf.inputs["Base Color"])
 
-    # Roughness: glossy obsidian dorsal armor (0.18..0.32), matte dry sand crevices/patches (0.90)
+    # Roughness: broad soft obsidian sheen (0.34..0.46), matte pale dust (0.90)
     rough_base = nt.nodes.new("ShaderNodeMapRange")
+    rough_base.clamp = True
     rough_base.inputs["From Min"].default_value = 0.25
     rough_base.inputs["From Max"].default_value = 0.75
-    rough_base.inputs["To Min"].default_value = 0.18
-    rough_base.inputs["To Max"].default_value = 0.32
-    nt.links.new(noise_hi.outputs["Fac"], rough_base.inputs["Value"])
+    rough_base.inputs["To Min"].default_value = 0.34
+    rough_base.inputs["To Max"].default_value = 0.46
+    nt.links.new(noise_scratch.outputs["Fac"], rough_base.inputs["Value"])
 
     rough_mix = nt.nodes.new("ShaderNodeMix")
     rough_mix.data_type = "FLOAT"
@@ -193,36 +183,8 @@ def build_chitin_material():
     return mat
 
 
-def build_membrane_material():
-    """Pale warm dusty grey-tan flexible intersegmental joint membrane (matches T-H & kit/sheets/scorpion.md)."""
-    mat = bpy.data.materials.get("sc_membrane") or bpy.data.materials.new("sc_membrane")
-    mat.use_nodes = True
-    nt = mat.node_tree
-    nt.nodes.clear()
-    out = nt.nodes.new("ShaderNodeOutputMaterial")
-    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
-    _set_zero_emissive(bsdf)
-    bsdf.inputs["Base Color"].default_value = (0.22, 0.18, 0.135, 1.0)
-    bsdf.inputs["Roughness"].default_value = 0.80
-    bsdf.inputs["Metallic"].default_value = 0.0
-
-    tc = nt.nodes.new("ShaderNodeTexCoord")
-    ns = nt.nodes.new("ShaderNodeTexNoise")
-    ns.inputs["Scale"].default_value = 32.0
-    ns.inputs["Detail"].default_value = 6.0
-    nt.links.new(tc.outputs["Object"], ns.inputs["Vector"])
-    bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.22
-    bump.inputs["Distance"].default_value = 0.005
-    nt.links.new(ns.outputs["Fac"], bump.inputs["Height"])
-    nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
-
-    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
-    return mat
-
-
 def build_telson_material():
-    """Deep mahogany/oxblood-amber venom vesicle tapering into glossy black stinger (matches T-G, T-H, S09)."""
+    """Nearly black teardrop venom bulb (deepest red-brown at most) tapering into jet blue-black stinger."""
     mat = bpy.data.materials.get("sc_telson") or bpy.data.materials.new("sc_telson")
     mat.use_nodes = True
     nt = mat.node_tree
@@ -230,65 +192,45 @@ def build_telson_material():
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
     _set_zero_emissive(bsdf)
-    bsdf.inputs["Metallic"].default_value = 0.08
-    bsdf.inputs["Roughness"].default_value = 0.15
-    if "Coat Weight" in bsdf.inputs:
-        bsdf.inputs["Coat Weight"].default_value = 0.55
-        bsdf.inputs["Coat Roughness"].default_value = 0.08
+    bsdf.inputs["Metallic"].default_value = 0.0
+    bsdf.inputs["Roughness"].default_value = 0.32
 
     tc = nt.nodes.new("ShaderNodeTexCoord")
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(tc.outputs["Object"], sep.inputs["Vector"])
 
-    # In Blender local coords for telson, +Z is along the venom bulb toward the stinger tip (0..0.615)
+    # Along Blender local +Z of telson: 0..0.58 is bulb, 0.58..1.12 is hooked stinger
     grad = nt.nodes.new("ShaderNodeMapRange")
-    grad.inputs["From Min"].default_value = 0.28
-    grad.inputs["From Max"].default_value = 0.50
+    grad.clamp = True
+    grad.inputs["From Min"].default_value = 0.42
+    grad.inputs["From Max"].default_value = 0.72
     grad.inputs["To Min"].default_value = 0.0
     grad.inputs["To Max"].default_value = 1.0
     nt.links.new(sep.outputs["Z"], grad.inputs["Value"])
 
     cmix = nt.nodes.new("ShaderNodeMix")
     cmix.data_type = "RGBA"
-    cmix.inputs[6].default_value = (0.24, 0.048, 0.026, 1.0)  # deep glossy mahogany / oxblood venom vesicle
-    cmix.inputs[7].default_value = (0.014, 0.010, 0.009, 1.0)  # jet-black glossy aculeus tip
+    cmix.inputs[6].default_value = (0.030, 0.015, 0.014, 1.0)  # nearly black, deepest red-brown at most
+    cmix.inputs[7].default_value = (0.009, 0.011, 0.015, 1.0)  # jet blue-black aculeus stinger
     nt.links.new(grad.outputs["Result"], cmix.inputs[0])
     nt.links.new(cmix.outputs[2], bsdf.inputs["Base Color"])
 
-    vor = nt.nodes.new("ShaderNodeTexVoronoi")
-    vor.inputs["Scale"].default_value = 55.0
-    nt.links.new(tc.outputs["Object"], vor.inputs["Vector"])
+    ns = nt.nodes.new("ShaderNodeTexNoise")
+    ns.inputs["Scale"].default_value = 8.0
+    ns.inputs["Detail"].default_value = 3.0
+    nt.links.new(tc.outputs["Object"], ns.inputs["Vector"])
     bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.20
-    bump.inputs["Distance"].default_value = 0.005
-    nt.links.new(vor.outputs["Distance"], bump.inputs["Height"])
+    bump.inputs["Strength"].default_value = 0.12
+    bump.inputs["Distance"].default_value = 0.004
+    nt.links.new(ns.outputs["Fac"], bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
 
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
     return mat
 
 
-def build_claw_tip_material():
-    """Dark mahogany-obsidian worn pincer tips, crushing teeth, and tarsal claws."""
-    mat = bpy.data.materials.get("sc_claw_tip") or bpy.data.materials.new("sc_claw_tip")
-    mat.use_nodes = True
-    nt = mat.node_tree
-    nt.nodes.clear()
-    out = nt.nodes.new("ShaderNodeOutputMaterial")
-    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
-    _set_zero_emissive(bsdf)
-    bsdf.inputs["Base Color"].default_value = (0.028, 0.012, 0.007, 1.0)
-    bsdf.inputs["Roughness"].default_value = 0.16
-    bsdf.inputs["Metallic"].default_value = 0.12
-    if "Coat Weight" in bsdf.inputs:
-        bsdf.inputs["Coat Weight"].default_value = 0.45
-        bsdf.inputs["Coat Roughness"].default_value = 0.09
-    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
-    return mat
-
-
 def build_eye_material():
-    """Ultra-glossy jet-black ocelli beads (zero emissive)."""
+    """Smooth glossy jet-black ocelli beads (zero emissive)."""
     mat = bpy.data.materials.get("sc_eye") or bpy.data.materials.new("sc_eye")
     mat.use_nodes = True
     nt = mat.node_tree
@@ -296,9 +238,9 @@ def build_eye_material():
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
     _set_zero_emissive(bsdf)
-    bsdf.inputs["Base Color"].default_value = (0.004, 0.004, 0.005, 1.0)
-    bsdf.inputs["Roughness"].default_value = 0.04
-    bsdf.inputs["Metallic"].default_value = 0.02
+    bsdf.inputs["Base Color"].default_value = (0.005, 0.006, 0.009, 1.0)
+    bsdf.inputs["Roughness"].default_value = 0.14
+    bsdf.inputs["Metallic"].default_value = 0.0
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
     return mat
 
@@ -325,97 +267,6 @@ def setup_shared_uv_atlas(part_objs):
     print(f"[scorpion-bake] Packed shared UVMap across {len(part_objs)} canonical parts")
 
 
-def render_beauty_3q(col_parts, col_preview):
-    """Render unmarked 2720x1530 Cycles beauty 3/4 still with warm torch key + cool tomb fill on flagstones."""
-    scene = bpy.context.scene
-    scene.render.engine = "CYCLES"
-    scene.cycles.device = "CPU"
-    scene.cycles.samples = 48
-    scene.cycles.use_denoising = True
-    scene.render.resolution_x = 2720
-    scene.render.resolution_y = 1530
-    scene.render.resolution_percentage = 100
-    scene.render.image_settings.file_format = "PNG"
-    scene.view_layers[0].material_override = None
-
-    col_parts.hide_render = True
-    col_preview.hide_render = False
-
-    if not scene.world:
-        scene.world = bpy.data.worlds.new("BeautyWorld")
-    scene.world.use_nodes = True
-    bg = scene.world.node_tree.nodes.get("Background")
-    if bg:
-        bg.inputs["Color"].default_value = (0.015, 0.018, 0.025, 1.0)
-        bg.inputs["Strength"].default_value = 0.85
-
-    col_studio = bpy.data.collections.new("BeautyStudio")
-    scene.collection.children.link(col_studio)
-
-    # Dark sandy tomb limestone floor
-    bpy.ops.mesh.primitive_plane_add(size=22.0, location=(0.0, 0.0, 0.0))
-    floor = bpy.context.active_object
-    for c in list(floor.users_collection):
-        c.objects.unlink(floor)
-    col_studio.objects.link(floor)
-    fmat = bpy.data.materials.new("TombFloor")
-    fmat.use_nodes = True
-    fnt = fmat.node_tree
-    fbsdf = fnt.nodes.get("Principled BSDF")
-    tc = fnt.nodes.new("ShaderNodeTexCoord")
-    ns = fnt.nodes.new("ShaderNodeTexNoise")
-    ns.inputs["Scale"].default_value = 3.2
-    ns.inputs["Detail"].default_value = 8.0
-    fnt.links.new(tc.outputs["Object"], ns.inputs["Vector"])
-    cm = fnt.nodes.new("ShaderNodeMix")
-    cm.data_type = "RGBA"
-    cm.inputs[6].default_value = (0.065, 0.055, 0.042, 1.0)
-    cm.inputs[7].default_value = (0.145, 0.118, 0.082, 1.0)
-    fnt.links.new(ns.outputs["Fac"], cm.inputs[0])
-    fnt.links.new(cm.outputs[2], fbsdf.inputs["Base Color"])
-    fbsdf.inputs["Roughness"].default_value = 0.86
-    floor.data.materials.append(fmat)
-
-    def add_area(name, loc, target, energy, size, color):
-        ld = bpy.data.lights.new(name, type="AREA")
-        ld.energy = energy
-        ld.size = size
-        ld.color = color
-        lo = bpy.data.objects.new(name, ld)
-        col_studio.objects.link(lo)
-        lo.location = Vector(loc)
-        lo.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
-
-    target = Vector((0.0, -0.35, 1.05))
-    # Warm torchlight side key (matches T-G / T-H / S09 fiery orange specular streaks on glossy obsidian!)
-    add_area("torch_key", (4.6, -5.2, 3.6), target, 2600.0, 1.6, (1.0, 0.64, 0.30))
-    # Cool tomb ambient bounce from opposite side
-    add_area("tomb_fill", (-5.4, -3.5, 3.0), target, 520.0, 3.2, (0.52, 0.66, 0.90))
-    # Crisp warm-amber rim light to carve the arched tail, telson & serrated pincer silhouette
-    add_area("torch_rim", (-2.2, 5.2, 4.4), target, 1500.0, 2.0, (1.0, 0.72, 0.40))
-
-    cam_d = bpy.data.cameras.new("BeautyCam3Q")
-    cam_d.lens = 38.0
-    cam_o = bpy.data.objects.new("BeautyCam3Q", cam_d)
-    col_studio.objects.link(cam_o)
-    cam_o.location = Vector((4.25, -7.15, 2.45))
-    cam_o.rotation_euler = (target - cam_o.location).to_track_quat("-Z", "Y").to_euler()
-    scene.camera = cam_o
-
-    os.makedirs(WORK_DIR, exist_ok=True)
-    out_p = os.path.join(WORK_DIR, "scorpion_beauty_3q_2720x1530.png")
-    scene.render.filepath = out_p
-    bpy.ops.render.render(write_still=True)
-    print(f"[scorpion-bake] Rendered {out_p}")
-
-    # Clean up beauty studio
-    for o in list(col_studio.objects):
-        bpy.data.objects.remove(o, do_unlink=True)
-    bpy.data.collections.remove(col_studio)
-    col_parts.hide_render = False
-    col_preview.hide_render = True
-
-
 def _add_bake_target_to_all_mats(img, mats):
     nodes = []
     for m in mats:
@@ -436,7 +287,7 @@ def _remove_bake_targets(nodes):
 
 
 def bake_pbr_maps(part_objs, mats):
-    """Bake 1024x1024 albedo, tangent-space normal, and packed ORM (AO/Roughness/Metallic) PNGs."""
+    """Bake 1536x1536 albedo, tangent-space normal, and packed ORM (AO/Roughness/Metallic) PNGs."""
     os.makedirs(OUT_DIR, exist_ok=True)
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
@@ -446,9 +297,6 @@ def bake_pbr_maps(part_objs, mats):
     scene.render.bake.margin = 8
     scene.render.bake.use_clear = True
 
-    # Isolate each canonical part onto a non-overlapping 6 m grid during baking so
-    # ShaderNodeAmbientOcclusion and AO bake compute clean self-occlusion instead of
-    # cross-occluding all 20 parts stacked at (0, 0, 0). Object-space UVs/coords stay identical.
     saved_locs = {o.name: o.location.copy() for o in part_objs}
     bpy.ops.object.select_all(action="DESELECT")
     for idx, o in enumerate(part_objs):
@@ -510,8 +358,8 @@ def bake_pbr_maps(part_objs, mats):
     ao_arr = np.array(img_ao.pixels[:], dtype=np.float32).reshape((TEX_SIZE, TEX_SIZE, 4))
     rg_arr = np.array(img_rough.pixels[:], dtype=np.float32).reshape((TEX_SIZE, TEX_SIZE, 4))
     orm_arr = np.ones((TEX_SIZE, TEX_SIZE, 4), dtype=np.float32)
-    orm_arr[:, :, 0] = np.clip(ao_arr[:, :, 0], 0.18, 1.0)
-    orm_arr[:, :, 1] = np.clip(rg_arr[:, :, 0], 0.08, 0.94)
+    orm_arr[:, :, 0] = np.clip(ao_arr[:, :, 0], 0.22, 1.0)
+    orm_arr[:, :, 1] = np.clip(rg_arr[:, :, 0], 0.28, 0.94)
     orm_arr[:, :, 2] = 0.0
 
     img_orm = new_img("scorpion_orm", "Non-Color")
@@ -531,9 +379,9 @@ def export_glb_and_manifest(part_objs, albedo_p, normal_p, orm_p):
     mat.use_nodes = True
     bsdf = mat.node_tree.nodes.get("Principled BSDF")
     _set_zero_emissive(bsdf)
-    bsdf.inputs["Base Color"].default_value = (0.03, 0.03, 0.03, 1.0)
-    bsdf.inputs["Roughness"].default_value = 0.28
-    bsdf.inputs["Metallic"].default_value = 0.05
+    bsdf.inputs["Base Color"].default_value = (0.015, 0.018, 0.025, 1.0)
+    bsdf.inputs["Roughness"].default_value = 0.40
+    bsdf.inputs["Metallic"].default_value = 0.0
 
     for o in part_objs:
         o.data.materials.clear()
@@ -573,7 +421,7 @@ def export_glb_and_manifest(part_objs, albedo_p, normal_p, orm_p):
     glb_bytes = os.path.getsize(glb_p)
     manifest = {
         "asset": "hero_giant_scorpion",
-        "version": 1,
+        "version": 2,
         "glb": "scorpion.glb",
         "textures": {
             "albedo": "scorpion_albedo.png",
@@ -597,21 +445,25 @@ def export_glb_and_manifest(part_objs, albedo_p, normal_p, orm_p):
 
 def main():
     col_parts = bpy.data.collections.get("ScorpionParts")
-    col_preview = bpy.data.collections.get("ScorpionPreview")
-    assert col_parts and col_preview, "Expected ScorpionParts and ScorpionPreview collections in scorpion_build.blend"
+    assert col_parts, "Expected ScorpionParts collection in scorpion_canonical.blend"
 
     part_objs = [o for o in col_parts.objects if o.type == "MESH"]
-    mats = [
-        build_chitin_material(),
-        build_membrane_material(),
-        build_telson_material(),
-        build_claw_tip_material(),
-        build_eye_material(),
-    ]
+    mat_chitin = build_chitin_material()
+    mat_telson = build_telson_material()
+    mat_eye = build_eye_material()
+    mats = [mat_chitin, mat_telson, mat_eye]
+
+    # Assign materials cleanly by canonical part name
+    for o in part_objs:
+        o.data.materials.clear()
+        if o.name == "scorpion_telson_mesh":
+            o.data.materials.append(mat_telson)
+        elif o.name == "scorpion_eyes":
+            o.data.materials.append(mat_eye)
+        else:
+            o.data.materials.append(mat_chitin)
 
     setup_shared_uv_atlas(part_objs)
-    if os.environ.get("SCORPION_RENDER_BEAUTY") == "1":
-        render_beauty_3q(col_parts, col_preview)
     albedo_p, normal_p, orm_p = bake_pbr_maps(part_objs, mats)
     export_glb_and_manifest(part_objs, albedo_p, normal_p, orm_p)
 
