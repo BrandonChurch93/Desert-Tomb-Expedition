@@ -31,8 +31,13 @@ describe('src/world/gallery/kings/surface (burnished antique gold)', () => {
   it('keeps the shared numbers inside the range the gallery-8-r4 fault asks for', () => {
     expect(KING_SATIN.metalness).toBeGreaterThanOrEqual(0.82);
     expect(KING_SATIN.metalness).toBeLessThanOrEqual(0.88);
-    expect(KING_SATIN.roughnessFloor).toBeGreaterThanOrEqual(0.24);
-    expect(KING_SATIN.roughnessFloor).toBeLessThanOrEqual(0.28);
+    // round 8: floor raised a little above the round-4 range (waxy hotspots)
+    expect(KING_SATIN.roughnessFloor).toBeGreaterThanOrEqual(0.28);
+    expect(KING_SATIN.roughnessFloor).toBeLessThanOrEqual(0.34);
+    // round 8: the ram-horned king's purple beard is cut in red toward indigo, with no extra blue
+    const beard = kingTuneForSlot('right_2').blueTint as readonly number[];
+    expect(beard[0]).toBeLessThan(beard[2]);
+    expect(beard[2]).toBeLessThan(1);
     expect(KING_SATIN.mirrorFill).toBeLessThanOrEqual(0.25);
     expect(KING_SATIN.kneeStart).toBeLessThan(KING_SATIN.kneeCeiling);
     expect(KING_SATIN.kneeCeiling).toBeLessThan(1);
@@ -76,7 +81,7 @@ describe('src/world/gallery/kings/surface (burnished antique gold)', () => {
     expect(prevCalled).toBe(1);
     expect(material.customProgramCacheKey()).toContain('fire_king_gold_v3_0.36_');
     expect(shader.fragmentShader).toContain('metalnessFactor *= 0.860');
-    expect(shader.fragmentShader).toContain('roughnessFactor = max( roughnessFactor, 0.260 )');
+    expect(shader.fragmentShader).toContain('roughnessFactor = max( roughnessFactor, 0.310 )');
     expect(shader.fragmentShader).toContain('outgoingLight *= 0.360');
     // patina: cavities from the map's occlusion channel darken and roughen the gold; no light is added
     expect(shader.fragmentShader).toContain('kingGold *= mix( 1.080, 0.500, kingCavity )');

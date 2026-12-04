@@ -83,13 +83,14 @@ export const KING3_RUBBLE = {
   litSrgb: [0.62, 0.47, 0.38] as readonly [number, number, number],
   shadeSrgb: [0.2, 0.14, 0.11] as readonly [number, number, number],
   contactSrgb: [0.1, 0.075, 0.055] as readonly [number, number, number],
-  dustSrgb: [0.72, 0.56, 0.44] as readonly [number, number, number],
+  // round 8: warm tomb sand on what looks up
+  dustSrgb: [0.8, 0.6, 0.38] as readonly [number, number, number],
   /** Height above its base line over which a block's dark contact fades out, metres. */
-  contactFadeM: 0.14,
+  contactFadeM: 0.2,
   /** Pillar-3 torch fire point the faces are shaded toward, metres (x -3.4, y -1.0, z -80.85). */
   fireM: [-3.4, -1.0, -80.85] as readonly [number, number, number],
   /** Most sand dust a block's upward faces carry (the chips carry their own share). */
-  blockDust: 0.22,
+  blockDust: 0.5,
 } as const;
 
 export interface King3RubbleBlock {
