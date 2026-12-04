@@ -897,7 +897,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/king2_mpfb_figure_builder` (own machine): room-adjacency visibility culling (`bbfa6359`, pure `src/`, 3.01M->89.7k tris from camp, 80/80 pixels identical, 504/504 tests) merged; idle ready.
 - `/root/king6_mpfb_figure_builder` (own machine): running Gallery kings material & lean r4 (`agent/gallery-hero-kings-r4`: burnished metallic gold, fix washed-out King 2, King 3 ~20 deg lean + rubble, deeper cobalt King 6) to ~3:55 AM MT.
 - `/root/king3_mpfb_figure_builder` (own machine): Gallery kings smooth satin-gold + sharp cloisonne inlay r2b (`8f65614e`, 506/506 tests) merged onto `main`; idle ready.
-- `/root/gallery_architecture_builder` (own machine): running Gallery light/air r4 (`agent/gallery-light-air-polish-r4`: long soft light shafts, rolling golden mist, visible powdery sand stream + ochre cone, warm cobwebs, dynamic flames) to ~3:55 AM MT.
+- `/root/gallery_architecture_builder` (own machine): Gallery light/air r4 (`36f9df4`, long shafts, golden mist, powdery sand stream, warm cobwebs) merged; running quick flames pass (`agent/gallery-flames-r4b` on `fire/torchFire.ts`) to ~3:54 AM MT.
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; f18 addendum 2 (`6bb12002`) all green on room-culled `4ad6006`: walk 20/20, seal 18/18, rooms 56/56, messages 51/51 (4x faster); idle ready.
 - `/root/king8_mpfb_figure_builder` (own machine): running King 8 feet & sculpt r4 (`agent/king8-feet-sculpt-r4`: replace footless cracked block with sculpted bare feet on plinth + refine face/arms) to ~3:55 AM MT.
 - `/root/king4_mpfb_figure_builder` (own machine): Preview 03 (`b33e9ce2`, 33s 1280x720 30fps silent unified 9-area walk clip, sha256 verified) landed; idle ready.
@@ -1762,6 +1762,7 @@ none
   - 3:14 AM MT: merged Gallery light/air r3 (4d92d0c: lit starry ceiling, gossamer webs, clean abyss, diagonal crack) onto main; dispatching r3b to soften sand stream & boost floor haze.
   - 3:25 AM MT: merged Gallery light/air r3b (94ff270) onto main; spawned 2 fresh blind reviewers (blind_reviewer_3 & blind_reviewer_4) on unified r3b stills.
   - 3:28 AM MT: both fresh blind reviewers scored r3b 94ff270 4/10 target, 4/10 standalone (gallery-1 & gallery-6 resolved); dispatched 4 parallel r4 fixes; prepared Status 75 (WIP 156-159, LOOK).
+  - 3:46 AM MT: merged Gallery light/air r4 (36f9df4: long shafts, rolling golden mist, powdery falling sand stream + ochre mound, warm cobwebs) onto main; dispatched fire/torchFire.ts flames r4b.
 
 ## From planning (Dec 1, 2026)
 
