@@ -2687,7 +2687,7 @@
           "id": "gallery.the-long-crack-in-the-gallery-ceiling-with-its-s",
           "name": "The long crack in the gallery ceiling, with its sand stream and sand cone",
           "state": "built",
-          "method": "particle-fx",
+          "method": "mesh",
           "notes": "count: 1; area: 7; ref: Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
           "files": [
             {
@@ -2815,245 +2815,41 @@
           "unit": "gallery",
           "id": "gallery.gold-kings-eight-designs",
           "name": "Gold kings, eight designs",
-          "state": "built",
+          "state": "stand-in",
           "method": "mesh",
           "notes": "count: 8 visible in P08 (4 on each side); STATED at least 16 (8 on each side); areas: 7, 9; ref: Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
           "files": [
             {
-              "path": "public/assets/gallery/bay1/king_left1.glb",
-              "sha256": "46b695d886dac222ece52429b3fd90c7e7d56b7ecadff9a3a916ee58417ba6a8"
+              "path": "src/world/gallery/architecture.ts",
+              "sha256": "45a8eb640c1b56ce891f4217d18ed6e1bd80bc168cbc53840875772834862997"
             },
             {
-              "path": "public/assets/gallery/bay1/maps/king_left1_albedo.png",
-              "sha256": "004c3f59a7d5a936d323696f316cee9edb3abe8ec825ade05579d8be3737f24b"
+              "path": "src/world/gallery/geometry.ts",
+              "sha256": "d0923ea3b8691444f40729de4f13ec2f01ad14bff4d44a51961678841f4e5529"
             },
             {
-              "path": "public/assets/gallery/bay1/maps/king_left1_normal.png",
-              "sha256": "498549e3784b5b5fea710a95d756a774c41c8cd79e052ce08e7c2ca90e553458"
+              "path": "src/world/gallery/index.ts",
+              "sha256": "8251da9df43a3b1cbebd51b40b306914b2f80cfd9e8a91b2ec88bd51e7283c87"
             },
             {
-              "path": "public/assets/gallery/bay1/maps/king_left1_orm.png",
-              "sha256": "5fc603fe84a7085d2989da8f766eefb952a902d166abc8f9f5822bbeda13eb82"
+              "path": "src/world/gallery/kings.ts",
+              "sha256": "13d7184d6b6e18e12818d419732471600281908d2a294c3359fa024165460b29"
             },
             {
-              "path": "public/assets/gallery/bay1/fires_left2_king1.png",
-              "sha256": "1f748094894c9eb8209f96fe1434fa998debcfce3aa2741eb437d5cf8c94ffaa"
+              "path": "src/world/gallery/materials.ts",
+              "sha256": "7fff1eff12cf473f3ca6ef9166239a443cb0704cd1563e77dbaeb9cac380851b"
             },
             {
-              "path": "public/assets/gallery/bay1/fires_left3_king1.png",
-              "sha256": "a1de00837da1d8a86533546fa4442c1bc659d494baf3a576aee48bc1866dbdc7"
+              "path": "src/world/gallery/spec.ts",
+              "sha256": "a7de92cc9e86b49a37ae8a70226b0f7f076eb81cf69f783eab4ec5c59bb68ed1"
             },
             {
-              "path": "public/assets/gallery/bay1/fires_left4_king1.png",
-              "sha256": "cc247d66388b660493728d80884c304fb1311b281d4ca20bac14667638430e9a"
+              "path": "src/world/gallery/textures.ts",
+              "sha256": "adb12c6f0561339cfbd3e963d0fc4a17bf179dca16b0c0c27ce10e4487fdbee3"
             },
             {
-              "path": "public/assets/gallery/bay1/fires_right2_king1.png",
-              "sha256": "a53b53ad88cfb8d711d8eb446d03531bd57204b66f9620330579e961c5d9dba7"
-            },
-            {
-              "path": "public/assets/gallery/bay1/fires_right3_king1.png",
-              "sha256": "0b79ed304cd84cd2ddd646c7d5fefe27fdcd2491e72f74ddf93479ae400a1e81"
-            },
-            {
-              "path": "public/assets/gallery/kings/king2/king2.glb",
-              "sha256": "9964665c174bcc6d97ff575bb37b2cdf67956dd20b164584b8f463477840cfa5"
-            },
-            {
-              "path": "public/assets/gallery/kings/king2/king2_albedo.png",
-              "sha256": "68d68b36a6ad4b348c5ada800a052497196105d617e75f257112c940f3eff799"
-            },
-            {
-              "path": "public/assets/gallery/kings/king2/king2_normal.png",
-              "sha256": "63e039e92ce24b7b9fe6ce73ebb8e5bcdffa0aed64826b4709a5386dbf4e94db"
-            },
-            {
-              "path": "public/assets/gallery/kings/king2/king2_orm.png",
-              "sha256": "e22c9614d02d422cb61fefe1a5413f4b5096c72391736ed47f36af92ec57467d"
-            },
-            {
-              "path": "public/assets/gallery/kings/king2/king2_fire_right2.png",
-              "sha256": "d195e659dc3ff98ba2814d5c46e319394168b75007db38004c4876eae9368353"
-            },
-            {
-              "path": "public/assets/gallery/kings/king2/king2_fire_right3.png",
-              "sha256": "7f279093418284fec8370177e8c72f71eab42ca35340f624ef3bbffc613f7bab"
-            },
-            {
-              "path": "public/assets/gallery/kings/king3/king3.glb",
-              "sha256": "0555916e050c251d68db8bc23e201c587abd149769bbc2c0c5d1b29f8e832ce8"
-            },
-            {
-              "path": "public/assets/gallery/kings/king3/maps/king3_albedo.png",
-              "sha256": "990688e0cd1702c5e2d45ee86c12289b11b80c77ea86530f680b41d4404f6bf9"
-            },
-            {
-              "path": "public/assets/gallery/kings/king3/maps/king3_normal.png",
-              "sha256": "5bfd6330da4ecb35308c51ecf0ec14116ff421d6e71908a2bf7a2a0aed70440a"
-            },
-            {
-              "path": "public/assets/gallery/kings/king3/maps/king3_orm.png",
-              "sha256": "783fe7bad50ece4f7708b7a11cceae77bcc32096b3202e8d6d6c3ae48ef5741d"
-            },
-            {
-              "path": "public/assets/gallery/kings/king3/fires_left_3.png",
-              "sha256": "ad1866a422ae8d7ffadd75dfb6d8dc2ee1f319d1cf9f7398a141a8c66d4558e2"
-            },
-            {
-              "path": "public/assets/gallery/kings/king3/fires_left_4.png",
-              "sha256": "25a79df5152bbf24a7c55d8552510629c4e2830aeaec9ffe2d16479c6e9f61f9"
-            },
-            {
-              "path": "public/assets/gallery/kings/king3/fires_right_3.png",
-              "sha256": "4871a03a656523a0a576916f65edfb1d3234e1950fea2c346aa1c0e139ac9564"
-            },
-            {
-              "path": "public/assets/gallery/kings/king3/fires_right_4.png",
-              "sha256": "70e72ed9282e4e353047e27e18cfbc5d7d616902fdf4a948d8681220960de14a"
-            },
-            {
-              "path": "public/assets/gallery/kings/king4/king4.glb",
-              "sha256": "01be3f2e01211dd65a9d3638c69131e0989184ac27c3a36fea07153dc23c7bc0"
-            },
-            {
-              "path": "public/assets/gallery/kings/king4/maps/king4_albedo.png",
-              "sha256": "ae0c1d70b9f4f33400d94ec77fbe2a0abe9afc9efd5938cf99d76e31b6ee5221"
-            },
-            {
-              "path": "public/assets/gallery/kings/king4/maps/king4_normal.png",
-              "sha256": "a086f3cbe03c24580c41cff3d7f9c8552ee0299b0d1ab810aeca26c8bf9f6da8"
-            },
-            {
-              "path": "public/assets/gallery/kings/king4/maps/king4_orm.png",
-              "sha256": "1613adcc0d276ffc5a3d4f1d6e7444def2044208aa2de123bc3a5d15cc1c3ab3"
-            },
-            {
-              "path": "public/assets/gallery/kings/king4/fires_left_4.png",
-              "sha256": "aec13da236a343379365089fd4155f69c0a8ceddaeff5a7f7f59d6dcec938456"
-            },
-            {
-              "path": "public/assets/gallery/kings/king4/fires_left_5.png",
-              "sha256": "e3da05439506c3ca7e39b551be2c5d688abcd1dba538e843fca0472c6a706b25"
-            },
-            {
-              "path": "public/assets/gallery/kings/king4/fires_right_4.png",
-              "sha256": "5af8944db1ced7e2e8dc3e8c09303fc241402eae838874516c59bc0ed25bfdae"
-            },
-            {
-              "path": "public/assets/gallery/kings/king4/fires_right_5.png",
-              "sha256": "4027f28a33db052b71854c4dd8e458341f24cd6c264d70402473b6be94afb35a"
-            },
-            {
-              "path": "public/assets/gallery/kings/king5/king5.glb",
-              "sha256": "aeb2552f391a02f32257e5c31d40bc4055b566f5087a4a57fcaa65a22edd7dcf"
-            },
-            {
-              "path": "public/assets/gallery/kings/king5/maps/king5_albedo.png",
-              "sha256": "0cbdc22ddbe3329e970209ae44a72ad74e0612fc5087e875f73d01964a4ea96a"
-            },
-            {
-              "path": "public/assets/gallery/kings/king5/maps/king5_normal.png",
-              "sha256": "6bb874a60a4f0148bbdb67a840e820ffa8807230492ecbb23e2473a5244e6aff"
-            },
-            {
-              "path": "public/assets/gallery/kings/king5/maps/king5_orm.png",
-              "sha256": "145c94d1c2cfe1f9eba62edec99051ee5e84e57075f9fffdfb14b57d0a87a79c"
-            },
-            {
-              "path": "public/assets/gallery/kings/king5/fires_left_4.png",
-              "sha256": "51a8115a3eb26eccbff08854384f12c1e8c73d0347e95a0f4cbb66c03af885b0"
-            },
-            {
-              "path": "public/assets/gallery/kings/king5/fires_left_5.png",
-              "sha256": "32185b31faf33254e8e3cd16bdff6df5e3e56a861dc02f6b298eb57780871123"
-            },
-            {
-              "path": "public/assets/gallery/kings/king5/fires_right_4.png",
-              "sha256": "2db0865dcfb05e1aa80a12c8b8278e84dd2fb6f431038072368a4863afb2b455"
-            },
-            {
-              "path": "public/assets/gallery/kings/king5/fires_right_5.png",
-              "sha256": "60f494f4e14a12067d23cc5f8a0e9da81b0a55cbe84c086df6344625d2b3d762"
-            },
-            {
-              "path": "public/assets/gallery/kings/king6/king6.glb",
-              "sha256": "d83cf0ba9253d7b1c79c63ef44da709110fc458f44b46bd0bc439a01e6d9bdd7"
-            },
-            {
-              "path": "public/assets/gallery/kings/king6/king6_albedo.png",
-              "sha256": "bc70850adafb48f505d85d7552b334bc28601cfd0fa94391aca9a482de5940f4"
-            },
-            {
-              "path": "public/assets/gallery/kings/king6/king6_normal.png",
-              "sha256": "17eea3a10d24769ac55b6485d975247fab0cc3f3a37ae5fb112dccb92f00dc0f"
-            },
-            {
-              "path": "public/assets/gallery/kings/king6/king6_orm.png",
-              "sha256": "933039a2f45ecdb25cd8097692eba4deb0563d6310cbb855c764c66b47575170"
-            },
-            {
-              "path": "public/assets/gallery/kings/king6/king6_fires_left2.png",
-              "sha256": "211c293f3bd84fe8c8b742a25efbfe1a14250ebeecdb050c73f883162fba8516"
-            },
-            {
-              "path": "public/assets/gallery/kings/king6/king6_fires_left3.png",
-              "sha256": "952e31c2428266316d1a5cc8a9b2be67c5f14a13b89ebbbc530ad51febc74da3"
-            },
-            {
-              "path": "public/assets/gallery/kings/king7/king7.glb",
-              "sha256": "854b1aa387b0150d4ded8205eb7e3e60d2c68e5bb7c74feabb9bfd014a82260f"
-            },
-            {
-              "path": "public/assets/gallery/kings/king7/king7_albedo.png",
-              "sha256": "e28b14dbc70d9cc2a773e1a94341afa0d84e21d5148efb041869f4a8b972606d"
-            },
-            {
-              "path": "public/assets/gallery/kings/king7/king7_normal.png",
-              "sha256": "eabff4ddb6d95fa867438dab031e5327a26706a426257ca2ad04e3fb586c1911"
-            },
-            {
-              "path": "public/assets/gallery/kings/king7/king7_orm.png",
-              "sha256": "909ed40e799349db5de67c83ca723b6125a25a183d361cace61275b63dbd2510"
-            },
-            {
-              "path": "public/assets/gallery/kings/king7/king7_fires_left2.png",
-              "sha256": "2b80233342779eb00cfa847545e86db03e9e597f44fdffa67feb9fd51753ab84"
-            },
-            {
-              "path": "public/assets/gallery/kings/king7/king7_fires_right2.png",
-              "sha256": "03fd8ec7a9cf090e1d00d04d07be97183d5c370dd94ac4bdb8736a51796e8021"
-            },
-            {
-              "path": "public/assets/gallery/kings/king8/king8.glb",
-              "sha256": "0da25946686893c23082a758b11d302ff969d495d3ab60a8e2bf5e972108bb58"
-            },
-            {
-              "path": "public/assets/gallery/kings/king8/king8_albedo.png",
-              "sha256": "1c97d778dd443cd947338050071b76b675b5bb160e5605e054755fb3b0bfcec1"
-            },
-            {
-              "path": "public/assets/gallery/kings/king8/king8_normal.png",
-              "sha256": "a95e8b3a67e9de286d558a16263abc5771bd8d151b645c5e991aabbba28f015b"
-            },
-            {
-              "path": "public/assets/gallery/kings/king8/king8_orm.png",
-              "sha256": "6933ebe7d14735d65eb9cee9385334b63bcb9296e3b8ac1963b76ff58a56f76b"
-            },
-            {
-              "path": "public/assets/gallery/kings/king8/king8_fires_left3.png",
-              "sha256": "176ee807c574fd05e794deeafe24840363e8ba512de6d4a88c94af05b8e47d4f"
-            },
-            {
-              "path": "public/assets/gallery/kings/king8/king8_fires_left4.png",
-              "sha256": "1fa7fe1475306679e03019bf1d18f5a2e22171a323608dbdb6c00ec1b6a36186"
-            },
-            {
-              "path": "public/assets/gallery/kings/king8/king8_fires_right3.png",
-              "sha256": "c06868376b16a3389dbb018574479e84d5db00a16313463323b0c3ca67a14272"
-            },
-            {
-              "path": "public/assets/gallery/kings/king8/king8_fires_right4.png",
-              "sha256": "c985454ea773a010c1f79a2bc7eef454ee9676936ecf32c1a79469f3969493b5"
+              "path": "src/world/gallery/torches.ts",
+              "sha256": "8fdbf7ae810b1485a08097ab1c5a6ed92905746f91350ff1b85278a789d436d3"
             }
           ],
           "standInSha256": {
@@ -3069,9 +2865,7 @@
           "usedBy": [
             "escape"
           ],
-          "note": "All 8 distinct MPFB/Blender 4.5.17 gold king designs (King 1 agent/blender-gallery-bay1@a57f55ec; King 2 agent/king2-mpfb@65ce467b; King 3 agent/king3-mpfb@8e6a1541; King 4 agent/king4-mpfb@dd85b594; King 5 agent/king5-mpfb@91bca6bc; King 6 agent/king6-mpfb@d1a86647; King 7 agent/king7-mpfb@98152504; King 8 agent/king8-mpfb@7062ae97) with PBR maps and per-torch Cycles fire sheets, loaded across all 16 bays by src/world/gallery/bay1/loader.ts and src/world/gallery/kings/loader.ts",
-          "sourceBranch": "agent/gallery-landing",
-          "sourceCommit": "ee2f20a9"
+          "note": "Stand-in (aligned with standin: true / status: 'in work' in src/world/gallery/kings/loader.ts). Addendum 006 requires face, hands, crown, sceptres, and collar as geometry plus chevron bands, inlay, and beads as maps generated with T-D (Desert Tomb Expedition - DS K1 - 2720x1530.png) as reference across all 8 kings. King 1 holds with T-D-referenced king_left1_chevron_inlay_gen.png (bay1/loader.ts: standin: false); Kings 2, 3, 6, 7 have generated sheets on their work branches not yet cleared in kings/loader.ts or logged in ASSETS.md; Kings 4, 5, and 8 are missing T-D-referenced generated chevron/inlay/bead maps and RECIPE.md (agent/king4-mpfb, agent/king5-mpfb, agent/king8-mpfb)."
         },
         {
           "unit": "gallery",
