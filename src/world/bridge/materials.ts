@@ -176,11 +176,13 @@ export function createBridgeMaterials(atlas: BridgeTextureAtlas): BridgeMaterial
   const flameCore = new THREE.MeshBasicMaterial({
     name: 'bridge_flame_core',
     color: 0xfff4d6,
+    vertexColors: true,
   });
 
   const flameOuter = new THREE.MeshBasicMaterial({
     name: 'bridge_flame_outer',
     color: 0xff8628,
+    vertexColors: true,
     transparent: true,
     opacity: 0.85,
   });

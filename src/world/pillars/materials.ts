@@ -3,6 +3,7 @@
 
 import * as THREE from 'three';
 import type { PillarsTextureAtlas } from './textures';
+import { createPlumeMaterial, createShaftMaterial } from './softFx';
 
 export interface PillarsMaterials {
   readonly sandstoneFloor: THREE.MeshStandardMaterial;
@@ -17,10 +18,10 @@ export interface PillarsMaterials {
   readonly darkOilBed: THREE.MeshStandardMaterial;
   readonly sandDrift: THREE.MeshStandardMaterial;
   readonly cobweb: THREE.MeshStandardMaterial;
-  readonly flameCore: THREE.MeshBasicMaterial;
-  readonly flameOuter: THREE.MeshBasicMaterial;
-  readonly sunShaft: THREE.MeshBasicMaterial;
-  readonly mirrorBeam: THREE.MeshBasicMaterial;
+  readonly flameCore: THREE.ShaderMaterial;
+  readonly flameOuter: THREE.ShaderMaterial;
+  readonly sunShaft: THREE.ShaderMaterial;
+  readonly mirrorBeam: THREE.ShaderMaterial;
   readonly dustMote: THREE.MeshBasicMaterial;
   readonly dispose: () => void;
 }
@@ -142,43 +143,44 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     depthWrite: false,
   });
 
-  const flameCore = new THREE.MeshBasicMaterial({
+  // Soft fire plumes (no cone): a hot pale core inside a wider amber body, both drawn by the plume shader
+  const flameCore = createPlumeMaterial({
     name: 'pillars_flame_core',
-    color: 0xfff4d6,
-    transparent: true,
-    opacity: 0.94,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
+    core: 0xfff0c4,
+    mid: 0xffb040,
+    tip: 0xff6a12,
+    opacity: 0.5,
+    tongues: 2.2,
   });
 
-  const flameOuter = new THREE.MeshBasicMaterial({
+  const flameOuter = createPlumeMaterial({
     name: 'pillars_flame_outer',
-    color: 0xff8c2e,
-    transparent: true,
-    opacity: 0.62,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    side: THREE.DoubleSide,
+    core: 0xffa032,
+    mid: 0xf2590c,
+    tip: 0x8a1c02,
+    opacity: 0.5,
+    tongues: 3.0,
   });
 
-  const sunShaft = new THREE.MeshBasicMaterial({
+  // Light in dusty air: fades to nothing at the rim, so no tube edge is drawn
+  const sunShaft = createShaftMaterial({
     name: 'pillars_sun_shaft',
     color: 0xffe8c8,
-    transparent: true,
-    opacity: 0.14,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    side: THREE.DoubleSide,
+    opacity: 0.17,
+    rimPower: 2.6,
+    fadeLowY: -3.4,
+    fadeHighY: 5.2,
+    lowLevel: 0.3,
   });
 
-  const mirrorBeam = new THREE.MeshBasicMaterial({
+  const mirrorBeam = createShaftMaterial({
     name: 'pillars_mirror_beam',
     color: 0xf8df9c,
-    transparent: true,
-    opacity: 0.24,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    side: THREE.DoubleSide,
+    opacity: 0.16,
+    rimPower: 3.0,
+    fadeLowY: -10,
+    fadeHighY: -9,
+    lowLevel: 1.0,
   });
 
   const dustMote = new THREE.MeshBasicMaterial({
