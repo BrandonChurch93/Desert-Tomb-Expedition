@@ -49,7 +49,8 @@ Two faults of the rooms as they stand on `main` showed in those views and are de
 - `bridge.test`: the camera of S06 stands in the hall of pillars, and the hall's far door was shut in front of
   it (a black picture). The view opens the leaves.
 - `keyroom.test`: `keyroom_dust_sheets` are flat sheets drawn without light; on dim walls they read as pale
-  glowing panels. They are hidden while the Blender-made parts are on (grains and motes stay).
+  glowing panels. They are taken out of the unit while the Blender-made parts are on and put back by undo (grains and
+  motes stay).
 
 ## Known gaps of round 1 (seen in the stills, beside the approved pictures, unmarked)
 
