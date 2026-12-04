@@ -59,9 +59,9 @@ export const GALLERY_POLISH = {
   mistPuffs: 34,
   mistPuffPeak: 0.26,
   /** Warm bounce onto the starry ceiling: gain, the z it is strongest at and its spread (m). */
-  ceilingBounce: 0.37,
+  ceilingBounce: 0.55,
   ceilingBounceZ: -77.0,
-  ceilingBounceSpreadM: 4.4,
+  ceilingBounceSpreadM: 5.4,
   /** Foreground fill between the Bay 1 kings: place, strength (the torches' unit), reach (m). */
   foreFillAt: [0, -0.2, -73.4] as readonly [number, number, number],
   foreFillStrength: 2.6,
@@ -71,7 +71,7 @@ export const GALLERY_POLISH = {
   sideFillStrength: 5.0,
   sideFillReachM: 7.5,
   /** The right side fill's share of the left's (the right mid cell measured too bright and too warm in both views). */
-  sideFillRightShare: 0.45,
+  sideFillRightShare: 0.3,
   /** Low amber glow on the nearest flagstones, just short of the frame's foot: place, strength, reach (m). */
   footGlowAt: [0, -2.7, -73.0] as readonly [number, number, number],
   footGlowStrength: 2.4,
@@ -1161,7 +1161,7 @@ export function createGalleryAir(seed: number): GalleryAirRig {
     puff.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'sand_mound_dust', state: 'in work' };
     group.add(puff);
     mats.push(mat);
-    gains.push(0.34);
+    gains.push(0.28);
   }
 
   // webs
