@@ -14,7 +14,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Quality check: not reached
 - Wake-up: paused at 3:41 PM MT on blocked turns; resume returned 409 RUN_ATTRIBUTION_UNAVAILABLE at 8:50 PM MT (`5dbbe003-4439-49f4-8420-344b8c6a1a21`); manager told; builders' reports wake turns.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) Next turn: review Task 28 (arch 16164ee + Gallery motion clip), Mask r2, Burial r2, Camp r2, Headset f15, Pillars+Treasury r2, Bridge+Keyroom, Escape r2, Props r2, Ramp r1.
+  - (1) Next turn: review Task 28 (arch 16164ee + Gallery motion clip), Burial r2, Camp r2, Headset f16, Pillars+Treasury r2, Bridge+Keyroom, Escape r2, Props r2, Ramp r1, Mummy r1.
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (4) Reports read against their commits, newest: the bay's (`b4fecd8`, `e89c9d5`), the audit's (`c853208`), the walk helper's (`bbfeb1b`), the kings' (`3c90bb8`, `012e15c`, `daf60e6`, `29cd7e0`), the architecture's (`6d23832`), the headset's (`9fc9382`).
   - (5) The walk helper's ten open points: ruled on by the lead, or mailed to the manager where a rule of addendum 006 is the manager's to read; then its branch taken onto `main`, or its end.
@@ -885,7 +885,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/king7_mpfb_figure_builder` (own machine): Pillars & Treasury r1 (`554a3fd`, 20,296 tris, 392/392 tests) verified; r2 on `agent/pillars-treasury-blender` to ~12:20 AM MT (organic flames, soft sunbeam, warm treasury).
 - `/root/king2_mpfb_figure_builder` (own machine): King 2 f18 (`65ce467`, 4 lines, arms 0.343/0.298, 22 stale files gone) DONE; pivoting to Blade Bridge & Key Room (`SR3 06`, `SR1 07`) on `agent/bridge-keyroom-blender` to ~11:58 PM MT.
 - `/root/king6_mpfb_figure_builder` (own machine): Burial Chamber r1 (`1830b8d`, 4,438 tris, 390/390 tests) verified; r2 on `agent/burial-blender` to ~12:00 AM MT (organic flames, remove smoke quads, pier jambs).
-- `/root/king3_mpfb_figure_builder` (own machine): Hero Golden Pharaoh Mask r1 (`eb529c1`, MPFB CC0, 17,338 tris, 391/391 tests); round 2 on `agent/mask-blender` to ~12:04 AM MT (side-flap star-net, weathered gold, bezel collar).
+- `/root/king3_mpfb_figure_builder` (own machine): Hero Golden Pharaoh Mask r2 (`d0be1d6`, MPFB CC0, 18,338 tris, 1 draw call, 391/391 tests) DONE; pivoting to Burial Mummy & Treasure on `agent/mummy-burial-props` to ~12:45 AM MT.
 - `/root/gallery_architecture_builder` (own machine): Gallery arch f17 (`16164ee`, all rows <=0.56 L* of LOOK) DONE; pivoting to Entry Ramp (`SR3 03`) on `agent/ramp-corridors-blender` to ~12:40 AM MT.
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; `agent/headset-session` at `2172760` (rooms 1-3 56/56 PASS, open-crate mend clean); f16 to ~12:35 AM MT on 13th landing.
 - `/root/king8_mpfb_figure_builder` (own machine): Dig Camp & Tomb Front r1 (`31c8818`) verified; r2 on `agent/camp-blender` to ~11:57 PM MT (MPFB guardians, zero bake bleed, cliffs).
@@ -1705,6 +1705,7 @@ none
   - 11:37 PM MT: verified & inspected Tomb Props Kit r1 (22ce90f, 6 props, 12,312 tris, 6 draw calls, 386/386 tests, dist-check PASS, 2/2 sha256 match); dispatched r2 (ancient patina, wire brush.glb to MPFB hands, dress chambers).
   - 11:38 PM MT: verified & inspected Gallery Arch f17 (16164ee, assets 1f4563c: far floor 41.91, flame soffits 22.07, all rows <=0.56 L* of LOOK, 388/388 tests, 2/2 sha256, DONE); updated Task 28; pivoted to Entry Ramp (agent/ramp-corridors-blender).
   - 11:39 PM MT: verified headset f15 (2172760, emulator iwer 2.9.2 only: open-crate check mended with 0 src/ faults, rooms 1-3 joined 56/56 PASS, 2/2 sha256 match); dispatched f16 on 13th landing (26cf04e).
+  - 11:41 PM MT: verified & inspected Hero Golden Pharaoh Mask r2 (d0be1d6, MPFB CC0, 18,338 tris, 1 draw call, raised bezels, star-net flaps, 391/391 tests, 3/3 sha256, DONE); pivoted to Burial Mummy & Treasure (agent/mummy-burial-props).
 
 ## From planning (Dec 1, 2026)
 
