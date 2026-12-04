@@ -20,7 +20,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (5) The walk helper's ten open points: ruled on by the lead, or mailed to the manager where a rule of addendum 006 is the manager's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Whether the steps before the cards of 12:48, 1:00, 1:17, 1:29, 6:41 and 9:37 AM MT ran before or after their cuts: looked up in the chat's record.
-  - (11) The seventy-eighth status: the last message of its turn, with the clock's tick, by 4:50 AM MT (30 minutes after the seventy-seventh's tick) and no sooner than 4:30 AM MT.
+  - (11) The seventy-ninth status: the last message of its turn, with the clock's tick, by 5:14 AM MT (30 minutes after the seventy-eighth's tick) and no sooner than 4:54 AM MT.
   - (17) Kept, not yet shown to Brandon: the bay's flame close and King 1 close of follow-up 27, King 2's face and world still, King 6's world still, closes of Kings 3 and 7, the architecture's broken plinth, older ones.
   - (19) Stills kept, unopened: clays and maps of Kings 2, 3, 6 and 7, King 3's feet, the audit's close of King 1 of task 20, the architecture's close of King 3, older closes and renders.
   - (22) The still tool rebuilds `dist/` only when `src/` changes (MEASURED by two builders): mended in task 10; until then every builder builds fresh before each still; whether earlier stills of the hall were stale: UNKNOWN.
@@ -390,6 +390,7 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 - Dec 4, 2026, 3:29 AM MT (Status 75): Work in Progress 156 (Unified Round 3b Gallery Look, 2720x1530, `94ff270`), Work in Progress 157 (Unified Round 3b Gallery Test, 2720x1530, `94ff270`), Work in Progress 158 (Gallery Hero King 1 Satin Gold Close, 2720x1530, `6abb7385`), Work in Progress 159 (Unified First-Person Hands and Torch Pool, 2720x1530, `cfea1c8`), and Look Pick (`LOOK`, 2720x1530).
 - Dec 4, 2026, 3:54 AM MT (Status 76): Work in Progress 160 (Gallery Round 4 Surface, Sand, Floor, Murals & Starry Ceiling Look, 2720x1530, `28aa5185`), Work in Progress 161 (Gallery Round 4 Long Light Shafts, Golden Mist & Falling Sand Look, 2720x1530, `36f9df4`), Work in Progress 162 (Gallery Round 4 Burnished Gold & King 3 Dramatic Lean Look, 2720x1530, `3e560fbf`), Work in Progress 163 (Gallery Round 4 Burnished King 1 Close, 2720x1530, `3e560fbf`), and Look Pick (`LOOK`, 2720x1530).
 - Dec 4, 2026, 4:20 AM MT (Status 77): Work in Progress 164 (Unified Round 4 Gallery Look, 2720x1530, `4ccd4734`), Work in Progress 165 (Unified Round 4 Gallery Test, 2720x1530, `4ccd4734`), Work in Progress 166 (Foreground Right Statue Sculpted Bare Feet Close, 2720x1530, `be055ee7`), Work in Progress 167 (Unified First-Person Hands and Torch Pool, 2720x1530, `cfea1c8`), and Look Pick (`LOOK`, 2720x1530).
+- Dec 4, 2026, 4:44 AM MT (Status 78, unified r5 `fbe0f3c`): Work in Progress 168 (Gallery r5 granular sand, navy ceiling, aged murals `eaf4f35b`), Work in Progress 169 (Gallery r5 feathery light shafts & soft sand cone `a3433367`), Work in Progress 170 (Gallery r5 warm sandstone rubble & kings `35110ccb`), Work in Progress 171 (foreground right statue smooth face & clear blades `ba3be6af`), and Look Pick (`LOOK`).
 
 ## Clock
 
@@ -1776,6 +1777,7 @@ none
   - 4:33 AM MT: merged king7 (right_1) smooth face & blade chin clearance r5 (ba3be6af) onto main; 2 of 4 r5 branches merged, waiting on light/air & rubble/enamel.
   - 4:37 AM MT: manager 4:36 AM MT ruling: measure joined stills on 15 fixed CIE Lab patches beside LOOK/S08 before blind review; log figures+scores; give builders before/after figures.
   - 4:42 AM MT: merged Gallery light/air r5 (a3433367) & rubble/kings r5 (35110ccb) onto main; all 4 r5 branches unified; dispatched Task 37 unified stills + 15-patch CIE Lab check.
+  - 4:43 AM MT: prepared Status 78 (WIP 168-171 + LOOK) after unifying all 4 Round 5 Gallery branches on main (fbe0f3c); Task 37 running unified stills & 15-patch CIE Lab check.
 
 ## From planning (Dec 1, 2026)
 
