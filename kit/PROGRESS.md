@@ -887,7 +887,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/king6_mpfb_figure_builder` (own machine): Burial Chamber r1 (`1830b8d`, 4,438 tris, 390/390 tests) verified; r2 on `agent/burial-blender` to ~12:00 AM MT (organic flames, remove smoke quads, pier jambs).
 - `/root/king3_mpfb_figure_builder` (own machine): Hero Golden Pharaoh Mask r1 (`eb529c1`, MPFB CC0, 17,338 tris, 391/391 tests); round 2 on `agent/mask-blender` to ~12:04 AM MT (side-flap star-net, weathered gold, bezel collar).
 - `/root/gallery_architecture_builder` (own machine): Gallery arch f17 (`16164ee`, all rows <=0.56 L* of LOOK) DONE; pivoting to Entry Ramp (`SR3 03`) on `agent/ramp-corridors-blender` to ~12:40 AM MT.
-- `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; `agent/headset-session` at `0a811e8` (walk/seal pass, open-crate check caught); follow-up 15 to ~11:45 PM MT (mend & rooms 1-3).
+- `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; `agent/headset-session` at `2172760` (rooms 1-3 56/56 PASS, open-crate mend clean); f16 to ~12:35 AM MT on 13th landing.
 - `/root/king8_mpfb_figure_builder` (own machine): Dig Camp & Tomb Front r1 (`31c8818`) verified; r2 on `agent/camp-blender` to ~11:57 PM MT (MPFB guardians, zero bake bleed, cliffs).
 - `/root/king4_mpfb_figure_builder` (own machine): Escape & Collapse r1 (`e32f745`, 7,918 tris, 386/386 tests) verified; r2 on `agent/escape-blender` to ~12:15 AM MT (merge main, warm chiseled ashlar, hide stand-in toppler).
 
@@ -1704,6 +1704,7 @@ none
   - 11:35 PM MT: prepared Status 64 (WIP 116-118: 16/16 real kings hall bb390b8, Hero Scorpion in 16-bay hall, Burial Chamber sarcophagus, LOOK, Preview 02); 10/10 builders active.
   - 11:37 PM MT: verified & inspected Tomb Props Kit r1 (22ce90f, 6 props, 12,312 tris, 6 draw calls, 386/386 tests, dist-check PASS, 2/2 sha256 match); dispatched r2 (ancient patina, wire brush.glb to MPFB hands, dress chambers).
   - 11:38 PM MT: verified & inspected Gallery Arch f17 (16164ee, assets 1f4563c: far floor 41.91, flame soffits 22.07, all rows <=0.56 L* of LOOK, 388/388 tests, 2/2 sha256, DONE); updated Task 28; pivoted to Entry Ramp (agent/ramp-corridors-blender).
+  - 11:39 PM MT: verified headset f15 (2172760, emulator iwer 2.9.2 only: open-crate check mended with 0 src/ faults, rooms 1-3 joined 56/56 PASS, 2/2 sha256 match); dispatched f16 on 13th landing (26cf04e).
 
 ## From planning (Dec 1, 2026)
 
