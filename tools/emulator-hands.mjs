@@ -13,6 +13,14 @@ const SLOT = { left: 'other', right: 'main' };
 const LOCATION = { left: 'other_hand', right: 'main_hand' };
 const RIDE_UP = 0.9; // where a riding thing rides above the floor under the walker (src/hands/tools.ts)
 
+// HANDS_PART=1 or 2 runs one part alone into a record of its own (emulator-hands-part-N.txt), so that each ends well
+// inside a run's time stop; `node tools/emulator-join.mjs hands` joins the two. Part 1: every thing at the camp, by
+// controllers and then by tracked hands. Part 2: the pry bar, the sun disc and the torch are taken at the crate again
+// by controllers and the torch is lit (without part 1's put-downs on the floor), then the walk to the door seal, the
+// uses at the seal and the iron holder. Without HANDS_PART: all, whole, as before.
+const PART = process.env.HANDS_PART || '';
+if (!['', '1', '2'].includes(PART)) throw new Error(`HANDS_PART is 1 or 2, not ${PART}`);
+
 const lines = [];
 // Each line is also said at once on the error stream, so that a long run shows where it is.
 const keep = lines.push.bind(lines);
@@ -77,16 +85,30 @@ async function letGo(thing, side, point, label, want, wantLocation) {
 /** Where a thing is now, a little above its own place so that the hand is not in the floor. */
 async function placeOf(thing) { const r = await e.report(); const p = r.tools[thing].position; return [p[0], p[1] + 0.03, p[2]]; }
 const use = async (thing, side) => { const actions = await w.use(side); return actions; };
+/** The torch, held in the left hand, is carried to the camp's map table and lit over the lamp there. */
+async function lightAtTheTable() {
+  await w.setHead([0, 1.6, 0]);
+  const table = pathOf(1)[3];
+  const toTable = await w.walkTo([table[0], table[2]], { stop: 0.1 });
+  await w.hand('left', [24.36, -0.33 + 0.2, 52.154]);
+  await e.step(1);
+  const litBy = await use('torch', 'left');
+  const r = await e.report();
+  check('torch', 'use', 'controller, trigger', litBy.length === 1 && litBy[0].action === 'light_torch' && r.tools.torch.lit === true, `walked ${toTable.ticks} ticks to the map table, the torch held over the lamp; ${one(litBy)}; the torch is lit: ${r.tools.torch.lit}`);
+}
 
 try {
   lines.push(`the hands' early test in the headset emulator: kit/03-METHOD.md, The hands and the tools, Verification test (Phase 2, on stand-ins). The emulator is iwer ${emulatorVersion()}, profile metaQuest3, in a headless Chromium on software drawing, the page ${RUN_SIZE.width}x${RUN_SIZE.height}.`);
   lines.push('the emulator is not a headset: no line of this record is a number from a headset. Every thing and both hands are stand-ins.');
+  if (PART) lines.push(`this record is part ${PART} of 2 of the hands run (HANDS_PART=${PART}), run alone: ${PART === '1' ? 'every thing at the camp, by controllers and then by tracked hands; the walk to the door seal, the uses at the seal and the iron holder are part 2' : 'the pry bar, the sun disc and the torch taken at the crate again by controllers and the torch lit, then the walk to the door seal, the uses at the seal and the iron holder; the put-downs on the floor and the tracked hands at the camp are part 1'}. The two parts are joined by tools/emulator-join.mjs`);
+  let r;
   const r0 = await e.enter();
   check('session', 'enter', 'the page\'s own button', r0.presenting && r0.eyes === 2 && r0.tick === 0, `presenting ${r0.presenting}, ${r0.eyes} eye views, tick ${r0.tick}`);
   await w.setHead([0, 1.6, 0], 0);
   await e.set({ left: { p: [-0.2, 1.1, -0.3] }, right: { p: [0.2, 1.1, -0.3] } });
   await e.step(1);
 
+  if (PART !== '2') {
   // ---- controllers -------------------------------------------------------------------------------------------
   // The brush: on the belt from the start.
   await grab('brush', 'right', await ridePoint(), 'the belt');
@@ -114,14 +136,7 @@ try {
   await grab('torch', 'left', await placeOf('torch'), 'the torch in the open crate');
   await letGo('torch', 'left', await floorBeside('left'), 'the floor beside the walker', 'drop', ['ground']);
   await grab('torch', 'left', await placeOf('torch'), 'the torch on the floor');
-  await w.setHead([0, 1.6, 0]);
-  const table = pathOf(1)[3];
-  const toTable = await w.walkTo([table[0], table[2]], { stop: 0.1 });
-  await w.hand('left', [24.36, -0.33 + 0.2, 52.154]);
-  await e.step(1);
-  const litBy = await use('torch', 'left');
-  let r = await e.report();
-  check('torch', 'use', 'controller, trigger', litBy.length === 1 && litBy[0].action === 'light_torch' && r.tools.torch.lit === true, `walked ${toTable.ticks} ticks to the map table, the torch held over the lamp; ${one(litBy)}; the torch is lit: ${r.tools.torch.lit}`);
+  await lightAtTheTable();
 
   // ---- tracked hands -----------------------------------------------------------------------------------------
   await w.setMode('hand', { left: true });
@@ -145,7 +160,17 @@ try {
   await letGo('prybar', 'right', await ridePoint(), 'the place where it rides (the belt loop)', 'holster', ['rides_at']);
   await grab('torch', 'left', await placeOf('torch'), 'the torch on the floor');
   await w.setHead([0, 1.6, 0]);
+  } else {
+  // ---- part 2's own way to the same hold: the things from the crate to where they ride, the torch lit ---------
+  await grab('prybar', 'right', await placeOf('prybar'), 'the pry bar in the open crate');
+  await letGo('prybar', 'right', await ridePoint(), 'the place where it rides (the belt loop)', 'holster', ['rides_at']);
+  await grab('disc', 'right', await placeOf('disc'), 'the sun disc in the open crate');
+  await letGo('disc', 'right', await ridePoint(), 'the place where it rides (the satchel)', 'holster', ['rides_at']);
+  await grab('torch', 'left', await placeOf('torch'), 'the torch in the open crate');
+  await lightAtTheTable();
+  }
 
+  if (PART !== '1') {
   // ---- to the door seal, by the sticks -----------------------------------------------------------------------
   walking = 'the walk to the door seal';
   await w.setMode('controller', { left: true });
@@ -172,6 +197,9 @@ try {
   r = await e.report();
   check('torch', 'put-down', 'tracked hand, pinch', r.torchHolderId === 'holder_door_seal' && r.tools.torch.lit === true, `the torch stands in ${r.torchHolderId}, lit: ${r.tools.torch.lit}`);
   await grab('torch', 'left', holder, 'the iron holder at the door seal');
+  } else {
+  say('all', 'the walk to the door seal, the uses at the seal, the iron holder', 'none', 'not in this part: they are part 2 of the hands run (HANDS_PART=2)');
+  }
 
   // The key and the mask.
   say('key', 'reach, grab, use, put-down', 'none', 'MISSING: not reached in this run. The key lies on the pedestal of the key room (area 6), behind the rooms of the way in; this run ends at the door seal');
@@ -193,7 +221,7 @@ const ok = checks.every(Boolean);
 lines.push(`result: ${ok ? 'every check passed' : 'A CHECK FAILED'}; ${checks.filter(Boolean).length} of ${checks.length} checks passed; the lines marked MISSING are not passed`);
 const gap = going.longest();
 process.stderr.write(`. the run took ${Math.round(going.seconds())} s by the wall clock; the longest stretch between two said lines was ${Math.round(gap.seconds)} s, ended by: ${gap.endedAt.slice(0, 100)}\n`);
-const rec = writeRecord('emulator-hands.txt', lines);
+const rec = writeRecord(PART ? `emulator-hands-part-${PART}.txt` : 'emulator-hands.txt', lines);
 console.log(readFileSync(rec.path, 'utf8'));
 console.log(`record: ${rec.path} (${rec.lines} lines, sha256 ${rec.sha256})`);
 process.exit(ok ? 0 : 1);
