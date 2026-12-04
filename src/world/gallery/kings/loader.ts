@@ -968,6 +968,7 @@ export function buildKing3Rubble(): THREE.Mesh {
   const smallPos = small.getAttribute('position');
   const total = blocks.length * bigPos.count + chips.length * smallPos.count;
   const positions = new Float32Array(total * 3);
+  const normals = new Float32Array(total * 3);
   const colours = new Float32Array(total * 3);
 
   const lit = new THREE.Color().setRGB(...R.litSrgb, THREE.SRGBColorSpace);
@@ -1006,21 +1007,24 @@ export function buildKing3Rubble(): THREE.Mesh {
 
   const paint = (p: THREE.Vector3, n: THREE.Vector3, baseY: number, fade: number, dustShare: number, noise: number, noise2: number): void => {
     toFire.copy(fire).sub(p).normalize();
-    // crisp planar contrast between lit ashlar faces and shadowed cleavage planes
-    const shade = Math.min(1, 0.02 + 0.76 * Math.max(0, n.dot(toFire)) + 0.24 * Math.max(0, n.y));
-    col.copy(shadeCol).lerp(lit, shade);
+    // stone albedo with gentle facet-contrast AO (real torch lighting comes from MeshStandardMaterial + scene lights)
+    const facetAo = Math.min(1, 0.42 + 0.36 * Math.max(0, n.dot(toFire)) + 0.22 * Math.max(0, n.y));
+    col.copy(shadeCol).lerp(lit, facetAo);
     // sand dust lies on upward-facing ledges
     const up = Math.min(1, Math.max(0, (n.y - 0.32) / 0.52));
-    dustLit.copy(dust).multiplyScalar(0.5 + 0.5 * shade);
+    dustLit.copy(dust).multiplyScalar(0.65 + 0.35 * facetAo);
     col.lerp(dustLit, Math.min(1, dustShare * (0.3 + 0.7 * up) * (0.72 + 0.56 * noise2)));
     // stone surface mottling & chipped edge texture
-    col.multiplyScalar(0.76 + 0.32 * noise);
+    col.multiplyScalar(0.78 + 0.30 * noise);
     // darker dusty contact where the stone meets the sand
     const k = Math.min(1, Math.max(0, (p.y - baseY) / fade));
-    col.lerpColors(contact, col.clone(), 0.06 + 0.94 * k * k);
+    col.lerpColors(contact, col.clone(), 0.08 + 0.92 * k * k);
     positions[out] = p.x;
     positions[out + 1] = p.y;
     positions[out + 2] = p.z;
+    normals[out] = n.x;
+    normals[out + 1] = n.y;
+    normals[out + 2] = n.z;
     colours[out] = col.r;
     colours[out + 1] = col.g;
     colours[out + 2] = col.b;
@@ -1117,9 +1121,19 @@ export function buildKing3Rubble(): THREE.Mesh {
 
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geometry.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
   geometry.setAttribute('color', new THREE.BufferAttribute(colours, 3));
   geometry.computeBoundingSphere();
-  const material = new THREE.MeshBasicMaterial({ name: 'king3_rubble_mat', vertexColors: true });
+  // round 19B: lit PBR stone so rubble takes real scene light in both dark state (hands.test) and 6-torch lit state
+  const material = new THREE.MeshStandardMaterial({
+    name: 'king3_rubble_mat',
+    vertexColors: true,
+    roughness: 0.9,
+    metalness: 0.0,
+    emissive: new THREE.Color(0x000000),
+    emissiveIntensity: 0,
+    envMapIntensity: 0.25,
+  });
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'gallery_king3_rubble';
   mesh.userData = {
