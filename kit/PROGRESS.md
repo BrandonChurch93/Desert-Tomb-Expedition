@@ -893,13 +893,13 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 - `/root/gallery_bay1_blender_builder` (own machine): Gallery surface r5 (`eaf4f35b`, granular desert sand, matte navy ceiling + crisp gold stars, aged dark-indigo murals, column patina) merged onto `main`; idle ready.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
-- `/root/ruling_audit_and_gate_builder` (own machine): Task 36 (`2a1a2288`, 525/525 tests PASS, gate --phase 3: 26 PASS / 0 FAIL) merged onto `main`; idle ready.
+- `/root/ruling_audit_and_gate_builder` (own machine): running Task 37 (unified r5 stills, 15-patch CIE Lab check beside LOOK/S08 per manager 4:36 AM ruling, PARTS.json hash sync) to ~4:58 AM MT.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): Pillars & Treasury r2 (`7262362`) & World VFX Polish r1 (`4009d76`, pure `src/`, soft motes/webs/flames, 394/394 tests, dist-check PASS) DONE; idle ready.
 - `/root/king2_mpfb_figure_builder` (own machine): room-adjacency visibility culling (`bbfa6359`, pure `src/`, 3.01M->89.7k tris from camp, 80/80 pixels identical, 504/504 tests) merged; idle ready.
-- `/root/king6_mpfb_figure_builder` (own machine): running Gallery rubble & King 2/6 r5 (`agent/gallery-hero-kings-r5`: warm dusty sandstone rubble + gravel under King 3, crisp blue zigzag enamel on King 2, deep cobalt King 6) to ~4:45 AM MT.
+- `/root/king6_mpfb_figure_builder` (own machine): Gallery rubble & kings r5 (`35110ccb`, warm dusty sandstone rubble + 340 gravel chips, gold/King 2/6 tuning) merged onto `main`; idle ready.
 - `/root/king3_mpfb_figure_builder` (own machine): Gallery kings smooth satin-gold + sharp cloisonne inlay r2b (`8f65614e`, 506/506 tests) merged onto `main`; idle ready.
-- `/root/gallery_architecture_builder` (own machine): running Gallery light/air r5 (`agent/gallery-light-air-polish-r5`: subtle feathery rays not washing out Bay 3, soft sunlit sand cone no dark ring, feathery sand veil, darker moody ceiling bounce) to ~4:45 AM MT.
+- `/root/gallery_architecture_builder` (own machine): Gallery light/air r5 (`a3433367`, feathery rays, soft sand cone, sand veil, darker ceiling bounce) merged onto `main`; idle ready.
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; f18 addendum 2 (`6bb12002`) all green on room-culled `4ad6006`: walk 20/20, seal 18/18, rooms 56/56, messages 51/51 (4x faster); idle ready.
 - `/root/king8_mpfb_figure_builder` (own machine): `king7` face & blade clearance r5 (`ba3be6af`, smooth symmetrical MPFB face, blades clear of chin/jaw) merged onto `main`; idle ready.
 - `/root/king4_mpfb_figure_builder` (own machine): Preview 03 (`b33e9ce2`, 33s 1280x720 30fps silent unified 9-area walk clip, sha256 verified) landed; idle ready.
@@ -1775,6 +1775,7 @@ none
   - 4:33 AM MT: compaction, the seventy-third; the picture check passed. Cut ~4:31 AM MT, Dec 4, right after merging Gallery surface r5 (eaf4f35b); card read whole first.
   - 4:33 AM MT: merged king7 (right_1) smooth face & blade chin clearance r5 (ba3be6af) onto main; 2 of 4 r5 branches merged, waiting on light/air & rubble/enamel.
   - 4:37 AM MT: manager 4:36 AM MT ruling: measure joined stills on 15 fixed CIE Lab patches beside LOOK/S08 before blind review; log figures+scores; give builders before/after figures.
+  - 4:42 AM MT: merged Gallery light/air r5 (a3433367) & rubble/kings r5 (35110ccb) onto main; all 4 r5 branches unified; dispatched Task 37 unified stills + 15-patch CIE Lab check.
 
 ## From planning (Dec 1, 2026)
 
