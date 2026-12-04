@@ -117,6 +117,7 @@ async function start() {
     engine.clock.takeOver();
     if (engine.blockout?.galleryUnit?.bay1Ready) {
       await engine.blockout.galleryUnit.bay1Ready;
+      await engine.blockout.galleryUnit.preloadAllLightLayers();
     }
     // stills wait for the Blender-made parts of the blade bridge and the key room (or for their fallback)
     if (engine.blockout?.bridgeUnit?.blenderReady) await engine.blockout.bridgeUnit.blenderReady;

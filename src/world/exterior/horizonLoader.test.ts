@@ -4,6 +4,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
+import { isPartStandIn } from '../../parts/register';
 import {
   EXTERIOR_ATMOSPHERE_SPEC,
   EXTERIOR_HORIZON_BASE_URL,
@@ -72,7 +73,7 @@ describe('src/world/exterior/horizonLoader.ts — 360° Desert Valley Horizon GL
       const mesh = applyExteriorHorizonAsset(parent, fakeAsset);
       expect(mesh.name).toBe('exterior_desert_horizon');
       expect(mesh.userData.blenderAsset).toBe(true);
-      expect(mesh.userData.isStandIn).toBe(false);
+      expect(mesh.userData.isStandIn).toBe(isPartStandIn('exterior.desert-horizon'));
       expect((mesh.material as THREE.MeshStandardMaterial).emissiveIntensity).toBe(0);
 
       const scene = new THREE.Scene();
