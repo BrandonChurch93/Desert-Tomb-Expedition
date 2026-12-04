@@ -904,7 +904,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/king3_mpfb_figure_builder` (own machine): Gallery kings smooth satin-gold + sharp cloisonne inlay r2b (`8f65614e`, 506/506 tests) merged onto `main`; idle ready.
 - `/root/gallery_architecture_builder` (own machine): Gallery light/air r7 (`62a903c9`, jagged ceiling fissure + lip, warm amber dust mist, sparse dusty webs, look 12-box dE 7.42, 531/531 tests) merged; idle ready.
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; f18 addendum 2 (`6bb12002`) all green on room-culled `4ad6006`: walk 20/20, seal 18/18, rooms 56/56, messages 51/51 (4x faster); idle ready.
-- `/root/king8_mpfb_figure_builder` (own machine): running `king7` sculpt r7 (`agent/king7-sculpt-r7`: sharper Egyptian facial planes, sculpted arms/shoulders, deeper embossed robe relief & patina) to ~5:44 AM MT.
+- `/root/king8_mpfb_figure_builder` (own machine): `king7` sculpt r7 (`1fdc05b0`, sharper Egyptian facial planes, deeply embossed 3D scale-robe + patina, mid-far-right L 18.75 vs ref 18.54) merged; idle ready.
 - `/root/king4_mpfb_figure_builder` (own machine): Preview 03 (`b33e9ce2`, 33s 1280x720 30fps silent unified 9-area walk clip, sha256 verified) landed; idle ready.
 
 ## Rounds
@@ -1790,6 +1790,7 @@ none
   - 5:28 AM MT: r6 blind reviews (5f604001): 5.5-6.0/10 vs S08, 5.0-5.5/10 standalone (up from 5.0); look 12-box dE 7.76; dispatched 4 parallel r7 fixes with CIE Lab targets.
   - 5:40 AM MT: merged Gallery light/air r7 (62a903c9: jagged ceiling fissure, warm amber mist, dusty webs, look 12-box dE 7.42) onto main; 3 other r7 branches running.
   - 5:41 AM MT: merged Gallery surface r7 (659f3ea, 12-box dE 7.20/8.25); prepared Status 80 (WIP 175-178 + LOOK); waiting on kings r7 & king7 sculpt r7.
+  - 5:43 AM MT: merged king7 sculpt r7 (1fdc05b0: sharper Egyptian facial planes, deeply embossed scale-robe, mid-far-right L 18.75) onto main; waiting on kings r7.
 
 ## From planning (Dec 1, 2026)
 
