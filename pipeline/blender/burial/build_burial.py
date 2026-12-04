@@ -53,19 +53,23 @@ def add_face(pts, mat, part, want, tag=0, smooth=False):
     f.material_index = MI[mat]; f[partL] = part; f[tagL] = tag; f.smooth = smooth
     return f
 
-def loft(cx, cz, secs, mat, part, cap_last=None, cap_first=None, cap_mat=None):
-    def corners(hx, hz, y): return [(cx - hx, y, cz - hz), (cx + hx, y, cz - hz), (cx + hx, y, cz + hz), (cx - hx, y, cz + hz)]
+def loft(cx, cz, secs, mat, part, cap_last=None, cap_first=None, cap_mat=None, ch=0.0):
+    # secs: (half x, half z, y[, hint, material, tag]); ch chamfers the four upright corners (eight sides)
+    def corners(hx, hz, y):
+        if ch <= 0: return [(cx - hx, y, cz - hz), (cx + hx, y, cz - hz), (cx + hx, y, cz + hz), (cx - hx, y, cz + hz)]
+        return [(cx - hx + ch, y, cz - hz), (cx + hx - ch, y, cz - hz), (cx + hx, y, cz - hz + ch), (cx + hx, y, cz + hz - ch),
+                (cx + hx - ch, y, cz + hz), (cx - hx + ch, y, cz + hz), (cx - hx, y, cz + hz - ch), (cx - hx, y, cz - hz + ch)]
     for a, b in zip(secs[:-1], secs[1:]):
-        ca, cb = corners(*a[:3]), corners(*b[:3])
+        ca, cb = corners(*a[:3]), corners(*b[:3]); n = len(ca)
         hint = (b[3] if len(b) > 3 and b[3] else None) or ('up' if abs(a[2] - b[2]) < 1e-9 else 'out')
         m = (b[4] if len(b) > 4 and b[4] else None) or mat
         tg = b[5] if len(b) > 5 else 0
-        for i in range(4):
-            j = (i + 1) % 4
+        for i in range(n):
+            j = (i + 1) % n
             if hint == 'up': want = (0, 1, 0)
             elif hint == 'down': want = (0, -1, 0)
             else:
-                d = [(0, 0, -1), (1, 0, 0), (0, 0, 1), (-1, 0, 0)][i]
+                d = ((ca[i][0] + ca[j][0]) / 2 - cx, 0, (ca[i][2] + ca[j][2]) / 2 - cz)
                 want = d if hint == 'out' else (-d[0], 0, -d[2])
             add_face([ca[i], ca[j], cb[j], cb[i]], m, part, want, tg)
     if cap_last: add_face(corners(*secs[-1][:3]), cap_mat or mat, part, (0, 1 if cap_last == 'up' else -1, 0))
@@ -91,11 +95,23 @@ def lathe(c, prof, n, mat, part):
 add_face([(XMIN, FLOOR, ZNEAR), (XMAX, FLOOR, ZNEAR), (XMAX, FLOOR, ZFAR), (XMIN, FLOOR, ZFAR)], 'stone', 0, (0, 1, 0))
 add_face([(XMIN, CEIL, ZNEAR), (XMAX, CEIL, ZNEAR), (XMAX, CEIL, ZFAR), (XMIN, CEIL, ZFAR)], 'star', 0, (0, -1, 0))
 BAND_OUT = 0.025
+PANEL_OUT, PANEL_BEVEL = 0.014, 0.035
 def wall(p0, p1, nrm, y_from=FLOOR):
     def q(a, b, y0, y1, off, mat, tag=0):
         o = (nrm[0] * off, 0, nrm[2] * off)
         add_face([(a[0] + o[0], y0, a[1] + o[2]), (b[0] + o[0], y0, b[1] + o[2]), (b[0] + o[0], y1, b[1] + o[2]), (a[0] + o[0], y1, a[1] + o[2])], mat, 0, nrm, tag)
-    q(p0, p1, y_from, BAND_Y0, 0, 'gold')
+    # hammered gold sheets in relief: each panel stands PANEL_OUT proud inside a bevelled border, seams on the wall plane
+    length = math.hypot(p1[0] - p0[0], p1[1] - p0[1]); ncol = max(1, round(length / 2.0))
+    dx, dz = (p1[0] - p0[0]) / ncol, (p1[1] - p0[1]) / ncol; ux, uz = dx / (length / ncol), dz / (length / ncol)
+    for i in range(ncol):
+        for jrow in range(2):
+            a = (p0[0] + dx * i, p0[1] + dz * i); b = (p0[0] + dx * (i + 1), p0[1] + dz * (i + 1))
+            ya, yb = y_from + PANEL_H * jrow, y_from + PANEL_H * (jrow + 1); e = PANEL_BEVEL; o = (nrm[0] * PANEL_OUT, nrm[2] * PANEL_OUT)
+            outer = [(a[0], ya, a[1]), (b[0], ya, b[1]), (b[0], yb, b[1]), (a[0], yb, a[1])]
+            inner = [(a[0] + ux * e + o[0], ya + e, a[1] + uz * e + o[1]), (b[0] - ux * e + o[0], ya + e, b[1] - uz * e + o[1]),
+                     (b[0] - ux * e + o[0], yb - e, b[1] - uz * e + o[1]), (a[0] + ux * e + o[0], yb - e, a[1] + uz * e + o[1])]
+            add_face(inner, 'gold', 0, nrm)
+            for k in range(4): add_face([outer[k], outer[(k + 1) % 4], inner[(k + 1) % 4], inner[k]], 'gold', 0, nrm)
     if y_from == FLOOR:
         q(p0, p1, BAND_Y0, BAND_Y1, BAND_OUT, 'trim', 1)
         for y, want in ((BAND_Y0, (0, -1, 0)), (BAND_Y1, (0, 1, 0))):
@@ -112,11 +128,20 @@ add_face([(XMIN, BAND_Y0, ZNEAR - BAND_OUT), (XMAX, BAND_Y0, ZNEAR - BAND_OUT), 
 add_face([(XMIN, BAND_Y1, ZNEAR), (XMAX, BAND_Y1, ZNEAR), (XMAX, CEIL, ZNEAR), (XMIN, CEIL, ZNEAR)], 'star', 0, (0, 0, -1))
 # door piers and lintel (stone courses), inside the near wall. CHOSEN 0.22 wide, 0.30 deep (clear of the torch holder).
 PIER_W, PIER_D = 0.22, 0.30
+COURSES = 5; course = (DOOR_TOP - FLOOR) / COURSES
 for sx in (-1, 1):
-    loft(sx * (DOOR_HW + PIER_W / 2), ZNEAR - PIER_D / 2, [(PIER_W / 2, PIER_D / 2, FLOOR), (PIER_W / 2, PIER_D / 2, DOOR_TOP)], 'stone', 0)
+    secs = [(PIER_W / 2, PIER_D / 2, FLOOR)]
+    for k in range(COURSES):
+        ya = FLOOR + course * k
+        secs += [(PIER_W / 2, PIER_D / 2, ya + course - 0.012), (PIER_W / 2 - 0.012, PIER_D / 2 - 0.012, ya + course - 0.012, 'up'),
+                 (PIER_W / 2 - 0.012, PIER_D / 2 - 0.012, ya + course), (PIER_W / 2, PIER_D / 2, ya + course, 'down')]
+    loft(sx * (DOOR_HW + PIER_W / 2), ZNEAR - PIER_D / 2, secs[:-1], 'stone', 0)
 loft(0, ZNEAR - PIER_D / 2, [(DOOR_HW + PIER_W, PIER_D / 2, DOOR_TOP), (DOOR_HW + PIER_W, PIER_D / 2, DOOR_TOP + 0.3)], 'stone', 0, cap_last='up', cap_first='down')
 # raised floor and its step (layout boxes)
-box('Raised floor: platform', 'stone', 0); box('Raised floor: lower step', 'stone', 0)
+def eased_box(name, ease=0.03):
+    a, b = lo(name), hi(name); cx, cz = (a[0] + b[0]) / 2, (a[2] + b[2]) / 2; ex, ez = (b[0] - a[0]) / 2, (b[2] - a[2]) / 2
+    loft(cx, cz, [(ex, ez, a[1]), (ex, ez, b[1] - ease), (ex - ease, ez - ease, b[1])], 'stone', 0, cap_last='up')
+eased_box('Raised floor: platform'); eased_box('Raised floor: lower step')
 # fire troughs: stone rim, dark bed
 def trough(name, rim_x, rim_z, depth=0.1):
     a, b = lo(name), hi(name)
@@ -127,7 +152,7 @@ trough('Short fire trough, left of the steps', 0.09, 0.09); trough('Short fire t
 # sun reliefs: domed disc and 24 rays, proud of the gold
 def sun(idx):
     c, nrm, t = SUNS[idx]
-    def pt(r, ang, h): return tuple(c[k] + t[k] * r * math.cos(ang) + (r * math.sin(ang) if k == 1 else 0) + nrm[k] * h for k in range(3))
+    def pt(r, ang, h): return tuple(c[k] + t[k] * r * math.cos(ang) + (r * math.sin(ang) if k == 1 else 0) + nrm[k] * (h + PANEL_OUT) for k in range(3))
     rings = [(0.0, 0.055), (0.10, 0.05), (0.19, 0.035), (0.25, 0.016), (0.275, 0.016), (0.29, 0.003)]
     N = 24
     for (r0, h0), (r1, h1) in zip(rings[:-1], rings[1:]):
@@ -153,18 +178,39 @@ loft(th[0], (th[2] + ZNEAR) / 2, [(0.015, (ZNEAR - th[2]) / 2, th[1] - 0.04), (0
 # ---- sarcophagus base with plinth (part 1) and lid (part 2) ---------------------------------------------
 bx, bz = BOX['centre'][0], BOX['centre'][2]; hx, hz = BOX['size'][0] / 2, BOX['size'][2] / 2
 y0, y1 = lo('Sarcophagus box')[1], hi('Sarcophagus box')[1]
+CH = 0.035
 loft(bx, bz, [
     (hx + 0.07, hz + 0.07, y0), (hx + 0.07, hz + 0.07, y0 + 0.09), (hx, hz, y0 + 0.13),      # plinth course and its chamfer
     (hx, hz, ZIG_Y0), (hx + 0.008, hz + 0.008, ZIG_Y0, 'down'),
     (hx + 0.008, hz + 0.008, ZIG_Y0 + ZIG_H, None, 'trim', 2), (hx, hz, ZIG_Y0 + ZIG_H, 'up'),   # inlaid zigzag band
     (hx, hz, y1 - 0.05), (hx + 0.03, hz + 0.03, y1 - 0.02), (hx + 0.03, hz + 0.03, y1),          # cornice
     (hx - BOX_WALL, hz - BOX_WALL, y1, 'up'), (hx - BOX_WALL, hz - BOX_WALL, y0 + BOX_BOTTOM, 'in'),
-], 'granite', 1, cap_last='up')
+], 'granite', 1, cap_last='up', ch=CH)
+# carved frames: upright ribs and rails proud of the sides leave sunk panels between them; a gold fillet lines each panel
+RIB, PY0, PY1 = 0.012, y0 + 0.17, ZIG_Y0 - 0.035
+def frame(side_axis, sign, span0, span1, npanel):
+    # side_axis 'x': the long sides at x = bx +/- hx, running along z; 'z': the ends at z = bz +/- hz, running along x
+    def slab(s0, s1, ya, yb, out, mat):
+        c = (s0 + s1) / 2; h = (s1 - s0) / 2
+        if side_axis == 'x': loft(bx + sign * (hx + out / 2), c, [(out / 2, h, ya), (out / 2, h, yb)], mat, 1, cap_last='up', cap_first='down')
+        else: loft(c, bz + sign * (hz + out / 2), [(h, out / 2, ya), (h, out / 2, yb)], mat, 1, cap_last='up', cap_first='down')
+    w = 0.055; step = (span1 - span0 - w) / npanel
+    slab(span0, span1, PY0, PY0 + w, RIB, 'granite'); slab(span0, span1, PY1 - w, PY1, RIB, 'granite')
+    for i in range(npanel + 1): slab(span0 + step * i, span0 + step * i + w, PY0 + w, PY1 - w, RIB, 'granite')
+    for i in range(npanel):
+        a, b = span0 + step * i + w + 0.03, span0 + step * (i + 1) - 0.03; g = 0.012
+        slab(a, b, PY0 + w + 0.03, PY0 + w + 0.03 + g, 0.004, 'gold'); slab(a, b, PY1 - w - 0.03 - g, PY1 - w - 0.03, 0.004, 'gold')
+        slab(a, a + g, PY0 + w + 0.03 + g, PY1 - w - 0.03 - g, 0.004, 'gold'); slab(b - g, b, PY0 + w + 0.03 + g, PY1 - w - 0.03 - g, 0.004, 'gold')
+for sign in (-1, 1):
+    frame('x', sign, bz - hz + CH + 0.02, bz + hz - CH - 0.02, 4)
+for sign in (-1, 1): frame('z', sign, bx - hx + CH + 0.02, bx + hx - CH - 0.02, 2)   # the lock sits on the foot end's middle rib
 ly0, ly1 = lo('Sarcophagus lid')[1], hi('Sarcophagus lid')[1]
 loft(LID['centre'][0], LID['centre'][2], [
     (hx + 0.03, hz + 0.03, ly0), (hx + 0.03, hz + 0.03, ly0 + 0.09), (hx, hz, ly0 + 0.12),
     (hx - 0.08, hz - 0.08, ly0 + 0.135), (hx - 0.10, hz - 0.10, ly0 + 0.22), (hx - 0.16, hz - 0.16, ly1),
-], 'granite', 2, cap_last='up', cap_first='down')
+], 'granite', 2, cap_last='up', cap_first='down', ch=CH)
+# gold fillet let into the lid's edge, all round
+loft(LID['centre'][0], LID['centre'][2], [(hx + 0.03, hz + 0.03, ly0 + 0.035), (hx + 0.034, hz + 0.034, ly0 + 0.035, 'down'), (hx + 0.034, hz + 0.034, ly0 + 0.055), (hx + 0.03, hz + 0.03, ly0 + 0.055, 'up')], 'gold', 2, ch=CH)
 
 # ---- first UV set: wrapped map sets -----------------------------------------------------------------------
 for f in bm.faces:

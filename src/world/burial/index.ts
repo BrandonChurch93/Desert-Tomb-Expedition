@@ -20,6 +20,7 @@ import {
   type BurialTier,
 } from './spec';
 import { createBurialTextureAtlas } from './textures';
+import { hideBurialChamberStaging, loadBurialChamber, type LoadedBurialChamber } from './chamber/loader';
 
 const FLICKER_STREAM = hashString('burial.fires.flicker');
 
@@ -51,6 +52,8 @@ export interface BurialUnitResult {
   readonly update: (t: number) => void;
   readonly dispose: () => void;
   readonly getBudgetStats: () => BurialBudgetStats;
+  /** Resolves once the hall and sarcophagus built in Blender have replaced their staging (browser only; null in Node). */
+  readonly chamberReady: Promise<LoadedBurialChamber | null>;
 }
 
 /**
@@ -101,6 +104,8 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
 
   let isFiresLit = options.firesLit ?? true;
   let lastTime = 0;
+  let builtChamber: LoadedBurialChamber | null = null;
+  let disposed = false;
   const tmpMatrix = new THREE.Matrix4();
 
   const applyFireState = (t: number): void => {
@@ -109,6 +114,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     built.ceilingSmokeMesh.visible = isFiresLit;
     built.dustMotesMesh.visible = isFiresLit;
 
+    let flickerSum = 0;
     for (let i = 0; i < lights.length; i++) {
       const light = lights[i];
       const spec = BURIAL_FIRE_LIGHTS[i];
@@ -121,7 +127,9 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
       const n2 = smoothNoise(seed, FLICKER_STREAM, i * 2 + 1, t * BURIAL_FLICKER.secondaryHz + spec.phaseOffset);
       const flicker = 1.0 + (n1 * 0.68 + n2 * 0.32) * BURIAL_FLICKER.amplitude;
       light.intensity = spec.baseIntensity * Math.max(0.65, flicker);
+      flickerSum += Math.max(0.65, flicker);
     }
+    builtChamber?.setFiresLit(isFiresLit, lights.length > 0 && isFiresLit ? flickerSum / lights.length : 1);
 
     if (!isFiresLit) return;
 
@@ -219,6 +227,29 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     applyFireState(lastTime);
   };
 
+  // In the browser the hall and sarcophagus built in Blender replace their staging in code; the lid's mesh hangs
+  // under the same lid group, so setLidSlide() moves it as before. Node (tests) keeps the staging.
+  const chamberReady: Promise<LoadedBurialChamber | null> =
+    typeof window !== 'undefined'
+      ? loadBurialChamber({ lit: isFiresLit })
+          .then((loaded) => {
+            if (disposed) {
+              loaded.dispose();
+              return null;
+            }
+            builtChamber = loaded;
+            hideBurialChamberStaging(built.meshes);
+            group.add(loaded.group);
+            built.sarcophagusLid.add(loaded.lid);
+            applyFireState(lastTime);
+            return loaded;
+          })
+          .catch((err) => {
+            console.warn('[burial.chamber] load failed:', err);
+            return null;
+          })
+      : Promise.resolve(null);
+
   // Initialize deterministic rest state at t = 0
   setLidSlide(0);
   setMaskTaken(false);
@@ -241,6 +272,8 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
   };
 
   const dispose = (): void => {
+    disposed = true;
+    builtChamber?.dispose();
     for (const d of built.disposables) d.dispose();
     materials.dispose();
     atlas.dispose();
@@ -258,6 +291,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     update,
     dispose,
     getBudgetStats: () => ({ ...budgetStats }),
+    chamberReady,
   };
 }
 

@@ -1,0 +1,275 @@
+{
+  "unit": "burial",
+  "areaId": "8",
+  "lightGroup": "fires",
+  "textureFormatNote": "PNG; albedo sRGB, normal (y up) and orm linear; orm = occlusion, roughness, metal in R, G, B; map sets are drawn by code and wrap on the first UV set; the sheet of baked firelight lies on the second UV set, sRGB-coded, linear value = decoded value x light.scale.",
+  "meshes": {
+    "burial_chamber": {
+      "glb": "burial_chamber.glb",
+      "triangles": 3252,
+      "moves": false
+    },
+    "burial_sarcophagus_base": {
+      "glb": "burial_sarcophagus_base.glb",
+      "triangles": 1046,
+      "moves": false
+    },
+    "burial_sarcophagus_lid": {
+      "glb": "burial_sarcophagus_lid.glb",
+      "triangles": 140,
+      "moves": true
+    }
+  },
+  "materials": {
+    "burial_gold": {
+      "albedo": "burial_gold_albedo.png",
+      "normal": "burial_gold_normal.png",
+      "orm": "burial_gold_orm.png",
+      "emissive": [
+        0,
+        0,
+        0
+      ]
+    },
+    "burial_stone": {
+      "albedo": "burial_stone_albedo.png",
+      "normal": "burial_stone_normal.png",
+      "orm": "burial_stone_orm.png",
+      "emissive": [
+        0,
+        0,
+        0
+      ]
+    },
+    "burial_granite": {
+      "albedo": "burial_granite_albedo.png",
+      "normal": "burial_granite_normal.png",
+      "orm": "burial_granite_orm.png",
+      "emissive": [
+        0,
+        0,
+        0
+      ]
+    },
+    "burial_star": {
+      "albedo": "burial_star_albedo.png",
+      "normal": "burial_star_normal.png",
+      "orm": "burial_star_orm.png",
+      "emissive": [
+        0,
+        0,
+        0
+      ]
+    },
+    "burial_trim": {
+      "albedo": "burial_trim_albedo.png",
+      "normal": "burial_trim_normal.png",
+      "orm": "burial_trim_orm.png",
+      "emissive": [
+        0,
+        0,
+        0
+      ]
+    },
+    "burial_bronze": {
+      "albedo": "burial_bronze_albedo.png",
+      "normal": "burial_bronze_normal.png",
+      "orm": "burial_bronze_orm.png",
+      "emissive": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "light": {
+    "file": "burial_light_fires.png",
+    "uvSet": 1,
+    "scale": 5.81437,
+    "width": 1024,
+    "height": 1024,
+    "fires": [
+      "Oil channel along the back wall",
+      "Short fire trough, left",
+      "Short fire trough, right"
+    ],
+    "bakedWith": "Cycles diffuse, direct and bounced, 96 samples"
+  },
+  "lid": {
+    "mesh": "burial_sarcophagus_lid",
+    "restCentre": [
+      0.0,
+      -2.125,
+      -110.25
+    ],
+    "origin": "rest centre",
+    "slides": "+x"
+  },
+  "budget": {
+    "trianglesMax": 40000,
+    "bytesMax": 15728640
+  },
+  "totals": {
+    "triangles": 4438,
+    "bytes": 9797104,
+    "megabytes": 9.343
+  },
+  "files": [
+    {
+      "path": "public/assets/burial/chamber/burial_chamber.glb",
+      "kind": "model",
+      "bytes": 268204,
+      "sha256": "b6dc20efaf662941695849edc2e789502ea7831bf4b0cecaf3245ce013e959e8",
+      "mesh": "burial_chamber",
+      "triangles": 3252
+    },
+    {
+      "path": "public/assets/burial/chamber/burial_sarcophagus_base.glb",
+      "kind": "model",
+      "bytes": 91740,
+      "sha256": "eaef453654fd20b29efd8649be0c8a9dfe7882e89593e6fe6e98870ef4d3d8b5",
+      "mesh": "burial_sarcophagus_base",
+      "triangles": 1046
+    },
+    {
+      "path": "public/assets/burial/chamber/burial_sarcophagus_lid.glb",
+      "kind": "model",
+      "bytes": 13976,
+      "sha256": "979932285d70c1843647615c570229ec31071fb3c42c5506576c50df0d7a9be8",
+      "mesh": "burial_sarcophagus_lid",
+      "triangles": 140
+    },
+    {
+      "path": "public/assets/burial/chamber/burial_gold_albedo.png",
+      "kind": "albedo",
+      "bytes": 112067,
+      "sha256": "b3df0099fe61f1ccc852467f3cc293f372a84c429eb56c30c8cd9af163d0f184",
+      "material": "burial_gold"
+    },
+    {
+      "path": "public/assets/burial/chamber/burial_gold_normal.png",
+      "kind": "normal",
+      "bytes": 2432415,
+      "sha256": "cc9b9bea707287a4d9f73ff38eb33729c36663e0e3b064d88381e2fd5558b2dd",
+      "material": "burial_gold"
+    },
+    {
+      "path": "public/assets/burial/chamber/burial_gold_orm.png",
+      "kind": "orm",
+      "bytes": 905688,
+      "sha256": "01a4733c2aa3bfb96db142851115d1b8ab899b3e54e33a72f10d7006a5c64d54",
+      "material": "burial_gold"
+    },
+    {
+      "path": "public/assets/burial/chamber/burial_stone_albedo.png",
+      "kind": "albedo",
+      "bytes": 785233,
+      "sha256": "76fb4f3180d9e73c85a0e67fe262e3adc707045215882372e544739d447b881f",
+      "material": "burial_stone"
+    },
+    {
+      "path": "public/assets/burial/chamber/burial_stone_normal.png",
+      "kind": "normal",
+      "bytes": 2384692,
+      "sha256": "f98d7362e659325b2eeffc49bcf0bdaaedd6bbbbf7b22bcd61ccb12a46750d55",
+      "material": "burial_stone"
+    },
+    {
+      "path": "public/assets/burial/chamber/burial_stone_orm.png",
+      "kind": "orm",
+      "bytes": 608202,
+      "sha256": "78a744e2a1fd5363de10237adab312525c2167bb12b8ec21723e1bc8ad3d3d7f",
+      "material": "burial_stone"
+    },
+    {
+      "path": "public/assets/burial/chamber/burial_granite_albedo.png",
+      "kind": "albedo",
+      "bytes": 99116,
+      "sha256": "96d087899319d40b54955270b12ed7fb45e200ffd66b653b2132a6fd0b44621a",
+      "material": "burial_granite"
+    },
+    {
+      "path": "public/assets/burial/chamber/burial_granite_normal.png",
+      "kind": "normal",
+      "bytes": 255408,
+      "sha256": "0c9b4f96a4990b670856f4f2fe395800e9917b224e193ecf1e2e86b532be1f5f",
+      "material": "burial_granite"
+    },
+    {
+      "path": "public/assets/burial/chamber/burial_granite_orm.png",
+      "kind": "orm",
+      "bytes": 91010,
+      "sha256": "80aa1f5e39d5e7c4f1ba1a3d515ea8e83dbea84990f15e4eb0631c502a8d8822",
+      "material": "burial_granite"
+    },
+    {
+      "path": "public/assets/burial/chamber/burial_star_albedo.png",
+      "kind": "albedo",
+      "bytes": 109230,
+      "sha256": "e5de8438efba622b08b4dbc757a01a782aef18a80fd1475c7a3fe3a23e5e6c89",
+      "material": "burial_star"
+    },
+    {
+      "path": "public/assets/burial/chamber/burial_star_normal.png",
+      "kind": "normal",
+      "bytes": 334783,
+      "sha256": "1356c41a50cfe68571f5a8e50f8caeaee560bc44f38f13eb9f19c39dce51c60a",
+      "material": "burial_star"
+    },
+    {
+      "path": "public/assets/burial/chamber/burial_star_orm.png",
+      "kind": "orm",
+      "bytes": 23917,
+      "sha256": "6ae108cf48f9a63e87eae0eae4d621b8ab9741ab6395fdc38281c8c470ecfef4",
+      "material": "burial_star"
+    },
+    {
+      "path": "public/assets/burial/chamber/burial_trim_albedo.png",
+      "kind": "albedo",
+      "bytes": 41991,
+      "sha256": "d6e933f68799114bb5d6ba87997ef4a7e835e6b48f2878c84a5396df4e3aaea1",
+      "material": "burial_trim"
+    },
+    {
+      "path": "public/assets/burial/chamber/burial_trim_normal.png",
+      "kind": "normal",
+      "bytes": 170792,
+      "sha256": "3ee9fadcd07add90dcba7b3edd7b226e6eab24a695eb3045e10232b93c08736e",
+      "material": "burial_trim"
+    },
+    {
+      "path": "public/assets/burial/chamber/burial_trim_orm.png",
+      "kind": "orm",
+      "bytes": 3635,
+      "sha256": "edbe0617cd34bed70959c23856e5f6b0cde7da42f9be56c45df4cf982a218b9f",
+      "material": "burial_trim"
+    },
+    {
+      "path": "public/assets/burial/chamber/burial_bronze_albedo.png",
+      "kind": "albedo",
+      "bytes": 28678,
+      "sha256": "a688735439f22e584f1b6af4a48a4a99da063d356a487a86746f3c7005bfa415",
+      "material": "burial_bronze"
+    },
+    {
+      "path": "public/assets/burial/chamber/burial_bronze_normal.png",
+      "kind": "normal",
+      "bytes": 81890,
+      "sha256": "35207bb35fbfd2f8c27849325be6bfa051cb826cf846193a8625daee6a21df8d",
+      "material": "burial_bronze"
+    },
+    {
+      "path": "public/assets/burial/chamber/burial_bronze_orm.png",
+      "kind": "orm",
+      "bytes": 26785,
+      "sha256": "3a32258206f1cc44ee6c9aaadd94891067950f1ad61c52df41817e5a11ab730b",
+      "material": "burial_bronze"
+    },
+    {
+      "path": "public/assets/burial/chamber/burial_light_fires.png",
+      "kind": "lightmap",
+      "bytes": 927652,
+      "sha256": "553363688904e3a936e53c221cd80f0961fa1dea6ae017ef115d6c5048a3edff"
+    }
+  ]
+}
