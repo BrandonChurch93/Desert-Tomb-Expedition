@@ -886,7 +886,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder` (own machine): Gallery surface detail r1 (`f2200cf4`, cracked columns, rubble, slabs) inspected; running r2 (weathered fresco murals, softer floor joints) to ~2:37 AM MT.
+- `/root/gallery_bay1_blender_builder` (own machine): Gallery surface detail r2 (`01ce1c9f`, weathered fresco murals, soft stone joints, cracked columns, plinth rubble) merged onto `main`; idle ready.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
 - `/root/ruling_audit_and_gate_builder` (own machine): Task 33 (`c9cb4fcb`, gallery.kings aligned to stand-in, rendered standins gate check 6b, parts-audit.md refreshed, 506/506 tests) merged; idle ready.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
@@ -1747,6 +1747,7 @@ none
   - 2:16 AM MT: merged Task 33 (c9cb4fcb): gallery 6 built/1 stand-in aligned with loader.ts, rendered standins check 6b (17,661 px -> LOOK), parts-audit.md refreshed, 506/506 tests.
   - 2:21 AM MT: merged Gallery light/air r2 (b78b7ec) & hands/scorpion r2 (20937312) onto main (516/516 tests, dist-check PASS); dispatched surface detail r2; logged Headset f18 (9178b0f8, emulator only).
   - 2:26 AM MT: merged Gallery kings detail r2b (8f65614e, smooth satin-gold + cloisonne inlay, dist-check PASS, 518/518 tests) onto main; waiting on Gallery surface detail r2.
+  - 2:28 AM MT: merged Gallery surface detail r2 (01ce1c9f -> ef209de, dist-check PASS); all 4 Gallery look-polish branches unified on main; capturing unified stills for 2 blind reviewers.
 
 ## From planning (Dec 1, 2026)
 
