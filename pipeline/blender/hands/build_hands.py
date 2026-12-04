@@ -534,8 +534,8 @@ def _create_procedural_bake_materials():
 
     mix_skin = _mix_rgba(
         nt,
-        col_a=(0.28, 0.165, 0.098, 1.0),   # Palmar sun-tanned warm earth
-        col_b=(0.175, 0.092, 0.052, 1.0),  # Deeper dorsal sun-weathered bronze-tan (~25-30% lower luminance)
+        col_a=(0.165, 0.098, 0.064, 1.0),  # Palmar sun-tanned warm earth
+        col_b=(0.088, 0.048, 0.032, 1.0),  # Deep dorsal sun-weathered dusty bronze (anti-torch-clip)
     )
     nt.links.new(map_z.outputs["Result"], mix_skin.inputs[0])
 
@@ -548,32 +548,27 @@ def _create_procedural_bake_materials():
 
     mix_mottle = _mix_rgba(
         nt,
-        col_a=(0.125, 0.065, 0.036, 1.0),  # Deeper sun-freckled / vein / tendon tone
-        col_b=(0.24, 0.130, 0.075, 1.0),   # Warmer weathered knuckle highlight
+        col_a=(0.062, 0.034, 0.022, 1.0),  # Deeper sun-freckled / vein / tendon valley tone
+        col_b=(0.135, 0.072, 0.044, 1.0),  # Warmer weathered knuckle highlight
     )
     nt.links.new(noise_macro.outputs["Fac"], mix_mottle.inputs[0])
 
-    mix_var = _mix_rgba(nt, blend_type="MIX", fac=0.38)
+    mix_var = _mix_rgba(nt, blend_type="MIX", fac=0.44)
     nt.links.new(mix_skin.outputs[2], mix_var.inputs[6])
     nt.links.new(mix_mottle.outputs[2], mix_var.inputs[7])
 
     # Deepened desert sand grime & crease shadowing via Cycles AO
     ao_node = nt.nodes.new("ShaderNodeAmbientOcclusion")
     ao_node.samples = 16
-    ao_node.inputs["Distance"].default_value = 0.042
+    ao_node.inputs["Distance"].default_value = 0.045
 
     inv_ao = nt.nodes.new("ShaderNodeMapRange")
-    inv_ao.inputs["From Min"].default_value = 0.45
-    inv_ao.inputs["From Max"].default_value = 0.96
-    inv_ao.inputs["To Min"].default_value = 0.72
+    inv_ao.inputs["From Min"].default_value = 0.42
+    inv_ao.inputs["From Max"].default_value = 0.97
+    inv_ao.inputs["To Min"].default_value = 0.78
     inv_ao.inputs["To Max"].default_value = 0.0
     inv_ao.clamp = True
     nt.links.new(ao_node.outputs["AO"], inv_ao.inputs["Value"])
-
-    mix_dust = _mix_rgba(nt, col_b=(0.095, 0.060, 0.034, 1.0))  # Gritty desert sand/soot in creases
-    nt.links.new(inv_ao.outputs["Result"], mix_dust.inputs[0])
-    nt.links.new(mix_var.outputs[2], mix_dust.inputs[6])
-    nt.links.new(mix_dust.outputs[2], bsdf.inputs["Base Color"])
 
     # Multi-scale skin micro-detail: fine pores + knuckle creases + longitudinal dorsal tendons/veins
     noise_pores = nt.nodes.new("ShaderNodeTexNoise")
@@ -596,23 +591,41 @@ def _create_procedural_bake_materials():
     vein_wave.inputs["Detail"].default_value = 4.0
     nt.links.new(tc.outputs["Object"], vein_wave.inputs["Vector"])
 
+    # Subtle dorsal vein/tendon & crease albedo darkening so relief reads under direct torchlight
+    vein_fac = nt.nodes.new("ShaderNodeMapRange")
+    vein_fac.inputs["From Min"].default_value = 0.35
+    vein_fac.inputs["From Max"].default_value = 0.85
+    vein_fac.inputs["To Min"].default_value = 0.0
+    vein_fac.inputs["To Max"].default_value = 0.32
+    vein_fac.clamp = True
+    nt.links.new(vein_wave.outputs["Fac"], vein_fac.inputs["Value"])
+
+    mix_vein_col = _mix_rgba(nt, col_b=(0.048, 0.030, 0.024, 1.0))  # Subtle cool-umber dorsal veins & tendon troughs
+    nt.links.new(vein_fac.outputs["Result"], mix_vein_col.inputs[0])
+    nt.links.new(mix_var.outputs[2], mix_vein_col.inputs[6])
+
+    mix_dust = _mix_rgba(nt, col_b=(0.045, 0.028, 0.017, 1.0))  # Gritty desert sand/soot in creases
+    nt.links.new(inv_ao.outputs["Result"], mix_dust.inputs[0])
+    nt.links.new(mix_vein_col.outputs[2], mix_dust.inputs[6])
+    nt.links.new(mix_dust.outputs[2], bsdf.inputs["Base Color"])
+
     h_blend1 = nt.nodes.new("ShaderNodeMath")
     h_blend1.operation = "MULTIPLY_ADD"
-    h_blend1.inputs[1].default_value = 0.55
+    h_blend1.inputs[1].default_value = 0.62
     nt.links.new(noise_crease.outputs["Fac"], h_blend1.inputs[0])
     nt.links.new(noise_pores.outputs["Fac"], h_blend1.inputs[2])
 
     h_blend2 = nt.nodes.new("ShaderNodeMath")
     h_blend2.operation = "MULTIPLY_ADD"
-    h_blend2.inputs[1].default_value = 0.35
+    h_blend2.inputs[1].default_value = 0.48
     nt.links.new(vein_wave.outputs["Fac"], h_blend2.inputs[0])
     nt.links.new(h_blend1.outputs["Value"], h_blend2.inputs[2])
 
-    # Matte weathered skin roughness: 0.78..0.85 (ZERO plastic shine under close torchlight)
+    # Matte weathered skin roughness: 0.79..0.85 (ZERO plastic shine under close torchlight)
     rough_map = nt.nodes.new("ShaderNodeMapRange")
     rough_map.inputs["From Min"].default_value = 0.2
     rough_map.inputs["From Max"].default_value = 0.8
-    rough_map.inputs["To Min"].default_value = 0.78
+    rough_map.inputs["To Min"].default_value = 0.79
     rough_map.inputs["To Max"].default_value = 0.85
     rough_map.clamp = True
     nt.links.new(noise_pores.outputs["Fac"], rough_map.inputs["Value"])
@@ -620,8 +633,8 @@ def _create_procedural_bake_materials():
     bsdf.inputs["Metallic"].default_value = 0.0
 
     bump_skin = nt.nodes.new("ShaderNodeBump")
-    bump_skin.inputs["Strength"].default_value = 0.52
-    bump_skin.inputs["Distance"].default_value = 0.0022
+    bump_skin.inputs["Strength"].default_value = 0.68
+    bump_skin.inputs["Distance"].default_value = 0.0028
     nt.links.new(h_blend2.outputs["Value"], bump_skin.inputs["Height"])
     nt.links.new(bump_skin.outputs["Normal"], bsdf.inputs["Normal"])
     mats.append(m_skin)
