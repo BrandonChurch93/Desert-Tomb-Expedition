@@ -888,7 +888,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/king3_mpfb_figure_builder` (own machine): King 3 of `T-D`, MPFB route; `agent/king3-mpfb` at `be9a936` (never merged to `main`); round 20 running to ~9:55 PM MT (smooth brow/rim, thicker rays, collar, shoulder).
 - `/root/gallery_architecture_builder` (own machine): gallery architecture; `agent/gallery-architecture` at `f69e8aa` (never merged); follow-up 14 running to ~10:30 PM MT (right wall, soffits, floor, bake).
 - `/root/headset_session_builder` (own machine): session inputs, emulator `iwer` 2.9.2 only; `agent/headset-session` at `0df0ca2` (`9fc9382` joined in audit); follow-up 13 running to ~9:55 PM MT (hands, messages part 3 on `a3ca19a`).
-- `/root/king8_mpfb_figure_builder` (own machine): King 8 of `T-E` (right 3, blue star robe, tall crown), MPFB route; `agent/king8-mpfb` (never merged); round 1 to ~10:02 PM MT.
+- `/root/king8_mpfb_figure_builder` (own machine): King 8 of `T-E` (right 3), MPFB route; `agent/king8-mpfb` at `3a31d11` (never merged); round 2 to ~10:35 PM MT (lapis, band, face, mirror).
 - `/root/king4_mpfb_figure_builder` (own machine): King 4 of `T-D` (left 4), MPFB route; `agent/king4-mpfb` at `7d7ee55` (never merged); round 2 running to ~10:30 PM MT (plumes, stalks, face, feet).
 
 ## Rounds
@@ -1663,6 +1663,7 @@ none
   - 9:26 PM MT: arch f13 (f69e8aa) and King 4 r1 (7d7ee55) arrived at 9:24 PM MT after tick; stills archived, review and next orders in next turn.
   - 9:26 PM MT: the fifty-sixth status made with Task 23 hall look, Look Pick, Kings 6/3 close, follow-up 29 flame close, and blockout walk; ledger total 2,085/3,000; clock ticked; manager mail follows.
   - 9:29 PM MT: verified & inspected arch f13 (f69e8aa), King 4 r1 (7d7ee55), King 7 r17 (bdec232) (10/10 sha256 match); supplied f14, r2, r18 to ~10:30 PM MT; all 10 builders running.
+  - 9:34 PM MT: verified & inspected King 8 r1 (3a31d11, 56,312 tris, 2/2 sha256 match); supplied r2 to ~10:35 PM MT (deeper lapis, flatter band, face, mirror); 10/10 active.
 
 ## From planning (Dec 1, 2026)
 
