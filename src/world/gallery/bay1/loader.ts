@@ -6,6 +6,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { isPartStandIn } from '../../../parts/register';
 import {
   applyGalleryFireLight,
   computeBakeTint,
@@ -306,9 +307,10 @@ export async function loadGalleryBay1(
         child.material = mat;
         child.castShadow = true;
         child.receiveShadow = true;
-        // Built asset carries NO stand-in flag
+        const bayPartStandIn = isPartStandIn(part.partId);
         child.userData = {
-          standin: false,
+          standin: bayPartStandIn,
+          isStandIn: bayPartStandIn,
           builtBy: 'blender',
           bay: 'bay_left_1',
           areaId: '7',

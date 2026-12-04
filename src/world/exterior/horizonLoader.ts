@@ -3,6 +3,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { isPartStandIn } from '../../parts/register';
 
 export const EXTERIOR_HORIZON_BASE_URL = '/assets/exterior';
 
@@ -183,12 +184,13 @@ export function applyExteriorHorizonAsset(
   mesh.castShadow = false;
   mesh.receiveShadow = false;
   mesh.frustumCulled = false;
+  const horizonStandIn = isPartStandIn('exterior.desert-horizon');
   mesh.userData = {
     unit: 'exterior',
     partId: 'exterior.desert-horizon',
     blenderAsset: true,
-    isStandIn: false,
-    standin: false,
+    isStandIn: horizonStandIn,
+    standin: horizonStandIn,
   };
   parentGroup.add(mesh);
   return mesh;

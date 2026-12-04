@@ -12,6 +12,7 @@
 // preserving 100% of existing synchronous procedural stand-in tests.
 
 import * as THREE from 'three';
+import { isPartStandIn } from '../parts/register';
 import { NEAR_LIGHT_KNEE_CEILING, TOOLS_BESIDE_FLAME_SHARE, applyNearLightKnee } from './nearLightKnee';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { ToolId } from '../walk/state-table';
@@ -214,14 +215,26 @@ export async function loadHeroTool(
       obj.material = material;
       obj.castShadow = true;
       obj.receiveShadow = true;
+      const toolPartMap: Record<string, string> = {
+        torch: 'hands.in-the-hand-torch',
+        prybar: 'hands.in-the-hand-pry-bar',
+        sundisc: 'hands.in-the-hand-bronze-sun-disc',
+        key: 'hands.in-the-hand-key',
+        mask: 'hands.in-the-hand-gold-burial-mask',
+        brush: 'hands.in-the-hand-brush',
+        jewel: 'hands.in-the-hand-gold-scorpion-jewel',
+      };
+      const toolPartId = toolPartMap[spec.id] ?? null;
+      const toolStandIn = isPartStandIn(toolPartId);
       obj.userData = {
         ...obj.userData,
         unit: 'hands',
         toolId: spec.id,
+        ...(toolPartId ? { partId: toolPartId } : {}),
         builtBy: 'blender',
         heroTool: true,
-        isStandIn: false,
-        standin: false,
+        isStandIn: toolStandIn,
+        standin: toolStandIn,
       };
       disposables.push(geom);
     }

@@ -5,6 +5,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { isPartStandIn, resolveObjectPartId } from '../../parts/register';
 
 export type CampAssetUnit = 'camp' | 'front' | 'ramp';
 
@@ -138,8 +139,6 @@ export async function loadCampAreaHero(
   const group = new THREE.Group();
   group.name = `${unit}_blender_hero`;
   group.userData = {
-    isStandIn: false,
-    standin: false,
     unit: spec.unit,
     areaId: spec.areaId,
   };
@@ -156,12 +155,14 @@ export async function loadCampAreaHero(
       obj.material = isMetal && metalMat ? metalMat : matteMat;
       obj.castShadow = !obj.name.includes('sand_terrain') && !obj.name.includes('sand_drifts');
       obj.receiveShadow = true;
+      const resolved = resolveObjectPartId(obj);
+      const standin = isPartStandIn(resolved);
       obj.userData = {
-        isStandIn: false,
-        standin: false,
+        isStandIn: standin,
+        standin,
         unit: spec.unit,
         areaId: spec.areaId,
-        partId: obj.name,
+        partId: resolved ?? obj.name,
       };
       meshesByName.set(obj.name, obj);
     }
