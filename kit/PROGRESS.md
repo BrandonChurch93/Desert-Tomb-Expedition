@@ -885,7 +885,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/king7_mpfb_figure_builder` (own machine): King 7 of `T-E`, MPFB route; `agent/king7-mpfb` at `bdec232` (never merged); round 18 running to ~10:30 PM MT (far-eye hidden skin, gold mark width).
 - `/root/king2_mpfb_figure_builder` (own machine): King 2 of `T-D`, MPFB route; `agent/king2-mpfb` at `ef43af1` (never merged to `main`); follow-up 16 running to ~9:55 PM MT (eyes/mouth, lapis beard, gold hollows).
 - `/root/king6_mpfb_figure_builder` (own machine): King 6 of `T-E`, MPFB route; `agent/king6-mpfb` at `8a7542f` (never merged to `main`); follow-up 15 running to ~9:55 PM MT (seamless eyelids, calm mouth/moustache, specks).
-- `/root/king3_mpfb_figure_builder` (own machine): King 3 of `T-D`, MPFB route; `agent/king3-mpfb` at `be9a936` (never merged to `main`); round 20 running to ~9:55 PM MT (smooth brow/rim, thicker rays, collar, shoulder).
+- `/root/king3_mpfb_figure_builder` (own machine): King 3 of `T-D`, MPFB route; `agent/king3-mpfb` at `e523cc5` (never merged); round 21 to ~10:37 PM MT (flat collar, gold, blade bands).
 - `/root/gallery_architecture_builder` (own machine): gallery architecture; `agent/gallery-architecture` at `f69e8aa` (never merged); follow-up 14 running to ~10:30 PM MT (right wall, soffits, floor, bake).
 - `/root/headset_session_builder` (own machine): session inputs, emulator `iwer` 2.9.2 only; `agent/headset-session` at `0df0ca2` (`9fc9382` joined in audit); follow-up 13 running to ~9:55 PM MT (hands, messages part 3 on `a3ca19a`).
 - `/root/king8_mpfb_figure_builder` (own machine): King 8 of `T-E` (right 3), MPFB route; `agent/king8-mpfb` at `3a31d11` (never merged); round 2 to ~10:35 PM MT (lapis, band, face, mirror).
@@ -1664,6 +1664,7 @@ none
   - 9:26 PM MT: the fifty-sixth status made with Task 23 hall look, Look Pick, Kings 6/3 close, follow-up 29 flame close, and blockout walk; ledger total 2,085/3,000; clock ticked; manager mail follows.
   - 9:29 PM MT: verified & inspected arch f13 (f69e8aa), King 4 r1 (7d7ee55), King 7 r17 (bdec232) (10/10 sha256 match); supplied f14, r2, r18 to ~10:30 PM MT; all 10 builders running.
   - 9:34 PM MT: verified & inspected King 8 r1 (3a31d11, 56,312 tris, 2/2 sha256 match); supplied r2 to ~10:35 PM MT (deeper lapis, flatter band, face, mirror); 10/10 active.
+  - 9:36 PM MT: verified & inspected King 3 r20 (e523cc5, 4/4 sha256 match); supplied r21 to ~10:37 PM MT (flat collar, gold/left arm, blade bands); 10/10 active.
 
 ## From planning (Dec 1, 2026)
 
