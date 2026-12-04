@@ -434,6 +434,19 @@ export function buildExpeditionTentGeometry(
     matrix: toWorld(makeTransform(0, -halfH + innerH * 0.5, -0.15)),
   });
 
+  // The dark of the tent seen through the door, up to the ridge (a panel just inside the gable, under the roof lines)
+  const innerGable = new THREE.Shape();
+  innerGable.moveTo(-(halfW - 0.1), -halfH);
+  innerGable.lineTo(halfW - 0.1, -halfH);
+  innerGable.lineTo(halfW - 0.1, eaveY - 0.06);
+  innerGable.lineTo(0, ridgeY - 0.14);
+  innerGable.lineTo(-(halfW - 0.1), eaveY - 0.06);
+  innerGable.closePath();
+  interiorParts.push({
+    geometry: new THREE.ShapeGeometry(innerGable),
+    matrix: toWorld(makeTransform(0, 0, halfD - 0.3)),
+  });
+
   // Wooden ridge pole, front/rear upright poles, and 4 corner eave poles
   const poleSegs = Math.max(6, Math.floor(cfg.radialSegments * 0.7));
   woodParts.push({

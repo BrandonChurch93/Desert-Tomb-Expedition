@@ -293,5 +293,5 @@ export const CAMP_LIGHT_SPEC = {
   },
   exposure: 0.95,
   /** The `camp.test` still: pale dust colour behind the gap, thin distance haze (no even haze). */
-  still: { background: 0xf0d2a4, fogColor: 0xe9c79a, fogDensity: 0.0045 },
+  still: { background: 0xf0d2a4, fogColor: 0xe6b482, fogDensity: 0.0045 },
 } as const;

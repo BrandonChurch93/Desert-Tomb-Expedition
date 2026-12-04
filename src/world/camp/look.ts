@@ -21,22 +21,26 @@ export const CAMP_LOOK = {
   },
   /** Layered red sandstone: colours of the beds, bed height, fissure spacing. */
   redRock: {
-    colorLight: '#6c5252',
+    colorLight: '#84635a',
     colorDark: '#362426',
-    colorPale: '#8c7468',
+    colorPale: '#967868',
     bedHeightM: 1.15,
     fineBedHeightM: 0.17,
     fissureSpacingM: 5.5,
     fissureDarkening: 0.7,
     /** How far faces turned to the sun are held down (the cliff's own shade, staged in the material). */
     ownShade: 0.8,
+    /** The canyon gap (x, z from world/layout.json, Area 1 openings[0]) and how far and how much the rock round it is darkened. */
+    gapAt: [4.589, 28.553] as const,
+    gapReachM: 13,
+    gapDarkening: 0.45,
     roughness: 0.94,
   },
   /** Sun glare and ray fan in the dusty air, drawn round the sun's own direction only. */
-  glare: { distanceM: 150, radiusM: 105, color: '#ffc27c', strength: 1.0, rayCount: 13 },
+  glare: { distanceM: 150, radiusM: 105, color: '#ffb46a', strength: 1.0, rayCount: 13 },
   /** Blowing sand low over the ground and dust at the foot of the cliffs. */
   blowingSand: {
-    color: '#f2d6a2',
+    color: '#ecb780',
     streamerCount: 54,
     streamerOpacity: 0.3,
     streamerHeightM: [0.2, 0.6] as const,
@@ -256,6 +260,7 @@ export function createCampRedRockMaterial(
     uRockPale: { value: new THREE.Color(r.colorPale) },
     uRockBeds: { value: new THREE.Vector4(r.bedHeightM, r.fineBedHeightM, r.fissureSpacingM, r.fissureDarkening) },
     uRockSun: { value: new THREE.Vector4(sunDir.x, sunDir.y, sunDir.z, r.ownShade) },
+    uRockGap: { value: new THREE.Vector4(r.gapAt[0], r.gapAt[1], r.gapReachM, r.gapDarkening) },
   };
   m.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
@@ -268,7 +273,7 @@ export function createCampRedRockMaterial(
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
-        `#include <common>\nvarying vec3 vCampWorld;\nvarying vec3 vCampWorldN;\nuniform vec3 uRockLight; uniform vec3 uRockDark; uniform vec3 uRockPale; uniform vec4 uRockBeds; uniform vec4 uRockSun;\n${ROCK_GLSL}`,
+        `#include <common>\nvarying vec3 vCampWorld;\nvarying vec3 vCampWorldN;\nuniform vec3 uRockLight; uniform vec3 uRockDark; uniform vec3 uRockPale; uniform vec4 uRockBeds; uniform vec4 uRockSun; uniform vec4 uRockGap;\n${ROCK_GLSL}`,
       )
       .replace(
         '#include <color_fragment>',
@@ -304,13 +309,15 @@ export function createCampRedRockMaterial(
           rock = mix(rock, uRockPale, 0.55 * ledge);
           float foot = 1.0 - smoothstep(-1.2, 2.6, p.y);
           rock = mix(rock, uRockPale, 0.4 * foot);
+          // the rock round the canyon gap lies deepest in shade (the dark middle of S01)
+          rock *= 1.0 - uRockGap.w * (1.0 - smoothstep(0.2 * uRockGap.z, uRockGap.z, distance(p.xz, uRockGap.xy)));
           // the cliff mass stands in its own shade (its sun shadow is not drawn): faces turned to the sun are held down
           rock *= 1.0 - uRockSun.w * smoothstep(0.0, 0.3, dot(normalize(vCampWorldN), uRockSun.xyz));
           diffuseColor.rgb = rock;
         }`,
       );
   };
-  m.customProgramCacheKey = () => 'camp_look_red_rock_v3';
+  m.customProgramCacheKey = () => 'camp_look_red_rock_v4';
   return m;
 }
 
@@ -346,7 +353,9 @@ export function createCampSunGlare(sunDir: THREE.Vector3, centre: THREE.Vector3)
         float ray = pow(n1(a * uRays / 6.2832 * 2.0 + 3.0), 2.2) * 0.75 + pow(n1(a * uRays * 2.7 / 6.2832 * 2.0 + 9.0), 3.0) * 0.4;
         float rays = ray * fall * smoothstep(0.015, 0.12, r) * 0.42;
         float v = (core + halo + rays) * uStrength;
-        gl_FragColor = vec4(uColor * v, 1.0);
+        // the disc itself is near white; the glow and rays keep the warm colour of the dust
+        vec3 c = mix(uColor, vec3(1.0, 0.95, 0.86), clamp(core * 0.1, 0.0, 1.0));
+        gl_FragColor = vec4(c * v, 1.0);
       }`,
   });
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(g.radiusM * 2, g.radiusM * 2), mat);
