@@ -27,7 +27,9 @@ ORM baked in Cycles and stored inside the file as JPEG) and `manifest.json`. Emi
         --python pipeline/blender/corridors/render_corridors.py -- out/work/corridors/corridors_clay.png
 
 The working `.blend` and the loose maps lie under `out/work/corridors/` and are never committed.
-The clay still is a sheet of the kit's parts stood side by side, not a view of the world.
+The clay still is a sheet of the kit's parts stood side by side, not a view of the world. Each portal stands in a plain
+block of wall as thick as its wall in `world/layout.json` (the blocks and the board behind the sconces belong to
+the sheet only, not to the kit).
 
 ## What was found in the staging (MEASURED by ray probe, `origin/main` 73704dfb)
 

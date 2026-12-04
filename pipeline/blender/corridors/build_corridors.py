@@ -69,15 +69,19 @@ def winged_sun(wf, s, yc, lh, reach):
     prism([(r * math.cos(2 * math.pi * i / 16), yc + r * math.sin(2 * math.pi * i / 16)) for i in range(16)], wf, 0.055, s, 'stone', 0.18)
     prism([(0.5 * r * math.cos(2 * math.pi * i / 10), yc + 0.5 * r * math.sin(2 * math.pi * i / 10)) for i in range(10)], wf + s * 0.055, 0.02, s, 'stone', 0.3)
     for sd in (-1, 1):
-        for i in range(3):            # three rows of feathers, each feather pointed and a little lower toward the tip
-            root = r * 1.12; tip = reach * (0.95 - 0.17 * i); ht = 0.22 * lh; top0 = yc + 0.36 * lh - i * 0.19 * lh; droop = 0.10 * lh * (1 + 0.3 * i)
-            nf = 7 - i
-            for k in range(nf):
-                a = root + (tip - root) * k / nf; b = root + (tip - root) * (k + 1) / nf - 0.008
-                ta = top0 - droop * (k / nf) ** 1.5; tb = top0 - droop * ((k + 1) / nf) ** 1.5
-                ha = ht * (1 - 0.5 * k / nf); hb = ht * (1 - 0.5 * (k + 1) / nf)
-                prism([(sd * a, ta), (sd * b, tb), (sd * b, tb - hb), (sd * (a + b) / 2, min(ta - ha, tb - hb) - 0.014), (sd * a, ta - ha)],
-                      wf, 0.045 - 0.012 * i, s, 'stone', 0.14)
+        # long flight feathers lying one under the other, pointed at the tip, fanning a little downward and shorter toward the bottom
+        root = r * 1.15; nf = 6; fh = 0.68 * lh / nf; top = yc + 0.40 * lh
+        for j in range(nf):
+            tip = reach * (1.0 - 0.055 * j - 0.012 * j * j); ya = top - j * fh; yb = ya - fh + 0.007; dr = 0.02 * lh * j; pt = 0.9 * fh
+            prism([(sd * root, ya), (sd * (tip - pt), ya - dr), (sd * tip, (ya + yb) / 2 - dr), (sd * (tip - pt), yb - dr), (sd * root, yb)],
+                  wf, 0.04, s, 'stone', 0.06)
+        # two rows of rounded coverts over the roots, each lapping the next one out
+        cw = 0.30 * (reach - root) / 3; ch = 0.68 * lh / 2
+        for row in range(2):
+            for col in range(3):
+                u0 = root + col * cw; u1 = u0 + cw * 1.12; ya = top - row * ch; yb = ya - ch + 0.007; ym = (ya + yb) / 2; e = 0.45 * ch
+                prism([(sd * u0, ya), (sd * (u1 - e), ya), (sd * (u1 - 0.3 * e), ym + 0.7 * (ya - ym)), (sd * u1, ym), (sd * (u1 - 0.3 * e), ym - 0.7 * (ya - ym)),
+                       (sd * (u1 - e), yb), (sd * u0, yb)], wf, 0.062 - 0.006 * col, s, 'stone', 0.08)
 def star_row(wf, s, yc, lh, reach):
     R = 0.30 * lh; n = max(3, int(2 * reach / (R * 3.1))); n -= (n + 1) % 2
     for k in range(n):

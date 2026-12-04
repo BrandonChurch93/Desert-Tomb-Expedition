@@ -1353,7 +1353,7 @@ export class Engine {
     this.clock.tick = PHASE3_STILL_TICK;
     s.areaId = spec.areaId;
     s.mechanisms.escapeActive = false;
-    // the scorpion keeps to its resting place, out of the doorway
+    // pillars view: the scorpion rests; gallery view: it has come out to its fighting place, which lies behind the camera
     s.mechanisms.scorpionDefeated = false;
     s.mechanisms.scorpionEmerged = false;
     s.mechanisms.scorpionPosition = [...SCORPION_REST_POS];
@@ -1364,6 +1364,8 @@ export class Engine {
     } else {
       s.mechanisms.galleryTorchesLit = s.mechanisms.galleryTorchesLit.map(() => true);
       s.mechanisms.burialOilLit = true;
+      s.mechanisms.scorpionEmerged = true;
+      s.mechanisms.scorpionPosition = [...SCORPION_FIGHT_POS];
     }
 
     this.blockout.setReadingTestLighting('dark');
@@ -1372,6 +1374,12 @@ export class Engine {
     this.sampler.exposure = 1.12;
     this.unmountToolsFromHands();
     this.syncBlockoutVisuals();
+    const rig = this.blockout.scorpionRig;
+    rig.resetToRest();
+    if (view === 'corridors.gallery') {
+      rig.setAction({ action: 'emerge', targetXZ: [SCORPION_FIGHT_POS[0], SCORPION_FIGHT_POS[2]] });
+      for (let i = 0; i < 240; i++) rig.step();
+    }
     this.carriedTorchActive = false;
     const cam = this.setCamera(spec.p, spec.lookAt, spec.vfovDeg);
     return { view, tick: PHASE3_STILL_TICK, camera: cam };

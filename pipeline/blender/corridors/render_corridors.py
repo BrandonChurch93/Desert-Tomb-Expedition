@@ -49,7 +49,7 @@ clay = bpy.data.materials.new('clay'); clay.use_nodes = True
 clay.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.55, 0.55, 0.55, 1); clay.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 0.85
 bpy.context.view_layer.material_override = clay
 cam = bpy.data.cameras.new('cam'); cam.lens = 50; cam.sensor_width = 36; co = bpy.data.objects.new('cam', cam); sc.collection.objects.link(co)
-co.location = (9.0, 30.5, 4.6); co.rotation_euler = (Vector((0.0, 0.0, 2.5)) - co.location).to_track_quat('-Z', 'Y').to_euler(); sc.camera = co
+co.location = (3.0, 36.5, 3.8); co.rotation_euler = (Vector((0.0, 0.0, 2.2)) - co.location).to_track_quat('-Z', 'Y').to_euler(); sc.camera = co
 sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 3.4; sun.angle = math.radians(3); so = bpy.data.objects.new('sun', sun); sc.collection.objects.link(so)
 so.rotation_euler = Vector((-0.62, -0.50, -0.60)).to_track_quat('-Z', 'Y').to_euler()
 sc.world = bpy.data.worlds.new('sky'); sc.world.use_nodes = True; sc.world.node_tree.nodes['Background'].inputs[0].default_value = (0.8, 0.85, 1, 1); sc.world.node_tree.nodes['Background'].inputs[1].default_value = 0.5
