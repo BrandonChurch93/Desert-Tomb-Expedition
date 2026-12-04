@@ -67,6 +67,9 @@ GASH_WANDER, GASH_WANDER_FREQ = float(os.environ.get("K7_GASH_WANDER", "0.075"))
 GASH_RAG, GASH_RAG_FREQ = float(os.environ.get("K7_GASH_RAG", "0.005")), 90.0            # the fine raggedness of the edges
 GASH_LIP_AT, GASH_LIP_W, GASH_LIP_H = 1.12, 0.15, 0.0005   # the raised rim: where (in half breadths), how broad, how high (metres)
 GASH_LIP_LIN = (1.0, 0.80, 0.42)                           # bare rubbed metal on the rim
+# round 18: the gold sheet is drawn out sideways on the figure (the sheet's marks are 8.1 mm across and 6.0 mm up; laid square they
+# came to 6.6 and 6.3): the repeat's breadth over its height.
+HAMMER_ACROSS = float(os.environ.get("K7_HAMMER_ACROSS", "1.23"))
 HAMMER_DEPTH, HAMMER_ROUGH = float(os.environ.get("K7_HAMMER_DEPTH", "0.0012")), float(os.environ.get("K7_HAMMER_ROUGH", "0.42"))  # round 16, take 4: 1.1 mm and 0.38 (swing 0.035 -> 0.058, the sheet's 0.059; round 15, take 3: 0.5 mm and 0.22).  the gold sheet's marks: their depth (metres, full swing) and the roughness's swing (round 12, take 1: 0.0004 and 0.10, which read smooth in the hall)
 # round 13: the lid line (the sheet's is 0.82 of the lid's light, the mesh's groove gave 0.91): the build gives each lid vertex
 # its height over the line (k7_ld, in the lid's half heights) and the line's weight (k7_lw); the line is carved into the normal
@@ -226,15 +229,16 @@ class Mat:
         hammer_h = math_("MULTIPLY", vor.outputs["Distance"], 0.0)  # no dimples: calm, burnished
         sheets = len(tiles) > 2
 
-        def box_tex(img, size):
-            """A sheet laid from three sides (box projection), `size` metres to one repeat."""
+        def box_tex(img, size, across=1.0):
+            """A sheet laid from three sides (box projection), `size` metres to one repeat; `across`: the repeat's breadth over
+            its height (the figure's x and y against its z: on upright faces the sheet is drawn out sideways by it)."""
             n = N.new("ShaderNodeTexImage")
             n.image = img
             n.projection = "BOX"
             n.projection_blend = 0.3
             n.extension = "REPEAT"
             mp_ = N.new("ShaderNodeMapping")
-            mp_.inputs["Scale"].default_value = (1.0 / size, 1.0 / size, 1.0 / size)
+            mp_.inputs["Scale"].default_value = (1.0 / (size * across), 1.0 / (size * across), 1.0 / size)
             L.new(tc.outputs["Object"], mp_.inputs["Vector"])
             L.new(mp_.outputs["Vector"], n.inputs["Vector"])
             sp_ = N.new("ShaderNodeSeparateColor")
@@ -259,7 +263,7 @@ class Mat:
         if sheets:
             # round 12: the gold's hammer marks and brushing from the generated gold sheet (sheets_r12.py): relief and the
             # roughness's small swing only; the colour and the metalness stay the hall's one gold
-            ham = box_tex(tiles[2], 2.0 * sheets_r12.HAMMER_SIZE)
+            ham = box_tex(tiles[2], 2.0 * sheets_r12.HAMMER_SIZE, HAMMER_ACROSS)
             hammer_h = math_("MULTIPLY", math_("SUBTRACT", ham[0], 0.5), HAMMER_DEPTH)
             gold_rough = math_("ADD", gold_rough, math_("MULTIPLY", math_("SUBTRACT", ham[1], 0.5), HAMMER_ROUGH))
 

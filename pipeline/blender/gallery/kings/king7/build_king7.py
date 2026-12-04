@@ -87,6 +87,10 @@ EYE_BALL = float(os.environ.get("K7_EYE_BALL", "0.0012"))  # the ball's crest st
 EYE_LID_T = float(os.environ.get("K7_EYE_LID_T", "0.0010"))  # the lids' thickness at the opening's edge (fraction of H)
 EYE_GROOVE = float(os.environ.get("K7_EYE_GROOVE", "0"))  # 1: round 16's lids and ball, with the groove round the ball
 EYE_STEP_UP, EYE_STEP_DN = float(os.environ.get("K7_EYE_STEP_UP", "0.0005")), float(os.environ.get("K7_EYE_STEP_DN", "0.0001"))  # round 17: the ball's edge lies this far under the upper and the lower lid's edge (fraction of H)
+# round 18: what lies hidden where the almond and the socket's skin cross is taken out on both sides: the skin behind the almond's
+# front, and the almond's border behind the skin's front (each by more than EYE_HID_D, a fraction of H; the skin only inside
+# EYE_HID_R of the almond's half axes). Their texels held no light, next to the lids' and the skin's own. K7_EYE_HID 0: round 17's.
+EYE_HID, EYE_HID_R, EYE_HID_D = float(os.environ.get("K7_EYE_HID", "1")), float(os.environ.get("K7_EYE_HID_R", "0.94")), float(os.environ.get("K7_EYE_HID_D", "0.0002"))
 EYE_BACK = float(os.environ.get("K7_EYE_BACK", "0"))  # 1: keep the almond's hidden back half (round 16)
 EYE_RIM = float(os.environ.get("K7_EYE_RIM", "0.0003" if EYE_GROOVE <= 0.0 else "0.0007"))  # and the raised rim along the edge, over the lid (fraction of H)
 JAW_DROP = float(os.environ.get("K7_JDROP", "0.0045"))  # round 10: the jaw's lower edge beside the chin comes down by this (fraction of H)
@@ -747,6 +751,7 @@ def build():
     # socket (width and height from sheet_face.json and the sheet's rows: lid line 0.871 H, brow's shadow 0.890 H).
     LID_RX, LID_RZ, LID_RY = LID_SX * 0.0145 * H, LID_SZ * 0.0082 * H, 0.0075 * H
     lids = []
+    eye_gone = set()  # faces of the eyes that are never seen; taken out after both eyes are shaped
     LID_X, LID_Z = 0.5 * 0.0511 * H, (0.8706 * H + 0.0062 * H + LID_DZ * H + EYE_DZ * H)  # the sheet's eye spacing and lid line (sheet_face.json)
     y_fr = []
     for sx in (-1.0, 1.0):
@@ -762,10 +767,12 @@ def build():
         y_c = c.y
         lids.append(c)
         n_v0 = len(bm.verts)
+        old_v = set(bm.verts)  # round 18: the almond's vertices are found as those that were not there before (a new vertex may take a removed one's place in the mesh's order)
         ellipsoid(bm, (c.x, y_c, c.z), (LID_RX, LID_RY, LID_RZ), u=32 if EYE_OPEN > 0.0 else 28 if LID_LINE > 0.0 else 20, v=36 if EYE_OPEN > 0.0 else 26 if LID_LINE > 0.0 else 12, mat=MAT_GOLD)
         if EYE_OPEN > 0.0:
             bm.verts.ensure_lookup_table()
-            for v_ in bm.verts[n_v0:]:
+            new_l = [v_ for v_ in bm.verts if v_ not in old_v]
+            for v_ in new_l:
                 if v_.co.y >= y_c:
                     continue
                 xr, zr = (v_.co.x - c.x) / LID_RX, (v_.co.z - c.z) / LID_RZ
@@ -798,11 +805,35 @@ def build():
             if EYE_BACK <= 0.0:
                 # round 17: the almond's back half lies inside the head and is never seen; its texels held no light and no
                 # occlusion, next to the lids' own. It is taken out.
-                bm.verts.ensure_lookup_table()
-                new_ = set(bm.verts[n_v0:])
-                gone_ = [f_ for f_ in bm.faces if all(w_ in new_ for w_ in f_.verts) and all(w_.co.y > y_c + 0.15 * LID_RY for w_ in f_.verts)]
-                bmesh.ops.delete(bm, geom=gone_, context="FACES")
-                bm.verts.ensure_lookup_table()
+                new_ = set(new_l)
+                eye_gone.update(f_ for f_ in bm.faces if all(w_ in new_ for w_ in f_.verts) and all(w_.co.y > y_c + 0.15 * LID_RY for w_ in f_.verts))
+            if EYE_HID > 0.0:
+                new_ = set(new_l)
+                alm_f = [f_ for f_ in bm.faces if all(w_ in new_ for w_ in f_.verts)]
+                idx_, pts_ = {}, []
+                for f_ in alm_f:
+                    for w_ in f_.verts:
+                        if w_ not in idx_:
+                            idx_[w_] = len(pts_)
+                            pts_.append(w_.co.copy())
+                bvh_alm = BVHTree.FromPolygons(pts_, [[idx_[w_] for w_ in f_.verts] for f_ in alm_f])
+
+                def skin_hidden(w_):
+                    xr, zr = (w_.co.x - c.x) / LID_RX, (w_.co.z - c.z) / LID_RZ
+                    if xr * xr + zr * zr >= EYE_HID_R * EYE_HID_R or abs(w_.co.y - y_c) > 3.0 * LID_RY:
+                        return False
+                    h_ = bvh_alm.ray_cast(Vector((w_.co.x, -2.0, w_.co.z)), Vector((0.0, 1.0, 0.0)))[0]
+                    return h_ is not None and w_.co.y > h_.y + EYE_HID_D * H
+
+                def almond_hidden(w_):
+                    h_ = bvh_body.ray_cast(Vector((w_.co.x, -2.0, w_.co.z)), Vector((0.0, 1.0, 0.0)))[0]
+                    return h_ is not None and w_.co.y > h_.y + EYE_HID_D * H
+
+                gone_s = [f_ for f_ in bm.faces if not any(w_ in new_ for w_ in f_.verts) and all(skin_hidden(w_) for w_ in f_.verts)]
+                gone_a = [f_ for f_ in alm_f if all(almond_hidden(w_) for w_ in f_.verts)]
+                print("EYE_HID side %+d: skin faces taken out %d, almond faces taken out %d of %d" % (int(sx), len(gone_s), len(gone_a), len(alm_f)))
+                eye_gone.update(gone_s)
+                eye_gone.update(gone_a)
         elif LID_LINE > 0.0:
             # round 11: the lid line, a soft groove across the lid's lower part (the sheet's dark line at 0.8706 H; it rises a
             # little toward both corners), so the shut eye reads as an upper lid over a lower one
@@ -821,6 +852,12 @@ def build():
                     # round 13: the bake carves and darkens the line from these two (the mesh's groove alone gave 0.91 of the
                     # lid's light against the sheet's 0.82)
                     v_[L_LD], v_[L_LW] = zr - zl, max(0.0, 1.0 - xr * xr) ** 0.5
+
+    if eye_gone:
+        bmesh.ops.delete(bm, geom=list(eye_gone), context="FACES")
+        bm.verts.ensure_lookup_table()
+        bm.faces.ensure_lookup_table()
+        print("EYE faces never seen, taken out: %d; ball, upper lid, lower lid vertices left: %s" % (len(eye_gone), [sum(1 for w_ in bm.verts if w_[L_EYE] == k_) for k_ in (1.0, 2.0, 3.0)]))
 
     # --- the face, measured from the mesh by code (fractions of H; the sheet's column is measure_face.py's) ---
     def skin_y(x, z):
