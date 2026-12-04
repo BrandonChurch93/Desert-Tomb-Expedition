@@ -464,7 +464,7 @@ export async function loadGalleryArchitecture(
         instanced: true,
         decodeRgbmPow4: false,
         // Remove the 0.00 upright-layout-solid shadow rectangle baked onto plinth_broken and plinth top faces
-        // (pack_0..3, kingsInBake) by bilinearly interpolating their own surrounding baked firelight.
+        // (pack_0..3, kingsInBake) by bilinearly interpolating each plinth's own surrounding baked firelight.
         inpaintUv1Rect:
           partName === 'plinth_broken'
             ? [0.035, 0.65, 0.255, 0.91]

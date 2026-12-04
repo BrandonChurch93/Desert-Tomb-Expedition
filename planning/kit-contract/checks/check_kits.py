@@ -69,11 +69,11 @@ GONE = {'swamp': ["129.9", "202.5", "267", "362", "6:02", "36.3", "125 s", "2.2 
                    # eighth round
                    "is seen in neither", "still in its end bay and not seen", "the scorpion is not shown", "does not show the scorpion",
                    "The scorpion is not in this stop", "Does the gallery of kings look like"]}
-EXPECT_SHA = {'swamp': {'world/layout.json': 'c5b363922946313996c93cf0f810f841446f8588b9a05dddcf044e4d6f683486',
-                        'sound/cues.json': 'f20bf94a3b143d261846087aeb3d958ae74ddce8b553318b7180eb1ed76e7c90',  # as addendum 006 wrote it, 1:39 AM MT, Dec 3, 2026
+EXPECT_SHA = {'swamp': {'world/layout.json': '6d406dd2f816304f6402c559871d740a14c26c7f746ed4ec363d06a6860325ab',  # the ninth pass, addendum 014, main af5bbd9; read 8:39 PM MT, Dec 3, 2026
+                        'sound/cues.json': '907aeb73c2f0a20ffe50e4ad61cfbff098d4356043a3b0728e2eccec2818bab5',  # as addendum 007 wrote it (a6633b6), read at main af5bbd9, 8:39 PM MT, Dec 3, 2026
                         'world/inventory.json': '03a2ea5bc6fa2c2f2db6b4d9678fa3ca787db45f5d0ca63bdcb7be19bfeb0e80'},
-              'desert': {'world/layout.json': 'b13ea3b00896bcd1a3a73e1f69b82854ac4328857955852946070d9155c170a8',
-                         'sound/cues.json': 'c8bfe85f58fae6c57867413b131477d9ba987f45bf4a78b36c771d55477bf5ac',  # as addendum 006 wrote it, 1:39 AM MT, Dec 3, 2026
+              'desert': {'world/layout.json': '380fc1444f248e39c72c395e00c84e457fd4971a9fe219cba9a320f919f13f4c',  # as the lead's landing fa1d941 left it (lean_offset_m on a leaning statue), main a3ca19a; read 8:39 PM MT, Dec 3, 2026
+                         'sound/cues.json': 'b58950d253b21735a330337d6b86ad4432e360bc4056d916298307defbfc6141',  # as addendum 007 wrote it (50a7411), read at main a3ca19a, 8:39 PM MT, Dec 3, 2026
                          'world/inventory.json': '53bbcc174196d2c7ab114cdcab0e50098744aca8314b6b51e99f62b05f21d5b2'}}
 problems = 0
 def P(*a):
