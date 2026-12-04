@@ -883,7 +883,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
 - `/root/ruling_audit_and_gate_builder` (own machine): Task 27 landed (`bb390b8`, 16/16 kings+Scorpion+Hands+Tools); Task 28 to ~12:25 AM MT (arch `45391db` + Gallery motion clip).
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
-- `/root/king7_mpfb_figure_builder` (own machine): Pillars & Treasury r1 (`554a3fd`, 20,296 tris, 392/392 tests) verified; r2 on `agent/pillars-treasury-blender` to ~12:20 AM MT (organic flames, soft sunbeam, warm treasury).
+- `/root/king7_mpfb_figure_builder` (own machine): Pillars & Treasury r2 (`7262362`, 20,668 tris, 2 draw calls, 392/392 tests) DONE; pivoting to World VFX & Dust/Flame Unification (`agent/world-vfx-polish`) to ~12:50 AM MT.
 - `/root/king2_mpfb_figure_builder` (own machine): Blade Bridge & Key Room r1 (`9a0b0927`, 19,978 tris, 399/399 tests) verified; r2 polish on `agent/bridge-keyroom-blender` to ~12:20 AM MT.
 - `/root/king6_mpfb_figure_builder` (own machine): Burial Chamber r2 (`4448d1b`, 5,148 tris, 9.34 MB, 397/397 tests) DONE; pivoting to Tomb Corridors & Thresholds (`agent/corridors-blender`) to ~12:45 AM MT.
 - `/root/king3_mpfb_figure_builder` (own machine): Hero Golden Pharaoh Mask r2 (`d0be1d6`, MPFB CC0, 18,338 tris, 1 draw call, 391/391 tests) DONE; pivoting to Burial Mummy & Treasure on `agent/mummy-burial-props` to ~12:45 AM MT.
@@ -1712,6 +1712,7 @@ none
   - 11:45 PM MT: verified & inspected Blade Bridge & Key Room r1 (9a0b0927, 19,978 tris, 399/399 tests, 4/4 sha256; dispatched r2); prepared Status 65 (WIP 119-121: arch f17, Mask r2, Burial r2, LOOK, Preview 02).
   - 11:50 PM MT: verified & inspected Escape & Collapse r2 (9b7c3675, 16-king hall + 3-drum toppler + chamfered ashlar, 14,454 tris, 390/390 tests, 3/3 sha256, DONE); pivoted to Desert Horizon & Mesas (agent/exterior-sky-blender).
   - 12:00 AM MT: verified & inspected Tomb Props Kit r2 (3a10480, ancient patina, brush wired to MPFB hands, world dressing, 393/393 tests, dist-check PASS, 2/2 sha256, DONE); pivoted to Doors & Mechanisms (agent/doors-mechanisms-blender).
+  - 12:01 AM MT: verified & inspected Hall of Pillars & Treasury r2 (7262362, soft sunbeam, organic trough flames, carved treasury, 20,668 tris, 2 draw calls, 392/392 tests, 2/2 sha256, DONE); pivoted to World VFX polish (agent/world-vfx-polish).
 
 ## From planning (Dec 1, 2026)
 
