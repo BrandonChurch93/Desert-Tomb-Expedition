@@ -914,7 +914,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): King 7 (`right_1`) rule-16 Take 4 (`167c9863`, best of 5, blind 6.0/6.0 vs T-E; Take 5 scored 6.0/5.5) merged; idle ready.
 - `/root/king2_mpfb_figure_builder` (own machine): King 2 r10b (`46df5e3d`, tight inward-curling ram horns, 531/531 tests, stills unrendered at limit) held unmerged pending visual check; idle.
-- `/root/king6_mpfb_figure_builder` (own machine): running King 6 (`left_2`) rule-16 Take 2 (pale champagne gold, ivory crown tower, turquoise+lapis bezel inlays, sculpted face/beard/shoulders) to ~10:42 AM MT.
+- `/root/king6_mpfb_figure_builder` (own machine): running King 6 (`left_2`) rule-16 Take 3 (Blender sculpt face/beard/body/props, smooth satin gold, ivory crown, slim gold-rimmed inlays) to ~11:03 AM MT.
 - `/root/king3_mpfb_figure_builder` (own machine): King 3 geometry r9 (`eb87d5af`, 22 3D radiating sunburst crown spikes, un-hunched 8-deg posture, sharpened face, 531/531 tests) merged; idle ready.
 - `/root/gallery_architecture_builder` (own machine): r14A atmosphere (`1b37bfd3`, diagonal shafts, billowing dust, backlit webs, masonry rubble, look dE 7.48/6.19 record, 531/531 tests) merged; idle.
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; f18 addendum 2 (`6bb12002`) all green on room-culled `4ad6006`: walk 20/20, seal 18/18, rooms 56/56, messages 51/51 (4x faster); idle ready.
@@ -1856,6 +1856,7 @@ none
   - 10:22 AM MT: King 6 Take 1 (1f3ce26d) blind reviews vs T-E: 5.0 & 5.5/10 standalone, both 5.5/10 closeness; dispatched Take 2 (champagne gold, ivory crown tower, turquoise+lapis bezels, sculpted face/beard/shoulders).
   - 10:28 AM MT: merged Gallery r14A atmosphere (1b37bfd3: diagonal rays, billowing dust, backlit cobwebs, masonry rubble, look dE 7.48/6.19 record, test 8.05/6.90, 531/531 tests); waiting on r14B (~10:31).
   - 10:33 AM MT: merged Gallery r14B stone/plinths (8992f06: 4cm beveled plinths, 3D flagstones, tarnished columns/murals, 531/531 tests); dispatched Task 46 unified r14; Status 94 (10:33 AM MT).
+  - 10:38 AM MT: King 6 Take 2 (dbe907bb) blind reviews vs T-E: both 4.5/10 standalone & 5.0/10 closeness (coarse scratches, dark outlines, no sculpt); dispatched Take 3 with Blender sculpt & smooth satin gold.
 
 ## From planning (Dec 1, 2026)
 
