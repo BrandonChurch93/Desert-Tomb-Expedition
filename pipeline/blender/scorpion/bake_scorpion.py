@@ -44,105 +44,141 @@ def build_chitin_material():
     _set_zero_emissive(bsdf)
     bsdf.inputs["Metallic"].default_value = 0.0
     if "Specular IOR Level" in bsdf.inputs:
-        bsdf.inputs["Specular IOR Level"].default_value = 0.55
+        bsdf.inputs["Specular IOR Level"].default_value = 0.52
     if "Specular Tint" in bsdf.inputs:
-        bsdf.inputs["Specular Tint"].default_value = (0.86, 0.93, 1.0, 1.0)
+        bsdf.inputs["Specular Tint"].default_value = (0.78, 0.88, 1.0, 1.0)
     if "Coat Weight" in bsdf.inputs:
-        bsdf.inputs["Coat Weight"].default_value = 0.30
-        bsdf.inputs["Coat Roughness"].default_value = 0.38
+        bsdf.inputs["Coat Weight"].default_value = 0.0
 
     texcoord = nt.nodes.new("ShaderNodeTexCoord")
     geom = nt.nodes.new("ShaderNodeNewGeometry")
 
-    # 1. Gentle organic armor surface + fine anisotropic scratches (NO high-frequency Voronoi sparkle!)
+    # 1. Broad organic mottling + fine dust speckle + subtle directional scratches (ZERO Voronoi sparkle!)
     noise_macro = nt.nodes.new("ShaderNodeTexNoise")
-    noise_macro.inputs["Scale"].default_value = 3.6
-    noise_macro.inputs["Detail"].default_value = 5.0
-    noise_macro.inputs["Roughness"].default_value = 0.55
+    noise_macro.inputs["Scale"].default_value = 3.2
+    noise_macro.inputs["Detail"].default_value = 6.0
+    noise_macro.inputs["Roughness"].default_value = 0.58
     nt.links.new(texcoord.outputs["Object"], noise_macro.inputs["Vector"])
+
+    noise_speckle = nt.nodes.new("ShaderNodeTexNoise")
+    noise_speckle.inputs["Scale"].default_value = 18.0
+    noise_speckle.inputs["Detail"].default_value = 4.0
+    noise_speckle.inputs["Roughness"].default_value = 0.55
+    nt.links.new(texcoord.outputs["Object"], noise_speckle.inputs["Vector"])
 
     # Stretched mapping for subtle fine directional chitin scratches
     mapping_scr = nt.nodes.new("ShaderNodeMapping")
-    mapping_scr.inputs["Scale"].default_value = (18.0, 3.2, 18.0)
+    mapping_scr.inputs["Scale"].default_value = (22.0, 2.8, 22.0)
     nt.links.new(texcoord.outputs["Object"], mapping_scr.inputs["Vector"])
 
     noise_scratch = nt.nodes.new("ShaderNodeTexNoise")
-    noise_scratch.inputs["Scale"].default_value = 4.2
-    noise_scratch.inputs["Detail"].default_value = 4.0
+    noise_scratch.inputs["Scale"].default_value = 4.8
+    noise_scratch.inputs["Detail"].default_value = 5.0
     noise_scratch.inputs["Roughness"].default_value = 0.52
     nt.links.new(mapping_scr.outputs["Vector"], noise_scratch.inputs["Vector"])
 
-    # Soft, low-amplitude normal relief (broad organic undulation + fine scratches, ZERO bright edge dots!)
+    # Gentle normal relief (broad organic undulation + fine scratches, ZERO bright edge dots!)
     mix_bump = nt.nodes.new("ShaderNodeMix")
     mix_bump.data_type = "FLOAT"
-    mix_bump.inputs[0].default_value = 0.35
+    mix_bump.inputs[0].default_value = 0.42
     nt.links.new(noise_macro.outputs["Fac"], mix_bump.inputs[2])
     nt.links.new(noise_scratch.outputs["Fac"], mix_bump.inputs[3])
 
     bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.22
-    bump.inputs["Distance"].default_value = 0.008
+    bump.inputs["Strength"].default_value = 0.16
+    bump.inputs["Distance"].default_value = 0.005
     nt.links.new(mix_bump.outputs[0], bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
 
-    # 2. Cool black / blue-black obsidian chitin base (ZERO warm brown/copper!)
+    # 2. Cool black / blue-black obsidian chitin base (neutralizes warm hall torches; ZERO warm brown/copper!)
     edge_ramp = nt.nodes.new("ShaderNodeValToRGB")
     edge_ramp.color_ramp.elements[0].position = 0.52
     edge_ramp.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
-    edge_ramp.color_ramp.elements[1].position = 0.65
-    edge_ramp.color_ramp.elements[1].color = (0.45, 0.45, 0.45, 1.0)
+    edge_ramp.color_ramp.elements[1].position = 0.64
+    edge_ramp.color_ramp.elements[1].color = (0.50, 0.50, 0.50, 1.0)
     nt.links.new(geom.outputs["Pointiness"], edge_ramp.inputs["Fac"])
 
     base_mix = nt.nodes.new("ShaderNodeMix")
     base_mix.data_type = "RGBA"
-    base_mix.inputs[6].default_value = (0.010, 0.012, 0.018, 1.0)  # deep cool obsidian black
-    base_mix.inputs[7].default_value = (0.022, 0.027, 0.038, 1.0)  # cool blue-black raised plates
+    base_mix.inputs[6].default_value = (0.013, 0.019, 0.032, 1.0)  # deep cool blue-black obsidian
+    base_mix.inputs[7].default_value = (0.026, 0.035, 0.054, 1.0)  # cool blue-slate raised plates
     nt.links.new(noise_macro.outputs["Fac"], base_mix.inputs[0])
+
+    # Subtle cool-grey fine scratch wear along stretched noise ridges
+    scratch_mask = nt.nodes.new("ShaderNodeMapRange")
+    scratch_mask.clamp = True
+    scratch_mask.inputs["From Min"].default_value = 0.64
+    scratch_mask.inputs["From Max"].default_value = 0.78
+    scratch_mask.inputs["To Min"].default_value = 0.0
+    scratch_mask.inputs["To Max"].default_value = 0.30
+    nt.links.new(noise_scratch.outputs["Fac"], scratch_mask.inputs["Value"])
+
+    scratch_mix = nt.nodes.new("ShaderNodeMix")
+    scratch_mix.data_type = "RGBA"
+    scratch_mix.inputs[7].default_value = (0.095, 0.105, 0.125, 1.0)  # fine cool-grey scratch mark
+    nt.links.new(scratch_mask.outputs["Result"], scratch_mix.inputs[0])
+    nt.links.new(base_mix.outputs[2], scratch_mix.inputs[6])
 
     # Subtle cool slate-blue worn ridge highlight (no bronze!)
     ridge_mix = nt.nodes.new("ShaderNodeMix")
     ridge_mix.data_type = "RGBA"
-    ridge_mix.inputs[7].default_value = (0.042, 0.049, 0.062, 1.0)
+    ridge_mix.inputs[7].default_value = (0.048, 0.058, 0.078, 1.0)
     nt.links.new(edge_ramp.outputs["Color"], ridge_mix.inputs[0])
-    nt.links.new(base_mix.outputs[2], ridge_mix.inputs[6])
+    nt.links.new(scratch_mix.outputs[2], ridge_mix.inputs[6])
 
-    # 3. Pale desert dust lying on upper-facing surfaces AND tucked into plate joints/creases
+    # 3. Pale neutral ash-sandstone dust lying visibly on upper-facing surfaces AND tucked into plate joints/creases
     ao = nt.nodes.new("ShaderNodeAmbientOcclusion")
     ao.samples = 16
-    ao.inputs["Distance"].default_value = 0.22
+    ao.inputs["Distance"].default_value = 0.24
 
     inv_ao = nt.nodes.new("ShaderNodeMapRange")
     inv_ao.clamp = True
-    inv_ao.inputs["From Min"].default_value = 0.25
-    inv_ao.inputs["From Max"].default_value = 0.72
-    inv_ao.inputs["To Min"].default_value = 0.78
+    inv_ao.inputs["From Min"].default_value = 0.26
+    inv_ao.inputs["From Max"].default_value = 0.76
+    inv_ao.inputs["To Min"].default_value = 0.85
     inv_ao.inputs["To Max"].default_value = 0.0
     nt.links.new(ao.outputs["AO"], inv_ao.inputs["Value"])
 
     sep_n = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(geom.outputs["Normal"], sep_n.inputs["Vector"])
 
-    # Upward-facing dorsal dust mask (in Blender Z-up, N.z > 0.45 is upper face of carapace, arms, tail)
+    # Upward-facing dorsal dust mask (starts at N.z > 0.22 so the sloped front prosoma & claw forearms catch dust too!)
     up_mask = nt.nodes.new("ShaderNodeMapRange")
     up_mask.clamp = True
-    up_mask.inputs["From Min"].default_value = 0.45
-    up_mask.inputs["From Max"].default_value = 0.88
+    up_mask.inputs["From Min"].default_value = 0.22
+    up_mask.inputs["From Max"].default_value = 0.72
     up_mask.inputs["To Min"].default_value = 0.0
-    up_mask.inputs["To Max"].default_value = 0.72
+    up_mask.inputs["To Max"].default_value = 0.92
     nt.links.new(sep_n.outputs["Z"], up_mask.inputs["Value"])
 
+    # Broad organic dust patches (like S09's mottled dusty back & forearms)
     dust_patch = nt.nodes.new("ShaderNodeMapRange")
     dust_patch.clamp = True
-    dust_patch.inputs["From Min"].default_value = 0.40
-    dust_patch.inputs["From Max"].default_value = 0.64
+    dust_patch.inputs["From Min"].default_value = 0.36
+    dust_patch.inputs["From Max"].default_value = 0.56
     dust_patch.inputs["To Min"].default_value = 0.0
-    dust_patch.inputs["To Max"].default_value = 1.0
+    dust_patch.inputs["To Max"].default_value = 0.88
     nt.links.new(noise_macro.outputs["Fac"], dust_patch.inputs["Value"])
+
+    # Fine speckled dust grains (like T-G's fine dust scatter across carapace)
+    dust_grain = nt.nodes.new("ShaderNodeMapRange")
+    dust_grain.clamp = True
+    dust_grain.inputs["From Min"].default_value = 0.56
+    dust_grain.inputs["From Max"].default_value = 0.74
+    dust_grain.inputs["To Min"].default_value = 0.0
+    dust_grain.inputs["To Max"].default_value = 0.65
+    nt.links.new(noise_speckle.outputs["Fac"], dust_grain.inputs["Value"])
+
+    dust_pattern = nt.nodes.new("ShaderNodeMath")
+    dust_pattern.operation = "MAXIMUM"
+    dust_pattern.use_clamp = True
+    nt.links.new(dust_patch.outputs["Result"], dust_pattern.inputs[0])
+    nt.links.new(dust_grain.outputs["Result"], dust_pattern.inputs[1])
 
     dorsal_dust = nt.nodes.new("ShaderNodeMath")
     dorsal_dust.operation = "MULTIPLY"
     nt.links.new(up_mask.outputs["Result"], dorsal_dust.inputs[0])
-    nt.links.new(dust_patch.outputs["Result"], dorsal_dust.inputs[1])
+    nt.links.new(dust_pattern.outputs["Value"], dorsal_dust.inputs[1])
 
     dust_combine = nt.nodes.new("ShaderNodeMath")
     dust_combine.operation = "MAXIMUM"
@@ -154,27 +190,27 @@ def build_chitin_material():
     dust_var.operation = "MULTIPLY"
     dust_var.use_clamp = True
     nt.links.new(dust_combine.outputs["Value"], dust_var.inputs[0])
-    dust_var.inputs[1].default_value = 0.76
+    dust_var.inputs[1].default_value = 0.88
 
     final_col = nt.nodes.new("ShaderNodeMix")
     final_col.data_type = "RGBA"
-    final_col.inputs[7].default_value = (0.50, 0.45, 0.37, 1.0)  # pale neutral sandstone dust
+    final_col.inputs[7].default_value = (0.48, 0.46, 0.42, 1.0)  # pale neutral ash-sandstone dust (never orange!)
     nt.links.new(dust_var.outputs["Value"], final_col.inputs[0])
     nt.links.new(ridge_mix.outputs[2], final_col.inputs[6])
     nt.links.new(final_col.outputs[2], bsdf.inputs["Base Color"])
 
-    # Roughness: broad soft obsidian sheen (0.34..0.46), matte pale dust (0.90)
+    # Roughness: broad soft obsidian sheen (0.36..0.48), chalky dry matte pale dust (0.92)
     rough_base = nt.nodes.new("ShaderNodeMapRange")
     rough_base.clamp = True
     rough_base.inputs["From Min"].default_value = 0.25
     rough_base.inputs["From Max"].default_value = 0.75
-    rough_base.inputs["To Min"].default_value = 0.34
-    rough_base.inputs["To Max"].default_value = 0.46
+    rough_base.inputs["To Min"].default_value = 0.36
+    rough_base.inputs["To Max"].default_value = 0.48
     nt.links.new(noise_scratch.outputs["Fac"], rough_base.inputs["Value"])
 
     rough_mix = nt.nodes.new("ShaderNodeMix")
     rough_mix.data_type = "FLOAT"
-    rough_mix.inputs[3].default_value = 0.90
+    rough_mix.inputs[3].default_value = 0.92
     nt.links.new(dust_var.outputs["Value"], rough_mix.inputs[0])
     nt.links.new(rough_base.outputs["Result"], rough_mix.inputs[2])
     nt.links.new(rough_mix.outputs[0], bsdf.inputs["Roughness"])

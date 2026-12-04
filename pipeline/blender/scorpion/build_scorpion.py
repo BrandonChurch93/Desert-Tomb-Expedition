@@ -269,10 +269,8 @@ def build_carapace(col, mat):
     # 2. Heavy domed prosoma front carapace shield (with curved frontal brow)
     add_tergite_plate(bm, z_front=1.30, z_back=0.52, rx=0.73, ry_top=0.52, y_center=0.12, step_drop=0.055, segs=20)
 
-    # 3. Prominent raised dorsal eye mound (ocular tubercle) on the front plate + front brow lobes
-    add_ellipsoid(bm, (0.0, 0.62, 0.94), (0.16, 0.11, 0.18), u_segs=14, v_segs=8)
-    for s in (-1.0, 1.0):
-        add_ellipsoid(bm, (s * 0.34, 0.26, 1.18), (0.22, 0.15, 0.19), u_segs=10, v_segs=6, rot_euler=(0.18, s * 0.30, 0.0))
+    # 3. Compact central dorsal eye mound (ocular tubercle) on the front plate (matching S09 & T-G)
+    add_ellipsoid(bm, (0.0, 0.61, 0.92), (0.12, 0.075, 0.14), u_segs=16, v_segs=10)
 
     # 4. Seven bold, heavy, stepped overlapping mesosoma tergite plates stepping cleanly down toward the tail
     tergite_specs = [
@@ -285,7 +283,7 @@ def build_carapace(col, mat):
         (-0.87, -1.16, 0.46, 0.32, 0.03),
     ]
     for zf, zb, rx, ry, yc in tergite_specs:
-        add_tergite_plate(bm, zf, zb, rx, ry, yc, step_drop=0.08, segs=20)
+        add_tergite_plate(bm, zf, zb, rx, ry, yc, step_drop=0.105, segs=22)
 
     # 5. Armored coxa sockets + pedipalp shoulder cuffs
     for s in (-1.0, 1.0):
@@ -297,13 +295,13 @@ def build_carapace(col, mat):
 
 
 def build_eyes(col, mat):
-    """Glossy dark median eyes seated prominently on the front-plate eye mound + lateral ocelli."""
+    """Small glossy dark median eyes seated closely on the central eye mound + tiny lateral ocelli."""
     bm = bmesh.new()
     for s in (-1.0, 1.0):
-        add_ellipsoid(bm, (s * 0.095, 0.67, 0.98), (0.058, 0.052, 0.062), u_segs=12, v_segs=8)
+        add_ellipsoid(bm, (s * 0.055, 0.655, 0.95), (0.032, 0.028, 0.034), u_segs=12, v_segs=8)
     for s in (-1.0, 1.0):
-        for dx, dy, dz in ((0.48, 0.24, 1.24), (0.52, 0.22, 1.16), (0.55, 0.20, 1.08)):
-            add_ellipsoid(bm, (s * dx, dy, dz), (0.026, 0.024, 0.028), u_segs=8, v_segs=6)
+        for dx, dy, dz in ((0.44, 0.22, 1.22), (0.48, 0.20, 1.15), (0.51, 0.18, 1.08)):
+            add_ellipsoid(bm, (s * dx, dy, dz), (0.016, 0.015, 0.017), u_segs=8, v_segs=6)
     return make_mesh_object("scorpion_eyes", bm, col, mat)
 
 

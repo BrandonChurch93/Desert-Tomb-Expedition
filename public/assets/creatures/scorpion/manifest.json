@@ -8,15 +8,15 @@
     "orm": "scorpion_orm.png"
   },
   "textureResolution": 1536,
-  "textureDiskMB": 3.575,
+  "textureDiskMB": 3.597,
   "glbDiskMB": 0.311,
-  "uniqueTriangles": 9536,
-  "instancedTriangles": 12616,
+  "uniqueTriangles": 9596,
+  "instancedTriangles": 12676,
   "drawCalls": 34,
   "emissive": false,
   "parts": {
     "scorpion_carapace": {
-      "triangles": 3544,
+      "triangles": 3604,
       "instances": 1
     },
     "scorpion_eyes": {

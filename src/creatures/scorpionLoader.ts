@@ -148,28 +148,26 @@ export async function loadScorpionHeroIntoRig(
     }
   });
 
-  // Zero-emissive cool obsidian / blue-black chitin (Round 2: broad soft highlights, cool blue-black grazing,
-  // pale dust on upper faces & joints, ZERO warm copper tint, ZERO sharp glitter/sparkle).
+  // Zero-emissive cool obsidian / blue-black chitin (Round 2 Take 2: broad soft highlights, cool blue-black grazing,
+  // dry matte pale dust on upper faces & joints, ZERO untinted clearcoat warm reflection, ZERO sharp glitter/sparkle).
   const material = new THREE.MeshPhysicalMaterial({
     name: 'scorpion_hero_chitin_pbr',
     map: albedo,
     normalMap: normal,
-    normalScale: new THREE.Vector2(0.55, 0.55),
+    normalScale: new THREE.Vector2(0.60, 0.60),
     aoMap: orm,
-    aoMapIntensity: 0.72,
+    aoMapIntensity: 0.78,
     roughnessMap: orm,
     roughness: 1.0,
     metalnessMap: orm,
     metalness: 1.0,
-    ior: 1.50,
-    clearcoat: 0.34,
-    clearcoatRoughnessMap: orm,
-    clearcoatRoughness: 0.44,
-    sheen: 0.22,
-    sheenColor: new THREE.Color(0x283a52),
-    sheenRoughness: 0.58,
-    specularIntensity: 0.85,
-    specularColor: new THREE.Color(0xdce8f8),
+    ior: 1.48,
+    clearcoat: 0.0,
+    sheen: 0.44,
+    sheenColor: new THREE.Color(0x466b96),
+    sheenRoughness: 0.50,
+    specularIntensity: 0.78,
+    specularColor: new THREE.Color(0x9ec6ff),
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0,
   });
