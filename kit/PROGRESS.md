@@ -14,13 +14,13 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Quality check: not reached
 - Wake-up: paused at 3:41 PM MT on blocked turns; resume returned 409 RUN_ATTRIBUTION_UNAVAILABLE at 8:50 PM MT (`5dbbe003-4439-49f4-8420-344b8c6a1a21`); manager told; builders' reports wake turns.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) Next turn: review Task 31 (Full-World QA & gate on bc06f88), Preview 03 (unified 9-area walk clip), and Headset f17 (emulator iwer 2.9.2 only).
+  - (1) Next turn: review Task 31 (Full-World QA on bc06f88), Preview 03 (unified 9-area walk clip), room culling (`agent/room-culling-perf`), and Headset f17 addendum.
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (4) Reports read against their commits, newest: the bay's (`b4fecd8`, `e89c9d5`), the audit's (`c853208`), the walk helper's (`bbfeb1b`), the kings' (`3c90bb8`, `012e15c`, `daf60e6`, `29cd7e0`), the architecture's (`6d23832`), the headset's (`9fc9382`).
   - (5) The walk helper's ten open points: ruled on by the lead, or mailed to the manager where a rule of addendum 006 is the manager's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Whether the steps before the cards of 12:48, 1:00, 1:17, 1:29, 6:41 and 9:37 AM MT ran before or after their cuts: looked up in the chat's record.
-  - (11) The sixty-ninth status: the last message of its turn, with the clock's tick, by 1:18 AM MT (30 minutes after the sixty-eighth's tick) and no sooner than 12:58 AM MT.
+  - (11) The seventieth status: the last message of its turn, with the clock's tick, by 1:36 AM MT (30 minutes after the sixty-ninth's tick) and no sooner than 1:16 AM MT.
   - (17) Kept, not yet shown to Brandon: the bay's flame close and King 1 close of follow-up 27, King 2's face and world still, King 6's world still, closes of Kings 3 and 7, the architecture's broken plinth, older ones.
   - (19) Stills kept, unopened: clays and maps of Kings 2, 3, 6 and 7, King 3's feet, the audit's close of King 1 of task 20, the architecture's close of King 3, older closes and renders.
   - (22) The still tool rebuilds `dist/` only when `src/` changes (MEASURED by two builders): mended in task 10; until then every builder builds fresh before each still; whether earlier stills of the hall were stale: UNKNOWN.
@@ -381,6 +381,7 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 - Dec 4, 2026, 12:10 AM MT (Status 66): `Desert Tomb Expedition - Work in Progress 122 - Gallery Hall Calibrated Architecture - 2720x1530.png` (arch f17 `16164ee`), `Desert Tomb Expedition - Work in Progress 123 - Hall of Pillars in the World - 2720x1530.png` (Pillars r2 `7262362`, DONE), `Desert Tomb Expedition - Work in Progress 124 - Escape Sequence in 16-King Hall - 2720x1530.png` (Escape r2 `9b7c3675`, DONE), `LOOK`, and `Preview 02`.
 - Dec 4, 2026, 12:28 AM MT (Status 67): `Work in Progress 125` (14th Gallery landing `cb75137`, 16 real MPFB kings + calibrated architecture), `Work in Progress 126` (Burial Mummy & Offering Mounds r1 `a7fe260`), `Work in Progress 127` (Expedition Dig Camp r3 `9388fc33`), `Work in Progress 128` (16-second Gallery human-motion clip on `cb75137`), plus `LOOK`.
 - Dec 4, 2026, 12:47 AM MT (Status 68): `Work in Progress 129` (Gallery Hall on Integration 14 `b0d81ad`), `Work in Progress 130` (Burial Chamber integrated on `b0d81ad`), `Work in Progress 131` (Blade Bridge integrated on `b0d81ad`), `Work in Progress 132` (17-second calibrated 6-torch Gallery pickup & walk clip `db3e7c88`), plus `LOOK`.
+- Dec 4, 2026, 1:06 AM MT (Status 69, unified 9-area world `bc06f88`): Work in Progress 133 (Gallery Hall Unified World, 2720x1530, `out/work/integration14/received/r0041_i14_gallery_look.png`), Work in Progress 134 (Dig Camp Unified World, 2720x1530, `out/work/integration15/received/r0055_i15_camp.png`), Work in Progress 135 (Tomb Front Unified World, 2720x1530, `out/work/integration15/received/r0055_i15_front.png`), Work in Progress 136 (Entry Ramp Unified World, 2720x1530, `out/work/integration15/received/r0055_i15_ramp.png`), with `LOOK` (`Desert Tomb Expedition - R2 1B - 2720x1530.png`).
 
 ## Clock
 
@@ -887,11 +888,11 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/ruling_audit_and_gate_builder` (own machine): Task 30 (`db3e7c88`) DONE; running Task 31 (Full-World 13-Shot QA & Unified Gate Audit on `bc06f88`) to ~1:35 AM MT.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): Pillars & Treasury r2 (`7262362`) & World VFX Polish r1 (`4009d76`, pure `src/`, soft motes/webs/flames, 394/394 tests, dist-check PASS) DONE; idle ready.
-- `/root/king2_mpfb_figure_builder` (own machine): Full-World Integration Batch 14 (`3af754bb`, 8 done units, 452/452 tests, dist-check PASS) landed at `b0d81ad`; idle ready.
+- `/root/king2_mpfb_figure_builder` (own machine): Integration 14 DONE; running room-adjacency visibility culling (`agent/room-culling-perf` on `bc06f88`) to cut unseen-room triangle load, to ~1:40 AM MT.
 - `/root/king6_mpfb_figure_builder` (own machine): Burial Chamber r2 (`4448d1b`) & Tomb Corridors + Thresholds r1 (`91ccc7ac`, 6 portals + sconces, 4,639 tris, 2 draw calls, 392/392 tests) DONE; idle ready.
 - `/root/king3_mpfb_figure_builder` (own machine): Full-World Integration Batch 15 (`3b170b5c`, final 5 done units -> 100% unified 9-area world, 475/475 tests, dist-check PASS) landed at `bc06f88`; idle ready.
 - `/root/gallery_architecture_builder` (own machine): Gallery Arch f17 (`16164ee`) & Entry Ramp r2 (`017c43d`, organic flames, floor near 38.84 L*, 402/402 tests) DONE; idle ready.
-- `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; f16 (`d67d3eb`, walk PASS, rooms p3 31/31) verified; f17 (probe + hands/rooms on 14th landing) to ~1:05 AM MT.
+- `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; f17 (`b74a6d3`) hands p1 62/62 & frame probe (5.7M tris from camp, 1.9M interior); rooms p1 running, hands p2 queued.
 - `/root/king8_mpfb_figure_builder` (own machine): Dig Camp & Tomb Front r3 (`9388fc33`, 51,522 tris, 22 draw calls, 389/389 tests, clean cliffs & guardians) DONE; idle ready.
 - `/root/king4_mpfb_figure_builder` (own machine): Desert Horizon & 13-shot camera audit DONE; recording Preview 03 unified 9-area walk-through clip (`agent/preview03-unified-walk` on `bc06f88`) to ~1:40 AM MT.
 
@@ -1728,6 +1729,8 @@ none
   - 12:45 AM MT: landed Full-World Integration Batch 14 (3af754bb -> b0d81ad, 8 done units, 452/452 tests, dist-check PASS, 6/6 sha256); redeployed private working copy (unauth refused); updated Batch 15.
   - 12:45 AM MT: verified & inspected Task 30 (db3e7c88, 17s calibrated 6-torch Gallery pickup clip + scorpion.test 2720x1530, 2/2 sha256, DONE); prepared Status 68 (WIP 129-132, LOOK).
   - 12:59 AM MT: pruned 581.7 MB superseded PNGs/attach copies (-> 2.0G free); landed Integration 15 (3b170b5c -> bc06f88, 100% unified 9-area world, 475/475 tests, dist-check PASS); redeployed private copy (unauth refused); dispatched Task 31 & Preview 03.
+  - 1:02 AM MT: compaction, the seventieth; the picture check passed. Cut ~12:58 AM MT, Dec 4, right after Integration 15 (bc06f88) push & private deploy; card read whole first.
+  - 1:04 AM MT: reviewed Headset f17 (b74a6d3, emulator iwer 2.9.2 only: 5.7M tris camp / 1.9M interior); dispatched room-adjacency culling (agent/room-culling-perf) to king2; prepared Status 69 (WIP 133-136, LOOK).
 
 ## From planning (Dec 1, 2026)
 
