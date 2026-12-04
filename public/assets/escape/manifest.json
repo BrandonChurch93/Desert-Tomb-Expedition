@@ -1,0 +1,250 @@
+{
+  "unit": "escape",
+  "areaId": "9",
+  "builtBy": "blender",
+  "blenderVersion": "4.5.17 LTS",
+  "totals": {
+    "assets": 6,
+    "triangles": 7918,
+    "drawCalls": 6,
+    "glbMb": 0.673,
+    "textureMb": 12.792,
+    "emissive": false
+  },
+  "assets": [
+    {
+      "id": "fractured_lintels",
+      "description": "Fractured sandstone tomb lintels with carved star frieze relief (SR4 13a & Area 4)",
+      "glb": "fractured_lintels.glb",
+      "glbBytes": 111236,
+      "maps": {
+        "albedo": "maps/fractured_lintels_albedo.png",
+        "normal": "maps/fractured_lintels_normal.png",
+        "orm": "maps/fractured_lintels_orm.png",
+        "resolution": 1024,
+        "bytes": 2154282
+      },
+      "metrics": {
+        "triangles": 1158,
+        "vertices": 665,
+        "drawCalls": 1,
+        "emissive": false,
+        "aoMean": 0.4,
+        "roughnessMean": 0.558,
+        "metallicMean": 0.0
+      },
+      "bboxMeters": {
+        "min": [
+          -3.7937,
+          -3.6106,
+          -40.239
+        ],
+        "max": [
+          1.3166,
+          4.0947,
+          0.7948
+        ],
+        "size": [
+          5.1103,
+          7.7053,
+          41.0339
+        ]
+      }
+    },
+    {
+      "id": "falling_blocks",
+      "description": "Two-sided falling ceiling slab with indigo/gold star plaster and fractured limestone core (SR3 12)",
+      "glb": "falling_blocks.glb",
+      "glbBytes": 47908,
+      "maps": {
+        "albedo": "maps/falling_blocks_albedo.png",
+        "normal": "maps/falling_blocks_normal.png",
+        "orm": "maps/falling_blocks_orm.png",
+        "resolution": 1024,
+        "bytes": 2849358
+      },
+      "metrics": {
+        "triangles": 460,
+        "vertices": 236,
+        "drawCalls": 1,
+        "emissive": false,
+        "aoMean": 0.365,
+        "roughnessMean": 0.598,
+        "metallicMean": 0.001
+      },
+      "bboxMeters": {
+        "min": [
+          -0.5906,
+          -0.5,
+          -0.5
+        ],
+        "max": [
+          0.5624,
+          0.5,
+          0.5
+        ],
+        "size": [
+          1.153,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "broken_pillar_drums",
+      "description": "Cracked and spalled sandstone pillar drums with scattered rubble chips (SR3 12 & Area 4)",
+      "glb": "broken_pillar_drums.glb",
+      "glbBytes": 75116,
+      "maps": {
+        "albedo": "maps/broken_pillar_drums_albedo.png",
+        "normal": "maps/broken_pillar_drums_normal.png",
+        "orm": "maps/broken_pillar_drums_orm.png",
+        "resolution": 1024,
+        "bytes": 3153212
+      },
+      "metrics": {
+        "triangles": 748,
+        "vertices": 390,
+        "drawCalls": 1,
+        "emissive": false,
+        "aoMean": 0.719,
+        "roughnessMean": 0.617,
+        "metallicMean": 0.0
+      },
+      "bboxMeters": {
+        "min": [
+          -3.3785,
+          -3.8037,
+          -96.4189
+        ],
+        "max": [
+          3.9836,
+          -2.1138,
+          -44.2798
+        ],
+        "size": [
+          7.3621,
+          1.6899,
+          52.1391
+        ]
+      }
+    },
+    {
+      "id": "doorway_masonry",
+      "description": "Collapsing Tomb Front doorway boulder heap (~22 sculpted blocks) and 2 court boulders (SR4 13a)",
+      "glb": "doorway_masonry.glb",
+      "glbBytes": 219600,
+      "maps": {
+        "albedo": "maps/doorway_masonry_albedo.png",
+        "normal": "maps/doorway_masonry_normal.png",
+        "orm": "maps/doorway_masonry_orm.png",
+        "resolution": 1024,
+        "bytes": 1860964
+      },
+      "metrics": {
+        "triangles": 2144,
+        "vertices": 1120,
+        "drawCalls": 1,
+        "emissive": false,
+        "aoMean": 0.351,
+        "roughnessMean": 0.448,
+        "metallicMean": 0.0
+      },
+      "bboxMeters": {
+        "min": [
+          -1.8544,
+          -1.4121,
+          -0.5
+        ],
+        "max": [
+          3.497,
+          1.5367,
+          9.6047
+        ],
+        "size": [
+          5.3513,
+          2.9488,
+          10.1047
+        ]
+      }
+    },
+    {
+      "id": "sand_mounds",
+      "description": "Wind-rippled sand-avalanche floor cones and Tomb Front doorway avalanche drift (SR3 12 & SR4 13a)",
+      "glb": "sand_mounds.glb",
+      "glbBytes": 30076,
+      "maps": {
+        "albedo": "maps/sand_mounds_albedo.png",
+        "normal": "maps/sand_mounds_normal.png",
+        "orm": "maps/sand_mounds_orm.png",
+        "resolution": 1024,
+        "bytes": 2399774
+      },
+      "metrics": {
+        "triangles": 1248,
+        "vertices": 674,
+        "drawCalls": 1,
+        "emissive": false,
+        "aoMean": 0.577,
+        "roughnessMean": 0.591,
+        "metallicMean": 0.0
+      },
+      "bboxMeters": {
+        "min": [
+          -3.2938,
+          -3.5,
+          -95.9266
+        ],
+        "max": [
+          3.7361,
+          0.36,
+          4.5424
+        ],
+        "size": [
+          7.0299,
+          3.86,
+          100.4691
+        ]
+      }
+    },
+    {
+      "id": "doorway_frame",
+      "description": "Fractured sandstone doorway jambs and split cavetto headers for Gallery exit and Tomb Front",
+      "glb": "doorway_frame.glb",
+      "glbBytes": 221368,
+      "maps": {
+        "albedo": "maps/doorway_frame_albedo.png",
+        "normal": "maps/doorway_frame_normal.png",
+        "orm": "maps/doorway_frame_orm.png",
+        "resolution": 1024,
+        "bytes": 996268
+      },
+      "metrics": {
+        "triangles": 2160,
+        "vertices": 1120,
+        "drawCalls": 1,
+        "emissive": false,
+        "aoMean": 0.339,
+        "roughnessMean": 0.427,
+        "metallicMean": 0.0
+      },
+      "bboxMeters": {
+        "min": [
+          -2.2645,
+          -3.5014,
+          -70.9664
+        ],
+        "max": [
+          2.2562,
+          4.0441,
+          0.6882
+        ],
+        "size": [
+          4.5207,
+          7.5455,
+          71.6547
+        ]
+      }
+    }
+  ]
+}

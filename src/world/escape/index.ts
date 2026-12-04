@@ -24,6 +24,10 @@ import {
   type EscapeTier,
 } from './spec';
 import { createEscapeTextureAtlas } from './textures';
+import {
+  upgradeEscapeUnitInBrowser,
+  type LoadedEscapeHeroAsset,
+} from './heroLoader';
 
 const DEG2RAD = Math.PI / 180;
 const SHIMMER_STREAM = hashString('escape.daylight.shimmer');
@@ -50,6 +54,7 @@ export interface EscapeUnitResult {
   readonly doorwayHeapMesh: THREE.Mesh;
   readonly daylightShaftOuterMesh: THREE.Mesh;
   readonly daylightShaftCoreMesh: THREE.Mesh;
+  readonly escapeReady: Promise<LoadedEscapeHeroAsset[]>;
   readonly setEscapeProgress: (p: number) => void;
   readonly getEscapeProgress: () => number;
   readonly setActive: (active: boolean) => void;
@@ -301,7 +306,27 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     meshes: geom.meshes.length,
   };
 
+  let disposed = false;
+  const heroDisposables: LoadedEscapeHeroAsset[] = [];
+  const escapeReady = upgradeEscapeUnitInBrowser(
+    {
+      group,
+      brokenLintelsMesh: geom.brokenLintelsMesh,
+      ceilingChunksMesh: geom.ceilingChunksMesh,
+      rubbleBlocksMesh: geom.rubbleBlocksMesh,
+      doorwayHeapMesh: geom.doorwayHeapMesh,
+      sandConesMesh: geom.sandConesMesh,
+    },
+    { isDisposed: () => disposed },
+  ).then((loaded) => {
+    heroDisposables.push(...loaded);
+    return loaded;
+  });
+
   const dispose = (): void => {
+    disposed = true;
+    for (const h of heroDisposables) h.dispose();
+    heroDisposables.length = 0;
     for (const d of geom.disposables) d.dispose();
     materials.dispose();
     atlas.dispose();
@@ -319,6 +344,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     doorwayHeapMesh: geom.doorwayHeapMesh,
     daylightShaftOuterMesh: geom.daylightShaftOuterMesh,
     daylightShaftCoreMesh: geom.daylightShaftCoreMesh,
+    escapeReady,
     setEscapeProgress,
     getEscapeProgress: () => progress,
     setActive,
@@ -329,6 +355,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
   };
 }
 
+export * from './heroLoader';
 export {
   ESCAPE_AREA_ID,
   ESCAPE_BOUNDS,
