@@ -14,13 +14,13 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Quality check: not reached
 - Wake-up: paused at 3:41 PM MT on blocked turns; resume returned 409 RUN_ATTRIBUTION_UNAVAILABLE at 8:50 PM MT (`5dbbe003-4439-49f4-8420-344b8c6a1a21`); manager told; builders' reports wake turns.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) Next turn: review King 5, giant scorpion, MPFB hands, arch f15, kings 2/3/6/7, headset f14, and Task 26.
+  - (1) Next turn: review Task 26 (8/8 kings hall), Scorpion r2, MPFB hands, Hero Mask, Hero Tools, Burial Chamber, arch f15, King 2 f18, King 7 r19, headset f14.
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (4) Reports read against their commits, newest: the bay's (`b4fecd8`, `e89c9d5`), the audit's (`c853208`), the walk helper's (`bbfeb1b`), the kings' (`3c90bb8`, `012e15c`, `daf60e6`, `29cd7e0`), the architecture's (`6d23832`), the headset's (`9fc9382`).
   - (5) The walk helper's ten open points: ruled on by the lead, or mailed to the manager where a rule of addendum 006 is the manager's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Whether the steps before the cards of 12:48, 1:00, 1:17, 1:29, 6:41 and 9:37 AM MT ran before or after their cuts: looked up in the chat's record.
-  - (11) The sixtieth status: the last message of its turn, with the clock's tick, by 10:45 PM MT (30 minutes after the fifty-ninth's tick) and no sooner than 10:25 PM MT.
+  - (11) The sixty-first status: the last message of its turn, with the clock's tick, by 11:04 PM MT (30 minutes after the sixtieth's tick) and no sooner than 10:44 PM MT.
   - (14) MPFB figures, 60 min each to ~9:55 PM MT: King 6 (f15), King 2 (f16, eye 0.164 d ruled), King 3 (r20, spear kept), King 7 (r17); next kings 4, 5, 8, mask `T-F`.
   - (16) Gallery architecture: follow-up 13 to ~9:55 PM MT from `36fff1a`: lift soffits, ceiling/beams, right wall, far floor; gently lower plinth fronts, left wall; fix 3 dark lump edges; bake after maps.
   - (17) Kept, not yet shown to Brandon: the bay's flame close and King 1 close of follow-up 27, King 2's face and world still, King 6's world still, closes of Kings 3 and 7, the architecture's broken plinth, older ones.
@@ -378,6 +378,7 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
   - `Desert Tomb Expedition - Look Pick - 2720x1530.png`: Brandon's own look pick, the picture `LOOK` of `keys`, the approved file with not a byte changed (MEASURED: its sha256 is the one in the config), 7,212,015 bytes. It went out as a copy from `out/work/status/`.
   - `Desert Tomb Expedition - Delivery Test 01 - Look Pick Push-In - 1920x1080.mp4`: a 6-second push-in made from that picture with `ffmpeg`, 180 frames at 30 a second, 5,094,459 bytes as made. It proves that a delivered message carries an attached picture and an attached video.
 - Status 59 (Dec 3, 2026, 10:14 PM MT): `Work in Progress 101` (Gallery Hall, 7 MPFB kings + light shafts, `d33a87a`), `R2 1B` (`LOOK`), `Work in Progress 102` (King 4 in world), `Work in Progress 103` (King 8 in world), `Preview 02` (Blockout Walk).
+- Status 60 (Dec 3, 2026, 10:34 PM MT): `Work in Progress 104` (Gallery Hall, 7 MPFB kings + light shafts, `d33a87a`), `R2 1B` (`LOOK`), `Work in Progress 105` (King 5 final king in world, `91bca6b`), `Work in Progress 106` (Kings 7, 6, 3 in world, `d1a8664`), `Preview 02` (Blockout Walk).
 
 ## Clock
 
@@ -390,7 +391,7 @@ Quality clock of Desert Tomb Expedition, Dec 3, 2026, 8:54 PM MT
 - Project's score: none yet. No unit has been judged. The aim is 9, the minimum 7.
 - Lowest unit: none yet.
 - Build time, measured only, with no cap: Phase 0: 3.47 h, Phase 2: 1.07 h, Phase 3: 16.71 h.
-- Last status: Dec 3, 2026, 10:14 PM MT (Status 59)
+- Last status: Dec 3, 2026, 10:34 PM MT (Status 60)
 - This tick added 0.0 minutes to the quality clock and 0.0 minutes to the build time (no tick for 341 minutes, more than 60: no task is taken to have been running, nothing counted).
 ```
 
@@ -844,7 +845,7 @@ none
 
 ## Open items
 
-- The lead's disk: 20 GB, 2,290 MB free at 8:59 PM MT, Dec 3 (manager told); `work.freeDiskGb` is 10: heavy work on helpers' machines; planning folders never removed.
+- The lead's disk: 20 GB, 544 MB free at 10:39 PM MT, Dec 3 after clearing 540 MB caches/old status copies (manager told); heavy work on helpers; planning folders untouched.
 - The picture generator's row of `ASSETS.md` holds UNKNOWN ("Tool record"). If it still does when a review stop is first delivered, the block of that stop names it in one line, with no question.
 - Addendum 006, rule 14: the walk table's rows of its rules 11 and 12, and the check of cues never bought, stand on `agent/walk-cues-006` (`bbfeb1b`), not on `main`; open until that branch is read and taken.
 - Addendum 006, rule 16: each status until the bay is whole shows the bay's newest still at the look view with `LOOK` as a file of its own, named work in progress, and says in one line what is missing.
@@ -885,12 +886,12 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): King 7 of `T-E`, MPFB route; `agent/king7-mpfb` at `abd59f5` (never merged); round 19 to ~11:12 PM MT (flush lid border, gold facets).
 - `/root/king2_mpfb_figure_builder` (own machine): King 2 of `T-D`, MPFB route; `agent/king2-mpfb` at `e1e570f` (never merged); follow-up 18 to ~11:18 PM MT (merge main, 4th line, arm contrast).
-- `/root/king6_mpfb_figure_builder` (own machine): King 6 of `T-E`, MPFB route; `agent/king6-mpfb` at `f816d82` (never merged); follow-up 16 to ~10:38 PM MT (moustache, lids, crown, bay1 prune).
-- `/root/king3_mpfb_figure_builder` (own machine): King 3 of `T-D`, MPFB route; `agent/king3-mpfb` at `e523cc5` (never merged); round 21 to ~10:37 PM MT (flat collar, gold, blade bands).
-- `/root/gallery_architecture_builder` (own machine): gallery architecture; `agent/gallery-architecture` at `aac8e06` (never merged); follow-up 15 to ~10:58 PM MT (far ceiling/soffits, L/R wall balance).
+- `/root/king6_mpfb_figure_builder` (own machine): King 6 f16 (`d1a8664`) done; pivoting to Burial Chamber & Sarcophagus (`SR2 10`) on `agent/burial-blender` to ~11:36 PM MT.
+- `/root/king3_mpfb_figure_builder` (own machine): King 3 r21 (`8e6a154`) done; pivoting to Hero Golden Pharaoh Mask (`SR1 Anchor Mask`, MPFB base) on `agent/mask-blender` to ~11:28 PM MT.
+- `/root/gallery_architecture_builder` (own machine): gallery architecture; `agent/gallery-architecture` at `aa8488a` (never merged, ceiling/soffits on LOOK); follow-up 16 to ~11:42 PM MT (right wall/far floor).
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; `agent/headset-session` at `662971f`; follow-up 14 to ~10:50 PM MT (merge 10th landing, seal/rooms/walk records).
-- `/root/king8_mpfb_figure_builder` (own machine): hero giant scorpion on `agent/scorpion-blender` at `9995623` (never merged, 15,940 instanced tris); round 2 to ~11:20 PM MT (world pose, obsidian chitin).
-- `/root/king4_mpfb_figure_builder` (own machine): King 5 (`T-E`, right 4, final king) on `agent/king5-mpfb` at `e33b814` (never merged); round 2 to ~11:18 PM MT (rosette relief, scepter fit).
+- `/root/king8_mpfb_figure_builder` (own machine): hero giant scorpion on `agent/scorpion-blender` at `3671c2b` (never merged, 15,996 instanced tris); round 3 to ~11:42 PM MT (world chitin sheen).
+- `/root/king4_mpfb_figure_builder` (own machine): King 5 r2 (`91bca6b`) done; pivoting to hero interactive tools (torch, pry bar, solar disc) on `agent/tools-blender` to ~11:32 PM MT.
 
 ## Rounds
 
@@ -1677,6 +1678,11 @@ none
   - 10:13 PM MT: redeployed private working copy from d33a87a (unauth refused); dispatched Task 26 and King 7 r19 (10/10 active); prepared Status 59 (WIP 101-103, LOOK, Preview 02).
   - 10:17 PM MT: verified & inspected King 5 r1 (e33b814, 8th/final MPFB king, 39,160 tris) and King 2 f17 (e1e570f, 6/6 sha256 match); supplied r2/f18 and updated Task 26 to join 8/8 kings.
   - 10:19 PM MT: verified & inspected hero giant scorpion r1 (9995623, 15,940 instanced tris, 3/3 sha256 match); supplied r2 to fix splayed world pose and darken chitin/knees/stinger.
+  - 10:25 PM MT: verified & inspected King 3 r21 (8e6a154, planes 0.516 vs 0.519, fine 0.280 vs 0.277, 4/4 sha256 match, DONE); pivoted builder to Hero Golden Pharaoh Mask (agent/mask-blender); updated Task 26.
+  - 10:29 PM MT: verified & inspected King 5 r2 (91bca6b, C1 scepter + deeper rosettes, 2/2 sha256 match, DONE); pivoted builder to hero tools (agent/tools-blender); affirmed mask approved targets.
+  - 10:32 PM MT: verified & inspected King 6 f16 (d1a8664, sculpted moustache, lid rims, crown grain, 4/4 sha256 match, DONE); pivoted builder to Burial Chamber (agent/burial-blender); updated Task 26.
+  - 10:33 PM MT: prepared Status 60 (WIP 104-106: hall + King 5 final king + Kings 7/6/3, LOOK, Preview 02); all 8 kings built, 10/10 builders running on 8-king join, scorpion, hands, mask, tools, burial.
+  - 10:39 PM MT: read step.py remove whole; cleared 540 MB duplicate status copies and npm/pip/browser caches (544 MB free; planning untouched); verified Scorpion r2 (3671c2b) & arch f15 (aa8488a), supplied r3/f16.
 
 ## From planning (Dec 1, 2026)
 
