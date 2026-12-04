@@ -103,10 +103,102 @@ function loadGltf(loader: GLTFLoader, url: string): Promise<THREE.Group> {
   });
 }
 
+function createFootDustTexture(): THREE.DataTexture {
+  const size = 64;
+  const data = new Uint8Array(size * size * 4);
+  const half = (size - 1) * 0.5;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const dx = (x - half) / half;
+      const dy = (y - half) / half;
+      const r2 = dx * dx + dy * dy;
+      const a = r2 >= 1 ? 0 : Math.pow(1 - r2, 2.1);
+      const idx = (y * size + x) * 4;
+      data[idx] = 214;     // pale warm-neutral tomb sand dust R
+      data[idx + 1] = 194; // G
+      data[idx + 2] = 160; // B
+      data[idx + 3] = Math.round(a * 255);
+    }
+  }
+  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function buildFootDustPoints(): { points: THREE.Points; geo: THREE.BufferGeometry; mat: THREE.PointsMaterial; tex: THREE.DataTexture } {
+  // Deterministic soft billowing sand puffs around the 8 splayed scorpion foot contacts (S09)
+  const footZones: ReadonlyArray<readonly [number, number]> = [
+    [-1.62, 1.38], [1.62, 1.38],
+    [-1.98, 0.42], [1.98, 0.42],
+    [-1.96, -0.58], [1.96, -0.58],
+    [-1.56, -1.48], [1.56, -1.48],
+  ];
+  const perFoot = 24;
+  const underCount = 28;
+  const total = footZones.length * perFoot + underCount;
+  const positions = new Float32Array(total * 3);
+
+  // Deterministic Lehmer PRNG (no Math.random)
+  let s = 13374219;
+  const next = () => {
+    s = (s * 48271) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+
+  let p = 0;
+  for (const [fx, fz] of footZones) {
+    for (let i = 0; i < perFoot; i++) {
+      const angle = next() * Math.PI * 2;
+      const rad = 0.06 + Math.pow(next(), 0.72) * 0.62;
+      const height = 0.05 + Math.pow(next(), 1.35) * 0.44;
+      positions[p * 3] = fx + Math.cos(angle) * rad;
+      positions[p * 3 + 1] = height;
+      positions[p * 3 + 2] = fz + Math.sin(angle) * rad;
+      p++;
+    }
+  }
+  // Low ground dust haze drifting under the body and claws
+  for (let i = 0; i < underCount; i++) {
+    positions[p * 3] = (next() * 2 - 1) * 2.15;
+    positions[p * 3 + 1] = 0.04 + next() * 0.24;
+    positions[p * 3 + 2] = (next() * 2 - 1) * 1.45;
+    p++;
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geo.computeBoundingBox();
+  geo.computeBoundingSphere();
+
+  const tex = createFootDustTexture();
+  const mat = new THREE.PointsMaterial({
+    name: 'scorpion_foot_dust_fx_mat',
+    map: tex,
+    color: new THREE.Color(0xdcc8a6),
+    size: 0.68,
+    sizeAttenuation: true,
+    transparent: true,
+    opacity: 0.30,
+    depthWrite: false,
+    blending: THREE.NormalBlending,
+  });
+
+  const points = new THREE.Points(geo, mat);
+  points.name = 'scorpion_foot_dust_fx';
+  points.frustumCulled = true;
+  const dustStandIn = isPartStandIn('scorpion.giant-scorpion-dust-fx');
+  points.userData.unit = 'scorpion';
+  points.userData.partId = 'scorpion.giant-scorpion-dust-fx';
+  points.userData.isStandIn = dustStandIn;
+  points.userData.standin = dustStandIn;
+  return { points, geo, mat, tex };
+}
+
 /**
- * Loads the Blender-built hero scorpion GLB and baked 1024x1024 PBR maps,
+ * Loads the Blender-built hero scorpion GLB and baked PBR maps,
  * then swaps every matching mesh in `root` to the sculpted hero geometry and
- * obsidian-black chitin PBR material (zero emissive, isStandIn = false).
+ * obsidian-black chitin PBR material (zero emissive; stand-in flag from parts register).
  */
 export async function loadScorpionHeroIntoRig(
   root: THREE.Object3D,
@@ -148,26 +240,27 @@ export async function loadScorpionHeroIntoRig(
     }
   });
 
-  // Zero-emissive cool obsidian / blue-black chitin (Round 2 Take 2: broad soft highlights, cool blue-black grazing,
-  // dry matte pale dust on upper faces & joints, ZERO untinted clearcoat warm reflection, ZERO sharp glitter/sparkle).
+  // Zero-emissive cool obsidian / blue-black chitin (Round 2 Take 3: smooth satin obsidian with broad soft
+  // cool-tinted highlights, cool blue-black grazing sheen, bright matte pale dust on upper faces & joints,
+  // ZERO untinted clearcoat warm reflection, ZERO glitter/sparkle).
   const material = new THREE.MeshPhysicalMaterial({
     name: 'scorpion_hero_chitin_pbr',
     map: albedo,
     normalMap: normal,
-    normalScale: new THREE.Vector2(0.60, 0.60),
+    normalScale: new THREE.Vector2(0.75, 0.75),
     aoMap: orm,
-    aoMapIntensity: 0.78,
+    aoMapIntensity: 0.68,
     roughnessMap: orm,
     roughness: 1.0,
     metalnessMap: orm,
     metalness: 1.0,
-    ior: 1.48,
+    ior: 1.50,
     clearcoat: 0.0,
-    sheen: 0.44,
-    sheenColor: new THREE.Color(0x466b96),
-    sheenRoughness: 0.50,
-    specularIntensity: 0.78,
-    specularColor: new THREE.Color(0x9ec6ff),
+    sheen: 0.72,
+    sheenColor: new THREE.Color(0x5d89c4),
+    sheenRoughness: 0.32,
+    specularIntensity: 1.0,
+    specularColor: new THREE.Color(0x96c4ff),
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0,
   });
@@ -192,7 +285,15 @@ export async function loadScorpionHeroIntoRig(
     swappedMeshes += 1;
   });
 
-  const textures = [albedo, normal, orm] as const;
+  // Attach single-draw-call foot dust FX (scorpion.giant-scorpion-dust-fx, total draw calls = 35 <= 35)
+  const existingDust = root.getObjectByName('scorpion_foot_dust_fx');
+  if (existingDust) {
+    root.remove(existingDust);
+  }
+  const footDust = buildFootDustPoints();
+  root.add(footDust.points);
+
+  const textures = [albedo, normal, orm, footDust.tex] as const;
 
   return {
     geometries,
@@ -200,6 +301,9 @@ export async function loadScorpionHeroIntoRig(
     textures,
     swappedMeshes,
     dispose: () => {
+      root.remove(footDust.points);
+      footDust.geo.dispose();
+      footDust.mat.dispose();
       for (const geo of geometries.values()) {
         geo.dispose();
       }
