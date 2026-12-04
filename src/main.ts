@@ -115,6 +115,9 @@ async function start() {
     engine.clock.takeOver();
     await Promise.all([
       engine.blockout?.galleryUnit?.bay1Ready,
+      engine.blockout?.scorpionRig?.heroReady,
+      engine.blockout?.handsPair?.handsReady,
+      engine.blockout?.heroToolsReady,
       engine.blockout?.campUnit?.assetsReady,
       engine.blockout?.frontUnit?.assetsReady,
       engine.blockout?.rampUnit?.assetsReady,

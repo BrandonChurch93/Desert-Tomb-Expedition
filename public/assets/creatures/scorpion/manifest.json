@@ -1,0 +1,99 @@
+{
+  "asset": "hero_giant_scorpion",
+  "version": 1,
+  "glb": "scorpion.glb",
+  "textures": {
+    "albedo": "scorpion_albedo.png",
+    "normal": "scorpion_normal.png",
+    "orm": "scorpion_orm.png"
+  },
+  "textureResolution": 1024,
+  "textureDiskMB": 1.949,
+  "glbDiskMB": 0.404,
+  "uniqueTriangles": 10830,
+  "instancedTriangles": 15996,
+  "drawCalls": 34,
+  "emissive": false,
+  "parts": {
+    "scorpion_carapace": {
+      "triangles": 3052,
+      "instances": 1
+    },
+    "scorpion_eyes": {
+      "triangles": 760,
+      "instances": 1
+    },
+    "scorpion_chelicera_jaw_L": {
+      "triangles": 116,
+      "instances": 1
+    },
+    "scorpion_chelicera_jaw_R": {
+      "triangles": 116,
+      "instances": 1
+    },
+    "scorpion_tail_mesh_0": {
+      "triangles": 388,
+      "instances": 1
+    },
+    "scorpion_tail_mesh_1": {
+      "triangles": 388,
+      "instances": 1
+    },
+    "scorpion_tail_mesh_2": {
+      "triangles": 388,
+      "instances": 1
+    },
+    "scorpion_tail_mesh_3": {
+      "triangles": 388,
+      "instances": 1
+    },
+    "scorpion_tail_mesh_4": {
+      "triangles": 388,
+      "instances": 1
+    },
+    "scorpion_telson_mesh": {
+      "triangles": 300,
+      "instances": 1
+    },
+    "scorpion_claw_upper_mesh_L": {
+      "triangles": 336,
+      "instances": 1
+    },
+    "scorpion_claw_forearm_mesh_L": {
+      "triangles": 254,
+      "instances": 1
+    },
+    "scorpion_claw_palm_mesh_L": {
+      "triangles": 1044,
+      "instances": 1
+    },
+    "scorpion_claw_movable_mesh_L": {
+      "triangles": 270,
+      "instances": 1
+    },
+    "scorpion_claw_upper_mesh_R": {
+      "triangles": 336,
+      "instances": 1
+    },
+    "scorpion_claw_forearm_mesh_R": {
+      "triangles": 254,
+      "instances": 1
+    },
+    "scorpion_claw_palm_mesh_R": {
+      "triangles": 1044,
+      "instances": 1
+    },
+    "scorpion_claw_movable_mesh_R": {
+      "triangles": 270,
+      "instances": 1
+    },
+    "scorpion_leg_femur_mesh": {
+      "triangles": 350,
+      "instances": 8
+    },
+    "scorpion_leg_tibia_mesh": {
+      "triangles": 388,
+      "instances": 8
+    }
+  }
+}
