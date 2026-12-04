@@ -1546,6 +1546,8 @@ export class Engine {
         m.bridgeOilBasinLit = true;
         m.bridgeFarBowlsLit = true;
         m.keyRoomWallTorchesLit = [true, true];
+        // The hall's far door stands shut in its own picture (P04) and open for the rooms beyond it
+        if (view !== 'vfx.pillars') m.pillarsFarDoorOpenProgress = 1;
         this.syncBlockoutVisuals();
         this.setCamera([...spec.p], [...spec.lookAt], spec.vfovDeg);
         const r = this.drawBlockoutFrame(true);
