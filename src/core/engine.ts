@@ -1026,18 +1026,18 @@ export class Engine {
     const torchRoot = torchAsset.root;
     handsPair.left.toolMount.add(torchRoot);
     torchRoot.visible = true;
-    // Leather grip center on torch.glb is Y = -0.0525; +0.052 seats leather wrap dead-center inside left fist
-    torchRoot.position.set(0, 0.052, 0);
-    torchRoot.rotation.set(-0.20, 0.0, 0.08);
+    // Leather grip center on torch.glb is Y = -0.0525; (-0.010, +0.044, -0.006) seats leather wrap dead-center inside left fist
+    torchRoot.position.set(-0.010, 0.044, -0.006);
+    torchRoot.rotation.set(-0.18, 0.0, 0.08);
     torchAsset.update(timeS, true);
 
     const prybarRoot = toolMeshes.get('prybar');
     if (prybarRoot) {
       handsPair.right.toolMount.add(prybarRoot);
       prybarRoot.visible = true;
-      // Black cord wrap center on prybar.glb is Y = -0.0135; +0.014 seats cord wrap dead-center inside right fist
-      prybarRoot.position.set(0, 0.014, 0);
-      prybarRoot.rotation.set(-0.24, -0.35, -0.10);
+      // Black cord wrap center on prybar.glb is Y = -0.0135; +0.005 X seats cord wrap flush against curled index/middle/thumb
+      prybarRoot.position.set(0.005, 0.014, -0.008);
+      prybarRoot.rotation.set(-0.22, -0.35, -0.10);
     }
 
     handsPair.root.visible = true;
@@ -1079,11 +1079,11 @@ export class Engine {
     const wristPitchR = Math.sin(w * 0.5 + Math.PI + 0.2) * 0.055;
     const wristRollR = Math.cos(w * 0.5 + Math.PI) * 0.038;
 
-    // Frame both hands, full lit torch (grip through flame + smoke), and forged pry bar cleanly inside 16:9
-    handsPair.left.root.position.set(-0.23 + swayX, -0.21 + bob * 0.85, -0.58);
+    // Frame both hands (with wrists/cuffs), full lit torch (grip through flame + smoke), and forged pry bar cleanly inside 16:9
+    handsPair.left.root.position.set(-0.24 + swayX, -0.245 + bob * 0.85, -0.74);
     handsPair.left.root.rotation.set(0.14 + wristPitchL, 0.24, -0.12 + wristRollL);
 
-    handsPair.right.root.position.set(0.23 + swayX, -0.16 + bob, -0.56);
+    handsPair.right.root.position.set(0.24 + swayX, -0.18 + bob, -0.64);
     handsPair.right.root.rotation.set(0.14 + wristPitchR, -0.24, 0.12 + wristRollR);
 
     torchAsset.update(PHASE3_STILL_TICK / this.config.clock.tickHz + phaseS, true);
@@ -1100,8 +1100,11 @@ export class Engine {
 
     if (this.carriedTorchActive && this.carriedTorchLight) {
       if (this.blockout && this.mountedToolsInHands) {
-        // Place the carried firelight right at the lit torch flame so hands, brass ferrule, and pry bar receive true directional torchlight
+        // Place the carried firelight at the flame tip nudged slightly inward/toward-camera so firelight wraps cleanly
+        // across the camera-facing burlap basket, brass ferrule, both hands, and forged steel pry bar
         this.blockout.torchAsset.flameTipAnchor.getWorldPosition(this.carriedTorchLight.position);
+        const camOffset = new THREE.Vector3(0.14, 0.02, 0.18).applyQuaternion(this.camera.quaternion);
+        this.carriedTorchLight.position.add(camOffset);
       } else {
         const p = this.camera.position;
         this.carriedTorchLight.position.set(
@@ -1301,8 +1304,8 @@ export class Engine {
     if (torchHeld && torchAsset.root.parent !== handsPair.left.toolMount) {
       handsPair.left.setGrip('torch');
       handsPair.left.toolMount.add(torchAsset.root);
-      torchAsset.root.position.set(0, 0.052, 0);
-      torchAsset.root.rotation.set(-0.2, 0.0, 0.08);
+      torchAsset.root.position.set(-0.010, 0.044, -0.006);
+      torchAsset.root.rotation.set(-0.18, 0.0, 0.08);
     } else if (!torchHeld && torchAsset.root.parent === handsPair.left.toolMount) {
       handsPair.left.setGrip('relaxed');
       toolsGroup.add(torchAsset.root);
@@ -1313,8 +1316,8 @@ export class Engine {
       if (prybarHeld && prybarRoot.parent !== handsPair.right.toolMount) {
         handsPair.right.setGrip('prybar');
         handsPair.right.toolMount.add(prybarRoot);
-        prybarRoot.position.set(0, 0.014, 0);
-        prybarRoot.rotation.set(-0.24, -0.35, -0.1);
+        prybarRoot.position.set(0.005, 0.014, -0.008);
+        prybarRoot.rotation.set(-0.22, -0.35, -0.1);
       } else if (!prybarHeld && prybarRoot.parent === handsPair.right.toolMount) {
         handsPair.right.setGrip('relaxed');
         toolsGroup.add(prybarRoot);

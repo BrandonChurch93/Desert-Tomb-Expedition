@@ -280,9 +280,9 @@ def make_resin_linen_mat(name="mat_resin_linen"):
 
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.20
-    ramp.color_ramp.elements[0].color = (0.095, 0.068, 0.038, 1.0)
+    ramp.color_ramp.elements[0].color = (0.145, 0.102, 0.056, 1.0)
     ramp.color_ramp.elements[1].position = 0.80
-    ramp.color_ramp.elements[1].color = (0.255, 0.195, 0.118, 1.0)
+    ramp.color_ramp.elements[1].color = (0.345, 0.265, 0.162, 1.0)
     nt.links.new(mix_tex.outputs["Result"], ramp.inputs["Fac"])
 
     # Charred blackened top rim (Z in 0.335..0.372)
@@ -422,9 +422,9 @@ def make_dark_cord_mat(name="mat_dark_cord"):
 
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.2
-    ramp.color_ramp.elements[0].color = (0.015, 0.014, 0.014, 1.0)
+    ramp.color_ramp.elements[0].color = (0.006, 0.006, 0.006, 1.0)
     ramp.color_ramp.elements[1].position = 0.8
-    ramp.color_ramp.elements[1].color = (0.044, 0.040, 0.036, 1.0)
+    ramp.color_ramp.elements[1].color = (0.019, 0.017, 0.016, 1.0)
     nt.links.new(wave.outputs["Fac"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
 

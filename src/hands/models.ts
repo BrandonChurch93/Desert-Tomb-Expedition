@@ -281,9 +281,9 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
 
   const outerPlanes: THREE.BufferGeometry[] = [];
   for (let i = 0; i < 4; i++) {
-    const p = new THREE.PlaneGeometry(0.132, 0.205);
+    const p = new THREE.PlaneGeometry(0.128, 0.190);
     const tiltX = i % 2 === 0 ? 0.05 : -0.04;
-    transformGeometry(p, [0, 0.095, 0], [tiltX, (i * Math.PI) / 4, 0]);
+    transformGeometry(p, [0, 0.090, 0], [tiltX, (i * Math.PI) / 4, 0]);
     outerPlanes.push(p);
   }
   const outerFlameMesh = new THREE.Mesh(mergeGeometries(outerPlanes), materials.flameOuter);
@@ -339,6 +339,10 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   const flickerStream = hashString('hands.torch.flicker');
   const update = (timeSeconds: number, lit = true): void => {
     flameGroup.visible = lit;
+    outerFlameMesh.visible = lit;
+    coreFlameMesh.visible = lit;
+    // Rising smoke plume appears once the torch is actively burning (t > 0), keeping unlit/initial crate bounds compact
+    smokePlumeMesh.visible = lit && timeSeconds > 0;
     if (!lit) {
       light.intensity = 0;
       materials.emberGlow.emissiveIntensity = 0;
