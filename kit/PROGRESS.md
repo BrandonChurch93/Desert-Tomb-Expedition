@@ -887,7 +887,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): Pillars & Treasury r2 (`7262362`) & World VFX Polish r1 (`4009d76`, pure `src/`, soft motes/webs/flames, 394/394 tests, dist-check PASS) DONE; idle ready.
 - `/root/king2_mpfb_figure_builder` (own machine): Blade Bridge & Key Room r2 (`48b9a45c`) DONE; building Full-World Integration 14 (`agent/world-integration-14`, 8 done units on `cb75137`) to ~1:10 AM MT.
-- `/root/king6_mpfb_figure_builder` (own machine): Burial Chamber r2 (`4448d1b`, 5,148 tris, 9.34 MB, 397/397 tests) DONE; pivoting to Tomb Corridors & Thresholds (`agent/corridors-blender`) to ~12:45 AM MT.
+- `/root/king6_mpfb_figure_builder` (own machine): Burial Chamber r2 (`4448d1b`) & Tomb Corridors + Thresholds r1 (`91ccc7ac`, 6 portals + sconces, 4,639 tris, 2 draw calls, 392/392 tests) DONE; idle ready.
 - `/root/king3_mpfb_figure_builder` (own machine): Hero Mask r2 (`d0be1d6`) & Burial Mummy + Offering Mounds r1 (`a7fe260`, 17,734 tris, 396/396 tests, added to Integration 14) DONE; idle ready.
 - `/root/gallery_architecture_builder` (own machine): Entry Ramp r1 (`17f74df`, 1,958 tris, 395/395 tests) verified; r2 polish on `agent/ramp-corridors-blender` to ~12:50 AM MT.
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; f16 (`d67d3eb`, walk PASS, rooms p3 31/31) verified; f17 (probe + hands/rooms on 14th landing) to ~1:05 AM MT.
@@ -1722,6 +1722,7 @@ none
   - 12:26 AM MT: compaction, the sixty-ninth; the picture check passed. Cut ~12:23 AM MT, Dec 4, right after Ramp r1 & Mummy r1 verification; card read whole first.
   - 12:27 AM MT: verified & inspected Doors/Mechanisms r1 (5cd8210, DONE) & Camp/Front r3 (9388fc33, DONE); prepared Status 67 (WIP 125-128 incl. 16s Gallery motion clip, LOOK); 10 units DONE.
   - 12:29 AM MT: verified & inspected World VFX Polish r1 (4009d76, pure src/, 394/394 tests, DONE) & Headset f16 (d67d3eb, emulator iwer 2.9.2 only); dispatched Headset f17 on 14th landing.
+  - 12:30 AM MT: verified & inspected Tomb Corridors & Thresholds r1 (91ccc7ac, 6 portals + sconces, 4,639 tris, 2 draw calls, 392/392 tests, 3/3 sha256, DONE); queued for Integration 15.
 
 ## From planning (Dec 1, 2026)
 
