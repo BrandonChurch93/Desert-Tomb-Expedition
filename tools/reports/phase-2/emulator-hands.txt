@@ -1,5 +1,9 @@
+emulator | the whole hands run, in the headset emulator, as its 2 parts joined; each part was run alone on the machine. The emulator is not a headset: no line of this record is a number from a headset
+emulator | part 1 of 2 | emulator-hands-part-1.txt | sha256 5d09431544757935153109601653da7833a4274d50aa4128be6056b44858fc57 | 62 of 62 checks passed
+emulator | part 2 of 2 | emulator-hands-part-2.txt | sha256 826c5c75680d3cd821bff774907e3395022e3c3fc5faf2a47f98f4395594784c | 20 of 20 checks passed
 emulator | the hands' early test in the headset emulator: kit/03-METHOD.md, The hands and the tools, Verification test (Phase 2, on stand-ins). The emulator is iwer 2.9.2, profile metaQuest3, in a headless Chromium on software drawing, the page 320x180.
 emulator | the emulator is not a headset: no line of this record is a number from a headset. Every thing and both hands are stand-ins.
+emulator | this record is part 1 of 2 of the hands run (HANDS_PART=1), run alone: every thing at the camp, by controllers and then by tracked hands; the walk to the door seal, the uses at the seal and the iron holder are part 2. The two parts are joined by tools/emulator-join.mjs
 emulator | session | enter | the page's own button | check pass | presenting true, 2 eye views, tick 0
 emulator | brush | reach | controller, squeeze | check pass | right hand at the belt, x 25.556 y -0.300 z 55.011, 0.700 m from the head (an arm here is 1 m at most); the walker stands 0.000 m off
 emulator | brush | grab | controller, squeeze | check pass | main hand grab at tick 4: pickup (Picked up brush); the brush is now main_hand
@@ -65,19 +69,44 @@ emulator | prybar | reach | tracked hand, pinch | check pass | right hand at the
 emulator | prybar | put-down | tracked hand, pinch | check pass | main hand release at tick 489: holster (prybar rides on the walker); the prybar is now rides_at at x 24.898 y -0.300 z 52.993
 emulator | torch | reach | tracked hand, pinch | check pass | left hand at the torch on the floor, x 24.968 y -1.090 z 53.511, 0.866 m from the head (an arm here is 1 m at most); the walker stands 0.523 m off
 emulator | torch | grab | tracked hand, pinch | check pass | other hand grab at tick 492: pickup (Picked up torch); the torch is now other_hand
-emulator | walk | to the door seal | controller, left stick | check pass | 1556 ticks, run by the left stick with its click held, round the camp's solids and then along the layout's path points, the torch in the left hand; walker at x 0.248 y -0.229 z 1.337, area 2
-emulator | brush | use | tracked hand, pinch | check pass | the empty right hand shut at the socket ring; main hand grab at tick 2052: door_open (Sun disc turned in door seal); the seal is brushed clear: true, the brush rides_at
-emulator | disc | use | tracked hand, pinch | check pass | the same press: main hand grab at tick 2052: door_open (Sun disc turned in door seal); disc fitted true, turned true; the disc is rides_at. MISSING: one press does both in the live code, and no hand carries the disc to the socket or turns it
-emulator | torch | reach | tracked hand, pinch | check pass | left hand at the iron holder at the door seal (src/hands/tools.ts, holder_door_seal), x 0.850 y 0.850 z 1.100, 0.830 m from the head (an arm here is 1 m at most); the walker stands 0.646 m off
-emulator | torch | put-down | tracked hand, pinch | check pass | other hand release at tick 2067: place_in_holder (Set torch in holder_door_seal); the torch is now door_seal_holder at x 0.850 y 0.850 z 1.100
-emulator | torch | put-down | tracked hand, pinch | check pass | the torch stands in holder_door_seal, lit: true
-emulator | torch | reach | tracked hand, pinch | check pass | left hand at the iron holder at the door seal, x 0.850 y 0.850 z 1.100, 0.830 m from the head (an arm here is 1 m at most); the walker stands 0.646 m off
-emulator | torch | grab | tracked hand, pinch | check pass | other hand grab at tick 2081: pickup (Picked up torch); the torch is now other_hand
+emulator | all | the walk to the door seal, the uses at the seal, the iron holder | none | not in this part: they are part 2 of the hands run (HANDS_PART=2)
 emulator | key | reach, grab, use, put-down | none | MISSING: not reached in this run. The key lies on the pedestal of the key room (area 6), behind the rooms of the way in; this run ends at the door seal
 emulator | mask | reach, grab, use, put-down | none | MISSING: not reached in this run. The mask lies in the sarcophagus (area 8); this run ends at the door seal
 emulator | all | walking with tracked hands | MISSING: a tracked hand has no stick, so with tracked hands the walker moves only by the wearer's own steps across his floor; every walk of this run is by a controller's stick
 emulator | all | nothing passes through the hand, the thing or the world | MISSING: not measured. The live code has no shape for a hand or a held thing, so nothing stops a hand at a solid
 emulator | all | the riding places | MISSING: the pry bar, the sun disc and the brush ride at one point over the walker's floor in the live code, so a hand there takes the first of them and cannot choose
-emulator | end of the run: tick 2081, 694 stepped session frames, 2.999 ticks to a frame on average and never more than 4; every grab, use and let-go above is one tick of the session, named by its tick
-emulator | 694 session inputs, sha256 04be0574c4f2787f20cf51b933ce9d809a6dc913dd136282b5dcb80de1723027; end state sha256 a5789cd0f17377f16f78e63cbdf427c204012efe75f94595f637812980a74316
-emulator | result: every check passed; 70 of 70 checks passed; the lines marked MISSING are not passed
+emulator | end of the run: tick 492, 273 stepped session frames, 1.802 ticks to a frame on average and never more than 4; every grab, use and let-go above is one tick of the session, named by its tick
+emulator | 273 session inputs, sha256 e584aecd7be54eff645c5e827d88f69d29a1df3ce274e78edfe3b12f23804083; end state sha256 871c8fcaa19bce67e928866869830f57823bf12a076ab0bd48074b769f9c0fa2
+emulator | result: every check passed; 62 of 62 checks passed; the lines marked MISSING are not passed
+emulator | the hands' early test in the headset emulator: kit/03-METHOD.md, The hands and the tools, Verification test (Phase 2, on stand-ins). The emulator is iwer 2.9.2, profile metaQuest3, in a headless Chromium on software drawing, the page 320x180.
+emulator | the emulator is not a headset: no line of this record is a number from a headset. Every thing and both hands are stand-ins.
+emulator | this record is part 2 of 2 of the hands run (HANDS_PART=2), run alone: the pry bar, the sun disc and the torch taken at the crate again by controllers and the torch lit, then the walk to the door seal, the uses at the seal and the iron holder; the put-downs on the floor and the tracked hands at the camp are part 1. The two parts are joined by tools/emulator-join.mjs
+emulator | session | enter | the page's own button | check pass | presenting true, 2 eye views, tick 0
+emulator | prybar | reach | controller, squeeze | check pass | right hand at the pry bar in the open crate, x 22.000 y -0.925 z 54.454, 0.902 m from the head (an arm here is 1 m at most); the walker stands 0.733 m off
+emulator | prybar | grab | controller, squeeze | check pass | main hand grab at tick 243: pickup (Picked up prybar); the prybar is now main_hand
+emulator | prybar | reach | controller, squeeze | check pass | right hand at the place where it rides (the belt loop), x 22.652 y -0.300 z 54.119, 0.700 m from the head (an arm here is 1 m at most); the walker stands 0.000 m off
+emulator | prybar | put-down | controller, squeeze | check pass | main hand release at tick 246: holster (prybar rides on the walker); the prybar is now rides_at at x 22.652 y -0.300 z 54.119
+emulator | disc | reach | controller, squeeze | check pass | right hand at the sun disc in the open crate, x 22.304 y -0.915 z 54.061, 0.624 m from the head (an arm here is 1 m at most); the walker stands 0.353 m off
+emulator | disc | grab | controller, squeeze | check pass | main hand grab at tick 249: pickup (Picked up disc); the disc is now main_hand
+emulator | disc | reach | controller, squeeze | check pass | right hand at the place where it rides (the satchel), x 22.652 y -0.300 z 54.119, 0.700 m from the head (an arm here is 1 m at most); the walker stands 0.000 m off
+emulator | disc | put-down | controller, squeeze | check pass | main hand release at tick 252: holster (disc rides on the walker); the disc is now rides_at at x 22.652 y -0.300 z 54.119
+emulator | torch | reach | controller, squeeze | check pass | left hand at the torch in the open crate, x 22.399 y -0.905 z 54.394, 0.628 m from the head (an arm here is 1 m at most); the walker stands 0.374 m off
+emulator | torch | grab | controller, squeeze | check pass | other hand grab at tick 255: pickup (Picked up torch); the torch is now other_hand
+emulator | torch | use | controller, trigger | check pass | walked 138 ticks to the map table, the torch held over the lamp; other hand use at tick 395: light_torch (Lit torch at camp oil lamp); the torch is lit: true
+emulator | walk | to the door seal | controller, left stick | check pass | 1556 ticks, run by the left stick with its click held, round the camp's solids and then along the layout's path points, the torch in the left hand; walker at x 0.248 y -0.229 z 1.337, area 2
+emulator | brush | use | tracked hand, pinch | check pass | the empty right hand shut at the socket ring; main hand grab at tick 1956: door_open (Sun disc turned in door seal); the seal is brushed clear: true, the brush rides_at
+emulator | disc | use | tracked hand, pinch | check pass | the same press: main hand grab at tick 1956: door_open (Sun disc turned in door seal); disc fitted true, turned true; the disc is rides_at. MISSING: one press does both in the live code, and no hand carries the disc to the socket or turns it
+emulator | torch | reach | tracked hand, pinch | check pass | left hand at the iron holder at the door seal (src/hands/tools.ts, holder_door_seal), x 0.850 y 0.850 z 1.100, 0.830 m from the head (an arm here is 1 m at most); the walker stands 0.646 m off
+emulator | torch | put-down | tracked hand, pinch | check pass | other hand release at tick 1971: place_in_holder (Set torch in holder_door_seal); the torch is now door_seal_holder at x 0.850 y 0.850 z 1.100
+emulator | torch | put-down | tracked hand, pinch | check pass | the torch stands in holder_door_seal, lit: true
+emulator | torch | reach | tracked hand, pinch | check pass | left hand at the iron holder at the door seal, x 0.850 y 0.850 z 1.100, 0.830 m from the head (an arm here is 1 m at most); the walker stands 0.646 m off
+emulator | torch | grab | tracked hand, pinch | check pass | other hand grab at tick 1985: pickup (Picked up torch); the torch is now other_hand
+emulator | key | reach, grab, use, put-down | none | MISSING: not reached in this run. The key lies on the pedestal of the key room (area 6), behind the rooms of the way in; this run ends at the door seal
+emulator | mask | reach, grab, use, put-down | none | MISSING: not reached in this run. The mask lies in the sarcophagus (area 8); this run ends at the door seal
+emulator | all | walking with tracked hands | MISSING: a tracked hand has no stick, so with tracked hands the walker moves only by the wearer's own steps across his floor; every walk of this run is by a controller's stick
+emulator | all | nothing passes through the hand, the thing or the world | MISSING: not measured. The live code has no shape for a hand or a held thing, so nothing stops a hand at a solid
+emulator | all | the riding places | MISSING: the pry bar, the sun disc and the brush ride at one point over the walker's floor in the live code, so a hand there takes the first of them and cannot choose
+emulator | end of the run: tick 1985, 607 stepped session frames, 3.270 ticks to a frame on average and never more than 4; every grab, use and let-go above is one tick of the session, named by its tick
+emulator | 607 session inputs, sha256 92393490d5c92fc2c3151f76657ebbbd9de1cfb68057e1fe8ac52ef5e5067e4f; end state sha256 fae7ce8ccc6ef509e348cbd087987bcf15c4894332c092099fc9c140e28cdf35
+emulator | result: every check passed; 20 of 20 checks passed; the lines marked MISSING are not passed
+emulator | result of the whole: every check passed; 82 of 82 checks passed in the 2 parts; the lines marked MISSING or NOT AS THE KIT HAS IT are not passed
