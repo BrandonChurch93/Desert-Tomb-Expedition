@@ -5,15 +5,15 @@
   "state": "in work",
   "solid": "Gold king, right 2: King 2",
   "soleYThree": -2.799999952316284,
-  "crownTopYThree": 0.7314674854278564,
+  "crownTopYThree": 0.7084089517593384,
   "textureFormatNote": "PNG; albedo sRGB, normal (tangent, +Y) and orm (R ao, G roughness, B metallic) linear.",
   "goldIsMetalCheck": {
-    "gold_texels": 1373357,
-    "gold_metal_mean": 0.9056898355484009,
-    "gold_metal_p05": 0.9058824181556702,
-    "gold_roughness_mean": 0.5305720567703247,
-    "not_gold_texels": 599876,
-    "not_gold_metal_mean": 0.013307284563779831
+    "gold_texels": 1729642,
+    "gold_metal_mean": 0.8588235294117647,
+    "gold_metal_p05": 0.8588235294117647,
+    "gold_roughness_mean": 0.3430204178486806,
+    "not_gold_texels": 632078,
+    "not_gold_metal_mean": 0.0017710397990717082
   },
   "files": [
     {
@@ -26,31 +26,31 @@
         "UVLightmap"
       ],
       "bytes": 2496960,
-      "sha256": "9964665c174bcc6d97ff575bb37b2cdf67956dd20b164584b8f463477840cfa5"
+      "sha256": "4d6adadb4dc1e154cfe65c54ad40cd5b1b7996731496dab268b64642fd3a066b"
     },
     {
       "path": "public/assets/gallery/kings/king2/king2_albedo.png",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "map_albedo",
       "size": 2048,
-      "bytes": 5284874,
-      "sha256": "ed2eb451e833765e7260aa393695dbd5371871d5ca97cb65806e42eb8ec6b7f7"
+      "bytes": 5326235,
+      "sha256": "c691e14c01793bbea2dd297ef576969d0530ab06f4c2532a997925393b45318a"
     },
     {
       "path": "public/assets/gallery/kings/king2/king2_normal.png",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "map_normal",
       "size": 2048,
-      "bytes": 5096162,
-      "sha256": "441caec72051161960baafb297f2bf15735177d65d9b19ed252775d846b04443"
+      "bytes": 5520946,
+      "sha256": "66e32cce31b8317ebf1c268bd0b73c1ffd3313f44f233a7c95a17596ad5f72e5"
     },
     {
       "path": "public/assets/gallery/kings/king2/king2_orm.png",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "map_orm",
       "size": 2048,
-      "bytes": 5100474,
-      "sha256": "46456226a3fe7acfa8f6e03f7e4d62b5e58db4d5f17f6895e77ba4f3686189da"
+      "bytes": 4928457,
+      "sha256": "5647bb060a39010da27dd00b30dd64727f9c84ff963024a285cb248948b931c8"
     },
     {
       "path": "public/assets/gallery/kings/king2/king2_fire_right2.png",
@@ -80,5 +80,6 @@
       "bytes": 666,
       "sha256": "eb97151b825d2359b3eb42b3d56010f73d7920478d187033bd246610887a28ca"
     }
-  ]
+  ],
+  "goldIsMetalCheckNote": "Round 10b: read from the shipped maps, not from the bake: gold is a used texel with metal >= 0.85, not gold is a used texel with metal < 0.1."
 }
