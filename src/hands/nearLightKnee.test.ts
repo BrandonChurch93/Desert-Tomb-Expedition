@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { NEAR_LIGHT_KNEE_CEILING, applyNearLightKnee, nearLightKneeScale } from './nearLightKnee';
+import {
+  HANDS_UNDER_BASKET_SHARE,
+  NEAR_LIGHT_KNEE_CEILING,
+  applyNearLightKnee,
+  nearLightKneeScale,
+  setCarriedFlameBurning,
+} from './nearLightKnee';
 
 describe('near-light knee for hands and held tools', () => {
   it('never lets a channel reach the ceiling, however strong the light', () => {
@@ -40,5 +46,17 @@ describe('near-light knee for hands and held tools', () => {
     expect(shader.fragmentShader.indexOf('kneeMax')).toBeLessThan(shader.fragmentShader.indexOf('#include <opaque_fragment>'));
     expect(material.emissive.getHex()).toBe(0);
     expect(material.customProgramCacheKey()).toBe('near_light_knee_v1');
+  });
+
+  it('takes the share only while the carried flame burns', () => {
+    const material = new THREE.MeshStandardMaterial();
+    applyNearLightKnee(material, NEAR_LIGHT_KNEE_CEILING, HANDS_UNDER_BASKET_SHARE);
+    const shader = { uniforms: {} as Record<string, { value: unknown }>, fragmentShader: 'void main() {\n#include <opaque_fragment>\n}' };
+    (material.onBeforeCompile as unknown as (s: typeof shader) => void)(shader);
+    expect(shader.uniforms.uNearLightShare.value).toBe(1);
+    setCarriedFlameBurning(true);
+    expect(shader.uniforms.uNearLightShare.value).toBe(HANDS_UNDER_BASKET_SHARE);
+    setCarriedFlameBurning(false);
+    expect(shader.uniforms.uNearLightShare.value).toBe(1);
   });
 });

@@ -26,8 +26,8 @@ height = 0.9 * ndi.gaussian_filter(lum, 1.0) / max(lum[used].mean(), 1e-3) * 0.1
 gx = ndi.sobel(height, axis=1, mode='wrap') / 8; gy = ndi.sobel(height, axis=0, mode='wrap') / 8
 n = nrm * 2 - 1; n[..., 0] -= 5.5 * gx; n[..., 1] -= 5.5 * gy
 n /= np.linalg.norm(n, axis=2, keepdims=True); wr('scorpion_normal.png', n * 0.5 + 0.5)
-tint = np.array([0.150, 0.098, 0.066], np.float32)   # obsidian-brown, sRGB
-a = alb * 1.25 + tint * (0.80 + 0.22 * broad[..., None] + 0.10 * mid[..., None]) - 0.05 * pits[..., None]
+tint = np.array([0.078, 0.052, 0.038], np.float32)   # near-black with a warm cast, sRGB (kit/04-LOOK: glossy black armour)
+a = alb * 1.15 + tint * (0.80 + 0.22 * broad[..., None] + 0.10 * mid[..., None]) - 0.05 * pits[..., None]
 a = np.where(used[..., None], a, alb); wr('scorpion_albedo.png', a)
 o = orm.copy()
 o[..., 0] = np.where(used, 0.50 + 0.50 * orm[..., 0], orm[..., 0])                                   # occlusion

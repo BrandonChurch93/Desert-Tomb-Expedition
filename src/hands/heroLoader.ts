@@ -12,7 +12,7 @@
 // preserving 100% of existing synchronous procedural stand-in tests.
 
 import * as THREE from 'three';
-import { applyNearLightKnee } from './nearLightKnee';
+import { NEAR_LIGHT_KNEE_CEILING, TOOLS_BESIDE_FLAME_SHARE, applyNearLightKnee } from './nearLightKnee';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { ToolId } from '../walk/state-table';
 
@@ -193,7 +193,7 @@ export async function loadHeroTool(
     emissiveIntensity: 0.0,
   });
   // carried beside the flame: brass and gold roll off under the top of the grade instead of clipping to flat yellow
-  applyNearLightKnee(material);
+  applyNearLightKnee(material, NEAR_LIGHT_KNEE_CEILING, TOOLS_BESIDE_FLAME_SHARE);
   disposables.push(material);
 
   const root = gltf.scene;

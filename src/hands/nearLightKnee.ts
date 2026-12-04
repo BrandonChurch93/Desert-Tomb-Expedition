@@ -25,11 +25,27 @@ const MARK = '#include <opaque_fragment>';
  * and the basket shades the fist under it; the point light that stands in for the flame knows no basket, so the
  * hands take this share of it instead. Without it every part of the hand sat at the ceiling and had no form.
  */
-export const HANDS_UNDER_BASKET_SHARE = 0.22;
+export const HANDS_UNDER_BASKET_SHARE = 0.045;
+
+/** The same for the tools carried beside the flame (basket, shaft, blade): a larger share, they stand nearer to it. */
+export const TOOLS_BESIDE_FLAME_SHARE = 0.14;
+
+const shared = new Set<{ uniform: { value: number }; share: number }>();
+let flameBurning = false;
 
 /**
- * Patches a standard/physical material so its outgoing light, first scaled by `share`, rolls off smoothly
- * under `ceiling`.
+ * Tells the kneed materials whether the carried flame burns. The share is taken only while it does; with the
+ * torch out (daylight, an unlit hall) the hands and tools take their full light as before.
+ */
+export function setCarriedFlameBurning(on: boolean): void {
+  if (on === flameBurning) return;
+  flameBurning = on;
+  for (const entry of shared) entry.uniform.value = on ? entry.share : 1;
+}
+
+/**
+ * Patches a standard/physical material so its outgoing light, scaled by `share` while the carried flame burns,
+ * rolls off smoothly under `ceiling`.
  */
 export function applyNearLightKnee(
   material: THREE.MeshStandardMaterial,
@@ -37,7 +53,8 @@ export function applyNearLightKnee(
   share = 1,
 ): void {
   const uniform = { value: ceiling };
-  const shareUniform = { value: share };
+  const shareUniform = { value: flameBurning ? share : 1 };
+  if (share !== 1) shared.add({ uniform: shareUniform, share });
   material.userData.nearLightKneeCeiling = ceiling;
   material.userData.nearLightShare = share;
   material.customProgramCacheKey = () => 'near_light_knee_v1';

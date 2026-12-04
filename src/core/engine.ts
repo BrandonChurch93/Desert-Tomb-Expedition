@@ -1,5 +1,6 @@
 // The engine of the scaffold: one renderer (the SDK's, with its own loop stopped and stepped by hand), one scene,
 // one sampler, one fixed clock, one state. Every mode and tier draws through drawMoment().
+import { setCarriedFlameBurning } from '../hands/nearLightKnee';
 import { World } from '@iwsdk/core';
 import * as THREE from 'three';
 import { PILLARS_TREASURY_STILL_CAMERAS } from '../world/pillarsTreasury/blenderAssets';
@@ -1095,8 +1096,12 @@ export class Engine {
         p.z + PHASE3_CARRIED_TORCH_OFFSET[2],
       );
       this.carriedTorchLight.visible = true;
+      setCarriedFlameBurning(this.carriedTorchLight.intensity > 0);
     } else if (this.carriedTorchLight) {
       this.carriedTorchLight.visible = false;
+      setCarriedFlameBurning(false);
+    } else {
+      setCarriedFlameBurning(false);
     }
 
     if (this.blockout && this.mountedToolsInHands) {
@@ -1478,7 +1483,7 @@ export class Engine {
       this.blockout.scorpionRig.resetToRest();
 
       // strong enough that the floor, plinths and kings beside the walker stand in a warm pool that fades down the aisle
-      torchLight.intensity = 9.0;
+      torchLight.intensity = 13.0;
       torchLight.distance = 13.0;
       this.carriedTorchActive = true;
       this.mountToolsInHands(timeS);

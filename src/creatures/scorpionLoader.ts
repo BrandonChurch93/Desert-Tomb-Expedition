@@ -165,7 +165,7 @@ export async function loadScorpionHeroIntoRig(
     ior: 1.6,
     clearcoat: 1.0,
     clearcoatRoughness: 0.16,
-    sheen: 1.0,
+    sheen: 0.3,
     sheenColor: new THREE.Color(0xff9a3c),
     sheenRoughness: 0.42,
     specularIntensity: 1.0,
