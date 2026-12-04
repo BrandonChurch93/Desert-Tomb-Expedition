@@ -33,6 +33,7 @@ import {
   createCampSandMaterial,
   createCampSandTextures,
   createCampSunGlare,
+  createCampTracks,
   setWorldTileUv,
 } from './look';
 
@@ -458,7 +459,9 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   for (const m of [blowingSand.streamers, blowingSand.cliffFoot]) {
     m.userData = { isStandIn: true, standin: true, unit: CAMP_UNIT, areaId: CAMP_AREA_ID, partId: 'camp.dunes-and-sand-ground' };
   }
-  const lookMeshes: THREE.Mesh[] = [sunGlare, blowingSand.streamers, blowingSand.cliffFoot];
+  const tracks = createCampTracks(seed, CAMP_BOUNDS.floorLevel);
+  tracks.mesh.userData = { isStandIn: true, standin: true, unit: CAMP_UNIT, areaId: CAMP_AREA_ID, partId: 'camp.dunes-and-sand-ground' };
+  const lookMeshes: THREE.Mesh[] = [sunGlare, blowingSand.streamers, blowingSand.cliffFoot, tracks.mesh];
   for (const m of lookMeshes) {
     m.visible = false;
     group.add(m);
@@ -661,6 +664,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     loadedHero?.dispose();
     for (const d of lookDisposables) d.dispose();
     blowingSand.dispose();
+    tracks.dispose();
     sunGlare.geometry.dispose();
     (sunGlare.material as THREE.Material).dispose();
     for (const g of geometries) {

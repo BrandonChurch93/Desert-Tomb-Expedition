@@ -51,6 +51,15 @@ export const CAMP_LOOK = {
     windDir: [-0.822, 0.57] as const,
     driftMps: 0.55,
   },
+  /** Trodden tracks in the sand between the tent, the open crate and the table, and off toward the canyon. */
+  tracks: {
+    color: '#6b452b',
+    opacity: 0.46,
+    stepM: 0.68,
+    printLengthM: 0.3,
+    printWidthM: 0.13,
+    scuffCount: 100,
+  },
 } as const;
 
 // --- small seeded noise (plain arithmetic, the same on every machine) ---------------------------------------------
@@ -521,6 +530,127 @@ export function createCampBlowingSand(seed: number, floorY: number, sunDirXZ: re
       footGeom.dispose();
       streamMat.dispose();
       footMat.dispose();
+      tex.dispose();
+    },
+  };
+}
+
+function softPrintTexture(): THREE.DataTexture {
+  const w = 64;
+  const data = new Uint8Array(w * w * 4);
+  for (let y = 0; y < w; y++) {
+    for (let x = 0; x < w; x++) {
+      const dx = (x + 0.5) / w * 2 - 1;
+      const dy = (y + 0.5) / w * 2 - 1;
+      const r = Math.hypot(dx, dy);
+      const a = Math.max(0, 1 - r);
+      const i = (y * w + x) * 4;
+      data[i] = 255;
+      data[i + 1] = 255;
+      data[i + 2] = 255;
+      data[i + 3] = Math.round(255 * a * a * (3 - 2 * a));
+    }
+  }
+  const tex = new THREE.DataTexture(data, w, w, THREE.RGBAFormat, THREE.UnsignedByteType);
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.generateMipmaps = true;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Tracks in the sand: single prints along the ways people walk in the camp (the walk's own stops from
+ * world/layout.json, the tent door, and off toward the canyon mouth) and scuffs where they stand about.
+ * Flat soft-edged dark marks just over the level sand; where a drift rises over them they are covered.
+ */
+export function createCampTracks(seed: number, floorY: number): { mesh: THREE.Mesh; dispose: () => void } {
+  const t = CAMP_LOOK.tracks;
+  let n = 0;
+  const rnd = () => hash2(n++, 19, seed + 211);
+  const pos: number[] = [];
+  const uv: number[] = [];
+  const idx: number[] = [];
+  const y = floorY + 0.006;
+  const print = (x: number, z: number, yaw: number, len: number, wid: number): void => {
+    const c = Math.cos(yaw);
+    const s = Math.sin(yaw);
+    const base = pos.length / 3;
+    for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) {
+      const lx = u * len * 0.5;
+      const lz = v * wid * 0.5;
+      pos.push(x + lx * c - lz * s, y, z + lx * s + lz * c);
+      uv.push((u + 1) / 2, (v + 1) / 2);
+    }
+    idx.push(base, base + 2, base + 1, base, base + 3, base + 2);
+  };
+  const trail = (pts: readonly (readonly [number, number])[], sideM: number): void => {
+    let left = true;
+    for (let i = 0; i + 1 < pts.length; i++) {
+      const [ax, az] = pts[i];
+      const [bx, bz] = pts[i + 1];
+      const d = Math.hypot(bx - ax, bz - az);
+      const yaw = Math.atan2(bz - az, bx - ax);
+      for (let g = 0.2; g < d; g += t.stepM * (0.85 + 0.3 * rnd())) {
+        const k = g / d;
+        const off = (left ? 1 : -1) * 0.1 + sideM + (rnd() - 0.5) * 0.08;
+        left = !left;
+        print(
+          ax + (bx - ax) * k - Math.sin(yaw) * off,
+          az + (bz - az) * k + Math.cos(yaw) * off,
+          yaw + (rnd() - 0.5) * 0.35,
+          t.printLengthM * (0.9 + 0.3 * rnd()),
+          t.printWidthM * (0.9 + 0.3 * rnd()),
+        );
+      }
+    }
+  };
+  const start = [25.556, 55.011] as const;
+  const table = [24.303, 53.293] as const;
+  const crate = [22.987, 54.946] as const;
+  const tableBack = [24.795, 52.949] as const;
+  const tentDoor = [19.9, 52.3] as const;
+  const mouthWay = [13.2, 43.5] as const;
+  trail([start, table, crate, tableBack], 0);
+  trail([tableBack, [21.6, 50.2], mouthWay], 0);
+  trail([mouthWay, [20.9, 49.9], table], 0.45);
+  trail([tentDoor, [21.4, 53.6], crate], 0);
+  trail([crate, [21.2, 53.2], tentDoor], 0.4);
+  trail([tentDoor, [22.4, 52.6], table], 0.1);
+  // scuffs where people stand: by the table, the crate and the tent door
+  const stands: readonly (readonly [number, number, number])[] = [[table[0], table[1], 1.1], [crate[0], crate[1], 1.2], [tentDoor[0], tentDoor[1], 1.0]];
+  for (let i = 0; i < t.scuffCount; i++) {
+    const [sx, sz, sr] = stands[i % stands.length];
+    const a = rnd() * Math.PI * 2;
+    const r = sr * Math.sqrt(rnd());
+    print(sx + Math.cos(a) * r, sz + Math.sin(a) * r, rnd() * Math.PI, t.printLengthM * (0.8 + 0.7 * rnd()), t.printWidthM * (0.9 + 0.8 * rnd()));
+  }
+  const geom = new THREE.BufferGeometry();
+  geom.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geom.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geom.setIndex(idx);
+  const tex = softPrintTexture();
+  const mat = new THREE.MeshBasicMaterial({
+    name: 'camp_look_sand_tracks',
+    color: new THREE.Color(t.color),
+    map: tex,
+    transparent: true,
+    opacity: t.opacity,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -4,
+    polygonOffsetUnits: -4,
+  });
+  const mesh = new THREE.Mesh(geom, mat);
+  mesh.name = 'camp_look_sand_tracks';
+  mesh.renderOrder = 2;
+  mesh.castShadow = false;
+  mesh.receiveShadow = false;
+  return {
+    mesh,
+    dispose: () => {
+      geom.dispose();
+      mat.dispose();
       tex.dispose();
     },
   };
