@@ -20,21 +20,36 @@ export function nearLightKneeScale(maxChannel: number, ceiling: number = NEAR_LI
 
 const MARK = '#include <opaque_fragment>';
 
-/** Patches a standard/physical material so its outgoing light rolls off smoothly under `ceiling`. */
+/**
+ * Share of the light that reaches the skin of the hand holding the torch. The flame burns above the iron basket
+ * and the basket shades the fist under it; the point light that stands in for the flame knows no basket, so the
+ * hands take this share of it instead. Without it every part of the hand sat at the ceiling and had no form.
+ */
+export const HANDS_UNDER_BASKET_SHARE = 0.22;
+
+/**
+ * Patches a standard/physical material so its outgoing light, first scaled by `share`, rolls off smoothly
+ * under `ceiling`.
+ */
 export function applyNearLightKnee(
   material: THREE.MeshStandardMaterial,
   ceiling: number = NEAR_LIGHT_KNEE_CEILING,
+  share = 1,
 ): void {
   const uniform = { value: ceiling };
+  const shareUniform = { value: share };
   material.userData.nearLightKneeCeiling = ceiling;
+  material.userData.nearLightShare = share;
   material.customProgramCacheKey = () => 'near_light_knee_v1';
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uNearLightKnee = uniform;
+    shader.uniforms.uNearLightShare = shareUniform;
     shader.fragmentShader = shader.fragmentShader
-      .replace('void main() {', 'uniform float uNearLightKnee;\nvoid main() {')
+      .replace('void main() {', 'uniform float uNearLightKnee;\nuniform float uNearLightShare;\nvoid main() {')
       .replace(
         MARK,
         `{
+  outgoingLight *= uNearLightShare;
   float kneeMax = max(max(outgoingLight.r, outgoingLight.g), outgoingLight.b);
   outgoingLight *= 1.0 / (1.0 + kneeMax / uNearLightKnee);
 }

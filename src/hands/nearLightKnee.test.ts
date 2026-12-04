@@ -34,6 +34,8 @@ describe('near-light knee for hands and held tools', () => {
     };
     (material.onBeforeCompile as unknown as (s: typeof shader) => void)(shader);
     expect(shader.uniforms.uNearLightKnee.value).toBe(NEAR_LIGHT_KNEE_CEILING);
+    expect(shader.uniforms.uNearLightShare.value).toBe(1);
+    expect(shader.fragmentShader.indexOf('uNearLightShare;')).toBeGreaterThan(-1);
     expect(shader.fragmentShader.match(/uNearLightKnee;/g)?.length).toBe(1);
     expect(shader.fragmentShader.indexOf('kneeMax')).toBeLessThan(shader.fragmentShader.indexOf('#include <opaque_fragment>'));
     expect(material.emissive.getHex()).toBe(0);

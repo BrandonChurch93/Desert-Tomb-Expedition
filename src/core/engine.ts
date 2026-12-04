@@ -1468,15 +1468,18 @@ export class Engine {
     if (view === 'hands.test') {
       // Builder-placed close-up view of walker's hands holding lit torch (left) & pry bar (right)
       // in warm-lit Gallery of Kings on the aisle centerline at walk.eyeHeightM (-3.5 + 1.65 = -1.85).
-      s.mechanisms.galleryTorchesLit = [...LOOK_SAMPLE_TORCHES_LIT];
+      // The wall torches stand unlit, as the walker finds them: with them burning, their light lay so evenly
+      // over the floor that the carried torch added nothing to see (floor beside the walker, measured: the same
+      // with the carried light at 2.6 and at 5.5). Here the carried torch is the light, and its pool can be judged.
+      s.mechanisms.galleryTorchesLit = LOOK_SAMPLE_TORCHES_LIT.map(() => false);
       s.mechanisms.scorpionEmerged = false;
       s.mechanisms.scorpionPosition = [...SCORPION_REST_POS];
       this.syncBlockoutVisuals();
       this.blockout.scorpionRig.resetToRest();
 
-      // strong enough that the floor and plinths beside the walker stand in a warm pool that fades down the aisle
-      torchLight.intensity = 5.5;
-      torchLight.distance = 12.0;
+      // strong enough that the floor, plinths and kings beside the walker stand in a warm pool that fades down the aisle
+      torchLight.intensity = 9.0;
+      torchLight.distance = 13.0;
       this.carriedTorchActive = true;
       this.mountToolsInHands(timeS);
       const cam = this.setCamera([0.0, -1.85, -78.2], [0.0, -2.02, -88.2], defaultVfov);
