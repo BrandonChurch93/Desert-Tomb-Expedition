@@ -35,14 +35,14 @@ export function createBridgeMaterials(
   atlas: BridgeTextureAtlas,
   envMap: THREE.Texture | null = null,
 ): BridgeMaterials {
-  // Warm weathered buff-sandstone (glows warm golden-amber from the bowls as in S06)
+  // Neutral dusty limestone/sandstone (stays cool-neutral in shadow and glows warm only where fire bowls reach)
   const chasmWall = new THREE.MeshStandardMaterial({
     name: 'bridge_chasm_wall',
     map: atlas.chasmWall.map,
     roughnessMap: atlas.chasmWall.roughnessMap,
     bumpMap: atlas.chasmWall.bumpMap,
     bumpScale: 0.062,
-    color: 0xcab292,
+    color: 0xbab8b4,
     roughness: 0.91,
     metalness: 0.02,
     envMap,
@@ -101,8 +101,8 @@ export function createBridgeMaterials(
     roughnessMap: atlas.bridgeDeck.roughnessMap,
     bumpMap: atlas.bridgeDeck.bumpMap,
     bumpScale: 0.058,
-    color: 0xe2d0b4,
-    roughness: 0.85,
+    color: 0xd6d2ca,
+    roughness: 0.86,
     metalness: 0.02,
     envMap,
     envMapIntensity: 0,
@@ -114,7 +114,7 @@ export function createBridgeMaterials(
     roughnessMap: atlas.chasmWall.roughnessMap,
     bumpMap: atlas.chasmWall.bumpMap,
     bumpScale: 0.055,
-    color: 0xc4ad8e,
+    color: 0xb8b5b0,
     roughness: 0.91,
     metalness: 0.02,
     envMap,

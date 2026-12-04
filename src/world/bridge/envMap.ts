@@ -65,20 +65,20 @@ export function createBridgeEnvMap(): THREE.DataTexture {
       // Warm firelit sandstone side wall bounce (+/-X) lifting side-wall & deck warmth toward S06
       const sideWalls = Math.pow(Math.abs(dx), 2.0) * horizon * lowerChasm * 0.38;
 
-      // Warm golden-amber specular color (gold gleams rich hammered fire-gold with dark hollows; bronze catches warm glints)
+      // Warm ivory-amber specular color (keeps stone neutral in shadow while gold gleams rich fire-gold)
       const fireEnergy = bowlGlow + farGlow + nearGlow + sideWalls;
-      r += fireEnergy * 1.04;
-      g += fireEnergy * 0.78;
-      b += fireEnergy * 0.44;
+      r += fireEnergy * 1.00;
+      g += fireEnergy * 0.88;
+      b += fireEnergy * 0.68;
 
       // Crisp hot-ivory fire mirror peaks for gold shafts, sun disc & blade bevels
       const hotPeak =
         Math.pow(dotLeftBowl, 38.0) * 1.3 +
         Math.pow(dotRightBowl, 38.0) * 1.3 +
         Math.pow(dotNearFire, 30.0) * 0.85;
-      r += hotPeak * 1.35;
-      g += hotPeak * 1.08;
-      b += hotPeak * 0.72;
+      r += hotPeak * 1.30;
+      g += hotPeak * 1.14;
+      b += hotPeak * 0.88;
 
       const idx = (y * width + x) * 4;
       data[idx] = clampByte(r);

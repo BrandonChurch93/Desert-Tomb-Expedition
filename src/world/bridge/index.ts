@@ -473,8 +473,8 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                       // Subtle soot falling toward the shaft along lower wall courses (y in [-3.9, -2.5])
                       const sootBand =
                         vy < -2.5 && vy > -4.2 ? 1.0 - 0.16 * Math.exp(-Math.pow((vy + 3.45) / 0.55, 2)) : 1.0;
-                      // Gentle near-threshold framing (z > -55.5) without crushing to black
-                      const nearFactor = vz > -55.5 ? 0.78 : 1.0;
+                      // Near-threshold shadow falloff (z > -55.5) matching S06's cooler shadowed doorway foreground
+                      const nearFactor = vz > -55.5 ? 0.52 : 1.0;
                       const f = pitFactor * sootBand * nearFactor;
                       const rawR = existing ? existing.getX(i) : 1.0;
                       const rawG = existing ? existing.getY(i) : 1.0;
@@ -495,15 +495,15 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                   seenBkMats.add(rawMat);
                   const mat = rawMat.clone();
                   mat.envMap = envMap;
-                  const baseIntensity = 0.20;
+                  const baseIntensity = 0.14;
                   mat.envMapIntensity = baseIntensity * lastFireFactor;
-                  // Warm weathered sandstone blocks of unequal size & tone with worn joints
+                  // Neutral dusty limestone blocks of unequal size & tone with worn joints (glows warm from bowls, neutral in shadow)
                   mat.map = materials.chasmWall.map;
                   mat.normalMap = null;
                   mat.bumpMap = materials.chasmWall.bumpMap;
                   mat.bumpScale = 0.068;
                   mat.roughnessMap = materials.chasmWall.roughnessMap;
-                  mat.color.setHex(0xcab292);
+                  mat.color.setHex(0xbab8b4);
                   mat.roughness = 0.91;
                   mat.vertexColors = true;
                   mat.needsUpdate = true;

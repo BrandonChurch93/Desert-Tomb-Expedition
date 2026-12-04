@@ -240,9 +240,9 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     const shade =
       (1.0 + blockTint + (macro - 0.5) * 0.24 + (grain - 0.5) * 0.18 - grime - pit * 0.26) *
       (1.0 - jointMask * 0.50);
-    out[0] = (176 + warmShift * 18) * shade;
-    out[1] = (146 + warmShift * 8) * shade;
-    out[2] = (112 - warmShift * 10) * shade;
+    out[0] = (172 + warmShift * 10) * shade;
+    out[1] = (165 + warmShift * 5) * shade;
+    out[2] = (154 - warmShift * 5) * shade;
     return {
       roughness: 0.86 + (1 - grain) * 0.10 + jointMask * 0.08,
       height: (0.58 + grain * 0.26 + micro * 0.10 - pit * 0.24) * (1.0 - jointMask * 0.68),
@@ -273,11 +273,11 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
       return { roughness: 0.95, height: 0.14 + grit * 0.08 };
     }
 
-    // Pale weathered desert limestone/sandstone slab (grey-buff, catching warm firelight naturally)
+    // Pale weathered desert limestone slab (neutral grey-buff, catching warm firelight naturally without orange oversaturation)
     const base = 0.88 + (mottling - 0.5) * 0.26 + (grain - 0.5) * 0.18 - crack * 0.36 - pit * 0.28;
-    out[0] = 204 * base + grit * 12;
-    out[1] = 192 * base + grit * 10;
-    out[2] = 172 * base + grit * 8;
+    out[0] = 202 * base + grit * 12;
+    out[1] = 197 * base + grit * 10;
+    out[2] = 188 * base + grit * 8;
     return {
       roughness: 0.85 + grit * 0.11 + crack * 0.10,
       height: 0.68 + grain * 0.22 - crack * 0.42 - pit * 0.34,
