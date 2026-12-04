@@ -14,7 +14,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Quality check: not reached
 - Wake-up: paused at 3:41 PM MT on blocked turns; resume returned 409 RUN_ATTRIBUTION_UNAVAILABLE at 8:50 PM MT (`5dbbe003-4439-49f4-8420-344b8c6a1a21`); manager told; builders' reports wake turns.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) Next turn: review Task 27 (16-bay kings+Scorpion+Tools+Hands+arch), Mask r2, Burial, Camp r2, Arch f17, Headset f15, Pillars+Treasury, Bridge+Keyroom, Escape, Props.
+  - (1) Next turn: review Task 28 (arch 45391db + Gallery motion clip), Mask r2, Burial r2, Camp r2, Arch f17, Headset f15, Pillars+Treasury, Bridge+Keyroom, Escape, Props.
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (4) Reports read against their commits, newest: the bay's (`b4fecd8`, `e89c9d5`), the audit's (`c853208`), the walk helper's (`bbfeb1b`), the kings' (`3c90bb8`, `012e15c`, `daf60e6`, `29cd7e0`), the architecture's (`6d23832`), the headset's (`9fc9382`).
   - (5) The walk helper's ten open points: ruled on by the lead, or mailed to the manager where a rule of addendum 006 is the manager's to read; then its branch taken onto `main`, or its end.
@@ -26,11 +26,11 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (22) The still tool rebuilds `dist/` only when `src/` changes (MEASURED by two builders): mended in task 10; until then every builder builds fresh before each still; whether earlier stills of the hall were stale: UNKNOWN.
   - (23) By the manager's mail of 6:57 AM MT and the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why to the manager.
   - (27) Ruled: a king's colours are his sheet's; blue beside the fire is the one light's question (task 17, landed); second states, levels of detail and KTX2 wait for the lead's reading of the kit's budgets.
-  - (29) The working copy: put up Dec 3, 10:59 PM MT from `b348fb5`, unauthenticated check refused ('This artifact is private'); put up anew after the thirteenth landing.
+  - (29) The working copy: put up Dec 3, 11:25 PM MT from `bb390b8`, unauthenticated check refused ('This artifact is private'); put up anew after the fourteenth landing.
 - Extensions: 0
 - Shared rules: `kit/shared/` copied from `studio-workflow` at commit: `f3d58b2`, by the planner. The Builder's own copy in Phase 0: done Dec 2, 2026, 5:41 PM MT, at commit `7921650`: five files unchanged, `PERPLEXITY-FACTS.md` not copied (addendum 001, Part E).
 - Review page: the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ (not published; made new at every phase gate; last put up Dec 2, 2026, 9:25 PM MT from commit `d025291`). The public review page on Vercel: none yet.
-- Live address: the working address, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q (private working copy, put up Dec 3, 2026, 10:59 PM MT from `b348fb5`, unauthenticated check refused). Nothing goes to Vercel before Brandon's go.
+- Live address: the working address, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q (private working copy, put up Dec 3, 2026, 11:25 PM MT from `bb390b8`, unauthenticated check refused). Nothing goes to Vercel before Brandon's go.
 - Repo: public. MEASURED by the planner, Dec 2, 2026, 5:32 AM MT. It stays public while the build runs (`repo.publicNote`).
 
 The "Build:" line takes one of three values: `not started`, `in progress`, `complete`. The "Opener hold:" line reads `not checked` until the opener check of Phase 0 has run, and from then on `none` or what the check holds back (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground truth, step 1). `npm run sound` makes no paid call unless it reads `none`.
@@ -879,7 +879,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 - `/root/gallery_bay1_blender_builder` (own machine): MPFB hands r2 (`79e6df3`, 31,844 tris, smooth knuckles, flush straps) DONE; pivoting to Tomb Props & Relics Kit on `agent/props-blender` to ~12:07 AM MT.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
-- `/root/ruling_audit_and_gate_builder` (own machine): Task 26 landed (twelfth landing, 8/8 kings); Task 27 to ~11:56 PM MT (bays 5-8 real kings + Scorpion r3 + King 7 r19 + Hands).
+- `/root/ruling_audit_and_gate_builder` (own machine): Task 27 landed (`bb390b8`, 16/16 kings+Scorpion+Hands+Tools); Task 28 to ~12:25 AM MT (arch `45391db` + Gallery motion clip).
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): King 7 r19 (`9815250`, facets 0.225, flush lids) DONE; pivoting to Hall of Pillars & Treasury (`SR1 04`, `SR2 05`) on `agent/pillars-treasury-blender` to ~11:54 PM MT.
 - `/root/king2_mpfb_figure_builder` (own machine): King 2 f18 (`65ce467`, 4 lines, arms 0.343/0.298, 22 stale files gone) DONE; pivoting to Blade Bridge & Key Room (`SR3 06`, `SR1 07`) on `agent/bridge-keyroom-blender` to ~11:58 PM MT.
@@ -1697,6 +1697,7 @@ none
   - 11:10 PM MT: verified & inspected Camp/Front r1 (31c8818, 3/3 sha256, dispatched r2: MPFB guardians, UV bleed, cliffs, hide red bars) & Arch f16 (45391db, right wall 8.06/8.06, added to Task 27, dispatched f17).
   - 11:10 PM MT: prepared Status 63 (WIP 113-115: calibrated 8-king hall 45391db, MPFB hands r2 in-world, Hero Tools beauty, LOOK, Preview 02); 2.0 GB free; 10/10 builders active.
   - 11:14 PM MT: verified & inspected Burial Chamber r1 (1830b8d, 4,438 tris, 390/390 tests, 4/4 sha256 match); hammered gold & sarcophagus strong; dispatched r2 (organic trench flames, remove flat smoke quads, pier jambs).
+  - 11:25 PM MT: landed thirteenth gallery landing (bb390b8 from Task 27 fb566021: 16/16 real kings, Scorpion r3, MPFB Hands r2, Hero Tools r1, 388/388 tests, dist-check PASS, 4/4 sha256); redeployed private copy (unauth refused); dispatched Task 28.
 
 ## From planning (Dec 1, 2026)
 
