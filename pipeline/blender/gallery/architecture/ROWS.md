@@ -567,3 +567,16 @@ In work; nothing here is called built. Take baked from 14:57 (bake13: sixteen to
 - Seen in `gallery.plinth3.aisle`: the break reads facetted; three lumps beside it still show dark under-edges (lifted
   onto the sand they are open sheets from below). Not mended this round.
 - King 3's soles: 0.0008 to 0.0030 m over the stone, none inside (`king3_contact.md`).
+
+## Follow-up 13 (in work)
+
+- Main `a3ca19a` merged. Maps were repainted and the broken plinth rebuilt before the bake began; nothing was painted
+  after.
+- Maps: `beam_albedo.png` lighter and less red (median RGB (37, 26, 21) to (39, 32, 26); inner faces a further 1.08);
+  `ceiling_albedo.png` field (18, 36, 62) to (19, 40, 63); `plinth_albedo.png` faces 1.2 to 1.09 (median (179, 167,
+  148) to (167, 156, 139)). The walls' map is as it was: by the raw sheets the left and right walls differ by the
+  bake's king stand-in, not by the map (see `EMITTER.md`).
+- Bake: glow lights of single torches (table in `EMITTER.md`); king stand-ins at 0.45 of the layout's box.
+- Lumps: of the five lumps before the broken plinth only the large block (0.34 m) stays; the four smaller, three of
+  which showed dark under-edges where they stood in the sand, are out.
+- Not begun: a full bake with other kings' models (`ARCH_KINGS`); KTX2 and levels of detail (they wait, by the lead).

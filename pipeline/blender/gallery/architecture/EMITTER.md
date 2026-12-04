@@ -163,3 +163,34 @@ MEASURED in a trial (torch left 3 only, hall at 256 px, 8 samples, into a folder
 came to stand at x -4.19..-3.19, y -2.80..+0.63, z -82.96..-81.24 (43,554 triangles), 14 of the layout's solids stayed
 as stand-ins, and `fires_left3_king3.png` was written (distance to the flame 0.39 m, 0.32 of the sheet lit). No full
 bake with other kings has been run: the take's hall sheets hold King 1 as his model and fifteen solids.
+
+## Follow-up 13: glow lights of single torches, slimmer stand-ins (in work)
+
+A glow in `GLOW` may now carry a seventh entry, a list of torch numbers: the light burns in the sheets of those
+torches only (its watts are set to 0 for every other torch). No sheet format changes; a kings' builder's own bake has
+none of these lights unless it runs this script.
+
+MEASURED before the change (`gallery.look`, take `36fff1a` against `LOOK`, median luminance ours / `LOOK`, regions of
+`measure_lstar.py` cut along the hall): the beams' undersides 0.29 before the first flame (z -76 to -77.35), 0.60
+between torches 2 and 3, 0.90 between 3 and 4, 3.9 past torch 4; the aisle's floor 0.93 at z -86 to -89, 0.47 at
+-89 to -93, 0.43 at -93 to -97. `LOOK` is lightest overhead next to the camera and dark overhead past its last flame.
+
+| light (height over the fire, radius, watts, reach, toward the aisle, along the hall) | torches | stands for in `LOOK` |
+|---|---|---|
+| 2.00, 0.20, 90 (80 before), 2.2, 0.90 | all | the soffit's light pool over each flame |
+| 2.60, 0.12, 35 (30 before), 1.1, 0.95 | all | the beam's inner face over each flame |
+| 2.00, 0.20, 45, 2.2, 0.90, -1.75 | all but 4 (all before) | the pool's far half; past torch 4 `LOOK` is dark overhead |
+| 2.00, 0.20, 130, 2.2, 0.90, +0.70 | 2 | the soffit next to the camera, `LOOK`'s lightest stretch overhead |
+| 2.00, 0.20, 90, 2.2, 0.90, +1.75 | 2 | the same, before the first flame |
+| 2.00, 0.20, 50, 2.2, 0.90, -1.75 | 2 | the soffit between torches 2 and 3 |
+| -0.50, 0.25, 30, 5.0, 3.40 (the aisle's middle), -6.15 and -9.65 | 4 | the sand's light past the last flame, which in `LOOK` carries 6 to 10 m on |
+
+The along-the-hall offset is in world z: + is toward the entry (the look camera), - toward the far wall.
+
+King stand-ins: `KING_BOX` 0.45 (0.70 before; `ARCH_KING_BOX` sets it). MEASURED from the raw sheets of the six fires
+lit at `gallery.look`, at 3.0 m up the wall behind the first kings (z -75.0 to -75.25): left 0.8 to 0.9, right 0.11
+to 0.6. On the left stands King 1 as his model; on the right the layout's solid of King 7, whose box at 0.70 (0.56 m
+across, 0.70 m deep, full height) reached to 0.27 m from the wall and cut the torches' light to it. `LOOK`'s wall is
+lighter on the right (luminance 0.0089) than on the left (0.0042). STATED: 0.45 is a slimmer guess at a standing king
+(0.36 m by 0.45 m), not a measure of one; the wall behind each king should be judged again when his model stands in
+the bake (`ARCH_KINGS`).

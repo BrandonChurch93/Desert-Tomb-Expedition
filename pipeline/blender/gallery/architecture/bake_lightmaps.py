@@ -397,7 +397,7 @@ def main():
         ld.energy = LIGHT_W * FLAME[0][2]; ld.shadow_soft_size = FLAME[0][1]
         for dy, rad, share in FLAME[1:]:
             l2 = ld.copy(); l2.energy = LIGHT_W * share; l2.shadow_soft_size = rad
-            o2 = bpy.data.objects.new('fire', l2); sc.collection.objects.link(o2); extra.append((o2, dy, 0.0, 0.0))
+            o2 = bpy.data.objects.new('fire', l2); sc.collection.objects.link(o2); extra.append((o2, dy, 0.0, 0.0, l2.energy, None))
         # the glow up the shaft: LOOK reads the shaft brightest over the flame and still bright under the capital
         # (2.5, 1.9, about 1 and 0.3 times its value beside the flame, at -0.45, -0.05, +0.5 and +1.25 m). Small
         # lights up the shaft's aisle side with a reach of their own (GLOW_REACH), so that they light the shaft and
