@@ -30,6 +30,8 @@ export interface GalleryLightingConfig {
   readonly torchLightCap: number;
   readonly torchLiveStrength: number;
   readonly torchLiveSpecularScale: number;
+  readonly stoneLiveSpecularScale: number;
+  readonly stoneEnvScale: number;
   readonly torchLiveDistanceM: number;
   readonly torchLiveDecay: number;
   readonly zoneMirrorAt: readonly [number, number, number];
@@ -60,6 +62,9 @@ export const GALLERY_LIGHTING_CONFIG: GalleryLightingConfig = {
   torchLightCap: rawGalleryLighting.torchLightCap ?? 4.5,
   torchLiveStrength: rawGalleryLighting.torchLiveStrength ?? 3.2,
   torchLiveSpecularScale: rawGalleryLighting.torchLiveSpecularScale ?? 0.22,
+  stoneLiveSpecularScale:
+    rawGalleryLighting.stoneLiveSpecularScale ?? (rawGalleryLighting.torchLiveSpecularScale ?? 0.22) * 0.10,
+  stoneEnvScale: rawGalleryLighting.stoneEnvScale ?? 0.04,
   torchLiveDistanceM: rawGalleryLighting.torchLiveDistanceM ?? 14.5,
   torchLiveDecay: rawGalleryLighting.torchLiveDecay ?? 1.65,
   zoneMirrorAt: rawGalleryLighting.zoneMirrorAt ?? [0.0, -1.85, -80.85],
@@ -107,6 +112,10 @@ export interface GalleryLightUniforms {
   uGalleryTint: { value: THREE.Vector3 };
   /** Fixed torch live-light distances (x, y) whose diffuse is stripped, plus optional glint scale (z). */
   uGalleryFixed: { value: THREE.Vector3 };
+  /** Fixed torch live-light specular scale for non-metal stone inlays on local-capture kings. */
+  uGalleryStoneSpec?: { value: number };
+  /** Local-capture environment mirror scale for non-metal stone inlays on local-capture kings. */
+  uGalleryStoneEnv?: { value: number };
 }
 
 export interface CreateGalleryLightUniformsOptions {
@@ -143,6 +152,8 @@ export function createGalleryLightUniforms(
         options.secondFixedGlintScale ?? cfg.torchLiveSpecularScale,
       ),
     },
+    uGalleryStoneSpec: { value: cfg.stoneLiveSpecularScale },
+    uGalleryStoneEnv: { value: cfg.stoneEnvScale },
   };
 }
 
@@ -196,6 +207,10 @@ export function applyGalleryFireLight(
     shader.uniforms.uGalleryLocalCapture = uniforms.uGalleryLocalCapture;
     shader.uniforms.uGalleryTint = uniforms.uGalleryTint;
     shader.uniforms.uGalleryFixed = uniforms.uGalleryFixed;
+    shader.uniforms.uGalleryStoneSpec =
+      uniforms.uGalleryStoneSpec ?? { value: GALLERY_LIGHTING_CONFIG.stoneLiveSpecularScale };
+    shader.uniforms.uGalleryStoneEnv =
+      uniforms.uGalleryStoneEnv ?? { value: GALLERY_LIGHTING_CONFIG.stoneEnvScale };
 
     if (instanced) {
       shader.vertexShader = shader.vertexShader
@@ -256,8 +271,8 @@ export function applyGalleryFireLight(
         $2
         if ( abs( pointLight.distance - uGalleryFixed.x ) < 0.001 || abs( pointLight.distance - uGalleryFixed.y ) < 0.001 ) {
           reflectedLight.directDiffuse = galleryPrevDiffuse;
-          float gallerySpecMetal = mix( 1.0, mix( 0.10, 1.0, metalnessFactor ), uGalleryLocalCapture );
-          reflectedLight.directSpecular = galleryPrevSpecular + ( reflectedLight.directSpecular - galleryPrevSpecular ) * uGalleryFixed.z * gallerySpecMetal;
+          float gallerySpecScale = mix( uGalleryFixed.z, mix( uGalleryStoneSpec, uGalleryFixed.z, metalnessFactor ), uGalleryLocalCapture );
+          reflectedLight.directSpecular = galleryPrevSpecular + ( reflectedLight.directSpecular - galleryPrevSpecular ) * gallerySpecScale;
         }`,
       );
 
@@ -297,6 +312,8 @@ export function applyGalleryFireLight(
         uniform float uGalleryLocalCapture;
         uniform vec3 uGalleryTint;
         uniform vec3 uGalleryFixed;
+        uniform float uGalleryStoneSpec;
+        uniform float uGalleryStoneEnv;
         uniform float uGalleryMax;
         varying vec2 vGalleryLmUv;${instanced && inpaintRect ? '\n        varying vec2 vGalleryRawUv1;\n        varying vec4 vGalleryLmRect;' : ''}`,
       )
@@ -312,8 +329,8 @@ export function applyGalleryFireLight(
         float galleryLum = dot( galleryLight, vec3( 0.3, 0.5, 0.2 ) );
         float galleryEnvWeight = mix( galleryLum / ( galleryLum + uGalleryEnv ), 1.0, uGalleryLocalCapture );
         float galleryGlowScale = mix( 1.0, uGalleryGoldGlowScale, uGalleryLocalCapture );
-        // On local-capture kings, scale environment mirror by metalness so gold's warm mirror does not sit on dielectric stone inlays.
-        float galleryStoneEnv = mix( 1.0, mix( 0.04, 1.0, metalnessFactor ), uGalleryLocalCapture );
+        // On local-capture kings, scale environment mirror on dielectric stone inlays independently of gold.
+        float galleryStoneEnv = mix( 1.0, mix( uGalleryStoneEnv, 1.0, metalnessFactor ), uGalleryLocalCapture );
         radiance = radiance * galleryEnvWeight * galleryStoneEnv + galleryLight * uGalleryGlow * galleryGlowScale;`,
       );
   };
