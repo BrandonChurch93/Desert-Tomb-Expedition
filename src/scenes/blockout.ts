@@ -69,6 +69,10 @@ import {
   type BurialUnitResult,
 } from '../world/burial';
 import { buildEscapeUnit, type EscapeUnitResult } from '../world/escape';
+import {
+  dressWorldWithPropsInBrowser,
+  type DressedWorldProps,
+} from '../world/props/dressWorld';
 import { ScorpionRig } from '../creatures/scorpion';
 
 export type WorldUnitId =
@@ -231,6 +235,7 @@ export class BlockoutScene {
   readonly carriedLight!: THREE.PointLight;
   readonly torchHolderAssets: TorchHolderAsset[] = [];
   readonly heroToolsReady!: Promise<LoadedHeroTool[]>;
+  readonly worldPropsReady!: Promise<DressedWorldProps | null>;
 
   private disposed = false;
   private handsMaterials: HandsMaterialLibrary;
@@ -657,13 +662,22 @@ export class BlockoutScene {
     markBuiltTree(handsPair.root, { unit: 'hands' });
     this.handsGroup.add(handsPair.root);
 
-    // Upgrade torch, prybar, and solar disc to Blender-built hero GLBs in browser environments
+    // Upgrade torch, prybar, solar disc, and hand brush to Blender-built hero GLBs in browser environments
     (this as { heroToolsReady: Promise<LoadedHeroTool[]> }).heroToolsReady =
       upgradeBlockoutToolsInBrowser(this.toolMeshes, {
         isDisposed: () => this.disposed,
       }).then((loaded) => {
         for (const item of loaded) this.disposables.push(item);
         return loaded;
+      });
+
+    // Dress Dig Camp (map table), Treasury (floor/ledge), and Burial Chamber (dais corners) with Blender props
+    (this as { worldPropsReady: Promise<DressedWorldProps | null> }).worldPropsReady =
+      dressWorldWithPropsInBrowser(this.root, {
+        isDisposed: () => this.disposed,
+      }).then((dressed) => {
+        if (dressed) this.disposables.push(dressed);
+        return dressed;
       });
   }
 
