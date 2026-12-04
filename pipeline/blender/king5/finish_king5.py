@@ -401,19 +401,20 @@ if (covered & is_robe).any():
     r = np.sqrt(rx * rx + ry * ry)
     phi = np.arctan2(ry, rx)
 
-    # Outer circular gold beaded frame (r in [0.35, 0.43])
-    outer_ring = np.where(on_ros_zone, 1.0 - sstep(0.024, 0.046, np.abs(r - 0.395)), 0.0)
-    outer_beads = 0.72 + 0.28 * np.cos(phi * 16.0)
+    # Outer circular gold beaded frame (r in [0.35, 0.43]) + recessed dark-gold moat outside ring
+    outer_ring = np.where(on_ros_zone, 1.0 - sstep(0.022, 0.048, np.abs(r - 0.395)), 0.0)
+    outer_beads = 0.68 + 0.32 * np.cos(phi * 16.0)
     outer_ring *= outer_beads
+    moat = np.where(on_ros_zone, sstep(0.415, 0.455, r), 0.0)
 
-    # Recessed dark-gold background moat between rosettes & inside outer ring
+    # Recessed dark-gold inner ring around bezel & crisp raised inner bezel
     inner_bezel = np.where(on_ros_zone, 1.0 - sstep(0.018, 0.036, np.abs(r - 0.165)), 0.0)
 
-    # 8-petal sculpted gold floral rosette (r in [0.17, 0.36])
+    # 8-petal sculpted gold floral rosette (r in [0.17, 0.36]) — deepened embossing for close-up richness
     in_petals = np.where(on_ros_zone, sstep(0.155, 0.185, r) * (1.0 - sstep(0.345, 0.375, r)), 0.0)
     petal_wave = 0.5 + 0.5 * np.cos(phi * 8.0)
     petal_arch = np.sin(np.clip((r - 0.165) / 0.195, 0.0, 1.0) * math.pi)
-    petals = in_petals * (petal_wave ** 0.75) * (0.45 + 0.55 * petal_arch)
+    petals = in_petals * (petal_wave ** 0.72) * (0.42 + 0.58 * petal_arch)
     petal_groove = in_petals * (1.0 - petal_wave)
 
     # Circular inlaid jewel center (r < 0.155) with tiny raised gold center dot (r < 0.048)
@@ -427,20 +428,33 @@ if (covered & is_robe).any():
     lapis_w = np.maximum(lapis_w, np.where(c_mod == 2, jewel_disk, 0.0))
 
     # Crisp horizontal gold border rails framing the top & bottom of the rosette zone
-    top_rail = np.where(is_robe, 1.0 - sstep(0.0025, 0.0065, np.abs(fZ - z_ros_hi)), 0.0)
-    bot_rail = np.where(is_robe, 1.0 - sstep(0.0025, 0.0065, np.abs(fZ - z_ros_lo)), 0.0)
+    top_rail = np.where(is_robe, 1.0 - sstep(0.0025, 0.0068, np.abs(fZ - z_ros_hi)), 0.0)
+    bot_rail = np.where(is_robe, 1.0 - sstep(0.0025, 0.0068, np.abs(fZ - z_ros_lo)), 0.0)
+
+    # Subtle chased horizontal molding & hammered band on the mummiform base just below the rosette zone
+    base_molding = np.where(is_robe & (fZ < z_ros_lo) & (fZ > 0.045), np.sin((fZ - 0.045) * 90.0 * math.pi) * 0.00045 * (1.0 - sstep(0.070, 0.102, fZ)), 0.0)
 
     pattern_h += np.where(
         is_robe,
-        outer_ring * 0.0020
-        + petals * 0.0022
-        - petal_groove * 0.0012
-        + inner_bezel * 0.0018
-        + center_dot * 0.0016
-        - jewel_disk * 0.0011
-        + (top_rail + bot_rail) * 0.0024,
+        outer_ring * 0.0034
+        + petals * 0.0040
+        - petal_groove * 0.0024
+        - moat * 0.0014
+        + inner_bezel * 0.0028
+        + center_dot * 0.0022
+        - jewel_disk * 0.0018
+        + (top_rail + bot_rail) * 0.0032
+        + base_molding,
         0.0,
     )
+    # Track antique-gold recess patina & gentle roughness lift in rosette grooves/moats and mummiform base
+    robe_patina = np.where(
+        is_robe,
+        np.clip(petal_groove * 0.52 + moat * 0.38 + (1.0 - sstep(0.015, 0.098, fZ)) * 0.42, 0.0, 0.68),
+        0.0,
+    )
+else:
+    robe_patina = np.zeros((RES, RES), dtype=np.float64)
 
 # 2) Broad semicircular multi-row inlaid Usekh Collar (turquoise, carnelian red, gold beads) (T-E)
 if (covered & is_collar).any():
@@ -559,7 +573,8 @@ dust = np.clip(0.55 * dust_up + 0.22 * crease * sstep(0.35, 0.70, fbm(P, 25.0, 3
 # ----------------------------------------------------------------------------- Albedo, roughness, metallic
 mott = fbm(P, 14.0, 4, seed=41)
 gold_col = GOLD[None, None, :] * (0.96 + 0.06 * mott[..., None])
-gold_col = gold_col * (1.0 - 0.36 * crease[..., None]) + GOLD_DEEP[None, None, :] * (0.36 * crease[..., None])
+patina_mix = np.clip(0.36 * crease + 0.34 * robe_patina, 0.0, 0.65)
+gold_col = gold_col * (1.0 - patina_mix[..., None]) + GOLD_DEEP[None, None, :] * (patina_mix[..., None])
 
 stone_var = 0.88 + 0.24 * fbm(P, 36.0, 3, seed=55)[..., None]
 turq_col = TURQUOISE[None, None, :] * stone_var
@@ -574,7 +589,7 @@ alb = (
 )
 metal = gold_w * GOLD_METAL + inlay_w * 0.04
 
-rough_gold = 0.305 + 0.055 * mott + 0.14 * crease + 0.05 * (ham_v - 0.5) + 0.10 * dent + 0.15 * scratch
+rough_gold = 0.295 + 0.055 * mott + 0.14 * crease + 0.16 * robe_patina + 0.05 * (ham_v - 0.5) + 0.10 * dent + 0.15 * scratch
 rough_inlay = 0.26 + 0.12 * fbm(P, 40.0, 3, seed=59)
 rough = rough_gold * gold_w + rough_inlay * inlay_w
 

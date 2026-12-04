@@ -594,45 +594,69 @@ def build_scepter(body_obj, robe_obj, landmarks, col):
 
     # Find front surface of mummiform robe at x = grip.x so vertical shaft clears robe cleanly
     robe_front_y = min(v.co.y for v in robe_obj.data.vertices if 0.12 * H <= v.co.z <= 0.52 * H and abs(v.co.x - grip.x) < 0.08)
-    sx = grip.x
-    sy = min(grip.y - 0.014, robe_front_y - 0.022)
+    # Shift slightly toward viewer's left (-X) so the shaft sits cleanly inside the right fist curl
+    # with generous clearance from both the fingertips and the ceremonial jar on his left chest.
+    sx = grip.x - 0.010
+    sy = min(grip.y - 0.012, robe_front_y - 0.022)
 
     p_bot = Vector((sx, sy, 0.064 * H))
-    p_grip = Vector((sx, sy, grip.z + 0.045))
+    p_blend = Vector((sx, sy, grip.z + 0.058))
+    p_neck_end = Vector((-0.315, sy + 0.045, 0.720 * H))
 
-    # 1. Vertical lower shaft from foot instep up through right fist
-    append_cylinder(bm, p_bot, p_grip, 0.013, 0.015, segs=16, mat_idx=0, cap=True)
+    # Build ONE single C1-smooth continuous shaft from foot ferrule through right fist to square-loop finial:
+    # - Straight vertical segment from p_bot to p_blend (passes cleanly through right fist)
+    # - Cubic Bezier from p_blend to p_neck_end with P1 strictly vertical above p_blend (exact C1 continuity, zero kink)
+    p1 = p_blend + Vector((0.0, 0.0, 0.165))
+    p2 = Vector((sx - 0.165, sy + 0.032, p_neck_end.z - 0.115))
+
+    path_pts = []
+    path_rads = []
+    n_straight = 14
+    for i in range(n_straight):
+        t = i / n_straight
+        pt = p_bot.lerp(p_blend, t)
+        rad = 0.0130 + 0.0018 * t
+        path_pts.append(pt)
+        path_rads.append(rad)
+
+    n_curve = 24
+    for i in range(n_curve + 1):
+        t = i / n_curve
+        mt = 1.0 - t
+        pt = (mt ** 3) * p_blend + 3.0 * (mt ** 2) * t * p1 + 3.0 * mt * (t ** 2) * p2 + (t ** 3) * p_neck_end
+        rad = 0.0148 - 0.0023 * t
+        path_pts.append(pt)
+        path_rads.append(rad)
+
+    # Parallel-transport frame along the continuous path so the circular cross-section never twists
+    shaft_rings = []
+    n_rad = 16
+    prev_bx = Vector((1.0, 0.0, 0.0))
+    for i, (pt, rad) in enumerate(zip(path_pts, path_rads)):
+        if i == 0:
+            tang = (path_pts[1] - path_pts[0]).normalized()
+        elif i == len(path_pts) - 1:
+            tang = (path_pts[-1] - path_pts[-2]).normalized()
+        else:
+            tang = (path_pts[i + 1] - path_pts[i - 1]).normalized()
+        bx = (prev_bx - tang * prev_bx.dot(tang))
+        if bx.length < 1e-5:
+            ref = Vector((0.0, -1.0, 0.0)) if abs(tang.y) < 0.9 else Vector((1.0, 0.0, 0.0))
+            bx = tang.cross(ref)
+        bx.normalize()
+        by = tang.cross(bx).normalized()
+        prev_bx = bx
+        shaft_rings.append([
+            pt + (bx * math.cos(2 * math.pi * k / n_rad) + by * math.sin(2 * math.pi * k / n_rad)) * rad
+            for k in range(n_rad)
+        ])
+    append_loft(bm, shaft_rings, mat_idx=0, cap_bottom=True, cap_top=True)
+
     # Subtle finial ferrule ring at bottom tip
     append_cylinder(bm, p_bot + Vector((0, 0, 0.01)), p_bot + Vector((0, 0, 0.035)), 0.017, 0.017, segs=16, mat_idx=0, cap=True)
 
-    # 2. Upper diagonal neck: one smooth continuous lofted gold rod curving from right fist past right shoulder
-    p_neck_end = Vector((-0.315, sy + 0.045, 0.720 * H))
-    p_ctrl = Vector((sx - 0.015, sy + 0.015, p_grip.z + 0.14))
-    n_seg = 18
-    curve_pts = []
-    for i in range(n_seg + 1):
-        t = i / n_seg
-        pt = (1 - t) ** 2 * p_grip + 2 * (1 - t) * t * p_ctrl + (t ** 2) * p_neck_end
-        curve_pts.append(pt)
-
-    neck_rings = []
-    n_rad = 14
-    for i, pt in enumerate(curve_pts):
-        if i == 0:
-            tang = (curve_pts[1] - curve_pts[0]).normalized()
-        elif i == len(curve_pts) - 1:
-            tang = (curve_pts[-1] - curve_pts[-2]).normalized()
-        else:
-            tang = (curve_pts[i + 1] - curve_pts[i - 1]).normalized()
-        ref = Vector((0.0, -1.0, 0.0)) if abs(tang.y) < 0.9 else Vector((1.0, 0.0, 0.0))
-        bx = tang.cross(ref).normalized()
-        by = tang.cross(bx).normalized()
-        rad = 0.0145 - 0.0020 * (i / n_seg)
-        neck_rings.append([pt + (bx * math.cos(2 * math.pi * k / n_rad) + by * math.sin(2 * math.pi * k / n_rad)) * rad for k in range(n_rad)])
-    append_loft(bm, neck_rings, mat_idx=0, cap_bottom=True, cap_top=True)
-
-    # 3. Crisp open square-loop / rectangular frame finial at p_neck_end
-    ax_up = (p_neck_end - p_grip).normalized()
+    # 3. Crisp open square-loop / rectangular frame finial aligned with the smooth end tangent
+    ax_up = (path_pts[-1] - path_pts[-2]).normalized()
     ax_fwd = Vector((0.0, -1.0, 0.0))
     ax_side = ax_up.cross(ax_fwd).normalized()
     ax_fwd = ax_side.cross(ax_up).normalized()
