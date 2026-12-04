@@ -15,19 +15,17 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Wake-up: paused at 3:41 PM MT on blocked turns; resume returned 409 RUN_ATTRIBUTION_UNAVAILABLE at 8:50 PM MT (`5dbbe003-4439-49f4-8420-344b8c6a1a21`); manager told; builders' reports wake turns.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) Next turn: like-for-like blind reviews of T5 and unified r18 (a10, b10, a11, b11) -> King 2's best of five opened, merged; reports of r19A, r19B, hands, scorpion, camp, escape; `standins` run; Brandon's answer.
+  - (1) Next turn: King 2's Takes 2 and 5 opened side by side, the better merged as best of five; reports of r19A, r19B, hands, scorpion, camp, escape; `standins` run on the clips; Brandon's answer on the statues.
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (4) Reports read against their commits, newest: the bay's (`b4fecd8`, `e89c9d5`), the audit's (`c853208`), the walk helper's (`bbfeb1b`), the kings' (`3c90bb8`, `012e15c`, `daf60e6`, `29cd7e0`), the architecture's (`6d23832`), the headset's (`9fc9382`).
   - (5) The walk helper's ten open points: ruled on by the lead, or put to Brandon where a rule is not the lead's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Whether the steps before the cards of 12:48, 1:00, 1:17, 1:29, 6:41 and 9:37 AM MT, and of 1:12 and 1:33 PM MT, Dec 4, ran before or after their cuts: looked up in the chat's record.
   - (11) The hundred-and-second status: the last message of its turn, with the clock's tick, by 2:17 PM MT (30 minutes after the hundred-and-first's tick) and no sooner than 10 minutes after it.
-  - (17) Kept, not yet shown to Brandon: the bay's flame close and King 1 close of follow-up 27, King 2's face and world still, King 6's world still, closes of Kings 3 and 7, the architecture's broken plinth, older ones.
-  - (19) Stills kept, unopened: clays and maps of Kings 2, 3, 6 and 7, King 3's feet, the audit's close of King 1 of task 20, the architecture's close of King 3, older closes and renders.
+  - (17) Kept stills not yet shown to Brandon or not yet opened: listed in the lead's `kept-stills.txt`.
   - (22) The still tool rebuilds `dist/` only when `src/` changes (MEASURED by two builders): mended in task 10; until then every builder builds fresh before each still; whether earlier stills of the hall were stale: UNKNOWN.
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
   - (27) Ruled: a king's colours are his sheet's; blue beside the fire is the one light's question (task 17, landed); second states, levels of detail and KTX2 wait for the lead's reading of the kit's budgets.
-  - (29) The working copy: put up Dec 4, 1:25 AM MT with Key Room seam fix & room culling (504/504 tests, 375 files), unauthenticated check refused ('This artifact is private').
 - Extensions: 0
 - Shared rules: `kit/shared/` copied from `studio-workflow` at commit: `f3d58b2`, by the planner. The Builder's own copy in Phase 0: done Dec 2, 2026, 5:41 PM MT, at commit `7921650`: five files unchanged, `PERPLEXITY-FACTS.md` not copied (addendum 001, Part E).
 - Review page: the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ (not published; made new at every phase gate; last put up Dec 2, 2026, 9:25 PM MT from commit `d025291`). The public review page on Vercel: none yet.
@@ -416,7 +414,7 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 
 - Dec 4, 2026, 12:33 PM MT (Status 99): Work in Progress 232 (Unified Round 17 Gallery Look), Work in Progress 233 (Unified Round 17 Gallery Test; blind 5.8–6.2 standalone / 6.2–6.8 vs S08; test dE 7.28/6.49 best), Work in Progress 234 (Rule 16 King 2 Take 3 Close Study; blind 4.2–4.5 / 5.4–5.8), Work in Progress 235 (Round 17B Weathering Look), paired with Look Pick (`LOOK`).
 - Dec 4, 2026, 1:09 PM MT (Status 100): Work in Progress 236 (Round 18B Gallery Look, `main` at `4d211026`; sha256 begins `ed2988c4b65abd09`), Work in Progress 237 (Round 18B Gallery Test; `913e855dd32665aa`), Work in Progress 238 (Rule 16 King 2 Take 4 Close Study, `90f0a449`; `91ec303bfda656ec`; blind 3.8–4.2 standalone / 4.2–4.6 vs T-D), Look Pick, SR3 08 Gallery of Kings C; copies under `out/work/attach/status100/`.
-- Dec 4, 2026, 1:47 PM MT (Status 101): Work in Progress 239 (Round 18A Take 3 Gallery Look, `12c0687a`, on `main` at `4b700dc`; sha256 begins `f0ff6d5a459df207`), Work in Progress 240 (Round 18A Take 3 Gallery Test; `212f6b09cdee1f98`; test dE 5.92/5.31; the same file as Task 50's unified r18 test still; blind 4.8–5.2 standalone / 5.5 vs S08, under the rebuilt brief), Work in Progress 241 (Rule 16 King 2 Take 5 Close Study, `02a42230`; `4971d04f2fbfbcba`; blind 3.5–3.8 standalone / 4.0–5.2 vs T-D, under the rebuilt brief), Look Pick, SR3 08 Gallery of Kings C; copies under `out/work/attach/status101/`.
+- Dec 4, 2026, 1:47 PM MT (Status 101): Work in Progress 239 (Round 18A Take 3 Gallery Look, `12c0687a`, on `main` at `4b700dc`; sha256 begins `f0ff6d5a459df207`), Work in Progress 240 (Round 18A Take 3 Gallery Test; `212f6b09cdee1f98`; test dE 5.92/5.31; the same file as Task 50's unified r18 test still; blind 5.8–6.4 standalone / 6.6–6.8 vs S08 with the earlier brief; 4.8–5.2 / 5.5 under the rebuilt one, set aside), Work in Progress 241 (Rule 16 King 2 Take 5 Close Study, `02a42230`; `4971d04f2fbfbcba`; blind 4.6–4.8 standalone / 5.6–5.8 vs T-D with the earlier brief; 3.5–3.8 / 4.0–5.2 under the rebuilt one, set aside), Look Pick, SR3 08 Gallery of Kings C; copies under `out/work/attach/status101/`.
 
 ## Clock
 
@@ -885,7 +883,7 @@ none
 
 ## Open items
 
-- The lead's disk: 20 GB, 4.7G free at 11:53 AM MT, Dec 4 after manager-directed partial-clone .git swap (1.0G in 2 packs, 0 loose); planning untouched.
+- The lead's disk: 20 GB, 4.7G free at 11:53 AM MT, Dec 4; a partial clone (no gc, repack or refetch); planning untouched.
 - The picture generator's row of `ASSETS.md` holds UNKNOWN ("Tool record"). If it still does when a review stop is first delivered, the block of that stop names it in one line, with no question.
 - Addendum 006, rule 14: the walk table's rows of its rules 11 and 12, and the check of cues never bought, stand on `agent/walk-cues-006` (`bbfeb1b`), not on `main`; open until that branch is read and taken.
 - Addendum 006, rule 16: each status until the bay is whole shows the bay's newest still at the look view with `LOOK` as a file of its own, named work in progress, and says in one line what is missing.
@@ -894,7 +892,7 @@ none
 - Review stop 2: Brandon has the explained video and the prompts as sent from the manager, whose web page of all 73 numbers follows; he named faults and stopped; nothing counts as approved; later reviews carry such cards.
 - Sound stop (addenda 008 and 009; Brandon's words of 2:46 and 8:21 PM MT): no ElevenLabs call of any kind; only Brandon's words lift it; no prompt, setting, or sound tool changed.
 - The manager's mail of 4:45 AM MT, Dec 3: before any mesh out of Blender Studio's Human Base Meshes bundle is used, the manager is asked; nothing out of it goes into a figure until the answer is back.
-- The manager's mail of 5:59 AM MT, Dec 3 (headset): the session inputs are on `main` since `b0f2e2e`, measured in the emulator only (`iwer` 2.9.2, a dev dependency), never in a headset; the emulator runs are due before Phase 4.
+- Headset: the session inputs are on `main` since `b0f2e2e`, measured in the emulator only (`iwer` 2.9.2, a dev dependency), never in a headset.
 
 ## Review items not done
 
@@ -921,20 +919,19 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder` (own machine): r18B (`4d211026`) merged; now r19B stone and set (plinths, floor, mound's form, rubble), sent by 1:51 PM MT, 120 min.
+- `/root/gallery_bay1_blender_builder` (own machine): r19B stone and set on joined `main`, sent 1:51 PM MT, 120 min, first stills within 60.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
 - `/root/ruling_audit_and_gate_builder` (own machine): Task 50 unified r18 (`bdee4b2e`) merged (`4d42765`); idle, kept for the `standins` run on the clips' frames and Task 51 unified r19.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): King 7 (`right_1`) rule-16 Take 4 (`167c9863`, best of 5, blind 6.0/6.0 beside T-E) merged; idle ready.
-- `/root/king2_mpfb_figure_builder` (own machine): King 2 (`right_2`) rule-16: five takes used; Take 5 (`02a42230`) blind 3.5-3.8/4.0-5.2 under the rebuilt brief; best of five waits for the like-for-like re-run; idle.
+- `/root/king2_mpfb_figure_builder` (own machine): King 2 (`right_2`): five takes used; best of five between Take 2 (`1e9b7f6`, 4.8/5.6) and Take 5 (`02a42230`, 4.6-4.8/5.6-5.8); the lead opens both, merges one; idle.
 - `/root/king6_mpfb_figure_builder` (own machine): King 6 Take 4 (`dc3b538c`, best of 5, blind 5.2-5.3/6.4) merged; now unit `camp`, look round 1 (`agent/camp-look`), sent ~1:40 PM MT, 120 min.
 - `/root/king3_mpfb_figure_builder` (own machine): King 3 geometry r9 (`eb87d5af`) merged; idle ready.
-- `/root/gallery_architecture_builder` (own machine): r18A Take 3 merged (`4b700dc`); now r19A light and air (shafts as scattered light, low dust, falloff, torch highlights, webs), sent by 1:51 PM MT, 120 min.
+- `/root/gallery_architecture_builder` (own machine): r19A light and air on joined `main`, sent 1:51 PM MT, 120 min, first stills within 60.
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only, never a headset; f18 addendum 2 (`6bb12002`) green; idle ready.
 - `/root/king8_mpfb_figure_builder` (own machine): King 1 r10b (`d15ac65`) merged; now unit `scorpion`, look round 1 (`agent/scorpion-look`), sent ~1:40 PM MT, 120 min.
 - `/root/king4_mpfb_figure_builder` (own machine): Preview 03 (`b33e9ce2`) landed; now unit `hands`, look round 1 (`agent/hands-look`), sent ~1:40 PM MT, 120 min.
 - `/root/escape_unit_builder` (own machine): the escape test on `agent/escape`, sent ~1:40 PM MT, 120 min; baseline reported 1:47 PM MT; building the missing lists, same-seed frames and `npm run stress`.
-- `/root/picture_pair_reviewer_a10`, `b10` (King 2 Take 5 beside T-D) and `a11`, `b11` (unified r18 test beside S08), sandboxes: blind reviews with the earlier briefs word for word, started 1:52 PM MT.
 
 ## Rounds
 
@@ -1918,6 +1915,8 @@ none
   - 1:51 PM MT: dispatched r19A (architecture builder: light scattered in the air with shadows, low dust, depth falloff, torch highlights, webs) and r19B (bay builder: plinths, floor, mound's form, rubble), 120 min, first stills asked within 60.
   - 1:51 PM MT: the hundred-and-first status's text made again before it went out: the four scores named with the brief's fault; three reports of 1:47 PM taken into this turn because no wake-up would start the next.
   - 1:55 PM MT: both earlier briefs came back word for word: 1.0-10.0, 5 minutes, no strictness line; four fresh reviewers started with them (a10, b10: King 2 Take 5; a11, b11: unified r18).
+  - 1:57 PM MT: like-for-like blind reviews (the earlier briefs, word for word): King 2 Take 5 4.8 & 4.6 standalone, 5.8 & 5.6 closeness (a10, b10); unified r18 6.4 & 5.8, 6.8 & 6.6 (a11, b11), near r17's.
+  - 1:57 PM MT: a8-b9 numbers are set aside (rebuilt brief, about a point lower); King 2's best of five is between Take 2 and Take 5; status text made a third time; rule 3's count brought back under 24,000.
 
 ## From planning (Dec 1, 2026)
 
