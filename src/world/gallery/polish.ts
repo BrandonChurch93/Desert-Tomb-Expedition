@@ -599,7 +599,23 @@ export function createGalleryCeilingOpening(
     const r = 0.9 * (1 - k / 18);
     corePts.push(new THREE.Vector2(r, 0.235 * Math.exp(-((r / 0.86) ** 2)) + 0.014 * (1 - r / moundR) - 0.016));
   }
-  const coreGeo = new THREE.LatheGeometry(corePts, 48);
+  const coreGeo = new THREE.LatheGeometry(corePts, 96);
+  {
+    // the heap's outline is uneven, so this takes the same uneven outline; left round, it stood proud of the heap
+    // on the heap's short side and cut a small hole in it there
+    const cp = coreGeo.getAttribute('position') as THREE.BufferAttribute;
+    for (let i = 0; i < cp.count; i++) {
+      const x = cp.getX(i);
+      const z = cp.getZ(i);
+      const th = Math.atan2(x, z);
+      const rn = Math.min(1, Math.hypot(x, z) / moundR);
+      const out = 1 + rn * (0.2 * Math.sin(th + 0.7) + 0.11 * Math.sin(3 * th + 2.1) + 0.05 * Math.sin(7 * th + 0.4));
+      cp.setXYZ(i, x * out, cp.getY(i), z * out);
+    }
+    cp.needsUpdate = true;
+    coreGeo.computeBoundingBox();
+    coreGeo.computeBoundingSphere();
+  }
   const coreMat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: true, side: THREE.DoubleSide });
   const core = new THREE.Mesh(coreGeo, coreMat);
   core.name = 'gallery_sand_mound_core';
