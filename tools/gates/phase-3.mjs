@@ -673,7 +673,7 @@ export async function measureGalleryStandinsInFrame(
   } finally {
     await s.close();
   }
-  return { views: results };
+  return { code: s.code, views: results };
 }
 
 function formatStandinParts(parts, maxItems = 8) {
@@ -836,10 +836,11 @@ export default async function phase3({
   }
 
   // 6b. Rendered `standins` view check at gallery.look and gallery.test (after all 3 gallery loads join)
-  if (standinsProbe || (runCommands && exists(root, 'dist/index.html'))) {
+  if (standinsProbe || runCommands) {
     try {
       const probe = standinsProbe ?? (await measureGalleryStandinsInFrame(root));
       const viewRows = Array.isArray(probe?.views) ? probe.views : [];
+      const codeTag = typeof probe?.code === 'string' ? ` [code ${probe.code.slice(0, 12)}]` : '';
       const totalFlaggedPx = viewRows.reduce((acc, v) => acc + (v.flaggedPixels ?? 0), 0);
       const totalFlaggedMeshes = viewRows.reduce((acc, v) => acc + (v.totalVisibleMeshes ?? 0), 0);
       const summary = viewRows
@@ -849,17 +850,15 @@ export default async function phase3({
         )
         .join('; ');
       if (viewRows.length > 0 && totalFlaggedPx === 0 && totalFlaggedMeshes === 0) {
-        L.pass(`rendered standins in frame (gallery.look, gallery.test): 0 flagged pixels (${summary})`);
+        L.pass(`rendered standins in frame (gallery.look, gallery.test): 0 flagged pixels (${summary})${codeTag}`);
       } else {
         L.look(
-          `rendered standins in frame (gallery.look, gallery.test): ${totalFlaggedPx} flagged px across ${viewRows.length} view(s) — ${summary}`,
+          `rendered standins in frame (gallery.look, gallery.test): ${totalFlaggedPx} flagged px across ${viewRows.length} view(s) — ${summary}${codeTag}`,
         );
       }
     } catch (e) {
       L.look(`rendered standins check skipped due to error: ${e?.message ?? e}`);
     }
-  } else if (runCommands) {
-    L.look('rendered standins in frame (gallery.look, gallery.test): dist/index.html missing; run npm run build first');
   }
 
   // 7. Comparison / Review stop 1 stills and clips status (PASS/LOOK)
@@ -920,10 +919,13 @@ export default async function phase3({
     if (t.code === 0) L.pass('npm test green');
     else L.fail(`npm test failed (exit ${t.code})`);
 
-    if (!existsSync(join(root, 'dist/index.html'))) {
+    const { codeHash } = await import('../lib/record.mjs');
+    const { readDistCodeHash } = await import('../lib/serve.mjs');
+    const wantCode = codeHash(root);
+    if (readDistCodeHash(root) !== wantCode) {
       const b = run(root, 'npm', ['run', 'build']);
-      if (b.code === 0 && existsSync(join(root, 'dist/index.html'))) {
-        L.pass('npm run build green (dist/ built cleanly)');
+      if (b.code === 0 && readDistCodeHash(root) === wantCode) {
+        L.pass(`npm run build green (dist/ built cleanly, code ${wantCode.slice(0, 12)})`);
       } else {
         L.fail(`npm run build failed (exit ${b.code})`);
       }
