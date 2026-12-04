@@ -8,6 +8,7 @@ import {
   ESCAPE_HERO_BASE_URL,
   ESCAPE_HERO_SPECS,
   applyEscapeHeroAsset,
+  stripStretchedTriangles,
   upgradeEscapeUnitInBrowser,
   type EscapeHeroManifest,
   type LoadedEscapeHeroAsset,
@@ -114,6 +115,44 @@ describe('src/world/escape/heroLoader.ts — Escape Sequence Blender hero GLBs &
       expect(noop).toEqual([]);
     } finally {
       unit.dispose();
+    }
+  });
+
+  it('loads every escape hero GLB with 0 stretched triangles (>12 m)', () => {
+    for (const spec of ESCAPE_HERO_SPECS) {
+      const full = resolve(PUBLIC_ESCAPE_DIR, spec.glb);
+      const buf = readFileSync(full);
+      const jLen = buf.readUInt32LE(12);
+      const gltf = JSON.parse(buf.subarray(20, 20 + jLen).toString('utf8'));
+      const bin = buf.subarray(20 + jLen + 8);
+      for (const mesh of gltf.meshes ?? []) {
+        for (const prim of mesh.primitives ?? []) {
+          const posAcc = gltf.accessors[prim.attributes.POSITION];
+          const posBv = gltf.bufferViews[posAcc.bufferView];
+          const posOff = (posBv.byteOffset || 0) + (posAcc.byteOffset || 0);
+          const posArr = new Float32Array(posAcc.count * 3);
+          for (let i = 0; i < posAcc.count * 3; i++) {
+            posArr[i] = bin.readFloatLE(posOff + i * 4);
+          }
+          const geom = new THREE.BufferGeometry();
+          geom.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+          if (prim.indices !== undefined) {
+            const idxAcc = gltf.accessors[prim.indices];
+            const idxBv = gltf.bufferViews[idxAcc.bufferView];
+            const idxOff = (idxBv.byteOffset || 0) + (idxAcc.byteOffset || 0);
+            const idxArr = new Uint32Array(idxAcc.count);
+            for (let i = 0; i < idxAcc.count; i++) {
+              idxArr[i] = idxAcc.componentType === 5125
+                ? bin.readUInt32LE(idxOff + i * 4)
+                : bin.readUInt16LE(idxOff + i * 2);
+            }
+            geom.setIndex(new THREE.BufferAttribute(idxArr, 1));
+          }
+          const stripped = stripStretchedTriangles(geom, 12);
+          geom.dispose();
+          expect(stripped, `${spec.glb} (${mesh.name}) must have 0 stretched triangles`).toBe(0);
+        }
+      }
     }
   });
 });
