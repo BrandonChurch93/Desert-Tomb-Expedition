@@ -1082,35 +1082,25 @@ def build_tomb_front_assets(col, mats):
             )
 
         # 3. Sculpted rounded sandstone nemes / helmet cap framing the MPFB head & ears
-        # Shift helmet origin up onto skull crown/brow so MPFB face (eyes, nose, lips, chin) is fully revealed below
-        helm_c = head_c + Vector((0.0, 0.02, 0.20))
+        # Positioned behind/above the forehead so the sculpted MPFB brow, eyes, nose, lips & jaw are 100% unobstructed
+        helm_c = head_c + Vector((0.0, 0.04, 0.24))
         res_cap = bmesh.ops.create_uvsphere(bm_col, u_segments=20, v_segments=12, radius=0.255)
         for v in res_cap["verts"]:
             p = v.co.copy()
-            # Cut away front-lower face opening so MPFB brow, eyes, nose, lips & jaw are cleanly exposed!
-            if p.y < -0.04 and p.z < 0.04:
-                p.y = -0.04
+            # Cut away front face opening cleanly so MPFB face is unobstructed
+            if p.y < -0.02 and p.z < 0.08:
+                p.y = -0.02
             # Tall domed helmet crown + nemes side flaps descending beside cheeks
             if p.z > 0.0:
-                p.z *= 1.22
+                p.z *= 1.18
             else:
-                p.z *= 1.32
-                p.x *= 1.14
+                p.z *= 1.38
+                p.x *= 1.16
             v.co = helm_c + Vector((0.0, 0.02, 0.0)) + p
-
-        # Raised brow headband rim on helmet
-        add_cylinder(
-            bm_col,
-            helm_c + Vector((0.0, 0.0, 0.04)),
-            0.262,
-            0.256,
-            0.055,
-            20,
-        )
 
         # 4. Iconic 15-ray radiating sandstone sunburst crown behind helmet (matching SR2 02!)
         n_rays = 15
-        crown_origin = helm_c + Vector((0.0, 0.11, 0.06))
+        crown_origin = helm_c + Vector((0.0, 0.11, 0.05))
         for i in range(n_rays):
             ang = -math.pi * 0.46 + (i / (n_rays - 1)) * (math.pi * 0.92)
             r_mid = 0.48
@@ -1126,12 +1116,12 @@ def build_tomb_front_assets(col, mats):
 
     # 3. Movable Stone Entry Door Slab (local pivot at [0, 1.6, 0.15] so vertical lowering works!)
     bm_door = bmesh.new()
-    # Extend bottom 0.45 m below y=0 so the door sits firmly embedded in the sloped sand drift (no bottom gap)
-    add_box(bm_door, Vector((0.0, 0.0, -0.225)), Vector((1.20, 0.30, 3.65)), bevel=0.025)
+    # Extend bottom into sand drift (-2.05) and top slightly behind lintel (+1.75) so zero light/shadow gaps appear
+    add_box(bm_door, Vector((0.0, 0.0, -0.15)), Vector((1.24, 0.30, 3.80)), bevel=0.025)
     # Carved recessed panel framing
     for sx in (-0.48, 0.48):
-        add_box(bm_door, Vector((sx, -0.16, -0.18)), Vector((0.14, 0.05, 3.40)), bevel=0.012)
-    add_box(bm_door, Vector((0.0, -0.16, 1.46)), Vector((1.06, 0.05, 0.16)), bevel=0.012)
+        add_box(bm_door, Vector((sx, -0.16, -0.12)), Vector((0.14, 0.05, 3.55)), bevel=0.012)
+    add_box(bm_door, Vector((0.0, -0.16, 1.54)), Vector((1.10, 0.05, 0.18)), bevel=0.012)
     # Carved 16-ray circular sun-disc socket ring at localOffset (0, -0.7, 0.17) -> Blender (0, -0.17, -0.7)
     ring_c = Vector((0.0, -0.17, -0.70))
     for i in range(16):
@@ -1554,7 +1544,7 @@ def render_beauty_still():
 def render_front_guardians_beauty_still():
     """Render unmarked 2720x1530 Cycles beauty still of Tomb Front & MPFB Seated Guardians (SR2 02 framing)."""
     scene = bpy.context.scene
-    scene.cycles.samples = 32
+    scene.cycles.samples = 24
     scene.render.resolution_x = 2720
     scene.render.resolution_y = 1530
     scene.render.resolution_percentage = 100

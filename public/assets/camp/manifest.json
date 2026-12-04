@@ -3,9 +3,9 @@
   "version": 1,
   "emissive": false,
   "textureResolution": 2048,
-  "textureDiskMB": 8.248,
-  "glbDiskMB": 1.8,
-  "totalTriangles": 45386,
+  "textureDiskMB": 8.307,
+  "glbDiskMB": 1.794,
+  "totalTriangles": 45234,
   "totalDrawCalls": 22,
   "units": {
     "camp": {
@@ -38,7 +38,7 @@
         "normal": "front_normal.png",
         "orm": "front_orm.png"
       },
-      "triangles": 18914,
+      "triangles": 18762,
       "drawCalls": 5,
       "parts": [
         "front_facade_hero",
