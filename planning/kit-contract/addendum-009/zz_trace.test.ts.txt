@@ -1,0 +1,30 @@
+import { resolve } from 'node:path';
+import { writeFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { clearOf } from './performer.ts';
+import { buildOf } from './numbers.ts';
+import { worldOf } from './perform-node.ts';
+import { perform } from './take.ts';
+const world = worldOf(resolve(import.meta.dirname, '..', '..'));
+const n = buildOf(world);
+describe('trace', () => {
+  it('prints', () => {
+    const rows: string[] = [];
+    const pool = world.ground.solids.find((s) => s.id.startsWith('Deep pool, main part'));
+    rows.push('pool ' + JSON.stringify(pool?.shape));
+    const steps: string[] = [];
+    let least = { gap: Infinity, tick: -1, hand: '' };
+    perform(world, n.wholeTake, world.sources.config.seed, (was, inputs, state) => {
+      const t = state.tick;
+      if (was.walker.table.at !== state.walker.table.at) steps.push(`${t} ${was.walker.table.at} -> ${state.walker.table.at} feet=${state.walker.feet.map((v: number) => v.toFixed(3)).join(',')}`);
+      if (pool && state.walker.table.at.startsWith('flooded.catch')) for (const [k, h] of Object.entries(state.walker.hands) as [string, any][]) { const g = clearOf(pool.shape, h.p); if (g < least.gap) least = { gap: g, tick: t, hand: k }; }
+      if (t < 23560 || t > 23960) return;
+      const w = state.walker;
+      const g = Object.fromEntries(Object.entries(w.hands).map(([k, h]: [string, any]) => [k, pool ? clearOf(pool.shape, h.p).toFixed(3) : 'na']));
+      if (t % 10 === 0 || (t > 23860 && t < 23895)) rows.push(`${t} at=${w.table.at} feet=${w.feet.map((v: number) => v.toFixed(3)).join(',')} hands=${Object.entries(w.hands).map(([k, h]: [string, any]) => k + ':' + h.p.map((v: number) => v.toFixed(3)).join(',')).join(' ')} gap=${JSON.stringify(g)} move=${JSON.stringify(inputs.move)}`);
+    });
+    writeFileSync('<manager's machine>/tmp/trace_' + (process.env.TRACE_TAG ?? 'x') + '.txt', rows.join('\n') + '\n');
+    writeFileSync('<manager's machine>/tmp/steps_' + (process.env.TRACE_TAG ?? 'x') + '.txt', steps.join('\n') + '\nleast gap of a hand to the pool while at flooded.catch*: ' + JSON.stringify(least) + '\n');
+    expect(rows.length).toBeGreaterThan(1);
+  }, 900000);
+});
