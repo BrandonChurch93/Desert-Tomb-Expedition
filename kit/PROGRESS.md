@@ -878,7 +878,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder` (own machine): MPFB hands r2 (`79e6df3`, 31,844 tris, smooth knuckles, flush straps) DONE; pivoting to Tomb Props & Relics Kit on `agent/props-blender` to ~12:07 AM MT.
+- `/root/gallery_bay1_blender_builder` (own machine): Tomb Props Kit r1 (`22ce90f`, 6 props, 12,312 tris, 386/386 tests) verified; r2 on `agent/props-blender` to ~12:25 AM MT (ancient patina, brush hand-grip, world dressing).
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
 - `/root/ruling_audit_and_gate_builder` (own machine): Task 27 landed (`bb390b8`, 16/16 kings+Scorpion+Hands+Tools); Task 28 to ~12:25 AM MT (arch `45391db` + Gallery motion clip).
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
@@ -1702,6 +1702,7 @@ none
   - 11:27 PM MT: verified & inspected Escape & Collapse r1 (e32f745, 7,918 tris, 386/386 tests, 4/4 sha256 match); dispatched r2 (merge 16-king main, warm chiseled sandstone ashlar blocks, replace stand-in toppler).
   - 11:35 PM MT: verified & inspected Pillars & Treasury r1 (554a3fd, 20,296 tris, 392/392 tests, 4/4 sha256 match); painted pillars strong; dispatched r2 (organic trough flames, soft sunbeam, warm treasury).
   - 11:35 PM MT: prepared Status 64 (WIP 116-118: 16/16 real kings hall bb390b8, Hero Scorpion in 16-bay hall, Burial Chamber sarcophagus, LOOK, Preview 02); 10/10 builders active.
+  - 11:37 PM MT: verified & inspected Tomb Props Kit r1 (22ce90f, 6 props, 12,312 tris, 6 draw calls, 386/386 tests, dist-check PASS, 2/2 sha256 match); dispatched r2 (ancient patina, wire brush.glb to MPFB hands, dress chambers).
 
 ## From planning (Dec 1, 2026)
 
