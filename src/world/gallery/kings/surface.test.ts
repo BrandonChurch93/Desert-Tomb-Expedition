@@ -79,7 +79,10 @@ describe('src/world/gallery/kings/surface (burnished antique gold)', () => {
     expect(shader.fragmentShader).toContain('roughnessFactor = max( roughnessFactor, 0.260 )');
     expect(shader.fragmentShader).toContain('outgoingLight *= 0.360');
     // patina: cavities from the map's occlusion channel darken and roughen the gold; no light is added
-    expect(shader.fragmentShader).toContain('kingGold *= mix( 1.0, 0.620, kingCavity )');
+    expect(shader.fragmentShader).toContain('kingGold *= mix( 1.080, 0.500, kingCavity )');
+    expect(shader.fragmentShader).toContain('kingGrain');
+    expect(KING_SATIN.cavityFloor).toBeGreaterThanOrEqual(0.48);
+    expect(KING_SATIN.cavityFloor).toBeLessThanOrEqual(0.52);
     expect(shader.fragmentShader).toContain('texelMetalness.r');
     // the mirror fill is scaled by the baked fire sheets; the knee and the balance scale light already there
     expect(shader.fragmentShader).toContain('galleryLight * uGalleryGain');
@@ -166,8 +169,10 @@ describe('src/world/gallery/kings/spec (King 3, round 4 lean)', () => {
       }
     }
     // warm: red over green over blue, and nowhere near grey (linear values)
-    expect(sum[0]).toBeGreaterThan(sum[1] * 1.6);
-    expect(sum[1]).toBeGreaterThan(sum[2] * 1.6);
+    // round 7: grey-tan limestone, not ochre: still red over green over blue, but close (linear values)
+    expect(sum[0]).toBeGreaterThan(sum[1]);
+    expect(sum[1]).toBeGreaterThan(sum[2]);
+    expect(sum[0]).toBeLessThan(sum[1] * 1.7);
     expect(nLow).toBeGreaterThan(0);
     expect(nHigh).toBeGreaterThan(0);
     expect(low[0] / nLow).toBeLessThan(high[0] / nHigh);
