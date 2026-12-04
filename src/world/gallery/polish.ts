@@ -43,8 +43,8 @@ export const GALLERY_POLISH = {
   upperToY: 2.9,
   /** Falloff with depth high in the hall: the star ceiling and the upper walls, beams and capitals keep their light
    *  nearest the entrance and lose it towards the dark end (world z from, to); below upperFromY nothing changes. */
-  upperDepthFromZ: -73.5,
-  upperDepthToZ: -88.0,
+  upperDepthFromZ: -75.5,
+  upperDepthToZ: -89.5,
   /** The crack as a hairline: half width (m) at its thinnest and widest, and how many side branches. */
   crackHairHalfM: [0.04, 0.17] as readonly [number, number],
   crackBranchShare: 0.36,
@@ -68,7 +68,7 @@ export const GALLERY_POLISH = {
   ceilingBounceSpreadM: 5.4,
   /** Foreground fill between the Bay 1 kings: place, strength (the torches' unit), reach (m). */
   foreFillAt: [0, -0.2, -73.4] as readonly [number, number, number],
-  foreFillStrength: 2.2,
+  foreFillStrength: 1.7,
   foreFillReachM: 9.0,
   /** Side fills: the bays' firelight thrown back on the near floor, plinth fronts and columns left and right. */
   sideFillAt: [3.0, -1.4, -71.9] as readonly [number, number, number],
@@ -78,7 +78,7 @@ export const GALLERY_POLISH = {
   sideFillRightShare: 0.3,
   /** Low amber glow on the nearest flagstones, just short of the frame's foot: place, strength, reach (m). */
   footGlowAt: [0, -3.0, -72.2] as readonly [number, number, number],
-  footGlowStrength: 3.4,
+  footGlowStrength: 4.0,
   footGlowReachM: 4.5,
   /** King 2's torso: where bright light is pressed down, the radius (m) and how hard. */
   king2ClampAt: [-3.85, -1.3, -78.9] as readonly [number, number, number],
@@ -793,7 +793,7 @@ export function applyGalleryUpperShade(material: THREE.MeshStandardMaterial): vo
     `{
       float guUp = smoothstep( ${P.upperFromY.toFixed(3)}, ${P.upperToY.toFixed(3)}, vGalleryUp.y );
       float guDeep = smoothstep( ${P.upperDepthToZ.toFixed(3)}, ${P.upperDepthFromZ.toFixed(3)}, vGalleryUp.z );
-      outgoingLight *= mix( 1.0, ${P.upperKeep.toFixed(3)} * guDeep * guDeep, guUp );
+      outgoingLight *= mix( 1.0, ${P.upperKeep.toFixed(3)} * guDeep, guUp );
     }`,
     { uBounce: { value: 0 } },
   );
@@ -809,7 +809,7 @@ export function applyGalleryCeilingBounce(material: THREE.MeshStandardMaterial, 
     `outgoingLight += diffuseColor.rgb * vec3( 0.9, 0.84, 0.76 ) * ( uBounce * ${P.ceilingBounce.toFixed(3)} * ( exp( - pow( max( 0.0, ( ${P.ceilingBounceZ.toFixed(3)} ) - vGalleryCeil.z ) / ${P.ceilingBounceSpreadM.toFixed(3)}, 2.0 ) ) + 0.55 * exp( - ( pow( vGalleryCeil.x - ( ${GALLERY_SAND_CONE.centre[0].toFixed(3)} ), 2.0 ) + pow( vGalleryCeil.z - ( ${GALLERY_SAND_CONE.centre[2].toFixed(3)} ), 2.0 ) ) / 5.5 ) ) );
     {
       float gcDeep = smoothstep( ${P.upperDepthToZ.toFixed(3)}, ${P.upperDepthFromZ.toFixed(3)}, vGalleryCeil.z );
-      outgoingLight *= gcDeep * gcDeep;
+      outgoingLight *= gcDeep;
     }`,
     { uBounce: uniforms.uBounce },
   );
@@ -831,7 +831,7 @@ export function applyGalleryKingClamp(material: THREE.MeshStandardMaterial): voi
       float gkTop = max( max( outgoingLight.r, outgoingLight.g ), outgoingLight.b );
       outgoingLight *= mix( 1.0, 1.0 / ( 1.0 + ${P.king2ClampKnee.toFixed(3)} * gkTop ), gkNear );
       // the highlights held amber: what the flame beside it lights brightest keeps the fire's colour, not a pale yellow
-      outgoingLight *= mix( vec3( 1.0 ), vec3( 1.0, 0.8, 0.5 ), gkNear * smoothstep( 0.12, 0.8, gkTop ) );
+      outgoingLight *= mix( vec3( 1.0 ), vec3( 1.0, 0.74, 0.4 ), gkNear * smoothstep( 0.05, 0.5, gkTop ) );
     }`,
     { uBounce: { value: 0 } },
   );

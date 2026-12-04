@@ -402,7 +402,7 @@ export function createGalleryTorchFires(
       opacity: 0.62,
       offset: [0, 0, 0] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 0.7,
+      intensityScale: 0.84,
     },
     {
       geo: midGeo,
@@ -414,7 +414,7 @@ export function createGalleryTorchFires(
       opacity: 0.84,
       offset: [0.010, 0.016, -0.008] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 0.74,
+      intensityScale: 0.88,
     },
     {
       geo: lickGeo,
@@ -426,7 +426,7 @@ export function createGalleryTorchFires(
       opacity: 0.58,
       offset: [-0.036, 0.032, 0.020] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 0.7,
+      intensityScale: 0.84,
     },
     {
       geo: lick2Geo,
@@ -438,7 +438,7 @@ export function createGalleryTorchFires(
       opacity: 0.56,
       offset: [0.036, 0.026, -0.022] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 0.66,
+      intensityScale: 0.8,
     },
     {
       geo: coreGeo,
@@ -450,7 +450,7 @@ export function createGalleryTorchFires(
       opacity: 0.74,
       offset: [0.002, 0.020, 0.002] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 0.72,
+      intensityScale: 0.86,
     },
   ];
 

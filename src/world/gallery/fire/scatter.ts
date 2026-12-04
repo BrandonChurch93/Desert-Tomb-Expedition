@@ -31,16 +31,16 @@ export const GALLERY_SCATTER = {
   gain: 2.0,
   /** Density: everywhere, low over the floor (and that layer's height, m), round the sand mound, in the sand's fall. */
   base: 0.03,
-  low: 1.5,
+  low: 0.25,
   lowHeightM: 0.24,
-  mound: 1.3,
-  fall: 0.5,
+  mound: 0.15,
+  fall: 0.3,
   /** How strongly the dust scatters forward (0 even, towards 1 forward only). */
   forward: 0.3,
   /** The share of a flame's light in thin air that leaves as narrow rays down and in towards the aisle (0 even). */
   rim: 0.9,
   /** A torch's light in the dusty air is taken up on its way and gone at this distance (m). */
-  reachM: 6.5,
+  reachM: 5.0,
 } as const;
 
 const VERT = /* glsl */ `
@@ -116,7 +116,9 @@ const FRAG = /* glsl */ `
     float eyeDist = length(toEye);
     vec3 v = toEye / max(eyeDist, 1e-4);
     // this pixel's own shift of its sample along its ray, different in every sample of the frame
-    float dth = h31(vec3(gl_FragCoord.xy, uJit * 977.0 + 3.1));
+    // (an even pattern over the picture, the same in every sample: with the planes' own shift the samples of a
+    // frame then step each pixel's ray evenly, and no grain is left standing in the air)
+    float dth = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
     float ds = uStep / max(abs(v.z), 0.25);
     vec3 P = vP + v * ((dth - 0.5) * ds);
     if (abs(P.x) > 4.38 || P.y < -3.5 || P.y > 3.0) discard;
@@ -140,7 +142,9 @@ const FRAG = /* glsl */ `
     float mound = uDens.w / (mq * mq) * exp(-h / 0.34);
     float fq = 1.0 + r2c / 0.04;
     float fall = uShape.x / (fq * fq) * smoothstep(-3.5, -2.0, P.y);
-    float dens = (thin + low + mound + fall) * (0.55 + 0.9 * n);
+    // the low dust lies in soft heaps, not as an even sheet
+    float n2 = vnoise(P * vec3(1.7, 2.4, 1.3) + vec3(-0.7 * t, 0.3 * t, t) + uSeed * 1.7);
+    float dens = (thin + fall) * (0.55 + 0.9 * n) + (low + mound) * (0.2 + 0.9 * n + 0.9 * n2 * n2);
     float thick = (low + mound) / (thin + low + mound + 1e-5);
 
     // --- the light of each lit torch that reaches this point ---
@@ -175,7 +179,7 @@ const FRAG = /* glsl */ `
         if (P.x * T.x < 0.0) tEnd = min(tEnd, (ax0 - 2.6) / max(abs(T.x - P.x), 1e-3));
         float open = 1.0;
         for (int k = 0; k < ROW_STEPS; k++) {
-          float tk = tEnd * (float(k) + fract(dth * 7.31 + float(k) * 0.618)) / float(ROW_STEPS);
+          float tk = tEnd * (float(k) + fract(dth + uJit * 3.0 + float(k) * 0.618)) / float(ROW_STEPS);
           open *= 1.0 - solid(P - d * tk);
         }
         vis *= open;
@@ -191,7 +195,7 @@ const FRAG = /* glsl */ `
       float fan = smoothstep(0.12, 0.4, down) * smoothstep(1.35, 0.95, down) * step(0.0, inward) * exp(-l.z * l.z / 0.16);
       float shaft = fan * s1 * s1 * (0.4 + 0.6 * s2);
       // in the thick low dust the light is scattered many times over and the rays are lost in it
-      float rim = (1.0 - uShape.z) * (1.0 - thick) + thick + uShape.z * 14.0 * shaft * (1.0 - thick);
+      float rim = (1.0 - uShape.z) * (1.0 - thick) + thick + uShape.z * 16.0 * shaft * (1.0 - thick);
       // forward scatter: brightest where the eye looks towards the flame through the dust
       float x = gg - 2.0 * g * dot(l, v);
       float phase = (1.0 - g * g) * inversesqrt(x) / x;
