@@ -370,7 +370,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
         uTimeS: { value: 0 },
         uSeed: { value: tSeed },
         uFlicker: { value: 0 },
-        uOpacity: { value: isMidHall ? (t.side === 'right' ? 0.46 : 0.405) : 0.12 },
+        uOpacity: { value: isMidHall ? (t.side === 'right' ? 0.72 : 0.64) : 0.22 },
       },
       transparent: true,
       depthWrite: false,
@@ -465,7 +465,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   disposables.push(floorLayerGeo);
 
   const floorHeights = [0.06, 0.24, 0.46];
-  const floorOpacities = [0.015, 0.010, 0.006];
+  const floorOpacities = [0.046, 0.032, 0.02]; // polish round: low rolling dust that reads at gallery.look
 
   for (let li = 0; li < floorHeights.length; li++) {
     const mat = new THREE.ShaderMaterial({
@@ -507,7 +507,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       uniforms: {
         uTimeS: { value: 0 },
         uSeed: { value: (seed % 1000) * 0.7319 + 14.9 },
-        uOpacity: { value: 0.016 },
+        uOpacity: { value: 0.042 },
         uLayerPhase: { value: bi * 1.93 + 0.8 },
         uMode: { value: 1.0 },
         uTorchPos: { value: torchPositions },
@@ -539,7 +539,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       uniforms: {
         uTimeS: { value: 0 },
         uSeed: { value: (seed % 1000) * 0.7319 + 19.7 },
-        uOpacity: { value: 0.032 },
+        uOpacity: { value: 0.078 },
         uLayerPhase: { value: vi * 3.11 + 1.4 },
         uMode: { value: 2.0 },
         uTorchPos: { value: torchPositions },

@@ -3,6 +3,7 @@
 // and warm orange-gold PointLights synced to gameplay or the 6-torch LOOK/S08 look-sample state.
 
 import * as THREE from 'three';
+import { GALLERY_POLISH } from './polish';
 import { hashString, smoothNoise } from '../../core/random';
 import { makeTransform, mergeGeometryParts, type GeometryPart } from './geometry';
 import type { GalleryMaterials } from './materials';
@@ -78,6 +79,11 @@ export function buildGalleryTorches(
     );
     light.name = `gallery_torch_light_${t.side}_${t.pillarNumber}`;
     light.position.set(t.firePoint[0], t.firePoint[1], t.firePoint[2]);
+    if (t.side === 'left' && t.pillarNumber === 2) {
+      // off King 2's chest: this light stands a little into the aisle and towards the entrance (polish.ts)
+      const sh = GALLERY_POLISH.king2TorchLightShiftM;
+      light.position.set(t.firePoint[0] + sh[0], t.firePoint[1] + sh[1], t.firePoint[2] + sh[2]);
+    }
     light.visible = false;
     lights.push(light);
   }

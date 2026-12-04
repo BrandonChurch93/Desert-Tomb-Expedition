@@ -10,6 +10,16 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
+  applyGalleryGrounding,
+  applyGalleryUpperShade,
+  createGalleryAir,
+  createGalleryCeilingOpening,
+  createGalleryPolishUniforms,
+  GALLERY_POLISH,
+  setGalleryPolishLit,
+  type GalleryCeilingOpeningRig,
+} from '../polish';
+import {
   applyGalleryFireLight,
   computeBakeTint,
   createGalleryEnvCapture,
@@ -21,6 +31,8 @@ import {
 } from '../lighting';
 
 export const ARCH_BASE_URL = '/assets/gallery/architecture';
+/** The crack's jagged line is part of the hall's form: one fixed seed, the same in every run. */
+export const GALLERY_CRACK_SEED = 7;
 export const ARCH_RGBM_POWER = 4;
 
 /** Distances of the fixed torches' live lights in the scene (all torches share look.file distance 14.5 m). */
@@ -405,6 +417,26 @@ export async function loadGalleryArchitecture(
 
   const meshes: THREE.InstancedMesh[] = [];
   let triangles = 0;
+  // Polish (src/world/gallery/polish.ts): pools of firelight and contact shade, from the plinths' own places.
+  const polishUniforms = createGalleryPolishUniforms(
+    placement.placements
+      .filter((p) => p.part === 'plinth' || p.part === 'plinth_broken')
+      .map((p) => ({ x: p.position[0], z: p.position[2], halfX: 0.8, halfZ: 0.6 })),
+  );
+  setGalleryPolishLit(polishUniforms, startLit);
+  const crackPlacing = placement.placements.find((p) => p.part === 'ceiling_crack');
+  const opening: GalleryCeilingOpeningRig | null = crackPlacing
+    ? createGalleryCeilingOpening(GALLERY_CRACK_SEED, crackPlacing.position)
+    : null;
+  const openingShare = (flags: readonly boolean[]): number =>
+    Math.min(1, flags.filter(Boolean).length / 6);
+  const webMaterials: THREE.MeshBasicMaterial[] = [];
+  const setWebLight = (flags: readonly boolean[]): void => {
+    const share = openingShare(flags);
+    const k = share > 0 ? GALLERY_POLISH.cobwebFloorShare + (1 - GALLERY_POLISH.cobwebFloorShare) * share : 0;
+    const c = GALLERY_POLISH.cobwebColor;
+    for (const m of webMaterials) m.color.setRGB(c[0] * k, c[1] * k, c[2] * k);
+  };
   const byPart = new Map<string, ArchPlacement[]>();
   for (const p of placement.placements) {
     const list = byPart.get(p.part) ?? [];
@@ -472,12 +504,48 @@ export async function loadGalleryArchitecture(
               ? [0.045, 0.645, 0.245, 0.925]
               : undefined,
       });
+      if (partName === 'wall_side' || partName === 'end_wall' || partName === 'floor') {
+        // deeper relief: the walls' carved figures and the floor's joints and chips stand out more
+        material.normalScale.set(GALLERY_POLISH.reliefNormalScale, GALLERY_POLISH.reliefNormalScale);
+      }
+      if (partName === 'floor' || partName === 'sand') {
+        const tint = partName === 'floor' ? GALLERY_POLISH.floorTint : GALLERY_POLISH.sandTint;
+        material.color.setRGB(tint[0], tint[1], tint[2]);
+        applyGalleryGrounding(material, polishUniforms, 'floor');
+      } else if (partName === 'plinth' || partName === 'plinth_broken') {
+        applyGalleryGrounding(material, polishUniforms, 'plinth');
+      }
+      if (def.alpha) {
+        // cobwebs: fully there and lifted, so they read against the dark between pillars
+        material.opacity = 1.0;
+        material.color.setScalar(Math.max(GALLERY_LIGHTING_CONFIG.cobwebLift, 3.4));
+      }
+      // Cobwebs read as pale thread in the firelight: their own plain material over the same map, its colour
+      // following how many torches burn (none lit: black). The baked sheets leave them unseen at gallery.look.
+      let drawMaterial: THREE.Material = material;
+      if (partName === 'ceiling' || partName === 'beam' || partName === 'wall_side' || partName === 'end_wall' || partName === 'pillar') {
+        applyGalleryUpperShade(material);
+      }
+      if (def.alpha) {
+        const web = new THREE.MeshBasicMaterial({
+          name: `arch_${partName}_thread_mat`,
+          map: albedo,
+          transparent: true,
+          alphaTest: 0.03,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+          color: new THREE.Color(0, 0, 0),
+        });
+        webMaterials.push(web);
+        disposables.push(web);
+        drawMaterial = web;
+      }
       if (!def.alpha) {
         envCapture.registerMaterial(material);
       }
       disposables.push(material);
 
-      const mesh = new THREE.InstancedMesh(geom, material, placings.length);
+      const mesh = new THREE.InstancedMesh(geom, drawMaterial, placings.length);
       mesh.name = `arch_${partName}`;
       const rects = new Float32Array(placings.length * 4);
       const offs = new Float32Array(placings.length * 2);
@@ -493,6 +561,8 @@ export async function loadGalleryArchitecture(
       mesh.castShadow = false;
       mesh.receiveShadow = false;
       if (def.alpha) mesh.renderOrder = 5;
+      // the flat crack line gives way to the opening with depth (polish.ts)
+      if (partName === 'ceiling_crack' && opening) mesh.visible = false;
       mesh.userData = {
         standin: false,
         builtBy: 'blender',
@@ -507,6 +577,19 @@ export async function loadGalleryArchitecture(
       group.add(mesh);
     }),
   );
+
+  if (opening) {
+    group.add(opening.group);
+    triangles += opening.triangles;
+    opening.update(0, openingShare(startLit));
+    disposables.push(opening);
+  }
+  setWebLight(startLit);
+  const air = createGalleryAir(GALLERY_CRACK_SEED);
+  group.add(air.group);
+  triangles += air.triangles;
+  air.update(0, openingShare(startLit));
+  disposables.push(air);
 
   // The first mesh that is drawn sums the sheets before the hall reads them, and updates the room capture.
   for (const mesh of meshes) {
@@ -544,6 +627,10 @@ export async function loadGalleryArchitecture(
     lastFlags = litFlags;
     lastTime = timeS;
     setLitTorches(litFlags, timeS);
+    setGalleryPolishLit(polishUniforms, litFlags);
+    opening?.update(timeS, openingShare(litFlags));
+    air.update(timeS, openingShare(litFlags));
+    setWebLight(litFlags);
   };
   onLayerHere = () => {
     envCapture.markDirty();
