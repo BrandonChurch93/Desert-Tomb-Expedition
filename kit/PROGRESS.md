@@ -14,30 +14,29 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Quality check: not reached
 - Wake-up: paused at 3:41 PM MT on blocked turns; resume returned 409 RUN_ATTRIBUTION_UNAVAILABLE at 8:50 PM MT (`5dbbe003-4439-49f4-8420-344b8c6a1a21`); manager told; builders' reports wake turns.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) Next turn: land audit Task 23 (with seal mend, King 1 `d4c29c6`, fire `bc604de`, arch `36fff1a`, kings), redeploy working copy, and rule on open items.
+  - (1) Next turn: inspect arch `f69e8aa` and King 4 `7d7ee55`, land audit Task 24 (flames `a154f00`, King 1 `a57f55e`, pillar/haze tune), redeploy working copy.
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (4) Reports read against their commits, newest: the bay's (`b4fecd8`, `e89c9d5`), the audit's (`c853208`), the walk helper's (`bbfeb1b`), the kings' (`3c90bb8`, `012e15c`, `daf60e6`, `29cd7e0`), the architecture's (`6d23832`), the headset's (`9fc9382`).
   - (5) The walk helper's ten open points: ruled on by the lead, or mailed to the manager where a rule of addendum 006 is the manager's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Whether the steps before the cards of 12:48, 1:00, 1:17, 1:29, 6:41 and 9:37 AM MT ran before or after their cuts: looked up in the chat's record.
-  - (11) The fifty-sixth status: the last message of its turn, with the clock's tick, by 9:24 PM MT (30 minutes after the fifty-fifth's tick) and no sooner than 10 minutes after it.
+  - (11) The fifty-seventh status: the last message of its turn, with the clock's tick, by 9:54 PM MT (30 minutes after the fifty-sixth's tick) and no sooner than 10 minutes after it.
   - (14) MPFB figures, 60 min each to ~9:55 PM MT: King 6 (f15), King 2 (f16, eye 0.164 d ruled), King 3 (r20, spear kept), King 7 (r17); next kings 4, 5, 8, mask `T-F`.
   - (16) Gallery architecture: follow-up 13 to ~9:55 PM MT from `36fff1a`: lift soffits, ceiling/beams, right wall, far floor; gently lower plinth fronts, left wall; fix 3 dark lump edges; bake after maps.
   - (17) Kept, not yet shown to Brandon: the bay's flame close and King 1 close of follow-up 27, King 2's face and world still, King 6's world still, closes of Kings 3 and 7, the architecture's broken plinth, older ones.
   - (18) Headset (`iwer` 2.9.2 emulator only): follow-up 13 to ~9:55 PM MT from `0df0ca2` (seal 18/18 passed): merge `a3ca19a`, re-run hands and messages part 3, checks; rulings owed on rows 1-2, escape sand.
   - (19) Stills kept, unopened: clays and maps of Kings 2, 3, 6 and 7, King 3's feet, the audit's close of King 1 of task 20, the architecture's close of King 3, older closes and renders.
-  - (21) The one light and join: Task 22 (`f45fe242`) lifted King 1 lapis and low dust; Task 23 to ~9:55 PM MT joins `d4c29c6`, `bc604de`, `36fff1a`, kings, and tunes King 3/6 stone sheen.
+  - (21) The one light and join: Task 23 (`c525462e`) landed at `c7fe5b1`; Task 24 to ~10:20 PM MT pulls `a154f00`/`a57f55e`, cools pillars, lifts dust and bay-1 walls.
   - (22) The still tool rebuilds `dist/` only when `src/` changes (MEASURED by two builders): mended in task 10; until then every builder builds fresh before each still; whether earlier stills of the hall were stale: UNKNOWN.
   - (23) By the manager's mail of 6:57 AM MT and the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why to the manager.
-  - (24) Fire and lit air: `bc604de` flames (yellow-white hearts, wispy tips) and `proxFade` sent to audit Task 23; follow-up 29 to ~9:55 PM MT widens flame heart and checks King 1 lower robe.
+  - (24) Fire and lit air: `a154f00` (soft wide yellow-white hearts) and `a57f55e` (King 1 robe grooves) verified; follow-up 30 to ~10:20 PM MT adds diagonal light shafts and floor dust.
   - (27) Ruled: a king's colours are his sheet's; blue beside the fire is the one light's question (task 17, landed); second states, levels of detail and KTX2 wait for the lead's reading of the kit's budgets.
   - (28) The disk: cleared 2:40 PM MT; next under 1,500 MB free: older status copies, package caches; only `main` and a landing's branch are fetched.
-  - (29) The working copy: put up Dec 3, 8:53 PM MT from `fcb1e81`, unauthenticated check refused ('This artifact is private'); put up anew after the ninth landing.
-  - (31) The seal: mend `9fc9382` joined on `agent/gallery-landing` (`3ee8638b`), Phase 2 gate 24 PASS / 0 FAIL; lands with the ninth landing.
+  - (29) The working copy: put up Dec 3, 9:21 PM MT from `c7fe5b1`, unauthenticated check refused ('This artifact is private'); put up anew after the tenth landing.
 - Extensions: 0
 - Shared rules: `kit/shared/` copied from `studio-workflow` at commit: `f3d58b2`, by the planner. The Builder's own copy in Phase 0: done Dec 2, 2026, 5:41 PM MT, at commit `7921650`: five files unchanged, `PERPLEXITY-FACTS.md` not copied (addendum 001, Part E).
 - Review page: the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ (not published; made new at every phase gate; last put up Dec 2, 2026, 9:25 PM MT from commit `d025291`). The public review page on Vercel: none yet.
-- Live address: the working address, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q (private working copy, put up Dec 3, 2026, 8:53 PM MT from `fcb1e81`, unauthenticated check refused). Nothing goes to Vercel before Brandon's go.
+- Live address: the working address, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q (private working copy, put up Dec 3, 2026, 9:21 PM MT from `c7fe5b1`, unauthenticated check refused). Nothing goes to Vercel before Brandon's go.
 - Repo: public. MEASURED by the planner, Dec 2, 2026, 5:32 AM MT. It stays public while the build runs (`repo.publicNote`).
 
 The "Build:" line takes one of three values: `not started`, `in progress`, `complete`. The "Opener hold:" line reads `not checked` until the opener check of Phase 0 has run, and from then on `none` or what the check holds back (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground truth, step 1). `npm run sound` makes no paid call unless it reads `none`.
@@ -844,7 +843,7 @@ none
 
 ## Open items
 
-- The lead's disk: 20 GB, 2,000 MB free at 8:49 PM MT, Dec 3 (manager told); `work.freeDiskGb` is 10: heavy work on helpers' machines; planning folders never removed.
+- The lead's disk: 20 GB, 2,290 MB free at 8:59 PM MT, Dec 3 (manager told); `work.freeDiskGb` is 10: heavy work on helpers' machines; planning folders never removed.
 - The picture generator's row of `ASSETS.md` holds UNKNOWN ("Tool record"). If it still does when a review stop is first delivered, the block of that stop names it in one line, with no question.
 - Addendum 006, rule 14: the walk table's rows of its rules 11 and 12, and the check of cues never bought, stand on `agent/walk-cues-006` (`bbfeb1b`), not on `main`; open until that branch is read and taken.
 - Addendum 006, rule 16: each status until the bay is whole shows the bay's newest still at the look view with `LOOK` as a file of its own, named work in progress, and says in one line what is missing.
@@ -879,16 +878,18 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder` (own machine): follow-up 29 running to ~9:55 PM MT on `agent/gallery-fire` (`bc604de`) and `agent/blender-gallery-bay1` (`d4c29c6`): flame heart/contour, King 1 lower robe grooves and bead band.
+- `/root/gallery_bay1_blender_builder` (own machine): follow-up 30 running to ~10:20 PM MT on `agent/gallery-fire` (`a154f00`; King 1 `a57f55e`): diagonal torch light shafts and low floor dust.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
-- `/root/ruling_audit_and_gate_builder` (own machine): Task 23 running to ~9:55 PM MT on `agent/gallery-landing` (`f45fe242`, Phase 2 gate green): joining King 1 `d4c29c6`, fire `bc604de`, arch `36fff1a`, kings, tuning stone sheen.
+- `/root/ruling_audit_and_gate_builder` (own machine): Task 24 running to ~10:20 PM MT on `agent/gallery-landing` (`c525462e` landed at `c7fe5b1`): pulling `a154f00`/`a57f55e`, tuning pillars, dust, walls.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
-- `/root/king7_mpfb_figure_builder` (own machine): King 7 of `T-E`, MPFB route; `agent/king7-mpfb` at `924fb11` (never merged to `main`); round 17 running to ~9:55 PM MT (eye lighting, gold finish).
+- `/root/king7_mpfb_figure_builder` (own machine): King 7 of `T-E`, MPFB route; `agent/king7-mpfb` at `bdec232` (never merged); round 18 running to ~10:30 PM MT (far-eye hidden skin, gold mark width).
 - `/root/king2_mpfb_figure_builder` (own machine): King 2 of `T-D`, MPFB route; `agent/king2-mpfb` at `ef43af1` (never merged to `main`); follow-up 16 running to ~9:55 PM MT (eyes/mouth, lapis beard, gold hollows).
 - `/root/king6_mpfb_figure_builder` (own machine): King 6 of `T-E`, MPFB route; `agent/king6-mpfb` at `8a7542f` (never merged to `main`); follow-up 15 running to ~9:55 PM MT (seamless eyelids, calm mouth/moustache, specks).
 - `/root/king3_mpfb_figure_builder` (own machine): King 3 of `T-D`, MPFB route; `agent/king3-mpfb` at `be9a936` (never merged to `main`); round 20 running to ~9:55 PM MT (smooth brow/rim, thicker rays, collar, shoulder).
-- `/root/gallery_architecture_builder` (own machine): gallery architecture; `agent/gallery-architecture` at `36fff1a` (never merged to `main`); follow-up 13 running to ~9:55 PM MT (soffits, ceiling/beams, right wall, far floor, bake).
+- `/root/gallery_architecture_builder` (own machine): gallery architecture; `agent/gallery-architecture` at `f69e8aa` (never merged); follow-up 14 running to ~10:30 PM MT (right wall, soffits, floor, bake).
 - `/root/headset_session_builder` (own machine): session inputs, emulator `iwer` 2.9.2 only; `agent/headset-session` at `0df0ca2` (`9fc9382` joined in audit); follow-up 13 running to ~9:55 PM MT (hands, messages part 3 on `a3ca19a`).
+- `/root/king8_mpfb_figure_builder` (own machine): King 8 of `T-E` (right 3, blue star robe, tall crown), MPFB route; `agent/king8-mpfb` (never merged); round 1 to ~10:02 PM MT.
+- `/root/king4_mpfb_figure_builder` (own machine): King 4 of `T-D` (left 4), MPFB route; `agent/king4-mpfb` at `7d7ee55` (never merged); round 2 running to ~10:30 PM MT (plumes, stalks, face, feet).
 
 ## Rounds
 
@@ -1655,6 +1656,13 @@ none
   - 8:58 PM MT: compaction, the sixty-third; the picture check passed. Cut ~8:54 PM MT inside Status 55 turn; Status 55 finished before card (fault; no paid call, publish, or picture); card read whole at 8:58 PM MT.
   - 8:59 PM MT: manager mail of 8:57 PM MT kept: P04 manager call (8:10:38 PM MT, 13 cr -> 2,085/3,000, repo keeps original P04) added to audio/LEDGER.csv (20/20 sound tests pass); manager watches every 30 min.
   - 8:59 PM MT: disk cleanup (addendum 004 rule 10): removed ~/.npm/_cacache and old out/work/attach/status* copies (kept status55), freeing 314 MB (1,976 to 2,290 MB free).
+  - 9:01 PM MT: spawned king8_mpfb_figure_builder (agent/king8-mpfb) and king4_mpfb_figure_builder (agent/king4-mpfb) on separate sandboxes, 60 min each to ~10:02 PM MT; 10/10 builders running.
+  - 9:26 PM MT: ninth gallery landing pushed at c7fe5b1 (96 shipping files from Task 23 c525462e: seal mend, King 1, fire, arch, kings 2/3/6/7, look tune); 384/384 tests, Phase 2 gate 24 PASS / 0 FAIL.
+  - 9:26 PM MT: private working copy deployed at 9:21 PM MT from c7fe5b1 (step.py publish read whole); unauthenticated fetch refused ('This artifact is private'), kept under out/work/deploy/.
+  - 9:26 PM MT: follow-up 29 received (a154f00 soft flames, a57f55e King 1 robe, 4 stills sha256 match); supplied Task 24 (audit) and follow-up 30 (fire light shafts/dust) to ~10:20 PM MT.
+  - 9:26 PM MT: arch f13 (f69e8aa) and King 4 r1 (7d7ee55) arrived at 9:24 PM MT after tick; stills archived, review and next orders in next turn.
+  - 9:26 PM MT: the fifty-sixth status made with Task 23 hall look, Look Pick, Kings 6/3 close, follow-up 29 flame close, and blockout walk; ledger total 2,085/3,000; clock ticked; manager mail follows.
+  - 9:29 PM MT: verified & inspected arch f13 (f69e8aa), King 4 r1 (7d7ee55), King 7 r17 (bdec232) (10/10 sha256 match); supplied f14, r2, r18 to ~10:30 PM MT; all 10 builders running.
 
 ## From planning (Dec 1, 2026)
 
