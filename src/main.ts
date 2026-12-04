@@ -122,6 +122,9 @@ async function start() {
     if (engine.blockout?.burialUnit?.chamberReady) {
       await engine.blockout.burialUnit.chamberReady;
     }
+    if (engine.blockout?.escapeUnit?.escapeReady) {
+      await engine.blockout.escapeUnit.escapeReady;
+    }
     if (engine.blockout?.scorpionRig?.heroReady) {
       await engine.blockout.scorpionRig.heroReady;
     }
