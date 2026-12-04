@@ -82,7 +82,7 @@ const FLAME_VERT = /* glsl */ `
     float ph = uPhase + uSeed * 1.37;
     float cX = sin(h * 6.4 - ph * 1.4142) * 0.58 + cos(h * 12.1 - ph * 2.2361) * 0.42;
     float cZ = cos(h * 5.7 - ph * 1.7321) * 0.58 + sin(h * 10.9 - ph * 2.6458) * 0.42;
-    float tongue = 1.0 + 0.30 * sin(h * 9.5 - ph * 2.1 + vAngle * 3.0) * smoothstep(0.10, 0.85, h);
+    float tongue = ( 1.0 + 0.46 * sin(h * 9.5 - ph * 2.1 + vAngle * 3.0) * smoothstep(0.10, 0.85, h) ) * mix(1.0, 0.74, smoothstep(0.35, 1.0, h));
     float tipBend = pow(h, 1.38);
 
     p.x = p.x * tongue + (cX * uWobble + uSway.x) * tipBend;
@@ -127,14 +127,18 @@ const FLAME_FRAG = /* glsl */ `
 
     // Yellow-white heart -> luminous orange mid-body -> red ONLY at the tips (thermalH > 0.64)
     float thermalH = clamp(vH + (0.5 - wisp) * 0.34 - (finger - 0.5) * 0.16, 0.0, 1.0);
-    vec3 col = mix(uColorBase, uColorMid, smoothstep(0.18, 0.60, thermalH));
-    col = mix(col, uColorTip, smoothstep(0.66, 0.96, thermalH));
+    vec3 col = mix(uColorBase, uColorMid, smoothstep(0.10, 0.44, thermalH));
+    col = mix(col, uColorTip, smoothstep(0.46, 0.84, thermalH));
+    // the heat falls off up the tongue, so the tips keep their orange-red and never add up to white
+    col *= mix(1.0, 0.5, smoothstep(0.34, 0.9, vH));
     col *= (0.88 + 0.24 * uHeat) * (0.76 + 0.44 * wisp) * uIntensityScale;
 
     // Carved flame-tongue tips so individual licking flames separate cleanly into soft luminous wisps
-    float tipCut = vH + (wisp - 0.5) * 0.48 - (finger - 0.5) * 0.28;
+    // a ragged crown: uneven tongues round the flame, each with its own reach, shifting as it burns
+    float jag = abs(sin(vAngle * 2.5 + uSeed * 3.1 + ph * 0.62)) - 0.55 + 0.35 * sin(vAngle * 5.0 - uSeed * 1.9 - ph * 1.13);
+    float tipCut = vH + (wisp - 0.5) * 0.56 - (finger - 0.5) * 0.4 + jag * 0.24 * smoothstep(0.2, 0.7, vH);
     float baseFade = smoothstep(0.0, 0.10, vH);
-    float tipFade = 1.0 - smoothstep(0.42, 0.96, tipCut);
+    float tipFade = 1.0 - smoothstep(0.4, 0.86, tipCut);
     float alpha = edgeSoft * baseFade * tipFade * uOpacity;
     if (alpha < 0.008) discard;
 
@@ -393,19 +397,19 @@ export function createGalleryTorchFires(
       opacity: 0.62,
       offset: [0, 0, 0] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 0.82,
+      intensityScale: 1.0,
     },
     {
       geo: midGeo,
       height: 0.84,
       wobble: 0.095,
       base: 0xfff2a0,
-      mid: 0xffb228,
-      tip: 0xe83804,
+      mid: 0xff9a1e,
+      tip: 0xe22e04,
       opacity: 0.84,
       offset: [0.010, 0.016, -0.008] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 2.65,
+      intensityScale: 1.75,
     },
     {
       geo: lickGeo,
@@ -417,7 +421,7 @@ export function createGalleryTorchFires(
       opacity: 0.58,
       offset: [-0.036, 0.032, 0.020] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 0.88,
+      intensityScale: 1.05,
     },
     {
       geo: lick2Geo,
@@ -429,19 +433,19 @@ export function createGalleryTorchFires(
       opacity: 0.56,
       offset: [0.036, 0.026, -0.022] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 0.84,
+      intensityScale: 1.0,
     },
     {
       geo: coreGeo,
       height: 0.78,
       wobble: 0.052,
       base: 0xfff0aa,
-      mid: 0xffe478,
-      tip: 0xff9a1c,
+      mid: 0xffc848,
+      tip: 0xff7410,
       opacity: 0.94,
       offset: [0.002, 0.020, 0.002] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 3.85,
+      intensityScale: 2.7,
     },
   ];
 
