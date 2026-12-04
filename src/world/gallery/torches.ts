@@ -83,6 +83,7 @@ export function buildGalleryTorches(
       // off King 2's chest: this light stands a little into the aisle and towards the entrance (polish.ts)
       const sh = GALLERY_POLISH.king2TorchLightShiftM;
       light.position.set(t.firePoint[0] + sh[0], t.firePoint[1] + sh[1], t.firePoint[2] + sh[2]);
+      light.decay = 2.1;
     }
     light.visible = false;
     lights.push(light);

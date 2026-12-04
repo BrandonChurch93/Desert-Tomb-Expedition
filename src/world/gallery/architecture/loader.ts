@@ -11,7 +11,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
   applyGalleryGrounding,
+  applyGalleryCeilingBounce,
   applyGalleryUpperShade,
+  createGalleryForeFill,
   createGalleryAir,
   createGalleryCeilingOpening,
   createGalleryPolishUniforms,
@@ -524,7 +526,9 @@ export async function loadGalleryArchitecture(
       // Cobwebs read as pale thread in the firelight: their own plain material over the same map, its colour
       // following how many torches burn (none lit: black). The baked sheets leave them unseen at gallery.look.
       let drawMaterial: THREE.Material = material;
-      if (partName === 'ceiling' || partName === 'beam' || partName === 'wall_side' || partName === 'end_wall' || partName === 'pillar') {
+      if (partName === 'ceiling') {
+        applyGalleryCeilingBounce(material, polishUniforms);
+      } else if (partName === 'beam' || partName === 'wall_side' || partName === 'end_wall' || partName === 'pillar') {
         applyGalleryUpperShade(material);
       }
       if (def.alpha) {
@@ -590,6 +594,9 @@ export async function loadGalleryArchitecture(
   group.add(air.group);
   triangles += air.triangles;
   air.update(0, openingShare(startLit));
+  const foreFill = createGalleryForeFill();
+  group.add(foreFill.light);
+  foreFill.update(openingShare(startLit));
   disposables.push(air);
 
   // Add deterministic small limestone rubble chunks tucked along the 16 plinth bases,
@@ -644,6 +651,7 @@ export async function loadGalleryArchitecture(
     setGalleryPolishLit(polishUniforms, litFlags);
     opening?.update(timeS, openingShare(litFlags));
     air.update(timeS, openingShare(litFlags));
+    foreFill.update(openingShare(litFlags));
     setWebLight(litFlags);
   };
   onLayerHere = () => {

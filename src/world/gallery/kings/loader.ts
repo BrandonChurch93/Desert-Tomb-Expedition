@@ -11,7 +11,7 @@
 // - Zero constant floor; normalScale and reflection gains come from config/look.json.
 
 import * as THREE from 'three';
-import { seatKingOnPlinth } from '../polish';
+import { applyGalleryKingClamp, seatKingOnPlinth } from '../polish';
 
 /** Keeps what the seating found for each king where a still's page can read it (window.__DTE_GALLERY_KING_SEATS__). */
 function reportSeat(id: string, root: THREE.Object3D): void {
@@ -618,6 +618,7 @@ function buildFarBayKingClone(
     instanced: false,
     decodeRgbmPow4: false,
   });
+  applyGalleryKingClamp(material);
   disposables.push(material);
 
   const root = source.root.clone(true);
@@ -846,6 +847,7 @@ async function loadSingleKing(
     instanced: false,
     decodeRgbmPow4: false,
   });
+  applyGalleryKingClamp(material);
   disposables.push(material);
 
   const root = gltf.scene;
