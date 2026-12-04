@@ -1,13 +1,13 @@
 Decision needed: None
-The build keeps running. Your stop on sound buying of Dec 3, 2026, 2:46 PM MT is in force here (STATED by the manager): no call to the sound service of any kind is made, and nothing of the sound test counts as approved.
+The build keeps running through the night on your word of Dec 3, 2026. Your stop on sound buying stands: no call to the sound service of any kind is made.
 
-Status (Dec 3, 2026, 3:13 PM MT): Phase 3 (The look sample), in progress
+Status (Dec 3, 2026, 8:55 PM MT): Phase 3 (The look sample), in progress
 What landed:
-- The first king's black stripes are explained by measure: his colour map, not the light; set by his sheet, they still read too dark.
-- The newest join, attached: grey-brown plinths, sand at their feet, calmer column gold, no cobweb across faces; it goes into the repo next.
-- The fire, attached: the haze now lies low and the far end is black; the flames lost their flat white but read flat red.
-- MEASURED in the emulator, never a headset: with the tomb door's slab down the walker was still held; a mend is being checked.
-Attached: Desert Tomb Expedition - Work in Progress 86 - Gallery Hall in the World - 2720x1530.png (the hall from the look pick's camera in the newest join, reported 2:43 PM MT: work in progress, not judged; the plinths are grey-brown with sand at their feet, and no cobweb crosses a face; the first king's stripes read blue again because he stands here with his older, brighter colours; still missing: the low soft glow of your look pick, where ours stands as hard crossed shafts; dark beams with pale stone lit near each flame; the kings' worn gold and finished faces; three kings not begun); Desert Tomb Expedition - Look Pick - 2720x1530.png (your look pick, to set beside it); Desert Tomb Expedition - Work in Progress 87 - Gallery Fire and Lit Air in the World - 2720x1530.png (the same view with the fire builder's newest take, reported 2:56 PM MT: work in progress, not judged; the haze lies low and the far end is black, as in your look pick; the flames read as flat red shapes with hard edges, where yours are bright yellow-white hearts with a glow: the haze is taken, the flames are not, and they are in work); Desert Tomb Expedition - Work in Progress 88 - King 6 Close in the World - 2720x1530.png (the bearded king's face in his builder's copy, reported 2:39 PM MT: work in progress, not judged; the beard now lies in rows of small curls; the eyes read as dark round hollows inside raised rims and the lips as full and pushed forward, where his sheet shows almond eyes and a small calm mouth; both are in work); Desert Tomb Expedition - Preview 02 - Blockout Walk - 1280x720.mp4 (the newest finished preview video, of Phase 2, unchanged)
+- The eighth gallery join is in the repo, and the private working copy was put up anew from it and refused access without an account.
+- The newest hall join, attached: the first king's stripes now read as warm dark lapis, low floor dust glows, and the far end is black.
+- The first king's close, attached: smooth satin hammered gold without fine glitter speckle, and true turquoise on his collar and headband.
+- MEASURED in the emulator, never a headset: the tomb doorway mend passed with the slab down, and the live-solids gate check is green.
+Attached: Desert Tomb Expedition - Work in Progress 89 - Gallery Hall in the World - 2720x1530.png (the hall from your look pick's camera in the newest join: work in progress, not judged; the first king's stripes read warm dark lapis, low floor dust glows warmly, the far end is black, and plinths sit in sand; still missing: brighter flame hearts, lifted ceiling and right wall, finished king faces, and three kings not begun); Desert Tomb Expedition - Look Pick - 2720x1530.png (your look pick, to set beside it); Desert Tomb Expedition - Work in Progress 90 - King 1 Close in the World - 2720x1530.png (the first king's close: work in progress, not judged; smooth satin hammered gold with turquoise collar and headband; lower robe grooves and darker bead shadow still in work); Desert Tomb Expedition - Work in Progress 91 - Gallery Fire and Lit Air in the World - 2720x1530.png (the newest fire and lit air take: work in progress, not judged; bright yellow-white flame hearts with wispy tips and stray streaks removed; wider core and softer outline in work); Desert Tomb Expedition - Preview 02 - Blockout Walk - 1280x720.mp4 (the newest finished preview video, of Phase 2, unchanged)
 
 Phases remaining:
 - Phase 3 (The look sample), in progress: the gallery of kings finished, with scorpion and hands | You receive: Review stop 1: two stills, a clip, the human-motion clip
@@ -17,11 +17,11 @@ Phases remaining:
 - Phase 7 (Quality finish and delivery): the last judged round, the final render, the review page | You receive: the two final cuts, the review page, the live address
 
 Open items:
-- The sound test (Review stop 2): nothing counts as approved; its prompts as sent went to you from the manager (both STATED by the manager).
-- Next into the repo: the newest join, and with it the private working copy anew; later the first king's surfaces and the low haze.
-- Still apart from your look pick: flat flames, hard light shafts, kings' stones too dark, gold unworn, faces unfinished; three kings not begun.
-- The scorpion, the hands and every other place are staging in code, the look of no part. Review stop 1 and the quality clock wait.
+- All eight builders are running again through the night after the afternoon pause, joining the newest flames, architecture, and kings next.
+- Still apart from your look pick: flames need wider bright hearts, ceiling and right wall sit dark, and kings' faces and three kings remain.
+- The scorpion, the hands, and every other place remain staging in code, the look of no part; Review stop 1 and the quality clock wait.
+- Audio stays parked on your word of Dec 3, 2026; nothing of the sound test counts as approved and no sound call is made.
 Score: none yet. No unit has been judged, so there is no lowest unit. The aim is 9, the minimum 7.
-Quality hours: 0.00 used of 36, 36.00 left. The clock is not started: it starts when the first unit has no stand-in left in it. Half is held back for the finished film: until the build team has finished, 18.00 hours may be used, and 18.00 of those are left. (last tick Dec 3, 2026, 3:13 PM MT)
-ElevenLabs credits: 2,072 spent of the first cap of 3,000; 600 of the cap are kept for your notes. MEASURED from the ledger at 3:13 PM MT: no paid call since Dec 2, 2026, 10:47 PM MT. No call is open, and none is made until your stop is lifted.
-Links: https://github.com/BrandonChurch93/Desert-Tomb-Expedition, branch main, commit 0204d83; the working copy, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q ; the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ
+Quality hours: 0.00 used of 36, 36.00 left. The clock is not started: it starts when the first unit has no stand-in left in it. Half is held back for the finished film: until the build team has finished, 18.00 hours may be used, and 18.00 of those are left. (last tick Dec 3, 2026, 8:54 PM MT)
+ElevenLabs credits: buying is stopped on your word of Dec 3, 2026; 2,072 spent of the first cap of 3,000 (MEASURED from the ledger at 8:55 PM MT; none since Dec 2, 10:47 PM MT).
+Links: https://github.com/BrandonChurch93/Desert-Tomb-Expedition, branch main, commit 3be1040; the working copy, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q ; the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ
