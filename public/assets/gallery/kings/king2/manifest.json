@@ -33,8 +33,8 @@
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "map_albedo",
       "size": 2048,
-      "bytes": 5326235,
-      "sha256": "c691e14c01793bbea2dd297ef576969d0530ab06f4c2532a997925393b45318a"
+      "bytes": 5302508,
+      "sha256": "eb7ecf41a32026624f0fda6b8ca96678f8eccb1cdf903823b242827a2c2fa548"
     },
     {
       "path": "public/assets/gallery/kings/king2/king2_normal.png",
@@ -49,8 +49,8 @@
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "map_orm",
       "size": 2048,
-      "bytes": 4928457,
-      "sha256": "5647bb060a39010da27dd00b30dd64727f9c84ff963024a285cb248948b931c8"
+      "bytes": 4927294,
+      "sha256": "bb9aec047a7501f6b0d1e57457dda52f52f2df17faaa9f2b027bd737ca10b7a6"
     },
     {
       "path": "public/assets/gallery/kings/king2/king2_fire_right2.png",
