@@ -202,37 +202,47 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     const wu = (u + warpU + 1) % 1;
     const wv = (v + warpV + 1) % 1;
 
-    // 5 uneven horizontal courses per tile (large monumental blocks, not small regular bricks)
-    const rows = 5;
-    const row = Math.floor(wv * rows);
-    const fy = (wv * rows) % 1;
-    // Varying block widths per row (2 or 3 blocks across) with irregular stagger
-    const cols = (row & 1) === 0 ? 3 : 2;
-    const stagger = toUnit(hashInts(seed, hWall ^ 0x55a1, row, 17)) * 0.65;
+    // 5 uneven-height horizontal courses per tile (blocks of unequal size & tone, matching S06)
+    const courseStops = [0.0, 0.24, 0.43, 0.65, 0.82, 1.0];
+    let row = 0;
+    for (let r = 0; r < 5; r++) {
+      if (wv >= courseStops[r] && wv < courseStops[r + 1]) {
+        row = r;
+        break;
+      }
+    }
+    const rowH = courseStops[row + 1] - courseStops[row];
+    const fy = (wv - courseStops[row]) / rowH;
+    // Varying block widths per row (2, 3, or 4 blocks across) with irregular stagger
+    const cols = row === 1 || row === 3 ? 2 : row === 2 ? 4 : 3;
+    const stagger = toUnit(hashInts(seed, hWall ^ 0x55a1, row, 17)) * 0.72;
     const fx = (wu * cols + stagger) % 1;
     const col = Math.floor(wu * cols + stagger) % cols;
 
-    const blockTint = toUnit(hashInts(seed, hWall, col, row)) * 0.24 - 0.12;
+    const blockTint = toUnit(hashInts(seed, hWall, col, row)) * 0.36 - 0.18;
+    const warmShift = toUnit(hashInts(seed, hWall ^ 0x22d1, col, row)) * 0.14 - 0.07;
     const grain = fbmTiled(seed, hWall, u, v, 8);
     const macro = fbmTiled(seed, hWall ^ 0x1b37, u, v, 3);
     const micro = tiledNoise2D(seed, hWall ^ 0x3a19, u, v, 32);
 
     // Uneven weathered mortar joints (chipped, soft, irregular — never straight ruled black lines)
-    const jointW = 0.022 + (grain - 0.5) * 0.016;
-    const distH = Math.min(fy, 1 - fy);
-    const distV = Math.min(fx, 1 - fx) / cols * 2.2;
+    const jointW = 0.026 + (grain - 0.5) * 0.018;
+    const distH = Math.min(fy, 1 - fy) * (rowH * 5.0);
+    const distV = (Math.min(fx, 1 - fx) / cols) * 2.3;
     const edgeDist = Math.min(distH, distV);
     const jointMask = edgeDist < jointW ? 1.0 - edgeDist / jointW : 0.0;
 
-    // Natural stone pitting & subtle vertical soot weathering
+    // Natural stone pitting & vertical soot weathering streaks
     const pit = micro < 0.18 && grain < 0.48 ? (0.18 - micro) * 2.2 : 0.0;
     const streak = tiledNoise2D(seed, hWall ^ 0x991b, u * 2, v * 0.5, 6);
-    const grime = streak > 0.62 ? (streak - 0.62) * 0.42 : 0;
+    const grime = streak > 0.58 ? (streak - 0.58) * 0.46 : 0;
 
-    const shade = (1.0 + blockTint + (macro - 0.5) * 0.22 + (grain - 0.5) * 0.18 - grime - pit * 0.25) * (1.0 - jointMask * 0.46);
-    out[0] = 158 * shade;
-    out[1] = 136 * shade;
-    out[2] = 108 * shade;
+    const shade =
+      (1.0 + blockTint + (macro - 0.5) * 0.24 + (grain - 0.5) * 0.18 - grime - pit * 0.26) *
+      (1.0 - jointMask * 0.50);
+    out[0] = (176 + warmShift * 18) * shade;
+    out[1] = (146 + warmShift * 8) * shade;
+    out[2] = (112 - warmShift * 10) * shade;
     return {
       roughness: 0.86 + (1 - grain) * 0.10 + jointMask * 0.08,
       height: (0.58 + grain * 0.26 + micro * 0.10 - pit * 0.24) * (1.0 - jointMask * 0.68),
@@ -274,88 +284,91 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     };
   });
 
-  // 3. Hammered antique gold with hand-beaten dimples & bright gleaming metallic base (matching Gallery gold)
+  // 3. Hammered antique gold leaf: beaten dimples, dark oxidized hollows, gleaming fire-mirroring facets (not flat yellow)
   const hammeredGold = buildPbrSet(size, size, 2, 2, (u, v, out) => {
-    const dimple = fbmTiled(seed, hGold, u, v, 10);
+    const dimple = fbmTiled(seed, hGold, u, v, 12);
     const macro = fbmTiled(seed, hGold ^ 0x3b15, u, v, 4);
-    const fine = tiledNoise2D(seed, hGold ^ 0x71c3, u, v, 32);
-    const dust = dimple < 0.22 ? (0.22 - dimple) * 0.95 : 0;
-    const patina = (macro - 0.5) * 26;
+    const fine = tiledNoise2D(seed, hGold ^ 0x71c3, u, v, 36);
+    const hollow = dimple < 0.36 ? (0.36 - dimple) / 0.36 : 0;
+    const tarnish = macro < 0.38 ? (0.38 - macro) / 0.38 : 0;
+    const glint = dimple > 0.62 ? (dimple - 0.62) / 0.38 : 0;
 
-    out[0] = 238 - dust * 52 + patina + (dimple - 0.5) * 22;
-    out[1] = 194 - dust * 44 + patina * 0.8 + (dimple - 0.5) * 18;
-    out[2] = 88 + dust * 16 + (fine - 0.5) * 14;
+    out[0] = 224 - hollow * 96 - tarnish * 44 + glint * 30 + (fine - 0.5) * 14;
+    out[1] = 176 - hollow * 84 - tarnish * 42 + glint * 26 + (fine - 0.5) * 12;
+    out[2] = 68 - hollow * 32 - tarnish * 18 + glint * 22 + (fine - 0.5) * 10;
     return {
-      roughness: 0.22 + dimple * 0.16 + dust * 0.34,
-      height: 0.52 + dimple * 0.34 + fine * 0.08,
+      roughness: 0.16 + hollow * 0.38 + tarnish * 0.18 + (1 - glint) * 0.08,
+      height: 0.48 + dimple * 0.44 - hollow * 0.22 + fine * 0.08,
     };
   });
 
-  // 4. Painted gilded pillar collars: deep indigo star bands, red/green/gold chevrons & flaking pigment
-  const paintedPillar = buildPbrSet(size, size, 2, 1, (u, v, out) => {
-    const flake = fbmTiled(seed, hPillar, u, v, 12);
-    const micro = tiledNoise2D(seed, hPillar ^ 0x5529, u, v, 32);
+  // 4. Finer painted Egyptian pillar collars: narrow gold fillets, delicate star bands & fine lotus-chevron registers
+  const paintedPillar = buildPbrSet(size, size, 3, 1, (u, v, out) => {
+    const flake = fbmTiled(seed, hPillar, u, v, 14);
+    const micro = tiledNoise2D(seed, hPillar ^ 0x5529, u, v, 36);
 
-    // Horizontal decorative bands matching S06 pillars
-    let r = 19;
-    let g = 41;
-    let b = 75;
+    let r = 18;
+    let g = 38;
+    let b = 74;
     let rough = 0.76;
     let height = 0.55;
 
-    if (v < 0.14 || v > 0.86) {
-      // Gold trim fillets
-      r = 232;
-      g = 184;
-      b = 72;
-      rough = 0.28;
-      height = 0.74;
-    } else if ((v >= 0.14 && v < 0.3) || (v > 0.7 && v <= 0.86)) {
-      // Deep indigo band with glinting gold stars
-      const su = (u * 8) % 1;
-      const sv = ((v < 0.5 ? v - 0.14 : v - 0.7) / 0.16) % 1;
-      const dist = Math.hypot(su - 0.5, sv - 0.5);
-      if (dist < 0.16) {
-        r = 238;
-        g = 192;
-        b = 80;
-        rough = 0.3;
-        height = 0.72;
+    if (v < 0.09 || v > 0.91 || (v > 0.25 && v < 0.29) || (v > 0.71 && v < 0.75)) {
+      // Fine hammered gold beading fillets
+      const bead = 0.5 + 0.5 * Math.cos(u * Math.PI * 32);
+      r = 212 + bead * 30;
+      g = 166 + bead * 24;
+      b = 62 + bead * 16;
+      rough = 0.24;
+      height = 0.76 + bead * 0.08;
+    } else if ((v >= 0.09 && v <= 0.25) || (v >= 0.75 && v <= 0.91)) {
+      // Deep lapis-indigo register with fine glinting gold stars
+      const su = (u * 12) % 1;
+      const sv = ((v < 0.5 ? v - 0.09 : v - 0.75) / 0.16) % 1;
+      const dx = Math.abs(su - 0.5);
+      const dy = Math.abs(sv - 0.5);
+      const star = Math.min(dx + dy * 1.8, dy + dx * 1.8);
+      if (star < 0.16) {
+        r = 236;
+        g = 190;
+        b = 76;
+        rough = 0.26;
+        height = 0.74;
       } else {
-        r = 19;
-        g = 41;
-        b = 75;
+        r = 18;
+        g = 38;
+        b = 74;
         rough = 0.78;
         height = 0.5;
       }
     } else {
-      // Central chevron / diamond band in carnelian red, malachite green, deep blue, and gold ribs
-      const cu = (u * 12) % 1;
-      const cv = (v - 0.3) / 0.4;
-      const diamond = Math.abs(cu - 0.5) + Math.abs(cv - 0.5);
-      if (Math.abs(diamond - 0.48) < 0.05 || Math.abs(cu - 0.5) < 0.04) {
-        r = 228;
-        g = 180;
-        b = 70;
-        rough = 0.32;
-        height = 0.7;
-      } else if (diamond < 0.32) {
-        r = 125;
-        g = 36;
-        b = 27;
-        rough = 0.8;
-        height = 0.56;
+      // Finer central Egyptian lotus-petal & carnelian/turquoise/lapis band (16 narrow flutes per repeat)
+      const cu = (u * 16) % 1;
+      const cv = (v - 0.29) / 0.42;
+      const arch = Math.abs(cu - 0.5) * 1.15 + Math.abs(cv - 0.5) * 0.85;
+      if (Math.abs(arch - 0.44) < 0.042 || Math.abs(cu - 0.5) < 0.035) {
+        r = 224;
+        g = 176;
+        b = 66;
+        rough = 0.28;
+        height = 0.72;
+      } else if (arch < 0.28) {
+        r = 132;
+        g = 34;
+        b = 26;
+        rough = 0.78;
+        height = 0.58;
       } else if (cu < 0.5) {
-        r = 30;
-        g = 77;
-        b = 59;
-        rough = 0.8;
+        r = 24;
+        g = 82;
+        b = 68;
+        rough = 0.78;
         height = 0.54;
       } else {
-        r = 22;
-        g = 48;
+        r = 20;
+        g = 44;
         b = 86;
-        rough = 0.8;
+        rough = 0.78;
         height = 0.54;
       }
     }

@@ -993,7 +993,7 @@ export function buildBridgeGeometry(
     for (const b of [BRIDGE_SOLIDS.leftFireBowl, BRIDGE_SOLIDS.rightFireBowl]) {
       parts.push({
         geometry: new THREE.CylinderGeometry(0.42, 0.36, 0.1, rSeg),
-        matrix: makeTransform(b.centre[0], b.centre[1] + 0.24, b.centre[2]),
+        matrix: makeTransform(b.centre[0], b.centre[1] + 0.58, b.centre[2]),
       });
     }
     // Small ember bed in near oil basin only (left wall oil gutter is a shadowed stone lip with small low flames, not a glowing bar)

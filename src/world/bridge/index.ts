@@ -312,12 +312,13 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
       tmpQuat.setFromEuler(tmpEuler);
 
       const s = spec.flameScale;
-      tmpPos.set(spec.firePoint[0], spec.firePoint[1] + 0.05 * s, spec.firePoint[2]);
+      const yLift = spec.kind === 'fireBowl' ? 0.36 : spec.kind === 'oilGutter' ? 0.14 : 0;
+      tmpPos.set(spec.firePoint[0], spec.firePoint[1] + yLift + 0.05 * s, spec.firePoint[2]);
       tmpScale.set((1.0 + n2 * 0.08) * s, flicker * s, (1.0 - n2 * 0.06) * s);
       dummyMat.compose(tmpPos, tmpQuat, tmpScale);
       geom.flameCores.setMatrixAt(i, dummyMat);
 
-      tmpPos.set(spec.firePoint[0], spec.firePoint[1] + 0.12 * s, spec.firePoint[2]);
+      tmpPos.set(spec.firePoint[0], spec.firePoint[1] + yLift + 0.12 * s, spec.firePoint[2]);
       tmpScale.set((1.0 + n1 * 0.12) * s, (1.0 + n1 * 0.2) * s, (1.0 + n2 * 0.1) * s);
       dummyMat.compose(tmpPos, tmpQuat, tmpScale);
       geom.flameOuters.setMatrixAt(i, dummyMat);
@@ -462,17 +463,27 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                     for (let i = 0; i < pos.count; i++) {
                       const vy = pos.getY(i);
                       const vz = pos.getZ(i);
-                      // Pit falls smoothly from full stone at y >= -3.55 to pitch black below y <= -4.45
-                      const pitFactor = vy >= -3.55 ? 1.0 : vy <= -4.45 ? 0.02 : 0.02 + 0.98 * Math.pow((vy - -4.45) / 0.9, 1.8);
-                      // Subtle near-corner / threshold darkening (z > -55.8) matching S06's dark stone doorway frame
-                      const nearFactor = vz > -55.5 ? 0.62 : 1.0;
-                      const f = pitFactor * nearFactor;
-                      const er = existing ? existing.getX(i) : 1.0;
-                      const eg = existing ? existing.getY(i) : 1.0;
-                      const eb = existing ? existing.getZ(i) : 1.0;
-                      colors[i * 3] = er * f;
-                      colors[i * 3 + 1] = eg * f;
-                      colors[i * 3 + 2] = eb * f;
+                      // Shaft walls descend gradually into the dark (y = -3.50 down to -8.50, not black at once)
+                      const pitFactor =
+                        vy >= -3.50
+                          ? 1.0
+                          : vy <= -8.50
+                            ? 0.04
+                            : 0.04 + 0.96 * Math.pow((vy - -8.50) / 5.0, 1.65);
+                      // Subtle soot falling toward the shaft along lower wall courses (y in [-3.9, -2.5])
+                      const sootBand =
+                        vy < -2.5 && vy > -4.2 ? 1.0 - 0.16 * Math.exp(-Math.pow((vy + 3.45) / 0.55, 2)) : 1.0;
+                      // Gentle near-threshold framing (z > -55.5) without crushing to black
+                      const nearFactor = vz > -55.5 ? 0.78 : 1.0;
+                      const f = pitFactor * sootBand * nearFactor;
+                      const rawR = existing ? existing.getX(i) : 1.0;
+                      const rawG = existing ? existing.getY(i) : 1.0;
+                      const rawB = existing ? existing.getZ(i) : 1.0;
+                      // Lift baked-black upper shaft vertices so stone courses descend gradually into the dark (not black at once)
+                      const floorLift = vy < -3.45 && vy > -8.50 ? 0.72 : 0.0;
+                      colors[i * 3] = Math.max(rawR, floorLift) * f;
+                      colors[i * 3 + 1] = Math.max(rawG, floorLift) * f;
+                      colors[i * 3 + 2] = Math.max(rawB, floorLift) * f;
                     }
                     g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
                   }
@@ -484,16 +495,16 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                   seenBkMats.add(rawMat);
                   const mat = rawMat.clone();
                   mat.envMap = envMap;
-                  const baseIntensity = 0.04;
+                  const baseIntensity = 0.20;
                   mat.envMapIntensity = baseIntensity * lastFireFactor;
-                  // Replace regular ruled-joint wall map with large rough uneven-joint weathered sandstone blocks
+                  // Warm weathered sandstone blocks of unequal size & tone with worn joints
                   mat.map = materials.chasmWall.map;
                   mat.normalMap = null;
                   mat.bumpMap = materials.chasmWall.bumpMap;
-                  mat.bumpScale = 0.062;
+                  mat.bumpScale = 0.068;
                   mat.roughnessMap = materials.chasmWall.roughnessMap;
-                  mat.color.setHex(0x9a948c);
-                  mat.roughness = 0.93;
+                  mat.color.setHex(0xcab292);
+                  mat.roughness = 0.91;
                   mat.vertexColors = true;
                   mat.needsUpdate = true;
                   if (Array.isArray(mesh.material)) {

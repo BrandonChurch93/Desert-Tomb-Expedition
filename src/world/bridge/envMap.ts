@@ -44,38 +44,41 @@ export function createBridgeEnvMap(): THREE.DataTexture {
       let g = 0.055 * horizon * lowerChasm + 0.02 * upperFade * lowerChasm;
       let b = 0.025 * horizon * lowerChasm + 0.01 * upperFade * lowerChasm;
 
-      // Two far-ledge fire bowls (-Z, +/-X, slightly below horizon) — sharp warm golden-white specular lobes
-      const dotLeftBowl = Math.max(0, dx * -0.45 + dy * -0.18 + dz * -0.87);
-      const dotRightBowl = Math.max(0, dx * 0.45 + dy * -0.18 + dz * -0.87);
+      // Two far-ledge fire bowls (-Z, +/-X, slightly below horizon) — sharp warm golden-amber mirrored fire reflections
+      const dotLeftBowl = Math.max(0, dx * -0.46 + dy * -0.18 + dz * -0.87);
+      const dotRightBowl = Math.max(0, dx * 0.46 + dy * -0.18 + dz * -0.87);
       const bowlGlow =
-        Math.pow(dotLeftBowl, 9.0) * 1.15 +
-        Math.pow(dotRightBowl, 9.0) * 1.15 +
-        Math.pow(dotLeftBowl, 26.0) * 2.6 +
-        Math.pow(dotRightBowl, 26.0) * 2.6;
+        Math.pow(dotLeftBowl, 7.5) * 1.45 +
+        Math.pow(dotRightBowl, 7.5) * 1.45 +
+        Math.pow(dotLeftBowl, 28.0) * 3.2 +
+        Math.pow(dotRightBowl, 28.0) * 3.2;
 
       // Pale warm dusty shaft glow above the far gilded doorway (-Z, upper-mid)
       const dotFarGlow = Math.max(0, dy * 0.36 + dz * -0.93);
-      const farGlow = Math.pow(dotFarGlow, 5.5) * 0.85;
+      const farGlow = Math.pow(dotFarGlow, 5.0) * 0.95;
 
-      // Carried torch & near-side fire specular peaks (+Z) so front faces of dark bronze blades catch crisp highlights
+      // Carried torch & near-side fire specular peaks (+Z) so front faces of dark bronze blades & pillars mirror the fires
       const dotNearFire = Math.max(0, dx * -0.35 + dy * -0.08 + dz * 0.93);
       const dotNearBounce = Math.max(0, dx * 0.35 + dy * -0.10 + dz * 0.93);
-      const nearGlow = Math.pow(dotNearFire, 10.0) * 1.10 + Math.pow(dotNearBounce, 12.0) * 0.85;
+      const nearGlow = Math.pow(dotNearFire, 9.0) * 1.35 + Math.pow(dotNearBounce, 10.0) * 1.05;
 
-      // Subtle warm sandstone side wall bounce (+/-X)
-      const sideWalls = Math.pow(Math.abs(dx), 2.5) * horizon * lowerChasm * 0.18;
+      // Warm firelit sandstone side wall bounce (+/-X) lifting side-wall & deck warmth toward S06
+      const sideWalls = Math.pow(Math.abs(dx), 2.0) * horizon * lowerChasm * 0.38;
 
-      // Warm golden-ivory specular color (lets gold gleam bright yellow-gold & bronze stay dark metal with crisp warm glints)
+      // Warm golden-amber specular color (gold gleams rich hammered fire-gold with dark hollows; bronze catches warm glints)
       const fireEnergy = bowlGlow + farGlow + nearGlow + sideWalls;
-      r += fireEnergy * 1.0;
-      g += fireEnergy * 0.82;
-      b += fireEnergy * 0.52;
+      r += fireEnergy * 1.04;
+      g += fireEnergy * 0.78;
+      b += fireEnergy * 0.44;
 
-      // Crisp hot-ivory specular peaks from the fire bowls & carried torch
-      const hotPeak = Math.pow(dotLeftBowl, 34.0) + Math.pow(dotRightBowl, 34.0) + Math.pow(dotNearFire, 28.0) * 0.7;
-      r += hotPeak * 1.2;
-      g += hotPeak * 1.04;
-      b += hotPeak * 0.76;
+      // Crisp hot-ivory fire mirror peaks for gold shafts, sun disc & blade bevels
+      const hotPeak =
+        Math.pow(dotLeftBowl, 38.0) * 1.3 +
+        Math.pow(dotRightBowl, 38.0) * 1.3 +
+        Math.pow(dotNearFire, 30.0) * 0.85;
+      r += hotPeak * 1.35;
+      g += hotPeak * 1.08;
+      b += hotPeak * 0.72;
 
       const idx = (y * width + x) * 4;
       data[idx] = clampByte(r);
