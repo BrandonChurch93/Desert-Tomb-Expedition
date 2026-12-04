@@ -148,13 +148,13 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     if (isEscapeNight) {
       roofLight.color.setHex(PILLARS_LIGHTING.roofShaft.nightColor);
       roofLight.intensity = PILLARS_LIGHTING.roofShaft.nightIntensity;
-      materials.sunShaft.color.setHex(PILLARS_LIGHTING.roofShaft.nightColor);
-      materials.sunShaft.opacity = 0.07;
+      materials.sunShaft.uniforms.uColor.value.setHex(PILLARS_LIGHTING.roofShaft.nightColor);
+      materials.sunShaft.uniforms.uOpacity.value = 0.06;
     } else {
       roofLight.color.setHex(PILLARS_LIGHTING.roofShaft.dayColor);
       roofLight.intensity = PILLARS_LIGHTING.roofShaft.dayIntensity;
-      materials.sunShaft.color.setHex(PILLARS_LIGHTING.roofShaft.dayColor);
-      materials.sunShaft.opacity = 0.14;
+      materials.sunShaft.uniforms.uColor.value.setHex(PILLARS_LIGHTING.roofShaft.dayColor);
+      materials.sunShaft.uniforms.uOpacity.value = 0.17;
     }
 
     // Reflected mirror beam & gold sun seal highlight (only active when daylight is present and beamActive)
@@ -179,6 +179,11 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
       const flicker = 1.0 + (n1 * 0.68 + n2 * 0.32) * PILLARS_LIGHTING.flickerAmplitude;
       light.intensity = PILLARS_LIGHTING.troughBaseIntensity * Math.max(0.65, flicker);
     }
+
+    materials.flameCore.uniforms.uTime.value = t;
+    materials.flameOuter.uniforms.uTime.value = t + 3.7;
+    materials.sunShaft.uniforms.uTime.value = t;
+    materials.mirrorBeam.uniforms.uTime.value = t;
 
     if (isTroughsLit) {
       for (let i = 0; i < built.flameSeeds.length; i++) {

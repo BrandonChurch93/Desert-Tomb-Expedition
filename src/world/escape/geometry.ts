@@ -9,6 +9,7 @@
 // Zero Math.random, zero external URLs; staging in code, stand-in until planned assets and particles are built.
 
 import * as THREE from 'three';
+import { createSoftMoteGeometry } from '../shared/softMotes';
 import type { SeededRandom } from '../../core/random';
 import type { EscapeMaterials } from './materials';
 import {
@@ -785,7 +786,7 @@ function buildDebrisSparks(
   const { debrisSparkCount } = getEscapeTierConfig(tier);
   const s = rng.stream('escape.debrisSparks');
 
-  const geo = new THREE.OctahedronGeometry(0.032, 0);
+  const geo = createSoftMoteGeometry(0.032);
   const mesh = new THREE.InstancedMesh(geo, material, debrisSparkCount);
   mesh.name = 'escape_debris_sparks';
   tagMesh(mesh, 'debris_sparks');

@@ -3,6 +3,7 @@
 // Staging in code, stand-in (userData.isStandIn = true, userData.standin = true, userData.unit = 'bridge', areaId = '5').
 
 import * as THREE from 'three';
+import { setTorchPlumeTime } from '../shared/softFlames';
 import { hashString, SeededRandom, smoothNoise } from '../../core/random';
 import {
   buildBridgeGeometry,
@@ -251,6 +252,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
   const tmpEuler = new THREE.Euler();
 
   const applyFires = (t: number): void => {
+    setTorchPlumeTime(materials, t);
     const { amplitude, primaryHz, secondaryHz } = BRIDGE_LIGHTING.flicker;
     let anyLit = false;
 

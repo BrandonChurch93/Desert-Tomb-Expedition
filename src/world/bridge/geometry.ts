@@ -2,6 +2,8 @@
 // Matches world/layout.json Area 5 bounds and solids. Zero external assets, zero bpy, zero Math.random.
 
 import * as THREE from 'three';
+import { createSoftMoteGeometry } from '../shared/softMotes';
+import { createTorchPlumeGeometry } from '../shared/softFlames';
 import { SeededRandom } from '../../core/random';
 import type { BridgeMaterials } from './materials';
 import {
@@ -867,8 +869,8 @@ export function buildBridgeGeometry(
   }
 
   // 17. Instanced flame cores & outer tongues for all bridge fires
-  const flameCoreGeo = new THREE.ConeGeometry(0.08, 0.28, 6);
-  const flameOuterGeo = new THREE.ConeGeometry(0.14, 0.42, 6);
+  const flameCoreGeo = createTorchPlumeGeometry(0.08, 0.28);
+  const flameOuterGeo = createTorchPlumeGeometry(0.14, 0.42);
   disposables.push(flameCoreGeo, flameOuterGeo);
 
   const flameCount = BRIDGE_FIRES.length;
@@ -884,7 +886,7 @@ export function buildBridgeGeometry(
   );
 
   // 18. Instanced firelit hanging dust motes (concentrated above far gilded surround & chasm)
-  const dustGeo = new THREE.OctahedronGeometry(0.018, 0);
+  const dustGeo = createSoftMoteGeometry(0.018);
   disposables.push(dustGeo);
 
   const dustStream = rng.stream('bridge.dust');

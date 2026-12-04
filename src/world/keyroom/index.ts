@@ -2,6 +2,7 @@
 // Deterministic seeded PRNG, staging-in-code Three.js geometry + PBR textures (stand-in), zero external URLs, zero bpy.
 
 import * as THREE from 'three';
+import { setTorchPlumeTime } from '../shared/softFlames';
 import { hashString, SeededRandom, smoothNoise } from '../../core/random';
 import { buildKeyroomGeometry, countGeometryTriangles, makeTransform } from './geometry';
 import { createKeyroomMaterials } from './materials';
@@ -131,6 +132,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   };
 
   const applyTorchState = (t: number): void => {
+    setTorchPlumeTime(materials, t);
     for (let i = 0; i < KEYROOM_TORCHES.length; i++) {
       const spec = KEYROOM_TORCHES[i];
       const light = lights[i];

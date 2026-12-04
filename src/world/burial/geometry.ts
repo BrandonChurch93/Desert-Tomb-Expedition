@@ -3,6 +3,7 @@
 // 100% deterministic via SeededRandom; zero external URLs; staging in code (stand-in).
 
 import * as THREE from 'three';
+import { createSoftMoteGeometry } from '../shared/softMotes';
 import { SeededRandom } from '../../core/random';
 import type { BurialMaterials } from './materials';
 import {
@@ -1275,7 +1276,7 @@ export function buildBurialGeometry(
       speed: moteStream.range(0.35, 0.95),
     });
   }
-  const moteGeom = new THREE.OctahedronGeometry(1.0, 0);
+  const moteGeom = createSoftMoteGeometry(1.0);
   disposables.push(moteGeom);
   const dustMotesMesh = tagMesh(
     new THREE.InstancedMesh(moteGeom, materials.dustMote, dustMoteSeeds.length),
