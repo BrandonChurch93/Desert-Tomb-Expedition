@@ -505,9 +505,15 @@ def main():
     # at a quarter of the tile: a dent 2.4 mm across, finer than one pixel of the sheet's scale (2.7 mm), so the
     # measure and the eye saw its mean. It now lies at half the tile (a dent about 5 mm), 1.6 mm deep (1.0 before);
     # on the head no texel is smoother than 0.66 (0.58 before). CHOSEN.
-    height = np.where(cap_px, height + (0.0016 / 1.5) * fine - 0.0004 * gold_specks / 1.5, height).astype(np.float32)
-    rough = np.where(cap_px, np.maximum(rough - 0.08, 0.42) + 0.20 * gold_specks, rough).astype(np.float32)
-    rough = np.where(part == PID["head"], np.maximum(rough, 0.66), rough).astype(np.float32)
+    # follow-up 15, second bake (measure_hall_hammer.py on the first: the crown's grain 0.0508, the forehead's mirror
+    # 2.028, the cheeks' grain down from 0.0340 to 0.0264): the cap's second layer 3.0 mm deep (1.6 in the first), and
+    # its roughness follows that layer's relief by 0.15 to each side of its mean; the forehead over the brows (from
+    # 0.828 H up, eased in from 0.820) no smoother than 0.76, the rest of the head 0.62 again for the cheeks. CHOSEN.
+    fine_c = fine - float(fine[cap_px].mean()) if cap_px.any() else fine
+    height = np.where(cap_px, height + (0.0030 / 1.5) * fine - 0.0004 * gold_specks / 1.5, height).astype(np.float32)
+    rough = np.where(cap_px, np.maximum(rough - 0.08, 0.42) + 0.20 * gold_specks + np.clip(-0.60 * fine_c, -0.15, 0.15), rough).astype(np.float32)
+    brow_w = np.clip((zf - 0.820) / 0.008, 0.0, 1.0)
+    rough = np.where(part == PID["head"], np.maximum(rough, 0.62 + 0.14 * brow_w), rough).astype(np.float32)
     skin = (part == PID["head"]) | (part == PID["fist"])
     height[part == PID["fist"]] *= 0.35                                # the fists are polished smoother
     height[part == PID["head"]] *= 0.9      # (1.0 to follow-up 14: take 3's dents at 0.30 stood on the cheeks as lumps beside the sheet's)

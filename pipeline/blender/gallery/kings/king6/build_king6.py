@@ -658,7 +658,10 @@ def build():
     # each (the ears stay), and the ears are drawn in toward the head by up to 16 % of their reach.
     JAW_OUT = 0.0046 * H
     ear_moved = 0
-    EAR_IN = ((0.770, 0.0), (0.776, 0.30), (0.780, 0.55), (0.784, 1.0), (0.792, 1.0), (0.800, 0.45), (0.806, 0.20), (0.812, 0.0))
+    # follow-up 15, item 4 (the outline at 0.800 H 0.0015 H broad: 0.1167 against 0.1152; at 0.795 and 0.790 H 0.0009
+    # broad, at 0.785 H 0.0006 narrow; measure_face_forms.py on the maps' front still). The outline there is the ears';
+    # their reach is drawn in by what each row lacks (the table's factors reckoned from those four rows).
+    EAR_IN = ((0.770, 0.0), (0.776, 0.30), (0.780, 0.55), (0.785, 0.74), (0.790, 1.28), (0.795, 1.04), (0.800, 0.81), (0.806, 0.25), (0.812, 0.0))
     for v in bm.verts:
         if v[play] != hid:
             continue
@@ -1196,8 +1199,18 @@ def build():
         if pt.z > zt * H:
             hw_ = hw_tab.get(int(pt.z / HW_BIN), 0.0)
             return pt.z < 0.846 * H and pt.y < ear_front_y and hw_ > 0.0 and abs(pt.x) > hw_ - 0.0065 * H
-        if xa < 0.0125:                       # the lower lip stays bare under the moustache's band, 0.025 H wide (the sheet's about 0.024)
-            return pt.z > mz_b + MOU_Z - MOU_DROOP * (xa / 0.0205) ** 2.6 - 0.0026 * H
+        # follow-up 15, second step (seen on the maps' front still beside the sheet, unmarked: a smooth band of the
+        # upper lip, about 0.003 H high, still showed between the curls and the lips' line, and the bare lip stood as
+        # a box with upright sides). The shell's lowest row lies under the skin and its first curl stands one to two
+        # rows (0.00175 H each) higher, so the field's edge is set 0.0018 H lower (0.0026 H lower in a first try: points hung into the line): the band ends on the lips' line.
+        # The bare lower lip is a half round under that line (0.0125 H to each side at the line, closing 0.0105 H
+        # under it), not a box. CHOSEN from one view.
+        if pt.z >= mz_b:
+            hw_lip = 0.0125
+        else:
+            hw_lip = 0.0125 * math.sqrt(max(0.0, 1.0 - ((mz_b - pt.z) / (0.0105 * H)) ** 2))
+        if xa < hw_lip:                       # the lower lip stays bare under the moustache's band, 0.025 H wide (the sheet's about 0.024)
+            return pt.z > mz_b + MOU_Z - MOU_DROOP * (xa / 0.0205) ** 2.6 - 0.0044 * H
         return True                           # the lips' corners lie under the curls (bare to 0.0205 H before)
     dphi, dzn = (CW_B / 2.0) / 0.16, ROWH_B / 2.0
     m_max = int(math.radians(96.0) / dphi)
@@ -1234,14 +1247,25 @@ def build():
     spos = {}
     for (m, n), (hit, out_) in nodes.items():
         rim = any((m + a_, n + b_) not in nodes for a_ in (-1, 0, 1) for b_ in (-1, 0, 1))
+        # follow-up 15, third step: over the mouth the curls' lowest row stood as points hanging into the lips' line
+        # (seen in the clay close view, unmarked). The two rows over the shell's lower edge there carry no curl: an
+        # even edge 0.9 mm before the skin, so the moustache's band ends in one smooth line on the lips' line.
+        lip_edge = (abs(hit.x) < 0.016 * H and abs(hit.z - mz_b) < 0.006 * H
+                    and ((m, n - 1) not in nodes or (m, n - 2) not in nodes or (m, n - 3) not in nodes))
         if rim:
             h_ = -0.0008
+        elif lip_edge:
+            h_ = 0.0009
         elif n % 2 == 0 or (m + n // 2) % 2 == 0:
             h_ = GROOVE_D
         else:
             cu, cv = (m + n // 2) // 2, n // 2
             under = (top_n[m] - n) * dzn                                            # the curl's middle under the upper edge
-            h_ = GROOVE_D + CURL_D * min(1.0, 0.35 + 0.65 * under / (0.006 * H))
+            # follow-up 15, item 4 (dark specks along the beard's upper edge in the hall's face still: 11, then 9;
+            # the sheet none; measure_beard_edge.py): the first curls under the edge stood at 35 % of their height
+            # and threw their shade on the skin. They now begin at 10 % and reach full height 0.009 H under the
+            # edge (0.006 before). CHOSEN.
+            h_ = GROOVE_D + CURL_D * min(1.0, 0.10 + 0.90 * under / (0.009 * H))
             curls_up.add((cu, cv))
             peaks.add((m, n))
         spos[(m, n)] = hit + out_ * h_
