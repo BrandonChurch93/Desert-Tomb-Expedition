@@ -1215,8 +1215,8 @@ def build():
             if on_skin:
                 hit, nrm = hit_s, nrm_s
                 skin_nodes += 1
-            elif abs(m) > m_wedge:
-                hit = None                    # beyond 84 degrees the field is the skin's alone (the wedge's back stays plain)
+            elif abs(m) > m_wedge and z_nd < 0.765 * H:
+                hit = None                    # beyond 84 degrees the wedge takes curls at the jaw's height alone, beside the ear (its back lower down stays plain: triangles)
             if hit is not None:
                 if nrm.dot(dirv) < 0.0:
                     nrm = -nrm
