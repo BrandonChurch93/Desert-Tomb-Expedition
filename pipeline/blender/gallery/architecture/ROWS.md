@@ -603,3 +603,16 @@ In work; nothing here is called built. Take baked from 14:57 (bake13: sixteen to
 - Bake: a shade overhead past the fires and a factor on the beams' and the ceiling's texels there; a shade on the wall
   behind the first left king; the far floor's fills without bounce; lower glow watts (table in `EMITTER.md`).
 - Not begun: a full bake with other kings' models (`ARCH_KINGS`); KTX2 and levels of detail (they wait, by the lead).
+- While the bake ran main moved again (eleventh landing `fb53b45`, merged here at `56d45b1`: seven kings' models, new
+  shafts). `look.json` stood, the picture did not: MEASURED with `aac8e06`'s sheets under it the far floor reads
+  37.70 (45.45 under the tenth landing), upper walls 6.41 (7.06), right wall 7.39 (9.08), lower walls 4.53 (5.13).
+  The watts of this round were set against the tenth landing's picture. `lstar_table.md` has `aac8e06` under
+  `56d45b1` as "before"; the other tables of this round have it under `acbb34e`.
+- MEASURED at `gallery.look` (median L*, `LOOK` / before / now): soffits past the fires 1.37 / 5.63 / 1.35; soffits
+  among the fires 21.80 / 25.66 / 22.64; ceiling 9.96 / 12.98 / 10.56; left wall 3.91 / 5.99 / 3.56. Under `LOOK`
+  after this round: far floor 41.35 / 37.70 / 33.12; upper walls 6.09 / 6.41 / 4.69; right wall 8.06 / 7.39 / 6.54;
+  lower walls 4.01 / 4.53 / 3.21; plinth fronts 31.79 / 32.61 / 30.70. Still over: soffits over the flames 21.56 /
+  30.17 / 27.22; ceiling at z -82 to -90 about twice `LOOK`'s luminance (six to ten times before).
+- STATED, for the next bake: the floor's fills past torch 4 back up (20 / 45 / 32 W were too low; the floor at z -93 to
+  -97 has a third of `LOOK`'s luminance), the right 2 wall fills up from 8 W, the glows that also light the walls
+  (torch 2's at +0.70 and +1.75) not lower than before, the walls' field not darker.

@@ -9,11 +9,11 @@
 | of these, under more than one triangle | 48 | 0 |
 | of these, under triangles more than 30 degrees apart | 5 (0.00) | 0 (0.00) |
 | most triangles under one texel | 2 | 0 |
-| the sheet's light there, six LOOK torches: p5 / median / p95 (p95 over p5) | 0.0000 / 0.0000 / 2.4461 (2446058.3) | 0.0000 / 0.9921 / 2.9935 (2993475.3) |
+| the sheet's light there, six LOOK torches: p5 / median / p95 (p95 over p5) | 0.0000 / 0.0000 / 2.4270 (2427028.1) | 0.0000 / 0.9777 / 2.9725 (2972457.3) |
 
 | the maps (353 px to the metre) | the break's square | a hewn side | the top |
 |---|---|---|---|
-| albedo, linear: p5 / median / p95 (p95 over p5) | 0.0950 / 0.2300 / 0.5191 (5.5) | 0.2904 / 0.5165 / 0.7434 (2.6) | 0.1084 / 0.1379 / 0.1659 (1.5) |
+| albedo, linear: p5 / median / p95 (p95 over p5) | 0.0950 / 0.2300 / 0.5191 (5.5) | 0.2718 / 0.4850 / 0.6976 (2.6) | 0.1084 / 0.1379 / 0.1659 (1.5) |
 | normal map, tilt from the face, degrees: median / p95 | 37.9 / 77.5 | 4.7 / 11.9 | 4.7 / 11.9 |
 
 The break's own triangles against the nearest axis: median 14.4, p95 36.7 degrees (1490 triangles).
