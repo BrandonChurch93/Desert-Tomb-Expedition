@@ -66,11 +66,19 @@ FLAME = json.loads(os.environ['ARCH_FLAME']) if os.environ.get('ARCH_FLAME') els
 # By measure_lstar.py's regions cut along the hall (take 36fff1a against LOOK, median luminance): the beams' undersides
 # stood at 0.29 of LOOK's before the first flame (z -76 to -77.35), 0.60 between torches 2 and 3, 0.90 between 3 and 4
 # and 3.9 times past torch 4; the aisle's floor 0.93 at z -86 to -89, 0.47 at -89 to -93, 0.43 at -93 to -97.
-GLOW = json.loads(os.environ['ARCH_GLOW']) if os.environ.get('ARCH_GLOW') else [(0.68, 0.12, 260.0), (1.00, 0.12, 150.0), (1.40, 0.12, 60.0), (2.00, 0.20, 90.0, 2.2, 0.90), (2.60, 0.12, 35.0, 1.1, 0.95),
-        (2.00, 0.20, 45.0, 2.2, 0.90, 1.75), (2.00, 0.20, 45.0, 2.2, 0.90, -1.75, [2, 3, 5, 6, 7, 8, 9]),
+# follow-up 14: the list may also hold a side with the number ('right_2'): that one torch only. Under the ninth
+# landing's look.json (glow 0.05 to 0.15, the live torches' specular 0.08 to 0.22) the take f69e8aa stood, median
+# luminance ours / LOOK along the hall: soffits 0.95 at z -76 to -77.35, 1.40 to -79.1, 1.12 to -80.85, 1.48 to -82.6,
+# 2.47 to -84.35, 6.5 to -86.1, 3.9 past it; the aisle's floor 0.79 at z -86 to -89, 0.65 to -93, 0.72 to -97; the
+# walls behind the first kings 1.70 left and 0.83 right. LOOK is dark overhead from torch 4 on: torch 4 has no soffit glow.
+NOT4 = [2, 3, 5, 6, 7, 8, 9]
+GLOW = json.loads(os.environ['ARCH_GLOW']) if os.environ.get('ARCH_GLOW') else [(0.68, 0.12, 260.0), (1.00, 0.12, 150.0), (1.40, 0.12, 60.0),
+        (2.00, 0.20, 65.0, 2.2, 0.90, 0.0, NOT4), (2.60, 0.12, 30.0, 1.1, 0.95, 0.0, NOT4),
+        (2.00, 0.20, 45.0, 2.2, 0.90, 1.75, NOT4), (2.00, 0.20, 45.0, 2.2, 0.90, -1.75, NOT4),
         (-0.50, 0.12, 70.0, 1.8, 0.30, 0.80), (0.50, 0.12, 70.0, 1.8, 0.30, 0.80), (-0.50, 0.12, 70.0, 1.8, 0.30, -0.80), (0.50, 0.12, 70.0, 1.8, 0.30, -0.80),
-        (2.00, 0.20, 130.0, 2.2, 0.90, 0.70, [2]), (2.00, 0.20, 90.0, 2.2, 0.90, 1.75, [2]), (2.00, 0.20, 50.0, 2.2, 0.90, -1.75, [2]),
-        (-0.50, 0.25, 30.0, 5.0, 3.40, -6.15, [4]), (-0.50, 0.25, 30.0, 5.0, 3.40, -9.65, [4])]      # (height over the fire point's y, radius, watts[, reach, toward the aisle, along the hall, torches])
+        (2.00, 0.20, 150.0, 2.2, 0.90, 0.70, [2]), (2.00, 0.20, 90.0, 2.2, 0.90, 1.75, [2]),
+        (-0.50, 0.25, 25.0, 5.0, 3.40, -3.00, [4]), (-0.50, 0.25, 65.0, 5.0, 3.40, -6.15, [4]), (-0.50, 0.25, 65.0, 5.0, 3.40, -9.65, [4]),
+        (0.60, 0.15, 8.0, 1.5, -0.50, 1.09, ['right_2']), (0.60, 0.15, 8.0, 1.5, -0.50, 2.61, ['right_2'])]      # (height over the fire point's y, radius, watts[, reach, toward the aisle, along the hall, torches])
 GLOW_REACH = float(os.environ.get('ARCH_GLOW_REACH', 1.5)); GLOW_OUT = float(os.environ.get('ARCH_GLOW_OUT', 0.40))
 PROBE_OUT = os.path.join(D.REPO, 'out', 'work', 'arch', 'probe_uv.json')
 # follow-up 6: King 1's sheets are baked on his mesh at 9dd1e3a of agent/blender-gallery-bay1 (the audit's helper found
@@ -442,7 +450,7 @@ def main():
         y0 = p[1] + (FLAME[0][0] if EMITTER == 'flame' else 0.08)
         lo.location = (p[0], -p[2], y0)
         for o2, dy, out_, dz_, w_, nums_ in extra:
-            o2.data.energy = w_ if (nums_ is None or int(num) in nums_) else 0.0      # follow-up 13: a glow of some torches only
+            o2.data.energy = w_ if (nums_ is None or int(num) in nums_ or f'{side}_{num}' in nums_) else 0.0      # follow-up 13: a glow of some torches only
             o2.location = (p[0] - out_ * (1.0 if p[0] > 0 else -1.0), -(p[2] + dz_), p[1] + dy)      # out_: metres toward the aisle
         bpy.ops.object.select_all(action='DESELECT'); hall.select_set(True); bpy.context.view_layer.objects.active = hall
         bpy.ops.object.bake(type='DIFFUSE')
