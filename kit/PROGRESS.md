@@ -14,7 +14,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Quality check: not reached
 - Wake-up: paused at 3:41 PM MT on blocked turns; resume returned 409 RUN_ATTRIBUTION_UNAVAILABLE at 8:50 PM MT (`5dbbe003-4439-49f4-8420-344b8c6a1a21`); manager told; builders' reports wake turns.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) Next turn: land Task 43 (unified r11 stone+fire+dune) & King 7 rule-16 Take 2 full Blender resculpt (~9:02 AM MT) -> 2 fresh blind reviewers on each.
+  - (1) Next turn: land Task 43 (unified r11 stone+fire+dune, ~9:09 AM MT -> 2 blind reviewers) & King 7 rule-16 Take 3 (~9:33 AM MT -> 2 blind reviewers vs T-E).
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (4) Reports read against their commits, newest: the bay's (`b4fecd8`, `e89c9d5`), the audit's (`c853208`), the walk helper's (`bbfeb1b`), the kings' (`3c90bb8`, `012e15c`, `daf60e6`, `29cd7e0`), the architecture's (`6d23832`), the headset's (`9fc9382`).
   - (5) The walk helper's ten open points: ruled on by the lead, or mailed to the manager where a rule of addendum 006 is the manager's to read; then its branch taken onto `main`, or its end.
@@ -906,7 +906,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
 - `/root/ruling_audit_and_gate_builder` (own machine): running Task 43 (unified r11 stone/sand ab1ef0e + fire/air/dune a59185b hash sync, tests, gate & 2720x1530 stills) to ~9:09 AM MT.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
-- `/root/king7_mpfb_figure_builder` (own machine): running King 7 (`right_1`) rule-16 Take 2 (30-min full Blender MPFB resculpt + 3D scales vs T-E) to ~9:02 AM MT.
+- `/root/king7_mpfb_figure_builder` (own machine): running King 7 (`right_1`) rule-16 Take 3 (gaunt face, domed cap, T-E wrapped foot-block, burnished gold, sym daggers) to ~9:33 AM MT.
 - `/root/king2_mpfb_figure_builder` (own machine): King 2 r10b (`46df5e3d`, tight inward-curling ram horns, 531/531 tests, stills unrendered at limit) held unmerged pending visual check; idle.
 - `/root/king6_mpfb_figure_builder` (own machine): Gallery kings r8 (`589c1146`, King 5 antique lapis beard, satin gold skin, dusty rubble, look 12-box dE 6.70) merged; idle ready.
 - `/root/king3_mpfb_figure_builder` (own machine): King 3 geometry r9 (`eb87d5af`, 22 3D radiating sunburst crown spikes, un-hunched 8-deg posture, sharpened face, 531/531 tests) merged; idle ready.
@@ -1828,6 +1828,8 @@ none
   - 8:29 AM MT: Disk cleanup (Rule 10): pruned delivered attach copies, completed blind-review cp duplicates & dist/, freeing ~895 MB (890M free); planning untouched.
   - 8:33 AM MT: Status 87 delivered (8:33 AM MT): r11 stone/sand (ab1ef0e, test 12-box dE 6.59 record) + King 7 Take 1 close (4.5-5.5/10); King 7 Take 2 Blender resculpt & fire/air Take 3 running.
   - 8:53 AM MT: merged Gallery fire/air/dune r11 (a59185b: sand triangle gone, wispy flames, soft sunbeams, angular rubble); dispatched Task 43 unified r11; Status 88 (8:53 AM MT).
+  - 9:00 AM MT: compaction, the seventy-sixth; the picture check passed. Cut ~8:54 AM MT, Dec 4, after Status 88 (264b213) and Task 43 dispatch; card read whole first.
+  - 9:03 AM MT: King 7 Take 2 (0e77af0e) blind reviews vs T-E: both 5.5/10 standalone, 5.0/10 closeness; dispatched Take 3 (gaunt face, domed cap, foot-block, burnished gold, sym daggers).
 
 ## From planning (Dec 1, 2026)
 
