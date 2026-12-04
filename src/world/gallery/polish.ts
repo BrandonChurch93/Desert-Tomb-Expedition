@@ -50,9 +50,9 @@ export const GALLERY_POLISH = {
   mistStepZ: -1.15,
   mistLowM: 0.05,
   mistHighM: 1.3,
-  mistPeak: 0.2,
-  mistMidZ: -81.2,
-  mistSpreadZ: 3.4,
+  mistPeak: 0.42,
+  mistMidZ: -82.2,
+  mistSpreadZ: 4.2,
   /** The Bay 2 left torch's light stands this far off its flame (x towards the aisle, z towards the entrance), off King 2's chest. */
   king2TorchLightShiftM: [0.5, 0.0, 0.35] as readonly [number, number, number],
   /** Cobwebs: thread colour in full firelight, and the share of it left with one torch lit (none lit: none). */
@@ -627,7 +627,7 @@ const MIST_FRAG = /* glsl */ `
     float vert = smoothstep( 0.0, 0.14, h ) * ( 1.0 - smoothstep( 0.3, 1.0, h ) );
     float side = 1.0 - smoothstep( 1.9, 3.3, abs( x ) );
     float n = gFbm( vec2( x * 0.6 + uSeed * 7.3 + uTimeS * 0.021, h * 2.4 + uSeed * 3.1 - uTimeS * 0.006 ) );
-    float wisp = 0.25 + 0.75 * smoothstep( 0.3, 0.74, n );
+    float wisp = 0.14 + 0.86 * smoothstep( 0.34, 0.7, n );
     float fade = exp( - pow( 0.05 * vDepth, 2.0 ) ) * smoothstep( 1.4, 4.0, vDepth );
     float a = vert * side * wisp * fade * uShare;
     if ( a < 0.0015 ) discard;
