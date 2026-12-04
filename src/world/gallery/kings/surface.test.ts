@@ -10,7 +10,7 @@ import {
   applyKingSatinGold,
   kingTuneForSlot,
 } from './surface';
-import { KING3_DRAMATIC_LEAN, KING3_RUBBLE, king3LeanOffVerticalDeg, king3RubbleBlocks } from './spec';
+import { KING3_DRAMATIC_LEAN, KING3_RUBBLE, king3GravelChips, king3LeanOffVerticalDeg, king3RubbleBlocks } from './spec';
 import { IN_WORK_KINGS, buildKing3Rubble } from './loader';
 
 describe('src/world/gallery/kings/surface (kings-only relief scale)', () => {
@@ -45,6 +45,11 @@ describe('src/world/gallery/kings/surface (burnished antique gold)', () => {
     expect(kingTuneForSlot('right_3').enamelRoughnessCap).toBeLessThan(KING_TUNE_DEFAULT.enamelRoughnessCap);
     expect(kingTuneForSlot('left_1')).toBe(KING_TUNE_DEFAULT);
     expect(kingTuneForSlot(undefined)).toBe(KING_TUNE_DEFAULT);
+    expect(KING_TUNE_DEFAULT.contrast).toBe(1);
+    expect(kingTuneForSlot('left_2').contrast).toBeGreaterThan(1);
+    // round 5: the gold's own tint leans from orange toward yellow-gold (green and blue up against red)
+    expect(KING_SATIN.warmTint[1]).toBeGreaterThan(KING_SATIN.warmTint[0]);
+    expect(KING_SATIN.warmTint[2]).toBeGreaterThan(KING_SATIN.warmTint[1]);
   });
 
   it('chains onto the fire light patch, adds no emissive and no constant light', () => {
@@ -62,10 +67,10 @@ describe('src/world/gallery/kings/surface (burnished antique gold)', () => {
     };
     (material.onBeforeCompile as unknown as (s: typeof shader, r: unknown) => void)(shader, null);
     expect(prevCalled).toBe(1);
-    expect(material.customProgramCacheKey()).toContain('fire_king_gold_v3_0.44_');
+    expect(material.customProgramCacheKey()).toContain('fire_king_gold_v3_0.36_');
     expect(shader.fragmentShader).toContain('metalnessFactor *= 0.860');
     expect(shader.fragmentShader).toContain('roughnessFactor = max( roughnessFactor, 0.260 )');
-    expect(shader.fragmentShader).toContain('outgoingLight *= 0.440');
+    expect(shader.fragmentShader).toContain('outgoingLight *= 0.360');
     // the mirror fill is scaled by the baked fire sheets; the knee and the balance scale light already there
     expect(shader.fragmentShader).toContain('galleryLight * uGalleryGain');
     expect(shader.fragmentShader.indexOf('kingMax')).toBeLessThan(shader.fragmentShader.indexOf('#include <opaque_fragment>'));
@@ -92,26 +97,70 @@ describe('src/world/gallery/kings/spec (King 3, round 4 lean)', () => {
     expect(king3.localOriginPlacement!.offsetM).toEqual(KING3_DRAMATIC_LEAN.offsetM);
   });
 
-  it('lays a substantial, seeded cluster of broken stone at the leaning base, on the floor and the plinth top', () => {
+  it('lays a substantial, seeded cluster of broken stone at the leaning base, settled into the sand', () => {
     const a = king3RubbleBlocks();
     expect(a).toEqual(king3RubbleBlocks());
-    expect(a.length).toBe(KING3_RUBBLE.floorCount + KING3_RUBBLE.wedges.length);
-    expect(Math.max(...a.map((b) => Math.max(...b.halfSize)))).toBeGreaterThan(0.2);
+    expect(a.length).toBe(KING3_RUBBLE.chunks.length + KING3_RUBBLE.floorCount + KING3_RUBBLE.wedges.length);
+    expect(Math.max(...a.map((b) => Math.max(...b.halfSize)))).toBeGreaterThan(0.3);
     for (const b of a) {
-      expect(b.position[1] - b.halfSize[1]).toBeGreaterThanOrEqual(KING3_RUBBLE.floorY - 0.05);
       // inside the hall's aisle side of the left plinths, clear of the walker's line down the middle
       expect(b.position[0]).toBeGreaterThan(-4.3);
       expect(b.position[0] + b.halfSize[0]).toBeLessThan(-1.2);
+      // every floor block is partly below the floor line, none wholly
+      if (b.baseY === KING3_RUBBLE.floorY) {
+        expect(b.position[1] - b.halfSize[1]).toBeLessThan(KING3_RUBBLE.floorY);
+        expect(b.position[1] + b.halfSize[1]).toBeGreaterThan(KING3_RUBBLE.floorY);
+      }
     }
+  });
+
+  it('spreads a dense apron of small sand-dusted chips around the blocks (fault gallery-5-r5)', () => {
+    const chips = king3GravelChips();
+    expect(chips).toEqual(king3GravelChips());
+    expect(chips.length).toBeGreaterThanOrEqual(300);
+    for (const c of chips) {
+      expect(Math.max(...c.halfSize)).toBeLessThan(0.1);
+      expect(c.position[0]).toBeLessThanOrEqual(-1.0);
+      expect(c.position[1] - c.halfSize[1]).toBeLessThan(KING3_RUBBLE.floorY);
+      expect(c.dust).toBeGreaterThanOrEqual(0.4);
+    }
+  });
+
+  it('paints the rubble warm ochre-tan, darker at the contact, unlit and without emissive', () => {
     const mesh = buildKing3Rubble();
-    expect(mesh.userData.blocks).toBe(a.length);
-    expect(mesh.geometry.getAttribute('position').count).toBe(a.length * 36 * 3);
-    // unlit facets shaded by code toward the pillar-3 fire point: never brighter than the stone colour
+    expect(mesh.userData.blocks).toBe(king3RubbleBlocks().length);
+    expect(mesh.userData.chips).toBe(king3GravelChips().length);
+    expect(mesh.material).toBeInstanceOf(THREE.MeshBasicMaterial);
+    const pos = mesh.geometry.getAttribute('position');
     const col = mesh.geometry.getAttribute('color');
-    let top = 0;
-    for (let i = 0; i < col.count; i++) top = Math.max(top, col.getX(i));
-    expect(top).toBeLessThanOrEqual(1);
-    expect(top).toBeGreaterThan(0.2);
-    expect(mesh.userData.standin).toBe(false);
+    expect(col.count).toBe(pos.count);
+    const sum = [0, 0, 0];
+    const low = [0, 0, 0];
+    const high = [0, 0, 0];
+    let nLow = 0;
+    let nHigh = 0;
+    for (let i = 0; i < col.count; i++) {
+      const rgb = [col.getX(i), col.getY(i), col.getZ(i)];
+      for (let k = 0; k < 3; k++) {
+        expect(rgb[k]).toBeGreaterThanOrEqual(0);
+        expect(rgb[k]).toBeLessThanOrEqual(1);
+        sum[k] += rgb[k];
+      }
+      const y = pos.getY(i);
+      if (y < KING3_RUBBLE.floorY + 0.03) {
+        nLow += 1;
+        low[0] += rgb[0];
+      } else if (y > KING3_RUBBLE.floorY + 0.18 && y < KING3_RUBBLE.plinthTopY - 0.1) {
+        nHigh += 1;
+        high[0] += rgb[0];
+      }
+    }
+    // warm: red over green over blue, and nowhere near grey (linear values)
+    expect(sum[0]).toBeGreaterThan(sum[1] * 1.6);
+    expect(sum[1]).toBeGreaterThan(sum[2] * 1.6);
+    expect(nLow).toBeGreaterThan(0);
+    expect(nHigh).toBeGreaterThan(0);
+    expect(low[0] / nLow).toBeLessThan(high[0] / nHigh);
+    mesh.geometry.dispose();
   });
 });
