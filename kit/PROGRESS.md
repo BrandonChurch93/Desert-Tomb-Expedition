@@ -889,7 +889,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/king3_mpfb_figure_builder` (own machine): King 3 of `T-D`, MPFB route; `agent/king3-mpfb` at `e523cc5` (never merged); round 21 to ~10:37 PM MT (flat collar, gold, blade bands).
 - `/root/gallery_architecture_builder` (own machine): gallery architecture; `agent/gallery-architecture` at `aac8e06` (never merged); follow-up 15 to ~10:58 PM MT (far ceiling/soffits, L/R wall balance).
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; `agent/headset-session` at `662971f`; follow-up 14 to ~10:50 PM MT (merge 10th landing, seal/rooms/walk records).
-- `/root/king8_mpfb_figure_builder` (own machine): King 8 r2 (`7062ae9`) done; pivoting to hero giant scorpion (`DS Scorpion Sheet` + `LOOK`) on `agent/scorpion-blender` to ~10:50 PM MT.
+- `/root/king8_mpfb_figure_builder` (own machine): hero giant scorpion on `agent/scorpion-blender` at `9995623` (never merged, 15,940 instanced tris); round 2 to ~11:20 PM MT (world pose, obsidian chitin).
 - `/root/king4_mpfb_figure_builder` (own machine): King 5 (`T-E`, right 4, final king) on `agent/king5-mpfb` at `e33b814` (never merged); round 2 to ~11:18 PM MT (rosette relief, scepter fit).
 
 ## Rounds
@@ -1676,6 +1676,7 @@ none
   - 10:12 PM MT: compaction, the sixty-fifth; the picture check passed. Cut ~10:12 PM MT, Dec 3, right after pushing eleventh gallery landing (d33a87a) and starting private deploy; card read whole first.
   - 10:13 PM MT: redeployed private working copy from d33a87a (unauth refused); dispatched Task 26 and King 7 r19 (10/10 active); prepared Status 59 (WIP 101-103, LOOK, Preview 02).
   - 10:17 PM MT: verified & inspected King 5 r1 (e33b814, 8th/final MPFB king, 39,160 tris) and King 2 f17 (e1e570f, 6/6 sha256 match); supplied r2/f18 and updated Task 26 to join 8/8 kings.
+  - 10:19 PM MT: verified & inspected hero giant scorpion r1 (9995623, 15,940 instanced tris, 3/3 sha256 match); supplied r2 to fix splayed world pose and darken chitin/knees/stinger.
 
 ## From planning (Dec 1, 2026)
 
