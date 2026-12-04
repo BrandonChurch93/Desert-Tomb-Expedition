@@ -896,7 +896,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder` (own machine): running Gallery sand-blend & aged-gold shafts r9 (alpha-feathered sand-to-flagstone shader/edge, cooler hammered gold shafts, chroma->34.6) to ~6:44 AM MT.
+- `/root/gallery_bay1_blender_builder` (own machine): Gallery sand-blend & aged-gold r9 (`1548de5`, alpha-feathered sand-over-stone shader, hammered gold shafts, 12-box dE 6.21/6.74, chroma 34.29 vs 34.26) merged; idle ready.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
 - `/root/ruling_audit_and_gate_builder` (own machine): Task 40 (`c6703c8c`, unified r8 531/531 tests, gate 26 PASS/0 FAIL, look 15-patch dE 7.94/12-box 7.69, test 7.78/7.11) merged; idle ready.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
@@ -1803,6 +1803,7 @@ none
   - 6:28 AM MT: r8 blind reviews (c6703c8c): both 5.5/10 vs S08 & 5.5/10 standalone; structural gaps identified (hard sand-mesh cutout seam & king1/king3 sculpts); dispatched 4 r9 branches.
   - 6:38 AM MT: merged Gallery mound/webs/flames r9 (6c80e0d8: feathered bell sand mound, gossamer cobwebs, taller flames, look 12-box dE 7.37) onto main; 3 r9 branches running.
   - 6:40 AM MT: merged King 3 geometry r9 (eb87d5af: dramatic 3D radiating sunburst crown & un-hunched posture) onto main; waiting on sand-blend r9 & king1 sculpt r9.
+  - 6:45 AM MT: merged Gallery sand-blend r9 (1548de5: alpha-feathered sand-to-flagstone shader & aged gold shafts, 12-box dE 6.21/6.74) onto main; waiting on king1 sculpt r9.
 
 ## From planning (Dec 1, 2026)
 
