@@ -28,6 +28,10 @@ import {
   createScorpionMaterials,
   type ScorpionMaterialSet,
 } from './scorpionMaterials';
+import {
+  loadScorpionHeroIntoRig,
+  type LoadedScorpionHero,
+} from './scorpionLoader';
 
 export const GALLERY_FLOOR_Y = -3.5;
 export const WALKER_FIGHT_POS: readonly [number, number, number] = [0, GALLERY_FLOOR_Y, -96.0];
@@ -269,6 +273,7 @@ export class ScorpionRig {
   readonly dt: number;
   readonly hitsRequired: number;
   readonly materials: ScorpionMaterialSet;
+  readonly heroReady: Promise<LoadedScorpionHero | null>;
 
   private readonly streamId: number;
   private readonly legs: LegRuntime[] = [];
@@ -397,7 +402,7 @@ export class ScorpionRig {
     const buildClaw = (side: 'L' | 'R', sideSign: -1 | 1): ClawRuntime => {
       const shoulderGroup = new THREE.Group();
       markHeroPart(shoulderGroup, `scorpion_claw_shoulder_${side}`);
-      shoulderGroup.position.set(sideSign * 0.44, 0.04, 0.96);
+      shoulderGroup.position.set(sideSign * 0.40, 0.04, 0.94);
       this.bodyGroup.add(shoulderGroup);
 
       const upperArmGroup = new THREE.Group();
@@ -550,6 +555,23 @@ export class ScorpionRig {
 
     // Initialize pose & planted feet at rest in dark end bay
     this.resetToRest();
+
+    // In browser runtime, asynchronously upgrade procedural fallback meshes to the
+    // Blender-sculpted hero GLB + baked 1024x1024 PBR maps (isStandIn = false).
+    // In headless Node/Vitest, stay synchronous on the deterministic stand-in meshes.
+    if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+      this.heroReady = loadScorpionHeroIntoRig(this.root)
+        .then((loaded) => {
+          this.disposables.push(loaded);
+          return loaded;
+        })
+        .catch((err) => {
+          console.warn('[scorpion] hero GLB load failed, keeping procedural fallback:', err);
+          return null;
+        });
+    } else {
+      this.heroReady = Promise.resolve(null);
+    }
   }
 
   /** Reset rig deterministically to dark end bay rest state (e.g. initial or after set-back). */
@@ -781,14 +803,15 @@ export class ScorpionRig {
         break;
 
       case 'hiss':
-        // Wide threat display (claws spread ~6.0-6.5 m tip-to-tip, tail high ~3.0 m above floor)
+        // Predatory threat stance: claws angled forward & slightly inward, raised high;
+        // tail arching high and curving forward over the back with slight natural menace sway
         targetHeight = 0.08 + breathe;
-        targetPitch = -0.10 + Math.sin(t * 5.2) * 0.025;
+        targetPitch = -0.06 + Math.sin(t * 5.2) * 0.025;
         targetRoll = smoothNoise(this.seed, this.streamId, 4, t * 2.8) * 0.04;
-        targetTailCurl = 0.96 + Math.sin(t * 6.0) * 0.04;
-        targetTailSweep = smoothNoise(this.seed, this.streamId, 5, t * 3.1) * 0.14;
-        targetClawSpread = 1.0;
-        targetClawLift = 0.36;
+        targetTailCurl = 1.12 + Math.sin(t * 6.0) * 0.04;
+        targetTailSweep = 0.22 + smoothNoise(this.seed, this.streamId, 5, t * 3.1) * 0.12;
+        targetClawSpread = 0.40;
+        targetClawLift = 0.44;
         break;
 
       case 'tail_lift':
@@ -811,8 +834,8 @@ export class ScorpionRig {
           targetRoll = isSweep ? -0.14 * ease : 0.02 * ease;
           targetTailCurl = (isSweep ? 0.82 : 0.92) + 0.18 * ease;
           targetTailSweep = isSweep ? 0.52 * ease : -0.02 * ease;
-          targetClawSpread = isSweep ? 0.98 : 0.88;
-          targetClawLift = isSweep ? 0.28 : 0.36;
+          targetClawSpread = isSweep ? 1.04 : 0.52;
+          targetClawLift = isSweep ? 0.28 : 0.42;
         } else if (aT < 0.55) {
           const u = (aT - 0.35) / 0.20;
           const snap = 1 - Math.pow(1 - u, 3);
@@ -1068,14 +1091,15 @@ export class ScorpionRig {
 
   private applyTailAndClawsPose(t: number): void {
     const tipTwitch = smoothNoise(this.seed, this.streamId, 40, t * 4.5) * 0.08;
-    const perSegWeights = [0.22, 0.30, 0.34, 0.36, 0.32, 0.26];
+    // Graceful anatomical metasoma arch: seg 0 sweeps slightly back-up, then segs 1..5 arch cleanly up & forward over the carapace
+    const perSegWeights = [-0.24, 0.08, 0.34, 0.48, 0.54, 0.48];
     for (let i = 0; i < this.tailSegments.length; i++) {
       const seg = this.tailSegments[i];
       const baseCurl = this.tailCurl * perSegWeights[i];
       const twitch = i >= 4 ? tipTwitch : 0;
-      const sweepYaw = this.tailSweep * (i === 0 ? 0.85 : 0.12);
-      const sweepRoll = this.tailSweep * (i === 0 ? 0.35 : 0.06);
-      const pitchX = this.action === 'fall' ? Math.max(0.05, baseCurl) : baseCurl + twitch;
+      const sweepYaw = this.tailSweep * (i === 0 ? 0.72 : 0.16);
+      const sweepRoll = this.tailSweep * (i === 0 ? 0.32 : 0.08);
+      const pitchX = this.action === 'fall' ? Math.max(0.05, Math.abs(baseCurl)) : baseCurl + twitch;
       seg.rotation.set(pitchX, sweepYaw, sweepRoll);
     }
 
@@ -1091,17 +1115,21 @@ export class ScorpionRig {
       const s = c.sideSign;
       const work = alive * Math.sin(t * 4.2 + i * 1.9) * 0.12;
 
-      const shoulderYaw = s * (0.95 - c.springSpread * 0.88);
-      const shoulderLift = s * (0.08 + c.springLift * 0.45) - this.bodyRoll;
+      // Predatory forward-curving stance (negative yaw * s curves +X/-X arms FORWARD toward +Z and inward)
+      // At spread=0.40 (hiss), fold=0.60 -> shoulder ~28°, elbow ~66°, palm ~104° (curved forward & slightly inward).
+      // At spread=1.04 (wide sweep strike), fold=-0.04 -> wide open claw sweep (>5.2 m tip-to-tip).
+      const fold = 1 - c.springSpread;
+      const shoulderYaw = -s * Math.max(0.02, 0.04 + fold * 0.74);
+      const shoulderLift = s * (0.12 + c.springLift * 0.30) - this.bodyRoll;
       c.shoulderGroup.rotation.set(0, shoulderYaw, shoulderLift);
 
-      const elbowYaw = s * (0.55 - c.springSpread * 0.48);
-      c.forearmGroup.rotation.set(0, elbowYaw, 0);
+      const elbowYaw = -s * Math.max(0.04, 0.10 + fold * 0.92);
+      c.forearmGroup.rotation.set(0, elbowYaw, s * (0.08 + c.springLift * 0.14));
 
-      const palmYaw = s * (0.35 - c.springSpread * 0.25);
-      c.palmGroup.rotation.set(0, palmYaw, 0);
+      const palmYaw = -s * Math.max(0.04, 0.10 + fold * 0.92);
+      c.palmGroup.rotation.set(0, palmYaw, s * (0.04 + c.springLift * 0.10));
 
-      c.movableFingerGroup.rotation.set(0, 0, s * (0.18 + c.springSpread * 0.22 + work));
+      c.movableFingerGroup.rotation.set(0, 0, s * (0.20 + (1 - fold * 0.35) * 0.22 + work));
     }
   }
 
