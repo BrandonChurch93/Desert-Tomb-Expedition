@@ -14,7 +14,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Quality check: not reached
 - Wake-up: paused at 3:41 PM MT on blocked turns; resume returned 409 RUN_ATTRIBUTION_UNAVAILABLE at 8:50 PM MT (`5dbbe003-4439-49f4-8420-344b8c6a1a21`); manager told; builders' reports wake turns.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) Next turn: log unified r12 blind reviews (`815e9dc0`), land King 7 Take 5 final (~10:07 AM MT -> blind review, merge best, start next king) & dispatch r13 hall polish.
+  - (1) Next turn: land r13 rays/webs/crack (~10:04), r13 floor/ceiling (~10:04), and King 7 Take 5 final (~10:07 AM MT -> blind review, merge best, start next king).
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (4) Reports read against their commits, newest: the bay's (`b4fecd8`, `e89c9d5`), the audit's (`c853208`), the walk helper's (`bbfeb1b`), the kings' (`3c90bb8`, `012e15c`, `daf60e6`, `29cd7e0`), the architecture's (`6d23832`), the headset's (`9fc9382`).
   - (5) The walk helper's ten open points: ruled on by the lead, or mailed to the manager where a rule of addendum 006 is the manager's to read; then its branch taken onto `main`, or its end.
@@ -905,7 +905,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder` (own machine): r12 stone/ceiling/plinths/columns (`43bf240`, chiseled pavers, chipped plinths, royal-blue starry ceiling, jewel columns, look dE 7.30) merged; idle.
+- `/root/gallery_bay1_blender_builder` (own machine): running r13 floor/ceiling/plinth polish (subtler sandy joints, dusty navy ceiling, finer warm sandstone plinth grain) to ~10:04 AM MT.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
 - `/root/ruling_audit_and_gate_builder` (own machine): Task 44 (`815e9dc0`, unified r12: 531/531 tests, gate 26 PASS/0 FAIL, look dE 7.14/6.30 record, test dE 8.18/7.07) merged; idle.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
@@ -913,7 +913,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/king2_mpfb_figure_builder` (own machine): King 2 r10b (`46df5e3d`, tight inward-curling ram horns, 531/531 tests, stills unrendered at limit) held unmerged pending visual check; idle.
 - `/root/king6_mpfb_figure_builder` (own machine): Gallery kings r8 (`589c1146`, King 5 antique lapis beard, satin gold skin, dusty rubble, look 12-box dE 6.70) merged; idle ready.
 - `/root/king3_mpfb_figure_builder` (own machine): King 3 geometry r9 (`eb87d5af`, 22 3D radiating sunburst crown spikes, un-hunched 8-deg posture, sharpened face, 531/531 tests) merged; idle ready.
-- `/root/gallery_architecture_builder` (own machine): r12 rays/mound/cobwebs (`3e9bbf45`, 0.63m sunlit sand mound, diagonal rays, fuller cobwebs, test dE 7.60/6.47 record, 531/531 tests) merged; idle.
+- `/root/gallery_architecture_builder` (own machine): running r13 atmosphere polish (softer wide volumetric scatter, delicate gossamer webs, visible dark ceiling crack, keep 0.63m sand mound) to ~10:04 AM MT.
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; f18 addendum 2 (`6bb12002`) all green on room-culled `4ad6006`: walk 20/20, seal 18/18, rooms 56/56, messages 51/51 (4x faster); idle ready.
 - `/root/king8_mpfb_figure_builder` (own machine): King 1 r10b (`d15ac65`, natural human pharaoh head, turquoise brow band, 10-petal lotus crown, 3D cloisonne robe, 531/531 tests) merged; idle ready.
 - `/root/king4_mpfb_figure_builder` (own machine): Preview 03 (`b33e9ce2`, 33s 1280x720 30fps silent unified 9-area walk clip, sha256 verified) landed; idle ready.
@@ -1840,6 +1840,7 @@ none
   - 9:31 AM MT: merged Gallery r12 stone/ceiling/plinths/columns (43bf240: chiseled pavers, chipped plinths, royal-blue starry ceiling, jewel columns, look dE 7.30); dispatched Task 44 unified r12.
   - 9:41 AM MT: King 7 Take 4 (167c9863) blind reviews vs T-E: both 6.0/10 standalone & 6.0/10 closeness; dispatched Take 5 final (clean MPFB face/neck/riveted cap, slim daggers, forged gold, rounded foot-mound).
   - 9:44 AM MT: merged Task 44 unified r12 (815e9dc0: 531/531 tests, gate 26 PASS/0 FAIL, look dE 7.14/6.30 record, test dE 8.18/7.07); spawned 2 blind reviewers; Status 91 (9:44 AM MT).
+  - 9:47 AM MT: r12 blind reviews (815e9dc0): both 5.5/10 standalone, 6.0/10 vs S08 (look dE 7.14/6.30 record, test 8.18/7.07); dispatched r13 soft rays/gossamer webs/crack & sandy floor joints/dusty ceiling.
 
 ## From planning (Dec 1, 2026)
 
