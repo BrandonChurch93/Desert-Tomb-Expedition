@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { SeededRandom } from '../../core/random';
 import type { PillarsMaterials } from './materials';
+import { createPlumeCardGeometry } from './softFx';
 import {
   PILLARS_AREA_ID,
   PILLARS_BOUNDS,
@@ -882,8 +883,9 @@ export function buildPillarsGeometry(
     });
   }
 
-  const flameCoreGeom = new THREE.ConeGeometry(0.09, 0.34, 6);
-  const flameOuterGeom = new THREE.ConeGeometry(0.16, 0.56, 6);
+  // Upright cards for the plume shader (softFx.ts); each foot sits where the old flame's foot sat
+  const flameCoreGeom = createPlumeCardGeometry(0.34, 0.72, 0.46, 0.05);
+  const flameOuterGeom = createPlumeCardGeometry(0.56, 1.15, 0.8, 0.14);
   disposables.push(flameCoreGeom, flameOuterGeom);
 
   const flameCoreMesh = new THREE.InstancedMesh(flameCoreGeom, materials.flameCore, flameSeeds.length);
