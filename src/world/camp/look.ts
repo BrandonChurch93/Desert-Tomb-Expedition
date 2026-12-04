@@ -396,14 +396,14 @@ export function createCampRedRockMaterial(
           // behind the mouth face, inside the canyon: deep shade, brown-violet (metres behind the face, along its normal)
           float campBehind = -dot(p.xz - uRockGap.xy, vec2(0.5736, 0.8192));
           rock = mix(rock, uRockCleft * 0.42, 0.86 * smoothstep(0.2, 4.5, campBehind) * uRockDeep);
-          // the masses: dusty sandstone, a little greyer than the paint
-          rock = mix(rock, vec3(dot(rock, vec3(0.3, 0.5, 0.2))) * vec3(1.08, 0.94, 0.86), 0.26 * uRockOpen);
+          // the camp's look: dusty sandstone, greyer than the paint
+          rock = mix(rock, vec3(dot(rock, vec3(0.3, 0.5, 0.2))) * vec3(1.08, 0.94, 0.86), 0.46 * max(uRockOpen, uRockDeep));
           diffuseColor.rgb = rock;
         }`,
       );
   };
   m.userData.campRockUniforms = uniforms;
-  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v10' : 'camp_look_red_rock_v10');
+  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v11' : 'camp_look_red_rock_v11');
   return m;
 }
 
