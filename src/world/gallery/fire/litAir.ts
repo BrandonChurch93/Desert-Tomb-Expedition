@@ -56,7 +56,7 @@ const FAN_FRAG = /* glsl */ `
     float beamShape = exp(-dx * dx * 0.82) * smoothstep(1.36, 0.08, dx);
 
     float apexFade = smoothstep(0.0, 0.12, down);
-    float tailFade = pow(1.0 - smoothstep(0.18, 0.98, down), 0.88);
+    float tailFade = pow(1.0 - smoothstep(0.14, 0.78, down), 1.25);
     float border = smoothstep(0.0, 0.15, vUv.x) * smoothstep(1.0, 0.85, vUv.x);
 
     // Soft multi-ray atmospheric glow inside a golden V-shaft wedge (matches LOOK's mid-hall diagonal beams)
@@ -195,7 +195,7 @@ const ROLLING_DUST_FRAG = /* glsl */ `
       ? (1.05 + 0.25 * smoothstep(0.6, 3.2, abs(wp.x)))
       : (0.88 + 0.72 * pow(smoothstep(0.80, 3.35, abs(wp.x)), 1.15));
     float billowShape = (uMode > 1.5)
-      ? (0.38 + 0.62 * pow(smoothstep(0.18, 0.84, raw), 1.15))
+      ? (0.22 + 0.78 * pow(smoothstep(0.22, 0.84, raw), 1.30))
       : (0.32 + 0.68 * pow(smoothstep(0.20, 0.84, raw), 1.10));
     return billowShape * pillarRoll;
   }
@@ -208,12 +208,12 @@ const ROLLING_DUST_FRAG = /* glsl */ `
       if (ti <= 0.001) continue;
       vec3 toTorch = uTorchPos[i] - vWorldPos;
       float d2 = dot(toTorch, toTorch);
-      float maxD2 = (uMode > 1.5) ? 144.0 : 64.0;
+      float maxD2 = (uMode > 1.5) ? 100.0 : 64.0;
       if (d2 > maxD2) continue; // Strict cutoff -> unlit far end above floor stays pitch black!
       vec3 L = toTorch * inversesqrt(max(d2, 0.05));
       float sideBoost = mix(0.60, 1.45, clamp(1.0 - abs(L.y), 0.0, 1.0));
       float atten = (uMode > 1.5)
-        ? (1.0 / (1.0 + 0.045 * d2 + 0.0005 * d2 * d2))
+        ? (1.0 / (1.0 + 0.055 * d2 + 0.0008 * d2 * d2))
         : (1.0 / (1.0 + 0.18 * d2 + 0.012 * d2 * d2));
       lightSum += ti * atten * sideBoost;
     }
@@ -238,11 +238,12 @@ const ROLLING_DUST_FRAG = /* glsl */ `
       float botFade = smoothstep(0.0, 0.06, vUv.y);
       shapeMask = edgeX * topFade * botFade * pow(clamp(ndv, 0.0, 1.0), 0.78) * proxFade;
     } else {
-      // Shaped low billowing mid-hall dust cloud: organic wisp-height top fading strictly below far_end_above_floor (never a flat stripe)
-      float wispTop = 0.42 + billows * 0.58;
+      // Shaped low billowing mid-hall dust cloud: distinct curling cloud-top wisp silhouettes strictly below far doorway
+      float wispTop = 0.34 + billows * 0.66;
       float botFade = smoothstep(0.0, 0.12, vUv.y);
-      float topFade = 1.0 - smoothstep(0.14, max(0.42, wispTop), vUv.y);
-      shapeMask = edgeX * botFade * topFade * pow(clamp(ndv, 0.0, 1.0), 1.05) * proxFade;
+      float topFade = 1.0 - smoothstep(0.12, max(0.36, wispTop), vUv.y);
+      float farVoidMask = 1.0 - smoothstep(-84.0, -88.0, vWorldPos.z) * smoothstep(2.0, 0.4, abs(vWorldPos.x)) * smoothstep(0.30, 0.75, vUv.y);
+      shapeMask = edgeX * botFade * topFade * farVoidMask * pow(clamp(ndv, 0.0, 1.0), 1.05) * proxFade;
     }
 
     float lightGain = (uMode > 1.5) ? clamp(lightSum * 1.85, 0.0, 0.55) : clamp(lightSum * 1.55, 0.0, 0.92);
@@ -369,7 +370,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
         uTimeS: { value: 0 },
         uSeed: { value: tSeed },
         uFlicker: { value: 0 },
-        uOpacity: { value: isMidHall ? 0.34 : 0.12 },
+        uOpacity: { value: isMidHall ? (t.side === 'right' ? 0.46 : 0.405) : 0.12 },
       },
       transparent: true,
       depthWrite: false,
@@ -464,7 +465,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   disposables.push(floorLayerGeo);
 
   const floorHeights = [0.06, 0.24, 0.46];
-  const floorOpacities = [0.18, 0.13, 0.09];
+  const floorOpacities = [0.04, 0.025, 0.015];
 
   for (let li = 0; li < floorHeights.length; li++) {
     const mat = new THREE.ShaderMaterial({
@@ -506,7 +507,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       uniforms: {
         uTimeS: { value: 0 },
         uSeed: { value: (seed % 1000) * 0.7319 + 14.9 },
-        uOpacity: { value: 0.15 },
+        uOpacity: { value: 0.05 },
         uLayerPhase: { value: bi * 1.93 + 0.8 },
         uMode: { value: 1.0 },
         uTorchPos: { value: torchPositions },
@@ -527,10 +528,10 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     disposables.push(mat);
   }
 
-  // --- 4. Layered billowing floor-hugging mid-hall dust clouds (height 1.42 m resting on floorY -> far doorway above floor stays black!) ---
-  const veilGeo = new THREE.PlaneGeometry(7.4, 1.42, 1, 1);
+  // --- 4. Layered billowing floor-hugging mid-hall dust clouds (height 1.46 m resting on floorY -> far doorway stays pitch black!) ---
+  const veilGeo = new THREE.PlaneGeometry(7.4, 1.46, 1, 1);
   disposables.push(veilGeo);
-  const veilZs = [-79.0, -81.5, -84.0, -86.5, -89.0];
+  const veilZs = [-78.5, -80.5, -82.5, -84.5, -86.5];
   for (let vi = 0; vi < veilZs.length; vi++) {
     const mat = new THREE.ShaderMaterial({
       vertexShader: ROLLING_DUST_VERT,
@@ -538,7 +539,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       uniforms: {
         uTimeS: { value: 0 },
         uSeed: { value: (seed % 1000) * 0.7319 + 19.7 },
-        uOpacity: { value: 0.21 },
+        uOpacity: { value: 0.095 },
         uLayerPhase: { value: vi * 3.11 + 1.4 },
         uMode: { value: 2.0 },
         uTorchPos: { value: torchPositions },
@@ -551,7 +552,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     });
     const veil = new THREE.Mesh(veilGeo, mat);
     veil.name = `gallery_shaped_haze_veil_${vi}`;
-    veil.position.set(0, floorY + 0.71, veilZs[vi]);
+    veil.position.set(0, floorY + 0.73, veilZs[vi]);
     veil.renderOrder = 6;
     veil.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT };
     group.add(veil);
