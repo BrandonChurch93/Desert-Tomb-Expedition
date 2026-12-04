@@ -20,7 +20,9 @@ export const GALLERY_POLISH = {
   poolLow: 0.12,
   poolHigh: 1.85,
   /** Share of a live light's diffuse (the walker's torch) the floor and sand keep. */
-  floorLiveDiffuseShare: 0.5,
+  floorLiveDiffuseShare: 1.8,
+  /** The sand heap's own share of a live light (round 19: measured in the dark state, hands.test). */
+  moundLiveShare: 0.5,
   /** Colour over the floor's and the sand's maps: warmer and deeper than the pale stone as painted. */
   floorTint: [0.8, 0.6, 0.42] as readonly [number, number, number],
   sandTint: [0.86, 0.66, 0.46] as readonly [number, number, number],
@@ -34,7 +36,7 @@ export const GALLERY_POLISH = {
   /** How far a king stands from its plinth's middle toward the wall (m). */
   kingInsetM: 0.3,
   /** Foreground: share of the floor's light left nearest the entrance, and the z span over which it comes back. */
-  foreKeep: 0.36,
+  foreKeep: 0.5,
   foreFromZ: -71.0,
   foreToZ: -77.6,
   /** Upper shade: share of light left on the ceiling, beams, wall tops and capitals, and the heights it fades over. */
@@ -68,18 +70,22 @@ export const GALLERY_POLISH = {
   ceilingBounceSpreadM: 5.4,
   /** Foreground fill between the Bay 1 kings: place, strength (the torches' unit), reach (m). */
   foreFillAt: [0, -0.2, -73.4] as readonly [number, number, number],
-  foreFillStrength: 2.6,
+  foreFillStrength: 1.7,
   foreFillReachM: 9.0,
   /** Side fills: the bays' firelight thrown back on the near floor, plinth fronts and columns left and right. */
   sideFillAt: [3.0, -1.4, -71.9] as readonly [number, number, number],
-  sideFillStrength: 5.0,
+  sideFillStrength: 1.3,
   sideFillReachM: 7.5,
   /** The right side fill's share of the left's (the right mid cell measured too bright and too warm in both views). */
   sideFillRightShare: 0.3,
   /** Low amber glow on the nearest flagstones, just short of the frame's foot: place, strength, reach (m). */
-  footGlowAt: [0, -3.0, -72.2] as readonly [number, number, number],
-  footGlowStrength: 3.6,
-  footGlowReachM: 4.5,
+  footGlowAt: [0, -2.1, -75.0] as readonly [number, number, number],
+  footGlowStrength: 4.6,
+  footGlowReachM: 6.5,
+  /** The hot streak down a lit torch's own pillar: strength, how tight across the shaft, the height it is hottest at. */
+  pillarStreakStrength: 1.1,
+  pillarStreakTight: 12.0,
+  pillarStreakY: -0.9,
   /** King 2's torso: where bright light is pressed down, the radius (m) and how hard. */
   king2ClampAt: [-3.85, -1.3, -78.9] as readonly [number, number, number],
   king2ClampRadiusM: 1.25,
@@ -219,10 +225,13 @@ export function applyGalleryGrounding(
           float gd = length( max( gq, 0.0 ) );
           galleryContact = min( galleryContact, mix( uPoolContact.x, 1.0, 1.0 - exp( - gd / uPoolContact.y ) ) );
         }
-        float galleryFore = mix( ${GALLERY_POLISH.foreKeep.toFixed(3)}, 1.0, smoothstep( ${(-GALLERY_POLISH.foreFromZ).toFixed(3)}, ${(-GALLERY_POLISH.foreToZ).toFixed(3)}, - vGalleryPoolPos.z ) );
+        float galleryForeBaked = mix( ${GALLERY_POLISH.foreKeep.toFixed(3)}, 1.0, smoothstep( ${(-GALLERY_POLISH.foreFromZ).toFixed(3)}, ${(-GALLERY_POLISH.foreToZ).toFixed(3)}, - vGalleryPoolPos.z ) );
         // round 19: the front corners of the floor fall to shadow, out of the fires' and the carried torch's reach
-        galleryFore *= mix( 1.0, 0.66, smoothstep( 2.0, 4.0, abs( vGalleryPoolPos.x ) ) * ( 1.0 - smoothstep( 72.6, 76.4, - vGalleryPoolPos.z ) ) );
-        float galleryLive = uPoolShape.w * galleryContact * galleryFore;
+        float galleryCorner = mix( 1.0, 0.66, smoothstep( 2.0, 4.0, abs( vGalleryPoolPos.x ) ) * ( 1.0 - smoothstep( 72.6, 76.4, - vGalleryPoolPos.z ) ) );
+        float galleryFore = galleryForeBaked * galleryCorner;
+        // round 20: the lights that stand at the front (the carried torch, the fires' light thrown back) reach the
+        // front floor whole; only the baked firelight is held back towards the entrance
+        float galleryLive = uPoolShape.w * galleryContact * galleryCorner;
         galleryGround *= galleryContact * galleryFore;`;
     const plinthBlock = `
         float galleryGround = 1.0;
@@ -615,8 +624,8 @@ export function createGalleryCeilingOpening(
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <lights_fragment_end>',
       `#include <lights_fragment_end>
-      reflectedLight.directDiffuse *= ${GALLERY_POLISH.floorLiveDiffuseShare.toFixed(3)};
-      reflectedLight.directSpecular *= ${GALLERY_POLISH.floorLiveDiffuseShare.toFixed(3)};`,
+      reflectedLight.directDiffuse *= ${GALLERY_POLISH.moundLiveShare.toFixed(3)};
+      reflectedLight.directSpecular *= ${GALLERY_POLISH.moundLiveShare.toFixed(3)};`,
     );
   };
   const mound = new THREE.Mesh(moundGeo, moundMat);
@@ -795,11 +804,15 @@ function wrapWorldPos(
 }
 
 /** Softens the light high in the hall (beams, wall tops, capitals): the firelight stays low, round the torches. */
-export function applyGalleryUpperShade(material: THREE.MeshStandardMaterial, uniforms?: GalleryPolishUniforms): void {
+export function applyGalleryUpperShade(
+  material: THREE.MeshStandardMaterial,
+  uniforms?: GalleryPolishUniforms,
+  soffit = false,
+): void {
   const P = GALLERY_POLISH;
   wrapWorldPos(
     material,
-    'upper',
+    soffit ? 'uppersoffit' : 'upper',
     'vGalleryUp',
     `{
       float guUp = smoothstep( ${P.upperFromY.toFixed(3)}, ${P.upperToY.toFixed(3)}, vGalleryUp.y );
@@ -807,10 +820,14 @@ export function applyGalleryUpperShade(material: THREE.MeshStandardMaterial, uni
       // round 19: no flat lid: up there the light stands over the fires that burn and thins between them
       float guPool = 0.0;
       for ( int i = 0; i < 16; i ++ ) {
-        vec2 gud = vGalleryUp.xz - uUpTorch[ i ].xy;
-        guPool += uUpTorch[ i ].z * exp( - dot( gud, gud ) / 5.0 );
+        vec2 gud = ( vGalleryUp.xz - uUpTorch[ i ].xy ) * vec2( 0.55, 1.0 );
+        guPool += uUpTorch[ i ].z * exp( - dot( gud, gud ) / 1.4 );
       }
-      outgoingLight *= mix( 1.0, ${P.upperKeep.toFixed(3)} * guDeep * ( 0.5 + 0.85 * min( guPool, 1.0 ) ), guUp );
+      // round 20: warm ochre over each fire that burns, falling to dark between the fires
+      guPool = min( guPool, 1.0 );
+      // the beams' undersides (the side ceilings) take the whole of it: ochre over a fire, dark between fires
+      ${soffit ? 'guUp = max( guUp, smoothstep( 1.7, 1.95, vGalleryUp.y ) );' : ''}
+      outgoingLight *= mix( vec3( 1.0 ), ${P.upperKeep.toFixed(3)} * guDeep * ( ${soffit ? '0.26 + 1.35' : '0.14 + 1.3'} * guPool ) * mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), ${soffit ? '0.5 + 0.4' : '0.7'} * guPool ), guUp );
     }`,
     { uBounce: { value: 0 }, uUpTorch: uniforms ? uniforms.uPoolTorch : { value: Array.from({ length: 16 }, () => new THREE.Vector3(0, 1e6, 0)) } },
     'uniform vec3 uUpTorch[ 16 ];',
@@ -828,9 +845,58 @@ export function applyGalleryCeilingBounce(material: THREE.MeshStandardMaterial, 
     {
       float gcDeep = smoothstep( ${P.upperDepthToZ.toFixed(3)}, ${P.upperDepthFromZ.toFixed(3)}, vGalleryCeil.z );
       outgoingLight *= gcDeep;
+      // round 20: the side ceilings under the beams: warm ochre over each fire that burns, dark between the fires
+      float gcSide = smoothstep( 1.9, 2.3, abs( vGalleryCeil.x ) );
+      float gcPool = 0.0;
+      for ( int i = 0; i < 16; i ++ ) {
+        vec2 gcd = ( vGalleryCeil.xz - uUpTorch[ i ].xy ) * vec2( 0.55, 1.0 );
+        gcPool += uUpTorch[ i ].z * exp( - dot( gcd, gcd ) / 2.6 );
+      }
+      gcPool = min( gcPool, 1.0 );
+      outgoingLight *= mix( vec3( 1.0 ), ( 0.2 + 1.5 * gcPool ) * vec3( 1.1, 0.9, 0.58 ), gcSide );
     }`,
-    { uBounce: uniforms.uBounce },
+    { uBounce: uniforms.uBounce, uUpTorch: uniforms.uPoolTorch },
+    'uniform vec3 uUpTorch[ 16 ];',
   );
+}
+
+/**
+ * The hot streak a fire lays down the gold shaft of its own pillar (round 20): the flame mirrored in the round
+ * shaft, which squeezes it to a thin upright band. Worked out from the flame's place, the eye and the shaft's own
+ * round (no picture, no light of its own): only where a torch burns, only on the gold.
+ */
+export function applyGalleryPillarStreak(material: THREE.MeshStandardMaterial): void {
+  const P = GALLERY_POLISH;
+  // rides on applyGalleryUpperShade, which ran on this material first: its world place and its lit torches
+  const prev = material.onBeforeCompile;
+  const prevKey = material.customProgramCacheKey ? material.customProgramCacheKey() : '';
+  material.customProgramCacheKey = () => `${prevKey}_pillarstreak`;
+  material.onBeforeCompile = (shader, renderer) => {
+    prev.call(material, shader, renderer);
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      `{
+      float gpsSide = sign( vGalleryUp.x );
+      float gpsZp = mod( vGalleryUp.z + 73.85 + 1.75, 3.5 ) - 1.75;
+      vec2 gpsN = normalize( vec2( vGalleryUp.x - gpsSide * 3.95, gpsZp ) );
+      vec2 gpsV = normalize( cameraPosition.xz - vGalleryUp.xz );
+      float gpsShaft = smoothstep( 1.25, 0.7, vGalleryUp.y ) * smoothstep( -2.75, -2.3, vGalleryUp.y );
+      float gpsSum = 0.0;
+      for ( int i = 0; i < 16; i ++ ) {
+        vec2 gpsF = vec2( uUpTorch[ i ].x / ${P.poolInsetShare.toFixed(3)}, uUpTorch[ i ].y );
+        if ( uUpTorch[ i ].z <= 0.0 || gpsF.x * gpsSide < 0.0 || abs( gpsF.y - ( vGalleryUp.z - gpsZp ) ) > 0.5 ) continue;
+        vec2 gpsL = normalize( gpsF - vGalleryUp.xz );
+        vec2 gpsH = normalize( gpsL + gpsV );
+        float gpsDy = vGalleryUp.y - ( ${P.pillarStreakY.toFixed(3)} );
+        float gpsFall = exp( - gpsDy * gpsDy / ( gpsDy > 0.0 ? 1.4 : 3.2 ) );
+        gpsSum += uUpTorch[ i ].z * pow( max( dot( gpsN, gpsH ), 0.0 ), ${P.pillarStreakTight.toFixed(1)} ) * step( 0.0, dot( gpsN, gpsL ) ) * gpsFall;
+      }
+      outgoingLight += vec3( 1.0, 0.66, 0.26 ) * ( ${P.pillarStreakStrength.toFixed(3)} * gpsSum * gpsShaft * metalnessFactor );
+    }
+    #include <opaque_fragment>`,
+    );
+  };
+  material.needsUpdate = true;
 }
 
 /** Presses bright light down on a king's surface near King 2's torso, so its gold keeps its form by the torch. */
@@ -1029,7 +1095,7 @@ const WEB_FRAG = /* glsl */ `
       float along = dot( toFlame, gwRay );
       vec3 off = toFlame - gwRay * along;
       float miss = dot( off, off );
-      back += step( 0.0, along ) * exp( - miss / 0.5 ) / ( 1.0 + 0.05 * along * along );
+      back += step( 0.0, along ) * exp( - miss / 1.1 ) / ( 1.0 + 0.04 * along * along );
     }
     float lightHere = uShare * min( back, 1.0 );
     float fade = exp( - pow( 0.05 * vDepth, 2.0 ) );
@@ -1188,7 +1254,7 @@ export function createGalleryAir(seed: number): GalleryAirRig {
       if (on && s > 0) webTorch[n++].set(t.firePoint[0], t.firePoint[1] + 0.15, t.firePoint[2]);
     });
     webMat.uniforms.uWebCount.value = n;
-    webMat.uniforms.uShare.value = s * 0.8;
+    webMat.uniforms.uShare.value = s * 1.5;
     webs.visible = s > 0 && n > 0;
   };
   update(0, 0);

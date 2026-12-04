@@ -31,9 +31,9 @@ export const GALLERY_SCATTER = {
   gain: 2.0,
   /** Density: everywhere, low over the floor (and that layer's height, m), round the sand mound, in the sand's fall. */
   base: 0.04,
-  low: 0.3,
-  lowHeightM: 0.24,
-  mound: 0.1,
+  low: 0.55,
+  lowHeightM: 0.42,
+  mound: 0.06,
   fall: 0.3,
   /** How strongly the dust scatters forward (0 even, towards 1 forward only). */
   forward: 0.3,
@@ -135,7 +135,7 @@ const FRAG = /* glsl */ `
     float t = uTimeS * 0.05;
     float h = P.y + 3.5;
     float n = vnoise(P * vec3(0.6, 1.0, 0.45) + vec3(t, -0.4 * t, 0.6 * t) + uSeed);
-    float zm = (P.z + 84.6) / 5.4;
+    float zm = (P.z + 82.8) / 4.4;
     float midZ = 1.0 / (1.0 + zm * zm * zm * zm);
     // thin everywhere, a little thicker towards the floor
     float thin = uDens.x * (0.4 + 0.6 / (1.0 + 0.6 * h));
@@ -152,12 +152,14 @@ const FRAG = /* glsl */ `
     float fall = uShape.x / (fq * fq) * smoothstep(-3.5, -2.0, P.y);
     // the low dust lies in soft heaps, not as an even sheet
     float n2 = vnoise(P * vec3(1.7, 2.4, 1.3) + vec3(-0.7 * t, 0.3 * t, t) + uSeed * 1.7);
-    float dens = (thin + fall) * (0.55 + 0.9 * n) + (low + mound) * (0.2 + 0.9 * n + 0.9 * n2 * n2);
+    float densAir = (thin + fall) * (0.55 + 0.9 * n);
+    float densLow = (low + mound) * (0.2 + 0.9 * n + 0.9 * n2 * n2);
 
     // --- the light of each lit torch that reaches this point ---
     float g = uShape.y;
     float gg = 1.0 + g * g;
     float light = 0.0;
+    float lightEven = 0.0;
     for (int i = 0; i < 16; i++) {
       if (i >= uCount) break;
       vec3 T = uTorch[i];
@@ -201,15 +203,21 @@ const FRAG = /* glsl */ `
       float fan = smoothstep(0.42, 0.72, down) * smoothstep(1.32, 1.02, down) * step(0.0, inward) * exp(-l.z * l.z / 0.3);
       // a few soft, wide rays, slanting down to the floor of the aisle and spent before its middle
       float shaft = fan * (0.3 + 0.7 * s1) * max(0.0, 1.0 - r2 * ir / uRay.y);
-      float rim = (1.0 - uShape.z) + uShape.z * uRay.x * shaft;
+      // round 20: close round a flame the air is lit all round (the glow round a fire is dust, not bloom)
+      float rim = (1.0 - uShape.z) + uShape.z * (uRay.x * shaft + 2.2 * exp(-r2 / 0.4));
       // forward scatter: brightest where the eye looks towards the flame through the dust
       float x = gg - 2.0 * g * dot(l, v);
       float phase = (1.0 - g * g) * inversesqrt(x) / x;
-      light += uInt[i] * vis * rim * phase * reach / (r2 + 0.8);
+      float reached = uInt[i] * vis * phase * reach / (r2 + 0.8);
+      light += reached * rim;
+      // the haze low over the floor takes a fire's light from every side, not as rays
+      lightEven += reached * 0.7;
     }
-    float amount = light * dens * ds * uGain;
-    if (amount < 2e-5) discard;
-    gl_FragColor = vec4(uColor * amount, 1.0);
+    float air = light * densAir * ds * uGain;
+    float haze = max(light, lightEven) * densLow * ds * uGain;
+    if (air + haze < 2e-5) discard;
+    // the low haze is sand in the air: paler than the amber of the rays
+    gl_FragColor = vec4(uColor * air + mix(uColor, vec3(1.0, 0.64, 0.34), 0.6) * haze, 1.0);
   }
 `;
 

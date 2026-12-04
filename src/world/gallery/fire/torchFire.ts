@@ -402,7 +402,7 @@ export function createGalleryTorchFires(
       opacity: 0.62,
       offset: [0, 0, 0] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 1.1,
+      intensityScale: 1.45,
     },
     {
       geo: midGeo,
@@ -414,7 +414,7 @@ export function createGalleryTorchFires(
       opacity: 0.84,
       offset: [0.010, 0.016, -0.008] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 1.3,
+      intensityScale: 1.75,
     },
     {
       geo: lickGeo,
@@ -426,7 +426,7 @@ export function createGalleryTorchFires(
       opacity: 0.58,
       offset: [-0.036, 0.032, 0.020] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 1.05,
+      intensityScale: 1.35,
     },
     {
       geo: lick2Geo,
@@ -438,7 +438,7 @@ export function createGalleryTorchFires(
       opacity: 0.56,
       offset: [0.036, 0.026, -0.022] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 1.0,
+      intensityScale: 1.3,
     },
     {
       geo: coreGeo,
@@ -450,7 +450,7 @@ export function createGalleryTorchFires(
       opacity: 0.74,
       offset: [0.002, 0.020, 0.002] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 1.4,
+      intensityScale: 2.0,
     },
   ];
 
@@ -727,8 +727,9 @@ export function createGalleryTorchFires(
 
       const cf = st.catchFactor;
       // round 19: the keys' flame is near half its column's width across at the heart (measured on S08)
-      const widthScale = 1.45 * (0.35 + 0.65 * cf) * (0.94 + 0.08 * st.heat);
-      const heightScale = st.stretchY;
+      const widthScale = 1.6 * (0.35 + 0.65 * cf) * (0.94 + 0.08 * st.heat);
+      // round 20: the keys' flames stand tall and licking over their bowls
+      const heightScale = st.stretchY * 1.4;
 
       for (let li = 0; li < node.flameMats.length; li++) {
         const m = node.flameMats[li];

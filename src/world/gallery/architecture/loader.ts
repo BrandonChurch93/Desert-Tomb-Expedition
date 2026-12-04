@@ -14,6 +14,7 @@ import {
   applyGalleryGrounding,
   applyGalleryCeilingBounce,
   applyGalleryUpperShade,
+  applyGalleryPillarStreak,
   createGalleryForeFill,
   createGalleryAir,
   createGalleryCeilingOpening,
@@ -46,6 +47,8 @@ export const ARCH_FIXED_LIGHT_DISTANCES: readonly [number, number] = [
 ];
 /** All fixed torches share the common live specular scale from config/look.json. */
 export const ARCH_BAY1_GLINT_SCALE = GALLERY_LIGHTING_CONFIG.torchLiveSpecularScale;
+/** The pillars' own share of a lit torch's glint: the hot streak a fire lays down the gold shaft beside it. */
+export const ARCH_PILLAR_GLINT_SCALE = GALLERY_LIGHTING_CONFIG.torchLiveSpecularScale * 2.0;
 
 export interface ArchPartDef {
   readonly glb: string;
@@ -454,6 +457,12 @@ export async function loadGalleryArchitecture(
     fixedLightDistances: ARCH_FIXED_LIGHT_DISTANCES,
     secondFixedGlintScale: ARCH_BAY1_GLINT_SCALE,
   });
+  const pillarUniforms = {
+    ...unifiedUniforms,
+    uGalleryFixed: {
+      value: new THREE.Vector3(ARCH_FIXED_LIGHT_DISTANCES[0], ARCH_FIXED_LIGHT_DISTANCES[1], ARCH_PILLAR_GLINT_SCALE),
+    },
+  };
   if (options.gain !== undefined) unifiedUniforms.uGalleryGain.value = options.gain;
   if (options.glow !== undefined) unifiedUniforms.uGalleryGlow.value = options.glow;
   unifiedUniforms.uGalleryTint.value.copy(
@@ -583,7 +592,8 @@ export async function loadGalleryArchitecture(
         material.envMapIntensity = 0.0;
       }
       applyGalleryFireLight(material, {
-        uniforms: unifiedUniforms,
+        // round 20: the gold shaft beside a fire answers it with a long hot streak (the fire's own glint, kept stronger)
+        uniforms: partName === 'pillar' ? pillarUniforms : unifiedUniforms,
         maxLight: partName === 'torch' ? ARCH_TORCH_LIGHT_CAP : ARCH_NO_LIGHT_CAP,
         instanced: true,
         decodeRgbmPow4: false,
@@ -621,7 +631,8 @@ export async function loadGalleryArchitecture(
       if (partName === 'ceiling') {
         applyGalleryCeilingBounce(material, polishUniforms);
       } else if (partName === 'beam' || partName === 'wall_side' || partName === 'end_wall' || partName === 'pillar') {
-        applyGalleryUpperShade(material, polishUniforms);
+        applyGalleryUpperShade(material, polishUniforms, partName === 'beam');
+        if (partName === 'pillar') applyGalleryPillarStreak(material);
       }
       if (def.alpha) {
         const web = new THREE.MeshBasicMaterial({
