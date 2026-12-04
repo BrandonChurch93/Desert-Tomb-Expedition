@@ -901,7 +901,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/king2_mpfb_figure_builder` (own machine): room-adjacency visibility culling (`bbfa6359`, pure `src/`, 3.01M->89.7k tris from camp, 80/80 pixels identical, 504/504 tests) merged; idle ready.
 - `/root/king6_mpfb_figure_builder` (own machine): running Gallery kings r7 (`agent/gallery-kings-r7`: fractured grey-tan plinth-stone rubble under King 3, deeper antique gold patina/cavity contrast) to ~5:44 AM MT.
 - `/root/king3_mpfb_figure_builder` (own machine): Gallery kings smooth satin-gold + sharp cloisonne inlay r2b (`8f65614e`, 506/506 tests) merged onto `main`; idle ready.
-- `/root/gallery_architecture_builder` (own machine): running Gallery light/air r7 (`agent/gallery-light-air-r7`: warm golden-amber dust mist, legible jagged ceiling crack with dusted lip, organic flames, irregular webs) to ~5:44 AM MT.
+- `/root/gallery_architecture_builder` (own machine): Gallery light/air r7 (`62a903c9`, jagged ceiling fissure + lip, warm amber dust mist, sparse dusty webs, look 12-box dE 7.42, 531/531 tests) merged; idle ready.
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; f18 addendum 2 (`6bb12002`) all green on room-culled `4ad6006`: walk 20/20, seal 18/18, rooms 56/56, messages 51/51 (4x faster); idle ready.
 - `/root/king8_mpfb_figure_builder` (own machine): running `king7` sculpt r7 (`agent/king7-sculpt-r7`: sharper Egyptian facial planes, sculpted arms/shoulders, deeper embossed robe relief & patina) to ~5:44 AM MT.
 - `/root/king4_mpfb_figure_builder` (own machine): Preview 03 (`b33e9ce2`, 33s 1280x720 30fps silent unified 9-area walk clip, sha256 verified) landed; idle ready.
@@ -1787,6 +1787,7 @@ none
   - 5:14 AM MT: merged Gallery surface r6 (752d1f98, look 12-box dE 7.99); all 3 r6 branches unified on main; dispatched Task 38 unified stills & CIE Lab check.
   - 5:26 AM MT: merged Task 38 (5f604001, 531/531 tests, gate 0 FAIL); r6 look 12-box dE 7.76 (down -0.92), test 9.65 (+0.70 from darker floor L 38.5 vs 53.4); spawning 2 blind reviewers.
   - 5:28 AM MT: r6 blind reviews (5f604001): 5.5-6.0/10 vs S08, 5.0-5.5/10 standalone (up from 5.0); look 12-box dE 7.76; dispatched 4 parallel r7 fixes with CIE Lab targets.
+  - 5:40 AM MT: merged Gallery light/air r7 (62a903c9: jagged ceiling fissure, warm amber mist, dusty webs, look 12-box dE 7.42) onto main; 3 other r7 branches running.
 
 ## From planning (Dec 1, 2026)
 
