@@ -894,7 +894,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): Pillars & Treasury r2 (`7262362`) & World VFX Polish r1 (`4009d76`, pure `src/`, soft motes/webs/flames, 394/394 tests, dist-check PASS) DONE; idle ready.
 - `/root/king2_mpfb_figure_builder` (own machine): room-adjacency visibility culling (`bbfa6359`, pure `src/`, 3.01M->89.7k tris from camp, 80/80 pixels identical, 504/504 tests) merged; idle ready.
-- `/root/king6_mpfb_figure_builder` (own machine): running Gallery foreground kings r3 (`agent/gallery-hero-kings-r3` on `main`: warm satin antique gold, lift dark bronze look, smooth King 1/8 face & King 8 base) to ~3:15 AM MT.
+- `/root/king6_mpfb_figure_builder` (own machine): Gallery foreground kings r3 (`6abb7385`, satin antique gold + smooth King 1/8 planes) merged onto `main`; idle ready.
 - `/root/king3_mpfb_figure_builder` (own machine): Gallery kings smooth satin-gold + sharp cloisonne inlay r2b (`8f65614e`, 506/506 tests) merged onto `main`; idle ready.
 - `/root/gallery_architecture_builder` (own machine): running Gallery light/air r3 (`agent/gallery-light-air-polish-r3` on `main`: gossamer webs, lit starry ceiling, billowing floor mist + sand stream, void seam fix, diagonal crack) to ~3:15 AM MT.
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; f18 addendum 2 (`6bb12002`) all green on room-culled `4ad6006`: walk 20/20, seal 18/18, rooms 56/56, messages 51/51 (4x faster); idle ready.
@@ -1757,6 +1757,7 @@ none
   - 2:50 AM MT: both fresh blind reviewers scored cfea1c8 4/10 film-match, 5/10 standalone; logged gallery-1..8 in kit/FAULTS.md; dispatched 3 surgical r3 polish branches.
   - 3:07 AM MT: compaction, the seventy-second; the picture check passed. Cut ~2:51 AM MT, Dec 4, right after logging gallery-1..8 in kit/FAULTS.md; card read whole first.
   - 3:08 AM MT: merged Gallery surface r3 (e6512647: clean hammered columns, muted frescoes/chevrons, soft floor grout, golden sand, warm plinths) onto main; prepared Status 74 (WIP 152-155, LOOK).
+  - 3:12 AM MT: merged Gallery hero kings r3 (6abb7385: satin-patinated antique gold, smoother King 1/8 faces) onto main; waiting on light/air r3.
 
 ## From planning (Dec 1, 2026)
 
