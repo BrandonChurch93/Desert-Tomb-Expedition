@@ -19,6 +19,7 @@ import {
 import { createGalleryTextureAtlas } from './textures';
 import { buildGalleryTorches } from './torches';
 import { createGalleryEnvCapture, type GalleryEnvCaptureStats } from './lighting';
+import type { GallerySeatResult } from './polish';
 import { createGalleryFireAndAir } from './fire';
 import { hideBay1CodeStaging } from './bay1/hideStaging';
 import { loadGalleryBay1, type LoadedGalleryBay1 } from './bay1/loader';
@@ -307,14 +308,15 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
       hideBay1Architecture(b.group);
     }
     // the shade on each plinth's top follows the base of the king that stands on it, as measured from his mesh
-    if (a && builtKings) {
-      for (const k of builtKings.kings) {
-        const seat = k.root.userData.seat as { footprint?: readonly [number, number, number, number]; movedM?: readonly [number, number] } | null | undefined;
-        if (!seat?.footprint) continue;
+    if (a) {
+      const arch = a;
+      group.traverse((o) => {
+        const seat = o.userData.seat as GallerySeatResult | null | undefined;
+        if (!seat?.footprint) return;
         const [x0, x1, z0, z1] = seat.footprint;
-        const [dx, dz] = seat.movedM ?? [0, 0];
-        a.setKingFootprint([x0 + dx, x1 + dx, z0 + dz, z1 + dz]);
-      }
+        const [dx, dz] = seat.movedM;
+        arch.setKingFootprint([x0 + dx, x1 + dx, z0 + dz, z1 + dz]);
+      });
     }
     envCapture?.markDirty();
     return b;

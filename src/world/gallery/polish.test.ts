@@ -9,6 +9,7 @@ import {
   galleryCrackStations,
   galleryPoolGainAt,
   seatKingOnPlinth,
+  setGalleryKingFootprint,
   setGalleryPolishLit,
 } from './polish';
 import { GALLERY_TORCHES, LOOK_SAMPLE_TORCHES_LIT } from './spec';
@@ -36,6 +37,26 @@ describe('gallery light and air polish (in work)', () => {
     setGalleryPolishLit(u, LOOK_SAMPLE_TORCHES_LIT);
     GALLERY_TORCHES.forEach((t, i) => expect(u.uPoolTorch.value[i].z).toBe(LOOK_SAMPLE_TORCHES_LIT[t.index] ? 1 : 0));
     expect(u.uPoolPlinth.value[1].y).toBeGreaterThan(1e5);
+  });
+
+  it("fits the shade on a plinth's top to the measured base of its king, and guesses until then", () => {
+    const u = createGalleryPolishUniforms([
+      { x: -3.45, z: -75.4, halfX: 0.8, halfZ: 0.6 },
+      { x: 3.45, z: -75.4, halfX: 0.8, halfZ: 0.6 },
+    ]);
+    // the guess: the stated base, set in toward the wall
+    expect(u.uPoolKingBox.value[1].x).toBeCloseTo(3.45 + GALLERY_POLISH.kingInsetM, 6);
+    expect(u.uPoolKingBox.value[1].z).toBe(GALLERY_POLISH.kingBaseHalfM[0]);
+    // King 7's base as measured from his mesh: x 3.507 to 3.995, z -75.667 to -75.076
+    expect(setGalleryKingFootprint(u, [3.507, 3.995, -75.667, -75.076])).toBe(1);
+    const b = u.uPoolKingBox.value[1];
+    expect(b.x).toBeCloseTo(3.751, 6);
+    expect(b.y).toBeCloseTo(-75.3715, 6);
+    expect(b.z).toBeCloseTo(0.244, 6);
+    expect(b.w).toBeCloseTo(0.2955, 6);
+    // the other plinth keeps its guess, and a base over no plinth changes nothing
+    expect(u.uPoolKingBox.value[0].x).toBeCloseTo(-3.45 - GALLERY_POLISH.kingInsetM, 6);
+    expect(setGalleryKingFootprint(u, [0, 0.4, -60, -59.6])).toBe(-1);
   });
 
   it('builds the crack as a hairline: flat under the ceiling, a few cm wide, no light shaft, same for a seed', () => {
