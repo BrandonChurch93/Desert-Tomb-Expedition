@@ -85,3 +85,4 @@ time_mt,cue_id,file_num,model,seconds,loop,planned_credits,charged_credits,runni
 "12/02/2026, 22:46:55",P10,stage1,eleven_text_to_sound_v3,1.2,false,13,13,2022,"cause-test stage 1: v3, short prompt, influence 0.7"
 "12/02/2026, 22:46:58",H18,stage1,eleven_text_to_sound_v3,2,false,22,22,2044,"cause-test stage 1: v3, short prompt, influence 0.7"
 "12/02/2026, 22:47:02",M32,stage1,eleven_text_to_sound_v3,2.5,false,28,28,2072,"cause-test stage 1: v3, short prompt, influence 0.7"
+"12/03/2026, 20:10:38",P04,mgr-test,eleven_text_to_sound_v3,1.2,false,13,13,2085,"manager call on Brandon Dec 3 8:07 PM MT word; P04.1 first sentence alone, influence 0.3; take with manager; repo keeps original P04"
