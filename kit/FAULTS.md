@@ -120,3 +120,20 @@ Remaining active faults dispatched to Round 4:
 - `gallery-3-r4` (major): volumetric torch rays read as stubby disconnected yellow wedges cutting off in midair; ceiling vault turned grey-blue with dim stars instead of deep royal blue with crisp bright gold stars; torch flames read as symmetrical white teardrops.
 - `gallery-4-r4` (major): column capitals/chevrons and side wall murals were over-desaturated in Round 3 into chalky grey-beige / murky grey-black instead of rich weathered jewel tones and deep lapis-blue frescoes.
 - `gallery-2-r4` (minor): upper cobwebs read as overly bright white wireframe netting; foreground plinth cobwebs missing.
+
+## Round 4 Unified Blind Review (`4ccd4734` · Dec 4, 2026, 4:18 AM MT)
+
+Two fresh independent blind reviewers (`blind_reviewer_5` and `blind_reviewer_6`) scored unified Round 4 stills (`gallery.look`, `gallery.test`) side by side against `LOOK` and `S08`:
+- `blind_reviewer_5`: **5.5/10 target-match (`a2`), 5.0/10 (`a1`), 4.5/10 standalone** (ESTIMATED; up from 4.0/10 on Round 3b).
+- `blind_reviewer_6`: **5.0/10 target-match (`a2`), 4.5/10 (`a1`), 4.5/10 standalone** (ESTIMATED; up from 4.0/10 on Round 3b).
+
+Resolved in Round 4:
+- Footless cracked block on foreground right statue (`king7`, `slot: right_1`): **resolved** (`be055ee7`, sculpted MPFB bare feet + 10 toes).
+- Snow-white pale side sand & pastel floor patchwork: **resolved** (`28aa5185`).
+- Upright/hidden third-left statue (`King 3`): **improved** (`3e560fbf`, 20.2 deg lean visible clear of torch).
+
+Remaining active faults dispatched to Round 5 (targeting 7+/10):
+- `gallery-3-r5` (severe): volumetric torch beams read as harsh, milky-yellow searchlight cones washing out Bay 3 statues; ambient/ceiling bounce too bright (flattening chiaroscuro); falling sand stream reads like a thin wire onto a hard-edged dark-ringed geometric sand cone primitive.
+- `gallery-5-r5` (severe): side sand reads smooth/playdough-like (needs fine granular sand micro-bump & dusty ochre edge); King 3 rubble blocks read clean light-grey low-poly instead of weathered sand-dusted sandstone chunks.
+- `gallery-4-r5` (major): ceiling panel reads overly bright violet-blue nebula with faint stars instead of deep matte aged navy-indigo plaster with crisp orderly gold stars & bold crack; side wall murals read overly bright/flat royal blue with stark white kilt instead of dimly lit aged dark-indigo frescoes.
+- `gallery-8-r5` (severe): `king7` (foreground right) face reads lumpy/melted and right blade crowds chin; King 2 & King 6 need stronger enamel/cobalt contrast.
