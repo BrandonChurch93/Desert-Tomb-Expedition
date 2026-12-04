@@ -42,7 +42,7 @@ export const GALLERY_POLISH = {
   upperFromY: 0.3,
   upperToY: 2.9,
   /** The crack as a hairline: half width (m) at its thinnest and widest, and how many side branches. */
-  crackHairHalfM: [0.015, 0.03] as readonly [number, number],
+  crackHairHalfM: [0.024, 0.03] as readonly [number, number],
   crackBranchShare: 0.36,
   /** Low mist over the floor in the midground: cards across the aisle, their height band and peak opacity. */
   mistCards: 5,
@@ -59,9 +59,9 @@ export const GALLERY_POLISH = {
   mistPuffs: 34,
   mistPuffPeak: 0.5,
   /** Warm bounce onto the starry ceiling: gain, the z it is strongest at and its spread (m). */
-  ceilingBounce: 0.62,
-  ceilingBounceZ: -79.5,
-  ceilingBounceSpreadM: 8.0,
+  ceilingBounce: 0.37,
+  ceilingBounceZ: -77.0,
+  ceilingBounceSpreadM: 6.0,
   /** Foreground fill between the Bay 1 kings: place, strength (the torches' unit), reach (m). */
   foreFillAt: [0, -0.2, -73.4] as readonly [number, number, number],
   foreFillStrength: 5.0,
@@ -72,7 +72,7 @@ export const GALLERY_POLISH = {
   king2ClampKnee: 0.85,
   /** The sand stream under the crack: share of the grains in it and its radius (m). */
   sandStreamShare: 0.8,
-  sandStreamRadiusM: 0.14,
+  sandStreamRadiusM: 0.22,
   /** The far void's curtain: where it hangs (z) and the distances over which it closes (m from the eye). */
   voidCurtainZ: -96.0,
   voidCurtainFromM: 16.0,
@@ -508,12 +508,20 @@ export function createGalleryCeilingOpening(
 
   // the mound the sand has built: a wide soft heap of warm ochre sand over the small cone
   const moundPts: THREE.Vector2[] = [];
-  for (let k = 0; k <= 12; k++) {
-    const f = k / 12;
-    moundPts.push(new THREE.Vector2(0.82 * (1 - f), 0.44 * Math.pow(f, 1.25) * (1 - 0.12 * (1 - f))));
+  for (let k = 0; k <= 18; k++) {
+    const f = k / 18;
+    // a heap with a pointed top whose foot runs out flat into the floor: no rim to cast a ring
+    moundPts.push(new THREE.Vector2(1.05 * (1 - f), 0.4 * Math.pow(f, 1.7)));
   }
   const moundGeo = new THREE.LatheGeometry(moundPts, 28);
-  const moundMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.52, 0.33, 0.13), roughness: 1, metalness: 0, side: THREE.DoubleSide });
+  const moundMat = new THREE.MeshStandardMaterial({
+    color: new THREE.Color(0.8, 0.56, 0.27),
+    emissive: new THREE.Color(0.9, 0.5, 0.16),
+    emissiveIntensity: 0,
+    roughness: 1,
+    metalness: 0,
+    side: THREE.DoubleSide,
+  });
   const mound = new THREE.Mesh(moundGeo, moundMat);
   mound.name = 'gallery_sand_mound';
   mound.position.set(cone[0], -3.5, cone[2]);
@@ -530,9 +538,11 @@ export function createGalleryCeilingOpening(
       m.uniforms.uShare.value = s * (group.children[1 + k].userData.strength as number);
     });
     sandMat.uniforms.uTimeS.value = timeS;
-    sandMat.uniforms.uShare.value = s * 0.3;
+    sandMat.uniforms.uShare.value = s * 0.17;
     streamMat.uniforms.uTimeS.value = timeS;
     streamMat.uniforms.uShare.value = s * 0.85;
+    // the heap glows a little from the lit dust falling behind it
+    moundMat.emissiveIntensity = 0.16 * s;
   };
   update(0, 0);
 
@@ -671,7 +681,7 @@ export function applyGalleryCeilingBounce(material: THREE.MeshStandardMaterial, 
     material,
     'ceilbounce',
     'vGalleryCeil',
-    `outgoingLight += diffuseColor.rgb * vec3( 0.95, 0.78, 0.6 ) * ( uBounce * ${P.ceilingBounce.toFixed(3)} * exp( - pow( ( vGalleryCeil.z - ( ${P.ceilingBounceZ.toFixed(3)} ) ) / ${P.ceilingBounceSpreadM.toFixed(3)}, 2.0 ) ) );`,
+    `outgoingLight += diffuseColor.rgb * vec3( 0.95, 0.78, 0.6 ) * ( uBounce * ${P.ceilingBounce.toFixed(3)} * exp( - pow( max( 0.0, ( ${P.ceilingBounceZ.toFixed(3)} ) - vGalleryCeil.z ) / ${P.ceilingBounceSpreadM.toFixed(3)}, 2.0 ) ) );`,
     { uBounce: uniforms.uBounce },
   );
 }
@@ -762,21 +772,21 @@ const STREAM_FRAG = /* glsl */ `
     float down = 1.0 - vUv.y;
     float sway = 0.06 * ( gNoise( vec2( down * 5.0 - uTimeS * 0.4, 2.0 ) ) - 0.5 );
     float d = off - sway;
-    float w = mix( 0.045, 0.11, down );
+    float w = mix( 0.07, 0.2, down );
     float body = exp( - d * d / ( w * w ) );
     // broken into strands with gaps, falling
     float strands = smoothstep( 0.42, 0.8, gNoise( vec2( d * 26.0 + 5.0, down * 9.0 - uTimeS * 1.6 ) ) );
     float gaps = smoothstep( 0.3, 0.7, gFbm( vec2( d * 7.0, down * 15.0 - uTimeS * 2.3 ) ) );
     float powder = 0.55 + 0.45 * gFbm( vec2( d * 11.0 + 9.0, down * 30.0 - uTimeS * 3.4 ) );
-    float trickle = body * ( 0.5 + 0.5 * strands * gaps ) * powder * 0.5 + exp( - d * d / ( 9.0 * w * w ) ) * 0.05 * powder;
+    float trickle = body * ( 0.6 + 0.4 * strands * gaps ) * powder * 0.27 + exp( - d * d / ( 7.0 * w * w ) ) * 0.085 * powder;
     // dust fanning out low down where it lands on the cone
     float low = smoothstep( 0.72, 1.0, down );
-    float fw = 0.12 + 0.6 * low * low;
-    float fan = exp( - off * off / ( fw * fw ) ) * low * ( 0.3 + 0.7 * gFbm( vec2( off * 3.2 + uTimeS * 0.03, down * 26.0 - uTimeS * 0.2 ) ) ) * 0.24;
+    float fw = 0.2 + 0.75 * low * low;
+    float fan = exp( - off * off / ( fw * fw ) ) * low * ( 0.3 + 0.7 * gFbm( vec2( off * 3.2 + uTimeS * 0.03, down * 26.0 - uTimeS * 0.2 ) ) ) * 0.3;
     float ends = smoothstep( 0.0, 0.05, down ) * smoothstep( 1.0, 0.985, down ) * ( 1.0 - smoothstep( 0.82, 0.9, abs( vUv.x - 0.5 ) * 2.0 ) );
     float a = ( trickle + fan ) * ends * uShare;
     if ( a < 0.0015 ) discard;
-    gl_FragColor = vec4( vec3( 1.0, 0.74, 0.4 ) * a, a );
+    gl_FragColor = vec4( vec3( 1.0, 0.68, 0.32 ) * a, a );
   }
 `;
 
@@ -1000,13 +1010,13 @@ export function createGalleryAir(seed: number): GalleryAirRig {
     });
     const puff = new THREE.Mesh(puffGeo, mat);
     puff.name = 'gallery_sand_mound_dust';
-    puff.scale.set(2.6, 1.1, 1);
+    puff.scale.set(3.4, 1.15, 1);
     puff.position.set(cone[0], floorY + 0.42, cone[2] + 0.12);
     puff.renderOrder = 8;
     puff.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'sand_mound_dust', state: 'in work' };
     group.add(puff);
     mats.push(mat);
-    gains.push(0.34);
+    gains.push(0.42);
   }
 
   // webs
