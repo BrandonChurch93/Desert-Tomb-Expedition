@@ -1,6 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import showcaseConfig from '../../config/showcase.json';
+import { PHASE3_GALLERY_CAMERAS } from '../core/engine';
+import { BlockoutScene } from '../scenes/blockout';
+import { createInitialMechanismState } from '../scenes/mechanisms';
+import { GALLERY_TORCHES, LOOK_SAMPLE_TORCHES_LIT } from '../world/gallery/spec';
 import {
   GALLERY_FLOOR_Y,
   SCORPION_FIGHT_FLOOR_POS,
@@ -346,5 +350,60 @@ describe('Phase 3 hero giant scorpion rig & procedural chitin PBR surface', () =
         }
       }
     }
+  });
+
+  it('is drawn at rest in the dark end bay before emergence, inside gallery.look and gallery.test frustums, beyond all 6 lit torch cutoffs', () => {
+    const blockout = new BlockoutScene(showcaseConfig.seed);
+    const m = createInitialMechanismState(showcaseConfig.seed);
+    expect(m.scorpionEmerged).toBe(false);
+    blockout.syncFromMechanisms(m, []);
+    blockout.root.updateMatrixWorld(true);
+
+    const rig = blockout.scorpionRig;
+    let meshCount = 0;
+    let visibleCount = 0;
+    const worldBox = new THREE.Box3();
+    rig.root.traverse((obj) => {
+      if ((obj as THREE.Mesh).isMesh) {
+        meshCount++;
+        let vis = true;
+        let cur: THREE.Object3D | null = obj;
+        while (cur) {
+          if (!cur.visible) {
+            vis = false;
+            break;
+          }
+          cur = cur.parent;
+        }
+        if (vis) visibleCount++;
+        worldBox.expandByObject(obj);
+      }
+    });
+
+    expect(meshCount).toBe(34);
+    expect(visibleCount).toBe(34);
+    expect(rig.bodyGroup.position.x).toBeCloseTo(SCORPION_REST_FLOOR_POS[0], 4);
+    expect(rig.bodyGroup.position.z).toBeCloseTo(SCORPION_REST_FLOOR_POS[2], 4);
+
+    for (const spec of Object.values(PHASE3_GALLERY_CAMERAS)) {
+      const cam = new THREE.PerspectiveCamera(spec.vfovDeg, 2720 / 1530, 0.1, 200);
+      cam.position.set(spec.p[0], spec.p[1], spec.p[2]);
+      cam.lookAt(spec.lookAt[0], spec.lookAt[1], spec.lookAt[2]);
+      cam.updateMatrixWorld(true);
+      const frustum = new THREE.Frustum().setFromProjectionMatrix(
+        new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse),
+      );
+      expect(frustum.intersectsBox(worldBox)).toBe(true);
+    }
+
+    for (const torch of GALLERY_TORCHES) {
+      if (!LOOK_SAMPLE_TORCHES_LIT[torch.index]) continue;
+      const tp = new THREE.Vector3(...torch.firePoint);
+      const nearest = worldBox.clampPoint(tp, new THREE.Vector3());
+      const light = blockout.galleryUnit.lights[torch.index];
+      expect(tp.distanceTo(nearest)).toBeGreaterThan(light.distance);
+    }
+
+    blockout.dispose();
   });
 });
