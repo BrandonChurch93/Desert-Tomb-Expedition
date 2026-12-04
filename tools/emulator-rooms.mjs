@@ -6,6 +6,7 @@
 // the test puts the walker in a room where a line says "put". Every line of the record says "emulator".
 import { readFileSync } from 'node:fs';
 import { openEmulator, wearer, writeRecord, f3, deg, emulatorVersion, RUN_SIZE, CAMP_WAY_OUT, ARM_M, BENT_HEAD_M } from './lib/emulator.mjs';
+import { takeLineTheSceneDraws, TAKE_LINE_REACH_M } from './lib/take-line.mjs';
 
 const config = JSON.parse(readFileSync(new URL('../config/showcase.json', import.meta.url), 'utf8'));
 const M = config.messages;
@@ -130,17 +131,22 @@ try {
   const crate = [22.225, 54.381];
   await w.walkTo(crate, { stop: 1.6, perFrame: 2 });
   r = await e.report();
-  const nearest = r.messages.filter((m) => m.kind === 'take').sort((a, b) => Math.hypot(a.worldPosition[0] - r.walker.x, a.worldPosition[2] - r.walker.z) - Math.hypot(b.worldPosition[0] - r.walker.x, b.worldPosition[2] - r.walker.z))[0];
-  r = await lookAndRead(nearest.worldPosition);
-  let sp = drawnFor(r, nearest);
-  say('take words', `the walker stands ${f3(Math.hypot(crate[0] - r.walker.x, crate[1] - r.walker.z))} m from the open crate, the head turned to "${nearest.text}"; ${r.words.filter((x) => x.visible).length} line of words is drawn of ${r.messages.length} messages in the state (the scene draws one take line, the nearest within 2.5 m: src/scenes/blockout.ts, not this branch's)`);
+  // The line the scene draws is the nearest THING's (tools/lib/take-line.mjs), which need not be the nearest words.
+  const picked = takeLineTheSceneDraws(r.messages, r.tools, r.walker);
+  const nearest = picked ? picked.message : null;
+  if (nearest) r = await lookAndRead(nearest.worldPosition);
+  let sp = nearest ? drawnFor(r, nearest) : null;
+  say('take words', nearest
+    ? `the walker stands ${f3(Math.hypot(crate[0] - r.walker.x, crate[1] - r.walker.z))} m from the open crate's point, the head turned to "${nearest.text}": the ${nearest.thing} is the nearest thing, ${f3(picked.distanceM)} m from the walker's feet; ${r.words.filter((x) => x.visible).length} line of words is drawn of ${r.messages.length} messages in the state (the scene draws one take line, the nearest thing's within ${TAKE_LINE_REACH_M} m: src/scenes/blockout.ts, not this branch's)`
+    : `the walker stands ${f3(Math.hypot(crate[0] - r.walker.x, crate[1] - r.walker.z))} m from the open crate's point; the state holds no take message of a thing within ${TAKE_LINE_REACH_M} m, of ${r.messages.length} messages`);
+  check('take words', Boolean(sp), 'the one line of take words the scene draws stands where the state has the message of the nearest thing', sp ? `"${nearest.text}": a visible drawn line within 1 mm of the state's place for it, ${at(nearest.worldPosition)}` : 'no drawn line stands where the state has the message');
   if (sp) {
     reading('take words', r, sp, `"${nearest.text}"`);
     const hid = MUST_TAKE.map((t) => [t, against('take words', r, sp, t, `"${nearest.text}" against the ${t}`)]);
     check('take words', !hid.find(([t]) => t === nearest.thing)[1], 'the words do not hide the thing they name, in either eye view', `"${nearest.text}": its edges lie over the ${nearest.thing}'s box in no eye view where the words are the nearer`);
     check('take words', hid.every(([, h]) => !h), 'the line lies across no other thing the walker must take, in either eye view', hid.map(([t, h]) => `${t}: ${h ? 'HIDDEN' : 'clear'}`).join(', '));
     say('take words', 'MISSING: a thing here is measured by the box round it, which is larger than the thing; letters are measured by the edges of their line, which is larger than the letters. A pass is on the safe side; no pixel was read');
-  } else check('take words', false, 'the words are drawn', 'no drawn line stands where the state has the message');
+  }
 
   // The sun disc into the right hand, for the out-of-reach places below.
   const disc0 = r.tools.disc.position;
