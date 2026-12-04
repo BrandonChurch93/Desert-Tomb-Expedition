@@ -883,7 +883,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder` (own machine): Doors/Mechanisms r1 DONE; fixing minor Key Room exit door crossbar seam (`agent/keyroom-door-seam-fix` on `bc06f88`) to ~1:25 AM MT.
+- `/root/gallery_bay1_blender_builder` (own machine): Key Room exit door seam fix (`8495dbaf`, pure `src/`, 476/476 tests) merged onto `main`; idle ready.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
 - `/root/ruling_audit_and_gate_builder` (own machine): Task 31 (`6443e01f`, Full-World QA on `bc06f88`: 475/475 tests, gate 25 PASS/0 FAIL, determinism SAME, 1 minor Key Room door seam) DONE; idle ready.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
@@ -1733,6 +1733,7 @@ none
   - 1:04 AM MT: reviewed Headset f17 (b74a6d3, emulator iwer 2.9.2 only: 5.7M tris camp / 1.9M interior); dispatched room-adjacency culling (agent/room-culling-perf) to king2; prepared Status 69 (WIP 133-136, LOOK).
   - 1:06 AM MT: verified & inspected Task 31 (6443e01f, Full-World QA on bc06f88: 475/475 tests, gate 25 PASS/0 FAIL, determinism SAME, 4/4 sha256, DONE); dispatched Key Room exit door seam fix (agent/keyroom-door-seam-fix).
   - 1:09 AM MT: logged Headset f17 addendum 1 (0708109, emulator iwer 2.9.2 only: rooms p1 14/14 PASS in 19m03s; hands p2 started alone at 1:08 AM MT).
+  - 1:17 AM MT: verified & merged Key Room exit door seam fix (8495dbaf, pure src/, 476/476 tests, visual check clean, sha256 match) onto main.
 
 ## From planning (Dec 1, 2026)
 
